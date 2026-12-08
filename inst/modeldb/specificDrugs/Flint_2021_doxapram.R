@@ -140,13 +140,13 @@ Flint_2021_doxapram <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    central_ketodox = list(
+    central_ketodoxapram = list(
       analyte = "keto-doxapram",
       units = "mg doxapram hydrochloride equivalents",
       specimen = "plasma",
       verified = TRUE
     ),
-    peripheral1_ketodox = list(
+    peripheral1_ketodoxapram = list(
       analyte = "keto-doxapram",
       units = "mg doxapram hydrochloride equivalents",
       specimen = "tissue",
@@ -214,19 +214,19 @@ Flint_2021_doxapram <- function() {
     # ================================================================
     # Keto-doxapram formation and disposition (Table 2, same column).
     # ================================================================
-    lcl_form_ketodox <- log(0.115)
+    lcl_form_ketodoxapram <- log(0.115)
     label("Keto-doxapram formation clearance from doxapram at PNA 29 d, GA 25.6 wk (L/h)") # Flint 2021 Table 2: CL FORMATION KETO-DOXAPRAM,p = 0.115 L/h (12%) [0.090-0.147]
-    e_pna_cl_form_ketodox <- 0.377
+    e_pna_cl_form_ketodoxapram <- 0.377
     label("Power exponent of PNA/29 d on keto-doxapram formation clearance (unitless)") # Flint 2021 Table 2: theta PNA = 0.377 (16%) [0.263-0.501]
-    e_ga_cl_form_ketodox <- 1.96
+    e_ga_cl_form_ketodoxapram <- 1.96
     label("Power exponent of GA/25.6 wk on keto-doxapram formation clearance (unitless)") # Flint 2021 Table 2: theta GA = 1.96 (41%) [0.41-3.51]
-    lcl_ketodox <- log(0.256)
+    lcl_ketodoxapram <- log(0.256)
     label("Keto-doxapram elimination clearance (L/h)")                  # Flint 2021 Table 2: CL elimination KETO-DOXAPRAM = 0.256 L/h (12%) [0.202-0.323]
-    lvc_ketodox <- fixed(log(1))
+    lvc_ketodoxapram <- fixed(log(1))
     label("Keto-doxapram central volume V3 (L)")                        # Flint 2021 Table 2: V3 CENTRAL KETO-DOXAPRAM = 1 (fixed); Methods: could not be estimated, fixed to 1 L for identifiability
-    lq_ketodox <- log(0.0443)
+    lq_ketodoxapram <- log(0.0443)
     label("Keto-doxapram intercompartmental clearance Q2 (L/h)")        # Flint 2021 Table 2: Q2 KETO-DOXAPRAM = 0.0443 L/h (43%) [0.0148-0.0867]
-    lvp_ketodox <- log(1.24)
+    lvp_ketodoxapram <- log(1.24)
     label("Keto-doxapram peripheral volume V5 (L)")                     # Flint 2021 Table 2: V5 PERIPHERAL KETO-DOXAPRAM = 1.24 L (34%) [0.63-2.29]
 
     # ================================================================
@@ -236,7 +236,7 @@ Flint_2021_doxapram <- function() {
     # ================================================================
     etalcl ~ log(1 + 0.502^2)                # Flint 2021 Table 2: IIV on CL DOXAPRAM OTHER ROUTES = 50.2% (25%)
     etalvc ~ log(1 + 1.196^2)                # Flint 2021 Table 2: IIV on V2 CENTRAL DOXAPRAM = 119.6% (31%)
-    etalcl_form_ketodox ~ log(1 + 0.258^2)   # Flint 2021 Table 2: IIV on CL FORMATION KETO-DOXAPRAM = 25.8% (36%)
+    etalcl_form_ketodoxapram ~ log(1 + 0.258^2)   # Flint 2021 Table 2: IIV on CL FORMATION KETO-DOXAPRAM = 25.8% (36%)
     etaiov_lcl ~ log(1 + 0.556^2) | OCC      # Flint 2021 Table 2: inter-occasion variability on CL DOXAPRAM OTHER ROUTES = 55.6% (17%)
 
     # ================================================================
@@ -249,9 +249,9 @@ Flint_2021_doxapram <- function() {
     label("Proportional residual error, doxapram (fraction)")          # Flint 2021 Table 2: Proportional = 31.3% (9%) [28.9-34.3]
     addSd <- 0.0092
     label("Additive residual error, doxapram (mg/L)")                  # Flint 2021 Table 2: Additive = 0.0092 mg/L (17%) [0.0063-0.0125]; Poppe 2020 Supplementary Table 1 prints 0.0035
-    propSd_ketodox <- 0.313
+    propSd_ketodoxapram <- 0.313
     label("Proportional residual error, keto-doxapram (fraction)")     # Flint 2021 Table 2: Proportional = 31.3%, shared by both analytes
-    addSd_ketodox <- 0.0092
+    addSd_ketodoxapram <- 0.0092
     label("Additive residual error, keto-doxapram (mg/L)")             # Flint 2021 Table 2: Additive = 0.0092 mg/L, shared by both analytes
   })
 
@@ -267,44 +267,44 @@ Flint_2021_doxapram <- function() {
     # the paper.
     mw_doxapram_hcl <- 432.99
     mw_doxapram <- 378.51
-    mw_ketodox <- 392.50
+    mw_ketodoxapram <- 392.50
 
     pna_days <- PNA * 30.4375
 
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
     cl <- exp(lcl + etalcl + etaiov_lcl) * (pna_days / 29)^e_pna_cl * (GA / 25.6)^e_ga_cl
-    cl_form_ketodox <- exp(lcl_form_ketodox + etalcl_form_ketodox) *
-      (pna_days / 29)^e_pna_cl_form_ketodox * (GA / 25.6)^e_ga_cl_form_ketodox
+    cl_form_ketodoxapram <- exp(lcl_form_ketodoxapram + etalcl_form_ketodoxapram) *
+      (pna_days / 29)^e_pna_cl_form_ketodoxapram * (GA / 25.6)^e_ga_cl_form_ketodoxapram
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
 
-    cl_ketodox <- exp(lcl_ketodox)
-    vc_ketodox <- exp(lvc_ketodox)
-    q_ketodox <- exp(lq_ketodox)
-    vp_ketodox <- exp(lvp_ketodox)
+    cl_ketodoxapram <- exp(lcl_ketodoxapram)
+    vc_ketodoxapram <- exp(lvc_ketodoxapram)
+    q_ketodoxapram <- exp(lq_ketodoxapram)
+    vp_ketodoxapram <- exp(lvp_ketodoxapram)
 
     # Flint 2021 Fig. 1: gastroenteral doses enter the depot (V1), IV
     # doses the doxapram central compartment; keto-doxapram is formed
     # from the doxapram central compartment only.
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - (cl + cl_form_ketodox) * central / vc -
+    d/dt(central) <- ka * depot - (cl + cl_form_ketodoxapram) * central / vc -
       q * (central / vc - peripheral1 / vp)
     d/dt(peripheral1) <- q * (central / vc - peripheral1 / vp)
-    d/dt(central_ketodox) <- cl_form_ketodox * central / vc -
-      cl_ketodox * central_ketodox / vc_ketodox -
-      q_ketodox * (central_ketodox / vc_ketodox - peripheral1_ketodox / vp_ketodox)
-    d/dt(peripheral1_ketodox) <- q_ketodox * (central_ketodox / vc_ketodox - peripheral1_ketodox / vp_ketodox)
+    d/dt(central_ketodoxapram) <- cl_form_ketodoxapram * central / vc -
+      cl_ketodoxapram * central_ketodoxapram / vc_ketodoxapram -
+      q_ketodoxapram * (central_ketodoxapram / vc_ketodoxapram - peripheral1_ketodoxapram / vp_ketodoxapram)
+    d/dt(peripheral1_ketodoxapram) <- q_ketodoxapram * (central_ketodoxapram / vc_ketodoxapram - peripheral1_ketodoxapram / vp_ketodoxapram)
 
     f(depot) <- fdepot
 
     # Amount/volume is mg/L of doxapram hydrochloride equivalents;
     # rescale by molecular weight to mg/L of each measured analyte.
     Cc <- central / vc * mw_doxapram / mw_doxapram_hcl
-    Cc_ketodox <- central_ketodox / vc_ketodox * mw_ketodox / mw_doxapram_hcl
+    Cc_ketodoxapram <- central_ketodoxapram / vc_ketodoxapram * mw_ketodoxapram / mw_doxapram_hcl
 
     Cc ~ add(addSd) + prop(propSd)
-    Cc_ketodox ~ add(addSd_ketodox) + prop(propSd_ketodox)
+    Cc_ketodoxapram ~ add(addSd_ketodoxapram) + prop(propSd_ketodoxapram)
   })
 }

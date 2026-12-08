@@ -62,12 +62,12 @@ Poppe 2020 selected 8 of 61 infants from a separate retrospective cohort (Poppe
 * Doxapram: two compartments (`central` = V2, `peripheral1` = V4) with a
   gastroenteral `depot` (ka held at 1 1/h, bioavailability 73.5%).
 * Two parallel elimination routes from the doxapram central compartment:
-  formation of keto-doxapram (`cl_form_ketodox`) and clearance through all other
+  formation of keto-doxapram (`cl_form_ketodoxapram`) and clearance through all other
   routes (`cl`). Each matures with PNA and GA:
   `CL_i = CL_p * (PNA_days / 29)^theta_PNA * (GA / 25.6)^theta_GA`.
-* Keto-doxapram: two compartments (`central_ketodox` = V3, held at 1 L;
-  `peripheral1_ketodox` = V5) with its own clearance.
-* IIV on `cl`, `vc` and `cl_form_ketodox`; inter-occasion variability on `cl`;
+* Keto-doxapram: two compartments (`central_ketodoxapram` = V3, held at 1 L;
+  `peripheral1_ketodoxapram` = V5) with its own clearance.
+* IIV on `cl`, `vc` and `cl_form_ketodoxapram`; inter-occasion variability on `cl`;
   one combined proportional + additive residual error for both analytes.
 * Flint 2021 fitted amounts of doxapram hydrochloride and both concentrations
   in molar equivalents. Doses are entered as mg of doxapram hydrochloride and
@@ -85,12 +85,12 @@ single total clearance.
 | `lcl` | log(0.645) L/h | Table 2, CL DOXAPRAM OTHER ROUTES,p |
 | `e_pna_cl`, `e_ga_cl` | 0.634, 5.92 | Table 2 |
 | `lvc`, `lq`, `lvp` | log(1.54) L, log(0.103) L/h, log(2.18) L | Table 2 (V2, Q1, V4) |
-| `lcl_form_ketodox` | log(0.115) L/h | Table 2, CL FORMATION KETO-DOXAPRAM,p |
-| `e_pna_cl_form_ketodox`, `e_ga_cl_form_ketodox` | 0.377, 1.96 | Table 2 |
-| `lcl_ketodox` | log(0.256) L/h | Table 2, CL elimination KETO-DOXAPRAM |
-| `lvc_ketodox` | log(1) L, fixed | Table 2 (V3) and Methods |
-| `lq_ketodox`, `lvp_ketodox` | log(0.0443) L/h, log(1.24) L | Table 2 (Q2, V5) |
-| `etalcl`, `etalvc`, `etalcl_form_ketodox` | 50.2%, 119.6%, 25.8% | Table 2, inter-individual variability |
+| `lcl_form_ketodoxapram` | log(0.115) L/h | Table 2, CL FORMATION KETO-DOXAPRAM,p |
+| `e_pna_cl_form_ketodoxapram`, `e_ga_cl_form_ketodoxapram` | 0.377, 1.96 | Table 2 |
+| `lcl_ketodoxapram` | log(0.256) L/h | Table 2, CL elimination KETO-DOXAPRAM |
+| `lvc_ketodoxapram` | log(1) L, fixed | Table 2 (V3) and Methods |
+| `lq_ketodoxapram`, `lvp_ketodoxapram` | log(0.0443) L/h, log(1.24) L | Table 2 (Q2, V5) |
+| `etalcl`, `etalvc`, `etalcl_form_ketodoxapram` | 50.2%, 119.6%, 25.8% | Table 2, inter-individual variability |
 | `etaiov_lcl` | 55.6% | Table 2, inter-occasion variability |
 | `propSd`, `addSd` (both analytes) | 0.313, 0.0092 mg/L | Table 2, residual variability |
 | Maturation equations, reference PNA 29 d and GA 25.6 wk | | Table 2 rows and legend |
@@ -103,7 +103,7 @@ Table 2 percentages are converted with `omega^2 = log(1 + CV^2)`.
 # Typical clearances against the papers' quoted values
 
 Both papers quote typical clearances computed from the maturation equations.
-The model's own `cl` and `cl_form_ketodox` are read back from a typical-value
+The model's own `cl` and `cl_form_ketodoxapram` are read back from a typical-value
 solve at those covariates.
 
 ```{r typical-cl}
@@ -128,7 +128,7 @@ typ_cl <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cl, omega = NA) |>
 cl_tab <- cl_at |>
   mutate(
     cl_model = typ_cl$cl,
-    clf_model = typ_cl$cl_form_ketodox,
+    clf_model = typ_cl$cl_form_ketodoxapram,
     frac_form = clf_model / (cl_model + clf_model)
   )
 
@@ -173,9 +173,9 @@ ev_f5 <- data.frame(
 )
 f5 <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_f5, omega = NA) |>
   as.data.frame() |>
-  select(cl, cl_form_ketodox) |>
+  select(cl, cl_form_ketodoxapram) |>
   bind_cols(fig5) |>
-  pivot_longer(c(cl, cl_form_ketodox), names_to = "route", values_to = "clearance") |>
+  pivot_longer(c(cl, cl_form_ketodoxapram), names_to = "route", values_to = "clearance") |>
   mutate(route = ifelse(route == "cl", "Doxapram via other routes", "Formation of keto-doxapram"))
 
 ggplot(f5, aes(factor(GA), clearance, fill = route)) +
@@ -255,17 +255,20 @@ stopifnot(length(unique(ev4$id)) == nrow(panels) * n_per_panel)
 
 ```{r fig4-simulate}
 rxode2::rxSetSeed(20210401)
-sim4 <- rxode2::rxSolve(
+sim4_all <- rxode2::rxSolve(
   mod, ev4,
   omega = mod$omega,
   keep = c("bw", "GA", "pna0", "regimen", "panel"),
   returnType = "data.frame"
-) |>
-  filter(time <= 240)
+)
+# Every infant carries occasions 1 and 2, so rxode2 draws the occasion effect
+# per infant and occasion; a draw shared across infants would fail here.
+nlmixr2lib:::assertDrawsPerLevel(sim4_all, eta = "etaiov_lcl", by = "OCC")
+sim4 <- filter(sim4_all, time <= 240)
 
 sum4 <- sim4 |>
-  select(regimen, panel, bw, GA, pna0, time, Cc, Cc_ketodox) |>
-  pivot_longer(c(Cc, Cc_ketodox), names_to = "analyte", values_to = "conc") |>
+  select(regimen, panel, bw, GA, pna0, time, Cc, Cc_ketodoxapram) |>
+  pivot_longer(c(Cc, Cc_ketodoxapram), names_to = "analyte", values_to = "conc") |>
   mutate(analyte = ifelse(analyte == "Cc", "Doxapram", "Keto-doxapram")) |>
   group_by(regimen, panel, bw, GA, pna0, analyte, time) |>
   summarise(
@@ -453,14 +456,14 @@ sim_poppe <- rxode2::rxSolve(
   rxode2::zeroRe(mod), ev_poppe,
   omega = NA, returnType = "data.frame"
 ) |>
-  select(id, time, Cc, Cc_ketodox) |>
+  select(id, time, Cc, Cc_ketodoxapram) |>
   left_join(poppe, by = "id")
 ```
 
 ```{r poppe-plot, fig.height = 6}
 sim_poppe |>
-  select(patient, route, time, Cc, Cc_ketodox) |>
-  pivot_longer(c(Cc, Cc_ketodox), names_to = "analyte", values_to = "conc") |>
+  select(patient, route, time, Cc, Cc_ketodoxapram) |>
+  pivot_longer(c(Cc, Cc_ketodoxapram), names_to = "analyte", values_to = "conc") |>
   mutate(analyte = ifelse(analyte == "Cc", "Doxapram", "Keto-doxapram")) |>
   ggplot(aes(time / 24, conc, colour = analyte)) +
   geom_line() +
@@ -485,7 +488,7 @@ ratio does not depend on the unreported body weight.
 
 ```{r poppe-F}
 f35 <- sim_poppe |> filter(patient == "F", time == 84)
-ratio_sim <- f35$Cc_ketodox / f35$Cc
+ratio_sim <- f35$Cc_ketodoxapram / f35$Cc
 implied_wt <- 2.6 / f35$Cc
 knitr::kable(data.frame(
   Quantity = c("Keto-doxapram / doxapram at day 3.5", "Body weight implied by doxapram 2.6 mg/L (kg)"),
@@ -538,7 +541,7 @@ simulated exposure on day 10 of regimen (b) by panel. The infusion is written as
 ```{r pknca}
 conc_nca <- sim4 |>
   filter(regimen == "b", time >= 216, !is.na(Cc)) |>
-  transmute(id, time, Cc, Cc_ketodox, treatment = panel)
+  transmute(id, time, Cc, Cc_ketodoxapram, treatment = panel)
 dose_nca <- ev4 |>
   filter(regimen == "b", evid == 1L, time >= 216) |>
   transmute(id, time, amt, treatment = panel)
@@ -549,7 +552,7 @@ nca_dox <- PKNCA::pk.nca(PKNCA::PKNCAdata(
   intervals = data.frame(start = 216, end = 240, cmax = TRUE, cmin = TRUE, cav = TRUE)
 ))
 nca_keto <- PKNCA::pk.nca(PKNCA::PKNCAdata(
-  PKNCA::PKNCAconc(conc_nca, Cc_ketodox ~ time | treatment + id),
+  PKNCA::PKNCAconc(conc_nca, Cc_ketodoxapram ~ time | treatment + id),
   PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id),
   intervals = data.frame(start = 216, end = 240, cav = TRUE)
 ))
@@ -621,7 +624,7 @@ concludes for bodyweight-only dosing.
 * **Shared residual error.** Table 2 reports one proportional and one additive
   error for both analytes. nlmixr2 cannot share residual parameters between two
   endpoints, so the same values are carried as `propSd`/`addSd` and
-  `propSd_ketodox`/`addSd_ketodox`.
+  `propSd_ketodoxapram`/`addSd_ketodoxapram`.
 * **Variability percentages.** Table 2 does not define its percentages; they
   are converted with `omega^2 = log(1 + CV^2)`. For the 119.6% IIV on V2 the
   alternative reading (`omega = 1.196`) would give a variance of 1.43 instead
