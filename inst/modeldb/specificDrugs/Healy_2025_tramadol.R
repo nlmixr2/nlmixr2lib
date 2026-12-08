@@ -3,6 +3,7 @@ Healy_2025_tramadol <- function() {
   reference <- "Healy P, Allegaert K, Della Pasqua O. Evaluation of the effect of CYP2D6 and OCT1 polymorphisms on the pharmacokinetics of tramadol: Implications for clinical safety and dose rationale in paediatric chronic pain. Br J Clin Pharmacol. 2025;91(2):283-296. doi:10.1111/bcp.16201"
   vignette <- "Healy_2025_tramadol"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -131,18 +132,18 @@ Healy_2025_tramadol <- function() {
     # ('Tramadol-specific parameters were then fixed in the subsequent step');
     # Table 5 lists the RSEs from the earlier tramadol-only step.
     # -----------------------------------------------------------------------
-    lcl <- log(25.6); label("Tramadol clearance by routes other than M1 formation, CLPO (L/h/70 kg)") # Table 5 'CLPO' = 25.6 (RSE 10%)
-    lq <- fixed(log(111)); label("Tramadol intercompartmental clearance QP (L/h/70 kg)") # Table 5 'QP' = 111 (RSE 58.3%); control stream THETA QP '(0, 111) FIX'
-    lvc <- fixed(log(141)); label("Tramadol central volume VP1 (L/70 kg)") # Table 5 'VP1' = 141 (RSE 62.2%); control stream THETA VP1 '(0, 141) FIX'
-    lvp <- fixed(log(102)); label("Tramadol peripheral volume VP2 (L/70 kg)") # Table 5 'VP2' = 102 (RSE 73.6%); control stream THETA VP2 '(0, 102) FIX'
+    lcl <- log(25.6); label("Tramadol clearance by routes other than M1 formation, CLPO; for a 70 kg reference (L/h)") # Table 5 'CLPO' = 25.6 (RSE 10%)
+    lq <- fixed(log(111)); label("Tramadol intercompartmental clearance QP; for a 70 kg reference (L/h)") # Table 5 'QP' = 111 (RSE 58.3%); control stream THETA QP '(0, 111) FIX'
+    lvc <- fixed(log(141)); label("Tramadol central volume VP1; for a 70 kg reference (L)") # Table 5 'VP1' = 141 (RSE 62.2%); control stream THETA VP1 '(0, 141) FIX'
+    lvp <- fixed(log(102)); label("Tramadol peripheral volume VP2; for a 70 kg reference (L)") # Table 5 'VP2' = 102 (RSE 73.6%); control stream THETA VP2 '(0, 102) FIX'
 
     # -----------------------------------------------------------------------
     # M1 formation clearance CLPM, one typical value per CYP2D6 activity-score
     # group (Table 2: G1 AS 0-0.5, G2 AS 1-1.5, G3 AS 2-3).
     # -----------------------------------------------------------------------
-    lcl_form_m1_asg1 <- log(5.08); label("Tramadol-to-M1 formation clearance CLPM, CYP2D6 group G1 (L/h/70 kg)") # Table 5 'CLPM (CYP2D6-G1)' = 5.08 (RSE 35%)
-    lcl_form_m1_asg2 <- log(11.4); label("Tramadol-to-M1 formation clearance CLPM, CYP2D6 group G2 (L/h/70 kg)") # Table 5 'CLPM (CYP2D6-G2)' = 11.4 (RSE 35%)
-    lcl_form_m1_asg3 <- log(14.7); label("Tramadol-to-M1 formation clearance CLPM, CYP2D6 group G3 (L/h/70 kg)") # Table 5 'CLPM (CYP2D6-G3)' = 14.7 (RSE 32%)
+    lcl_form_m1_asg1 <- log(5.08); label("Tramadol-to-M1 formation clearance CLPM, CYP2D6 group G1; for a 70 kg reference (L/h)") # Table 5 'CLPM (CYP2D6-G1)' = 5.08 (RSE 35%)
+    lcl_form_m1_asg2 <- log(11.4); label("Tramadol-to-M1 formation clearance CLPM, CYP2D6 group G2; for a 70 kg reference (L/h)") # Table 5 'CLPM (CYP2D6-G2)' = 11.4 (RSE 35%)
+    lcl_form_m1_asg3 <- log(14.7); label("Tramadol-to-M1 formation clearance CLPM, CYP2D6 group G3; for a 70 kg reference (L/h)") # Table 5 'CLPM (CYP2D6-G3)' = 14.7 (RSE 32%)
 
     # -----------------------------------------------------------------------
     # M1 disposition. CLMO has one typical value per OCT1 group (Table 2:
@@ -150,22 +151,22 @@ Healy_2025_tramadol <- function() {
     # estimates (Table 5 footnote a; VM1 scaled from an IV M1 study in dogs,
     # ref. 27).
     # -----------------------------------------------------------------------
-    lcl_m1_asg0 <- log(57.7); label("M1 elimination clearance CLMO, OCT1 group G0 (L/h/70 kg)") # Table 5 'CLMO (OCT1-G0)' = 57.7 (RSE 35%)
-    lcl_m1_asg1 <- log(78.7); label("M1 elimination clearance CLMO, OCT1 group G1 (L/h/70 kg)") # Table 5 'CLMO (OCT1-G1)' = 78.7 (RSE 34%)
-    lcl_m1_asg2 <- log(62.2); label("M1 elimination clearance CLMO, OCT1 group G2 (L/h/70 kg)") # Table 5 'CLMO (OCT1-G2)' = 62.2 (RSE 32%)
-    lq_m1 <- fixed(log(635)); label("M1 intercompartmental clearance QM (L/h/70 kg)") # Table 5 'QM' = 635 (footnote a, fixed)
-    lvc_m1 <- fixed(log(78.9)); label("M1 central volume VM1 (L/70 kg)") # Table 5 'VM1' = 78.9 (footnote a, fixed); Methods 'fixed to a value of 78.9 L/70 kg'
-    lvp_m1 <- log(101); label("M1 peripheral volume VM2 (L/70 kg)") # Table 5 'VM2' = 101 (RSE 101%)
+    lcl_m1_asg0 <- log(57.7); label("M1 elimination clearance CLMO, OCT1 group G0; for a 70 kg reference (L/h)") # Table 5 'CLMO (OCT1-G0)' = 57.7 (RSE 35%)
+    lcl_m1_asg1 <- log(78.7); label("M1 elimination clearance CLMO, OCT1 group G1; for a 70 kg reference (L/h)") # Table 5 'CLMO (OCT1-G1)' = 78.7 (RSE 34%)
+    lcl_m1_asg2 <- log(62.2); label("M1 elimination clearance CLMO, OCT1 group G2; for a 70 kg reference (L/h)") # Table 5 'CLMO (OCT1-G2)' = 62.2 (RSE 32%)
+    lq_m1 <- fixed(log(635)); label("M1 intercompartmental clearance QM; for a 70 kg reference (L/h)") # Table 5 'QM' = 635 (footnote a, fixed)
+    lvc_m1 <- fixed(log(78.9)); label("M1 central volume VM1; for a 70 kg reference (L)") # Table 5 'VM1' = 78.9 (footnote a, fixed); Methods 'fixed to a value of 78.9 L/70 kg'
+    lvp_m1 <- log(101); label("M1 peripheral volume VM2; for a 70 kg reference (L)") # Table 5 'VM2' = 101 (RSE 101%)
 
     # -----------------------------------------------------------------------
     # Sigmoid maturation on postmenstrual age (Eq. 2), all fixed (Table 5
     # footnote a; the same constants are hard-coded in the control stream $PK).
     # -----------------------------------------------------------------------
-    ltm50_cl <- fixed(log(39.1)); label("PMA at 50% maturation of CLPO (weeks)") # Table 5 'TM50 CLPO' = 39.1 (fixed)
+    ltm50_cl <- fixed(log(39.1)); label("PMA at 50% maturation of CLPO (week)") # Table 5 'TM50 CLPO' = 39.1 (fixed)
     lhill_cl <- fixed(log(6.76)); label("Hill coefficient of CLPO maturation (unitless)") # Table 5 'Hill coefficient CLPO' = 6.76 (fixed)
-    ltm50_cl_form_m1 <- fixed(log(39.8)); label("PMA at 50% maturation of CLPM (weeks)") # Table 5 'TM50 CLPM' = 39.8 (fixed)
+    ltm50_cl_form_m1 <- fixed(log(39.8)); label("PMA at 50% maturation of CLPM (week)") # Table 5 'TM50 CLPM' = 39.8 (fixed)
     lhill_cl_form_m1 <- fixed(log(9)); label("Hill coefficient of CLPM maturation (unitless)") # Table 5 'Hill coefficient CLPM' = 9 (fixed)
-    ltm50_cl_m1 <- fixed(log(47.7)); label("PMA at 50% maturation of CLMO (weeks)") # Table 5 'TM50 CLMO' = 47.7 (fixed)
+    ltm50_cl_m1 <- fixed(log(47.7)); label("PMA at 50% maturation of CLMO (week)") # Table 5 'TM50 CLMO' = 47.7 (fixed)
     lhill_cl_m1 <- fixed(log(3.4)); label("Hill coefficient of CLMO maturation (unitless)") # Table 5 'Hill coefficient CLMO' = 3.4 (fixed)
 
     # Allometric exponents (Eq. 1 and the Methods text: 0.75 for clearance,

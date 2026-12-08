@@ -67,6 +67,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     dosing = "cells (total CAR+ T cells infused, given as two records with the same amt: one on carte_cd8_pb and one on carte_cd4_pb; f() applies the 50% / 50% subset split)",
     concentration = "cells/uL (cart_cd8_pb, cart_cd4_pb, cart_cd3_pb); transgene copies/ug genomic DNA (transgene)"
   )
+  dosing <- c("carte_cd8_pb", "carte_cd4_pb")
 
   covariateData <- list(
     DIS_ALL = list(
@@ -204,7 +205,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     koff <- fixed(6.81e-5)
     label("CAR-CD19 dissociation rate constant, Koff (1/s)") # Table 2 Liso-cel: Koff = 6.81E-5 (fixed, ref 20)
     ag_car <- fixed(15000)
-    label("CAR density on CAR T cells, AgCAR (CARs/cell)") # Table 2 Liso-cel: AgCAR = 15,000 (fixed, refs 19, 41)
+    label("CAR density on CAR T cells, AgCAR; CARs/cell (receptors/cell)") # Table 2 Liso-cel: AgCAR = 15,000 (fixed, refs 19, 41)
     ag_tumor <- fixed(20000)
     label("CD19 density on DLBCL tumour cells, AgTumor (antigens/cell)") # Table 2 Liso-cel: AgTumor = 20,000 (DLBCL) (fixed, ref 39)
     ag_tumor_all <- fixed(4000)
@@ -232,7 +233,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     pct_cd4 <- fixed(50)
     label("Percentage of CD4+ CAR T cells in the infused product (%)") # Table 1: Liso-cel CD4/CD8 percentage 50%:50%
     int_transgene <- fixed(7.6204)
-    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR+ CD3 cells/uL), alpha") # Table 2 Liso-cel: alpha = 7.62 (fixed, ref 24); Appendix S2 code 7.6204
+    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR+ CD3 cells/uL), alpha (unitless)") # Table 2 Liso-cel: alpha = 7.62 (fixed, ref 24); Appendix S2 code 7.6204
     slope_transgene <- fixed(0.8537)
     label("Slope of ln(transgene copies/ug gDNA) on ln(CAR+ CD3 cells/uL), beta (unitless)") # Table 2 Liso-cel: beta = 0.85 (fixed, ref 24); Appendix S2 code 0.8537
 

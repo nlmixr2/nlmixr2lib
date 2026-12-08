@@ -3,6 +3,7 @@ Desai_2016_isavuconazole_secure <- function() {
   reference <- "Desai A, Kovanda L, Kowalski D, Lu Q, Townsend R, Bonate PL. Population Pharmacokinetics of Isavuconazole from Phase 1 and Phase 3 (SECURE) Trials in Adults and Target Attainment in Patients with Invasive Infections Due to Aspergillus and Other Filamentous Fungi. Antimicrobial Agents and Chemotherapy. 2016;60(9):5483-5491. doi:10.1128/AAC.02819-15"
   vignette <- "Desai_2016_isavuconazole_secure"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. A(1) / A(2) / A(3) of the Desai 2016 equation system on
@@ -61,18 +62,18 @@ Desai_2016_isavuconazole_secure <- function() {
     # (RACE_ASIAN = 0, DIS_HEALTHY = 0). All values are Desai 2016 Table 5,
     # 'Parameter estimates of the best covariate model'.
     lcl <- log(2.36);   label("Isavuconazole clearance for the Caucasian reference (L/h)")           # Desai 2016 Table 5: theta_1 (CL, Caucasian) = 2.36 L/h
-    lvc <- log(49.10);  label("Isavuconazole central volume of distribution (V_1, L)")               # Desai 2016 Table 5: theta_2 (V_1) = 49.10 L
-    lq  <- log(26.60);  label("Isavuconazole intercompartmental clearance (Q, L/h)")                 # Desai 2016 Table 5: theta_3 (Q) = 26.60 L/h
-    lvp <- log(417.0);  label("Isavuconazole peripheral volume for patients at BMI 24.80 (V_p, L)")  # Desai 2016 Table 5: theta_4 (V_p) = 417.0 L; assigned to the patient baseline -- see covariateData DIS_HEALTHY notes
+    lvc <- log(49.10);  label("Isavuconazole central volume of distribution; V_1 (L)")               # Desai 2016 Table 5: theta_2 (V_1) = 49.10 L
+    lq  <- log(26.60);  label("Isavuconazole intercompartmental clearance; Q (L/h)")                 # Desai 2016 Table 5: theta_3 (Q) = 26.60 L/h
+    lvp <- log(417.0);  label("Isavuconazole peripheral volume for patients at BMI 24.80; V_p (L)")  # Desai 2016 Table 5: theta_4 (V_p) = 417.0 L; assigned to the patient baseline -- see covariateData DIS_HEALTHY notes
 
     # Weibull absorption function (Desai 2016 p. 5484, second displayed
     # equation): WB = KAMAX x [1 - exp(-(RA x TAD)^GAM1)]. This is a
     # time-varying first-order absorption rate rather than a constant ka;
     # the Weibull form was chosen over first-order absorption on a drop in
     # objective function value of more than 1,000 points.
-    lkamax <- log(1.08); label("Weibull-absorption asymptotic maximum absorption rate (KAMAX, 1/h)") # Desai 2016 Table 5: theta_5 (KAMAX) = 1.08 1/h
-    lra    <- log(0.72); label("Weibull-absorption rate-scaling parameter (RA, 1/h)")                # Desai 2016 Table 5: theta_6 (RA) = 0.72 1/h
-    lgam1  <- log(4.88); label("Weibull-absorption shape parameter (GAM1, unitless)")                # Desai 2016 Table 5: theta_7 (GAM1) = 4.88
+    lkamax <- log(1.08); label("Weibull-absorption asymptotic maximum absorption rate; KAMAX (1/h)") # Desai 2016 Table 5: theta_5 (KAMAX) = 1.08 1/h
+    lra    <- log(0.72); label("Weibull-absorption rate-scaling parameter; RA (1/h)")                # Desai 2016 Table 5: theta_6 (RA) = 0.72 1/h
+    lgam1  <- log(4.88); label("Weibull-absorption shape parameter; GAM1 (unitless)")                # Desai 2016 Table 5: theta_7 (GAM1) = 4.88
 
     # Absolute bioavailability, fixed (not estimated) at 1 on the strength of
     # prior noncompartmental analyses in healthy subjects. Applies to the p.o.
@@ -96,7 +97,7 @@ Desai_2016_isavuconazole_secure <- function() {
     e_dis_healthy_vp <- -0.3765; label("Fractional effect of healthy-participant status on V_p, relative to the patient reference (unitless)")  # Derived from Desai 2016 Table 5: theta_11 (260 L) vs theta_4 (417 L)
 
     # BMI on V_p, centered-linear at 24.80 kg/m^2.
-    e_bmi_vp         <-  0.060; label("Linear-deviation effect of BMI on V_p, per kg/m^2 above 24.80 (per kg/m^2)")  # Desai 2016 Table 5: theta_10 (BMI on V_p) = 0.060
+    e_bmi_vp         <-  0.060; label("Linear-deviation effect of BMI on V_p, per kg/m^2 above 24.80 (1/(kg/m^2))")  # Desai 2016 Table 5: theta_10 (BMI on V_p) = 0.060
 
     # Inter-individual variability. Desai 2016 states that 'all random effects
     # were treated as log-normally (Ln) distributed' and reports the Table 5
@@ -128,7 +129,7 @@ Desai_2016_isavuconazole_secure <- function() {
     # At this magnitude the distinction matters: a proportional residual with
     # SD 0.4494 generates negative simulated concentrations, whereas lnorm
     # cannot. See the vignette's Assumptions and deviations section.
-    expSd <- 0.4494; label("Isavuconazole residual error, additive on the natural-log scale (log-scale SD)")  # Desai 2016 Table 5: theta_8 (W) = 44.94%
+    expSd <- 0.4494; label("Isavuconazole residual error, additive on the natural-log scale (unitless)")  # Desai 2016 Table 5: theta_8 (W) = 44.94%
   })
 
   model({

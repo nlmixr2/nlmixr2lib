@@ -73,7 +73,7 @@ summarises the provenance of each value used in the model.
 | `lkint` (Kint)       | 0.112 /day  | Table 4 final-model expanded-data column (95% CI 0.109-0.115) |
 | `lkss` (Kss, FIXED)  | 0.58 nM     | Methods Sect. 2.3.2 (in-vitro K_D 0.58 nM) + Fig. 3 caption (K_SS = (K_off + K_int)/K_on) |
 | `lkon` (Kon, FIXED)  | 559 nM^-1/day | Table 4 (Kon fixed across all models; documented constant) |
-| `lrbase` (R_base, FIXED) | 9.14 nM | Table 3 expanded data set (mean baseline total PCSK9) |
+| `lrbase_target` (R_base, FIXED) | 9.14 nM | Table 3 expanded data set (mean baseline total PCSK9) |
 | `allo_cl` / `allo_q` | 0.75        | Section 3.6 (theory-based allometric scaling on CLL and Q) |
 | `allo_vc`            | 1.0         | Section 3.6 (theory-based allometric scaling on Vc) |
 | `e_conmed_statin_cl` | 1.27        | Table 4 final-model expanded-data column (95% CI 1.10-1.45) |

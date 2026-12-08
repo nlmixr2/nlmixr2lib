@@ -30,6 +30,7 @@ Luo_2024_benazepril_pbpk <- function() {
   )
   vignette <- "Luo_2024_CES1_cirrhosis"
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("stomach", "central")
 
   # Segment-resolved gut-WALL states. The gut LUMEN segments use the
   # canonical stomach / duodenum / jejunum / ileum names; the tissue (wall)
@@ -142,12 +143,12 @@ Luo_2024_benazepril_pbpk <- function() {
   ini({
     # ================= BENAZEPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(6.696));        label("benazepril hepatic CES1 intrinsic clearance (log L/min)")  # Table 2: CLint 6696 mL/min [ref 43]
-    lcl_int_k            <- fixed(log(8.3916));       label("benazepril renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 8391.6 mL/min (footnote c, recalculated from CL_L,b)
-    lvc                  <- fixed(log(4.8));          label("benazepril systemic apparent volume of distribution (log L)")  # Table 2: Vsys 4.8 L [ref 45] (footnote g, calculated by WinNonlin)
-    lk12                 <- fixed(log(0.0215));       label("benazepril central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.0215 1/min [ref 45] (footnote g)
-    lk21                 <- fixed(log(0.0238));       label("benazepril peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.0238 1/min [ref 45] (footnote g)
-    lpeff                <- fixed(log(0.000121));     label("benazepril effective permeability Peff,A-B (log cm/s)")  # Table 2: Peff,A-B 1.21e-4 cm/s [ref 46]
+    lcl_int_h            <- fixed(log(6.696));        label("benazepril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 6696 mL/min [ref 43]
+    lcl_int_k            <- fixed(log(8.3916));       label("benazepril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 8391.6 mL/min (footnote c, recalculated from CL_L,b)
+    lvc                  <- fixed(log(4.8));          label("benazepril systemic apparent volume of distribution (L)")  # Table 2: Vsys 4.8 L [ref 45] (footnote g, calculated by WinNonlin)
+    lk12                 <- fixed(log(0.0215));       label("benazepril central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0215 1/min [ref 45] (footnote g)
+    lk21                 <- fixed(log(0.0238));       label("benazepril peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0238 1/min [ref 45] (footnote g)
+    lpeff                <- fixed(log(0.000121));     label("benazepril effective permeability Peff,A-B (cm/s)")  # Table 2: Peff,A-B 1.21e-4 cm/s [ref 46]
     kp_liver             <- fixed(0.087);             label("benazepril liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut               <- fixed(0.122);             label("benazepril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(0.088);             label("benazepril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
@@ -156,10 +157,10 @@ Luo_2024_benazepril_pbpk <- function() {
 
     # ================= BENAZEPRILAT (active metabolite) =================
     # Luo 2024 Table 2, benazeprilat row.
-    lcl_int_k_benat      <- fixed(log(0.4479));       label("benazeprilat renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 447.9 mL/min [ref 47]
-    lvc_benat            <- fixed(log(1.204));        label("benazeprilat systemic apparent volume of distribution (log L)")  # Table 2: Vsys 1.204 L [ref 48] (footnote f, simulated by WinNonlin)
-    lk12_benat           <- fixed(log(0.0438));       label("benazeprilat central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.0438 1/min [ref 48] (footnote f)
-    lk21_benat           <- fixed(log(0.00837));      label("benazeprilat peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.00837 1/min [ref 48] (footnote f)
+    lcl_int_k_benat      <- fixed(log(0.4479));       label("benazeprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 447.9 mL/min [ref 47]
+    lvc_benat            <- fixed(log(1.204));        label("benazeprilat systemic apparent volume of distribution (L)")  # Table 2: Vsys 1.204 L [ref 48] (footnote f, simulated by WinNonlin)
+    lk12_benat           <- fixed(log(0.0438));       label("benazeprilat central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0438 1/min [ref 48] (footnote f)
+    lk21_benat           <- fixed(log(0.00837));      label("benazeprilat peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.00837 1/min [ref 48] (footnote f)
     kp_liver_benat       <- fixed(0.093);             label("benazeprilat liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut_benat         <- fixed(0.088);             label("benazeprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_benat      <- fixed(0.101);             label("benazeprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
@@ -313,8 +314,8 @@ Luo_2024_benazepril_pbpk <- function() {
     d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * cl_int_k) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
-                     (q_ha + q_kid) * c_sys - q_gut * c_sys
-                     + k21 * peripheral1 - k12 * central
+                     (q_ha + q_kid) * c_sys - q_gut * c_sys +
+                     k21 * peripheral1 - k12 * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # ---- benazeprilat: no lumen states (it is not absorbed from the gut lumen) ----
@@ -332,8 +333,8 @@ Luo_2024_benazepril_pbpk <- function() {
                        (q_kid + fu_b_i_benat * cl_int_k_benat) * eff_kid_benat
 
     d/dt(central_benat) <- q_liver * eff_liver_benat + q_kid * eff_kid_benat -
-                        (q_ha + q_kid) * c_sys_benat - q_gut * c_sys_benat
-                        + k21_benat * peripheral1_benat - k12_benat * central_benat
+                        (q_ha + q_kid) * c_sys_benat - q_gut * c_sys_benat +
+                        k21_benat * peripheral1_benat - k12_benat * central_benat
     d/dt(peripheral1_benat) <- k12_benat * central_benat - k21_benat * peripheral1_benat
 
     # Table 2 also reports an oral bioavailability F = 0.35 for this drug

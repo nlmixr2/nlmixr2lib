@@ -66,7 +66,7 @@ Li_2017_pomalidomide_egfr <- function() {
     # clearance (5.13 L/h)'.
     # ------------------------------------------------------------------
     lcl_nonren <- log(3.96); label("Non-renal apparent clearance, the intercept of the CL/F vs eGFR relationship (L/h)") # Table 5 eGFR column: Intercept = 3.96 L/h (90% bootstrap CI 2.577-5.086)
-    e_crcl_cl_renal <- 0.0483; label("Slope of the renal clearance arm with respect to eGFR (L/h per mL/min/1.73 m^2)") # Table 5 eGFR column: Slope = 0.0483 (90% bootstrap CI 0.001-0.115)
+    e_crcl_cl_renal <- 0.0483; label("Slope of the renal clearance arm with respect to eGFR (L/h/(mL/min/1.73 m^2))") # Table 5 eGFR column: Slope = 0.0483 (90% bootstrap CI 0.001-0.115)
     lcrcl_hinge <- log(26.0); label("Breakpoint above which the CL/F vs eGFR relationship is flat (mL/min/1.73 m^2)") # Table 5 eGFR column: eGFR0 = 26.0 mL/min/1.73 m^2 (90% bootstrap CI 25.01-30.899)
 
     # ------------------------------------------------------------------
@@ -88,7 +88,7 @@ Li_2017_pomalidomide_egfr <- function() {
     # Table 5 reports the variance delta^2 = 0.351, so the log-scale SD is
     # sqrt(0.351) = 0.5925.
     # ------------------------------------------------------------------
-    expSd <- 0.5925; label("Log-scale residual standard deviation (log ng/mL)") # Table 5 eGFR column: delta^2 = 0.351 (90% bootstrap CI 0.221-0.492); sqrt(0.351) = 0.5925
+    expSd <- 0.5925; label("Log-scale residual standard deviation; log ng/mL (unitless)") # Table 5 eGFR column: delta^2 = 0.351 (90% bootstrap CI 0.221-0.492); sqrt(0.351) = 0.5925
   })
 
   model({

@@ -1,0 +1,361 @@
+---
+title: "Abrocitinib platelet K-PD (Soto 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Abrocitinib platelet K-PD (Soto 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Soto_2020_abrocitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Soto_2020_abrocitinib"))$description`
+* Article: <https://doi.org/10.1002/psp4.12548> (open access). No correction
+  notice was listed in Europe PMC as of 2026-12-01.
+
+Abrocitinib concentrations were not available when the model was built, so
+the paper uses a kinetic-pharmacodynamic (K-PD) model: each oral dose (mg) is a
+bolus into a virtual one-compartment body amount (`depot_kpd`) that is
+eliminated at a fixed first-order rate `ke`, and the drug effect is the amount
+in that compartment times a linear slope. The effect inhibits proliferation of
+platelet progenitors in a Friberg-type chain (`prol` -> `transit1..3` ->
+`circ`) with the usual `(CircP0 / CircP)^gamma` feedback. A later
+concentration-driven platelet model for abrocitinib from the same sponsor is
+packaged separately as `modellib("Wojciechowski_2022_abrocitinib_platelets")`.
+
+# Population
+
+The model was fitted to 2330 platelet counts from 264 adults with
+moderate-to-severe atopic dermatitis in the phase IIb dose-ranging study
+(Gooderham 2019): placebo (n = 56) or abrocitinib 10 (n = 49), 30 (n = 51),
+100 (n = 56) or 200 mg (n = 55) once daily for 12 weeks, followed by 4 weeks
+off treatment. Platelets were measured at screening, baseline, weeks 1, 2, 4,
+6, 8 and 12 and at weeks 13, 14 and 16. Group baselines were 268-284 x
+1000/uL. The paper does not report age, weight, sex or race; those are in the
+primary trial report.
+
+```{r population}
+str(readModelDb("Soto_2020_abrocitinib")()$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lkel` (ke, fixed) | 0.278 1/h | Table 1 'ke, hour-1' (RSE 'NA', not estimated) |
+| `lslope` | 0.00231 1/mg | Table 1 'Slope, mg-1' |
+| `lrbase` (BASE = CircP0) | 272 x 1000/uL | Table 1 'BASE' |
+| `lmtt` | 197 h | Table 1 'MTT, hour' |
+| `lgamma` | 0.314 | Table 1 'gamma' |
+| `etalrbase` variance | 0.212^2 = 0.044944 | Table 1 'IIV on BASE, %' = 21.2; %CV = sqrt(omega^2) x 100 (Methods) |
+| `etalslope` variance | 0.60^2 = 0.36 | Table 1 'IIV on slope, %' = 60 |
+| `etalrbase`-`etalslope` covariance | -0.0258 x 0.212 x 0.60 = -0.00328 | Table 1 'Correlation' |
+| `addSd` | 13.6 x 1000/uL | Table 1 'Residual error (additive)' |
+| `propSd` | 0.0983 | Table 1 'Residual error (proportional), %' = 9.83 |
+| `d/dt(depot_kpd) = -ke * depot_kpd` | | Methods 'K-PD model', first equation |
+| `edrug = slope * depot_kpd` | | Methods 'K-PD model', second equation |
+| `prol`, `transit1..3`, `circ` ODEs | | Methods 'PD semimechanistic model' equations |
+| `Rbd = (CircP0 / CircP)^gamma` | | Methods, Rbd equation; Figure 1 |
+| `ksyn = ktr`, `kel(platelets) = ktr`, `MTT = 4 / ktr` | | Figure 1 and Methods text |
+| `PLT ~ add(addSd) + prop(propSd)` | | Methods 'Random effects model', Y = F + eps1 + F * eps2 |
+
+# Simulation helpers
+
+The trial dosed once daily for 12 weeks (84 doses) and followed patients to
+week 16. All doses go into `depot_kpd`; observations are taken on the
+circulating-platelet state `circ`, where rxode2 also reports `PLT`.
+
+```{r helpers}
+mod <- readModelDb("Soto_2020_abrocitinib")
+mod_typ <- rxode2::zeroRe(mod)
+
+make_events <- function(dose, obs_weeks, n = 1, id_offset = 0) {
+  ids <- id_offset + seq_len(n)
+  dose_rows <- tidyr::expand_grid(id = ids, time = (0:83) * 24) |>
+    mutate(evid = 1L, amt = dose, cmt = "depot_kpd")
+  obs_rows <- tidyr::expand_grid(id = ids, time = obs_weeks * 168) |>
+    mutate(evid = 0L, amt = 0, cmt = "circ")
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(dose = dose) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Checks on the structure
+
+## Placebo holds the baseline
+
+With no drug the feedback term is 1 and every state stays at `BASE`.
+
+```{r placebo-hold}
+plc <- rxode2::rxSolve(mod_typ, make_events(0, c(0, 4, 12, 16)), returnType = "data.frame")
+stopifnot(all(abs(plc$PLT - 272) < 1e-6))
+plc[, c("time", "PLT")]
+```
+
+## The K-PD amount matches its closed form
+
+The virtual amount after repeated 200 mg boluses is a sum of exponentials;
+both sides use the same `ke`, so the bound is numerical tolerance only.
+
+```{r kpd-closed-form}
+grid_w <- c(0.5, 1, 2, 4, 12) # weeks
+kpd <- rxode2::rxSolve(mod_typ, make_events(200, grid_w), returnType = "data.frame")
+closed <- sapply(kpd$time, function(t) {
+  td <- (0:83) * 24
+  td <- td[td <= t]
+  sum(200 * exp(-0.278 * (t - td)))
+})
+stopifnot(all(abs(kpd$depot_kpd - closed) / closed < 1e-4))
+data.frame(week = kpd$time / 168, depot_kpd = kpd$depot_kpd, closed_form = closed)
+```
+
+# Typical platelet time-course by dose
+
+Replicates the shape of Figure 2b of Soto 2020 (percentage change from
+baseline by arm) for the typical patient.
+
+```{r typical}
+week_grid <- seq(0, 16, by = 1 / 7)
+typ <- bind_rows(lapply(c(0, 10, 30, 100, 200), function(d) {
+  rxode2::rxSolve(mod_typ, make_events(d, week_grid), returnType = "data.frame") |>
+    mutate(dose = d)
+})) |>
+  mutate(week = time / 168, pct_change = 100 * (PLT / 272 - 1), arm = factor(paste(dose, "mg"), levels = paste(c(0, 10, 30, 100, 200), "mg")))
+
+ggplot(typ, aes(week, pct_change, colour = arm)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = 2, colour = "grey50") +
+  labs(
+    x = "Time after first dose (weeks)", y = "Platelet change from baseline (%)", colour = "Daily dose",
+    caption = "Typical patient. Replicates the shape of Figure 2b of Soto 2020."
+  ) +
+  theme_bw()
+```
+
+The paper reports observed median declines from baseline at week 4 of 11%
+(100 mg) and 29% (200 mg), and of 8% and 15% at week 12 (Results, 'Data for
+analysis'). These are observed medians and the model was fitted to them, so
+the typical-patient prediction should land close but need not match exactly.
+
+```{r typical-vs-text}
+lookup <- function(d, w) {
+  v <- typ$pct_change[typ$dose == d & abs(typ$week - w) < 1e-6]
+  stopifnot(length(v) == 1)
+  v
+}
+cmp <- tibble::tribble(
+  ~dose, ~week, ~observed_median_pct,
+  100, 4, -11,
+  200, 4, -29,
+  100, 12, -8,
+  200, 12, -15
+) |>
+  rowwise() |>
+  mutate(typical_model_pct = round(lookup(dose, week), 1)) |>
+  ungroup()
+# The two sides differ by the observed data's sampling scatter and the
+# skew of the cohort around the typical patient, both a few points.
+stopifnot(all(abs(cmp$typical_model_pct - cmp$observed_median_pct) < 6))
+cmp |>
+  rename(
+    "Dose (mg)" = dose, "Week" = week, "Observed median (%)" = observed_median_pct,
+    "Typical-patient model (%)" = typical_model_pct
+  ) |>
+  knitr::kable()
+```
+
+# Visual predictive check
+
+Replicates Figure 3 of Soto 2020: 5th, 50th and 95th percentiles of simulated
+platelet counts (with residual error) per arm, 200 virtual patients per arm.
+
+```{r vpc}
+rxode2::rxSetSeed(553)
+vpc_weeks <- c(0, 1, 2, 4, 6, 8, 12, 13, 14, 16)
+arms <- c(0, 10, 30, 100, 200)
+ev_vpc <- bind_rows(lapply(seq_along(arms), function(i) {
+  make_events(arms[i], vpc_weeks, n = 200, id_offset = (i - 1) * 200)
+}))
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, keep = "dose", returnType = "data.frame")
+vpc_sum <- sim_vpc |>
+  mutate(week = time / 168, arm = factor(ifelse(dose == 0, "Placebo", paste(dose, "mg")), levels = c("Placebo", paste(arms[-1], "mg")))) |>
+  group_by(arm, week) |>
+  summarise(q05 = quantile(sim, 0.05), q50 = median(sim), q95 = quantile(sim, 0.95), .groups = "drop")
+
+ggplot(vpc_sum, aes(week)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "lightblue", alpha = 0.6) +
+  geom_line(aes(y = q50)) +
+  facet_wrap(~arm, nrow = 1) +
+  coord_cartesian(ylim = c(50, 600)) +
+  labs(
+    x = "Time after first dose (weeks)", y = "Platelets (x 1000/uL)",
+    caption = "Simulated median and 5th-95th percentiles. Replicates Figure 3 of Soto 2020."
+  ) +
+  theme_bw()
+```
+
+The simulated median follows Figure 3 closely (about 192 x 1000/uL at week
+4 in the 200 mg arm in a 3000-patient run, against about 195 in the figure),
+and the placebo 5th-95th percentile band (about 181-400) is close to the
+figure's (about 185-430). The lower tail of the treated arms is wider than
+the figure shows: in the 200 mg arm at week 4 the simulated 5th percentile is
+about 100 x 1000/uL, where Figure 3 shows about 140. Figure 3 and Figure 4
+cannot both come from the same simulation design here: Figure 4 puts about
+16% of 200 mg patients below 125 x 1000/uL at their nadir, which needs a
+week-4 5th percentile well below 125. This model reproduces Figure 4,
+Figure 5 and the incidences quoted in the Discussion (next section), so the
+difference is most likely in the VPC design, for example simulating on the
+trial's own dosing records, in which patients whose platelets fell were
+interrupted or discontinued. The paper does not describe the VPC dataset, and
+no parameter was adjusted.
+
+# Projected incidence of low platelet counts
+
+Replicates Figures 4 and 5 of Soto 2020. Following the paper's Methods
+('Simulations'), each virtual patient is dosed once daily for 12 weeks and
+sampled at weeks 0, 1, 2, 4, 6, 8 and 12; the individual nadir is the lowest
+simulated count (with residual error) over those samples. The paper simulated
+300 patients 1000 times per dose; here 200 patients per dose are simulated
+once, so the curves carry Monte-Carlo noise of a few percentage points.
+
+```{r incidence}
+rxode2::rxSetSeed(2020)
+inc_doses <- seq(0, 225, by = 25)
+inc_weeks <- c(0, 1, 2, 4, 6, 8, 12)
+ev_inc <- bind_rows(lapply(seq_along(inc_doses), function(i) {
+  make_events(inc_doses[i], inc_weeks, n = 200, id_offset = (i - 1) * 200)
+}))
+sim_inc <- rxode2::rxSolve(mod, ev_inc, keep = "dose", returnType = "data.frame")
+
+thresholds <- c(
+  "Below 150,000/uL (grade >= 1)" = 150, "Below 125,000/uL" = 125,
+  "Below 100,000/uL" = 100, "Below 75,000/uL (grade >= 2)" = 75,
+  "Below 50,000/uL (grade >= 3)" = 50
+)
+nadirs <- sim_inc |>
+  group_by(dose, id) |>
+  summarise(
+    all = min(sim),
+    early = min(sim[time <= 4 * 168]),
+    late = min(sim[time > 4 * 168]),
+    .groups = "drop"
+  )
+incidence <- bind_rows(lapply(names(thresholds), function(nm) {
+  nadirs |>
+    group_by(dose) |>
+    summarise(
+      all = 100 * mean(all < thresholds[[nm]]),
+      early = 100 * mean(early < thresholds[[nm]]),
+      late = 100 * mean(late < thresholds[[nm]]),
+      .groups = "drop"
+    ) |>
+    mutate(threshold = factor(nm, levels = names(thresholds)))
+}))
+
+ggplot(incidence, aes(dose, all, colour = threshold)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Abrocitinib dose (mg once daily)", y = "Projected incidence (%)", colour = NULL,
+    caption = "Nadir over weeks 0-12. Replicates Figure 4 of Soto 2020."
+  ) +
+  theme_bw()
+
+incidence |>
+  filter(threshold %in% names(thresholds)[3:5]) |>
+  pivot_longer(c(early, late), names_to = "period", values_to = "pct") |>
+  mutate(period = ifelse(period == "early", "(a) weeks 0-4", "(b) weeks 6-12")) |>
+  ggplot(aes(dose, pct, colour = threshold)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~period, ncol = 1) +
+  labs(
+    x = "Abrocitinib dose (mg once daily)", y = "Projected incidence (%)", colour = NULL,
+    caption = "Replicates Figure 5 of Soto 2020."
+  ) +
+  theme_bw()
+```
+
+Values read from the published figures and the Discussion, against this
+simulation:
+
+```{r incidence-table}
+ref <- tibble::tribble(
+  ~dose, ~threshold, ~published,
+  100, "Below 150,000/uL (grade >= 1)", "about 13 (Figure 4)",
+  100, "Below 75,000/uL (grade >= 2)", "0 (90% PI 0.0-0.7; Discussion)",
+  200, "Below 150,000/uL (grade >= 1)", "about 31 (Figure 4)",
+  200, "Below 125,000/uL", "about 16 (Figure 4)",
+  200, "Below 100,000/uL", "about 7 (Figure 4)",
+  200, "Below 75,000/uL (grade >= 2)", "2.7 (90% PI 1.3-4.3; Discussion)"
+)
+tab <- ref |>
+  left_join(
+    incidence |> mutate(threshold = as.character(threshold)) |> select(dose, threshold, all),
+    by = c("dose", "threshold")
+  )
+# Proportions from 200 patients: the Monte-Carlo SE is about 3.3 points at
+# 30% and 1.1 points at 3%, so the bounds below sit roughly 3-4 SE wide.
+p200 <- function(th) tab$all[tab$dose == 200 & tab$threshold == th]
+stopifnot(
+  abs(p200("Below 150,000/uL (grade >= 1)") - 31) < 12,
+  abs(p200("Below 125,000/uL") - 16) < 10,
+  p200("Below 75,000/uL (grade >= 2)") < 8,
+  incidence$all[incidence$dose == 0 & incidence$threshold == "Below 125,000/uL"] < 5
+)
+tab |>
+  rename("Dose (mg)" = dose, "Threshold" = threshold, "Published (%)" = published, "Simulated (%)" = all) |>
+  knitr::kable(digits = 1)
+```
+
+A larger simulation run while preparing this page (3000 patients per dose)
+gave 31.0%, 15.7%, 6.9% and 2.7% at 200 mg for the 150, 125, 100 and 75 x
+1000/uL thresholds, and 12.3% and 0.2% at 100 mg for the 150 and 75 x 1000/uL
+thresholds, in line with Figure 4 and the Discussion. The match depends on
+taking the nadir of the observations including residual error; the nadir of
+the error-free individual prediction is lower by several points (23% below
+150 x 1000/uL at 200 mg), so the paper's incidences evidently include
+residual error.
+
+# NCA
+
+This is a K-PD model: no drug concentration is predicted, so a PKNCA
+analysis of drug exposure does not apply. The checks above (baseline hold,
+closed-form K-PD amount, typical time-course against the reported declines,
+VPC and incidence against Figures 3-5) take its place.
+
+# Assumptions and deviations
+
+* `ke` is encoded as fixed. Table 1 gives its RSE as 'NA' (not applicable),
+  the paper's marking for a value that was not estimated; the paper does not
+  say where the value came from. It corresponds to a half-life of 2.5 h.
+* The proliferation equation is implemented exactly as printed,
+  `ksyn * Prol * Rbd * (1 - Drug effect) - ktr * Prol`, with `ksyn = ktr`
+  (Figure 1). The linear drug effect exceeds 1, and the equation would turn
+  proliferation negative, only for amounts above 1 / 0.00231 = 433 mg in the
+  virtual compartment; the studied doses (up to 200 mg once daily) stay well
+  below that for the typical patient.
+* Residual error `Y = F + eps1 + F * eps2` with independent epsilons is
+  encoded as nlmixr2's combined additive + proportional error (variances
+  add). Table 1 reports both terms in standard-deviation units.
+* `%CV = sqrt(omega^2) x 100` (Methods), so the IIV variances are the squared
+  CVs, not `log(CV^2 + 1)`.
+* Doses are given as bolus amounts in mg into `depot_kpd`; the paper calls
+  this a 'virtual one-compartment model with bolus input'.
+* The lower tail of the Figure 3 VPC in the treated arms is narrower than
+  this model's (see 'Visual predictive check'), while Figures 4 and 5 and
+  the Discussion incidences are reproduced. The values were not adjusted.
+* The paper reports no demographics beyond dose groups and baseline platelet
+  counts, so the virtual cohort carries no covariates (the model has none).

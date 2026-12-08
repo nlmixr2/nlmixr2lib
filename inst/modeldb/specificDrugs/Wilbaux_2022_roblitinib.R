@@ -101,9 +101,9 @@ Wilbaux_2022_roblitinib <- function() {
     # values used during fitting; standard rounded reference values are
     # used here (WT 70 kg, BMI 25 kg/m^2, DOSE 100 mg). See vignette
     # Assumptions and deviations.
-    e_bmi_d1  <- -1.66  ; label("Power exponent of BMI on Tk0 (unitless; reference 25 kg/m^2)")      # Wilbaux 2022 Table 1: BMI effect on Tk0 = -1.66, RSE 25%
-    e_dose_d1 <-  0.983 ; label("Power exponent of DOSE on Tk0 (unitless; reference 100 mg)")       # Wilbaux 2022 Table 1: Dose effect on Tk0 = 0.983, RSE 28%
-    e_wt_vc   <-  0.332 ; label("Power exponent of WT on V1/F (unitless; reference 70 kg)")          # Wilbaux 2022 Table 1: Weight effect on V1/F = 0.332, RSE 33%
+    e_bmi_d1  <- -1.66  ; label("Power exponent of BMI on Tk0; reference 25 kg/m^2 (unitless)")      # Wilbaux 2022 Table 1: BMI effect on Tk0 = -1.66, RSE 25%
+    e_dose_d1 <-  0.983 ; label("Power exponent of DOSE on Tk0; reference 100 mg (unitless)")       # Wilbaux 2022 Table 1: Dose effect on Tk0 = 0.983, RSE 28%
+    e_wt_vc   <-  0.332 ; label("Power exponent of WT on V1/F; reference 70 kg (unitless)")          # Wilbaux 2022 Table 1: Weight effect on V1/F = 0.332, RSE 33%
 
     # Inter-individual variability. Wilbaux 2022 Table 1 column header
     # is "IIV: SD of random effect (% RSE)", so the tabulated values are

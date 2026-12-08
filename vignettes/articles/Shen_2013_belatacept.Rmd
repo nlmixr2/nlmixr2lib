@@ -100,7 +100,8 @@ make_single_dose <- function(n, dose_mg_per_kg, body_weight_kg = 70,
         amt  = c(amt_mg, rep(NA_real_, length(obs_times_day))),
         evid = c(1L, rep(0L, length(obs_times_day))),
         dur  = c(dur_d, rep(NA_real_, length(obs_times_day))),
-        cmt  = c("central", rep("Cc", length(obs_times_day))),
+        cmt  = "central",
+        dvid = c(NA_integer_, rep(1L, length(obs_times_day))),  # 1 = Cc
         cohort = paste0(dose_mg_per_kg, " mg/kg"),
         stringsAsFactors = FALSE
       )

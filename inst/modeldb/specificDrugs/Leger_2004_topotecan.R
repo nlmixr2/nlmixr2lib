@@ -3,6 +3,7 @@ Leger_2004_topotecan <- function() {
   reference <- "Leger F, Loos WJ, Fourcade J, Bugat R, Goffinet M, Mathijssen RHJ, Verweij J, Sparreboom A, Chatelut E. Factors affecting pharmacokinetic variability of oral topotecan: a population analysis. Br J Cancer. 2004;90(2):343-347. doi:10.1038/sj.bjc.6601469"
   vignette <- "Leger_2004_topotecan"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -32,10 +33,10 @@ Leger_2004_topotecan <- function() {
     ),
     WHO_PS = list(
       description = "World Health Organization performance status (integer score)",
-      units = "(integer score 0-3 in this cohort)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-ordinal effect on CL: typical CL is multiplied by (1 - 0.12 * WHO_PS), so a WHO_PS = 2 patient has 24% lower CL than a WHO_PS = 0 patient (Leger 2004 Discussion). Distribution in cohort (Leger 2004 Table 1): WHO PS 0 / 1 / 2 / 3 = 79 / 98 / 11 / 2 patients (N = 190).",
+      notes = "Linear-ordinal effect on CL: typical CL is multiplied by (1 - 0.12 * WHO_PS), so a WHO_PS = 2 patient has 24% lower CL than a WHO_PS = 0 patient (Leger 2004 Discussion). Distribution in cohort (Leger 2004 Table 1): WHO PS 0 / 1 / 2 / 3 = 79 / 98 / 11 / 2 patients (N = 190). Units: integer score 0-3 in this cohort.",
       source_name = "PS"
     )
   )
@@ -85,8 +86,8 @@ Leger_2004_topotecan <- function() {
     # Covariate-effect slopes on CL. Both are linear-scale because they appear
     # inside additive / one-minus-product covariate terms rather than as
     # exponentiated multipliers.
-    e_crcl_cl   <- 2.1;  label("Slope of CL on Cockcroft-Gault CrCl (L/h per L/h of CrCl)") # Leger 2004 Table 3: theta2 = 2.1 (95% CI 1.0); additive linear CrCl-on-CL slope (CrCl in L/h)
-    e_who_ps_cl <- 0.12; label("Fractional reduction of CL per unit WHO PS (1/unit)")        # Leger 2004 Table 3: theta3 = 0.12 (95% CI 0.09); multiplicative-linear PS effect (1 - 0.12 * WHO_PS)
+    e_crcl_cl   <- 2.1;  label("Slope of CL on Cockcroft-Gault CrCl; L/h per L/h of CrCl (unitless)") # Leger 2004 Table 3: theta2 = 2.1 (95% CI 1.0); additive linear CrCl-on-CL slope (CrCl in L/h)
+    e_who_ps_cl <- 0.12; label("Fractional reduction of CL per unit WHO PS; 1/unit (unitless)")        # Leger 2004 Table 3: theta3 = 0.12 (95% CI 0.09); multiplicative-linear PS effect (1 - 0.12 * WHO_PS)
 
     # Inter-individual variability (Leger 2004 Table 3 final-covariate-model
     # %CV column, cycle 1). Log-normal scale: omega^2 = log(CV^2 + 1).

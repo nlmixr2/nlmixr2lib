@@ -30,6 +30,7 @@ Paris_2023_nusinersen_qsp <- function() {
     dosing = "mg",
     concentration = "ng/mL"
   )
+  dosing <- "csf"
 
   # The pNfH model tracks concentrations (ng/mL) in seven fluid/tissue spaces
   # and the volumes (mL) of those spaces as ODE states; the nusinersen PK
@@ -169,7 +170,7 @@ Paris_2023_nusinersen_qsp <- function() {
     # ---- SMA-specific PNS leakage r14 = A + B * C^(-age) ----
     r14_a <- 1.6e-7; label("Age-independent SMA PNS leakage term, r14A (1/day)") # Table 1 / Table S4 r14A (1.6 +/- 1.0) x 10-7 (untreated population); Appendix S2 r14_A
     r14_b <- 1.8e-5; label("Age-dependent SMA PNS leakage amplitude, r14B (1/day)") # Table 1 / Table S4 r14B (1.8 +/- 0.6) x 10-5 (untreated population); Appendix S2 r14_B
-    lr14_c <- log(3.3); label("Base of the age decay of SMA leakage, r14C (unitless, per year of age)") # Table 1 / Table S4 r14C 3.3 +/- 0.9 (untreated population); Appendix S2 r14_C
+    lr14_c <- log(3.3); label("Base of the age decay of SMA leakage, r14C; per year of age (unitless)") # Table 1 / Table S4 r14C 3.3 +/- 0.9 (untreated population); Appendix S2 r14_C
 
     # ---- Synaptic-pruning function f(age) = P1 exp(-P2 age) + P3 exp(-P4 age) + P5 ----
     p1_prune <- -541.4912301; label("Pruning-function coefficient P1 (unitless)") # Appendix S2 P1 = -541.4912301; Table S4 P1 -541.5

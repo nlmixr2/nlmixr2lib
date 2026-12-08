@@ -37,6 +37,7 @@ Chou_2021_pfos_human_gestational_pbpk <- function() {
   )
   vignette <- "Chou_2021_pfos_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "stomach"
 
   paper_specific_compartments <- c(
     "kidney_blood",
@@ -134,10 +135,10 @@ Chou_2021_pfos_human_gestational_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.00269267)); label("Free fraction of PFOS in maternal plasma (unitless)")  # GFit_H calibrated 'Free' = 0.00269267 (Table 2 human pregnant 0.0027)
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h per BW^-0.25)")           # HMod GHumanPBPK 'K0C' = 1
-    lkabs   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h per BW^-0.25)") # HMod GHumanPBPK 'KabsC' = 2.12
-    lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h per BW^-0.25)")     # HMod GHumanPBPK 'KunabsC' = 7.05e-5
-    lge     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h per BW^0.25)")              # HMod GHumanPBPK 'GEC' = 3.510
+    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # HMod GHumanPBPK 'K0C' = 1
+    lkabs   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # HMod GHumanPBPK 'KabsC' = 2.12
+    lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # HMod GHumanPBPK 'KunabsC' = 7.05e-5
+    lge     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # HMod GHumanPBPK 'GEC' = 3.510
 
     lkp_liver    <- fixed(log(2.03)); label("Liver-to-plasma partition coefficient PL (unitless)")            # HMod GHumanPBPK 'PL' = 2.03
     lkp_kidney   <- fixed(log(1.26)); label("Kidney-to-plasma partition coefficient PK (unitless)")           # HMod GHumanPBPK 'PK' = 1.26
@@ -146,22 +147,22 @@ Chou_2021_pfos_human_gestational_pbpk <- function() {
     lkp_rest     <- fixed(log(0.20)); label("Rest-of-body-to-plasma partition coefficient PRest (unitless)")  # HMod GHumanPBPK 'PRest' = 0.20
     lkp_placenta <- fixed(log(0.131036)); label("Placenta-to-plasma partition coefficient PPla (unitless)")   # GFit_H calibrated 'PPla' = 0.131036 (Table 2 human pregnant 0.13)
 
-    lkbile  <- fixed(log(1.3e-4)); label("Biliary elimination rate constant KbileC (1/h per BW^-0.25)")  # HMod GHumanPBPK 'KbileC' = 1.3e-4
-    lkurine <- fixed(log(0.096));  label("Urinary elimination rate constant KurineC (1/h per BW^-0.25)") # HMod GHumanPBPK 'KurineC' = 0.096
+    lkbile  <- fixed(log(1.3e-4)); label("Biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # HMod GHumanPBPK 'KbileC' = 1.3e-4
+    lkurine <- fixed(log(0.096));  label("Urinary elimination rate constant KurineC (1/h/kg^-0.25)") # HMod GHumanPBPK 'KurineC' = 0.096
 
-    lvmax_baso_invitro   <- fixed(log(479));      label("In vitro Vmax, basolateral Oat1/Oat3 (pmol/mg protein/min)")  # HMod GHumanPBPK 'Vmax_baso_invitro' = 479
-    lvmax_apical_invitro <- fixed(log(51803));    label("In vitro Vmax, apical Oatp1a1 (pmol/mg protein/min)")         # HMod GHumanPBPK 'Vmax_apical_invitro' = 51803
+    lvmax_baso_invitro   <- fixed(log(479));      label("In vitro Vmax, basolateral Oat1/Oat3; per mg protein (pmol/mg/min)")  # HMod GHumanPBPK 'Vmax_baso_invitro' = 479
+    lvmax_apical_invitro <- fixed(log(51803));    label("In vitro Vmax, apical Oatp1a1; per mg protein (pmol/mg/min)")         # HMod GHumanPBPK 'Vmax_apical_invitro' = 51803
     lkm_baso             <- fixed(log(20.1));     label("Michaelis constant, basolateral transporters (mg/L)")         # HMod GHumanPBPK 'Km_baso' = 20.1 (code default; not calibrated)
     lkm_apical           <- fixed(log(247.817));  label("Michaelis constant, apical transporters (mg/L)")              # GFit_H calibrated code parameter 'Km_apical' = 247.817 (Table 2 human pregnant 248; see Errata re labelling)
     lrafbaso             <- fixed(log(1));        label("Relative activity factor, basolateral transporters (unitless)") # HMod GHumanPBPK 'RAFbaso' = 1
     lrafapi              <- fixed(log(0.001));    label("Relative activity factor, apical transporters (unitless)")      # HMod GHumanPBPK 'RAFapi' = 0.001
     lkdif                <- fixed(log(0.001));    label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # HMod GHumanPBPK 'Kdif' = 0.001
-    lkefflux             <- fixed(log(0.0147148)); label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h per BW^-0.25)")  # GFit_H calibrated 'KeffluxC' = 0.0147148 (Table 2 human pregnant 0.015)
+    lkefflux             <- fixed(log(0.0147148)); label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # GFit_H calibrated 'KeffluxC' = 0.0147148 (Table 2 human pregnant 0.015)
 
-    lktrans1 <- fixed(log(0.788627)); label("Mother-to-fetus placental transfer rate Ktrans1C (L/h per kg^0.75)")  # GFit_H calibrated 'Ktrans1C' = 0.788627 (Table 2 human pregnant 0.79)
-    lktrans2 <- fixed(log(1.11518));  label("Fetus-to-mother placental transfer rate Ktrans2C (L/h per kg^0.75)")  # GFit_H calibrated 'Ktrans2C' = 1.11518 (Table 2 human pregnant 1.12)
-    lktrans3 <- fixed(log(0.006));    label("Fetus-to-amniotic-fluid transfer rate Ktrans3C (L/h per kg^0.75)")   # HMod GHumanPBPK 'Ktrans3C' = 0.006
-    lktrans4 <- fixed(log(0.001));    label("Amniotic-fluid-to-fetus transfer rate Ktrans4C (L/h per kg^0.75)")   # HMod GHumanPBPK 'Ktrans4C' = 0.001
+    lktrans1 <- fixed(log(0.788627)); label("Mother-to-fetus placental transfer rate Ktrans1C (L/h/kg^0.75)")  # GFit_H calibrated 'Ktrans1C' = 0.788627 (Table 2 human pregnant 0.79)
+    lktrans2 <- fixed(log(1.11518));  label("Fetus-to-mother placental transfer rate Ktrans2C (L/h/kg^0.75)")  # GFit_H calibrated 'Ktrans2C' = 1.11518 (Table 2 human pregnant 1.12)
+    lktrans3 <- fixed(log(0.006));    label("Fetus-to-amniotic-fluid transfer rate Ktrans3C (L/h/kg^0.75)")   # HMod GHumanPBPK 'Ktrans3C' = 0.006
+    lktrans4 <- fixed(log(0.001));    label("Amniotic-fluid-to-fetus transfer rate Ktrans4C (L/h/kg^0.75)")   # HMod GHumanPBPK 'Ktrans4C' = 0.001
 
     lfree_fet     <- fixed(log(0.00382031)); label("Free fraction of PFOS in fetal plasma (unitless)")            # GFit_H calibrated 'Free_Fet' = 0.00382031 (Table 2 human 0.0038)
     lkp_liver_fet <- fixed(log(0.579717));   label("Fetal liver-to-plasma partition coefficient PL_Fet (unitless)") # GFit_H calibrated 'PL_Fet' = 0.579717 (Table 2 0.58)

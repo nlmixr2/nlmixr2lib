@@ -71,7 +71,7 @@ Lindauer_2017_lacosamide_dropout <- function() {
     # are on the log-hazard scale (their exp() gives the hazard ratio).
     # ----------------------------------------------------------------------
 
-    bp1_drop  <- log(20);    label("Log breakpoint 1 (day) -- transition from k1 to k2")   # Lindauer 2017 Table 2 BP1 = 20 days (90% CI 18.2-20.9)
+    bp1_drop  <- log(20);    label("Log breakpoint 1; transition from k1 to k2 (day)")   # Lindauer 2017 Table 2 BP1 = 20 days (90% CI 18.2-20.9)
     dbp2_drop <- log(9.76);  label("Log delta between BP2 and BP1 (day)")                  # Lindauer 2017 Table 2 D(BP2-BP1) = 9.76 (90% CI 5.29-11.5)
     dbp3_drop <- log(105);   label("Log delta between BP3 and BP2 (day)")                  # Lindauer 2017 Table 2 D(BP3-BP2) = 105 (90% CI 95.7-140)
     dbp4_drop <- log(340);   label("Log delta between BP4 and BP3 (day)")                  # Lindauer 2017 Table 2 D(BP4-BP3) = 340 (90% CI 251-357)
@@ -82,8 +82,8 @@ Lindauer_2017_lacosamide_dropout <- function() {
     lk4_drop <- log(0.000613); label("Log dropout hazard from BP3 to BP4 (1/day)")         # Lindauer 2017 Table 2 k4 = 0.000613 (90% CI 0.000456-0.00074)
     lk5_drop <- log(0.00221);  label("Log dropout hazard from BP4 to end of trial (1/day)") # Lindauer 2017 Table 2 k5 = 0.00221 (90% CI 0.00134-0.00358)
 
-    e_sexf_drop       <- 0.238;  label("Log-hazard coefficient for female sex (SEXF vs male); HR_SEX = exp(0.238) = 1.27")     # Lindauer 2017 Table 2 Coeff_SEX = 0.238 (90% CI 0.0346-0.437)
-    e_conmed_lcm_drop <- -0.138; label("Log-hazard coefficient for lacosamide arm (CONMED_LCM vs CBZ-CR); HR_TYPE = exp(-0.138) = 0.871") # Lindauer 2017 Table 2 Coeff_TYPE = -0.138 (90% CI -0.333-0.0399)
+    e_sexf_drop       <- 0.238;  label("Log-hazard coefficient for female sex (SEXF vs male); HR_SEX = exp(0.238) = 1.27 (unitless)")     # Lindauer 2017 Table 2 Coeff_SEX = 0.238 (90% CI 0.0346-0.437)
+    e_conmed_lcm_drop <- -0.138; label("Log-hazard coefficient for lacosamide arm (CONMED_LCM vs CBZ-CR); HR_TYPE = exp(-0.138) = 0.871 (unitless)") # Lindauer 2017 Table 2 Coeff_TYPE = -0.138 (90% CI -0.333-0.0399)
 
     # ----------------------------------------------------------------------
     # IIV. The dropout model does not include a subject-level random
@@ -97,7 +97,7 @@ Lindauer_2017_lacosamide_dropout <- function() {
     # outputs and a tiny additive residual is attached to `sur` so
     # the nlmixr2 likelihood machinery accepts the model.
     # ----------------------------------------------------------------------
-    addSd <- 0.001; label("Placeholder additive residual error on the survival-probability output (unitless); not from the source -- see vignette Assumptions")
+    addSd <- 0.001; label("Placeholder additive residual error on the survival-probability output; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

@@ -123,10 +123,10 @@ Singley_2026_gepotidacin_Ecoli_817317 <- function() {
 
     # Nominal burden at the start of treatment, a design input.
     log10_cfu0 <- fixed(6.5)
-    label("Bacterial burden at the start of treatment (log10 CFU per thigh)") # Materials and Methods 'Infection': inoculum tailored to a 1 h baseline of approximately 6.5 log10 CFU/mouse
+    label("Bacterial burden at the start of treatment; per thigh (log10 CFU)") # Materials and Methods 'Infection': inoculum tailored to a 1 h baseline of approximately 6.5 log10 CFU/mouse
 
     addSd <- fixed(0)
-    label("Additive residual SD on log_cfu (log10 CFU per thigh)") # not reported (AIC and R^2 only)
+    label("Additive residual SD on log_cfu; per thigh (log10 CFU)") # not reported (AIC and R^2 only)
   })
 
   model({

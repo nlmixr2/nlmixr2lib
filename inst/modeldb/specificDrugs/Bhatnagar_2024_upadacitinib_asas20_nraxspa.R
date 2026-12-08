@@ -104,7 +104,7 @@ Bhatnagar_2024_upadacitinib_asas20_nraxspa <- function() {
     # vignette's Assumptions and deviations section. Same device as
     # Knebel_2012_istradefylline_dizziness.R.
     addSd <- fixed(0.001)
-    label("Placeholder additive residual SD on the probability output prob_asas20 (unitless); not from the source")
+    label("Placeholder additive residual SD on the probability output prob_asas20; not from the source (unitless)")
   })
 
   model({

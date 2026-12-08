@@ -77,11 +77,12 @@ Sokolov_2019_antipcsk9_qsp <- function() {
       sep = " "
     )
   )
+  dosing <- c("depot_evolo", "depot_aliro", "depot_aln", "depot_inc", "depot_rg")
 
   covariateData <- list(
     TRT_ANTIPCSK9_SIRNA = list(
       description = "Anti-PCSK9 siRNA treatment-arm indicator",
-      units = "unitless",
+      units = "(unitless)",
       type = "binary",
       reference_category = "0 (monoclonal-antibody arm: alirocumab, evolocumab or RG-7652)",
       notes = paste(

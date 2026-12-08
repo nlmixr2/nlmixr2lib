@@ -103,7 +103,7 @@ Gupta_2022_brigatinib_pfs_daily_tv <- function() {
     # variance components, so there is no IIV, no residual error and no
     # observation endpoint.
     # ==================================================================
-    e_auc_haz <- log(1.01); label("Log hazard ratio for progression or death per 1 ug*h/mL/day increase in AUC_BRIG_DAY (log scale)") # Gupta 2022 Results, Exposure-efficacy analysis: hazard ratio 1.01 (95 percent CI 0.98-1.03), p = 0.69
+    e_auc_haz <- log(1.01); label("Log hazard ratio for progression or death per 1 ug*h/mL/day increase in AUC_BRIG_DAY (1/(ug*h/mL/day))") # Gupta 2022 Results, Exposure-efficacy analysis: hazard ratio 1.01 (95 percent CI 0.98-1.03), p = 0.69
   })
 
   model({

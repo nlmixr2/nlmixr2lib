@@ -112,9 +112,9 @@ Bausch_2024_cefazolin <- function() {
     # legend gloss is a leftover from the earlier kd-only variant that
     # Table S3 shows the authors tried and rejected.
     # ----------------------------------------------------------------
-    e_crcl_cl <- 1.2;        label("Exponent on (CRCL / 80.1634) for unbound clearance")            # Table S2 GFR_CL = 1.2 [5.0% RSE]; bootstrap median 1.2, 95% CI 0.9-1.4
-    e_wt_vc   <- fixed(1.0); label("Exponent on (WT / 70) for unbound volume of distribution")      # Table S2 "Weight_V (fixed)" = 1.0; no RSE, bootstrap n/a
-    e_alb_ns  <- 2.4;        label("Exponent on (ALB / 24.0844) for the non-saturable constant NS") # Table S2 Albumin_NS = 2.4 [12.0% RSE]; bootstrap median 2.8, 95% CI 1.8-3.9
+    e_crcl_cl <- 1.2;        label("Exponent on (CRCL / 80.1634) for unbound clearance (unitless)")            # Table S2 GFR_CL = 1.2 [5.0% RSE]; bootstrap median 1.2, 95% CI 0.9-1.4
+    e_wt_vc   <- fixed(1.0); label("Exponent on (WT / 70) for unbound volume of distribution (unitless)")      # Table S2 "Weight_V (fixed)" = 1.0; no RSE, bootstrap n/a
+    e_alb_ns  <- 2.4;        label("Exponent on (ALB / 24.0844) for the non-saturable constant NS (unitless)") # Table S2 Albumin_NS = 2.4 [12.0% RSE]; bootstrap median 2.8, 95% CI 1.8-3.9
 
     # ----------------------------------------------------------------
     # Inter-individual variability (Bausch 2024 Supplementary Table S2,

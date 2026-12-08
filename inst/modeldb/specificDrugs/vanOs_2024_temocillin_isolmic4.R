@@ -112,37 +112,37 @@ vanOs_2024_temocillin_isolmic4 <- function() {
     lvc <- fixed(log(14.0)); label("Central volume of distribution (L)")    # Table 2: Vc 14.0 L
     lq  <- fixed(log(8.45)); label("Intercompartmental clearance (L/h)")    # Table 2: Q 8.45 L/h
     lvp <- fixed(log(21.7)); label("Peripheral volume of distribution (L)") # Table 2: Vp 21.7 L
-    fu  <- fixed(0.41);      label("Unbound fraction of temocillin in plasma") # Table 2: fu 0.41, the mean unbound fraction observed in the PK study; footnote b gives 0.25 and 0.57 as mean -/+ 1 SD
+    fu  <- fixed(0.41);      label("Unbound fraction of temocillin in plasma (fraction)") # Table 2: fu 0.41, the mean unbound fraction observed in the PK study; footnote b gives 0.25 and 0.57 as mean -/+ 1 SD
 
     # ---- Bacterial growth ---------------------------------------------------
     kg_s   <- 1.47; label("Growth rate constant of the susceptible subpopulation (1/h)")      # Table 3 (ISOL MIC4): k_g,S 1.47, %RSE 5.8
     kg_ls  <- 0.796; label("Growth rate constant of the less susceptible subpopulation (1/h)") # Table 3 (ISOL MIC4): k_g,LS 0.796, %RSE 3.0
     kg_res <- 0.558; label("Growth rate constant of the resistant subpopulation (1/h)")       # Table 3 (ISOL MIC4): k_g,RES 0.558, %RSE 3.7
 
-    log10bmax <- 10.4; label("Maximum bacterial density (log10 cfu/mL)") # Table 3 (ISOL MIC4): Bmax,HFIM 10.4, %RSE 1.0; the static time-kill value Bmax,STK was 8.63 (%RSE 0.7)
+    log10bmax <- 10.4; label("Maximum bacterial density (log10 CFU/mL)") # Table 3 (ISOL MIC4): Bmax,HFIM 10.4, %RSE 1.0; the static time-kill value Bmax,STK was 8.63 (%RSE 0.7)
 
     # ---- Drug effect --------------------------------------------------------
     # Sigmoidal Emax on the susceptible and less susceptible subpopulations
     # (Equations 1-2); linear on the resistant subpopulation (Equation 3).
     emax_s  <- 2.38; label("Maximum drug effect rate constant, susceptible subpopulation (1/h)")             # Table 3 (ISOL MIC4): Emax,S 2.38, %RSE 3.5
     ec50_s  <- 1.57; label("Unbound concentration at half-maximal effect, susceptible subpopulation (mg/L)") # Table 3 (ISOL MIC4): EC50,S 1.57, %RSE 3.3
-    hill_s  <- 2.73; label("Hill coefficient, susceptible subpopulation")                                 # Table 3 (ISOL MIC4): H,S 2.73, %RSE 12.8
+    hill_s  <- 2.73; label("Hill coefficient, susceptible subpopulation (unitless)")                                 # Table 3 (ISOL MIC4): H,S 2.73, %RSE 12.8
 
     emax_ls <- 0.843; label("Maximum drug effect rate constant, less susceptible subpopulation (1/h)")             # Table 3 (ISOL MIC4): Emax,LS 0.843, %RSE 2.5
     ec50_ls <- 6.34; label("Unbound concentration at half-maximal effect, less susceptible subpopulation (mg/L)") # Table 3 (ISOL MIC4): EC50,LS 6.34, %RSE 1.1
-    hill_ls <- fixed(10); label("Hill coefficient, less susceptible subpopulation")                                 # Table 3 (ISOL MIC4): H,LS 10, FIX
+    hill_ls <- fixed(10); label("Hill coefficient, less susceptible subpopulation (unitless)")                                 # Table 3 (ISOL MIC4): H,LS 10, FIX
 
     klin_res <- 0.0421; label("Linear drug effect rate constant, resistant subpopulation (L/(mg*h))") # Table 3 (ISOL MIC4): k_lin,RES 0.0421, %RSE 3.6
 
     # ---- Initial bacterial population sizes ---------------------------------
-    log10cfu0_s   <- 5.78; label("Fitted initial size of the susceptible subpopulation (log10 cfu/mL)")      # Table 3 (ISOL MIC4): cfu_t0,S 5.78, %RSE 0.9
-    log10cfu0_ls  <- 2.08; label("Fitted initial size of the less susceptible subpopulation (log10 cfu/mL)") # Table 3 (ISOL MIC4): cfu_t0,LS 2.08, %RSE 5.4
-    log10cfu0_res <- -0.271; label("Fitted initial size of the resistant subpopulation (log10 cfu/mL)")       # Table 3 (ISOL MIC4): cfu_t0,RES -0.271, %RSE 47.2
+    log10cfu0_s   <- 5.78; label("Fitted initial size of the susceptible subpopulation (log10 CFU/mL)")      # Table 3 (ISOL MIC4): cfu_t0,S 5.78, %RSE 0.9
+    log10cfu0_ls  <- 2.08; label("Fitted initial size of the less susceptible subpopulation (log10 CFU/mL)") # Table 3 (ISOL MIC4): cfu_t0,LS 2.08, %RSE 5.4
+    log10cfu0_res <- -0.271; label("Fitted initial size of the resistant subpopulation (log10 CFU/mL)")       # Table 3 (ISOL MIC4): cfu_t0,RES -0.271, %RSE 47.2
 
     # Methods, PK/PD simulations: "The initial size of the total bacterial
     # population was set to 10^6 cfu/mL. The initial size of each subpopulation
     # was scaled accordingly, based on the PK/PD model estimates."
-    log10cfu0_total <- fixed(6); label("Total bacterial population at time zero (log10 cfu/mL)") # Methods, PK/PD simulations; NONMEM_code.txt THETA(1)
+    log10cfu0_total <- fixed(6); label("Total bacterial population at time zero (log10 CFU/mL)") # Methods, PK/PD simulations; NONMEM_code.txt THETA(1)
 
     # ---- Pharmacokinetic inter-individual variability -----------------------
     # Table 2 footnote a: %CV = sqrt(exp(omega^2) - 1) x 100, i.e.
@@ -155,8 +155,8 @@ vanOs_2024_temocillin_isolmic4 <- function() {
     # ---- Residual unexplained variability -----------------------------------
     # Methods, PK/PD model: "RUV was described with an additive error model on
     # the log10 scale."
-    addSd_CFUtotal <- 0.413; label("Additive residual SD on the log10 total bacterial count (log10 cfu/mL)")     # Table 3 (ISOL MIC4): RUV total 0.413, %RSE 4.4
-    addSd_CFUres   <- 0.638; label("Additive residual SD on the log10 resistant bacterial count (log10 cfu/mL)") # Table 3 (ISOL MIC4): RUV RES 0.638, %RSE 11.9
+    addSd_CFUtotal <- 0.413; label("Additive residual SD on the log10 total bacterial count (log10 CFU/mL)")     # Table 3 (ISOL MIC4): RUV total 0.413, %RSE 4.4
+    addSd_CFUres   <- 0.638; label("Additive residual SD on the log10 resistant bacterial count (log10 CFU/mL)") # Table 3 (ISOL MIC4): RUV RES 0.638, %RSE 11.9
   })
 
   model({

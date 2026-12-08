@@ -24,6 +24,7 @@ Mazzocco_2015_temozolomide <- function() {
     dosing = "arbitrary unit per TMZ cycle (K-PD bolus to the depot_kpd virtual drug compartment; the source paper represents each 5-day daily-dosing TMZ cycle as a single bolus of arbitrary magnitude, with the dose units absorbed into the typical-value gamma)",
     concentration = "mm (mean tumour diameter MTD = P + Q + Qp; not a drug concentration)"
   )
+  dosing <- "depot_kpd"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -99,7 +100,7 @@ Mazzocco_2015_temozolomide <- function() {
     lkqpp     <- log(0.00947); label("Damaged-quiescent->proliferative repair rate kQpP, 1p/19q non-codeleted reference (1/month)") # Mazzocco 2015 Table 2: kQpP non-codel = 0.00947 (RSE 42%)
     ldqp      <- log(0.0188);  label("Damaged-quiescent death rate dQp (1/month)")                                  # Mazzocco 2015 Table 2: dQp = 0.0188 (RSE 19%)
     lgamma    <- log(0.254);   label("TMZ tumour-cell death rate constant gamma, p53 wild-type reference (unitless)") # Mazzocco 2015 Table 2: gamma p53 wild = 0.254 (RSE 18%)
-    lres      <- log(0.1);     label("Acquired-resistance rate res (1/month; multiplies exp(-res*t) on the proliferative-tissue drug effect)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
+    lres      <- log(0.1);     label("Acquired-resistance rate res; multiplies exp(-res*t) on the proliferative-tissue drug effect (1/month)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
 
     # KDE is FIXED at 8.3 /month per Mazzocco 2015 Table 2 (paper text:
     # "The population value of KDE parameter was fixed to 8.3 month^-1
@@ -122,8 +123,8 @@ Mazzocco_2015_temozolomide <- function() {
     #   kQpP  = kQpP_p0  * exp(e_codel_kqpp * TUM_1P19Q_CODEL)
     # e_p53_gamma   = log(0.143 / 0.254) = -0.5743
     # e_codel_kqpp  = log(0.00807 / 0.00947) = -0.1601
-    e_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma) (log-fold change)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
-    e_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP) (log-fold change)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
+    e_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma); log-fold change (unitless)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
+    e_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP); log-fold change (unitless)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
 
     # Inter-individual variability (IIV). Mazzocco 2015 Table 2 reports
     # CV(%) for each random effect; for log-normal random effects the

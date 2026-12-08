@@ -102,7 +102,10 @@ make_cell <- function(meal_label, id_offset) {
   )
   obs_rows$amt  <- NA_real_
   obs_rows$evid <- 0L
-  obs_rows$cmt  <- "Cc"
+  # Observations on the parent `central` ODE state; dvid 1 = Cc (the first
+  # of the model's `~` lines), Cc_desrpt is returned on the same rows.
+  obs_rows$cmt  <- "central"
+  obs_rows$dvid <- 1L
   obs_rows$MEAL_A <- ma; obs_rows$MEAL_B <- mb
   obs_rows$MEAL_C <- mc; obs_rows$MEAL_D <- md
   obs_rows$meal   <- meal_label

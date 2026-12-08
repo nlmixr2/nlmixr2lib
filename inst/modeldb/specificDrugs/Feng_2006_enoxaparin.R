@@ -3,6 +3,7 @@ Feng_2006_enoxaparin <- function() {
   reference <- "Feng Y, Green B, Duffull SB, Kane-Gill SL, Bobek MB, Bies RR. Development of a dosage strategy in patients receiving enoxaparin by continuous intravenous infusion using modelling and simulation. Br J Clin Pharmacol. 2006;62(2):165-176. doi:10.1111/j.1365-2125.2006.02650.x"
   vignette <- "Feng_2006_enoxaparin"
   units <- list(time = "h", dosing = "IU", concentration = "IU/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -55,7 +56,7 @@ Feng_2006_enoxaparin <- function() {
     lka      <- log(0.476);          label("Subcutaneous absorption rate (1/h)")                            # Feng 2006 Table 2 Final: Ka = 0.476 1/h (27.3% SE)
     lcl_nr   <- fixed(log(0.229));   label("Non-renal clearance component theta_NR (L/h)")               # Feng 2006 Table 2 Final: theta_NR = 0.229 L/h (FIXED from Green 2003 ref [20])
     e_crcl_cl <- 0.744;              label("Renal CL slope per (CRCL_L_h / 4.8) i.e. per CRCL/80 mL/min (L/h)") # Feng 2006 Table 2 Final: theta_CrCL = 0.744 L/h (18.7% SE)
-    lvc      <- log(6.78);           label("Central volume V2 at reference WT 70 kg (L per 70 kg)")             # Feng 2006 Table 2 Final: V2 = 6.78 L/70 kg (19.2% SE)
+    lvc      <- log(6.78);           label("Central volume V2 at reference WT 70 kg (L)")             # Feng 2006 Table 2 Final: V2 = 6.78 L/70 kg (19.2% SE)
     lvp      <- log(6.19);           label("Peripheral volume V3 (L)")                                          # Feng 2006 Table 2 Final: V3 = 6.19 L (24.9% SE)
     lq       <- log(0.429);          label("Intercompartmental clearance Q (L/h)")                              # Feng 2006 Table 2 Final: Q = 0.429 L/h (24.7% SE)
     lfdepot  <- log(0.94);           label("Subcutaneous bioavailability F1 (fraction)")                        # Feng 2006 Table 2 Final: F1 = 0.94 (9.7% SE)
@@ -69,8 +70,8 @@ Feng_2006_enoxaparin <- function() {
     # subgroup (Feng 2006 Table 2 Final). The ICU subgroup had a proportional-only
     # residual error with higher CV (sigma3 = 44.0%) which the model file does not encode
     # separately; see vignette Assumptions and deviations for the deviation rationale.
-    propSd   <- 0.121; label("Proportional residual SD on anti-Xa Cc (general medical unit, fraction)") # Feng 2006 Table 2 Final: sigma1 = 12.1% (100% SE; small subgroup precision)
-    addSd    <- 132;   label("Additive residual SD on anti-Xa Cc (general medical unit, IU/L)")         # Feng 2006 Table 2 Final: sigma2 = 132 IU/L (44.7% SE)
+    propSd   <- 0.121; label("Proportional residual SD on anti-Xa Cc; general medical unit (fraction)") # Feng 2006 Table 2 Final: sigma1 = 12.1% (100% SE; small subgroup precision)
+    addSd    <- 132;   label("Additive residual SD on anti-Xa Cc; general medical unit (IU/L)")         # Feng 2006 Table 2 Final: sigma2 = 132 IU/L (44.7% SE)
   })
 
   model({

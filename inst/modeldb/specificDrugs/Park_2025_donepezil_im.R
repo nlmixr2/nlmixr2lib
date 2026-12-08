@@ -123,13 +123,13 @@ Park_2025_donepezil_im <- function() {
     # the complement of the two estimated depot fractions, which the paper's own
     # steady-state simulation confirms (see the vignette source-trace table:
     # AUCtau = dose / CL requires the three fractions to sum to one).
-    lka <- log(0.00173); label("Absorption rate constant from the first IM depot (KA3, 1/h)") # Table 6: KA3 = 0.00173 1/h (SE 0.000141; 95% CI 0.00145-0.00201)
-    lka2 <- log(0.0113); label("Absorption rate constant from the second IM depot (KA4, 1/h)") # Table 6: KA4 = 0.0113 1/h (SE 0.00481; 95% CI 0.00187-0.0207)
-    lfdepot <- log(0.657); label("Fraction of the IM dose entering the first depot (F3, fraction)") # Table 6: F3 = 0.657 (SE 0.0172; 95% CI 0.623-0.691)
-    lfdepot2 <- log(0.195); label("Fraction of the IM dose entering the second depot (F4, fraction)") # Table 6: F4 = 0.195 (SE 0.0142; 95% CI 0.167-0.223)
-    ltlag <- log(299); label("Absorption lag time of the first IM depot (ALAG3, h)") # Table 6: ALAG3 = 299 h (SE 6.97; 95% CI 285.456-312.544)
-    ltlag2 <- log(1130); label("Absorption lag time of the second IM depot (ALAG4, h)") # Table 6: ALAG4 = 1130 h (SE 27.7; 95% CI 1075.708-1184.292)
-    ld1 <- log(497); label("Duration of the zero-order absorption input into central (D1, h)") # Table 6: D1 = 497 h (SE 5.9; 95% CI 485.436-508.564)
+    lka <- log(0.00173); label("Absorption rate constant from the first IM depot; KA3 (1/h)") # Table 6: KA3 = 0.00173 1/h (SE 0.000141; 95% CI 0.00145-0.00201)
+    lka2 <- log(0.0113); label("Absorption rate constant from the second IM depot; KA4 (1/h)") # Table 6: KA4 = 0.0113 1/h (SE 0.00481; 95% CI 0.00187-0.0207)
+    lfdepot <- log(0.657); label("Fraction of the IM dose entering the first depot; F3 (fraction)") # Table 6: F3 = 0.657 (SE 0.0172; 95% CI 0.623-0.691)
+    lfdepot2 <- log(0.195); label("Fraction of the IM dose entering the second depot; F4 (fraction)") # Table 6: F4 = 0.195 (SE 0.0142; 95% CI 0.167-0.223)
+    ltlag <- log(299); label("Absorption lag time of the first IM depot; ALAG3 (h)") # Table 6: ALAG3 = 299 h (SE 6.97; 95% CI 285.456-312.544)
+    ltlag2 <- log(1130); label("Absorption lag time of the second IM depot; ALAG4 (h)") # Table 6: ALAG4 = 1130 h (SE 27.7; 95% CI 1075.708-1184.292)
+    ld1 <- log(497); label("Duration of the zero-order absorption input into central; D1 (h)") # Table 6: D1 = 497 h (SE 5.9; 95% CI 485.436-508.564)
 
     # Disposition -- Park 2025 Table 6. Q was fixed at 100 L/h in the final model
     # (Table 6 'Q  100 FIX'); Section 2.10 explains that estimating Q was
@@ -137,10 +137,10 @@ Park_2025_donepezil_im <- function() {
     # early sampling leave the distribution phase uncharacterised, and that 100
     # L/h was chosen from preliminary fits of this dataset with reference to the
     # Q = 185 L/h of the earlier formulation (reference 14).
-    lcl <- log(9.57); label("Clearance (CL, L/h)") # Table 6: CL = 9.57 L/h (SE 0.57; 95% CI 8.453-10.687)
-    lvc <- log(58.2); label("Central volume of distribution (V1, L)") # Table 6: V1 = 58.2 L (SE 47.9; 95% CI -35.684-152.084, i.e. imprecise; see Section 3.8)
-    lq <- fixed(log(100)); label("Inter-compartmental clearance (Q, L/h)") # Table 6: Q = 100 L/h FIXED (Section 2.10)
-    lvp <- log(2050); label("Peripheral volume of distribution (V2, L)") # Table 6: V2 = 2050 L (SE 303; 95% CI 1456.12-2643.88)
+    lcl <- log(9.57); label("Clearance; CL (L/h)") # Table 6: CL = 9.57 L/h (SE 0.57; 95% CI 8.453-10.687)
+    lvc <- log(58.2); label("Central volume of distribution; V1 (L)") # Table 6: V1 = 58.2 L (SE 47.9; 95% CI -35.684-152.084, i.e. imprecise; see Section 3.8)
+    lq <- fixed(log(100)); label("Inter-compartmental clearance; Q (L/h)") # Table 6: Q = 100 L/h FIXED (Section 2.10)
+    lvp <- log(2050); label("Peripheral volume of distribution; V2 (L)") # Table 6: V2 = 2050 L (SE 303; 95% CI 1456.12-2643.88)
 
     # IIV -- Park 2025 Table 6 reports the log-scale variance directly; the
     # Table 6 footnote gives the derived CV as CV(%) = sqrt(exp(omega) - 1) * 100.

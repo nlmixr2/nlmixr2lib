@@ -40,6 +40,7 @@ Salem_2023_CART_CAT19_invitro_qsp <- function() {
     dosing = "cells (tumour cells as amt on tumor; CAR T cells as amt on cart, both at time 0)",
     concentration = "percent cytolysis of the seeded tumour cells (lysis)"
   )
+  dosing <- c("tumor", "cart")
 
   compartmentData <- list(
     cart = list(
@@ -87,7 +88,7 @@ Salem_2023_CART_CAT19_invitro_qsp <- function() {
     ag_tumor <- fixed(4000)
     label("CD19 density on tumour cells, AgTumor (antigens/cell)") # Table 2 in vitro: AgTumor = 4000 (fixed, ref 39)
     ag_car <- fixed(15000)
-    label("CAR density on CAR T cells, AgCAR (CARs/cell)") # Table 2 in vitro: AgCAR = 15,000 (fixed, ref 19)
+    label("CAR density on CAR T cells, AgCAR (receptors/cell)") # Table 2 in vitro: AgCAR = 15,000 (fixed, ref 19)
     kon <- fixed(2.15e5)
     label("CAR-CD19 association rate constant, Kon (1/M/s)") # Table 2 in vitro: Kon CAT19 = 2.15E5 (fixed, ref 20)
     koff <- fixed(0.003)

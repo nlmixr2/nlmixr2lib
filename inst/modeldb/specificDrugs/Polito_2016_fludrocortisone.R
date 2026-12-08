@@ -37,7 +37,7 @@ Polito_2016_fludrocortisone <- function() {
   covariateData <- list(
     SAPS_II = list(
       description = "New Simplified Acute Physiology Score II at ICU admission",
-      units = "points",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -50,7 +50,8 @@ Polito_2016_fludrocortisone <- function() {
         "column). Exponents are positive (Table 2): higher SAPS II is ",
         "associated with a longer absorption lag and a faster apparent ",
         "oral clearance. RSE 39 % on the Tlag exponent and 35 % on the ",
-        "CL/F exponent."
+        "CL/F exponent.",
+        " Units: points."
       ),
       source_name = "SAPSII"
     )

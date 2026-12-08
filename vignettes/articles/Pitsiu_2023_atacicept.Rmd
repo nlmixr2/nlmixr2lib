@@ -75,16 +75,16 @@ carries an in-file comment naming its source. They are collected here for review
 | `lkss` (Kss) | 19.9 ng/mL | Table 1, 95% CI 14.4-25.4, RSE 14.1% |
 | `lkint` (Kint) | 0.000618 1/h | Table 1, 95% CI 0.000572-0.000664, RSE 3.83% |
 | `lkdeg` (Kdeg) | 0.00362 1/h | Table 1, 95% CI 0.00307-0.00417, RSE 7.82% |
-| `lrbase` (Rmax) | 715 ng/mL | Table 1, 95% CI 613-817, RSE 7.27% |
+| `lrbase_target` (Rmax) | 715 ng/mL | Table 1, 95% CI 613-817, RSE 7.27% |
 | `e_wt_cl` | 0.75, fixed | Table 1 "Weight on CL", reported as "0.75 fixed" with no CI or RSE |
 | `e_wt_vc` | 1.00, fixed | Table 1 "Weight on Vc", reported as "1.00 fixed" with no CI or RSE |
-| `e_sblys_rbase` | 0.176 | Table 1 "BLyS on Rmax", 95% CI 0.120-0.232, RSE 16.2% |
-| `etalcl`, `etalvc`, `etalrbase`, `etalvp`, `etalka` | 0.233, 0.284, 0.102, 0.532, 0.182 | Table 1 IIV block (variances; see note below) |
+| `e_sblys_rbase_target` | 0.176 | Table 1 "BLyS on Rmax", 95% CI 0.120-0.232, RSE 16.2% |
+| `etalcl`, `etalvc`, `etalrbase_target`, `etalvp`, `etalka` | 0.233, 0.284, 0.102, 0.532, 0.182 | Table 1 IIV block (variances; see note below) |
 | `propSdNonSle` | 0.188 | Table 1 "Proportional error no SLE", 95% CI 0.181-0.195 |
 | `propSdSle` | 0.251 | Table 1 "Proportional error SLE", 95% CI 0.247-0.255 |
 | Free-drug QSS root `C` | n/a | Figure S1 equation 1; `$DES` line `CONC=0.5*(...)` |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(total_target)` | n/a | Figure S1 equations 3-6; `$DES` block of the supplementary control stream |
-| `total_target(0) <- rbase`, `ksyn <- rbase * kdeg` | n/a | `$PK` lines `A_0(4)=RMAX` and `KSYN = RMAX*KDEG` |
+| `total_target(0) <- rbase_target`, `ksyn <- rbase_target * kdeg` | n/a | `$PK` lines `A_0(4)=RMAX` and `KSYN = RMAX*KDEG` |
 | BLyS reference 2.56 ng/mL and BLQ imputation to 0.78 | n/a | `$PK` lines `IF(BLYS.EQ.0) BLYSB = 0.78` and `RMBLYS=((BLYSB/2.56)**THETA(14)) ; median excluding BLQ` |
 | Dose in ug, concentration in ng/mL, volume in L | n/a | `$PK` line `S2=V2; assuming AMT in ug, DV in ng/mL, V in L` |
 

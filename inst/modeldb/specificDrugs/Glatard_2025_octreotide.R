@@ -27,6 +27,7 @@ Glatard_2025_octreotide <- function() {
   )
   vignette <- "Glatard_2025_octreotide"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot2", "depot3")
 
   # `logitffast` / `etalogitffast` follow the registered logit transform
   # prefix; `expSdCam2029` / `expSdIr` are formulation-stratified residual
@@ -267,7 +268,7 @@ Glatard_2025_octreotide <- function() {
     # f_fast is a fraction bounded on (0, 1) and is carried on the logit
     # scale so that individual values stay in range. logit(0.307) =
     # log(0.307 / (1 - 0.307)) = -0.8137.
-    logitffast <- log(0.307 / (1 - 0.307)); label("Logit of the CAM2029 dose fraction absorbed by the fast process, f_fast (logit units)") # Table 3: f_fast = 0.307 (RSE 4.05%)
+    logitffast <- log(0.307 / (1 - 0.307)); label("Logit of the CAM2029 dose fraction absorbed by the fast process, f_fast (unitless)") # Table 3: f_fast = 0.307 (RSE 4.05%)
 
     # Bioavailability was fixed at 1 for BOTH CAM2029 and octreotide IR
     # to let the IIV in the extent of absorption be estimated
@@ -314,8 +315,8 @@ Glatard_2025_octreotide <- function() {
     # natural-log scale, i.e. log-normal residual error on the linear
     # scale, hence `lnorm()`. Two separate terms, one per formulation.
     # ---------------------------------------------------------------
-    expSdCam2029 <- 0.393; label("Log-scale residual SD for CAM2029 observations (typical value, before the exp(eta) modifier)")       # Table 3: additive RUV log scale CAM2029 0.393 (RSE 3.6%, shrinkage 1.42%)
-    expSdIr      <- 0.204; label("Log-scale residual SD for octreotide IR observations (typical value, before the exp(eta) modifier)") # Table 3: additive RUV log scale octreotide IR 0.204 (RSE 4.3%, shrinkage 1.20%)
+    expSdCam2029 <- 0.393; label("Log-scale residual SD for CAM2029 observations; typical value, before the exp(eta) modifier (unitless)")       # Table 3: additive RUV log scale CAM2029 0.393 (RSE 3.6%, shrinkage 1.42%)
+    expSdIr      <- 0.204; label("Log-scale residual SD for octreotide IR observations; typical value, before the exp(eta) modifier (unitless)") # Table 3: additive RUV log scale octreotide IR 0.204 (RSE 4.3%, shrinkage 1.20%)
   })
 
   model({

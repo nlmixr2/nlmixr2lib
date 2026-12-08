@@ -240,13 +240,13 @@ Sandra_2024_siRNA_hbsag_mouse_mbma <- function() {
     # negligible value that was then fixed to 0.
     # ================================================================
     lkel_galnac <- log(0.03291)
-    label("Log biophase elimination rate kel for GalNAc-conjugated siRNAs (1/day; t1/2 = 21.06 days)")  # Sandra 2024 Table 3: KDE_GalNAc = 0.03291 /day (RSE 8.80%); Results: ln(2)/0.03291 = 21.06 days
+    label("Log biophase elimination rate kel for GalNAc-conjugated siRNAs; t1/2 = 21.06 days (1/day)")  # Sandra 2024 Table 3: KDE_GalNAc = 0.03291 /day (RSE 8.80%); Results: ln(2)/0.03291 = 21.06 days
 
     lkel_lnp <- log(0.1368)
-    label("Log biophase elimination rate kel for lipid-nanoparticle siRNAs (1/day; t1/2 = 5.07 days)")  # Sandra 2024 Table 3: KDE_LNP = 0.1368 /day (RSE 9.53%); Results: ln(2)/0.1368 = 5.07 days
+    label("Log biophase elimination rate kel for lipid-nanoparticle siRNAs; t1/2 = 5.07 days (1/day)")  # Sandra 2024 Table 3: KDE_LNP = 0.1368 /day (RSE 9.53%); Results: ln(2)/0.1368 = 5.07 days
 
     lkel_chol <- log(0.2403)
-    label("Log biophase elimination rate kel for cholesterol-conjugated siRNAs (1/day; t1/2 = 2.89 days)")  # Sandra 2024 Table 3: KDE_chol = 0.2403 /day (RSE 4.86%); Results: ln(2)/0.2403 = 2.89 days
+    label("Log biophase elimination rate kel for cholesterol-conjugated siRNAs; t1/2 = 2.89 days (1/day)")  # Sandra 2024 Table 3: KDE_chol = 0.2403 /day (RSE 4.86%); Results: ln(2)/0.2403 = 2.89 days
 
     # ================================================================
     # siRNA-specific potency (Sandra 2024 Eq 7, Table 3 'ID50').
@@ -260,43 +260,43 @@ Sandra_2024_siRNA_hbsag_mouse_mbma <- function() {
     # chol, each block sorted by increasing ID50.
     # ================================================================
     lid50_olx703a <- log(2581)
-    label("Log ID50 for OLX703A, GalNAc (ng in biophase)")  # Sandra 2024 Table 3: ID50 OLX703A = 2581 ng (RSE 37.09%)
+    label("Log ID50 for OLX703A, GalNAc; in biophase (ng)")  # Sandra 2024 Table 3: ID50 OLX703A = 2581 ng (RSE 37.09%)
 
     lid50_ab729 <- log(4435)
-    label("Log ID50 for AB-729 / imdusiran, GalNAc (ng in biophase)")  # Sandra 2024 Table 3: ID50 AB-729 = 4435 ng (RSE 30.50%)
+    label("Log ID50 for AB-729 / imdusiran, GalNAc; in biophase (ng)")  # Sandra 2024 Table 3: ID50 AB-729 = 4435 ng (RSE 30.50%)
 
     lid50_alg125755 <- log(6287)
-    label("Log ID50 for ALG-125755, GalNAc (ng in biophase)")  # Sandra 2024 Table 3: ID50 ALG-125755 = 6287 ng (RSE 16.52%)
+    label("Log ID50 for ALG-125755, GalNAc; in biophase (ng)")  # Sandra 2024 Table 3: ID50 ALG-125755 = 6287 ng (RSE 16.52%)
 
     lid50_alg125819 <- log(7426)
-    label("Log ID50 for ALG-125819, GalNAc (ng in biophase)")  # Sandra 2024 Table 3: ID50 ALG-125819 = 7426 ng (RSE 15.60%)
+    label("Log ID50 for ALG-125819, GalNAc; in biophase (ng)")  # Sandra 2024 Table 3: ID50 ALG-125819 = 7426 ng (RSE 15.60%)
 
     lid50_vir2218 <- log(7451)
-    label("Log ID50 for VIR-2218 / elebsiran, GalNAc (ng in biophase)")  # Sandra 2024 Table 3: ID50 VIR-2218 = 7451 ng (RSE 28.69%)
+    label("Log ID50 for VIR-2218 / elebsiran, GalNAc; in biophase (ng)")  # Sandra 2024 Table 3: ID50 VIR-2218 = 7451 ng (RSE 28.69%)
 
     lid50_arb1740 <- log(72.01)
-    label("Log ID50 for ARB-1740, LNP (ng in biophase)")  # Sandra 2024 Table 3: ID50 ARB-1740 = 72.01 ng (RSE 41.37%)
+    label("Log ID50 for ARB-1740, LNP; in biophase (ng)")  # Sandra 2024 Table 3: ID50 ARB-1740 = 72.01 ng (RSE 41.37%)
 
     lid50_arb1467 <- log(124.0)
-    label("Log ID50 for ARB-1467, LNP (ng in biophase)")  # Sandra 2024 Table 3: ID50 ARB-1467 = 124.0 ng (RSE 53.57%)
+    label("Log ID50 for ARB-1467, LNP; in biophase (ng)")  # Sandra 2024 Table 3: ID50 ARB-1467 = 124.0 ng (RSE 53.57%)
 
     lid50_sihbv74_77 <- log(41.46)
-    label("Log ID50 for NAG-MLP chol-siHBV-74 + 77, chol (ng in biophase)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-74 + 77 = 41.46 ng (RSE 34.05%)
+    label("Log ID50 for NAG-MLP chol-siHBV-74 + 77, chol; in biophase (ng)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-74 + 77 = 41.46 ng (RSE 34.05%)
 
     lid50_arc520 <- log(44.01)
-    label("Log ID50 for ARC-520, chol (ng in biophase)")  # Sandra 2024 Table 3: ID50 ARC-520 = 44.01 ng (RSE 34.59%)
+    label("Log ID50 for ARC-520, chol; in biophase (ng)")  # Sandra 2024 Table 3: ID50 ARC-520 = 44.01 ng (RSE 34.59%)
 
     lid50_sihbv74 <- log(48.97)
-    label("Log ID50 for NAG-MLP chol-siHBV-74, chol (ng in biophase)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-74 = 48.97 ng (RSE 26.37%)
+    label("Log ID50 for NAG-MLP chol-siHBV-74, chol; in biophase (ng)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-74 = 48.97 ng (RSE 26.37%)
 
     lid50_sihbv75 <- log(166.9)
-    label("Log ID50 for NAG-MLP chol-siHBV-75, chol (ng in biophase)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-75 = 166.9 ng (RSE 37.15%)
+    label("Log ID50 for NAG-MLP chol-siHBV-75, chol; in biophase (ng)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-75 = 166.9 ng (RSE 37.15%)
 
     lid50_sihbv77 <- log(274.0)
-    label("Log ID50 for NAG-MLP chol-siHBV-77, chol (ng in biophase)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-77 = 274.0 ng (RSE 32.58%)
+    label("Log ID50 for NAG-MLP chol-siHBV-77, chol; in biophase (ng)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-77 = 274.0 ng (RSE 32.58%)
 
     lid50_sihbv76 <- log(275.4)
-    label("Log ID50 for NAG-MLP chol-siHBV-76, chol (ng in biophase)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-76 = 275.4 ng (RSE 33.97%)
+    label("Log ID50 for NAG-MLP chol-siHBV-76, chol; in biophase (ng)")  # Sandra 2024 Table 3: ID50 NAG-MLP chol-siHBV-76 = 275.4 ng (RSE 33.97%)
 
     # ================================================================
     # Hill / sigmoidicity exponent (Sandra 2024 Eq 7, Table 3 'gamma').
@@ -367,7 +367,7 @@ Sandra_2024_siRNA_hbsag_mouse_mbma <- function() {
     # simulations are DETERMINISTIC, so they need no residual at all.
     # ================================================================
     expSd <- 0.0342
-    label("Residual error multiplier sigma (Eq 9); operative log-scale SD per observation is expSd * (arm CV% / sqrt(arm n - 1))")  # Sandra 2024 Table 3: RV = 3.42% (RSE 4.68%)
+    label("Residual error multiplier sigma (Eq 9); operative log-scale SD per observation is expSd *; arm CV% / sqrt(arm n - 1) (unitless)")  # Sandra 2024 Table 3: RV = 3.42% (RSE 4.68%)
   })
 
   model({

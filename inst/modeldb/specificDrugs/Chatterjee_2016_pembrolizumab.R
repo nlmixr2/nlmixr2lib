@@ -79,7 +79,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     ),
     AUC_PEMBRO = list(
       description = "Per-subject pembrolizumab area under the serum concentration-time curve at steady state over a 6-week interval (AUCss-6weeks).",
-      units = "mg*day/L (equivalently ug*day/mL; the paper prints 'mg/l x day' in Methods and 'ug.day/ml' on the Figure 2 axis -- numerically identical)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       source_name = "AUCss-6weeks",
@@ -89,12 +89,13 @@ Chatterjee_2016_pembrolizumab <- function() {
         "The source analysis did NOT model pembrolizumab PK here: 'Results from the independent population pharmacokinetics model provided post hoc clearance (CL) estimates, with plasma exposure within the dosing interval at steady state calculated as dose/CL'. That upstream popPK model was 'submitted for publication' when this paper appeared and was published as Ahamadi 2017 (CPT Pharmacometrics Syst Pharmacol 6:49-57), which is packaged in this library as Ahamadi_2017_pembrolizumab.",
         "To reproduce the paper's exposure metric, compute AUC_PEMBRO = (total mg administered over 6 weeks) / CL, with CL the individual clearance in L/day: 2 doses for a Q3W regimen and 3 doses for a Q2W regimen.",
         "AUCss-6weeks was chosen over a time-dependent exposure metric to avoid confounding by early dropout (Methods).",
-        sep = " "
+        sep = " ",
+        "Units: equivalently ug*day/mL; the paper prints 'mg/l x day' in Methods and 'ug.day/ml' on the Figure 2 axis -- numerically identical."
       )
     ),
     PDL1_TUM = list(
       description = "Baseline tumor PD-L1 expression by immunohistochemistry (22C3 clone), reported as the Tumor Proportion Score (TPS): the percentage of tumor cells with membranous PD-L1 staining.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       source_name = "PD-L1",
@@ -104,7 +105,8 @@ Chatterjee_2016_pembrolizumab <- function() {
         "TPS 1%-49% is the MOST FREQUENT category (201 of 505, supplementary Table S3) and is therefore the model's reference level, receiving no covariate term.",
         "Subjects whose PD-L1 status was not assignable are carried in the companion column PDL1_TUM_MISSING and must have PDL1_TUM set so that neither derived indicator fires; model() gates both indicators on (1 - PDL1_TUM_MISSING) so any placeholder value is safe.",
         "Assay: prototype assay for enrolment, clinical trial assay (22C3 anti-human PD-1 antibody) for the retrospective TPS used in the model (Methods, treatment and assessments).",
-        sep = " "
+        sep = " ",
+        "Units: 0-100."
       )
     ),
     PDL1_TUM_MISSING = list(
@@ -265,7 +267,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     label("log first-order tumor growth rate constant kgrowth of the resistant fraction (1/day)")   # Table S6: k growth = 0.00114 1/day, RSE 22.7%
 
     lkdeath <- log(0.00265)
-    label("log first-order tumor kill rate constant kdeath of the sensitive fraction (1/day), at the reference covariate vector")  # Table S6: k death = 0.00265 1/day, RSE 21.0%
+    label("log first-order tumor kill rate constant kdeath of the sensitive fraction; at the reference covariate vector (1/day)")  # Table S6: k death = 0.00265 1/day, RSE 21.0%
 
     # f is estimated on the LOGIT scale: Supplementary Methods, Handling of
     # Covariates -- "For the logit normally distributed f parameter (fraction
@@ -278,7 +280,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # supplementary text's "median f was 3.2-fold higher in patients with
     # EGFR wild-type versus mutant tumors".
     logitfresp <- qlogis(0.574)
-    label("logit of the treatment-sensitive tumor fraction f (unitless), at the reference covariate vector")  # Table S6: f = 0.574, RSE 14.0% (natural scale)
+    label("logit of the treatment-sensitive tumor fraction f; at the reference covariate vector (unitless)")  # Table S6: f = 0.574, RSE 14.0% (natural scale)
 
     # ---------------------------------------------------------------------
     # Covariate effects
@@ -348,7 +350,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # "An exponential residual error model was found to adequately
     # characterize residual variability." Table S6 reports the VARIANCE.
     expSd <- sqrt(0.0274)
-    label("Exponential residual error SD on tumor size (log scale)")                                 # Table S6: Exponential Residual Error Variance = 0.0274, RSE 4.16%, shrinkage 6.8% -> SD = sqrt(0.0274) = 0.1655
+    label("Exponential residual error SD on tumor size; log scale (unitless)")                                 # Table S6: Exponential Residual Error Variance = 0.0274, RSE 4.16%, shrinkage 6.8% -> SD = sqrt(0.0274) = 0.1655
   })
 
   model({

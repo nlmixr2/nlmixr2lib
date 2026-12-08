@@ -160,11 +160,11 @@ Knebel_2012_istradefylline_dizziness <- function() {
     # Table IV Dizziness: BDZ0 = theta4 = -2.71 (5% SE). Table footnote: "BDZ0, baseline dizziness probability". expit(-2.71) = 0.0623, against the 6.21 percent placebo row of Table V.
 
     emax <- 0.538
-    label("Maximum increase in the dizziness log-odds attributable to istradefylline (logit units)")
+    label("Maximum increase in the dizziness log-odds attributable to istradefylline (unitless)")
     # Table IV Dizziness: EmaxPDZ = theta1 = 0.538 (35% SE). Results: "The model predicted maximum probability of dizziness (EmaxPDZ) was 10.9% (95% CI = 8.6%-14.1%)". See the upper-asymptote note above.
 
     lec50 <- log(2770)
-    label("Istradefylline steady-state AUC producing half of the maximum dizziness effect (ng*hr/mL)")
+    label("Istradefylline steady-state AUC producing half of the maximum dizziness effect (ng*h/mL)")
     # Table IV Dizziness: EC50DZ = theta2 = 2770 (29% SE). Results: "an EC50DZ (AUC resulting in 50% of EmaxDYS) of 2770 ng x hr/mL (95% CI = 1200-4340 ng x hr/mL)".
 
     lhill <- log(10)
@@ -180,7 +180,7 @@ Knebel_2012_istradefylline_dizziness <- function() {
     # deviations section. Same device as
     # Garcia_2025_garadacimab_hae_attack.R.
     addSd <- 0.001
-    label("Placeholder additive residual error on the probability output prob_dizziness (unitless); not from the source")
+    label("Placeholder additive residual error on the probability output prob_dizziness; not from the source (unitless)")
   })
 
   model({

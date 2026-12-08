@@ -133,7 +133,7 @@ Law_2017_egcg_rat_pbpk <- function() {
     # models do not reproduce the paper's own rat figures'.
 
     # Table 3 (kac EGCg = 0.003 /min per kg^-0.3)
-    lka <- fixed(log(0.003)); label("Absorption rate coefficient kac into gut tissue (/min per kg^-0.3)")
+    lka <- fixed(log(0.003)); label("Absorption rate coefficient kac into gut tissue (1/min/kg^-0.3)")
     # Table 3 prints a RANGE for EGCg, 'F 0.0003-0.038'; 0.038 is the upper
     # bound and is the value consistent with the Zhu et al. (2000) 2500 mg/kg
     # calibration simulation of Figure 4 - see vignette Errata
@@ -143,13 +143,13 @@ Law_2017_egcg_rat_pbpk <- function() {
     # Table 3 (Rt EGCg = 3 min)
     lmtt_bile <- fixed(log(3)); label("Bile-duct sub-compartment residence time Rt (min)")
     # Table 3 (krac EGCg = 0.67)
-    lkreab <- fixed(log(0.67)); label("Colonic reabsorption rate coefficient krac (/min per kg^-0.3)")
+    lkreab <- fixed(log(0.67)); label("Colonic reabsorption rate coefficient krac (1/min/kg^-0.3)")
     # Table 3 (kfc EGCg = 0.13)
-    lkfec <- fixed(log(0.13)); label("Faecal transport rate coefficient kfc (/min per kg^-0.3)")
+    lkfec <- fixed(log(0.13)); label("Faecal transport rate coefficient kfc (1/min/kg^-0.3)")
     # Table 3 (CLbc EGCg = 9.13) (9.13 mL/min per kg^0.66 converted to L/min)
-    lcl_nonren <- fixed(log(9.13 / 1000)); label("Biliary clearance coefficient CLbc (L/min per kg^0.66)")
+    lcl_nonren <- fixed(log(9.13 / 1000)); label("Biliary clearance coefficient CLbc (L/min/kg^0.66)")
     # Table 3 (CLrc EGCg = 0.36) (0.36 mL/min per kg^0.66 converted to L/min)
-    lcl_renal <- fixed(log(0.36 / 1000)); label("Renal clearance coefficient CLrc (L/min per kg^0.66)")
+    lcl_renal <- fixed(log(0.36 / 1000)); label("Renal clearance coefficient CLrc (L/min/kg^0.66)")
 
     # Table 1 (BLPLR EGCg = 0.91, rat)
     bpr <- fixed(0.91); label("Blood/plasma concentration ratio BLPLR (unitless)")

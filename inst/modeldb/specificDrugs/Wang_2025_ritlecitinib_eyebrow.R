@@ -136,31 +136,31 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     # ================================================================
 
     b1 <- 6.05
-    label("Probit-scale cut-off of P(EBA <= 2), the baseline parameter B1 (probit units)")
+    label("Probit-scale cut-off of P(EBA <= 2), the baseline parameter B1 (unitless)")
     # Table 3 'Baseline (B1)' = 6.05 (95% CI 5.70, 6.40; SIR median 6.04).
 
     lb2 <- 1.01
-    label("Log of the probit-scale gap between the P(EBA <= 2) and P(EBA <= 1) cut-offs (B2 = exp(lb2) = 2.75)")
+    label("Log of the probit-scale gap between the P(EBA <= 2) and P(EBA <= 1) cut-offs; B2 = exp(lb2) = 2.75 (unitless)")
     # Table 3 'Difference in baselines for score 3 and score 2 (B2)' = 1.01 (95% CI 0.948, 1.07; SIR median 1.01); control stream B2 = EXP(THETA(2)).
 
     lb3 <- 1.11
-    label("Log of the probit-scale gap between the P(EBA <= 1) and P(EBA <= 0) cut-offs (B3 = exp(lb3) = 3.03)")
+    label("Log of the probit-scale gap between the P(EBA <= 1) and P(EBA <= 0) cut-offs; B3 = exp(lb3) = 3.03 (unitless)")
     # Table 3 'Difference in baselines for score 2 and score 1 (B3)' = 1.11 (95% CI 1.06, 1.16; SIR median 1.11); control stream B3 = EXP(THETA(3)).
 
     pmax <- fixed(0)
-    label("Typical maximum placebo effect on the probit scale (probit units)")
+    label("Typical maximum placebo effect on the probit scale (unitless)")
     # Section 3.2: the estimate of theta_Pmax 'was not significantly different from zero, and therefore theta_Pmax was fixed to zero'; control stream POPPMAX = 0.
 
     lemax <- log(11.0)
-    label("Log of the maximum stimulation of the drug-effect latent variable (Emax = 11.0, probit units)")
+    label("Log of the maximum stimulation of the drug-effect latent variable; probit scale; Emax = 11.0 (unitless)")
     # Table 3 'Maximum Drug effect (Emax)' = 11.0 (95% CI 6.98, 15.0; SIR median 10.7).
 
     lec50 <- log(exp(10.6) / 1000)
-    label("Log of the average ritlecitinib concentration producing half of Emax (ng/mL; EC50 = 40.1 ng/mL)")
+    label("Log of the average ritlecitinib concentration producing half of Emax; EC50 = 40.1 ng/mL (ng/mL)")
     # Table 3 'Drug concentration producing half of the maximum stimulation (EC50)' = 10.6 (95% CI 10.1, 11.1); Table 3 note: 'Transformed EC50 = exp(10.6)/1000 = 40.13 (ng/mL)', matching the control stream EC50 = EXP(POPLNEC50)/1000.
 
     lthalfrec_drug <- log(34.1)
-    label("Log of the drug-effect onset half-life (weeks; kin = kout = log(2)/thalfrec_drug, shared by the placebo effect)")
+    label("Log of the drug-effect onset half-life; kin = kout = log(2)/thalfrec_drug, shared by the placebo effect (week)")
     # Table 3 'Half-Life of Drug Onset (weeks, kin,drug)' = 34.1 (95% CI 25.1, 43.2; SIR median 33.9); Table 3 note: kin,drug = log(2)/(168 * half-time) per hour.
 
     e_race_asian_emax <- 0.487

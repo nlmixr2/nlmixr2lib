@@ -145,15 +145,15 @@ Sun_2025_maribavir_headache <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -3.33; label("Logit of the headache probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), Intercept -3.33 (SE 0.482), p < 0.001
+    logit_ref <- -3.33; label("Logit of the headache probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), Intercept -3.33 (SE 0.482), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0513; label("Log-odds of headache per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), Estimate 0.0513 (SE 0.0147), odds ratio 1.05 (1.02-1.08), p < 0.001
+    e_auc_logit <- 0.0513; label("Log-odds of headache per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), Estimate 0.0513 (SE 0.0147), odds ratio 1.05 (1.02-1.08), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_hct_tcd_alemtuzumab_logit <- 1.77; label("Log-odds of headache for in-vivo alemtuzumab T-cell depletion versus none (unitless logit)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), T-Cell depletion modality, Alemtuzumab administration (in vivo) Estimate 1.77 (SE 0.791), odds ratio 5.84 (1.24-27.5), p = 0.0256
-    e_hct_tcd_atg_logit <- -0.882; label("Log-odds of headache for in-vivo anti-thymocyte-globulin T-cell depletion versus none (unitless logit)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), T-Cell depletion modality, Anti-thymocyte globulin administration (in vivo) Estimate -0.882 (SE 0.609), odds ratio 0.414 (0.125-1.37), p = 0.1477
-    e_hct_tcd_exvivo_logit <- 0.863; label("Log-odds of headache for ex-vivo T-cell depletion versus none (unitless logit)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), T-Cell depletion modality, Ex-vivo T-cell depletion Estimate 0.863 (SE 0.621), odds ratio 2.37 (0.702-8.00), p = 0.1644
+    e_hct_tcd_alemtuzumab_logit <- 1.77; label("Log-odds of headache for in-vivo alemtuzumab T-cell depletion versus none (unitless)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), T-Cell depletion modality, Alemtuzumab administration (in vivo) Estimate 1.77 (SE 0.791), odds ratio 5.84 (1.24-27.5), p = 0.0256
+    e_hct_tcd_atg_logit <- -0.882; label("Log-odds of headache for in-vivo anti-thymocyte-globulin T-cell depletion versus none (unitless)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), T-Cell depletion modality, Anti-thymocyte globulin administration (in vivo) Estimate -0.882 (SE 0.609), odds ratio 0.414 (0.125-1.37), p = 0.1477
+    e_hct_tcd_exvivo_logit <- 0.863; label("Log-odds of headache for ex-vivo T-cell depletion versus none (unitless)")  # Sun 2025 Figure S3 panel l (Supporting Information file s002), T-Cell depletion modality, Ex-vivo T-cell depletion Estimate 0.863 (SE 0.621), odds ratio 2.37 (0.702-8.00), p = 0.1644
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -161,7 +161,7 @@ Sun_2025_maribavir_headache <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_headache <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_headache <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({
