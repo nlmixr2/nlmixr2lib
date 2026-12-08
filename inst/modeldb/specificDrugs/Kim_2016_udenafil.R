@@ -26,10 +26,10 @@ Kim_2016_udenafil <- function() {
   covariateData <- list(
     INR_BASE = list(
       description = "Pre-dose prothrombin time expressed as the international normalised ratio (INR). Continuous, dimensionless, measured once per subject before the single 100 mg oral udenafil dose. The Kim 2016 paper labels this column 'PT' throughout but its Methods (Covariate selection and model evaluation paragraph) explicitly state 'prothrombin time and were expressed as international normalized ratio (PT)'.",
-      units = "(unitless ratio; INR has no units)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Single-dose, time-fixed per subject. Used as a covariate on the apparent formation clearance of udenafil to DA-8164 via a power function normalised to the cohort median 1.13 (Kim 2016 Eq. for CLpm/F = theta1 * (PT/1.13)^theta10). Cohort summary statistics: healthy 0.97 +/- 0.039, mild HI 1.13 +/- 0.13, moderate HI 1.33 +/- 0.094 (Kim 2016 Table 1, mean +/- SD). Kruskal-Wallis P < 0.05 among study groups.",
+      notes = "Single-dose, time-fixed per subject. Used as a covariate on the apparent formation clearance of udenafil to DA-8164 via a power function normalised to the cohort median 1.13 (Kim 2016 Eq. for CLpm/F = theta1 * (PT/1.13)^theta10). Cohort summary statistics: healthy 0.97 +/- 0.039, mild HI 1.13 +/- 0.13, moderate HI 1.33 +/- 0.094 (Kim 2016 Table 1, mean +/- SD). Kruskal-Wallis P < 0.05 among study groups. Units: INR has no units.",
       source_name = "PT (prothrombin time expressed as INR; Kim 2016 Table 1 and Methods)"
     )
   )
@@ -107,7 +107,7 @@ Kim_2016_udenafil <- function() {
     # 0.97 (healthy). Verified: 35.7 * (1.33/1.13)^(-1.65) = 26.3 L/h
     # and 35.7 * (0.97/1.13)^(-1.65) = 46.3 L/h (within rounding of
     # the printed 27.3 / 45.9).
-    e_inr_base_clpm <- -1.65 ; label("Exponent of PT (as INR, normalised by 1.13) on CLpm/F")                            # Kim 2016 Table 2: theta10 = 1.65 in Estimate (sign per prose: decrease in CLpm/F with PT), bootstrap -1.66 (-3.43, -0.729), RSE 33.6%
+    e_inr_base_clpm <- -1.65 ; label("Exponent of PT (as INR, normalised by 1.13) on CLpm/F (unitless)")                            # Kim 2016 Table 2: theta10 = 1.65 in Estimate (sign per prose: decrease in CLpm/F with PT), bootstrap -1.66 (-3.43, -0.729), RSE 33.6%
 
     # IIVs as %CV from Kim 2016 Table 2, converted to log-normal omega^2
     # via omega^2 = log(1 + CV^2). All IIVs are diagonal (no block

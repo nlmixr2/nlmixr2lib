@@ -53,7 +53,7 @@ Howden_2025_antisecretory_mbma <- function() {
         "Standard error of the arm's pooled erosive esophagitis healing rate",
         "on the logit scale"
       ),
-      units = "(unitless, logit scale)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -62,7 +62,8 @@ Howden_2025_antisecretory_mbma <- function() {
         "(Supplementary 'Final Model Code': IPRED = MU + EEHR_SE*BDV_ +",
         "EEHR_SE*BTV_). The paper's simulations used 0.25 (high precision,",
         "N about 300), 0.5 (average, about 100 patients) and 1.0 (low",
-        "precision)."
+        "precision).",
+        "Units: logit scale."
       ),
       source_name = "EEHR_SE"
     ),
@@ -150,9 +151,9 @@ Howden_2025_antisecretory_mbma <- function() {
     logitemax <- log(0.959 / (1 - 0.959))
     label("Logit of the maximum erosive esophagitis healing rate (unitless)") # Table S2 Emax = 95.9% (RSE 2.3%)
     lec50_wk8 <- log(26.9)
-    label("Log of the pH > 4 holding-time ratio giving half-maximal effect at week 8 (log %)") # Table S2 E_HTR,50 Week 8 = 26.9% (RSE 21.6%)
+    label("Log of the pH > 4 holding-time ratio giving half-maximal effect at week 8 (%)") # Table S2 E_HTR,50 Week 8 = 26.9% (RSE 21.6%)
     lec50_wk4 <- log(45.7)
-    label("Log of the pH > 4 holding-time ratio giving half-maximal effect at week 4 (log %)") # Table S2 E_HTR,50 Week 4 = 45.7% (RSE 22.0%)
+    label("Log of the pH > 4 holding-time ratio giving half-maximal effect at week 4 (%)") # Table S2 E_HTR,50 Week 4 = 45.7% (RSE 22.0%)
     e_trt_approved_ec50 <- -0.465
     label("Fractional change in EC50 for a NON-approved regimen, applied when TRT_APPROVED = 0 (fraction)") # Table S2 E_HTR,50 'Non-approval effect' = -46.5% (RSE 4.5%)
     e_trt_pcab_ec50 <- -0.308
@@ -162,9 +163,9 @@ Howden_2025_antisecretory_mbma <- function() {
     lhill <- log(1.31)
     label("Log of the Emax-model shape (Hill) coefficient (unitless)") # Table S2 Gamma = 1.31 (RSE 33.5%)
     bdv_pct <- 8.1
-    label("Between-drug variability: healing-rate increase above 50% for a +1 SD drug effect at SE_ARM = 1 (percentage points)") # Table S2 BDV '% at HR=50%, SE=1' = 8.1 (RSE 27.8%)
+    label("Between-drug variability: healing-rate increase above 50% for a +1 SD drug effect at SE_ARM = 1; percentage points (%)") # Table S2 BDV '% at HR=50%, SE=1' = 8.1 (RSE 27.8%)
     btv_pct <- 6.86
-    label("Between-treatment variability: healing-rate increase above 50% for a +1 SD treatment effect at SE_ARM = 1 (percentage points)") # Table S2 BTV '% at HR=50%, SE=1' = 6.86 (RSE 25.8%)
+    label("Between-treatment variability: healing-rate increase above 50% for a +1 SD treatment effect at SE_ARM = 1; percentage points (%)") # Table S2 BTV '% at HR=50%, SE=1' = 6.86 (RSE 25.8%)
     e_trt_approved_btv <- 2.05
     label("Fractional change in the between-treatment SD for an approved regimen, applied when TRT_APPROVED = 1 (fraction)") # Table S2 BTV 'Non-approval effect' = 205% (RSE 48.7%); applied on APPR = 1 per the Final Model Code
     e_trt_h2ra_btv <- -0.71

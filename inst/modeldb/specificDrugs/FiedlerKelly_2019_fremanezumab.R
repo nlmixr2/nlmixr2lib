@@ -10,6 +10,7 @@ FiedlerKelly_2019_fremanezumab <- function() {
   )
   vignette <- "FiedlerKelly_2019_fremanezumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -66,9 +67,9 @@ FiedlerKelly_2019_fremanezumab <- function() {
     # 71 kg) per Fiedler-Kelly 2019 Table 2. Units: time in day, dose in mg,
     # volume in L -> Cc = central / vc has units mg/L = ug/mL, matching the
     # published concentration units (LLOQ 250 ng/mL = 0.25 ug/mL).
-    lcl     <- log(0.0902);            label("Central clearance CL (L/day) at 71 kg")                                 # Fiedler-Kelly 2019 Table 2: CL = 0.0902 L/d
-    lvc_iv  <- fixed(log(2.98));       label("Central volume of distribution for IV administration Vc,IV (L) at 71 kg") # Fiedler-Kelly 2019 Table 2: Vc,iv = 2.98 L, FIXED
-    lvc_sc  <- log(1.88);              label("Central volume of distribution for SC administration Vc,SC (L) at 71 kg") # Fiedler-Kelly 2019 Table 2: Vc,SC = 1.88 L
+    lcl     <- log(0.0902);            label("Central clearance CL at 71 kg (L/day)")                                 # Fiedler-Kelly 2019 Table 2: CL = 0.0902 L/d
+    lvc_iv  <- fixed(log(2.98));       label("Central volume of distribution for IV administration Vc,IV at 71 kg (L)") # Fiedler-Kelly 2019 Table 2: Vc,iv = 2.98 L, FIXED
+    lvc_sc  <- log(1.88);              label("Central volume of distribution for SC administration Vc,SC at 71 kg (L)") # Fiedler-Kelly 2019 Table 2: Vc,SC = 1.88 L
     lka     <- log(0.180);             label("First-order SC absorption rate ka (1/day)")                             # Fiedler-Kelly 2019 Table 2: ka = 0.180 1/d
     lq      <- fixed(log(0.262));      label("Inter-compartmental clearance Q (L/day)")                               # Fiedler-Kelly 2019 Table 2: Q = 0.262 L/d, FIXED
     lvp     <- fixed(log(1.72));       label("Peripheral volume of distribution Vp (L)")                              # Fiedler-Kelly 2019 Table 2: Vp = 1.72 L, FIXED
@@ -81,7 +82,7 @@ FiedlerKelly_2019_fremanezumab <- function() {
     # route-specific Vc typical values). Vp, Q, F, and ALAG1 are FIXED with
     # no allometric weight effect in the source.
     e_wt_cl <- 1.05;                   label("Power exponent of (WT/71) on CL (unitless)")                            # Fiedler-Kelly 2019 Table 2: CL allometric exponent for weight = 1.05
-    e_wt_vc <- 1.53;                   label("Power exponent of (WT/71) on Vc (unitless; same exponent on Vc,IV and Vc,SC)") # Fiedler-Kelly 2019 Table 2: Vc allometric exponent for weight = 1.53
+    e_wt_vc <- 1.53;                   label("Power exponent of (WT/71) on Vc; same exponent on Vc,IV and Vc,SC (unitless)") # Fiedler-Kelly 2019 Table 2: Vc allometric exponent for weight = 1.53
 
     # Inter-individual variability. Fiedler-Kelly 2019 Table 2 reports BSV as
     # %CV on log-normal parameters (paper Methods: 'BSV in parameters was
@@ -115,9 +116,9 @@ FiedlerKelly_2019_fremanezumab <- function() {
     #   IV proportional: sqrt(0.0467) = 0.21610  (CV approximately 21.6%)
     #   SC proportional: sqrt(0.0531) = 0.23043  (CV approximately 23.0%)
     #   SC additive    : sqrt(0.204)  = 0.45166  (ug/mL)
-    CcpropSdIv <- 0.21610;             label("Proportional residual SD, IV cohort (fraction; = sqrt(0.0467))")        # Fiedler-Kelly 2019 Table 2: Residual variability iv = 0.0467 (sigma^2)
-    CcpropSdSc <- 0.23043;             label("Proportional residual SD, SC cohort (fraction; = sqrt(0.0531))")        # Fiedler-Kelly 2019 Table 2: Residual variability SC proportional component = 0.0531 (sigma^2)
-    CcaddSdSc  <- 0.45166;             label("Additive residual SD, SC cohort (ug/mL; = sqrt(0.204))")                # Fiedler-Kelly 2019 Table 2: Residual variability SC additive component = 0.204 (sigma^2, (ug/mL)^2)
+    propSd_Cc_iv <- 0.21610;             label("Proportional residual SD, IV cohort; = sqrt(0.0467) (fraction)")        # Fiedler-Kelly 2019 Table 2: Residual variability iv = 0.0467 (sigma^2)
+    propSd_Cc_sc <- 0.23043;             label("Proportional residual SD, SC cohort; = sqrt(0.0531) (fraction)")        # Fiedler-Kelly 2019 Table 2: Residual variability SC proportional component = 0.0531 (sigma^2)
+    addSd_Cc_sc  <- 0.45166;             label("Additive residual SD, SC cohort; = sqrt(0.204) (ug/mL)")                # Fiedler-Kelly 2019 Table 2: Residual variability SC additive component = 0.204 (sigma^2, (ug/mL)^2)
   })
 
   model({
@@ -158,8 +159,8 @@ FiedlerKelly_2019_fremanezumab <- function() {
     # proportional error model (additive component = 0); the SC cohort uses
     # a combined additive + proportional model. ROUTE_IV switches the active
     # SDs (per-subject or per-record indicator).
-    CcpropSd <- CcpropSdIv * ROUTE_IV + CcpropSdSc * (1 - ROUTE_IV)
-    CcaddSd  <-                          CcaddSdSc * (1 - ROUTE_IV)
-    Cc ~ add(CcaddSd) + prop(CcpropSd)
+    propSd <- propSd_Cc_iv * ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)
+    addSd  <-                          addSd_Cc_sc * (1 - ROUTE_IV)
+    Cc ~ add(addSd) + prop(propSd)
   })
 }

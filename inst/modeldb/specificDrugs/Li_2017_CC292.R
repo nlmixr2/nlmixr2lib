@@ -139,7 +139,7 @@ Li_2017_CC292 <- function() {
     # CL/F: CL/F = 134 * (1 - 0.26 * SEXF). Coefficient sign is negative to
     # encode the reduction; the paper's Table 2 entry "Effect of sex on
     # CL/F = 0.26" reports the magnitude.
-    e_sexf_cl <- -0.26;  label("Linear-deviation effect of female sex on CL/F (fractional)")           # Li 2017 Table 2 (Effect of sex on CL/F = 0.26 magnitude; females -26%)
+    e_sexf_cl <- -0.26;  label("Linear-deviation effect of female sex on CL/F (fraction)")           # Li 2017 Table 2 (Effect of sex on CL/F = 0.26 magnitude; females -26%)
 
     # Age effect on V2/F: power form (preferred over linear by OFV decrease
     # -2758 -> -2722 in stepwise covariate selection). Reference age 62
@@ -161,8 +161,8 @@ Li_2017_CC292 <- function() {
     # is equivalent to a proportional residual model on the linear scale
     # where propSd = sqrt(sigma^2). Variance is stratified by study
     # population (Li 2017 Methods, Population Pharmacokinetic Model Building).
-    propSd_hv <- sqrt(0.234); label("Proportional residual SD for healthy participants (fraction)")    # Li 2017 Table 2 (HNP sigma^2 = 0.234)
-    propSd_pt <- sqrt(0.659); label("Proportional residual SD for patients (fraction)")                # Li 2017 Table 2 (Patients sigma^2 = 0.659)
+    propSd_Cc_hv <- sqrt(0.234); label("Proportional residual SD for healthy participants (fraction)")    # Li 2017 Table 2 (HNP sigma^2 = 0.234)
+    propSd_Cc_patient <- sqrt(0.659); label("Proportional residual SD for patients (fraction)")                # Li 2017 Table 2 (Patients sigma^2 = 0.659)
   })
 
   model({
@@ -199,9 +199,9 @@ Li_2017_CC292 <- function() {
     Cc <- 1000 * central / vc
 
     # Population-stratified proportional residual error. HNP cohort uses
-    # propSd_hv (sigma^2 = 0.234) and patient cohort uses propSd_pt
+    # propSd_Cc_hv (sigma^2 = 0.234) and patient cohort uses propSd_Cc_patient
     # (sigma^2 = 0.659) per Li 2017 Table 2 (Residual variability rows).
-    propSdEff <- propSd_hv * DIS_HEALTHY + propSd_pt * (1 - DIS_HEALTHY)
+    propSdEff <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ prop(propSdEff)
   })
 }

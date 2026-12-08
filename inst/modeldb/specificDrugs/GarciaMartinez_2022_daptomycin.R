@@ -146,7 +146,7 @@ GarciaMartinez_2022_daptomycin <- function() {
     etalcl ~ 0.1024 # Table 2 IIV 'CL (%)' = 32; 0.32^2
     etalvp ~ 0.2209 # Table 2 IIV 'V2 (%)' = 47; 0.47^2
 
-    expSd <- 0.22; label("Additive residual error on the log scale (SD)") # Table 2 'Additive on Log-scale (%)' = 22
+    expSd <- 0.22; label("Additive residual error on the log scale; SD (unitless)") # Table 2 'Additive on Log-scale (%)' = 22
   })
 
   model({

@@ -57,9 +57,9 @@ Zhao_2014_vancomycin <- function() {
     # Covariate effects (Zhao 2014 Table 3 footnote and Results Eq. 5-7):
     #   V  = theta1 * (WT / 20.2)^theta2
     #   CL = theta3 * (WT / 20.2)^theta4 * (CRCL / 191)^theta5
-    e_wt_vc   <- 0.838; label("Power exponent on (WT/20.2) for V")                                      # Zhao 2014 Table 3: theta2 = 0.838 (RSE 25.1%)
-    e_wt_cl   <- 0.677; label("Power exponent on (WT/20.2) for CL")                                     # Zhao 2014 Table 3: theta4 = 0.677 (RSE 12.2%)
-    e_crcl_cl <- 1.03;  label("Power exponent on (CRCL/191) for CL")                                    # Zhao 2014 Table 3: theta5 = 1.03  (RSE 21.2%)
+    e_wt_vc   <- 0.838; label("Power exponent on (WT/20.2) for V (unitless)")                                      # Zhao 2014 Table 3: theta2 = 0.838 (RSE 25.1%)
+    e_wt_cl   <- 0.677; label("Power exponent on (WT/20.2) for CL (unitless)")                                     # Zhao 2014 Table 3: theta4 = 0.677 (RSE 12.2%)
+    e_crcl_cl <- 1.03;  label("Power exponent on (CRCL/191) for CL (unitless)")                                    # Zhao 2014 Table 3: theta5 = 1.03  (RSE 21.2%)
 
     # Inter-individual variability (Zhao 2014 Table 3 "Interindividual variability
     # (%)" rows, exponential model theta_i = theta_TV * exp(eta_i)); for

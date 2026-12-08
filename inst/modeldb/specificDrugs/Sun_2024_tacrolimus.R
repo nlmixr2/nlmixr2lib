@@ -83,8 +83,8 @@ Sun_2024_tacrolimus <- function() {
     # with Cvrc in ug/mL.
     e_rbc_cl            <- -1.34; label("Power exponent of (RBC / 3.49 x 10^12/L) on CL/F (unitless)")                             # Sun 2024 Table 3: dCldRBC = -1.34 (Stderr 0.29; CI -1.92 to -0.77)
     e_plt_cl            <-  0.46; label("Power exponent of (PLT / 181.24 x 10^9/L) on CL/F (unitless)")                            # Sun 2024 Table 3: dCldPLT = 0.46 (Stderr 0.20; CI 0.07 to 0.85)
-    e_conc_vori_ngml_cl <- -0.12; label("Linear coefficient of (voriconazole concentration - 1.70 ug/mL) on CL/F (per ug/mL)")    # Sun 2024 Table 3: dCldCvRc = -0.12 (Stderr 0.02; CI -0.16 to -0.08)
-    e_conc_vori_ngml_vc <- -0.07; label("Linear coefficient of (voriconazole concentration - 1.70 ug/mL) on V/F (per ug/mL)")     # Sun 2024 Table 3: dVdCVRC = -0.07 (Stderr 0.02; CI -0.11 to -0.03)
+    e_conc_vori_ngml_cl <- -0.12; label("Linear coefficient of (voriconazole concentration - 1.70 ug/mL) on CL/F (1/(ug/mL))")    # Sun 2024 Table 3: dCldCvRc = -0.12 (Stderr 0.02; CI -0.16 to -0.08)
+    e_conc_vori_ngml_vc <- -0.07; label("Linear coefficient of (voriconazole concentration - 1.70 ug/mL) on V/F (1/(ug/mL))")     # Sun 2024 Table 3: dVdCVRC = -0.07 (Stderr 0.02; CI -0.11 to -0.03)
 
     # Inter-individual variability: Sun 2024 Table 4 reports these as
     # 'omega 2 V' and 'omega 2 CL', i.e. variances of the log-normal random

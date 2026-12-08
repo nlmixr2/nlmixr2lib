@@ -26,6 +26,7 @@ Mim_2026_mefloquine_artesunate_mouse <- function() {
   # Doses in mg/kg and volumes in L/kg (the paper's mL/kg / 1000), so
   # amount / volume is mg/L = ug/mL, the unit of the Table 3 IC50 values.
   units <- list(time = "h", dosing = "mg/kg", concentration = "mg/L")
+  dosing <- c("depot_mefloquine", "depot_artesunate")
 
   # No covariate analysis was performed: Results, 'formal covariate analysis
   # was not performed, recognizing that IIV and residual unexplained
@@ -115,7 +116,7 @@ Mim_2026_mefloquine_artesunate_mouse <- function() {
     # Residual error. Results: proportional for PK, additive for PD.
     propSd_mefloquine <- 0.71; label("Mefloquine proportional residual error (fraction)") # Table 1: proportional error model = 0.71 (RSE 18.5%)
     propSd_artesunate <- 0.52; label("Artesunate proportional residual error (fraction)") # Table 2: proportional error model = 0.52 (RSE 15.8%)
-    addSd_parasites <- 0.52; label("Parasitemia additive residual error (% parasitemia)") # Table 3: constant error model = 0.52
+    addSd_parasites <- 0.52; label("Parasitemia additive residual error; parasitemia (%)") # Table 3: constant error model = 0.52
   })
 
   model({

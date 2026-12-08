@@ -1,0 +1,386 @@
+---
+title: "Transit-compartment equi-dosing: glibenclamide and a hypothetical drug (Hof 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Transit-compartment equi-dosing: glibenclamide and a hypothetical drug (Hof 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Hof_2021_glibenclamide")()$meta$reference`
+* Article: <https://doi.org/10.1007/s10928-020-09719-8> (open access, PMC7979639)
+
+Hof and Bridge (2021) is a mathematical pharmacology paper. It derives exact
+solutions for a linear cascade of `n` transit compartments feeding an
+absorption compartment and a central compartment (their model Mt) under
+repeated equal bolus doses, and uses closed-form steady-state peaks and
+troughs to draw "equi-dosing regimen regions" (EDRRs): the set of dosing
+intervals and doses whose steady-state drug level stays inside a therapeutic
+range. The paper works on the drug-amount scale ("drug level", mg) throughout.
+
+It carries numbers for two kinds of model, and the library packages both:
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Hof_2021_glibenclamide` | 10 transit compartments + absorption + central; least-squares fit to one individual's single 3.5 mg glibenclamide profile digitised from Savic 2007 | Fig. 5 |
+| `Hof_2021_glibenclamide_tlag` | First-order absorption after a pure lag time; the time-lag comparator fitted to the same profile | Fig. 5 |
+| `Hof_2021_glibenclamide_subject2` | Same structure as the first, fitted to a second individual's profile | Fig. 7c |
+| `Hof_2021_transit10_1cmt` | The paper's running hypothetical drug (rate constants from Brocks and Mehvar 2010) with a 10-compartment chain; dose into `central` for model M1, `depot` for M2, `transit1` for Mt | Figs. 3, 4, 7a, 9-11, 13, 21 |
+
+The glibenclamide fits are individual curve fits (no between-subject
+variability). They are packaged because they are the only fitted values in
+the paper, not because they describe a population.
+
+# Population
+
+The glibenclamide profiles are two individuals from the single-dose (3.5 mg
+oral) data set of Savic et al. (2007, J Pharmacokinet Pharmacodyn 34:711).
+Hof 2021 reports nothing about these individuals beyond the dose; it converts
+the digitised concentrations to amounts with the central volume 3.79 L that
+Savic 2007 reports. The hypothetical drug has no population.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Model Mt equations (transit chain, absorption, central) | Eq 2.6a-c | Methods, 'Ordinary differential equation formulation' |
+| F applied to the dose entering the first compartment | F x dose | Methods, 'Model assumptions and considerations' |
+| Mean transit time | MTT = n / k | Eq 2.2 |
+| Subject 1, n = 10: k, ka, ke, F | 12.76 1/h, 9.11 1/h, 0.96 1/h, 0.69 | Fig. 5 caption |
+| Subject 1, n = 10: sum of squared errors | 0.059332 mg^2 | Fig. 5a legend |
+| Subject 1, time-lag model: ka, ke, tlag, F | 5.67 1/h, 0.92 1/h, 0.78 h, 0.63 | Fig. 5 caption |
+| Subject 1, time-lag model: sum of squared errors | 0.38 mg^2 | Fig. 5 caption |
+| Subject 2, n = 10: k, ka, ke, F | 17.59 1/h, 0.87 1/h, 0.48 1/h, 0.37 | Fig. 7 caption, panel c |
+| Central volume (concentration to amount) | 3.79 L | Fig. 5 caption, from Savic 2007 |
+| Hypothetical drug ke, ka, F | 0.0692 1/h, 0.7 1/h, 1 | Fig. 3 and Fig. 4 captions, from Brocks and Mehvar 2010 |
+| Hypothetical drug chain | n = 10, MTT = 3 h | Fig. 7a caption |
+| Therapeutic range for EDRRs | 300-1000 mg | Figs. 9-11, 13, 21 captions |
+| Steady-state dosing-interval averages | F D0 / (k T) per transit compartment; F D0 / (ke T) central | Eq B.9; Eq 3.3 integrated |
+| IV EDRR bounds and crossover | Eqs 5.3, 5.4 | 'Equi-dosing regimen region for IV equi-bolus dosing' |
+
+```{r helpers}
+# Load a packaged model and drop any random effects for a deterministic solve.
+loadHof <- function(name) {
+  ui <- rxode2::rxode2(readModelDb(name))
+  if (any(!is.na(ui$iniDf$neta1))) ui <- rxode2::zeroRe(ui)
+  ui
+}
+
+# One subject, one dose record per dosing time, observations on `central`.
+makeEvents <- function(dose, cmt, tau = NULL, ndose = 1L, times) {
+  doseTimes <- if (ndose > 1L) seq(0, by = tau, length.out = ndose) else 0
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = doseTimes, amt = dose, evid = 1L, cmt = cmt),
+    data.frame(id = 1L, time = times, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+# The Fortran LSODA is used because the default liblsoda stops with "excess
+# work done" on the dense steady-state observation grids below.
+solveHof <- function(ui, events) {
+  as.data.frame(rxode2::rxSolve(ui, events, returnType = "data.frame", method = "lsoda"))
+}
+
+# Trapezoidal mean of a state over [t0, t0 + tau] on a dense grid.
+intervalMean <- function(sim, state, t0, tau) {
+  s <- sim[sim$time >= t0 - 1e-9 & sim$time <= t0 + tau + 1e-9, ]
+  sum(diff(s$time) * (head(s[[state]], -1) + tail(s[[state]], -1)) / 2) / tau
+}
+
+modT <- loadHof("Hof_2021_glibenclamide")
+modL <- loadHof("Hof_2021_glibenclamide_tlag")
+modS2 <- loadHof("Hof_2021_glibenclamide_subject2")
+modH <- loadHof("Hof_2021_transit10_1cmt")
+```
+
+# Replicate Figure 5: single-dose fits to the digitised glibenclamide profile
+
+The 19 data points below were digitised by the maintainers from Figure 5a of
+Hof 2021 (itself digitised from Savic 2007), in mg on the amount scale. The
+paper's least-squares objective is the unweighted sum of squared errors (SSE)
+between these amounts and the model's central-compartment amount, so
+recomputing the SSE of the packaged models against the same points is a
+known-answer check on every fitted value at once.
+
+```{r fig5}
+fig5Data <- data.frame(
+  time = c(0, 0.064, 0.2, 0.344, 0.532, 0.696, 0.896, 1.072, 1.332, 1.576,
+           1.792, 2.028, 2.292, 2.536, 2.776, 3.024, 3.492, 3.992, 5.0),
+  amount = c(0, 0, 0, 0.042, 0.274, 0.529, 0.981, 1.463, 1.561, 1.219,
+             1.008, 0.832, 0.573, 0.507, 0.425, 0.369, 0.246, 0.183, 0.13)
+)
+grid5 <- sort(unique(c(fig5Data$time, seq(0, 5, by = 0.01))))
+simT <- solveHof(modT, makeEvents(3.5, "transit1", times = grid5))
+simL <- solveHof(modL, makeEvents(3.5, "depot", times = grid5))
+
+predT <- approx(simT$time, simT$central, fig5Data$time)$y
+predL <- approx(simL$time, simL$central, fig5Data$time)$y
+sseT <- sum((predT - fig5Data$amount)^2)
+sseL <- sum((predL - fig5Data$amount)^2)
+data.frame(
+  Model = c("10 transit compartments", "Time lag"),
+  `SSE, packaged model` = signif(c(sseT, sseL), 3),
+  `SSE, Hof 2021` = c(0.059332, 0.38),
+  check.names = FALSE
+) |>
+  knitr::kable()
+
+# Digitisation error adds a little to each SSE; a mis-transcribed rate
+# constant or F moves it several-fold (the n = 8 and n = 12 fits in Fig. 5a
+# already differ from n = 10 by 0.007 and 0.005).
+stopifnot(
+  abs(sseT / 0.059332 - 1) < 0.15,
+  abs(sseL / 0.38 - 1) < 0.10,
+  sseT < sseL
+)
+
+dplyr::bind_rows(
+  dplyr::mutate(simT, model = "10 transit compartments"),
+  dplyr::mutate(simL, model = "Time lag")
+) |>
+  ggplot(aes(time, central, colour = model)) +
+  geom_line() +
+  geom_point(data = fig5Data, aes(time, amount), inherit.aes = FALSE) +
+  labs(x = "Time (h)", y = "Central amount (mg)", colour = NULL,
+       caption = "Replicates Figure 5c of Hof 2021.")
+```
+
+# Replicate Figure 7: repeated 3.5 mg doses every 3 h, and the hypothetical drug
+
+Figure 7 compares each transit model with an "equivalent pure time lag":
+the same ka, ke and F with the lag equal to the chain's mean transit time
+`n / k`. That comparator is not the fitted time-lag model above, so it is
+built here by overriding the parameters of `Hof_2021_glibenclamide_tlag`.
+
+```{r fig7}
+equivalentLag <- function(ka, ke, f, mtt) {
+  modL |>
+    rxode2::ini(lka = log(ka), lkel = log(ke), lfdepot = log(f), ltlag = log(mtt))
+}
+grid7 <- seq(0, 12, by = 0.01)
+lagB <- equivalentLag(9.11, 0.96, 0.69, 10 / 12.76)
+lagC <- equivalentLag(0.87, 0.48, 0.37, 10 / 17.59)
+transitB <- solveHof(modT, makeEvents(3.5, "transit1", 3, 4L, grid7))
+lagSimB <- solveHof(lagB, makeEvents(3.5, "depot", 3, 4L, grid7))
+transitC <- solveHof(modS2, makeEvents(3.5, "transit1", 3, 4L, grid7))
+lagSimC <- solveHof(lagC, makeEvents(3.5, "depot", 3, 4L, grid7))
+panelB <- dplyr::bind_rows(
+  dplyr::mutate(transitB, curve = "n = 10"),
+  dplyr::mutate(lagSimB, curve = "lag, tlag = MTT")
+)
+panelC <- dplyr::bind_rows(
+  dplyr::mutate(transitC, curve = "n = 10"),
+  dplyr::mutate(lagSimC, curve = "lag, tlag = MTT")
+)
+grid7a <- seq(0, 64, by = 0.05)
+panelA <- solveHof(modH, makeEvents(500, "transit1", 8, 8L, grid7a))
+
+dplyr::bind_rows(
+  dplyr::mutate(panelB, panel = "b: glibenclamide, subject 1"),
+  dplyr::mutate(panelC, panel = "c: glibenclamide, subject 2")
+) |>
+  ggplot(aes(time, central, linetype = curve)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (h)", y = "Central amount (mg)", linetype = NULL,
+       caption = "Replicates Figure 7b-c of Hof 2021.")
+
+ggplot(panelA, aes(time, central)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Central amount (mg)",
+       caption = "Replicates Figure 7a of Hof 2021 (500 mg every 8 h, n = 10, MTT = 3 h).")
+```
+
+The first-dose peaks read off Figure 7 are about 1.5 mg at 1.2 h (subject 1),
+0.62 mg at 2.1 h (subject 2) and 380 mg at 7 h (hypothetical drug, solid n = 10
+curve of panel a; the dotted lag curve peaks near 395 mg).
+
+```{r fig7-check}
+firstPeak <- function(sim, tau) {
+  s <- sim[sim$time < tau, ]
+  c(peak = max(s$central), tpeak = s$time[which.max(s$central)])
+}
+peaks <- rbind(
+  `subject 1` = firstPeak(panelB[panelB$curve == "n = 10", ], 3),
+  `subject 2` = firstPeak(panelC[panelC$curve == "n = 10", ], 3),
+  hypothetical = firstPeak(panelA, 8)
+)
+knitr::kable(signif(peaks, 3))
+stopifnot(
+  abs(peaks["subject 1", "peak"] / 1.48 - 1) < 0.05,
+  abs(peaks["subject 2", "peak"] / 0.62 - 1) < 0.05,
+  abs(peaks["hypothetical", "peak"] / 380 - 1) < 0.05
+)
+```
+
+# Steady-state dosing-interval averages (Eq B.9)
+
+At periodic steady state each compartment's average over one dosing interval
+is the dose rate divided by its outflow rate constant: `F D0 / (k T)` for every
+transit compartment (Eq B.9), `F D0 / (ka T)` for the absorption compartment
+and `F D0 / (ke T)` for the central compartment. The two sides use the same
+parameters, so the difference is numerical error only and the bound is tight.
+
+```{r ss-averages}
+ssCheck <- function(ui, dose, tau, ktr, ka, ke, f, ndose, step) {
+  t0 <- (ndose - 1) * tau
+  sim <- solveHof(ui, makeEvents(dose, "transit1", tau, ndose, seq(t0, t0 + tau, by = step)))
+  states <- c(paste0("transit", 1:10), "depot", "central")
+  simulated <- vapply(states, function(s) intervalMean(sim, s, t0, tau), numeric(1))
+  expected <- f * dose / (c(rep(ktr, 10), ka, ke) * tau)
+  data.frame(state = states, simulated = simulated, expected = expected,
+             rel_diff = simulated / expected - 1)
+}
+ssGlib <- ssCheck(modT, 3.5, 3, 12.76, 9.11, 0.96, 0.69, ndose = 20L, step = 0.001)
+ssHyp <- ssCheck(modH, 500, 8, 10 / 3, 0.7, 0.0692, 1, ndose = 80L, step = 0.002)
+knitr::kable(ssGlib[c(1, 10:12), ], digits = 4, row.names = FALSE,
+             caption = "Glibenclamide subject 1, 3.5 mg every 3 h (Figure 19).")
+knitr::kable(ssHyp[c(1, 10:12), ], digits = 3, row.names = FALSE,
+             caption = "Hypothetical drug, 500 mg every 8 h (Figure 7a).")
+stopifnot(
+  all(abs(ssGlib$rel_diff) < 0.005),
+  all(abs(ssHyp$rel_diff) < 0.005)
+)
+```
+
+# Equi-dosing regimen region for IV dosing (Figure 9)
+
+For the hypothetical drug dosed IV (into `central`, model M1) the
+steady-state peak and trough are `F D0 / (1 - exp(-ke T))` and that times
+`exp(-ke T)`. Requiring them inside 300-1000 mg gives Eq 5.3,
+`Dme (exp(ke T) - 1) / F < D0 < DMS (1 - exp(-ke T)) / F`, whose two bounds
+cross at `T* = log(DMS / Dme) / ke` and `D0* = (DMS - Dme) / F` (Eq 5.4). A
+regimen at the crossover sits exactly on both edges of the range, which the
+packaged model reproduces.
+
+```{r edrr}
+ke <- 0.0692; dme <- 300; dms <- 1000
+tStar <- log(dms / dme) / ke
+dStar <- dms - dme
+edrr <- data.frame(T = seq(2, 40, by = 0.25)) |>
+  dplyr::mutate(lower = dme * (exp(ke * T) - 1), upper = dms * (1 - exp(-ke * T)))
+ggplot(edrr, aes(T)) +
+  geom_ribbon(aes(ymin = lower, ymax = pmax(lower, upper)), alpha = 0.3) +
+  geom_line(aes(y = lower)) +
+  geom_line(aes(y = upper)) +
+  coord_cartesian(ylim = c(0, 1200)) +
+  annotate("point", x = tStar, y = dStar) +
+  labs(x = "Dosing interval T (h)", y = "Dose D0 (mg)",
+       caption = "Replicates Figure 9 of Hof 2021 (shaded: EDRR).")
+
+ndose <- 25L
+t0 <- (ndose - 1) * tStar
+simIv <- solveHof(modH, makeEvents(dStar, "central", tStar, ndose,
+                                   seq(t0, t0 + tStar, length.out = 2001)))
+ssIv <- simIv[simIv$time >= t0, ]
+# The dose at t0 and the observation at t0 share a time; the post-dose row is
+# the peak, the end of the interval is the trough.
+c(T_star = tStar, D0_star = dStar,
+  peak = max(ssIv$central), trough = ssIv$central[nrow(ssIv)])
+stopifnot(
+  abs(tStar - 17.40) < 0.01,
+  abs(max(ssIv$central) / dms - 1) < 0.002,
+  abs(ssIv$central[nrow(ssIv)] / dme - 1) < 0.002
+)
+```
+
+# NCA of the single-dose glibenclamide models
+
+The paper reports no NCA. The reference column below holds the closed forms
+for these linear models: `AUC0-inf = F D0 / (ke V)` and, because ke is the
+smallest rate constant in every model, a terminal half-life of `log(2) / ke`.
+
+```{r nca}
+grid24 <- seq(0, 24, by = 0.05)
+ncaT <- solveHof(modT, makeEvents(3.5, "transit1", times = grid24))
+ncaL <- solveHof(modL, makeEvents(3.5, "depot", times = grid24))
+ncaS2 <- solveHof(modS2, makeEvents(3.5, "transit1", times = grid24))
+ncaSim <- dplyr::bind_rows(
+  dplyr::mutate(ncaT, treatment = "subject 1, transit"),
+  dplyr::mutate(ncaL, treatment = "subject 1, lag"),
+  dplyr::mutate(ncaS2, treatment = "subject 2, transit")
+) |>
+  # rxSolve drops the id column for a single subject.
+  dplyr::mutate(id = 1L) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+doseDf <- data.frame(
+  id = 1L, time = 0, amt = 3.5,
+  treatment = c("subject 1, transit", "subject 1, lag", "subject 2, transit")
+)
+concObj <- PKNCA::PKNCAconc(ncaSim, Cc ~ time | treatment + id,
+                            concu = "mg/L", timeu = "h")
+doseObj <- PKNCA::PKNCAdose(doseDf, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = c("subject 1, transit", "subject 1, lag", "subject 2, transit"),
+  aucinf.obs = c(0.69, 0.63, 0.37) * 3.5 / (c(0.96, 0.92, 0.48) * 3.79),
+  half.life = log(2) / c(0.96, 0.92, 0.48)
+)
+ncaTbl <- ncaComparisonTable(
+  ncaRes, reference, by = "treatment",
+  params = c("aucinf.obs", "half.life"),
+  units = c(aucinf.obs = "mg*h/L", half.life = "h")
+)
+knitr::kable(ncaTbl)
+
+simWide <- as.data.frame(ncaRes) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(reference, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  all(abs(simWide$aucinf.obs_sim / simWide$aucinf.obs_ref - 1) < 0.01),
+  all(abs(simWide$half.life_sim / simWide$half.life_ref - 1) < 0.02)
+)
+```
+
+# Assumptions and deviations
+
+* **Individual fits, not population models.** Hof 2021 fits one individual
+  at a time by unweighted least squares (MATLAB `fminsearch`). The packaged
+  glibenclamide models therefore have no between-subject variability.
+* **Residual error is derived, not printed.** The paper prints the sum of
+  squared errors (SSE) of the subject-1 fits but no residual SD. The packaged
+  additive SD is `sqrt(SSE / (N - p)) / V`, with N = 19 points counted in
+  Figure 5a, p = 4 fitted parameters and V = 3.79 L, giving 0.0166 mg/L for
+  the transit model and 0.0420 mg/L for the lag model. No SSE is printed for
+  subject 2, so `Hof_2021_glibenclamide_subject2` carries no residual error.
+* **Concentration output.** The paper fits amounts. The packaged glibenclamide
+  models output `Cc = central / 3.79 L`, the volume Hof 2021 used to convert
+  Savic's concentrations to amounts. The hypothetical drug has no volume and is
+  reported on the amount scale (`central`, mg) only.
+* **Number of transit compartments.** n = 10 was chosen by the authors by
+  scanning n = 2-15 and is encoded structurally as ten explicit ODE states,
+  which is the exact solution the paper derives. rxode2's `transit()` uses the
+  Stirling approximation to `n!` whose error the paper quantifies in Figure 6,
+  so it is not used here.
+* **Hypothetical-drug chain.** The paper varies n and the mean transit time
+  for the hypothetical drug across figures (n = 3-100, MTT 3 or 4.4 h, or
+  k = 0.45 1/h). The packaged file fixes n = 10 and MTT = 3 h as in Figure 7a;
+  `lktr` can be overridden to move the mean transit time.
+* **Not packaged.** Figure 15 uses a different hypothetical drug (ke 0.2 1/h,
+  IV infusion), Figure 17 two toy parameter sets for a one-compartment chain
+  to show non-identifiability, and Figure 18 re-estimates from noisy
+  pseudo-data generated by the subject-1 fit; none is a model of its own. No
+  time-lag model was fitted to subject 2; the lag curves of Figure 7 use the
+  transit model's parameters with the lag set to the mean transit time.
+* **Digitised data.** The Figure 5 points used in the SSE check were read off
+  the published figure by the maintainers and carry digitisation error, which
+  is why the recomputed SSE is close to, not equal to, the printed value.

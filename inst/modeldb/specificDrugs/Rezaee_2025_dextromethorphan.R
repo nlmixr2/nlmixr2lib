@@ -24,6 +24,7 @@ Rezaee_2025_dextromethorphan <- function() {
   )
   vignette <- "Rezaee_2025_dextromethorphan"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot_dxor")
 
   covariateData <- list(
     TRT_DEXTROMETHORPHAN = list(
@@ -127,9 +128,9 @@ Rezaee_2025_dextromethorphan <- function() {
 
     # ---- Placebo cough model: Table 3 and Methods equation 1 ------------
     lrbase <- log(10.7)
-    label("Baseline cough count before any treatment, Baseline_cough (coughs)") # Table 3: Baseline_cough = 10.7 (RSE 3%)
+    label("Baseline cough count before any treatment, Baseline_cough; coughs (count)") # Table 3: Baseline_cough = 10.7 (RSE 3%)
     lscale_pbo <- log(4.5)
-    label("Magnitude of the placebo cough reduction, scale (coughs)") # Table 3: scale = 4.5 (RSE 32%)
+    label("Magnitude of the placebo cough reduction, scale; coughs (count)") # Table 3: scale = 4.5 (RSE 32%)
     lkpbo <- log(0.2)
     label("Rate constant of placebo cough suppression and return to baseline, K (1/h)") # Table 3: K = 0.2 h-1 (RSE 29%)
 
@@ -141,8 +142,8 @@ Rezaee_2025_dextromethorphan <- function() {
     lic50 <- log(0.3)
     label("Effect-site dextromethorphan-equivalent concentration giving half of Imax, IC50 (ng/mL)") # Table 3: IC50 = 0.3 ng/mL (RSE 327%)
     limax <- log(0.23)
-    label("Maximum fractional cough inhibition by drug, Imax (fraction of the placebo-model count)") # Table 3: Imax = 0.23 (RSE 27%)
-    lhill <- log(2.8)
+    label("Maximum fractional cough inhibition by drug, Imax; fraction of the placebo-model count (fraction)") # Table 3: Imax = 0.23 (RSE 27%)
+    hill <- 2.8
     label("Hill coefficient of the inhibition, n (unitless)") # Table 3: N = 2.8 (RSE 98%)
     lrelpot_dxor <- log(0.26)
     label("Potency of dextrorphan relative to dextromethorphan, Pot (unitless)") # Table 3: Relative potency = 0.26 (RSE 96%)
@@ -163,7 +164,7 @@ Rezaee_2025_dextromethorphan <- function() {
     etalke0_dxor ~ log(1 + 1.71^2) # Table 3: BSV ke0(DOR) 171% CV
     etalic50 ~ log(1 + 1074.25^2) # Table 3: BSV IC50 107,425% CV as printed
     etalimax ~ log(1 + 0.68^2) # Table 3: BSV Imax 68% CV
-    etalhill ~ log(1 + 2.05^2) # Table 3: BSV N 205% CV
+    etahill ~ log(1 + 2.05^2) # Table 3: BSV N 205% CV
     etalrelpot_dxor ~ log(1 + 0.27^2) # Table 3: BSV Relative potency 27% CV
 
     # ---- Residual error ------------------------------------------------
@@ -174,11 +175,11 @@ Rezaee_2025_dextromethorphan <- function() {
     propSd_dxor_direct <- 0.2
     label("Proportional residual error, dextrorphan after its own administration (fraction)") # Table 2: Proportional (DOR) = 0.2 (RSE 7%)
     addSd_cough_placebo <- 1.4
-    label("Additive residual error of the cough count, placebo period (coughs)") # Table 3: Additive(Placebo) = 1.4 (RSE 5%)
+    label("Additive residual error of the cough count, placebo period; coughs (count)") # Table 3: Additive(Placebo) = 1.4 (RSE 5%)
     addSd_cough_dextromethorphan <- 2.0
-    label("Additive residual error of the cough count, dextromethorphan period (coughs)") # Table 3: Additive(DEX) = 2.0 (RSE 5%)
+    label("Additive residual error of the cough count, dextromethorphan period; coughs (count)") # Table 3: Additive(DEX) = 2.0 (RSE 5%)
     addSd_cough_dextrorphan <- 2.9
-    label("Additive residual error of the cough count, dextrorphan period (coughs)") # Table 3: Additive(DOR) = 2.9 (RSE 5%)
+    label("Additive residual error of the cough count, dextrorphan period; coughs (count)") # Table 3: Additive(DOR) = 2.9 (RSE 5%)
   })
 
   model({
@@ -209,7 +210,7 @@ Rezaee_2025_dextromethorphan <- function() {
     ke0_dxor <- exp(lke0_dxor + etalke0_dxor)
     ic50 <- exp(lic50 + etalic50)
     imax <- exp(limax + etalimax)
-    hill <- exp(lhill + etalhill)
+    hill_i <- hill * exp(etahill)
     relpot_dxor <- exp(lrelpot_dxor + etalrelpot_dxor)
 
     # Dextromethorphan dose: a single depot drains in parallel to the parent
@@ -241,8 +242,11 @@ Rezaee_2025_dextromethorphan <- function() {
     # imax * D^n / (1 + D^n) written as imax / (1 + D^-n): identical for D > 0,
     # and finite when the very wide IC50 variability (omega^2 = 13.96) makes D^n
     # overflow to Inf, where the printed form gives Inf / Inf = NaN. At D = 0
-    # it evaluates to imax / Inf = 0.
-    inh <- imax / (1 + drive^(-hill))
+    # it evaluates to imax / Inf = 0. max(drive, 0): past washout, integration
+    # noise can take drive slightly negative, where the non-integer power is
+    # NaN; the guard maps it onto the D = 0 limit, inh = 0.
+    drive_pos <- max(drive, 0)
+    inh <- imax / (1 + drive_pos^(-hill_i))
     cough <- cough_placebo * (1 - inh)
 
     # Residual errors are period-specific

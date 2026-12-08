@@ -101,7 +101,7 @@ Lu_2014_trastuzumabemtansine <- function() {
     e_ecd_cl   <-  0.035;  label("Power exponent of HER2_ECD on CL (unitless)")                     # Lu 2014 Table 1, theta7
     e_alb_cl   <- -0.423;  label("Power exponent of ALB on CL (unitless)")                          # Lu 2014 Table 1, theta8
     e_tumsz_cl <-  0.052;  label("Power exponent of TUMSZ on CL (unitless)")                        # Lu 2014 Table 1, theta9
-    e_trast_cl <- -0.002;  label("Linear coefficient of TRAST_BL on log-CL (per ug/mL)")            # Lu 2014 Table 1, theta10
+    e_trast_cl <- -0.002;  label("Linear coefficient of TRAST_BL on log-CL (1/(ug/mL))")            # Lu 2014 Table 1, theta10
     e_ast_cl   <-  0.071;  label("Power exponent of AST on CL (unitless)")                          # Lu 2014 Table 1, theta11
 
     # Inter-individual variability. Lu 2014 Table 1 reports the NONMEM IIV as

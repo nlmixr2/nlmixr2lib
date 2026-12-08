@@ -153,7 +153,7 @@ make_cohort <- function(n, crcl_mean, crcl_sd, crcl_min, crcl_max,
                   ii = 24, addl = 6L)
   obs_rows <- cohort |>
     tidyr::crossing(time = obs_grid) |>
-    dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+    dplyr::mutate(amt = NA_real_, cmt = "central", evid = 0L,
                   ii = NA_real_, addl = NA_integer_)
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::select(id, time, amt, cmt, evid, ii, addl, CRCL, stratum) |>
@@ -198,7 +198,7 @@ typical_events <- tibble::tibble(
     ct |> dplyr::mutate(time = 0, amt = 200, cmt = "depot", evid = 1L,
                         ii = 24, addl = 6L),
     ct |> tidyr::crossing(time = obs_grid) |>
-      dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+      dplyr::mutate(amt = NA_real_, cmt = "central", evid = 0L,
                     ii = NA_real_, addl = NA_integer_)
   ))() |>
   dplyr::select(id, time, amt, cmt, evid, ii, addl, CRCL, stratum) |>

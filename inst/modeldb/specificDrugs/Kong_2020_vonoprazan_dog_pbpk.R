@@ -31,6 +31,7 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
   )
   vignette <- "Kong_2020_vonoprazan_pbpk"
   units <- list(time = "min", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("stomach", "venous")
 
   paper_specific_compartments <- c(
     "ev_stomach",
@@ -165,7 +166,7 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     # ---- Drug-specific disposition parameters ----------------------------
     bp     <- fixed(0.91);   label("Blood-to-plasma concentration ratio Rb (unitless)")   # Methods 'Rb was assumed to be 0.91'
     fu     <- fixed(0.17);   label("Fraction unbound in plasma (unitless)")               # Methods 'fu were 0.32 (rat), 0.17 (dog)'
-    vmax   <- fixed(0.16);   label("Microsomal Vmax of M-I formation (nmol/min/mg protein)") # Results 'Vmax,M-I values ... of rats, dogs ... were 1.50, 0.16' nmol/min/mg protein
+    vmax   <- fixed(0.16);   label("Microsomal Vmax of M-I formation; per mg protein (nmol/min/mg)") # Results 'Vmax,M-I values ... of rats, dogs ... were 1.50, 0.16' nmol/min/mg protein
     km     <- fixed(90.97);  label("Microsomal Km of M-I formation (uM)")                 # Results 'Km,M-I values were 12.94 (rat), 90.97 (dog)' uM
     pbsf   <- fixed(16592.7);  label("Physiologically based scaling factor, microsomal protein per body (mg)") # Methods 'PBSF values were 409.92 (rat), 16592.7 (dog)' mg protein/body
     cl_other <- fixed(150);  label("Other (extrahepatic + non-M-I) clearance from venous blood (mL/min)") # Methods '25, 150, and 616 mL/min in rats, dogs and humans'; Results 'calculated CLother value was 17.65 mL/min/kg' (Eq 4)
@@ -187,12 +188,12 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     # ---- PD: H+/K+-ATPase inhibition (Eqs 21-22) --------------------------
     kd       <- fixed(0.00246); label("Dissociation rate constant of vonoprazan from H+/K+-ATPase (1/min)") # Methods 'kd was estimated to be 0.00246 min-1' (t1/2 4.7 h)
     ki       <- fixed(0.035);   label("Unbound concentration at 50% maximal inhibition KI (uM)")           # Methods 'KI value was set to 35 nM'
-    imax     <- fixed(100);     label("Maximal inhibition of gastric acid output Imax (% of predose)")             # Results dog 'I max was set to 100%'
+    imax     <- fixed(100);     label("Maximal inhibition of gastric acid output Imax; % of predose (%)")             # Results dog 'I max was set to 100%'
 
     # ---- Residual error --------------------------------------------------
     # Deterministic prediction model; the paper reports no residual-error
     # estimate, so it is fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported)") # no residual-error model reported for the animal predictions
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported (fraction)") # no residual-error model reported for the animal predictions
   })
 
   model({

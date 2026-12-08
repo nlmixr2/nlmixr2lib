@@ -276,11 +276,11 @@ Bihorel_2023_molnupiravir <- function() {
     # Table 2 prints the variance in the "Final estimate" column and its square
     # root as %CV: sqrt(0.0652) = 0.2553 -> 25.5 %CV and sqrt(0.247) = 0.4970
     # -> 49.7 %CV. The model is a constant-CV (proportional) error model.
-    propSdPhase1 <- sqrt(0.0652)
+    propSd_Cc_phase1 <- sqrt(0.0652)
     label("Proportional residual error, phase I trial MK-4482-004 (fraction)")
     # Table 2 'Residual variability / Phase I trials' = 0.0652 (RSE 11.9%), 25.5 %CV
 
-    propSdPhase23 <- sqrt(0.247)
+    propSd_Cc_phase23 <- sqrt(0.247)
     label("Proportional residual error, phase II and II/III trials (fraction)")
     # Table 2 'Residual variability / Phase II/III trials' = 0.247 (RSE 4.00%), 49.7 %CV
   })
@@ -349,7 +349,7 @@ Bihorel_2023_molnupiravir <- function() {
     Cc <- central / vc
 
     # Two proportional residual-error magnitudes, selected by trial phase.
-    ruvProp <- propSdPhase1 * (1 - STUDY_MOV_PHASE23) + propSdPhase23 * STUDY_MOV_PHASE23
+    ruvProp <- propSd_Cc_phase1 * (1 - STUDY_MOV_PHASE23) + propSd_Cc_phase23 * STUDY_MOV_PHASE23
     Cc ~ prop(ruvProp)
   })
 }

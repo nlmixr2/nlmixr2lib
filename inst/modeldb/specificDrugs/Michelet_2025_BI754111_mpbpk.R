@@ -185,8 +185,8 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # Drug and physiologic constants
     # ======================================================================
     mw_mab   <- fixed(149000); label("BI 754111 molecular weight (g/mol)")                                            # Table S1 row MW = 149,000 g/mol (Boehringer Ingelheim data on file)
-    v_blood  <- fixed(5);      label("Blood volume (L; = 5,000,000 uL)")                                              # Table S1 row V_blood = 5,000,000 uL
-    v_lnode  <- fixed(0.274);  label("Volume of the (benign) draining lymph-node compartment (L; = 274,000 uL = 274 mL)")  # Table S1 row V_LN = 274,000 uL. Appendix S1 declares V_LN = 274 "mL" then divides by 1e6, giving 2.74e-4 L; its own iL_LN comment (PLQ*V_LN*1e-3 = 3.4798 L/h) and the Shah-Betts human lymph-node volume both confirm 0.274 L. See vignette Errata.
+    v_blood  <- fixed(5);      label("Blood volume; = 5,000,000 uL (L)")                                              # Table S1 row V_blood = 5,000,000 uL
+    v_lnode  <- fixed(0.274);  label("Volume of the (benign) draining lymph-node compartment; = 274,000 uL = 274 mL (L)")  # Table S1 row V_LN = 274,000 uL. Appendix S1 declares V_LN = 274 "mL" then divides by 1e6, giving 2.74e-4 L; its own iL_LN comment (PLQ*V_LN*1e-3 = 3.4798 L/h) and the Shah-Betts human lymph-node volume both confirm 0.274 L. See vignette Errata.
 
     # ======================================================================
     # Plasma popPK (Miedema 2023, reported in Michelet 2025 Table S1).
@@ -204,7 +204,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     lq      <- fixed(log(0.0353));  label("Inter-compartmental clearance Q (L/h)")                                    # Table S1 row Q = 0.0353 L/h (population estimate)
     lvp     <- fixed(log(2.25));    label("Peripheral volume V2 (L)")                                                 # Table S1 row V2 = 2.25 L (population estimate)
     lclsat  <- fixed(log(0.0489));  label("Saturable (non-linear) clearance CL_SAT (L/h)")                            # Table S1 row CL_SAT = 0.0489 L/h (population estimate)
-    lc50    <- fixed(log(14.497));  label("Concentration giving 50% of the saturable elimination C50 (nM; = 2160 ug/L / 149000 g/mol)")  # Table S1 row C50 = 2160 ug/L, converted to nM with MW
+    lc50    <- fixed(log(14.497));  label("Concentration giving 50% of the saturable elimination C50; = 2160 ug/L / 149000 g/mol (nM)")  # Table S1 row C50 = 2160 ug/L, converted to nM with MW
 
     # ======================================================================
     # Tumor tissue structure (Shah & Betts 2012, via Table S1). Identical to
@@ -214,13 +214,13 @@ Michelet_2025_BI754111_mpbpk <- function() {
     f_v_is     <- fixed(0.55);   label("Interstitial-space volume as fraction of total tumor volume (unitless)")      # Table S1 row V_is,per = 55% of TV
     f_v_vs     <- fixed(0.07);   label("Vascular-space volume as fraction of total tumor volume (unitless)")          # Table S1 row V_vs,per = 7% of TV
     plq_norm   <- fixed(12.7);   label("Tumor plasma flow per unit tissue volume (L/h/L)")                            # Table S1 row PLQ_rel = 12.7 L/h/L
-    f_lymph    <- fixed(0.002);  label("Lymph flow as fraction of tumor plasma flow (unitless; = 0.20% of PLQ)")      # Table S1 row L_per = 0.20% of PLQ
+    f_lymph    <- fixed(0.002);  label("Lymph flow as fraction of tumor plasma flow; = 0.20% of PLQ (unitless)")      # Table S1 row L_per = 0.20% of PLQ
     clup_norm  <- fixed(0.0366); label("Endosomal pinocytosis per unit endosomal-space volume (L/h/L)")               # Appendix S1 param CLup_rel = 0.0366 L/h/L (Table S1 quotes the rounded 0.04)
     kdeg_endo  <- fixed(42.9);   label("Endosomal degradation rate constant of free antibody (1/h)")                  # Table S1 row K_deg = 42.9 1/h
     v_ref_is   <- fixed(0.2);    label("Lymph / interstitial reflection coefficient (unitless)")                      # Table S1 row V_ref,is = 0.2
-    fcrn_init  <- fixed(49800);  label("Initial endosomal FcRn concentration (nM; = 49.8 uM)")                        # Table S1 row FcRni = 49.8 uM
+    fcrn_init  <- fixed(49800);  label("Initial endosomal FcRn concentration; = 49.8 uM (nM)")                        # Table S1 row FcRni = 49.8 uM
     fr_recycle <- fixed(0.715);  label("Fraction of FcRn-bound antibody recycled to the vascular space (unitless)")   # Table S1 row FR = 0.715
-    kon_fcrn   <- fixed(0.792);  label("FcRn-antibody association rate constant (1/(nM*h); = 792 x 1e6 /M/h)")        # Table S1 row K_on,FcRn = 792 x 1e6 /M/h -> x1e6/1e9
+    kon_fcrn   <- fixed(0.792);  label("FcRn-antibody association rate constant; = 792 x 1e6 /M/h (1/(nM*h))")        # Table S1 row K_on,FcRn = 792 x 1e6 /M/h -> x1e6/1e9
     koff_fcrn  <- fixed(23.9);   label("FcRn-antibody dissociation rate constant (1/h)")                              # Table S1 row K_off,FcRn = 23.9 1/h
 
     # ======================================================================
@@ -243,9 +243,9 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # ======================================================================
     # BI 754111-LAG-3 binding (Boehringer Ingelheim in vitro, via Table S1).
     # ======================================================================
-    kon_lag3  <- fixed(5.2);     label("BI 754111-LAG-3 association rate constant (1/(nM*h); = 5200 x 1e6 /M/h)")     # Table S1 row K_on,LAG-3 = 5200 x 1e6 /M/h -> x1e6/1e9
+    kon_lag3  <- fixed(5.2);     label("BI 754111-LAG-3 association rate constant; = 5200 x 1e6 /M/h (1/(nM*h))")     # Table S1 row K_on,LAG-3 = 5200 x 1e6 /M/h -> x1e6/1e9
     koff_lag3 <- fixed(0.144);   label("BI 754111-LAG-3 dissociation rate constant (1/h)")                            # Table S1 row K_off,LAG-3 = 0.144 1/h
-    kout_lag3 <- fixed(0.00246); label("LAG-3 turnover (degradation) rate constant (1/h); K_out = K_deg,LAG-3")       # Table S1 row K_deg,LAG-3 = 0.00246 1/h; Appendix S3 states K_out was assumed equal to K_deg,LAG-3
+    kout_lag3 <- fixed(0.00246); label("LAG-3 turnover (degradation) rate constant; K_out = K_deg,LAG-3 (1/h)")       # Table S1 row K_deg,LAG-3 = 0.00246 1/h; Appendix S3 states K_out was assumed equal to K_deg,LAG-3
 
     # ======================================================================
     # Final model parameters -- the average of the eight best-performing runs
@@ -273,7 +273,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # model is reported anywhere in Michelet 2025 or its appendices; a nominal
     # proportional term is carried so the model has a defined endpoint.
     # ======================================================================
-    propSd <- fixed(0.001); label("Residual proportional error (nominal; deterministic platform model)")              # Not reported in the source; nominal placeholder, see vignette Errata
+    propSd <- fixed(0.001); label("Residual proportional error; nominal; deterministic platform model (fraction)")              # Not reported in the source; nominal placeholder, see vignette Errata
   })
 
   model({

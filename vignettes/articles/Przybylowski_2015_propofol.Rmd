@@ -137,14 +137,14 @@ dose_inf <- cohort |>
 
 obs_cc  <- cohort |>
   tidyr::crossing(time = dense_grid) |>
-  dplyr::mutate(amt = 0, rate = NA_real_, cmt = "Cc",  evid = 0L)
+  dplyr::mutate(amt = 0, rate = NA_real_, cmt = "central", dvid = 1L, evid = 0L)
 
 obs_aai <- cohort |>
   tidyr::crossing(time = dense_grid) |>
-  dplyr::mutate(amt = 0, rate = NA_real_, cmt = "aai", evid = 0L)
+  dplyr::mutate(amt = 0, rate = NA_real_, cmt = "effect", dvid = 2L, evid = 0L)
 
 events <- dplyr::bind_rows(dose_bolus, dose_inf, obs_cc, obs_aai) |>
-  dplyr::select(id, time, amt, rate, cmt, evid, WT, treatment) |>
+  dplyr::select(id, time, amt, rate, cmt, dvid, evid, WT, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
@@ -197,13 +197,13 @@ typical_inf <- typical_cohort |>
                 cmt = "central", evid = 1L)
 typical_obs_cc <- typical_cohort |>
   tidyr::crossing(time = dense_grid) |>
-  dplyr::mutate(amt = 0, rate = NA_real_, cmt = "Cc", evid = 0L)
+  dplyr::mutate(amt = 0, rate = NA_real_, cmt = "central", dvid = 1L, evid = 0L)
 typical_obs_aai <- typical_cohort |>
   tidyr::crossing(time = dense_grid) |>
-  dplyr::mutate(amt = 0, rate = NA_real_, cmt = "aai", evid = 0L)
+  dplyr::mutate(amt = 0, rate = NA_real_, cmt = "effect", dvid = 2L, evid = 0L)
 typical_events <- dplyr::bind_rows(typical_bolus, typical_inf,
                                    typical_obs_cc, typical_obs_aai) |>
-  dplyr::select(id, time, amt, rate, cmt, evid, WT, treatment) |>
+  dplyr::select(id, time, amt, rate, cmt, dvid, evid, WT, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 mod_typical <- mod |> rxode2::zeroRe()

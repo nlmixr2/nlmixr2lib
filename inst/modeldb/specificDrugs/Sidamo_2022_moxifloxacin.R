@@ -92,7 +92,7 @@ Sidamo_2022_moxifloxacin <- function() {
     # Power exponent of BMI on V/F (Methods Equation 1). Not reported:
     # Table 2 prints one value for the 'BMI (Kg.m2)' row, 17.8, read here as
     # the centring value COVmean; see the vignette Assumptions.
-    e_bmi_vc <- fixed(0); label("Power exponent of (BMI/17.8) on V/F (unitless; unreported in source)")
+    e_bmi_vc <- fixed(0); label("Power exponent of (BMI/17.8) on V/F; unreported in source (unitless)")
 
     # IIV: Table 2 '%CV (Shrinkage, %)' column, converted to log-normal
     # variances omega^2 = log(1 + CV^2) (Methods Equation 3, exponential IIV).
@@ -103,7 +103,7 @@ Sidamo_2022_moxifloxacin <- function() {
     # Additive residual error (Results: 'one-compartment model with additive
     # error models'); its magnitude is not reported and the paper has no
     # supplement.
-    addSd <- fixed(0); label("Additive residual SD (mg/L; 0 -- magnitude not reported in the source)")
+    addSd <- fixed(0); label("Additive residual SD; 0 -- magnitude not reported in the source (mg/L)")
   })
 
   model({

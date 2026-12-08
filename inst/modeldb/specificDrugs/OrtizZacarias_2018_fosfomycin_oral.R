@@ -69,7 +69,7 @@ OrtizZacarias_2018_fosfomycin_oral <- function() {
     # Covariate effect. Equation 5 is additive and mean-centered at
     # 103 mL/min, so the slope carries units of L/h per mL/min.
     e_crcl_cl <- 0.0141
-    label("Slope of the mean-centered linear CLCR effect on CL (L/h per mL/min)") # Table 1 row 'COV CLCR-CL' = 0.0141; Equation 5
+    label("Slope of the mean-centered linear CLCR effect on CL (L/h/(mL/min))") # Table 1 row 'COV CLCR-CL' = 0.0141; Equation 5
 
     # Inter-individual variability. Sect. 2.1: 'IIV was reported to be
     # log-normally distributed for CL, Vc, and Vp, and incorporated as such
@@ -87,7 +87,7 @@ OrtizZacarias_2018_fosfomycin_oral <- function() {
     # and 3) are built from parameter uncertainty and IIV alone. Encoded as
     # fixed(0) rather than invented, per the library's unreported-RUV policy.
     addSd <- fixed(0)
-    label("Additive residual SD on Cc (mg/L); no residual-error model is reported by the source") # Sect. 2.3-2.4: simulation only, no estimation step
+    label("Additive residual SD on Cc; no residual-error model is reported by the source (mg/L)") # Sect. 2.3-2.4: simulation only, no estimation step
   })
 
   model({

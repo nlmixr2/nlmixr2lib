@@ -318,8 +318,8 @@ Feng_2026_imipenem_pbpk <- function() {
     # therefore fixed at zero rather than invented, and no etas are declared;
     # see the vignette Errata.
     # ---------------------------------------------------------------------
-    addSd  <- fixed(0) ; label("Additive residual error (mg/L; not published by Feng 2026)")
-    propSd <- fixed(0) ; label("Proportional residual error (fraction; not published by Feng 2026)")
+    addSd  <- fixed(0) ; label("Additive residual error; not published by Feng 2026 (mg/L)")
+    propSd <- fixed(0) ; label("Proportional residual error; not published by Feng 2026 (fraction)")
   })
 
   model({

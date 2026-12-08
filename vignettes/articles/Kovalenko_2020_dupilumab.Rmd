@@ -70,7 +70,7 @@ model files; the cross-walks below collect them in one place for review.
 |---------------------------------|-----------------------|-----------------|
 | `lvc` (Vc, central volume)      | `log(2.48)` L         | Table 1, Model 1 |
 | `lkel` (ke, linear elimination rate) | `log(0.0534)` 1/day | Table 1, Model 1 |
-| `lkcp` (kcp)                    | `log(0.213)` 1/day    | Table 1, Model 1 |
+| `lk12` (kcp)                    | `log(0.213)` 1/day    | Table 1, Model 1 |
 | `Mpc` (kcp/kpc)                 | `0.686`               | Table 1, Model 1 (kpc derived: 0.213 / 0.686 = 0.310 1/day) |
 | `lka` (ka, absorption rate)     | `log(0.256)` 1/day    | Table 1, Model 1 |
 | `lmtt` (MTT)                    | `log(0.105)` day      | Table 1, Model 1 |
@@ -93,8 +93,8 @@ model files; the cross-walks below collect them in one place for review.
 |---------------------------------|-----------------------|-----------------|
 | `lvc` (Vc)                      | `log(2.76)` L         | Supp. Table S3 Model 3 / Table 1 |
 | `lkel` (ke)                     | `log(0.0448)` 1/day   | Supp. Table S3 Model 3 / Table 1 |
-| `lkcp`                          | `fixed(log(0.211))` 1/day | Supp. Table S3 Model 3 (fixed) |
-| `lkpc`                          | `fixed(log(0.310))` 1/day | Supp. Table S3 Model 3 (fixed) |
+| `lk12`                          | `fixed(log(0.211))` 1/day | Supp. Table S3 Model 3 (fixed) |
+| `lk21`                          | `fixed(log(0.310))` 1/day | Supp. Table S3 Model 3 (fixed) |
 | `lka`                           | `fixed(log(0.306))` 1/day | Supp. Table S3 Model 3 (fixed) |
 | `lmtt`                          | `fixed(log(0.105))` day   | Supp. Table S3 Model 3 (fixed) |
 | `lvmax`                         | `fixed(log(1.07))` mg/L/day | Supp. Table S3 Model 3 (fixed) |
@@ -140,8 +140,8 @@ All three models share the same structural form: a 2-compartment PK with
 parallel linear (`kel * central`) and Michaelis-Menten
 (`vmax * central / (Km + central/vc)`) elimination, fed by a 3-transit-
 compartment SC absorption chain (`ktr = 4 / MTT`).  Intercompartmental
-transport is parameterized as direct rate constants `kcp` and `kpc`
-(equivalently `k12`, `k21`) rather than as Q / Vp.  IV doses bypass the
+transport is parameterized as direct rate constants `k12` and `k21`
+(the paper's kcp and kpc) rather than as Q / Vp.  IV doses bypass the
 depot via the event record; the SC bioavailability `fdepot` applies on
 the depot compartment only.
 

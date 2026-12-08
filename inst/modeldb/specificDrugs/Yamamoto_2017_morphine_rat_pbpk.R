@@ -79,7 +79,8 @@ Yamamoto_2017_morphine_rat_pbpk <- function() {
         "The two morphine datasets are references 26 and 27 of the paper;",
         "the paper does not state which index maps to which study."
       ),
-      units = "(index)",
+      units = "(categorical)",
+      notes = "Units: index.",
       type = "categorical",
       reference = "1",
       source_name = "STUD"

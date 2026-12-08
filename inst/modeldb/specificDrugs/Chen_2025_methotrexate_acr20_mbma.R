@@ -99,10 +99,10 @@ Chen_2025_methotrexate_acr20_mbma <- function() {
     # ============================================================
 
     emax <- 70.30
-    label("Maximum percentage of patients achieving ACR20 under MTX monotherapy (paper: Emax-ACR20). Not log-transformed, to keep the parameterisation identical across the three sibling endpoint models (the DAS28 Emax is negative and cannot be logged).")  # Chen 2025 Table 2, Emax-ACR20 = 70.30% (RSE 3%); bootstrap median 70.30, 95% CI 66.71-75.26
+    label("Maximum percentage of patients achieving ACR20 under MTX monotherapy (paper: Emax-ACR20). Not log-transformed, to keep the parameterisation identical across the three sibling endpoint models; the DAS28 Emax is negative and cannot be logged (%)")  # Chen 2025 Table 2, Emax-ACR20 = 70.30% (RSE 3%); bootstrap median 70.30, 95% CI 66.71-75.26
 
     let50 <- log(6.69)
-    label("Log time to half-maximal effect (paper: ET50-ACR20). Back-transformed value 6.69 weeks. Fitted in log space here to keep ET50 positive; the paper reports the value on the linear scale.")  # Chen 2025 Table 2, ET50-ACR20 = 6.69 weeks (RSE 7%); bootstrap median 6.63, 95% CI 5.90-7.71
+    label("Log time to half-maximal effect (paper: ET50-ACR20). Back-transformed value 6.69 weeks. Fitted in log space here to keep ET50 positive; the paper reports the value on the linear scale (week)")  # Chen 2025 Table 2, ET50-ACR20 = 6.69 weeks (RSE 7%); bootstrap median 6.63, 95% CI 5.90-7.71
 
     # ============================================================
     # Inter-study variability (ISV). Chen 2025 Methods: "Inter-study
@@ -156,7 +156,7 @@ Chen_2025_methotrexate_acr20_mbma <- function() {
     # precedent.
     # ============================================================
     addSd <- 1.3820275
-    label("Additive residual SD on the study-arm ACR20 responder percentage, in percentage points (paper: epsilon-ACR20). Per-observation SD is addSd / sqrt(N_arm) per the Methods weighting W = 1/sqrt(N); the N weighting is applied downstream, not here.")  # Chen 2025 Table 2, epsilon-ACR20 = 1.91 (RSE 19%, shrinkage 3%); NONMEM variance -> SD = sqrt(1.91) = 1.3820275
+    label("Additive residual SD on the study-arm ACR20 responder percentage, in percentage points (paper: epsilon-ACR20). Per-observation SD is addSd / sqrt(N_arm) per the Methods weighting W = 1/sqrt(N); the N weighting is applied downstream, not here (%)")  # Chen 2025 Table 2, epsilon-ACR20 = 1.91 (RSE 19%, shrinkage 3%); NONMEM variance -> SD = sqrt(1.91) = 1.3820275
   })
 
   model({

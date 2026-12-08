@@ -73,6 +73,7 @@ Navid_2016_theophylline_pbpk <- function() {
     dosing = "mg",
     concentration = "mg/L"
   )
+  dosing <- c("stomach_thp", "stomach_caf", "stomach_cip")
 
   covariateData <- list(
     SEXF = list(
@@ -98,7 +99,7 @@ Navid_2016_theophylline_pbpk <- function() {
         "as low as 0.35 in Table 1."
       ),
       source_name = "Delta_met",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference = "1 (reference group)"
     ),
@@ -111,7 +112,7 @@ Navid_2016_theophylline_pbpk <- function() {
         "ratio 0.39) than for theophylline (0.004)."
       ),
       source_name = "Delta_ren",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference = "1 (reference group)"
     ),
@@ -126,7 +127,8 @@ Navid_2016_theophylline_pbpk <- function() {
         "when this model was built; see the vignette Errata."
       ),
       source_name = "Phi",
-      units = "% (percent)",
+      units = "%",
+      notes = "Units: percent.",
       type = "continuous",
       reference = "24.932 (men) / 37.5 (women)"
     )
@@ -366,9 +368,9 @@ Navid_2016_theophylline_pbpk <- function() {
     label("Spleen blood flow, women (mL/min)")  # Table 1, row Spleen, column 'Blood flow women'
 
     bodyfat_ref_male <- fixed(24.932)
-    label("Reference percent body fat, men (percent)")  # derived: Table 1 adipose 18,200 mL / 73,000 mL total
+    label("Reference percent body fat, men (%)")  # derived: Table 1 adipose 18,200 mL / 73,000 mL total
     bodyfat_ref_female <- fixed(37.5)
-    label("Reference percent body fat, women (percent)")  # derived: Table 1 adipose 22,500 mL / 60,000 mL total
+    label("Reference percent body fat, women (%)")  # derived: Table 1 adipose 22,500 mL / 60,000 mL total
 
     # ==================================================================
     # Tissue:plasma partition coefficients -- Supplementary Table 2
