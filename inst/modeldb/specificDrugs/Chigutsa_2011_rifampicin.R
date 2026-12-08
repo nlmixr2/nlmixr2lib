@@ -39,10 +39,10 @@ Chigutsa_2011_rifampicin <- function() {
     ),
     SNP_SLCO1B1_RS4149032_COUNT = list(
       description = "Count of SLCO1B1 rs4149032 variant alleles per subject (0 = homozygous common allele wild-type, 1 = heterozygous one variant allele, 2 = homozygous two variant alleles). rs4149032 is an intronic SLCO1B1 SNP; Chigutsa 2011 Discussion notes it is in linkage disequilibrium with the functional SLCO1B1 variant C463A (rs11045819) in Caucasians but NOT in Africans, where the haplotype patterns differ due to greater genetic diversity.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject (germline genotype). Distribution in the Chigutsa 2011 cohort (Results paragraph 'The SLCO1B1 rs4149032 polymorphism...'): 31 of 60 homozygous variant (52%), 22 heterozygous (37%), 7 homozygous common (12%); overall variant allele frequency 0.70 (0.93 in the black African subcohort, 0.59 in the mixed-race subcohort). Used in model() as a decomposition: het_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 1) and hom_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 2). Independently estimated non-additive multiplicative bioavailability effects: -18% in HET, -28% in HOM variant; relative to WT homozygous reference. Follows the Schipani 2011 nevirapine count-decomposition precedent for non-additive het / hom shifts.",
+      notes = "Time-fixed per subject (germline genotype). Distribution in the Chigutsa 2011 cohort (Results paragraph 'The SLCO1B1 rs4149032 polymorphism...'): 31 of 60 homozygous variant (52%), 22 heterozygous (37%), 7 homozygous common (12%); overall variant allele frequency 0.70 (0.93 in the black African subcohort, 0.59 in the mixed-race subcohort). Used in model() as a decomposition: het_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 1) and hom_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 2). Independently estimated non-additive multiplicative bioavailability effects: -18% in HET, -28% in HOM variant; relative to WT homozygous reference. Follows the Schipani 2011 nevirapine count-decomposition precedent for non-additive het / hom shifts. Units: 0/1/2 alleles per subject.",
       source_name = "rs4149032 genotype"
     )
   )
@@ -94,7 +94,7 @@ Chigutsa_2011_rifampicin <- function() {
     # accepts non-integer n but Chigutsa 2011 reports an integer 19.
 
     lfdepot <- fixed(log(1))
-    label("Bioavailability F (typical-value anchor)")
+    label("Bioavailability F; typical-value anchor (fraction)")
     # Chigutsa 2011 (Table 2 'BSV of F' and Results body text) treats F
     # as the bioavailability anchor relative to which the SLCO1B1
     # rs4149032 covariate effect is reported. Population value fixed
@@ -121,14 +121,14 @@ Chigutsa_2011_rifampicin <- function() {
     # multiplicative form). All values from Chigutsa 2011 Table 2.
     # ============================================================
     e_sexf_vc <- -0.30
-    label("Fractional effect of female sex on apparent central volume V/F")
+    label("Fractional effect of female sex on apparent central volume V/F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of female sex on V/F (%) = -30
     # (-21, -35)' and Results page 4124 body text: 'Women had a V/F
     # that was 30% lower than that of men.' Sign and magnitude
     # internally consistent between table and text.
 
     e_sexf_mtt <- 0.30
-    label("Fractional effect of female sex on mean transit time MTT")
+    label("Fractional effect of female sex on mean transit time MTT (unitless)")
     # Chigutsa 2011 Results page 4124 body text (source of truth per
     # the maintainers' decision of 2026-06-17): 'women had
     # a 30% LONGER mean transit time, showing that women have a longer
@@ -138,7 +138,7 @@ Chigutsa_2011_rifampicin <- function() {
     # body-text sign +30% is encoded. See vignette Errata.
 
     e_dose_high_mtt <- -0.27
-    label("Fractional effect of daily dose >= 600 mg on mean transit time MTT")
+    label("Fractional effect of daily dose >= 600 mg on mean transit time MTT (unitless)")
     # Chigutsa 2011 Table 2 'Effect of dose on MTT (%) = -27 (22, 36)'
     # and Results page 4124 body text: 'both men and women given
     # higher doses (600 or 750 mg of rifampin daily) were found to
@@ -149,7 +149,7 @@ Chigutsa_2011_rifampicin <- function() {
     # confirms negative direction.
 
     e_snp_slco1b1_rs4149032_het_fdepot <- -0.18
-    label("Fractional effect of SLCO1B1 rs4149032 heterozygous (1 variant allele) on bioavailability F")
+    label("Fractional effect of SLCO1B1 rs4149032 heterozygous (1 variant allele) on bioavailability F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of SLCO1B1 rs41490932 on F in
     # heterozygotes (%) = -18 (-15, -25)'. (Note: the paper writes
     # 'rs41490932' for the polymorphism in Table 2 and elsewhere in
@@ -161,7 +161,7 @@ Chigutsa_2011_rifampicin <- function() {
     # the homozygous-common-allele wild-type subjects].)
 
     e_snp_slco1b1_rs4149032_hom_fdepot <- -0.28
-    label("Fractional effect of SLCO1B1 rs4149032 homozygous variant (2 variant alleles) on bioavailability F")
+    label("Fractional effect of SLCO1B1 rs4149032 homozygous variant (2 variant alleles) on bioavailability F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of SLCO1B1 rs41490932 on F in
     # variant homozygotes (%) = -28 (-19, -34)'. Body text page 4124:
     # 'homozygotes had 28% lower bioavailability than homozygotes for

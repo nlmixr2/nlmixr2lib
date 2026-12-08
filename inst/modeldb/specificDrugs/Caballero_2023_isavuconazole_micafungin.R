@@ -64,7 +64,7 @@ Caballero_2023_isavuconazole_micafungin <- function() {
     hill_mcf <- fixed(1); label("Hill coefficient of micafungin killing (unitless)") # Table 1: h CANDIN = 1 (fixed); Data S3 $THETA (1.0)FIX ; HILL1
 
     # ---- Pharmacodynamic interaction (Table 1, Equation 3) -------------------
-    inter <- 0.41; label("Interaction exponent between the isavuconazole and micafungin kill rates (unitless; >0 synergy)") # Table 1: Int = 0.41 (RSE 18%, 95% CI 0.28-0.56)
+    inter <- 0.41; label("Interaction exponent between the isavuconazole and micafungin kill rates; >0 synergy (unitless)") # Table 1: Int = 0.41 (RSE 18%, 95% CI 0.28-0.56)
 
     # ---- Residual error (Table 1) --------------------------------------------
     addSd <- 0.27; label("Additive residual SD on the log10 fungal count (log10 CFU/mL)") # Table 1: sigma = 0.27 log CFU/mL (RSE 6%)

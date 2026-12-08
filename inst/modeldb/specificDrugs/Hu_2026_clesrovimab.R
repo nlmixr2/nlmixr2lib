@@ -97,7 +97,7 @@ Hu_2026_clesrovimab <- function() {
 
     # Maturation parameters for CL (Hill-type function of adjusted postnatal age)
     beta_cl <- 0.579; label("Fractional CL maturation at birth for a full-term infant (unitless)")
-    t50_cl  <- 20.3;  label("Maturation half-life for CL/F (months)")
+    t50_cl  <- 20.3;  label("Maturation half-life for CL/F (month)")
 
     # Race effects on CL/F relative to White/Other reference
     e_race_asian_cl <- -0.0585; label("Race effect on CL/F: Asian vs White/Other (fraction)")

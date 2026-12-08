@@ -486,13 +486,13 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     kdegGut <- fixed(0.0288); label("Gut-wall CYP3A4 degradation rate (1/h)")  # S2 Table, k_deg^g
 
     # ---- Midazolam (victim) ----
-    fubMdz <- fixed(0.04); label("Midazolam (victim) blood fraction unbound")  # Midazolam row of Table 4 column 'f_u^b'
-    fuhMdz <- fixed(0.0202); label("Midazolam (victim) hepatocyte fraction unbound")  # Midazolam row of Table 4 column 'f_u^h'
-    fugMdz <- fixed(0.0189); label("Midazolam (victim) gut-wall fraction unbound")  # Midazolam row of Table 4 column 'f_u^gw'
-    rbpMdz <- fixed(0.66); label("Midazolam (victim) blood-to-plasma ratio")  # Midazolam row of Table 4 column 'R_BP'
-    kpRemMdz <- fixed(0.84); label("Midazolam (victim) rest-of-body-to-plasma partition coefficient")  # Midazolam row of Table 5 column 'K_p,RB'
-    kpKidMdz <- fixed(1.41); label("Midazolam (victim) kidney-to-plasma partition coefficient")  # Midazolam row of Table 5 column 'K_p,Kidney'
-    kpLunMdz <- fixed(1.61); label("Midazolam (victim) lung-to-plasma partition coefficient")  # Midazolam row of Table 5 column 'K_p,Lungs'
+    fubMdz <- fixed(0.04); label("Midazolam (victim) blood fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^b'
+    fuhMdz <- fixed(0.0202); label("Midazolam (victim) hepatocyte fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^h'
+    fugMdz <- fixed(0.0189); label("Midazolam (victim) gut-wall fraction unbound (fraction)")  # Midazolam row of Table 4 column 'f_u^gw'
+    rbpMdz <- fixed(0.66); label("Midazolam (victim) blood-to-plasma ratio (unitless)")  # Midazolam row of Table 4 column 'R_BP'
+    kpRemMdz <- fixed(0.84); label("Midazolam (victim) rest-of-body-to-plasma partition coefficient (unitless)")  # Midazolam row of Table 5 column 'K_p,RB'
+    kpKidMdz <- fixed(1.41); label("Midazolam (victim) kidney-to-plasma partition coefficient (unitless)")  # Midazolam row of Table 5 column 'K_p,Kidney'
+    kpLunMdz <- fixed(1.61); label("Midazolam (victim) lung-to-plasma partition coefficient (unitless)")  # Midazolam row of Table 5 column 'K_p,Lungs'
     permMdz <- fixed(24228); label("Midazolam (victim) hepatocyte membrane permeability (um/h)")  # Midazolam row of Table 7 column 'P'
     km2Mdz <- fixed(2.3); label("Midazolam (victim) Michaelis constant of the non-CYP3A4 pathway K_m,2 (umol/L)")  # Midazolam row of Table 3 column 'K_m'
     rkm1Mdz <- fixed(0.434783); label("Midazolam (victim) reciprocal CYP3A4 Michaelis constant 1/K_m,1 (L/umol)")  # Midazolam row of Table 3 'K_m' with f_m,3A4 = 0.96; the drug is a CYP3A4 substrate so K_m,1 is the tabulated K_m
@@ -502,21 +502,21 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     rkiMdz <- fixed(0); label("Midazolam (victim) reciprocal competitive inhibition constant 1/K_i (L/umol)")  # Midazolam row of Table 6 column 'K_i' = +Inf (not a reversible inhibitor), entered as 0
     kinactMdz <- fixed(0); label("Midazolam (victim) maximal CYP3A4 inactivation rate k_inact (1/h)")  # Midazolam row of Table 6 column 'k_inact'
     rkiiMdz <- fixed(0); label("Midazolam (victim) reciprocal inactivation constant 1/K_I (L/umol)")  # Midazolam row of Table 6 column 'K_I' = +Inf (not a mechanism-based inhibitor), entered as 0
-    fimaxMdz <- fixed(1); label("Midazolam (victim) maximal CYP3A4 induction fold FI_max")  # Midazolam row of Table 6 column 'FI_max'
+    fimaxMdz <- fixed(1); label("Midazolam (victim) maximal CYP3A4 induction fold FI_max (unitless)")  # Midazolam row of Table 6 column 'FI_max'
     rec50Mdz <- fixed(0); label("Midazolam (victim) reciprocal induction potency 1/EC_50* (L/umol)")  # Midazolam row of Table 6 column 'EC_50*' (the permeability- and f_u,inc-corrected value) = +Inf (not an inducer), entered as 0
-    faMdz <- fixed(1); label("Midazolam (victim) fraction absorbed")  # Midazolam row of Table 7 column 'F_a'
+    faMdz <- fixed(1); label("Midazolam (victim) fraction absorbed (fraction)")  # Midazolam row of Table 7 column 'F_a'
     kaMdz <- fixed(1.16); label("Midazolam (victim) first-order absorption rate constant (1/h)")  # Midazolam row of Table 7 column 'k_a'
     qgMdz <- fixed(15.44); label("Midazolam (victim) hybrid enterocyte-to-portal-vein flow Q_g (L/h)")  # Midazolam row of Table 7 column 'Q_g'
     clintRMdz <- fixed(0.0421787); label("Midazolam (victim) intrinsic renal clearance (L/h)")  # Eq 22 from Table 3 CL_R = 0.09
 
     # ---- Perpetrator, default ketoconazole ----
-    fubPerp <- fixed(0.0136); label("Perpetrator, default ketoconazole blood fraction unbound")  # ketoconazole row of Table 4 column 'f_u^b'
-    fuhPerp <- fixed(0.0075); label("Perpetrator, default ketoconazole hepatocyte fraction unbound")  # ketoconazole row of Table 4 column 'f_u^h'
-    fugPerp <- fixed(0.0048); label("Perpetrator, default ketoconazole gut-wall fraction unbound")  # ketoconazole row of Table 4 column 'f_u^gw'
-    rbpPerp <- fixed(0.7); label("Perpetrator, default ketoconazole blood-to-plasma ratio")  # ketoconazole row of Table 4 column 'R_BP'
-    kpRemPerp <- fixed(1.75); label("Perpetrator, default ketoconazole rest-of-body-to-plasma partition coefficient")  # ketoconazole row of Table 5 column 'K_p,RB'
-    kpKidPerp <- fixed(1.01); label("Perpetrator, default ketoconazole kidney-to-plasma partition coefficient")  # ketoconazole row of Table 5 column 'K_p,Kidney'
-    kpLunPerp <- fixed(0.39); label("Perpetrator, default ketoconazole lung-to-plasma partition coefficient")  # ketoconazole row of Table 5 column 'K_p,Lungs'
+    fubPerp <- fixed(0.0136); label("Perpetrator, default ketoconazole blood fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^b'
+    fuhPerp <- fixed(0.0075); label("Perpetrator, default ketoconazole hepatocyte fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^h'
+    fugPerp <- fixed(0.0048); label("Perpetrator, default ketoconazole gut-wall fraction unbound (fraction)")  # ketoconazole row of Table 4 column 'f_u^gw'
+    rbpPerp <- fixed(0.7); label("Perpetrator, default ketoconazole blood-to-plasma ratio (unitless)")  # ketoconazole row of Table 4 column 'R_BP'
+    kpRemPerp <- fixed(1.75); label("Perpetrator, default ketoconazole rest-of-body-to-plasma partition coefficient (unitless)")  # ketoconazole row of Table 5 column 'K_p,RB'
+    kpKidPerp <- fixed(1.01); label("Perpetrator, default ketoconazole kidney-to-plasma partition coefficient (unitless)")  # ketoconazole row of Table 5 column 'K_p,Kidney'
+    kpLunPerp <- fixed(0.39); label("Perpetrator, default ketoconazole lung-to-plasma partition coefficient (unitless)")  # ketoconazole row of Table 5 column 'K_p,Lungs'
     permPerp <- fixed(36000); label("Perpetrator, default ketoconazole hepatocyte membrane permeability (um/h)")  # ketoconazole row of Table 7 column 'P'
     km2Perp <- fixed(1.52); label("Perpetrator, default ketoconazole Michaelis constant of the non-CYP3A4 pathway K_m,2 (umol/L)")  # ketoconazole row of Table 3 column 'K_m'
     rkm1Perp <- fixed(0); label("Perpetrator, default ketoconazole reciprocal CYP3A4 Michaelis constant 1/K_m,1 (L/umol)")  # ketoconazole row of Table 3 'K_m' with f_m,3A4 = 0; not a CYP3A4 substrate, so K_m,1 = +Inf per the Models section note, entered as 0
@@ -526,9 +526,9 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     rkiPerp <- fixed(166.667); label("Perpetrator, default ketoconazole reciprocal competitive inhibition constant 1/K_i (L/umol)")  # ketoconazole row of Table 6 column 'K_i'
     kinactPerp <- fixed(0); label("Perpetrator, default ketoconazole maximal CYP3A4 inactivation rate k_inact (1/h)")  # ketoconazole row of Table 6 column 'k_inact'
     rkiiPerp <- fixed(0); label("Perpetrator, default ketoconazole reciprocal inactivation constant 1/K_I (L/umol)")  # ketoconazole row of Table 6 column 'K_I' = +Inf (not a mechanism-based inhibitor), entered as 0
-    fimaxPerp <- fixed(1); label("Perpetrator, default ketoconazole maximal CYP3A4 induction fold FI_max")  # ketoconazole row of Table 6 column 'FI_max'
+    fimaxPerp <- fixed(1); label("Perpetrator, default ketoconazole maximal CYP3A4 induction fold FI_max (unitless)")  # ketoconazole row of Table 6 column 'FI_max'
     rec50Perp <- fixed(0); label("Perpetrator, default ketoconazole reciprocal induction potency 1/EC_50* (L/umol)")  # ketoconazole row of Table 6 column 'EC_50*' (the permeability- and f_u,inc-corrected value) = +Inf (not an inducer), entered as 0
-    faPerp <- fixed(1); label("Perpetrator, default ketoconazole fraction absorbed")  # ketoconazole row of Table 7 column 'F_a'
+    faPerp <- fixed(1); label("Perpetrator, default ketoconazole fraction absorbed (fraction)")  # ketoconazole row of Table 7 column 'F_a'
     kaPerp <- fixed(1); label("Perpetrator, default ketoconazole first-order absorption rate constant (1/h)")  # ketoconazole row of Table 7 column 'k_a'
     qgPerp <- fixed(23.34); label("Perpetrator, default ketoconazole hybrid enterocyte-to-portal-vein flow Q_g (L/h)")  # ketoconazole row of Table 7 column 'Q_g'
     clintRPerp <- fixed(0); label("Perpetrator, default ketoconazole intrinsic renal clearance (L/h)")  # Eq 22 from Table 3 CL_R = 0

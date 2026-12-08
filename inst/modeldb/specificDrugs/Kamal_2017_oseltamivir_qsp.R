@@ -187,13 +187,13 @@ Kamal_2017_oseltamivir_qsp <- function() {
     # oseltamivir acts on.
     # ---------------------------------------------------------------
     ltshed0 <- fixed(log(6))
-    label("Duration of viral shedding without antiviral treatment (days)")  # Table 1: Tshed(0), no treatment = 6 (SD 2.5) days
+    label("Duration of viral shedding without antiviral treatment (day)")  # Table 1: Tshed(0), no treatment = 6 (SD 2.5) days
 
     ltshed_low <- fixed(log(3))
-    label("Duration of viral shedding, oseltamivir carboxylate AUC at or below 14180 ng.h/mL (days)")  # Table 1: Tshed(low) = 3 (SD 0.58) days
+    label("Duration of viral shedding, oseltamivir carboxylate AUC at or below 14180 ng.h/mL (day)")  # Table 1: Tshed(low) = 3 (SD 0.58) days
 
     ltshed_high <- fixed(log(1.9))
-    label("Duration of viral shedding, oseltamivir carboxylate AUC above 14180 ng.h/mL (days)")  # Table 1: Tshed(high) = 1.9 (SD 0.51) days
+    label("Duration of viral shedding, oseltamivir carboxylate AUC above 14180 ng.h/mL (day)")  # Table 1: Tshed(high) = 1.9 (SD 0.51) days
 
     # ---------------------------------------------------------------
     # Intervention scenario inputs. Defaults reproduce the untreated

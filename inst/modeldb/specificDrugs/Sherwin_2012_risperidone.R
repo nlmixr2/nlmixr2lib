@@ -151,13 +151,13 @@ Sherwin_2012_risperidone <- function() {
     # mixture model (Table 2 superscript b: fixed). The paper's earlier
     # base-model section mentions 2.6 1/h; the Table 2 final mixture-
     # model value (2.5) is authoritative.
-    lka <- fixed(log(2.5)); label("Absorption rate constant Ka (1/h); per Table 2")  # Sherwin 2012 Table 2: Ka = 2.5 (Fixed)
+    lka <- fixed(log(2.5)); label("Absorption rate constant Ka; per Table 2 (1/h)")  # Sherwin 2012 Table 2: Ka = 2.5 (Fixed)
 
     # Shared apparent volume of distribution. The paper constrains
     # Vd/F (risperidone) = VdM/F (9-OH risperidone) per Table 2
     # footnote (a). Allometric exponent on volume is 1 with reference
     # 70 kg (Methods Eq. 3 and surrounding text).
-    lvc <- log(77.3); label("Apparent central volume of distribution Vd/F at 70 kg reference (L); shared with metabolite VdM/F (Table 2 footnote a)")  # Sherwin 2012 Table 2: Vd/F = VdM/F = 77.3 L (SE 12.6%; bootstrap 95% CI 55.3-101)
+    lvc <- log(77.3); label("Apparent central volume of distribution Vd/F at 70 kg reference; shared with metabolite VdM/F; Table 2 footnote a (L)")  # Sherwin 2012 Table 2: Vd/F = VdM/F = 77.3 L (SE 12.6%; bootstrap 95% CI 55.3-101)
 
     # Subpopulation-specific apparent oral clearances. Each metabolizer
     # subpopulation has its own typical CL/F estimated by the mixture
@@ -174,7 +174,7 @@ Sherwin_2012_risperidone <- function() {
     # not subpopulation-specific. Allometric scaling 0.75 with
     # reference 70 kg per the paper's text ("9-OH risperidone
     # clearance was estimated to be 9.0 L/h/70 kg", Results).
-    lcl_9oh <- log(9.0); label("Apparent clearance of (+/-)-9-hydroxyrisperidone CLM/F at 70 kg reference (L/h/70kg)")  # Sherwin 2012 Table 2: CLM/F = 9.0 L/h/70kg (SE 41.3%; bootstrap 95% CI 9-9.2)
+    lcl_9oh <- log(9.0); label("Apparent clearance of (+/-)-9-hydroxyrisperidone CLM/F at 70 kg reference (L/h)")  # Sherwin 2012 Table 2: CLM/F = 9.0 L/h/70kg (SE 41.3%; bootstrap 95% CI 9-9.2)
 
     # Subpopulation-specific fraction of risperidone metabolized to
     # (+/-)-9-hydroxyrisperidone (KF). Linear-scale parameter (KF in
@@ -184,8 +184,8 @@ Sherwin_2012_risperidone <- function() {
     # model. When this fraction was unfixed, there was poor model fit
     # and the estimated relative clearances for CYP2D6 IMs were
     # unrealistically high.").
-    kf_pm <- 0.16; label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 PMs (unitless, 0-1)")  # Sherwin 2012 Table 2: KF-PM = 0.16 (SE 17.7%; bootstrap 95% CI 0.01-0.5)
-    kf_em <- 0.13; label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 EMs (unitless, 0-1)")  # Sherwin 2012 Table 2: KF-EM = 0.13 (SE 36.1%; bootstrap 95% CI 0.03-0.5)
+    kf_pm <- 0.16; label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 PMs; 0-1 (unitless)")  # Sherwin 2012 Table 2: KF-PM = 0.16 (SE 17.7%; bootstrap 95% CI 0.01-0.5)
+    kf_em <- 0.13; label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 EMs; 0-1 (unitless)")  # Sherwin 2012 Table 2: KF-EM = 0.13 (SE 36.1%; bootstrap 95% CI 0.03-0.5)
     kf_im <- fixed(1); label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 IMs (unitless)")  # Sherwin 2012 Table 2: KF-IM = 1 (Fixed)
 
     # Inter-individual variability (NONMEM OMEGA, variance scale).
@@ -215,10 +215,10 @@ Sherwin_2012_risperidone <- function() {
     # sqrt(sigma^2) in the original units (percent CV for proportional,
     # ng/mL for additive). nlmixr2 propSd / addSd are on the SD scale
     # so each is sqrt of the reported variance.
-    propSd     <- sqrt(0.08); label("Proportional residual error for risperidone (fraction; SD = sqrt(NONMEM sigma^2))")  # Sherwin 2012 Table 2: RUV(sigma)-CV RSP = 0.08 (variance; CV% sqrt scale 29.4%; propSd = sqrt(0.08) = 0.283)
-    addSd      <- sqrt(0.5);  label("Additive residual error for risperidone (ng/mL; SD = sqrt(NONMEM sigma^2))")  # Sherwin 2012 Table 2: RUV(sigma)-SD RSP = 0.5 (variance, ng/mL units; sqrt scale 0.71 ng/mL; addSd = sqrt(0.5) = 0.707)
-    propSd_9oh <- sqrt(0.47); label("Proportional residual error for (+/-)-9-hydroxyrisperidone (fraction; SD = sqrt(NONMEM sigma^2))")  # Sherwin 2012 Table 2: RUV(sigma)-CV 9-OH = 0.47 (variance; CV% sqrt scale 68.6%; propSd_9oh = sqrt(0.47) = 0.686)
-    addSd_9oh  <- sqrt(0.44); label("Additive residual error for (+/-)-9-hydroxyrisperidone (ng/mL; SD = sqrt(NONMEM sigma^2))")  # Sherwin 2012 Table 2: RUV(sigma)-SD 9-OH = 0.44 (variance, ng/mL units; sqrt scale 0.67 ng/mL; addSd_9oh = sqrt(0.44) = 0.663)
+    propSd     <- sqrt(0.08); label("Proportional residual error for risperidone; SD = sqrt(NONMEM sigma^2) (fraction)")  # Sherwin 2012 Table 2: RUV(sigma)-CV RSP = 0.08 (variance; CV% sqrt scale 29.4%; propSd = sqrt(0.08) = 0.283)
+    addSd      <- sqrt(0.5);  label("Additive residual error for risperidone; SD = sqrt(NONMEM sigma^2) (ng/mL)")  # Sherwin 2012 Table 2: RUV(sigma)-SD RSP = 0.5 (variance, ng/mL units; sqrt scale 0.71 ng/mL; addSd = sqrt(0.5) = 0.707)
+    propSd_9oh <- sqrt(0.47); label("Proportional residual error for (+/-)-9-hydroxyrisperidone; SD = sqrt(NONMEM sigma^2) (fraction)")  # Sherwin 2012 Table 2: RUV(sigma)-CV 9-OH = 0.47 (variance; CV% sqrt scale 68.6%; propSd_9oh = sqrt(0.47) = 0.686)
+    addSd_9oh  <- sqrt(0.44); label("Additive residual error for (+/-)-9-hydroxyrisperidone; SD = sqrt(NONMEM sigma^2) (ng/mL)")  # Sherwin 2012 Table 2: RUV(sigma)-SD 9-OH = 0.44 (variance, ng/mL units; sqrt scale 0.67 ng/mL; addSd_9oh = sqrt(0.44) = 0.663)
   })
 
   model({

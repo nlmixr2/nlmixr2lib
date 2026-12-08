@@ -62,23 +62,23 @@ Marcantonio_2022_risankizumab <- function() {
   )
 
   ini({
-    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant (1/day; from t1/2 = 2.5 days)")             # Marcantonio 2022 Assess default
-    lkclearAb <- fixed(log(log(2) / 27));          label("First-order risankizumab elimination rate constant (1/day; from t1/2 = 27 days)")   # Marcantonio 2022 Table S4 Drug Half Life (Suleiman 2019)
+    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")             # Marcantonio 2022 Assess default
+    lkclearAb <- fixed(log(log(2) / 27));          label("First-order risankizumab elimination rate constant; from t1/2 = 27 days (1/day)")   # Marcantonio 2022 Table S4 Drug Half Life (Suleiman 2019)
     kd_drug   <- fixed(0.001);                     label("Risankizumab-p19 equilibrium dissociation constant (nM)")                            # Marcantonio 2022 Table S4 KD = 1 pM (Singh 2015; assumed < 10 pM)
-    valency   <- fixed(2);                         label("Effective drug valency for p19 binding (dimensionless)")                             # Marcantonio 2022 Table S4 Drug Valency = 2 (assumed monoclonal antibody)
+    valency   <- fixed(2);                         label("Effective drug valency for p19 binding (unitless)")                             # Marcantonio 2022 Table S4 Drug Valency = 2 (assumed monoclonal antibody)
 
     L1_conc      <- fixed(0.174);                  label("Baseline plasma IL-23 p19 concentration (nM)")                                         # Marcantonio 2022 Assess run file lig_css_1_central = 0.174 nM; paper Table S4 reports 872 pM but the Assess JSON that produced Table 5's 273 mg / 37.1 mg predictions uses 0.174 nM = 174 pM. Following JSON as authoritative.
-    R1_conc      <- fixed(0.88);                   label("Baseline p19-receptor concentration (nM; 4.4 nmols total-body per 5 L)")             # Marcantonio 2022 Table S4 Receptor Concentration = 4.4 nmols; 4.4/5 = 0.88 nM
+    R1_conc      <- fixed(0.88);                   label("Baseline p19-receptor concentration; 4.4 nmols total-body per 5 L (nM)")             # Marcantonio 2022 Table S4 Receptor Concentration = 4.4 nmols; 4.4/5 = 0.88 nM
     S1_conc      <- fixed(0);                      label("Baseline soluble-shed receptor concentration (nM)")                                     # Marcantonio 2022 Assess run file default
-    lkclearL1    <- fixed(log(log(2) / (90 / 1440)));  label("First-order p19 elimination rate constant (1/day; from t1/2 = 1.5 hr)")             # Marcantonio 2022 Table S4 p-19 Half Life (Lotze 1985; assumed IL-2-like)
-    lkclearR1    <- fixed(log(log(2) / (120 / 1440))); label("First-order p19-receptor elimination rate constant (1/day; from t1/2 = 2 hr)")     # Marcantonio 2022 Table S4 Receptor Internalization = 2 h (standard assumption)
-    lkclearS1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant (1/day; unused)")               # Assess default; unused when S1_conc = 0
+    lkclearL1    <- fixed(log(log(2) / (90 / 1440)));  label("First-order p19 elimination rate constant; from t1/2 = 1.5 hr (1/day)")             # Marcantonio 2022 Table S4 p-19 Half Life (Lotze 1985; assumed IL-2-like)
+    lkclearR1    <- fixed(log(log(2) / (120 / 1440))); label("First-order p19-receptor elimination rate constant; from t1/2 = 2 hr (1/day)")     # Marcantonio 2022 Table S4 Receptor Internalization = 2 h (standard assumption)
+    lkclearS1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant; unused (1/day)")               # Assess default; unused when S1_conc = 0
     kd_lr        <- fixed(1.6);                    label("p19:Receptor equilibrium dissociation constant (nM)")                                   # Marcantonio 2022 Table S4 p-19:Receptor KD = 1.6 nM (Parham 2002, midpoint 0.3-3 nM)
 
     V           <- fixed(5);                       label("Central compartment volume of distribution (L)")                                        # Marcantonio 2022 Table S4 Volume
     kon         <- fixed(0.001 * 86400);           label("Bimolecular association rate constant (L/nmol/day)")                                    # Assess default
 
-    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc (not paper-derived)")                    # Placeholder
+    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                    # Placeholder
   })
 
   model({

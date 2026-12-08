@@ -10,6 +10,7 @@ Cirincione_2017_exenatide_qt <- function() {
     "QT Interval Dynamics. J Clin Pharmacol. 2017;57(8):966-976. doi:10.1002/jcph.933."
   )
   vignette <- "Cirincione_2017_exenatide_qt"
+  dosing <- c("central", "gut")
   units <- list(
     time = "h",
     dosing = "ug",
@@ -109,11 +110,11 @@ Cirincione_2017_exenatide_qt <- function() {
     kin_circ_famp1 <- fixed(0.062)
     label("Fractional amplitude of the 24-h cosine on heart-rate production AMP1 (unitless)") # Supplemental Table S1: AMP1 = 0.062
     tacro1 <- fixed(17.3)
-    label("Acrophase of the 24-h cosine on heart-rate production ph1 (h after 8 pm)") # Supplemental Table S1: ph1 = 17.3 h
+    label("Acrophase of the 24-h cosine on heart-rate production ph1; h after 8 pm (h)") # Supplemental Table S1: ph1 = 17.3 h
     kin_circ_famp2 <- fixed(0.039)
     label("Fractional amplitude of the 12-h cosine on heart-rate production AMP2 (unitless)") # Supplemental Table S1: AMP2 = 0.039
     tacro2 <- fixed(10.7)
-    label("Acrophase of the 12-h cosine on heart-rate production ph2 (h after 8 pm)") # Supplemental Table S1: ph2 = 10.7 h
+    label("Acrophase of the 12-h cosine on heart-rate production ph2; h after 8 pm (h)") # Supplemental Table S1: ph2 = 10.7 h
     lemax_hr <- log(0.527)
     label("Maximal fold stimulation of heart-rate production by exenatide Smax_HR/exen (unitless)") # Table 1: SmaxHR/exen = 0.527 (RSE 23.7%)
     lec50_hr <- log(584)
@@ -127,7 +128,7 @@ Cirincione_2017_exenatide_qt <- function() {
     lktr <- fixed(log(0.12))
     label("First-order rate constant of the glucose signal-transduction delay ktr (1/h)") # Supplemental Table S1: ktr = 0.12 1/h (NE)
     e_transduction_qt <- fixed(-1.27)
-    label("Change in QT per unit of the delayed glucose-transduction signal S_TR (ms per mg/dL)") # Supplemental Table S1: S_TR = -1.27 msec/(mg/dL) (NE)
+    label("Change in QT per unit of the delayed glucose-transduction signal S_TR (ms/(mg/dL))") # Supplemental Table S1: S_TR = -1.27 msec/(mg/dL) (NE)
 
     # IIV. 'IIV (%)' is sqrt(omega^2): only that reading makes the printed
     # cov(IIV V, IIV Km) = 0.23 a valid covariance (correlation 0.90); with

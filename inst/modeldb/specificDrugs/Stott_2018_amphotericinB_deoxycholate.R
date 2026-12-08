@@ -81,11 +81,11 @@ Stott_2018_amphotericinB_deoxycholate <- function() {
     lcl <- log(0.67)
     label("Clearance intercept of the linear CL-versus-weight relation (L/h)") # Stott 2018 Table 2 model 2, 'SCL intercept (liters/h)' mean = 0.67
     e_wt_cl <- 0.03
-    label("Body-weight slope of the linear CL-versus-weight relation (L/h per kg)") # Stott 2018 Table 2 model 2, 'SCL slope (liters/h/kg)' mean = 0.03
+    label("Body-weight slope of the linear CL-versus-weight relation (L/h/kg)") # Stott 2018 Table 2 model 2, 'SCL slope (liters/h/kg)' mean = 0.03
     lvc <- log(1.76)
     label("Central volume intercept of the linear V-versus-weight relation (L)") # Stott 2018 Table 2 model 2, 'Vc intercept (liters)' mean = 1.76
     e_wt_vc <- 0.82
-    label("Body-weight slope of the linear V-versus-weight relation (L per kg)") # Stott 2018 Table 2 model 2, 'Vc slope (liters/kg)' mean = 0.82
+    label("Body-weight slope of the linear V-versus-weight relation (L/kg)") # Stott 2018 Table 2 model 2, 'Vc slope (liters/kg)' mean = 0.82
     lk12 <- log(5.36)
     label("Central-to-peripheral first-order rate constant (1/h)") # Stott 2018 Table 2 model 2, 'K12 (h-1)' mean = 5.36
     lk21 <- log(9.92)

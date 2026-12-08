@@ -158,9 +158,9 @@ Kim_2026_lenalidomide <- function() {
     lfu <- log(0.614); label("Unbound fraction of lenalidomide in plasma (fraction)") # Table 3 theta-Fu = 61.4 percent (RSE 1.32%); page-10 equation Fu = 61.4 percent
 
     # Covariate effects: Table 3 and the page-10 final-model equations.
-    e_crcl_cl <- 0.0131; label("Exponential effect of eGFR on CL/F (per mL/min/1.73 m^2)") # Table 3 theta-CLeGFR = 0.0131 (RSE 15.1%)
-    e_bsa_cl <- 1.1; label("Linear effect of BSA on CL/F (per m^2)") # Table 3 theta-CLBSA = 1.1 (RSE 29.6%)
-    e_bsa_vc <- 1.16; label("Exponential effect of BSA on V1/F (per m^2)") # Table 3 theta-V1BSA = 1.16 (RSE 26.2%)
+    e_crcl_cl <- 0.0131; label("Exponential effect of eGFR on CL/F (1/(mL/min/1.73 m^2))") # Table 3 theta-CLeGFR = 0.0131 (RSE 15.1%)
+    e_bsa_cl <- 1.1; label("Linear effect of BSA on CL/F (1/m^2)") # Table 3 theta-CLBSA = 1.1 (RSE 29.6%)
+    e_bsa_vc <- 1.16; label("Exponential effect of BSA on V1/F (1/m^2)") # Table 3 theta-V1BSA = 1.16 (RSE 26.2%)
 
     # IIV: Table 3 reports omega as a percentage under an 'omega' (not
     # 'omega^2') header; read as the log-scale SD, variance = SD^2.

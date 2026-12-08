@@ -147,7 +147,7 @@ Osawa_2018_asunaprevir <- function() {
     # confirming they are separately estimated parameters rather than one value
     # printed twice.
     # =========================================================================
-    expSd <- 0.68; label("Residual error SD, additive on the natural-log scale (log-scale SD)") # Table 2 asunaprevir theta4 = 0.68 (RSE 2.84%, bootstrap 95% CI 0.648-0.713)
+    expSd <- 0.68; label("Residual error SD, additive on the natural-log scale (unitless)") # Table 2 asunaprevir theta4 = 0.68 (RSE 2.84%, bootstrap 95% CI 0.648-0.713)
     etaexpSd ~ 0.0672 # Table 2 asunaprevir omega4,4 = 0.0672 (SD 0.259), listed under 'Random effects' with the symbol sigma; IIV on the residual-error magnitude
   })
 

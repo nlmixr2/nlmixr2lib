@@ -165,18 +165,18 @@ Gu_2025_felodipine_pbpk <- function() {
     # These are the literature PLASMA clearances; Eq S9 converts them to
     # blood clearances and Eq S7 / S11 invert the well-stirred relation to
     # the intrinsic clearances the ODEs use.
-    lcl_renal  <- fixed(log(0.0276));  label("Renal plasma clearance CLrenal (log L/min)")  # Table S2 CLrenal 27.6 mL/min [33] Larsson 1990
-    lcl_liver  <- fixed(log(0.7957));  label("Hepatic plasma clearance CLliver (log L/min)")  # Table S2 CLliver 795.7 mL/min [18] Salem 2023
+    lcl_renal  <- fixed(log(0.0276));  label("Renal plasma clearance CLrenal (L/min)")  # Table S2 CLrenal 27.6 mL/min [33] Larsson 1990
+    lcl_liver  <- fixed(log(0.7957));  label("Hepatic plasma clearance CLliver (L/min)")  # Table S2 CLliver 795.7 mL/min [18] Salem 2023
 
     # ---- Absorption ----
     # ka is tabulated directly (Eq S15 not needed) and applies to all
     # three absorbing segments.
-    lka        <- fixed(log(0.0032));  label("First-order intestinal absorption rate constant ka (log 1/min)")  # Table S2 ka 0.0032 1/min footnote b (simulated by WinNonlin)
+    lka        <- fixed(log(0.0032));  label("First-order intestinal absorption rate constant ka (1/min)")  # Table S2 ka 0.0032 1/min footnote b (simulated by WinNonlin)
 
     # ---- Intestinal-wall intrinsic clearance (Supplementary Table S2) ----
-    lclg_duodenum <- fixed(log(0.2566));  label("Duodenal wall intrinsic clearance CLGW1,int (log L/min)")  # Table S2 CLGW1,int 256.6 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
-    lclg_jejunum  <- fixed(log(1.016));  label("Jejunal wall intrinsic clearance CLGW2,int (log L/min)")  # Table S2 CLGW2,int 1016 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
-    lclg_ileum    <- fixed(log(0.5927));  label("Ileal wall intrinsic clearance CLGW3,int (log L/min)")  # Table S2 CLGW3,int 592.7 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclg_duodenum <- fixed(log(0.2566));  label("Duodenal wall intrinsic clearance CLGW1,int (L/min)")  # Table S2 CLGW1,int 256.6 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclg_jejunum  <- fixed(log(1.016));  label("Jejunal wall intrinsic clearance CLGW2,int (L/min)")  # Table S2 CLGW2,int 1016 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclg_ileum    <- fixed(log(0.5927));  label("Ileal wall intrinsic clearance CLGW3,int (L/min)")  # Table S2 CLGW3,int 592.7 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
 
     # ---- Tissue:plasma partition coefficients (Supplementary Table S2) ----
     # footnote f (method of [38])

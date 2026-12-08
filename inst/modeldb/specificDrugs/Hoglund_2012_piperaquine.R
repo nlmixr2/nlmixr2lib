@@ -152,11 +152,11 @@ Hoglund_2012_piperaquine <- function() {
     # Allometric exponents fixed by the source paper (strong biological prior;
     # exponents are written into the model rather than estimated).
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F, Q1/F, Q2/F)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Hoglund 2012 Methods page 4: clearance power = 0.75 (fixed)
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F, Vp1/F, Vp2/F)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Hoglund 2012 Methods page 4: volume power = 1 (fixed)
 
     # IIV. Coefficient of variation reported in Hoglund 2012 Table 2 (footnote:
@@ -191,7 +191,7 @@ Hoglund_2012_piperaquine <- function() {
     # log-scale variance RUV = 0.0973; the corresponding SD is sqrt(0.0973) =
     # 0.3119, which equals the proportional CV to first order.
     propSd <- sqrt(0.0973)
-    label("Proportional residual SD for piperaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
     # Hoglund 2012 Table 2: RUV = 0.0973 (variance, RSE 5.90%; 95% CI 0.0753-0.120)
   })
 

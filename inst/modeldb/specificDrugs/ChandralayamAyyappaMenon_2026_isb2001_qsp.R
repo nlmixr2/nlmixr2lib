@@ -515,7 +515,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # so the proportional residual error is carried at zero rather than
     # invented. See the vignette "Assumptions and deviations" section.
     # ================================================================
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

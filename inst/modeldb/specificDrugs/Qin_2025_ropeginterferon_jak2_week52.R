@@ -146,13 +146,13 @@ Qin_2025_ropeginterferon_jak2_week52 <- function() {
     # its own (p = 0.2787), and an extrapolation below the observed
     # exposure range of roughly 10-70 ng/mL, so it is meaningful only
     # in combination with the slope.
-    intercept <- -8.528 ; label("Predicted change from baseline in JAK2 V617F allele burden at week 52 at CAV = 0 ng/mL (percentage points; an extrapolated anchor)")  # Qin 2025 Table 4: intercept beta0 = -8.528, standard error 7.812, p = 0.2787
+    intercept <- -8.528 ; label("Predicted change from baseline in JAK2 V617F allele burden at week 52 at CAV = 0 ng/mL; percentage points; an extrapolated anchor (%)")  # Qin 2025 Table 4: intercept beta0 = -8.528, standard error 7.812, p = 0.2787
 
     # ----- Exposure effect -----
     # Slightly shallower than the week-24 slope of -0.51, which is the
     # "slight flattening of the exposure slope" the Discussion notes,
     # but still significant.
-    e_cav_jak2 <- -0.43 ; label("Change in the week-52 JAK2 V617F allele-burden response per 1 ng/mL increase in average total serum ropeg concentration over weeks 0-52 (percentage points per ng/mL)")  # Qin 2025 Table 4: exposure effect beta1 = -0.43, standard error 0.194, p = 0.0295 -- significant
+    e_cav_jak2 <- -0.43 ; label("Change in the week-52 JAK2 V617F allele-burden response per 1 ng/mL increase in average total serum ropeg concentration over weeks 0-52 (%/(ng/mL))")  # Qin 2025 Table 4: exposure effect beta1 = -0.43, standard error 0.194, p = 0.0295 -- significant
 
     # ----- Residual error -----
     # Qin 2025 does not print a residual standard deviation, a residual
@@ -162,7 +162,7 @@ Qin_2025_ropeginterferon_jak2_week52 <- function() {
     # model to attach to the typical-value prediction; it is NOT a
     # published quantity and must not be used to characterise
     # prediction uncertainty.
-    addSd_djak2v617f <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value predicted allele-burden change; not published by the source")  # not from source; see vignette Assumptions and deviations
+    addSd_djak2v617f <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value predicted allele-burden change; not published by the source (%)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

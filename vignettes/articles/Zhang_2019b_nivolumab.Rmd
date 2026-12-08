@@ -123,7 +123,7 @@ back-transforms. The table below collects them in one place for review.
 | `e_sexf_vc` (exp, female on VC)         | -0.132                | Table S7, VCSEX (theta18)              |
 | `cl_time_max` (Emax, unitless)          | -0.378                | Table S7, CLEMAX (theta24)             |
 | `lcl_t50` (T50, log days)               | log(1380/24)          | Table S7, CLt50 (theta25) = 1.38e3 h   |
-| `lcl_time_hill` (Hill, log unitless)    | log(1.92)             | Table S7, CLHILL (theta26)             |
+| `cl_time_hill` (Hill, unitless)         | 1.92                  | Table S7, CLHILL (theta26)             |
 | `e_race_black_cl` (exp, Black on CL)    | -0.00409              | Table S7, CLRAAA (theta27)             |
 | `e_race_asian_cl` (exp, Asian on CL)    | -0.0891               | Table S7, CLRAAS (theta28)             |
 | IIV block `etalcl + etalvc`             | c(0.119, 0.0551, 0.101) | Table S7, omega1,1 / omega1,2 / omega2,2 |

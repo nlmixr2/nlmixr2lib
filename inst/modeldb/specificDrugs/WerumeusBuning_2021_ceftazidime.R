@@ -205,7 +205,7 @@ WerumeusBuning_2021_ceftazidime <- function() {
     # $ERROR: Y = LOG(F) + THETA(1)*EPS(1) with $SIGMA 1 FIX, i.e. an
     # additive SD of 0.281 on the log scale. Table 2 calls it 'Proportional
     # error'.
-    expSd <- 0.281; label("Residual error SD on log-concentration scale") # THETA(1); Table 2 = 0.281 (RSE 12%)
+    expSd <- 0.281; label("Residual error SD on log-concentration scale (unitless)") # THETA(1); Table 2 = 0.281 (RSE 12%)
   })
   model({
     # Off-CVVH clearance (Appendix C: THETA(2)*(CKD/73)**THETA(5)*

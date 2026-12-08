@@ -204,16 +204,16 @@ Zhang_2023_brazikumab_il22 <- function() {
     ltlag   <- fixed(log(0.0296));  label("SC absorption lag time (day)")                   # Table 2: Tlag = 0.0296 d
     lfdepot <- fixed(log(0.88));    label("SC bioavailability (fraction)")                     # Table 2: F = 0.88
 
-    e_alb_cl         <- fixed(-1.32);  label("Power exponent of baseline albumin on CL (centred at 39 g/L)")  # Table 2 footnote a
-    e_dis_healthy_cl <- fixed(-0.362); label("Healthy-participant fractional change in CL")                   # Table 2 footnote a
-    e_male_vc        <- fixed(0.214);  label("Male fractional change in Vc vs. the female reference")         # Table 2 footnote b
+    e_alb_cl         <- fixed(-1.32);  label("Power exponent of baseline albumin on CL; centred at 39 g/L (unitless)")  # Table 2 footnote a
+    e_dis_healthy_cl <- fixed(-0.362); label("Healthy-participant fractional change in CL (unitless)")                   # Table 2 footnote a
+    e_male_vc        <- fixed(0.214);  label("Male fractional change in Vc vs. the female reference (unitless)")         # Table 2 footnote b
 
     # ---- PD layer: indirect response on CDAI ----------------------------------
-    lrbase    <- log(318);  label("Baseline CDAI score (score units)")                     # Table 2 IL-22 column: baseline CDAI = 318 (RSE 3%)
+    lrbase    <- log(318);  label("Baseline CDAI score (unitless)")                     # Table 2 IL-22 column: baseline CDAI = 318 (RSE 3%)
     lthalfrec <- log(11.6); label("CDAI remission half-life (day)")                         # Table 2 IL-22 column: half-life HL = 11.6 d (RSE 33%)
     iplac     <- 0.209;     label("Constant inhibitory placebo effect on the CDAI input rate (fraction)")  # Table 2 IL-22 column: inhibitory placebo effect = 0.209 (RSE 7%)
     limax     <- log(0.297); label("Maximum IL-22-dependent drug inhibition of the CDAI input rate (fraction)")  # Table 2 IL-22 column: Imax = 0.297 (RSE 30%)
-    lec50     <- log(22.8); label("Baseline IL-22 achieving 50% of Imax (the paper's IB50, pg/mL)")  # Table 2 IL-22 column: IB50 = 22.8 pg/mL (RSE 10%)
+    lec50     <- log(22.8); label("Baseline IL-22 achieving 50% of Imax; the paper's IB50 (pg/mL)")  # Table 2 IL-22 column: IB50 = 22.8 pg/mL (RSE 10%)
 
     # Hill coefficient (the paper's gamma). Fixed at 20 because it could not be
     # estimated with acceptable precision: "a value of gamma around 20 can be
@@ -249,7 +249,7 @@ Zhang_2023_brazikumab_il22 <- function() {
     # Aobs = Apred + sqrt((Apred * eps1)^2 + eps2^2).
     propSd      <- fixed(0.249); label("Proportional residual error on brazikumab concentration (fraction)")  # Table 2 PK block: proportional error = 24.9%
     propSd_cdai <- 0.116;        label("Proportional residual error on CDAI (fraction)")                       # Table 2 IL-22 column: proportional error, efficacy = 0.116 (RSE 42%)
-    addSd_cdai  <- 38.9;         label("Additive residual error on CDAI (score units)")                        # Table 2 IL-22 column: additive error, efficacy = 38.9 (RSE 28%)
+    addSd_cdai  <- 38.9;         label("Additive residual error on CDAI (unitless)")                        # Table 2 IL-22 column: additive error, efficacy = 38.9 (RSE 28%)
   })
 
   model({

@@ -144,7 +144,7 @@ Fouad_2025_cefepime <- function() {
     # CRRT arm: non-renal clearance plus ex vivo transmembrane clearance
     lcl_nonren <- log(0.87); label("Non-renal clearance (L/h)") # Supplement: cefepime CL_NR 0.87 L/h (patients with renal impairment, VENATORX-008)
     lcl_crrt <- log(0.41); label("Intercept of the CRRT transmembrane clearance vs effluent flow regression (L/h)") # Results 'Impact of CRRT variables on CLTM': cefepime CLTM (L/h) = 0.41 + (0.86 x effluent flow rate, L/h)
-    e_effl_cl_crrt <- 0.86; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h per L/h)") # Results 'Impact of CRRT variables on CLTM': slope 0.86; Table 2 effluent coefficient 0.86 (SE 0.05)
+    e_effl_cl_crrt <- 0.86; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h/(L/h))") # Results 'Impact of CRRT variables on CLTM': slope 0.86; Table 2 effluent coefficient 0.86 (SE 0.05)
 
     # Between-subject variability used in the Pmetrics simulations, carried as
     # log-normal with omega^2 = log(CV^2 + 1) (see vignette Assumptions)
@@ -156,7 +156,7 @@ Fouad_2025_cefepime <- function() {
     fu <- fixed(0.827); label("Fraction of cefepime unbound in plasma (unitless)") # Supplement: protein binding fixed at 17.3% for cefepime during all simulations; 1 - 0.173
 
     # The source is a simulation study and reports no residual error model.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; not reported in the source (fraction)")
   })
 
   model({

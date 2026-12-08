@@ -102,6 +102,13 @@ table below consolidates these for review.
   covariance is `0.677 * 0.207 * 0.176` on the same scale. The difference
   is largest for the 56.4% BOV on sulfadoxine ka: 0.564^2 = 0.318, against
   0.276 from the log-normal conversion.
+- **Hemoglobin-to-hematocrit conversion (note corrected 2026-12-01).** The
+  paper's Eq. 1 (page 432) converts hemoglobin in g/dL to hematocrit as a
+  fraction with `HCT = (2.6 * HB + 5.62) / 100` (Lee 2008). Earlier versions
+  of the `HCT` covariate note quoted a different slope and intercept,
+  transcribed from a text layer in which the equation was not decoded. The
+  model takes `HCT` directly, so simulations are unchanged. Use Eq. 1 when
+  building `HCT` from hemoglobin.
 
 # Virtual cohort
 
@@ -141,10 +148,13 @@ make_cohort <- function(n, wt_med, hgb, preg, tpp_wk, region_mz, region_sd, regi
     dosing |> tidyr::unnest(sulfa) |> dplyr::select(-pyra),
     dosing |> tidyr::unnest(pyra)  |> dplyr::select(-sulfa)
   )
-  # Observation rows: one per output, at each obs time
+  # Observation rows: one per output, at each obs time, on the ODE state the
+  # output is computed from; dvid names the endpoint (1 = Cc from `central`,
+  # 2 = Cc_pyra from `central_pyra`).
   obs_rows <- tidyr::expand_grid(id = ids, time = obs_times_h,
-                                 cmt = c("Cc", "Cc_pyra")) |>
-    dplyr::mutate(amt = 0, evid = 0L)
+                                 cmt = c("central", "central_pyra")) |>
+    dplyr::mutate(amt = 0, evid = 0L,
+                  dvid = match(cmt, c("central", "central_pyra")))
   ev <- dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, evid)
   ev$WT  <- wt_med

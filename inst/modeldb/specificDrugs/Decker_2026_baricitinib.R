@@ -133,7 +133,7 @@ Decker_2026_baricitinib <- function() {
     e_wt_vc_vp <- fixed(1);    label("Allometric exponent of WT/74 on V1/F and V2/F (unitless)")                 # Table 1 footnotes c, e: (WTE/74)^1.00
 
     # Within-subject change in eGFR acting on the apparent renal clearance arm.
-    e_dcrcl_cl_renal <- 0.00778; label("Fractional change in CLr/F per mL/min/1.73 m^2 of (CRCL - CRCL_BASE)")   # Table 1: covariate for change in eGFR on CLr/F = 0.00778 (%SEE 42.5); bootstrap 0.00738 (0.00462-0.0115)
+    e_dcrcl_cl_renal <- 0.00778; label("Fractional change in CLr/F per mL/min/1.73 m^2 of (CRCL - CRCL_BASE) (1/(mL/min/(1.73 m^2)))")   # Table 1: covariate for change in eGFR on CLr/F = 0.00778 (%SEE 42.5); bootstrap 0.00738 (0.00462-0.0115)
 
     # Between-subject variability. The variances below are the "Estimate" column
     # of ESM Table S2 ("Correlation Matrix for the Final Model"), which tabulates

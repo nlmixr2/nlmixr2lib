@@ -154,7 +154,7 @@ Guan_2021_yimitasvir <- function() {
     ld1 <- log(2.17); label("Zero-order absorption duration Td in healthy volunteers (h)") # Table 3 'Td' = 2.17 h
     lfdepot <- fixed(log(1)); label("Relative bioavailability at doses <= 100 mg (unitless)") # Table 3 'F' = 1 (fixed); Eq. 3 theta_F
 
-    e_dose_fdepot <- fixed(0.129); label("Fractional decrease in F per 100 mg above 100 mg (Alpha, unitless)") # Table 3 'Alpha' = 0.129 (fixed); Eq. 3
+    e_dose_fdepot <- fixed(0.129); label("Fractional decrease in F per 100 mg above 100 mg; Alpha (unitless)") # Table 3 'Alpha' = 0.129 (fixed); Eq. 3
 
     e_meal_predose_4h_ka <- -1.71; label("Food status 1 (dosed >= 4 h after dinner) effect on ka, exponential (unitless)") # Table 3 'Ka ~ Food1' = -1.71
     e_fed_highfat_ka <- -2.40; label("Food status 2 (high-fat meal) effect on ka, exponential (unitless)") # Table 3 'Ka ~ Food2' = -2.40

@@ -136,13 +136,12 @@ make_cohort <- function(n, pma_weeks_lo, pma_weeks_hi, wt_kg_lo, wt_kg_hi,
     seq(144, 156,  by = 0.25),
     seq(156, 168,  by = 1)
   )))
-  # Observation rows: set cmt = "Cc" (parent observation) following the
-  # multi-output pattern in Hennig_2006_itraconazole.Rmd. rxSolve()
-  # in simulation mode computes ALL `<-` assignments in `model()` at every
-  # observation time, so the metabolite output Cc_oselcarb lands in the result
-  # alongside Cc regardless of the cmt column on observation records.
+  # Observation rows: the parent's central ODE state with dvid = 1 (Cc).
+  # rxSolve() in simulation mode computes ALL `<-` assignments in `model()`
+  # at every observation time, so the metabolite output Cc_oselcarb lands in
+  # the result alongside Cc regardless of the cmt column on observation records.
   obs <- tidyr::expand_grid(id = id, time = obs_times) |>
-    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central", dvid = 1L)
 
   covars <- tibble::tibble(id, WT = wt_kg, PAGE = page_mo, treatment = treatment)
   dplyr::bind_rows(doses, obs) |>

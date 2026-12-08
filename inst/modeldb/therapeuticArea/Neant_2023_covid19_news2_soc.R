@@ -142,7 +142,7 @@ Neant_2023_covid19_news2_soc <- function() {
     T0 <- fixed(4e6)
     label("Initial number of target cells in the nasopharyngeal tract (cells)") # Methods: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
-    label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells per virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
+    label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells/virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
     ltinc <- fixed(log(5))
     label("Incubation period from infection to symptom onset (day)") # Methods: prior log-normal incubation period, median 5 days
 
@@ -156,7 +156,7 @@ Neant_2023_covid19_news2_soc <- function() {
     llvl50 <- log(4.43)
     label("Effect-compartment log10 viral load giving half-maximal NEWS-2 increase LVL50 (log10 copies/10^4 cells)") # Table S3: LVL50 = 4.43 log10 RNA copies/10^4 cells (RSE 5.89%)
     logitn0 <- log(0.8 / (3 - 0.8))
-    label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (logit)") # Table S3: N0 = 0.8 (RSE 43.50%), logit-normal bounded 0-3; log(0.8/(3-0.8)) = -1.0116
+    label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (unitless)") # Table S3: N0 = 0.8 (RSE 43.50%), logit-normal bounded 0-3; log(0.8/(3-0.8)) = -1.0116
 
     # Between-subject variability. Table S3 reports SDs of the random effects;
     # the variances below are their squares.
@@ -173,7 +173,7 @@ Neant_2023_covid19_news2_soc <- function() {
     addSd_log10_viral_load <- 1.34
     label("Additive residual SD on log10 viral load (log10 copies/10^4 cells)") # Table S3: sigma = 1.34 log10 RNA copies/10^4 cells (RSE 3.87%)
     addSd_news2 <- 1.56
-    label("Additive residual SD on NEWS-2 (score points)") # Table S3: additive error (NEWS-2) 1.56 (RSE 3.97%)
+    label("Additive residual SD on NEWS-2 (unitless)") # Table S3: additive error (NEWS-2) 1.56 (RSE 3.97%)
     propSd_news2 <- 0.04
     label("Proportional residual SD on NEWS-2 (fraction)") # Table S3: proportional error (NEWS-2) 0.04 (RSE 18.40%)
   })

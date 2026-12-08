@@ -87,19 +87,19 @@ Sathe_2025b_sacituzumab_diarrhea <- function() {
     # and -6.54; -6.52 is their mean, uncertain by about +/-0.2 (one
     # pixel). A free fit to the row scan returns an odds ratio of 1.452,
     # matching the printed 1.45, which confirms the digitisation.
-    diarrhea_intercept <- -6.52; label("Logit of the probability of grade >= 1 diarrhea at CAVG_SG = 0 (unitless logit)") # digitised from Sathe 2025b Figure 3a with the slope held at the Table 3 value; no printed value exists
-    e_cav_diarrhea <- log(1.45); label("Log-odds of grade >= 1 diarrhea per 1 ug/mL increase in CAVG_SG (per ug/mL)") # Sathe 2025b Table 3, Diarrhea Grade >= 1: odds ratio 1.45 (1.30-1.63), significant
+    diarrhea_intercept <- -6.52; label("Logit of the probability of grade >= 1 diarrhea at CAVG_SG = 0 (unitless)") # digitised from Sathe 2025b Figure 3a with the slope held at the Table 3 value; no printed value exists
+    e_cav_diarrhea <- log(1.45); label("Log-odds of grade >= 1 diarrhea per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Diarrhea Grade >= 1: odds ratio 1.45 (1.30-1.63), significant
 
     # Grade >= 3: neither printed nor plotted. Approximated as
     # logit(0.109) - log(1.01) * 29.7 = -2.40, from the Table 3 predicted
     # proportion at 10 mg/kg (0.109) and the Figure 3 caption mean
     # CAVG_SG for diarrhea at 10 mg/kg (29.7 ug/mL). This treats the
     # dataset-averaged prediction as the prediction at the mean exposure.
-    diarrhea_grade3_intercept <- -2.40; label("Logit of the probability of grade >= 3 diarrhea at CAVG_SG = 0 (unitless logit)") # approximated from Sathe 2025b Table 3 (0.109 at 10 mg/kg) and the Figure 3 caption mean CAVG_SG 29.7 ug/mL; no printed value exists
-    e_cav_diarrhea_grade3 <- log(1.01); label("Log-odds of grade >= 3 diarrhea per 1 ug/mL increase in CAVG_SG (per ug/mL)") # Sathe 2025b Table 3, Diarrhea Grade >= 3: odds ratio 1.01 (0.991-1.02), not significant
+    diarrhea_grade3_intercept <- -2.40; label("Logit of the probability of grade >= 3 diarrhea at CAVG_SG = 0 (unitless)") # approximated from Sathe 2025b Table 3 (0.109 at 10 mg/kg) and the Figure 3 caption mean CAVG_SG 29.7 ug/mL; no printed value exists
+    e_cav_diarrhea_grade3 <- log(1.01); label("Log-odds of grade >= 3 diarrhea per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Diarrhea Grade >= 3: odds ratio 1.01 (0.991-1.02), not significant
 
-    addSd_prob_diarrhea <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea; the source likelihood is multinomial") # not from source; see vignette Assumptions and deviations
-    addSd_prob_diarrhea_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea_grade3; the source likelihood is multinomial") # not from source; see vignette Assumptions and deviations
+    addSd_prob_diarrhea <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_diarrhea_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea_grade3; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

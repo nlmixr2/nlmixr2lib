@@ -224,13 +224,13 @@ LohyDas_2018_artemether <- function() {
     # apparent (CL/F, V/F) at the cohort median WT = 59 kg.
 
     lfdepot <- fixed(log(1))
-    label("Reference relative oral bioavailability of artemether, F (unitless) (the source paper fixes F at 1)")  # Lohy Das 2018 Table 2: F = '1 fixed'; Methods: 'The typical relative F was implemented as a fixed parameter for the parent analyte, i.e., LF and ARM (100% relative bioavailability).'
+    label("Reference relative oral bioavailability of artemether, F; (the source paper fixes F at 1) (unitless)")  # Lohy Das 2018 Table 2: F = '1 fixed'; Methods: 'The typical relative F was implemented as a fixed parameter for the parent analyte, i.e., LF and ARM (100% relative bioavailability).'
 
     lmtt <- log(0.738)
     label("Mean transit time of the 2-compartment transit-absorption chain, MTT (h)")  # Lohy Das 2018 Table 2: MTT = 0.738 h (%RSE 12.5, 90% CI 0.569-0.840); Discussion cross-check 'the mean absorption times differed substantially between the two drugs (45 min versus 4 h)'
 
     lcl <- log(467)
-    label("Apparent PRE-INDUCED artemether elimination clearance, CL_ARM/F at WT = 59 kg (L/h); multiplied by the relative enzyme amount to give the time-varying clearance")  # Lohy Das 2018 Table 2: CL_ARM/F = 467 L/h (%RSE 17.9, 90% CI 298-508); Abstract 'The typical oral clearance, which started at 467 liters/h, increased 1.43-fold at the end of treatment.'
+    label("Apparent PRE-INDUCED artemether elimination clearance, CL_ARM/F at WT = 59 kg; multiplied by the relative enzyme amount to give the time-varying clearance (L/h)")  # Lohy Das 2018 Table 2: CL_ARM/F = 467 L/h (%RSE 17.9, 90% CI 298-508); Abstract 'The typical oral clearance, which started at 467 liters/h, increased 1.43-fold at the end of treatment.'
 
     lvc <- log(3000)
     label("Apparent artemether central volume of distribution, V_ARM/F at WT = 59 kg (L)")  # Lohy Das 2018 Table 2: V_ARM/F = 3,000 L (%RSE 14.1, 90% CI 2,050-3,180)
@@ -264,9 +264,9 @@ LohyDas_2018_artemether <- function() {
     # imposed by the authors rather than estimated quantities (no RSE or CI is
     # given for either), so both are encoded as fixed.
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on clearances (CL_ARM/F, CL_DHA/F), unitless")  # Lohy Das 2018 Methods: allometric power exponent 0.75 for clearances
+    label("Allometric WT exponent on clearances (CL_ARM/F, CL_DHA/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 0.75 for clearances
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on volumes (V_ARM/F, V_DHA/F), unitless")  # Lohy Das 2018 Methods: allometric power exponent 1 for volumes of distribution
+    label("Allometric WT exponent on volumes (V_ARM/F, V_DHA/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 1 for volumes of distribution
 
     # Between-subject variability. Lohy Das 2018 Table 2 footnote a states the
     # scale explicitly: 'Coefficient of variation (CV) for BSV and BOV was
@@ -312,9 +312,9 @@ LohyDas_2018_artemether <- function() {
     # consistent with the erratic absorption and the 24-28% of observations
     # below the limit of quantification.
     propSd <- 0.984
-    label("Proportional residual SD for artemether plasma concentration (SD on the log scale, approximately CV in linear space)")  # Lohy Das 2018 Table 2: RUV (Artemether) = 98.4% (%RSE 5.54, 90% CI 92.0-108)
+    label("Proportional residual SD for artemether plasma concentration; SD on the log scale; approximately CV in linear space (unitless)")  # Lohy Das 2018 Table 2: RUV (Artemether) = 98.4% (%RSE 5.54, 90% CI 92.0-108)
     propSd_dihydroart <- 1.13
-    label("Proportional residual SD for dihydroartemisinin plasma concentration (SD on the log scale, approximately CV in linear space)")  # Lohy Das 2018 Table 2: RUV (Dihydroartemisinin) = 113% (%RSE 6.01, 90% CI 109-129)
+    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on the log scale; approximately CV in linear space (unitless)")  # Lohy Das 2018 Table 2: RUV (Dihydroartemisinin) = 113% (%RSE 6.01, 90% CI 109-129)
   })
 
   model({
