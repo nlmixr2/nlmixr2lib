@@ -49,7 +49,7 @@ Ribba_2022_ctdna <- function() {
   covariateData <- list(
     CTDNA = list(
       description = "Observed baseline (cycle 1 day 1) circulating tumor DNA burden, used as the Stein baseline regressor y0 after base-10 log transformation.",
-      units = "MMPM (mutant molecules per mL of plasma)",
+      units = "MMPM",
       type = "continuous",
       source_name = "y0",
       notes = paste(
@@ -57,7 +57,8 @@ Ribba_2022_ctdna <- function() {
         "Assayed with the Roche AVENIO panel in the OAK cohort.",
         "Enters model() as rbase_ctdna <- log10(CTDNA) and initialises both Stein sub-states, so ctdna(0) = log10(CTDNA) exactly.",
         "Ribba 2022 Figure 2F (top left) plots the model prediction normalised by this baseline, i.e. with rbase_ctdna set to 1, which is why every simulated curve in that panel starts at 1.",
-        sep = " "
+        sep = " ",
+        "Units: mutant molecules per mL of plasma."
       )
     )
   )
@@ -96,7 +97,7 @@ Ribba_2022_ctdna <- function() {
     etalkse_ctdna ~ 1.0404   # Appendix ctDNA table: omega_ks = 1.02 (RSE 19.9%); 1.02^2 = 1.0404
 
     # ----- Residual error (constant model on the log10 scale) -----
-    addSd <- 0.27   ; label("Constant residual SD on log10 ctDNA (log10 MMPM)")  # Appendix ctDNA table: a = 0.27 (RSE 4.8%), constant error model
+    addSd <- 0.27   ; label("Constant residual SD on log10 ctDNA; log10 MMPM (unitless)")  # Appendix ctDNA table: a = 0.27 (RSE 4.8%), constant error model
   })
 
   model({

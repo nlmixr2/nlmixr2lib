@@ -88,9 +88,9 @@ Svensson_2013_bedaquiline <- function() {
     # Structural absorption: Savic 2007 dynamic transit-compartment model
     # (non-integer number of transit compartments NN feeding a depot at rate
     # KTR = (NN+1)/MTT, which then absorbs into central at rate KA).
-    lmtt    <- log(1.31)    ; label("Mean transit time MTT (h, on log scale)")                                       # Svensson 2013 Table 3 'MTT = 1.31 h' (RSE 12.6%)
-    lka     <- log(0.128)   ; label("First-order absorption rate constant ka (1/h, on log scale)")                    # Svensson 2013 Table 3 'KA = 0.128 1/h' (RSE 8.7%)
-    lnn     <- log(5.21)    ; label("Number of transit compartments NN (unitless, on log scale)")                     # Svensson 2013 Table 3 'NN = 5.21' (RSE 20.5%)
+    lmtt    <- log(1.31)    ; label("Mean transit time MTT (h)")                                       # Svensson 2013 Table 3 'MTT = 1.31 h' (RSE 12.6%)
+    lka     <- log(0.128)   ; label("First-order absorption rate constant ka (1/h)")                    # Svensson 2013 Table 3 'KA = 0.128 1/h' (RSE 8.7%)
+    lnn     <- log(5.21)    ; label("Number of transit compartments NN (unitless)")                     # Svensson 2013 Table 3 'NN = 5.21' (RSE 20.5%)
 
     # Structural disposition: 3-compartment bedaquiline (parent),
     # 2-compartment M2 metabolite (formed from BDQ via CYP3A4 N-demethylation),
@@ -120,8 +120,8 @@ Svensson_2013_bedaquiline <- function() {
 
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg.
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q (Q2/F, CL_M2, Q_M2, CL_M3, Q_M3; unitless)")  # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 0.75 for clearances' (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp (VP2/F, V_M2, VP_M2, V_M3, VP_M3; unitless)") # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 1 for volumes' (fixed)
+    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2, CL_M3, Q_M3 (unitless)")  # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 0.75 for clearances' (fixed)
+    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2, V_M3, VP_M3 (unitless)") # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 1 for volumes' (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline, M2, and
     # M3 apparent clearances when on efavirenz at full induction (from 1 week
@@ -180,9 +180,9 @@ Svensson_2013_bedaquiline <- function() {
     # absorption-phase weighting, and the BLQ weighting are all dropped here
     # because nlmixr2lib has no idiomatic encoding for any of them; see
     # vignette Assumptions and deviations.
-    propSd     <- 0.239  ; label("Bedaquiline residual error (proportional SD, fraction)")  # Svensson 2013 Table 3 'Prop error BDQ = 23.9% CV' (RSE 5.3%)
-    propSd_m2  <- 0.177  ; label("M2 metabolite residual error (proportional SD, fraction)") # Svensson 2013 Table 3 'Prop error M2 = 17.7% CV' (RSE 4.8%)
-    propSd_m3  <- 0.150  ; label("M3 metabolite residual error (proportional SD, fraction)") # Svensson 2013 Table 3 'Prop error M3 = 15.0% CV' (RSE 10.2%)
+    propSd     <- 0.239  ; label("Bedaquiline residual error; proportional SD (fraction)")  # Svensson 2013 Table 3 'Prop error BDQ = 23.9% CV' (RSE 5.3%)
+    propSd_m2  <- 0.177  ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2013 Table 3 'Prop error M2 = 17.7% CV' (RSE 4.8%)
+    propSd_m3  <- 0.150  ; label("M3 metabolite residual error; proportional SD (fraction)") # Svensson 2013 Table 3 'Prop error M3 = 15.0% CV' (RSE 10.2%)
   })
 
   model({

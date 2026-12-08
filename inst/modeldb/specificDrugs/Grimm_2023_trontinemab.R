@@ -72,37 +72,37 @@ Grimm_2023_trontinemab <- function() {
     # Cerebellum
     kp_cerebellum   <- 5.17e-3; label("Brain distribution coefficient, brain_cerebellum (unitless)")  # supp. Table 1
     kout_cerebellum <- 0.0624;  label("Brain outflow rate, brain_cerebellum (1/h)")                    # supp. Table 1
-    lfpla_cerebellum <- log(1.26e-3); label("Residual plasma fraction, brain_cerebellum (log)")        # supp. Table 1: fpla = 1.26e-3
+    lfpla_cerebellum <- log(1.26e-3); label("Residual plasma fraction, brain_cerebellum (fraction)")        # supp. Table 1: fpla = 1.26e-3
     etalfpla_cerebellum ~ 1.93                                                                   # supp. Table 1: IIV variance on fpla_cerebellum
 
     # Hippocampus
     kp_hippocampus   <- 5.59e-3;  label("Brain distribution coefficient, brain_hippocampus (unitless)") # supp. Table 1
     kout_hippocampus <- 0.0433;   label("Brain outflow rate, brain_hippocampus (1/h)")                  # supp. Table 1
-    lfpla_hippocampus <- log(0.621e-3); label("Residual plasma fraction, brain_hippocampus (log)")      # supp. Table 1: fpla = 0.621e-3
+    lfpla_hippocampus <- log(0.621e-3); label("Residual plasma fraction, brain_hippocampus (fraction)")      # supp. Table 1: fpla = 0.621e-3
     etalfpla_hippocampus ~ 1.04                                                                   # supp. Table 1
 
     # Striatum
     kp_striatum   <- 7.76e-3; label("Brain distribution coefficient, brain_striatum (unitless)")        # supp. Table 1
     kout_striatum <- 0.0371;  label("Brain outflow rate, brain_striatum (1/h)")                         # supp. Table 1
-    lfpla_striatum <- log(0.298e-3); label("Residual plasma fraction, brain_striatum (log)")            # supp. Table 1: fpla = 0.298e-3
+    lfpla_striatum <- log(0.298e-3); label("Residual plasma fraction, brain_striatum (fraction)")            # supp. Table 1: fpla = 0.298e-3
     etalfpla_striatum ~ 1.96                                                                      # supp. Table 1
 
     # Cortex
     kp_cortex   <- 4.62e-3; label("Brain distribution coefficient, brain_cortex (unitless)")            # supp. Table 1
     kout_cortex <- 0.0344;  label("Brain outflow rate, brain_cortex (1/h)")                             # supp. Table 1
-    lfpla_cortex <- log(0.782e-3); label("Residual plasma fraction, brain_cortex (log)")                # supp. Table 1: fpla = 0.782e-3
+    lfpla_cortex <- log(0.782e-3); label("Residual plasma fraction, brain_cortex (fraction)")                # supp. Table 1: fpla = 0.782e-3
     etalfpla_cortex ~ 1.57                                                                        # supp. Table 1
 
     # Choroid plexus
     kp_choroid_plexus   <- 4.31e-3; label("Brain distribution coefficient, choroid plexus (unitless)") # supp. Table 1
     kout_choroid_plexus <- 0.0318;  label("Brain outflow rate, choroid plexus (1/h)")                  # supp. Table 1
-    lfpla_choroid_plexus <- log(18.4e-3); label("Residual plasma fraction, choroid plexus (log)")      # supp. Table 1: fpla = 18.4e-3
+    lfpla_choroid_plexus <- log(18.4e-3); label("Residual plasma fraction, choroid plexus (fraction)")      # supp. Table 1: fpla = 18.4e-3
     etalfpla_choroid_plexus ~ 1.09                                                                     # supp. Table 1
 
     # Cerebrospinal fluid (no residual plasma fraction)
     kp_csf   <- 2.34e-3; label("Brain distribution coefficient, cerebrospinal fluid (unitless)")  # supp. Table 1
     kout_csf <- 0.0373;  label("Brain outflow rate, cerebrospinal fluid (1/h)")                   # supp. Table 1
-    fpla_csf <- fixed(0); label("Residual plasma fraction, cerebrospinal fluid")                  # supp. Table 1: fpla_csf fixed at 0
+    fpla_csf <- fixed(0); label("Residual plasma fraction, cerebrospinal fluid (fraction)")                  # supp. Table 1: fpla_csf fixed at 0
 
     # Residual error — source paper does not report residual error magnitudes; left at 0 as placeholders
     propSd <- 0; label("Proportional residual error, plasma Cc (fraction)")

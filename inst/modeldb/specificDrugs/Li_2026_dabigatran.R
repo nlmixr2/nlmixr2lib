@@ -86,7 +86,7 @@ Li_2026_dabigatran <- function() {
     lq <- log(66.2); label("Apparent intercompartmental clearance Q/F (L/h)") # Table S4 DAB Q/F 66.2 (RSE 37.9%)
 
     e_bun_cl <- -0.749; label("Power exponent of urea/4.5 on CL/F (unitless)") # Table S4 'Urea on CL/F' -0.749 (RSE 21.5%); Eq. 2
-    e_dis_diab_fdepot <- 1.23; label("Relative bioavailability in type 2 diabetes vs healthy volunteers (ratio)") # Table S4 'Type 2 diabetes on F' 1.23 (RSE 7.2%); Eq. 3
+    e_dis_diab_fdepot <- 1.23; label("Relative bioavailability in type 2 diabetes vs healthy volunteers (unitless)") # Table S4 'Type 2 diabetes on F' 1.23 (RSE 7.2%); Eq. 3
 
     etalcl ~ 0.0459 # Table S4 DAB omega^2 (CL/F) 0.0459 (RSE 35.1%)
     etalvc ~ 0.0556 # Table S4 DAB omega^2 (VC/F) 0.0556 (RSE 40.8%)

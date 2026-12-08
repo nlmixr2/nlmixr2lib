@@ -1,0 +1,442 @@
+---
+title: "Budigalimab (Powderly 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Budigalimab (Powderly 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Powderly_2021_budigalimab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Powderly_2021_budigalimab"))$description`
+* Article: <https://doi.org/10.1111/cts.12855> (open access; PMC7877859)
+
+Budigalimab (ABBV-181) is a humanized anti-PD-1 IgG1 antibody carrying the
+L234A/L235A Fc mutations. Powderly et al. report the first-in-human phase I
+study NCT03000257. A "fit-for-purpose" two-compartment population PK model
+with linear elimination was fitted to the early dose-escalation data and used
+to choose the flat regimens (250 mg Q2W, 375 mg Q3W, 500 mg Q4W) for the
+expansion cohorts. The model structure comes from the NONMEM control stream in
+the paper's Supplemental Methods. The final parameter estimates come from
+Supplementary Table S4.
+
+# Population
+
+The model was fitted to N = 16 subjects from the dose-escalation phase, who
+received budigalimab 1, 3 or 10 mg/kg IV every 2 weeks (Methods, "PK
+modeling, simulations, and PK/PD analysis"). Their demographics are not
+reported separately. Table 1 describes all 33 dose-escalation patients:
+median age 53-66.5 years by cohort (range 37-84), median body weight 62-77 kg
+(range 42-126), 18 of 33 female, and a mix of previously treated advanced
+solid tumors. Patients were enrolled in the United States, Australia, Finland,
+France and Japan. The 26 patients of the multihistology expansion cohort
+(median weight 67 kg, range 37-116) received the flat doses that the model
+was used to select.
+
+The same information is available programmatically via
+`readModelDb("Powderly_2021_budigalimab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at 80 kg) | log(0.19 L/day) | Table S4, Clearance |
+| `lvc` (V1 at 80 kg) | log(3.56 L) | Table S4, Central Volume |
+| `lq` (Q) | log(0.55 L/day) | Table S4, Intercompartmental clearance |
+| `lvp` (V2) | log(2.80 L) | Table S4, Peripheral Volume |
+| `e_wt_cl` | 0.566 (fixed) | Control stream `$THETA` 5, `.566 FIX ; WT on CL` |
+| `e_wt_vc` | 0.597 (fixed) | Control stream `$THETA` 6, `.597 FIX ; WT on V1` |
+| `etalcl` | 0.109392 (34% CV) | Table S4, Clearance %CV 34 |
+| `etalvc` | 0.524077 (83% CV) | Table S4, Central Volume %CV 83 |
+| `etalq` | 0.504465 (81% CV) | Table S4, Intercompartmental clearance %CV 81 |
+| `propSd` | 0 (fixed) | Control stream `$ERROR` `Y = IPRED*(1+EPS(1))`; final `$SIGMA` not reported |
+| `CL = exp(lcl + etalcl) * (WT/80)^e_wt_cl` | n/a | Control stream `$PK`, `MU_1` / `CL` |
+| `V1 = exp(lvc + etalvc) * (WT/80)^e_wt_vc` | n/a | Control stream `$PK`, `MU_2` / `V1` |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Control stream `$DES`, `DADT(1)`, `DADT(2)` |
+| `d/dt(auc_central) <- Cc` | n/a | Control stream `$DES` `DADT(3) = A(1)/V1`, `$ERROR` `AUC = A(3)` |
+| `Cc = central / vc` | n/a | Control stream `$ERROR`, `CC = A(1)/V1` |
+
+# Virtual cohorts
+
+Observed data are not available. The paper simulated "patients with a wide
+distribution of body weights (47-128 kg)" without giving the distribution.
+For the Figure 3 and Figure 4 replications, body weight is drawn uniformly on
+47-128 kg. For the NCA comparison, each cohort's weight is drawn from a
+log-normal centred on that cohort's Table 1 median. Draws outside the
+cohort's Table 1 range are rejected and redrawn.
+
+```{r cohort-helpers}
+rxode2::rxSetSeed(2021)
+set.seed(2021)
+
+# Body weight from a log-normal centred on `median`, rejecting draws outside
+# [lo, hi] (the range is the cohort's definition, so it is not clamped).
+draw_wt <- function(n, median, lo, hi, sdlog = 0.22) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(2 * n, log(median), sdlog))
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Infusion durations from the Supplemental Methods: 90 min for the first
+# infusion, 60 min for the second, 30 min thereafter.
+inf_dur_day <- function(k) c(90, 60, rep(30, max(0, k - 2)))[seq_len(k)] / (24 * 60)
+
+# One subject's dosing + observation records. `dose` is mg (flat) or mg/kg
+# (when `per_kg = TRUE`); `obs` are observation times in days.
+make_subject <- function(id, wt, dose, per_kg, tau, n_dose, obs, regimen) {
+  amt <- if (per_kg) dose * wt else dose
+  dtime <- (seq_len(n_dose) - 1) * tau
+  dur <- inf_dur_day(n_dose)
+  doses <- data.frame(
+    id = id, time = dtime, amt = amt, rate = amt / dur,
+    evid = 1L, cmt = "central"
+  )
+  obsr <- data.frame(
+    id = id, time = sort(unique(obs)), amt = 0, rate = 0,
+    evid = 0L, cmt = "central"
+  )
+  out <- rbind(doses, obsr)
+  out$WT <- wt
+  out$regimen <- regimen
+  out[order(out$time, -out$evid), ]
+}
+
+make_cohort <- function(n, wt, dose, per_kg, tau, n_dose, obs, regimen, id_offset) {
+  do.call(rbind, lapply(seq_len(n), function(i) {
+    make_subject(id_offset + i, wt[i], dose, per_kg, tau, n_dose, obs, regimen)
+  }))
+}
+
+mod <- readModelDb("Powderly_2021_budigalimab")
+```
+
+# Figure 4: predicted profiles for 250 mg Q2W and 500 mg Q4W
+
+Figure 4 overlays the expansion-phase observations on the model's median and
+95% prediction interval for cycles 1 and 3. The model was fitted before the
+expansion phase.
+
+```{r figure-4}
+n_arm <- 200
+wt_q2w <- runif(n_arm, 47, 128)
+wt_q4w <- runif(n_arm, 47, 128)
+grid <- sort(unique(c(0, seq(0.0625, 14, by = 0.25), 0.1625, 2, 7, 14)))
+
+ev4 <- rbind(
+  make_cohort(n_arm, wt_q2w, 250, FALSE, 14, 3,
+    c(grid, 28 + grid), "250 mg Q2W", id_offset = 0L),
+  make_cohort(n_arm, wt_q4w, 500, FALSE, 28, 3,
+    c(grid, 56 + grid), "500 mg Q4W", id_offset = n_arm)
+)
+stopifnot(!anyDuplicated(unique(ev4[, c("id", "time", "evid")])))
+
+sim4 <- rxode2::rxSolve(mod, events = ev4, keep = "regimen") |>
+  as.data.frame()
+
+fig4 <- sim4 |>
+  mutate(
+    cycle = ifelse(time < 28, "Cycle 1", "Cycle 3"),
+    tcyc = ifelse(time < 28, time,
+      ifelse(regimen == "250 mg Q2W", time - 28, time - 56))
+  ) |>
+  filter(tcyc <= 14) |>
+  group_by(regimen, cycle, tcyc) |>
+  summarise(
+    lo = quantile(Cc, 0.025), med = median(Cc), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(fig4, aes(tcyc, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~ regimen + cycle) +
+  scale_y_log10(limits = c(3, 600)) +
+  labs(
+    x = "Time after dose (day)", y = "Budigalimab concentration (ug/mL)",
+    caption = "Replicates Figure 4 of Powderly 2021 (median and 95% PI)."
+  )
+```
+
+The medians and 95% intervals below were digitised by the maintainers from
+the four panels of Figure 4. They are approximate, to about 5% of the
+plotted value.
+
+```{r figure-4-check}
+fig4_digitised <- tibble::tribble(
+  ~regimen,     ~cycle,    ~tcyc, ~lo_pub, ~med_pub, ~hi_pub,
+  "250 mg Q2W", "Cycle 1",  14,   11.7,    22.4,    36.6,
+  "500 mg Q4W", "Cycle 1",  14,   23.8,    45,      76,
+  "500 mg Q4W", "Cycle 1",   2,   50,      78.5,    131,
+  "250 mg Q2W", "Cycle 1",   0.1625, 27,   57,      105,
+  "500 mg Q4W", "Cycle 1",   0.1625, 61,   117,     201
+)
+fig4_cmp <- fig4_digitised |>
+  inner_join(fig4, by = c("regimen", "cycle", "tcyc")) |>
+  mutate(med_pct_diff = 100 * (med / med_pub - 1))
+fig4_cmp |>
+  select(regimen, cycle, tcyc, lo_pub, lo, med_pub, med, hi_pub, hi, med_pct_diff) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Cycle" = cycle, "Day" = tcyc,
+    "2.5% (Fig. 4)" = lo_pub, "2.5% (sim)" = lo,
+    "Median (Fig. 4)" = med_pub, "Median (sim)" = med,
+    "97.5% (Fig. 4)" = hi_pub, "97.5% (sim)" = hi,
+    "Median % diff" = med_pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated vs digitised Figure 4 (ug/mL).")
+
+# Structural check on the day-14 medians, which are set by CL and the weight
+# exponents: a wrong CL, weight exponent or unit moves them by tens of
+# percent. The early rows are shown but not asserted (see below).
+stopifnot(all(abs(fig4_cmp$med_pct_diff[fig4_cmp$tcyc == 14]) < 20))
+```
+
+The day-14 medians and 95% intervals agree with Figure 4 to within about
+10%. Early in the cycle the agreement is worse. Just after the infusion and at
+day 2 the simulated medians are higher than the plotted ones, and the
+simulated 95% interval is much wider than the published band. The width comes
+from the 83% CV on V1 in Table S4 (see "Assumptions and deviations"). The
+higher early median is not a V1 problem. The plotted early median for 500 mg
+(about 117 ug/mL) sits below the observed geometric-mean Cmax of 160 ug/mL in
+Table 2, and the model reproduces that observed Cmax (next section).
+
+# Figure 3: Cmin and Cmax at week 12 by regimen
+
+Figure 3 compares the model-predicted Cmin and Cmax at week 12 for 3 mg/kg
+Q2W against the flat regimens 250 mg Q2W, 375 mg Q3W and 500 mg Q4W. The
+paper concluded that the flat regimens give trough concentrations similar to
+3 mg/kg Q2W.
+
+```{r figure-3}
+regs <- tibble::tribble(
+  ~regimen,       ~dose, ~per_kg, ~tau,
+  "3 mg/kg Q2W",  3,     TRUE,    14,
+  "250 mg Q2W",   250,   FALSE,   14,
+  "375 mg Q3W",   375,   FALSE,   21,
+  "500 mg Q4W",   500,   FALSE,   28
+)
+ev3 <- do.call(rbind, lapply(seq_len(nrow(regs)), function(k) {
+  r <- regs[k, ]
+  n_dose <- 84 / r$tau
+  last <- (n_dose - 1) * r$tau
+  make_cohort(n_arm, runif(n_arm, 47, 128), r$dose, r$per_kg, r$tau, n_dose,
+    obs = c(last + seq(0.0208, 0.5, by = 0.0208), 84),
+    regimen = r$regimen, id_offset = (k - 1L) * n_arm)
+}))
+stopifnot(!anyDuplicated(unique(ev3[, c("id", "time", "evid")])))
+
+sim3 <- rxode2::rxSolve(mod, events = ev3, keep = "regimen") |>
+  as.data.frame()
+
+wk12 <- sim3 |>
+  group_by(regimen, id) |>
+  summarise(Cmax = max(Cc), Cmin = Cc[time == 84][1], .groups = "drop") |>
+  mutate(regimen = factor(regimen, levels = regs$regimen))
+
+wk12 |>
+  pivot_longer(c(Cmin, Cmax), names_to = "metric", values_to = "conc") |>
+  ggplot(aes(regimen, conc)) +
+  geom_violin() +
+  geom_boxplot(width = 0.2, outlier.shape = NA) +
+  facet_wrap(~metric) +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "Budigalimab concentration (ug/mL)",
+    caption = "Replicates Figure 3 of Powderly 2021 (week 12)."
+  )
+
+wk12_summary <- wk12 |>
+  group_by(regimen) |>
+  summarise(Cmin = median(Cmin), Cmax = median(Cmax), .groups = "drop")
+knitr::kable(wk12_summary, digits = 1,
+  caption = "Median simulated week-12 Cmin and Cmax (ug/mL).")
+
+# Paper's conclusion: the flat regimens give troughs similar to 3 mg/kg Q2W.
+ref_cmin <- wk12_summary$Cmin[wk12_summary$regimen == "3 mg/kg Q2W"]
+stopifnot(all(abs(wk12_summary$Cmin / ref_cmin - 1) < 0.3))
+```
+
+The flat regimens give median week-12 troughs within about 15% of 3 mg/kg
+Q2W, and Cmax rises as the interval gets longer, with 500 mg Q4W highest.
+Both agree with Figure 3. The 3 mg/kg Q2W reference lines in Figure 3 read
+about 125 ug/mL (Cmax) and 72 ug/mL (Cmin). The simulated Cmax is close, and
+the simulated Cmin is about 20% lower. The weight distribution of the paper's
+simulation is not reported, and with mg/kg dosing Cmin rises with body
+weight.
+
+# NCA after the first dose (Table 2)
+
+Table 2 reports first-dose NCA from the observed data: geometric-mean Cmax
+and AUCinf, median Tmax and harmonic-mean half-life. The simulation uses the
+paper's sampling schedule: pre-dose; 15 minutes after the end of the 90-minute
+infusion; 2, 4, 24 and 48 hours after the end of infusion; days 8 and 15; and
+day 22 for the Q4W regimen.
+The paper notes that this schedule gives only an apparent half-life, because
+the terminal phase is not well sampled.
+
+```{r nca}
+nca_groups <- tibble::tribble(
+  ~regimen,       ~dose, ~per_kg, ~wt_med, ~wt_lo, ~wt_hi, ~last_h,
+  "1 mg/kg",      1,     TRUE,    75,      53,     126,    336,
+  "3 mg/kg",      3,     TRUE,    77,      42,     113,    336,
+  "10 mg/kg",     10,    TRUE,    62,      56,     107,    336,
+  "250 mg Q2W",   250,   FALSE,   67,      37,     116,    336,
+  "500 mg Q4W",   500,   FALSE,   67,      37,     116,    504
+)
+eoi <- 90 / (24 * 60)
+evn <- do.call(rbind, lapply(seq_len(nrow(nca_groups)), function(k) {
+  g <- nca_groups[k, ]
+  post_h <- c(0.25, 2, 4, 24, 48, 168, 336, if (g$last_h > 336) 504)
+  make_cohort(n_arm, draw_wt(n_arm, g$wt_med, g$wt_lo, g$wt_hi),
+    g$dose, g$per_kg, tau = 14, n_dose = 1,
+    obs = c(0, eoi + post_h / 24),
+    regimen = g$regimen, id_offset = (k - 1L) * n_arm)
+}))
+stopifnot(!anyDuplicated(unique(evn[, c("id", "time", "evid")])))
+
+simn <- rxode2::rxSolve(mod, events = evn, keep = "regimen") |>
+  as.data.frame()
+
+sim_nca <- simn |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, regimen)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, regimen) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, time)
+
+dose_df <- evn |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id,
+  route = "intravascular", duration = eoi)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Table 2 of Powderly 2021, converted to model units (day): Tmax h / 24.
+published <- tibble::tribble(
+  ~regimen,      ~cmax, ~tmax,      ~aucinf.obs, ~half.life,
+  "1 mg/kg",     19.2,  1.75 / 24,  215,         10.7,
+  "3 mg/kg",     50.7,  3.5 / 24,   646,         10.8,
+  "10 mg/kg",    264,   3.5 / 24,   3033,        10.1,
+  "250 mg Q2W",  78.4,  3.5 / 24,   789,         8.9,
+  "500 mg Q4W",  160,   3.5 / 24,   1906,        11.9
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "regimen",
+  units = c(cmax = "ug/mL", tmax = "day", aucinf.obs = "day*ug/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp,
+  caption = "Simulated (median) vs. published Table 2 NCA. * differs by >20%.")
+
+# Cmax depends on V1 and the dose alone; a wrong V1, weight exponent or unit
+# moves it by tens of percent.
+cmax_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(cmax = median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(published[, c("regimen", "cmax")], by = "regimen",
+    suffix = c("_sim", "_pub"))
+stopifnot(abs(median(cmax_sim$cmax_sim / cmax_sim$cmax_pub - 1)) < 0.2)
+```
+
+Cmax, which depends only on the dose and V1, agrees with Table 2 to within
+about 20% for the flat doses and 1 and 10 mg/kg, and is about 30% high for
+3 mg/kg. The model's concentrations fall steadily after the infusion, so the
+simulated Tmax is the first post-infusion sample (1.75 h). The observed median
+of 3.5 h reflects the 2-hour post-infusion sample sometimes reading higher.
+With sampling to day 15, the simulated apparent half-life matches the
+observed 9-11 days. The model's true terminal half-life is about 25 days,
+so the extrapolated simulated AUCinf is 16-35% above the observed values in
+every group except 10 mg/kg (15% below, in line with its low Cmax). For
+500 mg Q4W, sampling runs to day 22, so the simulated apparent half-life is
+longer (about 20 days against the observed 11.9). Table S5 gives an observed
+geometric-mean AUC0-14 of 375 `day*ug/mL` after 3 mg/kg. The model's
+typical-value AUC0-14 for a 77 kg patient is about 460 `day*ug/mL`, read from
+the cumulative AUC state:
+
+```{r auc-state}
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod),
+  events = make_subject(1, 77, 3, TRUE, 14, 1, c(0, 14), "3 mg/kg"),
+  returnType = "data.frame")
+typ[typ$time == 14, c("time", "Cc", "auc_central")]
+```
+
+So with the Table S4 estimates the model predicts about 20% more first-dose
+exposure than was observed in the 16-patient dose-escalation data. The
+paper does not report the data or goodness-of-fit plots needed to look into
+this further. The parameters have not been adjusted.
+
+# Assumptions and deviations
+
+- **Meaning of the Table S4 %CV column.** Table S4 has one "%CV" column, with
+  values for CL (34), V1 (83) and Q (81) and none for V2. It is read as
+  between-subject variability (log-normal, `omega^2 = log(1 + CV^2)`), with
+  no IIV on V2, for three reasons. V2 has no entry, which fits V2 having no
+  random effect, whereas every estimated parameter would have a standard
+  error. The extreme spread of the Figure 3 Cmax violins (about 20-500 ug/mL)
+  needs a large V1 variability. The day-14 95% band of Figure 4 (cycle 1,
+  500 mg) is reproduced almost exactly. Two things argue against this
+  reading. The early (day 0-2) band in Figure 4 is about half as wide on the
+  log scale as an 83% CV on V1 produces. And the printed control stream sets
+  the IIV on Q (`ETA(4)`) to `0 FIX`. The paper prints no other
+  random-effect values, so the Table S4 values are used, and users should
+  treat the V1 and Q variability as uncertain.
+- **IIV correlation.** The control stream declares `$OMEGA BLOCK(2)` for CL
+  and V1 but prints no values (`;VALUES(1,0.1)` is a comment). The covariance
+  is not reported, so the etas are diagonal.
+- **Residual error.** The control stream uses a proportional error model
+  (`Y = IPRED*(1+EPS(1))`). Its `$SIGMA 0.1` is an initial estimate, and the
+  final estimate is not reported. `propSd` is therefore fixed to 0, and the
+  model simulates individual predictions without residual error.
+- **Control stream as printed.** The printed stream uses the symbol `CLI` in
+  `$DES`, but `$PK` defines `CL`, and `CLI` is never defined. The clearance
+  the paper estimates (Table S4) is `CL`, so `CL` is used. The stream's
+  `$THETA` lines are initial estimates (for example CL `exp(-1.47)` = 0.23
+  L/day, against the final 0.19 L/day in Table S4), so Table S4 supplies the
+  structural values. The two weight exponents are `FIX` in the stream and are
+  used as printed.
+- **Cumulative AUC state.** The stream's third compartment
+  (`DADT(3) = A(1)/V1`) is a cumulative-AUC integrator. It is kept as
+  `auc_central`. The paper used it for cycle-1 average concentrations in
+  the exposure-safety analysis.
+- **Weight distribution.** The paper simulated a 47-128 kg weight range
+  without giving the distribution. A uniform distribution (median about
+  88 kg) is used for the Figure 3 and 4 replications. It reproduces the
+  Figure 4 day-14 medians to within 10%. The typical-value profile for a
+  70 kg patient is about 10% above the Figure 4 median at day 14 and about
+  25% above it just after the infusion.
+- **Infusion duration.** 90 minutes for the first infusion, 60 minutes for
+  the second and 30 minutes after that (Supplemental Methods). The model has
+  no `dur()`, so the event tables give each infusion's rate.
+- **PD-1 saturation.** The paper compares predicted troughs with in vitro
+  EC99 (0.1 ug/mL, PD-1 saturation on CD4 TCM cells) and EC50 (0.012 ug/mL,
+  PD-L1 blockade) values. It does not fit a PK/PD model, so no PD model is
+  included.
+- **Errata.** No correction notice for doi:10.1111/cts.12855 was found as of
+  2026-12-02.

@@ -225,7 +225,7 @@ Singu_2024_gentamicin <- function() {
     # PNA50 nonetheless retains an ESTIMATED inter-individual variance (see
     # etalpna50 below).
     e_pna_cl_hill <- fixed(0.551);      label("Steepness (GAMMA) of the postnatal-age maturation function on CL (unitless)") # Singu 2024 Table 3 'GAMMA' = 0.551, Fixed
-    lpna50        <- fixed(log(0.0332)); label("Postnatal age at 50% of mature CL (years)")                                   # Singu 2024 Table 3 'PNA 50 (yr)' = 0.0332, Fixed
+    lpna50        <- fixed(log(0.0332)); label("Postnatal age at 50% of mature CL (year)")                                   # Singu 2024 Table 3 'PNA 50 (yr)' = 0.0332, Fixed
 
     # ----- Inter-individual variability (Singu 2024 Table 3) -----
     # Reported directly as VARIANCES on the log scale (Table 3 footnote a:

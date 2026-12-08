@@ -140,21 +140,21 @@ vandenBrink_2019_quinpirole_rat_brain <- function() {
     # Each output is normalised to the typical pre-dose baseline of its
     # biomarker, so the typical baseline is 1 by construction; the per-biomarker
     # baselines are listed in the validation vignette.
-    lrbase <- fixed(log(1)); label("Typical baseline of every cluster output (relative to the biomarker's typical baseline, unitless)") # normalisation; Data S1 BSL0 = exp(THETA(1..20) + ETA(1))
+    lrbase <- fixed(log(1)); label("Typical baseline of every cluster output; relative to the biomarker's typical baseline (unitless)") # normalisation; Data S1 BSL0 = exp(THETA(1..20) + ETA(1))
 
     etalcl ~ 0.12 # vdB 2018 Table 1: IIV CL_PL,o = 0.12 (RSE 32%, shrinkage 7%)
     etalrbase ~ 0.175155 # Data S1 OMEGA = 1.75155E-01 (exponential IIV on the biomarker baseline BSL0)
 
     # Log-transformed data with an additive residual on the log scale (one
     # SIGMA per cluster in Data S1, reported there as variances)
-    expSd <- sqrt(0.08); label("Residual error, plasma quinpirole (log scale SD)") # vdB 2018 Table 1: RUV C_QP,PL = 0.08 (variance)
-    expSd_Cbrain_striatum <- sqrt(0.12); label("Residual error, brain ECF quinpirole (log scale SD)") # vdB 2018 Table 1: RUV C_QP,ECF = 0.12 (variance)
-    expSd_resp_c2 <- sqrt(0.0904392); label("Residual error, cluster 2 (log scale SD)") # Data S1 SIGMA(1) = 9.04392E-02 (variance)
-    expSd_resp_c3 <- sqrt(0.109598); label("Residual error, cluster 3 (log scale SD)") # Data S1 SIGMA(2) = 1.09598E-01 (variance)
-    expSd_resp_c4 <- sqrt(0.0718387); label("Residual error, cluster 4 (log scale SD)") # Data S1 SIGMA(3) = 7.18387E-02 (variance)
-    expSd_resp_c5 <- sqrt(0.0538513); label("Residual error, cluster 5 (log scale SD)") # Data S1 SIGMA(4) = 5.38513E-02 (variance)
-    expSd_resp_c6 <- sqrt(0.0394161); label("Residual error, cluster 6 (log scale SD)") # Data S1 SIGMA(5) = 3.94161E-02 (variance)
-    expSd_resp_c7 <- sqrt(0.0281621); label("Residual error, cluster 7 (log scale SD)") # Data S1 SIGMA(6) = 2.81621E-02 (variance)
+    expSd <- sqrt(0.08); label("Residual error, plasma quinpirole; log scale SD (unitless)") # vdB 2018 Table 1: RUV C_QP,PL = 0.08 (variance)
+    expSd_Cbrain_striatum <- sqrt(0.12); label("Residual error, brain ECF quinpirole; log scale SD (unitless)") # vdB 2018 Table 1: RUV C_QP,ECF = 0.12 (variance)
+    expSd_resp_c2 <- sqrt(0.0904392); label("Residual error, cluster 2; log scale SD (unitless)") # Data S1 SIGMA(1) = 9.04392E-02 (variance)
+    expSd_resp_c3 <- sqrt(0.109598); label("Residual error, cluster 3; log scale SD (unitless)") # Data S1 SIGMA(2) = 1.09598E-01 (variance)
+    expSd_resp_c4 <- sqrt(0.0718387); label("Residual error, cluster 4; log scale SD (unitless)") # Data S1 SIGMA(3) = 7.18387E-02 (variance)
+    expSd_resp_c5 <- sqrt(0.0538513); label("Residual error, cluster 5; log scale SD (unitless)") # Data S1 SIGMA(4) = 5.38513E-02 (variance)
+    expSd_resp_c6 <- sqrt(0.0394161); label("Residual error, cluster 6; log scale SD (unitless)") # Data S1 SIGMA(5) = 3.94161E-02 (variance)
+    expSd_resp_c7 <- sqrt(0.0281621); label("Residual error, cluster 7; log scale SD (unitless)") # Data S1 SIGMA(6) = 2.81621E-02 (variance)
   })
   model({
     # Quinpirole free base molecular weight (g/mol), used to express the ug/L

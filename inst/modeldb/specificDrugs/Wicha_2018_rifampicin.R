@@ -136,7 +136,7 @@ Wicha_2018_rifampicin <- function() {
     # Wicha 2018 Table 1 ka = 1.77/h (Svensson 2018 THETA4). x 24 h/day.
 
     emax    <- 1.16
-    label("Autoinduction Emax (unitless multiplier on enzyme synthesis)")
+    label("Autoinduction Emax; multiplier on enzyme synthesis (unitless)")
     # Wicha 2018 Table 1 Emax = 1.16 (Svensson 2018 THETA5).
 
     ec50    <- 0.0699
@@ -243,7 +243,7 @@ Wicha_2018_rifampicin <- function() {
     # Wicha 2018 Table 1 kFS,lin = 0.166e-2/day^2 FIX (Clewe 2016 ref 4).
 
     lkg      <- fixed(log(0.206))
-    label("Fast-multiplying bacterial growth rate kG (1/day; human value)")
+    label("Fast-multiplying bacterial growth rate kG; human value (1/day)")
     # Wicha 2018 Table 1 kG = 0.206/day for human prediction FIX (the same row
     # also lists kG = 0.150 hollow-fiber estimated and kG = 0.206 mouse;
     # human and mouse share the kG = 0.206 value per the Clewe 2016 reference).
@@ -259,7 +259,7 @@ Wicha_2018_rifampicin <- function() {
     # column lists 9770 * 50 inoculum, not used here.
 
     lbmax    <- fixed(log(2.42e8))
-    label("System carrying capacity Bmax (1/mL; human-specific value)")
+    label("System carrying capacity Bmax; human-specific value (1/mL)")
     # Wicha 2018 Table 1 Bmax = 2.42e8/mL for human prediction FIX (Clewe 2016
     # ref 4). The same row lists 2.02e9 (hollow-fiber) and 4e6 (mouse).
 
@@ -290,7 +290,7 @@ Wicha_2018_rifampicin <- function() {
     # canonical Clewe 2016 form is L/(mg*day) for a second-order death rate.
 
     lfdepot  <- fixed(log(1))
-    label("Bioavailability anchor (F = 1 at the 450 mg reference dose)")
+    label("Bioavailability anchor; F = 1 at the 450 mg reference dose (fraction)")
     # CL/F and V/F are apparent F-relative in Svensson 2018; the F(DOSE)
     # multiplier is folded into the transit() bio argument inside model().
 
@@ -331,11 +331,11 @@ Wicha_2018_rifampicin <- function() {
     # not part of the Wicha 2018 EBA prediction itself.
     # =========================================================================
     propSd            <- 0.2356
-    label("Proportional residual error on log-Cc plasma rifampicin (carried from Svensson 2018)")
+    label("Proportional residual error on log-Cc plasma rifampicin; carried from Svensson 2018 (fraction)")
     # Svensson 2018 .lst SIGMA(1,1) FINAL = 5.55e-2 = 0.2356^2.
 
     addSd_log_cfu <- 1.124
-    label("Additive residual SD on natural-log(F+S)/mL sputum CFU (carried from Svensson 2016 combined estimate)")
+    label("Additive residual SD on natural-log(F+S)/mL sputum CFU; carried from Svensson 2016 combined estimate (unitless)")
     # Svensson 2016 Table 2 sigma_e = 110% CV + sigma_e,repl = 23.1% CV,
     # combined as sqrt(1.10^2 + 0.231^2) = 1.124 per Svensson_2016_rifampicin.R
     # vignette Errata.

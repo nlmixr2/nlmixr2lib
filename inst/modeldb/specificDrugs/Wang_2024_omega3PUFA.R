@@ -77,7 +77,7 @@ Wang_2024_omega3PUFA <- function() {
     # own simulation outputs (see the model() block and the vignette).
     le0    <- log(5.641); label("Baseline (drug-free) HbA1c, E0 (%)")                                     # Table 2: E0 = 5.641 % (RSE 2.42%)
     lec50  <- log(0.090); label("Plasma omega-3 PUFA giving half-maximal HbA1c reduction, IC50 (g/L)")    # Table 2: IC50 = 0.090 g/L (RSE 4.776%)
-    limax  <- log(0.597); label("Maximal HbA1c reduction, Imax (HbA1c percentage points)")                # Table 2: Imax = 0.597 (RSE 8.262%)
+    limax  <- log(0.597); label("Maximal HbA1c reduction, Imax (%)")                # Table 2: Imax = 0.597 (RSE 8.262%)
 
     # ---- Inter-individual variability ----------------------------------------
     # Wang 2024 writes exp(etaKa), exp(etaV), exp(etaCL), exp(etaE0),

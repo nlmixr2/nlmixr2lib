@@ -401,16 +401,20 @@ paper.
 # Stochastic simulation of biopsy readings
 
 For simulation, rxode2 draws the latent variables from the model's `omega` and
-then a grade for each endpoint requested in the event table (`cmt` = endpoint
-name). The ordinal endpoints return categories 1, 2, ..., so the grade is the
-simulated category minus 1, for the binary features as well.
+then a grade for each endpoint requested in the event table (`dvid` = the
+endpoint's position among the model's `~` lines; the model has no ODE state,
+so `cmt` is left missing). The ordinal endpoints return categories 1, 2, ...,
+so the grade is the simulated category minus 1, for the binary features as
+well.
 
 ```{r stochastic}
-biopsy_events <- expand.grid(cmt = names(items), id = seq_len(200), stringsAsFactors = FALSE)
+biopsy_events <- expand.grid(item = names(items), id = seq_len(200), stringsAsFactors = FALSE)
+biopsy_events$dvid <- match(biopsy_events$item, names(items))
+biopsy_events$cmt <- NA_character_
 biopsy_events$time <- 0
 biopsy_events$evid <- 0
 rxode2::rxSetSeed(2025)
-biopsies <- as.data.frame(rxode2::rxSolve(mod, events = biopsy_events[, c("id", "time", "evid", "cmt")]))
+biopsies <- as.data.frame(rxode2::rxSolve(mod, events = biopsy_events[, c("id", "time", "evid", "cmt", "dvid")]))
 biopsies$item <- names(items)[biopsies$CMT]
 biopsies$grade <- biopsies$sim - 1
 max_grade <- vapply(fig_s1, length, numeric(1)) - 1

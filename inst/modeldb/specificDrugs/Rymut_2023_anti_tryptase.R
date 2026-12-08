@@ -60,14 +60,14 @@ Rymut_2023_anti_tryptase <- function() {
   ini({
     # === Systemic PK structural parameters (Rymut 2023 Table 1) ==============
     lka     <- log(0.239);  label("First-order SC absorption rate (1/day)")                                  # Table 1 row "First order absorption rate (ka)" 0.239 1/day
-    lcl     <- log(0.128);  label("Linear clearance (CL, L/day) at the 70 kg reference weight")                  # Table 1 row "Clearance (CL)" 0.128 L/day
-    lvc     <- log(3.33);   label("Central volume of distribution (V2, L) at the 70 kg reference weight")        # Table 1 row "Central volume of distribution (V2)" 3.33 L
+    lcl     <- log(0.128);  label("Linear clearance at the 70 kg reference weight (L/day)")                  # Table 1 row "Clearance (CL)" 0.128 L/day
+    lvc     <- log(3.33);   label("Central volume of distribution at the 70 kg reference weight (L)")        # Table 1 row "Central volume of distribution (V2)" 3.33 L
     lq      <- log(0.408);  label("Inter-compartmental clearance (L/day)")                                    # Table 1 row "Intercompartmental clearance (Q)" 0.408 L/day
     lvp     <- log(2.28);   label("Peripheral volume of distribution (L)")                                   # Table 1 row "Peripheral volume of distribution (V3)" 2.28 L
     lfdepot <- log(0.661);  label("SC bioavailability (fraction)")                                          # Table 1 row "Subcutaneous bioavailability (Fsc)" 0.661
 
     # === Serum QE-TMDD parameters (Rymut 2023 Table 1) =======================
-    lkss   <- log(0.0448);  label("QE dissociation constant Kss (nM) for MTPS9579A binding to total monomeric serum tryptase (= KD)")  # Table 1 row "Equilibrium dissociation constant (KD)" 0.0448 nM
+    lkss   <- log(0.0448);  label("QE dissociation constant Kss for MTPS9579A binding to total monomeric serum tryptase (= KD) (nM)")  # Table 1 row "Equilibrium dissociation constant (KD)" 0.0448 nM
     lbase  <- log(0.223);   label("Baseline total monomeric serum tryptase concentration (nM)")                                   # Table 1 row "Baseline total tryptase (Base)" 0.223 nM
     lkdeg  <- log(20.7);    label("First-order tryptase degradation rate constant (1/day)")                                       # Table 1 row "Total tryptase degradation rate constant (kdeg)" 20.7 1/day
     lclint <- log(0.398);   label("Internalisation clearance of the MTPS9579A-total-tryptase complex (L/day)")                   # Table 1 row "Clearance of MTPS9579A-total tryptase complex (CLint)" 0.398 L/day
@@ -84,13 +84,13 @@ Rymut_2023_anti_tryptase <- function() {
     # asthma, users may override bl_tryptase_isf (40 ng/mL healthy -> 140 ng/mL asthma
     # per Figure 5b) and the systemic baseline tryptase via lbase (0.223 nM healthy -> ~0.335 nM
     # asthma, i.e. 1.5x healthy) before simulation. See the vignette for worked examples.
-    kp_free          <- fixed(0.03);                       label("Biodistribution coefficient of free MTPS9579A from serum to airway ISF (fraction). Visual best fit across SAD + MAD cohorts; supported by the observed nasal-lining-fluid:serum concentration ratio (Methods, Figure 4, Figure S2)")  # Methods "biodistribution coefficient of 3 percent" + Figure S2
-    kp_bound         <- fixed(0.03);                       label("Biodistribution coefficient of the MTPS9579A-tryptase complex from serum to airway ISF (fraction); assumed equal to kp_free per Methods")  # Methods "biodistribution coefficient was assumed to be the same for MTPS9579A and the MTPS9579A-tryptase complex"
+    kp_free          <- fixed(0.03);                       label("Biodistribution coefficient of free MTPS9579A from serum to airway ISF. Visual best fit across SAD + MAD cohorts; supported by the observed nasal-lining-fluid:serum concentration ratio; Methods, Figure 4, Figure S2 (fraction)")  # Methods "biodistribution coefficient of 3 percent" + Figure S2
+    kp_bound         <- fixed(0.03);                       label("Biodistribution coefficient of the MTPS9579A-tryptase complex from serum to airway ISF; assumed equal to kp_free per Methods (fraction)")  # Methods "biodistribution coefficient was assumed to be the same for MTPS9579A and the MTPS9579A-tryptase complex"
     refl_lymph       <- fixed(0.2);                        label("Lymphatic reflection coefficient (unitless)")  # Table S2 (Shah and Betts 2012, ref 17)
-    klf_tissue       <- fixed(1.2 * 24);                   label("Lymph turnover rate of the airway ISF (1/day); from 1.2 1/h * 24")  # Table S2 "Lymph turnover rate 1.2 1/h"; Methods: 0.2 percent of 182 L/h lung plasma flow / 0.3 L ISF volume
-    bl_tryptase_isf  <- fixed(40);                         label("Baseline total tryptase in airway ISF (ng/mL); 40 healthy; 140 in moderate-to-severe asthma (Figure 5b)")  # Table S2 "Baseline total tryptase 40 ng/mL"; Methods + Figure 5b for asthma
-    kel_tryp_isf     <- fixed(log(2) / (2 / 24));          label("Tryptase elimination rate constant in ISF (kel, 1/day); from elimination half-life of 2 h")                # Methods "elimination rate constant (kel) of 8.31 day-1 (half-life of 2 h)" + Table S2
-    kdiss_tet_isf    <- fixed(log(2) / (0.5 / 24));        label("Spontaneous tetramer dissociation rate constant in ISF (kdiss, 1/day); from dissociation half-life of 30 min")  # Methods "physiologic irreversible dissociation rate constant (kdiss) of 33 day-1 (terminal half-life of 30 min)"
+    klf_tissue       <- fixed(1.2 * 24);                   label("Lymph turnover rate of the airway ISF; from 1.2 1/h * 24 (1/day)")  # Table S2 "Lymph turnover rate 1.2 1/h"; Methods: 0.2 percent of 182 L/h lung plasma flow / 0.3 L ISF volume
+    bl_tryptase_isf  <- fixed(40);                         label("Baseline total tryptase in airway ISF; 40 healthy; 140 in moderate-to-severe asthma; Figure 5b (ng/mL)")  # Table S2 "Baseline total tryptase 40 ng/mL"; Methods + Figure 5b for asthma
+    kel_tryp_isf     <- fixed(log(2) / (2 / 24));          label("Tryptase elimination rate constant in ISF; from elimination half-life of 2 h (1/day)")                # Methods "elimination rate constant (kel) of 8.31 day-1 (half-life of 2 h)" + Table S2
+    kdiss_tet_isf    <- fixed(log(2) / (0.5 / 24));        label("Spontaneous tetramer dissociation rate constant in ISF; from dissociation half-life of 30 min (1/day)")  # Methods "physiologic irreversible dissociation rate constant (kdiss) of 33 day-1 (terminal half-life of 30 min)"
     # Derived rate-balance constants. Computed in ini() (not model()) because the rxode2
     # parser flags <ini_param> + <ini_param> as a between-subject-variability block
     # declaration even on the RHS of an arithmetic assignment, so the sum kel + kdiss
@@ -98,14 +98,14 @@ Rymut_2023_anti_tryptase <- function() {
     # rate-balance numerics here keeps the per-line provenance comment in one place.
     sum_kel_isf      <- fixed(log(2) / (2 / 24) + log(2) / (0.5 / 24));                 label("Tetramer-removal aggregate rate constant kel + kdiss in ISF (1/day)")  # Derived from kel_tryp_isf + kdiss_tet_isf (Methods)
     f_tet_isf        <- fixed((log(2) / (2 / 24)) / (log(2) / (2 / 24) + log(2) / (0.5 / 24)));  label("Baseline fraction of ISF total tryptase mass present as active tetramer, kel/(kel+kdiss) (fraction)")  # Methods rate-balance partition (Text S2)
-    kbreak_tet       <- fixed(1000);                       label("MTPS9579A-induced rapid tetramer disruption rate constant (kbreak, 1/day); from disruption half-life of 1 min")  # Methods "kdiss of 1000 day-1 (half-life of 1 min)" + Table S2
-    kel_mono_ab      <- fixed(log(2) / (100 / 24));        label("Elimination rate constant of the airway monomer-MTPS9579A complex (1/day); from assumed complex half-life of 100 h (negligible)")  # Table S2 "Degradation half-life of mAb-monomeric tryptase complex 100 h"
+    kbreak_tet       <- fixed(1000);                       label("MTPS9579A-induced rapid tetramer disruption rate constant; from disruption half-life of 1 min (1/day)")  # Methods "kdiss of 1000 day-1 (half-life of 1 min)" + Table S2
+    kel_mono_ab      <- fixed(log(2) / (100 / 24));        label("Elimination rate constant of the airway monomer-MTPS9579A complex; from assumed complex half-life of 100 h (negligible) (1/day)")  # Table S2 "Degradation half-life of mAb-monomeric tryptase complex 100 h"
     # mAb-tryptase association rate: 7.62e5 1/M/s -> 1/nM/day. Convert: 7.62e5 [1/M/s] * (1 mol/L / 1e9 nmol/L) * (86400 s/day) = 65.83 [1/nM/day].
-    kon_isf          <- fixed(7.62e5 / 1e9 * 86400);       label("MTPS9579A-tryptase association rate constant in ISF (1/nM/day); converted from 7.62e5 1/M/s")  # Table S2 "Binding constant (Kon) 7.62e5 1/Ms" + in vitro binding (ref 5)
-    kd_isf           <- fixed(0.0448);                     label("Equilibrium dissociation constant in ISF (KD, nM); equal to the serum Kss")  # Table S2 "KD 4.88e-11 M ~= 0.0488 nM" (Table 1 reports 0.0448 nM; same value used in Text S2)
+    kon_isf          <- fixed(7.62e5 / 1e9 * 86400);       label("MTPS9579A-tryptase association rate constant in ISF; converted from 7.62e5 1/M/s (1/nM/day)")  # Table S2 "Binding constant (Kon) 7.62e5 1/Ms" + in vitro binding (ref 5)
+    kd_isf           <- fixed(0.0448);                     label("Equilibrium dissociation constant in ISF; equal to the serum Kss (nM)")  # Table S2 "KD 4.88e-11 M ~= 0.0488 nM" (Table 1 reports 0.0448 nM; same value used in Text S2)
     # MTPS9579A molecular weight: needed to convert mg dose -> nmol (state) and to back-convert nM -> ug/mL for the observed Cc output.
     mw_ab            <- fixed(155);                        label("MTPS9579A molecular weight; IgG4 monoclonal antibody, Text S2 (kDa)")           # Text S2 MWab = 155.0 ug/nmol
-    mw_mono          <- fixed(32);                         label("Tryptase monomer molecular weight (kDa) used in ISF total-tryptase mass balance")          # Text S2 MWmono = 32.0 ug/nmol
+    mw_mono          <- fixed(32);                         label("Tryptase monomer molecular weight used in ISF total-tryptase mass balance (kDa)")          # Text S2 MWmono = 32.0 ug/nmol
     mw_tet           <- fixed(128);                        label("Tryptase tetramer molecular weight, four times the monomer, used in ISF total-tryptase mass balance (kDa)")  # Text S2 MWtet = 128.0 ug/nmol
 
     # === IIV (Rymut 2023 Table 1; exponential model on log-parameters) =====
@@ -130,7 +130,7 @@ Rymut_2023_anti_tryptase <- function() {
     # AMT column was pre-converted from mg to nmol). For Cc reported in ug/mL, propSd transfers
     # unchanged (unit-free fraction) and addSd transforms as 2.72 nM * MW_ab(kDa) / 1000 = 0.4216 ug/mL.
     propSd                    <- 0.103;            label("Proportional residual error on serum MTPS9579A (fraction)")  # Table 1 row "Thetarized proportional error for MTPS9579A" 0.103
-    addSd                     <- 2.72 * 155 / 1000; label("Additive residual error on serum MTPS9579A (ug/mL); converted from 2.72 nM via mAb MW 155 kDa")  # Table 1 row "Thetarized additive error for MTPS9579A" 2.72 (nM, converted)
+    addSd                     <- 2.72 * 155 / 1000; label("Additive residual error on serum MTPS9579A; converted from 2.72 nM via mAb MW 155 kDa (ug/mL)")  # Table 1 row "Thetarized additive error for MTPS9579A" 2.72 (nM, converted)
     propSd_TotalSerumTryptase <- 0.245;            label("Proportional residual error on serum total tryptase (fraction)")  # Table 1 row "Thetarized proportional error for total tryptase" 0.245
   })
 

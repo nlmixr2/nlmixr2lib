@@ -98,16 +98,16 @@ Hosoi_2026_lascufloxacin_elf_mouse <- function() {
     # Sigmoid inhibitory Imax model of the ELF AUC/MIC (Materials and
     # Methods 'PK/PD analysis'): E = E0 - Imax * X^gamma / (X^gamma + IC50^gamma).
     e0 <- 0.27
-    label("Change in lung burden at zero exposure, E0 (log10 CFU/lung)") # Table S6 ELF AUC/MIC E0 = 0.27
+    label("Change in lung burden at zero exposure, E0; per lung (log10 CFU)") # Table S6 ELF AUC/MIC E0 = 0.27
     limax <- log(3.27)
-    label("Maximum antibacterial effect, Imax (log10 CFU/lung)") # Table S6 ELF AUC/MIC Imax = 3.27
+    label("Maximum antibacterial effect, Imax; per lung (log10 CFU)") # Table S6 ELF AUC/MIC Imax = 3.27
     lic50 <- log(165.57)
     label("ELF AUC/MIC giving half the maximum effect, IC50 (h)") # Table S6 ELF AUC/MIC IC50 = 165.57
     lhill <- log(3.94)
     label("Hill coefficient of the ELF AUC/MIC effect curve (unitless)") # Table S6 ELF AUC/MIC gamma = 3.94
 
     propSd_Celf <- fixed(0)
-    label("Proportional residual SD on Celf (fraction); not reported for the least-squares fit") # Materials and Methods 'Pharmacokinetic analysis': nonlinear least squares, no error model reported
+    label("Proportional residual SD on Celf; not reported for the least-squares fit (fraction)") # Materials and Methods 'Pharmacokinetic analysis': nonlinear least squares, no error model reported
   })
 
   model({

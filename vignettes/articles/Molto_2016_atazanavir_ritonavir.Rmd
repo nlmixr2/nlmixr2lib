@@ -130,11 +130,12 @@ make_cohort <- function(n, atv_mg, rtv_mg, regimen, id_offset) {
     rows <- dplyr::bind_rows(rows, dose_rtv)
   }
 
-  # Observations on the algebraic observables Cc (ATV) and Cc_rtv (RTV) so
-  # the rxode2 dvid mapping resolves cleanly in the multi-output model.
+  # Observations on the ATV and RTV central states; dvid names the output
+  # (1 = Cc for ATV, 2 = Cc_rtv for RTV, the order of the model's ~ lines).
   obs <- tidyr::expand_grid(id = ids, time = obs_times,
-                            cmt = c("Cc", "Cc_rtv")) |>
-    dplyr::mutate(amt = 0, evid = 0L)
+                            cmt = c("central", "central_rtv")) |>
+    dplyr::mutate(amt = 0, evid = 0L,
+                  dvid = match(cmt, c("central", "central_rtv")))
 
   dplyr::bind_rows(rows, obs) |>
     dplyr::mutate(regimen = regimen) |>

@@ -32,7 +32,7 @@ Fratoni_2025_tobramycin_elf_mouse <- function() {
     lkeff_elf <- log(0.35); label("First-order elimination rate constant from the ELF compartment, Kel-ELF (1/h)") # Table 3, Tobramycin: Kel-ELF = 0.35 1/h
     lv_elf <- log(0.79); label("Apparent ELF volume of distribution V/F (L/kg)") # Table 3, Tobramycin: V ELF = 0.79 L/kg
 
-    propSd <- fixed(0); label("Proportional residual SD (fraction); not reported for the least-squares fit") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
+    propSd <- fixed(0); label("Proportional residual SD; not reported for the least-squares fit (fraction)") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
   })
 
   model({

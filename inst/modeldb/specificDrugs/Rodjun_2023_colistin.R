@@ -76,8 +76,8 @@ Rodjun_2023_colistin <- function() {
     # "total intrinsic clearance for CMS"; it is not tabulated separately
     # because it is the sum CLR * CrCL + CLNR,CMS, which is what Eq. 1
     # uses. Only the non-renal arm forms colistin (Eq. 3).
-    lcl_renal  <- log(0.0340); label("CMS renal clearance slope CLR (L/h per mL/min of CrCL)")  # Rodjun 2023 Table 1: CMS CLR = 0.0340 L/h/CrCL (%SE 6.85; %IIV 75.2)
-    lcl_nonren <- log(2.52);   label("CMS non-renal clearance CLNR,CMS (L/h); the colistin formation pathway")  # Rodjun 2023 Table 1: CMS CLNR CMS = 2.52 L/h (%SE 3.71; %IIV 39.8)
+    lcl_renal  <- log(0.0340); label("CMS renal clearance slope CLR; per unit of CrCL (L/h/(mL/min))")  # Rodjun 2023 Table 1: CMS CLR = 0.0340 L/h/CrCL (%SE 6.85; %IIV 75.2)
+    lcl_nonren <- log(2.52);   label("CMS non-renal clearance CLNR,CMS; the colistin formation pathway (L/h)")  # Rodjun 2023 Table 1: CMS CLNR CMS = 2.52 L/h (%SE 3.71; %IIV 39.8)
 
     # Formed colistin disposition (one compartment, Eq. 3).
     lvc_col <- log(57.2); label("Colistin volume of distribution V3 (L)")              # Rodjun 2023 Table 1: Colistin V3 = 57.2 L (%SE 5.13; %IIV 43.5)
@@ -96,7 +96,7 @@ Rodjun_2023_colistin <- function() {
     # concentration flat (CV 3.1%) across the four reference regimens
     # Rodjun 2023 attributes to Nation et al., whereas holding CLTC fixed
     # at 3.59 L/h does not (CV 7.3%).
-    lcl_renal_col  <- log(0.00834); label("Colistin renal clearance slope CLRC (L/h per mL/min of CrCL)")  # Rodjun 2023 Table 1: Colistin CLR C = 0.00834 L/h/CrCL (%SE 27.7; no %IIV reported)
+    lcl_renal_col  <- log(0.00834); label("Colistin renal clearance slope CLRC; per unit of CrCL (L/h/(mL/min))")  # Rodjun 2023 Table 1: Colistin CLR C = 0.00834 L/h/CrCL (%SE 27.7; no %IIV reported)
     lcl_nonren_col <- log(3.11);    label("Colistin non-renal clearance CLNRC (L/h)")                      # Rodjun 2023 Table 1: Colistin CLNR C = 3.11 L/h (%SE 4.38; no %IIV reported)
 
     # Unbound fraction of colistin in plasma, used to convert total
@@ -141,8 +141,8 @@ Rodjun_2023_colistin <- function() {
     # fixed at 0 so the packaged model reproduces the paper's noise-free
     # simulation; a user fitting real data should re-estimate them.
     # ------------------------------------------------------------------
-    propSd     <- fixed(0); label("CMS proportional residual error (fraction; 0 - not reported)")       # Rodjun 2023 Materials and methods (no residual error model reported)
-    propSd_col <- fixed(0); label("Colistin proportional residual error (fraction; 0 - not reported)")  # Rodjun 2023 Materials and methods (no residual error model reported)
+    propSd     <- fixed(0); label("CMS proportional residual error; 0 - not reported (fraction)")       # Rodjun 2023 Materials and methods (no residual error model reported)
+    propSd_col <- fixed(0); label("Colistin proportional residual error; 0 - not reported (fraction)")  # Rodjun 2023 Materials and methods (no residual error model reported)
   })
 
   model({

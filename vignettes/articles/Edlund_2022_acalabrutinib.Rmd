@@ -81,8 +81,8 @@ table collects them.
 | `etalcl_acp`, `etalvc_acp`, `etalq_acp`, `etalvp_acp` | 0.0138, 0.201, 0.153, 0.0362 | Table 1 BSV 11.8, 47.2, 40.7, 19.2 CV% |
 | `etaiov_mtt_1..4` | 0.872 | Table 1 BOV MTT 118 CV%; 4 occasions (footnote b) |
 | `etaiov_fdepot_1..4` | 0.274 | Table 1 BOV F1 56.1 CV% |
-| `expSdIntensive`, `expSdSparse` | 0.586, 0.856 | Table 1 residual error (SD), rich and sparse |
-| `expSdIntensive_acp`, `expSdSparse_acp` | 0.334, 0.234 | Table 1 metabolite residual error (SD), rich and sparse |
+| `expSd_Cc_intensive`, `expSd_Cc_sparse` | 0.586, 0.856 | Table 1 residual error (SD), rich and sparse |
+| `expSd_acp_intensive`, `expSd_acp_sparse` | 0.334, 0.234 | Table 1 metabolite residual error (SD), rich and sparse |
 | Covariate form `theta * (1 + theta_cov)^cov` | n/a | Supplement Eq. 2; Table 1 footnote c |
 | Transit chain, absorption depot, `ktr = (ntr + 1) / mtt` | n/a | Figure S10 and its legend |
 | Formation `fm * CL/F * Cp` into ACP-5862 central | n/a | Methods 2.2, Results 3.2, Figure S10 |

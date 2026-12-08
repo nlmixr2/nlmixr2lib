@@ -201,9 +201,9 @@ Chen_2019_trastuzumab_pf05280014 <- function() {
     # COVmedian is not printed in Chen 2019; see covariateData$WT for the
     # 68.2 kg sourcing.
     e_wt_cl <- 0.637
-    label("Power exponent of baseline body weight on linear clearance (unitless; reference 68.2 kg)") # Table 2, row 'BWT effect on CL' = 0.637 [95% CI 0.450-0.824]; bootstrap median 0.638
+    label("Power exponent of baseline body weight on linear clearance; reference 68.2 kg (unitless)") # Table 2, row 'BWT effect on CL' = 0.637 [95% CI 0.450-0.824]; bootstrap median 0.638
     e_wt_vc <- 0.507
-    label("Power exponent of baseline body weight on central volume V1 (unitless; reference 68.2 kg)") # Table 2, row 'BWT effect on V 1' = 0.507 [95% CI 0.316-0.698]; bootstrap median 0.513
+    label("Power exponent of baseline body weight on central volume V1; reference 68.2 kg (unitless)") # Table 2, row 'BWT effect on V 1' = 0.507 [95% CI 0.316-0.698]; bootstrap median 0.513
 
     # ---- Inter-individual variability. Chen 2019 Methods, 'Structural PK
     # model and variability models': IIV on CL, Q, V1 and V2 was log-normal

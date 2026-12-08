@@ -108,12 +108,12 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #    its V3/Q3 to vp2/q2, preserving the published numbering.
     # =====================================================================
     lka     <- log(0.13)     ; label("Absorption rate constant ka (1/h)")                        # Table S5 ka = 0.13 (RSE 12.1%)
-    lcl     <- log(0.0089)   ; label("Clearance CL (L/h, typical 0.025 kg mouse)")               # Table S5 Cl = 0.0089 L/h (RSE 14.9%); 0.356 L/h/kg
-    lvc     <- log(0.00033)  ; label("Central volume V1 (L, typical 0.025 kg mouse)")            # Table S5 V1 = 0.00033 L (RSE 31.7%); 0.0132 L/kg
-    lq      <- log(0.0024)   ; label("Inter-compartmental clearance Q2 (L/h, typical mouse)")    # Table S5 Q2 = 0.0024 L/h (RSE 22.7%)
-    lvp     <- log(0.14)     ; label("First peripheral volume V2 (L, typical mouse)")            # Table S5 V2 = 0.14 L (RSE 16.4%)
-    lq2     <- log(0.006)    ; label("Inter-compartmental clearance Q3 (L/h, typical mouse)")    # Table S5 Q3 = 0.006 L/h (RSE 43.0%)
-    lvp2    <- log(0.0094)   ; label("Second peripheral volume V3 (L, typical mouse)")           # Table S5 V3 = 0.0094 L (RSE 35.2%)
+    lcl     <- log(0.0089)   ; label("Clearance CL; typical 0.025 kg mouse (L/h)")               # Table S5 Cl = 0.0089 L/h (RSE 14.9%); 0.356 L/h/kg
+    lvc     <- log(0.00033)  ; label("Central volume V1; typical 0.025 kg mouse (L)")            # Table S5 V1 = 0.00033 L (RSE 31.7%); 0.0132 L/kg
+    lq      <- log(0.0024)   ; label("Inter-compartmental clearance Q2; typical mouse (L/h)")    # Table S5 Q2 = 0.0024 L/h (RSE 22.7%)
+    lvp     <- log(0.14)     ; label("First peripheral volume V2; typical mouse (L)")            # Table S5 V2 = 0.14 L (RSE 16.4%)
+    lq2     <- log(0.006)    ; label("Inter-compartmental clearance Q3; typical mouse (L/h)")    # Table S5 Q3 = 0.006 L/h (RSE 43.0%)
+    lvp2    <- log(0.0094)   ; label("Second peripheral volume V3; typical mouse (L)")           # Table S5 V3 = 0.0094 L (RSE 35.2%)
     lfdepot <- log(0.2)      ; label("Oral bioavailability F (unitless)")                        # Table S5 F = 0.2 (RSE 22.4%)
 
     # =====================================================================
@@ -152,13 +152,13 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(1.0)     ; label("Blood-to-plasma concentration ratio B/P (unitless)")      # Table S4 mouse blood to plasma ratio = 1.0 (Janssen R&D data)
     fu_plasma <- fixed(7.2e-4)  ; label("Fraction unbound in plasma fupls (unitless)")             # Table S4 mouse fupls = 7.2E-4, derived from albumin binding via equations (S5)-(S6)
-    fu_ew     <- fixed(1.1e-3)  ; label("Fraction unbound in lung extracellular water fuEW")       # Table S4 mouse fuEW = 1.1E-3, from equation (S7)
-    fu_iw     <- fixed(1.0)     ; label("Fraction unbound in lung intracellular water fuIW")       # Supporting Information: "a fixed value of 1 was used for fuIW"; sensitivity analysis in Table S9
+    fu_ew     <- fixed(1.1e-3)  ; label("Fraction unbound in lung extracellular water fuEW (fraction)")       # Table S4 mouse fuEW = 1.1E-3, from equation (S7)
+    fu_iw     <- fixed(1.0)     ; label("Fraction unbound in lung intracellular water fuIW (fraction)")       # Supporting Information: "a fixed value of 1 was used for fuIW"; sensitivity analysis in Table S9
 
     # =====================================================================
     # 5. Lung parameters estimated on mouse lung PK profiles (Table S8).
     # =====================================================================
-    lperm_cells <- log(55.7)  ; label("Permeability of lung cells PermCells (cm/h, log scale)")    # Table S8 Permcells = 5.57E+1 cm/h (RSE 18.9%); Table S10 control row = 55.7
+    lperm_cells <- log(55.7)  ; label("Permeability of lung cells PermCells (cm/h)")    # Table S8 Permcells = 5.57E+1 cm/h (RSE 18.9%); Table S10 control row = 55.7
     # KpLYS:IW/fuIW was fitted in mice as 3.48E+6 (Table S8). Equation (S8)
     # converts it to the species-invariant product fuLYS*fniLYS, which the
     # paper holds constant across species; equation (S9) then recovers
@@ -168,26 +168,26 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #                = (1/((1+10^(8.5-7.36))*(1+10^(1.1-7.36)))) / 3.48e6
     #                = 0.0675502 / 3.48e6 = 1.9411e-8
     # In this mouse file model() therefore recovers KpLYS:IW/fuIW = 3.48e6 exactly.
-    lfulys_fnilys <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless, log scale)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 via equations (S8)-(S9)
+    lfulys_fnilys <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 via equations (S8)-(S9)
 
     # =====================================================================
     # 6. Infected lung -- cellular lesion (macrophages), fitted on BALB/c
     #    mouse data (Table S11). fuIW(mphi) and fniIW(mphi) were both fixed
     #    to 1, so the fitted ratio Kpmphi/(fuIW*fniIW) IS Kpmphi.
     # =====================================================================
-    lrate_macrophage <- log(143e3)  ; label("Macrophage permeation rate constant rate_mphi (1/h, log scale)")  # Table S11 rate_mphi = 143E+3 1/h (RSE 7.84%)
-    lkp_macrophage   <- log(568e4)  ; label("Lysosome:cytosol partition in macrophages Kpmphi (unitless, log)") # Table S11 Kpmphi/(fuIW(mphi)*fniIW(mphi)) = 568E+4 (RSE 3.58%), with fuIW = fniIW = 1
-    fu_iw_macrophage  <- fixed(1.0) ; label("Unbound fraction in macrophage cytosol fuIW(mphi)")                # Supporting Information: "a fixed value of 1 was used for fuIW(mphi), fniIW(mphi), fuIW(fmphi) and fniIW(fmphi)"
-    fni_iw_macrophage <- fixed(1.0) ; label("Non-ionised fraction in macrophage cytosol fniIW(mphi)")           # Supporting Information, same sentence
+    lrate_macrophage <- log(143e3)  ; label("Macrophage permeation rate constant rate_mphi (1/h)")  # Table S11 rate_mphi = 143E+3 1/h (RSE 7.84%)
+    lkp_macrophage   <- log(568e4)  ; label("Lysosome:cytosol partition in macrophages Kpmphi; log (unitless)") # Table S11 Kpmphi/(fuIW(mphi)*fniIW(mphi)) = 568E+4 (RSE 3.58%), with fuIW = fniIW = 1
+    fu_iw_macrophage  <- fixed(1.0) ; label("Unbound fraction in macrophage cytosol fuIW(mphi) (fraction)")                # Supporting Information: "a fixed value of 1 was used for fuIW(mphi), fniIW(mphi), fuIW(fmphi) and fniIW(fmphi)"
+    fni_iw_macrophage <- fixed(1.0) ; label("Non-ionised fraction in macrophage cytosol fniIW(mphi) (fraction)")           # Supporting Information, same sentence
 
     # =====================================================================
     # 7. Infected lung -- caseous granuloma, fitted on Kramnik mouse data
     #    (Table S13).
     # =====================================================================
-    lrate_foamy <- log(5.78e3) ; label("Foamy-macrophage permeation rate constant rate_fmphi (1/h, log)")  # Table S13 rate_fmphi = 5.78E+3 1/h (RSE 25.6%)
-    lkp_foamy   <- log(1.44e6) ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi (unitless, log)") # Table S13 Kpfmphi/(fuIW(fmphi)*fniIW(fmphi)) = 1.44E+6 (RSE 27.4%), with fuIW = fniIW = 1
-    lkp_caseum  <- log(0.71)   ; label("Caseum-1 : outer-caseum partition KpCaseum (unitless, log scale)")  # Table S13 KpCaseum = 0.71 (RSE 29.5%)
-    lkcas       <- log(0.25)   ; label("Anomalous-diffusion rate constant kcas (h^(h-1), log scale)")       # Table S13 kcas = 0.25 (RSE 18.9%)
+    lrate_foamy <- log(5.78e3) ; label("Foamy-macrophage permeation rate constant rate_fmphi; log (1/h)")  # Table S13 rate_fmphi = 5.78E+3 1/h (RSE 25.6%)
+    lkp_foamy   <- log(1.44e6) ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi; log (unitless)") # Table S13 Kpfmphi/(fuIW(fmphi)*fniIW(fmphi)) = 1.44E+6 (RSE 27.4%), with fuIW = fniIW = 1
+    lkp_caseum  <- log(0.71)   ; label("Caseum-1 : outer-caseum partition KpCaseum (unitless)")  # Table S13 KpCaseum = 0.71 (RSE 29.5%)
+    lkcas       <- log(0.25)   ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")       # Table S13 kcas = 0.25 (RSE 18.9%)
     h_caseum    <- 0.75        ; label("Heterogeneity exponent h of the fractal caseum diffusion (unitless)") # Table S13 h = 0.75 (RSE 6.69%); equation (S15) requires 0 <= h <= 1
 
     # Equation (S15) writes kcaseum(t) = kcas / (t + tau)^h, where tau is

@@ -245,17 +245,17 @@ He_2021_psoriasis_pasi75_mbma <- function() {
 
     # ---- Placebo component (Equation 4; Supplementary Table S1) ------------
     bsl_pbo <- -7.52
-    label("Intercept of the placebo effect on the PASI75 logit scale (paper: BSL; unitless log-odds)")
+    label("Intercept of the placebo effect on the PASI75 logit scale; paper: BSL (unitless)")
     # Supplementary Table S1, 'Intercept of placebo effect (BSL)' = -7.52
     # (RSE 3.2%).
 
     asym_pbo <- 4.83
-    label("Asymptote of the placebo effect on the PASI75 logit scale for a 90 kg arm (paper: A; unitless log-odds)")
+    label("Asymptote of the placebo effect on the PASI75 logit scale for a 90 kg arm; paper: A (unitless)")
     # Supplementary Table S1, 'Asymptote of placebo effect (A)' = 4.83
     # (RSE 4.5%). Placebo plateau logit -7.52 + 4.83 = -2.69, a 6.4% PASI75 rate.
 
     lkpbo <- log(0.25)
-    label("Log placebo-effect onset rate constant (paper: kpbo; back-transform 0.25 /week)")
+    label("Log placebo-effect onset rate constant; paper: kpbo; back-transform 0.25 /week (1/week)")
     # Supplementary Table S1, 'Rate of onset of placebo effect (kpbo)' = 0.25
     # (RSE 6.4%).
 
@@ -280,124 +280,124 @@ He_2021_psoriasis_pasi75_mbma <- function() {
 
     # ---- TNF-alpha inhibitors ----
     emax_adalimumab <- 5.84
-    label("Maximum adalimumab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, adalimumab Emax = 5.84 (RSE 3.7%)
+    label("Maximum adalimumab effect on the PASI75 logit scale (unitless)") # Table 2, adalimumab Emax = 5.84 (RSE 3.7%)
     led50_adalimumab <- log(23.1)
-    label("Log adalimumab ED50 (log mg per administration); back-transform 23.1 mg") # Table 2, adalimumab ED50 = 23.1 (RSE 10%)
+    label("Log adalimumab ED50 per administration; back-transform 23.1 mg (mg)") # Table 2, adalimumab ED50 = 23.1 (RSE 10%)
     lkdrug_adalimumab <- log(0.463)
-    label("Log adalimumab drug-effect onset rate (log 1/week); back-transform 0.463 /week") # Table 2, adalimumab k = 0.463 (RSE 14.1%)
+    label("Log adalimumab drug-effect onset rate; back-transform 0.463 /week (1/week)") # Table 2, adalimumab k = 0.463 (RSE 14.1%)
 
     emax_infliximab <- 4.46
-    label("Maximum infliximab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, infliximab Emax = 4.46 (RSE 7%)
+    label("Maximum infliximab effect on the PASI75 logit scale (unitless)") # Table 2, infliximab Emax = 4.46 (RSE 7%)
     led50_infliximab <- log(0.462)
-    label("Log infliximab ED50 (log mg/kg per administration, NOT mg); back-transform 0.462 mg/kg") # Table 2, infliximab ED50 = 0.462 (RSE 48.9%)
+    label("Log infliximab ED50 per administration, NOT mg; back-transform 0.462 mg/kg (mg/kg)") # Table 2, infliximab ED50 = 0.462 (RSE 48.9%)
     lkdrug_infliximab <- log(0.663)
-    label("Log infliximab drug-effect onset rate (log 1/week); back-transform 0.663 /week") # Table 2, infliximab k = 0.663 (RSE 13%)
+    label("Log infliximab drug-effect onset rate; back-transform 0.663 /week (1/week)") # Table 2, infliximab k = 0.663 (RSE 13%)
 
     emax_etanercept <- 4.34
-    label("Maximum etanercept effect on the PASI75 logit scale (unitless log-odds)") # Table 2, etanercept Emax = 4.34 (RSE 10%)
+    label("Maximum etanercept effect on the PASI75 logit scale (unitless)") # Table 2, etanercept Emax = 4.34 (RSE 10%)
     led50_etanercept <- log(21.5)
-    label("Log etanercept ED50 (log mg per administration); back-transform 21.5 mg") # Table 2, etanercept ED50 = 21.5 (RSE 30.2%)
+    label("Log etanercept ED50 per administration; back-transform 21.5 mg (mg)") # Table 2, etanercept ED50 = 21.5 (RSE 30.2%)
     lkdrug_etanercept <- log(0.282)
-    label("Log etanercept drug-effect onset rate (log 1/week); back-transform 0.282 /week") # Table 2, etanercept k = 0.282 (RSE 10.7%)
+    label("Log etanercept drug-effect onset rate; back-transform 0.282 /week (1/week)") # Table 2, etanercept k = 0.282 (RSE 10.7%)
 
     emax_certolizumab <- 3.95
-    label("Maximum certolizumab pegol effect on the PASI75 logit scale (unitless log-odds)") # Table 2, certolizumab pegol Emax = 3.95 (RSE 3.4%)
+    label("Maximum certolizumab pegol effect on the PASI75 logit scale (unitless)") # Table 2, certolizumab pegol Emax = 3.95 (RSE 3.4%)
     led50_certolizumab <- log(10.1)
-    label("Log certolizumab pegol ED50 (log mg per administration); back-transform 10.1 mg") # Table 2, certolizumab pegol ED50 = 10.1 (RSE 70.2%)
+    label("Log certolizumab pegol ED50 per administration; back-transform 10.1 mg (mg)") # Table 2, certolizumab pegol ED50 = 10.1 (RSE 70.2%)
     lkdrug_certolizumab <- log(0.327)
-    label("Log certolizumab pegol drug-effect onset rate (log 1/week); back-transform 0.327 /week") # Table 2, certolizumab pegol k = 0.327 (RSE 21.7%)
+    label("Log certolizumab pegol drug-effect onset rate; back-transform 0.327 /week (1/week)") # Table 2, certolizumab pegol k = 0.327 (RSE 21.7%)
 
     # ---- IL-12/23 inhibitors ----
     emax_ustekinumab <- 4.33
-    label("Maximum ustekinumab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, ustekinumab Emax = 4.33 (RSE 4.4%)
+    label("Maximum ustekinumab effect on the PASI75 logit scale (unitless)") # Table 2, ustekinumab Emax = 4.33 (RSE 4.4%)
     led50_ustekinumab <- log(6.38)
-    label("Log ustekinumab ED50 (log mg per administration); back-transform 6.38 mg") # Table 2, ustekinumab ED50 = 6.38 (RSE 41.5%)
+    label("Log ustekinumab ED50 per administration; back-transform 6.38 mg (mg)") # Table 2, ustekinumab ED50 = 6.38 (RSE 41.5%)
     lkdrug_ustekinumab <- log(0.241)
-    label("Log ustekinumab drug-effect onset rate (log 1/week); back-transform 0.241 /week") # Table 2, ustekinumab k = 0.241 (RSE 10.5%)
+    label("Log ustekinumab drug-effect onset rate; back-transform 0.241 /week (1/week)") # Table 2, ustekinumab k = 0.241 (RSE 10.5%)
 
     emax_briakinumab <- 4.94
-    label("Maximum briakinumab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, briakinumab Emax = 4.94 (RSE 5%)
+    label("Maximum briakinumab effect on the PASI75 logit scale (unitless)") # Table 2, briakinumab Emax = 4.94 (RSE 5%)
     led50_briakinumab <- log(12.1)
-    label("Log briakinumab ED50 (log mg per administration); back-transform 12.1 mg") # Table 2, briakinumab ED50 = 12.1 (RSE 27%)
+    label("Log briakinumab ED50 per administration; back-transform 12.1 mg (mg)") # Table 2, briakinumab ED50 = 12.1 (RSE 27%)
     lkdrug_briakinumab <- log(0.317)
-    label("Log briakinumab drug-effect onset rate (log 1/week); back-transform 0.317 /week") # Table 2, briakinumab k = 0.317 (RSE 8.4%)
+    label("Log briakinumab drug-effect onset rate; back-transform 0.317 /week (1/week)") # Table 2, briakinumab k = 0.317 (RSE 8.4%)
 
     # ---- IL-23 inhibitors ----
     emax_guselkumab <- 4.63
-    label("Maximum guselkumab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, guselkumab Emax = 4.63 (RSE 2.4%)
+    label("Maximum guselkumab effect on the PASI75 logit scale (unitless)") # Table 2, guselkumab Emax = 4.63 (RSE 2.4%)
     led50_guselkumab <- log(2.75)
-    label("Log guselkumab ED50 (log mg per administration); back-transform 2.75 mg") # Table 2, guselkumab ED50 = 2.75 (RSE 4%)
+    label("Log guselkumab ED50 per administration; back-transform 2.75 mg (mg)") # Table 2, guselkumab ED50 = 2.75 (RSE 4%)
     lkdrug_guselkumab <- log(0.294)
-    label("Log guselkumab drug-effect onset rate (log 1/week); back-transform 0.294 /week") # Table 2, guselkumab k = 0.294 (RSE 11.1%)
+    label("Log guselkumab drug-effect onset rate; back-transform 0.294 /week (1/week)") # Table 2, guselkumab k = 0.294 (RSE 11.1%)
 
     emax_tildrakizumab <- 3.81
-    label("Maximum tildrakizumab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, tildrakizumab Emax = 3.81 (RSE 4%)
+    label("Maximum tildrakizumab effect on the PASI75 logit scale (unitless)") # Table 2, tildrakizumab Emax = 3.81 (RSE 4%)
     led50_tildrakizumab <- log(4.63)
-    label("Log tildrakizumab ED50 (log mg per administration); back-transform 4.63 mg") # Table 2, tildrakizumab ED50 = 4.63 (RSE 9.5%)
+    label("Log tildrakizumab ED50 per administration; back-transform 4.63 mg (mg)") # Table 2, tildrakizumab ED50 = 4.63 (RSE 9.5%)
     lkdrug_tildrakizumab <- log(0.229)
-    label("Log tildrakizumab drug-effect onset rate (log 1/week); back-transform 0.229 /week") # Table 2, tildrakizumab k = 0.229 (RSE 10.5%)
+    label("Log tildrakizumab drug-effect onset rate; back-transform 0.229 /week (1/week)") # Table 2, tildrakizumab k = 0.229 (RSE 10.5%)
 
     emax_risankizumab <- 5.05
-    label("Maximum risankizumab effect on the PASI75 logit scale, reached at any positive dose (unitless log-odds)") # Table 2, risankizumab Emax = 5.05 (RSE 1.8%); ED50 '0 FIX'
+    label("Maximum risankizumab effect on the PASI75 logit scale, reached at any positive dose (unitless)") # Table 2, risankizumab Emax = 5.05 (RSE 1.8%); ED50 '0 FIX'
     lkdrug_risankizumab <- log(0.242)
-    label("Log risankizumab drug-effect onset rate (log 1/week); back-transform 0.242 /week") # Table 2, risankizumab k = 0.242 (RSE 9.5%)
+    label("Log risankizumab drug-effect onset rate; back-transform 0.242 /week (1/week)") # Table 2, risankizumab k = 0.242 (RSE 9.5%)
 
     # ---- IL-17 inhibitors ----
     emax_secukinumab <- 5.74
-    label("Maximum secukinumab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, secukinumab Emax = 5.74 (RSE 5.4%)
+    label("Maximum secukinumab effect on the PASI75 logit scale (unitless)") # Table 2, secukinumab Emax = 5.74 (RSE 5.4%)
     led50_secukinumab <- log(69.2)
-    label("Log secukinumab ED50 (log mg per administration); back-transform 69.2 mg") # Table 2, secukinumab ED50 = 69.2 (RSE 10.4%)
+    label("Log secukinumab ED50 per administration; back-transform 69.2 mg (mg)") # Table 2, secukinumab ED50 = 69.2 (RSE 10.4%)
     lkdrug_secukinumab <- log(0.509)
-    label("Log secukinumab drug-effect onset rate (log 1/week); back-transform 0.509 /week") # Table 2, secukinumab k = 0.509 (RSE 8%)
+    label("Log secukinumab drug-effect onset rate; back-transform 0.509 /week (1/week)") # Table 2, secukinumab k = 0.509 (RSE 8%)
 
     emax_ixekizumab <- 5.05
-    label("Maximum ixekizumab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, ixekizumab Emax = 5.05 (RSE 2.3%)
+    label("Maximum ixekizumab effect on the PASI75 logit scale (unitless)") # Table 2, ixekizumab Emax = 5.05 (RSE 2.3%)
     led50_ixekizumab <- log(9.74)
-    label("Log ixekizumab ED50 (log mg per administration); back-transform 9.74 mg") # Table 2, ixekizumab ED50 = 9.74 (RSE 12%)
+    label("Log ixekizumab ED50 per administration; back-transform 9.74 mg (mg)") # Table 2, ixekizumab ED50 = 9.74 (RSE 12%)
     lkdrug_ixekizumab <- log(1.16)
-    label("Log ixekizumab drug-effect onset rate (log 1/week); back-transform 1.16 /week") # Table 2, ixekizumab k = 1.16 (RSE 9.2%)
+    label("Log ixekizumab drug-effect onset rate; back-transform 1.16 /week (1/week)") # Table 2, ixekizumab k = 1.16 (RSE 9.2%)
 
     emax_brodalumab <- 7.69
-    label("Maximum brodalumab effect on the PASI75 logit scale (unitless log-odds)") # Table 2, brodalumab Emax = 7.69 (RSE 8.4%)
+    label("Maximum brodalumab effect on the PASI75 logit scale (unitless)") # Table 2, brodalumab Emax = 7.69 (RSE 8.4%)
     led50_brodalumab <- log(152)
-    label("Log brodalumab ED50 (log mg per administration); back-transform 152 mg") # Table 2, brodalumab ED50 = 152 (RSE 16.6%)
+    label("Log brodalumab ED50 per administration; back-transform 152 mg (mg)") # Table 2, brodalumab ED50 = 152 (RSE 16.6%)
     lkdrug_brodalumab <- log(1.14)
-    label("Log brodalumab drug-effect onset rate (log 1/week); back-transform 1.14 /week") # Table 2, brodalumab k = 1.14 (RSE 7.5%)
+    label("Log brodalumab drug-effect onset rate; back-transform 1.14 /week (1/week)") # Table 2, brodalumab k = 1.14 (RSE 7.5%)
 
     # ---- PDE4 inhibitor ----
     emax_apremilast <- fixed(9)
-    label("Maximum apremilast effect on the PASI75 logit scale, held at the published value (unitless log-odds)") # Table 2, apremilast Emax = '9 FIX' (Results: 'The Emax for apremilast was fixed, otherwise the estimation for apremilast showed larger RSE%')
+    label("Maximum apremilast effect on the PASI75 logit scale, held at the published value (unitless)") # Table 2, apremilast Emax = '9 FIX' (Results: 'The Emax for apremilast was fixed, otherwise the estimation for apremilast showed larger RSE%')
     led50_apremilast <- log(98.5)
-    label("Log apremilast ED50 (log mg per administration); back-transform 98.5 mg") # Table 2, apremilast ED50 = 98.5 (RSE 6.1%)
+    label("Log apremilast ED50 per administration; back-transform 98.5 mg (mg)") # Table 2, apremilast ED50 = 98.5 (RSE 6.1%)
     lkdrug_apremilast <- log(0.381)
-    label("Log apremilast drug-effect onset rate (log 1/week); back-transform 0.381 /week") # Table 2, apremilast k = 0.381 (RSE 20.8%)
+    label("Log apremilast drug-effect onset rate; back-transform 0.381 /week (1/week)") # Table 2, apremilast k = 0.381 (RSE 20.8%)
 
     # ---- JAK inhibitors ----
     emax_tofacitinib <- 4.65
-    label("Maximum tofacitinib effect on the PASI75 logit scale (unitless log-odds)") # Table 2, tofacitinib Emax = 4.65 (RSE 6.2%)
+    label("Maximum tofacitinib effect on the PASI75 logit scale (unitless)") # Table 2, tofacitinib Emax = 4.65 (RSE 6.2%)
     led50_tofacitinib <- log(4.23)
-    label("Log tofacitinib ED50 (log mg per administration); back-transform 4.23 mg") # Table 2, tofacitinib ED50 = 4.23 (RSE 13.4%)
+    label("Log tofacitinib ED50 per administration; back-transform 4.23 mg (mg)") # Table 2, tofacitinib ED50 = 4.23 (RSE 13.4%)
     lkdrug_tofacitinib <- log(0.498)
-    label("Log tofacitinib drug-effect onset rate (log 1/week); back-transform 0.498 /week") # Table 2, tofacitinib k = 0.498 (RSE 13.1%)
+    label("Log tofacitinib drug-effect onset rate; back-transform 0.498 /week (1/week)") # Table 2, tofacitinib k = 0.498 (RSE 13.1%)
 
     emax_baricitinib <- 5.63
-    label("Maximum baricitinib effect on the PASI75 logit scale (unitless log-odds)") # Table 2, baricitinib Emax = 5.63 (RSE 19.2%)
+    label("Maximum baricitinib effect on the PASI75 logit scale (unitless)") # Table 2, baricitinib Emax = 5.63 (RSE 19.2%)
     led50_baricitinib <- log(8.4)
-    label("Log baricitinib ED50 (log mg per day); back-transform 8.4 mg") # Table 2, baricitinib ED50 = 8.4 (RSE 20.4%)
+    label("Log baricitinib ED50; back-transform 8.4 mg (mg/day)") # Table 2, baricitinib ED50 = 8.4 (RSE 20.4%)
     lkdrug_baricitinib <- log(0.24)
-    label("Log baricitinib drug-effect onset rate (log 1/week); back-transform 0.24 /week") # Table 2, baricitinib k = 0.24 (RSE 42.1%)
+    label("Log baricitinib drug-effect onset rate; back-transform 0.24 /week (1/week)") # Table 2, baricitinib k = 0.24 (RSE 42.1%)
 
     # ---- CD2 antagonist (ED50 '0 FIX') ----
     emax_alefacept <- 1.38
-    label("Maximum alefacept effect on the PASI75 logit scale, reached at any positive dose (unitless log-odds)") # Table 2, alefacept Emax = 1.38 (RSE 5.5%); ED50 '0 FIX'
+    label("Maximum alefacept effect on the PASI75 logit scale, reached at any positive dose (unitless)") # Table 2, alefacept Emax = 1.38 (RSE 5.5%); ED50 '0 FIX'
     lkdrug_alefacept <- log(0.115)
-    label("Log alefacept drug-effect onset rate (log 1/week); back-transform 0.115 /week") # Table 2, alefacept k = 0.115 (RSE 6.8%)
+    label("Log alefacept drug-effect onset rate; back-transform 0.115 /week (1/week)") # Table 2, alefacept k = 0.115 (RSE 6.8%)
 
     # ---- Dihydrofolate reductase inhibitor (ED50 '0 FIX') ----
     emax_methotrexate <- 2.32
-    label("Maximum methotrexate effect on the PASI75 logit scale, reached at any positive dose (unitless log-odds)") # Table 2, methotrexate Emax = 2.32 (RSE 4.1%); ED50 '0 FIX'
+    label("Maximum methotrexate effect on the PASI75 logit scale, reached at any positive dose (unitless)") # Table 2, methotrexate Emax = 2.32 (RSE 4.1%); ED50 '0 FIX'
     lkdrug_methotrexate <- log(0.212)
-    label("Log methotrexate drug-effect onset rate (log 1/week); back-transform 0.212 /week") # Table 2, methotrexate k = 0.212 (RSE 28.9%)
+    label("Log methotrexate drug-effect onset rate; back-transform 0.212 /week (1/week)") # Table 2, methotrexate k = 0.212 (RSE 28.9%)
 
     # ========================================================================
     # BETWEEN-STUDY RANDOM EFFECT. An aggregate-data BETWEEN-STUDY variance,

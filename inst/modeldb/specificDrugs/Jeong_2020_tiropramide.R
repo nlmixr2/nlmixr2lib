@@ -67,14 +67,14 @@ Jeong_2020_tiropramide <- function() {
   )
 
   ini({
-    lktr <- log(3.187); label("First absorption-phase rate constant, depot to transit1 (paper Ka1, 1/h)") # Table 6 final model: tvKa1 = 3.187 1/h
-    lka <- log(3.183); label("Second absorption-phase rate constant, transit1 to central (paper Ka2, 1/h)") # Table 6 final model: tvKa2 = 3.183 1/h
+    lktr <- log(3.187); label("First absorption-phase rate constant, depot to transit1; paper Ka1 (1/h)") # Table 6 final model: tvKa1 = 3.187 1/h
+    lka <- log(3.183); label("Second absorption-phase rate constant, transit1 to central; paper Ka2 (1/h)") # Table 6 final model: tvKa2 = 3.183 1/h
     lvc <- log(1889.250002); label("Apparent central volume V/F at total protein 7.6 g/dL (L)") # Table 6 final model: tvV/F = 1,889,250.002 mL
     lcl <- log(466.711101); label("Apparent clearance CL/F at total protein 7.6 g/dL (L/h)") # Table 6 final model: tvCL/F = 466,711.101 mL/h
     ltlag <- log(0.196); label("Absorption lag time on the dosing depot (h)") # Table 6 final model: tvTlag = 0.196 h
 
-    e_tpro_cl <- -0.804; label("Linear slope of total protein (g/dL, centred at 7.6) on CL/F (per g/dL)") # Table 6 final model: dCl/FdTotalproteins = -0.804; Equation 1
-    e_tpro_vc <- -1.049; label("Linear slope of total protein (g/dL, centred at 7.6) on V/F (per g/dL)") # Table 6 final model: dV/FdTotalproteins = -1.049; Equation 1
+    e_tpro_cl <- -0.804; label("Linear slope of total protein (g/dL, centred at 7.6) on CL/F (1/(g/dL))") # Table 6 final model: dCl/FdTotalproteins = -0.804; Equation 1
+    e_tpro_vc <- -1.049; label("Linear slope of total protein (g/dL, centred at 7.6) on V/F (1/(g/dL))") # Table 6 final model: dV/FdTotalproteins = -1.049; Equation 1
 
     etalktr ~ 0.557 # Table 6 final model: omega2 Ka1 = 0.557
     etalka ~ 0.556 # Table 6 final model: omega2 Ka2 = 0.556
@@ -82,7 +82,7 @@ Jeong_2020_tiropramide <- function() {
     etalcl ~ 0.160 # Table 6 final model: omega2 Cl/F = 0.160
     etaltlag ~ 0.107 # Table 6 final model: omega2 Tlag = 0.107
 
-    expSd <- 0.357; label("Additive residual error on log-transformed concentration (SD, log scale)") # Table 6 final model: sigma = 0.357; Section 2.6 Cobs = Cpred * exp(eps)
+    expSd <- 0.357; label("Additive residual error on log-transformed concentration (unitless)") # Table 6 final model: sigma = 0.357; Section 2.6 Cobs = Cpred * exp(eps)
   })
 
   model({

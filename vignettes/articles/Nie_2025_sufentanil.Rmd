@@ -177,20 +177,21 @@ dosing <- dplyr::bind_rows(
                            evid = 1L, cmt = "central")
 )
 
-# Observation rows use the DECLARED endpoint names (`Cc`, `Ccord`). This model
-# declares two endpoints, so rxode2 allocates a slot for each and the event
-# table must say which endpoint a row belongs to; using an ODE state name here
-# instead raises "'dvid'->'cmt' on observation record".
+# Observation rows sit on the ODE state each endpoint is computed from
+# (`central` for Cc, `cord` for Ccord). This model declares two endpoints, so
+# the event table must also say which endpoint a row belongs to: `dvid` is the
+# endpoint's position in the model's `~` lines (1 = Cc, 2 = Ccord). A state
+# `cmt` without `dvid` raises "'dvid'->'cmt' on observation record".
 obs <- dplyr::bind_rows(
   subj |> tidyr::crossing(t_fixed = c(0.5, 1)) |>
     dplyr::transmute(id, delivery, time = t_fixed, amt = NA_real_, rate = 0,
-                     evid = 0L, cmt = "Cc"),
+                     evid = 0L, cmt = "central", dvid = 1L),
   subj |> dplyr::transmute(id, delivery, time = delivery, amt = NA_real_, rate = 0,
-                           evid = 0L, cmt = "Cc"),
+                           evid = 0L, cmt = "central", dvid = 1L),
   subj |> dplyr::transmute(id, delivery, time = delivery + 2, amt = NA_real_, rate = 0,
-                           evid = 0L, cmt = "Cc"),
+                           evid = 0L, cmt = "central", dvid = 1L),
   subj |> dplyr::transmute(id, delivery, time = delivery, amt = NA_real_, rate = 0,
-                           evid = 0L, cmt = "Ccord")
+                           evid = 0L, cmt = "cord", dvid = 2L)
 )
 
 events <- dplyr::bind_rows(dosing, obs) |>
@@ -237,8 +238,9 @@ INF_DUR <- 8
 ev_typ <- rxode2::et(amt = LOAD1, time = 0, cmt = "central") |>
   rxode2::et(amt = LOAD2, time = T_LOAD2, cmt = "central") |>
   rxode2::et(amt = INF_RATE * INF_DUR, time = T_PCEA, dur = INF_DUR, cmt = "central") |>
-  rxode2::et(grid_dense, cmt = "Cc") |>
-  rxode2::et(grid_dense, cmt = "Ccord")
+  rxode2::et(grid_dense, cmt = "central") |>
+  rxode2::et(grid_dense, cmt = "cord")
+ev_typ$dvid <- ifelse(ev_typ$evid == 0L, match(ev_typ$cmt, c("central", "cord")), NA_integer_)
 
 sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ, useLinCmt = FALSE) |>
   as.data.frame() |>
@@ -403,8 +405,9 @@ grid_nca <- c(seq(0, 12, by = 0.1), seq(12.5, 48, by = 0.5))
 ev_nca <- rxode2::et(amt = LOAD1, time = 0, cmt = "central") |>
   rxode2::et(amt = LOAD2, time = T_LOAD2, cmt = "central") |>
   rxode2::et(amt = INF_RATE * INF_DUR, time = T_PCEA, dur = INF_DUR, cmt = "central") |>
-  rxode2::et(grid_nca, cmt = "Cc") |>
-  rxode2::et(id = seq_len(N_NCA))
+  rxode2::et(grid_nca, cmt = "central")
+ev_nca$dvid <- ifelse(ev_nca$evid == 0L, 1L, NA_integer_)
+ev_nca <- rxode2::et(ev_nca, id = seq_len(N_NCA))
 
 set.seed(9876)
 sim_nca_raw <- rxode2::rxSolve(mod, events = ev_nca, useLinCmt = FALSE) |>

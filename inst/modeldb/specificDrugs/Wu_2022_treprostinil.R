@@ -157,7 +157,7 @@ Wu_2022_treprostinil <- function() {
     # Central volume. Table 3: 'Vss (L/kg) predicted' = 0.42. At the
     # 70 kg reference weight: 0.42 L/kg * 70 kg = 29.4 L.
     lvc <- fixed(log(29.4))
-    label("Central compartment volume vc (L) at the 70 kg reference weight")
+    label("Central compartment volume vc at the 70 kg reference weight (L)")
 
     # Renal arm of clearance. Table 4: 'CL R (L/h)' = 0.9; section 2.2:
     # renal clearance assumed to be 2% of the total in vivo clearance
@@ -181,7 +181,7 @@ Wu_2022_treprostinil <- function() {
     # fixed at zero, which makes this a deterministic typical-value
     # simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

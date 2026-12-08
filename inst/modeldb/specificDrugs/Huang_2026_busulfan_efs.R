@@ -65,7 +65,7 @@ Huang_2026_busulfan_efs <- function() {
     auc_cut <- fixed(4.5); label("First-dose busulfan AUC cut point separating the low-exposure group from the reference (mg*h/L)") # Results 'EFS'; Figure 3A; Table S2a
 
     # Log-CI midpoint (log(1.06) + log(2.50)) / 2 = 0.4873 matches log(1.63) = 0.4886.
-    e_auc_busulfan_first_low_haz <- log(1.63); label("Log hazard ratio for an EFS event, AUC first < 4.5 vs >= 4.5 mg*h/L (log scale; HR 1.63)") # Table S2a multivariate HR 1.63 (95% CI 1.06-2.50), P = 0.02
+    e_auc_busulfan_first_low_haz <- log(1.63); label("Log hazard ratio for an EFS event, AUC first < 4.5 vs >= 4.5 mg*h/L; log scale; HR 1.63 (unitless)") # Table S2a multivariate HR 1.63 (95% CI 1.06-2.50), P = 0.02
   })
 
   model({

@@ -170,14 +170,12 @@ arms <- tibble::tibble(
 
 make_events <- function(tmax_sim, id) {
   dose <- rxode2::et(amt = C0, cmt = "central")
-  # Observations are placed on the ENDPOINT compartment `Cc`. For this model
-  # that is correct rather than the pattern-2 anti-pattern: `Cc` is a declared
-  # endpoint (`Cc ~ add(addSd) + prop(propSd)`), so rxode2 already owns a
-  # compartment slot for it and nothing is renumbered. rxode2 returns all
-  # three observables as columns at those rows.
-  rxode2::et(dose, seq(0, tmax_sim, length.out = 4000), cmt = "Cc") |>
+  # Observations sit on the `central` ODE state with dvid = 1 (Cc, the first
+  # of the model's three `~` lines). rxode2 returns all three observables as
+  # columns at those rows.
+  rxode2::et(dose, seq(0, tmax_sim, length.out = 4000), cmt = "central") |>
     as.data.frame() |>
-    dplyr::mutate(id = id)
+    dplyr::mutate(id = id, dvid = ifelse(evid == 0L, 1L, NA_integer_))
 }
 ```
 
@@ -206,15 +204,13 @@ sim <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), solve_arm))
 sim$arm <- factor(sim$arm, levels = arms$arm)
 ```
 
-Observation rows above carry `cmt = "Cc"`. For a model whose observables are
-*declared endpoints* that is legitimate and not the compartment-renumbering
-anti-pattern: rxode2 already owns a slot for `Cc`, so nothing is injected. It
-is also the only form that works here -- with three endpoints, an observation
-row on an ODE state (`cmt = "central"`) or carrying only a `dvid` is rejected
-with `'dvid'->'cmt' on observation record ... undefined compartment`. The guard
-below turns that reasoning into a mechanical check rather than a claim: if a
-slot had been injected ahead of the ODE states, the dose would no longer land
-in `central` and all six state columns would not survive.
+Observation rows above sit on the `central` ODE state with `dvid = 1`. With
+three declared endpoints the `dvid` is required: a state `cmt` without one is
+rejected with `'dvid'->'cmt' on observation record ... undefined compartment`.
+Naming an ODE state rather than an observable keeps rxode2 from injecting an
+observable slot. The guard below makes that a mechanical check rather than a
+claim: if a slot had been injected ahead of the ODE states, the dose would no
+longer land in `central` and all six state columns would not survive.
 
 ```{r no-renumbering-guard}
 stopifnot(

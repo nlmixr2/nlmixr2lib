@@ -54,8 +54,8 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `etalvc` | log(1 + 0.245^2) = 0.0583 | Ahmed 2015 Table 2 (IIV Vc %CV = 24.5) |
 | `etalka` | log(1 + 0.533^2) = 0.2500 | Ahmed 2015 Table 2 (IIV Ka %CV = 53.3) |
 | `etalrbase` | log(1 + 0.170^2) = 0.0285 | Ahmed 2015 Table 3 (IIV BL %CV = 17.0) |
-| `propSdOral` | 0.184 | Ahmed 2015 Table 2 (oral residual %CV = 18.4) |
-| `propSdIv` | 0.072 | Ahmed 2015 Table 2 (IV residual %CV = 7.2) |
+| `propSd_Cc_oral` | 0.184 | Ahmed 2015 Table 2 (oral residual %CV = 18.4) |
+| `propSd_Cc_iv` | 0.072 | Ahmed 2015 Table 2 (IV residual %CV = 7.2) |
 | `addSd_COWA` | sqrt(7.1) | Ahmed 2015 Table 3 (residual variance = 7.1 words^2) |
 | Two-compartment ODE with first-order absorption from depot | n/a | Ahmed 2015 Results "Pharmacokinetic analysis" page 5 |
 | Exponential PD link `COWA = BL * practice * exp(-KE * Cc)` | n/a | Ahmed 2015 Results "Pharmacokinetic-pharmacodynamic models" page 6 |
@@ -100,7 +100,8 @@ make_cohort <- function(subj, treatment_label, id_offset = 0L) {
     tidyr::crossing(time = obs_grid) |>
     mutate(amt      = NA_real_,
            evid     = 0L,
-           cmt      = "Cc",
+           cmt      = "central",
+           dvid     = 1L,
            dur      = NA_real_,
            ROUTE_IV = if (is_iv) 1L else 0L,
            OCC      = 0L,
@@ -337,7 +338,7 @@ The simulated typical oral Cmax falls within the band the paper quotes (~2 mg/L)
 
 # Assumptions and deviations
 
-- **Route-dependent residual error encoded via ROUTE_IV.** Ahmed 2015 Table 2 reports separate proportional residual error magnitudes for oral TPM (18.4% CV) and IV TPM (7.2% CV) but no covariate effect on the structural PK parameters (Results page 5 dropped formulation as a CL covariate). The model file declares `propSdOral` and `propSdIv` as paper-specific residual SDs and the model body collapses them via `propSd <- propSdOral + (propSdIv - propSdOral) * ROUTE_IV`; downstream simulation event tables must therefore set `ROUTE_IV = 1` on IV observation rows and `ROUTE_IV = 0` on oral rows. The follow-up `Cc ~ prop(propSd)` line then applies the correct treatment-specific error.
+- **Route-dependent residual error encoded via ROUTE_IV.** Ahmed 2015 Table 2 reports separate proportional residual error magnitudes for oral TPM (18.4% CV) and IV TPM (7.2% CV) but no covariate effect on the structural PK parameters (Results page 5 dropped formulation as a CL covariate). The model file declares `propSd_Cc_oral` and `propSd_Cc_iv` as paper-specific residual SDs and the model body collapses them via `propSd <- propSd_Cc_oral + (propSd_Cc_iv - propSd_Cc_oral) * ROUTE_IV`; downstream simulation event tables must therefore set `ROUTE_IV = 1` on IV observation rows and `ROUTE_IV = 0` on oral rows. The follow-up `Cc ~ prop(propSd)` line then applies the correct treatment-specific error.
 - **OCC reused for the COWA test-administration count.** The paper carries a categorical NCOWA covariate (number of COWA tests administered to the subject so far, 1, 2, 3, ...) with a 12% baseline inflation when NCOWA >= 4. The canonical `OCC` integer covariate in nlmixr2lib (originally registered for inter-occasion-variability decomposition) has the same data shape -- time-varying within subject, constant within an occasion -- and is reused here for the NCOWA count. The vignette cohort sets OCC to the within-visit test index (1, 2, 3); to reproduce the >= 4 step in simulation, an event table covering Visit 4 onwards should assign OCC = 4 or higher to the post-treatment COWA observations.
 - **NCOWA <= 3 in the simulated cohort.** Study I administered the COWA test at 0.25, 2.5, and 6 h post-dose during the active visit (three administrations per active visit), so within a single visit OCC never reaches the >= 4 threshold. The practice-effect step at NCOWA = 4 is reconstructed schematically in the Figure 4 panel above using the typical-value formula, not via the simulated cohort.
 - **No race / age / sex covariate effects.** Ahmed 2015 tested age, sex, race, and treatment sequence as candidate covariates on CL and on the COWA baseline / decline rate; none reached the significance threshold (Delta OFV < 6.63 for forward inclusion). The model file therefore carries only `WT` and `OCC`; race / age / sex distributions are documented in `population$race_ethnicity` and the population age / weight ranges, but no covariate equation references them.

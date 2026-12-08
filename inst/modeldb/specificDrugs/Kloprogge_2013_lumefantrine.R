@@ -149,8 +149,8 @@ Kloprogge_2013_lumefantrine <- function() {
     # as a 'relative difference (%) between groups' and the continuous
     # body-temperature effect as the linear form of Equation 1 centered
     # on the population median).
-    e_preg_q       <- -0.365 ; label("Pregnancy effect on Q/F: Q_pregnant / Q_nonpregnant - 1 = -0.365") # Kloprogge 2013 Table 2: 'Pregnancy on Q' = -0.365 (RSE 14.3%; 95% CI -0.455 to -0.259)
-    e_bodytemp_mtt <-  0.165 ; label("Body-temperature effect on MTT: per-degC fractional increase (1/degC), centered at 36.9 degC") # Kloprogge 2013 Table 2: 'Temperature on MTT' = 0.165 (RSE 44.1%; 95% CI 0.0328-0.329)
+    e_preg_q       <- -0.365 ; label("Pregnancy effect on Q/F: Q_pregnant / Q_nonpregnant - 1 = -0.365 (unitless)") # Kloprogge 2013 Table 2: 'Pregnancy on Q' = -0.365 (RSE 14.3%; 95% CI -0.455 to -0.259)
+    e_bodytemp_mtt <-  0.165 ; label("Body-temperature effect on MTT: per-degC fractional increase; centered at 36.9 degC (1/degC)") # Kloprogge 2013 Table 2: 'Temperature on MTT' = 0.165 (RSE 44.1%; 95% CI 0.0328-0.329)
 
     # IIV. Kloprogge 2013 Table 2 reports CV% (footnote: 100 *
     # sqrt(exp(omega^2) - 1)). The internal variances are recovered by
@@ -172,7 +172,7 @@ Kloprogge_2013_lumefantrine <- function() {
     # sqrt(0.0595) = 0.244, encoded here as propSd. The smaller
     # capillary residual variance sigma_capillary = 0.0207 is not
     # reproduced in this single-output model file (see Errata).
-    propSd <- sqrt(0.0595) ; label("Proportional residual SD for venous lumefantrine plasma concentration (SD on log scale)") # Kloprogge 2013 Table 2: sigma_venous = 0.0595 (RSE 15.3%; 95% CI 0.0382-0.0914)
+    propSd <- sqrt(0.0595) ; label("Proportional residual SD for venous lumefantrine plasma concentration; SD on log scale (unitless)") # Kloprogge 2013 Table 2: sigma_venous = 0.0595 (RSE 15.3%; 95% CI 0.0382-0.0914)
   })
 
   model({

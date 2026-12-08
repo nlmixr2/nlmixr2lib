@@ -138,20 +138,20 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     lktr <- log(3.62)
     label("Skin transit rate constant Ktrs (1/h)") # Table 6 'Ktrs (h-1)' 3.62
     logitffo_nicorette <- logit(0.400)
-    label("Fraction released by the first-order pathway, Nicorette patch, Fr1 (logit)") # Table 6 'Fr1 Nicorette (%)' 40.0
+    label("Fraction released by the first-order pathway, Nicorette patch, Fr1; logit scale (unitless)") # Table 6 'Fr1 Nicorette (%)' 40.0
     logitffo_invisipatch <- logit(0.719)
-    label("Fraction released by the first-order pathway, Invisipatch, Fr1 (logit)") # Table 6 'Fr1 Invisipatch (%)' 71.9
+    label("Fraction released by the first-order pathway, Invisipatch, Fr1; logit scale (unitless)") # Table 6 'Fr1 Invisipatch (%)' 71.9
     logitfrdur_nicorette <- logit(0.445)
-    label("Duration of first-order release as a fraction of 16 h, Nicorette patch, Frdur1 (logit)") # Table 6 'Frdur1 Nicorette (%)' 44.5
+    label("Duration of first-order release as a fraction of 16 h, Nicorette patch, Frdur1; logit scale (unitless)") # Table 6 'Frdur1 Nicorette (%)' 44.5
     logitfrdur_invisipatch <- logit(0.962)
-    label("Duration of first-order release as a fraction of 16 h, Invisipatch, Frdur1 (logit)") # Table 6 'Frdur1 Invisipatch (%)' 96.2
+    label("Duration of first-order release as a fraction of 16 h, Invisipatch, Frdur1; logit scale (unitless)") # Table 6 'Frdur1 Invisipatch (%)' 96.2
     lfdepot <- log(0.758)
     label("Absolute transdermal bioavailability F (fraction)") # Table 6 'F (%)' 75.8
     ltlag_invisipatch <- log(0.53)
     label("Lag time of the first-order release pathway, Invisipatch (h)") # Table 6 'Lag time1 (h)' 0.53 (ESM ALAG1 = THETA(14)*(1-FORMFL))
     ltlag2 <- log(4.06)
     label("Lag time of the zero-order release pathway, both patches (h)") # Table 6 'Lag time2 (h)' 4.06 (ESM ALAG5)
-    lcl_time_max <- log(0.116)
+    cl_time_max <- 0.116
     label("Fractional clearance increase from 25 h after the first application, CLch24 (fraction)") # Table 6 'CLch24 (%)' 11.6; ESM TVCL*(1+TFLAG*THETA(19)), TFLAG = TSSP > 25
 
     lfcentral <- log(3.82)
@@ -240,7 +240,6 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     after25 <- 0
     if (tafd_patch > 25) after25 <- 1
 
-    cl_time_max <- exp(lcl_time_max)
 
     # 5. Individual parameters. cl is the total, time-varying clearance.
     cl <- exp(lcl + etalcl) * wt_cl * (1 + cl_time_max * after25)
