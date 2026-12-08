@@ -30,22 +30,22 @@ AbbasSuleiman_2020_elagolix <- function() {
     time = "day",
     dosing = paste(
       "(this model has no dosing events; elagolix exposure enters through",
-      "the time-varying covariate CSS_ELAGOLIX, the monthly average plasma",
+      "the time-varying covariate CAV, the monthly average plasma",
       "concentration in ng/mL. See covariateData.)",
       sep = " "
     ),
-    concentration = "BMD_LS is lumbar spine BMD in g/cm^2; CSS_ELAGOLIX is in ng/mL"
+    concentration = "BMD_LS is lumbar spine BMD in g/cm^2; CAV is in ng/mL"
   )
 
   covariateData <- list(
-    CSS_ELAGOLIX = list(
+    CAV = list(
       description = paste(
         "Monthly average elagolix plasma concentration (Cavg), carried as a",
         "time-varying exposure metric. The control stream reads the",
         "model-predicted monthly mean daily AUC (MAUC, ng*h/mL) from the",
         "upstream Winzenborg 2018 population PK model and computes",
         "MCAVG = MAUC / 24. Enters uncentred through the Emax stimulation of",
-        "bone resorption, EMAX * CSS_ELAGOLIX / (EC50 + CSS_ELAGOLIX).",
+        "bone resorption, EMAX * CAV / (EC50 + CAV).",
         sep = " "
       ),
       units = "ng/mL",
@@ -89,7 +89,7 @@ AbbasSuleiman_2020_elagolix <- function() {
       notes = "8.7% African American in the analysis population (Table 2).",
       source_name = "RACE (RACE.EQ.2 = African American)"
     ),
-    CTX_BL = list(
+    C_TELOPEPTIDE_TYPE1_COLLAGEN_BL = list(
       description = paste(
         "Baseline serum type I collagen C-telopeptide (CTX), a bone-resorption",
         "marker. Power effect (BLCTX/293)^-0.020 on baseline BMD.",
@@ -106,7 +106,7 @@ AbbasSuleiman_2020_elagolix <- function() {
       ),
       source_name = "BLCTX"
     ),
-    DXA_LUNAR = list(
+    ASSAY_DXA_LUNAR = list(
       description = paste(
         "1 = lumbar spine BMD measured on a GE Lunar DXA scanner, 0 = on a",
         "Hologic scanner. Selects which typical baseline BMD applies",
@@ -185,8 +185,8 @@ AbbasSuleiman_2020_elagolix <- function() {
     label("Fractional change in baseline BMD for African American race (unitless)") # Table 3 Race effect on BLBMD = 0.05 (16.6 %RSE); control stream THETA(8), (1 + RACE_EFF)
     e_bmi_kin <- -0.67
     label("Power exponent of (BMI/26.4) on Kin and Kout (unitless)") # Table 3 BMI effect on Kin = -0.67 (23.2 %RSE); control stream THETA(9)
-    e_ctx_bl_rbase <- -0.020
-    label("Power exponent of (CTX_BL/293) on baseline BMD (unitless)") # Table 3 BLCTX effect on BLBMD = -0.020 (23.6 %RSE); control stream THETA(10)
+    e_c_telopeptide_type1_collagen_bl_rbase <- -0.020
+    label("Power exponent of (C_TELOPEPTIDE_TYPE1_COLLAGEN_BL/293) on baseline BMD (unitless)") # Table 3 BLCTX effect on BLBMD = -0.020 (23.6 %RSE); control stream THETA(10)
 
     etalrbase ~ 0.00816 # Table 3 IIV on BLBMD = 0.00816 (9.1 %CV); control stream OMEGA(1)
     etalslope_placebo ~ fixed(0.93) # Table 3 IIV on PLAC_EFF = 0.93 (fix); control stream OMEGA(2) 9.30E-01 FIX
@@ -199,17 +199,17 @@ AbbasSuleiman_2020_elagolix <- function() {
   model({
     # Baseline BMD (control stream $PK): scanner-specific typical value with
     # power effects of BMI and baseline CTX and a fractional race effect.
-    rbase <- exp(lrbase_hologic * (1 - DXA_LUNAR) + lrbase_lunar * DXA_LUNAR + etalrbase) *
+    rbase <- exp(lrbase_hologic * (1 - ASSAY_DXA_LUNAR) + lrbase_lunar * ASSAY_DXA_LUNAR + etalrbase) *
       (1 + e_race_black_rbase * RACE_BLACK) *
       (BMI / 26.4)^e_bmi_rbase *
-      (CTX_BL / 293)^e_ctx_bl_rbase
+      (C_TELOPEPTIDE_TYPE1_COLLAGEN_BL / 293)^e_c_telopeptide_type1_collagen_bl_rbase
 
     slope_placebo <- exp(lslope_placebo + etalslope_placebo)
     kin <- exp(lkin) * (BMI / 26.4)^e_bmi_kin
     kout <- kin
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
-    stim <- emax * CSS_ELAGOLIX / (ec50 + CSS_ELAGOLIX)
+    stim <- emax * CAV / (ec50 + CAV)
 
     # Eq 7 / control stream $DES for the relative BMD R(t) (R(0) = 1):
     #   dR/dt = Kin - Kout * (1 + Emax*Cavg/(EC50 + Cavg)) * R + PLAC_EFF.

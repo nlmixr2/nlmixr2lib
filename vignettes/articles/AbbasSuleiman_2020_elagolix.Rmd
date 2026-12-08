@@ -41,7 +41,7 @@ solution in g/cm^2.
 Elagolix exposure is an *input*: the authors read the model-predicted monthly
 mean daily AUC from the earlier elagolix population PK model (Winzenborg 2018)
 and divided it by 24 h. The packaged model has no dosing compartments; supply
-`CSS_ELAGOLIX` (ng/mL) per record, and 0 off treatment.
+`CAV` (ng/mL) per record, and 0 off treatment.
 
 # Population
 
@@ -77,7 +77,7 @@ str(readModelDb("AbbasSuleiman_2020_elagolix")()$population)
 | `lec50` | log(240) ng/mL | Table 3 EC50 |
 | `e_bmi_rbase` | 0.10 | Table 3 BMI effect on BLBMD; control stream `(BMI/26.4)**THETA(7)` |
 | `e_race_black_rbase` | 0.05 | Table 3 Race effect on BLBMD; control stream `(1+RACE_EFF)`, `RACE.EQ.2` |
-| `e_ctx_bl_rbase` | -0.020 | Table 3 BLCTX effect on BLBMD; control stream `(BLCTX/293)**THETA(10)` |
+| `e_c_telopeptide_type1_collagen_bl_rbase` | -0.020 | Table 3 BLCTX effect on BLBMD; control stream `(BLCTX/293)**THETA(10)` |
 | `e_bmi_kin` | -0.67 | Table 3 BMI effect on Kin; control stream `(BMI/26.4)**THETA(9)` |
 | `etalrbase` | 0.00816 | Table 3 IIV on BLBMD (9.1% CV) |
 | `etalslope_placebo` | 0.93, fixed | Table 3 IIV on PLAC_EFF (fix); control stream `9.30E-01 FIX` |
@@ -118,7 +118,7 @@ contrasts <- tibble::tribble(
   "BMI 30 vs 18.5 kg/m^2: baseline BMD", "5% higher",
   100 * ((30 / 18.5)^p[["e_bmi_rbase"]] - 1),
   "CTX 1057 vs 35 pg/mL (observed range): baseline BMD", "7% drop",
-  100 * ((1057 / 35)^p[["e_ctx_bl_rbase"]] - 1)
+  100 * ((1057 / 35)^p[["e_c_telopeptide_type1_collagen_bl_rbase"]] - 1)
 )
 contrasts |>
   dplyr::mutate(model = sprintf("%+.1f%%", model)) |>
@@ -133,7 +133,7 @@ stopifnot(
 
 ## Typical-value solve against the closed form
 
-With a constant `CSS_ELAGOLIX` the relative BMD has the closed form
+With a constant `CAV` the relative BMD has the closed form
 $R(t) = R_{ss} + (1 - R_{ss})\,e^{-k t}$ with $k = K_{out}(1 + E)$ and
 $R_{ss} = (K_{in} + \mathrm{PLAC\_EFF}) / k$. Both sides use the same parameters,
 so they must agree to solver precision.
@@ -142,21 +142,21 @@ so they must agree to solver precision.
 mod <- rxode2::rxode(readModelDb("AbbasSuleiman_2020_elagolix"))
 mod_typ <- rxode2::zeroRe(mod)
 
-typ_cov <- data.frame(BMI = 26.4, RACE_BLACK = 0, CTX_BL = 293, DXA_LUNAR = 0)
+typ_cov <- data.frame(BMI = 26.4, RACE_BLACK = 0, C_TELOPEPTIDE_TYPE1_COLLAGEN_BL = 293, ASSAY_DXA_LUNAR = 0)
 cf_grid <- expand.grid(time = seq(0, 730, by = 14), css = c(0, 47, 120))
 cf_events <- cf_grid |>
   dplyr::mutate(id = match(css, c(0, 47, 120)), evid = 0, cmt = "BMD_LS",
-                CSS_ELAGOLIX = css) |>
+                CAV = css) |>
   dplyr::bind_cols(typ_cov[rep(1, nrow(cf_grid)), ]) |>
   dplyr::arrange(id, time)
 cf_sim <- rxode2::rxSolve(mod_typ, cf_events, returnType = "data.frame",
-                          keep = "CSS_ELAGOLIX")
+                          keep = "CAV")
 
 kin <- exp(p[["lkin"]])
 slope <- exp(p[["lslope_placebo"]])
 cf_sim <- cf_sim |>
   dplyr::mutate(
-    E = exp(p[["lemax"]]) * CSS_ELAGOLIX / (exp(p[["lec50"]]) + CSS_ELAGOLIX),
+    E = exp(p[["lemax"]]) * CAV / (exp(p[["lec50"]]) + CAV),
     k = kin * (1 + E),
     Rss = (kin + slope) / k,
     pcfb_closed = 100 * (Rss + (1 - Rss) * exp(-k * time) - 1)
@@ -209,8 +209,8 @@ make_cohort <- function(n, regimen, id0 = 0) {
     id = id0 + seq_len(n),
     BMI = rlnorm_trunc(n, 27.6, 6.5, 16.2, 55.6),
     RACE_BLACK = rbinom(n, 1, 0.087),
-    CTX_BL = rlnorm_trunc(n, 320.5, 153.4, 35, 1057),
-    DXA_LUNAR = rbinom(n, 1, 0.5),
+    C_TELOPEPTIDE_TYPE1_COLLAGEN_BL = rlnorm_trunc(n, 320.5, 153.4, 35, 1057),
+    ASSAY_DXA_LUNAR = rbinom(n, 1, 0.5),
     cavg_on = cavg
   )
 }
@@ -247,7 +247,7 @@ build_arm <- function(i) {
   tidyr::crossing(coh, visits) |>
     dplyr::mutate(
       arm = a$arm,
-      CSS_ELAGOLIX = ifelse(time < t_end, cavg_on, 0),
+      CAV = ifelse(time < t_end, cavg_on, 0),
       evid = 0, cmt = "BMD_LS"
     ) |>
     dplyr::arrange(id, time)
@@ -322,7 +322,7 @@ between-subject SD as mean +/- 1.96 SD / sqrt(100).
 ```{r two-years}
 coh24 <- make_cohort(200, "qd150", id0 = 100000)
 ev24 <- tidyr::crossing(coh24, time = (0:24) * month) |>
-  dplyr::mutate(CSS_ELAGOLIX = cavg_on, evid = 0, cmt = "BMD_LS") |>
+  dplyr::mutate(CAV = cavg_on, evid = 0, cmt = "BMD_LS") |>
   dplyr::arrange(id, time)
 sim24 <- rxode2::rxSolve(mod, ev24, returnType = "data.frame") |>
   dplyr::group_by(id) |>
