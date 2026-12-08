@@ -122,7 +122,7 @@ Andrews_2021_artefenomel <- function() {
 
     # ---- Residual error ----------------------------------------------------
     propSd <- 0.273; label("Proportional residual error on artefenomel concentration (fraction)") # Table 1 'RV: residual variability' = 0.0747 (variance), 27.3 %CV
-    expSd_parasites <- 0.594; label("Log-scale additive residual error on parasite count (SD, natural-log units)") # Table 2 'Pharmacodynamic residual variability' = 0.353 (variance), 0.594 SD
+    expSd_parasites <- 0.594; label("Log-scale additive residual error on parasite count, SD in natural-log units (unitless)") # Table 2 'Pharmacodynamic residual variability' = 0.353 (variance), 0.594 SD
   })
   model({
     # ---- Individual PK parameters ------------------------------------------

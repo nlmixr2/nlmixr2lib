@@ -668,8 +668,12 @@ navbar:
         href: articles/Wang_2022_aripiprazole.html
       - text: "Armodafinil (Darwish 2012)"
         href: articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder.html
+      - text: "Artefenomel (Andrews 2021)"
+        href: articles/Andrews_2021_artefenomel.html
       - text: "Artefenomel (McCarthy 2016)"
         href: articles/McCarthy_2016_artefenomel.html
+      - text: "Artefenomel fullstudy (Andrews 2021)"
+        href: articles/Andrews_2021_artefenomel.html
       - text: "Artemether (Ding 2026)"
         href: articles/Ding_2026_artemether_lumefantrine_amodiaquine.html
       - text: "Artemether (Hietala 2010)"
@@ -11636,6 +11640,7 @@ articles:
   - articles/Andrews_2017_tacrolimus
   - articles/Andrews_2019_tacrolimus
   - articles/Andrews_2020_tacrolimus
+  - articles/Andrews_2021_artefenomel
   - articles/Angeli_2016_iron_hepcidin
   - articles/Ankrom_2016_factor_ixa_anticoagulation
   - articles/Antignac_2007_tacrolimus
