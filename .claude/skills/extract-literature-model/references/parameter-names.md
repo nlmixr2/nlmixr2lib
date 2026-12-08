@@ -611,7 +611,8 @@ d/dt(liver) <- q_liver * (Cc - liver / vliver / kp_liver) - ...
 compartment name in `compartment-names.md`, so `lkp_liver` belongs to the
 `liver` compartment. Members in use include `adipose`, `bone`, `brain`, `csf`,
 `gut`, `heart`, `intestine`, `kidney`, `liver`, `lung`, `milk`, `muscle`,
-`other`, `rest`, `skin`, `spleen`, `trachea`. A new anatomical tissue may be
+`other`, `rest`, `skin`, `spleen`, `trachea`, plus the regional-lung `bronchi` and
+`alveolar` (with `lq_trachea` / `lq_bronchi` / `lq_alveolar` flows). A new anatomical tissue may be
 added without a fresh naming sidecar so long as the token matches the canonical
 compartment name. Usually fixed from the paper's physicochemical predictions
 (Rodgers-Rowland, Poulin-Theil) or measured tissue:plasma ratios, but may be

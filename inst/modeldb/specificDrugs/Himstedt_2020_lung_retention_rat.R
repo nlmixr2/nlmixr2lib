@@ -28,6 +28,7 @@ Himstedt_2020_lung_retention_rat <- function() {
   )
   vignette <- "Himstedt_2020_lung_retention_rat"
   units <- list(time = "h", dosing = "nmol/kg", concentration = "nM")
+  dosing <- c("central_salmeterol", "central_fluticasonepropionate", "central_linezolid", "central_indomethacin")
 
   # No covariates: every volume, flow and tissue weight is normalised to
   # body weight (L/kg, L/h/kg, kg tissue per kg body weight), so the model
@@ -222,7 +223,7 @@ Himstedt_2020_lung_retention_rat <- function() {
     # initial value 0.1; the final estimates are not reported. nlmixr2
     # needs a separate parameter per endpoint, so each output carries a
     # fixed 0.1 placeholder for syntactic completeness only.
-    propSd_Cc_salmeterol <- fixed(0.1)
+    propSd_salmeterol <- fixed(0.1)
     label("Salmeterol plasma proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps = 0.1), initial value; final not reported
     propSd_Ctrachea_salmeterol <- fixed(0.1)
     label("Salmeterol trachea proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
@@ -230,7 +231,7 @@ Himstedt_2020_lung_retention_rat <- function() {
     label("Salmeterol bronchi proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
     propSd_Calveolar_salmeterol <- fixed(0.1)
     label("Salmeterol alveolar proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
-    propSd_Cc_fluticasonepropionate <- fixed(0.1)
+    propSd_fluticasonepropionate <- fixed(0.1)
     label("Fluticasone propionate plasma proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps = 0.1), initial value; final not reported
     propSd_Ctrachea_fluticasonepropionate <- fixed(0.1)
     label("Fluticasone propionate trachea proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
@@ -238,7 +239,7 @@ Himstedt_2020_lung_retention_rat <- function() {
     label("Fluticasone propionate bronchi proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
     propSd_Calveolar_fluticasonepropionate <- fixed(0.1)
     label("Fluticasone propionate alveolar proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
-    propSd_Cc_linezolid <- fixed(0.1)
+    propSd_linezolid <- fixed(0.1)
     label("Linezolid plasma proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps = 0.1), initial value; final not reported
     propSd_Ctrachea_linezolid <- fixed(0.1)
     label("Linezolid trachea proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
@@ -246,7 +247,7 @@ Himstedt_2020_lung_retention_rat <- function() {
     label("Linezolid bronchi proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
     propSd_Calveolar_linezolid <- fixed(0.1)
     label("Linezolid alveolar proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
-    propSd_Cc_indomethacin <- fixed(0.1)
+    propSd_indomethacin <- fixed(0.1)
     label("Indomethacin plasma proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps = 0.1), initial value; final not reported
     propSd_Ctrachea_indomethacin <- fixed(0.1)
     label("Indomethacin trachea proportional residual error placeholder (fraction)") # Suppl. Material 2 error(CEps_t = 0.1), initial value; final not reported
@@ -380,19 +381,19 @@ Himstedt_2020_lung_retention_rat <- function() {
       (Cc_indomethacin - Calveolar_indomethacin / kp_alveolar_indomethacin)
 
     # ===== Observations =====
-    Cc_salmeterol ~ prop(propSd_Cc_salmeterol)
+    Cc_salmeterol ~ prop(propSd_salmeterol)
     Ctrachea_salmeterol ~ prop(propSd_Ctrachea_salmeterol)
     Cbronchi_salmeterol ~ prop(propSd_Cbronchi_salmeterol)
     Calveolar_salmeterol ~ prop(propSd_Calveolar_salmeterol)
-    Cc_fluticasonepropionate ~ prop(propSd_Cc_fluticasonepropionate)
+    Cc_fluticasonepropionate ~ prop(propSd_fluticasonepropionate)
     Ctrachea_fluticasonepropionate ~ prop(propSd_Ctrachea_fluticasonepropionate)
     Cbronchi_fluticasonepropionate ~ prop(propSd_Cbronchi_fluticasonepropionate)
     Calveolar_fluticasonepropionate ~ prop(propSd_Calveolar_fluticasonepropionate)
-    Cc_linezolid ~ prop(propSd_Cc_linezolid)
+    Cc_linezolid ~ prop(propSd_linezolid)
     Ctrachea_linezolid ~ prop(propSd_Ctrachea_linezolid)
     Cbronchi_linezolid ~ prop(propSd_Cbronchi_linezolid)
     Calveolar_linezolid ~ prop(propSd_Calveolar_linezolid)
-    Cc_indomethacin ~ prop(propSd_Cc_indomethacin)
+    Cc_indomethacin ~ prop(propSd_indomethacin)
     Ctrachea_indomethacin ~ prop(propSd_Ctrachea_indomethacin)
     Cbronchi_indomethacin ~ prop(propSd_Cbronchi_indomethacin)
     Calveolar_indomethacin ~ prop(propSd_Calveolar_indomethacin)
