@@ -55,11 +55,14 @@ enrichment period. The drug effect is a constant hazard ratio.
 shortens the median:
 
 $$h(t) = \frac{\phi(z) / (\sigma t)}{1 - \Phi(z)} \,
-e^{0.10 \, BNP/51 - 0.44 \, eGFR/40 - 0.54 \, ASIAN - 0.39 \, HISPANIC + 0.17 \, DIAB/15 - 1.03 \, DIUR},
+e^{0.10 \, BNP/51 - 0.44 \, eGFR/40 - 0.54 \, ASIAN - 0.39 \, HISPANIC + 0.17 \, DIAB/15 - 1.03 \, (1 - DIUR)},
 \quad z = \frac{\log(t / t_{med})}{\sigma},
 \quad t_{med} = 3880 \left(1 - \frac{AUC}{AUC + AUC_{50}}\right).$$
 
-Because the drug acts on the time scale, its hazard ratio changes with time.
+where `DIUR` is 1 for a patient on a diuretic (`CONMED_DIURETIC`). The
+diuretic term is written as `1 - DIUR` because that is the coding that
+reproduces the paper's Figure 2; see Assumptions and deviations. Because the
+drug acts on the time scale, its hazard ratio changes with time.
 
 # Population
 
@@ -94,12 +97,12 @@ The geometric-mean AUC on atrasentan was 41.4 ng*h/mL (2.5th-97.5th percentile
 | HF/edema: `sdlogt` | 1.89 | Table 2 'Baseline hazard'; control stream `BASE = THETA(1)` (SD of log time) |
 | HF/edema: `ltmed` | log(3880) day | Table 2 'Shape parameter' 3.88; control stream `ALPHA = THETA(2)*1000*(1 - DRUG)` |
 | HF/edema: `lauc50` | log(174.00) ng*h/mL | Table 2 AUC50 |
-| HF/edema: `e_bnp_haz` | 0.10 | Table 2; control stream `(BBNP/51)*THETA(3)` |
+| HF/edema: `e_b_type_natriuretic_peptide_haz` | 0.10 | Table 2 'BNP'; control stream `(BBNP/51)*THETA(3)` |
 | HF/edema: `e_crcl_haz` | -0.44 | Table 2; control stream `(EGFRBL2/40)*THETA(4)` |
 | HF/edema: `e_race_asian_haz` | -0.54 | Table 2; control stream `RACE.EQ.2` |
 | HF/edema: `e_race_hispanic_haz` | -0.39 | Table 2; control stream `ETHNIC.EQ.1` |
 | HF/edema: `e_t_diag_diab_haz` | 0.17 | Table 2; control stream `(DIAB/15)*THETA(8)` |
-| HF/edema: `e_conmed_diuretic_haz` | -1.03 | Table 2; control stream `DIUR*THETA(9)` |
+| HF/edema: `e_conmed_diuretic_haz` | -1.03 | Table 2 'Diuretic comedication'; control stream `DIUR*THETA(9)`, with `DIUR` read as 1 - `CONMED_DIURETIC` (Figure 2) |
 | HF/edema: hazard equation | log-normal | Control stream `$DES` `PDF/(1 - PHI(NUM/BASE))` |
 | Time unit | day | Control stream `TRANSLATE(TIME/24)`; Figure 2 axis |
 
@@ -120,7 +123,7 @@ mod_h <- rxode2::rxode2(readModelDb("Koomen_2021_atrasentan_hf_edema"))
 typical <- data.frame(
   UACR = 821, RCFB6_UACR = -0.4, ALB = 39, AGE = 64.5, CRCL = 43,
   RACE_WHITE = 1, RACE_ASIAN = 0, RACE_HISPANIC = 0,
-  BNP = 47.5, T_DIAG_DIAB = 16.5, CONMED_DIURETIC = 1
+  B_TYPE_NATRIURETIC_PEPTIDE = 47.5, T_DIAG_DIAB = 16.5, CONMED_DIURETIC = 1
 )
 
 hr_at <- function(mod, auc, times) {
@@ -199,7 +202,7 @@ gamma_k <- 2.14 * exp(0.48 * pmax(-cf_events$RCFB6_UACR, -2))
 cf_k <- log(1 + (380.51e-6 * cf_events$time)^gamma_k) * exp(cov_k) *
   (1 - cf_events$AUC_ATRASENTAN / (cf_events$AUC_ATRASENTAN + 128.49))
 
-cov_h <- with(typical, 0.10 * BNP / 51 - 0.44 * CRCL / 40 - 0.54 * RACE_ASIAN - 0.39 * RACE_HISPANIC + 0.17 * T_DIAG_DIAB / 15 - 1.03 * CONMED_DIURETIC)
+cov_h <- with(typical, 0.10 * B_TYPE_NATRIURETIC_PEPTIDE / 51 - 0.44 * CRCL / 40 - 0.54 * RACE_ASIAN - 0.39 * RACE_HISPANIC + 0.17 * T_DIAG_DIAB / 15 - 1.03 * (1 - CONMED_DIURETIC))
 tmed_h <- 3880 * (1 - cf_events$AUC_ATRASENTAN / (cf_events$AUC_ATRASENTAN + 174))
 cf_h <- -log(1 - pnorm(log(cf_events$time / tmed_h) / 1.89)) * exp(cov_h)
 
@@ -296,7 +299,7 @@ covs <- data.frame(
   RACE_WHITE = as.integer(race == "White"),
   RACE_ASIAN = as.integer(race == "Asian"),
   RACE_HISPANIC = rbinom(n_arm, 1, 0.225),
-  BNP = pmin(exp(rnorm(n_arm, log(47.5), iqr_sd(25.5, 87))), 300),
+  B_TYPE_NATRIURETIC_PEPTIDE = pmin(exp(rnorm(n_arm, log(47.5), iqr_sd(25.5, 87))), 300),
   T_DIAG_DIAB = draw_norm(n_arm, 16.55, 8.95, 0.5, 50),
   CONMED_DIURETIC = rbinom(n_arm, 1, 0.835)
 )
@@ -326,10 +329,12 @@ incidence <- function(mod, ev, label) {
 inc <- bind_rows(
   incidence(mod_k, cohort_events, "Kidney composite"),
   incidence(mod_h, cohort_events, "Heart failure or edema"),
+  # Flipping the column in the data makes the packaged model apply the -1.03
+  # term to diuretic users, which is the literal reading of the control stream.
   incidence(
     mod_h,
     mutate(cohort_events, CONMED_DIURETIC = 1 - CONMED_DIURETIC),
-    "Heart failure or edema, diuretic indicator inverted"
+    "Heart failure or edema, literal diuretic coding (not used)"
   )
 )
 ```
@@ -373,13 +378,13 @@ close to the observed Kaplan-Meier curves of Figure 2 and about 40% above the
 predicted curves. The kidney hazard scales with UACR^1.14, so this level of
 agreement is what the assumed UACR distribution allows; the treatment
 difference (hazard ratio 0.76 at the geometric-mean AUC) does not depend on
-it. Read literally, the
-heart-failure model predicts about half the Figure 2 incidence in both arms:
-83.5% of patients are on a diuretic and the published coefficient lowers their
-hazard by a factor of exp(-1.03) = 0.36. If the control-stream diuretic column
-was instead coded 1 for patients not on a diuretic, the same model reproduces
-Figure 2 (third panel). The paper does not state the coding; the packaged model
-keeps the literal reading (see Assumptions and deviations).
+it. The heart-failure model, with the diuretic term applied to patients not
+on a diuretic, gives about 19% (placebo) and 22% (atrasentan), matching both
+the predicted and the observed curves of Figure 2. The third panel shows the
+literal reading of the control stream, in which the -1.03 term lowers the
+hazard of the 83.5% of patients on a diuretic by a factor of exp(-1.03) = 0.36:
+it predicts about half the Figure 2 incidence in both arms (see Assumptions
+and deviations).
 
 ```{r figure2-assert}
 inc_at <- function(o, a) {
@@ -399,9 +404,16 @@ stopifnot(
   # The drug effect is in the right direction in both models.
   inc_at("Kidney composite", "Atrasentan") < inc_at("Kidney composite", "Placebo"),
   inc_at("Heart failure or edema", "Atrasentan") > inc_at("Heart failure or edema", "Placebo"),
-  # Heart failure, literal diuretic coding: about half of Figure 2.
-  inc_at("Heart failure or edema", "Placebo") > 4,
-  inc_at("Heart failure or edema", "Placebo") < 14
+  # Heart failure: Figure 2 predicted about 18% (placebo) and 23%
+  # (atrasentan) at 1200 days; same factor-of-1.6 envelope as the kidney.
+  inc_at("Heart failure or edema", "Placebo") / 18 > 1 / 1.6,
+  inc_at("Heart failure or edema", "Placebo") / 18 < 1.6,
+  inc_at("Heart failure or edema", "Atrasentan") / 23 > 1 / 1.6,
+  inc_at("Heart failure or edema", "Atrasentan") / 23 < 1.6,
+  # The literal diuretic coding lands well below Figure 2: the ratio of the
+  # two readings is set by exp(1.03) and the 83.5% diuretic prevalence.
+  inc_at("Heart failure or edema, literal diuretic coding (not used)", "Placebo") <
+    0.7 * inc_at("Heart failure or edema", "Placebo")
 )
 ```
 
@@ -418,10 +430,17 @@ place of the NCA comparison.
 * **Diuretic coding in the heart-failure model.** The control stream writes
   `COVDIU = DIUR*THETA(9)` and Table 2 labels the -1.03 estimate 'Diuretic
   comedication', but the data coding of `DIUR` is not published. The packaged
-  model reads it literally (`CONMED_DIURETIC = 1` on a diuretic). With a
-  cohort built from Table 1, that reading predicts about half the incidence of
-  Figure 2, and the inverted coding (1 = no diuretic) reproduces it; see the
-  Figure 2 section. The hazard ratio of atrasentan is unaffected by the choice.
+  model takes `DIUR` as 1 for patients NOT on a diuretic: the covariate column
+  keeps the usual meaning (`CONMED_DIURETIC = 1` on a diuretic) and the model
+  applies -1.03 to `1 - CONMED_DIURETIC`, so diuretic users carry 2.8 times
+  the hazard of non-users. The maintainers chose this reading because it
+  reproduces both the predicted and the observed cumulative incidence of
+  Figure 2 in both arms, whereas the literal reading (`DIUR` = 1 on a
+  diuretic) predicts about half of it; with 83.5% of patients on a diuretic no
+  other covariate can move the incidence two-fold. A diuretic is also a marker
+  of a patient prone to volume overload, so a higher hazard among users is
+  clinically plausible. The hazard ratio of atrasentan is the same under both
+  readings.
 * **Direction of the UACR change.** Table 2 and the control stream use the
   percent REDUCTION during enrichment (`URUACPRC`), which is positive for a
   decrease; the canonical `RCFB6_UACR` is the relative change, negative for a

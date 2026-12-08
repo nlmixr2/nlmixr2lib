@@ -1,5 +1,5 @@
 Koomen_2021_atrasentan_hf_edema <- function() {
-  description <- "Parametric log-normal time-to-event exposure-response model for the HEART FAILURE OR EDEMA COMPOSITE OUTCOME (first hospitalisation for heart failure or moderate-to-severe peripheral edema) in adults with type 2 diabetes and chronic kidney disease randomised to atrasentan 0.75 mg/day or placebo after a 6-week open-label atrasentan enrichment period (Koomen 2021, phase III SONAR trial, n = 3668). The hazard is the log-normal hazard f(t) / (1 - F(t)) with log-time SD sdlogt and median tmed (days), multiplied by exp(covariates) for baseline BNP, eGFR, Asian race, Hispanic or Latino ethnicity, duration of diabetes and diuretic comedication. Atrasentan shortens the median by the Emax fraction AUC / (AUC + AUC50), which raises the hazard over the trial horizon (hazard ratio about 1.12-1.17 at the SONAR geometric-mean AUC of 41.4 ng*h/mL). No PK layer: the individual steady-state atrasentan AUC is a time-fixed data column (0 for placebo). Outputs `hazard` (events per day), `cumhaz` and `sur` (event-free probability). Sister model: Koomen_2021_atrasentan_kidney."
+  description <- "Parametric log-normal time-to-event exposure-response model for the HEART FAILURE OR EDEMA COMPOSITE OUTCOME (first hospitalisation for heart failure or moderate-to-severe peripheral edema) in adults with type 2 diabetes and chronic kidney disease randomised to atrasentan 0.75 mg/day or placebo after a 6-week open-label atrasentan enrichment period (Koomen 2021, phase III SONAR trial, n = 3668). The hazard is the log-normal hazard f(t) / (1 - F(t)) with log-time SD sdlogt and median tmed (days), multiplied by exp(covariates) for baseline B-type natriuretic peptide, eGFR, Asian race, Hispanic or Latino ethnicity, duration of diabetes and the absence of diuretic comedication (the control-stream diuretic flag is read as 1 for patients NOT on a diuretic, the coding that reproduces the published Figure 2 incidence). Atrasentan shortens the median by the Emax fraction AUC / (AUC + AUC50), which raises the hazard over the trial horizon (hazard ratio about 1.12-1.17 at the SONAR geometric-mean AUC of 41.4 ng*h/mL). No PK layer: the individual steady-state atrasentan AUC is a time-fixed data column (0 for placebo). Outputs `hazard` (events per day), `cumhaz` and `sur` (event-free probability). Sister model: Koomen_2021_atrasentan_kidney."
   reference <- paste(
     "Koomen JV, Stevens J, Bakris G, Correa-Rotter R, Hou FF, Kitzman DW,",
     "Kohan DE, Makino H, McMurray JJV, Parving HH, Perkovic V, Tobe SW,",
@@ -38,12 +38,12 @@ Koomen_2021_atrasentan_hf_edema <- function() {
       notes = "Required input, time-fixed per subject; 0 for placebo (the control stream sets the drug effect to 0 for the placebo group). Derived in Koomen 2021 from a population PK model as the 0.75 mg daily dose divided by the individual clearance; atrasentan patients without evaluable concentrations were given the geometric mean, 41.4 ng*h/mL. SONAR geometric mean 41.4 ng*h/mL, 2.5th-97.5th percentile 14.2-139.9 (Koomen 2021 Results).",
       source_name = "AUC"
     ),
-    BNP = list(
+    B_TYPE_NATRIURETIC_PEPTIDE = list(
       description = "Baseline B-type natriuretic peptide at the start of the double-blind period",
       units = "pg/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters as theta * BNP / 51 in the log hazard (missing imputed with 51 pg/mL in the control stream). Table 1 median 47-48 pg/mL, IQR about 25-87; SONAR excluded BNP > 200 pg/mL at screening.",
+      notes = "Enters as theta * B_TYPE_NATRIURETIC_PEPTIDE / 51 in the log hazard (missing imputed with 51 pg/mL in the control stream). Table 1 median 47-48 pg/mL, IQR about 25-87; SONAR excluded BNP > 200 pg/mL at screening.",
       source_name = "BBNP"
     ),
     CRCL = list(
@@ -83,7 +83,7 @@ Koomen_2021_atrasentan_hf_edema <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Control stream COVDIU = DIUR*THETA(9); Table 2 row 'Diuretic comedication' = -1.03. Encoded as published, with the control-stream DIUR taken as 1 for patients on a diuretic. 83.5% of SONAR patients were on a diuretic (Table 1). The data coding of DIUR is not stated in the paper; see the vignette's Assumptions and deviations section for the effect of this choice on the predicted placebo incidence.",
+      notes = "Canonical coding: 1 = on a diuretic. Control stream COVDIU = DIUR*THETA(9); Table 2 row 'Diuretic comedication' = -1.03. The data coding of DIUR is not stated in the paper. The model reads DIUR as 1 for patients NOT on a diuretic, so the -1.03 term applies to (1 - CONMED_DIURETIC) and diuretic users carry exp(1.03) = 2.8 times the hazard of non-users. This reading reproduces the predicted and observed cumulative incidence in Figure 2 for both arms; the literal reading (DIUR = 1 on a diuretic) predicts about half of it. The atrasentan hazard ratio is the same under both readings. 83.5% of SONAR patients were on a diuretic (Table 1). See the vignette's Assumptions and deviations section.",
       source_name = "DIUR"
     )
   )
@@ -107,15 +107,15 @@ Koomen_2021_atrasentan_hf_edema <- function() {
     # Table 2 labels THETA(1) 'Baseline hazard' and THETA(2) 'Shape
     # parameter'; in the control stream THETA(1) is the SD of log time and
     # THETA(2) * 1000 is the median time in days of the log-normal hazard.
-    sdlogt <- 1.89; label("Scale sigma of the log-normal event-time distribution (SD of log time)") # Table 2 Baseline hazard = 1.89 (RSE 4.64%); control stream BASE = THETA(1)
+    sdlogt <- 1.89; label("Scale sigma of the log-normal event-time distribution, the SD of log time (unitless)") # Table 2 Baseline hazard = 1.89 (RSE 4.64%); control stream BASE = THETA(1)
     ltmed <- log(3880); label("Median event time of the log-normal distribution without atrasentan (day)") # Table 2 Shape parameter = 3.88 (RSE 27.10%); control stream ALPHA = THETA(2)*1000
     lauc50 <- log(174.00); label("Atrasentan AUC giving half the maximal shortening of the median time (ng*h/mL)") # Table 2 AUC50 = 174.00 ng.h/mL (RSE 50.62%)
-    e_bnp_haz <- 0.10; label("Coefficient of BNP / 51 pg/mL in the log hazard (unitless)") # Table 2 BNP = 0.10 (RSE 22.65%)
+    e_b_type_natriuretic_peptide_haz <- 0.10; label("Coefficient of B-type natriuretic peptide / 51 pg/mL in the log hazard (unitless)") # Table 2 BNP = 0.10 (RSE 22.65%)
     e_crcl_haz <- -0.44; label("Coefficient of eGFR / 40 mL/min/1.73 m^2 in the log hazard (unitless)") # Table 2 eGFR = -0.44 (RSE 29.60%)
     e_race_asian_haz <- -0.54; label("Additive effect of Asian race on the log hazard (unitless)") # Table 2 Asians = -0.54 (RSE 19.98%)
     e_race_hispanic_haz <- -0.39; label("Additive effect of Hispanic or Latino ethnicity on the log hazard (unitless)") # Table 2 Ethnicity (Hispanic / Latino) = -0.39 (RSE 29.45%)
     e_t_diag_diab_haz <- 0.17; label("Coefficient of diabetes duration / 15 years in the log hazard (unitless)") # Table 2 Duration of diabetes = 0.17 (RSE 38.74%)
-    e_conmed_diuretic_haz <- -1.03; label("Additive effect of diuretic comedication on the log hazard (unitless)") # Table 2 Diuretic comedication = -1.03 (RSE 17.72%)
+    e_conmed_diuretic_haz <- -1.03; label("Additive effect on the log hazard of NOT taking a diuretic (control-stream DIUR = 1 - CONMED_DIURETIC) (unitless)") # Table 2 Diuretic comedication = -1.03 (RSE 17.72%)
     # The control stream carries ETA(1) on THETA(1) with '$OMEGA 0.0 FIX', so
     # there is no between-subject variability and no residual error.
   })
@@ -129,9 +129,11 @@ Koomen_2021_atrasentan_hf_edema <- function() {
     tmed <- exp(ltmed) * (1 - drug)
 
     # Control stream COV: uncentred covariate terms summed in the exponent.
-    lcov <- e_bnp_haz * BNP / 51 + e_crcl_haz * CRCL / 40 + e_race_asian_haz * RACE_ASIAN +
+    # DIUR is read as 1 for patients not on a diuretic (1 - CONMED_DIURETIC);
+    # see covariateData$CONMED_DIURETIC$notes.
+    lcov <- e_b_type_natriuretic_peptide_haz * B_TYPE_NATRIURETIC_PEPTIDE / 51 + e_crcl_haz * CRCL / 40 + e_race_asian_haz * RACE_ASIAN +
       e_race_hispanic_haz * RACE_HISPANIC + e_t_diag_diab_haz * T_DIAG_DIAB / 15 +
-      e_conmed_diuretic_haz * CONMED_DIURETIC
+      e_conmed_diuretic_haz * (1 - CONMED_DIURETIC)
 
     # Control stream $DES: log-normal hazard PDF / (1 - PHI(NUM/BASE)) with
     # NUM = LOG(T/ALPHA), zero at t <= 0.

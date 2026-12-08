@@ -47,7 +47,7 @@ Koomen_2021_atrasentan_kidney <- function() {
     ),
     RCFB6_UACR = list(
       description = "Relative change in UACR from baseline over the 6-week open-label atrasentan enrichment period (negative = reduction)",
-      units = "(fraction of baseline)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "The control stream uses URUACPRC, the percent REDUCTION (positive for a decrease), so URUACPRC = -100 * RCFB6_UACR; reductions raise the log-logistic shape gamma and lower the hazard over the trial horizon. Floored at URUACPRC = -200% (RCFB6_UACR = 2) as in the control stream. Responders (72%) were defined by a reduction of at least 30% (RCFB6_UACR <= -0.30).",
@@ -116,7 +116,7 @@ Koomen_2021_atrasentan_kidney <- function() {
     lgamma <- log(2.14); label("Shape parameter gamma of the log-logistic hazard (unitless)") # Table 2 Shape parameter = 2.14 (RSE 4.43%)
     imax <- fixed(1); label("Maximum fractional reduction of the hazard by atrasentan (fraction)") # Supplementary control stream THETA(10) '1.0 FIX ;10. Emax'
     lauc50 <- log(128.49); label("Atrasentan AUC giving half the maximal hazard reduction (ng*h/mL)") # Table 2 AUC50 = 128.49 ng.h/mL (RSE 44.50%)
-    e_uacr_haz <- 1.14; label("Coefficient of log baseline UACR in the log hazard (per log mg/g)") # Table 2 log UACR = 1.14 (RSE 6.10%)
+    e_uacr_haz <- 1.14; label("Coefficient of log baseline UACR, UACR in mg/g, in the log hazard (unitless)") # Table 2 log UACR = 1.14 (RSE 6.10%)
     e_alb_haz <- -2.40; label("Coefficient of serum albumin / 40 g/L in the log hazard (unitless)") # Table 2 Serum albumin = -2.40 (RSE 24.19%)
     e_age_haz <- -2.35; label("Coefficient of age / 65 years in the log hazard (unitless)") # Table 2 Age = -2.35 (RSE 16.52%)
     e_crcl_haz <- -2.28; label("Coefficient of eGFR / 40 mL/min/1.73 m^2 in the log hazard (unitless)") # Table 2 eGFR = -2.28 (RSE 10.71%)
