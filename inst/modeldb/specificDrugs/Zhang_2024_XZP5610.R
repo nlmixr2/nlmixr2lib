@@ -67,7 +67,7 @@ Zhang_2024_XZP5610 <- function() {
     # mean(17.1, 45.3, 63.0) = 41.8 L.
 
     lfdepot <- fixed(log(0.574))
-    label("Oral bioavailability (F)")
+    label("Oral bioavailability; F (fraction)")
     # Section 2.4: "the predicted human oral bioavailability was 57.4%
     # (range: 14.7-57.4%)"; Table 5 footnote: "F: the average value from PK study of
     # beagle dog, which is 57.4%". Mean of the six dog oral F values in Table 2 =

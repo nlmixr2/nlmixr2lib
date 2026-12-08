@@ -50,7 +50,7 @@ Chen_2016_ritonavir <- function() {
     ),
     OCC = list(
       description = "Study-visit (occasion) index for the interoccasion random effects on ka, fu and relative bioavailability",
-      units = "(index)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
       notes = paste(
@@ -61,7 +61,8 @@ Chen_2016_ritonavir <- function() {
         "a $OMEGA BLOCK(1) followed by three BLOCK(1) SAME. Decomposed",
         "into oc1..oc4 inside model(); OCC = 0 (or any value outside",
         "1..4) gives the occasion-free typical value.",
-        sep = " "
+        sep = " ",
+        "Units: index."
       ),
       source_name = "OCC"
     )

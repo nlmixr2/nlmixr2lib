@@ -81,13 +81,13 @@ Kata_2025_ganciclovir_maturation <- function() {
     # the estimates and 95% CIs; the Table 2 footnote marks theta1 and
     # theta2 as mL/min/1.73m^2 (footnote a) and theta4 as days (footnote b).
     lcl_pna0 <- log(8.80)
-    label("Clearance intercept at postnatal age 0, theta1 (mL/min/1.73m^2)")  # Kata 2025 Table 2: theta1 = 8.80 (95% CI 8.26-9.34); prose "theta1 is the intercept of this curve, which corresponds to the GCV clearance at PNA 0"
+    label("Clearance intercept at postnatal age 0, theta1; for a 1.73 m^2 reference (mL/min)")  # Kata 2025 Table 2: theta1 = 8.80 (95% CI 8.26-9.34); prose "theta1 is the intercept of this curve, which corresponds to the GCV clearance at PNA 0"
     lcl_matspan <- log(222)
-    label("Absolute clearance gained between birth and full maturation, theta2 (mL/min/1.73m^2)")  # Kata 2025 Table 2: theta2 = 222 (95% CI 169-274); Table 2 footnote calls it the scaling factor
+    label("Absolute clearance gained between birth and full maturation, theta2; for a 1.73 m^2 reference (mL/min)")  # Kata 2025 Table 2: theta2 = 222 (95% CI 169-274); Table 2 footnote calls it the scaling factor
     lhill <- log(2.79)
     label("Hill coefficient on postnatal age in the maturation function, theta3 (unitless)")  # Kata 2025 Table 2: theta3 = 2.79 (95% CI 2.43-3.15); prose "theta3 (Hill coefficient) describes the slope of maturation"
     lpna50 <- log(95.8)
-    label("Postnatal age at half of the clearance maturation span, theta4 (days)")  # Kata 2025 Table 2: theta4 = 95.8 (95% CI 79.5-112); prose "theta4 describes the maturation half-time"; Results "the age at 50% maturity of GCV CL, was 95.8 (days)"
+    label("Postnatal age at half of the clearance maturation span, theta4 (day)")  # Kata 2025 Table 2: theta4 = 95.8 (95% CI 79.5-112); prose "theta4 describes the maturation half-time"; Results "the age at 50% maturity of GCV CL, was 95.8 (days)"
 
     # ---- Residual error ----
     # Kata 2025 Methods, Maturation analysis: "The variability was modeled

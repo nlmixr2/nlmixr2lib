@@ -52,10 +52,10 @@ Kunisawa_2014_olprinone <- function() {
     lvp <- log(19.250); label("Peripheral volume of distribution Vp at 70 kg (L)")            # Table 3: V2 = 275 mL/kg = 275 * 70 / 1000 = 19.250 L at 70 kg (95% CI 255-295 mL/kg)
 
     # Body-weight scaling exponents - fixed at 1 because the source paper reports parameters per-kg (linear scaling), not estimated allometric exponents
-    e_wt_cl <- fixed(1); label("Body-weight scaling exponent on CL (linear normalization)")   # Methods: 'all pharmacokinetic parameters ... were adjusted for body weight' (linear, per-kg reporting in Table 3)
-    e_wt_vc <- fixed(1); label("Body-weight scaling exponent on Vc (linear normalization)")   # Methods: linear body-weight normalization (Table 3 reports V1 in mL/kg)
-    e_wt_q  <- fixed(1); label("Body-weight scaling exponent on Q (linear normalization)")    # Methods: linear body-weight normalization (Table 3 reports Q in mL/min/kg)
-    e_wt_vp <- fixed(1); label("Body-weight scaling exponent on Vp (linear normalization)")   # Methods: linear body-weight normalization (Table 3 reports V2 in mL/kg)
+    e_wt_cl <- fixed(1); label("Body-weight scaling exponent on CL; linear normalization (unitless)")   # Methods: 'all pharmacokinetic parameters ... were adjusted for body weight' (linear, per-kg reporting in Table 3)
+    e_wt_vc <- fixed(1); label("Body-weight scaling exponent on Vc; linear normalization (unitless)")   # Methods: linear body-weight normalization (Table 3 reports V1 in mL/kg)
+    e_wt_q  <- fixed(1); label("Body-weight scaling exponent on Q; linear normalization (unitless)")    # Methods: linear body-weight normalization (Table 3 reports Q in mL/min/kg)
+    e_wt_vp <- fixed(1); label("Body-weight scaling exponent on Vp; linear normalization (unitless)")   # Methods: linear body-weight normalization (Table 3 reports V2 in mL/kg)
 
     # IIV - only on CL per Table 3 base/final model selection (single eta retained)
     # Reported as variance omega^2 = 0.0153 on the internal (log) scale; back-transformed CV = 12.4%

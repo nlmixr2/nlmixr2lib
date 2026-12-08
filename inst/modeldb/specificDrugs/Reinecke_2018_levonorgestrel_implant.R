@@ -101,7 +101,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     # dimensionless.
     # ------------------------------------------------------------------
     lc12 <- log(1320)    ; label("Zero-order release rate IC12 (ng/h)")                          # Table S2, final implant model, IC12 = 1320 (1260-1380) ng/h
-    lc13 <- log(0.0246)  ; label("Second release process coefficient IC13 (dimensionless)")      # Table S2, final implant model, IC13 = 0.0246 (0.0145-0.0347)
+    lc13 <- log(0.0246)  ; label("Second release process coefficient IC13 (unitless)")      # Table S2, final implant model, IC13 = 0.0246 (0.0145-0.0347)
     lt1  <- log(3640)    ; label("Time parameter IT1 for the drop in release process 2 (h)")     # Table S2, final implant model, IT1 = 3640 (1990-5290)
 
     # Absolute bioavailability on the logit scale: TF = 0.664 gives
@@ -109,7 +109,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     # Discussion notes this is lower than expected and may be biased by the
     # residual-content and concentration data coming from different
     # subjects.
-    logitfdepot <- 0.664 ; label("Logit-transformed absolute bioavailability of the implant reservoir (logit units)")  # Table S2, final implant model, F_Implant = 0.664 (0.521-0.807), i.e. 0.660 (0.627-0.691)
+    logitfdepot <- 0.664 ; label("Logit-transformed absolute bioavailability of the implant reservoir (unitless)")  # Table S2, final implant model, F_Implant = 0.664 (0.521-0.807), i.e. 0.660 (0.627-0.691)
 
     # ------------------------------------------------------------------
     # Everything below is fixed to the final comprehensive model
@@ -125,8 +125,8 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     ltau        <- fixed(log(13.7))    ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")   # Table S2, final comprehensive model, tau = 13.7; fixed here (footnote i)
     lri         <- fixed(log(0.232))   ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232; fixed here (footnote i)
 
-    e_wt_cl         <- fixed( 0.823)   ; label("Body-weight power exponent on clearance, (WT/66)^e_wt_cl")                 # Table S2, final implant model, C_WGHT,CL = 0.823, fixed to the comprehensive value (footnote g)
-    e_wt_rbase_shbg <- fixed(-0.950)   ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^e_wt_rbase_shbg") # Table S2, final implant model, C_WGHT,SBL = -0.950, fixed to the comprehensive value (footnote g)
+    e_wt_cl         <- fixed( 0.823)   ; label("Body-weight power exponent on clearance, (WT/66)^e_wt_cl (unitless)")                 # Table S2, final implant model, C_WGHT,CL = 0.823, fixed to the comprehensive value (footnote g)
+    e_wt_rbase_shbg <- fixed(-0.950)   ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^e_wt_rbase_shbg (unitless)") # Table S2, final implant model, C_WGHT,SBL = -0.950, fixed to the comprehensive value (footnote g)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Only clearance carries IIV here: the

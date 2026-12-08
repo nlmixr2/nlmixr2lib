@@ -49,10 +49,10 @@ Li_2019_abatacept <- function() {
     ),
     SWOL_28JOINT = list(
       description = "Baseline swollen joint count (28-joint scale)",
-      units = "count (0-28)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference 16. Applied as ((SWOL_28JOINT + 1)/(16 + 1))^0.0965 on CL to avoid the zero-count edge case per the Li 2019 final-model covariate equation. Not clinically relevant per Li 2019.",
+      notes = "Reference 16. Applied as ((SWOL_28JOINT + 1)/(16 + 1))^0.0965 on CL to avoid the zero-count edge case per the Li 2019 final-model covariate equation. Not clinically relevant per Li 2019. Units: 0-28.",
       source_name = "SWOL"
     ),
     SEXF = list(
@@ -96,10 +96,10 @@ Li_2019_abatacept <- function() {
     # Structural PK parameters - Li 2019 Table 1A final-model estimates. Paper
     # reports CL, Q in L/h and KA in 1/h; values below convert to per-day
     # (x 24) to match the nlmixr2lib convention of time in days.
-    lcl         <- log(0.0204 * 24);    label("Clearance CL (L/day) at reference covariates")                  # Li 2019 Table 1A: CL_TV,ref = 0.0204 L/h
-    lvc         <- log(3.27);           label("Central volume VC (L) at reference covariates")                 # Li 2019 Table 1A: VC_TV,ref = 3.27 L
+    lcl         <- log(0.0204 * 24);    label("Clearance CL at reference covariates (L/day)")                  # Li 2019 Table 1A: CL_TV,ref = 0.0204 L/h
+    lvc         <- log(3.27);           label("Central volume VC at reference covariates (L)")                 # Li 2019 Table 1A: VC_TV,ref = 3.27 L
     lq          <- log(0.0265 * 24);    label("Inter-compartmental clearance Q (L/day)")                       # Li 2019 Table 1A: Q_TV,ref = 0.0265 L/h
-    lvp         <- log(4.26);           label("Peripheral volume VP (L) at reference covariates")              # Li 2019 Table 1A: VP_TV,ref = 4.26 L
+    lvp         <- log(4.26);           label("Peripheral volume VP at reference covariates (L)")              # Li 2019 Table 1A: VP_TV,ref = 4.26 L
     lka         <- log(0.00305 * 24);   label("Typical absorption rate KA_TV (1/day)")                         # Li 2019 Table 1A: KA_TV = 0.00305 1/h
     logitfdepot <- 1.42;                label("Logit-scale typical SC bioavailability F_TV,ref (unitless)")     # Li 2019 Table 1A: F_TV,ref = 1.42 (logit scale); F_abs = 1/(1+exp(-1.42)) ~= 0.805
 
@@ -115,7 +115,7 @@ Li_2019_abatacept <- function() {
     e_alb_cl   <- -0.687;  label("Power exponent of (ALB/4.0 g/dL) on CL (unitless)")                          # Li 2019 Table 1B: CL~ALB = -0.687 (reference 4.0 g/dL; paper typo 'mg/dL')
     e_crcl_cl  <-  0.162;  label("Power exponent of (CRCL/90 mL/min/1.73m^2) on CL (unitless)")                # Li 2019 Table 1B: CL~cGFR = 0.162
     e_swol_cl  <-  0.0965; label("Power exponent of ((SWOL_28JOINT+1)/(16+1)) on CL (unitless)")               # Li 2019 Table 1B: CL~SWOL = 0.0965
-    e_sexf_cl  <- -0.0722; label("Exponential coefficient on CL for female sex (SEXF=1; unitless)")             # Li 2019 Table 1B: CL~SEX = -0.0722
+    e_sexf_cl  <- -0.0722; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")             # Li 2019 Table 1B: CL~SEX = -0.0722
     e_nsaid_cl <-  0.0640; label("Exponential coefficient on CL for concomitant NSAID use (unitless)")          # Li 2019 Table 1B: CL~NSAID = 0.0640
     e_form_f   <- -1.16;   label("Additive coefficient on logit-F for SC phase-2 formulation (unitless)")       # Li 2019 Table 1B: F~FORM = -1.16
 
@@ -137,7 +137,7 @@ Li_2019_abatacept <- function() {
 
     # Residual error - Li 2019 Table 1A combined proportional + additive.
     propSd <- 0.215; label("Proportional residual error (fraction)")                     # Li 2019 Table 1A: theta_PROP = 0.215
-    addSd  <- 0.341; label("Additive residual error (mg/L = ug/mL)")                     # Li 2019 Table 1A: theta_ADD = 0.341 ug/mL
+    addSd  <- 0.341; label("Additive residual error (mg/L)")                     # Li 2019 Table 1A: theta_ADD = 0.341 ug/mL
   })
 
   model({

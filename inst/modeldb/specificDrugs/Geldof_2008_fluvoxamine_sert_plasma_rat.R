@@ -157,7 +157,7 @@ Geldof_2008_fluvoxamine_sert_plasma_rat <- function() {
     # related directly to Cc with no effect compartment (Discussion p1376).
     # Bmax is expressed in percent occupancy; EC50 in ng/mL.
     # ------------------------------------------------------------------
-    lemax <- log(94.5); label("Maximum SERT occupancy Bmax (% of control [3H]citalopram labelling)")  # Geldof 2008 BJP Table 3, Plasma column: Bmax = 94.5 % (CV 1.1%)
+    lemax <- log(94.5); label("Maximum SERT occupancy Bmax; % of control [3H]citalopram labelling (%)")  # Geldof 2008 BJP Table 3, Plasma column: Bmax = 94.5 % (CV 1.1%)
     lec50 <- log(0.48); label("Plasma fluvoxamine concentration at half-maximal SERT occupancy EC50 (ng/mL)")  # Geldof 2008 BJP Table 3, Plasma column: EC50 = 0.48 ng/mL (CV 11.6%)
 
     # ------------------------------------------------------------------
@@ -174,7 +174,7 @@ Geldof_2008_fluvoxamine_sert_plasma_rat <- function() {
     # Table 3 reports the VARIANCE sigma^2 = 33.5; nlmixr2 takes the SD:
     #   sqrt(33.5) = 5.78792 -> 5.7879 percentage points.
     # ------------------------------------------------------------------
-    addSd <- 5.7879; label("Additive residual SD on SERT occupancy (percentage points)")  # Geldof 2008 BJP Table 3, Plasma column: sigma^2(eps1ij) = 33.5 (CV 27.2%); SD = sqrt(33.5) = 5.7879
+    addSd <- 5.7879; label("Additive residual SD on SERT occupancy; percentage points (%)")  # Geldof 2008 BJP Table 3, Plasma column: sigma^2(eps1ij) = 33.5 (CV 27.2%); SD = sqrt(33.5) = 5.7879
   })
 
   model({

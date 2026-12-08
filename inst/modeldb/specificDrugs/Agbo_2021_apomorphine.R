@@ -92,7 +92,7 @@ Agbo_2021_apomorphine <- function() {
 
   ini({
     # Apomorphine disposition (Table 3; typical values at WT = 69.3 kg, study != CTH-103)
-    lcl <- log(80.7); label("Apparent apomorphine clearance CL/F (L/h); k23 = CL/V2") # Table 3 'CL/F' = 80.7 L/h (RSE 25.0%)
+    lcl <- log(80.7); label("Apparent apomorphine clearance CL/F; k23 = CL/V2 (L/h)") # Table 3 'CL/F' = 80.7 L/h (RSE 25.0%)
     lvc <- log(438); label("Apparent apomorphine central volume V2/F at 69.3 kg (L)") # Table 3 'V2/F' = 438 L (RSE 8.39%)
     lk12 <- log(0.613); label("Distribution rate constant central -> peripheral k26 (1/h)") # Table 3 'k26' = 0.613 1/h (RSE 14.0%)
     lk21 <- log(0.00480); label("Distribution rate constant peripheral -> central k62 (1/h)") # Table 3 'k62' = 0.00480 1/h (RSE 15.9%)
@@ -109,9 +109,9 @@ Agbo_2021_apomorphine <- function() {
     lka_sulf <- log(0.205); label("Absorption rate constant of apomorphine sulfate from the gastrointestinal tract k53 (1/h)") # Table 3 'ka for apomorphine sulfate absorption from the gastrointestinal tract' = 0.205 1/h (RSE 87.9%)
 
     # Covariate effects (Table 3; Results 'Final model'; Methods Eqs. 4 and 5)
-    e_dose_fdepot <- -0.206; label("Power exponent of sublingual dose on F1 (unitless; reference 20 mg)") # Table 3 'Dose of sublingual apomorphine on F1' = -0.206 (RSE 165%)
-    e_slct_ka <- -0.194; label("Power exponent of contact time under the tongue on sublingual ka (unitless; reference 2 min)") # Table 3 'Contact time under the tongue for sublingual film on ka for sublingual administration' = -0.194 (RSE 61.5%)
-    e_wt_vc <- 1.53; label("Power exponent of body weight on V2/F (unitless; reference 69.3 kg)") # Table 3 'Body weight on V2/F' = 1.53 (RSE 24.8%)
+    e_dose_fdepot <- -0.206; label("Power exponent of sublingual dose on F1; reference 20 mg (unitless)") # Table 3 'Dose of sublingual apomorphine on F1' = -0.206 (RSE 165%)
+    e_slct_ka <- -0.194; label("Power exponent of contact time under the tongue on sublingual ka; reference 2 min (unitless)") # Table 3 'Contact time under the tongue for sublingual film on ka for sublingual administration' = -0.194 (RSE 61.5%)
+    e_wt_vc <- 1.53; label("Power exponent of body weight on V2/F; reference 69.3 kg (unitless)") # Table 3 'Body weight on V2/F' = 1.53 (RSE 24.8%)
     e_study_cth103_vc <- -0.555; label("Proportional shift in V2/F for study CTH-103 (unitless)") # Table 3 'Study CTH-103 on V2/F' = -0.555 (RSE 8.59%)
     e_sexf_vc_sulf <- -0.310; label("Proportional shift in V3/F for female sex (unitless)") # Table 3 'Female sex on V3/F' = -0.310 (RSE 21.4%)
 

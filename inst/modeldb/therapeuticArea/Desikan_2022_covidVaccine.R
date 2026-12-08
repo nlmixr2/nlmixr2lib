@@ -183,7 +183,7 @@ Desikan_2022_covidVaccine <- function() {
     # ================================================================
 
     # ---- Rate constants (day^-1 or s^-1 day^-1) ----
-    k_bind   <- fixed(0.0005)   ; label("Rate constant for antibody-antigen binding (s^-1 day^-1)")               # Table 1 row 'k'
+    k_bind   <- fixed(0.0005)   ; label("Rate constant for antibody-antigen binding (s^-1*day^-1)")               # Table 1 row 'k'
     d_ag     <- fixed(1)        ; label("First-order decay rate of free and bound antigen (day^-1)")             # Table 1 row 'd_Ag'
     d_ab     <- fixed(0.1)      ; label("First-order decay rate of antibody (day^-1)")                            # Table 1 row 'd_Ab'
     lambda_b <- fixed(1)        ; label("Maximum proliferation rate of B cells (day^-1)")                         # Table 1 row 'lambda' (shown as l in the table)
@@ -192,7 +192,7 @@ Desikan_2022_covidVaccine <- function() {
     d_b      <- fixed(log(2)/47); label("First-order decay rate of B cells (day^-1)")                             # Table 1 row 'd_B' = ln(2)/47 (47-day half-life; paper cites Cromer et al. 2021)
 
     # ---- Dimensionless mixing / structural fractions ----
-    f_b      <- fixed(0.075)    ; label("Fractional B-cell stimulation in secondary responses by non-homotypic antigen (dimensionless)") # Table 1 row 'f'
+    f_b      <- fixed(0.075)    ; label("Fractional B-cell stimulation in secondary responses by non-homotypic antigen (unitless)") # Table 1 row 'f'
 
     # ---- Epitope multiplicities (dimensionless) ----
     # Table 1 fixes m:n = 1:5. These multiplicities enter as (i) the
@@ -202,8 +202,8 @@ Desikan_2022_covidVaccine <- function() {
     # the coefficients that convert per-epitope-class antibody titres
     # to per-antigen titres in the observables (Ab_WU = m*Ac + n*Aw,
     # Ab_OM = m*Ac + n*Av).
-    m_conserved <- fixed(1)     ; label("Number of conserved-epitope classes per antigen (m in Table 1)") # Table 1 row 'm:n = 1:5'
-    n_unique    <- fixed(5)     ; label("Number of unique-epitope classes per antigen (n in Table 1)")    # Table 1 row 'm:n = 1:5'
+    m_conserved <- fixed(1)     ; label("Number of conserved-epitope classes per antigen; m in Table 1 (unitless)") # Table 1 row 'm:n = 1:5'
+    n_unique    <- fixed(5)     ; label("Number of unique-epitope classes per antigen; n in Table 1 (unitless)")    # Table 1 row 'm:n = 1:5'
   })
 
   model({

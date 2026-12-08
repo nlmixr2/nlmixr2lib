@@ -185,7 +185,7 @@ Wang_2025_aripiprazole_recurrence <- function() {
     # with 95% CI, and no variance components, so there is no IIV and no
     # residual error to encode and no observation endpoint is declared.
     # ==================================================================
-    e_ctrough_haz <- -0.00346; label("Log hazard ratio for recurrence of any mood episode per 1 ng/mL increase in aripiprazole Ctau (log scale)")  # Wang 2025 Results, 'Exposure-Response Model': coefficient for the effect of Ctau = -0.00346 (RSE 44%), HR 0.99655 (95% CI 0.9936-0.9995), P = .0230
+    e_ctrough_haz <- -0.00346; label("Log hazard ratio for recurrence of any mood episode per 1 ng/mL increase in aripiprazole Ctau (1/(ng/mL))")  # Wang 2025 Results, 'Exposure-Response Model': coefficient for the effect of Ctau = -0.00346 (RSE 44%), HR 0.99655 (95% CI 0.9936-0.9995), P = .0230
   })
 
   model({

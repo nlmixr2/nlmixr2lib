@@ -85,7 +85,7 @@ Menon_2025_tofacitinib_hb <- function() {
 
     # log(Y) = log(R) + theta_residual * eps (Methods): additive on the log
     # scale, which is rxode2's lnorm().
-    expSd <- 0.0381; label("Residual SD on the log scale (log g/dL)")  # Table 3, 'RV (CV)' = 3.81% (%RSE 2.11)
+    expSd <- 0.0381; label("Residual SD on the log scale; log g/dL (unitless)")  # Table 3, 'RV (CV)' = 3.81% (%RSE 2.11)
   })
 
   model({

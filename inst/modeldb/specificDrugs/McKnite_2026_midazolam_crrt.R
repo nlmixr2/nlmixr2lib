@@ -152,7 +152,7 @@ McKnite_2026_midazolam_crrt <- function() {
     # between-replicate variance is reported anywhere in the paper, the
     # supplement or the deposited project. Held at 0 rather than invented;
     # see the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported")
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)")
   })
 
   model({

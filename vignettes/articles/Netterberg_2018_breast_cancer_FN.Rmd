@@ -113,7 +113,8 @@ build_arm <- function(elev_il6, elev_crp, id_offset) {
     dplyr::mutate(
       amt = 0,
       evid = 0,
-      cmt = "Cc_il6",
+      cmt = "il6",
+      dvid = 1L,
       MIX_ELEV_IL6 = elev_il6,
       MIX_ELEV_CRP = elev_crp
     )
@@ -242,7 +243,7 @@ build_arm_tte <- function(elev_il6, elev_crp, neut, id_offset, label) {
   ids <- id_offset + 1L
   ev <- expand.grid(id = ids, time = times) |>
     dplyr::mutate(
-      amt = 0, evid = 0, cmt = "Cc_il6",
+      amt = 0, evid = 0, cmt = "il6", dvid = 1L,
       MIX_ELEV_IL6 = elev_il6,
       MIX_ELEV_CRP = elev_crp,
       NEUT = neut,

@@ -102,7 +102,7 @@ Brain_2008_ifosfamide <- function() {
     lvc      <- log(46);    label("Ifosfamide central volume of distribution V (L)")                                                # Brain 2008 Results, p.608
     lcl      <- log(3.44);  label("Initial (baseline, enzyme = 1) ifosfamide clearance CLINIT (L/h)")                              # Brain 2008 Results, p.608
     lec50    <- log(22);    label("Ifosfamide concentration at half-maximal autoinduction effect EC50 (umol/L)")                   # Brain 2008 Results, p.608
-    lmtt_ind <- log(62);    label("Mean transit time of the autoinduction enzyme pool MTT_ind (h); ktr_ind = 2 / MTT_ind")          # Brain 2008 Results, p.608
+    lmtt_ind <- log(62);    label("Mean transit time of the autoinduction enzyme pool MTT_ind; ktr_ind = 2 / MTT_ind (h)")          # Brain 2008 Results, p.608
 
     # =========================================================================
     # Metabolite PK parameters (Brain 2008 page 609 column 1 and Equation set
@@ -129,7 +129,7 @@ Brain_2008_ifosfamide <- function() {
     # single-state BMG model ktr_bmg = 2 / MTT_bmg.
     # =========================================================================
     lslope_bmg <- log(0.32);  label("Linear drug-effect slope SLOPEIF on BMG production, applied to Cif (mg/L) (L/mg)")            # Brain 2008 Results, p.609
-    lmtt_bmg   <- log(243);   label("BMG indirect-response mean transit time MTT_bmg (h); ktr_bmg = 2 / MTT_bmg")                   # Brain 2008 Results, p.609
+    lmtt_bmg   <- log(243);   label("BMG indirect-response mean transit time MTT_bmg; ktr_bmg = 2 / MTT_bmg (h)")                   # Brain 2008 Results, p.609
     lrbase_bmg <- log(0.05);  label("Baseline urinary beta-2-microglobulin concentration (mg/L)")                                   # Brain 2008 Results, p.609
 
     # =========================================================================
@@ -142,7 +142,7 @@ Brain_2008_ifosfamide <- function() {
     # multiplies Cif in umol/L directly.
     # =========================================================================
     lslope_anc <- log(0.014);   label("Linear drug-effect slope SLOPEIF on ANC proliferation rate (L/umol)")                        # Brain 2008 Results, p.609
-    lmtt_anc   <- log(150);     label("ANC chain mean transit time MTT_anc (h); ktr_anc = 6 / MTT_anc")                              # Brain 2008 Results, p.609
+    lmtt_anc   <- log(150);     label("ANC chain mean transit time MTT_anc; ktr_anc = 6 / MTT_anc (h)")                              # Brain 2008 Results, p.609
     lrbase_anc <- log(4490);    label("Baseline circulating ANC count CIRC0 (cells/mm^3)")                                          # Brain 2008 Results, p.609
     lgamma     <- log(0.16);    label("Friberg feedback exponent gamma on (CIRC0 / circ) (unitless)")                                # Brain 2008 Results, p.609
 
@@ -174,10 +174,10 @@ Brain_2008_ifosfamide <- function() {
     # residuals were reported as proportional plus additive components and
     # are encoded as add + prop on the linear scale.
     # =========================================================================
-    expSd          <- 0.22;   label("Log-normal residual SD on ifosfamide concentration Cc (log scale)")                            # Brain 2008 p.608
-    expSd_ohif     <- 0.71;   label("Log-normal residual SD on 4-hydroxy-ifosfamide concentration (log scale)")                     # Brain 2008 p.609
-    expSd_decloro3 <- 0.36;   label("Log-normal residual SD on 3-dechloroethyl-ifosfamide concentration (log scale)")               # Brain 2008 p.609
-    expSd_decloro2 <- 0.36;   label("Log-normal residual SD on 2-dechloroethyl-ifosfamide concentration (log scale)")               # Brain 2008 p.609
+    expSd          <- 0.22;   label("Log-normal residual SD on ifosfamide concentration Cc; log scale (unitless)")                            # Brain 2008 p.608
+    expSd_ohif     <- 0.71;   label("Log-normal residual SD on 4-hydroxy-ifosfamide concentration; log scale (unitless)")                     # Brain 2008 p.609
+    expSd_decloro3 <- 0.36;   label("Log-normal residual SD on 3-dechloroethyl-ifosfamide concentration; log scale (unitless)")               # Brain 2008 p.609
+    expSd_decloro2 <- 0.36;   label("Log-normal residual SD on 2-dechloroethyl-ifosfamide concentration; log scale (unitless)")               # Brain 2008 p.609
     propSd_bmg     <- 0.73;   label("Proportional residual SD on BMG (fraction)")                                                   # Brain 2008 p.609
     addSd_bmg      <- 0.02;   label("Additive residual SD on BMG (mg/L)")                                                           # Brain 2008 p.609
     propSd_anc     <- 0.34;   label("Proportional residual SD on ANC (fraction)")                                                   # Brain 2008 p.609

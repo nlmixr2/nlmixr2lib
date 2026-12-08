@@ -111,9 +111,15 @@ obs_times <- c(seq(0.1, 24, by = 0.25),
                seq(102, 504, by = 4))
 
 make_events <- function(dose_mg, n_subj, id_offset = 0L) {
-  rxode2::et(amt = dose_mg, cmt = "depot", time = 0,
-             id = id_offset + seq_len(n_subj)) |>
-    rxode2::et(obs_times, cmt = "Cblood")
+  ev <- rxode2::et(amt = dose_mg, cmt = "depot", time = 0,
+                   id = id_offset + seq_len(n_subj)) |>
+    rxode2::et(obs_times, cmt = "central") |>
+    as.data.frame()
+  # Observation rows sit on the central state; dvid = 1 picks Cblood, the
+  # first of the model's three endpoints. Every endpoint is returned as a
+  # column whatever the observation cmt.
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
+  ev
 }
 ```
 

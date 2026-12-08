@@ -132,7 +132,7 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
     koff_egf <- fixed(0.34); label("EGF-receptor dissociation rate constant koffL (1/min)") # Table 2: koffL = 0.34 1/min
     kint_target <- fixed(0.03); label("Free surface receptor internalisation rate constant kdegR, human (1/min)") # Table 2: kdegR = 0.03 1/min
     kint_egf <- fixed(0.03); label("EGF-receptor complex internalisation rate constant kdegRL (1/min)") # Table 2: kdegRL = 0.03 1/min
-    ksyn_target <- fixed(130); label("Receptor expression rate in normal cells ksynR,N (receptors/min per cell)") # Table 2: kR,N = 130 receptors/min per cell
+    ksyn_target <- fixed(130); label("Receptor expression rate in normal cells ksynR,N (receptors/min/cell)") # Table 2: kR,N = 130 receptors/min per cell
     krecy_target <- fixed(5.8e-2); label("Internalised free receptor recycling rate constant krecyRi, human (1/min)") # Table 2: krecyRi = 5.8e-2 1/min
     kdeg_target_int <- fixed(2.2e-3); label("Internalised free receptor degradation rate constant kdegRi (1/min)") # Table 2: kdegRi = 2.2e-3 1/min
     kint <- fixed(0.005); label("Drug-receptor complex internalisation rate constant kdegRC (1/h)") # Table 2: kdegRC = 0.005 1/h

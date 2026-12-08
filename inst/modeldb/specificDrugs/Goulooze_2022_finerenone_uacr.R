@@ -150,14 +150,14 @@ Goulooze_2022_finerenone_uacr <- function() {
     #   - centred linear form on the progression rate;
     #   - proportional (1 + theta * IND) form for the binary indicators.
     # -------------------------------------------------------------------------
-    e_uacr_rbase           <- 0.877;    label("Power exponent of (UACR / 850) on baseline UACR")                  # ESM Table S1: theta_UACR0,BSLUACR = 0.877 (RSE 0.546%)
-    e_crcl_rbase           <- -0.124;   label("Power exponent of (CRCL / 43) on baseline UACR")                   # ESM Table S1: theta_EGFREPI0,BSLUACR = -0.124 (RSE 11.4%)
-    e_hepimp_mod_rbase     <- 0.0943;   label("Proportional effect of Child-Pugh B on baseline UACR")             # ESM Table S1: theta_CHILDPUGH,BSLUACR = 0.0943 (RSE 17.4%)
-    e_crcl_prog            <- -0.00257; label("Linear effect of (CRCL - 43) on the progression rate (1/year per mL/min/1.73 m^2)")  # ESM Table S1: theta_EGFREPI0,PROG = -0.00257 (RSE 23.0%)
+    e_uacr_rbase           <- 0.877;    label("Power exponent of (UACR / 850) on baseline UACR (unitless)")                  # ESM Table S1: theta_UACR0,BSLUACR = 0.877 (RSE 0.546%)
+    e_crcl_rbase           <- -0.124;   label("Power exponent of (CRCL / 43) on baseline UACR (unitless)")                   # ESM Table S1: theta_EGFREPI0,BSLUACR = -0.124 (RSE 11.4%)
+    e_hepimp_mod_rbase     <- 0.0943;   label("Proportional effect of Child-Pugh B on baseline UACR (unitless)")             # ESM Table S1: theta_CHILDPUGH,BSLUACR = 0.0943 (RSE 17.4%)
+    e_crcl_prog            <- -0.00257; label("Linear effect of (CRCL - 43) on the progression rate (1/year/(mL/min/1.73 m^2))")  # ESM Table S1: theta_EGFREPI0,PROG = -0.00257 (RSE 23.0%)
     e_race_asian_prog      <- 0.0634;   label("Additive effect of Asian race on the progression rate (1/year)")   # ESM Table S1: theta_ASIAN,PROG = 0.0634 /year (RSE 25.8%)
-    e_age_eslope           <- 0.864;    label("Power exponent of (AGE / 63) on the drug-effect slope")            # ESM Table S1: theta_AGE,ESLOPE = 0.864 (RSE 19.4%)
-    e_race_japanese_eslope <- -0.261;   label("Proportional effect of Japanese race on the drug-effect slope")    # ESM Table S1: theta_JAPAN,ESLOPE = -0.261 (RSE 21.7%)
-    e_conmed_sglt2i_uacr   <- -0.212;   label("Effect of current SGLT2 inhibitor use on log UACR")                # ESM Table S1: theta_SGLT2i,UACR = -0.212 (RSE 13.7%)
+    e_age_eslope           <- 0.864;    label("Power exponent of (AGE / 63) on the drug-effect slope (unitless)")            # ESM Table S1: theta_AGE,ESLOPE = 0.864 (RSE 19.4%)
+    e_race_japanese_eslope <- -0.261;   label("Proportional effect of Japanese race on the drug-effect slope (unitless)")    # ESM Table S1: theta_JAPAN,ESLOPE = -0.261 (RSE 21.7%)
+    e_conmed_sglt2i_uacr   <- -0.212;   label("Effect of current SGLT2 inhibitor use on log UACR (unitless)")                # ESM Table S1: theta_SGLT2i,UACR = -0.212 (RSE 13.7%)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability
@@ -175,8 +175,8 @@ Goulooze_2022_finerenone_uacr <- function() {
     # BSL/ERROR = -0.000317 (RSE 406%), PROG/ERROR = -0.00894 (RSE 27.5%) and
     # ERROR/ESLOPE = -0.0254 (RSE 34.8%).
     # -------------------------------------------------------------------------
-    boxcox_prog   <- -0.545; label("Box-Cox shape parameter for the IIV on the progression rate")   # ESM Table S1: BOXCOX PROG = -0.545 (RSE 10.2%)
-    boxcox_eslope <- -0.955; label("Box-Cox shape parameter for the IIV on the drug-effect slope")  # ESM Table S1: BOXCOX ESLOPE = -0.955 (RSE 14.6%)
+    boxcox_prog   <- -0.545; label("Box-Cox shape parameter for the IIV on the progression rate (unitless)")   # ESM Table S1: BOXCOX PROG = -0.545 (RSE 10.2%)
+    boxcox_eslope <- -0.955; label("Box-Cox shape parameter for the IIV on the drug-effect slope (unitless)")  # ESM Table S1: BOXCOX ESLOPE = -0.955 (RSE 14.6%)
 
     etalrbase + etaprog + etaeslope ~ c(0.0166,
                                         -0.00315, 0.235,
@@ -202,7 +202,7 @@ Goulooze_2022_finerenone_uacr <- function() {
     # only the heteroscedasticity and the between-subject spread of the
     # residual are lost. See the vignette's Assumptions and deviations section.
     # -------------------------------------------------------------------------
-    expSd <- sqrt(0.141); label("Log-scale residual SD for UACR (log mg/g)")  # ESM Table S1: sigma^2 = 0.141 (RSE 1.53%), residual error additive on log-scale
+    expSd <- sqrt(0.141); label("Log-scale residual SD for UACR; log mg/g (unitless)")  # ESM Table S1: sigma^2 = 0.141 (RSE 1.53%), residual error additive on log-scale
   })
 
   model({

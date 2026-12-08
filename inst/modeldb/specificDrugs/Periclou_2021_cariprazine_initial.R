@@ -133,11 +133,11 @@ Periclou_2021_cariprazine_initial <- function() {
 
     # Residual error: not reported for the initial-dataset models.
     propSd <- fixed(0)
-    label("Proportional residual error on cariprazine (fraction; ZERO - not reported in source)") # not reported
+    label("Proportional residual error on cariprazine; ZERO - not reported in source (fraction)") # not reported
     propSd_dcar <- fixed(0)
-    label("Proportional residual error on DCAR (fraction; ZERO - not reported in source)") # not reported
+    label("Proportional residual error on DCAR; ZERO - not reported in source (fraction)") # not reported
     propSd_ddcar <- fixed(0)
-    label("Proportional residual error on DDCAR (fraction; ZERO - not reported in source)") # not reported
+    label("Proportional residual error on DDCAR; ZERO - not reported in source (fraction)") # not reported
   })
 
   model({

@@ -120,8 +120,8 @@ McCarthy_2016_artefenomel <- function() {
     etalec50 ~ 0.408 # Table 3 'EC50' IIV 0.408; Supplementary Table S6 'IIV (SE) = 0.408 (0.45)'
 
     # ---- Residual error: not reported anywhere in the paper or supplement --
-    propSd <- fixed(0) ; label("Proportional residual error on artefenomel concentration (fraction; not reported in the source)") # not reported in Table 2 or Supplementary Table S5
-    propSd_parasites <- fixed(0) ; label("Proportional residual error on parasitaemia (fraction; not reported in the source)") # not reported in Table 3 or Supplementary Table S6
+    propSd <- fixed(0) ; label("Proportional residual error on artefenomel concentration; not reported in the source (fraction)") # not reported in Table 2 or Supplementary Table S5
+    propSd_parasites <- fixed(0) ; label("Proportional residual error on parasitaemia; not reported in the source (fraction)") # not reported in Table 3 or Supplementary Table S6
   })
   model({
     # ---- Individual PK parameters ----------------------------------------

@@ -47,14 +47,14 @@ Royer_2010_HuHMFG1 <- function() {
     # The 0.016 L/h intercept and the 0.0036 L/h AST coefficient are reported
     # separately in Table 3 (as theta_CL and COV_CL). Volumes and Q are reported
     # directly with no covariate adjustment.
-    lcl <- log(0.016); label("Intercept component of the typical clearance (L/h); AST-independent term in the additive CL equation")  # Royer 2010 Table 3 (theta_CL = 0.016 L/h)
+    lcl <- log(0.016); label("Intercept component of the typical clearance; AST-independent term in the additive CL equation (L/h)")  # Royer 2010 Table 3 (theta_CL = 0.016 L/h)
     lvc <- log(3.31);  label("Central volume of distribution V1 (L)")                                                                 # Royer 2010 Table 3 (theta_V1 = 3.31 L)
     lq  <- log(0.017); label("Inter-compartmental clearance Q (L/h)")                                                                 # Royer 2010 Table 3 (theta_Q = 0.017 L/h)
     lvp <- log(2.33);  label("Peripheral volume of distribution V2 (L)")                                                              # Royer 2010 Table 3 (theta_V2 = 2.33 L)
 
     # AST additive coefficient on CL (Royer 2010 Table 3 COV_CL row). Linear-scale,
     # may in principle be negative -- left untransformed, no log() prefix.
-    e_ast_cl <- 0.0036; label("Additive AST coefficient on CL (L/h per unit AST/ASTmed)")  # Royer 2010 Table 3 (COV_CL = 0.0036)
+    e_ast_cl <- 0.0036; label("Additive AST coefficient on CL; per unit AST/ASTmed (L/h)")  # Royer 2010 Table 3 (COV_CL = 0.0036)
 
     # Inter-individual variability (Royer 2010 Table 3). The paper reports
     # omega^2 (variance) on a log-normal exponential random effect for V1 and CL

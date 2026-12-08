@@ -112,13 +112,13 @@ Liesenfeld_2006_dabigatran_aPTT <- function() {
     # appropriate values or supply observed concentrations to the PD
     # layer instead.
     # =================================================================
-    lcl     <- fixed(log(12.4));  label("Apparent clearance CL/F (L/h); from Liesenfeld 2013 Table 2 (ESRD population)")     # Liesenfeld 2013 Table 2 (fixed)
-    lvc     <- fixed(log(531));   label("Apparent central volume V2/F (L); from Liesenfeld 2013 Table 2")                    # Liesenfeld 2013 Table 2 (fixed)
-    lq      <- fixed(log(152));   label("Apparent inter-compartmental clearance Q/F (L/h); from Liesenfeld 2013 Table 2")    # Liesenfeld 2013 Table 2 (fixed)
-    lvp     <- fixed(log(499));   label("Apparent peripheral volume V3/F (L); from Liesenfeld 2013 Table 2")                 # Liesenfeld 2013 Table 2 (fixed)
-    lka     <- fixed(log(0.821)); label("First-order absorption rate constant ka (1/h); from Liesenfeld 2013 Table 2")       # Liesenfeld 2013 Table 2 (fixed)
-    ltlag   <- fixed(log(1.67));  label("Absorption lag time (h); from Liesenfeld 2013 Table 2 (fed condition)")             # Liesenfeld 2013 Table 2 (fixed)
-    lfdepot <- fixed(log(1.00));  label("Relative bioavailability anchor (fraction); from Liesenfeld 2013 Table 2")          # Liesenfeld 2013 Table 2 (fixed)
+    lcl     <- fixed(log(12.4));  label("Apparent clearance CL/F; from Liesenfeld 2013 Table 2 (ESRD population) (L/h)")     # Liesenfeld 2013 Table 2 (fixed)
+    lvc     <- fixed(log(531));   label("Apparent central volume V2/F; from Liesenfeld 2013 Table 2 (L)")                    # Liesenfeld 2013 Table 2 (fixed)
+    lq      <- fixed(log(152));   label("Apparent inter-compartmental clearance Q/F; from Liesenfeld 2013 Table 2 (L/h)")    # Liesenfeld 2013 Table 2 (fixed)
+    lvp     <- fixed(log(499));   label("Apparent peripheral volume V3/F; from Liesenfeld 2013 Table 2 (L)")                 # Liesenfeld 2013 Table 2 (fixed)
+    lka     <- fixed(log(0.821)); label("First-order absorption rate constant ka; from Liesenfeld 2013 Table 2 (1/h)")       # Liesenfeld 2013 Table 2 (fixed)
+    ltlag   <- fixed(log(1.67));  label("Absorption lag time; from Liesenfeld 2013 Table 2 (fed condition) (h)")             # Liesenfeld 2013 Table 2 (fixed)
+    lfdepot <- fixed(log(1.00));  label("Relative bioavailability anchor; from Liesenfeld 2013 Table 2 (fraction)")          # Liesenfeld 2013 Table 2 (fixed)
 
     # =================================================================
     # PD aPTT model (Liesenfeld 2006 Equations 1, 3, 4; Table 2).
@@ -133,7 +133,7 @@ Liesenfeld_2006_dabigatran_aPTT <- function() {
     lrbase  <- log(33.4);          label("Initial baseline aPTT at time 0 on the day of surgery, BAS0 (s)")                 # Liesenfeld 2006 Table 2 (RSE 0.63%)
     lemax   <- log(26.9);          label("Initial Emax at time 0 on the day of surgery, EMA0 (s)")                          # Liesenfeld 2006 Table 2 (RSE 12.45%)
     lec50   <- log(94.7);          label("EC50 of the nonlinear Emax part (ng/mL)")                                         # Liesenfeld 2006 Table 2 (RSE 17.11%)
-    lslope  <- log(0.0509);        label("Slope of the linear part SLOP (s per ng/mL)")                                     # Liesenfeld 2006 Table 2 (RSE 6.68%)
+    lslope  <- log(0.0509);        label("Slope of the linear part SLOP (s/(ng/mL))")                                     # Liesenfeld 2006 Table 2 (RSE 6.68%)
     let50   <- log(1.62 * 24);     label("Time at which baseline and Emax each decrease by 50%, ET50 (h)")                  # Liesenfeld 2006 Table 2 (ET50 = 1.62 days, RSE 15.99%)
     emba    <- 0.102;              label("Maximum fractional decrease in baseline aPTT over time, EM_BA (unitless)")        # Liesenfeld 2006 Table 2 (RSE 14.41%)
     emmx    <- 0.463;              label("Maximum fractional decrease in Emax over time, EM_MX (unitless)")                 # Liesenfeld 2006 Table 2 (RSE 12.68%)

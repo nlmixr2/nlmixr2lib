@@ -362,7 +362,7 @@ Abdelgawad_2025_rifampicin <- function() {
     # Table 2 footnote d "a prior value from Chirehwa et al of 3.35 mg/L with
     # 30% uncertainty").
     lkm <- 1.09075
-    label("Michaelis-Menten constant Km, the hepatic rifampicin concentration at half of Vmax (mg/L, on the log scale)")  # Table 2 Km = 2.97 mg/L (2.01-4.56); control stream $THETA (0,1.09075,100) ; 1 LOGKM
+    label("Michaelis-Menten constant Km, the hepatic rifampicin concentration at half of Vmax (mg/L)")  # Table 2 Km = 2.97 mg/L (2.01-4.56); control stream $THETA (0,1.09075,100) ; 1 LOGKM
 
     lvc <- log(27.3473)
     label("Central volume of distribution V at the reference fat-free mass of 46 kg (L)")                                 # Table 2 V = 27.3 L (22.8-34.0); control stream $THETA (0,27.3473,125) ; 2 V
@@ -423,7 +423,7 @@ Abdelgawad_2025_rifampicin <- function() {
     # library name is the rate constant, so the half-life is converted here:
     # log(2) / 3.19641 h = 0.216845 1/h.
     lke0 <- log(log(2) / 3.19641)
-    label("Plasma-to-CSF equilibration rate constant ke0 (1/h); equivalent to the reported equilibration half-life of 3.20 h")  # Table 2 "Equilibration half-life to CSF, HL plasma-CSF, h: 3.20 (2.06-4.93)"; control stream $THETA (0,3.19641,10) ; 18 EQHR --> KE0
+    label("Plasma-to-CSF equilibration rate constant ke0; equivalent to the reported equilibration half-life of 3.20 h (1/h)")  # Table 2 "Equilibration half-life to CSF, HL plasma-CSF, h: 3.20 (2.06-4.93)"; control stream $THETA (0,3.19641,10) ; 18 EQHR --> KE0
     lppc <- log(0.059288)
     label("Pseudo-partition coefficient PPC, the steady-state ratio of total CSF to total plasma rifampicin (fraction)")        # Table 2 "Pseudo-partition coefficient to CSF, PPC plasma-CSF: 0.0593 (0.0544-0.0672)"; control stream $THETA (0,0.059288,1) ; 19 PPC
 

@@ -50,7 +50,7 @@ Bogason_2011_daunorubicin <- function() {
 
     # Covariate effect of baseline WBC on Vc (additive-fractional, centred at WBC = 39).
     # Vc,i = Vc * [1 + e_wbc_vc * (WBC - 39)]   -- Bogason 2011 Table 2 footnote.
-    e_wbc_vc <- 0.0138; label("Additive-fractional effect of (WBC - 39) on Vc (per 10^9 cells/L)")  # Bogason 2011 Table 2
+    e_wbc_vc <- 0.0138; label("Additive-fractional effect of (WBC - 39) on Vc (1/(10^9 cells/L))")  # Bogason 2011 Table 2
 
     # Inter-individual variability on CL and Vc (final model only - paper did not
     # retain IIV on Q or Vp). Paper reports IIV as %CV on linear scale, log-normal

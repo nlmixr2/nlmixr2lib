@@ -161,7 +161,7 @@ Yu_2026_lacosamide <- function() {
     # the raw NONMEM $SIGMA element, i.e. a VARIANCE; nlmixr2's prop() takes a
     # standard deviation, so propSd = sqrt(0.066) = 0.257 (25.7% proportional
     # error). Same convention as Luu_2017_nusinersen.R.
-    propSd <- sqrt(0.066); label("Proportional residual SD on Cc (fraction; sqrt(NONMEM $SIGMA = 0.066))")  # Table 2: sigma = 0.066 (RSE 26.8%, shrinkage 18%); bootstrap 0.0662 (Table 3)
+    propSd <- sqrt(0.066); label("Proportional residual SD on Cc; sqrt(NONMEM $SIGMA = 0.066) (fraction)")  # Table 2: sigma = 0.066 (RSE 26.8%, shrinkage 18%); bootstrap 0.0662 (Table 3)
   })
 
   model({

@@ -80,11 +80,11 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
 
   ini({
     lbeta <- log(7.06e-4)
-    label("Rate constant for virus infection beta ((copies/mL)^-1 day^-1)") # Table S2, TCL column: beta = 7.06 x 10^-4 (RSE 15.6%)
+    label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S2, TCL column: beta = 7.06 x 10^-4 (RSE 15.6%)
     ldelta <- log(1.84)
     label("Death rate of infected cells delta (1/day)") # Table S2, TCL column: delta = 1.84 1/day (RSE 50.3%)
     lrho <- log(0.28)
-    label("Viral production rate rho (copies/mL per infected cell/mL per day)") # Table S2, TCL column: rho = 0.28 copies/ml.day^-1 (RSE 35.7%)
+    label("Viral production rate rho; copies/mL per infected cell/mL per day (copies/(cell*day))") # Table S2, TCL column: rho = 0.28 copies/ml.day^-1 (RSE 35.7%)
     lc <- log(0.64)
     label("Viral clearance rate c (1/day)") # Table S2, TCL column: c = 0.64 1/day (RSE 13.8%)
 
@@ -105,7 +105,7 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 viral load (log10 copies/mL); not reported")
+    label("Additive residual SD on log10 viral load; not reported (log10 copies/mL)")
   })
 
   model({

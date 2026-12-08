@@ -289,9 +289,9 @@ Liu_2024_saf189s <- function() {
     # indicator of 0 leaves V/F untouched.
     # ------------------------------------------------------------------
     e_age_cl      <- -0.314 ; label("Power exponent of age on total apparent clearance CL/F, referenced to 53 years (unitless)")             # Liu 2024 Table 2 theta7 = -0.314, SE 0.0799, RSE 25.4%; bootstrap -0.314 (95% CI -0.476 to -0.167)
-    e_alki_vc     <- 0.734  ; label("Multiplicative effect on V/F of prior ALK-inhibitor treatment in ALK+ patients (ALKPOT 2,3,4) vs ALK-inhibitor-naive (unitless factor)")  # Liu 2024 Table 2 theta8 = 0.734, SE 0.0649, RSE 8.8%; bootstrap 0.724 (95% CI 0.541-0.89)
-    e_nonalk_vc   <- 0.917  ; label("Multiplicative effect on V/F for ROS1-positive or unknown patients (ALKPOT 5) vs ALK-inhibitor-naive ALK+ patients (unitless factor)")    # Liu 2024 Table 2 theta9 = 0.917, SE 0.0841, RSE 9.2%; bootstrap 0.905 (95% CI 0.729-1.12)
-    e_healthy_vc  <- 0.784  ; label("Multiplicative effect on V/F for healthy volunteers (ALKPOT 6) vs ALK-inhibitor-naive ALK+ patients (unitless factor)")                   # Liu 2024 Table 2 theta10 = 0.784, SE 0.148, RSE 18.9%; bootstrap 0.782 (95% CI 0.557-0.939)
+    e_alki_vc     <- 0.734  ; label("Multiplicative effect on V/F of prior ALK-inhibitor treatment in ALK+ patients (ALKPOT 2,3,4) vs ALK-inhibitor-naive (unitless)")  # Liu 2024 Table 2 theta8 = 0.734, SE 0.0649, RSE 8.8%; bootstrap 0.724 (95% CI 0.541-0.89)
+    e_nonalk_vc   <- 0.917  ; label("Multiplicative effect on V/F for ROS1-positive or unknown patients (ALKPOT 5) vs ALK-inhibitor-naive ALK+ patients (unitless)")    # Liu 2024 Table 2 theta9 = 0.917, SE 0.0841, RSE 9.2%; bootstrap 0.905 (95% CI 0.729-1.12)
+    e_healthy_vc  <- 0.784  ; label("Multiplicative effect on V/F for healthy volunteers (ALKPOT 6) vs ALK-inhibitor-naive ALK+ patients (unitless)")                   # Liu 2024 Table 2 theta10 = 0.784, SE 0.148, RSE 18.9%; bootstrap 0.782 (95% CI 0.557-0.939)
 
     # ------------------------------------------------------------------
     # Interindividual variability. Table 2 reports each entry as

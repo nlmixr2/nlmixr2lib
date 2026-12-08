@@ -280,9 +280,9 @@ Choi_2016_gcc4401c <- function() {
 
     # ---- (d) Prothrombin time, INR (both studies; sigmoid Emax, stimulatory)
     lrbase_ptinr <- fixed(log(1.05))
-    label("Typical baseline prothrombin time (INR)") # Digitised from Supplementary Figure S4 (PT (INR) panels): pre-dose median 1.05; not estimated by the paper
+    label("Typical baseline prothrombin time; INR (unitless)") # Digitised from Supplementary Figure S4 (PT (INR) panels): pre-dose median 1.05; not estimated by the paper
     lemax_ptinr <- log(1.32)
-    label("Maximum increase in prothrombin time, Emax (INR)") # Table 3(d) Emax = 1.32 (RSE 20.3%; 95% CI 0.79-1.85)
+    label("Maximum increase in prothrombin time, Emax; INR (unitless)") # Table 3(d) Emax = 1.32 (RSE 20.3%; 95% CI 0.79-1.85)
     lec50_ptinr_sad <- log(426.0)
     label("Concentration at half-maximal PT (INR) effect in the SAD study, EC50 (ng/mL)") # Table 3(d) EC50_SAD = 426.0 (RSE 24.4%; 95% CI 222.2-629.8)
     lec50_ptinr_smad <- log(1350.0)
@@ -340,21 +340,21 @@ Choi_2016_gcc4401c <- function() {
     # ---- (g) Antithrombin III activity (SAD study; linear). No baseline is
     # ---- reported or plotted, so the output is the CHANGE from baseline.
     lslope_atiii <- log(0.006)
-    label("Linear slope of the antithrombin III response on plasma concentration (activity units per ng/mL)") # Table 3(g) SLOPE = 0.006 (RSE 44.8%; 95% CI 0.001-0.011)
+    label("Linear slope of the antithrombin III response on plasma concentration; activity units (1/(ng/mL))") # Table 3(g) SLOPE = 0.006 (RSE 44.8%; 95% CI 0.001-0.011)
     etalslope_atiii ~ 3.73 # Table 3(g) 'IIV SLOPE' = 3.73 (CV 637.8%; RSE 38.6%)
     addSd_atiii_chg <- 9.28
-    label("Additive residual error on the antithrombin III change from baseline (activity units)") # Table 3(g) 'e (additive)' = 9.28 (RSE 10.9%)
+    label("Additive residual error on the antithrombin III change from baseline; activity units (unitless)") # Table 3(g) 'e (additive)' = 9.28 (RSE 10.9%)
 
     # ---- (h) Low-molecular-weight-heparin anti-Xa assay (SAD study; simple
     # ---- Emax). No baseline is reported or plotted, so the output is the
     # ---- CHANGE from baseline.
     lemax_lmwh <- log(3.83)
-    label("Maximum increase in the LMWH anti-Xa assay, Emax (assay units; unit not stated in Table 3(h))") # Table 3(h) Emax = 3.83 (RSE 11.4%; 95% CI 2.98-4.68)
+    label("Maximum increase in the LMWH anti-Xa assay, Emax; assay units; unit not stated in Table 3(h) (unitless)") # Table 3(h) Emax = 3.83 (RSE 11.4%; 95% CI 2.98-4.68)
     lec50_lmwh <- log(759.0)
     label("Concentration at half-maximal LMWH anti-Xa effect, EC50 (ng/mL)") # Table 3(h) EC50 = 759.0 (RSE 15.2%; 95% CI 533.6-984.4)
     etalec50_lmwh ~ 0.29 # Table 3(h) 'IIV EC50' = 0.29 (CV 57.4%; RSE 33.9%)
     addSd_lmwh_chg <- 0.08
-    label("Additive residual error on the LMWH anti-Xa change from baseline (assay units)") # Table 3(h) 'e (additive)' = 0.08 (RSE 20.6%)
+    label("Additive residual error on the LMWH anti-Xa change from baseline; assay units (unitless)") # Table 3(h) 'e (additive)' = 0.08 (RSE 20.6%)
     propSd_lmwh_chg <- 0.17
     label("Proportional residual error on the LMWH anti-Xa change from baseline (fraction)") # Table 3(h) 'e (proportional)' = 0.17 (SD; RSE 14.3%)
   })
@@ -431,6 +431,10 @@ Choi_2016_gcc4401c <- function() {
     #    the paper found no hysteresis and no improvement from
     #    ligand-receptor association-dissociation models.
     # =====================================================================
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer power is NaN.
+    cc_pos <- max(Cc, 0)
+
     # (a) Coagulation factor X activity (%)
     emax_cfx <- exp(lemax_cfx + etalemax_cfx)
     ec50_cfx <- exp(lec50_cfx + etalec50_cfx)
@@ -438,21 +442,21 @@ Choi_2016_gcc4401c <- function() {
       etalhill_cfx + poc1 * etaiov_hill_cfx_1 + poc2 * etaiov_hill_cfx_2 +
       poc3 * etaiov_hill_cfx_3)
     cfx <- exp(lrbase_cfx) -
-      emax_cfx * Cc^hill_cfx / (ec50_cfx^hill_cfx + Cc^hill_cfx)
+      emax_cfx * cc_pos^hill_cfx / (ec50_cfx^hill_cfx + cc_pos^hill_cfx)
 
     # (b) Factor X chromogenic activity assay (%)
     emax_fxcaa <- exp(lemax_fxcaa + etalemax_fxcaa)
     ec50_fxcaa <- exp(lec50_fxcaa + etalec50_fxcaa)
     hill_fxcaa <- exp(lhill_fxcaa + etalhill_fxcaa)
     fxcaa <- exp(lrbase_fxcaa) -
-      emax_fxcaa * Cc^hill_fxcaa / (ec50_fxcaa^hill_fxcaa + Cc^hill_fxcaa)
+      emax_fxcaa * cc_pos^hill_fxcaa / (ec50_fxcaa^hill_fxcaa + cc_pos^hill_fxcaa)
 
     # (c) Anti-factor Xa activity (IU/mL)
     emax_afx <- exp(lemax_afx + etalemax_afx)
     ec50_afx <- exp(lec50_afx + etalec50_afx)
     hill_afx <- exp(lhill_afx + etalhill_afx)
     afx <- exp(lrbase_afx) +
-      emax_afx * Cc^hill_afx / (ec50_afx^hill_afx + Cc^hill_afx)
+      emax_afx * cc_pos^hill_afx / (ec50_afx^hill_afx + cc_pos^hill_afx)
 
     # (d) Prothrombin time (INR)
     emax_ptinr <- exp(lemax_ptinr + etalemax_ptinr)
@@ -462,7 +466,7 @@ Choi_2016_gcc4401c <- function() {
       poc1 * etaiov_hill_ptinr_1 + poc2 * etaiov_hill_ptinr_2 +
       poc3 * etaiov_hill_ptinr_3)
     ptinr <- exp(lrbase_ptinr) +
-      emax_ptinr * Cc^hill_ptinr / (ec50_ptinr^hill_ptinr + Cc^hill_ptinr)
+      emax_ptinr * cc_pos^hill_ptinr / (ec50_ptinr^hill_ptinr + cc_pos^hill_ptinr)
 
     # (e) Prothrombin time (seconds)
     emax_ptsec <- exp(lemax_ptsec + etalemax_ptsec)
@@ -472,7 +476,7 @@ Choi_2016_gcc4401c <- function() {
       poc1 * etaiov_hill_ptsec_1 + poc2 * etaiov_hill_ptsec_2 +
       poc3 * etaiov_hill_ptsec_3)
     ptsec <- exp(lrbase_ptsec) +
-      emax_ptsec * Cc^hill_ptsec / (ec50_ptsec^hill_ptsec + Cc^hill_ptsec)
+      emax_ptsec * cc_pos^hill_ptsec / (ec50_ptsec^hill_ptsec + cc_pos^hill_ptsec)
 
     # (f) Activated partial thromboplastin time: PROLONGATION (s), because
     #     no baseline aPTT is reported in the paper or its supplement.
@@ -482,7 +486,7 @@ Choi_2016_gcc4401c <- function() {
     hill_aptt <- exp(lhill_aptt + etalhill_aptt +
       poc1 * etaiov_hill_aptt_1 + poc2 * etaiov_hill_aptt_2 +
       poc3 * etaiov_hill_aptt_3)
-    aptt_chg <- emax_aptt * Cc^hill_aptt / (ec50_aptt^hill_aptt + Cc^hill_aptt)
+    aptt_chg <- emax_aptt * cc_pos^hill_aptt / (ec50_aptt^hill_aptt + cc_pos^hill_aptt)
 
     # (g) Antithrombin III activity: CHANGE from baseline, because no
     #     baseline is reported in the paper or its supplement.

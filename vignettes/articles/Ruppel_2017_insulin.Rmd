@@ -82,7 +82,7 @@ entry. "Stream" means the authors' NONMEM control stream in the supplement
 | GIR = GIR0 + GIRmax Ce^gamma / (EC50^gamma + Ce^gamma) | n/a | Equation 2; PK-GIR stream `$ERROR` |
 | Dose-GIRAUC Emax model | n/a | Equation 3; dose-GIRAUC stream `$PRED` |
 | `lemax` (GIRAUC,max) | 14.287 g/kg, fixed | Equation 4 and Methods: 11.9 mg/kg/min x 1200 min = 14.3 g/kg |
-| `led50` / `lhill` / `propSd`, TI fit | 249 U / 1.07 / 0.22 | Table 2, TI column (Fit 626954) |
+| `led50` / `hill` / `propSd`, TI fit | 249 U / 1.07 / 0.22 | Table 2, TI column (Fit 626954) |
 | `led50` / `lhill` / `propSd`, RHI fit | 43 IU / 1.15 / 0.04 | Table 2, RHI column (Fit 629531) |
 | `led50_lung` / `led50_sc` / `lhill` / `propSd`, common fit | 245 U / 48 IU / 1.08 / 0.21 | Table 2, TI/RHI column (Fit 47694) |
 | IIV ED50 and gamma | 40 / 49 / 40, 45 % and 17 % | Table 2 |

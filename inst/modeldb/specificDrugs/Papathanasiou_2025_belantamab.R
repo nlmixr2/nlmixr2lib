@@ -128,7 +128,7 @@ Papathanasiou_2025_belantamab <- function() {
     # effective Imax = -0.580 and steady-state CL = 0.519 L/day (matches
     # the reported 44.0% reduction).
     imax  <- -0.403;     label("Maximal log-fold change in CL (typical, monotherapy reference) (unitless)") # Papathanasiou 2025 Table 2: Imax
-    lcl_t50 <- log(66.4);  label("Log of time at which time-varying CL change is half-maximal (log days)")    # Papathanasiou 2025 Table 2: TI50 = 66.4 days
+    lcl_t50 <- log(66.4);  label("Log of time at which time-varying CL change is half-maximal (day)")    # Papathanasiou 2025 Table 2: TI50 = 66.4 days
     cl_time_hill <- 2.87;       label("Hill / sigmoidicity exponent of time on CL (unitless)")                    # Papathanasiou 2025 Table 2: Gamma
 
     # Covariate effect parameters (Papathanasiou 2025 Table 2). The two

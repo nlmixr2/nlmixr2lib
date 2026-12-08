@@ -190,22 +190,22 @@ Chen_2020_ciclosporin <- function() {
   ini({
     # Structural parameters; allometric reference body weight 70 kg
     lka <- fixed(log(0.68))
-    label("Absorption rate constant (Ka, 1/h); from the literature, Chen 2020 references 16, 21 (Ni 2013) and 25 (Wang 2019) (Chen 2020 Methods 'Population pharmacokinetic modeling'; Table II)") # Table II 'Ka (h-1) 0.680', held constant
+    label("Absorption rate constant (Ka, 1/h); from the literature, Chen 2020 references 16, 21 (Ni 2013) and 25 (Wang 2019); Chen 2020 Methods 'Population pharmacokinetic modeling'; Table II (1/h)") # Table II 'Ka (h-1) 0.680', held constant
     lcl <- log(29.2)
-    label("Apparent oral clearance at WT = 70 kg and POD = 51.5 days (CL/F, L/h); Chen 2020 Table II") # Table II 'CL/F (l/h) 29.200'
+    label("Apparent oral clearance at WT = 70 kg and POD = 51.5 days; Chen 2020 Table II (L/h)") # Table II 'CL/F (l/h) 29.200'
     lvc <- log(6550)
-    label("Apparent volume of distribution at WT = 70 kg (V/F, L); Chen 2020 Table II") # Table II 'V/F (l) 6,550.000'
+    label("Apparent volume of distribution at WT = 70 kg; Chen 2020 Table II (L)") # Table II 'V/F (l) 6,550.000'
 
     # Allometric exponents fixed by convention (Chen 2020 Methods 'Covariate
     # model', Equation C, reference 26)
     e_wt_cl <- fixed(0.75)
-    label("Allometric (WT/70) exponent on CL/F (unitless); Chen 2020 Methods Equation C") # Methods Equation C: POW = 0.75 for CL/F
+    label("Allometric (WT/70) exponent on CL/F; Chen 2020 Methods Equation C (unitless)") # Methods Equation C: POW = 0.75 for CL/F
     e_wt_vc <- fixed(1.0)
-    label("Allometric (WT/70) exponent on V/F (unitless); Chen 2020 Methods Equation C") # Methods Equation C: POW = 1 for V/F
+    label("Allometric (WT/70) exponent on V/F; Chen 2020 Methods Equation C (unitless)") # Methods Equation C: POW = 1 for V/F
 
     # Covariate effect on CL/F
     e_pod_cl <- 0.749
-    label("Power exponent of (POD/51.5) on CL/F (unitless); Chen 2020 Table II") # Table II 'theta POD 0.749'
+    label("Power exponent of (POD/51.5) on CL/F; Chen 2020 Table II (unitless)") # Table II 'theta POD 0.749'
 
     # Inter-individual variability. Chen 2020 Table II prints omega without
     # naming its scale. Read as standard deviations (the same convention the
@@ -222,9 +222,9 @@ Chen_2020_ciclosporin <- function() {
     # effect model', Equation B), combined proportional plus additive, on the
     # same standard-deviation scale as the omega column.
     propSd <- 0.447
-    label("Proportional residual error (fraction); Chen 2020 Table II") # Table II 'sigma 1 0.447'
+    label("Proportional residual error; Chen 2020 Table II (fraction)") # Table II 'sigma 1 0.447'
     addSd <- 70.071
-    label("Additive residual error (ng/mL); Chen 2020 Table II") # Table II 'sigma 2 70.071'
+    label("Additive residual error; Chen 2020 Table II (ng/mL)") # Table II 'sigma 2 70.071'
   })
 
   model({
