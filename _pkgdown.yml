@@ -10488,12 +10488,24 @@ navbar:
         href: articles/Singh_2019_trastuzumab_vc_mmae.html
       - text: "TrastuzumabDeruxtecan (Yin 2021)"
         href: articles/Yin_2021_trastuzumabDeruxtecan.html
+      - text: "TrastuzumabDeruxtecan anemia (Yin 2021b)"
+        href: articles/Yin_2021b_trastuzumabDeruxtecan_exposure_response.html
+      - text: "TrastuzumabDeruxtecan anemia grade3 (Yin 2021b)"
+        href: articles/Yin_2021b_trastuzumabDeruxtecan_exposure_response.html
+      - text: "TrastuzumabDeruxtecan discontinuation (Yin 2021b)"
+        href: articles/Yin_2021b_trastuzumabDeruxtecan_exposure_response.html
+      - text: "TrastuzumabDeruxtecan ild (Yin 2021b)"
+        href: articles/Yin_2021b_trastuzumabDeruxtecan_exposure_response.html
+      - text: "TrastuzumabDeruxtecan ild grade3 (Yin 2021b)"
+        href: articles/Yin_2021b_trastuzumabDeruxtecan_exposure_response.html
       - text: "TrastuzumabDeruxtecan invitro qsp (Vasalou 2024)"
         href: articles/Vasalou_2024_trastuzumabDeruxtecan.html
       - text: "TrastuzumabDeruxtecan mbma (Asiimwe 2025)"
         href: articles/Asiimwe_2025_trastuzumab_ADCs_mbma.html
       - text: "TrastuzumabDeruxtecan mouse qsp (Vasalou 2024)"
         href: articles/Vasalou_2024_trastuzumabDeruxtecan.html
+      - text: "TrastuzumabDeruxtecan orr (Yin 2021b)"
+        href: articles/Yin_2021b_trastuzumabDeruxtecan_exposure_response.html
       - text: "TrastuzumabDeruxtecan tg32mouse adc (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "TrastuzumabDeruxtecan tg32mouse tab (Nakagawa 2026)"
@@ -15015,6 +15027,7 @@ articles:
   - articles/Yin_2021_mitotane
   - articles/Yin_2021_pexidartinib
   - articles/Yin_2021_trastuzumabDeruxtecan
+  - articles/Yin_2021b_trastuzumabDeruxtecan_exposure_response
   - articles/Yin_2023_soticlestat
   - articles/Yin_2024_erlotinib
   - articles/Yin_2024_soticlestat
