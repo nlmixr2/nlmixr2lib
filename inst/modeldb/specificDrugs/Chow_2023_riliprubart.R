@@ -24,6 +24,7 @@ Chow_2023_riliprubart <- function() {
     sep = " "
   )
   vignette <- "Chow_2023_riliprubart"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   # CH50 has no register entry; a second CH50 model is the trigger to register it.
