@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shenoy 2024 morphine and fentanyl illustrative two-compartment simulation models ([doi:10.4103/ija.ija_1036_23](https://doi.org/10.4103/ija.ija_1036_23)) -- hypothetical 50 kg adult, author-chosen constants (not fitted to data).
+- Add Tosca 2024 givinostat PK and platelet / white-cell / hematocrit PD with phlebotomy ([doi:10.1002/psp4.13087](https://doi.org/10.1002/psp4.13087)) -- adults with polycythemia vera.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
