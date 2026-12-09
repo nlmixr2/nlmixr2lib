@@ -1758,6 +1758,29 @@ shape coefficient itself. See [[cl_time_max]] for the rename rationale.
 - **Example models:** `Samuels_2025_infliximab.R` (held at 1.1, shared by all four biomarker trajectories).
 - **Notes:** Must exceed 1. A value just above 1 puts nearly the whole change between the first and second doses.
 
+### vc_time_max (**canonical signed maximum magnitude of a sigmoidal-in-time change in central volume**)
+- **Type:** paper-named-param
+- **Role:** Volume counterpart of [[cl_time_max]]: the change in log central volume
+  approached as `t >> vc_t50`, in the form
+  `vc <- vc0 * exp(vc_time_max * t / (vc_t50 + t))`. Carried bare and signed in `ini()`
+  on the same rule as [[cl_time_max]] (maintainers' ruling 2026-12-01).
+- **Source aliases:**
+  - `Imax_V` -- Nguyen 2021 Table 2 ("maximum fold increase in volume of distribution",
+    although it is applied inside `exp()`).
+- **Example models:** `Nguyen_2021_riluzole.R` (riluzole V/F in acute spinal cord injury;
+  fixed at 4, beside `cl_time_max` fixed at 4 for CL/F).
+- **Notes:** Use the matching stem for another volume (`vp_time_max`). Distinct from
+  `cl_time_hyp` / `v_time_hyp`, the hyperbolic decline.
+
+### vc_t50 (**canonical half-time of a sigmoidal-in-time change in central volume**)
+- **Type:** bare-pk
+- **Role:** Time at which half of `vc_time_max` has been reached, in the form above. Log
+form `lvc_t50`. Units are the model's time unit.
+- **Source aliases:**
+  - `t50_V` -- Nguyen 2021 Table 2.
+- **Example models:** `Nguyen_2021_riluzole.R` (`lvc_t50` = log(7.89 h)).
+- **Notes:** Volume counterpart of [[cl_t50]].
+
 ### cl_time_slope (**canonical fractional slope of a linear-in-time clearance change**)
 - **Type:** paper-named-param
 - **Role:** Fractional change in clearance per unit time in the linear-in-time form
