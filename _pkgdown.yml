@@ -6248,6 +6248,8 @@ navbar:
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Meropenem (Abulfathi 2021)"
         href: articles/Abulfathi_2021_meropenem.html
+      - text: "Meropenem (Barreto 2023)"
+        href: articles/Barreto_2023_meropenem.html
       - text: "Meropenem (Bergen 2017)"
         href: articles/Bergen_2017_meropenem.html
       - text: "Meropenem (Braune 2018)"
@@ -11717,6 +11719,7 @@ articles:
   - articles/Barnett_2018_rosuvastatin
   - articles/Baron_2016_empagliflozin
   - articles/Barras_2009_enoxaparin
+  - articles/Barreto_2023_meropenem
   - articles/Barrett_2015_nitroprusside
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
   - articles/Bartko_2018_sutimlimab
