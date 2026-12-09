@@ -2238,6 +2238,8 @@ navbar:
         href: articles/Nijstad_2021_clofarabine.html
       - text: "Clofazimine (Abdelwahab 2020)"
         href: articles/Abdelwahab_2020_clofazimine.html
+      - text: "Clofazimine (Ali 2024)"
+        href: articles/Ali_2024_clofazimine.html
       - text: "Clofazimine (Stemkens 2024)"
         href: articles/Stemkens_2024_clofazimine.html
       - text: "Clofazimine (Upton 2025)"
@@ -11602,6 +11604,7 @@ articles:
   - articles/Alghamdi_2019_cycloserine
   - articles/Ali_2018_amodiaquine
   - articles/Ali_2022_artemisinin_naphthoquine
+  - articles/Ali_2024_clofazimine
   - articles/Alidori_2017_fCNT_primate
   - articles/Alihodzic_2022_ciprofloxacin
   - articles/Alikhani_2025_gentamicin_tobramycin
