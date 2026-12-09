@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Balla 2021 procainamide + N-acetylprocainamide whole-body PBPK ([doi:10.3390/pharmaceutics13081133](https://doi.org/10.3390/pharmaceutics13081133)) -- male Sprague-Dawley rats, vehicle-control parameterization with the 1,25(OH)2D3-treated scenario reproduced in the vignette.
+- Add Zwart 2021 iohexol ([doi:10.1007/s40262-021-00998-z](https://doi.org/10.1007/s40262-021-00998-z)) -- adult renal transplant recipients and living renal transplant donor candidates.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
