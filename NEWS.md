@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Steffens 2023 carbimazole and levothyroxine FT4 model ([doi:10.3389/fmed.2023.1099470](https://doi.org/10.3389/fmed.2023.1099470)) -- children and adolescents with Graves' disease.
+- Add Groothuis 2023 BYON3521 TMDD ([doi:10.1158/1535-7163.MCT-22-0596](https://doi.org/10.1158/1535-7163.MCT-22-0596)) -- cynomolgus monkeys, with an allometric human projection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
