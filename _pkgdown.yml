@@ -7890,14 +7890,30 @@ navbar:
         href: articles/Yin_2021_pexidartinib.html
       - text: "Pf 06671008 qsp (Betts 2019)"
         href: articles/Betts_2019_pf_06671008.html
+      - text: "Pfoa mouse dermal pbpk (Zhu 2023)"
+        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
+      - text: "Pfoa mouse iv pbpk (Zhu 2023)"
+        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
+      - text: "Pfoa mouse nasal pbpk (Zhu 2023)"
+        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
+      - text: "Pfoa mouse oral pbpk (Zhu 2023)"
+        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
       - text: "Pfoa pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
       - text: "Pfos human gestational pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
       - text: "Pfos human lactational pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
+      - text: "Pfos human oral pbpk (Zhu 2023)"
+        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
       - text: "Pfos human prepregnant pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
+      - text: "Pfos mouse dermal pbpk (Zhu 2023)"
+        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
+      - text: "Pfos mouse nasal pbpk (Zhu 2023)"
+        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
+      - text: "Pfos mouse oral pbpk (Zhu 2023)"
+        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
       - text: "Pfos pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
       - text: "Pfos rat gestational pbpk (Chou 2021)"
@@ -15209,6 +15225,7 @@ articles:
   - articles/Zhu_2021_ropeginterferon
   - articles/Zhu_2023_omalizumab_pediatric
   - articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer
+  - articles/Zhu_2023_pfas_route_specific_pbtk
   - articles/Zhu_2024_borneol_pbpk
   - articles/Zhu_2024_infliximab
   - articles/Zhu_2024_pyrotinib

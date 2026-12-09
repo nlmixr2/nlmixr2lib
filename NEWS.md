@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zhu 2023 route-specific PFAS PBTK models ([doi:10.1289/EHP11969](https://doi.org/10.1289/EHP11969)) -- PFOA (oral, nasal, dermal, IV) and PFOS (oral, nasal, dermal) in male CD-1 mice, plus a human oral PFOS extrapolation.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
