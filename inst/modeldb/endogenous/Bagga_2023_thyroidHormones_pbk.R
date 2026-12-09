@@ -1,0 +1,416 @@
+Bagga_2023_thyroidHormones_pbk <- function() {
+  description <- paste(
+    "PBK (physiologically based kinetic). Minimal human whole-body model of",
+    "thyroxine (T4) and triiodothyronine (T3) kinetics with explicit",
+    "reversible plasma binding to the three thyroid-hormone binding proteins",
+    "(THBP): thyroxine-binding globulin (TBG), transthyretin (TTR) and albumin",
+    "(ALB). Four overall compartments - Body Blood, Thyroid blood, Liver",
+    "(blood + tissue) and Rest-of-Body/RB (blood + tissue). Zero-order thyroidal",
+    "T4 and T3 release, first-order membrane influx/efflux between tissue blood",
+    "and tissue proper, peripheral T4-to-T3 conversion and metabolic clearance.",
+    "A hypothetical THBP-binding endocrine-disrupting chemical X (binds TBG and",
+    "TTR, with zero-order production and first-order clearance in Body Blood) is",
+    "included and inert by default. 57 ODE states plus 3 algebraic",
+    "binding-protein mass-conservation equations, translated from the authors'",
+    "published MATLAB code (github.com/pulsatility/2023-TH-PBK-Model).",
+    "Endogenous steady-state model: no dosing, no between-subject variability,",
+    "no residual error. Time in seconds, concentrations in pM, volumes in L.",
+    sep = " "
+  )
+  reference <- paste(
+    "Bagga AD, Johnson BP, Zhang Q. A minimal",
+    "human physiologically based kinetic model of thyroid hormones and chemical",
+    "disruption of plasma thyroid hormone binding proteins. Front Endocrinol",
+    "(Lausanne). 2023;14:1168663. doi:10.3389/fendo.2023.1168663.",
+    sep = " "
+  )
+  vignette <- "Bagga_2023_thyroidHormones"
+
+  units <- list(
+    time = "s",
+    dosing = "none (endogenous steady-state model)",
+    concentration = paste(
+      "molecular-species state variables in pM (pmol/L of the compartment",
+      "plasma or tissue-proper volume); tissue T4/T3 states (T4LT, T3LT, T4RBT,",
+      "T3RBT) are total tissue-proper concentrations in pM",
+      sep = " "
+    )
+  )
+
+  covariateData <- list()
+
+  # One entry per ODE state (and the 3 algebraically-derived Liver-blood free
+  # binding proteins), named exactly as the authors' MATLAB state variables
+  # (TH_PBK_Nonspatial_ODE.m, Table S4). Suffix: B = Body Blood, T = Thyroid
+  # blood, RB = RB blood, L = Liver blood, RBT = RB tissue proper, LT = Liver
+  # tissue proper.
+  compartmentData <- list(
+    fT4B = list(analyte = "free T4", units = "pM", specimen = "plasma", verified = TRUE),
+    T4TBGB = list(analyte = "T4-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    T4TTRB = list(analyte = "T4-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    T4ALBB = list(analyte = "T4-bound ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    fT3B = list(analyte = "free T3", units = "pM", specimen = "plasma", verified = TRUE),
+    T3TBGB = list(analyte = "T3-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    T3TTRB = list(analyte = "T3-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    T3ALBB = list(analyte = "T3-bound ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    TBGB = list(analyte = "free TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    TTRB = list(analyte = "free TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    ALBB = list(analyte = "free ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    fT4T = list(analyte = "free T4", units = "pM", specimen = "plasma", verified = TRUE),
+    T4TBGT = list(analyte = "T4-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    T4TTRT = list(analyte = "T4-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    T4ALBT = list(analyte = "T4-bound ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    fT3T = list(analyte = "free T3", units = "pM", specimen = "plasma", verified = TRUE),
+    T3TBGT = list(analyte = "T3-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    T3TTRT = list(analyte = "T3-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    T3ALBT = list(analyte = "T3-bound ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    TBGT = list(analyte = "free TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    TTRT = list(analyte = "free TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    ALBT = list(analyte = "free ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    fT4RB = list(analyte = "free T4", units = "pM", specimen = "plasma", verified = TRUE),
+    T4TBGRB = list(analyte = "T4-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    T4TTRRB = list(analyte = "T4-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    T4ALBRB = list(analyte = "T4-bound ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    fT3RB = list(analyte = "free T3", units = "pM", specimen = "plasma", verified = TRUE),
+    T3TBGRB = list(analyte = "T3-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    T3TTRRB = list(analyte = "T3-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    T3ALBRB = list(analyte = "T3-bound ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    TBGRB = list(analyte = "free TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    TTRRB = list(analyte = "free TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    ALBRB = list(analyte = "free ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    T4RBT = list(analyte = "total T4 in RB tissue proper", units = "pM", specimen = "tissue", verified = TRUE),
+    T3RBT = list(analyte = "total T3 in RB tissue proper", units = "pM", specimen = "tissue", verified = TRUE),
+    fT4L = list(analyte = "free T4", units = "pM", specimen = "plasma", verified = TRUE),
+    T4TBGL = list(analyte = "T4-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    T4TTRL = list(analyte = "T4-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    T4ALBL = list(analyte = "T4-bound ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    fT3L = list(analyte = "free T3", units = "pM", specimen = "plasma", verified = TRUE),
+    T3TBGL = list(analyte = "T3-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    T3TTRL = list(analyte = "T3-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    T3ALBL = list(analyte = "T3-bound ALB", units = "pM", specimen = "plasma", verified = TRUE),
+    T4LT = list(analyte = "total T4 in Liver tissue proper", units = "pM", specimen = "tissue", verified = TRUE),
+    T3LT = list(analyte = "total T3 in Liver tissue proper", units = "pM", specimen = "tissue", verified = TRUE),
+    XB = list(analyte = "free EDC X", units = "pM", specimen = "plasma", verified = TRUE),
+    XTTRB = list(analyte = "X-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    XT = list(analyte = "free EDC X", units = "pM", specimen = "plasma", verified = TRUE),
+    XTTRT = list(analyte = "X-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    XRB = list(analyte = "free EDC X", units = "pM", specimen = "plasma", verified = TRUE),
+    XTTRRB = list(analyte = "X-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    XL = list(analyte = "free EDC X", units = "pM", specimen = "plasma", verified = TRUE),
+    XTTRL = list(analyte = "X-bound TTR", units = "pM", specimen = "plasma", verified = TRUE),
+    XTBGB = list(analyte = "X-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    XTBGT = list(analyte = "X-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    XTBGRB = list(analyte = "X-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),
+    XTBGL = list(analyte = "X-bound TBG", units = "pM", specimen = "plasma", verified = TRUE)
+  )
+
+  population <- list(
+    species = "human",
+    disease_state = "euthyroid",
+    n_subjects = 1L,
+    weight_range = "75 kg reference individual",
+    notes = paste(
+      "Single average euthyroid adult (75 kg, 1.75 m, BSA 1.91 m2).",
+      "Physiological volumes and flows from Brown et al. 1997; binding affinities",
+      "and rate constants, TH and THBP concentrations, and partitioning/half-life",
+      "targets assembled from the literature (Tables S1-S3). The HPT negative",
+      "feedback loop is deliberately excluded (steady-state model).",
+      sep = " "
+    )
+  )
+
+  ini({
+    # --- Body size and hematocrit -----------------------------------------
+    BW <- fixed(75)
+    label("Body weight (kg)") # Table S1, 'Body weight' = 75 kg
+    HCT <- fixed(0.44)
+    label("Hematocrit (fraction)") # Table S1, 'Hematocrit' = 0.44 (Davies and Morris 1993)
+    # --- Fractional blood flows of cardiac output -------------------------
+    QTC <- fixed(0.015)
+    label("Thyroid fractional blood flow of QC (fraction)") # Table S1 (Brown 1997)
+    QLC <- fixed(0.25)
+    label("Liver fractional blood flow of QC (fraction)") # Table S1 (Brown 1997)
+    # QRBC = 1 - QTC - QLC derived in model()
+    # --- Fractional tissue volumes of body weight -------------------------
+    VTC <- fixed(0.0003)
+    label("Thyroid fractional tissue volume of BW (fraction)") # Table S1 (Brown 1997)
+    VLC <- fixed(0.0257)
+    label("Liver fractional tissue volume of BW (fraction)") # Table S1 (Brown 1997)
+    VPC <- fixed(0.0424)
+    label("Plasma fractional volume of BW (fraction)") # Table S1 (Poulin and Theil 2002)
+    # VRBC = 0.91 - VTC - VLC - VPC derived in model()
+    # --- Fractional blood volumes of each tissue --------------------------
+    VTBC <- fixed(0.18)
+    label("Thyroid fractional blood volume of tissue (fraction)") # Table S1 (rat value, Brown 1997)
+    VLBC <- fixed(0.11)
+    label("Liver fractional blood volume of tissue (fraction)") # Table S1 (Brown 1997)
+    VRBBC <- fixed(0.0236)
+    label("RB fractional blood volume of tissue (fraction)") # Table S1 (weighted tissue average)
+    # --- Tissue free fractions (cancel out of the rate laws, footnote ff) --
+    fuT4RBT <- fixed(0.1)
+    label("Free fraction of T4 in RB tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
+    fuT3RBT <- fixed(0.01)
+    label("Free fraction of T3 in RB tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
+    fuT4LT <- fixed(0.1)
+    label("Free fraction of T4 in Liver tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
+    fuT3LT <- fixed(0.01)
+    label("Free fraction of T3 in Liver tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
+    # --- Total plasma binding-protein concentrations ----------------------
+    TBGtotConc <- fixed(3.515e5)
+    label("Total plasma TBG concentration (pM)") # Table S1, 3.515E5 pM (~19 ug/ml)
+    TTRtotConc <- fixed(5.35e6)
+    label("Total plasma TTR concentration (pM)") # Table S1, 5.35E6 pM (~294 mg/L)
+    ALBtotConc <- fixed(6.45e8)
+    label("Total plasma ALB concentration (pM)") # Table S1, 6.45E8 pM (~42893 mg/L)
+    # --- TH-THBP dissociation constants -----------------------------------
+    kdT4TBG <- fixed(60)
+    label("T4-TBG dissociation constant (pM)") # Table S1, set so T4TBG ~75% of total T4
+    kdT4TTR <- fixed(5000)
+    label("T4-TTR dissociation constant (pM)") # Table S1, set so T4TTR ~17% of total T4
+    kdT4ALB <- fixed(1.33e6)
+    label("T4-ALB dissociation constant (pM)") # Table S1, set so T4ALB ~7.8% of total T4
+    kdT3TBG <- fixed(1100)
+    label("T3-TBG dissociation constant (pM)") # Table S1, set so T3TBG ~75% of total T3
+    kdT3TTR <- fixed(3.25e5)
+    label("T3-TTR dissociation constant (pM)") # Table S1, set so T3TTR ~5% of total T3
+    kdT3ALB <- fixed(9.75e6)
+    label("T3-ALB dissociation constant (pM)") # Table S1, set so T3ALB ~20% of total T3
+    # --- Dissociation rate constants; k_assoc = k_dissoc/Kd ----------------
+    k2 <- fixed(0.018)
+    label("T4-TBG dissociation rate constant (1/s)") # Table S1
+    k4 <- fixed(0.0832)
+    label("T4-TTR dissociation rate constant (1/s)") # Table S1, mean of 3 studies
+    k6 <- fixed(1.3)
+    label("T4-ALB dissociation rate constant (1/s)") # Table S1 (Mendel 1990)
+    k8 <- fixed(0.165)
+    label("T3-TBG dissociation rate constant (1/s)") # Table S1 (Hillier 1975)
+    k10 <- fixed(0.69)
+    label("T3-TTR dissociation rate constant (1/s)") # Table S1 (Richardson 2007)
+    k12 <- fixed(2.2)
+    label("T3-ALB dissociation rate constant (1/s)") # Table S1 (Mendel 1990)
+    # --- Thyroidal production and tissue influx ---------------------------
+    k20 <- fixed(1.6)
+    label("Thyroidal T4 production rate (pmol/s)") # Table S1, 1.6 pmol/s (107 ug/day)
+    k21 <- fixed(1)
+    label("RB tissue T4 influx rate constant (L/s)") # Table S1 (footnote p)
+    k23 <- fixed(0.15)
+    label("RB tissue T3 influx rate constant (L/s)") # Table S1 (footnote r)
+    k25 <- fixed(4.243)
+    label("Liver tissue T4 influx rate constant (L/s)") # Table S1 (footnote t)
+    k27 <- fixed(1.398)
+    label("Liver tissue T3 influx rate constant (L/s)") # Table S1 (footnote v)
+    # k22 (thyroidal T3 production) = k20/14 derived in model() (footnote q)
+    # --- T4-to-T3 conversion fractions in tissue --------------------------
+    a1 <- fixed(0.25)
+    label("Fraction of Liver T4 metabolism as T4-to-T3 conversion (fraction)") # Table S1 (footnote ee)
+    a2 <- fixed(0.25)
+    label("Fraction of RB T4 metabolism as T4-to-T3 conversion (fraction)") # Table S1 (footnote ee)
+    # --- Lumped tissue rate constants (value x fu, scaled by 1/fu in model) -
+    # Each is reported in Table S1 as <base>/fu; fu cancels in the rate laws.
+    k24base <- fixed(1.7084e-6)
+    label("RB tissue T4 metabolism base rate constant (1/s)") # footnote s, k24 = a2 * k24base / fuT4RBT
+    k26base <- fixed(1.44e-6)
+    label("Liver tissue T4 metabolism base rate constant (1/s)") # footnote u, k26 = a1 * k26base / fuT4LT
+    k28base <- fixed(0.00141)
+    label("RB tissue T4 efflux base rate constant (L/s)") # footnote p/w, k28 = k28base / fuT4RBT
+    k29base <- fixed(8.9e-4)
+    label("RB tissue T3 efflux base rate constant (L/s)") # footnote r/x, k29 = k29base / fuT3RBT
+    k30base <- fixed(2.786e-4)
+    label("Liver tissue T4 efflux base rate constant (L/s)") # footnote y, k30 = k30base / fuT4LT
+    k31base <- fixed(1.9688e-3)
+    label("Liver tissue T3 efflux base rate constant (L/s)") # footnote z, k31 = k31base / fuT3LT
+    k33base <- fixed(6.3349e-6)
+    label("RB tissue T3 metabolism base rate constant (1/s)") # footnote bb, k33 = k33base / fuT3RBT
+    k35base <- fixed(3.4229e-5)
+    label("Liver tissue T3 metabolism base rate constant (1/s)") # footnote dd, k35 = k35base / fuT3LT
+    # --- Endocrine-disrupting chemical X (inert by default) ---------------
+    # X binds TBG and TTR with the same affinities as T4; production (k36) and
+    # clearance (k37) set >0 for an exposure scenario. Default = no X.
+    kdXTTR <- fixed(5000)
+    label("X-TTR dissociation constant (pM)") # MATLAB CMD param.kdXTTR (same as KdT4TTR)
+    kdXTBG <- fixed(60)
+    label("X-TBG dissociation constant (pM)") # MATLAB CMD param.kdXTBG (same as KdT4TBG)
+    k36 <- fixed(0)
+    label("X zero-order production rate in Body Blood (pmol/s)") # 0 = no EDC
+    k37 <- fixed(0)
+    label("X first-order clearance rate in Body Blood (1/s)") # 0 = no EDC
+    k39 <- fixed(0)
+    label("X-TTR dissociation rate constant (1/s)") # set e.g. 0.0832 for a TTR-binding EDC
+    k43 <- fixed(0)
+    label("X-TBG dissociation rate constant (1/s)") # set e.g. 0.018 for a TBG-binding EDC
+  })
+
+  model({
+    # =====================================================================
+    # Derived physiological quantities (MATLAB TH_PBK_Nonspatial_CMD.m)
+    # =====================================================================
+    QRBC <- 1 - QTC - QLC # Table S1, QRBC = 1 - QTC - QLC
+    VRBC <- 0.91 - VTC - VLC - VPC # Table S1, VRBC = 0.91 - VTC - VLC - VPC
+    QC <- 15 * BW^0.74 / 3600 * (1 - HCT) # Table S1 footnote a, plasma cardiac output (L/s)
+    QT <- QTC * QC # plasma flow to Thyroid (L/s)
+    QL <- QLC * QC # plasma flow to Liver (L/s)
+    QRB <- QRBC * QC # plasma flow to RB (L/s)
+    VPtot <- VPC * BW # total plasma volume (L)
+    VT <- VTC * BW # thyroid tissue volume (L)
+    VRB <- VRBC * BW # RB tissue volume (L)
+    VL <- VLC * BW # liver tissue volume (L)
+    VTB <- VT * VTBC * (1 - HCT) # thyroid blood plasma volume (L)
+    VRBB <- VRB * VRBBC * (1 - HCT) # RB blood plasma volume (L)
+    VRBT <- VRB * (1 - VRBBC) # RB tissue-proper volume (L)
+    VLB <- VL * VLBC * (1 - HCT) # liver blood plasma volume (L)
+    VLT <- VL * (1 - VLBC) # liver tissue-proper volume (L)
+    VB <- VPtot - VTB - VRBB - VLB # Body Blood plasma volume (L)
+
+    # Total binding-protein amounts (pmol) = concentration x total plasma volume
+    TBGtot <- TBGtotConc * VPtot
+    TTRtot <- TTRtotConc * VPtot
+    ALBtot <- ALBtotConc * VPtot
+
+    # Association rate constants (1/pM/s): k_on = k_off / Kd
+    k1 <- k2 / kdT4TBG
+    k3 <- k4 / kdT4TTR
+    k5 <- k6 / kdT4ALB
+    k7 <- k8 / kdT3TBG
+    k9 <- k10 / kdT3TTR
+    k11 <- k12 / kdT3ALB
+
+    # Thyroidal T3 production (footnote q): k22 = k20/14
+    k22 <- k20 / 14
+
+    # Tissue metabolism/conversion/efflux constants (Table S1 footnotes).
+    # Written as <base>/fu * (split); fu cancels against the *fu factors in the
+    # rate laws below, so the choice of fu is immaterial.
+    k24 <- k24base / fuT4RBT * a2
+    k32 <- k24base / fuT4RBT * (1 - a2)
+    k26 <- k26base / fuT4LT * a1
+    k34 <- k26base / fuT4LT * (1 - a1)
+    k28 <- k28base / fuT4RBT
+    k29 <- k29base / fuT3RBT
+    k30 <- k30base / fuT4LT
+    k31 <- k31base / fuT3LT
+    k33 <- k33base / fuT3RBT
+    k35 <- k35base / fuT3LT
+
+    # EDC X association rate constants
+    k38 <- k39 / kdXTTR
+    k42 <- k43 / kdXTBG
+
+    # =====================================================================
+    # Algebraic Liver-blood free binding proteins (Table S4, Derived
+    # Variables): total binding-protein mass conservation closes the system.
+    # =====================================================================
+    TBGL <- (TBGtot - (TBGB + T4TBGB + T3TBGB + XTBGB) * VB - (TBGT + T4TBGT + T3TBGT + XTBGT) * VTB - (TBGRB + T4TBGRB + T3TBGRB + XTBGRB) * VRBB - (T4TBGL + T3TBGL + XTBGL) * VLB) / VLB
+    TTRL <- (TTRtot - (TTRB + T4TTRB + T3TTRB + XTTRB) * VB - (TTRT + T4TTRT + T3TTRT + XTTRT) * VTB - (TTRRB + T4TTRRB + T3TTRRB + XTTRRB) * VRBB - (T4TTRL + T3TTRL + XTTRL) * VLB) / VLB
+    ALBL <- (ALBtot - (ALBB + T4ALBB + T3ALBB) * VB - (ALBT + T4ALBT + T3ALBT) * VTB - (ALBRB + T4ALBRB + T3ALBRB) * VRBB - (T4ALBL + T3ALBL) * VLB) / VLB
+
+    # =====================================================================
+    # Initial conditions (MATLAB CMD init.*). Free THs start at their targeted
+    # plasma levels; free TBG/TTR/ALB start entirely in Body Blood; all bound
+    # and EDC species start at 0. The system is run to steady state.
+    # =====================================================================
+    fT4B(0) <- 15 # Table S2, targeted free T4 = 15 pM
+    fT3B(0) <- 5 # Table S2, targeted free T3 = 5 pM
+    fT4T(0) <- 15
+    fT3T(0) <- 5
+    fT4RB(0) <- 15
+    fT3RB(0) <- 5
+    fT4L(0) <- 15
+    fT3L(0) <- 5
+    TBGB(0) <- TBGtot / VB # all free TBG placed in Body Blood at t0
+    TTRB(0) <- TTRtot / VB # all free TTR placed in Body Blood at t0
+    ALBB(0) <- ALBtot / VB # all free ALB placed in Body Blood at t0
+
+    # =====================================================================
+    # ODEs (Table S4 / TH_PBK_Nonspatial_ODE.m). Blood (sub)compartment
+    # species: reversible binding + venous/arterial convective exchange.
+    # =====================================================================
+    # --- Body Blood ---
+    d/dt(fT4B) <- -k1 * fT4B * TBGB + k2 * T4TBGB - k3 * fT4B * TTRB + k4 * T4TTRB - k5 * fT4B * ALBB + k6 * T4ALBB + (fT4T * QT + fT4RB * QRB + fT4L * QL - fT4B * QC) / VB
+    d/dt(T4TBGB) <- k1 * fT4B * TBGB - k2 * T4TBGB + (T4TBGT * QT + T4TBGRB * QRB + T4TBGL * QL - T4TBGB * QC) / VB
+    d/dt(T4TTRB) <- k3 * fT4B * TTRB - k4 * T4TTRB + (T4TTRT * QT + T4TTRRB * QRB + T4TTRL * QL - T4TTRB * QC) / VB
+    d/dt(T4ALBB) <- k5 * fT4B * ALBB - k6 * T4ALBB + (T4ALBT * QT + T4ALBRB * QRB + T4ALBL * QL - T4ALBB * QC) / VB
+    d/dt(fT3B) <- -k7 * fT3B * TBGB + k8 * T3TBGB - k9 * fT3B * TTRB + k10 * T3TTRB - k11 * fT3B * ALBB + k12 * T3ALBB + (fT3T * QT + fT3RB * QRB + fT3L * QL - fT3B * QC) / VB
+    d/dt(T3TBGB) <- k7 * fT3B * TBGB - k8 * T3TBGB + (T3TBGT * QT + T3TBGRB * QRB + T3TBGL * QL - T3TBGB * QC) / VB
+    d/dt(T3TTRB) <- k9 * fT3B * TTRB - k10 * T3TTRB + (T3TTRT * QT + T3TTRRB * QRB + T3TTRL * QL - T3TTRB * QC) / VB
+    d/dt(T3ALBB) <- k11 * fT3B * ALBB - k12 * T3ALBB + (T3ALBT * QT + T3ALBRB * QRB + T3ALBL * QL - T3ALBB * QC) / VB
+    d/dt(TBGB) <- -k1 * fT4B * TBGB + k2 * T4TBGB - k7 * fT3B * TBGB + k8 * T3TBGB - k42 * XB * TBGB + k43 * XTBGB + (TBGT * QT + TBGRB * QRB + TBGL * QL - TBGB * QC) / VB
+    d/dt(TTRB) <- -k3 * fT4B * TTRB + k4 * T4TTRB - k9 * fT3B * TTRB + k10 * T3TTRB - k38 * XB * TTRB + k39 * XTTRB + (TTRT * QT + TTRRB * QRB + TTRL * QL - TTRB * QC) / VB
+    d/dt(ALBB) <- -k5 * fT4B * ALBB + k6 * T4ALBB - k11 * fT3B * ALBB + k12 * T3ALBB + (ALBT * QT + ALBRB * QRB + ALBL * QL - ALBB * QC) / VB
+
+    # --- Thyroid blood (k20/k22 = zero-order thyroidal T4/T3 release) ---
+    d/dt(fT4T) <- -k1 * fT4T * TBGT + k2 * T4TBGT - k3 * fT4T * TTRT + k4 * T4TTRT - k5 * fT4T * ALBT + k6 * T4ALBT + k20 / VTB + (fT4B - fT4T) * QT / VTB
+    d/dt(T4TBGT) <- k1 * fT4T * TBGT - k2 * T4TBGT + (T4TBGB - T4TBGT) * QT / VTB
+    d/dt(T4TTRT) <- k3 * fT4T * TTRT - k4 * T4TTRT + (T4TTRB - T4TTRT) * QT / VTB
+    d/dt(T4ALBT) <- k5 * fT4T * ALBT - k6 * T4ALBT + (T4ALBB - T4ALBT) * QT / VTB
+    d/dt(fT3T) <- -k7 * fT3T * TBGT + k8 * T3TBGT - k9 * fT3T * TTRT + k10 * T3TTRT - k11 * fT3T * ALBT + k12 * T3ALBT + k22 / VTB + (fT3B - fT3T) * QT / VTB
+    d/dt(T3TBGT) <- k7 * fT3T * TBGT - k8 * T3TBGT + (T3TBGB - T3TBGT) * QT / VTB
+    d/dt(T3TTRT) <- k9 * fT3T * TTRT - k10 * T3TTRT + (T3TTRB - T3TTRT) * QT / VTB
+    d/dt(T3ALBT) <- k11 * fT3T * ALBT - k12 * T3ALBT + (T3ALBB - T3ALBT) * QT / VTB
+    d/dt(TBGT) <- -k1 * fT4T * TBGT + k2 * T4TBGT - k7 * fT3T * TBGT + k8 * T3TBGT - k42 * XT * TBGT + k43 * XTBGT + (TBGB - TBGT) * QT / VTB
+    d/dt(TTRT) <- -k3 * fT4T * TTRT + k4 * T4TTRT - k9 * fT3T * TTRT + k10 * T3TTRT - k38 * XT * TTRT + k39 * XTTRT + (TTRB - TTRT) * QT / VTB
+    d/dt(ALBT) <- -k5 * fT4T * ALBT + k6 * T4ALBT - k11 * fT3T * ALBT + k12 * T3ALBT + (ALBB - ALBT) * QT / VTB
+
+    # --- RB blood (k21/k28 = T4 influx/efflux, k23/k29 = T3 influx/efflux) ---
+    d/dt(fT4RB) <- -k1 * fT4RB * TBGRB + k2 * T4TBGRB - k3 * fT4RB * TTRRB + k4 * T4TTRRB - k5 * fT4RB * ALBRB + k6 * T4ALBRB + (-k21 * fT4RB + k28 * T4RBT * fuT4RBT) / VRBB + (fT4B - fT4RB) * QRB / VRBB
+    d/dt(T4TBGRB) <- k1 * fT4RB * TBGRB - k2 * T4TBGRB + (T4TBGB - T4TBGRB) * QRB / VRBB
+    d/dt(T4TTRRB) <- k3 * fT4RB * TTRRB - k4 * T4TTRRB + (T4TTRB - T4TTRRB) * QRB / VRBB
+    d/dt(T4ALBRB) <- k5 * fT4RB * ALBRB - k6 * T4ALBRB + (T4ALBB - T4ALBRB) * QRB / VRBB
+    d/dt(fT3RB) <- -k7 * fT3RB * TBGRB + k8 * T3TBGRB - k9 * fT3RB * TTRRB + k10 * T3TTRRB - k11 * fT3RB * ALBRB + k12 * T3ALBRB + (-k23 * fT3RB + k29 * T3RBT * fuT3RBT) / VRBB + (fT3B - fT3RB) * QRB / VRBB
+    d/dt(T3TBGRB) <- k7 * fT3RB * TBGRB - k8 * T3TBGRB + (T3TBGB - T3TBGRB) * QRB / VRBB
+    d/dt(T3TTRRB) <- k9 * fT3RB * TTRRB - k10 * T3TTRRB + (T3TTRB - T3TTRRB) * QRB / VRBB
+    d/dt(T3ALBRB) <- k11 * fT3RB * ALBRB - k12 * T3ALBRB + (T3ALBB - T3ALBRB) * QRB / VRBB
+    d/dt(TBGRB) <- -k1 * fT4RB * TBGRB + k2 * T4TBGRB - k7 * fT3RB * TBGRB + k8 * T3TBGRB - k42 * XRB * TBGRB + k43 * XTBGRB + (TBGB - TBGRB) * QRB / VRBB
+    d/dt(TTRRB) <- -k3 * fT4RB * TTRRB + k4 * T4TTRRB - k9 * fT3RB * TTRRB + k10 * T3TTRRB - k38 * XRB * TTRRB + k39 * XTTRRB + (TTRB - TTRRB) * QRB / VRBB
+    d/dt(ALBRB) <- -k5 * fT4RB * ALBRB + k6 * T4ALBRB - k11 * fT3RB * ALBRB + k12 * T3ALBRB + (ALBB - ALBRB) * QRB / VRBB
+    # RB tissue proper: free-fraction-scaled influx/efflux, T4->T3 conversion and clearance
+    d/dt(T4RBT) <- (k21 * fT4RB - k28 * T4RBT * fuT4RBT) / VRBT - k24 * T4RBT * fuT4RBT - k32 * T4RBT * fuT4RBT
+    d/dt(T3RBT) <- (k23 * fT3RB - k29 * T3RBT * fuT3RBT) / VRBT + k24 * T4RBT * fuT4RBT - k33 * T3RBT * fuT3RBT
+
+    # --- Liver blood (k25/k30 = T4 influx/efflux, k27/k31 = T3 influx/efflux) ---
+    d/dt(fT4L) <- -k1 * fT4L * TBGL + k2 * T4TBGL - k3 * fT4L * TTRL + k4 * T4TTRL - k5 * fT4L * ALBL + k6 * T4ALBL + (-k25 * fT4L + k30 * T4LT * fuT4LT) / VLB + (fT4B - fT4L) * QL / VLB
+    d/dt(T4TBGL) <- k1 * fT4L * TBGL - k2 * T4TBGL + (T4TBGB - T4TBGL) * QL / VLB
+    d/dt(T4TTRL) <- k3 * fT4L * TTRL - k4 * T4TTRL + (T4TTRB - T4TTRL) * QL / VLB
+    d/dt(T4ALBL) <- k5 * fT4L * ALBL - k6 * T4ALBL + (T4ALBB - T4ALBL) * QL / VLB
+    d/dt(fT3L) <- -k7 * fT3L * TBGL + k8 * T3TBGL - k9 * fT3L * TTRL + k10 * T3TTRL - k11 * fT3L * ALBL + k12 * T3ALBL + (-k27 * fT3L + k31 * T3LT * fuT3LT) / VLB + (fT3B - fT3L) * QL / VLB
+    d/dt(T3TBGL) <- k7 * fT3L * TBGL - k8 * T3TBGL + (T3TBGB - T3TBGL) * QL / VLB
+    d/dt(T3TTRL) <- k9 * fT3L * TTRL - k10 * T3TTRL + (T3TTRB - T3TTRL) * QL / VLB
+    d/dt(T3ALBL) <- k11 * fT3L * ALBL - k12 * T3ALBL + (T3ALBB - T3ALBL) * QL / VLB
+    # Liver tissue proper
+    d/dt(T4LT) <- (k25 * fT4L - k30 * T4LT * fuT4LT) / VLT - k26 * T4LT * fuT4LT - k34 * T4LT * fuT4LT
+    d/dt(T3LT) <- (k27 * fT3L - k31 * T3LT * fuT3LT) / VLT + k26 * T4LT * fuT4LT - k35 * T3LT * fuT3LT
+
+    # --- EDC X and X-TTR species ---
+    d/dt(XB) <- k36 / VB - k37 * XB - k38 * XB * TTRB - k42 * XB * TBGB + k39 * XTTRB + k43 * XTBGB + (XT * QT + XRB * QRB + XL * QL - XB * QC) / VB
+    d/dt(XTTRB) <- k38 * XB * TTRB - k39 * XTTRB + (XTTRT * QT + XTTRRB * QRB + XTTRL * QL - XTTRB * QC) / VB
+    d/dt(XT) <- -k38 * XT * TTRT - k42 * XT * TBGT + k39 * XTTRT + k43 * XTBGT + (XB - XT) * QT / VTB
+    d/dt(XTTRT) <- k38 * XT * TTRT - k39 * XTTRT + (XTTRB - XTTRT) * QT / VTB
+    d/dt(XRB) <- -k38 * XRB * TTRRB - k42 * XRB * TBGRB + k39 * XTTRRB + k43 * XTBGRB + (XB - XRB) * QRB / VRBB
+    d/dt(XTTRRB) <- k38 * XRB * TTRRB - k39 * XTTRRB + (XTTRB - XTTRRB) * QRB / VRBB
+    d/dt(XL) <- -k38 * XL * TTRL - k42 * XL * TBGL + k39 * XTTRL + k43 * XTBGL + (XB - XL) * QL / VLB
+    d/dt(XTTRL) <- k38 * XL * TTRL - k39 * XTTRL + (XTTRB - XTTRL) * QL / VLB
+    # --- X-TBG species ---
+    d/dt(XTBGB) <- k42 * XB * TBGB - k43 * XTBGB + (XTBGT * QT + XTBGRB * QRB + XTBGL * QL - XTBGB * QC) / VB
+    d/dt(XTBGT) <- k42 * XT * TBGT - k43 * XTBGT + (XTBGB - XTBGT) * QT / VTB
+    d/dt(XTBGRB) <- k42 * XRB * TBGRB - k43 * XTBGRB + (XTBGB - XTBGRB) * QRB / VRBB
+    d/dt(XTBGL) <- k42 * XL * TBGL - k43 * XTBGL + (XTBGB - XTBGL) * QL / VLB
+
+    # =====================================================================
+    # Derived outputs (plasma and tissue totals used for validation)
+    # =====================================================================
+    T4total_blood <- fT4B + T4TBGB + T4TTRB + T4ALBB # total T4 in Body Blood (pM)
+    T3total_blood <- fT3B + T3TBGB + T3TTRB + T3ALBB # total T3 in Body Blood (pM)
+    freeT4_blood <- fT4B # free T4 in Body Blood (pM)
+    freeT3_blood <- fT3B # free T3 in Body Blood (pM)
+    T4_liver_tissue <- T4LT # total T4 in Liver tissue proper (pM)
+    T3_liver_tissue <- T3LT # total T3 in Liver tissue proper (pM)
+    T4_RB_tissue <- T4RBT # total T4 in RB tissue proper (pM)
+    T3_RB_tissue <- T3RBT # total T3 in RB tissue proper (pM)
+    # Whole-body (extrathyroidal) T4 and T3 amounts (pmol); thyroid tissue is
+    # not a modelled state, so these are the extrathyroidal totals (AT4WB/AT3WB
+    # of Table S3) used for the mass-balance half-life check.
+    AT4_body <- (fT4B + T4TBGB + T4TTRB + T4ALBB) * VB + (fT4T + T4TBGT + T4TTRT + T4ALBT) * VTB + (fT4RB + T4TBGRB + T4TTRRB + T4ALBRB) * VRBB + (fT4L + T4TBGL + T4TTRL + T4ALBL) * VLB + T4LT * VLT + T4RBT * VRBT
+    AT3_body <- (fT3B + T3TBGB + T3TTRB + T3ALBB) * VB + (fT3T + T3TBGT + T3TTRT + T3ALBT) * VTB + (fT3RB + T3TBGRB + T3TTRRB + T3ALBRB) * VRBB + (fT3L + T3TBGL + T3TTRL + T3ALBL) * VLB + T3LT * VLT + T3RBT * VRBT
+    # Total T3 production rate (pmol/s): thyroidal + peripheral T4->T3 conversion
+    T3prod_total <- k22 + k24 * T4RBT * fuT4RBT * VRBT + k26 * T4LT * fuT4LT * VLT
+  })
+}
