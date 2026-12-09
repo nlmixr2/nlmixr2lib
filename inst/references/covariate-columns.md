@@ -9059,6 +9059,16 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Xiang_2018_baicalein.R` (time-invariant baicalein concentration driving the log-linear inhibition of LPS-stimulated TNF-alpha production in RAW264.7 macrophages, propagating downstream to IL-6, iNOS, and NO).
 - **Notes:** Specific scope because the value is bound to baicalein and the in-vitro experimental design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family; here the unit is uM (sibling concentration covariates such as `CONC_RIFAMPICIN_MGL` are reported in mg/L, so the `<units>` suffix is load-bearing). Distinct from the `STIM_<drug>_<units>` antimalarial-well family and the `CP_<drug>` plasma-PD-driver family.
 
+### CONC_FAVIPIRAVIR_UM (**canonical for in-vitro favipiravir concentration in a cell-culture medium driving intracellular triphosphate formation**)
+- **Description:** Favipiravir concentration in the medium of an in-vitro cell incubation, supplied as an exogenous covariate that drives formation of the intracellular active anabolite favipiravir ribofuranosyl-5'-triphosphate (FAVI-RTP). Time-varying: the applied concentration while favipiravir is in the medium, stepping to 0 at the medium wash/replace that starts the elimination phase. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** uM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the formation flux `kin x CONC_FAVIPIRAVIR_UM`, where `kin = kin_intercept + kin_slope x ln(CONC_FAVIPIRAVIR_UM)` is referenced to 1 uM; a value of 0 (blank medium) gives zero formation. Values observed: 32, 100, 320 and 1000 uM for 24 h, then 0 (Pertinez 2021 Methods, data of Smee et al.).
+- **Source aliases:** `[favipiravir]media` (Pertinez 2021 Eq 1 and Eq 6).
+- **Example models:** `Pertinez_2021_favipiravir_mdck.R` (intracellular FAVI-RTP in MDCK-cell monolayers; the paper's in vivo model replaces this covariate with the free plasma concentration).
+- **Notes:** Specific scope because the value is bound to favipiravir and the in-vitro incubation design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family, with the full INN token as in `CONC_MEROPENEM_MGL`. Unlike most members, which are static, it is time-varying because of the washout; supply a record at the washout time carrying 0. The nominal medium concentration is taken as the free concentration (10 percent FBS, low protein binding).
+
 ### CONC_DEXAMETHASONE_UM (**canonical for in-vitro / ex-vivo dexamethasone concentration in an incubation buffer driving a glucocorticoid-receptor binding model**)
 - **Description:** Dexamethasone concentration in the incubation buffer of an in-vitro or ex-vivo (tissue-slice, cell-culture) experiment, supplied as an exogenous covariate that drives drug binding to the glucocorticoid receptor. May be time-varying: the applied concentration while the drug is in the buffer, stepping to 0 at a washout. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
 - **Units:** uM

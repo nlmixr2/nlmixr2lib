@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Andrews 2021 artefenomel (OZ439), 2-2-4 cohort and full-study PK/PD models ([doi:10.1111/cts.12934](https://doi.org/10.1111/cts.12934)) -- healthy adults with induced blood-stage *P. falciparum* malaria.
+- Add Pertinez 2021 favipiravir and intracellular favipiravir ribofuranosyl-5'-triphosphate ([doi:10.1093/jac/dkab135](https://doi.org/10.1093/jac/dkab135)) -- Chinese adults with severe influenza (plasma PK, Wang 2020) and MDCK cells in vitro (intracellular FAVI-RTP).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
