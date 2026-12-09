@@ -1,0 +1,583 @@
+---
+title: "Midazolam Gut-Liver organ-on-a-chip (Milani 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midazolam Gut-Liver organ-on-a-chip (Milani 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod_fun <- readModelDb("Milani_2024_midazolam_invitro")
+mod <- rxode2::rxode2(mod_fun)
+cat("* Citation: ", mod$reference, "\n", sep = "")
+cat("* Description: ", mod$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1002/psp4.13110>
+* Open-access full text: <https://europepmc.org/article/MED/38356302>
+* Authors' R code for the system-parameter simulations:
+  <https://github.com/bedapub/Hepatocytes-activity-distribution>
+
+Milani and colleagues wrote a tutorial on modelling Gut-Liver organ-on-a-chip
+(OoC) experiments, in which a Transwell of intestinal cells (Caco-2/HT29)
+separates an apical from a basolateral medium compartment, and the basolateral
+medium recirculates through a liver microphysiological system (MPS) seeded with
+primary human hepatocytes. The paper's case study is a midazolam (MDZ)
+experiment designed *before* any data are collected: prior in vitro values for
+the permeability and intrinsic clearances of MDZ and its metabolite
+1'-hydroxymidazolam (1'-OH-MDZ), each with an uncertainty, are pushed through a
+ten-ODE compartmental model to predict the likely experimental outcomes
+(Figure 6), to choose sampling times by global sensitivity analysis (Figure 7)
+and to verify the design by simulation-estimation (Table 1).
+
+This file packages that midazolam model. It is a design (simulation) model: its
+parameter values are the prior inputs of Supplementary Table S9, not estimates
+fitted to experimental data.
+
+# The in vitro system
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Device | CN Bio Gut-Liver OoC (Milani et al., Lab Chip 2022) | Supplement, 'Gut-Liver OoC description' |
+| Apical medium volume | 325 uL, Transwell surface area 0.33 cm^2 | Table S9 |
+| Basolateral / liver medium volume | 1506 / 1394 uL | Table S9 |
+| Cells | 0.30 million enterocytes, 0.30 million hepatocytes | Table S9 |
+| Gut-liver medium flow | 90 uL/min | Table S9 |
+| Medium | bovine serum albumin 2 mg/mL (printed as 2 mg/L, see below) | Table S9 footnote a |
+| Dose | 10 uM MDZ in the apical medium at time zero | Table S9 'Drug initial concentration' |
+| Simulated experiments | 2500, summarized as 5th, 50th and 95th percentiles | Methods, 'Simulation of experimental outcomes' |
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+structure (which compartment exchanges with which) comes from Supplementary
+Figure S7 and the Methods; the algebraic form of each exchange term, the
+nm/s * cm^2 to uL/min conversion factor (0.006) and the two-membrane
+permeability factor (`NPERM = 2`) come from the authors' published RxODE code
+(`gut.liver.pop` and `gut.liver.MM` in `Example_cases_system_param.R`), which
+implements the same gut-liver compartments for a generic compound and for
+mycophenolic acid.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lpapp` (Papp, MDZ) | log(324) nm/s, uncertainty 20% | Table S9; Table 1 typical value |
+| `lpapp_1ohm` (Papp, 1'-OH-MDZ) | log(324) nm/s, 50% | Table S9; Table 1 |
+| `lclint_gut` (CLint,gut, MDZ) | log(17) uL/min/10^6 cells, 20% | Table S9; Table 1 |
+| `lclint_hep` (CLint,hep, MDZ) | log(105) uL/min/10^6 cells, 25% | Table S9; Table 1 |
+| `lclint_hep_1ohm` (CLint,hep, 1'-OH-MDZ) | log(7.0) uL/min/10^6 cells, 35% | Table S9; Table 1 |
+| `lq` (gut-liver flow Q) | log(90) uL/min, 20% | Table S9 |
+| `lncell_ent`, `lncell_hep` | log(0.30) million cells, 15% each | Table S9 |
+| `lfu_apical`, `lfu_basolateral` (MDZ) | log(0.33), 5% each | Table S9 (Equation S2) |
+| `lfu_apical_1ohm`, `lfu_basolateral_1ohm` | log(0.72), 5% each | Table S9 (Equation S2) |
+| `lkev_apical`, `lkev_liver` | log(0.01), log(0.05) uL/min, 15% each | Table S9; Equation 1 |
+| `v_apical`, `v_basolateral`, `v_liver` | 325, 1506, 1394 uL | Table S9 |
+| `sa` | 0.33 cm^2 | Table S9 |
+| `vcell_ent`, `vcell_hep` | 1.7, 3.9 uL/10^6 cells | Table S9 |
+| `nperm` | 2 | authors' code (`NPERM=2`) |
+| `expSd_*` (six outputs) | 0.15 | Table S9 'RUV (in all compartments)' = 15% (exp.) |
+| Uncertainty model `P_i = P exp(eta_i)` | -- | Equations 3 and 8 |
+| Permeability clearance `Papp * SA` | -- | Equation 7 |
+| Zero-order evaporation | -- | Equation 1; Methods 'Sampling volume and medium volume evaporation' |
+| MDZ -> 1'-OH-MDZ in gut cells and hepatocytes; 1'-OH-MDZ glucuronidated in hepatocytes | -- | Figure S7; Methods 'Simulation of experimental outcomes' |
+| Hepatocytes at equilibrium with the unbound liver medium | -- | Figure S7 legend; Methods ('metabolic clearance ... not limited by cell permeability') |
+
+## Unbound fractions from Equation S2
+
+Table S9 derives the medium unbound fractions from the plasma unbound fractions
+(2.35% MDZ, 10.6% 1'-OH-MDZ) with Equation S2,
+`fu_inc = 1 / (1 + (1 - fu_p) / (C_alb * fu_p) * C_BSA)`, with plasma albumin
+42.5 g/L. The printed BSA concentration of "2 mg/L" does not reproduce the
+tabulated 0.33 and 0.72; 2 g/L (2 mg/mL) reproduces both, so the unit is a
+misprint and the tabulated fractions are internally consistent.
+
+```{r fu-check}
+fu_inc <- function(fu_p, c_bsa, c_alb = 42.5) 1 / (1 + (1 - fu_p) / (c_alb * fu_p) * c_bsa)
+fu_chk <- data.frame(
+  analyte = c("midazolam", "1'-hydroxymidazolam"),
+  fu_plasma = c(0.0235, 0.106),
+  fu_medium_bsa_2_g_per_L = fu_inc(c(0.0235, 0.106), 2),
+  fu_medium_bsa_2_mg_per_L = fu_inc(c(0.0235, 0.106), 0.002),
+  fu_medium_table_S9 = c(0.33, 0.72)
+)
+knitr::kable(fu_chk, digits = 3)
+stopifnot(all(abs(fu_chk$fu_medium_bsa_2_g_per_L - fu_chk$fu_medium_table_S9) < 0.01))
+```
+
+# Model structure
+
+Each species has four states: the apical medium, the gut cell monolayer, the
+basolateral medium and the liver MPS. With concentrations in uM (pmol/uL),
+volumes in uL and time in minutes, and `CLperm = 2 * Papp * SA * 0.006` uL/min
+for each of the monolayer's two membranes:
+
+* apical to gut cells: `CLperm * (fu_apical * C_apical - C_cells)`
+* gut cells to basolateral: `CLperm * (C_cells - fu_basolateral * C_basolateral)`
+* basolateral to liver: `Q * (C_basolateral - C_liver)`
+* gut metabolism of MDZ to 1'-OH-MDZ: `CLint,gut * N_ent * C_cells`
+* hepatic metabolism: `CLint,hep * N_hep * fu_basolateral * C_liver`
+
+The two membranes in series give the monolayer the measured overall
+permeability clearance `Papp * SA` of Equation 7. The paper's model has a fifth
+state per species for the hepatocytes, exchanging with the liver medium by a
+permeability "assumed to be >> CLint,hep" (Figure S7; the authors' code uses
+10^7 uL/min). In that limit the hepatocyte concentration equals the unbound
+medium concentration, so this file lumps the hepatocytes into the `liver_mps`
+amount, whose distribution volume is the liver medium volume plus
+`fu * N_hep * V_hep` (0.39 uL for MDZ against 1394 uL of medium). The
+liver-medium concentration `Cliver_mps` is the medium concentration that is
+sampled.
+
+```{r states}
+mod$state
+stopifnot(identical(
+  mod$state,
+  c(
+    "apical", "gut_monolayer", "basolateral", "liver_mps",
+    "apical_1ohm", "gut_monolayer_1ohm", "basolateral_1ohm", "liver_mps_1ohm"
+  )
+))
+```
+
+## Mass balance with metabolism switched off
+
+With both intrinsic clearances at zero the system is closed: whatever the
+permeability, flow and evaporation, the four MDZ amounts must add up to the
+dose at every time. This checks every exchange term for a sign or volume error.
+
+```{r event-helper}
+# One dose of 10 uM x apical volume into the apical medium, then an
+# observation grid. Two or more declared endpoints: observation rows sit on an
+# ODE state and carry dvid = 1, which returns every output column.
+make_events <- function(ids, grid_min, amt = 10 * 325) {
+  dose <- data.frame(id = ids, time = 0, amt = amt, cmt = "apical", evid = 1L, dvid = NA_integer_)
+  obs <- expand.grid(time = grid_min, id = ids)
+  obs <- data.frame(id = obs$id, time = obs$time, amt = 0, cmt = "apical", evid = 0L, dvid = 1L)
+  out <- rbind(dose, obs)
+  out[order(out$id, out$time, -out$evid), ]
+}
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+```{r mass-balance}
+grid_mb <- seq(0, 72 * 60, by = 60)
+mb <- rxode2::rxSolve(
+  mod_typ, make_events(1, grid_mb),
+  params = c(lclint_gut = -Inf, lclint_hep = -Inf, lclint_hep_1ohm = -Inf),
+  useLinCmt = FALSE, returnType = "data.frame"
+)
+mb_total <- with(mb, apical + gut_monolayer + basolateral + liver_mps)
+mb_met <- with(mb, apical_1ohm + gut_monolayer_1ohm + basolateral_1ohm + liver_mps_1ohm)
+c(max_rel_error = max(abs(mb_total / 3250 - 1)), max_metabolite = max(mb_met))
+# A pure solve against its own conservation law: numerical error only.
+stopifnot(max(abs(mb_total / 3250 - 1)) < 1e-6, max(mb_met) < 1e-9)
+```
+
+# Replicating Figure 6: the most likely experimental outcomes
+
+## Typical profile
+
+The typical-value solve is compared with the median curves of Figure 6a, read
+off the published figure by the maintainers (peak height and time, to the
+resolution of the plot).
+
+```{r typical}
+grid <- seq(0, 72 * 60, by = 30)
+typ <- rxode2::rxSolve(mod_typ, make_events(1, grid), useLinCmt = FALSE, returnType = "data.frame")
+outputs <- c(
+  Capical = "MDZ - apical", Cbasolateral = "MDZ - basolateral", Cliver_mps = "MDZ - liver MPS",
+  Capical_1ohm = "1'-OH-MDZ - apical", Cbasolateral_1ohm = "1'-OH-MDZ - basolateral",
+  Cliver_mps_1ohm = "1'-OH-MDZ - liver MPS"
+)
+peak_of <- function(time_min, conc) {
+  i <- which.max(conc)
+  c(peak = conc[i], tpeak_h = time_min[i] / 60)
+}
+# Figure 6a median (green) curves, digitised: peak height (uM) and time (h).
+fig6a_median <- data.frame(
+  output = names(outputs)[-1],
+  paper_peak = c(0.043, 0.039, 1.47, 0.48, 0.48),
+  paper_tpeak_h = c(7, 8, 14, 26, 27)
+)
+typ_peaks <- t(sapply(names(outputs)[-1], function(v) peak_of(typ$time, typ[[v]])))
+typ_tab <- fig6a_median |>
+  mutate(
+    model_peak = typ_peaks[output, "peak"],
+    model_tpeak_h = typ_peaks[output, "tpeak_h"],
+    pct_diff = 100 * (model_peak / paper_peak - 1)
+  )
+typ_tab |>
+  mutate(output = outputs[output]) |>
+  dplyr::rename(
+    "Output" = output, "Figure 6a median peak (uM)" = paper_peak,
+    "Figure 6a median peak time (h)" = paper_tpeak_h, "Model typical peak (uM)" = model_peak,
+    "Model peak time (h)" = model_tpeak_h, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 3, 0, 3, 1, 1))
+# Deterministic solve against digitised curves: a 15% band covers reading
+# error; a mis-scaled Papp, CLint, cell number or volume moves the peaks by
+# far more.
+stopifnot(all(abs(typ_tab$pct_diff) < 15))
+```
+
+## Simulated experiments: scenarios of Figure 6a and 6b
+
+Figure 6 shows the 5th, 50th and 95th percentiles of 2500 simulated
+experiments. Panel (a) uses the Table S9 inputs as they stand (the cells are
+from the donors that produced the prior data, so no activity scaling is
+applied) with each parameter's uncertainty. Panel (b) additionally scales the
+two MDZ intrinsic clearances by an activity extrapolation factor drawn from the
+donor distribution of CYP3A4 activity (Equations 3 and 6a-6c; Supplement
+Table S9 caption): the enterocyte CYP3A4 (midazolam probe) distribution of
+Table S7 (Box-Cox lambda 0.05, Box-Cox SD 0.95, median 0.70 pmol/min/10^6
+cells) for CLint,gut and the hepatocyte CYP3A4 (testosterone probe)
+distribution of Table S5 (lambda 0.40, Box-Cox SD 4.1, median 53
+pmol/min/10^6 cells) for CLint,hep. Each draw starts from the median activity,
+adds a normal deviate with the Box-Cox SD on the transformed scale, back-
+transforms, and divides by the median, so the factor has a median of about 1.
+
+Because the clearance factor multiplies the clearance,
+`CL = EF * CL_ref * exp(eta)` is the same as adding `log(EF)` to the
+clearance eta. The simulation therefore draws every random effect in base R and
+passes it to `rxSolve()` as a data column, which keeps the cohort identical on
+any machine and lets the two panels share the same parameter-uncertainty
+draws. The figure's smooth percentile curves are reproduced by the model
+predictions without residual error. This vignette simulates 200 experiments
+per panel.
+
+```{r simulate}
+set.seed(38356302)
+n_exp <- 200
+omega <- mod$omega
+eta <- matrix(rnorm(n_exp * nrow(omega)), n_exp) %*% chol(omega)
+colnames(eta) <- rownames(omega)
+
+boxcox <- function(x, lambda) (x^lambda - 1) / lambda
+boxcox_inv <- function(y, lambda) (lambda * y + 1)^(1 / lambda)
+# Equations 6a-6c. Draws for which lambda * y + 1 <= 0 have no back-transform
+# and are redrawn (about 0.1% of the hepatocyte draws).
+draw_ef <- function(n, median_activity, lambda, sd_bc) {
+  y <- boxcox(median_activity, lambda) + rnorm(n, 0, sd_bc)
+  bad <- lambda * y + 1 <= 0
+  while (any(bad)) {
+    y[bad] <- boxcox(median_activity, lambda) + rnorm(sum(bad), 0, sd_bc)
+    bad <- lambda * y + 1 <= 0
+  }
+  boxcox_inv(y, lambda) / median_activity
+}
+ef_gut <- draw_ef(n_exp, median_activity = 0.70, lambda = 0.05, sd_bc = 0.95)
+ef_hep <- draw_ef(n_exp, median_activity = 53, lambda = 0.40, sd_bc = 4.1)
+rbind(EF_gut = quantile(ef_gut, c(0.05, 0.5, 0.95)), EF_hep = quantile(ef_hep, c(0.05, 0.5, 0.95)))
+
+grid_sim <- seq(0, 72 * 60, by = 60)
+sim_panel <- function(eta_mat, panel) {
+  re <- as.data.frame(eta_mat)
+  re$id <- seq_len(nrow(re))
+  ev <- merge(make_events(re$id, grid_sim), re, by = "id")
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  out <- rxode2::rxSolve(mod, ev, omega = NA, sigma = NA, useLinCmt = FALSE, returnType = "data.frame")
+  out$panel <- panel
+  out
+}
+eta_b <- eta
+eta_b[, "etalclint_gut"] <- eta_b[, "etalclint_gut"] + log(ef_gut)
+eta_b[, "etalclint_hep"] <- eta_b[, "etalclint_hep"] + log(ef_hep)
+sim <- bind_rows(
+  sim_panel(eta, "(a) same cell donors"),
+  sim_panel(eta_b, "(b) CYP3A4 activity scaling")
+)
+stopifnot(!anyNA(sim[, names(outputs)]))
+```
+
+```{r fig6, fig.width = 8, fig.height = 9, fig.cap = "Replicates Figure 6 of Milani 2024: 5th, 50th and 95th percentiles of the simulated concentrations in the three sampled media for (a) the Table S9 inputs and (b) CYP3A4 activity scaling of the MDZ intrinsic clearances. Dashed line: limit of quantification 0.001 uM."}
+pct <- sim |>
+  select(id, time, panel, all_of(names(outputs))) |>
+  pivot_longer(all_of(names(outputs)), names_to = "output", values_to = "conc") |>
+  group_by(panel, output, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = quantile(conc, 0.50), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(output = factor(outputs[output], levels = outputs))
+pct |>
+  pivot_longer(c(p05, p50, p95), names_to = "percentile", values_to = "conc") |>
+  ggplot(aes(time / 60, conc, colour = percentile)) +
+  geom_line() +
+  geom_hline(yintercept = 0.001, linetype = "dashed", colour = "red") +
+  facet_grid(output ~ panel, scales = "free_y") +
+  scale_colour_manual(values = c(p05 = "#E64B35", p50 = "#00A087", p95 = "#3C5488")) +
+  labs(x = "Time (h)", y = "Concentration (uM)", colour = NULL) +
+  theme_bw()
+```
+
+The table compares the peak of each percentile curve with the values read off
+Figure 6 by the maintainers.
+
+```{r fig6-table}
+fig6_paper <- tribble(
+  ~panel, ~output, ~p05, ~p50, ~p95,
+  "(a) same cell donors", "Cbasolateral", 0.022, 0.043, 0.077,
+  "(a) same cell donors", "Cliver_mps", 0.019, 0.039, 0.070,
+  "(a) same cell donors", "Capical_1ohm", 0.94, 1.47, 2.15,
+  "(a) same cell donors", "Cbasolateral_1ohm", 0.34, 0.48, 0.61,
+  "(a) same cell donors", "Cliver_mps_1ohm", 0.34, 0.48, 0.61,
+  "(b) CYP3A4 activity scaling", "Cbasolateral", 0.009, 0.040, 0.150,
+  "(b) CYP3A4 activity scaling", "Cliver_mps", 0.007, 0.036, 0.145,
+  "(b) CYP3A4 activity scaling", "Capical_1ohm", 0.73, 1.40, 2.30,
+  "(b) CYP3A4 activity scaling", "Cbasolateral_1ohm", 0.32, 0.47, 0.61,
+  "(b) CYP3A4 activity scaling", "Cliver_mps_1ohm", 0.32, 0.46, 0.60
+) |>
+  pivot_longer(c(p05, p50, p95), names_to = "percentile", values_to = "paper_peak")
+sim_peaks <- pct |>
+  mutate(output = names(outputs)[match(output, outputs)]) |>
+  pivot_longer(c(p05, p50, p95), names_to = "percentile", values_to = "conc") |>
+  group_by(panel, output, percentile) |>
+  summarise(model_peak = max(conc), .groups = "drop")
+fig6_tab <- inner_join(fig6_paper, sim_peaks, by = c("panel", "output", "percentile")) |>
+  mutate(pct_diff = 100 * (model_peak / paper_peak - 1))
+fig6_tab |>
+  mutate(output = outputs[output]) |>
+  dplyr::rename(
+    "Panel" = panel, "Output" = output, "Percentile" = percentile,
+    "Figure 6 peak (uM)" = paper_peak, "Simulated peak (uM)" = model_peak,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 3, 3, 0))
+# Centre of the cohort only: the median curves sit on the paper's within
+# reading error, while the 5th and 95th percentiles of 200 experiments (and the
+# heavy-tailed hepatocyte activity factor in panel b) move with the draw.
+med <- fig6_tab$pct_diff[fig6_tab$percentile == "p50"]
+stopifnot(abs(median(med)) < 10, max(abs(med)) < 25)
+```
+
+Every median curve lands within about 7% of the published one, and in panel
+(a) the 5th and 95th percentiles do too, within about 10%. The widest gaps are
+the tails of MDZ in the basolateral and liver media in panel (b), where the 5th
+percentile sits about 30% above the figure (0.012 against 0.009 uM, near the
+bottom of the plotted axis) and the 95th about 13% above. Both tails are set by
+the extremes of the hepatocyte and enterocyte activity factors; with 200
+rather than 2500 experiments, and tails that the Box-Cox back-transform makes
+long, they vary with the draw.
+
+## Exposure in the basolateral medium (PKNCA)
+
+The paper reports no NCA. For reference, the exposure of the 200 simulated
+experiments in the basolateral medium, which is the compartment whose MDZ
+signal carries most of the information on Papp and CLint,gut (Figure 7b), is
+summarised by panel with PKNCA.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cbasolateral)) |>
+  transmute(id, time_h = time / 60, Cbasolateral, treatment = panel)
+dose_df <- conc_df |>
+  distinct(id, treatment) |>
+  mutate(time_h = 0, dose = 3250)
+nca_conc <- PKNCA::PKNCAconc(conc_df, Cbasolateral ~ time_h | treatment + id)
+nca_dose <- PKNCA::PKNCAdose(dose_df, dose ~ time_h | treatment + id)
+intervals <- data.frame(start = 0, end = 72, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(nca_conc, nca_dose, intervals = intervals))
+nca_sum <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    median = median(PPORRES), p05 = quantile(PPORRES, 0.05), p95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  )
+nca_sum |>
+  mutate(PPTESTCD = c(cmax = "Cmax (uM)", tmax = "Tmax (h)", auclast = "AUC0-72 (uM*h)")[PPTESTCD]) |>
+  dplyr::rename("Scenario" = treatment, "NCA parameter" = PPTESTCD, "Median" = median, "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(digits = 3)
+stopifnot(nrow(nca_sum) == 6, !anyNA(nca_sum$median))
+```
+
+# Replicating Figure 3: Transwell surface area and apical volume
+
+Figure 3 uses the same gut-liver structure for a metabolically stable compound
+of low permeability (Papp 0.4 nm/s, etoposide-like) with no gut or hepatic
+metabolism, all media unbound, 0.5 million cells of each type, 60 uL/min
+gut-liver flow and no evaporation (Table S2; the authors' code also sets the
+enterocyte volume to 1.7 uL/10^6 cells). Panel (a) varies the Transwell format
+(surface area 0.143, 0.33, 1.12 and 4.67 cm^2 with apical volumes 75, 100, 500
+and 1500 uL); panel (b) keeps 1.12 cm^2 and scales the 500 uL apical volume by
+0.33 to 3. The initial apical concentration is 10 uM in every case.
+
+```{r fig3}
+fig3_theta <- c(
+  lpapp = log(0.4), lclint_gut = -Inf, lclint_hep = -Inf, lclint_hep_1ohm = -Inf,
+  lq = log(60), lncell_ent = log(0.5), lncell_hep = log(0.5),
+  lfu_apical = 0, lfu_basolateral = 0, lkev_apical = -Inf, lkev_liver = -Inf
+)
+fig3_designs <- bind_rows(
+  data.frame(panel = "(a) Transwell format", sa = c(0.143, 0.33, 1.12, 4.67), v_apical = c(75, 100, 500, 1500)),
+  data.frame(panel = "(b) apical volume", sa = 1.12, v_apical = 500 * c(0.33, 0.5, 1, 2, 3))
+)
+grid3 <- sort(unique(c(seq(0, 96 * 60, by = 30), c(0.5, 1, 2, 4, 8, 24, 48) * 60)))
+fig3 <- bind_rows(lapply(seq_len(nrow(fig3_designs)), function(i) {
+  d <- fig3_designs[i, ]
+  out <- rxode2::rxSolve(
+    mod_typ, make_events(1, grid3, amt = 10 * d$v_apical),
+    params = c(fig3_theta, sa = d$sa, v_apical = d$v_apical),
+    useLinCmt = FALSE, returnType = "data.frame"
+  )
+  out$panel <- d$panel
+  out$design <- sprintf("SA %.3g cm^2, V %.0f uL", d$sa, d$v_apical)
+  out$v_apical <- d$v_apical
+  out
+}))
+```
+
+```{r fig3-plot, fig.width = 8, fig.height = 6, fig.cap = "Replicates Figure 3 of Milani 2024: apical and basolateral concentrations of a low-permeability (0.4 nm/s), metabolically stable compound for (a) four Transwell formats and (b) five apical volumes over a 1.12 cm^2 Transwell. Dashed line: limit of quantification 0.001 uM; points at the sampling times 0.5, 1, 2, 4, 8, 24 and 48 h."}
+fig3_long <- fig3 |>
+  filter(time <= 48 * 60) |>
+  select(panel, design, time, Capical, Cbasolateral) |>
+  pivot_longer(c(Capical, Cbasolateral), names_to = "medium", values_to = "conc") |>
+  mutate(medium = c(Capical = "Apical", Cbasolateral = "Basolateral")[medium])
+ggplot(fig3_long, aes(time / 60, conc, colour = design)) +
+  geom_line() +
+  geom_point(data = filter(fig3_long, time %in% (c(0.5, 1, 2, 4, 8, 24, 48) * 60))) +
+  geom_hline(yintercept = 0.001, linetype = "dashed") +
+  facet_grid(medium ~ panel, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Concentration (uM)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.text = element_text(size = 7))
+```
+
+The text of the Results states three outcomes that this solve reproduces:
+
+```{r fig3-claims}
+conc_at <- function(df, h, col) {
+  x <- df[[col]][df$time == h * 60]
+  stopifnot(length(x) == 1)
+  x
+}
+by_design <- split(fig3, fig3$design)
+sa_large <- by_design[["SA 4.67 cm^2, V 1500 uL"]]
+sa_small <- by_design[["SA 0.143 cm^2, V 75 uL"]]
+v_third <- by_design[[sprintf("SA 1.12 cm^2, V %.0f uL", 500 * 0.33)]]
+v_triple <- by_design[["SA 1.12 cm^2, V 1500 uL"]]
+depletion <- function(df, h) 100 * (1 - conc_at(df, h, "Capical") / 10)
+# First time (h) the basolateral concentration reaches the 0.001 uM LOQ.
+loq_time_h <- function(df) {
+  df <- df[order(df$time), ]
+  stopifnot(any(df$Cbasolateral >= 0.001))
+  stats::approx(df$Cbasolateral, df$time, xout = 0.001, ties = "ordered")$y / 60
+}
+claims <- data.frame(
+  claim = c(
+    "4.67 cm^2: basolateral concentration at 1 h (uM)",
+    "0.143 cm^2: basolateral concentration at 8 h (uM)",
+    "0.143 cm^2: basolateral concentration at 24 h (uM)",
+    "4.67 cm^2: time to reach the LOQ (h)",
+    "0.143 cm^2: time to reach the LOQ (h)",
+    "1/3 apical volume: apical depletion at 48 h (%)",
+    "3-fold apical volume: apical depletion at 48 h (%)",
+    "1/3 apical volume: apical depletion at 96 h (%)",
+    "3-fold apical volume: apical depletion at 96 h (%)"
+  ),
+  model = c(
+    conc_at(sa_large, 1, "Cbasolateral"), conc_at(sa_small, 8, "Cbasolateral"),
+    conc_at(sa_small, 24, "Cbasolateral"), loq_time_h(sa_large), loq_time_h(sa_small),
+    depletion(v_third, 48), depletion(v_triple, 48), depletion(v_third, 96), depletion(v_triple, 96)
+  )
+)
+claims |>
+  dplyr::rename("Quantity" = claim, "Model" = model) |>
+  knitr::kable(digits = 4)
+stopifnot(
+  # Detectable after 1 h with the 4.67 cm^2 insert.
+  claims$model[4] < 1,
+  # 'requires an incubation duration of at least 24 h' with the 0.143 cm^2
+  # insert: undetectable at the 8 h sample, the LOQ reached close to 24 h.
+  claims$model[5] > 8, claims$model[5] < 30,
+  # ~5% and ~0.5% apical depletion for the 1/3- and 3-fold apical volumes.
+  abs(claims$model[6] - 5) < 1.5, abs(claims$model[7] - 0.5) < 0.2
+)
+```
+
+With the 4.67 cm^2 insert the compound is detectable in the basolateral medium
+within the first hour; with the 0.143 cm^2 insert it reaches the LOQ only at
+about 24 h, matching "detection of the compound in the basolateral side
+requires an incubation duration of at least 24 h".
+
+The Results text places the ~5% and ~0.5% apical depletion "after 96 h of
+incubation"; the model gives those values at 48 h and about twice as much at
+96 h. The authors' code for this panel solves to 48 h (2880 min), which is the
+incubation length shown in Figure 3, so the "96 h" in the text appears to be a
+slip.
+
+# What is not reproduced
+
+* **Figure 7 and Table 1.** The global dynamic sensitivity analysis (Morris
+  screening, R package ODEsensitivity) and the simulation-estimation of the five
+  DMPK parameters in Phoenix NLME are analyses run *on* the model; they need
+  the sampling-design machinery and an estimation engine rather than a
+  different model. The typical values of Table 1 are the ones in this file.
+* **Figure 4 and Figures S2-S3 (sampling volume and evaporation).** These use
+  mycophenolic acid and its glucuronide with the parameters of the authors'
+  earlier Gut-Liver OoC study (Milani et al., Lab Chip 2022; Tables S3-S4),
+  including an efflux ratio that the midazolam model does not have. They
+  belong with an extraction of that study.
+* **Figure 5 and Tables S5-S7.** Statistics of donor enzyme-activity
+  distributions; only the CYP3A4 rows are used here, to scale the clearances
+  for Figure 6b.
+
+# Assumptions and deviations
+
+* **Hepatocyte compartment lumped.** The paper's fifth state per species (the
+  hepatocytes) is replaced by its instantaneous-equilibrium limit, which is what
+  the paper's assumption of a hepatocyte permeability much faster than
+  CLint,hep implies; the hepatocyte volume (3.9 uL/10^6 cells) enters the
+  distribution volume of the liver compartment.
+* **Equation form from the authors' code.** The paper prints no ODEs for the
+  midazolam model. The exchange terms, the 0.006 conversion factor and the
+  two-membrane factor `NPERM = 2` follow the authors' published RxODE models
+  for the same device; the compartments and metabolic routes follow Figure S7
+  and the Methods. Every MDZ clearance is assumed to form 1'-OH-MDZ (Figure S7
+  draws all CLint,gut and CLint,hep of MDZ as the 1'-OH-MDZ formation route),
+  and 1'-OH-MDZ is not metabolized by the gut cells.
+* **Unbound fraction in the liver medium.** The basolateral medium recirculates
+  through the liver MPS, so the liver medium uses the basolateral unbound
+  fraction, as in the authors' code.
+* **Uncertainty as variance.** Table S9 gives each uncertainty as a CV%. The
+  between-experiment variances are taken as CV^2 (for example 20% -> 0.04),
+  following the authors' code, which writes a 15% exponential error as
+  `0.15^2`; `log(1 + CV^2)` would differ by at most 11% (for the 50% Papp
+  uncertainty of 1'-OH-MDZ).
+* **Estimated versus fixed.** The five DMPK parameters the design is meant to
+  estimate (Table 1) are left free; the system parameters, which the paper
+  holds at their typical values when fitting, are `fixed()`. None of the values
+  was estimated from experimental data in this paper.
+* **Sampling volume not modelled.** Table S9 lists sample volumes (20 uL apical,
+  50 uL basolateral and liver) for the design, but the Figure 6 percentile
+  curves are smooth, and removing an aliquot does not change the concentration
+  in the medium that remains. The model has no sampling-volume removal; the
+  medium volumes change only by evaporation.
+* **Evaporation.** Apical and liver media lose volume at the zero-order rates
+  of Table S9; the basolateral volume is constant because it overspills into
+  the liver MPS (Supplement, Table S4 note). Simulations far beyond 72 h should
+  check that the remaining volumes stay positive.
+* **Figure 6b scaling.** The extrapolation factor is drawn from the median
+  activity of each distribution (the donor's own activity is not given), and
+  the parameter uncertainty of Figure 6a is applied on top of it, following
+  Equation 3.
+* **BSA concentration.** Table S9 prints the medium BSA concentration as
+  2 mg/L; Equation S2 reproduces the tabulated unbound fractions only with
+  2 g/L.

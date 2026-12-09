@@ -6578,6 +6578,8 @@ navbar:
         href: articles/Hyland_2009_midazolam_glucuronidation.html
       - text: "Midazolam infants adults (Cella 2012)"
         href: articles/Cella_2012_midazolam_paediatric_scaling.html
+      - text: "Midazolam invitro (Milani 2024)"
+        href: articles/Milani_2024_midazolam_invitro.html
       - text: "Midazolam ketoconazole ddi pbpk (Quinney 2013)"
         href: articles/Quinney_2013_midazolam_ketoconazole.html
       - text: "Midazolam monkey pbpk (Yau 2023)"
@@ -13598,6 +13600,7 @@ articles:
   - articles/Mielke_2025_fluorouracil_pbpk
   - articles/Mikhailova_2026_dapagliflozin_mpbpk
   - articles/Milakovic_2024_linezolid
+  - articles/Milani_2024_midazolam_invitro
   - articles/MilenkovicGrisic_2024_tumor_dynamics
   - articles/Mileva_2021_doxycycline_rabbit
   - articles/Miller_2016_bacteremia
