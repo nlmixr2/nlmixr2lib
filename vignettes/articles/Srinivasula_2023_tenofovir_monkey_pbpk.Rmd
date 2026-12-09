@@ -1,0 +1,450 @@
+---
+title: "Tenofovir lymph-node PBPK in SIV-infected rhesus macaques (Srinivasula 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tenofovir lymph-node PBPK in SIV-infected rhesus macaques (Srinivasula 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5,
+  message = FALSE
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Srinivasula_2023_tenofovir_kinase_monkey_pbpk"))$reference`
+* Description (scenario i): `r rxode2::rxode(readModelDb("Srinivasula_2023_tenofovir_kinase_monkey_pbpk"))$description`
+* Description (scenario ii): `r rxode2::rxode(readModelDb("Srinivasula_2023_tenofovir_lnmcuptake_monkey_pbpk"))$description`
+* Article: <https://doi.org/10.3389/fimmu.2023.1213455> (PMC10544331, open access)
+* Supplement: Supplementary Material (model glossary, Equations 1-11, the
+  logistic time course of the changing parameters, and Supplementary Table 5
+  with every parameter value).
+
+Srinivasula 2023 measured tenofovir (TFV) in plasma and lymph-node tissue and
+its active anabolite tenofovir diphosphate (TFV-dp) in peripheral-blood and
+lymph-node mononuclear cells (PBMC, LNMC) of 21 SIV-infected rhesus macaques
+after one and three months of daily subcutaneous antiretroviral therapy (ART).
+TFV-dp rose in both cell types between months 1 and 3, faster in LNMC, while
+plasma TFV fell. To ask whether a pharmacokinetic mechanism could explain this,
+the authors simplified the non-human-primate TFV PBPK model of Perazzolo 2022
+(J Pharm Sci 111:529) to seven compartments (subcutaneous space, plasma, PBMC,
+kidney, rest-of-body, lymph-node sinus and LNMC) and simulated a typical
+7.8 kg macaque under two hypotheses for what changes as ART reduces immune
+activation:
+
+* **Scenario i** (`Srinivasula_2023_tenofovir_kinase_monkey_pbpk`): plasma
+  clearance rises, the first phosphorylation rate constant kf1 rises, and
+  mononuclear-cell migration between blood and lymph node speeds up.
+* **Scenario ii** (`Srinivasula_2023_tenofovir_lnmcuptake_monkey_pbpk`): plasma
+  clearance rises, TFV uptake from the lymph-node sinus into LNMC rises 60-fold,
+  and migration speeds up the same way.
+
+The changing parameters move from their ART-initiation value to their month-3
+value along one logistic curve in time (midpoint 45 days, slope 0.12 per day).
+The two scenarios share every other value, so they are packaged as two model
+files with identical structure; they differ only in the month-3 values of kf1
+and of the sinus-to-LNMC uptake rate constant.
+
+```{r load-models}
+mod_kinase <- readModelDb("Srinivasula_2023_tenofovir_kinase_monkey_pbpk")
+mod_uptake <- readModelDb("Srinivasula_2023_tenofovir_lnmcuptake_monkey_pbpk")
+```
+
+# Population
+
+Twenty-one Indian-origin rhesus macaques (10 female, 11 male; median age 5.4
+years, range 2.6-17.3; median weight 7.8 kg, range 3.8-12.8 kg at recruitment)
+were infected with SIVmac239-nef-stop and, five weeks later, started daily ART
+for 13 weeks: TFV 20 mg/kg and emtricitabine 30 mg/kg subcutaneously, and the
+integrase inhibitor L-870812 20 mg/kg orally (article Methods). Eleven animals
+also received three anti-alpha4beta7 antibody infusions between months 1 and 3,
+which did not change drug levels, so the arms were pooled. Plasma TFV and
+PBMC / LNMC TFV-dp were measured pre-dose on Day 28 (month 1) and Day 91
+(month 3) in all 21 animals; lymph-node tissue TFV was measured in a subgroup
+of 12 (month 1) and 13 (month 3) animals.
+
+The PBPK model was not fitted to these data. Its parameters are those of a
+typical 7.8 kg non-human primate imported from Perazzolo 2022, with the
+month-3 values chosen by the authors to reproduce the observed trends
+(Supplementary Table 5). The model therefore has no between-animal
+variability and no residual error, and this vignette simulates the one typical
+animal the paper simulates.
+
+# Source trace
+
+Every model equation and parameter, with its source location. All numerical
+values are from Supplementary Table 5 unless stated.
+
+| Model element | Value | Source |
+|---|---|---|
+| Subcutaneous depot, first-order absorption `ka` (kabs) | 0.03 1/min | Suppl. Eq. 1; Table 5 |
+| Plasma (`central`), volume `vc` (Vplasma) | 544 mL | Suppl. Eq. 2; Table 5 |
+| Kidney (`a_kidney`), flow-limited, volume, flow, partition | 42 mL, 395 mL/min, Kkidney 10 | Suppl. Eq. 3; Table 5 |
+| Clearance from kidney venous blood, `cl * C_kidney / Kkidney` | 112 mL/min at ART start, 128 at month 3 | Suppl. Eq. 3; Table 5 'Clearance (CL)' |
+| Rest-of-body (`a_remainder`), flow-limited, Krob | 3.32 | Suppl. Eq. 4; Table 5 |
+| Rest-of-body volume | 7.8 x 1000 / 1.03 - Vkidney - Vplasma mL | Table 5 'Vrob' |
+| Rest-of-body flow | 2081.4 - Qkidney mL/min | Table 5 'Qrob' |
+| Lymph flow from rest-of-body to sinus and sinus to plasma | 3 x (7.8 / 10)^0.75 mL/min | Suppl. Eq. 2, 4, 8; Table 5 'Qlymph' |
+| PBMC (`pbmc`, `pbmc_tfvmp`, `pbmc_tfvdp`), volume | 0.01 x Vplasma | Suppl. Eq. 5-7; Table 5 'VPBMC' |
+| Plasma to PBMC uptake / release `kin_pbmc`, `kout_pbmc` | 3.0e-5, 4.0e-4 1/min | Suppl. Eq. 2, 5; Table 5 |
+| Lymph-node volume `v_lnode` (Vlymphnodes) | 58 mL | Table 5 |
+| Sinus (`is_lnode`) and LNMC (`int_lnode`, `_tfvmp`, `_tfvdp`) volumes | 0.3 and 0.7 x Vlymphnodes | Suppl. Eq. 8-11; Table 5 'Vsin', 'VLNMC' |
+| Sinus to LNMC uptake `kin_int_lnode` (kin,LNMC) | 2.0e-5 1/min at start; month 3: 2.0e-5 (i), 1.2e-3 (ii) | Suppl. Eq. 8, 9; Table 5 |
+| LNMC to sinus release `kout_int_lnode` | 4.0e-4 1/min | Table 5 |
+| Phosphorylation TFV to TFV-mp `kmet_tfvmp` (kf1) | 0.0045 1/min at start; month 3: 0.01 (i), 0.0045 (ii) | Suppl. Eq. 5, 6, 9, 10; Table 5 |
+| Dephosphorylation TFV-mp to TFV `kicv` (kb1) | 0.05 1/min | Table 5 |
+| Phosphorylation TFV-mp to TFV-dp `kmet_tfvdp` (kf2) | 0.25 1/min | Suppl. Eq. 6, 7, 10, 11; Table 5 |
+| Dephosphorylation TFV-dp to TFV-mp `kicv_tfvmp` (kb2) | 0.066 1/min | Table 5 |
+| Migration blood to lymph node `k_pbmc_int_lnode` (kmigration,in) | 4.0e-3 1/min at start, 7.5e-3 at month 3 | Suppl. Eq. 5-7, 9-11; Table 5 |
+| Migration lymph node to blood `k_int_lnode_pbmc` (kmigration,out) | 1.75e-3 1/min at start, 2.5e-3 at month 3 | Suppl. Eq. 5-7, 9-11; Table 5 |
+| Logistic time course `Bottom + (Top - Bottom) / (1 + exp(-S (t - HW)))` | HW `t50` = 45 day, S `kslope` = 0.12 1/day | Supplement, text after Eq. 11 |
+| TFV-dp in fmol per million cells | 282.9 fL per cell, 447.17 g/mol | Supplement, text after Eq. 11 |
+| Dose | 20 mg/kg x 7.8 kg = 156 mg once daily, subcutaneous | Table 5; article Methods |
+
+## Units
+
+The supplement writes Equations 1-11 in concentrations (ng/mL) multiplied by
+compartment volumes; the packaged models carry the same equations as amounts
+(mg) in each compartment, which is the same system. Time is in minutes because
+every rate constant and flow in Table 5 is per minute; the logistic time
+course is evaluated on days (`t / 1440`), the unit of its midpoint. Doses are in
+mg of TFV into `depot`. The subcutaneous injection volume (Vinj = 10 mL) only
+converts the depot amount into the depot concentration the supplement writes
+(C_subQ = D / Vinj) and so does not appear in the amount form. The supplement
+re-initialises the subcutaneous compartment every day with the new dose plus
+what is left from the previous day, which is exactly a daily bolus into
+`depot`.
+
+Model outputs:
+
+* `Cc`: plasma TFV (ng/mL), Figure 1B.
+* `Clnode`: lymph-node tissue TFV (ng/mL of tissue), Figure 1C. Parent TFV in
+  the sinus plus LNMC divided by the whole lymph-node volume (see the
+  Assumptions section for how this was identified).
+* `Cpbmc_tfvdp`: PBMC TFV-dp (fmol per million cells), Figure 1D.
+* `Cint_lnode_tfvdp`: LNMC TFV-dp (fmol per million cells), Figure 1E.
+
+```{r units-check}
+# The fmol / 10^6 cell factor applied to a TFV-dp concentration in ng/mL:
+# 1 / 447.17 g/mol x 1e6 fmol/nmol x 282.9e-15 L x 1e6 cells x 1000 mL/L.
+conv <- 1 / 447.17 * 1e6 * 282.9e-15 * 1e6 * 1000
+conv
+stopifnot(abs(conv - 1e6 * 2.829e-4 / 447.17) < 1e-12)
+```
+
+# Simulation
+
+The paper simulates a typical macaque dosed once daily for the 91 days of ART
+and plots the trough (pre-dose) concentrations. Doses are given at days
+0, 1, ..., 90; the trough on day `d` is read one minute before that day's dose
+(on day 91, after the last dose interval).
+
+```{r simulate}
+dose_mg <- 20 * 7.8
+trough_days <- 1:91
+ev <- rxode2::et(amt = dose_mg, ii = 1440, addl = 90, cmt = "depot") |>
+  rxode2::et(trough_days * 1440 - 1, cmt = "central")
+
+sim_trough <- function(mod, scenario) {
+  as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")) |>
+    dplyr::mutate(day = round((time + 1) / 1440), scenario = scenario)
+}
+
+troughs <- dplyr::bind_rows(
+  sim_trough(mod_kinase, "Scenario i: increased phosphorylation"),
+  sim_trough(mod_uptake, "Scenario ii: increased LNMC uptake")
+)
+stopifnot(nrow(troughs) == 2 * length(trough_days))
+```
+
+## Replicate Figure 1B-E
+
+Replicates Figure 1B-E of Srinivasula 2023 (orange open circles: scenario i;
+blue open circles: scenario ii). The points show the observed medians and
+interquartile ranges at month 1 and month 3 (Supplementary Tables 2 and 3;
+lymph-node tissue TFV in subgroup A only); the individual animal values
+plotted in the paper are not reproduced here.
+
+```{r figure-1, fig.height = 6}
+obs <- tibble::tribble(
+  ~panel, ~day, ~median, ~q1, ~q3,
+  "B: plasma TFV (ng/mL)", 28, 42.9, 30.6, 63.6,
+  "B: plasma TFV (ng/mL)", 91, 27.9, 18.0, 39.8,
+  "C: lymph-node tissue TFV (ng/mL)", 28, 754.9, 520.1, 1664.8,
+  "C: lymph-node tissue TFV (ng/mL)", 91, 892.1, 279.4, 1596.2,
+  "D: PBMC TFV-dp (fmol/10^6 cells)", 28, 681.2, 484.9, 1097.3,
+  "D: PBMC TFV-dp (fmol/10^6 cells)", 91, 916.1, 709.7, 1370.8,
+  "E: LNMC TFV-dp (fmol/10^6 cells)", 28, 130.9, 54.8, 409.1,
+  "E: LNMC TFV-dp (fmol/10^6 cells)", 91, 522.1, 233.2, 701.3
+)
+
+sim_long <- troughs |>
+  dplyr::select(day, scenario, Cc, Clnode, Cpbmc_tfvdp, Cint_lnode_tfvdp) |>
+  tidyr::pivot_longer(c(Cc, Clnode, Cpbmc_tfvdp, Cint_lnode_tfvdp),
+    names_to = "output", values_to = "value"
+  ) |>
+  dplyr::mutate(panel = dplyr::recode(output,
+    Cc = "B: plasma TFV (ng/mL)",
+    Clnode = "C: lymph-node tissue TFV (ng/mL)",
+    Cpbmc_tfvdp = "D: PBMC TFV-dp (fmol/10^6 cells)",
+    Cint_lnode_tfvdp = "E: LNMC TFV-dp (fmol/10^6 cells)"
+  ))
+
+ggplot(sim_long, aes(day, value)) +
+  geom_point(aes(colour = scenario), shape = 1, size = 1.2) +
+  geom_pointrange(
+    data = obs, aes(x = day, y = median, ymin = q1, ymax = q3),
+    colour = "purple", shape = 4
+  ) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_y_log10(limits = c(10, 10000)) +
+  scale_x_continuous(breaks = seq(0, 91, 14)) +
+  scale_colour_manual(values = c("darkorange", "steelblue")) +
+  labs(
+    x = "Days on ART", y = NULL, colour = NULL,
+    title = "Simulated trough concentrations, typical 7.8 kg macaque",
+    caption = "Replicates Figure 1B-E of Srinivasula 2023. Purple: observed median (IQR)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The simulation reproduces the paper's figure: plasma TFV troughs near
+45 ng/mL in the first weeks falling to about 28 ng/mL by day 91; lymph-node
+tissue TFV near 550 ng/mL, flat in scenario i and roughly doubling in
+scenario ii; PBMC TFV-dp rising from about 600 to about 950 fmol/10^6 cells;
+and LNMC TFV-dp rising from about 190 to about 380 fmol/10^6 cells, with the two
+scenarios nearly indistinguishable in the cell compartments.
+
+```{r figure-1-checks}
+at <- function(sc, d, col) {
+  v <- troughs[[col]][grepl(sc, troughs$scenario) & troughs$day == d]
+  if (length(v) != 1L) stop("no unique trough for ", sc, " day ", d)
+  v
+}
+fig1 <- tibble::tibble(
+  output = rep(c("Cc", "Clnode", "Cpbmc_tfvdp", "Cint_lnode_tfvdp"), each = 2),
+  scenario = rep(c("i", "ii"), 4)
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    day28 = at(paste0("Scenario ", scenario, ":"), 28, output),
+    day91 = at(paste0("Scenario ", scenario, ":"), 91, output)
+  ) |>
+  dplyr::ungroup()
+knitr::kable(fig1, digits = 1)
+
+# The model is deterministic (no random draw), so these bounds only have to
+# absorb how precisely Figure 1 can be read on its log axis.
+stopifnot(
+  # Figure 1B: ~45 ng/mL at month 1, ~28 ng/mL at month 3 in both scenarios.
+  all(fig1$day28[fig1$output == "Cc"] > 38 & fig1$day28[fig1$output == "Cc"] < 52),
+  all(fig1$day91[fig1$output == "Cc"] > 23 & fig1$day91[fig1$output == "Cc"] < 33),
+  # Figure 1C: ~550 ng/mL at month 1; flat in scenario i, ~1200 in scenario ii.
+  all(fig1$day28[fig1$output == "Clnode"] > 450 & fig1$day28[fig1$output == "Clnode"] < 700),
+  abs(at("Scenario i:", 91, "Clnode") / at("Scenario i:", 28, "Clnode") - 1) < 0.05,
+  at("Scenario ii:", 91, "Clnode") > 1000 & at("Scenario ii:", 91, "Clnode") < 1400,
+  # Figure 1D: ~600 rising to ~950 fmol/10^6 cells.
+  all(fig1$day28[fig1$output == "Cpbmc_tfvdp"] > 500 & fig1$day28[fig1$output == "Cpbmc_tfvdp"] < 750),
+  all(fig1$day91[fig1$output == "Cpbmc_tfvdp"] > 800 & fig1$day91[fig1$output == "Cpbmc_tfvdp"] < 1100),
+  # Figure 1E: ~190 rising to ~380 fmol/10^6 cells.
+  all(fig1$day28[fig1$output == "Cint_lnode_tfvdp"] > 150 & fig1$day28[fig1$output == "Cint_lnode_tfvdp"] < 250),
+  all(fig1$day91[fig1$output == "Cint_lnode_tfvdp"] > 300 & fig1$day91[fig1$output == "Cint_lnode_tfvdp"] < 460)
+)
+```
+
+## Time to steady state
+
+The article states that plasma TFV reaches steady state within 2 days and
+PBMC / LNMC TFV-dp and lymph-node tissue TFV by day 10 (Results, "A
+mechanistic hypothesis ..."). Before the logistic change in the parameters
+takes hold (it is still below 3 percent of its full size on day 15), the
+plasma trough on day 2 and every trough on day 10 should sit close to the
+day-15 trough. The cell TFV-dp and lymph-node troughs are only about 55
+percent of the day-15 value on day 2, as their slower accumulation implies.
+
+```{r steady-state}
+ss <- troughs |>
+  dplyr::filter(day %in% c(2, 10, 15)) |>
+  dplyr::select(scenario, day, Cc, Clnode, Cpbmc_tfvdp, Cint_lnode_tfvdp) |>
+  tidyr::pivot_longer(-c(scenario, day), names_to = "output") |>
+  tidyr::pivot_wider(names_from = day, values_from = value, names_prefix = "day") |>
+  dplyr::mutate(
+    pct_of_day15_at_day2 = 100 * day2 / day15,
+    pct_of_day15_at_day10 = 100 * day10 / day15
+  )
+knitr::kable(ss, digits = 1)
+stopifnot(
+  all(ss$pct_of_day15_at_day2[ss$output == "Cc"] > 95),
+  all(ss$pct_of_day15_at_day10 > 90)
+)
+```
+
+## Comparison with the observed medians
+
+The paper compares its simulation with the observed trough data graphically.
+The table puts the simulated troughs next to the observed medians. The cell
+TFV-dp and plasma TFV troughs sit inside the observed interquartile ranges at
+both time points. Lymph-node tissue TFV at month 1 (about 560 ng/mL) is below
+the subgroup-A median (755 ng/mL) but inside its IQR, and the LNMC TFV-dp rise
+is smaller in the model (about 2-fold) than in the observed medians (4-fold);
+both are properties of the authors' parameter set, not of the transcription.
+
+```{r compare-observed}
+cmp <- obs |>
+  dplyr::mutate(output = c(
+    "Cc", "Cc", "Clnode", "Clnode", "Cpbmc_tfvdp", "Cpbmc_tfvdp",
+    "Cint_lnode_tfvdp", "Cint_lnode_tfvdp"
+  )) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    sim_i = at("Scenario i:", day, output),
+    sim_ii = at("Scenario ii:", day, output)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(panel, day, median, q1, q3, sim_i, sim_ii)
+cmp |>
+  dplyr::rename(
+    "Output" = panel, "Day" = day, "Observed median" = median,
+    "Observed Q1" = q1, "Observed Q3" = q3,
+    "Simulated, scenario i" = sim_i, "Simulated, scenario ii" = sim_ii
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# PKNCA: plasma TFV over one dosing interval
+
+The paper reports no NCA, so there is no published table to compare against.
+PKNCA is run on the plasma TFV profile over the day 27-28 dosing interval
+(month 1, quasi-steady state) and the day 89-90 interval (month 3), per
+scenario, to document the exposure the packaged models produce.
+
+```{r pknca}
+ev_dense <- rxode2::et(amt = dose_mg, ii = 1440, addl = 90, cmt = "depot") |>
+  rxode2::et(c(
+    seq(27 * 1440, 28 * 1440, by = 10),
+    seq(89 * 1440, 90 * 1440, by = 10)
+  ), cmt = "central")
+
+dense <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_kinase, ev_dense, returnType = "data.frame")) |>
+    dplyr::mutate(treatment = "Scenario i"),
+  as.data.frame(rxode2::rxSolve(mod_uptake, ev_dense, returnType = "data.frame")) |>
+    dplyr::mutate(treatment = "Scenario ii")
+) |>
+  dplyr::mutate(id = 1L)
+
+# At an observation time that coincides with a dose, rxode2 reports the
+# pre-dose value, so the interval start is a trough.
+conc <- dense |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, time, Cc)
+doses <- tibble::tibble(
+  id = 1L, time = c(27, 89) * 1440, amt = dose_mg
+) |>
+  tidyr::crossing(treatment = c("Scenario i", "Scenario ii"))
+
+intervals <- tibble::tibble(
+  start = c(27, 89) * 1440, end = c(28, 89 + 1) * 1440,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(doses, amt ~ time | treatment + id),
+  intervals = intervals
+))
+nca_tab <- as.data.frame(nca$result) |>
+  dplyr::mutate(month = ifelse(start == 27 * 1440, "month 1 (day 27-28)", "month 3 (day 89-90)")) |>
+  dplyr::select(treatment, month, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::rename(
+    "Scenario" = treatment, "Interval" = month,
+    "Cmax (ng/mL)" = cmax, "Tmax (min)" = tmax, "Cmin (ng/mL)" = cmin,
+    "AUCtau (ng*min/mL)" = auclast, "Cavg (ng/mL)" = cav
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(nrow(nca_tab) == 4, all(is.finite(nca_tab$auclast)))
+```
+
+## Mass balance
+
+Clearance is the only route out of the system (Suppl. Eq. 3, the term
+`CL * C_kidney / K_kidney`). At steady state the amount eliminated over one
+dosing interval must equal the dose. On days 89-90 the logistic time course is
+within 0.5 percent of its plateau, so the interval is at steady state to that
+precision; the eliminated amount is integrated with the trapezoidal rule on a
+1-minute grid from the model's own `cl`, `c_kidney` and `kp_kidney`.
+
+```{r mass-balance}
+ev_mb <- rxode2::et(amt = dose_mg, ii = 1440, addl = 90, cmt = "depot") |>
+  rxode2::et(seq(89 * 1440, 90 * 1440, by = 1), cmt = "central")
+mb <- lapply(list(i = mod_kinase, ii = mod_uptake), function(m) {
+  s <- as.data.frame(rxode2::rxSolve(m, ev_mb, returnType = "data.frame",
+    rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+  ))
+  rate <- s$cl * s$c_kidney / s$kp_kidney
+  sum(diff(s$time) * (head(rate, -1) + tail(rate, -1)) / 2)
+})
+mb_tab <- tibble::tibble(
+  scenario = names(mb), eliminated_mg = unlist(mb),
+  dose_mg = dose_mg, ratio = unlist(mb) / dose_mg
+)
+knitr::kable(mb_tab, digits = 4)
+stopifnot(all(abs(mb_tab$ratio - 1) < 0.01))
+```
+
+# Assumptions and deviations
+
+* **Two model files, one structure.** The paper presents one PBPK model
+  simulated under two parameter scenarios (Supplementary Table 5). Each
+  scenario is packaged as its own file so that it can be loaded by name; the
+  files are identical apart from the month-3 values of kf1 and kin,LNMC.
+* **Lymph-node tissue output.** Neither the article nor the supplement says
+  which model quantity Figure 1C plots. Three candidates were simulated:
+  parent TFV in the sinus alone, parent TFV in sinus plus LNMC over the whole
+  lymph-node volume, and all TFV species (parent, TFV-mp and TFV-dp) over the
+  whole volume. Only the parent-only sum over the whole node reproduces both
+  Figure 1C curves (about 550 ng/mL, flat in scenario i and about 1200 ng/mL at
+  day 91 in scenario ii); the all-species sum rises to about 1100 ng/mL in
+  scenario i, which the figure does not show. `Clnode` is defined as that
+  parent-only sum.
+* **TFV-dp mass units.** The supplement writes phosphorylation as a transfer of
+  concentration without a molecular-weight change and converts TFV-dp from
+  ng/mL to fmol per million cells with the TFV-dp molecular weight
+  (447.17 g/mol). The packaged models do the same, which is what reproduces the
+  Figure 1D-E levels.
+* **Logistic time course.** The supplement applies
+  `Y = Bottom + (Top - Bottom) / (1 + exp(-S (t - HW)))` with Bottom the value
+  at ART initiation and Top the value at month 3. Taken literally, Y at t = 0 is
+  Bottom plus 0.45 percent of the change, and at day 91 Top minus 0.4 percent;
+  the packaged models use the formula exactly as printed. Time `t` is in days
+  (the unit of HW = 45 days); the slope S = 0.12 is printed without units and
+  is read as per day.
+* **Trough timing.** Doses are placed at days 0-90 and the day-`d` trough one
+  minute before that day's dose, matching the pre-dose sampling on Day 28 and
+  Day 91 (article Methods).
+* **Fixed physiology.** Body weight (7.8 kg), the total blood flow 2081.4 mL/min
+  and the tissue density 1.03 g/mL enter only through the dependent parameters
+  of Table 5 (Vrob, Qrob, Qlymph) and are coded as constants in `model()`. The
+  model is for the typical animal; changing body weight alone would not rescale
+  the other, independently tabulated, volumes and flows.
+* **No variability.** The authors simulated a typical animal; the models carry
+  no between-animal variability and no residual error.
+* **Upstream source.** The parameter values were imported by the authors from
+  Perazzolo 2022 (J Pharm Sci 111:529-541) and are all printed in
+  Supplementary Table 5; nothing was taken from Perazzolo 2022 directly.
+* **Other drugs.** Emtricitabine and L-870812 were co-administered but are not
+  part of the PBPK model, which the paper built for TFV only.
+* **Errata.** A EuropePMC search on 2026-12-09 found no correction notice for
+  this article.
