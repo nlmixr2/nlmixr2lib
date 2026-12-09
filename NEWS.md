@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Widjaja 2023 senecionine N-oxide + senecionine PBK ([doi:10.3389/fphar.2023.1125146](https://doi.org/10.3389/fphar.2023.1125146)) -- Sprague-Dawley rat (toxicokinetics of pyrrolizidine-alkaloid N-oxide reduction and 7-GS-DHP formation).
+- Add Gao 2023 human immunoglobulin G with endogenous IgG and FcRn competition ([doi:10.1007/s11095-023-03496-y](https://doi.org/10.1007/s11095-023-03496-y)) -- lean and obese Zucker rats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
