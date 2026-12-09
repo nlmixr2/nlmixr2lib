@@ -463,6 +463,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** TMDD models, saturable-elimination popPK extractions.
 - **Notes:** Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`).
 
+### lk0_elimination (**canonical log-transformed zero-order elimination rate**)
+- **Type:** log-transformed-pk
+- **Role:** Log of a constant-rate (zero-order) ELIMINATION from the central compartment (amount / time), entering the central ODE as `- k0_elimination` beside any linear or saturable clearance. The elimination counterpart of the zero-order INPUT rates `lr_<cmt>`, and the zero-order limit of `lvmax` (a Michaelis-Menten arm far above its `km`). IIV is `etalk0_elimination`.
+- **Source aliases:**
+  - `K0`, `k0` -- Grisic 2020 Table 2 / Equation 6 ("0.EL", zero-order elimination).
+- **Example models:** `Grisic_2020_cetuximab_lcl_zo.R` (K0 = 0.0472 mg/h beside a linear clearance of 0.0206 L/h; eta K0 150.3% CV).
+- **Notes:** Registered 2026-12-08 (sidecar oasweep_PMC7679074 request-001, operator ratification 2026-12-07). The spelled-out `_elimination` suffix keeps it clear of the zero-order input rates `lr_<cmt>` (whose source aliases also include `K0`) and of `lk0` in the PFOS / F-53B PBPK models, which is a first-order stomach absorption rate constant. A constant-rate sink has no guard as the amount approaches zero; encode it as the source printed it and say so in the vignette.
+
 ### lbmax (**canonical log-transformed maximum binding capacity**)
 - **Type:** log-transformed-pk
 - **Role:** Log-scale maximum binding capacity of a saturable binding site or tissue -- the ceiling on bound drug (or bound radioligand), expressed in the units of the state it saturates (amount or concentration). Distinct from `lvmax`, which is a maximum *rate*: `lbmax` is a maximum *amount*.
@@ -1621,6 +1629,12 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Source aliases:** none.
 - **Example models:** TMDD and saturable-elimination popPK extractions.
 - **Notes:** Replaces the deprecated `vm` name.
+
+### k0_elimination (**canonical bare zero-order elimination rate**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lk0_elimination`: a constant-rate (zero-order) elimination from the central compartment (amount / time), used as `d/dt(central) <- ... - k0_elimination`.
+- **Source aliases:** `K0`, `k0` (Grisic 2020).
+- **Example models:** see `lk0_elimination`.
 
 ### bmax (**canonical bare maximum binding capacity**)
 - **Type:** bare-pk

@@ -2248,6 +2248,18 @@ navbar:
         href: articles/Melander_2025_cetirizine.html
       - text: "Cetuximab (Dirks 2008)"
         href: articles/Dirks_2008_cetuximab.html
+      - text: "Cetuximab (Grisic 2020)"
+        href: articles/Grisic_2020_cetuximab.html
+      - text: "Cetuximab lcl (Grisic 2020)"
+        href: articles/Grisic_2020_cetuximab.html
+      - text: "Cetuximab lcl zo (Grisic 2020)"
+        href: articles/Grisic_2020_cetuximab.html
+      - text: "Cetuximab mmcl (Grisic 2020)"
+        href: articles/Grisic_2020_cetuximab.html
+      - text: "Cetuximab mmcl lcl (Grisic 2020)"
+        href: articles/Grisic_2020_cetuximab.html
+      - text: "Cetuximab tvarcl (Grisic 2020)"
+        href: articles/Grisic_2020_cetuximab.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
         href: articles/Hughes_2023_chemotherapy_gcsf_anc.html
       - text: "ChikusetsusaponinIVa rat (Shuai 2026)"
@@ -13205,6 +13217,7 @@ articles:
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin
+  - articles/Grisic_2020_cetuximab
   - articles/Groenendaal_2007_morphine_brain_rat
   - articles/Groenendaal_2007_morphine_rat_eeg
   - articles/Gross_2023_cell_cycle_lct

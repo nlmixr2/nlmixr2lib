@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Abbas Suleiman 2020 elagolix exposure-BMD model ([doi:10.1002/psp4.12560](https://doi.org/10.1002/psp4.12560)) -- premenopausal women with endometriosis-associated pain (registers the covariates `C_TELOPEPTIDE_TYPE1_COLLAGEN_BL` and `ASSAY_DXA_LUNAR`).
+- Add Grisic 2020 cetuximab, the final Michaelis-Menten + time-varying linear clearance model and five alternative clearance models ([doi:10.1002/psp4.12558](https://doi.org/10.1002/psp4.12558)) -- adults with metastatic colorectal cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
