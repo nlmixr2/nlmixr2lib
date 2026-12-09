@@ -240,6 +240,8 @@ navbar:
         href: articles/Nakao_2019_afatinib.html
       - text: "Afatinib mouse (Yang 2025)"
         href: articles/Yang_2025_afatinib_mouse.html
+      - text: "Afatinib pbpk (Bartelink 2022)"
+        href: articles/Bartelink_2022_egfrtki_pbpk.html
       - text: "Afatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Aficamten (Xu 2025)"
@@ -3666,6 +3668,8 @@ navbar:
         href: articles/Eigenmann_2017_erlotinib_gefitinib_mouse.html
       - text: "Erlotinib mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
+      - text: "Erlotinib pbpk (Bartelink 2022)"
+        href: articles/Bartelink_2022_egfrtki_pbpk.html
       - text: "Erlotinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Erlotinib tumor (Yin 2024)"
@@ -7412,6 +7416,8 @@ navbar:
         href: articles/Johnson_2024_osimertinib_exposure_response.html
       - text: "Osimertinib organoid (Pin 2026)"
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
+      - text: "Osimertinib pbpk (Bartelink 2022)"
+        href: articles/Bartelink_2022_egfrtki_pbpk.html
       - text: "Osimertinib pbpk (vanderGaag 2025)"
         href: articles/vanderGaag_2025_osimertinib_pbpk.html
       - text: "Osimertinib qsp (Liang 2024)"
@@ -11718,6 +11724,7 @@ articles:
   - articles/Baron_2016_empagliflozin
   - articles/Barras_2009_enoxaparin
   - articles/Barrett_2015_nitroprusside
+  - articles/Bartelink_2022_egfrtki_pbpk
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
