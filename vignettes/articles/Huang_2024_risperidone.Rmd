@@ -1,0 +1,453 @@
+---
+title: "Risperidone PANSS total score and prolactin time courses (Huang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Risperidone PANSS total score and prolactin time courses (Huang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Huang Z, Zhang L, Li Y, Yu Y, Shen Y, Sun X, Lou K, Luo H, Meng Z, Li H, Wei
+Y. Population Pharmacodynamic Models of Risperidone on PANSS Total Scores and
+Prolactin Levels in Schizophrenia. *Pharmaceuticals (Basel)*.
+2024;17(2):148. [doi:10.3390/ph17020148](https://doi.org/10.3390/ph17020148)
+
+The paper fits two independent population pharmacodynamic models to the
+risperidone arm of one trial, and nlmixr2lib carries each as its own model:
+
+- `Huang_2024_risperidone_panss` -- the PANSS total score, a proportionally
+  parameterised sigmoid Emax model in time:
+  `PANSS = E0 * (1 - Emax * t^gamma / (ET50^gamma + t^gamma))`
+  (Methods Eq. 8).
+- `Huang_2024_risperidone_prolactin` -- serum prolactin, an ordinary Emax model
+  in time: `PRL = E0 + Emax * t / (ET50 + t)` (Methods Eq. 9).
+
+In both, `t` is the time in weeks since the start of oral risperidone. Plasma
+risperidone was not measured, so neither model has a dose or concentration
+input: the response is a function of treatment time and the covariates only.
+
+```{r load-models}
+ui_panss <- rxode2::rxode2(readModelDb("Huang_2024_risperidone_panss"))
+ui_prl <- rxode2::rxode2(readModelDb("Huang_2024_risperidone_prolactin"))
+```
+
+# Population
+
+The data come from the risperidone arm of an 8-week randomised, double-blind,
+double-dummy, multicentre trial of risperidone versus iloperidone at 12
+psychiatric hospitals in China. Inpatients aged 18 to 65 years with DSM-IV
+schizophrenia, a PANSS total score of at least 70 and at least two PANSS
+positive items scoring 4 or more received oral risperidone 3 to 6 mg/day.
+Of 144 patients, 123 completed 8 weeks. PANSS was rated at screening and at
+the end of weeks 1, 2, 4, 6 and 8 (807 scores); prolactin was measured at
+screening and at the end of weeks 2, 4 and 8 (531 concentrations).
+
+Table 1 of the paper gives the baseline characteristics (median, IQR, range):
+age 33.3 years (25.2-45.2; 18.3-63.4), weight 59.3 kg (52.0-70.0; 37-106),
+49.3% male (73 women, 10 post-menopausal), baseline prolactin 21.6 ng/mL
+(10.2-42.6; 0.596-292), course of the disease 5.00 years (1.00-8.00;
+0.5-38.0) and baseline PANSS total score 90.0 (84.0-97.0; 70-116). The
+models were fitted in NONMEM 7.5 with FOCE-I.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| PANSS structural model | `E0 * (1 - Emax * t^gamma / (ET50^gamma + t^gamma))` | Methods Eq. 8 |
+| PANSS E0 | 90.1 points | Table 2; Eq. 1 |
+| PANSS gamma | 1.31 * (Ca / 2.3)^2.56 | Table 2; Eq. 2 |
+| PANSS ET50 | 5.37 week * (CD / 5)^0.267 * 0.726^Female | Table 2; Eq. 3 |
+| PANSS Emax | 0.661 * (LDH / 155)^0.191 | Table 2; Eq. 4 |
+| PANSS IIV E0, gamma, ET50 | 10.1%, 40.7%, 62.2% | Table 2 |
+| PANSS correlation E0-gamma | 0.389 | Table 2; Results 2.2 |
+| PANSS additive residual error | 3.78 points | Table 2; Eq. 11 |
+| Prolactin structural model | `E0 + Emax * t / (ET50 + t)` | Methods Eq. 9 |
+| Prolactin E0 | 15.0 ng/mL * (CD / 5)^-0.162 * (RBC / 4.5)^-2.71 * (TG / 0.9)^0.392 * 1.62^Female | Table 3; Eq. 5 |
+| Prolactin ET50 | 0.100 week, fixed | Table 3; Eq. 6 |
+| Prolactin Emax | 34.0 ng/mL * (WT / 60)^-0.570 * 3.11^Female | Table 3; Eq. 7 |
+| Prolactin IIV E0, Emax | 70.0%, 49.7% | Table 3 |
+| Prolactin residual error | 25.0% proportional + 6.70 ng/mL additive | Table 3; Eq. 12 |
+| Covariate reference values | Ca 2.3 mmol/L, CD 5 years, LDH 155 U/L, RBC 4.5 x 10^12/L, TG 0.9 mmol/L, WT 60 kg, male | Eqs. 2-7; Figures 2A and 3A |
+| Covariate 10th / 90th percentiles | Ca 2.10 / 2.43, CD 0.5 / 20, LDH 123 / 218, RBC 3.8 / 5.2, TG 0.58 / 1.77, WT 46 / 81 | Figures 2A and 3A; Methods 4.5 |
+
+The covariate columns are `CALCIUM` (Ca, mmol/L), `T_DIAG_SCZ` (course of the
+disease, years), `SEXF` (1 = female), `LDH` (U/L), `RBC` (10^12/L), `TRIG`
+(triglycerides, mmol/L) and `WT` (kg).
+
+# Typical-value checks against Figures 2B and 3B
+
+Figure 2B gives the PANSS change from baseline at week 8, and Figure 3B the
+prolactin level at week 2, for the reference patient and for patients who
+differ from it in one covariate, set to its 10th or 90th percentile (Methods
+4.5). These are typical-value predictions, so they are compared with a
+solve of the packaged model with the random effects set to zero.
+
+```{r typical-helpers}
+ref_cov <- data.frame(
+  CALCIUM = 2.3, T_DIAG_SCZ = 5, SEXF = 0, LDH = 155,
+  RBC = 4.5, TRIG = 0.9, WT = 60
+)
+
+# One subject per scenario, observed at the requested weeks
+scenario_events <- function(scenarios, times) {
+  scenarios$id <- seq_len(nrow(scenarios))
+  obs <- expand.grid(id = scenarios$id, time = times)
+  obs$evid <- 0
+  merge(obs, scenarios, by = "id") |> arrange(id, time)
+}
+
+with_cov <- function(label, ...) {
+  out <- ref_cov
+  changes <- list(...)
+  for (nm in names(changes)) out[[nm]] <- changes[[nm]]
+  out$scenario <- label
+  out
+}
+```
+
+```{r fig2b-check}
+panss_scen <- bind_rows(
+  with_cov("Reference"),
+  with_cov("Lactate dehydrogenase (218 U/L)", LDH = 218),
+  with_cov("Lactate dehydrogenase (123 U/L)", LDH = 123),
+  with_cov("Female", SEXF = 1),
+  with_cov("Course of the disease (20 years)", T_DIAG_SCZ = 20),
+  with_cov("Course of the disease (0.5 years)", T_DIAG_SCZ = 0.5),
+  with_cov("Plasma calcium (2.43 mmol/L)", CALCIUM = 2.43),
+  with_cov("Plasma calcium (2.10 mmol/L)", CALCIUM = 2.10)
+)
+ev_panss <- scenario_events(panss_scen, c(0, 8))
+sim_panss_tv <- rxode2::rxSolve(rxode2::zeroRe(ui_panss), ev_panss, returnType = "data.frame")
+sim_panss_tv$scenario <- panss_scen$scenario[sim_panss_tv$id]
+
+fig2b <- sim_panss_tv |>
+  group_by(scenario) |>
+  summarise(change = panss[time == 8] - panss[time == 0], .groups = "drop") |>
+  mutate(published = c(
+    "Reference" = -37.4,
+    "Lactate dehydrogenase (218 U/L)" = -39.9,
+    "Lactate dehydrogenase (123 U/L)" = -35.8,
+    "Female" = -42.8,
+    "Course of the disease (20 years)" = -30.3,
+    "Course of the disease (0.5 years)" = -47.1,
+    "Plasma calcium (2.43 mmol/L)" = -38.5,
+    "Plasma calcium (2.10 mmol/L)" = -35.9
+  )[scenario])
+
+fig2b |>
+  mutate(change = round(change, 2)) |>
+  rename(
+    "Scenario" = scenario,
+    "Simulated change at week 8" = change,
+    "Figure 2B" = published
+  ) |>
+  knitr::kable()
+
+# Figure 2B prints one decimal; the reference row (the solid vertical line)
+# has no printed value and is read from the axis as -37.4.
+stopifnot(all(abs(fig2b$change - fig2b$published) < 0.1))
+```
+
+The two "Baseline" rows of Figure 2B (a baseline PANSS of 104 or 79 points,
+the 90th and 10th percentiles) are not covariate effects: the baseline is the
+parameter `E0` itself. A patient with a higher `E0` also has a larger Hill
+coefficient, because the random effects of `E0` and `gamma` are correlated
+(0.389). Setting `etale0` to give the stated baseline and `etahill` to its
+conditional mean given `etale0` reproduces the figure to within about half a
+point; the paper does not say how it conditioned `gamma`, and the
+uncorrelated reading (the reference curve scaled to the new baseline) misses
+by more than one point.
+
+```{r fig2b-baseline}
+omega_panss <- ui_panss$omega
+cond_slope <- omega_panss["etale0", "etahill"] / omega_panss["etale0", "etale0"]
+bl_scen <- bind_rows(with_cov("Baseline (104)"), with_cov("Baseline (79)"))
+bl_scen$etale0 <- log(c(104, 79) / 90.1)
+bl_scen$etahill <- cond_slope * bl_scen$etale0
+ev_bl <- scenario_events(bl_scen, c(0, 8))
+sim_bl <- rxode2::rxSolve(ui_panss, ev_bl, returnType = "data.frame", omega = NA, sigma = NA)
+sim_bl$scenario <- bl_scen$scenario[sim_bl$id]
+fig2b_bl <- sim_bl |>
+  group_by(scenario) |>
+  summarise(
+    baseline = panss[time == 0],
+    change = panss[time == 8] - panss[time == 0],
+    .groups = "drop"
+  ) |>
+  mutate(published = c("Baseline (104)" = -45.7, "Baseline (79)" = -31.9)[scenario])
+
+fig2b_bl |>
+  mutate(across(c(baseline, change), \(x) round(x, 2))) |>
+  rename(
+    "Scenario" = scenario,
+    "Simulated baseline" = baseline,
+    "Simulated change at week 8" = change,
+    "Figure 2B" = published
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  all(abs(fig2b_bl$baseline - c(104, 79)) < 1e-6),
+  all(abs(fig2b_bl$change - fig2b_bl$published) < 0.75)
+)
+```
+
+```{r fig3b-check}
+prl_scen <- bind_rows(
+  with_cov("Reference"),
+  with_cov("Weight (81 kg)", WT = 81),
+  with_cov("Weight (46 kg)", WT = 46),
+  with_cov("Female", SEXF = 1),
+  with_cov("Triglyceride (1.77 mmol/L)", TRIG = 1.77),
+  with_cov("Triglyceride (0.58 mmol/L)", TRIG = 0.58),
+  with_cov("Red blood cell (5.2 x 10^12/L)", RBC = 5.2),
+  with_cov("Red blood cell (3.8 x 10^12/L)", RBC = 3.8),
+  with_cov("Course of the disease (20 years)", T_DIAG_SCZ = 20),
+  with_cov("Course of the disease (0.5 years)", T_DIAG_SCZ = 0.5)
+)
+ev_prl <- scenario_events(prl_scen, 2)
+sim_prl_tv <- rxode2::rxSolve(rxode2::zeroRe(ui_prl), ev_prl, returnType = "data.frame")
+sim_prl_tv$scenario <- prl_scen$scenario[sim_prl_tv$id]
+
+fig3b <- sim_prl_tv |>
+  select(scenario, prolactin) |>
+  mutate(published = c(
+    "Reference" = NA,
+    "Weight (81 kg)" = 42.3,
+    "Weight (46 kg)" = 52.7,
+    "Female" = 125,
+    "Triglyceride (1.77 mmol/L)" = 51.9,
+    "Triglyceride (0.58 mmol/L)" = 45.0,
+    "Red blood cell (5.2 x 10^12/L)" = 42.5,
+    "Red blood cell (3.8 x 10^12/L)" = 56.1,
+    "Course of the disease (20 years)" = 44.4,
+    "Course of the disease (0.5 years)" = 54.2
+  )[scenario])
+
+fig3b |>
+  mutate(prolactin = round(prolactin, 2)) |>
+  rename(
+    "Scenario" = scenario,
+    "Simulated prolactin at week 2 (ng/mL)" = prolactin,
+    "Figure 3B (ng/mL)" = published
+  ) |>
+  knitr::kable()
+
+# Figure 3B prints three significant figures (one decimal below 100 ng/mL).
+chk3b <- filter(fig3b, !is.na(published))
+stopifnot(all(abs(chk3b$prolactin - chk3b$published) / chk3b$published < 0.003))
+```
+
+# Replicates Figures 2C and 3C
+
+```{r fig2c, fig.cap = "Replicates Figure 2C of Huang 2024: typical PANSS total score over 8 weeks for the reference patient and for baseline scores of 79 and 104 and courses of the disease of 0.5 and 20 years."}
+times <- seq(0, 8, by = 0.05)
+fig2c_scen <- bind_rows(
+  with_cov("Reference"),
+  with_cov("Baseline (79)"),
+  with_cov("Baseline (104)"),
+  with_cov("Course of the disease (0.5 years)", T_DIAG_SCZ = 0.5),
+  with_cov("Course of the disease (20 years)", T_DIAG_SCZ = 20)
+)
+fig2c_scen$etale0 <- log(c(90.1, 79, 104, 90.1, 90.1) / 90.1)
+fig2c_scen$etahill <- cond_slope * fig2c_scen$etale0
+sim_2c <- rxode2::rxSolve(
+  ui_panss, scenario_events(fig2c_scen, times),
+  returnType = "data.frame", omega = NA, sigma = NA
+)
+sim_2c$scenario <- factor(fig2c_scen$scenario[sim_2c$id], levels = fig2c_scen$scenario)
+
+ggplot(sim_2c, aes(time, panss, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("black", "blue", "darkgreen", "red", "purple")) +
+  labs(x = "Time (week)", y = "PANSS total score", colour = NULL) +
+  coord_cartesian(ylim = c(40, 110)) +
+  theme_bw()
+```
+
+```{r fig3c, fig.cap = "Replicates Figure 3C of Huang 2024: typical prolactin over 8 weeks for the male and female reference patients."}
+fig3c_scen <- bind_rows(with_cov("Male"), with_cov("Female", SEXF = 1))
+sim_3c <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_prl), scenario_events(fig3c_scen, times),
+  returnType = "data.frame"
+)
+sim_3c$scenario <- factor(fig3c_scen$scenario[sim_3c$id], levels = c("Male", "Female"))
+
+ggplot(sim_3c, aes(time, prolactin, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c(Male = "blue", Female = "red")) +
+  labs(x = "Time (week)", y = "Prolactin (ng/mL)", colour = NULL) +
+  coord_cartesian(ylim = c(0, 150)) +
+  theme_bw()
+
+# Figure 3C: the curves start at E0 (15.0 ng/mL in men, 15.0 * 1.62 = 24.3 in
+# women) and plateau near E0 + Emax by week 2.
+stopifnot(
+  abs(sim_3c$prolactin[sim_3c$scenario == "Male" & sim_3c$time == 0] - 15.0) < 1e-6,
+  abs(sim_3c$prolactin[sim_3c$scenario == "Female" & sim_3c$time == 0] - 24.3) < 1e-6,
+  abs(sim_3c$prolactin[sim_3c$scenario == "Female" & sim_3c$time == 8] - (24.3 + 105.74 * 8 / 8.1)) < 0.01
+)
+```
+
+# Virtual cohort and visual predictive checks
+
+The paper reports the 10th, 50th and 90th percentiles of the continuous
+covariates (Figures 2A and 3A; Methods 4.5) and the quartiles and range of
+weight and course of the disease (Table 1). The virtual cohort draws each
+covariate independently: weight and course of the disease by log-linear
+interpolation between the published quantiles, and calcium, LDH, red blood
+cells and triglycerides from log-normal distributions with the published
+median and a spread matching the 10th to 90th percentile range. Half of the
+patients are women.
+
+```{r cohort}
+set.seed(20240123)
+rxode2::rxSetSeed(20240123)
+n_sub <- 200
+
+# Draw from a piecewise log-linear quantile function
+draw_quantiles <- function(n, probs, values) {
+  exp(stats::approx(probs, log(values), xout = stats::runif(n))$y)
+}
+# Log-normal with a given median and 10th-90th percentile range
+draw_lognormal <- function(n, median, p10, p90) {
+  median * exp(stats::rnorm(n, 0, log(p90 / p10) / (2 * stats::qnorm(0.9))))
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  SEXF = rep(c(0, 1), length.out = n_sub),
+  WT = draw_quantiles(n_sub, c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), c(37, 46, 52, 59.3, 70, 81, 106)),
+  T_DIAG_SCZ = draw_quantiles(n_sub, c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), c(0.5, 0.5, 1, 5, 8, 20, 38)),
+  CALCIUM = draw_lognormal(n_sub, 2.3, 2.10, 2.43),
+  LDH = draw_lognormal(n_sub, 155, 123, 218),
+  RBC = draw_lognormal(n_sub, 4.5, 3.8, 5.2),
+  TRIG = draw_lognormal(n_sub, 0.9, 0.58, 1.77)
+)
+
+summary(cohort[, -1])
+```
+
+```{r vpc-panss, fig.cap = "Replicates Figure 4 of Huang 2024: simulated PANSS total score (median and 2.5th-97.5th percentiles) at the scheduled visits."}
+obs_panss <- expand.grid(id = cohort$id, time = c(0, 1, 2, 4, 6, 8))
+obs_panss$evid <- 0
+ev_vpc_panss <- merge(obs_panss, cohort, by = "id") |> arrange(id, time)
+sim_vpc_panss <- rxode2::rxSolve(ui_panss, ev_vpc_panss, returnType = "data.frame")
+
+vpc_panss <- sim_vpc_panss |>
+  group_by(time) |>
+  summarise(
+    p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+knitr::kable(vpc_panss, digits = 1)
+
+ggplot(vpc_panss, aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "red", linewidth = 0.8) +
+  labs(x = "Time (week)", y = "PANSS total score") +
+  theme_bw()
+
+# Observed medians read from Figure 4: about 90 at baseline and 46 at week 8
+# (the published 95% prediction interval of the week-8 median is about 45-51).
+# The simulated median of 200 patients is checked against that envelope with
+# room for cohort-to-cohort spread.
+stopifnot(
+  abs(vpc_panss$p50[vpc_panss$time == 0] - 90) < 4,
+  vpc_panss$p50[vpc_panss$time == 8] > 42,
+  vpc_panss$p50[vpc_panss$time == 8] < 56
+)
+```
+
+```{r vpc-prl, fig.cap = "Replicates Figure 5 of Huang 2024: simulated prolactin (median and 2.5th-97.5th percentiles) by sex at the scheduled visits."}
+obs_prl <- expand.grid(id = cohort$id, time = c(0, 2, 4, 8))
+obs_prl$evid <- 0
+ev_vpc_prl <- merge(obs_prl, cohort, by = "id") |> arrange(id, time)
+sim_vpc_prl <- rxode2::rxSolve(ui_prl, ev_vpc_prl, returnType = "data.frame")
+sim_vpc_prl$sex <- ifelse(cohort$SEXF[sim_vpc_prl$id] == 1, "Female", "Male")
+
+vpc_prl <- sim_vpc_prl |>
+  group_by(sex, time) |>
+  summarise(
+    p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+knitr::kable(vpc_prl, digits = 1)
+
+ggplot(vpc_prl, aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "red", linewidth = 0.8) +
+  facet_wrap(~sex, scales = "free_y") +
+  labs(x = "Time (week)", y = "Prolactin (ng/mL)") +
+  theme_bw()
+
+# Observed medians read from Figure 5: men about 13 ng/mL at baseline and about
+# 50 ng/mL from week 4; women about 30 ng/mL at baseline and about 150 ng/mL
+# from week 4. 100 patients per sex; the envelopes allow for the IIV of 70%
+# on E0 and 50% on Emax.
+med <- function(s, t) vpc_prl$p50[vpc_prl$sex == s & vpc_prl$time == t]
+stopifnot(
+  med("Male", 4) > 35, med("Male", 4) < 70,
+  med("Female", 4) > 100, med("Female", 4) < 190,
+  med("Female", 4) / med("Male", 4) > 2
+)
+```
+
+# Non-compartmental analysis
+
+Neither model has a drug concentration: plasma risperidone was not measured,
+and the response is a function of treatment time only. There is therefore no
+exposure for PKNCA to summarise, and the paper reports no NCA. The
+validation rests on the typical-value reproductions of Figures 2B and 3B
+above and on the visual predictive checks.
+
+# Assumptions and deviations
+
+- **IIV scale.** Tables 2 and 3 print the IIV as percentages. In Table 3 the
+  squared 95% confidence bounds average to the squared estimate (E0:
+  (0.563^2 + 0.814^2) / 2 = 0.490 against 0.700^2 = 0.490; Emax: 0.247
+  against 0.247; additive error: 44.9 against 44.9), the pattern of a
+  confidence interval computed on the variance and reported as its square
+  root. The percentages are therefore the standard deviation of eta and the
+  variances are (CV / 100)^2, not log(1 + CV^2). Table 2 prints intervals
+  that are symmetric on the printed scale (gamma 40.7, 31.9-49.5), as from
+  an estimation on the standard-deviation scale; the same reading applies.
+  The proportional residual error of 25.0% is likewise a standard deviation
+  of 0.25.
+- **E0-gamma covariance.** The covariance is 0.389 * 0.101 * 0.407 from the
+  printed correlation and the two standard deviations.
+- **Combined residual error.** Methods Eq. 12 has independent proportional
+  and additive epsilons, so the variance is the sum of the two parts, which
+  is the default combined error of nlmixr2.
+- **Calcium unit.** The Figure 2 legend gives the calcium reference as
+  "2.3 umol/L". The percentiles in the same figure (2.10 and 2.43) are
+  printed in mmol/L, and 2.3 mmol/L is a normal total calcium, so the unit is
+  mmol/L. The paper calls the covariate "plasma calcium ions", but a median
+  of 2.3 mmol/L is total, not ionised, calcium.
+- **Time-fixed covariates.** The paper does not say whether the laboratory
+  covariates were baseline or time-varying values. The models are written
+  for any covariate column; the virtual cohort holds every covariate at a
+  single value per patient.
+- **Time origin.** `t` is weeks since the first dose of risperidone, with
+  the screening value taken as week 0, as in the VPCs of Figures 4 and 5.
+- **Baseline rows of Figure 2B.** The paper does not say how it set gamma for
+  a patient with a baseline PANSS of 79 or 104. The vignette uses the
+  conditional mean of `etahill` given `etale0`, which matches the published
+  changes within 0.6 point; the curves of Figure 2C for these patients have
+  the same shapes.
+- **Virtual cohort.** The covariates are drawn independently from their
+  published quantiles; the paper does not report their joint distribution
+  (for example the lower weight of women), so the simulated percentiles are
+  approximate.

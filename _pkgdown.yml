@@ -8812,10 +8812,14 @@ navbar:
         href: articles/Chen_2019_risperidone_dog.html
       - text: "Risperidone oral (Lindauer 2025)"
         href: articles/Lindauer_2025_risperidone.html
+      - text: "Risperidone panss (Huang 2024)"
+        href: articles/Huang_2024_risperidone.html
       - text: "Risperidone panss (Lindauer 2025)"
         href: articles/Lindauer_2025_risperidone.html
       - text: "Risperidone panss subscales (PillaReddy 2013)"
         href: articles/PillaReddy_2013_panss_subscales.html
+      - text: "Risperidone prolactin (Huang 2024)"
+        href: articles/Huang_2024_risperidone.html
       - text: "Risperidone rat (Kozielska 2012)"
         href: articles/Kozielska_2012_risperidone_rat.html
       - text: "Risperidone rat (Yamamoto 2017b)"
@@ -12781,6 +12785,7 @@ articles:
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2021_cholecalciferol_pbpk
   - articles/Huang_2022_tacrolimus
+  - articles/Huang_2024_risperidone
   - articles/Huang_2025_colistinSulfate
   - articles/Huang_2025_dexmedetomidine
   - articles/Huang_2026_busulfan

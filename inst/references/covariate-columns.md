@@ -4884,6 +4884,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Archary_2019_lamivudine.R` (mmol/L, reference 5.3; linear-deviation effect on Vc/F with coefficient -0.13 per mmol/L deviation from the reference; lower triglyceride implies higher apparent central volume), `Cazaubon_2019_mitotane.R` (g/L -- 1 g/L = 100 mg/dL; reference 1.56 g/L cohort median; power exponent -0.526 on CL; per-subject median over the observation window), `Friedrich_2014_evacetrapib_ldl.R` (mg/dL baseline triglycerides, reference 120.01 mg/dL; power term `(TRIG / 120.01)^1.87 - 1` added to the placebo percent change in LDL-C).
 - **Notes:** Cardiometabolic lipid-panel covariate. In Archary 2019 the inverse triglyceride--Vc relationship is interpreted as a nutritional-status / hydrophilic-drug-distribution surrogate: triglycerides rise during nutritional rehabilitation, and lamivudine (a hydrophilic drug) shows decreasing apparent volume as nutritional status improves. The linear-deviation form preserves the source's published parameterization; per-model `covariateData[[TRIG]]$units` is load-bearing because the centring reference and slope are unit-specific.
 
+### CALCIUM (**canonical for serum or plasma total calcium concentration**)
+- **Description:** Total (protein-bound plus ionised) calcium concentration in serum or plasma (baseline or time-varying). Units: mmol/L (1 mmol/L = 4.008 mg/dL). Document per-model via `covariateData[[CALCIUM]]$units`.
+- **Units:** mmol/L
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- continuous, used with power scaling `(CALCIUM / ref)^exponent`. Reference value observed: 2.3 mmol/L (Huang 2024 cohort median, Figure 2A; 10th-90th percentiles 2.10-2.43 mmol/L).
+- **Source aliases:**
+  - `Ca`, `plasma calcium`, `calcium (Ca) ions` -- Huang 2024 Results Eq. 2, Table 2 and Methods 4.3. The Figure 2 legend prints the reference as "2.3 umol/L"; the 2.10-2.43 percentiles printed in mmol/L in the same figure show that mmol/L is meant.
+- **Example models:** `Huang_2024_risperidone_panss.R` (founding example; exponent 2.56 on the Hill coefficient of the PANSS time course, `hill * (CALCIUM / 2.3)^2.56`).
+- **Notes:** Spelled out rather than abbreviated (`CA`) per the naming rule for new covariate columns. Distinct from the PD output `ca` in `compartment-names.md`, which is a model-predicted calcium STATE, and from the concomitant-medication indicators `CONMED_CALCIUM_CARBONATE` and `CONMED_CCB`. A source that reports ionised (free) calcium, typically about 1.1-1.3 mmol/L, or albumin-corrected calcium needs a separate canonical (`CALCIUM_IONISED`, `CALCIUM_CORRECTED`); a reported median near 2.2-2.6 mmol/L identifies total calcium even when the paper says "calcium ions", as Huang 2024 does.
+
 ### LDLC (**canonical for low-density lipoprotein cholesterol**)
 - **Description:** Serum low-density lipoprotein cholesterol concentration (baseline or time-varying). The pharmacologically meaningful endpoint for lipid-lowering therapies (statins, PCSK9 inhibitors, ANGPTL3 inhibitors); also serves as a baseline covariate or as the time-varying PD response in indirect-response exposure-response models. Units: mg/dL or mmol/L -- document the unit used in each model via `covariateData[[LDLC]]$units` (1 mmol/L ~= 38.67 mg/dL for cholesterol).
 - **Units:** (model-specific)
@@ -20833,6 +20844,17 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
   - `disease duration (years)` -- Leil 2021 Table 2 column label (arm mean).
 - **Example models:** `Leil_2021_rheumatoidArthritis_das28_mbma.R` (additive `-0.133 * log(T_DIAG_RA / 8.2)` on the placebo Emax of the DAS28 change from baseline; longer-standing disease gives a smaller background-therapy response). Also documented (screened, not retained) in `Chen_2025_methotrexate_das28_mbma.R`, `Chen_2025_methotrexate_acr20_mbma.R` and `Chen_2025_methotrexate_acr50_mbma.R`.
 - **Notes:** Sibling of `T_DIAG_DIAB` and `T_DIAG_CANCER` under the canonical `T_<event>` family. Must be strictly positive where it enters through `log()`; supply a small floor for arms of newly diagnosed patients.
+
+### T_DIAG_SCZ (**canonical for duration of schizophrenia (course of the disease)**)
+- **Description:** Duration of schizophrenia at study entry -- the "course of the disease" of Chinese psychiatric reporting, the time elapsed since the illness began -- in years. Continuous and time-fixed.
+- **Units:** year
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters as a power covariate `(T_DIAG_SCZ / ref)^theta`. Reference value observed: 5 years (Huang 2024 cohort median, Table 1; IQR 1-8, range 0.5-38).
+- **Source aliases:**
+  - `CD`, `course of the disease` -- Huang 2024 Results Eqs. 3 and 5, Table 1 'Course of Disease (Years)'.
+- **Example models:** `Huang_2024_risperidone_panss.R` (exponent 0.267 on the time to half of the maximal PANSS reduction: a longer illness gives a slower response), `Huang_2024_risperidone_prolactin.R` (exponent -0.162 on the baseline prolactin E0).
+- **Notes:** Sibling of `T_DIAG_DIAB`, `T_DIAG_CD` and `T_DIAG_RA` under the auto-approved `T_<event>` family, which records a disease's duration under the `T_DIAG_` stem. Huang 2024 screened "age at onset" as a separate covariate, so the course of the disease is measured from the onset of the illness, which in schizophrenia usually precedes the formal diagnosis; record the anchor a source uses in `covariateData[[T_DIAG_SCZ]]$notes`. Must be strictly positive where it enters a power term; the Huang 2024 minimum is 0.5 year.
 
 ### AGE_DIAGNOSIS (**canonical for age at diagnosis of the disease under study**)
 - **Description:** Subject's age when the disease under study was diagnosed. Time-fixed.
