@@ -996,6 +996,10 @@ navbar:
         href: articles/Bihorel_2021_BMS986166.html
       - text: "BMS986184 (Cai 2020)"
         href: articles/Cai_2020_BMS986184.html
+      - text: "BYON3521 cyno (Groothuis 2023)"
+        href: articles/Groothuis_2023_BYON3521.html
+      - text: "BYON3521 human (Groothuis 2023)"
+        href: articles/Groothuis_2023_BYON3521.html
       - text: "Balcinrenone (Parkinson 2025)"
         href: articles/Parkinson_2025_balcinrenone.html
       - text: "Balcinrenone QTcF (Sundell 2025)"
@@ -12570,6 +12574,7 @@ articles:
   - articles/Grimsley_1999_vancomycin
   - articles/Groenendaal_2007_morphine_brain_rat
   - articles/Groenendaal_2007_morphine_rat_eeg
+  - articles/Groothuis_2023_BYON3521
   - articles/Grover_2011_tacrolimus
   - articles/Grzegorzewski_2022_dextromethorphan_pbpk
   - articles/Grzesk_2016_m3M3FBS
