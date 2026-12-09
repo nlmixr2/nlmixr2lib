@@ -7463,6 +7463,39 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Zhang_2019_doxycycline_cmaxmic.R` (Zhang 2019 inhibitory sigmoid Emax PK/PD integration against *Mycoplasma hyopneumoniae* ATCC25934; `CMAX_DOXYCYCLINE / mic` drives the per-interval signed change in log10 CFU/mL).
 - **Notes:** Specific scope -- doxycycline-specific. Member of the `CMAX_<DRUG>` family alongside `CMAX_APTM`, and the Cmax twin of `AUC_DOXYCYCLINE`. Unlike `CMAX_APTM` (a single-dose in vivo peak) this is a per-interval value, so supply one value per 24 h interval.
 
+### CMAX_RS1 (**canonical for group-mean peak plasma concentration of the anonymized radiosensitizer Rs1**)
+- **Description:** Observed maximum plasma concentration of the anonymized ATM-inhibitor radiosensitizer Rs1 (Baaz 2023), averaged over all animals of a dose group after the first oral dose, and applied as the radiosensitizer exposure at every radiation fraction. The source tested PK-model concentrations and average concentrations and kept the group-mean Cmax as the best driver; it observed no accumulation on repeated daily dosing. The model multiplies it by the radiosensitizer's two potency coefficients to enhance the linear-quadratic radiation kill, `(1 + a C)`, and the accumulated radiation dose of the long-term growth inhibition, `(1 + b C)`. Founding-model values (Baaz 2023 Table 2): study 1 100 mg/kg -> 1; study 2 10 / 50 / 200 mg/kg -> 1 / 2 / 9; study 3 25 / 50 / 100 mg/kg -> 5 / 6 / 7 ug/mL.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for vehicle, radiation-only and other-radiosensitizer records, where both enhancement factors reduce to 1.
+- **Source aliases:**
+  - `C`, `Cmax` with compound `Rs1` -- Baaz 2023 Eqs. 9-10 and Table 2 ('Observed average maximum concentration').
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R` (enhancement of the LQ kill `e_cmax_rs1_radkill` and of the accumulated dose `e_cmax_rs1_raddose`).
+- **Notes:** Member of the `CMAX_<DRUG>` family. The source anonymizes its three compounds as Rs1, Rs2 and Rs3 and gives no INN or development code, so the compound token is the source label. Siblings `CMAX_RS1`, `CMAX_RS2` and `CMAX_RS3`; each treatment group receives at most one, so at most one is non-zero per animal. A group-level value, not an individual Cmax: give every animal of a dose group the same value.
+
+### CMAX_RS2 (**canonical for group-mean peak plasma concentration of the anonymized radiosensitizer Rs2**)
+- **Description:** Observed maximum plasma concentration of the anonymized ATM-inhibitor radiosensitizer Rs2 (Baaz 2023), averaged over all animals of a dose group after the first oral dose, and applied as the radiosensitizer exposure at every radiation fraction. The source tested PK-model concentrations and average concentrations and kept the group-mean Cmax as the best driver; it observed no accumulation on repeated daily dosing. The model multiplies it by the radiosensitizer's two potency coefficients to enhance the linear-quadratic radiation kill, `(1 + a C)`, and the accumulated radiation dose of the long-term growth inhibition, `(1 + b C)`. Founding-model values (Baaz 2023 Table 2): study 1 25 / 100 mg/kg -> 2 / 5 ug/mL.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for vehicle, radiation-only and other-radiosensitizer records, where both enhancement factors reduce to 1.
+- **Source aliases:**
+  - `C`, `Cmax` with compound `Rs2` -- Baaz 2023 Eqs. 9-10 and Table 2 ('Observed average maximum concentration').
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R` (enhancement of the LQ kill `e_cmax_rs2_radkill` and of the accumulated dose `e_cmax_rs2_raddose`).
+- **Notes:** Member of the `CMAX_<DRUG>` family. The source anonymizes its three compounds as Rs1, Rs2 and Rs3 and gives no INN or development code, so the compound token is the source label. Siblings `CMAX_RS1`, `CMAX_RS2` and `CMAX_RS3`; each treatment group receives at most one, so at most one is non-zero per animal. A group-level value, not an individual Cmax: give every animal of a dose group the same value.
+
+### CMAX_RS3 (**canonical for group-mean peak plasma concentration of the anonymized radiosensitizer Rs3**)
+- **Description:** Observed maximum plasma concentration of the anonymized ATM-inhibitor radiosensitizer Rs3 (Baaz 2023), averaged over all animals of a dose group after the first oral dose, and applied as the radiosensitizer exposure at every radiation fraction. The source tested PK-model concentrations and average concentrations and kept the group-mean Cmax as the best driver; it observed no accumulation on repeated daily dosing. The model multiplies it by the radiosensitizer's two potency coefficients to enhance the linear-quadratic radiation kill, `(1 + a C)`, and the accumulated radiation dose of the long-term growth inhibition, `(1 + b C)`. Founding-model values (Baaz 2023 Table 2): study 1 20 mg/kg -> 7 ug/mL.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for vehicle, radiation-only and other-radiosensitizer records, where both enhancement factors reduce to 1.
+- **Source aliases:**
+  - `C`, `Cmax` with compound `Rs3` -- Baaz 2023 Eqs. 9-10 and Table 2 ('Observed average maximum concentration').
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R` (enhancement of the LQ kill `e_cmax_rs3_radkill` and of the accumulated dose `e_cmax_rs3_raddose`).
+- **Notes:** Member of the `CMAX_<DRUG>` family. The source anonymizes its three compounds as Rs1, Rs2 and Rs3 and gives no INN or development code, so the compound token is the source label. Siblings `CMAX_RS1`, `CMAX_RS2` and `CMAX_RS3`; each treatment group receives at most one, so at most one is non-zero per animal. A group-level value, not an individual Cmax: give every animal of a dose group the same value.
+
 ### CMIN_ARI (**canonical for model-predicted minimum aripiprazole plasma concentration proximate to a clinical event**)
 - **Description:** Individual model-predicted minimum (trough) aripiprazole plasma concentration at the time proximate to an impending-relapse event or to censoring, generated by applying a population PK model to the subject's recorded dosing history together with that subject's empirical-Bayes PK parameters. Continuous; time-invariant per subject (one value, read at the event / censoring time). Used as the exposure driver of a downstream time-to-event exposure-response model. Units: document per-model via `covariateData[[CMIN_ARI]]$units` if a different concentration unit is reported.
 - **Units:** ng/mL
@@ -23119,6 +23152,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:** none (Burlot 2026 Table 3 labels the residual-error rows 'microdose' vs 'therapeutic dose').
 - **Example models:** `Burlot_2026_S65487_microdose_pk.R` (selects the microdose combined residual-error model, additive 0.001 ug/L fixed and proportional 0.1, over the therapeutic-dose one).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. In the source the study, the dose level, the population (healthy vs patients) and the bioanalytical assay (LLOQ 0.001 vs 5 ug/L) all coincide; Burlot 2026 ties the separate error models to the assays. The indicator selects residual error only and acts on no PK parameter.
+
+### STUDY_BAAZ2023_2 (**canonical for the Baaz 2023 FaDu xenograft study 2 indicator**)
+- **Description:** 1 = animal from xenograft study 2 of the three pooled FaDu radiation + radiosensitizer studies in Baaz 2023 (vehicle, 2 Gy radiation, and 2 Gy + Rs1 10, 50 or 200 mg/kg, 5 days for one week); 0 = study 1 or the other study. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (study 1, or the other non-reference study when its own indicator is set).
+- **Source aliases:**
+  - `Study2` -- Baaz 2023 Eq. 14 indicator; Table 1 row 'Study 2'.
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R` (selects the study-2 typical values `lgammaRad_study2` and `lv0_study2`).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; siblings `STUDY_BAAZ2023_2` and `STUDY_BAAZ2023_3`, with study 1 the reference. The source gives the studies numbers only, so the id combines the first author, the year and the study number. At most one indicator may be 1 per animal; the parameters they select carry the paper-local levels `study1`, `study2`, `study3`.
+
+### STUDY_BAAZ2023_3 (**canonical for the Baaz 2023 FaDu xenograft study 3 indicator**)
+- **Description:** 1 = animal from xenograft study 3 of the three pooled FaDu radiation + radiosensitizer studies in Baaz 2023 (2 Gy radiation, and 2 Gy + Rs1 25, 50 or 100 mg/kg, 5 days a week for six weeks); 0 = study 1 or the other study. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (study 1, or the other non-reference study when its own indicator is set).
+- **Source aliases:**
+  - `Study3` -- Baaz 2023 Eq. 14 indicator; Table 1 row 'Study 3'.
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R` (selects the study-3 typical values `lgammaRad_study3` and `lv0_study3`).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; siblings `STUDY_BAAZ2023_2` and `STUDY_BAAZ2023_3`, with study 1 the reference. The source gives the studies numbers only, so the id combines the first author, the year and the study number. At most one indicator may be 1 per animal; the parameters they select carry the paper-local levels `study1`, `study2`, `study3`.
 
 ### STUDY_MC38_2 (**canonical for the Baranda 2024 MC38 mouse study 2 indicator**)
 - **Description:** 1 = animal from MC38 syngeneic-tumour study 2 of the four pooled SAR439459 mouse studies in Baranda 2024 (single dose of 10, 25 or 50 mg/kg); 0 = any other study of the four. Subject-level (time-fixed).

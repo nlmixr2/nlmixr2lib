@@ -8508,6 +8508,8 @@ navbar:
         href: articles/Patel_2025_radamts13_exposure_response.html
       - text: "Radamts13 rtte thrombocytopenia (Patel 2025)"
         href: articles/Patel_2025_radamts13_exposure_response.html
+      - text: "Radiation radiosensitizer mouse (Baaz 2023)"
+        href: articles/Baaz_2023_radiation_radiosensitizer_mouse.html
       - text: "Radiation radiosensitizer mouse (Cardilin 2018)"
         href: articles/Cardilin_2018_radiation_radiosensitizer_mouse.html
       - text: "Radiation radiosensitizer mouse (Cardilin 2019)"
@@ -11686,6 +11688,7 @@ articles:
   - articles/Ayyoub_2016_pyronaridine
   - articles/Azechi_2024_tamibarotene_pediatric
   - articles/Baaz_2023_panitumumab_folfox
+  - articles/Baaz_2023_radiation_radiosensitizer_mouse
   - articles/Babel_2026_telisotuzumab
   - articles/Back_2018_fenofibrate
   - articles/Back_2019_pediatric_size_maturation
