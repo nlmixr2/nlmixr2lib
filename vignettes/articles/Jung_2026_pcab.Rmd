@@ -156,11 +156,14 @@ make_events <- function(id, dose_times, dose_mg, meal_times = numeric(),
 # needs at least two distinct DIDN values in every solve, even with the
 # random effects zeroed. A one-row placeholder subject on another DIDN level
 # satisfies that and is dropped from the result.
+# Single-threaded: with two or four threads, rxode2 5.1.8.9000 intermittently
+# loses the dose of the dosed subject in this two-subject solve (its Cc all
+# zero in 2 to 5 of 20 repeats); with one thread it never does.
 solve_typical <- function(model, events, ...) {
   pad <- data.frame(id = max(events$id) + 1L, time = 0, amt = 0, evid = 0L,
                     cmt = "gastric_ph", DIDN = max(events$DIDN) + 1L)
   out <- rxode2::rxSolve(model, rbind(events, pad),
-                         returnType = "data.frame", ...)
+                         returnType = "data.frame", cores = 1L, ...)
   out[out$id != pad$id, ]
 }
 
