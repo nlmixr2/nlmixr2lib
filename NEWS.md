@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nasim 2022 diffusion-limited and exponential-linear tumour growth models, with irinotecan ([doi:10.1158/2767-9764.CRC-22-0032](https://doi.org/10.1158/2767-9764.CRC-22-0032)) -- mouse SW620 and Calu6 cell-line-derived and six patient-derived xenografts.
+- Add O'Hanlon 2023 fat-free mass, creatinine production rate and normal GFR ([doi:10.1002/psp4.12924](https://doi.org/10.1002/psp4.12924)) -- premature neonates to adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
