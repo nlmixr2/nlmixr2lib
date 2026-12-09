@@ -2860,6 +2860,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chang_2021_natalizumab_relapse.R` (founding example; multiple sclerosis, logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`, 4-week periods).
 - **Notes:** The period length belongs to the model and must be stated in its `description`; a 4-week and a 12-week relapse probability are not interchangeable. Combining periods into a cumulative probability needs the within-subject correlation of the fit: independent periods give `1 - prod(1 - p_j)`, an upper bound when the correlation is positive. Distinct from `relapse_count`, a Poisson count over the whole time on study, and from an annualised relapse rate.
 
+
+### `prob_phlebotomy` (**probability that a phlebotomy is performed at a given hematocrit**)
+- **Type:** compartment
+- **Role:** Probability in `[0, 1]` that a clinician performs a phlebotomy before the next blood sample, given the current hematocrit of a polycythemia vera patient. Algebraic in the hematocrit: `prob_phlebotomy <- expit(logit_ref + e_hct_logit * HCT%)` at or above the 45% threshold and 0 below it.
+- **Source aliases:** `p_HCT`, `Prob(Phlebotomy = 1 | HCT)` (Tosca 2024 Equations 1 and 2).
+- **Example models:** `Tosca_2024_givinostat.R` (founding example; logistic regression of 148 hematocrit observations >= 45%, b0 = -29.957, b1 = 0.601 per percentage point; computed from the model hematocrit as a derived output, not fitted as an endpoint).
+- **Notes:** Describes the clinical DECISION, not the procedure: the procedure itself is the time-varying covariate `PHLEBOTOMY_ACTIVE` in `covariate-columns.md`. The source fits the logistic model to OBSERVED hematocrit, so a simulation that draws the decision should feed it the hematocrit including residual error, as the source's trial simulator does. Distinct from a complete-hematologic-response probability such as `prob_chr`, which treats "without phlebotomy" as one of its criteria.
 ### ADAS_cog (**canonical Alzheimer Disease Assessment Scale - cognitive subscale**)
 - **Type:** compartment
 - **Role:** ADAS-cog cognitive PD endpoint.
@@ -3396,8 +3403,8 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Hematocrit, the packed red-cell VOLUME FRACTION of whole blood, carried as the observed state of an indirect-response or turnover pharmacodynamic model. Use it whenever a model integrates hematocrit itself rather than a red-cell count or a hemoglobin concentration -- for example an erythrocytosis model in which drug inhibits red-cell production, or an erythropoiesis-stimulating-agent model in which drug stimulates it.
 - **Source aliases:** `HCT`, `Hct`, `haematocrit`, `PCV` (packed cell volume).
-- **Example models:** `Qin_2025_ropeginterferon_hct.R` (founding example; ropeginterferon alfa-2b inhibits hematocrit production through an Imax function, with one `transit1` compartment interposed and a single rate constant `ktr` governing both the transit and the loss transfer, so the model has no separate `kout`).
-- **Notes:** **Carry it as a FRACTION in 0-1, not as a per cent**, and say so in `units$concentration`; source papers use both conventions and mix them within a single table -- Qin 2025 Table 1 prints an A20-202 median of `45.7` against a range of `[0.421, 64.1]` in the same cell -- so the scale must be pinned per model rather than inferred. Distinct from three neighbours that are easy to confuse it with: `erythrocytes` (and its `erythrocytes<n>` age-transit chain) is a red-cell COUNT, not a volume fraction; `hb` / `thb` are hemoglobin CONCENTRATIONS; and `prob_anemia` is a threshold-crossing probability rather than any measured value. A model that needs both hematocrit and hemoglobin should carry both states rather than deriving one from the other, because their ratio (the mean corpuscular hemoglobin concentration) is not constant under treatment. Unlike `circ_plt` and `circ_wbc`, hematocrit has no `circ_<celltype>` form: it is not a circulating-cell count and does not belong to the Friberg myelosuppression family.
+- **Example models:** `Qin_2025_ropeginterferon_hct.R` (founding example; ropeginterferon alfa-2b inhibits hematocrit production through an Imax function, with one `transit1` compartment interposed and a single rate constant `ktr` governing both the transit and the loss transfer, so the model has no separate `kout`), `Tosca_2024_givinostat.R` (the circulating pool of a Friberg chain `prol_hct` -> `transit1_hct`... `transit3_hct` -> `hct`, with a gated first-order phlebotomy loss).
+- **Notes:** **Carry it as a FRACTION in 0-1, not as a per cent**, and say so in `units$concentration`; source papers use both conventions and mix them within a single table -- Qin 2025 Table 1 prints an A20-202 median of `45.7` against a range of `[0.421, 64.1]` in the same cell -- so the scale must be pinned per model rather than inferred. Distinct from three neighbours that are easy to confuse it with: `erythrocytes` (and its `erythrocytes<n>` age-transit chain) is a red-cell COUNT, not a volume fraction; `hb` / `thb` are hemoglobin CONCENTRATIONS; and `prob_anemia` is a threshold-crossing probability rather than any measured value. A model that needs both hematocrit and hemoglobin should carry both states rather than deriving one from the other, because their ratio (the mean corpuscular hemoglobin concentration) is not constant under treatment. Unlike `circ_plt` and `circ_wbc`, hematocrit has no `circ_<celltype>` form: it is not a circulating-cell count. When a source models hematocrit with a Friberg chain (Tosca 2024), `hct` is the chain's circulating pool and the upstream states take the `_hct` cell-type suffix.
 
 ### prob_roc (**canonical ROC-style logistic PD probability output**)
 - **Type:** compartment
@@ -8704,6 +8711,13 @@ Cell-type suffixes used with Friberg-style `circ_<celltype>` myelosuppression co
 - **Role:** White blood cell cell-type suffix.
 - **Source aliases:** none.
 - **Example models:** Multi-cell-type myelosuppression PD models.
+
+### hct (**canonical hematocrit cell-type suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Hematocrit cell-type suffix for the proliferating pool and maturation chain of a Friberg-style chain whose circulating output is hematocrit: `prol_hct`, `transit1_hct`... `transitN_hct`.
+- **Source aliases:** none.
+- **Example models:** `Tosca_2024_givinostat.R` (founding example; givinostat inhibits proliferation in parallel platelet, white-blood-cell and hematocrit chains).
+- **Notes:** The terminal circulating pool of the chain is the registered `hct` compartment itself, not `circ_hct`: hematocrit is a volume fraction rather than a cell count, so it keeps its own name (see the `hct` compartment entry). The chain states carry the same 0-1 fraction scale as `hct`, because a Friberg chain starts every pool at the circulating baseline.
 
 ---
 

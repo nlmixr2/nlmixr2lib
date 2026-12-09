@@ -4566,6 +4566,8 @@ navbar:
         href: articles/Roiko_2012_ghb_brain_uptake.html
       - text: "Ginisortamab (Wong 2026)"
         href: articles/Wong_2026_ginisortamab.html
+      - text: "Givinostat (Tosca 2024)"
+        href: articles/Tosca_2024_givinostat.html
       - text: "Givosiran (Ayyar 2024)"
         href: articles/Ayyar_2024_givosiran.html
       - text: "Givosiran aip (Sten 2023)"
@@ -14585,6 +14587,7 @@ articles:
   - articles/Tornoe_2006_HPG_axis
   - articles/Tortorici_2017_a1pi
   - articles/Tosca_2023_men1611_trastuzumab
+  - articles/Tosca_2024_givinostat
   - articles/Toshimoto_2017_irinotecan_pbpk
   - articles/Toukam_2025_biib107
   - articles/Toutain_2025_doxycycline_pig
