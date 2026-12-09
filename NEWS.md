@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Seaton 2023 VRC01 ([doi:10.1016/j.ebiom.2023.104590](https://doi.org/10.1016/j.ebiom.2023.104590)) -- HIV-1-uninfected adults in the AMP trials (HVTN 704/HPTN 085 and HVTN 703/HPTN 081).
+- Add Han 2023 dexmedetomidine ([doi:10.3389/fnins.2023.1144141](https://doi.org/10.3389/fnins.2023.1144141)) -- adults sedated for drug-induced sleep endoscopy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
