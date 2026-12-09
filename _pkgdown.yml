@@ -1910,6 +1910,18 @@ navbar:
         href: articles/Jang_2019_cefprozil.html
       - text: "Cefprozil trans (Jang 2019)"
         href: articles/Jang_2019_cefprozil.html
+      - text: "Cefquinome aucmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome cmaxmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome enrofloxacin aucmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome enrofloxacin cmaxmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome enrofloxacin killrate CLS2 (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome enrofloxacin killrate ZJ42s (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung aucmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung cmaxmic (Wei 2026)"
@@ -1922,8 +1934,12 @@ navbar:
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin plasma tmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
+      - text: "Cefquinome enrofloxacin tmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Cefquinome foal (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
+      - text: "Cefquinome killrate (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome mouse tmic (Yu 2016)"
@@ -1932,6 +1948,8 @@ navbar:
         href: articles/Mi_2023_cefquinome_pbpk.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
+      - text: "Cefquinome tmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chauzy 2022)"
@@ -3546,6 +3564,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Enoxaparin (Shenkoya 2026)"
         href: articles/Shenkoya_2026_enoxaparin.html
+      - text: "Enrofloxacin aucmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Enrofloxacin chicken (Temmerman 2021)"
         href: articles/Temmerman_2021_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken healthy (Li 2017)"
@@ -3554,8 +3574,12 @@ navbar:
         href: articles/Li_2017_enrofloxacin_chicken.html
       - text: "Enrofloxacin ciprofloxacin cat (Foster 2023)"
         href: articles/Foster_2023_enrofloxacin_cat.html
+      - text: "Enrofloxacin cmaxmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Enrofloxacin isf dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
+      - text: "Enrofloxacin killrate (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Enrofloxacin largemouthBass iv (Xu 2025)"
         href: articles/Xu_2025_enrofloxacin_largemouthBass.html
       - text: "Enrofloxacin largemouthBass oral (Xu 2025)"
@@ -3568,6 +3592,8 @@ navbar:
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
       - text: "Enrofloxacin rainbowTrout pbpk (Yang 2020)"
         href: articles/Yang_2020_enrofloxacin_rainbowTrout_pbpk.html
+      - text: "Enrofloxacin tmic (Wei 2023)"
+        href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Enrofloxacin totalFluoroquinolone cat (Foster 2023)"
         href: articles/Foster_2023_enrofloxacin_cat.html
       - text: "Ensitrelvir (Ishibashi 2024)"
@@ -15030,6 +15056,7 @@ articles:
   - articles/Weber_2015_fluticasone_inhaled
   - articles/Wei_2022_mycophenolic_acid
   - articles/Wei_2022_vancomycin
+  - articles/Wei_2023_enrofloxacin_cefquinome
   - articles/Wei_2025_methotrexate
   - articles/Wei_2026_enrofloxacin_cefquinome
   - articles/Weiss_2023_niclosamide_sheep

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Scott 2023 tenofovir and emtricitabine ([doi:10.3389/frph.2023.1224580](https://doi.org/10.3389/frph.2023.1224580)) -- HIV-negative cisgender women on TDF/FTC PrEP, non-pregnant and pregnant.
+- Add Wei 2023 enrofloxacin and cefquinome PK/PD-index and kill-rate models ([doi:10.3389/fphar.2023.1226936](https://doi.org/10.3389/fphar.2023.1226936)) -- *Klebsiella pneumoniae* in static and dynamic in vitro infection models.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

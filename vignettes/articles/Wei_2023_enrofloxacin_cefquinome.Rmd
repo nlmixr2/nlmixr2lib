@@ -1,0 +1,526 @@
+---
+title: "Enrofloxacin and cefquinome against Klebsiella pneumoniae in vitro (Wei 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin and cefquinome against Klebsiella pneumoniae in vitro (Wei 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Wei 2023 studied enrofloxacin (ENR) and cefquinome (CEQ), alone and together,
+against three *Klebsiella pneumoniae* strains, using static time-kill curves and
+an in vitro one-compartment dynamic model that reproduces the chicken plasma
+half-lives of the two drugs. It fitted two kinds of sigmoid Emax model, and all
+thirteen parameter sets are packaged, one file per fit, sharing this vignette.
+
+**Dynamic model, PK/PD-index fits (Table 4).** The 0-24 h change in log10
+CFU/mL is related to a PK/PD index by an inhibitory sigmoid Emax model, fitted
+separately for three indices in each of three treatment blocks:
+
+| Model file | Treatment block | PK/PD index | R^2 |
+|---|---|---|---|
+| `Wei_2023_enrofloxacin_aucmic`  | ENR alone, strain ZJ42 | AUC24h/MIC | 0.917 |
+| `Wei_2023_enrofloxacin_cmaxmic` | ENR alone, strain ZJ42 | Cmax/MIC | **0.951** |
+| `Wei_2023_enrofloxacin_tmic`    | ENR alone, strain ZJ42 | %T > MIC | 0.936 |
+| `Wei_2023_cefquinome_aucmic`  | CEQ alone, strain ZJ42 | AUC24h/MIC | 0.957 |
+| `Wei_2023_cefquinome_cmaxmic` | CEQ alone, strain ZJ42 | Cmax/MIC | 0.948 |
+| `Wei_2023_cefquinome_tmic`    | CEQ alone, strain ZJ42 | %T > MIC | **0.995** |
+| `Wei_2023_cefquinome_enrofloxacin_aucmic`  | CEQ + 1x MIC ENR, ZJ42-1.5s and CLS2 | AUC24h/MIC | 0.941 |
+| `Wei_2023_cefquinome_enrofloxacin_cmaxmic` | CEQ + 1x MIC ENR, ZJ42-1.5s and CLS2 | Cmax/MIC | 0.936 |
+| `Wei_2023_cefquinome_enrofloxacin_tmic`    | CEQ + 1x MIC ENR, ZJ42-1.5s and CLS2 | %T > MIC | **0.959** |
+
+**Static time-kill, kill-rate fits (Table 2).** The kill rate over 0-9 h
+(log10 CFU/mL per hour) is related to a constant drug concentration:
+
+| Model file | Group | Drug and strain |
+|---|---|---|
+| `Wei_2023_enrofloxacin_killrate` | A | ENR alone, ZJ42 |
+| `Wei_2023_cefquinome_killrate` | B | CEQ alone, ZJ42 |
+| `Wei_2023_cefquinome_enrofloxacin_killrate_ZJ42s` | C | CEQ + 0.5x MIC ENR, ZJ42-1.5s |
+| `Wei_2023_cefquinome_enrofloxacin_killrate_CLS2` | D | CEQ + 0.5x MIC ENR, CLS2 |
+
+* Citation: `r rxode2::rxode(readModelDb("Wei_2023_enrofloxacin_cmaxmic"))$reference`
+* Article: <https://doi.org/10.3389/fphar.2023.1226936> (PMCID: PMC10587432, open access)
+
+The paper's own selection (bold above) is Cmax/MIC and AUC24h/MIC for
+enrofloxacin (concentration-dependent killing) and %T > MIC for cefquinome,
+alone and in combination (time-dependent killing). The headline result is that
+the %T > MIC needed for a 3 log10 CFU/mL reduction fell from 48.66 with
+cefquinome alone to 18.04 with a 1x MIC enrofloxacin background.
+
+```{r stems}
+dyn <- tibble::tribble(
+  ~stem,                                       ~block, ~index,    ~cov,                   ~tgt,
+  "Wei_2023_enrofloxacin_aucmic",              "ENR",  "aucmic",  "AUCMIC_ENROFLOXACIN",  23.29,
+  "Wei_2023_enrofloxacin_cmaxmic",             "ENR",  "cmaxmic", "CMAXMIC_ENROFLOXACIN",  3.18,
+  "Wei_2023_enrofloxacin_tmic",                "ENR",  "tmic",    "FTMIC_ENROFLOXACIN",   62.71,
+  "Wei_2023_cefquinome_aucmic",                "CEQ",  "aucmic",  "AUCMIC_CEFQ",           6.28,
+  "Wei_2023_cefquinome_cmaxmic",               "CEQ",  "cmaxmic", "CMAXMIC_CEFQ",          4.44,
+  "Wei_2023_cefquinome_tmic",                  "CEQ",  "tmic",    "FTMIC_CEFQ",           48.66,
+  "Wei_2023_cefquinome_enrofloxacin_aucmic",   "CEQ+ENR", "aucmic",  "AUCMIC_CEFQ",        4.78,
+  "Wei_2023_cefquinome_enrofloxacin_cmaxmic",  "CEQ+ENR", "cmaxmic", "CMAXMIC_CEFQ",       2.54,
+  "Wei_2023_cefquinome_enrofloxacin_tmic",     "CEQ+ENR", "tmic",    "FTMIC_CEFQ",         18.04
+)
+stat <- tibble::tribble(
+  ~stem,                                               ~group, ~cov,
+  "Wei_2023_enrofloxacin_killrate",                    "A",    "CONC_ENROFLOXACIN_MGL",
+  "Wei_2023_cefquinome_killrate",                      "B",    "CONC_CEFQUINOME_MGL",
+  "Wei_2023_cefquinome_enrofloxacin_killrate_ZJ42s",   "C",    "CONC_CEFQUINOME_MGL",
+  "Wei_2023_cefquinome_enrofloxacin_killrate_CLS2",    "D",    "CONC_CEFQUINOME_MGL"
+)
+stopifnot(all(c(dyn$stem, stat$stem) %in% modeldb$name))
+```
+
+# Population and experimental system
+
+These are in vitro models; there are no subjects. The strains (Table 1) were:
+
+* **ZJ42**, a clinical isolate susceptible to both drugs (MIC 0.13 ug/mL for
+  each). Used for the static and dynamic monotherapy experiments.
+* **ZJ42-1.5s**, an enrofloxacin-selected ZJ42 derivative recovered at 30 h
+  from the 1.5 mg/L split-dose enrofloxacin arm of the dynamic model
+  (enrofloxacin MIC 1 ug/mL, *aac(6')-Ib-cr* mediated; cefquinome MIC 0.13
+  ug/mL, falling to 0.02 ug/mL with 0.5x MIC enrofloxacin).
+* **CLS2**, a clinical isolate with low-level enrofloxacin resistance
+  (enrofloxacin MIC 2 ug/mL; cefquinome MIC 0.13 ug/mL, 0.03 ug/mL with 0.5x
+  MIC enrofloxacin).
+
+The dynamic model had a 200 mL central compartment of MHII broth, washed out by
+a peristaltic pump at 0.35 mL/min (enrofloxacin, simulating a 6.53 h
+half-life) or 1.49 mL/min (cefquinome, 1.55 h). Enrofloxacin was given as
+single doses of 0.2, 0.75, 1.25, 1.5 and 2 mg/L or as 1, 1.5 and 2 mg/L split
+12-hourly; cefquinome as 2 and 4 mg/L split 12-hourly and 1.5, 2, 3 and 4 mg/L
+split 8-hourly. In the combination experiments enrofloxacin was infused
+continuously at 1x the strain's MIC while cefquinome was given at 0.75, 1.25,
+2 and 4 mg/L split 12-hourly or 4 mg/L as one dose. Counts were taken at 0, 1,
+3, 6, 9, 12, 15 and 24 h (detection limit 50 CFU/mL).
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Wei_2023_cefquinome_enrofloxacin_tmic"))$population
+str(pop[c("species", "n_studies", "regions")])
+```
+
+# Source trace
+
+| Item | Source location |
+|---|---|
+| Inhibitory sigmoid Emax equation (dynamic) | Materials and methods, 'Fitting and analyses of dynamic time-kill curves' |
+| Definitions of Emax (growth-control change) and E0 (maximum effect) | same paragraph; Table 4 footnote |
+| Nine dynamic parameter sets (e0, emax, EC50, Hill) | Table 4 (rounded); Supplementary Material 4, sheet 'PKPD parameter-dynamic' (unrounded, used in the files) |
+| 3 log10 CFU/mL targets used as a check | Table 4, last column |
+| Static kill-rate Emax equation | Materials and methods, 'Exposure to a static concentration of antibiotic' |
+| Four static parameter sets (Emax, EC50, Hill) | Table 2 (rounded); Supplementary Material 4, sheet 'PKPD parameter-static' (unrounded) |
+| Strain MICs | Table 1 |
+| Dynamic-model pump rates, volume, regimens | Materials and methods, 'In vitro dynamic PK/PD model' |
+| Observed 0 h and 24 h counts of the monotherapy arms | Supplementary Material 4, sheet 'PD-dynamic' (blocks A and B) |
+| Residual error (`addSd`, fixed 0) | not reported; Tables 2 and 4 give R^2 only |
+
+# Part 1 -- The nine PK/PD-index fits (Table 4)
+
+## Inverted parameter naming
+
+Wei 2023 calls the zero-exposure value (the 0-24 h change in the growth
+control) `Emax` and the maximal drug effect `E0`, the reverse of the usual
+convention. The files use canonical roles: `e0` is the effect at zero exposure
+and `emax` the maximal effect. No value changes, only its label; the check
+below confirms that every packaged `e0` is a positive growth-control change
+and every `emax` a net reduction.
+
+```{r inverted-gate}
+roles <- lapply(dyn$stem, function(s) {
+  ini <- rxode2::rxode(readModelDb(s))$iniDf
+  tibble(stem = s,
+         e0 = ini$est[ini$name == "e0"],
+         emax = ini$est[ini$name == "emax"],
+         ec50 = exp(ini$est[ini$name == "lec50"]),
+         hill = exp(ini$est[ini$name == "lhill"]))
+}) |> bind_rows()
+knitr::kable(roles, digits = 4)
+# The unrounded deposited values round to the printed Table 4 entries.
+table4 <- tibble::tribble(
+  ~stem,                                      ~e0_t4, ~emax_t4, ~ec50_t4, ~hill_t4,
+  "Wei_2023_enrofloxacin_aucmic",             2.90, -3.64, 24.00,  5.51,
+  "Wei_2023_enrofloxacin_cmaxmic",            3.06, -4.60,  3.92,  2.09,
+  "Wei_2023_enrofloxacin_tmic",               2.67, -5.90, 72.47,  4.28,
+  "Wei_2023_cefquinome_aucmic",               2.25, -1.81,  6.06, 29.19,
+  "Wei_2023_cefquinome_cmaxmic",              2.25, -1.81,  4.01, 10.25,
+  "Wei_2023_cefquinome_tmic",                 2.32, -2.32, 46.50, 13.28,
+  "Wei_2023_cefquinome_enrofloxacin_aucmic",  2.29, -2.98,  5.06,  3.82,
+  "Wei_2023_cefquinome_enrofloxacin_cmaxmic", 2.25, -2.84,  2.42, 14.78,
+  "Wei_2023_cefquinome_enrofloxacin_tmic",    2.32, -3.35, 17.43,  3.41
+)
+r4 <- roles |> left_join(table4, by = "stem")
+stopifnot(!anyNA(r4),
+          all(abs(round(r4$e0, 2) - r4$e0_t4) < 1e-9),
+          all(abs(round(r4$emax, 2) - r4$emax_t4) < 1e-9),
+          all(abs(round(r4$ec50, 2) - r4$ec50_t4) < 1e-9),
+          all(abs(round(r4$hill, 2) - r4$hill_t4) < 1e-9))
+stopifnot(all(roles$e0 > 2), all(roles$e0 < 3.1))
+stopifnot(all(roles$emax < -1.8), all(roles$emax > -6))
+```
+
+```{r solve-helper}
+# Each model is parsed once and reused, so repeated solves (root finding) do
+# not rebuild it. Results are keyed so that comparisons join by name, never by
+# row position.
+ui_cache <- new.env(parent = emptyenv())
+get_ui <- function(stem) {
+  if (is.null(ui_cache[[stem]])) ui_cache[[stem]] <- rxode2::rxode2(readModelDb(stem))
+  ui_cache[[stem]]
+}
+solve_at <- function(stem, cov, values, keys = seq_along(values)) {
+  # The models are algebraic, so time only orders the rows: one row per value.
+  ev <- data.frame(id = 1L, time = seq_along(values), evid = 0, amt = NA_real_)
+  ev[[cov]] <- values
+  out <- rxode2::rxSolve(get_ui(stem), ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  tibble(key = keys, pred = out$Cc)
+}
+```
+
+## Replicating Figure 5
+
+```{r figure-5, fig.height = 7, fig.cap = "Replicates the fitted curves of Figure 5 of Wei 2023 (A1-A3 enrofloxacin alone, B1-B3 cefquinome alone, C1-C3 cefquinome with 1x MIC enrofloxacin). The dashed line marks a 3 log10 CFU/mL reduction from the growth control."}
+xmax <- c(aucmic = 140, cmaxmic = 16, tmic = 100)
+xmax_ceq <- c(aucmic = 70, cmaxmic = 40, tmic = 70)
+curves <- lapply(seq_len(nrow(dyn)), function(i) {
+  d <- dyn[i, ]
+  hi <- if (d$block == "ENR") xmax[[d$index]] else xmax_ceq[[d$index]]
+  g <- seq(0, hi, length.out = 200)
+  solve_at(d$stem, d$cov, g) |> mutate(ce = g, block = d$block, index = d$index)
+}) |> bind_rows()
+thr <- roles |> left_join(dyn, by = "stem") |> transmute(block, index, thr = e0 - 3)
+
+idx_lab <- c(aucmic = "AUC24h/MIC (h)", cmaxmic = "Cmax/MIC", tmic = "%T > MIC")
+ggplot(curves, aes(ce, pred)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_hline(data = thr, aes(yintercept = thr), linetype = "dashed", colour = "firebrick") +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  facet_wrap(~ factor(block, levels = c("ENR", "CEQ", "CEQ+ENR")) +
+               factor(idx_lab[index], levels = idx_lab),
+             scales = "free_x", ncol = 3) +
+  labs(x = "PK/PD index", y = "0-24 h change (log10 CFU/mL)",
+       title = "Figure 5 -- inhibitory sigmoid Emax fits") +
+  theme_minimal() +
+  theme(strip.text = element_text(size = 8))
+```
+
+## Check against the published 3 log10 CFU/mL targets
+
+Table 4's last column gives, for each fit, the index that produces "a decrease
+of 3 log10 CFU/mL in Emax", that is, a 0-24 h change of `e0 - 3`. These values
+are printed separately from the parameters, so inverting the packaged models
+checks the transcription independently.
+
+```{r target-gate}
+invert <- function(stem, cov, target, upper) {
+  f <- function(x) solve_at(stem, cov, x)$pred - target
+  uniroot(f, c(1e-6, upper), tol = 1e-10)$root
+}
+tg <- roles |> left_join(dyn, by = "stem") |>
+  rowwise() |>
+  mutate(recomputed = invert(stem, cov, e0 - 3, 1e3)) |>
+  ungroup() |>
+  mutate(diff = recomputed - tgt)
+tg |>
+  select(stem, published = tgt, recomputed, diff) |>
+  dplyr::rename("Model" = stem, "Table 4 target" = published,
+                "Inverted packaged model" = recomputed, "Difference" = diff) |>
+  knitr::kable(digits = 3)
+
+ok <- !tg$stem %in% c("Wei_2023_cefquinome_enrofloxacin_aucmic",
+                      "Wei_2023_cefquinome_enrofloxacin_cmaxmic")
+# Seven of the nine targets reproduce to within 0.02. Six agree to the two
+# decimals printed; the combination %T > MIC target (18.04) is what the
+# rounded Table 4 parameters give (18.036), against 18.022 from the unrounded
+# deposited estimates.
+stopifnot(sum(ok) == 7, all(abs(tg$diff[ok]) < 0.02))
+# The two combination targets do not follow from their own printed parameters
+# (see Assumptions and deviations); pin the size of the mismatch so a change
+# to either file is noticed.
+bad <- tg[!ok, ]
+stopifnot(abs(bad$recomputed[bad$index == "aucmic"] - 5.443) < 0.005,
+          abs(bad$recomputed[bad$index == "cmaxmic"] - 2.482) < 0.005)
+```
+
+Six of the seven agree to the two decimals printed. The combination %T > MIC
+target (18.04) is the value the rounded Table 4 parameters give (18.036); the
+unrounded deposited estimates used in the file give 18.02.
+
+The two exceptions are both in the combination block. For AUC24h/MIC the
+printed target (4.78) lies *below* the printed EC50 (5.06), where the curve
+has not yet fallen half-way and so cannot be 3 log10 below `e0`; the fitted
+curve in Figure 5 C1 has its midpoint near 5, agreeing with the parameters.
+For Cmax/MIC the printed target (2.54) corresponds to a 3.4 log10 drop on the
+packaged curve rather than 3. The parameters, which match the deposited
+workbook and the figure, are kept.
+
+## Structural checks
+
+```{r structure-gate}
+chk <- curves |>
+  group_by(block, index) |>
+  summarise(at_zero = first(pred), lowest = min(pred),
+            monotone = all(diff(pred) <= 1e-12), .groups = "drop") |>
+  left_join(roles |> left_join(dyn, by = "stem") |> select(block, index, e0, emax, ec50, stem),
+            by = c("block", "index"))
+stopifnot(all(chk$monotone))
+stopifnot(all(abs(chk$at_zero - chk$e0) < 1e-9))
+stopifnot(all(chk$lowest >= chk$emax - 1e-9))
+# At ce = EC50 the effect is exactly half-way between e0 and emax.
+half <- mapply(function(s, cv, x) solve_at(s, cv, x)$pred, chk$stem,
+               dyn$cov[match(chk$stem, dyn$stem)], chk$ec50)
+stopifnot(max(abs(half - (chk$e0 + chk$emax) / 2)) < 1e-9)
+```
+
+# Part 2 -- Driving the monotherapy fits from the dynamic model
+
+The paper derived each arm's index from a one-compartment fit to the measured
+medium concentrations but does not tabulate the values. To show how the models
+are used, the chunk below simulates the dynamic model itself (first-order
+wash-out at the design half-lives, doses entered as the medium concentration
+they produce), computes Cmax and AUC0-24 with PKNCA and the time above the MIC
+with `PKNCA::pk.calc.time_above()`, and feeds the indices to the
+enrofloxacin-alone and cefquinome-alone fits (strain ZJ42, MIC 0.13 ug/mL).
+
+```{r apparatus}
+apparatus <- rxode2::rxode2({
+  d/dt(central) <- -kel * central
+  conc <- central
+})
+kel <- c(ENR = log(2) / 6.53, CEQ = log(2) / 1.55)
+mic <- 0.13
+
+regimens <- tibble::tribble(
+  ~arm,              ~drug, ~total, ~ndose, ~tau,
+  "ENR 0.2 single",  "ENR", 0.2,  1, 24,
+  "ENR 0.75 single", "ENR", 0.75, 1, 24,
+  "ENR 1.25 single", "ENR", 1.25, 1, 24,
+  "ENR 1.5 single",  "ENR", 1.5,  1, 24,
+  "ENR 2 single",    "ENR", 2,    1, 24,
+  "ENR 1 split-12h", "ENR", 1,    2, 12,
+  "ENR 1.5 split-12h", "ENR", 1.5, 2, 12,
+  "ENR 2 split-12h", "ENR", 2,    2, 12,
+  "CEQ 1.5 split-8h", "CEQ", 1.5, 3, 8,
+  "CEQ 2 split-8h",   "CEQ", 2,   3, 8,
+  "CEQ 3 split-8h",   "CEQ", 3,   3, 8,
+  "CEQ 4 split-8h",   "CEQ", 4,   3, 8,
+  "CEQ 2 split-12h",  "CEQ", 2,   2, 12,
+  "CEQ 4 split-12h",  "CEQ", 4,   2, 12
+) |> mutate(id = row_number())
+
+grid <- sort(unique(c(seq(0, 24, by = 0.05), 8, 12, 16)))
+sim <- lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  ev <- rxode2::et(amt = r$total / r$ndose, time = 0, ii = r$tau, addl = r$ndose - 1,
+                   cmt = "central") |>
+    rxode2::et(grid)
+  out <- rxode2::rxSolve(apparatus, ev, params = c(kel = kel[[r$drug]]),
+                         returnType = "data.frame")
+  out |> filter(!duplicated(time)) |>
+    transmute(id = r$id, arm = r$arm, time, conc)
+}) |> bind_rows()
+stopifnot(!anyNA(sim$conc), all(sim$time[sim$id == 1][1] == 0))
+
+conc_obj <- PKNCA::PKNCAconc(sim, conc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(
+  regimens |> transmute(arm, id, time = 0, amt = total / ndose),
+  amt ~ time | arm + id
+)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca) |>
+  select(arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+t_above <- sim |>
+  group_by(arm) |>
+  summarise(tmic = 100 * PKNCA::pk.calc.time_above(conc, time, conc_above = mic) / 24,
+            .groups = "drop")
+
+idx <- regimens |>
+  left_join(nca_wide, by = "arm") |>
+  left_join(t_above, by = "arm") |>
+  mutate(aucmic = auclast / mic, cmaxmic = cmax / mic)
+stopifnot(nrow(idx) == nrow(regimens), !anyNA(idx$aucmic), !anyNA(idx$tmic))
+```
+
+Observed 0-24 h changes come from the deposited counts (Supplementary
+Material 4, sheet 'PD-dynamic', blocks A and B).
+
+```{r observed}
+obs <- tibble::tribble(
+  ~arm,                ~log0,  ~log24,
+  "ENR 0.2 single",    6.3617, 8.8195,
+  "ENR 0.75 single",   6.1303, 4.7118,
+  "ENR 1.25 single",   6.1903, 4.3222,
+  "ENR 1.5 single",    6.1461, 1.6990,
+  "ENR 2 single",      6.0414, 1.6990,
+  "ENR 1 split-12h",   6.1903, 4.4698,
+  "ENR 1.5 split-12h", 6.1303, 1.6990,
+  "ENR 2 split-12h",   6.2304, 1.6990,
+  "CEQ 1.5 split-8h",  6.3979, 7.9590,
+  "CEQ 2 split-8h",    6.0414, 4.4914,
+  "CEQ 3 split-8h",    6.3802, 4.4472,
+  "CEQ 4 split-8h",    6.1139, 3.5119,
+  "CEQ 2 split-12h",   6.2672, 5.6628,
+  "CEQ 4 split-12h",   6.4393, 4.3222
+) |> mutate(obs = log24 - log0)
+
+pred <- lapply(seq_len(nrow(dyn))[dyn$block != "CEQ+ENR"], function(i) {
+  d <- dyn[i, ]
+  sub <- idx |> filter(drug == d$block)
+  solve_at(d$stem, d$cov, sub[[d$index]], sub$arm) |>
+    mutate(stem = d$stem, index = d$index, drug = d$block)
+}) |> bind_rows() |>
+  left_join(obs |> select(key = arm, obs), by = "key")
+stopifnot(!anyNA(pred$obs))
+
+pred |>
+  select(key, index, pred, obs) |>
+  tidyr::pivot_wider(names_from = index, values_from = pred) |>
+  left_join(idx |> select(key = arm, aucmic_v = aucmic, cmaxmic_v = cmaxmic, tmic_v = tmic),
+            by = "key") |>
+  transmute(Arm = key,
+            "AUC24h/MIC" = aucmic_v, "Cmax/MIC" = cmaxmic_v, "%T > MIC" = tmic_v,
+            "Observed change" = obs,
+            "Pred. (AUC fit)" = aucmic, "Pred. (Cmax fit)" = cmaxmic,
+            "Pred. (%T fit)" = tmic) |>
+  knitr::kable(digits = 2)
+```
+
+```{r apparatus-plot, fig.cap = "Observed 0-24 h change for each monotherapy arm of the dynamic model against the change predicted by each fit, with the indices computed from a simulation of the dynamic model. The diagonal is the line of identity."}
+ggplot(pred, aes(obs, pred, colour = drug)) +
+  geom_abline(slope = 1, intercept = 0, colour = "grey60") +
+  geom_point(size = 2) +
+  facet_wrap(~ factor(idx_lab[index], levels = idx_lab)) +
+  labs(x = "Observed 0-24 h change (log10 CFU/mL)",
+       y = "Predicted 0-24 h change (log10 CFU/mL)", colour = NULL) +
+  theme_minimal()
+
+err <- pred |>
+  group_by(drug, index) |>
+  summarise(median_abs_err = median(abs(pred - obs)), .groups = "drop")
+knitr::kable(err, digits = 2)
+# The paper's preferred index for each drug (Cmax/MIC for enrofloxacin,
+# %T > MIC for cefquinome) predicts the arms to within about one log10 unit at
+# the median. This is deterministic, so the bound has no sampling noise.
+stopifnot(err$median_abs_err[err$drug == "ENR" & err$index == "cmaxmic"] < 1,
+          err$median_abs_err[err$drug == "CEQ" & err$index == "tmic"] < 1)
+```
+
+The indices here come from a design-half-life simulation rather than from the
+paper's arm-by-arm fits of the measured concentrations, so the comparison
+illustrates the chain from regimen to effect; it is not a reproduction of
+Figure 5's points.
+
+# Part 3 -- The four static kill-rate fits (Table 2)
+
+```{r figure-2, fig.cap = "Replicates the fitted curves of Figure 2 of Wei 2023: kill rate over 0-9 h against the static concentration for (A) enrofloxacin alone vs ZJ42, (B) cefquinome alone vs ZJ42, (C) cefquinome with 0.5x MIC enrofloxacin vs ZJ42-1.5s and (D) the same vs CLS2. Points mark the tested multiples of the 0.13 ug/mL MIC."}
+kr_curves <- lapply(seq_len(nrow(stat)), function(i) {
+  s <- stat[i, ]
+  g <- seq(0, 1.1, length.out = 221)
+  solve_at(s$stem, s$cov, g) |> mutate(conc = g, group = s$group)
+}) |> bind_rows()
+tested <- tibble(mult = c(0.25, 0.5, 1, 2, 4, 8)) |> mutate(conc = mult * 0.13)
+kr_points <- lapply(seq_len(nrow(stat)), function(i) {
+  s <- stat[i, ]
+  solve_at(s$stem, s$cov, tested$conc) |> mutate(conc = tested$conc, group = s$group)
+}) |> bind_rows()
+
+ggplot(kr_curves, aes(conc, pred)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = kr_points, colour = "grey20") +
+  facet_wrap(~ group) +
+  labs(x = "Static concentration (ug/mL)", y = "Kill rate (log10 CFU/mL/h)",
+       title = "Figure 2 -- static kill-rate Emax fits") +
+  theme_minimal()
+```
+
+```{r killrate-gate}
+kr <- lapply(stat$stem, function(s) {
+  ini <- rxode2::rxode(readModelDb(s))$iniDf
+  tibble(stem = s, emax = exp(ini$est[ini$name == "lemax"]),
+         ec50 = exp(ini$est[ini$name == "lec50"]), hill = exp(ini$est[ini$name == "lhill"]))
+}) |> bind_rows() |> left_join(stat, by = "stem")
+# Table 2 (rounded) against the packaged values.
+table2 <- tibble::tribble(
+  ~group, ~emax_t2, ~ec50_t2, ~hill_t2,
+  "A", 0.57, 0.18, 1.64,
+  "B", 0.48, 0.05, 1.71,
+  "C", 1.25, 0.90, 0.18,
+  "D", 0.52, 0.04, 1.78
+)
+kr2 <- kr |> left_join(table2, by = "group")
+knitr::kable(kr2 |> select(group, emax, emax_t2, ec50, ec50_t2, hill, hill_t2), digits = 4)
+# Every value rounds to the printed one except group A's EC50: the deposited
+# 0.174834 rounds to 0.17, while Table 2 prints 0.18 (double rounding through
+# 0.175). Pin that exception exactly.
+ec50_ok <- kr2$group != "A"
+stopifnot(all(abs(round(kr2$emax, 2) - kr2$emax_t2) < 1e-9),
+          all(abs(round(kr2$ec50[ec50_ok], 2) - kr2$ec50_t2[ec50_ok]) < 1e-9),
+          abs(kr2$ec50[!ec50_ok] - 0.174834) < 1e-9,
+          all(abs(round(kr2$hill, 2) - kr2$hill_t2) < 1e-9))
+# Zero kill rate without drug, half-maximal at EC50.
+z <- mapply(function(s, cv) solve_at(s, cv, 0)$pred, kr$stem, kr$cov)
+h <- mapply(function(s, cv, x) solve_at(s, cv, x)$pred, kr$stem, kr$cov, kr$ec50)
+stopifnot(all(abs(z) < 1e-12), max(abs(h - kr$emax / 2)) < 1e-9)
+```
+
+# PKNCA
+
+There is no PK model to validate against a published NCA: the paper reports
+no PK parameters for the dynamic model. PKNCA is used above (Part 2) to turn
+simulated dynamic-model concentrations into the AUC0-24 and Cmax that form the
+PK/PD indices.
+
+# Assumptions and deviations
+
+* **Unrounded parameters.** Each file carries the estimate from the authors'
+  deposited workbook (Supplementary Material 4, sheets 'PKPD
+  parameter-dynamic' and 'PKPD parameter-static'), which rounds to the printed
+  Table 4 or Table 2 value in every case but one (checked above): the group A
+  static EC50 is deposited as 0.174834, which rounds to 0.17, but Table 2
+  prints 0.18. The deposited value is used.
+* **Two Table 4 targets do not reproduce.** For the combination AUC24h/MIC and
+  Cmax/MIC fits, the printed 3 log10 CFU/mL targets (4.78 and 2.54) do not
+  follow from the printed parameters (inversion gives 5.44 and 2.48). The
+  other seven targets reproduce to two decimals, and Figure 5 C1 agrees with
+  the printed EC50, so the parameters are kept and the targets treated as
+  misprints.
+* **Inverted naming.** The paper's `Emax` (growth-control change) is `e0` and
+  its `E0` (maximal effect) is `emax`, as in `Gao_2025_cefquinome_pkpd_index`
+  and the `Wei_2026_cefquinome_enrofloxacin_*` models.
+* **Indices carried as ratios.** The PK/PD indices enter as already-formed
+  ratios (`AUCMIC_*`, `CMAXMIC_*`, `FTMIC_*`) rather than an absolute exposure
+  divided by a `mic` parameter. The paper plots but does not tabulate the
+  per-arm indices, does not say which MIC formed the denominator, reports
+  enrofloxacin-selected subpopulations with 4- to 8-fold higher MICs in
+  several fitted arms (Table 3), and pools two strains in the combination fits.
+* **E is the change from inoculum.** In the dynamic fits E is the 0-24 h change
+  in each arm's own count, so the zero-exposure value equals the growth of the
+  control (about +2.2 to +3.1 log10). The "3 log10 CFU/mL reduction" targets
+  are relative to that control growth (`e0 - 3`), not to the inoculum.
+* **Static kill rate.** The paper does not state how the per-concentration kill
+  rate was derived from the counts, and the static model has no growth term,
+  so the kill-rate files return the rate itself rather than a bacterial
+  density. In groups C and D the enrofloxacin background is fixed by design at
+  0.5x the strain's MIC (0.5 mg/L for ZJ42-1.5s, 1 mg/L for CLS2) and is not a
+  covariate. The group C Hill coefficient (0.18) is as printed and deposited.
+* **Dynamic-model simulation in Part 2.** Doses are entered as the medium
+  concentration they produce, and split regimens divide the stated total
+  equally between doses, which matches the deposited initial concentrations.
+  The design half-lives (6.53 h and 1.55 h) are used rather than the pump
+  geometry (which gives 6.6 h and 1.55 h).
+* **No variability.** Neither table reports replicate variability or residual
+  error, so there are no etas and `addSd` is fixed at 0.
