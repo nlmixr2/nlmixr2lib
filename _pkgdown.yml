@@ -4190,6 +4190,10 @@ navbar:
         href: articles/Ma_2022_fluorouracil_qsp.html
       - text: "Fluoxetine (Han 2025)"
         href: articles/Han_2025_fluoxetine.html
+      - text: "Fluralaner mouse (Pelletier 2024)"
+        href: articles/Pelletier_2024_fluralaner.html
+      - text: "Fluralaner whitefootedmouse (Pelletier 2024)"
+        href: articles/Pelletier_2024_fluralaner.html
       - text: "Flurbiprofen (Kumpulainen 2010)"
         href: articles/Kumpulainen_2010_flurbiprofen.html
       - text: "Flurbiprofen (Zhang 2018)"
@@ -13903,6 +13907,7 @@ articles:
   - articles/Pei_2016_iloperidone
   - articles/Pei_2023_tacrolimus
   - articles/Pejcic_2024_clopidogrel
+  - articles/Pelletier_2024_fluralaner
   - articles/Pelligand_2016_robenacoxib_cat
   - articles/Pelligand_2020_torasemide_dog
   - articles/PeneDumitrescu_2016_umeclidinium
