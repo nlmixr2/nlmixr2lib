@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van der Laan 2021 lamivudine and abacavir ([doi:10.3389/fphar.2021.722204](https://doi.org/10.3389/fphar.2021.722204)) -- HIV-positive children with and without multidrug-resistant tuberculosis treatment.
+- Add Eales 2021 meropenem + ceftazidime + ceftriaxone hollow-fiber parallel design ([doi:10.3390/antibiotics10101256](https://doi.org/10.3390/antibiotics10101256)) -- in vitro, drug-only hollow-fiber infection model simulating three half-lives concurrently.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
