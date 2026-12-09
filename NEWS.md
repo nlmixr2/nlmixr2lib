@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Maya 2023 hepatitis delta virus biphasic-decline binding-compartment viral-dynamics model ([doi:10.1128/mbio.01008-23](https://doi.org/10.1128/mbio.01008-23)) -- preclinical NRG and NRG-hNTCP transgenic mice (registers the `STRAIN_HNTCP_TG` covariate).
+- Add Cody 2023 nogapendekin alfa inbakicept (N-803) SIV immunotherapy QSP ([doi:10.1371/journal.pcbi.1011425](https://doi.org/10.1371/journal.pcbi.1011425)) -- SIV-infected rhesus macaques with low or high pre-treatment viral load.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
