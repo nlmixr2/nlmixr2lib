@@ -7170,6 +7170,8 @@ navbar:
         href: articles/Zhang_2019_nivolumab.html
       - text: "Nivolumab (Zhang 2019b)"
         href: articles/Zhang_2019b_nivolumab.html
+      - text: "Nivolumab (Zhao 2024)"
+        href: articles/Zhao_2024_nivolumab_relatlimab.html
       - text: "Nivolumab (Zhao 2025)"
         href: articles/Zhao_2025_nivolumab.html
       - text: "Nivolumab ccrcc (Zhao 2026)"
@@ -8562,6 +8564,10 @@ navbar:
         href: articles/Keunecke_2020_regorafenib.html
       - text: "Regorafenib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Relatlimab final (Zhao 2024)"
+        href: articles/Zhao_2024_nivolumab_relatlimab.html
+      - text: "Relatlimab full (Zhao 2024)"
+        href: articles/Zhao_2024_nivolumab_relatlimab.html
       - text: "Relebactam (Bhagunde 2019)"
         href: articles/Bhagunde_2019_imipenem_relebactam.html
       - text: "Relebactam (Patel 2022)"
@@ -15155,6 +15161,7 @@ articles:
   - articles/Zhao_2018_tulathromycin
   - articles/Zhao_2021_vancomycin
   - articles/Zhao_2024_ciprofloxacin_colistin
+  - articles/Zhao_2024_nivolumab_relatlimab
   - articles/Zhao_2024_tacrolimus
   - articles/Zhao_2025_methotrexate
   - articles/Zhao_2025_nivolumab
