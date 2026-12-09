@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2022 omadacycline, intravenous and oral ([doi:10.3389/fphar.2022.869237](https://doi.org/10.3389/fphar.2022.869237)) -- healthy Chinese adults.
+- Add Krishnatry 2022 molibresib thrombocytopenia, dQTcF and Grade 2+ GI adverse-event models ([doi:10.1002/psp4.12724](https://doi.org/10.1002/psp4.12724)) -- adults with advanced solid tumours.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

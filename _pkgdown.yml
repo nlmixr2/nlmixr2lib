@@ -7230,6 +7230,18 @@ navbar:
         href: articles/Mukai_2019_mogamulizumab.html
       - text: "Molibresib (Krishnatry 2021)"
         href: articles/Krishnatry_2021_molibresib.html
+      - text: "Molibresib QTcF (Krishnatry 2022)"
+        href: articles/Krishnatry_2022_molibresib_adverse_events.html
+      - text: "Molibresib diarrhea grade2 (Krishnatry 2022)"
+        href: articles/Krishnatry_2022_molibresib_adverse_events.html
+      - text: "Molibresib dysgeusia grade2 (Krishnatry 2022)"
+        href: articles/Krishnatry_2022_molibresib_adverse_events.html
+      - text: "Molibresib nausea grade2 (Krishnatry 2022)"
+        href: articles/Krishnatry_2022_molibresib_adverse_events.html
+      - text: "Molibresib platelets (Krishnatry 2022)"
+        href: articles/Krishnatry_2022_molibresib_adverse_events.html
+      - text: "Molibresib vomiting grade2 (Krishnatry 2022)"
+        href: articles/Krishnatry_2022_molibresib_adverse_events.html
       - text: "Molnupiravir (Bihorel 2023)"
         href: articles/Bihorel_2023_molnupiravir.html
       - text: "Momelotinib (Rich 2026)"
@@ -14151,6 +14163,7 @@ articles:
   - articles/Krishnan_2021_docetaxel
   - articles/Krishnan_2021_docetaxel_multistate
   - articles/Krishnatry_2021_molibresib
+  - articles/Krishnatry_2022_molibresib_adverse_events
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
   - articles/Kruizinga_2022_clonazepam
   - articles/Krzyzanski_2021_corticosteroids
