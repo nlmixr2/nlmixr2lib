@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Taylor 2021 navtemadlin (KRT-232) concentration-QTc model ([doi:10.1002/cpdd.903](https://doi.org/10.1002/cpdd.903)) -- adults with advanced solid tumors, multiple myeloma or acute myeloid leukemia.
+- Add Kim 2021 bilastine Senescence (physiological age-scaling) and geriatric popPK models ([doi:10.1002/psp4.12671](https://doi.org/10.1002/psp4.12671)) -- healthy adults aged 65 years or older.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

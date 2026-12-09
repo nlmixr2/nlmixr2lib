@@ -1,0 +1,437 @@
+---
+title: "Bilastine in older adults (Kim 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bilastine in older adults (Kim 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kim et al. (2021) evaluated whether the adult bilastine dose (20 mg once daily,
+oral) is appropriate for older adults using two mechanistic approaches and a
+conventional reference model. Two of the three are packaged here:
+
+* `Kim_2021_bilastine_senescence` -- the **Senescence model**: a
+  semi-mechanistic two-compartment model whose absolute CL, Q, Vc and Vp are
+  scaled from young-adult values by age-related changes in serum albumin
+  (unbound fraction), glomerular filtration rate (GFR), cardiac output, total
+  body water and total body fat (Kim 2021 Table 2). It is a prediction, not a
+  fit.
+* `Kim_2021_bilastine_geriatric` -- the **geriatric PopPK model**: a
+  two-compartment model with first-order absorption fitted in NONMEM to 16
+  elderly subjects, used to supply Ka to the Senescence model and as the
+  reference for comparison (Kim 2021 supplement section 2).
+
+The third approach, a whole-body PBPK model built in GastroPlus 9.6 with
+intestinal apical efflux (P-gp) and basolateral influx transporters, is not
+packaged: its organ volumes, blood flows and tissue partition coefficients are
+outputs of the platform's physiology database (including its PEAR
+age-related-physiology generator) and are not tabulated in the paper.
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2021_bilastine_senescence"))$reference`
+* Senescence model: `r rxode2::rxode(readModelDb("Kim_2021_bilastine_senescence"))$description`
+* Geriatric PopPK model: `r rxode2::rxode(readModelDb("Kim_2021_bilastine_geriatric"))$description`
+* Article: <https://doi.org/10.1002/psp4.12671> (open access, PMC8452293)
+
+# Population
+
+Both packaged models describe the 16 healthy elderly subjects (8 men, 8 women)
+of study BILA/459-05 who received a single 20 mg oral bilastine tablet. They
+were aged 65-83 years (mean 68.69), weighed 48.4-85.1 kg (mean 73.06) and had a
+BMI of 21.51-30.15 kg/m^2 (mean 26.33) (Kim 2021 Methods; individual
+demographics in Table S1). The Senescence model takes its young-adult
+reference clearance from the published bilastine PopPK model of Jauregizar et
+al. (2009), developed on oral data from 310 healthy adult volunteers.
+
+The same information is available programmatically via
+`readModelDb("Kim_2021_bilastine_senescence")()$population`.
+
+# Source trace
+
+## Senescence model
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | log(1.28) 1/h, fixed | Table 3 (Senescence column); Table 2 last row: Ka taken from the geriatric PopPK model |
+| `etalka` | 0.05908 (CV 24.67%), fixed | Table 3 'CV (%) Ka' = 24.67 |
+| `lcl` (young-adult CL/F) | log(18.10) L/h, fixed | Discussion: young-adult PopPK model of Jauregizar 2009, CL/F = 18.10 L/h |
+| `lfdepot` (F) | log(0.61), fixed | Methods 'Senescence model development': F = 61%, invariant with age |
+| `fu` (adult) | 0.13, fixed | Table S2 'Fraction Unbound' = 0.13 (see Assumptions) |
+| Albumin `chsa = -0.0709 AGE + 47.7` | g/L | Table 2 Eq. 1 |
+| `fu_ger = 1 / (1 + chsa (1 - fu) / (44.86 fu))` | -- | Table 2 Eq. 2; adult albumin 44.86 g/L (Table 2 footnote) |
+| `cl = CL_ad (GFR fu_ger) / (GFR_ad fu)` | L/h | Table 2 Eqs. 4-5; GFR_ad 113.03 (men) / 99.6625 (women) mL/min (Table 2 footnote) |
+| `bsa = 0.007184 WT^0.425 HT^0.725` | m^2 | Table 2 Eq. 7 (Du Bois) |
+| `co = 159 bsa - 1.56 AGE + 114` | L/h | Table 2 Eq. 6 |
+| `q = co / 348.62` (men), `co / 315.04` (women) | L/h | Table 2 Eqs. 8-9 |
+| `tbw` (men) `= 1.203 + 0.176 WT + 0.449 S2/Res`; S2/Res 67.0 (60-69.9 y), 64.3 (70-79.9 y) | L | Table 2 Eq. 10 |
+| `tbw` (women) `= 3.747 + 0.113 WT + 0.45 S2/Res`; S2/Res 46.2 (60-69.9 y), 45.2 (70-79.9 y) | L | Table 2 Eq. 11 |
+| `tbf = 0.68 WT - 0.56 HT + 6.1 SEXF + 65` | kg | Table 2 Eq. 12 |
+| `vss = tbw + tbf`; `vc = 0.65 vss`; `vp = vss - vc` | L | Table 2 Eqs. 13-15 |
+| Two-compartment ODEs with first-order absorption | -- | Methods 'Senescence model development' |
+
+## Geriatric PopPK model
+
+| Parameter | Value | Source location |
+|-----------|-------|-----------------|
+| `lka` | log(1.28) 1/h | Table 3 (geriatric PopPK column), mean EBE |
+| `lcl` (CL/F) | log(18.04) L/h | Table 3, mean EBE |
+| `lvc` (Vc/F) | log(77.44) L | Table 3, mean EBE |
+| `lvp` (Vp/F) | log(37.62) L | Table 3, mean EBE |
+| `lq` (Q/F) | log(1.57) L/h | Table 3, mean EBE |
+| `etalka`, `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.05908, 0.06669, 0.08895, 0.08193, 0.13600 | Table 3 CV of EBEs 24.67, 26.26, 30.50, 29.22, 38.17%; omega^2 = log(1 + CV^2) |
+| `propSd` | 0, fixed | not reported |
+| Two-compartment ODEs (ADVAN4 TRANS4) | -- | Supplement section 2 |
+
+# Senescence model: reproducing the scaling (Table S1 and Table 3)
+
+The 16 elderly subjects of Table S1 are the virtual cohort. Table S1 tabulates
+GFR in L/h; the model takes it in mL/min.
+
+```{r senescence-cohort}
+table_s1 <- tibble::tribble(
+  ~id, ~sex,     ~AGE, ~WT,  ~HT, ~bsa_pub, ~fu_pub, ~chsa_pub, ~tbf_pub, ~tbw_pub, ~gfr_pub, ~co_pub,
+  17,  "male",   73,   68.7, 177, 1.85,     0.1362,  42.52,     12.59,    42.16,    4.28,     294.05,
+  18,  "male",   67,   79.9, 174, 1.95,     0.1350,  42.95,     21.89,    45.35,    4.80,     319.04,
+  19,  "male",   66,   73.2, 179, 1.91,     0.1348,  43.02,     14.53,    44.17,    4.88,     315.48,
+  20,  "male",   65,   63.4, 168, 1.72,     0.1346,  43.09,     14.03,    42.44,    4.96,     286.13,
+  21,  "male",   83,   73.9, 167, 1.83,     0.1382,  41.82,     21.73,    43.08,    3.44,     275.19,
+  22,  "male",   73,   83.7, 170, 1.95,     0.1362,  42.52,     26.72,    44.80,    4.28,     310.57,
+  23,  "male",   66,   77.0, 160, 1.80,     0.1348,  43.02,     27.76,    44.84,    4.88,     297.79,
+  24,  "male",   65,   80.5, 173, 1.94,     0.1346,  43.09,     22.86,    45.45,    4.96,     321.85,
+  25,  "female", 69,   48.4, 150, 1.41,     0.1354,  42.81,     20.01,    30.01,    4.01,     231.00,
+  26,  "female", 65,   82.1, 169, 1.93,     0.1346,  43.09,     32.29,    33.81,    4.29,     319.20,
+  27,  "female", 65,   64.4, 161, 1.68,     0.1346,  43.09,     24.73,    31.81,    4.29,     279.59,
+  28,  "female", 67,   78.0, 164, 1.85,     0.1350,  42.95,     32.30,    33.35,    4.14,     303.02,
+  29,  "female", 77,   70.2, 160, 1.73,     0.1370,  42.24,     29.24,    32.02,    3.37,     269.58,
+  30,  "female", 65,   85.1, 168, 1.95,     0.1346,  43.09,     34.89,    34.15,    4.29,     322.58,
+  31,  "female", 65,   72.4, 161, 1.76,     0.1346,  43.09,     30.17,    32.72,    4.29,     293.21,
+  32,  "female", 68,   68.0, 163, 1.73,     0.1352,  42.88,     26.06,    32.22,    4.08,     283.61
+) |>
+  mutate(SEXF = as.integer(sex == "female"), CRCL = gfr_pub * 1000 / 60)
+
+obs_times <- sort(unique(c(seq(0, 4, by = 0.05), seq(4, 48, by = 0.25))))
+
+make_events <- function(cov, times, dose = 20) {
+  doses <- cov |> mutate(time = 0, amt = dose, evid = 1L, cmt = "depot")
+  obs <- cov[rep(seq_len(nrow(cov)), each = length(times)), ] |>
+    mutate(time = rep(times, nrow(cov)), amt = 0, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+
+ev_sen <- make_events(
+  table_s1 |> select(id, AGE, WT, HT, SEXF, CRCL),
+  obs_times
+)
+```
+
+The Senescence model is deterministic apart from Ka, so the scaling checks use
+the typical-value model (Ka = 1.28 1/h for every subject).
+
+```{r senescence-solve}
+mod_sen <- readModelDb("Kim_2021_bilastine_senescence")
+sim_sen <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_sen),
+  events = ev_sen,
+  keep = c("SEXF")
+) |>
+  as.data.frame()
+
+par_sen <- sim_sen |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  left_join(table_s1 |> select(id, ends_with("_pub")), by = "id")
+```
+
+Each derived physiological quantity reproduces the per-subject value printed
+in Table S1 to within its printed rounding:
+
+```{r senescence-table-s1}
+rel_diff <- function(x, ref) 100 * abs(x - ref) / ref
+s1_check <- par_sen |>
+  transmute(
+    id,
+    albumin = rel_diff(chsa, chsa_pub),
+    fu = rel_diff(fu_ger, fu_pub),
+    BSA = rel_diff(bsa, bsa_pub),
+    CO = rel_diff(co, co_pub),
+    TBW = rel_diff(tbw, tbw_pub),
+    TBF = rel_diff(tbf, tbf_pub)
+  )
+s1_check |>
+  summarise(across(-id, max)) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Maximum absolute difference (%) over the 16 subjects between the model's derived quantities and Kim 2021 Table S1."
+  )
+stopifnot(all(as.matrix(s1_check[, -1]) < 1))
+```
+
+The individual apparent parameters (absolute value divided by F = 0.61)
+reproduce the means and CVs of Table 3 (left-hand column):
+
+```{r senescence-table-3}
+cv_pct <- function(x) 100 * sd(x) / mean(x)
+F_oral <- 0.61
+tab3 <- tibble::tribble(
+  ~parameter,   ~published_mean, ~published_cv,
+  "Vc/F (L)",   66.88,           10.33,
+  "Vp/F (L)",   36.01,           10.33,
+  "CL/F (L/h)", 12.78,           8.91,
+  "Q/F (L/h)",  1.40,            8.51
+)
+sim_vals <- list(
+  par_sen$vc / F_oral,
+  par_sen$vp / F_oral,
+  par_sen$cl / F_oral,
+  par_sen$q / F_oral
+)
+tab3 <- tab3 |>
+  mutate(
+    simulated_mean = vapply(sim_vals, mean, numeric(1)),
+    simulated_cv = vapply(sim_vals, cv_pct, numeric(1)),
+    pct_diff_mean = 100 * (simulated_mean - published_mean) / published_mean
+  )
+tab3 |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Published mean" = published_mean,
+    "Published CV (%)" = published_cv,
+    "Simulated mean" = simulated_mean,
+    "Simulated CV (%)" = simulated_cv,
+    "Mean difference (%)" = pct_diff_mean
+  ) |>
+  knitr::kable(digits = 2, caption = "Senescence model: replicates Table 3 (left) of Kim 2021.")
+
+# Vc/F, Vp/F and CL/F reproduce to the printed precision; every CV likewise.
+stopifnot(
+  all(abs(tab3$pct_diff_mean[1:3]) < 0.5),
+  all(abs(tab3$simulated_cv - tab3$published_cv) < 0.05)
+)
+# Q/F is 4.3% above the printed mean with an identical CV (a pure scale
+# offset; see Assumptions and deviations). Pinned so a change in either
+# direction is noticed.
+stopifnot(tab3$pct_diff_mean[4] > 3, tab3$pct_diff_mean[4] < 6)
+```
+
+# Geriatric PopPK model: virtual cohort
+
+Kim 2021 simulated 1500 subjects from the geriatric PopPK model; 200 are
+simulated here after a single 20 mg oral dose.
+
+```{r geriatric-solve}
+mod_ger <- readModelDb("Kim_2021_bilastine_geriatric")
+rxode2::rxSetSeed(2021)
+ev_ger <- make_events(tibble(id = 1:200), obs_times)
+sim_ger <- rxode2::rxSolve(mod_ger, events = ev_ger) |>
+  as.data.frame()
+```
+
+# Replicate Figure 3
+
+```{r figure-3, fig.width = 8, fig.height = 4}
+band <- function(sim, label) {
+  sim |>
+    filter(time <= 24) |>
+    group_by(time) |>
+    summarise(
+      Q025 = quantile(Cc, 0.025),
+      Q50 = median(Cc),
+      Q975 = quantile(Cc, 0.975),
+      .groups = "drop"
+    ) |>
+    mutate(model = label)
+}
+bands <- bind_rows(
+  band(sim_ger, "(a) Geriatric PopPK (N = 200, with IIV)"),
+  band(sim_sen, "(b) Senescence (N = 16, typical Ka)")
+)
+ggplot(bands, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "grey60", alpha = 0.6) +
+  geom_line(linewidth = 1) +
+  geom_line(
+    data = sim_sen |>
+      filter(time <= 24) |>
+      mutate(model = "(b) Senescence (N = 16, typical Ka)"),
+    aes(time, Cc, group = id),
+    colour = "grey30",
+    linewidth = 0.2
+  ) +
+  facet_wrap(~model) +
+  coord_cartesian(ylim = c(0, 600)) +
+  labs(
+    x = "Time (h)",
+    y = "Bilastine plasma concentration (ng/mL)",
+    caption = paste0(
+      "Replicates Figure 3a-b of Kim 2021: median and 2.5th-97.5th percentiles after a single 20 mg oral dose.\n",
+      "Thin lines are the individual Senescence predictions."
+    )
+  )
+```
+
+# PKNCA validation against Table 4
+
+Table 4 reports, for each model, the median Cmax and median AUC after a single
+20 mg oral dose. For the young-adult PopPK model its median AUC (1103.88
+ng.h/mL) equals dose / (CL/F) = 20000 / 18.10 = 1105 ng.h/mL, so the tabulated
+AUC is the AUC extrapolated to infinity and is compared with `aucinf.obs`.
+
+```{r pknca}
+nca_input <- bind_rows(
+  sim_ger |> mutate(treatment = "Geriatric PopPK"),
+  sim_sen |> mutate(treatment = "Senescence")
+) |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+nca_input <- bind_rows(
+  nca_input,
+  nca_input |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(treatment, id, time)
+
+dose_input <- nca_input |>
+  distinct(id, treatment) |>
+  mutate(time = 0, amt = 20)
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_input, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,        ~cmax,  ~aucinf.obs,
+  "Geriatric PopPK", 176.02, 1129.40,
+  "Senescence",      204.06, 1478.14
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "aucinf.obs"),
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published (Kim 2021 Table 4) median Cmax and AUC. * differs from reference by >20%."
+)
+
+nca_med <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = sim) |>
+  left_join(published, by = "treatment", suffix = c("_sim", "_pub")) |>
+  mutate(
+    cmax_pct = 100 * (cmax_sim - cmax_pub) / cmax_pub,
+    auc_pct = 100 * (aucinf.obs_sim - aucinf.obs_pub) / aucinf.obs_pub
+  )
+nca_med |> select(treatment, cmax_pct, auc_pct)
+
+# Medians only: the published intervals depend on IIV the paper does not
+# report (see Assumptions and deviations). A transcription error in CL, V or
+# F moves the median by tens of percent.
+stopifnot(all(abs(nca_med$cmax_pct) < 10), all(abs(nca_med$auc_pct) < 10))
+```
+
+Table 4 also reports the spread of each model's predictions:
+
+| Model | Cmax (ng/mL), median [interval] | AUC (ng.h/mL), median [interval] |
+|-------|---------------------------------|----------------------------------|
+| Geriatric PopPK (N = 1500), 95% CI | 176.02 [133.04-227.98] | 1129.40 [588.65-1891.86] |
+| Senescence (N = 16), min-max | 204.06 [170.91-258.51] | 1478.14 [1222.83-2010.15] |
+
+```{r spread}
+as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    median = median(PPORRES),
+    lower = ifelse(first(treatment) == "Senescence", min(PPORRES), quantile(PPORRES, 0.025)),
+    upper = ifelse(first(treatment) == "Senescence", max(PPORRES), quantile(PPORRES, 0.975)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated spread: 2.5th-97.5th percentiles for the geriatric PopPK model, min-max for the Senescence model."
+  )
+```
+
+# Assumptions and deviations
+
+- **The geriatric PopPK model's typical values are means of individual Bayesian
+  estimates.** Kim 2021 does not report the NONMEM population estimates
+  (THETA, OMEGA, SIGMA) of this model; Table 3 gives only the mean and CV of the
+  16 subjects' EBEs. The means are used as typical values and the CVs as
+  log-normal IIV (omega^2 = log(1 + CV^2)). EBE dispersion is attenuated by
+  shrinkage, so the packaged IIV is likely smaller than the model's own OMEGA.
+  The simulated AUC spread is accordingly narrower than the published 95%
+  interval, while the simulated Cmax spread is wider; the latter cannot be
+  reconciled without the unreported estimates, so only medians are compared.
+- **Residual error is not reported** for the geriatric PopPK model; `propSd`
+  is fixed to 0. The Senescence model is a prediction, not a fit, and carries
+  no residual error either.
+- **GFR is a covariate of the Senescence model** (`CRCL`, raw whole-kidney
+  mL/min, not BSA-normalized). Kim 2021 predicts it as GFR per 100 g kidney
+  from age and sex (Table 2 Eq. 3, after Schlender et al. 2016) multiplied by
+  an age- and sex-dependent kidney weight that the paper does not print. The
+  per-subject values of Table S1 are used here. Note that the adult reference
+  GFR in the Table 2 footnote (113.03 and 99.6625) is in mL/min although the
+  table row is headed L/h; only the mL/min reading reproduces the published
+  clearances.
+- **Total clearance.** Table 2 scales renal clearance by GFR x fu (Eq. 4) and
+  recovers total clearance through the young-adult total-to-renal clearance
+  ratio (Eq. 5), whose value is not printed. Because the ratio is applied
+  unchanged with age, total clearance scales exactly as renal clearance does,
+  from the young-adult total clearance CL = (CL/F) x F = 18.10 x 0.61 L/h
+  (Jauregizar 2009 CL/F as quoted in the Discussion). This reproduces the
+  Table 3 mean CL/F (12.778 vs. 12.78 L/h) and its CV exactly.
+- **Adult unbound fraction 0.13, not 0.1310.** The Table 2 footnote prints
+  fu_adult = 0.1310 while Table S2 gives 0.13. Only 0.13 reproduces both the
+  per-subject fu of Table S1 and the Table 3 mean CL/F, so 0.13 is used.
+- **Q/F is 4.3% above the published mean** (1.46 vs. 1.40 L/h) although its CV
+  (8.51%) and the cardiac outputs of Table S1 are reproduced exactly. The
+  offset is a constant scale factor, consistent with a cardiac-output-to-Q
+  ratio (Eqs. 8-9) slightly larger than printed; the printed ratios are used
+  unchanged.
+- **Ka in the Senescence model.** Kim 2021 assigns each elderly subject the Ka
+  estimated for that subject by the geriatric PopPK model; those individual
+  values are not published. The packaged model uses the mean (1.28 1/h) with
+  the EBE CV (24.67%) as a fixed IIV; the comparisons above use the mean for
+  every subject. This is why the published Senescence Cmax range (min-max) is
+  wider than the simulated one.
+- **Senescence AUC range.** The simulated AUC to infinity does not depend on
+  Ka, and its minimum (about 1460 ng.h/mL) lies above the published minimum
+  (1222.83 ng.h/mL) while the median and maximum agree within 2%. The source of
+  the published minimum could not be identified.
+- **Age-group constant of the total-body-water equation.** Table 2 gives S2/Res
+  only for 60-69.9 and 70-79.9 years. Ages of 80 and over use the 70-79.9 value
+  (as Table S1 does for its 83-year-old subject); ages below 70 use the
+  60-69.9 value. The model is not intended for adults younger than 60.
+- **Young-adult PopPK model not packaged.** Figure 3 and Table 4 overlay the
+  young-adult PopPK model of Jauregizar et al. (2009); its parameters are not
+  reported in Kim 2021.
+- No erratum or correction notice for Kim 2021 was found (checked
+  2026-12-04).
