@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Spreitzer 2023 S-CE-123 and R-modafinil brain distribution ([doi:10.3390/ijms242316956](https://doi.org/10.3390/ijms242316956)) -- preclinical (male Sprague-Dawley rat) two-compartment plasma/brain neuroPK models (Combinatory Mapping Approach).
+- Add Chen 2023 fenitrothion PBK (rat and human) ([doi:10.1021/acs.est.3c07077](https://doi.org/10.1021/acs.est.3c07077)) -- whole-body toxicokinetic models of the organophosphate insecticide and its metabolites fenitrooxon and 3-methyl-4-nitrophenol, the kinetic engine of an acetylcholinesterase-inhibition QIVIVE.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
