@@ -1,0 +1,448 @@
+---
+title: "Ibrutinib CLL B- and T-cell dynamics (Cadot 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ibrutinib CLL B- and T-cell dynamics (Cadot 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cadot et al. (2024) followed patients with chronic lymphocytic leukemia (CLL)
+for two years of ibrutinib treatment and modelled the counts of leukemic
+B cells in lymph nodes (from whole-body MRI) and of leukemic B cells, CD4,
+CD8, natural killer (NK) and regulatory T cells (Tregs) in blood. The paper
+classifies patients by their lymphocytosis: prolonged hyperlymphocytosis
+(pHL, absolute lymphocyte count at month 3 above the pre-treatment value) or
+transient hyperlymphocytosis (tHL). It fits the same six-state model twice:
+
+* to the **group-mean** counts of each group separately, by least squares
+  (S5 Table, Fig 4C) -- packaged as `Cadot_2024_ibrutinib_cll_thl` and
+  `Cadot_2024_ibrutinib_cll_phl`;
+* to the **individual** counts as a nonlinear mixed-effects model with the
+  pHL/tHL group as a covariate (S6 Table, Fig 6) -- packaged as
+  `Cadot_2024_ibrutinib_cll`.
+
+* Citation: `r rxode2::rxode(readModelDb("Cadot_2024_ibrutinib_cll"))$reference`
+* Article: [PLoS Med. 2024;21(7):e1004430](https://doi.org/10.1371/journal.pmed.1004430)
+* Supporting information (S1 File Modeling, S5 and S6 Tables): available from
+  the article page.
+
+```{r load}
+mod_nlme <- readModelDb("Cadot_2024_ibrutinib_cll")
+mod_thl <- readModelDb("Cadot_2024_ibrutinib_cll_thl")
+mod_phl <- readModelDb("Cadot_2024_ibrutinib_cll_phl")
+```
+
+# Population
+
+Cohort 1 of a prospective observational study in Toulouse, France
+(NCT02824159, 2016-2021): 41 patients with CLL starting single-agent
+ibrutinib in routine care, followed at months 0, 1, 2, 3, 6, 12, 18 and 24
+(S3 Table). Median age 70 years, 34% female, 34% first-line and 66%
+relapsed/refractory. 28 patients (68%) were tHL and 13 (32%) pHL. 26
+patients had whole-body MRI at baseline, from which lymph-node leukemic
+B-cell counts were estimated. A second cohort (n = 81) was used for the
+clinical classification only. The ibrutinib dose is not stated.
+
+# Model structure
+
+All six states are counts divided by the patient's pre-treatment count, so
+every state starts at 1 (S1 File Modeling System (6); main-text Fig 4A). With
+$B^0$ and $T^0$ the pre-treatment counts:
+
+$$\frac{dB_{LN}}{dt} = -F_{out} B_{LN} + \frac{F_{in}}{B^0_{LN}} - \mu_B B_{LN}$$
+$$\frac{dB_{bl}}{dt} = F_{out}\frac{B^0_{LN}}{B^0_{bl}} B_{LN} - \mu_B B_{bl}$$
+$$\frac{dT_X}{dt} = F_{out}\frac{B^0_{LN}}{T^0_X} B_{LN} - \mu_X T^0_{regs} T_{regs} T_X,
+\quad X \in \{4, 8, NK, regs\}$$
+
+Ibrutinib is not an input: time 0 is the start of treatment, and the
+parameters describe the on-treatment dynamics. The selected model (number 26
+of 26 in S1 File Modeling Table 1) sets every T-cell inflow coefficient
+$\alpha^X_{in}$ equal to $F_{out}$.
+
+# Source trace
+
+| Item | Source | Packaged as |
+|---|---|---|
+| ODE system | Fig 4A; S1 File Modeling eqs (1)-(6), model 26 | `model()` of all three files |
+| Initial conditions = 1 | S1 File Modeling Section 1.1 | `<state>(0) <- 1` |
+| Group-mean fits, tHL | S5 Table, tHL column | `Cadot_2024_ibrutinib_cll_thl` `ini()` |
+| Group-mean fits, pHL | S5 Table, pHL column | `Cadot_2024_ibrutinib_cll_phl` `ini()` |
+| NLME fixed effects | S6 Table, Fixed Effects | `lfout`, `lfin`, `lkdeath`, `lmu_*` |
+| pHL group effect on Fout, Fin, mu4 | S6 Table superscripts t / p; S1 File Section 2.2.2 | `e_lymphocytosis_prolonged_*` = log(p / t) |
+| Log-normal parameters | S1 File Section 2.1 | `exp(l* + eta*)` |
+| IIV SDs and correlations | S6 Table, Random Effects and Correlations | two `ini()` blocks plus `etalkdeath` |
+| Residual error | S6 Table, Error Parameters; S2 Table nlme5 | `add()` on `cll_lnode`, `prop()` on the blood states |
+| Pre-treatment blood counts | Fig 2A, 2C (group means) | covariates, this vignette |
+| Pre-treatment lymph-node count | not reported; derived from Fig 4C | covariate, this vignette |
+
+# Pre-treatment counts
+
+The model needs six pre-treatment counts per patient (or per group, for the
+group-mean fits). The blood counts are read from the group-mean bars of
+Fig 2A and 2C (G/L = 10^9 cells/L; the covariates are in cells/uL, so G/L
+times 1000).
+
+```{r baselines}
+baseline <- tibble::tribble(
+  ~group, ~BLBCELL, ~CD4_ABS, ~CD8_ABS, ~NATURAL_KILLER_CELL_ABS, ~REGULATORY_TCELL_ABS,
+  "tHL",  128000,   2130,     1550,     450,                      130,
+  "pHL",  68000,    1070,     1100,     230,                      46
+)
+knitr::kable(baseline, caption = "Group-mean pre-treatment blood counts (cells/uL), read from Fig 2A/2C.")
+```
+
+The paper reports no value, unit or MRI-volume-to-count conversion for the
+pre-treatment lymph-node count $B^0_{LN}$. Two features of the model pin it
+down. First, every long-run steady state is independent of $B^0_{LN}$; for
+the blood leukemic B cells
+
+$$B_{bl}(\infty) = \frac{F_{out} F_{in}}{B^0_{bl}\, \mu_B (F_{out} + \mu_B)},$$
+
+and this reproduces Fig 4C (next section) only when $B^0_{bl}$ is in G/L,
+which fixes the cell-count scale of $F_{in}$. Second, the lymph-node state
+tends to $F_{in} / (B^0_{LN}(F_{out} + \mu_B))$, so the month-24 level of the
+lymph-node panel of Fig 4C gives $B^0_{LN}$ on that scale. The month-24
+levels below were digitised by the maintainers from Fig 4C.
+
+```{r bln0}
+par_avg <- function(mod) {
+  ini <- rxode2::rxode(mod)$iniDf
+  setNames(exp(ini$est), sub("^l", "", ini$name))
+}
+p_thl <- par_avg(mod_thl)
+p_phl <- par_avg(mod_phl)
+
+# Fig 4C, lymph-node panel, percent change at month 24 (digitised)
+ln_m24 <- c(tHL = -92.6, pHL = -94.3)
+bln0 <- c(
+  tHL = unname(p_thl["fin"] / ((p_thl["fout"] + p_thl["kdeath"]) * (1 + ln_m24["tHL"] / 100))),
+  pHL = unname(p_phl["fin"] / ((p_phl["fout"] + p_phl["kdeath"]) * (1 + ln_m24["pHL"] / 100)))
+)
+bln0 <- signif(bln0, 2)
+bln0
+baseline$LEUKEMIC_BCELL_LNODE_BL <- unname(bln0[baseline$group])
+```
+
+The figure is low resolution (about 5 percentage points per pixel near
+-95%), so these values are uncertain by roughly 30%. They affect only the
+size of the early transient, not any long-run level.
+
+# Group-mean models (S5 Table, Fig 4C)
+
+```{r avg-sim}
+months <- 30.4375
+tgrid <- sort(unique(c(seq(0, 60, by = 0.5), seq(61, 730, by = 3), 730)))
+solve_group <- function(mod, grp) {
+  b <- baseline[baseline$group == grp, ]
+  ev <- data.frame(id = 1L, time = tgrid, evid = 0L, cmt = "cll_blood") |>
+    dplyr::bind_cols(b[rep(1, length(tgrid)), -1])
+  as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")) |>
+    dplyr::mutate(group = grp)
+}
+sim_avg <- dplyr::bind_rows(solve_group(mod_thl, "tHL"), solve_group(mod_phl, "pHL"))
+states <- c(cll_blood = "CD19+/CD5+ (blood)", cd4_blood = "CD4+", cd8_blood = "CD8+",
+            nk_blood = "NK", treg_blood = "Tregs", cll_lnode = "CD19+/CD5+ (LN)")
+avg_long <- sim_avg |>
+  dplyr::select(group, time, dplyr::all_of(names(states))) |>
+  tidyr::pivot_longer(dplyr::all_of(names(states)), names_to = "state", values_to = "value") |>
+  dplyr::mutate(pct = 100 * (value - 1), panel = factor(states[state], levels = states))
+stopifnot(all(is.finite(avg_long$value)))
+```
+
+```{r fig4c, fig.height = 6, fig.cap = "Replicates Figure 4C of Cadot 2024: percent change from baseline under ibrutinib, group-mean models (tHL red, pHL blue)."}
+ggplot(avg_long, aes(time / months, pct, colour = group)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_colour_manual(values = c(tHL = "red", pHL = "blue")) +
+  scale_x_continuous(breaks = c(0, 3, 6, 12, 18, 24)) +
+  labs(x = "Months of treatment", y = "% change from baseline", colour = NULL) +
+  theme_bw()
+```
+
+## Steady state against its closed form
+
+The long-run levels follow from the parameters alone; the numerical solve
+must agree with them.
+
+```{r closed-form}
+closed_form <- function(p, b) {
+  bbl0 <- b$BLBCELL / 1000
+  treg0 <- b$REGULATORY_TCELL_ABS / 1000
+  bln <- p[["fin"]] / (b$LEUKEMIC_BCELL_LNODE_BL * (p[["fout"]] + p[["kdeath"]]))
+  flux <- p[["fout"]] * b$LEUKEMIC_BCELL_LNODE_BL * bln # lymph-node outflux, 10^9 cells/L/day
+  treg_abs <- sqrt(flux / p[["mu_treg"]]) # absolute Treg count at steady state
+  c(
+    cll_lnode = bln,
+    cll_blood = flux / (bbl0 * p[["kdeath"]]),
+    cd4_blood = flux / (b$CD4_ABS / 1000 * p[["mu_cd4"]] * treg_abs),
+    cd8_blood = flux / (b$CD8_ABS / 1000 * p[["mu_cd8"]] * treg_abs),
+    nk_blood = flux / (b$NATURAL_KILLER_CELL_ABS / 1000 * p[["mu_nk"]] * treg_abs),
+    treg_blood = treg_abs / treg0
+  )
+}
+ss_check <- function(mod, p, grp) {
+  b <- baseline[baseline$group == grp, ]
+  ev <- data.frame(id = 1L, time = 5000, evid = 0L, cmt = "cll_blood") |> dplyr::bind_cols(b[, -1])
+  num <- as.data.frame(rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"))
+  cf <- closed_form(p, b)
+  data.frame(group = grp, state = names(cf), closed_form = unname(cf),
+             numerical = unlist(num[1, names(cf)]), row.names = NULL)
+}
+ss <- dplyr::bind_rows(ss_check(mod_thl, p_thl, "tHL"), ss_check(mod_phl, p_phl, "pHL")) |>
+  dplyr::mutate(rel_err = abs(numerical / closed_form - 1))
+knitr::kable(ss, digits = c(0, 0, 4, 4, 8))
+# Deterministic solve against its own closed form; measured ~1e-9.
+stopifnot(nrow(ss) == 12L, max(ss$rel_err) < 1e-6)
+```
+
+## Long-run levels against Fig 4C
+
+These comparisons do not depend on the derived lymph-node baseline: the
+blood levels depend only on the parameters and the Fig 2 blood baselines.
+The published values were digitised by the maintainers from the month-24 end
+of each Fig 4C curve; reading precision is about 5 percentage points.
+
+```{r longrun}
+fig4c_m24 <- tibble::tribble(
+  ~state,       ~tHL,  ~pHL,
+  "cll_blood",  -86.4,  29.8,
+  "cd4_blood",  -68.1,  -8.0,
+  "cd8_blood",  -65.4, -11.0,
+  "nk_blood",   -59.1,  78.8,
+  "treg_blood", -68.2,  64.4
+) |>
+  tidyr::pivot_longer(c(tHL, pHL), names_to = "group", values_to = "published")
+longrun <- avg_long |>
+  dplyr::filter(time == 730, state %in% fig4c_m24$state) |>
+  dplyr::select(group, state, simulated = pct) |>
+  dplyr::inner_join(fig4c_m24, by = c("group", "state")) |>
+  dplyr::mutate(
+    difference = simulated - published,
+    deviation = group == "pHL" & state == "treg_blood"
+  )
+stopifnot(nrow(longrun) == 10L)
+longrun |>
+  dplyr::mutate(panel = states[state]) |>
+  dplyr::select(group, panel, simulated, published, difference, deviation) |>
+  dplyr::rename("Group" = group, "Cell type" = panel, "Simulated M24 (%)" = simulated,
+                "Fig 4C M24 (%)" = published, "Difference (points)" = difference,
+                "Known deviation" = deviation) |>
+  knitr::kable(digits = 1)
+# Deterministic; a transcription error in any rate or baseline moves these by
+# tens of points. The pHL Treg level is a recorded deviation (see below).
+stopifnot(all(abs(longrun$difference[!longrun$deviation]) < 15))
+```
+
+```{r longrun-text, include = FALSE}
+ok <- longrun[!longrun$deviation, ]
+tr <- longrun[longrun$deviation, ]
+treg_implied <- 0.046 * (1 + tr$simulated / 100) / (1 + tr$published / 100)
+```
+
+Apart from the pHL Tregs, the long-run levels agree with Fig 4C within
+`r round(max(abs(ok$difference)), 1)` points; the largest gap is for NK cells
+in the tHL group, and most agree within the 5-point reading precision. The
+pHL Treg level is `r sprintf("%+.0f%%", tr$simulated)` against
+`r sprintf("%+.0f%%", tr$published)` in Fig 4C. The Treg steady state scales
+as $1/T^0_{regs}$, so the published curve corresponds to a pHL Treg baseline
+of about `r signif(treg_implied, 2)` G/L rather than the 0.046 G/L read from
+the Fig 2A bar; the authors' fit may have used a slightly different group
+mean than the bar shows.
+
+## Early transient
+
+With the lymph-node baselines derived above, the size and timing of the
+hyperlymphocytosis can be compared with Fig 4C, whose blood leukemic B-cell
+curve peaks at about +436% (pHL) and +23% (tHL) near month 1 (digitised).
+
+```{r peaks}
+peaks <- avg_long |>
+  dplyr::filter(state == "cll_blood", time <= 120) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(peak_pct = max(pct), peak_month = time[which.max(pct)] / months, .groups = "drop")
+knitr::kable(peaks, digits = 1)
+pk <- setNames(peaks$peak_pct, peaks$group)
+# The pHL lymphocytosis is the paper's defining feature; the tHL rise is
+# small. Bounds are wide because the lymph-node baseline is derived.
+stopifnot(pk[["pHL"]] > 250, pk[["pHL"]] < 700, pk[["tHL"]] < 60)
+```
+
+The packaged models peak at `r sprintf("%+.0f%%", pk[["pHL"]])` (pHL) and
+`r sprintf("%+.0f%%", pk[["tHL"]])` (tHL). The timing matches Fig 4C; the
+heights are within what the uncertainty in the derived lymph-node baselines
+allows, since the peak scales almost in proportion to $B^0_{LN}/B^0_{bl}$.
+
+## Statements in the text
+
+The Results state that, in the group-mean fits, the lymph-node exit rate is
+"8 times larger in pHL group" and that pHL patients "have lower B cell death
+and production rates".
+
+```{r avg-claims}
+avg_claims <- data.frame(
+  claim = c("Fout pHL / tHL", "muB pHL < tHL", "Fin pHL < tHL"),
+  value = c(p_phl[["fout"]] / p_thl[["fout"]], p_phl[["kdeath"]] / p_thl[["kdeath"]],
+            p_phl[["fin"]] / p_thl[["fin"]])
+)
+knitr::kable(avg_claims, digits = 2)
+stopifnot(abs(avg_claims$value[1] - 8) < 0.5, avg_claims$value[2] < 1, avg_claims$value[3] < 1)
+```
+
+# Nonlinear mixed-effects model (S6 Table, Fig 6)
+
+The Results state that pHL patients have "a much higher efflux rate from
+lymph nodes (44 times higher than in tHL group)", a lymph-node production
+rate "5 times lower", a CD4 death rate "1.3 times higher", and that the
+leukemic B-cell death rate "is the same in both groups".
+
+```{r nlme-claims}
+ini_nlme <- rxode2::rxode(mod_nlme)$iniDf
+est <- setNames(ini_nlme$est, ini_nlme$name)
+nlme_claims <- data.frame(
+  claim = c("Fout pHL / tHL", "Fin tHL / pHL", "mu4 pHL / tHL"),
+  stated = c(44, 5, 1.3),
+  model = c(exp(est[["e_lymphocytosis_prolonged_fout"]]),
+            1 / exp(est[["e_lymphocytosis_prolonged_fin"]]),
+            exp(est[["e_lymphocytosis_prolonged_mu_cd4"]]))
+)
+knitr::kable(nlme_claims, digits = 2)
+stopifnot(
+  abs(nlme_claims$model[1] - 44) < 0.5,
+  abs(nlme_claims$model[2] - 5) < 0.6, # 0.99 / 0.219 = 4.5, stated as '5 times'
+  abs(nlme_claims$model[3] - 1.3) < 0.05,
+  !any(grepl("e_lymphocytosis_prolonged_kdeath", ini_nlme$name))
+)
+```
+
+## Virtual cohort
+
+Fig 6 shows the median and 10th-90th percentiles of individual predictions
+computed with each patient's own pre-treatment counts, which are not
+published. The cohort below gives every patient of a group that group's
+Fig 2 means and draws the random effects of S6 Table, 200 patients per
+group.
+
+The lymph-node baseline is again needed. The lymph-node medians of Fig 6
+(about -85% for tHL and -99% for pHL at month 24) imply about 300 for both
+groups on the scale of the mixed-effects estimates of $F_{in}$, roughly
+4-9 times smaller than the group-mean fits of Fig 4C imply. The paper does
+not explain the difference (the mixed-effects $F_{in}$ is 8 times (tHL) and
+15 times (pHL) smaller than the group-mean $F_{in}$). The cohort uses 300.
+
+```{r nlme-sim}
+n_per_group <- 200
+tgrid_n <- sort(unique(c(seq(0, 90, by = 3), seq(105, 730, by = 15), 730)))
+cohort <- baseline |>
+  dplyr::mutate(LYMPHOCYTOSIS_PROLONGED = as.integer(group == "pHL"),
+                LEUKEMIC_BCELL_LNODE_BL = 300) |>
+  dplyr::slice(rep(1:2, each = n_per_group)) |>
+  dplyr::mutate(id = dplyr::row_number())
+ev_n <- tidyr::expand_grid(id = cohort$id, time = tgrid_n) |>
+  dplyr::mutate(evid = 0L, cmt = "cll_blood") |>
+  dplyr::left_join(dplyr::select(cohort, -group), by = "id")
+rxode2::rxSetSeed(20240722)
+sim_n <- as.data.frame(rxode2::rxSolve(mod_nlme, ev_n, returnType = "data.frame")) |>
+  dplyr::mutate(id = as.integer(as.character(id))) |>
+  dplyr::left_join(dplyr::select(cohort, id, group), by = "id")
+stopifnot(all(is.finite(sim_n$cll_blood)), all(is.finite(sim_n$cll_lnode)))
+q_n <- sim_n |>
+  dplyr::select(id, group, time, cll_blood, cll_lnode) |>
+  tidyr::pivot_longer(c(cll_blood, cll_lnode), names_to = "state", values_to = "value") |>
+  dplyr::mutate(pct = 100 * (value - 1)) |>
+  dplyr::group_by(group, state, time) |>
+  dplyr::summarise(median = median(pct), q10 = quantile(pct, 0.1), q90 = quantile(pct, 0.9),
+                   .groups = "drop") |>
+  dplyr::mutate(panel = states[state])
+```
+
+```{r fig6, fig.height = 6, fig.cap = "Replicates Figure 6 (left and centre panels) of Cadot 2024: median (line) and 10th-90th percentiles (band) of leukemic B-cell percent change in blood and lymph nodes, mixed-effects model."}
+ggplot(q_n, aes(time / months, median, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), alpha = 0.25, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  facet_grid(panel ~ group, scales = "free_y") +
+  scale_colour_manual(values = c(tHL = "red", pHL = "blue")) +
+  scale_fill_manual(values = c(tHL = "red", pHL = "blue")) +
+  scale_x_continuous(breaks = c(0, 3, 6, 12, 18, 24)) +
+  labs(x = "Months of treatment", y = "% change from baseline", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+The month-24 blood medians do not depend on the lymph-node baseline. Fig 6
+shows them at about -98% (tHL) and -93% (pHL) (digitised).
+
+```{r nlme-check}
+m24 <- q_n |>
+  dplyr::filter(state == "cll_blood", time == 730) |>
+  dplyr::select(group, median) |>
+  dplyr::mutate(published = c(tHL = -98, pHL = -93)[group])
+knitr::kable(m24, digits = 1)
+stopifnot(nrow(m24) == 2L)
+# Centre of a 200-subject cohort; the medians sit within 2 points of the
+# figure, and a transcription error in Fout, Fin or muB moves them by tens.
+stopifnot(all(abs(m24$median - m24$published) < 10))
+```
+
+The pHL blood median peaks at
+`r sprintf("%+.0f%%", max(q_n$median[q_n$group == "pHL" & q_n$state == "cll_blood"]))`
+with this cohort, lower than the about +250% of Fig 6B; the peak height scales with the patient's lymph-node to blood
+baseline ratio, which varies widely between patients in the data and is held
+at the group mean here.
+
+# Why there is no NCA
+
+This is a cell-kinetic model with no drug concentration: ibrutinib enters
+only as the start of treatment at time 0. Validation therefore uses the
+closed-form steady states, the long-run levels and transients of Fig 4C,
+the Fig 6 medians and the parameter ratios stated in the text, as for an
+endogenous / mechanistic model.
+
+# Assumptions and deviations
+
+* **Lymph-node baseline count.** $B^0_{LN}$ is a required input that the
+  paper does not report (no value, unit or MRI-volume-to-count conversion).
+  The model files take it as a covariate in 10^9 cells, the scale on which
+  the blood counts are in G/L, which is the only scale on which the long-run
+  levels reproduce Fig 4C. The group means used here were derived by the
+  maintainers from the month-24 lymph-node levels of Fig 4C (`r bln0[["tHL"]]`
+  tHL, `r bln0[["pHL"]]` pHL) and of Fig 6 (300, mixed-effects model). Users
+  supplying their own lymph-node counts must put them on the authors' scale,
+  which is not fully defined.
+* **Blood baselines** are the group-mean bars of Fig 2A/2C, read by the
+  maintainers; the exact means used in the fits are not printed.
+* **CD8 T cells.** S1 File Modeling Section 1.1 says CD8 was dropped in
+  favour of CD4 because of their correlation, but Fig 4A, S5 Table and S6
+  Table all include the CD8 equation and parameters, so it is kept.
+* **Units of the death coefficients.** S5/S6 print $\mu_X$ in
+  "cells^-1 d^-1"; with counts in G/L they are per 10^9 cells/L per day.
+* **Residual error and IIV of the group-mean models** are not reported; the
+  two group-mean files are deterministic.
+* **Residual error of the mixed-effects model** applies to the normalised
+  counts: additive 0.23 on the lymph-node state and proportional on the
+  blood states (S6 Table; S2 Table nlme5).
+* **Random effects.** S6 Table omegas are taken as Monolix standard
+  deviations of the log-scale random effects; covariances are the printed
+  correlations times the two SDs. The four-by-four T-cell block is positive
+  definite.
+* **Group covariate.** The pHL/tHL classification is defined by the month-3
+  lymphocyte count, so it is a response classification, not a pre-treatment
+  predictor.
+* **pHL Treg long-run level** differs from Fig 4C by
+  `r round(abs(tr$difference))` points (see above) and is excluded from the
+  long-run gate.
+* **Time.** Months are converted to days as 30.4375 days per month for the
+  plots; the paper does not state its conversion.
+* No erratum was found (Europe PMC search, 2026-12-09).

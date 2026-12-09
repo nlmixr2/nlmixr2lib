@@ -4334,7 +4334,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Source aliases:**
   - `Bcell0` -- used in `Yu_2022_ofatumumab.R`.
   - `BBCC` (NHL Phase I/Ib/II convention; values in 10^6 cells/L = cells/uL) -- used in `Lu_2019_polatuzumab.R`.
-- **Example models:** `Yu_2022_ofatumumab.R` (power effect on the maximum B-cell-lysis stimulatory effect Emax, exponent 0.275, reference 200 cells/uL), `Lu_2019_polatuzumab.R` (two distinct effects: power on CL_INF with input floored at 1 cell/uL, and a thresholded power on CL_T with the BLBCELL/121-cells/uL ratio floored at 1), `Lu_2017_polatuzumab_neuropathy.R` (carries forward the Lu 2019 acMMAE PK-side effects via the inlined acMMAE popPK layer; not used directly by the Lu 2017 TTE PD layer), `Dave_2019_venetoclax.R` (not a covariate effect: the individual observed pre-dose CD19+ B-lymphocyte count, source column `MIBTCD19` in 10^6 cells/L = cells/uL, IS the baseline of the Friberg-type B-lymphocyte PD model, `circ0 = BLBCELL * exp(etalcirc0)`, and sets every PD initial condition), `Serkland_2026_ocrelizumab.R` (same role as in Dave 2019: the individual observed pre-infusion CD19+ count, source notation `B0,m` in cells/mm^3, is the baseline of the indirect-response B-cell model with no random effect, setting `bcell(0)` and `kin = BLBCELL * kout`).
+- **Example models:** `Yu_2022_ofatumumab.R` (power effect on the maximum B-cell-lysis stimulatory effect Emax, exponent 0.275, reference 200 cells/uL), `Lu_2019_polatuzumab.R` (two distinct effects: power on CL_INF with input floored at 1 cell/uL, and a thresholded power on CL_T with the BLBCELL/121-cells/uL ratio floored at 1), `Lu_2017_polatuzumab_neuropathy.R` (carries forward the Lu 2019 acMMAE PK-side effects via the inlined acMMAE popPK layer; not used directly by the Lu 2017 TTE PD layer), `Dave_2019_venetoclax.R` (not a covariate effect: the individual observed pre-dose CD19+ B-lymphocyte count, source column `MIBTCD19` in 10^6 cells/L = cells/uL, IS the baseline of the Friberg-type B-lymphocyte PD model, `circ0 = BLBCELL * exp(etalcirc0)`, and sets every PD initial condition), `Serkland_2026_ocrelizumab.R` (same role as in Dave 2019: the individual observed pre-infusion CD19+ count, source notation `B0,m` in cells/mm^3, is the baseline of the indirect-response B-cell model with no random effect, setting `bcell(0)` and `kin = BLBCELL * kout`), `Cadot_2024_ibrutinib_cll.R`, `Cadot_2024_ibrutinib_cll_thl.R`, `Cadot_2024_ibrutinib_cll_phl.R` (the pre-treatment leukemic CD19+/CD5+ blood count, Cadot 2024 `B_bl^0` in G/L, divided by 1000 inside `model()`; normalises the blood leukemic B-cell state and scales the lymph-node-to-blood flux).
 - **Notes:** Distinct from a *time-varying* B cell count, which is the PD response variable rather than a covariate. Scope: specific because the clinically relevant baseline depends on the surface marker (CD19, CD20, CD22) and whether the panel reports total B cells or memory/naive subsets -- register a new canonical name if a future paper uses a different marker. Both Yu 2022 (anti-CD20 ofatumumab) and Lu 2019 (anti-CD79b polatuzumab vedotin) use CD19+ counts, so the canonical is reused; subtype-specific differences are documented in each model's `covariateData[[BLBCELL]]$notes`.
 
 ### BL_PARP_PBL (**canonical for baseline poly(ADP-ribose) polymerase activity in peripheral blood lymphocytes**)
@@ -7398,6 +7398,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `vanMaanen_2025_amyloid.R` (van Maanen 2025 indirect-response plaque turnover model; sets `plaque(0) <- PLAQUE_BL` per subject).
 - **Notes:** Specific scope because the initial-condition idiom is paper-defined (van Maanen 2025 specifies per-subject baseline rather than estimating a typical plaque baseline). Promote to `general` if a second paper ratifies the same baseline-plaque-as-initial-condition pattern (e.g., an amyloid-plaque or biomarker turnover model in an independent Alzheimer's disease programme).
 
+### LEUKEMIC_BCELL_LNODE_BL (**canonical for per-subject baseline leukemic B-cell count in lymph nodes (initial-condition use)**)
+- **Description:** Pre-treatment leukemic (CLL, CD19+/CD5+) B-cell count in lymph nodes, estimated from imaging of lymph-node volume, used to normalise a lymph-node leukemic-cell state and to scale lymph-node-to-blood fluxes in cell-kinetic models of BTK-inhibitor-induced lymphocytosis.
+- **Units:** 10^9 cells
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- subject-level (or group-mean) baseline supplied as a covariate column.
+- **Source aliases:**
+  - `B_LN^0` -- Cadot 2024 notation (Table 1 'Initial leukemic B cell count in LN').
+- **Example models:** `Cadot_2024_ibrutinib_cll.R`, `Cadot_2024_ibrutinib_cll_thl.R`, `Cadot_2024_ibrutinib_cll_phl.R` (founding examples; doi:10.1371/journal.pmed.1004430).
+- **Notes:** Cadot 2024 prints neither a value nor the unit nor the MRI-volume-to-count conversion; the 10^9-cell scale is inferred from the model's consistency with blood counts in 10^9 cells/L (see the Cadot 2024 vignette), where the group means implied by Fig 4C are roughly 2500 (tHL) and 1000 (pHL). Patterned on `PLAQUE_BL` (per-subject baseline used as an initial-condition anchor). Distinct from `BLBCELL` / `CD19_ABS` (blood counts per volume) and from lymph-node size measures such as SPD.
+
 ### CLI (**canonical for individual posthoc clearance from an upstream popPK fit**)
 - **Description:** Subject-specific empirical-Bayes (posthoc) total plasma clearance from a separately published population PK model that the current PD model treats as a fixed input. Used as a per-subject (time-fixed) covariate in PD-only models that derive a per-cycle exposure metric (e.g., AUC = DOSE / CLI) without instantiating a PK ODE. Units: document per-model via `covariateData[[CLI]]$units`.
 - **Units:** L/h
@@ -8286,6 +8297,18 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `HYPORESP` -- Mahar 2025 control stream (`IF(HYPORESP.EQ.1) BLHYP = (1+THETA(10))`; the code 222 = unknown/ESA non-user carries no effect and maps to 0 here).
 - **Example models:** `Mahar_2025_daprodustat.R` (founding example; doi:10.1002/cpt.3544. Lowers the apparent, ESA-elevated hemoglobin baseline of ESA users by `e_esa_hyporesponder_rbase = -0.0307`).
 - **Notes:** The classification is paper-defined; Mahar 2025 (Table S4 footnote c) uses an ESA resistance index >= 1.5 IU/kg/week per g/L of hemoglobin or a prior ESA dose >= 450 IU/kg/week. Record the definition in each model's `covariateData[[ESA_HYPORESPONDER]]$notes`. Companion of `ESAD` (prior ESA dose). Name ratified 2026-11-06.
+
+### LYMPHOCYTOSIS_PROLONGED (**canonical for ibrutinib-induced prolonged-hyperlymphocytosis group indicator**)
+- **Description:** 1 = prolonged hyperlymphocytosis (pHL) on a BTK inhibitor, the absolute lymphocyte count (ALC) at month 3 of treatment larger than at month 0; 0 = transient hyperlymphocytosis (tHL), ALC at month 3 lower than at month 0. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (transient hyperlymphocytosis, tHL).
+- **Source aliases:**
+  - `c_i` -- Cadot 2024 S1 File Modeling Section 2.2.2 (`c_i = 1` if patient i is in the pHL group, 0 if in the tHL group).
+  - `pHL` / `tHL` -- group labels.
+- **Example models:** `Cadot_2024_ibrutinib_cll.R` (founding example; doi:10.1371/journal.pmed.1004430. Log-scale shift on the lymph-node exit rate, the lymph-node production rate and the CD4 T-cell death coefficient).
+- **Notes:** The classification is defined by the on-treatment response itself (month-3 ALC), so it is a post-baseline grouping, not a pre-treatment predictor; record the defining rule in each model's `covariateData[[LYMPHOCYTOSIS_PROLONGED]]$notes`. Cadot 2024 adopts the cut-off of earlier ibrutinib clinical reports. Patterned on `ESA_HYPORESPONDER` (a paper-defined response-class indicator).
 
 ### DOSE_IND (**canonical for per-arm once-daily inhaled indacaterol dose**)
 - **Description:** Per-study-arm once-daily inhaled indacaterol dose (ug/day; 0 for placebo arms). Study-arm-level (not individual-level) drug-exposure covariate used as the dose regressor in a model-based meta-analysis (MBMA) of bronchodilator dose-response.
@@ -13917,8 +13940,44 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
   - `CD4` -- bare-name source-paper column; common in clinical-PK papers (McLachlan 1996 prints "CD4 cell count" in the abstract and "CD4+ T-lymphocyte count" in the Methods).
   - `CD4_COUNT` -- explicit-suffix variant.
   - `CD4_T_COUNT` -- verbatim "CD4+ T-lymphocyte count" form used in some clinical-PK papers.
-- **Example models:** `McLachlan_1996_fluconazole.R` (raw additive linear slope on the CL covariate model: 0.00068 L/h per cell/mm^3; cohort mean 69 cells/mm^3 with 97 of 109 covariate-evaluable subjects below 200 cells/mm^3 per Table 3; entered as `e_cd4_abs_cl * CD4_ABS` in the additive intercept-plus-slopes CL regression alongside `e_crcl_cl * CRCL`).
+- **Example models:** `McLachlan_1996_fluconazole.R` (raw additive linear slope on the CL covariate model: 0.00068 L/h per cell/mm^3; cohort mean 69 cells/mm^3 with 97 of 109 covariate-evaluable subjects below 200 cells/mm^3 per Table 3; entered as `e_cd4_abs_cl * CD4_ABS` in the additive intercept-plus-slopes CL regression alongside `e_crcl_cl * CRCL`), `Cadot_2024_ibrutinib_cll.R`, `Cadot_2024_ibrutinib_cll_thl.R`, `Cadot_2024_ibrutinib_cll_phl.R` (pre-treatment CD4 count, Cadot 2024 `T_4^0` in G/L, normalising the CD4 T-cell state; divided by 1000 inside `model()`).
 - **Notes:** Distinct from the CD4 z-score family (e.g., the age-standardised z-score modelled by `Majekodunmi_2017_HIV_HCV_CD4_recovery.R`), which is a paediatric-recovery standardised metric on the natural-z-score scale and is not directly interchangeable with the absolute count. Distinct from CD4 percentage (CD4_PCT, the proportion of total lymphocytes that are CD4+; commonly reported in paediatric HIV studies and not yet registered) -- register CD4_PCT separately if a future paper retains it. Distinct from `HIV_POS` (the binary serostatus indicator), which captures HIV-positive-vs-negative rather than the depth of immunosuppression within an HIV-positive cohort. The two can be paired in a single model when an HIV-positive subset is further stratified by CD4 count, but most HIV-popPK papers focus on either the comorbidity flag (mixed HIV+/HIV- cohort) or the absolute count (HIV+-only cohort), not both.
+
+### CD8_ABS (**canonical for absolute CD8+ T-lymphocyte count**)
+- **Description:** Absolute peripheral-blood CD8+ T-lymphocyte count. Baseline or time-varying; document the time resolution per model via `covariateData[[CD8_ABS]]$notes`.
+- **Units:** cells/uL
+- **Type:** continuous
+- **Scope:** general -- the absolute CD8 count is a standard flow-cytometry subset count, the CD8 counterpart of `CD4_ABS`.
+- **Reference category:** n/a -- document the functional form per model.
+- **Source aliases:**
+  - `T_8^0` -- Cadot 2024 notation for the pre-treatment CD8 T-cell count (reported in G/L = 10^9 cells/L; divide-by-1000 conversion from cells/uL inside `model()`).
+  - `CD8` -- bare-name source column.
+- **Example models:** `Cadot_2024_ibrutinib_cll.R`, `Cadot_2024_ibrutinib_cll_thl.R`, `Cadot_2024_ibrutinib_cll_phl.R` (pre-treatment count that normalises the CD8 T-cell state and scales the lymph-node-to-blood CD8 flux).
+- **Notes:** Named on the `CD4_ABS` / `CD19_ABS` / `LYMPH_ABS` pattern. Distinct from `CD4CD8_RATIO` (a ratio) and from the pp65-stimulated `CD8_PP65_*` category set. Distinct from a *modelled* CD8 state, which is an ODE state, not a covariate column.
+
+### NATURAL_KILLER_CELL_ABS (**canonical for absolute natural killer (NK) cell count**)
+- **Description:** Absolute peripheral-blood natural killer (NK) cell count. Baseline or time-varying; document the time resolution per model via `covariateData[[NATURAL_KILLER_CELL_ABS]]$notes`.
+- **Units:** cells/uL
+- **Type:** continuous
+- **Scope:** general -- a standard flow-cytometry lymphocyte subset count.
+- **Reference category:** n/a -- document the functional form per model.
+- **Source aliases:**
+  - `T_NK^0` -- Cadot 2024 notation for the pre-treatment NK-cell count (G/L).
+  - `NK` -- bare abbreviation used in source tables and figures.
+- **Example models:** `Cadot_2024_ibrutinib_cll.R`, `Cadot_2024_ibrutinib_cll_thl.R`, `Cadot_2024_ibrutinib_cll_phl.R` (pre-treatment count that normalises the NK-cell state and scales the lymph-node-to-blood NK flux).
+- **Notes:** Spelled out per the naming ruling for new covariate columns; `NK` stays a source alias. Named on the `<cell>_ABS` pattern of `CD4_ABS` / `LYMPH_ABS` / `MONO_ABS`.
+
+### REGULATORY_TCELL_ABS (**canonical for absolute regulatory CD4+ T-cell (Treg) count**)
+- **Description:** Absolute peripheral-blood regulatory CD4+ T-cell (Treg) count. Baseline or time-varying; document the time resolution and the gating definition per model via `covariateData[[REGULATORY_TCELL_ABS]]$notes`.
+- **Units:** cells/uL
+- **Type:** continuous
+- **Scope:** general -- a standard flow-cytometry T-cell subset count.
+- **Reference category:** n/a -- document the functional form per model.
+- **Source aliases:**
+  - `T_regs^0` -- Cadot 2024 notation for the pre-treatment Treg count (G/L; Fig 2A label 'CD4/Treg').
+  - `Treg`, `Tregs` -- common abbreviation.
+- **Example models:** `Cadot_2024_ibrutinib_cll.R`, `Cadot_2024_ibrutinib_cll_thl.R`, `Cadot_2024_ibrutinib_cll_phl.R` (normalises the Treg state and multiplies every Treg-mediated T-cell death term, so the death coefficients are per 10^9 cells/L per day).
+- **Notes:** Spelled out per the naming ruling for new covariate columns; `Treg` stays a source alias. A subset of `CD4_ABS`.
 
 ### CD4CD8_RATIO (**canonical for the CD4+/CD8+ T-lymphocyte ratio**)
 - **Description:** Ratio of CD4+ (helper) to CD8+ (cytotoxic) T lymphocytes, a dimensionless immunology readout. A low ratio marks a cytotoxic-skewed compartment (more CD8+ than CD4+ cells); a high ratio marks a helper-skewed compartment. Applicable to whole-blood T cells or, as in the founding example, to a specific engineered T-cell product (CD4+/CD8+ CAR-T cells). The population, the measurement matrix (whole blood vs a cell product), and the measurement timing (baseline vs a specific day post-treatment) must be documented per model in `covariateData[[CD4CD8_RATIO]]$notes`, because the ratio is a dynamic quantity.

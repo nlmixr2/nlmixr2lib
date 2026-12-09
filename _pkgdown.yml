@@ -4766,8 +4766,14 @@ navbar:
         href: articles/OlssonGisleskog_2025_ibrutinib.html
       - text: "Ibrutinib bp (Ibrahim 2025)"
         href: articles/Ibrahim_2025_ibrutinib.html
+      - text: "Ibrutinib cll (Cadot 2024)"
+        href: articles/Cadot_2024_ibrutinib_cll.html
       - text: "Ibrutinib cll (Ibrahim 2025)"
         href: articles/Ibrahim_2025_ibrutinib.html
+      - text: "Ibrutinib cll phl (Cadot 2024)"
+        href: articles/Cadot_2024_ibrutinib_cll.html
+      - text: "Ibrutinib cll thl (Cadot 2024)"
+        href: articles/Cadot_2024_ibrutinib_cll.html
       - text: "Ibrutinib competing risk (Ibrahim 2023)"
         href: articles/Ibrahim_2023_ibrutinib.html
       - text: "Ibrutinib dbp (Ibrahim 2023)"
@@ -11896,6 +11902,7 @@ articles:
   - articles/Byrne_2022_imr687
   - articles/Byun_2024_tmdd_approximations
   - articles/Caballero_2023_isavuconazole_echinocandins
+  - articles/Cadot_2024_ibrutinib_cll
   - articles/Cagnardi_2017_meloxicam_buffalo
   - articles/Cagnardi_2018_cefazolin_dog
   - articles/Cai_2020_BMS986184
