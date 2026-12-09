@@ -8469,7 +8469,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Scope:** specific
 - **Reference category:** n/a -- 0 mg/L is the drug-free growth control. Aubry 2023 studied 0.03-8 mg/L across four *Klebsiella pneumoniae* isolates (colistin MICs 0.125-0.25 mg/L); Aubry 2025 studied 0.06-8 mg/L against isolate NARA864.
 - **Source aliases:** `CONC_CST_MGL` (former canonical name, renamed to the spelled-out drug token); `CST_CONC` (Aubry 2023, 2025 NONMEM `$INPUT`, Supplementary Codes; `CST` is the American Society for Microbiology abbreviation for colistin and the papers' notation).
-- **Example models:** `Aubry_2023_ceftazidime_avibactam_colistin_NARA1295.R`, `Aubry_2023_ceftazidime_avibactam_colistin_NARA1584.R`, `Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R`, `Aubry_2023_ceftazidime_avibactam_colistin_NARA864.R` (founding examples; static colistin per time-kill tube driving a sigmoidal Emax kill, a two-state adaptive resistance, and as GPDI perpetrator a reduction of the ceftazidime/avibactam EC50 or Emax), `Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R`, `Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect.R` (the inoculum-effect extension of the same combination against NARA864, and its no-inoculum-effect comparator), `Phee_2019_colistin_fusidicAcid.R` (static colistin per time-kill tube against *Acinetobacter baumannii*, sigmoidal Emax kill with a time- and concentration-dependent loss of effect; its presence raises the fusidic acid Emax), `Soeorg_2026_meropenem_colistin_polymyxinB.R` (pooled A. baumannii time-kill model of meropenem with colistin or polymyxin B).
+- **Example models:** `Aubry_2023_ceftazidime_avibactam_colistin_NARA1295.R`, `Aubry_2023_ceftazidime_avibactam_colistin_NARA1584.R`, `Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R`, `Aubry_2023_ceftazidime_avibactam_colistin_NARA864.R` (founding examples; static colistin per time-kill tube driving a sigmoidal Emax kill, a two-state adaptive resistance, and as GPDI perpetrator a reduction of the ceftazidime/avibactam EC50 or Emax), `Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R`, `Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect.R` (the inoculum-effect extension of the same combination against NARA864, and its no-inoculum-effect comparator), `Phee_2019_colistin_fusidicAcid.R` (static colistin per time-kill tube against *Acinetobacter baumannii*, sigmoidal Emax kill with a time- and concentration-dependent loss of effect; its presence raises the fusidic acid Emax), `Soeorg_2026_meropenem_colistin_polymyxinB.R` (pooled A. baumannii time-kill model of meropenem with colistin or polymyxin B), `Roychowdhury_2023_colistin.R`, `Roychowdhury_2023_tobramycin_colistin.R` (bulk colistin concentration of a flow-cell *Pseudomonas aeruginosa* biofilm experiment, entering as C0^gamma times a diffusive-flux time course; supplied for a duration `T_EXPOSURE_COLISTIN`).
 - **Notes:** Specific scope because the value is bound to colistin and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_CEFTAZIDIME_MGL`, `CONC_AVIBACTAM_MGL`, `CONC_POLYMYXINB_MGL`, `CONC_MEROPENEM_MGL`, `CONC_FOSFOMYCIN_MGL`). Like every member of the family it spells the drug out rather than using the American Society for Microbiology abbreviation; parameter and compartment names keep the `col` drug suffix. The founding models assume the concentration constant over the 30-h experiment and carry it without a PK ODE state; their adaptive-resistance rate switches on only while the concentration is above zero. In the Aubry 2025 clinical-concentration simulation the covariate is instead driven time-varying by a plasma PK profile.
 
 ### CONC_FUSIDIC_MGL (**canonical for static in-vitro fusidic acid concentration driving an antibacterial PD model**)
@@ -8571,6 +8571,16 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `Streptomycin concentration (xMIC)` -- Srivastava 2016 Figure 2C x-axis, which plots this concentration divided by the strain MIC.
 - **Example models:** `Srivastava_2016_streptomycin_mrsa_ph73.R`, `Srivastava_2016_streptomycin_mrsa_ph50.R` (4-h MRSA ATCC 33591 burden at pH 7.3 and 5.0, MIC 2 mg/L).
 - **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Each founding model divides the column by its own strain `mic`.
+
+### CONC_TOBRAMYCIN_MGL (**canonical for static in-vitro tobramycin concentration driving an antibacterial PD model**)
+- **Description:** Constant tobramycin concentration in the medium supplied to an in-vitro bacterial experiment (for a flow cell, the bulk concentration flowing over the biofilm while the supply is on), supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free controls.
+- **Source aliases:** `C0`, `C0t` (Roychowdhury 2023 Eqs. 1-2 and Figure 8A, bulk concentration in ug/mL).
+- **Example models:** `Roychowdhury_2023_tobramycin.R`, `Roychowdhury_2023_tobramycin_colistin.R` (founding examples; mature *Pseudomonas aeruginosa* PA14 biofilms in a flow cell at 5-50 ug/mL, entering as C0^gamma times a diffusive-flux time course; supplied for a duration `T_EXPOSURE_TOBRAMYCIN`).
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_AMIKACIN_MGL`, `CONC_STREPTOMYCIN_MGL`, `CONC_COLISTIN_MGL`). In the founding models the value is the concentration while the supply is on; when the supply stops is carried separately by `T_EXPOSURE_TOBRAMYCIN`, not by setting this column to 0, because the post-exposure drug flux depends on the concentration that was supplied.
 
 ### CONC_VANCOMYCIN_MGL (**canonical for unbound vancomycin concentration driving an antibacterial PD model**)
 - **Description:** Unbound vancomycin concentration driving a bacterial-kill PD effect and, where the model carries one, an adaptive-resistance transition. Supplied as an exogenous covariate rather than derived from a PK state. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied or externally-predicted concentration presented to an in-vitro-derived PD model.
@@ -20800,6 +20810,26 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
   - `DUR` (the dataset column `DUR2` renamed `DUR` in `$INPUT`) -- Olsson Gisleskog 2021 ESM transdermal control stream (`D5 = DUR - ALAG5`).
 - **Example models:** `OlssonGisleskog_2021_nicotine_transdermal.R` (sets the zero-order release duration to `T_PATCH_WEAR` minus the 4.06-h zero-order lag, so that release ends at patch removal).
 - **Notes:** Auto-approved member of the `T_<event>` family; like `T_CPB` and `T_PEGIFN` the column carries the duration of the event (the application) rather than a time since it. It is not elapsed time on the integration axis.
+
+### T_EXPOSURE_TOBRAMYCIN (**canonical for duration of an in-vitro tobramycin exposure starting at model time zero**)
+- **Description:** Length of time, in hours, for which tobramycin is supplied to an in-vitro system, starting at model time 0; after it the supply stops. Constant per experiment. For continuous exposure supply a value beyond the end of the simulation.
+- **Units:** h
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous; used structurally rather than as a centred covariate.
+- **Source aliases:** `t*` (Roychowdhury 2023 Appendix S1, time the drug supply was turned off).
+- **Example models:** `Roychowdhury_2023_tobramycin.R`, `Roychowdhury_2023_tobramycin_colistin.R` (founding examples; 4 h in the transient-exposure flow-cell experiments; switches the analytic boundary-layer flux from the supplied to the no-flux bulk boundary condition).
+- **Notes:** Auto-approved member of the `T_<event>` family; like `T_PATCH_WEAR` it carries the duration of the event rather than a time since it. Paired with `CONC_TOBRAMYCIN_MGL`, which holds the concentration supplied during the exposure. The founding models return NaN when `betadiff * T_EXPOSURE_TOBRAMYCIN < 0.2` (exposures shorter than about 1 h), outside the accuracy range of their truncated post-exposure series.
+
+### T_EXPOSURE_COLISTIN (**canonical for duration of an in-vitro colistin exposure starting at model time zero**)
+- **Description:** Length of time, in hours, for which colistin is supplied to an in-vitro system, starting at model time 0; after it the supply stops. Constant per experiment. For continuous exposure supply a value beyond the end of the simulation.
+- **Units:** h
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous; used structurally rather than as a centred covariate.
+- **Source aliases:** `t*` (Roychowdhury 2023 Appendix S1, time the drug supply was turned off).
+- **Example models:** `Roychowdhury_2023_colistin.R`, `Roychowdhury_2023_tobramycin_colistin.R` (founding examples; 4 h in the transient-exposure flow-cell experiments).
+- **Notes:** Auto-approved member of the `T_<event>` family; the colistin twin of `T_EXPOSURE_TOBRAMYCIN`, paired with `CONC_COLISTIN_MGL`. The founding models return NaN when `betadiff * T_EXPOSURE_COLISTIN < 0.2` (exposures shorter than about 0.5 h).
 
 ### BL_PN_GR1 (**canonical for active baseline grade 1 peripheral neuropathy indicator**)
 - **Description:** 1 = subject had active grade 1 peripheral neuropathy (CTCAE 4.0 grade 1: asymptomatic; clinical or diagnostic observations only; intervention not indicated) at study entry; 0 = no active PN at baseline. Time-fixed at study entry. The covariate captures pre-existing low-grade PN typically arising from prior antimicrotubule or platinum chemotherapy in heavily pretreated oncology cohorts and is used to assess whether baseline PN sensitizes patients to subsequent antimicrotubule-induced PN.
