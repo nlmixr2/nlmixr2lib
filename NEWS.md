@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kovanda 2019 isavuconazole, plasma and CSF PK ([doi:10.1128/aac.00546-19](https://doi.org/10.1128/aac.00546-19)) -- rabbits with experimental cryptococcal meningoencephalitis (preclinical).
+- Add Morrissey 2019 atezolizumab exposure-response and TGI-OS models ([doi:10.1007/s00280-019-03954-8](https://doi.org/10.1007/s00280-019-03954-8)) -- adults with advanced NSCLC or urothelial carcinoma.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

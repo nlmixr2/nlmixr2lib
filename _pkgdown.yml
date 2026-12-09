@@ -824,8 +824,16 @@ navbar:
         href: articles/Shemesh_2020_atezolizumab_tmb.html
       - text: "Atezolizumab aeg35 (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
+      - text: "Atezolizumab aeg35 auc (Morrissey 2019)"
+        href: articles/Morrissey_2019_atezolizumab.html
+      - text: "Atezolizumab aeg35 cmax (Morrissey 2019)"
+        href: articles/Morrissey_2019_atezolizumab.html
+      - text: "Atezolizumab aesi auc (Morrissey 2019)"
+        href: articles/Morrissey_2019_atezolizumab.html
       - text: "Atezolizumab aesi auc (Shemesh 2020)"
         href: articles/Shemesh_2020_atezolizumab_tmb.html
+      - text: "Atezolizumab aesi cmax (Morrissey 2019)"
+        href: articles/Morrissey_2019_atezolizumab.html
       - text: "Atezolizumab aesi cmax (Shemesh 2020)"
         href: articles/Shemesh_2020_atezolizumab_tmb.html
       - text: "Atezolizumab aesi ctrough (Shemesh 2020)"
@@ -850,14 +858,20 @@ navbar:
         href: articles/Wang_2021_atezolizumab_nabpaclitaxel_qsp.html
       - text: "Atezolizumab nsclc pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
+      - text: "Atezolizumab orr auc (Morrissey 2019)"
+        href: articles/Morrissey_2019_atezolizumab.html
       - text: "Atezolizumab orr auc (Shemesh 2020)"
         href: articles/Shemesh_2020_atezolizumab_tmb.html
       - text: "Atezolizumab orr cmax (Shemesh 2020)"
         href: articles/Shemesh_2020_atezolizumab_tmb.html
+      - text: "Atezolizumab orr ctrough (Morrissey 2019)"
+        href: articles/Morrissey_2019_atezolizumab.html
       - text: "Atezolizumab orr ctrough (Shemesh 2020)"
         href: articles/Shemesh_2020_atezolizumab_tmb.html
       - text: "Atezolizumab os (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
+      - text: "Atezolizumab os (Morrissey 2019)"
+        href: articles/Morrissey_2019_atezolizumab.html
       - text: "Atezolizumab pfs (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
       - text: "Atezolizumab sae (Chan 2025)"
@@ -14167,6 +14181,7 @@ articles:
   - articles/Morita_2026_pemetrexed
   - articles/Morris_2011_artesunate
   - articles/Morris_2011_telapristone
+  - articles/Morrissey_2019_atezolizumab
   - articles/Morschhauser_2018_ibritumomabTiuxetan
   - articles/Morse_2012_ghb_rbc_invitro
   - articles/Morse_2022_acetaminophen_ibuprofen

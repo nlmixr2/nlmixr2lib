@@ -1,0 +1,660 @@
+---
+title: "Atezolizumab alternative dosing regimens (Morrissey 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atezolizumab alternative dosing regimens (Morrissey 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Morrissey KM, Marchand M, Patel H, Zhang R, Wu B, Chan HP, Mecke A, Girish S,
+Jin JY, Winter HR, Bruno R. Alternative dosing regimens for atezolizumab: an
+example of model-informed drug development in the postmarketing setting.
+*Cancer Chemother Pharmacol.* 2019;84(6):1257-1267.
+[doi:10.1007/s00280-019-03954-8](https://doi.org/10.1007/s00280-019-03954-8).
+
+The paper supports the 840 mg every 2 weeks (q2w) and 1680 mg every 4 weeks
+(q4w) atezolizumab regimens by *exposure matching*: (1) pooled
+exposure-response (ER) analyses in non-small cell lung cancer (NSCLC) and
+urothelial carcinoma (UC) find no relationship between Cycle-1 exposure and
+efficacy or safety, and (2) population PK simulations show the new regimens
+give exposures comparable to the approved 1200 mg every 3 weeks (q3w) and
+within the range seen at the maximum assessed dose, 20 mg/kg q3w.
+
+The paper estimates seven models of its own, all packaged:
+
+```{r models}
+erModels <- c(
+  "Morrissey_2019_atezolizumab_orr_auc",
+  "Morrissey_2019_atezolizumab_orr_ctrough",
+  "Morrissey_2019_atezolizumab_aeg35_auc",
+  "Morrissey_2019_atezolizumab_aeg35_cmax",
+  "Morrissey_2019_atezolizumab_aesi_auc",
+  "Morrissey_2019_atezolizumab_aesi_cmax"
+)
+osModel <- "Morrissey_2019_atezolizumab_os"
+```
+
+* six univariable **logistic ER models** (objective response rate, grade 3-5
+  adverse events and adverse events of special interest, each against two
+  Cycle-1 exposure metrics; Figures 1 and 3), none with a significant slope;
+* one **log-normal tumor-growth-inhibition to overall-survival (TGI-OS)
+  model** (supplementary Table S2), in which exposure was tested and dropped.
+
+The PK simulations reuse the earlier phase I atezolizumab population PK model
+(Stroh 2017, reference 6 of the paper), whose parameters Morrissey 2019 does
+not reprint. That model is already in nlmixr2lib as the fixed intravenous layer
+of `Chan_2025_atezolizumab` (Chan 2025 holds every disposition parameter fixed
+at the Stroh 2017 values), and it is used below to reproduce the paper's
+exposure tables.
+
+# Population
+
+The ER analyses pool atezolizumab-treated patients with locally advanced or
+metastatic NSCLC or UC from the phase I study PCD4989g (NSCLC and UC cohorts;
+1, 10, 15 or 20 mg/kg or 1200 mg q3w) and the phase III studies OAK (NSCLC) and
+IMvigor211 (UC), both 1200 mg q3w in patients progressing after
+platinum-containing chemotherapy (supplementary Table S1):
+
+* objective response: 1042 evaluable patients (501 NSCLC, 541 UC), 164
+  responders (15.7%);
+* safety: 1228 patients, 209 (17.0%) with a grade 3-5 adverse event and 298
+  (24.3%) with an adverse event of special interest (AESI);
+* overall survival: 770 TGI-evaluable patients (388 OAK, 382 IMvigor211), 764
+  of them with exposure data; observed median OS 467 days in OAK and 344 days
+  in IMvigor211.
+
+Morrissey 2019 does not tabulate demographics for these sets. The PK
+simulations use the virtual patients the paper specifies (Methods, "PopPK
+simulations"): a 1:1 male:female ratio, males 85 kg and females 64 kg, albumin
+40 g/L, baseline tumor size 63 mm and ADA-negative.
+
+# Source trace
+
+```{r source_trace, echo = FALSE}
+tibble::tribble(
+  ~Model, ~Quantity, ~Value, ~Source,
+  "orr_auc", "intercept, slope per 1000 ug*day/mL", "-1.912, 0.08358", "Figure 1a fitted line (digitised); P = 0.4195",
+  "orr_ctrough", "intercept, slope per 10 ug/mL", "-1.635, -0.00286", "Figure 1b fitted line (digitised); P = 0.8805",
+  "aeg35_auc", "intercept, slope per 1000 ug*day/mL", "-1.646, 0.02419", "Figure 3a fitted line (digitised); P = 0.752",
+  "aesi_auc", "intercept, slope per 1000 ug*day/mL", "-1.052, -0.02988", "Figure 3b fitted line (digitised); P = 0.7194",
+  "aeg35_cmax", "intercept, slope per 100 ug/mL", "-1.522, -0.01439", "Figure 3c fitted line (digitised); P = 0.8471",
+  "aesi_cmax", "intercept, slope per 100 ug/mL", "-0.851, -0.07196", "Figure 3d fitted line (digitised); P = 0.318",
+  "os", "Intercept (log-days)", "2.946", "Table S2",
+  "os", "mUC tumor type", "-0.1661", "Table S2",
+  "os", "Log(KG, 1/week)", "-0.6185", "Table S2",
+  "os", "ECOG PS > 0", "-0.3406", "Table S2",
+  "os", "Albumin (per g/L)", "0.02767", "Table S2",
+  "os", "Tumor burden (per mm)", "-0.002817", "Table S2",
+  "os", "LDH (per IU/L)", "-0.0005352", "Table S2",
+  "os", "IC2/3 (vs IC0/1)", "0.2535", "Table S2",
+  "os", "ALP (per IU/L)", "-0.001383", "Table S2",
+  "os", "Log(scale) (sigma = exp(-0.3191) = 0.7268)", "-0.3191", "Table S2; footnote 'Scale standard deviation of log(OS)'",
+  "os", "Log-normal AFT form, time in days", "--", "Table S2 footnotes; Methods 'parametric multivariate regression TGI-OS model'",
+  "logistic", "logit(p) linear in untransformed exposure", "--", "Methods 'studied vs exposure as a continuous variable using logistic regression'"
+) |>
+  knitr::kable(caption = "Source location of every packaged parameter.")
+```
+
+# Part 1 -- exposure of the alternative regimens
+
+## Virtual patients and simulation
+
+The four regimens of Table 1 are simulated with the Stroh 2017 model (fixed
+layer of `Chan_2025_atezolizumab`) with its between-subject variability and
+without residual error, as the paper did. The paper simulated 500 patients per
+regimen; 200 are used here. Doses are 60-minute infusions; dosing continues to
+day 336, which is a whole number of cycles for all three intervals, and the
+cycle starting on day 336 is the steady-state window.
+
+```{r pk_cohort}
+popPK <- readModelDb("Chan_2025_atezolizumab")
+
+nArm <- 200
+ssStart <- 336
+infDur <- 1 / 24
+
+regimens <- tibble::tibble(
+  regimen = c("1200 mg q3w", "840 mg q2w", "1680 mg q4w", "20 mg/kg q3w"),
+  tau = c(21, 14, 28, 21),
+  flat = c(1200, 840, 1680, NA)
+)
+
+cohort <- regimens |>
+  mutate(arm = row_number()) |>
+  tidyr::uncount(nArm, .id = "k") |>
+  mutate(
+    id = (arm - 1L) * nArm + k,
+    SEXF = as.integer(k %% 2 == 0),
+    WT = ifelse(SEXF == 1, 64, 85),
+    ALB = 40, TUMSZ = 63, ADA_POS = 0L,
+    # HGB only acts on subcutaneous bioavailability; it is inert for IV dosing.
+    HGB = 123,
+    # 20 mg/kg is 1700 mg for males and 1280 mg for females (paper Methods).
+    amt = ifelse(is.na(flat), ifelse(SEXF == 1, 1280, 1700), flat)
+  )
+
+buildEvents <- function(cohort, ssStart) {
+  doses <- cohort |>
+    group_by(id) |>
+    reframe(time = seq(0, ssStart, by = tau), amt = amt[1]) |>
+    mutate(rate = amt / infDur, evid = 1L, cmt = "central")
+  obs <- cohort |>
+    group_by(id) |>
+    reframe(time = sort(unique(c(
+      seq(0, tau[1], length.out = 60), infDur,
+      ssStart + seq(0, tau[1], length.out = 60), ssStart + infDur
+    )))) |>
+    left_join(select(cohort, id, tau), by = "id") |>
+    # End each window just before the next dose: an observation placed exactly
+    # on a dose time is returned after that dose has been applied.
+    mutate(time = ifelse(abs(time - tau) < 1e-9 | abs(time - ssStart - tau) < 1e-9,
+                         time - 1e-3, time),
+           amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central") |>
+    select(-tau)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    left_join(select(cohort, id, regimen, tau, WT, SEXF, ALB, TUMSZ, ADA_POS, HGB),
+              by = "id")
+}
+
+rxode2::rxSetSeed(2019)
+simPK <- rxode2::rxSolve(popPK, buildEvents(cohort, ssStart),
+                         returnType = "data.frame", keep = c("regimen", "tau")) |>
+  mutate(window = ifelse(time < ssStart - 1, "Cycle 1", "Steady state"))
+```
+
+## Concentration-time profiles (Figure 4)
+
+```{r fig4, fig.height = 5}
+simPK |>
+  mutate(tcyc = ifelse(window == "Cycle 1", time, time - ssStart)) |>
+  group_by(regimen, window, tcyc) |>
+  summarise(gm = exp(mean(log(pmax(Cc, 1e-6)))),
+            lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(tcyc, gm, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~window) +
+  labs(x = "Time after the start of the dosing interval (day)",
+       y = "Atezolizumab serum concentration (ug/mL)",
+       colour = NULL, fill = NULL,
+       title = "Replicates Figure 4 of Morrissey 2019",
+       subtitle = "Geometric mean with 90% prediction interval") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+## NCA (PKNCA) and comparison with Table 1
+
+Cmax and the interval AUC come from PKNCA over the Cycle-1 and steady-state
+windows. Cmin is the concentration at the end of each window, read off the
+solve: the first sample of the Cycle-1 window is the pre-infusion zero, which
+PKNCA's `cmin` would return. Weekly AUC is the interval AUC divided by the
+interval length in weeks, as in the Table 1 footnote.
+
+```{r pknca}
+concData <- simPK |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen, window)
+
+doseData <- buildEvents(cohort, ssStart) |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen)
+
+# PKNCA needs a record at the start of each integration window.
+stopifnot(all(c(0, ssStart) %in% concData$time))
+
+intervals <- regimens |>
+  select(regimen, tau) |>
+  tidyr::crossing(start0 = c(0, ssStart)) |>
+  transmute(regimen, start = start0, end = start0 + tau - 1e-3,
+            cmax = TRUE, auclast = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(select(concData, -window), Cc ~ time | regimen + id,
+                             concu = "ug/mL", timeu = "day")
+dose_obj <- PKNCA::PKNCAdose(doseData, amt ~ time | regimen + id, doseu = "mg")
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = as.data.frame(intervals)))
+
+geoMean <- function(x) exp(mean(log(x[x > 0 & is.finite(x)])))
+
+perSubject <- as.data.frame(ncaRes) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  mutate(window = ifelse(start == 0, "Cycle 1", "Steady state")) |>
+  select(id, regimen, window, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(
+    simPK |>
+      group_by(id, window) |>
+      slice_max(time, n = 1) |>
+      ungroup() |>
+      select(id, window, cmin = Cc, tau),
+    by = c("id", "window")
+  ) |>
+  mutate(auc_week = auclast / (tau / 7))
+
+simTable <- perSubject |>
+  group_by(regimen, window) |>
+  summarise(across(c(cmax, cmin, auc_week), geoMean), .groups = "drop")
+stopifnot(!anyNA(simTable))
+```
+
+```{r table1_compare}
+published <- tibble::tribble(
+  ~regimen,       ~window,        ~cmax, ~cmin, ~auc_week,
+  "1200 mg q3w",  "Cycle 1",        403,    85,  1048,
+  "1200 mg q3w",  "Steady state",   610,   194,  2115,
+  "840 mg q2w",   "Cycle 1",        281,    74,   860,
+  "840 mg q2w",   "Steady state",   517,   226,  2188,
+  "1680 mg q4w",  "Cycle 1",        563,    97,  1288,
+  "1680 mg q4w",  "Steady state",   759,   182,  2217,
+  "20 mg/kg q3w", "Cycle 1",        501,   107,  1305,
+  "20 mg/kg q3w", "Steady state",   753,   238,  2596
+) |>
+  pivot_longer(c(cmax, cmin, auc_week), names_to = "PPTESTCD", values_to = "PPORRES")
+
+simulatedLong <- simTable |>
+  pivot_longer(c(cmax, cmin, auc_week), names_to = "PPTESTCD", values_to = "PPORRES")
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = simulatedLong,
+  reference = published,
+  by = c("regimen", "window"),
+  units = c(cmax = "ug/mL", cmin = "ug/mL", auc_week = "ug*day/mL"),
+  tolerance_pct = 20
+) |>
+  dplyr::rename("Regimen" = regimen, "Window" = window) |>
+  knitr::kable(caption = paste(
+    "Simulated geometric means versus Morrissey 2019 Table 1.",
+    "* differs from the published value by more than 20%."
+  ))
+```
+
+```{r table1_assert}
+pct <- published |>
+  dplyr::rename(reference = PPORRES) |>
+  inner_join(dplyr::rename(simulatedLong, simulated = PPORRES),
+             by = c("regimen", "window", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (simulated - reference) / reference)
+stopifnot(
+  nrow(pct) == 24,
+  # A mis-transcribed clearance, volume or covariate exponent in the PK layer
+  # moves every row by tens of percent; Monte Carlo error on a geometric mean
+  # of 200 subjects is a few percent.
+  abs(median(pct$pct_diff)) < 5,
+  quantile(abs(pct$pct_diff), 0.9) < 10
+)
+```
+
+The fixed Stroh 2017 layer of `Chan_2025_atezolizumab` reproduces all 24
+geometric means of Table 1, which confirms both that the PK layer is the model
+Morrissey 2019 used and that the virtual-patient specification above matches
+the paper's. The paper's conclusions follow directly: at steady state the
+weekly AUC of 840 mg q2w and 1680 mg q4w is within a few percent of 1200 mg
+q3w, Cmin of every regimen exceeds the 6 ug/mL target more than tenfold, and
+the 1680 mg q4w Cmax is close to the 20 mg/kg q3w Cmax.
+
+## Exposure by body-weight quartile (Table S3)
+
+The paper repeats the 840 mg q2w and 1680 mg q4w simulations within the four
+body-weight quartiles of the phase I database, with the proportion of females
+set to 80%, 50%, 25% and 10% in successive quartiles. It samples weights from
+a truncated normal distribution whose parameters it does not give; weights are
+drawn uniformly within each quartile here.
+
+```{r tableS3}
+quartiles <- tibble::tibble(
+  quartile = c("[36.5, 63.7)", "[63.7, 77.0)", "[77.0, 90.9)", "[90.9, 168.0]"),
+  lo = c(36.5, 63.7, 77.0, 90.9), hi = c(63.7, 77.0, 90.9, 168.0),
+  pfem = c(0.80, 0.50, 0.25, 0.10)
+)
+rxode2::rxSetSeed(20191)
+nQ <- 200
+cohortQ <- tidyr::crossing(
+  tibble::tibble(regimen = c("840 mg q2w", "1680 mg q4w"), tau = c(14, 28), flat = c(840, 1680)),
+  quartiles
+) |>
+  tidyr::uncount(nQ, .id = "k") |>
+  mutate(
+    id = row_number(),
+    WT = stats::runif(n(), lo, hi),
+    SEXF = as.integer(stats::runif(n()) < pfem),
+    ALB = 40, TUMSZ = 63, ADA_POS = 0L, HGB = 123, amt = flat
+  )
+simQ <- rxode2::rxSolve(popPK, buildEvents(cohortQ, ssStart),
+                        returnType = "data.frame", keep = c("regimen", "tau")) |>
+  mutate(window = ifelse(time < ssStart - 1, "Cycle 1", "Steady state")) |>
+  left_join(select(cohortQ, id, quartile), by = "id")
+
+simS3 <- simQ |>
+  group_by(id, regimen, quartile, window) |>
+  summarise(cmax = max(Cc), cmin = Cc[which.max(time)], .groups = "drop") |>
+  mutate(metric = ifelse(regimen == "840 mg q2w", "cmin", "cmax"),
+         value = ifelse(metric == "cmin", cmin, cmax)) |>
+  group_by(regimen, metric, window, quartile) |>
+  summarise(simulated = geoMean(value), .groups = "drop")
+
+publishedS3 <- tibble::tribble(
+  ~regimen,      ~window,        ~quartile,       ~published,
+  "840 mg q2w",  "Cycle 1",      "[36.5, 63.7)",   93,
+  "840 mg q2w",  "Cycle 1",      "[63.7, 77.0)",   77,
+  "840 mg q2w",  "Cycle 1",      "[77.0, 90.9)",   67,
+  "840 mg q2w",  "Cycle 1",      "[90.9, 168.0]",  58,
+  "840 mg q2w",  "Steady state", "[36.5, 63.7)",  299,
+  "840 mg q2w",  "Steady state", "[63.7, 77.0)",  241,
+  "840 mg q2w",  "Steady state", "[77.0, 90.9)",  197,
+  "840 mg q2w",  "Steady state", "[90.9, 168.0]", 158,
+  "1680 mg q4w", "Cycle 1",      "[36.5, 63.7)",  692,
+  "1680 mg q4w", "Cycle 1",      "[63.7, 77.0)",  573,
+  "1680 mg q4w", "Cycle 1",      "[77.0, 90.9)",  506,
+  "1680 mg q4w", "Cycle 1",      "[90.9, 168.0]", 425,
+  "1680 mg q4w", "Steady state", "[36.5, 63.7)",  950,
+  "1680 mg q4w", "Steady state", "[63.7, 77.0)",  781,
+  "1680 mg q4w", "Steady state", "[77.0, 90.9)",  683,
+  "1680 mg q4w", "Steady state", "[90.9, 168.0]", 562
+)
+
+cmpS3 <- publishedS3 |>
+  inner_join(simS3, by = c("regimen", "window", "quartile")) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+cmpS3 |>
+  mutate(metric = ifelse(metric == "cmin", "Cmin", "Cmax")) |>
+  select(regimen, metric, window, quartile, published, simulated, pct_diff) |>
+  dplyr::rename("Regimen" = regimen, "Metric" = metric, "Window" = window,
+                "Weight quartile (kg)" = quartile, "Table S3 (ug/mL)" = published,
+                "Simulated (ug/mL)" = simulated, "% difference" = pct_diff) |>
+  knitr::kable(digits = 1, caption = "Geometric means by body-weight quartile versus Morrissey 2019 Table S3.")
+
+stopifnot(
+  nrow(cmpS3) == 16,
+  abs(median(cmpS3$pct_diff)) < 5,
+  quantile(abs(cmpS3$pct_diff), 0.9) < 15
+)
+```
+
+The two middle quartiles agree within 3%. The outer quartiles deviate in the
+direction the sampling assumption predicts: a uniform draw over 90.9-168 kg
+puts the mean heaviest-quartile weight near 130 kg, whereas a truncated normal
+fitted to the population crowds those patients against the 90.9 kg bound, so
+the paper's heaviest quartile is lighter on average and its exposures higher
+(the simulation here is 6-17% below Table S3 in that quartile). The lightest quartile shows the mirror
+effect at a smaller size, because that range is narrower.
+
+# Part 2 -- logistic exposure-response models
+
+## How the coefficients were recovered
+
+Morrissey 2019 prints only the Wald P value of each logistic slope. Both
+coefficients of every model were recovered from the grey fitted line of the
+published figure: the line was traced pixel column by pixel column (columns
+crossed by the quartile points, error bars and dashed quartile limits were
+dropped), the axes calibrated from the tick marks, and `logit(p) = b0 + b1 * x`
+fitted on the probability scale.
+
+Two checks use information the tracing did not:
+
+* **Score equation.** A maximum-likelihood logistic fit satisfies
+  `sum(p_i) = number of events` exactly. Because each curve is nearly linear
+  over the narrow exposure distribution, the curve at the median exposure
+  (the middle dashed line of each panel) must reproduce the observed event
+  rate.
+* **Wald P.** With `n` patients, event rate `p` and exposure SD `s`, the Wald
+  statistic is approximately `|b1| * s * sqrt(n * p * (1 - p))`. The SD is
+  approximated from the drawn interquartile range (IQR / 1.349); the
+  heavy right tail visible in the figures (values above 15,000 ug*day/mL are
+  off-scale) makes the true SD larger, so the implied statistic should fall
+  somewhat below the printed one but be of the same order.
+
+```{r er_checks}
+erTab <- tibble::tibble(
+  model = erModels,
+  cov = c("AUC_ATEZO", "CTROUGH", "AUC_ATEZO", "CMAX", "AUC_ATEZO", "CMAX"),
+  figure = c("1a", "1b", "3a", "3c", "3b", "3d"),
+  n = c(1042, 1042, 1228, 1228, 1228, 1228),
+  events = c(164, 164, 209, 209, 298, 298),
+  p_printed = c(0.4195, 0.8805, 0.752, 0.8471, 0.7194, 0.318),
+  # Dashed quartile limits read off each panel (Q1, median, Q3).
+  q1 = c(2500, 57, 2510, 327, 2500, 327),
+  med = c(2836, 72, 2890, 371, 2882, 374),
+  q3 = c(3295, 86, 3346, 438, 3340, 437)
+)
+
+erTab <- erTab |>
+  rowwise() |>
+  mutate(
+    ini = list(rxode2::rxode2(readModelDb(model))$iniDf),
+    b0 = ini$est[ini$name == "logit_ref"],
+    b1 = ini$est[grepl("^e_.*_logit$", ini$name)],
+    div = c(AUC_ATEZO = 1000, CTROUGH = 10, CMAX = 100)[[cov]]
+  ) |>
+  ungroup() |>
+  select(-ini) |>
+  mutate(
+    obs_rate = events / n,
+    pred_at_median = plogis(b0 + b1 * med / div),
+    diff_pp = 100 * (pred_at_median - obs_rate),
+    z_printed = qnorm(1 - p_printed / 2),
+    z_implied = abs(b1) * ((q3 - q1) / 1.349 / div) * sqrt(n * obs_rate * (1 - obs_rate))
+  )
+
+erTab |>
+  transmute(Model = sub("Morrissey_2019_atezolizumab_", "", model),
+            Figure = figure, "Observed rate" = obs_rate,
+            "Curve at median exposure" = pred_at_median,
+            "Difference (points)" = diff_pp,
+            "Wald z printed" = z_printed, "Wald z implied" = z_implied) |>
+  knitr::kable(digits = 3, caption = "Independent checks of the digitised coefficients.")
+
+stopifnot(
+  # A wrong intercept by 0.1 logit moves the rate by about 1.5 points.
+  all(abs(erTab$diff_pp) < 1),
+  # Same order of magnitude as the printed statistic, from below.
+  all(erTab$z_implied / erTab$z_printed > 0.3 & erTab$z_implied / erTab$z_printed < 1.2)
+)
+```
+
+Every curve reproduces its observed event rate to within 0.5 percentage
+points, and the implied Wald statistics are about 0.5-0.9 of the printed ones, as the
+heavy-tailed exposure distribution predicts.
+
+## Replicate Figures 1 and 3
+
+The six models are evaluated with `rxSolve` over the plotted exposure range.
+
+```{r er_curves, fig.height = 6}
+erCurve <- function(model, cov, xmax) {
+  grid <- data.frame(id = 1L, time = seq_len(101) - 1, evid = 0L)
+  grid[[cov]] <- seq(0, xmax, length.out = 101)
+  out <- as.data.frame(rxode2::rxSolve(readModelDb(model), events = grid,
+                                       omega = NA, sigma = NA, keep = cov))
+  pcol <- grep("^prob_", names(out), value = TRUE)
+  data.frame(model = model, x = out[[cov]], p = out[[pcol]])
+}
+xmax <- c(5500, 160, 5500, 1100, 5500, 1100)
+curves <- bind_rows(lapply(seq_along(erModels), function(i)
+  erCurve(erModels[i], erTab$cov[i], xmax[i])))
+
+curves |>
+  left_join(select(erTab, model, figure, cov), by = "model") |>
+  mutate(panel = paste0("Figure ", figure, ": ", sub("Morrissey_2019_atezolizumab_", "", model))) |>
+  ggplot(aes(x, p)) +
+  geom_line(linewidth = 0.9, colour = "grey30") +
+  facet_wrap(~panel, scales = "free_x", ncol = 2) +
+  coord_cartesian(ylim = c(0, 0.5)) +
+  labs(x = "Cycle-1 exposure (AUC ug*day/mL; Cmin, Cmax ug/mL)",
+       y = "Probability of the event",
+       title = "Replicates the fitted lines of Figures 1 and 3 of Morrissey 2019") +
+  theme_bw()
+
+stopifnot(
+  # The rxSolve output reproduces the closed form exactly.
+  all(abs(curves$p - with(left_join(curves, erTab, by = "model"),
+                          plogis(b0 + b1 * x / div))) < 1e-10)
+)
+```
+
+## Predicted probabilities at the regimen exposures
+
+The paper's argument is that a flat ER relationship makes the higher Cycle-1
+Cmax of 1680 mg q4w and the lower Cycle-1 Cmin of 840 mg q2w clinically
+irrelevant. Evaluating the safety models at each regimen's simulated Cycle-1
+geometric-mean Cmax, and the response model at its Cmin, makes that explicit.
+
+```{r er_regimens}
+cyc1 <- simTable |> filter(window == "Cycle 1")
+mod <- function(nm) erTab[erTab$model == paste0("Morrissey_2019_atezolizumab_", nm), ]
+pAt <- function(nm, x) with(mod(nm), plogis(b0 + b1 * x / div))
+cyc1 |>
+  transmute(
+    Regimen = regimen,
+    "Cycle-1 Cmax (ug/mL)" = cmax,
+    "P(grade 3-5 AE)" = pAt("aeg35_cmax", cmax),
+    "P(AESI)" = pAt("aesi_cmax", cmax),
+    "Cycle-1 Cmin (ug/mL)" = cmin,
+    "P(response)" = pAt("orr_ctrough", cmin)
+  ) |>
+  knitr::kable(digits = c(0, 0, 3, 3, 0, 3),
+               caption = "Model-predicted event probabilities at each regimen's Cycle-1 geometric-mean exposure.")
+```
+
+# Part 3 -- TGI-OS model
+
+## Structure
+
+Supplementary Table S2 gives a parametric survival regression whose scale is
+the SD of log(OS), time in days: the log-normal accelerated-failure-time model
+`log(T) = mu + sigma * epsilon`, with `epsilon` standard normal and `mu` linear
+in the covariates. `exp(mu)` is the median survival time and
+`S(t) = 1 - Phi((log(t) - mu) / sigma)`.
+
+The model needs the individual tumor growth rate constant `KG` (1/week) of a
+biexponential SLD model fitted to OAK and IMvigor211 in earlier work
+(references 24 and 25 of the paper). Morrissey 2019 reports neither that
+model's parameters nor the distribution of `KG` or of the other covariates,
+so the published survival distributions (Figures 2, S1 and S2) cannot be
+regenerated. The checks below are structural, and the illustration uses a
+reference patient chosen by the maintainers (albumin 40 g/L, tumor burden
+63 mm, LDH 250 U/L, ALP 100 U/L, ECOG 1, PD-L1 IC0/1).
+
+```{r os_struct}
+osMod <- readModelDb(osModel)
+refPatient <- data.frame(TUMTP_BLADDER = 0L, ECOG_GE1 = 1L, ALB = 40, TUM_SLD = 63,
+                         LDH = 250, PDL1_IC23 = 0L, ALP = 100)
+osIni <- rxode2::rxode2(osMod)$iniDf
+th <- setNames(osIni$est, osIni$name)
+muClosed <- function(d, kg) with(d, th[["ltmed0"]] + th[["e_tumtpbladder_tmed"]] * TUMTP_BLADDER +
+  th[["e_logkg_tmed"]] * log(kg) + th[["e_ecogge1_tmed"]] * ECOG_GE1 + th[["e_alb_tmed"]] * ALB +
+  th[["e_tumsld_tmed"]] * TUM_SLD + th[["e_ldh_tmed"]] * LDH + th[["e_pdl1ic23_tmed"]] * PDL1_IC23 +
+  th[["e_alp_tmed"]] * ALP)
+
+evOS <- refPatient[rep(1, 3 * 61), ] |>
+  mutate(id = rep(1:3, each = 61), KG = rep(c(0.002, 0.01, 0.05), each = 61),
+         time = rep(seq(0, 1800, by = 30), 3), evid = 0L)
+osSim <- as.data.frame(rxode2::rxSolve(osMod, events = evOS, keep = "KG"))
+osSim$closed <- 1 - pnorm((log(osSim$time + 1e-6) - muClosed(refPatient, osSim$KG)) / exp(-0.3191))
+
+stopifnot(
+  abs(th[["sdlogt"]] - exp(-0.3191)) < 1e-12,
+  # rxSolve against its own closed form: pure numerical identity.
+  max(abs(osSim$surv - osSim$closed)) < 1e-8,
+  # The median output is exp(mu), so S(tmed) = 0.5.
+  all(abs(osSim$tmed - exp(muClosed(refPatient, osSim$KG))) < 1e-6)
+)
+```
+
+## Median OS against tumor growth rate
+
+```{r os_kg}
+kgGrid <- 10^seq(-3.5, -0.5, length.out = 61)
+medOS <- tidyr::crossing(TUMTP_BLADDER = c(0L, 1L), KG = kgGrid) |>
+  mutate(ECOG_GE1 = 1L, ALB = 40, TUM_SLD = 63, LDH = 250, PDL1_IC23 = 0L, ALP = 100,
+         id = row_number(), time = 0, evid = 0L)
+medOS$tmed <- as.data.frame(rxode2::rxSolve(osMod, events = medOS))$tmed
+
+ggplot(medOS, aes(KG, tmed, colour = factor(TUMTP_BLADDER, labels = c("NSCLC (OAK)", "UC (IMvigor211)")))) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = c(467, 344), linetype = 2, colour = "grey50") +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Tumor growth rate constant KG (1/week)", y = "Median OS (days)", colour = NULL,
+       title = "Reference-patient median OS against KG",
+       subtitle = "Dashed: observed median OS in OAK (467 d) and IMvigor211 (344 d)") +
+  theme_bw() + theme(legend.position = "bottom")
+
+# Elasticity of median OS to KG is the Table S2 coefficient: doubling KG
+# shortens median OS by a factor 2^-0.6185.
+ratio <- with(medOS, tmed[TUMTP_BLADDER == 0][2] / tmed[TUMTP_BLADDER == 0][1])
+stopifnot(abs(log(ratio) / diff(log(kgGrid[1:2])) - (-0.6185)) < 1e-6)
+```
+
+At the same covariates a UC patient's median OS is `exp(-0.1661) = 0.85` of an
+NSCLC patient's. The observed ratio of medians, 344 / 467 = 0.74, is lower
+because the two cohorts also differ in growth rate and baseline prognostic
+factors.
+
+```{r os_curves}
+osSim |>
+  mutate(KG = paste("KG =", KG, "1/week")) |>
+  ggplot(aes(time, surv, colour = KG)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (day)", y = "Overall survival probability", colour = NULL,
+       title = "Reference NSCLC patient, ECOG 1") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Logistic coefficients are digitised.** Morrissey 2019 prints no
+  coefficients, only the Wald P value of each slope. Both coefficients of each
+  of the six logistic models were recovered from the fitted line of Figures 1
+  and 3 (raster images of about 750 pixels width; one pixel is about 0.005 on
+  the probability scale). The intercepts are tightly constrained (the score
+  check reproduces each observed event rate within 0.5 points); the slopes
+  are tiny and non-significant, and the Cycle-1 Cmin slope of the response
+  model in particular is indistinguishable from zero within the tracing
+  precision. The logit is linear in the untransformed exposure, as the Methods
+  describe ("exposure as a continuous variable") and the straight drawn lines
+  show.
+* **Exposure columns are individual predictions, not observations.** The
+  source derived Cycle-1 AUC (day 0-21), Cmin and Cmax from Bayesian
+  individual parameters estimated on Cycle-1 data with the Stroh 2017 model.
+  Users should supply exposures computed the same way, for instance with
+  `Chan_2025_atezolizumab` (intravenous route).
+* **No residual error or IIV in the ER and OS models.** The sources are a
+  Bernoulli logistic regression and a parametric survival regression. Each
+  logistic model carries a fixed 0.001 additive error on the probability only
+  because rxode2 requires an observation declaration.
+* **OS model covariates.** `KG` must be supplied per subject from a
+  biexponential SLD model that Morrissey 2019 does not report (it cites
+  Claret 2018 for OAK and Bruno 2018 for IMvigor211). LDH and ALP were
+  reported in IU (taken as IU/L, identical to U/L). The tumor-type factor is
+  mapped to `TUMTP_BLADDER`; IMvigor211 enrolled metastatic urothelial
+  carcinoma without a bladder versus upper-tract split. `PDL1_IC23` is the
+  PD-L1 immune-cell IC2/3 tier; the paper does not restate the assay
+  (VENTANA SP142) or the 5% cut-off. Cycle-1 exposure was tested on this
+  model and not retained (P > 0.01), so the model has no exposure term.
+* **OS validation is structural only.** Without the distribution of KG and of
+  the baseline covariates in the two TGI-evaluable cohorts, the predicted OS
+  distributions and hazard ratios of Figures 2, S1 and S2 cannot be
+  regenerated. The reference patient used for illustration is an assumption.
+* **PK layer.** The PK simulations use the Stroh 2017 model as packaged in
+  `Chan_2025_atezolizumab`; Morrissey 2019 does not reprint its parameters,
+  but the reproduction of all 24 values of Table 1 confirms the identity.
+  Infusion duration (60 minutes here) is not stated in the paper and has a
+  negligible effect on Cmax. 200 rather than 500 virtual patients are
+  simulated per regimen. For Table S3 the weights are drawn uniformly within
+  each quartile because the truncated-normal parameters are not given.
+* **Not reproduced.** The external evaluation of the PK model against
+  IMpassion130 (Figure 5) needs patient-level data, and the safety summaries
+  of Tables S4-S7 are descriptive tables, not models.
