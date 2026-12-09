@@ -7503,6 +7503,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Huang_2026_busulfan_efs_bu3.R` (founding example; EFS hazard ratio 1.73 below 54 mg*h/L), `Huang_2026_busulfan_efs_bu4.R` (EFS hazard ratios 2.94 below and 3.22 above the 70-90 mg*h/L window), `Huang_2026_busulfan_nrm_bu3.R` (nonrelapse-mortality hazard ratio 2.48 below 54 mg*h/L, adjusted for age band), `Huang_2026_busulfan_hc_bu3.R` (grade 3-4 hemorrhagic-cystitis hazard ratio 0.38 below 54 mg*h/L).
 - **Notes:** Member of the `AUC_<DRUG>` family with a window qualifier, parallel to `AUC_INDO_COURSE`. Distinct from `AUC_BUSULFAN_FIRST`, the single-dose exposure.
 
+### AUC_TREOSULFAN_COURSE (**canonical for cumulative treosulfan AUC over a conditioning course**)
+- **Description:** Per-subject cumulative treosulfan plasma AUC(0-inf) over the whole three-dose conditioning course, computed as the sum of the administered doses divided by the individual clearance from a population PK model. Not dose-normalised. Supplied as a data column, not computed by the consuming model.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous. Chiesa 2020 enters it as its natural logarithm in a quadratic complementary log-log success model, and per 1,000 mg*h/L (= per g*h/L) in Cox models. Cohort medians 4,521 / 5,204 / 4,590 mg*h/L for 30 / 36 / 42 g/m^2 courses; proposed target 4,800 mg*h/L (range 3,840-6,000).
+- **Source aliases:**
+  - `cumulative AUC(0-inf)` -- Chiesa 2020 Methods ('the sum of all three doses administered divided by the individual clearance estimate'), Table 3 (stated in g*h/L) and Figures 3-4.
+- **Example models:** `Chiesa_2020_treosulfan_success.R` (founding example; probability of transplant success maximal at 4,829 mg*h/L), `Chiesa_2020_treosulfan_mortality.R` (mortality hazard ratio 1.32 per 1,000 mg*h/L, adjusted for an HLA-mismatched donor), `Chiesa_2020_treosulfan_engraftment.R` (low-engraftment hazard ratio 0.61 per 1,000 mg*h/L). Generate it from `Chiesa_2020_treosulfan.R`.
+- **Notes:** Member of the `AUC_<DRUG>` family with a course qualifier, parallel to `AUC_BUSULFAN_COURSE`. A single-dose treosulfan AUC is one third of this value only when all three doses and clearances are equal; do not supply a single-dose value under this name.
+
 ### AUC_LUSP (**canonical for luspatercept steady-state AUC over the 3-week dosing interval**)
 - **Description:** Luspatercept area under the serum concentration-time curve over the 21-day (once every 3 weeks) dosing interval at steady state, used as the exposure driver of landmark exposure-response models. Chen 2021 derives it outside the population PK run as dose / individual CL/F (empirical Bayes estimate), which is exact for the linear one-compartment luspatercept model. Time-fixed per subject in the founding models, which all use the STARTING dose (`AUCss`); the same paper's time-averaged `AUCavg` (cumulative dose / CL/F / treatment days x 21) and event-interval `AUC_TEAE` metrics coincide with it only while a patient is on the starting dose.
 - **Units:** ug*day/mL
@@ -13317,6 +13328,17 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
   - `COHORT8` -- used in `Zhong_2026_abatacept.R` (Zhong 2026 NM-TRAN indicator for ABA2 study Cohort 8/8).
 - **Example models:** `Zhong_2026_abatacept.R` (exponential coefficient -0.0934 on CL and +0.257 on VC; the fully-HLA-matched HSCT cohort exhibits a small CL decrease and a larger VC increase relative to the reference complement).
 - **Notes:** Used together with `HSCT_URD_7OF8` to decompose a three-level "transplant cohort" categorical (non-HSCT-cohort / 7-of-8 / 8-of-8) into two orthogonal binary indicators. The 8-of-8 cohort is the lower-risk HLA-matching configuration. Scope: specific because the reference complement (the union of non-transplant disease cohorts pooled in the source analysis) is paper-defined.
+
+### HSCT_HLA_MISMATCH (**canonical for HLA-mismatched haematopoietic stem cell donor**)
+- **Description:** 1 = the allogeneic haematopoietic stem cell graft came from an HLA-mismatched donor, related or unrelated; 0 = an HLA-matched donor (matched sibling, matched family or matched unrelated). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (HLA-matched donor)
+- **Source aliases:**
+  - `Donor - MMFD/MMUD` -- Chiesa 2020 Table 3 (mismatched family donor or mismatched unrelated donor); mismatch defined as fewer than 9 of 10 HLA alleles identical (Supplementary Methods 1.1).
+- **Example models:** `Chiesa_2020_treosulfan_mortality.R` (founding example; multivariable Cox mortality hazard ratio 3.35).
+- **Notes:** The matching threshold differs between centres and eras (8/8, 9/10, 10/10, 10/12 alleles), so record the definition in each model's `covariateData` notes. Pools related and unrelated mismatched donors; distinct from `HSCT_URD_7OF8` / `HSCT_URD_8OF8`, which identify unrelated-donor cohorts by allele count inside one pooled study and use a paper-defined complement as reference. Distinct from the donor-recipient sex mismatch that `SEXF_DONOR` with `SEXF` can derive.
 
 ### DIS_PSORIASIS (**canonical for plaque psoriasis disease-state indicator**)
 - **Description:** 1 = plaque psoriasis patient, 0 = non-psoriasis subject (e.g., atopic dermatitis, ulcerative colitis, or healthy volunteer). Time-fixed per subject.

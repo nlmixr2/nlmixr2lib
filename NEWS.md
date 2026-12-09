@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ballard 2020 NaV1.7-inhibitor olfaction PK/PD ([doi:10.1007/s11095-020-02914-9](https://doi.org/10.1007/s11095-020-02914-9)) -- anesthetized rhesus macaques (pooled cross-compound IVIVC and effect-compartment models of fMRI olfaction inhibition).
+- Add Chiesa 2020 treosulfan PK and cumulative-AUC exposure-response (transplant success, mortality, engraftment) models ([doi:10.1002/cpt.1715](https://doi.org/10.1002/cpt.1715)) -- children receiving treosulfan-fludarabine conditioning for allogeneic HSCT.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -11040,12 +11040,20 @@ navbar:
         href: articles/Baverel_2019_tremelimumab.html
       - text: "Tremelimumab (Hwang 2022)"
         href: articles/Hwang_2022_tremelimumab.html
+      - text: "Treosulfan (Chiesa 2020)"
+        href: articles/Chiesa_2020_treosulfan.html
       - text: "Treosulfan (Danielak 2017)"
         href: articles/Danielak_2017_treosulfan.html
       - text: "Treosulfan (vanderStoep 2019)"
         href: articles/vanderStoep_2019_treosulfan.html
+      - text: "Treosulfan engraftment (Chiesa 2020)"
+        href: articles/Chiesa_2020_treosulfan.html
+      - text: "Treosulfan mortality (Chiesa 2020)"
+        href: articles/Chiesa_2020_treosulfan.html
       - text: "Treosulfan rat (Danielak 2020)"
         href: articles/Danielak_2020_treosulfan_rat.html
+      - text: "Treosulfan success (Chiesa 2020)"
+        href: articles/Chiesa_2020_treosulfan.html
       - text: "Treprostinil (Wu 2022)"
         href: articles/Wu_2022_treprostinil.html
       - text: "Triapine (Lee 2026)"
@@ -12645,6 +12653,7 @@ articles:
   - articles/Chi_2018_propofol
   - articles/Chiang_2024_ondansetron
   - articles/Chien_2022_imatinib
+  - articles/Chiesa_2020_treosulfan
   - articles/Chigutsa_2011_rifampicin
   - articles/Chigutsa_2012_ofloxacin
   - articles/Chigutsa_2021_bamlanivimab_etesevimab

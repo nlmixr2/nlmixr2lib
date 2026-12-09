@@ -3828,19 +3828,12 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Qin_2025_ropeginterferon_chr_week24.R` (founding example; LINEAR logistic regression on the weeks 0-24 average ropeginterferon alfa-2b concentration, a significant relationship), `Qin_2025_ropeginterferon_chr_week52.R` (the week-52 sibling, fitted with an EMAX logistic form because the relationship had gone flat by that landmark).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **The component thresholds are NOT part of the name and must be recorded per model**, because response criteria differ by disease and by protocol; in the founding paper complete hematologic response means hematocrit < 45% without phlebotomy in the previous 3 months AND white blood cell count < 10 x 10^9/L AND platelet count <= 400 x 10^9/L. Because the endpoint is a composite of three thresholds, it saturates earlier than any single count does, which is why the founding paper's week-52 model needed a saturable form; a user comparing landmarks should expect the exposure slope to flatten with time. Distinct from the continuous hematologic PD states a semi-mechanistic turnover model carries: this is a threshold-crossing probability with no time dimension, and the same paper's `Qin_2025_ropeginterferon_hct` / `_plt` / `_wbc` models describe the underlying counts themselves.
 
-### prob_mmr (**canonical major-molecular-response probability output**)
+### prob_hsct_success (**canonical haematopoietic-stem-cell-transplant success probability output**)
 - **Type:** compartment
-- **Role:** Probability (0..1) that a patient with chronic myeloid leukaemia achieves a MAJOR MOLECULAR RESPONSE (BCR-ABL1 transcripts <= 0.1% on the International Scale) at any time on treatment (cumulative response), in a static landmark exposure-efficacy logistic model.
-- **Source aliases:** `MMR`, `cumulative MMR`, `major molecular response`.
-- **Example models:** `Garrett_2023_bosutinib_mmr.R` (founding example; binomial logistic regression on the natural log of the predicted bosutinib trough prior to the initial response, `logit = -4.5 + 1.3 * log(CTROUGH)`, n = 573).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE (best-ever) response, not a response at a fixed visit such as "MMR at 12 months"; a landmark-visit endpoint is a different event rate and should carry the visit in its name. Deeper molecular responses (MR4, MR4.5) are separate endpoints. Distinct from `prob_ccyr` (cytogenetic, a shallower response) and `prob_chr` (haematologic).
-
-### prob_ccyr (**canonical complete-cytogenetic-response probability output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient with Philadelphia chromosome-positive chronic myeloid leukaemia achieves a COMPLETE CYTOGENETIC RESPONSE (no Ph-positive metaphases) at any time on treatment (cumulative response), in a static landmark exposure-efficacy logistic model.
-- **Source aliases:** `CCyR`, `cumulative CCyR`, `complete cytogenetic response`.
-- **Example models:** `Garrett_2023_bosutinib_ccyr.R` (founding example; binomial logistic regression on the natural log of the predicted bosutinib average concentration up to the initial response, `logit = -10.5 + 2.7 * log(CAV)`, Ph-positive patients only, n = 554).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE (best-ever) response, as for `prob_mmr`; a response at a fixed visit is a different endpoint. Defined only for Ph-positive patients, so the analysis population is narrower than that of `prob_mmr` from the same trials.
+- **Role:** Probability (0..1) that a child conditioned for allogeneic haematopoietic stem cell transplantation is alive at last follow-up WITH myeloid (CD15+) donor engraftment above 20%, in a static exposure-response model on the cumulative conditioning-drug exposure.
+- **Source aliases:** `P(Success)`, `probability of success`.
+- **Example models:** `Chiesa_2020_treosulfan_success.R` (founding example; quadratic complementary log-log model on log cumulative treosulfan AUC, maximal 82% at 4,829 mg*h/L).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A COMPOSITE of survival and engraftment, so it is non-monotone in exposure: low exposure risks graft failure and high exposure risks death, which is why the founding model is quadratic. **The engraftment threshold and lineage are NOT part of the name** and must be recorded per model. Distinct from overall survival and from engraftment alone, which the founding paper models separately as Cox relative hazards.
 
 ### prob_alt_increase (**canonical alanine-aminotransferase-increase probability output**)
 - **Type:** compartment
