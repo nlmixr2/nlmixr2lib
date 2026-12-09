@@ -305,6 +305,13 @@ sim <- rxode2::rxSolve(
   useLinCmt   = FALSE,
   returnType  = "data.frame"
 )
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$uox))
+)
 
 stopifnot(dplyr::n_distinct(sim$id) == n_per_arm * nrow(arms))
 ```
@@ -485,7 +492,7 @@ treatment grouping so results can be compared per arm.
 
 ```{r pknca}
 sim_nca <- sim |>
-  filter(!is.na(Cc), time >= t_last) |>
+  filter(time >= t_last) |>
   mutate(time_ss = time - t_last) |>
   select(id, arm, time_ss, Cc)
 

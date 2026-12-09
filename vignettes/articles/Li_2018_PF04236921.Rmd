@@ -174,6 +174,13 @@ events <- bind_rows(
 ```{r simulate}
 sim <- rxode2::rxSolve(mod_typ, events = events, keep = c("cohort"))
 sim_df <- as.data.frame(sim)
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_df$Cc)),
+  all(is.finite(sim_df$CRP_pred))
+)
 ```
 
 # Replicate published figures
@@ -228,7 +235,7 @@ intervals and are not directly comparable to a single-dose NCA.
 
 ```{r pknca}
 sim_nca <- sim_df |>
-  dplyr::filter(time > 0, !is.na(Cc), Cc > 0,
+  dplyr::filter(time > 0, Cc > 0,
                 cohort %in% c("HV-IV (700 mg single IV)",
                               "HV-SC (200 mg single SC)")) |>
   dplyr::distinct(id, time, .keep_all = TRUE) |>

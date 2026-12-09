@@ -172,6 +172,13 @@ ev_help <- build_events(cohort)
 rxode2::rxSetSeed(2020)
 sim_help <- rxSolve(mod_pkpd, ev_help, keep = "treatment", returnType = "data.frame") |>
   mutate(time_d = time / 24)
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_help$Cc)),
+  all(is.finite(sim_help$chmwk))
+)
 ```
 
 ## Concentration and cHMWK profiles (Figure 1)
@@ -202,7 +209,6 @@ interval that ends with the last dose (day 168).
 
 ```{r nca}
 conc_nca <- sim_help |>
-  filter(!is.na(Cc)) |>
   select(id, treatment, time_d, Cc)
 intervals <- regimens |>
   transmute(treatment, start = 168 - tau_d, end = 168,
@@ -304,6 +310,8 @@ recovery <- regimens |>
       as.data.frame() |>
       mutate(WT = 70, DIS_HEALTHY = 0L)
     s <- rxSolve(tv_pkpd, ev, returnType = "data.frame")
+    # Simulated columns used below are finite.
+    stopifnot(all(is.finite(s$chmwk)))
     r0 <- s$chmwk[s$time == 0][1]
     after <- s[s$time >= 168 * 24, ]
     tibble::tibble(
@@ -356,6 +364,8 @@ rate_out <- rxSolve(tv_rate, rate_in, keep = "treatment", returnType = "data.fra
   select(treatment, month = time, attack_rate) |>
   mutate(published = c(0.583, 0.105, 0.473, 0.0673, 0.411, 0.0499),
          pct_diff = 100 * (attack_rate / published - 1))
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(rate_out$attack_rate)))
 knitr::kable(rate_out, digits = 4)
 stopifnot(all(abs(rate_out$pct_diff) < 1))
 ```
@@ -383,6 +393,8 @@ monthly_cav <- regimens |>
       as.data.frame() |>
       mutate(WT = 70, DIS_HEALTHY = 0L)
     s <- rxSolve(tv_pkpd, ev, returnType = "data.frame")
+    # Simulated columns used below are finite.
+    stopifnot(all(is.finite(s$Cc)))
     s$month <- pmin(floor(s$time / (28 * 24)) + 1, 6)
     s |>
       group_by(month) |>
@@ -400,6 +412,8 @@ rate_tv <- bind_rows(
   mutate(id = as.integer(factor(paste(treatment, exposure))), time = month, HAERATE_BL = 3) |>
   arrange(id, time)
 rate_tv_out <- rxSolve(tv_rate, rate_tv, keep = c("treatment", "exposure"), returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(rate_tv_out$attack_rate)))
 ggplot(rate_tv_out, aes(time, attack_rate, colour = treatment, linetype = exposure)) +
   geom_line() + geom_point() +
   labs(x = "Month", y = "Attacks per month", colour = NULL, linetype = NULL)
@@ -428,6 +442,8 @@ stopifnot(all(abs(round(cox$hr, 2) - cox$published_hr) < 0.011))
 free_in <- tibble::tibble(id = 1L, time = seq(0, 1900, by = 10)) |>
   mutate(AUC_LANADELUMAB_EVT = time)
 free_out <- rxSolve(mod_free, free_in, returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(free_out$hae_attackfree_days)))
 ggplot(free_out, aes(AUC_LANADELUMAB_EVT, hae_attackfree_days)) +
   geom_line() +
   labs(x = "AUC0-HAE (ug*day/mL)", y = "Attack-free days")
@@ -459,6 +475,8 @@ auc_grid <- tibble::tibble(id = 1L, time = seq(0, 2100, by = 25)) |>
   mutate(AUC_LANADELUMAB_SS = time)
 cm_curves <- bind_rows(lapply(names(mod_cm), function(nm) {
   out <- rxSolve(mod_cm[[nm]], auc_grid, returnType = "data.frame")
+  # Simulated columns used below are finite.
+  stopifnot(all(is.finite(out[[paste0("prob_conmed_", nm)]])))
   tibble::tibble(medication = nm, auc = out$AUC_LANADELUMAB_SS,
                  p = out[[paste0("prob_conmed_", nm)]])
 }))
@@ -482,6 +500,7 @@ cm_check <- observed |>
   mutate(predicted_users = {
     out <- rxSolve(mod_cm[[medication]], tibble::tibble(id = 1L, time = q_auc, AUC_LANADELUMAB_SS = q_auc),
                    returnType = "data.frame")
+    stopifnot(all(is.finite(out[[paste0("prob_conmed_", medication)]])))
     53 * sum(out[[paste0("prob_conmed_", medication)]])
   }) |>
   ungroup()

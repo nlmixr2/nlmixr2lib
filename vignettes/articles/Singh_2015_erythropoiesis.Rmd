@@ -108,6 +108,19 @@ solve_arm <- function(amt, vc, tmax = 240, by = 0.25) {
     add.sampling(seq(0, tmax, by = by))
   s <- rxSolve(mod, ev, params = pars, atol = 1e-10, rtol = 1e-10,
                returnType = "data.frame")
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(s$Cc)),
+    all(is.finite(s$hif1)),
+    all(is.finite(s$epo_mrna)),
+    all(is.finite(s$epo_plasma)),
+    all(is.finite(s$retic)),
+    all(is.finite(s$RBC)),
+    all(is.finite(s$HGB)),
+    all(is.finite(s$PHD2ratio))
+  )
   s
 }
 
@@ -192,7 +205,6 @@ grouping variable is the dose arm.
 
 ```{r pknca}
 conc <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
   select(dose, time, Cc)
 # Defensive time-zero rows (one per arm) so AUC starts at t = 0.
 conc <- bind_rows(

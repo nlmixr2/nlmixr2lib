@@ -119,6 +119,13 @@ ev_typ <- dplyr::bind_rows(lapply(seq_along(doses_fig5), function(i) {
 }))
 sim_typ <- rxode2::rxSolve(mod_h_typ, events = ev_typ, returnType = "data.frame") |>
   dplyr::mutate(dose = doses_fig5[id])
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_typ$Cc)),
+  all(is.finite(sim_typ$phospho_met))
+)
 
 ss_typ <- sim_typ |>
   dplyr::filter(time >= 552, time <= 576) |>
@@ -175,6 +182,11 @@ met_auc <- function(day) {
   t0 <- 24 * (day - 1)
   ev <- make_regimen(1400, day, seq(t0, t0 + 24, by = 0.5))
   s <- rxode2::rxSolve(mod_h_typ, events = ev, returnType = "data.frame")
+  # Simulated columns used below are finite.
+  stopifnot(
+    all(is.finite(s$Cc)),
+    all(is.finite(s$Cc_msc2571109a))
+  )
   c(day = day, parent = auc_trap(s$time, s$Cc),
     metabolite = auc_trap(s$time, s$Cc_msc2571109a))
 }
@@ -252,6 +264,11 @@ ev_vpc <- dplyr::bind_rows(lapply(seq_along(doses_fig5), function(i) {
 }))
 sim_vpc <- rxode2::rxSolve(mod_h, events = ev_vpc, returnType = "data.frame") |>
   dplyr::mutate(dose = doses_fig5[(id - 1) %/% n_per_arm + 1])
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_vpc$Cc)),
+  all(is.finite(sim_vpc$phospho_met))
+)
 
 vpc_sum <- sim_vpc |>
   dplyr::group_by(dose, time) |>
@@ -296,7 +313,12 @@ unbound fractions (1.6% human, 2.9% mouse) reproduces it.
 ```{r fig5-diagnostic}
 fig5a_read <- c(`250` = 1.7, `500` = 1.0, `700` = 0.8, `1000` = 0.7)
 diag_mod <- mod_h_typ |> rxode2::ini(lic50 = log(0.16))
-sim_diag <- rxode2::rxSolve(diag_mod, events = ev_typ, returnType = "data.frame") |>
+sim_diag <- rxode2::rxSolve(diag_mod, events = ev_typ, returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_diag$phospho_met))
+)
+sim_diag <- sim_diag |>
   dplyr::mutate(dose = doses_fig5[id]) |>
   dplyr::filter(time >= 552, time <= 576) |>
   dplyr::group_by(dose) |>
@@ -348,7 +370,7 @@ the first-in-human trial publication (Falchook 2020).
 
 ```{r pknca}
 conc_ss <- sim_vpc |>
-  dplyr::filter(dose == 500, time >= 552, time <= 576, !is.na(Cc)) |>
+  dplyr::filter(dose == 500, time >= 552, time <= 576) |>
   dplyr::mutate(treatment = "500 mg QD tablet") |>
   dplyr::select(id, time, Cc, treatment)
 dose_ss <- ev_vpc |>
@@ -397,6 +419,10 @@ ev_mouse <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
 }))
 sim_mouse <- rxode2::rxSolve(mod_m, events = ev_mouse, returnType = "data.frame") |>
   dplyr::mutate(dose = arms$dose[id])
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_mouse$tumor_vol))
+)
 ```
 
 ## Tumour static concentration and the human target range
@@ -447,7 +473,12 @@ stopifnot(
 
 ```{r stasis}
 ev_77 <- make_mouse(77, 15, 16, 1)
-tv_77 <- rxode2::rxSolve(mod_m, events = ev_77, returnType = "data.frame") |>
+sim_77 <- rxode2::rxSolve(mod_m, events = ev_77, returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_77$tumor_vol))
+)
+tv_77 <- sim_77 |>
   dplyr::filter(time == 16 * 24) |>
   dplyr::pull(tumor_vol)
 tv_77

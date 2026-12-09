@@ -154,6 +154,13 @@ sim_one <- function(sub, seed_offset = 0L) {
   set.seed(2020L + sub$id + seed_offset)
   out <- rxode2::rxSolve(mod, ev_df, returnType = "data.frame",
                          keep = c("regimen", "dose_mg"))
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(out$Cc)),
+    all(is.finite(out$effect))
+  )
   out$id <- sub$id
   out
 }
@@ -215,6 +222,11 @@ typ_events <- typ_template |>
 
 sim_typ <- rxode2::rxSolve(mod_typ, typ_events, returnType = "data.frame") |>
   dplyr::left_join(typ_template, by = "id")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_typ$Cc)),
+  all(is.finite(sim_typ$effect))
+)
 ```
 
 # Replicate published figures
@@ -226,7 +238,6 @@ sim_typ <- rxode2::rxSolve(mod_typ, typ_events, returnType = "data.frame") |>
 # 200 mg q2w and 150 mg q2w). Black line: typical-value. Ribbon: simulated
 # 5th/95th percentiles across the virtual cohort.
 summary_anc <- sim |>
-  dplyr::filter(!is.na(effect)) |>
   dplyr::group_by(time, regimen) |>
   dplyr::summarise(
     P5  = quantile(effect, 0.05),
@@ -235,7 +246,7 @@ summary_anc <- sim |>
     .groups = "drop"
   )
 
-typ_anc <- sim_typ |> dplyr::filter(!is.na(effect))
+typ_anc <- sim_typ
 
 ggplot() +
   geom_ribbon(data = summary_anc, aes(time, ymin = P5, ymax = P95, fill = regimen), alpha = 0.2) +
@@ -252,7 +263,7 @@ ggplot() +
 ## Sarilumab concentration — typical-value companion
 
 ```{r figure-cc}
-typ_pk <- sim_typ |> dplyr::filter(!is.na(Cc))
+typ_pk <- sim_typ
 ggplot(typ_pk, aes(time, Cc, color = regimen)) +
   geom_line(linewidth = 0.8) +
   labs(
@@ -282,7 +293,11 @@ ev_placebo <- as.data.frame(rxode2::et(seq(0, 56, by = 1), cmt = "effect"))
 ev_placebo$dvid <- obs_dvid(ev_placebo)
 ev_placebo$WT <- 71; ev_placebo$SMOKE <- 0; ev_placebo$PRICORT <- 0
 baseline_sim <- rxode2::rxSolve(mod_typ, ev_placebo, returnType = "data.frame")
-range(baseline_sim$effect, na.rm = TRUE)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(baseline_sim$effect))
+)
+range(baseline_sim$effect)
 ```
 
 ## Dose-response at steady state
@@ -319,10 +334,14 @@ ev_single <- as.data.frame(rxode2::et(amt = 200, cmt = "depot") |>
 ev_single$dvid <- obs_dvid(ev_single)
 ev_single$WT <- 71; ev_single$SMOKE <- 0; ev_single$PRICORT <- 0
 recovery_sim <- rxode2::rxSolve(mod_typ, ev_single, returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(recovery_sim$effect))
+)
 
 # Time at which ANC is back within 2% of baseline
 within_baseline <- recovery_sim |>
-  dplyr::filter(!is.na(effect), time > 5) |>
+  dplyr::filter(time > 5) |>
   dplyr::filter(abs(effect - 5.38) / 5.38 <= 0.02) |>
   dplyr::slice(1)
 within_baseline
@@ -340,7 +359,6 @@ of the non-linear Michaelis–Menten pathway.
 # endpoints requested at the same time point we get duplicated (id, time)
 # rows with identical Cc values. Collapse before handing to PKNCA.
 sim_pk <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, regimen) |>
   dplyr::distinct(id, time, regimen, .keep_all = TRUE)
 
