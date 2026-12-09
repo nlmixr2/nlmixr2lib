@@ -1,0 +1,440 @@
+---
+title: "Midazolam (Kvitne 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midazolam (Kvitne 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kvitne_2023_midazolam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kvitne_2023_midazolam"))$description`
+* Article: <https://doi.org/10.1007/s40262-023-01257-z> (open access; PMC10338616)
+* Structural model and Pmetrics code: <https://doi.org/10.1111/cts.13142>
+  (Kvitne 2022, Supplementary Material 2)
+
+Kvitne 2023 measured midazolam absolute bioavailability and clearance four
+times over eight weeks in healthy adults. The pharmacokinetic model is the
+catenary three-compartment model that the same group developed in patients
+with obesity before and after weight loss (Kvitne 2022). It was refitted with
+Pmetrics NPAG to the healthy-volunteer data, using the 2022 model as a Bayesian
+prior, and Supplementary Table S3 of Kvitne 2023 reports the final parameter
+distribution. The 2023 paper describes the structure only in words ("a catenary
+three-compartment model with absorption lag-time and first-order elimination
+from the central compartment ... parameterized to determine individual absolute
+bioavailability"). The differential equations, the bioavailability and lag
+statements and the assay-error polynomial come from the Pmetrics model code in
+Supplementary Material 2 of Kvitne 2022.
+
+# Population
+
+38 healthy adults were enrolled at Oslo University Hospital, Rikshospitalet,
+between June and October 2021. The model was fitted to all 38: 1737 midazolam
+concentrations in 134 six-hour profiles. Five heterozygous CYP3A5*1 carriers
+were studied at week 0 only and then excluded. Of the 33 who continued, 31
+completed all four visits (weeks 0, 2, 4 and 8). Table 1 of Kvitne 2023
+describes those 33: 26 female and 7 male; age 28 +/- 8 years; body weight
+69 +/- 9 kg; BMI 23 +/- 2.5 kg/m^2 (eligibility BMI < 30); 32 Caucasian;
+31 CYP3A4\*1/\*1 and 2 CYP3A4\*1/\*22. At each visit, subjects who had fasted
+for at least 2 h received 1.5 mg oral midazolam syrup at 0 h and 1.0 mg
+intravenous midazolam at 2 h. Plasma was sampled at 0, 0.25, 0.5, 1, 1.5, 2,
+2.25, 2.5, 3, 3.5, 4, 5 and 6 h.
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Kvitne_2023_midazolam")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment that points to its source. The
+table below collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | log(1.9) 1/h | Kvitne 2023 Supplementary Table S3 (mean 1.9 +/- 1.9) |
+| `lkel` (K20) | log(0.75) 1/h | Table S3 (0.75 +/- 0.41) |
+| `lvc` (V1) | log(43.1) L | Table S3 (43.1 +/- 14.2) |
+| `lk12` (K23) | log(1.7) 1/h | Table S3 (1.7 +/- 1.2) |
+| `lk21` (K32) | log(18.5) 1/h | Table S3 (18.5 +/- 11.2) |
+| `lk_p1_p2` (K34) | log(23.6) 1/h | Table S3 (23.6 +/- 12.4) |
+| `lk_p2_p1` (K43) | log(1.8) 1/h | Table S3 (1.8 +/- 1.7) |
+| `ltlag` (Tlag) | log(0.093) h | Table S3 (0.093 +/- 0.072) |
+| `logitfdepot` (FA) | logit(0.50) = 0 | Table S3 (0.50 +/- 0.18) |
+| `etalka` ... `etaltlag` | log(1 + CV^2) | Table S3 SD / mean, log-normal approximation |
+| `etalogitfdepot` | 0.677942 | Table S3 FA SD 0.18, logit-normal moment match |
+| `addSd`, `propSd` | 0.4445597 ug/L, 0.01925945 | Kvitne 2022 Supplementary Material 2, `#Err` polynomial C0, C1 |
+| `d/dt(depot)` ... `d/dt(peripheral2)` | n/a | Kvitne 2022 Supplementary Material 2, `#Dif` XP(1)-XP(4); Supplementary Figure S1 |
+| `f(depot)`, `alag(depot)` | n/a | Kvitne 2022 Supplementary Material 2, `#F` and `#LAG` |
+| `Cc = 1000 * central / vc` | n/a | `#Out` Y(1) = X(2)/V2, mg/L reported as ug/L |
+| Clearance = (F x 1.5 mg + 1.0 mg) / AUC0-inf | n/a | Kvitne 2023 Eq. 1 |
+
+The paper numbers its compartments gut = 1, central = 2, peripheral = 3 and
+deep peripheral = 4. In the canonical numbering the gut becomes `depot`, so K23
+and K32 become `k12` and `k21`. K34 and K43 link `peripheral1` and
+`peripheral2`, a pair that no compartment in the standard mammillary
+naming covers, and become `k_p1_p2` and `k_p2_p1`.
+
+# Typical-value profile of the study design
+
+```{r typical}
+mod <- readModelDb("Kvitne_2023_midazolam")
+mod_typ <- rxode2::zeroRe(mod)
+
+# No observation at exactly 2 h: rxode2 orders a same-time dose before an
+# observation, so a 2 h record would be post-IV and would be counted as the
+# oral Cmax of the 0-2 h interval.
+obs_grid <- sort(unique(c(seq(0, 1.99, by = 0.01), seq(2.01, 48, by = 0.05))))
+ev_typ <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = 1.5, cmt = "depot"),
+  data.frame(id = 1L, time = 2, evid = 1L, amt = 1.0, cmt = "central"),
+  data.frame(id = 1L, time = obs_grid, evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, returnType = "data.frame")
+# A one-subject solve returns no id column.
+sim_typ$id <- 1L
+stopifnot(all(is.finite(sim_typ$Cc)))
+
+ggplot(dplyr::filter(sim_typ, time <= 6), aes(time, Cc)) +
+  geom_line() +
+  geom_vline(xintercept = 2, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time after oral dose (h)", y = "Midazolam Cc (ug/L)",
+    title = "Typical-value profile: 1.5 mg oral at 0 h, 1.0 mg IV at 2 h",
+    caption = "Dashed line: intravenous dose. Six-hour window of Kvitne 2023."
+  )
+```
+
+# Clearance identity (Kvitne 2023 Eq. 1)
+
+The paper derived clearance from the model-predicted AUC0-inf of the combined
+oral + intravenous profile, CL = (F x 1.5 mg + 1.0 mg) / AUC0-inf. For a linear
+model with elimination only from the central compartment, this equals `kel * vc`
+exactly. Here PKNCA computes AUC0-inf on the typical-value profile and the
+identity is checked. Both sides use the same parameters, so the tolerance only
+has to absorb numerical error: the log-trapezoid on a 0.05 h grid and the
+extrapolation past 48 h.
+
+```{r eq1}
+conc_typ <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "typical value") |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+dose_typ <- ev_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "typical value") |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(2, Inf),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE)
+)
+
+# PKNCA also reports helper parameters (e.g. a tmax for the 0-Inf interval,
+# used to start the lambda-z search); keep only the parameters requested per
+# interval so that each code appears once per subject.
+nca_keep <- function(res) {
+  as.data.frame(res) |>
+    dplyr::filter(
+      (end == 2 & PPTESTCD %in% c("cmax", "tmax")) |
+        (is.infinite(end) & PPTESTCD == "aucinf.obs")
+    )
+}
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id),
+  intervals = intervals
+))
+res_typ <- nca_keep(nca_typ)
+auc_typ <- res_typ$PPORRES[res_typ$PPTESTCD == "aucinf.obs"]
+
+f_typ <- sim_typ$fdepot[1]
+cl_model <- sim_typ$cl[1]
+cl_eq1 <- (f_typ * 1.5 + 1.0) / (auc_typ / 1000)
+data.frame(
+  quantity = c("F (typical)", "kel * vc (L/h)", "AUC0-inf (ug*h/L)", "Eq. 1 clearance (L/h)"),
+  value = signif(c(f_typ, cl_model, auc_typ, cl_eq1), 4)
+) |>
+  knitr::kable()
+
+stopifnot(
+  abs(f_typ - 0.50) < 1e-8,
+  abs(cl_model - 0.75 * 43.1) < 1e-8,
+  abs(cl_eq1 / cl_model - 1) < 0.02
+)
+```
+
+# Comparison with the published visit summaries
+
+Kvitne 2023 Table 2 gives the mean +/- SD of the individual (posterior) values
+at each visit. The typical-value prediction is compared against week 0, the visit
+with all 33 subjects. `Cmax` and `Tmax` refer to the oral dose, so they use the
+0-2 h interval before the intravenous dose. `AUC` is the AUC0-inf of the
+combined profile that enters Eq. 1.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs,
+  "typical value", 6.3, 0.97, 62
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = res_typ |> dplyr::select(treatment, PPTESTCD, PPORRES),
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/L", tmax = "h", aucinf.obs = "ug*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-value prediction vs. Kvitne 2023 Table 2, week 0 means.",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+```{r clf-compare}
+data.frame(
+  quantity = c("Absolute bioavailability (%)", "Clearance (L/h)"),
+  typical_value = c(100 * f_typ, cl_model),
+  week0 = c(46, 31),
+  all_visits = c("46-52", "31-33")
+) |>
+  dplyr::mutate(pct_diff_week0 = round(100 * (typical_value / week0 - 1), 1)) |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Typical value" = typical_value,
+    "Table 2 week 0 mean" = week0,
+    "Table 2 range of visit means" = all_visits,
+    "% diff vs week 0" = pct_diff_week0
+  ) |>
+  knitr::kable(digits = 1)
+
+typ_cmax <- res_typ$PPORRES[res_typ$PPTESTCD == "cmax"]
+stopifnot(
+  # A mis-transcribed K20 or V1, or a unit slip, moves these by far more.
+  abs(cl_model / 31 - 1) < 0.15,
+  abs(f_typ / 0.46 - 1) < 0.15,
+  abs(auc_typ / 62 - 1) < 0.25,
+  abs(typ_cmax / 6.3 - 1) < 0.25
+)
+```
+
+The typical clearance (`kel * vc` = 32.3 L/h) and bioavailability (0.50) are
+within 10% of the week-0 means (31 L/h, 46%) and inside the range of the four
+visit means. The typical AUC0-inf (54 ug*h/L) is below the observed mean of the
+individual AUCs (62 ug*h/L). That gap is expected: the mean of individual
+`(F * 1.5 + 1) / CL` values exceeds the same ratio evaluated at the mean
+parameters, because AUC is convex in CL. The cohort mean in the next section
+closes most of it.
+
+The starred row is the oral `Tmax`: 0.72 h for the typical value against a
+mean of 0.97 h. This is a known property of non-parametric fits, not a
+transcription error. The typical values are the means of the separate NPAG
+marginals, including Ka (1.9 1/h) and Tlag (0.093 h). A profile built from
+those means peaks earlier and higher than the average of the individual
+profiles, whose peaks are spread in time. `Tmax` is therefore reported but not
+asserted; the amplitude metrics (`Cmax`, AUC) are.
+
+# Virtual cohort and variability
+
+The paper's individual values (Figure 1, Table 2) are posterior estimates for
+the 33 subjects, so no observed data are needed to compare against. A cohort
+of 200 subjects receives the week-0 regimen and is summarised the same way
+as Table 2.
+
+```{r cohort}
+rxode2::rxSetSeed(20230509)
+n_sub <- 200L
+cohort_grid <- sort(unique(c(seq(0, 1.95, by = 0.05), seq(2.05, 2.2, by = 0.05), seq(2.25, 6, by = 0.25), seq(7, 24, by = 1))))
+ev_coh <- dplyr::bind_rows(
+  data.frame(id = seq_len(n_sub), time = 0, evid = 1L, amt = 1.5, cmt = "depot"),
+  data.frame(id = seq_len(n_sub), time = 2, evid = 1L, amt = 1.0, cmt = "central"),
+  tidyr::expand_grid(id = seq_len(n_sub), time = cohort_grid) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::mutate(treatment = "week 0 regimen") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(ev_coh[, c("id", "time", "evid")]))
+
+sim_coh <- rxode2::rxSolve(mod, events = ev_coh, keep = "treatment", returnType = "data.frame")
+stopifnot(all(is.finite(sim_coh$Cc)))
+```
+
+```{r vpc}
+# Simulated percentiles over the six-hour sampling window (cf. Kvitne 2023
+# Supplementary Figure S2, a VPC of the fitted model).
+sim_coh |>
+  dplyr::filter(time <= 6) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05), Q50 = quantile(sim, 0.50), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time after oral dose (h)", y = "Midazolam (ug/L)",
+    title = "Simulated 5th, 50th and 95th percentiles, week-0 regimen",
+    caption = "Compare with Kvitne 2023 Supplementary Figure S2 (VPC)."
+  )
+```
+
+```{r cohort-nca}
+conc_coh <- sim_coh |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_coh <- dplyr::bind_rows(
+  conc_coh,
+  conc_coh |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+dose_coh <- ev_coh |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_coh <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_coh, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_coh, amt ~ time | treatment + id),
+  intervals = intervals
+))
+
+indiv <- nca_keep(nca_coh) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    sim_coh |> dplyr::distinct(id, fdepot, cl),
+    by = "id"
+  ) |>
+  dplyr::mutate(cl_eq1 = (fdepot * 1.5 + 1.0) / (aucinf.obs / 1000))
+
+msd <- function(x) sprintf("%.2g +/- %.2g", mean(x), sd(x))
+data.frame(
+  quantity = c(
+    "Absolute bioavailability (%)", "Clearance, Eq. 1 (L/h)",
+    "Cmax, oral (ug/L)", "Tmax, oral (h)", "AUC0-inf (ug*h/L)"
+  ),
+  simulated = c(
+    msd(100 * indiv$fdepot), msd(indiv$cl_eq1), msd(indiv$cmax),
+    msd(indiv$tmax), msd(indiv$aucinf.obs)
+  ),
+  week0 = c("46 +/- 18", "31 +/- 9.9", "6.3 +/- 2.4", "0.97 +/- 0.47", "62 +/- 23")
+) |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Simulated cohort (mean +/- SD)" = simulated,
+    "Kvitne 2023 Table 2, week 0" = week0
+  ) |>
+  knitr::kable(caption = "Simulated cohort (n = 200) vs. Kvitne 2023 Table 2, week 0.")
+
+stopifnot(
+  # The logit-normal bioavailability is moment-matched to 0.50 +/- 0.18.
+  abs(mean(indiv$fdepot) - 0.50) < 0.06,
+  abs(sd(indiv$fdepot) - 0.18) < 0.05,
+  # Eq. 1 per subject reproduces kel * vc (same parameters on both sides).
+  quantile(abs(indiv$cl_eq1 / indiv$cl - 1), 0.9) < 0.03,
+  # Centre of the clearance distribution against the observed week-0 mean.
+  abs(median(indiv$cl_eq1) / 31 - 1) < 0.2
+)
+```
+
+```{r figure-1}
+# Kvitne 2023 Figure 1 plots each subject's bioavailability and clearance at
+# the four visits. The packaged model has no between-occasion variability, so
+# only the between-subject spread can be shown.
+indiv |>
+  dplyr::transmute(
+    `Absolute bioavailability (%)` = 100 * fdepot,
+    `Clearance (L/h)` = cl_eq1
+  ) |>
+  tidyr::pivot_longer(dplyr::everything()) |>
+  ggplot(aes(value)) +
+  geom_histogram(bins = 30) +
+  facet_wrap(~name, scales = "free") +
+  labs(
+    x = NULL, y = "Simulated subjects",
+    caption = "Between-subject spread; compare with the ranges of Kvitne 2023 Figure 1."
+  )
+```
+
+The simulated bioavailability reproduces the published distribution by
+construction. The median simulated clearance is close to the typical value and
+the observed week-0 mean (31 L/h). The simulated mean and spread are larger
+than observed (week-0 SD 9.9 L/h, CV about 32%), and so is the spread of oral
+`Cmax`. Table S3 gives
+K20 and V1 separately, with CVs of 55% and 33%, and does not report their
+correlation. Combining them as independent log-normals gives clearance a CV of
+about 66%. In the NPAG joint distribution, K20 and V1 must be negatively
+correlated, because the observed clearance varies less than either factor. The
+same caveat applies to any other derived quantity built from several Table S3
+parameters.
+
+# Assumptions and deviations
+
+- **Typical values are NPAG marginal means.** Supplementary Table S3 reports the
+  mean +/- SD of each marginal of the non-parametric (NPAG) distribution. As in
+  other Pmetrics extractions in this package, the mean is the typical value. A
+  marginal mean is not the parameter vector of any real subject. With
+  log-normal IIV, the simulated population mean of each parameter exceeds the
+  printed mean by the factor `sqrt(1 + CV^2)`.
+- **IIV is a parametric approximation and is diagonal.** Each log-normal
+  variance is `log(1 + (SD/mean)^2)` from Table S3. Bioavailability is
+  logit-normal: centred on logit(0.50) = 0, with the logit-scale SD solved
+  numerically (0.82337, variance 0.677942) so that the distribution on the
+  probability scale has mean 0.50 and SD 0.18. This keeps F below 1, which a
+  log-normal with that spread would not. Table S3 reports no correlations, so
+  none are encoded. As shown above, this overstates the variability of
+  clearance (K20 x V1).
+- **No between-occasion variability.** The paper's endpoint is the
+  intraindividual CV across four visits (26 +/- 15% for bioavailability and
+  20 +/- 10% for clearance). Those CVs summarise per-subject posterior
+  estimates and are not part of the fitted model, which has no occasion term.
+  They are not encoded.
+- **Structure from the 2022 model code.** The 2023 paper describes the model in
+  words only and points to Kvitne 2022 for it. The differential equations,
+  `FA(1)`, `TLAG(1)` and the output equation are taken from the Pmetrics code
+  in Kvitne 2022 Supplementary Material 2, which is the prior model the 2023
+  fit started from. The 2023 refit changed the parameter values, not the
+  structure.
+- **Residual error.** The 2023 paper does not report its error model. The fixed
+  assay-error polynomial of the 2022 code is used, with SD = C0 + C1 x Y, where
+  C0 = 0.4445597 ug/L and C1 = 0.01925945. Two simplifications apply:
+  (i) The quadratic coefficient C2 = 4.570195e-05 is dropped. It contributes
+  less than 3% of the SD at the highest concentrations of this design
+  (about 25 ug/L just after the intravenous dose), and its sign disagrees
+  between the 2022 code (+) and the 2022 supplementary text (-).
+  (ii) Pmetrics adds an estimated lambda in quadrature to this polynomial
+  (the code's `L=` line). Its final value is not reported in either paper, so
+  it is taken as 0, which leaves the assay error alone.
+- **Compartment numbering.** The paper's K23 / K32 (central <-> peripheral 1)
+  map to `k12` / `k21`. K34 / K43 (peripheral 1 <-> peripheral 2, the catenary
+  link) map to `k_p1_p2` / `k_p2_p1`, following the `_<from>_<to>` pattern of
+  the registered one-way catenary clearances `lq_p1_p2` / `lq_p2_c`.
+- **Units.** The Pmetrics output is `X(2)/V2`. With doses in mg and V1 in L this
+  gives mg/L, which the model reports in ug/L (factor 1000), the unit of the
+  paper's tables and assay.
+- No erratum or correction to Kvitne 2023 was found in Europe PMC as of
+  2026-12-09.

@@ -433,6 +433,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Tiraboschi_2023_avalglucosidaseAlfa.R` (founding example).
 - **Notes:** Not an alias of `lq2` (bidirectional `central` <-> `peripheral2`), of `qp` (target inter-compartmental clearance), or of `lqbile` (one-way plasma-to-gut biliary transfer). Typically much smaller than the forward limb, so it governs the terminal phase: in the founding example Qpc = 0.0157 L/h against Q3 = 1.87 L/h. Pairs with `lq_p1_p2`; see that entry for the `_<from>_<to>` token pattern.
 
+### lk_p1_p2, lk_p2_p1 (**canonical log-transformed peripheral1 <-> peripheral2 rate constants of a catenary model**)
+- **Type:** log-transformed-pk
+- **Role:** The `ini` forms of the first-order rate constants linking `peripheral1` and `peripheral2` in a catenary (in-series) distribution chain `central <-> peripheral1 <-> peripheral2` (1 / time): `lk_p1_p2` carries drug from `peripheral1` into `peripheral2` and `lk_p2_p1` returns it. The bare forms `k_p1_p2` / `k_p2_p1` are used inside `model()`; IIV is `etalk_p1_p2` / `etalk_p2_p1`.
+- **Source aliases:**
+  - `K34` / `K43` -- Kvitne 2023 Supplementary Table S3 and Kvitne 2022 Pmetrics code (`XP(3)`, `XP(4)`), under the gut = 1, central = 2, peripheral = 3, deep peripheral = 4 numbering.
+- **Example models:** `Kvitne_2023_midazolam.R` (founding example; K34 = 23.6 1/h, K43 = 1.8 1/h).
+- **Notes:** Deliberately NOT `lk23` / `lk32`: in registered models a bare `k23` is mostly a metabolite-formation or liver-to-central constant, so a numeric index would be ambiguous. The `_<from>_<to>` token pattern (`p1`, `p2`, `c`) is the one introduced by `lq_p1_p2` / `lq_p2_c`, applied here to a rate-constant parameterisation. Exchange between `central` and `peripheral1` in the same model keeps the mammillary `lk12` / `lk21`.
+
 ### lfdepot (**canonical log-transformed depot fraction**)
 - **Type:** log-transformed-pk
 - **Role:** Log-scale parameter for the fraction of dose absorbed via the depot (e.g., parallel-absorption oral models with a fast/slow depot split).
@@ -1509,6 +1517,13 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Role:** First-order distribution rate constant from `peripheral2` to central (1 / time).
 - **Source aliases:** none.
 - **Example models:** rate-constant-parameterised 3-compartment popPK extractions.
+
+### k_p1_p2, k_p2_p1 (**canonical bare peripheral1 <-> peripheral2 rate constants of a catenary model**)
+- **Type:** bare-pk
+- **Role:** Bare counterparts of `lk_p1_p2` / `lk_p2_p1`: first-order transfer from `peripheral1` to `peripheral2` and back in a catenary distribution chain (1 / time).
+- **Source aliases:**
+  - `K34` / `K43` -- Kvitne 2023 Supplementary Table S3.
+- **Example models:** `Kvitne_2023_midazolam.R`.
 
 ### lk_central_circuit, lk_circuit_return, lk_return_central, lk_circuit_effluent (**canonical log-transformed extracorporeal circuit transfer and filter-elimination rate constants**)
 - **Type:** log-transformed-pk

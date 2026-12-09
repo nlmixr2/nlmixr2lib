@@ -6542,6 +6542,8 @@ navbar:
         href: articles/Janssen_2017_cabazitaxel_phenotyping.html
       - text: "Midazolam (Kong 2025)"
         href: articles/Kong_2025_microdose_cocktail_esrd.html
+      - text: "Midazolam (Kvitne 2023)"
+        href: articles/Kvitne_2023_midazolam.html
       - text: "Midazolam (Li 2026)"
         href: articles/Li_2026_microdose_cocktail_t2d.html
       - text: "Midazolam (McCann 2025)"
@@ -13179,6 +13181,7 @@ articles:
   - articles/Kurup_2024_DZIF10c
   - articles/Kushwah_2021_rivaroxaban
   - articles/Kutumova_2024_albuminNanoparticles
+  - articles/Kvitne_2023_midazolam
   - articles/Kwak_2025_mg1113
   - articles/Kyhl_2016_nalmefene
   - articles/Lacroix_2025_polymyxinB_mucin
