@@ -2730,12 +2730,10 @@ navbar:
         href: articles/Song_2022_danofloxacin_carp.html
       - text: "Danofloxacin chicken (Zhang 2017)"
         href: articles/Zhang_2017_danofloxacin_chicken.html
-      - text: "Danofloxacin killrate 0to1h (Wang 2024)"
-        href: articles/Wang_2024_danofloxacin.html
-      - text: "Danofloxacin killrate 0to3h (Wang 2024)"
-        href: articles/Wang_2024_danofloxacin.html
-      - text: "Danofloxacin killrate 1to3h (Wang 2024)"
-        href: articles/Wang_2024_danofloxacin.html
+      - text: "Danofloxacin elf pig (Xu 2021)"
+        href: articles/Xu_2021_danofloxacin_pig.html
+      - text: "Danofloxacin plasma pig (Xu 2021)"
+        href: articles/Xu_2021_danofloxacin_pig.html
       - text: "Danofloxacin rabbit blood (Xiao 2018)"
         href: articles/Xiao_2018_danofloxacin_rabbit.html
       - text: "Danofloxacin rabbit liver (Xiao 2018)"
@@ -15763,7 +15761,7 @@ articles:
   - articles/Xu_2019_sarilumab
   - articles/Xu_2020_clopidogrel_pbpk
   - articles/Xu_2020_daratumumab
-  - articles/Xu_2020_jnj54175446
+  - articles/Xu_2021_danofloxacin_pig
   - articles/Xu_2023_MBG453
   - articles/Xu_2023_busulfan
   - articles/Xu_2024_linezolid
