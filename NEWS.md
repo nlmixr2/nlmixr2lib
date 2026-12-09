@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tunc 2023 HIV-1 within-host model with lamivudine, abacavir, zidovudine, stavudine, didanosine and tenofovir DF ([doi:10.7717/peerj.15033](https://doi.org/10.7717/peerj.15033)) -- simulated HIV-1 infection under mono or dual NRTI therapy.
+- Add Chow 2023 riliprubart (SAR445088) PK and CH50 PK-PD ([doi:10.1111/cts.13481](https://doi.org/10.1111/cts.13481)) -- healthy adults in the first-in-human SAD/MAD study.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
