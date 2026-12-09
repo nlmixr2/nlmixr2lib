@@ -1894,6 +1894,12 @@ navbar:
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome pbpk (Mi 2023)"
         href: articles/Mi_2023_cefquinome_pbpk.html
+      - text: "Cefquinome pig aucmic (Chen 2024)"
+        href: articles/Chen_2024_cefquinome_pig.html
+      - text: "Cefquinome pig cmaxmic (Chen 2024)"
+        href: articles/Chen_2024_cefquinome_pig.html
+      - text: "Cefquinome pig tmic (Chen 2024)"
+        href: articles/Chen_2024_cefquinome_pig.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
@@ -12037,6 +12043,7 @@ articles:
   - articles/Chen_2023_vancomycin
   - articles/Chen_2024_adebrelimab
   - articles/Chen_2024_biapenem
+  - articles/Chen_2024_cefquinome_pig
   - articles/Chen_2024_combinedOralContraceptives_btb
   - articles/Chen_2024_febuxostat
   - articles/Chen_2024_guhongInjection
