@@ -59,8 +59,8 @@ Mohamed_2020_upadacitinib_pstat5 <- function() {
     lka_tofacitinib <- fixed(log(2.0)); label("Tofacitinib first-order absorption rate constant (1/h)") # Not printed; back-solved from the Mohamed 2020 Results day-14 NCA (median tmax 1 h, mean Ctrough 1.23 ng/mL) with CL/F 34.9 L/h and V/F 110 L
 
     # IL-7-induced pSTAT5 exposure-response (Mohamed 2020 Table 2)
-    e0 <- 23; label("Intercept: typical drug-free IL-7-induced pSTAT5 at the first dose (AU)") # Table 2 IL-7: Intercept (AU) = 23 (RSE 3.4%)
-    slope_placebo <- -0.009; label("Linear placebo slope in time since first dose (AU/h)") # Table 2 IL-7: Slope of placebo effect = -0.009 AU/h (RSE 25%)
+    e0 <- 23; label("Intercept: typical drug-free IL-7-induced pSTAT5 at the first dose (unitless)") # Table 2 IL-7: Intercept (AU) = 23 (RSE 3.4%)
+    slope_placebo <- -0.009; label("Linear placebo slope in time since first dose; AU/h (1/h)") # Table 2 IL-7: Slope of placebo effect = -0.009 AU/h (RSE 25%)
     lec50 <- log(125); label("Upadacitinib EC50 (nM)") # Table 2 IL-7: EC50 for upadacitinib = 125 nM (RSE 9.4%)
     lec50_tofacitinib <- log(79); label("Tofacitinib EC50 (nM)") # Table 2 IL-7: EC50 for tofacitinib = 79 nM (RSE 16%)
     hill <- 1.3; label("Hill coefficient, common to both drugs (unitless)") # Table 2 IL-7: Hill factor = 1.3 (RSE 10%)
@@ -68,7 +68,7 @@ Mohamed_2020_upadacitinib_pstat5 <- function() {
     etae0 ~ 31.36 # Table 2 IL-7: SD of additive ISV of intercept and residual error = 5.6 AU (RSE 3.3%); 5.6^2
     etaslope_placebo ~ 0.000064 # Table 2 IL-7: SD of additive ISV of slope of placebo effect = 0.008 AU/h (RSE 20%); 0.008^2
 
-    addSd_phospho_stat5_il7 <- 5.6; label("Additive residual SD of IL-7-induced pSTAT5 (AU)") # Table 2 IL-7: SD of additive ISV of intercept and residual error = 5.6 AU, shared with the intercept ISV; additive-only residual error (Results)
+    addSd_phospho_stat5_il7 <- 5.6; label("Additive residual SD of IL-7-induced pSTAT5 (unitless)") # Table 2 IL-7: SD of additive ISV of intercept and residual error = 5.6 AU, shared with the intercept ISV; additive-only residual error (Results)
   })
 
   model({

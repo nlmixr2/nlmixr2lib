@@ -4067,8 +4067,8 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 ## Interferon / biomarker panels
 
 ### PHOSPHO_STAT3_IL6_BASE (**canonical for observed baseline ex vivo IL-6-induced STAT3 phosphorylation**)
-- **Description:** The subject's observed pre-dose ex vivo IL-6-induced STAT3 phosphorylation in whole blood (flow cytometry), time-fixed. The observed baseline of the modelled output `phospho_stat3_il6`, hence the `_BASE` suffix.
-- **Units:** AU (arbitrary units of fluorescence)
+- **Description:** The subject's observed pre-dose ex vivo IL-6-induced STAT3 phosphorylation in whole blood (flow cytometry), time-fixed. The observed baseline of the modelled output `phospho_stat3_il6`, hence the `_BASE` suffix. Units: arbitrary units of fluorescence.
+- **Units:** AU
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- used as the ratio `(PHOSPHO_STAT3_IL6_BASE / ref)` in a power effect; Mohamed 2020 centres on the data median, 32.95 AU.

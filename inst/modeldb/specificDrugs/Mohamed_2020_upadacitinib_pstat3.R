@@ -22,10 +22,10 @@ Mohamed_2020_upadacitinib_pstat3 <- function() {
     ),
     PHOSPHO_STAT3_IL6_BASE = list(
       description = "Observed pre-dose (t = 0, day 1) ex vivo IL-6-induced STAT3 phosphorylation of the subject.",
-      units = "AU (arbitrary units of fluorescence)",
+      units = "AU",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power covariate on both EC50s, EC50 = theta * (PHOSPHO_STAT3_IL6_BASE / 32.95)^1.2, centred on the data median 32.95 AU (Mohamed 2020 Table 2 footnote a). Higher baseline signal gives a higher EC50. Time-fixed per subject.",
+      notes = "Power covariate on both EC50s, EC50 = theta * (PHOSPHO_STAT3_IL6_BASE / 32.95)^1.2, centred on the data median 32.95 AU (Mohamed 2020 Table 2 footnote a). Higher baseline signal gives a higher EC50. Time-fixed per subject. Units: arbitrary units of fluorescence.",
       source_name = "BLINDUC6"
     )
   )
@@ -67,14 +67,14 @@ Mohamed_2020_upadacitinib_pstat3 <- function() {
     lka_tofacitinib <- fixed(log(2.0)); label("Tofacitinib first-order absorption rate constant (1/h)") # Not printed; back-solved from the Mohamed 2020 Results day-14 NCA (median tmax 1 h, mean Ctrough 1.23 ng/mL) with CL/F 34.9 L/h and V/F 110 L
 
     # IL-6-induced pSTAT3 exposure-response (Mohamed 2020 Table 2)
-    e0 <- 34; label("Intercept: typical drug-free IL-6-induced pSTAT3 (AU)") # Table 2 IL-6: Intercept (AU) = 34 (RSE 3%)
+    e0 <- 34; label("Intercept: typical drug-free IL-6-induced pSTAT3 (unitless)") # Table 2 IL-6: Intercept (AU) = 34 (RSE 3%)
     lec50 <- log(61); label("Upadacitinib EC50 at baseline pSTAT3 32.95 AU (nM)") # Table 2 IL-6: EC50 for upadacitinib = 61 nM (RSE 11%)
     lec50_tofacitinib <- log(119); label("Tofacitinib EC50 at baseline pSTAT3 32.95 AU (nM)") # Table 2 IL-6: EC50 for tofacitinib = 119 nM (RSE 24%)
     e_phospho_stat3_il6_base_ec50 <- 1.2; label("Power exponent of baseline IL-6-induced pSTAT3 on both EC50s (unitless)") # Table 2 IL-6: exponent = 1.2 (RSE 20%), footnote a
 
     etae0 ~ 42.25 # Table 2 IL-6: SD of additive ISV of intercept and residual error = 6.5 AU (RSE 7.8%); 6.5^2
 
-    addSd_phospho_stat3_il6 <- 6.5; label("Additive residual SD of IL-6-induced pSTAT3 (AU)") # Table 2 IL-6: SD of additive ISV of intercept and residual error = 6.5 AU, shared with the intercept ISV
+    addSd_phospho_stat3_il6 <- 6.5; label("Additive residual SD of IL-6-induced pSTAT3 (unitless)") # Table 2 IL-6: SD of additive ISV of intercept and residual error = 6.5 AU, shared with the intercept ISV
     propSd_phospho_stat3_il6 <- 0.24; label("Proportional residual SD of IL-6-induced pSTAT3 (fraction)") # Table 2 IL-6: proportional residual error = 24% (RSE 12%)
   })
 
