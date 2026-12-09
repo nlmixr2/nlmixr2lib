@@ -182,6 +182,8 @@ navbar:
         href: articles/Dari_2023_ad26cov2s.html
       - text: "Ad26cov2s wtvna (Dari 2023)"
         href: articles/Dari_2023_ad26cov2s.html
+      - text: "Adalimumab (Berends 2018)"
+        href: articles/Berends_2018_adalimumab.html
       - text: "Adalimumab (Drweesh 2026)"
         href: articles/Drweesh_2026_adalimumab.html
       - text: "Adalimumab (Jovanovic 2026)"
@@ -11750,6 +11752,7 @@ articles:
   - articles/Beredaki_2023_micafungin
   - articles/Beredaki_2024_amphotericinB_liposomal
   - articles/Beredaki_2024_micafungin
+  - articles/Berends_2018_adalimumab
   - articles/Berends_2019_infliximab
   - articles/Berends_2021_cysteamine
   - articles/Bergen_2017_meropenem
