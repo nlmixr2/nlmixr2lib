@@ -1932,18 +1932,22 @@ navbar:
         href: articles/Onita_2025_cefazolin.html
       - text: "Cefazolin (Santavy 2022)"
         href: articles/Santavy_2022_cefazolin.html
-      - text: "Cefazolin (Schmitz 2021)"
-        href: articles/Schmitz_2021_cefazolin.html
+      - text: "Cefazolin (Srivastava 2021)"
+        href: articles/Srivastava_2021_cefazolin.html
       - text: "Cefazolin (Wassef 2026)"
         href: articles/Wassef_2026_cefazolin.html
+      - text: "Cefazolin avibactam static (Srivastava 2021)"
+        href: articles/Srivastava_2021_cefazolin.html
       - text: "Cefazolin dog (Cagnardi 2018)"
         href: articles/Cagnardi_2018_cefazolin_dog.html
       - text: "Cefazolin empirical (vanHasselt 2014)"
         href: articles/vanHasselt_2014_cefazolin.html
+      - text: "Cefazolin hfs (Srivastava 2021)"
+        href: articles/Srivastava_2021_cefazolin.html
       - text: "Cefazolin semiphysiological (vanHasselt 2014)"
         href: articles/vanHasselt_2014_cefazolin.html
-      - text: "Cefepime (Alvarez 2021)"
-        href: articles/Alvarez_2021_cefepime.html
+      - text: "Cefazolin static (Srivastava 2021)"
+        href: articles/Srivastava_2021_cefazolin.html
       - text: "Cefepime (Capparelli 2005)"
         href: articles/Capparelli_2005_cefepime.html
       - text: "Cefepime (Fouad 2025)"
@@ -15294,6 +15298,7 @@ articles:
   - articles/Srinivasula_2023_tenofovir_monkey_pbpk
   - articles/Srivastava_2016_amikacin
   - articles/Srivastava_2017_linezolid
+  - articles/Srivastava_2021_cefazolin
   - articles/Staatz_2005_gentamicin_vancomycin
   - articles/Stach_2026_fentanyl_rat
   - articles/Stachanow_2023_hydrocortisone

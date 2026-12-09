@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eales 2021 meropenem + ceftazidime + ceftriaxone hollow-fiber parallel design ([doi:10.3390/antibiotics10101256](https://doi.org/10.3390/antibiotics10101256)) -- in vitro, drug-only hollow-fiber infection model simulating three half-lives concurrently.
+- Add Srivastava 2021 cefazolin Monte Carlo PK prior and cefazolin-avibactam hollow-fiber and static exposure-response ([doi:10.3389/fphar.2021.776969](https://doi.org/10.3389/fphar.2021.776969)) -- children under 3, 3-5 and 12-15 years (virtual) and in vitro Mycobacterium tuberculosis H37Ra (registers `FTMIC_CEFAZOLIN` and `CONC_CEFAZOLIN_MGL`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
