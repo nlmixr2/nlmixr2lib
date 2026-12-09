@@ -10266,6 +10266,10 @@ navbar:
         href: articles/Wahl_2017_tenofovir_prep.html
       - text: "Tenofovir full (Thoueille 2023)"
         href: articles/Thoueille_2023_tenofovir_ckd.html
+      - text: "Tenofovir kinase monkey pbpk (Srinivasula 2023)"
+        href: articles/Srinivasula_2023_tenofovir_monkey_pbpk.html
+      - text: "Tenofovir lnmcuptake monkey pbpk (Srinivasula 2023)"
+        href: articles/Srinivasula_2023_tenofovir_monkey_pbpk.html
       - text: "Tenofovir p24 (Jayachandran 2021)"
         href: articles/Jayachandran_2021_tenofovir.html
       - text: "Tenofovir pbpk (Granda 2024)"
@@ -14566,6 +14570,7 @@ articles:
   - articles/Sridharan_2019_primaquine
   - articles/Srimani_2022_ixazomib
   - articles/Srinivas_2019_efavirenz
+  - articles/Srinivasula_2023_tenofovir_monkey_pbpk
   - articles/Srivastava_2016_amikacin
   - articles/Srivastava_2017_linezolid
   - articles/Staatz_2005_gentamicin_vancomycin

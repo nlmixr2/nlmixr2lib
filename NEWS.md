@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jenkins 2023 piperonyl butoxide (gavage and dietary one-compartment models) ([doi:10.1016/j.toxrep.2023.09.017](https://doi.org/10.1016/j.toxrep.2023.09.017)) -- non-pregnant female C57BL/6J mice.
+- Add Srinivasula 2023 tenofovir lymph-node PBPK ([doi:10.3389/fimmu.2023.1213455](https://doi.org/10.3389/fimmu.2023.1213455)) -- typical SIV-infected rhesus macaque on daily subcutaneous tenofovir; two scenarios for the rise of PBMC and LNMC tenofovir diphosphate over three months of therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
