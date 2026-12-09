@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lee 2021b meropenem ([doi:10.3389/fphar.2021.768912](https://doi.org/10.3389/fphar.2021.768912)) -- critically ill adults on extracorporeal membrane oxygenation.
+- Add Wallenburg 2021 flucloxacillin ([doi:10.1093/jac/dkab314](https://doi.org/10.1093/jac/dkab314)) -- critically ill adults, with total and unbound concentrations.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
