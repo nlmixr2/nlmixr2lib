@@ -1,0 +1,456 @@
+---
+title: "Olaratumab (Gardner 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olaratumab (Gardner 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Olaratumab population PK, updated with the pancreatic-cancer trial
+
+Gardner et al. (2024) report the randomized, placebo-controlled phase 1b/2
+trial NCT03086369 of olaratumab (an anti-PDGFR-alpha human IgG1 monoclonal
+antibody) added to nabpaclitaxel and gemcitabine in treatment-naive
+metastatic pancreatic ductal adenocarcinoma. Olaratumab serum
+concentrations from the phase 1b and phase 2 parts were combined with the
+dataset of the previous olaratumab population PK analysis and the
+population PK model was re-estimated in NONMEM 7.4.2 (Methods, section
+2.4). The structure is the published olaratumab model (Mo 2018): two
+compartments, linear clearance, body weight (power) on CL and V1, and
+baseline tumour size (linear deviation) on CL. The final estimates are
+printed in Supplementary Table S3, column "Current Analysis", beside the
+estimates of the previous analysis.
+
+* Citation: Gardner FP, Wainberg ZA, Fountzilas C, et al. *Cancers (Basel)*
+  2024;16(7):1323.
+* Article: <https://doi.org/10.3390/cancers16071323>
+* Structural predecessor in this package: `Mo_2018_olaratumab`.
+
+## Population
+
+The paper does not describe the pooled population PK dataset (number of
+subjects, observations or covariate distributions). It describes only the
+pancreatic-cancer trial that was added to it: 22 participants treated in
+phase 1b (mean age 67.7 years, 63.6% male, all White; Supplementary Table
+S1) and 159 randomized in phase 2, 81 of them to olaratumab (mean age 65.5
+years, 59.7% male, 89.3% White, mean BMI 26.3 kg/m2; Table 1). The
+covariate reference values, 76.0 kg and 89 mm, are the medians of the
+previous population PK dataset (Supplementary Table S3, Note).
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Gardner_2024_olaratumab"))
+str(ui$population)
+```
+
+## Source trace
+
+| Element | Source location | Value / form |
+| --- | --- | --- |
+| CL | Supplementary Table S3, Current Analysis | 0.0191 L/h (2.3 %SEE) |
+| V1 | Supplementary Table S3, Current Analysis | 3.47 L (1.1 %SEE) |
+| V2 | Supplementary Table S3, Current Analysis | 1.91 L (7.8 %SEE) |
+| Q | Supplementary Table S3, Current Analysis | 0.0412 L/h (20.7 %SEE) |
+| WT on CL | Table S3 WTECL and footnote a | (WT / 76.0)^0.465 |
+| WT on V1 | Table S3 WTEV1 and footnote b | (WT / 76.0)^0.624 |
+| Tumour size on CL | Table S3 TUMRCL and footnote a | 1 + 0.00106 (TUMSZ - 89) |
+| Reference covariates | Table S3 Note | 76.0 kg, 89 mm |
+| IIV CL | Table S3 Inter-Patient Variability | 36.5 %CV; omega^2 = log(0.365^2 + 1) = 0.12507 |
+| IIV V1 | Table S3 Inter-Patient Variability | 28.1 %CV; omega^2 = log(0.281^2 + 1) = 0.07600 |
+| IIV V2, Q | Table S3 | not estimated ("-") |
+| Residual error | Table S3 Residual Error | additive 11.7 ug/mL + proportional 27.7% |
+| Two-compartment structure, linear CL | Methods 2.4 ("population PK model developed from all previous data"); Table S3 parameter set | Mo 2018 structure |
+| Estimation software | Methods 2.4 | NONMEM 7.4.2 |
+
+## Covariate column naming
+
+| Source column | Canonical column |
+| --- | --- |
+| `WTE` (weight at study entry, kg) | `WT` |
+| `TUMR` (baseline tumour size, mm) | `TUMSZ` |
+
+## Closed-form check of the typical-value solve
+
+For a typical patient (76 kg, 89 mm, so every covariate factor is 1) the
+ODE solution after a single 60-minute infusion must equal the closed-form
+two-compartment infusion solution built from the Table S3 values.
+
+```{r closed-form}
+mod_typ <- rxode2::zeroRe(ui)
+
+cl <- 0.0191
+v1 <- 3.47
+v2 <- 1.91
+q <- 0.0412
+k10 <- cl / v1
+k12 <- q / v1
+k21 <- q / v2
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+a_alpha <- (alpha - k21) / (v1 * (alpha - beta))
+a_beta <- (k21 - beta) / (v1 * (alpha - beta))
+
+dose_mg <- 20 * 76 # 20 mg/kg at 76 kg
+tinf <- 1
+rate <- dose_mg / tinf
+closed_form <- function(t) {
+  term <- function(a, lam) {
+    ifelse(
+      t <= tinf,
+      rate * a / lam * (1 - exp(-lam * t)),
+      rate * a / lam * (1 - exp(-lam * tinf)) * exp(-lam * (t - tinf))
+    )
+  }
+  term(a_alpha, alpha) + term(a_beta, beta)
+}
+
+t_obs <- c(0.25, 0.5, 1, 2, 6, 24, 72, 168, 336, 672, 1344, 2016)
+ev_cf <- data.frame(
+  id = 1L,
+  time = c(0, t_obs),
+  amt = c(dose_mg, rep(0, length(t_obs))),
+  rate = c(rate, rep(0, length(t_obs))),
+  evid = c(1L, rep(0L, length(t_obs))),
+  cmt = "central",
+  WT = 76,
+  TUMSZ = 89
+)
+sim_cf <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_cf,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+cf <- closed_form(sim_cf$time)
+rel_err <- abs(sim_cf$Cc / cf - 1)
+knitr::kable(
+  data.frame(time_h = sim_cf$time, ode = sim_cf$Cc, closed_form = cf) |>
+    dplyr::rename(
+      "Time (h)" = time_h,
+      "ODE Cc (ug/mL)" = ode,
+      "Closed form (ug/mL)" = closed_form
+    ),
+  digits = 4
+)
+stopifnot(max(rel_err) < 1e-6)
+
+# Terminal half-life of the typical patient and the AUC identity
+t_half_beta_d <- log(2) / beta / 24
+auc_inf_cf <- dose_mg * (a_alpha / alpha + a_beta / beta)
+stopifnot(abs(auc_inf_cf / (dose_mg / cl) - 1) < 1e-10)
+cat(sprintf("Typical terminal half-life: %.1f days\n", t_half_beta_d))
+```
+
+The typical terminal half-life implied by the Table S3 estimates is
+`r round(t_half_beta_d, 1)` days. The article does not report a
+half-life, so this is a derived quantity, not a comparison.
+
+## Current versus previous analysis
+
+Gardner et al. conclude that olaratumab concentrations in the new trial
+were "in the expected range as indicated by the similarities between the
+results of the current population PK analysis and that of previous
+analyses". The previous-analysis column of Table S3 shares the structure
+and covariate reference values (76.0 kg, 89 mm) but is not the Mo 2018
+fit (Mo 2018 reports CL 0.0233 L/h and V1 4.16 L at a 79.7 kg reference);
+it is an intermediate, otherwise unpublished, update of the olaratumab
+population PK model. It is reproduced here only for this comparison.
+
+```{r previous-analysis}
+mod_prev <- mod_typ |>
+  rxode2::ini(
+    lcl = log(0.0186),
+    lvc = log(3.43),
+    lvp = log(1.62),
+    lq = log(0.0458),
+    e_wt_cl = 0.518,
+    e_wt_vc = 0.612,
+    e_tumsz_cl = 0.00106
+  )
+mod_mo <- rxode2::zeroRe(rxode2::rxode(readModelDb("Mo_2018_olaratumab")))
+```
+
+The regimen is the recommended phase 2 dose: 20 mg/kg on days 1, 8 and 15
+of cycle 1 and 15 mg/kg on days 1, 8 and 15 of later 28-day cycles, each
+as a 60-minute infusion, for four cycles.
+
+```{r regimen}
+day <- 24
+cycle_h <- 28 * day
+n_cycles <- 4
+dose_days <- c(0, 7, 14)
+
+make_doses <- function(ids, wt, regimen) {
+  tibble::tibble(cycle = seq_len(n_cycles)) |>
+    tidyr::crossing(dday = dose_days) |>
+    dplyr::mutate(
+      time = (cycle - 1) * cycle_h + dday * day,
+      mgkg = dplyr::case_when(
+        regimen == "RP2D 20 then 15 mg/kg" & cycle == 1 ~ 20,
+        regimen == "RP2D 20 then 15 mg/kg" ~ 15,
+        TRUE ~ 15
+      )
+    ) |>
+    tidyr::crossing(tibble::tibble(id = ids, WT = wt)) |>
+    dplyr::mutate(
+      amt = mgkg * WT,
+      rate = amt / 1,
+      evid = 1L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, rate, evid, cmt, WT)
+}
+
+obs_grid <- sort(unique(c(
+  seq(0, 24, by = 1),
+  seq(24, n_cycles * cycle_h, by = 12)
+)))
+
+make_events <- function(ids, wt, tumsz, regimen) {
+  doses <- make_doses(ids, wt, regimen)
+  obs <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = wt),
+    time = obs_grid
+  ) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::left_join(tibble::tibble(id = ids, TUMSZ = tumsz), by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(regimen = regimen)
+}
+
+ev_typ <- make_events(1L, 76, 89, "RP2D 20 then 15 mg/kg")
+sims_typ <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame") |>
+    dplyr::mutate(analysis = "Gardner 2024, current"),
+  rxode2::rxSolve(mod_prev, ev_typ, returnType = "data.frame") |>
+    dplyr::mutate(analysis = "Gardner 2024 Table S3, previous"),
+  rxode2::rxSolve(mod_mo, ev_typ, returnType = "data.frame") |>
+    dplyr::mutate(analysis = "Mo 2018")
+)
+
+ggplot(sims_typ, aes(time / 24, Cc, colour = analysis)) +
+  geom_line() +
+  labs(
+    x = "Time (days)",
+    y = "Olaratumab serum concentration (ug/mL)",
+    colour = NULL,
+    title = "Typical patient (76 kg, tumour size 89 mm), recommended phase 2 dose"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Trough concentrations (immediately before each day-1 dose and at the end
+of cycle 4) for the typical patient:
+
+```{r troughs}
+trough_times <- c(7, 14, 28, 56, 84, 112) * day
+troughs <- sims_typ |>
+  dplyr::filter(time %in% trough_times) |>
+  dplyr::select(analysis, time, Cc) |>
+  tidyr::pivot_wider(names_from = analysis, values_from = Cc) |>
+  dplyr::mutate(day = time / day + 1) |>
+  dplyr::select(-time) |>
+  dplyr::relocate(day)
+knitr::kable(
+  troughs |> dplyr::rename("Study day" = day),
+  digits = 1
+)
+
+ratio_prev <- troughs[["Gardner 2024, current"]] /
+  troughs[["Gardner 2024 Table S3, previous"]]
+ratio_prev
+# Both parameter sets are transcribed from the same table and share the
+# reference covariates. Their typical troughs agree within 7% (largest gap
+# in cycle 1, where the larger current V2 and smaller Q matter most), which
+# is the paper's "similar" conclusion. A mis-transcribed CL or V1 would move
+# the ratio by far more.
+stopifnot(all(ratio_prev > 0.9 & ratio_prev < 1.1))
+```
+
+The Mo 2018 troughs are lower because its clearance (0.0233 L/h at 79.7
+kg) is about 20% higher than either Table S3 estimate at 76 kg.
+
+## Virtual cohort
+
+The paper prints no weight or tumour-size distribution for the pooled PK
+dataset. The cohort below draws weight log-normally around the 76.0 kg
+reference (20% CV, kept to 40-150 kg by redrawing) and tumour size
+log-normally around the 89 mm reference (geometric SD factor exp(0.8),
+kept to 10-500 mm by redrawing). Two arms of 200 participants each
+reproduce the two olaratumab schedules of the trial: 15 mg/kg on days 1,
+8 and 15 (phase 1b cohort 1) and the recommended phase 2 dose.
+
+```{r cohort}
+rxode2::rxSetSeed(20241323)
+set.seed(20241323)
+n_arm <- 200
+
+draw_band <- function(n, meanlog, sdlog, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(n, meanlog, sdlog)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+arms <- c("15 mg/kg days 1, 8, 15", "RP2D 20 then 15 mg/kg")
+ev_cohort <- dplyr::bind_rows(lapply(seq_along(arms), function(i) {
+  ids <- (i - 1) * n_arm + seq_len(n_arm)
+  wt <- draw_band(n_arm, log(76), 0.2, 40, 150)
+  tumsz <- draw_band(n_arm, log(89), 0.8, 10, 500)
+  make_events(ids, wt, tumsz, arms[i])
+}))
+
+sim <- rxode2::rxSolve(
+  ui,
+  events = ev_cohort,
+  keep = "regimen",
+  returnType = "data.frame"
+)
+if (is.null(sim$id)) sim$id <- 1L
+
+vpc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  labs(
+    x = "Time (days)",
+    y = "Olaratumab serum concentration (ug/mL)",
+    title = "Simulated median and 90% interval (individual predictions)"
+  ) +
+  theme_bw()
+```
+
+## PKNCA
+
+Non-compartmental analysis of the simulated individual profiles (no
+residual error) over the first dosing interval (days 1-8) and the last
+dosing interval of cycle 4 (days 99-113).
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, regimen) |>
+  dplyr::distinct()
+stopifnot(all(conc$Cc >= -1e-6 * max(conc$Cc)))
+conc <- conc |> dplyr::mutate(Cc = pmax(Cc, 0))
+doses <- ev_cohort |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | regimen + id)
+last_start <- 3 * cycle_h + 14 * day
+# cmin only for the cycle 4 interval: the first interval starts pre-dose.
+intervals <- data.frame(
+  start = c(0, last_start),
+  end = c(7 * day, last_start + 14 * day),
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  cmin = c(FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "cmin")) |>
+  dplyr::mutate(interval = ifelse(start == 0, "Dose 1 (days 1-8)", "Cycle 4 day 15 (days 99-113)")) |>
+  dplyr::group_by(regimen, interval, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES),
+    p05 = quantile(PPORRES, 0.05),
+    p95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  )
+knitr::kable(
+  nca_tab |>
+    dplyr::rename(
+      "Regimen" = regimen,
+      "Interval" = interval,
+      "NCA parameter" = PPTESTCD,
+      "Median" = median,
+      "5th percentile" = p05,
+      "95th percentile" = p95
+    ),
+  digits = 1
+)
+
+# Simulated cohort: median dose-1 Cmax ratio, RP2D / 15 mg/kg (expected
+# near 20/15 = 1.33; the arms are independent draws, so not asserted).
+med_cmax <- nca_tab |>
+  dplyr::filter(PPTESTCD == "cmax", interval == "Dose 1 (days 1-8)")
+med_cmax$median[med_cmax$regimen == "RP2D 20 then 15 mg/kg"] /
+  med_cmax$median[med_cmax$regimen == "15 mg/kg days 1, 8, 15"]
+
+# Dose proportionality on the typical patient, where the two regimens differ
+# only in dose: the model is linear, so the dose-1 profiles scale by 20/15.
+typ_arm <- function(regimen) {
+  rxode2::rxSolve(
+    mod_typ,
+    make_events(1L, 76, 89, regimen),
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  ) |>
+    dplyr::filter(time > 0, time <= 7 * day)
+}
+r_typ <- typ_arm("RP2D 20 then 15 mg/kg")$Cc / typ_arm(arms[1])$Cc
+stopifnot(max(abs(r_typ / (20 / 15) - 1)) < 1e-6)
+```
+
+The paper reports no NCA, trough or exposure summary for olaratumab, so
+there is no published value to put beside the simulated one; the checks
+above are the closed-form solve, the agreement with the previous analysis
+that the paper reports, and dose proportionality.
+
+## Assumptions and deviations
+
+- **Infusion duration.** The article does not state the olaratumab
+  infusion duration. All simulations use a 60-minute infusion, the
+  duration used in the olaratumab studies analysed by Mo 2018.
+- **Covariate distributions.** The pooled PK dataset is not described.
+  Weight and tumour-size distributions in the virtual cohort are assumed,
+  centred on the reference medians printed in Table S3.
+- **IIV.** Table S3 gives inter-patient variability as %CV. It is converted
+  to log-normal variances with omega^2 = log(CV^2 + 1), as for the Mo 2018
+  model in this package. No covariance between CL and V1 is reported, so
+  the omega matrix is diagonal.
+- **Residual error.** The proportional component, printed as 27.7 without
+  a unit, is read as 27.7% (propSd = 0.277), consistent with the
+  "(ug/mL)" unit given only for the additive component and with the 22.5%
+  of Mo 2018.
+- **Tumour-size coefficient.** TUMRCL is printed as 0.00106 in both the
+  previous and current analyses, with different %SEE (15.4 and 26.9); the
+  printed value is used as is.
+- **Population metadata.** `n_subjects` and `n_studies` are `NA` because
+  the article does not report them for the pooled PK analysis.
