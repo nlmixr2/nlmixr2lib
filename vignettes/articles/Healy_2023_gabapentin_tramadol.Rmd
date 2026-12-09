@@ -1,0 +1,594 @@
+---
+title: "Gabapentin and tramadol in children with chronic pain (Healy 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gabapentin and tramadol in children with chronic pain (Healy 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+for (nm in c("Healy_2023_gabapentin", "Healy_2023_tramadol")) {
+  ui <- rxode2::rxode(readModelDb(nm))
+  cat("* `", nm, "`: ", ui$description, "\n", sep = "")
+}
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1002/prp2.1138>\n", sep = "")
+```
+
+Healy and colleagues designed the doses of the GABA-1 trial, which compares
+gabapentin with tramadol in children aged 3 months to under 18 years with
+chronic neuropathic pain. They fitted no new clinical data. Instead they took
+two published pediatric population PK models, adapted them, and simulated the
+trial's titration protocol in a virtual cohort:
+
+* gabapentin: the one-compartment model of Ouellet et al. (Epilepsy Res
+  2001;47:229-41) for infants and children with epilepsy, with the race effect
+  dropped (Supplement Table S2);
+* tramadol: the two-compartment parent model of Garrido et al. (Pharm Res
+  2006;23:2014-23) for children with postoperative pain, re-estimated with
+  lower inter-individual and residual variability and combined with the oral
+  drop absorption rate of Payne et al. (Anesth Prog 2002;49:109-12)
+  (Supplement Table S3).
+
+Both models are packaged here exactly as the supplement prints them, apart
+from the two points listed under Assumptions and deviations. The article and
+its supplement are open access; no erratum was found (PubMed and the journal
+page, checked 2026-12-09).
+
+# Population
+
+Neither model was refitted to new patients, so the population in each model
+file's metadata is the simulated target population. The virtual cohort
+(main-text Table 1) has 800 children built from NHANES, CALIPER and the WHO
+child growth standards, split into two gabapentin weight bands of 400:
+
+| | 5-15 kg | >15 kg | All |
+|---|---|---|---|
+| Age (years) | 2.0 (0.25-5) | 8.0 (2-17) | 4.0 (0.25-18) |
+| Weight (kg) | 12.7 (4.5-15) | 25.7 (15.1-76.6) | 15.1 |
+| BSA (m^2) | 0.55 (0.27-0.66) | 0.98 (0.6-2) | 0.64 (0.27-2) |
+| CrCL (mL/min) | 188.3 (79.4-281.5) | 163.2 (92.4-276) | 173.7 (79.4-281.5) |
+
+Values are medians (range). The "All" weight range is printed as "4.5-6.6",
+a typesetting slip for 4.5-76.6.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| **Gabapentin** | | |
+| Structure: 1 compartment, first-order absorption with lag | | Supplement Figure S2 and text |
+| `e_crcl_cl` (CL/F per mL/min CrCL) | 0.116 L/h per mL/min | Table S2, theta1, `CL = theta1 * CRCL` |
+| `lvc` (volume intercept) | log(3.26) L | Table S2, theta2, `V = (theta2 + theta3 * WT) * 2.05` |
+| `e_wt_vc` (volume slope) | 1.34 L/kg | Table S2, theta3 |
+| 2.05 volume multiplier | constant | Table S2 equation |
+| `lka` | log(1.24) 1/h | Table S2, theta4 (printed "min-1"; see Assumptions) |
+| `ltlag` | log(0.181) h | Table S2, theta5 |
+| `etae_crcl_cl`, `etalvc`, `etalka`, `etaltlag` | 0.088, 0.094, 0.185, 0.626 | Table S2, Omega1-Omega4 |
+| `addSd`, `propSd` | 1.32 mg/L, 0.064 | Table S2, sigma1, sigma2 |
+| Dose-dependent F, equation 1 | not applied | Supplement equation 1 (see Assumptions) |
+| **Tramadol** | | |
+| Structure: 2 compartments, first-order absorption, Cle and Clf leaving central | | Supplement Figure S3 |
+| `lvc`, `e_wt_vc` | log(3.12) L, 4.89 L | Table S3, theta1, theta2, `V = theta1 + theta2 * (WT/19.64)` |
+| `lcl_form_m1` (Clf) | log(0.51) L/h | Table S3, theta3 |
+| `lcl` (Cle at 19.64 kg) | log(14.7) L/h | Table S3, theta4, `Cle = theta4 * WT/19.64` |
+| `lk12`, `lk21` | log(8.4), log(1.76) 1/h | Table S3, theta5, theta6 (printed "L/h") |
+| `lka` (fixed) | log(0.834 x 60) 1/h | Table S3, theta7, 0.834 per min |
+| `lfdepot` (fixed) | log(0.68) | Table S3, theta8 |
+| `etalvc`, `etalcl_form_m1`, `etalcl`, `etalk12` | 0.1681, 0.1444, 0.0784, 0.2809 | Table S3, Omega1-Omega4 |
+| `addSd` | 43.01 ng/mL | Table S3, sigma1 |
+
+# Virtual cohort
+
+The published cohort is not available, so one is rebuilt from Table 1. Weight
+is drawn log-normally around each band's median and redrawn when it falls
+outside the band. Table 1 gives creatinine clearance per 1.73 m^2 (see
+Assumptions), so it is drawn the same way around each band's median and then
+de-indexed to the absolute value the clearance equation needs with
+`CRCL = CrCL x BSA / 1.73`. BSA comes from the power relation through the
+Table 1 band medians, `BSA = 0.55 x (WT / 12.7)^0.82`, which also returns the
+all-children median (0.63 m^2 at 15.1 kg, against 0.64).
+
+```{r cohort}
+set.seed(20231138)
+rxode2::rxSetSeed(20231138)
+
+draw_band <- function(n, wt_med, wt_lo, wt_hi, crcl_med, id0) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- exp(rnorm(n, log(wt_med), 0.35))
+    wt <- c(wt, x[x >= wt_lo & x <= wt_hi])
+  }
+  crcl_norm <- numeric(0)
+  while (length(crcl_norm) < n) {
+    x <- exp(rnorm(n, log(crcl_med), 0.25))
+    crcl_norm <- c(crcl_norm, x[x >= 79.4 & x <= 281.5])
+  }
+  wt <- wt[seq_len(n)]
+  bsa <- 0.55 * (wt / 12.7)^0.82
+  tibble::tibble(
+    id = id0 + seq_len(n),
+    WT = wt,
+    BSA = bsa,
+    CRCL_NORM = crcl_norm[seq_len(n)],
+    CRCL = CRCL_NORM * BSA / 1.73
+  )
+}
+
+n_band <- 100
+cohort <- dplyr::bind_rows(
+  draw_band(n_band, 12.7, 4.5, 15, 188.3, 0L) |> dplyr::mutate(band = "5-15 kg"),
+  draw_band(n_band, 25.7, 15.1, 76.6, 163.2, n_band) |>
+    dplyr::mutate(band = ">15 kg")
+)
+
+cohort |>
+  dplyr::group_by(band) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    WT = sprintf("%.1f (%.1f-%.1f)", median(WT), min(WT), max(WT)),
+    BSA = sprintf("%.2f", median(BSA)),
+    `CrCL per 1.73 m^2` = sprintf("%.0f", median(CRCL_NORM)),
+    `CRCL absolute (mL/min)` = sprintf("%.0f", median(CRCL)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(caption = "Simulated cohort, medians (weight range).")
+```
+
+# Dosing and sampling
+
+Table 2 gives the daily doses for each titration step, given t.i.d. (every
+8 h). Tramadol is capped at 400 mg/day. Tables 3 and 4 report exposures on
+study days 2, 4, 13, 20 and 23, one day inside each step. The comparison below
+uses the last dosing interval of each of those days (16-24 h of the day), at
+steady state for both drugs. Sampling is every 0.25 h, with extra samples
+every 0.02 h in the first quarter hour after each dose, where tramadol peaks
+(its absorption rate is 50 per hour). Each gabapentin weight band has 100 subjects
+(the paper simulated trials of 94 per arm); tramadol, a single arm for all
+weights, takes the first 50 subjects of each weight band.
+
+```{r events}
+steps <- tibble::tibble(
+  step = 1:5,
+  first_day = c(1, 3, 5, 14, 21),
+  obs_day = c(2, 4, 13, 20, 23),
+  gbp_light = c(7, 14, 21, 42, 63), # mg/kg/day, 5-15 kg
+  gbp_heavy = c(5, 10, 15, 30, 45), # mg/kg/day, >15 kg
+  tram = c(1, 2, 3, 5, 8) # mg/kg/day, all weights
+)
+step_of_day <- function(day) findInterval(day, steps$first_day)
+
+obs_grid <- sort(unique(c(
+  seq(0, 24, by = 0.25),
+  as.vector(outer(c(0, 8, 16), seq(0.02, 0.24, by = 0.02), "+"))
+)))
+
+make_events <- function(cov, daily_dose) {
+  # daily_dose: function(step, WT) -> mg/day
+  dose_days <- 1:23
+  doses <- tidyr::expand_grid(cov, day = dose_days, k = 0:2) |>
+    dplyr::mutate(
+      step = step_of_day(day),
+      time = (day - 1) * 24 + 8 * k,
+      amt = daily_dose(step, WT) / 3,
+      evid = 1L,
+      cmt = "depot"
+    )
+  obs <- tidyr::expand_grid(
+    cov,
+    day = steps$obs_day,
+    tt = obs_grid
+  ) |>
+    dplyr::mutate(
+      step = step_of_day(day),
+      time = (day - 1) * 24 + tt,
+      amt = 0,
+      evid = 0L,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(id, time, evid, amt, cmt, WT, CRCL, band, step)
+}
+
+gbp_daily <- function(step, WT) {
+  ifelse(WT <= 15, steps$gbp_light[step], steps$gbp_heavy[step]) * WT
+}
+tram_daily <- function(step, WT) pmin(steps$tram[step] * WT, 400)
+
+ev_gbp <- make_events(cohort, gbp_daily)
+cohort_tram <- cohort |>
+  dplyr::group_by(band) |>
+  dplyr::slice_head(n = 50) |>
+  dplyr::ungroup()
+ev_tram <- make_events(cohort_tram, tram_daily)
+```
+
+# Simulation
+
+```{r simulate}
+mod_gbp <- readModelDb("Healy_2023_gabapentin")
+mod_tram <- readModelDb("Healy_2023_tramadol")
+
+sim_gbp <- rxode2::rxSolve(
+  mod_gbp,
+  events = ev_gbp,
+  keep = c("band", "step"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+sim_tram <- rxode2::rxSolve(
+  mod_tram,
+  events = ev_tram,
+  keep = c("band", "step"),
+  returnType = "data.frame"
+)
+stopifnot(
+  all(is.finite(sim_gbp$Cc)),
+  all(is.finite(sim_tram$Cc))
+)
+```
+
+# Replicate Figure 1
+
+Figure 1A and 1B plot the median and 95% interval of the concentration over
+the last day of each titration step.
+
+```{r figure-1ab, fig.height = 6}
+profile_summary <- function(sim, by) {
+  sim |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(c(by, "step"))), time) |>
+    dplyr::summarise(
+      median = median(Cc),
+      lo = quantile(Cc, 0.025),
+      hi = quantile(Cc, 0.975),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(day = paste("Day", steps$obs_day[step]))
+}
+plot_profiles <- function(prof, ylab) {
+  ggplot(prof, aes(time, median)) +
+    geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70") +
+    geom_line() +
+    facet_wrap(~ factor(day, levels = paste("Day", steps$obs_day)),
+      scales = "free_x", nrow = 1
+    ) +
+    labs(x = "Time (h)", y = ylab) +
+    theme_bw()
+}
+prof_gbp <- profile_summary(sim_gbp, "band")
+plot_profiles(prof_gbp, "Gabapentin (mg/L)") +
+  facet_grid(band ~ factor(day, levels = paste("Day", steps$obs_day)),
+    scales = "free_x"
+  ) +
+  labs(title = "Replicates Figure 1A of Healy 2023")
+```
+
+```{r figure-1b}
+prof_tram <- profile_summary(sim_tram, character(0))
+plot_profiles(prof_tram, "Tramadol (ng/mL)") +
+  labs(title = "Replicates Figure 1B of Healy 2023")
+```
+
+# PKNCA over each reported study day
+
+Tables 3 and 4 report Cmax, Css and AUC0-8 as medians with 95% intervals. Css
+equals AUC0-8 / 8 in every row (for example 35.0 / 8 = 4.4 mg/L), so Css is
+the average concentration over the interval, PKNCA's `cav`.
+
+```{r pknca}
+nca_window <- function(sim, events, conc_col) {
+  win <- steps |>
+    dplyr::transmute(step, start = (obs_day - 1) * 24 + 16, end = obs_day * 24)
+  conc <- sim |>
+    dplyr::inner_join(win, by = "step") |>
+    dplyr::filter(time >= start, time <= end, !is.na(.data[[conc_col]])) |>
+    dplyr::transmute(id, band, step, time, conc = .data[[conc_col]])
+  dose <- events |>
+    dplyr::filter(evid == 1) |>
+    dplyr::inner_join(win, by = "step") |>
+    dplyr::filter(time >= start, time < end) |>
+    dplyr::select(id, band, step, time, amt)
+  dat <- PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, conc ~ time | band + step + id),
+    PKNCA::PKNCAdose(dose, amt ~ time | band + step + id),
+    intervals = dplyr::transmute(win, start, end,
+      cmax = TRUE, cav = TRUE, auclast = TRUE
+    ),
+    options = list(auc.method = "linear")
+  )
+  as.data.frame(PKNCA::pk.nca(dat)$result)
+}
+```
+
+All exposures below are computed from the model prediction `Cc`, without
+residual error.
+
+```{r nca-runs}
+nca_gbp_pred <- nca_window(sim_gbp, ev_gbp, "Cc")
+nca_tram_pred <- nca_window(
+  dplyr::mutate(sim_tram, band = "all"),
+  dplyr::mutate(ev_tram, band = "all"), "Cc"
+)
+```
+
+## Gabapentin (Table 3)
+
+```{r table-3}
+ref_gbp <- tibble::tribble(
+  ~band, ~step, ~cmax, ~cav, ~auclast,
+  ">15 kg", 1, 2.8, 0.8, 6.3,
+  "5-15 kg", 1, 2.8, 0.8, 6.4,
+  ">15 kg", 2, 3.5, 1.2, 9.7,
+  "5-15 kg", 2, 3.5, 1.2, 9.9,
+  ">15 kg", 3, 4.1, 1.7, 13.4,
+  "5-15 kg", 3, 4.1, 1.7, 13.7,
+  ">15 kg", 4, 6.2, 3.0, 24.5,
+  "5-15 kg", 4, 6.6, 3.2, 25.6,
+  ">15 kg", 5, 8.3, 4.4, 35.0,
+  "5-15 kg", 5, 9.1, 4.7, 37.2
+)
+gbp_units <- c(cmax = "mg/L", cav = "mg/L", auclast = "mg*h/L")
+cmp_gbp_pred <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::select(nca_gbp_pred, band, step, PPTESTCD, PPORRES),
+  reference = ref_gbp,
+  by = c("band", "step"),
+  params = c("auclast", "cav", "cmax"),
+  units = gbp_units
+)
+knitr::kable(cmp_gbp_pred,
+  caption = "Model prediction vs Table 3 medians."
+)
+```
+
+## Gabapentin bioavailability: three readings
+
+Supplement equation 1 prints a dose-dependent bioavailability,
+`F = (2340 * Dose / (3080 + Dose)) / Dose`, which the packaged model does not
+apply (see Assumptions). The table below rescales each simulated subject's
+AUC0-8 by three readings of it and compares the medians with Table 3: no
+dose-dependent F (the packaged model); equation 1 as an absolute
+bioavailability of the daily dose; and equation 1 relative to its value at
+900 mg/day (0.588), which is shown for comparison only.
+
+```{r f-readings}
+dose_kg <- function(band, step) {
+  ifelse(band == "5-15 kg", steps$gbp_light[step], steps$gbp_heavy[step])
+}
+f_eq1 <- function(dose) 2340 / (3080 + dose)
+f_readings <- nca_gbp_pred |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(dplyr::select(cohort, id, WT), by = "id") |>
+  dplyr::mutate(daily = dose_kg(band, step) * WT, f = f_eq1(daily)) |>
+  dplyr::group_by(band, step) |>
+  dplyr::summarise(
+    none = median(PPORRES),
+    absolute = median(PPORRES * f),
+    relative_900 = median(PPORRES * f / f_eq1(900)),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(dplyr::select(ref_gbp, band, step, auclast),
+    by = c("band", "step")
+  ) |>
+  dplyr::mutate(dplyr::across(
+    c(none, absolute, relative_900),
+    ~ 100 * (.x / auclast - 1)
+  ))
+f_readings |>
+  dplyr::rename(
+    "Table 3 AUC0-8 (mg*h/L)" = auclast,
+    "% diff, no F" = none,
+    "% diff, eq. 1 absolute" = absolute,
+    "% diff, eq. 1 relative to 900 mg/day" = relative_900
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+## Tramadol (Table 4)
+
+```{r table-4}
+ref_tram <- tibble::tribble(
+  ~band, ~step, ~cmax, ~cav, ~auclast,
+  "all", 1, 156.6, 42.4, 339.6,
+  "all", 2, 319.1, 86.5, 691.9,
+  "all", 3, 482.7, 130.7, 1046.2,
+  "all", 4, 803.7, 217.9, 1743.1,
+  "all", 5, 1275.5, 345.9, 2767.2
+)
+tram_units <- c(cmax = "ng/mL", cav = "ng/mL", auclast = "ng*h/mL")
+cmp_tram <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::select(nca_tram_pred, band, step, PPTESTCD, PPORRES),
+  reference = ref_tram,
+  by = c("band", "step"),
+  params = c("auclast", "cav", "cmax"),
+  units = tram_units
+)
+knitr::kable(cmp_tram,
+  caption = "Model prediction vs Table 4 medians."
+)
+```
+
+## Exposure distributions (Figure 1C and 1D)
+
+```{r figure-1cd}
+nca_gbp_pred |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(day = factor(paste("Day", steps$obs_day[step]),
+    levels = paste("Day", steps$obs_day)
+  )) |>
+  ggplot(aes(band, PPORRES)) +
+  geom_boxplot() +
+  geom_hline(yintercept = c(32.8, 75.1), colour = "red", linetype = "dotted") +
+  facet_wrap(~day, nrow = 1) +
+  labs(
+    x = NULL, y = "Gabapentin AUC0-8 (mg*h/L)",
+    title = "Replicates Figure 1C of Healy 2023"
+  ) +
+  theme_bw()
+
+nca_tram_pred |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(day = factor(paste("Day", steps$obs_day[step]),
+    levels = paste("Day", steps$obs_day)
+  )) |>
+  ggplot(aes(day, PPORRES)) +
+  geom_boxplot() +
+  geom_hline(yintercept = c(1600, 2400), colour = "red", linetype = "dotted") +
+  labs(
+    x = NULL, y = "Tramadol AUC0-8 (ng*h/mL)",
+    title = "Replicates Figure 1D of Healy 2023"
+  ) +
+  theme_bw()
+```
+
+# Checks
+
+```{r checks}
+pct <- function(sim, ref) 100 * (sim / ref - 1)
+med <- function(nca, param, stp, bnd) {
+  nca |>
+    dplyr::filter(PPTESTCD == param, step == stp, band == bnd) |>
+    dplyr::pull(PPORRES) |>
+    median()
+}
+
+# Typical-value solves against the closed form. At steady state the AUC over
+# one dosing interval is F * dose / CL whatever the volumes and absorption.
+typ <- function(mod, wt, crcl, amt) {
+  ev <- rxode2::et(amt = amt, ii = 8, addl = 40, cmt = "depot") |>
+    rxode2::et(seq(320, 328, by = 0.01))
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+    params = c(WT = wt, CRCL = crcl), returnType = "data.frame"
+  )
+  sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+}
+auc_gbp_typ <- typ(mod_gbp, 25.7, 90, 300)
+auc_gbp_closed <- 300 / (0.116 * 90)
+auc_tram_typ <- typ(mod_tram, 19.64, 100, 30)
+auc_tram_closed <- 1000 * 0.68 * 30 / (14.7 + 0.51)
+
+checks <- tibble::tibble(
+  check = c(
+    "Gabapentin typical AUC0-8 vs dose / CL",
+    "Tramadol typical AUC0-8 vs F x dose / (Cle + Clf)",
+    "Gabapentin >15 kg day 23 AUC0-8 vs Table 3",
+    "Gabapentin 5-15 kg day 23 AUC0-8 vs Table 3",
+    "Tramadol day 23 AUC0-8 vs Table 4",
+    "Tramadol day 2 AUC0-8 vs Table 4"
+  ),
+  pct_diff = c(
+    pct(auc_gbp_typ, auc_gbp_closed),
+    pct(auc_tram_typ, auc_tram_closed),
+    pct(med(nca_gbp_pred, "auclast", 5, ">15 kg"), 35.0),
+    pct(med(nca_gbp_pred, "auclast", 5, "5-15 kg"), 37.2),
+    pct(med(nca_tram_pred, "auclast", 5, "all"), 2767.2),
+    pct(med(nca_tram_pred, "auclast", 1, "all"), 339.6)
+  )
+)
+knitr::kable(checks, digits = 1)
+```
+
+```{r assert, include = FALSE}
+stopifnot(
+  # Closed form: the two sides use the same parameters, so the difference is
+  # only the 0.01 h trapezoid error.
+  abs(checks$pct_diff[1:2]) < 0.1,
+  # Cohort medians against the published medians. The rebuilt cohort differs
+  # from the authors' sampled cohort, so the tolerance is wider than the
+  # differences seen while writing.
+  abs(checks$pct_diff[3:4]) < 20,
+  # Tramadol runs below Table 4 by the same fraction at every dose (see
+  # Assumptions); this pins that the offset stays a constant scale.
+  checks$pct_diff[5:6] > -25,
+  checks$pct_diff[5:6] < -5,
+  abs(checks$pct_diff[5] - checks$pct_diff[6]) < 5
+)
+```
+
+# Assumptions and deviations
+
+* **Gabapentin absorption rate is per hour, not per minute.** Table S2 prints
+  Ka = 1.24 "min-1". At 74 per hour the peaks would come within minutes of the
+  lag time. Figure 1A instead shows rounded peaks one to two hours after each
+  dose, and a typical simulation with 1.24 per hour gives a day-23 peak of
+  5.9 mg/L in a 25.7 kg child, matching the figure.
+* **Tramadol absorption rate is per minute, as printed.** Table S3 gives
+  Ka = 0.834 "min-1", 50 per hour. Figure 1B shows sharp spikes at each dose,
+  and the Table 4 day-23 Cmax (1275 ng/mL) is out of reach at 0.834 per hour
+  (typical peak about 470 ng/mL). At 50 per hour the peak comes about 3 minutes
+  after the dose, so a simulated Cmax depends on how finely the first minutes
+  are sampled. On the grid used here the simulated Cmax is about twice
+  Table 4's, which therefore reflects a coarser grid the paper does not report.
+  Cmax is shown for completeness only.
+* **Dose-dependent gabapentin bioavailability (Supplement equation 1) is not
+  applied.** The supplement says it was, but applied as printed it cannot
+  reproduce the paper's results. The "three readings" table shows this. As an
+  absolute bioavailability of the daily dose it reproduces the dose trend of
+  Table 3: the paper's AUC per mg/kg falls with dose by about as much as
+  equation 1 predicts. But it puts every step from day 4 on 35-42% below
+  Table 3. Without it, the packaged model matches the maintenance doses (day
+  23 within 8%), but runs 34% low at the first step and 14% low at the
+  second. Equation 1 taken relative to its 900 mg/day value matches days 4-23
+  within 11%, but that normalisation is not printed anywhere in the paper. The
+  clearance `CL = 0.116 x CRCL` is Ouellet's apparent clearance CL/F, which
+  already carries the bioavailability of the doses it was fitted to. Applying
+  an absolute F on top counts bioavailability twice. Users who want the
+  dose-dependent form can rescale the dose with equation 1 themselves.
+* **Creatinine clearance enters as an absolute value.** Table 1 lists the
+  cohort's CrCL in mL/min, but medians of 163-188 mL/min in children of
+  13-26 kg are only physiological per 1.73 m^2, the unit of the Schwartz
+  formula the authors used for children under 12. The paper's own results fix
+  the reading. With the value de-indexed by body surface area, the two weight
+  bands reach the same day-23 exposure, as the weight-band doses were designed
+  to, and both match Table 3. With the per-1.73 m^2 value, clearance in a
+  median child would be 1.8 (>15 kg) to 3.1 (5-15 kg) times higher, and the bands
+  would no longer agree. Users should supply absolute creatinine clearance
+  (mL/min).
+* **Gabapentin Cmax in Table 3 is not reproduced.** The table's lowest-dose
+  Cmax (2.8 mg/L) is 3.5 times its Css (0.8 mg/L). No one-compartment profile
+  with these parameters has that peak-to-average ratio; the model gives about
+  1.3. The published Cmax may include residual error (additive SD 1.32 mg/L),
+  but the paper does not say how it was computed.
+* **Tramadol exposure runs 13-15% below Table 4.** The offset is the same at
+  every dose level, so it is a scale difference in clearance or
+  bioavailability, not a structural one. Removing Clf from the parent's
+  clearance would close only about 3.5 points of it. The supplement gives no
+  further detail, and the model scripts are available only on request from
+  the authors. The model is packaged as printed.
+* **O-desmethyltramadol (M1) is not modelled.** Figure S3 draws an M1
+  compartment with clearance ClM1. Table S3 gives no M1 volume or clearance,
+  and the paper reports no M1 concentrations. M1 formation (Clf) is kept as a
+  route of tramadol loss, as Figure S3 draws it.
+* **Tramadol K12 and K21 are rate constants.** Table S3 prints both in "L/h",
+  but its equations and parameter list name them transfer rate constants.
+  They are taken per hour.
+* **Variability.** Omega values in Tables S2 and S3 are taken as variances of
+  exponential random effects, as the gabapentin text states. The tramadol
+  values are exact squares of round coefficients of variation (0.41^2,
+  0.38^2, 0.28^2, 0.53^2), which supports this reading. Sigma values carry
+  concentration units and are taken as standard deviations. The gabapentin
+  combined error is encoded as a sum of variances (NONMEM `F + F*EPS(2) +
+  EPS(1)`).
+* **Virtual cohort.** Weight, creatinine clearance and BSA are rebuilt from
+  the Table 1 medians and ranges as described above. Age, height and sex are
+  not needed by either model. Within the 400 mg/day cap, tramadol doses are
+  weight-proportional and every tramadol clearance except Clf is linear in
+  weight, so tramadol exposure barely depends on the cohort.

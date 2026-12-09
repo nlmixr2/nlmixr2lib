@@ -4314,6 +4314,8 @@ navbar:
         href: articles/AlZubaydi_2024_gabapentin.html
       - text: "Gabapentin (Glerum 2018)"
         href: articles/Glerum_2018_gabapentin.html
+      - text: "Gabapentin (Healy 2023)"
+        href: articles/Healy_2023_gabapentin_tramadol.html
       - text: "Gabapentin (Zhou 2026)"
         href: articles/Zhou_2026_gabapentin.html
       - text: "Gabapentin milkcmt (Silvola 2025)"
@@ -10418,6 +10420,8 @@ navbar:
         href: articles/Soehoel_2022_tralokinumab.html
       - text: "Tramadol (AlQurain 2022)"
         href: articles/AlQurain_2022_tramadol.html
+      - text: "Tramadol (Healy 2023)"
+        href: articles/Healy_2023_gabapentin_tramadol.html
       - text: "Tramadol (Healy 2025)"
         href: articles/Healy_2025_tramadol.html
       - text: "Tramadol (Lee 2019)"
@@ -12685,6 +12689,7 @@ articles:
   - articles/He_2022_tacrolimus_wuzhi_schizandrol_cyp3a
   - articles/He_2025_YPEGrhGH
   - articles/He_2025_lidocaine
+  - articles/Healy_2023_gabapentin_tramadol
   - articles/Healy_2025_tramadol
   - articles/Heathman_2024_efavirenz
   - articles/HeermavanVoss_2024_docetaxel
