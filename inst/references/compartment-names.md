@@ -1449,6 +1449,14 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `Saito_2019_ipragliflozin_uge.R` (direct Emax of the ipragliflozin 24 h AUC, `ugecfb = Emax * AUC_IPRA / (EC50 + AUC_IPRA)`, with Emax a power function of fasting plasma glucose and absolute GFR up to a filtered-glucose threshold `FPG x GFR = 18000`; combined additive 0.352 g/24 h and proportional 19.8% residual).
 - **Notes:** The `cfb` suffix follows the `ppsvcfb` / `crcfb` / `das28cfb` precedent. A model of the ABSOLUTE 24 h urinary glucose excretion (baseline plus drug effect, as in `Riggs_2014_empagliflozin.R`, whose output is `uge`) should use a sibling `uge` rather than overload this name. Units are g/24 h; papers that report mg or mmol per 24 h must be converted (glucose 180.16 g/mol).
 
+### ucgmpcrcfb (**canonical post-dose increase in creatinine-normalised urine cGMP output**)
+- **Type:** compartment
+- **Role:** Increase in urine cyclic guanosine monophosphate (cGMP) normalised to urine creatinine over the same visit's pre-dose value, in pmol cGMP per mg creatinine, a biomarker of the pharmacological activity of natriuretic-peptide-receptor agonists (cGMP is the second messenger of NPR-A and NPR-B). **Sign convention: POSITIVE for drug effect.** Algebraic output in the founding models (no ODE state). Where the source takes the MAXIMUM over several post-dose samples, as in the founding models, a visit whose pre-dose value was the highest gives a negative value.
+- **Source aliases:**
+  - `Delta cGMP`, `maximum postdose increase in urine cGMP/Cr`, `max change from predose cGMP normalized to creatinine` -- Chan 2022 Equation 4, Tables 5 and 6, and Figure 7.
+- **Example models:** `Chan_2022_vosoritide_cgmp_cmax_phase2.R`, `Chan_2022_vosoritide_cgmp_auclast_phase2.R`, `Chan_2022_vosoritide_cgmp_cmax_phase3.R`, `Chan_2022_vosoritide_cgmp_auc60_phase3.R` (sigmoid Emax / Emax models of the maximum increase over 1, 2 and 4 h after a daily subcutaneous vosoritide dose, driven by the visit-matched observed Cmax, AUC0-t or AUC0-60min; children with achondroplasia).
+- **Notes:** Named under the `<state>cfb` change-from-baseline convention, with the `u` prefix of `ugecfb` marking urine and `cr` the creatinine normalisation. Distinct from a plasma cGMP concentration and from an un-normalised urine cGMP amount; a model of either should register a sibling rather than overload this name. The reference point is the pre-dose sample of the SAME visit, not a pre-treatment baseline.
+
 ### lnalt (**canonical natural-logarithm serum alanine aminotransferase output**)
 - **Type:** compartment
 - **Role:** Natural logarithm of serum alanine aminotransferase activity (ALT in U/L), used as a continuous hepatic-safety PD endpoint fitted on the log scale with an additive residual. Algebraic output in the founding model (no ODE state).
@@ -2617,6 +2625,14 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Source aliases:** none.
 - **Example models:** osteoporosis PD models.
 
+### CXM (**canonical collagen type X marker**)
+- **Type:** compartment
+- **Role:** Serum collagen type X marker (CXM), a degradation fragment of type X collagen produced by hypertrophic chondrocytes during endochondral ossification and a biomarker of growth-plate activity, in pg/mL. Uppercase to match the sibling bone biomarker outputs (`P1NP`, `OSTCALC`).
+- **Source aliases:**
+  - `CXM`, `collagen type X marker` -- Chan 2022 Methods and Table 4; `mean CXM` there is the patient's mean over the on-treatment visits.
+- **Example models:** `Chan_2022_vosoritide_cxm_cmax.R`, `Chan_2022_vosoritide_cxm_auclast.R` (sigmoid Emax models of the individual mean serum CXM from day 10 to day 183 of daily subcutaneous vosoritide, driven by the individual mean observed Cmax or AUC0-t; children with achondroplasia; E0 is the level at zero exposure).
+- **Notes:** An absolute concentration, so it takes no `cfb` suffix; a model of the change from baseline should register a sibling under the `<state>cfb` convention. Each model states whether the value is a single measurement or a mean over visits. Measured in the founding study by a relative quantitative electrochemiluminescence assay with a limit of detection of 914 pg/mL.
+
 ### TT (**canonical total testosterone / thrombin time**)
 - **Type:** compartment
 - **Role:** Total testosterone (endocrinology) or thrombin time (coagulation) -- paper-dependent; both share the TT abbreviation in the contexts where it appears.
@@ -3206,20 +3222,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Dolder_2017_lysergide_hr.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline, Emax 22 and 33 beats/min at the 100 and 200 ug doses); `Gupta_2020_brigatinib_HR.R` (linear change from baseline in heart rate against time-matched brigatinib concentration, -3.86 beats/min at 1452 ng/mL).
 - **Notes:** The Dolder 2017 effect is PLACEBO-corrected rather than baseline-corrected: the value after the drug minus the value in the same subject at the same clock time in a placebo session of the crossover, which removes circadian and placebo effects. It is a change score all the same and takes the `<state>cfb` suffix, as `fvcppcfb` does for a placebo-corrected change; note the reference in each model's `units` entry. The older `d_hr` entry describes the same quantity under the retired `d_` prefix.
 
-### prcfb (**canonical change in PR interval output**)
+### agvcfb (**canonical change from baseline in annualized growth velocity output**)
 - **Type:** compartment
-- **Role:** Change from baseline in the electrocardiographic PR interval (onset of the P wave to the start of the QRS complex), in milliseconds, a signed quantity. Used as the observation variable of concentration-PR models, the atrioventricular-conduction companion of a concentration-QTc analysis. Change-score name by the library-wide `<state>cfb` convention; no absolute-PR sibling is registered.
-- **Source aliases:** `PR change from baseline`, `delta PR` (Gupta 2020 Figure 4d and Methods equation 3) -- translate to `prcfb`.
-- **Example models:** `Gupta_2020_brigatinib_PR.R` (founding example; linear change from baseline in PR against time-matched brigatinib concentration, +9.36 ms at the 1452 ng/mL steady-state Cmax and +12.1 ms at 2904 ng/mL).
-- **Notes:** Positive values are PR prolongation (slowed atrioventricular conduction). Residual error follows the standard per-output rule (`addSd` for a single-output model, `addSd_prcfb` when multi-output). Distinct from `QTc` / `QTcF` (ventricular repolarisation) and `hrcfb` (rate).
-
-### co (**canonical total cardiac output output**)
-- **Type:** compartment
-- **Role:** Total cardiac output (L/min) as a model output: the whole-body blood flow ejected by the heart, observed with its own residual error. In the founding example it is an algebraic empirical time course rather than an ODE state, and it also drives the drug clearances.
+- **Role:** Change in annualized growth velocity (AGV) from a pre-treatment baseline, in cm/yr, the primary efficacy endpoint of growth-promoting therapies in short-stature conditions. AGV over an interval is the standing-height gain divided by the interval length in days, times 365.25 (Chan 2022 Equation 1). **Sign convention: POSITIVE for drug effect** (faster growth). Algebraic output in the founding models (no ODE state); the baseline and the end of the on-treatment interval must be stated in each model's `units` or `description`.
 - **Source aliases:**
-  - `CO` -- the near-universal clinical abbreviation; used directly in Bienert 2020 Eq. 2 and Table 3 (FloTrac/Vigileo pulse-contour measurement).
-- **Example models:** `Bienert_2020_propofol_fentanyl.R` (linear in time from baseline `rbase_co` at slope `slope_co`, constant after 300 min; scales the propofol and fentanyl CL, Q1 and Q2 by `co / 6.5`; fitted jointly with `Cc`, `Cc_fentanyl` and `BIS`; additive residual `addSd_co`).
-- **Notes:** Holds a blood flow, not a drug concentration. Lower-case, in the PD-state family with `hr`, `map` and `sbp`. Distinct from the ventricle-specific neonatal outputs `rvo` and `lvo` (mL/kg/min), from the physiological PBPK constant `qc` / `lqc` in `parameter-names.md` (a fixed or randomly drawn flow parameter, not an observed output), and from the `co` turnover state in `Snelder_2013_cardiovascular_rat.R`, which is the same quantity declared as a paper-specific compartment.
+  - `Delta AGV`, `change in AGV from baseline` -- Chan 2022 Equation 2 and Table 3.
+- **Example models:** `Chan_2022_vosoritide_agv_cmax.R`, `Chan_2022_vosoritide_agv_auclast.R` (sigmoid Emax models of the change from the pre-treatment AGV, measured over the last 6 months of an observational run-in study, to the AGV over days 1-183 of daily subcutaneous vosoritide, driven by the individual mean observed Cmax or AUC0-t; children with achondroplasia).
+- **Notes:** Named under the library-wide `<state>cfb` change-from-baseline convention (see `bcvacfb`). No absolute-AGV output is registered; a model of the absolute growth velocity should register `agv`, and a model of height or height z-score a separate name, since a velocity and a stature are not interchangeable.
 
 ### rvo (**canonical right ventricular cardiac output PD output**)
 - **Type:** compartment

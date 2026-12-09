@@ -12040,6 +12040,22 @@ navbar:
         href: articles/Naik_2016_vortioxetine.html
       - text: "Vosoritide (Qi 2024)"
         href: articles/Qi_2024_vosoritide.html
+      - text: "Vosoritide agv auclast (Chan 2022)"
+        href: articles/Chan_2022_vosoritide.html
+      - text: "Vosoritide agv cmax (Chan 2022)"
+        href: articles/Chan_2022_vosoritide.html
+      - text: "Vosoritide cgmp auc60 phase3 (Chan 2022)"
+        href: articles/Chan_2022_vosoritide.html
+      - text: "Vosoritide cgmp auclast phase2 (Chan 2022)"
+        href: articles/Chan_2022_vosoritide.html
+      - text: "Vosoritide cgmp cmax phase2 (Chan 2022)"
+        href: articles/Chan_2022_vosoritide.html
+      - text: "Vosoritide cgmp cmax phase3 (Chan 2022)"
+        href: articles/Chan_2022_vosoritide.html
+      - text: "Vosoritide cxm auclast (Chan 2022)"
+        href: articles/Chan_2022_vosoritide.html
+      - text: "Vosoritide cxm cmax (Chan 2022)"
+        href: articles/Chan_2022_vosoritide.html
       - text: "Voxelotor (Savic 2022)"
         href: articles/Savic_2022_voxelotor.html
       - text: "Vrc01 (Huang 2017)"
@@ -12793,7 +12809,7 @@ articles:
   - articles/Chan_2020_fenebrutinib
   - articles/Chan_2021_gdc0334
   - articles/Chan_2021_pregabalin
-  - articles/Chan_2023_amodiaquine
+  - articles/Chan_2022_vosoritide
   - articles/Chan_2023_nirmatrelvir
   - articles/Chan_2025_atezolizumab_sc_nsclc
   - articles/Chandasana_2023_dolutegravir

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gastine 2022 ampicillin + gentamicin joint model ([doi:10.1093/jac/dkab413](https://doi.org/10.1093/jac/dkab413)) -- neonates with suspected sepsis in Kenya.
+- Add Chan 2022 vosoritide exposure-response models for growth velocity, collagen type X marker and urine cGMP ([doi:10.1007/s40262-021-01059-1](https://doi.org/10.1007/s40262-021-01059-1)) -- children with achondroplasia (registers `AUC_VOSORITIDE_LAST`, `AUC_VOSORITIDE_60MIN` and the `agvcfb`, `CXM` and `ucgmpcrcfb` outputs).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
