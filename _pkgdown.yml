@@ -5752,10 +5752,14 @@ navbar:
         href: articles/Zhang_2022_linezolid.html
       - text: "Linezolid (Zhang 2026)"
         href: articles/Zhang_2026_linezolid.html
+      - text: "Linezolid anemia (Keutzer 2023)"
+        href: articles/Keutzer_2023_linezolid.html
       - text: "Linezolid cns pbpk (Litjens 2023)"
         href: articles/Litjens_2023_linezolid_tuberculous_meningitis.html
       - text: "Linezolid continuous (Hui 2024)"
         href: articles/Hui_2024_linezolid.html
+      - text: "Linezolid dropout (Keutzer 2023)"
+        href: articles/Keutzer_2023_linezolid.html
       - text: "Linezolid fosfomycin ATCC29212 (Mao 2021)"
         href: articles/Mao_2021_linezolid_fosfomycin.html
       - text: "Linezolid fosfomycin strain1 (Mao 2021)"
@@ -5770,6 +5774,10 @@ navbar:
         href: articles/Srivastava_2017_linezolid.html
       - text: "Linezolid intermittent (Hui 2024)"
         href: articles/Hui_2024_linezolid.html
+      - text: "Linezolid neuropathy (Keutzer 2023)"
+        href: articles/Keutzer_2023_linezolid.html
+      - text: "Linezolid platelets (Keutzer 2023)"
+        href: articles/Keutzer_2023_linezolid.html
       - text: "Linvencorvir (Cosson 2021)"
         href: articles/Cosson_2021_linvencorvir.html
       - text: "Linzagolix (Pohl 2022)"
@@ -13021,6 +13029,7 @@ articles:
   - articles/Ketharanathan_2023_pentobarbital
   - articles/Keunecke_2020_regorafenib
   - articles/Keutzer_2020_rifampicin
+  - articles/Keutzer_2023_linezolid
   - articles/Khalil_2020_tapentadol
   - articles/KhanAsa_2020_voriconazole
   - articles/Khan_2015_ciprofloxacin
