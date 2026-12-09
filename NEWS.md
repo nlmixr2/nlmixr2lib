@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Srinivasula 2023 tenofovir lymph-node PBPK ([doi:10.3389/fimmu.2023.1213455](https://doi.org/10.3389/fimmu.2023.1213455)) -- typical SIV-infected rhesus macaque on daily subcutaneous tenofovir; two scenarios for the rise of PBMC and LNMC tenofovir diphosphate over three months of therapy.
+- Add Scott 2023 tenofovir and emtricitabine ([doi:10.3389/frph.2023.1224580](https://doi.org/10.3389/frph.2023.1224580)) -- HIV-negative cisgender women on TDF/FTC PrEP, non-pregnant and pregnant.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
