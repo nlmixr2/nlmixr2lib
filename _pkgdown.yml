@@ -10786,8 +10786,8 @@ navbar:
         href: articles/Vogiatzi_2023_testosteroneEnanthate.html
       - text: "TestosteroneUndecanoate (Pastuszak 2021)"
         href: articles/Pastuszak_2021_testosteroneUndecanoate.html
-      - text: "Tetrahydrocannabinol (Hansen 2024)"
-        href: articles/Hansen_2024_cannabinoids.html
+      - text: "Tetracosactide (Wang 2021)"
+        href: articles/Wang_2021_tetracosactide.html
       - text: "Tetrahydrocannabinol (Henthorn 2024)"
         href: articles/Henthorn_2024_tetrahydrocannabinol.html
       - text: "Tetrahydrocannabinol (Li 2025)"
@@ -15602,6 +15602,7 @@ articles:
   - articles/Wang_2021_pertuzumab
   - articles/Wang_2021_polymyxinB
   - articles/Wang_2021_sunitinib
+  - articles/Wang_2021_tetracosactide
   - articles/Wang_2022_abrocitinib_QTc
   - articles/Wang_2022_aripiprazole
   - articles/Wang_2022_daidzein_equol

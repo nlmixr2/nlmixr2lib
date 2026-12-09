@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xiao 2021 olanzapine ([doi:10.2147/DDDT.S316110](https://doi.org/10.2147/DDDT.S316110)) -- elderly (>= 65 years) Chinese non-smoking psychiatric inpatients on routine therapeutic drug monitoring.
+- Add Wang 2021 tetracosactide (synthetic ACTH1-24 depot) PK and baseline-adjusted free cortisol PD ([doi:10.1002/cpdd.894](https://doi.org/10.1002/cpdd.894)) -- healthy adults.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
