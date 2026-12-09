@@ -71,11 +71,11 @@ FernandezTeruel_2022_lurbinectedin_orr <- function() {
 
   ini({
     logite0 <- fixed(-10)
-    label("Logit of the objective-response probability at zero exposure (unitless logit)") # Eq. 7, intercept printed as the constant -10
+    label("Logit of the objective-response probability at zero exposure (unitless)") # Eq. 7, intercept printed as the constant -10
     emax_sensitive <- 10.81
-    label("Maximal logit increase with exposure, sensitive disease (unitless logit)") # Table 1 'Emax sensitive' = 10.81 (RSE 3.94%)
+    label("Maximal logit increase with exposure, sensitive disease (unitless)") # Table 1 'Emax sensitive' = 10.81 (RSE 3.94%)
     emax_resistant <- 8.49
-    label("Maximal logit increase with exposure, resistant disease (unitless logit)") # Table 1 'Emax resistant' = 8.49 (RSE 5.88%)
+    label("Maximal logit increase with exposure, resistant disease (unitless)") # Table 1 'Emax resistant' = 8.49 (RSE 5.88%)
     lec50 <- log(877)
     label("Unbound AUC producing half the maximal logit increase (ng*h/L)") # Table 1 'EC50 (ng*h/L)' = 877 (RSE 7.73%)
     lhill <- fixed(log(10))
@@ -85,7 +85,7 @@ FernandezTeruel_2022_lurbinectedin_orr <- function() {
     # no residual error. The tiny fixed additive residual lets rxode2 attach
     # an error model to the probability; it is not a published quantity.
     addSd_prob_orr_central <- fixed(0.001)
-    label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli with no residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

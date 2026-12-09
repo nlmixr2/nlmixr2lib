@@ -88,7 +88,7 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease <- function() {
 
   ini({
     logite0 <- -4.61
-    label("Logit of the grade >= 3 thrombocytopenia probability at zero exposure and reference covariates (unitless logit)") # Table 1 'Baseline' = -4.61 (RSE 8.32%)
+    label("Logit of the grade >= 3 thrombocytopenia probability at zero exposure and reference covariates (unitless)") # Table 1 'Baseline' = -4.61 (RSE 8.32%)
     e_aucu_logit <- 0.000873
     label("Logit slope per ng*h/L of unbound AUC (1/(ng*h/L))") # Table 1 'SlopeAUCu (ng*h/L)' = 0.000873 (RSE 19.9%)
     e_plt_logit <- -0.01
@@ -99,7 +99,7 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease <- function() {
     label("Logit slope per g/dL of baseline albumin above 4.0 (1/(g/dL))") # Table 1 'SlopeAlbumin' = -1.04 (RSE 36.9%)
 
     addSd_prob_plt_decrease <- fixed(0.001)
-    label("Placeholder additive residual SD on the grade >= 3 thrombocytopenia probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the grade >= 3 thrombocytopenia probability; the source likelihood is Bernoulli with no residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

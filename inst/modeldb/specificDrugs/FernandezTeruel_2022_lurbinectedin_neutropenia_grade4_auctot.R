@@ -57,14 +57,14 @@ FernandezTeruel_2022_lurbinectedin_neutropenia_grade4_auctot <- function() {
 
   ini({
     logite0 <- fixed(-10)
-    label("Logit of the grade 4 neutropenia probability at zero exposure (unitless logit)") # Results: base 'fixed to a low value (-10)' (stated for the AUCu model; the AUCtot model is described as equivalent)
+    label("Logit of the grade 4 neutropenia probability at zero exposure (unitless)") # Results: base 'fixed to a low value (-10)' (stated for the AUCu model; the AUCtot model is described as equivalent)
     emax <- 9.28
-    label("Maximal logit increase with total exposure (unitless logit)") # Table 1 row printed under 'model based on AUCu': Emax = 9.28 (RSE 3.23%); attributed to AUCtot, see vignette
+    label("Maximal logit increase with total exposure (unitless)") # Table 1 row printed under 'model based on AUCu': Emax = 9.28 (RSE 3.23%); attributed to AUCtot, see vignette
     lec50 <- log(65.4)
     label("Total AUC producing half the maximal logit increase (ug*h/L)") # Table 1 row printed under 'model based on AUCu': EC50 = 65.4 (RSE 35.0%); attributed to AUCtot, see vignette
 
     addSd_prob_neutropenia_grade4 <- fixed(0.001)
-    label("Placeholder additive residual SD on the grade 4 neutropenia probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the grade 4 neutropenia probability; the source likelihood is Bernoulli with no residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

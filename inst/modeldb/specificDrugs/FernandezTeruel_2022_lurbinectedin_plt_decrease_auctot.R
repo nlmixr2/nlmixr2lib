@@ -93,7 +93,7 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot <- function() {
 
   ini({
     logite0 <- -3.96
-    label("Logit of the grade >= 3 thrombocytopenia probability at zero exposure and reference covariates (unitless logit)") # Table 1 AUCtot model 'Baseline' = -3.96 (RSE 10.1%)
+    label("Logit of the grade >= 3 thrombocytopenia probability at zero exposure and reference covariates (unitless)") # Table 1 AUCtot model 'Baseline' = -3.96 (RSE 10.1%)
     e_auc_logit <- 0.00136
     label("Logit slope per ug*h/L of total AUC (1/(ug*h/L))") # Table 1 AUCtot model 'SlopeAUCu (ug*h/L)' = 0.00136 (RSE 34.2%); the row label repeats 'AUCu' but the unit and model heading are AUCtot
     e_plt_logit <- -0.00635
@@ -106,7 +106,7 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot <- function() {
     label("Logit slope per mg/dL of baseline AAG above 121 (1/(mg/dL))") # Table 1 AUCtot model 'SlopeAAG' = -0.00911 (RSE 45.5%); centring value assumed, see vignette
 
     addSd_prob_plt_decrease <- fixed(0.001)
-    label("Placeholder additive residual SD on the grade >= 3 thrombocytopenia probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the grade >= 3 thrombocytopenia probability; the source likelihood is Bernoulli with no residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
