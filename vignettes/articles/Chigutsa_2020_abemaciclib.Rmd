@@ -529,7 +529,7 @@ d1_m3 <- as.data.frame(s_m3$params) |>
 failed_m3 <- unique(sim_m3$id[is.na(sim_m3$Cc)])
 filter(d1_m3, id %in% failed_m3)
 stopifnot(
-  length(failed_m3) <= 3L,
+  length(failed_m3) <= 2L,
   # each one an input lasting at least ten times the 1344 h simulation
   all(d1_m3$d1_h[d1_m3$id %in% failed_m3] > 10 * 1344)
 )
