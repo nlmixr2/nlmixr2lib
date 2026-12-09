@@ -26668,6 +26668,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Ferl_2018_mosunetuzumab_cyno_covariates.R` (CHO material: V1 108 vs 43.6 mL/kg, CLd 61.8 vs 34.3 mL/day/kg, CL2_0 120 vs 855 mL/day/kg, each encoded as a symmetric `_ecoli` / `_cho` pair of log-scale parameters selected by the indicator).
 - **Notes:** Member of the `FORM_<drug>_<formulation>` family, and a manufacturing cell-line comparability indicator in the same sense as `FORM_LEB_NS0` / `FORM_LEB_CHO_PHASE2`. Only two of the seven NHP cohorts received CHO material, most of it in one study (n = 44), so Ferl 2018 cautions that the effect may be confounded with between-study variability. Set to 0 to reproduce the paper's human projection, which uses the E. coli reference values.
 
+### FORM_EV_RFL6 (**canonical for small extracellular vesicles derived from RFL-6 rat lung fibroblasts vs clone 9 hepatocytes**)
+- **Description:** 1 = the administered small extracellular vesicles (sEVs) were isolated from the culture medium of RFL-6 rat lung fibroblasts, 0 = otherwise. One of two mutually exclusive indicators decomposing a three-level EV source-cell-line covariate; the reference level (both indicators 0) is sEVs from clone 9 rat liver hepatocytes. Subject-level: each animal received sEVs from one cell line.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (with `FORM_EV_RMC` = 0: clone 9 hepatocyte sEVs).
+- **Source aliases:**
+  - `CellLinenum == 1` -- De Luca 2021 Supplementary Note Phoenix model code (`CellLinenum` 0 = clone 9, 1 = RFL-6, 2 = RMC; Supplementary Data 2 column `Cell_line_number`).
+- **Example models:** `DeLuca_2021_extracellularVesicles_rat.R` (exponential effects on V2 -0.0247, V3 +1.72, Cl -1.57 and Cl3 +1.77).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family, with `EV` as the product token: the cell line that produced an EV preparation is a product-source attribute in the same sense as `FORM_MOSU_CHO`. The founding authors note that the cell-line effect may also carry the cell-line-specific culture medium and FBS percentage.
+
+### FORM_EV_RMC (**canonical for small extracellular vesicles derived from RMC rat kidney mesangial cells vs clone 9 hepatocytes**)
+- **Description:** 1 = the administered small extracellular vesicles (sEVs) were isolated from the culture medium of RMC rat kidney mesangial cells, 0 = otherwise. One of two mutually exclusive indicators decomposing a three-level EV source-cell-line covariate; the reference level (both indicators 0) is sEVs from clone 9 rat liver hepatocytes. Subject-level: each animal received sEVs from one cell line.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (with `FORM_EV_RFL6` = 0: clone 9 hepatocyte sEVs).
+- **Source aliases:**
+  - `CellLinenum == 2` -- De Luca 2021 Supplementary Note Phoenix model code.
+- **Example models:** `DeLuca_2021_extracellularVesicles_rat.R` (exponential effects on V2 -1.40, V3 +0.078, Cl -0.343 and Cl3 +1.09).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family; see `FORM_EV_RFL6`.
+
 ### FORM_GCSF_PEG (**canonical for pegylated vs non-pegylated recombinant human G-CSF formulation indicator**)
 - **Description:** 1 = pegfilgrastim (recombinant human G-CSF conjugated to a 20 kDa monomethoxy-polyethylene-glycol moiety, apparent MW approximately 39 kDa), 0 = filgrastim (non-pegylated recombinant human G-CSF, MW 18.8 kDa). Categorical drug-type covariate on the SC absorption / distribution / clearance / binding-affinity parameters (FSC, KSC, VD, CLD, KD). Subject-level (each subject received one drug per study cohort in the pooled analyses).
 - **Units:** (binary)

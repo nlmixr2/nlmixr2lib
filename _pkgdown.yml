@@ -4174,6 +4174,8 @@ navbar:
         href: articles/Gao_2012_exenatide.html
       - text: "Exendin939 (Ng 2018)"
         href: articles/Ng_2018_exendin939.html
+      - text: "ExtracellularVesicles rat (DeLuca 2021)"
+        href: articles/DeLuca_2021_extracellularVesicles.html
       - text: "F53b human pbpk (Zhang 2024)"
         href: articles/Zhang_2024_f53b_pbpk.html
       - text: "F53b human prepregnancy pbpk (Zhang 2024)"
@@ -13032,6 +13034,7 @@ articles:
   - articles/DeCock_2012_propyleneGlycol
   - articles/DeJongh_2014_antithrombin
   - articles/DeJongh_2025_azd7648_olaparib_xenograft
+  - articles/DeLuca_2021_extracellularVesicles
   - articles/Debord_2001_cyclosporin
   - articles/Decker_2024_baricitinib
   - articles/Decker_2026_baricitinib
