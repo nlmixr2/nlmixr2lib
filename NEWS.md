@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Esdonk 2020 BIM23B065 growth hormone and prolactin PK/PD ([doi:10.1007/s10928-020-09683-3](https://doi.org/10.1007/s10928-020-09683-3)) -- healthy men.
+- Add van Esdonk 2020 growth hormone kinetics and GHRH stimulation ([doi:10.1111/bcp.14265](https://doi.org/10.1111/bcp.14265)) -- healthy normal-weight and obese women (registers the analyte suffix `ghrh`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
