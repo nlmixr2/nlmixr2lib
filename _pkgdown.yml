@@ -4442,6 +4442,8 @@ navbar:
         href: articles/MedellinGaribay_2015_gentamicin.html
       - text: "Gentamicin (Mohamed 2012)"
         href: articles/Mohamed_2012_gentamicin.html
+      - text: "Gentamicin (Pai 2023)"
+        href: articles/Pai_2023_aminoglycosides.html
       - text: "Gentamicin (Paioni 2021)"
         href: articles/Paioni_2021_gentamicin.html
       - text: "Gentamicin (Samb 2022)"
@@ -10310,6 +10312,8 @@ navbar:
         href: articles/Hennig_2008_tobramycin.html
       - text: "Tobramycin (Livio 2014)"
         href: articles/Livio_2014_tobramycin.html
+      - text: "Tobramycin (Pai 2023)"
+        href: articles/Pai_2023_aminoglycosides.html
       - text: "Tobramycin (Smit 2019)"
         href: articles/Smit_2019_tobramycin.html
       - text: "Tobramycin (VanWart 2025)"
@@ -13872,6 +13876,7 @@ articles:
   - articles/Padari_2018_penicillin_G
   - articles/Padavia_2024_paracetamol
   - articles/Padoin_1998_cephalexin_rat
+  - articles/Pai_2023_aminoglycosides
   - articles/Pai_2025_ceftolozane_tazobactam
   - articles/Paiboonvong_2025_sitafloxacin
   - articles/Paioni_2021_gentamicin
