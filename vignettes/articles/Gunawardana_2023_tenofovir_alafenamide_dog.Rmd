@@ -1,0 +1,418 @@
+---
+title: "Tenofovir alafenamide implants in beagle dogs (Gunawardana 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tenofovir alafenamide implants in beagle dogs (Gunawardana 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gunawardana_2023_tenofovir_alafenamide_dog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gunawardana_2023_tenofovir_alafenamide_dog"))$description`
+* Article: <https://doi.org/10.1007/s11095-022-03440-6> (open access, PMC10421770)
+* Structural model: <https://doi.org/10.1038/s41598-022-11020-2> (Gunawardana 2022,
+  Sci Rep, Figure 7 and Equations 1-3), which the 2023 article cites for its
+  "published, simple, structural PK model" and adapts to dogs.
+
+The 2023 article fits the model in Phoenix (extended least squares, FOCE) to
+plasma tenofovir (TFV) and PBMC tenofovir diphosphate (TFV-DP) after a 1 mg/kg
+intravenous (IV) tenofovir alafenamide (TAF) infusion and after continuous TAF
+delivery from subdermal implants. Table V reports the pooled systemic
+parameters; Table VI reports per-study / per-implant-configuration summaries of
+the animal-level apparent bioavailability (F) and TFV-to-TFV-DP formation
+clearance (Vm/Km), which the authors used to simulate Figure 8.
+
+# Population
+
+Healthy young adult beagle dogs from three studies: S14161 (IV TAF 1.0 mg/kg
+as a 30-min infusion; N = 4 females, 10.5-11.1 kg), S14168 (one 40-mm implant,
+N = 4, or two implants in the same subcutaneous pocket, N = 8; females,
+8.0-13.9 kg; implants removed on day 30), and the authors' 2014 single-implant
+study (N = 4; Gunawardana 2015). Implant TAF release rates were measured by
+residual-drug analysis (Table II: median 2.07 mg/day for a single implant and
+2.89 mg/day summed over two implants in one pocket; 1.07 mg/day in the 2014
+study, Figure 8 legend).
+
+```{r population}
+str(readModelDb("Gunawardana_2023_tenofovir_alafenamide_dog")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (Cl) | 174 L/day | Table V |
+| `lvc` (V) | 84.7 L | Table V |
+| `lq` (Clp) | 681 L/day | Table V |
+| `lvp` (Vp) | 534 L | Table V |
+| `lka` (1/MAT) | 1440 /day | Table V 'MAT' printed as '< 1' min; 1 min used |
+| `lfdepot` (F) | 3.4 | Table V (overall across studies) |
+| `lkinf_pbmc` (Vm/Km) | 1.7e-4 L/day | Table V |
+| `lkeff_pbmc` (Kout) | 1.84 /day | Table V |
+| `propSd` | 0.746 | Table V 'Model error, Plasma' 74.6% |
+| `propSd_Cpbmc_tfvdp` | 1.05 | Table V 'Model error, PBMC' 105% |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Sci Rep 2022 Eqs. 1-2, Figure 7 |
+| `d/dt(pbmc_tfvdp)` | n/a | Sci Rep 2022 Eq. 3, Figure 7 (Vcell = 7.55e-7 L/10^6 cells) |
+| Molar dosing, 100% TAF-to-TFV conversion | n/a | Sci Rep 2022 Figure 7 legend; 2023 Results ('converted to molar concentrations') |
+| Per-group F and Vm/Km (Figure 8) | see below | Table VI |
+
+Table VI group means used for the Figure 8 replication:
+
+```{r table6}
+table6 <- tibble::tribble(
+  ~panel, ~scenario,                                  ~rate_mg_day, ~fdepot, ~vmkm,
+  "a",    "IV 1.0 mg/kg (S14161)",                    NA,           NA,      2030e-6,
+  "b",    "Historical single implant (2014)",         1.07,         11.2,    10.6e-6,
+  "c",    "Single implant (S14168)",                  2.07,         9.62,    378e-6,
+  "d",    "Two implants, one pocket (S14168)",        2.89,         1.54,    185e-6
+)
+knitr::kable(
+  table6 |>
+    dplyr::rename(
+      "Figure 8 panel" = panel, "Scenario" = scenario,
+      "TAF release (mg/day)" = rate_mg_day, "F" = fdepot,
+      "Vm/Km (L/day)" = vmkm
+    ),
+  caption = "Release rates (Table II medians; Figure 8 legend for panel b) and Table VI mean F and Vm/Km."
+)
+```
+
+# Simulation
+
+The model has no between-animal variability (none was reported), so every
+simulation below is a deterministic typical-value solve. Doses are converted
+from TAF mass to TFV-equivalent micromoles with the TAF free-base molar mass
+(476.47 g/mol); an implant is a zero-order infusion of its release rate into
+`depot` for 30 days.
+
+```{r simulate}
+mod <- readModelDb("Gunawardana_2023_tenofovir_alafenamide_dog")
+mw_taf <- 476.47
+wt_iv <- 10.8 # midpoint of the S14161 weight range (10.5-11.1 kg)
+dose_iv_umol <- 1.0 * wt_iv / mw_taf * 1000
+
+make_events <- function(id, dose_cmt, amt, rate, obs_times) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = amt, rate = rate, evid = 1L,
+               cmt = dose_cmt, dvid = NA_integer_),
+    data.frame(id = id, time = obs_times, amt = NA_real_, rate = NA_real_,
+               evid = 0L, cmt = "central", dvid = 1L)
+  )
+}
+
+solve_scenario <- function(id, panel, rate_mg_day, fdepot, vmkm, obs_times) {
+  if (is.na(rate_mg_day)) {
+    # 30-minute IV infusion straight into central; F does not apply.
+    ev <- make_events(id, "central", dose_iv_umol, dose_iv_umol * 48, obs_times)
+    pars <- c(lkinf_pbmc = log(vmkm))
+  } else {
+    r <- rate_mg_day / mw_taf * 1000
+    ev <- make_events(id, "depot", r * 30, r, obs_times)
+    pars <- c(lfdepot = log(fdepot), lkinf_pbmc = log(vmkm))
+  }
+  rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame") |>
+    # A one-subject solve returns no id column; restore it for PKNCA.
+    dplyr::mutate(id = id, panel = panel)
+}
+
+obs_iv <- sort(unique(c(seq(0, 1, by = 0.01), seq(1, 7, by = 0.05))))
+obs_imp <- seq(0, 40, by = 0.1)
+
+sim_fig8 <- dplyr::bind_rows(
+  solve_scenario(1, "a", NA, NA, table6$vmkm[1], obs_iv),
+  solve_scenario(2, "b", 1.07, 11.2, 10.6e-6, obs_imp),
+  solve_scenario(3, "c", 2.07, 9.62, 378e-6, obs_imp),
+  solve_scenario(4, "d", 2.89, 1.54, 185e-6, obs_imp)
+) |>
+  # Figure 8 plots PBMC TFV-DP in umol/L using 0.2 uL per 10^6 cells:
+  # 1 fmol/10^6 cells = 5.0e-3 umol/L (2023 Results).
+  dplyr::mutate(tfvdp_um = Cpbmc_tfvdp * 5e-3)
+
+stopifnot(all(c("peripheral1", "pbmc_tfvdp") %in% names(sim_fig8)))
+```
+
+# Replicate Figure 8
+
+```{r figure-8, fig.height = 6}
+# Replicates Figure 8 of Gunawardana 2023: typical plasma TFV (blue) and PBMC
+# TFV-DP (red) in umol/L for the IV study and three implant scenarios.
+sim_fig8 |>
+  dplyr::select(panel, time, `Plasma TFV` = Cc, `PBMC TFV-DP` = tfvdp_um) |>
+  tidyr::pivot_longer(-c(panel, time), names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(conc > 0) |>
+  ggplot(aes(time, conc, colour = analyte)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x", labeller = label_both) +
+  scale_y_log10(limits = c(1e-3, 1e3)) +
+  scale_colour_manual(values = c(`Plasma TFV` = "blue", `PBMC TFV-DP` = "red")) +
+  labs(x = "Time (day)", y = "Concentration (umol/L)", colour = NULL,
+       caption = "Replicates Figure 8 of Gunawardana 2023 (Table V systemic parameters, Table VI F and Vm/Km).")
+```
+
+The simulated lines are compared below with values the maintainers read off
+the published Figure 8 lines (log axis, so a reading is good to roughly 10-20%).
+
+```{r figure-8-check}
+at <- function(p, t) sim_fig8 |> dplyr::filter(panel == p, abs(time - t) < 1e-6)
+fig8_read <- tibble::tribble(
+  ~panel, ~what,                          ~time, ~analyte,      ~published,
+  "a",    "TFV-DP near its peak",          0.25,  "tfvdp_um",    200,
+  "a",    "TFV on day 7",                  7,     "Cc",          0.005,
+  "b",    "TFV plateau",                   20,    "Cc",          0.14,
+  "b",    "TFV-DP plateau",                20,    "tfvdp_um",    3.7,
+  "c",    "TFV plateau",                   20,    "Cc",          0.09,
+  "c",    "TFV-DP plateau",                20,    "tfvdp_um",    100,
+  "d",    "TFV plateau",                   20,    "Cc",          0.05,
+  "d",    "TFV-DP plateau",                20,    "tfvdp_um",    28
+)
+fig8_cmp <- fig8_read |>
+  dplyr::rowwise() |>
+  dplyr::mutate(simulated = at(panel, time)[[analyte]]) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(ratio = simulated / published)
+knitr::kable(
+  fig8_cmp |>
+    dplyr::rename("Panel" = panel, "Quantity" = what, "Time (day)" = time,
+                  "Output" = analyte, "Figure 8 (umol/L)" = published,
+                  "Simulated (umol/L)" = simulated, "Simulated / Figure 8" = ratio),
+  digits = 3
+)
+
+# Panels a, b and d are reproduced from the printed Table V / VI values.
+ok <- fig8_cmp |> dplyr::filter(panel != "c")
+stopifnot(all(abs(log(ok$ratio)) < log(1.25)))
+# Panel c is not: Table VI's single-implant F = 9.62 puts both analytes about
+# 2.5-fold above the printed lines (see Assumptions and deviations).
+pc <- fig8_cmp |> dplyr::filter(panel == "c")
+stopifnot(all(pc$ratio > 2.2), all(pc$ratio < 3.2))
+```
+
+Panel c (single implant, S14168) is the one miss. Both simulated analytes sit
+about 2.5-fold above the published lines, by nearly the same factor, so Vm/Km
+(which sets the TFV-DP:TFV ratio) agrees and only the product F x release rate
+differs. Re-solving with Table V's overall F = 3.4 instead of Table VI's 9.62
+lands on the printed lines:
+
+```{r figure-8c-overall-f}
+sim_c_overall <- solve_scenario(5, "c", 2.07, 3.4, 378e-6, obs_imp) |>
+  dplyr::mutate(tfvdp_um = Cpbmc_tfvdp * 5e-3) |>
+  dplyr::filter(abs(time - 20) < 1e-6)
+c_overall <- c(Cc = sim_c_overall$Cc / 0.09, tfvdp_um = sim_c_overall$tfvdp_um / 100)
+c_overall
+stopifnot(all(abs(log(c_overall)) < log(1.25)))
+```
+
+The maintainers do not know which input the authors actually used for panel c;
+the packaged model keeps Table V's pooled F = 3.4 as its typical value in any
+case.
+
+# Comparison with the observed plateau concentrations (Table III)
+
+Table III gives median plateau concentrations in S14168. The packaged typical
+values (Table V, F = 3.4) are solved at the Table II median release rates, and
+plasma TFV is converted to ng/mL with the article's factor
+(1.0 ng/mL = 3.5e-3 umol/L).
+
+```{r table3}
+tab3_sim <- dplyr::bind_rows(
+  solve_scenario(6, "single", 2.07, 3.4, 1.7e-4, obs_imp),
+  solve_scenario(7, "dual", 2.89, 3.4, 1.7e-4, obs_imp)
+) |>
+  dplyr::filter(time >= 14, time <= 30) |>
+  dplyr::group_by(panel) |>
+  dplyr::summarise(tfv_ngml = median(Cc) / 3.5e-3, tfvdp = median(Cpbmc_tfvdp), .groups = "drop")
+
+tab3 <- tibble::tribble(
+  ~panel,   ~analyte,                    ~obs_median, ~obs_q1, ~obs_q3,
+  "single", "TFV plasma (ng/mL)",         24.7,        17.1,    35.9,
+  "dual",   "TFV plasma (ng/mL)",         25.9,        20.6,    35.5,
+  "single", "TFV-DP PBMC (fmol/10^6)",    3900,        1950,    9920,
+  "dual",   "TFV-DP PBMC (fmol/10^6)",    5780,        2910,    8430
+) |>
+  dplyr::left_join(tab3_sim, by = "panel") |>
+  dplyr::mutate(simulated = ifelse(grepl("^TFV plasma", analyte), tfv_ngml, tfvdp)) |>
+  dplyr::select(panel, analyte, obs_median, obs_q1, obs_q3, simulated)
+
+knitr::kable(
+  tab3 |>
+    dplyr::rename("Configuration" = panel, "Analyte" = analyte,
+                  "Observed median" = obs_median, "Observed Q1" = obs_q1,
+                  "Observed Q3" = obs_q3, "Simulated typical" = simulated),
+  digits = 1,
+  caption = "Table III plateau medians (IQR) vs the typical-value solve."
+)
+# Plasma TFV lands inside the observed IQR in both configurations.
+tfv_rows <- tab3 |> dplyr::filter(grepl("^TFV plasma", analyte))
+stopifnot(all(tfv_rows$simulated > tfv_rows$obs_q1), all(tfv_rows$simulated < tfv_rows$obs_q3))
+# PBMC TFV-DP is about twice the observed median in both configurations.
+dp_rows <- tab3 |> dplyr::filter(grepl("^TFV-DP", analyte))
+stopifnot(all(dp_rows$simulated / dp_rows$obs_median > 1.5), all(dp_rows$simulated / dp_rows$obs_median < 2.5))
+```
+
+Plasma TFV falls within the observed interquartile range for both
+configurations. The typical PBMC TFV-DP is about twice the observed median.
+The packaged Vm/Km is a single pooled estimate across the IV and implant
+studies, whose study-level means in Table VI span more than two orders of
+magnitude (10.6e-6 to 2030e-6 L/day).
+
+# Structural checks
+
+A bolus into `central` is solved against the closed-form biexponential of
+the two-compartment system, which also confirms that rxode2 integrates the
+ODEs rather than substituting an analytic solution that would drop the
+PBMC pool.
+
+```{r closed-form}
+ui <- rxode2::rxode2(mod)
+stopifnot(is.null(ui$linCmt))
+p <- list(cl = 174, vc = 84.7, q = 681, vp = 534)
+k10 <- p$cl / p$vc; k12 <- p$q / p$vc; k21 <- p$q / p$vp
+s_ab <- k10 + k12 + k21
+alpha <- (s_ab + sqrt(s_ab^2 - 4 * k10 * k21)) / 2
+beta <- (s_ab - sqrt(s_ab^2 - 4 * k10 * k21)) / 2
+tt <- seq(0, 10, by = 0.05)
+bolus <- make_events(9, "central", 10, 0, tt) |> dplyr::mutate(rate = 0)
+s_bolus <- rxode2::rxSolve(mod, bolus, returnType = "data.frame")
+closed <- 10 / p$vc * ((alpha - k21) / (alpha - beta) * exp(-alpha * s_bolus$time) +
+  (k21 - beta) / (alpha - beta) * exp(-beta * s_bolus$time))
+stopifnot(max(abs(s_bolus$Cc - closed) / closed) < 1e-4)
+# Terminal half-life of plasma TFV against Table V 't1/2' = 70 h
+c(terminal_half_life_h = log(2) / beta * 24, table_v = 70)
+stopifnot(abs(log(2) / beta * 24 - 70) < 1.5)
+# PBMC TFV-DP half-life log(2)/Kout against the 10 h quoted in Results
+c(tfvdp_half_life_h = log(2) / 1.84 * 24, results_text = 10)
+```
+
+# PKNCA validation
+
+PKNCA is run on the typical-value IV infusion (1 mg/kg TAF) and on the
+three implant scenarios. For the IV arm the AUC from zero to infinity must
+equal dose / Cl, and the terminal half-life must match Table V's derived 70 h.
+
+```{r pknca}
+# Dense early grid: the 30-min infusion ends at 1/48 day and the distribution
+# half-life is about 1.6 h, so a coarse grid would trapezoid over the peak.
+obs_long <- sort(unique(c(seq(0, 1, by = 1 / 480), 1 / 48, seq(1, 30, by = 0.05))))
+nca_sim <- dplyr::bind_rows(
+  solve_scenario(11, "IV 1 mg/kg", NA, NA, 1.7e-4, obs_long),
+  solve_scenario(12, "Single implant", 2.07, 3.4, 1.7e-4, obs_long),
+  solve_scenario(13, "Two implants, one pocket", 2.89, 3.4, 1.7e-4, obs_long)
+) |>
+  dplyr::rename(treatment = panel)
+
+sim_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- tibble::tribble(
+  ~id, ~treatment,                  ~time, ~amt,                        ~duration,
+  11,  "IV 1 mg/kg",                 0,     dose_iv_umol,                1 / 48,
+  12,  "Single implant",             0,     2.07 / mw_taf * 1000 * 30,   30,
+  13,  "Two implants, one pocket",   0,     2.89 / mw_taf * 1000 * 30,   30
+) |>
+  dplyr::mutate(route = ifelse(treatment == "IV 1 mg/kg", "intravascular", "extravascular"))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             route = "route", duration = "duration")
+# IV: single-dose AUC to infinity and half-life; implants: exposure over the
+# 30 days the implants were in place.
+intervals <- data.frame(
+  treatment = c("IV 1 mg/kg", "Single implant", "Two implants, one pocket"),
+  start = 0, end = c(Inf, 30, 30),
+  cmax = TRUE, aucinf.obs = c(TRUE, FALSE, FALSE), half.life = c(TRUE, FALSE, FALSE),
+  auclast = c(FALSE, TRUE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res)
+knitr::kable(
+  nca_tab |>
+    dplyr::filter(!is.na(PPORRES)) |>
+    dplyr::select(treatment, start, end, PPTESTCD, PPORRES) |>
+    dplyr::rename("Treatment" = treatment, "Start (day)" = start, "End (day)" = end,
+                  "Parameter" = PPTESTCD, "Value" = PPORRES),
+  digits = 4
+)
+
+iv_auc <- nca_tab |> dplyr::filter(treatment == "IV 1 mg/kg", PPTESTCD == "aucinf.obs")
+stopifnot(abs(iv_auc$PPORRES / (dose_iv_umol / 174) - 1) < 0.01)
+```
+
+```{r nca-compare}
+published <- tibble::tibble(treatment = "IV 1 mg/kg", half.life = 70 / 24)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tab |>
+    dplyr::filter(treatment == "IV 1 mg/kg", end == Inf) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES),
+  reference = published,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs Table V terminal half-life (70 h = 2.92 day). * differs by >20%.")
+```
+
+# Assumptions and deviations
+
+- **Structural equations come from the cited 2022 mouse article.** The 2023
+  article names its model only as the "published, simple, structural PK model"
+  of Gunawardana 2022 (Sci Rep) and Duwal 2012; the ODEs, the dosing-reservoir
+  route, the dashed (non-depleting) TFV-to-TFV-DP formation arrow, the PBMC
+  volume of 7.55e-7 L per 10^6 cells and the 100% TAF-to-TFV molar conversion
+  are taken from Sci Rep 2022 Figure 7 and Equations 1-3.
+- **Printed Equation 2 of Sci Rep 2022** reads `dC2/dt = CL/V * C1 + CLp/Vp * C2`;
+  the balanced intercompartmental form that matches Equation 1 is used.
+- **F multiplies the absorption flux,** as in Sci Rep 2022 Equation 1
+  (`F * Ka * D(t) / V`), rather than the dose, so an apparent F > 1 does not
+  lengthen a rate-defined implant infusion. IV doses go to `central` without F.
+- **MAT** is printed only as "< 1 min" (Table V). The packaged `ka` uses
+  MAT = 1 min (1440 /day). Under zero-order implant release any MAT shorter
+  than a few hours gives indistinguishable profiles.
+- **Units.** The model is molar: plasma TFV in umol/L and the PBMC state in
+  umol per 10^6 cells, reported as fmol/10^6 cells (Table III's unit). The
+  dose is TFV-equivalent micromoles, converted from TAF mass with the TAF
+  free-base molar mass 476.47 g/mol (a physical constant, not from the
+  article). Figure 8 converts PBMC TFV-DP to umol/L with 0.2 uL per 10^6 cells
+  (1 fmol/10^6 cells = 5.0e-3 umol/L); the agreement of panels a, b and d
+  with that conversion confirms the molar reading and the per-10^6-cell state.
+- **No between-animal variability.** Table V's "CV (%)" column is the
+  precision of each estimate. Table VI shows that F and Vm/Km were estimated
+  per animal, but no variance is reported, so the packaged model is
+  typical-value only.
+- **Typical values are the pooled Table V estimates** (F = 3.4,
+  Vm/Km = 1.7e-4 L/day). The study- and configuration-specific means of
+  Table VI are not encoded as covariates; they can be applied with
+  `rxSolve(..., params = c(lfdepot = log(<F>), lkinf_pbmc = log(<Vm/Km>)))`,
+  as done above for Figure 8.
+- **Figure 8c** is reproduced only with Table V's overall F = 3.4; with
+  Table VI's single-implant mean F = 9.62 and the Table II median release of
+  2.07 mg/day, both analytes are about 2.5-fold above the printed lines. The
+  article does not give the per-animal release rates used for that panel.
+- **TFV-DP half-life.** `log(2) / Kout` is 9.0 h; the Results text quotes
+  10 h.
+- **Release rates.** Implant scenarios use the Table II medians (2.07 mg/day
+  single; 2.89 mg/day summed over two implants) and the 1.07 mg/day quoted
+  in the Figure 8 legend for the 2014 study, each as a 30-day zero-order input.
+- **IV body weight** is 10.8 kg, the midpoint of the S14161 range
+  (10.5-11.1 kg).
+- No correction notice for the article was found in Europe PMC as of
+  2026-12-09.

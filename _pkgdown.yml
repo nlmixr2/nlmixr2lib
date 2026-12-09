@@ -10110,6 +10110,8 @@ navbar:
         href: articles/Yu_2026_tenofovir.html
       - text: "Tenofovir alafenamide (Thoueille 2023)"
         href: articles/Thoueille_2023_tenofovir_ckd.html
+      - text: "Tenofovir alafenamide dog (Gunawardana 2023)"
+        href: articles/Gunawardana_2023_tenofovir_alafenamide_dog.html
       - text: "Tenofovir alafenamide implant (Beliveau 2026)"
         href: articles/Beliveau_2026_tenofovir_alafenamide_implant.html
       - text: "Tenofovir alafenamide implant weibull (Beliveau 2026)"
@@ -12585,6 +12587,7 @@ articles:
   - articles/Gulati_2014_brownSnakeVenom
   - articles/Gulave_2025_morphine_pbpk
   - articles/Gumbo_2026_ethambutol
+  - articles/Gunawardana_2023_tenofovir_alafenamide_dog
   - articles/Guo_2016_taurocholate_schh
   - articles/Guo_2020_valproic_acid
   - articles/Guo_2022_PF_06939999
