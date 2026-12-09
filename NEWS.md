@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Coles 2023 levetiracetam rat ([doi:10.1124/jpet.122.001377](https://doi.org/10.1124/jpet.122.001377)) -- naive male Sprague-Dawley rats (lateral fluid percussion injury model of traumatic brain injury).
+- Add Ali 2023 change in QTcF, maximum QTcF and maximum change in QTcF with clofazimine + moxifloxacin ([doi:10.1128/aac.01448-22](https://doi.org/10.1128/aac.01448-22)) -- children treated for rifampicin-resistant tuberculosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
