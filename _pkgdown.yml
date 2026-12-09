@@ -1284,6 +1284,8 @@ navbar:
         href: articles/Zhou_2015_bms911543_invitro.html
       - text: "Bms911543 rcyp3a4 (Zhou 2015)"
         href: articles/Zhou_2015_bms911543_invitro.html
+      - text: "Bnt162b2 (Clairon 2023)"
+        href: articles/Clairon_2023_bnt162b2.html
       - text: "Bnt162b2 molecular qsp (Dasti 2025)"
         href: articles/Dasti_2025_mrna_vaccines.html
       - text: "Bnt162b2 over60 qsp (Dasti 2025)"
@@ -12232,6 +12234,7 @@ articles:
   - articles/Cirincione_2017_mealQT
   - articles/Cirincione_2018_apixaban
   - articles/CirrincioneDall_2011_tacrolimus
+  - articles/Clairon_2023_bnt162b2
   - articles/Claret_2014_DCR_OS_PFS_nsclc
   - articles/Claret_2014_motesanib_nsclc
   - articles/Cleary_2023_risdiplam

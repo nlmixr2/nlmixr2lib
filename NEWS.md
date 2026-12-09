@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Faraj 2023 dalcinonacog alfa ([doi:10.1007/s12325-023-02570-6](https://doi.org/10.1007/s12325-023-02570-6)) -- adult men with severe haemophilia B.
+- Add Clairon 2023 Bnt162b2 COVID-19 vaccine anti-S IgG and variant neutralization ([doi:10.1371/journal.pcbi.1011282](https://doi.org/10.1371/journal.pcbi.1011282)) -- SARS-CoV-2-naive adults after two or three doses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
