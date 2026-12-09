@@ -10128,6 +10128,8 @@ navbar:
         href: articles/Lakshminarayana_2015_spiroindolones.html
       - text: "Spiroindolone6 doseresponse (Lakshminarayana 2015)"
         href: articles/Lakshminarayana_2015_spiroindolones.html
+      - text: "Spironolactone (Tatipalli 2021)"
+        href: articles/Tatipalli_2021_spironolactone.html
       - text: "Spironolactone qsp (Meid 2024)"
         href: articles/Meid_2024_spironolactone_qsp.html
       - text: "Stamulumab (Singh 2016)"
@@ -15304,6 +15306,7 @@ articles:
   - articles/Tarning_2014_piperaquine
   - articles/Tarning_2014b_piperaquine
   - articles/Tate_2018_abemaciclib
+  - articles/Tatipalli_2021_spironolactone
   - articles/Taubel_2015_E52862
   - articles/Taubert_2016_linezolid
   - articles/Taubert_2018_finafloxacin
