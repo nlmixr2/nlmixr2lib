@@ -15261,6 +15261,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Lu_2022_patritumab.R` (multiplicative fractional effect 0.811 on CLlin of DXd-conjugated antibody for breast-cancer patients vs the NSCLC reference; CRC effect was tested and found insignificant so CRC is pooled into the reference).
 - **Notes:** Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition pattern. Registers the breast-cancer arm of an oncology-cohort tumor-type contrast; pair with sister `TUMTP_<GROUP>` indicators (e.g., `TUMTP_NSCLC`, `TUMTP_CRC`) when a future paper retains separate effects for additional tumor types beyond the implicit reference.
 
+### TUMTP_OVARIAN (**canonical for ovarian-cancer tumor-type indicator**)
+- **Description:** 1 = ovarian cancer (including fallopian-tube and primary peritoneal carcinoma when the source pools them), 0 = other tumor types.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 = all other tumor types (per source paper; in Sterle 2024 the comparator is breast and pancreatic cancer).
+- **Source aliases:**
+  - `type of cancer` (Sterle 2024 Results, 'ovarian cancer versus breast and pancreatic cancers') -- decompose a categorical tumor-type column into `TUMTP_OVARIAN = as.integer(TUMTYPE == "ovarian")`.
+- **Example models:** `Sterle_2024_olaparib_hb.R` (in `covariatesDataExcluded` only: significant on baseline haemoglobin HB0, OFV drop 20.61, but not retained as clinically significant and no estimate reported).
+- **Notes:** Member of the auto-approved `TUMTP_<type>` family; follows the `TUMTP_BREAST` decomposition pattern. A given subject can have at most one of the `TUMTP_<GROUP>` indicators set to 1; all-zero means the reference group.
+
 ### TUMTP_TNBC (**canonical for triple-negative breast cancer tumor-type indicator**)
 - **Description:** 1 = triple-negative breast cancer (estrogen-receptor, progesterone-receptor and HER2 negative), 0 = other tumor types.
 - **Units:** (binary)
