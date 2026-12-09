@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fudio 2023 lurbinectedin and doxorubicin/doxorubicinol population PK, updated with the ATLANTIS trial ([doi:10.3389/fonc.2023.1152371](https://doi.org/10.3389/fonc.2023.1152371)) -- adults with cancer (lurbinectedin) and adults with relapsed small-cell lung cancer (doxorubicin).
+- Add Arulraj 2023 pembrolizumab metastatic TNBC QSP ([doi:10.1126/sciadv.adg0289](https://doi.org/10.1126/sciadv.adg0289)) -- virtual patients with previously treated metastatic triple-negative breast cancer (KEYNOTE-119 calibration).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

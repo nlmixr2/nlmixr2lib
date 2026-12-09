@@ -1,0 +1,695 @@
+---
+title: "Pembrolizumab in metastatic TNBC, QSP (Arulraj 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pembrolizumab in metastatic TNBC, QSP (Arulraj 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7)
+```
+
+```{r libs, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+```{r model}
+# See "Solver settings" below for the compile level and the solver method.
+options(rxode2.compile.O = "1")
+mod <- rxode2::rxode2(readModelDb("Arulraj_2023_pembrolizumab_qsp"))
+th <- mod$theta
+length(mod$state)
+stopifnot(length(mod$state) == 751)
+```
+
+This vignette validates the `Arulraj_2023_pembrolizumab_qsp` model against its
+source.
+
+* Reference: `r mod$reference`
+
+The model is the Popel-lab QSP-IO platform for triple-negative breast cancer
+(TNBC), extended by Arulraj et al. to several metastatic tumours. Besides the
+central and peripheral compartments it has a primary tumour, two lung
+metastases and one "other" metastasis, each with its own immune
+microenvironment and immunological synapses, and three tumour-draining lymph
+nodes (primary, lung and other). Every tumour holds five cancer clones, and
+cytotoxic T cells are specific to one of eight neoantigens or to a
+self-antigen. The model is a translation of the complete SimBiology export in
+the paper's Data S1: 32 compartments, 746 species, 737 parameters, 1428
+reactions, 312 rules and 65 events. Twenty-two species are set by rules,
+which leaves 724 species ODEs. Three more states latch the seeding of each
+metastasis and 24 emulate the cell-count reset events (see Assumptions and
+deviations). The authors' MATLAB code (QSP-mets, Mendeley
+Data doi:10.17632/r46rk4vwdv.1) settles what the export does not carry: the
+user-defined units, the rule types, the dosing objects, the pre-treatment
+protocol and the virtual-patient sampling.
+
+This is a **deterministic mechanism model**. The authors represented
+between-patient variability by Latin hypercube sampling of parameter
+distributions, not by fitting inter-individual or residual variability. The
+`ini()` block therefore contains no etas and no error model.
+
+## Solver settings
+
+The model is large: 751 states and about 2400 algebraic intermediates. Three
+settings keep this article within its time budget.
+
+* The C code is compiled at `-O1` rather than rxode2's default `-O3`. This
+  halves the compile time of the very long derivative function. The solve is
+  barely slower.
+* Every solve uses `method = "lsoda"`. With 751 stiff states, rxode2's default
+  `liblsoda` takes minutes per simulated week, while `lsoda` takes seconds for
+  the whole 10-year history of a patient, with the same number of derivative
+  evaluations.
+* A course of pembrolizumab is solved one dosing interval at a time, with the
+  clock restarted at each dose. The solver restarts after every dose, and the
+  first steps after an antibody dose are so short that, once a dose falls tens
+  of days into a single solve, they drop below the floating-point resolution of
+  the time variable and the solver stalls. Restarted at time zero, the same
+  interval solves in seconds. Each interval starts from the state at the end
+  of the previous one, with `init_rules = 0` so that the model's
+  parameter-dependent initial amounts do not overwrite that state (see
+  Assumptions and deviations).
+
+```{r solver}
+solve <- function(par, ev, atol = 1e-8, rtol = 1e-6, ...) {
+  rxode2::rxSolve(mod, par, ev, method = "lsoda", atol = atol, rtol = rtol,
+                  maxsteps = 1e6, returnType = "data.frame", ...)
+}
+
+# Solve a pembrolizumab course one dosing interval at a time, restarting the
+# clock at each dose. `inits` is the state at the first dose (NULL starts from
+# the model's own initial conditions); every later interval starts from the
+# last state of the one before. `obs_times` are on the course's own clock.
+solve_course <- function(par, dose_times, obs_times, inits = NULL, mg = 200) {
+  ends <- c(dose_times[-1], max(obs_times))
+  out <- vector("list", length(dose_times))
+  for (i in seq_along(dose_times)) {
+    t0 <- dose_times[i]
+    tt <- sort(unique(c(0, obs_times[obs_times >= t0 & obs_times <= ends[i]] - t0, ends[i] - t0)))
+    ev <- rbind(
+      data.frame(id = 1L, time = 0, amt = pembro_nmol(mg), evid = 1L, cmt = "q_V_C_aPD1"),
+      data.frame(id = 1L, time = tt, amt = 0, evid = 0L, cmt = "q_V_C_nT0")
+    )
+    if (is.null(inits)) {
+      s <- solve(par, ev)
+    } else {
+      p <- par
+      p[["init_rules"]] <- 0
+      s <- solve(p, ev, inits = inits)
+    }
+    inits <- unlist(s[nrow(s), mod$state])
+    s$time <- s$time + t0
+    out[[i]] <- if (i < length(dose_times)) s[s$time < ends[i], ] else s
+  }
+  do.call(rbind, out)
+}
+```
+
+## Population
+
+```{r population, echo = FALSE}
+p <- mod$population
+data.frame(
+  Field = c("Species", "Disease state", "Virtual patients", "Clinical studies", "Dosing"),
+  Value = c(p$species, p$disease_state, p$n_subjects, p$n_studies, p$dose_range)
+) |>
+  knitr::kable(caption = "Population metadata (Arulraj 2023 Results and Methods).")
+```
+
+The virtual cohort represents previously treated patients with metastatic TNBC
+in the pembrolizumab arm of KEYNOTE-119. The authors drew 1000 parameter sets
+by Latin hypercube sampling of the distributions in Data S1. They assumed the
+primary tumour had been resected, so the primary compartment holds no cancer
+cells. Each metastasis is seeded at a sampled time, and the pre-treatment run
+lasts until one metastasis reaches its sampled target diameter (geometric
+median 1.65 cm). The 816 parameter sets in which that happened within 2000
+days were treated with pembrolizumab 200 mg every 3 weeks for 400 days and
+scored by RECIST v1.1, using 9-week assessments and a 24-week minimum for stable
+disease. The calibration targets were the KEYNOTE-119 response rates, duration
+of and time to response, the 65% prevalence of lung metastases, and
+transcriptome-derived immune-cell fractions of lung and other metastases
+relative to matched primary tumours.
+
+## Source trace
+
+```{r sourcetrace, echo = FALSE}
+data.frame(
+  Component = c(
+    "Compartment capacities (`vol_*`)",
+    "Species initial amounts (`q_*(0)`, `c_*(0)`)",
+    "All `ini()` parameters",
+    "1428 reaction fluxes (`r1` ... `r1428`)",
+    "312 rules (repeated and initial assignments)",
+    "Rule types (initial vs repeated assignment)",
+    "Metastasis seeding (Events 1-18)",
+    "Cancer-clone and carrying-capacity resets (Events 42-65)",
+    "Primary-tumour resection switch (Events 19-41)",
+    "User units `cell` and `mU`",
+    "Pembrolizumab dose (200 mg, 149 kDa)",
+    "Pre-treatment growth to the target diameter",
+    "Treatment-run restart with initial-assignment rules inactive (`init_rules`)",
+    "Virtual-patient parameter distributions",
+    "RECIST scoring",
+    "Pembrolizumab PK constants",
+    "Response rates and lung-metastasis prevalence"
+  ),
+  Source = c(
+    "Data S1, sheet Compartments",
+    "Data S1, sheet Species; initial-assignment rules of sheet Rules",
+    "Data S1, sheet Parameters (each line carries the tabulated value and unit)",
+    "Data S1, sheet Reactions (row number in each comment)",
+    "Data S1, sheet Rules (row number in each comment)",
+    "QSP-mets `checkpoint_module.m`, `phagocytosis_module.m` (addrule)",
+    "Data S1, sheet Events; QSP-mets `simbio_init.m`",
+    "Data S1, sheet Events; QSP-mets `cancer_module.m`",
+    "Data S1, sheet Events; QSP-mets `simbio_init.m`",
+    "QSP-mets `immune_oncology_model_TNBC.m` (`cell` = molecule, `mU` = mole/liter)",
+    "QSP-mets `schedule_dosing.m` (2.5 mg/kg x 80 kg, MW 1.49e8 mg/mol)",
+    "Methods, Virtual clinical trial; QSP-mets `initial_conditions.m`, `simbio_PSA_arch.m`",
+    "QSP-mets `initial_conditions.m` (initialAssignment rules set inactive)",
+    "Data S1, sheet Parameter distributions; QSP-mets `PSA_param_in_TNBC_w60_vct.m`",
+    "Methods, Virtual clinical trial; QSP-mets `responseStatus_mets.m`, `tumSizePerc.m`",
+    "Data S1 (Ahamadi 2016, PMID 27863186)",
+    "Figure 3A"
+  )
+) |>
+  knitr::kable(caption = "Where each model component comes from.")
+```
+
+### Unit system and state representation
+
+The SimBiology model was built with unit conversion switched on. Every `ini()`
+value is converted to one base system: day, litre (dm^3), dm^2, nmol, cell and
+ug. Each line keeps the tabulated value and unit in its trailing comment. The
+authors' driver script defines two user units. `cell` is a molecule-like count,
+and `mU` (arginase-I activity) is a concentration equal to mole/liter.
+Dimensional analysis of every rate law and rule in the export is consistent in
+this system with `cell` kept as its own dimension. Of the 1428 rate laws,
+1170 are amount rates as written. The other 258 are concentration rates whose
+species all sit in one compartment: 226 binding reactions on the synapse
+surfaces and 32 tumour reactions (first-order decay of the angiogenic factor,
+IFN-gamma, CCL2, NO, arginase-I, IL-12 and IL-10, and the baseline turnover of
+the cytokine `c`). SimBiology multiplies such a rate by that compartment's
+capacity, and so does the port. No reaction needs a volume factor that the
+export does not record.
+
+The states are chosen so that the solver's absolute tolerance is meaningful:
+
+* `q_*` states are amounts: cells, nmol or ug. This covers every tumour species
+  (the tumour volume changes, so SimBiology conserves amounts there), the
+  central, peripheral and lymph-node species.
+* `c_*` states are concentrations: nmol/L in the APC endosomes and
+  molecule/um^2 on the APC and immunological-synapse surfaces. In nmol these
+  amounts would be around 1e-20, below any workable tolerance.
+* `x_*` is each species in the unit system of the rate laws. The fluxes `r1`
+  to `r1428` are amounts per day.
+
+Pembrolizumab is dosed into `q_V_C_aPD1` in nmol. The authors' dosing script
+gives 2.5 mg/kg to an 80 kg patient (200 mg) and converts with a molar mass of
+1.49e8 mg/mol.
+
+```{r helpers}
+MW_pembro <- 1.49e8 # mg/mol (schedule_dosing.m)
+pembro_nmol <- function(mg) mg / MW_pembro * 1e9
+mets <- c("Ln1", "Ln2", "other")
+seed_cmts <- c(
+  paste0("start_", mets),
+  as.vector(outer(mets, 1:5, function(m, c) sprintf("q_V_T_%s_C%d", m, c)))
+)
+# One unit dose at time 0 into each seeding target; the model scales it by
+# seeding * ncells_<clone>_<met> and lags it to delay_<met>.
+seed_rows <- function(which_mets = mets) {
+  cm <- seed_cmts[grepl(paste0("_(", paste(which_mets, collapse = "|"), ")(_|$)"), seed_cmts)]
+  data.frame(id = 1L, time = 0, amt = 1, evid = 1L, cmt = cm)
+}
+obs_rows <- function(times) {
+  data.frame(id = 1L, time = times, amt = 0, evid = 0L, cmt = "q_V_C_nT0")
+}
+pembro_rows <- function(t0 = 0, horizon = 400) {
+  data.frame(id = 1L, time = t0 + seq(0, horizon - 1, by = 21),
+             amt = pembro_nmol(200), evid = 1L, cmt = "q_V_C_aPD1")
+}
+diam_cols <- paste0("tumour_diameter_", c("primary", mets), "_cm")
+```
+
+## Pembrolizumab pharmacokinetics
+
+The paper takes its pembrolizumab PK from Ahamadi et al. (PMID 27863186). In the
+QSP form, clearance acts on the central concentration and the plasma
+concentration is the central concentration over the available volume fraction
+`gamma_C_aPD1`. The plasma clearance is therefore `k_cl_aPD1 * gamma_C_aPD1`,
+the plasma volume is `vol_V_C * gamma_C_aPD1`, and the peripheral volume is
+`vol_V_P * gamma_P_aPD1`. These reproduce Ahamadi's typical values, which the
+package also ships as `Ahamadi_2017_pembrolizumab`:
+
+```{r pk_constants}
+qsp_pk <- c(
+  CL = th[["k_cl_aPD1"]] * th[["gamma_C_aPD1"]],
+  Vc = th[["vol_V_C"]] * th[["gamma_C_aPD1"]],
+  Q = th[["q_P_aPD1"]],
+  Vp = th[["vol_V_P"]] * th[["gamma_P_aPD1"]]
+)
+aha <- rxode2::rxode2(readModelDb("Ahamadi_2017_pembrolizumab"))
+aha_pk <- exp(c(CL = aha$theta[["lcl"]], Vc = aha$theta[["lvc"]],
+                Q = aha$theta[["lq"]], Vp = aha$theta[["lvp"]]))
+knitr::kable(data.frame(Parameter = names(qsp_pk), QSP = qsp_pk, Ahamadi_2017 = aha_pk),
+             digits = 3, row.names = FALSE,
+             caption = "Plasma PK parameters implied by the QSP constants vs Ahamadi 2017 (L, L/day).")
+stopifnot(all(abs(qsp_pk[c("CL", "Vc", "Q")] / aha_pk[c("CL", "Vc", "Q")] - 1) < 0.05))
+```
+
+The peripheral volume is 16% larger in the QSP form. The profile over the
+first two cycles of 200 mg every 3 weeks is compared with the Ahamadi typical
+patient (reference covariates). The QSP run leaves the metastases unseeded and
+keeps the primary tumour of the Data S1 configuration.
+
+```{r pk}
+pk_t <- sort(unique(c(seq(0, 42, by = 0.25), 21, 42)))
+pk_par <- th
+pk_par[c("delay_Ln1", "delay_Ln2", "delay_other")] <- 1e6
+pk <- solve_course(pk_par, c(0, 21), pk_t)
+pk$Cp_ug_mL <- pk$Cp_pembro * MW_pembro / 1e9 # nmol/L x mg/mol -> ug/mL
+
+aha_ev <- rxode2::et(amt = 200, time = c(0, 21)) |> rxode2::et(pk_t)
+aha_cov <- data.frame(WT = 76.8, ALB = 39.6, TUM_SLD = 89.6, CRCL = 88.47, SEXF = 0,
+                      TUMTP_NSCLC = 0, ECOG_GE1 = 0, PRIOR_IPI = 0)
+aha_sim <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(aha), aha_ev, aha_cov))
+
+cmp_t <- c(1, 7, 20, 22, 42)
+pk_cmp <- data.frame(
+  day = cmp_t,
+  QSP = pk$Cp_ug_mL[match(cmp_t, pk$time)],
+  Ahamadi_2017 = aha_sim$Cc[match(cmp_t, aha_sim$time)]
+)
+pk_cmp$pct_diff <- 100 * (pk_cmp$QSP / pk_cmp$Ahamadi_2017 - 1)
+knitr::kable(pk_cmp, digits = 1,
+             caption = "Plasma pembrolizumab (ug/mL) after 200 mg every 3 weeks: QSP vs Ahamadi 2017 typical patient.")
+# Deterministic. Clearance, central volume and Q match within 5%; the larger
+# peripheral volume lowers the post-distribution levels by a few percent. A
+# wrong molar mass, volume fraction or unit conversion would move these by
+# tens of percent.
+stopifnot(all(abs(pk_cmp$pct_diff) < 10))
+
+ggplot() +
+  geom_line(data = pk, aes(time, Cp_ug_mL, colour = "QSP (Arulraj 2023)")) +
+  geom_line(data = aha_sim, aes(time, Cc, colour = "Ahamadi 2017 typical"), linetype = 2) +
+  labs(x = "Time (day)", y = "Pembrolizumab plasma (ug/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+PKNCA on the central concentration gives a mass-balance check. Central
+clearance (reaction 962) is the only elimination route: the antibody binds PD-1
+in the synapses without being consumed by it. So `k_cl_aPD1` times AUC(0-inf)
+of a single dose must return the dose.
+
+```{r pk_nca}
+# 250 days is about nine half-lives, so the extrapolated part of AUC(0-inf) is
+# well under 1%.
+sd_t <- sort(unique(c(0, 10^seq(-3, log10(250), length.out = 120))))
+sd <- solve(pk_par, rbind(pembro_rows(0, 1), obs_rows(sd_t)))
+conc <- sd |>
+  dplyr::filter(!is.na(Cc_pembro)) |>
+  dplyr::mutate(id = 1L, treatment = "200 mg")
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc_pembro ~ time | treatment + id),
+  PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = pembro_nmol(200), treatment = "200 mg"),
+                   amt ~ time | treatment + id, route = "intravascular"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+nca_tab <- as.data.frame(nca$result)
+knitr::kable(nca_tab[, c("PPTESTCD", "PPORRES")], digits = 3,
+             caption = "NCA of central pembrolizumab (nmol/L, day) after a single 200 mg dose.")
+auc <- nca_tab$PPORRES[nca_tab$PPTESTCD == "aucinf.obs"]
+stopifnot(length(auc) == 1)
+c(dose_nmol = pembro_nmol(200), cl_times_auc = auc * th[["k_cl_aPD1"]])
+stopifnot(abs(auc * th[["k_cl_aPD1"]] / pembro_nmol(200) - 1) < 0.01)
+```
+
+## Typical virtual patient
+
+The typical patient takes every sampled parameter at the centre of its
+distribution (the geometric median of a log-normal, the midpoint of a uniform,
+the geometric midpoint of a log-uniform), as implemented in the authors'
+sampling script. All other parameters keep their Data S1 values. The primary
+tumour is resected (no cancer cells), as in the virtual trial.
+
+```{r typical_params}
+navg <- th[["NAVG_nmol"]]
+area <- 1 / (navg * 1e-10) # molecule/um^2 -> nmol/dm^2
+# Centre of each sampled distribution (PSA_param_in_TNBC_w60_vct.m), in the
+# model's base units.
+gmid <- function(lo, hi) sqrt(lo * hi)
+centre <- c(
+  initial_met_diameter = 1.65 / 10, # cm -> dm
+  k_C_T1 = 0.95, n_T0_clones = 63, N_IL2_CD8 = 11, N_IL2_CD4 = 8.5,
+  T_PD1_total = gmid(1.2e4, 6.2e4) / navg,
+  C1_PDL1_base = gmid(5e4, 8e4 * 20 / 6) / navg,
+  APC_PDL1_base = gmid(5e4, 8e4 * 20 / 6) / navg,
+  PD1_50 = 6 * area, r_PDL2C1 = gmid(0.01, 0.1), r_PDL2APC = gmid(0.01, 0.1),
+  k_Th_Treg = 0.022, k_K_g = 4.12,
+  k_MDSC_mig = 1.1e7, k_MDSC_mig_Ln1 = 1.1e7, k_MDSC_mig_Ln2 = 1.1e7, k_MDSC_mig_other = 6.5e7,
+  k_Mac_mig = 1.7e8, k_Mac_mig_Ln1 = 3.5e8, k_Mac_mig_Ln2 = 3.5e8, k_Mac_mig_other = 3.0e8,
+  k_CCL2_sec = 1.7e-12, C_CD47 = 400 * area, M_SIRPa = 100 * area,
+  M_PD1_total = gmid(1.5e3, 6.2e4) / navg, k_M1_phago = 0.33,
+  SIRPa_50 = 37 * area, K_Mac_C = 2
+)
+for (k in 1:8) centre[c(sprintf("k_P%d_d1", k), sprintf("n_T%d_clones", k))] <- c(27, 189)
+for (c in 1:5) {
+  centre[sprintf("k_C%d_growth", c)] <- 0.0065
+  centre[sprintf("ncells_C%d", c)] <- 0 # primary tumour resected
+  for (m in mets) {
+    centre[sprintf("k_C%d_growth_%s", c, m)] <- 0.0065
+    centre[sprintf("ncells_C%d_%s", c, m)] <- 4.7e6 / 5
+  }
+}
+# Seeding delays: lung metastasis 1 at the 25th percentile of the log-normal
+# (median 2100 d, sdlog 1); the others at the median, which falls after the
+# authors' 2000-day pre-treatment window, so they are never seeded.
+centre[c("delay_Ln1", "delay_Ln2", "delay_other")] <- c(2100 * exp(stats::qnorm(0.25)), 2100, 2100)
+stopifnot(all(names(centre) %in% names(th)))
+typ_par <- th
+typ_par[names(centre)] <- centre
+```
+
+The authors grow each virtual patient without treatment until one metastasis
+reaches its target diameter (`initial_met_diameter`), within at most 2000 days.
+The state at that moment starts the treatment run, with seeding switched off and
+the initial-assignment rules inactive (`initial_conditions.m`). The packaged
+model flags the moment with `met_target_reached`. Passing the state through
+`inits` with time reset to zero and `init_rules = 0` reproduces the authors'
+re-initialisation.
+
+```{r typical_growth}
+# Stopped at 1500 days to save time; this patient reaches its target well before.
+pre <- solve(typ_par, rbind(seed_rows(), obs_rows(0:1500)))
+k_tx <- which(pre$met_target_reached == 1)[1]
+t_tx <- pre$time[k_tx]
+t_tx
+stopifnot(!is.na(k_tx))
+
+ggplot(pre[pre$time >= centre[["delay_Ln1"]] - 50, ], aes(time, tumour_diameter_Ln1_cm)) +
+  geom_line() +
+  geom_hline(yintercept = 1.65, linetype = 2) +
+  geom_vline(xintercept = t_tx, linetype = 3) +
+  labs(x = "Time (day)", y = "Lung metastasis 1 diameter (cm)",
+       title = "Typical patient: untreated growth after seeding") +
+  theme_bw()
+```
+
+```{r typical_treat}
+inits <- unlist(pre[k_tx, mod$state])
+tx_par <- typ_par
+tx_par[["seeding"]] <- 0
+tx_par[["init_rules"]] <- 0
+# The restart must keep the stored state, including the checkpoint densities
+# that the model otherwise sets from parameters at time zero.
+restart <- solve(tx_par, obs_rows(0), inits = inits)
+stopifnot(isTRUE(all.equal(unlist(restart[1, mod$state]), inits, tolerance = 1e-10)))
+
+# Two 9-week assessment intervals (126 days, six doses); the article stops
+# short of the 400-day trial horizon to keep within its time budget.
+tx_t <- seq(0, 126, by = 3)
+treated <- solve_course(tx_par, seq(0, 125, by = 21), tx_t, inits = inits)
+treated$Arm <- "Pembrolizumab 200 mg Q3W"
+untreated <- solve(tx_par, obs_rows(tx_t), inits = inits)
+untreated$Arm <- "No treatment"
+stopifnot(nrow(treated) == length(tx_t), nrow(untreated) == length(tx_t))
+typ <- rbind(treated[, names(untreated)], untreated) |>
+  dplyr::group_by(Arm) |>
+  dplyr::mutate(pct_change = 100 * (tumour_diameter_Ln1_cm / tumour_diameter_Ln1_cm[1] - 1)) |>
+  dplyr::ungroup()
+
+typ |>
+  dplyr::transmute(time, Arm,
+                   "Diameter, % change" = pct_change,
+                   "CD8+ density (cell/mL)" = CD8_density_Ln1,
+                   "Carrying capacity (cell)" = q_V_T_Ln1_K,
+                   "PD-L1 on cancer cells (molecule/um^2)" = x_syn_T_C1_Ln1_PDL1_total * navg * 1e-10) |>
+  tidyr::pivot_longer(-c(time, Arm)) |>
+  ggplot(aes(time, value, colour = Arm)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Day of treatment", y = NULL, colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r typical_summary}
+at <- function(d, arm, day, col) d[[col]][d$Arm == arm & d$time == day]
+tr <- "Pembrolizumab 200 mg Q3W"
+un <- "No treatment"
+typ_tab <- data.frame(
+  Quantity = c("Diameter change at day 126 (%)", "CD8+ density at day 63 (cell/mL)",
+               "PD-L1 on cancer cells at day 63 (molecule/um^2)",
+               "Carrying capacity at day 126 (cell)"),
+  Treated = c(at(typ, tr, 126, "pct_change"), at(typ, tr, 63, "CD8_density_Ln1"),
+              at(typ, tr, 63, "x_syn_T_C1_Ln1_PDL1_total") * navg * 1e-10,
+              at(typ, tr, 126, "q_V_T_Ln1_K")),
+  Untreated = c(at(typ, un, 126, "pct_change"), at(typ, un, 63, "CD8_density_Ln1"),
+                at(typ, un, 63, "x_syn_T_C1_Ln1_PDL1_total") * navg * 1e-10,
+                at(typ, un, 126, "q_V_T_Ln1_K"))
+)
+fmt3 <- function(x) {
+  vapply(x, function(v) format(signif(v, 3), big.mark = ",", scientific = FALSE), "")
+}
+typ_tab |>
+  dplyr::mutate(dplyr::across(c(Treated, Untreated), fmt3)) |>
+  knitr::kable(align = "lrr", caption = "Typical patient: pembrolizumab vs no treatment.")
+```
+
+In the typical patient pembrolizumab raises the CD8+ T-cell density in the lung
+metastasis to `r signif(typ_tab$Treated[2], 3)` cell/mL at day 63, against
+`r signif(typ_tab$Untreated[2], 3)` cell/mL without treatment. After the two
+assessment intervals the metastasis diameter has changed by
+`r round(typ_tab$Treated[1], 1)`% with treatment and by
+`r round(typ_tab$Untreated[1], 1)`% without it. The direction of both effects is
+asserted below; their size depends on the sampled parameters, which is why the
+paper reports response rates over a virtual cohort rather than one patient.
+
+```{r typical_checks}
+# Deterministic typical-value solve on both arms: the anti-PD-1 effect must
+# show as more CD8+ T cells and a smaller tumour than without treatment.
+stopifnot(
+  typ_tab$Treated[2] > typ_tab$Untreated[2],
+  typ_tab$Treated[1] < typ_tab$Untreated[1]
+)
+```
+
+## Virtual clinical trial (Figure 3A)
+
+The code below runs the authors' virtual trial. It samples the 87 effective
+parameters of Data S1 by Latin hypercube in base R, grows each patient to its
+pre-treatment state within 2000 days, treats for 400 days and scores RECIST
+v1.1 as in `responseStatus_mets.m`: CR/PR at a 30% fall in the sum of
+diameters of the lesions that were at least 2 mm at baseline (CR if the sum
+falls below 2 mm), PD if the sum regrows by 20% and 5 mm from its nadir within
+24 weeks, otherwise SD, assessed every 9 weeks.
+
+A virtual patient takes about three minutes of solver time (the pre-treatment
+growth plus twenty dosing intervals), so the trial is not run when this article
+is built (`eval = FALSE`), and the response rates of Figure 3A are not
+reproduced here.
+
+```{r vct_sample, eval = FALSE}
+set.seed(20230628)
+n_vp <- 40
+lhs_u <- function(n) (sample(n) - stats::runif(n)) / n
+r_lnorm <- function(med, sdlog) exp(log(med) + sdlog * stats::qnorm(lhs_u(n_vp)))
+r_lunif <- function(lo, hi) exp(log(lo) + (log(hi) - log(lo)) * lhs_u(n_vp))
+r_unif <- function(lo, hi) lo + (hi - lo) * lhs_u(n_vp)
+# Distributions of PSA_param_in_TNBC_w60_vct.m in their tabulated units,
+# converted to the model's base units.
+vp <- data.frame(id = seq_len(n_vp), initial_met_diameter = r_lnorm(1.65, 0.3) / 10)
+for (m in mets) {
+  vp[[paste0("delay_", m)]] <- r_lnorm(2100, 1)
+  for (c in 1:5) {
+    vp[[sprintf("ncells_C%d_%s", c, m)]] <- r_lnorm(4.7e6 / 5, 0.3)
+    vp[[sprintf("k_C%d_growth_%s", c, m)]] <- r_lnorm(0.0065, 0.7)
+  }
+}
+for (c in 1:5) {
+  vp[[sprintf("k_C%d_growth", c)]] <- r_lnorm(0.0065, 0.7)
+  vp[[sprintf("ncells_C%d", c)]] <- 0 # primary tumour resected
+}
+vp$k_C_T1 <- r_lnorm(0.95, 1)
+for (k in 1:8) {
+  vp[[sprintf("k_P%d_d1", k)]] <- r_lnorm(27, 1) # nM
+  vp[[sprintf("n_T%d_clones", k)]] <- r_lnorm(189, 0.7)
+}
+vp$n_T0_clones <- r_lnorm(63, 0.7)
+vp$N_IL2_CD8 <- r_unif(10, 12)
+vp$N_IL2_CD4 <- r_unif(7, 10)
+vp$T_PD1_total <- r_lunif(1.2e4, 6.2e4) / navg
+vp$C1_PDL1_base <- r_lunif(5e4, 8e4 * 20 / 6) / navg
+vp$APC_PDL1_base <- r_lunif(5e4, 8e4 * 20 / 6) / navg
+vp$PD1_50 <- r_lnorm(6, 1) * area
+vp$r_PDL2C1 <- r_lunif(0.01, 0.1)
+vp$r_PDL2APC <- r_lunif(0.01, 0.1)
+vp$k_Th_Treg <- r_lnorm(0.022, 1)
+vp$k_K_g <- r_unif(2.12, 6.12)
+vp$k_MDSC_mig <- r_lnorm(1.1e4, 0.6) * 1000 # cell/mL/day -> cell/L/day
+vp$k_MDSC_mig_Ln1 <- r_lnorm(1.1e4, 0.6) * 1000
+vp$k_MDSC_mig_Ln2 <- r_lnorm(1.1e4, 0.6) * 1000
+vp$k_MDSC_mig_other <- r_lnorm(6.5e4, 0.6) * 1000
+vp$k_Mac_mig <- r_lnorm(1.7e5, 0.6) * 1000
+vp$k_Mac_mig_Ln1 <- r_lnorm(3.5e5, 0.6) * 1000
+vp$k_Mac_mig_Ln2 <- r_lnorm(3.5e5, 0.6) * 1000
+vp$k_Mac_mig_other <- r_lnorm(3.0e5, 0.6) * 1000
+vp$k_CCL2_sec <- r_lnorm(1.7e-12, 0.6)
+vp$C_CD47 <- r_unif(100, 700) * area
+vp$M_SIRPa <- r_unif(20, 180) * area
+vp$M_PD1_total <- r_lunif(1.5e3, 6.2e4) / navg
+vp$k_M1_phago <- r_lnorm(0.33, 1)
+vp$SIRPa_50 <- r_lnorm(37, 0.5) * area
+vp$K_Mac_C <- r_lnorm(2, 1)
+stopifnot(all(setdiff(names(vp), "id") %in% names(th)))
+```
+
+```{r vct_run, eval = FALSE}
+assess <- seq(0, 400, by = 63) # every 9 weeks
+recist <- function(D) {
+  pc <- 100 * (D / D[1] - 1)
+  i_min <- which.min(pc)
+  tail_D <- D[i_min:length(D)]
+  regrow <- max(tail_D) >= 1.2 * D[i_min] && max(tail_D) - min(D) >= 0.5
+  if (min(pc) <= -30) return(if (min(D) < 0.2) "CR" else "PR")
+  t_prog <- if (regrow) assess[i_min - 1 + which(tail_D >= 1.2 * D[i_min])[1]] else Inf
+  if (regrow && t_prog <= 168) "PD" else "SD"
+}
+one_patient <- function(i) {
+  par <- th
+  par[names(vp)[-1]] <- unlist(vp[i, -1])
+  pre <- tryCatch(solve(par, rbind(seed_rows(), obs_rows(0:2000)), maxsteps = 2e5),
+                  error = function(e) NULL)
+  if (is.null(pre)) return(data.frame(id = i, status = "solver failure"))
+  k <- which(pre$met_target_reached == 1)[1]
+  if (is.na(k)) return(data.frame(id = i, status = "target not reached"))
+  par[["seeding"]] <- 0
+  tx <- tryCatch(solve_course(par, seq(0, 399, by = 21), assess,
+                              inits = unlist(pre[k, mod$state])),
+                 error = function(e) NULL)
+  if (is.null(tx)) return(data.frame(id = i, status = "solver failure"))
+  tx <- tx[tx$time %in% assess, ] # drop the dose-time rows between assessments
+  keep <- unlist(tx[1, diam_cols]) >= 0.2
+  D <- rowSums(as.matrix(tx[, diam_cols[keep], drop = FALSE]))
+  data.frame(id = i, status = recist(D), lung = any(keep[2:3]),
+             best_pct_change = min(100 * (D / D[1] - 1)))
+}
+vct <- do.call(rbind, lapply(seq_len(n_vp), function(i) {
+  out <- one_patient(i)
+  out[setdiff(c("lung", "best_pct_change"), names(out))] <- NA
+  out
+}))
+table(vct$status)
+```
+
+## Assumptions and deviations
+
+1. **Reset events are emulated with armed states.** The authors' events reset a
+   cancer clone to 0.01 cell when it falls below 0.5 cell, and reset the
+   carrying capacity `K` to 0.01 cell when the tumour's total cancer-cell count
+   falls below 0.5 (Data S1 Events 42-65). `rxode2` has no state events. Each
+   event is therefore an "armed" state that charges towards 1 while the
+   trigger quantity is above 0.5 cell and discharges at `k_floor_arm` = 10/day
+   below it. On a downward crossing the still-charged arm switches on a drain
+   at `k_floor_reset` = 1000/day that takes the state to 0.01 cell within
+   hours. After that the state evolves freely, as it does after SimBiology's
+   reset. A quantity that starts below 0.5 cell (the placeholder cells of an
+   unseeded metastasis, an empty primary) is never armed, which matches
+   SimBiology: an event fires only when its trigger turns from false to true.
+   Both rates are encoding devices, not paper parameters.
+
+2. **Seeding events are lagged doses.** Data S1 Events 1-18 set the cancer-cell
+   counts of a metastasis to `ncells_<clone>_<met>` and its growth switch
+   `start_<met>` to 1 once `time >= delay_<met>`. Here each switch is a
+   latched state and each clone receives a unit dose at time 0 that the model
+   scales by `seeding * ncells_<clone>_<met>` and lags by `delay_<met>`. Before
+   seeding a metastasis holds 1e-6 placeholder cells, as in the export, so
+   adding the seeded cells is equivalent to setting them.
+
+3. **Primary resection events are not ported.** Data S1 Events 19-41 empty the
+   primary tumour at `surgery_time` when `do_surgery` is 1. The paper's
+   simulations keep `do_surgery` at 0 and represent resection by giving the
+   primary no cancer cells, which is what the examples above do with
+   `ncells_C1` ... `ncells_C5` = 0. `do_surgery` and `surgery_time` are not
+   carried into `ini()`.
+
+4. **The `ini()` values are the export's, which is one configuration, not the
+   typical patient.** Data S1 was exported from a model with an intact primary
+   tumour (`ncells_C<i>` > 0, `initial_tumour_diameter` 2.5 cm), and several
+   sampled parameters hold one random draw (for example `n_T1_clones` =
+   0.02 and `n_T6_clones` = 51). Virtual patients override 87 parameters with
+   draws from their distributions, so these defaults never reach the paper's
+   results. The typical patient above uses the centre of each distribution.
+
+5. **Sampling follows the authors' script where it differs from the Data S1
+   table.** The script, which is what was run, gives every neoantigen-specific
+   clone number the median 189 (the table lists 189 to 196), bounds
+   `T_PD1_total` at 1.2e4-6.2e4 molecules (table 1e4), bounds `APC_PDL1_base` at
+   5e4-2.67e5 molecules (table 2.6e6), and gives `k_Mac_mig_other` a median of
+   3.0e5 cell/mL/day (table 3.5e5). The script also samples the 40 neoantigen
+   concentrations `agconc_C<i>_<k>`, but the model copies those values into
+   `P<k>_C<i>` when it is built, before sampling, so the draws never reach a
+   rate law. They are not sampled here and are not carried into `ini()`.
+
+6. **Cell counts entering the rate laws are floored at zero.** Round-off
+   leaves the nominally empty cell populations of a resected primary tumour
+   and its lymph node slightly negative. A negative mature-APC count then feeds
+   back through antigen presentation and grows in magnitude until the solver
+   stalls a few days into treatment. Each cell count (`x_* <- max(q_*, 0)`)
+   therefore enters the rate laws floored at zero, which leaves every
+   non-negative trajectory unchanged. Concentrations and surface densities are
+   not floored: flooring them as well made the never-dosed anti-PD-L1 and
+   anti-CTLA-4 complexes drift further below zero and stalled the solver
+   within a day of the first dose.
+
+7. **Restart switch `init_rules`.** Before the treatment run the authors copy
+   every species amount from the end of the pre-treatment run and set the
+   initial-assignment rules inactive (`initial_conditions.m`). `rxSolve()`
+   re-evaluates a parameter-dependent initial condition at time zero even when
+   `inits` is supplied: the 80 checkpoint-density rules, the primary-tumour
+   clone amounts and the six primary-tumour reset arms would otherwise
+   overwrite the stored state, by up to 5000-fold. These initial conditions
+   apply only when `init_rules` is 1 (the default); restarts set it to 0. The
+   restart chunk above asserts that the stored state survives.
+
+8. **TCR-occupancy rules in a numerically stable form.** Rules 70-141 take the
+   smaller root of a quadratic, written in Data S1 as
+   `0.5*(S - sqrt(S^2 - 4*A*B))`. The model uses the identical
+   `2*A*B/(S + sqrt(S^2 - 4*A*B))`, which does not lose precision when the
+   peptide-MHC density `A` is small next to `S`.
+
+9. **Rule types come from the authors' code.** The export does not say whether
+   a rule is an initial or a repeated assignment. In the code, the
+   checkpoint-molecule densities on the synapses are initial assignments (80
+   rules; these species also take part in reactions) and every other rule is
+   repeated.
+
+10. **User units and constants.** `cell` is a molecule-like count and `mU` is
+   mole/liter, both defined in the authors' driver script. Molecule counts are
+   converted to nmol with the SI Avogadro constant. All 501 converted `ini()`
+   values were re-derived independently with udunits from the tabulated value
+   and unit. Pembrolizumab doses use the 1.49e8 mg/mol molar mass of the
+   authors' dosing script.
+
+11. **Unused export rows.** `c50` and `A_syn` are referenced by no reaction or
+   rule. `initial_tumour_diameter` only drives the primary-tumour stopping
+   rule of the authors' pre-treatment run, which the virtual trial disables by
+   setting it to 0. These are not carried into `ini()`.
+
+12. **Solver.** The authors used SUNDIALS with absolute tolerance 1e-9 and
+    relative tolerance 1e-6. The examples here use `lsoda` with 1e-8 and
+    1e-6, and solve a treatment course one dosing interval at a time with the
+    clock restarted at each dose (see Solver settings). Because each interval
+    starts from the exact end state of the previous one with `init_rules = 0`,
+    this is the same trajectory as a single solve. The authors dropped virtual
+    patients whose integration failed or ran past a 120 s wall-clock limit; the
+    trial code above drops solver failures the same way.
