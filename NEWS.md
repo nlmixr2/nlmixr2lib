@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Smeets 2022 midazolam, 1-OH-midazolam and 1-OH-midazolam-glucuronide ([doi:10.1007/s40262-022-01122-5](https://doi.org/10.1007/s40262-022-01122-5)) -- critically ill adults with COVID-19 ARDS on continuous intravenous midazolam (registers the `1ohmg` metabolite suffix).
+- Add Wang 2022 tralokinumab IgG4 Fab-arm exchange with endogenous IgG4 ([doi:10.1002/psp4.12738](https://doi.org/10.1002/psp4.12738)) -- healthy male volunteers after a single IV dose.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
