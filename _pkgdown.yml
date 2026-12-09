@@ -3434,6 +3434,8 @@ navbar:
         href: articles/Dumond_2017_tenofovir_emtricitabine.html
       - text: "Emtricitabine (Leung 2023)"
         href: articles/Leung_2023_tenofovir_emtricitabine.html
+      - text: "Emtricitabine (Scott 2023)"
+        href: articles/Scott_2023_tenofovir_emtricitabine.html
       - text: "Emtricitabine (Valade 2014)"
         href: articles/Valade_2014_emtricitabine.html
       - text: "Emtricitabine (Valade 2015)"
@@ -10106,6 +10108,8 @@ navbar:
         href: articles/Kawuma_2023_tenofovir.html
       - text: "Tenofovir (Leung 2023)"
         href: articles/Leung_2023_tenofovir_emtricitabine.html
+      - text: "Tenofovir (Scott 2023)"
+        href: articles/Scott_2023_tenofovir_emtricitabine.html
       - text: "Tenofovir (Yu 2026)"
         href: articles/Yu_2026_tenofovir.html
       - text: "Tenofovir alafenamide (Thoueille 2023)"
@@ -14206,6 +14210,7 @@ articles:
   - articles/Schutte_2018_desmopressin
   - articles/Scotcher_2020_creatinine
   - articles/Scotcher_2021_gadoxetate_rat_pbpk
+  - articles/Scott_2023_tenofovir_emtricitabine
   - articles/Selig_2022_piperacillin_tazobactam
   - articles/Selvaggio_2021_mRNA_vaccine_QSP
   - articles/SemereGebreyesus_2024_rifabutin
