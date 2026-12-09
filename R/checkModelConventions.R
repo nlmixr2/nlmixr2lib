@@ -18,7 +18,9 @@
 #' `central`); that every ODE state can leave zero, through an input term in
 #' its `d/dt()`, a non-zero initial condition, or a dose; that no model()
 #' statement is a bare expression (an operator-led continuation line that R
-#' parses as a statement of its own); and, in a source tree, that the article
+#' parses as a statement of its own); that no covariate effect `e_<cov>_<param>`
+#' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + e_wt_cl)`
+#' (category `offset_covariate_exponent`); and, in a source tree, that the article
 #' of a model with a below-subject `eta ~ variance | G` eta calls the internal
 #' `assertDrawsPerLevel()` on its simulation (category `nesting_assertion`).
 #'
@@ -91,6 +93,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkFmFamily(ui, conv),
     .checkLogitBackTransform(ui, conv),
     .checkHandWrittenInverseLogit(ui, conv),
+    .checkOffsetCovariateExponent(ui, conv),
     .checkCentralConcentrationName(ui, conv),
     .checkBareStatements(ui, conv),
     .checkDoseTimingCompartments(ui, conv),
@@ -2836,6 +2839,190 @@ checkModelConventions <- function(model, verbose = TRUE) {
           "draw. `expit(x)` is bit-identical to `1/(1+exp(-x))` and within",
           "2 ulp of `exp(x)/(1+exp(x))`. For the negative convention write",
           "`expit(-x)`."
+        )
+      )
+    )
+  }
+  issues
+}
+
+# Covariate exponent with a numeric offset ----------------------------------
+#
+# Everywhere in the library `e_<cov>_<param>` is the power exponent on the
+# parameter itself, `(WT / 70)^e_wt_cl`. A source equation written per
+# kilogram invites `(WT / 65)^(1 + e_wt_cl)`, where `e_wt_cl` is the exponent
+# on the per-kg parameter and the exponent on CL is `1 + e_wt_cl`. Anything
+# that reads the theta by name -- allometric rescaling to another weight, a
+# covariate-effect summary -- then gets the wrong value: -0.313 instead of
+# 0.687 for the Fasanmade infliximab CL.
+#
+# Flagged: an exponent that is an `e_` parameter plus or minus a numeric
+# constant, in either order -- `^(1 + e)`, `^(e + 1)`, `^(e - 1)`, `^(1 - e)`,
+# `^(0.75 + e)`, `^(-1 + e)`.
+#
+# Not flagged: `COV * (COV / ref)^(e - 1)` (Redhi 2026 berzosertib), which
+# equals `ref * (COV / ref)^e`; the bare covariate factor cancels the -1, so
+# `e` IS the exponent on the parameter. Recognised by the covariate in the base
+# also appearing as a bare factor of the same product.
+
+# A numeric literal, or a unary minus of one, as a number; NULL otherwise.
+.numericConstantValue <- function(x) {
+  x <- .stripExprParens(x)
+  if (is.numeric(x) && length(x) == 1L) {
+    return(as.numeric(x))
+  }
+  if (is.call(x) && length(x) == 2L && identical(x[[1]], as.name("-"))) {
+    inner <- .stripExprParens(x[[2]])
+    if (is.numeric(inner) && length(inner) == 1L) {
+      return(-as.numeric(inner))
+    }
+  }
+  NULL
+}
+
+.isCovEffectSymbol <- function(x) {
+  is.name(x) && grepl("^e_", as.character(x))
+}
+
+# For an exponent of the form `const +/- e_x` or `e_x +/- const`, the effect
+# name, the sign it enters with and the constant offset, so the exponent is
+# `sign * e_x + offset`; NULL for any other exponent.
+.offsetExponentParts <- function(ex) {
+  ex <- .stripExprParens(ex)
+  if (!is.call(ex) || length(ex) != 3L || !is.name(ex[[1]])) {
+    return(NULL)
+  }
+  op <- as.character(ex[[1]])
+  if (!op %in% c("+", "-")) {
+    return(NULL)
+  }
+  lhs <- .stripExprParens(ex[[2]])
+  rhs <- .stripExprParens(ex[[3]])
+  opSign <- if (op == "+") 1 else -1
+  k <- .numericConstantValue(lhs)
+  if (!is.null(k) && .isCovEffectSymbol(rhs)) {
+    return(list(param = as.character(rhs), sign = opSign, offset = k))
+  }
+  k <- .numericConstantValue(rhs)
+  if (!is.null(k) && .isCovEffectSymbol(lhs)) {
+    return(list(param = as.character(lhs), sign = 1, offset = opSign * k))
+  }
+  NULL
+}
+
+.isPowerCall <- function(e) {
+  is.call(e) && length(e) == 3L && is.name(e[[1]]) && as.character(e[[1]]) %in% c("^", "**")
+}
+
+# The covariate in a power term's base: `COV` or `COV / ref`.
+.powerBaseCovariate <- function(base) {
+  base <- .stripExprParens(base)
+  if (is.name(base)) {
+    return(as.character(base))
+  }
+  if (is.call(base) && length(base) == 3L && identical(base[[1]], as.name("/"))) {
+    num <- .stripExprParens(base[[2]])
+    if (is.name(num)) {
+      return(as.character(num))
+    }
+  }
+  NA_character_
+}
+
+# Factors of a product chain `a * b * (c * d)`, with parentheses removed.
+.productFactors <- function(e) {
+  e <- .stripExprParens(e)
+  if (is.call(e) && length(e) == 3L && identical(e[[1]], as.name("*"))) {
+    return(c(.productFactors(e[[2]]), .productFactors(e[[3]])))
+  }
+  list(e)
+}
+
+# The offending effect name and expression for one power term, or NULL.
+# `productSymbols` are the bare symbols multiplied alongside the term.
+.offsetExponentHit <- function(pow, productSymbols) {
+  parts <- .offsetExponentParts(pow[[3]])
+  if (is.null(parts)) {
+    return(NULL)
+  }
+  cov <- .powerBaseCovariate(pow[[2]])
+  redhiForm <- parts$sign == 1 && parts$offset == -1 && !is.na(cov) && cov %in% productSymbols
+  if (redhiForm) {
+    return(NULL)
+  }
+  list(param = parts$param, expr = paste(deparse(pow), collapse = " "))
+}
+
+.offsetExponentOffenders <- function(e, acc = list()) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (is.name(e[[1]]) && identical(as.character(e[[1]]), "*")) {
+    factors <- .productFactors(e)
+    syms <- as.character(Filter(is.name, factors))
+    for (f in factors) {
+      if (.isPowerCall(f)) {
+        hit <- .offsetExponentHit(f, syms)
+        if (!is.null(hit)) {
+          acc[[length(acc) + 1L]] <- hit
+        }
+        acc <- .offsetExponentOffenders(f[[2]], acc)
+        acc <- .offsetExponentOffenders(f[[3]], acc)
+      } else {
+        acc <- .offsetExponentOffenders(f, acc)
+      }
+    }
+    return(acc)
+  }
+  if (.isPowerCall(e)) {
+    hit <- .offsetExponentHit(e, character(0))
+    if (!is.null(hit)) {
+      acc[[length(acc) + 1L]] <- hit
+    }
+  }
+  # `e[[i]]` is tested in place: bound to a variable, an empty argument such
+  # as the one in `x[, 1]` errors when the variable is read.
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .offsetExponentOffenders(e[[i]], acc)
+  }
+  acc
+}
+
+.checkOffsetCovariateExponent <- function(ui, conv) {
+  issues <- .emptyIssues()
+  exprs <- tryCatch(ui$lstExpr, error = function(e) NULL)
+  if (!length(exprs)) {
+    return(issues)
+  }
+  hits <- list()
+  for (e in exprs) {
+    hits <- .offsetExponentOffenders(e, hits)
+  }
+  seen <- character(0)
+  for (h in hits) {
+    key <- paste(h$param, h$expr)
+    if (key %in% seen) {
+      next
+    }
+    seen <- c(seen, key)
+    issues <- rbind(
+      issues,
+      .issue(
+        "offset_covariate_exponent",
+        "error",
+        h$param,
+        sprintf(
+          "'%s' is offset by a constant in the exponent `%s`, so it is not the exponent on the parameter.",
+          h$param,
+          substr(h$expr, 1, 120)
+        ),
+        paste(
+          "Write the power term as `(COV / ref)^e_<cov>_<param>` and fold the",
+          "offset into the value in ini(), e.g. `e_wt_cl <- 1 + (-0.313)` for a",
+          "per-kg source exponent of -0.313, so `e_<cov>_<param>` is the",
+          "exponent on the parameter as it is everywhere else in the library.",
+          "`COV * (COV / ref)^(e - 1)` is accepted: it equals",
+          "`ref * (COV / ref)^e`."
         )
       )
     )
