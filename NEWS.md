@@ -2,7 +2,7 @@
 
 # development version
 
-- Add de Jong 2023 intraperitoneal cisplatin ([doi:10.1007/s00280-023-04512-z](https://doi.org/10.1007/s00280-023-04512-z)) -- women with stage III ovarian cancer after primary debulking surgery.
+- Add de Tonnerre 2023 sirolimus ([doi:10.1111/jvim.16650](https://doi.org/10.1111/jvim.16650)) -- healthy adult Standardbred horses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
