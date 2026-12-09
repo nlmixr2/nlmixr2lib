@@ -9948,6 +9948,8 @@ navbar:
         href: articles/vanErp_2010_sunitinib.html
       - text: "Sunitinib irinotecan mouse (Wilson 2015)"
         href: articles/Wilson_2015_sunitinib_irinotecan_mouse.html
+      - text: "Sunitinib mouse (Benzekry 2024)"
+        href: articles/Benzekry_2024_sunitinib_mouse.html
       - text: "Sunitinib multistate (Liu 2026)"
         href: articles/Liu_2026_sunitinib.html
       - text: "Sunitinib qsp (Wan 2025)"
@@ -12077,6 +12079,7 @@ articles:
   - articles/Benson_2010_bhma_mouse
   - articles/Benson_2010_reboxetine_hnet_binding
   - articles/Benson_2014_PF04457845_qsp
+  - articles/Benzekry_2024_sunitinib_mouse
   - articles/BeraldiMagalhaes_2021_ethambutol
   - articles/Beredaki_2023_micafungin
   - articles/Beredaki_2024_amphotericinB_liposomal

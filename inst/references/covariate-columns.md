@@ -11751,6 +11751,18 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `GarrazaObaldia_2024_propofol_remifentanil.R` (`h_stim = 1 + emax_stim * exp(-kstim * (t - T_SURG_START))` from `T_SURG_START` onwards, multiplying MAP production; typical `emax_stim` = 0.284 and `kstim` = 0.021 1/min), `Gao_2023_immunoglobulin_rat.R` (time of jugular-vein cannulation in IV-dosed rats, in DAYS on that model's clock, which starts at 5 weeks of age; `t >= T_SURG_START` switches on an additional endogenous IgG production `kin_surg`).
 - **Notes:** General scope. Distinct from `T_INCISION`: a procedure such as hysteroscopy starts without an incision, so the start of surgery is the more general event. Distinct from `T_SURG`, which is the *duration* of the operation (h), and from `T_ANAESTHESIA` (time from induction to the modelled treatment). Supply the time as a time-fixed covariate and derive any indicator in `model()`, as for `T_INCISION`.
 
+### T_RESECTION (**canonical for time of surgical resection of the primary tumor relative to model time zero**)
+- **Description:** Time at which the primary tumor is surgically removed, relative to model time zero (in preclinical metastasis models, the day of orthotopic tumor implantation). Time-fixed per subject. Used inside `model()` as `t >= T_RESECTION` to stop primary tumor growth and metastatic seeding. Member of the auto-approved `T_<event>` family.
+- **Units:** day
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- set to a time beyond the simulation horizon for a subject whose primary tumor is never removed. Reference values observed: day 34 or 38 after implantation in the Benzekry 2024 experiments (Supplementary Table S1); days 27 to 45 in its Figure 3 neoadjuvant-duration simulations.
+- **Source aliases:**
+  - `resection_time` -- Benzekry 2024 published Matlab code (`model_all_Su_log.m`, `simulate_surgery_vs_NA_f.m`).
+  - `Surgery (DPI)` -- Benzekry 2024 Supplementary Table S1, days post-implantation.
+- **Example models:** `Benzekry_2024_sunitinib_mouse.R` (founding example; the primary tumor ODE and the metastatic birth rate `mu * cells` are multiplied by `(1 - resected)` with `resected = (t >= T_RESECTION)`).
+- **Notes:** General scope: perioperative and neoadjuvant oncology models in animals and patients need the resection time to switch off the primary tumor. Distinct from `T_SURG_START` (start of a surgical procedure that is a pharmacological stimulus, minutes) and from `T_SURG` (the duration of the operation, hours). Days, not hours.
+
 ### T_UTEROTOMY (**canonical for time from the modelled treatment to uterotomy**)
 - **Description:** Time of uterotomy (incision of the uterus during caesarean section) relative to model time zero. Used to derive a 0/1 indicator inside `model()` as `t >= T_UTEROTOMY`. Member of the auto-approved `T_<event>` family.
 - **Units:** min
