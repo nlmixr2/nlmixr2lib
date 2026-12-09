@@ -3234,10 +3234,14 @@ navbar:
         href: articles/Keizer_2011_E7820.html
       - text: "EGF IFN chimera (DoldanMartelli 2013)"
         href: articles/DoldanMartelli_2013_EGF_IFN_chimera.html
+      - text: "Ec (Hodges 2023)"
+        href: articles/Hodges_2023_green_tea_catechins.html
       - text: "Ec human pbpk (Law 2017)"
         href: articles/Law_2017_teacatechins_pbpk.html
       - text: "Ec rat pbpk (Law 2017)"
         href: articles/Law_2017_teacatechins_pbpk.html
+      - text: "Ecg (Hodges 2023)"
+        href: articles/Hodges_2023_green_tea_catechins.html
       - text: "Ecg (Scholl 2018)"
         href: articles/Scholl_2018_green_tea_catechins.html
       - text: "Ecg rat pbpk (Law 2017)"
@@ -3346,10 +3350,14 @@ navbar:
         href: articles/Walker_2023_efzofitimod.html
       - text: "Efzofitimod ocs (Walker 2023)"
         href: articles/Walker_2023_efzofitimod.html
+      - text: "Egc (Hodges 2023)"
+        href: articles/Hodges_2023_green_tea_catechins.html
       - text: "Egc (Scholl 2018)"
         href: articles/Scholl_2018_green_tea_catechins.html
       - text: "Egc human pbpk (Law 2017)"
         href: articles/Law_2017_teacatechins_pbpk.html
+      - text: "Egcg (Hodges 2023)"
+        href: articles/Hodges_2023_green_tea_catechins.html
       - text: "Egcg (Scholl 2018)"
         href: articles/Scholl_2018_green_tea_catechins.html
       - text: "Egcg human pbpk (Law 2017)"
@@ -12726,6 +12734,7 @@ articles:
   - articles/Hishe_2023_oxypurinol
   - articles/Ho_2025_betalactam_pbp78_CRAB
   - articles/Hoch_2014_etirinotecanPegol
+  - articles/Hodges_2023_green_tea_catechins
   - articles/Hodiamont_2017_gentamicin
   - articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse
   - articles/Hoeben_2026_calaspargasePegol
