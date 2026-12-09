@@ -1102,6 +1102,13 @@ The MTP framework partitions the bacterial population into three states. The ori
 
 ## PASI psoriasis-severity score
 
+### alsfrsrcfb (**canonical ALSFRS-R total score change-from-baseline output**)
+- **Type:** compartment
+- **Role:** Change from baseline in the revised Amyotrophic Lateral Sclerosis Functional Rating Scale total score (ALSFRS-R, 1999 version; 12 items scored 0-4, total 0-48, higher = better function), the observation of a model that fits the change score directly. Negative values are a decline in function.
+- **Source aliases:** `ALSFRS-R` change from baseline -- Cai 2024 Table 3 and Figure 2b.
+- **Example models:** `Cai_2024_als_alsfrsr_placebo_mbma.R` (study-arm-mean placebo decline as a sigmoid Emax function of time in a model-based meta-analysis).
+- **Notes:** `cfb` suffix as in `das28cfb`. The 1999 revision (0-48) is not interchangeable with the original ALSFRS (0-40); a model of the original scale should register its own `alsfrscfb`. A model of the absolute score should register a companion `alsfrsr`.
+
 ### pasi (**canonical PASI score output compartment**)
 - **Type:** compartment
 - **Role:** Psoriasis Area and Severity Index (PASI) score output compartment for psoriasis PD models. Holds the ABSOLUTE score on the standard 0-72 clinical scale, so an indirect-response model initialises it at the baseline PASI (`pasi(0) <- rbase`) and its ODE is a synthesis / degradation balance whose steady state is that baseline. A future model that fits the PASI CHANGE FROM BASELINE directly should register a companion `pasicfb`, exactly as `das28` and `das28cfb` are separated; do not overload this name with a change score.
@@ -6296,7 +6303,7 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Survival-probability output `S(t)` of a time-to-event sub-model, derived from the cumulative hazard (`sur = exp(-cumhaz)` for a proportional-hazard form, or `sur = 1 - Phi(z)` for an accelerated-failure-time log-normal form). Single PD output for forward-simulation TTE models.
 - **Source aliases:** none.
-- **Example models:** `Hansson_2013_sunitinib_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Struemper_2025_tumorsize_OS_nsclc.R` (AFT log-normal `sur = 1 - pnorm(z_os)`, derived OS output), `Krishnan_2021_docetaxel_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Gupta_2020_brigatinib_ipfs.R` (log-logistic baseline hazard with a time-varying daily-AUC hazard ratio, `sur = exp(-cumhaz)`, intracranial PFS).
+- **Example models:** `Hansson_2013_sunitinib_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Struemper_2025_tumorsize_OS_nsclc.R` (AFT log-normal `sur = 1 - pnorm(z_os)`, derived OS output), `Krishnan_2021_docetaxel_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Gupta_2020_brigatinib_ipfs.R` (log-logistic baseline hazard with a time-varying daily-AUC hazard ratio, `sur = exp(-cumhaz)`, intracranial PFS), `Cai_2024_als_os_placebo_mbma.R` (log-normal base survival raised to a proportional-hazards covariate multiplier; study-arm Kaplan-Meier proportion fitted with an additive residual weighted by `1 / sqrt(N_ARM)`).
 - **Notes:** Founding models expose `sur` with a small placeholder residual so the nlmixr2 likelihood machinery accepts the forward-simulation model.
 
 ### mpfs (**canonical study-arm median progression-free survival output**)
