@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Grisic 2020 cetuximab, the final Michaelis-Menten + time-varying linear clearance model and five alternative clearance models ([doi:10.1002/psp4.12558](https://doi.org/10.1002/psp4.12558)) -- adults with metastatic colorectal cancer.
+- Add Weddell 2021 trastuzumab emtansine Krogh cylinder QSP model ([doi:10.1111/cts.12892](https://doi.org/10.1111/cts.12892)) -- adults with HER2-positive metastatic breast cancer (virtual patients); a record of the authors' deposited SBML model, which does not reproduce the paper's efficacy results.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
