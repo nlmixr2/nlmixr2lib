@@ -1166,6 +1166,8 @@ navbar:
         href: articles/Youssef_2024_bepirovirsen.html
       - text: "Bepotastine (Yoon 2024)"
         href: articles/Yoon_2024_bepotastine.html
+      - text: "BepridilUp sertralineDown (Xu 2024)"
+        href: articles/Xu_2024_twpd_antiviral_combinations.html
       - text: "Berotralstat (Mathis 2022)"
         href: articles/Mathis_2022_berotralstat.html
       - text: "Berzosertib (Terranova 2021)"
@@ -7152,6 +7154,10 @@ navbar:
         href: articles/Landersdorfer_2013_nisin_amikacin_linezolid.html
       - text: "Nisin linezolid (Landersdorfer 2013)"
         href: articles/Landersdorfer_2013_nisin_amikacin_linezolid.html
+      - text: "NitazoxanideUp remdesivirDown (Xu 2024)"
+        href: articles/Xu_2024_twpd_antiviral_combinations.html
+      - text: "NitazoxanideUp umifenovirDown (Xu 2024)"
+        href: articles/Xu_2024_twpd_antiviral_combinations.html
       - text: "Nitrofurantoin human pbpk (Sharma 2023)"
         href: articles/Sharma_2023_nitrofurantoin.html
       - text: "Nitrofurantoin rabbit pbpk (Sharma 2023)"
@@ -8592,6 +8598,8 @@ navbar:
         href: articles/Hanafin_2021_remdesivir.html
       - text: "Remdesivir pbpk (Gallo 2021)"
         href: articles/Gallo_2021_remdesivir_pbpk.html
+      - text: "RemdesivirUp nitazoxanideDown (Xu 2024)"
+        href: articles/Xu_2024_twpd_antiviral_combinations.html
       - text: "Remifentanil (Choi 2011)"
         href: articles/Choi_2011_remifentanil.html
       - text: "Remifentanil (Traynard 2020)"
@@ -9368,6 +9376,10 @@ navbar:
         href: articles/Abbas_2020_sertraline_QTc.html
       - text: "Sertraline ddQTcF (Abbas 2020)"
         href: articles/Abbas_2020_sertraline_QTc.html
+      - text: "SertralineUp bepridilDown (Xu 2024)"
+        href: articles/Xu_2024_twpd_antiviral_combinations.html
+      - text: "SertralineUp toremifeneDown (Xu 2024)"
+        href: articles/Xu_2024_twpd_antiviral_combinations.html
       - text: "Setrobuvir (Canini 2018)"
         href: articles/Canini_2018_setrobuvir.html
       - text: "Sevoflurane (Shin 2014)"
@@ -10404,6 +10416,8 @@ navbar:
         href: articles/Pelligand_2020_torasemide_dog.html
       - text: "Torasemide pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
+      - text: "ToremifeneUp sertralineDown (Xu 2024)"
+        href: articles/Xu_2024_twpd_antiviral_combinations.html
       - text: "Torsemide (Jeong 2022)"
         href: articles/Jeong_2022_torsemide.html
       - text: "Torsemide pbpk (Jeong 2022)"
@@ -10634,6 +10648,8 @@ navbar:
         href: articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol.html
       - text: "Umeclidinium (PeneDumitrescu 2016)"
         href: articles/PeneDumitrescu_2016_umeclidinium.html
+      - text: "UmifenovirUp nitazoxanideDown (Xu 2024)"
+        href: articles/Xu_2024_twpd_antiviral_combinations.html
       - text: "Unecritinib (Yang 2021)"
         href: articles/Yang_2021_unecritinib.html
       - text: "UnfractionatedHeparin (AlSallami 2016)"
@@ -14932,6 +14948,7 @@ articles:
   - articles/Xu_2023_busulfan
   - articles/Xu_2024_linezolid
   - articles/Xu_2024_polymyxinB
+  - articles/Xu_2024_twpd_antiviral_combinations
   - articles/Xu_2025_aficamten
   - articles/Xu_2025_enrofloxacin_largemouthBass
   - articles/Xu_2026_caspofungin

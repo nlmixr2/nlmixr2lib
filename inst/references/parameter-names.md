@@ -110,6 +110,20 @@ required for them, and `covEffectPattern` already admits the `e_` forms.
   `Langenhorst_2020_busulfan.R` (`e_wt_cl_bdecoef = 1.04`, `e_wt_cl_bdeexp =
   -0.14`, reference 43 kg).
 
+- Non-mechanistic function of a driving concentration, on a bare
+  `<param>_<drug>` stem (the drug whose parameter it is): `_int` the
+  intercept or asymptote, `_amp` the amplitude of an exponential or sigmoid
+  term, `_kconc` the exponential decay constant per unit of the driving
+  concentration (`ic50_bepridil_int + ic50_bepridil_amp * exp(-ic50_bepridil_kconc * C)`),
+  `_c50` and `_hill` the half-change point and exponent of a sigmoid term, and
+  `_lin` / `_quad` / `_cub` the first-, second- and third-power coefficients of
+  a polynomial. `_lin` is used here, against the advice above, because an
+  unsuffixed `hill_<drug>` would read as that drug's own Hill coefficient,
+  which the same models also carry. Founding examples: the eight
+  `Xu_2024_*Up_*Down.R` two-way pharmacodynamic models, where the downstream
+  drug's IC50 and Hill coefficient are functions of the upstream drug's
+  concentration.
+
 Founding example: `Wahlquist_2024_propofol.R` (symbolic-regression network
 covariate model on all four inter-compartmental rate constants, the
 elimination rate constant and the central volume).
