@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2024 frunexian aPTT and FXI clotting activity concentration-response models ([doi:10.1111/cts.13787](https://doi.org/10.1111/cts.13787)) -- healthy Chinese adults.
+- Add Kwak 2024 ADAMTS13 fragment MDTCS and its Fc-fusion MDTCS-Fc mechanistic endosomal-recycling models ([doi:10.3389/fphar.2024.1352842](https://doi.org/10.3389/fphar.2024.1352842)) -- C57BL/6 mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

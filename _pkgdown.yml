@@ -6360,6 +6360,10 @@ navbar:
         href: articles/ReigLopez_2020_mbq167.html
       - text: "Mbq167 tnbc mouse tgi (ReigLopez 2020)"
         href: articles/ReigLopez_2020_mbq167.html
+      - text: "Mdtcs mouse (Kwak 2024)"
+        href: articles/Kwak_2024_adamts13_mdtcs.html
+      - text: "MdtcsFc mouse (Kwak 2024)"
+        href: articles/Kwak_2024_adamts13_mdtcs.html
       - text: "Mecillinam (Koumaki 2023)"
         href: articles/Koumaki_2023_mecillinam.html
       - text: "Medi7836 (Hood 2021)"
@@ -13504,6 +13508,7 @@ articles:
   - articles/Kurup_2024_DZIF10c
   - articles/Kushwah_2021_rivaroxaban
   - articles/Kutumova_2024_albuminNanoparticles
+  - articles/Kwak_2024_adamts13_mdtcs
   - articles/Kwak_2025_mg1113
   - articles/Kyhl_2016_nalmefene
   - articles/Lacroix_2025_polymyxinB_mucin
