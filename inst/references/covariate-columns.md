@@ -24647,6 +24647,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `vanderLaan_2023_levofloxacin.R` (founding example; `fbio <- ... * (1 + (-0.215) * FORM_LEVOFLOXACIN_NONDISPERSIBLE)`, a 21.5% lower bioavailability for the crushed adult tablet in a randomised crossover in children under 6 years, with no formulation effect on ka or MTT).
 - **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` family. The reference is the dispersible tablet, so the indicator flags the non-dispersible one, which keeps the source's sign. Both arms used Macleods products prepared the same way (tablet mixed in 2.5-5 mL water plus an equal rinse), so the contrast is the formulation, not the vehicle. Distinct from `FORM_CRUSHED_TABLET`, which is a crushed tablet swallowed dry, and from `ROUTE_NGT` (Denti 2018 levofloxacin), which is a route of administration.
 
+### FORM_TERIZIDONE_CRUSHED (**canonical for the crushed-terizidone dose indicator**)
+- **Description:** 1 = the terizidone dose was given crushed: the capsules were opened and their contents mixed with the other crushed antituberculosis drugs in about 200 mL of water; 0 = whole terizidone capsules swallowed. Per-dose record.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (whole capsules).
+- **Source aliases:**
+  - crushed terizidone (whole / crushed) -- Chirehwa 2020 Table 1 'No. (%) of patients who received crushed terizidone' and Table 2 row 'Mean transit time for crushed tablet (h)'.
+- **Example models:** `Chirehwa_2020_cycloserine.R` (founding example; the absorption mean transit time switches from the estimated 0.785 h to a fixed 0.001 h for a crushed dose, `mtt <- exp(lmtt * (1 - FORM_TERIZIDONE_CRUSHED) + lmtt_crushed * FORM_TERIZIDONE_CRUSHED + iov_mtt)`; a crushing effect on bioavailability was tested and not retained).
+- **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` family. The drug token is the administered prodrug, terizidone, while the model's analyte is cycloserine. Distinct from `FORM_CRUSHED_TABLET`, which is a tablet crushed and swallowed dry: here a capsule is opened and its contents are dispersed in water, so the contrast is a dispersed powder against an intact capsule.
+
 ### FORM_PRETOMANID_DT (**canonical for the pretomanid pediatric dispersible-tablet formulation indicator**)
 - **Description:** 1 = pretomanid given as the pediatric dispersible tablet (10 mg or 50 mg strengths, dispersed in water before administration); 0 = pretomanid given as the marketed adult 200 mg tablet.
 - **Units:** (binary)

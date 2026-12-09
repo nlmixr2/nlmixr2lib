@@ -1,0 +1,597 @@
+---
+title: "Cycloserine after terizidone in rifampicin-resistant tuberculosis (Chirehwa 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cycloserine after terizidone in rifampicin-resistant tuberculosis (Chirehwa 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- rxode2::rxode(readModelDb("Chirehwa_2020_cycloserine"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1128/AAC.01381-20> (free full text, PMC7577169)
+
+Chirehwa 2020 measured plasma cycloserine 2 to 6 weeks into second-line
+treatment in adults hospitalised with rifampicin-resistant tuberculosis in
+Cape Town, who took cycloserine as its prodrug terizidone. The final model is
+one-compartment disposition with absorption delayed by a chain of four transit
+compartments, and clearance split into a non-renal arm (scaled allometrically
+on fat-free mass and increased by 41% in current smokers) and a renal arm
+proportional to creatinine clearance. The volume is scaled on fat-free mass.
+Crushing the capsules shortened the mean transit time to a fixed 0.001 h. The
+authors then simulated weight-banded doses of terizidone against
+hollow-fibre-derived time-above-MIC targets (Figures 4 and 5).
+
+Doses enter the model as cycloserine equivalents. The paper assumes two
+molecules of cycloserine (102.09 g/mol) per molecule of terizidone
+(302.28 g/mol), so 750 mg of terizidone is 506 mg of cycloserine (Methods,
+Data analysis).
+
+```{r dose-conversion}
+tzd_to_cs <- function(mg_terizidone) mg_terizidone * 2 * 102.09 / 302.28
+tzd_to_cs(c(250, 500, 750, 1000))
+stopifnot(round(tzd_to_cs(750)) == 507, floor(tzd_to_cs(750)) == 506)
+```
+
+# Population
+
+The analysis included 132 adults with rifampicin-resistant tuberculosis
+(Table 1): 54 (40.9%) women; median (range) weight 47.0 (32.0-84.0) kg,
+fat-free mass 40.7 (23.5-58.9) kg, height 1.66 (1.43-1.85) m, BMI 17.0
+(11.2-32.4) kg/m^2 and age 35.7 (18.8-68.9) years. 79 (59.8%) were HIV
+positive. 59 (44.7%) were current smokers, 47 (35.6%) previous smokers and 26
+(19.7%) had never smoked. Median creatinine clearance (Cockcroft-Gault) was
+97.3 (19.4-196) mL/min. Terizidone was given once daily, weight-banded: 250 mg
+(n = 2), 500 mg (n = 23) or 750 mg (n = 107) on the pharmacokinetic day.
+Twenty participants had a second pharmacokinetic visit about 2 weeks later
+with crushed terizidone. Samples were taken pre-dose and at 2, 4, 6, 8 and
+10 h, plus 12, 24 and 26 h in eight participants: 927 concentrations from 155
+profiles.
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+Every `ini()` value comes from Chirehwa 2020 Table 2; the equations come from
+the Results and Methods text.
+
+| Element | Value in model | Source |
+|---|---|---|
+| `lcl_nonren` | log(0.346) L/h | Table 2 'Nonrenal clearance', footnote b (FFM 40.7 kg) |
+| `lcl_renal` | log(0.43) L/h | Table 2 'Renal clearance', footnote c (creatinine clearance 100 mL/min) |
+| `lvc` | log(23.2) L | Table 2 'Volume of distribution', footnote b |
+| `lka` | log(0.832) 1/h | Table 2 'Absorption rate constant' |
+| `lmtt` | log(0.785) h | Table 2 'Mean transit time' |
+| `lmtt_crushed` | fixed(log(0.001)) h | Table 2 'Mean transit time for crushed tablet' 0.001, fixed; Results |
+| 4 transit compartments | `transit1`-`transit4` plus absorption compartment `transit5`, `ktr = 5 / mtt` | Table 2 'No. of transit compartments' 4, fixed |
+| `lfdepot` | fixed(log(1)) | Table 2 'Bioavailability' 100%, fixed |
+| `e_ffm_cl_nonren`, `e_ffm_vc` | fixed 0.75, fixed 1 | Methods, Data analysis: allometric exponents fixed to 0.75 and 1; Results: FFM on the non-renal arm and the volume |
+| `e_smoke_cl_nonren` | 0.411 | Table 2 'Change in nonrenal clearance due to smoking' +41.1% |
+| Renal arm `cl_renal = exp(lcl_renal) * CRCL / 100` | linear | Results ('the latter being modulated by creatinine clearance'); Table 2 footnote c. Functional form not printed (see Assumptions) |
+| `etalcl` | 0.327^2, on both arms | Table 2 BSV clearance 32.7%, footnote d 'Estimated jointly for nonrenal and renal pathways' |
+| `etabvv_cl_*` | 0.180^2 | Table 2 between-visit variability for clearance 18.0% |
+| `etaiov_ka_*` | 0.507^2 | Table 2 BOV absorption rate constant 50.7% |
+| `etaiov_mtt_*` | 0.679^2 | Table 2 BOV mean transit time 67.9% |
+| `etaiov_fdepot_*` | 0.149^2 | Table 2 BOV bioavailability 14.9% |
+| `propSd` | 0.0893 | Table 2 'Proportional error' 8.93% |
+| `addSd` | 1.58 mg/L | Table 2 'Additive error' |
+| Dose conversion | 750 mg terizidone = 506 mg cycloserine | Methods, Data analysis |
+
+# Typical-value checks
+
+## Steady-state AUC identity
+
+For linear PK the steady-state AUC over one dosing interval equals
+`F * Dose / CL`. The typical participant (FFM 40.7 kg, creatinine clearance
+100 mL/min, non-smoker) is solved for 12 daily doses of 750 mg terizidone, with
+whole and with crushed capsules. This checks that the transit chain delivers
+each dose exactly once, the units, and that crushing changes only the timing.
+
+```{r ss-identity}
+mod_typ <- rxode2::zeroRe(mod)
+typ_events <- function(crushed) {
+  rxode2::et(amt = tzd_to_cs(750), ii = 24, addl = 11, cmt = "depot") |>
+    rxode2::et(seq(264, 288, by = 0.02), cmt = "central") |>
+    as.data.frame() |>
+    dplyr::mutate(
+      id = 1L, FFM = 40.7, CRCL = 100, SMOKE = 0,
+      FORM_TERIZIDONE_CRUSHED = crushed, OCC = 0
+    )
+}
+ss_typ <- dplyr::bind_rows(lapply(0:1, function(cr) {
+  as.data.frame(rxode2::rxSolve(mod_typ, typ_events(cr), atol = 1e-10, rtol = 1e-10)) |>
+    dplyr::filter(time >= 264) |>
+    dplyr::mutate(crushed = cr)
+}))
+ss_summary <- ss_typ |>
+  dplyr::group_by(crushed) |>
+  dplyr::summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)] - 264,
+    cl = cl[1],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(auc_closed_form = tzd_to_cs(750) / cl)
+knitr::kable(ss_summary, digits = 3, caption = "Typical participant at steady state, 750 mg terizidone daily (crushed = 1: capsules opened and dispersed).")
+# Same parameters on both sides of the comparison, so the bound is tight.
+stopifnot(
+  all(abs(ss_summary$auc / ss_summary$auc_closed_form - 1) < 0.002),
+  abs(ss_summary$cl[1] - (0.346 + 0.43)) < 1e-6,
+  ss_summary$tmax[2] < ss_summary$tmax[1]
+)
+```
+
+The typical total clearance is 0.776 L/h, so the half-life is
+`r signif(log(2) * 23.2 / 0.776, 3)` h. The typical peak falls about
+`r round(ss_summary$tmax[1], 1)` h after a whole-capsule dose; the paper reports
+that "maximum concentrations were reached after about 5 h" (Discussion).
+Crushing moves the peak earlier by less than an hour because the 0.832 1/h
+absorption step, not the transit delay, dominates the rise.
+
+# Simulation of the study cohort
+
+A virtual cohort of 200 participants is drawn from the Table 1 medians and
+ranges: fat-free mass log-normal around 40.7 kg, creatinine clearance
+log-normal around 97.3 mL/min, both truncated to the observed ranges, and 44.7%
+current smokers, with covariates drawn independently. Each participant is
+simulated at steady state (12 daily doses) on 500 mg and on 750 mg of
+terizidone. All records carry `OCC = 1`, so every dose shares one draw of the
+occasion etas and the visit-1 clearance eta; see Assumptions.
+
+```{r study-cohort}
+set.seed(20201020)
+rxode2::rxSetSeed(20201020)
+n_sub <- 200
+rtrunc_lnorm <- function(n, median, sdlog, lo, hi) {
+  x <- numeric(0)
+  while (length(x) < n) {
+    y <- stats::rlnorm(4 * n, log(median), sdlog)
+    x <- c(x, y[y >= lo & y <= hi])
+  }
+  x[seq_len(n)]
+}
+cohort <- tibble::tibble(
+  subj = seq_len(n_sub),
+  FFM = rtrunc_lnorm(n_sub, 40.7, 0.17, 23.5, 58.9),
+  CRCL = rtrunc_lnorm(n_sub, 97.3, 0.35, 19.4, 196),
+  SMOKE = stats::rbinom(n_sub, 1, 0.447)
+)
+
+tau <- 24
+t_last <- 11 * tau
+obs_grid <- c(seq(0, t_last - 1, by = 4), seq(t_last, t_last + tau, by = 0.25))
+
+make_events <- function(subjects, dose_tzd, treatment, id_offset = 0) {
+  dplyr::bind_rows(lapply(seq_len(nrow(subjects)), function(i) {
+    s <- subjects[i, ]
+    rxode2::et(amt = tzd_to_cs(dose_tzd), ii = tau, addl = 11, cmt = "depot") |>
+      rxode2::et(obs_grid, cmt = "central") |>
+      as.data.frame() |>
+      dplyr::mutate(
+        id = id_offset + i, FFM = s$FFM, CRCL = s$CRCL, SMOKE = s$SMOKE,
+        FORM_TERIZIDONE_CRUSHED = 0, OCC = 1
+      )
+  })) |>
+    dplyr::mutate(treatment = treatment)
+}
+events_study <- dplyr::bind_rows(
+  make_events(cohort, 500, "500 mg terizidone", 0),
+  make_events(cohort, 750, "750 mg terizidone", n_sub)
+)
+sim_study <- rxode2::rxSolve(
+  mod, events_study,
+  keep = c("treatment", "SMOKE", "CRCL", "FFM")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_study$Cc))
+```
+
+## Renal share of clearance and the smoking effect
+
+The paper reports that the renal arm accounts "on average" for 55% of total
+elimination (Results; Discussion) and that the effect of smoking on overall
+clearance is a modest 15% (Discussion). Both are reproduced by the typical
+participant (FFM 40.7 kg, creatinine clearance 100 mL/min): the renal share is
+`0.43 / (0.346 + 0.43)` for a non-smoker, and the 15% is the clearance a
+current smoker loses on stopping, `1 - CL(non-smoker) / CL(smoker)`.
+
+```{r renal-share}
+# One typical participant per solve: a multi-subject solve of the zeroRe()
+# model warns that it has no omega.
+typ_cl <- dplyr::bind_rows(lapply(c(0, 1), function(smoke) {
+  as.data.frame(rxode2::rxSolve(
+    mod_typ,
+    data.frame(
+      id = 1L, time = 0, evid = 0, cmt = "central",
+      FFM = 40.7, CRCL = 100, SMOKE = smoke, FORM_TERIZIDONE_CRUSHED = 0, OCC = 0
+    )
+  ))
+}))
+renal_share_typ <- typ_cl$cl_renal[1] / typ_cl$cl[1]
+smoke_effect_typ <- 1 - typ_cl$cl[1] / typ_cl$cl[2]
+c(renal_share = renal_share_typ, smoking_effect = smoke_effect_typ)
+stopifnot(
+  round(100 * renal_share_typ) == 55,
+  round(100 * smoke_effect_typ) %in% 15:16
+)
+
+renal_share_cohort <- sim_study |>
+  dplyr::filter(treatment == "750 mg terizidone", time == t_last) |>
+  dplyr::summarise(renal_share = mean(cl_renal / cl)) |>
+  dplyr::pull(renal_share)
+renal_share_cohort
+```
+
+The renal share is `r round(100 * renal_share_typ, 1)`% and the smoking effect
+`r round(100 * smoke_effect_typ, 1)`%. Averaged over the virtual study cohort,
+whose creatinine clearance median is below 100 mL/min and which includes
+smokers, the renal share is `r round(100 * renal_share_cohort)`%.
+
+## Replicate Figure 1
+
+```{r figure1, fig.cap = "Replicates the layout of Figure 1 of Chirehwa 2020: steady-state cycloserine after 750 mg terizidone, stratified by current smoking. The line is the simulated median and the band the simulated 2.5th-97.5th percentiles of individual predictions (no residual error); the paper's figure is a visual predictive check against the observed data."}
+fig1 <- sim_study |>
+  dplyr::filter(treatment == "750 mg terizidone", time >= t_last) |>
+  dplyr::mutate(
+    tad = time - t_last,
+    smoking = ifelse(SMOKE == 1, "Current smoker", "Not current smoker")
+  ) |>
+  dplyr::group_by(smoking, tad) |>
+  dplyr::summarise(
+    p025 = quantile(Cc, 0.025), p50 = median(Cc), p975 = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+ggplot(fig1, aes(tad)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~smoking) +
+  labs(x = "Time after dose (h)", y = "Cycloserine concentration (mg/L)") +
+  theme_bw()
+```
+
+Smokers sit somewhat lower than non-smokers across the profile, and the
+simulated median peak of about `r round(max(fig1$p50))` mg/L lies inside the
+20-35 mg/L range the paper quotes as expected for cycloserine (Discussion).
+
+## PKNCA validation
+
+The paper reports the median model-derived (post hoc) AUC0-24 for the
+participants on 500 mg (419 mg h/L, n = 23) and 750 mg (615 mg h/L, n = 107),
+and peak concentrations "after about 5 h" (Results; Discussion).
+
+```{r nca}
+conc_nca <- sim_study |>
+  dplyr::filter(!is.na(Cc), time >= t_last) |>
+  dplyr::select(id, time, treatment, Cc)
+dose_nca <- events_study |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, treatment, amt)
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = t_last, end = t_last + tau,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+ref_nca <- data.frame(
+  treatment = c("500 mg terizidone", "750 mg terizidone"),
+  auclast = c(419, 615),
+  tmax = c(5, 5)
+)
+tbl_nca <- ncaComparisonTable(
+  nca_res, ref_nca,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "h*mg/L")
+)
+knitr::kable(tbl_nca, caption = "Steady-state cycloserine NCA, simulated median versus the paper's post hoc median AUC0-24 and its approximate time of peak.")
+
+auc_med <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(median_auc = median(PPORRES), .groups = "drop")
+auc_med
+stopifnot(
+  abs(auc_med$median_auc[auc_med$treatment == "500 mg terizidone"] / 419 - 1) < 0.15,
+  abs(auc_med$median_auc[auc_med$treatment == "750 mg terizidone"] / 615 - 1) < 0.15
+)
+```
+
+Both medians agree with the paper's post hoc values within about 10%. The
+"about 5 h" time of peak is the paper's rounded description of the observed
+profiles, which were sampled at 4 and 6 h; the simulated median of about 4 h
+is consistent with it.
+
+# Replicate Figures 4 and 5: weight-banded dosing and target attainment
+
+The paper built its virtual population from 1,225 tuberculosis patients in
+other studies, with height predicted from weight by sex-specific regressions
+and creatinine clearance predicted from weight; neither the source data nor
+the regressions are published. The virtual population here is an
+approximation: 40 patients in each of the five WHO weight bands (200 per
+regimen), weight uniform within the band, 59% men, height normal by sex
+(1.69 m men, 1.58 m women), FFM from the Janmahasatian formula, age and serum
+creatinine drawn around the Table 1 medians, creatinine clearance by
+Cockcroft-Gault, and 44.7% current smokers. Each patient is simulated at steady
+state under both regimens:
+
+* Figure 4a / dotted lines in Figure 5 (WHO dosing): 500 mg terizidone at
+  45 kg or less, 750 mg above 45 kg.
+* Figure 4b / solid lines in Figure 5: 750 mg and 1,000 mg.
+
+Time above MIC is computed on a 5-minute grid over the last 24-h dosing
+interval, as in the paper's Methods.
+
+```{r pta-cohort}
+set.seed(20201021)
+rxode2::rxSetSeed(20201021)
+band_lo <- c(30, 35, 45, 55, 70)
+band_hi <- c(35, 45, 55, 70, 90)
+band_labels <- c("30-35", "36-45", "46-55", "56-70", ">70")
+n_band <- 40
+vpop <- tibble::tibble(band = rep(band_labels, each = n_band)) |>
+  dplyr::mutate(
+    pt = dplyr::row_number(),
+    WT = stats::runif(dplyr::n(), rep(band_lo, each = n_band), rep(band_hi, each = n_band)),
+    male = stats::rbinom(dplyr::n(), 1, 0.59),
+    HT = ifelse(male == 1, stats::rnorm(dplyr::n(), 1.69, 0.07), stats::rnorm(dplyr::n(), 1.58, 0.065)),
+    BMI = WT / HT^2,
+    FFM = ifelse(male == 1, 9270 * WT / (6680 + 216 * BMI), 9270 * WT / (8780 + 244 * BMI)),
+    AGE = pmin(pmax(stats::rlnorm(dplyr::n(), log(35.7), 0.25), 18), 70),
+    SCR = pmin(pmax(stats::rlnorm(dplyr::n(), log(59), 0.25), 29), 214),
+    CRCL = (140 - AGE) * WT * ifelse(male == 1, 1.23, 1.04) / SCR,
+    SMOKE = stats::rbinom(dplyr::n(), 1, 0.447)
+  )
+dplyr::group_by(vpop, band) |>
+  dplyr::summarise(
+    median_wt = median(WT), median_ffm = median(FFM), median_crcl = median(CRCL),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual population by weight band (medians).")
+
+pta_grid <- seq(t_last, t_last + tau, by = 5 / 60)
+make_pta_events <- function(regimen, id_offset) {
+  dplyr::bind_rows(lapply(seq_len(nrow(vpop)), function(i) {
+    p <- vpop[i, ]
+    dose <- if (regimen == "WHO") {
+      if (p$WT <= 45) 500 else 750
+    } else {
+      if (p$WT <= 45) 750 else 1000
+    }
+    rxode2::et(amt = tzd_to_cs(dose), ii = tau, addl = 11, cmt = "depot") |>
+      rxode2::et(pta_grid, cmt = "central") |>
+      as.data.frame() |>
+      dplyr::mutate(
+        id = id_offset + i, FFM = p$FFM, CRCL = p$CRCL, SMOKE = p$SMOKE,
+        FORM_TERIZIDONE_CRUSHED = 0, OCC = 1, dose_tzd = dose
+      )
+  })) |>
+    dplyr::mutate(regimen = regimen)
+}
+events_pta <- dplyr::bind_rows(
+  make_pta_events("WHO", 0),
+  make_pta_events("WHO + 250 mg", nrow(vpop))
+) |>
+  dplyr::mutate(pt = (id - 1) %% nrow(vpop) + 1)
+sim_pta <- rxode2::rxSolve(mod, events_pta, keep = c("regimen", "pt", "dose_tzd")) |>
+  as.data.frame() |>
+  dplyr::left_join(dplyr::select(vpop, pt, band), by = "pt")
+stopifnot(!anyNA(sim_pta$Cc), dplyr::n_distinct(sim_pta$id) == 2 * nrow(vpop))
+```
+
+## Figure 4: AUC0-24 by weight band
+
+```{r figure4, fig.cap = "Replicates Figure 4 of Chirehwa 2020: simulated steady-state cycloserine AUC0-24 by weight band. Left, WHO-recommended terizidone doses; right, 250 mg added. The dashed line is the 789.5 mg h/L AUC0-24 of a 750 mg cycloserine dose (Alghamdi et al.)."}
+auc_pta <- sim_pta |>
+  dplyr::group_by(regimen, id, band, dose_tzd) |>
+  dplyr::summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop") |>
+  dplyr::mutate(band = factor(band, levels = band_labels))
+ggplot(auc_pta, aes(band, auc)) +
+  geom_boxplot(fill = "skyblue", outlier.shape = NA, coef = 0) +
+  geom_hline(yintercept = 789.5, linetype = "dashed") +
+  facet_wrap(~regimen) +
+  labs(x = "Weight (kg)", y = "Cycloserine AUC0-24 (mg h/L)") +
+  theme_bw()
+```
+
+The paper's Figure 4 box medians, read from the figure by the maintainers, are
+compared below.
+
+```{r figure4-compare}
+fig4_ref <- tibble::tibble(
+  regimen = rep(c("WHO", "WHO + 250 mg"), each = 5),
+  band = rep(band_labels, 2),
+  paper_median = c(590, 510, 650, 570, 480, 885, 770, 870, 760, 640)
+)
+fig4_cmp <- auc_pta |>
+  dplyr::group_by(regimen, band) |>
+  dplyr::summarise(sim_median = median(auc), .groups = "drop") |>
+  dplyr::mutate(band = as.character(band)) |>
+  dplyr::left_join(fig4_ref, by = c("regimen", "band")) |>
+  dplyr::mutate(pct_diff = 100 * (sim_median / paper_median - 1))
+fig4_cmp |>
+  dplyr::rename(
+    Regimen = regimen, "Weight band (kg)" = band,
+    "Simulated median AUC0-24" = sim_median,
+    "Figure 4 median (read)" = paper_median, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 0, caption = "Median AUC0-24 by weight band, simulated versus Figure 4.")
+# Centre of the comparison: a mis-transcribed clearance, dose or unit moves
+# every band by tens of percent.
+stopifnot(abs(median(fig4_cmp$pct_diff)) < 15)
+```
+
+The zig-zag across bands in Figure 4a (lower exposure in the upper half of
+each dose band) is reproduced. Band-to-band differences against the figure
+reflect the approximate virtual population, mainly the creatinine clearance
+model, which the paper does not publish.
+
+## Figure 5: probability of target attainment and CFR
+
+```{r figure5}
+mics <- c(2, 4, 8, 16, 32)
+tmic <- sim_pta |>
+  dplyr::filter(time < t_last + tau) |>
+  dplyr::select(regimen, id, Cc) |>
+  tidyr::crossing(mic = mics) |>
+  dplyr::group_by(regimen, id, mic) |>
+  dplyr::summarise(t_above = mean(Cc > mic), .groups = "drop")
+pta <- tmic |>
+  dplyr::group_by(regimen, mic) |>
+  dplyr::summarise(
+    `>= 30%` = mean(t_above >= 0.30),
+    `>= 64%` = mean(t_above >= 0.64),
+    `= 100%` = mean(t_above >= 1),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(-c(regimen, mic), names_to = "target", values_to = "pta")
+
+ggplot(pta, aes(mic, 100 * pta, shape = target, linetype = regimen)) +
+  geom_line() +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "grey50") +
+  scale_x_continuous(trans = "log2", breaks = mics) +
+  labs(x = "MIC (mg/L)", y = "Proportion attaining target T>MIC (%)",
+       shape = "Target T>MIC", linetype = "Dosing") +
+  theme_bw()
+```
+
+The paper reports cumulative fractions of response (CFR) of 93% and 79% for
+the WHO doses and 99% and 91% with 250 mg added, for targets of 30% and 64%
+T>MIC (Results). These figures are reproduced from the Figure 5 curves only
+when the pretreatment MIC distribution of Figure 3 (1%, 8%, 19%, 54% and 17% at
+2, 4, 8, 16 and 32 mg/L) is restricted to susceptible isolates (MIC of
+16 mg/L or less, 83 of the 103 isolates) and renormalised, so the CFR is
+computed that way here.
+
+```{r cfr}
+mic_dist <- tibble::tibble(mic = mics, n_iso = c(1, 8, 20, 56, 18))
+stopifnot(sum(mic_dist$n_iso) == 103)
+cfr <- pta |>
+  dplyr::inner_join(mic_dist, by = "mic") |>
+  dplyr::filter(mic <= 16) |>
+  dplyr::group_by(regimen, target) |>
+  dplyr::summarise(cfr = sum(pta * n_iso) / sum(n_iso), .groups = "drop") |>
+  dplyr::filter(target != "= 100%")
+cfr_ref <- tibble::tibble(
+  regimen = c("WHO", "WHO", "WHO + 250 mg", "WHO + 250 mg"),
+  target = c(">= 30%", ">= 64%", ">= 30%", ">= 64%"),
+  paper_cfr = c(0.93, 0.79, 0.99, 0.91)
+)
+cfr_cmp <- dplyr::left_join(cfr_ref, cfr, by = c("regimen", "target"))
+cfr_cmp |>
+  dplyr::mutate(paper_cfr = 100 * paper_cfr, cfr = 100 * cfr) |>
+  dplyr::rename(Regimen = regimen, "Target T>MIC" = target, "Paper CFR (%)" = paper_cfr, "Simulated CFR (%)" = cfr) |>
+  knitr::kable(digits = 1, caption = "Cumulative fraction of response over susceptible isolates.")
+
+pta16 <- pta |>
+  dplyr::filter(mic == 16) |>
+  dplyr::mutate(pta = 100 * pta)
+knitr::kable(pta16, digits = 1, caption = "Probability of target attainment at the 16 mg/L median MIC (Figure 5 reads about 91 / 71 / 47% for WHO doses and 98 / 89 / 69% with 250 mg added, for 30% / 64% / 100% T>MIC).")
+# CFR is an average over 200 patients and four MIC levels. The centre of the
+# four differences catches a structural error (a 30% shift in clearance moves
+# every CFR by roughly 10 points); the envelope allows for the approximate
+# virtual population and for cohort draws that differ between rxode2 builds.
+cfr_diff <- cfr_cmp$cfr - cfr_cmp$paper_cfr
+stopifnot(abs(median(cfr_diff)) < 0.08, all(abs(cfr_diff) < 0.12))
+```
+
+The simulated CFRs and attainment at 16 mg/L sit a few points below the
+paper's. The direction matches the heavier weight bands in Figure 4, where the
+Cockcroft-Gault creatinine clearance of the virtual population rises in
+proportion to weight and lowers exposure more than the paper's (unpublished)
+creatinine clearance regression did. The paper's conclusions are reproduced:
+with 250 mg added, attainment of 30% T>MIC exceeds 90% at MICs up to
+16 mg/L, while 100% T>MIC reaches about 90% at 8 mg/L and falls well short of it
+at 16 mg/L. (The checks below leave a margin of several points either side,
+because single attainment proportions from 200 patients vary by a few points
+between cohort draws.)
+
+```{r figure5-conclusions}
+pta_wide <- tidyr::pivot_wider(pta, names_from = mic, values_from = pta, names_prefix = "mic")
+pta_wide |>
+  dplyr::mutate(dplyr::across(dplyr::starts_with("mic"), ~ 100 * .x)) |>
+  dplyr::rename(
+    Regimen = regimen, "Target T>MIC" = target, "MIC 2" = mic2, "MIC 4" = mic4,
+    "MIC 8" = mic8, "MIC 16" = mic16, "MIC 32" = mic32
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated probability of target attainment (%) by MIC (mg/L).")
+plus250 <- dplyr::filter(pta_wide, regimen == "WHO + 250 mg")
+stopifnot(
+  plus250$mic16[plus250$target == ">= 30%"] > 0.9,
+  plus250$mic8[plus250$target == "= 100%"] > 0.85,
+  plus250$mic16[plus250$target == "= 100%"] < 0.8
+)
+```
+
+# Assumptions and deviations
+
+* **Renal clearance is linear in creatinine clearance.** The paper says the
+  renal arm is "modulated by creatinine clearance" and reports its value at
+  100 mL/min but does not print the functional form. The model uses
+  `cl_renal = 0.43 * CRCL / 100`, the usual proportional form. It reproduces
+  the paper's post hoc dose-group median AUC0-24 values and the 55% renal share
+  of clearance. Creatinine clearance is Cockcroft-Gault in raw mL/min and is
+  not capped.
+* **Renal clearance is not scaled on body size.** The Results place the
+  allometric FFM scaling on "the nonrenal pathway and the volume of
+  distribution" only; Cockcroft-Gault already carries body weight.
+* **Variability scale.** Table 2 prints variabilities as percentages. This
+  group reports `sqrt(omega^2) * 100` (confirmed by the deposited control
+  streams of other analyses from the same group), so the model uses
+  `omega^2 = (pct / 100)^2`. The between-subject 95% CI is printed as
+  '(0.327, 39.3)', whose lower bound is evidently misprinted; the estimate
+  itself is used.
+* **Between-subject and between-visit etas act on both clearance arms**
+  (Table 2 footnote d), so they act on total clearance.
+* **Between-occasion variability on bioavailability** is log-normal around
+  the fixed F of 1 (`exp(eta)`), not mean-centred; at 14.9% the difference is
+  about 1%.
+* **Occasion and visit slots.** The paper defines an occasion as one dosing
+  interval and a visit as consecutive occasions with PK data, and up to two
+  visits per participant. The number of occasion slots is not printed. The
+  model carries six occasion slots, OCC 1-3 for visit 1 and OCC 4-6 for
+  visit 2 (pre-dose interval, PK-day dose, next-day dose for the extended
+  schedule), and selects the visit eta on clearance from the same OCC map.
+  Any other OCC value, including 0, turns occasion and visit variability off.
+  The steady-state simulations here give every record `OCC = 1`, so one draw
+  of the absorption etas applies to every dose and clearance carries both the
+  between-subject and visit-1 etas.
+* **Crushed doses.** The crushed-capsule mean transit time is the fixed
+  0.001 h, and the between-occasion eta on MTT applies to it as it does to the
+  whole-capsule value.
+* **Simulations use individual predictions.** Time above MIC, AUC and the
+  Figure 1 percentiles are computed from `Cc` without residual error.
+* **Approximate virtual population for Figures 4 and 5.** See the description
+  above the simulation. The paper's population (1,225 patients, regression
+  models for height and creatinine clearance, 300 patients per band per
+  dataset, 1,000 datasets) is not published. Figure 4 medians and Figure 5
+  attainment values were read from the figures by the maintainers.
+* **CFR definition.** The Results' CFR values match a weighting over
+  susceptible isolates only (MIC of 16 mg/L or less); the Methods do not say
+  so explicitly.
+* **Supplement.** The online supplement holds Figure S1, simulated
+  concentration-time profiles for selected weights in each weight band. It
+  could not be retrieved and holds no model parameters, so it is not
+  replicated.
+* **Literature check.** No erratum or correction was found in Europe PMC
+  (checked 2026-12-09).
