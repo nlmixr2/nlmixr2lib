@@ -1,0 +1,376 @@
+---
+title: "Lamivudine and abacavir in HIV-positive children with MDR-TB (van der Laan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lamivudine and abacavir in HIV-positive children with MDR-TB (van der Laan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-models}
+# Two expected warnings are muffled, and only these two: the between-occasion
+# etas enter through the OCC multiplexer rather than a mu-referenced line,
+# which rxode2 reports whenever the model is parsed; and a typical-value solve
+# of several subjects (random effects removed) is flagged as a multi-subject
+# simulation without omega.
+muffle_expected <- function(expr) {
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      if (grepl("non-mu referenced|without 'omega'", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+mod_lam <- muffle_expected(rxode2::rxode(readModelDb("vanderLaan_2021_lamivudine")))
+mod_aba <- muffle_expected(rxode2::rxode(readModelDb("vanderLaan_2021_abacavir")))
+```
+
+# Model and source
+
+* Citation: `r mod_lam$reference`
+* Lamivudine model: `r mod_lam$description`
+* Abacavir model: `r mod_aba$description`
+* Article: <https://doi.org/10.3389/fphar.2021.722204>
+
+van der Laan 2021 fitted two separate population PK models, one per drug, to
+data from the MDR-PK1 study in Cape Town. Both share the same structure: a
+two-compartment disposition model with first-order elimination, absorption
+through a Savic transit-compartment chain followed by a first-order absorption
+step, allometric weight scaling, sigmoidal maturation of clearance on
+postmenstrual age, a faster absorption mean transit time for the oral
+suspension than for tablets, and between-occasion variability on ka, MTT and
+bioavailability. The question of the study, whether multidrug-resistant
+tuberculosis (MDR-TB) treatment changes lamivudine or abacavir PK, was
+answered "no": none of the TB-drug covariates was retained, so neither model
+carries one. They are packaged as `vanderLaan_2021_lamivudine` and
+`vanderLaan_2021_abacavir`.
+
+# Population
+
+Fifty-four HIV-positive children aged 0 to under 15 years were enrolled: 27
+routinely treated for MDR-TB and 27 HIV-positive controls without TB, matched
+roughly for age and for a lopinavir/ritonavir- or efavirenz-based ART backbone
+(Table 1). All 54 received lamivudine; 50 also received abacavir (two controls
+were on zidovudine and two MDR-TB cases on stavudine instead). Median ages were
+4.2 and 5.7 years (lamivudine MDR-TB and control groups) and 2.9 and 5.8 years
+(abacavir groups); median weights were 13.4-16.3 kg, and the models' reference
+weight is the cohort median of 15 kg. Between a third and two-thirds of each
+group had a weight-for-age Z-score below -2. Lamivudine was dosed at 4 mg/kg
+twice daily (or 8 mg/kg once daily), abacavir at 8 mg/kg twice daily (or
+16 mg/kg once daily), as suspension or as whole or crushed tablets. The MDR-TB
+regimens combined pyrazinamide, terizidone, ethambutol, ethionamide,
+high-dose isoniazid, amikacin and fluoroquinolones.
+
+The same information is available programmatically via `mod_lam$population`
+and `mod_aba$population`.
+
+# Source trace
+
+Every value below is from van der Laan 2021 Table 2 unless stated otherwise;
+each is also recorded as a trailing comment beside its `ini()` line.
+
+| Parameter / equation | Lamivudine | Abacavir | Source |
+|---|---|---|---|
+| `lcl` (CL/F, 15 kg, mature) | 10.8 L/h | 16.3 L/h | Table 2, CL |
+| `lvc` (Vc/F, 15 kg) | 26.5 L | 21.7 L | Table 2, Vc |
+| `lq` (Q/F, 15 kg) | 2.25 L/h | 1.42 L/h | Table 2, Q |
+| `lvp` (Vp/F, 15 kg) | 69.8 L | 12.0 L | Table 2, Vp |
+| `lka` | 1.07 1/h | 1.77 1/h | Table 2, ka |
+| `lmtt` (tablet) | 0.643 h | 0.458 h | Table 2, MTT-tablet |
+| `e_susp_mtt` | -0.463 | -0.816 | Table 2, effect of suspension on MTT |
+| `lnn` | 6.38 | 3.70 | Table 2, NN |
+| `lfdepot` | 1 (fixed) | 1 (fixed) | Table 2, F; Methods |
+| `tmat50` | 10.6 months | 11.9 months | Table 2, PMAGE50 |
+| `hill_mat` | 3.32 | 3.94 | Table 2, gamma |
+| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | 0.75, 1 (fixed) | Methods (Anderson and Holford 2008) |
+| `etalcl` | log(1 + 0.147^2) | log(1 + 0.177^2) | Table 2, BSV CL |
+| `etaiov_ka_*` | log(1 + 0.660^2) | log(1 + 0.749^2) | Table 2, BOV ka |
+| `etaiov_mtt_*` | log(1 + 0.774^2) | log(1 + 1.19^2) | Table 2, BOV MTT |
+| `etaiov_fdepot_*` | log(1 + 0.294^2) | log(1 + 0.489^2) | Table 2, BOV F |
+| `addSd` | 0.0048 mg/L (fixed) | 0.0048 mg/L (fixed) | Table 2, additive error, footnote d |
+| `propSd` | 0.108 | 0.192 | Table 2, proportional error |
+| Maturation `PAGE^g / (TM50^g + PAGE^g)` | | | Eq. 1 |
+| Two occasions (pre-dose samples vs observed dose) | | | Methods |
+| Two-compartment + transit absorption | | | Results, paragraph on the structural model |
+
+# Closed-form checks
+
+The suspension effect reproduces the mean transit times quoted in the Results
+("21 vs 39 min for lamivudine and 5 vs 27 min for abacavir"), and the maturation
+midpoints, less an assumed 9-month gestation, reproduce the quoted
+half-maturation ages of about 2 and 3 months after birth.
+
+```{r closed-form}
+ini_val <- function(mod, nm) mod$iniDf$est[mod$iniDf$name == nm]
+mtt_check <- tibble(
+  drug = c("lamivudine", "abacavir"),
+  mtt_tablet_min = 60 * exp(c(ini_val(mod_lam, "lmtt"), ini_val(mod_aba, "lmtt"))),
+  mtt_susp_min = mtt_tablet_min *
+    (1 + c(ini_val(mod_lam, "e_susp_mtt"), ini_val(mod_aba, "e_susp_mtt"))),
+  half_maturation_months_after_birth =
+    c(ini_val(mod_lam, "tmat50"), ini_val(mod_aba, "tmat50")) - 9
+)
+knitr::kable(mtt_check, digits = 1)
+stopifnot(
+  # Results: "21 vs 39 min" and "5 vs 27 min" (rounded to the minute)
+  all(round(mtt_check$mtt_susp_min) == c(21, 5)),
+  all(round(mtt_check$mtt_tablet_min) == c(39, 27)),
+  # Results: half maturation about 2 and 3 months after birth
+  all(abs(mtt_check$half_maturation_months_after_birth - c(2, 3)) < 0.5)
+)
+```
+
+# Virtual cohort
+
+Table 1 reports only medians and interquartile ranges, so the cohort is
+built from them. Age is log-normal with the interquartile range of Table 1
+(about 1.6-9.5 years; median the geometric mean of the quartiles, 3.9 years),
+truncated to 0.3-14.9 years. Weight is an approximate WHO median
+weight-for-age scaled by 0.82, because the cohort was small for its age
+(Table 1), with 12% log-normal scatter; the median child then weighs about
+13 kg, against group medians of 13.2-16.3 kg in Table 1. The suspension share follows
+Table 1 (52% for lamivudine, 64% for abacavir). The same 200 children are used
+for each drug; the abacavir arm differs only in dose and formulation share.
+
+```{r cohort}
+set.seed(20211008)
+n_sub <- 200
+
+# Approximate WHO median weight-for-age (sexes pooled), kg
+who_age <- c(0, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15)
+who_wt <- c(3.3, 6.0, 7.8, 9.4, 12.0, 14.0, 16.0, 18.0, 20.5, 25.5, 31.5, 39.0, 52.0)
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  age_yr = pmin(pmax(exp(rnorm(n_sub, log(sqrt(1.6 * 9.5)), (log(9.5) - log(1.6)) / 1.349)), 0.3), 14.9)
+) |>
+  mutate(
+    WT = 0.82 * approx(who_age, who_wt, xout = age_yr)$y * exp(rnorm(n_sub, 0, 0.12)),
+    PAGE = age_yr * 12 + 9,
+    susp_draw = runif(n_sub)
+  )
+
+summary(cohort[, c("age_yr", "WT")])
+```
+
+# Simulation
+
+Twenty twice-daily doses bring both drugs to steady state. The study sampled
+one hour before and immediately before the observed dose (occasion 1, which
+the paper modelled separately) and up to 10 h after it (occasion 2), so the
+event table switches `OCC` from 1 to 2 at the observed dose, the 20th, at
+228 h.
+
+```{r events}
+tau <- 12
+n_dose <- 20
+t_obs_dose <- (n_dose - 1) * tau
+obs_tad <- c(-1, seq(0, tau, by = 0.25))
+
+make_events <- function(cohort, mg_per_kg, p_susp, treatment) {
+  dose <- cohort |>
+    tidyr::crossing(time = (seq_len(n_dose) - 1) * tau) |>
+    mutate(amt = round(mg_per_kg * WT, 1), evid = 1L, cmt = "depot")
+  obs <- cohort |>
+    tidyr::crossing(time = t_obs_dose + obs_tad) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |>
+    mutate(
+      FORM_TABLET = as.integer(susp_draw >= p_susp),
+      OCC = ifelse(time < t_obs_dose, 1L, 2L),
+      treatment = treatment
+    ) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, evid, cmt, WT, PAGE, FORM_TABLET, OCC, treatment)
+}
+
+ev_lam <- make_events(cohort, 4, 28 / 54, "lamivudine 4 mg/kg BID")
+ev_aba <- make_events(cohort, 8, 32 / 50, "abacavir 8 mg/kg BID")
+stopifnot(
+  !anyNA(ev_lam), !anyNA(ev_aba),
+  sum(ev_lam$evid == 1) == n_sub * n_dose
+)
+```
+
+```{r simulate}
+sim_one <- function(mod, ev) {
+  rxode2::rxSolve(mod, events = ev, keep = c("treatment", "FORM_TABLET"),
+                  returnType = "data.frame") |>
+    mutate(tad = time - t_obs_dose)
+}
+sim_lam <- sim_one(mod_lam, ev_lam)
+sim_aba <- sim_one(mod_aba, ev_aba)
+sim_all <- bind_rows(sim_lam, sim_aba)
+stopifnot(!anyNA(sim_all$Cc))
+```
+
+# Replicate Figure 1 (visual predictive check)
+
+Figure 1 of van der Laan 2021 is a VPC of observed lamivudine and abacavir
+concentrations from one hour before to ten hours after the observed dose. The
+plot below shows the 5th, 50th and 95th percentiles of simulated observations
+(the `sim` column, which includes residual error) for the same window. The
+paper's panels are stratified by MDR-TB treatment, which the final models do
+not distinguish.
+
+```{r figure1, fig.width = 7, fig.height = 4.5}
+vpc <- sim_all |>
+  filter(tad <= 10) |>
+  group_by(treatment, tad) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.50), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = pmax(p05, 0.01), ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after observed dose (h)", y = "Concentration (mg/L)",
+    caption = "Replicates Figure 1 of van der Laan 2021: median and 90% interval of simulated observations."
+  ) +
+  theme_bw()
+```
+
+The simulated medians follow the published VPC: lamivudine rises from about
+0.1 mg/L before the dose to about 1 mg/L at 1-3 h and falls to about
+0.3 mg/L at 7 h; abacavir rises from about 0.05 mg/L to about 2 mg/L at 1 h
+and falls below 0.1 mg/L by 7 h. The check below uses the medians at the
+sampling times of the study, which are robust to which subjects land in the
+tails, with a factor-of-two envelope around observed medians read from
+Figure 1 by the maintainers, averaged over the two panels (without and with
+MDR-TB treatment) because the models do not distinguish them.
+
+```{r figure1-check}
+med_at <- function(drug_label, t) {
+  v <- vpc$p50[vpc$treatment == drug_label & vpc$tad == t]
+  stopifnot(length(v) == 1)
+  v
+}
+fig1 <- tribble(
+  ~treatment, ~tad, ~fig1_median,
+  "lamivudine 4 mg/kg BID", 0, 0.10,
+  "lamivudine 4 mg/kg BID", 3, 1.1,
+  "lamivudine 4 mg/kg BID", 7, 0.30,
+  "abacavir 8 mg/kg BID", 0, 0.04,
+  "abacavir 8 mg/kg BID", 1, 2.6,
+  "abacavir 8 mg/kg BID", 7, 0.11
+) |>
+  rowwise() |>
+  mutate(simulated_median = med_at(treatment, tad), ratio = simulated_median / fig1_median) |>
+  ungroup()
+knitr::kable(fig1, digits = 3)
+stopifnot(all(fig1$ratio > 0.5 & fig1$ratio < 2))
+```
+
+# PKNCA validation
+
+van der Laan 2021 reports no NCA, so the steady-state NCA below documents the
+packaged models' exposures rather than comparing them with a published table.
+The grouping variable is the drug and regimen.
+
+```{r pknca}
+conc_nca <- sim_all |>
+  filter(tad >= 0, !is.na(Cc)) |>
+  transmute(id, treatment, time = tad, Cc)
+
+dose_nca <- bind_rows(ev_lam, ev_aba) |>
+  filter(evid == 1, time == t_obs_dose) |>
+  transmute(id, treatment, time = 0, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = tau, cmax = TRUE, tmax = TRUE, auclast = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(summary(nca_res), caption = "Simulated steady-state NCA over the observed 12-h dosing interval.")
+```
+
+At steady state the dosing-interval AUC times the subject's apparent clearance
+equals the bioavailable dose. With the random effects removed (F = 1) that
+identity checks the transit-chain input and the two-compartment disposition
+together.
+
+```{r mass-balance}
+mass_balance <- function(mod, ev) {
+  s <- muffle_expected(rxode2::rxSolve(
+    rxode2::zeroRe(mod, "omega"),
+    events = ev, returnType = "data.frame", rtol = 1e-10, atol = 1e-12
+  )) |>
+    filter(time >= t_obs_dose)
+  s |>
+    group_by(id) |>
+    summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), cl = cl[1], .groups = "drop") |>
+    left_join(ev |> filter(evid == 1, time == t_obs_dose) |> select(id, amt), by = "id") |>
+    mutate(ratio = auc * cl / amt)
+}
+mb <- bind_rows(
+  mass_balance(mod_lam, ev_lam |> filter(id %in% 1:5)) |> mutate(drug = "lamivudine"),
+  mass_balance(mod_aba, ev_aba |> filter(id %in% 1:5)) |> mutate(drug = "abacavir")
+)
+knitr::kable(mb, digits = 4)
+# The trapezoid on a 0.25-h grid over a 12-h interval carries ~0.1-0.5%
+# error around the absorption peak; a wrong F, V or transit input moves the
+# ratio by tens of percent.
+stopifnot(all(abs(mb$ratio - 1) < 0.02))
+```
+
+# Assumptions and deviations
+
+- **Allometric exponents.** The paper cites Anderson and Holford (2008) for
+  allometric scaling of CL, Q, Vc and Vp but does not print the exponents.
+  The models use the fixed values of that reference, 0.75 for clearances and
+  1 for volumes, with the 15-kg reference weight of Table 2 footnote b.
+- **Maturation scaling.** Eq. 1 defines the maturation factor as the
+  fraction of the adult (mature) clearance, so the Table 2 clearance is
+  taken as the mature value at 15 kg and multiplied by the unnormalised
+  maturation factor. At the cohort's median age the factor is above 0.99,
+  so this choice barely changes the typical clearance.
+- **Gestational age.** Postmenstrual age is postnatal age plus gestational
+  age, but no gestational ages are reported. The vignette uses 9 months, which
+  is what links the Table 2 maturation midpoints (10.6 and 11.9 months from
+  conception) to the "about 2 and 3 months after birth" of the Results.
+- **Variability scale.** The paper does not state how its BSV and BOV
+  percentages were computed, and its 95% confidence intervals come from
+  sampling importance resampling, so the interval shape cannot discriminate
+  the scales. The models use the exact log-normal conversion,
+  `omega^2 = log(1 + CV^2)`. If the percentages were instead
+  `100 * sqrt(omega^2)`, the variances would be larger, most for the
+  abacavir BOV on MTT (1.42 instead of 0.88).
+- **Occasions.** The pre-dose samples were treated as a separate occasion.
+  The models carry two occasion slots with equal variances; `OCC = 1` is the
+  unobserved dose before sampling and `OCC = 2` the observed dose. For a
+  single-occasion simulation pass `OCC = 1` throughout.
+- **Formulation.** The MTT effect was estimated for "suspension" relative to
+  tablets. Crushed tablets are treated as tablets (`FORM_TABLET = 1`): the
+  paper tested formulation as suspension versus whole tablets and tablet
+  crushing separately as an administration method that was not retained.
+- **BLQ handling and the fixed additive error.** The additive error was fixed
+  at 20% of the LLOQ (0.0048 mg/L for both drugs) and inflated during
+  estimation for imputed BLQ samples (M6 method). Only the fixed value is
+  carried; the inflation is an estimation device with no role in
+  simulation.
+- **Covariates screened and not retained.** MDR-TB treatment (as a group and
+  as single drugs), sex, nasogastric-tube dosing, tablet crushing, LPV/r
+  versus efavirenz ART, rifampicin and fat-free mass were tested and not
+  retained. They are listed in each model's `covariatesDataExcluded`.
+- **Virtual cohort.** Ages and weights are drawn from the medians and
+  interquartile ranges of Table 1 with an approximate WHO weight-for-age
+  curve; the study's individual covariates are not available. All children
+  receive twice-daily dosing; the two once-daily controls are not
+  represented.
+- **Errata.** Europe PMC lists no erratum or correction for this article
+  (checked 2026-12-05).
