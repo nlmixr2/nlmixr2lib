@@ -8202,6 +8202,10 @@ navbar:
         href: articles/Wallender_2021_piperaquine.html
       - text: "Piperaquine qtc (Wattanakul 2020)"
         href: articles/Wattanakul_2020_piperaquine.html
+      - text: "Piperonylbutoxide dietary (Jenkins 2023)"
+        href: articles/Jenkins_2023_piperonylbutoxide.html
+      - text: "Piperonylbutoxide gavage (Jenkins 2023)"
+        href: articles/Jenkins_2023_piperonylbutoxide.html
       - text: "Piroxicam (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Pirtobrutinib (Bell 2026)"
@@ -13059,6 +13063,7 @@ articles:
   - articles/Jayachandran_2021_tenofovir
   - articles/Jayanti_2026_pyrazinamide
   - articles/Jelliffe_2014_digoxin
+  - articles/Jenkins_2023_piperonylbutoxide
   - articles/Jensen_2023_lngIus52mg
   - articles/Jeon_2012_C3G
   - articles/Jeon_2013_interferonAlfa2a

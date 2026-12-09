@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hodges 2023 green tea catechins EGCG, EGC, ECG and EC ([doi:10.3390/nu15184021](https://doi.org/10.3390/nu15184021)) -- healthy adults after a single oral green tea extract confection.
+- Add Jenkins 2023 piperonyl butoxide (gavage and dietary one-compartment models) ([doi:10.1016/j.toxrep.2023.09.017](https://doi.org/10.1016/j.toxrep.2023.09.017)) -- non-pregnant female C57BL/6J mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
