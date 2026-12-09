@@ -3236,6 +3236,21 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Dolder_2017_lysergide_hr.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline, Emax 22 and 33 beats/min at the 100 and 200 ug doses); `Gupta_2020_brigatinib_HR.R` (linear change from baseline in heart rate against time-matched brigatinib concentration, -3.86 beats/min at 1452 ng/mL).
 - **Notes:** The Dolder 2017 effect is PLACEBO-corrected rather than baseline-corrected: the value after the drug minus the value in the same subject at the same clock time in a placebo session of the crossover, which removes circadian and placebo effects. It is a change score all the same and takes the `<state>cfb` suffix, as `fvcppcfb` does for a placebo-corrected change; note the reference in each model's `units` entry. The older `d_hr` entry describes the same quantity under the retired `d_` prefix.
 
+### prcfb (**canonical change in PR interval output**)
+- **Type:** compartment
+- **Role:** Change from baseline in the electrocardiographic PR interval (onset of the P wave to the start of the QRS complex), in milliseconds, a signed quantity. Used as the observation variable of concentration-PR models, the atrioventricular-conduction companion of a concentration-QTc analysis. Change-score name by the library-wide `<state>cfb` convention; no absolute-PR sibling is registered.
+- **Source aliases:** `PR change from baseline`, `delta PR` (Gupta 2020 Figure 4d and Methods equation 3) -- translate to `prcfb`.
+- **Example models:** `Gupta_2020_brigatinib_PR.R` (founding example; linear change from baseline in PR against time-matched brigatinib concentration, +9.36 ms at the 1452 ng/mL steady-state Cmax and +12.1 ms at 2904 ng/mL).
+- **Notes:** Positive values are PR prolongation (slowed atrioventricular conduction). Residual error follows the standard per-output rule (`addSd` for a single-output model, `addSd_prcfb` when multi-output). Distinct from `QTc` / `QTcF` (ventricular repolarisation) and `hrcfb` (rate).
+
+### co (**canonical total cardiac output output**)
+- **Type:** compartment
+- **Role:** Total cardiac output (L/min) as a model output: the whole-body blood flow ejected by the heart, observed with its own residual error. In the founding example it is an algebraic empirical time course rather than an ODE state, and it also drives the drug clearances.
+- **Source aliases:**
+  - `CO` -- the near-universal clinical abbreviation; used directly in Bienert 2020 Eq. 2 and Table 3 (FloTrac/Vigileo pulse-contour measurement).
+- **Example models:** `Bienert_2020_propofol_fentanyl.R` (linear in time from baseline `rbase_co` at slope `slope_co`, constant after 300 min; scales the propofol and fentanyl CL, Q1 and Q2 by `co / 6.5`; fitted jointly with `Cc`, `Cc_fentanyl` and `BIS`; additive residual `addSd_co`).
+- **Notes:** Holds a blood flow, not a drug concentration. Lower-case, in the PD-state family with `hr`, `map` and `sbp`. Distinct from the ventricle-specific neonatal outputs `rvo` and `lvo` (mL/kg/min), from the physiological PBPK constant `qc` / `lqc` in `parameter-names.md` (a fixed or randomly drawn flow parameter, not an observed output), and from the `co` turnover state in `Snelder_2013_cardiovascular_rat.R`, which is the same quantity declared as a paper-specific compartment.
+
 ### agvcfb (**canonical change from baseline in annualized growth velocity output**)
 - **Type:** compartment
 - **Role:** Change in annualized growth velocity (AGV) from a pre-treatment baseline, in cm/yr, the primary efficacy endpoint of growth-promoting therapies in short-stature conditions. AGV over an interval is the standing-height gain divided by the interval length in days, times 365.25 (Chan 2022 Equation 1). **Sign convention: POSITIVE for drug effect** (faster growth). Algebraic output in the founding models (no ODE state); the baseline and the end of the on-treatment interval must be stated in each model's `units` or `description`.
@@ -3655,7 +3670,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Role:** Hematocrit, the packed red-cell VOLUME FRACTION of whole blood, carried as the observed state of an indirect-response or turnover pharmacodynamic model. Use it whenever a model integrates hematocrit itself rather than a red-cell count or a hemoglobin concentration -- for example an erythrocytosis model in which drug inhibits red-cell production, or an erythropoiesis-stimulating-agent model in which drug stimulates it.
 - **Source aliases:** `HCT`, `Hct`, `haematocrit`, `PCV` (packed cell volume).
 - **Example models:** `Qin_2025_ropeginterferon_hct.R` (founding example; ropeginterferon alfa-2b inhibits hematocrit production through an Imax function, with one `transit1` compartment interposed and a single rate constant `ktr` governing both the transit and the loss transfer, so the model has no separate `kout`). `Koomen_2020_dapagliflozin_hct.R` (algebraic exposure-response output, no ODE: the published model is in haematocrit percent and the output is divided by 100; drug effect grows as a power of time with a log-linear dependence on dapagliflozin AUC), `Tosca_2024_givinostat.R` (the circulating pool of a Friberg chain `prol_hct` -> `transit1_hct`... `transit3_hct` -> `hct`, with a gated first-order phlebotomy loss).
-- **Notes:** **Carry it as a FRACTION in 0-1, not as a per cent**, and say so in `units$concentration`; source papers use both conventions and mix them within a single table -- Qin 2025 Table 1 prints an A20-202 median of `45.7` against a range of `[0.421, 64.1]` in the same cell -- so the scale must be pinned per model rather than inferred. Distinct from three neighbours that are easy to confuse it with: `erythrocytes` (and its `erythrocytes<n>` age-transit chain) is a red-cell COUNT, not a volume fraction; `hb` / `thb` are hemoglobin CONCENTRATIONS; and `prob_anemia` is a threshold-crossing probability rather than any measured value. A model that needs both hematocrit and hemoglobin should carry both states rather than deriving one from the other, because their ratio (the mean corpuscular hemoglobin concentration) is not constant under treatment. Unlike `circ_plt` and `circ_wbc`, hematocrit has no `circ_<celltype>` form: it is not a circulating-cell count and does not belong to the Friberg myelosuppression family.
+- **Notes:** **Carry it as a FRACTION in 0-1, not as a per cent**, and say so in `units$concentration`; source papers use both conventions and mix them within a single table -- Qin 2025 Table 1 prints an A20-202 median of `45.7` against a range of `[0.421, 64.1]` in the same cell -- so the scale must be pinned per model rather than inferred. Distinct from three neighbours that are easy to confuse it with: `erythrocytes` (and its `erythrocytes<n>` age-transit chain) is a red-cell COUNT, not a volume fraction; `hb` / `thb` are hemoglobin CONCENTRATIONS; and `prob_anemia` is a threshold-crossing probability rather than any measured value. A model that needs both hematocrit and hemoglobin should carry both states rather than deriving one from the other, because their ratio (the mean corpuscular hemoglobin concentration) is not constant under treatment. Unlike `circ_plt` and `circ_wbc`, hematocrit has no `circ_<celltype>` form: it is not a circulating-cell count. When a source models hematocrit with a Friberg chain (Tosca 2024), `hct` is the chain's circulating pool and the upstream states take the `_hct` cell-type suffix.
 
 ### prob_roc (**canonical ROC-style logistic PD probability output**)
 - **Type:** compartment
@@ -4359,12 +4374,54 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Li_2025_patritumabDeruxtecan_nausea_vomiting.R` (founding example; patritumab deruxtecan; a MARGINAL population-average model, logit-log-linear in the Cycle 1 anti-HER3-ac-DXd Cavg, back-solved from population-simulated rates per regimen).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The grade >= 2 threshold sibling of `prob_nausea_vomiting`, which counts any grade, so the two must not be compared or substituted for one another: grade 1 nausea is common with DXd-payload conjugates and is excluded here.
 
-### prob_nausea_grade2 (**canonical moderate-or-worse nausea probability output**)
+### prob_hfs (**canonical any-grade hand-foot syndrome probability output**)
 - **Type:** compartment
-- **Role:** Probability (0..1) that a patient has a first nausea adverse event of CTCAE grade 2 or worse, in a static landmark exposure-safety logistic model. The severity-qualified sibling of `prob_nausea`.
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome (palmar-plantar erythrodysaesthesia) is grade 1 or worse, in an exposure-safety model.
 - **Source aliases:** none.
-- **Example models:** `Krishnatry_2022_molibresib_nausea_grade2.R` (binomial GLM on the molibresib Cmin in ng/mL; slope 0.00619 per ng/mL, p = 0.074, which the source judges not associated), `Khosravan_2021_sunitinib_nausea.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and the `_grade<k>` severity suffix of `prob_diarrhea_grade2`.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8) (founding example).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Distinct from the graded states of Markov / proportional-odds models that carry a severity grade through time (Hansson 2013 sunitinib); this is a per-patient worst-grade probability.
+
+### prob_hfs_grade2 (**canonical grade >= 2 hand-foot syndrome probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_hfs`.
+
+### prob_hfs_grade3 (**canonical grade >= 3 hand-foot syndrome probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_hfs`.
+
+### prob_fatigue_grade2 (**canonical grade >= 2 fatigue probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of fatigue is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_fatigue.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_fatigue`. The founding model has no any-grade threshold: the source analysis had no grade 1 fatigue category, so its lowest threshold is grade >= 2.
+
+### prob_fatigue_grade3 (**canonical grade >= 3 fatigue probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of fatigue is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_fatigue.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_fatigue`.
+
+### prob_nausea_grade2 (**canonical grade >= 2 nausea probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of nausea is grade 2 or worse. Probability (0..1) that a patient has a first nausea adverse event of CTCAE grade 2 or worse, in a static landmark exposure-safety logistic model. The severity-qualified sibling of `prob_nausea`.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_nausea.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8), `Krishnatry_2022_molibresib_nausea_grade2.R` (binomial GLM on the molibresib Cmin in ng/mL; slope 0.00619 per ng/mL, p = 0.074, which the source judges not associated).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_nausea`.
+
+### prob_nausea_grade3 (**canonical grade >= 3 nausea probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of nausea is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_nausea.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_nausea`.
 
 ### prob_dysgeusia_grade2 (**canonical moderate-or-worse dysgeusia probability output**)
 - **Type:** compartment
@@ -4373,12 +4430,19 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Krishnatry_2022_molibresib_dysgeusia_grade2.R` (binomial GLM on the GSK3529246 Cmax in ng/mL; negative slope -0.00238 per ng/mL, p = 0.073, which the source judges not associated).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and the `_grade<k>` severity suffix.
 
-### prob_vomiting_grade2 (**canonical moderate-or-worse vomiting probability output**)
+### prob_vomiting_grade2 (**canonical grade >= 2 vomiting probability output**)
 - **Type:** compartment
-- **Role:** Probability (0..1) that a patient has a first vomiting adverse event of CTCAE grade 2 or worse, in a static landmark exposure-safety logistic model. The severity-qualified sibling of `prob_vomiting`.
+- **Role:** Probability (0..1) that a patient's worst grade of vomiting is grade 2 or worse. Probability (0..1) that a patient has a first vomiting adverse event of CTCAE grade 2 or worse, in a static landmark exposure-safety logistic model. The severity-qualified sibling of `prob_vomiting`.
 - **Source aliases:** none.
-- **Example models:** `Krishnatry_2022_molibresib_vomiting_grade2.R` (binomial GLM on the molibresib Cmin in ng/mL; slope 0.00938 per ng/mL, p = 0.018), `Khosravan_2021_sunitinib_vomiting.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and the `_grade<k>` severity suffix.
+- **Example models:** the `Khosravan_2021_sunitinib_vomiting.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8), `Krishnatry_2022_molibresib_vomiting_grade2.R` (binomial GLM on the molibresib Cmin in ng/mL; slope 0.00938 per ng/mL, p = 0.018).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_vomiting`.
+
+### prob_vomiting_grade3 (**canonical grade >= 3 vomiting probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of vomiting is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_vomiting.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_vomiting`.
 
 ### prob_diarrhea (**canonical diarrhea adverse-event probability output**)
 - **Type:** compartment
@@ -5760,6 +5824,16 @@ State variables specific to the Cardilin combination radiation + radiosensitizer
 
 ---
 
+### rad_dose_cum (**canonical accumulated effective radiation dose**)
+- **Type:** compartment
+- **Role:** Accumulated effective radiation dose (Gy). Starts at 0 and, at each fraction, jumps by the fraction dose scaled by any radiosensitizer enhancement (Cardilin 2019 Eq. 7: `IR_Tot(t+) = IR_Tot(t-) + (1 + b C) D`), driven through the same `rad_depot` trigger so that `d/dt(rad_dose_cum) <- (1 + b * Cc) * radDose * krad * rad_depot`. It never decays and feeds a permanent growth inhibition such as `exp(-gamma * rad_dose_cum)`.
+- **Source aliases:**
+  - `IR_Tot` -- Cardilin 2019 notation (Eqs. 4, 7, 8).
+- **Example models:** `Cardilin_2019_radiation_radiosensitizer_mouse.R` (founding example; the permanent growth inhibition of Eq. 4, `kg * exp(-gamma * IR_Tot)`), `Baaz_2023_radiation_radiosensitizer_mouse.R` (the linear inhibition `kg * (1 - gamma * D_Acc)` of Eqs. 1 and 9), `Husband_2021_radiation_dipg_mouse.R` (undecayed, un-sensitized delivered dose, Mlxtran `ddt_Dacc = A1*100`, driving a Hill inhibition of logistic growth with IC50 32.8 Gy and fixed Hill coefficient 5).
+- **Notes:** Ratified by the maintainers 2026-11-25 (PMC6499765) over the paper-mirroring alternative `irtot`. The snake_case `rad_dose_cum` keeps the `rad_` stem of `rad_depot` and spells out what the state holds. It is a dose-accumulator, not a cell pool, so it is kept apart from `irrad1` / `irrad2`. It also differs from drug-exposure integrators such as `auc_central`: it accumulates a delivered external dose, sensitizer-weighted, not a concentration-time integral.
+
+---
+
 ### virus (**canonical free-virus / virion pool**)
 - **Type:** compartment
 - **Role:** Free-virus / virion pool (Neumann state V); produced by productively-infected cells (drug-inhibited via the combination antiviral effect) and cleared first-order; the log10 of this state is the viral-load output.
@@ -6710,7 +6784,7 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Role:** Marginal probability of having died by time `t` in a pharmacometric multistate model, i.e. the occupancy probability of the absorbing death state. Monotone non-decreasing; `1 - prob_death` is the overall-survival probability in the absence of dropout censoring.
 - **Source aliases:** `P_6` -- Liu 2023 Appendix S2 control stream ($ERROR block).
 - **Example models:** `Lin_2024_TB_multistate.R` (`prob_death <- s_death`, a derived output), `Krishnan_2021_docetaxel_multistate.R` (`prob_death <- s_death`, a derived output; tumour size is the observation), `Liu_2023_bintrafuspAlfa_multistate.R` and `Liu_2023_bintrafuspAlfa_multistate_dose.R` (`prob_death <- s_death` is the observation variable and carries the placeholder additive residual, because overall survival is the endpoint the source's dose-response simulations target).
-- **Notes:** A probability output in `[0, 1]`. Distinct from `sur` (survival from a single cumulative hazard in a time-to-event sub-model): here death competes with, and is reached through, the other states of the multistate model.
+- **Notes:** A probability output in `[0, 1]`. Distinct from `sur` (survival from a single cumulative hazard in a time-to-event sub-model): here death competes with, and is reached through, the other states of the multistate model. Distinct from `prob_death_d14`, the static landmark probability of death by a fixed day.
 
 ### prob_dropout (**canonical dropout-state occupancy probability output of a multistate model**)
 - **Type:** compartment
@@ -10908,6 +10982,8 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
 
+---
+
 ## Hypothalamic releasing-hormone suffixes
 
 Analyte suffixes for hypothalamic releasing hormones that a model carries alongside the pituitary hormone they stimulate. The pituitary hormone keeps the unsuffixed states when it is the dosed or observed parent (`central`, `pituitary`); the releasing hormone takes the suffix (`central_ghrh`, `pituitary_ghrh`).
@@ -10918,3 +10994,34 @@ Analyte suffixes for hypothalamic releasing hormones that a model carries alongs
 - **Source aliases:** `GHRH`, `GHRHPIT`, `GHRHSAC`, `MEDGHRH` -- van Esdonk 2020 Supporting Information 1 control stream.
 - **Example models:** `vanEsdonk_2020_growthHormone.R` (founding example).
 - **Notes:** Growth hormone itself stays the unsuffixed parent in that model because recombinant GH is dosed into, and GH observed from, `central`.
+
+---
+
+## Ex vivo cytokine-stimulated phospho-STAT readouts (JAK inhibition)
+
+Whole-blood flow-cytometry readouts in which blood drawn from a dosed subject is stimulated ex vivo with a cytokine and the phosphorylated STAT protein is stained and measured. The stimulus selects the JAK pair being read out, so the output name carries both the phospho-protein and the cytokine: `phospho_<stat>_<cytokine>`. Values are in arbitrary fluorescence units (AU) and are not comparable across assays or laboratories.
+
+### phospho_stat3_il6 (**canonical ex vivo IL-6-induced STAT3 phosphorylation output**)
+- **Type:** compartment
+- **Role:** IL-6-induced STAT3 phosphorylation (pSTAT3) in whole blood, a measure of JAK1 activity, in arbitrary fluorescence units. Falls under JAK inhibition. Algebraic output in the founding model (no ODE state): an intercept plus a direct Emax drug effect whose Emax is the negative of the intercept.
+- **Source aliases:** `IL-6-induced pSTAT3` -- Mohamed 2020 Table 2.
+- **Example models:** `Mohamed_2020_upadacitinib_pstat3.R`.
+- **Notes:** The observed pre-dose value of this output is the covariate `PHOSPHO_STAT3_IL6_BASE`. Spelled out (`phospho_`) following the spelled-out naming of new PD outputs; STAT3 and IL-6 have no sensible longer form.
+
+### phospho_stat5_il7 (**canonical ex vivo IL-7-induced STAT5 phosphorylation output**)
+- **Type:** compartment
+- **Role:** IL-7-induced STAT5 phosphorylation (pSTAT5) in whole blood, a measure of JAK1/JAK3 activity, in arbitrary fluorescence units. Algebraic output in the founding model: an intercept with a linear placebo drift plus a sigmoid Emax drug effect.
+- **Source aliases:** `IL-7-induced pSTAT5` -- Mohamed 2020 Table 2.
+- **Example models:** `Mohamed_2020_upadacitinib_pstat5.R`.
+- **Notes:** Read alongside `phospho_stat3_il6`: the ratio of a JAK inhibitor's EC50s on the two readouts is its JAK1-over-JAK3 selectivity in humans.
+
+---
+
+## JAK-inhibitor comparator sibling-drug suffixes
+
+### tofacitinib (**canonical tofacitinib sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Tofacitinib as the comparator drug inside a model named for another JAK inhibitor, with its own PK subsystem and potency: `depot_tofacitinib`, `central_tofacitinib`, `lka_tofacitinib`, `lcl_tofacitinib`, `lvc_tofacitinib`, `lec50_tofacitinib`, `Cc_tofacitinib`.
+- **Source aliases:** none.
+- **Example models:** `Mohamed_2020_upadacitinib_pstat3.R`, `Mohamed_2020_upadacitinib_pstat5.R`.
+- **Notes:** Full INN rather than an abbreviation (`tofa`), matching the recent sibling-drug entries. The drug a model is named for keeps the bare names. A model of tofacitinib alone uses the bare names, never this suffix.
