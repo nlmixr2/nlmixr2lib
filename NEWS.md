@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Herrgardh 2023 multi-scale insulin-resistance digital twin with diet and topiramate effects, as two calibrations ([doi:10.1186/s13098-023-01223-6](https://doi.org/10.1186/s13098-023-01223-6)) -- healthy young men overfeeding for 4 weeks, and obese adults on a reduced-energy diet with topiramate.
+- Add Delobel 2023 temozolomide persister-resistance tumour-volume model ([doi:10.1371/journal.pcbi.1011208](https://doi.org/10.1371/journal.pcbi.1011208)) -- adults with WHO grade II low-grade glioma acquiring TMZ resistance.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

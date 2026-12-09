@@ -10276,6 +10276,8 @@ navbar:
         href: articles/vanOs_2024_temocillin.html
       - text: "Temocillin isolmic8 (vanOs 2024)"
         href: articles/vanOs_2024_temocillin.html
+      - text: "Temozolomide (Delobel 2023)"
+        href: articles/Delobel_2023_temozolomide.html
       - text: "Temozolomide (Mazzocco 2015)"
         href: articles/Mazzocco_2015_temozolomide.html
       - text: "Temsavir (Lagishetty 2020)"
@@ -12460,6 +12462,7 @@ articles:
   - articles/Deferm_2025_lactation_physiology
   - articles/DelFrari_2018_propranolol
   - articles/Delattre_2010_amikacin
+  - articles/Delobel_2023_temozolomide
   - articles/Delor_2013_alzheimer
   - articles/Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp
   - articles/Deng_2024_magnesiumSulfate

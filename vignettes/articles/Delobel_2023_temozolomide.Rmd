@@ -1,0 +1,535 @@
+---
+title: "Temozolomide persister-mediated resistance in low-grade glioma (Delobel 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Temozolomide persister-mediated resistance in low-grade glioma (Delobel 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE, warning = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Delobel_2023_temozolomide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Delobel_2023_temozolomide"))$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1011208> (open access; PMC10695391)
+* Authors' code and data: <https://github.com/ThibDelo/LGG_resistance>
+  (<https://doi.org/10.5281/zenodo.8387519>); commit `96faf958c` was used
+  here.
+
+Delobel and colleagues (2023) describe the volumetric response of WHO grade II
+low-grade gliomas (LGG) to temozolomide (TMZ) with an ordinary differential
+equation model in which resistance is acquired through drug-tolerant
+"persister" cells. Each dose drives sensitive cells either into a damaged
+compartment (delayed death by mitotic catastrophe) or into a reversible
+persister state; a persister exposed to a further dose becomes irreversibly
+resistant and grows faster than the sensitive cells did. The authors fit the
+model to seven patients separately and then use it to compare the standard
+28-day cycle (C28: one dose daily on days 1-5) with "individual dose"
+protocols (IDn: one dose every n days).
+
+# Population
+
+Seven of 91 screened patients (all male; median age 49 years, range 37-59;
+four oligodendrogliomas and three diffuse astrocytomas) from Bern, Switzerland,
+and two hospitals in Seville, Spain, were included because they showed a
+volumetric response to TMZ followed by regrowth under treatment (Methods,
+"LGG patients imaging data"). Volumes were measured on T2/FLAIR MRI by the
+ellipsoid approximation (patients 1-6) or by semi-automatic segmentation
+(patient 7). Individual dates, volumes and treatment windows are in S1 File.
+
+The same information is available programmatically via the model's
+`population` metadata (`readModelDb("Delobel_2023_temozolomide")()$population`).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| ODE system for `tumor_sensitive`, `tumor_damaged`, `tumor_persister_int`, `tumor_persister`, `tumor_resistant`, `depot_kpd` | Eqs 1-6 | Methods, "Formulation of the mathematical model"; code `rLGG_model.py` |
+| Activation function `f_act` | `15 * 0.5 * (1 - tanh((E - 0.01) / 0.01))` | Eq 7 (`7.5 * (1 - tanh(...))`); code `l1 = 15`, `f = (1/2)(1 - tanh(...))` |
+| Dose as an effect jump | `E(t+) = E(t-) + 1` (0.5 for Stupp-concomitant doses) | Eqs 8-13; Results, "ODE model describes..." |
+| `lrbase` | `log(17.3)` cm^3, fixed | Initial condition `V_S(0) = V_O` (first observed volume), S1 File sheet P3 |
+| `lrho1` | `log(12.6e-4)` 1/day | Table 1, patient 3 |
+| `lrho2` | `log(4.35e-3)` 1/day | Table 1, patient 3 |
+| `ltau` | `log(2.89e-3)` 1/day | Table 1, patient 3 |
+| `lpsi` | `log(5.33e-1)` 1/day | Table 1, patient 3 |
+| `lalpha1` | `log(3.5e-1)` 1/day | Table 1, patient 3 |
+| `lalpha2` | `log(6e-2)` 1/day | Table 1, patient 3 |
+| `lbeta` | `log(0.1)` 1/day, fixed | Methods, "Estimation of patient-specific parameters"; S3 File |
+| `lkel` | `log(24 * log(2) / 2)` = log(8.32) 1/day, fixed | Methods, "Modeling of the TMZ effect" (t1/2 = 2 h) |
+| `llambda1` | `log(15)` 1/day, fixed | Eq 7; code `l1 = 15` |
+| `e_switch` | 0.01, fixed | Eq 7 |
+| `propSd` | 0.18, fixed | Methods, "Tumor volume measurement" (18% measurement uncertainty) |
+
+All seven individual parameter sets from Table 1 are used below; they are
+transcribed once here and checked against the authors' `param_model_v5.csv`.
+
+```{r table1}
+table1 <- data.frame(
+  patient = 1:7,
+  rho1 = c(12.2, 6.65, 12.6, 8.26, 6.24, 9.4, 5.7) * 1e-4,
+  rho2 = c(5.54, 1.98, 4.35, 10.2, 1.796, 7.25, 1.73) * 1e-3,
+  tau = c(5.82, 2.09, 2.89, 8.9, 1.69, 9.64, 2.57) * 1e-3,
+  psi = c(9.79, 2.9, 5.33, 3.96, 1.9, 3.9, 3.5) * 1e-1,
+  alpha1 = c(5.13, 2.2, 3.5, 4.98, 2.55, 2.68, 3.88) * 1e-1,
+  alpha2 = c(8.9, 4, 6, 9.9, 5.3, 7.5, 7.2) * 1e-2
+)
+kable(table1, digits = 6, caption = "Table 1 of Delobel 2023 (rates in 1/day).")
+```
+
+# Patient data
+
+MRI volumes and TMZ treatment windows of the seven patients, in days from each
+patient's first MRI. They were generated from the authors' deposited
+`data_p*.csv` and `LGG_selected_patient_data.json` files; `vol_authors` is the
+total volume of the authors' own fitted trajectory
+(`1_2_Patient_Y_Vector/values_fit_p*.csv`) read at each MRI day.
+
+```{r patient-data}
+mri <- data.frame(
+  patient = c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7),
+  day = c(0, 252, 662, 826, 1169, 1301, 1406, 1506, 1687, 1883, 2107, 2227, 0, 62, 305, 479, 666, 890, 1099, 1464, 1830, 2197, 2638, 2729, 2849, 2943, 0, 363, 564, 711, 780, 866, 1050, 1232, 1421, 1599, 1722, 1909, 1958, 0, 84, 209, 309, 495, 677, 754, 813, 0, 217, 383, 699, 894, 1104, 1281, 1468, 2337, 2526, 2715, 2846, 3018, 3137, 0, 133, 259, 369, 481, 539, 642, 748, 803, 869, 0, 626, 780, 879, 976, 1088, 1195, 1340, 1448, 1579, 1670, 1811, 1952, 2119, 2329),
+  volume = c(39.563, 47.519, 78.301, 104.479, 198.843, 126.268, 108.027, 97.271, 62.225, 112.643, 114.500, 119.900, 47.363, 48.273, 39.471, 30.381, 30.731, 36.023, 28.698, 43.258, 45.700, 54.437, 63.292, 72.263, 82.957, 98.170, 17.300, 24.600, 33.900, 44.000, 42.800, 37.900, 29.800, 28.300, 26.600, 38.100, 55.130, 73.400, 84.900, 32.989, 34.954, 39.561, 35.111, 24.182, 29.329, 61.567, 96.010, 34.962, 41.302, 44.110, 45.412, 45.229, 39.398, 21.932, 38.523, 42.217, 46.352, 59.056, 57.498, 74.877, 76.897, 150.000, 169.000, 123.000, 76.000, 60.000, 80.000, 92.000, 130.000, 170.000, 239.000, 104.000, 150.000, 156.000, 104.000, 93.000, 67.000, 62.000, 56.000, 54.000, 50.000, 47.000, 48.000, 44.000, 44.000, 56.000),
+  vol_authors = c(39.563, 53.803, 88.724, 108.377, 164.692, 146.632, 94.721, 68.704, 61.739, 103.406, 251.076, 465.289, 47.363, 49.357, 48.138, 39.233, 32.685, 28.809, 28.001, 31.441, 40.573, 56.877, 65.776, 70.726, 80.679, 91.504, 17.300, 27.333, 35.211, 42.375, 41.855, 37.242, 28.861, 26.697, 30.175, 40.212, 49.669, 71.990, 83.109, 32.989, 35.359, 39.205, 42.581, 29.457, 33.479, 58.106, 97.256, 34.962, 40.032, 44.401, 48.546, 42.862, 36.755, 33.982, 32.965, 42.759, 45.286, 51.358, 58.206, 71.198, 83.392, 150.000, 161.814, 152.587, 131.371, 108.147, 96.971, 79.503, 65.030, 58.884, 52.615, 104.000, 148.593, 150.371, 135.841, 117.033, 95.887, 78.479, 60.264, 50.577, 42.659, 39.279, 37.011, 37.927, 42.820, 55.145)
+)
+
+sessions <- data.frame(
+  patient = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 7),
+  start = c(1225, 1913, 129, 2184, 713, 1638, 322, 749, 530, 2049, 2560, 138, 814, 704, 791, 2295),
+  end = c(1349, 1974, 402, 2579, 863, 1897, 657, 808, 903, 2344, 2574, 789, 884, 747, 2139, 2386),
+  cycle = c(28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 7, 28, 28),
+  amt = c(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 1.0, 1.0)
+)
+```
+
+Within each treatment window, the authors' code gives one dose on every day
+`t` with `(t - start) %% cycle < 5`, the 28-day C28 rule; patient 7's first
+window is the Stupp concomitant course (five doses per week, `cycle = 7`),
+each dose counted as half a standard dose.
+
+```{r dosing-helpers}
+session_doses <- function(start, end, cycle, amt) {
+  t <- seq(start, end)
+  t <- t[((t - start) %% cycle) < 5]
+  data.frame(time = t, amt = amt)
+}
+
+patient_events <- function(p, obs_grid) {
+  s <- sessions[sessions$patient == p, ]
+  d <- do.call(rbind, Map(session_doses, s$start, s$end, s$cycle, s$amt))
+  ev <- rbind(
+    data.frame(id = p, time = d$time, amt = d$amt, evid = 1L, cmt = "depot_kpd"),
+    data.frame(id = p, time = obs_grid, amt = 0, evid = 0L, cmt = "tumor_sensitive")
+  )
+  ev[order(ev$time, -ev$evid), ]
+}
+
+dose_counts <- sessions |>
+  rowwise() |>
+  mutate(n_doses = nrow(session_doses(start, end, cycle, amt))) |>
+  ungroup()
+# Number of doses per treatment session listed in S1 File.
+s1_file_doses <- c(25, 15, 50, 74, 30, 50, 60, 14, 70, 55, 5, 120, 15, 32, 245, 20)
+stopifnot(identical(as.numeric(dose_counts$n_doses), s1_file_doses))
+dose_counts |>
+  mutate(s1_file = s1_file_doses) |>
+  rename("Patient" = patient, "Start (day)" = start, "End (day)" = end,
+         "Cycle (days)" = cycle, "Dose (E units)" = amt,
+         "Doses simulated" = n_doses, "Doses in S1 File" = s1_file) |>
+  kable(caption = "Simulated dose counts per session against S1 File.")
+```
+
+The C28 rule applied to the recorded windows gives exactly the number of doses
+S1 File lists for every session.
+
+# Individual fits (Figure 3)
+
+Every patient is solved with their own Table 1 row and their first MRI volume
+as `V_S(0)`. The packaged model carries no random effects, so the residual
+error is switched off with `zeroRe()` and the individual parameters are
+supplied per `id`.
+
+```{r fig3-solve}
+mod <- readModelDb("Delobel_2023_temozolomide")
+mod_rx <- rxode2::zeroRe(rxode2::rxode2(mod))
+
+first_vol <- mri |> group_by(patient) |> summarise(v0 = volume[day == 0])
+patient_params <- table1 |>
+  left_join(first_vol, by = "patient") |>
+  transmute(
+    id = patient, lrbase = log(v0), lrho1 = log(rho1), lrho2 = log(rho2),
+    ltau = log(tau), lpsi = log(psi), lalpha1 = log(alpha1), lalpha2 = log(alpha2)
+  )
+
+grid_ev <- do.call(rbind, lapply(1:7, function(p) {
+  tmax <- max(mri$day[mri$patient == p]) + 200
+  patient_events(p, sort(unique(c(seq(0, tmax, 2), mri$day[mri$patient == p]))))
+}))
+fit_sim <- rxSolve(mod_rx, grid_ev, params = patient_params, returnType = "data.frame",
+                   atol = 1e-10, rtol = 1e-10)
+```
+
+```{r fig3-plot, fig.height = 9}
+fit_long <- fit_sim |>
+  select(id, time, tumor_vol, tumor_sensitive, tumor_damaged, tumor_persister_int,
+         tumor_persister, tumor_resistant) |>
+  mutate(tumor_persister_all = tumor_persister_int + tumor_persister) |>
+  select(-tumor_persister_int, -tumor_persister) |>
+  pivot_longer(-c(id, time), names_to = "population", values_to = "volume") |>
+  mutate(population = factor(population,
+    levels = c("tumor_vol", "tumor_sensitive", "tumor_damaged", "tumor_persister_all", "tumor_resistant"),
+    labels = c("Total", "Sensitive", "Damaged", "Persister (PI + P)", "Resistant")))
+
+ggplot(fit_long, aes(time / 30, volume, colour = population)) +
+  geom_line() +
+  geom_point(data = mri, aes(day / 30, volume), inherit.aes = FALSE) +
+  geom_errorbar(data = filter(mri, patient != 7),
+                aes(day / 30, ymin = volume * 0.82, ymax = volume * 1.18),
+                inherit.aes = FALSE, width = 0) +
+  facet_wrap(~id, scales = "free", ncol = 2, labeller = label_both) +
+  labs(x = "Time since first MRI (months of 30 days)", y = "Tumour volume (cm^3)",
+       colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Replicates Figure 3 (panels A-G) of Delobel 2023: total volume (with the
+18% error bars on ellipsoid-derived volumes) and the volume of each cell
+population.
+
+## Check against the authors' own trajectories
+
+```{r fig3-check}
+fit_at_mri <- fit_sim |>
+  select(patient = id, day = time, tumor_vol) |>
+  inner_join(mri, by = c("patient", "day")) |>
+  distinct(patient, day, .keep_all = TRUE) |>
+  mutate(pct_vs_authors = 100 * (tumor_vol / vol_authors - 1),
+         pct_vs_obs = 100 * (tumor_vol / volume - 1))
+
+fit_at_mri |>
+  group_by(patient) |>
+  summarise(max_abs_pct_vs_authors = max(abs(pct_vs_authors)),
+            median_abs_pct_vs_obs = median(abs(pct_vs_obs))) |>
+  rename("Patient" = patient,
+         "Max |% diff| vs authors' trajectory" = max_abs_pct_vs_authors,
+         "Median |% diff| vs observed volume" = median_abs_pct_vs_obs) |>
+  kable(digits = 1)
+
+chk_authors <- filter(fit_at_mri, patient != 6)
+chk_p6 <- filter(fit_at_mri, patient == 6)
+stopifnot(
+  # Both sides are deterministic solves of the same equations with the same
+  # Table 1 parameters, so the residual is numerical; see "Assumptions and
+  # deviations" for why it reaches a few percent.
+  max(abs(chk_authors$pct_vs_authors)) < 6,
+  # Patient 6's deposited trajectory does not come from its Table 1 row;
+  # the Table 1 row reproduces the patient's data instead.
+  median(abs(chk_p6$pct_vs_obs)) < 12
+)
+```
+
+For patients 1-5 and 7 the packaged model reproduces the authors' fitted
+trajectories at every MRI to within a few percent. Patient 1's last two MRIs
+follow radiotherapy, which the model does not include, so both the authors'
+fit and this one overshoot them (Figure 3A).
+
+# Alternative dose spacing in patient 3 (Figure 4)
+
+The 80 doses patient 3 received are instead given one at a time every 7 to
+98 days, starting on the day the first real TMZ session started (day 713).
+
+```{r fig4}
+th3 <- patient_params[patient_params$id == 3, -1]
+spacings <- seq(7, 98, 7)
+t0_tr <- sessions$start[sessions$patient == 3][1]
+
+sim_spacing <- function(sp) {
+  ev <- rbind(
+    data.frame(time = t0_tr + sp * (0:79), amt = 1, evid = 1L, cmt = "depot_kpd"),
+    data.frame(time = seq(0, 4500, 1), amt = 0, evid = 0L, cmt = "tumor_sensitive")
+  )
+  ev <- ev[order(ev$time, -ev$evid), ]
+  s <- rxSolve(mod_rx, ev, params = unlist(th3), returnType = "data.frame")
+  s$spacing <- sp
+  s
+}
+fig4 <- bind_rows(lapply(spacings, sim_spacing))
+
+# Patient 3's real C28 treatment for the black reference line.
+c28_p3 <- rxSolve(mod_rx, patient_events(3, seq(0, 4500, 1)), params = unlist(th3),
+                  returnType = "data.frame")
+
+ggplot(fig4, aes(time / 30, tumor_vol, group = spacing, colour = spacing)) +
+  geom_line() +
+  geom_line(data = c28_p3, aes(time / 30, tumor_vol), inherit.aes = FALSE,
+            colour = "black", linewidth = 1) +
+  geom_point(data = filter(mri, patient == 3), aes(day / 30, volume), inherit.aes = FALSE) +
+  geom_hline(yintercept = 280, linetype = "dotdash") +
+  coord_cartesian(xlim = c(0, 113), ylim = c(0, 300)) +
+  scale_colour_viridis_c(name = "Days between doses") +
+  labs(x = "Time (months of 30 days)", y = "Tumour volume (cm^3)") +
+  theme_bw()
+```
+
+Replicates Figure 4 of Delobel 2023.
+
+```{r fig4-check}
+fig4_summary <- fig4 |>
+  group_by(spacing) |>
+  summarise(
+    min_ratio = min(tumor_vol[time >= t0_tr]) / tumor_vol[time == t0_tr][1],
+    months_to_280 = suppressWarnings(min(time[tumor_vol > 280])) / 30
+  )
+c28_months_to_280 <- min(c28_p3$time[c28_p3$tumor_vol > 280]) / 30
+
+fig4_summary |>
+  rename("Days between doses" = spacing,
+         "Minimum volume / volume at first dose" = min_ratio,
+         "Months to 280 cm^3" = months_to_280) |>
+  kable(digits = 2)
+
+stopifnot(
+  # 'for patient 3 the treatment does not induce a tumor shrinkage when the
+  # dose spacing reaches 42 days' (Results): shrinkage up to 35 days, none from 42.
+  all(fig4_summary$min_ratio[fig4_summary$spacing <= 35] < 0.9),
+  all(fig4_summary$min_ratio[fig4_summary$spacing >= 42] > 0.999),
+  # Figure 4: the real C28 course reaches the fatal volume first (~76 months).
+  c28_months_to_280 > 70, c28_months_to_280 < 82,
+  all(fig4_summary$months_to_280[fig4_summary$spacing <= 42] > c28_months_to_280)
+)
+```
+
+Patient 3's tumour shrinks with any spacing up to 35 days and no longer
+shrinks from 42 days, as the paper reports; the C28 course reaches 280 cm^3
+after `r round(c28_months_to_280, 1)` months, before every individual-dose
+schedule.
+
+# Virtual clinical trial (Figures 5 and 6A)
+
+The authors generate virtual patients with the procedure in their deposited
+`rLGG_virtual_patient_generator.py`: `rho1`, `tau` and `alpha1` are uniform
+over the Table 1 range, and `rho2`, `psi` and `alpha2` follow the linear
+relations fitted between correlated Table 1 parameters, mixed with an
+independent uniform draw in the proportion of the correlation coefficient.
+The initial volume comes from a Gaussian kernel density (bandwidth 10 cm^3)
+over the pre-chemotherapy volumes of the authors' wider cohort, the number of
+C28 cycles from a rounded normal distribution, and the fatal volume from
+N(280, 20^2) cm^3. Survival is the first time the total volume exceeds the
+fatal volume.
+
+```{r vp-generator}
+# Pre-chemotherapy tumour volumes (cm^3), authors' initial_size_chemo.csv.
+v0_cohort <- c(46.4, 47.5, 104, 124, 47, 47.4, 86, 81, 107.3, 79, 166.8, 10.9, 143, 33, 79, 75,
+               39, 17, 90, 10.7, 43, 41, 94, 14, 64, 98, 10, 30, 92, 88, 23)
+
+# r * (a * x + b) + sqrt(1 - r^2) * (a * x_ind + b), with x_ind an independent
+# draw from the same uniform distribution as x (authors' `cholenski()`).
+correlated_draw <- function(a, b, r, x, x_ind) r * (a * x + b) + sqrt(1 - r^2) * (a * x_ind + b)
+
+draw_truncated <- function(n, sampler, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- sampler(n)
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+
+unif_range <- function(n, x) runif(n, min(x), max(x))
+
+virtual_patients <- function(n) {
+  rho1 <- unif_range(n, table1$rho1)
+  tau <- unif_range(n, table1$tau)
+  alpha1 <- unif_range(n, table1$alpha1)
+  rho1_ind <- unif_range(n, table1$rho1)
+  tau_ind <- unif_range(n, table1$tau)
+  alpha1_ind <- unif_range(n, table1$alpha1)
+  data.frame(
+    id = seq_len(n),
+    rho1 = rho1, tau = tau, alpha1 = alpha1,
+    rho2 = correlated_draw(0.749, 0.0008, 0.785, tau, tau_ind),
+    psi = correlated_draw(722, -0.1834, 0.821, rho1, rho1_ind),
+    alpha2 = correlated_draw(0.168, 0.0074, 0.954, alpha1, alpha1_ind),
+    v0 = draw_truncated(n, function(k) sample(v0_cohort, k, replace = TRUE) + rnorm(k, 0, 10), 1.2, 181),
+    n_cycles = draw_truncated(n, function(k) round(rnorm(k, 19, 7)), 6, 32),
+    v_fatal = rnorm(n, 280, 20)
+  )
+}
+
+# Base-R RNG, so the cohort does not depend on the rxode2 build.
+set.seed(20231120)
+vp <- virtual_patients(200)
+summary(vp[, -1])
+```
+
+One cohort of 200 virtual patients is treated with C28 and with ID7, ID14,
+ID21 and ID28; each schedule gives the same total number of doses
+(5 x cycles). Treatment starts on day 36, the authors' code default.
+
+```{r vp-trial}
+t_start <- 36
+vp_params <- with(vp, data.frame(
+  id = id, lrbase = log(v0), lrho1 = log(rho1), lrho2 = log(rho2), ltau = log(tau),
+  lpsi = log(psi), lalpha1 = log(alpha1), lalpha2 = log(alpha2)
+))
+obs_grid <- seq(0, 9000, 2)
+
+arm_dose_times <- function(arm, n_cycles) {
+  if (arm == "C28") {
+    t_start + as.vector(outer(0:4, 28 * (seq_len(n_cycles) - 1), "+"))
+  } else {
+    t_start + as.numeric(sub("ID", "", arm)) * (seq_len(5 * n_cycles) - 1)
+  }
+}
+
+arm_events <- function(arm) {
+  do.call(rbind, lapply(vp$id, function(i) {
+    ev <- rbind(
+      data.frame(id = i, time = arm_dose_times(arm, vp$n_cycles[i]), amt = 1, evid = 1L,
+                 cmt = "depot_kpd"),
+      data.frame(id = i, time = obs_grid, amt = 0, evid = 0L, cmt = "tumor_sensitive")
+    )
+    ev[order(ev$time, -ev$evid), ]
+  }))
+}
+
+arm_survival <- function(arm) {
+  s <- rxSolve(mod_rx, arm_events(arm), params = vp_params, returnType = "data.frame")
+  s$v_fatal <- vp$v_fatal[s$id]
+  s |>
+    group_by(id) |>
+    summarise(os_day = suppressWarnings(min(time[tumor_vol > v_fatal]))) |>
+    mutate(arm = arm)
+}
+
+arms <- c("C28", "ID7", "ID14", "ID21", "ID28")
+vp_os <- bind_rows(lapply(arms, arm_survival)) |>
+  mutate(arm = factor(arm, levels = arms), os_month = os_day / 30)
+stopifnot(all(is.finite(vp_os$os_day)))
+```
+
+```{r fig5}
+km <- vp_os |>
+  group_by(arm) |>
+  arrange(os_month, .by_group = TRUE) |>
+  mutate(surv = 1 - seq_along(os_month) / n()) |>
+  ungroup()
+km <- bind_rows(data.frame(arm = factor(arms, levels = arms), os_month = 0, surv = 1), km)
+
+ggplot(km, aes(os_month, surv, colour = arm)) +
+  geom_step() +
+  labs(x = "Time (months of 30 days)", y = "Proportion alive", colour = "Protocol") +
+  theme_bw()
+```
+
+Replicates the Kaplan-Meier comparisons of Figure 5 (C28 against ID7, ID14,
+ID21 and ID28; no censoring).
+
+```{r fig6a}
+medians <- vp_os |> group_by(arm) |> summarise(median_os = median(os_month))
+gain <- medians |>
+  filter(arm != "C28") |>
+  mutate(gain = median_os - medians$median_os[medians$arm == "C28"])
+
+# Figure 6A, digitised by the maintainers: median of 20 trials and the
+# whisker range of the boxplot (months).
+fig6a <- data.frame(
+  arm = c("ID7", "ID14", "ID21", "ID28"),
+  paper_median = c(5.5, 11.8, 16.5, 21.5),
+  paper_low = c(2, 9, 12, 17.5),
+  paper_high = c(8, 15, 19.5, 24)
+)
+gain_tab <- gain |> mutate(arm = as.character(arm)) |> left_join(fig6a, by = "arm")
+gain_tab |>
+  rename("Protocol" = arm, "Simulated median OS (months)" = median_os,
+         "Simulated median gain vs C28 (months)" = gain,
+         "Figure 6A median gain" = paper_median,
+         "Figure 6A whisker low" = paper_low, "Figure 6A whisker high" = paper_high) |>
+  kable(digits = 1)
+
+stopifnot(
+  all(gain_tab$gain >= gain_tab$paper_low & gain_tab$gain <= gain_tab$paper_high),
+  all(diff(gain_tab$gain) > 0)
+)
+```
+
+Replicates Figure 6A of Delobel 2023. The median survival gain of each
+individual-dose protocol over C28 lies inside the range of the 20 trials in
+Figure 6A and grows with the interval between doses, the paper's central
+result.
+
+# NCA
+
+Not applicable. The model has no drug concentration: TMZ enters only as a
+normalised effect that jumps by 1 at each dose and decays with the 2-h
+half-life, and the output is tumour volume. Validation is against the
+authors' fitted trajectories, the dose-spacing behaviour of Figure 4 and the
+virtual-trial survival gains of Figure 6A.
+
+# Assumptions and deviations
+
+* **No population model.** The paper fits each patient separately and prints
+  seven parameter sets (Table 1) without a typical value or between-patient
+  variability. `ini()` holds patient 3's set, the patient the paper uses for
+  Figure 4, and the model has no random effects; the other six sets are in
+  this article (`table1`). `lrbase` is fixed because the paper sets
+  `V_S(0)` to each patient's first observed volume rather than estimating it.
+* **Residual error.** The fits minimised unweighted root-mean-square error
+  and report no residual SD. `propSd` is fixed at the 18% volume-measurement
+  uncertainty the paper states and draws as error bars; it was not estimated.
+* **Activation function.** Equation 7 writes `f(E) = 7.5 (1 - tanh((E -
+  0.01)/0.01))`; the code writes `l1 * (1/2)(1 - tanh(...))` with `l1 = 15`,
+  which is identical. The model uses the code's form so that `lambda1` is
+  the rate the persister stabilisation approaches once the drug has washed
+  out. The supporting S6 Fig sensitivity forms change the centre and width
+  of the switch (`e_switch`).
+* **Effect elimination.** `lambda = 24 ln(2) / 2 = 8.318 /day`, as in the
+  code; the paper rounds it to 8.32 (and the S2 File example uses 8.3).
+* **Dosing.** Dose days are rebuilt from the S1 File treatment windows with
+  the authors' C28 rule, reproducing every per-session dose count in S1 File.
+  Patient 7's first course (Stupp protocol with concomitant radiotherapy) is
+  five half-strength doses per week, as in the authors' code; radiotherapy is
+  not modelled, as in the paper (patients 1, 6 and 7 received it).
+* **Differences from the authors' trajectories.** The authors integrate each
+  inter-dose interval separately on a 0.1-day grid and start each interval
+  from the state at the previous grid point, 0.1 day before the dose. That
+  drops 0.1 day of growth per dose, which accumulates over a long course;
+  the continuous solve here differs from the deposited trajectories by up to
+  about 4% (patient 4).
+* **Patient 6.** The deposited trajectory for patient 6 does not come from
+  its Table 1 row (it misses the data badly), whereas the Table 1 row fits
+  the data (Figure 3F); patient 6 is therefore checked against its observed
+  volumes.
+* **Patient data.** The authors' `data_p1.csv` has 12 MRIs; S1 File sheet P1
+  lists 11 (it lacks 2009-03-11). The deposited files, which the fit used,
+  are used here.
+* **Virtual patients.** The generator follows the authors' code, which
+  differs in small ways from the Methods text: the paper describes a
+  Cholesky decomposition, the code the linear mixture above (with regression
+  coefficients that are not printed in the paper); the kernel density uses 31
+  volumes, not 32; cycles are limited to 6-32 rather than 6-34; the fatal
+  volume has SD 20 cm^3 (the paper says variance 20); and treatment starts on
+  day 36, not day 30. The paper draws an independent cohort for each arm and
+  uses 100 patients per arm; here one 200-patient cohort receives every
+  schedule, which removes between-arm sampling noise from the gain.
+* **Figure 6A values** (median gain and whisker range per protocol) were
+  digitised by the maintainers from the published figure.
