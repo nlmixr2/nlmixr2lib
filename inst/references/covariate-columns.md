@@ -23020,6 +23020,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Kim_2026_lenacapavir.R` (read only when `FORM_LENACAPAVIR_SCAQ = 1`; selects the Study 3 aqueous-suspension release parameters, whose PK drives the viral-load decline that fixed the IC50).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` canonical family (hyphens dropped from the protocol number). The source fitted the two studies separately and gives no covariate explanation for the difference; the study and the HIV status coincide, but the indicator should not be read as an HIV-status effect.
 
+### STUDY_HVTN704 (**canonical for the AMP trial HVTN 704/HPTN 085 indicator**)
+- **Description:** 1 = HVTN 704/HPTN 085 (NCT02568215; AMP trial in men and transgender persons in South America, the USA and Switzerland), 0 = HVTN 703/HPTN 081 (NCT02716675; AMP trial in women in sub-Saharan Africa). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (HVTN 703/HPTN 081).
+- **Source aliases:** "study" -- Seaton 2023 Methods (Population PK modelling) and Supplemental Figure S4 ('Study influence on CL', 'Study influence on Vp').
+- **Example models:** `Seaton_2023_vrc01.R` (log-scale effects on VRC01 CL and Vp).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` canonical family (the HVTN protocol number names the trial; the paired HPTN number is the same trial). The two AMP trials differ in sex, region and race together, so the indicator is a trial effect and should not be read as a sex or race effect.
+
 ### STUDY_M19611 (**canonical for the M19-611 cofetuzumab pelidotin phase 1b NSCLC study indicator**)
 - **Description:** 1 = patient from M19-611 (NCT04189614), the open-label single-arm phase 1b study of cofetuzumab pelidotin 2.8 mg/kg every 3 weeks in recurrent PTK7-expressing non-small cell lung cancer; 0 = patient from the first-in-human phase 1 study B7661001 (NCT02222922) pooled in the same analysis. Subject-level (time-fixed).
 - **Units:** (binary)
