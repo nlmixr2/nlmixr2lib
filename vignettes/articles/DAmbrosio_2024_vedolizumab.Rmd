@@ -1,0 +1,450 @@
+---
+title: "Vedolizumab (D'Ambrosio 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vedolizumab (D'Ambrosio 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("DAmbrosio_2024_vedolizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("DAmbrosio_2024_vedolizumab"))$description`
+* Article: <https://doi.org/10.3390/bioengineering11070710> (open access, PMC11274165)
+
+D'Ambrosio et al. extend the two-compartment vedolizumab disposition of Rosario
+2015 into a small mechanistic model of the gut. Vedolizumab distributes between
+a central and a peripheral blood compartment by a blood flow `Qb` and is
+eliminated by first-order kinetics from the **peripheral** compartment. The
+peripheral concentration suppresses intestinal MAdCAM-1 through a sigmoid
+Emax function. Two log-linear regressions, fitted to pilot-study means at
+weeks 0, 24 and 52, then link the central concentration to fecal *Roseburia*
+relative abundance and to colonic mucosal permeability to FITC-dextran 4 kDa
+(FD4). The authors solved the system in MATLAB with an explicit Euler scheme.
+
+# Population
+
+The pilot study enrolled 11 adults with moderately to severely active
+inflammatory bowel disease at the Fondazione Policlinico Universitario Campus
+Bio-Medico in Rome: 7 with ulcerative colitis and 4 with Crohn's disease, 6
+biologic-naive and 5 previously treated with anti-TNF agents (Table 2). They
+received vedolizumab 300 mg IV at weeks 0, 2 and 6 and every 8 weeks to week
+52, and gave colonic biopsies and fecal samples before treatment (t0), at week
+24 (t1) and at week 52 (t2). Eleven age- and sex-matched healthy volunteers
+gave biopsies once. The paper does not report age, weight or sex.
+
+Only the regression parameters of Equations 5 and 6 come from these patients.
+The PK and MAdCAM-1 parameters come from the literature (Rosario 2015 and
+Battat 2019) or were set by the authors to match published concentrations
+(Table 3).
+
+The same information is available programmatically via
+`readModelDb("DAmbrosio_2024_vedolizumab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(central)` | `q * (Cp - Cc)` | Equation 2, written for amounts |
+| `d/dt(peripheral1)` | `q * (Cc - Cp) - kel * peripheral1` | Equation 3, written for amounts |
+| `madcam` | `rbase_madcam * (1 - emax * Cp^hill / (ec50^hill + Cp^hill))` | Equation 4 |
+| `roseburia` | `e0_roseburia + slope_drug_roseburia * log(Cc / 1000)` | Equation 5 (C1 in mg/mL, natural log) |
+| `perm` | `e0_perm + slope_drug_perm * log(Cc / 1000)` | Equation 6 (C1 in mg/mL, natural log) |
+| `lq` | `log(0.12)` L/day, fixed | Table 3, blood flow rate Qb (from Rosario 2015) |
+| `lvc` | `log(3.12)` L, fixed | Table 3, V1 (from Rosario 2015) |
+| `lvp` | `log(1.65)` L, fixed | Table 3, V2 (from Rosario 2015) |
+| `lkel` | `log(0.0368)` 1/day | Table 3, vedolizumab kinetic constant K (this work) |
+| `lrbase_madcam` | `log(2.23e-2)` mg/L, fixed | Table 3, M0 (from Battat 2019) |
+| `lemax` | `log(0.956)`, fixed | Table 3, Emax (from Rosario 2015) |
+| `lec50` | `log(0.093)` mg/L, fixed | Table 3, E50 (from Rosario 2015) |
+| `hill` | `0.3512` | Table 3, gamma (this work) |
+| `e0_roseburia` | `2.4967e-2` | Equation 5 intercept |
+| `slope_drug_roseburia` | `-0.5750e-3` | Equation 5 slope |
+| `e0_perm` | `0.9885e-6` cm2/s | Equation 6 intercept |
+| `slope_drug_perm` | `0.0370e-6` cm2/s | Equation 6 slope |
+| Initial condition | C1(0) = 60 mg/L, C2(0) = 0 | Section 2.3 |
+
+# Simulation of the published scenario
+
+The paper's simulations start from a central concentration of 60 mg/L with an
+empty peripheral compartment and give no further doses. That initial condition
+is reproduced here as an IV bolus of 60 mg/L x 3.12 L = 187.2 mg into
+`central` at time zero. The model has no between-subject variability, so a
+single deterministic solve is the whole prediction.
+
+```{r simulate}
+mod <- readModelDb("DAmbrosio_2024_vedolizumab")
+mod_ui <- rxode2::rxode2(mod)
+
+# The model's elimination leaves the PERIPHERAL compartment, so it must be solved
+# from its ODEs and not collapsed onto a central-elimination closed form.
+stopifnot(is.null(mod_ui$linCmt))
+
+vc_l <- 3.12
+dose_mg <- 60 * vc_l # C1(0) = 60 mg/L (Section 2.3)
+
+ev_fig <- rxode2::et(amt = dose_mg, cmt = "central", time = 0) |>
+  rxode2::et(seq(0, 364, by = 1))
+
+sim <- rxode2::rxSolve(mod_ui, events = ev_fig) |>
+  as.data.frame()
+```
+
+## Closed-form check of the disposition
+
+Equations 2 and 3 are linear, so the amounts follow a matrix exponential. The
+solve is checked against the eigen-decomposition of the rate matrix; both
+sides use the same parameters, so the tolerance is tight.
+
+```{r closed-form}
+q <- 0.12
+vp <- 1.65
+kel <- 0.0368
+rate_mat <- matrix(
+  c(
+    -q / vc_l, q / vp,
+    q / vc_l, -q / vp - kel
+  ),
+  nrow = 2, byrow = TRUE
+)
+eg <- eigen(rate_mat)
+coef_ic <- solve(eg$vectors, c(dose_mg, 0))
+amt_exact <- t(sapply(sim$time, function(tt) {
+  Re(eg$vectors %*% (coef_ic * exp(eg$values * tt)))
+}))
+cc_exact <- amt_exact[, 1] / vc_l
+cp_exact <- amt_exact[, 2] / vp
+
+stopifnot(
+  max(abs(sim$Cc - cc_exact) / cc_exact) < 1e-4,
+  max(abs(sim$Cp[sim$time > 0] - cp_exact[sim$time > 0]) / cp_exact[sim$time > 0]) < 1e-4
+)
+
+# Terminal half-life of the central concentration implied by the slower eigenvalue
+t_half_terminal <- log(2) / min(abs(eg$values))
+t_half_terminal
+```
+
+The slower eigenvalue gives a terminal half-life of about
+`r round(t_half_terminal)` days. That is much longer than the 14-21 day
+half-life of vedolizumab in the literature (Table 1 of the paper, from Parikh
+2012 and Rosario 2016). The reason is that the model clears the drug only from
+the small peripheral compartment, which fills slowly through `Qb`. See
+"Assumptions and deviations".
+
+# Replicate published figures
+
+## Figure 11: vedolizumab and MAdCAM-1 over time
+
+```{r figure-11}
+fig11 <- sim |>
+  filter(time <= 210) |>
+  transmute(
+    time,
+    `C1, central (mg/mL)` = Cc / 1000,
+    `C2, peripheral (mg/mL)` = Cp / 1000,
+    `M, MAdCAM-1 (ng/mL)` = madcam * 1000
+  ) |>
+  pivot_longer(-time, names_to = "quantity", values_to = "value")
+
+ggplot(fig11, aes(time, value)) +
+  geom_line() +
+  facet_wrap(~quantity, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Time (days)", y = NULL,
+    title = "Figure 11 - model predictions from C1(0) = 60 mg/L",
+    caption = "Replicates Figure 11a-c of D'Ambrosio 2024."
+  )
+```
+
+```{r figure-11-checks}
+at <- function(tt, col) sim[[col]][match(tt, sim$time)]
+
+fig11_points <- tibble::tribble(
+  ~quantity, ~time, ~model,
+  "C1 at day 210 (mg/mL)", 210, at(210, "Cc") / 1000,
+  "Peak C2 (mg/mL)", sim$time[which.max(sim$Cp)], max(sim$Cp) / 1000,
+  "C2 at day 210 (mg/mL)", 210, at(210, "Cp") / 1000,
+  "Minimum M (ng/mL)", sim$time[which.min(sim$madcam)], min(sim$madcam) * 1000,
+  "M at day 180 (ng/mL)", 180, at(180, "madcam") * 1000
+)
+knitr::kable(fig11_points, digits = 4, caption = "Landmarks of the Figure 11 curves.")
+
+stopifnot(
+  # Figure 11b: C2 peaks near 0.026 mg/mL about 20 days after the start.
+  abs(max(sim$Cp) / 1000 - 0.026) < 0.001,
+  abs(sim$time[which.max(sim$Cp)] - 20) <= 2,
+  # Figure 11a: C1 has fallen to about 0.005 mg/mL by day 210.
+  abs(at(210, "Cc") / 1000 - 0.0054) < 0.0005,
+  # Figure 11c shape: M drops to ~16% of M0 near the C2 peak and recovers to ~23% by day 180.
+  abs(min(sim$madcam) / 0.0223 - 0.16) < 0.01,
+  abs(at(180, "madcam") / 0.0223 - 0.23) < 0.01
+)
+```
+
+The model reproduces the paper's curves. C1 falls from 0.060 to about 0.005
+mg/mL by day 210, and C2 peaks at about 0.026 mg/mL near day 20 (panels a and
+b). MAdCAM-1 falls steeply in the first days, reaches about 16% of baseline at
+the C2 peak near day 20, and slowly recovers to about 23% by day 180 (panel
+c). Panel c of the paper plots MAdCAM-1 on an
+axis labelled 10^-6 mg/mL (ng/mL) starting at 2.23; Table 3 and the cited
+source (Battat 2019, baseline serum sMAdCAM-1 22.3 ng/mL) put the baseline at
+22.3 ng/mL. The model uses the Table 3 value, so its MAdCAM-1 curve has the
+paper's shape at 10 times the plotted level.
+
+## Figure 12: Roseburia abundance and permeability against C1
+
+```{r figure-12}
+c1_grid <- tibble(c1_mgml = seq(0.001, 0.06, length.out = 200)) |>
+  mutate(
+    `Roseburia (relative abundance)` = 2.4967e-2 - 0.5750e-3 * log(c1_mgml),
+    `Pm (1e-6 cm2/s)` = (0.9885e-6 + 0.0370e-6 * log(c1_mgml)) * 1e6
+  ) |>
+  pivot_longer(-c1_mgml, names_to = "quantity", values_to = "value")
+
+# Model C1 at the three biopsy visits (weeks 0, 24 and 52)
+visits <- tibble(week = c(0, 24, 52), time = week * 7) |>
+  mutate(
+    c1_mgml = at(time, "Cc") / 1000,
+    roseburia = at(time, "roseburia"),
+    perm = at(time, "perm")
+  )
+
+# Table 5: mean FD4 permeability in IBD patients at t0, t1, t2 (1e-6 cm2/s)
+table5 <- visits |>
+  mutate(
+    quantity = "Pm (1e-6 cm2/s)",
+    value = c(0.883, 0.814, 0.735)
+  )
+
+ggplot(c1_grid, aes(c1_mgml, value)) +
+  geom_line() +
+  geom_point(data = table5, colour = "grey40", size = 2) +
+  facet_wrap(~quantity, scales = "free_y") +
+  labs(
+    x = "C1 (mg/mL)", y = NULL,
+    title = "Figure 12 - regressions of Equations 5 and 6",
+    caption = paste(
+      "Replicates Figure 12 of D'Ambrosio 2024. Points: Table 5 mean permeability",
+      "at weeks 0, 24 and 52, placed at the model C1 for those visits."
+    )
+  )
+```
+
+The regressions use the **natural** logarithm of C1 in mg/mL. With a base-10
+logarithm, Equation 5 would give 0.0257 at C1 = 0.06 mg/mL, outside the
+0.0265-0.0270 range Figure 12a shows there.
+
+## Figure 13: Roseburia abundance and permeability over 52 weeks
+
+```{r figure-13}
+sim |>
+  transmute(
+    week = time / 7,
+    `Roseburia (relative abundance)` = roseburia,
+    `Pm (1e-6 cm2/s)` = perm * 1e6
+  ) |>
+  pivot_longer(-week, names_to = "quantity", values_to = "value") |>
+  ggplot(aes(week, value)) +
+  geom_line() +
+  geom_point(
+    data = table5 |> select(week, quantity, value),
+    colour = "grey40", size = 2
+  ) +
+  facet_wrap(~quantity, scales = "free_y") +
+  labs(
+    x = "Time (weeks)", y = NULL,
+    title = "Figure 13 - Roseburia abundance and permeability over time",
+    caption = "Replicates Figure 13 of D'Ambrosio 2024. Points: Table 5 mean permeability."
+  )
+```
+
+```{r figure-13-checks}
+visit_cmp <- visits |>
+  mutate(
+    perm_model = perm * 1e6,
+    perm_table5 = c(0.883, 0.814, 0.735),
+    pct_diff = 100 * (perm_model - perm_table5) / perm_table5
+  ) |>
+  select(week, c1_mgml, roseburia, perm_model, perm_table5, pct_diff)
+
+visit_cmp |>
+  rename(
+    "Week" = week,
+    "Model C1 (mg/mL)" = c1_mgml,
+    "Model Roseburia" = roseburia,
+    "Model Pm (1e-6 cm2/s)" = perm_model,
+    "Table 5 mean Pm (1e-6 cm2/s)" = perm_table5,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Model outputs at the three biopsy visits.")
+
+stopifnot(
+  # Equation 6 was fitted to these means (r2 = 0.9989), so the model must sit on them.
+  all(abs(visit_cmp$pct_diff) < 1),
+  # Figure 13a: Roseburia rises from about 0.0266 at week 0 to about 0.0289 at week 52.
+  abs(visit_cmp$roseburia[1] - 0.0266) < 2e-4,
+  abs(visit_cmp$roseburia[3] - 0.0289) < 2e-4
+)
+```
+
+Equation 6 was fitted to the Table 5 means, and the model lands within 1% of
+each. The rise in *Roseburia* abundance and the fall in permeability are both
+driven by the **decline** of C1 after the single starting concentration, so
+these two outputs describe the paper's scenario and not a maintained
+vedolizumab exposure.
+
+# PKNCA validation
+
+PKNCA is run on the central concentration of the published scenario. The
+closed-form checks are the exact integral, `AUCinf = Dose / (K * V2) + Dose /
+Qb`, and the terminal half-life of the slower eigenvalue. The model's
+starting concentration of 60 mg/L matches the Cmax of 60.4 ug/mL in ulcerative
+colitis patients after 2 mg/kg (Table 1 of the paper). That row is shown for
+context; it was not used to fit the model.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id = 1L, time, Cc, treatment = "C1(0) = 60 mg/L")
+
+dose_df <- tibble(id = 1L, time = 0, amt = dose_mg, treatment = "C1(0) = 60 mg/L")
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(14, Inf),
+  cmax = c(FALSE, TRUE),
+  auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res)
+aucinf_sim <- nca_tbl$PPORRES[nca_tbl$PPTESTCD == "aucinf.obs"]
+hl_sim <- nca_tbl$PPORRES[nca_tbl$PPTESTCD == "half.life"]
+aucinf_exact <- dose_mg / (kel * vp) + dose_mg / q
+
+c(aucinf_pknca = aucinf_sim, aucinf_exact = aucinf_exact, half_life_pknca = hl_sim)
+
+stopifnot(
+  abs(aucinf_sim / aucinf_exact - 1) < 0.01,
+  abs(hl_sim / t_half_terminal - 1) < 0.02
+)
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast, ~half.life,
+  "C1(0) = 60 mg/L", 60.4, 848, 15.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "ug*day/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated NCA of the published scenario vs. Table 1 of the paper (ulcerative",
+    "colitis, 2 mg/kg single IV dose; AUC over days 0-14). * differs by >20%."
+  )
+)
+```
+
+Cmax agrees by construction, because the starting concentration is 60 mg/L.
+The 0-14 day AUC is within the tolerance. The terminal half-life is starred:
+the model's `r round(hl_sim)` days is about 4.5 times the published 15.1 days.
+The authors estimated K from the published concentrations plotted in Figure
+11a (Xie 2023), which are still about 0.008 mg/mL at day 210. Those points lie
+close to the model's slow decline, not to a 15-day half-life. The paper shows
+the model only to day 210 and notes that after week 14 of the maintenance
+phase it falls faster than the data.
+
+# Illustration: the labelled 300 mg regimen
+
+The paper states that the number of infusions and the dose can be changed in
+the model. The plot below shows the central concentration under the regimen the
+pilot patients received (300 mg IV at weeks 0, 2 and 6, then every 8 weeks),
+with doses given as boluses into `central`. This is an extrapolation: the
+regressions for *Roseburia* and permeability were fitted to the
+single-starting-concentration scenario above, and C1 under this regimen
+stays between about 0.07 and 0.20 mg/mL, above the 0.001-0.06 mg/mL range they
+were fitted over.
+
+```{r regimen}
+dose_days <- c(0, 14, 42, seq(98, 350, by = 56))
+ev_reg <- rxode2::et(amt = 300, cmt = "central", time = dose_days) |>
+  rxode2::et(seq(0, 364, by = 1))
+sim_reg <- rxode2::rxSolve(mod_ui, events = ev_reg) |> as.data.frame()
+
+ggplot(sim_reg, aes(time / 7, Cc / 1000)) +
+  geom_line() +
+  labs(
+    x = "Time (weeks)", y = "C1 (mg/mL)",
+    title = "Central vedolizumab, 300 mg at weeks 0, 2, 6 and every 8 weeks",
+    caption = "Extrapolation of the D'Ambrosio 2024 model; not a figure of the paper."
+  )
+```
+
+# Assumptions and deviations
+
+- **Units of Table 3.** Table 3 prints the flow and rate units as "L/g" and
+  "g^-1". These are per day ("g" for the Italian *giorno*): Qb = 0.12 matches
+  Rosario 2015's Q = 0.12 L/day, and with per-day rates the model reproduces
+  the day axis of Figure 11. The model runs in days.
+- **Equation 4.** The equation prints as `M(t) - 1 = M0 [1 - Emax C2^gamma /
+  (E50^gamma + C2^gamma)]`. The model uses `M(t) = M0 [1 - Emax C2^gamma /
+  (E50^gamma + C2^gamma)]` with C2 in mg/L. This form reproduces the trough
+  and recovery of Figure 11c; the printed "- 1" would leave M near 1 mg/L.
+- **MAdCAM-1 baseline.** Table 3 gives M0 = 2.23 x 10^-2 mg/L (22.3 ng/mL),
+  which is the baseline serum sMAdCAM-1 of Battat 2019 (Results). Figure 11c
+  plots the same curve starting at 2.23 on a 10^-6 mg/mL axis, a factor of 10
+  lower. The maintainers kept the Table 3 value, which agrees with the
+  cited source. Only the level of the MAdCAM-1 output is affected; its
+  shape and every other output are unchanged.
+- **Peripheral elimination.** Equation 3 puts the only elimination term,
+  `-K C2`, in the peripheral compartment. It is encoded that way (`kel`
+  acting on `peripheral1`), not converted to a central clearance.
+- **Central volume.** Table 3 attributes V1 = 3.12 L to Rosario 2015, whose
+  reference central volume is 3.19 L. The model uses the 3.12 L that the
+  authors ran.
+- **Starting concentration as a dose.** Section 2.3 starts the system at C1 =
+  60 mg/L and C2 = 0. The vignette gives this as a 187.2 mg bolus into
+  `central` (60 mg/L x 3.12 L), which is identical for a linear system.
+- **Regression scale.** Equations 5 and 6 take C1 in mg/mL with a natural
+  logarithm (Figure 12 excludes log10). The model divides `Cc` (mg/L) by 1000
+  before the logarithm. Their intercepts (`e0_roseburia`, `e0_perm`) are the
+  outputs at C1 = 1 mg/mL, outside the 0.001-0.06 mg/mL range the
+  regressions were fitted over, and not drug-free baselines. Both outputs are
+  undefined when C1 is zero (before the first dose).
+- **Fixed parameters.** Values Table 3 attributes to the literature (Qb, V1,
+  V2, M0, Emax, E50) are marked `fixed()`. K and gamma ("This Work") and the
+  four regression coefficients are left unfixed.
+- **No variability.** The paper is deterministic and reports no IIV or
+  residual error. The model carries none.
+- **Euler solver.** The authors used an explicit Euler finite-difference
+  scheme with an unreported step size. rxode2 solves the same ODEs with an
+  adaptive solver, and the closed-form check above shows that solution is
+  exact.
+- **Literature check.** No erratum or correction notice for this article was
+  found on 2026-12-09.

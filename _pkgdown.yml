@@ -11060,6 +11060,8 @@ navbar:
         href: articles/Wang_2014_vatalanib.html
       - text: "Vatiquinone (Hu 2025)"
         href: articles/Hu_2025_vatiquinone.html
+      - text: "Vedolizumab (DAmbrosio 2024)"
+        href: articles/DAmbrosio_2024_vedolizumab.html
       - text: "Vedolizumab (Hanzel 2022)"
         href: articles/Hanzel_2022_vedolizumab.html
       - text: "Vedolizumab (Okamoto 2021)"
@@ -12180,6 +12182,7 @@ articles:
   - articles/DAgate_2020_bph_ipss_mbma
   - articles/DAgate_2021_bph_aurs_mbma
   - articles/DAgate_2024_aciclovir
+  - articles/DAmbrosio_2024_vedolizumab
   - articles/Dabour_2026_doxorubicin
   - articles/Dadkhah_2022_busulfan
   - articles/Dahan_2026_naloxone
