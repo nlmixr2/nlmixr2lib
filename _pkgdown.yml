@@ -5728,6 +5728,8 @@ navbar:
         href: articles/Ramachandran_2023_tuberculosis_eptb_pbpk.html
       - text: "Isoniazid pd (Cordes 2016)"
         href: articles/Cordes_2016_isoniazid.html
+      - text: "Isopaynantheine (Tanna 2022)"
+        href: articles/Tanna_2022_kratom.html
       - text: "Isoprenaline rat (vanSteeg 2007)"
         href: articles/vanSteeg_2007_atenolol_isoprenaline_rat.html
       - text: "Istradefylline dizziness (Knebel 2012)"
@@ -7192,6 +7194,10 @@ navbar:
         href: articles/An_2012_mitoxantrone_pbpk.html
       - text: "Mitoxantrone mouse pbpk (An 2012)"
         href: articles/An_2012_mitoxantrone_pbpk.html
+      - text: "Mitraciliatine (Tanna 2022)"
+        href: articles/Tanna_2022_kratom.html
+      - text: "Mitragynine (Tanna 2022)"
+        href: articles/Tanna_2022_kratom.html
       - text: "Mizoribine (Honda 2006)"
         href: articles/Honda_2006_mizoribine.html
       - text: "MkAsodnLiposome human pbpk (Bai 2021)"
@@ -8286,6 +8292,8 @@ navbar:
         href: articles/Li_2025_patritumabDeruxtecan_exposure_response.html
       - text: "PatritumabDeruxtecan teae grade3 (Li 2025)"
         href: articles/Li_2025_patritumabDeruxtecan_exposure_response.html
+      - text: "Paynantheine (Tanna 2022)"
+        href: articles/Tanna_2022_kratom.html
       - text: "Pazopanib (Bins 2019)"
         href: articles/Bins_2019_pazopanib.html
       - text: "Pazopanib (Ouerdani 2015)"
@@ -10244,6 +10252,10 @@ navbar:
         href: articles/Fukushima_2022_soybeanOilLipidEmulsion.html
       - text: "Sparsentan (Wada 2023)"
         href: articles/Wada_2023_sparsentan.html
+      - text: "Speciociliatine (Tanna 2022)"
+        href: articles/Tanna_2022_kratom.html
+      - text: "Speciogynine (Tanna 2022)"
+        href: articles/Tanna_2022_kratom.html
       - text: "Spectinamide 1599 mouse pbpk (Parmar 2023)"
         href: articles/Parmar_2023_spectinamides_pbpk.html
       - text: "Spectinamide 1599 rat pbpk (Parmar 2023)"
@@ -15538,8 +15550,7 @@ articles:
   - articles/Tang_2026_vixarelimab
   - articles/Tang_2026_zidovudine
   - articles/Tanigawara_2012_garenoxacin
-  - articles/Tanneau_2020_bedaquiline
-  - articles/Tannenbaum_2020_solifenacin
+  - articles/Tanna_2022_kratom
   - articles/Tanzawa_2022_fluconazole
   - articles/Tao_2025_meropenem
   - articles/Tao_2026_levofloxacin
