@@ -9654,6 +9654,8 @@ navbar:
         href: articles/Chen_2025_cotrimoxazole.html
       - text: "Sulfamethoxazole (Leegwater 2025)"
         href: articles/Leegwater_2025_cotrimoxazole.html
+      - text: "Sulfamethoxazole (Notario 2024)"
+        href: articles/Notario_2024_cotrimoxazole.html
       - text: "Sulfamethoxazole mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
       - text: "Sumatriptan (Lee 2015)"
@@ -10560,6 +10562,8 @@ navbar:
         href: articles/Chen_2025_cotrimoxazole.html
       - text: "Trimethoprim (Leegwater 2025)"
         href: articles/Leegwater_2025_cotrimoxazole.html
+      - text: "Trimethoprim (Notario 2024)"
+        href: articles/Notario_2024_cotrimoxazole.html
       - text: "Trimethoprim sulfonamides pig (Boulanger 2025)"
         href: articles/Boulanger_2025_trimethoprim_sulfonamides_pig.html
       - text: "Tripegfilgrastim (Lee 2023)"
