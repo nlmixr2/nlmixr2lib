@@ -5694,6 +5694,8 @@ navbar:
         href: articles/Osborne_2025_lidocaine.html
       - text: "Lidocaine dog (Choquette 2017)"
         href: articles/Choquette_2017_lidocaine_dog.html
+      - text: "Lidocaine horse (Knych 2023)"
+        href: articles/Knych_2023_lidocaine_horse.html
       - text: "Ligelizumab (Bienczak 2025)"
         href: articles/Bienczak_2025_ligelizumab.html
       - text: "Linagliptin (Retlich 2015)"
@@ -13097,6 +13099,7 @@ articles:
   - articles/Knibbe_2005_propofol
   - articles/Knibbe_2009_morphine
   - articles/Knights_2015_aripiprazole
+  - articles/Knych_2023_lidocaine_horse
   - articles/Kobuchi_2021_oxaliplatin_rat
   - articles/Kobuchi_2025_dapagliflozin
   - articles/Koele_2024_tb_bacterialload
