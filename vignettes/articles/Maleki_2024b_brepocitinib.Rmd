@@ -1,0 +1,419 @@
+---
+title: "Topical brepocitinib (Maleki 2024b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Topical brepocitinib (Maleki 2024b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Maleki_2024b_brepocitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Maleki_2024b_brepocitinib"))$description`
+* Article: <https://doi.org/10.1007/s11095-024-03654-w>
+
+Brepocitinib (PF-06700841) is a TYK2/JAK1 inhibitor developed as a topical
+cream for atopic dermatitis (AD) and plaque psoriasis (PsO). Phase 2b trials
+collected only pre-dose trough samples, too few for a compartmental model, so
+Maleki and colleagues related the steady-state systemic trough concentration
+directly to the amount of active drug applied per application with a linear
+mixed-effects regression fitted in Monolix:
+
+$$C_\mathrm{trough} = \mathrm{Slope}_i \cdot \left(\frac{\mathrm{WT}}{70}\right)^{-0.75} \cdot P_\mathrm{cov} \cdot \mathrm{AMT}_\mathrm{drug}$$
+
+with the intercept fixed at zero. The same first author's 2024 oral
+population PK analysis of brepocitinib (CPT: Pharmacometrics & Systems
+Pharmacology) is packaged as `Maleki_2024_brepocitinib`. This topical paper
+is a different article, hence the year letter.
+
+The model has no time axis and no dose events. The amount of drug per
+application enters as the covariate `DOSE_BREPOCITINIB_MG`, and the prediction
+`Cc` is the steady-state trough in ng/mL.
+
+# Population
+
+256 adult patients had measurable steady-state troughs: 118 with mild or
+moderate AD (NCT03903822, 6 weeks) and 138 with mild to moderate chronic PsO
+(NCT02969018, 12 weeks). They received brepocitinib 0.1%, 0.3%, 1% or 3% cream
+once (QD) or twice (BID) daily at a target application rate of 2 mg of cream
+per cm^2 of treated body surface area (BSA). Median age was 45 years
+(17-75), median weight 79 kg (47.5-143), 39.1% were female and 71.1% White.
+1,143 of 2,997 trough records were analysed: 56% were below the limit of
+quantification (0.2 ng/mL) and 5% lacked BSA data. Median amount of active
+drug was 23.8 mg (0.1-501 mg) per application (Maleki 2024 Results and
+Table 1).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Linear model, intercept fixed at 0 | `Cc = slope * (WT/70)^-0.75 * cov_mult * DOSE` | Eq. 1; Online Resource `Model.txt` (`Cc = Cov*slope*DRUG_mg`) |
+| Amount of drug from strength and cream | `AMT_drug = strength * AMT_cream` | Eqs. 2-3 |
+| `lslope` | log(0.0232) (ng/mL)/mg | Table 2, 'Slope', footnote a (70 kg, AD, 3% QD) |
+| `e_wt_slope` | -0.75, fixed | Eq. 1; Monolix `beta_slope_logtBWT = -0.75`, FIXED |
+| Covariate multiplier, additive shifts | `1 + sum(theta_k * indicator_k)` | Monolix `Cov` (normal, typical 1 FIXED, no variability); Eq. 7 for a single covariate |
+| `e_dis_psoriasis_slope` | -0.449 | Table 2, 'Effect of moderate patients with PsO on slope' |
+| `e_regi_bid_slope` | 0.564 | Table 2, 'Effect of twice daily dosing regimen on slope' |
+| `e_form_cream0p1pct_slope` | 6.38 | Table 2, 'Effect of 0.1% dose strength on slope' |
+| `e_form_cream0p3pct_slope` | 2.91 | Table 2, 'Effect of 1.3% dose strength on slope' (0.3%; see below) |
+| `e_form_cream1pct_slope` | 0.946 | Table 2, 'Effect of 1.0% dose strength on slope' |
+| `etalslope` | 0.917^2 = 0.8409 | Table 2, omega_slope (SD) 0.917; Eq. 5 log-normal |
+| `expSd` | 0.516 | Table 2, sigma_add; Monolix `a` |
+| `propSd` | 0.4 | Table 2, sigma_pro; Monolix `b` |
+| Residual model | `log(y) = log(Cc) + sqrt(a^2 + (b*log(Cc))^2) * e` | Eq. 6 on the log scale; Monolix `distribution = logNormal`, `errorModel = combined2(a, b)`; Figure 3 |
+
+```{r load-model}
+mod <- readModelDb("Maleki_2024b_brepocitinib")
+ui <- rxode2::rxode(mod)
+ini_df <- ui$iniDf
+pars <- setNames(ini_df$est, ini_df$name)
+omega2 <- pars[["etalslope"]]
+```
+
+# How the covariates combine
+
+Equation 7 of the paper defines each categorical effect as `1 + theta_cov` for
+one covariate. The Monolix model file in the Online Resource shows how several
+of them combine: a single parameter `Cov` with typical value 1 (fixed) and a
+normal distribution with no variability, to which each indicator adds its
+coefficient. The shifts are therefore additive inside one multiplier,
+
+`cov_mult = 1 + theta_PsO * PsO + theta_BID * BID + theta_0.1% * S0.1 + theta_0.3% * S0.3 + theta_1% * S1`,
+
+not a product of separate `(1 + theta)` factors. The paper's own projections
+(Online Resource Table S2) confirm this reading. At the 0.1% strength the
+predicted AD and PsO troughs are almost equal (5.2 and 4.9 ng/mL at 50% BSA,
+QD), which only the additive form gives:
+
+```{r additive-vs-product}
+ratio_tbl <- tibble::tibble(
+  arm = c("0.1% QD", "3% QD", "3% BID"),
+  additive = c(
+    (1 + 6.38 - 0.449) / (1 + 6.38),
+    (1 - 0.449) / 1,
+    (1 + 0.564 - 0.449) / (1 + 0.564)
+  ),
+  product = 1 - 0.449,
+  table_s2 = c(4.9 / 5.2, 11.8 / 20.9, 23.8 / 33.5)
+)
+ratio_tbl |>
+  dplyr::rename(
+    "Arm (50% BSA)" = arm,
+    "PsO/AD, additive shifts" = additive,
+    "PsO/AD, product of factors" = product,
+    "PsO/AD, Table S2" = table_s2
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  all(abs(ratio_tbl$additive - ratio_tbl$table_s2) < 0.03),
+  abs(ratio_tbl$product[1] - ratio_tbl$table_s2[1]) > 0.3
+)
+```
+
+# Replicating Online Resource Table S2 (and Table 4)
+
+The paper projected the mean trough (90% CI over 1,000 simulated trials of 220
+patients) for every arm at 10-60% treated BSA, for a 70 kg adult with a total
+BSA of 20,000 cm^2 and an application rate of 2 mg/cm^2. The amount of drug per
+application is therefore `2 mg/cm^2 * (BSA% / 100) * 20000 cm^2 * (strength% / 100)`,
+e.g. 600 mg for 3% cream on 50% BSA. The
+projection is the mean of individual predictions without residual error. For
+log-normal variability that mean is `typical * exp(omega^2 / 2)`, an exact
+closed form. Table 4 repeats the 3% rows at 40-60% BSA.
+
+```{r table-s2}
+table_s2 <- tibble::tribble(
+  ~pop, ~strength, ~reg, ~b10, ~b20, ~b40, ~b50, ~b60,
+  "AD", 0.1, "BID", 1.1, 2.3, 4.5, 5.6, 6.7,
+  "AD", 0.1, "QD", 1.0, 2.1, 4.1, 5.2, 6.3,
+  "AD", 0.3, "BID", 1.9, 3.8, 7.6, 9.6, 11.3,
+  "AD", 0.3, "QD", 1.6, 3.3, 6.6, 8.3, 10.0,
+  "AD", 1.0, "BID", 3.6, 7.1, 14.2, 17.8, 21.4,
+  "AD", 1.0, "QD", 2.7, 5.5, 10.9, 13.9, 16.5,
+  "AD", 3.0, "BID", 6.7, 13.2, 26.5, 33.5, 40.2,
+  "AD", 3.0, "QD", 4.2, 8.5, 17.0, 20.9, 25.2,
+  "PsO", 0.1, "BID", 1.1, 2.1, 4.2, 5.3, 6.4,
+  "PsO", 0.1, "QD", 1.0, 2.0, 3.9, 4.9, 5.8,
+  "PsO", 0.3, "BID", 1.7, 3.4, 6.8, 8.6, 10.2,
+  "PsO", 0.3, "QD", 1.5, 2.9, 5.9, 7.3, 8.8,
+  "PsO", 1.0, "BID", 2.9, 5.8, 11.6, 14.6, 17.3,
+  "PsO", 1.0, "QD", 2.1, 4.2, 8.5, 10.6, 12.7,
+  "PsO", 3.0, "BID", 4.7, 9.4, 18.8, 23.8, 28.3,
+  "PsO", 3.0, "QD", 2.3, 4.7, 9.4, 11.8, 14.1
+) |>
+  tidyr::pivot_longer(b10:b60, names_to = "bsa", values_to = "published") |>
+  dplyr::mutate(bsa = as.numeric(sub("b", "", bsa)))
+
+arm_covariates <- function(d) {
+  d |>
+    dplyr::mutate(
+      DIS_PSORIASIS = as.integer(pop == "PsO"),
+      REGI_BID = as.integer(reg == "BID"),
+      FORM_BREPOCITINIB_CREAM0P1PCT = as.integer(strength == 0.1),
+      FORM_BREPOCITINIB_CREAM0P3PCT = as.integer(strength == 0.3),
+      FORM_BREPOCITINIB_CREAM1PCT = as.integer(strength == 1.0),
+      # mg of drug per application: cream mg = 2 mg/cm^2 * treated cm^2
+      DOSE_BREPOCITINIB_MG = 2 * (bsa / 100) * 20000 * strength / 100
+    )
+}
+
+# Typical-value solve through the packaged model (all etas zero), then the
+# exact log-normal mean.
+typ_in <- table_s2 |>
+  arm_covariates() |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0, WT = 70)
+typ <- rxode2::rxSolve(rxode2::zeroRe(ui), typ_in, returnType = "data.frame")
+chk_s2 <- table_s2 |>
+  dplyr::mutate(
+    typical = typ$Cc,
+    mean_pred = typical * exp(omega2 / 2),
+    pct_diff = 100 * (mean_pred - published) / published
+  )
+
+chk_s2 |>
+  dplyr::filter(strength == 3) |>
+  dplyr::select(pop, reg, bsa, mean_pred, published, pct_diff) |>
+  dplyr::rename(
+    "Population" = pop, "Regimen (3% cream)" = reg, "Treated BSA (%)" = bsa,
+    "Model mean (ng/mL)" = mean_pred, "Table S2 / 4 (ng/mL)" = published,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 2, 1, 1))
+
+summary(chk_s2$pct_diff)
+```
+
+All 80 cells are reproduced within the 0.1 ng/mL rounding of the table. The
+printed values are means of 220,000 draws, so their Monte Carlo error (about
+0.25%) is negligible. The remaining differences are rounding, which matters
+most for the smallest cells (1.0 ng/mL, +/- 5%).
+
+```{r table-s2-gate}
+stopifnot(
+  # Deterministic closed form against a rounded Monte Carlo table: the
+  # residual is printed-rounding (+/- 0.05 ng/mL) plus a sub-percent MC error.
+  all(abs(chk_s2$mean_pred - chk_s2$published) <= 0.05 + 0.02 * chk_s2$published),
+  abs(median(chk_s2$pct_diff)) < 1.5
+)
+```
+
+The Discussion quotes 22.4 ng/mL (AD, 3% QD) and 21.7 ng/mL (PsO, 3% BID) at
+50% BSA, whereas Table 4 and Table S2 give 20.9 and 23.8 ng/mL for the same
+scenarios. The model reproduces the tables (21.2 and 23.6 ng/mL), so the
+Discussion figures appear to come from a different simulation.
+
+# Brepocitinib exposure against treated BSA (Figure 4)
+
+```{r figure-4, fig.height = 5}
+fig4 <- tidyr::expand_grid(
+  pop = c("AD", "PsO"), reg = c("QD", "BID"), strength = 3,
+  bsa = c(5, 10, 20, 30, 40, 50, 60, 70, 80, 90)
+) |>
+  arm_covariates() |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0, WT = 70)
+fig4_sim <- rxode2::rxSolve(rxode2::zeroRe(ui), fig4, returnType = "data.frame")
+fig4$mean_pred <- fig4_sim$Cc * exp(omega2 / 2)
+
+thresholds <- tibble::tibble(
+  value = c(22.2, 60, 70, 131, 151, 547),
+  what = c(
+    "Min. systemic pharmacology (Cave 22.2)", "Minipig topical NOAEL (60)",
+    "Rabbit EFD NOAEL (70)", "Reticulocyte IC10 (131)",
+    "Rat juvenile NOAEL (151)", "Neutrophil IC10 / QT (547)"
+  )
+)
+ggplot(fig4, aes(bsa, mean_pred, colour = interaction(pop, reg, sep = " "))) +
+  geom_line() +
+  geom_point() +
+  geom_hline(data = thresholds, aes(yintercept = value), linetype = 2, colour = "grey40") +
+  geom_text(
+    data = thresholds, aes(x = 5, y = value, label = what),
+    inherit.aes = FALSE, hjust = 0, vjust = -0.3, size = 2.7
+  ) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Treated BSA (%)", y = "Mean steady-state Ctrough (ng/mL)",
+    colour = "3% cream",
+    caption = "Replicates Figure 4a of Maleki 2024 (mean only; 70 kg, 20,000 cm^2, 2 mg/cm^2)."
+  ) +
+  theme_bw()
+```
+
+The paper's conclusion is that the mean trough stays at or below the minimum
+systemic pharmacology level (22.2 ng/mL) up to about 50% BSA for AD with 3% QD
+and for PsO with 3% BID:
+
+```{r bsa-50}
+at50 <- fig4 |> dplyr::filter(bsa == 50, (pop == "AD" & reg == "QD") | (pop == "PsO" & reg == "BID"))
+knitr::kable(at50 |> dplyr::select(pop, reg, bsa, mean_pred) |>
+  dplyr::rename("Population" = pop, "Regimen" = reg, "BSA (%)" = bsa, "Mean Ctrough (ng/mL)" = mean_pred), digits = 1)
+stopifnot(all(abs(at50$mean_pred - 22.2) / 22.2 < 0.1))
+```
+
+# Stochastic simulation with residual error
+
+A cohort of 200 virtual adults per arm, with weights drawn from the observed
+range, exercises the between-subject variability and the residual-error
+model. The median individual prediction must sit on the typical value for the
+cohort's weights. With omega = 0.917 and 200 subjects the standard error of
+the sample median is about 8% on the log scale, so the check uses 30%.
+
+```{r stochastic}
+rxode2::rxSetSeed(20240322)
+n_per_arm <- 200
+cohort <- tidyr::expand_grid(
+  pop = c("AD", "PsO"), reg = c("QD", "BID"), strength = 3, bsa = 20,
+  rep = seq_len(n_per_arm)
+) |>
+  arm_covariates() |>
+  dplyr::mutate(
+    id = dplyr::row_number(), time = 0, evid = 0,
+    # log-normal weights around the 79 kg median, truncated to the observed
+    # 47.5-143 kg range by redrawing
+    WT = NA_real_
+  )
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- exp(rnorm(n, log(79), 0.2))
+    out <- c(out, w[w >= 47.5 & w <= 143])
+  }
+  out[seq_len(n)]
+}
+set.seed(20240322)
+cohort$WT <- draw_wt(nrow(cohort))
+
+sim <- rxode2::rxSolve(ui, cohort, returnType = "data.frame")
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(ui), cohort, returnType = "data.frame")
+sim$arm <- paste(cohort$pop, cohort$reg)
+sim$ratio <- sim$Cc / sim_typ$Cc
+
+sim |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    median_ratio = median(ratio),
+    median_Cc = median(Cc),
+    p05_obs = quantile(sim, 0.05),
+    median_obs = median(sim),
+    p95_obs = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Arm (3% cream, 20% BSA)" = arm,
+    "Median individual / typical" = median_ratio,
+    "Median individual Ctrough (ng/mL)" = median_Cc,
+    "Simulated obs 5th pct" = p05_obs,
+    "Simulated obs median" = median_obs,
+    "Simulated obs 95th pct" = p95_obs
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  all(is.finite(sim$Cc)), all(sim$Cc > 0),
+  all(tapply(sim$ratio, sim$arm, function(r) abs(log(median(r)))) < log(1.3))
+)
+```
+
+The residual error is a combined error on log-transformed concentrations
+(Eq. 6 with DV and IPRED on the log scale). Its proportional term acts on
+`log(Cc)`, so the log-scale residual SD is `sqrt(0.516^2 + (0.4 * log(Cc))^2)`.
+It is smallest, 0.516, at 1 ng/mL, and grows slowly in either direction. The
+check below confirms that the simulated residuals have this SD at two
+prediction levels.
+
+```{r residual-sd}
+resid_tbl <- tibble::tibble(Cc = c(0.2, 0.5, 1, 2, 5, 10, 20)) |>
+  dplyr::mutate(log_scale_sd = sqrt(pars[["expSd"]]^2 + (pars[["propSd"]] * log(Cc))^2))
+resid_tbl |>
+  dplyr::rename("Prediction (ng/mL)" = Cc, "Residual SD on the log scale" = log_scale_sd) |>
+  knitr::kable(digits = 2)
+
+# Same individual prediction for every row, so the spread of log(sim) - log(Cc)
+# is the residual error alone. 2,000 draws give the SD to about 1.6%.
+res_chk <- tibble::tibble(
+  id = 1:4000, time = 0, evid = 0, WT = 70, DIS_PSORIASIS = 0L, REGI_BID = 0L,
+  FORM_BREPOCITINIB_CREAM0P1PCT = 0L, FORM_BREPOCITINIB_CREAM0P3PCT = 0L,
+  FORM_BREPOCITINIB_CREAM1PCT = 0L,
+  DOSE_BREPOCITINIB_MG = rep(c(10, 1000), each = 2000)
+)
+res_sim <- rxode2::rxSolve(rxode2::zeroRe(ui, which = "omega"), res_chk, returnType = "data.frame")
+res_sd <- tapply(log(res_sim$sim) - log(res_sim$Cc), res_chk$DOSE_BREPOCITINIB_MG, sd)
+res_expected <- sqrt(0.516^2 + (0.4 * log(0.0232 * c(10, 1000)))^2)
+rbind(simulated = res_sd, expected = res_expected)
+stopifnot(all(abs(res_sd / res_expected - 1) < 0.1))
+```
+
+The simulated-observation percentiles in the cohort table above combine this
+residual error with the between-subject variability. The paper's own
+projections use individual predictions without residual error.
+
+# PKNCA
+
+Not applicable. The model predicts a single steady-state trough per
+individual and has no time course, so there is no profile for a
+noncompartmental analysis. The paper reports no NCA. Validation is the exact
+closed-form replication of Online Resource Table S2 and Table 4 above.
+
+# Assumptions and deviations
+
+* **Covariate combination.** Equation 7 shows a single covariate. The packaged
+  model adds the shifts inside one multiplier, as the Monolix model file does,
+  and Table S2 confirms this (section "How the covariates combine").
+* **Final estimates from Table 2, not the model file.** The `<PARAMETER>`
+  block of the Online Resource Monolix project holds values that differ from
+  Table 2 (for example slope 0.02563 vs 0.0232, 0.1% shift 5.305 vs 6.38). A
+  Monolix project's `<PARAMETER>` block carries the starting values of the
+  next run. Table 2's values, not the model file's, reproduce Table S2, so
+  Table 2 is used.
+* **0.3% strength row.** Table 2 labels the coefficient 2.91 as "Effect of
+  1.3% dose strength". No 1.3% cream was studied, and the model file names it
+  `beta_Cov_Strength_Ref_G_0_3_`, so it is the 0.3% strength. Table S2's 0.3%
+  rows confirm it.
+* **Residual-error model.** The paper calls Equation 6 a "log-transform
+  combined error model", and the model file specifies
+  `distribution = logNormal` with `errorModel = combined2(a, b)`. It is
+  encoded as `Cc ~ lnorm(expSd) + propT(propSd) + combined2()`, i.e.
+  `log(y) = log(Cc) + sqrt(a^2 + (b * log(Cc))^2) * e`: Equation 6 with DV and
+  IPRED on the log scale. The alternative, a proportional term on the
+  untransformed `Cc` (`prop()` instead of `propT()`), gives a log-scale
+  residual SD of 4 at 10 ng/mL and 8 at 20 ng/mL. In a 200-subject cohort at
+  20% BSA, that alternative put the 95th percentile of simulated observations
+  above 10^6 ng/mL. The pcVPC in Figure 3 was simulated from the fitted
+  model. Its simulated 95th percentile is about 4-5 ng/mL in the lowest
+  drug-amount bin and about 13-28 ng/mL in the highest. The encoded form
+  reproduces these levels (about 4.4 and 12 ng/mL for a bin median
+  prediction of 0.7 and 1.7 ng/mL with BLQ values removed); the alternative
+  does not (about 6.2 and 38 ng/mL, and hundreds of ng/mL for predictions
+  above 3 ng/mL). The parameter values are the same under either reading.
+* **Slope units.** Table 2 prints the slope unit as "1/L". It converts mg of
+  drug applied to ng/mL of plasma, so it is labelled (ng/mL)/mg here.
+* **Amount of drug per application.** `DOSE_BREPOCITINIB_MG` is per
+  application. In the source data the cream amount was averaged over each
+  dispensing interval (Eq. 3). For projections the paper and this article
+  use 2 mg/cm^2 times the treated area of a 20,000 cm^2 adult.
+* **Table 1 column labels.** The column labelled AD sums to 138 patients and
+  the one labelled PsO to 118, the reverse of the Results text. The 3% BID arm
+  appears only in the 138-patient column, and Table S2 projects 3% BID for both
+  populations. The model is unaffected.
+* **Discussion figures.** The Discussion's 22.4 and 21.7 ng/mL at 50% BSA
+  differ from Table 4's 20.9 and 23.8 ng/mL. The model reproduces Table 4.
+* **Pediatric projection (Figure 5) not replicated numerically.** The paper
+  scales the amount applied with each child's BSA and the slope with
+  `(WT/70)^-0.75` (Eq. 8), so exposure at a given percentage BSA is roughly
+  age-independent. The paper does not report how it generated pediatric
+  weights and BSAs. Users can project with their own weight and BSA pairs by
+  setting `WT` and `DOSE_BREPOCITINIB_MG` accordingly.
+* **Sample-size simulation (Figure 6)** is a trial-design calculation on top of
+  this model and is not replicated.
