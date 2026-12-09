@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Onyamboko 2020 artemether + DHA and lumefantrine + desbutyl-lumefantrine ([doi:10.1128/AAC.01140-19](https://doi.org/10.1128/AAC.01140-19)) -- pregnant (2nd/3rd trimester) and nonpregnant Congolese women with uncomplicated falciparum malaria.
+- Add Guan 2020 oxitriptan (5-HTP) challenge test with serum and salivary cortisol ([doi:10.1002/prp2.574](https://doi.org/10.1002/prp2.574)) -- healthy adult men.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

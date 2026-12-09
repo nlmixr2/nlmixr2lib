@@ -814,7 +814,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** Log-scale peak-time (acrophase) parameter for circadian-IDR templates (time of day at which the rhythm peaks).
 - **Source aliases:**
   - `ltz` -- legacy name for the same circadian peak-time parameter.
-- **Example models:** circadian indirect-response templates.
+- **Example models:** circadian indirect-response templates; `Guan_2020_oxitriptan.R` (`ltacro = fixed(log(11.5))`, the clock hour on which both the 8-h cosine and the linear daytime trend of the serum-cortisol baseline are centred, with log-normal IIV `etaltacro`).
 - **Notes:** Replaces the legacy `ltz` form. Semantically distinct from a lag-time even though both denote a time-shift parameter (maintainers' clarification, 2026-05-28).
 
 ### lclin (**canonical log-transformed plasma-to-tissue influx clearance**)
@@ -2532,6 +2532,22 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Bienert_2010_heartRate.R` (founding example; `rbase_circ_famp = 0.048`), `Bienert_2010_bodyTemperature.R` (`rbase_circ_famp = 0.00326`).
 - **Notes:** The single-harmonic member, on a baseline level, of the `<param>_circ_famp` family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the `cl_circ_famp_day` entry names the biomarker-baseline generalisation. Linear because the amplitude is a signed fraction estimated on the natural scale. Distinct from `lamp`, which carries an ABSOLUTE amplitude in the state's own units.
 
+### e0_circ_famp (**canonical fractional amplitude of a cosine rhythm on a non-turnover PD baseline**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless signed fractional amplitude of a single-harmonic cosine rhythm that multiplies an algebraic (non-turnover) PD baseline `e0`: `bsl = e0 * (1 + e0_circ_famp * cos(2 * pi * (TCLOCK - tacro) / P))`, where the period `P` is a structural constant chosen by the source paper. Pairs with the acrophase `ltacro` / `tacro` and the baseline `le0` / `e0`.
+- **Source aliases:**
+  - `AMP` -- Guan 2020 Equations 5 and 8 ('Amplitude' in Table 2).
+- **Example models:** `Guan_2020_oxitriptan.R` (founding example; `e0_circ_famp = -0.23` on the serum-cortisol baseline with an 8-h period; the negative sign puts the cosine trough at `tacro`; the eta is multiplicative, `famp <- e0_circ_famp * exp(etae0_circ_famp)`, as the source's Equation 3 applies to every parameter).
+- **Notes:** The `e0` member of the `<param>_circ_famp` family of [[cl_circ_famp_day]], [[kin_circ_famp1]] and [[rbase_circ_famp]]. Use `rbase_circ_famp` when the rhythm sits on the steady-state level `rbase` of a turnover model, and `e0_circ_famp` when it sits on an algebraic baseline `e0` (see `le0`). Linear, never log-transformed, because the amplitude is signed.
+
+### lslope_e0_time, slope_e0_time (**canonical absolute linear time trend of a PD baseline**)
+- **Type:** paper-named-param
+- **Role:** Absolute rate (baseline units per unit time) of a linear trend in an algebraic PD baseline over clock time, `bsl = (e0 - slope_e0_time * (TCLOCK - tacro)) * (<rhythm factor>)`. In the founding model it describes the gradual decline of serum cortisol over the day. Inside `model()` the bare name is `slope_e0_time`. `lslope_e0_time` is used in `ini()` when the source estimates a positive rate with log-normal IIV, and the sign of the trend then sits in the equation.
+- **Source aliases:**
+  - `Trend` -- Guan 2020 Equation 8 and Table 2 ('Trend (ng/mL.h)').
+- **Example models:** `Guan_2020_oxitriptan.R` (founding example; `lslope_e0_time = log(4.16)` ng/mL/h, subtracted from the cortisol baseline `e0` and centred on `tacro`, so the trend also scales the 8-h cosine).
+- **Notes:** The slope token comes first, so that the name is not read as a member of the `cl_time_slope` family, which is a FRACTIONAL (1/time) linear-in-time change on a bare scale. Here the slope is ABSOLUTE, in the units of the baseline per hour. It is not meant to be extrapolated beyond the sampled clock-time window: a linear trend on a circadian quantity drifts without bound. The maintainers ratified the name on 2026-12-07 with the Guan 2020 extraction.
+
 ### kd (**canonical mechanistic dissociation / dissociation-like rate**)
 - **Type:** paper-named-param
 - **Role:** Dissociation rate constant or paper-mechanistic "kd" parameter (paper-specific meaning). Also covers the **equilibrium** dissociation constant of a drug for its receptor, which has concentration units rather than 1/time; the log-transformed `lkd` form carries the `ini()` typical value where the source reports an exponential IIV. The two senses share the symbol in the literature, so the `label()` must state the units.
@@ -2675,7 +2691,8 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Log of the steepness `k` (per unit of the driving exposure) of a four-parameter LOGISTIC sigmoid in an exposure metric `x`, `response = e0 + emax / (1 + exp(-exp(lslope) * (x - auc50)))`. Inside `model()` the bare name is `slope = exp(lslope)`. Units are the reciprocal of the exposure's units. Paired with `e0` (the low-exposure asymptote), a signed `emax` (the increment to the high-exposure asymptote) and `lauc50` / `lec50` (the midpoint), each suffixed by the output when one model carries several curves: `lslope_<output>`, `e0_<output>`, `emax_<output>`, `lauc50_<output>`.
 - **Source aliases:**
   - `log_slope` -- Watson 2019 supplement Stan code (`exp(log_slope)*(dose-ed50)`); `k` in Watson 2019 Methods Eq. 1, "explored in log space to improve convergence".
-- **Example models:** `Watson_2019_fexinidazole.R` (founding example; eleven `lslope_<output>` values between about -6.1 and -3.0, i.e. steepness 0.002-0.05 per ln(nmol/L)*day of cumulative fexinidazole sulfone AUlogC).
+- **Example models:** `Watson_2019_fexinidazole.R` (founding example; eleven `lslope_<output>` values between about -6.1 and -3.0, i.e. steepness 0.002-0.05 per ln(nmol/L)*day of cumulative fexinidazole sulfone AUlogC); `Guan_2020_oxitriptan.R` (`lslope = log(0.072)`, the slope S0 of a single LINEAR direct effect of the 5-HTP concentration on serum cortisol, `cortisol <- bsl + slope * Cc`, both in ng/mL, with log-normal IIV `etalslope`).
+- **Linear-slope reading:** the bare name also covers the single linear drug-effect slope of a model with no placebo-slope partner, as the `slope_placebo, slope_drug` entry prescribes (`E = e0 + slope * C`). The model equation tells the two readings apart: `slope` multiplies the exposure directly in the linear form and sits inside `exp()` in the logistic one. The maintainers ratified the linear reading on 2026-12-07 with the Guan 2020 extraction.
 - **Notes:** The logistic form is linear in `x` inside the exponential, which is NOT the Hill sigmoid `x^hill / (x^hill + x50^hill)` -- use `hill` / `lhill` for that. The two give different curves for the same midpoint and must not be converted by renaming. The bare `lslope` family was earlier declined (see the `lsstim_<driver>_<target>` entry) as a name for an indirect-response coefficient because the register also uses `slope` for linear concentration-response lines (`lslope0` / `lslope_inf` in `Liesenfeld_2006_dabigatran_ECT.R`) and drug-specific linear kill / effect slopes (`lslope_<drug>`, e.g. `lslope_carboplatin`, `lslope_amphotericinb`); the maintainers ratified it here (2026-11-25) because it is the source's own parameter. The suffix disambiguates: a drug suffix marks a linear drug-effect slope, an OUTPUT suffix (`lslope_nadir_neutrophil_count`) marks this logistic steepness. Note that `e0` is the asymptote as `x -> -Inf`, not the value at zero exposure, though the two coincide whenever `exp(lslope) * auc50` is large (above about 5).
 
 ### tvec50 (**canonical time-zero value of a time-varying EC50**)
@@ -2795,7 +2812,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Log-transformed baseline (drug-free) value of a PD response, e.g., baseline T4/T1 twitch ratio in neuromuscular blockade PK-PD models (`E0 = exp(le0)`). Distinct from `lrbase`, which is the log-transformed steady-state baseline for indirect-response / turnover models with explicit `kin` / `kout`. Use `le0` when the source paper reports a non-turnover PD baseline (a typical T4/T1 ratio, a typical pre-treatment biomarker level) that enters the sigmoid Emax expression as an additive baseline plus the maximum-effect-bounded modulation. Inside `model` the bare name is `e0`.
 - **Source aliases:**
   - `lE0`, `lTOF0` -- equivalent paper notation.
-- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (`le0 = log(104)` for typical baseline T4/T1 x 100; Emax of the sigmoid is forced equal to E0 so the per-subject baseline shape of the readout is preserved).
+- **Example models:** `Guan_2020_oxitriptan.R` (`le0 = log(88.6)` ng/mL, the serum-cortisol level of a non-turnover algebraic circadian baseline, with IIV and inter-occasion variability `etaiov_le0_<occ>`), `Kleijn_2011_sugammadex_rocuronium.R` (`le0 = log(104)` for typical baseline T4/T1 x 100; Emax of the sigmoid is forced equal to E0 so the per-subject baseline shape of the readout is preserved).
 - **Notes:** Distinct from `lrbase` (turnover-state steady-state baseline). When `Emax = E0` is forced in the sigmoid (the standard NMB parameterisation), the readout decreases monotonically from `E0` toward 0 as the effect-compartment concentration rises.
 
 ### e0 (**canonical bare PD baseline parameter**)
@@ -3789,6 +3806,22 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `POW` -- Cojutti 2026 Table 1 ('power term') and the ESM Monolix code.
 - **Example models:** `Cojutti_2026_fosfomycin.R` (founding example -- `lpow_prostate = log(1.57)`, omega 0.095 log-scale SD; the power link was selected over the proportional and saturable links in ESM Table S1).
 - **Notes:** Pairs one-to-one with `lrprostate`; neither is interpretable without the other. Not named `hill_prostate`, for the same reason `pow_elf` is not `hill_elf`: there is no half-saturation term and no plateau.
+
+### lrsaliva, rsaliva (**canonical scale factor of a serum-to-saliva power link**)
+- **Type:** paper-named-param
+- **Role:** Scale factor of a direct (instantaneous) power-function link from a serum concentration to the salivary concentration, `Csaliva <- rsaliva * C^pow_saliva`. It equals the salivary concentration at a serum concentration of 1 unit, so it carries the units `(saliva concentration) / (serum concentration)^pow_saliva`, and the label must say which. Inside `model()` the bare name is `rsaliva`. `lrsaliva` is used in `ini()` because the factor is strictly positive and its IIV log-normal. The saliva member of the `r<matrix>` destination-ratio family (`relf`, `rprostate`), spelled the same way.
+- **Source aliases:**
+  - `beta` -- Guan 2020 Equation 7 and Table 2.
+- **Example models:** `Guan_2020_oxitriptan.R` (founding example; `lrsaliva = log(1.01)`, salivary cortisol in nmol/L from FREE serum cortisol in ng/mL, paired with `lpow_saliva`).
+- **Notes:** The driver need not be the total plasma concentration of a dosed drug. In the founding model it is the endogenous unbound concentration `Cfree_cortisol`, which the source found a better predictor than total cortisol, so the label and the model equation name the driver. Distinct from `fsaliva` / `lfsaliva`, a unitless constant saliva:plasma ratio for a proportional link; with `pow_saliva = 1` and matching units the two coincide. Ratified by the maintainers on 2026-12-07 with the Guan 2020 extraction.
+
+### lpow_saliva, pow_saliva (**canonical exponent of a serum-to-saliva power link**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless exponent of the power-function serum-to-saliva link `Csaliva <- rsaliva * C^pow_saliva`. `pow_saliva = 1` reduces the link to the proportional form; `pow_saliva > 1` makes the saliva-to-serum ratio rise with concentration. Inside `model()` the bare name is `pow_saliva`. `lpow_saliva` is used in `ini()` because the exponent is strictly positive. The saliva member of the `pow_<destination>` family founded by `pow_elf`.
+- **Source aliases:**
+  - `gamma` -- Guan 2020 Equation 7 and Table 2.
+- **Example models:** `Guan_2020_oxitriptan.R` (founding example; `lpow_saliva = log(1.10)`, no IIV).
+- **Notes:** Pairs one-to-one with `lrsaliva`; neither can be read without the other, because the units of `rsaliva` depend on the exponent. Ratified by the maintainers on 2026-12-07 with the Guan 2020 extraction.
 
 ### lpow_lung, pow_lung (**canonical power exponent of plasma concentration in a plasma-to-lung exchange**)
 - **Type:** paper-named-param
