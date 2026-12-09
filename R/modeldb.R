@@ -948,9 +948,10 @@ addFileToModelDb <- function(dir, file, modeldb) {
     checkerHash = .modeldbFileHashes(
       file.path(packageDirectory, c("R/checkModelConventions.R", "R/conventions.R"))
     ),
-    registerHash = .modeldbFileHashes(
-      .collateGlob(file.path(packageDirectory, "inst/references/*.md"))
-    )
+    registerHash = .modeldbFileHashes(c(
+      .collateGlob(file.path(packageDirectory, "inst/references/*.md")),
+      file.path(packageDirectory, "inst/references/unregistered-parameter-names.txt")
+    ))
   )
 }
 

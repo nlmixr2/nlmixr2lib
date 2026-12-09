@@ -3841,4 +3841,146 @@ test_that("a residual error with an unregistered level is reported", {
   res <- suppressWarnings(checkModelConventions(wrongOutput, verbose = FALSE))
   expect_equal(res$name[res$category == "parameter_naming"], "propSd_m1_iv")
 })
+
+# ---- Parameter registration ---------------------------------------------------
+
+# Every ini() fixed effect must be registered in parameter-names.md, by name or
+# by a registered stem. Names that shipped before the rule are listed in
+# unregistered-parameter-names.txt and reported at info severity; anything else
+# is an error, so a new stem cannot reach the library unregistered.
+.registrationFixture <- function(extra) {
+  f <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1;   label("Clearance (CL, L/day)")
+      lvc <- 1;   label("Central volume (Vc, L)")
+      EXTRA <- 0.5; label("Extra parameter under test (unitless)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * exp(EXTRA - EXTRA)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  body(f) <- do.call(substitute, list(body(f), list(EXTRA = as.name(extra))))
+  f
+}
+
+.registrationIssues <- function(extra) {
+  res <- suppressWarnings(checkModelConventions(.registrationFixture(extra), verbose = FALSE))
+  res[res$category == "unregistered_parameter", , drop = FALSE]
+}
+
+test_that("registered names and members of registered families pass the registration check", {
+  # An exact name, a family member of each kind, a placeholder-heading member,
+  # a covariate effect and a stratum-suffixed name.
+  for (nm in c(
+    "lkkill",
+    "lkkill_docetaxel",
+    "lhaz_base_os",
+    "llam_haz",
+    "lk0",
+    "lrbase_vegf",
+    "lauc50_pbtk",
+    "rpg0_os",
+    "lclin_liver",
+    "e_wt_cl",
+    "lcl_female"
+  )) {
+    expect_equal(nrow(.registrationIssues(nm)), 0L, info = nm)
+  }
+})
+
+test_that("an unregistered name that is not grandfathered is an error", {
+  hit <- .registrationIssues("lzqx_rate")
+  expect_equal(hit$name, "lzqx_rate")
+  expect_equal(hit$severity, "error")
+  expect_match(hit$suggestion, "parameter-names.md", fixed = TRUE)
+})
+
+test_that("a deprecated legacy stem is an error once no model uses it", {
+  # `lbl` was migrated to `lrbase`; nothing grandfathers it any more.
+  expect_false("lbl" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  hit <- .registrationIssues("lbl")
+  expect_equal(hit$severity, "error")
+})
+
+test_that("a grandfathered unregistered name is reported at info severity", {
+  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
+  nm <- known[grepl("^l[a-z]+$", known)][[1L]]
+  hit <- .registrationIssues(nm)
+  expect_equal(hit$name, nm)
+  expect_equal(hit$severity, "info")
+})
+
+test_that("an unregistered name that is a source alias names the canonical", {
+  # `K0C` is the source alias of `lk0`; `lK0C` is its log form.
+  hit <- .registrationIssues("lK0C")
+  expect_equal(hit$severity, "error")
+  expect_match(hit$message, "'lk0'", fixed = TRUE)
+})
+
+test_that("thetas rxode2 generates for a likelihood are not checked for registration", {
+  # A `~ binom()` endpoint adds a theta named `rx.<endpoint>.binom` to iniDf.
+  res <- suppressWarnings(checkModelConventions("Riggs_2012_albinterferon_svr_gt1", verbose = FALSE))
+  hit <- res[res$category == "unregistered_parameter", , drop = FALSE]
+  expect_false(any(startsWith(hit$name, "rx.")))
+  expect_false(any(hit$severity == "error"))
+})
+
+test_that("placeholder headings register exactly the members they admit", {
+  pat <- nlmixr2lib:::.parameterPlaceholderPattern
+  expect_true(grepl(pat("rpg0_<sub>"), "rpg0_os"))
+  expect_false(grepl(pat("rpg0_<sub>"), "rpg0"))
+  expect_true(grepl(pat("kpu<n>"), "kpu12"))
+  expect_false(grepl(pat("kpu<n>"), "kpux"))
+  expect_true(grepl(pat("lk_<organ>_central"), "lk_liver_central"))
+  expect_false(grepl(pat("lk_<organ>_central"), "lk_central"))
+  # A placeholder glued to letters would admit nearly anything; it registers nothing.
+  expect_identical(pat("f<analyte>"), NA_character_)
+  expect_identical(pat("fdar0 ... fdar8"), NA_character_)
+  expect_identical(pat("lcl"), NA_character_)
+})
+
+test_that("unregistered-parameter-names.txt is sorted, unique and lists no registered name", {
+  known <- nlmixr2lib:::.loadUnregisteredParameterNames(force = TRUE)
+  expect_gt(length(known), 0L)
+  expect_identical(known, sort(unique(known), method = "radix"))
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  stems <- nlmixr2lib:::.registeredParameterStems()
+  registered <- known[vapply(known, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
+  # A name registered since it was listed must leave the list.
+  expect_identical(registered, character(0))
+})
+
+test_that("unregistered-parameter-names.txt matches the unregistered names the model files use", {
+  # Reads every model file, so it stays out of CRAN runs.
+  skip_on_cran()
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  stems <- nlmixr2lib:::.registeredParameterStems()
+  onDisk <- nlmixr2lib:::.iniAssignedNamesOnDisk(root)
+  used <- unique(onDisk$name)
+  unregistered <- used[!vapply(used, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
+  unregistered <- setdiff(unregistered, names(conv$renamedParameters))
+  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
+  # New in a model and unregistered: register the stem, do not list the name.
+  newNames <- sort(setdiff(unregistered, known))
+  expect_identical(
+    newNames,
+    character(0),
+    info = paste(
+      "Unregistered:",
+      paste(unique(onDisk$model[onDisk$name %in% newNames]), collapse = ", ")
+    )
+  )
+  # Listed but no longer used anywhere: delete the line.
+  expect_identical(sort(setdiff(known, used)), character(0))
+})
 # nolint end

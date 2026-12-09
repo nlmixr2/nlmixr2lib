@@ -1629,6 +1629,156 @@
   NULL
 }
 
+# Registered parameter stems --------------------------------------------------
+#
+# A fixed-effect name is registered when it, or a leading run of its
+# `_`-separated tokens (its stem), is a canonical name in parameter-names.md.
+# The stem rule is what lets a family entry cover its members: `lkkill`
+# registers `lkkill_docetaxel`, `lrbase` registers `lrbase_vegf`. A heading
+# written with a placeholder (`rpg0_<sub>`, `lclin_<tissue>`, `kpu<n>`)
+# registers the members the placeholder admits.
+
+# Regex for one heading token with a `<placeholder>`, or NA when the token
+# cannot be read as one. `<n>` and `<k>` stand for an index; any other
+# placeholder must follow `_` and stands for one or more name tokens. A
+# placeholder glued to letters (`f<analyte>`) would admit almost any name
+# starting with those letters, so it registers nothing.
+.parameterPlaceholderPattern <- function(token) {
+  if (!grepl("<[A-Za-z]+>", token) || grepl("[^A-Za-z0-9_<>]", token)) {
+    return(NA_character_)
+  }
+  parts <- regmatches(token, gregexpr("<[A-Za-z]+>|[^<>]+", token))[[1]]
+  out <- character(length(parts))
+  for (i in seq_along(parts)) {
+    p <- parts[[i]]
+    if (!startsWith(p, "<")) {
+      out[[i]] <- p
+    } else if (p %in% c("<n>", "<k>")) {
+      out[[i]] <- "[0-9]+"
+    } else if (i > 1L && endsWith(parts[[i - 1L]], "_")) {
+      out[[i]] <- "[A-Za-z0-9]+(_[A-Za-z0-9]+)*"
+    } else {
+      return(NA_character_)
+    }
+  }
+  paste0("^", paste(out, collapse = ""), "$")
+}
+
+# Placeholder headings of parameter-names.md as regexes. Read from the
+# headings directly because .parseTypedNamesMd() keeps only plain identifiers.
+.parameterPlaceholderPatterns <- function(path = .parameterNamesPath()) {
+  heads <- grep("^### ", readLines(path, warn = FALSE), value = TRUE)
+  heads <- sub("\\s*\\(\\*\\*.*\\*\\*\\)\\s*$", "", sub("^###\\s+", "", heads))
+  toks <- trimws(unlist(strsplit(heads, ",", fixed = TRUE)))
+  pats <- vapply(toks, .parameterPlaceholderPattern, character(1), USE.NAMES = FALSE)
+  unique(pats[!is.na(pats)])
+}
+
+# Everything the registration rule matches against, built once per session.
+.registeredParameterStems <- function(force = FALSE) {
+  if (!force && !is.null(.covariateRegisterCache$parameterStems)) {
+    return(.covariateRegisterCache$parameterStems)
+  }
+  entries <- .loadCanonicalParameters(force = force)
+  types <- c("log-transformed-pk", "bare-pk", "paper-named-param")
+  keep <- Filter(function(e) e$type %in% types, entries)
+  aliases <- character()
+  for (e in keep) {
+    aliases[e$aliases] <- e$name
+  }
+  out <- list(
+    names = unique(c(vapply(keep, `[[`, character(1), "name"), .nlmixr2libConventionsStatic$residualError)),
+    pattern = paste0("(", .parameterPlaceholderPatterns(), ")", collapse = "|"),
+    aliases = aliases
+  )
+  .covariateRegisterCache$parameterStems <- out
+  out
+}
+
+# TRUE when `stem` is itself a registered name: listed, admitted by a
+# placeholder heading, or the `l` / `logit` / `probit` transform of either.
+.isRegisteredStem <- function(stem, stems, conv) {
+  if (stem %in% stems$names || grepl(stems$pattern, stem, perl = TRUE)) {
+    return(TRUE)
+  }
+  for (p in conv$transformPrefixes) {
+    if (startsWith(stem, p) && nchar(stem) > nchar(p)) {
+      rest <- substring(stem, nchar(p) + 1L)
+      if (rest %in% stems$names || grepl(stems$pattern, rest, perl = TRUE)) {
+        return(TRUE)
+      }
+    }
+  }
+  FALSE
+}
+
+# TRUE when a fixed-effect name is covered by parameter-names.md: a registered
+# name, a member of a registered family (its stem is registered), or a
+# covariate effect `e_<cov>_<param>`.
+.isRegisteredParameterName <- function(name, conv, stems = .registeredParameterStems()) {
+  if (.isRegisteredStem(name, stems, conv)) {
+    return(TRUE)
+  }
+  if (startsWith(name, "e_") && grepl(conv$covEffectPattern, name)) {
+    return(TRUE)
+  }
+  # Stratum-suffixed (`lcl_female`) and metabolite-suffixed (`lcl_m1`) names
+  # need no parser of their own here: their stem is registered.
+  toks <- strsplit(name, "_", fixed = TRUE)[[1]]
+  if (length(toks) < 2L || any(!nzchar(toks))) {
+    return(FALSE)
+  }
+  for (k in seq_len(length(toks) - 1L)) {
+    if (.isRegisteredStem(paste(toks[seq_len(k)], collapse = "_"), stems, conv)) {
+      return(TRUE)
+    }
+  }
+  FALSE
+}
+
+# Canonical name whose source aliases include `name` or its untransformed
+# form (`lbl` -> `BL` -> `lrbase`), case-insensitively; NA when none does.
+.parameterAliasCanonical <- function(name, conv, stems = .registeredParameterStems()) {
+  cand <- name
+  for (p in conv$transformPrefixes) {
+    if (startsWith(name, p) && nchar(name) > nchar(p)) cand <- c(cand, substring(name, nchar(p) + 1L))
+  }
+  hit <- match(tolower(cand), tolower(names(stems$aliases)))
+  hit <- hit[!is.na(hit)]
+  if (!length(hit)) {
+    return(NA_character_)
+  }
+  unname(stems$aliases[[hit[[1L]]]])
+}
+
+.unregisteredParameterNamesPath <- function() {
+  p <- system.file("references", "unregistered-parameter-names.txt", package = "nlmixr2lib")
+  if (nzchar(p)) {
+    return(p)
+  }
+  stop(
+    "Could not locate inst/references/unregistered-parameter-names.txt in the ",
+    "nlmixr2lib package. Check the installation.",
+    call. = FALSE
+  )
+}
+
+# Fixed-effect names that shipped before the registration rule existed. One
+# name per line; `#` starts a comment.
+.readUnregisteredParameterNames <- function(path = .unregisteredParameterNamesPath()) {
+  x <- trimws(sub("#.*$", "", readLines(path, warn = FALSE)))
+  x[nzchar(x)]
+}
+
+.loadUnregisteredParameterNames <- function(force = FALSE) {
+  if (!force && !is.null(.covariateRegisterCache$unregisteredParameterNames)) {
+    return(.covariateRegisterCache$unregisteredParameterNames)
+  }
+  out <- .readUnregisteredParameterNames()
+  .covariateRegisterCache$unregisteredParameterNames <- out
+  out
+}
+
 .nlmixr2libCovariateAliasMap <- function() {
   conv <- .loadCanonicalCovariates()
   # Memoised beside the register it is derived from: the checker asks for it

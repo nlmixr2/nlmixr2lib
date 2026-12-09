@@ -27,7 +27,12 @@ documented in `vignettes/create-model-library.Rmd` and the
 `inst/references/covariate-columns.md`). The checker inspects:
 file-level metadata (description, reference, units, covariateData);
 parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
-residual error); parameter labels, each of which must end in a readable
+residual error); that every `ini()` fixed effect is registered in
+`inst/references/parameter-names.md`, by name or by a registered stem
+(`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
+are listed in `inst/references/unregistered-parameter-names.txt` and are
+reported at severity `"info"`, any other unregistered name is an error
+(category `unregistered_parameter`); parameter labels, each of which must end in a readable
 unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
 units" section of `inst/references/parameter-names.md`); covariates
 (canonical register, units,

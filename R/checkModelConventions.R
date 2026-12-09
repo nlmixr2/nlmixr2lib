@@ -6,7 +6,12 @@
 #' `inst/references/covariate-columns.md`). The checker inspects:
 #' file-level metadata (description, reference, units, covariateData);
 #' parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
-#' residual error); parameter labels, each of which must end in a readable
+#' residual error); that every `ini()` fixed effect is registered in
+#' `inst/references/parameter-names.md`, by name or by a registered stem
+#' (`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
+#' are listed in `inst/references/unregistered-parameter-names.txt` and are
+#' reported at severity `"info"`, any other unregistered name is an error
+#' (category `unregistered_parameter`); parameter labels, each of which must end in a readable
 #' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
 #' units" section of `inst/references/parameter-names.md`); covariates
 #' (canonical register, units,
@@ -89,6 +94,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkTimeVaryingClearanceNames(ui, conv),
     .checkCompartmentData(ui, conv),
     .checkFmFamily(ui, conv),
+    .checkParameterRegistration(ui, conv),
     .checkLogitBackTransform(ui, conv),
     .checkHandWrittenInverseLogit(ui, conv),
     .checkCentralConcentrationName(ui, conv),
@@ -2463,6 +2469,113 @@ checkModelConventions <- function(model, verbose = TRUE) {
     )
   }
   issues
+}
+
+# Parameter registration -------------------------------------------------------
+#
+# Every fixed effect in ini() must be covered by parameter-names.md (see
+# .isRegisteredParameterName() for what "covered" means). Nothing else checks
+# this: .checkParameterNames() classifies a name by its shape (log prefix, eta
+# pairing, residual grammar), so any `l<anything>` passed. Names that shipped
+# before this rule are listed in inst/references/unregistered-parameter-names.txt
+# and reported at info severity; any other unregistered name is an error, so a
+# new stem cannot reach the library without a register entry.
+.checkParameterRegistration <- function(ui, conv) {
+  issues <- .emptyIssues()
+  ini <- ui$iniDf
+  if (is.null(ini) || nrow(ini) == 0) {
+    return(issues)
+  }
+  # Thetas, residual-error SDs included: those are covered by their own
+  # grammar, but a non-canonical one is still a name the register lacks.
+  thetas <- unique(ini$name[is.na(ini$neta1)])
+  # rxode2 adds its own thetas for some likelihoods (`rx.ae.binom` for a
+  # `~ binom()` endpoint); they are not in the model source.
+  thetas <- thetas[!startsWith(thetas, "rx.")]
+  # A retired name is reported, with its replacement, by .checkDeprecatedNames().
+  thetas <- setdiff(thetas, names(conv$renamedParameters))
+  stems <- .registeredParameterStems()
+  known <- .loadUnregisteredParameterNames()
+  for (nm in thetas) {
+    if (.isRegisteredParameterName(nm, conv, stems)) {
+      next
+    }
+    canon <- .parameterAliasCanonical(nm, conv, stems)
+    hint <- if (is.na(canon)) {
+      ""
+    } else {
+      sprintf(" It may be the registered '%s' (whose source aliases include it).", canon)
+    }
+    if (nm %in% known) {
+      issues <- rbind(
+        issues,
+        .issue(
+          "unregistered_parameter",
+          "info",
+          nm,
+          sprintf(
+            "Parameter '%s' has no entry in parameter-names.md; it predates the registration rule.%s",
+            nm,
+            hint
+          ),
+          paste(
+            "Register its stem in inst/references/parameter-names.md, or rename it to a",
+            "registered name, and delete it from inst/references/unregistered-parameter-names.txt."
+          )
+        )
+      )
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "unregistered_parameter",
+        "error",
+        nm,
+        sprintf(
+          "Parameter '%s' is not registered: neither it nor any leading run of its `_`-separated tokens is a name in parameter-names.md.%s",
+          nm,
+          hint
+        ),
+        paste(
+          "Use a registered name, or add an entry for the new stem to",
+          "inst/references/parameter-names.md (canonical name, Type, Role, source",
+          "aliases, example models)."
+        )
+      )
+    )
+  }
+  issues
+}
+
+# Fixed-effect names assigned in the ini() block of every model file under
+# `root`, read from the source without building the model. Used to keep
+# unregistered-parameter-names.txt honest; it agrees with the iniDf thetas the
+# check above reads because ini() binds thetas only by `<-` / `=`.
+.iniAssignedNamesOnDisk <- function(root) {
+  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
+  out <- lapply(files, function(f) {
+    nms <- character(0)
+    for (e in parse(f, keep.source = FALSE)) {
+      nms <- c(nms, .iniBlockAssignedNames(e))
+    }
+    nms <- unique(nms)
+    data.frame(model = rep(sub("[.]R$", "", basename(f)), length(nms)), name = nms, stringsAsFactors = FALSE)
+  })
+  do.call(rbind, out)
+}
+
+.iniBlockAssignedNames <- function(e, acc = character(0)) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (is.name(e[[1]]) && identical(as.character(e[[1]]), "ini") && length(e) >= 2L) {
+    return(.assignedNamesIn(e[[2]], acc))
+  }
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .iniBlockAssignedNames(e[[i]], acc)
+  }
+  acc
 }
 
 # Reference-register duplicate detection ------------------------------------
