@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Qu 2022 aditoprim ex vivo PK/PD against *Streptococcus suis* ([doi:10.3390/pharmaceutics14040730](https://doi.org/10.3390/pharmaceutics14040730)) -- alveolar fluid from healthy and *S. suis*-infected pigs.
+- Add Drevin 2022 daunorubicin and daunorubicinol ([doi:10.3390/pharmaceutics14040792](https://doi.org/10.3390/pharmaceutics14040792)) -- adults with acute myeloid leukaemia receiving 90 mg/m^2 induction daunorubicin.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
