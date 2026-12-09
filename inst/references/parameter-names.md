@@ -2338,6 +2338,24 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Wu_2012_bevacizumab_mouse.R`. Bare-form `v_lnode` precedent as a hardcoded physiological constant: `Ramachandran_2023_rifampicin_pbpk.R` and its isoniazid / ethambutol / pyrazinamide siblings.
 - **Notes:** Registered 2026-09-02 together with the log-transformed family; see `lflnode`, `lv_lnode` and `lk_lnode_central` above for the ratification rationale, for the collision against the existing `f_lymph` (lymph FLOW fraction), and for why `ka2` is not carried as `lka2`. Pair with the `lnode` compartment, the `Clnode` observable, and the `propSd_Clnode` residual.
 
+### ltsmax, ltsmax_parasites (**canonical log-transformed carrying capacity of a saturable growth state**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed ceiling (carrying capacity, asymptote) that a self-limiting growth term approaches, in the units of the growing state: the `tsmax` of a logistic, generalized logistic or generalized Gompertz (Richards) growth, `kgrow / gamma * x * (1 - (x / tsmax)^gamma)`. Inside `model()` the bare name is `tsmax`. Per-output forms are suffixed with the state they bound (`ltsmax_parasites`); bare `ltsmax` is the single-state form used by the TGI template.
+- **Source aliases:**
+  - `TSmax`, `K`, `alpha` (Gompertz asymptote), `Pmax` -- common source-paper notations for the ceiling.
+  - `alpha` -- Andrews 2021 Figure 3 and Supplement ('asymptote for maximum parasite growth').
+- **Example models:** `tgi_sat_genLogistic.R` (template; tumour size), `Andrews_2021_artefenomel.R` and `Andrews_2021_artefenomel_fullstudy.R` (`ltsmax_parasites`, fixed 1e6 parasites/mL).
+- **Notes:** Ratified by the maintainers 2026-12-07 with the Andrews 2021 artefenomel extraction. The `ts` stem comes from the tumour-size template but the name is not limited to tumours; non-tumour states take the state suffix. Prefer it over paper-symbol names such as `lpmax`, which already names unrelated placebo maxima. Distinct from `lrmax_<output>`, which is the plateau level reached under maximal *drug* effect, not the ceiling of untreated growth.
+
+### lgamma, lgamma_parasites (**canonical log-transformed shape exponent of a generalized logistic / Gompertz growth**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed shape (deceleration) exponent of a generalized logistic or generalized Gompertz (Richards) growth term, the power on `x / tsmax` in `kgrow / gamma * x * (1 - (x / tsmax)^gamma)`; `gamma = 1` is the logistic and `gamma -> 0` the Gompertz limit. Inside `model()` the bare name is `gamma`. Per-output forms are suffixed with the growing state (`lgamma_parasites`); paired with `ltsmax` / `ltsmax_<output>`.
+- **Source aliases:**
+  - `gamma`, `phi`, `nu`, `theta` -- common notations for the Richards shape exponent.
+  - `phi` -- Andrews 2021 Figure 3 ('deceleration value, fixed to 0.1').
+- **Example models:** `tgi_sat_genLogistic.R` (template), `Andrews_2021_artefenomel.R` and `Andrews_2021_artefenomel_fullstudy.R` (`lgamma_parasites`, fixed 0.1).
+- **Notes:** Ratified by the maintainers 2026-12-07 with the Andrews 2021 artefenomel extraction. `lgamma` is NOT a synonym for `lhill`: when a paper also calls its Hill coefficient gamma (as Andrews 2021 does), that coefficient is `hill` / `lhill` and the growth exponent keeps `lgamma_<output>`. Other roles that carry the bare `lgamma` name in shipped models (Friberg feedback exponent, TGI power-law exponents, amplification factors) are listed in the skill's parameter-names summary and are not changed by this entry.
+
 ### lrbase (**canonical log-transformed baseline level of a PD / turnover state**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed baseline (pre-treatment steady-state) value of a PD, turnover or endogenous state, expressed in the units of the state itself -- not a concentration and not an increment. Inside `model()` the bare name is `rbase`, and the compartment initial condition is set as `<state>(0) <- rbase`. Per-output forms are suffixed: `lrbase_tumor`, `lrbase_anc`, `lrbase_sst2` (`Sadiq_2024_tozorakimab.R`, the endogenous decoy receptor sST2, renamed from the deprecated `lbl_sst2` 2026-12-01). The baseline of the molecule the drug binds (a TMDD target or ligand) is NOT `lrbase` but `lrbase_target`.

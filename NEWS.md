@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wegler 2021 rosuvastatin proteomics-informed PBPK ([doi:10.1002/cpt.2056](https://doi.org/10.1002/cpt.2056)) -- adults with a wide range of body weight (47-171 kg) before gastric bypass or cholecystectomy.
+- Add Andrews 2021 artefenomel (OZ439), 2-2-4 cohort and full-study PK/PD models ([doi:10.1111/cts.12934](https://doi.org/10.1111/cts.12934)) -- healthy adults with induced blood-stage *P. falciparum* malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
