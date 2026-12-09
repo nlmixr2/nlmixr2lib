@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shekhtman 2024 bulevirtide HDV / HBsAg / ALT viral dynamics ([doi:10.1016/j.jhepr.2023.100966](https://doi.org/10.1016/j.jhepr.2023.100966)) -- adults with chronic hepatitis D, compensated cirrhosis and portal hypertension.
+- Add Cai 2024 ALS placebo-arm overall survival and ALSFRS-R decline MBMA ([doi:10.1186/s13023-024-03057-5](https://doi.org/10.1186/s13023-024-03057-5)) -- placebo arms of 47 randomized amyotrophic lateral sclerosis trials. Registers the `T_SYMPT_ALS` and `CONMED_RILUZOLE_PCT` covariates and the `alsfrsrcfb` output.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
