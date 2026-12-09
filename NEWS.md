@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Francis 2021 medroxyprogesterone acetate (depot, intramuscular) ([doi:10.1002/cpt.2324](https://doi.org/10.1002/cpt.2324)) -- women living with HIV on antiretroviral and/or rifampicin-based antituberculosis treatment.
+- Add Taylor 2021 navtemadlin (KRT-232) concentration-QTc model ([doi:10.1002/cpdd.903](https://doi.org/10.1002/cpdd.903)) -- adults with advanced solid tumors, multiple myeloma or acute myeloid leukemia.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

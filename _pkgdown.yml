@@ -7444,12 +7444,8 @@ navbar:
         href: articles/Li_2017_naproxen_rat.html
       - text: "Natalizumab (vandenBerg 2025)"
         href: articles/vandenBerg_2025_natalizumab.html
-      - text: "Natalizumab cel (Chang 2021)"
-        href: articles/Chang_2021_natalizumab.html
-      - text: "Natalizumab cel count (Chang 2021)"
-        href: articles/Chang_2021_natalizumab.html
-      - text: "Natalizumab relapse (Chang 2021)"
-        href: articles/Chang_2021_natalizumab.html
+      - text: "Navtemadlin QTcF (Taylor 2021)"
+        href: articles/Taylor_2021_navtemadlin_QTcF.html
       - text: "Nb457trimer human (Fan 2025)"
         href: articles/Fan_2025_antiCD4_nanobody_HIV.html
       - text: "Nb457trimer mouse (Fan 2025)"
@@ -15404,6 +15400,7 @@ articles:
   - articles/Taubert_2018_finafloxacin
   - articles/Taubert_2018_iohexol
   - articles/Taylor_2020_methotrexate
+  - articles/Taylor_2021_navtemadlin_QTcF
   - articles/Taylor_2026_methotrexate
   - articles/Tchaparian_2016_lumefantrine
   - articles/Teixeira_2026_meloxicam_dog
