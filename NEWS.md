@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stoddard 2023 mRNA-1273 neutralizing-antibody and IgG kinetics with vaccine protection ([doi:10.3390/vaccines11040806](https://doi.org/10.3390/vaccines11040806)) -- healthy adults after the second 100-ug dose.
+- Add Baaz 2023 radiation + three ATM-inhibitor radiosensitizers tumor model ([doi:10.1186/s12885-023-10899-y](https://doi.org/10.1186/s12885-023-10899-y)) -- mice with FaDu head-and-neck xenografts.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
