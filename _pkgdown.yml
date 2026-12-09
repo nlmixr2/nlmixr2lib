@@ -7798,6 +7798,8 @@ navbar:
         href: articles/MilenkovicGrisic_2024_tumor_dynamics.html
       - text: "Pembrolizumab qol mbma (Zou 2026)"
         href: articles/Zou_2026_pembrolizumab_qol.html
+      - text: "Pembrolizumab qsp (Arulraj 2023)"
+        href: articles/Arulraj_2023_pembrolizumab_qsp.html
       - text: "Pembrolizumab qsp (Lazarou 2020)"
         href: articles/Lazarou_2020_pembrolizumab_qsp.html
       - text: "Pemetrexed (Cao 2022)"
@@ -11659,6 +11661,7 @@ articles:
   - articles/Arshad_2021_methotrexate
   - articles/Aruldhas_2019_tuberculosis
   - articles/Aruldhas_2021_methadone
+  - articles/Arulraj_2023_pembrolizumab_qsp
   - articles/Asaumi_2019_rifampicin_ddi_pbpk
   - articles/Asaumi_2022_rifampicin_pgp_ddi_pbpk
   - articles/Asberg_2020_iohexol
