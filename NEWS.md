@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2022 baloxavir ([doi:10.1111/cts.13160](https://doi.org/10.1111/cts.13160)) -- healthy Korean and Japanese adult men.
+- Add Mu 2022 equecabtagene autoleucel (CT103A) CAR T-cell kinetics, final model and co-medication model ([doi:10.3389/fphar.2022.803693](https://doi.org/10.3389/fphar.2022.803693)) -- adults with relapsed/refractory multiple myeloma.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
