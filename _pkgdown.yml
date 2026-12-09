@@ -1316,10 +1316,28 @@ navbar:
         href: articles/Miura_2026_pulmonary_arterial_hypertension.html
       - text: "Bosentan pbpk (Aoki 2024)"
         href: articles/Aoki_2024_bosentan_pbpk.html
+      - text: "Bosutinib (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
       - text: "Bosutinib (Wu 2026)"
         href: articles/Wu_2026_bosutinib.html
+      - text: "Bosutinib ast increase (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
+      - text: "Bosutinib ccyr (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
+      - text: "Bosutinib diarrhea (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
+      - text: "Bosutinib mmr (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
+      - text: "Bosutinib nausea (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
       - text: "Bosutinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Bosutinib rash (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
+      - text: "Bosutinib thrombocytopenia grade3 (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
+      - text: "Bosutinib vomiting (Garrett 2023)"
+        href: articles/Garrett_2023_bosutinib_exposure_response.html
       - text: "Brazikumab (Zhang 2023)"
         href: articles/Zhang_2023_brazikumab.html
       - text: "Brazikumab crp (Zhang 2023)"
@@ -12646,6 +12664,7 @@ articles:
   - articles/Garreau_2021_vancomycin
   - articles/Garrett_2014_axitinib
   - articles/Garrett_2019_inotuzumab
+  - articles/Garrett_2023_bosutinib_exposure_response
   - articles/Gaspar_2023_apixaban
   - articles/Gaspar_2025_fexofenadine
   - articles/Gasthuys_2018_desmopressin_piglet
