@@ -70,6 +70,8 @@ navbar:
         href: articles/Archary_2019_abacavir.html
       - text: "Abacavir (Chandasana 2024b)"
         href: articles/Chandasana_2024_abacavir_dolutegravir_lamivudine_pediatric.html
+      - text: "Abacavir (Chupradit 2023)"
+        href: articles/Chupradit_2023_abacavir.html
       - text: "Abacavir (Jullien 2005)"
         href: articles/Jullien_2005_abacavir.html
       - text: "Abacavir (Rabie 2020)"
@@ -12107,6 +12109,7 @@ articles:
   - articles/Chung_2013_vancomycin
   - articles/Chung_2021_GC1118
   - articles/Chung_2026_vancomycin
+  - articles/Chupradit_2023_abacavir
   - articles/Cirincione_2017_exenatide
   - articles/Cirincione_2017_exenatide_er
   - articles/Cirincione_2017_exenatide_qt
