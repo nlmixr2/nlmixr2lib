@@ -1,0 +1,605 @@
+---
+title: "Daraxonrasib (RMC-6236) translational PK/PD and tumour growth (Jiang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Daraxonrasib (RMC-6236) translational PK/PD and tumour growth (Jiang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jiang_2024_daraxonrasib_mouse"))$reference`
+* Article: [Cancer Discov 2024;14(6):994-1017](https://doi.org/10.1158/2159-8290.CD-24-0027)
+  (open access; the PK/PD equations are in the Supplementary Methods, the
+  parameter estimates and the modelling datasets in the supplementary
+  workbooks)
+* Correction: [Cancer Discov 2025](https://europepmc.org/article/PMC/PMC12498095)
+  (Figure 3A model labels and the cell-panel assay description; no change to
+  the PK/PD models)
+
+Daraxonrasib (RMC-6236) is an oral, non-covalent RAS(ON) multi-selective
+inhibitor. Jiang 2024 describes its preclinical pharmacology and uses a chain of
+models, all fitted in Phoenix WinNonlin to mean (naive-pooled) data, to project
+a clinically active dose range:
+
+| Model | Species | What it is | Source |
+|---|---|---|---|
+| `Jiang_2024_daraxonrasib_mouse` | mouse (NCI-H441 xenograft) | blood PK, tumour PK, tumour DUSP6 mRNA indirect response | Supplementary Methods 'Mouse PK/PD Model' |
+| `Jiang_2024_daraxonrasib_h441_mouse_tgi` | mouse (NCI-H441 xenograft) | blood PK driving a Simeoni TGI model | 'Mouse PK-Efficacy Model' |
+| `Jiang_2024_daraxonrasib_capan2_mouse_tgi` | mouse (Capan-2 xenograft) | blood PK driving a Simeoni TGI model | 'Mouse PK-Efficacy Model' |
+| `Jiang_2024_daraxonrasib_human` | human (projection) | the mouse PK/PD model with human PK, binding and blood partitioning | 'Human PK/PD Model' |
+
+All four are typical-value models. The paper reports no between-animal
+variability and no residual error, so none is encoded.
+
+Doses are in mg/kg (mouse) or mg (human). Concentrations are in nmol/L; the
+models convert with the molecular weight implied by the deposited modelling
+dataset (10 mg/kg = 12315.272 nmol/kg, i.e. 812 g/mol).
+
+# Population
+
+The mouse models were fitted to female immunodeficient mice bearing
+subcutaneous NCI-H441 (KRAS G12V/WT non-small-cell lung cancer) or Capan-2
+(KRAS G12V/WT pancreatic ductal adenocarcinoma) xenografts. PK/PD data are mean
+profiles of sparse samples (n = 3 mice per time point): single and 10-day
+repeat once-daily doses of 25 and 40 mg/kg for model development and single
+doses of 10, 25 and 50 mg/kg for validation. Tumour growth data are group-mean
+volumes from 28-day once-daily efficacy studies (NCI-H441: vehicle, 1, 5, 10
+and 25 mg/kg; Capan-2: vehicle, 10 and 25 mg/kg). The human model is a
+projection for a 70 kg adult and was not fitted to human data.
+
+The same information is available programmatically through each model's
+`population` metadata, e.g.
+`readModelDb("Jiang_2024_daraxonrasib_mouse")()$population`.
+
+# Source trace
+
+Values come from the supplementary parameter workbook (sheets 'Modeling
+Parameter Estimates' and 'PKPDTGI Model Estimates', abbreviated 'Table') and
+the Supplementary Methods (abbreviated 'SM').
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(depot)`, `d/dt(central)`, `Cc = A1 / V` | n/a | SM, all three model blocks |
+| `d/dt(tumor_tissue) = Kpt * fu * C / BP - Ktb * Ct` | n/a | SM, Mouse and Human PK/PD Model |
+| `d/dt(dusp6) = Kin * (1 - Imax * Ct / (Ct + IC50)) - Kout * E`, `Kin = Baseline * Kout` | n/a | SM, Mouse and Human PK/PD Model |
+| `BP = B:P0 - Imax * C / (IC50 + C)` | n/a | SM Equation 1 |
+| Simeoni growth and transit ODEs, `W = X1 + X2 + X3 + X4` | n/a | SM, Mouse PK-Efficacy Model |
+| Mouse `lka`, `lvc`, `lcl` | 0.6483 1/h, 10.20 L/kg, 2.911 L/h/kg | Table, NCI-H441 PKPD |
+| Mouse `fu` | 0.011 | SM (98.9% bound) |
+| Mouse `bpr0`, `imax_bpr`, `ic50_bpr` | 5.5, 5.2, 1819 nmol/L | SM Mouse PK/PD Model; 'In vitro Mouse BP Fitting' 5.524, 5.199, 1.819 uM |
+| `lkinf_tumor` (Kpt), `lkeff_tumor` (Ktb) | 115, 0.1 1/h | Table (manually fitted) |
+| `limax`, `lic50`, `lkout`, `lrbase` | 1 (fixed), 42.26 nmol/L, 2.386 1/h, 100% | Table; SM (Baseline = 100) |
+| NCI-H441 `ltumorExpGrowth`, `ltumorLinGrowth`, `psi` | 7.199e-3 1/h, 4.314 mm^3/h, 20 | Table, NCI-H441 PK-Efficacy (fixed) |
+| NCI-H441 `ldrugSlope`, `ldamageTransit` | 4.686e-5 L/(h*nmol), 6.512 1/h | Table, NCI-H441, 10 mg/kg level |
+| Capan-2 `ltumorExpGrowth`, `ltumorLinGrowth`, `psi` | 2.619e-3 1/h, 3.909 mm^3/h, 20 | Table, Capan-2 PK-Efficacy (fixed) |
+| Capan-2 `ldrugSlope`, `ldamageTransit` | 1.611e-5 L/(h*nmol), 0.1139 1/h | Table, Capan-2, 10 mg/kg level |
+| Human `lka`, `lvc`, `lcl` | 2 1/h, 10.828 L/kg, 1 L/h/kg | Table, Human Predictions |
+| Human `fu` | 0.023 | SM (97.7% bound) |
+| Human `bpr0`, `imax_bpr`, `ic50_bpr` | 5.7, 5.2, 963 nmol/L | SM Human PK/PD Model; 'In vitro Human BP Fitting' 5.712, 5.230, 0.9628 uM |
+
+# Observed data
+
+The supplementary modelling-dataset workbook tabulates the mean data the models
+were fitted to. The values used for overlays below are transcribed from it.
+
+```{r observed}
+obs_pkpd <- read.csv(text = "
+group,time,blood,tumor,dusp6
+25 mg/kg single,0.5,806,NA,NA
+25 mg/kg single,1,979,457,30.34
+25 mg/kg single,2,1414,1531,11.69
+25 mg/kg single,4,1434,NA,NA
+25 mg/kg single,8,802,2322,1.524
+25 mg/kg single,24,7.71,995,8.817
+40 mg/kg single,0.5,1316,NA,NA
+40 mg/kg single,1,1583,947,65.24
+40 mg/kg single,2,2770,3091,13.63
+40 mg/kg single,4,1484,NA,NA
+40 mg/kg single,8,1205,3382,4.661
+40 mg/kg single,24,8,1810,3.474
+25 mg/kg x 10 days,216.5,1182,NA,NA
+25 mg/kg x 10 days,217,1334,1517,0.3822
+25 mg/kg x 10 days,218,1110,1882,0.3378
+25 mg/kg x 10 days,220,849,NA,NA
+25 mg/kg x 10 days,224,450,1669,0.4103
+25 mg/kg x 10 days,240,5.4,410,3.766
+40 mg/kg x 10 days,216.5,1759,NA,NA
+40 mg/kg x 10 days,217,2080,3144,0.3356
+40 mg/kg x 10 days,218,1852,2445,0.3026
+40 mg/kg x 10 days,220,1551,NA,NA
+40 mg/kg x 10 days,224,667,3337,0.1336
+40 mg/kg x 10 days,240,7.54,876,0.8569
+10 mg/kg single (validation),0.5,435,NA,NA
+10 mg/kg single (validation),1,642,340,45.19
+10 mg/kg single (validation),2,642,NA,NA
+10 mg/kg single (validation),4,441,NA,NA
+10 mg/kg single (validation),8,309,1012,5.053
+10 mg/kg single (validation),24,3.91,353,13.23
+10 mg/kg single (validation),48,NA,214,62.87
+50 mg/kg single (validation),0.5,1420,NA,NA
+50 mg/kg single (validation),1,1817,1309,16.78
+50 mg/kg single (validation),2,2774,NA,NA
+50 mg/kg single (validation),4,1985,NA,NA
+50 mg/kg single (validation),8,1353,4800,5.520
+50 mg/kg single (validation),24,22.4,2096,5.873
+50 mg/kg single (validation),48,2.76,1242,10.99
+50 mg/kg single (validation),72,NA,621,10.06
+")
+
+obs_tgi <- read.csv(text = "
+model,group,time,tumor_vol
+NCI-H441,Vehicle,0,155.42
+NCI-H441,Vehicle,72,250.24
+NCI-H441,Vehicle,168,557.01
+NCI-H441,Vehicle,240,777.61
+NCI-H441,Vehicle,336,1216.96
+NCI-H441,Vehicle,408,1465.76
+NCI-H441,Vehicle,504,1985.22
+NCI-H441,Vehicle,576,2420.65
+NCI-H441,1 mg/kg,0,155.30
+NCI-H441,1 mg/kg,72,211.75
+NCI-H441,1 mg/kg,168,331.18
+NCI-H441,1 mg/kg,240,488.79
+NCI-H441,1 mg/kg,336,652.42
+NCI-H441,1 mg/kg,408,795.04
+NCI-H441,1 mg/kg,504,1190.95
+NCI-H441,1 mg/kg,576,1534.52
+NCI-H441,5 mg/kg,0,155.28
+NCI-H441,5 mg/kg,72,132.55
+NCI-H441,5 mg/kg,168,115.11
+NCI-H441,5 mg/kg,240,165.63
+NCI-H441,5 mg/kg,336,208.83
+NCI-H441,5 mg/kg,408,274.14
+NCI-H441,5 mg/kg,504,284.30
+NCI-H441,5 mg/kg,576,324.79
+NCI-H441,5 mg/kg,672,374.96
+NCI-H441,10 mg/kg,0,155.36
+NCI-H441,10 mg/kg,72,120.95
+NCI-H441,10 mg/kg,168,91.65
+NCI-H441,10 mg/kg,240,80.56
+NCI-H441,10 mg/kg,336,79.79
+NCI-H441,10 mg/kg,408,102.22
+NCI-H441,10 mg/kg,504,74.60
+NCI-H441,10 mg/kg,576,87.88
+NCI-H441,10 mg/kg,672,105.88
+NCI-H441,25 mg/kg,0,155.30
+NCI-H441,25 mg/kg,72,113.10
+NCI-H441,25 mg/kg,168,78.20
+NCI-H441,25 mg/kg,240,58.64
+NCI-H441,25 mg/kg,336,46.93
+NCI-H441,25 mg/kg,408,36.78
+NCI-H441,25 mg/kg,504,29.92
+NCI-H441,25 mg/kg,576,27.77
+NCI-H441,25 mg/kg,672,19.40
+Capan-2,Vehicle,0,166.625
+Capan-2,Vehicle,48,199.375
+Capan-2,Vehicle,144,241.875
+Capan-2,Vehicle,216,323.5
+Capan-2,Vehicle,312,404.75
+Capan-2,Vehicle,384,497.5
+Capan-2,Vehicle,480,597
+Capan-2,Vehicle,552,698.5
+Capan-2,Vehicle,648,783.5
+Capan-2,10 mg/kg,0,166.375
+Capan-2,10 mg/kg,48,174.875
+Capan-2,10 mg/kg,144,156.5
+Capan-2,10 mg/kg,216,164.875
+Capan-2,10 mg/kg,312,170.375
+Capan-2,10 mg/kg,384,177.25
+Capan-2,10 mg/kg,480,157.5
+Capan-2,10 mg/kg,552,152.125
+Capan-2,10 mg/kg,648,145.5
+Capan-2,25 mg/kg,0,166.375
+Capan-2,25 mg/kg,48,154.875
+Capan-2,25 mg/kg,144,132.75
+Capan-2,25 mg/kg,216,123.125
+Capan-2,25 mg/kg,312,110
+Capan-2,25 mg/kg,384,105
+Capan-2,25 mg/kg,480,90.25
+Capan-2,25 mg/kg,552,86.875
+Capan-2,25 mg/kg,648,78.5
+")
+```
+
+# Mouse blood PK, tumour PK and DUSP6 (Figure 6C)
+
+```{r mouse-pkpd}
+mod_mouse <- readModelDb("Jiang_2024_daraxonrasib_mouse")
+
+pkpd_groups <- tibble::tribble(
+  ~group,                         ~dose, ~ndose,
+  "25 mg/kg single",              25,    1,
+  "40 mg/kg single",              40,    1,
+  "25 mg/kg x 10 days",           25,    10,
+  "40 mg/kg x 10 days",           40,    10,
+  "10 mg/kg single (validation)", 10,    1,
+  "50 mg/kg single (validation)", 50,    1
+)
+
+make_pkpd_events <- function(i) {
+  g <- pkpd_groups[i, ]
+  tend <- if (g$ndose > 1) 240 else 72
+  dose <- tibble(
+    id = i, time = 24 * (seq_len(g$ndose) - 1), amt = g$dose,
+    cmt = "depot", evid = 1L
+  )
+  obs <- tibble(id = i, time = seq(0, tend, by = 0.25), amt = 0, cmt = "central", evid = 0L)
+  bind_rows(dose, obs) |> mutate(group = g$group)
+}
+ev_pkpd <- bind_rows(lapply(seq_len(nrow(pkpd_groups)), make_pkpd_events)) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(ev_pkpd[, c("id", "time", "evid")])))
+
+sim_pkpd <- rxSolve(mod_mouse, events = ev_pkpd, keep = "group") |>
+  as.data.frame()
+```
+
+```{r figure-6c, fig.height = 7}
+sim_long <- sim_pkpd |>
+  filter((group %in% c("25 mg/kg x 10 days", "40 mg/kg x 10 days") & time >= 216) |
+    (!group %in% c("25 mg/kg x 10 days", "40 mg/kg x 10 days") & time <= 24)) |>
+  select(group, time, Blood = Cc, Tumour = Ctumor, `DUSP6 (%)` = dusp6) |>
+  pivot_longer(-c(group, time), names_to = "output", values_to = "value")
+obs_long <- obs_pkpd |>
+  filter(time <= 24 | time >= 216) |>
+  select(group, time, Blood = blood, Tumour = tumor, `DUSP6 (%)` = dusp6) |>
+  pivot_longer(-c(group, time), names_to = "output", values_to = "value") |>
+  filter(!is.na(value))
+
+ggplot(sim_long, aes(time, value, colour = output)) +
+  geom_line() +
+  geom_point(data = obs_long) +
+  facet_wrap(~group, scales = "free_x", ncol = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Concentration (nmol/L) or DUSP6 (% of control)",
+    colour = NULL,
+    caption = "Replicates Figure 6C of Jiang 2024 (lines: model; points: deposited mean data)."
+  )
+```
+
+The paper states that the 25 mg/kg once-daily regimen sustains 90%-95%
+DUSP6 suppression over the whole dosing interval at steady state, while
+10 mg/kg reaches at least 90% suppression only transiently.
+
+```{r pd-claims}
+ss_regimen <- function(dose) {
+  ev <- et(amt = dose, cmt = "depot", ii = 24, addl = 13) |>
+    et(seq(312, 336, by = 0.25))
+  as.data.frame(rxSolve(mod_mouse, ev))
+}
+ss25 <- ss_regimen(25)
+ss10 <- ss_regimen(10)
+pd_claims <- tibble(
+  regimen = c("10 mg/kg QD", "25 mg/kg QD"),
+  `minimum DUSP6 (%)` = c(min(ss10$dusp6), min(ss25$dusp6)),
+  `maximum DUSP6 (%)` = c(max(ss10$dusp6), max(ss25$dusp6))
+)
+knitr::kable(pd_claims, digits = 1, caption = "Steady-state tumour DUSP6 over the dosing interval (day 14).")
+stopifnot(
+  max(ss25$dusp6) < 10, # sustained >= 90% suppression at 25 mg/kg
+  min(ss10$dusp6) < 10, # >= 90% suppression reached at 10 mg/kg ...
+  max(ss10$dusp6) > 10 # ... but not sustained
+)
+```
+
+## PKNCA: single-dose NCI-H441 exposure
+
+The supplementary xenograft PK table reports NCA for single oral doses in
+NCI-H441-bearing mice (blood sampled to 24 h). The simulation is converted to
+ng/mL (x 0.812) for the comparison.
+
+```{r pknca-mouse}
+nca_doses <- c(3, 10, 25)
+ev_nca <- bind_rows(lapply(seq_along(nca_doses), function(i) {
+  bind_rows(
+    tibble(id = i, time = 0, amt = nca_doses[i], cmt = "depot", evid = 1L),
+    tibble(id = i, time = c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24), amt = 0, cmt = "central", evid = 0L)
+  ) |> mutate(treatment = paste(nca_doses[i], "mg/kg"))
+}))
+sim_nca <- rxSolve(mod_mouse, events = ev_nca, keep = "treatment") |>
+  as.data.frame() |>
+  mutate(Cc = Cc * 0.812, Ctumor = Ctumor * 0.812) |>
+  filter(!is.na(Cc))
+
+dose_obj <- PKNCA::PKNCAdose(
+  ev_nca |> filter(evid == 1) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca_blood <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id),
+  dose_obj,
+  intervals = intervals
+))
+nca_tumor <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, Ctumor ~ time | treatment + id),
+  dose_obj,
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE)
+))
+
+published_blood <- tibble::tribble(
+  ~treatment,  ~cmax, ~auclast,
+  "3 mg/kg",   219,   1180,
+  "10 mg/kg",  520,   3807,
+  "25 mg/kg",  1247,  9058
+)
+published_tumor <- tibble::tribble(
+  ~treatment,  ~cmax,
+  "3 mg/kg",   253,
+  "10 mg/kg",  821,
+  "25 mg/kg",  2083
+)
+cmp_blood <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_blood, reference = published_blood, by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "h*ng/mL"), tolerance_pct = 20
+)
+cmp_tumor <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tumor, reference = published_tumor, by = "treatment",
+  units = c(cmax = "ng/mL"), tolerance_pct = 20
+)
+knitr::kable(cmp_blood, caption = "Blood: simulated vs. published single-dose NCA (NCI-H441). * differs by >20%.")
+knitr::kable(cmp_tumor, caption = "Tumour: simulated vs. published single-dose Cmax (NCI-H441). * differs by >20%.")
+```
+
+Blood exposure at 10 and 25 mg/kg is reproduced within about 10%. The 3 mg/kg
+blood Cmax is under-predicted by about 30%, and the tumour Cmax by about 20%
+at 25 mg/kg and 35%-45% at 10 and 3 mg/kg. The model was fitted to the 25 and
+40 mg/kg data only, with the tumour partitioning rates set by hand to match the
+repeat-dose tumour data, and these NCA values come from a separate single-dose
+study; the validation data overlaid in the figure above show the same
+under-prediction of the 10 mg/kg tumour concentrations.
+
+```{r pknca-assert}
+sim_auc <- as.data.frame(nca_blood) |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(published_blood, by = "treatment")
+stopifnot(all(abs(sim_auc$PPORRES / sim_auc$auclast - 1)[sim_auc$treatment != "3 mg/kg"] < 0.15))
+```
+
+# Tumour growth inhibition (Figures 6A and 6B)
+
+The Simeoni growth parameters were fitted to the vehicle groups and fixed; the
+drug potency `k2` and transit rate `k1` were then estimated separately at each
+dose level. The estimates fall with increasing dose, which the authors
+attribute to saturation of cell killing; the packaged models carry the
+10 mg/kg estimates, which the authors used for translation. Figure 6A/B shows
+each dose level fitted with its own estimates, so the simulation below shows
+both: the packaged (10 mg/kg) parameters for every dose, and, where the
+supplementary table reports them, the dose-level estimates.
+
+```{r tgi-setup}
+mod_h441 <- readModelDb("Jiang_2024_daraxonrasib_h441_mouse_tgi")
+mod_capan2 <- readModelDb("Jiang_2024_daraxonrasib_capan2_mouse_tgi")
+
+# Dose-level estimates of k2 (L/(h*nmol)) and k1 (1/h), supplementary table
+# 'PKPDTGI Model Estimates'.
+dose_level_estimates <- tibble::tribble(
+  ~model,     ~group,     ~k2,                    ~k1,
+  "NCI-H441", "5 mg/kg",  6.8706956e-5,           47.036241,
+  "NCI-H441", "10 mg/kg", 4.6862601e-5,           6.5116752,
+  "NCI-H441", "25 mg/kg", 2.368423e-5,            3.0924026,
+  "Capan-2",  "10 mg/kg", 1.61088512288949e-5,    0.113946841514348,
+  "Capan-2",  "25 mg/kg", 8.70446166180568e-6,    9.21339890185474
+)
+
+tgi_groups <- obs_tgi |>
+  group_by(model, group) |>
+  summarise(TUM_VOL = tumor_vol[time == 0], tend = max(time), .groups = "drop") |>
+  mutate(dose = as.numeric(sub(" mg/kg", "", sub("Vehicle", "0", group))))
+
+simulate_tgi <- function(model_name, group_name, k2 = NULL, k1 = NULL) {
+  g <- tgi_groups |> filter(model == model_name, group == group_name)
+  mod <- if (model_name == "NCI-H441") mod_h441 else mod_capan2
+  if (!is.null(k2)) {
+    mod <- mod |> ini(ldrugSlope = log(k2), ldamageTransit = log(k1))
+  }
+  ev <- bind_rows(
+    tibble(time = 24 * (0:27), amt = g$dose, cmt = "depot", evid = 1L),
+    tibble(time = seq(0, 672, by = 4), amt = 0, cmt = "central", evid = 0L)
+  ) |>
+    mutate(id = 1L, TUM_VOL = g$TUM_VOL) |>
+    arrange(time, desc(evid))
+  as.data.frame(rxSolve(mod, events = ev)) |>
+    mutate(model = model_name, group = group_name)
+}
+
+sim_tgi_packaged <- bind_rows(lapply(seq_len(nrow(tgi_groups)), function(i) {
+  simulate_tgi(tgi_groups$model[i], tgi_groups$group[i])
+})) |> mutate(parameters = "packaged (10 mg/kg estimates)")
+sim_tgi_doselevel <- bind_rows(lapply(seq_len(nrow(dose_level_estimates)), function(i) {
+  e <- dose_level_estimates[i, ]
+  simulate_tgi(e$model, e$group, e$k2, e$k1)
+})) |> mutate(parameters = "dose-level estimates")
+```
+
+```{r figure-6ab, fig.height = 6}
+sim_tgi <- bind_rows(sim_tgi_packaged, sim_tgi_doselevel) |>
+  mutate(group = factor(group, levels = c("Vehicle", "1 mg/kg", "5 mg/kg", "10 mg/kg", "25 mg/kg")))
+ggplot(sim_tgi, aes(time, tumor_vol, colour = group, linetype = parameters)) +
+  geom_line() +
+  geom_point(
+    data = obs_tgi |> mutate(group = factor(group, levels = levels(sim_tgi$group))),
+    aes(time, tumor_vol, colour = group), inherit.aes = FALSE
+  ) +
+  facet_wrap(~model, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Mean tumour volume (mm^3)", colour = NULL, linetype = NULL,
+    caption = "Replicates Figures 6A (NCI-H441) and 6B (Capan-2) of Jiang 2024; points are the deposited group means."
+  ) +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+```{r tgi-table}
+tgi_cmp <- sim_tgi |>
+  inner_join(
+    obs_tgi |>
+      filter(time > 0) |>
+      select(model, group, time, observed = tumor_vol) |>
+      mutate(group = factor(group, levels = levels(sim_tgi$group))),
+    by = c("model", "group", "time")
+  ) |>
+  mutate(pct_diff = 100 * (tumor_vol / observed - 1))
+tgi_summary <- tgi_cmp |>
+  group_by(model, group, parameters) |>
+  summarise(
+    `observed, last (mm^3)` = observed[time == max(time)],
+    `simulated, last (mm^3)` = tumor_vol[time == max(time)],
+    `median abs % difference` = median(abs(pct_diff)),
+    .groups = "drop"
+  ) |>
+  arrange(model, parameters, group)
+knitr::kable(tgi_summary, digits = 1, caption = "Simulated vs. observed group-mean tumour volume over all post-baseline observations.")
+
+# Each dose group with the k2 / k1 fitted to it, and each vehicle group (fixed
+# growth parameters only), should follow its own data. Observed medians are
+# 3-12%, except 25% for NCI-H441 10 mg/kg, whose data drop faster over the
+# first 10 days than the smooth Simeoni fit (as in the paper's Figure 6A). A
+# transcription error in lambda0, lambda1, k2 or k1 moves the curve by far more.
+fitted <- tgi_summary |>
+  filter(group == "Vehicle" | parameters == "dose-level estimates")
+stopifnot(nrow(fitted) == 7, all(fitted$`median abs % difference` < 30))
+```
+
+With the packaged 10 mg/kg parameters, the 5 mg/kg NCI-H441 group grows
+faster and the 25 mg/kg groups regress further than observed, reflecting the
+dose dependence of the fitted `k2` and `k1` that the authors describe.
+
+## Tumour-stasis threshold concentration
+
+The tumour-stasis threshold is `CT = lambda0 / k2`. The paper reports an
+average of 158 nmol/L across the two xenografts and projects that about
+9 mg/kg once daily keeps the average blood concentration above it.
+
+```{r ct}
+ct_h441 <- 7.1991303e-3 / 4.6862601e-5
+ct_capan2 <- 2.61935338562544e-3 / 1.61088512288949e-5
+ct_mean <- mean(c(ct_h441, ct_capan2))
+cavg_9 <- 9 * 1e6 / 812 / 2.9107614 / 24 # dose / (CL/F * tau), nmol/L
+knitr::kable(tibble(
+  quantity = c("CT, NCI-H441", "CT, Capan-2", "CT, mean", "Cavg, 9 mg/kg QD"),
+  `nmol/L` = c(ct_h441, ct_capan2, ct_mean, cavg_9)
+), digits = 1)
+stopifnot(abs(ct_mean - 158) < 1, abs(cavg_9 - 158) < 2)
+```
+
+# Human projection (Figure 6D)
+
+The paper corrects the mouse CT for species differences in blood:plasma
+partitioning and plasma protein binding to a human-equivalent CT of about
+80 nmol/L: the human blood concentration giving the same unbound plasma
+concentration as the mouse CT.
+
+```{r human-ct}
+cu_mouse <- 0.011 * ct_mean / (5.5 - 5.2 * ct_mean / (1819 + ct_mean))
+ct_human <- uniroot(function(cb) 0.023 * cb / (5.7 - 5.2 * cb / (963 + cb)) - cu_mouse, c(1, 1000))$root
+ct_human
+stopifnot(abs(ct_human - 80) < 5)
+```
+
+```{r human-sim}
+mod_human <- readModelDb("Jiang_2024_daraxonrasib_human")
+ev_human <- bind_rows(lapply(c(100, 300), function(d) {
+  bind_rows(
+    tibble(time = 24 * (0:14), amt = d, cmt = "depot", evid = 1L),
+    tibble(time = seq(0, 360, by = 0.25), amt = 0, cmt = "central", evid = 0L)
+  ) |> mutate(id = d, treatment = paste(d, "mg QD"), WT = 70)
+})) |> arrange(id, time, desc(evid))
+sim_human <- rxSolve(mod_human, events = ev_human, keep = "treatment") |>
+  as.data.frame()
+```
+
+```{r figure-6d}
+sim_human |>
+  filter(time >= 336) |>
+  select(treatment, time, Blood = Cc, Tumour = Ctumor, `DUSP6 (%)` = dusp6) |>
+  pivot_longer(-c(treatment, time), names_to = "output", values_to = "value") |>
+  ggplot(aes(time, value, colour = output, linetype = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Concentration (nmol/L) or DUSP6 (% of baseline)",
+    colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 6D of Jiang 2024 (steady state, 70 kg)."
+  )
+```
+
+The paper's Figure 6D shows, at steady state, peak blood concentrations of
+roughly 150 and 450 nmol/L for 100 and 300 mg, and states that 100 mg reaches
+at least 90% DUSP6 suppression only transiently while 300 mg maintains it over
+the whole dosing interval.
+
+```{r human-claims}
+human_ss <- sim_human |>
+  filter(time >= 336) |>
+  group_by(treatment) |>
+  summarise(
+    `blood Cmax (nmol/L)` = max(Cc),
+    `blood Cavg (nmol/L)` = mean(Cc),
+    `tumour Cavg (nmol/L)` = mean(Ctumor),
+    `DUSP6 min (%)` = min(dusp6),
+    `DUSP6 max (%)` = max(dusp6),
+    .groups = "drop"
+  )
+knitr::kable(human_ss, digits = 1)
+h100 <- human_ss |> filter(treatment == "100 mg QD")
+h300 <- human_ss |> filter(treatment == "300 mg QD")
+stopifnot(
+  abs(h100$`blood Cmax (nmol/L)` / 150 - 1) < 0.25,
+  abs(h300$`blood Cmax (nmol/L)` / 450 - 1) < 0.25,
+  h100$`DUSP6 min (%)` < 10, h100$`DUSP6 max (%)` > 10,
+  h300$`DUSP6 max (%)` < 10
+)
+```
+
+The paper says a daily dose of about 100 mg "could maintain Cavg above the
+estimated CT"; the projected steady-state Cavg at 100 mg is about
+`r round(h100[["blood Cavg (nmol/L)"]])` nmol/L, slightly below the
+human-equivalent CT of about 80 nmol/L, consistent with the paper's
+"approximately".
+
+# Assumptions and deviations
+
+- **Units of the mouse PK parameters.** The supplementary table labels mouse
+  V/F as L and CL/F as L/h. The deposited dataset gives doses in nmol/kg and
+  concentrations in nmol/L, and the paper's CT and 9 mg/kg Cavg arithmetic
+  reproduces only with per-kg values, so V/F and CL/F are L/kg and L/h/kg.
+- **Molecular weight.** Not printed in the paper; 812 g/mol is the ratio of
+  the mg/kg and nmol/kg doses in the deposited modelling dataset.
+- **Blood:plasma ratio constants.** The models use the rounded constants of the
+  printed model equations (mouse 5.5, 5.2, 1819 nmol/L; human 5.7, 5.2,
+  963 nmol/L) rather than the unrounded in-vitro fits (mouse 5.524, 5.199,
+  1.819 umol/L; human 5.712, 5.230, 0.963 umol/L). The table prints the IC50 of
+  these fits in nM, but the fitted concentrations are in umol/L and the
+  equations use 1819 and 963 nmol/L.
+- **Blood PK of the Capan-2 TGI model.** The paper reports one blood PK fit
+  (NCI-H441-bearing mice). The authors' Capan-2 efficacy fit is taken to use
+  the same PK, as the methods describe a single blood PK model.
+- **Dose-dependent TGI parameters.** `k2` and `k1` were estimated separately
+  per dose level; the packaged models carry the 10 mg/kg estimates the authors
+  used for translation. The other dose-level estimates are applied in this
+  article through `ini()`. No estimates are reported for the NCI-H441 1 mg/kg
+  group, which is simulated with the packaged parameters only.
+- **Tumour partitioning rate constants.** `Kpt` and `Ktb` were set by hand to
+  fit the repeat-dose tumour data rather than estimated, so they are `fixed()`.
+- **PK parameters in the TGI models** are `fixed()` because the models were
+  built sequentially, with the blood PK fitted first.
+- **Human model.** Every value is `fixed()`: the PK parameters are predictions
+  and the remaining parameters are carried from the mouse. The per-kg human
+  CL/F and V/F scale linearly with the body-weight covariate `WT`; the paper
+  simulated 70 kg.
+- **No variability.** The paper fitted mean data and reports neither
+  between-animal variability nor residual error; the models are typical-value
+  only.

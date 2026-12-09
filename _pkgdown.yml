@@ -2564,6 +2564,14 @@ navbar:
         href: articles/Xu_2020_daratumumab.html
       - text: "Daratumumab qsstmdd (Li 2021)"
         href: articles/Li_2021_daratumumab_qsstmdd.html
+      - text: "Daraxonrasib capan2 mouse tgi (Jiang 2024)"
+        href: articles/Jiang_2024_daraxonrasib.html
+      - text: "Daraxonrasib h441 mouse tgi (Jiang 2024)"
+        href: articles/Jiang_2024_daraxonrasib.html
+      - text: "Daraxonrasib human (Jiang 2024)"
+        href: articles/Jiang_2024_daraxonrasib.html
+      - text: "Daraxonrasib mouse (Jiang 2024)"
+        href: articles/Jiang_2024_daraxonrasib.html
       - text: "Darbepoetin (Takama 2007)"
         href: articles/Takama_2007_darbepoetin.html
       - text: "Darbepoetin alfa (Agoram 2006)"
@@ -12905,6 +12913,7 @@ articles:
   - articles/Jiang_2021_ivosidenib
   - articles/Jiang_2022_voriconazole
   - articles/Jiang_2023_imatinib
+  - articles/Jiang_2024_daraxonrasib
   - articles/Jiang_2024_empagliflozin
   - articles/Jiang_2025_fanastomig
   - articles/Jiang_2025_filgrastim
