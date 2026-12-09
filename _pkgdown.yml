@@ -3990,6 +3990,8 @@ navbar:
         href: articles/Oosten_2016_fentanyl.html
       - text: "Fentanyl (Wu 2022)"
         href: articles/Wu_2022_fentanyl.html
+      - text: "Fentanyl horse (Reed 2024)"
+        href: articles/Reed_2024_fentanyl_horse.html
       - text: "Fentanyl iv (Mann 2022)"
         href: articles/Laffont_2025_opioid_overdose_reversal_simulation.html
       - text: "Fentanyl lumped a (Pan 2019)"
@@ -14017,6 +14019,7 @@ articles:
   - articles/Rebello_2026_fluticasone
   - articles/Reddy_2015_oseltamivir_ferret
   - articles/Redhi_2026_berzosertib
+  - articles/Reed_2024_fentanyl_horse
   - articles/Reed_2025_meropenem_vaborbactam
   - articles/Reeder_2025_piperacillin_tazobactam
   - articles/Rees_2018_meropenem_ciprofloxacin
