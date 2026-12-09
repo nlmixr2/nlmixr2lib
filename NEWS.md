@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Azzariti 2023 pradofloxacin and marbofloxacin time-kill models ([doi:10.3390/antibiotics12101548](https://doi.org/10.3390/antibiotics12101548)) -- in vitro, canine pyoderma isolates of *S. pseudintermedius*, *S. aureus* and *E. coli*.
+- Add Knych 2023 lidocaine with epinephrine ([doi:10.1186/s12917-023-03787-x](https://doi.org/10.1186/s12917-023-03787-x)) -- healthy Thoroughbred horses after a palmar digital nerve block.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
