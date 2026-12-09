@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pawaskar 2022 garadacimab mPBPK/TMDD with FXIIa-mediated kallikrein activity and aPTT ([doi:10.1111/cts.13192](https://doi.org/10.1111/cts.13192)) -- cynomolgus monkeys (fit) and the 70 kg adult first-in-human projection.
+- Add Liu 2022 rituximab ([doi:10.1111/cts.13186](https://doi.org/10.1111/cts.13186)) -- adults with newly diagnosed diffuse large B-cell lymphoma on triweekly R-CHOP (registers the `ANN_ARBOR_LT3` covariate).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

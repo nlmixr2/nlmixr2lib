@@ -9544,6 +9544,8 @@ navbar:
         href: articles/Liang_2024_rituximab.html
       - text: "Rituximab (Lioger 2017)"
         href: articles/Lioger_2017_rituximab.html
+      - text: "Rituximab (Liu 2022)"
+        href: articles/Liu_2022_rituximab.html
       - text: "Rituximab (Pan 2019)"
         href: articles/Pan_2019_rituximab.html
       - text: "Rituximab (Rozman 2017)"
@@ -14361,6 +14363,7 @@ articles:
   - articles/Liu_2022_dioxin_mixture_pbpk
   - articles/Liu_2022_escitalopram
   - articles/Liu_2022_nifedipine
+  - articles/Liu_2022_rituximab
   - articles/Liu_2022_tacrolimus
   - articles/Liu_2023_bintrafuspAlfa
   - articles/Liu_2023_inflammation_cyp3a4_gfr
