@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ngo 2024 rifampicin ([doi:10.1093/cid/ciae119](https://doi.org/10.1093/cid/ciae119)) -- adolescents and adults with drug-susceptible pulmonary tuberculosis on 600 mg flat daily dosing (Study 31/ACTG A5349).
+- Add Song 2024 dexamethasone maternal-fetal PK/PD/endpoint models for fetal lung maturation ([doi:10.1021/acsptsci.3c00391](https://doi.org/10.1021/acsptsci.3c00391)) -- pregnant sheep and pregnant monkey (preclinical model-based meta-analysis).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

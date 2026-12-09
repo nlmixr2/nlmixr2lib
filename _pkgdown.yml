@@ -2880,12 +2880,16 @@ navbar:
         href: articles/Yu_2026_dexamethasone_horse_poppkpd.html
       - text: "Dexamethasone human (Nyman 2020)"
         href: articles/Nyman_2020_dexamethasone.html
+      - text: "Dexamethasone monkey (Song 2024)"
+        href: articles/Song_2024_dexamethasone_lung_maturation.html
       - text: "Dexamethasone rabbit (Toffoletto 2023)"
         href: articles/Toffoletto_2023_dexamethasone_rabbit.html
       - text: "Dexamethasone rat (Li 2012)"
         href: articles/Li_2012_dexamethasone_rat.html
       - text: "Dexamethasone rat (Nyman 2020)"
         href: articles/Nyman_2020_dexamethasone.html
+      - text: "Dexamethasone sheep (Song 2024)"
+        href: articles/Song_2024_dexamethasone_lung_maturation.html
       - text: "Dexketoprofen pbpk (Zhang 2022)"
         href: articles/Zhang_2022_dexketoprofen_pbpk.html
       - text: "Dexmedetomidine (Han 2023)"
@@ -14794,7 +14798,7 @@ articles:
   - articles/Song_2017_vancomycin
   - articles/Song_2019_dexmedetomidine
   - articles/Song_2022_danofloxacin_carp
-  - articles/Song_2023_interleukin6_signaling_qsp
+  - articles/Song_2024_dexamethasone_lung_maturation
   - articles/Song_2024_maribavir
   - articles/Song_2024_tigecycline
   - articles/Song_2025_infliximab
