@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2023 fenitrothion PBK (rat and human) ([doi:10.1021/acs.est.3c07077](https://doi.org/10.1021/acs.est.3c07077)) -- whole-body toxicokinetic models of the organophosphate insecticide and its metabolites fenitrooxon and 3-methyl-4-nitrophenol, the kinetic engine of an acetylcholinesterase-inhibition QIVIVE.
+- Add Reeves 2023 VRC01 PK and HIV-1 viral dynamics ([doi:10.1038/s41467-023-43384-y](https://doi.org/10.1038/s41467-023-43384-y)) -- adults who acquired HIV-1 during the AMP trials of VRC01.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
