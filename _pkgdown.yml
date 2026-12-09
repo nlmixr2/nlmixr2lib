@@ -3394,6 +3394,8 @@ navbar:
         href: articles/Zhang_2016_doxycycline.html
       - text: "Doxycycline rabbit (Mileva 2021)"
         href: articles/Mileva_2021_doxycycline_rabbit.html
+      - text: "Dphp pbpk (McNally 2021)"
+        href: articles/McNally_2021_DPHP.html
       - text: "Droperidol (Foo 2016)"
         href: articles/Foo_2016_droperidol.html
       - text: "Drospirenone (Reif 2013)"
@@ -14392,6 +14394,7 @@ articles:
   - articles/McLaughlin_2026_axicabtagene_brexucabtagene
   - articles/McManamey_2023_pimobendan_dog
   - articles/McNally_2011_mxylene
+  - articles/McNally_2021_DPHP
   - articles/Mead_2023_colistin_chicken
   - articles/MedellinGaribay_2015_gentamicin
   - articles/Medhora_2021_lisinopril_rat
