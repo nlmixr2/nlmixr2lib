@@ -5374,6 +5374,14 @@ navbar:
         href: articles/Miyazaki_2020_insulin_rat.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
+      - text: "Interferon alfa 2b anc (IrurzunArana 2020)"
+        href: articles/IrurzunArana_2020_interferon_alfa_2b_melanoma.html
+      - text: "Interferon alfa 2b ldh os (IrurzunArana 2020)"
+        href: articles/IrurzunArana_2020_interferon_alfa_2b_melanoma.html
+      - text: "Interferon alfa 2b mia (IrurzunArana 2020)"
+        href: articles/IrurzunArana_2020_interferon_alfa_2b_melanoma.html
+      - text: "Interferon alfa 2b s100b (IrurzunArana 2020)"
+        href: articles/IrurzunArana_2020_interferon_alfa_2b_melanoma.html
       - text: "InterferonAlfa2a (Jeon 2013)"
         href: articles/Jeon_2013_interferonAlfa2a.html
       - text: "Inulin rat pbpk (Hirasawa 2022)"
@@ -13392,6 +13400,7 @@ articles:
   - articles/Ippolito_2024_pacmilimab_qsp
   - articles/Ippolito_2024b_pacmilimab_qsp
   - articles/Irie_2021_favipiravir
+  - articles/IrurzunArana_2020_interferon_alfa_2b_melanoma
   - articles/Isbister_2015_snake_antivenom
   - articles/Ishibashi_2024_ensitrelvir
   - articles/Ishihara_2020_piperacillin_tazobactam

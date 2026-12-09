@@ -4698,6 +4698,31 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Carreno_2025_linerixibat.R`, `Shoji_2017_fosdagrocorat_oc.R`, `Shoji_2017_fosdagrocorat_p1np.R`.
 
 
+### la50, a50 (**canonical log-transformed K-PD compartment AMOUNT giving half-maximal effect**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed AMOUNT of drug (or of a drug-elicited signal) in a K-PD virtual or transit compartment that produces half the maximal effect, i.e. the amount-axis sibling of `lec50` (concentration), `ledk50` (dose rate) and `led50` (administered dose): with `A` the amount in the compartment, the effect is `emax * A / (a50 + A)`. Carries the units of the dose (mg, MU, ...). Inside `model()` the bare name is `a50`.
+- **Source aliases:**
+  - `TR50`, `A50` -- Irurzun-Arana 2020 Eq. 15 and Table 3 ("TR50 (U x 10^6)"); Figure 2 caption ("A50, amount of drug producing 50% of the maximum elimination").
+- **Example models:** `IrurzunArana_2020_interferon_alfa_2b_ldh_os.R` (founding example; `la50 <- fixed(log(23.7))` MU, the interferon alfa-2b amount in the K-PD transit compartment giving half the maximal tumour-activity kill rate), `IrurzunArana_2020_interferon_alfa_2b_mia.R`, `IrurzunArana_2020_interferon_alfa_2b_s100b.R`.
+- **Notes:** A K-PD model has no volume, so the half-maximal point is an amount, not a concentration; reusing `lec50` would misstate its units. Distinct from `lvba50`, the central amount at half the maximal saturable-binding volume reduction. A downstream user must read the amount units off `label()`.
+
+### lkkill, kkill (**canonical log-transformed maximal drug-induced kill rate of a tumour or cell state**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed maximal first-order rate constant (1/time) at which a drug kills a tumour, tumour-activity or target-cell state, scaled by a dimensionless drug-effect function: `d/dt(tumor) <- p * tumor - kkill * E(drug) * tumor` with `E` in [0, 1] (Emax, linear or K-PD). Inside `model()` the bare name is `kkill`; drug-suffixed forms `lkkill_<drug>` name the kill rate of each agent in a combination.
+- **Source aliases:**
+  - `kkill_max` -- Irurzun-Arana 2020 Eq. 15 and Table 3.
+  - `KD` -- Tan 2025 Table 4 ('Decay rate KD (day-1)').
+- **Example models:** `IrurzunArana_2020_interferon_alfa_2b_ldh_os.R`, `IrurzunArana_2020_interferon_alfa_2b_mia.R`, `IrurzunArana_2020_interferon_alfa_2b_s100b.R` (Emax kill of a latent tumour activity by the K-PD interferon signal), `Tan_2025_pazopanib_tumor_mrcc.R`, `Tan_2025_pazopanib_tumor_sts.R`, `Tsai_2022_cart_pleural_tumor_mouse.R`, `Chigutsa_2026_abemaciclib.R`.
+- **Notes:** Distinct from `lemax`, a maximal increment of a generic drug effect, and from the tumour-growth rate `lp` / `lkgrow`. `Ojara_2023_paclitaxel_tgi.R` uses the same name for a second-order constant multiplied by an exposure (units 1/(umol*h/L)/h); in that use the exposure units must be in the `label()`.
+
+### lhaz_base, haz_base (**canonical log-transformed baseline hazard of a time-to-event model**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed baseline hazard (1/time) of a parametric time-to-event sub-model: the hazard at the reference covariates and in the absence of drug, multiplied by `exp(...)` predictor terms. For a constant (exponential) baseline it is the whole time dependence; Weibull or Gompertz shapes add their own shape parameter. Inside `model()` the bare name is `haz_base`. An event suffix (`lhaz_base_os`, `lhaz_base_pfs`, `lhaz_base_hold`) names which event the hazard belongs to, and a period suffix (`lhaz_base_p1`) names one piece of a piecewise-constant baseline.
+- **Source aliases:**
+  - `lambda`, `lambda0`, `BaseHazard`, `theta_base` -- e.g. Irurzun-Arana 2020 Eq. 17 and Table 3 (OS 'lambda'); Jones 2019 Table 2 'BaseHazard'.
+- **Example models:** `Jones_2019_olaratumab_os_cmin1.R`, `Jones_2019_olaratumab_pfs_cavg.R`, `Hong_2026_datopotamab_os.R`, `Hong_2026_datopotamab_pfs.R`, `Sheng_2026_sugemalimab_os.R`, `Sheng_2026_sugemalimab_pfs_bicr.R` (piecewise `lhaz_base_p1`, `_p2`), `Lacy_2018_cabozantinib_dose_modification.R` (`lhaz_base_hold`), `Wang_2022_aripiprazole_relapse.R`, `IrurzunArana_2020_interferon_alfa_2b_ldh_os.R` (`lhaz_base_os`, constant OS hazard multiplied by `exp(beta * relative change in LDH)`).
+- **Notes:** Preferred over `llambda0_<event>`, because `llambda0` already has a non-hazard meaning in shipped models. The cumulative hazard it feeds is the `cumhaz` state.
+
 ### lkadair1, kadair1, lkadair2, kadair2 (**canonical constants of the Adair biphasic effect function**)
 - **Type:** paper-named-param
 - **Role:** The two denominator constants of an Adair biphasic (bell-shaped) drug-effect function, `Sd = Smax * C / (kadair1 + C + kadair2 * C^2)`. `kadair1` is the LINEAR denominator constant and carries concentration units; `kadair2` is the QUADRATIC self-inhibition constant and carries RECIPROCAL concentration units, and it is the term that creates the descending limb, so the effect peaks at `C = sqrt(kadair1 / kadair2)`. Both are strictly positive and are log-transformed in `ini()` as `lkadair1` / `lkadair2`, bare inside `model()`. `Smax` uses the existing `lsmax` / `smax` naming. Use this family for any biphasic concentration-response of Adair or substrate-inhibition shape, not only for the glucose-insulin case.

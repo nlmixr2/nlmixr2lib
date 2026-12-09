@@ -605,8 +605,8 @@ The Cao 2013 mAb mPBPK family uses paper-anatomical compartment names that are a
 - **Type:** compartment
 - **Role:** Tumor / tumour-size compartment in oncology TGI models.
 - **Source aliases:** none.
-- **Example models:** `AitOudhia_2016_sunitinib.R`, `NA_NA_sunitinib.R`, `Schindler_2016_sunitinib.R`.
-- **Notes:** `tumor` is also a registered organ of the `pbpkSubCompartmentRegex` header pattern, so a permeability-limited tumour / target-tissue PBPK model carries drug in `is_tumor` (the vascular + interstitial, i.e. extracellular, space) and `int_tumor` (the intracellular space) -- exactly as `is_liver` / `int_liver` do for the liver. Source aliases for those two sub-compartments include `C_tumourEx` / `C_tumourIC` (`Aoki_2024_intratarget_microdosing_pbpk.R`, whose Table 1 calls the same two spaces "volume of target" and "volume of inner-cellular space of the target"). Note the distinction from the bare `tumor` state above, which holds a tumour *size* in a TGI model rather than a drug concentration, and from `ecf`, the single lumped brain / tumour extracellular-fluid space used by microdialysis models that do not resolve an intracellular compartment.
+- **Example models:** `AitOudhia_2016_sunitinib.R`, `NA_NA_sunitinib.R`, `Schindler_2016_sunitinib.R`, `IrurzunArana_2020_interferon_alfa_2b_ldh_os.R`, `IrurzunArana_2020_interferon_alfa_2b_mia.R`, `IrurzunArana_2020_interferon_alfa_2b_s100b.R` (a latent, unobserved 'tumour activity' on a relative scale, `tumor(0) <- 1` at diagnosis, growing exponentially and killed by a K-PD drug signal; it drives the synthesis of serum tumour markers).
+- **Notes:** A latent tumour burden normalised to 1 at a reference time (the source's 'tumour activity') uses this same name, with `units = "(relative)"` in `compartmentData`; do not mint a separate `tumor_activity` state. `tumor` is also a registered organ of the `pbpkSubCompartmentRegex` header pattern, so a permeability-limited tumour / target-tissue PBPK model carries drug in `is_tumor` (the vascular + interstitial, i.e. extracellular, space) and `int_tumor` (the intracellular space) -- exactly as `is_liver` / `int_liver` do for the liver. Source aliases for those two sub-compartments include `C_tumourEx` / `C_tumourIC` (`Aoki_2024_intratarget_microdosing_pbpk.R`, whose Table 1 calls the same two spaces "volume of target" and "volume of inner-cellular space of the target"). Note the distinction from the bare `tumor` state above, which holds a tumour *size* in a TGI model rather than a drug concentration, and from `ecf`, the single lumped brain / tumour extracellular-fluid space used by microdialysis models that do not resolve an intracellular compartment.
 
 ### tumor_size, TS (**canonical TGI tumor-size output state**)
 - **Type:** compartment
@@ -2541,8 +2541,29 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Type:** compartment
 - **Role:** Serum lactate dehydrogenase (LDH, U/L) biomarker PD output. LDH is the standard clinical marker of intravascular hemolysis and, more generally, of cell turnover / tissue damage; complement-inhibitor and hemolytic-disease PK/PD models take it as a direct or indirect response endpoint.
 - **Source aliases:** `LDH`, `BASELDH`, `TVBLDH` -- Crass 2024 ESM Table 1 LDH control stream (`COMP = (LDH)`, `EFF = BASELDH*(1-EDRUG)`).
-- **Example models:** `Crass_2024_pegcetacoplan_ldh.R` (founding example; direct sigmoidal Emax LDH suppression by pegcetacoplan in paroxysmal nocturnal hemoglobinuria, with baseline and maximal effect stratified by baseline eculizumab status; algebraic output `ldh <- rbase * (1 - edrug)` with log-scale (`lnorm`) residual error).
+- **Example models:** `Crass_2024_pegcetacoplan_ldh.R` (founding example; direct sigmoidal Emax LDH suppression by pegcetacoplan in paroxysmal nocturnal hemoglobinuria, with baseline and maximal effect stratified by baseline eculizumab status; algebraic output `ldh <- rbase * (1 - edrug)` with log-scale (`lnorm`) residual error), `IrurzunArana_2020_interferon_alfa_2b_ldh_os.R` (LDH turnover state whose synthesis is driven by a latent tumour activity `tumor`; observed as `lnldh`, and its relative change from baseline drives an overall-survival hazard).
 - **Notes:** Counterpart to the existing `LDH` covariate canonical in `inst/references/covariate-columns.md`, following the same covariate-versus-output-state pairing convention already documented for `Hba1c` / `HBA1C`: the covariate entry represents the baseline or observed clinical measurement used as a predictor, and `ldh` is the modelled dynamic output state. Distinct from the `lactate` canonical, which is the plasma L-lactate *metabolite* concentration (mmol/L) in turnover models -- LDH is an enzyme activity (U/L) and a different quantity, the same distinction the covariate register draws between `LDH` and `LACT`.
+
+### melanoma_inhibitory_activity (**canonical serum melanoma inhibitory activity protein turnover state**)
+- **Type:** compartment
+- **Role:** Serum melanoma inhibitory activity protein (MIA, ng/mL), a circulating melanoma tumour marker, held as a turnover state whose zero-order synthesis is driven by a latent tumour burden and which is eliminated first-order.
+- **Source aliases:** `MIA`, `Biomarker_j` (j = MIA) -- Irurzun-Arana 2020 Eq. 16 and Table 3.
+- **Example models:** `IrurzunArana_2020_interferon_alfa_2b_mia.R` (founding example; `d/dt(melanoma_inhibitory_activity) <- kin * tumor - kout * melanoma_inhibitory_activity`, with the latent tumour activity `tumor` killed by a K-PD interferon alfa-2b signal).
+- **Notes:** Spelled out rather than abbreviated because `mia` is not a self-explanatory analyte token. The natural-log observation of this state is `lnmelanoma_inhibitory_activity`. Sibling melanoma serum markers in the same paper are `ldh` and `s100b`.
+
+### s100b (**canonical serum S100 calcium-binding protein B turnover state**)
+- **Type:** compartment
+- **Role:** Serum S100 calcium-binding protein B (S100B, ng/mL), a circulating melanoma tumour marker, held as a turnover state whose zero-order synthesis is driven by a latent tumour burden and which is eliminated first-order.
+- **Source aliases:** `S100B`, `S100`, `Biomarker_j` (j = S100B) -- Irurzun-Arana 2020 Eq. 16 and Table 3.
+- **Example models:** `IrurzunArana_2020_interferon_alfa_2b_s100b.R` (founding example; same structure as `melanoma_inhibitory_activity`).
+- **Notes:** `s100b` is the analyte's own assay name, used in lower case like `ldh`. The natural-log observation of this state is `lns100b`. S100B is also a marker of brain injury; a neurological model of the same protein should reuse this name.
+
+### lnldh, lnmelanoma_inhibitory_activity, lns100b (**canonical natural-logarithm serum tumour-marker outputs**)
+- **Type:** compartment
+- **Role:** Natural logarithm of a serum tumour-marker state (`ldh` in U/L, `melanoma_inhibitory_activity` and `s100b` in ng/mL), used as the observation when the source fitted the log-transformed marker. Algebraic outputs (`lnldh <- log(ldh)`); the residual error is specified on this log value.
+- **Source aliases:** `log(LDH)`, `log(MIA)`, `log(S100B)` -- Irurzun-Arana 2020 Methods ("the continuous data of the different biomarkers ... were logarithmically transformed").
+- **Example models:** `IrurzunArana_2020_interferon_alfa_2b_ldh_os.R`, `IrurzunArana_2020_interferon_alfa_2b_mia.R`, `IrurzunArana_2020_interferon_alfa_2b_s100b.R` (founding examples; proportional residual error on the log value, `lnldh ~ prop(propSd)`).
+- **Notes:** Members of the `ln<analyte>` family started by `lnalt`: the `ln` prefix is followed by the registered name of the state being log-transformed. Use the untransformed state (`ldh`) as the output instead when the source fitted the marker on its natural scale, with `lnorm()` error if that error is exponential.
 
 ### alternative_pathway_activity (**canonical complement alternative pathway activity PD output**)
 - **Type:** compartment

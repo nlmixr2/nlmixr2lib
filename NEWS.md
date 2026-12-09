@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Thorsted 2020 cefuroxime time-kill and endotoxin release ([doi:10.1128/AAC.02070-19](https://doi.org/10.1128/AAC.02070-19)) -- in vitro *Escherichia coli* in static and dynamic time-kill experiments.
+- Add Irurzun-Arana 2020 interferon alfa-2b LDH / MIA / S100B biomarker, overall-survival and neutropenia models ([doi:10.1038/s41598-020-63441-6](https://doi.org/10.1038/s41598-020-63441-6)) -- adults with resected stage IIB-III melanoma on adjuvant high-dose interferon.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
