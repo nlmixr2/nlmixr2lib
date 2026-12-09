@@ -2,7 +2,7 @@
 
 # development version
 
-- Add McManamey 2023 pimobendan and O-desmethyl-pimobendan ([doi:10.1111/jvim.16891](https://doi.org/10.1111/jvim.16891)) -- client-owned dogs with myxomatous mitral valve disease.
+- Add Galileya 2023 rifampicin, isoniazid and pyrazinamide ([doi:10.1371/journal.pmed.1004303](https://doi.org/10.1371/journal.pmed.1004303)) -- children with tuberculosis, with and without HIV, in South Africa, Zambia, Malawi and India.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
