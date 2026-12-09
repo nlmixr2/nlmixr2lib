@@ -6336,6 +6336,8 @@ navbar:
         href: articles/Fratoni_2025_humanized_exposures_mouse.html
       - text: "Meropenem qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Meropenem rabbit (Farrington 2024)"
+        href: articles/Farrington_2024_meropenem_rabbit.html
       - text: "Meropenem tobramycin PAO1 (Landersdorfer 2018)"
         href: articles/Landersdorfer_2018_meropenem_tobramycin.html
       - text: "Meropenem tobramycin PAOmutS (Landersdorfer 2018)"
@@ -12365,6 +12367,7 @@ articles:
   - articles/Farrell_2012_farletuzumab
   - articles/Farrell_2013_conestatAlfa
   - articles/Farrell_2014_eltrombopag
+  - articles/Farrington_2024_meropenem_rabbit
   - articles/Fasanmade_2009_infliximab
   - articles/Fattinger_1991_quinidine
   - articles/Fau_2020_isatuximab
