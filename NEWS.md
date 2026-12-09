@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Romano 2021 chloroquine, hydroxychloroquine (whole blood and plasma) and remdesivir / GS-441524 ([doi:10.3390/pharmaceutics13081299](https://doi.org/10.3390/pharmaceutics13081299)) -- adult and macaque models extrapolated to children aged 2-17 years for SARS-CoV-2 dose rationale.
+- Add Galeotti 2021 deferasirox ([doi:10.3390/pharmaceutics13081238](https://doi.org/10.3390/pharmaceutics13081238)) -- children with iron overload after allogeneic haematopoietic stem cell transplantation.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
