@@ -7096,6 +7096,8 @@ navbar:
         href: articles/Rostami_2022_nicotine_pbpk.html
       - text: "Nicotine pbpk (Salehi 2025)"
         href: articles/Salehi_2025_nicotine_pbpk.html
+      - text: "Nicotine placentaperfusion (Ho 2024)"
+        href: articles/Ho_2024_nicotine_placentaperfusion.html
       - text: "Nicotine rabbit pbpk (Porchet 1987)"
         href: articles/Porchet_1987_nicotine_pbpk.html
       - text: "Nicotine transdermal (OlssonGisleskog 2021)"
@@ -12724,6 +12726,7 @@ articles:
   - articles/Hirt_2009_efavirenz
   - articles/Hirunsomboon_2026_vancomycin
   - articles/Hishe_2023_oxypurinol
+  - articles/Ho_2024_nicotine_placentaperfusion
   - articles/Ho_2025_betalactam_pbp78_CRAB
   - articles/Hoch_2014_etirinotecanPegol
   - articles/Hodiamont_2017_gentamicin

@@ -1,0 +1,284 @@
+---
+title: "Nicotine placental cotyledon perfusion (Ho 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nicotine placental cotyledon perfusion (Ho 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("Ho_2024_nicotine_placentaperfusion")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.3389/fphar.2024.1275467>
+* Open-access full text: <https://europepmc.org/article/MED/38681194>
+
+# What this file is, and what it is not
+
+Ho and colleagues built an in silico model of an *ex vivo* placental cotyledon
+perfusion experiment for nicotine. The conceptual circuit (their Figure 1A) has
+seven well-stirred compartments: a maternal reservoir feeding a maternal artery
+and the intervillous (maternal) placental perfusate, a trophoblast layer, and a
+fetal capillary feeding a fetal vein and the fetal reservoir. Nicotine crosses
+the microvillus membrane (maternal side) by passive diffusion and the basal
+membrane (fetal side) by passive diffusion plus bidirectional organic-cation
+transporter (OCT) activity. The seven ordinary differential equations are their
+Equations 1-7 and the parameter values are their Table 1.
+
+This file packages that model with the Table 1 **nominal** parameter values --
+the deterministic MATLAB (ODE45) model whose output is Figure 2, where it is
+compared against the *ex vivo* data of Pastrakuljic et al. (1998). The paper
+does two further things that this file does **not** reproduce, because the
+numbers needed are not printed:
+
+* a Monolix mixed-effects re-fit of the four permeability-surface parameters,
+  with a proportional error model and correlated random effects on all four --
+  the fitted point estimates are in Table 1 ("Monolix fitting" column) but the
+  random-effect variances, their correlations, and the proportional-error
+  magnitude are not reported, so the stochastic model cannot be rebuilt; and
+* an OCT-inhibition scenario (Figure 3), simulated by adjusting the four
+  parameters to values that are shown only graphically.
+
+Both are described in the model file's `population$notes`. The nominal
+deterministic model below is the fully-specified, data-validated part of the
+paper.
+
+# Population
+
+The model describes an isolated human term placenta, not a patient population.
+The validation data are the maternal- and fetal-reservoir nicotine
+concentrations of a closed (recirculating) dual-side cotyledon perfusion,
+reported by Pastrakuljic et al. (*Am J Obstet Gynecol* 1998) and shown as the
+symbols in Figure 2 of Ho 2024. Nicotine was added to the 250 mL maternal
+reservoir to an initial concentration of 40 ng/mL -- a plasma level typical
+after cigarette smoking -- giving a 10,000 ng load; the fetal reservoir held
+150 mL. Flows were approximately 13-15 mL/min on the maternal side and
+3-4 mL/min on the fetal side (nominal 15 and 3 mL/min). Placentas were taken
+from non-smoking mothers with no chronic drug therapy. Cotinine, the major
+nicotine metabolite, was not detectable in either reservoir, so no placental
+metabolism is modelled.
+
+```{r population, echo = FALSE, results = "asis"}
+cat("* Species: ", ui$meta$population$species, "\n", sep = "")
+cat("* System: ", ui$meta$population$system, "\n", sep = "")
+cat("* Dose: ", ui$meta$population$dose_range, "\n", sep = "")
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Maternal flow `Q_m` (`q_mat`) | 15 mL/min, fixed | Table 1 (Pastrakuljic 1998) |
+| Fetal flow `Q_f` (`q_fet`) | 3 mL/min, fixed | Table 1 (Pastrakuljic 1998) |
+| Maternal reservoir `V_mr` (`v_mr`) | 250 mL, fixed | Table 1 (Pastrakuljic 1998) |
+| Maternal artery `V_ma` (`v_ma`) | 0.15 mL, fixed | Table 1 (Ho 2022) |
+| Maternal placenta `V_mp` (`v_mp`) | 74.7 mL, fixed | Table 1 (Ho 2022) |
+| Trophoblast `V_t` (`v_t`) | 2.68 mL, fixed | Table 1 (Ho 2022) |
+| Fetal capillary `V_fc` (`v_fc`) | 1.34 mL, fixed | Table 1 (Ho 2022) |
+| Fetal vein `V_fv` (`v_fv`) | 0.15 mL, fixed | Table 1 (Ho 2022) |
+| Fetal reservoir `V_fr` (`v_fr`) | 150 mL, fixed | Table 1 (Pastrakuljic 1998) |
+| MVM passive diffusion `PS_MVM,diff` (`lps_mvm_diff`) | 15.12 mL/min | Table 1 "Value" (Fitted) |
+| BM passive diffusion `PS_BM,diff` (`lps_bm_diff`) | 12.13 mL/min | Table 1 "Value" (Fitted) |
+| OCT active influx `PS_BM,act,inf` (`lps_bm_act_inf`) | 0.9 mL/min | Table 1 "Value" (Fitted) |
+| OCT active efflux `PS_BM,act,eff` (`lps_bm_act_eff`) | 1.2 mL/min | Table 1 "Value" (Fitted) |
+| Dose | 10,000 ng into the maternal reservoir (40 ng/mL x 250 mL) | Methods 2.1 |
+| Maternal reservoir / artery / placenta balances | Equations 1-3 | Methods 2.1 |
+| Trophoblast balance | Equation 4 | Methods 2.1 |
+| Fetal capillary / vein / reservoir balances | Equations 5-7 | Methods 2.1 |
+| Validation data (symbols, Figure 2) | Pastrakuljic et al. (1998) | Figure 2 |
+
+The paper's equations are written in concentration (`dC_i/dt = flux / V_i`); the
+model file integrates amounts (`d/dt(amount_i) = flux`, with
+`amount_i = C_i * V_i`) so that the dose can be given as a mass into the
+maternal reservoir. The two forms are identical.
+
+# Simulation
+
+The sampling scheme (Methods 2.1) was every 5 min for the first half hour, then
+every half hour. We solve on a fine grid through 150 min.
+
+```{r simulate}
+dose_ng <- 40 * 250 # 40 ng/mL initial maternal reservoir concentration x 250 mL
+tgrid <- sort(unique(c(seq(0, 150, by = 1), seq(0, 30, by = 5), c(60, 90, 120, 150))))
+ev <- et(amt = dose_ng, cmt = "maternal_reservoir") |>
+  et(tgrid, cmt = "maternal_reservoir")
+sim <- as.data.frame(rxSolve(mod, ev))
+head(sim[, c("time", "Cmaternal", "Cfetal")])
+```
+
+## Mass is conserved
+
+The circuit is closed and has no metabolism or loss, so the total nicotine in
+the seven compartments must equal the 10,000 ng load at every time.
+
+```{r mass-balance}
+total_ng <- with(
+  sim,
+  maternal_reservoir + maternal_artery + maternal_placenta + trophoblast +
+    fetal_capillary + fetal_vein + fetal_reservoir
+)
+range(total_ng)
+stopifnot(all(abs(total_ng - dose_ng) < 1e-6))
+```
+
+## The long-time equilibrium is fixed by the parameters
+
+At equilibrium every net flux is zero. The maternal reservoir, artery, placenta
+and trophoblast equalise to a common concentration `X`; the fetal capillary,
+vein and reservoir equalise to `X` times the ratio of the basal-membrane
+fetal-to-trophoblast conductance to the trophoblast-to-fetal conductance,
+`(PS_BM,diff + PS_BM,act,eff) / (PS_BM,act,inf + PS_BM,diff)`. Because the OCT
+efflux (1.2) slightly exceeds the influx (0.9), the fetal side settles about
+2.3% above the maternal side -- the model's mechanistic basis for the clinical
+observation that umbilical nicotine is a little higher than maternal. Mass
+conservation then pins `X`.
+
+```{r equilibrium}
+est <- setNames(ui$iniDf$est, ui$iniDf$name)
+ps <- exp(est[c("lps_mvm_diff", "lps_bm_diff", "lps_bm_act_inf", "lps_bm_act_eff")])
+names(ps) <- c("mvm_diff", "bm_diff", "bm_act_inf", "bm_act_eff")
+ratio_fm <- (ps[["bm_diff"]] + ps[["bm_act_eff"]]) / (ps[["bm_act_inf"]] + ps[["bm_diff"]])
+vol_mat <- 250 + 0.15 + 74.7 + 2.68 # maternal reservoir + artery + placenta + trophoblast
+vol_fet <- 1.34 + 0.15 + 150 # fetal capillary + vein + reservoir
+X <- dose_ng / (vol_mat + ratio_fm * vol_fet)
+eq <- c(maternal = X, fetal = ratio_fm * X, ratio = ratio_fm)
+eq
+
+# Solve far past the experiment and compare against the analytic equilibrium.
+late <- as.data.frame(rxSolve(mod, et(amt = dose_ng, cmt = "maternal_reservoir") |>
+  et(c(0, 3000), cmt = "maternal_reservoir")))
+late_mr <- late$Cmaternal[late$time == 3000]
+late_fr <- late$Cfetal[late$time == 3000]
+stopifnot(
+  abs(late_mr - eq[["maternal"]]) < 1e-2,
+  abs(late_fr - eq[["fetal"]]) < 1e-2,
+  abs(late_fr / late_mr - ratio_fm) < 1e-4
+)
+```
+
+## Qualitative behaviour
+
+```{r shape-checks}
+mr <- sim$Cmaternal
+fr <- sim$Cfetal
+stopifnot(
+  abs(mr[sim$time == 0] - 40) < 1e-6, # maternal starts at the loaded 40 ng/mL
+  fr[sim$time == 0] == 0, # fetal starts empty
+  all(diff(mr) <= 1e-8), # maternal reservoir falls monotonically
+  all(diff(fr) >= -1e-8) # fetal reservoir rises monotonically
+)
+# Within the 150-min experiment the maternal reservoir is still above the fetal
+# (they cross only as both approach the equilibrium checked above, where the
+# fetal side settles ~2.3% higher); the earlier crossover the paper describes is
+# the OCT-inhibition scenario of Figure 3, not this nominal Figure 2 model.
+stopifnot(tail(mr, 1) > tail(fr, 1), eq[["fetal"]] > eq[["maternal"]])
+```
+
+# Comparison with the ex vivo data (Figure 2)
+
+The symbols in Figure 2 are the Pastrakuljic 1998 maternal- and fetal-reservoir
+concentrations; the maintainers digitised them from that figure. Digitised
+points carry a few ng/mL of reading error, so the comparison below is on the
+centre of the series (median absolute difference), not on individual points.
+
+```{r figure2-data}
+# Maintainer digitisation of Figure 2 of Ho 2024 (symbols = Pastrakuljic 1998).
+fig2 <- tibble::tribble(
+  ~time, ~maternal, ~fetal,
+  0, 40.0, 0.0,
+  5, 35.0, 2.0,
+  10, 33.0, 3.0,
+  15, 29.0, 3.5,
+  20, 30.0, 4.0,
+  25, 28.0, 5.0,
+  30, 29.0, 6.0,
+  40, 27.0, 8.0,
+  50, 25.0, 9.0,
+  60, 24.0, 12.0,
+  90, 22.0, 15.0,
+  120, 21.0, 18.0
+)
+pred_at <- function(t, y) approx(sim$time, y, xout = t)$y
+cmp <- fig2 |>
+  mutate(
+    model_maternal = pred_at(time, sim$Cmaternal),
+    model_fetal = pred_at(time, sim$Cfetal)
+  )
+cmp |>
+  dplyr::rename(
+    "Time (min)" = time,
+    "Maternal, Fig 2 (ng/mL)" = maternal,
+    "Maternal, model" = model_maternal,
+    "Fetal, Fig 2 (ng/mL)" = fetal,
+    "Fetal, model" = model_fetal
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r figure2-robust}
+# Robust, digitisation-tolerant agreement: the model tracks the centre of both
+# series to within a few ng/mL.
+med_abs_mat <- median(abs(cmp$model_maternal - cmp$maternal))
+med_abs_fet <- median(abs(cmp$model_fetal - cmp$fetal))
+c(maternal = med_abs_mat, fetal = med_abs_fet)
+stopifnot(med_abs_mat < 3, med_abs_fet < 3)
+```
+
+```{r figure2-plot, fig.width = 7, fig.height = 4.5}
+obs_long <- bind_rows(
+  tibble::tibble(time = fig2$time, conc = fig2$maternal, reservoir = "maternal"),
+  tibble::tibble(time = fig2$time, conc = fig2$fetal, reservoir = "fetal")
+)
+sim_long <- sim |>
+  select(time, maternal = Cmaternal, fetal = Cfetal) |>
+  pivot_longer(-time, names_to = "reservoir", values_to = "conc")
+ggplot() +
+  geom_line(data = sim_long, aes(time, conc, colour = reservoir)) +
+  geom_point(data = obs_long, aes(time, conc, colour = reservoir), shape = 1) +
+  labs(
+    x = "Time (min)", y = "Nicotine (ng/mL)", colour = "Reservoir",
+    caption = "Lines: this model. Circles: Figure 2 of Ho 2024 (Pastrakuljic 1998). Replicates Figure 2."
+  ) +
+  theme_bw()
+```
+
+Nicotine crosses rapidly from the maternal to the fetal side; the maternal
+reservoir falls from 40 ng/mL toward the low-20s while the fetal reservoir
+rises from zero, and the two converge near 150 min, matching Figure 2.
+
+# Assumptions and deviations
+
+* **Nominal parameters only.** The file ships the Table 1 "Value" column (the
+  deterministic MATLAB model of Figure 2). The Monolix "Monolix fitting" column
+  gives different point estimates (PS_MVM,diff 91.87; PS_BM,diff 5.04;
+  PS_BM,act,inf 0.17; PS_BM,act,eff 0.0000044 mL/min) but the paper reports no
+  random-effect variances, correlations or proportional-error magnitude, so the
+  mixed-effects model is not fully specified and is not packaged. The authors
+  themselves note the four fitted parameters are not a unique set.
+* **No between-experiment variability or residual error.** None is reported for
+  the deterministic model, so the file carries typical values only and the
+  vignette uses deterministic solves.
+* **OCT-inhibition scenario not reproduced.** Figure 3 simulates OCT inhibition
+  by adjusting the four parameters to values shown only graphically; those
+  values are not printed and are not packaged.
+* **Validation data digitised.** The Figure 2 symbols (originally Pastrakuljic
+  1998) were digitised by the maintainers; the comparison is therefore made on
+  the centre of each series rather than on individual points.
+* **Cotinine not modelled.** Cotinine was undetectable in the *ex vivo*
+  experiment, consistent with negligible placental metabolism, so only nicotine
+  is modelled.
