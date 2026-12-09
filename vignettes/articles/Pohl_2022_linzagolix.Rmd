@@ -106,8 +106,8 @@ Supporting Information and its values from Table 5.
 | Baseline-E2 covariate equation `E2_0 = theta_BASE * (WT/58)^t5 * (AGE/35)^t6 * t7^ASIAN * exp(eta)` | n/a | Supporting Information section 3.2 (CodeCogs-encoded display equation) |
 | `theta_BASE` patient / healthy switch | n/a | Supporting Information section 3.2 (CodeCogs-encoded display equation) |
 | Placebo drift `PB = theta_ESS * (1 - exp(-theta_EK * WEEK))` | n/a | Supporting Information section 3.2 (CodeCogs-encoded display equation) |
-| `lbl_e2_patient` | 59.1 pg/mL | Table 5, "Baseline E2, patients", 95% CI 52.5-65.6 |
-| `lbl_e2_healthy` | 26.6 pg/mL | Table 5, "Baseline E2, healthy", 95% CI 23.3-29.8 |
+| `lrbase_e2_patient` | 59.1 pg/mL | Table 5, "Baseline E2, patients", 95% CI 52.5-65.6 |
+| `lrbase_e2_healthy` | 26.6 pg/mL | Table 5, "Baseline E2, healthy", 95% CI 23.3-29.8 |
 | `lauc50` | 1.68e5 ng*h/mL | Table 5, "Linzagolix AUC50", 95% CI 1.44e5-1.91e5; Supporting Information section 4.2 |
 | `lhill` | 1.78 | Table 5, "Sigmoidicity parameter", 95% CI 1.49-2.08; Supporting Information section 4.2 |
 | `limax` | 1 (fixed) | **Not reported anywhere in the source**; fixed by falsification against the paper's own published outputs, see below |
@@ -118,7 +118,7 @@ Supporting Information and its values from Table 5.
 | `lemax_pbo` | 0.65 | Table 5, "Placebo increase factor", 95% CI 0.465-0.834; Supporting Information section 4.2 gives the same quantity as a 1.650-fold maximum increase |
 | `lkp_e2` | 0.231 /week (fixed) | Table 5, "Placebo effect rate constant", FIXED; Supporting Information section 3.2 |
 | `e_abt_e2` | 1.58 pg/mL/week | Table 5, "E2 increase rate on add-back therapy", 95% CI 0.990-2.16; **functional form not printed by the source** |
-| `etalbl_e2` | 0.310 | Table 5, "IIV-baseline E2", shrinkage 11.9% |
+| `etalrbase_e2` | 0.310 | Table 5, "IIV-baseline E2", shrinkage 11.9% |
 | `expSd_e2_patient` | sqrt(0.610) = 0.78102 | Table 5, "Patients", 95% CI 0.571-0.649 |
 | `expSd_e2_hv` | sqrt(0.241) = 0.49092 | Table 5, "Healthy", 95% CI 0.179-0.303 |
 | Normalisation constants 52 pg/mL, 58 kg, 35 y | n/a | Supporting Information section 3.2 equations (the 52 pg/mL constant appears **only** inside the equation, in no table) |

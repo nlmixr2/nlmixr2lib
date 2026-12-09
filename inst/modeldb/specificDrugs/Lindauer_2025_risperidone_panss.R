@@ -151,7 +151,7 @@ Lindauer_2025_risperidone_panss <- function() {
 
   ini({
     # Placebo sub-model; time in days
-    lbl <- log(92.9); label("Typical baseline PANSS total score in US patients; PANSS points (unitless)") # Table 2 'BL' = 92.9
+    lrbase <- log(92.9); label("Typical baseline PANSS total score in US patients; PANSS points (unitless)") # Table 2 'BL' = 92.9
     ltd <- log(8.32); label("Time constant of the Weibull placebo response TD at PANSS_BL = 95 (day)") # Table 2 'TD' = 8.32
     pmax <- 0.117; label("Maximal placebo effect as a fractional reduction from baseline (fraction)") # Table 2 'PMAX' = 0.117
     pow <- 1.39; label("Weibull shape parameter of the placebo response (unitless)") # Table 2 'POW' = 1.39
@@ -171,7 +171,7 @@ Lindauer_2025_risperidone_panss <- function() {
     # additive on PMAX, EMAX and DRIFT (variance = SD^2). Covariances are
     # r * sqrt(var_i * var_j) from the Table 2 correlation coefficients.
     # Order TD, BL, PMAX, EMAX, DRIFT, KTHL as in the control stream BLOCK(6).
-    etaltd + etalbl + etapmax + etaemax + etadrift + etalkthl ~ c(
+    etaltd + etalrbase + etapmax + etaemax + etadrift + etalkthl ~ c(
       log(1 + 0.583^2),
       -0.264 * sqrt(log(1 + 0.583^2) * log(1 + 0.0651^2)), log(1 + 0.0651^2),
       -0.294 * sqrt(log(1 + 0.583^2) * 0.12^2), 0.146 * sqrt(log(1 + 0.0651^2) * 0.12^2), 0.12^2,
@@ -193,7 +193,7 @@ Lindauer_2025_risperidone_panss <- function() {
     ukr <- 1 - REGION_USA
     active <- CAV > 0
 
-    bl <- exp(lbl + etalbl) * (1 + e_ukr_bl * ukr)
+    bl <- exp(lrbase + etalrbase) * (1 + e_ukr_bl * ukr)
     td <- exp(ltd + etaltd) * (1 + e_panss_bl_td * (PANSS_BL - 95))
     pmax_i <- pmax + etapmax
     emax_i <- emax + etaemax

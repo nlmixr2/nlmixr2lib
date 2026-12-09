@@ -172,7 +172,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     label("Log turnover (elimination) rate constant of pBtk (1/day)")  # S4 run100 tkout = 0.2986911 -> 1.35; Table 1 kout,pBTK = 1.35 (95% CI 0.965-1.88)
     imax_pbtk   <- fixed(1)
     label("Maximum inhibition of pBtk production by ibrutinib (unitless)")  # Table 1 'IMAX = 1 FIX'
-    liauc50_pbtk <- 3.5299932
+    lauc50_pbtk <- 3.5299932
     label("Log daily AUC(0-24) giving 50% of maximum pBtk-production inhibition (h*ng/mL)")  # S4 run100 tic50 = 3.5299932 -> 34.1; Table 1 IAUC50,pBTK = 34.1 (95% CI 16.5-70.7)
 
     # --- CLL cell baselines --------------------------------------------
@@ -238,7 +238,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     etalkp            ~ 0.5444774   # S4 run100 eta.kp1;     Table 1 kp CV% = 85.1
     etalogit_frc1     ~ 1.286532    # S4 run100 eta.frc1;    Table 1 frc1 CV% = 162
     etalogit_frc2     ~ 1.41655     # S4 run100 eta.frc2;    Table 1 frc2 CV% = 177
-    etaliauc50_pbtk   ~ 2.281496    # S4 run100 eta.ic50;    Table 1 IAUC50,pBTK CV% = 297
+    etalauc50_pbtk   ~ 2.281496    # S4 run100 eta.ic50;    Table 1 IAUC50,pBTK CV% = 297
     etalkout_pbtk     ~ 2.190465    # S4 run100 eta.kout;    Table 1 kout,pBTK CV% = 282
     etallambda_dec    ~ 0.8146673   # S4 run100 eta.lmbd;    Table 1 lambda_dec CV% = 112
 
@@ -286,7 +286,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     slp3     <- exp(lslp3)
 
     kout_pbtk   <- exp(lkout_pbtk + etalkout_pbtk)
-    iauc50_pbtk <- exp(liauc50_pbtk + etaliauc50_pbtk)
+    iauc50_pbtk <- exp(lauc50_pbtk + etalauc50_pbtk)
     lambda_dec  <- exp(llambda_dec + etallambda_dec)
 
     odds_frc1 <- exp(logit_frc1 + etalogit_frc1)

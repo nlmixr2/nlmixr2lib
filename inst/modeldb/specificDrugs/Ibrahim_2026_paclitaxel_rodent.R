@@ -191,8 +191,8 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     ficf_brain <- fixed(0.8); label("Intracellular fluid volume of brain, V_ICF,BRN; per g tissue (mL/g)") # Table III V_ICF,BRN = 0.8 FIX
 
     # ---- NfL kinetics (rat) ----
-    lbl_nfl_serum <- log(17.6446); label("Baseline serum NfL concentration, NfL_baseline,serum (pg/mL)") # Table IV NfL_baseline,serum = 17.64; $THETA(27) = 17.6446
-    lbl_nfl_csf <- log(222.501); label("Baseline CSF NfL concentration, NfL_baseline,csf (pg/mL)") # Table IV NfL_baseline,csf = 222.5; $THETA(28) = 222.501
+    lrbase_nfl_serum <- log(17.6446); label("Baseline serum NfL concentration, NfL_baseline,serum (pg/mL)") # Table IV NfL_baseline,serum = 17.64; $THETA(27) = 17.6446
+    lrbase_nfl_csf <- log(222.501); label("Baseline CSF NfL concentration, NfL_baseline,csf (pg/mL)") # Table IV NfL_baseline,csf = 222.5; $THETA(28) = 222.501
     bl_nfl_brain <- fixed(0.43e6); label("Baseline brain NfL concentration, NfL_baseline,brain (pg/mL)") # Table IV NfL_baseline,brain = 0.43 x 10^6 FIX
     bl_nfl_pns <- fixed(538.74e6); label("Baseline DRG plus nerve NfL concentration, NfL_baseline,PN (pg/mL)") # Table IV NfL_baseline,PN = 538.74 x 10^6 FIX
     lslp_nfl <- log(0.029005); label("Slope of NfL leakage per amount of tubulin-bound paclitaxel, slp (10^9 pg/(h*mg))") # Table IV slp_NfL,brain,PTX = 0.029 x 10^9; $THETA(32) = 0.029005; same slope for brain and DRG + nerve (Table IV footnote)
@@ -260,8 +260,8 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     hill <- exp(lhill)
 
     # ---- NfL baseline steady state (Eqs. 13-14, written in amounts) ----
-    bl_nfl_serum <- exp(lbl_nfl_serum)
-    bl_nfl_csf <- exp(lbl_nfl_csf)
+    bl_nfl_serum <- exp(lrbase_nfl_serum)
+    bl_nfl_csf <- exp(lrbase_nfl_csf)
     amt_bl_serum <- bl_nfl_serum * v_serum # pg
     amt_bl_csf <- bl_nfl_csf * v_csf # pg
     amt_bl_brain <- bl_nfl_brain * wtl_brain * 1e3 # pg

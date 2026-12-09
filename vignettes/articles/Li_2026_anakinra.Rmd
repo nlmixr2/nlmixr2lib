@@ -54,13 +54,13 @@ Table 2's IIV and residual standard deviations in `$OMEGA` / `$SIGMA`.
 |----------------------|-------|-----------------|
 | `lcl` (CL, mature, 70 kg) | log(3.97 L/h) | Table 2 'CL'; Eq. 6; ctl THETA(1) |
 | `lvc` (V, 70 kg) | log(28.9 L) | Table 2 'V'; Eq. 7; ctl THETA(2) |
-| `lbl_il1ra` (endogenous baseline) | log(0.00664 mg/L) = 6,640 pg/mL | Table 2 'BSL'; ctl THETA(3); `IPRED = F + BSL` |
+| `lrbase_il1ra` (endogenous baseline) | log(0.00664 mg/L) = 6,640 pg/mL | Table 2 'BSL'; ctl THETA(3); `IPRED = F + BSL` |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table 2; Methods (theory-based allometry) |
 | `cl_pna_famp` | -0.554 (= -FCL) | Table 2 'FCL' 0.55; Eq. 6; ctl THETA(4) 0.554 |
 | `lcl_pna_kdes` | log(ln 2 / 1.80 day) | Table 2 'PNAT50'; Eq. 3 and 6; ctl THETA(5) |
 | `limax`, `lic50` | log(1), log(0.04 mg/L) (fixed) | Eq. 5 (assumed, from literature) |
 | `etalcl` | 0.0798 | ctl `$OMEGA`; Table 2 'IIV CL' 0.28 = sqrt(0.0798) |
-| `etalbl_il1ra` | 0.898 | ctl `$OMEGA`; Table 2 'IIV BSL' 0.95 = sqrt(0.898) |
+| `etalrbase_il1ra` | 0.898 | ctl `$OMEGA`; Table 2 'IIV BSL' 0.95 = sqrt(0.898) |
 | IIV on V | omitted | ctl `$OMEGA 0 FIX`; Results (not identifiable) |
 | `propSd` | 0.765 | ctl `$SIGMA` 0.585 (variance); Table 2 'Proportional error' 0.77 |
 | CL = CL70 (WT/70)^0.75 (1 - FCL exp(-ln2 PNA/PNAT50)) | n/a | Eq. 3 and 6; ctl `FPNA_CL`, `TVCL` |

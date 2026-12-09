@@ -78,7 +78,7 @@ Netterberg_2019_atezolizumab_itac <- function() {
     label("ITAC zero-order input rate Rin (pg/mL/day)") # Table 1: Rin = 3.07 pg/mL/day (RSE 24%)
     lkout_itac <- log(7.91e-3)
     label("ITAC first-order turnover rate constant kout (1/day)") # Table 1: kout = 7.91e-3 1/day (RSE 23%)
-    lbl_itac_pool <- log(271)
+    lrbase_itac_pool <- log(271)
     label("Baseline ITAC concentration in the precursor pool Pool0 (pg/mL)") # Table 1: Pool0 = 271 pg/mL (RSE 20%)
     lslope_itac <- log(0.0599)
     label("Linear effect of atezolizumab concentration on ITAC release (mL/ug)") # Table 1: Slope = 0.0599 mL/ug (RSE 35%)
@@ -87,7 +87,7 @@ Netterberg_2019_atezolizumab_itac <- function() {
     etalcl ~ 0.162430 # Supplementary Table S3: IIV CL 42% -> log(1 + 0.42^2)
     etalvc ~ 0.070363 # Supplementary Table S3: IIV Vc 27% -> log(1 + 0.27^2)
     etalkin_itac ~ 0.207339 # Table 1: IIV Rin (ITAC) 48% -> log(1 + 0.48^2)
-    etalbl_itac_pool ~ 0.842643 # Table 1: IIV Pool0 (ITAC) 115% -> log(1 + 1.15^2)
+    etalrbase_itac_pool ~ 0.842643 # Table 1: IIV Pool0 (ITAC) 115% -> log(1 + 1.15^2)
 
     # Residual error (log-transformed data; additive and proportional error for
     # ITAC, proportional for the PK)
@@ -113,7 +113,7 @@ Netterberg_2019_atezolizumab_itac <- function() {
     # (Eq. 3).
     kin_itac <- exp(lkin_itac + etalkin_itac)
     kout_itac <- exp(lkout_itac)
-    bl_itac_pool <- exp(lbl_itac_pool + etalbl_itac_pool)
+    bl_itac_pool <- exp(lrbase_itac_pool + etalrbase_itac_pool)
     slope_itac <- exp(lslope_itac)
     bl_itac <- kin_itac / kout_itac
     krel_itac <- kout_itac * bl_itac / bl_itac_pool

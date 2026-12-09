@@ -67,21 +67,21 @@ Hansson_2013a_sunitinib <- function() {
     # ----------------------------------------------------------------------
 
     # ----- VEGF baseline + MRT + DP slope -----
-    lbl_vegf      <- log(59.7);   label("VEGF baseline (pg/mL)")                                # Output_real .lst TH 1
+    lrbase_vegf      <- log(59.7);   label("VEGF baseline (pg/mL)")                                # Output_real .lst TH 1
     lmrt_vegf     <- log(91);     label("VEGF mean residence time (h)")                         # Output_real .lst TH 2
     hill_vegf     <- 3.31;        label("Hill coefficient for VEGF sigmoid Imax (unitless)")    # Output_real .lst TH 5
 
     # ----- sVEGFR-2 baseline + MRT + Hill -----
-    lbl_svegfr2   <- log(8670);   label("sVEGFR-2 baseline (pg/mL)")                            # Output_real .lst TH 7
+    lrbase_svegfr2   <- log(8670);   label("sVEGFR-2 baseline (pg/mL)")                            # Output_real .lst TH 7
     lmrt_svegfr2  <- log(554);    label("sVEGFR-2 mean residence time (h)")                     # Output_real .lst TH 8
     hill_svegfr2  <- 1.54;        label("Hill coefficient for sVEGFR-2 sigmoid Imax (unitless)") # Output_real .lst TH 9
 
     # ----- sVEGFR-3 baseline + MRT (no Hill — simple Imax) -----
-    lbl_svegfr3   <- log(63900);  label("sVEGFR-3 baseline (pg/mL)")                            # Output_real .lst TH10
+    lrbase_svegfr3   <- log(63900);  label("sVEGFR-3 baseline (pg/mL)")                            # Output_real .lst TH10
     lmrt_svegfr3  <- log(401);    label("sVEGFR-3 mean residence time (h)")                     # Output_real .lst TH11
 
     # ----- sKIT baseline + MRT (no Hill — simple Imax) -----
-    lbl_skit      <- log(39200);  label("sKIT baseline (pg/mL)")                                # Output_real .lst TH12
+    lrbase_skit      <- log(39200);  label("sKIT baseline (pg/mL)")                                # Output_real .lst TH12
     lmrt_skit     <- log(2430);   label("sKIT mean residence time (h)")                         # Output_real .lst TH13
 
     # ----- Common IC50 (typical value shared across all 4 biomarkers) -----
@@ -105,10 +105,10 @@ Hansson_2013a_sunitinib <- function() {
     # ----------------------------------------------------------------------
 
     # Diagonal IIV on the four biomarker baselines.
-    etalbl_vegf     ~ 0.252;    label("IIV variance on log VEGF baseline (~57% CV)")        # Output_real .lst OMEGA(1,1)
-    etalbl_svegfr2  ~ 0.0369;   label("IIV variance on log sVEGFR-2 baseline (~19% CV)")    # Output_real .lst OMEGA(2,2)
-    etalbl_svegfr3  ~ 0.186;    label("IIV variance on log sVEGFR-3 baseline (~46% CV)")    # Output_real .lst OMEGA(3,3)
-    etalbl_skit     ~ 0.254;    label("IIV variance on log sKIT baseline (~57% CV)")        # Output_real .lst OMEGA(4,4)
+    etalrbase_vegf     ~ 0.252;    label("IIV variance on log VEGF baseline (~57% CV)")        # Output_real .lst OMEGA(1,1)
+    etalrbase_svegfr2  ~ 0.0369;   label("IIV variance on log sVEGFR-2 baseline (~19% CV)")    # Output_real .lst OMEGA(2,2)
+    etalrbase_svegfr3  ~ 0.186;    label("IIV variance on log sVEGFR-3 baseline (~46% CV)")    # Output_real .lst OMEGA(3,3)
+    etalrbase_skit     ~ 0.254;    label("IIV variance on log sKIT baseline (~57% CV)")        # Output_real .lst OMEGA(4,4)
 
     # Shared MRT eta on VEGF, sVEGFR-2, sVEGFR-3 (the .mod assigns ETA(5) to
     # MRT, MRT2, and MRT3 — a single eta couples the three biomarkers' MRTs);
@@ -153,10 +153,10 @@ Hansson_2013a_sunitinib <- function() {
     imax <- 1.0
 
     # Typical-value parameters with IIV
-    bl_vegf      <- exp(lbl_vegf      + etalbl_vegf)
-    bl_svegfr2   <- exp(lbl_svegfr2   + etalbl_svegfr2)
-    bl_svegfr3   <- exp(lbl_svegfr3   + etalbl_svegfr3)
-    bl_skit      <- exp(lbl_skit      + etalbl_skit)
+    bl_vegf      <- exp(lrbase_vegf      + etalrbase_vegf)
+    bl_svegfr2   <- exp(lrbase_svegfr2   + etalrbase_svegfr2)
+    bl_svegfr3   <- exp(lrbase_svegfr3   + etalrbase_svegfr3)
+    bl_skit      <- exp(lrbase_skit      + etalrbase_skit)
 
     mrt_vegf     <- exp(lmrt_vegf     + etalmrt_pooled)   # ETA(5) shared
     mrt_svegfr2  <- exp(lmrt_svegfr2  + etalmrt_pooled)

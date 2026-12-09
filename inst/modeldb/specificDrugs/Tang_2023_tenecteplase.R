@@ -301,7 +301,7 @@ Tang_2023_tenecteplase <- function() {
     # as 'y_ij = C_ij + BS_i' -- the model-predicted tenecteplase concentration
     # plus a per-subject background estimated from the baseline samples. Encoded
     # on the log scale because Eq. 1 gives it exponential IIV.
-    lbl_tpa <- log(18.6); label("Baseline endogenous t-PA assay background signal BS (ng/mL)") # Table 1 row 'BS, ng/mL' = 18.6 (RSE 5.48%); Eq. 2
+    lrbase_tpa <- log(18.6); label("Baseline endogenous t-PA assay background signal BS (ng/mL)") # Table 1 row 'BS, ng/mL' = 18.6 (RSE 5.48%); Eq. 2
 
     # IIV on Vc is perfectly correlated with IIV on CL. Results 'Model
     # Development': 'The correlation between IIV terms of Vc and CL was
@@ -325,7 +325,7 @@ Tang_2023_tenecteplase <- function() {
     # distributed random variable with mean 0 and standard deviation (SD)
     # omega_p'. Recorded here as omega^2 = SD^2.
     etalcl     ~ 0.199^2  # Table 1 row 'IIV CL, CV'  = 0.199 (RSE 11.0%, shrinkage 12.0%) -> variance 0.0396
-    etalbl_tpa ~ 0.285^2  # Table 1 row 'IIV BS, CV'  = 0.285 (RSE 18.5%, shrinkage 25.5%) -> variance 0.0812
+    etalrbase_tpa ~ 0.285^2  # Table 1 row 'IIV BS, CV'  = 0.285 (RSE 18.5%, shrinkage 25.5%) -> variance 0.0812
     etaexpSd   ~ 0.789^2  # Table 1 row 'IIV RUV, CV' = 0.789 (RSE 10.7%, shrinkage 0%)    -> variance 0.6225
 
     # Residual error: log-additive (Eq. 3), i.e. exponential / log-normal on the
@@ -369,7 +369,7 @@ Tang_2023_tenecteplase <- function() {
     vp <- exp(lvp) * wtVol
 
     # Per-subject assay background signal (Eq. 2), exponential IIV per Eq. 1.
-    bl_tpa <- exp(lbl_tpa + etalbl_tpa)
+    bl_tpa <- exp(lrbase_tpa + etalrbase_tpa)
 
     # Per-subject residual error magnitude (Eq. 3): eps is scaled by exp(eta),
     # so the individual log-scale residual SD is expSd x exp(etaexpSd).

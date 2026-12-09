@@ -66,7 +66,7 @@ paper) are flagged.
 | `lkdeg` (cTnI degradation)            | 0.6 1/h                        | Table 2 row 12; Appendix THETA(16)                   |
 | `lemax` (cTnI Emax)                   | 0.15                           | Table 2 row 14; Appendix THETA(19)                   |
 | `lec50` (cTnI EC50)                   | 11.8 ug/L                      | Table 2 row 15; Appendix THETA(20)                   |
-| `lbl_ctni` (Cbase cTnI for PCAMT=90)  | 0.021 ug/L (= 20.5 pg/mL)      | Table 2 row 13; Appendix THETA(17); paper text p.6   |
+| `lrbase_ctni` (Cbase cTnI for PCAMT=90)  | 0.021 ug/L (= 20.5 pg/mL)      | Table 2 row 13; Appendix THETA(17); paper text p.6   |
 | `e_pcamt_bl_ctni`                     | 0.00308 per mg/m^2 (~0.31%)    | Table 2 row 16; Appendix THETA(21); paper text p.6   |
 | Proportional residual SD doxorubicin  | 0.203                          | Table 2; Appendix THETA(3)                           |
 | Additive residual SD doxorubicin      | 0.24 ug/L                      | Table 2; Appendix THETA(4)                           |
@@ -370,7 +370,7 @@ sentiment of the paper Discussion.
   d/dt(central_doxol). Mass balance is consistent because cl >= qm.
 - The paper's NM-TRAN dataset stores cTnI in pg/mL (Appendix
   THETA(17) = 20.5 pg/mL); the Table 2 row 13 reporting unit is
-  ug/L (= 0.021). The packaged model parameterises `lbl_ctni` in
+  ug/L (= 0.021). The packaged model parameterises `lrbase_ctni` in
   ug/L (`log(0.021)`) for consistency with the paper's reported
   concentration units. The 0.5% rounding (20.5 -> 21) is below
   reporting-precision noise.

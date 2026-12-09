@@ -86,17 +86,17 @@ variances were converted to SDs via sqrt.
 | `imax`               | 0.823 (unitless)       | Table 1, SDMA PD row Imax |
 | `lic50` (IC50)       | log(0.425) ng/mL       | Table 1, SDMA PD row IC50 |
 | `lkout` (Kout)       | log(0.00708) 1/h       | Table 1, SDMA PD row Kout |
-| `lblsdma` (Baseline) | log(113) ng/mL         | Table 1, SDMA PD row Baseline SDMA |
+| `lrbase_sdma` (Baseline) | log(113) ng/mL         | Table 1, SDMA PD row Baseline SDMA |
 | `lmtt` (MTT)         | log(134) h             | Table 1, Platelet PD row MTT |
 | `lslope` (Slope)     | log(0.00496) per ng/mL | Table 1, Platelet PD row Slope |
 | `lgamma` (gamma)     | log(0.217)             | Table 1, Platelet PD row Feedback |
-| `lblplt` (Baseline)  | log(232) 10^9/L        | Table 1, Platelet PD row Baseline PLT |
+| `lrbase_plt` (Baseline)  | log(232) 10^9/L        | Table 1, Platelet PD row Baseline PLT |
 | `etalcl`             | log(1+0.389^2) = 0.141 | Table 1, IIV(%) for CL/F = 38.9% |
 | `etalvc`             | log(1+0.611^2) = 0.317 | Table 1, IIV(%) for V1/F = 61.1% |
-| `etalblsdma`         | log(1+0.291^2) = 0.0813 | Table 1, IIV(%) for Baseline SDMA = 29.1% |
+| `etalrbase_sdma`         | log(1+0.291^2) = 0.0813 | Table 1, IIV(%) for Baseline SDMA = 29.1% |
 | `etalslope`          | log(1+0.522^2) = 0.241 | Table 1, IIV(%) for Slope = 52.2% |
 | `etalgamma`          | log(1+0.469^2) = 0.199 | Table 1, IIV(%) for Feedback = 46.9% |
-| `etalblplt`          | log(1+0.283^2) = 0.0770 | Table 1, IIV(%) for Baseline PLT = 28.3% |
+| `etalrbase_plt`          | log(1+0.283^2) = 0.0770 | Table 1, IIV(%) for Baseline PLT = 28.3% |
 | `propSd`             | sqrt(0.112) = 0.335    | Table 1, PK residual error |
 | `propSd_SDMA`        | sqrt(0.0146) = 0.121   | Table 1, SDMA residual error |
 | `propSd_PLT`         | sqrt(0.0235) = 0.153   | Table 1, PLT residual error |
@@ -284,7 +284,7 @@ ss_sdma <- sim_obs |>
     .groups = "drop"
   )
 
-# Per-subject baseline SDMA at time = 0 (covers the random etalblsdma)
+# Per-subject baseline SDMA at time = 0 (covers the random etalrbase_sdma)
 baseline_sdma <- sim_obs |>
   dplyr::filter(time == 0) |>
   dplyr::select(id, treatment, dose_mg, sdma_baseline = SDMA)

@@ -65,12 +65,12 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | `etalcl`, `etalvc` | IIV 42%, 27% | Supplementary Table S3 |
 | `propSd` | 18.7% | Supplementary Table S3 |
 | `lkin_il18`, `lkout_il18` | Rin 23.0 pg/mL/day, kout 0.106 1/day | Table 1, IL-18 model |
-| `lbl_il18_pool`, `lslope_il18`, `lke0` | Pool0 499 pg/mL, Slope 0.168 mL/ug, ke0 4.36e-3 1/day | Table 1, IL-18 model |
-| `etalkout_il18`, `etalbl_il18_pool`, `etalslope_il18` | IIV 47%, 78%, 80% | Table 1, IL-18 model |
+| `lrbase_il18_pool`, `lslope_il18`, `lke0` | Pool0 499 pg/mL, Slope 0.168 mL/ug, ke0 4.36e-3 1/day | Table 1, IL-18 model |
+| `etalkout_il18`, `etalrbase_il18_pool`, `etalslope_il18` | IIV 47%, 78%, 80% | Table 1, IL-18 model |
 | `propSd_il18` | 22.3% | Table 1, IL-18 model |
 | `lkin_itac`, `lkout_itac` | Rin 3.07 pg/mL/day, kout 7.91e-3 1/day | Table 1, ITAC model |
-| `lbl_itac_pool`, `lslope_itac` | Pool0 271 pg/mL, Slope 0.0599 mL/ug | Table 1, ITAC model |
-| `etalkin_itac`, `etalbl_itac_pool` | IIV 48%, 115% | Table 1, ITAC model |
+| `lrbase_itac_pool`, `lslope_itac` | Pool0 271 pg/mL, Slope 0.0599 mL/ug | Table 1, ITAC model |
+| `etalkin_itac`, `etalrbase_itac_pool` | IIV 48%, 115% | Table 1, ITAC model |
 | `propSd_itac`, `addSd_itac` | 28.3%, 51.8 pg/mL | Table 1, ITAC model |
 | `lrbase_tumor_size`, `lrgrowth` | SLD0 4.75 cm, RGrowth 0.0169 cm/week | Table 1, TGI model |
 | `lkshr_drug`, `llambda_drug` | KShr,Drug 2.75e-6 L/mg/day/week, lambdaDrug 0.0609 1/week | Table 1, TGI model |
@@ -338,7 +338,7 @@ fig4_events <- function(auc) {
 solve_typical <- function(shift, auc) {
   rxode2::rxSolve(
     mod_il18, events = fig4_events(auc),
-    params = c(lbl_il18_pool = log(499) + shift, lslope_il18 = log(0.168) + shift),
+    params = c(lrbase_il18_pool = log(499) + shift, lslope_il18 = log(0.168) + shift),
     omega = NA, sigma = NA, useLinCmt = FALSE, returnType = "data.frame"
   )
 }

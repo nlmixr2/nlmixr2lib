@@ -71,8 +71,8 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
 
   ini({
     # ----- Biomarker turnover parameters (inherited from the biomarker model; Table 2) -----
-    lbl_il6   <- log(2.50);   label("Typical baseline IL-6 IL-60 (pg/mL)")                # Netterberg 2018 Table 2 IL-60 = 2.50
-    lbl_crp   <- log(1.88);   label("Typical baseline CRP CRP0 (mg/L)")                   # Netterberg 2018 Table 2 CRP0 = 1.88
+    lrbase_il6   <- log(2.50);   label("Typical baseline IL-6 IL-60 (pg/mL)")                # Netterberg 2018 Table 2 IL-60 = 2.50
+    lrbase_crp   <- log(1.88);   label("Typical baseline CRP CRP0 (mg/L)")                   # Netterberg 2018 Table 2 CRP0 = 1.88
     lkout_il6 <- log(0.0141); label("IL-6 turnover rate constant kout_IL-6 (1/h)")          # Netterberg 2018 Table 2 kout,IL-6 = 0.0141
     lkout_crp <- log(0.0224); label("CRP turnover rate constant kout_CRP (1/h)")            # Netterberg 2018 Table 2 kout,CRP = 0.0224
     lsa_il6   <- log(7.99);   label("IL-6 surge amplitude SA_IL-6 (unitless)")                          # Netterberg 2018 Table 2 SA_IL-6 = 7.99
@@ -90,8 +90,8 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
     beta3  <- -1.07;         label("Hazard log-linear coefficient on (NEUT - 3.53); L per 10^9 cells (L/10^9 cells)")  # Netterberg 2018 Table 2 prior-to-FN beta3 = -1.07 (RSE 33%)
 
     # ----- Biomarker IIV / IOV (mirror the biomarker model) -----
-    etalbl_il6     ~ log(1 + 0.68^2)  # IIV(IL-60) = 68.0% CV
-    etalbl_crp     ~ log(1 + 0.805^2)  # IIV(CRP0) = 80.5% CV
+    etalrbase_il6     ~ log(1 + 0.68^2)  # IIV(IL-60) = 68.0% CV
+    etalrbase_crp     ~ log(1 + 0.805^2)  # IIV(CRP0) = 80.5% CV
     etalkout_il6   ~ 0.9883  # IIV(kout,IL-6) = 130% CV
     etalsa_crp     ~ 0.3198  # IOV(SA_CRP) = 61.4% CV
     etalsw_crp     ~ log(1 + 0.838^2)  # IOV(SW_CRP) = 83.8% CV
@@ -107,8 +107,8 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
 
   model({
     # ----- Biomarker layer (same as Netterberg_2018_breast_cancer_FN_biomarkers) -----
-    bl_il6     <- exp(lbl_il6   + etalbl_il6)
-    bl_crp     <- exp(lbl_crp   + etalbl_crp)
+    bl_il6     <- exp(lrbase_il6   + etalrbase_il6)
+    bl_crp     <- exp(lrbase_crp   + etalrbase_crp)
     kout_il6_i <- exp(lkout_il6 + etalkout_il6)
     kout_crp_i <- exp(lkout_crp)
 

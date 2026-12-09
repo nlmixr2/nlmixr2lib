@@ -70,7 +70,7 @@ Pohl_2022_linzagolix_e2 <- function() {
       notes = paste(
         "The OBSERVED per-subject baseline E2, normalised to 52 pg/mL in the",
         "model equation, and distinct from the model-estimated baseline",
-        "(exp(lbl_e2_*)). Supporting Information section 3.2: 'The linzagolix",
+        "(exp(lrbase_e2_*)). Supporting Information section 3.2: 'The linzagolix",
         "drug effect was assumed to be related to observed baseline E2 by an",
         "estimated exponent.' Table 3 gives study medians (53.0 pg/mL in",
         "EDELWEISS, 44.0 in KLH1204, 25.0 and 20.5 in the healthy-volunteer",
@@ -190,8 +190,8 @@ Pohl_2022_linzagolix_e2 <- function() {
     # ---- Estimated baseline oestradiol (Table 5 structural parameters) -------
     # Supporting Information 3.2: theta_BASE,i = theta_1 if patient,
     #                                           theta_10 if healthy volunteer.
-    lbl_e2_patient <- log(59.1); label("Typical baseline oestradiol, endometriosis patients (pg/mL)")  # Table 5: 59.1 (95% CI 52.5-65.6)
-    lbl_e2_healthy <- log(26.6); label("Typical baseline oestradiol, healthy volunteers (pg/mL)")      # Table 5: 26.6 (95% CI 23.3-29.8)
+    lrbase_e2_patient <- log(59.1); label("Typical baseline oestradiol, endometriosis patients (pg/mL)")  # Table 5: 59.1 (95% CI 52.5-65.6)
+    lrbase_e2_healthy <- log(26.6); label("Typical baseline oestradiol, healthy volunteers (pg/mL)")      # Table 5: 26.6 (95% CI 23.3-29.8)
 
     # ---- Sigmoid inhibitory Emax on linzagolix daily AUC --------------------
     lauc50 <- log(1.68e5); label("Linzagolix daily AUC producing half-maximal oestradiol suppression (ng*h/mL)")  # Table 5: 1.68e5 (95% CI 1.44e5-1.91e5); Supporting Information 4.2
@@ -227,7 +227,7 @@ Pohl_2022_linzagolix_e2 <- function() {
     # ---- Interindividual variability ----------------------------------------
     # Table 5 heading "Interindividual variability (additive on log-scale)";
     # NONMEM $OMEGA convention, so the tabulated number is a VARIANCE.
-    etalbl_e2 ~ 0.310  # Table 5: IIV-baseline E2 0.310 (95% CI 0.262-0.358), shrinkage 11.9%
+    etalrbase_e2 ~ 0.310  # Table 5: IIV-baseline E2 0.310 (95% CI 0.262-0.358), shrinkage 11.9%
 
     # ---- Residual error -----------------------------------------------------
     # Supporting Information 3.2: "estimated using a log-transform both sides
@@ -243,11 +243,11 @@ Pohl_2022_linzagolix_e2 <- function() {
   model({
     # 1. Individual baseline oestradiol. The patient / healthy-volunteer switch
     #    is applied on the LOG scale so the model stays mu-referenced in
-    #    etalbl_e2 (Supporting Information 3.2 theta_BASE switch, combined with
+    #    etalrbase_e2 (Supporting Information 3.2 theta_BASE switch, combined with
     #    the baseline-E2 covariate equation).
-    lbl_e2 <- lbl_e2_patient * (1 - DIS_HEALTHY) + lbl_e2_healthy * DIS_HEALTHY
+    lrbase_e2 <- lrbase_e2_patient * (1 - DIS_HEALTHY) + lrbase_e2_healthy * DIS_HEALTHY
 
-    bl_e2 <- exp(lbl_e2 + etalbl_e2) *
+    bl_e2 <- exp(lrbase_e2 + etalrbase_e2) *
       (WT  / 58)^e_wt_bl_e2 *
       (AGE / 35)^e_age_bl_e2 *
       e_nonwhite_bl_e2^(1 - RACE_WHITE)

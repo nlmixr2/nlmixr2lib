@@ -227,14 +227,14 @@ Fornari_2019_carboplatin_human <- function() {
 
     # Baseline (homeostatic) cell counts. Table 1 prints a normal range for
     # four of them; the midpoint is used (see vignette).
-    lbl_anc <- fixed(log(4.5)); label("Neutrophil baseline Neut0 (10^9 cells/L)") # Table 1 human 'Neut0' = 2-7; midpoint 4.5 (Figure 4 median starts at about 4.5)
-    lbl_mono <- fixed(log(0.6)); label("Monocyte baseline Mono0 (10^9 cells/L)") # Table 1 human 'Mono0' printed 0.2-10, read as 0.2-1.0; midpoint 0.6
-    lbl_plt <- fixed(log(345)); label("Platelet baseline Plt0 (10^9 cells/L)") # Table 1 human 'Plt0' = 345
-    lbl_ret <- fixed(log(77.5)); label("Reticulocyte baseline Ret0 (10^9 cells/L)") # Table 1 human 'Ret0' = 40-115; midpoint 77.5
-    lbl_rbc <- fixed(log(5000)); label("Red blood cell baseline RBC0 (10^9 cells/L)") # Table 1 human 'RBC0' = 4,100-5,900; midpoint 5000
-    lbl_mpp <- fixed(log(1.3)); label("Multipotent progenitor baseline MPP0 (10^9 cells/L)") # Table 1 human 'MPP0' = 1.3, allometric scaling (Equation S8)
-    lbl_cmp <- fixed(log(20.9)); label("Common myeloid progenitor baseline CMP0 (10^9 cells/L)") # Table 1 human 'CMP0' = 20.9, proportion to MPP0 (Equation S9)
-    lbl_mep <- fixed(log(15)); label("Megakaryocyte-erythrocyte progenitor baseline MEP0 (10^9 cells/L)") # Table 1 human 'MEP0' = 15, proportion to MPP0 (Equation S9)
+    lrbase_anc <- fixed(log(4.5)); label("Neutrophil baseline Neut0 (10^9 cells/L)") # Table 1 human 'Neut0' = 2-7; midpoint 4.5 (Figure 4 median starts at about 4.5)
+    lrbase_mono <- fixed(log(0.6)); label("Monocyte baseline Mono0 (10^9 cells/L)") # Table 1 human 'Mono0' printed 0.2-10, read as 0.2-1.0; midpoint 0.6
+    lrbase_plt <- fixed(log(345)); label("Platelet baseline Plt0 (10^9 cells/L)") # Table 1 human 'Plt0' = 345
+    lrbase_ret <- fixed(log(77.5)); label("Reticulocyte baseline Ret0 (10^9 cells/L)") # Table 1 human 'Ret0' = 40-115; midpoint 77.5
+    lrbase_rbc <- fixed(log(5000)); label("Red blood cell baseline RBC0 (10^9 cells/L)") # Table 1 human 'RBC0' = 4,100-5,900; midpoint 5000
+    lrbase_mpp <- fixed(log(1.3)); label("Multipotent progenitor baseline MPP0 (10^9 cells/L)") # Table 1 human 'MPP0' = 1.3, allometric scaling (Equation S8)
+    lrbase_cmp <- fixed(log(20.9)); label("Common myeloid progenitor baseline CMP0 (10^9 cells/L)") # Table 1 human 'CMP0' = 20.9, proportion to MPP0 (Equation S9)
+    lrbase_mep <- fixed(log(15)); label("Megakaryocyte-erythrocyte progenitor baseline MEP0 (10^9 cells/L)") # Table 1 human 'MEP0' = 15, proportion to MPP0 (Equation S9)
 
     # Mean transit (maturation) times of the three-compartment chains
     lmtt_anc <- fixed(log(210)); label("Neutrophil mean transit time MTTNeut (h)") # Table 1 human 'MTTNeut' = 210
@@ -287,14 +287,14 @@ Fornari_2019_carboplatin_human <- function() {
     kcirc_mono <- exp(lkcirc_mono)
     kcirc_plt <- exp(lkcirc_plt)
     kcirc_rbc <- exp(lkcirc_rbc)
-    bl_anc <- exp(lbl_anc)
-    bl_mono <- exp(lbl_mono)
-    bl_plt <- exp(lbl_plt)
-    bl_ret <- exp(lbl_ret)
-    bl_rbc <- exp(lbl_rbc)
-    bl_mpp <- exp(lbl_mpp)
-    bl_cmp <- exp(lbl_cmp)
-    bl_mep <- exp(lbl_mep)
+    bl_anc <- exp(lrbase_anc)
+    bl_mono <- exp(lrbase_mono)
+    bl_plt <- exp(lrbase_plt)
+    bl_ret <- exp(lrbase_ret)
+    bl_rbc <- exp(lrbase_rbc)
+    bl_mpp <- exp(lrbase_mpp)
+    bl_cmp <- exp(lrbase_cmp)
+    bl_mep <- exp(lrbase_mep)
 
     # Maturation rates within each transit chain: a = 3 / MTT (Equations 6, 8)
     a_anc <- 3 / exp(lmtt_anc)

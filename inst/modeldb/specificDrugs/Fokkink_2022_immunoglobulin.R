@@ -103,7 +103,7 @@ Fokkink_2022_immunoglobulin <- function() {
     e_wt_vc_vp <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Results 3.1.1 and ESM THETA(7) = 1 FIX
 
     # Endogenous baseline IgG (CBAS): Methods 2.3.1 equation, CBAS = theta_CBAS * theta_T^TYPE.
-    lbl_igg <- log(15.90); label("Endogenous baseline serum IgG in CIDP patients (g/L)") # Table 2 'CBAS (g/L)' final = 15.90 (RSE 8%)
+    lrbase_igg <- log(15.90); label("Endogenous baseline serum IgG in CIDP patients (g/L)") # Table 2 'CBAS (g/L)' final = 15.90 (RSE 8%)
     e_dis_gbs_bl_igg <- 0.65; label("Multiplicative factor on baseline IgG for GBS vs CIDP (unitless)") # Table 2 'Disease type (if GBS)' final = 0.65 (RSE 9%)
 
     # Clearance covariates, multiplicative (Results 3.1.2 final CL equation).
@@ -115,7 +115,7 @@ Fokkink_2022_immunoglobulin <- function() {
     # The ESM control stream estimates an OMEGA BLOCK(2) whose covariance is
     # not reported, so the two etas are encoded as independent.
     etalcl ~ log(1 + 0.499^2)  # Table 2 IIV 'CL (%)' final = 49.9
-    etalbl_igg ~ log(1 + 0.231^2)  # Table 2 IIV 'CBAS (%)' final = 23.1
+    etalrbase_igg ~ log(1 + 0.231^2)  # Table 2 IIV 'CBAS (%)' final = 23.1
 
     # Residual error: proportional on total IgG (ESM $ERROR: Y = FTOT + FTOT * THETA(5) * EPS(1), SIGMA 1 FIX).
     propSd <- 0.12; label("Proportional residual error (fraction)") # Table 2 'Proportional' final = 0.12 (RSE 7%)
@@ -135,7 +135,7 @@ Fokkink_2022_immunoglobulin <- function() {
     q <- exp(lq) * (WT / 70)^e_wt_cl_q
     vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
 
-    bl_igg <- exp(lbl_igg + etalbl_igg) * e_dis_gbs_bl_igg^DIS_GBS
+    bl_igg <- exp(lrbase_igg + etalrbase_igg) * e_dis_gbs_bl_igg^DIS_GBS
 
     kel <- cl / vc
     k12 <- q / vc

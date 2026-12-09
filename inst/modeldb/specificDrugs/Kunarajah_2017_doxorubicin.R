@@ -109,7 +109,7 @@ Kunarajah_2017_doxorubicin <- function() {
     lkdeg       <- log(0.6)   ; label("cTnI first-order degradation rate constant kdeg (1/h)")                 # Table 2 (estimated; THETA(16))
     lemax       <- log(0.15)  ; label("Maximum drug-driven fractional increase in cTnI synthesis rate (unitless)") # Table 2 (estimated; THETA(19))
     lec50       <- log(11.8)  ; label("Combined doxorubicin + doxorubicinol plasma concentration giving half-maximal cTnI synthesis stimulation (ug/L)") # Table 2 (estimated; THETA(20))
-    lbl_ctni    <- log(0.021) ; label("Baseline cTnI for a patient with PRIOR_ANTHRACYCLINE_DOSE = 90 mg/m^2 (ug/L)") # Table 2 (estimated; THETA(17) reported as 20.5 pg/mL = 0.021 ug/L)
+    lrbase_ctni    <- log(0.021) ; label("Baseline cTnI for a patient with PRIOR_ANTHRACYCLINE_DOSE = 90 mg/m^2 (ug/L)") # Table 2 (estimated; THETA(17) reported as 20.5 pg/mL = 0.021 ug/L)
     e_pcamt_bl_ctni <- fixed(0.00308) ; label("Linear coefficient on prior cumulative anthracycline dose in `1 + e_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)` shift on baseline cTnI (1/(mg/m^2))") # Table 2 (estimated; THETA(21)). Paper text: 0.31% baseline shift per 1 mg/m^2 prior dose.
 
     # IIV. Doxorubicin CL and doxorubicinol CL share a 2x2 NONMEM
@@ -119,7 +119,7 @@ Kunarajah_2017_doxorubicin <- function() {
     etalqm     ~ 0.11      # NONMEM $OMEGA 0.11   ; BSV QM       (var on log scale, ~33% CV)
     etalq2     ~ 0.0497    # NONMEM $OMEGA 0.0497 ; BSV Q3       (~22% CV; Q3 -> q2 in nlmixr2 convention)
     etalvp2    ~ 0.0241    # NONMEM $OMEGA 0.0241 ; BSV V3       (~16% CV; V3 -> vp2)
-    etalbl_ctni ~ 0.0607   # NONMEM $OMEGA 0.0607 ; BSV TBASE    (~25% CV)
+    etalrbase_ctni ~ 0.0607   # NONMEM $OMEGA 0.0607 ; BSV TBASE    (~25% CV)
 
     # Residual error. Doxorubicin and doxorubicinol use combined
     # additive + proportional; cTnI uses proportional only. NONMEM
@@ -160,7 +160,7 @@ Kunarajah_2017_doxorubicin <- function() {
     kdeg    <- exp(lkdeg)
     emax    <- exp(lemax)
     ec50    <- exp(lec50)
-    bl_ctni <- exp(lbl_ctni + etalbl_ctni) * fpcamt
+    bl_ctni <- exp(lrbase_ctni + etalrbase_ctni) * fpcamt
     ksyn    <- bl_ctni * kdeg
 
     # Doxorubicin: 3-compartment IV disposition. The total clearance

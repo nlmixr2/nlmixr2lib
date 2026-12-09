@@ -189,7 +189,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     lkout_glp_lin <- log(2.07)   ; label("Non-saturable elimination rate constant of active GLP-1 k_out_glp_lin (1/h)")  # Table 1: k_out_glp_lin = 2.07 (BSV 100%, SE 25%)
     ls1           <- log(0.049)  ; label("Stimulation of GLP-1 production by gut nutrient S1 (1/g)")                      # Table 1: S1 = 0.049 g^-1 (BSV 25%, SE 8%). The body text (p. 376) prints "S1 (mg-1)"; Table 1 is correct -- see vignette Errata.
     lcf2          <- log(0.641)  ; label("Free-DPP-4 amount to GLP-1 elimination rate conversion cf2 (1/h/nmol)")         # Table 1: cf2 = 0.641 (BSV 89%, SE 25%)
-    lbl_glp       <- log(1.68)   ; label("Baseline active GLP-1 B_glp (pmol/L)")                                          # Table 1: B_glp = 1.68 (BSV 67%, SE 17%)
+    lrbase_glp       <- log(1.68)   ; label("Baseline active GLP-1 B_glp (pmol/L)")                                          # Table 1: B_glp = 1.68 (BSV 67%, SE 17%)
 
     # --- Meal glucose input: bioavailability factors and absorption rates ---
     lfdepot_breakfast <- log(0.796) ; label("Glucose bioavailability factor for breakfast F_B; fraction of the 75 g anchor (fraction)")  # Table 1: F_B = 0.796 (BSV 27%, SE 8%)
@@ -202,7 +202,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     lka_snack         <- log(0.169) ; label("Gut absorption rate constant after snack k_aS (1/h)")                             # Table 1: k_aS = 0.169 (BSV 89%, SE 8%)
 
     # --- Glucose ---
-    lbl_glc   <- log(133)    ; label("Baseline plasma glucose B_glc (mg/dL)")                                # Table 1: B_glc = 133 (BSV 21%, SE 6%)
+    lrbase_glc   <- log(133)    ; label("Baseline plasma glucose B_glc (mg/dL)")                                # Table 1: B_glc = 133 (BSV 21%, SE 6%)
     lkout_glc <- log(0.334)  ; label("First-order glucose elimination rate constant k_out_glc (1/h)")         # Table 1: k_out_glc = 0.334 (BSV 85%, SE 21%)
     ls5       <- log(0.584)  ; label("Stimulation of glucose utilization by insulin S5; printed as l mIU-1 (mL/mIU)")  # Table 1: S5 = 0.584 (BSV 150%, SE 43%). Table 1 prints "l mIU-1" but the prefix is a typeset loss: Figure 7B plots ST_ins = S5*[1+S4*(Cglp-Bglp)] on a 0-0.009 axis, and at baseline GLP-1 ST_ins reduces to S5 exactly, so S5 = 5.84e-4 L/mIU = 0.584 mL/mIU. The printed 0.584 L/mIU is 640x above the top of the paper's own axis. Converted explicitly in model(). See vignette Errata.
     ls4       <- log(1.90)   ; label("Amplification of insulin-dependent glucose utilization by GLP-1 S4 (L/pmol)")    # Table 1: S4 = 1.90 (BSV 46%, SE 9%)
@@ -220,7 +220,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     lv_glc <- fixed(log(250)) ; label("Apparent volume of distribution of glucose V_glc; not published, back-solved from Figure 3 (dL)")
 
     # --- Insulin ---
-    lbl_ins   <- log(9.75)   ; label("Baseline plasma insulin B_ins (mIU/L)")                                 # Table 1: B_ins = 9.75 (BSV 80%, SE 24%)
+    lrbase_ins   <- log(9.75)   ; label("Baseline plasma insulin B_ins (mIU/L)")                                 # Table 1: B_ins = 9.75 (BSV 80%, SE 24%)
     lkout_ins <- log(14.0)   ; label("First-order insulin elimination rate constant k_out_ins (1/h)")          # Table 1: k_out_ins = 14.0 (BSV 98%, SE 31%)
     ls3       <- log(0.0185) ; label("Stimulation of insulin secretion by glucose S3 (dL/mg)")                 # Table 1: S3 = 0.0185 (BSV 135%, SE 41%)
     ls2       <- log(0.0701) ; label("Amplification of glucose-dependent insulin secretion by GLP-1 S2 (L/pmol)")  # Table 1: S2 = 0.0701 (BSV 188%, SE 55%)
@@ -254,7 +254,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     etalkout_glp_lin ~ 1.0000     # Table 1: BSV k_out_glp_lin 100%
     etals1           ~ 0.0625     # Table 1: BSV S1 25%
     etalcf2          ~ 0.7921     # Table 1: BSV cf2 89%
-    etalbl_glp       ~ 0.4489     # Table 1: BSV B_glp 67%
+    etalrbase_glp       ~ 0.4489     # Table 1: BSV B_glp 67%
 
     etalfdepot_breakfast ~ 0.0729 # Table 1: BSV F_B 27%
     etalfdepot_lunch     ~ 0.0256 # Table 1: BSV F_L 16%
@@ -265,12 +265,12 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     etalka_dinner        ~ 0.0961 # Table 1: BSV k_aD 31%
     etalka_snack         ~ 0.7921 # Table 1: BSV k_aS 89%
 
-    etalbl_glc   ~ 0.0441         # Table 1: BSV B_glc 21%
+    etalrbase_glc   ~ 0.0441         # Table 1: BSV B_glc 21%
     etalkout_glc ~ 0.7225         # Table 1: BSV k_out_glc 85%
     etals5       ~ 2.2500         # Table 1: BSV S5 150%
     etals4       ~ 0.2116         # Table 1: BSV S4 46%
 
-    etalbl_ins   ~ 0.6400         # Table 1: BSV B_ins 80%
+    etalrbase_ins   ~ 0.6400         # Table 1: BSV B_ins 80%
     etalkout_ins ~ 0.9604         # Table 1: BSV k_out_ins 98%
     etals3       ~ 1.8225         # Table 1: BSV S3 135%
     etals2       ~ 3.5344         # Table 1: BSV S2 188%
@@ -332,7 +332,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     kout_glp_lin <- exp(lkout_glp_lin + etalkout_glp_lin)
     s1           <- exp(ls1           + etals1)
     cf2          <- exp(lcf2          + etalcf2)
-    bl_glp       <- exp(lbl_glp       + etalbl_glp)
+    bl_glp       <- exp(lrbase_glp       + etalrbase_glp)
 
     f_breakfast  <- exp(lfdepot_breakfast + etalfdepot_breakfast)
     f_lunch      <- exp(lfdepot_lunch     + etalfdepot_lunch)
@@ -343,13 +343,13 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     ka_dinner    <- exp(lka_dinner        + etalka_dinner)
     ka_snack     <- exp(lka_snack         + etalka_snack)
 
-    bl_glc   <- exp(lbl_glc   + etalbl_glc)
+    bl_glc   <- exp(lrbase_glc   + etalrbase_glc)
     kout_glc <- exp(lkout_glc + etalkout_glc)
     s5       <- exp(ls5       + etals5)
     s4       <- exp(ls4       + etals4)
     v_glc    <- exp(lv_glc)
 
-    bl_ins   <- exp(lbl_ins   + etalbl_ins)
+    bl_ins   <- exp(lrbase_ins   + etalrbase_ins)
     kout_ins <- exp(lkout_ins + etalkout_ins)
     s3       <- exp(ls3       + etals3)
     s2       <- exp(ls2       + etals2)
