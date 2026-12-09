@@ -1158,6 +1158,8 @@ navbar:
         href: articles/Carreno_2026_belantamab.html
       - text: "Belatacept (Shen 2013)"
         href: articles/Shen_2013_belatacept.html
+      - text: "Belimumab (Dimelow 2021)"
+        href: articles/Dimelow_2021_belimumab.html
       - text: "Belimumab (Dimelow 2023)"
         href: articles/Dimelow_2023_belimumab.html
       - text: "Belimumab (Marcantonio 2022)"
@@ -12957,6 +12959,7 @@ articles:
   - articles/Diep_2026_donidalorsen
   - articles/Diepstraten_2013_propofol
   - articles/Dimelow_2018_ceftazidime_avibactam_elf
+  - articles/Dimelow_2021_belimumab
   - articles/Dimelow_2023_belimumab
   - articles/Dimelow_2024_belimumab
   - articles/Ding_2020_amodiaquine
