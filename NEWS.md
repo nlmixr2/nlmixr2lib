@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Straatmijer 2023 ustekinumab PK and biochemical-remission exposure-response ([doi:10.1007/s10620-023-07822-7](https://doi.org/10.1007/s10620-023-07822-7)) -- adults with Crohn's disease starting ustekinumab.
+- Add Steffens 2023 carbimazole and levothyroxine FT4 model ([doi:10.3389/fmed.2023.1099470](https://doi.org/10.3389/fmed.2023.1099470)) -- children and adolescents with Graves' disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

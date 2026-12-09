@@ -5829,7 +5829,8 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Role:** Circulating thyroxine (T4) in serum, as an **amount** distributed in a T4-specific volume of distribution. Fed by transfer out of the thyroid; drains by systemic deiodination to T3 and by non-deiodinative loss. Its deviation from the basal amount drives the HPT negative-feedback terms on TSH production and turnover.
 - **Source aliases:**
   - `AT4srm` -- Decrane 2023 (paper p. 4).
-- **Example models:** `Decrane_2023_oxyfluorfen_rat.R` (founding example), `Decrane_2023_oxyfluorfen_human.R`.
+  - `T4` -- Steffens 2023 Equation (7), total T4 amount (nmol) in a weight-scaled T4 volume, fed by an endogenous production rate and by absorbed levothyroxine.
+- **Example models:** `Decrane_2023_oxyfluorfen_rat.R` (founding example), `Decrane_2023_oxyfluorfen_human.R`, `Steffens_2023_carbimazole.R` (single-pool turnover form with no thyroid-tissue state: zero-order production `kin_t4_serum` inhibited by methimazole, first-order loss `kout_t4_serum`; free T4 is 0.03% of total).
 
 ### t3_serum (**canonical triiodothyronine pool in serum**)
 - **Type:** compartment
@@ -9106,6 +9107,22 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Role:** Valsartan (angiotensin-II receptor blocker) sibling-drug suffix, paired with amlodipine as the unsuffixed parent in the Heo 2016 amlodipine + valsartan combined PK/PD antihypertensive-interaction model. Drives `central_val` / `peripheral1_val` / `effect_val` compartments, `lcl_val` / `lvc_val` / `lq_val` / `lvp_val` / `ld1_val` PK parameters, and the `propSd_val` / `addSd_val` residuals on valsartan plasma concentration.
 - **Source aliases:** none.
 - **Example models:** `Heo_2016_amlodipine_valsartan.R` (doi:10.1111/bcp.13082).
+
+### mmz (**canonical methimazole metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Methimazole (thiamazole), the pharmacologically active metabolite of the prodrug carbimazole. Drives `central_mmz` / `peripheral1_mmz` compartments, the `lkmet_mmz` / `lkel_mmz` / `lk12_mmz` / `lk21_mmz` / `lvc_mmz` PK parameters and the `Cc_mmz` concentration output.
+- **Source aliases:**
+  - `M` (superscript) / `MMZ` -- Steffens 2023 Equations (3)-(5) (`AM`, `kelM`, `fVM`, `CM`).
+- **Example models:** `Steffens_2023_carbimazole.R` (carbimazole is the unsuffixed parent in `depot` / `central`; doi:10.3389/fmed.2023.1099470).
+- **Notes:** A model that doses methimazole itself, with no carbimazole, keeps the bare `central` / `Cc` names; the suffix is needed only when carbimazole and methimazole are both carried.
+
+### lt4 (**canonical levothyroxine sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Levothyroxine (exogenous L-thyroxine) sibling-drug suffix, for the oral levothyroxine input of a thyroid-hormone model whose unsuffixed parent is a different drug. Drives the `depot_lt4` absorption compartment and the `lka_lt4` / `lfdepot_lt4` parameters. The absorbed hormone joins the endogenous thyroxine pool `t4_serum`, so the suffix names the dose and its absorption only, not a separate systemic state.
+- **Source aliases:**
+  - `T4` (superscript) on the absorption parameters / `LT4` -- Steffens 2023 Equation (6) (`AbT4`, `kaT4`, `FT4` bioavailability) and text.
+- **Example models:** `Steffens_2023_carbimazole.R` (levothyroxine block-and-replace therapy added to carbimazole; doi:10.3389/fmed.2023.1099470).
+- **Notes:** Follows the sibling-drug suffix pattern of `rtv`, `val` and `enz`. Levothyroxine is chemically identical to endogenous thyroxine, which is why the systemic state is the registered `t4_serum` rather than a `central_lt4`.
 
 ### enz (**canonical enzalutamide sibling-drug suffix**)
 - **Type:** metabolite-suffix

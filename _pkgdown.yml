@@ -1648,6 +1648,8 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Carbenicillin qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Carbimazole (Steffens 2023)"
+        href: articles/Steffens_2023_carbimazole.html
       - text: "Carboplatin (DeCarlo 2026)"
         href: articles/DeCarlo_2026_carboplatin.html
       - text: "Carboplatin (Ekhart 2008)"
@@ -14433,6 +14435,7 @@ articles:
   - articles/Standing_2012_oseltamivir
   - articles/Standing_2018_ceftriaxone_metronidazole
   - articles/Staudt_2023_voriconazole_rat
+  - articles/Steffens_2023_carbimazole
   - articles/Steffens_2025_amikacin
   - articles/Steichert_2025_enalapril_enalaprilat_pediatric
   - articles/Steichert_2025_enalaprilat_angiotensin

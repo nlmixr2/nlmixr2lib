@@ -3354,6 +3354,28 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Bukkems_2022_factorviii_thrombinPotential.R` (multiplicative `0.709^DIS_HEMOPHILIA_A_MILD` on the normalized thrombin potential Emax).
 - **Notes:** Follows the `DIS_<disease>_<stage>` pattern of `DIS_AD_MILD`. Bukkems 2022 labels the row "% of severe", but the printed equation contrasts mild against not-mild, so moderate patients sit in the reference group with severe ones; a paper that separates moderate from severe registers `DIS_HEMOPHILIA_A_MOD` (and, if needed, `DIS_HEMOPHILIA_A_SEV`) as siblings with the same band definitions. Severity is defined by the patient's endogenous FVIII activity, so a model that also carries the continuous baseline (`FVIII_BL`) can derive this indicator from it.
 
+### DIS_GRAVES_MOD (**canonical for moderate Graves' disease at diagnosis indicator**)
+- **Description:** 1 = moderate Graves' disease at diagnosis (free thyroxine (FT4) at diagnosis 50-70 pmol/L, per the Leger et al. paediatric grading); 0 = mild (FT4 < 50 pmol/L) or severe (FT4 > 70 pmol/L). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0. Paired with `DIS_GRAVES_SEV`: both 0 = mild Graves' disease, the reference group; at most one of the two may be 1.
+- **Source aliases:**
+  - `Cat 2` (disease severity category, moderate GD) -- Steffens 2023 Table 3 row 'betakendoT4Cat 2' and the final covariate equation for `kendoT4`. From a three-level severity column: `DIS_GRAVES_MOD = as.integer(severity == "moderate")`.
+- **Example models:** `Steffens_2023_carbimazole.R` (additive `+0.16 * DIS_GRAVES_MOD` on log endogenous T4 production rate).
+- **Notes:** Follows the `DIS_<disease>_<stage>` pattern of `DIS_AD_MILD` and `DIS_HEMOPHILIA_A_MILD`, with the `_MOD` / `_SEV` stage tokens of `HEPIMP_MOD` / `HEPIMP_SEV`. The bands are defined on FT4 at diagnosis; Steffens 2023 graded three patients without an FT4 at diagnosis from TSH and/or total T4, so a data assembler should use the recorded clinical grade where one exists rather than re-deriving it from a missing FT4.
+
+### DIS_GRAVES_SEV (**canonical for severe Graves' disease at diagnosis indicator**)
+- **Description:** 1 = severe Graves' disease at diagnosis (free thyroxine (FT4) at diagnosis > 70 pmol/L, per the Leger et al. paediatric grading); 0 = mild or moderate. Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0. Paired with `DIS_GRAVES_MOD`: both 0 = mild Graves' disease, the reference group.
+- **Source aliases:**
+  - `Cat 1` (disease severity category, severe GD) -- Steffens 2023 Table 3 row 'betakendoT4Cat 1' and the final covariate equation for `kendoT4`. From a three-level severity column: `DIS_GRAVES_SEV = as.integer(severity == "severe")`.
+- **Example models:** `Steffens_2023_carbimazole.R` (additive `+0.52 * DIS_GRAVES_SEV` on log endogenous T4 production rate).
+- **Notes:** Sibling of `DIS_GRAVES_MOD`; see its Notes for the band definitions and the grading of patients without an FT4 at diagnosis.
+
 ### DIS_HEMOPHILIA_B (**canonical for hemophilia B (factor IX deficiency) indicator**)
 - **Description:** 1 = hemophilia B (congenital factor IX deficiency); 0 = hemophilia A or no hemophilia. Time-fixed per subject.
 - **Units:** (binary)
@@ -20924,7 +20946,8 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Reference category:** n/a -- continuous; Rachedi 2025 enters it as `log(AGE_DIAGNOSIS) - log(median)` with medians 0.26 years (infantile-onset Pompe disease) and 46.63 years (late-onset Pompe disease).
 - **Source aliases:**
   - `Age at diagnosis in years` -- Rachedi 2025 Tables 2, 3 and S3; same quantity and units, no value transformation (Table S2 reports the infantile-onset values in months).
-- **Example models:** `Rachedi_2025_avalglucosidaseAlfa_gmfm88.R`, `Rachedi_2025_avalglucosidaseAlfa_qmft.R`.
+  - `AGE` (age at diagnosis) -- Steffens 2023 Methods 'Covariate testing' and the final covariate equation for `kendoT4`; same quantity and units.
+- **Example models:** `Rachedi_2025_avalglucosidaseAlfa_gmfm88.R`, `Rachedi_2025_avalglucosidaseAlfa_qmft.R`, `Steffens_2023_carbimazole.R` (paediatric Graves' disease; power effect `(AGE_DIAGNOSIS / 8.98)^0.464` on the endogenous T4 production rate, centred on the Monolix weighted mean of 8.98 years).
 - **Notes:** Disease-agnostic: the disease is the one the model's population is defined by, so record it in `covariateData[["AGE_DIAGNOSIS"]]$notes`. Distinct from `AGE` (age at the time of observation or first dose) and from the `T_DIAG_<disease>` family (time elapsed SINCE diagnosis). Must be strictly positive where it enters through `log()`; infantile cohorts have values well below one year, so keep years with decimals rather than rounding.
 
 ### T_PRIOR_ALGLUCOSIDASE_ALFA (**canonical for duration of alglucosidase alfa treatment before study entry**)
