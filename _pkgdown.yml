@@ -4248,6 +4248,8 @@ navbar:
         href: articles/Gotz_2025_fosfomycin.html
       - text: "Fosfomycin (Huppe 2023)"
         href: articles/Huppe_2023_fosfomycin.html
+      - text: "Fosfomycin horse (Kuroda 2024)"
+        href: articles/Kuroda_2024_fosfomycin_horse.html
       - text: "Fosfomycin iv (OrtizZacarias 2018)"
         href: articles/OrtizZacarias_2018_fosfomycin.html
       - text: "Fosfomycin oral (OrtizZacarias 2018)"
@@ -13174,6 +13176,7 @@ articles:
   - articles/Kunisawa_2014_olprinone
   - articles/Kunisawa_2015_landiolol
   - articles/Kuroda_2023_cephalothin
+  - articles/Kuroda_2024_fosfomycin_horse
   - articles/Kuroda_2024_quinidine_horse
   - articles/Kurosawa_2021_bedaquiline
   - articles/Kurup_2024_DZIF10c
