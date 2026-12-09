@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Delobel 2023 temozolomide persister-resistance tumour-volume model ([doi:10.1371/journal.pcbi.1011208](https://doi.org/10.1371/journal.pcbi.1011208)) -- adults with WHO grade II low-grade glioma acquiring TMZ resistance.
+- Add Spreitzer 2023 S-CE-123 and R-modafinil brain distribution ([doi:10.3390/ijms242316956](https://doi.org/10.3390/ijms242316956)) -- preclinical (male Sprague-Dawley rat) two-compartment plasma/brain neuroPK models (Combinatory Mapping Approach).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -9118,6 +9118,8 @@ navbar:
         href: articles/Tammara_2017_rivipansel.html
       - text: "Rlyb212 (MocWilleford 2024)"
         href: articles/MocWilleford_2024_rlyb212.html
+      - text: "Rmodafinil rat (Spreitzer 2023)"
+        href: articles/Spreitzer_2023_CE123_modafinil_cns_distribution.html
       - text: "Ro7122290 cibisatamab qsp (Sanchez 2023)"
         href: articles/Sanchez_2023_ro7122290_cibisatamab.html
       - text: "Ro7122290 invitro (Sanchez 2023)"
@@ -9426,6 +9428,8 @@ navbar:
         href: articles/Shahraz_2026_savolitinib.html
       - text: "Saxagliptin rat (Wang 2024)"
         href: articles/Wang_2024_saxagliptin_dpp4_rat.html
+      - text: "Sce123 rat (Spreitzer 2023)"
+        href: articles/Spreitzer_2023_CE123_modafinil_cns_distribution.html
       - text: "SchisandrinA cyp3a (He 2021)"
         href: articles/He_2021_tacrolimus_wuzhi_cyp3a.html
       - text: "SchisantherinA cyp3a (He 2021)"
@@ -14642,6 +14646,7 @@ articles:
   - articles/Soy_2015_benznidazole
   - articles/Spinosa_2021_anti_nkg2a_qsp
   - articles/Spinosa_2026_bispecific_mpbpk
+  - articles/Spreitzer_2023_CE123_modafinil_cns_distribution
   - articles/Sridharan_2019_primaquine
   - articles/Srimani_2022_ixazomib
   - articles/Srinivas_2019_efavirenz
