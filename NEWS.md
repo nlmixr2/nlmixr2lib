@@ -2,7 +2,7 @@
 
 # development version
 
-- `checkModelConventions()` now requires every `ini()` fixed effect to be registered in `inst/references/parameter-names.md`, by name or by a registered stem (category `unregistered_parameter`). The 14,708 names already shipped without an entry are listed in `inst/references/unregistered-parameter-names.txt` and reported as info; any other unregistered name is an error, so `buildModelDb()` fails on it. Registers `lhaz_base`, `llam_haz`, `lkkill` and `lk0`, and renames the deprecated `lbl*` baselines to `lrbase*` (26 models) and `liauc50_pbtk` to `lauc50_pbtk` (3 Ibrahim ibrutinib models); predictions are unchanged.
+- `checkModelConventions()` now requires every `ini()` fixed effect to be registered in `inst/references/parameter-names.md`, by name or by a registered stem (category `unregistered_parameter`). The 14,705 names already shipped without an entry are listed in `inst/references/unregistered-parameter-names.txt` and reported as info; any other unregistered name is an error, so `buildModelDb()` fails on it. Registers `lhaz_base`, `llam_haz`, `lkkill` and `lk0`, and renames the deprecated `lbl*` baselines to `lrbase*` (26 models) and `liauc50_pbtk` to `lauc50_pbtk` (3 Ibrahim ibrutinib models); predictions are unchanged.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -6269,13 +6269,10 @@ kiv
 kk
 kk_deha
 kk_meha
-kkill
 kkillMM_CD4
 kkillMM_CD8
 kkillTRGT_CD4
 kkillTRGT_CD8
-kkill_drugm
-kkill_fdutp
 kkillwaste
 kl1
 kl2
