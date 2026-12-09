@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Galileya 2023 rifampicin, isoniazid and pyrazinamide ([doi:10.1371/journal.pmed.1004303](https://doi.org/10.1371/journal.pmed.1004303)) -- children with tuberculosis, with and without HIV, in South Africa, Zambia, Malawi and India.
+- Add Keutzer 2023 linezolid anemia, peripheral neuropathy, thrombocyte and dropout exposure-safety models ([doi:10.3390/ph16111575](https://doi.org/10.3390/ph16111575)) -- adults with multidrug- or extensively drug-resistant tuberculosis (registers the covariate `AUC_LINEZOLID_TOTAL`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
