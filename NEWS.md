@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ali 2023 change in QTcF, maximum QTcF and maximum change in QTcF with clofazimine + moxifloxacin ([doi:10.1128/aac.01448-22](https://doi.org/10.1128/aac.01448-22)) -- children treated for rifampicin-resistant tuberculosis.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
