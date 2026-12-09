@@ -1,0 +1,557 @@
+---
+title: "Tumor dynamics, C-reactive protein and survival in paclitaxel-treated NSCLC (Nassar 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tumor dynamics, C-reactive protein and survival in paclitaxel-treated NSCLC (Nassar 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Nassar et al. (2023) analysed C-reactive protein (CRP) in 257 patients with
+advanced non-small-cell lung cancer (NSCLC) from the biomarker substudy of the
+CEPAC-TDM phase III study, who received paclitaxel (3-h infusion) with
+carboplatin or cisplatin every 3 weeks for up to six cycles. The paper builds a
+two-stage framework, packaged as three files:
+
+* `Nassar_2023_paclitaxel_crp` -- stage I, the coupled tumor dynamics-CRP
+  model (Table 2, right columns). Tumor size follows the paclitaxel
+  AUCcycle-driven model of Ojara 2023 (Supplementary Section S1a); CRP follows a
+  turnover model whose production is a basal rate plus a term proportional to
+  the tumor size relative to baseline, with covariates baseline IL-6, disease
+  stage and smoking status on the production rate constant.
+* `Nassar_2023_paclitaxel_pfs` -- stage II, the log-normal landmark
+  time-to-event model of progression-free survival (PFS, Table 3, Equations 1-2).
+* `Nassar_2023_paclitaxel_os` -- stage II, the Weibull landmark time-to-event
+  model of overall survival (OS, Table 4, Equations 3-4).
+
+The survival models take as covariates the CRP concentrations at day 1 of
+cycles 2 and 3 (days 21 and 42) predicted by the coupled model; the landmark is
+day 42.
+
+```{r model-info}
+crp_mod <- rxode2::rxode(readModelDb("Nassar_2023_paclitaxel_crp"))
+pfs_mod <- rxode2::rxode(readModelDb("Nassar_2023_paclitaxel_pfs"))
+os_mod <- rxode2::rxode(readModelDb("Nassar_2023_paclitaxel_os"))
+```
+
+* Citation: `r crp_mod$reference`
+* Coupled model: `r crp_mod$description`
+* PFS model: `r pfs_mod$description`
+* OS model: `r os_mod$description`
+* Article: <https://doi.org/10.3390/cancers15225429> (open access, PMC10670607)
+
+# Population
+
+Of the 365 CEPAC-TDM patients, 258 entered the biomarker substudy and 257 had
+quantifiable CRP (939 samples, median 13.4 mg/L, range 0.320-529 mg/L), drawn
+on day 1 of cycles 1-3, day 2 of cycles 1-2 and at the end of treatment
+(Table S3). The 258 patients (Table S2) were 35.3% female, aged 41-78 years
+(median 64), weighed 42-135 kg (median 74); 10.9% were never, 51.2% former and
+38.0% current smokers; 15.9% had stage IIIB and 84.1% stage IV disease; 19.8%
+had liver lesions. Both paclitaxel dosing arms (BSA-guided 200 mg/m^2, and PK-
+and neutropenia-guided) were pooled. The PFS model used the 203 patients
+progression-free at day 42 (observed median PFS 7.07 months), the OS model the
+235 alive at day 42 (median OS 11.1 months).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(tumor_size) = kgl - kkill * exp(-res * t) * AUC_PTX * tumor_size` | -- | Supplementary Section S1a, Equation 1 |
+| `lkgl` | 1.03e-4 cm/h = 1.03e-3 mm/h, fixed | Table S4 (population, from Ojara 2023) |
+| `lkkill` | 2.30e-5 (umol/L*h)^-1 h^-1, fixed | Table S4; Results |
+| `lres` | 8.75e-4 1/h, fixed | Table S4; Results (0.021 1/day) |
+| `etalkgl`, `etalkkill`, `etalres` | 1.3689, 0.744769, 0.290521, fixed | Ojara 2023 Table 1 (via `Ojara_2023_paclitaxel_tgi`) |
+| `kin = kin_ref * (1 + e_il6 * (IL6 - 2.57)) * smoking * stage` | -- | Supplementary Section S1e, Equation 5 (baseline tumor size term removed, Results) |
+| `d/dt(crp) = kin_basal + kin * slope * TS(t)/TS(0) - kout * crp` | -- | Results 'Linking Tumor Dynamics'; Figure 3 |
+| `crp(0) = (kin_basal + kin * slope) / kout` | -- | Methods (steady state at baseline) |
+| `lkin` | 0.390 (mg/L)/h | Table 2, coupled model |
+| `lkin_basal` | 0.0109 (mg/L)/h, fixed | Table 2, footnote c |
+| `lkout` | 0.0365 1/h, fixed | Table 2, footnote d; Section S1c |
+| `lslope` | 0.819 | Table 2, coupled model |
+| `e_il6_kin` | 0.315 | Table 2, coupled model |
+| `e_stage3b_kin` | -0.392 | Table 2, coupled model |
+| `e_smokeformer_kin`, `e_smokecurrent_kin` | 0.645, 1.26 | Table 2, coupled model |
+| `etalkin`, `etalslope` | 92.1, 60.4 CV% -> 0.848241, 0.364816 | Table 2, coupled model |
+| `expSd` | 0.763 | Table 2, coupled model (footnote i) |
+| PFS hazard, Equations 1-2 | -- | Results 'Progression-Free Survival Model' |
+| `ltmed0`, `sdlogt` | 9.11, 0.906 | Table 3 |
+| `e_crpday42_haz`, `e_crpchange_haz` (PFS) | 0.109, -0.26 | Table 3 |
+| OS hazard, Equations 3-4 | -- | Results 'Overall Survival Model' |
+| `llam_haz`, `lalfa_haz` | 1.6e-5 1/h, 1.68 | Table 4 |
+| `e_crpday42_haz`, `e_crpchange_haz`, `e_tumsz_haz`, `e_lmet_haz` (OS) | 0.781, -0.392, 0.491, 1.02 | Table 4 |
+| Landmark 1008 h | day 42 | Methods 2.2.2 |
+
+# Stage I: coupled tumor dynamics-CRP model
+
+## Arithmetic checks against the paper's statements
+
+The Results make four quantitative statements that the packaged parameters
+must reproduce exactly:
+
+* the drug effect at the end of cycle 2 (day 42) is reduced by 58.6%;
+* for the typical patient, the tumor-size-dependent production
+  `kin * slope * TS(t)/TS(0)` is 0.319 (mg/L)/h at a ratio of 1 and 0.160 at a
+  ratio of 0.5;
+* the basal production 0.0109 (mg/L)/h corresponds to the CRP lower limit of
+  quantification, 0.3 mg/L;
+* `kout` corresponds to a CRP half-life of 19 h.
+
+```{r arithmetic}
+ini_crp <- as.data.frame(crp_mod$iniDf)
+th <- setNames(ini_crp$est, ini_crp$name)
+checks_crp <- data.frame(
+  Quantity = c(
+    "Drug-effect reduction at day 42 (%)",
+    "kin,TS at TS ratio 1 ((mg/L)/h)",
+    "kin,TS at TS ratio 0.5 ((mg/L)/h)",
+    "Basal CRP kin,basal / kout (mg/L)",
+    "CRP half-life ln2 / kout (h)"
+  ),
+  Model = c(
+    100 * (1 - exp(-exp(th[["lres"]]) * 1008)),
+    exp(th[["lkin"]] + th[["lslope"]]),
+    0.5 * exp(th[["lkin"]] + th[["lslope"]]),
+    exp(th[["lkin_basal"]] - th[["lkout"]]),
+    log(2) / exp(th[["lkout"]])
+  ),
+  Paper = c(58.6, 0.319, 0.160, 0.3, 19)
+)
+knitr::kable(checks_crp, digits = 3)
+stopifnot(abs(checks_crp$Model / checks_crp$Paper - 1) < 0.01)
+```
+
+The covariate model of Equation 5 was also checked against the 68.3-fold
+difference in `kin` that the Results quote for the intermediate CRP turnover
+model (Table 2, left columns, which still carried baseline tumor size). This
+model is a development step and is not packaged; its estimates are used here
+only to confirm the functional form.
+
+```{r fold-check}
+kin_turnover <- function(il6, bl_ts_cm, smk, stage3b) {
+  (1 + 0.263 * (il6 - 2.57)) * exp(0.0432 * (bl_ts_cm - 8.25)) *
+    c(never = 1, former = 1.536, current = 2.11)[[smk]] *
+    (1 - 0.401 * stage3b)
+}
+fold <- kin_turnover(14.9, 17.8, "current", 0) /
+  kin_turnover(0.438, 2.20, "never", 1)
+fold
+stopifnot(abs(fold / 68.3 - 1) < 0.05)
+```
+
+The equation gives a `r signif(fold, 3)`-fold difference against the printed
+68.3, a 2% gap consistent with the three-significant-figure rounding of the
+Table 2 estimates.
+
+## Typical CRP and tumor size profile
+
+A reference patient (never smoker, stage IV, baseline IL-6 2.57 pg/mL,
+baseline tumor size 8.25 cm) receives six 21-day cycles at the median
+AUCcycle of 18.4 umol*h/L reported by Ojara 2023; AUC_PTX is 0 after the end
+of cycle 6 (week 18).
+
+```{r typical-setup}
+cycle_h <- 21 * 24
+end_tx_h <- 6 * cycle_h
+obs_h <- sort(unique(c(seq(0, 30 * 168, by = 24), 504, 1008, end_tx_h)))
+
+make_events <- function(id, covs, auc = 18.4) {
+  data.frame(
+    id = id, time = obs_h, evid = 0, amt = 0, cmt = "crp",
+    AUC_PTX = ifelse(obs_h < end_tx_h, auc, 0)
+  ) |>
+    bind_cols(covs[rep(1, length(obs_h)), , drop = FALSE])
+}
+
+ref_covs <- data.frame(
+  TUMSZ = 82.5, IL6 = 2.57, CANCER_STAGE_IIIB = 0,
+  SMOKE_CURRENT = 0, SMOKE_NEVER = 1
+)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(crp_mod),
+  events = make_events(1, ref_covs),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+crp0_closed <- (exp(th[["lkin_basal"]]) + exp(th[["lkin"]] + th[["lslope"]])) /
+  exp(th[["lkout"]])
+c(simulated = sim_typ$crp[sim_typ$time == 0], closed_form = crp0_closed)
+stopifnot(abs(sim_typ$crp[sim_typ$time == 0] / crp0_closed - 1) < 1e-6)
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 4}
+sim_typ |>
+  select(time, `Tumor size (cm)` = tumor_size, `CRP (mg/L)` = crp) |>
+  mutate(`Tumor size (cm)` = `Tumor size (cm)` / 10) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time / 168, value)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = seq(0, 15, by = 3), linetype = "dotted", colour = "grey60") +
+  facet_wrap(~name, scales = "free_y") +
+  labs(
+    x = "Time since first dose (weeks)", y = NULL,
+    title = "Typical tumor size and CRP (reference patient)",
+    caption = "Dotted lines: paclitaxel doses (cycle starts)."
+  ) +
+  theme_bw()
+```
+
+The CRP follows the tumor size ratio with the 19-h half-life of CRP, so it
+mirrors the tumor shrinkage during treatment and the regrowth after it.
+
+## Virtual cohort and CRP time course
+
+A cohort of 200 patients is sampled from the substudy demographics (Table S2):
+smoking status 10.9 / 51.2 / 38.0% never / former / current; stage IIIB 15.9%;
+baseline IL-6 log-normal through the reported median 2.57 pg/mL and 5th / 95th
+percentiles 0.438 / 14.9 pg/mL; baseline tumor size log-normal through the
+median 8.25 cm and 5th / 95th percentiles 2.20 / 17.8 cm (Results). Every
+patient receives six cycles at 18.4 umol*h/L.
+
+```{r cohort}
+rxode2::rxSetSeed(20231117)
+set.seed(20231117)
+n_sub <- 200
+ln_par <- function(p05, p50, p95) {
+  c(meanlog = log(p50), sdlog = (log(p95) - log(p05)) / (2 * qnorm(0.95)))
+}
+il6_par <- ln_par(0.438, 2.57, 14.9)
+ts_par <- ln_par(2.20, 8.25, 17.8)
+smk <- sample(c("never", "former", "current"), n_sub,
+  replace = TRUE, prob = c(0.109, 0.512, 0.380)
+)
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  TUMSZ = 10 * rlnorm(n_sub, ts_par[["meanlog"]], ts_par[["sdlog"]]),
+  IL6 = rlnorm(n_sub, il6_par[["meanlog"]], il6_par[["sdlog"]]),
+  CANCER_STAGE_IIIB = rbinom(n_sub, 1, 0.159),
+  SMOKE_CURRENT = as.integer(smk == "current"),
+  SMOKE_NEVER = as.integer(smk == "never"),
+  LMET = rbinom(n_sub, 1, 0.198)
+)
+ev_cohort <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+  make_events(i, cohort[i, c("TUMSZ", "IL6", "CANCER_STAGE_IIIB", "SMOKE_CURRENT", "SMOKE_NEVER")])
+}))
+sim_cohort <- rxode2::rxSolve(
+  crp_mod,
+  events = ev_cohort,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+```
+
+```{r vpc, fig.width = 7, fig.height = 4}
+vpc <- sim_cohort |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time / 24)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4", linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time since first dose (days)", y = "CRP (mg/L)",
+    title = "Simulated CRP with residual error: median and 90% interval",
+    caption = "Compare with Figure 2a and the VPC of Figure S5."
+  ) +
+  theme_bw()
+```
+
+The observed CRP of the 939 samples had a median of 13.4 mg/L. The samples are
+dominated by baseline and early-cycle draws (Table S3), so the simulated median
+at the sampling times of cycles 1-3 should be close to it.
+
+```{r median-check}
+samp_h <- c(0, 24, 504, 528, 1008)
+sim_med <- median(sim_cohort$sim[sim_cohort$time %in% samp_h])
+sim_med
+stopifnot(abs(log(sim_med / 13.4)) < log(1.5))
+```
+
+## Model-derived CRP predictors
+
+The survival models use the individual CRP predictions at days 21 and 42.
+Their spread in the virtual cohort is compared with the 5th and 95th
+percentiles quoted in Figures 4c (PFS cohort) and 5c (OS cohort).
+
+```{r predictors}
+pred <- sim_cohort |>
+  filter(time %in% c(504, 1008)) |>
+  select(id, time, crp) |>
+  pivot_wider(names_from = time, values_from = crp, names_prefix = "crp_") |>
+  mutate(
+    CRP_DAY42 = crp_1008,
+    CRP_CHANGE_DAY21_DAY42 = crp_1008 - crp_504
+  )
+pred_tab <- data.frame(
+  Predictor = c("CRP day 42 (mg/L)", "CRP day 42 - day 21 (mg/L)"),
+  `Sim P05` = c(quantile(pred$CRP_DAY42, 0.05), quantile(pred$CRP_CHANGE_DAY21_DAY42, 0.05)),
+  `Sim P50` = c(median(pred$CRP_DAY42), median(pred$CRP_CHANGE_DAY21_DAY42)),
+  `Sim P95` = c(quantile(pred$CRP_DAY42, 0.95), quantile(pred$CRP_CHANGE_DAY21_DAY42, 0.95)),
+  `Paper P05 (PFS / OS)` = c("1.34 / 1.40", "-6.30 / -7.56"),
+  `Paper P95 (PFS / OS)` = c("65.7 / 80.7", "-0.121 / -0.114"),
+  check.names = FALSE
+)
+knitr::kable(pred_tab, digits = 3)
+mean(pred$CRP_CHANGE_DAY21_DAY42 < 0)
+```
+
+The simulated 5th percentile of the day-42 CRP is close to the paper's, but
+the simulated distribution is wider in the upper tail of the CRP and in the
+size of the fall from day 21. That is expected for three reasons. The paper's
+percentiles are of individual model predictions, which shrink toward the
+typical value. Its landmark cohorts exclude the patients who progressed or
+died before day 42, who are likely those with the highest CRP. And the virtual
+cohort gives everyone the median AUCcycle and samples the full Ojara 2023
+tumor size IIV. The paper does not report the medians, so the comparison
+stops at this qualitative level.
+
+A share of `r round(100 * mean(pred$CRP_CHANGE_DAY21_DAY42 < 0))`% of the
+simulated patients have a fall in CRP between days 21 and 42, consistent with
+the paper, where both quoted percentiles are negative. The few with a rise
+reach the survival models through the magnitude reading of the CRP change
+(see Assumptions).
+
+# Stage II: landmark survival models
+
+Both survival models run on time since the first paclitaxel dose, with the
+cumulative hazard integrated from the landmark (day 42 = 1008 h). Their `sur`
+output is therefore the probability of being event-free given event-free at
+day 42, matching how the paper plots its Kaplan-Meier curves against time
+since treatment start (Figures 4-6).
+
+```{r tte-helpers}
+month_h <- 365.25 / 12 * 24
+tte_grid <- seq(0, 40 * month_h, by = 12)
+tte_events <- function(scen) {
+  do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
+    data.frame(id = i, time = tte_grid, evid = 0, amt = 0) |>
+      bind_cols(scen[rep(i, length(tte_grid)), , drop = FALSE])
+  }))
+}
+median_month <- function(sim) {
+  sim |>
+    group_by(id) |>
+    summarise(
+      median_months = if (min(sur) > 0.5) NA_real_ else
+        approx(sur, time, xout = 0.5, ties = mean)$y / month_h,
+      sur_33 = sur[which.min(abs(time - 33 * month_h))],
+      .groups = "drop"
+    )
+}
+```
+
+## PFS (Figure 4c)
+
+Figure 4c simulates the PFS curves for the combined 5th percentiles
+(CRP day 42 = 1.34 mg/L, change = -6.30 mg/L; favourable) and 95th percentiles
+(65.7 and -0.121 mg/L; unfavourable) of the two predictors. The Results report a
+median PFS of 16.5 months for the favourable and 13.4 months less, 3.1 months,
+for the unfavourable cohort.
+
+```{r pfs}
+scen_pfs <- data.frame(
+  scenario = c("5th percentiles (favourable)", "95th percentiles (unfavourable)"),
+  CRP_DAY42 = c(1.34, 65.7),
+  CRP_CHANGE_DAY21_DAY42 = c(-6.30, -0.121)
+)
+sim_pfs <- rxode2::rxSolve(
+  pfs_mod,
+  events = tte_events(scen_pfs[, -1]),
+  returnType = "data.frame"
+)
+pfs_med <- median_month(sim_pfs) |>
+  mutate(scenario = scen_pfs$scenario, paper_months = c(16.5, 16.5 - 13.4))
+pfs_med |>
+  select(scenario, median_months, paper_months) |>
+  dplyr::rename(
+    Scenario = scenario, `Model median PFS (months)` = median_months,
+    `Paper median PFS (months)` = paper_months
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  abs(pfs_med$median_months[1] / 16.5 - 1) < 0.03,
+  abs(pfs_med$median_months[2] / 3.1 - 1) < 0.15
+)
+```
+
+```{r pfs-plot, fig.width = 6, fig.height = 4}
+sim_pfs |>
+  mutate(scenario = scen_pfs$scenario[id]) |>
+  filter(time <= 30 * month_h) |>
+  ggplot(aes(time / month_h, 100 * sur, linetype = scenario)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 50, linetype = "dotted") +
+  labs(
+    x = "Time since treatment start (months)", y = "Progression-free survival (%)",
+    linetype = NULL, title = "Replicates Figure 4c of Nassar 2023 (typical curves)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The favourable median matches to within 1%. The unfavourable median is about
+6% below the 3.1 months quoted. Figure 4c gives medians of 250 simulated
+patients, which carry sampling noise, while the curve here is the exact
+survival function. The steep fall of the unfavourable curve makes its median
+especially sensitive to that noise.
+
+## OS (Figure 5c)
+
+Figure 5c contrasts the combined 5th percentiles (CRP day 42 = 1.40 mg/L,
+change = -7.56 mg/L, baseline tumor size 2.34 cm, no liver lesions) with the
+95th percentiles (80.7 mg/L, -0.114 mg/L, 16.9 cm, liver lesions). The Results
+report a median OS of 2.24 months for the unfavourable cohort and a median not
+reached by 33 months for the favourable one.
+
+```{r os}
+scen_os <- data.frame(
+  scenario = c("5th percentiles, no liver lesions", "95th percentiles, liver lesions"),
+  CRP_DAY42 = c(1.40, 80.7),
+  CRP_CHANGE_DAY21_DAY42 = c(-7.56, -0.114),
+  TUMSZ = c(23.4, 169),
+  LMET = c(0, 1)
+)
+sim_os <- rxode2::rxSolve(
+  os_mod,
+  events = tte_events(scen_os[, -1]),
+  returnType = "data.frame"
+)
+os_med <- median_month(sim_os) |> mutate(scenario = scen_os$scenario)
+knitr::kable(os_med[, c("scenario", "median_months", "sur_33")], digits = 3)
+stopifnot(
+  os_med$sur_33[1] > 0.5,
+  abs(os_med$median_months[2] / 2.24 - 1) < 0.05
+)
+```
+
+```{r os-plot, fig.width = 6, fig.height = 4}
+sim_os |>
+  mutate(scenario = scen_os$scenario[id]) |>
+  filter(time <= 33 * month_h) |>
+  ggplot(aes(time / month_h, 100 * sur, linetype = scenario)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 50, linetype = "dotted") +
+  labs(
+    x = "Time since treatment start (months)", y = "Overall survival (%)",
+    linetype = NULL, title = "Replicates Figure 5c of Nassar 2023 (typical curves)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Both statements are reproduced. They also pin three readings of the printed
+equations (see Assumptions): the power effects are uncentered, baseline tumor
+size enters in cm, and the hazard runs on time since treatment start from the
+day-42 landmark. Starting the clock at the landmark instead would shift the
+favourable PFS median to 17.8 months on the Figure 4c axis, and the
+unfavourable OS median to 1.55 + 1.38 = 2.9 months.
+
+## Linking the stages
+
+The framework chains the two stages: the coupled model's individual CRP at
+days 21 and 42 feeds the survival models. Below, the predictors of the virtual
+cohort above enter the OS model, with liver lesions and baseline tumor size
+taken from the same patients, and the cohort survival curve (the mean of the
+individual survival functions) is shown.
+
+```{r chain, fig.width = 6, fig.height = 4}
+chain_covs <- pred |>
+  select(id, CRP_DAY42, CRP_CHANGE_DAY21_DAY42) |>
+  left_join(cohort[, c("id", "TUMSZ", "LMET")], by = "id") |>
+  filter(CRP_CHANGE_DAY21_DAY42 != 0)
+ev_chain <- tte_events(chain_covs[, -1])
+sim_chain <- rxode2::rxSolve(os_mod, events = ev_chain, returnType = "data.frame")
+cohort_os <- sim_chain |>
+  group_by(time) |>
+  summarise(sur = mean(sur), .groups = "drop")
+cohort_med <- approx(cohort_os$sur, cohort_os$time, xout = 0.5, ties = mean)$y / month_h
+cohort_med
+ggplot(filter(cohort_os, time <= 33 * month_h), aes(time / month_h, 100 * sur)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 50, linetype = "dotted") +
+  geom_vline(xintercept = 11.1, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time since treatment start (months)", y = "Overall survival (%)",
+    title = "Virtual-cohort OS from model-derived CRP predictors",
+    caption = "Dashed line: observed median OS of the landmark cohort (11.1 months)."
+  ) +
+  theme_bw()
+```
+
+The virtual cohort assumes every patient completes six cycles at the median
+AUCcycle, so its median OS (`r round(cohort_med, 1)` months) is indicative
+only; it is not an assertion of the paper's observed 11.1 months.
+
+# PKNCA
+
+Not applicable. None of the three models has a drug concentration output:
+paclitaxel exposure enters the tumor model as the per-cycle AUC covariate,
+and the outputs are tumor size, CRP and survival. The checks above
+(closed-form steady state, the paper's quantitative statements and the
+Figure 4c / 5c medians) replace the NCA comparison.
+
+# Assumptions and deviations
+
+* **Tumor size IIV.** In the coupled fit the tumor size parameters were not
+  population parameters: each patient's estimates from the Ojara 2023 model
+  entered with their own uncertainty (the sequential method of Lacroix et al.
+  2012, Supplementary Section S1b), and Table 2 lists their IIV as '100' CV%,
+  fixed (footnote j). That fixed value is the variance-1 scaling device of the
+  method, not a population variance. For simulating new patients the packaged
+  model carries the population IIV of the upstream Ojara 2023 model (as in
+  `Ojara_2023_paclitaxel_tgi`), fixed. The observed baseline tumor size
+  (`TUMSZ`) is used as the initial condition, where the paper used the
+  individual estimate.
+* **IIV scale.** Table 2 gives the IIV as CV%. The variances are taken as
+  (CV/100)^2. The fixed '100' CV% rows correspond to a variance of exactly 1
+  under this reading (the method's fixed value) and to 0.69 under the
+  log-normal reading `log(1 + CV^2)`, which pins the column's convention. This
+  matches the reading adopted for Ojara 2023 from the same group.
+* **Coupled CRP model.** The baseline tumor size effect on `kin` (left columns
+  of Table 2) is removed in the coupled model, as the Results describe; the
+  remaining covariate functions follow Supplementary Equation 5 with the
+  coupled-model estimates. The intermediate CRP turnover model (Table 2, left
+  columns) is a development step and is not packaged.
+* **Residual error.** The Table 2 row prints the unit of sigma_exp as
+  'SD, mg/mL'; footnote i says it is additive on the log scale, so it is
+  unitless and is encoded as `lnorm(expSd)`.
+* **CRP change power term.** Equations 2 and 4 print `CRPcycle3-2^E`, but the
+  change is negative for nearly every patient (all quoted percentiles are
+  negative) and a negative base has no real non-integer power. The models use
+  the magnitude `|CRP_CHANGE_DAY21_DAY42|`. With it, the Figure 4c and 5c
+  medians are reproduced. For a patient whose CRP rose between days 21 and 42
+  the published model is undefined; the magnitude reading is an extrapolation
+  there. The covariate must not be exactly 0.
+* **Uncentered covariates.** The PFS linear and power terms and the OS power
+  terms are uncentered, as printed; the Figure 4c / 5c reproductions confirm
+  it. Baseline tumor size enters the OS hazard in cm (`TUMSZ / 10`).
+* **Landmark clock.** Time is since the first paclitaxel dose, and the hazard
+  is integrated from day 42 (1008 h). This reproduces Figures 4c and 5c, whose
+  axes are time since treatment start; a clock starting at the landmark does
+  not.
+* **Table 3 footnote.** The footnote of Table 3 labels sigma as the mean and mu
+  as the standard deviation of the log-normal function; the values (mu = 9.11,
+  log h; sigma = 0.906) and Equation 1 show the labels are swapped in the
+  footnote only.
+* **Virtual cohort.** Baseline IL-6 and tumor size are log-normal through the
+  reported medians and 5th / 95th percentiles; smoking, stage and liver lesion
+  frequencies come from Table S2. All patients receive six cycles at the
+  median AUCcycle 18.4 umol*h/L reported by Ojara 2023 (the paper does not
+  report the AUCcycle distribution of the substudy).
+* **Errata.** No correction notice for the article was found in Europe PMC
+  (checked 2026-12-09).

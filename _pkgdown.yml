@@ -7542,6 +7542,8 @@ navbar:
         href: articles/deJonge_2005_paclitaxel.html
       - text: "Paclitaxel (vanEijk 2022)"
         href: articles/vanEijk_2022_paclitaxel.html
+      - text: "Paclitaxel crp (Nassar 2023)"
+        href: articles/Nassar_2023_paclitaxel_crp_nsclc.html
       - text: "Paclitaxel human pbpk (Fu 2019)"
         href: articles/Fu_2019_paclitaxel_pbpk.html
       - text: "Paclitaxel liposomal (Zhou 2020)"
@@ -7558,8 +7560,12 @@ navbar:
         href: articles/Cheng_2021_paclitaxel_nanoMSC.html
       - text: "Paclitaxel nanoMSC tgi mouse (Cheng 2021)"
         href: articles/Cheng_2021_paclitaxel_nanoMSC.html
+      - text: "Paclitaxel os (Nassar 2023)"
+        href: articles/Nassar_2023_paclitaxel_crp_nsclc.html
       - text: "Paclitaxel os (Ojara 2023)"
         href: articles/Ojara_2023_paclitaxel_nsclc.html
+      - text: "Paclitaxel pfs (Nassar 2023)"
+        href: articles/Nassar_2023_paclitaxel_crp_nsclc.html
       - text: "Paclitaxel plgaNP mouse (Cheng 2021)"
         href: articles/Cheng_2021_paclitaxel_nanoMSC.html
       - text: "Paclitaxel rodent (Ibrahim 2026)"
@@ -13723,6 +13729,7 @@ articles:
   - articles/Narwal_2013_sifalimumab
   - articles/NassarSheikhRashid_2024_adalimumab
   - articles/Nassar_2022_midazolam
+  - articles/Nassar_2023_paclitaxel_crp_nsclc
   - articles/Nasser_2021_viloxazine
   - articles/Nath_2007_melphalan
   - articles/Nath_2010_melphalan
