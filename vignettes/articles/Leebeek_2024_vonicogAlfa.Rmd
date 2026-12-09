@@ -1,0 +1,613 @@
+---
+title: "Vonicog alfa VWF:RCo, FVIII:C and spontaneous bleeding (Leebeek 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vonicog alfa VWF:RCo, FVIII:C and spontaneous bleeding (Leebeek 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Leebeek 2024 linked population PK and PK/PD models of recombinant von
+Willebrand factor (rVWF, vonicog alfa) to the treated spontaneous bleeding
+events (BEs) of the phase 3 rVWF prophylaxis study (NCT02973087) through a
+repeated time-to-event (RTTE) model. The paper contributes two model files,
+both validated here:
+
+* `Leebeek_2024_vonicogAlfa` -- VWF:ristocetin cofactor activity (VWF:RCo)
+  two-compartment PK plus the factor VIII activity (FVIII:C)
+  indirect-response PK/PD model (Supplementary Tables S5 and S6).
+* `Leebeek_2024_vonicogAlfa_bleed` -- the RTTE hazard of a treated
+  spontaneous BE as a function of the average VWF:RCo over the preceding
+  24 hours, with the VWF:RCo PK model embedded.
+
+Article: <https://doi.org/10.1055/s-0044-1787815> (open access, CC BY 4.0;
+PMC11211018).
+
+```{r citation}
+mod_pkpd <- readModelDb("Leebeek_2024_vonicogAlfa")
+mod_bleed <- readModelDb("Leebeek_2024_vonicogAlfa_bleed")
+rxode2::rxode(mod_pkpd)$reference
+```
+
+```{r desc}
+rxode2::rxode(mod_pkpd)$description
+rxode2::rxode(mod_bleed)$description
+```
+
+## Structure
+
+**VWF:RCo PK** (Supplementary Figure S1). Exogenous VWF:RCo follows linear
+two-compartment disposition; the observed activity adds an endogenous level
+`bl_vwf` (0.5 IU/dL fixed in VWD type 3, 8.94 IU/dL with IIV in types 1/2):
+
+$$\text{VWF:RCo} = \frac{A_c}{V_c} + \text{bl\_vwf}$$
+
+$$CL = 1.96 \left(\frac{WT}{70}\right)^{0.596}\left(\frac{AGE}{35}\right)^{0.148}
+1.59^{\text{pdVWF}}\,1.50^{\text{NCT02973087}}\,1.26^{\text{NCT00816660}}$$
+
+$$V_c = 37.7 \left(\frac{WT}{70}\right)^{0.598} 1.20^{\text{NCT02973087}}\,1.22^{\text{NCT00816660}}$$
+
+with Q and Vp scaled by the CL and Vc weight exponents.
+
+**FVIII:C PK/PD** (Supplementary Figure S2). FVIII is a turnover pool of
+volume `VFVIII`; total VWF:RCo (exogenous plus endogenous) inhibits its
+degradation:
+
+$$\frac{dA_{FVIII}}{dt} = k_{in} - k_{out}\left(1 - \frac{I_{\max}\,C^{h}}{IC_{50}^{h} + C^{h}}\right)A_{FVIII},
+\qquad \text{FVIII:C} = \frac{A_{FVIII}}{V_{FVIII}}$$
+
+`kin` is set so that the pre-dose FVIII:C equals the baseline estimate at the
+endogenous VWF:RCo. Exogenous FVIII (for example the FVIII of a pdVWF/FVIII
+concentrate) can be dosed into `fviii`.
+
+**Bleeding hazard** (Results; Figure 2). A piecewise exponential additive
+model:
+
+$$\log h(\tau) = f_0(\tau) + \beta\,\overline{C}_{24}, \qquad \beta = -0.043~\text{dL/IU}$$
+
+where $\tau$ is the time since the last BE or treatment start and
+$\overline{C}_{24}$ is the average total VWF:RCo over the preceding 24 h.
+The paper does not tabulate $f_0$; it is encoded as a piecewise-linear
+function through knots every 10 days read from Figure 2A (see Assumptions).
+$\overline{C}_{24}$ is computed exactly inside the model from the AUC of the
+exogenous activity minus the AUC of a 24-h-lagged copy of the PK system, so
+**every dose must be given twice**: once into `central` and once, with the
+same amount and time, into `central_lag24` (the model lags the second by
+24 h).
+
+# Population
+
+The PK and PK/PD models were fitted to 100 adults (103 patient records)
+with VWD from four rVWF studies (Supplementary Table S1): median age 36
+(18-77) years, median weight 72.5 (43.8-145) kg, 50% female, 80% VWD type 3.
+Products were rVWF (61%), rVWF with recombinant FVIII (31%) and
+pdVWF/FVIII (8%), at nominal VWF:RCo doses of 2-80 IU/kg.
+
+The bleeding analysis used the 23 patients of the prophylaxis study
+NCT02973087 (Table 1): mean age 40.6 years, 52% male, 78% type 3. Five of
+the 18 type 3 patients had 27 treated spontaneous BEs (Table 2); none of the
+type 1/2 patients bled. The encoded exposure effect is from the analysis
+that excluded Patient 2 (11 missing infusion records).
+
+```{r population}
+str(rxode2::rxode(mod_pkpd)$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| CL, Vc, Q, Vp | 1.96 dL/h, 37.7 dL, 3.55 dL/h, 15.8 dL | Supplementary Table S5 |
+| WT exponents (CL/Q; Vc/Vp) | 0.596; 0.598 | Table S5; Supplementary Methods 'PK Model' |
+| AGE exponent on CL | 0.148 (reference 35 y) | Table S5; Supplementary Methods |
+| Prophylaxis study on CL, Vc | x1.50, x1.20 | Table S5 |
+| Phase 1 study on CL, Vc | x1.26, x1.22 | Table S5 note ('26 and 22% higher') |
+| pdVWF/FVIII on CL | x1.59 | Table S5 note ('59% faster') |
+| Endogenous VWF:RCo | 8.94 IU/dL (types 1/2); 0.5 fixed (type 3) | Table S5 |
+| BSV CL, Vc, endogenous VWF:RCo | 27.0%, 24.6%, 56.9% | Table S5 |
+| VWF:RCo residual error | 0.174 proportional; 3.51 IU/dL additive | Table S5 |
+| Kout | 3.21 1/h; x0.566 prophylaxis; x0.13 phase 1 | Table S6; Table S6 note ('87% lower') |
+| VFVIII | 34.4 dL x (WT/70)^0.617 | Table S6 |
+| IC50 | 1 IU/dL (fixed) | Table S6 |
+| Hill | 1.95 (type 3); x0.589 types 1/2; x0.55 phase 1 | Table S6; Table S6 note ('45% lower') |
+| Imax | 0.974; x0.973 prophylaxis | Table S6 |
+| Baseline FVIII:C | 3.76 (type 3), 33.9 (types 1/2) IU/dL; x1.58 prophylaxis; x1.59 phase 1; x0.82 surgery | Table S6; Table S6 note |
+| BSV Kout, VFVIII, Hill, Imax, baseline FVIII | 30.0%, 17.4%, 29.7%, 38.8%, 30.9% | Table S6 |
+| FVIII:C residual error | 0.198 proportional; 2.56 IU/dL additive | Table S6 |
+| Indirect-response structure | Kout inhibited by VWF:RCo | Supplementary Figure S2; Supplementary 'PK/PD Model' |
+| Exposure metric | average VWF:RCo over the 24 h before the BE | Supplementary Methods (Exposure Metric 1); Table S4 |
+| Exposure coefficient | -0.043 per IU/dL | Results, 'Analysis with Patient 2 Excluded' |
+| Baseline log hazard knots, days 0-100 | -5.453 ... -6.900 log(1/day) | Figure 2A, digitised |
+
+# Virtual cohort
+
+The exposure simulations of Figure 3 and Supplementary Table S3 are for
+type 3 patients in the prophylaxis study. The virtual cohort draws body
+weight and age around the prophylaxis-study medians and ranges of
+Supplementary Table S1 (66.7 [47.4-89.9] kg, 31 [18-77] years), redrawing
+any value outside the observed range rather than clamping it.
+
+```{r cohort}
+set.seed(2024)
+rxode2::rxSetSeed(2024)
+n_sub <- 150
+
+draw_in_range <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- draw(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_in_range(n_sub, function(n) rnorm(n, 66.7, 10), 47.4, 89.9),
+  AGE = draw_in_range(n_sub, function(n) rlnorm(n, log(31), 0.4), 18, 77),
+  DIS_VON_WILLEBRAND_TYPE3 = 1,
+  STUDY_NCT02973087 = 1,
+  STUDY_NCT00816660 = 0,
+  STUDY_NCT02283268 = 0
+)
+summary(cohort[, c("WT", "AGE")])
+```
+
+# Single-dose VWF:RCo and FVIII:C profiles
+
+Single 50 IU/kg doses of rVWF and pdVWF/FVIII in the virtual type 3
+prophylaxis-study cohort. FVIII:C rises after either product because VWF
+protects endogenous FVIII from degradation; the FVIII content of the
+pdVWF/FVIII concentrate is not dosed here (see Assumptions).
+
+```{r single-dose}
+obs_times <- c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 16, 24, 32, 48, 72, 96, 120, 144)
+
+make_single <- function(trt, id_offset) {
+  cov <- cohort |>
+    mutate(id = id + id_offset, TRT_PDFVIII_VWF = trt)
+  dose <- cov |> mutate(time = 0, amt = 50 * WT, evid = 1L, cmt = "central", dvid = 1L)
+  obs <- cov |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+ev_single <- bind_rows(make_single(0, 0), make_single(1, n_sub)) |>
+  mutate(treatment = ifelse(TRT_PDFVIII_VWF == 1, "pdVWF/FVIII", "rVWF"))
+
+sim_single <- rxode2::rxSolve(
+  mod_pkpd, ev_single,
+  keep = c("treatment", "WT"), returnType = "data.frame"
+) |>
+  as.data.frame()
+
+sim_single |>
+  select(id, time, treatment, `VWF:RCo` = Cc, Cfviii) |>
+  group_by(treatment, time) |>
+  summarise(
+    across(c(`VWF:RCo`, Cfviii), list(
+      q05 = ~ quantile(.x, 0.05), q50 = median, q95 = ~ quantile(.x, 0.95)
+    )),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(-c(treatment, time), names_to = c("analyte", ".value"), names_pattern = "(.*)_(q..)") |>
+  mutate(analyte = ifelse(analyte == "Cfviii", "FVIII:C", analyte)) |>
+  ggplot(aes(time, q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Activity (IU/dL)", colour = NULL, fill = NULL,
+       caption = "Median and 90% interval of individual predictions (no residual error).")
+```
+
+## PKNCA
+
+NCA of the exogenous VWF:RCo (total minus the endogenous level) by product.
+For a linear model the exogenous AUC to infinity must equal the dose divided
+by each subject's own clearance; both sides use the same drawn parameters,
+so the agreement is limited only by extrapolation and trapezoidal error.
+
+```{r pknca}
+nca_conc <- sim_single |>
+  mutate(Cexo = Cc - bl_vwf) |>
+  filter(!is.na(Cexo)) |>
+  select(id, time, treatment, Cexo)
+nca_dose <- ev_single |>
+  filter(evid == 1) |>
+  select(id, time, treatment, amt)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cexo ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  dplyr::rename(
+    Product = treatment, "Cmax (IU/dL)" = cmax,
+    "AUC0-inf (IU*h/dL)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable()
+
+auc_check <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, PPORRES) |>
+  left_join(
+    sim_single |> filter(time == 0) |> distinct(id, cl, WT),
+    by = "id"
+  ) |>
+  mutate(pct_diff = 100 * (PPORRES * cl / (50 * WT) - 1))
+summary(auc_check$pct_diff)
+stopifnot(
+  # Same drawn parameters on both sides: only trapezoidal and lambda-z
+  # extrapolation error separate them.
+  abs(median(auc_check$pct_diff)) < 2,
+  quantile(abs(auc_check$pct_diff), 0.9) < 5
+)
+```
+
+# Replicating Figure 3 and Supplementary Table S3
+
+Figure 3 tabulates the median average VWF:RCo at steady state for 50 IU/kg
+weekly (QW) and twice-weekly (BIW) regimens of rVWF and pdVWF/FVIII in type 3
+patients, and the hazard ratio of each against the rVWF 50 IU/kg BIW
+reference. Supplementary Table S3 gives the corresponding median average
+FVIII:C. Here each virtual subject receives 12 weeks of dosing (BIW as one
+dose every 84 h), and the average over the twelfth week is taken.
+
+```{r steady-state}
+tau_week <- 168
+make_ss <- function(trt, tau, id_offset) {
+  cov <- cohort |> mutate(id = id + id_offset, TRT_PDFVIII_VWF = trt)
+  dose_times <- seq(0, 12 * tau_week - tau, by = tau)
+  dose <- cov |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(amt = 50 * WT, evid = 1L, cmt = "central", dvid = 1L)
+  obs <- cov |>
+    tidyr::crossing(time = seq(11 * tau_week, 12 * tau_week, by = 0.5)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(regimen = paste(ifelse(trt == 1, "pdVWF/FVIII", "rVWF"),
+                           ifelse(tau == 84, "50 IU/kg BIW", "50 IU/kg QW")))
+}
+ev_ss <- bind_rows(
+  make_ss(0, 168, 0), make_ss(0, 84, n_sub),
+  make_ss(1, 168, 2 * n_sub), make_ss(1, 84, 3 * n_sub)
+)
+sim_ss <- rxode2::rxSolve(
+  mod_pkpd, ev_ss,
+  keep = "regimen", returnType = "data.frame"
+) |>
+  as.data.frame()
+
+# No treatment: the endogenous steady state.
+ev_none <- cohort |>
+  tidyr::crossing(time = c(0, 24)) |>
+  mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, TRT_PDFVIII_VWF = 0)
+sim_none <- rxode2::rxSolve(mod_pkpd, ev_none, returnType = "data.frame") |>
+  as.data.frame()
+
+ss_avg <- sim_ss |>
+  filter(time < 12 * tau_week) |>
+  group_by(regimen, id) |>
+  summarise(vwf = mean(Cc), fviii = mean(Cfviii), .groups = "drop") |>
+  group_by(regimen) |>
+  summarise(vwf = median(vwf), fviii = median(fviii), .groups = "drop") |>
+  bind_rows(data.frame(
+    regimen = "No treatment",
+    vwf = median(sim_none$Cc[sim_none$time == 24]),
+    fviii = median(sim_none$Cfviii[sim_none$time == 24])
+  ))
+
+paper_ss <- data.frame(
+  regimen = c("rVWF 50 IU/kg QW", "rVWF 50 IU/kg BIW",
+              "pdVWF/FVIII 50 IU/kg QW", "pdVWF/FVIII 50 IU/kg BIW", "No treatment"),
+  vwf_paper = c(7.24, 14.0, 4.78, 9.23, 0.500),
+  hr_paper = c(1.34, 1.00, 1.48, 1.23, 1.78),
+  fviii_paper = c(39.1, 67.4, 25.8, 44.5, 6.94)
+)
+
+beta <- -0.043
+vwf_ref <- ss_avg$vwf[ss_avg$regimen == "rVWF 50 IU/kg BIW"]
+ss_cmp <- paper_ss |>
+  left_join(ss_avg, by = "regimen") |>
+  mutate(
+    hr_sim = exp(beta * (vwf - vwf_ref)),
+    vwf_pct = 100 * (vwf / vwf_paper - 1),
+    fviii_pct = 100 * (fviii / fviii_paper - 1)
+  )
+ss_cmp |>
+  transmute(
+    Regimen = regimen,
+    "VWF:RCo, paper (IU/dL)" = vwf_paper,
+    "VWF:RCo, simulated (IU/dL)" = signif(vwf, 3),
+    "VWF:RCo diff (%)" = round(vwf_pct, 1),
+    "HR, paper" = hr_paper,
+    "HR, simulated" = round(hr_sim, 2),
+    "FVIII:C, paper (IU/dL)" = fviii_paper,
+    "FVIII:C, simulated (IU/dL)" = signif(fviii, 3),
+    "FVIII:C diff (%)" = round(fviii_pct, 1)
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # VWF:RCo exposure: a mis-transcribed CL, study or product factor moves
+  # these medians by tens of percent.
+  all(abs(ss_cmp$vwf_pct) < 15),
+  # Hazard ratios inherit the exposure; the paper's own HRs follow from
+  # exp(-0.043 * (C - 14.0)) to the printed precision.
+  all(abs(ss_cmp$hr_sim / ss_cmp$hr_paper - 1) < 0.10),
+  # FVIII:C: the simulated medians sit 12-25% under Table S3 (see the
+  # discussion below). The median of 150 subjects moves by several percent
+  # between rxode2 builds, so the bound leaves room for that; a wrong Kout,
+  # Imax or Hill encoding moves FVIII:C by a factor of two or more.
+  all(abs(ss_cmp$fviii_pct) < 35)
+)
+```
+
+The simulated VWF:RCo medians are within about 5% of Figure 3, and the
+hazard ratios computed from them reproduce the paper's hazard ratios. The
+ratio of rVWF to pdVWF/FVIII exposure (about 1.55 after removing the
+endogenous 0.5 IU/dL) confirms that the pdVWF/FVIII clearance factor of 1.59
+was applied on its own, without the phase 1 study factor, in the paper's
+simulations. The paper's medians come from simulations with the individual
+estimates of its 18 type 3 patients, not a virtual cohort, which accounts for
+a few percent.
+
+FVIII:C runs 12-25% under Supplementary Table S3 for every regimen including
+no treatment (the typical-value patient, without IIV, is 14-18% under on
+treatment; the between-subject variability on Kout, Hill and Imax pulls the
+cohort median lower still). With no treatment, the encoded model returns each
+subject's baseline FVIII:C, so the cohort median is close to the typical type
+3 prophylaxis-study baseline, 3.76 x 1.58 = 5.94 IU/dL, against 6.94 in Table
+S3. The likeliest reason is again that the paper's medians are over its 18
+patients' individual estimates, whose median baseline need not equal the
+typical value. An alternative reading of 'baseline FVIII' as the theoretical
+level at zero VWF:RCo would raise every simulated value by the factor
+1/(1 - inhibition at 0.5 IU/dL), about 1.24, and fit Table S3 more closely,
+but it implies a pre-dose FVIII:C of about 340 IU/dL in types 1/2, which is
+implausible; the encoded model keeps the pre-dose reading (see Assumptions).
+
+## Hazard ratio versus VWF:RCo (Figure 3, top)
+
+```{r fig3-curve}
+data.frame(cavg = seq(0, 40, by = 0.5)) |>
+  mutate(hr = exp(beta * (cavg - 14.0))) |>
+  ggplot(aes(cavg, hr)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = 2) +
+  geom_point(
+    data = ss_cmp, aes(vwf, hr_sim, colour = regimen), size = 2
+  ) +
+  labs(x = "VWF:RCo daily average (IU/dL)", y = "HR (relative to rVWF 50 IU/kg BIW)",
+       colour = NULL, caption = "Replicates Figure 3 (top panel) of Leebeek 2024.")
+```
+
+The printed hazard ratios per 10 and 20 IU/dL follow from the coefficient:
+
+```{r hr-check}
+hr_tab <- data.frame(
+  increment = c(10, 20),
+  paper = c(0.651, 0.424),
+  model = round(exp(beta * c(10, 20)), 3)
+)
+knitr::kable(hr_tab |> dplyr::rename("Increment (IU/dL)" = increment, "HR, paper" = paper, "HR, model" = model))
+stopifnot(all(abs(hr_tab$model / hr_tab$paper - 1) < 0.01))
+```
+
+The FVIII:C exposure-response coefficient (-0.013 +/- 0.007 per IU/dL with
+Patient 2 excluded, p = 0.085) is not encoded as a hazard model because its
+baseline hazard is not reported anywhere in the paper. The FVIII:C hazard
+ratios of Supplementary Table S3 imply a coefficient of about -0.0124 per
+IU/dL, consistent with the printed -0.013 after rounding:
+
+```{r fviii-hr}
+s3 <- data.frame(
+  regimen = c("No treatment", "rVWF 50 IU/kg QW", "pdVWF/FVIII 50 IU/kg QW", "pdVWF/FVIII 50 IU/kg BIW"),
+  fviii = c(6.94, 39.1, 25.8, 44.5),
+  hr = c(2.12, 1.42, 1.68, 1.33)
+)
+s3$implied_beta <- round(log(s3$hr) / (s3$fviii - 67.4), 4)
+knitr::kable(s3 |> dplyr::rename(Regimen = regimen, "FVIII:C (IU/dL)" = fviii, "HR, Table S3" = hr, "Implied coefficient (dL/IU)" = implied_beta))
+```
+
+# Replicating Figure 2 (hazard at constant exposure)
+
+Figure 2 shows the hazard, cumulative hazard and probability of the next BE
+over time since the last event at constant daily-average VWF:RCo of 5, 10
+and 20 IU/dL. A constant exposure is produced here by a dose-free type 1/2
+subject whose endogenous VWF:RCo is set to the target level through the
+`lbl_vwf` parameter, without IIV.
+
+```{r fig2}
+mod_bleed_tv <- rxode2::zeroRe(mod_bleed)
+fig2 <- lapply(c(5, 10, 20), function(cv) {
+  ev <- data.frame(
+    id = 1, time = seq(0, 100 * 24, by = 12), evid = 0L, amt = 0, cmt = "central",
+    WT = 70, AGE = 35, TRT_PDFVIII_VWF = 0, DIS_VON_WILLEBRAND_TYPE3 = 0,
+    STUDY_NCT00816660 = 0, STUDY_NCT02973087 = 1
+  )
+  rxode2::rxSolve(mod_bleed_tv, ev, params = c(lbl_vwf = log(cv)), returnType = "data.frame") |>
+    as.data.frame() |>
+    mutate(cavg_target = cv)
+}) |>
+  bind_rows() |>
+  mutate(day = time / 24, hazard_day = hazard * 24, prob_next = 1 - sur)
+
+stopifnot(all(abs(fig2$cavg24 - fig2$cavg_target) < 1e-8))
+
+fig2 |>
+  select(day, cavg_target, "A. Hazard (1/day)" = hazard_day,
+         "B. Cumulative hazard" = cumhaz, "C. Probability of next BE" = prob_next) |>
+  tidyr::pivot_longer(-c(day, cavg_target)) |>
+  ggplot(aes(day, value, colour = factor(cavg_target))) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Time relative to last event or treatment start (days)", y = NULL,
+       colour = "VWF:RCo daily\naverage (IU/dL)",
+       caption = "Replicates the mean curves of Figure 2 of Leebeek 2024.")
+```
+
+The knots of the baseline hazard were read from Figure 2A, so panel A
+reproduces it by construction. Figure 2B (cumulative hazard) was digitised
+separately by the maintainers and is an independent check of the knots and
+the piecewise-linear interpolation:
+
+```{r fig2b-check}
+fig2b_digitised <- data.frame(
+  cavg_target = rep(c(5, 10, 20), each = 4),
+  day = rep(c(25, 50, 75, 100), 3),
+  paper = c(0.0614, 0.0902, 0.1012, 0.1207,
+            0.0488, 0.0698, 0.0837, 0.0977,
+            0.0325, 0.0464, 0.0558, 0.0643)
+)
+fig2b_cmp <- fig2b_digitised |>
+  left_join(fig2 |> select(cavg_target, day, cumhaz), by = c("cavg_target", "day")) |>
+  mutate(pct_diff = 100 * (cumhaz / paper - 1))
+fig2b_cmp |>
+  transmute("VWF:RCo (IU/dL)" = cavg_target, Day = day,
+            "Cumulative hazard, Figure 2B" = paper,
+            "Cumulative hazard, model" = signif(cumhaz, 3),
+            "Diff (%)" = round(pct_diff, 1)) |>
+  knitr::kable()
+stopifnot(all(abs(fig2b_cmp$pct_diff) < 15))
+```
+
+# Example: probability of a first bleed on prophylaxis
+
+The bleeding model needs each dose twice, into `central` and into
+`central_lag24`. Here a typical type 3 prophylaxis-study patient (70 kg, 35
+years) starts each regimen at time 0; the clock of the hazard runs from
+treatment start, so the survivor function is the probability of remaining
+free of a treated spontaneous BE.
+
+```{r example-bleed}
+make_bleed <- function(trt, tau, id) {
+  dose_times <- seq(0, 100 * 24 - 1, by = tau)
+  dose <- data.frame(
+    id = id, time = rep(dose_times, 2), evid = 1L, amt = 50 * 70,
+    cmt = rep(c("central", "central_lag24"), each = length(dose_times))
+  )
+  obs <- data.frame(id = id, time = seq(0, 100 * 24, by = 2), evid = 0L, amt = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    arrange(time, desc(evid)) |>
+    mutate(
+      WT = 70, AGE = 35, TRT_PDFVIII_VWF = trt, DIS_VON_WILLEBRAND_TYPE3 = 1,
+      STUDY_NCT00816660 = 0, STUDY_NCT02973087 = 1,
+      regimen = paste(ifelse(trt == 1, "pdVWF/FVIII", "rVWF"),
+                      ifelse(tau == 84, "50 IU/kg BIW", "50 IU/kg QW"))
+    )
+}
+ev_bleed <- bind_rows(
+  make_bleed(0, 84, 1), make_bleed(0, 168, 2),
+  make_bleed(1, 84, 3), make_bleed(1, 168, 4)
+)
+none <- data.frame(id = 5, time = seq(0, 100 * 24, by = 2), evid = 0L, amt = 0, cmt = "central",
+                   WT = 70, AGE = 35, TRT_PDFVIII_VWF = 0, DIS_VON_WILLEBRAND_TYPE3 = 1,
+                   STUDY_NCT00816660 = 0, STUDY_NCT02973087 = 1, regimen = "No treatment")
+sim_bleed <- rxode2::rxSolve(
+  mod_bleed_tv, bind_rows(ev_bleed, none),
+  keep = "regimen", returnType = "data.frame"
+) |>
+  as.data.frame()
+
+ggplot(sim_bleed, aes(time / 24, 1 - sur, colour = regimen)) +
+  geom_line() +
+  labs(x = "Days since treatment start", y = "Probability of a treated spontaneous BE",
+       colour = NULL)
+
+sim_bleed |>
+  filter(time == 100 * 24) |>
+  transmute(Regimen = regimen, "P(BE by day 100)" = round(1 - sur, 3)) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **Reference study.** The note of Supplementary Table S5 names the typical
+  patient as receiving 'monotherapy of rVWF in study NCT00816660 (treatment
+  of bleeding event)', but NCT00816660 is the phase 1 study, in which no
+  patient received rVWF alone (Supplementary Table S1), and treatment of
+  bleeding events is the on-demand study NCT01410227. The same note states
+  the phase 1 CL and Vc relative to NCT01410227, and Table S6 names
+  NCT01410227 explicitly as its reference. The model therefore takes
+  NCT01410227 as the reference for both tables and applies the phase 1
+  factors (CL x1.26, Vc x1.22) through `STUDY_NCT00816660`. The prophylaxis
+  study, used for every exposure simulation in the paper, is unaffected by
+  this choice.
+* **Covariate factors given as percentages** in the table notes (phase 1:
+  CL +26%, Vc +22%, Kout -87%, Hill -45%, baseline FVIII:C +59%; surgery:
+  baseline FVIII:C -18%; pdVWF/FVIII: CL +59%) are encoded as
+  multiplicative factors. The pdVWF/FVIII factor is applied independently of
+  study; the Figure 3 exposures support this.
+* **Baseline FVIII:C** is the pre-dose level at the endogenous VWF:RCo, so
+  production is `kin = kout * (1 - I(bl_vwf)) * baseline * VFVIII`. The
+  alternative 'theoretical level at zero VWF:RCo' would put the pre-dose
+  FVIII:C of the 33.9 IU/dL type 1/2 estimate near 340 IU/dL. The
+  prophylaxis-study factor of 1.58 is printed next to the type 3 value; it
+  is applied to both VWD type groups.
+* **Total VWF:RCo** (exogenous plus endogenous) drives the inhibition of
+  Kout, following the dashed box of Supplementary Figure S2.
+* **Between-subject variability** is reported as %CV and converted with
+  omega^2 = log(1 + CV^2). Imax (0.974) cannot carry a 38.8% log-normal
+  variability without exceeding 1, so its variability is placed on the
+  logit scale with SD 0.388; the paper does not state the transform.
+  Residual error magnitudes are taken as standard deviations.
+* **Exogenous FVIII.** Supplementary Figure S2 includes concomitant FVIII
+  administration into the FVIII pool, which the model supports through
+  `fviii` dosing (IU). Its FVIII:VWF:RCo ratio for pdVWF/FVIII is not given
+  in the paper, and the lower FVIII:C after pdVWF/FVIII in Supplementary
+  Table S3 indicates that the paper did not dose it in those simulations,
+  so neither does this article.
+* **Infusions** are simulated as boluses (rVWF is infused over a few
+  minutes; the paper gives no infusion duration). Twice-weekly dosing is one
+  dose every 84 h.
+* **Baseline hazard.** The piecewise exponential additive model's baseline
+  hazard is shown only graphically. The maintainers digitised the mean
+  curves of Figure 2A at 5, 10 and 20 IU/dL, removed the exposure term
+  (+0.043 x C), averaged the three panels, and took knots every 10 days
+  from day 0 to 100; between knots the log hazard is linear. The figure
+  ends at day 100, and the hazard is held at its day-100 value afterwards
+  (inter-event times on study reached about 370 days). The resulting
+  cumulative hazard matches the separately digitised Figure 2B within about
+  5%.
+* **Clock of the hazard.** The baseline hazard depends on time since the
+  last BE or treatment start. The model's clock is the solver time, so a
+  simulation of repeated events restarts the clock at each event (for
+  example, by solving each inter-event interval from the event time).
+* **Prior-therapy covariate.** The fitted RTTE model included prior therapy
+  (on-demand VWF vs pdVWF/FVIII prophylaxis) as a covariate (Supplementary
+  Table S4 footnote a), but its coefficient is not reported and was not
+  significant (p = 0.656); it is omitted. The Figure 2 curves are reproduced
+  without it.
+* **Analysis choice.** The encoded coefficient (-0.043) is from the
+  analysis excluding Patient 2, which is the analysis shown in Figures 2 and
+  3 and reported in the abstract. The all-patient estimate was -0.032 +/-
+  0.019 (p = 0.099), with no baseline hazard reported.
+* **FVIII:C exposure-response** has no reported baseline hazard and is not
+  encoded as a model; its coefficient is checked against Supplementary
+  Table S3 above.
+* **Errata.** No erratum or correction is linked to the article in PubMed
+  or Europe PMC as of 2026-12-09.

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Minichmayr 2024 bevacizumab serum and CSF ([doi:10.1007/s40272-024-00624-y](https://doi.org/10.1007/s40272-024-00624-y)) -- children, adolescents and young adults with recurrent brain tumours.
+- Add Leebeek 2024 vonicog alfa VWF:RCo / FVIII:C PK/PD and spontaneous-bleeding exposure-response ([doi:10.1055/s-0044-1787815](https://doi.org/10.1055/s-0044-1787815)) -- adults with severe von Willebrand disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
