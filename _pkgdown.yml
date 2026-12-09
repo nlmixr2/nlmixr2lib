@@ -11320,6 +11320,16 @@ navbar:
         href: articles/Comisar_2025_zavegepant.html
       - text: "Zenocutuzumab (deVriesSchultink 2020)"
         href: articles/deVriesSchultink_2020_zenocutuzumab.html
+      - text: "Zevaquenabant dog (Padilha 2023)"
+        href: articles/Padilha_2023_zevaquenabant.html
+      - text: "Zevaquenabant human (Padilha 2023)"
+        href: articles/Padilha_2023_zevaquenabant.html
+      - text: "Zevaquenabant monkey (Padilha 2023)"
+        href: articles/Padilha_2023_zevaquenabant.html
+      - text: "Zevaquenabant mouse (Padilha 2023)"
+        href: articles/Padilha_2023_zevaquenabant.html
+      - text: "Zevaquenabant rat (Padilha 2023)"
+        href: articles/Padilha_2023_zevaquenabant.html
       - text: "Ziconotide rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Zidovudine (Fauchet 2013)"
@@ -13847,6 +13857,7 @@ articles:
   - articles/Padari_2012_meropenem
   - articles/Padari_2018_penicillin_G
   - articles/Padavia_2024_paracetamol
+  - articles/Padilha_2023_zevaquenabant
   - articles/Padoin_1998_cephalexin_rat
   - articles/Pai_2025_ceftolozane_tazobactam
   - articles/Paiboonvong_2025_sitafloxacin
