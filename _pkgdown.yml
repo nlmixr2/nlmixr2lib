@@ -7736,6 +7736,8 @@ navbar:
         href: articles/Li_2018_olanzapine.html
       - text: "Olanzapine (Sun 2021)"
         href: articles/Sun_2021_olanzapine_samidorphan.html
+      - text: "Olanzapine (Xiao 2021)"
+        href: articles/Xiao_2021_olanzapine.html
       - text: "Olanzapine (Zhang 2024)"
         href: articles/Zhang_2024_olanzapine.html
       - text: "Olanzapine (Zhang 2025)"
@@ -15768,6 +15770,7 @@ articles:
   - articles/Xiang_2025_tacrolimus
   - articles/Xiao_2016_ceftolozane_tazobactam
   - articles/Xiao_2018_danofloxacin_rabbit
+  - articles/Xiao_2021_olanzapine
   - articles/Xie_2000_m3g_rat
   - articles/Xie_2019_agomelatine
   - articles/Xie_2019_tofacitinib
