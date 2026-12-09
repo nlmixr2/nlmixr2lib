@@ -2,7 +2,7 @@
 
 # development version
 
-- Add ter Avest 2024 pegcetacoplan PK, hemoglobin and LDH simulation model ([doi:10.1007/s00277-024-05699-8](https://doi.org/10.1007/s00277-024-05699-8)) -- adults with paroxysmal nocturnal hemoglobinuria, eculizumab-naive or switching from eculizumab.
+- Add Kang 2024 pyronaridine and artesunate / dihydroartemisinin interspecies PK ([doi:10.3390/ijms25136998](https://doi.org/10.3390/ijms25136998)) -- healthy male golden hamsters, Sprague-Dawley rats and beagle dogs, with allometric projections to a 70 kg human.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
