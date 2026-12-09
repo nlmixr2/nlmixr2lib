@@ -358,6 +358,8 @@ navbar:
         href: articles/Dudkowski_2017_alogliptin.html
       - text: "Alprazolam (Klein 2026)"
         href: articles/Klein_2026_alprazolam.html
+      - text: "Alteplase qsp (Gu 2022)"
+        href: articles/Gu_2022_alteplase_qsp.html
       - text: "Alteplase rat (Raigani 2017)"
         href: articles/Raigani_2017_mtpa.html
       - text: "Alverine mouse (Cho 2026)"
@@ -13454,6 +13456,7 @@ articles:
   - articles/Grzegorzewski_2022_dextromethorphan_pbpk
   - articles/Grzesk_2016_m3M3FBS
   - articles/Grzeskowiak_2023_sugammadex_rocuronium
+  - articles/Gu_2022_alteplase_qsp
   - articles/Gu_2023_buprenorphine_naloxone
   - articles/Gu_2025_heart_failure_pbpk
   - articles/Gu_2025_rivaroxaban
