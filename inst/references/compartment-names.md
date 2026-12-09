@@ -8016,6 +8016,22 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Example models:** `Nakamura_2018_tamoxifen_pbpk.R`.
 - **Notes:** A single composite token for the glucuronide conjugate of a named metabolite, following the `sn38g` / `m3g` / `m6g` / `acmpag` convention for conjugates. Ratified by the maintainers 2026-11-25 (PMC6063740, sidecar q1 option B).
 
+### noribogaine (**canonical noribogaine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Noribogaine (12-hydroxyibogamine), the CYP2D6-formed O-desmethyl metabolite of ibogaine, itself pharmacologically active. Carries `central_noribogaine` with output `Cc_noribogaine`.
+- **Source aliases:**
+  - `noribo` / `CL_noribo` / `V4` -- Knuijver 2024 Supplemental Material, Figure S1 and Table S2.
+- **Example models:** `Knuijver_2024_ibogaine.R`.
+- **Notes:** Full name rather than an abbreviation, per the full-INN preference for metabolite suffixes; the source paper has no settled abbreviation for it. Its glucuronide is the separate composite token `noribogaineg`.
+
+### noribogaineg (**canonical noribogaine-glucuronide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Noribogaine glucuronide, the phase-II conjugate of `noribogaine` and the terminal species of the ibogaine metabolic chain. Carries `central_noribogaineg` with output `Cc_noribogaineg`.
+- **Source aliases:**
+  - `NIG` / `noribogaineglucuronide` / `CL_noribogluc` / `V5` -- Knuijver 2024 main text, Figure 1 and Supplemental Table S2.
+- **Example models:** `Knuijver_2024_ibogaine.R`.
+- **Notes:** A single composite token for the glucuronide conjugate of a named metabolite, following the `sn38g` / `m3g` / `m6g` / `ohtamg` convention. The paper's own abbreviation `NIG` is kept as a source alias rather than used as the token, because it does not name the aglycone.
+
 ### canrenone (**canonical canrenone suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Canrenone, the principal active metabolite of spironolactone and the species that actually occupies the mineralocorticoid receptor. Spironolactone is extensively metabolised; the canrenone concentration -- not the parent -- drives the Emax receptor-inhibition term in mineralocorticoid-receptor-antagonist PK/PD and QSP models, so canrenone carries its own central and peripheral disposition compartments alongside the parent.
