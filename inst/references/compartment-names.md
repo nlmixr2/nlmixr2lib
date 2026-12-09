@@ -2902,6 +2902,20 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Lee_2013_fingolimod_lymphocytes.R` (founding example; `rbase * (1 - f)` with `f` a sigmoid Imax of the steady-state fingolimod-phosphate trough, a constant for interferon beta-1a, and 0 on placebo).
 - **Notes:** Sibling of `nadir_lymphocyte_count`: same analyte and the same spelled-out `lymphocyte_count` stem, but the steady-state MEAN rather than the post-dose minimum, so the two are not interchangeable (the nadir sits below the steady-state mean). A longitudinal circulating-lymphocyte time course still belongs in `circ` (or `circ_<celltype>`). As an observation it is the absolute count, not a percentage of white cells; the matching covariate column, when a later model consumes the count, is `LYMPH_ABS`. The maintainers ratified the name (2026-11-20) over `ss_lymphocyte_count` and the landmark-free `lymphocyte_count`, keeping the landmark in the name.
 
+### log_endotoxin (**canonical log endotoxin PD output**)
+- **Type:** compartment
+- **Role:** Log-transformed endotoxin (lipopolysaccharide) concentration output, in endotoxin units (EU) per mL from a Limulus amebocyte lysate assay. The endotoxin companion of `log_cfu` in bacterial time-kill models that link antibiotic killing to endotoxin release.
+- **Source aliases:** `log10(EU/mL)` -- Thorsted 2020 Figures 1, 3 and 4.
+- **Example models:** `Thorsted_2020_cefuroxime_endotoxin.R` (founding example; log10 of the observed baseline `ENDOTOXIN_BL` plus the endotoxin released by growth and drug-induced killing, additive residual error on the log10 scale).
+- **Notes:** Transform base follows the `log_cfu` convention: documented per model (log10 in the founding model). The analyte token is spelled out (`endotoxin`, not `etx`). Distinct from a linear-scale endotoxin concentration such as the `Cc` of `Thorsted_2019_endotoxin.R`, where endotoxin is the administered drug rather than a bacterial product.
+
+### rcmoaa (**canonical recoded MOAA/S sedation-state observation of a discrete-time Markov model**)
+- **Type:** compartment
+- **Role:** The observed recoded MOAA/S (RCMOAA) state at a scoring: 4 = not sedated (MOAA/S 5), 3 = light (MOAA/S 4), 2 = moderate (MOAA/S 3 or 2), 1 = deep (MOAA/S 1 or 0), 6 = inadequate sedation requiring rescue medication. The ordinal observation variable of a discrete-time Markov model, `rcmoaa ~ c(prob_rcmoaa_deep, prob_rcmoaa_moderate, prob_rcmoaa_light, prob_rcmoaa_awake)`, whose probabilities are the row of the transition matrix selected by the previous state `PDV`.
+- **Source aliases:** `RCMOAA`, `RCMOAAS` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure 1 and Figure S1 (`DV`).
+- **Example models:** `Zhou_2021_remimazolam_moaas.R` (founding example; remimazolam and fentanyl effect-site concentrations under a Minto response surface drive one Emax on the downward and one on the upward transition logits).
+- **Notes:** **The rxode2 category index is not the RCMOAA code**: categories 1-4 are RCMOAA 1-4 and the unlisted fifth category, rescue, is RCMOAA 6, so a dataset coding rescue as 6 must recode it to 5 before fitting. Rescue is absorbing. Distinct from `moaas`, the unrecoded six-level score of proportional-odds models: the recoding pools MOAA/S 3 with 2 and 1 with 0 and adds the rescue state, and the probabilities are conditional on the previous state rather than marginal.
+
 ## Steady-state dose-prediction outputs
 
 Outputs of empirical steady-state dose-concentration models, in which the dependent variable is the dose rate rather than a concentration. These models have no compartments and no dose events: the measured steady-state concentration is supplied as a covariate column, and the model predicts the dose that sustains it.
@@ -5378,6 +5392,27 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
 
+### prob_mmr (**canonical major-molecular-response probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with chronic myeloid leukaemia achieves a MAJOR MOLECULAR RESPONSE (BCR-ABL1 transcripts <= 0.1% on the International Scale) at any time on treatment (cumulative response), in a static landmark exposure-efficacy logistic model.
+- **Source aliases:** `MMR`, `cumulative MMR`, `major molecular response`.
+- **Example models:** `Garrett_2023_bosutinib_mmr.R` (founding example; binomial logistic regression on the natural log of the predicted bosutinib trough prior to the initial response, `logit = -4.5 + 1.3 * log(CTROUGH)`, n = 573).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE (best-ever) response, not a response at a fixed visit such as "MMR at 12 months"; a landmark-visit endpoint is a different event rate and should carry the visit in its name. Deeper molecular responses (MR4, MR4.5) are separate endpoints. Distinct from `prob_ccyr` (cytogenetic, a shallower response) and `prob_chr` (haematologic).
+
+### prob_ccyr (**canonical complete-cytogenetic-response probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with Philadelphia chromosome-positive chronic myeloid leukaemia achieves a COMPLETE CYTOGENETIC RESPONSE (no Ph-positive metaphases) at any time on treatment (cumulative response), in a static landmark exposure-efficacy logistic model.
+- **Source aliases:** `CCyR`, `cumulative CCyR`, `complete cytogenetic response`.
+- **Example models:** `Garrett_2023_bosutinib_ccyr.R` (founding example; binomial logistic regression on the natural log of the predicted bosutinib average concentration up to the initial response, `logit = -10.5 + 2.7 * log(CAV)`, Ph-positive patients only, n = 554).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE (best-ever) response, as for `prob_mmr`; a response at a fixed visit is a different endpoint. Defined only for Ph-positive patients, so the analysis population is narrower than that of `prob_mmr` from the same trials.
+
+### FVC (**canonical absolute forced vital capacity**)
+- **Type:** compartment
+- **Role:** Absolute forced vital capacity, a spirometric lung volume -- the absolute-volume sibling of `fvcpp`, and the endpoint of the fibrosing interstitial-lung-disease trials when it is analysed in litres or millilitres rather than as percent of predicted.
+- **Source aliases:** `FVC`.
+- **Example models:** `Tang_2020_nintedanib_fvc.R` (single `FVC` output in L; ODE state starting at an individual baseline that scales with height, age and sex and declining at a constant dose-level-specific annual rate).
+- **Notes:** Registered with the uppercase spelling, following `FEV1`. Holds a volume in whichever unit the source reports; the per-model `units` field fixes the scale. Not interconvertible with `fvcpp` without the reference equation. Distinct from the covariate `FVC_DECLINE_WEEK52`, which is a one-number summary of this trajectory.
+
 ## Wound-healing states
 
 ### area_healed (**canonical healed (re-epithelialised) wound-area state**)
@@ -6952,6 +6987,20 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Notes:** Time-varying: the driver is the plasma morphine concentration from an ODE PK layer, the ventilation status changes during the stay and a time-since-loading-dose term decays with a half-life of about 85 min. The observation is fitted through `p0_oversedation = 1 - prob_oversedation`. See `oversedation`.
 
 ---
+
+### prob_death_d14 (**canonical landmark probability of death by day 14**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient has died by day 14 after randomization, from a static landmark logistic regression on baseline patient characteristics (and, where retained, a model-predicted exposure or response). Not a function of time within the model: the value is the same at every simulated time unless a time-varying predictor enters the logit.
+- **Source aliases:** `death at day 14`, `death_d14` -- Aranzana-Climent 2024 Table 2 and Data S1 dataset column.
+- **Example models:** `AranzanaCliment_2024_colistin_meropenem.R` (founding example; `expit(-3.73 + 0.0964 * SOFA + 0.176 * SCORE_CCI + 0.0302 * AGE)` in critically ill adults with carbapenem-resistant A. baumannii infections treated with colistin with or without meropenem in the AIDA trial; 21.3% of the 207 analysed patients died by day 14).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape validated by `conv$probOutputRegex`; the `_d14` suffix carries the landmark day, as `prob_cmv_clearance_wk8` carries its landmark week, so a day-28 or day-30 mortality model takes its own suffix rather than reusing this name. Whether day 14 counts from randomization or from the first dose is paper-specific and must be recorded per model. Distinct from `prob_death`, which is the time-dependent occupancy of the absorbing death state of a multistate model, and from `prob_clinical_success`, whose failure definitions often include death as one component.
+
+### prob_rcmoaa_deep, prob_rcmoaa_moderate, prob_rcmoaa_light, prob_rcmoaa_awake, prob_rcmoaa_rescue (**canonical recoded MOAA/S next-state probability outputs**)
+- **Type:** compartment
+- **Role:** Probabilities (0..1) of each recoded MOAA/S state at the current scoring given the previous state `PDV`: deep (RCMOAA 1), moderate (2), light (3), not sedated (`awake`, 4) and rescue (6). They are the `PDV` row of a discrete-time Markov transition matrix and sum to 1, and are the probabilities the ordinal observation `rcmoaa` is fitted through.
+- **Source aliases:** `P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and current state.
+- **Example models:** `Zhou_2021_remimazolam_moaas.R` (founding example; rows 2 and 1 of the source sum to 1 plus a fixed rescue probability and are normalised).
+- **Notes:** Members of the `prob_<endpoint>` family, documented here because they are **conditional** on the previous state and are not state occupancies: the proportion of a population in each state at a time is obtained by propagating the chain from a baseline state, not by reading these outputs. The individual transition probabilities of every row are output alongside as `p_tr_<from>_<to>` so that a chain can be propagated without `PDV`. Time-varying (effect-site driven). Distinct from `prob_moaas<k>` (marginal probabilities of the six-level unrecoded score).
 
 ## MBMA placebo / drug arm output compartments
 
