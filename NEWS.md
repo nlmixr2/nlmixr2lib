@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kang 2021 botulinum neurotoxin type A1 kinetic-pharmacodynamic tumor-growth model ([doi:10.3389/fphar.2021.793349](https://doi.org/10.3389/fphar.2021.793349)) -- male C57BL/6 mice with syngeneic B16-F10 melanoma (vehicle-group and BoNT/A1-treated-group models).
+- Add Heitzmann 2022 daptomycin ([doi:10.3390/pharmaceutics14010114](https://doi.org/10.3390/pharmaceutics14010114)) -- adults with bone and joint infection under routine therapeutic drug monitoring (non-parametric BestDose model).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
