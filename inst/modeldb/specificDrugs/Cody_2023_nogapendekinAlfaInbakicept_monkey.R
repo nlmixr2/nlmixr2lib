@@ -49,6 +49,10 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     "reg2"
   )
 
+  # Subcutaneous doses go into depot; intravenous doses (S4 Fig) go into
+  # central in the same vd/F-scaled pmol/kg units.
+  dosing <- c("depot", "central")
+
   units <- list(
     time = "day",
     dosing = "pmol/kg (0.1 mg/kg N-803 = 880 pmol/kg, Table 1)",
