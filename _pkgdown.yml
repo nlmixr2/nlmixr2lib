@@ -26,6 +26,14 @@ navbar:
       text: Specific drug models
       menu:
       # AUTOGEN:specific_drugs:BEGIN
+      - text: "101074 (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "101074LS (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "3BNC117 (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "3BNC117LS (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "3methoxydaidzein rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "5hydroxysaxagliptin rat (Wang 2024)"
@@ -7754,6 +7762,14 @@ navbar:
         href: articles/Betts_2020_her2_adc_translation.html
       - text: "PF06804103 pdx37622 mouse tgi (Betts 2020)"
         href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PGDM1400 (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "PGDM1400LS (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "PGT121 (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "PGT121414LS (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "PRO95780 (Cao 2013)"
         href: articles/Cao_2013_PRO95780.html
       - text: "Paclitaxel (He 2022)"
@@ -11046,8 +11062,14 @@ navbar:
         href: articles/Hu_2026_utreloxastat.html
       - text: "V937 (ParraGuillen 2025)"
         href: articles/ParraGuillen_2025_v937.html
+      - text: "VRC01 (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "VRC01LS (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "VRC07523LS (Huynh 2026)"
         href: articles/Huynh_2026_VRC07523LS.html
+      - text: "VRC07523LS (Mayer 2024)"
+        href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "Vaborbactam (Li 2026)"
         href: articles/Li_2026_meropenem_vaborbactam.html
       - text: "Vaborbactam (Trang 2021)"
@@ -13933,7 +13955,7 @@ articles:
   - articles/Mawdsley_2016_triptans_mbma
   - articles/Maximova_2022_acyclovir
   - articles/May_2025_potravitug
-  - articles/Maya_2023_hdv_mouse
+  - articles/Mayer_2024_hiv_bnab_ls
   - articles/Mazzocco_2015_temozolomide
   - articles/McAleer_2019_terfenadine
   - articles/McBride_2025_radamts13_qsp
