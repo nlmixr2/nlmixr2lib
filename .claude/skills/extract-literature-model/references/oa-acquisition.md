@@ -30,7 +30,24 @@ Don't loop forever. The 5-source ladder above with one retry per source is the c
 
 ## When to give up: record and defer
 
-If all 5 source paths have been tried and none produced a valid PDF, this is not a stop-and-ask: add the paper to `needs_acquisition.jsonl` and defer the task (SKILL.md Phase 1 Step 0). List what was tried in the report: CrossRef link array (n URLs), Unpaywall (`oa_status`, PDF URL or none), Europe PMC and NCBI PMC (PMCID or not found), publisher URLs, and what each returned. An HTTP failure (403, 404, HTML challenge page) goes in the row's `last_transport_error`, never in `reason`: a 403 is a scraper block, not a paywall, and a `reason` marks the paper unobtainable. A PDF whose title disagrees with the task is the identity question under Validation rules, not an acquisition failure.
+If all 5 source paths have been tried and none produced a valid PDF, this is not a stop-and-ask: add the paper to `needs_acquisition.jsonl` with the register's `append` command (below) and defer the task (SKILL.md Phase 1 Step 0). List what was tried in the report: CrossRef link array (n URLs), Unpaywall (`oa_status`, PDF URL or none), Europe PMC and NCBI PMC (PMCID or not found), publisher URLs, and what each returned. An HTTP failure (403, 404, HTML challenge page) goes in the row's `last_transport_error`, never in `reason`: a 403 is a scraper block, not a paywall, and a `reason` marks the paper unobtainable. A PDF whose title disagrees with the task is the identity question under Validation rules, not an acquisition failure.
+
+### Writing the row
+
+Add rows only with the register's own command. It takes the register's lock, so no other writer's rows are lost, and checks every row before writing any. Never write `needs_acquisition.jsonl` with a shell redirect, an editor or a script of your own.
+
+```bash
+python3 <queue>/_scripts/acquisition_register.py append <<'EOF'
+{"task": "<task id>", "status": "NEEDS_ACQUISITION", "doi": "<DOI>", "title": "<title>", "file_kind": "main", "needed": "<what is missing, and what the model needs from it>"}
+EOF
+```
+
+- `<queue>` is the runner's queue directory, the one that holds `needs_acquisition.jsonl` (agent-stop-and-ask, "Resolve the queue directory"). The command writes that queue's register.
+- stdin holds one JSON object, a JSON list of objects, or one object per line. A supplement or an upstream paper is a row of its own. The quoted `'EOF'` keeps apostrophes and `$` in titles as they are.
+- A `target_path`, when you give one, is the file the paper should be saved as, never a directory.
+- Exit 0: the rows were appended, and it prints how many.
+- Exit 2: the input is not rows, or a row was refused (a `target_path` that names a directory). Nothing was written. Fix the input and run it again.
+- Exit 1: the register could not be written (another writer held its lock for 30 s, or the file could not be opened). Nothing was written. Run it again. If it fails a second time, put its message in the report instead of a deferral, and do not write the row any other way.
 
 ## Supplements and errata
 
