@@ -9726,6 +9726,8 @@ navbar:
         href: articles/Bergmann_2014_tacrolimus.html
       - text: "Tacrolimus (Brooks 2021)"
         href: articles/Brooks_2021_tacrolimus.html
+      - text: "Tacrolimus (Cai 2020)"
+        href: articles/Cai_2020_tacrolimus.html
       - text: "Tacrolimus (Cai 2022)"
         href: articles/Cai_2022_tacrolimus.html
       - text: "Tacrolimus (Cao 2026)"
@@ -11899,6 +11901,7 @@ articles:
   - articles/Cagnardi_2017_meloxicam_buffalo
   - articles/Cagnardi_2018_cefazolin_dog
   - articles/Cai_2020_BMS986184
+  - articles/Cai_2020_tacrolimus
   - articles/Cai_2022_polymyxinB
   - articles/Cai_2022_tacrolimus
   - articles/Cai_2025_diamorphine
