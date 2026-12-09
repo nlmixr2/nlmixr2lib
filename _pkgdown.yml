@@ -2504,6 +2504,8 @@ navbar:
         href: articles/Giacometti_2025_dalbavancin.html
       - text: "Dalbavancin nlme (Giacometti 2025)"
         href: articles/Giacometti_2025_dalbavancin.html
+      - text: "DalcinonacogAlfa (Faraj 2023)"
+        href: articles/Faraj_2023_dalcinonacogAlfa.html
       - text: "Dalteparin (Damle 2021)"
         href: articles/Damle_2021_dalteparin.html
       - text: "Dalteparin (Schoemaker 1996)"
@@ -12362,6 +12364,7 @@ articles:
   - articles/Fang_2013_pramlintide
   - articles/Fanta_2007_ciclosporin
   - articles/Faraj_2022_marzeptacogAlfa
+  - articles/Faraj_2023_dalcinonacogAlfa
   - articles/Farrell_2012_farletuzumab
   - articles/Farrell_2013_conestatAlfa
   - articles/Farrell_2014_eltrombopag
