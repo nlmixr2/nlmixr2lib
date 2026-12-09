@@ -3349,6 +3349,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Nayak_2026_marstacimab.R` (linear `1 + e_dis_hemophilia_b_cl * DIS_HEMOPHILIA_B` on CL).
 - **Notes:** Follows the `DIS_<disease>` pattern of `DIS_HEMOPHILIA_A_MILD`. It encodes hemophilia type, not severity; a model that tests severity within hemophilia B registers a `DIS_HEMOPHILIA_B_<stage>` sibling. A model whose reference category is hemophilia B uses `1 - DIS_HEMOPHILIA_B` for a hemophilia-only population; in a population that also contains healthy volunteers the hemophilia A indicator is `(1 - DIS_HEMOPHILIA_B) * (1 - DIS_HEALTHY)`.
 
+### DIS_VON_WILLEBRAND_TYPE3 (**canonical for von Willebrand disease type 3 indicator**)
+- **Description:** 1 = von Willebrand disease (VWD) type 3 (virtual absence of von Willebrand factor); 0 = VWD type 1 or type 2. Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** model-specific; document per model. In `Leebeek_2024_vonicogAlfa.R` the typical patient is type 3 (indicator 1) and types 1/2 carry multiplicative or replacement values.
+- **Source aliases:**
+  - `VWD type`, `VWD type 3`, `VWD type 1/2` -- Leebeek 2024 Supplementary Tables S1, S5 and S6. From a type column: `DIS_VON_WILLEBRAND_TYPE3 = as.integer(type == "3")`.
+- **Example models:** `Leebeek_2024_vonicogAlfa.R` (endogenous VWF:RCo 0.5 IU/dL fixed for type 3 vs 8.94 IU/dL for types 1/2; baseline FVIII:C 3.76 vs 33.9 IU/dL; Hill x0.589 for types 1/2), `Leebeek_2024_vonicogAlfa_bleed.R` (endogenous VWF:RCo of the embedded PK model).
+- **Notes:** Follows the `DIS_<CONDITION>_<SUBTYPE>` pattern of `DIS_HEMOPHILIA_A_MILD`, spelled out (`VON_WILLEBRAND`) rather than abbreviated to VWD. It pools types 1 and 2 (including 2A/2B) in the 0 level because the founding paper does; a model that separates type 2 subtypes registers `DIS_VON_WILLEBRAND_TYPE2A`-style siblings.
+
 ### DDIMER (**canonical for plasma D-dimer concentration**)
 - **Description:** Plasma D-dimer protein concentration, the fibrin-degradation peptide produced by plasmin-mediated cleavage of cross-linked fibrin. Used in vascular / coagulation-pathology models as a circulating biomarker of fibrin turnover, intra-aneurysmal thrombus burden, or systemic fibrinolytic activity.
 - **Units:** ng/mL
@@ -25737,7 +25748,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `FVIII:VWF concentrates` -- Patel 2025 Table 1 row label "x (1-0.933) if FVIII:VWF concentrates".
   - `pdFVIII:VWF` -- the abbreviation used in that paper's text and in Figure 3.
-- **Example models:** `Patel_2025_radamts13.R` (multiplies the delivered dose by a relative-ADAMTS13-activity factor of 1 - 0.933, i.e. pdFVIII:VWF concentrates deliver 93.3% less ADAMTS13 activity per administered IU than rADAMTS13).
+  - `pdVWF/FVIII` -- Leebeek 2024 Supplementary Table S5 note (plasma-derived von Willebrand factor/factor VIII concentrate).
+- **Example models:** `Patel_2025_radamts13.R` (multiplies the delivered dose by a relative-ADAMTS13-activity factor of 1 - 0.933, i.e. pdFVIII:VWF concentrates deliver 93.3% less ADAMTS13 activity per administered IU than rADAMTS13), `Leebeek_2024_vonicogAlfa.R` and `Leebeek_2024_vonicogAlfa_bleed.R` (VWF:RCo clearance 59% faster after a pdVWF/FVIII concentrate than after recombinant VWF; reference 0 = rVWF).
 - **Notes:** Specific scope. Per-dose-record, for the same crossover reason given under `TRT_PBT`; mutually exclusive with it. Orthogonal to `VWF` (a measured plasma von Willebrand factor concentration used as a covariate on FVIII clearance) and to `FVIIIRECENT` (a measured FVIII:C activity) -- this canonical identifies which *product was administered*, not a measured analyte concentration. Founding example: Patel 2025.
 
 ### TRT_ANTIPCSK9_SIRNA (**canonical for anti-PCSK9 siRNA treatment-modality indicator**)
@@ -27178,6 +27190,39 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `study` -- Suzuki 2020 Methods 'Inclusion of Covariates' (x = 1 for the effect of the Japanese study compared with the Western study).
 - **Example models:** `Suzuki_2020_tofacitinib_acr20.R`, `Suzuki_2020_tofacitinib_acr50.R`, `Suzuki_2020_tofacitinib_acr70.R` (multiplies the logit-domain dose-response Emax by 1.4, 1.3 and 1.5 for ACR20, ACR50 and ACR70 at Week 12).
 - **Notes:** Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov identifier because the paper refers to the studies only by NCT number. Every patient in NCT00687193 was Japanese and none in NCT00550446 was, so the indicator doubles as the paper's Japanese/Western designation; Suzuki 2020 notes that study and population differences are confounded. Keep it distinct from `RACE_JAPANESE`, which is a per-patient race attribute that can vary within a study.
+
+### STUDY_NCT00816660 (**canonical for the phase 1 rVWF PK, safety and tolerability study NCT00816660 indicator**)
+- **Description:** 1 = patient from the phase 1 PK, safety and tolerability study of recombinant von Willebrand factor (rVWF:rFVIII) and plasma-derived VWF/FVIII in severe von Willebrand disease type 3 (ClinicalTrials.gov NCT00816660); 0 = patient from another study of the pooled rVWF programme. Time-fixed per patient.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (in `Leebeek_2024_vonicogAlfa.R` the reference study is the phase 3 on-demand study NCT01410227).
+- **Source aliases:**
+  - `study` -- Leebeek 2024 Supplementary Table S5 note ('The CL and Vc of rVWF in study NCT00816660 were 26 and 22% higher than those observed in the on-demand study (NCT01410227)') and Table S6 note.
+- **Example models:** `Leebeek_2024_vonicogAlfa.R` (VWF:RCo CL x1.26 and Vc x1.22; FVIII:C Kout x0.13, Hill x0.55 and baseline x1.59), `Leebeek_2024_vonicogAlfa_bleed.R` (the same PK effects in the embedded PK model).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov identifier because the paper refers to the studies only by NCT number. Every pdVWF/FVIII-treated patient of the pooled analysis was in this study, so it is partly confounded with `TRT_PDFVIII_VWF`; the patients here also received recombinant FVIII with rVWF.
+
+### STUDY_NCT02283268 (**canonical for the phase 3 rVWF elective-surgery study NCT02283268 indicator**)
+- **Description:** 1 = patient from the phase 3 study of recombinant von Willebrand factor in patients with severe von Willebrand disease undergoing elective surgery (ClinicalTrials.gov NCT02283268); 0 = patient from another study of the pooled rVWF programme. Time-fixed per patient.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (in `Leebeek_2024_vonicogAlfa.R` the reference study is the phase 3 on-demand study NCT01410227).
+- **Source aliases:**
+  - `study` -- Leebeek 2024 Supplementary Table S6 note ('the baseline FVIII in study NCT02283268 (surgery) was 18% lower').
+- **Example models:** `Leebeek_2024_vonicogAlfa.R` (baseline FVIII:C x0.82).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov identifier.
+
+### STUDY_NCT02973087 (**canonical for the phase 3 rVWF prophylaxis study NCT02973087 indicator**)
+- **Description:** 1 = patient from the phase 3 study of recombinant von Willebrand factor prophylaxis in severe von Willebrand disease (ClinicalTrials.gov NCT02973087); 0 = patient from another study of the pooled rVWF programme. Time-fixed per patient.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (in `Leebeek_2024_vonicogAlfa.R` the reference study is the phase 3 on-demand study NCT01410227).
+- **Source aliases:**
+  - `study`, `prophylaxis study` -- Leebeek 2024 Supplementary Table S5 ('x 1.50 if prophylaxis study (NCT02973087)') and Table S6 ('if study NCT02973087 (prophylaxis)').
+- **Example models:** `Leebeek_2024_vonicogAlfa.R` (VWF:RCo CL x1.50 and Vc x1.20; FVIII:C Kout x0.566, Imax x0.973 and baseline x1.58), `Leebeek_2024_vonicogAlfa_bleed.R` (the same PK effects in the embedded PK model; the bleeding data all come from this study).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov identifier. The study effect separates long-term prophylaxis from the short on-demand and perioperative courses of the other studies; the paper's exposure-response simulations set it to 1.
 
 ### STUDY_NCT00936403 (**canonical for the Papathanasiou 2021 somatropin pooled analysis Trial 2 (NCT00936403) cohort indicator**)
 - **Description:** 1 = subject from Trial 2 (ClinicalTrials.gov NCT00936403; single-dose NNC126-0083 dose-escalation trial in prepubertal children with GHD, whose Norditropin comparator arm received 0.035 mg/kg/day for 7 days) of the Papathanasiou 2021 pooled Norditropin PK/PD analysis; 0 = otherwise. Time-fixed per subject.
