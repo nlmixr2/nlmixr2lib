@@ -1,0 +1,398 @@
+---
+title: "ADAMTS13 fragment MDTCS and MDTCS-Fc in mice (Kwak 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ADAMTS13 fragment MDTCS and MDTCS-Fc in mice (Kwak 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kwak_2024_mdtcs_mouse"))$reference`
+* Description (MDTCS): `r rxode2::rxode(readModelDb("Kwak_2024_mdtcs_mouse"))$description`
+* Description (MDTCS-Fc): `r rxode2::rxode(readModelDb("Kwak_2024_mdtcsFc_mouse"))$description`
+* Article: <https://doi.org/10.3389/fphar.2024.1352842>
+* Supplement (model equations): <https://www.frontiersin.org/articles/10.3389/fphar.2024.1352842/full#supplementary-material>
+
+Kwak et al. compared the plasma pharmacokinetics of MDTCS, a recombinant
+fragment of human ADAMTS13, with its Fc-fusion protein MDTCS-Fc in mice, and
+fitted a mechanistic endosomal-recycling model to each. The two models were fitted
+separately and share structure and system constants, so they are packaged as two
+model files:
+
+* `Kwak_2024_mdtcs_mouse` -- four states: plasma (`central`), a lumped endosomal
+  space (`endosome`), interstitial fluid (`isf`) and `lymph`.
+* `Kwak_2024_mdtcsFc_mouse` -- the same four plus the MDTCS-Fc-FcRn complex in the
+  endosome (`complex_fcrn`) and free endosomal FcRn (`fcrn`).
+
+Both models are deterministic: they were fitted to the mean concentration at each
+time point, with no between-animal variability.
+
+# Population
+
+C57BL/6 mice, 7 weeks old, of either sex, received a single IV dose of 160 or
+320 IU/kg. Converted with the specific activities (410.4 IU/nmol for MDTCS and
+4054.4 IU/nmol for MDTCS-Fc), the molar doses were 0.39 and 0.78 nmol/kg of MDTCS
+and 0.0394 and 0.0788 nmol/kg of MDTCS-Fc. Blood was taken by cardiac puncture
+(n = 3-4 mice per time point) at 0.083 to 168 h, and mean concentrations at each
+time were analysed (naive pooled). The paper does not report body weight.
+
+The same information is available programmatically via
+`readModelDb("Kwak_2024_mdtcs_mouse")()$population`.
+
+# Source trace
+
+The model equations are in the Supplementary Method. Fixed parameters are in
+Table 1 and the estimates in Table 3, where the rank-1 set (lowest sum of squared
+log10 residuals among the accepted Cluster Gauss-Newton solutions) is used. The
+packaged models are written in amounts: each concentration equation of the
+supplement is multiplied by its compartment volume.
+
+| Parameter (model name) | MDTCS | MDTCS-Fc | Source |
+|---|---|---|---|
+| V1, plasma volume (`lvc`) | 0.85 mL | 0.85 mL | Table 1 (Zhao 2015), fixed |
+| V2, endosomal volume (`lvendosome`) | 0.1 mL | 0.1 mL | Table 1 (Garg and Balthasar 2007), fixed |
+| V3, interstitial fluid volume (`lvisf`) | 4.35 mL | 4.35 mL | Table 1 (Zhao 2015), fixed |
+| V4, lymph volume (`lvlymph`) | 1.6 mL | 1.6 mL | Table 1 (Zhao 2015), fixed |
+| L, lymph flow (`llymphflow`) | 0.12 mL/h | 0.12 mL/h | Table 1 (Zhao 2015), fixed |
+| krc, endosomal recycling (`lkrec`) | 5.1975 1/h | 5.1975 1/h | Table 1 (Yuan 2018), fixed |
+| ke, endosome to lysosome (`lkdeg`) | 0.5396 1/h | 0.5396 1/h | Table 1 (Yuan 2018), fixed |
+| KD, FcRn at pH 6.0 (`lkd_fcrn`) | -- | 0.144 nM | Table 1; Results (BLI), fixed |
+| Total FcRn (`lc_fcrn_t`) | -- | 40 uM | Table 1 (Ferl 2005), fixed |
+| kup, endosomal uptake (`lkup`) | 4.012 1/h | 0.5296 1/h | Table 3, rank 1 |
+| kpi, plasma to ISF (`lk_central_isf`) | 2.126e-9 1/h | 1.191 1/h | Table 3, rank 1 |
+| FR, fraction recycled to plasma (`fr_recycle`) | 0.3061 | 0.8497 | Table 3, rank 1 |
+| kon, FcRn association (`lkon_fcrn`) | -- | 6.729e-5 1/nM/h | Table 3, rank 1 |
+| koff = KD x kon (derived) | -- | 9.690e-6 1/h | Table 3 footnote a |
+| Residual error (`expSd`) | not reported | not reported | Methods (SSR of log10 concentrations); fixed to 0 |
+
+| Equation | Source |
+|---|---|
+| `d/dt(central)`, `d/dt(endosome)`, `d/dt(isf)`, `d/dt(lymph)` (MDTCS) | Supplementary Method, [MDTCS] equations; see "Assumptions and deviations" for the dC3/dt correction |
+| `d/dt(central)`, `d/dt(complex_fcrn)`, `d/dt(endosome)`, `d/dt(isf)`, `d/dt(lymph)`, `d/dt(fcrn)` (MDTCS-Fc) | Supplementary Method, [MDTCS-Fc] equations |
+| `fcrn(0)` = 40 uM x V2 | Table 1 FcRn_total |
+| `Cc = central / V1` | Plasma concentration (nM), Figures 4-5 |
+
+# Simulation
+
+The doses are per kilogram and the model volumes are per mouse, so a body weight
+is needed to convert one to the other. A 25 g mouse is used throughout; see
+"Assumptions and deviations" for how that value was checked.
+
+```{r models}
+mod_mdtcs <- rxode2::rxode(readModelDb("Kwak_2024_mdtcs_mouse"))
+mod_fc <- rxode2::rxode(readModelDb("Kwak_2024_mdtcsFc_mouse"))
+
+body_weight_kg <- 0.025
+arms <- tibble::tribble(
+  ~protein,   ~treatment,              ~dose_nmol_kg, ~tlast,
+  "MDTCS",    "MDTCS 0.39 nmol/kg",    0.39,          24,
+  "MDTCS",    "MDTCS 0.78 nmol/kg",    0.78,          24,
+  "MDTCS-Fc", "MDTCS-Fc 0.0394 nmol/kg", 0.0394,      96,
+  "MDTCS-Fc", "MDTCS-Fc 0.0788 nmol/kg", 0.0788,      96
+) |>
+  mutate(id = seq_len(n()), amt = dose_nmol_kg * body_weight_kg)
+
+# Sampling times of the study (h)
+sample_times <- c(0.083, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 168)
+fine_times <- seq(0, 168, by = 0.05)
+
+make_events <- function(arm, times) {
+  dose <- data.frame(
+    id = arm$id, time = 0, amt = arm$amt, evid = 1L, cmt = "central"
+  )
+  obs <- data.frame(
+    id = arm$id, time = sort(unique(c(0, times))), amt = 0, evid = 0L,
+    cmt = "central"
+  )
+  bind_rows(dose, obs)
+}
+
+solve_arm <- function(arm, times, params = NULL) {
+  mod <- if (arm$protein == "MDTCS") mod_mdtcs else mod_fc
+  ev <- make_events(arm, times)
+  sim <- if (is.null(params)) {
+    rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  } else {
+    rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame")
+  }
+  sim$id <- arm$id
+  sim
+}
+
+sim_fine <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  solve_arm(arms[i, ], fine_times)
+})) |>
+  left_join(arms |> select(id, protein, treatment, dose_nmol_kg, amt), by = "id")
+```
+
+## Mass balance
+
+Drug leaves the system only by transfer from the endosome to the lysosome, so the
+total amount in all compartments can never exceed the dose and must fall
+monotonically.
+
+```{r mass-balance}
+mass <- sim_fine |>
+  mutate(
+    total = central + endosome + isf + lymph +
+      ifelse(is.na(complex_fcrn), 0, complex_fcrn)
+  ) |>
+  group_by(treatment) |>
+  summarise(
+    max_excess = max(total - amt) / first(amt),
+    max_rise = max(diff(total)) / first(amt),
+    .groups = "drop"
+  )
+knitr::kable(mass, digits = 12, caption = "Total amount relative to the dose.")
+stopifnot(all(mass$max_excess < 1e-6), all(mass$max_rise < 1e-6))
+```
+
+# Replicate Figure 5
+
+```{r figure-5, fig.width = 7, fig.height = 5}
+sim_fine |>
+  filter(time > 0, time <= ifelse(protein == "MDTCS", 24, 96)) |>
+  ggplot(aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (nM)",
+    caption = "Replicates Figure 5 of Kwak 2024 (rank-1 parameter sets; 25 g mouse)."
+  )
+```
+
+# Model-predicted AUC against the paper's own model output
+
+The Results report the area under the rank-1 model prediction: for MDTCS
+AUC0-24h of 11.17 and 22.34 nM x h, and for MDTCS-Fc AUC0-96h of 3.049 and
+6.096 nM x h. Those are outputs of the authors' model, so they are the direct
+check on the packaged one.
+
+```{r model-auc}
+auc_trap <- function(time, conc, tmax) {
+  keep <- time <= tmax
+  time <- time[keep]
+  conc <- conc[keep]
+  sum(diff(time) * (head(conc, -1) + tail(conc, -1)) / 2)
+}
+model_auc <- sim_fine |>
+  group_by(protein, treatment) |>
+  summarise(
+    interval = ifelse(first(protein) == "MDTCS", "AUC0-24h", "AUC0-96h"),
+    simulated = auc_trap(time, Cc, ifelse(first(protein) == "MDTCS", 24, 96)),
+    .groups = "drop"
+  ) |>
+  mutate(
+    paper = c(11.17, 22.34, 3.049, 6.096),
+    pct_diff = 100 * (simulated / paper - 1)
+  )
+model_auc |>
+  dplyr::rename(
+    "Treatment" = treatment, "Interval" = interval,
+    "Packaged model (nM x h)" = simulated, "Paper model (nM x h)" = paper,
+    "% diff" = pct_diff
+  ) |>
+  select(-protein) |>
+  knitr::kable(digits = 3)
+```
+
+The MDTCS model reproduces the paper's predicted AUC to within 1% at both doses.
+The MDTCS-Fc model is about 20% above the paper's value at both doses, by the same
+factor at each dose. A constant factor on a linear model is what a different
+dose conversion produces, and the sensitivity analysis below, which is
+independent of dose and body weight, matches the paper; see "Assumptions and
+deviations".
+
+```{r model-auc-check}
+mdtcs_diff <- model_auc$pct_diff[model_auc$protein == "MDTCS"]
+fc_ratio <- with(model_auc[model_auc$protein == "MDTCS-Fc", ], simulated / paper)
+stopifnot(
+  all(abs(mdtcs_diff) < 2),
+  # Same factor at both doses: the gap is a scale factor, not a shape difference.
+  abs(fc_ratio[1] / fc_ratio[2] - 1) < 0.01,
+  all(fc_ratio > 1.15 & fc_ratio < 1.25)
+)
+```
+
+# Replicate the sensitivity analysis (Figure 6 and Supplementary Figure S3)
+
+The paper reports percentage changes in AUC: increasing the MDTCS-Fc kon 10-fold
+with koff unchanged raised AUC0-96h by 335.4%; reducing koff 10-fold (the same
+10-fold fall in KD) changed nothing; reducing the MDTCS kup 10-fold raised
+AUC0-24h by about 547.6%; and varying the MDTCS kpi changed nothing. Percentage
+changes do not depend on the dose or the body weight.
+
+```{r sensitivity}
+pct_change <- function(arm, params, tmax) {
+  base <- solve_arm(arm, fine_times)
+  alt <- solve_arm(arm, fine_times, params = params)
+  100 * (auc_trap(alt$time, alt$Cc, tmax) / auc_trap(base$time, base$Cc, tmax) - 1)
+}
+fc_hi <- arms[arms$treatment == "MDTCS-Fc 0.0788 nmol/kg", ]
+mdtcs_lo <- arms[arms$treatment == "MDTCS 0.39 nmol/kg", ]
+kon_fc <- 6.729e-5
+kd_fc <- 0.144
+
+sens <- tibble::tribble(
+  ~change,                                ~paper,
+  "MDTCS-Fc kon x 10 (koff unchanged)",   335.4,
+  "MDTCS-Fc koff x 0.1 (kon unchanged)",  0,
+  "MDTCS kup x 0.1",                      547.6,
+  "MDTCS kpi x 0.1",                      0
+) |>
+  mutate(simulated = c(
+    # koff = KD x kon, so a 10-fold kon at fixed koff means KD / 10
+    pct_change(fc_hi, c(lkon_fcrn = log(10 * kon_fc), lkd_fcrn = log(kd_fc / 10)), 96),
+    pct_change(fc_hi, c(lkd_fcrn = log(kd_fc / 10)), 96),
+    pct_change(mdtcs_lo, c(lkup = log(4.012 / 10)), 24),
+    pct_change(mdtcs_lo, c(lk_central_isf = log(2.126e-9 / 10)), 24)
+  ))
+sens |>
+  dplyr::rename(
+    "Change" = change, "Paper (% change in AUC)" = paper,
+    "Packaged model (% change in AUC)" = simulated
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  abs(sens$simulated[1] - 335.4) < 5,
+  abs(sens$simulated[2]) < 0.1,
+  abs(sens$simulated[3] - 547.6) < 10,
+  abs(sens$simulated[4]) < 0.1
+)
+```
+
+```{r figure-6b, fig.width = 6, fig.height = 4}
+fold <- c(0.1, 0.2, 1, 5, 10)
+fig6b <- bind_rows(lapply(fold, function(f) {
+  solve_arm(fc_hi, fine_times,
+    params = c(lkon_fcrn = log(f * kon_fc), lkd_fcrn = log(kd_fc / f))
+  ) |>
+    mutate(fold = factor(f, levels = fold))
+}))
+fig6b |>
+  filter(time > 0, time <= 96) |>
+  ggplot(aes(time, Cc, colour = fold)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma MDTCS-Fc (nM)", colour = "kon fold change",
+    caption = "Replicates Figure 6B of Kwak 2024 (0.0788 nmol/kg; koff unchanged)."
+  )
+```
+
+# NCA against the observed data (Table 2)
+
+Table 2 gives a naive-pooled NCA of the observed mean concentrations. The packaged
+model is evaluated at the study sampling times up to the last quantifiable time
+(24 h for MDTCS and 96 h for MDTCS-Fc). Doses are given to PKNCA per kilogram, so
+CL and Vss come out per kilogram as in Table 2.
+
+```{r nca}
+sim_nca <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  solve_arm(arms[i, ], sample_times[sample_times <= arms$tlast[i]])
+})) |>
+  left_join(arms |> select(id, treatment, dose_nmol_kg), by = "id") |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+
+dose_df <- arms |> transmute(id, treatment, time = 0, dose = dose_nmol_kg)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "nmol/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, dose ~ time | treatment + id,
+  doseu = "nmol/kg", route = "intravascular"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, mrt.obs = TRUE, vss.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment,                ~half.life, ~auclast, ~aucinf.obs, ~cl.obs,  ~mrt.obs, ~vss.obs,
+  "MDTCS 0.39 nmol/kg",      4.367,      9.508,    9.613,       0.0406,   3.654,    0.1483,
+  "MDTCS 0.78 nmol/kg",      4.434,      17.889,   18.098,      0.0431,   3.867,    0.1667,
+  "MDTCS-Fc 0.0394 nmol/kg", 16.918,     2.745,    2.771,       0.01422,  12.87,    0.1829,
+  "MDTCS-Fc 0.0788 nmol/kg", 17.680,     6.148,    6.225,       0.01266,  14.54,    0.1840
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    half.life = "h", auclast = "nM*h", aucinf.obs = "nM*h",
+    cl.obs = "L/kg/h", mrt.obs = "h", vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Packaged model (simulated) vs. observed NCA (Table 2 of Kwak 2024).",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+The reference here is the observed data, not the model, so differences include
+the authors' own lack of fit: the paper reports that its rank-1 model
+overpredicted the observed MDTCS AUC0-24h by 17.5% and 24.9%, and the MDTCS-Fc
+AUC0-96h by 11.1% at the low dose. The packaged MDTCS model is above the observed
+AUCs by a similar margin. The packaged MDTCS-Fc model adds the roughly 20% scale
+gap described above, so its AUCs and CL are further from the observed values. The
+terminal half-lives, MRTs and Vss do not depend on the dose conversion. The
+simulated half-lives are 10-16% shorter than the observed ones for both proteins,
+and the MRTs are within about 20% of the observed values.
+
+# Assumptions and deviations
+
+* **Supplementary dC3/dt for MDTCS (corrected).** The printed [MDTCS] equation
+  for interstitial fluid has `kup,MDTCS x V1 x C1` as its inflow from plasma. In
+  that form the `kup` flux out of plasma would be credited to both the endosome and
+  interstitial fluid, which creates mass. The plasma equation removes drug at
+  `(kup + kpi) x V1 x C1`, and the printed MDTCS-Fc equation has `kpi x V1 x C1` in
+  the same place, so the packaged model uses `kpi`. The printed form cannot
+  reproduce the paper's AUC0-24h of 11.17 nM x h with any plausible mouse (the
+  required body weight would be about 0.007 g), while the corrected form
+  reproduces it with a 25 g mouse.
+* **Body weight (not reported).** Doses are per kilogram and the fixed volumes
+  per mouse. 25 g reproduces the paper's MDTCS model AUC within 1% at both doses
+  and is used for both proteins. For MDTCS-Fc the packaged model is about 20%
+  above the paper's model AUC0-96h at both doses. The factor is identical at the
+  two doses, and the dose- and weight-independent kon and koff sensitivities match
+  Figure 6A. Those two facts point to a different dose conversion in the authors'
+  MDTCS-Fc runs (a 20.9 g mouse would close the gap), not to a structural
+  difference. The packaged model keeps every published value unchanged.
+* **Free FcRn.** As printed, free FcRn is a state that changes only by binding
+  and dissociation. The complex leaves the endosome by recycling without
+  returning FcRn to the free pool. At these doses the bound amount is negligible
+  next to the 4 nmol of endosomal FcRn, so free FcRn stays at its initial value.
+* **Parameter set.** Table 3 lists the rank-1 estimates together with the min,
+  max and median of the accepted sets; the rank-1 set is used. For MDTCS, kpi is
+  not identifiable (its accepted values range from 1.7e-286 to 3.3e-5 1/h;
+  Supplementary Table S2) and is effectively zero.
+* **Variability and residual error.** The model was fitted to mean
+  concentrations by minimising the sum of squared log10 residuals, with no
+  between-animal variability and no reported residual variance. The packaged
+  models have no random effects and a log-normal residual error fixed to 0.
+* **Doses** are entered as nmol per mouse into `central`, and concentrations are
+  in nM (nmol/L). The printed volumes and lymph flow (mL and mL/h) are converted
+  to L inside `model()`.
