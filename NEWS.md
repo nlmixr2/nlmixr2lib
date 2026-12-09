@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lenoir 2022 interleukin-6 / CYP3A4, CYP3A5 and CYP2C19 suppression ([doi:10.1002/psp4.12730](https://doi.org/10.1002/psp4.12730)) -- adults after elective hip surgery.
+- Add Kang 2021 botulinum neurotoxin type A1 kinetic-pharmacodynamic tumor-growth model ([doi:10.3389/fphar.2021.793349](https://doi.org/10.3389/fphar.2021.793349)) -- male C57BL/6 mice with syngeneic B16-F10 melanoma (vehicle-group and BoNT/A1-treated-group models).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
