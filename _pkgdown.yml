@@ -1576,6 +1576,20 @@ navbar:
         href: articles/Li_2017_CC292.html
       - text: "CKD 519 (Kim 2020)"
         href: articles/Kim_2020_CKD_519.html
+      - text: "CKD519 hamster (Choi 2019)"
+        href: articles/Choi_2019_CKD519.html
+      - text: "CKD519 human brw (Choi 2019)"
+        href: articles/Choi_2019_CKD519.html
+      - text: "CKD519 human simple (Choi 2019)"
+        href: articles/Choi_2019_CKD519.html
+      - text: "CKD519 interspecies brw (Choi 2019)"
+        href: articles/Choi_2019_CKD519.html
+      - text: "CKD519 interspecies simple (Choi 2019)"
+        href: articles/Choi_2019_CKD519.html
+      - text: "CKD519 monkey (Choi 2019)"
+        href: articles/Choi_2019_CKD519.html
+      - text: "CKD519 rat (Choi 2019)"
+        href: articles/Choi_2019_CKD519.html
       - text: "CNTO5048 mouse mpbpk (Zheng 2020)"
         href: articles/Zheng_2020_CNTO5048_mouse_mpbpk.html
       - text: "Cabamiquine (Courlet 2023)"
@@ -12517,6 +12531,7 @@ articles:
   - articles/Choi_2016_gcc4401c_rivaroxaban
   - articles/Choi_2018_kaurenoic_acid
   - articles/Choi_2018_metformin
+  - articles/Choi_2019_CKD519
   - articles/Choi_2021_doxorubicin_sorafenib_mouse
   - articles/Choi_2024_cd123nkce
   - articles/Choi_2025_denosumab
