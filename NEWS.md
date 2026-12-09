@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Heitzmann 2022 daptomycin ([doi:10.3390/pharmaceutics14010114](https://doi.org/10.3390/pharmaceutics14010114)) -- adults with bone and joint infection under routine therapeutic drug monitoring (non-parametric BestDose model).
+- Add Martson 2022 ganciclovir / valganciclovir and CMV viral load ([doi:10.1093/jac/dkab419](https://doi.org/10.1093/jac/dkab419)) -- adult haematopoietic-stem-cell and solid-organ transplant recipients.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
