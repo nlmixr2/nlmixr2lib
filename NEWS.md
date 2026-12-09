@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Clairon 2023 Bnt162b2 COVID-19 vaccine anti-S IgG and variant neutralization ([doi:10.1371/journal.pcbi.1011282](https://doi.org/10.1371/journal.pcbi.1011282)) -- SARS-CoV-2-naive adults after two or three doses.
+- Add Achini-Gutzwiller 2023 alemtuzumab ([doi:10.1182/bloodadvances.2022009051](https://doi.org/10.1182/bloodadvances.2022009051)) -- children undergoing allogeneic HSCT for nonmalignant diseases.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
