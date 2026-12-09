@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Achini-Gutzwiller 2023 alemtuzumab ([doi:10.1182/bloodadvances.2022009051](https://doi.org/10.1182/bloodadvances.2022009051)) -- children undergoing allogeneic HSCT for nonmalignant diseases.
+- Add Eichler 2023 cannabidiol ([doi:10.3389/fvets.2023.1234551](https://doi.org/10.3389/fvets.2023.1234551)) -- healthy horses given an oral CBD paste.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -1,0 +1,426 @@
+---
+title: "Cannabidiol in horses (Eichler 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cannabidiol in horses (Eichler 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Eichler_2023_cannabidiol_horse"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.3389/fvets.2023.1234551>
+
+Cannabidiol (CBD) is banned in equine sport, and the paper's aim is to give
+doping-control laboratories the pharmacokinetics they need to interpret a CBD
+finding. The population model was fitted to serum CBD only; the metabolite data
+(7-carboxy-CBD and 7-hydroxy-CBD) were not modelled, because a parent +
+metabolite model did not give a stable fit (Discussion).
+
+# Population
+
+Six healthy Haflinger x Warmblood cross horses (three mares, three stallions),
+aged 3-16 years (median 11) and weighing 488 +/- 55 kg (Methods "Animals",
+Results "Horses"). The same horses took part in four trials of a 55% CBD paste
+(TAMACAN XL 55%) given orally in a treat:
+
+* single doses of 0.2 mg/kg (n = 3), 1 mg/kg (n = 3) and 3 mg/kg (n = 5; one
+  horse was excluded for jugular thrombophlebitis), each followed by serum
+  sampling at 0, 0.5, 1, 2, 4 and 12 h, with at least 7 days' washout between
+  trials;
+* after a 25-day washout, 3 mg/kg every 12 h for 15 days (n = 6), sampled at 2
+  and 11.5 h after each morning dose, then densely after the last (morning of
+  day 15) dose and every 24-48 h until day 33.
+
+Inter-occasion variability could not be estimated, so each trial profile was
+treated as a separate individual, giving 17 profiles in the Monolix SAEM fit
+(Results "Population pharmacokinetic analysis").
+
+```{r population}
+str(readModelDb("Eichler_2023_cannabidiol_horse")()$population)
+```
+
+# Source trace
+
+Every value is also traced by an in-file comment next to its `ini()` entry in
+`inst/modeldb/specificDrugs/Eichler_2023_cannabidiol_horse.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Three-compartment disposition, first-order elimination from central | `kel = CL/V1`, `k12 = Q2/V1`, `k21 = Q2/V2`, `k13 = Q3/V1`, `k31 = Q3/V3` | Methods "Population pharmacokinetic analysis"; Abstract |
+| Zero-order absorption into central | `dur(central) = Tk0` | Methods "Population pharmacokinetic analysis" |
+| Per-kg, apparent (/F) parameterisation | doses in mg/kg; `Cc = central / V1 * 1000` (ng/mL) | Table 4 units; Methods (oral data only, F unknown) |
+| `ld1` (Tk0) | 1.02 h | Table 4 |
+| `lcl` (Cl/F) | 10.75 L/h/kg | Table 4 |
+| `lvc` (V1/F) | 77.13 L/kg | Table 4 |
+| `lq` (Q2) | 1.35 L/h/kg | Table 4 |
+| `lvp` (V2/F) | 313.17 L/kg | Table 4 |
+| `lq2` (Q3) | 38.23 L/h/kg | Table 4 |
+| `lvp2` (V3/F) | 241.98 L/kg | Table 4 |
+| `etalcl`, `etalvc`, `etalq2`, `etalvp2` | omega 0.15, 0.83, 1.48, 0.85 (SD; variances squared) | Table 4 "Omega" column |
+| `corr(etalq2, etalvp2)` | 0.89 | Digitised from Figure 6 (not printed) |
+| `addSd` (`a`) | 0.07 ng/mL | Table 4 "Residual error" |
+| `propSd` (`b`) | 0.33 | Table 4 "Residual error"; combined 1 form per Results |
+
+## The correlation between Q3 and V3/F
+
+The paper states that correlating the random effects of Q3 and V3/F "further
+improved the fit of the model (Figure 6)" but prints no coefficient. Figure 6
+plots the random-effect samples for every pair of parameters, and the two
+etaQ3-versus-etaV3 panels show a tight linear relation. The maintainers read the
+Pearson correlation of the plotted points off both panels (pixel-based, 0.887
+and 0.891) and carry r = 0.89. Every other pair in Figure 6 is flat, which
+matches the text's single retained correlation.
+
+```{r omega}
+om <- mod$omega
+round(om, 4)
+# The stored correlation is the digitised value.
+r_q2_vp2 <- om["etalq2", "etalvp2"] / sqrt(om["etalq2", "etalq2"] * om["etalvp2", "etalvp2"])
+stopifnot(abs(r_q2_vp2 - 0.89) < 1e-6)
+```
+
+# Typical-value verification
+
+Doses go into `central` as a modelled-duration input (`rate = -2`), so the
+zero-order duration `Tk0` is applied. Observation rows sit on the `central`
+state; rxode2 returns `Cc` at each of them.
+
+```{r typical-helpers}
+mod_typ <- rxode2::zeroRe(mod)
+
+make_events <- function(id, dose, n_dose, obs_times, treatment) {
+  dose_rows <- data.frame(
+    id = id, time = 12 * (seq_len(n_dose) - 1), evid = 1L, amt = dose,
+    rate = -2, cmt = "central"
+  )
+  obs_rows <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = 0, rate = 0, cmt = "central"
+  )
+  out <- dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  out$treatment <- treatment
+  out
+}
+```
+
+## The peak sits at the end of the zero-order input
+
+With zero-order absorption into central, concentration rises until the input
+stops at `Tk0` and falls afterwards, so the typical-value tmax equals `Tk0` =
+1.02 h. Table 5 reports the mean model-derived tmax as 1.01-1.02 h in every
+dose group.
+
+```{r tmax}
+ev_tmax <- make_events(1L, 3, 1L, seq(0, 12, by = 0.01), "3 mg/kg")
+s_tmax <- as.data.frame(rxode2::rxSolve(mod_typ, ev_tmax))
+tmax_typ <- s_tmax$time[which.max(s_tmax$Cc)]
+tmax_typ
+stopifnot(abs(tmax_typ - 1.02) < 0.011)
+```
+
+## Terminal half-life after the last of 29 doses
+
+The paper's terminal half-life, 161.29 +/- 43.65 h, was computed by NCA from the
+last six samples, 132-360 h after the last dose of the multiple-dose study
+(Results "Multiple dose study"). The typical-value profile is sampled at six
+times in that window and the log-linear slope is fitted with PKNCA through all
+six, as the paper did. The profile is still bending at that time (the slowest
+phase is not yet pure), so a fit through only the last three points gives a
+longer half-life, about 180 h.
+
+```{r halflife}
+t_last <- 12 * 28 # last (29th) dose at 336 h; Figure 7
+obs_md <- sort(unique(c(
+  0, 2 + 24 * (0:13), 11.5 + 24 * (0:13),
+  t_last + c(0.5, 1, 2, 4, 12, 24, 48, 72, 96),
+  t_last + c(132, 168, 204, 252, 300, 360)
+)))
+ev_md_typ <- make_events(1L, 3, 29L, obs_md, "3 mg/kg q12h x 15 days")
+s_md_typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_md_typ))
+
+# The interval restricts the half-life fit to 132-360 h after the last dose.
+hl_conc <- s_md_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Cc)
+hl_dose <- data.frame(id = 1L, time = 12 * (0:28), amt = 3)
+hl_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(hl_conc, Cc ~ time | id),
+  PKNCA::PKNCAdose(hl_dose, amt ~ time | id),
+  intervals = data.frame(start = t_last + 132, end = t_last + 360, half.life = TRUE),
+  # The paper fitted the slope to all six samples; without this PKNCA keeps the
+  # best-adjusted-r^2 subset (here the last three points), and it drops the
+  # first point of the interval as tmax.
+  options = list(min.hl.points = 6, allow.tmax.in.half.life = TRUE)
+))
+hl_typ <- as.data.frame(hl_res) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+hl_typ
+# Deterministic: a mis-transcribed CL, V2, Q2 or V3 moves the terminal slope by
+# tens of percent.
+stopifnot(abs(hl_typ - 161.29) / 161.29 < 0.05)
+```
+
+The typical-value terminal half-life
+(`r round(hl_typ, 1)` h) reproduces the published NCA value to within
+`r round(100 * abs(hl_typ - 161.29) / 161.29, 1)`%, which ties the whole disposition (`Cl/F`, both peripheral volumes and
+both intercompartmental clearances) to the paper.
+
+## Mean daily Cmax during twice-daily dosing
+
+The paper summarises the model-derived Cmax of every day of the multiple-dose
+study as 38.39 +/- 8.89 ng/mL (Results, accumulation ratio). The typical-value
+peak after each morning dose (at `t = 24 (day - 1) + Tk0`) is averaged over the
+15 dosing days.
+
+```{r daily-cmax}
+peak_times <- 24 * (0:14) + 1.02
+ev_peak <- make_events(1L, 3, 29L, peak_times, "3 mg/kg q12h x 15 days")
+s_peak <- as.data.frame(rxode2::rxSolve(mod_typ, ev_peak))
+daily_cmax <- s_peak$Cc
+round(daily_cmax, 1)
+mean_daily_cmax <- mean(daily_cmax)
+mean_daily_cmax
+stopifnot(abs(mean_daily_cmax - 38.39) / 38.39 < 0.2)
+```
+
+## Dose recovery
+
+Every parameter is apparent (divided by F), so for a single oral dose
+`Cl/F x AUC(0-inf)` must return the dose. The typical-value profile after a
+single 1 mg/kg dose is followed for 4000 h (about 25 terminal half-lives).
+
+```{r dose-recovery}
+ev_long <- make_events(1L, 1, 1L, c(seq(0, 24, by = 0.25), seq(25, 4000, by = 5)), "1 mg/kg")
+s_long <- as.data.frame(rxode2::rxSolve(mod_typ, ev_long))
+auc_mg <- sum(diff(s_long$time) * (head(s_long$Cc, -1) + tail(s_long$Cc, -1)) / 2) / 1000
+recovered <- 10.75 * auc_mg # L/h/kg x mg*h/L = mg/kg
+recovered
+stopifnot(abs(recovered - 1) < 0.01)
+```
+
+# Virtual cohort
+
+One hundred virtual horses per arm. Because each trial profile was fitted as a
+separate individual, every arm draws its own random effects. Single-dose arms
+are sampled every 0.25 h to 12 h; the multiple-dose arm uses the study's sparse
+2 h / 11.5 h schedule during dosing plus the post-dose samples above.
+
+```{r cohort}
+n_per_arm <- 100
+sd_doses <- c(0.2, 1, 3)
+sd_grid <- seq(0, 12, by = 0.25)
+
+events_sd <- dplyr::bind_rows(lapply(seq_along(sd_doses), function(i) {
+  ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+  dplyr::bind_rows(lapply(ids, function(j) {
+    make_events(j, sd_doses[i], 1L, sd_grid, paste(sd_doses[i], "mg/kg"))
+  }))
+}))
+events_md <- dplyr::bind_rows(lapply(3 * n_per_arm + seq_len(n_per_arm), function(j) {
+  make_events(j, 3, 29L, obs_md, "3 mg/kg q12h x 15 days")
+}))
+
+rxode2::rxSetSeed(20230823)
+sim_sd <- as.data.frame(rxode2::rxSolve(mod, events_sd, keep = "treatment"))
+sim_md <- as.data.frame(rxode2::rxSolve(mod, events_md, keep = "treatment"))
+```
+
+## Single doses (Figure 1A/C/E)
+
+```{r fig-single, fig.cap = "Simulated serum CBD after single oral doses: median and 5th-95th percentile band of 100 virtual horses per dose. Compare with Figure 1 A, C and E of Eichler 2023 (observed mean +/- SD)."}
+sim_sd |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste(sd_doses, "mg/kg"))) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Serum CBD (ng/mL)")
+```
+
+## Twice-daily dosing and washout (Figure 2A)
+
+```{r fig-multiple, fig.cap = "Simulated serum CBD during 3 mg/kg every 12 h for 15 days and the following washout: median and 5th-95th percentile band, log scale. Compare with Figure 2A of Eichler 2023 (observed mean +/- SD)."}
+sim_md |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time since first dose (h)", y = "Serum CBD (ng/mL)")
+```
+
+# PKNCA validation
+
+## Single doses
+
+AUC(0-12), Cmax and tmax per dose group, on the 0.25 h grid. The PKNCA input
+keeps the time-zero record of every profile.
+
+```{r nca-single}
+conc_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sd, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_sd, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 12, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+))
+
+# Eichler 2023 Table 5: mean of the model-derived individual-fit values in each
+# dose group (AUC0-12 in h*ng/mL, Cmax in ng/mL, tmax in h).
+published_sd <- tibble::tribble(
+  ~treatment, ~auclast, ~cmax, ~tmax,
+  "0.2 mg/kg", 4.99, 1.82, 1.01,
+  "1 mg/kg", 13.64, 3.10, 1.02,
+  "3 mg/kg", 58.56, 14.61, 1.02
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_sd,
+  by = "treatment",
+  units = c(auclast = "h*ng/mL", cmax = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_sd,
+  caption = "Simulated (100 horses per arm) vs. Eichler 2023 Table 5. * differs by >20%."
+)
+attr(cmp_sd, "footnote")
+```
+
+The Table 3 NCA of the observed data gives AUC(0-12) 4.45, 15.46 and 59.53
+h*ng/mL and Cmax 1.98, 2.58 and 12.17 ng/mL at 0.2, 1 and 3 mg/kg.
+
+The packaged model reproduces tmax, but after a **single** dose its Cmax and
+AUC(0-12) exceed the published means by roughly 1.5- to 2.5-fold at 1 and
+3 mg/kg (and AUC(0-12) by about 1.5-fold at 0.2 mg/kg). This gap comes from the
+published model and was not closed by adjusting any value:
+
+* the typical-value terminal half-life (156 h vs. 161.29 h), mean daily Cmax
+  during repeated dosing (41.8 vs. 38.39 ng/mL) and dose recovery all check out
+  above, so the parameters are transcribed correctly;
+* the paper's own individual fit for a multiple-dose horse (Figure 5D) also
+  spikes to about 40 ng/mL after the first dose, while the observed day-1 serum
+  concentrations are about 2-7 ng/mL (Figure 5D; Figure 2A). The population
+  model therefore overpredicts first-dose concentrations, most likely because
+  the long, densely sampled multiple-dose profiles dominate the fit, and the
+  single-dose individuals in Table 5 sit in the upper tail of the large V1/F
+  variability (omega 0.83).
+
+## Terminal half-life of the cohort
+
+```{r nca-multiple}
+conc_md <- sim_md |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_md <- events_md |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+nca_md <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_md, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_md, amt ~ time | treatment + id),
+  intervals = data.frame(start = t_last + 132, end = t_last + 360, half.life = TRUE),
+  options = list(min.hl.points = 6, allow.tmax.in.half.life = TRUE)
+))
+hl_cohort <- as.data.frame(nca_md) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+summary(hl_cohort)
+
+published_md <- tibble::tribble(
+  ~treatment, ~half.life,
+  "3 mg/kg q12h x 15 days", 161.29
+)
+cmp_md <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_md,
+  reference = published_md,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_md,
+  caption = "Terminal half-life from the last six samples (132-360 h after the last dose): simulated vs. Eichler 2023 Results. * differs by >20%."
+)
+# Assert on the centre of the cohort, not its tails.
+stopifnot(abs(median(hl_cohort) - 161.29) / 161.29 < 0.2)
+```
+
+## Accumulation
+
+The paper's accumulation ratio, 2.63, divides the mean daily Cmax of the
+multiple-dose horses (38.39 ng/mL) by the mean single-dose Cmax of the 3 mg/kg
+trial (14.61 ng/mL); the two means come from different sets of individual fits.
+For the typical horse the same ratio is:
+
+```{r accumulation}
+cmax_single_typ <- max(s_tmax$Cc)
+c(
+  `Typical single 3 mg/kg Cmax (ng/mL)` = cmax_single_typ,
+  `Typical mean daily Cmax, q12h (ng/mL)` = mean_daily_cmax,
+  `Typical accumulation ratio` = mean_daily_cmax / cmax_single_typ
+)
+```
+
+The typical-value ratio is lower than 2.63 for the reason given under the
+single-dose comparison: the model's first-dose peak is higher than the
+single-dose horses' individual fits.
+
+# Assumptions and deviations
+
+* **Correlation between Q3 and V3/F digitised.** The paper names the correlation
+  but does not print its value; r = 0.89 was read off Figure 6 (see Source
+  trace). The figure plots random-effect samples, so this is the empirical
+  correlation of those samples, a close proxy for the estimated parameter.
+* **Omega column read as SD.** Table 4's "Omega" column is the Monolix omega,
+  the SD of the log-normal random effect, and is squared for the variance.
+* **Combined 1 error.** Monolix's combined 1 model, `y = f + (a + b f) e`, is
+  encoded with `combined1()`.
+* **Per-kg dosing.** All parameters are per kg body weight, so doses are in
+  mg/kg. Body weight was screened and not retained as a covariate and appears in
+  `covariatesDataExcluded`.
+* **Profiles as individuals.** The paper treated each trial profile as a
+  separate individual instead of estimating inter-occasion variability; the
+  virtual cohort likewise draws new random effects for every arm.
+* **Apparent parameters.** The data were oral only, so clearance and volumes
+  are relative to the unknown oral bioavailability F of the paste. Simulating
+  other formulations or routes with this model is not supported by the source.
+* **Single-dose overprediction.** As discussed under PKNCA validation, the
+  model overpredicts single-dose AUC(0-12) and Cmax relative to the paper's
+  Table 5; this is a property of the published model, not of the transcription.
+* **No erratum.** A literature check on 2026-12-09 (Europe PMC) found no
+  correction to this article.
