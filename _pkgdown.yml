@@ -5830,6 +5830,8 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "LonoctocogAlfa (Bukkems 2023)"
         href: articles/Bukkems_2023_lonoctocogAlfa.html
+      - text: "LonoctocogAlfa (Guillet 2023)"
+        href: articles/Guillet_2023_lonoctocogAlfa.html
       - text: "LonoctocogAlfa bleed (Bukkems 2023)"
         href: articles/Bukkems_2023_lonoctocogAlfa.html
       - text: "Loperamide QTcF M1 (Valenzuela 2025)"
@@ -12611,6 +12613,7 @@ articles:
   - articles/Guiastrennec_2016_gastric_emptying
   - articles/Guiastrennec_2018_bile_acids
   - articles/Guidi_2019_artesunate_mefloquine
+  - articles/Guillet_2023_lonoctocogAlfa
   - articles/Guk_2017_bodyWeight
   - articles/Gulati_2014_brownSnakeVenom
   - articles/Gulave_2025_morphine_pbpk

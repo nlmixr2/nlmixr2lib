@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lehmann 2023 retrorsine whole-body PBTK in mouse and rat ([doi:10.1007/s00204-023-03453-z](https://doi.org/10.1007/s00204-023-03453-z)) -- preclinical mouse and rat, hepatotoxic pyrrolizidine-alkaloid toxicokinetics with liver extended-clearance metabolism and DHR:GSH/PROT/DNA adducts.
+- Add Guillet 2023 lonoctocog alfa (rVIII-SingleChain) ([doi:10.1055/s-0043-1761449](https://doi.org/10.1055/s-0043-1761449)) -- French real-world children, adolescents and adults with hemophilia A on prophylaxis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
