@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Flint 2021 doxapram and keto-doxapram ([doi:10.1038/s41390-020-1037-9](https://doi.org/10.1038/s41390-020-1037-9)), as applied in Poppe 2020 ([doi:10.3389/fphar.2020.00665](https://doi.org/10.3389/fphar.2020.00665)) -- very preterm infants with apnea of prematurity.
+- Add Gomeni 2020 indomethacin ([doi:10.1007/s10928-020-09690-4](https://doi.org/10.1007/s10928-020-09690-4)) -- beagle dogs and adults (immediate- and sustained-release PK), with the CCoV-infected dog recovery model projected to SARS-CoV-2 dosing regimens.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

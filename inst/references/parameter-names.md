@@ -2438,6 +2438,30 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Tran_2026_pioglitazone_alt_mbma.R` (0.703), `Tran_2026_pioglitazone_ast_mbma.R` (0.591).
 - **Notes:** Kept distinct from `lgamma` (Friberg feedback and TGI growth exponents), `lhill` (sigmoid Emax exponent) and `lgam1` (Weibull-absorption shape, which raises the product `ra * t` rather than `t` alone). The `w` prefix ties it to `lwamp_<output>` and `lwlambda_<stratum>`.
 
+### lwtscale_recovery, lwtscale_viral_load (**canonical log-transformed Weibull time scale of a PD time course**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed time scale `wtscale` of a Weibull time course `exp(-(t / wtscale)^wgamma)`: the time at which the response has reached 63.2% (1 - 1/e) of its full change, in the model's time units. Inside `model()` the bare names are `wtscale_<output>`. The output suffix names the endpoint, as for `lwamp_<output>`.
+- **Source aliases:**
+  - `td` -- Gomeni 2020 Equations 1-2 and Table 1 ("time required to achieve 63% of the response").
+- **Example models:** `Gomeni_2020_indomethacin_recovery.R` (`wtscale_recovery` = 2.30 day for the rising recovery percentage `100 * (1 - exp(-(t/wtscale)^wgamma))`; `wtscale_viral_load` = 1.01 day for the falling viral load percentage `100 * exp(-(t/wtscale)^wgamma)`).
+- **Notes:** The time-scale sibling of the rate coefficient `lwlambda_<stratum>` in the Weibull time-course family: `wlambda = wtscale^-wgamma`. Use `lwtscale_` when the source estimates the time scale, because its units are plain time and a covariate or translational rule that scales time (Gomeni 2020 divides `td` by a ratio of times above the effective concentration) acts on it directly. Distinct from the Weibull-ABSORPTION stem `lra` (= 1 / time scale), which is reserved for input functions.
+
+### lwgamma_recovery, lwgamma_viral_load (**canonical log-transformed Weibull time exponent, per PD output**)
+- **Type:** paper-named-param
+- **Role:** Output-suffixed members of `lwgamma` for a model with more than one Weibull time course; each output carries its own exponent. Inside `model()` the bare names are `wgamma_<output>`.
+- **Source aliases:**
+  - `g` -- Gomeni 2020 Equations 1-2 and Table 1 ("shape factor").
+- **Example models:** `Gomeni_2020_indomethacin_recovery.R` (`wgamma_recovery` = 1.64, `wgamma_viral_load` = 1.36).
+- **Notes:** A model with a single Weibull time course uses the plain `lwgamma`. Pairs with `lwtscale_<output>` or `lwlambda_<stratum>` for the same output.
+
+### tceff_ref (**canonical fixed reference time above the effective concentration**)
+- **Type:** paper-named-param
+- **Role:** Fixed time per day (h/day) that the reference regimen keeps the drug concentration at or above an effective concentration, used to normalise a per-regimen covariate of the same quantity in a proportionality rule. The reference regimen is the one the PD parameters were fitted to, so setting the covariate equal to `tceff_ref` returns the fitted parameters unchanged.
+- **Source aliases:**
+  - "The estimated time during which the exposure was above 0.358 mg/L was 2.5 h/day" -- Gomeni 2020 Results, "Translational model" (dog, 1 mg/kg/day indomethacin).
+- **Example models:** `Gomeni_2020_indomethacin_recovery.R` (`tceff_ref = fixed(2.5)`, paired with the covariate `TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN`; `wtscale_recovery = exp(lwtscale_recovery) * tceff_ref / TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN`).
+- **Notes:** A fixed reference value, not an estimate; always wrap it in `fixed()`. Expressed in h/day to match the covariate. Not a percent-of-interval quantity like `FTMIC_<DRUG>`.
+
 ### logitstep1, logitstep2, logitstep3 (**canonical threshold increments of a proportional-odds ordered-categorical model**)
 - **Type:** paper-named-param
 - **Role:** In a proportional-odds (cumulative-logit) model of an ordinal score with grades `0..K`, `logit P(Y <= m) = logite0 + logitstep1 + ... + logitstep<m> + f(covariates, drug) + eta` for `m = 0..K-1`. `logite0` is the cumulative logit of the lowest grade, and `logitstep<m>` is the increment that steps the cumulative logit from threshold `m - 1` to threshold `m`. A score with `K + 1` grades needs `logite0` plus `logitstep1..logitstep<K-1>`. The increments are positive (cumulative probabilities rise with `m`) but are kept on the bare scale, so the stored values are the thetas the source prints; the same names are used in `ini()` and `model()`.

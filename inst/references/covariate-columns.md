@@ -9750,38 +9750,16 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Wei_2026_cefquinome_enrofloxacin_plasma_tmic.R`, `Wei_2026_cefquinome_enrofloxacin_lung_tmic.R` (Wei 2026 inhibitory sigmoid Emax PK/PD integration for cefquinome plus a fixed 20 mg/kg enrofloxacin background against *Klebsiella pneumoniae* CLS2 in a chick pneumonia model); `Chen_2024_cefquinome_pig_tmic.R` (Chen 2024 inhibitory sigmoid Emax PK/PD integration against *Actinobacillus pleuropneumoniae* CVCC259 in a porcine lung infection model; the index drives the 24 h change in lung log10 CFU/g from the start-of-treatment burden).
 - **Notes:** Specific scope -- cefquinome-specific. The threshold is MIC(combine), not the cefquinome monotherapy MIC; Wei 2026 compared the two directly and found that the monotherapy-MIC version of %T > MIC placed the bactericidal ENR20 + CEQ10-split arm below the conventional 40% cephalosporin threshold, which is why all its fitting uses MIC(combine). See the `AUCMIC_CEFQ` Notes for the arm-by-arm MIC(combine) reconstruction. This is the index Wei 2026 selected as its primary result: the plasma fit has the highest R^2 (0.953) and lowest AIC (14.695) of the six in Table 6, and its 3 log10 CFU/mL target of 37.062% is the paper's headline PK/PD breakpoint.
 
-### AUCMIC_ENROFLOXACIN (**canonical for the enrofloxacin AUC24h/MIC PK/PD index, carried as a ratio**)
-- **Description:** Enrofloxacin PK/PD index formed as the area under the concentration-time curve over 24 h divided by the MIC of the challenge isolate (AUC24h/MIC), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model as an ALREADY-FORMED RATIO. Member of the `AUCMIC_<DRUG>` family (siblings `AUCMIC_TYLO`, `AUCMIC_TILM`, `AUCMIC_CEFQ`, `AUCMIC_FLOR`); see the `AUCMIC_TYLO` entry for the family definition and the ratio-versus-split rule. Distinct from `AUC_ENRO`, which carries an ABSOLUTE 24 h intestinal-content enrofloxacin exposure that the consuming model divides by its own `mic` parameter. Units: equivalently `h*ug/mL` divided by `ug/mL`.
-- **Units:** h
+### TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN (**canonical for the per-regimen time per day above the effective indomethacin concentration**)
+- **Description:** Time per day (h/day) that the indomethacin plasma concentration of a dosing regimen stays at or above an effective antiviral concentration, used as a per-regimen covariate in a proportionality rule that scales a PD time course. It is an exposure summary computed from a PK simulation of the regimen over the treatment course, not a measured patient characteristic. Unlike `FTMIC_<DRUG>`, the threshold is an in vitro effective concentration rather than the MIC of an isolate, and the unit is h/day rather than percent of the dosing interval (multiply by 100/24 to convert).
+- **Units:** h/day
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- set to 0 for the drug-free growth control so the sigmoid term vanishes and the predicted 0-24 h change in log10 CFU/mL reduces to the zero-exposure value `e0`.
+- **Reference category:** n/a -- the paired fixed parameter `tceff_ref` (2.5 h/day, the dog regimen) is the reference; setting the covariate to 2.5 leaves the fitted dog time course unchanged.
 - **Source aliases:**
-  - `AUC24h/MIC (h)` -- printed name in Wei 2023 (Front Pharmacol 14:1226936) Table 4 and Figure 5 (A1), computed from one-compartment WinNonlin fits to the in vitro dynamic-model medium concentrations. Wei 2023 reports EC50 = 24.00 h and a 3 log10 CFU/mL target of 23.29 h.
-- **Example models:** `Wei_2023_enrofloxacin_aucmic.R` (Wei 2023 in vitro one-compartment dynamic-model inhibitory sigmoid Emax fit for enrofloxacin alone against *Klebsiella pneumoniae* ZJ42; the index drives the 0-24 h change in log10 CFU/mL).
-- **Notes:** Specific scope -- enrofloxacin-specific, tied to a 24 h AUC convention. The drug token is spelled out per the naming ruling for new covariate columns; the older `AUC_ENRO` keeps its abbreviation. The ratio-carrying form was chosen because Wei 2023 plots but does not tabulate the per-arm index values and never states which MIC formed the denominator, and enrofloxacin-selected subpopulations with 4- to 8-fold raised MICs emerged within several of the fitted arms (Wei 2023 Table 3), so the reported ZJ42 MIC (0.13 ug/mL) cannot be shown to reconstruct the index column.
-
-### CMAXMIC_ENROFLOXACIN (**canonical for the enrofloxacin Cmax/MIC PK/PD index, carried as a ratio**)
-- **Description:** Enrofloxacin PK/PD index formed as the peak concentration divided by the MIC of the challenge isolate, supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model as an ALREADY-FORMED RATIO. Member of the `CMAXMIC_<DRUG>` family founded by `CMAXMIC_CEFQ`; see that entry and `AUCMIC_TYLO` for the ratio-versus-split rule. Units: a concentration divided by a concentration.
-- **Units:** (unitless)
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for the drug-free growth control so the sigmoid term vanishes and the predicted change reduces to the zero-exposure value `e0`.
-- **Source aliases:**
-  - `Cmax/MIC` -- printed name in Wei 2023 (Front Pharmacol 14:1226936) Table 4 and Figure 5 (A2). Wei 2023 reports EC50 = 3.92 and a 3 log10 CFU/mL target of 3.18.
-- **Example models:** `Wei_2023_enrofloxacin_cmaxmic.R` (Wei 2023 in vitro one-compartment dynamic-model inhibitory sigmoid Emax fit for enrofloxacin alone against *Klebsiella pneumoniae* ZJ42; the paper's best-fitting enrofloxacin index, R^2 = 0.951).
-- **Notes:** Specific scope -- enrofloxacin-specific. Ratio-carrying rationale as for `AUCMIC_ENROFLOXACIN`.
-
-### FTMIC_ENROFLOXACIN (**canonical for the enrofloxacin percentage-of-interval-above-MIC PK/PD index**)
-- **Description:** Cumulative percentage of a 24 h period during which the enrofloxacin concentration exceeds the MIC of the challenge isolate (%T > MIC), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model. Member of the `FTMIC_<DRUG>` family (siblings `FTMIC_CEFQ`, `FTMIC_TILM`, `FTMIC_NEMONOXACIN`, `FTMIC_AMIKACIN`, `FTMIC_LINEZOLID`); see the `FTMIC_CEFQ` entry for why this index is always carried whole. On the PERCENT scale (0-100), not the 0-1 fraction scale.
-- **Units:** percent
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for the drug-free growth control so the sigmoid term vanishes and the predicted change reduces to the zero-exposure value `e0`.
-- **Source aliases:**
-  - `%T > MIC` -- printed name in Wei 2023 (Front Pharmacol 14:1226936) Table 4 and Figure 5 (A3), defined in Materials and methods as "the cumulative percentage of time over a 24 h period in which the concentration exceeded the MIC". Wei 2023 reports EC50 = 72.47% and a 3 log10 CFU/mL target of 62.71%.
-- **Example models:** `Wei_2023_enrofloxacin_tmic.R` (Wei 2023 in vitro one-compartment dynamic-model inhibitory sigmoid Emax fit for enrofloxacin alone against *Klebsiella pneumoniae* ZJ42; the paper describes this curve as not conforming to the pharmacological effect and selects Cmax/MIC and AUC24h/MIC instead).
-- **Notes:** Specific scope -- enrofloxacin-specific, tied to a 24 h convention.
+  - `Time above effective exposure (h/day)` -- Gomeni 2020 Table 3 (values 2.70-22.50 h/day across immediate- and sustained-release regimens at the IC50 and IC95 thresholds of 0.358 and 1.074 mg/L).
+- **Example models:** `Gomeni_2020_indomethacin_recovery.R` (`wtscale_recovery = exp(lwtscale_recovery) * tceff_ref / TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN`, which reproduces Gomeni 2020 Table 4).
+- **Notes:** Specific scope -- indomethacin-specific. Compute it from `Gomeni_2020_indomethacin_dog.R`, `_ir.R` or `_sr.R` over the dosing course; the vignette `Gomeni_2020_indomethacin` shows how. Register a drug-suffixed sibling for another drug rather than reusing this name.
 
 ### FTMIC_TILM (**canonical for the tilmicosin percentage-of-interval-above-MIC PK/PD index**)
 - **Description:** Percentage of a 24 h interval during which the tilmicosin concentration exceeds the MIC of the challenge organism (%T > MIC), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model. Member of the `FTMIC_<DRUG>` family (siblings `FTMIC_CEFQ`, and `FTMIC_TZP` in `Wenker_2024_piperacillin_tazobactam.R`); see the `FTMIC_CEFQ` entry for why this index is always carried whole rather than split into an exposure and a `mic` parameter. On the PERCENT scale (0-100), not the 0-1 fraction scale. Units: 0-100. Document per-model via `covariateData[[FTMIC_TILM]]$units` if a source reports the fraction rather than the percentage.

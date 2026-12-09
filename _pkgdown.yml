@@ -5290,10 +5290,18 @@ navbar:
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Indomethacin cmh (Yeung 2025)"
         href: articles/Yeung_2025_indomethacin.html
+      - text: "Indomethacin dog (Gomeni 2020)"
+        href: articles/Gomeni_2020_indomethacin.html
+      - text: "Indomethacin ir (Gomeni 2020)"
+        href: articles/Gomeni_2020_indomethacin.html
       - text: "Indomethacin ivh (Yeung 2025)"
         href: articles/Yeung_2025_indomethacin.html
       - text: "Indomethacin pda (Yeung 2025)"
         href: articles/Yeung_2025_indomethacin.html
+      - text: "Indomethacin recovery (Gomeni 2020)"
+        href: articles/Gomeni_2020_indomethacin.html
+      - text: "Indomethacin sr (Gomeni 2020)"
+        href: articles/Gomeni_2020_indomethacin.html
       - text: "Indomethacin uop (Yeung 2025)"
         href: articles/Yeung_2025_indomethacin.html
       - text: "Indomethacin vumc (Yeung 2025)"
@@ -13119,6 +13127,7 @@ articles:
   - articles/Golubovic_2019_sirolimus
   - articles/Golzaryan_2025_lu177psmaIT_pbpk
   - articles/Gomeni_2019_methylphenidate
+  - articles/Gomeni_2020_indomethacin
   - articles/Gomes_2017_gentamicin
   - articles/Goncalves_2017_primaquine
   - articles/Gong_2023_pemigatinib
