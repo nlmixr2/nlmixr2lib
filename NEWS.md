@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chakravarty 2023 propofol LFP marker of unconsciousness ([doi:10.1093/pnasnexus/pgad293](https://doi.org/10.1093/pnasnexus/pgad293)) -- two rhesus macaques, one individual fit each.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
