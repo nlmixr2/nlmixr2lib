@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gunawardana 2023 tenofovir alafenamide subdermal implant, plasma tenofovir and PBMC tenofovir diphosphate ([doi:10.1007/s11095-022-03440-6](https://doi.org/10.1007/s11095-022-03440-6)) -- beagle dogs given IV tenofovir alafenamide or subdermal implants.
+- Add Faraj 2023 dalcinonacog alfa ([doi:10.1007/s12325-023-02570-6](https://doi.org/10.1007/s12325-023-02570-6)) -- adult men with severe haemophilia B.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
