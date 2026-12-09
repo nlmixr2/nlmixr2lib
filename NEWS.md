@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Katsube 2019 lusutrombopag PK and platelet PD ([doi:10.1007/s40262-019-00770-4](https://doi.org/10.1007/s40262-019-00770-4)) -- healthy adults and thrombocytopenic adults with chronic liver disease.
+- Add Jacobs 2019 capecitabine with its metabolites 5'-DFCR, 5'-DFUR, 5-FU and FBAL ([doi:10.1002/psp4.12474](https://doi.org/10.1002/psp4.12474)) -- adults with gastrointestinal and other cancers, including patients after gastrectomy and DPYD*2A carriers.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
