@@ -10306,7 +10306,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Reference category:** n/a -- set to 0 for non-treated control records, where the sigmoid term vanishes and the burden equals the drug-free value. Founding-model exposures: AUC0-24/MIC 0 to about 800 against an MIC of 0.5 mg/L (about 0-400 mg*h/L).
 - **Source aliases:**
   - `AUC0-24/MIC` (numerator) -- Srivastava 2016 Figure 5 x-axis and Results.
-- **Example models:** `Srivastava_2016_amikacin_hfs_aucmic.R` (Srivastava 2016 day-14 inhibitory sigmoid Emax exposure-response of amikacin against *M. tuberculosis* H37Ra in the hollow fiber system model of tuberculosis).
+  - `AUC24:MIC` (numerator) -- Gibson 2024 Table 1 and Figure 3B/3E x-axes. For thrice-weekly and once-weekly schedules Gibson 2024's AUC24 is the weekly AUC divided by 7.
+- **Example models:** `Srivastava_2016_amikacin_hfs_aucmic.R` (Srivastava 2016 day-14 inhibitory sigmoid Emax exposure-response of amikacin against *M. tuberculosis* H37Ra in the hollow fiber system model of tuberculosis); `Gibson_2024_amikacin_hfim_aucmic_dcfumax.R`, `Gibson_2024_amikacin_hfim_aucmic_dgr.R` (Gibson 2024 sigmoid Emax fits of the maximum control-matched kill and the day of growth recovery of *M. abscessus* ATCC 19977 in a hollow fiber infection model, MIC 8 ug/mL).
 - **Notes:** Member of the `AUC_<DRUG>` family; INN spelled out, as for `AUC_ETHAMBUTOL`. The absolute-AUC form rather than an `AUCMIC_<DRUG>` ratio follows the `AUCMIC_TYLO` rule because the source reports the challenge-strain MIC (0.5 mg/L). For an every-48-h schedule the founding paper still used the AUC over the first 24 h. Not a plasma AUC: a model that consumes a patient serum amikacin AUC should say in its notes how lung and serum exposure relate.
 
 ### FTMIC_AMIKACIN (**canonical for the amikacin percentage-of-interval-above-MIC PK/PD index**)
@@ -10317,7 +10318,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Reference category:** n/a -- set to 0 for non-treated control records.
 - **Source aliases:**
   - `%TMIC`, `% time amikacin concentration persisted above MIC` -- Srivastava 2016 Results and Figure 6A x-axis.
-- **Example models:** `Srivastava_2016_amikacin_hfs_tmic.R` (Srivastava 2016 day-14 inhibitory sigmoid Emax exposure-response of amikacin against *M. tuberculosis* H37Ra in the hollow fiber system model of tuberculosis).
+  - `%T > MIC`, `%Time > MIC` -- Gibson 2024 Table 1 and Figure 3A/3D x-axes.
+- **Example models:** `Srivastava_2016_amikacin_hfs_tmic.R` (Srivastava 2016 day-14 inhibitory sigmoid Emax exposure-response of amikacin against *M. tuberculosis* H37Ra in the hollow fiber system model of tuberculosis); `Gibson_2024_amikacin_hfim_tmic_dcfumax.R`, `Gibson_2024_amikacin_hfim_tmic_dgr.R` (Gibson 2024 sigmoid Emax fits against *M. abscessus* ATCC 19977 in a hollow fiber infection model, MIC 8 ug/mL).
 - **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_TZP`, `FTMIC_CEFQ`); INN spelled out. The founding threshold is the H37Ra MIC of 0.5 mg/L.
 
 ### AUC_CYADOX (**canonical for the 24 h ex vivo exposure AUC of cyadox in ileum fluid**)

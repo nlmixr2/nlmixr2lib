@@ -2750,6 +2750,22 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R` and the other eight Qi 2026 `_aubkc` files.
 - **Notes:** The area under the `log_cfu` curve, not under the linear CFU curve, and not baseline-subtracted: Qi 2026 drug-free controls sit near 200 log10 CFU/mL*h over 24 h, a mean of about 8.6 log10 CFU/mL. Document the integration window per model.
 
+### nadir_log_cfu_change (**canonical nadir of the control-matched change in log CFU**)
+- **Type:** compartment
+- **Role:** Per-experiment scalar endpoint: the most negative value, over the sampling days of an experiment, of the treated-arm log10 CFU/mL minus the log10 CFU/mL of the untreated control sampled at the same time (`nadir_log_cfu_change = min_t [log10 CFU_treated(t) - log10 CFU_control(t)]`), a signed quantity in log10 CFU/mL. Used as the observation of a PK/PD-index model with one value per hollow-fiber or flask experiment, so the output is algebraic rather than an ODE state.
+- **Source aliases:**
+  - `DeltaCFUmax` -- Gibson 2024 Results, Table 1 and Figure 3 ('the maximum decrease in CFU compared to control samples obtained at the same timepoint').
+- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dcfumax.R`, `Gibson_2024_amikacin_hfim_aucmic_dcfumax.R`.
+- **Notes:** Follows the `nadir_hr_change` form: the `nadir_` prefix names the summary statistic and the rest names the time-matched change. Distinct from `log_cfu` (a burden, or a time course of it) and from a change from the inoculum over a fixed window, which is a change in `log_cfu` with no control subtraction.
+
+### growth_recovery_day (**canonical day of bacterial growth recovery**)
+- **Type:** compartment
+- **Role:** Per-experiment scalar endpoint: the day after inoculation on which the treated-arm count has rebounded by a stated amount (1 log10 CFU/mL in the founding paper) above its minimum, linearly interpolated between sampling days. A marker of the emergence of resistance in hollow-fiber monotherapy experiments; it rises as exposure delays regrowth. Units: day. Algebraic output, one value per experiment.
+- **Source aliases:**
+  - `DGR`, `day of growth recovery` -- Gibson 2024 Methods, Table 1 and Figure 3.
+- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dgr.R`, `Gibson_2024_amikacin_hfim_aucmic_dgr.R`.
+- **Notes:** State the rebound threshold per model. Not a time-to-event output: there is no hazard and no censoring, and every arm in the founding data regrew within 14 days.
+
 ### steady_state_lymphocyte_count (**canonical steady-state absolute lymphocyte count**)
 - **Type:** compartment
 - **Role:** Per-subject scalar endpoint: the patient's mean absolute peripheral-blood lymphocyte count once the count has reached steady state on treatment, in 10^9 cells/L. Used as the observation variable of exposure-response models that relate one steady-state exposure metric per subject to the lymphocyte sequestration produced by sphingosine-1-phosphate receptor modulators. One observation per subject and no ODE state.

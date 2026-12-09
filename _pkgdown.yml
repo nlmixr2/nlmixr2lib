@@ -384,6 +384,14 @@ navbar:
         href: articles/vanderVeer_2025_amikacin.html
       - text: "Amikacin gentamicin tobramycin (Tong 2026)"
         href: articles/Tong_2026_amikacin_gentamicin_tobramycin.html
+      - text: "Amikacin hfim aucmic dcfumax (Gibson 2024)"
+        href: articles/Gibson_2024_amikacin.html
+      - text: "Amikacin hfim aucmic dgr (Gibson 2024)"
+        href: articles/Gibson_2024_amikacin.html
+      - text: "Amikacin hfim tmic dcfumax (Gibson 2024)"
+        href: articles/Gibson_2024_amikacin.html
+      - text: "Amikacin hfim tmic dgr (Gibson 2024)"
+        href: articles/Gibson_2024_amikacin.html
       - text: "Amikacin hfs aucmic (Srivastava 2016)"
         href: articles/Srivastava_2016_amikacin.html
       - text: "Amikacin hfs cmaxmic (Srivastava 2016)"
@@ -12528,6 +12536,7 @@ articles:
   - articles/Gibiansky_2019_obinutuzumab
   - articles/Gibiansky_2021_rituximab
   - articles/Gibiansky_2022_tisotumab
+  - articles/Gibson_2024_amikacin
   - articles/Gidal_2018_eslicarbazepine_exposure_response
   - articles/Gijsen_2022_meropenem
   - articles/Gilkey_2015_DiRnanoparticle
