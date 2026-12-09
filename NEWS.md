@@ -2,7 +2,7 @@
 
 # development version
 
-- 34 validation articles now assert after every simulation they use that each simulated column they read is finite in every row, instead of the 46 models behind them gaining a `max(x, 0)` guard before their non-integer Hill powers: Abd Rahman 2020, Ahlstrom 2010, Andersson 2017, Berges 2015, Bukkems 2023, Chotsiri 2019, Crass 2024, Goulooze 2022, Hallik 2020, Harrold 2020 (filgrastim and radiation neutropenia), Hornik 2019, James 2025, Jeon 2013, Kretsos 2014, Lee 2024, Li 2018, Ma 2020, Miyazaki 2020, Muthukrishnan 2025, Neant 2023, Nicolas 2019, Osborne 2025, Singh 2015, Tapani 2014, Thorsted 2026, Volkova 2025, Vu 2017, Wang 2020, Willmann 2021, Xiong 2021, Zecchin 2026 and Zhang 2024 and 2025 nedosiran. A subject the solver cannot solve already stops the render; the new checks also catch NaN in a calculated output, which does not fail the solve. These articles no longer drop missing simulated values or summarise them with `na.rm = TRUE`. No model changed, and every article renders with the same results.
+- `Germovsek_2016_gentamicin`: the article now compares the model with the publication (typical-infant clearance and volume, terminal half-life and covariate-function values from its Discussion) and lists where the publication and the DDMORE bundle differ; `compartmentData` records the serum matrix from the paper.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
