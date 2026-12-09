@@ -714,10 +714,16 @@ navbar:
         href: articles/Zaloumis_2014_artesunate.html
       - text: "Artesunate activity (Stepniewska 2009)"
         href: articles/Stepniewska_2009_artesunate_amodiaquine.html
+      - text: "Artesunate hamster (Kang 2024)"
+        href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
       - text: "Artesunate hamster pbpk (Kang 2023)"
         href: articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk.html
+      - text: "Artesunate human (Kang 2024)"
+        href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
       - text: "Artesunate period1 (Zaloumis 2014)"
         href: articles/Zaloumis_2014_artesunate.html
+      - text: "Artesunate rat (Kang 2024)"
+        href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
       - text: "ArylsulfataseA (Troy 2020)"
         href: articles/Troy_2020_arylsulfataseA.html
       - text: "Asc10a (Lv 2025)"
@@ -8406,8 +8412,16 @@ navbar:
         href: articles/Karunajeewa_2009_sulfadoxinePyrimethamine.html
       - text: "Pyronaridine (Ayyoub 2016)"
         href: articles/Ayyoub_2016_pyronaridine.html
+      - text: "Pyronaridine dog (Kang 2024)"
+        href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
+      - text: "Pyronaridine hamster (Kang 2024)"
+        href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
       - text: "Pyronaridine hamster pbpk (Kang 2023)"
         href: articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk.html
+      - text: "Pyronaridine human (Kang 2024)"
+        href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
+      - text: "Pyronaridine rat (Kang 2024)"
+        href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
       - text: "Pyrotinib (Zhu 2024)"
         href: articles/Zhu_2024_pyrotinib.html
       - text: "QuantumDot blood mouse (Yaghini 2021)"
@@ -12970,6 +12984,7 @@ articles:
   - articles/Kang_2020_cefpirome
   - articles/Kang_2020_quizartinib
   - articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk
+  - articles/Kang_2024_pyronaridine_artesunate_interspecies
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_ticagrelor
   - articles/Kanodia_2021_ampreloxetine
