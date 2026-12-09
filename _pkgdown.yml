@@ -4180,6 +4180,8 @@ navbar:
         href: articles/Valke_2024_factorviii_thrombin_plasmin.html
       - text: "Factorviii (deJager 2020)"
         href: articles/deJager_2020_factorviii.html
+      - text: "Factorviii (vanMoort 2021)"
+        href: articles/vanMoort_2021_factorviii.html
       - text: "Factorviii dog (Larsen 2018)"
         href: articles/Larsen_2018_haemophilia_animal_popPK.html
       - text: "Factorviii fanhdi (Chelle 2019)"
@@ -16105,6 +16107,7 @@ articles:
   - articles/vanIersel_2018_posaconazole
   - articles/vanLieshout_2026_bedaquiline
   - articles/vanMaanen_2025_amyloid
+  - articles/vanMoort_2021_factorviii
   - articles/vanOs_2024_temocillin
   - articles/vanRongen_2015_midazolam
   - articles/vanRongen_2015_midazolam_circadian
