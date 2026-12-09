@@ -1905,8 +1905,8 @@ Do **not** collapse the two onto one column, and do not use a single `_PRE` suff
 - **Notes:** Distinct from `UPRO_BL` (baseline 24-hour urinary protein EXCRETION, g/day) and from `UACR` (urine ALBUMIN-to-creatinine ratio, mg/g): a ratio is dimensionally different from a daily excretion rate, and total protein includes non-albumin proteins, so none of the three may be substituted for another without the paper's own conversion.
 
 ### UPCR_BL (**canonical for baseline urine protein-to-creatinine ratio**)
-- **Description:** Baseline (pre-treatment) urine protein-to-creatinine ratio (uPCR) of a spot urine sample, carried as a time-fixed covariate. The time-varying value is `UPCR`.
-- **Units:** g/g (grams of urine protein per gram of urine creatinine). A source in mg/mg is numerically identical; one in mg/mmol converts by dividing by 113.
+- **Description:** Baseline (pre-treatment) urine protein-to-creatinine ratio (uPCR) of a spot urine sample, carried as a time-fixed covariate. The time-varying value is `UPCR`. Units: grams of urine protein per gram of urine creatinine. A source in mg/mg is numerically identical; one in mg/mmol converts by dividing by 113.
+- **Units:** g/g
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- continuous baseline, used with power scaling `(UPCR_BL / ref)^exponent`. Reference values observed: 0.132 g/g (Dimelow 2021, PLUTO paediatric cSLE median).
@@ -2448,8 +2448,8 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Notes:** Use this column when a model pools moderate-and-severe hepatic impairment under a single coefficient (typically because the severe subgroup alone is too small to estimate as its own effect). The classification scheme (NCI ODWG vs Child-Pugh vs other) is paper-specific and must be documented per-model. Companion to `HEPIMP_MILD` (mild only) and `HEPIMP_SEV` (severe only). Distinct from `HEPIMP_MOD_OR_MISSING` (which pools moderate cases with subjects whose hepatic-function data are missing/unknown, not with severe cases). The composite mod-or-sev pooling is a different load-bearing convention than the mod-or-missing pooling, so the two canonicals must remain separate.
 
 ### SCORE_CHILD_PUGH (**canonical for Child-Pugh numerical score**)
-- **Description:** Child-Pugh numerical score of hepatic impairment: the sum of five items (total bilirubin, serum albumin, prothrombin time / INR, ascites, hepatic encephalopathy), each scored 1-3, total 5-15. Higher values = more severe impairment. Class A = 5-6, class B = 7-9, class C = 10-15.
-- **Units:** (score; integer 5-15)
+- **Description:** Child-Pugh numerical score of hepatic impairment: the sum of five items (total bilirubin, serum albumin, prothrombin time / INR, ascites, hepatic encephalopathy), each scored 1-3, total 5-15. Higher values = more severe impairment. Class A = 5-6, class B = 7-9, class C = 10-15. Units: an integer score, 5-15.
+- **Units:** (score)
 - **Type:** count
 - **Scope:** general
 - **Reference category:** n/a -- the score is carried as the raw number so that any cut-point a model applies stays visible in `model()`. A model that uses a threshold derives the indicator itself (e.g. `cps_ge9 <- SCORE_CHILD_PUGH >= 9`) and records the threshold in `covariateData[[SCORE_CHILD_PUGH]]$notes`.
@@ -7840,8 +7840,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Member of the `AUC_<DRUG>` family (`AUC_RTV`, `AUC_LCM`, `AUC_GCV`, ...). Specific scope because the sampling day matters for rifampicin: autoinduction raises clearance over the first 1-2 weeks, so a day-2 AUC0-24 and a steady-state AUC0-24 for the same dose differ materially. A model that uses a steady-state or induced-state rifampicin AUC should record that in `covariateData[[AUC_RIF]]$notes`, or register a sibling canonical if both appear in one model. Kloprogge 2020 derives the column from `modellib('Kloprogge_2020_rifampicin')` (dose / CL at steady state); its sibling there is `AUC_INH`.
 
 ### AUC_RIFAPENTINE (**canonical for steady-state rifapentine plasma AUC over a 24 h dosing interval**)
-- **Description:** Per-subject (time-fixed) steady-state rifapentine plasma AUC over the 0-24 h dosing interval, used as an exposure covariate in exposure-response models. In Gewitz 2021 it is the individual AUC0-24 predicted by the Savic 2017 rifapentine popPK model for TB Trials Consortium Studies 29 and 29X.
-- **Units:** `ug*h/mL` (= `mg*h/L`).
+- **Description:** Per-subject (time-fixed) steady-state rifapentine plasma AUC over the 0-24 h dosing interval, used as an exposure covariate in exposure-response models. In Gewitz 2021 it is the individual AUC0-24 predicted by the Savic 2017 rifapentine popPK model for TB Trials Consortium Studies 29 and 29X. Units: equivalently `mg*h/L`.
+- **Units:** ug*h/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- in Gewitz 2021 it enters linearly with no centring, `t50 * (1 - beta * AUC_RIFAPENTINE / 1000)`. Observed 5th and 95th percentiles 169.81 and 689.63 ug*h/mL (Gewitz 2021 Table 3).
@@ -7864,8 +7864,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Member of the `AUC_<DRUG>` family (`AUC_RIF`, `AUC_RTV`, `AUC_GCV`, ...). Specific scope because the 0-72 h window is tied to the 72 h PACKNOW regimen and spans the time-dependent fall in relative bioavailability of the companion PK model, so it is neither a single-dose nor a steady-state AUC; a model using a different paracetamol exposure window should register a sibling canonical. Compute it from `modellib('Wattanakul_2026_paracetamol')` by integrating `Cc` from 0 to 72 h.
 
 ### AUC_VOSORITIDE_LAST (**canonical for observed plasma vosoritide AUC from time zero to the last measurable concentration (AUC0-t)**)
-- **Description:** Per-subject or per-visit plasma vosoritide area under the concentration-time curve from the dose to the last measurable concentration (AUC0-t), from non-compartmental analysis of an observed profile, supplied as a static exposure column to an exposure-response model that carries no PK compartments. Each model states in `covariateData[[AUC_VOSORITIDE_LAST]]$notes` whether the value is one visit's AUC0-t or the patient's mean over several visits.
-- **Units:** `pg*min/mL`. Document per-model via `covariateData[[AUC_VOSORITIDE_LAST]]$units`. Must be on the same scale as the `ec50` the consuming model carries.
+- **Description:** Per-subject or per-visit plasma vosoritide area under the concentration-time curve from the dose to the last measurable concentration (AUC0-t), from non-compartmental analysis of an observed profile, supplied as a static exposure column to an exposure-response model that carries no PK compartments. Each model states in `covariateData[[AUC_VOSORITIDE_LAST]]$notes` whether the value is one visit's AUC0-t or the patient's mean over several visits. Units: Document per-model via `covariateData[[AUC_VOSORITIDE_LAST]]$units`. Must be on the same scale as the `ec50` the consuming model carries.
+- **Units:** pg*min/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters through a sigmoid Emax term `emax * AUC^hill / (AUC^hill + ec50^hill)`; set to 0 for an untreated patient, where the drug term vanishes and the model returns E0. Chan 2022 Table 1 day-1 cohort means: 1370, 32,200, 175,000 and 689,000 pg*min/mL at 2.5, 7.5, 15 and 30 ug/kg daily subcutaneous vosoritide.
@@ -7875,8 +7875,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Member of the `AUC_<DRUG>` family, spelled out per the maintainers' preference, with the `_LAST` suffix naming the PKNCA `auclast` window. The end of the window is the last concentration above the assay LLOQ, so it depends on the assay (ELISA LLOQ 391 pg/mL in the founding phase II study) and on the dose; it is not interchangeable with an AUC0-inf or with the fixed-window sibling `AUC_VOSORITIDE_60MIN`.
 
 ### AUC_VOSORITIDE_60MIN (**canonical for observed plasma vosoritide AUC from time zero to 60 min after the dose**)
-- **Description:** Per-subject or per-visit plasma vosoritide area under the concentration-time curve from the dose to 60 min after it (AUC0-60min), from non-compartmental analysis of an observed profile, supplied as a static exposure column to an exposure-response model that carries no PK compartments.
-- **Units:** `pg*min/mL`. Document per-model via `covariateData[[AUC_VOSORITIDE_60MIN]]$units`. Must be on the same scale as the `ec50` the consuming model carries.
+- **Description:** Per-subject or per-visit plasma vosoritide area under the concentration-time curve from the dose to 60 min after it (AUC0-60min), from non-compartmental analysis of an observed profile, supplied as a static exposure column to an exposure-response model that carries no PK compartments. Units: Document per-model via `covariateData[[AUC_VOSORITIDE_60MIN]]$units`. Must be on the same scale as the `ec50` the consuming model carries.
+- **Units:** pg*min/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters through an Emax term `emax * AUC / (AUC + ec50)`; set to 0 for an untreated patient. Chan 2022 Table 2 means at 15 ug/kg daily subcutaneous vosoritide: 208,000 (day 1), 205,000 (week 26) and 212,000 (week 52) pg*min/mL.
@@ -7898,8 +7898,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Specific scope; valemetostat-specific and tied to the once-daily steady-state 24 h dosing-interval convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_RTV`, `AUC_VERUB`, `AUC_BTP`, `AUC_LEN`, `AUC_IBRU`,...), with the **unboundness marked in the stem** (`AUCU_` rather than `AUC_`) by the maintainers' decision on 2026-08-28. That choice deliberately leaves the plain `AUC_VALE` name free for a future total-valemetostat-exposure extraction from the companion popPK paper, honouring the `AUC_EMPA` entry's standing instruction to register a parallel canonical rather than overload an existing one; it also makes the free-vs-total distinction visible at every use site, the same load-bearing distinction that separates `IGE_FREE` from `IGE` and `PRED_CMAX_FREE` from a total-concentration metric. A consuming model must not mix the two: the Fukae 2024 coefficients are calibrated to unbound exposure and would be badly mis-scaled if fed a total AUCss.
 
 ### AUCU_LURBINECTEDIN (**canonical for cycle-1 unbound lurbinectedin plasma AUC from time zero to infinity**)
-- **Description:** Per-subject, time-fixed **unbound** lurbinectedin plasma AUC from time zero to infinity after the first (cycle-1) dose, used as the exposure regressor in exposure-response models. Not an observed quantity: the source derives it from the individual total AUC (Dose / CL, with CL the empirical-Bayes clearance of the population PK model) and the subject's baseline alpha-1-acid glycoprotein and albumin through an in-vitro two-protein binding equation (Fernandez-Teruel 2022 Eq. 1). Eq. 1 gives an unbound fraction near 0.3%, dominated by AAG binding, so the unbound fraction varies several-fold with AAG and the unbound and total metrics rank patients differently.
-- **Units:** `ng*h/L` (note: per LITRE, i.e. pg*h/mL). Document per-model via `covariateData[[AUCU_LURBINECTEDIN]]$units`.
+- **Description:** Per-subject, time-fixed **unbound** lurbinectedin plasma AUC from time zero to infinity after the first (cycle-1) dose, used as the exposure regressor in exposure-response models. Not an observed quantity: the source derives it from the individual total AUC (Dose / CL, with CL the empirical-Bayes clearance of the population PK model) and the subject's baseline alpha-1-acid glycoprotein and albumin through an in-vitro two-protein binding equation (Fernandez-Teruel 2022 Eq. 1). Eq. 1 gives an unbound fraction near 0.3%, dominated by AAG binding, so the unbound fraction varies several-fold with AAG and the unbound and total metrics rank patients differently. Units: per LITRE, i.e. pg*h/mL. Document per-model via `covariateData[[AUCU_LURBINECTEDIN]]$units`.
+- **Units:** ng*h/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- continuous, uncentred in every registered use. Reference distribution: study B-005 (relapsed SCLC, 3.2 mg/m^2 every 3 weeks, n = 99) median 1400 ng*h/L, range 433-3136.
@@ -7909,8 +7909,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Specific scope. Member of the `AUCU_<DRUG>` unbound-exposure branch of the `AUC_<DRUG>` family founded by `AUCU_VALE`; the total-exposure sibling from the same paper is `AUC_LURBINECTEDIN`, and a consuming model must not be fed the other one (the unbound value is about 0.3% of the total and in ng rather than ug). Reproduce from `FernandezTeruel_2022_lurbinectedin.R` as `1000 * fu * 1000 * Dose / CL` (Dose in mg, CL in L/h).
 
 ### AUC_LURBINECTEDIN (**canonical for cycle-1 total lurbinectedin plasma AUC from time zero to infinity**)
-- **Description:** Per-subject, time-fixed **total** (bound + unbound) lurbinectedin plasma AUC from time zero to infinity after the first (cycle-1) dose, computed as Dose / CL from the individual empirical-Bayes clearance of the population PK model; used as the exposure regressor in exposure-response models.
-- **Units:** `ug*h/L` (= ng*h/mL). Document per-model via `covariateData[[AUC_LURBINECTEDIN]]$units`.
+- **Description:** Per-subject, time-fixed **total** (bound + unbound) lurbinectedin plasma AUC from time zero to infinity after the first (cycle-1) dose, computed as Dose / CL from the individual empirical-Bayes clearance of the population PK model; used as the exposure regressor in exposure-response models. Units: equivalently ng*h/mL. Document per-model via `covariateData[[AUC_LURBINECTEDIN]]$units`.
+- **Units:** ug*h/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- continuous, uncentred in every registered use. Reference distribution: study B-005 (relapsed SCLC, 3.2 mg/m^2 every 3 weeks, n = 99) median 493 ug*h/L, range 176-1083.
@@ -10701,8 +10701,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** A NOMINAL-dose metric: it reflects the assigned dose, not dose holds or reductions, which the source chose deliberately to avoid the bias of an exposure-to-event average. Computing Eq. 1 from the printed parameters of the companion `Samineni_2022_venetoclax.R` gives a median of about 1.0 `ug*day/mL` at 800 mg, roughly 1.8-fold above the paper's own exposure axis; the source does not explain the difference, so a user chaining the PK model into the exposure-response models should read the vignette first. Spelled with the full INN (`AUC_VENETOCLAX_SS`) rather than an abbreviation, and keeps the `_SS` steady-state qualifier of `AUC_MBV_SS`.
 
 ### AUC_NIRAPARIB_SS (**canonical for niraparib steady-state AUC over one day at the starting dose**)
-- **Description:** Individual niraparib area under the plasma concentration-time curve at steady state over the 24 h once-daily dosing interval at the starting (nominal) dose, `AUCss = dose * F / (CL/F)`, used as the exposure regressor of exposure-safety logistic models. Derived per subject from a niraparib population PK model, so it is supplied as a data column rather than computed by the exposure-response model.
-- **Units:** `ug*h/mL` (`= mg*h/L`).
+- **Description:** Individual niraparib area under the plasma concentration-time curve at steady state over the 24 h once-daily dosing interval at the starting (nominal) dose, `AUCss = dose * F / (CL/F)`, used as the exposure regressor of exposure-safety logistic models. Derived per subject from a niraparib population PK model, so it is supplied as a data column rather than computed by the exposure-response model. Units: equivalently `mg*h/L`.
+- **Units:** ug*h/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters as an uncentred linear regressor on the logit, per 1 `ug*h/mL`. Calibration: PRIMA exposure-response dataset (niraparib 200 or 300 mg once daily) range 6.58-59 `ug*h/mL`, quartile bounds 13.2, 16.2 and 19.2 (Akce 2021 Supplementary Figure S1a).
@@ -11021,8 +11021,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Follows the `AUC_<DRUG>` family (`AUC_ATEZO`, `AUC_LUSP`, ...). Sibling Tang 2026 models that select an average concentration instead (intact Dato-DXd in ug/mL, or the DXd payload in ng/mL) use the generic [[CAV]] column; check the per-model units before supplying it, because the two analytes differ by roughly four orders of magnitude.
 
 ### AUC_TRASTUZUMAB_DERUXTECAN_SS (**canonical for steady-state intact trastuzumab deruxtecan AUC over the 21-day dosing interval**)
-- **Description:** Per-subject, time-fixed model-predicted area under the serum concentration-time curve of INTACT trastuzumab deruxtecan (T-DXd, the antibody-drug conjugate, not the released DXd payload) over one 21-day (Q3W) dosing interval at steady state, used as the exposure regressor in exposure-response analyses. Derived from the individual empirical-Bayes parameters of the Yin 2021 population PK model (`Yin_2021_trastuzumabDeruxtecan.R`), not observed; for that linear model it equals the dose in mg divided by the individual clearance in L/day.
-- **Units:** `ug*day/mL`. Document per-model via `covariateData[[AUC_TRASTUZUMAB_DERUXTECAN_SS]]$units`.
+- **Description:** Per-subject, time-fixed model-predicted area under the serum concentration-time curve of INTACT trastuzumab deruxtecan (T-DXd, the antibody-drug conjugate, not the released DXd payload) over one 21-day (Q3W) dosing interval at steady state, used as the exposure regressor in exposure-response analyses. Derived from the individual empirical-Bayes parameters of the Yin 2021 population PK model (`Yin_2021_trastuzumabDeruxtecan.R`), not observed; for that linear model it equals the dose in mg divided by the individual clearance in L/day. Units: Document per-model via `covariateData[[AUC_TRASTUZUMAB_DERUXTECAN_SS]]$units`.
+- **Units:** ug*day/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- a continuous exposure regressor entering linearly and **uncentred** in the founding models, so a logistic intercept is the logit at zero exposure and a Cox relative hazard is 1 at zero exposure. Reference distribution (Yin 2021b Figure 4a and 4c, 639-patient safety set, mostly 5.4 or 6.4 mg/kg Q3W): 5th percentile 459, 25th 676, median 846, 75th 1026.5 and 95th 1302.1 ug*day/mL.
@@ -11193,8 +11193,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Specific scope -- cyadox-specific. Member of the `AUC_<DRUG>` family; the full name is spelled out because the short form `CYA` is the established abbreviation of ciclosporin (CsA/CyA). Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Yan 2017 reports the challenge strain's MIC (2 ug/mL in both broth and ileum fluid), and 24 h times the mean ileum-fluid Cmax over that MIC reproduces the largest index in Figure 6, so the absolute-AUC form plus a model `mic` parameter is used. Like `AUC_CEFTIOFUR` and unlike `AUC_CEFQ`, the index is **not** divided by 24 h.
 
 ### AUC_ADITOPRIM (**canonical for the 24 h ex vivo exposure AUC of aditoprim**)
-- **Description:** Aditoprim area under the concentration-time curve over a 24 h ex vivo exposure window (AUC0-24h), used as the numerator of the AUC0-24h/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Qu 2022's ex vivo design each bronchoalveolar lavage sample, collected after a single 5 mg/kg intramuscular dose to pigs and concentrated 10-fold back to the alveolar-fluid concentration, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C. The matrix is set by the source model (alveolar fluid for the founding models) and is stated in each model's `covariateData[[AUC_ADITOPRIM]]` description.
-- **Units:** `h*ug/mL` (equivalently `mg*h/L`). Document per-model via `covariateData[[AUC_ADITOPRIM]]$units` if a different exposure unit is reported.
+- **Description:** Aditoprim area under the concentration-time curve over a 24 h ex vivo exposure window (AUC0-24h), used as the numerator of the AUC0-24h/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Qu 2022's ex vivo design each bronchoalveolar lavage sample, collected after a single 5 mg/kg intramuscular dose to pigs and concentrated 10-fold back to the alveolar-fluid concentration, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C. The matrix is set by the source model (alveolar fluid for the founding models) and is stated in each model's `covariateData[[AUC_ADITOPRIM]]` description. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_ADITOPRIM]]$units` if a different exposure unit is reported.
+- **Units:** h*ug/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- set to 0 for drug-free control fluid so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the drug-free value `e0`.
@@ -11216,8 +11216,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Specific scope -- tulathromycin-specific. Member of the `AUC_<DRUG>` family; `AUC_CEFTIOFUR` is the closest analogue (likewise a static-sample ex vivo exposure in pig fluids, index not divided by the window). Unlike `AUC_CEFTIOFUR` and `AUC_CEFQ`, the entry is not tied to one window, because the ex vivo tulathromycin literature uses both 12 h and 24 h incubations and the concept -- sample concentration times incubation time -- is the same. Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families, including the `AUCMIC_TILM` caveat that a reported MIC must actually reconstruct the paper's index: Zhou 2017 reports the challenge strain CVCC430's MIC (0.03 ug/mL in serum, transudate and exudate), and that value does reconstruct the ex vivo index -- the largest AUC(0-24 h)/MIC in Figure 4 (about 595 h) is 24 h times the Table 1 serum Cmax of 0.74 ug/mL divided by 0.03, and the serum concentrations of Figure 2 at 60 h and 96 h reproduce the Figure 5A kill and regrowth only with 0.03. The 0.04 ug/mL serum MIC that Table 5 divides by is the seven-strain average, not the CVCC430 value, and is not the ex vivo denominator. Zhou 2017b reports the challenge strain's ex vivo serum MIC (0.031 ug/mL, Figure 2 caption), and that value reconstructs the paper's index -- the largest AUC12h/MIC in Figure 4 (about 315 h) is 12 h times the Table 1 intramuscular serum Cmax of 0.82 ug/mL divided by 0.031.
 
 ### FTMIC_CEFAZOLIN (**canonical for the cefazolin percentage-of-interval-above-MIC PK/PD index**)
-- **Description:** Percentage of the dosing interval during which the cefazolin concentration exceeds the MIC of the challenge strain (%T>MIC), supplied to an inhibitory sigmoid Emax exposure-response model. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter.
-- **Units:** percent (0-100), the scale of the fitted EC50. Document per-model via `covariateData[[FTMIC_CEFAZOLIN]]$units`.
+- **Description:** Percentage of the dosing interval during which the cefazolin concentration exceeds the MIC of the challenge strain (%T>MIC), supplied to an inhibitory sigmoid Emax exposure-response model. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter. Units: 0-100, the scale of the fitted EC50. Document per-model via `covariateData[[FTMIC_CEFAZOLIN]]$units`.
+- **Units:** percent
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- set to 0 for non-treated control records.
@@ -11392,8 +11392,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Notes:** Specific scope -- enrofloxacin-specific, tied to a 24 h convention.
 
 ### AUC_AVILAMYCIN (**canonical for the 24 h ex vivo exposure AUC of avilamycin in ileal content**)
-- **Description:** Avilamycin area under the total ileal-content concentration-time curve over a 24 h exposure window (AUC0-24h), used as the numerator of the (AUC0-24h/MIC)ex index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Huang 2022's ex vivo design each ileal-content sample, collected through a T-shaped ileal cannula after a single 4 mg/kg oral dose to pigs, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C.
-- **Units:** `h*ug/mL` (equivalently `mg*h/L`). Document per-model via `covariateData[[AUC_AVILAMYCIN]]$units` if a different exposure unit is reported.
+- **Description:** Avilamycin area under the total ileal-content concentration-time curve over a 24 h exposure window (AUC0-24h), used as the numerator of the (AUC0-24h/MIC)ex index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Huang 2022's ex vivo design each ileal-content sample, collected through a T-shaped ileal cannula after a single 4 mg/kg oral dose to pigs, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_AVILAMYCIN]]$units` if a different exposure unit is reported.
+- **Units:** h*ug/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- set to 0 for drug-free control content so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the drug-free value `e0`.
@@ -15966,8 +15966,8 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Notes:** Member of the `T_<event>` family and, like `T_MPROTEIN_NADIR`, a STATIC per-subject event time constant over the record. When fitting, it is the subject's observed progression time; for a subject who has not progressed it affects only the progression and death states. Population survival from baseline must integrate over the time-to-progression distribution (the founding vignette simulates individual histories from the model's hazards to do so). Distinct from `PFS_EVENT` (a binary event indicator) and from time-to-event outputs, which are predicted rather than supplied.
 
 ### T_TOCILIZUMAB (**canonical for per-subject time of the first tocilizumab administration**)
-- **Description:** Per-subject time from the modelled treatment (time zero; in the founding model the CAR T-cell infusion) to the FIRST administration of tocilizumab, supplied as data. Used to switch on a tocilizumab effect inside `model()` as `t >= T_TOCILIZUMAB`, without carrying a time-varying covariate column. In CAR T-cell and T-cell-engager models tocilizumab is given to manage cytokine release syndrome, so the time is a post-baseline event time, not a pre-treatment one.
-- **Units:** day (model time units; document the source scale in `covariateData[[T_TOCILIZUMAB]]$notes`).
+- **Description:** Per-subject time from the modelled treatment (time zero; in the founding model the CAR T-cell infusion) to the FIRST administration of tocilizumab, supplied as data. Used to switch on a tocilizumab effect inside `model()` as `t >= T_TOCILIZUMAB`, without carrying a time-varying covariate column. In CAR T-cell and T-cell-engager models tocilizumab is given to manage cytokine release syndrome, so the time is a post-baseline event time, not a pre-treatment one. Units: model time units; document the source scale in `covariateData[[T_TOCILIZUMAB]]$notes`.
+- **Units:** day
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters as a switch time. A subject who never received tocilizumab takes a value beyond the time window over which the effect acts (beyond the end of follow-up, or for an expansion-phase effect beyond Tmax).
@@ -15977,8 +15977,8 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Notes:** Member of the auto-approved `T_<event>` family and, like `T_MPROTEIN_NADIR` and `T_PROGRESSION`, a STATIC per-subject event time constant over the record. Use instead of a time-varying `TOCILIZUMAB` / `CONMED_IL6R` indicator when the source parameterises the effect by the time of the first dose (the indicator form loses nothing for a step effect, but the event-time form lets an analytical, non-ODE model integrate the switch in closed form). Sibling of `T_CORTICOSTEROID`.
 
 ### T_CORTICOSTEROID (**canonical for per-subject time of the first systemic corticosteroid administration**)
-- **Description:** Per-subject time from the modelled treatment (time zero; in the founding model the CAR T-cell infusion) to the FIRST administration of a systemic corticosteroid (any agent, e.g. dexamethasone or methylprednisolone), supplied as data. Used to switch on a corticosteroid effect inside `model()` as `t >= T_CORTICOSTEROID`.
-- **Units:** day (model time units; document the source scale in `covariateData[[T_CORTICOSTEROID]]$notes`).
+- **Description:** Per-subject time from the modelled treatment (time zero; in the founding model the CAR T-cell infusion) to the FIRST administration of a systemic corticosteroid (any agent, e.g. dexamethasone or methylprednisolone), supplied as data. Used to switch on a corticosteroid effect inside `model()` as `t >= T_CORTICOSTEROID`. Units: model time units; document the source scale in `covariateData[[T_CORTICOSTEROID]]$notes`.
+- **Units:** day
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters as a switch time. A subject who never received a corticosteroid takes a value beyond the time window over which the effect acts.
@@ -31129,8 +31129,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Member of the `T_<event>` family in the "time since" sense of `T_ECMO` / `T_LASTDOSE`, not the "total duration" sense of `T_CPB` / `T_TRT`. The distinction that matters most in practice is against the study-origin clock: a paper can carry BOTH, and Karlsson 2010 does -- its Barthel Index model puts `T_PREVOBS` on the relative decline and time-since-stroke on the not-maximum probability, and Table II lists "Influence of time since previous observation" and "Influence of time since baseline" as separate rows. Where the study-origin clock coincides with the model's integration axis (as it does there, the source stream setting `TSS = DAY`), encode it as rxode2's `time` rather than duplicating it as a covariate column, and reserve `T_PREVOBS` for the gap. Distinct from `T_FIRSTDOSE` and `T_LASTDOSE`, which are keyed to dosing events rather than to observation records, and from `TAD`; a drug-free disease-progression model has no dose events at all yet still needs this covariate. Ratified canonically alongside the Karlsson 2010 acute-stroke disease-progression extraction.
 
 ### T_PREVEVENT (**canonical for time of the subject's most recent previous event on the model time axis**)
-- **Description:** Time at which the subject's most recent previous event of the modelled repeated-time-to-event process occurred, on the model integration axis; 0 before the first event. Piecewise constant: it steps to the event time at each event and is used inside `model()` as `t - T_PREVEVENT` to restart the hazard clock after each event.
-- **Units:** the model's `units$time` (week in the founding model).
+- **Description:** Time at which the subject's most recent previous event of the modelled repeated-time-to-event process occurred, on the model integration axis; 0 before the first event. Piecewise constant: it steps to the event time at each event and is used inside `model()` as `t - T_PREVEVENT` to restart the hazard clock after each event. Units: the model's `units$time` (week in the founding model).
+- **Units:** (model-specific)
 - **Type:** continuous
 - **Scope:** general
 - **Reference category:** n/a -- an offset of the time-since-previous-event clock.
@@ -32733,8 +32733,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Specific scope; schizandrol-B-specific. Same `CP_<drug>_<units>` family and non-plasma-matrix reuse pattern as [[CP_SZA_UM]], with which it is the sibling column from the same paper (schizandrol B is the more potent of the two schizandrol lignans). The token is the INN-less lignan common name (SZB). Distinct from the concomitant-medication indicator [[CONMED_WUZHI]], which is a 0/1 whole-capsule flag rather than a numeric single-constituent incubation concentration.
 
 ### CP_VORICONAZOLE_UM (**canonical for the voriconazole concentration in an in-vitro enzyme incubation, as a Michaelis-Menten substrate or a reversible CYP inhibitor**)
-- **Description:** Concentration of voriconazole added to an in-vitro enzyme incubation (human liver or intestine microsomes, or a recombinant CYP), supplied directly as a covariate rather than computed from a coupled PK model. Founding uses are the substrate concentration `S` of voriconazole N-oxidation, `vmax * CP_VORICONAZOLE_UM / (km + CP_VORICONAZOLE_UM)`, and the inhibitor concentration `I` of reversible inhibition of CYP2C19, CYP2C9 and CYP3A4 marker reactions, `(1 + CP_VORICONAZOLE_UM / ki)`. Nominal (added, total) concentration; the founding paper measured no fraction unbound in the incubation, so its Km and Ki are apparent constants.
-- **Units:** umol/L (= uM).
+- **Description:** Concentration of voriconazole added to an in-vitro enzyme incubation (human liver or intestine microsomes, or a recombinant CYP), supplied directly as a covariate rather than computed from a coupled PK model. Founding uses are the substrate concentration `S` of voriconazole N-oxidation, `vmax * CP_VORICONAZOLE_UM / (km + CP_VORICONAZOLE_UM)`, and the inhibitor concentration `I` of reversible inhibition of CYP2C19, CYP2C9 and CYP3A4 marker reactions, `(1 + CP_VORICONAZOLE_UM / ki)`. Nominal (added, total) concentration; the founding paper measured no fraction unbound in the incubation, so its Km and Ki are apparent constants. Units: equivalent to uM.
+- **Units:** umol/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- set to 0 for the no-substrate condition (velocity 0) or the uninhibited condition (inhibition factor 1). Studied 0.5-100 uM as substrate and 0, 0.10, 1.0, 5.0, 10.0, 100 uM as inhibitor (Schulz 2022).
@@ -32744,8 +32744,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Specific scope; voriconazole-specific. Same `CP_<drug>_<units>` family and in-vitro-incubation reuse pattern as `CP_BMS911543_UM` and `CP_STA_UM`. Distinct from `CONC_VORI_NGML`, which is an in-vivo whole-blood voriconazole concentration in ng/mL driving a DDI term; 1 uM voriconazole is 349 ng/mL (molar mass 349.3 g/mol).
 
 ### CP_VORICONAZOLE_NOXIDE_UM (**canonical for the voriconazole N-oxide concentration in an in-vitro CYP inhibition incubation**)
-- **Description:** Concentration of voriconazole N-oxide, the major circulating metabolite of voriconazole, added to an in-vitro microsomal incubation as a reversible CYP inhibitor and supplied directly as a covariate. Enters the inhibition factor `(1 + CP_VORICONAZOLE_NOXIDE_UM / ki)` of a competitive or noncompetitive Michaelis-Menten marker-reaction velocity. Nominal (added, total) concentration.
-- **Units:** umol/L (= uM).
+- **Description:** Concentration of voriconazole N-oxide, the major circulating metabolite of voriconazole, added to an in-vitro microsomal incubation as a reversible CYP inhibitor and supplied directly as a covariate. Enters the inhibition factor `(1 + CP_VORICONAZOLE_NOXIDE_UM / ki)` of a competitive or noncompetitive Michaelis-Menten marker-reaction velocity. Nominal (added, total) concentration. Units: equivalent to uM.
+- **Units:** umol/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- set to 0 for the uninhibited condition. Studied at 0, 0.0958, 0.958, 3.83, 9.58 and 34.2 uM (Schulz 2022).
@@ -32755,8 +32755,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Specific scope; metabolite-specific. Sibling of `CP_VORICONAZOLE_UM` and `CP_HYDROXYVORICONAZOLE_UM`. The name spells out the metabolite rather than using the paper's `NO`, which would read as nitric oxide.
 
 ### CP_HYDROXYVORICONAZOLE_UM (**canonical for the hydroxyvoriconazole concentration in an in-vitro CYP inhibition incubation**)
-- **Description:** Concentration of hydroxyvoriconazole, a voriconazole metabolite hydroxylated on the fluoropyrimidine moiety, added to an in-vitro microsomal incubation as a reversible CYP inhibitor and supplied directly as a covariate. Enters the inhibition factor `(1 + CP_HYDROXYVORICONAZOLE_UM / ki)` of a competitive or noncompetitive Michaelis-Menten marker-reaction velocity. Nominal (added, total) concentration.
-- **Units:** umol/L (= uM).
+- **Description:** Concentration of hydroxyvoriconazole, a voriconazole metabolite hydroxylated on the fluoropyrimidine moiety, added to an in-vitro microsomal incubation as a reversible CYP inhibitor and supplied directly as a covariate. Enters the inhibition factor `(1 + CP_HYDROXYVORICONAZOLE_UM / ki)` of a competitive or noncompetitive Michaelis-Menten marker-reaction velocity. Nominal (added, total) concentration. Units: equivalent to uM.
+- **Units:** umol/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- set to 0 for the uninhibited condition. Studied at 0, 0.0958, 0.958, 3.83, 9.58 and 34.2 uM (Schulz 2022).
@@ -32766,8 +32766,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Specific scope; metabolite-specific. Sibling of `CP_VORICONAZOLE_UM` and `CP_VORICONAZOLE_NOXIDE_UM`.
 
 ### CP_SMEPHENYTOIN_UM (**canonical for the S-mephenytoin concentration in an in-vitro CYP2C19 marker-reaction incubation**)
-- **Description:** Concentration of S-mephenytoin, the recommended CYP2C19 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 4-hydroxylation velocity `vmax / (1 + km / CP_SMEPHENYTOIN_UM * ...)` used to measure CYP2C19 activity and its inhibition. Nominal (added, total) concentration.
-- **Units:** umol/L (= uM).
+- **Description:** Concentration of S-mephenytoin, the recommended CYP2C19 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 4-hydroxylation velocity `vmax / (1 + km / CP_SMEPHENYTOIN_UM * ...)` used to measure CYP2C19 activity and its inhibition. Nominal (added, total) concentration. Units: equivalent to uM.
+- **Units:** umol/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- the velocity is 0 at 0. Studied at 9.16-458 uM in the inhibition fits (Schulz 2022).
@@ -32777,8 +32777,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Specific scope; S-mephenytoin-specific. Distinct from `CYP2C19`-phenotype covariates that carry a urinary S/R-mephenytoin ratio: this is an incubation concentration, not a phenotyping metric.
 
 ### CP_DICLOFENAC_UM (**canonical for the diclofenac concentration in an in-vitro CYP2C9 marker-reaction incubation**)
-- **Description:** Concentration of diclofenac, the CYP2C9 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 4-hydroxylation velocity used to measure CYP2C9 activity and its inhibition. Nominal (added, total) concentration.
-- **Units:** umol/L (= uM).
+- **Description:** Concentration of diclofenac, the CYP2C9 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 4-hydroxylation velocity used to measure CYP2C9 activity and its inhibition. Nominal (added, total) concentration. Units: equivalent to uM.
+- **Units:** umol/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- the velocity is 0 at 0. Studied at 1.69-169 uM in the inhibition fits (Schulz 2022).
@@ -32788,8 +32788,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Specific scope; diclofenac-specific.
 
 ### CP_MIDAZOLAM_UM (**canonical for the midazolam concentration in an in-vitro CYP3A4 marker-reaction incubation**)
-- **Description:** Concentration of midazolam, the CYP3A4 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 1-hydroxylation velocity used to measure CYP3A4 activity and its inhibition. Nominal (added, total) concentration.
-- **Units:** umol/L (= uM).
+- **Description:** Concentration of midazolam, the CYP3A4 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 1-hydroxylation velocity used to measure CYP3A4 activity and its inhibition. Nominal (added, total) concentration. Units: equivalent to uM.
+- **Units:** umol/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- the velocity is 0 at 0. Studied at 0.767-30.7 uM in the inhibition fits (Schulz 2022).
