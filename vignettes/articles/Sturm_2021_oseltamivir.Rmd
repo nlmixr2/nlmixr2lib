@@ -1,0 +1,374 @@
+---
+title: "Oseltamivir in immunocompromised adults (Sturm 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oseltamivir in immunocompromised adults (Sturm 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sturm_2021_oseltamivir_viralkinetics"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sturm_2021_oseltamivir_viralkinetics"))$description`
+* Article: <https://doi.org/10.1111/bcp.14523>
+
+Sturm 2021 reports three analyses of oseltamivir in immunocompromised (IC)
+patients with influenza:
+
+1. A population PK analysis (NONMEM) that took the established Gibiansky 2015
+   oseltamivir / oseltamivir carboxylate (OC) model with every parameter fixed
+   and estimated two IC-specific multipliers: oseltamivir clearance 0.675
+   (95% CI 0.612-0.739) and OC clearance 0.663 (95% CI 0.559-0.768) of the
+   prior-model values (Discussion; Results give the same effects as 32.5% and
+   33.7% lower clearance).
+2. A non-parametric exposure-response analysis (Kaplan-Meier, Cox and regression
+   analyses on OC Cmin) that found no exposure-response relationship and produced
+   no parametric model.
+3. A drug-disease (viral-kinetics) model fitted in MONOLIX, Table 3. This is the
+   model packaged as `Sturm_2021_oseltamivir_viralkinetics`.
+
+The PK layer is not packaged yet: every one of its structural parameters is
+inherited from Gibiansky et al., J Pharmacokinet Pharmacodyn 2015;42:225-236
+(doi:10.1007/s10928-015-9411-7), which Sturm 2021 does not reprint. The
+viral-kinetics model does not need it to run, because it consumes OC exposure as a
+per-subject AUC and Sturm 2021 Figure 3 reports the median AUCs it was simulated
+with.
+
+# Population
+
+The viral-kinetics model was fitted to 156 IC adults pooled from study NV20234
+(n = 150; oseltamivir 75 or 150 mg twice daily for 10 days) and study NV25118
+(n = 6; 100 or 200 mg iv every 12 h with optional oral switch). Per Table 1
+('Disease modelling' column): 50% male, median age 47 years (range 18-90), median
+weight 74.2 kg (39.5-140), 50% transplant recipients (17% stem cell, 33% kidney),
+median creatinine clearance 67.3 mL/min (27.7-156). The analysis used 978 RT-PCR
+viral-load observations, 54% below the limit of quantification. The same
+information is available programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Sturm_2021_oseltamivir_viralkinetics"))$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lbeta_inf` (target-cell infection rate) | 3.54e-5 (vp/mL)^-1 day^-1 | Table 3, beta |
+| `lp_prod` (viral production rate, no drug, pNT) | 0.069 (vp/mL) day^-1 | Table 3, pNT |
+| `lc_clr` (free-virus clearance) | 2.24 day^-1 | Table 3, c |
+| `ldelta_clr` (infected-cell clearance) | 1.09 day^-1 | Table 3, delta |
+| `lauc50` (OC AUC for half-maximal inhibition) | 202 ng*h/mL | Table 3, AUC50 |
+| `etalbeta_inf` | 1.48^2 | Table 3, BSV beta = 1.48 |
+| `etalp_prod` | 1.30^2 | Table 3, BSV pNT = 1.30 |
+| `etalc_clr` | 0.643^2 | Table 3, BSV c = 0.643 |
+| `etaldelta_clr` | 0.381^2 | Table 3, BSV delta = 0.381 |
+| `etalauc50` | 2.89^2 | Table 3, BSV AUC50 = 2.89 |
+| `expSd` | 0.967 | Table 3, sigma error, proportional (log-additive) |
+| `inh = AUC / (AUC50 + AUC)`, `p = pNT * (1 - inh)` | -- | Methods, Disease model, equations |
+| `auc_tau = AUC_OSELCARB / 2` | -- | Methods: AUC 'within a dosing interval at steady state' (q12h); see Assumptions |
+| Target-cell-limited ODEs (T, I, V) | -- | Methods, Disease model ('established target cell-limited, three-compartment model', ref. 12 = Kamal 2015) |
+| `target_cells(0)` | 4e8 cells | Methods, Disease model |
+| `infected_cells(0)` | 0 | Methods, Disease model |
+| `virus(0)` | 1 vp/mL | Methods, Disease model |
+| Time 0 = infection, 36 h before symptom onset | -- | Methods, Disease model; Figure 3 caption |
+| Inhibition active only during treatment | -- | Methods, Disease model ('negated before and after the dosing period') |
+
+# Virtual cohort and scenarios
+
+Time 0 is the time of infection; symptoms start 1.5 days later. The
+simulations reproduce the three panels of Figure 3:
+
+* (A) no treatment, 75 mg or 150 mg twice daily starting 2 days after symptom
+  onset (day 3.5 after infection);
+* (B) 75 mg twice daily starting 2, 4, 7 or 10 days after symptom onset;
+* (C) 75 mg twice daily starting 2 days after symptom onset for 3, 5 or 10 days.
+
+Every simulated subject on a given dose receives the median OC AUC0-12 the
+Figure 3 caption reports: 5,360 ng*h/mL (75 mg) and 10,550 ng*h/mL (150 mg).
+The packaged covariate `AUC_OSELCARB` is the 0-24 h AUC, so it is supplied as
+twice those values. Each scenario uses 156 subjects, the size of the fitted
+cohort.
+
+```{r cohort}
+mod <- readModelDb("Sturm_2021_oseltamivir_viralkinetics")
+
+onset <- 1.5 # days from infection to symptom onset (36 h)
+auc012 <- c("75 mg" = 5360, "150 mg" = 10550) # Figure 3 caption, median OC AUC0-12
+obs_times <- sort(unique(c(seq(0, 12, by = 0.05), onset + c(2, 4, 7, 10))))
+
+make_scenario <- function(label, dose, start_after_onset, duration, n, id_offset) {
+  auc24 <- if (is.na(dose)) 0 else 2 * auc012[[dose]]
+  t_start <- onset + start_after_onset
+  t_end <- t_start + duration
+  expand.grid(id = id_offset + seq_len(n), time = obs_times) |>
+    arrange(id, time) |>
+    mutate(
+      evid = 0L,
+      AUC_OSELCARB = ifelse(time >= t_start & time < t_end, auc24, 0),
+      scenario = label
+    )
+}
+
+scenarios <- tibble::tribble(
+  ~panel, ~label, ~dose, ~start_after_onset, ~duration,
+  "A", "No treatment", NA, 2, 10,
+  "A", "75 mg", "75 mg", 2, 10,
+  "A", "150 mg", "150 mg", 2, 10,
+  "B", "Start 2 days", "75 mg", 2, 10,
+  "B", "Start 4 days", "75 mg", 4, 10,
+  "B", "Start 7 days", "75 mg", 7, 10,
+  "B", "Start 10 days", "75 mg", 10, 10,
+  "C", "3 days", "75 mg", 2, 3,
+  "C", "5 days", "75 mg", 2, 5,
+  "C", "10 days", "75 mg", 2, 10
+)
+n_per_arm <- 156L
+```
+
+# Simulation
+
+## Typical-value trajectories
+
+```{r typical}
+mod_typical <- rxode2::zeroRe(mod)
+ev_typ <- bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  with(scenarios[i, ], make_scenario(label, dose, start_after_onset, duration, 1L, i - 1L))
+}))
+ev_typ$panel <- scenarios$panel[ev_typ$id + 1L]
+sim_typ <- rxode2::rxSolve(mod_typical, ev_typ, keep = c("scenario", "panel", "AUC_OSELCARB"),
+                           returnType = "data.frame")
+sim_typ$log10_vl <- log10(sim_typ$viral_load)
+```
+
+## Stochastic cohorts (Figure 3)
+
+```{r stochastic}
+rxode2::rxSetSeed(20210301)
+ev_sto <- bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  with(scenarios[i, ], make_scenario(label, dose, start_after_onset, duration,
+                                     n_per_arm, (i - 1L) * n_per_arm))
+}))
+ev_sto$panel <- scenarios$panel[(ev_sto$id - 1L) %/% n_per_arm + 1L]
+sim_sto <- rxode2::rxSolve(mod, ev_sto, keep = c("scenario", "panel"), returnType = "data.frame")
+stopifnot(!anyNA(sim_sto$viral_load))
+
+med <- sim_sto |>
+  mutate(log10_vl = log10(pmax(viral_load, 1e-12))) |>
+  group_by(panel, scenario, time) |>
+  summarise(
+    median = median(log10_vl),
+    q25 = quantile(log10_vl, 0.25),
+    q75 = quantile(log10_vl, 0.75),
+    .groups = "drop"
+  ) |>
+  mutate(scenario = factor(scenario, levels = unique(scenarios$label)))
+```
+
+```{r figure3, fig.height = 8}
+lloq <- 2.8 # Figure 3: median LLOQ, log10 vp/mL
+ggplot(med, aes(time, median, colour = scenario, fill = scenario)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = lloq, linetype = "dashed") +
+  facet_wrap(~panel, ncol = 1, labeller = labeller(panel = c(
+    A = "(A) Dose", B = "(B) Start after symptom onset", C = "(C) Treatment duration"
+  ))) +
+  coord_cartesian(ylim = c(2, 7.5), xlim = c(0, 12)) +
+  labs(
+    x = "Time since start of infection (days)",
+    y = "Viral load (log10 vp/mL)",
+    colour = NULL, fill = NULL,
+    caption = paste(
+      "Replicates Figure 3 of Sturm 2021: median of 156 simulated subjects per",
+      "scenario (shaded: interquartile range of subjects)."
+    )
+  )
+```
+
+Figure 3 of Sturm 2021 shades the 90% prediction interval of the *median* over
+250 replicate trials; the shading here is the between-subject interquartile range
+of one trial, so it is wider by construction. The medians are what is compared.
+
+# Validation checks
+
+## Closed-form checks on the typical-value solve
+
+Two properties of the target-cell-limited model can be computed from the
+parameters alone, so the solver must reproduce them to numerical accuracy:
+
+* While target cells are still undepleted (T approximately T0), log viral load
+  grows at the dominant eigenvalue
+  (-(delta + c) + sqrt((delta - c)^2 + 4 beta T0 p)) / 2 of the linearised
+  (I, V) system.
+* Long after the peak, with target cells exhausted, the untreated viral load
+  decays at the slower of the two clearance rates, here `delta` = 1.09 day^-1
+  (since delta < c).
+* During treatment the production rate is scaled by `1 - INH`, where
+  `INH = 5360 / (202 + 5360) = 0.964` for the 75 mg median AUC.
+
+```{r closed-form}
+th <- rxode2::rxode(mod)$theta
+pr <- list(
+  beta = exp(th[["lbeta_inf"]]), p = exp(th[["lp_prod"]]), cc = exp(th[["lc_clr"]]),
+  delta = exp(th[["ldelta_clr"]]), auc50 = exp(th[["lauc50"]])
+)
+r_growth <- with(pr, (-(delta + cc) + sqrt((delta - cc)^2 + 4 * beta * 4e8 * p)) / 2)
+
+untreated <- sim_typ |> filter(scenario == "No treatment")
+vl_at <- function(d, t) {
+  v <- d$viral_load[abs(d$time - t) < 1e-8]
+  stopifnot(length(v) == 1L)
+  v
+}
+early_slope <- (log(vl_at(untreated, 0.3)) - log(vl_at(untreated, 0.2))) / 0.1
+late_slope <- (log(vl_at(untreated, 11)) - log(vl_at(untreated, 9))) / 2
+
+# The solve's own inh on treated records pins the AUC_OSELCARB / 2 conversion.
+treated <- sim_typ |> filter(scenario == "75 mg", AUC_OSELCARB > 0)
+stopifnot(nrow(treated) > 0, all(treated$AUC_OSELCARB == 10720))
+inh75 <- unique(signif(treated$inh, 10))
+stopifnot(length(inh75) == 1L)
+
+knitr::kable(data.frame(
+  Check = c("Early exponential growth rate (1/day)", "Late untreated decay rate (1/day)", "INH at 75 mg median AUC"),
+  Expected = signif(c(r_growth, pr$delta, 5360 / (pr$auc50 + 5360)), 4),
+  Simulated = signif(c(early_slope, -late_slope, inh75), 4)
+))
+
+stopifnot(
+  abs(early_slope / r_growth - 1) < 0.01,
+  abs(-late_slope / pr$delta - 1) < 0.02,
+  abs(inh75 - 5360 / (pr$auc50 + 5360)) < 1e-8
+)
+```
+
+## Comparison with Figure 3
+
+The times at which the median curve first falls below the 2.8 log10 vp/mL LLOQ
+after the peak, and the heights of the post-treatment rebounds in panel C, are
+read from Figure 3 by eye and compared with the simulated median.
+
+```{r fig3-compare}
+first_below <- function(d, thr = lloq) {
+  pk <- d$time[which.max(d$median)]
+  t <- d$time[d$time > pk & d$median < thr]
+  if (length(t) == 0) NA_real_ else min(t)
+}
+rebound_peak <- function(d, t_stop) {
+  max(d$median[d$time > t_stop & d$time <= t_stop + 2])
+}
+sim_tb <- med |>
+  group_by(scenario) |>
+  group_modify(~ data.frame(t_below = first_below(.x))) |>
+  ungroup()
+
+published <- data.frame(
+  scenario = c("No treatment", "75 mg", "150 mg", "Start 2 days", "Start 4 days", "Start 7 days", "Start 10 days"),
+  fig_t_below = c(10.6, 8.3, 7.9, 8.3, 8.8, 9.5, 10.8)
+)
+cmp <- published |>
+  left_join(sim_tb |> mutate(scenario = as.character(scenario)), by = "scenario") |>
+  mutate(diff = t_below - fig_t_below)
+cmp |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Figure 3 (day, read by eye)" = fig_t_below,
+    "Simulated median (day)" = t_below,
+    "Difference (day)" = diff
+  ) |>
+  knitr::kable(digits = 2)
+
+rebound <- data.frame(
+  scenario = c("3 days", "5 days"),
+  t_stop = onset + 2 + c(3, 5),
+  fig_peak = c(4.2, 3.4)
+)
+rebound$sim_peak <- vapply(seq_len(nrow(rebound)), function(i) {
+  rebound_peak(med |> filter(scenario == rebound$scenario[i]), rebound$t_stop[i])
+}, numeric(1))
+rebound |>
+  dplyr::rename(
+    "Panel C duration" = scenario,
+    "Treatment stops (day)" = t_stop,
+    "Figure 3 rebound peak (log10 vp/mL)" = fig_peak,
+    "Simulated rebound peak (log10 vp/mL)" = sim_peak
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # Untreated shedding outlasts treated shedding; earlier start ends shedding sooner.
+  cmp$t_below[cmp$scenario == "No treatment"] > cmp$t_below[cmp$scenario == "75 mg"] + 1,
+  # Median-curve timing within a day of the published medians.
+  median(abs(cmp$diff)) < 1,
+  # A 3-day course rebounds higher than a 5-day course.
+  rebound$sim_peak[1] > rebound$sim_peak[2]
+)
+```
+
+## Dose comparison
+
+Sturm 2021 concludes that 75 mg and 150 mg twice daily give similar viral
+kinetics, because the 75 mg median AUC already gives about 96% inhibition of viral
+production for the typical patient. The table shows the simulated median time to
+fall below the LLOQ for both doses. With 156 subjects per arm and the large
+between-subject variability of AUC50, the two doses differ by less than the
+sampling noise of a single simulated trial, matching the overlapping curves of
+Figure 3A.
+
+```{r dose-compare}
+cmp |>
+  filter(scenario %in% c("No treatment", "75 mg", "150 mg")) |>
+  select(scenario, t_below) |>
+  dplyr::rename("Scenario" = scenario, "Median time below LLOQ (day)" = t_below) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+* **PK layer not packaged.** Sturm 2021's population PK model is the Gibiansky
+  2015 oseltamivir / OC model with all parameters fixed, plus estimated IC
+  multipliers on oseltamivir clearance (0.675) and OC clearance (0.663). The
+  Gibiansky 2015 parameters are not reprinted in Sturm 2021, so this layer will be
+  added once that paper has been extracted. The viral-kinetics model is complete
+  without it: it consumes OC exposure as a per-subject AUC.
+* **AUC window.** The paper's AUC is the steady-state OC AUC over one dosing
+  interval (12 h; Table 2 reports AUC0-12 and Figure 3 quotes 5,360 and
+  10,550 ng*h/mL). The registered covariate `AUC_OSELCARB` is the 0-24 h AUC used
+  by `Rayner_2013_oseltamivir_*`; at steady state under twice-daily dosing
+  AUC0-24 = 2 * AUC0-12, so the model halves it and AUC50 keeps its published
+  12 h basis. Supply AUC_OSELCARB = 0 outside the treatment window, as the paper
+  applied inhibition only while on drug.
+* **Random-effect scale.** Table 3 labels the between-subject variability column
+  'CV', but MONOLIX reports omega, the SD of the log-normal random effect, and the
+  values (up to 2.89) are omegas: the text's '148%', '130%' and '289%' are 100 *
+  omega. They are squared to variances. Read instead as CVs, the variances would
+  be log(1 + CV^2) (e.g. 2.23 rather than 8.35 for AUC50); this changes the
+  spread of the simulated cohort, not the typical-value checks.
+* **Residual error.** Table 3 reports a 'proportional error (log-additive)' of
+  0.967. It is encoded as a log-normal error with SD 0.967 on the natural-log
+  scale (MONOLIX's exponential error model). If the authors fitted log10 viral
+  load with an additive error of 0.967 log10 units, the natural-log SD would be
+  2.23.
+* **Below-LLOQ data** (54% of observations) were handled as censored in the
+  fit; this affects estimation only, not simulation.
+* **Figure 3 scenarios.** The treatment duration in panels A and B is not stated;
+  10 days (the study regimen) is assumed, consistent with the absence of a
+  rebound in panel A. Every simulated subject receives the median OC AUC quoted in
+  the Figure 3 caption; whether the authors drew individual AUCs is not stated.
+  Figure 3 values used in the comparison table were read from the figure by eye
+  (about 0.2 day resolution).
+* **No PKNCA.** The model has no drug concentration (OC enters as an AUC), so
+  there is nothing for NCA to check; the closed-form checks above replace it.
+* **Covariates screened but not retained** (transplant status, corticosteroid
+  use, viral strain, vaccination status, lymphocyte count) are recorded in the
+  model's `covariatesDataExcluded`.

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dimelow 2021 belimumab ([doi:10.1002/cpdd.889](https://doi.org/10.1002/cpdd.889)) -- children aged 5-17 years with childhood-onset systemic lupus erythematosus (registers the baseline covariate `UPCR_BL`).
+- Add Sturm 2021 oseltamivir influenza viral-kinetics model ([doi:10.1111/bcp.14523](https://doi.org/10.1111/bcp.14523)) -- immunocompromised adults with influenza.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
