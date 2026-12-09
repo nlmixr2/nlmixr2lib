@@ -438,6 +438,8 @@ navbar:
         href: articles/Stricker_2013_aminocaproicAcid.html
       - text: "Amisulpride (Hopkins 2024)"
         href: articles/Hopkins_2024_amisulpride.html
+      - text: "Amisulpride (Huang 2021)"
+        href: articles/Huang_2021_amisulpride.html
       - text: "Amisulpride (Li 2023)"
         href: articles/Li_2023_amisulpride.html
       - text: "Amisulpride (Yan 2024)"
@@ -13580,6 +13582,7 @@ articles:
   - articles/Hua_2015_anrukinzumab
   - articles/Huang_2017_vrc01
   - articles/Huang_2019_tilmicosin
+  - articles/Huang_2021_amisulpride
   - articles/Huang_2021_cholecalciferol_pbpk
   - articles/Huang_2022_tacrolimus
   - articles/Huang_2023_vrc01
