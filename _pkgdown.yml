@@ -4648,6 +4648,8 @@ navbar:
         href: articles/Iwaki_2021_guselkumab.html
       - text: "Guselkumab (Yao 2018)"
         href: articles/Yao_2018_guselkumab.html
+      - text: "HFB30132A (Li 2023)"
+        href: articles/Li_2023_HFB30132A.html
       - text: "HL2351 (Jung 2023)"
         href: articles/Jung_2023_fractal_kinetics.html
       - text: "HL2351 (Ngo 2020)"
@@ -13321,6 +13323,7 @@ articles:
   - articles/Li_2021_voriconazole
   - articles/Li_2022_gumokimab
   - articles/Li_2022_paroxetine
+  - articles/Li_2023_HFB30132A
   - articles/Li_2023_RC88
   - articles/Li_2023_TQB3203
   - articles/Li_2023_amisulpride
