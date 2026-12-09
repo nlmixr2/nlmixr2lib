@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tosca 2024 givinostat PK and platelet / white-cell / hematocrit PD with phlebotomy ([doi:10.1002/psp4.13087](https://doi.org/10.1002/psp4.13087)) -- adults with polycythemia vera.
+- Add Darwish 2024 trofinetide RSBQ, CSBS-DP-IT and RTT-COMC exposure-response ([doi:10.1007/s12325-024-02796-y](https://doi.org/10.1007/s12325-024-02796-y)) -- girls and young women aged 5-20 years with Rett syndrome.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
