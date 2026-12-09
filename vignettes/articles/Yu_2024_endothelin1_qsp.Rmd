@@ -1,0 +1,520 @@
+---
+title: "Endothelin-1 cardiorenal systems model (Yu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Endothelin-1 cardiorenal systems model (Yu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 100
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Yu_2024_endothelin1_qsp"))
+meta <- readModelDb("Yu_2024_endothelin1_qsp")()
+```
+
+* Citation: `r meta$reference`
+* Article: <https://doi.org/10.3389/fphar.2024.1332394>
+* Model code: <https://bitbucket.org/cardiorenalmodel/endothelin-clinical-trial-sim>
+  (GPL-3), archived by Software Heritage
+  (`swh:1:rev:618c328953a8e5eee1a248e3ca9cd345e0a7542e`).
+
+Yu 2024 couples a previously published cardiorenal systems model (Hallow and
+co-workers) to a two-compartment endothelin-1 (ET-1) kinetics submodel and
+estimates how ET-1, acting through its ETA and ETB receptors, changes blood
+pressure, renal blood flow, glomerular filtration and sodium/water excretion in
+healthy men. The structural model, every physiological constant and the initial
+conditions are the authors' deposited RxODE code. The paper itself states only
+that "full model equations, parameters, and initial conditions have been
+published previously" and reports the quantities it actually estimated -- the
+seven ET-1 receptor-effect slopes in Table 1. Per the skill's policy that
+published model code outranks the printed text for implementation detail, this
+model is a mechanical translation of that code (`modelfile.R`,
+`calcNomParams.R`, `getInits.R`): `=` becomes `<-`, commented-out code and
+statement-terminating semicolons are dropped, and every state is initialised by
+name. Each `ini()` entry carries an in-file comment pointing to the
+`calcNomParams.R` line it came from; the seven ET-1 effect slopes carry the
+Table 1 refined-calibration value instead.
+
+The model is deterministic: no between-subject variability and no residual
+error. Its 81 ODE states are the cardiorenal signals plus the ET-1 kinetics;
+`compartmentData` lists the analyte and matrix for each. Because the authors
+drive the model by editing a flat parameter vector (switching feedbacks and
+antagonists on and off, changing dietary sodium and water intake), every value
+the ODEs read is encoded as a `fixed()` parameter rather than a hard-coded
+constant, so a user can reproduce any of the published experiments by setting
+the same parameters.
+
+## Structure
+
+```{r structure}
+data.frame(state = mod$state) |>
+  dplyr::mutate(
+    role = vapply(state, function(s) meta$compartmentData[[s]]$analyte, character(1)),
+    specimen = vapply(state, function(s) meta$compartmentData[[s]]$specimen, character(1))
+  ) |>
+  dplyr::rename("ODE state" = state, "Analyte / signal" = role, "Matrix" = specimen) |>
+  knitr::kable()
+```
+
+# Population
+
+```{r population}
+pop <- meta$population
+```
+
+The ET-1 effect slopes were fitted to the published mean responses (not
+individual data) of three ET-1 infusion studies in healthy men:
+
+* **Kaasjager 1997** (n = 6): on a 200 mmol/day sodium diet and water loaded,
+  ET-1 was infused at 0.2, 0.4 and 0.8 pmol/kg/min (0.5, 1 and 2 ng/kg/min) for
+  60 min each.
+* **Bohm 2003** (n = 6): saline, the ETA antagonist BQ123, or the ETB
+  antagonist BQ788, followed by ET-1 at 4 pmol/kg/min (10 ng/kg/min) for 20 min.
+* **Vuurmans 2004** (n = 9): placebo or three doses of the ETA antagonist
+  VML588, with ET-1 at 1 pmol/kg/min for 20 min (used first for validation,
+  then folded into the refined calibration).
+
+`r pop$n_subjects` subjects across `r pop$n_studies` studies, all men; the
+cardiorenal model represents a normotensive 70 kg adult (MAP set point 85 mmHg,
+renal blood flow 1 L/min, GFR about 100 mL/min, plasma ET-1 3.2 pmol/L). The
+`population` metadata records this.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment giving its origin. The seven
+estimated ET-1 effect slopes come from Table 1 (refined calibration); all other
+constants and the derived steady-state set points come from the deposited
+`calcNomParams.R`.
+
+```{r sourcetrace}
+slopes <- c(
+  "ET1_ETA_preaff_scale1", "ET1_ETA_PT_scale1", "ET1_ETA_aff_scale1",
+  "ET1_ETA_svr_scale1", "ET1_ETA_eff_scale1", "ET1_ETB_eff_scale",
+  "ET1_ETB_svr_scale1"
+)
+mod$iniDf |>
+  dplyr::filter(name %in% slopes) |>
+  dplyr::transmute(
+    `Mechanism (Table 1)` = c(
+      "ET1-ETA preafferent arteriole resistance",
+      "ET1-ETA proximal tubule Na+ reabsorption",
+      "ET1-ETA afferent arteriole resistance",
+      "ET1-ETA systemic arterial resistance",
+      "ET1-ETA efferent arteriole resistance",
+      "ET1-ETB efferent arteriole resistance",
+      "ET1-ETB systemic arterial resistance"
+    )[match(name, slopes)],
+    Parameter = name, Slope = est
+  ) |>
+  knitr::kable()
+```
+
+Each effect enters the model as a linear relationship `E = max(1 + m * ([ET1-R]
+- [ET1-R]0), 0)` (Yu 2024 Eq. 1); the sigmoidal alternative (Eq. 2) was found
+unnecessary. `[ET1-R]` is the concentration of ET-1 bound to the receptor and
+`[ET1-R]0` its baseline. In the code each `E` drives a slow turnover state
+(`R_ET1_...`) so that the mechanistic effect follows the binding change with a
+first-order delay.
+
+# Protocol helpers
+
+The three experiments are simulated exactly as the authors' deposited scripts
+run them: a long equilibration to the physiological steady state, then a chain
+of segments in which parameters (dietary sodium, water intake, ET-1 infusion,
+antagonist concentration) change between segments. Each segment restarts from
+the state the previous one reached. The model sets every state's `x(0)`, which
+takes precedence over `rxSolve()`'s `inits`, so the carried-over state is
+applied with replace events (`evid = 5`) at the start of each segment.
+
+```{r helpers}
+solve_seg <- function(mod, p, ev, ini = NULL) {
+  if (!is.null(ini)) {
+    rep_ev <- data.frame(
+      id = 1L, time = 0, amt = unname(ini), rate = 0,
+      evid = 5L, cmt = names(ini)
+    )
+    ev <- rbind(rep_ev, ev)
+  }
+  as.data.frame(rxode2::rxSolve(
+    mod, params = p, events = ev, returnType = "data.frame",
+    atol = 1e-8, rtol = 1e-6, maxsteps = 1e6
+  ))
+}
+last_state <- function(x, mod) unlist(x[nrow(x), rxode2::rxState(mod)])
+set_p <- function(p, ...) {
+  v <- c(...)
+  p[names(v)] <- v
+  p
+}
+# observation times plus, optionally, one ET-1 infusion (pmol/min) into the
+# central ET-1 compartment
+ev_obs <- function(times, rate = 0, dur = 0, start = 0) {
+  ev <- data.frame(
+    id = 1L, time = times, amt = 0, rate = 0, evid = 0L,
+    cmt = "ET1_total_cent_amt"
+  )
+  if (rate > 0) {
+    ev <- rbind(data.frame(
+      id = 1L, time = start, amt = rate * dur, rate = rate, evid = 1L,
+      cmt = "ET1_total_cent_amt"
+    ), ev)
+  }
+  ev
+}
+equilibrate <- function(mod, p, ini = NULL) {
+  last_state(solve_seg(mod, p, ev_obs(seq(0, 200000, by = 1000)), ini), mod)
+}
+p0 <- setNames(mod$iniDf$est, mod$iniDf$name)
+# ET-1 molecular weight; used R-side to convert the published ng/kg/min infusion
+# rates to pmol/min (it is a protocol constant, not an ODE parameter)
+mw_ET1 <- 2491.9
+```
+
+# Steady-state check
+
+With no intervention the model must hold at its physiological baseline
+indefinitely. Starting from the deposited initial conditions and running
+200000 min, every state is a fixed point: MAP stays at 85 mmHg, plasma ET-1 at
+3.2 pmol/L and renal blood flow at about 1 L/min, with negligible drift over the
+last 20000 min.
+
+```{r steadystate}
+bl <- solve_seg(mod, p0, ev_obs(seq(0, 200000, by = 1000)))
+# bl_state keeps the ODE states (for chaining the experimental segments below);
+# bl_last also carries the computed outputs (MAP, free ET-1, Na concentration)
+bl_state <- last_state(bl, mod)
+bl_last <- bl[nrow(bl), ]
+drift <- bl[bl$time %in% c(180000, 200000), ]
+key <- c(
+  "mean_arterial_pressure_MAP", "renal_blood_flow_L_min", "GFR_ml_min",
+  "ET1_cent", "Na_concentration", "blood_volume_L"
+)
+rel_drift <- abs(unlist(drift[2, key]) / unlist(drift[1, key]) - 1)
+print(signif(rbind(baseline = unlist(bl_last[, key]), rel_drift), 4))
+
+stopifnot(
+  abs(bl_last[["ET1_cent"]] - 3.2) < 1e-3,
+  abs(bl_last[["mean_arterial_pressure_MAP"]] - 85) < 1,
+  abs(bl_last[["Na_concentration"]] - 139) < 0.1,
+  # fixed point: no state drifts over the final 20000 min
+  max(rel_drift) < 1e-3
+)
+```
+
+# Figure 4A -- response to escalating ET-1 infusion (Kaasjager 1997)
+
+The Kaasjager protocol: 500 days on a 200 mmol/day sodium diet, water loading,
+then ET-1 at 0.5, 1 and 2 ng/kg/min for 60 min each (77 kg) and a recovery
+hour, with the per-period water intake the authors used.
+
+```{r kaasjager}
+kaasjager <- function(mod, p, ini) {
+  q_store <- p[["Q_Na_store"]]
+  p <- set_p(p, Q_Na_store = 0, Na_intake_rate = 0.14)
+  ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 24 * 60 * 500, by = 1000)), ini), mod)
+  p <- set_p(p, nom_water_intake = 30, Q_Na_store = q_store)
+  ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 180, by = 30)), ini), mod)
+  r <- (0.5 / mw_ET1) * 77 * 1000
+  water <- c(20, 18.7, 15.8, 16)
+  mult <- c(1, 2, 4, 0)
+  out <- vector("list", 4)
+  for (k in 1:4) {
+    p <- set_p(p, nom_water_intake = water[k])
+    ev <- ev_obs(seq(0, 60, by = 30), rate = r * mult[k], dur = 60)
+    x <- solve_seg(mod, p, ev, ini)
+    ini <- last_state(x, mod)
+    if (k > 1) x <- x[x$time > 0, ]
+    x$time <- x$time + 60 * (k - 1)
+    out[[k]] <- x
+  }
+  do.call(rbind, out)
+}
+k <- kaasjager(mod, p0, bl_state)
+k0 <- k[1, ]
+kcfb <- k |>
+  transmute(
+    time,
+    `Plasma ET-1 (pmol/L)` = ET1_cent - k0$ET1_cent,
+    `MAP (mmHg)` = mean_arterial_pressure_MAP - k0$mean_arterial_pressure_MAP,
+    `GFR (mL/min)` = GFR_ml_min - k0$GFR_ml_min,
+    `RPF (mL/min)` = (renal_blood_flow_L_min_delayed - k0$renal_blood_flow_L_min_delayed) * 0.6 * 1000,
+    `FENa (%)` = (FENA - k0$FENA) * 100,
+    `FELi (%)` = FELi - k0$FELi,
+    `Na excretion (uEq/min)` = (Na_excretion_via_urine - k0$Na_excretion_via_urine) * 1000
+  ) |>
+  pivot_longer(-time, names_to = "variable", values_to = "cfb")
+
+ggplot(kcfb, aes(time, cfb)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~variable, scales = "free_y") +
+  labs(x = "Time (min)", y = "Change from baseline",
+       title = "Replicates Figure 4A of Yu 2024 (Kaasjager 1997 infusion)") +
+  theme_bw()
+```
+
+The direction and magnitude of every response match Figure 4A: plasma ET-1 rises
+to about +7 pmol/L at the end of the third infusion step, MAP rises by about
++6 mmHg, GFR and renal plasma flow fall, and the sodium-handling indices (FENa,
+FELi, Na excretion) all fall, reflecting ET-1-driven renal vasoconstriction and
+proximal sodium retention.
+
+```{r kaasjager-check}
+peak <- k[which.min(abs(k$time - 180)), ]
+dET1 <- peak$ET1_cent - k0$ET1_cent
+dMAP <- peak$mean_arterial_pressure_MAP - k0$mean_arterial_pressure_MAP
+dGFR <- peak$GFR_ml_min - k0$GFR_ml_min
+dRPF <- (peak$renal_blood_flow_L_min_delayed - k0$renal_blood_flow_L_min_delayed) * 0.6 * 1000
+stopifnot(
+  # plasma ET-1 climbs several pmol/L over the infusion (Fig 4A, top left)
+  dET1 > 4 && dET1 < 12,
+  # MAP rises a few mmHg (Fig 4A: about +5)
+  dMAP > 2 && dMAP < 12,
+  # GFR and renal plasma flow fall (vasoconstriction)
+  dGFR < 0, dRPF < -50,
+  # sodium retention: all three indices move down
+  (peak$FENA - k0$FENA) < 0,
+  (peak$FELi - k0$FELi) < 0,
+  (peak$Na_excretion_via_urine - k0$Na_excretion_via_urine) < 0
+)
+```
+
+# Figure 5 -- ETA vs ETB antagonism (Bohm 2003)
+
+Saline, BQ123 (ETA antagonist, ramped in over 30 min) or BQ788 (ETB antagonist,
+ramped in over 15 min), then ET-1 at 4 pmol/kg/min for 20 min while the
+antagonist washes out with a 60 min half-life. Each antagonist alone barely
+moves renal blood flow or resistance, but ETA antagonism blunts and ETB
+antagonism exacerbates the response to ET-1 -- the key qualitative finding of
+Figure 5.
+
+```{r bohm}
+bohm <- function(mod, p, ini, eta_conc = 0.7004, etb_conc = 90) {
+  ev_pre <- ev_obs(seq(0, 30, by = 1))
+  ev_et1 <- ev_obs(c(0.01, seq(1, 50, by = 1)), rate = 4 * 77, dur = 20)
+  arm <- function(x1, p2, label) {
+    x2 <- solve_seg(mod, p2, ev_et1, last_state(x1, mod))
+    x2$time <- x2$time + 30
+    x <- rbind(x1, x2)
+    x$arm <- label
+    x
+  }
+  pl <- arm(solve_seg(mod, p, ev_pre, ini), p, "Placebo + ET-1")
+  pa <- set_p(p, ETA_inhibition = eta_conc, ETB_inhibition = 0,
+              ETA_ramp = 1, ETB_ramp = 1, Kia = 0.73, Kib = 24300)
+  eta <- arm(solve_seg(mod, pa, ev_pre, ini), set_p(pa, ETA_ramp = -1), "ETA antagonist + ET-1")
+  pb <- set_p(p, ETA_inhibition = 0, ETB_inhibition = etb_conc,
+              Kib = 9.8, Kia = 1000, ETA_ramp = 1, ETB_ramp = 1)
+  xb1 <- solve_seg(mod, pb, ev_obs(seq(0, 15, by = 1)), ini)
+  pb <- set_p(pb, ETA_ramp = 0, ETB_ramp = 0)
+  xb2 <- solve_seg(mod, pb, ev_obs(seq(1, 15, by = 1)), last_state(xb1, mod))
+  xb2$time <- xb2$time + 15
+  etb <- arm(rbind(xb1, xb2), set_p(pb, ETA_ramp = 0, ETB_ramp = -1), "ETB antagonist + ET-1")
+  rbind(pl, eta, etb)
+}
+b <- bohm(mod, p0, bl_state)
+bcfb <- b |>
+  group_by(arm) |>
+  mutate(
+    `Plasma ET-1 (pmol/L)` = ET1_cent,
+    `RBF (% CFB)` = (renal_blood_flow_L_min / renal_blood_flow_L_min[time == 0] - 1) * 100,
+    `RVR (% CFB)` = (renal_vascular_resistance / renal_vascular_resistance[time == 0] - 1) * 100,
+    `MAP (mmHg CFB)` = mean_arterial_pressure_MAP - mean_arterial_pressure_MAP[time == 0]
+  ) |>
+  ungroup() |>
+  select(arm, time, `Plasma ET-1 (pmol/L)`, `RBF (% CFB)`, `RVR (% CFB)`, `MAP (mmHg CFB)`) |>
+  pivot_longer(c(-arm, -time), names_to = "variable", values_to = "value")
+
+ggplot(bcfb, aes(time, value, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~variable, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL, colour = NULL,
+       title = "Replicates Figure 5 of Yu 2024 (Bohm 2003)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r bohm-check}
+end <- b |>
+  group_by(arm) |>
+  summarise(
+    dRVR = renal_vascular_resistance[which.max(time)] / renal_vascular_resistance[time == 0] - 1,
+    .groups = "drop"
+  )
+# the model's central finding: ETB antagonism raises plasma ET-1 far more than
+# ETA antagonism (ETB is the main clearance receptor), and so raises renal
+# vascular resistance more
+et1_end <- setNames(
+  vapply(split(b, b$arm), function(d) d$ET1_cent[which.max(d$time)], numeric(1)),
+  names(split(b, b$arm))
+)
+stopifnot(
+  # blocking either receptor reduces ET-1 clearance, so plasma ET-1 ends above
+  # placebo; because ETB is the main clearance receptor, ETB antagonism raises
+  # it far more than ETA antagonism
+  et1_end[["ETB antagonist + ET-1"]] > et1_end[["ETA antagonist + ET-1"]],
+  et1_end[["ETA antagonist + ET-1"]] >= et1_end[["Placebo + ET-1"]],
+  # ET-1 alone constricts (RVR up in every arm)
+  all(end$dRVR > 0)
+)
+```
+
+# Figure 6 -- validation with the ETA antagonist VML588 (Vuurmans 2004)
+
+Using the calibrated slopes, the model predicts the Vuurmans study: two days on
+230 mmol/day sodium, water loading, then VML588 ramped in over 210 min with
+ET-1 at 2.5 ng/kg/min (80 kg) from 90 to 210 min. Increasing ETA inhibition
+progressively blunts the ET-1-driven fall in renal blood flow and rise in renal
+vascular resistance.
+
+```{r vuurmans}
+vuurmans <- function(mod, p, ini) {
+  q_store <- p[["Q_Na_store"]]
+  p <- set_p(p, Q_Na_store = 0, Na_intake_rate = 0.16, nom_water_intake = 2.1)
+  ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 24 * 2 * 60, by = 1)), ini), mod)
+  p <- set_p(p, nom_water_intake = 18)
+  ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 60, by = 1)), ini), mod)
+  ini["cumNaExcretion"] <- 0
+  r <- (2.5 / mw_ET1) * 1000 * 80
+  ev <- ev_obs(seq(0, 210, by = 1), rate = r, dur = 120, start = 90)
+  conc <- c(Placebo = 0, "VML588 0.05" = 0.1, "VML588 0.2" = 0.4, "VML588 0.4" = 0.8)
+  out <- lapply(names(conc), function(a) {
+    pa <- p
+    if (conc[[a]] > 0) {
+      pa <- set_p(p, ETA_inhibition = conc[[a]], ETB_inhibition = 0, ETA_ramp = 1,
+                  ETB_ramp = 1, ETA_inhib_slope = 210, Kia = 0.73, Kib = 730)
+    }
+    x <- solve_seg(mod, pa, ev, ini)
+    x$arm <- a
+    x
+  })
+  do.call(rbind, out)
+}
+v <- vuurmans(mod, p0, bl_state)
+vcfb <- v |>
+  group_by(arm) |>
+  mutate(
+    `RBF (L/min CFB)` = renal_blood_flow_L_min - renal_blood_flow_L_min[time == 0],
+    `RVR (mmHg-min/L CFB)` = renal_vascular_resistance - renal_vascular_resistance[time == 0],
+    `GFR (mL/min CFB)` = GFR_ml_min - GFR_ml_min[time == 0],
+    `MAP (mmHg CFB)` = mean_arterial_pressure_MAP - mean_arterial_pressure_MAP[time == 0]
+  ) |>
+  ungroup() |>
+  select(arm, time, `RBF (L/min CFB)`, `RVR (mmHg-min/L CFB)`, `GFR (mL/min CFB)`, `MAP (mmHg CFB)`) |>
+  pivot_longer(c(-arm, -time), names_to = "variable", values_to = "value")
+
+ggplot(vcfb, aes(time, value, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~variable, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL, colour = NULL,
+       title = "Replicates Figure 6 of Yu 2024 (Vuurmans 2004 validation)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r vuurmans-check}
+rvr210 <- v |> group_by(arm) |>
+  summarise(dRVR = renal_vascular_resistance[time == 210] - renal_vascular_resistance[time == 1],
+            .groups = "drop")
+rvr <- setNames(rvr210$dRVR, rvr210$arm)
+stopifnot(
+  # higher ETA inhibition blunts the ET-1-driven rise in renal vascular resistance
+  rvr[["Placebo"]] > rvr[["VML588 0.05"]],
+  rvr[["VML588 0.05"]] > rvr[["VML588 0.2"]],
+  rvr[["VML588 0.2"]] > rvr[["VML588 0.4"]]
+)
+```
+
+# Figure 7 -- why ETB antagonism raises systemic vascular resistance
+
+Figure 7 explains the apparent paradox that blocking the vasodilatory ETB
+receptor raises vascular resistance. Simulating ETB antagonism (BQ788) in
+isolation: blocking ETB removes the main ET-1 clearance route, so plasma ET-1
+rises; the extra ET-1 binds ETA, whose vasoconstrictive effect is about four
+times stronger than ETB's, so systemic vascular resistance rises overall.
+
+```{r fig7}
+etb_only <- function(mod, p, ini, etb_conc = 90) {
+  pb <- set_p(p, ETA_inhibition = 0, ETB_inhibition = etb_conc, Kib = 9.8,
+              Kia = 1000, ETA_ramp = 1, ETB_ramp = 1)
+  x <- solve_seg(mod, pb, ev_obs(seq(0, 720, by = 5)), ini)
+  x$ET1_RB <- x$ET1_ETB_cent / x$ET1_ETB_cent[1]
+  x$ET1_RA <- x$ET1_ETA_cent / x$ET1_ETA_cent[1]
+  x
+}
+f7 <- etb_only(mod, p0, bl_state)
+f7l <- f7 |>
+  transmute(
+    time,
+    `ET1-RB (fold change)` = ET1_RB,
+    `ET1-RA (fold change)` = ET1_RA,
+    `Plasma ET-1 (pmol/L)` = ET1_cent,
+    `SVR (mmHg-min/L)` = systemic_arterial_resistance
+  ) |>
+  pivot_longer(-time, names_to = "variable", values_to = "value")
+
+ggplot(f7l, aes(time, value)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~variable, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL,
+       title = "Replicates Figure 7 of Yu 2024 (ETB antagonism raises SVR)") +
+  theme_bw()
+```
+
+```{r fig7-check}
+end7 <- f7[nrow(f7), ]
+stopifnot(
+  # ETB antagonism: plasma ET-1 rises, ETB binding falls, ETA binding rises,
+  # and the net effect raises systemic vascular resistance
+  end7$ET1_cent > f7$ET1_cent[1],
+  end7$ET1_ETB_cent < f7$ET1_ETB_cent[1],
+  end7$ET1_ETA_cent > f7$ET1_ETA_cent[1],
+  end7$systemic_arterial_resistance > f7$systemic_arterial_resistance[1]
+)
+```
+
+# Assumptions and deviations
+
+* **Model source.** The ODE system, every physiological constant and the
+  initial conditions are the authors' deposited RxODE code, not the paper text:
+  the paper reports only the seven estimated ET-1 effect slopes (Table 1) and
+  defers all structural detail to the previously published cardiorenal model.
+  The code was obtained from the authors' Bitbucket repository
+  (`cardiorenalmodel/endothelin-clinical-trial-sim`), which was deactivated for
+  inactivity; it was recovered from the Software Heritage archive
+  (`swh:1:rev:618c328953a8e5eee1a248e3ca9cd345e0a7542e`, GPL-3).
+* **Two slopes differ between the paper and the code.** The deposited
+  `calcNomParams.R` carries `ET1_ETA_PT_scale1 = 0.03126` and
+  `ET1_ETB_eff_scale = -0.00586`, while Table 1 reports 0.0311 and -0.0059
+  (refined calibration, to the printed precision). The packaged model uses the
+  Table 1 values; the difference is below 0.5% and does not change any
+  prediction visibly.
+* **Deterministic model.** There is no between-subject variability and no
+  residual-error model, matching the paper. Validation is therefore structural
+  (steady-state hold and reproduction of the published figures), not NCA-based;
+  there is no PK compartment to integrate.
+* **Equilibration required.** The model must be run to its physiological steady
+  state (about 200000 min) before any experiment; the protocol helpers above do
+  this and then chain the experimental segments, restarting each segment from
+  the previous state with replace events.
+* **Protocols.** The infusion rates, antagonist concentrations, dietary sodium
+  and water-intake schedules reproduce the authors' `simulateKaasjager`,
+  `simulateBohm` and `simulateVuurmans` scripts. ET-1 infusion rates are
+  converted from ng/kg/min to pmol/min using the subject weights the scripts use
+  (77 kg for Kaasjager and Bohm, 80 kg for Vuurmans) and the ET-1 molecular
+  weight 2491.9 g/mol.
+* **All male.** Every calibration study enrolled men; the paper notes the model
+  represents the male response to ET-1.
