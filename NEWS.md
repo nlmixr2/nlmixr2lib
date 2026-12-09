@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Choi 2019 CKD519 ([doi:10.3390/pharmaceutics11070336](https://doi.org/10.3390/pharmaceutics11070336)) -- hamsters, rats and cynomolgus monkeys, with two allometric 60 kg human projections linked to CETP inhibition.
+- Add Kovanda 2019 isavuconazole, plasma and CSF PK ([doi:10.1128/aac.00546-19](https://doi.org/10.1128/aac.00546-19)) -- rabbits with experimental cryptococcal meningoencephalitis (preclinical).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
