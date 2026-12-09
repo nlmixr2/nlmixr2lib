@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pargatzi 2024 S- and R-ketamine with S- and R-norketamine ([doi:10.3390/ani14071012](https://doi.org/10.3390/ani14071012)) -- awake male beagle dogs given low-dose intravenous racemic ketamine.
+- Add Milani 2024 midazolam and 1'-hydroxymidazolam Gut-Liver organ-on-a-chip ([doi:10.1002/psp4.13110](https://doi.org/10.1002/psp4.13110)) -- in vitro (Caco-2/HT29 Transwell + primary human hepatocytes).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
