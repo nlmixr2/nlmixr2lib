@@ -7948,6 +7948,8 @@ navbar:
         href: articles/Hishe_2023_oxypurinol.html
       - text: "Oxypurinol (Stocker 2012)"
         href: articles/Stocker_2012_oxypurinol.html
+      - text: "Oxypurinol (Vora 2021)"
+        href: articles/Vora_2021_oxypurinol.html
       - text: "Oxytetracycline cattle (Winter 2024)"
         href: articles/Winter_2024_oxytetracycline_cattle.html
       - text: "Ozanezumab (Berges 2015)"
@@ -15522,6 +15524,7 @@ articles:
   - articles/Vollmer_2023_cefepime_enmetazobactam
   - articles/Vong_2021_tofacitinib
   - articles/Vonk_2025_tezacaftor_ivacaftor
+  - articles/Vora_2021_oxypurinol
   - articles/Vorontsova_2022_misoprostol
   - articles/Vos_2025_iminobiotin
   - articles/Vos_2025_nortriptyline

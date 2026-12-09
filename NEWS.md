@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xu 2021 danofloxacin plasma and PELF PK with an ex vivo AUIC sigmoid model ([doi:10.3390/antibiotics10070808](https://doi.org/10.3390/antibiotics10070808)) -- healthy pigs after a single intramuscular dose, *Glaesserella parasuis*.
+- Add Vora 2021 oxypurinol and serum uric acid ([doi:10.1111/cts.12992](https://doi.org/10.1111/cts.12992)) -- healthy adult volunteers genotyped for ABCG2 (BCRP) p.Q141K given a single oral dose of allopurinol.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
