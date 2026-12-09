@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Le Sauteur-Robitaille 2023 TRAIL-producing oncolytic virus + PAC-1 granulosa cell tumour QSP ([doi:10.1080/15384047.2023.2283926](https://doi.org/10.1080/15384047.2023.2283926)) -- human in silico (KGN GCT-derived tumour growth).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
