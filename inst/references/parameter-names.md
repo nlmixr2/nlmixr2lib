@@ -585,6 +585,15 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Brossard_2025_emapalumab.R` (0.121 L/h per 70 kg at IFN-gamma = 1e6 pg/mL, power exponent `e_ifng_cl_tmdd` 0.542, `e_mas_cl_tmdd` = -1 fixed), renamed from `lclnl` 2026-12-02.
 - **Notes:** Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames q3, option A); `tmdd` was added to `clComponents` in `R/conventions.R`. Not `lcl_target`, which is the clearance OF a soluble target species.
 
+### lcl_last (**canonical log-transformed additional clearance out of the last compartment of a transit chain**)
+- **Type:** log-transformed-pk
+- **Role:** Extra first-order clearance (volume / time) that acts only on the LAST compartment of a serial transit chain whose compartments share one volume and each lose the base clearance [[lcl]]: the last compartment is eliminated at `(cl + cl_last) / vc`. In de-PEGylation models of PEGylated proteins the chain stands for stepwise loss of PEG, and `cl_last` is the faster clearance of the fully de-PEGylated enzyme. Bare name inside `model()`: `cl_last`; covariate effects follow it (`e_<cov>_cl_last`).
+- **Source aliases:**
+  - `CLlast` -- Dam 2024 Supplementary 2, Table S1 and Figure S1.
+  - `CLinduced` -- Dam 2024 main-text Results; Wurthwein 2017 (Eur J Drug Metab Pharmacokinet 42:955), the structure Dam 2024 extends.
+- **Example models:** `Dam_2024_pegasparaginase.R` (founding example; 198 L/day at 70 kg, RSE 60.6%, beside `lcl` = 0.202 L/day out of each of the ten compartments).
+- **Notes:** Named by POSITION rather than mechanism because the paper uses both 'last' and 'induced' for it and 'induced' collides with enzyme-induction clearance (`Wang_2014_vatalanib.R` CL_induced). Models in which the terminal-compartment loss equals the transit clearance itself (`Wurthwein_2021_pegasparaginase.R`, `Siebel_2022_pegasparaginase.R`, where the source set CLinduced = Qtr) need no `lcl_last`.
+
 ### lcl_nonren (**canonical log-transformed non-renal clearance arm**)
 - **Type:** log-transformed-pk
 - **Role:** Non-renal (hepatic / metabolic / extra-renal) component of an additive renal + non-renal clearance decomposition.
@@ -2750,6 +2759,30 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Zhang_2016_burosumab.R`.
 - **Notes:** Distinct from [[hill]], which is the sigmoidicity exponent on CONCENTRATION in a
   sigmoid Emax / Imax term. A model may carry both. Sibling of [[cl_time_hill]].
+
+### q_time_max (**canonical maximum relative increase of a sigmoidal-in-time intercompartmental or transit clearance change**)
+- **Type:** paper-named-param
+- **Role:** Maximum relative change in an intercompartmental / transit clearance [[lq]] approached as `t >> q_t50`, in the form `q_i(t) = q * (1 + q_time_max * t^q_time_hill / (q_t50^q_time_hill + t^q_time_hill))`. Unitless and carried bare (the source estimated it directly). Read the model body: like [[ec50_time_max]] and unlike the clearance family, the founding model applies it as a linear fraction, not on the log scale.
+- **Source aliases:**
+  - `Emax` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 ('Maximum relative time-dependent increase in Qtr').
+- **Example models:** `Dam_2024_pegasparaginase.R` (founding example; 58.1, active only in the `MIX_INCREASING_CLEARANCE = 1` class).
+- **Notes:** Member of the sigmoidal-in-time `<param>_time_max` / `<param>_t50` / `<param>_time_hill` family ([[cl_time_max]], [[ec50_time_max]]), on the transit clearance of a de-PEGylation chain instead of the elimination clearance.
+
+### q_t50 (**canonical half-time of a sigmoidal-in-time intercompartmental or transit clearance change**)
+- **Type:** bare-pk
+- **Role:** Time at which half of [[q_time_max]] has been reached. Log form `lq_t50`, with IIV `etalq_t50`. Units are the model's time unit.
+- **Source aliases:**
+  - `T50` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 (time since the first peg-asparaginase dose).
+- **Example models:** `Dam_2024_pegasparaginase.R` (founding example; 49.6 days, IIV 72.5% CV).
+- **Notes:** Named without a `time` infix because `t50` already denotes a time, matching [[cl_t50]] and [[ec50_t50]].
+
+### q_time_hill (**canonical Hill coefficient of a sigmoidal-in-time intercompartmental or transit clearance change**)
+- **Type:** paper-named-param
+- **Role:** Sigmoid steepness exponent on TIME in the [[q_time_max]] form. Carried bare when the source estimated it directly; exponential IIV is written `q_time_hill_i <- q_time_hill * exp(etaq_time_hill)`, as for [[cl_time_hill]].
+- **Source aliases:**
+  - `HILL` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 ('Sigmoidicity factor for time-dependent increase in Qtr').
+- **Example models:** `Dam_2024_pegasparaginase.R` (founding example; 13.1, IIV 119.9% CV).
+- **Notes:** Distinct from [[hill]] (exponent on concentration). Sibling of [[cl_time_hill]] and [[ec50_time_hill]].
 
 ### lki50 (**canonical log-transformed half-maximal upstream-biomarker level driving a downstream effect rate**)
 - **Type:** paper-named-param
