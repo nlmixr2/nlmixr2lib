@@ -5612,6 +5612,8 @@ navbar:
         href: articles/Hussein_2005_levocetirizine.html
       - text: "Levocetirizine (Jeong 2024)"
         href: articles/Jeong_2024_levocetirizine.html
+      - text: "Levodopa (Arav 2023)"
+        href: articles/Arav_2023_levodopa.html
       - text: "Levodopa (Senek 2020)"
         href: articles/Senek_2020_levodopa.html
       - text: "Levodopa (Suksai 2026)"
@@ -11648,6 +11650,7 @@ articles:
   - articles/Apgar_2018_ALXN1540
   - articles/ArabAlameddine_2012_raltegravir
   - articles/Araki_2022_TAS114
+  - articles/Arav_2023_levodopa
   - articles/Archary_2018_lopinavir
   - articles/Archary_2019_abacavir
   - articles/Archary_2019_lamivudine
