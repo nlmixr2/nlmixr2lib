@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2024 deoxynivalenol PBK (standalone DON disposition, and DON coupled to GCDCA bile-acid homeostasis) ([doi:10.1021/acs.jafc.3c07137](https://doi.org/10.1021/acs.jafc.3c07137)) -- in vitro / in silico PBK for the mycotoxin DON in adult humans.
+- Add Fele-Paranj 2024 [177Lu]Lu-PSMA whole-body PBRPK with albumin binding ([doi:10.1186/s41181-023-00236-w](https://doi.org/10.1186/s41181-023-00236-w)) -- virtual men with metastatic prostate cancer (simulation study).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
