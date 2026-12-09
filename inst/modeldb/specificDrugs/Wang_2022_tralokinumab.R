@@ -103,9 +103,9 @@ Wang_2022_tralokinumab <- function() {
 
     # Log-transformed data with an additive residual error (Methods 'Data
     # analysis'); the Table 2 %CV is read as the SD on the log scale.
-    expSd <- 0.122; label("Residual error, intact tralokinumab assay (SD on log scale)") # Table 2 'Intact tralokinumab assay' 12.2 %CV
-    expSd_tab <- 0.150; label("Residual error, total tralokinumab assay (SD on log scale)") # Table 2 'Total tralokinumab assay' 15.0 %CV
-    expSd_total_igg4 <- 0.155; label("Residual error, total IgG4 assay (SD on log scale)") # Table 2 'Total IgG4 assay' 15.5 %CV
+    expSd <- 0.122; label("Residual error, intact tralokinumab assay; SD on log scale (unitless)") # Table 2 'Intact tralokinumab assay' 12.2 %CV
+    expSd_tab <- 0.150; label("Residual error, total tralokinumab assay; SD on log scale (unitless)") # Table 2 'Total tralokinumab assay' 15.0 %CV
+    expSd_total_igg4 <- 0.155; label("Residual error, total IgG4 assay; SD on log scale (unitless)") # Table 2 'Total IgG4 assay' 15.5 %CV
   })
 
   model({

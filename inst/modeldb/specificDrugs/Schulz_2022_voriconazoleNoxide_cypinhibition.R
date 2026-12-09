@@ -92,7 +92,7 @@ Schulz_2022_voriconazoleNoxide_cypinhibition <- function() {
     label("Km of S-mephenytoin 4-hydroxylation in HLM, N-oxide inhibition fit (uM)") # Table S4, CYP2C19 / NO: KM = 33.1 (29.8-36.7) uM
 
     vmax_2c19 <- 42.4
-    label("Vmax of S-mephenytoin 4-hydroxylation in HLM, N-oxide inhibition fit (pmol/min/mg protein)") # Table S4, CYP2C19 / NO: Vmax = 42.4 (40.8-44.0) pmol/min/mg
+    label("Vmax of S-mephenytoin 4-hydroxylation in HLM, N-oxide inhibition fit; per mg protein (pmol/min/mg)") # Table S4, CYP2C19 / NO: Vmax = 42.4 (40.8-44.0) pmol/min/mg
 
     ki_2c19 <- 58.6
     label("Noncompetitive inhibition constant of voriconazole N-oxide on CYP2C19 (uM)") # Table S4 and Section 3.5, CYP2C19 / NO: Ki = 58.6 (46.8-75.2) uM, noncompetitive
@@ -102,7 +102,7 @@ Schulz_2022_voriconazoleNoxide_cypinhibition <- function() {
     label("Km of diclofenac 4-hydroxylation in HLM, N-oxide inhibition fit (uM)") # Table S4, CYP2C9 / NO: KM = 6.32 (5.60-7.13) uM
 
     vmax_2c9 <- 2084
-    label("Vmax of diclofenac 4-hydroxylation in HLM, N-oxide inhibition fit (pmol/min/mg protein)") # Table S4, CYP2C9 / NO: Vmax = 2084 (2016-2154) pmol/min/mg
+    label("Vmax of diclofenac 4-hydroxylation in HLM, N-oxide inhibition fit; per mg protein (pmol/min/mg)") # Table S4, CYP2C9 / NO: Vmax = 2084 (2016-2154) pmol/min/mg
 
     ki_2c9 <- 5.47
     label("Competitive inhibition constant of voriconazole N-oxide on CYP2C9 (uM)") # Table S4 and Section 3.5, CYP2C9 / NO: Ki = 5.47 (4.32-7.00) uM, competitive
@@ -112,19 +112,19 @@ Schulz_2022_voriconazoleNoxide_cypinhibition <- function() {
     label("Km of midazolam 1-hydroxylation in HLM, N-oxide inhibition fit (uM)") # Table S4, CYP3A4 / NO: KM = 4.05 (3.65-4.48) uM
 
     vmax_3a4 <- 505
-    label("Vmax of midazolam 1-hydroxylation in HLM, N-oxide inhibition fit (pmol/min/mg protein)") # Table S4, CYP3A4 / NO: Vmax = 505 (486-525) pmol/min/mg
+    label("Vmax of midazolam 1-hydroxylation in HLM, N-oxide inhibition fit; per mg protein (pmol/min/mg)") # Table S4, CYP3A4 / NO: Vmax = 505 (486-525) pmol/min/mg
 
     ki_3a4 <- 5.24
     label("Noncompetitive inhibition constant of voriconazole N-oxide on CYP3A4 (uM)") # Table S4 and Section 3.5, CYP3A4 / NO: Ki = 5.24 (4.68-5.86) uM, noncompetitive
 
     addSd_vMephenytoin4oh <- fixed(0)
-    label("Additive residual SD of the 4-hydroxymephenytoin formation velocity, zero because the source reports none (pmol/min/mg protein)")
+    label("Additive residual SD of the 4-hydroxymephenytoin formation velocity, zero because the source reports none; per mg protein (pmol/min/mg)")
 
     addSd_vDiclofenac4oh <- fixed(0)
-    label("Additive residual SD of the 4-hydroxydiclofenac formation velocity, zero because the source reports none (pmol/min/mg protein)")
+    label("Additive residual SD of the 4-hydroxydiclofenac formation velocity, zero because the source reports none; per mg protein (pmol/min/mg)")
 
     addSd_vMidazolam1oh <- fixed(0)
-    label("Additive residual SD of the 1-hydroxymidazolam formation velocity, zero because the source reports none (pmol/min/mg protein)")
+    label("Additive residual SD of the 1-hydroxymidazolam formation velocity, zero because the source reports none; per mg protein (pmol/min/mg)")
   })
 
   model({

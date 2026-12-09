@@ -250,8 +250,8 @@ Jeong_2021_metformin_mpbpk <- function() {
     # variance parameter is reported, so the form is kept and both
     # magnitudes are fixed at zero; see the vignette Errata.
     # ---------------------------------------------------------------------
-    addSd <- fixed(0); label("Additive residual error, sigma1 (ug/mL; not published)")
-    propSd <- fixed(0); label("Proportional residual error, sigma2 (fraction; not published)")
+    addSd <- fixed(0); label("Additive residual error, sigma1; not published (ug/mL)")
+    propSd <- fixed(0); label("Proportional residual error, sigma2; not published (fraction)")
   })
 
   model({

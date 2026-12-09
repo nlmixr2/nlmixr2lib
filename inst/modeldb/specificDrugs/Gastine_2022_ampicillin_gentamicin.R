@@ -184,7 +184,7 @@ Gastine_2022_ampicillin_gentamicin <- function() {
 
     # Postmenstrual-age renal maturation (Rhodin 2009), fixed, on CLGFR only
     tmat50 <- fixed(47.7)
-    label("Postmenstrual age at 50% of mature renal function (weeks)")
+    label("Postmenstrual age at 50% of mature renal function (week)")
     # Carried from Kane 2021 Methods equation 'PMA^3.4 / (47.7^3.4 + PMA^3.4)' (same trial; Gastine cites Rhodin 2009 without the constants)
 
     hill_mat <- fixed(3.4)
@@ -199,7 +199,7 @@ Gastine_2022_ampicillin_gentamicin <- function() {
     # Table 2 'PNAfract (%)' = 44.9 FIX, so thetaM - 1 = 0.449 - 1; Kane 2021 Table 2 thetaM = 0.449
 
     lcl_renal_pna_kdes <- fixed(log(0.117))
-    label("Postnatal maturation rate constant of CLGFR, thetaN (1/day of postnatal age)")
+    label("Postnatal maturation rate constant of CLGFR, thetaN, per day of postnatal age (1/day)")
     # Table 2 'PNAcoeff' = 0.117 FIX; per-day unit from Kane 2021 Table 2 'thetaN (/day) 0.117'
 
     # Serum creatinine relative to the Ceriotti age-expected value, Eq. 2

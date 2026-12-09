@@ -115,23 +115,23 @@ Smeets_2022_midazolam <- function() {
   ini({
     # Midazolam disposition (Table 2 'Midazolam'; supplement THETA(3), THETA(2))
     lcl <- log(6.7)
-    label("Midazolam clearance at IL-6 = 116.5 pg/mL (CL, L/h)") # Table 2: CL = 6.7 L/h (RSE 14.2%)
+    label("Midazolam clearance at IL-6 = 116.5 pg/mL; CL (L/h)") # Table 2: CL = 6.7 L/h (RSE 14.2%)
     lvc <- log(135)
-    label("Midazolam volume of distribution (Vd, L)") # Table 2: Vd = 135 L (RSE 19.9%)
+    label("Midazolam volume of distribution; Vd (L)") # Table 2: Vd = 135 L (RSE 19.9%)
 
     # 1-OH-midazolam disposition, apparent per formation fraction
     # (Table 2 '1-OH-midazolam'; supplement THETA(5) CLO, THETA(4) VO)
     lcl_1ohm <- log(132.0)
-    label("1-OH-midazolam apparent clearance (CL/F, L/h)") # Table 2: CL/F = 132.0 L/h (RSE 14.8%)
+    label("1-OH-midazolam apparent clearance; CL/F (L/h)") # Table 2: CL/F = 132.0 L/h (RSE 14.8%)
     lvc_1ohm <- log(443)
-    label("1-OH-midazolam apparent volume (Vd/F, L)") # Table 2: Vd/F = 443 L (RSE 23.0%)
+    label("1-OH-midazolam apparent volume; Vd/F (L)") # Table 2: Vd/F = 443 L (RSE 23.0%)
 
     # 1-OH-midazolam-glucuronide disposition, apparent per formation fraction
     # (Table 2 '1-OH-midazolam-glucuronide'; supplement THETA(7) CLG, THETA(6) VG)
     lcl_1ohmg <- log(8.7)
-    label("1-OH-midazolam-glucuronide apparent clearance at CREAT = 96 umol/L (CL/F, L/h)") # Table 2: CL/F = 8.7 L/h (RSE 11.1%)
+    label("1-OH-midazolam-glucuronide apparent clearance at CREAT = 96 umol/L; CL/F (L/h)") # Table 2: CL/F = 8.7 L/h (RSE 11.1%)
     lvc_1ohmg <- log(100.0)
-    label("1-OH-midazolam-glucuronide apparent volume (Vd/F, L)") # Table 2: Vd/F = 100.0 L (RSE 16.6%)
+    label("1-OH-midazolam-glucuronide apparent volume; Vd/F (L)") # Table 2: Vd/F = 100.0 L (RSE 16.6%)
 
     # Covariate effects (Table 2; supplement THETA(8), THETA(9))
     e_il6_cl <- -0.29

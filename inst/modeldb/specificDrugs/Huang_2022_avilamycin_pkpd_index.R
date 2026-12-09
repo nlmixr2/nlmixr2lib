@@ -125,7 +125,7 @@ Huang_2022_avilamycin_pkpd_index <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Huang 2022)") # Huang 2022 Table 5 reports parameter SDs only
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Huang 2022 (log10 CFU/mL)") # Huang 2022 Table 5 reports parameter SDs only
   })
 
   model({

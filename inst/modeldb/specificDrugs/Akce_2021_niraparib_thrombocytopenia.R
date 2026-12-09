@@ -132,17 +132,17 @@ Akce_2021_niraparib_thrombocytopenia <- function() {
     # log(p/(1-p)) = -1.110 + 0.164 x AUCss - 0.0196 x weight - 0.00314 x platelets
     # Covariates are NOT centred, so the intercept is the logit at zero
     # exposure, weight and platelets, not a reference-patient value.
-    logit_ref <- -1.110; label("Logit of the grade >= 3 thrombocytopenia probability at AUCss = 0, WT = 0 kg and PLT = 0 (unitless logit)") # Supplementary Table S2 Intercept -1.110 (RSE 59.1%, P = 0.0903)
+    logit_ref <- -1.110; label("Logit of the grade >= 3 thrombocytopenia probability at AUCss = 0, WT = 0 kg and PLT = 0 (unitless)") # Supplementary Table S2 Intercept -1.110 (RSE 59.1%, P = 0.0903)
 
-    e_auc_logit <- 0.164; label("Log-odds of grade >= 3 thrombocytopenia per 1 ug*h/mL increase in AUCss (unitless logit)") # Supplementary Table S2 AUCss 0.164 (RSE 14.6%, P < 0.0001); odds ratio 1.18 (1.13-1.24) = exp(0.164)
-    e_wt_logit <- -0.0196; label("Log-odds of grade >= 3 thrombocytopenia per 1 kg increase in baseline body weight (unitless logit)") # Supplementary Table S2 Baseline body weight -0.0196 (RSE 36.9%, P = 0.0068); odds ratio 0.981 (0.967-0.994) = exp(-0.0196)
-    e_plt_logit <- -0.00314; label("Log-odds of grade >= 3 thrombocytopenia per 1 x 10^9/L increase in baseline platelet count (unitless logit)") # Supplementary Table S2 Baseline platelet count -0.00314 (RSE 43.1%, P = 0.0204); odds ratio 0.997 (0.994-0.999) = exp(-0.00314)
+    e_auc_logit <- 0.164; label("Log-odds of grade >= 3 thrombocytopenia per 1 ug*h/mL increase in AUCss (unitless)") # Supplementary Table S2 AUCss 0.164 (RSE 14.6%, P < 0.0001); odds ratio 1.18 (1.13-1.24) = exp(0.164)
+    e_wt_logit <- -0.0196; label("Log-odds of grade >= 3 thrombocytopenia per 1 kg increase in baseline body weight (unitless)") # Supplementary Table S2 Baseline body weight -0.0196 (RSE 36.9%, P = 0.0068); odds ratio 0.981 (0.967-0.994) = exp(-0.0196)
+    e_plt_logit <- -0.00314; label("Log-odds of grade >= 3 thrombocytopenia per 1 x 10^9/L increase in baseline platelet count (unitless)") # Supplementary Table S2 Baseline platelet count -0.00314 (RSE 43.1%, P = 0.0204); odds ratio 0.997 (0.994-0.999) = exp(-0.00314)
 
     # The source is a binary logistic regression (R glm); a Bernoulli
     # likelihood has no residual error and no random effects were
     # estimated. This tiny fixed additive residual only gives rxode2 an
     # error model to attach to the probability.
-    addSd_prob_thrombocytopenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_thrombocytopenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

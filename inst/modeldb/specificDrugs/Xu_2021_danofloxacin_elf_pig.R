@@ -100,7 +100,7 @@ Xu_2021_danofloxacin_elf_pig <- function() {
     label("Danofloxacin MIC against G. parasuis H80 in PELF (ug/mL)") # Section 3.2.2: MIC in PELF = 2 ug/mL
 
     propSd <- fixed(0)
-    label("Proportional residual SD on PELF concentration (fraction); not reported") # Section 2.4.5 reports no error model
+    label("Proportional residual SD on PELF concentration; not reported (fraction)") # Section 2.4.5 reports no error model
   })
 
   model({

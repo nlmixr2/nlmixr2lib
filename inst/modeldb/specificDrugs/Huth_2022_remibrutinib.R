@@ -302,32 +302,32 @@ Huth_2022_remibrutinib <- function() {
     #   (moderate) < fluvoxamine 0.889 (weak) < 1 < efavirenz 2.253
     #   (moderate inducer) < rifampicin 4.802 (strong inducer).
     e_conmed_ketoconazole_cyp3a4 <- fixed(log(0.05948467))
-    label("log relative CYP3A4 activity with ketoconazole")
+    label("log relative CYP3A4 activity with ketoconazole (unitless)")
     # Back-solved from Table 3 'Ketoconazole, 200 mg b.i.d.', 100 mg q.d.
     # p.o. AUC ratio 4.17.
     e_conmed_rtv_cyp3a4 <- fixed(log(0.1108602))
-    label("log relative CYP3A4 activity with ritonavir")
+    label("log relative CYP3A4 activity with ritonavir (unitless)")
     # Back-solved from Table 3 'Ritonavir, 100 mg b.i.d.', 20 mg s.d. i.v.
     # AUC ratio 1.51.
     e_conmed_erythromycin_cyp3a4 <- fixed(log(0.3423519))
-    label("log relative CYP3A4 activity with erythromycin")
+    label("log relative CYP3A4 activity with erythromycin (unitless)")
     # Back-solved from Table 3 'Erythromycin, 500 mg b.i.d.', 100 mg q.d.
     # p.o. AUC ratio 2.40.
     e_conmed_fluvoxamine_cyp3a4 <- fixed(log(0.8892981))
-    label("log relative CYP3A4 activity with fluvoxamine")
+    label("log relative CYP3A4 activity with fluvoxamine (unitless)")
     # Back-solved from Table 3 'Fluvoxamine, 50 mg q.d.', 100 mg q.d. p.o.
     # AUC ratio 1.13.
     e_conmed_rifampicin_cyp3a4 <- fixed(log(4.801831))
-    label("log relative CYP3A4 activity with rifampicin")
+    label("log relative CYP3A4 activity with rifampicin (unitless)")
     # Back-solved from Table 3 'Rifampicin, 600 mg q.d.', 100 mg q.d. p.o.
     # AUC ratio 0.11.
     e_conmed_efv_cyp3a4 <- fixed(log(2.253033))
-    label("log relative CYP3A4 activity with efavirenz")
+    label("log relative CYP3A4 activity with efavirenz (unitless)")
     # Back-solved from Table 3 'Efavirenz, 600 mg q.d.', 100 mg q.d. p.o.
     # AUC ratio 0.36.
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

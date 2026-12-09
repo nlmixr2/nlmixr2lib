@@ -54,7 +54,7 @@ Tanna_2022_speciociliatine <- function() {
     lvp <- log(19.8); label("Apparent peripheral volume V2/F (L)") # Table 2 V2/F = 19.8 (SE 10.7)
     lq <- log(2.11); label("Apparent intercompartmental clearance CLD/F (L/h)") # Table 2 CLD/F = 2.11 (SE 2.18)
     ltlag <- log(0.45); label("Absorption lag time (h)") # Table 2 tlag = 0.45 (SE 0.010)
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported") # Section 3.3 weighting 1/yhat^2; no residual estimate reported
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)") # Section 3.3 weighting 1/yhat^2; no residual estimate reported
   })
 
   model({

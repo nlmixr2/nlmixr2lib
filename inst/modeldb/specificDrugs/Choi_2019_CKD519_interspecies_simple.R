@@ -98,7 +98,7 @@ Choi_2019_CKD519_interspecies_simple <- function() {
     etalra ~ 0.073441 # Table 5 Simple Allometry: omega alpha = 27.1%
     etalgam1 ~ 0.431649 # Table 5 Simple Allometry: omega beta = 65.7%
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported in the paper
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported in the paper
   })
 
   model({

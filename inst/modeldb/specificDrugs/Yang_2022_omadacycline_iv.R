@@ -117,7 +117,7 @@ Yang_2022_omadacycline_iv <- function() {
     lvp2_lowdose <- fixed(log(115)); label("Deep peripheral volume V3, 50 mg group (L)") # Table 2 IV 50 mg: V3 = 115 (29.2) L
     lvp2_highdose <- fixed(log(118)); label("Deep peripheral volume V3, 150 mg group (L)") # Table 2 IV 150 mg: V3 = 118 (31.7) L
 
-    propSd <- fixed(0); label("Proportional residual error on plasma omadacycline (fraction; not reported)") # Not reported; fixed to 0
+    propSd <- fixed(0); label("Proportional residual error on plasma omadacycline; not reported (fraction)") # Not reported; fixed to 0
   })
 
   model({

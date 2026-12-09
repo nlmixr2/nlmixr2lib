@@ -59,7 +59,7 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     lbeta <- log(0.004866)
     label("Slow (memory) contraction rate constant, beta (1/day)") # Table S3 'beta' = 0.004866 1/day
     lcmax <- log(60330)
-    label("Maximal peripheral transgene level, Cmax (copies/ug genomic DNA)") # Table S3 'C max' = 60330 Copies/ug
+    label("Maximal peripheral transgene level, Cmax, per ug of genomic DNA (copies/ug)") # Table S3 'C max' = 60330 Copies/ug
     ltmax <- log(8.354)
     label("Time of maximal expansion, Tmax (day)") # Table S3 'T max' = 8.354 Days
     e_tocilizumab_rho <- 0.9663
@@ -80,7 +80,7 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     propSd <- 0.4693
     label("Proportional residual error (fraction)") # Table S3 'sigma proportional' = 46.93
     addSd <- 0.332
-    label("Additive residual error (copies/ug genomic DNA)") # Table S3 'sigma additive' = 0.332
+    label("Additive residual error, per ug of genomic DNA (copies/ug)") # Table S3 'sigma additive' = 0.332
   })
 
   model({

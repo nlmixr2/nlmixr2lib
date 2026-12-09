@@ -86,7 +86,7 @@ Martson_2022_ganciclovir <- function() {
     lcl_nonren <- log(1.349)
     label("Clearance intercept CL0 at eGFR 0 (L/h)") # Table 3 CL0 mean 1.349 (median 0.786, SD 1.906)
     e_crcl_cl_renal <- 0.060
-    label("Clearance slope CL1 per unit eGFR (L/h per mL/min/1.73 m^2)") # Table 3 CL1 mean 0.060 (median 0.066, SD 0.029)
+    label("Clearance slope CL1 per unit eGFR (L/h/(mL/min/1.73 m^2))") # Table 3 CL1 mean 0.060 (median 0.066, SD 0.029)
     lk12 <- log(6.461)
     label("Central-to-peripheral rate constant KCP (1/h)") # Table 3 KCP mean 6.461 (median 7.003, SD 4.811)
     lk21 <- log(7.003)
@@ -125,11 +125,11 @@ Martson_2022_ganciclovir <- function() {
     # gamma/lambda terms of the fits are not reported, so both outputs carry
     # zero residual error.
     propSd <- fixed(0)
-    label("Proportional residual SD of ganciclovir concentration (fraction; not reported in the source)")
+    label("Proportional residual SD of ganciclovir concentration; not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD of ganciclovir concentration (mg/L; not reported in the source)")
+    label("Additive residual SD of ganciclovir concentration; not reported in the source (mg/L)")
     addSd_log10_viral_load <- fixed(0)
-    label("Additive residual SD of the log10 viral load (log10 copies/mL; not reported in the source)")
+    label("Additive residual SD of the log10 viral load; not reported in the source (log10 copies/mL)")
   })
 
   model({

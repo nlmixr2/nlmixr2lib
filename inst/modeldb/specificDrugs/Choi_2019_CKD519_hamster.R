@@ -65,7 +65,7 @@ Choi_2019_CKD519_hamster <- function() {
     lfdepot_max <- log(0.129); label("Maximum oral bioavailability Fmax (fraction)") # Table 3 hamster: Fmax = 0.129 (RSE 11.3%)
     ld50_fdepot <- log(12.8); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 3 hamster: F50 = 12.8 (RSE 16.7%)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported for the per-species fits
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported for the per-species fits
   })
 
   model({

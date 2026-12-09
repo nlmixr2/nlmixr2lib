@@ -516,7 +516,7 @@ Hu_2022_mAb_pbpk <- function() {
     # simulations (Methods, Model-based prediction of antibody PK).
     rse_spino <- fixed(0.148); label("Residual standard error of the Spino regression (unitless)") # Figure 4a caption: residual standard error = 0.148
     rse_sdiffconv <- fixed(0.197); label("Residual standard error of the Sdiff-conv regression (unitless)") # Figure 4b caption: residual standard error = 0.197
-    n_mab_reg <- fixed(22); label("Number of antibodies in the regressions") # Table 1, 22 mAbs
+    n_mab_reg <- fixed(22); label("Number of antibodies in the regressions (unitless)") # Table 1, 22 mAbs
     heprt_mean <- fixed(0.6582); label("Mean Hep_RT of the 22 regression antibodies (unitless)") # computed from the 22 Table 1 Hep_RT values (mean 0.65818)
     heprt_sxx <- fixed(0.5475); label("Sum of squared Hep_RT deviations of the 22 regression antibodies (unitless)") # computed from the 22 Table 1 Hep_RT values (0.54753); reproduces the Results Spino SDs 0.16/0.18/0.15/0.15
 

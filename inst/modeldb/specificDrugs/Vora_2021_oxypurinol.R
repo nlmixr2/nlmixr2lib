@@ -96,7 +96,7 @@ Vora_2021_oxypurinol <- function() {
     lec50 <- log(2590); label("Oxypurinol concentration at half-maximal effect C50 (ng/mL)") # Table 3 C50 2590 ng/mL
     e_abcg2_het_e0 <- 0.354; label("Fractional increase in baseline serum uric acid for ABCG2 rs2231142 CA (unitless)") # Table 3 theta genotype (CA) 0.354
     e_abcg2_hom_e0 <- 0.244; label("Fractional increase in baseline serum uric acid for ABCG2 rs2231142 AA (unitless)") # Table 3 theta genotype (AA) 0.244
-    e_creat_e0 <- 0.488; label("Linear effect of serum creatinine on baseline serum uric acid (per mg/dL)") # Table 3 theta SCR 0.488
+    e_creat_e0 <- 0.488; label("Linear effect of serum creatinine on baseline serum uric acid (1/(mg/dL))") # Table 3 theta SCR 0.488
 
     # IIV. CV = sqrt(omega) per Methods, so omega = CV^2.
     etalka ~ fixed(0.304355) # Code S2 $OMEGA ETA3 0.304355 FIX; Table 3 BSV Kfm 55.2%

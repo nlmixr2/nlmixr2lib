@@ -126,7 +126,7 @@ Albitar_2021_clozapine <- function() {
 
     # The source likelihood is the RTTE event density (Y = SUR or SUR*HAZNOW,
     # $ESTIMATION LIKE), so there is no observation-error model to translate.
-    addSd <- 0.001; label("Placeholder additive residual error on the survivor-function output `sur` (unitless); not from the source")
+    addSd <- 0.001; label("Placeholder additive residual error on the survivor-function output `sur`; not from the source (unitless)")
   })
 
   model({

@@ -72,7 +72,7 @@ Srivastava_2021_cefazolin_static <- function() {
     label("Hill coefficient H (unitless)") # Digitised by the maintainers from the 'Cefazolin alone' curve in Figure 1 (H not printed)
 
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported)") # Figure 1 reports r^2 only; no residual SD or standard errors
+    label("Additive residual SD on log10 CFU/mL; not reported (log10 CFU/mL)") # Figure 1 reports r^2 only; no residual SD or standard errors
   })
 
   model({

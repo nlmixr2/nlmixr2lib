@@ -29,8 +29,8 @@ Faelens_2022_tacrolimus_covariates <- function() {
 
   covariateData <- list(
     HCT = list(
-      description = "Hematocrit",
-      units = "% (volume fraction times 100)",
+      description = "Hematocrit, as a volume fraction times 100",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

@@ -113,7 +113,7 @@ Gilliot_2022_tranexamicAcid <- function() {
 
     # Covariate effects -- Table 3 model C and Table 4.
     e_crcl_cl <- 0.0039
-    label("Exponential coefficient of CRCL on CL, log(CL) += e_crcl_cl * CRCL (per mL/min)") # Table 4, 'betaCL' = 0.0039 (RSE 11.8%)
+    label("Exponential coefficient of CRCL on CL, log(CL) += e_crcl_cl * CRCL (1/(mL/min))") # Table 4, 'betaCL' = 0.0039 (RSE 11.8%)
     e_wt_vc <- 1.41
     label("Power exponent of pre-pregnancy body weight (WT/70) on V1 (unitless)") # Table 4, 'betaV1' = 1.41 (RSE 25.8%)
 

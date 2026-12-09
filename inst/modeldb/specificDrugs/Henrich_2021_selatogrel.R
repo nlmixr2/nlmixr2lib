@@ -513,7 +513,7 @@ Henrich_2021_selatogrel <- function() {
     propSd <- 0.140
     label("Proportional residual error, selatogrel concentration (fraction)") # Table 2, b1 = 0.140
     addSd_PRU <- 3.65
-    label("Additive residual error, PRU (PRU)") # Table 2, a2 = 3.65
+    label("Additive residual error; PRU (unitless)") # Table 2, a2 = 3.65
     propSd_PRU <- 0.170
     label("Proportional residual error, PRU (fraction)") # Table 2, b2 = 0.170
   })

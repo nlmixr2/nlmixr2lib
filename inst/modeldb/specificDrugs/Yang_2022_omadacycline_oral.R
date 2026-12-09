@@ -136,15 +136,15 @@ Yang_2022_omadacycline_oral <- function() {
     lka_fast_lowdose <- fixed(log(1.95)); label("Absorption rate constant ka2 of the second (fast, lagged) compartment, 150 mg group (1/h)") # Table 2 oral 150 mg: ka2 = 1.95 (117.8) 1/h
     lka_fast_highdose <- fixed(log(2.29)); label("Absorption rate constant ka2 of the second (fast, lagged) compartment, 450 mg group (1/h)") # Table 2 oral 450 mg: ka2 = 2.29 (123.8) 1/h
 
-    logitfrel <- fixed(log(0.786 / (1 - 0.786))); label("Logit of the dose fraction P1 in the first (slow) absorption compartment, 300 mg group") # Table 2 oral 300 mg: P1 = 0.786 (10.8)
-    logitfrel_lowdose <- fixed(log(0.581 / (1 - 0.581))); label("Logit of the dose fraction P1 in the first (slow) absorption compartment, 150 mg group") # Table 2 oral 150 mg: P1 = 0.581 (35.8)
-    logitfrel_highdose <- fixed(log(0.657 / (1 - 0.657))); label("Logit of the dose fraction P1 in the first (slow) absorption compartment, 450 mg group") # Table 2 oral 450 mg: P1 = 0.657 (32.5)
+    logitfrel <- fixed(log(0.786 / (1 - 0.786))); label("Logit of the dose fraction P1 in the first (slow) absorption compartment, 300 mg group (unitless)") # Table 2 oral 300 mg: P1 = 0.786 (10.8)
+    logitfrel_lowdose <- fixed(log(0.581 / (1 - 0.581))); label("Logit of the dose fraction P1 in the first (slow) absorption compartment, 150 mg group (unitless)") # Table 2 oral 150 mg: P1 = 0.581 (35.8)
+    logitfrel_highdose <- fixed(log(0.657 / (1 - 0.657))); label("Logit of the dose fraction P1 in the first (slow) absorption compartment, 450 mg group (unitless)") # Table 2 oral 450 mg: P1 = 0.657 (32.5)
 
     ltlag2 <- fixed(log(1.85)); label("Lag time Tlag of the second (fast) absorption compartment, 300 mg group (h)") # Table 2 oral 300 mg: Tlag = 1.85 (15.7) h
     ltlag2_lowdose <- fixed(log(0.678)); label("Lag time Tlag of the second (fast) absorption compartment, 150 mg group (h)") # Table 2 oral 150 mg: Tlag = 0.678 (54.2) h
     ltlag2_highdose <- fixed(log(2.19)); label("Lag time Tlag of the second (fast) absorption compartment, 450 mg group (h)") # Table 2 oral 450 mg: Tlag = 2.19 (14.6) h
 
-    propSd <- fixed(0); label("Proportional residual error on plasma omadacycline (fraction; not reported)") # Not reported; fixed to 0
+    propSd <- fixed(0); label("Proportional residual error on plasma omadacycline; not reported (fraction)") # Not reported; fixed to 0
   })
 
   model({

@@ -63,7 +63,7 @@ Schulz_2022_voriconazole_rcyp2c19 <- function() {
     label("Michaelis constant of voriconazole N-oxidation by recombinant CYP2C19 (uM)") # Table 1, rhCYP2C19: KM = 1.31 (0.862-1.75) uM
 
     vmax_rcyp2c19 <- 1.64
-    label("Maximum velocity of voriconazole N-oxide formation by recombinant CYP2C19 (pmol/min/pmol CYP)") # Table 1, rhCYP2C19: Vmax = 1.64 (1.50-1.77) pmol/min/pmol
+    label("Maximum velocity of voriconazole N-oxide formation by recombinant CYP2C19, per pmol CYP (pmol/min/pmol)") # Table 1, rhCYP2C19: Vmax = 1.64 (1.50-1.77) pmol/min/pmol
 
     # Marker reaction S-mephenytoin 4-hydroxylation, estimated in a separate
     # fit and used here only as fixed inputs to the ISEF (Equations 3-4).
@@ -71,19 +71,19 @@ Schulz_2022_voriconazole_rcyp2c19 <- function() {
     label("Km of S-mephenytoin 4-hydroxylation in pooled HLM (uM)") # Table S3, CYP2C19 HLM: KM = 53.0 uM
 
     vmax_mr_hlm <- fixed(44.7)
-    label("Vmax of S-mephenytoin 4-hydroxylation in pooled HLM (pmol/min/mg protein)") # Table S3, CYP2C19 HLM: Vmax = 44.7 pmol/min/mg
+    label("Vmax of S-mephenytoin 4-hydroxylation in pooled HLM; per mg protein (pmol/min/mg)") # Table S3, CYP2C19 HLM: Vmax = 44.7 pmol/min/mg
 
     km_mr_rcyp <- fixed(22.1)
     label("Km of S-mephenytoin 4-hydroxylation by recombinant CYP2C19 (uM)") # Table S3, rhCYP2C19: KM = 22.1 uM
 
     vmax_mr_rcyp <- fixed(7.10)
-    label("Vmax of S-mephenytoin 4-hydroxylation by recombinant CYP2C19 (pmol/min/pmol CYP)") # Table S3, rhCYP2C19: Vmax = 7.10 pmol/min/pmol
+    label("Vmax of S-mephenytoin 4-hydroxylation by recombinant CYP2C19, per pmol CYP (pmol/min/pmol)") # Table S3, rhCYP2C19: Vmax = 7.10 pmol/min/pmol
 
     abund_cyp2c19 <- fixed(11)
-    label("CYP2C19 abundance in human liver microsomes (pmol/mg protein)") # Table S1: CYP2C19 = 11 pmol/mg
+    label("CYP2C19 abundance in human liver microsomes; per mg protein (pmol/mg)") # Table S1: CYP2C19 = 11 pmol/mg
 
     addSd <- fixed(0)
-    label("Additive residual SD of the N-oxide formation velocity, zero because the source reports none (pmol/min/pmol CYP)")
+    label("Additive residual SD of the N-oxide formation velocity, zero because the source reports none, per pmol CYP (pmol/min/pmol)")
   })
 
   model({

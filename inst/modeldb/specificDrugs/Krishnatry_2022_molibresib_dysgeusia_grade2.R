@@ -47,14 +47,14 @@ Krishnatry_2022_molibresib_dysgeusia_grade2 <- function() {
     # Table S3 prints 'Intercept' and 'Slope' on the logit scale of a
     # binomial GLM; the intercept is the logit at zero exposure.
     logit_ref <- -1.340
-    label("Logit of the Grade 2+ dysgeusia probability at zero exposure (unitless logit)") # Table S3 'Dysgeusia' block, row 'GSK3529246 Cmax', Intercept -1.340 (Loglik -58.1, OFV 116.1)
+    label("Logit of the Grade 2+ dysgeusia probability at zero exposure (unitless)") # Table S3 'Dysgeusia' block, row 'GSK3529246 Cmax', Intercept -1.340 (Loglik -58.1, OFV 116.1)
     e_conc_logit <- -0.00238
     label("Log-odds of Grade 2+ dysgeusia per ng/mL of GSK3529246 Cmax (mL/ng)") # Table S3 'Dysgeusia' block, row 'GSK3529246 Cmax', Slope -0.00238 (p = 0.073)
 
     # Bernoulli likelihood: the fixed additive residual below only gives
     # rxode2 an error model; it is not a published quantity.
     addSd_prob_dysgeusia_grade2 <- fixed(0.001)
-    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

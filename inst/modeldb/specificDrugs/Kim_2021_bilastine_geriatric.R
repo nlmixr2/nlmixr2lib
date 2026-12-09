@@ -54,7 +54,7 @@ Kim_2021_bilastine_geriatric <- function() {
     etalq ~ 0.08193 # Table 3 'CV (%) Q' = 29.22 -> log(1 + 0.2922^2)
     etalvp ~ 0.13600 # Table 3 'CV (%) Vp' = 38.17 -> log(1 + 0.3817^2)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in source)") # residual-error model and magnitude not reported
+    propSd <- fixed(0); label("Proportional residual error; not reported in source (fraction)") # residual-error model and magnitude not reported
   })
   model({
     ka <- exp(lka + etalka)

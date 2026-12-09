@@ -127,7 +127,7 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
 
     # Radiation dose per fraction (Gy): an experimental input, not a fitted
     # parameter. Override per scenario (e.g. to explore the TSE curve).
-    radDose <- fixed(2); label("Radiation dose per fraction (Gy) - experimental input") # Methods, Experimental data: 2 Gy per dose
+    radDose <- fixed(2); label("Radiation dose per fraction; experimental input (Gy)") # Methods, Experimental data: 2 Gy per dose
 
     # --- Between-subject variability ---
     # Tables 1-2 report BSV% = sqrt(omega^2) x 100 (table footnote a), so the

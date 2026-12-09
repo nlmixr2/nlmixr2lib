@@ -95,7 +95,7 @@ Gibiansky_2021_ocrelizumab <- function() {
     e_wt_vp <- 0.853; label("Power exponent of (WT/75) on V2 (unitless)") # Table 3 theta10 V2,WT = 0.853
     e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q (unitless)") # Table 3 theta11 Q,WT = 0.75 fix
     e_wt_cl_exp_component <- 0.981; label("Power exponent of (WT/75) on the time-dependent clearance CL_T0 (unitless)") # Table 3 theta12 CLT0,WT = 0.981
-    e_sex_vc <- 1.12; label("Multiplicative factor on V1 for males vs females (ratio)") # Table 3 theta13 V1,Male = 1.12
+    e_sex_vc <- 1.12; label("Multiplicative factor on V1 for males vs females (unitless)") # Table 3 theta13 V1,Male = 1.12
     e_blbcell_cl_exp_inf <- 0.0403; label("Coefficient of (BLBCELL/225 - 1) on CL_inf (unitless)") # Table 3 theta14 'VLinf,BCD19' = 0.0403 (form from Table 4)
 
     # Inter-individual variability (Table 3; omega^2, log-normal). No IIV on V2

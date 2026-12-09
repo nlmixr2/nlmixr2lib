@@ -210,7 +210,7 @@ Kane_2021_fosfomycin <- function() {
 
     # Postmenstrual-age renal maturation (Rhodin 2009), fixed
     tmat50 <- fixed(47.7)
-    label("Postmenstrual age at 50% of mature renal function (weeks)")
+    label("Postmenstrual age at 50% of mature renal function (week)")
     # Methods Eq. 3; control stream MAT = PMA**3.4 / (47.7**3.4 + PMA**3.4)
 
     hill_mat <- fixed(3.4)

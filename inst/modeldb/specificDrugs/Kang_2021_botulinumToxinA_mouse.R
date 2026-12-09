@@ -81,11 +81,11 @@ Kang_2021_botulinumToxinA_mouse <- function() {
     # Kang 2021 Table 3, 'BoNT/A1 treated group' rows.
     lkel <- log(0.0292); label("First-order loss rate of the virtual K-PD compartment KDE (1/h)") # Table 3 treated: KDE = 0.0292 h-1 (RSE 37.3%)
     ltumorExpGrowth <- fixed(log(0.013)); label("Exponential tumor growth rate L0 (1/h)") # Table 3 treated: L0 = 0.013 h-1 FIX (vehicle-group estimate)
-    ltumorLinGrowth <- fixed(log(16.7)); label("Linear tumor growth rate L1 (mm^3/h; Table 3 prints the unit as h-1)") # Table 3 treated: L1 = 16.7 FIX (vehicle-group estimate)
+    ltumorLinGrowth <- fixed(log(16.7)); label("Linear tumor growth rate L1; Table 3 prints the unit as h-1 (mm^3/h)") # Table 3 treated: L1 = 16.7 FIX (vehicle-group estimate)
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # not printed in Kang 2021; Simeoni 2004 fixes psi = 20
-    lkin <- log(0.0631); label("Zero-order tumor-volume input W0 (mm^3/h; Table 3 prints the unit as mm3)") # Table 3 treated: WO = 0.0631 mm3 (RSE 4.3%); additive term of Eq. 7
+    lkin <- log(0.0631); label("Zero-order tumor-volume input W0; Table 3 prints the unit as mm3 (mm^3/h)") # Table 3 treated: WO = 0.0631 mm3 (RSE 4.3%); additive term of Eq. 7
     lkkill <- log(0.0427); label("Tumor kill rate constant at a kill coefficient of 1 KCD (1/h)") # Table 3 treated: KCD = 0.0427 h-1 (RSE 45.7%)
-    lemax <- log(0.164); label("Maximum kill coefficient Emax (unitless; Table 3 prints the unit as mol)") # Table 3 treated: EMAX = 0.164 (RSE 35.1%)
+    lemax <- log(0.164); label("Maximum kill coefficient Emax; Table 3 prints the unit as mol (unitless)") # Table 3 treated: EMAX = 0.164 (RSE 35.1%)
     ledk50 <- log(0.00116); label("Virtual infusion rate giving half the maximum kill coefficient EDK50 (U/h)") # Table 3 treated: EDK50 = 0.00116 Unit/h (RSE 93.1%)
 
     # IIV: Table 3 reports CV%; variance = log(1 + CV^2).

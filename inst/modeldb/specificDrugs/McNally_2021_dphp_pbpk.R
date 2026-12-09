@@ -207,7 +207,7 @@ McNally_2021_dphp_pbpk <- function() {
     CAE <- fixed(0.75)
     label("Cardiac allometric exponent (unitless)") # MCSim CAE
     QCC <- fixed(11.22)
-    label("Cardiac allometric constant (L/h/kg^CAE)") # MCSim QCC
+    label("Cardiac allometric constant; L/h/kg^CAE (not stated)") # MCSim QCC
     VT <- fixed(0.95)
     label("Proportion of vascularised tissue (unitless)") # MCSim VT
 
@@ -288,9 +288,9 @@ McNally_2021_dphp_pbpk <- function() {
     # Microsomal metabolism inputs (MCSim code; half-lives Table 4 calibrated)
     # =====================================================================
     MPY <- fixed(34)
-    label("Hepatic microsomal protein yield (mg/g liver)") # Table 3 / MCSim MPY
+    label("Hepatic microsomal protein yield; per g liver (mg/g)") # Table 3 / MCSim MPY
     MPYgu <- fixed(3.9)
-    label("Gut microsomal protein yield (mg/g gut)") # Table 3 / MCSim MPYgu
+    label("Gut microsomal protein yield, per gram of gut (mg/g)") # Table 3 / MCSim MPYgu
     Incub_vol <- fixed(1)
     label("In vitro incubation volume (mL)") # MCSim Incub_vol
     Microsome_prot <- fixed(0.5)
@@ -353,9 +353,9 @@ McNally_2021_dphp_pbpk <- function() {
     # Structural switches and the enterohepatic bile-transit delay
     # =====================================================================
     Gutswitch <- fixed(1)
-    label("Gut cmt1 -> cmt2 transfer switch (1 = on)") # MCSim Gutswitch (final model = 1)
+    label("Gut cmt1 -> cmt2 transfer switch; 1 = on (unitless)") # MCSim Gutswitch (final model = 1)
     Lymphswitch <- fixed(1)
-    label("Lymph-to-blood and gut-to-bowel switch (1 = on)") # MCSim Lymphswitch (final model = 1)
+    label("Lymph-to-blood and gut-to-bowel switch; 1 = on (unitless)") # MCSim Lymphswitch (final model = 1)
     tau <- fixed(8)
     label("Enterohepatic bile-transit delay, liver to gut (h)") # MCSim Dynamics tau = 8
 

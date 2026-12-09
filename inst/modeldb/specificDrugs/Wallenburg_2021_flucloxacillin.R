@@ -132,7 +132,7 @@ Wallenburg_2021_flucloxacillin <- function() {
     # of 0.75 and 1, respectively').
     # ------------------------------------------------------------------
     lcl_nonren <- log(16.7); label("Non-renal unbound clearance at CRCL = 0 (L/h)") # Table 2 final model 'theta CLnon-renal' = 16.7 L/h (11.7-23.5); Equation 4
-    e_crcl_cl <- 0.32; label("Linear slope of unbound CL on 24-h urine CRCL (L/h per mL/min)") # Table 2 final model 'theta CLrenal' = 0.32 L/h/mL/min (0.20-0.46); Equation 4
+    e_crcl_cl <- 0.32; label("Linear slope of unbound CL on 24-h urine CRCL (L/h/(mL/min))") # Table 2 final model 'theta CLrenal' = 0.32 L/h/mL/min (0.20-0.46); Equation 4
     lvc <- log(64.3); label("Unbound central volume of distribution V1 (L)") # Table 2 final model V1 = 64.3 L (47.8-92.9)
     lq <- log(29.7); label("Unbound intercompartmental clearance Q (L/h)") # Table 2 final model Q = 29.7 L/h (21.2-40.2)
     lvp <- log(33.2); label("Unbound peripheral volume of distribution V2 (L)") # Table 2 final model V2 = 33.2 L (25.1-44.7)
@@ -148,7 +148,7 @@ Wallenburg_2021_flucloxacillin <- function() {
     # ------------------------------------------------------------------
     lkd_pb <- log(20.3); label("Equilibrium dissociation constant Kd (mg/L)") # Table 2 final model Kd = 20.3 mg/L (15.1-28.3)
     lbmax_pb <- log(72.8); label("Intercept of the maximum binding capacity Bmax at ALB = 0 (mg/L)") # Table 2 final model 'theta Bmax' = 72.8 mg/L (38.1-114); Equation 3
-    e_alb_bmax_pb <- 3.47; label("Linear slope of Bmax on serum albumin (mg/L per g/L)") # Table 2 final model 'theta albumin' = 3.47 (1.30-5.83); Equation 3
+    e_alb_bmax_pb <- 3.47; label("Linear slope of Bmax on serum albumin (mg/L/(g/L))") # Table 2 final model 'theta albumin' = 3.47 (1.30-5.83); Equation 3
 
     # ------------------------------------------------------------------
     # Inter-individual and inter-occasion variability (Table 2 final

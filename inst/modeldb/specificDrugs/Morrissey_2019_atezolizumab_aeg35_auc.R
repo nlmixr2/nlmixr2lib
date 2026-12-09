@@ -102,14 +102,14 @@ Morrissey_2019_atezolizumab_aeg35_auc <- function() {
     # The intercept is the logit at zero exposure, outside the observed
     # range; only differences across the plotted range are supported.
     # ==================================================================
-    logit_ref <- -1.646; label("Logit of the probability of an adverse event of NCI CTCAE v4 grade 3 to 5 at AUC_ATEZO = 0 (unitless logit)")  # digitised from Figure 3a (see comment block above)
-    e_auc_atezo_logit <- 0.02419; label("Log-odds of an adverse event of NCI CTCAE v4 grade 3 to 5 per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless logit)")  # digitised from Figure 3a; printed Wald P = 0.752 (not significant)
+    logit_ref <- -1.646; label("Logit of the probability of an adverse event of NCI CTCAE v4 grade 3 to 5 at AUC_ATEZO = 0 (unitless)")  # digitised from Figure 3a (see comment block above)
+    e_auc_atezo_logit <- 0.02419; label("Log-odds of an adverse event of NCI CTCAE v4 grade 3 to 5 per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless)")  # digitised from Figure 3a; printed Wald P = 0.752 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
     # term exists only because rxode2 requires an observation declaration;
     # see the vignette Assumptions and deviations.
-    addSd_prob_aeg35 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_aeg35 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -102,7 +102,7 @@ Deferm_2021_mannitol <- function() {
     e_wt_birth_vc <- fixed(1); label("Allometric exponent of birth weight on V (unitless)") # Table 3: Birthweight on V = 1 Fixed
 
     # GFR maturation by gestational age (Equation 3), fixed to Rhodin 2009.
-    tmat50 <- fixed(47.7); label("Gestational age at 50 percent GFR maturation (weeks)") # Table 3: TM50 = 47.7 weeks Fixed (footnote c, Rhodin 2009)
+    tmat50 <- fixed(47.7); label("Gestational age at 50 percent GFR maturation (week)") # Table 3: TM50 = 47.7 weeks Fixed (footnote c, Rhodin 2009)
     hill_mat <- fixed(3.4); label("Hill coefficient of GFR maturation (unitless)") # Table 3: Hill coefficient = 3.40 Fixed (footnote c, Rhodin 2009)
 
     e_therapeutic_hypothermia_cl <- 0.399; label("Multiplicative CL factor in neonates treated with therapeutic hypothermia (unitless)") # Table 3: theta TH = 0.399 (39% RSE)

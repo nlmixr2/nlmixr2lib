@@ -153,7 +153,7 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     gain_fb3 <- fixed(0.9998408); label("Gain of cMYC (FB3) feedback on RTK1 G13 (unitless)") # Table S1 G13 set 2
     gain_fb4 <- fixed(0.997453462); label("Gain of AKT-to-cRAF (FB4) feedback on RAF G4 (unitless)") # Table S1 G4 set 2
     hill_raf <- fixed(1.826301804); label("Hill coefficient RAS to RAF k2 (unitless)") # Table S1 k2 set 2
-    ec50_raf <- fixed(0.999059865); label("RAS-to-RAF half-maximal signal tau2 (fraction of RASmut_ss)") # Table S1 tau2 set 2
+    ec50_raf <- fixed(0.999059865); label("RAS-to-RAF half-maximal signal tau2; fraction of RASmut_ss (fraction)") # Table S1 tau2 set 2
     hill_mek <- fixed(1.397637707); label("Hill coefficient RAF to MEK k3 (unitless)") # Table S1 k3 set 2
     ec50_mek <- fixed(0.844018329); label("RAF-to-MEK half-maximal signal tau3 (unitless)") # Table S1 tau3 set 2
     hill_erk <- fixed(0.740402981); label("Hill coefficient MEK to ERK k4 (unitless)") # Table S1 k4 set 2
@@ -162,7 +162,7 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     ec50_s6 <- fixed(0.80313913); label("ERK+AKT-to-S6 half-maximal signal tau6 (unitless)") # Table S1 tau6 set 2
     w_erk_s6 <- fixed(0.976298999); label("Weight of ERK versus AKT input to S6 wOR (fraction)") # Table S1 wOR set 2
     hill_pi3k <- fixed(1); label("Hill coefficient RAS to PI3K k7 (unitless)") # Table S1 k7 = 1 (published)
-    ec50_pi3k <- fixed(0.25); label("RAS-to-PI3K half-maximal signal tau7 (fraction of RASmut_ss)") # Table S1 tau7 = 0.25 (published)
+    ec50_pi3k <- fixed(0.25); label("RAS-to-PI3K half-maximal signal tau7; fraction of RASmut_ss (fraction)") # Table S1 tau7 = 0.25 (published)
     w_ras_pi3k <- fixed(1); label("Weight of RAS input to PI3K wRAS (unitless)") # Table S1 wRAS = 1 (published)
     hill_akt <- fixed(1); label("Hill coefficient PI3K to AKT k8 (unitless)") # Table S1 k8 = 1 (published)
     ec50_akt <- fixed(0.25); label("PI3K-to-AKT half-maximal signal tau8 (unitless)") # Table S1 tau8 = 0.25 (published)
@@ -187,12 +187,12 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     ec50_growth <- fixed(1e-04); label("Half-maximal delayed S6 signal for growth taug (unitless)") # Table S1 taug set 2
     lp <- fixed(log(0.08532908907)); label("Maximal tumor proliferation rate constant umax (1/day)") # Supplement VPOP.mat phiVPOP row 1 umax (0.1 x the mouse estimate, log-normally randomised)
     lkdeath <- fixed(log(0.02436966663)); label("Tumor death rate constant dmax (1/day)") # Supplement VPOP.mat phiVPOP row 1 dmax (0.2 x the mouse estimate, log-normally randomised)
-    tsmax <- fixed(40); label("Maximum relative tumor volume Vmax (fold)") # Table S1 Vmax set 2
+    tsmax <- fixed(40); label("Maximum relative tumor volume Vmax (unitless)") # Table S1 Vmax set 2
 
     # Deterministic QSP model: no residual error was estimated.
-    propSd <- fixed(0); label("Proportional residual error on plasma ASP2453 Cc (fraction; not estimated)")
-    propSd_Ctumor <- fixed(0); label("Proportional residual error on tumor ASP2453 Ctumor (fraction; not estimated)")
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on relative tumor volume (fraction; not estimated)")
+    propSd <- fixed(0); label("Proportional residual error on plasma ASP2453 Cc; not estimated (fraction)")
+    propSd_Ctumor <- fixed(0); label("Proportional residual error on tumor ASP2453 Ctumor; not estimated (fraction)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on relative tumor volume; not estimated (fraction)")
   })
   model({
     # PK (Sayama 2021 PK equations; reactions PK1a-PK4 of the SimBiology code)

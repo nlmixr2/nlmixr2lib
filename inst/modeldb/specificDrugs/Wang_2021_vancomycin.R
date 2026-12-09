@@ -193,7 +193,7 @@ Wang_2021_vancomycin <- function() {
     e_alb_cl <- 5.52
     label("Exponent on (29/ALB) for the patient arm of CL (unitless)") # Wang 2021 Table 2: alpha, ALB effect on CL = 5.52 (RSE 20%); Eq. 1 (29/ALB)^alpha
     e_effl_cl_crrt <- 0.0377
-    label("Slope of the hemofiltration arm of CL on the weight-normalized ultrafiltration rate (L/h per mL/kg/h)") # Wang 2021 Table 2: beta, UFR effect on CL = 0.0377 (RSE 14%); Eq. 1 + UFR x beta
+    label("Slope of the hemofiltration arm of CL on the weight-normalized ultrafiltration rate (L/h/(mL/kg/h))") # Wang 2021 Table 2: beta, UFR effect on CL = 0.0377 (RSE 14%); Eq. 1 + UFR x beta
 
     # Inter-individual variability. Table 2 footnote: for variability terms the
     # RSE refers to the variance estimate, so the values are omega^2 / sigma^2.

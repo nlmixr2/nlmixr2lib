@@ -57,10 +57,10 @@ Schulz_2022_voriconazole_him <- function() {
     label("Michaelis constant of voriconazole N-oxidation in pooled human intestine microsomes (uM)") # Table 1, HIM: KM = 2.53 (2.15-2.92) uM
 
     vmax_him <- 3.85
-    label("Maximum velocity of voriconazole N-oxide formation in pooled human intestine microsomes (pmol/min/mg protein)") # Table 1, HIM: Vmax = 3.85 (3.70-4.00) pmol/min/mg
+    label("Maximum velocity of voriconazole N-oxide formation in pooled human intestine microsomes; per mg protein (pmol/min/mg)") # Table 1, HIM: Vmax = 3.85 (3.70-4.00) pmol/min/mg
 
     addSd <- fixed(0)
-    label("Additive residual SD of the N-oxide formation velocity, zero because the source reports none (pmol/min/mg protein)")
+    label("Additive residual SD of the N-oxide formation velocity, zero because the source reports none; per mg protein (pmol/min/mg)")
   })
 
   model({

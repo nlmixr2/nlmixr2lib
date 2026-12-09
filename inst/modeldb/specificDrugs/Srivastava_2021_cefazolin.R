@@ -116,7 +116,7 @@ Srivastava_2021_cefazolin <- function() {
     # The Monte Carlo experiments simulate true concentrations; no residual
     # error was reported, so it is held at zero.
     propSd <- fixed(0)
-    label("Proportional residual SD (0; not reported)") # Srivastava 2021 reports no residual error for the Monte Carlo PK prior
+    label("Proportional residual SD; 0; not reported (fraction)") # Srivastava 2021 reports no residual error for the Monte Carlo PK prior
   })
 
   model({

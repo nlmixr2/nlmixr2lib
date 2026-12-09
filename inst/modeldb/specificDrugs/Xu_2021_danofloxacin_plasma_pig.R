@@ -76,7 +76,7 @@ Xu_2021_danofloxacin_plasma_pig <- function() {
     label("Peripheral-to-central distribution rate constant k21 (1/h)") # Table 1, Plasma, K21 = 0.13 +/- 0.10 1/h
 
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction); not reported for the per-animal fits") # Section 2.4.5 reports no error model
+    label("Proportional residual SD; not reported for the per-animal fits (fraction)") # Section 2.4.5 reports no error model
   })
 
   model({

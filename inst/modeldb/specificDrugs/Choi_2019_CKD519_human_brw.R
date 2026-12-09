@@ -85,7 +85,7 @@ Choi_2019_CKD519_human_brw <- function() {
     etalra ~ 0.0729 # Table 5 Brain Weight-Corrected: omega alpha = 27.0%
     etalgam1 ~ 0.0576 # Table 5 Brain Weight-Corrected: omega beta = 24.0%
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported in the paper
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported in the paper
   })
 
   model({

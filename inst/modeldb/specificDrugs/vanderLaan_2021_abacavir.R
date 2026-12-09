@@ -110,7 +110,7 @@ vanderLaan_2021_abacavir <- function() {
     lvp <- log(12.0); label("Apparent peripheral volume Vp/F at 15 kg (L)") # Table 2 Vp = 12.0 L
     lka <- log(1.77); label("First-order absorption rate constant ka (1/h)") # Table 2 ka = 1.77 1/h
     lmtt <- log(0.458); label("Absorption mean transit time MTT for tablets (h)") # Table 2 'MTT-tablet' = 0.458 h
-    lnn <- log(3.70); label("Number of absorption transit compartments NN (dimensionless)") # Table 2 NN = 3.70
+    lnn <- log(3.70); label("Number of absorption transit compartments NN (unitless)") # Table 2 NN = 3.70
     lfdepot <- fixed(log(1)); label("Relative bioavailability F, typical value (fraction)") # Table 2 F = 1 (fixed)
 
     # Formulation effect on MTT
@@ -121,7 +121,7 @@ vanderLaan_2021_abacavir <- function() {
     e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods 'Allometric scaling' (Anderson and Holford, 2008)
 
     # Maturation of CL on postmenstrual age (Eq. 1)
-    tmat50 <- 11.9; label("Postmenstrual age at 50% of mature CL (months)") # Table 2 PMAGE50 = 11.9 months from conception
+    tmat50 <- 11.9; label("Postmenstrual age at 50% of mature CL (month)") # Table 2 PMAGE50 = 11.9 months from conception
     hill_mat <- 3.94; label("Hill coefficient of the CL maturation function (unitless)") # Table 2 gamma = 3.94
 
     # Between-subject variability

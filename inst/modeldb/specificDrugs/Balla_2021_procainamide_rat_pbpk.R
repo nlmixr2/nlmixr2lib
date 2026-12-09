@@ -254,13 +254,13 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # + PP folds the active fold change ROCT into the active component only;
     # the kidney partition coefficient is then KpK = PK/PP * KpKpass.
     PP <- fixed(0.00000031)
-    label("Passive renal permeability per unit area, PSpas term (1/min/cm2)")
+    label("Passive renal permeability per unit area, PSpas term (1/min/cm^2)")
     PSin_pa <- fixed(0.0000009)
-    label("PA total renal permeability per unit area at Ract=1 (1/min/cm2)")
+    label("PA total renal permeability per unit area at Ract=1 (1/min/cm^2)")
     PSin_napa <- fixed(0.000000391)
-    label("NAPA total renal permeability per unit area at Ract=1 (1/min/cm2)")
+    label("NAPA total renal permeability per unit area at Ract=1 (1/min/cm^2)")
     SK <- fixed(397000)
-    label("Proximal-tubule-cell surface-area scaling SK (cm2)")
+    label("Proximal-tubule-cell surface-area scaling SK (cm^2)")
     KpKpass_pa <- fixed(3.91)
     label("PA passive kidney partition coefficient fup/fu,kidney (unitless)")
     KpKpass_napa <- fixed(11.7)
@@ -278,9 +278,9 @@ Balla_2021_procainamide_rat_pbpk <- function() {
 
     # ---- Residual error (not reported in Balla 2021; nominal) ----
     propSd <- 0.1
-    label("PA proportional residual SD (nominal; see vignette Errata)")
+    label("PA proportional residual SD; nominal; see vignette Errata (fraction)")
     propSd_napa <- 0.1
-    label("NAPA proportional residual SD (nominal; see vignette Errata)")
+    label("NAPA proportional residual SD; nominal; see vignette Errata (fraction)")
   })
 
   model({

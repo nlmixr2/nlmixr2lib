@@ -29,7 +29,7 @@ Egbelowo_2021_SQ109_rabbit <- function() {
     ),
     OCC = list(
       description = "Integer occasion index for between-occasion variability on oral bioavailability and on the absorption rate constant. 1-7 = the dose number of a once-daily regimen (one occasion per oral dose); 0 = no between-occasion contribution.",
-      units = "(integer)",
+      units = "(count)",
       type = "count",
       reference_category = NULL,
       notes = "Egbelowo 2021 reports BOV on F and Ka (Table 4) without defining an occasion. One occasion per dose is assumed, with seven slots covering the longest regimen in the study (7 daily doses). Records with OCC = 0, or IV-only subjects, carry no between-occasion variability.",

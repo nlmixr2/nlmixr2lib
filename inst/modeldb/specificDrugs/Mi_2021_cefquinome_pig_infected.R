@@ -127,9 +127,9 @@ Mi_2021_cefquinome_pig_infected <- function() {
     # Residual error -- not reported
     # =================================================================
     addSd <- fixed(0)
-    label("Additive residual SD on plasma cefquinome (ug/mL; not reported)") # Mi 2021 reports only mean +/- SD of per-animal estimates
+    label("Additive residual SD on plasma cefquinome; not reported (ug/mL)") # Mi 2021 reports only mean +/- SD of per-animal estimates
     addSd_log_cfu <- fixed(0)
-    label("Additive residual SD on ex vivo log10 CFU/mL (not reported)") # Mi 2021 Table 4 gives parameter SDs only, no residual error
+    label("Additive residual SD on ex vivo log10 CFU/mL; not reported (log10 CFU/mL)") # Mi 2021 Table 4 gives parameter SDs only, no residual error
   })
   model({
     cl <- exp(lcl)

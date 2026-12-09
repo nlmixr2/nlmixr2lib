@@ -85,14 +85,14 @@ Wu_2022_linezolid_myelosuppression <- function() {
     # i.e. logit(p) = -3.767 + 0.481 * Cmin. The stated 50% threshold,
     # 3.767 / 0.481 = 7.83 mg/L, reproduces the printed 7.8 mg/L.
     # No standard errors or confidence intervals are reported.
-    logit_ref <- -3.767; label("Logit of the myelosuppression probability at CTROUGH = 0 mg/L (unitless logit)") # Results, logistic equation: exp(3.767 - 0.481*Cmin) -> intercept -3.767
-    e_ctrough_logit <- 0.481; label("Log-odds of myelosuppression per 1 mg/L increase in steady-state trough (per mg/L)") # Results, logistic equation: slope 0.481 on Cmin
+    logit_ref <- -3.767; label("Logit of the myelosuppression probability at CTROUGH = 0 mg/L (unitless)") # Results, logistic equation: exp(3.767 - 0.481*Cmin) -> intercept -3.767
+    e_ctrough_logit <- 0.481; label("Log-odds of myelosuppression per 1 mg/L increase in steady-state trough (1/(mg/L))") # Results, logistic equation: slope 0.481 on Cmin
 
     # The source is a binomial logistic regression (SPSS); a Bernoulli
     # likelihood has no residual SD and no random effects. The fixed
     # additive residual below only gives rxode2 an error model to attach to
     # the typical-value probability; it is not a published quantity.
-    addSd_prob_myelosuppression <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_myelosuppression <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

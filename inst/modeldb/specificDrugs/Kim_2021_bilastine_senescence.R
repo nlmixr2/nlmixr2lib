@@ -83,7 +83,7 @@ Kim_2021_bilastine_senescence <- function() {
 
     etalka ~ fixed(0.05908) # Table 3 Senescence 'CV (%) Ka' = 24.67 -> log(1 + 0.2467^2); the individual geriatric-PopPK Ka values
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not applicable - deterministic prediction)") # the Senescence model is a prediction, not a fit; no residual error
+    propSd <- fixed(0); label("Proportional residual error; not applicable - deterministic prediction (fraction)") # the Senescence model is a prediction, not a fit; no residual error
   })
   model({
     # Table 2 Eq. 1: serum albumin (g/L) declines linearly with age

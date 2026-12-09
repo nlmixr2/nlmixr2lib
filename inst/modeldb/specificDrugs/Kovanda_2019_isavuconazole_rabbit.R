@@ -99,10 +99,10 @@ Kovanda_2019_isavuconazole_rabbit <- function() {
     # coefficients (and any gamma/lambda term) are not reported, and there is no
     # supplement. Both forms are carried for both outputs and fixed to zero
     # rather than invented.
-    propSd      <- fixed(0); label("Proportional residual SD on plasma Cc (fraction; 0 -- not reported in the source)")    # Kovanda 2019 Methods: assay-variance weighting, coefficients not reported
-    addSd       <- fixed(0); label("Additive residual SD on plasma Cc (mg/L; 0 -- not reported in the source)")            # Kovanda 2019 Methods: assay-variance weighting, coefficients not reported
-    propSd_Ccsf <- fixed(0); label("Proportional residual SD on CSF Ccsf (fraction; 0 -- not reported in the source)")     # Kovanda 2019 Methods: assay-variance weighting, coefficients not reported
-    addSd_Ccsf  <- fixed(0); label("Additive residual SD on CSF Ccsf (mg/L; 0 -- not reported in the source)")             # Kovanda 2019 Methods: assay-variance weighting, coefficients not reported
+    propSd      <- fixed(0); label("Proportional residual SD on plasma Cc; 0 -- not reported in the source (fraction)")    # Kovanda 2019 Methods: assay-variance weighting, coefficients not reported
+    addSd       <- fixed(0); label("Additive residual SD on plasma Cc; 0 -- not reported in the source (mg/L)")            # Kovanda 2019 Methods: assay-variance weighting, coefficients not reported
+    propSd_Ccsf <- fixed(0); label("Proportional residual SD on CSF Ccsf; 0 -- not reported in the source (fraction)")     # Kovanda 2019 Methods: assay-variance weighting, coefficients not reported
+    addSd_Ccsf  <- fixed(0); label("Additive residual SD on CSF Ccsf; 0 -- not reported in the source (mg/L)")             # Kovanda 2019 Methods: assay-variance weighting, coefficients not reported
   })
 
   model({

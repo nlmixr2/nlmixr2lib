@@ -64,7 +64,7 @@ Choi_2019_CKD519_monkey <- function() {
     lfdepot_max <- log(0.18); label("Maximum oral bioavailability Fmax (fraction)") # Table 3 monkey: Fmax = 0.18 (RSE 27.4%)
     ld50_fdepot <- log(12.3); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 3 monkey: F50 = 12.3 (RSE 35.4%)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported for the per-species fits
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported for the per-species fits
   })
 
   model({

@@ -88,9 +88,9 @@ Wang_2022_danofloxacin_chicken <- function() {
     # E is signed, so e0 and emax stay on the natural scale; EC50 and N
     # are strictly positive and carried as logs.
     e0 <- 1.85
-    label("Change in M. gallisepticum titre over 24 h ex vivo at zero exposure (log10 CCU/mL)") # Wang 2022 Table 3, 'Emax (LgCCU/mL)' = 1.85 (drug-free growth; see comment block)
+    label("Change in M. gallisepticum titre over 24 h ex vivo at zero exposure; log10 CCU/mL (not stated)") # Wang 2022 Table 3, 'Emax (LgCCU/mL)' = 1.85 (drug-free growth; see comment block)
     emax <- -6
-    label("Change in M. gallisepticum titre over 24 h ex vivo at saturating exposure (log10 CCU/mL)") # Wang 2022 Table 3, 'E0 (LgCCU/mL)' = -6 (maximal kill; Table 3 'Emax - E0' = 7.85)
+    label("Change in M. gallisepticum titre over 24 h ex vivo at saturating exposure; log10 CCU/mL (not stated)") # Wang 2022 Table 3, 'E0 (LgCCU/mL)' = -6 (maximal kill; Table 3 'Emax - E0' = 7.85)
     lec50 <- log(31.22)
     label("Log AUC24/MIC producing 50% of the maximal effect EC50 (h)") # Wang 2022 Table 3, 'EC50 (h)' = 31.22
     lhill <- log(2.67)
@@ -108,7 +108,7 @@ Wang_2022_danofloxacin_chicken <- function() {
     # =================================================================
     # Wang 2022 reports point estimates only (no SE, no residual SD).
     addSd <- fixed(0)
-    label("Additive residual SD on the change in log10 CCU/mL (not reported)") # Wang 2022 Table 3 prints no residual error
+    label("Additive residual SD on the change in log10 CCU/mL; not reported; log10 CCU/mL (not stated)") # Wang 2022 Table 3 prints no residual error
   })
 
   model({

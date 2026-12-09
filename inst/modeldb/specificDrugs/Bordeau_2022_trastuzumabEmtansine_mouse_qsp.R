@@ -602,21 +602,21 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     vle <- fixed(8.6e-10)
     label("tumor layer E volume (L)") # Table 1 'Tumor layer E volume Ve' = 8.6E-10 L
     saa <- fixed(2.8e-5)
-    label("surface area between layers A and B (cm2)") # Table 1 'Surface area layer A SAa' = 2.8E-5 cm2 (= 4 pi W^2)
+    label("surface area between layers A and B (cm^2)") # Table 1 'Surface area layer A SAa' = 2.8E-5 cm2 (= 4 pi W^2)
     sab <- fixed(1.1e-4)
-    label("surface area between layers B and C (cm2)") # Table 1 'Surface area layer B SAb' = 1.1E-4 cm2
+    label("surface area between layers B and C (cm^2)") # Table 1 'Surface area layer B SAb' = 1.1E-4 cm2
     sac <- fixed(2.5e-4)
-    label("surface area between layers C and D (cm2)") # Table 1 'Surface area layer C SAc' = 2.5E-4 cm2
+    label("surface area between layers C and D (cm^2)") # Table 1 'Surface area layer C SAc' = 2.5E-4 cm2
     sad <- fixed(4.5e-4)
-    label("surface area between layers D and E (cm2)") # Table 1 'Surface area layer D SAd' = 4.5E-4 cm2
+    label("surface area between layers D and E (cm^2)") # Table 1 'Surface area layer D SAd' = 4.5E-4 cm2
     vsa <- fixed(1.7e-4)
-    label("tumor vascular surface area (cm2)") # Table 1 'Vascular surface area VSA' = 1.7E-4 cm2 (PSpa = P1 * VSA / 10^3)
+    label("tumor vascular surface area (cm^2)") # Table 1 'Vascular surface area VSA' = 1.7E-4 cm2 (PSpa = P1 * VSA / 10^3)
 
     # --- Transport fundamentals (Tables 1-2) ---
     dmab <- fixed(4.7e-4)
-    label("mAb interstitial diffusion coefficient (cm2/h)") # Table 2 'MAb diffusion D1' = 4.7E-4 cm2/h (Berk 1997; Netti 2000; Pluen 2001)
+    label("mAb interstitial diffusion coefficient (cm^2/h)") # Table 2 'MAb diffusion D1' = 4.7E-4 cm2/h (Berk 1997; Netti 2000; Pluen 2001)
     dinh <- fixed(5.1e-2)
-    label("1HE interstitial diffusion coefficient (cm2/h)") # Table 1 'Inhibitor diffusion coefficient D2' = 5.1E-2 cm2/h (Stokes-Einstein)
+    label("1HE interstitial diffusion coefficient (cm^2/h)") # Table 1 'Inhibitor diffusion coefficient D2' = 5.1E-2 cm2/h (Stokes-Einstein)
     p1 <- fixed(1.0e-3)
     label("mAb vascular permeability (cm/h)") # Table 2 'MAb Vasculature permeability P1' = 1.0E-3 cm/h (Yuan 1995/1996; Dellian 2000)
     p2 <- fixed(1.7e-3)

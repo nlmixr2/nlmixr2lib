@@ -113,11 +113,11 @@ Heitzmann_2022_daptomycin <- function() {
     # are fixed to zero and simulations are noise-free.
     # ---------------------------------------------------------------------
     addSd <- fixed(0)
-    label("Additive residual error C0 (mg/L; zero - not reported by the source)")
+    label("Additive residual error C0; zero - not reported by the source (mg/L)")
     # Section 2.3: assay-error polynomial not printed.
 
     propSd <- fixed(0)
-    label("Proportional residual error C1 (fraction; zero - not reported by the source)")
+    label("Proportional residual error C1; zero - not reported by the source (fraction)")
     # Section 2.3: assay-error polynomial not printed.
   })
 

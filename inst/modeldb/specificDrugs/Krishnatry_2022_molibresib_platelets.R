@@ -189,7 +189,7 @@ Krishnatry_2022_molibresib_platelets <- function() {
     ltlag <- fixed(log(0.132))
     label("Absorption lag time ALAG (h)") # Krishnatry 2021 Table 3 ALAG 0.132 h
     lslope <- fixed(log(0.922))
-    label("Linear induction slope on enzyme production (L/umol, per umol/L of molibresib in the liver)") # Krishnatry 2021 Table 3 Slope 0.922
+    label("Linear induction slope on enzyme production; per umol/L of molibresib in the liver (L/umol)") # Krishnatry 2021 Table 3 Slope 0.922
     lkin <- fixed(log(0.00550))
     label("Enzyme production rate kin; also the enzyme turnover rate kout (1/h)") # Krishnatry 2021 Table 3 kin 0.00550 /h Fixed
     lktr_gsk3529246 <- fixed(log(11.5))
@@ -244,7 +244,7 @@ Krishnatry_2022_molibresib_platelets <- function() {
     # Text S1 $ERROR: IPRED = LOG(A(13)), Y = IPRED + EPS(1), so sigma is
     # an additive variance on log platelet count.
     expSd <- sqrt(0.0763)
-    label("Additive residual error SD on log platelet count") # Table 3b 'Proportional residual error' sigma1.1 0.0763 (a variance); SD = sqrt(0.0763) = 0.276
+    label("Additive residual error SD on log platelet count (unitless)") # Table 3b 'Proportional residual error' sigma1.1 0.0763 (a variance); SD = sqrt(0.0763) = 0.276
   })
 
   model({

@@ -84,7 +84,7 @@ Waxman_2021_enrofloxacin_vulture <- function() {
     # Waxman 2021 reports no residual error model (individual
     # least-squares fits, no population model).
     addSd <- fixed(0)
-    label("Additive residual SD on plasma enrofloxacin (ug/mL; not reported in Waxman 2021)") # not reported in Waxman 2021; held at 0 for typical-value simulation
+    label("Additive residual SD on plasma enrofloxacin; not reported in Waxman 2021 (ug/mL)") # not reported in Waxman 2021; held at 0 for typical-value simulation
   })
 
   model({

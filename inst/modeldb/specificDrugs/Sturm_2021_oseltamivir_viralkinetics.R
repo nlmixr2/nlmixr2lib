@@ -149,8 +149,8 @@ Sturm_2021_oseltamivir_viralkinetics <- function() {
   ini({
     # Table 3 (base model; no covariates retained). Monolix log-normal
     # individual parameters, so each typical value is log-transformed here.
-    lbeta_inf <- log(3.54e-5); label("Target-cell infection rate beta ((vp/mL)^-1 * day^-1)") # Table 3: beta = 3.54 x 10^-5 (RSE 43%)
-    lp_prod <- log(0.069); label("Viral production rate per infected cell without drug, pNT ((vp/mL) * day^-1)") # Table 3: pNT = 0.069 (RSE 19%)
+    lbeta_inf <- log(3.54e-5); label("Target-cell infection rate beta; (vp/mL)^-1 * day^-1 (not stated)") # Table 3: beta = 3.54 x 10^-5 (RSE 43%)
+    lp_prod <- log(0.069); label("Viral production rate per infected cell without drug, pNT; (vp/mL) * day^-1 (not stated)") # Table 3: pNT = 0.069 (RSE 19%)
     lc_clr <- log(2.24); label("Free-virus clearance rate c (1/day)") # Table 3: c = 2.24 (RSE 9%)
     ldelta_clr <- log(1.09); label("Infected-cell clearance rate delta (1/day)") # Table 3: delta = 1.09 (RSE 3%)
     lauc50 <- log(202); label("OC dosing-interval AUC giving half-maximal inhibition of viral production (ng*h/mL)") # Table 3: AUC50 = 202 (RSE 47%)
@@ -164,7 +164,7 @@ Sturm_2021_oseltamivir_viralkinetics <- function() {
     etaldelta_clr ~ 0.145161 # Table 3: BSV delta = 0.381 -> 0.381^2
     etalauc50 ~ 8.3521 # Table 3: BSV AUC50 = 2.89 -> 2.89^2
 
-    expSd <- 0.967; label("Log-normal residual error on viral load (natural-log SD)") # Table 3: sigma error, proportional error (log-additive) = 0.967
+    expSd <- 0.967; label("Log-normal residual error on viral load (unitless)") # Table 3: sigma error, proportional error (log-additive) = 0.967
   })
 
   model({

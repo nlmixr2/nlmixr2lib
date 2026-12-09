@@ -84,7 +84,7 @@ Krishnatry_2022_molibresib_QTcF <- function() {
     e0 <- -4.00
     label("Population intercept INT of dQTcF (ms)") # Table 4a 'INT' -4.00 (SE 1.03, 95% CI -6.02 to -1.98; midpoint -4.00)
     e_qtc_bl_e0 <- -0.221
-    label("Effect of baseline QTcF difference from the population mean, DM (ms per ms)") # Table 4a 'DM' -0.22 (SE 0.05, 95% CI -0.318 to -0.124; midpoint -0.221)
+    label("Effect of baseline QTcF difference from the population mean, DM (ms/ms)") # Table 4a 'DM' -0.22 (SE 0.05, 95% CI -0.318 to -0.124; midpoint -0.221)
     pow_gsk3529246_occ145 <- 0.2545
     label("Power exponent of GSK3529246 concentration (nM) on occasions 1, 4 and 5 (unitless)") # Table 4a 'P145' 0.25 (SE 0.02, 95% CI 0.207-0.302; midpoint 0.2545)
     pow_gsk3529246_occ2 <- 0.3945

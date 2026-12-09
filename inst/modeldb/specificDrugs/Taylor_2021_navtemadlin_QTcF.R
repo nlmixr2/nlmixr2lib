@@ -132,11 +132,11 @@ Taylor_2021_navtemadlin_QTcF <- function() {
     # Table 2 'Intercept (ms)' = -2.14 (SE 0.811), RSE 37.9%
 
     slope <- 0.00214
-    label("Concentration-DeltaQTcF slope (ms per ng/mL)")
+    label("Concentration-DeltaQTcF slope (ms/(ng/mL))")
     # Table 2 'Concentration slope (ms/[ng/mL])' = 0.00214 (SE 0.000445), RSE 20.8%
 
     e_qtc_bl_e0 <- -0.140
-    label("Effect of centered baseline QTcF on the intercept (ms per ms)")
+    label("Effect of centered baseline QTcF on the intercept (ms/ms)")
     # Table 2 'Baseline QTcF coefficient' = -0.140 (SE 0.0378), RSE 27.0%
 
     # Table 2 'Intercept BSV SD (ms)' = 7.76 (SE 0.593); variance 7.76^2 = 60.2176
@@ -147,7 +147,7 @@ Taylor_2021_navtemadlin_QTcF <- function() {
     # Table 2 'Residual error SD, Study A (ms)' = 10.7 (SE 0.237)
 
     e_study_20120234_addSd <- 1.54
-    label("Multiplier on the residual SD for study 20120234 (fold)")
+    label("Multiplier on the residual SD for study 20120234 (unitless)")
     # Table 2 'Ratio of residual error SD, Study A:B' = 1.54 (SE 0.0744); Results: Study B SD is 54% higher than Study A
   })
 

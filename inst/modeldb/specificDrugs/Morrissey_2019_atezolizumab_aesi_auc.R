@@ -103,14 +103,14 @@ Morrissey_2019_atezolizumab_aesi_auc <- function() {
     # The intercept is the logit at zero exposure, outside the observed
     # range; only differences across the plotted range are supported.
     # ==================================================================
-    logit_ref <- -1.052; label("Logit of the probability of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) at AUC_ATEZO = 0 (unitless logit)")  # digitised from Figure 3b (see comment block above)
-    e_auc_atezo_logit <- -0.02988; label("Log-odds of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless logit)")  # digitised from Figure 3b; printed Wald P = 0.7194 (not significant)
+    logit_ref <- -1.052; label("Logit of the probability of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) at AUC_ATEZO = 0 (unitless)")  # digitised from Figure 3b (see comment block above)
+    e_auc_atezo_logit <- -0.02988; label("Log-odds of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless)")  # digitised from Figure 3b; printed Wald P = 0.7194 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
     # term exists only because rxode2 requires an observation declaration;
     # see the vignette Assumptions and deviations.
-    addSd_prob_aesi <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_aesi <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

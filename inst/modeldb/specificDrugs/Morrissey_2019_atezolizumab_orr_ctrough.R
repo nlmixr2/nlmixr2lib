@@ -103,14 +103,14 @@ Morrissey_2019_atezolizumab_orr_ctrough <- function() {
     # The intercept is the logit at zero exposure, outside the observed
     # range; only differences across the plotted range are supported.
     # ==================================================================
-    logit_ref <- -1.635; label("Logit of the probability of objective response (confirmed complete or partial response, investigator-assessed RECIST 1.1) at CTROUGH = 0 (unitless logit)")  # digitised from Figure 1b (see comment block above)
-    e_ctrough_logit <- -0.00286; label("Log-odds of objective response (confirmed complete or partial response, investigator-assessed RECIST 1.1) per 10 ug/mL increase in Cycle-1 Cmin (unitless logit)")  # digitised from Figure 1b; printed Wald P = 0.8805 (not significant)
+    logit_ref <- -1.635; label("Logit of the probability of objective response (confirmed complete or partial response, investigator-assessed RECIST 1.1) at CTROUGH = 0 (unitless)")  # digitised from Figure 1b (see comment block above)
+    e_ctrough_logit <- -0.00286; label("Log-odds of objective response (confirmed complete or partial response, investigator-assessed RECIST 1.1) per 10 ug/mL increase in Cycle-1 Cmin (unitless)")  # digitised from Figure 1b; printed Wald P = 0.8805 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
     # term exists only because rxode2 requires an observation declaration;
     # see the vignette Assumptions and deviations.
-    addSd_prob_orr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

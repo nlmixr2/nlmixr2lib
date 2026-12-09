@@ -70,7 +70,7 @@ Ngwalero_2021_bedaquiline <- function() {
     ),
     OCC = list(
       description = "Occasion index for the between-occasion variability on bioavailability and mean absorption time",
-      units = "(integer)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "1",
       notes = "Svensson 2016 .mod: OCC == 2 draws the second BOV eta, every other value the first. Ngwalero 2021 does not report how occasions were defined in its application of the plasma model; supply OCC = 1 for a single occasion.",
@@ -110,7 +110,7 @@ Ngwalero_2021_bedaquiline <- function() {
     # ---- Plasma layer: Svensson 2016 (DDMODEL00000219 .mod $THETA), not
     # re-estimated by Ngwalero 2021 ----
     # MAT = 6 h * expit(logitmat); FR is the fraction of MAT that is transit delay.
-    logitmat <- log(0.662045 / (1 - 0.662045)); label("Mean absorption time as a logit fraction of 6 h (logit scale)") # Svensson 2016 .mod THETA(9) = 0.662045
+    logitmat <- log(0.662045 / (1 - 0.662045)); label("Mean absorption time as a logit fraction of 6 h (unitless)") # Svensson 2016 .mod THETA(9) = 0.662045
     fr_mat <- 0.466443; label("Fraction of the mean absorption time spent in the transit delay (fraction)") # Svensson 2016 .mod THETA(10) = 0.466443
     lcl <- log(2.61592); label("Apparent bedaquiline clearance CL/F (L/h)") # Svensson 2016 .mod THETA(11)
     lvc <- log(198.34); label("Apparent bedaquiline central volume V/F (L)") # Svensson 2016 .mod THETA(12)
@@ -143,21 +143,21 @@ Ngwalero_2021_bedaquiline <- function() {
     etaiov_logitmat_1 ~ 1.16205 # Svensson 2016 .mod OMEGA 'BOV MAT' occasion 1 (logit scale)
     etaiov_logitmat_2 ~ fixed(1.16205) # Svensson 2016 .mod OMEGA BLOCK(1) SAME, occasion 2
 
-    expSd <- sqrt(0.0518161); label("Bedaquiline plasma residual SD (log scale)") # Svensson 2016 .mod SIGMA 'Prop error TMC' variance 0.0518161
-    expSd_m2 <- sqrt(0.0366836); label("M2 plasma residual SD (log scale)") # Svensson 2016 .mod SIGMA 'Prop error M2' variance 0.0366836
+    expSd <- sqrt(0.0518161); label("Bedaquiline plasma residual SD; log scale (unitless)") # Svensson 2016 .mod SIGMA 'Prop error TMC' variance 0.0518161
+    expSd_m2 <- sqrt(0.0366836); label("M2 plasma residual SD; log scale (unitless)") # Svensson 2016 .mod SIGMA 'Prop error M2' variance 0.0366836
 
     # ---- Intracellular layer: Ngwalero 2021 Table 3 ----
     lthalf_pbmc <- fixed(log(1 / 60)); label("Intracellular-plasma equilibration half-life (h)") # Table 3 'equilibration half-life, min' = 1, fixed (supplement THETA(27) = 0.017 h FIX)
-    lkp_pbmc <- log(1.10); label("Maximum intracellular-plasma accumulation ratio of bedaquiline, month 2 onward (ratio)") # Table 3 = 1.10 (0.74-1.63)
-    lkp_pbmc_m2 <- log(22.2); label("Maximum intracellular-plasma accumulation ratio of M2, month 2 onward (ratio)") # Table 3 = 22.2 (15.6-32.3)
+    lkp_pbmc <- log(1.10); label("Maximum intracellular-plasma accumulation ratio of bedaquiline, month 2 onward (unitless)") # Table 3 = 1.10 (0.74-1.63)
+    lkp_pbmc_m2 <- log(22.2); label("Maximum intracellular-plasma accumulation ratio of M2, month 2 onward (unitless)") # Table 3 = 22.2 (15.6-32.3)
     f_kp_pbmc_t0 <- 0.123; label("Accumulation ratio at the start of treatment as a fraction of the maximum (fraction)") # Table 3 'Factor of maximum ... at start of treatment' = 0.123 (0.003-0.439)
     t_kp_pbmc_max <- fixed(1500); label("Time on treatment at which the accumulation ratio reaches its maximum (h)") # Results, 'about 2 months of treatment (1,500 h)'; supplement $DES T2 capped at 1500
     e_hiv_pos_kp_pbmc <- -0.54; label("Fractional change in the accumulation ratios for HIV-positive patients (fraction)") # Table 3 'HIV effect' = 0.46 = 1 + theta; Abstract 'decreased by 54%'
 
     etalkp_pbmc ~ 0.2328 # Table 3 'IIV of the accumulation ratio' 51.2% CV, log(1 + 0.512^2); shared by bedaquiline and M2
 
-    expSd_Cpbmc <- 0.8678; label("Intracellular bedaquiline residual SD (log scale)") # Table 3 'Proportional residual error intracellular bedaquiline' 106% CV, sqrt(log(1 + 1.06^2))
-    expSd_Cpbmc_m2 <- 0.7061; label("Intracellular M2 residual SD (log scale)") # Table 3 'Proportional residual error intracellular M2' 80.4% CV, sqrt(log(1 + 0.804^2))
+    expSd_Cpbmc <- 0.8678; label("Intracellular bedaquiline residual SD; log scale (unitless)") # Table 3 'Proportional residual error intracellular bedaquiline' 106% CV, sqrt(log(1 + 1.06^2))
+    expSd_Cpbmc_m2 <- 0.7061; label("Intracellular M2 residual SD; log scale (unitless)") # Table 3 'Proportional residual error intracellular M2' 80.4% CV, sqrt(log(1 + 0.804^2))
   })
 
   model({

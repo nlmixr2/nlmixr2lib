@@ -118,7 +118,7 @@ Qu_2022_aditoprim_pkpd_healthy <- function() {
     e0 <- 2.17
     label("Change in S. suis count over 24 h in drug-free alveolar fluid (log10 CFU/mL)") # Qu 2022 Table 2, healthy group, 'Emax' = 2.17 Log10 CFU (defined in Section 2.8 as the change in blank alveolar fluid)
     emax <- -5.10
-    label("Maximal change in S. suis count over 24 h (log10 CFU/mL; negative = reduction)") # Qu 2022 Table 2, healthy group, 'E0' = -5.10 Log10 CFU (defined in Section 2.8 as the maximal reduction); Table 2 'Emax-E0' = 7.27 = 2.17 + 5.10
+    label("Maximal change in S. suis count over 24 h; negative = reduction (log10 CFU/mL)") # Qu 2022 Table 2, healthy group, 'E0' = -5.10 Log10 CFU (defined in Section 2.8 as the maximal reduction); Table 2 'Emax-E0' = 7.27 = 2.17 + 5.10
     lec50 <- log(25.00)
     label("AUC0-24h/MIC producing half the maximal effect EC50 (h)") # Qu 2022 Table 2, healthy group, EC50 = 25.00 h
     lhill <- log(2.24)
@@ -134,7 +134,7 @@ Qu_2022_aditoprim_pkpd_healthy <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Qu 2022)") # Qu 2022 Table 2 reports point estimates only
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Qu 2022 (log10 CFU/mL)") # Qu 2022 Table 2 reports point estimates only
   })
 
   model({

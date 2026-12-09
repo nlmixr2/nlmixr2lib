@@ -90,7 +90,7 @@ Faelens_2022_tacrolimus_hematocrit <- function() {
     etalemax_hct ~ 0.003073 # Table 1 joint model: Hct Emax 5.7% -> log(1.057)^2
 
     propSd <- 0.183; label("Proportional residual error on whole-blood tacrolimus (fraction)") # Table 1 joint model: proportional 0.183 (RSE 1.3%)
-    propSd_hct <- fixed(0); label("Proportional residual error on hematocrit (fraction); not reported") # Not reported in Table 1 or the supplements (estimated in Monolix as b1); fixed to 0 here
+    propSd_hct <- fixed(0); label("Proportional residual error on hematocrit; not reported (fraction)") # Not reported in Table 1 or the supplements (estimated in Monolix as b1); fixed to 0 here
   })
   model({
     # Supplementary Monolix model: TSFD = t - FirstDose. tafd() is NA until

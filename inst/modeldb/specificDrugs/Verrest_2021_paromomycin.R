@@ -207,7 +207,7 @@ Verrest_2021_paromomycin <- function() {
     lka <- log(1.99)
     label("First-order absorption rate constant from the IM site (1/h)") # Table 3 'ka,pop (h-1)' 1.99 (95% CI 1.76-2.27); $THETA(3)
     lfdepot <- fixed(log(1))
-    label("Bioavailability in Indian patients (reference; unitless)") # Table 3 'F1pop' 1.00 (fixed); $THETA(4) '(1 FIX)'
+    label("Bioavailability in Indian patients; reference (unitless)") # Table 3 'F1pop' 1.00 (fixed); $THETA(4) '(1 FIX)'
 
     # ------------------------------------------------------------
     # Covariate effects

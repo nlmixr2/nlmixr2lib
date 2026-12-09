@@ -74,7 +74,7 @@ Schulz_2022_voriconazole_hlm <- function() {
     label("Michaelis constant of voriconazole N-oxidation in pooled human liver microsomes (uM)") # Table 1, HLM: KM = 2.98 uM
 
     vmax_hlm <- 26.1
-    label("Maximum velocity of voriconazole N-oxide formation in pooled human liver microsomes (pmol/min/mg protein)") # Table 1, HLM: Vmax = 26.1 pmol/min/mg
+    label("Maximum velocity of voriconazole N-oxide formation in pooled human liver microsomes; per mg protein (pmol/min/mg)") # Table 1, HLM: Vmax = 26.1 pmol/min/mg
 
     # Physiological scaling inputs for the IVIVE, all literature values
     # adopted by the source (Supplementary Table S1).
@@ -96,7 +96,7 @@ Schulz_2022_voriconazole_hlm <- function() {
     # The source fitted with unweighted 'nls' and reports no residual
     # standard error; fixed at zero so the model returns the published curve.
     addSd <- fixed(0)
-    label("Additive residual SD of the N-oxide formation velocity, zero because the source reports none (pmol/min/mg protein)")
+    label("Additive residual SD of the N-oxide formation velocity, zero because the source reports none; per mg protein (pmol/min/mg)")
   })
 
   model({

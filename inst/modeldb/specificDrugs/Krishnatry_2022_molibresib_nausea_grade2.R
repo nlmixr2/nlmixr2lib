@@ -47,14 +47,14 @@ Krishnatry_2022_molibresib_nausea_grade2 <- function() {
     # Table S3 prints 'Intercept' and 'Slope' on the logit scale of a
     # binomial GLM; the intercept is the logit at zero exposure.
     logit_ref <- -1.460
-    label("Logit of the Grade 2+ nausea probability at zero exposure (unitless logit)") # Table S3 'Nausea' block, row 'Molibresib Cmin', Intercept -1.460 (Loglik -98.1, OFV 196.3)
+    label("Logit of the Grade 2+ nausea probability at zero exposure (unitless)") # Table S3 'Nausea' block, row 'Molibresib Cmin', Intercept -1.460 (Loglik -98.1, OFV 196.3)
     e_conc_logit <- 0.00619
     label("Log-odds of Grade 2+ nausea per ng/mL of molibresib Cmin (mL/ng)") # Table S3 'Nausea' block, row 'Molibresib Cmin', Slope 0.00619 (p = 0.074)
 
     # Bernoulli likelihood: the fixed additive residual below only gives
     # rxode2 an error model; it is not a published quantity.
     addSd_prob_nausea_grade2 <- fixed(0.001)
-    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

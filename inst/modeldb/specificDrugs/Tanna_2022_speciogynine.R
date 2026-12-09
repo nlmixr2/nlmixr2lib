@@ -54,7 +54,7 @@ Tanna_2022_speciogynine <- function() {
     lvp <- log(468); label("Apparent peripheral volume V2/F (L)") # Table 2 V2/F = 468 (SE 42.9)
     lq <- log(33.9); label("Apparent intercompartmental clearance CLD/F (L/h)") # Table 2 CLD/F = 33.9 (SE 5.93)
     ltlag <- log(0.48); label("Absorption lag time (h)") # Table 2 tlag = 0.48 (SE 0.004)
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported") # Section 3.3 weighting 1/yhat^2; no residual estimate reported
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)") # Section 3.3 weighting 1/yhat^2; no residual estimate reported
   })
 
   model({

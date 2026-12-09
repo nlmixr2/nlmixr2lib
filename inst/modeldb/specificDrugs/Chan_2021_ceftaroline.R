@@ -168,24 +168,24 @@ Chan_2021_ceftaroline <- function() {
     e_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # NONMEM code: CLWT = LOG(WTKG/70)*0.75
     e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # NONMEM code: VWT = LOG(WTKG/70)*1
 
-    e_crcl_cl_ceftaroline <- 0.468;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y, no dialysis")  # Table S3 final: (nCrCL/80)^theta11 = 0.468 (RSE 10.9%)
-    e_age_cl_ceftaroline  <- -0.733; label("Exponent of (AGE/50) on ceftaroline CL above 50 years")                                       # Table S3 final: (AGE/50)^theta13 = -0.733 (RSE 9.53%)
-    e_rrt_hemodial_status_cl_ceftaroline <- 0.305; label("ESRD multiplier on interdialytic ceftaroline CL")                               # Table S3 final: theta12 ESRD = 0.305 (RSE 9.43%); code COV4 = THETA(12) on the log scale
-    e_dis_healthy_cl_ceftaroline <- 3.17 / exp(1); label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY)")      # Table S3 final: theta16 PAT = 3.17 (RSE 3.32%); ratio 3.17/exp(1), Results 'overall' 1.16
-    e_dis_healthy_vc_ceftaroline <- 4.69 / exp(1); label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY)")      # Table S3 final: theta15 PAT = 4.69 (RSE 3.11%); ratio 4.69/exp(1), Results 'overall' 1.73
+    e_crcl_cl_ceftaroline <- 0.468;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y, no dialysis (unitless)")  # Table S3 final: (nCrCL/80)^theta11 = 0.468 (RSE 10.9%)
+    e_age_cl_ceftaroline  <- -0.733; label("Exponent of (AGE/50) on ceftaroline CL above 50 years (unitless)")                                       # Table S3 final: (AGE/50)^theta13 = -0.733 (RSE 9.53%)
+    e_rrt_hemodial_status_cl_ceftaroline <- 0.305; label("ESRD multiplier on interdialytic ceftaroline CL (unitless)")                               # Table S3 final: theta12 ESRD = 0.305 (RSE 9.43%); code COV4 = THETA(12) on the log scale
+    e_dis_healthy_cl_ceftaroline <- 3.17 / exp(1); label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")      # Table S3 final: theta16 PAT = 3.17 (RSE 3.32%); ratio 3.17/exp(1), Results 'overall' 1.16
+    e_dis_healthy_vc_ceftaroline <- 4.69 / exp(1); label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")      # Table S3 final: theta15 PAT = 4.69 (RSE 3.11%); ratio 4.69/exp(1), Results 'overall' 1.73
 
     # Renal maturation on ceftaroline CL for AGE <= 2 y, fixed to the earlier
     # model's values (Results: 'parameters for the maturation effects ... were
     # fixed'). NONMEM code: HILL = EXP(THETA(17)); TM50 = 47.7;
     # FPMA = PMA^HILL / (TM50^HILL + PMA^HILL).
-    tmat50    <- fixed(47.7);  label("Postmenstrual age at 50 percent renal maturation (weeks)")  # NONMEM code: TM50 = 47.7
-    lhill_mat <- fixed(0.467); label("Hill coefficient of renal maturation (log scale)")           # NONMEM code: THETA(17) = 0.467 FIX; Table S3: HillMAT = 1.60 FIX
+    tmat50    <- fixed(47.7);  label("Postmenstrual age at 50 percent renal maturation (week)")  # NONMEM code: TM50 = 47.7
+    lhill_mat <- fixed(0.467); label("Hill coefficient of renal maturation; log scale (unitless)")           # NONMEM code: THETA(17) = 0.467 FIX; Table S3: HillMAT = 1.60 FIX
 
     # Volume maturation on ceftaroline Vc for AGE <= 2 y, also fixed. NONMEM
     # code: BVOL = EXP(THETA(18)); TVOL = EXP(THETA(19));
     # VMAT = 1 + BVOL*EXP(-((PMA - 33)*(LOG(2)/TVOL))).
     e_page_vc_ceftaroline <- fixed(exp(0.534)); label("Fractional increase in ceftaroline Vc at 33 weeks PMA due to maturation, Bvol (unitless)")  # NONMEM code: THETA(18) = 0.534 FIX; Table S3: Bvol = 1.71 FIX
-    thalf_vc_ceftaroline  <- fixed(exp(1.71));  label("Maturational half-life of the ceftaroline Vc excess, Tvol (weeks)")                        # NONMEM code: THETA(19) = 1.71 FIX; Table S3: Tvol = 5.53 FIX
+    thalf_vc_ceftaroline  <- fixed(exp(1.71));  label("Maturational half-life of the ceftaroline Vc excess, Tvol (week)")                        # NONMEM code: THETA(19) = 1.71 FIX; Table S3: Tvol = 5.53 FIX
 
     # ---------------------------------------------------------------------
     # Inter-individual variability -- Supplementary Table S3, final model.

@@ -64,9 +64,9 @@ Chan_2022_vosoritide_agv_cmax <- function() {
     # EC50 is carried on the log scale here by library convention, with the
     # same point estimate.
     e0 <- -0.282
-    label("Change in annualized growth velocity at zero vosoritide exposure, E0 (cm/yr)") # Table 3, Cmax row: E0 = -0.282 (95% CI -1.84 to 1.28)
+    label("Change in annualized growth velocity at zero vosoritide exposure, E0 (cm/year)") # Table 3, Cmax row: E0 = -0.282 (95% CI -1.84 to 1.28)
     emax <- 2.8
-    label("Maximum exposure-driven increase in the change in annualized growth velocity, Emax (cm/yr)") # Table 3, Cmax row: Emax = 2.8 (95% CI 0.819-4.78)
+    label("Maximum exposure-driven increase in the change in annualized growth velocity, Emax (cm/year)") # Table 3, Cmax row: Emax = 2.8 (95% CI 0.819-4.78)
     lec50 <- log(1500)
     label("Individual mean Cmax producing half of Emax, EC50 (pg/mL)") # Table 3, Cmax row: EC50 = 1500 pg/mL (95% CI -2920 to 5920)
     hill <- fixed(1)
@@ -75,7 +75,7 @@ Chan_2022_vosoritide_agv_cmax <- function() {
     # Residual variability is not reported in Chan 2022; encoded as zero, so
     # the model returns the typical-value exposure-response curve.
     addSd <- fixed(0)
-    label("Additive residual SD on the change in annualized growth velocity; not reported in the source (cm/yr)") # not reported in Chan 2022
+    label("Additive residual SD on the change in annualized growth velocity; not reported in the source (cm/year)") # not reported in Chan 2022
   })
 
   model({

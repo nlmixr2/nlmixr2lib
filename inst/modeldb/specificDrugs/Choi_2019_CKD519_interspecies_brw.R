@@ -93,11 +93,11 @@ Choi_2019_CKD519_interspecies_brw <- function() {
   )
 
   ini({
-    lcl <- log(0.488); label("Allometric coefficient of CL: clearance x brain weight at WT = 1 kg (L/h x g)") # Table 5 Brain Weight-Corrected: theta1 = 0.488 (bootstrap 90% CI 0.420-0.588)
+    lcl <- log(0.488); label("Allometric coefficient of CL: clearance x brain weight at WT = 1 kg (L/h*g)") # Table 5 Brain Weight-Corrected: theta1 = 0.488 (bootstrap 90% CI 0.420-0.588)
     e_wt_cl <- 1.90; label("Allometric exponent of WT on CL (unitless)") # Table 5 Brain Weight-Corrected: theta2 = 1.90 (1.83-1.95)
     lvc <- log(0.0735); label("Allometric coefficient of Vc: central volume at WT = 1 kg (L)") # Table 5 Brain Weight-Corrected: theta3 = 0.0735 (0.0626-0.0954)
     e_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc (unitless)") # Table 5 Brain Weight-Corrected: theta4 = 1 (fix)
-    lq <- log(0.846); label("Allometric coefficient of Q: intercompartmental clearance x brain weight at WT = 1 kg (L/h x g)") # Table 5 Brain Weight-Corrected: theta5 = 0.846 (0.595-1.16)
+    lq <- log(0.846); label("Allometric coefficient of Q: intercompartmental clearance x brain weight at WT = 1 kg (L/h*g)") # Table 5 Brain Weight-Corrected: theta5 = 0.846 (0.595-1.16)
     e_wt_q <- 2.04; label("Allometric exponent of WT on Q (unitless)") # Table 5 Brain Weight-Corrected: theta6 = 2.04 (1.85-2.21)
     lvp <- log(0.813); label("Allometric coefficient of Vp: peripheral volume at WT = 1 kg (L)") # Table 5 Brain Weight-Corrected: theta7 = 0.813 (0.719-0.960)
     e_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 5 Brain Weight-Corrected: theta8 = 1 (fix)
@@ -113,7 +113,7 @@ Choi_2019_CKD519_interspecies_brw <- function() {
     etalra ~ 0.0729 # Table 5 Brain Weight-Corrected: omega alpha = 27.0%
     etalgam1 ~ 0.0576 # Table 5 Brain Weight-Corrected: omega beta = 24.0%
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported in the paper
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported in the paper
   })
 
   model({

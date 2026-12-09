@@ -54,7 +54,7 @@ Tanna_2022_mitraciliatine <- function() {
     lvp <- log(18.6); label("Apparent peripheral volume V2/F (L)") # Table 2 V2/F = 18.6 (SE 14.5)
     lq <- log(2.59); label("Apparent intercompartmental clearance CLD/F (L/h)") # Table 2 CLD/F = 2.59 (SE 3.73)
     ltlag <- log(0.42); label("Absorption lag time (h)") # Table 2 tlag = 0.42 (SE 0.018)
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported") # Section 3.3 weighting 1/yhat^2; no residual estimate reported
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)") # Section 3.3 weighting 1/yhat^2; no residual estimate reported
   })
 
   model({

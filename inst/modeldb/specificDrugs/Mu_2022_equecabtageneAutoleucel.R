@@ -86,7 +86,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     lbeta <- log(0.00612234)
     label("Slow (memory) contraction rate constant, beta (1/day)") # Control stream THETA(4) = 0.00612234; Table 2 'Beta' = 0.006122 1/day
     lcmax <- log(67060.5)
-    label("Maximal peripheral transgene level, Cmax (copies/ug genomic DNA)") # Control stream THETA(5) = 67060.5; Table 2 'Cmax' = 67,060 Copy/ug
+    label("Maximal peripheral transgene level, Cmax, per ug of genomic DNA (copies/ug)") # Control stream THETA(5) = 67060.5; Table 2 'Cmax' = 67,060 Copy/ug
     ltmax <- log(8.65658)
     label("Time of maximal expansion, Tmax (day)") # Control stream THETA(6) = 8.65658; Table 2 'Tmax' = 8.657 Days
     e_emd_cmax <- 0.46805
@@ -106,7 +106,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     propSd <- 0.470091
     label("Proportional residual error (fraction)") # Control stream $SIGMA RUV_CV = 0.220986 (variance); sqrt = 0.4701; Table 2 'Sigma proportional' = 47.01
     addSd <- 0.318967
-    label("Additive residual error (copies/ug genomic DNA)") # Control stream $SIGMA RUV_SD = 0.10174 (variance); sqrt = 0.3190; Table 2 'Sigma additive' = 0.319
+    label("Additive residual error, per ug of genomic DNA (copies/ug)") # Control stream $SIGMA RUV_SD = 0.10174 (variance); sqrt = 0.3190; Table 2 'Sigma additive' = 0.319
   })
 
   model({

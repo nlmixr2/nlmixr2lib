@@ -83,7 +83,7 @@ Srivastava_2021_cefazolin_hfs <- function() {
     lemax_d3 <- log(1.37)
     label("Day 3 maximal reduction in bacterial burden Emax (log10 CFU/mL)") # Digitised by the maintainers from Figure 4A, Day 3 curve
     lec50_d3 <- log(36.29)
-    label("Day 3 %T>MIC at half-maximal effect EC50 (percent)") # Digitised by the maintainers from Figure 4A, Day 3 curve
+    label("Day 3 %T>MIC at half-maximal effect EC50 (%)") # Digitised by the maintainers from Figure 4A, Day 3 curve
     hill_d3 <- 4.45
     label("Day 3 Hill coefficient H (unitless)") # Digitised by the maintainers from Figure 4A, Day 3 curve
 
@@ -92,7 +92,7 @@ Srivastava_2021_cefazolin_hfs <- function() {
     lemax_d7 <- log(2.85)
     label("Day 7 maximal reduction in bacterial burden Emax (log10 CFU/mL)") # Digitised by the maintainers from Figure 4A, day 7 curve
     lec50_d7 <- log(35.71)
-    label("Day 7 %T>MIC at half-maximal effect EC50 (percent)") # Digitised by the maintainers from Figure 4A, day 7 curve
+    label("Day 7 %T>MIC at half-maximal effect EC50 (%)") # Digitised by the maintainers from Figure 4A, day 7 curve
     hill_d7 <- 8.40
     label("Day 7 Hill coefficient H (unitless)") # Digitised by the maintainers from Figure 4A, day 7 curve
 
@@ -101,7 +101,7 @@ Srivastava_2021_cefazolin_hfs <- function() {
     lemax_d10 <- log(2.64)
     label("Day 10 maximal reduction in bacterial burden Emax (log10 CFU/mL)") # Digitised by the maintainers from Figure 4A, day 10 curve
     lec50_d10 <- log(38.61)
-    label("Day 10 %T>MIC at half-maximal effect EC50 (percent)") # Digitised by the maintainers from Figure 4A, day 10 curve
+    label("Day 10 %T>MIC at half-maximal effect EC50 (%)") # Digitised by the maintainers from Figure 4A, day 10 curve
     hill_d10 <- 7.08
     label("Day 10 Hill coefficient H (unitless)") # Digitised by the maintainers from Figure 4A, day 10 curve
 
@@ -114,7 +114,7 @@ Srivastava_2021_cefazolin_hfs <- function() {
     lemax_d14 <- log(2.98)
     label("Day 14 maximal reduction in bacterial burden Emax (log10 CFU/mL)") # Figure 4A: day 14 E0 6.82 minus the shared lower plateau 3.84 of the day 10 curve
     lec50_d14 <- log(38.18)
-    label("Day 14 %T>MIC at half-maximal effect EC50 (percent)") # Table 3 mean EC50 38.9 x 6 minus the other five digitised days
+    label("Day 14 %T>MIC at half-maximal effect EC50 (%)") # Table 3 mean EC50 38.9 x 6 minus the other five digitised days
     hill_d14 <- 7.25
     label("Day 14 Hill coefficient H (unitless)") # Table 3 mean H 7.53 x 6 minus the other five digitised days
 
@@ -123,7 +123,7 @@ Srivastava_2021_cefazolin_hfs <- function() {
     lemax_d21 <- log(3.43)
     label("Day 21 maximal reduction in bacterial burden Emax (log10 CFU/mL)") # Digitised by the maintainers from Figure 4A, day 21 curve (lower plateau under the Day 3 curve)
     lec50_d21 <- log(40.86)
-    label("Day 21 %T>MIC at half-maximal effect EC50 (percent)") # Digitised by the maintainers from Figure 4A, day 21 curve
+    label("Day 21 %T>MIC at half-maximal effect EC50 (%)") # Digitised by the maintainers from Figure 4A, day 21 curve
     hill_d21 <- 9.44
     label("Day 21 Hill coefficient H (unitless)") # Digitised by the maintainers from Figure 4A, day 21 curve
 
@@ -132,13 +132,13 @@ Srivastava_2021_cefazolin_hfs <- function() {
     lemax_d28 <- log(3.22)
     label("Day 28 maximal reduction in bacterial burden Emax (log10 CFU/mL)") # Digitised by the maintainers from Figure 4A, day 28 curve
     lec50_d28 <- log(43.75)
-    label("Day 28 %T>MIC at half-maximal effect EC50 (percent)") # Digitised by the maintainers from Figure 4A, day 28 curve
+    label("Day 28 %T>MIC at half-maximal effect EC50 (%)") # Digitised by the maintainers from Figure 4A, day 28 curve
     hill_d28 <- 8.56
     label("Day 28 Hill coefficient H (unitless)") # Digitised by the maintainers from Figure 4A, day 28 curve
 
     # Table 3 gives r^2-type summaries only; no residual SD was reported.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported)") # Srivastava 2021 reports no residual SD or standard errors for the per-day fits
+    label("Additive residual SD on log10 CFU/mL; not reported (log10 CFU/mL)") # Srivastava 2021 reports no residual SD or standard errors for the per-day fits
   })
 
   model({

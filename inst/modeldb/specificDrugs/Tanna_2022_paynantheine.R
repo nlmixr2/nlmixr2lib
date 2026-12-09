@@ -54,7 +54,7 @@ Tanna_2022_paynantheine <- function() {
     lvp <- log(895); label("Apparent peripheral volume V2/F (L)") # Table 2 V2/F = 895 (SE 79.1)
     lq <- log(54.7); label("Apparent intercompartmental clearance CLD/F (L/h)") # Table 2 CLD/F = 54.7 (SE 7.63)
     ltlag <- log(0.49); label("Absorption lag time (h)") # Table 2 tlag = 0.49 (SE 0.004)
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported") # Section 3.3 weighting 1/yhat^2; no residual estimate reported
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)") # Section 3.3 weighting 1/yhat^2; no residual estimate reported
   })
 
   model({

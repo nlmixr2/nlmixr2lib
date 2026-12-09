@@ -211,11 +211,11 @@ Zheng_2021_CSL112 <- function() {
     propSd_other <- 0.055; label("Proportional residual error of apoA-I, other six studies (fraction)") # Table 2 'Proportional: other studies' = 5.5% (RSE 3.9%)
 
     # Exposure-response (Table 3; equations 1 and 2)
-    lemax <- log(11.25); label("Maximum ABCA1-dependent cholesterol efflux capacity (%efflux/4 h)") # Table 3 'E max (%efflux/4 h)' = 11.25 (RSE 6.3%)
+    lemax <- log(11.25); label("Maximum ABCA1-dependent cholesterol efflux capacity, as % efflux per 4 h (%)") # Table 3 'E max (%efflux/4 h)' = 11.25 (RSE 6.3%)
     lec50 <- log(2023); label("apoA-I concentration at half-maximal ABCA1-dependent CEC (mg/L)") # Table 3 'EC50 (mg L-1)' = 2023 (RSE 1.1%)
     hill <- 6.2; label("Hill coefficient of the sigmoid Emax function (unitless)") # Table 3 'Gamma' = 6.2 (RSE 7.9%)
-    lslope_drug <- log(0.0049); label("Linear slope of total CEC on apoA-I concentration ((%efflux/4 h)/(mg/L))") # Table 3 'Slope (%efflux/4 h/(mg L-1))' = 0.0049 (RSE 2.6%)
-    le0 <- log(0.52); label("Intercept of total CEC (%efflux/4 h)") # Table 3 'Intercept (%efflux/4 h)' = 0.52 (RSE 18.8%)
+    lslope_drug <- log(0.0049); label("Linear slope of total CEC on apoA-I concentration, as % efflux per 4 h per mg/L (%/(mg/L))") # Table 3 'Slope (%efflux/4 h/(mg L-1))' = 0.0049 (RSE 2.6%)
+    le0 <- log(0.52); label("Intercept of total CEC, as % efflux per 4 h (%)") # Table 3 'Intercept (%efflux/4 h)' = 0.52 (RSE 18.8%)
     boxcox_emax <- -1.61; label("Box-Cox shape parameter of the Emax IIV (unitless)") # Table 3 'Box-cox parameter for IIV of E max' = -1.61 (RSE 27.5%)
     boxcox_hill <- -2.02; label("Box-Cox shape parameter of the Hill-coefficient IIV (unitless)") # Table 3 'Box-cox parameter for IIV of Gamma' = -2.02 (RSE 17.8%)
 
@@ -232,7 +232,7 @@ Zheng_2021_CSL112 <- function() {
     etahill ~ 0.1129 # Table 3 'IIV on Gamma (%)' = 34.6; log(1 + 0.346^2)
     etalslope_drug ~ 0.01941 # Table 3 'IIV on slope (%)' = 14.0; log(1 + 0.140^2)
 
-    addSd_cec_abca1 <- 0.63; label("Additive residual error of ABCA1-dependent CEC (%efflux/4 h)") # Table 3 'Additive (%efflux/4 h): ABCA1-dependent efflux' = 0.63
+    addSd_cec_abca1 <- 0.63; label("Additive residual error of ABCA1-dependent CEC, as % efflux per 4 h (%)") # Table 3 'Additive (%efflux/4 h): ABCA1-dependent efflux' = 0.63
     propSd_cec_abca1 <- 0.331; label("Proportional residual error of ABCA1-dependent CEC (fraction)") # Table 3 'Proportional (%): ABCA1-dependent efflux' = 33.1
     propSd_cec_total <- 0.167; label("Proportional residual error of total CEC (fraction)") # Table 3 'Proportional (%): total efflux' = 16.7
   })

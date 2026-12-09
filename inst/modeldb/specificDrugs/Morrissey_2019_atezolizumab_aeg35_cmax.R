@@ -102,14 +102,14 @@ Morrissey_2019_atezolizumab_aeg35_cmax <- function() {
     # The intercept is the logit at zero exposure, outside the observed
     # range; only differences across the plotted range are supported.
     # ==================================================================
-    logit_ref <- -1.522; label("Logit of the probability of an adverse event of NCI CTCAE v4 grade 3 to 5 at CMAX = 0 (unitless logit)")  # digitised from Figure 3c (see comment block above)
-    e_cmax_logit <- -0.01439; label("Log-odds of an adverse event of NCI CTCAE v4 grade 3 to 5 per 100 ug/mL increase in Cycle-1 Cmax (unitless logit)")  # digitised from Figure 3c; printed Wald P = 0.8471 (not significant)
+    logit_ref <- -1.522; label("Logit of the probability of an adverse event of NCI CTCAE v4 grade 3 to 5 at CMAX = 0 (unitless)")  # digitised from Figure 3c (see comment block above)
+    e_cmax_logit <- -0.01439; label("Log-odds of an adverse event of NCI CTCAE v4 grade 3 to 5 per 100 ug/mL increase in Cycle-1 Cmax (unitless)")  # digitised from Figure 3c; printed Wald P = 0.8471 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
     # term exists only because rxode2 requires an observation declaration;
     # see the vignette Assumptions and deviations.
-    addSd_prob_aeg35 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_aeg35 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({
