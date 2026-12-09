@@ -3980,6 +3980,10 @@ navbar:
         href: articles/Chan_2020_fenebrutinib.html
       - text: "Fenebrutinib das28 (Chan 2020)"
         href: articles/Chan_2020_fenebrutinib.html
+      - text: "Fenitrothion human pbpk (Chen 2023)"
+        href: articles/Chen_2023_fenitrothion_pbpk.html
+      - text: "Fenitrothion rat pbpk (Chen 2023)"
+        href: articles/Chen_2023_fenitrothion_pbpk.html
       - text: "Fenofibrate (Back 2018)"
         href: articles/Back_2018_fenofibrate.html
       - text: "Fentanyl (Algera 2021)"
@@ -12030,6 +12034,7 @@ articles:
   - articles/Chen_2022_isoniazid
   - articles/Chen_2022_tacrolimus
   - articles/Chen_2022b_tacrolimus
+  - articles/Chen_2023_fenitrothion_pbpk
   - articles/Chen_2023_nemonoxacin
   - articles/Chen_2023_tacrolimus
   - articles/Chen_2023_teicoplanin
