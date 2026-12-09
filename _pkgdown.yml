@@ -4272,6 +4272,10 @@ navbar:
         href: articles/FiedlerKelly_2020_fremanezumab_em.html
       - text: "Fresolimumab glioblastoma pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
+      - text: "Frunexian FXIC (Zhang 2024)"
+        href: articles/Zhang_2024_frunexian.html
+      - text: "Frunexian aPTT (Zhang 2024)"
+        href: articles/Zhang_2024_frunexian.html
       - text: "Fruquintinib QTcF M11 (Zhou 2025)"
         href: articles/Zhou_2025_fruquintinib.html
       - text: "Fruquintinib QTcP M11 (Zhou 2025)"
@@ -15121,6 +15125,7 @@ articles:
   - articles/Zhang_2024_aripiprazole
   - articles/Zhang_2024_clofazimine
   - articles/Zhang_2024_f53b_pbpk
+  - articles/Zhang_2024_frunexian
   - articles/Zhang_2024_nedosiran
   - articles/Zhang_2024_nirmatrelvir
   - articles/Zhang_2024_olanzapine

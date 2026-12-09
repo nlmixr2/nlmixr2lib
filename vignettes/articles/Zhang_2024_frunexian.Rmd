@@ -1,0 +1,437 @@
+---
+title: "Frunexian aPTT and FXI:C (Zhang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Frunexian aPTT and FXI:C (Zhang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2024_frunexian_aPTT"))$reference`
+* aPTT model: `r rxode2::rxode(readModelDb("Zhang_2024_frunexian_aPTT"))$description`
+* FXI:C model: `r rxode2::rxode(readModelDb("Zhang_2024_frunexian_FXIC"))$description`
+* Article: <https://doi.org/10.1111/cts.13787> (open access, PMC10983022)
+
+Frunexian (formerly EP-7041 and HSK36273) is a small-molecule inhibitor of
+activated coagulation factor XI (FXIa). Zhang 2024 is the Chinese phase I
+dose-escalation study of 5-day continuous intravenous infusions. The PK was
+analysed by noncompartmental analysis only. The paper's pharmacometric content
+is two direct-effect Hill models, fitted in NONMEM, which relate the plasma
+frunexian concentration to the activated partial thromboplastin time (aPTT)
+and to factor XI clotting activity (FXI:C), each expressed as a ratio to the
+subject's own baseline (Methods, "PK/PD modeling and model evaluation";
+Table 3):
+
+$$\frac{\text{aPTT}}{\text{baseline}} = \text{BSLN} + \frac{E_{max}\,C^{\gamma}}{EC_{50}^{\gamma} + C^{\gamma}}, \qquad
+\frac{\text{FXI:C}}{\text{baseline}} = \text{BSLN} - \frac{E_{max}\,C^{\gamma}}{EC_{50}^{\gamma} + C^{\gamma}}$$
+
+with BSLN fixed to 1. The two models have separate parameters and residual
+errors, so they are packaged as two files: `Zhang_2024_frunexian_aPTT` and
+`Zhang_2024_frunexian_FXIC`. Neither contains a PK model. The plasma
+concentration `Cc` (ng/mL) is an input column supplied on every record, either
+observed or predicted by an external PK model.
+
+# Population
+
+Forty healthy Chinese adults received frunexian at 0.3, 0.6, 1.0, 1.5 or
+2.25 mg/kg/h (8 per panel) as a continuous 120-h intravenous infusion.
+Another 10 received placebo and 4 received heparin sodium 8 IU/kg/h (Table 1).
+In the frunexian arms the mean (SD) age was 30.5 (6.03) years, weight 61.81
+(8.386) kg and BMI 22.75 (1.833) kg/m^2. 47.5% were female and 97.5% were of
+Han ethnicity. Inclusion required age 18-45 years and BMI 18-28 kg/m^2. The
+Results say that all 54 dosed subjects entered the PD analysis. The number of
+subjects and observations used in the NONMEM fits is not reported.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Zhang_2024_frunexian_aPTT"))$population)
+```
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| aPTT/baseline equation | `BSLN + Emax * C^gamma / (EC50^gamma + C^gamma)` | Methods, "PK/PD modeling and model evaluation" |
+| FXI:C/baseline equation | `BSLN - Emax * C^gamma / (EC50^gamma + C^gamma)` | Methods, "PK/PD modeling and model evaluation" |
+| BSLN (both models) | 1 (fixed) | Methods ("BSLN was fixed to 1"); Table 3 |
+| aPTT `lemax` | log(1.68) | Table 3, Emax 1.68 (RSE 15%) |
+| aPTT `lec50` | log(8940) ng/mL | Table 3, EC50 8940 (RSE 37%) |
+| aPTT `lhill` | log(0.804) | Table 3, gamma 0.804 (RSE 9%) |
+| aPTT `etalemax` | log(1 + 0.084^2) | Table 3, IIV on Emax 8.4% CV |
+| aPTT `etalhill` | log(1 + 0.232^2) | Table 3, IIV on gamma 23.2% CV |
+| aPTT `propSd` | 0.061 | Table 3, Sigmaprop 6.1% |
+| FXI:C `limax` | log(1.03) | Table 3, Emax 1.03 (RSE 2%) |
+| FXI:C `lec50` | log(1300) ng/mL | Table 3, EC50 1300 (RSE 6%) |
+| FXI:C `lhill` | log(1.4) | Table 3, gamma 1.4 (RSE 9%) |
+| FXI:C `etalec50` | log(1 + 0.346^2) | Table 3, IIV on EC50 34.6% CV |
+| FXI:C `propSd` | 0.377 | Table 3, Sigmaprop 37.7% |
+
+All other IIVs in Table 3 are reported as 0 and are not included. No
+additive residual error was estimated ("Sigmaadd" is shown as "-").
+
+# Closed-form checks
+
+At `Cc = 0` both ratios equal the fixed baseline of 1. At `Cc = EC50` the
+Hill term is one half, so the typical aPTT ratio is `1 + 1.68 / 2 = 1.84` and
+the typical FXI:C ratio is `1 - 1.03 / 2 = 0.485`. Because the FXI:C Emax is
+above 1, the typical FXI:C prediction reaches 0 at
+`1300 * (1 / (1.03 - 1))^(1 / 1.4)`, about 15,900 ng/mL. That is above the highest
+concentrations observed in the study (about 11,000 ng/mL, Figure 4).
+
+```{r closed-form}
+mod_aptt <- rxode2::rxode(readModelDb("Zhang_2024_frunexian_aPTT"))
+mod_fxic <- rxode2::rxode(readModelDb("Zhang_2024_frunexian_FXIC"))
+typ_aptt <- rxode2::zeroRe(mod_aptt)
+typ_fxic <- rxode2::zeroRe(mod_fxic)
+
+c_zero_fxic <- 1300 * (1 / (1.03 - 1))^(1 / 1.4)
+chk_dat <- data.frame(
+  id = 1L,
+  time = 0:3,
+  evid = 0L,
+  Cc = c(0, 1300, 8940, c_zero_fxic)
+)
+chk_aptt <- rxSolve(typ_aptt, chk_dat, returnType = "data.frame")
+chk_fxic <- rxSolve(typ_fxic, chk_dat, returnType = "data.frame")
+chk <- data.frame(
+  Cc = chk_dat$Cc,
+  aPTT_ratio = chk_aptt$aPTT_ratio,
+  FXIC_ratio = chk_fxic$FXIC_ratio
+)
+knitr::kable(chk, digits = 4)
+
+stopifnot(
+  abs(chk$aPTT_ratio[1] - 1) < 1e-10,
+  abs(chk$FXIC_ratio[1] - 1) < 1e-10,
+  abs(chk$aPTT_ratio[3] - 1.84) < 1e-8,
+  abs(chk$FXIC_ratio[2] - 0.485) < 1e-8,
+  abs(chk$FXIC_ratio[4]) < 1e-6
+)
+```
+
+# Concentration-response curves
+
+The fitted typical curves and the 5th-95th percentile band of individual
+predictions are drawn over the observed concentration range. The band
+reflects inter-individual variability only, without residual error, for 200
+virtual subjects. The paper's Figure 4 shows LOESS smooths of the observed
+data. The model curves follow those smooths: an aPTT ratio of about 1.5 at
+3000 ng/mL and about 1.85 at 9000 ng/mL, and an FXI:C change of about -78% at
+3000 ng/mL, flattening towards -95% above 6000 ng/mL.
+
+```{r fig4, fig.width = 8, fig.height = 4}
+conc_grid <- c(0, seq(50, 11000, by = 150))
+n_sub <- 200L
+cr_dat <- expand.grid(time = seq_along(conc_grid) - 1, id = seq_len(n_sub)) |>
+  mutate(Cc = conc_grid[time + 1], evid = 0L) |>
+  select(id, time, evid, Cc)
+
+rxode2::rxSetSeed(20240401)
+cr_aptt <- rxSolve(mod_aptt, cr_dat, returnType = "data.frame")
+rxode2::rxSetSeed(20240402)
+cr_fxic <- rxSolve(mod_fxic, cr_dat, returnType = "data.frame")
+typ_curve <- data.frame(id = 1L, time = seq_along(conc_grid) - 1, evid = 0L, Cc = conc_grid)
+
+cr_sum <- bind_rows(
+  cr_aptt |>
+    group_by(Cc) |>
+    summarise(lo = quantile(ipredSim, 0.05), hi = quantile(ipredSim, 0.95), .groups = "drop") |>
+    mutate(endpoint = "aPTT ratio to baseline"),
+  cr_fxic |>
+    group_by(Cc) |>
+    summarise(lo = 100 * (quantile(ipredSim, 0.05) - 1), hi = 100 * (quantile(ipredSim, 0.95) - 1), .groups = "drop") |>
+    mutate(endpoint = "FXI:C % change from baseline")
+)
+typ_both <- bind_rows(
+  rxSolve(typ_aptt, typ_curve, returnType = "data.frame") |>
+    transmute(Cc, value = aPTT_ratio, endpoint = "aPTT ratio to baseline"),
+  rxSolve(typ_fxic, typ_curve, returnType = "data.frame") |>
+    transmute(Cc, value = 100 * (FXIC_ratio - 1), endpoint = "FXI:C % change from baseline")
+)
+
+ggplot() +
+  geom_ribbon(data = cr_sum, aes(Cc, ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line(data = typ_both, aes(Cc, value), linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Frunexian plasma concentration (ng/mL)", y = NULL) +
+  theme_bw()
+```
+
+Replicates the shape of Figure 4 of Zhang 2024 (the published figure shows a
+LOESS smooth of the observations, not the model fit).
+
+# Steady-state response by dose panel
+
+The paper does not publish a PK model. To show the response at each dose
+level, the typical models are evaluated at the published day-1 geometric-mean
+steady-state concentration of each panel (Table 2). The result is set beside
+the published maximum responses: the mean of each subject's maximum aPTT ratio
+(Table S2) and the mean maximum FXIa inhibition (Results, "Pharmacodynamics").
+
+```{r css-table}
+panels <- data.frame(
+  panel = c("0.3 mg/kg/h", "0.6 mg/kg/h", "1.0 mg/kg/h", "1.5 mg/kg/h", "2.25 mg/kg/h"),
+  rate_mgkgh = c(0.3, 0.6, 1.0, 1.5, 2.25),
+  css = c(937, 1600, 2994, 4298, 7997), # Table 2, Css geometric mean (ng/mL)
+  css_gcv = c(19.9, 18.0, 10.0, 9.7, 16.1), # Table 2, Css geometric CV%
+  emax_aptt_obs = c(1.33, 1.46, 1.59, 1.80, 1.92), # Table S2 / Results, mean maximum aPTT ratio
+  max_inh_obs = c(56.14, 75.21, 83.25, 92.25, 95.66) # Results, mean maximum FXIa inhibition (%)
+)
+panels$panel <- factor(panels$panel, levels = panels$panel)
+
+css_dat <- data.frame(id = 1L, time = seq_len(nrow(panels)) - 1, evid = 0L, Cc = panels$css)
+panels$aptt_typ <- rxSolve(typ_aptt, css_dat, returnType = "data.frame")$aPTT_ratio
+panels$inh_typ <- -100 * (rxSolve(typ_fxic, css_dat, returnType = "data.frame")$FXIC_ratio - 1)
+
+panels |>
+  select(panel, css, aptt_typ, emax_aptt_obs, inh_typ, max_inh_obs) |>
+  dplyr::rename(
+    "Dose panel" = panel,
+    "Css (ng/mL)" = css,
+    "Typical aPTT ratio at Css" = aptt_typ,
+    "Observed mean max aPTT ratio" = emax_aptt_obs,
+    "Typical FXI:C inhibition at Css (%)" = inh_typ,
+    "Observed mean max FXIa inhibition (%)" = max_inh_obs
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 2, 1, 1))
+```
+
+The typical response at Css is a centre, while the published values are means
+of each subject's maximum over the full sampling schedule. The published values
+should therefore be higher, and the gap should be largest where residual
+error and inter-individual variability are largest. The FXI:C model has a 37.7%
+proportional residual error and is steep around its EC50 near the lower doses.
+
+A like-for-like check simulates the per-subject maximum. Each of 200 virtual
+subjects per panel is given a steady-state concentration drawn from a
+log-normal distribution with the Table 2 geometric mean and geometric CV. The
+subject keeps that concentration at the on-infusion PD samples after steady
+state, at 2, 8, 24, 48, 96 and 120 h (Methods, "Sample collection"). Each
+subject's maximum of the simulated observations, with residual error, is then
+taken and averaged over the panel.
+
+```{r max-sim}
+pd_times <- c(2, 8, 24, 48, 96, 120)
+n_arm <- 200L
+rxode2::rxSetSeed(20240403)
+subj <- panels |>
+  select(panel, css, css_gcv) |>
+  slice(rep(seq_len(n()), each = n_arm)) |>
+  mutate(
+    id = row_number(),
+    css_i = css * exp(rnorm(n(), 0, sqrt(log(1 + (css_gcv / 100)^2))))
+  )
+max_dat <- subj |>
+  select(id, panel, css_i) |>
+  tidyr::crossing(time = pd_times) |>
+  transmute(id, time, evid = 0L, Cc = css_i, panel) |>
+  arrange(id, time)
+
+rxode2::rxSetSeed(20240404)
+sim_max_aptt <- rxSolve(mod_aptt, max_dat, keep = "panel", returnType = "data.frame")
+rxode2::rxSetSeed(20240405)
+sim_max_fxic <- rxSolve(mod_fxic, max_dat, keep = "panel", returnType = "data.frame")
+
+max_sum <- sim_max_aptt |>
+  group_by(panel, id) |>
+  summarise(max_aptt = max(sim), .groups = "drop") |>
+  inner_join(
+    sim_max_fxic |>
+      group_by(panel, id) |>
+      summarise(max_inh = -100 * (min(sim) - 1), .groups = "drop"),
+    by = c("panel", "id")
+  ) |>
+  group_by(panel) |>
+  summarise(sim_aptt = mean(max_aptt), sim_inh = mean(max_inh), .groups = "drop") |>
+  inner_join(panels |> select(panel, emax_aptt_obs, max_inh_obs), by = "panel") |>
+  mutate(
+    pct_diff_aptt = 100 * (sim_aptt - emax_aptt_obs) / emax_aptt_obs,
+    pct_diff_inh = 100 * (sim_inh - max_inh_obs) / max_inh_obs
+  )
+
+max_sum |>
+  select(panel, sim_aptt, emax_aptt_obs, pct_diff_aptt, sim_inh, max_inh_obs, pct_diff_inh) |>
+  dplyr::rename(
+    "Dose panel" = panel,
+    "Simulated mean max aPTT ratio" = sim_aptt,
+    "Observed mean max aPTT ratio" = emax_aptt_obs,
+    "aPTT % diff" = pct_diff_aptt,
+    "Simulated mean max FXI:C inhibition (%)" = sim_inh,
+    "Observed mean max FXIa inhibition (%)" = max_inh_obs,
+    "Inhibition % diff" = pct_diff_inh
+  ) |>
+  knitr::kable(digits = c(0, 2, 2, 1, 1, 1, 1))
+
+# Robust centre of the per-panel agreement: a mis-transcribed Emax, EC50 or
+# Hill coefficient shifts every panel by tens of percent.
+stopifnot(
+  abs(median(max_sum$pct_diff_aptt)) < 10,
+  abs(median(max_sum$pct_diff_inh)) < 15
+)
+```
+
+```{r max-sim-report, echo = FALSE}
+fmt_range <- function(x) paste0(sprintf("%+.1f", min(x)), "% to ", sprintf("%+.1f", max(x)), "%")
+worst_inh <- max_sum$panel[which.max(abs(max_sum$pct_diff_inh))]
+```
+
+The simulated per-subject maxima differ from the published means by
+`r fmt_range(max_sum$pct_diff_aptt)` for the aPTT ratio and
+`r fmt_range(max_sum$pct_diff_inh)` for FXI:C inhibition across the five
+panels. The largest FXI:C difference is in the `r worst_inh` panel. That is
+where the concentration-response curve is steepest relative to the spread of
+concentrations, and where the 37.7% proportional residual error inflates a
+per-subject maximum most. This simulation holds each subject's concentration at its steady-state
+value and leaves out the post-infusion samples, the variation of concentration
+within a subject over 5 days, and any drift in the assay baseline. It is an
+approximate check, not a reproduction of the trial.
+
+# Time course with an illustrative PK driver
+
+The packaged models need a concentration input. To illustrate the time course
+of Figure 2a, a one-compartment constant-rate-infusion profile is built from
+each panel's mean NCA clearance and volume (Table 2). The elimination rate
+constant `CL / Vd` ranges from 0.48 to 0.61 1/h across the panels, within 4%
+of each panel's Table 2 lambda-z. This profile is **not** part of the packaged models. It serves only
+as a driver for this vignette.
+
+```{r pk-driver}
+pk_nca <- data.frame(
+  panel = panels$panel,
+  rate_mgkgh = panels$rate_mgkgh,
+  cl_lhkg = c(0.299, 0.333, 0.311, 0.324, 0.258), # Table 2, mean CL (L/h/kg)
+  vd_lkg = c(0.546, 0.544, 0.568, 0.677, 0.521) # Table 2, mean Vd (L/kg)
+)
+t_inf <- 120
+tc_grid <- sort(unique(c(seq(0, 24, by = 0.25), seq(24, 144, by = 1), t_inf + seq(0, 4, by = 0.1))))
+driver <- pk_nca |>
+  tidyr::crossing(time = tc_grid) |>
+  mutate(
+    k = cl_lhkg / vd_lkg,
+    css_model = 1000 * rate_mgkgh / cl_lhkg, # ng/mL
+    Cc = ifelse(
+      time <= t_inf,
+      css_model * (1 - exp(-k * time)),
+      css_model * (1 - exp(-k * t_inf)) * exp(-k * (time - t_inf))
+    ),
+    id = as.integer(panel)
+  ) |>
+  arrange(id, time)
+```
+
+PKNCA on the driver profile confirms that it reproduces the published day-1
+exposure: AUC0-24 against Table 2, and the 24-h concentration against the
+day-1 steady-state concentration Css.
+
+```{r pknca}
+conc_obj <- PKNCA::PKNCAconc(driver, Cc ~ time | panel + id)
+dose_df <- driver |>
+  filter(time == 0) |>
+  mutate(dose = rate_mgkgh * t_inf) |>
+  select(panel, id, time, dose)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | panel + id, duration = t_inf, route = "intravascular")
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, clast.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+ref_nca <- data.frame(
+  panel = panels$panel,
+  auclast = c(22512, 42555, 73450, 109172, 198246), # Table 2, AUC0-24h geometric mean (h*ng/mL)
+  clast.obs = panels$css # Table 2, Css geometric mean (ng/mL)
+)
+sim_nca <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("auclast", "clast.obs")) |>
+  select(panel, PPTESTCD, PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = ref_nca,
+  by = "panel",
+  units = c(auclast = "h*ng/mL", clast.obs = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Driver-profile day-1 NCA vs Zhang 2024 Table 2 (geometric means). Clast at 24 h is compared against the published day-1 Css. * marks rows differing by more than 20%.")
+
+drv_diff <- sim_nca |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(ref_nca, by = "panel", suffix = c("_sim", "_ref")) |>
+  mutate(
+    d_auc = 100 * (auclast_sim - auclast_ref) / auclast_ref,
+    d_css = 100 * (clast.obs_sim - clast.obs_ref) / clast.obs_ref
+  )
+```
+
+The driver's AUC0-24 differs from Table 2 by `r fmt_range(drv_diff$d_auc)`,
+and its 24-h concentration differs from the published Css by
+`r fmt_range(drv_diff$d_css)`. The plateau of the driver is the infusion rate
+divided by the arithmetic-mean CL, whereas Table 2 reports geometric means,
+and the NCA Css averages the concentrations over the rest of day 1 after
+reaching steady state. These differences belong to the illustrative driver,
+not to the PD models.
+
+```{r time-course, fig.width = 8, fig.height = 4}
+tc_dat <- driver |>
+  transmute(id, time, evid = 0L, Cc, panel)
+tc_aptt <- rxSolve(typ_aptt, tc_dat, keep = "panel", returnType = "data.frame")
+tc_fxic <- rxSolve(typ_fxic, tc_dat, keep = "panel", returnType = "data.frame")
+tc <- bind_rows(
+  tc_aptt |> transmute(panel, time, value = aPTT_ratio, endpoint = "aPTT ratio to baseline"),
+  tc_fxic |> transmute(panel, time, value = 100 * (FXIC_ratio - 1), endpoint = "FXI:C % change from baseline")
+)
+ggplot(tc, aes(time, value, colour = panel)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 144, by = 24)) +
+  labs(x = "Time since start of infusion (h)", y = NULL, colour = "Dose panel") +
+  theme_bw()
+```
+
+Replicates the shape of Figure 2a of Zhang 2024, which plots the mean (SD)
+observed aPTT ratio over time. During infusion the model predicts an aPTT ratio
+plateau of `r sprintf("%.2f", min(tc_aptt$aPTT_ratio[tc_aptt$time == 96]))` to
+`r sprintf("%.2f", max(tc_aptt$aPTT_ratio[tc_aptt$time == 96]))` across the
+panels. Twelve hours after the end of infusion, at 132 h, every panel is back
+below `r sprintf("%.2f", max(tc_aptt$aPTT_ratio[tc_aptt$time == 132]))`. This
+matches the rapid onset and offset the paper reports.
+
+# Assumptions and deviations
+
+* **No PK model.** The source analysed frunexian PK by NCA only. The packaged
+  models take the plasma concentration as the input column `Cc` (ng/mL), as
+  in the source, where the PD models were fitted against measured plasma
+  concentrations. The one-compartment profile in this vignette is an
+  illustration built from the NCA means of Table 2 and is not part of either
+  model.
+* **IIV scale.** Table 3 reports IIV as CV%. The random effects are taken as
+  log-normal (NONMEM exponential), with `omega^2 = log(1 + CV^2)`. The paper
+  does not state the transformation.
+* **Residual error.** "Sigmaprop (%)" in Table 3 is read as the proportional
+  residual SD in percent (6.1% and 37.7%). No additive term was estimated.
+* **Parameter names.** The FXI:C model subtracts the drug effect from
+  baseline, so the paper's Emax for that model is encoded as the canonical
+  maximal decrease `limax`. The value is unchanged.
+* **Output names.** The outputs `aPTT_ratio` and `FXIC_ratio` are
+  ratio-to-baseline quantities. They are declared paper-specific and leave
+  one naming-convention warning per model. The registered `aPTT` canonical is
+  the absolute clotting time in seconds and is not interchangeable with a
+  ratio. A second model with either output would be the trigger to register
+  the name.
+* **Negative FXI:C predictions.** With the published Emax of 1.03, the
+  typical FXI:C ratio drops below 0 above about 15,900 ng/mL. That is outside
+  the observed concentration range. The model is encoded as published,
+  without truncation.
+* **Fitted population.** The number of subjects and observations in the
+  NONMEM fits is not reported. `population$n_subjects` records the 40
+  frunexian recipients, who provided the concentration-response data.
+* **Errata.** A EuropePMC search on 2026-12-09 for "frunexian" found no
+  erratum or correction to this article.
