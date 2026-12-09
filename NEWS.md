@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Morrissey 2019 atezolizumab exposure-response and TGI-OS models ([doi:10.1007/s00280-019-03954-8](https://doi.org/10.1007/s00280-019-03954-8)) -- adults with advanced NSCLC or urothelial carcinoma.
+- Add Katsube 2019 lusutrombopag PK and platelet PD ([doi:10.1007/s40262-019-00770-4](https://doi.org/10.1007/s40262-019-00770-4)) -- healthy adults and thrombocytopenic adults with chronic liver disease.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
