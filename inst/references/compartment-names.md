@@ -2834,12 +2834,12 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Khan_2015_ciprofloxacin.R`, `Mohamed_2016_colistin_meropenem.R`, `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`, `Svensson_2016_rifampicin.R`, `Wicha_2018_rifampicin.R`, `Thorsted_2020_cefuroxime_endotoxin.R` (in-vitro E. coli time-kill; log10 of S + R + F).
 - **Notes:** Transform base (ln vs log10) is paper-dependent and documented in each source file.
 
-### log_endotoxin (**canonical log endotoxin PD output**)
+### log_total_bacteria (**canonical log total-bacterial-number PD output**)
 - **Type:** compartment
-- **Role:** Log-transformed endotoxin (lipopolysaccharide) concentration output, in endotoxin units (EU) per mL from a Limulus amebocyte lysate assay. The endotoxin companion of `log_cfu` in bacterial time-kill models that link antibiotic killing to endotoxin release.
-- **Source aliases:** `log10(EU/mL)` -- Thorsted 2020 Figures 1, 3 and 4.
-- **Example models:** `Thorsted_2020_cefuroxime_endotoxin.R` (founding example; log10 of the observed baseline `ENDOTOXIN_BL` plus the endotoxin released by growth and drug-induced killing, additive residual error on the log10 scale).
-- **Notes:** Transform base follows the `log_cfu` convention: documented per model (log10 in the founding model). The analyte token is spelled out (`endotoxin`, not `etx`). Distinct from a linear-scale endotoxin concentration such as the `Cc` of `Thorsted_2019_endotoxin.R`, where endotoxin is the administered drug rather than a bacterial product.
+- **Role:** Log-transformed TOTAL bacterial number, as counted by the most-probable-number (MPN) assay after resuscitation of non-culturable bacteria (for example with Rpf-containing culture supernatant). In a multistate TB (MTP) model it observes the fast- + slow-multiplying + non-multiplying states, `log(F + S + N)`, where the companion `log_cfu` observes only the culturable `log(F + S)`.
+- **Source aliases:** `PREDMPN` / `MPN` (Clewe 2020 Eq. 4 and NMcode `ASSAY.EQ.2`).
+- **Example models:** `Clewe_2020_TB_MTP_invitro.R`, `Clewe_2020_TB_MTP_rifampicin_invitro.R`, `Clewe_2020_TB_MTP_mouse.R`.
+- **Notes:** Named for the quantity measured rather than for the assay, per the spelled-out policy for new canonicals; the token `mpn` is also a source alias of a nucleoside-monophosphate state (Gallo 2021), so it is not used as an output name. Transform base (ln vs log10) is paper-dependent and documented in each source file; residual `addSd_log_total_bacteria`. A model that observes total bacteria by another method (e.g. a molecular count) reuses this name when the quantity is the same F + S + N total.
 
 ### ttp (**canonical mycobacterial time-to-positivity PD output**)
 - **Type:** compartment

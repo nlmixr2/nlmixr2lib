@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chigutsa 2020 abemaciclib with its active metabolites M2 and M20, as developed and as re-estimated with MONARCH 2 ([doi:10.1002/psp4.12544](https://doi.org/10.1002/psp4.12544)) -- adults with advanced cancer and healthy adults (registers the `m20` metabolite suffix and `lclint_form_<metab>`).
+- Add Clewe 2020 multistate tuberculosis (MTP) models with CFU and MPN outputs, including rifampicin ([doi:10.1007/s10928-020-09694-0](https://doi.org/10.1007/s10928-020-09694-0)) -- in vitro M. tuberculosis H37Rv cultures and BALB/c mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
