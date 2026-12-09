@@ -27,6 +27,13 @@ ui_vas  <- rxode2::rxode(readModelDb("Kim_2026_zolpidem_vas"))
 cat("* Citation: ", ui_pk$reference, "\n", sep = "")
 cat("* Article: <https://doi.org/10.1002/psp4.70208>\n")
 cat("* Supplementary Data S1-S4: the four deposited NONMEM control streams\n")
+cat(
+  "* Conference abstract: Kim HC, Sunwoo J, Yoon S, Jang IJ, Chung JY. ",
+  "Population pharmacokinetic-pharmacodynamic analysis of zolpidem to ",
+  "explore sex differences in healthy volunteers. PAGE 33 (2025) Abstr ",
+  "11505. <https://www.page-meeting.org/?abstract=11505>\n",
+  sep = ""
+)
 ```
 
 Kim 2026 gave 30 healthy Korean volunteers a single 10 mg oral dose of

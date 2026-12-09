@@ -11,6 +11,12 @@ Li_2025_modakafuspAlfa <- function() {
     "from Figure 1 and from the NONMEM control stream reproduced in the",
     "Supporting Information. Companion model:",
     "modellib('Li_2025_modakafuspAlfa_mprotein').",
+    "Also presented as Santulli A, Li C, Cook SF, Suryanarayan K, Parot X, Van",
+    "Wart S, Mager DE, Gupta N. Population Pharmacokinetic (PK) and",
+    "Pharmacokinetic-Pharmacodynamic (PK-PD) Modeling of Serum M-Protein in an",
+    "Ongoing Phase 1/2 Study of Modakafusp Alfa in Patients with",
+    "Relapsed/Refractory Multiple Myeloma. PAGE 32 (2024) Abstr 11068",
+    "[www.page-meeting.org/?abstract=11068].",
     sep = " "
   )
   vignette <- "Li_2025_modakafuspAlfa"

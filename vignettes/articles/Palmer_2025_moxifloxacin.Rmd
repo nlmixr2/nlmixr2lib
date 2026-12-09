@@ -25,6 +25,10 @@ library(ggplot2)
 * Supplement (Supplementary Material 1-9, including the final NONMEM control
   stream in Supplementary Material 9):
   <https://europepmc.org/article/PMC/PMC12122143>
+* Conference abstract: Zou Y, Palmer M, Hesseling A, Karlsson MO, Denti P,
+  Garcia-Prats AJ, Svensson EM. Pharmacokinetics and dosing of dispersible
+  moxifloxacin formulation in children with rifampicin-resistance tuberculosis.
+  PAGE 32 (2024) Abstr 11025. <https://www.page-meeting.org/?abstract=11025>
 
 # Population
 

@@ -11,6 +11,11 @@ Bertin_2026_levosimendan <- function() {
     "NONMEM control stream reproduced in Electronic Supplementary Material",
     "'Supplementary 10: NONMEM code for final model', cross-checked against",
     "Table 2 of the main paper (which rounds several of them).",
+    "Also presented as Bertin S, Guidi M, Haefliger D, Thoueille P, Bardinet",
+    "C, Decosterd LA, Perez MH, Giraud R, Assouline B, Schneider A, Buclin T,",
+    "Livio F. Population pharmacokinetics of levosimendan and its metabolites",
+    "OR-1855 and OR-1896 in critically ill adults and children on ECMO. PAGE",
+    "33 (2025) Abstr 11345 [www.page-meeting.org/?abstract=11345].",
     sep = " "
   )
   vignette <- "Bertin_2026_levosimendan"

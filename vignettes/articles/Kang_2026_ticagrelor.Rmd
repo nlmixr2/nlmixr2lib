@@ -24,6 +24,10 @@ library(ggplot2)
 * Article: <https://doi.org/10.1002/cpt.70282>
 * Supplement (Figures S1-S4, Table S1, Appendices S1-S3, including the NONMEM
   control file): <https://europepmc.org/article/PMC/PMC13264463>
+* Conference abstract: Min KL, Kuk RK, Kang S, Hahn J, Wi J, Chang MJ.
+  Population pharmacokinetics of ticagrelor and active metabolite during
+  veno-arterial extracorporeal membrane oxygenation. PAGE 31 (2023) Abstr 10378.
+  <https://www.page-meeting.org/?abstract=10378>
 
 Kang 2026 is the first clinical study of ticagrelor and its active metabolite
 AR-C124910XX (TAM) in patients supported by veno-arterial extracorporeal

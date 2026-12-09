@@ -22,6 +22,10 @@ library(ggplot2)
 * Citation: `r rxode2::rxode(readModelDb("Ji_2025_eravacycline"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Ji_2025_eravacycline"))$description`
 * Article: <https://doi.org/10.1128/aac.01065-24>
+* Conference abstract: Ji X, Mak W, Xiang X, Li Y, Zhu X. Population
+  pharmacokinetics and pharmacodynamics of eravacycline against pulmonary
+  infections. PAGE 31 (2023) Abstr 10320.
+  <https://www.page-meeting.org/?abstract=10320>
 
 Ji and colleagues re-analysed the Phase I bronchopulmonary-disposition study of
 intravenous eravacycline (TP-434-006) to build a population PK model of total
