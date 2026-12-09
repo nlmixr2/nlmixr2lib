@@ -3044,6 +3044,8 @@ navbar:
         href: articles/Dabour_2026_doxorubicin.html
       - text: "Doxorubicin (Freyer 2000)"
         href: articles/Freyer_2000_AVI_regimen.html
+      - text: "Doxorubicin (Fudio 2023)"
+        href: articles/Fudio_2023_lurbinectedin_doxorubicin.html
       - text: "Doxorubicin (Janssen 2023)"
         href: articles/Janssen_2023_pregnancy_cytotoxics.html
       - text: "Doxorubicin (Kunarajah 2017)"
@@ -5942,6 +5944,8 @@ navbar:
         href: articles/Yang_2026_lurasidone.html
       - text: "Lurbinectedin (FernandezTeruel 2022)"
         href: articles/FernandezTeruel_2022_lurbinectedin.html
+      - text: "Lurbinectedin (Fudio 2023)"
+        href: articles/Fudio_2023_lurbinectedin_doxorubicin.html
       - text: "Lurbinectedin neutropenia grade4 (FernandezTeruel 2022)"
         href: articles/FernandezTeruel_2022_lurbinectedin.html
       - text: "Lurbinectedin neutropenia grade4 auctot (FernandezTeruel 2022)"
@@ -12468,6 +12472,7 @@ articles:
   - articles/Fu_2022_teicoplanin
   - articles/Fu_2023_cardiovascular
   - articles/Fuchs_2014_gentamicin
+  - articles/Fudio_2023_lurbinectedin_doxorubicin
   - articles/Fuhr_2020_dabigatran
   - articles/Fuhr_2022_felodipine
   - articles/Fujita_2026_influenza

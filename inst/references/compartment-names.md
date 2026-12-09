@@ -8106,7 +8106,7 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Type:** metabolite-suffix
 - **Role:** Doxorubicinol, C-13 alcohol metabolite of doxorubicin.
 - **Source aliases:** none.
-- **Example models:** `Kunarajah_2017_doxorubicin.R`.
+- **Example models:** `Kunarajah_2017_doxorubicin.R`, `Fudio_2023_doxorubicin.R` (apparent CLm/fm and Vm/fm, so `central_doxol` holds the amount divided by fm).
 
 ### amroh (**canonical amrubicinol suffix**)
 - **Type:** metabolite-suffix
