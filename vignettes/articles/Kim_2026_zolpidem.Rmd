@@ -290,6 +290,8 @@ pk_sim <- rxode2::rxSolve(ui_pk, pk_events, returnType = "data.frame") |>
 # rxUi handle on some builds. Assert that it did not, so this vignette can never
 # ship an all-zero profile that merely looks like a flat plot.
 stopifnot(max(pk_sim$Cc) > 1)
+# A subject the solver failed on comes back as NA rows; none may.
+stopifnot(all(is.finite(pk_sim$Cc)))
 ```
 
 ```{r pk-typical}
@@ -302,6 +304,7 @@ typ_events <- data.frame(
   evid = c(1L, rep(0L, length(pk_grid)))
 )
 pk_typ <- rxode2::rxSolve(rxode2::zeroRe(ui_pk), typ_events, returnType = "data.frame")
+stopifnot(all(is.finite(pk_typ$Cc)))
 ```
 
 ## Figure: plasma zolpidem concentration-time profile
@@ -333,7 +336,6 @@ ggplot(pk_band, aes(time)) +
 
 ```{r pknca}
 nca_conc <- pk_sim |>
-  filter(!is.na(Cc)) |>
   transmute(id, time, Cc, treatment = "Zolpidem 10 mg single oral dose")
 
 nca_dose <- pk_events |>
@@ -494,6 +496,13 @@ sim_crt  <- solve_pd(ui_crt)
 sim_vas  <- solve_pd(ui_vas)
 
 stopifnot(max(sim_dsst$Cc) > 1, max(sim_crt$Cc) > 1, max(sim_vas$Cc) > 1)
+# Every subject solves and every endpoint is finite over the whole grid, so the
+# bands below summarise all subjects rather than the ones that happened to solve.
+stopifnot(
+  all(is.finite(sim_dsst$Cc)), all(is.finite(sim_dsst$DSST)),
+  all(is.finite(sim_crt$Cc)),  all(is.finite(sim_crt$CRT)),
+  all(is.finite(sim_vas$Cc)),  all(is.finite(sim_vas$VAS))
+)
 ```
 
 A typical-value (etas zeroed) solve at the reference covariates -- weight
@@ -530,6 +539,9 @@ stopifnot(
   abs(typ_crt$emax[1]   -   5.6) < 1e-9,
   abs(typ_vas$ec50[1]   - 146) < 1e-9,
   abs(typ_vas$hill[1]   -   1.92) < 1e-9
+)
+stopifnot(
+  all(is.finite(typ_dsst$DSST)), all(is.finite(typ_crt$CRT)), all(is.finite(typ_vas$VAS))
 )
 ```
 
@@ -682,7 +694,6 @@ age of 29.5 years). Time is plotted on the study clock, with dosing at 24 h.
 ```{r fig-pd, fig.height = 8, fig.cap = "Simulated PD time courses. Ribbon = 5th-95th percentile of the simulated cohort, solid line = median, dashed line = the reference-subject typical-value profile. The vertical line marks dosing at t = 24 h. Replicates the layout of Kim 2026 Figure 2B-D."}
 band_of <- function(sim, var) {
   sim |>
-    filter(!is.na(.data[[var]])) |>
     group_by(time) |>
     summarise(
       lo = quantile(.data[[var]], 0.05),
@@ -695,7 +706,6 @@ band_of <- function(sim, var) {
 
 typ_of <- function(typ, var) {
   typ |>
-    filter(!is.na(.data[[var]])) |>
     transmute(time, value = .data[[var]], endpoint = var)
 }
 
