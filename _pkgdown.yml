@@ -7774,6 +7774,8 @@ navbar:
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
       - text: "Oxaliplatin organoid (Zhu 2023)"
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
+      - text: "Oxaliplatin rat (Kobuchi 2020)"
+        href: articles/Kobuchi_2020_oxaliplatin_rat.html
       - text: "Oxaliplatin rat (Kobuchi 2021)"
         href: articles/Kobuchi_2021_oxaliplatin_rat.html
       - text: "Oxcarbazepine (Jang 2021)"
@@ -13667,7 +13669,7 @@ articles:
   - articles/Knibbe_2005_propofol
   - articles/Knibbe_2009_morphine
   - articles/Knights_2015_aripiprazole
-  - articles/Knuijver_2024_ibogaine
+  - articles/Kobuchi_2020_oxaliplatin_rat
   - articles/Kobuchi_2021_oxaliplatin_rat
   - articles/Kobuchi_2025_dapagliflozin
   - articles/Koele_2024_tb_bacterialload
