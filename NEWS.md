@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sundell 2021 rifampicin and 25-desacetylrifampicin ([doi:10.1093/jac/dkab258](https://doi.org/10.1093/jac/dkab258)) -- Rwandan adults coinfected with TB and HIV, with or without efavirenz-based ART.
+- Add Hodiamont 2021 vancomycin ([doi:10.1093/jac/dkab278](https://doi.org/10.1093/jac/dkab278)) -- critically ill adults in the ICU.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
