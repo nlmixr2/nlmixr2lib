@@ -1,0 +1,404 @@
+---
+title: "Benzylpenicillin and azithromycin against Mycobacterium avium complex in the hollow fiber system (Deshpande 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benzylpenicillin and azithromycin against Mycobacterium avium complex in the hollow fiber system (Deshpande 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Deshpande D, Magombedze G, Srivastava S, Gumbo T. Antibacterial
+  action of penicillin against *Mycobacterium avium* complex. IJTLD Open.
+  2024;1(8):362-368.
+* Article: <https://doi.org/10.5588/ijtldopen.24.0238> (open access,
+  PMC11308404)
+
+Deshpande 2024 gave benzylpenicillin to the hollow fiber system model of
+intracellular *Mycobacterium avium* complex (HFS-MAC) at seven exposures and
+described the bacterial burden with two ordinary differential equations
+(Supplementary Methods, Eq. 2 and 3): a drug-susceptible wild type $B_w$ and a
+drug-resistant mutant $B_m$ grow logistically towards a shared capacity
+$K_{max}$, the drug kills the wild type at the first-order rate $\gamma_s$, and
+the wild type seeds the mutant at rate $m$:
+
+$$\frac{dB_w}{dt} = r_w B_w \left(1 - \frac{B_w + B_m}{K_{max}}\right) - m B_w - \gamma_s B_w$$
+
+$$\frac{dB_m}{dt} = r_m B_m \left(1 - \frac{B_w + B_m}{K_{max}}\right) + m B_w$$
+
+The same equations were fitted to earlier HFS-MAC data for azithromycin alone
+and for azithromycin plus ethambutol. The paper therefore contributes three
+model files, all with this structure (states `S` = $B_w$ and `R` = $B_m$, in
+CFU/mL; output `log_cfu` = log10 of the total burden):
+
+* `Deshpande_2024_benzylpenicillin_hfs`: benzylpenicillin, one parameter set
+  per regimen (Table); the defaults are Regimen 8, the continuous infusion.
+* `Deshpande_2024_azithromycin_hfs`: azithromycin at the 500 mg/day exposure
+  (Supplementary Table S3).
+* `Deshpande_2024_azithromycin_ethambutol_hfs`: azithromycin 500 mg/day plus
+  ethambutol 15 mg/kg/day (Supplementary Table S3).
+
+The drug exposure is not a model input. The authors fitted the mutant growth
+rate, the mutation rate, the capacity and the kill rate separately to each
+regimen, holding the wild-type growth rate at the non-treated-control estimate;
+a different exposure is simulated by supplying that regimen's parameter set.
+
+```{r models}
+mod_pen <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs"))
+mod_azm <- rxode2::rxode(readModelDb("Deshpande_2024_azithromycin_hfs"))
+mod_azm_emb <- rxode2::rxode(readModelDb("Deshpande_2024_azithromycin_ethambutol_hfs"))
+```
+
+# Population
+
+This is an in vitro system, not a patient population. *M. avium* ATCC 700898
+(benzylpenicillin MIC 2 mg/L, with or without avibactam) was grown inside
+THP-1 monocytes in the peripheral compartment of eight hollow fiber units: a
+non-treated control (R1) and benzylpenicillin given once daily (R2), twice
+daily (R3-R7) or as a continuous infusion (R8). The regimens produced a
+percentage of time above the MIC (%T>MIC) of 20, 40, 50, 60, 66, 75 and 100%
+for R2-R8. The bacterial burden was measured on agar on days 0, 2, 7, 14, 21
+and 28; the Day-0 burden was 5.85 log10 CFU/mL, and 0.068 of the inoculum grew
+on agar containing 6 mg/L benzylpenicillin (3x MIC). The azithromycin and
+azithromycin-ethambutol data come from an earlier HFS-MAC study (Srivastava
+2017), three replicate units per regimen (Figure 2H and 2I).
+
+The same information is available programmatically via each model's
+`population` metadata, for example `mod_pen$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| ODEs for `S`, `R` | logistic growth, mutation, kill | Supplementary Methods, Eq. 2 and 3 |
+| Rates on the linear CFU/mL scale, per day | -- | Supplementary Methods; Figure 2 (see Assumptions) |
+| `lkgrow` (benzylpenicillin) | log(0.75), fixed | Table, row 'r w' (control estimate; 'Fixed' in the regimen fits) |
+| `lkgrow_res`, `lkmut`, `log10cfumax`, `lkkill` (benzylpenicillin, R2-R8) | per regimen, below | Table, rows 'r m', 'm', 'K max', 'gamma s' |
+| `log10cfu0` (benzylpenicillin) | 5.85, fixed | Results, 'The Day 0 bacterial burden (B0) was 5.85 log10 CFU/mL' |
+| `R(0)` | 0 | Figure 2 (the resistant trajectories start at 0) |
+| `lkgrow` (both azithromycin models) | log(0.69), fixed | Supplementary Table S3, row 'r w', Control |
+| `lkgrow_res` (azithromycin; combination) | log(0.68); log(0.97) | Supplementary Table S3, row 'r m' |
+| `lkmut` (azithromycin; combination) | log(0.004); log(8.32e-5) | Supplementary Table S3, row 'm' |
+| `log10cfumax` (azithromycin; combination) | 7.87; 8.66 | Supplementary Table S3, row 'K max' |
+| `lkkill` (azithromycin; combination) | log(0.74); log(0.94) | Supplementary Table S3, row 'gamma s' |
+| `log10cfu0` (azithromycin; combination) | 5.5; 4.9, fixed | digitised from Figure 2H and 2I at day 0 |
+| `addSd` (all three) | 0, fixed | not reported |
+
+The benzylpenicillin parameter sets, as printed in the Table. The Table heads
+its columns 'Regimen 1' to 'Regimen 7', but they are the seven treated
+regimens R2-R8: Figure 3 plots the first column's kill rate (0.003) at %T>MIC
+20% and the last column's (0.98) at 100%.
+
+```{r pen-sets}
+pen_sets <- tibble::tribble(
+  ~regimen, ~ftmic, ~kgrow_res, ~kmut, ~log10cfumax, ~kkill,
+  "R2", 20, 0.76, 0.36, 8.34, 0.003,
+  "R3", 40, 0.77, 0.44, 7.96, 0.35,
+  "R4", 50, 0.75, 0.124, 7.94, 0.55,
+  "R5", 60, 0.74, 0.008, 8.49, 0.56,
+  "R6", 66, 0.54, 0.0064, 8.82, 0.99,
+  "R7", 75, 0.67, 1.6e-3, 8.20, 0.97,
+  "R8", 100, 0.25, 4.4e-5, 8.13, 0.98
+)
+pen_sets |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "%T>MIC" = ftmic,
+    "rm (1/day)" = kgrow_res,
+    "m (1/day)" = kmut,
+    "Kmax (log10 CFU/mL)" = log10cfumax,
+    "gamma_s (1/day)" = kkill
+  ) |>
+  knitr::kable()
+```
+
+The model file's defaults are the R8 row:
+
+```{r pen-defaults}
+ini_pen <- mod_pen$iniDf
+stopifnot(
+  isTRUE(all.equal(exp(ini_pen$est[ini_pen$name == "lkgrow_res"]), 0.25)),
+  isTRUE(all.equal(exp(ini_pen$est[ini_pen$name == "lkmut"]), 4.4e-5)),
+  isTRUE(all.equal(ini_pen$est[ini_pen$name == "log10cfumax"], 8.13)),
+  isTRUE(all.equal(exp(ini_pen$est[ini_pen$name == "lkkill"]), 0.98))
+)
+```
+
+# Simulation
+
+There is no dose: each regimen's drug effect is in its parameter set, and the
+wild type starts at the Day-0 burden. Each regimen is solved over 90 days, the
+span of Figure 2, by passing its parameter set to `rxSolve(params = )`.
+
+```{r solve-helper}
+times <- sort(unique(c(seq(0, 90, by = 0.25), 2, 7, 14, 21, 28)))
+ev <- rxode2::et(times, cmt = "S")
+
+solve_set <- function(mod, params, label) {
+  out <- rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame")
+  out$label <- label
+  out
+}
+
+pen_sim <- dplyr::bind_rows(lapply(seq_len(nrow(pen_sets)), function(i) {
+  s <- pen_sets[i, ]
+  solve_set(
+    mod_pen,
+    data.frame(
+      lkgrow_res = log(s$kgrow_res),
+      lkmut = log(s$kmut),
+      log10cfumax = s$log10cfumax,
+      lkkill = log(s$kkill)
+    ),
+    s$regimen
+  )
+}))
+stopifnot(!anyNA(pen_sim$log_cfu), nrow(pen_sim) == 7 * length(times))
+```
+
+## Total burden against the observed data (Figure 2A-G)
+
+The observed total burden in Figure 2A-G was digitised by the maintainers
+(day 0, 2, 7, 14, 21 and 28 for each regimen) and is compared with the
+simulated `log_cfu`. The model is deterministic, so the comparison is exact
+for the parameter sets as printed; the remaining gap is the authors' fit
+residual plus digitisation error.
+
+```{r fig2-observed}
+obs_fig2 <- tibble::tribble(
+  ~label, ~time, ~obs,
+  "R2", 0, 5.85, "R2", 2, 6.55, "R2", 7, 7.75, "R2", 14, 8.55, "R2", 21, 8.20, "R2", 28, 8.30,
+  "R3", 0, 5.85, "R3", 2, 6.10, "R3", 7, 7.75, "R3", 14, 7.95, "R3", 21, 8.05, "R3", 28, 7.70,
+  "R4", 0, 5.85, "R4", 2, 6.20, "R4", 7, 7.45, "R4", 14, 8.00, "R4", 21, 7.75, "R4", 28, 8.05,
+  "R5", 0, 5.85, "R5", 2, 6.15, "R5", 7, 6.50, "R5", 14, 8.50, "R5", 21, 7.95, "R5", 28, 8.90,
+  "R6", 0, 5.85, "R6", 2, 5.65, "R6", 7, 6.35, "R6", 14, 7.95, "R6", 21, 8.75, "R6", 28, 8.80,
+  "R7", 0, 5.85, "R7", 2, 5.70, "R7", 7, 4.90, "R7", 14, 7.30, "R7", 21, 8.35, "R7", 28, 8.05,
+  "R8", 0, 5.85, "R8", 2, 5.45, "R8", 7, 4.40, "R8", 14, 3.75, "R8", 21, 3.80, "R8", 28, 5.00
+)
+
+cmp_fig2 <- obs_fig2 |>
+  dplyr::inner_join(
+    dplyr::select(pen_sim, label, time, log_cfu),
+    by = c("label", "time")
+  ) |>
+  dplyr::mutate(diff = log_cfu - obs)
+stopifnot(nrow(cmp_fig2) == nrow(obs_fig2))
+
+cmp_fig2 |>
+  dplyr::group_by(label) |>
+  dplyr::summarise(
+    `mean |diff|` = round(mean(abs(diff)), 2),
+    `max |diff|` = round(max(abs(diff)), 2)
+  ) |>
+  dplyr::rename("Regimen" = label) |>
+  knitr::kable(caption = "Simulated minus observed total burden (log10 CFU/mL), days 0-28.")
+
+stopifnot(
+  # A mis-transcribed rate or capacity shifts whole trajectories by more than
+  # a log; the parameter sets as printed track the data to about 0.3 log.
+  median(abs(cmp_fig2$diff)) < 0.3,
+  max(abs(cmp_fig2$diff)) < 1.0
+)
+```
+
+```{r fig2-plot, fig.height = 7}
+pen_long <- pen_sim |>
+  dplyr::mutate(
+    `Wild type` = log10(pmax(S, 1)),
+    Resistant = log10(pmax(R, 1)),
+    Total = log_cfu
+  ) |>
+  dplyr::select(label, time, `Wild type`, Resistant, Total) |>
+  tidyr::pivot_longer(-c(label, time), names_to = "population", values_to = "log10cfu")
+
+ggplot(pen_long, aes(time, log10cfu, colour = population, linetype = population)) +
+  geom_line() +
+  geom_point(data = obs_fig2, aes(time, obs), inherit.aes = FALSE, colour = "black") +
+  facet_wrap(~label) +
+  scale_colour_manual(values = c("Wild type" = "firebrick", Resistant = "grey40", Total = "black")) +
+  scale_linetype_manual(values = c("Wild type" = "solid", Resistant = "dashed", Total = "dotted")) +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(
+    x = "Time (days)", y = "MAC log10 CFU/mL", colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 2A-G of Deshpande 2024 (points: observed total burden, digitised)."
+  )
+```
+
+Sub-populations below 1 CFU/mL are drawn at 0, as in Figure 2.
+
+## Resistant subpopulation under continuous infusion (Supplementary Figure S4B)
+
+Under R8 the resistant subpopulation "stayed flat until day 14 (3.18 log10
+CFU/mL), and then started to grow and was 100% of the total population on day
+21 onwards" (Supplementary Figure S4B legend).
+
+```{r s4b}
+r8 <- pen_sim |>
+  dplyr::filter(label == "R8", time %in% c(14, 21, 28)) |>
+  dplyr::mutate(
+    log10_resistant = log10(R),
+    resistant_fraction = R / (S + R)
+  ) |>
+  dplyr::select(time, log_cfu, log10_resistant, resistant_fraction)
+knitr::kable(r8, digits = 3)
+
+r8_d14 <- r8$log10_resistant[r8$time == 14]
+stopifnot(length(r8_d14) == 1, abs(r8_d14 - 3.18) < 0.3)
+```
+
+The simulated resistant burden on day 14 matches the 3.18 log10 CFU/mL of
+Supplementary Figure S4B. The simulated resistant fraction on day 21 is about
+0.7 rather than 1, and reaches 1 by day 28.
+
+## Azithromycin and azithromycin plus ethambutol (Figure 2H and 2I)
+
+```{r azm}
+azm_sim <- dplyr::bind_rows(
+  solve_set(mod_azm, NULL, "Azithromycin (Figure 2H)"),
+  solve_set(mod_azm_emb, NULL, "Azithromycin + ethambutol (Figure 2I)")
+)
+stopifnot(!anyNA(azm_sim$log_cfu))
+
+azm_long <- azm_sim |>
+  dplyr::mutate(`Wild type` = log10(pmax(S, 1)), Resistant = log10(pmax(R, 1))) |>
+  dplyr::select(label, time, `Wild type`, Resistant) |>
+  tidyr::pivot_longer(-c(label, time), names_to = "population", values_to = "log10cfu")
+
+ggplot(dplyr::filter(azm_long, time <= 60), aes(time, log10cfu, colour = population)) +
+  geom_line() +
+  facet_wrap(~label) +
+  scale_colour_manual(values = c("Wild type" = "black", Resistant = "deeppink3")) +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(
+    x = "Time (days)", y = "MAC log10 CFU/mL", colour = NULL,
+    caption = "Replicates Figure 2H-I of Deshpande 2024 (median trajectories)."
+  )
+```
+
+Landmarks read from Figure 2H (azithromycin): the resistant curve reaches its
+plateau of about 7.9 log10 CFU/mL by day 20, and the wild type falls to 0 at
+about day 32. Figure 2I (combination): the resistant curve is about 6.6 log10
+CFU/mL on day 14 and plateaus at about 8.7, and the wild type reaches 0 at
+about day 28.
+
+```{r azm-checks}
+at <- function(df, lab, tt, col) {
+  v <- df[[col]][df$label == lab & df$time == tt]
+  stopifnot(length(v) == 1)
+  v
+}
+first_below <- function(df, lab) {
+  d <- df[df$label == lab & df$S < 1, ]
+  stopifnot(nrow(d) > 0)
+  min(d$time)
+}
+azm_lab <- "Azithromycin (Figure 2H)"
+emb_lab <- "Azithromycin + ethambutol (Figure 2I)"
+azm_checks <- data.frame(
+  check = c(
+    "AZM resistant, day 21 (log10)", "AZM wild type below 1 CFU/mL (day)",
+    "AZM+EMB resistant, day 14 (log10)", "AZM+EMB wild type below 1 CFU/mL (day)"
+  ),
+  figure = c(7.9, 32, 6.6, 28),
+  simulated = c(
+    log10(at(azm_sim, azm_lab, 21, "R")), first_below(azm_sim, azm_lab),
+    log10(at(azm_sim, emb_lab, 14, "R")), first_below(azm_sim, emb_lab)
+  )
+)
+knitr::kable(azm_checks, digits = 2)
+stopifnot(
+  abs(azm_checks$simulated[1] - 7.9) < 0.3,
+  abs(azm_checks$simulated[2] - 32) < 4,
+  abs(azm_checks$simulated[3] - 6.6) < 0.5,
+  abs(azm_checks$simulated[4] - 28) < 4
+)
+```
+
+## Kill rate against exposure (Figure 3)
+
+The authors then regressed the per-regimen kill rate $\gamma_s$ on %T>MIC. The
+Table's kill rates are the points of Figure 3; the 66% regimen (R6, 0.99) is
+the point the regression dropped as an outlier and is absent from the figure.
+
+```{r fig3-points}
+ggplot(pen_sets, aes(ftmic, kkill)) +
+  geom_point(size = 2) +
+  geom_point(data = dplyr::filter(pen_sets, regimen == "R6"), shape = 4, size = 4, colour = "firebrick") +
+  geom_point(data = data.frame(ftmic = 0, kkill = 0), size = 2) +
+  labs(
+    x = "%T>MIC", y = "gamma_s (1/day)",
+    caption = "Kill rates of the Table against %T>MIC (Figure 3 points; x = outlier dropped by the authors)."
+  )
+```
+
+# NCA
+
+There is no drug-concentration output: the models describe bacterial burden,
+and the drug exposure enters only through each regimen's fitted parameters.
+PKNCA is therefore not applicable; the checks above compare the simulated
+burden with the paper's figures instead.
+
+# Assumptions and deviations
+
+* **Table column labels.** The Table heads its columns 'Regimen 1' to
+  'Regimen 7'. They are read as R2-R8, the seven treated regimens, because
+  Figure 3 plots the first column's kill rate at %T>MIC 20% (R2) and the last
+  column's at 100% (R8), and Figure 2A-G shows R2-R8. The non-treated control
+  contributes only the wild-type growth rate printed in the first column.
+* **Kill rate under continuous infusion.** The Results text gives
+  $\gamma = 0.85$ log10 CFU/mL/day for R8; the Table and Figure 3 give 0.98.
+  The model uses the Table value.
+* **Rate units.** The Table footnote labels $\gamma_s$ 'log10 CFU/mL/day', but
+  the ODEs are first order in CFU/mL and the paper's own trajectories are
+  reproduced only when every rate is per day on the linear CFU/mL scale: with
+  $\gamma_s = 0.98$ and $r_w = 0.75$ the R8 wild type declines by
+  $(0.98 - 0.75)/\ln 10 = 0.10$ log10 CFU/mL per day, the slope of Figure 2G.
+  $K_{max}$ is printed in log10 CFU/mL and enters the ODEs as $10^{K_{max}}$.
+* **Initial resistant burden.** The mutant starts at 0, as the resistant
+  trajectories of Figure 2 do, and is generated by mutation. The 0.068
+  resistant proportion measured in the inoculum is not used as an initial
+  condition.
+* **Azithromycin Day-0 burdens.** Not printed; 5.5 and 4.9 log10 CFU/mL were
+  read from Figure 2H and 2I.
+* **Extrapolated sub-populations in Figure 2.** The table parameters reproduce
+  the observed total burden of every regimen over the 28 days of data, the
+  Supplementary Figure S4B resistant burden on day 14, and the azithromycin
+  trajectories of Figure 2H-I. They do not reproduce the extrapolation to day
+  90 drawn in Figure 2: there the wild type of R2-R4 declines more slowly after
+  the resistant mutant has filled the capacity (in Figure 2A it is still 4.7
+  log10 CFU/mL on day 90, while $m + \gamma_s = 0.363$ per day empties it by
+  day 60 here), and the R8 resistant curve levels off at 7.0 log10 CFU/mL
+  rather than at $K_{max} = 8.13$. The curves may have been drawn from
+  posterior draws other than the printed summaries; the model keeps the
+  printed values.
+* **Residual error.** The MCMC fit used a Gaussian likelihood whose variance
+  is not reported; `addSd` is fixed at 0.
+* **Not extracted.**
+  - The per-day inhibitory sigmoid Emax fits of burden against %T>MIC
+    (Supplementary Table S2), which the paper reports as poor fits with
+    parameters that change between days and fail to converge on days 21 and
+    28, and which it replaces with the kill-rate approach.
+  - The 24-well static concentration-response fits (Supplementary Figure S1:
+    Emax 1.32 and 1.31 log10 CFU/mL, EC50 0.06x and 4.13x MIC without and
+    with avibactam; no Hill coefficient printed) and the Day-2 quadratic of
+    resistant burden against exposure (Supplementary Figure S4C, no
+    coefficients printed).
+  - The hollow fiber PK (extracellular clearance 0.07 L/h, volume 0.31 L;
+    intracellular clearance 0.002 L/h, volume 0.004 L): the doses and the
+    route between the extra- and intracellular compartments are not
+    reported.
+  - The Monte Carlo dose finding (Figure 4), which used the published
+    penicillin G population PK of Komatsu 2016 (clearance 21 L/h, volume
+    28.9 L; packaged as `Komatsu_2016_penicillinG`) with a lung penetration
+    the paper does not state.
