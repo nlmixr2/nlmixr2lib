@@ -185,11 +185,14 @@ cl_typ <- 7.94 * exp(-0.0085 * ages_nomo)
 dose_day <- cl_typ * auc_cut / 1000 # L/h x ng.h/mL / 1000 = mg per 24 h
 
 t_end_nomo <- 480 # >= 20 typical half-lives at every age
+# Infusions are given by their duration, not their rate: amt / rate can land one
+# rounding step before the last observation, and that sliver of an interval
+# leaves the solver unable to finish.
 nomo_ev <- bind_rows(
   tibble::tibble(id = seq_along(ages_nomo), time = 0,
-                 amt = dose_day * t_end_nomo / 24, rate = dose_day / 24, evid = 1L),
+                 amt = dose_day * t_end_nomo / 24, dur = t_end_nomo, evid = 1L),
   tidyr::expand_grid(id = seq_along(ages_nomo), time = c(0, t_end_nomo)) |>
-    mutate(amt = NA_real_, rate = NA_real_, evid = 0L)
+    mutate(amt = NA_real_, dur = NA_real_, evid = 0L)
 ) |>
   mutate(cmt = "central", AGE = ages_nomo[id], HCT_PRIOR = 0L) |>
   arrange(id, time, desc(evid))
@@ -263,9 +266,9 @@ obs_times <- seq(0, t_iv, by = 1)
 rate_mg_h <- 0.03 * cohort$WT / 24
 
 events <- bind_rows(
-  cohort |> transmute(id, time = 0, amt = rate_mg_h * t_iv, rate = rate_mg_h, evid = 1L),
+  cohort |> transmute(id, time = 0, amt = rate_mg_h * t_iv, dur = t_iv, evid = 1L),
   tidyr::expand_grid(id = cohort$id, time = obs_times) |>
-    mutate(amt = NA_real_, rate = NA_real_, evid = 0L)
+    mutate(amt = NA_real_, dur = NA_real_, evid = 0L)
 ) |>
   left_join(cohort |> select(id, AGE, HCT_PRIOR), by = "id") |>
   mutate(cmt = "central", treatment = "0.03 mg/kg/day CIV") |>
@@ -341,7 +344,7 @@ conc_df <- sim |>
 
 dose_df <- events |>
   filter(evid == 1L) |>
-  mutate(duration = amt / rate) |>
+  rename(duration = dur) |>
   select(id, time, amt, duration, treatment)
 
 conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment / id)

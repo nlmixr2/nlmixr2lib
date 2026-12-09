@@ -179,6 +179,10 @@ make_rtg_events <- function(ref_age) {
     ) |>
     dplyr::mutate(
       rate = ifelse(evid == 1L, rate, 0),
+      # The infusion is given by its duration: amt / rate can land one rounding
+      # step before INF_H, and that sliver of an interval before the
+      # observation leaves the solver unable to finish.
+      dur = ifelse(evid == 1L, INF_H, 0),
       # Both models are multi-endpoint (Cc and UGE), so every observation row
       # must declare which endpoint it belongs to. dvid = 1 is Cc.
       dvid = ifelse(evid == 0L, 1L, NA_integer_),
@@ -189,7 +193,8 @@ make_rtg_events <- function(ref_age) {
       GLU = 8
     ) |>
     # A zero infusion rate is not a dose; drop the placebo dose row.
-    dplyr::filter(!(evid == 1L & rate == 0))
+    dplyr::filter(!(evid == 1L & rate == 0)) |>
+    dplyr::select(-rate)
 }
 
 rtg_events <- make_rtg_events(42)
@@ -311,11 +316,13 @@ make_fig4_events <- function(ref_age) {
     ) |>
     dplyr::mutate(
       rate = ifelse(evid == 1L, rate, 0),
+      dur = ifelse(evid == 1L, INF_H, 0),
       dvid = ifelse(evid == 0L, 1L, NA_integer_),
       AGE = ref_age, SEXF = 0, BMI = 25, CRCL = 102, BSA = 1.95,
       GLU = pg_mgdl / 18.016   # the model takes GLU in mmol/L
     ) |>
-    dplyr::filter(!(evid == 1L & rate == 0))
+    dplyr::filter(!(evid == 1L & rate == 0)) |>
+    dplyr::select(-rate)
 }
 
 fig4_events <- make_fig4_events(42)

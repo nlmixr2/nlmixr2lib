@@ -192,10 +192,13 @@ enz_ss <- function(il6) 1 + (EMIN - 1) * il6 / (EC50 + il6)
 # Infusion rate (mg/h) that clamps systemic IL-6 to `css` pg/mL, from Css = R/CL.
 rate_for_css <- function(css) css * 1e-6 * CL_REF
 
-# Solve a clamped-IL-6 arm: a zero-order infusion held for `hours`.
+# Solve a clamped-IL-6 arm: a zero-order infusion held for `hours`. The
+# infusion is given by its duration, not its rate: amt / rate can land one
+# rounding step before `hours`, and that sliver of an interval before the last
+# observation leaves the solver unable to finish.
 solve_clamp <- function(css, hours, by = 6) {
   rate <- rate_for_css(css)
-  ev <- rxode2::et(amt = rate * hours, rate = rate, cmt = "central") |>
+  ev <- rxode2::et(amt = rate * hours, dur = hours, cmt = "central") |>
     rxode2::et(seq(0, hours, by = by), cmt = "central")
   rxode2::rxSolve(mod, ev, params = c(WT = WT_REF), returnType = "data.frame")
 }
@@ -445,7 +448,7 @@ r1_for_peak <- function(peak) {
 
 pert <- lapply(peaks, function(peak) {
   r1 <- r1_for_peak(peak)
-  ev <- rxode2::et(amt = r1 * T_DUR, rate = r1, cmt = "central") |>
+  ev <- rxode2::et(amt = r1 * T_DUR, dur = T_DUR, cmt = "central") |>
     rxode2::et(seq(0, 19 * 24, by = 1), cmt = "central")
   s <- rxode2::rxSolve(
     mod, ev, params = c(WT = WT_REF), returnType = "data.frame"
@@ -663,7 +666,7 @@ cohort <- tibble::tibble(
 cohort_ev <- lapply(seq_len(nrow(cohort)), function(i) {
   rate <- rate_for_css(cohort$il6[i])
   hours <- 18 * 24
-  ev <- rxode2::et(amt = rate * hours, rate = rate, cmt = "central") |>
+  ev <- rxode2::et(amt = rate * hours, dur = hours, cmt = "central") |>
     rxode2::et(c(0, hours), cmt = "central") |>
     rxode2::et(id = cohort$id[i])
   as.data.frame(ev)
