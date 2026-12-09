@@ -5454,7 +5454,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Type:** paper-named-param
 - **Role:** Equilibrium ratio of the drug concentration in red blood cells to that in plasma; the target of the permeability-limited plasma / red-cell exchange, `flux = PS * (C_plasma - C_rbc / krbc)`. Related to the blood-to-plasma ratio by `B:P = krbc * hct + 1 - hct`.
 - **Source aliases:** `K_rbc`, `Partition coefficient (blood cells/plasma)`
-- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example)
+- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `Tikiso_2023_linezolid.R` (enters the IDP adjusted blood flow `Qblood * (1 - Hct + Hct * krbc)` of the post-filter observable, not a red-cell exchange; fixed to 0 from the IDP framework control stream because the paper prints no value)
 - **Notes:** PK-Sim and similar platforms compute this internally from lipophilicity and the red-cell composition rather than exposing it as an input; when extracting from such a paper, evaluate the platform's own stored formula rather than substituting a literature blood-to-plasma ratio, and check the implied B:P against the published value.
 
 ### permrbc (**canonical plasma to red-cell membrane permeability**)
