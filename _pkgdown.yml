@@ -2500,6 +2500,8 @@ navbar:
         href: articles/Philippe_2015_cyclosporine.html
       - text: "Cyclosporine (Umpierrez 2021)"
         href: articles/Umpierrez_2021_cyclosporine.html
+      - text: "Cyclosporine (Zhai 2024)"
+        href: articles/Zhai_2024_cyclosporine.html
       - text: "Cysteamine (Belldina 2003)"
         href: articles/Belldina_2003_cysteamine.html
       - text: "Cysteamine (Berends 2021)"
@@ -15419,6 +15421,7 @@ articles:
   - articles/Zeng_2009_acyclovir
   - articles/Zeng_2010_mycophenolic_acid
   - articles/Zeng_2026_atezolizumab
+  - articles/Zhai_2024_cyclosporine
   - articles/Zhang_2011_nutlin3a
   - articles/Zhang_2012_bivalirudin
   - articles/Zhang_2012_lopinavir_ritonavir

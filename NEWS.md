@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Farrington 2024 meropenem bacterial-kill and emergent-resistance PK/PD ([doi:10.1128/mbio.03165-23](https://doi.org/10.1128/mbio.03165-23)) -- neutropenic rabbit model of Pseudomonas aeruginosa hospital-acquired pneumonia.
+- Add Zhai 2024 cyclosporine ([doi:10.1111/cts.13729](https://doi.org/10.1111/cts.13729)) -- adult kidney transplant recipients one week after transplantation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
