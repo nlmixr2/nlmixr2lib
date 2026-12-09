@@ -1,0 +1,546 @@
+---
+title: "Tetrahydrocannabinol and cannabidiol oral capsules in multiple sclerosis (Hansen 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tetrahydrocannabinol and cannabidiol oral capsules in multiple sclerosis (Hansen 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hansen 2024 fitted two separate population PK models in Monolix, one for
+delta-9-tetrahydrocannabinol (THC) and one for cannabidiol (CBD), to whole-blood
+concentrations measured over 24 h at steady state in patients with multiple
+sclerosis. Both are one-compartment models with zero-order absorption of
+duration Tk0 and linear elimination, so the paper contributes two model files
+that share this article.
+
+```{r model-info, echo = FALSE, results = "asis"}
+for (nm in c("Hansen_2024_tetrahydrocannabinol", "Hansen_2024_cannabidiol")) {
+  m <- rxode2::rxode(readModelDb(nm))
+  cat("* `", nm, "`: ", m$description, "\n", sep = "")
+}
+cat(
+  "* Citation: ",
+  rxode2::rxode(readModelDb("Hansen_2024_tetrahydrocannabinol"))$reference,
+  "\n",
+  sep = ""
+)
+```
+
+* Article: <https://doi.org/10.1111/cts.13685> (open access, PMC10772478)
+
+# Population
+
+The PK substudy enrolled 23 patients with multiple sclerosis (17 female,
+73.9 %; all Caucasian; mean age 52 years, range 21-67) from the Danish
+MedicalCannabisMSSCI2018 randomised trial. Fourteen were on active treatment
+(4 THC, 6 CBD, 4 THC&CBD) and nine on placebo. Patients took oral capsules
+of THC 2.5 mg, CBD 5 mg, or both, one to three capsules up to three times a
+day with a meal (maximum 22.5 mg THC or 45 mg CBD daily), and were sampled at
+0, 1, 2, 4, 6, 8, 10, 12, 15, 18, 21 and 24 h on one admission day after 29-42
+days of treatment (Methods; Results, Patients; Table 1).
+
+The THC and THC&CBD arms were pooled for the THC model (8 patients) and the
+CBD and THC&CBD arms for the CBD model (10 patients). Per Table 1, BMI ranged
+18.3-27.6 kg/m^2 in the THC model and 18.3-34.2 kg/m^2 in the CBD model. Sex,
+age, BMI and co-administration of the other cannabinoid were screened with
+Monolix's SAMBA covariate search, and none was retained in either model.
+
+The same information is available programmatically via
+`readModelDb("Hansen_2024_tetrahydrocannabinol")()$population` and
+`readModelDb("Hansen_2024_cannabidiol")()$population`.
+
+# Source trace
+
+Population values are the means of the population estimates over 200
+parametric-bootstrap datasets. The authors adopted these means as the final
+estimates (Methods, PK-modelling paragraph; Table 2).
+
+| Equation / parameter | THC value | CBD value | Source location |
+|---|---|---|---|
+| Structure: 1 compartment, zero-order input of duration Tk0, linear elimination | -- | -- | Results, Pharmacokinetics; Table 2 title and footnote |
+| `ld1` (Tk0, h) | log(2.67) | log(0.07) | Table 2, 'Tk0pop' mean |
+| `lvc` (V/F, L) | log(3545.10) | log(4559.78) | Table 2, 'Vpop' mean |
+| `lkel` (k, 1/h) | log(0.252) | log(0.14) | Table 2, 'kpop' mean; per-hour units from the stated half-lives (see Assumptions) |
+| `etald1` (variance) | 1.71^2 = 2.9241 | 4.01^2 = 16.0801 | Table 2, 'omegaTk0' (an SD per the footnote) |
+| `etalvc` (variance) | 0.42^2 = 0.1764 | 0.15^2 = 0.0225 | Table 2, 'omegaV' |
+| `etalkel` (variance) | 0.39^2 = 0.1521 | 0.095^2 = 0.009025 | Table 2, 'omegak' |
+| `addSd` (a, ng/mL) | 0.0002 | 0.00054 | Table 2, 'a' |
+| `propSd` (b) | 0.41 | 0.43 | Table 2, 'b' |
+| `d/dt(central) <- -kel * central`, `dur(central) <- d1` | -- | -- | One-compartment zero-order-input model (Table 2 footnote) |
+| `Cc <- 1000 * central / vc` | -- | -- | Dose in mg, V in L, concentrations in ng/mL (Methods; Table 3) |
+| `Cc ~ add(addSd) + prop(propSd) + combined1()` | -- | -- | Table 2 'a and b: parameters of the error model'; Monolix combined1 form assumed |
+
+# Typical-value check against the closed form
+
+Every dose record below uses `rate = -2`, so that rxode2 applies the modelled
+duration `dur(central) <- d1`. Without it the dose would be a bolus.
+
+For a zero-order input of dose `D` over `Tk0` into one compartment, the peak
+is at `Tk0` with
+`Cmax = D / (Tk0 * k * V) * (1 - exp(-k * Tk0))`, `AUCinf = D / (k * V)` and
+terminal half-life `ln 2 / k`. Both sides use the same parameters, so the
+check is tight.
+
+```{r typical}
+typical_par <- function(nm) {
+  ini <- rxode2::rxode(readModelDb(nm))$iniDf
+  p <- stats::setNames(exp(ini$est), ini$name)
+  list(tk0 = p[["ld1"]], v = p[["lvc"]], k = p[["lkel"]])
+}
+closed_form <- function(par, dose) {
+  data.frame(
+    tmax = par$tk0,
+    cmax = 1000 * dose / (par$tk0 * par$k * par$v) * (1 - exp(-par$k * par$tk0)),
+    aucinf = 1000 * dose / (par$k * par$v),
+    half.life = log(2) / par$k
+  )
+}
+make_events <- function(doses, n, times, treatment_prefix) {
+  bind_rows(lapply(seq_along(doses), function(i) {
+    ids <- (i - 1L) * n + seq_len(n)
+    bind_rows(
+      data.frame(id = ids, time = 0, evid = 1L, amt = doses[i], rate = -2),
+      expand.grid(id = ids, time = times) |>
+        mutate(evid = 0L, amt = 0, rate = 0)
+    ) |>
+      mutate(
+        cmt = "central",
+        dose = doses[i],
+        treatment = paste(treatment_prefix, doses[i], "mg")
+      )
+  })) |>
+    arrange(id, time, desc(evid))
+}
+fine_times <- sort(unique(c(seq(0, 1, by = 0.002), seq(1, 72, by = 0.01))))
+
+drugs <- list(
+  THC = list(model = "Hansen_2024_tetrahydrocannabinol", doses = c(2.5, 5, 7.5)),
+  CBD = list(model = "Hansen_2024_cannabidiol", doses = c(5, 10, 15))
+)
+
+typical_check <- bind_rows(lapply(names(drugs), function(dr) {
+  nm <- drugs[[dr]]$model
+  ev <- make_events(drugs[[dr]]$doses, 1L, fine_times, dr)
+  sim <- rxode2::rxSolve(
+    rxode2::zeroRe(readModelDb(nm)),
+    events = ev,
+    keep = c("dose", "treatment"),
+    returnType = "data.frame"
+  )
+  par <- typical_par(nm)
+  sim |>
+    group_by(treatment, dose) |>
+    summarise(
+      tmax_sim = time[which.max(Cc)],
+      cmax_sim = max(Cc),
+      auc72_sim = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+      c72_sim = Cc[which.max(time)],
+      .groups = "drop"
+    ) |>
+    mutate(
+      drug = dr,
+      cf = closed_form(par, dose),
+      # AUC to 72 h plus the analytic tail
+      aucinf_sim = auc72_sim + c72_sim / par$k
+    ) |>
+    tidyr::unpack(cf, names_sep = "_")
+}))
+
+typical_check |>
+  transmute(
+    treatment,
+    Tmax_sim = tmax_sim, Tmax_closed = cf_tmax,
+    Cmax_sim = signif(cmax_sim, 4), Cmax_closed = signif(cf_cmax, 4),
+    AUCinf_sim = signif(aucinf_sim, 4), AUCinf_closed = signif(cf_aucinf, 4),
+    `t1/2 (h)` = signif(cf_half.life, 3)
+  ) |>
+  rename(
+    "Treatment" = treatment,
+    "Tmax sim (h)" = Tmax_sim, "Tmax closed form (h)" = Tmax_closed,
+    "Cmax sim (ng/mL)" = Cmax_sim, "Cmax closed form (ng/mL)" = Cmax_closed,
+    "AUCinf sim (ng*h/mL)" = AUCinf_sim, "AUCinf closed form (ng*h/mL)" = AUCinf_closed
+  ) |>
+  knitr::kable(caption = "Typical-value solve vs the closed-form solution.")
+
+stopifnot(
+  # Peak at the end of the zero-order input, to the output grid resolution.
+  all(abs(typical_check$tmax_sim - typical_check$cf_tmax) <= 0.0101),
+  all(abs(typical_check$cmax_sim / typical_check$cf_cmax - 1) < 1e-3),
+  # Trapezoidal error on a 0.01 h grid
+  all(abs(typical_check$aucinf_sim / typical_check$cf_aucinf - 1) < 1e-3),
+  # Half-lives quoted in the Table 2 footnote and the Results text
+  abs(log(2) / typical_par(drugs$THC$model)$k - 2.75) < 0.01,
+  abs(log(2) / typical_par(drugs$CBD$model)$k - 4.95) < 0.01
+)
+```
+
+The THC typical subject peaks at 2.67 h, as the paper's 2.68 h Tmax does
+(Table 3). The CBD typical subject peaks at 0.07 h; Table 3 gives 0.08-0.10 h.
+
+# Replicate Figures S2 and S3
+
+Supplementary Figures S2 (THC) and S3 (CBD) show 24-h simulations of a single
+2.5 / 5 / 7.5 mg THC dose and a single 5 / 10 / 15 mg CBD dose. Each panel
+summarises 20 simulated individuals whose parameters came from the 200
+bootstrap datasets. The maintainers read the median curves from the vector
+(EMF) graphics in the supplement's Word file. The y-axis was calibrated from
+the tick labels and the zero line, and the x-axis from the tick labels. The
+panel titles in the supplement say "mg/kg", but the trial doses were in mg per
+administration (Methods, Randomization).
+
+```{r digitised}
+fig_t <- c(
+  0.0, 0.79, 1.6, 2.4, 3.25, 4.1, 4.9, 5.69, 6.5, 7.29, 8.1, 8.94, 9.79, 10.6,
+  11.4, 12.19, 13.04, 13.9, 14.69, 15.5, 16.29, 17.15, 18.04, 18.94, 19.79,
+  20.65, 21.54, 22.44, 23.29
+)
+fig_median <- bind_rows(
+  data.frame(treatment = "THC 2.5 mg", time = fig_t, Cc = c(
+    0.129, 0.375, 0.454, 0.554, 0.504, 0.525, 0.475, 0.479, 0.429, 0.371,
+    0.346, 0.279, 0.233, 0.196, 0.196, 0.167, 0.171, 0.146, 0.129, 0.171, 0.1,
+    0.096, 0.108, 0.071, 0.096, 0.104, 0.058, 0.071, 0.067
+  )),
+  data.frame(treatment = "THC 5 mg", time = fig_t, Cc = c(
+    0.163, 0.65, 0.942, 1.113, 1.025, 0.996, 0.954, 0.975, 0.808, 0.717, 0.65,
+    0.558, 0.496, 0.383, 0.429, 0.346, 0.279, 0.254, 0.25, 0.225, 0.204,
+    0.192, 0.171, 0.171, 0.129, 0.15, 0.125, 0.096, 0.087
+  )),
+  data.frame(treatment = "THC 7.5 mg", time = fig_t, Cc = c(
+    0.267, 0.971, 1.425, 1.446, 1.583, 1.425, 1.425, 1.408, 1.275, 1.012,
+    0.817, 0.838, 0.704, 0.575, 0.546, 0.471, 0.417, 0.329, 0.317, 0.3, 0.292,
+    0.237, 0.254, 0.204, 0.212, 0.163, 0.138, 0.133, 0.158
+  )),
+  data.frame(treatment = "CBD 5 mg", time = fig_t, Cc = c(
+    1.099, 1.211, 1.117, 0.936, 0.789, 0.731, 0.661, 0.602, 0.532, 0.509,
+    0.474, 0.427, 0.298, 0.304, 0.275, 0.164, 0.211, 0.129, 0.181, 0.216,
+    0.129, 0.07, 0.094, 0.129, 0.094, 0.187, 0.023, 0.105, 0.105
+  )),
+  data.frame(treatment = "CBD 10 mg", time = fig_t, Cc = c(
+    2.281, 2.345, 2.053, 1.936, 1.708, 1.374, 1.357, 1.222, 1.035, 1.006,
+    0.889, 0.789, 0.725, 0.602, 0.614, 0.526, 0.503, 0.281, 0.357, 0.304,
+    0.339, 0.24, 0.246, 0.257, 0.211, 0.199, 0.14, 0.123, 0.094
+  )),
+  data.frame(treatment = "CBD 15 mg", time = fig_t, Cc = c(
+    3.439, 3.45, 3.187, 2.678, 2.409, 2.222, 2.053, 1.842, 1.585, 1.421, 1.205,
+    1.216, 1.018, 0.901, 0.877, 0.743, 0.69, 0.573, 0.585, 0.474, 0.421,
+    0.333, 0.45, 0.275, 0.339, 0.175, 0.175, 0.17, 0.117
+  ))
+)
+```
+
+The published median curves sit on the typical-value profile of the packaged
+model rather than on the median of a cohort with the full inter-individual
+variability. With `omegaTk0` = 1.71 (THC), peak times are spread so widely
+that the median of an IIV cohort peaks at about half the typical Cmax (next
+section). The figure therefore appears to reflect the bootstrap's
+population-parameter uncertainty, not between-patient variability. The
+comparison below is against the deterministic typical-value solve. It checks
+the structure, the dose scaling and the mg/L to ng/mL conversion: an error in
+the 1000-fold factor, or reading the doses as mg/kg, would move the curves by
+orders of magnitude.
+
+```{r figure-s2-s3, fig.width = 8, fig.height = 5}
+typical_curves <- bind_rows(lapply(names(drugs), function(dr) {
+  ev <- make_events(drugs[[dr]]$doses, 1L, seq(0, 24, by = 0.05), dr)
+  rxode2::rxSolve(
+    rxode2::zeroRe(readModelDb(drugs[[dr]]$model)),
+    events = ev,
+    keep = c("treatment"),
+    returnType = "data.frame"
+  )
+}))
+lvl <- c(
+  "THC 2.5 mg", "THC 5 mg", "THC 7.5 mg", "CBD 5 mg", "CBD 10 mg", "CBD 15 mg"
+)
+ggplot() +
+  geom_line(
+    data = mutate(typical_curves, treatment = factor(treatment, lvl)),
+    aes(time, Cc, colour = "Packaged model, typical value")
+  ) +
+  geom_point(
+    data = mutate(fig_median, treatment = factor(treatment, lvl)),
+    aes(time, Cc, colour = "Figure S2/S3 median (digitised)")
+  ) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time after a single dose (h)",
+    y = "Whole-blood concentration (ng/mL)",
+    colour = NULL,
+    caption = "Replicates Figures S2 (THC) and S3 (CBD) of Hansen 2024."
+  ) +
+  theme(legend.position = "bottom")
+
+fig_peak <- fig_median |>
+  group_by(treatment) |>
+  summarise(fig_peak = max(Cc), .groups = "drop") |>
+  left_join(
+    typical_check |> select(treatment, cmax_sim),
+    by = "treatment"
+  ) |>
+  mutate(ratio = fig_peak / cmax_sim)
+fig_peak |>
+  mutate(treatment = factor(treatment, lvl)) |>
+  arrange(treatment) |>
+  rename(
+    "Treatment" = treatment,
+    "Figure median peak (ng/mL)" = fig_peak,
+    "Typical-value Cmax (ng/mL)" = cmax_sim,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 3, caption = "Peak of the digitised median curve vs the typical-value Cmax.")
+
+# Both sides are fixed numbers (digitised constants and a deterministic
+# solve), so this bound does not depend on random draws.
+stopifnot(all(abs(fig_peak$ratio - 1) < 0.15))
+```
+
+The peaks agree within 3-11 %. The figure medians are noisy because each panel
+has only 20 simulated individuals. The figure's THC curves are also non-zero
+at time 0, which a single zero-order dose cannot produce. The time axis or the
+plotted grid of the source figure may be offset, so only the peaks are
+compared numerically.
+
+# Virtual cohort with inter-individual variability
+
+Each dose arm has 200 virtual subjects who take a single dose with the Table 2
+inter-individual variability. With `omegaTk0` = 4.01, the CBD absorption
+duration spans many orders of magnitude (about 1e-7 h to 1e4 h in 600
+subjects). A zero-order dose lasting thousands of hours makes LSODA integrate
+to the end of the input, far beyond the last observation, so `maxsteps` is
+raised. Any subject that still fails to solve is counted and dropped.
+
+```{r cohort}
+rxode2::rxSetSeed(20240106)
+cohort_times <- sort(unique(c(seq(0, 1, by = 0.02), seq(1.25, 48, by = 0.25))))
+cohort <- bind_rows(lapply(names(drugs), function(dr) {
+  ev <- make_events(drugs[[dr]]$doses, 200L, cohort_times, dr)
+  sim <- rxode2::rxSolve(
+    readModelDb(drugs[[dr]]$model),
+    events = ev,
+    keep = c("dose", "treatment"),
+    maxsteps = 1e6,
+    returnType = "data.frame"
+  )
+  sim$drug <- dr
+  sim$id <- paste(dr, sim$id)
+  sim
+}))
+failed <- cohort |>
+  group_by(drug, id) |>
+  summarise(failed = any(is.na(Cc)), .groups = "drop")
+table(failed$drug, failed$failed, dnn = c("drug", "failed to solve"))
+# At most a handful of extreme-Tk0 subjects out of 600 per drug
+stopifnot(sum(failed$failed) <= 6)
+cohort <- cohort |> filter(!id %in% failed$id[failed$failed])
+```
+
+```{r vpc, fig.width = 8, fig.height = 5}
+cohort |>
+  filter(time <= 24) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, lvl)) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time after a single dose (h)",
+    y = "Whole-blood concentration (ng/mL)",
+    caption = "Median and 5th-95th percentiles of 200 virtual subjects per dose."
+  )
+```
+
+# PKNCA validation
+
+Table 3 gives NCA parameters for each dose, calculated from the
+experimental data refitted with the final parameters. Each row summarises 3 to 18
+observed dosing intervals from 8 (THC) or 10 (CBD) patients. The comparison
+below uses the Table 3 **medians** against the medians of the simulated
+cohort. The half-life reference is the value in the Table 2 footnote. To
+keep the NCA fast, it uses a 22-point sampling schedule taken from the
+simulation grid. The schedule is dense in the first hour for the short CBD
+input.
+
+```{r pknca}
+nca_times <- c(
+  0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.2, 0.5, 1, 1.5, 2, 2.5, 2.75, 3, 4, 6,
+  8, 12, 16, 24, 36, 48
+)
+stopifnot(all(round(nca_times, 6) %in% round(cohort_times, 6)))
+sim_nca <- cohort |>
+  filter(!is.na(Cc), round(time, 6) %in% round(nca_times, 6)) |>
+  select(id, time, Cc, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+dose_df <- cohort |>
+  distinct(id, treatment, dose) |>
+  mutate(time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- suppressWarnings(PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+))
+
+published <- tibble::tribble(
+  ~treatment,   ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "THC 2.5 mg",  0.51,  2.68,        2.80,       2.75,
+  "THC 5 mg",    1.20,  2.68,        6.98,       2.75,
+  "THC 7.5 mg",  1.89,  2.68,       11.20,       2.75,
+  "CBD 5 mg",    1.09,  0.08,        7.74,       4.95,
+  "CBD 10 mg",   2.90,  0.11,       20.67,       4.95,
+  "CBD 15 mg",   5.11,  0.09,       36.43,       4.95
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated cohort medians vs Hansen 2024 Table 3 medians (half-life: Table 2 footnote). * differs by more than 20 %."
+)
+```
+
+The PKNCA AUCinf of each virtual subject can be checked against that subject's
+own closed form, `1000 * D / (k_i * V_i)`. Only subjects whose zero-order input
+ends within 12 h are included, so that the 48-h profile captures the terminal
+phase. Both sides use the same drawn parameters, so the only differences are
+the sparse-grid trapezoids and the terminal extrapolation.
+
+```{r pknca-assert}
+indiv <- cohort |>
+  group_by(id, treatment, dose) |>
+  summarise(d1 = first(d1), vc = first(vc), kel = first(kel), .groups = "drop") |>
+  mutate(auc_closed = 1000 * dose / (kel * vc))
+auc_check <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, treatment, aucinf = PPORRES) |>
+  inner_join(indiv, by = c("id", "treatment")) |>
+  filter(d1 < 12) |>
+  mutate(pct_diff = 100 * (aucinf / auc_closed - 1))
+auc_check |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    n_missing = sum(is.na(pct_diff)),
+    median_pct_diff = median(pct_diff, na.rm = TRUE),
+    p90_abs_pct_diff = quantile(abs(pct_diff), 0.9, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Treatment" = treatment, "Subjects (Tk0 < 12 h)" = n,
+    "AUCinf not estimable" = n_missing,
+    "Median % difference" = median_pct_diff,
+    "90th percentile |% difference|" = p90_abs_pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Per-subject PKNCA AUCinf vs closed form.")
+stopifnot(
+  mean(is.na(auc_check$pct_diff)) < 0.05,
+  abs(median(auc_check$pct_diff, na.rm = TRUE)) < 3,
+  quantile(abs(auc_check$pct_diff), 0.9, na.rm = TRUE) < 10
+)
+```
+
+Agreement with Table 3 is expected only roughly, and some rows are starred:
+
+- **AUCinf.** Table 3 summarises a few observed dosing intervals, refitted
+  with the individual (empirical Bayes) parameters. For THC 2.5 mg and CBD
+  5 mg its median equals the typical-value AUCinf (2.80 and 7.83 ng*h/mL
+  against 2.80 and 7.74 in Table 3), and for THC 7.5 mg its 25th percentile
+  does (8.40). The patients who contributed the higher-dose intervals had
+  higher-than-typical exposure. For CBD 10 and 15 mg, the Table 3 median AUCinf
+  (20.67 and 36.43 ng*h/mL) lies above the 95th percentile of the simulated
+  cohort. The same table's apparent-volume medians for those doses (3412 and
+  2904 L, against a Vpop of 4560 L) put those patients' V 2 to 3 standard
+  deviations below the population value at the bootstrap `omegaV` of 0.15.
+  The bootstrap `omegaV` therefore appears to understate the between-patient
+  spread in the refitted data. The packaged model uses the published value.
+  The median of the simulated cohort's AUCinf is also somewhat below the
+  typical value, because subjects whose input lasts beyond the 48-h profile
+  have no estimable or an underestimated AUCinf.
+- **Cmax and Tmax.** Table 3's Tmax has a coefficient of variation below 1 %
+  for THC (2.67-2.68 h). The refitted individuals therefore kept essentially
+  the population Tk0, so Table 3's Cmax and Tmax are near-typical-value
+  quantities. The simulated cohort carries the full `omegaTk0` (1.71 THC,
+  4.01 CBD). A longer input gives a lower peak, so the cohort's median Cmax
+  falls below Table 3's. The typical subject's Cmax (closed-form check above)
+  equals the Table 3 median at the lowest dose of each drug. At the higher
+  doses it is 14-36 % lower, for the same reason as AUCinf. The CBD Tmax rows
+  differ by only 0.02-0.04 h.
+- **Half-life.** The terminal half-life is `ln 2 / k`. It reproduces the
+  2.75 h (THC) and 4.95 h (CBD) of the Table 2 footnote, and the median of the
+  per-subject PKNCA half-lives is close to it.
+
+# Assumptions and deviations
+
+- **Units of k.** The Table 2 footnote describes k as a "rate (min-1) of
+  elimination". The same footnote and the Results text say that k = 0.25
+  implies a half-life of 2.75 h, and k = 0.14 a half-life of 4.95 h. Both
+  hold only if k is per hour, so k is encoded in 1/h.
+- **Final estimates are bootstrap means.** The authors used the means of the
+  200 bootstrap population estimates as the final parameters, and the
+  packaged models use them too. For CBD Tk0 the bootstrap distribution is very
+  skewed (mean 0.07 h, median 2.64e-06 h, %CV 401). The authors adopt the
+  mean, and so does the packaged model.
+- **Random effects.** Table 2 gives omega as the standard deviation of the
+  log-normal random effects, so the packaged variances are omega^2. No
+  correlations between random effects were reported, so the IIV is diagonal.
+- **Residual error.** Table 2 gives the error-model parameters a and b without
+  printing the equation. The Monolix default combined form
+  `y = f + (a + b * f) * e` (`combined1()`) is used. With a = 0.0002 to
+  0.00054 ng/mL, the combined2 form `sqrt(a^2 + (b * f)^2)` differs by under
+  2 % at the THC lower limit of quantification (0.025 ng/mL).
+- **Steady-state data.** The models were fitted to steady-state profiles with
+  up to three doses per day (Methods). The two morning concentrations that
+  preceded a missing dose were excluded, because the timing of the previous
+  dose was unknown. The packaged models simulate any regimen from zero drug
+  amount; carry-over from earlier doses comes only from the doses that the
+  event table supplies.
+- **Covariates.** BMI significantly affected CBD Tk0 in the original fit, but
+  the authors dropped it as over-parameterising (coefficient correlation about
+  -0.97 with Tk0) before the bootstrap, and printed no coefficient. Sex,
+  age, BMI and co-administration of the other cannabinoid are recorded in
+  `covariatesDataExcluded` for both models.
+- **CBD absorption model.** A first-order-absorption CBD model had a CBIC
+  0.11 units better, but the authors rejected it as over-parameterised, with
+  an implausible bootstrap ka. The zero-order model they selected is the one
+  packaged.
+- **Figures S2 and S3.** The median curves were digitised by the maintainers
+  from the vector graphics in the supplement. The y-axis was calibrated from
+  the tick labels and the zero line, with an estimated resolution of about
+  0.01 ng/mL. The panel titles' "mg/kg" and the axis title "Time after
+  injection" appear to be template labels. The doses are oral mg per
+  administration.
+- **Simulation settings.** The CBD `omegaTk0` of 4.01 produces some
+  zero-order durations of thousands of hours. The cohort solve therefore uses
+  `maxsteps = 1e6` and drops any subject that still fails (counted above).
+- **Errata.** No correction notice for this article was found in Europe PMC
+  as of 2026-12-09.
