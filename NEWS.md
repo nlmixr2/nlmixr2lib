@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hu 2022 whole-body PBPK for intravenous IgG monoclonal antibodies, with Spino, Sdiff-conv and Kd6.0 predicted from heparin- and FcRn-column retention times ([doi:10.1080/19420862.2022.2056944](https://doi.org/10.1080/19420862.2022.2056944)) -- 70 kg adult human, fitted to published mean PK of 22 mAbs.
+- Add Yang 2022 omadacycline, intravenous and oral ([doi:10.3389/fphar.2022.869237](https://doi.org/10.3389/fphar.2022.869237)) -- healthy Chinese adults.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

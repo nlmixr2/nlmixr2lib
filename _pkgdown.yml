@@ -7896,6 +7896,10 @@ navbar:
         href: articles/Sten_2023_galnacSirna.html
       - text: "Olprinone (Kunisawa 2014)"
         href: articles/Kunisawa_2014_olprinone.html
+      - text: "Omadacycline iv (Yang 2022)"
+        href: articles/Yang_2022_omadacycline.html
+      - text: "Omadacycline oral (Yang 2022)"
+        href: articles/Yang_2022_omadacycline.html
       - text: "Omalizumab (Brekkan 2018)"
         href: articles/Brekkan_2018_omalizumab.html
       - text: "Omalizumab (Hayashi 2007)"
@@ -16060,7 +16064,7 @@ articles:
   - articles/Yang_2021_tigecycline
   - articles/Yang_2021_unecritinib
   - articles/Yang_2022_caspofungin
-  - articles/Yang_2023_contezolid
+  - articles/Yang_2022_omadacycline
   - articles/Yang_2023_diclazuril
   - articles/Yang_2023_ganciclovir_model_repository
   - articles/Yang_2024_axatilimab
