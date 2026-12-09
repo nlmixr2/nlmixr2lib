@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Benzekry 2024 neoadjuvant sunitinib primary-tumor and metastatic-burden K-PD model ([doi:10.1371/journal.pcbi.1012088](https://doi.org/10.1371/journal.pcbi.1012088)) -- mice with orthotopic LM2-4LUC+ breast cancer and surgical resection.
+- Add Jansen 2024 propofol + ENA-001 hypoxic-ventilatory-response QSP model ([doi:10.1097/ALN.0000000000004915](https://doi.org/10.1097/ALN.0000000000004915)) -- healthy adults (registers the covariates `INSP_PO2` / `INSP_PCO2`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
