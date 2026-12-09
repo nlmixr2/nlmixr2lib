@@ -4618,6 +4618,8 @@ navbar:
         href: articles/Bosch_2025_glp1ra_hba1c.html
       - text: "Glpg1690 (Taneja 2019)"
         href: articles/Taneja_2019_glpg1690.html
+      - text: "Glucagon (Faggionato 2023)"
+        href: articles/Faggionato_2023_glucagon.html
       - text: "Glucarpidase (Kimura 2023)"
         href: articles/Kimura_2023_glucarpidase.html
       - text: "Glucarpidase healthy (Fukaya 2023)"
@@ -12352,6 +12354,7 @@ articles:
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
+  - articles/Faggionato_2023_glucagon
   - articles/Faisal_2019_enalapril
   - articles/Falkenhagen_2023_warfarin_qsp
   - articles/Fan_2024_sirolimus
