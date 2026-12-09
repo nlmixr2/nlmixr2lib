@@ -9466,6 +9466,8 @@ navbar:
         href: articles/Sabo_2021_sirolimus.html
       - text: "Sirolimus day8 (Sabo 2021)"
         href: articles/Sabo_2021_sirolimus.html
+      - text: "Sirolimus horse (deTonnerre 2023)"
+        href: articles/deTonnerre_2023_sirolimus_horse.html
       - text: "Sirukumab (Xu 2011)"
         href: articles/Xu_2011_sirukumab.html
       - text: "Sitafloxacin (Paiboonvong 2025)"
@@ -15250,6 +15252,7 @@ articles:
   - articles/dePillis_2025_covid19Vaccine
   - articles/deRouw_2021_pemetrexed
   - articles/deRouw_2024_pemetrexed
+  - articles/deTonnerre_2023_sirolimus_horse
   - articles/deVelde_2020_imipenem
   - articles/deVriesSchultink_2018_cardiotoxicity
   - articles/deVriesSchultink_2020_zenocutuzumab
