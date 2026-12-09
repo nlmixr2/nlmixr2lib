@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhai 2024 cyclosporine ([doi:10.1111/cts.13729](https://doi.org/10.1111/cts.13729)) -- adult kidney transplant recipients one week after transplantation.
+- Add Shenoy 2024 morphine and fentanyl illustrative two-compartment simulation models ([doi:10.4103/ija.ija_1036_23](https://doi.org/10.4103/ija.ija_1036_23)) -- hypothetical 50 kg adult, author-chosen constants (not fitted to data).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

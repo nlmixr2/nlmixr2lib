@@ -4094,6 +4094,8 @@ navbar:
         href: articles/Bista_2015_fentanyl.html
       - text: "Fentanyl (Oosten 2016)"
         href: articles/Oosten_2016_fentanyl.html
+      - text: "Fentanyl (Shenoy 2024)"
+        href: articles/Shenoy_2024_morphine_fentanyl.html
       - text: "Fentanyl (Wu 2022)"
         href: articles/Wu_2022_fentanyl.html
       - text: "Fentanyl iv (Mann 2022)"
@@ -6866,6 +6868,8 @@ navbar:
         href: articles/Oosten_2017_morphine.html
       - text: "Morphine (Pierre 2017)"
         href: articles/Pierre_2017_morphine.html
+      - text: "Morphine (Shenoy 2024)"
+        href: articles/Shenoy_2024_morphine_fentanyl.html
       - text: "Morphine (Valkenburg 2016)"
         href: articles/Valkenburg_2016_morphine.html
       - text: "Morphine (Valkenburg 2020)"
@@ -14570,6 +14574,7 @@ articles:
   - articles/Sheng_2020_mycophenolic_acid
   - articles/Sheng_2026_sugemalimab
   - articles/Shenkoya_2026_enoxaparin
+  - articles/Shenoy_2024_morphine_fentanyl
   - articles/Sherer_2012_AAA
   - articles/Sherwin_2012_mycophenolic_acid
   - articles/Sherwin_2012_risperidone
