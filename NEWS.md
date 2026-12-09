@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2024 RBD1016 GalNAc-siRNA PK/PD ([doi:10.1016/j.heliyon.2024.e31924](https://doi.org/10.1016/j.heliyon.2024.e31924)) -- HBV transgenic mice (PK, liver HBV mRNA and HBsAg) and healthy cynomolgus monkeys (PK).
+- Add Nikitich 2024 endogenous and adoptively transferred T cell recirculation PBPK ([doi:10.3389/fimmu.2024.1357706](https://doi.org/10.3389/fimmu.2024.1357706)) -- mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
