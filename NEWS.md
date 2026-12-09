@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bagga 2023 thyroid hormone (T4/T3) binding-protein PBK model ([doi:10.3389/fendo.2023.1168663](https://doi.org/10.3389/fendo.2023.1168663)) -- average euthyroid adult human.
+- Add Gross 2023 cell-cycle linear-chain-trick models for lapatinib, doxorubicin, gemcitabine, paclitaxel, palbociclib, dactolisib and trametinib ([doi:10.1038/s41467-023-39122-z](https://doi.org/10.1038/s41467-023-39122-z)) -- in vitro AU565, HCC1143, 21MT1 and MDA-MB-157 breast cancer cell lines.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
