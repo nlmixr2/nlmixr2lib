@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bordeau 2022 ado-trastuzumab emtansine (T-DM1) binding-site-barrier sphere QSP model ([doi:10.3389/fphar.2022.837744](https://doi.org/10.3389/fphar.2022.837744)) -- HER2+ xenograft-bearing mice, with transient competitive inhibition of trastuzumab-HER2 binding by the single-domain antibody 1HE.
+- Add Huang 2022 avilamycin ex vivo PK/PD index model against Clostridium perfringens ([doi:10.3389/fphar.2022.769539](https://doi.org/10.3389/fphar.2022.769539)) -- pig ileal content after oral dosing (registers the `AUC_AVILAMYCIN` covariate).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
