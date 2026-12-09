@@ -11204,6 +11204,8 @@ navbar:
         href: articles/Mistry_2018_melanoma_lesion_dynamics.html
       - text: "TranexamicAcid (Dunn 2025)"
         href: articles/Dunn_2025_tranexamicAcid.html
+      - text: "TranexamicAcid (Gilliot 2022)"
+        href: articles/Gilliot_2022_tranexamicAcid.html
       - text: "TranexamicAcid (Liu 2025)"
         href: articles/Liu_2025_tranexamicAcid.html
       - text: "TranexamicAcid (Nakai 2025)"
@@ -13464,6 +13466,7 @@ articles:
   - articles/Gijsen_2021_meropenem
   - articles/Gijsen_2022_meropenem
   - articles/Gilkey_2015_DiRnanoparticle
+  - articles/Gilliot_2022_tranexamicAcid
   - articles/Girard_2012_pimasertib
   - articles/Gisleskog_1999_dutasteride
   - articles/Glatard_2025_octreotide

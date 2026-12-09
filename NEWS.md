@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tanna 2022 kratom alkaloids mitragynine, speciogynine, paynantheine, mitraciliatine, speciociliatine and isopaynantheine ([doi:10.3390/pharmaceutics14030620](https://doi.org/10.3390/pharmaceutics14030620)) -- healthy adults given a single 2 g oral dose of kratom leaf powder as a tea.
+- Add Gilliot 2022 tranexamic acid ([doi:10.3390/pharmaceutics14030578](https://doi.org/10.3390/pharmaceutics14030578)) -- parturients with postpartum hemorrhage during cesarean delivery.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
