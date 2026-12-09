@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gomeni 2020 indomethacin ([doi:10.1007/s10928-020-09690-4](https://doi.org/10.1007/s10928-020-09690-4)) -- beagle dogs and adults (immediate- and sustained-release PK), with the CCoV-infected dog recovery model projected to SARS-CoV-2 dosing regimens.
+- Add Back 2020 budesonide/formoterol PK, sputum ECP, FEV1 and Asthma Control Test ([doi:10.3390/pharmaceutics12040336](https://doi.org/10.3390/pharmaceutics12040336)) -- Korean adults with moderate persistent asthma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

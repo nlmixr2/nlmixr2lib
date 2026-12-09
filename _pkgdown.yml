@@ -1510,6 +1510,8 @@ navbar:
         href: articles/Yang_2017_buagafuran.html
       - text: "Budesonide dissolution (Han 2023)"
         href: articles/Han_2023_budesonide_dissolution.html
+      - text: "Budesonide formoterol (Back 2020)"
+        href: articles/Back_2020_budesonide_formoterol.html
       - text: "Budigalimab (Powderly 2021)"
         href: articles/Powderly_2021_budigalimab.html
       - text: "Bulevirtide (Shekhtman 2024)"
@@ -12236,6 +12238,7 @@ articles:
   - articles/Babel_2026_telisotuzumab
   - articles/Back_2018_fenofibrate
   - articles/Back_2019_pediatric_size_maturation
+  - articles/Back_2020_budesonide_formoterol
   - articles/Badhan_2017_liposomal_vaccine
   - articles/Bae_2019_vancomycin
   - articles/Bae_2026_MIT001
