@@ -5792,6 +5792,8 @@ navbar:
         href: articles/Taubert_2016_linezolid.html
       - text: "Linezolid (Tian 2025)"
         href: articles/Tian_2025_linezolid.html
+      - text: "Linezolid (Tikiso 2023)"
+        href: articles/Tikiso_2023_linezolid.html
       - text: "Linezolid (Tsuji 2017)"
         href: articles/Tsuji_2017_linezolid.html
       - text: "Linezolid (Wang 2019)"
@@ -14724,6 +14726,7 @@ articles:
   - articles/Tien_2024_meropenem
   - articles/Tikiso_2021_abacavir
   - articles/Tikiso_2022_ethambutol
+  - articles/Tikiso_2023_linezolid
   - articles/Tiley_2026_metformin_placentaperfusion
   - articles/Timmermann_2019_brodalumab
   - articles/Ting_2014_tobramycin_inhaled

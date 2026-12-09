@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cody 2023 nogapendekin alfa inbakicept (N-803) SIV immunotherapy QSP ([doi:10.1371/journal.pcbi.1011425](https://doi.org/10.1371/journal.pcbi.1011425)) -- SIV-infected rhesus macaques with low or high pre-treatment viral load.
+- Add Tikiso 2023 linezolid ([doi:10.1186/s13613-023-01184-z](https://doi.org/10.1186/s13613-023-01184-z)) -- critically ill adults on continuous renal replacement therapy, with and without acute-on-chronic liver failure.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
