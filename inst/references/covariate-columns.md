@@ -3991,7 +3991,7 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Reference category:** n/a -- typically enters as a median-centred power or linear effect. Reference values observed: 7 points (Wang 2020 caspofungin, median of the ECMO and non-ECMO groups on the sampling day).
 - **Source aliases:**
   - `SOFA` / `SOFA score` -- Wang 2020 Table 2 and Table 4 ('Theta SOFA on Q'); used in `Wang_2020_caspofungin.R`.
-- **Example models:** `Wang_2020_caspofungin.R` (power effect on intercompartmental clearance: `q = exp(lq) * (SOFA / 7)^1.98`; the Q equation is not printed in the source and the power form and centring follow its Methods).
+- **Example models:** `Wang_2020_caspofungin.R` (power effect on intercompartmental clearance: `q = exp(lq) * (SOFA / 7)^1.98`; the Q equation is not printed in the source and the power form and centring follow its Methods), `AranzanaCliment_2024_colistin_meropenem.R` (uncentred linear term in two day-14 outcome logistic regressions: +0.212 log-odds of clinical failure and +0.0964 log-odds of death per SOFA point; score at study onset, cohort median 6, range 0-16).
 - **Notes:** Many earlier extractions screened SOFA and did not retain it, recording it under the non-canonical name `SOFA` in `covariatesDataExcluded` (e.g. `Chen_2024_nirmatrelvir.R`, `Sime_2019_tazobactam.R`, `Maseda_2018_micafungin.R`, `BorsukDeMoor_2018_tigecycline.R`); this entry makes that name canonical. General scope because the score is used across adult critical-care populations. Distinct from `APACHE_II` and `SAPS_II` (different scoring systems) and from `ORG_FAIL_COUNT` (a count of failing organs, not a graded score). Paediatric variants (pSOFA) and SOFA sub-scores should get their own canonicals.
 
 ### SOFA_BL (**canonical for the subject's observed baseline SOFA score supplied as a covariate to a model whose output is the SOFA score**)
@@ -4025,7 +4025,7 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Source aliases:**
   - `CCI` -- printed row label in Chen 2025 Table 1 and the symbol used in its equation 15; used in `Chen_2025_vancomycin.R`. Same quantity, no value transformation.
   - `Charlson` -- printed row label in Chen 2025 supplementary Table S1 (`Charlson on CL`).
-- **Example models:** `Chen_2025_vancomycin.R` (exponential effect on vancomycin clearance in adult ICU sepsis patients: `cl = 3.35 * (CRCL/93)^0.997 * exp(-0.151 * (SCORE_CCI / 5.62))`; each additional Charlson point multiplies clearance by exp(-0.151/5.62) = 0.973, so a patient at the cohort mean CCI of 5.62 clears vancomycin 14% more slowly than a comorbidity-free patient).
+- **Example models:** `Chen_2025_vancomycin.R` (exponential effect on vancomycin clearance in adult ICU sepsis patients: `cl = 3.35 * (CRCL/93)^0.997 * exp(-0.151 * (SCORE_CCI / 5.62))`; each additional Charlson point multiplies clearance by exp(-0.151/5.62) = 0.973, so a patient at the cohort mean CCI of 5.62 clears vancomycin 14% more slowly than a comorbidity-free patient), `AranzanaCliment_2024_colistin_meropenem.R` (uncentred linear term in two day-14 outcome logistic regressions of the AIDA colistin trial: +0.178 log-odds of clinical failure and +0.176 log-odds of death per Charlson point; onset value, cohort median 2, range 0-12).
 - **Notes:** Named with the `SCORE_` prefix per the `SCORE_<instrument>` family established by the 2026-06-19 clinical-instrument standardization audit (`SCORE_EASI`, `SCORE_MADRS`, `SCORE_NIHSS`, `SCORE_MMSE`, ...). The bare acronym `CCI` is deliberately NOT used because it is already overloaded in this registry with two unrelated meanings -- chronic constriction injury, the neuropathic-pain surgical model (`Bender_2009_pregabalin_rat_binary.R`, `Bender_2009_pregabalin_rat_smetab.R`), and computer-controlled infusion, the target-controlled-infusion pump mode (`Xie_2000_m3g_rat.R`) -- so an unprefixed column name would be ambiguous on sight. This makes SCORE_CCI differ from the bare-acronym `APACHE_II` / `SAPS_II` ICU-score canonicals, which face no such collision; the two conventions coexist in the register and the disambiguating prefix wins here. Distinct from `APACHE_II` and `SAPS_II` in substance as well as in name: those score ACUTE physiologic derangement over the first ICU day and predict short-term mortality, whereas the Charlson index scores CHRONIC comorbid disease and is fixed on admission; a single ICU popPK paper may report any combination of the three. Also distinct from `ORG_FAIL_COUNT` (a count of concurrently failing organ systems, an acute measure). Scope `specific` until a second paper ratifies the column; future models using the Charlson index with the same derivation should extend `Example models` rather than register a new canonical, and should document the Deyo/Quan variant and the reference value in `covariateData[[SCORE_CCI]]$notes`.
 
 ### SCORE_ISAR (**canonical for Identification of Seniors At Risk frailty screening score**)
@@ -14589,7 +14589,8 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Reference category:** n/a -- continuous. In the founding model the meropenem EC50 is EC50_MERO x MIC_MEROPENEM, with EC50_MERO fixed to 1.
 - **Source aliases:**
   - `MIC_MERO` -- Soeorg 2026 Eq 9 subscript (`EC50_MERO MIC_MERO`).
-- **Example models:** `Soeorg_2026_meropenem_colistin_polymyxinB.R` (founding example; MIC-scaled meropenem EC50 for 60 pooled A. baumannii isolates, 57 of them meropenem-resistant).
+  - `MICM` -- Aranzana-Climent 2024 Data S1 dataset column (mean meropenem MIC, broth microdilution).
+- **Example models:** `Soeorg_2026_meropenem_colistin_polymyxinB.R` (founding example; MIC-scaled meropenem EC50 for 60 pooled A. baumannii isolates, 57 of them meropenem-resistant), `AranzanaCliment_2024_colistin_meropenem.R` (meropenem EC50 of each reference-strain kill model scaled by MIC_MEROPENEM / MIC of the reference strain, 32 or 128 mg/L; AIDA A. baumannii isolates, median 80 mg/L, range 1-128).
 - **Notes:** Use the bare `MIC` when a model has a single antibacterial (the drug is implied by the model); use `MIC_<DRUG>` when a model needs the MICs of two or more drugs, as combination time-kill models do. Supply the reported two-fold-dilution value as-is.
 
 ### MIC_COLISTIN (**canonical for the colistin MIC of the isolate in a multi-drug antibacterial PK/PD model**)
@@ -14600,7 +14601,8 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Reference category:** n/a -- continuous. In the founding model the colistin/polymyxin B EC50 and the interaction potency are multiples of this MIC whenever the polymyxin in use is colistin.
 - **Source aliases:**
   - `MIC_COLPMB` -- Soeorg 2026 Eq 10-11 subscript (colistin and polymyxin B pooled).
-- **Example models:** `Soeorg_2026_meropenem_colistin_polymyxinB.R` (founding example).
+  - `MICC` -- Aranzana-Climent 2024 Data S1 dataset column (mean colistin MIC, broth microdilution).
+- **Example models:** `Soeorg_2026_meropenem_colistin_polymyxinB.R` (founding example), `AranzanaCliment_2024_colistin_meropenem.R` (colistin EC50 of each reference-strain kill model scaled by MIC_COLISTIN / MIC of the reference strain, 0.5 or 1 mg/L; AIDA A. baumannii isolates, median 0.75 mg/L, range 0.5-16).
 - **Notes:** Colistin activity as colistin base from colistin sulfate, matching `CONC_COLISTIN_MGL`.
 
 ### MIC_POLYMYXINB (**canonical for the polymyxin B MIC of the isolate in a multi-drug antibacterial PK/PD model**)

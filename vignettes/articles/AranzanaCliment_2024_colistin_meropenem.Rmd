@@ -1,0 +1,528 @@
+---
+title: "Colistin + meropenem PKPD and day-14 outcomes in A. baumannii infection (Aranzana-Climent 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Colistin + meropenem PKPD and day-14 outcomes in A. baumannii infection (Aranzana-Climent 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fun <- readModelDb("AranzanaCliment_2024_colistin_meropenem")
+mod <- rxode2::rxode(mod_fun)
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1111/cts.13870> (open access; Data S1 holds the
+  authors' NONMEM, mrgsolve and R code)
+
+Aranzana-Climent et al. linked every available piece of patient-level
+information from the AIDA trial (colistin alone versus colistin plus meropenem
+for carbapenem-resistant Gram-negative infections) in one framework:
+
+1. **PK.** Population PK models predict each patient's colistimethate (CMS),
+   colistin and meropenem concentrations.
+2. **Drug interaction.** An in vitro time-kill model for *A. baumannii*
+   (Bian et al.), run with the parameters of two meropenem-resistant reference
+   strains (AB1845 and AB2092), estimates an isolate-specific
+   colistin-meropenem interaction exponent `INT` from checkerboard data.
+3. **Bacterial response.** The same kill model is driven by the predicted
+   unbound concentrations, with each drug's EC50 scaled by the isolate's MIC
+   and the maximal density set to the isolate's in vivo fitness in mice; the
+   predictions with the two strains' parameters are averaged.
+4. **Outcome.** Day-14 clinical failure and death are logistic functions of
+   patient characteristics and of the predicted bacterial growth over the first
+   24 h.
+
+The packaged model contains all four layers as one `rxode2` model. The PK and
+kill-model parameters are the values coded in the authors' Data S1; only `INT`
+and the logistic-regression coefficients were estimated in this paper.
+
+# Population
+
+The analysis included 207 AIDA patients whose isolate was *A. baumannii* with
+checkerboard data and who were in the colistin population PK dataset (Methods,
+Patient data; Table 1): 115 (55.6%) randomized to colistin monotherapy and 92
+(44.4%) to colistin plus meropenem. Median SOFA score 6 (range 0-16), median
+Charlson comorbidity index 2 (0-12), age 17-94 years (Table 1 prints the median
+as "0.69"; the Figure 4 and 5 curves are consistent with about 68-69 years),
+18.8% on hemodialysis, 61.4% with (probable) ventilator-associated or
+hospital-acquired pneumonia. Isolates: colistin MIC median 0.75 mg/L (0.5-16),
+meropenem MIC median 80 mg/L (1-128), in vivo fitness median 8.76 log10 CFU/mL
+(5.23-10.1). Clinical failure and death by day 14 occurred in 78.7% and 21.3% of
+the analysed patients.
+
+```{r population}
+str(mod_fun()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| CMS1 -> CMS2 -> colistin hydrolysis chain, shared V1/V2, CMS renal clearance from both central compartments | structure | Data S1 `human_model_bian.cpp` `$ODE` |
+| `lcl_nonren` (CLH) | 5.49185 L/h | Data S1 `human_model_bian.cpp` `TVCLH` |
+| `e_crcl_cl_renal` (renal CMS CL per CrCl, L/h per L/h) | 0.338272 | Data S1 `CRCLCL` |
+| `lvc`, `lvp` (V1, V2) | 1.52234 L, 12.9877 L | Data S1 `TVV1`, `TVV2` |
+| `lq`, `lq_cms2` (Q, Q2) | 603.98 L/h, 7.27948 L/h | Data S1 `TVQ`, `TVQ2` |
+| `lcl_col`, `e_crcl_cl_col` | 3.03556 L/h; 0.181772 per L/h | Data S1 `TVCLCO`, `CRCLPOW`; `CLCO = TVCLCO * (1 + (CLCR - 80) * 0.06 * CRCLPOW)` |
+| `lvc_col` | 81.1823 L | Data S1 `TVVCO` |
+| `crcl_slope_above130` | 0.542839 | Data S1 `CRCLLIN` (CrCl above 130 mL/min damped) |
+| Colistin molar mass | 1.163 mg/umol | Data S1 `Ccol = (CST/VCO) * 1.163 * 0.34` |
+| `lcl_mero`, `lvc_mero`, `lq_mero`, `lvp_mero` | 14.6 L/h, 10.8 L, 18.6 L/h, 12.6 L | Data S1 `POP_CL`, `POP_V1`, `POP_Q`, `POP_V2` (Li 2006) |
+| `e_age_cl_mero`, `e_crcl_cl_mero`, `e_wt_vc_mero` | -0.34, 0.62, 0.99 | Data S1 `COV_CL_AGE`, `COV_CL_CLCR`, `COV_V1_WT` (references 35 years, 83 mL/min, 70 kg) |
+| `fu_col`, `fu_mero` | 0.34, 0.98 | Methods, PD predictions |
+| Growth and kill model | Eq. 1-6 | Methods, Drug interaction model; Data S1 `run173.mod` / `run174.mod` `$DES` |
+| MIC scaling of EC50 | Eq. 8 | Methods, PD predictions |
+| `inoc` | 1e6 CFU/mL | Methods, PD predictions |
+| `log10bmax` | 8.76 log10 CFU/mL (per isolate) | Table 1 (median in vivo fitness); Methods |
+| AB1845: `kg`, `emax_col`, `ec50_col`, `hill_col`, `fada`, `kada`, `emax_mero`, `ec50_mero`, `hill_mero` | 1.01, 0.998, 0.374, 1.05, 3.60, 0.156, 0.947, 14.8, 0.773 | Data S1 `run173.mod` `$PK` and `logistic_regression.R` |
+| AB2092: same parameters | 0.640, 4.66, 0.730, 1.55, 9.54, 0.444, 0.095, 13.5, 7.30 | Data S1 `run174.mod` `$PK` and `logistic_regression.R` |
+| Reference-strain MICs (colistin, meropenem) | AB1845 0.5, 32 mg/L; AB2092 1, 128 mg/L | Methods, Eq. 8 text |
+| `int_1845`, `int_2092` | 2.06, 3.44 | Results, Drug interaction model (medians; Figure 2) |
+| `ofv_1845`, `ofv_2092` (averaging weights) | 5324, 5670 | Data S1 `logistic_regression.R` |
+| Clinical-failure logistic coefficients | -1.62, 0.212, 0.178, 0.0145, 0.697 | Table 2 |
+| Death logistic coefficients | -3.73, 0.0964, 0.176, 0.0302 | Table 2 |
+| Growth threshold | at least 2 log10 CFU/mL over 24 h | Results, Logistic regression model; Data S1 `BINARY_BACT_8` (8 = 6 + 2) |
+
+# Typical PK profiles
+
+A typical AIDA regimen: CMS 9 MU loading dose (413.01 umol CMS, the amount the
+authors' dataset carries for 9 MU) as a 30-min infusion, then 4.5 MU
+(206.505 umol) every 12 h, with or without meropenem 2 g every 8 h as 3-h
+infusions, all starting at time 0. Doses enter the ODE states by name:
+`central` (CMS1 central) for CMS and `central_mero` for meropenem.
+
+```{r typical-pk}
+make_events <- function(ids, mero = TRUE, mero_start = 0, tend = 24, dt = 0.25) {
+  cms <- bind_rows(
+    data.frame(time = 0, amt = 413.01, dur = 0.5),
+    data.frame(time = setdiff(seq(0, tend, by = 12), 0), amt = 206.505, dur = 0.5) |> filter(time < tend)
+  )
+  cms$cmt <- "central"
+  doses <- cms
+  if (mero && mero_start < tend) {
+    mt <- seq(mero_start, tend, by = 8)
+    mt <- mt[mt < tend]
+    if (length(mt) > 0) {
+      doses <- bind_rows(doses, data.frame(time = mt, amt = 2000, dur = 3, cmt = "central_mero"))
+    }
+  }
+  doses$rate <- doses$amt / doses$dur
+  doses$evid <- 1L
+  doses$dur <- NULL
+  obs <- data.frame(time = seq(0, tend, by = dt), amt = 0, rate = 0, cmt = "central", evid = 0L)
+  one <- bind_rows(doses, obs)
+  bind_rows(lapply(ids, function(i) mutate(one, id = i))) |>
+    arrange(id, time, desc(evid))
+}
+
+typ_cov <- data.frame(
+  id = 1:2, CRCL = 70, WT = 75, AGE = 69, MIC_COLISTIN = 0.75,
+  MIC_MEROPENEM = 80, SOFA = 6, SCORE_CCI = 2
+)
+ev_typ <- bind_rows(
+  make_events(1, mero = FALSE),
+  make_events(2, mero = TRUE)
+) |> left_join(typ_cov, by = "id")
+
+sim_typ <- rxSolve(mod, ev_typ, returnType = "data.frame") |>
+  mutate(arm = ifelse(id == 1, "Colistin", "Colistin + meropenem"))
+
+sim_typ |>
+  select(time, arm, `Colistin (mg/L)` = Cc_col, `Meropenem (mg/L)` = Cc_mero) |>
+  pivot_longer(-c(time, arm)) |>
+  filter(!(arm == "Colistin" & name == "Meropenem (mg/L)")) |>
+  ggplot(aes(time, value, colour = arm)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time after first CMS dose (h)", y = "Total plasma concentration", colour = NULL) +
+  theme_bw()
+```
+
+Figure S1 of the paper shows the patients' predicted total colistin
+concentrations rising to about 1-5 mg/L by 8 h and meropenem peaks of about
+20-60 mg/L at the end of the 3-h infusions. The typical patient sits inside
+both bands:
+
+```{r typical-pk-check}
+col_8h <- sim_typ$Cc_col[sim_typ$id == 1 & sim_typ$time == 8]
+mero_peak <- max(sim_typ$Cc_mero[sim_typ$id == 2 & sim_typ$time <= 8])
+c(colistin_8h = col_8h, meropenem_first_peak = mero_peak)
+stopifnot(col_8h > 1, col_8h < 5, mero_peak > 20, mero_peak < 60)
+```
+
+## Meropenem NCA (PKNCA)
+
+The paper reports no NCA. As a check of the meropenem disposition, a single 2 g
+3-h infusion in the typical patient must give AUC0-inf = dose / CL, with
+CL = 14.6 x (age/35)^-0.34 x (CrCl/83)^0.62.
+
+```{r pknca-mero}
+ev_mero <- bind_rows(
+  data.frame(id = 1, time = 0, amt = 2000, rate = 2000 / 3, cmt = "central_mero", evid = 1L),
+  data.frame(id = 1, time = c(seq(0, 12, by = 0.25), seq(13, 72, by = 1)), amt = 0, rate = 0, cmt = "central_mero", evid = 0L)
+) |>
+  arrange(time, desc(evid)) |>
+  mutate(CRCL = 70, WT = 75, AGE = 69, MIC_COLISTIN = 0.75, MIC_MEROPENEM = 80, SOFA = 6, SCORE_CCI = 2, treatment = "2 g over 3 h")
+
+sim_mero <- rxSolve(mod, ev_mero, returnType = "data.frame", atol = 1e-10, rtol = 1e-10) |>
+  mutate(id = 1, treatment = "2 g over 3 h")
+
+conc <- sim_mero |>
+  filter(!is.na(Cc_mero)) |>
+  select(id, time, Cc_mero, treatment)
+dose <- data.frame(id = 1, time = 0, amt = 2000, treatment = "2 g over 3 h")
+pk_conc <- PKNCAconc(conc, Cc_mero ~ time | treatment + id)
+pk_dose <- PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca <- pk.nca(PKNCAdata(pk_conc, pk_dose, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+knitr::kable(nca_res |> select(treatment, PPTESTCD, PPORRES), digits = 3)
+
+cl_mero_typ <- 14.6 * (69 / 35)^-0.34 * (70 / 83)^0.62
+auc_nca <- nca_res$PPORRES[nca_res$PPTESTCD == "aucinf.obs"]
+auc_closed <- 2000 / cl_mero_typ
+c(nca = auc_nca, closed_form = auc_closed, pct_diff = 100 * (auc_nca / auc_closed - 1))
+stopifnot(abs(auc_nca / auc_closed - 1) < 0.01)
+```
+
+# Bacterial response (Figure 3)
+
+## Virtual cohort
+
+Table 1 gives the medians, standard deviations and ranges of the isolate and
+patient characteristics; creatinine clearance and weight are not reported in
+this paper and are assumed (see Assumptions). Values outside the reported
+ranges are redrawn rather than clipped. The isolate-specific maximal density
+`log10bmax` is supplied per subject through `params`.
+
+```{r cohort}
+rxode2::rxSetSeed(20240613)
+set.seed(20240613)
+draw_in <- function(n, fun, lo, hi) {
+  out <- fun(n)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- fun(sum(bad))
+    bad <- out < lo | out > hi
+  }
+  out
+}
+n_arm <- 100
+n <- 2 * n_arm
+cohort <- data.frame(
+  id = seq_len(n),
+  arm = rep(c("Colistin", "Colistin + meropenem"), each = n_arm),
+  AGE = round(draw_in(n, function(k) rnorm(k, 69, 17.5), 17, 94)),
+  SOFA = round(draw_in(n, function(k) rnorm(k, 6, 2.95), 0, 16)),
+  SCORE_CCI = draw_in(n, function(k) rnbinom(k, size = 2, mu = 2.6), 0, 12),
+  MIC_COLISTIN = draw_in(n, function(k) rlnorm(k, log(0.75), 0.7), 0.5, 16),
+  MIC_MEROPENEM = draw_in(n, function(k) rlnorm(k, log(80), 0.8), 1, 128),
+  log10bmax = draw_in(n, function(k) rnorm(k, 8.76, 0.616), 5.23, 10.1),
+  CRCL = draw_in(n, function(k) rlnorm(k, log(70), 0.5), 10, 200),
+  WT = draw_in(n, function(k) rnorm(k, 75, 15), 40, 150)
+)
+
+ev_cohort <- bind_rows(
+  make_events(cohort$id[cohort$arm == "Colistin"], mero = FALSE, dt = 1),
+  make_events(cohort$id[cohort$arm != "Colistin"], mero = TRUE, dt = 1)
+) |>
+  left_join(select(cohort, -log10bmax, -arm), by = "id")
+
+sim_coh <- rxSolve(
+  mod, ev_cohort,
+  params = select(cohort, id, log10bmax),
+  returnType = "data.frame"
+) |>
+  left_join(select(cohort, id, arm, fitness = log10bmax), by = "id")
+```
+
+## Change in bacterial density over 24 h
+
+```{r figure-3}
+fig3 <- sim_coh |>
+  mutate(
+    mic_bin = cut(MIC_COLISTIN, c(0, 0.5, 1, 2 - 1e-9, Inf),
+      labels = c("MIC <= 0.5", "0.5 < MIC <= 1", "1 < MIC < 2", "MIC >= 2")
+    ),
+    bmax_bin = cut(fitness - 6, c(-Inf, 1, 2, 3 - 1e-9, Inf),
+      labels = c("Bmax <= 1-log", "1 < Bmax <= 2-log", "2 < Bmax < 3-log", "Bmax >= 3-log")
+    )
+  )
+
+ggplot(fig3, aes(time, dlog_cfu, group = id)) +
+  geom_line(alpha = 0.4, colour = "purple4") +
+  facet_grid(arm ~ bmax_bin) +
+  labs(x = "Time after first CMS dose (h)", y = "Change in log10 CFU/mL") +
+  theme_bw()
+```
+
+Replicates Figure 3b of Aranzana-Climent 2024 (isolates grouped by in vivo
+fitness, expressed as the change from the 6 log10 CFU/mL inoculum). With
+colistin alone the predicted density rises to close to each isolate's maximal
+density within about 12 h, so the 24-h change is governed by the fitness, as
+in the paper.
+
+```{r figure-3a}
+ggplot(fig3, aes(time, dlog_cfu, group = id)) +
+  geom_line(alpha = 0.4, colour = "darkorange3") +
+  facet_grid(arm ~ mic_bin) +
+  labs(x = "Time after first CMS dose (h)", y = "Change in log10 CFU/mL") +
+  theme_bw()
+```
+
+Replicates Figure 3a (isolates grouped by colistin MIC). The colistin MIC has
+little effect on the monotherapy predictions, as the paper reports.
+
+In the monotherapy arm the 24-h change should track the fitness: the AB1845
+prediction reaches the maximal density and the slower-growing AB2092 one
+stays below it, so the averaged change is a little under `fitness - 6`.
+
+```{r fitness-check}
+end24 <- sim_coh |> filter(time == 24)
+mono <- end24 |> filter(arm == "Colistin")
+shortfall <- (mono$fitness - 6) - mono$dlog_cfu
+summary(shortfall)
+stopifnot(
+  # Centre: the averaged count sits a few tenths of a log below Bmax.
+  median(shortfall) > 0, median(shortfall) < 1,
+  # Envelope, robust to the tails.
+  quantile(shortfall, 0.9) < 1.5
+)
+```
+
+## Meropenem start time and the combination arm
+
+When meropenem starts together with the CMS loading dose, the median `INT`
+values give strong synergy and the predicted density falls in most combination
+patients. In the paper's Figure 3 most combination-arm patients still grow
+by 1-3 log10 CFU/mL. The difference comes from the dosing history, not the
+model: the 24-h window starts at the first CMS dose, CMS could be given before
+randomization, and meropenem dosing was taken to start at randomization
+(midnight on the start day when it began after CMS; Methods, PK predictions).
+The authors' own example dataset in Data S1 starts meropenem 83.5 h after the
+first CMS dose. Delaying meropenem moves the combination arm back toward the
+monotherapy predictions:
+
+```{r mero-delay}
+delay_ids <- cohort$id[cohort$arm != "Colistin"]
+delay_runs <- lapply(c(0, 12, 24), function(st) {
+  ev <- make_events(delay_ids, mero = TRUE, mero_start = st, dt = 1) |>
+    left_join(select(cohort, -log10bmax, -arm), by = "id")
+  rxSolve(mod, ev, params = filter(select(cohort, id, log10bmax), id %in% delay_ids), returnType = "data.frame") |>
+    filter(time == 24) |>
+    mutate(mero_start = st)
+})
+delay_tab <- bind_rows(delay_runs) |>
+  group_by(mero_start) |>
+  summarise(
+    median_change = median(dlog_cfu),
+    pct_growth_ge2 = 100 * mean(dlog_cfu >= 2),
+    .groups = "drop"
+  )
+delay_tab |>
+  rename(
+    "Meropenem start (h after first CMS dose)" = mero_start,
+    "Median 24-h change (log10 CFU/mL)" = median_change,
+    "Growth >= 2 log10 (%)" = pct_growth_ge2
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  delay_tab$median_change[delay_tab$mero_start == 24] > delay_tab$median_change[delay_tab$mero_start == 0]
+)
+```
+
+The paper reports a predicted growth of at least 2 log10 CFU/mL in 164 of 207
+patients (79%). In the monotherapy arm of the virtual cohort:
+
+```{r growth-fraction}
+pct_mono <- 100 * mean(mono$dlog_cfu >= 2)
+pct_mono
+stopifnot(pct_mono > 60, pct_mono < 95)
+```
+
+# Day-14 outcome models (Table 2, Figures 4 and 5)
+
+The adjusted odds ratios and their 95% confidence intervals in Table 2 are the
+exponentials of the coefficients and of coefficient +/- 1.96 SE:
+
+```{r table-2}
+tab2 <- data.frame(
+  outcome = c(rep("Clinical failure", 4), rep("Death", 3)),
+  term = c("SOFA", "Charlson", "Age", "Growth >= 2 log10", "SOFA", "Charlson", "Age"),
+  coef = c(0.212, 0.178, 0.0145, 0.697, 0.0964, 0.176, 0.0302),
+  se = c(0.0702, 0.0936, 0.00971, 0.423, 0.0527, 0.0688, 0.0105),
+  aor_pub = c(1.24, 1.19, 1.01, 2.01, 1.10, 1.19, 1.03),
+  lo_pub = c(1.08, 0.99, 1.00, 0.880, 0.990, 1.04, 1.01),
+  hi_pub = c(1.42, 1.43, 1.03, 4.60, 1.22, 1.36, 1.05)
+) |>
+  mutate(
+    aor = exp(coef),
+    lo = exp(coef - 1.96 * se),
+    hi = exp(coef + 1.96 * se)
+  )
+tab2 |>
+  select(outcome, term, aor, aor_pub, lo, lo_pub, hi, hi_pub) |>
+  rename(
+    "Outcome" = outcome, "Predictor" = term,
+    "aOR (recomputed)" = aor, "aOR (Table 2)" = aor_pub,
+    "Lower 95% (recomputed)" = lo, "Lower 95% (Table 2)" = lo_pub,
+    "Upper 95% (recomputed)" = hi, "Upper 95% (Table 2)" = hi_pub
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  all(abs(tab2$aor - tab2$aor_pub) < 0.006),
+  all(abs(tab2$lo / tab2$lo_pub - 1) < 0.02),
+  all(abs(tab2$hi / tab2$hi_pub - 1) < 0.02)
+)
+```
+
+The probabilities below come from the packaged model. The bacterial predictor
+is set through the isolate fitness: with no meropenem, a maximal density of
+7 log10 CFU/mL cannot give 2 log10 of growth from the 6 log10 inoculum, while
+9.5 log10 CFU/mL gives about 3. Covariates not on the x-axis are held at the
+cohort medians (SOFA 6, Charlson index 2, age 69 years), as in the paper.
+
+```{r figures-4-5}
+grid <- bind_rows(
+  data.frame(panel = "SOFA score", x = 0:16) |> mutate(SOFA = x, SCORE_CCI = 2, AGE = 69),
+  data.frame(panel = "Charlson comorbidity index", x = 0:12) |> mutate(SOFA = 6, SCORE_CCI = x, AGE = 69),
+  data.frame(panel = "Age (years)", x = seq(18, 94, by = 4)) |> mutate(SOFA = 6, SCORE_CCI = 2, AGE = x)
+)
+grid <- bind_rows(
+  mutate(grid, growth = "< 2 log10 growth", log10bmax = 7),
+  mutate(grid, growth = ">= 2 log10 growth", log10bmax = 9.5)
+) |>
+  mutate(id = row_number())
+
+ev_grid <- make_events(grid$id, mero = FALSE, dt = 1) |>
+  left_join(select(grid, id, SOFA, SCORE_CCI, AGE), by = "id") |>
+  mutate(CRCL = 70, WT = 75, MIC_COLISTIN = 0.75, MIC_MEROPENEM = 80)
+sim_grid <- rxSolve(mod, ev_grid, params = select(grid, id, log10bmax), returnType = "data.frame") |>
+  filter(time == 24) |>
+  select(id, dlog_cfu, prob_clinical_success, prob_death_d14) |>
+  left_join(grid, by = "id") |>
+  mutate(prob_failure = 1 - prob_clinical_success)
+
+stopifnot(
+  all(sim_grid$dlog_cfu[sim_grid$growth == "< 2 log10 growth"] < 2),
+  all(sim_grid$dlog_cfu[sim_grid$growth == ">= 2 log10 growth"] >= 2)
+)
+
+ggplot(sim_grid, aes(x, prob_failure)) +
+  geom_line() +
+  facet_grid(growth ~ panel, scales = "free_x") +
+  ylim(0, 1) +
+  labs(x = NULL, y = "Probability of clinical failure at day 14") +
+  theme_bw()
+```
+
+Replicates Figure 4 (point predictions; the paper's confidence bands are not
+reproduced).
+
+```{r figure-5}
+sim_grid |>
+  filter(growth == "< 2 log10 growth") |>
+  ggplot(aes(x, prob_death_d14)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  ylim(0, 1) +
+  labs(x = NULL, y = "Probability of death by day 14") +
+  theme_bw()
+```
+
+Replicates Figure 5. Values read by the maintainers from the published panels
+at the left end of each curve agree with the packaged model:
+
+```{r figure-reads}
+pick <- function(panel_, growth_, x_, col) {
+  sim_grid[[col]][sim_grid$panel == panel_ & sim_grid$growth == growth_ & sim_grid$x == x_]
+}
+fig_reads <- data.frame(
+  figure = c("4a", "4d", "5a", "5c"),
+  point = c("SOFA 0, growth < 2", "SOFA 0, growth >= 2", "SOFA 0", "Age 18"),
+  digitised = c(0.43, 0.60, 0.21, 0.09),
+  model = c(
+    pick("SOFA score", "< 2 log10 growth", 0, "prob_failure"),
+    pick("SOFA score", ">= 2 log10 growth", 0, "prob_failure"),
+    pick("SOFA score", "< 2 log10 growth", 0, "prob_death_d14"),
+    pick("Age (years)", "< 2 log10 growth", 18, "prob_death_d14")
+  )
+)
+fig_reads |>
+  rename("Figure" = figure, "Point" = point, "Read from figure" = digitised, "Packaged model" = model) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(fig_reads$model - fig_reads$digitised) < 0.03))
+```
+
+# Assumptions and deviations
+
+- **Component models as coded by the authors.** The CMS/colistin PK
+  (Kristoffersson 2020), meropenem PK (Li 2006) and *A. baumannii* kill-model
+  parameters (Bian et al.) are not printed in the paper; the values and
+  equations are those of the authors' Data S1 code (`human_model_bian.cpp`,
+  `run173.mod`, `run174.mod`, `logistic_regression.R`), with which the
+  predictions were made. Where the code carries a form, the code's form is
+  used: the CMS1 peripheral -> CMS2 peripheral hydrolysis uses CLH/V1, the
+  colistin clearance changes linearly with creatinine clearance around
+  80 mL/min, and creatinine clearance above 130 mL/min is damped with slope
+  0.543 in the CMS/colistin model only.
+- **Typical-value PK.** The authors drove the kill model with each patient's
+  empirical Bayes PK estimates (supplied to the code as `ET1`-`ET47`); the
+  between-subject and between-occasion variances of the colistin model are not
+  reported in this paper, so the packaged model has no random effects. The
+  meropenem model in the authors' code has no random effects either.
+- **Adaptive resistance is continuous.** Eq. 4 and the authors' NONMEM code
+  evaluate the colistin adaptation factor continuously; the authors' mrgsolve
+  code evaluates it once per simulation record (hourly). The continuous form is
+  used.
+- **Model averaging weights.** The Methods describe averaging the two strains'
+  predictions with AIC-based weights; the authors' code weights the bacterial
+  counts by each interaction fit's objective function value,
+  5324 / (5324 + 5670) = 0.484 for AB1845 and 0.516 for AB2092. The code's
+  weights are used. Each strain's count is floored at 0.001 CFU/mL before
+  averaging, as in the code.
+- **Interaction exponent and maximal density are per isolate.** `int_1845`,
+  `int_2092` and `log10bmax` hold the cohort medians (2.06, 3.44 and
+  8.76 log10 CFU/mL). The paper used each isolate's own values; supply them per
+  subject through `rxSolve(params = )`. The population mean and variance of
+  `INT` were estimated but are not reported. `INT` has no effect without
+  meropenem.
+- **The growth predictor is read at 24 h.** `growth2` and therefore
+  `prob_clinical_success` are evaluated at every time; the paper's predictor is
+  the change at 24 h after the first CMS dose, so read the probability at
+  `time == 24` with the event table starting at the first CMS dose. The
+  threshold is coded as a change of at least 2 log10 from the inoculum, which
+  equals the code's absolute threshold of 8 log10 CFU/mL for the 1e6 CFU/mL
+  inoculum.
+- **Outcome orientation.** The paper models clinical failure; the packaged
+  output is `prob_clinical_success = 1 - P(failure)`. Death is
+  `prob_death_d14`.
+- **Covariates not reported.** Creatinine clearance and weight distributions
+  are not reported in this paper; the virtual cohort uses log-normal
+  creatinine clearance with median 70 mL/min and normal weight with mean 75 kg.
+  The renal dose reduction of CMS for CrCl below 50 mL/min and the meropenem
+  dose reductions are not applied in the virtual cohort. Table 1 prints the
+  median age as 0.69; 69 years is used, which the Figure 4 and 5 curves
+  support. Table 1 reports MIC and fitness medians and SDs; the cohort uses
+  log-normal MICs and normal fitness truncated to the reported ranges, and
+  Charlson index from a negative binomial with mean 2.6, all choices of the
+  maintainers.
+- **No residual error.** The outputs are model predictions; the paper fits no
+  observation model to them.
+- **Checks.** Figure values were read by eye from the published panels
+  (about +/- 0.02). No erratum for this article was found as of 2026-12-09.

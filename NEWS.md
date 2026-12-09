@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Else 2024 tenofovir (from TDF) and dolutegravir in plasma and urine ([doi:10.1093/jac/dkae147](https://doi.org/10.1093/jac/dkae147)) -- HIV-negative healthy adult volunteers after drug intake cessation.
+- Add Aranzana-Climent 2024 colistin + meropenem PKPD and day-14 outcomes ([doi:10.1111/cts.13870](https://doi.org/10.1111/cts.13870)) -- critically ill adults with carbapenem-resistant Acinetobacter baumannii infections (AIDA trial).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
