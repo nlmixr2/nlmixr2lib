@@ -7146,6 +7146,10 @@ navbar:
         href: articles/Chen_2024_nirmatrelvir_ritonavir.html
       - text: "Nirmatrelvir (Zhang 2024)"
         href: articles/Zhang_2024_nirmatrelvir.html
+      - text: "Nirmatrelvir covid19 (Esmaeili 2024)"
+        href: articles/Esmaeili_2024_nirmatrelvir_covid19.html
+      - text: "Nirmatrelvir covid19 platcov (Esmaeili 2024)"
+        href: articles/Esmaeili_2024_nirmatrelvir_covid19.html
       - text: "Nirsevimab (Clegg 2024)"
         href: articles/Clegg_2024_nirsevimab.html
       - text: "Nisin amikacin (Landersdorfer 2013)"
@@ -12343,6 +12347,7 @@ articles:
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
   - articles/Eser_2021_infliximab
+  - articles/Esmaeili_2024_nirmatrelvir_covid19
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol
   - articles/Eugene_2016b_metoprolol_gender_dose_equivalence

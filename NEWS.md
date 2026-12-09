@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Esmaeili 2024 nirmatrelvir SARS-CoV-2 viral-dynamic PK/PD models ([doi:10.1038/s41467-024-49458-9](https://doi.org/10.1038/s41467-024-49458-9)) -- untreated NBA-cohort infections, healthy volunteers (PK) and PLATCOV trial adults with symptomatic Omicron infection.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

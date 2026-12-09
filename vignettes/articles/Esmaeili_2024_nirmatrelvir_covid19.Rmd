@@ -1,0 +1,583 @@
+---
+title: "Nirmatrelvir and SARS-CoV-2 viral rebound (Esmaeili 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nirmatrelvir and SARS-CoV-2 viral rebound (Esmaeili 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Esmaeili_2024_nirmatrelvir_covid19"))$reference`
+* Article: <https://doi.org/10.1038/s41467-024-49458-9>
+* Supplementary information (Tables S1-S5): <https://doi.org/10.1038/s41467-024-49458-9> (online version)
+* Authors' code and Monolix outputs: <https://github.com/sEsmaeili/Covid_Rebound>
+
+Esmaeili et al. combine three separately estimated models:
+
+1. a within-host SARS-CoV-2 viral-dynamic model (susceptible, refractory,
+   eclipse-phase and productively infected cells, and free virus) with an
+   innate refractory-cell response and an acquired cytolytic response that
+   switches on at a subject-specific time, fitted in Monolix to 1510
+   untreated infections of the National Basketball Association (NBA) cohort
+   (Table S1);
+2. a two-compartment oral PK model for ritonavir-boosted nirmatrelvir fitted to
+   digitised concentrations of 8 healthy volunteers (Table S2);
+3. an in vitro Hill model of nirmatrelvir efficacy (Table S4), whose IC50 is
+   multiplied by an in vivo *potency reduction factor* (prf).
+
+Drug efficacy blocks virion production, `dV/dt = (1 - eps(t)) pi IP - gamma V`
+(Eq. 4). The prf was estimated two ways: by matching mean viral-load curves of
+EPIC-HR (prf = 61) and PLATCOV (prf = 37), and by fitting the combined model to
+individual PLATCOV viral loads pooled with NBA Omicron infections (Table S5;
+log-normal prf with median 40.3 and log-SD 0.826). The paper's rebound
+simulations (Figs. 4-8) use the NBA viral-dynamic parameters with prf drawn from
+the Table S5 distribution.
+
+The paper is packaged as two models:
+
+* `Esmaeili_2024_nirmatrelvir_covid19` -- Tables S1 + S2 + S4 with the Table S5
+  prf distribution: the simulation model of Figs. 2 and 4-8, with the variant
+  and vaccination covariates of the NBA fit;
+* `Esmaeili_2024_nirmatrelvir_covid19_platcov` -- the Table S5 joint fit to
+  PLATCOV + NBA Omicron data (PK fixed at the Table S2 population values, PD
+  other than IC50 fixed at Table S4).
+
+In both, time is **days since infection**. The NBA fit measures time from first
+detection; the infection-to-detection delay `tzero` and the acquired-response
+onset `tau` (measured from detection) are parameters, so the acquired response
+switches on at `tzero + tau` days after infection.
+
+# Population
+
+The viral-dynamic model was fitted to 1510 infections in 1440 NBA players and
+staff tested by frequent PCR regardless of symptoms (lineages: Omicron 1023,
+Delta 163, other 223, undetermined 101). The PK model used a single
+250 mg / 100 mg nirmatrelvir/ritonavir dose in 8 healthy adults (4 fed, 4
+fasted; Singh et al. 2022), digitised from the Emergency Use Authorization.
+The PD model used Delta-variant infections of Calu-3 cells. The PLATCOV fit
+pooled 85 untreated and 58 nirmatrelvir-treated low-risk symptomatic adults
+(300 mg / 100 mg twice daily for 5 days) with 1023 symptomatic NBA Omicron
+infections. No demographic table is given. The same information is available
+programmatically:
+
+```{r population}
+readModelDb("Esmaeili_2024_nirmatrelvir_covid19")()$population$disease_state
+readModelDb("Esmaeili_2024_nirmatrelvir_covid19_platcov")()$population$disease_state
+```
+
+# Source trace
+
+Values in the NBA-fit model are the full-precision estimates of the authors'
+deposited Monolix outputs (`populationParameters.txt`,
+`NIRpopulationParameters(2).txt`); each agrees with the rounded value printed in
+Tables S1 and S2. The paper estimates `beta`, `pi`, `rho` and `phi` on the
+log10 scale with normal random effects; the packaged models carry them on the
+natural-log scale, which is the same distribution (`ln x = log(10) * log10 x`,
+random-effect SDs multiplied by `log(10)`).
+
+| Quantity | NBA model (`_covid19`) | PLATCOV model (`_platcov`) | Source |
+|---|---|---|---|
+| log10 beta (mL/copies/day) | -7.306 (SD 0.0469) | -7.28 (SD 0.0566) | Table S1 / S5 |
+| log10 pi (copies/mL/cell/day) | 2.738 (SD 0.316) | 2.72 (SD 0.311) | Table S1 / S5 |
+| log10 rho (1/day) | -1.620 (SD 0.972) | -1.57 (SD 0.932) | Table S1 / S5 |
+| log10 phi (1/cell/day) | -5.293 (SD 1.20) | -5.01 (SD 1.18) | Table S1 / S5 |
+| delta (1/day), log-normal | 1.379 (SD 0.565) | 1.49 (SD 0.556) | Table S1 / S5 |
+| m (1/day), log-normal | 16.36 (SD 0.502) | 20.9 (SD 0.548) | Table S1 / S5 |
+| tau (day), log-normal | 15.95 (SD 0.461) | 10.8 (SD 0.473) | Table S1 / S5 |
+| tzero (day), logit on (0, 20) | 2.075 (SD 0.463) | 2.13 (SD 0.456) | Table S1 / S5 |
+| Omicron on log10 phi / log tau | +0.324 / -0.364 | -- | Table S1; deposit names |
+| Undetermined lineage on log10 phi / log tau | +1.525 / -0.422 | -- | deposit only |
+| Two-or-more vaccine doses on log tau | -0.141 | +0.057 (unvaccinated: -0.057) | Table S1 / S5 |
+| PLATCOV on log tau / logit tzero | -- | -0.831 / +1.05 | Table S5 (see deviations) |
+| Correlations pi-phi, pi-delta, phi-delta, tau-rho | 0.185, 0.327, -0.244, -0.538 | not reported (0) | deposit only |
+| V0, S0, gamma, kappa | 97 copies/mL, 1e7 cells, 15/day, 4/day (fixed) | same | Table S1 / S5; Methods |
+| ka, kPL, kLP, kCL (1/day) | 9.98, 1.58, 1.22, 4.97 (log-SDs 0.374, 0.102, 0.099, 0.032) | same, fixed, no IIV | Table S2; Methods |
+| Vol | 41743 mL (log-SD 0.123) | 41743 mL, fixed | Table S2 |
+| Proportional PK error b | 0.340 | -- | Table S2 |
+| Emax, IC50, n | 0.9999, 43.6 nM, 3.16 | same | Table S4; authors' code |
+| prf | 40.3 (log-SD 0.826) | 40.3 (log-SD 0.826) | Table S5 |
+| Additive log10 viral-load error | 0.4 | 0.25 | deposit / Table S5 |
+| Viral-dynamic ODEs | Eq. 1a-1f, Eq. 4 | same | Methods |
+| PK ODEs, `Cp = AP / Vol` | Eq. 2a-2c | same | Methods |
+| Efficacy `Emax C^n / (C^n + (prf IC50)^n)` | Fig. 1b, Eq. 5 | same | Fig. 1 legend; Methods |
+
+# Shared simulation helpers
+
+The helpers below draw subject-level random effects in R and pass them as data
+columns to a model whose random effects are zeroed (`zeroRe()`). That keeps the
+same virtual subject in every arm (common random numbers) and makes the cohort
+independent of rxode2's internal random-number stream. All solves use
+`hmax = 0.05` because the acquired-response switch is a discontinuity inside
+`model()`.
+
+```{r helpers}
+mod_nba <- readModelDb("Esmaeili_2024_nirmatrelvir_covid19")
+mod_pc <- readModelDb("Esmaeili_2024_nirmatrelvir_covid19_platcov")
+ui_nba <- rxode2::rxode2(mod_nba)
+ui_pc <- rxode2::rxode2(mod_pc)
+
+draw_etas <- function(ui, n) {
+  om <- ui$omega
+  z <- matrix(rnorm(n * nrow(om)), n) %*% chol(om)
+  colnames(z) <- rownames(om)
+  as.data.frame(z)
+}
+
+# Dose (evid = 1, dvid = NA) and observation (evid = 0, dvid = 1) records for
+# one subject. Two error endpoints, so observation rows name an endpoint by
+# dvid; the solve returns every model variable for each row.
+subject_events <- function(id, dose_times, amt, obs_times) {
+  obs <- data.frame(id = id, time = obs_times, amt = 0, evid = 0L, dvid = 1L)
+  out <- obs
+  if (length(dose_times) > 0 && amt > 0) {
+    dose <- data.frame(id = id, time = dose_times, amt = amt, evid = 1L, dvid = NA_integer_)
+    out <- rbind(dose, obs)
+  }
+  out$cmt <- ifelse(out$evid == 1L, "depot", NA_character_)
+  out[order(out$time, -out$evid), ]
+}
+
+expit_tzero <- function(logit) 20 / (1 + exp(-logit))
+```
+
+# Nirmatrelvir PK
+
+## Typical profiles (Fig. S2 / Fig. S16 design)
+
+```{r pk-typical}
+pk_typ <- rxode2::zeroRe(ui_nba)
+cov0 <- data.frame(SARS_VARIANT_OMICRON = 0, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 0)
+ev_sd <- cbind(subject_events(1, 0, 250, seq(0, 2, by = 1 / 48)), cov0)
+sim_sd <- rxSolve(pk_typ, ev_sd, returnType = "data.frame", hmax = 0.05)
+
+ggplot(sim_sd, aes(time * 24, Cc)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time after dose (h)", y = "Nirmatrelvir plasma concentration (ug/mL)",
+    title = "Typical nirmatrelvir profile after a single 250 mg dose",
+    caption = "Model counterpart of Fig. S2 / Fig. S16 (250 mg with 100 mg ritonavir)."
+  )
+```
+
+The two packaged models share the PK layer; the PLATCOV model carries the
+Table S2 values as printed (rounded), the NBA model the deposited full-precision
+estimates. The typical single-dose profiles agree to within the rounding:
+
+```{r pk-equivalence}
+ev_sd_pc <- cbind(subject_events(1, 0, 250, seq(0, 2, by = 1 / 48)), STUDY_PLATCOV = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 1)
+sim_sd_pc <- rxSolve(rxode2::zeroRe(ui_pc), ev_sd_pc, returnType = "data.frame", hmax = 0.05)
+rel_diff <- max(abs(sim_sd_pc$Cc - sim_sd$Cc)) / max(sim_sd$Cc)
+rel_diff
+stopifnot(rel_diff < 0.005)
+```
+
+## Virtual-cohort NCA
+
+The paper reports no NCA. PKNCA is run on 200 virtual subjects per regimen
+(the Table S2 log-normal IIV) for the single 250 mg dose of the PK study and the
+fifth day of 300 mg twice daily. Concentrations are in ug/mL and time in hours.
+
+```{r pk-cohort}
+set.seed(20240611)
+n_pk <- 200
+eta_pk <- draw_etas(ui_nba, n_pk)
+eta_pk[, setdiff(names(eta_pk), c("etalka", "etalk12", "etalk21", "etalkel", "etalvc"))] <- 0
+
+pk_events <- function(regimen) {
+  dose_times <- if (regimen == "250 mg single dose") 0 else seq(0, 4.5, by = 0.5)
+  amt <- if (regimen == "250 mg single dose") 250 else 300
+  obs <- if (regimen == "250 mg single dose") seq(0, 2, by = 1 / 48) else seq(0, 5, by = 1 / 48)
+  bind_rows(lapply(seq_len(n_pk), function(i) {
+    cbind(subject_events(i, dose_times, amt, obs), eta_pk[i, ], cov0)
+  })) |>
+    mutate(regimen = regimen)
+}
+sim_pk <- bind_rows(lapply(c("250 mg single dose", "300 mg twice daily, day 5"), function(r) {
+  ev <- pk_events(r)
+  rxSolve(pk_typ, ev, returnType = "data.frame", keep = "regimen", hmax = 0.05)
+}))
+
+conc_df <- sim_pk |>
+  filter(!is.na(Cc)) |>
+  mutate(time_h = time * 24) |>
+  distinct(regimen, id, time_h, .keep_all = TRUE) |>
+  select(regimen, id, time_h, Cc)
+dose_df <- data.frame(
+  regimen = c(rep("250 mg single dose", n_pk), rep("300 mg twice daily, day 5", n_pk)),
+  id = rep(seq_len(n_pk), 2),
+  time_h = c(rep(0, n_pk), rep(96, n_pk)),
+  amt = c(rep(250, n_pk), rep(300, n_pk))
+)
+conc_obj <- PKNCAconc(conc_df, Cc ~ time_h | regimen + id)
+dose_obj <- PKNCAdose(dose_df, amt ~ time_h | regimen + id)
+intervals <- data.frame(
+  regimen = c("250 mg single dose", "300 mg twice daily, day 5"),
+  start = c(0, 96), end = c(48, 108),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = c(TRUE, FALSE)
+)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_sum <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_sum |>
+  rename(
+    "Regimen" = regimen, "Cmax (ug/mL)" = cmax, "Tmax (h)" = tmax,
+    "AUClast (ug*h/mL)" = auclast, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "Median simulated NCA parameters (200 virtual subjects per regimen).")
+```
+
+# Nirmatrelvir PD and the potency reduction factor
+
+## In vitro Hill curve (Fig. S3)
+
+```{r pd-curve}
+conc_nm <- 10^seq(0, 3.5, length.out = 200)
+hill_df <- data.frame(conc_nm = conc_nm, eff = 0.9999 * conc_nm^3.16 / (conc_nm^3.16 + 43.6^3.16))
+ggplot(hill_df, aes(conc_nm, eff)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  labs(
+    x = "Nirmatrelvir (nM)", y = "Efficacy (fraction)",
+    caption = "Model counterpart of Fig. S3 (Emax 0.9999, IC50 43.6 nM, n 3.16)."
+  )
+```
+
+## Efficacy over a 5-day course (Fig. 2d, 2e)
+
+The paper reports an average efficacy (Eq. 3) of 82% over the 5-day course of
+300 mg twice daily for prf = 61, and 99.99% for prf = 1.
+
+```{r efficacy}
+eff_run <- function(prf_value) {
+  m <- rxode2::zeroRe(rxode2::ini(ui_nba, lprf = log(prf_value)))
+  ev <- cbind(subject_events(1, seq(0, 4.5, by = 0.5), 300, seq(0, 15, by = 0.005)), cov0)
+  rxSolve(m, ev, returnType = "data.frame", hmax = 0.05) |>
+    distinct(time, .keep_all = TRUE) |>
+    mutate(prf = factor(prf_value))
+}
+eff <- bind_rows(eff_run(61), eff_run(1))
+eave <- eff |>
+  filter(time <= 5) |>
+  group_by(prf) |>
+  summarise(e_ave = mean(eps), .groups = "drop")
+knitr::kable(eave |> rename("prf" = prf, "Average efficacy over days 0-5" = e_ave), digits = 4)
+
+ggplot(eff, aes(time, eps, colour = prf)) +
+  geom_line() +
+  labs(
+    x = "Days since treatment start", y = "Drug efficacy", colour = "prf",
+    caption = "Replicates Fig. 2e (typical PK, 300 mg twice daily for 5 days)."
+  )
+
+e61 <- eave$e_ave[eave$prf == "61"]
+e1 <- eave$e_ave[eave$prf == "1"]
+stopifnot(
+  length(e61) == 1, length(e1) == 1,
+  abs(e61 - 0.82) < 0.02,
+  e1 > 0.995
+)
+```
+
+The typical-subject average is `r round(100 * e61, 1)`% for prf = 61 (paper:
+82%) and `r round(100 * e1, 2)`% for prf = 1 (paper: 99.99%; the small gap is
+the absorption delay after the first dose, which the averaging window
+includes). With prf = 1 the efficacy stays near 1 for several days after the
+last dose, the prolonged post-treatment effect of Fig. 2e.
+
+# Viral dynamics
+
+## Typical untreated trajectories
+
+```{r vl-typical}
+vl_typ <- function(cov, label) {
+  ev <- cbind(subject_events(1, numeric(0), 0, seq(0, 30, by = 0.05)), cov)
+  rxSolve(rxode2::zeroRe(ui_nba), ev, returnType = "data.frame", hmax = 0.05) |>
+    mutate(group = label)
+}
+vl_groups <- bind_rows(
+  vl_typ(data.frame(SARS_VARIANT_OMICRON = 0, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 0), "Pre-Omicron, unvaccinated"),
+  vl_typ(data.frame(SARS_VARIANT_OMICRON = 1, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 1), "Omicron, two or more doses")
+)
+ggplot(vl_groups, aes(time, log10_viral_load, colour = group)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(ylim = c(0, 9)) +
+  labs(x = "Days since infection", y = "log10 viral load (copies/mL)", colour = NULL)
+vl_peak <- vl_groups |>
+  group_by(group) |>
+  summarise(peak = max(log10_viral_load), t_peak = time[which.max(log10_viral_load)], .groups = "drop")
+knitr::kable(vl_peak |> rename("Group" = group, "Peak log10 VL" = peak, "Day of peak" = t_peak), digits = 2)
+```
+
+## Timing of therapy (Fig. 8 design)
+
+Typical Omicron-infected, vaccinated subject; 300 mg twice daily for 5 days
+started on day 1, 4, 7 or 10 after infection, typical prf (40.3).
+
+```{r timing}
+cov_om <- data.frame(SARS_VARIANT_OMICRON = 1, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 1)
+timing <- bind_rows(lapply(c(NA, 1, 4, 7, 10), function(start) {
+  dose_times <- if (is.na(start)) numeric(0) else start + seq(0, 4.5, by = 0.5)
+  ev <- cbind(subject_events(1, dose_times, 300, seq(0, 30, by = 0.02)), cov_om)
+  rxSolve(rxode2::zeroRe(ui_nba), ev, returnType = "data.frame", hmax = 0.05) |>
+    distinct(time, .keep_all = TRUE) |>
+    mutate(start = ifelse(is.na(start), "control", paste("day", start)))
+}))
+timing$start <- factor(timing$start, levels = c("control", "day 1", "day 4", "day 7", "day 10"))
+ggplot(timing, aes(time, log10_viral_load)) +
+  geom_line() +
+  facet_wrap(~start, nrow = 1) +
+  coord_cartesian(ylim = c(0, 9)) +
+  labs(x = "Days since infection", y = "log10 viral load", caption = "Compare Fig. 8a, top row.")
+timing |>
+  select(start, time, target, refractory, infected) |>
+  pivot_longer(c(target, refractory, infected)) |>
+  ggplot(aes(time, pmax(value, 1), colour = name)) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~start, nrow = 1) +
+  labs(x = "Days since infection", y = "Cells", colour = NULL, caption = "Compare Fig. 8a, middle row.")
+```
+
+Early treatment (day 1) preserves susceptible cells and limits refractory
+cells, and the virus rebounds after the course ends, the mechanism the paper
+proposes for frequent rebound after early therapy.
+
+```{r timing-check}
+rebound_typ <- timing |>
+  filter(start != "control") |>
+  group_by(start) |>
+  summarise(
+    vl_end = log10_viral_load[which.min(abs(time - (as.numeric(sub("day ", "", start[1])) + 5)))],
+    vl_after = max(log10_viral_load[time > as.numeric(sub("day ", "", start[1])) + 5]),
+    .groups = "drop"
+  ) |>
+  mutate(rebound_log = vl_after - vl_end)
+knitr::kable(rebound_typ |> rename("Start" = start, "log10 VL at end of course" = vl_end, "Max log10 VL afterwards" = vl_after, "Rise (log10)" = rebound_log), digits = 2)
+```
+
+## EPIC-HR-like virtual trial (Fig. 2a, 2b, 2f)
+
+A virtual cohort drawn from the Table S1 population distribution (pre-Omicron,
+unvaccinated, as in EPIC-HR) receives placebo or 300 mg twice daily for 5 days
+starting 0-3 days after symptom onset, with prf = 61 (the EPIC-HR estimate) or
+prf = 1. The incubation period is drawn from the gamma distribution the
+authors' code uses for historic variants (mean 4.61, SD 2.24 days; reference
+29 of the paper). Values below the EPIC-HR detection limit of 2 log10 copies/mL are set to
+1 log10, as in the paper. The paper sampled individual NBA estimates rather than
+the population distribution, so the comparison is qualitative.
+
+```{r epic}
+set.seed(20240612)
+n_trial <- 200
+eta_tr <- draw_etas(ui_nba, n_trial)
+eta_tr$etalprf <- 0
+incub <- rgamma(n_trial, shape = (4.61 / 2.24)^2, scale = 2.24^2 / 4.61)
+t_start <- incub + runif(n_trial, 0, 3)
+
+trial_arm <- function(prf, dosed) {
+  m <- rxode2::zeroRe(rxode2::ini(ui_nba, lprf = log(prf)))
+  ev <- bind_rows(lapply(seq_len(n_trial), function(i) {
+    dose_times <- if (dosed) t_start[i] + seq(0, 4.5, by = 0.5) else numeric(0)
+    obs <- t_start[i] + seq(0, 15, by = 0.05)
+    cbind(subject_events(i, dose_times, 300, obs), eta_tr[i, ], cov0)
+  }))
+  rxSolve(m, ev, returnType = "data.frame", hmax = 0.05) |>
+    distinct(id, time, .keep_all = TRUE) |>
+    mutate(day = round(time - t_start[id], 2), lvl = ifelse(log10_viral_load < 2, 1, log10_viral_load)) |>
+    group_by(id) |>
+    mutate(drop = lvl - lvl[day == 0]) |>
+    ungroup()
+}
+epic <- bind_rows(
+  trial_arm(61, FALSE) |> mutate(arm = "Control"),
+  trial_arm(61, TRUE) |> mutate(arm = "Treatment, prf = 61"),
+  trial_arm(1, TRUE) |> mutate(arm = "Treatment, prf = 1")
+)
+epic_mean <- epic |>
+  group_by(arm, day) |>
+  summarise(mean_drop = mean(drop), .groups = "drop")
+ggplot(epic_mean, aes(day, mean_drop, colour = arm)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days since treatment", y = "Mean log10 VL drop from baseline", colour = NULL,
+    caption = "Compare Fig. 2f."
+  )
+day5 <- epic_mean |>
+  filter(day == 5) |>
+  select(arm, mean_drop)
+knitr::kable(day5 |> rename("Arm" = arm, "Mean log10 drop at day 5" = mean_drop), digits = 2)
+d61 <- day5$mean_drop[day5$arm == "Treatment, prf = 61"] - day5$mean_drop[day5$arm == "Control"]
+d1 <- day5$mean_drop[day5$arm == "Treatment, prf = 1"] - day5$mean_drop[day5$arm == "Control"]
+stopifnot(length(d1) == 1, length(d61) == 1, d1 < d61, d61 < 0)
+```
+
+At day 5 the simulated treatment-minus-control difference is
+`r round(d61, 2)` log10 for prf = 61 (EPIC-HR observed: -0.87) and
+`r round(d1, 2)` log10 for prf = 1 (paper: about -3.5).
+
+## Rebound after treatment (Fig. 4b design)
+
+Omicron-infected, vaccinated virtual subjects (Table S1 distribution) treated
+with 300 mg twice daily for 5 days starting 0-3 days after symptom onset
+(incubation from the authors' Omicron gamma distribution, mean 3.61, SD 1.82
+days), with prf drawn from the Table S5 log-normal distribution. Rebound is a
+post-treatment viral load at least 1 log10 above the end-of-treatment value
+(the paper's definition). The paper reports 18.15% rebound; its cohort sampled
+individual NBA estimates rather than the population distribution.
+
+```{r rebound}
+set.seed(20240613)
+eta_rb <- draw_etas(ui_nba, n_trial)
+incub_om <- rgamma(n_trial, shape = (3.61 / 1.82)^2, scale = 1.82^2 / 3.61)
+t_start_om <- incub_om + runif(n_trial, 0, 3)
+ev_rb <- bind_rows(lapply(seq_len(n_trial), function(i) {
+  cbind(
+    subject_events(i, t_start_om[i] + seq(0, 4.5, by = 0.5), 300, seq(0, 30, by = 0.05)),
+    eta_rb[i, ], cov_om
+  )
+}))
+sim_rb <- rxSolve(rxode2::zeroRe(ui_nba), ev_rb, returnType = "data.frame", hmax = 0.05) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  mutate(t_end = t_start_om[id] + 5, lvl = pmax(log10_viral_load, 1.26))
+rebound <- sim_rb |>
+  group_by(id) |>
+  summarise(
+    vl_end = lvl[which.min(abs(time - t_end[1]))],
+    vl_post = max(lvl[time > t_end[1]]),
+    .groups = "drop"
+  ) |>
+  mutate(rebound = vl_post >= vl_end + 1)
+pct_rebound <- 100 * mean(rebound$rebound)
+pct_rebound
+stopifnot(!anyNA(sim_rb$log10_viral_load))
+```
+
+`r round(pct_rebound, 1)`% of the simulated treated subjects rebound by this
+definition (paper: 18.15%, 95% CI 16.64-19.66).
+
+# PLATCOV joint fit (Table S5)
+
+PLATCOV participants are enrolled after symptom onset, so time zero of the
+trial is the baseline swab, which the model places `tzero` days after infection
+(`STUDY_PLATCOV = 1`, typical `tzero` = `r round(expit_tzero(log(2.13 / 17.87) + 1.05), 2)`
+days). Treatment starts at baseline. 200 virtual vaccinated participants per
+arm, the same subjects in both arms.
+
+```{r platcov}
+set.seed(20240614)
+eta_pc <- draw_etas(ui_pc, n_trial)
+tz_pc <- expit_tzero(log(2.13 / (20 - 2.13)) + 1.05 + eta_pc$etalogittzero)
+platcov_arm <- function(dosed) {
+  ev <- bind_rows(lapply(seq_len(n_trial), function(i) {
+    dose_times <- if (dosed) tz_pc[i] + seq(0, 4.5, by = 0.5) else numeric(0)
+    cbind(
+      subject_events(i, dose_times, 300, tz_pc[i] + seq(0, 14, by = 0.05)),
+      eta_pc[i, ], STUDY_PLATCOV = 1, SARS_VACCINATED_TWO_PLUS_DOSES = 1
+    )
+  }))
+  rxSolve(rxode2::zeroRe(ui_pc), ev, returnType = "data.frame", hmax = 0.05) |>
+    distinct(id, time, .keep_all = TRUE) |>
+    mutate(day = round(time - tz_pc[id], 2), lvl = pmax(log10_viral_load, 1.26)) |>
+    group_by(id) |>
+    mutate(drop = lvl - lvl[day == 0]) |>
+    ungroup()
+}
+pc <- bind_rows(platcov_arm(FALSE) |> mutate(arm = "Control"), platcov_arm(TRUE) |> mutate(arm = "Nirmatrelvir"))
+pc_mean <- pc |>
+  group_by(arm, day) |>
+  summarise(mean_drop = mean(drop), q25 = quantile(drop, 0.25), q75 = quantile(drop, 0.75), .groups = "drop")
+ggplot(pc_mean, aes(day, mean_drop, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days since baseline", y = "log10 VL drop from baseline (mean, IQR)", colour = NULL, fill = NULL,
+    caption = "Compare Fig. 3a-b and Fig. S8a-b (PLATCOV)."
+  )
+stopifnot(!anyNA(pc$log10_viral_load))
+pc5 <- pc_mean |>
+  filter(day == 5) |>
+  select(arm, mean_drop)
+knitr::kable(pc5 |> rename("Arm" = arm, "Mean log10 drop at day 5" = mean_drop), digits = 2)
+```
+
+# Assumptions and deviations
+
+* **Covariate category assignment (NBA fit).** Table S1 prints the variant
+  shifts as the "deviation for delta/other" and the vaccination shift as the
+  "deviation for unvaccinated/no record". The authors' deposited Monolix output
+  names the same coefficients `beta_..._G_Omicron` and
+  `beta_tau_tCat_VaccStatus_G_Boosted_Second_dose`, i.e. they apply to the
+  Omicron and the two-or-more-dose groups. The deposit is followed: with it the
+  typical Omicron, vaccinated `tau` (15.9 x exp(-0.364 - 0.141) = 9.6 days) and
+  `log10 phi` (-4.97) agree with the separate Omicron-only fit of Table S5
+  (10.8 days, -5.01); with the printed labels they would not (15.9 days,
+  -5.29). The deposit also contains shifts for infections with no determined
+  lineage (+1.525 on `log10 phi`, -0.422 on `log tau`), which Table S1 omits;
+  they are included as `SARS_VARIANT_UNKNOWN`.
+* **Cohort covariate (PLATCOV fit).** Table S5 prints the -0.831 (`log tau`) and
+  +1.05 (`logit tzero`) shifts as the "deviation for NBA". The deposited
+  individual estimates show the NBA subjects centred on the reference values
+  (mean conditional `log tau` and `logit tzero` deviations about 0) and the
+  PLATCOV subjects on the shifted ones (median individual `tzero` 2.3 days in the
+  NBA cohort versus 5.2 days in PLATCOV), and the Results state that the PLATCOV
+  `t0` is the larger. The shifts are therefore applied to `STUDY_PLATCOV = 1`.
+  The vaccination shift (-0.057) is applied, as printed, to the unvaccinated /
+  first-dose / no-record group.
+* **IIV correlations of the PLATCOV fit.** Table S5 states that correlations
+  between (pi, phi, delta) and (tau, rho) were estimated but does not report
+  them, and the deposit has no population file for this fit; the random
+  effects are uncorrelated in the packaged model.
+* **Residual error.** Table S1 and S5 state an additive log10 error fixed at
+  0.25. The deposited population file of the NBA fit lists `a = 0.4` (fixed)
+  alongside estimates that otherwise match Table S1, so the NBA model uses 0.4
+  and the PLATCOV model 0.25. Neither affects the paper's simulations, which
+  have no residual error.
+* **Emax.** Table S4 prints 99.9%; the authors' simulation code uses 0.9999,
+  which is consistent with the 99.99% average efficacy reported for prf = 1.
+  The code value is used.
+* **PD parameter variability.** The authors' simulations also draw Emax, IC50
+  and n per subject from their assay standard errors (log-SDs 0.026, 0.0032,
+  0.42 in the code, with Emax capped at 1). The paper states this spread
+  reflects assay accuracy, not between-subject variability, so it is not
+  encoded as IIV.
+* **Viral-dynamic equations.** The packaged ODEs are Eq. 1a-1f and Eq. 4 of the
+  paper. The deposited helper `VLPKPD()` additionally raises the infected-cell
+  clearance to a density-dependent `delta * IP^h * IP` and switches virion
+  production off while `IP < 1`; that function takes one more argument than the
+  deposited notebooks pass to it, so it is not the version that produced the
+  published figures, and neither feature appears in the paper or in the
+  Monolix parameter files (no `h` estimate). Both are omitted.
+* **Time origin.** Model time is days since infection. Monolix and the
+  authors' code start the solve at `-tzero` relative to first detection (NBA)
+  or the baseline swab (PLATCOV), with the acquired response switching on at
+  `tau` on that clock; here it switches on at `tzero + tau`, which is the same
+  instant.
+* **Units.** Plasma volume is carried in litres (41743 mL = 41.743 L), so `Cc`
+  is in ug/mL; efficacy uses the molar concentration `Cc * 1000 / 499.5` (umol/L)
+  and the in vitro IC50 of 43.6 nM = 0.0436 umol/L, as in the authors' code.
+* **Numerical guards.** Infection terms use `max(virus, 0)` so round-off
+  negatives of a cleared infection cannot seed a negative rebound, and the
+  log10 viral-load output adds 1e-300 copies/mL to stay finite. Neither changes
+  a non-negative solution.
+* **Virtual cohorts.** The paper builds its trials from individual NBA
+  estimates (and re-draws incubation periods that would put the viral load at
+  the limit of detection within 5 days); these vignette cohorts are drawn from
+  the population distributions instead, so cohort-level numbers (mean drops,
+  rebound percentage) are compared qualitatively only. Incubation-period gamma
+  parameters (historic: mean 4.61, SD 2.24 days; Omicron: mean 3.61, SD 1.82
+  days) are taken from the authors' code.
