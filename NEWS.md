@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sterle 2024 olaparib PK, haemoglobin and serum creatinine models ([doi:10.1177/17588359241248328](https://doi.org/10.1177/17588359241248328)) -- adults (mostly women with BRCA-mutated ovarian cancer) on olaparib in routine care.
+- Add Balevic 2024 abatacept ([doi:10.1001/jamanetworkopen.2024.7615](https://doi.org/10.1001/jamanetworkopen.2024.7615)) -- adults hospitalized with moderate to severe COVID-19.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
