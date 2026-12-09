@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Faggionato 2023 glucagon ([doi:10.1109/TBME.2023.3262974](https://doi.org/10.1109/TBME.2023.3262974)) -- healthy adults under a somatostatin pancreatic clamp.
+- Add Song 2023 IL-6 classic and trans-signaling QSP model ([doi:10.1038/s41540-023-00308-2](https://doi.org/10.1038/s41540-023-00308-2)) -- in vitro human umbilical vein endothelial cells (HUVEC).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
