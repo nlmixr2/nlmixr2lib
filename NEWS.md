@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Muensterman 2022 upadacitinib population PK and exposure-response models (ACR50, ACR70, sIGA 0/1, serious infections, hemoglobin decreases; [doi:10.1111/cts.13146](https://doi.org/10.1111/cts.13146)) -- adults with psoriatic arthritis.
+- Add Lenoir 2022 interleukin-6 / CYP3A4, CYP3A5 and CYP2C19 suppression ([doi:10.1002/psp4.12730](https://doi.org/10.1002/psp4.12730)) -- adults after elective hip surgery.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
