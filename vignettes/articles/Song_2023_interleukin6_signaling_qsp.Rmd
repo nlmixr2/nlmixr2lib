@@ -515,7 +515,7 @@ design_f3 <- bind_rows(
   expand.grid(fit = 1:12, conc = il6_grid) |>
     mutate(panel = "Classic: IL-6 (nM)", il6 = conc, sil6r = 0, il6r_present = TRUE),
   expand.grid(fit = 1:12, conc = sil6r_grid) |>
-    mutate(panel = "Trans: sIL-6R with 2 nM IL-6 (nM)", il6 = 2, sil6r = conc, il6r_present = FALSE)
+    mutate(panel = "Trans, 2 nM IL-6: sIL-6R (nM)", il6 = 2, sil6r = conc, il6r_present = FALSE)
 ) |>
   mutate(id = row_number(), scenario = panel)
 
@@ -536,7 +536,7 @@ f3 <- bind_rows(lapply(split(design_f3, design_f3$panel), function(d) {
 ggplot(f3, aes(conc, mean)) +
   geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "orange") +
   geom_line(colour = "darkorange", linewidth = 0.8) +
-  facet_grid(output ~ panel, scales = "free") +
+  facet_wrap(vars(panel, output), scales = "free", ncol = 3) +
   labs(x = "Ligand concentration (nM)", y = "Maximum within 4 h (nM)") +
   theme_bw()
 ```
@@ -550,7 +550,7 @@ basal level, and the trans responses plateau near 6.7 nM (pSTAT3), 2.8 nM
 ```{r fig3-check}
 f3_at <- function(p, o, x) f3$mean[f3$panel == p & f3$output == o & f3$conc == x]
 cl <- "Classic: IL-6 (nM)"
-tr <- "Trans: sIL-6R with 2 nM IL-6 (nM)"
+tr <- "Trans, 2 nM IL-6: sIL-6R (nM)"
 stopifnot(
   # Figure 3A/B plateaus (read from the figure: about 3.2 and 0.2 nM).
   abs(f3_at(cl, "pSTAT3", 5) / 3.2 - 1) < 0.05,
