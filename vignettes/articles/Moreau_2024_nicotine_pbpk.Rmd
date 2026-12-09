@@ -1,0 +1,437 @@
+---
+title: "Nicotine inhalation PBPK (Moreau 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nicotine inhalation PBPK (Moreau 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Moreau_2024_nicotine_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Moreau_2024_nicotine_pbpk"))$description`
+* Article: <https://doi.org/10.3389/ftox.2024.1373325>
+* Supplement (Berkeley Madonna model code, all parameter values): <https://www.frontiersin.org/articles/10.3389/ftox.2024.1373325/full#supplementary-material>
+
+Moreau 2024 combined a multiple-path particle dosimetry (MPPD) lung-deposition
+model with a whole-body physiologically based pharmacokinetic (PBPK) model for
+nicotine to translate in-vitro aerosol exposures into in-vivo plasma
+concentrations (quantitative in-vitro-to-in-vivo extrapolation, QIVIVE). This
+vignette packages the PBPK half of that work: the nicotine model whose
+equations and parameter values are listed in full in the Supplementary Material
+Berkeley Madonna code.
+
+Nicotine is the biomarker; the model is species human. Inhaled nicotine is
+split into an aerosol-particle fraction that deposits into three respiratory
+mucus layers (upper respiratory tract, tracheobronchial and pulmonary) at
+MPPD-derived deposition fractions, and a vapour fraction taken up directly into
+arterial blood through alveolar ventilation. Disposition is a lumped whole-body
+model (liver, rest-of-body, arterial and venous blood) with hepatic intrinsic
+clearance and renal clearance. The model is deterministic: the paper reports no
+between-subject variability and no residual-error model, and drives population
+variability through a separate Monte-Carlo analysis (Supplementary Table S1),
+reproduced below.
+
+# Population
+
+The reference individual is an 81.2 kg adult (ScitoVation database adult male;
+Supplementary Material 1 `BW = 81.2`). Tissue volumes are fractions of body
+weight; cardiac output (423.37 L/h) and the hepatic and renal clearances are
+absolute values. The model was calibrated and evaluated against the mean plasma
+nicotine pharmacokinetics of adult cigarette users from three clinical studies,
+each judged adequate when simulations fell within a factor of two of the data
+(IPCS 2010 criterion): McEwan 2019 (48 subjects), Picavet 2016 (28 subjects)
+and Digard 2013 (20 subjects). The puffing scenario for a single cigarette is
+10 puffs, each 2.3 s long at 30 s intervals, delivering 1 mg nicotine
+(McEwan 2019; O'Connell 2019).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Moreau_2024_nicotine_pbpk")()$population`).
+
+# Source trace
+
+Every value is taken from the Berkeley Madonna model code in Supplementary
+Material 1 and cross-checked against the main-text tables. The per-parameter
+origin is recorded as an in-file comment next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Moreau_2024_nicotine_pbpk.R`; the table collects the
+principal ones.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `qc` cardiac output | 423.37 L/h | Supp. Mat. 1; Table 2 QC |
+| `qlc`,`qurtc`,`qtbc`,`qalvc` flow fractions | 0.235, 0.00247, 0.0075, 0.0067 | Supp. Mat. 1; Table 2 |
+| `tv`,`ds`,`br` ventilation | 1.3 L, 0.15 L, 720 /h | Supp. Mat. 1; Table 2 (Brown 1997) |
+| respiratory surface areas / thicknesses | see `ini()` | Supp. Mat. 1; Table 2 (MPPD, Sarangapani 2002) |
+| `pl`,`purt`,`ptb`,`palv`,`prb` partition | 7, 1.23, 0.1, 0.1, 1.48 | Supp. Mat. 1; Table 2 fitted column |
+| `fu` unbound fraction | 0.95 | Supp. Mat. 1; Table 2 (Robinson 1992) |
+| `cl_renal`,`clint` clearances | 4.25, 128.5 L/h | Supp. Mat. 1; Table 2 (Yamazaki 2010; Robinson 1992 fitted) |
+| `furt`,`ftb`,`fpulm` deposition fractions | 0.0082, 0.0608, 0.1454 | Supp. Mat. 1; Table 3 1R6F |
+| `fvapor` vapour fraction | 0.20 | Supp. Mat. 1; Table 2 fitted (Haghnegahdar 2018) |
+| puff scenario (`puff_dur`,`puff_int`,`npuffpersession`,`puffvolume`) | 2.3 s, 30 s, 10, 0.0695 L | Supp. Mat. 1 (McEwan 2019) |
+| disposition ODEs (flow-limited + diffusion) | n/a | Supp. Mat. 1 `; EQUATIONS` |
+
+# Inhalation event table
+
+Nicotine enters the model through a time-dependent forcing function of the
+puffing scenario, not through an `amt` dose record: the particle deposition
+rate and the inhaled vapour concentration are switched on during each puff and
+off between puffs (Supplementary Material 1 `dosing` flag). The helper below
+builds the solve grid and adds `amt = 0` records to arterial blood at every puff
+edge so the LSODA solver restarts and does not step over the 2.3 s puffs. The
+total inhaled nicotine mass is supplied through the `DOSE_NICOTINE_MG` covariate
+column and the body weight through `WT`.
+
+```{r events-helper}
+# puff_dur_s / puff_int_s / npuff are held at the model's fixed scenario values;
+# n_session and the dose are the inputs a user varies. One session per hour.
+make_puff_events <- function(dose_mg, wt = 81.2, n_session = 1, tmax = 6,
+                             puff_dur_s = 2.3, puff_int_s = 30, npuff = 10) {
+  pd <- puff_dur_s / 3600
+  pit <- puff_int_s / 3600
+  edges <- do.call(c, lapply(0:(n_session - 1), function(h) {
+    st <- h + (0:(npuff - 1)) * pit
+    c(st, st + pd)
+  }))
+  edges <- sort(unique(edges))
+  obs <- sort(unique(c(
+    seq(0, min(0.5, tmax), by = 0.004),
+    seq(0, tmax, by = 0.02),
+    edges
+  )))
+  ev <- rxode2::et(amt = 0, cmt = "a_arterial", time = edges) |>
+    rxode2::et(obs)
+  ev <- as.data.frame(ev)
+  ev$WT <- wt
+  ev$DOSE_NICOTINE_MG <- dose_mg
+  ev
+}
+
+mod <- rxode2::rxode2(readModelDb("Moreau_2024_nicotine_pbpk"))
+```
+
+# Replicate the clinical PK validation (Figures 8-10)
+
+Figures 8-10 of Moreau 2024 show the simulated venous plasma nicotine
+concentration after a single 1 mg cigarette overlaid on the mean clinical data
+of McEwan 2019, Picavet 2016 and Digard 2013; the paper reports the clinical
+peak plasma concentrations as 14-20 ng/mL. The typical-value simulation below
+reproduces that profile.
+
+```{r figure-8}
+ev1 <- make_puff_events(dose_mg = 1.0, wt = 81.2, n_session = 1, tmax = 4)
+sim1 <- rxode2::rxSolve(mod, ev1, c(), returnType = "data.frame")
+
+cmax1 <- max(sim1$Cc)
+tmax1 <- sim1$time[which.max(sim1$Cc)]
+
+ggplot(sim1, aes(time, Cc)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 14, ymax = 20,
+           alpha = 0.15, fill = "red") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Venous plasma nicotine (ng/mL)",
+    title = "Figure 8-10 - venous nicotine after a single 1 mg cigarette",
+    caption = paste0(
+      "Shaded band: clinical peak range 14-20 ng/mL reported by Moreau 2024. ",
+      "Replicates the simulated solid line of Figures 8-10."
+    )
+  )
+
+# The modelled peak must land in / near the clinical 14-20 ng/mL band and
+# occur at the end of the ~5-minute smoking session.
+cat(sprintf("1 mg cigarette: Cmax = %.1f ng/mL at %.1f min\n", cmax1, tmax1 * 60))
+stopifnot(
+  cmax1 > 10, cmax1 < 25, # within / adjacent to the clinical 14-20 ng/mL band
+  tmax1 > 3 / 60, tmax1 < 8 / 60 # peak at the end of the 5-minute session
+)
+```
+
+# Replicate the plasma-prediction scenarios (Table 5)
+
+Table 5 reports the Monte-Carlo median venous plasma nicotine "after 1 stick"
+for several per-stick and Human-Equivalent-Concentration doses. Because nicotine
+disposition is linear over this range, the deterministic typical-value peak
+should reproduce those medians within the paper's factor-of-two adequacy
+criterion. The rows use the 1R6F deposition fractions of the packaged model.
+
+```{r table-5}
+scenarios <- tibble::tribble(
+  ~scenario,          ~dose_mg, ~published_median,
+  "1R6F HEC (0.288)",   0.288,   4.16,
+  "1R6F stick (1.85)",  1.85,   28.18,
+  "HTP stick (1.03)",   1.03,   15.50,
+  "HTP HEC (3.05)",     3.05,   46.48
+)
+
+tab5 <- scenarios |>
+  rowwise() |>
+  mutate(
+    simulated_peak = {
+      ev <- make_puff_events(dose_mg = dose_mg, wt = 81.2, n_session = 1, tmax = 4)
+      s <- rxode2::rxSolve(mod, ev, c(), returnType = "data.frame")
+      max(s$Cc)
+    }
+  ) |>
+  ungroup() |>
+  mutate(ratio = simulated_peak / published_median)
+
+tab5 |>
+  dplyr::rename(
+    "Scenario (dose, mg)"          = scenario,
+    "Dose (mg)"                    = dose_mg,
+    "Published median (ng/mL)"     = published_median,
+    "Simulated peak (ng/mL)"       = simulated_peak,
+    "Simulated / published"        = ratio
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value peak venous plasma nicotine vs. the Table 5 Monte-Carlo medians of Moreau 2024."
+  )
+
+# Every scenario must agree with the published median to within a factor of two
+# (the IPCS 2010 adequacy criterion the paper itself applies), and the model
+# must be dose-proportional (equal ng/mL per mg across scenarios).
+stopifnot(
+  all(tab5$ratio > 0.5 & tab5$ratio < 2.0),
+  # linearity: peak-per-mg varies by < 1% across the four doses
+  {
+    per_mg <- tab5$simulated_peak / tab5$dose_mg
+    (max(per_mg) - min(per_mg)) / mean(per_mg) < 0.01
+  }
+)
+```
+
+# Steady state after repeated sessions
+
+Moreau 2024 (Results 3.4, Table 5) reports that after ten cigarettes consumed
+one per hour the plasma nicotine concentration has roughly doubled relative to a
+single stick, the accumulation being limited by nicotine's short (1-3 h) blood
+half-life. The ten-session simulation reproduces that near-doubling.
+
+```{r steady-state}
+ev10 <- make_puff_events(dose_mg = 10.0, wt = 81.2, n_session = 10, tmax = 24)
+sim10 <- rxode2::rxSolve(mod, ev10, c(n_session = 10), returnType = "data.frame")
+
+peak_first <- max(sim10$Cc[sim10$time <= 1])
+peak_last <- max(sim10$Cc[sim10$time >= 9 & sim10$time <= 10])
+ratio_ss <- peak_last / peak_first
+
+ggplot(sim10, aes(time, Cc)) +
+  geom_line(linewidth = 0.6) +
+  labs(
+    x = "Time (h)", y = "Venous plasma nicotine (ng/mL)",
+    title = "Ten 1 mg sessions, one per hour",
+    caption = "Reproduces the steady-state (10-stick) column of Table 5 of Moreau 2024."
+  )
+
+cat(sprintf("steady-state peak / single-session peak = %.2f\n", ratio_ss))
+# Paper: concentrations "have doubled" (Table 5 1R6F 9.38 / 4.16 = 2.25x).
+stopifnot(ratio_ss > 1.7, ratio_ss < 2.6)
+```
+
+# Mass balance
+
+The model carries deposited-aerosol, metabolised, renally-cleared and inhaled-
+vapour accumulators, so total inhaled nicotine must equal what is stored in the
+tissues plus what has been eliminated at all times (Supplementary Material 1
+`; MASS BALANCE`).
+
+```{r mass-balance}
+sim_mb <- rxode2::rxSolve(
+  mod, make_puff_events(1.0, 81.2, 1, tmax = 24), c(),
+  returnType = "data.frame"
+)
+last <- sim_mb[nrow(sim_mb), ]
+mass_in <- last$a_dep_urt + last$a_dep_tb + last$a_dep_pulm + last$a_inhaled
+mass_stored <- with(last, a_liver + a_rest + a_arterial + a_venous +
+  a_urt_mucus + a_urt + a_tb_mucus + a_tb + a_pulm_mucus + a_pulm)
+mass_out <- last$a_met_liver + last$a_met_renal
+resid <- mass_in - mass_stored - mass_out
+
+cat(sprintf("IN = %.4f, STORED = %.4f, OUT = %.4f umol; residual = %.2e umol\n",
+            mass_in, mass_stored, mass_out, resid))
+stopifnot(abs(resid) < 1e-6 * mass_in)
+```
+
+# PKNCA validation
+
+PKNCA confirms the shape of the venous profile: the peak timing, the terminal
+half-life (nicotine blood half-life is 1-3 h; Moreau 2024 Discussion) and the
+exposure. One NCA is run per dose scenario.
+
+```{r pknca}
+nca_sim <- scenarios |>
+  rowwise() |>
+  reframe({
+    ev <- make_puff_events(dose_mg = dose_mg, wt = 81.2, n_session = 1, tmax = 12)
+    s <- rxode2::rxSolve(mod, ev, c(), returnType = "data.frame")
+    tibble::tibble(scenario = scenario, time = s$time, Cc = s$Cc)
+  }) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = as.integer(factor(scenario)))
+
+# Guarantee a time = 0 row per scenario (pre-exposure Cc = 0).
+nca_sim <- dplyr::bind_rows(
+  nca_sim,
+  nca_sim |> dplyr::distinct(id, scenario) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, scenario, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(nca_sim, Cc ~ time | scenario + id)
+nca_data <- PKNCA::PKNCAdata(
+  conc_obj,
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+  )
+)
+nca_res <- suppressMessages(PKNCA::pk.nca(nca_data))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_wide |>
+  dplyr::rename(
+    "Scenario"          = scenario,
+    "Cmax (ng/mL)"      = cmax,
+    "Tmax (h)"          = tmax,
+    "AUClast (ng*h/mL)" = auclast,
+    "t1/2 (h)"          = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA summary of the simulated venous profiles.")
+
+# Terminal half-life of nicotine should be ~1-3 h (Moreau 2024 Discussion).
+stopifnot(all(nca_wide$half.life > 0.8 & nca_wide$half.life < 4))
+```
+
+# Monte-Carlo population envelope (Supplementary Table S1)
+
+Moreau 2024 drew the sensitive physiological, biochemical and deposition
+parameters from the distributions of Supplementary Table S1 (normal, log-normal
+or uniform, truncated at two standard deviations) to produce the 5th-95th
+percentile band shown in Figures 8-10. The envelope below varies those
+parameters for the single 1 mg cigarette. The puff-timing parameters are held at
+their typical values so the solver breakpoints stay aligned with each draw's
+pulses (see Assumptions and deviations).
+
+```{r monte-carlo}
+# set.seed seeds R's RNG for the parameter draws below (these are drawn in R,
+# not by rxode2), so the envelope is reproducible here.
+set.seed(2024)
+n_mc <- 200
+
+rtruncnorm <- function(n, mean, sd) {
+  x <- rnorm(n, mean, sd)
+  lo <- mean - 2 * sd
+  hi <- mean + 2 * sd
+  x[x < lo] <- lo
+  x[x > hi] <- hi
+  x
+}
+
+# Supplementary Table S1 (CV shown): WT 22% LN, qc 17% N, qlc 16% N, ds 12% LN,
+# br 12% LN, tv 12% LN, puffvolume 30% N, fvapor 30% U, prb 30% LN,
+# fpulm 30% U, clint 30% LN.
+ln_sd <- function(cv) sqrt(log(1 + cv^2))
+draws <- tibble::tibble(
+  WT         = exp(rtruncnorm(n_mc, log(81.2), ln_sd(0.22))),
+  qc         = rtruncnorm(n_mc, 423.37, 0.17 * 423.37),
+  qlc        = rtruncnorm(n_mc, 0.235, 0.16 * 0.235),
+  ds         = exp(rtruncnorm(n_mc, log(0.15), ln_sd(0.12))),
+  br         = exp(rtruncnorm(n_mc, log(720), ln_sd(0.12))),
+  tv         = exp(rtruncnorm(n_mc, log(1.3), ln_sd(0.12))),
+  puffvolume = rtruncnorm(n_mc, 0.0695, 0.30 * 0.0695),
+  fvapor     = runif(n_mc, 0.2 - sqrt(3) * 0.06, 0.2 + sqrt(3) * 0.06),
+  lprb       = rtruncnorm(n_mc, log(1.48), ln_sd(0.30)),
+  fpulm      = runif(n_mc, 0.1454 - sqrt(3) * 0.0437, 0.1454 + sqrt(3) * 0.0437),
+  lclint     = rtruncnorm(n_mc, log(128.5), ln_sd(0.30))
+)
+
+grid_t <- sort(unique(c(seq(0, 0.5, by = 0.01), seq(0, 4, by = 0.05))))
+mc <- vector("list", n_mc)
+for (i in seq_len(n_mc)) {
+  ev <- make_puff_events(dose_mg = 1.0, wt = draws$WT[i], n_session = 1, tmax = 4)
+  s <- rxode2::rxSolve(
+    mod, ev,
+    c(qc = draws$qc[i], qlc = draws$qlc[i], ds = draws$ds[i], br = draws$br[i],
+      tv = draws$tv[i], puffvolume = draws$puffvolume[i], fvapor = draws$fvapor[i],
+      lprb = draws$lprb[i], fpulm = draws$fpulm[i], lclint = draws$lclint[i]),
+    returnType = "data.frame"
+  )
+  s <- s[!is.na(s$Cc), c("time", "Cc")]
+  mc[[i]] <- data.frame(id = i, time = grid_t, Cc = approx(s$time, s$Cc, grid_t, rule = 2)$y)
+}
+mc <- dplyr::bind_rows(mc)
+
+env <- mc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.50), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(env, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 14, ymax = 20, alpha = 0.12, fill = "red") +
+  labs(
+    x = "Time (h)", y = "Venous plasma nicotine (ng/mL)",
+    title = "Monte-Carlo envelope, single 1 mg cigarette (n = 200)",
+    caption = "Median with 5th-95th percentile band; reproduces the population band of Figures 8-10."
+  )
+
+# Robust check: the population MEDIAN peak lands in/near the clinical band.
+# (Assert the centre, not the cohort extremes, per the repo's vignette policy.)
+mc_peaks <- mc |> dplyr::group_by(id) |> dplyr::summarise(pk = max(Cc), .groups = "drop")
+cat(sprintf("MC median peak = %.1f ng/mL (5th-95th: %.1f-%.1f)\n",
+            median(mc_peaks$pk), quantile(mc_peaks$pk, 0.05), quantile(mc_peaks$pk, 0.95)))
+stopifnot(median(mc_peaks$pk) > 10, median(mc_peaks$pk) < 25)
+```
+
+# Assumptions and deviations
+
+- The packaged model uses the parameter values of the deposited Berkeley
+  Madonna code (Supplementary Material 1), which outrank the main text where the
+  two differ. In particular the respiratory deposition fractions are the Table 3
+  1R6F values (`furt` 0.0082, `ftb` 0.0608, `fpulm` 0.1454) used for the
+  in-vitro-to-in-vivo extrapolation and the Table 5 plasma predictions. The
+  initial PK-calibration figures of Results 3.2 used the slightly larger
+  count-median-diameter deposition fractions (0.0147 / 0.0673 / 0.1629); a user
+  reproducing that specific calibration can override `furt`, `ftb` and `fpulm`.
+- Nicotine enters through a time-dependent forcing function rather than an `amt`
+  dose record, so the inhaled amount is carried by the `DOSE_NICOTINE_MG`
+  covariate. `DOSE_NICOTINE_MG` is the total nicotine inhaled across all
+  sessions (the model divides it equally among `npuffpersession * n_session`
+  puffs); for the single-cigarette validation it equals the per-cigarette
+  nicotine content.
+- `amt = 0` records are added to arterial blood at each puff edge so the LSODA
+  solver restarts and integrates the 2.3 s puffs rather than stepping over them.
+- The blood:plasma ratio is 1 (Table 2 `BPR`, estimated at 1 because reported
+  values range 0.82-1.2), so the modelled venous blood concentration is reported
+  directly as the plasma concentration.
+- The Monte-Carlo envelope varies the physiological, biochemical and deposition
+  parameters of Supplementary Table S1. The two puff-timing parameters (puff
+  duration and interval) are held at their typical values, because varying them
+  would move each draw's pulse edges away from the shared solver breakpoints; the
+  paper identifies these as highly sensitive, so the envelope here is modestly
+  narrower than the published band. Uniform parameters are sampled on the
+  interval whose standard deviation matches Supplementary Table S1; normal and
+  log-normal parameters are truncated at two standard deviations as in the paper.
+- No between-subject-variability or residual-error model is declared, matching
+  the deterministic PBPK source; population variability is reproduced only
+  through the Monte-Carlo analysis above.
+- No correction or erratum notice was found for this article as of 2026-12-09.
+```

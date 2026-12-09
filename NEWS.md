@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yu 2024 endothelin-1 cardiorenal QSP model ([doi:10.3389/fphar.2024.1332394](https://doi.org/10.3389/fphar.2024.1332394)) -- healthy men (integrated ET-1 kinetics and cardiorenal function).
+- Add Moreau 2024 nicotine inhalation PBPK ([doi:10.3389/ftox.2024.1373325](https://doi.org/10.3389/ftox.2024.1373325)) -- adult humans inhaling cigarette or heated-tobacco-product aerosol.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
