@@ -48,6 +48,8 @@ navbar:
         href: articles/Apgar_2018_ALXN1540.html
       - text: "ALXN1540 rat qsp (Apgar 2018)"
         href: articles/Apgar_2018_ALXN1540.html
+      - text: "AN11251 human (Han 2023)"
+        href: articles/Han_2023_AN11251.html
       - text: "APTM aucmic (Yang 2026)"
         href: articles/Yang_2026_APTM.html
       - text: "APTM cmaxmic (Yang 2026)"
@@ -12624,6 +12626,7 @@ articles:
   - articles/Han_2016_bevacizumab
   - articles/Han_2018_methionineMetabolismCycle
   - articles/Han_2022_cabotegravir
+  - articles/Han_2023_AN11251
   - articles/Han_2023_budesonide_dissolution
   - articles/Han_2024_ainuovirine
   - articles/Han_2024_cabotegravir
