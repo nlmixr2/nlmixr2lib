@@ -177,6 +177,8 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
+| absorption shape | `splitpeak` | entry below (`ABS_SPLITPEAK` = 1) |
+| CAH subtype | `salt_wasting` | entry below (`DIS_CAH_SALT_WASTING` = 1) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -254,6 +256,20 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### splitpeak (**absorption-shape stratum level**)
+- **Type:** stratum-level (absorption shape)
+- **Role:** Subgroup of an absorption parameter estimated separately in subjects whose observed profile has the split-peak shape (`ABS_SPLITPEAK` = 1).
+- **Source aliases:** `KA S`, `KTR S` (Jaber 2021 control-stream THETA labels).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (`lka_splitpeak` = log(7.6) 1/h beside the first-order-shape `lka` = log(3.3); `lktr_splitpeak` = log(5.2) 1/h beside the Erlang-shape `lktr` = log(8.2)).
+- **Notes:** The maintainers ratified the authors' parameterisation for the founding model, in which the reference shape keeps the bare name, rather than the symmetric form used by the other stratifiers: the bare `lka` belongs to the first-order shape and the bare `lktr` to the Erlang shape, so no single level names the complement.
+
+### salt_wasting (**CAH-subtype stratum level**)
+- **Type:** stratum-level (CAH subtype)
+- **Role:** Subgroup of a parameter estimated separately in salt-wasting congenital adrenal hyperplasia (`DIS_CAH_SALT_WASTING` = 1); the simple-virilizing subtype keeps the bare name.
+- **Source aliases:** `SW`, `CORT SW` (Jaber 2021 control-stream THETA label).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (`lkin_salt_wasting` = log(1.15) beside the simple-virilizing `lkin` = log(3.26)).
+- **Notes:** Ratified by the maintainers with the Jaber 2021 hydrocortisone extraction, keeping the authors' parameterisation (reference subtype on the bare name).
 
 ---
 
@@ -2996,6 +3012,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `Period` -- Rambiritch 2016 Equation 4 ("Period was 8 hours, ie, the time during which glucose concentrations were measured").
 - **Example models:** `Rambiritch_2016_glibenclamide_dose_glucoseprofile.R` (founding example; `fixed(8)` h), `Rambiritch_2016_glibenclamide_cpss_glucoseprofile.R`.
 - **Notes:** A structural constant, not an estimated parameter, but kept in `ini()` so the series' period is visible and can be changed without editing `model()`. Distinct from `lfcirc` / `fcirc`, a fitted frequency in cycles per day of a single-harmonic cosinor baseline. Ratified by the maintainers on 2026-09-21 alongside the coefficient entry above.
+
+### e0_cortisol, e0_cortisol_fourier_cos1, e0_cortisol_fourier_sin1, e0_cortisol_fourier_cos2, e0_cortisol_fourier_sin2, e0_cortisol_fourier_period (**canonical Fourier-series coefficients of a circadian cortisol baseline**)
+- **Type:** paper-named-param
+- **Role:** Constant term (`e0_cortisol`), signed harmonic coefficients and period (h) of a two-harmonic Fourier series `f(t) = e0_cortisol + cos1 * cos(2*pi*t/P) + sin1 * sin(2*pi*t/P) + cos2 * cos(4*pi*t/P) + sin2 * sin(4*pi*t/P)` describing the circadian shape of endogenous cortisol, with `t` the clock time. Same construction as `e0_glucose_fourier_cos1` and siblings, with the analyte token `cortisol`. In the founding model the series is turned into a production rate by the Krzyzanski relation `r(t) = kout * f(t) + df/dt`, using the turnover constant `kout`.
+- **Source aliases:**
+  - `A0`, `A1`, `B1`, `A2`, `B2` -- Jaber 2021 supplementary control stream ('Fourier coefficient' block; `A` cosine, `B` sine); `KELA` is `kout`.
+- **Example models:** `Jaber_2021_hydrocortisone.R` (founding example; all fixed: A0 = 1.311, A1 = 0.35, B1 = 0.2445, A2 = 0.004036, B2 = -0.04736, period 24 h, `kout` = 0.2467 1/h, scaled per subject by the production scale `kin`).
+- **Notes:** The constant term is carried by `e0_cortisol` (bare, fixed) rather than a log-scale `le0` because the source fixes it as a plain constant. Ratified with the Jaber 2021 hydrocortisone extraction as the analyte member the `e0_glucose_fourier_cos1` entry anticipates.
 
 ### kdes (**canonical desensitisation rate**)
 - **Type:** paper-named-param

@@ -4013,6 +4013,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 
 ## Critical-illness severity
 
+### DIS_CAH_SALT_WASTING (**canonical for salt-wasting (vs simple-virilizing) congenital adrenal hyperplasia subtype indicator**)
+- **Description:** 1 = the subject has the salt-wasting form of classic congenital adrenal hyperplasia (CAH, 21-hydroxylase deficiency with aldosterone deficiency); 0 = simple-virilizing classic CAH. Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (simple-virilizing CAH).
+- **Source aliases:**
+  - `DX` == 1 -- Jaber 2021 supplementary control stream ('IF(DX==1) TVCORT = LOG(THETA(8))', THETA labels 'CORT SW' / 'CORT SV'; `DIS_CAH_SALT_WASTING = as.integer(DX == 1)`).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (founding example; selects the endogenous cortisol production scale, `lkin_salt_wasting` = log(1.15) vs `lkin` = log(3.26) for simple-virilizing CAH, so salt-wasting patients have about one third of the residual adrenal cortisol production).
+- **Notes:** Defined only within a CAH cohort: the reference category is the other classic CAH subtype, not a non-CAH subject, and CAH itself is recorded in `population$disease_state`. Scope: specific; promote to general if a second CAH model contrasts the subtypes. Ratified by the maintainers alongside the Jaber 2021 hydrocortisone extraction.
+
 ### DIS_CRITILL (**canonical for binary critical-illness / ICU-admission indicator**)
 - **Description:** Binary indicator that the subject is critically ill (equivalently, admitted to an intensive care unit) at the time of the modelled treatment. 1 = critically ill; 0 = not critically ill (ward inpatient or outpatient). Time-fixed per subject in the papers registered so far. Used when a population PK analysis pools critically ill and non-critically-ill subjects in one dataset and tests the contrast as a PK covariate -- critical illness perturbs clearance and volume through capillary leak, altered protein binding, augmented or impaired renal clearance, and organ support, but is frequently reported as a bare yes/no cohort flag with no accompanying severity score.
 - **Units:** (binary)
@@ -30576,6 +30587,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `KINETIC` / `KINET` -- Sabo 2026 ("rapid = 1" or "slow = 0" kinetic profile, Results 3.2.2); same orientation, no transformation.
 - **Example models:** `Sabo_2026_hydroxyurea.R` (founding example; `ka <- exp(lka + e_abs_rapid_ka * ABS_RAPID + etalka)` with slow-absorber `lka = log(1.36)` 1/h and `e_abs_rapid_ka = 1.99`, giving 9.93 1/h for rapid absorbers; 16 of 44 profiles (36.4%) were rapid).
 - **Notes:** Distinct from `MIX_FAST_ABS`, which is a LATENT mixture-model class whose population probability is estimated and whose per-subject assignment is the posterior class index; `ABS_RAPID` is observed and enters the model as an ordinary covariate with no mixture probability. Both shift only the input rate, so they move Tmax and Cmax and leave AUC unchanged. For population simulation draw `ABS_RAPID ~ Bernoulli(p)` with the observed phenotype fraction recorded in the model's notes; for typical-value simulation of the reference class set `ABS_RAPID = 0`. Because the phenotype is read from the same concentration data the model is fitted to, a paper using it should be read as describing, not predicting, the bimodal absorption; a new patient's phenotype is known only after a sampled profile. Ratified by the maintainers alongside the Sabo 2026 hydroxyurea extraction.
+
+### ABS_ERLANG (**canonical for observed Erlang / transit-chain oral-absorption shape indicator**)
+- **Description:** 1 = the subject's concentration-time profile shows the Erlang-distributed delay (transit-chain) absorption shape; 0 = it does not. An OBSERVED, data-derived classification of the profile shape (visual inspection in the founding example), supplied as a dataset column, not estimated. Mutually exclusive with `ABS_SPLITPEAK`; with both 0 the subject has the reference first-order shape.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (first-order shape when `ABS_SPLITPEAK` is also 0).
+- **Source aliases:**
+  - `FLAG` == 2 -- Jaber 2021 supplementary control stream ('Abs 2: Erlang distribution'; `ABS_ERLANG = as.integer(FLAG == 2)`).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (founding example; routes the whole dose through a four-stage transit chain at `ktr = exp(lktr)` = 8.2 1/h instead of the first-order depot; 21 of 53 CAH patients).
+- **Notes:** Member of the observed absorption-phenotype family with `ABS_RAPID` and `ABS_SPLITPEAK`: binary decomposition of a categorical shape label, the registered preference for multi-level categories. Distinct from latent mixture classes (`MIX_FAST_ABS`, `MIX_LONG_MTT`), whose assignment is estimated. Because the shape is read from the same profiles the model is fitted to, the indicator describes rather than predicts a subject's absorption; for population simulation draw the shape with the observed frequencies recorded in the model's notes. Ratified by the maintainers alongside the Jaber 2021 hydrocortisone extraction.
+
+### ABS_SPLITPEAK (**canonical for observed split-peak (mixed first-order and transit-chain) oral-absorption shape indicator**)
+- **Description:** 1 = the subject's concentration-time profile shows a split (double) absorption peak, modelled as a fraction of each dose passing through a transit chain while the rest is absorbed first-order; 0 = it does not. An OBSERVED, data-derived classification of the profile shape (visual inspection in the founding example), supplied as a dataset column, not estimated. Mutually exclusive with `ABS_ERLANG`; with both 0 the subject has the reference first-order shape.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (first-order shape when `ABS_ERLANG` is also 0).
+- **Source aliases:**
+  - `FLAG` == 3 -- Jaber 2021 supplementary control stream ('Abs 3: Mixed first/Erlang distribution'; `ABS_SPLITPEAK = as.integer(FLAG == 3)`).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (founding example; selects split-peak typical values `lka_splitpeak` = log(7.6) 1/h and `lktr_splitpeak` = log(5.2) 1/h and routes 78% of the dose through the transit chain, `f(transit1) <- ABS_ERLANG + ABS_SPLITPEAK * (1 - ffo)`; 12 of 53 CAH patients).
+- **Notes:** See `ABS_ERLANG`. Distinct from the parallel-release fraction `logitffo` alone, which applies to every subject: here only subjects with `ABS_SPLITPEAK = 1` split the dose. Ratified by the maintainers alongside the Jaber 2021 hydrocortisone extraction.
 
 ### MIX_FAST_ABS (**canonical for binary mixture-model class indicator: fast vs slow first-order absorption-rate subpopulation**)
 - **Description:** Per-subject latent mixture-model class indicator for a two-class mixture on the first-order absorption rate constant. 1 = subject classified to the fast-absorption subpopulation (in the founding example `ka` is fixed at a large value so the dose reaches `central` almost at once); 0 = subject classified to the slow-absorption subpopulation, which keeps the estimated `lka` and its IIV. Not a measured clinical covariate -- the assignment is the per-subject latent-class index from a NONMEM `$MIXTURE` block. Time-fixed per subject.
