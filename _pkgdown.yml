@@ -6884,6 +6884,8 @@ navbar:
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Methotrexate (Hui 2019)"
         href: articles/Wang_2023_methotrexate.html
+      - text: "Methotrexate (Isono 2021)"
+        href: articles/Isono_2021_methotrexate.html
       - text: "Methotrexate (Joerger 2006)"
         href: articles/Joerger_2006_methotrexate.html
       - text: "Methotrexate (Jonsson 2011)"
@@ -13681,7 +13683,7 @@ articles:
   - articles/Ishihara_2020_piperacillin_tazobactam
   - articles/Isla_2024_fosfomycinCalcium
   - articles/Ismaeil_2026_cariprazine
-  - articles/Italia_2023_vincristine_cyclophosphamide_qsp
+  - articles/Isono_2021_methotrexate
   - articles/Itohara_2019_tacrolimus
   - articles/Itohara_2022_everolimus
   - articles/Iulini_2024_pfas
