@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Holladay 2023 acetaminophen ([doi:10.1111/pan.14579](https://doi.org/10.1111/pan.14579)) -- children aged 2-6 years with congenital heart disease after cardiopulmonary bypass surgery.
+- Add Disma 2023 dexmedetomidine ([doi:10.1111/pan.14605](https://doi.org/10.1111/pan.14605)) -- neonates to adults, including infants under 2 years anaesthetised in the TREX trial.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

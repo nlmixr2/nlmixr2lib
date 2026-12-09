@@ -2784,6 +2784,8 @@ navbar:
         href: articles/Nyman_2020_dexamethasone.html
       - text: "Dexketoprofen pbpk (Zhang 2022)"
         href: articles/Zhang_2022_dexketoprofen_pbpk.html
+      - text: "Dexmedetomidine (Disma 2023)"
+        href: articles/Disma_2023_dexmedetomidine.html
       - text: "Dexmedetomidine (Huang 2025)"
         href: articles/Huang_2025_dexmedetomidine.html
       - text: "Dexmedetomidine (PerezGuille 2018)"
@@ -12282,6 +12284,7 @@ articles:
   - articles/Ding_2026_vancomycin
   - articles/Dings_2026_cafedrine_theodrenaline_ephedrine
   - articles/Dirks_2008_cetuximab
+  - articles/Disma_2023_dexmedetomidine
   - articles/Dissanayake_2018_metformin
   - articles/Djebli_2017_FV60165_rabbit
   - articles/Djebli_2017_alirocumab
