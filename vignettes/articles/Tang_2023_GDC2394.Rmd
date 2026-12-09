@@ -1,0 +1,415 @@
+---
+title: "GDC-2394 IL-1beta and IL-18 inhibition (Tang 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GDC-2394 IL-1beta and IL-18 inhibition (Tang 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Tang_2023_GDC2394_il1b")()$reference`
+* Article: <https://doi.org/10.1111/cts.13576>
+
+Tang et al. (2023) report the first-in-human phase 1 study of GDC-2394, an
+investigational oral small-molecule inhibitor of the NLRP3 inflammasome, in
+healthy volunteers. The pharmacokinetics were analysed by noncompartmental
+methods only. The one fitted model in the paper is an exploratory
+pharmacokinetic/pharmacodynamic analysis: percent inhibition of IL-1beta and
+IL-18 release after ex vivo LPS/ATP stimulation of whole blood, relative to the
+participant's predose sample, was plotted against the time-matched GDC-2394
+plasma concentration and "fitted to a sigmoid maximum effect (Emax) model using
+R Statistical Software" (Methods). The two endpoints were fitted separately, on
+different subsets of participants, so this package carries one file for each:
+
+| Model file | Endpoint | Participants | Source |
+|---|---|---|---|
+| `Tang_2023_GDC2394_il1b` | `il1b_inhibition`, % | 44 (SAD, FE, MAD) | Figure 3a |
+| `Tang_2023_GDC2394_il18` | `il18_inhibition`, % | 36 (SAD, MAD) | Figure 3b |
+
+Both are direct-effect curves of the form
+
+$$\text{inhibition} = \frac{E_{max} \cdot C^{h}}{EC_{50}^{h} + C^{h}}$$
+
+where `C` is the GDC-2394 plasma concentration, supplied by the user as the
+time-varying covariate `CP_GDC2394_NGML` (ng/mL). No GDC-2394 PK model is
+packaged, because the paper does not develop one.
+
+**The paper prints no parameter values for either fit.** The only quantitative
+statement about the curves is that "a plasma GDC-2394 concentration of ~1100
+ng/mL (~2.5 uM) or greater ... could achieve at least 90% inhibition of both
+IL-1beta (Figure 3a) and IL-18 (Figure 3b)" (Results), repeated in the
+Discussion as an "estimated plasma 90% inhibitory concentration (IC90) value of
+~1100 ng/mL". The maintainers therefore recovered `emax`, `ec50` and `hill` by
+digitising the fitted line of each Figure 3 panel and refitting the sigmoid
+Emax form to the trace, and use the printed IC90 as the independent check on
+that recovery (see "Digitisation" and "Validation" below).
+
+# Population
+
+The study enrolled 67 healthy adults aged 18-65 years at a single clinical
+research unit in New Zealand (ISRCTN15492429): single-ascending doses of 150,
+450, 900 and 1800 mg (SAD), 600 mg fasted and after a high-fat meal (FE),
+300 or 900 mg twice daily for 7 days (MAD), and a midazolam interaction stage
+(DDI) that did not contribute PD data. Tang 2023 Table 1 gives stage mean ages
+of 29.9-37.4 years and mean weights of 74.0-84.6 kg; 75%, 56% and 30% of the
+SAD, MAD and FE participants were women, and 80-91% of each stage was White.
+The IL-1beta curve pools the 44 GDC-2394-treated participants of the SAD, FE and
+MAD stages and the IL-18 curve the 36 of the SAD and MAD stages (Figure 3
+caption). The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Tang_2023_GDC2394_il1b")()$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model form (both endpoints) | sigmoid Emax, `emax * C^hill / (ec50^hill + C^hill)` | Methods, Pharmacodynamic end points; Figure 3 legend 'Sigmoid Emax model fit' |
+| No baseline term | inhibition is 0 at C = 0 | Methods: inhibition = [1 - post/pre] * 100%; see Assumptions |
+| IL-1beta `emax` | 101.9 % | Figure 3a, digitised |
+| IL-1beta `ec50` | 89.4 ng/mL | Figure 3a, digitised |
+| IL-1beta `hill` | 0.813 | Figure 3a, digitised |
+| IL-18 `emax` | 97.2 % | Figure 3b, digitised |
+| IL-18 `ec50` | 64.6 ng/mL | Figure 3b, digitised |
+| IL-18 `hill` | 0.883 | Figure 3b, digitised |
+| IL-18 adjustment | unstimulated IL-18 subtracted; values > 100% removed before fitting | Methods |
+| `addSd` (both) | 0, fixed | not reported |
+| Check value: IC90 | ~1100 ng/mL (~2.5 uM) for both endpoints | Results, Pharmacodynamic biomarkers; Discussion |
+| Molecular weight | 431.51 g/mol | Methods, Pharmacokinetic end points |
+| GDC-2394 LLOQ | 5 ng/mL | Methods, Pharmacokinetic end points |
+
+# Models
+
+```{r models}
+mod_il1b <- readModelDb("Tang_2023_GDC2394_il1b")
+mod_il18 <- readModelDb("Tang_2023_GDC2394_il18")
+
+# The two models carry no random effects at all, so no zeroRe() / omega = NA
+# is needed (passing omega = NA to a model with no omega errors in rxSolve).
+# The curves are algebraic (no ODE state), so each concentration is evaluated
+# as one observation row of a single subject; time only orders the rows.
+inhibition_at <- function(mod, conc, output) {
+  ev <- data.frame(
+    id = 1,
+    time = seq_along(conc) - 1,
+    evid = 0,
+    amt = 0,
+    CP_GDC2394_NGML = conc
+  )
+  as.data.frame(rxode2::rxSolve(mod, events = ev))[[output]]
+}
+
+# Parameter values read back from the model files, so the checks below test
+# the packaged values rather than a copy of them.
+par_of <- function(mod) {
+  ini <- rxode2::rxode(mod)$iniDf
+  v <- stats::setNames(ini$est, ini$name)
+  c(emax = exp(v[["lemax"]]), ec50 = exp(v[["lec50"]]), hill = v[["hill"]])
+}
+p_il1b <- par_of(mod_il1b)
+p_il18 <- par_of(mod_il18)
+rbind(IL1b = p_il1b, IL18 = p_il18)
+```
+
+# Digitisation
+
+Figure 3 is a raster image (664 x 1128 pixels in the published article). In
+each panel the fitted line is drawn in blue over pink and grey observation
+symbols, so it could be isolated by colour. The vertical axis was calibrated on
+the 0 and 100% tick marks (the 0 and 90% dashed reference lines were used as a
+check) and the logarithmic horizontal axis on the decade ticks 10^1 to 10^5
+ng/mL. The line was traced column by column (one point per pixel column;
+519 and 518 points above 5.6 ng/mL). The sigmoid Emax form was then refit to the traced
+points by nonlinear least squares. Points within 0.25 decade of the vertical
+axis (below 5.6 ng/mL, which is under the 5 ng/mL assay LLOQ) were excluded,
+because the trace there bends away from every member of the sigmoid family
+(see Assumptions). The traced line is reproduced by the refit form to a
+root-mean-square deviation of 0.34 (IL-1beta) and 0.29 (IL-18) percentage
+points, about half a pixel.
+
+The table below is a subsample of the traced points (one per 0.3 decade), kept
+here so that the fit can be re-checked without the image:
+
+```{r digitised}
+digitised <- bind_rows(
+  tibble(
+    endpoint = "IL-1beta",
+    conc = c(6.254, 12.71, 25.32, 50.47, 100.6, 200.5, 399.6, 796.5, 1588,
+             3164, 6307, 12570, 25050, 49930, 99520),
+    inhibition = c(8.9, 17.7, 26.9, 39.5, 53.4, 67, 78.6, 87.1, 93, 96.5,
+                   98.8, 100, 100.8, 101.2, 101.7)
+  ),
+  tibble(
+    endpoint = "IL-18",
+    conc = c(6.254, 12.71, 25.32, 50.47, 100.6, 200.5, 399.6, 796.5, 1588,
+             3164, 6307, 12570, 25050, 49930, 99520),
+    inhibition = c(9.8, 19.4, 29.3, 43.1, 57.9, 71.1, 81.1, 87.7, 91.8, 94.2,
+                   95.6, 96.2, 96.8, 96.8, 97)
+  )
+)
+
+digitised <- digitised |>
+  group_by(endpoint) |>
+  mutate(
+    model = if (first(endpoint) == "IL-1beta") {
+      inhibition_at(mod_il1b, conc, "il1b_inhibition")
+    } else {
+      inhibition_at(mod_il18, conc, "il18_inhibition")
+    },
+    diff = model - inhibition
+  ) |>
+  ungroup()
+
+digitised |>
+  mutate(across(c(model, diff), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "GDC-2394 (ng/mL)" = conc,
+    "Traced inhibition (%)" = inhibition,
+    "Model (%)" = model,
+    "Model - traced" = diff
+  ) |>
+  knitr::kable()
+
+# Structural check: the packaged curves must reproduce the line they were
+# recovered from. Above 10 ng/mL the trace is read to about half a pixel
+# (0.3 percentage points), so 1 point is a tight bound that a transcription
+# error in any of the three parameters (or a swapped pair of files) would
+# break. The lowest point, 6.25 ng/mL, sits where the traced line starts to
+# bend towards the axis edge (see Assumptions) and differs by up to 1.6
+# points, so it gets its own, looser bound.
+above_10 <- digitised$conc > 10
+stopifnot(
+  max(abs(digitised$diff[above_10])) < 1,
+  max(abs(digitised$diff[!above_10])) < 2.5
+)
+```
+
+# Replicating Figure 3
+
+```{r figure3, fig.width = 7, fig.height = 6.5}
+conc_grid <- 10^seq(log10(3.5), 5.1, length.out = 300)
+curves <- bind_rows(
+  tibble(endpoint = "(a) IL-1beta", conc = conc_grid,
+         inhibition = inhibition_at(mod_il1b, conc_grid, "il1b_inhibition")),
+  tibble(endpoint = "(b) IL-18", conc = conc_grid,
+         inhibition = inhibition_at(mod_il18, conc_grid, "il18_inhibition"))
+)
+points <- digitised |>
+  mutate(endpoint = if_else(endpoint == "IL-1beta", "(a) IL-1beta", "(b) IL-18"))
+
+ggplot(curves, aes(conc, inhibition)) +
+  geom_hline(yintercept = c(0, 90), linetype = "dashed") +
+  geom_line(colour = "blue") +
+  geom_point(data = points, shape = 1, size = 2) +
+  scale_x_log10() +
+  facet_wrap(~endpoint, ncol = 1) +
+  labs(
+    x = "GDC-2394 plasma concentration (ng/mL)",
+    y = "% inhibition over baseline",
+    caption = paste(
+      "Replicates the fitted lines of Figure 3 of Tang 2023.",
+      "Open circles: points traced from the published fitted line."
+    )
+  ) +
+  theme_bw()
+```
+
+The observations of Figure 3 are not reproduced: they range from below -100% to
+above 100% at low concentrations, and the paper reports no residual-error model
+for them (see Assumptions).
+
+# Validation
+
+## Concentration for 90% inhibition
+
+The IC90 of the sigmoid Emax form has a closed form,
+`ec50 * (90 / (emax - 90))^(1 / hill)`. It is computed from the packaged
+parameters and confirmed by solving the packaged model at that concentration.
+
+```{r ic90}
+ic90_closed <- function(p) unname(p["ec50"] * (90 / (p["emax"] - 90))^(1 / p["hill"]))
+ic90 <- c(IL1b = ic90_closed(p_il1b), IL18 = ic90_closed(p_il18))
+
+at_ic90 <- c(
+  IL1b = inhibition_at(mod_il1b, ic90[["IL1b"]], "il1b_inhibition"),
+  IL18 = inhibition_at(mod_il18, ic90[["IL18"]], "il18_inhibition")
+)
+
+ic90_published_ngml <- 1100   # Results and Discussion, '~1100 ng/mL'
+ic90_published_um <- 2.5      # Results, '~2.5 uM'
+mw <- 431.51                  # Methods, g/mol
+
+tibble(
+  Endpoint = c("IL-1beta", "IL-18"),
+  `Model IC90 (ng/mL)` = round(ic90),
+  `Model IC90 (uM)` = round(ic90 / mw, 2),
+  `Published (ng/mL)` = "~1100",
+  `Published (uM)` = "~2.5",
+  `Model at its IC90 (%)` = round(at_ic90, 6)
+) |>
+  knitr::kable()
+
+# Exact identity: the solved model returns 90% at the closed-form IC90.
+stopifnot(all(abs(at_ic90 - 90) < 1e-8))
+
+# Independent check of the digitisation against the only printed number: the
+# paper gives the IC90 as '~1100 ng/mL', i.e. to two significant figures, so a
+# 5% band (1045-1155 ng/mL) is the rounding interval of that statement. A
+# 10% error in ec50, or a 0.05 error in hill, moves the IC90 out of it.
+stopifnot(all(abs(ic90 / ic90_published_ngml - 1) < 0.05))
+
+# The paper's two unit statements are mutually consistent with the stated
+# molecular weight (1100 / 431.51 = 2.55 uM).
+stopifnot(abs(ic90_published_ngml / mw - ic90_published_um) < 0.1)
+```
+
+The Discussion adds that this plasma IC90 "was in good agreement with the in
+vitro human whole blood IC90 value (639 ng/mL, 1.48 uM) after correcting for the
+blood:plasma ratio of 0.6", i.e. 639 / 0.6 = `r round(639 / 0.6)` ng/mL, which
+lies within 2% of the IL-1beta model IC90 and within 6% of the IL-18 one.
+
+## Structural identities
+
+```{r structural}
+# Zero at zero concentration (placebo, or before the first dose).
+stopifnot(
+  inhibition_at(mod_il1b, 0, "il1b_inhibition") == 0,
+  inhibition_at(mod_il18, 0, "il18_inhibition") == 0
+)
+
+# Half of emax at ec50, the definition of the parameter.
+stopifnot(
+  abs(inhibition_at(mod_il1b, p_il1b[["ec50"]], "il1b_inhibition") -
+        p_il1b[["emax"]] / 2) < 1e-8,
+  abs(inhibition_at(mod_il18, p_il18[["ec50"]], "il18_inhibition") -
+        p_il18[["emax"]] / 2) < 1e-8
+)
+
+# Monotone non-decreasing in concentration.
+stopifnot(
+  all(diff(inhibition_at(mod_il1b, conc_grid, "il1b_inhibition")) > 0),
+  all(diff(inhibition_at(mod_il18, conc_grid, "il18_inhibition")) > 0)
+)
+```
+
+## Predicted inhibition at the reported exposures
+
+The paper describes the time course of mean inhibition (Figure 2, Tables S14 and
+S15) but does not tabulate time-matched mean concentrations, so the curves cannot
+be checked against it point by point. As an orientation, the table below
+evaluates the curves at the mean Cmax and steady-state Cmin values of Tang 2023
+Table 3. Note that the inhibition at a mean concentration is not the mean
+inhibition across participants, so the comparison with the paper's narrative
+statements is qualitative.
+
+```{r exposures}
+exposures <- tribble(
+  ~Exposure,                         ~conc,  ~Narrative,
+  "150 mg single dose, mean Cmax",    8110,  "IL-1beta max mean inhibition > 97%",
+  "1800 mg single dose, mean Cmax", 101000,  "IL-1beta >= 99% sustained ~24 h",
+  "300 mg b.i.d., mean Cmin day 7",   1820,  "IL-1beta > 95%, IL-18 > 93% over the dosing period",
+  "900 mg b.i.d., mean Cmin day 7",   9080,  "IL-1beta and IL-18 > 99% over the dosing period"
+)
+exposures |>
+  mutate(
+    `IL-1beta (%)` = round(inhibition_at(mod_il1b, conc, "il1b_inhibition"), 1),
+    `IL-18 (%)` = round(inhibition_at(mod_il18, conc, "il18_inhibition"), 1)
+  ) |>
+  dplyr::rename("GDC-2394 (ng/mL)" = conc, "Paper (Results)" = Narrative) |>
+  knitr::kable()
+```
+
+The curves predict near-complete inhibition at every reported exposure. At the
+300 mg b.i.d. trough, the low point of the dosing interval, they sit a few
+points below the paper's means over the whole dosing period, as expected. The
+IL-18 predictions never exceed `emax` = 97.2%, below the ">99%" mean inhibition
+the paper reports at 900 mg b.i.d., because the fitted IL-18 curve itself never
+reaches 99% (Figure 3b).
+
+## Using the models with a concentration time course
+
+Both models are PD-only. To predict an inhibition time course, supply a
+GDC-2394 concentration on every record, for example from observed plasma
+concentrations or from a user-supplied PK model:
+
+```{r timecourse}
+ev <- data.frame(
+  id = 1,
+  time = c(0, 1, 2, 4, 8, 12, 24, 48, 72),
+  evid = 0,
+  amt = 0,
+  CP_GDC2394_NGML = c(0, 20000, 50000, 40000, 15000, 6000, 800, 40, 0)
+)
+as.data.frame(rxode2::rxSolve(mod_il1b, events = ev))[, c("time", "CP_GDC2394_NGML", "il1b_inhibition")]
+```
+
+The concentrations above are illustrative only; they are not a model prediction.
+
+# PKNCA
+
+Not applicable: the packaged models contain no dosing, absorption or
+disposition, and the paper's PK was analysed by noncompartmental methods that
+are reported in its Table 3, not modelled.
+
+# Assumptions and deviations
+
+* **Digitised parameters.** The paper prints no estimates for either sigmoid
+  Emax fit. `emax`, `ec50` and `hill` were recovered by the maintainers by
+  digitising the fitted line of Figure 3a and 3b and refitting the published
+  functional form to it. The recovery is anchored by the paper's single
+  printed value, the IC90 of ~1100 ng/mL, which both recovered curves
+  reproduce within its rounding. Parameter precision is limited by the image
+  resolution; the curves themselves are reproduced to within about half a
+  pixel above 5.6 ng/mL.
+* **No baseline term.** The paper names the model only as a "sigmoid maximum
+  effect (Emax) model". The endpoint is inhibition relative to the
+  participant's own predose sample, zero at zero concentration by definition,
+  so the form without a baseline (E0) term was used. A four-parameter form
+  with a free baseline was also fitted to the IL-1beta trace above 5.6 ng/mL.
+  It returns a baseline of only -1.6 percentage points, with nearly the same
+  `emax`, `ec50` and `hill` (102.0%, 85.5 ng/mL, 0.79) and an IC90 within 2%
+  of the packaged curve, so the choice does not affect the curve over the
+  observed range. For IL-18 the free baseline is not identifiable from the
+  trace (the four-parameter least-squares fit does not converge).
+* **Axis-edge strip excluded.** Within 0.25 decade of the vertical axis (3.3 to
+  5.6 ng/mL, below the 5 ng/mL LLOQ) the traced line falls to 0% faster than
+  any sigmoid Emax curve can, by up to about 6 percentage points. This is
+  taken to be a plotting artefact at the edge of the axis and was excluded
+  from the refit. The packaged curves therefore over-predict inhibition
+  slightly at concentrations below the LLOQ, where the paper has no
+  quantifiable data.
+* **No variability.** The fits were naive-pooled curves and the paper reports
+  no inter-individual variability and no residual error. The models carry no
+  random effects and `addSd` is fixed at 0, so they return the deterministic
+  curve. The observed scatter in Figure 3 (individual values from below -100%
+  to above 100%) is not represented.
+* **IL-18 data handling.** For the IL-18 fit the paper subtracted the
+  unstimulated (endogenous) IL-18 level from each stimulated value and removed
+  inhibition values above 100% before fitting; the IL-1beta fit kept them.
+  This is why the IL-1beta `emax` is slightly above 100% and the IL-18 `emax`
+  below it. Users supplying their own IL-18 data should apply the same
+  adjustment.
+* **Output names.** `il1b_inhibition` and `il18_inhibition` are declared as
+  paper-specific outputs rather than registered canonical names, because this
+  is the first model of this endpoint class in the library.
+  `checkModelConventions()` therefore reports one "observation variable is not
+  canonical" warning per model. A second model of ex vivo cytokine-release
+  inhibition is the trigger to register the names.
+* **No PK model.** The GDC-2394 concentration is an input
+  (`CP_GDC2394_NGML`, ng/mL). The paper's PK is noncompartmental, and a
+  preliminary PBPK model it mentions is unpublished, so no PK model is
+  packaged. The covariate is distinct from `CP_GDC_UM`, which belongs to a
+  different compound (GDC-0810).
