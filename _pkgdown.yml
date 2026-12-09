@@ -5002,6 +5002,8 @@ navbar:
         href: articles/Dumas_2026_immunoglobulin.html
       - text: "Immunoglobulin allometryFixed (Dumas 2026)"
         href: articles/Dumas_2026_immunoglobulin.html
+      - text: "Immunoglobulin rat (Gao 2023)"
+        href: articles/Gao_2023_immunoglobulin_rat.html
       - text: "Imr687 (Byrne 2022)"
         href: articles/Byrne_2022_imr687.html
       - text: "Inclisiran renalmild (Sten 2023)"
@@ -12479,6 +12481,7 @@ articles:
   - articles/Gao_2020_teicoplanin
   - articles/Gao_2021_ramucirumab
   - articles/Gao_2022_cyclosporine
+  - articles/Gao_2023_immunoglobulin_rat
   - articles/Gao_2025_cefquinome
   - articles/Gao_2026_hydromorphone
   - articles/Gao_2026_trastuzumabRezetecan
