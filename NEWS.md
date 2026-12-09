@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vogiatzi 2023 testosterone enanthate, subcutaneous and intramuscular ([doi:10.1210/jendso/bvad059](https://doi.org/10.1210/jendso/bvad059)) -- adult men with hypogonadism, with allometric scaling to adolescents.
+- Add Straatmijer 2023 ustekinumab PK and biochemical-remission exposure-response ([doi:10.1007/s10620-023-07822-7](https://doi.org/10.1007/s10620-023-07822-7)) -- adults with Crohn's disease starting ustekinumab.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

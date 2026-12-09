@@ -1,0 +1,443 @@
+---
+title: "Ustekinumab (Straatmijer 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ustekinumab (Straatmijer 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Straatmijer 2023 studied 124 adults with active Crohn's disease starting
+ustekinumab in four Dutch academic centres. A one-compartment population PK
+model was fitted to the routine-care serum concentrations, and its individual
+predictions of the week-8 and week-16 troughs were related to biochemical
+remission at weeks 12 and 24 by univariate logistic regression. The paper
+contributes four models:
+
+| Model | What it is |
+|-------|------------|
+| `Straatmijer_2023_ustekinumab` | One-compartment popPK model (IV induction, SC maintenance) |
+| `Straatmijer_2023_ustekinumab_w8_biorem_w12` | Biochemical remission at week 12 vs week-8 trough |
+| `Straatmijer_2023_ustekinumab_w8_biorem_w24` | Biochemical remission at week 24 vs week-8 trough |
+| `Straatmijer_2023_ustekinumab_w16_biorem_w24` | Biochemical remission at week 24 vs week-16 trough |
+
+* Citation: `r rxode2::rxode(readModelDb("Straatmijer_2023_ustekinumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Straatmijer_2023_ustekinumab"))$description`
+* Article: <https://doi.org/10.1007/s10620-023-07822-7> (open access, PMC10188378)
+
+# Population
+
+The PK model was built on 265 serum ustekinumab concentrations from 90
+patients in three centres and validated by a prediction-corrected VPC on 108
+concentrations from 34 patients in two centres. The exposure-response analysis
+used all 124 patients: mean age 41 years (SD 14), 62.1% female, mean BMI 23.8
+kg/m^2 (SD 5.5), median disease duration 16 years, median baseline CRP 14.6
+mg/L and faecal calprotectin 768 mg/kg. 96% had failed at least one anti-TNF
+agent and 44% vedolizumab (Straatmijer 2023 Table 1). Body weight was not
+reported. Every patient received a weight-tiered IV induction dose (260 mg
+below 55 kg, 390 mg for 55-85 kg, 520 mg above 85 kg), 90 mg SC at week 8,
+then 90 mg SC every 8 weeks (84%) or every 12 weeks (13%). No antidrug
+antibodies were detected.
+
+```{r population}
+str(readModelDb("Straatmijer_2023_ustekinumab")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | log(0.146) 1/day | Table 2, `Ka` (unit not printed; day from CL in L/day) |
+| `lcl` | log(0.297) L/day | Table 2, `CL (L/day)` |
+| `lvc` | log(6.06) L | Table 2, `Vd (L)` |
+| `lfdepot` | log(0.883) | Table 2, `F1` |
+| `etalcl` | 0.050245 = log(1 + 0.227^2) | Table 2, IIV `CL (CV%)` = 22.7 |
+| `etalvc` | 0.086178 = log(1 + 0.30^2) | Table 2, IIV `Vd (CV%)` = 30 |
+| `propSd` | 0.4648 | Table 2, `Proportional (CV %)` = 46.48 |
+| One-compartment ODE, first-order SC absorption with F1 | n/a | Table 2 parameter set (single volume, `Ka`, `F1`) and Methods 'Population Pharmacokinetic Modelling' |
+| `e_ctrough_biorem` (w8 -> w12) | log(1.35) | Results 'ER Ustekinumab Trough Levels at Week 8'; Figure 3 top-left: OR 1.35 (95% CI 1.16-1.56) |
+| `e_ctrough_biorem` (w8 -> w24) | log(1.31) | Same section; Figure 3 top-right: OR 1.31 (1.13-1.52) |
+| `e_ctrough_biorem` (w16 -> w24) | log(1.19) | Results 'ER ... Week 16'; Figure 3 bottom-left: OR 1.19 (1.02-1.40) |
+| `logite0` (w8 -> w12) | -2.73 | Not printed; digitised from the Figure 3 top-left fitted curve |
+| `logite0` (w8 -> w24) | -2.62 | Not printed; digitised from the Figure 3 top-right fitted curve |
+| `logite0` (w16 -> w24) | -1.62 | Not printed; digitised from the Figure 3 bottom-left fitted curve |
+| `logit(P) = logite0 + e_ctrough_biorem * CTROUGH` | n/a | Methods 'Statistical Methods' (univariate logistic regression); Figure 3 |
+| `addSd_prob_biorem` | 0.001 (fixed) | Not from the source; placeholder (Bernoulli likelihood) |
+
+# Virtual cohort
+
+Body weight was not reported, so weights are drawn log-normally around 70 kg
+(a value consistent with the cohort's mean BMI of 23.8 kg/m^2) and assigned to
+the paper's three induction-dose tiers. Each subject receives a 1 h IV
+infusion on day 0, 90 mg SC on day 56 and 90 mg SC every 8 weeks thereafter
+(the regimen of 84% of the cohort).
+
+```{r cohort}
+set.seed(20230609)
+n_sub <- 200L
+
+draw_weight <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- exp(rnorm(n, log(70), 0.2))
+    wt <- c(wt, x[x >= 40 & x <= 140])
+  }
+  wt[seq_len(n)]
+}
+
+subjects <- tibble(id = seq_len(n_sub), WT = draw_weight(n_sub)) |>
+  mutate(
+    iv_dose = case_when(WT < 55 ~ 260, WT <= 85 ~ 390, TRUE ~ 520),
+    tier = factor(paste(iv_dose, "mg IV"), levels = paste(c(260, 390, 520), "mg IV"))
+  )
+
+sc_times <- seq(56, 448, by = 56)
+# Landmark troughs are observed just before the SC dose of that visit.
+# Early times resolve the end-of-infusion peak (1 h = 1/24 day) for the NCA.
+obs_times <- sort(unique(c(seq(0, 480, by = 2), 1 / 24, 0.25, 0.5, 1, 56 - 1e-4, 112 - 1e-4)))
+
+make_events <- function(subj) {
+  iv <- subj |>
+    transmute(id, time = 0, amt = iv_dose, rate = iv_dose * 24, cmt = "central", evid = 1L)
+  sc <- subj |>
+    select(id) |>
+    tidyr::crossing(time = sc_times) |>
+    mutate(amt = 90, rate = 0, cmt = "depot", evid = 1L)
+  obs <- subj |>
+    select(id) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, rate = 0, cmt = "central", evid = 0L)
+  bind_rows(iv, sc, obs) |>
+    left_join(subj |> select(id, tier, iv_dose), by = "id") |>
+    arrange(id, time, desc(evid))
+}
+events <- make_events(subjects)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+table(subjects$tier)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Straatmijer_2023_ustekinumab")
+rxode2::rxSetSeed(20230609)
+sim <- rxode2::rxSolve(mod, events = events, keep = c("tier", "iv_dose")) |>
+  as.data.frame()
+```
+
+## Prediction-corrected VPC shape (Figure 1)
+
+```{r figure-1}
+sim |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    p10 = quantile(Cc, 0.10), p50 = quantile(Cc, 0.50), p90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "firebrick") +
+  coord_cartesian(xlim = c(0, 480), ylim = c(0, 30)) +
+  labs(
+    x = "Time after first dose (days)", y = "Ustekinumab (ug/mL)",
+    title = "Simulated 10th-50th-90th percentiles, IV induction then 90 mg SC q8w",
+    caption = "Compare with Figure 1 of Straatmijer 2023 (primary and validation cohorts)."
+  )
+```
+
+## Week-8 and week-16 troughs
+
+The paper reports the medians of the model-predicted individual troughs. The
+typical-value solve for a 70 kg patient (390 mg IV) is the structural check:
+a transcription error in CL, V, Ka or F moves it by tens of percent.
+
+```{r troughs}
+ev_typ <- make_events(tibble(id = 1L, WT = 70, iv_dose = 390, tier = factor("390 mg IV")))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ) |> as.data.frame()
+c_typ <- c(
+  w8 = typ$Cc[abs(typ$time - (56 - 1e-4)) < 1e-6],
+  w16 = typ$Cc[abs(typ$time - (112 - 1e-4)) < 1e-6]
+)
+
+# Closed form of the same solve: IV infusion (1 h) plus the first SC dose.
+k <- 0.297 / 6.06
+ka <- 0.146
+tinf <- 1 / 24
+iv_part <- function(t) 390 / tinf / 0.297 * (1 - exp(-k * tinf)) * exp(-k * (t - tinf))
+sc_part <- function(t) 0.883 * 90 * ka / (6.06 * (ka - k)) * (exp(-k * t) - exp(-ka * t))
+c_closed <- c(w8 = iv_part(56 - 1e-4), w16 = iv_part(112 - 1e-4) + sc_part(56 - 1e-4))
+stopifnot(all(abs(c_typ / c_closed - 1) < 1e-3))
+
+troughs <- sim |>
+  filter(abs(time - (56 - 1e-4)) < 1e-6 | abs(time - (112 - 1e-4)) < 1e-6) |>
+  mutate(week = ifelse(time < 100, "Week 8", "Week 16")) |>
+  select(id, week, Cc, tier)
+
+trough_summary <- troughs |>
+  group_by(week) |>
+  summarise(
+    median = median(Cc), q25 = quantile(Cc, 0.25), q75 = quantile(Cc, 0.75),
+    .groups = "drop"
+  ) |>
+  mutate(
+    typical_70kg = ifelse(week == "Week 8", c_typ[["w8"]], c_typ[["w16"]]),
+    published = ifelse(week == "Week 8", "4.2 (2.8-5.8); validation 4.5 (3.0-6.7)", "1.8 (1.0-2.9); validation 1.8 (1.2-4.5)")
+  )
+trough_summary |>
+  dplyr::rename(
+    "Landmark" = week, "Simulated median" = median, "Simulated Q1" = q25,
+    "Simulated Q3" = q75, "Typical 70 kg" = typical_70kg,
+    "Published median (IQR)" = published
+  ) |>
+  knitr::kable(digits = 2, caption = "Ustekinumab trough (ug/mL): simulation vs Straatmijer 2023 Results.")
+
+med8 <- trough_summary$median[trough_summary$week == "Week 8"]
+med16 <- trough_summary$median[trough_summary$week == "Week 16"]
+stopifnot(
+  # Typical-value week-8 trough vs the published primary-cohort median.
+  abs(c_typ[["w8"]] / 4.2 - 1) < 0.10,
+  # Cohort medians: centre of the distribution only (pattern 12).
+  abs(med8 / 4.2 - 1) < 0.25,
+  abs(med16 / 1.8 - 1) < 0.35
+)
+```
+
+The simulated interquartile ranges are wider than the published ones. That is
+expected: the paper summarised empirical-Bayes predictions, which are pulled
+toward the typical value (shrinkage 29% on CL and 46% on V, Table 2), while
+the simulation draws the full between-subject distribution. The week-16 median
+sits about 15% below the published 1.8 ug/mL in the typical-value solve as
+well, so the difference is in the model rather than the cohort; it is
+recorded under Assumptions and deviations.
+
+# PKNCA validation
+
+The paper reports no NCA. PKNCA is run on the 56-day induction interval (IV
+dose only) by dose tier; the AUC over the interval and the terminal half-life
+are checked against the one-compartment closed form for each subject.
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, tier, cl, vc)
+nca_conc <- bind_rows(
+  nca_conc,
+  nca_conc |> distinct(id, tier, cl, vc) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, tier, time, .keep_all = TRUE) |>
+  arrange(id, tier, time)
+
+nca_dose <- events |>
+  filter(evid == 1, time == 0) |>
+  select(id, time, amt, tier) |>
+  mutate(route = "intravascular", duration = 1 / 24)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | tier + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | tier + id, route = "route", duration = "duration")
+intervals <- data.frame(start = 0, end = 56 - 1e-4, cmax = TRUE, auclast = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(id, tier, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(distinct(nca_conc, id, cl, vc), by = "id") |>
+  left_join(distinct(nca_dose, id, amt), by = "id") |>
+  mutate(
+    auc_closed = amt / cl * (1 - exp(-cl / vc * (56 - 1e-4))),
+    thalf_closed = log(2) * vc / cl
+  )
+
+nca_wide |>
+  group_by(tier) |>
+  summarise(
+    n = n(), cmax = median(cmax), auclast = median(auclast),
+    half.life = median(half.life), .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "IV dose tier" = tier, "Cmax (ug/mL)" = cmax,
+    "AUC0-56 d (ug*day/mL)" = auclast, "t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated NCA of the induction interval (medians).")
+
+auc_err <- abs(nca_wide$auclast / nca_wide$auc_closed - 1)
+th_err <- abs(nca_wide$half.life / nca_wide$thalf_closed - 1)
+stopifnot(
+  # Same drawn parameters on both sides: the difference is the trapezoidal
+  # error of the sampling grid (the end-of-infusion peak is sampled at 1 h).
+  quantile(auc_err, 0.9) < 0.01,
+  median(th_err, na.rm = TRUE) < 0.03
+)
+```
+
+The typical-value terminal half-life is log(2) x 6.06 / 0.297 = 14.1 days.
+
+# Exposure-response models (Figure 3)
+
+```{r er-models}
+er_names <- c(
+  w8_biorem_w12 = "Straatmijer_2023_ustekinumab_w8_biorem_w12",
+  w8_biorem_w24 = "Straatmijer_2023_ustekinumab_w8_biorem_w24",
+  w16_biorem_w24 = "Straatmijer_2023_ustekinumab_w16_biorem_w24"
+)
+er_mods <- lapply(er_names, function(n) rxode2::rxode(readModelDb(n)))
+
+er_solve <- function(key, ctrough) {
+  ev <- data.frame(id = seq_along(ctrough), time = 0, amt = 0, evid = 0L, CTROUGH = ctrough)
+  s <- as.data.frame(rxode2::rxSolve(er_mods[[key]], events = ev))
+  stopifnot(nrow(s) == length(ctrough))
+  s$prob_biorem[order(s$id)]
+}
+
+grid <- seq(0, 18, by = 0.25)
+curves <- bind_rows(lapply(names(er_names), function(key) {
+  tibble(model = key, CTROUGH = grid, prob_biorem = er_solve(key, grid))
+}))
+
+ggplot(curves, aes(CTROUGH, prob_biorem)) +
+  geom_line() +
+  facet_wrap(~model) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Ustekinumab trough (ug/mL)", y = "P(biochemical remission)",
+    caption = "Replicates the fitted curves of Figure 3 of Straatmijer 2023."
+  )
+```
+
+The maintainers digitised the three fitted curves of Figure 3. With the slope
+fixed at the log of the printed odds ratio, a least-squares fit of the curve
+pixels gives the intercepts used in the model files; a free two-parameter fit
+of the same pixels returns odds ratios of 1.344, 1.310 and 1.192 against the
+printed 1.35, 1.31 and 1.19, which confirms the axis calibration. The table
+compares the packaged models with curve heights read from the figure.
+
+```{r figure-3-check}
+digitised <- tribble(
+  ~model, ~CTROUGH, ~figure,
+  "w8_biorem_w12", 2.5, 0.125, "w8_biorem_w12", 5, 0.228, "w8_biorem_w12", 10, 0.564, "w8_biorem_w12", 15, 0.850,
+  "w8_biorem_w24", 2.5, 0.125, "w8_biorem_w24", 5, 0.218, "w8_biorem_w24", 10, 0.519, "w8_biorem_w24", 15, 0.807,
+  "w16_biorem_w24", 2.5, 0.233, "w16_biorem_w24", 5, 0.317, "w16_biorem_w24", 10, 0.529, "w16_biorem_w24", 15, 0.731
+)
+fig3 <- digitised |>
+  group_by(model) |>
+  mutate(model_prob = er_solve(first(model), CTROUGH)) |>
+  ungroup()
+fig3 |>
+  dplyr::rename(
+    "Model" = model, "Trough (ug/mL)" = CTROUGH,
+    "Figure 3 (digitised)" = figure, "Packaged model" = model_prob
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(fig3$model_prob - fig3$figure) < 0.02))
+```
+
+## Cohort remission rates and quartiles (Figure 4)
+
+Feeding the simulated troughs into the exposure-response models gives the
+expected remission rate of a cohort with the simulated exposure distribution.
+A logistic fit reproduces the observed event rate exactly on its own data, so
+this checks the intercept and slope jointly, with the caveat that the
+simulated troughs are more dispersed than the paper's empirical-Bayes
+predictions. The quartile rates use the paper's quartile cut points.
+
+```{r cohort-rates}
+t8 <- troughs$Cc[troughs$week == "Week 8"]
+t16 <- troughs$Cc[troughs$week == "Week 16"]
+rates <- tibble(
+  model = names(er_names),
+  observed = c(32 / 124, 29 / 124, 29 / 124),
+  predicted = c(
+    mean(er_solve("w8_biorem_w12", t8)),
+    mean(er_solve("w8_biorem_w24", t8)),
+    mean(er_solve("w16_biorem_w24", t16))
+  )
+)
+rates |>
+  dplyr::rename("Model" = model, "Observed rate" = observed, "Model-predicted rate" = predicted) |>
+  knitr::kable(digits = 3, caption = "Biochemical remission rate: Straatmijer 2023 Results vs packaged models on the simulated troughs.")
+stopifnot(all(abs(rates$predicted - rates$observed) < 0.10))
+
+quart <- tibble(
+  model = rep(c("w8_biorem_w12", "w8_biorem_w24", "w16_biorem_w24"), each = 4),
+  quartile = rep(paste0("Q", 1:4), 3),
+  lo = c(rep(c(0, 2.85, 4.35, 6.35), 2), 0, 1.15, 1.85, 3.05),
+  hi = c(rep(c(2.85, 4.35, 6.35, Inf), 2), 1.15, 1.85, 3.05, Inf),
+  observed = c(0.167, 0.129, 0.194, 0.533, 0.097, 0.103, 0.300, 0.467, 0.125, 0.172, 0.207, 0.467)
+) |>
+  rowwise() |>
+  mutate(predicted = {
+    tt <- if (grepl("^w8", model)) t8 else t16
+    tt <- tt[tt >= lo & tt < hi]
+    if (length(tt)) mean(er_solve(model, tt)) else NA_real_
+  }) |>
+  ungroup()
+quart |>
+  select(model, quartile, observed, predicted) |>
+  dplyr::rename(
+    "Model" = model, "Quartile" = quartile,
+    "Observed (Figure 4)" = observed, "Model-predicted" = predicted
+  ) |>
+  knitr::kable(digits = 3, caption = "Remission rate by trough quartile (Figure 4 cut points).")
+```
+
+The observed quartile rates are not monotone in the lower three quartiles
+(for example 16.7%, 12.9%, 19.4% at week 12) while a logistic curve is. For
+the two week-8 models the top-quartile rate is reproduced (about 50%). The
+week-16 model rises more gently and predicts roughly 30% in the top quartile
+against the observed 46.7%: a single logistic slope (odds ratio 1.19 per
+ug/mL) cannot follow the step between the third and fourth quartiles that
+Figure 4B shows.
+
+# Assumptions and deviations
+
+- **Logistic intercepts digitised.** The paper prints only the odds ratios.
+  The intercepts (-2.73, -2.62, -1.62) were digitised by the maintainers from
+  the fitted curves of Figure 3, with the slope held at the log of the printed
+  odds ratio; the resulting curves match the figure to within 0.01 in
+  probability across 0-15 ug/mL.
+- **Trough used by the exposure-response models.** The paper's predictor is
+  the model-predicted individual concentration at week 8 (just before the
+  week-8 SC dose) or at week 16, not a measured value. Supply the
+  corresponding `Cc` of `Straatmijer_2023_ustekinumab` as `CTROUGH`.
+- **Biochemical-remission definition.** Methods define biochemical remission
+  as CRP <= 5 mg/L **and** faecal calprotectin <= 250 mg/kg; the abstract and
+  figure captions write "and/or". The Discussion explains that a single
+  marker was used when the other was missing, and missing outcomes counted
+  as non-remission.
+- **No random effects or residual error in the exposure-response models.**
+  They are ordinary univariate logistic regressions. A placeholder additive
+  SD of 0.001 on the probability is fixed only because rxode2 needs an
+  observation declaration; it is not a source value.
+- **Ka unit.** Table 2 prints `Ka` without a unit; it is taken as 1/day
+  because CL is printed in L/day. With 1/hour the SC peak would occur within
+  a day, which is inconsistent with the sustained post-SC concentrations of
+  Figure 1.
+- **IIV conversion.** Table 2 reports IIV as CV%; the variances are
+  log(1 + CV^2).
+- **Role of the FDA review.** The Methods say the model was "based on" the
+  registry concentrations and the FDA clinical pharmacology review without
+  saying how the review entered; all Table 2 parameters carry RSEs and
+  bootstrap intervals and are treated as estimated.
+- **Body weight and infusion duration.** Weight was not reported; the
+  cohort draws log-normal weights around 70 kg to assign the dose tiers. The
+  IV infusion duration was not reported; 1 h is used (it has no visible
+  effect at the week-8 landmark).
+- **Week-16 trough.** The typical-value week-16 trough (about 1.5 ug/mL) is
+  below the published median of the individual predictions (1.8 ug/mL). The
+  week-8 trough matches (4.1 vs 4.2 ug/mL). Possible reasons are proactive
+  dose intensification in some patients and the empirical-Bayes summary; the
+  parameters are used as published.
+- No erratum or correction notice was found for this article (EuropePMC,
+  checked 2026-12-09).
