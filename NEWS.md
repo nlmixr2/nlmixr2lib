@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2022 tralokinumab IgG4 Fab-arm exchange with endogenous IgG4 ([doi:10.1002/psp4.12738](https://doi.org/10.1002/psp4.12738)) -- healthy male volunteers after a single IV dose.
+- Add Qu 2022 aditoprim ex vivo PK/PD against *Streptococcus suis* ([doi:10.3390/pharmaceutics14040730](https://doi.org/10.3390/pharmaceutics14040730)) -- alveolar fluid from healthy and *S. suis*-infected pigs.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

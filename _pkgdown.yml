@@ -244,6 +244,10 @@ navbar:
         href: articles/Mi_2024_aditoprim.html
       - text: "Aditoprim pbpkpd (Mi 2024)"
         href: articles/Mi_2024_aditoprim.html
+      - text: "Aditoprim pkpd healthy (Qu 2022)"
+        href: articles/Qu_2022_aditoprim.html
+      - text: "Aditoprim pkpd infected (Qu 2022)"
+        href: articles/Qu_2022_aditoprim.html
       - text: "Adomeglivant adopt (Tan 2025)"
         href: articles/Tan_2025_adomeglivant_hba1c.html
       - text: "Adomeglivant ffh (Tan 2025)"
@@ -15019,6 +15023,7 @@ articles:
   - articles/Qin_2025_ropeginterferon
   - articles/Qin_2026_acid_reducing_agent_ddi
   - articles/Qin_2026_ropeginterferon
+  - articles/Qu_2022_aditoprim
   - articles/Quartino_2016_trastuzumab
   - articles/Quartino_2019_trastuzumab
   - articles/Quinney_2013_midazolam_ketoconazole
