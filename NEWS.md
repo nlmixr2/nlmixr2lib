@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Park 2021 acute ischemic stroke disability on the modified Rankin Scale ([doi:10.1111/cts.13056](https://doi.org/10.1111/cts.13056)) -- Korean adults 1-24 months after acute ischemic stroke.
+- Add Overgaard 2021 oral semaglutide ([doi:10.1007/s40262-021-01025-x](https://doi.org/10.1007/s40262-021-01025-x)) -- healthy adults and adults with renal or hepatic impairment in clinical pharmacology trials.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

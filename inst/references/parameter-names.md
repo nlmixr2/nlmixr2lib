@@ -1094,6 +1094,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Leung_2023_tenofovir.R` (0.0589 1/h), `Leung_2023_emtricitabine.R` (1 1/h, fixed).
 - **Notes:** Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258). Distinct from `lka_duodenum` / `lka_small_intestine`, which absorb out of a luminal segment into the circulation; here the destination is the rectal mucosa, not plasma.
 
+### lka_postdosefast_inf (**canonical log-transformed absorption rate constant approached at long post-dose fasting**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the asymptote (1 / time) that the oral absorption rate constant approaches as the post-dose fasting time `DUR_POSTDOSE_FAST` grows, in `ka = ((ka - ka_postdosefast_inf) * exp(-e_postdosefast_ka * (DUR_POSTDOSE_FAST - Tref)) + ka_postdosefast_inf) * exp(etalka)`, where the ordinary `lka` is the value at the reference fasting time `Tref`. The bare form `ka_postdosefast_inf` is used inside `model()`. The companion rate `e_postdosefast_ka` (1 / min) follows the `e_<covariate>_<parameter>` covariate-effect family.
+- **Source aliases:**
+  - `theta_ka,long.fast` -- Overgaard 2021 Eq. 1; ESM Table 1 row "Absorption rate at long-term fasting" (1.35 1/h).
+- **Example models:** `Overgaard_2021_semaglutide.R` (founding example; ka 2.09 1/h at 30 min falling towards 1.35 1/h).
+- **Notes:** Ratified by the maintainers 2026-12-07 with the Overgaard 2021 extraction (PMC8505367). The `postdosefast` token ties the name to the `DUR_POSTDOSE_FAST` covariate, and `_inf` marks the long-time asymptote as in `cl_exp_inf` / `fdepot_exp_inf`. Distinct from the `_exp_` family, whose asymptote is in time since the first dose rather than in a per-dose covariate.
+
 ### lkf (**canonical log-transformed faecal excretion rate constant**)
 - **Type:** log-transformed-pk
 - **Role:** First-order rate constant for excretion of drug from the terminal luminal compartment into faeces (1 / time). Drains `a_large_intestine` into the `a_feces` sink.
