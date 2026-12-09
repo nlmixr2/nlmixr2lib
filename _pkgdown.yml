@@ -10958,6 +10958,10 @@ navbar:
         href: articles/Sheiner_1979_tubocurarine.html
       - text: "Tucatinib (Zhang 2024)"
         href: articles/Zhang_2024_tucatinib.html
+      - text: "Tulathromycin aucmic (Wang 2024)"
+        href: articles/Wang_2024_tulathromycin.html
+      - text: "Tulathromycin cmaxmic (Wang 2024)"
+        href: articles/Wang_2024_tulathromycin.html
       - text: "Tulathromycin pkpd 10mgkg (Zhao 2018)"
         href: articles/Zhao_2018_tulathromycin.html
       - text: "Tulathromycin pkpd 1mgkg (Zhao 2018)"
@@ -15282,6 +15286,7 @@ articles:
   - articles/Wang_2024_saxagliptin_dpp4_rat
   - articles/Wang_2024_sugemalimab
   - articles/Wang_2024_tacrolimus
+  - articles/Wang_2024_tulathromycin
   - articles/Wang_2024_valproic_acid
   - articles/Wang_2024_voriconazole
   - articles/Wang_2025_aripiprazole_bipolar

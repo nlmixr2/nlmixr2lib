@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Machacek 2024 Huntington's disease brain volume and CSF NfL disease progression ([doi:10.3389/fnins.2024.1420198](https://doi.org/10.3389/fnins.2024.1420198)) -- healthy adults and premanifest and manifest Huntington's disease (HD-CSF study).
+- Add Wang 2024 tulathromycin in vitro PK/PD ([doi:10.3389/fvets.2024.1407907](https://doi.org/10.3389/fvets.2024.1407907)) -- *Actinobacillus pleuropneumoniae* in a peristaltic pump model of the pig-lung half-life.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
