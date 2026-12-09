@@ -8988,8 +8988,8 @@ navbar:
         href: articles/Patel_2025_radamts13_exposure_response.html
       - text: "Radamts13 rtte thrombocytopenia (Patel 2025)"
         href: articles/Patel_2025_radamts13_exposure_response.html
-      - text: "Radiation radiosensitizer mouse (Baaz 2023)"
-        href: articles/Baaz_2023_radiation_radiosensitizer_mouse.html
+      - text: "Radiation dipg mouse (Husband 2021)"
+        href: articles/Husband_2021_radiation_dipg_mouse.html
       - text: "Radiation radiosensitizer mouse (Cardilin 2018)"
         href: articles/Cardilin_2018_radiation_radiosensitizer_mouse.html
       - text: "Radiation radiosensitizer mouse (Cardilin 2019)"
@@ -13485,6 +13485,7 @@ articles:
   - articles/Huo_2025_lamotrigine
   - articles/Huppe_2023_fosfomycin
   - articles/Hurtado_2014_levofloxacin_rat
+  - articles/Husband_2021_radiation_dipg_mouse
   - articles/Hussein_1997_lamotrigine
   - articles/Hussein_2005_levocetirizine
   - articles/Huth_2019_siponimod

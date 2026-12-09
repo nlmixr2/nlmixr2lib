@@ -2,7 +2,351 @@
 
 # development version
 
-- Add Chan 2021 ceftaroline fosamil and ceftaroline ([doi:10.1002/psp4.12608](https://doi.org/10.1002/psp4.12608)) -- children from birth to under 18 years pooled with healthy, renally impaired and infected adults (pediatric high-dose cSSTI regimens).
+- Add Husband 2021 whole-brain radiation therapy tumour-bioluminescence and survival model ([doi:10.1002/psp4.12627](https://doi.org/10.1002/psp4.12627)) -- mice bearing orthotopic diffuse intrinsic pontine glioma xenografts (registers the covariates `TUM_BIOLUMINESCENCE` and `CELLLINE_SJDIPGX7`).
+
+- Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
+
+- Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
+
+- Add Valkenburg 2020 morphine and oversedation ([doi:10.1002/jcph.1620](https://doi.org/10.1002/jcph.1620)) -- children aged 3-36 months after cardiac surgery.
+
+- Add Valkenburg 2016 morphine, M3G and M6G ([doi:10.1097/PCC.0000000000000904](https://doi.org/10.1097/PCC.0000000000000904)) -- children aged 3-36 months after cardiac surgery, with and without Down syndrome.
+
+- Add Smart 2020 emactuzumab population PK and CD163+ / CSF1R+ skin-macrophage exposure-response models ([doi:10.1002/cpt.1964](https://doi.org/10.1002/cpt.1964)) -- adults with advanced solid tumors or diffuse-type tenosynovial giant cell tumor.
+
+- Add Chan 2023 amodiaquine and desethylamodiaquine PK with 12 linear concentration-effect models of pulse rate, blood pressure and QTc/QRS/PR intervals ([doi:10.1111/bcp.15569](https://doi.org/10.1111/bcp.15569)) -- Kenyan adults with uncomplicated falciparum malaria (registers the covariates `BODYTEMP_CFB` / `RR_CFB` and the outputs `qrs`, `pr`, `sbp_postural_dropcfb`, `dbp_postural_dropcfb`).
+
+- Add Bienert 2020 propofol and fentanyl with cardiac-output-driven clearance and BIS ([doi:10.1007/s10928-020-09712-1](https://doi.org/10.1007/s10928-020-09712-1)) -- ASA III adults under total intravenous anesthesia for abdominal aortic surgery.
+
+- Add Lyauk 2021 degarelix bounded-integer, ordered-categorical and continuous models of the IPSS, IPSS quality-of-life and BPH impact index scales ([doi:10.1208/s12248-021-00568-y](https://doi.org/10.1208/s12248-021-00568-y)) -- men with moderate-to-severe lower urinary tract symptoms secondary to benign prostatic hyperplasia.
+
+- Add Busse 2021 levofloxacin plasma and microdialysis models, integral-CA, midpoint-CA and plasma-only ([doi:10.1007/s11095-021-02994-1](https://doi.org/10.1007/s11095-021-02994-1)) -- adult patients and healthy volunteers with plasma and adipose / muscle interstitial-fluid sampling.
+
+- Add Kasai 2021 zoledronic acid fracture risk, TRACP-5b- and BMD-driven Weibull hazard models ([doi:10.1002/jcph.1774](https://doi.org/10.1002/jcph.1774)) -- Japanese adults with primary osteoporosis (ratifies the new `VERTEBRAL_FRACTURE_COUNT_BL` covariate canonical).
+
+- Add Krishnan 2021 docetaxel individual-lesion tumor growth inhibition, new-lesion/dropout and overall-survival models ([doi:10.1002/psp4.12629](https://doi.org/10.1002/psp4.12629)) -- patients with HER2-negative metastatic breast cancer (AVADO docetaxel arm).
+
+- Add Temmerman 2021 enrofloxacin drinking-behaviour PK ([doi:10.3390/antibiotics10050604](https://doi.org/10.3390/antibiotics10050604)) -- healthy broiler chickens dosed IV, by oral gavage or via medicated drinking water (registers the covariates `DOSE_ENROFLOXACIN_MGKG` and `FORM_ENROFLOXACIN_WATER`).
+
+- Add Llanos-Paez 2021 danirixin EXACT item response Markov model ([doi:10.1208/s12248-021-00600-1](https://doi.org/10.1208/s12248-021-00600-1)) -- adults with mild-to-moderate COPD in a 52-week placebo-controlled phase II trial (registers `TRT_DANIRIXIN`).
+
+- Add McKenna 2017 doxorubicin in vitro PK and treatment-response models ([doi:10.1038/s41598-017-05902-z](https://doi.org/10.1038/s41598-017-05902-z)) -- four triple-negative breast cancer cell lines (SUM-149PT, MDA-MB-231, MDA-MB-453, MDA-MB-468). Registers the `CONC_DNA_BOUND_MAX_DOXORUBICIN_NM` covariate.
+
+- Add Duwal 2019 efavirenz HIV-prophylaxis QSP ([doi:10.3389/fphar.2019.00199](https://doi.org/10.3389/fphar.2019.00199)) -- treatment-naive adults with HIV-1 (ENCORE1 PK), applied to pre-exposure prophylaxis against wild-type and resistant HIV-1.
+
+- Add Watson 2019 fexinidazole sulfone (M2) PK with AUlogC exposure-response curves for haematological and liver toxicity ([doi:10.1128/AAC.02515-18](https://doi.org/10.1128/AAC.02515-18)) -- healthy volunteers, g-HAT sleeping-sickness patients and chronic Chagas disease patients.
+
+- Add Cardilin 2019 radiation + radiosensitizer long-term tumor model ([doi:10.1007/s00280-019-03829-y](https://doi.org/10.1007/s00280-019-03829-y)) -- mice with FaDu head-and-neck xenografts. Registers the new compartment canonical `rad_dose_cum` (accumulated effective radiation dose).
+
+- Add Kim 2019 tacrolimus with mycophenolate mofetil interaction ([doi:10.1038/s41598-019-47876-0](https://doi.org/10.1038/s41598-019-47876-0)) -- stable Korean kidney transplant recipients.
+
+- Add Netterberg 2019 atezolizumab PK / IL-18 / ITAC / tumor size ([doi:10.1002/cpt.1198](https://doi.org/10.1002/cpt.1198)) -- adults with relapsed or refractory non-small cell lung cancer.
+
+- Add Liu 2019b deuterium oxide dose-to-the-mother refit ([doi:10.1002/psp4.12428](https://doi.org/10.1002/psp4.12428)) -- mother-infant pairs from nine countries (Indonesia, South Africa, Thailand, Kenya, Sri Lanka, India, Guatemala, Ghana, Chile).
+
+- Add Bilous 2019 NSCLC brain-metastasis dynamics ([doi:10.1038/s41598-019-49407-3](https://doi.org/10.1038/s41598-019-49407-3)) -- non-small cell lung cancer: population probability of brain metastasis by histology and two patient-level dormancy fits.
+
+- Add Minocha 2019 placebo heart rate, QTcF, systolic and diastolic blood pressure circadian models ([doi:10.1111/cts.12640](https://doi.org/10.1111/cts.12640)) -- healthy volunteers receiving placebo in phase I trials.
+
+- Add Baverel 2019 tremelimumab ([doi:10.1111/cts.12633](https://doi.org/10.1111/cts.12633)) -- adults with unresectable malignant mesothelioma (DETERMINE trial).
+
+- Add Grevel 2019 sorafenib ([doi:10.1111/cts.12634](https://doi.org/10.1111/cts.12634)) -- pooled healthy volunteers and patients with hepatocellular, renal cell and differentiated thyroid carcinoma (DECISION).
+
+- Add Zhang 2019 doxycycline PK/PD ([doi:10.3389/fphar.2019.01088](https://doi.org/10.3389/fphar.2019.01088)) -- in vitro *Mycoplasma hyopneumoniae* ATCC25934 (static time-kill and dynamic porcine-PK apparatus).
+
+- Add Smit 2019 gentamicin ([doi:10.1007/s40262-019-00762-4](https://doi.org/10.1007/s40262-019-00762-4)) -- morbidly obese adults undergoing bariatric surgery and non-obese healthy volunteers with normal renal function.
+
+- Add Radulescu 2019 lead ([doi:10.1038/s41598-019-50654-7](https://doi.org/10.1038/s41598-019-50654-7)) -- phenomenological QSP model of lead-calcium competitive toxicokinetics and neurotoxicity in humans.
+
+- Add van Groen 2019 [14C]midazolam IV microdose ([doi:10.1111/bcp.14047](https://doi.org/10.1111/bcp.14047)) -- critically ill infants aged 0-1 year.
+
+- Add Largajolli 2019 COPD exacerbation two-state semi-Markov model ([doi:10.1007/s10928-019-09643-6](https://doi.org/10.1007/s10928-019-09643-6)) -- adults with COPD given salmeterol or placebo for 52 weeks.
+
+- Add Masroor 2019 glucagon challenge test QSP model, before and after the glucagon-receptor antisense ISIS 325568 ([doi:10.1007/s10928-019-09655-2](https://doi.org/10.1007/s10928-019-09655-2)) -- healthy volunteers.
+
+- Add Solms 2019 rivaroxaban PK and prothrombin time ([doi:10.1002/psp4.12444](https://doi.org/10.1002/psp4.12444)) -- adults on rivaroxaban for VTE prevention, VTE treatment or atrial fibrillation.
+
+- Add Fornari 2019 carboplatin haematopoiesis QSP ([doi:10.1002/psp4.12459](https://doi.org/10.1002/psp4.12459)) -- male rats given single or repeated IV carboplatin, with the authors' translation to adult cancer patients.
+
+- Add Chauzy 2019 aztreonam-avibactam ([doi:10.1002/psp4.12452](https://doi.org/10.1002/psp4.12452)) -- in vitro static time-kill against four MDR metallo-beta-lactamase-producing Enterobacteriaceae.
+
+- Add Motoki 2019 dotinurad PK and serum-urate PD ([doi:10.1002/prp2.533](https://doi.org/10.1002/prp2.533)) -- healthy Japanese men.
+
+- Add Gastine 2019 micafungin ([doi:10.1038/s41598-019-53093-6](https://doi.org/10.1038/s41598-019-53093-6)) -- critically ill adult ICU patients, most with sepsis and many on renal replacement therapy.
+
+- Add Singh 2020 anti-BCMA CAR-T (bb2121, idecabtagene vicleucel) multiscale PBPK-PD ([doi:10.1080/19420862.2019.1688616](https://doi.org/10.1080/19420862.2019.1688616)) -- RPMI-8226 xenograft mice.
+
+- Add Abrantes 2020 octocog alfa (BAY 81-8973) PK and bleeding repeated time-to-categorical-event models ([doi:10.3324/haematol.2019.217133](https://doi.org/10.3324/haematol.2019.217133)), the Bayesian prior of Abrantes 2019 ([doi:10.1002/psp4.12464](https://doi.org/10.1002/psp4.12464)) -- children, adolescents and adults with severe hemophilia A on prophylaxis (all bleeds; joint spontaneous bleeds in patients aged 12 years or older).
+
+- Add Tiwari 2020 domagrozumab QSS, MM-BK, MM-IDR2 and MM-IDR3 PK/PD models ([doi:10.1111/cts.12693](https://doi.org/10.1111/cts.12693)) -- healthy adults (free drug and total myostatin).
+
+- Add Suzuki 2020 tofacitinib dose-response: ACR20/50/70 at Week 12 ([doi:10.1002/jcph.1514](https://doi.org/10.1002/jcph.1514)) -- Japanese and Western adults with rheumatoid arthritis.
+
+- Add Yoshida 2020 crenezumab PK/PD (TMDD on plasma amyloid-beta 1-40 and 1-42) ([doi:10.1186/s13195-020-0580-2](https://doi.org/10.1186/s13195-020-0580-2)) -- adults with mild-to-moderate Alzheimer's disease.
+
+- Add Ahn 2020 PF-06648671 PK/PD ([doi:10.1002/cpt.1570](https://doi.org/10.1002/cpt.1570)) -- healthy young and elderly adults (CSF amyloid-beta 42/40/38/37).
+
+- Add Oggianu 2020 atomoxetine ([doi:10.1002/psp4.12480](https://doi.org/10.1002/psp4.12480)) -- healthy adult CYP2D6 extensive and poor metabolizers (one-compartment reduction of the Simcyp minimal-PBPK model).
+
+- Add Lee 2020 leuprolide microsphere IVIVC ([doi:10.3390/pharmaceutics12010036](https://doi.org/10.3390/pharmaceutics12010036)) -- normal male Wistar rats given Lucrin depot or electrosprayed PLGA microspheres subcutaneously.
+
+- Add Mohamed 2020 upadacitinib popPK and exposure-response ([doi:10.1002/cpt.1668](https://doi.org/10.1002/cpt.1668)) -- healthy adults and adults with rheumatoid arthritis or Crohn's disease (popPK, with the extended-release formulation), and Crohn's disease patients in the CELEST induction study (clinical and endoscopic end points).
+
+- Add Ji 2020 benapenem ([doi:10.1128/aac.01751-19](https://doi.org/10.1128/aac.01751-19)) -- healthy Chinese adults and neutropenic thigh-infected mice, with unbound concentration from saturable plasma protein binding.
+
+- Add Guk 2017 body weight versus postmenstrual age ([doi:10.12793/tcp.2017.25.2.101](https://doi.org/10.12793/tcp.2017.25.2.101)) -- Korean children under 12 years.
+
+- Add Xu 2020 JNJ-54175446 PK/IL-1beta and brain P2X7 receptor occupancy ([doi:10.1111/cts.12711](https://doi.org/10.1111/cts.12711)) -- healthy adults, with the rhesus monkey occupancy model translated to human.
+
+- Add Hassan 2020 meropenem ([doi:10.1111/cts.12710](https://doi.org/10.1111/cts.12710)) -- infants and children from birth to 17 years (pooled neonatal and simulated paediatric data).
+
+- Add Lombard 2020 NSCLC lesion-size Stein TGI models, hospital and central reads ([doi:10.1007/s00280-020-04049-5](https://doi.org/10.1007/s00280-020-04049-5)) -- adults with stage IIIA-IV NSCLC on cisplatin with or without gemcitabine.
+
+- Add Lazarou 2020 pembrolizumab minimal cancer immunity cycle QSP model ([doi:10.1002/cpt.1786](https://doi.org/10.1002/cpt.1786)) -- adults with non-small cell lung carcinoma (KEYNOTE-001 calibration, 489-patient virtual trial).
+
+- Add Rabie 2020 abacavir ([doi:10.1128/AAC.01923-19](https://doi.org/10.1128/AAC.01923-19)) -- South African children (3-15 kg) with HIV and tuberculosis on rifampin and superboosted lopinavir/ritonavir.
+
+- Add Carter 2020 pitavastatin-eltrombopag hepatic-uptake DDI, in vitro micro-rate-constant model and semimechanistic PBPK ([doi:10.1002/psp4.12505](https://doi.org/10.1002/psp4.12505)) -- suspended human hepatocytes and simulated healthy adults.
+
+- Add Traynard 2020 remifentanil ([doi:10.1002/psp4.12500](https://doi.org/10.1002/psp4.12500)) -- healthy adults (MonolixSuite tutorial fit to the Minto 1997 data).
+
+- Add Abbas 2020 sertraline and N-desmethylsertraline concentration-QTc ([doi:10.1002/cpdd.749](https://doi.org/10.1002/cpdd.749)) -- healthy adults in a supratherapeutic (400 mg/day) thorough-QT study.
+
+- Add Mulubwa 2020 vancomycin ([doi:10.1007/s40268-020-00302-7](https://doi.org/10.1007/s40268-020-00302-7)) -- preterm neonates in neonatal intensive care.
+
+- Add Keutzer 2020 rifampicin without inter-occasion variability ([doi:10.3389/fphar.2020.00794](https://doi.org/10.3389/fphar.2020.00794)) -- adults with drug-susceptible pulmonary tuberculosis on high-dose rifampicin (HIGHRIF1).
+
+- Add Birhanu 2020 marbofloxacin alone and with methyl gallate ([doi:10.1371/journal.pone.0234211](https://doi.org/10.1371/journal.pone.0234211)) -- healthy male Sprague-Dawley rats, with the ex vivo effect against Salmonella Typhimurium.
+
+- Add Wang 2020 sirolimus ([doi:10.3389/fphar.2020.00890](https://doi.org/10.3389/fphar.2020.00890)) -- Chinese children with tuberous sclerosis complex.
+
+- Add Scotcher 2020 creatinine renal-disposition PBPK models with 11 renal-transporter inhibitors, uptake-OCT2 and bidirectional-OCT2 ([doi:10.1002/psp4.12509](https://doi.org/10.1002/psp4.12509)) -- healthy adults.
+
+- Add Shukla 2020 busulfan ([doi:10.3389/fphar.2020.00888](https://doi.org/10.3389/fphar.2020.00888)) -- infants, children and young adults undergoing hematopoietic cell transplantation (registers `CONMED_CLOFARABINE`).
+
+- Add Lagishetty 2020 temsavir concentration-QTc ([doi:10.1111/cts.12763](https://doi.org/10.1111/cts.12763)) -- healthy adults in the fostemsavir thorough-QT study.
+
+- Add Langenhorst 2020 busulfan, semi-mechanistic glutathione-depletion and empirical models ([doi:10.1111/bcp.14256](https://doi.org/10.1111/bcp.14256)) -- children and adults conditioned for allogeneic hematopoietic cell transplantation.
+
+- Add Kovalenko 2020 sarilumab and tocilizumab ANC margination-tolerance model ([doi:10.1002/psp4.12534](https://doi.org/10.1002/psp4.12534)) -- adults with rheumatoid arthritis.
+
+- Add Eloy 2020 levofloxacin ([doi:10.3390/antibiotics9070401](https://doi.org/10.3390/antibiotics9070401)) -- adults with bone and joint infections.
+
+- Add Courlet 2020 atorvastatin and o-OH-atorvastatin ([doi:10.1007/s40262-020-00876-0](https://doi.org/10.1007/s40262-020-00876-0)) -- aging people living with HIV on antiretroviral therapy.
+
+- Add Borsuk-De Moor 2020 caspofungin with occasion-specific clearance and central volume ([doi:10.1128/AAC.00345-20](https://doi.org/10.1128/AAC.00345-20)) -- critically ill adults in the ICU, many on ECMO or CRRT.
+
+- Add Schmulenson 2020 capecitabine patient-reported hand-foot syndrome minimal continuous-time Markov model ([doi:10.1007/s00280-020-04128-7](https://doi.org/10.1007/s00280-020-04128-7)) -- adults with colorectal, breast or other cancers on capecitabine (registers `DOSE_CAPECITABINE_MGD`).
+
+- Add Yoneyama 2020 luvadaxistat (TAK-831) PK / DAAO occupancy / cerebellar D-serine ([doi:10.1007/s11095-020-02893-x](https://doi.org/10.1007/s11095-020-02893-x)) -- male C57BL/6J mice, with the paper's human-translated projection.
+
+- Add Chen 2020 sodium oxybate ([doi:10.1111/cts.12780](https://doi.org/10.1111/cts.12780)) -- children and adolescents with narcolepsy with cataplexy, pooled with healthy adults and adults with narcolepsy.
+
+- Add Cai 2020 BMS-986184 (anti-IP-10) two-target QSS TMDD model ([doi:10.1002/cpdd.784](https://doi.org/10.1002/cpdd.784)) -- healthy adults.
+
+- Add Fornari 2020 AZD5153 rat thrombocytopenia, as stability-constrained and unconstrained Friberg-model fits ([doi:10.1002/psp4.12514](https://doi.org/10.1002/psp4.12514)) -- female Han Wistar rats (BRD4-inhibitor-induced platelet suppression).
+
+- Add Kuchimanchi 2020 cinpanemab serum and CSF ([doi:10.1002/psp4.12538](https://doi.org/10.1002/psp4.12538)) -- healthy adult volunteers (phase I single ascending dose).
+
+- Add Betts 2020 PF-06804103 and trastuzumab emtansine translational PK/PD ([doi:10.1007/s10928-020-09702-3](https://doi.org/10.1007/s10928-020-09702-3)) -- mouse and cynomolgus monkey PK, mouse HER2 xenograft tumor growth inhibition, and shed-HER2 TMDD in patients with HER2-positive cancer.
+
+- Add Abdelwahab 2020 clofazimine ([doi:10.1093/jac/dkaa310](https://doi.org/10.1093/jac/dkaa310)) -- South African adults with drug-susceptible and drug-resistant pulmonary tuberculosis.
+
+- Add Liao 2020 adalimumab with drug / anti-drug antibody interplay ([doi:10.1111/bcp.14312](https://doi.org/10.1111/bcp.14312)) -- healthy adults after a single 40 mg SC dose of Humira.
+
+- Add Soto 2020 abrocitinib platelet kinetic-pharmacodynamic model ([doi:10.1002/psp4.12548](https://doi.org/10.1002/psp4.12548)) -- adults with moderate-to-severe atopic dermatitis (phase IIb dose-ranging study).
+
+- Add Kassam 2020 collagen-targeted peptide amphiphile nanofiber ([doi:10.1002/prp2.672](https://doi.org/10.1002/prp2.672)) -- healthy male Sprague-Dawley rats (single IV dose).
+
+- Add Silva 2020 levetiracetam ([doi:10.3390/pharmaceutics12100943](https://doi.org/10.3390/pharmaceutics12100943)) -- Portuguese adults with refractory epilepsy (typical-value model from individual fits).
+
+- Add Miyazaki 2020 human insulin PK and hypoglycaemic-effect models (typical, IR, GT and IR-GT) ([doi:10.1038/s41598-020-76007-3](https://doi.org/10.1038/s41598-020-76007-3)) -- fasted male Wistar rats given intravenous bolus, pulsatile and infused insulin.
+
+- Add Al-Zu'bi 2020 doxorubicin implant after thermal ablation ([doi:10.1038/s41598-020-76123-0](https://doi.org/10.1038/s41598-020-76123-0)) -- in silico generic solid tumour (radial method-of-lines PK/PD model).
+
+- Add Yao 2021 chloroquine ([doi:10.1007/s00228-020-03032-6](https://doi.org/10.1007/s00228-020-03032-6)) -- adults hospitalised with COVID-19, fitted together with published mean plasma profiles (population model-based meta-analysis).
+
+- Add Takita 2020 NEWE-PD enterocyte-turnover QSP model ([doi:10.1002/psp4.12557](https://doi.org/10.1002/psp4.12557)) -- theoretical simulation of a hypothetical oral enterocyte-targeting drug in populations defined by enterocyte lifespan; with `Takita_2020_enterocyteTurnover_qsp_events()` to build the enterocyte-replacement event records.
+
+- Add Tannenbaum 2020 solifenacin, three models (LION, MONKEY, MARMOSET trials) ([doi:10.1002/prp2.684](https://doi.org/10.1002/prp2.684)) -- children and adolescents with overactive bladder or neurogenic detrusor overactivity.
+
+- Add Scholze 2020 linuron gestational PBK model with its DPMU and DPU metabolites ([doi:10.1289/EHP6774](https://doi.org/10.1289/EHP6774)) -- pregnant rats; QIVIVE of anti-androgenic pesticides (fetal and maternal exposure).
+
+- Add Jun 2020 phenytoin, unbound PK with four protein-binding models (linear, Winter-Tozer, single-site, multiple-site) ([doi:10.1007/s40268-020-00323-2](https://doi.org/10.1007/s40268-020-00323-2)) -- hospitalised adults.
+
+- Add Ngo 2020 rivaroxaban with carbamazepine and phenytoin ([doi:10.3390/pharmaceutics12111040](https://doi.org/10.3390/pharmaceutics12111040)) -- male Wistar rats. The Ngo 2023 rivaroxaban rat model and article now note that Ngo 2023 reprints this fit's bootstrap medians, not its estimates.
+
+- Add Takeda 2020 erlotinib ([doi:10.1111/cts.12796](https://doi.org/10.1111/cts.12796)) -- Japanese adults with EGFR-mutant non-small cell lung cancer.
+
+- Add Wang 2020 lanadelumab PK, cHMWK PK/PD and exposure-response models ([doi:10.1111/cts.12806](https://doi.org/10.1111/cts.12806)) -- healthy adults and adolescents and adults with hereditary angioedema.
+
+- Add Dai 2021 prototype SARS-CoV-2 immune-response QSP model ([doi:10.1002/psp4.12574](https://doi.org/10.1002/psp4.12574)) -- nominal adult with SARS-CoV-2 infection (no drug; qualitative unit tests).
+
+- Add Tran 2020 acetaminophen with Galgeuntang (ephedrine-dose interaction) ([doi:10.3390/pharmaceutics12121182](https://doi.org/10.3390/pharmaceutics12121182)) -- healthy Korean men (registers the `DOSE_EPHEDRINE_MG` covariate).
+
+- Add Seurat 2020 cetuximab + hypothetical drug M tumor growth inhibition ([doi:10.1002/psp4.12564](https://doi.org/10.1002/psp4.12564)) -- virtual adults with refractory metastatic colorectal cancer in a simulated phase I combination trial (methodology reference; registers `DOSE_CETUXIMAB_MGM2` and `DOSE_DRUGM_MG`).
+
+- Add Gupta 2020 brigatinib exposure-response models: intracranial PFS, PFS and OS, ORR, intracranial ORR, grade >= 2 rash and amylase increase, and concentration-QTcF / PR / heart rate ([doi:10.1002/psp4.12569](https://doi.org/10.1002/psp4.12569)) -- adults with ALK-positive NSCLC from the phase I/II trial and ALTA (registers `CP_BRIGATINIB_NGML` and the `prcfb` output).
+
+- Add Nyman 2020 dexamethasone sustained anti-inflammatory response QSP, lung-slice fit and treatment-scheme projection ([doi:10.1002/psp4.12568](https://doi.org/10.1002/psp4.12568)) -- LPS-stimulated rat precision-cut lung slices (ex vivo) and hypothetical patients.
+
+- Add Santiago 2020 sublingual buprenorphine with norbuprenorphine and the two glucuronides ([doi:10.3390/pharmaceutics12121226](https://doi.org/10.3390/pharmaceutics12121226)) -- adults in Puerto Rico on stable buprenorphine/naloxone maintenance for opioid use disorder (registers the `bupg` and `norbupg` metabolite suffixes).
+
+- Add Li 2020 HY-021068 ([doi:10.3389/fphar.2020.588286](https://doi.org/10.3389/fphar.2020.588286)) -- healthy beagle dogs (oral PK with Michaelis-Menten elimination and irreversible thromboxane-synthetase inactivation driving platelet aggregation).
+
+- Add Kanodia 2021 ampreloxetine with brain norepinephrine-transporter occupancy ([doi:10.1007/s40262-020-00918-7](https://doi.org/10.1007/s40262-020-00918-7)) -- healthy adults and adults with ADHD or fibromyalgia.
+
+- Add van Groen 2021 midazolam oral [14C]microtracer and IV midazolam ([doi:10.1002/cpt.1890](https://doi.org/10.1002/cpt.1890)) -- stable critically ill children aged 0-6 years.
+
+- Add Salem 2021 glomerular filtration rate ontogeny from inulin clearance ([doi:10.1002/jcph.1725](https://doi.org/10.1002/jcph.1725)) -- preterm and term neonates, infants, children and young adults from birth to 25 years.
+
+- Add Chen 2020 mycophenolic acid exposure-response models for SLEDAI and active lupus ([doi:10.3389/fphar.2020.605060](https://doi.org/10.3389/fphar.2020.605060)) -- children with systemic lupus erythematosus on mycophenolate mofetil.
+
+- Add Eser 2021 infliximab PK and anti-drug-antibody formation models ([doi:10.1002/jcph.1732](https://doi.org/10.1002/jcph.1732)) -- adults with rheumatoid arthritis or ankylosing spondylitis (PLANETRA / PLANETAS, infliximab or CT-P13).
+
+- Add Hill-McManus 2021 febuxostat versus allopurinol trial-simulation PKPD model ([doi:10.1002/psp4.12579](https://doi.org/10.1002/psp4.12579)) -- simulated phase III cohorts of adults with gout and hyperuricaemia.
+
+- Add Cheng 2021 paclitaxel as solution, PLGA nanoparticles and nano-engineered mesenchymal stem cells, three layered PK models and the tumor-growth PK-PD model ([doi:10.3390/pharmaceutics13010092](https://doi.org/10.3390/pharmaceutics13010092)) -- SCID beige mice with orthotopic A549 lung tumors.
+
+- Add Hughes 2021 vancomycin one- and two-compartment continuous-learning models, each fitted to 350-, 200-, 100- and five 50-patient training sets ([doi:10.1002/cpt.2088](https://doi.org/10.1002/cpt.2088)) -- children and young adults (51 days to 21 years) in paediatric intensive care.
+
+- Add Zwart 2021 everolimus Models 1-3 ([doi:10.1007/s40262-020-00925-8](https://doi.org/10.1007/s40262-020-00925-8)) -- adult renal transplant and oncology patients (model development) and adult renal transplant recipients (external validation).
+
+- Add Powderly 2021 budigalimab ([doi:10.1111/cts.12855](https://doi.org/10.1111/cts.12855)) -- adults with previously treated advanced solid tumors (phase I dose escalation).
+
+- Add Chang 2021 natalizumab alpha-4 integrin saturation vs Gd+ lesion and relapse models ([doi:10.1002/jcph.1737](https://doi.org/10.1002/jcph.1737)) -- adults with relapsing-remitting multiple sclerosis stable on every-4-week natalizumab.
+
+- Add Briggs 2021 ozanimod, CC112273 and CC1084037 concentration-QTc Emax models ([doi:10.1002/psp4.12580](https://doi.org/10.1002/psp4.12580)) -- healthy adults on a 30-day ozanimod titration or placebo (registers `CP_OZANIMOD_PM`, `CP_OZANIMOD_CC112273_PM` and `CP_OZANIMOD_CC1084037_PM`).
+
+- Add Jo 2021 UGT1A9 ontogeny (Simcyp default and literature-based profiles used for paediatric dapagliflozin dose selection; [doi:10.1002/psp4.12577](https://doi.org/10.1002/psp4.12577)) -- virtual children from 1 month to 18 years.
+
+- Add Hanafin 2021 remdesivir, GS-441524 and lung nucleoside phosphates ([doi:10.1002/psp4.12584](https://doi.org/10.1002/psp4.12584)) -- Ces1c knockout mice, an allometric projection to a 70 kg adult, and healthy adults (fit to digitized single-ascending-dose data).
+
+- Add Takita 2021 coproporphyrin I minimal PBPK models, synthesis in blood and in liver ([doi:10.1002/psp4.12582](https://doi.org/10.1002/psp4.12582)) -- healthy White and Asian-Indian adults with SLCO1B1 c.521T>C genotypes, with and without rifampicin.
+
+- Add Abramavicius 2021 vancomycin ([doi:10.3390/antibiotics10020158](https://doi.org/10.3390/antibiotics10020158)) -- hospitalised adults with acute kidney injury.
+
+- Add Kushwah 2021 rivaroxaban Xarelto IR tablet convolution IVIVC ([doi:10.3390/pharmaceutics13020283](https://doi.org/10.3390/pharmaceutics13020283)) -- healthy subjects (published mean profiles), fasted state.
+
+- Add Sime 2020 unbound ceftolozane and unbound tazobactam in plasma and CSF ([doi:10.1128/AAC.01698-20](https://doi.org/10.1128/AAC.01698-20)) -- critically ill adults with an external ventricular drain.
+
+- Add Courlet 2021 rosuvastatin and non-HDL-cholesterol PK/PD ([doi:10.1007/s40262-020-00946-3](https://doi.org/10.1007/s40262-020-00946-3)) -- adults living with HIV on antiretroviral therapy.
+
+- Add Ibarra 2021 enterohepatic and enterogastric reabsorption models ([doi:10.1038/s41598-021-85174-w](https://doi.org/10.1038/s41598-021-85174-w)) -- methodology reference: three hypothetical drug types per mechanism, no study population.
+
+- Add Spinosa 2021 anti-NKG2A semimechanistic PK / receptor-occupancy QSP models for monalizumab and the next-generation KSQ mAb ([doi:10.1002/psp4.12592](https://doi.org/10.1002/psp4.12592)) -- adults with rheumatoid arthritis, gynecological cancer and SCCHN (monalizumab calibration) and projected patients with solid tumors.
+
+- Add Hof 2021 glibenclamide transit-compartment and time-lag fits plus the paper's hypothetical-drug equi-dosing model ([doi:10.1007/s10928-020-09719-8](https://doi.org/10.1007/s10928-020-09719-8)) -- two individuals' single 3.5 mg doses digitised from Savic 2007.
+
+- Add Masters 2021 glasdegib thorough QT concentration-QTcF model ([doi:10.1002/cpdd.862](https://doi.org/10.1002/cpdd.862)) -- healthy male volunteers.
+
+- Add Algera 2021 fentanyl respiratory-depression PK/PD ([doi:10.1002/cpt.2027](https://doi.org/10.1002/cpt.2027)) -- opioid-naive volunteers and chronic high-dose opioid users.
+
+- Add Holze 2021 lysergide (LSD) microdose PK and effect-compartment PK-PD for three subjective-effect VAS ([doi:10.1002/cpt.2057](https://doi.org/10.1002/cpt.2057)) -- healthy young adults given single oral doses of 5, 10 and 20 ug LSD base (registers `DOSE_LYSERGIDE_UG`).
+
+- Add Berends 2021 cysteamine: immediate-release Cystagon, delayed-release Procysbi and sustained-release PO-001 ([doi:10.1002/prp2.739](https://doi.org/10.1002/prp2.739)) -- healthy adult men (registers `FORM_CYSTEAMINE_SUSTAINED_RELEASE` / `FORM_CYSTEAMINE_DELAYED_RELEASE`).
+
+- Add Zahr 2021 hydroxychloroquine and the probability of active disease ([doi:10.3390/ph14030273](https://doi.org/10.3390/ph14030273)) -- children with childhood-onset systemic lupus erythematosus.
+
+- Add Zake 2021 metformin whole-body PBPK, mouse and human scale-up ([doi:10.1371/journal.pone.0249594](https://doi.org/10.1371/journal.pone.0249594)) -- normal mice (50 mg/kg oral and IV) and healthy adults (oral metformin hydrochloride).
+
+- Add Khosravan 2021 sunitinib and SU012662 PK, safety and efficacy PK-PD, and categorical adverse-event models ([doi:10.1007/s00280-020-04221-x](https://doi.org/10.1007/s00280-020-04221-x)) -- adults with GIST and adults and children with solid tumours, for dose extrapolation to children with GIST (registers `TUMTP_GIST`, `REGI_CDD` and the `prob_hfs` / `prob_<ae>_grade2` / `prob_<ae>_grade3` outputs).
+
+- Add Gao 2021 ramucirumab with time-varying clearance ([doi:10.1007/s00280-020-04223-9](https://doi.org/10.1007/s00280-020-04223-9)) -- adults with advanced solid tumours.
+
+- Add Mohamed 2021 upadacitinib EASI-75 / EASI-90 / IGA 0/1 exposure-response ([doi:10.1002/jcph.1782](https://doi.org/10.1002/jcph.1782)) -- adults with moderate-to-severe atopic dermatitis (registers the `prob_easi90` output).
+
+- Add Schmitz 2021 cefazolin ([doi:10.1002/jcph.1785](https://doi.org/10.1002/jcph.1785)) -- healthy adults and pediatric surgical-prophylaxis patients aged 10-17 years.
+
+- Add Minichmayr 2021 irinotecan, SN-38, SN-38G and neutropenia by UGT1A1 genotype ([doi:10.1007/s11095-021-03024-w](https://doi.org/10.1007/s11095-021-03024-w)) -- adults with solid tumours on single-agent irinotecan.
+
+- Add Sabo 2021 sirolimus, first-dose and steady-state models ([doi:10.3390/pharmaceutics13040470](https://doi.org/10.3390/pharmaceutics13040470)) -- children, adolescents and young adults with refractory or relapsed solid tumours.
+
+- Add Shen 2021 vancomycin ([doi:10.3389/fphar.2021.648668](https://doi.org/10.3389/fphar.2021.648668)) -- Chinese children (mostly neonates and infants) pooled with Chinese adults, Gram-positive infections.
+
+- Add Toyoshima 2021 peficitinib ACR20 and DAS28-CRP exposure-response models ([doi:10.1002/prp2.744](https://doi.org/10.1002/prp2.744)) -- Asian adults with rheumatoid arthritis (registers the `AUC_PEFICITINIB` covariate).
+
+- Add Wang 2021 kukoamine B SOFA-score exposure-response ([doi:10.3389/fphar.2021.645130](https://doi.org/10.3389/fphar.2021.645130)) -- Chinese adults with sepsis on standard care (phase IIa).
+
+- Add Chotsiri 2021 piperaquine ([doi:10.1128/AAC.01150-20](https://doi.org/10.1128/AAC.01150-20)) -- pregnant women in Kenya and Indonesia receiving monthly dihydroartemisinin-piperaquine intermittent preventive treatment.
+
+- Add Wattanakul 2021 piperaquine PK and semimechanistic parasite life-cycle PD ([doi:10.1128/AAC.01583-20](https://doi.org/10.1128/AAC.01583-20)) -- healthy adults in the induced blood-stage P. falciparum malaria volunteer infection model.
+
+- Add Zeigler 2021 cardiac fibroblast signaling network drug screen (in vitro and post-myocardial-infarction QSP models; [doi:10.1002/psp4.12599](https://doi.org/10.1002/psp4.12599)) -- in silico cardiac fibroblasts, with post-MI inputs from rat data.
+
+- Add Leroux 2021 vancomycin, serum-creatinine and serum-cystatin-C models ([doi:10.3389/fphar.2021.634686](https://doi.org/10.3389/fphar.2021.634686)) -- critically ill neonates.
+
+- Add Medhora 2021 lisinopril ([doi:10.3389/fphar.2021.646076](https://doi.org/10.3389/fphar.2021.646076)) -- female WAG/RijCmcr rats with and without prior partial-body irradiation (preclinical).
+
+- Add de Rouw 2021 pemetrexed ([doi:10.1007/s40262-020-00972-1](https://doi.org/10.1007/s40262-020-00972-1)) -- adult cancer patients with a wide range of renal function (CKD-EPI 14-146 mL/min).
+
+- Add Goulooze 2021 iatrogenic withdrawal from morphine, fentanyl and ketamine ([doi:10.1208/s12248-021-00586-w](https://doi.org/10.1208/s12248-021-00586-w)) -- critically ill children aged 1 month to 18 years.
+
+- Add Li 2021 nemonoxacin PK/PD indices ([doi:10.3389/fphar.2021.658558](https://doi.org/10.3389/fphar.2021.658558)) -- neutropenic mice with *Streptococcus pneumoniae* lung infection (four sigmoid Emax fits).
+
+- Add Xiong 2021 tepotinib translational PK/PD ([doi:10.1002/psp4.12602](https://doi.org/10.1002/psp4.12602)) -- patients with advanced solid tumours (PK with MSC2571109A and tumour phospho-MET) and KP-4 xenograft mice (tumour growth inhibition).
+
+- Add Swierczek 2021 GRMS-55 PK/PD/disease-progression model ([doi:10.3390/pharmaceutics13050597](https://doi.org/10.3390/pharmaceutics13050597)) -- female BALB/c mice with concanavalin A-induced autoimmune hepatitis.
+
+- Add Alvarez 2021 cefepime ([doi:10.3390/antibiotics10050504](https://doi.org/10.3390/antibiotics10050504)) -- adults with hematological malignancies and chemotherapy-induced febrile neutropenia.
+
+- Add Bois 1996 benzene ([doi:10.1289/ehp.961041405](https://doi.org/10.1289/ehp.961041405)) -- Bayesian population PBPK toxicokinetics of an inhaled environmental carcinogen in three adult male volunteers.
+
+- Every parameter label now ends with its unit alone in parentheses, in a grammar a program can read (`label("Clearance (L/h)")`; `unitless`, `fraction` or `%` for dimensionless values, `not stated` when the source gives no unit). About 21,900 labels across the library were rewritten; only label text changed. `checkModelConventions()` now reports an error (category `parameter_units`) for a label whose unit is missing or unreadable, so `buildModelDb()` stops on it. In the SimBiology-derived QSP models, labels that quoted the source table's unit for a value converted to the model's units now give the unit of the stored value. The grammar is in `inst/references/parameter-names.md`, section "Parameter label units".
+
+- A covariate's `units` (in a model's `covariateData` and in the covariate register) now holds the unit alone, or one of the dimensionless tokens `(binary)`, `(categorical)`, `(count)`, `(score)`, `(ratio)`, `(fraction)`, `(reciprocal dilution)`, `(unitless)` or `(not stated)`. Ranges, scale definitions, ADA-negative coding and provenance moved to the covariate's `notes` in 386 models and to the entry's description in the register, and `checkModelConventions()` now reports a `units` value that carries prose.
+
+- Hill coefficients now sit in `ini()` on the scale their paper estimated them on: bare `hill` unless the paper estimated the logarithm (`lhill`), because a Hill coefficient can be negative and an unstated scale means bare. Nineteen models whose papers do not estimate it on the log scale move from `lhill` / `lgamma` to the bare name, with any exponential IIV kept as `hill_i <- hill * exp(etahill)`; predictions are unchanged: Abuhelwa 2022 ketamine (MADRS), Chae 2012 metformin, Eckernas 2022 DMT, Jung 2024 clopidogrel, Kim 2025 evogliptin, Kleijn 2011 sugammadex/rocuronium, Kretsos 2014 olokizumab, Liu 2023 mAb mouse PBPK, O'Hanlon 2024 milrinone, Ramesh 2025 ADTKD-UMOD eGFR, Rezaee 2025 dextromethorphan, Ruppel 2017 insulin (TI), Snelder 2019 leuprorelin, Steichert 2025 enalaprilat (adult), Tanaka 2026 vancomycin, Vu 2017 erenumab, Wang 2018 daclatasvir/asunaprevir, Zazo 2024 ceftazidime-avibactam (ICU) and Zhou 2024 cetagliptin. The parameter register and the extraction skill state the rule, and a `checkModelConventions()` test pins that both scales are accepted.
+
+- Event tables in 386 articles (names starting A-R and T-Z) now put observation rows on the ODE state an output is computed from (`cmt = "central"` for `Cc <- central / vc`), not on the output's name (`Cc`, `Ccsf`, `INR`, `tumor_vol`, ...) or a numeric endpoint slot past the ODE states, which made rxode2 add compartment slots after the ODE states. Where the model declares two or more endpoints, the rows carry a `dvid` that selects the endpoint they used before; purely algebraic models select the endpoint by `dvid` alone. The rendered tables and figures are unchanged. No model file changed.
+
+- Seventeen validation articles no longer drop, zero or clip failed simulation output by hand: Gebhard 2023, Marques 2025, Gastonguay 2005, Milosheska 2016, Puisset 2007 and Netterberg 2017 docetaxel assert that the solved rows are complete where they filtered `NA`, `coalesce()`d to zero or kept only finite values; the geometric-mean helpers in Buil-Bruna 2015, Chan 2025, Chawla 2023, Yang 2023 and de Vries 2025 stop on a missing, non-finite or non-positive input instead of skipping it; Sun 2025 acyclovir, Hirasawa 2022, Kawata 2024 and Kaikousidis 2023 check each NCA profile is finite and non-negative to within 1e-9 of its peak before clipping round-off to zero; and Gu 2025 and Navid 2016 replace a strict non-negativity check with a floor of 1e-6 of each profile's peak. No model changed, and every article renders with the same results.
+
+- Ten anti-infective PK/PD models now evaluate their non-integer Hill and power terms on `max(c, 0)`: Bergen 2017 meropenem, Cheah 2016 polymyxin (AB3070294 and ATCC19606), Kroemer 2024 ceftazidime-avibactam-fosfomycin (hollow fiber), Landersdorfer 2018 meropenem-tobramycin (PAO1 and PAOmutS), Mi 2022 ceftiofur (semi-mechanistic), Mi 2024 aditoprim (PBPK/PD), Rees 2018 meropenem-ciprofloxacin and Wicha 2017 linezolid-meropenem-vancomycin. In a drug-free arm or after washout, solver noise could take the concentration slightly negative, where the power is NaN and current rxode2 fails the subject. Simulated values are unchanged wherever they were finite before. The Bergen 2017, Kroemer 2024 and Landersdorfer 2018 articles now use `rxSolve()`'s default solver in place of `dop853` or the Fortran LSODA with tightened tolerances.
+
+- Ten time-kill models no longer fail a subject on rxode2 builds that stop at a non-finite state: `Nielsen_2011_benzylpenicillin`, `Nielsen_2011_cefuroxime`, `Nielsen_2011_vancomycin`, `Nielsen_2011_erythromycin`, `Wang_2024_amphenmulin_killrate`, `Zazo_2024_ceftazidime_avibactam_control`, `Zazo_2024_ceftazidime_avibactam_icu`, `vanOs_2024_temocillin_isolmic16`, `Franck_2021_amoxicillin_mpla_mouse` and `Chen_2017_TB_MTP_rifampicin_mouse`. Each floors the drug concentration (or effect compartment) at zero inside its non-integer Hill or power term, and the Zazo models also floor the log10 active bacterial count in the ceftazidime-degradation Hill term, because after washout integration noise could take these slightly negative, where the power is NaN. Where the old forms were finite, the simulated values are unchanged. The Nielsen 2011 article solves at the default tolerances again, the Wang 2024 article asserts that the kill-rate simulation has no missing values where it used to drop them, and both Zazo models now solve under the default liblsoda solver in the package's solve gate.
+
+- `Chen_2016_deoxypodophyllotoxin_dog_pbpk`, `_monkey_pbpk`, `_mouse_pbpk`, `_rat_pbpk` and `_human_pbpk`, `Ogungbenro_2019_simvastatin`, `Gulave_2025_morphine_pbpk`, `Henninger_2026_dndi6148_mouse` and `_human`, and `Thorsted_2019_endotoxin` floor the base of their non-integer Hill powers at zero (the unbound liver concentration of the CYP-mediated clearance, the HMSV amount, the unbound plasma concentration of the Kp,uu,BBB function, the free skin concentration of the kill rate, and the endotoxin concentration and its moderator EC50). After washout, integration noise could take these slightly negative, where the power is NaN, and rxode2 builds that stop at a non-finite state then failed the subject. Where the old forms were finite, the simulated values are unchanged. The Chen 2016, Gulave 2025, Henninger 2026 and Ogungbenro 2019 articles now assert that their simulations have no missing concentrations instead of filtering them out before NCA.
+
+- `Chae_2012_metformin`, `Chotsiri_2019_piperaquine`, `Hamberg_2007_warfarin_s`, `Jeong_2024_levocetirizine`, `Mohamed_2019_upadacitinib_tnfir`, `RodriguezFernandez_2024_warfarin`, `Tornoe_2006_triptorelin`, `Valle_2005_exemestane`, `Wang_2018_daclatasvir_asunaprevir` and `Yang_2024_naloxone_morphine` floor the base of each non-integer power on a decaying state at zero (the drug or effect-site concentration in the Hill terms, plus Hamberg's INR anticoagulation fraction `1 - A6 * A7` and Tornoe's LH and relative-testosterone feedback terms). After washout, integration noise could take that base slightly negative, where the power is NaN, so rxode2 builds that stop at a non-finite state failed the subject. Where the old forms were finite, the simulated values are unchanged. Two years after the last dose, liblsoda can still fail `Chae_2012_metformin` (Hill exponent 0.55, whose slope at zero is infinite) and some `Jeong_2024_levocetirizine` subjects.
+
+- `Abbiati_2021_avadomide_gbm`, `Bouhaddou_2020_iadademstat_mouse`, `Duong_2026_cobimetinib`, `Hornik_2019_methylprednisolone_il6`, `Hu_2026_pemetrexed_osimertinib_mouse_qsp`, `Kim_2024_carmrna_invitro_qsp`, `Kim_2024_carmrna_mouse_qsp`, `Kim_2026_lenacapavir`, `Li_2012_dexamethasone_rat`, `LiricRajlic_2024_mRNA6231`, `Na_2025_hosu53_mouse` and `Yang_2026_encorafenib` no longer fail a subject on rxode2 builds that stop at a non-finite state. Each now floors the base of its non-integer Hill or power term at zero with `max(x, 0)` (the drug concentration, or the washed-out state the term reads), because integration noise could take it slightly negative long after the last dose, where the power is NaN. Where the old forms were finite, the simulated values are unchanged. The Abbiati 2021, Bouhaddou 2020, Duong 2026, Hornik 2019, Hu 2026, Kim 2026, Liric Rajlic 2024, Na 2025 and Yang 2026 articles now assert that their simulations have no missing values instead of filtering them out, and Hornik 2019 checks non-negativity against a relative floor instead of clipping concentrations at zero before NCA.
+
+- Forty-seven models now evaluate their non-integer Hill powers on the concentration or effect-site concentration floored at zero, `max(x, 0)`: Aoyama 2017 meloxicam (PK and PK/PD), Astrand 2019 ticagrelor, Barrett 2015 nitroprusside, Blusse van Oud-Alblas 2019 propofol (BIS and cAAI), the seven Chen 2024 Guhong injection rat models, Chen 2024 remimazolam, Choi 2016 rivaroxaban, Dolder 2017 lysergide (six effects), Doodnaught 2017 buprenorphine, Dudkowski 2017 alogliptin, Eckernas 2022 and 2023 dimethyltryptamine (four models), Kim 2026 zolpidem (VAS), Krause 2016 ACT-451840, Le 2019 amphotericin B deoxycholate, Lee 2026 triapine, Mueller 2025 mescaline (any drug effect), Przybylowski 2015 propofol, Redhi 2026 berzosertib (human and mouse), Ruppel 2017 insulin, Sheiner 1979 tubocurarine, Steichert 2025 enalaprilat, van Os 2024 temocillin (isolate MIC 8), van Steeg 2007 atenolol and isoprenaline, Wang 2024 saxagliptin and 5-hydroxysaxagliptin, Wolowich 2025 11-OH-THC, Zhou 2018 remimazolam (BIS and MOAA/S) and Zhu 2026 ciprofol. After washout, integration noise could take the concentration slightly negative, where the power is NaN, so the effect came back NaN or rxode2 failed the subject. Redhi 2026's Hill coefficient is written `exp(log(7))`, which is 6.9999999999999991 in floating point, so its power was not an integer either. Simulated values are unchanged wherever they were finite before.
+
+- `Lon_2013_abatacept`: the subcutaneous zero-order release uses `podo0()` and `tad0()`, so subjects dosed only intravenously now solve instead of failing (`podo()` and `tad()` of the never-dosed depot are NA). Subcutaneous profiles are unchanged.
+
+- `Courlet_2023_cabamiquine`: the blood- and liver-stage killing Hill terms use `max(Cc, 0)`. The Hill coefficient `exp(log(19))` is 18.999999999999996 in floating point, so a slightly negative concentration gave NaN and failed the subject. Values are unchanged wherever they were finite.
+
+- `Choi_2024_cd123nkce_nhp`: the anti-drug-antibody onset is a model event (`mtime()`), so the solver stops at the switch and fewer animals with extreme ADA-clearance draws fail to solve. The antibodies now switch on at the onset time itself (`t >= tada` rather than `t > tada`), which matters only for a record at exactly that time; the equations are otherwise unchanged.
+
+- `Singh_2021_idecabtageneVicleucel_human`: the tumour is floored at zero in the biomarker powers, and the complexes-per-tumour-cell ratio is zero once no tumour remains, so complete responders whose tumour the solver takes slightly below zero now solve. Nothing changes while the tumour is positive.
+
+- `Germovsek_2016_gentamicin`: the population age, weight and sex fields are filled from the paper's Table 1 (model-building data set), and the notes describe the evaluation data set and the paper's stated domain of use.
+
+- `Retlich_2015_linagliptin`, `Rezaee_2025_dextromethorphan`, `Sun_2025_hydroxysafflorYellowA_calycosin_rat`, `Talke_2018_dexmedetomidine`, `vandenBerg_2021_uprifosbuvir_pbpk`, `VargasChristensen_2019_rfviii_rat`, `Wright_2016_allopurinol`, `Yang_2024_naloxone_fentanyl`, `Ynineb_2025_propofol_remifentanil` and `Zhou_2024_cetagliptin` no longer return `NaN` pharmacodynamic outputs (DPP-4 activity or inhibition, cough inhibition, Caspase-9 / IL-1beta / SOD, vasoconstriction, viral-inhibition factor, the rFVIII:VWF complex LOCI signal, urate, ventilation, BIS) long after the last dose. Each Hill term now floors its base (the concentration, effect-site amount, QSS complex or Greco interaction term) at zero, because integration noise could take it slightly negative after washout, where the non-integer power is `NaN`. Where the old form was finite, the simulated values are unchanged.
+
+- Bring `oncology_sdm_lobo_2002` (Lobo 2002 methotrexate transit-compartment cell kill, [doi:10.1208/ps040442](https://doi.org/10.1208/ps040442)) up to the current model standards and give it its first article. The model file gains the corrected citation (AAPS PharmSci 4(4):E42), the in vitro population and `dosing` metadata, compartment metadata checked against the paper, and a table and page citation on every `ini()` value; equations and values are unchanged. The article reproduces Figure 4 for the Ehrlich ascites (packaged) and sarcoma 180 (`ini()` override) cell lines.
+
+- `oncology_xenograft_simeoni_2004` (Simeoni 2004 xenograft tumor growth inhibition, [doi:10.1158/0008-5472.CAN-03-2524](https://doi.org/10.1158/0008-5472.CAN-03-2524)) is brought to the current model standards (full reference, units, population, covariate and compartment metadata, a table and page citation on every value) and has a validation article reproducing Figures 7, 11 and 13; the equations and values are unchanged.
+
+- `phenylalanine_charbonneau_2021` now has a validation article reproducing Charbonneau 2021 ([doi:10.1038/s42003-021-02183-1](https://doi.org/10.1038/s42003-021-02183-1)) Figure 3b-e against the authors' Supplementary Data 1, along with the steady-state blood Phe by PAH activity from the Results. The model file gains `units`, `dosing` (`gut`), `population` metadata, verified `compartmentData` and a Table 4 citation on every `ini()` value. The Phe activation constant label now gives its units (mmol/L). Equations and parameter values are unchanged.
+
+- PD articles driven by a supplied drug exposure now use sourced profiles and interpolate them linearly. Landersdorfer 2009 gemifloxacin uses the probenecid profile digitised from the paper's Fig. 1C instead of a constant 40 mg/L placeholder, and asserts renal and total CL/F and their probenecid ratios against the paper's NCA. Aksenov 2018 uric acid uses lesinurad profiles digitised from Shen 2015 and a febuxostat profile matched to published gout-patient exposure, instead of hand-written approximations. Its Figure 4 replication no longer solves the three lesinurad doses as one subject. Cordes 2016 isoniazid, Soliman 2025 omeprazole, Dias 2024 quetiapine, Verrest 2024 leishmaniasis (miltefosine) and Liang 2024 osimertinib solve their supplied profiles with `covsInterpolation = "linear"`.
+
+- Add Jimenez-Toro 2020 ampicillin plus ceftriaxone dose-response and mouse ampicillin PK ([doi:10.1371/journal.pone.0243365](https://doi.org/10.1371/journal.pone.0243365)) -- neutropenic mice with *Enterococcus faecalis* or *E. faecium* thigh infection. Registers the `DOSE_AMPICILLIN_MGKGD` and `DOSE_CEFTRIAXONE_MGKGD` covariates.
+
+- Articles S: event-table observation rows name the ODE state an observable is computed from (`cmt = "central"`, with `dvid` choosing the endpoint on multi-endpoint models) instead of the observable itself (`cmt = "Cc"`), which made rxode2 add compartment slots after the ODE states. 41 articles changed; their rendered results are unchanged.
+
+- `Bonifacio_2020_batiraxcept`, `Choi_2016_gcc4401c`, `Cojutti_2026_fosfomycin`, `Grzeskowiak_2023_sugammadex_rocuronium`, `Jeong_2022_torsemide_pbpk`, `Jeong_2023_rabeprazole`, `Ji_2025_eravacycline`, `Kim_2025_evogliptin`, `Kiriyama_2024_captopril_rat`, `Kiriyama_2024_nifedipine_rat` and `Park_2014_triflusal` floor the base of each non-integer power on a decaying quantity at zero (the plasma or effect-site concentration in the Hill terms, Cojutti's prostate and Ji's unbound-concentration power laws, and Jeong 2022's urinary excretion rate). After washout, integration noise could take that base slightly negative, where the power is NaN, so the PD and penetration outputs (`GAS6`, the six Choi coagulation markers, `Cprostate`, `NMB`, `sodium_excr_rate`, `gastric_ph`, `Cu` / `Celf`, `DPP4INH`, `bp` / `hr` / `qt` / `qtc`, `prob_ipa`) went NaN in long simulations. Where the old forms were finite, the simulated values are unchanged.
+
+- Time-varying clearance parameters now sit on the scale their source estimated them on (maintainers' ruling 2026-12-01). The signed magnitude is `cl_time_max` (registered as signed, no longer flagged "should be log-transformed"); a magnitude the source estimated as a logarithm is the new canonical `lcl_time_emax`; `lcl_time_max` is retired: `checkModelConventions()` reports it as an error naming both replacements. The time Hill coefficient is `cl_time_hill` unless the source estimated its log (`lcl_time_hill`). 39 models changed, each shown solve-equivalent to its previous version: 34 moved bare Hill coefficients and/or magnitudes off the log scale (e.g. `Masters_2022_avelumab`, `Kuchimanchi_2024_dostarlimab`, `Carreno_2026_belantamab_*`), and `FernandezTeruel_2024_capivasertib` / `FernandezTeruel_2025_capivasertib` / `Lee_2023_patritumab` now carry `lcl_time_emax`. `Gong_2025_talquetamab` carries its CLPCT as the new `lcl_exp_finf` and `Yoneyama_2017_emicizumab` its NAb onset time as `ltclchange`. New canonicals `lcl_exp_thalf` (the half-life of an `_exp_` clearance transition, `Bender_2024_mosunetuzumab`) and the ADA-mediated clearance arm `lcl_ada` / `lcl_ada_t50` / `lcl_ada_kslope`; `Yoshida_2024_fazpilodemab` renames `lt50_ada`, `lk_ada` and `etalt50_ada` to `lcl_ada_t50`, `lcl_ada_kslope` and `etalcl_ada_t50` (simulation code that sets these by name must follow).
+
+- Rename the baseline of a TMDD target or ligand from `lrbase` to the newly registered `lrbase_target` in 27 models whose `lrbase` is the drug-free level of the molecule the drug binds (anifrolumab, alirocumab, fepixnebart, tocilizumab, posdinemab, plozalizumab, TAK-500, omalizumab, caplacizumab, linagliptin, vixarelimab, domagrozumab, ofatumumab, spesolimab, peginterferon alfa-2b, ropeginterferon, atacicept, rFVIII, ropivacaine, osimertinib, batiraxcept); PD baselines keep `lrbase`. Move structural and TMDD parameters of mAb models onto registered names: `ld0` -> `ld1` (Baverel 2015), `lk10` -> `lkel` (Lioger 2017), `lkcp` / `lkpc` -> `lk12` / `lk21` (Kovalenko 2020 and 2021 dupilumab), second-order `lkdeg` / `lkint` -> `lkirrev` (Le Tilly 2021, Ide 2020 and 2022), `lpsd` / `lpsl` / `lrli` -> `lq` / `lqp` / `lksyn` (Chakraborty 2012), `lbl_sst2` -> `lrbase_sst2` (Sadiq 2024) and `lbeta` -> `lkdar` (Gibiansky 2022). Register `lfcentral`, `lcl_target`, `lvc_target` and `lcl_ligand`. Following the operator's rulings, name zero-order input rates for the compartment they feed (`lr1` -> `lr_depot` / `lr_central` / `lr_transit1` in 11 models), rename Yoshida 2024's `lka2` -> `lka_depot2`, Brossard 2025's `lclnl` -> `lcl_tmdd` (new `tmdd` clearance component), and the ADC payload-formation fractions to `fm_<payload>_<pathway>` (Gibiansky 2022 `fr1`/`fr2` -> `fm_mmae_ns`/`fm_mmae_mm`, Lee 2023 `lfrac*` -> `lfm_dxd_*`). Names only: each renamed model solves identically before and after.
+
+- Register a parseable stratum-suffix convention for parameters estimated once per subgroup (`lcl_female`, `lvc_iv`, `lcl_hcc`, `cl_time_max_mono`) and for subgroup residual errors (`propSd_Cc_iv`, `expSd_Cc_phase1`), with a level vocabulary per stratifier (sex, ADA status, regimen, route, tumour type, study / phase, population, assay, sampling design, time window after dose, mixture class) in `inst/references/parameter-names.md`. `checkModelConventions()` now recognises these names and reports a residual-error name whose level is not registered. 111 models are renamed onto the convention (for example `CcpropSdIv` -> `propSd_Cc_iv`, `propSdPhase1` -> `propSd_Cc_phase1`, `expSdHv` -> `expSd_Cc_hv`, `propSdSparse` -> `propSd_Cc_sparse`, `expSd_p1` -> `expSd_Cc_mix1`, `lcl_adapos` -> `lcl_ada_pos`, `lka_po` -> `lka_oral`, Galluppi 2016 `dVdSEXF` -> `e_sexf_vc`, Kim 2025 (Ternant) `lvc_wt` -> `lvc_wtslope`, Ide 2022 `sdPhase12` -> `e_phase12_sd`); no value or equation changes. Code that sets these parameters by their old names (for example through `ini()` piping) must use the new names.
+
+- Correct 14 models whose source text was missing the equations, which had been checked against the rendered page images. Le 2015 lampalizumab (cynomolgus): the `k_SV` serum-to-vitreous complement factor D term in the vitreous and serum CFD equations now uses the free serum drug concentration `Csu`, as the paper prints (Eqs. 2 and 4), instead of the free vitreous concentration `Cvu`. After a 10 mg/eye intravitreal dose, vitreous total CFD at day 14 is now 0.67 nM instead of 5e-5 nM. Drug concentrations and the baseline do not change. De Kock 2017 sulfadoxine-pyrimethamine: the `HCT` covariate note now quotes the paper's hemoglobin-to-hematocrit conversion correctly, `HCT = (2.6 * HGB + 5.62) / 100`. Betts 2019 PF-06671008: the article and a model comment now quote the T-cell proliferation rate with its outer parentheses, `(0.014/(4 + dose) + 1.5e-5) * dose`. Valke 2024 FVIII thrombin potential: a model comment now quotes the formula beneath Table 3 as printed. Cao 2013 GNbAC1, adecatumumab, gevokizumab, MEDI528, mepolizumab, PAmAb, PRO95780, siltuximab, tefibazumab and visilizumab: the lymph volume is now 5.2 L, the blood volume the paper assumes, instead of the 2.6 L plasma volume; the terminal half-life rises by 0.6 to 2.7 days (GNbAC1: 21.7 to 23.3 days). The Cao 2013 mouse models (7E3, 8C2) keep the plasma volume, because the paper prints no mouse blood volume; their articles now say so. The Betts article now explains why the tumor binding terms use the void concentration `C3/eps`. The De Kock, Betts and Valke changes are text only.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

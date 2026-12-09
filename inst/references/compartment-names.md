@@ -5718,7 +5718,7 @@ State variables specific to the Cardilin combination radiation + radiosensitizer
 - **Role:** Accumulated effective radiation dose (Gy). Starts at 0 and, at each fraction, jumps by the fraction dose scaled by any radiosensitizer enhancement (Cardilin 2019 Eq. 7: `IR_Tot(t+) = IR_Tot(t-) + (1 + b C) D`), driven through the same `rad_depot` trigger so that `d/dt(rad_dose_cum) <- (1 + b * Cc) * radDose * krad * rad_depot`. It never decays and feeds a permanent growth inhibition such as `exp(-gamma * rad_dose_cum)`.
 - **Source aliases:**
   - `IR_Tot` -- Cardilin 2019 notation (Eqs. 4, 7, 8).
-- **Example models:** `Cardilin_2019_radiation_radiosensitizer_mouse.R` (founding example; the permanent growth inhibition of Eq. 4, `kg * exp(-gamma * IR_Tot)`), `Baaz_2023_radiation_radiosensitizer_mouse.R` (the linear inhibition `kg * (1 - gamma * D_Acc)` of Eqs. 1 and 9).
+- **Example models:** `Cardilin_2019_radiation_radiosensitizer_mouse.R` (founding example; the permanent growth inhibition of Eq. 4, `kg * exp(-gamma * IR_Tot)`). `Husband_2021_radiation_dipg_mouse.R` (undecayed, un-sensitized delivered dose, Mlxtran `ddt_Dacc = A1*100`, driving a Hill inhibition of logistic growth with IC50 32.8 Gy and fixed Hill coefficient 5).
 - **Notes:** Ratified by the maintainers 2026-11-25 (PMC6499765) over the paper-mirroring alternative `irtot`. The snake_case `rad_dose_cum` keeps the `rad_` stem of `rad_depot` and spells out what the state holds. It is a dose-accumulator, not a cell pool, so it is kept apart from `irrad1` / `irrad2`. It also differs from drug-exposure integrators such as `auc_central`: it accumulates a delivered external dose, sensitizer-weighted, not a concentration-time integral.
 
 ---
