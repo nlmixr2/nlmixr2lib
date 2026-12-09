@@ -1,0 +1,736 @@
+---
+title: "Pegcetacoplan target concentration intervention (ter Avest 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pegcetacoplan target concentration intervention (ter Avest 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("TerAvest_2024_pegcetacoplan")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1007/s00277-024-05699-8>
+* Supplement (open access; Supplementary Material 1 holds the NONMEM code):
+  <https://doi.org/10.1007/s00277-024-05699-8>
+
+ter Avest et al. did not fit a model. They assembled a population PK/PD
+simulation model for subcutaneous pegcetacoplan from the FDA approval review of
+Empaveli, the EMA assessment report and the EMA summary of product
+characteristics of Aspaveli, and used it to compare the approved 1080 mg
+twice-weekly regimen with a target concentration intervention (TCI) in which
+the dosing interval is adjusted from a week-7 trough concentration and LDH
+level. The NONMEM code they simulated with is printed in Supplementary
+Material 1, and that code is what this model file reproduces.
+
+A model fitted directly to the manufacturer's data was published later by
+Crass et al. and is packaged separately (`Crass_2024_pegcetacoplan`,
+`Crass_2024_pegcetacoplan_hemoglobin`, `Crass_2024_pegcetacoplan_ldh`). Its
+parameter values differ from the regulatory-document values used here (for
+example CL 0.0117 L/h with a 25.7% PNH increase versus 0.015 L/h), so the two
+are not interchangeable.
+
+# Population
+
+The simulations used the demographics of 1171 adults sampled from NHANES
+(Methods): body weight median 73.8 kg (IQR 63.6-83.9 kg), height 1.67 m
+(1.60-1.75 m), 49.8% female. Every simulated patient was treated as having
+paroxysmal nocturnal hemoglobinuria. Baseline hemoglobin and LDH came from the
+model's random effects: predicted median (IQR) baseline hemoglobin 8.6
+(7.9-9.2) g/dL, and baseline LDH 2124 (1682-2682) U/L in eculizumab-naive
+patients or 249 (197-314) U/L in patients switching from eculizumab. The two
+eculizumab populations were simulated as separate scenarios.
+
+The same information is available programmatically via
+`readModelDb("TerAvest_2024_pegcetacoplan")()$population`.
+
+# Source trace
+
+Every value is a `$THETA`, `$OMEGA` or `$SIGMA` entry, or a constant
+hard-coded in `$PK` / `$ERROR`, of the NONMEM code in Supplementary
+Material 1. Hard-coded constants are wrapped in `fixed()` in the model file.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | log(0.0394) 1/h | `$THETA` 1 (EMA assessment report Table 3) |
+| `lfdepot` | log(0.766) | `$THETA` 2 (EMA assessment report Table 3, solution formulation) |
+| `lcl` | log(0.015) L/h | `$THETA` 3; main text Methods (EMA SmPC) |
+| `lvc` | log(3.9) L | `$THETA` 4; main text Methods (EMA SmPC) |
+| `e_wt_cl`, `e_wt_vc` | 0.536, 0.875 (fixed) | `$PK` `CL=THETA(3)*((WT/70)**0.536)`, `V3=THETA(4)*((WT/70)**0.875)` |
+| `lrbase_hb` | log(8.59) g/dL | `$THETA` 5 |
+| `lemax_hb`, `e_rbase_hb_emax_hb` | log(16.129), -1.764 (fixed) | `$ERROR` `HBEMAX=16.129*(HBBASE**(-1.764))` |
+| `emax_hb_int`, `e_crcl_emax_hb` | 0.8107, 0.0014 per mL/min (fixed) | `$ERROR` `CRCLEMAX=(0.0014*CRCL)+0.8107` |
+| `lec50_hb` | log(272) ug/mL | `$THETA` 7 |
+| `hill_hb` | 5.85 | `$THETA` 8 |
+| `lrbase_ldh`, `lrbase_ldh_ecu_bl` | log(2117), log(248) U/L | `$THETA` 9; `$ERROR` `LDHBASEEC=248*EXP(ETA(8))` |
+| `emax_ldh`, `emax_ldh_ecu_bl` | -0.908, -0.325 | `$THETA` 10; `$ERROR` `EMAXLDHEC=-0.325` |
+| `lec50_ldh`, `lec50_ldh_ecu_bl` | log(173), log(250) ug/mL | `$THETA` 11; `$ERROR` `EC50LDHEC=250*EXP(ETA(9))` |
+| `hill_ldh` | 3.84 | `$THETA` 12 |
+| `etalka` | 0.215 | `$OMEGA` 1 |
+| `etalcl`, `etalvc` block | 0.0380, 0.0268, 0.0462 | `$OMEGA BLOCK(2)` |
+| `etalrbase_hb`, `etalemax_hb`, `etalec50_hb` | 0.0121, 0.210, 0.162 | `$OMEGA` 4, 6, 7 |
+| `etalrbase_ldh`, `etalec50_ldh` | 0.114, 0.158 | `$OMEGA` 8, 9 (shared by both LDH strata) |
+| CRCL distribution | 120 mL/min, omega^2 0.09 | `$THETA` 6 and `$OMEGA` 5 (drawn in the vignette cohort, not in the model) |
+| `addSd_hb` | sqrt(1.02) = 1.010 g/dL | `$OMEGA` 10 `ADD ERR HB` (`HB = ... + ETA(10)`) |
+| `expSd_ldh` | sqrt(0.120) = 0.346 | `$OMEGA` 11 `PROP ERR LDH` (`LDH = ... * EXP(ETA(11))`) |
+| `propSd` | sqrt(0.0128) = 0.113 | `$SIGMA` 1 (`Y=IPRED+IPRED*ERR(1)`) |
+| `d/dt(depot)`, `d/dt(transit1)`, `d/dt(central)` | n/a | `$SUBROUTINE ADVAN5`, `$MODEL`, `K12=KA`, `K23=KA`, `K30=CL/V3` |
+| `hb`, `ldh` | n/a | `$ERROR` `HB=...`, `LDH=...`, `LDHEC=...` |
+
+## The two trendlines
+
+The manufacturer's hemoglobin model has baseline hemoglobin and creatinine
+clearance as covariates on Emax, but the FDA review reports only their effect
+at the 5th, 50th and 95th percentiles. ter Avest et al. fitted a power
+trendline (baseline hemoglobin) and a linear trendline (creatinine clearance)
+through those points and hard-coded the results. The table compares the coded
+trendlines with the review values printed in the code comments.
+
+```{r trendlines}
+trend <- bind_rows(
+  tibble(
+    Covariate = "Baseline Hb (g/dL)",
+    value = c(6.2, 8.59, 10.6),
+    review = c(0.611, 0.386, 0.251),
+    coded = 16.129 * value^(-1.764)
+  ),
+  tibble(
+    Covariate = "CrCl (mL/min)",
+    value = c(50, 120, 221),
+    review = c(0.872, 1, 1.12),
+    coded = 0.0014 * value + 0.8107
+  )
+)
+stopifnot(all(abs(trend$coded / trend$review - 1) < 0.07))
+trend |>
+  mutate(coded = signif(coded, 3)) |>
+  rename(
+    "Covariate value" = value,
+    "FDA review" = review,
+    "Coded trendline" = coded
+  ) |>
+  knitr::kable(caption = "Emax covariate trendlines in the supplementary code versus the FDA review percentile values.")
+```
+
+The power trendline is up to 6% off the review values (0.646 vs 0.611 at
+6.2 g/dL, 0.363 vs 0.386 at the median); the model keeps the coded constants
+because they are what the published simulations used.
+
+The hemoglobin EC50 and Hill coefficient reproduce the therapeutic window the
+paper states (EC90 = 396 ug/mL, EC99 = 597 ug/mL):
+
+```{r ec-window}
+ec <- c(
+  EC90 = 272 * 9^(1 / 5.85),
+  EC99 = 272 * 99^(1 / 5.85)
+)
+round(ec, 1)
+stopifnot(abs(ec[["EC90"]] - 396) < 1, abs(ec[["EC99"]] - 597) < 1)
+```
+
+# Virtual cohort
+
+The paper's NHANES sample is not available. The cohort below draws body weight
+from a log-normal distribution with the reported median and IQR, and draws
+creatinine clearance, every random effect and the per-patient hemoglobin and
+LDH error terms exactly as the supplementary code does. All draws are made
+with R's random-number generator and passed to the solver as data, so the
+cohort is identical on every machine, and the same patients can be given the
+standard and the individualized regimen. 200 patients are simulated per
+eculizumab population.
+
+```{r cohort}
+set.seed(20240308)
+n_per_pop <- 200
+
+omega <- ui$omega
+eta_names <- colnames(omega)
+# draw_etas(): one row of etas per patient from the model's OMEGA
+draw_etas <- function(n, omega) {
+  z <- matrix(stats::rnorm(n * ncol(omega)), nrow = n)
+  out <- z %*% chol(omega)
+  colnames(out) <- colnames(omega)
+  as.data.frame(out)
+}
+
+wt_sdlog <- (log(83.9) - log(63.6)) / (2 * qnorm(0.75))
+
+patients <- bind_rows(
+  tibble(id = seq_len(n_per_pop), CONMED_ECULIZUMAB_BL = 0L),
+  tibble(id = n_per_pop + seq_len(n_per_pop), CONMED_ECULIZUMAB_BL = 1L)
+) |>
+  mutate(
+    population = ifelse(
+      CONMED_ECULIZUMAB_BL == 1L,
+      "Prior eculizumab",
+      "Eculizumab-naive"
+    ),
+    WT = exp(rnorm(n(), log(73.8), wt_sdlog)),
+    # Supplement: CRCL = THETA(6) * EXP(ETA(5)), THETA(6) = 120, OMEGA 0.09
+    CRCL = 120 * exp(rnorm(n(), 0, sqrt(0.09))),
+    # Supplement: HB = ... + ETA(10) and LDH = ... * EXP(ETA(11)) are
+    # per-patient terms, drawn once and reused across regimens.
+    err_hb = rnorm(n(), 0, sqrt(1.02)),
+    err_ldh = rnorm(n(), 0, sqrt(0.120))
+  ) |>
+  bind_cols(draw_etas(2 * n_per_pop, omega))
+
+stopifnot(!anyDuplicated(patients$id))
+
+patients |>
+  group_by(population) |>
+  summarise(
+    `WT median (IQR), kg` = sprintf(
+      "%.1f (%.1f-%.1f)",
+      median(WT),
+      quantile(WT, 0.25),
+      quantile(WT, 0.75)
+    ),
+    `CrCl median, mL/min` = round(median(CRCL)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(caption = "Simulated cohort.")
+```
+
+## Baseline hemoglobin and LDH
+
+The predicted baselines in the paper's Methods are the typical values times the
+baseline random effect alone (`HBBASE = THETA(5) * EXP(ETA(4))`,
+`LDHBASE = THETA(9) * EXP(ETA(8))`):
+
+```{r baselines}
+baseline <- patients |>
+  mutate(
+    hb0 = 8.59 * exp(etalrbase_hb),
+    ldh0 = ifelse(CONMED_ECULIZUMAB_BL == 1L, 248, 2117) * exp(etalrbase_ldh)
+  )
+base_sum <- bind_rows(
+  baseline |>
+    summarise(
+      Quantity = "Baseline Hb (g/dL), all",
+      q25 = quantile(hb0, 0.25),
+      q50 = median(hb0),
+      q75 = quantile(hb0, 0.75)
+    ),
+  baseline |>
+    group_by(population) |>
+    summarise(
+      q25 = quantile(ldh0, 0.25),
+      q50 = median(ldh0),
+      q75 = quantile(ldh0, 0.75),
+      .groups = "drop"
+    ) |>
+    mutate(Quantity = paste0("Baseline LDH (U/L), ", population)) |>
+    select(-population)
+) |>
+  mutate(
+    paper_q50 = c(8.6, 2124, 249),
+    paper_iqr = c("7.9-9.2", "1682-2682", "197-314")
+  )
+stopifnot(all(abs(base_sum$q50 / base_sum$paper_q50 - 1) < 0.08))
+base_sum |>
+  mutate(
+    Simulated = sprintf("%.4g (%.4g-%.4g)", q50, q25, q75),
+    Paper = sprintf("%.4g (%s)", paper_q50, paper_iqr)
+  ) |>
+  select(Quantity, Simulated, Paper) |>
+  knitr::kable(caption = "Baseline hemoglobin and LDH, median (IQR): simulated versus ter Avest 2024 Methods.")
+```
+
+# Simulation
+
+## Dosing regimens
+
+Table 1 of the paper defines four regimens, each repeated every 14 days
+(day 1 = the first day of the cycle):
+
+```{r regimens}
+regimen_days <- list(
+  intensified = c(1, 3, 5, 8, 10, 12),
+  standard = c(1, 4, 8, 11),
+  prolonged_6_11 = c(1, 6, 11),
+  prolonged_8 = c(1, 8)
+)
+tibble(
+  Regimen = names(regimen_days),
+  `Dose days in each 14-day cycle` = vapply(
+    regimen_days,
+    paste,
+    character(1),
+    collapse = "-"
+  ),
+  `Doses per year` = round(lengths(regimen_days) * 365.25 / 14, 1)
+) |>
+  knitr::kable(caption = "Pegcetacoplan 1080 mg regimens (ter Avest 2024 Table 1).")
+```
+
+```{r helpers}
+day_h <- 24
+week16_h <- 112 * day_h
+
+# cycle_doses(): dose times (h) for the 14-day cycles starting on days
+# `from_day` (inclusive) to `to_day` (exclusive), 0-based days.
+cycle_doses <- function(regimen, from_day, to_day) {
+  starts <- seq(from_day, to_day - 14, by = 14)
+  offs <- regimen_days[[regimen]] - 1
+  t <- as.vector(outer(offs, starts, "+"))
+  sort(t[t < to_day]) * day_h
+}
+
+# make_events(): one patient's dose and observation records. `plan` gives the
+# regimen used in days 0-55, 56-83 and 84-111; the week-16 trough at
+# day 112 is the last record, before any dose that day would be given.
+make_events <- function(pt, plan, obs_h) {
+  dose_t <- c(
+    cycle_doses(plan[[1]], 0, 56),
+    cycle_doses(plan[[2]], 56, 84),
+    cycle_doses(plan[[3]], 84, 112)
+  )
+  bind_rows(
+    tibble(time = dose_t, amt = 1080, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    tibble(time = obs_h, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    arrange(time, desc(evid)) |>
+    mutate(id = pt$id) |>
+    bind_cols(pt[rep(1, length(dose_t) + length(obs_h)), c(
+      "population",
+      "WT",
+      "CRCL",
+      "CONMED_ECULIZUMAB_BL",
+      eta_names
+    )])
+}
+
+mod_ipred <- rxode2::zeroRe(mod)
+
+# solve_ipred(): solve the zeroed-random-effect model. Etas, where used, are
+# supplied as data, so the "no omega" warning for a multi-subject solve with
+# zeroed random effects is expected and muffled; any other warning surfaces.
+solve_ipred <- function(ev) {
+  withCallingHandlers(
+    rxode2::rxSolve(
+      mod_ipred,
+      events = ev,
+      keep = "population",
+      returnType = "data.frame"
+    ),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# solve_plans(): solve every patient under its own regimen plan.
+solve_plans <- function(plans, obs_h) {
+  ev <- bind_rows(lapply(seq_len(nrow(patients)), function(i) {
+    make_events(patients[i, ], plans[[i]], obs_h)
+  }))
+  solve_ipred(ev) |>
+    left_join(select(patients, id, err_hb, err_ldh), by = "id") |>
+    mutate(
+      # per-patient error terms of the supplementary code
+      hb_obs = hb + err_hb,
+      ldh_obs = ldh * exp(err_ldh)
+    )
+}
+```
+
+## Typical-value profile
+
+```{r typical, fig.height = 6}
+typ_pt <- tibble(
+  id = 1:2,
+  population = c("Eculizumab-naive", "Prior eculizumab"),
+  WT = 70,
+  CRCL = 120,
+  CONMED_ECULIZUMAB_BL = 0:1
+)
+typ_ev <- bind_rows(
+  tibble(time = cycle_doses("standard", 0, 112), amt = 1080, evid = 1L, cmt = "depot"),
+  tibble(time = seq(0, week16_h, by = 6), amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  arrange(time, desc(evid))
+typ_ev <- bind_rows(lapply(seq_len(nrow(typ_pt)), function(i) {
+  typ_ev |> mutate(id = typ_pt$id[i]) |> bind_cols(typ_pt[rep(i, nrow(typ_ev)), -1])
+}))
+sim_typ <- solve_ipred(typ_ev)
+
+sim_typ |>
+  select(time, population, `Pegcetacoplan (ug/mL)` = Cc, `Hb (g/dL)` = hb, `LDH (U/L)` = ldh) |>
+  pivot_longer(-c(time, population)) |>
+  ggplot(aes(time / 24 / 7, value, colour = population)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time (weeks)",
+    y = NULL,
+    colour = NULL,
+    title = "Typical patient (70 kg, CrCl 120 mL/min), 1080 mg twice weekly"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Standard and individualized dosing
+
+The individualized (TCI) arm follows Table 1 of the paper. Every patient starts
+on the standard regimen; the trough concentration and LDH on day 49 (end of
+week 7) decide the regimen used from the next cycle (day 56). Patients moved
+to a prolonged interval have their LDH checked 4 weeks later (day 77); if it is
+above 226 U/L they move one step back from the following cycle (day 84).
+
+```{r tci-rules}
+# first_step(): Table 1 'Dose adjustment based on TDM'
+first_step <- function(trough, ldh) {
+  case_when(
+    trough < 396 & ldh > 226 ~ "intensified",
+    trough > 900 & ldh <= 226 ~ "prolonged_8",
+    trough > 597 & ldh <= 226 ~ "prolonged_6_11",
+    TRUE ~ "standard"
+  )
+}
+# step_back(): Table 1 'In case of interval prolongation', LDH > 226 U/L
+step_back <- function(regimen, ldh) {
+  case_when(
+    regimen == "prolonged_6_11" & ldh > 226 ~ "standard",
+    regimen == "prolonged_8" & ldh > 226 ~ "prolonged_6_11",
+    TRUE ~ regimen
+  )
+}
+```
+
+```{r simulate}
+obs_h <- c(49, 77, 112) * day_h
+n_pt <- nrow(patients)
+
+# Standard arm
+sim_std <- solve_plans(rep(list(rep("standard", 3)), n_pt), obs_h)
+wk7 <- sim_std |>
+  filter(time == 49 * day_h) |>
+  arrange(id) |>
+  mutate(step1 = first_step(Cc, ldh_obs))
+stopifnot(identical(wk7$id, patients$id))
+
+# TCI arm, pass 1: switch at day 56
+plans1 <- lapply(wk7$step1, function(r) c("standard", r, r))
+sim_tci1 <- solve_plans(plans1, obs_h)
+wk11 <- sim_tci1 |>
+  filter(time == 77 * day_h) |>
+  arrange(id) |>
+  mutate(step1 = wk7$step1, step2 = step_back(step1, ldh_obs))
+
+# TCI arm, pass 2: step back at day 84 where LDH rose
+plans2 <- Map(function(a, b) c("standard", a, b), wk11$step1, wk11$step2)
+sim_tci <- solve_plans(plans2, obs_h)
+
+wk16 <- bind_rows(
+  sim_std |> mutate(arm = "Standard dosing"),
+  sim_tci |> mutate(arm = "Individualized dosing")
+) |>
+  filter(time == week16_h) |>
+  left_join(select(wk11, id, step1, step2), by = "id") |>
+  mutate(arm = factor(arm, c("Standard dosing", "Individualized dosing")))
+stopifnot(
+  nrow(wk16) == 2 * n_pt,
+  !anyNA(wk16$Cc),
+  !anyNA(wk16$hb_obs),
+  !anyNA(wk16$ldh_obs)
+)
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.height = 4}
+# Replicates Figure 1 (eculizumab-naive) and Supplementary Figure S1
+# (prior eculizumab) of ter Avest 2024: week-16 trough, Hb and LDH.
+wk16 |>
+  select(population, arm, `Trough (ug/mL)` = Cc, `Hb (g/dL)` = hb_obs, `LDH (U/L)` = ldh_obs) |>
+  pivot_longer(-c(population, arm)) |>
+  ggplot(aes(arm, value, fill = population)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(
+    data = tibble(
+      name = c("Trough (ug/mL)", "Hb (g/dL)", "LDH (U/L)"),
+      yint = c(396, 12, 226)
+    ),
+    aes(yintercept = yint),
+    linetype = "dotted"
+  ) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = NULL,
+    fill = NULL,
+    caption = "Replicates Figure 1 and Supplementary Figure S1 of ter Avest 2024 (whiskers here are 1.5 IQR, outliers hidden)."
+  ) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+## Week-16 outcomes versus the paper
+
+```{r outcomes}
+iqr_fmt <- function(x, digits = 1) {
+  sprintf(
+    paste0("%.", digits, "f (%.", digits, "f-%.", digits, "f)"),
+    median(x),
+    quantile(x, 0.25),
+    quantile(x, 0.75)
+  )
+}
+
+outcome <- wk16 |>
+  group_by(population, arm) |>
+  summarise(
+    hb_med = median(hb_obs),
+    ldh_med = median(ldh_obs),
+    pct_ldh_normal = 100 * mean(ldh_obs < 226),
+    pct_hb_normal = 100 * mean(hb_obs > 12),
+    pct_sub = 100 * mean(Cc < 396),
+    Trough = iqr_fmt(Cc),
+    Hb = iqr_fmt(hb_obs),
+    LDH = iqr_fmt(ldh_obs, 0),
+    .groups = "drop"
+  )
+
+published <- tribble(
+  ~population, ~arm, ~p_hb, ~p_ldh, ~p_ldh_normal, ~p_hb_normal, ~p_sub,
+  "Eculizumab-naive", "Standard dosing", "11.7 (10.4-13.1)", "225 (159-331)", 50.2, 45.6, 3,
+  "Eculizumab-naive", "Individualized dosing", "11.7 (10.3-13.1)", "226 (168-327)", 50.0, 44.4, 1,
+  "Prior eculizumab", "Standard dosing", "11.7 (10.4-13.1)", "170 (124-242)", 70.4, 45.6, 3,
+  "Prior eculizumab", "Individualized dosing", "11.7 (10.3-13.0)", "174 (125-241)", 70.4, 43.6, 2
+) |>
+  mutate(
+    p_hb_med = as.numeric(sub(" .*", "", p_hb)),
+    p_ldh_med = as.numeric(sub(" .*", "", p_ldh))
+  )
+
+cmp <- outcome |>
+  mutate(arm = as.character(arm)) |>
+  left_join(published, by = c("population", "arm"))
+
+cmp |>
+  transmute(
+    population,
+    arm,
+    Trough,
+    Hb,
+    p_hb,
+    LDH,
+    p_ldh,
+    `LDH < 226 (%)` = sprintf("%.1f / %.1f", pct_ldh_normal, p_ldh_normal),
+    `Hb > 12 (%)` = sprintf("%.1f / %.1f", pct_hb_normal, p_hb_normal),
+    `Trough < 396 (%)` = sprintf("%.1f / %g", pct_sub, p_sub)
+  ) |>
+  rename(
+    "Population" = population,
+    "Arm" = arm,
+    "Trough, ug/mL (sim)" = Trough,
+    "Hb, g/dL (sim)" = Hb,
+    "Hb, g/dL (paper)" = p_hb,
+    "LDH, U/L (sim)" = LDH,
+    "LDH, U/L (paper)" = p_ldh
+  ) |>
+  knitr::kable(caption = "Week-16 median (IQR) and percentages, simulated / paper. Paper values: ter Avest 2024 Results and Supplementary Results.")
+
+stopifnot(
+  # Central tendency: a mis-transcribed Emax, EC50 or baseline moves these
+  # medians by far more than 6%.
+  all(abs(cmp$hb_med / cmp$p_hb_med - 1) < 0.06),
+  all(abs(cmp$ldh_med / cmp$p_ldh_med - 1) < 0.12),
+  # Proportions: 200 patients per population give a binomial SE of about
+  # 3.5 percentage points near 50%.
+  all(abs(cmp$pct_ldh_normal - cmp$p_ldh_normal) < 12),
+  all(abs(cmp$pct_hb_normal - cmp$p_hb_normal) < 12),
+  all(cmp$pct_sub < 10)
+)
+```
+
+The eculizumab-naive LDH median of this 200-patient cohort sits about 10% above
+the paper's. LDH has the widest spread of the three outputs (log-scale SD about
+0.5), so this is sampling variation: the same standard-dosing simulation with
+4000 eculizumab-naive patients, run by the maintainers, gives a week-16 LDH of
+231 (158-339) U/L with 47.7% below 226 U/L, against 225 (159-331) U/L and 50.2%
+in the paper.
+
+The paper does not print the median week-16 trough concentration of the whole
+cohort; Figure 1A and Supplementary Figure S1A show a standard-dosing median of
+about 610 ug/mL (IQR about 530-710 ug/mL, read from the figure by the
+maintainers), which the simulated cohort matches.
+
+## Regimen changes and drug cost
+
+```{r regimen-changes}
+changes <- wk16 |>
+  filter(arm == "Individualized dosing") |>
+  mutate(
+    doses_per_14d = lengths(regimen_days[step2]),
+    intensified = step2 == "intensified",
+    prolonged = step2 %in% c("prolonged_6_11", "prolonged_8")
+  ) |>
+  group_by(population) |>
+  summarise(
+    pct_intensified = 100 * mean(intensified),
+    pct_prolonged = 100 * mean(prolonged),
+    pct_cost_change = 100 * (mean(doses_per_14d) / 4 - 1),
+    .groups = "drop"
+  ) |>
+  mutate(
+    p_intensified = c(2.3, 1.4),
+    p_prolonged = c(28.2, 36.7),
+    p_cost_change = c(-4.7, -8.2)
+  )
+
+changes |>
+  transmute(
+    Population = population,
+    `Intensified (%)` = sprintf("%.1f / %.1f", pct_intensified, p_intensified),
+    `Prolonged (%)` = sprintf("%.1f / %.1f", pct_prolonged, p_prolonged),
+    `Maintenance drug cost change (%)` = sprintf("%.1f / %.1f", pct_cost_change, p_cost_change)
+  ) |>
+  knitr::kable(caption = "Regimen in use at week 16 of the individualized arm, simulated / paper (Results; Supplementary Results). Cost is proportional to the number of 1080 mg injections.")
+
+stopifnot(
+  all(changes$pct_intensified < 10),
+  all(abs(changes$pct_prolonged - changes$p_prolonged) < 15),
+  all(changes$pct_cost_change < 0),
+  all(changes$pct_cost_change > -20)
+)
+```
+
+# PKNCA validation
+
+PKNCA summarises the steady-state dosing cycle from day 98 to day 112 of the
+standard regimen (the cycle ending at the week-16 trough), using the same
+virtual patients with a 6-hour sampling grid.
+
+```{r pknca}
+nca_obs <- c(0, seq(98 * day_h, week16_h, by = 6))
+sim_nca <- solve_plans(rep(list(rep("standard", 3)), n_pt), nca_obs) |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = population) |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- tibble(time = cycle_doses("standard", 0, 112), amt = 1080) |>
+  tidyr::crossing(distinct(sim_nca, id, treatment))
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 98 * day_h,
+  end = week16_h,
+  cmax = TRUE,
+  cmin = TRUE,
+  cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ref <- tibble(
+  treatment = c("Eculizumab-naive", "Prior eculizumab"),
+  cmin = 610
+)
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = nca_ref,
+  by = "treatment",
+  params = c("cmin", "cmax", "cav"),
+  units = c(cmin = "ug/mL", cmax = "ug/mL", cav = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  nca_cmp,
+  caption = "Steady-state NCA over days 98-112 of 1080 mg twice weekly. Reference: Figure 1A median trough, read from the figure. * marks a difference above 20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+nca_sum <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmin", "cmax", "cav")) |>
+  group_by(PPTESTCD) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+nca_sum |>
+  mutate(med = round(med)) |>
+  rename("NCA parameter" = PPTESTCD, "Median, both populations (ug/mL)" = med) |>
+  knitr::kable(caption = "Simulated steady-state exposure, days 98-112.")
+stopifnot(
+  nrow(nca_sum) == 3,
+  abs(nca_sum$med[nca_sum$PPTESTCD == "cmin"] / 610 - 1) < 0.15,
+  # Analytic steady-state average: F * dose * 4 / (CL * 336 h) for a 70 kg
+  # patient is 0.766 * 4320 / (0.015 * 336) = 657 ug/mL.
+  abs(nca_sum$med[nca_sum$PPTESTCD == "cav"] / 657 - 1) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+- **Simulation model, not a fit.** All values come from the NONMEM code in
+  Supplementary Material 1, which the authors assembled from the FDA review,
+  the EMA assessment report (Table 3) and the EMA summary of product
+  characteristics. Constants hard-coded in the code (weight exponents, the two
+  Emax trendlines and the three prior-eculizumab LDH values) are wrapped in
+  `fixed()`; the `$THETA` values are not.
+- **Complement C3 covariate omitted.** The manufacturer's model has
+  time-varying C3 as a covariate on clearance and volume; the FDA review does
+  not give its functional form, so the authors left it out (Discussion). The
+  packaged model follows the code.
+- **Creatinine clearance is a covariate column.** The supplementary code does
+  not read creatinine clearance from data; it draws it per patient as
+  `CRCL = 120 * EXP(ETA(5))` with an assumed 30% IIV. The packaged model reads
+  `CRCL` (mL/min, not BSA-normalised) from the data so that observed values can
+  be supplied, and the vignette cohort reproduces the authors' draw. The
+  distribution of Emax is unchanged.
+- **Hemoglobin and LDH error terms.** The code implements the hemoglobin
+  additive error and the LDH exponential error as random effects
+  (`HB = ... + ETA(10)`, `LDH = ... * EXP(ETA(11))`), so each simulated
+  patient keeps one draw for the whole simulation. The authors reported one
+  time point (week 16), where the two forms are equivalent. The model file
+  encodes them as residual error (`addSd_hb`, `expSd_ldh`), which redraws them
+  for each observation; the vignette draws them once per patient, as the
+  code does, so that the standard and individualized arms compare the same
+  patients.
+- **Concentrations used for decisions.** The PD responses are driven by the
+  individual prediction (`C3 = IPRED` in the code), and the vignette also uses
+  the individual prediction, without the proportional assay error, for the
+  week-7 trough decision and for the reported troughs. The paper does not say
+  which it used.
+- **Timing of the TCI decisions.** Table 1 gives the decision points as
+  "after > 7 weeks" and "after 4 weeks", and the Methods say the trough was
+  measured on day 49. The vignette measures the trough and LDH just before the
+  day-49 dose, applies the new regimen from the next 14-day cycle (day 56),
+  checks LDH on day 77 in patients on a prolonged interval and applies a
+  step back from day 84. The week-16 outcome is the trough at day 112, before
+  that day's dose.
+- **Table 1 typographical error.** The row "< 296 ug/mL, LDH < 226 U/L:
+  standard dose" is read as "< 396 ug/mL", the threshold every other row
+  uses. An LDH of exactly 226 U/L is treated as not above the limit.
+- **Drug cost.** The paper's mean yearly maintenance cost assumes US$4,404
+  per injection; the vignette expresses the change as the ratio of mean
+  injections per 14 days in the regimen in use at week 16 to the standard 4.
+  The paper does not say over which period its maintenance regimen was
+  counted, and the simulated reductions (about 6% and 9.5%) are slightly
+  larger than its 4.7% and 8.2%.
+- **Body weight.** The NHANES sample is approximated by a log-normal
+  distribution with the reported median and IQR. Height and sex do not enter
+  the model.
+- **Eculizumab populations.** The prior-eculizumab percentages for intensified
+  dosing are reported as 1.4% (main text) and 1.3% (supplement); 1.4% is used.
+  The supplementary Results paragraph for prior-eculizumab patients is
+  headed with the eculizumab-naive wording of the main text; its numbers are
+  the prior-eculizumab results and are used as such.
+- **Errata.** No correction notice for this article was found on the
+  publisher's page or in Europe PMC as of 2026-12-09.
