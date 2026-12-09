@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Liebchen 2021 meropenem ([doi:10.3390/antibiotics10060715](https://doi.org/10.3390/antibiotics10060715)) -- critically ill adults on continuous-infusion meropenem.
+- Add Gijsen 2021 meropenem ([doi:10.3390/microorganisms9061310](https://doi.org/10.3390/microorganisms9061310)) -- critically ill adults with and without extracorporeal membrane oxygenation.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
