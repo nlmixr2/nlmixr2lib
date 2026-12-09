@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Martson 2022 ganciclovir / valganciclovir and CMV viral load ([doi:10.1093/jac/dkab419](https://doi.org/10.1093/jac/dkab419)) -- adult haematopoietic-stem-cell and solid-organ transplant recipients.
+- Add Gastine 2022 ampicillin + gentamicin joint model ([doi:10.1093/jac/dkab413](https://doi.org/10.1093/jac/dkab413)) -- neonates with suspected sepsis in Kenya.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

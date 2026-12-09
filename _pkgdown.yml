@@ -560,8 +560,8 @@ navbar:
         href: articles/JimenezToro_2020_ampicillin_ceftriaxone.html
       - text: "Ampicillin foal (Bardhi 2026)"
         href: articles/Bardhi_2026_ampicillin_foal.html
-      - text: "Ampicillin mouse (JimenezToro 2020)"
-        href: articles/JimenezToro_2020_ampicillin_ceftriaxone.html
+      - text: "Ampicillin gentamicin (Gastine 2022)"
+        href: articles/Gastine_2022_ampicillin_gentamicin.html
       - text: "Ampicillin sulbactam (Soto 2014)"
         href: articles/Soto_2014_ampicillin_sulbactam.html
       - text: "Ampreloxetine (Kanodia 2021)"
@@ -13360,7 +13360,7 @@ articles:
   - articles/Gaspar_2025_fexofenadine
   - articles/Gasthuys_2018_desmopressin_piglet
   - articles/Gasthuys_2023_paracetamol
-  - articles/Gastine_2019_micafungin
+  - articles/Gastine_2022_ampicillin_gentamicin
   - articles/Gastonguay_2005_efaproxiral
   - articles/Gatault_2015_eculizumab
   - articles/Gatti_1996_dapsone

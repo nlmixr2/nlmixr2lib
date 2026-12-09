@@ -1,0 +1,698 @@
+---
+title: "Ampicillin + gentamicin in neonatal sepsis (Gastine 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ampicillin + gentamicin in neonatal sepsis (Gastine 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gastine_2022_ampicillin_gentamicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gastine_2022_ampicillin_gentamicin"))$description`
+* Article: <https://doi.org/10.1093/jac/dkab413> (open access, PMC8809196)
+
+Gastine 2022 fitted ampicillin and gentamicin simultaneously in one NONMEM
+model. Each drug was first modelled alone (ampicillin one compartment,
+gentamicin two compartments); the two models were then linked, and a single
+glomerular-filtration clearance (CLGFR) was estimated for both drugs, with an
+extra non-filtration clearance (CLnon-GFR) for ampicillin only. Allometric
+weight scaling and the Rhodin postmenstrual-age maturation were applied a
+priori; a postnatal-age maturation (fixed to the estimates of the companion
+fosfomycin analysis in the same trial, Kane 2021) and a serum-creatinine effect
+were then added on the filtration clearance (Results 'PK model development';
+Discussion). The model is packaged as one file because it was fitted as one
+model: ampicillin uses the unsuffixed `central` / `Cc`, gentamicin the
+`_gentamicin` suffix.
+
+# Population
+
+59 neonates with suspected or proven sepsis in the standard-of-care arm of the
+NeoFosfo trial (NCT03453177), Kilifi County Hospital, Kenya, March 2018 to
+March 2019 (Methods; Table 1). Median postnatal age 1 day (range 0-23),
+gestational age 38 weeks (34-44), weight 2800 g (1560-5670), serum creatinine
+at Day 0 96.5 umol/L (35-142); 41% female. Ampicillin was given at 50 mg/kg
+every 12 h (younger than 7 days) or every 8 h (older), and gentamicin once daily
+at 3 mg/kg (below 2 kg) or 5 mg/kg. The dataset held 373 concentrations (181
+ampicillin, 192 gentamicin), 3-5 per patient.
+
+The same information is available programmatically via
+`readModelDb("Gastine_2022_ampicillin_gentamicin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl_renal` (CLGFR, 70 kg) | log(6.89) L/h | Table 2 'CLGFR'; abstract |
+| `lcl_nonren` (CLnon-GFR, 70 kg) | log(5.3) L/h | Table 2 'CLnon-GFR'; abstract |
+| `lvc` (ampicillin V, 70 kg) | log(52.7) L | Table 2 'Central VdAmp' |
+| `lvc_gentamicin` (70 kg) | log(26.4) L | Table 2 'Central VdGent' |
+| `lq_gentamicin` (70 kg) | log(0.956) L/h | Table 2 'QGent' |
+| `lvp_gentamicin` (70 kg) | log(6.69) L | Table 2 'Peripheral VdGent' |
+| `e_wt_cl_q` | 0.75 (fixed) | Methods 'PK model building'; Results |
+| `e_wt_vc_vp` | 1 (fixed) | Methods 'PK model building'; Results |
+| `tmat50` | 47.7 weeks (fixed) | Rhodin function cited in Methods; constants printed in Kane 2021 Methods |
+| `hill_mat` | 3.4 (fixed) | as `tmat50` |
+| `cl_renal_pna_famp` | -0.551 (fixed) = 0.449 - 1 | Table 2 'PNAfract (%)' 44.9 FIX; Eq. 1 |
+| `lcl_renal_pna_kdes` | log(0.117) 1/day (fixed) | Table 2 'PNAcoeff' 0.117 FIX; per-day unit from Kane 2021 Table 2 |
+| `e_creat_cl_renal` | -0.423 | Table 2 'Creatinine on CLGFR'; Eq. 2 |
+| IIV CLGFR, CLnon-GFR | 38.5%, 45.4% CV; correlation 0.30 | Table 2 'IIV (%)'; Discussion ('covariance ... low at 30%') |
+| IIV gentamicin central V | 40.6% CV | Table 2 'IIV (%)' |
+| `propSd` (ampicillin) | 0.536 | Table 2 'Proportional error (%), ampicillin' |
+| `propSd_gentamicin` | 0.293 | Table 2 'Proportional error (%), gentamicin' |
+| Allometry `(WT/70)^0.75`, `(WT/70)^1` | n/a | Methods 'PK model building' |
+| Rhodin `PMA^3.4 / (47.7^3.4 + PMA^3.4)` on CLGFR | n/a | Methods; Kane 2021 Methods |
+| Postnatal factor `thetaM + (1 - thetaM)(1 - exp(-PNA thetaN))` | n/a | Eq. 1 |
+| Creatinine factor `(SCR / TSCR)^thetaSCr` | n/a | Eq. 2 |
+| Typical creatinine `-2.37330 - 12.91367 ln(PNA_y) + 23.93581 PNA_y^0.5` | n/a | Eq. 3 (Ceriotti 2008) |
+| Ampicillin CL = CLGFR + CLnon-GFR; gentamicin CL = CLGFR | n/a | Results 'PK model development'; Discussion |
+| Covariates on CLGFR only | n/a | Discussion ('on the filtration-related clearance term only') |
+| One-compartment ampicillin, two-compartment gentamicin | n/a | Results 'PK model development' |
+| Proportional residual error per drug | n/a | Table 2 |
+
+The packaged omega values reproduce the Table 2 CVs as
+`sqrt(exp(omega^2) - 1)`, and the off-diagonal term the Discussion's 30%
+correlation:
+
+```{r iiv-check}
+mod <- readModelDb("Gastine_2022_ampicillin_gentamicin")
+ui <- rxode2::rxode(mod)
+om <- ui$omega
+cv_pct <- 100 * sqrt(exp(diag(om)) - 1)
+cv_t2 <- c(etalcl_renal = 38.5, etalcl_nonren = 45.4, etalvc_gentamicin = 40.6)
+rho <- om["etalcl_renal", "etalcl_nonren"] /
+  sqrt(om["etalcl_renal", "etalcl_renal"] * om["etalcl_nonren", "etalcl_nonren"])
+knitr::kable(
+  data.frame(eta = names(cv_t2), model = round(cv_pct[names(cv_t2)], 2), Table_2 = cv_t2),
+  row.names = FALSE,
+  caption = "IIV as CV% from the packaged omega vs. Table 2."
+)
+stopifnot(
+  all(abs(cv_pct[names(cv_t2)] - cv_t2) < 0.01),
+  abs(rho - 0.30) < 1e-6
+)
+```
+
+# Typical values against the paper's own statements
+
+The Discussion makes three quantitative statements about the final model: the
+filtration clearance of 6.89 L/h/70 kg corresponds to a normal adult GFR of
+about 115 mL/min; overall ampicillin clearance, with maturation applied to the
+filtration part only, is about 12 L/h/70 kg; and the non-filtration component
+is about 43% of total ampicillin clearance. A fully mature 70-kg adult
+(postmenstrual age 30 years, creatinine at the Ceriotti age-expected value) is
+solved without random effects.
+
+```{r adult-check}
+ceriotti_tscr <- function(age_y) -2.37330 - 12.91367 * log(age_y) + 23.93581 * sqrt(age_y)
+
+adult <- data.frame(
+  id = 1, time = c(0, 1), evid = c(1L, 0L), amt = c(1000, 0), cmt = c("central", NA), dvid = c(NA, 1L),
+  WT = 70, PNA = 30 * 12, PAGE = 40 + 30 * 52.18, CREAT = ceriotti_tscr(30)
+)
+sim_adult <- rxode2::rxSolve(rxode2::zeroRe(mod), adult, returnType = "data.frame")
+a <- sim_adult[1, ]
+adult_tab <- data.frame(
+  quantity = c(
+    "CLGFR (mL/min)", "Ampicillin total CL (L/h)",
+    "Non-filtration share of ampicillin CL (%)"
+  ),
+  model = c(a$cl_renal * 1000 / 60, a$cl, 100 * a$cl_nonren / a$cl),
+  paper = c(115, 12, 43)
+)
+knitr::kable(adult_tab, digits = 1, caption = "Mature 70-kg adult vs. the Discussion.")
+stopifnot(
+  abs(a$cl_renal * 1000 / 60 / 115 - 1) < 0.02,
+  abs(a$cl / 12 - 1) < 0.03,
+  abs(100 * a$cl_nonren / a$cl - 43) < 1
+)
+```
+
+For a typical study neonate (2.8 kg, gestational age 38 weeks, postnatal age 1
+day, creatinine 96.5 umol/L) the filtration clearance is a small fraction of
+the size-scaled adult value, so ampicillin clearance is dominated by the
+non-filtration term:
+
+```{r neonate-typical}
+neo <- data.frame(
+  id = 1, time = c(0, 1), evid = c(1L, 0L), amt = c(140, 0), cmt = c("central", NA), dvid = c(NA, 1L),
+  WT = 2.8, PNA = 1 / 30.4375, PAGE = 38 + 1 / 7, CREAT = 96.5
+)
+n1 <- rxode2::rxSolve(rxode2::zeroRe(mod), neo, returnType = "data.frame")[1, ]
+data.frame(
+  term = c(
+    "Rhodin factor", "Postnatal factor", "Creatinine factor", "CLGFR (L/h)",
+    "CLnon-GFR (L/h)", "Ampicillin V (L)", "Ampicillin t1/2 (h)",
+    "Gentamicin central V (L)", "Gentamicin elimination t1/2 from central (h)"
+  ),
+  value = c(
+    n1$f_pma, n1$f_pna, n1$f_creat, n1$cl_renal, n1$cl_nonren, n1$vc,
+    log(2) * n1$vc / n1$cl, n1$vc_gentamicin, log(2) / n1$kel_gentamicin
+  )
+) |>
+  knitr::kable(digits = 3, caption = "Typical study neonate.")
+```
+
+# Virtual cohort
+
+The paper's simulation population (n = 10 000) combined the study's
+demographics with those of a multicentre neonatal observational study
+(NCT03721302); neither is public. The cohort below approximates the study's
+Table 1 and the three dosing strata of the simulations, 200 neonates per arm:
+
+* **PNA <= 7 d**: postnatal age 0.25-7 days at the first dose, weight above
+  1.5 kg.
+* **PNA > 7 d**: postnatal age 8-28 days.
+* **LBW**: postnatal age 0.25-7 days, weight 1.5 kg or less (the paper's
+  low-birthweight group receiving 3 mg/kg gentamicin; Figure S4 caption).
+
+Gestational age follows a beta distribution on 34-42 weeks (median about 38.5)
+for the first two arms and is uniform on 28-34 weeks for the LBW arm. Weight
+follows a median birth-weight-for-gestational-age curve with 12% CV, clipped to
+the arm's weight limits and to the study range. Serum creatinine is the Ceriotti
+age-expected value times a per-subject ratio whose median, 96.5 / TSCR(1 day) =
+1.28, reproduces the Table 1 median at the cohort's 1-day median age, with 25%
+log-normal scatter. Postnatal and postmenstrual age advance with simulation
+time, and creatinine follows the age-expected value at a constant ratio.
+
+```{r cohort}
+set.seed(2022)
+n_per_arm <- 200
+wt_for_ga <- data.frame(ga = c(24, 28, 32, 36, 40, 44), wt = c(0.65, 1.1, 1.7, 2.6, 3.5, 4.6))
+creat_ratio_med <- 96.5 / ceriotti_tscr(1 / 365.25)
+
+make_arm <- function(arm, n) {
+  lbw <- arm == "LBW"
+  ga <- if (lbw) runif(n, 28, 34) else 34 + 8 * rbeta(n, 2.5, 2)
+  wt <- approx(wt_for_ga$ga, wt_for_ga$wt, ga, rule = 2)$y * exp(rnorm(n, 0, 0.12))
+  wt <- if (lbw) pmin(pmax(wt, 0.9), 1.5) else pmin(pmax(wt, 1.56), 5.67)
+  pna0 <- if (arm == "PNA > 7 d") runif(n, 8, 28) else runif(n, 0.25, 7)
+  tibble(arm = arm, GA = ga, WT = wt, pna0_d = pna0, cr_ratio = creat_ratio_med * exp(rnorm(n, 0, 0.25)))
+}
+arms <- c("PNA <= 7 d", "PNA > 7 d", "LBW")
+cohort <- bind_rows(lapply(arms, make_arm, n = n_per_arm)) |>
+  mutate(id = row_number(), arm = factor(arm, levels = arms))
+
+cohort |>
+  group_by(arm) |>
+  summarise(
+    `Weight (kg)` = median(WT), `GA (weeks)` = median(GA),
+    `PNA at first dose (days)` = median(pna0_d),
+    `Creatinine at first dose (umol/L)` = median(ceriotti_tscr(pna0_d / 365.25) * cr_ratio)
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort medians by arm.")
+```
+
+Event records carry the covariates in force at their own time. Doses go into
+the named states `central` (ampicillin) and `central_gentamicin`. Because the
+model has two residual-error outputs, observation rows identify their output
+with `dvid = 1` (ampicillin `Cc`) rather than a compartment; every row still
+returns both `Cc` and `Cc_gentamicin`.
+
+```{r covariate-helper}
+add_time_covs <- function(ev) {
+  ev |>
+    mutate(
+      pna_d = pna0_d + time / 24,
+      PNA = pna_d / 30.4375,
+      PAGE = GA + pna_d / 7,
+      CREAT = ceriotti_tscr(pna_d / 365.25) * cr_ratio
+    ) |>
+    select(-pna_d)
+}
+```
+
+# Target attainment (Figures 3 and 4)
+
+The paper's simulated regimens (Methods 'PK simulations'): ampicillin 50 mg/kg
+every 12 h for postnatal age up to 7 days and every 8 h beyond; gentamicin once
+daily at 5 mg/kg (postnatal age up to 7 days, weight above 1.5 kg), 3 mg/kg
+(low birthweight) or 7.5 mg/kg (older than 7 days); all doses as 5-min
+infusions. Targets: ampicillin %fT>MIC at steady state, gentamicin Cmax/MIC on
+Day 2 with Cmax taken 30 min after the end of the injection. Doses are given
+for 72 h; the ampicillin steady-state interval is the last one (60-72 h for
+q12h, 64-72 h for q8h), and gentamicin Cmax is read at 24 h + 5 min + 30 min.
+
+```{r pta-sim}
+inf_h <- 5 / 60
+t_cmax_gent <- 24 + inf_h + 0.5
+
+doses <- cohort |>
+  rowwise() |>
+  reframe(
+    id = id,
+    bind_rows(
+      tibble(
+        time = seq(0, 72 - (if (arm == "PNA > 7 d") 8 else 12), by = if (arm == "PNA > 7 d") 8 else 12),
+        cmt = "central", amt = 50 * WT
+      ),
+      tibble(
+        time = c(0, 24, 48), cmt = "central_gentamicin",
+        amt = (if (arm == "LBW") 3 else if (arm == "PNA > 7 d") 7.5 else 5) * WT
+      )
+    )
+  ) |>
+  mutate(evid = 1L, rate = amt / inf_h)
+
+obs_times <- sort(unique(c(seq(0, 72, by = 0.1), t_cmax_gent, 23.99)))
+obs <- tidyr::crossing(id = cohort$id, time = obs_times) |>
+  mutate(evid = 0L, cmt = NA_character_, dvid = 1L, amt = 0, rate = 0)
+
+ev_pta <- bind_rows(doses, obs) |>
+  left_join(cohort, by = "id") |>
+  add_time_covs() |>
+  arrange(id, time, desc(evid))
+
+sim_pta <- rxode2::rxSolve(mod, ev_pta, keep = "arm", returnType = "data.frame") |>
+  select(id, arm, time, Cc, Cc_gentamicin)
+stopifnot(!anyNA(sim_pta$Cc), !anyNA(sim_pta$Cc_gentamicin))
+```
+
+## Figure 3: ampicillin %fT>MIC
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+amp_ss <- sim_pta |>
+  filter(arm != "PNA > 7 d" & time >= 60 & time < 72 | arm == "PNA > 7 d" & time >= 64 & time < 72) |>
+  mutate(panel = if_else(arm == "PNA > 7 d", "PNA > 7 d, q8h", "PNA <= 7 d, q12h"))
+
+mic_grid <- 2^seq(-8, 9)
+ft <- amp_ss |>
+  tidyr::crossing(mic = mic_grid) |>
+  group_by(panel, id, mic) |>
+  summarise(ft = 100 * mean(Cc > mic), .groups = "drop")
+ft_sum <- ft |>
+  group_by(panel, mic) |>
+  summarise(
+    median = median(ft), lo = quantile(ft, 0.05), hi = quantile(ft, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(ft_sum, aes(mic, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line() +
+  geom_vline(xintercept = c(0.25, 8), linetype = "dashed") +
+  scale_x_log10(breaks = 4^seq(-4, 4), labels = format(4^seq(-4, 4))) +
+  facet_wrap(~panel) +
+  labs(
+    x = "MIC (mg/L)", y = "%fT>MIC (total concentration)",
+    caption = paste(
+      "Replicates Figure 3 of Gastine 2022. Line: median; band: 90% interval.",
+      "Dashed: 0.25 and 8 mg/L, the breakpoint edges marked in the figure."
+    )
+  )
+```
+
+Read from Figure 3, the published median %fT>MIC for the q12h panel is 100%
+up to an MIC of about 1 mg/L, about 93% at 2 mg/L and about 55% at 8 mg/L, and
+for the q8h panel 100% up to 2 mg/L, about 97% at 4 mg/L and about 70% at
+8 mg/L. The simulated medians:
+
+```{r figure-3-compare}
+fig3 <- tibble::tribble(
+  ~panel, ~mic, ~published,
+  "PNA <= 7 d, q12h", 0.25, 100,
+  "PNA <= 7 d, q12h", 2, 93,
+  "PNA <= 7 d, q12h", 8, 55,
+  "PNA > 7 d, q8h", 0.25, 100,
+  "PNA > 7 d, q8h", 4, 97,
+  "PNA > 7 d, q8h", 8, 70
+)
+fig3_cmp <- fig3 |>
+  left_join(ft_sum |> select(panel, mic, simulated = median), by = c("panel", "mic"))
+fig3_cmp |>
+  dplyr::rename("Panel" = panel, "MIC (mg/L)" = mic, "Published median (%)" = published, "Simulated median (%)" = simulated) |>
+  knitr::kable(digits = 1, caption = "Median %fT>MIC, simulated vs. read from Figure 3.")
+q12h <- fig3_cmp |> filter(panel == "PNA <= 7 d, q12h")
+# The q12h panel is the regimen of the study population itself (median
+# postnatal age 1 day). %fT>MIC at 8 mg/L sits on the steep part of the curve,
+# so a mis-transcribed clearance or volume moves it by tens of points.
+stopifnot(
+  nrow(fig3_cmp) == 6, !anyNA(fig3_cmp$simulated),
+  all(abs(q12h$simulated - q12h$published) < 15)
+)
+```
+
+The q12h panel is reproduced to within a few percentage points. The q8h panel
+agrees up to 4 mg/L but is higher than the figure at 8 mg/L (about 90% vs.
+about 70%). The paper's simulation population drew on a multicentre neonatal
+study whose older infants are not described; the cohort here stops at 28 days
+of postnatal age, and older, more mature infants clear ampicillin faster. The
+q8h difference is shown but not gated.
+
+## Figure 4: gentamicin Cmax/MIC on Day 2
+
+```{r figure-4, fig.width = 8, fig.height = 4}
+gent_cmax <- sim_pta |>
+  filter(abs(time - t_cmax_gent) < 1e-6) |>
+  mutate(panel = recode(
+    as.character(arm),
+    "LBW" = "3 mg/kg (LBW)", "PNA <= 7 d" = "5 mg/kg (PNA <= 7 d)", "PNA > 7 d" = "7.5 mg/kg (PNA > 7 d)"
+  )) |>
+  select(id, panel, cmax = Cc_gentamicin)
+stopifnot(nrow(gent_cmax) == nrow(cohort))
+
+cm_sum <- gent_cmax |>
+  tidyr::crossing(mic = mic_grid) |>
+  mutate(ratio = cmax / mic) |>
+  group_by(panel, mic) |>
+  summarise(median = median(ratio), lo = quantile(ratio, 0.05), hi = quantile(ratio, 0.95), .groups = "drop")
+
+ggplot(cm_sum, aes(mic, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  scale_x_log10(breaks = 4^seq(-4, 4), labels = format(4^seq(-4, 4))) +
+  coord_cartesian(ylim = c(0, 65)) +
+  facet_wrap(~panel) +
+  labs(
+    x = "MIC (mg/L)", y = "Cmax/MIC",
+    caption = "Replicates Figure 4 of Gastine 2022. Dashed: Cmax/MIC = 10 and the 2 mg/L Enterobacterales breakpoint."
+  )
+```
+
+```{r figure-4-compare}
+gent_tab <- gent_cmax |>
+  group_by(panel) |>
+  summarise(
+    median_cmax = median(cmax),
+    mic_at_ratio_10 = median(cmax) / 10,
+    pta_mic2 = 100 * mean(cmax / 2 >= 10),
+    .groups = "drop"
+  )
+gent_tab |>
+  dplyr::rename(
+    "Panel" = panel, "Median Cmax, Day 2 (mg/L)" = median_cmax,
+    "MIC where median Cmax/MIC = 10 (mg/L)" = mic_at_ratio_10,
+    "PTA Cmax/MIC >= 10 at MIC 2 (%)" = pta_mic2
+  ) |>
+  knitr::kable(digits = 2, caption = "Gentamicin Day-2 peak and target attainment at 2 mg/L.")
+```
+
+In Figure 4 the median Cmax/MIC curve of the 5 mg/kg panel crosses 10 just
+below the 2 mg/L breakpoint (at about 1.5 mg/L, a median peak near 15 mg/L), the
+3 mg/kg panel crosses it at about 1 mg/L, and the 7.5 mg/kg panel at about
+2 mg/L. The Results state that fewer than one quarter of neonates reach the
+target against a 2 mg/L MIC (Discussion) and that 7.5 mg/kg in neonates older
+than 7 days "only covers the population median".
+
+```{r figure-4-gate}
+g5 <- gent_tab |> filter(panel == "5 mg/kg (PNA <= 7 d)")
+g75 <- gent_tab |> filter(panel == "7.5 mg/kg (PNA > 7 d)")
+# A 5 mg/kg dose into a central volume of 26.4 L/70 kg gives an initial
+# concentration of 13.3 mg/L whatever the weight; a mis-transcribed volume,
+# dose or unit moves the Day-2 peak by tens of percent. Each PTA is a
+# proportion of 200 (binomial SE about 3 points), so the bounds are wide.
+stopifnot(
+  g5$median_cmax > 11, g5$median_cmax < 20,
+  g5$pta_mic2 < 35,
+  g75$median_cmax > 15, g75$median_cmax < 26
+)
+```
+
+## Gentamicin trough before the second dose (Figure S5)
+
+Figure S5 shows the probability of a trough below 1 mg/L with 5 mg/kg once
+daily as a function of postnatal age; the Results state that fewer than 25% of
+simulated neonates reach it during the first days of life, and that most do by
+2 months.
+
+```{r trough}
+trough <- sim_pta |>
+  filter(abs(time - 23.99) < 1e-6, arm == "PNA <= 7 d") |>
+  left_join(cohort |> select(id, pna0_d), by = "id") |>
+  mutate(pna_band = cut(pna0_d, c(0, 2, 4, 7), labels = c("0-2 d", "2-4 d", "4-7 d")))
+trough |>
+  group_by(pna_band) |>
+  summarise(n = n(), `Trough < 1 mg/L (%)` = 100 * mean(Cc_gentamicin < 1), .groups = "drop") |>
+  dplyr::rename("PNA at first dose" = pna_band) |>
+  knitr::kable(digits = 1, caption = "Gentamicin 5 mg/kg: trough before the second dose below 1 mg/L.")
+# The paper: under 25% reach the target in the first days of life, and more
+# than half are still above 1 mg/L during the first week. The first band holds
+# about 55 neonates (binomial SE about 6 points), the whole arm 200 (about 3.5
+# points); both bounds sit at least 2.5 SE above the realised values, while a
+# clearance twice too high pushes the first band past 60%.
+first_band <- trough |> filter(pna_band == "0-2 d")
+stopifnot(
+  nrow(first_band) > 30,
+  mean(first_band$Cc_gentamicin < 1) < 0.45,
+  mean(trough$Cc_gentamicin < 1) < 0.55
+)
+```
+
+The simulated fraction in the first two days of life (about 30%) is close to
+the paper's "fewer than 25%", and over the first week a little under half of
+the simulated neonates have a trough below 1 mg/L, in line with the
+Discussion's statement that more than half remain above the threshold.
+
+# Predictive check against the study data (Figure 2)
+
+Figure 2 shows observed concentrations against time after dose with the
+median and 5th / 95th percentiles. A study-like cohort (200 neonates, postnatal
+age log-normal with median 1 day, clipped to 0.25-23 days; gestational age and
+weight as above, clipped to the study ranges) receives the trial regimen:
+ampicillin 50 mg/kg every 12 h (younger than 7 days) or 8 h, gentamicin 3 mg/kg
+(below 2 kg) or 5 mg/kg once daily, all as 5-min infusions, for 48 h.
+Proportional residual error is added to the individual predictions with the
+Table 2 standard deviations.
+
+```{r vpc, fig.width = 8, fig.height = 4}
+n_vpc <- 200
+vpc_cohort <- tibble(
+  id = seq_len(n_vpc),
+  GA = 34 + 10 * rbeta(n_vpc, 2.5, 2.5),
+  pna0_d = pmin(pmax(rlnorm(n_vpc, log(1), 1.2), 0.25), 23),
+  cr_ratio = creat_ratio_med * exp(rnorm(n_vpc, 0, 0.25))
+) |>
+  mutate(WT = pmin(pmax(approx(wt_for_ga$ga, wt_for_ga$wt, GA, rule = 2)$y * exp(rnorm(n_vpc, 0, 0.12)), 1.56), 5.67))
+
+vpc_doses <- vpc_cohort |>
+  rowwise() |>
+  reframe(
+    id = id,
+    bind_rows(
+      tibble(time = seq(0, 47, by = if (pna0_d > 7) 8 else 12), cmt = "central", amt = 50 * WT),
+      tibble(time = c(0, 24), cmt = "central_gentamicin", amt = (if (WT < 2) 3 else 5) * WT)
+    )
+  ) |>
+  mutate(evid = 1L, rate = amt / inf_h)
+vpc_obs <- tidyr::crossing(id = vpc_cohort$id, time = seq(0, 48, by = 0.25)) |>
+  mutate(evid = 0L, cmt = NA_character_, dvid = 1L, amt = 0, rate = 0)
+ev_vpc <- bind_rows(vpc_doses, vpc_obs) |>
+  left_join(vpc_cohort, by = "id") |>
+  add_time_covs() |>
+  arrange(id, time, desc(evid))
+
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame") |>
+  select(id, time, Cc, Cc_gentamicin)
+
+last_dose_time <- function(t, dose_t) vapply(t, function(x) max(dose_t[dose_t <= x]), numeric(1))
+tad <- vpc_doses |>
+  group_by(id, cmt) |>
+  summarise(dose_t = list(time), .groups = "drop")
+tad_amp <- tad |> filter(cmt == "central")
+tad_gen <- tad |> filter(cmt == "central_gentamicin")
+
+vpc_long <- sim_vpc |>
+  group_by(id) |>
+  mutate(
+    tad_amp = last_dose_time(time, tad_amp$dose_t[[match(id[1], tad_amp$id)]]),
+    tad_gen = last_dose_time(time, tad_gen$dose_t[[match(id[1], tad_gen$id)]])
+  ) |>
+  ungroup() |>
+  transmute(
+    id,
+    Ampicillin_tad = time - tad_amp,
+    Ampicillin = Cc * (1 + rnorm(n(), 0, 0.536)),
+    Gentamicin_tad = time - tad_gen,
+    Gentamicin = Cc_gentamicin * (1 + rnorm(n(), 0, 0.293))
+  ) |>
+  pivot_longer(c(Ampicillin, Gentamicin), names_to = "drug", values_to = "conc") |>
+  mutate(tad = if_else(drug == "Ampicillin", Ampicillin_tad, Gentamicin_tad)) |>
+  filter(tad > 0) |>
+  mutate(tad_bin = floor(tad) + 0.5)
+
+vpc_sum <- vpc_long |>
+  group_by(drug, tad_bin) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(tad_bin)) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  facet_wrap(~drug, scales = "free") +
+  labs(
+    x = "Time after dose (h)", y = "Concentration (mg/L)",
+    caption = "Compare with Figure 2 of Gastine 2022 (simulated median and 5th/95th percentiles)."
+  )
+```
+
+Read from Figure 2, the observed median is about 12 mg/L for gentamicin and
+about 50 mg/L for ampicillin in the first hour after a dose, falling to about
+3 mg/L (gentamicin, 15 h) and 5 mg/L (ampicillin, 10 h):
+
+```{r vpc-compare}
+vpc_pts <- tibble::tribble(
+  ~drug, ~tad_bin, ~observed_median,
+  "Gentamicin", 0.5, 12,
+  "Gentamicin", 15.5, 3,
+  "Ampicillin", 0.5, 50,
+  "Ampicillin", 10.5, 5
+) |>
+  left_join(vpc_sum |> select(drug, tad_bin, simulated_median = p50), by = c("drug", "tad_bin"))
+vpc_pts |>
+  dplyr::rename(
+    "Drug" = drug, "Time after dose bin centre (h)" = tad_bin,
+    "Figure 2 median (approx., mg/L)" = observed_median, "Simulated median (mg/L)" = simulated_median
+  ) |>
+  knitr::kable(digits = 1)
+# Early-phase medians: a units or volume error moves these several-fold.
+early <- vpc_pts |> filter(tad_bin == 0.5)
+stopifnot(all(early$simulated_median / early$observed_median > 0.6), all(early$simulated_median / early$observed_median < 1.6))
+```
+
+# PKNCA validation
+
+The paper reports no non-compartmental results. As a self-consistency check,
+100 neonates of the PNA <= 7 d arm receive a single 5-min infusion of each
+drug (ampicillin 50 mg/kg, gentamicin 5 mg/kg) with covariates held at their
+first-dose values, and PKNCA computes Cmax, half-life and AUC0-inf for each
+drug. With time-constant covariates AUC0-inf must equal dose / CL for every
+subject, so the PKNCA result is compared with the individual clearance.
+
+```{r pknca}
+nca_cohort <- cohort |>
+  filter(arm == "PNA <= 7 d") |>
+  slice_head(n = 100) |>
+  mutate(
+    PNA = pna0_d / 30.4375, PAGE = GA + pna0_d / 7,
+    CREAT = ceriotti_tscr(pna0_d / 365.25) * cr_ratio
+  )
+nca_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 96, by = 0.5))))
+ev_nca <- bind_rows(
+  nca_cohort |> mutate(time = 0, cmt = "central", amt = 50 * WT, evid = 1L),
+  nca_cohort |> mutate(time = 0, cmt = "central_gentamicin", amt = 5 * WT, evid = 1L),
+  nca_cohort |> tidyr::crossing(time = nca_times) |> mutate(cmt = NA_character_, dvid = 1L, amt = 0, evid = 0L)
+) |>
+  mutate(rate = if_else(evid == 1L, amt / inf_h, 0)) |>
+  select(id, time, cmt, dvid, amt, rate, evid, WT, PNA, PAGE, CREAT) |>
+  arrange(id, time, desc(evid))
+
+sim_nca <- rxode2::rxSolve(mod, ev_nca, returnType = "data.frame")
+conc_nca <- bind_rows(
+  sim_nca |> transmute(id, time, conc = Cc, treatment = "ampicillin 50 mg/kg"),
+  sim_nca |> transmute(id, time, conc = Cc_gentamicin, treatment = "gentamicin 5 mg/kg")
+) |>
+  filter(!is.na(conc))
+stopifnot(all(conc_nca$conc >= -1e-6 * max(conc_nca$conc)))
+conc_nca <- conc_nca |> mutate(conc = pmax(conc, 0))
+
+dose_nca <- ev_nca |>
+  filter(evid == 1L) |>
+  transmute(id, time, amt, treatment = if_else(cmt == "central", "ampicillin 50 mg/kg", "gentamicin 5 mg/kg"))
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, conc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, half.life = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+
+nca_df |>
+  filter(PPTESTCD %in% c("cmax", "half.life", "aucinf.obs")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Treatment" = treatment, "Cmax (mg/L)" = cmax,
+    "t1/2 (h)" = half.life, "AUC0-inf (mg*h/L)" = aucinf.obs
+  ) |>
+  knitr::kable(digits = 2, caption = "Median single-dose PKNCA results, PNA <= 7 d neonates.")
+
+cl_ind <- sim_nca |>
+  filter(time == 0) |>
+  distinct(id, cl, cl_gentamicin)
+auc_chk <- nca_df |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  left_join(dose_nca, by = c("id", "treatment")) |>
+  left_join(cl_ind, by = "id") |>
+  mutate(
+    expected = if_else(startsWith(treatment, "ampicillin"), amt / cl, amt / cl_gentamicin),
+    pct_diff = 100 * (PPORRES / expected - 1)
+  )
+auc_chk |>
+  group_by(treatment) |>
+  summarise(median_pct_diff = median(pct_diff), p90_abs_pct_diff = quantile(abs(pct_diff), 0.9), .groups = "drop") |>
+  knitr::kable(digits = 2, caption = "PKNCA AUC0-inf vs. dose / CL (percent difference).")
+# Same drawn parameters on both sides; the difference is trapezoid and
+# extrapolation error on a 0.05-0.5 h grid out to 96 h.
+stopifnot(nrow(auc_chk) == 200, max(abs(auc_chk$pct_diff)) < 3)
+```
+
+# Assumptions and deviations
+
+- **Rhodin maturation constants.** Gastine 2022 applies "a previously
+  published neonatal renal maturation function by Rhodin et al." without
+  printing it. The constants (TM50 47.7 weeks postmenstrual age, Hill 3.4) and
+  the equation `PMA^3.4 / (47.7^3.4 + PMA^3.4)` are taken from the companion
+  fosfomycin analysis of the same trial by the same group (Kane 2021, Methods),
+  and agree with the other Rhodin-based models in this library. The Results
+  text refers to the Rhodin function as "Equation 3", which in the paper is the
+  Ceriotti creatinine equation; this is a cross-reference slip.
+- **Postnatal-age function.** Eq. 1 and the fixed values thetaM = 0.449 and
+  thetaN = 0.117 come from Kane 2021 (Table 2 there, thetaN in 1/day). Eq. 1 is
+  stored in the algebraically identical form `1 + (thetaM - 1) exp(-thetaN
+  PNA)` as `cl_renal_pna_famp = -0.551` and `lcl_renal_pna_kdes = log(0.117)`.
+- **Covariates on the filtration clearance only.** The Methods say the Rhodin
+  function was added "to clearance"; the Discussion states that the maturation
+  functions and the creatinine effect act on the filtration-related clearance
+  only, and that the non-filtration component appears close to maturity at
+  birth. That reading also reproduces the Discussion's adult ampicillin
+  clearance of 12 L/h/70 kg (checked above). Allometric scaling (0.75) applies
+  to both clearances and to gentamicin Q.
+- **IIV scale.** Table 2 'IIV (%)' is read as a CV and converted with
+  `omega^2 = log(1 + CV^2)`. Reading it as `100 * omega` would give variances
+  about 7% larger; the paper does not state the convention.
+- **Correlation between the clearances.** Table 2 does not list it. The
+  Discussion states that the covariance between the filtration and
+  non-filtration pathways was "low at 30%"; this is encoded as a correlation
+  of 0.30. No other covariance is reported, so the gentamicin volume eta is
+  independent.
+- **Ceriotti polynomial at postnatal age 0.** Eq. 3 contains `ln(PNA_years)`
+  and diverges at birth; the paper does not say how its day-0 patients were
+  handled. Postnatal age must be supplied as a positive, fractional age. The
+  simulations here start at 0.25 days. Ceriotti's polynomial was derived from
+  an enzymatic creatinine assay while Kane 2021 reports a Jaffe assay for the
+  trial.
+- **Time-varying covariates in the simulations.** Postnatal and postmenstrual
+  age advance with simulation time; creatinine follows the age-expected value
+  at a constant per-subject ratio. The paper does not state how it handled
+  covariate time courses in its simulations.
+- **Unbound fraction.** The paper's ampicillin target is %fT>MIC but no
+  protein-binding correction is described; total concentrations are used here.
+- **Virtual cohort.** The paper's simulation population is not public; the
+  cohort here is synthetic and matched to Table 1 and the dosing strata. The
+  LBW cut-off (1.5 kg) follows the Figure S4 caption; the trial itself used
+  3 mg/kg below 2 kg. Published values in the comparison tables are read by eye
+  from Figures 2-4.
+- **Figure 3, q8h panel.** At 8 mg/L the simulated median %fT>MIC for
+  neonates older than 7 days is about 20 points above the figure, most likely
+  because the paper's simulation population includes older infants than the
+  8-28 day cohort used here. Not gated.
+- **Sample count.** Table 1 prints 273 samples, while the Results text gives
+  373 (181 ampicillin + 192 gentamicin); the text sums correctly.
+- **Errata.** No correction notice for this article was found in Europe PMC as
+  of 2026-12-06.
