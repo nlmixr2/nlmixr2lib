@@ -42,7 +42,8 @@ python3 <queue>/_scripts/acquisition_register.py append <<'EOF'
 EOF
 ```
 
-- `<queue>` is the runner's queue directory, the one that holds `needs_acquisition.jsonl` (agent-stop-and-ask, "Resolve the queue directory"). The command writes that queue's register.
+- `<queue>` is the runner's queue directory: the one that holds `needs_acquisition.jsonl`, `todo/` and `.claude_task_runner/`. The runner always adds it to the session's directories (`--add-dir`), so it is the added directory with those entries, not the worktree you work in.
+- The command writes `<queue>/needs_acquisition.jsonl`, the register beside the `_scripts/` directory that holds the script, whatever the working directory. Give `--register <path>` only to write a different register.
 - stdin holds one JSON object, a JSON list of objects, or one object per line. A supplement or an upstream paper is a row of its own. The quoted `'EOF'` keeps apostrophes and `$` in titles as they are.
 - A `target_path`, when you give one, is the file the paper should be saved as, never a directory.
 - Exit 0: the rows were appended, and it prints how many.
