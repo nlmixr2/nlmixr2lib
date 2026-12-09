@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Balevic 2024 abatacept ([doi:10.1001/jamanetworkopen.2024.7615](https://doi.org/10.1001/jamanetworkopen.2024.7615)) -- adults hospitalized with moderate to severe COVID-19.
+- Add Wimbish 2024 hydromorphone ([doi:10.3389/fvets.2024.1362730](https://doi.org/10.3389/fvets.2024.1362730)) -- healthy Beagle dogs given an intravenous bolus plus 48-h constant rate infusion.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
