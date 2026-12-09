@@ -2523,6 +2523,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Bienert_2010_heartRate.R` (founding example; `rbase_circ_famp = 0.048`), `Bienert_2010_bodyTemperature.R` (`rbase_circ_famp = 0.00326`).
 - **Notes:** The single-harmonic member, on a baseline level, of the `<param>_circ_famp` family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the `cl_circ_famp_day` entry names the biomarker-baseline generalisation. Linear because the amplitude is a signed fraction estimated on the natural scale. Distinct from `lamp`, which carries an ABSOLUTE amplitude in the state's own units.
 
+### cl_circ_famp (**canonical fractional amplitude of a 24-hour cosine rhythm on clearance**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless fractional amplitude of a single-harmonic 24-hour rhythm that multiplies a clearance: `cl(t) = cl * (1 + cl_circ_famp * cos(2 * pi / 24 * (tod - tacro)))`, with `tod` the wall-clock hour of day and the acrophase `ltacro` / `tacro` the hour of maximal clearance. Clearance swings between `cl * (1 - cl_circ_famp)` and `cl * (1 + cl_circ_famp)`.
+- **Source aliases:**
+  - `AMP` -- Turk 2023 Equation 1, `f(t) = AMP * sin(2 * pi / 24 * (t + TDEL)) + 1`, and ESM Table 7 (0.21). The sine-with-shift form is the same function with `tacro = 6 - TDEL` (mod 24).
+- **Example models:** `Turk_2023_metformin.R` (founding example; `cl_circ_famp = 0.21`, acrophase 17.7 h, on the renal clearance of metformin).
+- **Notes:** The single-harmonic, symmetric member, on clearance, of the `<param>_circ_famp` family of [[cl_circ_famp_day]], [[kin_circ_famp1]] and [[rbase_circ_famp]]. Use the `_day` / `_night` pair instead when the source fits separate daytime and nighttime half-sine amplitudes with a fixed day / night split. Linear because the amplitude is a signed fraction estimated on the natural scale. The `tod` symbol in `model()` must not start with `cl`, which the time-varying-clearance check reads as a clearance.
+
 ### kd (**canonical mechanistic dissociation / dissociation-like rate**)
 - **Type:** paper-named-param
 - **Role:** Dissociation rate constant or paper-mechanistic "kd" parameter (paper-specific meaning). Also covers the **equilibrium** dissociation constant of a drug for its receptor, which has concentration units rather than 1/time; the log-transformed `lkd` form carries the `ini()` typical value where the source reports an exponential IIV. The two senses share the symbol in the literature, so the `label()` must state the units.

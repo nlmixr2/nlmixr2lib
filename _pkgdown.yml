@@ -6360,6 +6360,8 @@ navbar:
         href: articles/Dissanayake_2018_metformin.html
       - text: "Metformin (Li 2020)"
         href: articles/Li_2020_metformin.html
+      - text: "Metformin (Turk 2023)"
+        href: articles/Turk_2023_metformin.html
       - text: "Metformin (Yoon 2013)"
         href: articles/Yoon_2013_metformin.html
       - text: "Metformin (vanRongen 2018)"
@@ -14622,6 +14624,7 @@ articles:
   - articles/Tuey_2024_cholecalciferol
   - articles/Tuffal_2023_avalglucosidase_alfa
   - articles/Tuo_2025_clobazam
+  - articles/Turk_2023_metformin
   - articles/Tylutki_2018_amitriptyline
   - articles/Ueno_2018_daclatasvir_asunaprevir
   - articles/Ueshima_2018_apixaban
