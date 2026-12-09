@@ -2192,6 +2192,8 @@ navbar:
         href: articles/Royer_2011_cisplatin.html
       - text: "Cisplatin (Urien 2004)"
         href: articles/Urien_2004_cisplatin.html
+      - text: "Cisplatin (deJong 2023)"
+        href: articles/deJong_2023_cisplatin.html
       - text: "Citalopram (Akil 2016)"
         href: articles/Akil_2016_citalopram.html
       - text: "Cladribine (Lindemalm 2005)"
@@ -15259,6 +15261,7 @@ articles:
   - articles/deCastroSuarez_2020_nimotuzumab
   - articles/deHoogd_2017_morphine
   - articles/deJager_2020_factorviii
+  - articles/deJong_2023_cisplatin
   - articles/deJonge_2005_paclitaxel
   - articles/deKock_2017_sulfadoxinePyrimethamine
   - articles/deKock_2018_sulfadoxinePyrimethamine
