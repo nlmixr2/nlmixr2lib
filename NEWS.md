@@ -2,6 +2,8 @@
 
 # development version
 
+- Rename the mean-arterial-pressure covariate columns to spelled-out canonical names: `MAP_PRESURG` is now `MEAN_ARTERIAL_PRESSURE_PRESURG`, `MAP_BL` is now `MEAN_ARTERIAL_PRESSURE_BL` and `DUR_MAP_BELOW_PRESURG` is now `DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG`, with their covariate effects renamed to match (`e_mean_arterial_pressure_presurg_rmax_map`, `e_mean_arterial_pressure_bl_rmax_map`, `e_dur_mean_arterial_pressure_below_presurg_ph` / `_be`, and `e_mean_arterial_pressure_bl_fb`, formerly `e_bslmap_fb`). Affects the Dings 2026 cafedrine/theodrenaline/ephedrine and neonatal-acidosis models, the Sang 2021 doxorubicin rat and human QSP models and the 19 Wan 2025 kinase-inhibitor QSP models; data supplied to them must use the new column names. Predictions are unchanged. The old names stay registered as source aliases, and `MEAN_ARTERIAL_PRESSURE` is registered for an un-anchored (for example, time-varying) mean arterial pressure.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
