@@ -66,7 +66,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Type:** compartment
 - **Role:** Integrator state `d/dt(auc_central) <- Cc` (or the model's central concentration in its own units) that carries the cumulative area under the central-compartment concentration curve from time zero. It is a bookkeeping output, not a drug pool: it has no volume and nothing flows out of it. Use it when a model reports or is driven by cumulative exposure (an AUC-driven PD endpoint, or AUC read directly from the solve in place of trapezoidal NCA).
 - **Source aliases:** none (the source papers integrate AUC under their own local names, or compute it outside the model).
-- **Example models:** `Beguin_2024_carboplatin_dog.R`, `Beguin_2024_carboplatin_thrombocytopenia_dog.R`, `Cantillon_2018_brilaroxazine.R`, `Assmus_2025_benznidazole_qpcr.R`, `Aoki_2024_intratarget_microdosing_pbpk.R`, `Jones_2019_mab_human_pbpk.R`.
+- **Example models:** `Beguin_2024_carboplatin_dog.R`, `Beguin_2024_carboplatin_thrombocytopenia_dog.R`, `Cantillon_2018_brilaroxazine.R`, `Assmus_2025_benznidazole_qpcr.R`, `Aoki_2024_intratarget_microdosing_pbpk.R`, `Jones_2019_mab_human_pbpk.R`., `vanEsdonk_2020_bim23b065_prl.R` (cumulative BIM23B065 exposure driving the inhibition of PRL synthesis)
 - **Notes:** Record the units in `compartmentData` as concentration x time (`ug*h/L`, `umol*h/L`), never the dosing amount. An accumulator over a different concentration takes that concentration's qualifier (`auc_plasma`, `auc_free`, `auc_int_tumor`); a windowed AUC (`auc_0_24`, `auc_8_16`) is not cumulative from time zero and is not this state. Several models listed above declare `auc_central` in `paper_specific_compartments`, which predates this entry.
 
 ### auc_log_central (**canonical cumulative area under the log-concentration curve accumulator**)
@@ -143,6 +143,14 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Source aliases:** none -- Senek 2018 describes the chains in prose only ("parallel absorption compartments including transit compartments", with five and six transit compartments for levodopa and three and ten for carbidopa).
 - **Example models:** `Senek_2018_levodopa_carbidopa.R` (levodopa `transit_fast1..5` and `transit_slow1..6`; carbidopa `transit_fast1..3_carbidopa` and `transit_slow1..10_carbidopa`; `ktr = (n + 1) / MTT` per Savic 2007, the paper's transit-model reference), `Lee_2020_leuprolide_lucrin_rat.R` and `Lee_2020_leuprolide_ol1_rat.R`, `Lee_2020_leuprolide_ol2_rat.R`, `Lee_2020_leuprolide_ol3_rat.R`, `Lee_2020_leuprolide_ol4_rat.R`, `Lee_2020_leuprolide_ol5_rat.R` (a subcutaneous PLGA microsphere depot: the dose is placed directly in `transit_fast1` (diffusive-release section, fraction E2) and `transit_slow1` (erosive-release section, E3) as well as in `depot` (non-capsuled burst, E1), and both chains empty into `depot`, the release compartment, rather than into `central`; one to three fast stages and two slow stages per formulation, Lee 2020 Equation 1 and Table 2).
 - **Notes:** The absorption analogue of the `effect_slow<n>` / `effect_fast<n>` families above: the same `_slow` / `_fast` qualifier on the `transit` prefix of `compartmentRegex`, chosen over splitting one `transit<n>` numbering between two chains because both chains are the same kind of state, distinguished only by their rate constant. Arbitrary chain lengths validate through the regex; the heading enumerates the lengths the founding model uses. Unlike the effect families, these are dose-transporting chains fed by a dosing compartment, so the mean transit time from the dosing compartment to `central` is `(n + 1) / ktr` for `n` transit states. Use plain `transit<n>` when a model has a single absorption chain, and `depot` / `depot2` (not `depot_fast` / `depot_slow`) for the two dosing compartments, per the parallel-absorption depot convention.
+
+### transit_lin, transit_mm (**canonical parallel single-stage metabolite-formation transit compartments**)
+- **Type:** compartment
+- **Role:** Two parallel one-stage delay compartments between a parent drug and its metabolite, one per elimination route of the parent: `transit_lin` receives the parent mass removed by its LINEAR (first-order) clearance and `transit_mm` the mass removed by its SATURABLE (Michaelis-Menten) elimination; each empties first-order, at its own rate constant, into the metabolite's central compartment. The states carry amounts and always take the metabolite suffix (`transit_lin_<metabolite>`, `transit_mm_<metabolite>`).
+- **Source aliases:**
+  - `TRANSIT` / `TRANSIT2` (compartments 5 and 7, rate constants `KT` / `KT2`) -- van Esdonk 2020 Online Resource 6 NONMEM code; 'KT linear' / 'KT non-linear' in van Esdonk 2019 Table 2.
+- **Example models:** `vanEsdonk_2020_bim23b065_gh.R`, `vanEsdonk_2020_bim23b065_prl.R` (founding examples; BIM23B065 -> BIM23B133 with `ktr_lin_bim23b133` 0.22 /h and `ktr_mm_bim23b133` 0.332 /h).
+- **Notes:** The qualifier names the formation ROUTE, not a position in a chain, so the two compartments are parallel and never numbered (`transit1` / `transit2` would imply a series chain). Distinct from the dual-rate absorption families `transit_fast<n>` / `transit_slow<n>`, which split one dose between two absorption chains, and from a single formation-delay `transit1_<metabolite>` fed by the whole parent clearance (`Krishnatry_2021_molibresib.R`).
 
 ### target (**canonical target compartment**)
 - **Type:** compartment
@@ -3968,11 +3976,19 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Boucher_2016_topiramate_mbma.R` (founding example; landmark logistic dose-response MBMA across 17 arms of six episodic migraine prophylaxis trials, `logit(p) = E0 + eta_study + Emax * DOSE_TPM_MGD / (ED50 + DOSE_TPM_MGD)` with E0 = -2.56, Emax = 2.91, ED50 = 17.5 mg/day).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated by `conv$probOutputRegex` rather than by enumeration; this entry is documentation of what the endpoint means, not a gate. Paresthesia is the commonest dose-limiting adverse event of topiramate, which is why it is the safety side of a therapeutic-index comparison -- the founding paper fitted it as part of a larger benchmarking exercise on topiramate's therapeutic window. The founding model's likelihood is BINOMIAL on each arm's event count out of its arm size (`Yij ~ Binomial(Nij, pij)`), not Bernoulli on an individual, so the placeholder additive residual it exposes is even further from the source likelihood than in the individual-level `prob_<endpoint>` models: a simulation that wants an arm's observed rate should draw `rbinom(1, N_arm, prob_paresthesia) / N_arm`. Distinct from [[prob_peripheral_neuropathy_grade3]], which is a GRADED (CTCAE) neurotoxicity endpoint from an oncology exposure-safety analysis -- paresthesia here is an ungraded all-severity incidence, so the two must not be pooled. Because the driver is a study-arm assigned DOSE rather than an individual exposure metric, a model carrying this output may legitimately have no AUC / Cavg covariate at all.
 
+### growth_hormone (**canonical serum growth hormone output**)
+- **Type:** compartment
+- **Role:** Serum growth hormone (GH, somatotropin) concentration, the PD output of a pulsatile pituitary-secretion model: first-order elimination around a basal secretion rate plus secretion pulses (endocrinology).
+- **Source aliases:**
+  - `GH` (compartment 8, 'GH OBSERVATION') -- van Esdonk 2020 Online Resource 6 NONMEM code.
+- **Example models:** `vanEsdonk_2020_bim23b065_gh.R` (founding example; Gaussian secretion pulses at deconvolution-derived pulse times, inhibited by BIM23B065 through an effect-compartment Emax).
+- **Notes:** Spelled out rather than abbreviated to `gh`, by the maintainers' preference for spelled-out tokens; per-output parameters take the same token (`lrbase_growth_hormone`, `lkel_growth_hormone`, `lpulse_width_growth_hormone`, `lamp_growth_hormone`, `propSd_growth_hormone`). Sibling of `prolactin`, the other anterior-pituitary hormone output; the downstream mediator IGF-1 is the separate `igf1` state.
+
 ### prolactin (**canonical serum prolactin output**)
 - **Type:** compartment
 - **Role:** Serum prolactin PD output (endocrinology).
 - **Source aliases:** none.
-- **Example models:** `Stevens_2012_remoxipride.R`.
+- **Example models:** `Stevens_2012_remoxipride.R`., `vanEsdonk_2020_bim23b065_prl.R` (pool model with a 24-h + 12-h cosine on the release rate, inhibited by BIM23B065)
 
 ### dopamine (**canonical extracellular dopamine output**)
 - **Type:** compartment
@@ -6412,7 +6428,7 @@ Two distinct decompositions of the reticulocyte pool are registered, and a model
 - **Type:** compartment
 - **Role:** Anterior-pituitary lactotroph cells.
 - **Source aliases:** none.
-- **Example models:** `Stevens_2012_remoxipride.R`.
+- **Example models:** `Stevens_2012_remoxipride.R`., `vanEsdonk_2020_bim23b065_prl.R` (Movin-Osswald pool, in serum-concentration units)
 
 ### ncmc (**canonical non-classical monocytes**)
 - **Type:** compartment
@@ -8542,6 +8558,13 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Source aliases:** `m` prefix (`mka`, `mCL/F`, `mV1/F`, `mQ1`, `mV2/F`) and `MET*` compartment names -- Krishnatry 2021 Table 3 and Supplementary Text S2 notation.
 - **Example models:** `Krishnatry_2021_molibresib.R` (doi:10.1002/psp4.12639; formed on a 1:1 molar basis from molibresib extracted by a physiologic liver compartment whose enzyme is auto-induced; two-compartment disposition).
 - **Notes:** Development-code suffix, following the `az5104` / `ast5902` / `thrx195518` pattern. Kept as the full code rather than a chemical abbreviation such as `desethyl`, because the measured quantity is a two-species composite and a chemical name would describe only one of them.
+
+### bim23b133 (**canonical BIM23B133 metabolite suffix of the somatostatin-dopamine chimera BIM23B065**)
+- **Type:** metabolite-suffix
+- **Role:** BIM23B133, the circulating metabolite of BIM23B065 (a somatostatin-dopamine chimera). Used on the `transit_lin_bim23b133` / `transit_mm_bim23b133` formation-delay compartments, the `central_bim23b133` / `peripheral1_bim23b133` compartments, the `lktr_lin_bim23b133` / `lktr_mm_bim23b133` / `lcl_bim23b133` / `lvc_bim23b133` / `lq_bim23b133` / `lvp_bim23b133` parameters, the `Cc_bim23b133` output and the `propSd_bim23b133` residual SD.
+- **Source aliases:** `METABOL` / `PERIPHM` compartments and the `M` qualifier (`CLM`, `V4`, `Q6`, `V6`) -- van Esdonk 2020 Online Resource 6 NONMEM code; 'metabolite' rows of van Esdonk 2019 Table 2.
+- **Example models:** `vanEsdonk_2020_bim23b065_gh.R`, `vanEsdonk_2020_bim23b065_prl.R` (founding examples; PK from van Esdonk 2019, doi:10.1097/FJC.0000000000000695; the whole parent elimination forms the metabolite mass-for-mass through two parallel transit compartments).
+- **Notes:** Development-code suffix, following the `az5104` / `gsk3529246` pattern. The source names the metabolite only by its development code.
 
 ### ap32960 (**canonical AP32960 mobocertinib active-metabolite suffix**)
 - **Type:** metabolite-suffix

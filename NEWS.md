@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Himstedt 2020 regional lung retention of salmeterol, fluticasone propionate, linezolid and indomethacin ([doi:10.3390/pharmaceutics12050408](https://doi.org/10.3390/pharmaceutics12050408)) -- anaesthetised male Han Wistar rats given intravenous infusions.
+- Add van Esdonk 2020 BIM23B065 growth hormone and prolactin PK/PD ([doi:10.1007/s10928-020-09683-3](https://doi.org/10.1007/s10928-020-09683-3)) -- healthy men.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

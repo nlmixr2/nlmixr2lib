@@ -526,6 +526,11 @@ The registered absolute-amplitude family is:
   example `Mukherjee_2018_amlodipine.R` (`fcirc = 1.76` cycles/day). A model
   carries `lamp` plus *either* an acrophase or a frequency, not both.
 
+Multi-harmonic FRACTIONAL rhythms on a rate take `<param>_circ_famp<n>` with
+acrophases `tacro<n>`: `kin_circ_famp1/2` on a synthesis rate
+(`Carreno_2025_linerixibat.R`), `k_release_circ_famp1/2` on a pool release rate
+(`vanEsdonk_2020_bim23b065_prl.R`).
+
 Do not confuse these with `cl_circ_famp_day` / `cl_circ_famp_night`, which are
 dimensionless fractional amplitudes on a clearance whose phase is set by a
 day / night window split.
@@ -867,6 +872,12 @@ Recommended patterns:
 - `f_<fraction>` — unitless fractional-activity scalars (e.g., `f_pah` = fraction of healthy PAH activity).
 - Response-state and aging-layer rate constants: `k<state>` fills a named state (`kbwloss`, `khba1cred`, `knausea`), `emax_<state>` is its logistic plateau, `kdam` / `krep_clear` / `krep_deg` / `krapa` drive `damage` / `repair`, `kfra` / `kfra_rep` / `kbag` drive `frailty` / `bioagegap`, and `drug_d` / `drug_r` are `fixed()` time-averaged combination-therapy scalars. Founding example: `Goryanin_2026_semaglutide_aging_qsp.R`.
 - `vd` — body-weight-normalized volume of distribution (L/kg) when the paper uses it that way. Don't rename to `vc` if the paper's mechanism makes `vd` meaningful.
+
+Pulsatile hormone secretion (`vanEsdonk_2020_bim23b065_gh.R`): Gaussian pulses
+with `lpulse_width_<hormone>` (pulse SD) and `lamp_<hormone>` (peak secretion
+rate), one amplitude eta per pulse slot `etalamp_<hormone>_t<k>`, pulse times as
+covariates `<HORMONE>_PULSE_T<k>`. A cumulative-exposure inhibition of a
+synthesis rate takes `slope_tol_<output>` (`slope_tol_prl`).
 
 Constants spelled out in the `model()` block (molecular weights, stoichiometric conversion factors, reference weights) should sit at the **top** of `model()` before any derived quantity, with a unit comment.
 

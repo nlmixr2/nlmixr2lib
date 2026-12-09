@@ -2594,6 +2594,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Carreno_2025_linerixibat.R` (founding example; 8-h and 12-h harmonics on serum C4 synthesis).
 - **Notes:** Extends the `<param>_circ_famp_<qualifier>` family of [[cl_circ_famp_day]] to a production rate and to a numbered multi-harmonic rhythm: the `_<n>` suffix numbers harmonics in the order the source lists them, not by period. Linear (never log-transformed) because the amplitudes are fractions estimated on the natural scale and may be signed. Distinct from `lamp` / `ltacro`, which carry an ABSOLUTE amplitude in the state's units on a single 24-h cosine. A single-harmonic rhythm on `kin` drops the number (`kin_circ_famp`, `tacro`).
 
+### k_release_circ_famp1, k_release_circ_famp2 (**canonical fractional amplitudes of a multi-harmonic cosine rhythm on a pool release rate**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless fractional amplitudes of the harmonics of a cosine circadian rhythm on the first-order release rate `k_release` of a precursor-pool model: `release <- k_release * (1 + k_release_circ_famp1 * cos(2 * pi * (t - tacro1) / P1) + k_release_circ_famp2 * cos(2 * pi * (t - tacro2) / P2)) * pool`. Harmonic `<n>` pairs with acrophase `tacro<n>`; the periods are structural constants stated in the model comments.
+- **Source aliases:**
+  - `AMP1`, `AMP2` / 'Amplitude cos 24 h', 'Amplitude cos 12 h' -- van Esdonk 2020 Online Resource 6 PRL code and Table 2 (0.168 and 0.095, each with log-normal IIV).
+- **Example models:** `vanEsdonk_2020_bim23b065_prl.R` (founding example; 24-h and 12-h harmonics on the PRL release rate, t = hours after 06:00).
+- **Notes:** The `k_release` member of the `<param>_circ_famp<n>` family of [[kin_circ_famp1]]; the same numbering rule applies (harmonics numbered in the order the source lists them). Carried on the linear scale as printed; a log-normal IIV enters as `k_release_circ_famp1 * exp(etak_release_circ_famp1)`.
+
 ### tacro1, tacro2 (**canonical bare acrophases of a multi-harmonic cosine rhythm**)
 - **Type:** paper-named-param
 - **Role:** Acrophase (time units; the time at which harmonic `<n>` peaks, measured on the model's own time axis) of harmonic `<n>` of a multi-harmonic cosine rhythm, paired with the amplitude `<param>_circ_famp<n>`. Numbered members of the `tacro` family for a rhythm with more than one harmonic.
@@ -3150,7 +3158,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Zero-order or first-order synthesis rate constant for an endogenous biomarker turnover state, including the synthesis of a TMDD target or ligand.
 - **Source aliases:**
   - `RLI` -- Chakraborty 2012 Table IV, endogenous IL-1beta production into the peripheral compartment (ng/day); `Chakraborty_2012_canakinumab.R`, renamed from `lrli` 2026-12-01.
-- **Example models:** biomarker-turnover PD models.
+- **Example models:** biomarker-turnover PD models. `vanEsdonk_2020_bim23b065_prl.R` carries it per output as `lksyn_prl` (13.3 ng/mL/h into the lactotroph pool).
 
 ### p (**canonical proliferation / growth-rate parameter**)
 - **Type:** paper-named-param
@@ -4353,6 +4361,22 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Scale:** `ini()` carries the coefficient on the scale the source paper estimated it on (maintainers' ruling 2026-12-01). Bare `hill` is the default: natural-scale estimation (`HILL = THETA(n)`, `THETA(n)*EXP(ETA(n))`, a MU-referenced `MU_n = LOG(THETA(n))`, a Monolix `gamma_pop`), a fixed value, or a paper that does not say. A Hill coefficient can be negative, so unstated means bare. Use `lhill` (with `hill <- exp(lhill + etalhill)`) only where the paper estimated the logarithm (`HILL = EXP(THETA(n))`, nlmixr2 `lhill`, a table row labelled log / ln). Exponential IIV on a bare coefficient is `hill_i <- hill * exp(etahill)`. The same rule applies to every suffixed member (`hill_<suffix>` / `lhill_<suffix>`). Examples of the bare form after the 2026-12-01 pilot: `Kleijn_2011_sugammadex_rocuronium.R`, `Kim_2025_evogliptin.R` (control stream `HILL = THETA(3)`); of the log form: `Garcia_2025_garadacimab.R` (`HILL = EXP(THETA(5))`).
 - **Notes:** Codified 2026-05-28 per the naming audit. Distinct from `gamma` for Friberg myelosuppression feedback / TGI power-law growth exponents, which retain `gamma` as a mechanistic-role designator. The maturation example models were added 2026-09-11 with the Kata 2025 extraction by the maintainers' ruling, so that the postnatal-age usage already shipped in `Wu_2024_gfr_maturation.R` stops being an informal precedent. See [[pna50]], [[cl_pna0]] and [[cl_matspan]] for the rest of that family.
 
+### lpulse_width_growth_hormone, lamp_growth_hormone (**canonical log-transformed width and amplitude of a Gaussian hormone secretion pulse**)
+- **Type:** log-transformed-pk
+- **Role:** Shape of the Gaussian secretion pulses of a pulsatile endocrine model, `secretion <- sum_k amp_k * exp(-0.5 * ((t - T_k) / pulse_width)^2)`: `lpulse_width_<hormone>` is the log of the pulse standard deviation (time) and `lamp_<hormone>` the log of the peak secretion rate of one pulse (state units per time). Pulse-to-pulse amplitude variability is carried by one eta per pulse slot, `etalamp_<hormone>_t<k>`, matching the pulse-time covariate `<HORMONE>_PULSE_T<k>`.
+- **Source aliases:**
+  - `SW` / 'Secretion width', `AMP` / 'Amplitude' -- van Esdonk 2020 Online Resource 6 GH code and Table 1 (0.184 h and 1.69).
+- **Example models:** `vanEsdonk_2020_bim23b065_gh.R` (founding example; growth hormone, with between-occasion variability on the width).
+- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction, with the spelled-out `pulse_width` token preferred to the source's `SW`. Distinct from the absolute circadian amplitude `lamp` of a cosine rhythm (`GonzalezSales_2015_testosterone.R`), which has no hormone suffix and no pulse index.
+
+### slope_tol_prl (**canonical slope of a cumulative-exposure inhibition of prolactin synthesis**)
+- **Type:** paper-named-param
+- **Role:** Slope of the saturating cumulative-exposure function that inhibits the zero-order PRL synthesis into the lactotroph pool, `I = slope_tol_prl * AUC / (1 + slope_tol_prl * AUC)` with `AUC` the cumulative plasma drug exposure (`auc_central`); the synthesis becomes `ksyn_prl * (1 - I)`. Units are the reciprocal of the exposure units.
+- **Source aliases:**
+  - `Theta_Slope` -- van Esdonk 2020 Eq. 2 and Table 2 (2.73, exposure in mg*h/L); `SF` -- Online Resource 6 PRL code.
+- **Example models:** `vanEsdonk_2020_bim23b065_prl.R` (founding example; multiple-ascending-dose part only).
+- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction. Carried on the linear scale as estimated. Distinct from a time-based tolerance (`emax_exp_famp` / `lemax_exp_kdes`), which waits on time rather than on exposure.
+
 ### iplac (**canonical constant fractional placebo inhibition of an IDR production rate**)
 - **Type:** paper-named-param
 - **Role:** Constant fractional inhibition of an indirect-response production rate attributable to the placebo / background effect, entering as `kin * (1 - iplac - <drug effect>)`. Unitless and bounded in [0, 1]; carries no driver (no concentration, no biomarker) and is therefore NOT a maximum. Used in placebo-controlled longitudinal disease-score IDR models where the total inhibition of the input function decomposes additively into a placebo term and a drug term.
@@ -4874,7 +4898,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:**
   - `C0` -- Qi 2014 Table 3 theta5, Muntau 2017 Table 3.
   - `ARI(0)`, `<ANALYTE>(0)` -- NONMEM `A_0(<cmt>)` initial-amount notation, used by Hard 2017 (CNS Drugs ESM Supplemental Table 7) and its predecessor Hard 2017 (J Clin Psychopharmacol Supplemental Table 2). Both tables report the value in ng/mL even though their abbreviation lists gloss it as an "amount", so read the units column, not the gloss.
-- **Example models:** `Qi_2014_sapropterin.R`, `Muntau_2017_sapropterin.R` (additive-offset form), `Hard_2017_aripiprazole_lauroxil.R` (initial-condition form), `Sun_2025_hydroxysafflorYellowA_calycosin_rat.R` (initial-condition form with no dose input: `central(0) <- c0` and `central_calycosin(0) <- c0_calycosin` are the fitted post-injection initial concentrations `C10`, `C20` of a model whose states are concentrations, so the injected dose is carried entirely by `c0`). `Skip_2014_cadmium.R` and `Skip_2014_nickel.R` (initial-condition form, `central(0) <- c0`, for a state that is a whole-body metal concentration; `c0` is the measured pre-exposure concentration CI0, held `fixed()`).
+- **Example models:** `Qi_2014_sapropterin.R`, `Muntau_2017_sapropterin.R` (additive-offset form), `Hard_2017_aripiprazole_lauroxil.R` (initial-condition form), `Sun_2025_hydroxysafflorYellowA_calycosin_rat.R` (initial-condition form with no dose input: `central(0) <- c0` and `central_calycosin(0) <- c0_calycosin` are the fitted post-injection initial concentrations `C10`, `C20` of a model whose states are concentrations, so the injected dose is carried entirely by `c0`). `Skip_2014_cadmium.R` and `Skip_2014_nickel.R` (initial-condition form, `central(0) <- c0`, for a state that is a whole-body metal concentration; `c0` is the measured pre-exposure concentration CI0, held `fixed()`). `vanEsdonk_2020_bim23b065_gh.R` uses `lc0_growth_hormone` for the extra serum growth hormone above the basal level at the start of a single-ascending-dose record (`growth_hormone(0) <- rbase + c0`; NONMEM `A_0(8) = BASELINE + initA`, 0.0544 ng/mL).
 - **Notes:** Documented 2026-09-16 alongside the Hard 2017 aripiprazole lauroxil extraction; `lc0` / `c0` was already in consistent use in the two sapropterin models without a register entry. May carry IIV as `etalc0` and may be `fixed()` when the source holds it constant. A very large IIV is common and is not a transcription error -- the quantity is a nuisance term mopping up a handful of quantifiable pre-dose samples, so the log-normal it is fitted with has a long tail (Hard 2017 reports a CV of 1898%). Do not use this name for the `c0` of a QSP cytokine baseline that is a state rather than a plasma concentration of the dosed analyte; those models (`Anbari_2023_atezolizumab_cibisatamab_qsp.R` and siblings) carry a paper-specific `c0` documented in their own files.
 
 ### rpg0_<sub>, rpg1_<sub>, rpg2_<sub>, rpg3_<sub> (**canonical Royston-Parmar restricted-cubic-spline survival coefficients**)
