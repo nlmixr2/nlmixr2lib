@@ -270,8 +270,10 @@ knownLongLagModels <- c(
 # history of both. The booster's induction delay (4.11 days) is shorter than
 # the primary's (13.01 days), so the booster arrives first. Until the primary
 # arrives, tad(mrna1) is NA and the combined log mRNA amount is NA, which
-# makes every state NaN. The model takes the booster after the primary, as in
-# the source's two-dose schedule; with the booster at day 21 every state is
+# makes every state NaN; that happens whenever the booster is given less than
+# 8.9 days (13.01 - 4.11) after the primary. In the source's two-dose schedule
+# the booster follows the primary by a median 21 days (at most 40), so the
+# primary arrives first; with the booster at day 21 every state is
 # finite, and its vignette solves that schedule.
 probeUnsupportedModels <- c(
   "Kim_2024_islatravir",
