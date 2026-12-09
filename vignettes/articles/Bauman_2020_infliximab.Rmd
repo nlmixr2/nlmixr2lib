@@ -1,0 +1,535 @@
+---
+title: "Infliximab (Bauman 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab (Bauman 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bauman_2020_infliximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bauman_2020_infliximab"))$description`
+* Article: <https://doi.org/10.1093/ibd/izz143> (PMC7171445). The final
+  parameter estimates are in Supplementary Table 1 of the online supplement;
+  the main text prints the clearance equation with rounded exponents.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Bauman_2020_infliximab"))
+```
+
+Bauman 2020 refits the clearance of the Fasanmade 2011 paediatric infliximab
+model to routine maintenance trough concentrations from children with
+inflammatory bowel disease (IBD) at a single US centre. Only troughs were
+available, so the central and peripheral volumes and the intercompartmental
+clearance, with their body-weight exponents, were held at the Fasanmade 2011
+values. Clearance and its covariate effects were estimated: body weight, serum
+albumin and erythrocyte sedimentation rate (ESR) as power functions, and the
+antibody-to-infliximab (ATI) concentration from a drug-tolerant assay as an
+ordinal level with a factor of 1.18 per level:
+
+CL = 0.0122 L/h x (WT/65)^0.698 x (ALB/3.5 g/dL)^-1.1 x (ESR/9 mm/h)^0.109 x 1.18^(ATI level)
+
+# Population
+
+The model was fitted to 289 maintenance trough concentrations from the
+135-patient discovery cohort and validated on a separate cohort of 93 patients
+(Bauman 2020 Results and Table 1). Patients were treated with originator
+infliximab at Cincinnati Children's Hospital Medical Center between 2011 and
+2017. In the discovery cohort, 40.0% were female, mean age was 14.5 (SD 3.6)
+years, and mean weight 56.3 (SD 22.0) kg at the first trough. Crohn's disease
+accounted for 80.7% and ulcerative colitis for 19.3%. Mean albumin was 3.77
+(SD 0.51) g/dL and median ESR 9.0 (IQR 6.75-12.25) mm/h. 62.2% had detectable
+ATI (>= 22 ng/mL) at the first trough.
+
+```{r population}
+str(readModelDb("Bauman_2020_infliximab")()$population)
+```
+
+# Source trace
+
+Every value in `ini()` carries an in-file comment naming its source. In
+summary:
+
+| Element | Value | Source |
+|---|---|---|
+| CL (65 kg, ALB 3.5 g/dL, ESR 9 mm/h, ATI < 22 ng/mL) | 0.0122 L/h | Supplementary Table 1 (RSE 3.4%); Results text |
+| Weight exponent on CL | 0.698 | Supplementary Table 1 (main-text equation prints 0.7) |
+| Albumin exponent on CL | -1.1 | Supplementary Table 1; main-text equation |
+| ESR exponent on CL | 0.109 | Supplementary Table 1 (main-text equation prints 0.11) |
+| ATI factor on CL per ordinal level | 1.18 | Supplementary Table 1; main-text equation `1.18^(ATI level)` |
+| ATI level boundaries | 22, 200, 1000 ng/mL | Table 1 categories; Figure 5 caption (22 ng/mL = level 1) |
+| Vc (65 kg) | 3.52 L, fixed | Supplementary Table 1; Methods |
+| Vp (65 kg) | 1.9 L, fixed | Supplementary Table 1; Methods |
+| Q (65 kg) | 0.0095 L/h, fixed | Supplementary Table 1; Methods |
+| Weight exponents on Vc, Vp, Q | 0.829, 0.586, 1, fixed | Supplementary Table 1 |
+| IIV on CL | 18.6 %CV, omega^2 = 0.186^2 = 0.0346 | Supplementary Table 1 |
+| Residual SD, log scale | 47.9 %CV = 0.479 | Supplementary Table 1 and footnote 'Residual error is log transformed' |
+| Structure | two-compartment, IV infusion into central | Methods, 'Model Development' |
+
+# Covariate effects on clearance
+
+The Results give the range of each covariate's multiplicative effect on
+population clearance over the range observed in the data: 0.36-1.6-fold for
+weight (15.1-127.6 kg), 2.2-0.62-fold for albumin (1.7-5.4 g/dL), 0.78-1.3-fold
+for ESR (1-101 mm/h) and up to 1.6-fold for ATI level 3. The packaged
+exponents reproduce each printed bound to the two printed significant figures
+(the ESR lower bound, 0.787, is printed truncated as 0.78).
+
+```{r covariate-ranges}
+p <- as.list(mod$theta)
+fold <- tibble::tribble(
+  ~covariate, ~value, ~published,
+  "Weight 15.1 kg", (15.1 / 65)^p$e_wt_cl, 0.36,
+  "Weight 127.6 kg", (127.6 / 65)^p$e_wt_cl, 1.6,
+  "Albumin 1.7 g/dL", (1.7 / 3.5)^p$e_alb_cl, 2.2,
+  "Albumin 5.4 g/dL", (5.4 / 3.5)^p$e_alb_cl, 0.62,
+  "ESR 1 mm/h", (1 / 9)^p$e_erythrocyte_sedimentation_rate_cl, 0.78,
+  "ESR 101 mm/h", (101 / 9)^p$e_erythrocyte_sedimentation_rate_cl, 1.3,
+  "ATI level 3", p$e_conc_ada_cl^3, 1.6
+)
+fold |>
+  dplyr::mutate(value = signif(value, 3)) |>
+  dplyr::rename(
+    "Covariate value" = covariate,
+    "Model fold-change in CL" = value,
+    "Published fold-change" = published
+  ) |>
+  knitr::kable()
+# Each printed bound is the model value to two significant figures, rounded
+# or (ESR 1 mm/h: 0.787 printed as 0.78) truncated.
+trunc2 <- function(x) {
+  d <- 10^(1 - floor(log10(x)))
+  floor(x * d) / d
+}
+stopifnot(all(
+  abs(signif(fold$value, 2) - fold$published) < 1e-9 |
+    abs(trunc2(fold$value) - fold$published) < 1e-9
+))
+```
+
+The ATI level is derived inside the model from the assay concentration
+(`CONC_ADA_NGML`). The table below gives the typical clearance at each level
+for the reference subject next to the medians of the individual (empirical
+Bayes) clearance estimates in Figure 2C. The figure's medians do not adjust for
+weight, albumin or ESR, so they are shown for orientation only. The ordering
+matches, and the typical value at level 0 equals the reported median.
+
+```{r ati-levels}
+cl_typ <- function(ati) {
+  ev <- data.frame(
+    id = 1, time = 0, evid = 0, amt = 0, cmt = "central",
+    WT = 65, ALB = 35, ERYTHROCYTE_SEDIMENTATION_RATE = 9, CONC_ADA_NGML = ati
+  )
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")$cl
+}
+ati_tab <- tibble::tibble(
+  level = 0:3,
+  conc = c(0, 50, 500, 2000),
+  range = c("< 22", "22 to < 200", "200 to < 1000", ">= 1000"),
+  fig2c_median = c(0.0122, 0.0143, 0.0166, 0.0253)
+) |>
+  dplyr::mutate(cl = vapply(conc, cl_typ, numeric(1)))
+stopifnot(
+  abs(ati_tab$cl - 0.0122 * 1.18^(0:3)) < 1e-10,
+  # A concentration exactly at the 22 ng/mL limit of detection is level 1
+  # (Figure 5 caption).
+  abs(cl_typ(22) - 0.0122 * 1.18) < 1e-10
+)
+ati_tab |>
+  dplyr::mutate(cl = signif(cl, 3)) |>
+  dplyr::select(level, range, cl, fig2c_median) |>
+  dplyr::rename(
+    "ATI level" = level,
+    "ATI (ng/mL)" = range,
+    "Typical CL, reference subject (L/h)" = cl,
+    "Figure 2C median individual CL (L/h)" = fig2c_median
+  ) |>
+  knitr::kable()
+```
+
+# Figure 4: standard patient
+
+Figure 4 simulates a standard patient (65 kg, albumin 3.5 g/dL, ESR 9 mm/h, ATI
+< 22 ng/mL) under (A) 5, 7.5 and 10 mg/kg every 8 weeks and (B) 5 mg/kg every
+4, 6 and 8 weeks, starting at week 0 with no separate induction phase. The
+infusion duration is not stated; a 2-hour infusion is assumed here.
+
+```{r fig4}
+wk <- 168
+typical_patient <- function(dose_mgkg, tau_wk, end_wk = 26, wt = 65) {
+  dose_times <- seq(0, by = tau_wk * wk, length.out = floor(end_wk / tau_wk) + 1)
+  dose_times <- dose_times[dose_times < end_wk * wk]
+  obs_times <- sort(unique(c(seq(0, end_wk * wk, by = 6), dose_times + 2)))
+  ev <- dplyr::bind_rows(
+    data.frame(time = dose_times, amt = dose_mgkg * wt, evid = 1, dur = 2),
+    data.frame(time = obs_times, amt = 0, evid = 0, dur = 0)
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      id = 1, cmt = "central", WT = wt, ALB = 35,
+      ERYTHROCYTE_SEDIMENTATION_RATE = 9, CONC_ADA_NGML = 0
+    )
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame") |>
+    dplyr::select(time, Cc) |>
+    dplyr::mutate(dose_mgkg = dose_mgkg, tau_wk = tau_wk)
+}
+fig4a <- dplyr::bind_rows(lapply(c(5, 7.5, 10), typical_patient, tau_wk = 8))
+fig4b <- dplyr::bind_rows(lapply(c(4, 6, 8), function(t) typical_patient(5, t)))
+
+ggplot(fig4a, aes(time / wk, Cc, colour = factor(dose_mgkg))) +
+  geom_line() +
+  geom_hline(yintercept = 5, colour = "darkgreen", linetype = "dashed") +
+  labs(
+    x = "Time (weeks)", y = "Infliximab (ug/mL)", colour = "Dose (mg/kg)",
+    title = "Figure 4A: 8-week interval, standard patient",
+    caption = "Replicates Figure 4A of Bauman 2020."
+  )
+ggplot(fig4b, aes(time / wk, Cc, colour = paste0(tau_wk, " wk"))) +
+  geom_line() +
+  geom_hline(yintercept = 5, colour = "darkgreen", linetype = "dashed") +
+  labs(
+    x = "Time (weeks)", y = "Infliximab (ug/mL)", colour = "Interval",
+    title = "Figure 4B: 5 mg/kg, standard patient",
+    caption = "Replicates Figure 4B of Bauman 2020."
+  )
+```
+
+The troughs before the dose at week 24 make the figure's point: shortening
+the interval raises the trough more than raising the dose does.
+
+```{r fig4-troughs}
+trough_at <- function(sim, t_wk) {
+  v <- sim$Cc[abs(sim$time - t_wk * wk) < 1e-6]
+  stopifnot(length(v) == 1L)
+  v
+}
+fig4_troughs <- tibble::tribble(
+  ~regimen, ~value,
+  "5 mg/kg every 8 weeks", trough_at(subset(fig4a, dose_mgkg == 5), 24),
+  "7.5 mg/kg every 8 weeks", trough_at(subset(fig4a, dose_mgkg == 7.5), 24),
+  "10 mg/kg every 8 weeks", trough_at(subset(fig4a, dose_mgkg == 10), 24),
+  "5 mg/kg every 6 weeks", trough_at(subset(fig4b, tau_wk == 6), 24),
+  "5 mg/kg every 4 weeks", trough_at(subset(fig4b, tau_wk == 4), 24)
+)
+fig4_troughs |>
+  dplyr::mutate(value = signif(value, 3)) |>
+  dplyr::rename("Regimen" = regimen, "Trough before week-24 dose (ug/mL)" = value) |>
+  knitr::kable()
+first_peak <- max(subset(fig4a, dose_mgkg == 5 & time < 24)$Cc)
+stopifnot(
+  # The first-dose peak is the dose over the central volume less the small
+  # loss during the 2-hour infusion (same parameters on both sides).
+  abs(first_peak / (5 * 65 / 3.52) - 1) < 0.01,
+  # Figure 4: 5 mg/kg every 8 weeks stays below the 5 ug/mL target and
+  # 5 mg/kg every 4 weeks stays above it.
+  fig4_troughs$value[1] < 5,
+  fig4_troughs$value[5] > 5
+)
+```
+
+The model's first-dose peak at 5 mg/kg is about 92 ug/mL; the figure's
+black curve peaks near 85 ug/mL. That is consistent with the published curve
+having been drawn on an output grid too coarse to catch the end of the
+infusion; the troughs, which the paper is about, are unaffected.
+
+# Figure 5: case patient
+
+Figure 5 describes a 13-year-old (62.6 kg, albumin 3.5 g/dL, ESR 10 mm/h at
+the first trough; ATI 22 ng/mL = level 1). In panel A the population model,
+with weight, albumin and ESR as predictors (the panel's box lists no ATI
+level), predicts that 10 mg/kg every 8 weeks brings the trough above 5 ug/mL.
+Panel B adds the ATI level and the measured trough (an individual Bayesian
+estimate), which cannot be reproduced without the patient's data. The patient's
+dosing history is not given, so the steady-state population-predicted trough
+is shown for each regimen, without ATI (panel A's predictors, ATI level 0) and
+with ATI level 1.
+
+```{r fig5-case}
+case_trough <- function(dose_mgkg, tau_wk, ati, wt = 62.6) {
+  n_dose <- 8L
+  tau <- tau_wk * wk
+  ev <- dplyr::bind_rows(
+    data.frame(time = (0:(n_dose - 1)) * tau, amt = dose_mgkg * wt, evid = 1, dur = 2),
+    data.frame(time = n_dose * tau, amt = 0, evid = 0, dur = 0)
+  ) |>
+    dplyr::mutate(
+      id = 1, cmt = "central", WT = wt, ALB = 35,
+      ERYTHROCYTE_SEDIMENTATION_RATE = 10, CONC_ADA_NGML = ati
+    )
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  s$Cc[nrow(s)]
+}
+case_tab <- tibble::tibble(
+  regimen = c("5 mg/kg every 8 weeks", "10 mg/kg every 8 weeks"),
+  no_ati = c(case_trough(5, 8, ati = 0), case_trough(10, 8, ati = 0)),
+  ati_1 = c(case_trough(5, 8, ati = 22), case_trough(10, 8, ati = 22))
+)
+case_tab |>
+  dplyr::mutate(dplyr::across(c(no_ati, ati_1), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Steady-state trough, weight + albumin + ESR (ug/mL)" = no_ati,
+    "Steady-state trough, plus ATI level 1 (ug/mL)" = ati_1
+  ) |>
+  knitr::kable()
+# Figure 5A: the standard 5 mg/kg q8w misses the target, 10 mg/kg q8w meets it.
+stopifnot(case_tab$no_ati[1] < 5, case_tab$no_ati[2] > 5)
+```
+
+With ATI level 1 the population prediction at 10 mg/kg every 8 weeks falls
+just below 5 ug/mL; in panel B the patient's own trough moves the individual
+clearance estimate, which is what supports the same regimen there.
+
+# Virtual cohort and Table 2
+
+Table 2 reports the percentage of 1000 simulated patients reaching a trough of
+at least 5 ug/mL under four maintenance regimens. The paper resampled the
+combined discovery and validation cohorts; the individual records are not
+published, so a virtual cohort is drawn from the Table 1 summaries of the two
+cohorts combined:
+
+* weight normal, mean 54.2 kg (pooled), SD 21 kg, truncated to the observed
+  15.1-127.6 kg;
+* albumin normal, mean 3.77 g/dL, SD 0.48 g/dL, truncated to 1.7-5.4 g/dL;
+* ESR log-normal with median 9 mm/h and the log-scale SD implied by the
+  6.75-12.25 mm/h interquartile range, truncated to 1-101 mm/h;
+* ATI level 0, 1, 2 and 3 in proportion to the pooled Table 1 counts at the
+  first trough (97, 105, 20 and 6 of 228).
+
+The same 200 virtual patients receive each regimen. Covariates are held
+constant. The trough is taken at steady state, at the end of the dosing
+interval that follows the last dose given at or before week 56.
+
+```{r cohort}
+set.seed(20200301)
+rxode2::rxSetSeed(20200301)
+n_sub <- 200L
+cohort <- tibble::tibble(
+  sub = seq_len(n_sub),
+  WT = pmin(pmax(rnorm(n_sub, 54.2, 21), 15.1), 127.6),
+  ALB = 10 * pmin(pmax(rnorm(n_sub, 3.77, 0.48), 1.7), 5.4),
+  ERYTHROCYTE_SEDIMENTATION_RATE = pmin(pmax(exp(rnorm(n_sub, log(9), log(12.25 / 6.75) / 1.349)), 1), 101),
+  CONC_ADA_NGML = sample(c(0, 50, 500, 2000), n_sub, replace = TRUE, prob = c(97, 105, 20, 6))
+)
+
+regimens <- tibble::tibble(
+  treatment = c("5 mg/kg q8w", "5 mg/kg q4w", "10 mg/kg q8w", "10 mg/kg q6w"),
+  dose_mgkg = c(5, 5, 10, 10),
+  tau_wk = c(8, 4, 8, 6),
+  published = c(24.2, 84.4, 56.2, 80.3)
+)
+
+make_arm <- function(k) {
+  r <- regimens[k, ]
+  tau <- r$tau_wk * wk
+  n_dose <- floor(56 / r$tau_wk) + 1L
+  t_last <- (n_dose - 1L) * tau
+  obs <- seq(t_last, t_last + tau, by = 12)
+  ev <- tidyr::crossing(
+    cohort,
+    dplyr::bind_rows(
+      data.frame(time = (0:(n_dose - 1L)) * tau, evid = 1, dur = 2),
+      data.frame(time = obs, evid = 0, dur = 0)
+    )
+  ) |>
+    dplyr::mutate(
+      id = sub + (k - 1L) * n_sub,
+      amt = ifelse(evid == 1, r$dose_mgkg * WT, 0),
+      cmt = "central",
+      treatment = r$treatment,
+      t_last = t_last,
+      tau = tau
+    )
+  ev
+}
+events <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), make_arm)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(mod, events, keep = c("treatment", "t_last", "tau"), returnType = "data.frame")
+```
+
+The residual error is part of the simulated trough here, as in most published
+target-attainment tables: the probability that an observed trough reaches
+5 ug/mL is computed from each patient's predicted trough and the log-scale
+residual SD. The proportion without residual error is shown alongside.
+
+```{r table2}
+troughs <- sim |>
+  dplyr::filter(abs(time - (t_last + tau)) < 1e-6) |>
+  dplyr::mutate(p_obs = 1 - pnorm((log(5) - log(Cc)) / 0.479))
+stopifnot(nrow(troughs) == n_sub * nrow(regimens))
+tab2 <- troughs |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    with_ruv = 100 * mean(p_obs),
+    no_ruv = 100 * mean(Cc >= 5),
+    median_trough = median(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(regimens, by = "treatment") |>
+  dplyr::arrange(match(treatment, regimens$treatment))
+tab2 |>
+  dplyr::mutate(dplyr::across(c(with_ruv, no_ruv), ~ round(.x, 1)), median_trough = signif(median_trough, 3)) |>
+  dplyr::select(treatment, published, with_ruv, no_ruv, median_trough) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Published, % >= 5 ug/mL" = published,
+    "Simulated, with residual error (%)" = with_ruv,
+    "Simulated, predicted trough only (%)" = no_ruv,
+    "Median predicted trough (ug/mL)" = median_trough
+  ) |>
+  knitr::kable()
+stopifnot(
+  # Each simulated percentage is a mean over 200 patients drawn from summary
+  # statistics, so it carries several points of sampling and cohort error;
+  # a wrong clearance or dose unit moves every arm by tens of points.
+  all(abs(tab2$with_ruv - tab2$published) < 15),
+  # Table 2's message: 5 mg/kg q8w is the lowest, and doubling the dose
+  # (10 mg/kg q8w) attains less than either shortened interval.
+  tab2$with_ruv[1] < min(tab2$with_ruv[-1]),
+  tab2$with_ruv[3] < min(tab2$with_ruv[c(2, 4)])
+)
+```
+
+The 8-week arms land close to the published percentages. The two
+short-interval arms come out several points above them. Two unreported
+details of the published simulation plausibly account for this: the trough
+may have been taken before steady state (the paper frames the simulation
+around how early the target is reached, and accumulation is largest for the
+shortest interval), and the resampled patients carry the real, time-varying
+covariate records, including low-albumin and high-ESR visits, which a normal
+or log-normal draw from the summary statistics under-represents. The order of
+the regimens, and the conclusion that shortening the interval beats doubling
+the dose, are reproduced.
+
+```{r table2-plot}
+ggplot(troughs, aes(treatment, Cc)) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_hline(yintercept = 5, colour = "darkgreen", linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "Steady-state predicted trough (ug/mL)",
+    title = "Steady-state troughs in the virtual cohort",
+    caption = "Companion to Table 2 of Bauman 2020; dashed line = 5 ug/mL target."
+  )
+```
+
+# PKNCA
+
+The paper reports no noncompartmental results, so PKNCA is used to summarise
+the steady-state dosing interval of each regimen in the virtual cohort (peak,
+trough, AUC over the interval and average concentration). Times are rebased so
+that the interval starts at 0 with the last dose.
+
+```{r pknca}
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc), time >= t_last - 1e-6) |>
+  dplyr::mutate(time = time - t_last) |>
+  dplyr::select(id, treatment, time, Cc, tau)
+dose_df <- events |>
+  dplyr::filter(evid == 1, abs(time - t_last) < 1e-6) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, treatment, time, amt)
+stopifnot(nrow(dose_df) == n_sub * nrow(regimens))
+intervals <- regimens |>
+  dplyr::transmute(
+    treatment,
+    start = 0, end = tau_wk * wk,
+    cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+  ) |>
+  as.data.frame()
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+stopifnot(!anyNA(nca_res$PPORRES))
+nca_res |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::arrange(match(treatment, regimens$treatment)) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Cmin (ug/mL)" = cmin,
+    "AUCtau (h*ug/mL)" = auclast,
+    "Cav (ug/mL)" = cav
+  ) |>
+  knitr::kable(caption = "Median steady-state NCA parameters by regimen (virtual cohort).")
+```
+
+PKNCA's interval minimum must equal the lower of the two simulated troughs
+that bound the interval (the pre-dose value and the value at the end), and the
+AUC over the interval must equal the dose divided by clearance at steady state.
+
+```{r pknca-check}
+bounding_min <- conc_df |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(Cc = min(Cc[time < 1e-6 | abs(time - tau) < 1e-6]), .groups = "drop")
+cmin_chk <- nca_res |>
+  dplyr::filter(PPTESTCD == "cmin") |>
+  dplyr::inner_join(bounding_min, by = "id")
+stopifnot(nrow(cmin_chk) == n_sub * nrow(regimens))
+auc_chk <- nca_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::inner_join(dose_df |> dplyr::select(id, amt), by = "id") |>
+  dplyr::inner_join(troughs |> dplyr::select(id, cl), by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / (amt / cl) - 1))
+stopifnot(
+  max(abs(cmin_chk$PPORRES - cmin_chk$Cc)) < 1e-8,
+  # Trapezoidal AUC on a 12-hour grid against the steady-state identity
+  # AUCtau = dose / CL: only the grid error separates the two.
+  abs(median(auc_chk$pct_diff)) < 3,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 5
+)
+```
+
+# Assumptions and deviations
+
+* **Volume and Q weight scaling.** The Methods say the fixed Fasanmade
+  parameters were "linearly scaled by weight", but Supplementary Table 1 lists
+  the weight exponents actually used for the final model as 0.829 (Vc),
+  0.586 (Vp) and 1 (Q), all fixed. The packaged model uses the table's
+  exponents.
+* **Exponents.** The main-text equation prints rounded exponents (0.7 for
+  weight, 0.11 for ESR); the model uses the Supplementary Table 1 values
+  (0.698 and 0.109).
+* **Variance scale.** Supplementary Table 1 reports the IIV and residual error
+  as %CV. They are read as 100 x the standard deviation on the log scale
+  (omega^2 = 0.186^2; residual SD 0.479), the convention of the same group's
+  successor model (Xiong 2021), whose table prints 0.435 for a NONMEM sigma of
+  0.189 = 0.435^2. Reading them as sqrt(exp(omega^2) - 1) instead would change
+  the values by less than 5%.
+* **ATI as a concentration column.** The paper's covariate is the ordinal ATI
+  level. The model takes the assay concentration (`CONC_ADA_NGML`, ng/mL) and
+  derives the level from the Table 1 boundaries (22, 200 and 1000 ng/mL;
+  values at a boundary go to the higher level, so 22 ng/mL is level 1, as in
+  Figure 5). The Results text writes the upper categories as "200-1000" and
+  "greater than 1000" ng/mL; the Table 1 boundaries (200 to < 1000 and
+  >= 1000) are used. A user who has
+  only the level can supply 0, 50, 500 or 2000 ng/mL for levels 0-3.
+* **Albumin units.** Albumin is supplied in g/L (canonical) and converted to
+  the g/dL of the 3.5 g/dL reference inside the model.
+* **Infusion duration.** Not stated; 2 hours is assumed in all simulations.
+* **Table 2 cohort.** The paper resampled its own patients (individual data
+  not published). The virtual cohort here is drawn from the Table 1 summaries
+  with the distributional shapes listed above, holds covariates constant,
+  includes no separate induction phase, and uses 200 patients per regimen
+  rather than 1000. The timing of the trough in Table 2 is not stated; the
+  steady-state trough is used.
+* **Time-varying covariates.** All four covariates were recorded at each
+  infusion visit and used as time-varying in the fit. The simulations here
+  hold them constant.

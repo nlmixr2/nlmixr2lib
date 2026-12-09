@@ -5038,6 +5038,8 @@ navbar:
         href: articles/Yeung_2025_indomethacin.html
       - text: "Inebilizumab (Yan 2022)"
         href: articles/Yan_2022_inebilizumab.html
+      - text: "Infliximab (Bauman 2020)"
+        href: articles/Bauman_2020_infliximab.html
       - text: "Infliximab (Berends 2019)"
         href: articles/Berends_2019_infliximab.html
       - text: "Infliximab (Eser 2021)"
@@ -11722,6 +11724,7 @@ articles:
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
   - articles/Bauer_2023_vonWillebrandFactor
+  - articles/Bauman_2020_infliximab
   - articles/Bausch_2024_cefazolin
   - articles/Baverel_2015_tralokinumab
   - articles/Baverel_2019_tremelimumab
