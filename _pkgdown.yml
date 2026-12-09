@@ -4304,6 +4304,10 @@ navbar:
         href: articles/Melhem_2018_g_csf.html
       - text: "GC1118 (Chung 2021)"
         href: articles/Chung_2021_GC1118.html
+      - text: "GDC2394 il18 (Tang 2023)"
+        href: articles/Tang_2023_GDC2394.html
+      - text: "GDC2394 il1b (Tang 2023)"
+        href: articles/Tang_2023_GDC2394.html
       - text: "GNbAC1 (Cao 2013)"
         href: articles/Cao_2013_GNbAC1.html
       - text: "GRMS55 mouse (Swierczek 2021)"
@@ -14493,6 +14497,7 @@ articles:
   - articles/Tanaka_2026_vancomycin
   - articles/Taneja_2019_glpg1690
   - articles/Tang_2019_amoxicillin
+  - articles/Tang_2023_GDC2394
   - articles/Tang_2023_polymyxinB
   - articles/Tang_2023_tenecteplase
   - articles/Tang_2026_datopotamab_exposure_response
