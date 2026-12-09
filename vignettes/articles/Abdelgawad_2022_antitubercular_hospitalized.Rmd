@@ -1,0 +1,492 @@
+---
+title: "Rifampicin, isoniazid and pyrazinamide in hospitalized HIV-associated tuberculosis (Abdelgawad 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin, isoniazid and pyrazinamide in hospitalized HIV-associated tuberculosis (Abdelgawad 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Abdelgawad et al. fitted one population PK model per drug to plasma
+rifampicin, isoniazid and pyrazinamide concentrations measured on the third
+day of standard first-line tuberculosis treatment. The paper contributes three
+independent models to nlmixr2lib:
+
+* `Abdelgawad_2022_rifampicin` -- `r rxode2::rxode(readModelDb("Abdelgawad_2022_rifampicin"))$description`
+* `Abdelgawad_2022_isoniazid` -- `r rxode2::rxode(readModelDb("Abdelgawad_2022_isoniazid"))$description`
+* `Abdelgawad_2022_pyrazinamide` -- `r rxode2::rxode(readModelDb("Abdelgawad_2022_pyrazinamide"))$description`
+
+Citation: `r rxode2::rxode(readModelDb("Abdelgawad_2022_rifampicin"))$reference`
+
+* Article: <https://doi.org/10.12688/wellcomeopenres.17660.3>
+* Final NONMEM control streams (RIF.mod, INH.mod, PZA.mod):
+  <https://github.com/noha-abdelgawad/PMX-TB-Models/tree/main/Project.KDHTB.Hospitalized>
+
+# Population
+
+The cohort (Table 2 of the paper) was 108 adults in Cape Town, South Africa:
+60 patients hospitalized with HIV-associated tuberculosis at Khayelitsha
+Hospital, of whom 49 survived and 11 died within 12 weeks of starting
+treatment, and 48 tuberculosis outpatients (29 of them HIV-positive) from the
+same catchment area. Median (range) weight was 56 (35-88) kg and age 37
+(19-77) years; 40% were women (25% of outpatients, 51% of hospitalized
+survivors, 55% of hospitalized deaths). Median fat-free mass was 47, 41 and
+38 kg in the three groups, and median conjugated bilirubin 6, 5 and
+8 umol/L. Everyone took once-daily fixed-dose combination tablets of
+150 / 75 / 400 / 275 mg rifampicin / isoniazid / pyrazinamide / ethambutol,
+2 to 5 tablets by weight band (Table 1). Blood was sampled before and 1, 2.5,
+4, 6 and 8 h after the third daily dose, after an overnight fast.
+
+The same information is available programmatically, e.g.
+`readModelDb("Abdelgawad_2022_rifampicin")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. Estimates
+are from Table 3; structure comes from the authors' final NONMEM control
+streams, which reproduce the Table 3 values to more significant figures.
+
+| Model | Parameter / equation | Value | Source |
+|-------|----------------------|-------|--------|
+| all | `lfdepot` | log(1), fixed | Table 3 'Bioavailability 100 fixed'; `$THETA 1 FIX` |
+| all | `e_ffm_cl`, `e_ffm_vc` (and `e_ffm_q`) | 0.75, 1 (0.75), fixed | Methods; `ALLMCLFFM`, `ALLMVFFM` with `TVFFM = 43.5` |
+| all | transit chain, `ktr = (NN + 1) / MTT` | NN = 11 / 7 / 3 | `$MODEL` compartments, `$THETA NN FIX`; Table 3 '12 / 8 / 4 fixed' |
+| all | `etaiov_fdepot_*`, `etaiov_ka_*`, `etaiov_mtt_*` | two occasions, shared variance | Table 3 BOV rows; `$OMEGA BLOCK(1)` + `SAME` |
+| all | `Cc ~ add + prop (combined2)` | | `W = SQRT(ADD**2+PROP**2)`, `$SIGMA 1 FIX` |
+| rifampicin | `lcl` | log(8.82) | Table 3 CL; `$THETA 8.8248` |
+| rifampicin | `lvc` | log(56.8) | Table 3 V; `$THETA 56.7748` |
+| rifampicin | `lka`, `lmtt` | log(1.38), log(0.342) | Table 3; `$THETA 1.3798`, `0.34167` |
+| rifampicin | `e_dbil_cl` | -0.333 | Table 3 footnote e and Results equation, `(BRC / 6)^-0.333` |
+| rifampicin | `e_hosp_surv_ka`, `e_hosp_death_ka` | 1/1.499, 1/2.54 | Table 3 '+49.9%' and '+154%' MAT, footnote d (`ka * theta`, `MTT / theta`) |
+| rifampicin | `etalcl` | 0.179394 | Table 3 BSV CL 42.4%; `$OMEGA` |
+| rifampicin | `etaiov_fdepot_1`, `etaiov_ka_1`, `etaiov_mtt_1` | 0.0453815, 1.41447, 0.879587 | Table 3 BOV 21.3%, 119%, 93.8% |
+| rifampicin | `propSd`, `addSd` | 0.172, 0.0234 fixed | Table 3; `ADD = 0.2*LLOQ`, LLOQ 0.117 |
+| isoniazid | `lcl_mix1`, `lcl_mix2`, `p_cohort1` | log(25.5), log(9.76), 0.645 | Table 3 fast / slow CL and proportion fast; `$MIX` |
+| isoniazid | `lvc`, `lq`, `lvp` | log(59.0), log(1.43), log(30.7) | Table 3 and footnote c; `$THETA` 59.0219, exp(0.35836), 59.0219 / exp(0.653065) |
+| isoniazid | `e_ffm_vp` | 2, fixed | `TVV3 = (TVV/TVVRATIO)*ALLMVFFM` with `TVV` already scaled |
+| isoniazid | `lka`, `lmtt` | log(2.43), log(0.442) | Table 3; `$THETA 2.42706`, `0.441855` |
+| isoniazid | `etalcl`, BOV variances | 0.0642373; 0.122052, 1.48417, 0.994496 | Table 3 25.3%; 34.9%, 122%, 99.7% |
+| isoniazid | `propSd`, `addSd` | 0.139, 0.021 fixed | Table 3; LLOQ 0.105 |
+| pyrazinamide | `lcl`, `lvc` | log(2.61), log(36.0) | Table 3; `$THETA 2.61378`, `35.9666` |
+| pyrazinamide | `lka`, `lmtt` | log(1.92), log(0.379) | Table 3; `$THETA 1.91548`, `0.378744` |
+| pyrazinamide | `e_hosp_surv_etalcl`, `e_hosp_death_etalcl` | 1.70, 3.56 | Table 3 fold change in BSV CL, footnote f; `BSVCL = ETA(1) * PATETACL` |
+| pyrazinamide | `etalcl`, BOV variances | 0.0395359; 0.011176, 0.568935, 1.0298 | Table 3 19.9%; 10.5%, 75.3%, 102% |
+| pyrazinamide | `propSd`, `addSd` | 0.114, 2.5206 | Table 3 11.4%, 2.48 + 0.2 x LLOQ 0.203 |
+
+# Virtual cohort
+
+Observed data are not public. Each patient group gets 200 virtual subjects
+whose weight, sex and conjugated bilirubin follow Table 2; height (not
+reported) is drawn from sex-specific normal distributions and fat-free mass
+is computed with the Janmahasatian formula, as in the paper. Tablet numbers
+follow the Table 1 weight bands. Isoniazid metabolizer class is drawn from
+the estimated 64.5% fast proportion and passed to the model through the
+`mixest` column so the class is known for plotting.
+
+```{r cohort}
+# rxSetSeed() fixes rxode2's draws for a given solver thread count only, so
+# every assertion below is written to hold for any cohort the model produces.
+set.seed(2022)
+rxode2::rxSetSeed(2022)
+
+ffm_janmahasatian <- function(wt, ht, sexf) {
+  bmi <- wt / ht^2
+  ifelse(sexf == 1, 9270 * wt / (8780 + 244 * bmi), 9270 * wt / (6680 + 216 * bmi))
+}
+# Reject-and-redraw keeps the weight band a definition rather than piling
+# subjects up at the limits.
+rnorm_trunc <- function(n, mean, sd, lower, upper) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lower | x > upper)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+
+groups <- tibble::tribble(
+  ~group,                   ~OUTPATIENT, ~DEATH_12WK, ~wt_median, ~frac_female, ~dbil_median, ~dbil_q1, ~dbil_q3,
+  "Outpatients",            1,           0,           57,         0.25,         6,            4,        8,
+  "Hospitalized survivors", 0,           0,           55,         0.51,         5,            2.25,     8,
+  "Hospitalized deaths",    0,           1,           54,         0.55,         8,            6,        10
+)
+group_levels <- groups$group
+n_per_group <- 200
+
+cohort <- bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  tibble(
+    id = (i - 1L) * n_per_group + seq_len(n_per_group),
+    group = g$group,
+    OUTPATIENT = g$OUTPATIENT,
+    DEATH_12WK = g$DEATH_12WK,
+    WT = rnorm_trunc(n_per_group, g$wt_median, 9, 35, 88),
+    SEXF = rbinom(n_per_group, 1, g$frac_female),
+    # Log-normal with the Table 2 median and an interquartile ratio matching
+    # the reported quartiles.
+    DBIL = rlnorm(n_per_group, log(g$dbil_median), log(g$dbil_q3 / g$dbil_q1) / 1.349)
+  )
+})) |>
+  mutate(
+    HT = ifelse(SEXF == 1,
+      rnorm_trunc(n(), 1.58, 0.06, 1.40, 1.80),
+      rnorm_trunc(n(), 1.70, 0.07, 1.50, 1.95)
+    ),
+    FFM = ffm_janmahasatian(WT, HT, SEXF),
+    n_tablets = case_when(WT < 38 ~ 2, WT < 55 ~ 3, WT <= 70 ~ 4, TRUE ~ 5),
+    # Isoniazid mixture class: 1 = fast, 2 = slow (control stream $MIX).
+    mixest = ifelse(runif(n()) < 0.645, 1L, 2L),
+    nat2_class = ifelse(mixest == 1L, "Fast metabolizers", "Slow metabolizers")
+  )
+stopifnot(!anyDuplicated(cohort$id))
+
+cohort |>
+  mutate(group = factor(group, levels = group_levels)) |>
+  group_by(group) |>
+  summarise(
+    "Weight (kg)" = sprintf("%.0f (%.0f-%.0f)", median(WT), quantile(WT, 0.25), quantile(WT, 0.75)),
+    "FFM (kg)" = sprintf("%.0f (%.0f-%.0f)", median(FFM), quantile(FFM, 0.25), quantile(FFM, 0.75)),
+    "Female (%)" = round(100 * mean(SEXF)),
+    "Conjugated bilirubin (umol/L)" = sprintf("%.1f (%.1f-%.1f)", median(DBIL), quantile(DBIL, 0.25), quantile(DBIL, 0.75)),
+    "Tablets (median)" = median(n_tablets)
+  ) |>
+  dplyr::rename("Group" = group) |>
+  knitr::kable(caption = "Virtual cohort, median (IQR). Compare Table 2 of the paper.")
+```
+
+Three daily doses are given at 0, 24 and 48 h. Following the paper's
+definition, occasion 1 covers the first two doses and occasion 2 the observed
+third dose, so the day-3 profile (48-72 h) carries its own between-occasion
+draws of bioavailability, ka and MTT.
+
+```{r events}
+make_events <- function(mg_per_tablet) {
+  doses <- cohort |>
+    tidyr::crossing(time = c(0, 24, 48)) |>
+    mutate(evid = 1L, amt = n_tablets * mg_per_tablet, cmt = "depot")
+  obs <- cohort |>
+    tidyr::crossing(time = 48 + c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(OCC = ifelse(time >= 48, 2L, 1L)) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+ev_rif <- make_events(150)
+ev_inh <- make_events(75)
+ev_pza <- make_events(400)
+```
+
+# Simulation
+
+```{r simulate}
+keep_cols <- c("group", "nat2_class")
+sim_rif <- rxode2::rxSolve(readModelDb("Abdelgawad_2022_rifampicin"), events = ev_rif, keep = keep_cols) |>
+  as.data.frame() |>
+  mutate(drug = "Rifampicin")
+sim_inh <- rxode2::rxSolve(readModelDb("Abdelgawad_2022_isoniazid"), events = ev_inh, keep = keep_cols) |>
+  as.data.frame() |>
+  mutate(drug = "Isoniazid")
+sim_pza <- rxode2::rxSolve(readModelDb("Abdelgawad_2022_pyrazinamide"), events = ev_pza, keep = keep_cols) |>
+  as.data.frame() |>
+  mutate(drug = "Pyrazinamide")
+sim_all <- bind_rows(sim_rif, sim_inh, sim_pza) |>
+  mutate(
+    tad = time - 48,
+    group = factor(group, levels = group_levels),
+    drug = factor(drug, levels = c("Rifampicin", "Isoniazid", "Pyrazinamide"))
+  )
+stopifnot(all(is.finite(sim_all$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 1: concentration-time profiles on day 3
+
+Figure 1 of the paper is a VPC of the observed data stratified by patient
+group (rifampicin, pyrazinamide) and by metabolizer class (isoniazid). Below
+are the simulated 5th, 50th and 95th percentiles of the model prediction
+(without residual error) over the 8 h sampling window.
+
+```{r figure-1, fig.height = 7}
+vpc_data <- bind_rows(
+  sim_all |> filter(drug != "Isoniazid") |> mutate(stratum = as.character(group)),
+  sim_all |> filter(drug == "Isoniazid") |> mutate(stratum = nat2_class)
+) |>
+  filter(tad <= 8) |>
+  group_by(drug, stratum, tad) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_data, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(drug ~ stratum, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Time after the day-3 dose (h)", y = "Plasma concentration (mg/L)",
+    caption = "Replicates the layout of Figure 1 of Abdelgawad 2022 (simulated 5th-95th percentiles and median)."
+  ) +
+  theme_bw()
+```
+
+## Figure 2: rifampicin clearance against conjugated bilirubin
+
+```{r figure-2}
+dbil_grid <- data.frame(DBIL = c(1, 2, 3, 4, 6, 8, 10, 15, 20, 30, 40))
+ev_dbil <- dbil_grid |>
+  mutate(id = seq_len(n()), time = 0, evid = 0L, amt = 0, cmt = "central",
+         OCC = 2L, FFM = 43.5, OUTPATIENT = 1, DEATH_12WK = 0)
+cl_dbil <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Abdelgawad_2022_rifampicin")), events = ev_dbil) |>
+  as.data.frame() |>
+  select(id, cl) |>
+  left_join(ev_dbil |> select(id, DBIL), by = "id")
+# Typical clearance at the reference bilirubin is the Table 3 value.
+stopifnot(abs(cl_dbil$cl[cl_dbil$DBIL == 6] - 8.82) < 1e-6)
+
+ggplot(cl_dbil, aes(DBIL, cl)) +
+  geom_line() +
+  geom_rug(data = cohort, aes(x = DBIL), inherit.aes = FALSE, alpha = 0.2, sides = "b") +
+  labs(
+    x = "Conjugated bilirubin (umol/L)", y = "Rifampicin CL/F (L/h)",
+    caption = "Replicates the typical-value curve of Figure 2 of Abdelgawad 2022 (FFM 43.5 kg)."
+  ) +
+  theme_bw()
+```
+
+## Rifampicin mean absorption time by patient group
+
+The paper reports a mean absorption time (MTT + 1/ka) of 1.1 h in outpatients,
+1.6 h in hospitalized survivors and 2.7 h (Results text) in hospitalized
+deaths. The typical-value model reproduces these exactly, because the group
+factor divides the whole mean absorption time.
+
+```{r mat}
+ev_mat <- groups |>
+  select(group, OUTPATIENT, DEATH_12WK) |>
+  mutate(id = seq_len(n()), time = 0, evid = 0L, amt = 0, cmt = "central",
+         OCC = 2L, FFM = 43.5, DBIL = 6)
+mat <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Abdelgawad_2022_rifampicin")), events = ev_mat) |>
+  as.data.frame() |>
+  transmute(id, mat = mtt + 1 / ka) |>
+  left_join(ev_mat |> select(id, group), by = "id") |>
+  mutate(
+    ratio = mat / mat[group == "Outpatients"],
+    published_mat = c(1.1, 1.6, 2.7),
+    published_ratio = c(1, 1.499, 2.54)
+  )
+mat |>
+  select(group, mat, published_mat, ratio, published_ratio) |>
+  dplyr::rename(
+    "Group" = group, "Simulated MAT (h)" = mat, "Published MAT (h)" = published_mat,
+    "Simulated ratio" = ratio, "Published ratio (Table 3)" = published_ratio
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical mean absorption time of rifampicin by patient group.")
+stopifnot(
+  max(abs(mat$ratio - mat$published_ratio)) < 1e-6,
+  max(abs(mat$mat - mat$published_mat)) < 0.06
+)
+```
+
+## Pyrazinamide clearance variability by patient group
+
+```{r pza-bsv}
+pza_bsv <- sim_pza |>
+  distinct(id, group, cl) |>
+  left_join(cohort |> select(id, FFM), by = "id") |>
+  mutate(log_cl_size_adj = log(cl / (FFM / 43.5)^0.75)) |>
+  group_by(group) |>
+  summarise(simulated_pct = 100 * sd(log_cl_size_adj), .groups = "drop") |>
+  mutate(published_pct = c(19.9, 33.8, 70.8)[match(group, group_levels)])
+pza_bsv |>
+  dplyr::rename("Group" = group, "Simulated SD of log CL (%)" = simulated_pct, "Published (%)" = published_pct) |>
+  knitr::kable(digits = 1, caption = "Between-subject SD of log pyrazinamide clearance (Table 3 footnote f).")
+# Sampling error of an SD from 200 subjects is about 5%; 25% still breaks on
+# a mis-transcribed fold change (1.70 / 3.56).
+stopifnot(all(abs(pza_bsv$simulated_pct / pza_bsv$published_pct - 1) < 0.25))
+```
+
+# Deterministic check: AUC equals dose over clearance
+
+For a linear model the area under a single-dose profile is `F * Dose / CL`.
+This check uses the typical-value model and needs no cohort.
+
+```{r auc-identity}
+auc_identity <- function(model, amt, covs, cl_expected) {
+  tt <- c(seq(0, 2, by = 0.01), seq(2.05, 400, by = 0.05))
+  ev <- rxode2::et(amt = amt, cmt = "depot") |> rxode2::et(tt) |> as.data.frame()
+  for (k in names(covs)) ev[[k]] <- covs[[k]]
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(readModelDb(model)), events = ev, atol = 1e-10, rtol = 1e-10))
+  auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  data.frame(model = model, auc = auc, expected = amt / cl_expected, cmax = max(s$Cc))
+}
+base_cov <- list(OCC = 2L, FFM = 43.5, OUTPATIENT = 1, DEATH_12WK = 0, DBIL = 6)
+identity_tab <- bind_rows(
+  auc_identity("Abdelgawad_2022_rifampicin", 600, base_cov, 8.82),
+  auc_identity("Abdelgawad_2022_rifampicin", 600, modifyList(base_cov, list(FFM = 50, DBIL = 12)), 8.82 * (50 / 43.5)^0.75 * 2^-0.333),
+  auc_identity("Abdelgawad_2022_isoniazid", 300, c(base_cov, mixest = 1L), 25.5),
+  auc_identity("Abdelgawad_2022_isoniazid", 300, c(base_cov, mixest = 2L), 9.76),
+  auc_identity("Abdelgawad_2022_pyrazinamide", 1600, base_cov, 2.61)
+) |>
+  mutate(rel_err = auc / expected - 1)
+identity_tab |>
+  dplyr::rename("Model" = model, "AUC (mg*h/L)" = auc, "Dose / CL" = expected, "Cmax (mg/L)" = cmax, "Relative error" = rel_err) |>
+  knitr::kable(digits = 4, caption = "Typical subject (FFM 43.5 kg), single 4-tablet dose.")
+stopifnot(max(abs(identity_tab$rel_err)) < 1e-3)
+```
+
+The typical outpatient on four tablets reaches a rifampicin Cmax of
+`r round(identity_tab$cmax[1], 2)` mg/L with AUC `r round(identity_tab$auc[1], 1)` mg*h/L,
+against the outpatient medians of 8.05 mg/L and 65.8 mg*h/L in Table 4.
+
+# PKNCA validation
+
+Cmax and AUC over the 24 h after the third dose, per drug and patient group,
+compared with the model-derived medians of Table 4.
+
+```{r pknca}
+run_nca <- function(sim, events) {
+  conc <- sim |>
+    filter(!is.na(Cc), time >= 48) |>
+    select(id, time, Cc, group)
+  dose <- events |>
+    filter(evid == 1) |>
+    select(id, time, amt, group)
+  intervals <- data.frame(start = 48, end = 72, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | group + id),
+    PKNCA::PKNCAdose(dose, amt ~ time | group + id),
+    intervals = intervals
+  ))
+}
+nca_rif <- run_nca(sim_rif, ev_rif)
+nca_inh <- run_nca(sim_inh, ev_inh)
+nca_pza <- run_nca(sim_pza, ev_pza)
+
+published <- tibble::tribble(
+  ~drug,          ~group,                   ~cmax, ~auclast,
+  "Rifampicin",   "Outpatients",            8.05,  65.8,
+  "Rifampicin",   "Hospitalized survivors", 7.41,  69.1,
+  "Rifampicin",   "Hospitalized deaths",    7.23,  71.2,
+  "Isoniazid",    "Outpatients",            3.62,  13.4,
+  "Isoniazid",    "Hospitalized survivors", 4.12,  15.0,
+  "Isoniazid",    "Hospitalized deaths",    3.45,  15.1,
+  "Pyrazinamide", "Outpatients",            45.4,  580,
+  "Pyrazinamide", "Hospitalized survivors", 48.3,  610,
+  "Pyrazinamide", "Hospitalized deaths",    53.8,  738
+)
+
+compare_drug <- function(nca, drug_name) {
+  cmp <- nlmixr2lib::ncaComparisonTable(
+    simulated = nca,
+    reference = published |> filter(drug == drug_name) |> select(-drug),
+    by = "group",
+    params = c("cmax", "auclast"),
+    units = c(cmax = "mg/L", auclast = "mg*h/L"),
+    tolerance_pct = 20
+  )
+  cbind(Drug = drug_name, cmp)
+}
+cmp_all <- rbind(
+  compare_drug(nca_rif, "Rifampicin"),
+  compare_drug(nca_inh, "Isoniazid"),
+  compare_drug(nca_pza, "Pyrazinamide")
+)
+cmp_all |>
+  dplyr::rename("Group" = group) |>
+  knitr::kable(
+  caption = "Day-3 Cmax and AUC0-24, simulated median vs Table 4 median. * differs from the reference by >20%."
+)
+```
+
+```{r nca-gate}
+pct <- as.numeric(gsub("[%*+]", "", cmp_all[["% diff"]]))
+stopifnot(length(pct) == 18L, all(is.finite(pct)))
+# Structural: a mis-transcribed clearance, dose or unit moves every row by
+# tens of percent. Envelope: the 11-patient hospitalized-death group of the
+# paper is itself noisy, so the per-row bound is wide. Realised median -13.3%
+# and largest |difference| 29.7% at 1, 2 and the default number of solver
+# threads.
+stopifnot(
+  abs(median(pct)) < 25,
+  max(abs(pct)) < 45
+)
+```
+
+The simulated medians are about 10-15% below Table 4 for most rows. The
+flagged rows are the pyrazinamide hospitalized-death group (11 patients in
+the paper, whose clearance variability is 3.56-fold that of outpatients) and
+the isoniazid Cmax of hospitalized survivors, which Table 4 places above the
+outpatients although the model has no group effect for isoniazid. Two differences in
+what is being summarised explain the direction. Table 4 summarises post hoc
+(empirical Bayes) estimates of the observed patients, which shrink toward the
+typical values -- shrinkage of the between-occasion effects on ka and MTT was
+31-59% -- whereas the virtual cohort draws the full between-occasion
+variability, which lowers and broadens the simulated Cmax. The virtual cohort
+also reproduces the Table 2 weight and fat-free mass only approximately, and
+the dose per kilogram of fat-free mass depends on where the weights fall
+against the 55 kg band limit. The deterministic check above shows that the
+typical rifampicin profile matches the published outpatient median.
+
+# Assumptions and deviations
+
+* **Table 3 versus the deposited control stream (rifampicin).** The control
+  stream's final estimates agree with Table 3 for every parameter except the
+  bilirubin exponent (-0.3525 in the stream, -0.333 in Table 3 and the Results
+  text) and the two absorption factors (0.668258 and 0.380226 in the stream,
+  i.e. 49.6% and 163% longer mean absorption time; Table 3 reports +49.9% and
+  +154%). The model uses the published Table 3 values. The Results text gives
+  2.7 h for the hospitalized-death mean absorption time, consistent with
+  +154%; Table 3 footnote d gives 3.2 h, which matches neither.
+* **Transit-chain count.** Table 3 reports 12, 8 and 4 absorption
+  compartments. The control streams fix `NN` = 11, 7 and 3 with
+  `KTR = (NN + 1) / MTT`, dose into the first transit compartment and use one
+  further absorption compartment emptying at ka, so the chain holds 12, 8 and
+  4 compartments in total. The models follow the control streams: the dose
+  goes into `depot`, `NN` transfers at ktr follow, and the last compartment
+  (`transit11`, `transit7`, `transit3`) empties into `central` at ka.
+* **Isoniazid peripheral volume scales with the square of fat-free mass.** The
+  control stream computes `TVV3 = (TVV/TVVRATIO)*ALLMVFFM` where `TVV` is
+  already multiplied by `ALLMVFFM`. The model reproduces the fitted form
+  (`e_ffm_vp = 2`). At the reference 43.5 kg the two forms agree.
+* **Isoniazid Vc/Vp prior.** The Results text gives a prior Vratio of 3.728
+  and Table 3 footnote c gives 2.02; the control stream uses
+  log(2.02) = 0.703. The prior only affected estimation. The control stream
+  also defines an unused hepatic-extraction block with blood flow and
+  unbound fraction fixed to 0, which does not enter the model and is omitted.
+* **Isoniazid mixture.** NAT2 genotype was not measured; the two clearance
+  classes are a latent mixture with 64.5% fast metabolizers, implemented with
+  rxode2's `mix()`. Supply a `mixest` column (1 = fast, 2 = slow) to fix a
+  subject's class.
+* **Pyrazinamide additive error.** The control stream codes the additive SD
+  as `0.2 * LLOQ + THETA(7)` and Table 3 reports `THETA(7)` = 2.48 mg/L, so
+  the model's additive SD is 0.2 x 0.203 + 2.48 = 2.52 mg/L. For rifampicin
+  and isoniazid `THETA` is 0 and the additive SD is 20% of the LLOQ.
+* **Missing conjugated bilirubin.** The control stream sets the bilirubin
+  effect to 1 when the value is missing; supply `DBIL = 6` umol/L for that.
+* **Patient group covariates.** The paper's three-level patient status is
+  encoded as `OUTPATIENT` and `DEATH_12WK`. Death within 12 weeks is an
+  outcome observed after sampling, so these models describe that stratum and
+  cannot be used to predict exposure for an individual patient at the start
+  of treatment.
+* **Formulation effect not included.** Single-drug tablets had 21.8% of the
+  rifampicin bioavailability of the fixed-dose combination, but only two
+  participants took them and the authors did not retain the effect.
+* **Below-limit handling.** Beal's M6 method and the simulation floor in the
+  control stream `$ERROR` block are estimation and VPC devices and are not
+  part of the packaged models.
+* **Virtual cohort.** Height is not reported; it is drawn as 1.70 (SD 0.07) m
+  for men and 1.58 (SD 0.06) m for women. Weight is normal with SD 9 kg about
+  each group's median, truncated to the observed 35-88 kg range. Conjugated
+  bilirubin is log-normal with each group's median and interquartile ratio.
+* No erratum or later version of the article was found on 2026-12-09.
