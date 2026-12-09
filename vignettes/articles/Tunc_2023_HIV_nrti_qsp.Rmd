@@ -1,0 +1,470 @@
+---
+title: "HIV-1 within-host dynamics under NRTI therapy (Tunc 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 within-host dynamics under NRTI therapy (Tunc 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(cli.progress_show_after = Inf)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tunc_2023_HIV_nrti_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tunc_2023_HIV_nrti_qsp"))$description`
+* Article: <https://doi.org/10.7717/peerj.15033> (open access, PMC10069423)
+
+Tunc, Sari and Kotil (2023) couple three layers:
+
+1. neural-network models, trained on the Stanford HIV drug resistance
+   genotype-phenotype database, that predict the IC50 fold change of any
+   reverse-transcriptase genotype for six nucleoside/nucleotide reverse
+   transcriptase inhibitors (NRTIs);
+2. a plasma PK model per drug (Dixit and Perelson 2004) whose concentration
+   gives a time-varying, strain-specific drug efficacy; and
+3. a within-host HIV-1 model of CD4+ T cells, macrophages and virions
+   (Hernandez-Vargas and Middleton 2013), extended to 131,072 viral strains
+   (all combinations of 17 NRTI resistance mutations) linked by Poisson
+   mutation events drawn once per simulated day.
+
+The packaged model is the deterministic, single-strain form of layers 2
+and 3: Eq. 5 of the paper with one strain, which is Eq. 1 when no drug is
+given and the strain is wild type. The strain is described by six IC50 fold
+changes (`fc_3tc`, ..., `fc_tfv`) and a fitness cost (`fitcost`); the
+defaults describe the wild type (all fold changes 1, fitness cost 0). See
+"Assumptions and deviations" for what this leaves out.
+
+# Population
+
+There is no study population: the model is not fitted to patient data. The
+within-host parameters are literature values (paper Table 2), the drug
+absorption and elimination rate constants were solved by the authors from
+published Cmax, AUC and tmax of the standard adult regimens, and the
+wild-type IC50 values are geometric means over 1,354 to 1,693 phenotyped
+isolates per drug. The authors simulated 20 years after infection, starting
+from one infected CD4+ T cell and one infected macrophage in 3,000 mL of
+plasma, with mono or dual NRTI therapy started on day tau (0 to 365) and
+taken each day with probability alpha (0 to 1).
+
+# Source trace
+
+| Model element | Source location | Value / form |
+|---|---|---|
+| Within-host ODEs (T, T*, M, M*, V) | Eq. 1; Eq. 5 with one strain | `d/dt(tcell_uninfected)` ... `d/dt(virus)` |
+| `s_t`, `s_m` | Table 2 | 1e4, 150 cells/mL/day |
+| `k_t`, `k_m` | Table 2 | 4.5714e-8, 4.3333e-11 mL/virion/day |
+| `p_t`, `p_m` | Table 2 | 38, 35 virions/cell/day |
+| `delta_t`, `delta_t_inf`, `delta_m`, `delta_m_inf`, `delta_v` | Table 2 | 0.01, 0.4, 0.001, 0.001, 2.4 /day |
+| `rho_t`, `rho_m`, `c_t`, `c_m` | Table 2 | 0.01, 0.003 /day; 3e5, 2.2e5 virions/mL |
+| `fitcost` | Eq. 1 (wild type); Methods, fitness-cost paragraph | 0 (wild type); 0.3015 for every mutant |
+| `init_tcell`, `init_macro`, `init_virus` | Results, "Details of model simulations" | 1e6, 150 cells/mL; 1 virion/mL |
+| `vplasma`; infected cells at t = 0 | Methods (3,000 mL plasma); Results, "Measuring the therapy success" | one infected T cell and one infected macrophage per plasma |
+| PK model | Eq. 4; Supplemental Eq. S1 | one compartment, first-order absorption, superposition of doses F*D every Id |
+| `lka_*`, `lkel_*` | Table 1 (Supplemental Table S2) | 3TC 27.98 / 3.44; ABC 51.07 / 8.52; AZT 37.42 / 14.25; D4T 54.29 / 7.84; DDI 32.34 / 47.30; TDF 8.36 / 16.58 per day |
+| `lvc_*` | Table 1 | 91,000; 60,200; 112,000; 46,000; 54,000; 87,500 mL |
+| `lfdepot_*` | Table 1 | 0.86; 0.83; 0.64; 0.86; 0.42; 0.39 |
+| `lic50_*` | Table 1 | 3.97; 132.64; 1.87; 4.25; 113.11; 16.24 x 1e-5 mg/mL |
+| Doses and intervals (vignette events) | Table 1 | 300 mg q24h; 300 mg q12h; 300 mg q12h; 40 mg q12h; 400 mg q24h; 300 mg q24h |
+| Efficacy `eff_*` | Eqs. 2-3 | C / (FC * IC50_WT + C) |
+| Combination | Eq. 7 (Bliss), Eq. 8 (Loewe); text after Eq. 8 | Loewe for AZT + D4T and DDI + TDF, Bliss otherwise |
+| `fc_*` | Eq. 3, ANN_X(Y) | 1 for the wild type |
+| AIDS threshold | "Measuring the therapy success" | CD4+ below 200 cells/uL |
+
+# Drug PK
+
+The six PK models are checked against the closed form the authors used
+(Supplemental Eq. S1 for one dose) and against the Cmax, tmax and AUC
+expressions they solved for ka and ke (Supplemental Eqs. S2 to S4). Doses
+follow Table 1.
+
+```{r pk-setup}
+mod <- readModelDb("Tunc_2023_HIV_nrti_qsp")
+ui <- rxode2::rxode2(mod)
+
+drugs <- tibble::tribble(
+  ~drug, ~label, ~dose, ~ii, ~ka, ~ke, ~vd_l, ~f,
+  "3tc", "Lamivudine (3TC)", 300, 1, 27.98, 3.44, 91, 0.86,
+  "abc", "Abacavir (ABC)", 300, 0.5, 51.07, 8.52, 60.2, 0.83,
+  "zdv", "Zidovudine (AZT)", 300, 0.5, 37.42, 14.25, 112, 0.64,
+  "d4t", "Stavudine (D4T)", 40, 0.5, 54.29, 7.84, 46, 0.86,
+  "ddi", "Didanosine (DDI)", 400, 1, 32.34, 47.30, 54, 0.42,
+  "tfv", "Tenofovir DF (TDF)", 300, 1, 8.36, 16.58, 87.5, 0.39
+)
+
+pk_times <- seq(0, 3, by = 0.001)
+pk_events <- bind_rows(lapply(seq_len(nrow(drugs)), function(i) {
+  bind_rows(
+    data.frame(
+      id = i, time = 0, amt = drugs$dose[i], evid = 1,
+      cmt = paste0("depot_", drugs$drug[i])
+    ),
+    data.frame(
+      id = i, time = pk_times, amt = 0, evid = 0,
+      cmt = paste0("central_", drugs$drug[i])
+    )
+  )
+}))
+
+pk_sim <- rxode2::rxSolve(ui, pk_events, returnType = "data.frame",
+  atol = 1e-12, rtol = 1e-10)
+
+pk <- pk_sim |>
+  mutate(drug = drugs$drug[id], label = drugs$label[id]) |>
+  rowwise() |>
+  mutate(Cc = get(paste0("Cc_", drug))) |>
+  ungroup() |>
+  left_join(drugs, by = c("drug", "label")) |>
+  mutate(
+    Cc_closed = f * dose * ka / (vd_l * (ka - ke)) *
+      (exp(-ke * time) - exp(-ka * time))
+  )
+
+pk_err <- pk |>
+  group_by(label) |>
+  summarise(max_rel_err = max(abs(Cc - Cc_closed)) / max(Cc_closed))
+knitr::kable(pk_err, digits = 8, caption = paste(
+  "Largest difference between the ODE solution and Supplemental Eq. S1,",
+  "relative to Cmax."
+))
+stopifnot(all(pk_err$max_rel_err < 1e-6))
+```
+
+```{r pk-plot, fig.width = 7, fig.height = 4}
+ggplot(filter(pk, time <= 1), aes(time * 24, Cc, colour = label)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Plasma concentration (mg/L)",
+    colour = NULL, title = "Single standard dose of each NRTI (Table 1)")
+```
+
+## Non-compartmental analysis
+
+```{r pk-nca}
+nca_conc <- pk |>
+  filter(!is.na(Cc)) |>
+  select(id, label, time, Cc)
+nca_dose <- drugs |>
+  mutate(id = seq_len(n()), time = 0) |>
+  select(id, label, time, dose)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | label + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ time | label + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+  intervals = intervals))
+
+reference <- drugs |>
+  transmute(
+    label,
+    cmax = f * dose / vd_l * (ka / ke)^(ke / (ke - ka)),
+    tmax = log(ke / ka) / (ke - ka),
+    aucinf.obs = f * dose / (vd_l * ke)
+  )
+
+cmp <- ncaComparisonTable(
+  nca_res, reference,
+  by = "label",
+  units = c(cmax = "mg/L", tmax = "day", aucinf.obs = "mg*day/L"),
+  tolerance_pct = 5
+)
+knitr::kable(cmp, caption = paste(
+  "PKNCA on the simulated profiles vs Supplemental Eqs. S2-S4 evaluated",
+  "with the Table 1 parameters."
+))
+
+nca_sim <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  select(label, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(reference, by = "label", suffix = c("", "_ref"))
+stopifnot(
+  all(abs(nca_sim$cmax / nca_sim$cmax_ref - 1) < 0.01),
+  all(abs(nca_sim$aucinf.obs / nca_sim$aucinf.obs_ref - 1) < 0.01)
+)
+```
+
+The simulated Cmax and AUC match the closed forms to within 1%, so the
+ka, ke, F and Vd values are wired to the right drugs and the mL-to-L
+conversion is consistent (Cmax and AUC carry the volume; tmax does not).
+
+# Untreated infection (Eq. 1)
+
+Without drug and with the wild-type strain (`fitcost = 0`), the model is
+Eq. 1. Counts are shown per plasma (3,000 mL), the scale of the paper's
+Figure 5.
+
+```{r untreated}
+untreated <- rxode2::rxSolve(ui,
+  rxode2::et(seq(0, 20 * 365, by = 5), cmt = "virus"),
+  returnType = "data.frame")
+
+aids_day <- untreated$time[which(untreated$cd4_count < 200)[1]]
+peak_day <- untreated$time[which.max(untreated$virus[untreated$time <= 365])]
+c(peak_viral_load_day = peak_day, aids_onset_years = aids_day / 365)
+
+stopifnot(
+  abs(untreated$cd4_count[1] - 1000) < 1e-6,
+  peak_day < 120,
+  !is.na(aids_day), aids_day > 5 * 365, aids_day < 15 * 365
+)
+```
+
+```{r untreated-plot, fig.width = 7, fig.height = 4}
+untreated |>
+  transmute(years = time / 365,
+    `T(t)` = tcell_uninfected * 3000, `M(t)` = macro_uninfected * 3000,
+    `V(t)` = virus * 3000) |>
+  pivot_longer(-years) |>
+  ggplot(aes(years, value, colour = name)) +
+  geom_line() +
+  geom_hline(yintercept = 2e5 * 3000, linetype = 2, colour = "grey50") +
+  scale_y_log10() +
+  labs(x = "Years after infection", y = "Count per plasma (3,000 mL)",
+    colour = NULL,
+    title = "Untreated wild-type infection; dashed line = AIDS threshold")
+```
+
+The acute viraemic peak falls within the first months and the CD4+ count
+crosses 200 cells/uL about `r round(aids_day / 365, 1)` years after infection.
+Macrophages, which start at 150 cells/mL, rise towards their homeostatic
+level (s_M / delta_M = 1.5e5 cells/mL) over several years, as in Figure 5A.
+
+# Infection-rate statistics (Table 3)
+
+Table 3 summarises, over all 131,071 mutant strains, the infection rate
+beta_i averaged over one day of therapy (the integral of beta_i(t) from 0 to
+1 day), with the mutant fitness cost 0.3015. The per-strain fold changes
+come from the unpublished neural networks, so the distribution cannot be
+rebuilt here. Two things can be checked: every Table 3 value must lie below
+the drug-free mutant rate k_T (1 - 0.3015) = 3.19e-8, and the value for a
+strain with fold change 1 for every drug can be placed against the
+published minimum and maximum.
+
+```{r table3}
+regimens <- c(as.list(drugs$drug), combn(drugs$drug, 2, simplify = FALSE))
+code <- c("3tc" = "3TC", abc = "ABC", zdv = "AZT", d4t = "D4T",
+  ddi = "DDI", tfv = "TDF")
+
+ui_mut <- suppressMessages(rxode2::ini(ui, fitcost = 0.3015))
+beta_events <- bind_rows(lapply(seq_along(regimens), function(j) {
+  bind_rows(
+    lapply(regimens[[j]], function(d) {
+      ii <- drugs$ii[drugs$drug == d]
+      data.frame(id = j, time = seq(0, 1 - ii, by = ii),
+        amt = drugs$dose[drugs$drug == d], evid = 1,
+        cmt = paste0("depot_", d))
+    }),
+    data.frame(id = j, time = seq(0, 1, by = 0.001), amt = 0, evid = 0,
+      cmt = "virus")
+  )
+}))
+beta_sim <- rxode2::rxSolve(ui_mut, beta_events, returnType = "data.frame",
+  atol = 1e-12, rtol = 1e-10)
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+beta_fc1 <- beta_sim |>
+  group_by(id) |>
+  summarise(beta = trap(time, beta_t) * 1e8) |>
+  mutate(key = vapply(regimens[id], function(r) {
+    paste(sort(code[r]), collapse = "-")
+  }, ""))
+
+# Table 3 of the paper (x 1e-8): minimum and maximum over the mutants.
+table3 <- tibble::tribble(
+  ~Drugs, ~Min, ~Max,
+  "D4T-3TC", 0.160, 2.069, "D4T-AZT", 0.427, 2.358,
+  "TDF-D4T", 0.604, 2.373, "D4T", 0.697, 2.319,
+  "AZT-3TC", 0.154, 2.212, "D4T-ABC", 0.695, 2.405,
+  "DDI-D4T", 0.765, 2.466, "TDF-AZT", 0.474, 2.523,
+  "AZT-ABC", 0.551, 2.529, "AZT", 0.554, 2.564,
+  "DDI-AZT", 0.562, 2.602, "TDF-3TC", 0.3, 2.265,
+  "3TC", 0.29, 2.173, "ABC-3TC", 0.274, 2.318,
+  "DDI-3TC", 0.323, 2.373, "TDF-ABC", 1.508, 2.588,
+  "TDF", 1.889, 2.665, "TDF-DDI", 1.917, 2.667,
+  "ABC", 1.733, 2.698, "DDI-ABC", 1.869, 2.726,
+  "DDI", 2.675, 2.78
+) |>
+  mutate(key = vapply(strsplit(Drugs, "-"),
+    function(x) paste(sort(x), collapse = "-"), ""))
+
+table3_cmp <- table3 |>
+  left_join(select(beta_fc1, key, beta), by = "key") |>
+  mutate(Position = case_when(
+    beta < Min ~ "below published minimum",
+    beta > Max ~ "above published maximum",
+    TRUE ~ "within published range"
+  ))
+table3_cmp |>
+  select(Drugs, Min, Max, beta, Position) |>
+  rename("Table 3 min (x1e-8)" = Min, "Table 3 max (x1e-8)" = Max,
+    "Fold change 1 (x1e-8)" = beta) |>
+  knitr::kable(digits = 3, caption = paste(
+    "Mean one-day infection rate of a mutant with fold change 1 for every",
+    "drug vs the Table 3 range."
+  ))
+
+beta_3tc <- table3_cmp$beta[table3_cmp$Drugs == "3TC"]
+stopifnot(
+  all(table3$Max < 4.5714 * (1 - 0.3015)),
+  abs(beta_3tc / 0.29 - 1) < 0.05
+)
+```
+
+`r sum(table3_cmp$Position == "within published range")` of the 21 regimens
+place the fold-change-1 strain inside the published range. For lamivudine
+alone the fold-change-1 value (`r signif(beta_3tc, 3)` x 1e-8) reproduces
+the published minimum (0.29 x 1e-8); lamivudine resistance comes almost
+entirely from the 184V/I mutations, so the most susceptible strains have a
+fold change near 1. Values above the published minimum for zidovudine,
+stavudine, tenofovir and abacavir are expected, because some mutants (for
+example 184V) are hypersusceptible to those drugs (fold change below 1).
+Values below the published minimum for the dual regimens that contain
+lamivudine mean that no mutant is predicted to have fold change 1 for both
+drugs at once, which the model cannot check. Didanosine is the one clear
+mismatch: a fold-change-1 strain gives a higher mean infection rate than
+the paper's maximum, which would need every mutant to be more susceptible
+to didanosine than the wild type. The didanosine inputs (Table 1) were
+re-checked against Supplemental Table S2 and agree; the cause could not be
+identified from the published material and no parameter was adjusted.
+
+# Treatment: adherence and initiation time
+
+The paper's simulations start from one of 25 resistant strains and let new
+mutants arise each day; success means no AIDS within 20 years. The packaged
+single-strain model cannot generate mutants, so the example below follows
+one hypothetical mutant strain (fitness cost 0.3015, fold change 1 for every
+drug) under stavudine + lamivudine and under didanosine alone, started on
+day 50 or day 360, with each day's doses taken with probability alpha. The
+daily draws use base R so that they do not depend on the rxode2 version.
+
+```{r treatment}
+make_regimen <- function(id, regimen, alpha, tau, years = 20, seed = 1) {
+  set.seed(seed)
+  days <- seq(tau, years * 365 - 1)
+  taken <- days[stats::runif(length(days)) < alpha]
+  doses <- bind_rows(lapply(regimen, function(d) {
+    ii <- drugs$ii[drugs$drug == d]
+    t <- sort(as.vector(outer(seq(0, 1 - ii, by = ii), taken, `+`)))
+    data.frame(id = id, time = t, amt = drugs$dose[drugs$drug == d],
+      evid = 1, cmt = paste0("depot_", d))
+  }))
+  bind_rows(doses, data.frame(id = id, time = seq(0, years * 365, by = 10),
+    amt = 0, evid = 0, cmt = "virus"))
+}
+
+scenarios <- tidyr::expand_grid(
+  regimen = c("D4T-3TC", "DDI"),
+  tau = c(50, 360),
+  alpha = c(0.2, 0.4, 0.6, 0.8, 1)
+) |>
+  mutate(id = seq_len(n()))
+reg_drugs <- list("D4T-3TC" = c("d4t", "3tc"), DDI = "ddi")
+
+tx_events <- bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  make_regimen(scenarios$id[i], reg_drugs[[scenarios$regimen[i]]],
+    scenarios$alpha[i], scenarios$tau[i], seed = i)
+}))
+tx_sim <- rxode2::rxSolve(ui_mut, tx_events, returnType = "data.frame",
+  maxsteps = 5e7)
+
+tx_out <- tx_sim |>
+  group_by(id) |>
+  summarise(
+    aids = any(cd4_count < 200),
+    final_log10_vl = log10(last(viral_load))
+  ) |>
+  left_join(scenarios, by = "id")
+
+tx_out |>
+  select(regimen, tau, alpha, aids, final_log10_vl) |>
+  rename("Regimen" = regimen, "Start day (tau)" = tau,
+    "Adherence (alpha)" = alpha, "AIDS within 20 years" = aids,
+    "log10 viral load at 20 years (/mL)" = final_log10_vl) |>
+  knitr::kable(digits = 2)
+
+full <- filter(tx_out, alpha == 1)
+stopifnot(
+  !any(is.na(tx_sim$virus)), all(tx_sim$virus > 0),
+  all(!full$aids[full$regimen == "D4T-3TC"]),
+  all(full$final_log10_vl[full$regimen == "D4T-3TC"] < log10(200)),
+  all(full$aids[full$regimen == "DDI"])
+)
+```
+
+```{r treatment-plot, fig.width = 7, fig.height = 5}
+tx_sim |>
+  left_join(scenarios, by = "id") |>
+  filter(alpha %in% c(0.4, 1)) |>
+  mutate(scenario = paste0(regimen, ", alpha = ", alpha)) |>
+  ggplot(aes(time / 365, cd4_count, colour = factor(tau))) +
+  geom_line() +
+  geom_hline(yintercept = 200, linetype = 2, colour = "grey50") +
+  facet_wrap(~scenario) +
+  labs(x = "Years after infection", y = "CD4+ T cells (cells/uL)",
+    colour = "Start day",
+    title = "Hypothetical mutant (fold change 1, fitness cost 0.3015)")
+```
+
+With full adherence, stavudine + lamivudine suppresses this strain and the
+CD4+ count returns to and stays near 1,000 cells/uL (after a dip during the
+untreated first year when therapy starts on day 360), while didanosine alone
+does not prevent AIDS at any adherence level. Starting on day 360 leaves a
+higher residual viral load at 20 years than starting on day 50, because the
+long-lived infected macrophage pool built up during the first year decays
+slowly (delta_M* = 0.001 per day). This ordering agrees with the paper's ranking (Table 3, Figure
+6: D4T-3TC best, DDI worst). Without mutation, a strain that is suppressed
+stays suppressed, so the late-initiation penalty the paper attributes to
+emerging resistant mutants (Figure 5C-D) does not appear here.
+
+# Assumptions and deviations
+
+* **Single strain, no mutation.** The paper's 131,072-strain model with
+  daily Poisson mutation draws (mutation rate 3e-5 per day, mutation matrix
+  Eq. 6) is not packaged: it is a stochastic, discrete-time layer on top of
+  the ODEs, and its strain-specific IC50 fold changes come from 300 trained
+  neural networks (50 per drug) whose weights were not published. The
+  packaged model is Eq. 5 with N = 1; a strain is described by the
+  `fc_*` and `fitcost` parameters, which a user may set from any
+  genotype-phenotype source.
+* **Wild-type fitness cost.** The text gives "c1 = 1 for the wild type".
+  Read literally this would make the wild type non-infectious; Eq. 1, the
+  wild-type model, has no fitness factor, so the wild type is encoded as
+  `fitcost = 0` (relative fitness 1). Mutants use 0.3015.
+* **More than two drugs.** The paper uses mono and dual therapy only. The
+  combination term groups zidovudine with stavudine and didanosine with
+  tenofovir (Loewe within each pair, Bliss between groups), which
+  reproduces Eqs. 7 and 8 exactly for every mono and dual regimen; for
+  three or more drugs it is an extrapolation.
+* **Units.** Volumes are converted from mL to L and IC50 from mg/mL to
+  mg/L (both x 1000), so concentrations are in mg/L; efficacy depends only
+  on C / IC50 and is unchanged. Tenofovir is bookkept in mg of tenofovir
+  disoproxil fumarate, as in Table 1. Rate constants are per day (Table 1
+  gives no units for ka and ke; per day is the only reading consistent with
+  the dosing intervals in days and gives tmax of about 0.5 to 4 h).
+* **Per-mL scale.** Parameters are per mL of blood (Table 2). The paper
+  simulated a 3,000 mL plasma (multiplying counts by 3,000) so that the
+  Poisson mutation step works on whole numbers; in the deterministic model
+  the scale only enters through the initial infected cells (one per plasma,
+  `1 / vplasma` per mL).
+* **Initial macrophages.** The paper gives 150 cells/mL for M(0), well below
+  the macrophage homeostatic level of 1.5e5 cells/mL; Figure 5A shows M(t)
+  starting low and rising over years, so the value is used as printed.
+* **Adherence.** The paper's adherence rule (doses of a day taken with
+  probability alpha) is applied in the event table, not in the model.
+* **Supplemental Table S1** (the Cmax, AUC and tmax values used to solve ka
+  and ke) is referenced by the supplement but was not part of the published
+  supplementary files; the solved ka and ke (Table 1 and Supplemental Table
+  S2) are used directly.
+* **Solver.** Twenty-year runs with twice-daily dosing need a larger
+  `maxsteps` (5e7 here) with the default liblsoda solver.
