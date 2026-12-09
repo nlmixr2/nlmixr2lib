@@ -198,6 +198,8 @@ navbar:
         href: articles/Nader_2017_adalimumab.html
       - text: "Adalimumab (NassarSheikhRashid 2024)"
         href: articles/NassarSheikhRashid_2024_adalimumab.html
+      - text: "Adalimumab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Adalimumab (Pan 2026)"
         href: articles/Pan_2026_adalimumab.html
       - text: "Adalimumab minipig (Zheng 2012)"
@@ -420,6 +422,8 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Amivantamab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
+      - text: "Amivantamab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Amlitelimab (Tiraboschi 2025)"
         href: articles/Tiraboschi_2025_amlitelimab.html
       - text: "Amlodipine (Courlet 2021)"
@@ -782,6 +786,8 @@ navbar:
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
       - text: "Atezolizumab (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
+      - text: "Atezolizumab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Atezolizumab (Shemesh 2019)"
         href: articles/Shemesh_2019_atezolizumab.html
       - text: "Atezolizumab (Zeng 2026)"
@@ -1280,6 +1286,8 @@ navbar:
         href: articles/Dasti_2025_mrna_vaccines.html
       - text: "Bnt162b2 qsp (Dasti 2025)"
         href: articles/Dasti_2025_mrna_vaccines.html
+      - text: "Bococizumab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Borneol dog pbpk (Zhu 2024)"
         href: articles/Zhu_2024_borneol_pbpk.html
       - text: "Borneol human pbpk (Zhu 2024)"
@@ -2368,6 +2376,8 @@ navbar:
         href: articles/Kandala_2022_covid19Vaccine.html
       - text: "Cr51edta tc99mdtpa (Gracia 2025)"
         href: articles/Gracia_2025_cr51edta_tc99mdtpa.html
+      - text: "Crenezumab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Crenezumab (Yoshida 2020)"
         href: articles/Yoshida_2020_crenezumab.html
       - text: "Crisantaspase (Sassen 2017)"
@@ -2560,6 +2570,8 @@ navbar:
         href: articles/Xu_2017_daptomycin.html
       - text: "Daratumumab (Luo 2021)"
         href: articles/Luo_2021_daratumumab.html
+      - text: "Daratumumab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Daratumumab (Xu 2020)"
         href: articles/Xu_2020_daratumumab.html
       - text: "Daratumumab qsstmdd (Li 2021)"
@@ -7866,6 +7878,8 @@ navbar:
         href: articles/Verner_2008_persistent_organic_pollutants.html
       - text: "Pertuzumab (Garg 2014)"
         href: articles/Garg_2014_pertuzumab.html
+      - text: "Pertuzumab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Pertuzumab (Wang 2021)"
         href: articles/Wang_2021_pertuzumab.html
       - text: "Pertuzumab fucNoSA asf mouse (Luo 2017)"
@@ -8878,6 +8892,8 @@ navbar:
         href: articles/Liang_2024_rituximab.html
       - text: "Rituximab (Lioger 2017)"
         href: articles/Lioger_2017_rituximab.html
+      - text: "Rituximab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Rituximab (Pan 2019)"
         href: articles/Pan_2019_rituximab.html
       - text: "Rituximab (Rozman 2017)"
@@ -10320,6 +10336,8 @@ navbar:
         href: articles/Frey_2013_tocilizumab.html
       - text: "Tocilizumab (Moes 2022)"
         href: articles/Moes_2022_tocilizumab.html
+      - text: "Tocilizumab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Tocilizumab crs (Jamois 2025)"
         href: articles/Jamois_2025_tocilizumab.html
       - text: "Tocilizumab ra (Jamois 2025)"
@@ -10454,6 +10472,8 @@ navbar:
         href: articles/LeTilly_2021_trastuzumab.html
       - text: "Trastuzumab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
+      - text: "Trastuzumab (Nolan 2024)"
+        href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Trastuzumab (Quartino 2016)"
         href: articles/Quartino_2016_trastuzumab.html
       - text: "Trastuzumab (Quartino 2019)"
@@ -13777,6 +13797,7 @@ articles:
   - articles/Niu_2020_caspofungin
   - articles/Noe_1996_factor_viii
   - articles/Nolain_2022_alirocumab
+  - articles/Nolan_2024_rHuPH20_antibodies
   - articles/Nonoshita_2020_doripenem
   - articles/Novakovic_2017_cladribine
   - articles/Nyangwa_2026_pretomanid
