@@ -1,0 +1,554 @@
+---
+title: "Pradofloxacin and marbofloxacin time-kill against canine skin pathogens (Azzariti 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pradofloxacin and marbofloxacin time-kill against canine skin pathogens (Azzariti 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Azzariti 2023 fitted semi-mechanistic time-kill models to static time-kill
+curves of two veterinary fluoroquinolones, pradofloxacin and marbofloxacin,
+against bacteria isolated from canine pyoderma. One model was fitted per
+bacterial species, each to both drugs at once with a shared bacterial growth
+system, so the library carries three models:
+
+```{r models}
+mods <- c(
+  Spseudintermedius = "Azzariti_2023_pradofloxacin_marbofloxacin_Spseudintermedius",
+  Saureus = "Azzariti_2023_pradofloxacin_marbofloxacin_Saureus",
+  Ecoli = "Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli"
+)
+ui <- lapply(mods, function(m) rxode2::rxode2(readModelDb(m)))
+# Typical-value (between-isolate variability removed) versions for the
+# deterministic checks.
+uiTyp <- suppressMessages(lapply(ui, rxode2::zeroRe))
+for (m in names(ui)) cat(mods[[m]], ":\n  ", ui[[m]]$description, "\n\n", sep = "")
+```
+
+* Citation: `r ui$Ecoli$reference`
+* Article: <https://doi.org/10.3390/antibiotics12101548>
+* Supplement (Tables S1-S9, Text S1): <https://www.mdpi.com/article/10.3390/antibiotics12101548/s1>
+
+The two staphylococcal models use the two-state Nielsen and Friberg form: a
+growing drug-susceptible state S and a non-growing drug-insensitive persister
+state P (Figure 1 of the paper), with a growth rate that rises from zero to
+`kgrowthmax` at rate constant `alpha`. The *E. coli* model replaces S with two
+pre-existing subpopulations, a dominant susceptible S1 and a subdominant less
+susceptible S2 whose EC50 is `FOLD` times that of S1 (Figure 2), and has no
+growth delay. In every model the drug kill rate is a Hill function,
+`kdrug = Emax * C^gamma / (EC50^gamma + C^gamma)`, added to the natural death
+rate of the growing state(s) (Supplementary Text S1).
+
+# Population
+
+The data are in vitro. Each species was represented by 8 isolates from canine
+pyoderma or skin-wound cases in the UK: 4 marbofloxacin-susceptible wild-type
+isolates and 4 marbofloxacin-resistant isolates carrying *gyrA* and
+*grlA*/*parC* mutations (two resistant *E. coli* also carry
+plasmid-mediated quinolone resistance genes; Supplementary Table S1). Each
+isolate was exposed to 0, 0.5, 1, 2, 4 and 8 times its MIC of each drug in
+cation-adjusted Mueller-Hinton broth from a starting inoculum of 5 x 10^5
+CFU/mL, with viable counts at 0, 0.5, 1, 2, 4, 8 and 24 h, in duplicate on
+separate days (Methods 4.2). The limit of enumeration was 40 CFU/mL.
+
+In each model the categorical covariate `BACT` (1-8) selects the isolate, in
+the row order of the source tables, so 1-4 are the susceptible pool and 5-8
+the resistant pool:
+
+```{r isolates}
+isolates <- tibble::tribble(
+  ~species, ~BACT, ~isolate, ~mic_prado, ~mic_marbo,
+  "Spseudintermedius", 1, "MSSP 22219", 0.025, 0.40,
+  "Spseudintermedius", 2, "MSSP 108", 0.028, 0.35,
+  "Spseudintermedius", 3, "MRSP 1726", 0.031, 0.30,
+  "Spseudintermedius", 4, "MRSP 41", 0.025, 0.30,
+  "Spseudintermedius", 5, "MSSP 98", 0.225, 2.80,
+  "Spseudintermedius", 6, "MSSP 115", 0.9, 11.20,
+  "Spseudintermedius", 7, "MRSP 38", 1.8, 32.00,
+  "Spseudintermedius", 8, "MRSP 67", 1.6, 25.6,
+  "Saureus", 1, "MSSA 476", 0.056, 0.4,
+  "Saureus", 2, "MSSA B98", 0.05, 0.35,
+  "Saureus", 3, "MRSA A53", 0.031, 0.3,
+  "Saureus", 4, "MRSA A54", 0.028, 0.3,
+  "Saureus", 5, "MSSA B53", 1.8, 12.8,
+  "Saureus", 6, "MSSA B94", 1.4, 14.4,
+  "Saureus", 7, "MRSA A009", 1, 19.2,
+  "Saureus", 8, "MRSA A69", 3.6, 51.2,
+  "Ecoli", 1, "14L-1510", 0.022, 0.025,
+  "Ecoli", 2, "16L-1242", 0.022, 0.025,
+  "Ecoli", 3, "17L-0826", 0.013, 0.025,
+  "Ecoli", 4, "17L-1562", 0.030, 0.100,
+  "Ecoli", 5, "2443", 2.40, 5.60,
+  "Ecoli", 6, "10L-2253", 2.80, 14.40,
+  "Ecoli", 7, "10L-3690", 9.60, 32.00,
+  "Ecoli", 8, "15L-3275", 19.20, 22.40
+) |>
+  mutate(pool = ifelse(BACT <= 4, "susceptible", "resistant"))
+
+isolates |>
+  dplyr::rename(
+    Species = species, Isolate = isolate, Pool = pool,
+    "Pradofloxacin MIC (ug/mL)" = mic_prado,
+    "Marbofloxacin MIC (ug/mL)" = mic_marbo
+  ) |>
+  knitr::kable(caption = "Isolates and experimental MICs (five-series overlapping dilutions; Supplementary Tables S6-S8, 'Experimental' columns).")
+```
+
+The same information is available programmatically from each model's
+`population` and `covariateData[["BACT"]]$notes` metadata.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. In summary:
+
+| Equation / parameter | Source location |
+|---|---|
+| S / P structure, growth delay `kgrowth = kgrowthmax * (1 - exp(-alpha * t))`, `kSP = (kgrowth - kdeath) * (S + P) / Bmax` | Supplementary Text S1; Figure 1 |
+| Hill kill rate added to `kdeath` on S | Supplementary Text S1, Hill equation; Figure 1 |
+| *E. coli* S1 / S2 / P structure, `S1(0) = SLoad * F1`, `S2(0) = SLoad * (1 - F1)`, `EC50_S2 = FOLD * EC50_S1` | Supplementary Text S1 'Pre-existing heterogenous population model'; Figure 2 |
+| `kgrowthmax`, `kdeath` (fixed 0.179), `alpha`, `Bmax`, `CV% BMAX` | Table 1 |
+| *S. pseudintermedius* EC50 per isolate, pool Emax, drug gamma | Table 2; Supplementary Table S3 |
+| *S. aureus* EC50 per isolate, drug Emax and gamma | Table 3; Supplementary Table S4 |
+| *E. coli* EC50_S1 per isolate, pool Emax and gamma, FOLD, F1 | Table 4 and its footnote; Supplementary Table S5 |
+| Residual error SD (ln domain): 1.29, 1.53, 2.17 | Supplementary Tables S3, S4, S5 ('Error term stdev (Ln domain)') |
+| Exponential residual error `Y = F * exp(eps)` | Supplementary Text S1 |
+| Starting inoculum 5 x 10^5 CFU/mL | Methods 4.2 |
+
+# Validation 1: predicted kill rates of Table 5
+
+Table 5 of the paper evaluates the Hill equation at the average unbound plasma
+concentrations of the licensed oral regimens in dogs (pradofloxacin 3 mg/kg,
+marbofloxacin 2 mg/kg, the latter with two protein-binding values) for one
+susceptible and one resistant isolate of each species. The packaged models
+return the same kill rate as the output `kdrug` (`kdrug_s1` for the S1
+subpopulation of *E. coli*), so solving each model at those concentrations
+reproduces the table directly.
+
+```{r table5}
+table5 <- tibble::tribble(
+  ~species, ~BACT, ~isolate, ~drug, ~period, ~conc, ~kdrug_ref,
+  "Spseudintermedius", 4, "MRSP 41", "pradofloxacin", "first dose", 0.45, 2.21,
+  "Spseudintermedius", 4, "MRSP 41", "pradofloxacin", "steady state", 0.51, 2.21,
+  "Spseudintermedius", 4, "MRSP 41", "marbofloxacin (9.1% bound)", "first dose", 0.61, 1.78,
+  "Spseudintermedius", 4, "MRSP 41", "marbofloxacin (25% bound)", "first dose", 0.51, 1.73,
+  "Spseudintermedius", 4, "MRSP 41", "marbofloxacin (9.1% bound)", "steady state", 0.83, 1.82,
+  "Spseudintermedius", 4, "MRSP 41", "marbofloxacin (25% bound)", "steady state", 0.68, 1.79,
+  "Spseudintermedius", 8, "MRSP 67", "pradofloxacin", "first dose", 0.45, 0.24,
+  "Spseudintermedius", 8, "MRSP 67", "pradofloxacin", "steady state", 0.51, 0.29,
+  "Spseudintermedius", 8, "MRSP 67", "marbofloxacin (9.1% bound)", "first dose", 0.61, 0.0001,
+  "Spseudintermedius", 8, "MRSP 67", "marbofloxacin (9.1% bound)", "steady state", 0.83, 0.0003,
+  "Saureus", 2, "MSSA B98", "pradofloxacin", "first dose", 0.45, 2.12,
+  "Saureus", 2, "MSSA B98", "pradofloxacin", "steady state", 0.51, 2.14,
+  "Saureus", 2, "MSSA B98", "marbofloxacin (9.1% bound)", "first dose", 0.61, 1.64,
+  "Saureus", 2, "MSSA B98", "marbofloxacin (25% bound)", "first dose", 0.51, 1.50,
+  "Saureus", 2, "MSSA B98", "marbofloxacin (9.1% bound)", "steady state", 0.83, 1.79,
+  "Saureus", 2, "MSSA B98", "marbofloxacin (25% bound)", "steady state", 0.68, 1.70,
+  "Saureus", 5, "MSSA B53", "pradofloxacin", "first dose", 0.45, 0.22,
+  "Saureus", 5, "MSSA B53", "pradofloxacin", "steady state", 0.51, 0.28,
+  "Saureus", 5, "MSSA B53", "marbofloxacin (9.1% bound)", "first dose", 0.61, 0.001,
+  "Saureus", 5, "MSSA B53", "marbofloxacin (9.1% bound)", "steady state", 0.83, 0.002,
+  "Ecoli", 1, "14L-1510", "pradofloxacin", "first dose", 0.45, 8.15,
+  "Ecoli", 1, "14L-1510", "pradofloxacin", "steady state", 0.51, 8.23,
+  "Ecoli", 1, "14L-1510", "marbofloxacin (9.1% bound)", "first dose", 0.61, 14.74,
+  "Ecoli", 1, "14L-1510", "marbofloxacin (25% bound)", "first dose", 0.51, 14.29,
+  "Ecoli", 1, "14L-1510", "marbofloxacin (9.1% bound)", "steady state", 0.83, 15.78,
+  "Ecoli", 1, "14L-1510", "marbofloxacin (25% bound)", "steady state", 0.68, 14.98,
+  "Ecoli", 6, "10L-2253", "pradofloxacin", "first dose", 0.45, 0.081,
+  "Ecoli", 6, "10L-2253", "pradofloxacin", "steady state", 0.51, 0.11,
+  "Ecoli", 6, "10L-2253", "marbofloxacin (9.1% bound)", "first dose", 0.61, 0.002,
+  "Ecoli", 6, "10L-2253", "marbofloxacin (9.1% bound)", "steady state", 0.83, 0.005
+)
+
+kdrugAt <- function(species, BACT, drug, conc) {
+  isPrado <- startsWith(drug, "prado")
+  d <- data.frame(
+    id = 1, time = 1, evid = 0, BACT = BACT,
+    CONC_PRADOFLOXACIN_MGL = if (isPrado) conc else 0,
+    CONC_MARBOFLOXACIN_MGL = if (isPrado) 0 else conc
+  )
+  s <- rxode2::rxSolve(uiTyp[[species]], d, returnType = "data.frame")
+  if (species == "Ecoli") s$kdrug_s1 else s$kdrug
+}
+
+table5Sim <- table5 |>
+  rowwise() |>
+  mutate(kdrug_sim = kdrugAt(species, BACT, drug, conc)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (kdrug_sim - kdrug_ref) / kdrug_ref)
+
+table5Sim |>
+  mutate(kdrug_sim = signif(kdrug_sim, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    Species = species, Isolate = isolate, Drug = drug, Period = period,
+    "Unbound conc. (ug/mL)" = conc, "Kdrug, Table 5 (1/h)" = kdrug_ref,
+    "Kdrug, model (1/h)" = kdrug_sim, "Difference (%)" = pct_diff
+  ) |>
+  dplyr::select(-BACT) |>
+  knitr::kable(caption = "Kill rate Kdrug at the average unbound concentrations of the licensed regimens (Table 5 of the source).")
+```
+
+Every row with a measurable effect agrees with the paper to within rounding,
+and the rows the paper reports as "no efficacy" are near zero in the model as
+well (their relative differences are large only because the printed values
+have one significant figure). Among the measurable rows the largest difference,
+2.5% for marbofloxacin against *E. coli*
+14L-1510 at 0.83 ug/mL, is a published value (15.78 1/h) that sits closer to
+the 17.14 1/h Emax than the printed EC50 and Hill coefficient allow; the
+neighbouring entries for the same isolate agree to 0.3%.
+
+```{r table5-check}
+measurable <- table5Sim |> filter(kdrug_ref >= 0.05)
+noEffect <- table5Sim |> filter(kdrug_ref < 0.05)
+stopifnot(
+  # The Hill equation is evaluated deterministically on the same parameters
+  # as the paper, so only the rounding of printed values separates the two.
+  max(abs(measurable$pct_diff)) < 5,
+  # 'No efficacy' rows: the model gives a negligible kill rate too.
+  all(noEffect$kdrug_sim < 0.01)
+)
+```
+
+# Validation 2: model-estimated MICs (Supplementary Tables S6-S8)
+
+The paper derives a model-estimated MIC for every isolate and drug from the
+final estimates with the Mouton and Vinks relation (Supplementary Text S1),
+where 0.221 1/h is the net growth rate that takes the inoculum from 5 x 10^5
+to the visible-growth density of 10^8 CFU/mL in 24 h. The printed equation
+uses `kgrowth`; the published MIC values are reproduced only with the **net**
+growth rate `kgrowthmax - kdeath` in its place (see Assumptions and
+deviations), which is what is used here:
+
+`MIC = EC50 * ((kgrowthmax - kdeath - 0.221) / (Emax - (kgrowthmax - kdeath - 0.221)))^(1 / gamma)`
+
+```{r mic}
+micRef <- tibble::tribble(
+  ~species, ~drug, ~subpop, ~BACT, ~mic_ref,
+  "Spseudintermedius", "prado", "S", 1:8, c(0.037, 0.037, 0.030, 0.028, 0.28, 0.93, 1.70, 1.37),
+  "Spseudintermedius", "marbo", "S", 1:8, c(0.20, 0.52, 0.19, 0.19, 3.15, 10.07, 23.86, 27.31),
+  "Saureus", "prado", "S", 1:8, c(0.059, 0.064, 0.045, 0.028, 1.15, 1.19, 1.19, 3.96),
+  "Saureus", "marbo", "S", 1:8, c(0.34, 0.30, 0.28, 0.24, 15.11, 16.65, 15.92, 59.17),
+  "Ecoli", "prado", "S1", 1:8, c(0.013, 0.014, 0.009, 0.021, 1.85, 2.12, 7.61, 13.71),
+  "Ecoli", "prado", "S2", 1:8, c(0.026, 0.029, 0.018, 0.042, 3.94, 4.18, 15.02, 27.06),
+  "Ecoli", "marbo", "S1", 1:8, c(0.016, 0.023, 0.021, 0.084, 4.40, 8.52, 25.71, 17.36),
+  "Ecoli", "marbo", "S2", 1:8, c(0.026, 0.039, 0.034, 0.140, 7.35, 14.21, 42.88, 28.96)
+) |>
+  tidyr::unnest(c(BACT, mic_ref))
+
+# Read the typical-value drug-effect parameters for one isolate from the
+# model's own outputs, so the check uses exactly what the model simulates.
+effectParams <- function(species, BACT) {
+  d <- data.frame(
+    id = 1, time = 1, evid = 0, BACT = BACT,
+    CONC_PRADOFLOXACIN_MGL = 0, CONC_MARBOFLOXACIN_MGL = 0
+  )
+  s <- rxode2::rxSolve(uiTyp[[species]], d, returnType = "data.frame")
+  p <- s[1, ]
+  out <- data.frame(
+    drug = c("prado", "marbo"),
+    emax = c(p$emax_prado, p$emax_marbo),
+    hill = c(p$hill_prado, p$hill_marbo),
+    ec50_S = c(p$ec50_prado, p$ec50_marbo),
+    kgrowthmax = if (species == "Ecoli") p$kgrowth else p$kgrowthmax,
+    kdeath = p$kdeath
+  )
+  if (species == "Ecoli") {
+    out$ec50_S1 <- out$ec50_S
+    out$ec50_S2 <- c(p$ec50_prado_s2, p$ec50_marbo_s2)
+  }
+  out
+}
+
+micSim <- micRef |>
+  distinct(species, BACT) |>
+  rowwise() |>
+  mutate(ep = list(effectParams(species, BACT))) |>
+  ungroup() |>
+  tidyr::unnest(ep) |>
+  tidyr::pivot_longer(starts_with("ec50_"), names_to = "subpop", values_to = "ec50",
+                      names_prefix = "ec50_", values_drop_na = TRUE) |>
+  filter(!(species == "Ecoli" & subpop == "S")) |>
+  mutate(
+    knet = kgrowthmax - kdeath - 0.221,
+    mic_sim = ec50 * (knet / (emax - knet))^(1 / hill)
+  )
+
+micCmp <- micRef |>
+  inner_join(micSim, by = c("species", "drug", "subpop", "BACT")) |>
+  left_join(isolates |> dplyr::select(species, BACT, isolate), by = c("species", "BACT")) |>
+  mutate(pct_diff = 100 * (mic_sim - mic_ref) / mic_ref)
+
+micCmp |>
+  transmute(species, isolate, drug, subpop, mic_ref, mic_sim = signif(mic_sim, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    Species = species, Isolate = isolate, Drug = drug, Subpopulation = subpop,
+    "Model MIC, paper (ug/mL)" = mic_ref, "Model MIC, packaged (ug/mL)" = mic_sim,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Model-estimated MICs: packaged model against Supplementary Tables S6-S8.")
+```
+
+```{r mic-check}
+cat("Median |difference| (%):", round(median(abs(micCmp$pct_diff)), 1),
+    " 90th percentile:", round(quantile(abs(micCmp$pct_diff), 0.9), 1),
+    " max:", round(max(abs(micCmp$pct_diff)), 1), "\n")
+micCmp |> filter(abs(pct_diff) > 5) |>
+  dplyr::select(species, isolate, drug, subpop, mic_ref, mic_sim, pct_diff)
+stopifnot(
+  # A wrong EC50, Emax, Hill coefficient, FOLD or growth rate moves an MIC
+  # by tens of percent; rounding of two-digit printed values does not.
+  median(abs(micCmp$pct_diff)) < 5,
+  quantile(abs(micCmp$pct_diff), 0.9) < 15
+)
+```
+
+The 64 model-estimated MICs (16 per staphylococcus, 32 for the two *E. coli*
+subpopulations) are reproduced from the packaged parameters. The S2 column for
+*E. coli* exercises `FOLD` and confirms that S2 shares the Emax and Hill
+coefficient of S1. The entries that differ by more than 5% are listed above.
+Four of the five are the first isolate of a staphylococcal table, low by 8-9%
+for both drugs; the largest, pradofloxacin against *S. pseudintermedius* MSSP 22219, is
+printed as 0.037 ug/mL, the same as its EC50, whereas the same relation applied
+to the three other susceptible isolates (whose EC50s are within 25% of it)
+reproduces their printed MICs.
+
+# Validation 3: growth controls and between-isolate variability of Bmax
+
+Without drug the population grows to the carrying capacity Bmax (Table 1:
+6.02 x 10^9, 6.60 x 10^9 and 6.84 x 10^9 CFU/mL). The staphylococcal models
+carry a between-isolate variability on Bmax (130% and 124% CV).
+
+```{r growth}
+grid <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24)
+ctrl <- bind_rows(lapply(names(ui), function(sp) {
+  d <- data.frame(id = 1, time = grid, evid = 0, BACT = 1,
+                  CONC_PRADOFLOXACIN_MGL = 0, CONC_MARBOFLOXACIN_MGL = 0)
+  rxode2::rxSolve(uiTyp[[sp]], d, returnType = "data.frame") |>
+    mutate(species = sp)
+}))
+
+ggplot(ctrl, aes(time, log10_cfu, colour = species)) +
+  geom_line() +
+  geom_hline(yintercept = log10(c(6.02e9, 6.60e9, 6.84e9)), linetype = 3, colour = "grey50") +
+  labs(x = "Time (h)", y = "log10 CFU/mL", colour = NULL,
+       title = "Typical growth controls (dotted: Bmax of Table 1)") +
+  theme_bw()
+
+bmaxRef <- c(Spseudintermedius = 6.02e9, Saureus = 6.60e9, Ecoli = 6.84e9)
+ctrl24 <- ctrl |> filter(time == 24) |>
+  mutate(diff_log10 = log10_cfu - log10(bmaxRef[species]))
+ctrl24 |> dplyr::select(species, log10_cfu, diff_log10) |> knitr::kable(digits = 2)
+stopifnot(all(abs(ctrl24$diff_log10) < 0.15))
+```
+
+A small virtual panel of isolates (200) shows the spread of the stationary
+density implied by the *S. pseudintermedius* Bmax variability:
+
+```{r bmax-iiv}
+rxode2::rxSetSeed(20231548)
+nIso <- 200
+dIiv <- expand.grid(id = seq_len(nIso), time = c(0, 24)) |>
+  arrange(id, time) |>
+  mutate(evid = 0, BACT = 1, CONC_PRADOFLOXACIN_MGL = 0, CONC_MARBOFLOXACIN_MGL = 0)
+simIiv <- rxode2::rxSolve(ui$Spseudintermedius, dIiv, returnType = "data.frame") |>
+  filter(time == 24)
+q <- quantile(simIiv$log10_cfu, c(0.1, 0.5, 0.9))
+round(q, 2)
+stopifnot(
+  # The typical 24 h density sits near log10(Bmax) = 9.78.
+  abs(q[["50%"]] - log10(6.02e9)) < 0.3
+)
+```
+
+# Validation 4: simulated time-kill curves
+
+The fitted data themselves are shown only as visual predictive checks in the
+supplement (Figures S1-S12). The packaged models are simulated here over the
+experimental design (0-8 x MIC) for one susceptible and one resistant isolate
+of each species, the isolates the paper uses in Table 5.
+
+```{r timekill, fig.height = 7}
+tkGrid <- sort(unique(c(seq(0, 24, by = 0.25))))
+mult <- c(0, 0.5, 1, 2, 4, 8)
+shown <- tibble::tribble(
+  ~species, ~BACT,
+  "Spseudintermedius", 4, "Spseudintermedius", 8,
+  "Saureus", 2, "Saureus", 5,
+  "Ecoli", 1, "Ecoli", 6
+)
+
+simTk <- function(species, BACT, drug, m) {
+  iso <- isolates[isolates$species == species & isolates$BACT == BACT, ]
+  conc <- m * if (drug == "pradofloxacin") iso$mic_prado else iso$mic_marbo
+  d <- data.frame(
+    id = 1, time = tkGrid, evid = 0, BACT = BACT,
+    CONC_PRADOFLOXACIN_MGL = if (drug == "pradofloxacin") conc else 0,
+    CONC_MARBOFLOXACIN_MGL = if (drug == "marbofloxacin") conc else 0
+  )
+  rxode2::rxSolve(uiTyp[[species]], d, returnType = "data.frame") |>
+    dplyr::transmute(time, log10_cfu, species = species, isolate = iso$isolate,
+                     pool = iso$pool, drug = drug, xMIC = m)
+}
+
+tk <- bind_rows(lapply(seq_len(nrow(shown)), function(i) {
+  bind_rows(lapply(c("pradofloxacin", "marbofloxacin"), function(dr) {
+    bind_rows(lapply(mult, function(m) simTk(shown$species[i], shown$BACT[i], dr, m)))
+  }))
+}))
+
+ggplot(tk, aes(time, pmax(log10_cfu, 0), colour = factor(xMIC))) +
+  geom_line() +
+  geom_hline(yintercept = log10(40), linetype = 3) +
+  facet_grid(paste(species, isolate) ~ drug) +
+  labs(x = "Time (h)", y = "log10 CFU/mL", colour = "x MIC",
+       title = "Typical time-kill curves (dotted: 40 CFU/mL limit of enumeration)") +
+  theme_bw() +
+  theme(strip.text.y = element_text(size = 7))
+```
+
+Results 2.1 of the paper reports, from the observed curves, the median time at
+which 8 x MIC achieved a 3-log10 reduction in the susceptible isolates. The
+typical-value simulations for the four susceptible isolates of each species are
+set beside those medians. These are observed medians, not model output, so the
+comparison is descriptive.
+
+```{r t3log}
+susc <- isolates |> filter(pool == "susceptible")
+t3 <- bind_rows(lapply(seq_len(nrow(susc)), function(i) {
+  bind_rows(lapply(c("pradofloxacin", "marbofloxacin"), function(dr) {
+    s <- simTk(susc$species[i], susc$BACT[i], dr, 8)
+    hit <- s$time[s$log10_cfu <= s$log10_cfu[1] - 3]
+    data.frame(species = susc$species[i], isolate = susc$isolate[i], drug = dr,
+               t3log = if (length(hit)) min(hit) else NA_real_)
+  }))
+}))
+obsMedian <- tibble::tribble(
+  ~species, ~drug, ~t3log_obs,
+  "Spseudintermedius", "marbofloxacin", 8,
+  "Spseudintermedius", "pradofloxacin", 6,
+  "Saureus", "marbofloxacin", 6,
+  "Saureus", "pradofloxacin", 6,
+  "Ecoli", "marbofloxacin", 1.25,
+  "Ecoli", "pradofloxacin", 1.5
+)
+t3 |>
+  group_by(species, drug) |>
+  summarise(t3log_sim = median(t3log), .groups = "drop") |>
+  left_join(obsMedian, by = c("species", "drug")) |>
+  dplyr::rename(
+    Species = species, Drug = drug,
+    "Median time to 3-log10 kill, model (h)" = t3log_sim,
+    "Median time to 3-log10 kill, observed (h)" = t3log_obs
+  ) |>
+  knitr::kable(caption = "Time to a 3-log10 reduction at 8 x MIC, susceptible isolates (observed medians from Results 2.1).")
+stopifnot(all(!is.na(t3$t3log)), all(t3$t3log <= 8))
+```
+
+The model reaches the bactericidal threshold at 8 x MIC for every susceptible
+isolate within 8 h, and its per-species medians fall inside the observed ranges
+of Results 2.1 (4-8 h for *S. pseudintermedius*, 4-24 h for *S. aureus*,
+0.5-4 h for *E. coli*). The *E. coli* model also shows the regrowth from the less-susceptible S2 subpopulation near 1 x MIC that
+motivated the heterogeneous-population model (Methods 4.4):
+
+```{r ecoli-regrowth}
+ec1 <- tk |> filter(species == "Ecoli", isolate == "14L-1510", xMIC == 1)
+ec1 |>
+  group_by(drug) |>
+  summarise(
+    nadir_log10 = min(log10_cfu),
+    t_nadir = time[which.min(log10_cfu)],
+    at_24h = log10_cfu[time == 24],
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+# Both drugs show net regrowth after the nadir (the paper does not quantify
+# it per drug, so only its direction is asserted).
+stopifnot(all((ec1 |> group_by(drug) |>
+  summarise(r = log10_cfu[time == 24] - min(log10_cfu)))$r > 0))
+```
+
+At the experimental MIC the pradofloxacin curve turns upward after about 16 h
+and regrows by more than 1 log10 by 24 h. Marbofloxacin's experimental MIC for
+this isolate (0.025 ug/mL) is further above the model's S1 MIC (0.016 ug/mL),
+so its nadir is deeper, below the enumeration limit, and the regrowth by 24 h
+is smaller.
+
+# Not reproduced
+
+* **In silico dose fractionation (Table S9, Figure 3).** The paper drove these
+  models with unbound plasma concentration-time profiles digitised from two
+  published canine PK studies and fitted an Imax model to the resulting
+  bacterial AUCs. Neither the digitised profiles nor a PK model are given, so
+  the fractionation is not repeated. The PD models accept a time-varying
+  `CONC_PRADOFLOXACIN_MGL` / `CONC_MARBOFLOXACIN_MGL` for that purpose.
+* **Visual predictive checks (Figures S1-S12).** The observed data are not
+  published.
+
+# Assumptions and deviations
+
+* **One model per species, both drugs in one file.** The paper fitted each
+  species once to both drugs with shared growth parameters. Each file
+  therefore carries both drugs, each driven by its own concentration
+  covariate. The two drugs were never combined in an experiment; the files sum
+  the two kill rates, which is untested for a combination. Set the other
+  drug's concentration to 0.
+* **Isolate-specific EC50 as fixed effects.** The paper estimated one EC50 per
+  isolate and drug ("a separate value of EC50 for each isolate", Text S1). They
+  are packaged as 16 typical values per file, selected by `BACT`. Emax is one
+  value per isolate pool (susceptible or resistant) for *S. pseudintermedius*
+  and *E. coli*, and one value for all *S. aureus* isolates, as the tables give.
+* **Hill coefficient of *S. pseudintermedius*.** Table 2 and Table S3 give one
+  gamma per drug; the Table S3 footnote says Emax and gamma 'differed between
+  susceptible and resistant isolates', but only Emax is tabulated per pool.
+  One gamma per drug is used.
+* **Bmax variability.** Table 1 reports the inter-isolate variability of Bmax
+  as a CV% (130% and 124%), with the exponential form of Text S1. The variance
+  is taken as `omega^2 = log(1 + CV^2)` (0.990 and 0.931). The variability is
+  between isolates; a user simulating several curves of the same isolate
+  should give them the same `id`. *E. coli* has no Bmax variability (Text S1:
+  'for the staphylococci (only)').
+* **Residual error.** Tables S3-S5 give 'Error term stdev (Ln domain)'; with
+  the exponential error model of Text S1 this is the SD of a normal error on
+  ln(CFU/mL), encoded as `cfu ~ lnorm(expSd)`.
+* ***E. coli* S1 / S2 exchange.** Figure 2 draws transfer arrows K12 and K21
+  between S1 and S2, and its caption says the system was assumed to be at
+  equilibrium at the start, with the K12/K21 ratio represented by the
+  distribution factor F. Neither rate constant is reported, and the equations
+  of Text S1 define the two subpopulations only through the initial split
+  `S1 = SLoad * F1`, `S2 = SLoad * (1 - F1)`. The model therefore has no
+  ongoing S1-S2 exchange; the S2 regrowth comes from the pre-existing S2
+  fraction alone.
+* ***E. coli* F1.** Results 2.3 rounds F to 0.99; the Table 4 footnote gives
+  F = 99.999998%, which is used (S2 starts at 0.01 CFU/mL, consistent with the
+  10^-8 mutant ratio of Methods 4.4).
+* ***E. coli* S2 Emax and gamma.** Text S1 names separate EmaxS2 and gammaS2,
+  but Table 4 reports Emax and gamma only per isolate pool and FOLD as the only
+  S2-specific parameter. S2 takes the pool's Emax and gamma, which reproduces
+  the published S2 MICs (Validation 2).
+* **MIC relation.** The Mouton-Vinks equation printed in Text S1 uses
+  `Kgrowth - 0.221`. The published model MICs are reproduced with the net
+  growth rate `kgrowthmax - kdeath - 0.221` instead (for example
+  *S. pseudintermedius* MRSP 41 pradofloxacin: 0.028 ug/mL published; 0.028
+  with the net rate, 0.033 with `kgrowthmax` alone). The relation is used only
+  in this article, not in the model.
+* **Observation floor.** The packaged `cfu` output is floored at 10^-6
+  CFU/mL, far below the 40 CFU/mL limit of enumeration, so that its logarithm
+  stays defined when the solver takes an eradicated population marginally
+  below zero. The floor does not enter the differential equations.
+* **Starting inoculum.** The nominal 5 x 10^5 CFU/mL of Methods 4.2 is used;
+  the paper does not report an estimated initial density.
+* **Table 5 marbofloxacin against *E. coli* 14L-1510 at 0.83 ug/mL.** The
+  published 15.78 1/h is 2.5% above the Hill equation at the printed
+  parameters (15.39 1/h); the other three entries for that isolate agree to
+  within 0.3%.

@@ -8388,6 +8388,12 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Pp13 rabbit (Drobnjak 2018)"
         href: articles/Drobnjak_2018_pp13_rabbit.html
+      - text: "Pradofloxacin marbofloxacin Ecoli (Azzariti 2023)"
+        href: articles/Azzariti_2023_fluoroquinolone_timekill.html
+      - text: "Pradofloxacin marbofloxacin Saureus (Azzariti 2023)"
+        href: articles/Azzariti_2023_fluoroquinolone_timekill.html
+      - text: "Pradofloxacin marbofloxacin Spseudintermedius (Azzariti 2023)"
+        href: articles/Azzariti_2023_fluoroquinolone_timekill.html
       - text: "Pramlintide (Fang 2013)"
         href: articles/Fang_2013_pramlintide.html
       - text: "Pravastatin (Ide 2009)"
@@ -11884,6 +11890,7 @@ articles:
   - articles/Ayyar_2024_givosiran
   - articles/Ayyoub_2016_pyronaridine
   - articles/Azechi_2024_tamibarotene_pediatric
+  - articles/Azzariti_2023_fluoroquinolone_timekill
   - articles/Baaz_2023_panitumumab_folfox
   - articles/Baaz_2023_radiation_radiosensitizer_mouse
   - articles/Babel_2026_telisotuzumab
