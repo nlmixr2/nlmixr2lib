@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kuroda 2024 fosfomycin ([doi:10.1292/jvms.23-0476](https://doi.org/10.1292/jvms.23-0476)) -- healthy Thoroughbred horses.
+- Add Nakamura 2024 COVID-19 mRNA vaccine IgG(S) antibody response ([doi:10.1371/journal.pdig.0000497](https://doi.org/10.1371/journal.pdig.0000497)) -- Japanese adults after a two-dose BNT162b2 primary series.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
