@@ -56,6 +56,11 @@ articleStateDoses <- rbind(
     reason = "a bolus that doubles the cytokine at baseline"
   ),
   data.frame(
+    model = c("Vogiatzi_2023_testosteroneEnanthate_im", "Vogiatzi_2023_testosteroneEnanthate_sc"),
+    state = "central",
+    reason = "a bolus that starts central testosterone at the subject's predose value, as in the adult fits (Supplemental Figures 7-8)"
+  ),
+  data.frame(
     model = "Wang_2023_zoledronicAcid_mbma",
     state = "BMD_LS",
     reason = "a signed bolus that displaces bone mineral density from its baseline"

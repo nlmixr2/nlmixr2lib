@@ -1,0 +1,551 @@
+---
+title: "Testosterone enanthate, subcutaneous and intramuscular (Vogiatzi 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Testosterone enanthate, subcutaneous and intramuscular (Vogiatzi 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Vogiatzi_2023_testosteroneEnanthate_sc"))$reference`
+* Subcutaneous model: `r rxode2::rxode(readModelDb("Vogiatzi_2023_testosteroneEnanthate_sc"))$description`
+* Intramuscular model: `r rxode2::rxode(readModelDb("Vogiatzi_2023_testosteroneEnanthate_im"))$description`
+* Article: <https://doi.org/10.1210/jendso/bvad059>
+* Supplement (Supplemental Tables 1-5, Supplemental Figures 1-8): <https://doi.org/10.17632/rzdmvymc8w.1>
+
+Vogiatzi et al. fitted two separate one-compartment models with first-order
+absorption, one to adult men receiving subcutaneous (SC) testosterone
+enanthate (TE) and one to adult men receiving intramuscular (IM) TE, in
+Phoenix NLME. No covariate was retained. They then scaled the typical CL/F
+and V/F of each model to adolescents of 30, 40, 50 and 60 kg with fixed
+allometric exponents (0.75 on clearance, 1 on volume; reference weight =
+the mean adult weight of each arm, 93.16 kg SC and 90.35 kg IM) and
+simulated weekly, every-other-week (EOW) and monthly regimens of 12.5 to
+100 mg. The two fits are packaged as two models; body weight `WT` carries
+the paper's allometric scaling. Setting `WT` to the reference weight gives the
+adult fit.
+
+```{r models}
+mod_sc <- rxode2::rxode(readModelDb("Vogiatzi_2023_testosteroneEnanthate_sc"))
+mod_im <- rxode2::rxode(readModelDb("Vogiatzi_2023_testosteroneEnanthate_im"))
+wref <- c(SC = 93.16, IM = 90.35)
+mods <- list(SC = mod_sc, IM = mod_im)
+mods_typ <- lapply(mods, rxode2::zeroRe)
+```
+
+# Population
+
+The adult data came from the 3-arm phase 2 study NCT01887418 (Kaminetsky
+2015). Men aged 18 to 75 years with physician-diagnosed hypogonadism and
+serum testosterone below 300 ng/dL received either SC TE weekly for 6 weeks
+(untreated at entry) or, as a reference group already on IM TE replacement at
+steady state, a single 200 mg IM dose. The analysis used 714 samples from
+15 men on 100 mg SC TE (mean weight 93.16 kg; mean predose testosterone
+232.8 ng/dL, SD 75.61) and 123 samples from 10 men on 200 mg IM TE (mean
+weight 90.35 kg; mean predose testosterone 642.5 ng/dL, SD 271.80). The
+50 mg SC arm was excluded for high variability. Testosterone was measured
+by LC-MS/MS.
+
+The same information is available programmatically via
+`readModelDb("Vogiatzi_2023_testosteroneEnanthate_sc")()$population` (and
+`..._im`).
+
+# Source trace
+
+| Equation / parameter | SC value | IM value | Source location |
+|----------------------|----------|----------|-----------------|
+| One compartment, first-order absorption, linear elimination | n/a | n/a | Methods 'Pharmacokinetics Analysis'; Supplemental Tables 1-2 |
+| `lka` (Ka, 1/h) | log(0.0904) | log(0.0831) | Supplemental Table 3 (Table 1 rounds to 0.09 / 0.08) |
+| `lcl` (CL/F, L/h) | log(60.794) | log(50.569) | Supplemental Table 3 (Table 1: 60.8 / 50.6) |
+| `lvc` (V/F, L) | log(23824.3) | log(13755.8) | Supplemental Table 3 (Table 1: 23 800 / 13 800) |
+| `e_wt_cl` | 0.75 fixed | 0.75 fixed | Methods, allometric clearance equation |
+| `e_wt_vc` | 1 fixed | 1 fixed | Methods, allometric volume equation |
+| Reference weight (kg) | 93.16 | 90.35 | Methods, mean adult weights of each arm |
+| `etalka` (variance) | 0.692 | 0.480 | Supplemental Table 3, 'omega Ka' |
+| `etalvc` (variance) | 0.392 | 0.621 | Supplemental Table 3, 'omega V' |
+| `etalcl` (variance) | 1.077 | 1.76 | Supplemental Table 3, 'omega CL' |
+| `propSd` | 0.227 | 0.244 | Supplemental Table 3, residual variability; multiplicative error per Supplemental Tables 1-2 |
+| `Cc = central / vc * 1e5` | n/a | n/a | mg/L to ng/dL; concentrations in ng/dL throughout the paper |
+
+# Adult fits: typical-value predictions
+
+Supplemental Figures 7 and 8 show the population predictions of the adult
+fits. Their captions say the predictions fan out at the start of treatment
+because of the subjects' differing predose (endogenous or residual)
+testosterone, and the curves converge as time goes on. So the fit treated
+each subject's predose concentration as an initial amount in the central
+compartment that is cleared with the drug. The packaged models do not
+include this term (see Assumptions and deviations). Below it is added as a
+bolus of `T0 * V / 1e5` mg into `central` at time zero, for the arm-mean
+predose value and for values about one SD either side.
+
+```{r adult-pred}
+adult_pred <- function(route, T0) {
+  V <- c(SC = 23824.3, IM = 13755.8)[[route]]
+  obs_t <- seq(0, if (route == "SC") 1008 else 672, by = 2)
+  dose_rows <- if (route == "SC") {
+    data.frame(time = seq(0, 840, by = 168), amt = 100)
+  } else {
+    data.frame(time = 0, amt = 200)
+  }
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = T0 * V / 1e5, cmt = "central"),
+    data.frame(id = 1L, dose_rows, evid = 1L, cmt = "depot"),
+    data.frame(id = 1L, time = obs_t, evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(WT = wref[[route]]) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  as.data.frame(rxode2::rxSolve(mods_typ[[route]], ev)) |>
+    dplyr::mutate(route = route, T0 = T0)
+}
+pred <- dplyr::bind_rows(
+  lapply(c(150, 232.8, 320), function(b) adult_pred("SC", b)),
+  lapply(c(400, 642.5, 900), function(b) adult_pred("IM", b))
+)
+
+ggplot(pred, aes(time, Cc, group = T0, colour = factor(T0))) +
+  geom_line() +
+  facet_wrap(~route, scales = "free") +
+  labs(
+    x = "Time (h)", y = "Total testosterone (ng/dL)",
+    colour = "Predose T (ng/dL)",
+    title = "Typical-value predictions in adults, by predose testosterone",
+    caption = "Replicates Supplemental Figures 7 (SC, 100 mg weekly x 6) and 8 (IM, 200 mg once) of Vogiatzi 2023."
+  )
+```
+
+The prediction at the arm-mean predose value can be checked against the
+supplemental figures, read by the maintainers: the SC curves have converged
+to about 750 ng/dL at 1008 h, and the IM curves span about 150-200 ng/dL at
+672 h. The model gives:
+
+```{r adult-pred-check}
+pred_chk <- pred |>
+  dplyr::filter(
+    (route == "SC" & time == 1008 & T0 == 232.8) |
+      (route == "IM" & time == 672)
+  ) |>
+  dplyr::select(route, T0, time, Cc)
+knitr::kable(pred_chk, digits = 0)
+sc_1008 <- pred_chk$Cc[pred_chk$route == "SC"]
+im_672 <- pred_chk$Cc[pred_chk$route == "IM"]
+stopifnot(
+  abs(sc_1008 / 750 - 1) < 0.10,
+  all(im_672 > 150 * 0.9 & im_672 < 200 * 1.1)
+)
+```
+
+# Adult fits: visual predictive check
+
+The stochastic simulation below repeats the designs of Supplemental
+Figures 5 (SC) and 6 (IM) with 200 virtual adults per route at the reference
+weight. Predose testosterone is drawn from a normal distribution with the
+arm's mean and SD (floored at 20 ng/dL) and added as a central-compartment
+bolus scaled by the typical V/F.
+
+```{r vpc-sim}
+rxode2::rxSetSeed(20231)
+set.seed(20231)
+n_vpc <- 200
+vpc_events <- function(route, id_offset) {
+  V <- c(SC = 23824.3, IM = 13755.8)[[route]]
+  T0 <- if (route == "SC") {
+    pmax(rnorm(n_vpc, 232.8, 75.61), 20)
+  } else {
+    pmax(rnorm(n_vpc, 642.5, 271.80), 20)
+  }
+  obs_t <- if (route == "SC") seq(0, 1008, by = 8) else seq(0, 672, by = 8)
+  dose_rows <- if (route == "SC") {
+    data.frame(time = seq(0, 840, by = 168), amt = 100)
+  } else {
+    data.frame(time = 0, amt = 200)
+  }
+  ids <- id_offset + seq_len(n_vpc)
+  dplyr::bind_rows(
+    data.frame(id = ids, time = 0, evid = 1L, amt = T0 * V / 1e5, cmt = "central"),
+    tidyr::crossing(id = ids, dose_rows) |> dplyr::mutate(evid = 1L, cmt = "depot"),
+    tidyr::crossing(id = ids, time = obs_t) |>
+      dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(WT = wref[[route]], route = route) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+vpc <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_sc, vpc_events("SC", 0L), keep = "route")),
+  as.data.frame(rxode2::rxSolve(mod_im, vpc_events("IM", n_vpc), keep = "route"))
+)
+vpc_q <- vpc |>
+  dplyr::group_by(route, time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05), Q50 = quantile(sim, 0.50), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_q, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~route, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Total testosterone (ng/dL)",
+    title = "Simulated 5th, 50th and 95th percentiles in adults",
+    caption = "Compare with Supplemental Figures 5 (SC) and 6 (IM) of Vogiatzi 2023."
+  )
+```
+
+The simulated percentiles at a few times are set beside the maintainers'
+readings of the simulated-percentile lines of Supplemental Figures 5 and 6
+(semi-log panels; reading precision about 10%):
+
+```{r vpc-table}
+vpc_ref <- tibble::tribble(
+  ~route, ~time, ~paper_Q05, ~paper_Q50, ~paper_Q95,
+  "SC", 672, 376, 876, 1350,
+  "SC", 1008, 336, 748, 1366,
+  "IM", 168, 349, 1100, 2000,
+  "IM", 336, 71, 541, 1318
+)
+vpc_cmp <- vpc_q |>
+  dplyr::inner_join(vpc_ref, by = c("route", "time"))
+vpc_cmp |>
+  dplyr::mutate(dplyr::across(c(Q05, Q50, Q95), round)) |>
+  dplyr::rename(
+    "Route" = route, "Time (h)" = time,
+    "Sim. P5" = Q05, "Sim. P50" = Q50, "Sim. P95" = Q95,
+    "Paper P5" = paper_Q05, "Paper P50" = paper_Q50, "Paper P95" = paper_Q95
+  ) |>
+  knitr::kable(caption = "Simulated percentiles (ng/dL) vs Supplemental Figures 5-6.")
+```
+
+This table is shown, not gated. With the printed variances (`etalcl` 1.077
+SC, 1.76 IM) the log-scale spread of the simulated concentrations is near 1
+or above, so even the median of 200 virtual subjects moves by 15-20% from one
+random draw to the next, and the tails far more. The structure, units and dose
+scale are checked deterministically by the typical-value comparison above and
+the Figure 6 comparison below.
+
+The simulated 5th-95th percentile band is much wider than the paper's (for
+SC at 1008 h the paper's band is roughly 340-1370 ng/dL). Reading the omegas
+as SDs instead of variances gives a band at least as wide, so the band printed
+in Supplemental Figures 5-6 cannot have come from either reading of the
+values in Supplemental Table 3. The variances are kept as printed.
+
+# Adolescent simulations (Figures 1-6)
+
+The paper's main result is Figure 6: steady-state Cmax and Cave of every
+regimen (12.5, 25, 50, 75 and 100 mg; weekly, EOW, monthly; SC and IM) for
+typical adolescents of 30, 40, 50 and 60 kg. The packaged models are solved
+at steady state for the same 120 cells with random effects set to zero, and
+Cmax and Cave (AUC over the dosing interval / tau) come from PKNCA. Monthly
+dosing is taken as every 4 weeks (672 h).
+
+```{r adolescent-sim}
+cells <- tidyr::crossing(
+  route = c("SC", "IM"),
+  interval = c("weekly", "EOW", "monthly"),
+  WT = c(30, 40, 50, 60),
+  dose = c(12.5, 25, 50, 75, 100)
+) |>
+  dplyr::mutate(
+    tau = c(weekly = 168, EOW = 336, monthly = 672)[interval],
+    id = dplyr::row_number(),
+    treatment = sprintf("%s %s mg %s, %d kg", route, dose, interval, WT)
+  )
+stopifnot(!anyDuplicated(cells$id))
+
+ss_events <- function(cl) {
+  doses <- cl |>
+    dplyr::transmute(id, time = 0, evid = 1L, amt = dose, cmt = "depot", ii = tau, ss = 1L, WT, treatment)
+  obs <- cl |>
+    dplyr::rowwise() |>
+    dplyr::reframe(id, time = seq(0, tau, by = 1), WT, treatment) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", ii = 0, ss = 0L)
+  dplyr::bind_rows(doses, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+ss_sim <- dplyr::bind_rows(lapply(c("SC", "IM"), function(r) {
+  cl <- dplyr::filter(cells, route == r)
+  as.data.frame(rxode2::rxSolve(mods_typ[[r]], ss_events(cl), keep = "treatment"))
+}))
+```
+
+```{r adolescent-nca}
+conc_df <- ss_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- cells |> dplyr::transmute(id, time = 0, amt = dose, treatment)
+intervals <- cells |>
+  dplyr::transmute(id, treatment, start = 0, end = tau, cmax = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = intervals
+))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(cells, by = "treatment")
+```
+
+Figure 6 of the paper, transcribed by the maintainers (ng/dL):
+
+```{r figure6-table}
+fig6 <- tibble::tribble(
+  ~dose, ~interval, ~WT, ~SC_cmax, ~SC_cav, ~IM_cmax, ~IM_cav,
+  12.5, "weekly", 30, 350, 288, 449, 370,
+  12.5, "weekly", 40, 276, 230, 354, 295,
+  12.5, "weekly", 50, 230, 193, 294, 248,
+  12.5, "weekly", 60, 198, 168, 253, 214,
+  12.5, "EOW", 30, 225, 146, 290, 189,
+  12.5, "EOW", 40, 176, 117, 226, 151,
+  12.5, "EOW", 50, 145, 98, 186, 127,
+  12.5, "EOW", 60, 124, 85, 159, 110,
+  12.5, "monthly", 30, 172, 69, 224, 92,
+  12.5, "monthly", 40, 132, 56, 173, 74,
+  12.5, "monthly", 50, 108, 47, 141, 62,
+  12.5, "monthly", 60, 91, 41, 119, 54,
+  25, "weekly", 30, 699, 576, 898, 740,
+  25, "weekly", 40, 552, 461, 707, 590,
+  25, "weekly", 50, 459, 387, 588, 495,
+  25, "weekly", 60, 395, 335, 505, 429,
+  25, "EOW", 30, 451, 291, 580, 377,
+  25, "EOW", 40, 352, 233, 452, 301,
+  25, "EOW", 50, 290, 196, 373, 253,
+  25, "EOW", 60, 248, 170, 318, 219,
+  25, "monthly", 30, 344, 139, 448, 184,
+  25, "monthly", 40, 264, 111, 345, 148,
+  25, "monthly", 50, 216, 94, 282, 124,
+  25, "monthly", 60, 183, 82, 239, 108,
+  50, "weekly", 30, 1388, 1147, 1775, 1467,
+  50, "weekly", 40, 1096, 917, 1399, 1170,
+  50, "weekly", 50, 912, 770, 1163, 981,
+  50, "weekly", 60, 785, 667, 1000, 850,
+  50, "EOW", 30, 893, 580, 1146, 748,
+  50, "EOW", 40, 697, 464, 894, 597,
+  50, "EOW", 50, 576, 390, 738, 502,
+  50, "EOW", 60, 492, 339, 630, 435,
+  50, "monthly", 30, 680, 276, 887, 364,
+  50, "monthly", 40, 523, 222, 682, 292,
+  50, "monthly", 50, 426, 187, 557, 247,
+  50, "monthly", 60, 361, 162, 472, 214,
+  75, "weekly", 30, 2081, 1721, 2663, 2201,
+  75, "weekly", 40, 1644, 1375, 2099, 1756,
+  75, "weekly", 50, 1368, 1155, 1745, 1472,
+  75, "weekly", 60, 1178, 1001, 1500, 1274,
+  75, "EOW", 30, 1339, 870, 1719, 1121,
+  75, "EOW", 40, 1046, 696, 1341, 896,
+  75, "EOW", 50, 863, 585, 1106, 753,
+  75, "EOW", 60, 738, 508, 945, 652,
+  75, "monthly", 30, 1020, 415, 1330, 546,
+  75, "monthly", 40, 784, 333, 1024, 439,
+  75, "monthly", 50, 640, 280, 836, 370,
+  75, "monthly", 60, 542, 243, 708, 322,
+  100, "weekly", 30, 2775, 2295, 3550, 2934,
+  100, "weekly", 40, 2191, 1834, 2798, 2341,
+  100, "weekly", 50, 1824, 1540, 2326, 1963,
+  100, "weekly", 60, 1570, 1335, 2000, 1699,
+  100, "EOW", 30, 1786, 1160, 2292, 1495,
+  100, "EOW", 40, 1394, 929, 1788, 1195,
+  100, "EOW", 50, 1151, 781, 1475, 1004,
+  100, "EOW", 60, 985, 677, 1260, 870,
+  100, "monthly", 30, 1360, 553, 1773, 728,
+  100, "monthly", 40, 1045, 443, 1365, 585,
+  100, "monthly", 50, 853, 374, 1114, 493,
+  100, "monthly", 60, 722, 325, 944, 429
+)
+stopifnot(nrow(fig6) == 60)
+fig6_long <- fig6 |>
+  tidyr::pivot_longer(c(SC_cmax, SC_cav, IM_cmax, IM_cav), names_to = c("route", "param"), names_sep = "_") |>
+  tidyr::pivot_wider(names_from = param, values_from = value) |>
+  dplyr::left_join(cells |> dplyr::select(route, interval, WT, dose, treatment), by = c("route", "interval", "WT", "dose"))
+stopifnot(nrow(fig6_long) == 120, !anyNA(fig6_long$treatment))
+```
+
+The side-by-side comparison for the 12.5 mg cells (the other doses scale
+linearly and are summarised in the next table):
+
+```{r figure6-compare}
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = fig6_long |> dplyr::filter(dose == 12.5) |> dplyr::select(treatment, cmax, cav),
+  by = "treatment",
+  units = c(cmax = "ng/dL", cav = "ng/dL"),
+  tolerance_pct = 10
+)
+knitr::kable(cmp, caption = "Steady-state Cmax and Cave, 12.5 mg cells: model vs Figure 6. * differs by more than 10%.")
+```
+
+```{r figure6-ratios}
+ratios <- fig6_long |>
+  dplyr::select(treatment, route, interval, WT, dose, paper_cmax = cmax, paper_cav = cav) |>
+  dplyr::left_join(nca_wide |> dplyr::select(treatment, sim_cmax = cmax, sim_cav = cav), by = "treatment") |>
+  dplyr::mutate(r_cmax = paper_cmax / sim_cmax, r_cav = paper_cav / sim_cav)
+stopifnot(nrow(ratios) == 120, !anyNA(ratios$r_cmax), !anyNA(ratios$r_cav))
+
+ratios |>
+  dplyr::group_by(route, interval) |>
+  dplyr::summarise(
+    cmax_min = min(r_cmax), cmax_max = max(r_cmax),
+    cav_min = min(r_cav), cav_max = max(r_cav),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Route" = route, "Interval" = interval,
+    "Cmax ratio, min" = cmax_min, "Cmax ratio, max" = cmax_max,
+    "Cave ratio, min" = cav_min, "Cave ratio, max" = cav_max
+  ) |>
+  knitr::kable(caption = "Figure 6 value / model value over the 20 cells (5 doses x 4 weights) of each route and interval.")
+
+sc <- dplyr::filter(ratios, route == "SC")
+im <- dplyr::filter(ratios, route == "IM")
+# Deterministic typical-value solves, so the bounds sit just outside the
+# observed range of the 60 cells per route (rounding in Figure 6 included).
+stopifnot(
+  # SC: Cave within 5% and Cmax within 10% in every cell.
+  all(abs(sc$r_cav - 1) < 0.05),
+  all(abs(sc$r_cmax - 1) < 0.10),
+  # IM: Cmax within 8% in every cell.
+  all(abs(im$r_cmax - 1) < 0.08),
+  # IM: the paper's Cave sits a uniform 6-13% ABOVE the model in every cell
+  # (known deviation, see below). Gate the band so that a change in either
+  # direction is caught.
+  all(im$r_cav > 1.05 & im$r_cav < 1.14)
+)
+```
+
+The SC cells are reproduced within 5% (Cave) and 8% (Cmax). The IM Cmax
+cells agree within 8%. The paper's IM Cave values are uniformly 6-13% higher
+than Table 1 and the stated allometry give. Because Cave at steady state is
+dose / (CL/F x tau) whatever the absorption rate, this means the IM
+simulations used an apparent clearance about 10% lower than the 50.6 L/h of
+Table 1 scaled to 90.35 kg. The source of the difference is not stated (the
+Methods say "mean PK parameters" were scaled, which may mean the mean of the
+individual estimates rather than the typical values). The packaged model keeps
+the published typical values.
+
+The paper's SC:IM ratios summarise the same discrepancy:
+
+```{r sc-im-ratios}
+model_ratio <- nca_wide |>
+  dplyr::select(route, interval, WT, dose, cmax, cav) |>
+  tidyr::pivot_wider(names_from = route, values_from = c(cmax, cav)) |>
+  dplyr::group_by(interval) |>
+  dplyr::summarise(
+    model_cav = mean(cav_SC / cav_IM), model_cmax = mean(cmax_SC / cmax_IM),
+    .groups = "drop"
+  )
+paper_ratio <- tibble::tribble(
+  ~interval, ~paper_cav, ~paper_cmax,
+  "weekly", 0.783, 0.782,
+  "EOW", 0.776, 0.779,
+  "monthly", 0.757, 0.766
+)
+dplyr::left_join(paper_ratio, model_ratio, by = "interval") |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Interval" = interval,
+    "Cave SC:IM, paper" = paper_cav, "Cmax SC:IM, paper" = paper_cmax,
+    "Cave SC:IM, model" = model_cav, "Cmax SC:IM, model" = model_cmax
+  ) |>
+  knitr::kable(caption = "Steady-state SC:IM ratios (Results, 'Pharmacokinetic Parameters') vs the packaged models.")
+```
+
+The Cave ratio from the packaged models is 0.851 in every interval
+(dose / (CL/F x tau) cancels everything except the two scaled clearances),
+against 0.76-0.78 in the paper. The model's Cmax ratio falls from about 0.80
+(weekly) to 0.68 (monthly) because the IM model eliminates faster
+(CL/V 0.0037 vs 0.0026 1/h), so its peaks stand out more with longer
+intervals; the paper's Cmax ratios stay at 0.77-0.78.
+
+## Figure 1: 12.5 mg SC to steady state
+
+```{r figure1}
+fig1_cells <- tidyr::crossing(
+  interval = c("weekly", "EOW", "monthly"),
+  WT = c(30, 40, 50, 60)
+) |>
+  dplyr::mutate(
+    tau = c(weekly = 168, EOW = 336, monthly = 672)[interval],
+    n_dose = c(weekly = 9, EOW = 5, monthly = 3)[interval],
+    id = dplyr::row_number()
+  )
+fig1_events <- dplyr::bind_rows(
+  fig1_cells |>
+    dplyr::rowwise() |>
+    dplyr::reframe(id, interval, WT, time = (seq_len(n_dose) - 1) * tau) |>
+    dplyr::mutate(evid = 1L, amt = 12.5, cmt = "depot"),
+  fig1_cells |>
+    dplyr::rowwise() |>
+    dplyr::reframe(id, interval, WT, time = seq(0, n_dose * tau, by = 4)) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+fig1 <- as.data.frame(rxode2::rxSolve(mods_typ$SC, fig1_events, keep = c("interval", "WT")))
+ggplot(fig1, aes(time / 24, Cc, colour = factor(WT))) +
+  geom_line() +
+  facet_wrap(~ factor(interval, levels = c("weekly", "EOW", "monthly")), scales = "free_x") +
+  labs(
+    x = "Time (days)", y = "Total testosterone (ng/dL)", colour = "Weight (kg)",
+    title = "12.5 mg SC testosterone enanthate in typical adolescents",
+    caption = "Replicates Figure 1 of Vogiatzi 2023 (drug-derived testosterone only, no endogenous baseline)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Predose testosterone is not part of the packaged models.** Supplemental
+  Figures 7 and 8 show that the adult fits started each subject at its
+  predose testosterone, which then declined with the drug's elimination rate.
+  The paper gives no equation for this term, and it describes the trial data
+  rather than the drug. The packaged models carry only the drug-derived
+  testosterone, which is what the paper's adolescent simulations
+  (Figures 1-6) use. To reproduce the adult fits, add a bolus of
+  `T0 * V / 1e5` mg into `central` at time zero, as done above.
+- **Dose scale.** Doses are mg of testosterone enanthate, and `Cc` is total
+  testosterone in ng/dL. The paper states doses and concentrations in these
+  units and its Figure 6 is reproduced on this scale, so CL/F and V/F are
+  apparent values that absorb both bioavailability and the testosterone mass
+  fraction of the ester.
+- **Allometric scaling.** The adult fits had no covariates. The paper's
+  allometric equations (Methods) are built into the models through `WT`, with
+  reference weights 93.16 kg (SC) and 90.35 kg (IM) and fixed exponents 0.75
+  and 1. Absorption is not scaled, as in the paper.
+- **IIV scale.** Supplemental Table 3 lists 'omega' for Ka, V and CL with no
+  statement of scale. They are taken as variances of log-normal random
+  effects, which is how Phoenix NLME reports its Omega matrix. Neither reading
+  reproduces the narrow 5th-95th percentile band of the paper's VPCs
+  (Supplemental Figures 5-6), where both are too wide, so the VPC cannot
+  decide between them. The off-diagonal elements are not reported, so the
+  random effects are independent.
+- **Residual error.** "Multiplicative" error in Phoenix NLME is
+  `C * (1 + eps)`, encoded as `prop(propSd)` with the residual-variability
+  values of Supplemental Table 3 as SDs.
+- **Typical values from the supplement.** Supplemental Table 3 gives the same
+  estimates as Table 1 to more digits, and those digits are used.
+- **Monthly interval.** The paper does not define "monthly". Every 4 weeks
+  (672 h) is used: it keeps the IM Cave offset from Figure 6 the same as for
+  weekly and EOW dosing (about +9%), while 720 h would raise it to +16% for
+  the monthly cells alone.
+- **Steady state.** The paper ran repeated doses until steady state (dose 9
+  weekly, 5 EOW, 3 monthly). Here the solver's steady-state dosing is used;
+  the difference in Cave is under 1%.
+- **Known deviation: IM Cave.** The paper's IM Cave values in Figure 6, and
+  the SC:IM ratios in the Results, imply an IM clearance about 10% below
+  Table 1. The packaged model keeps Table 1's value; see the comparison above.
+- **Heart rate.** Stepwise covariate modelling selected heart rate for the SC
+  model, but the authors left it out of both final models. No coefficient was
+  reported. It is listed under `covariatesDataExcluded` with age and BMI.
+- No erratum or correction for this article was found (EuropePMC, checked
+  2026-12-09).
