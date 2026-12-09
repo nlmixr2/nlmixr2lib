@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sanghavi 2021 nivolumab RFS / DMFS and grade 3+ AE / grade 2+ IMAE exposure-response ([doi:10.1002/psp4.12642](https://doi.org/10.1002/psp4.12642)) -- adults with resected melanoma on adjuvant nivolumab (safety pooled across 14 nivolumab monotherapy studies).
+- Add Xin 2021 teprotumumab population PK (final and initial dose-selection models) and week-24 proptosis exposure-response ([doi:10.1007/s40262-021-01003-3](https://doi.org/10.1007/s40262-021-01003-3)) -- adults with active thyroid eye disease (and, in the PK models, advanced solid tumours).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
