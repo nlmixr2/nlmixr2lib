@@ -8722,6 +8722,8 @@ navbar:
         href: articles/Maggs_2026_rifampicin_fusidicAcid.html
       - text: "Rifampicin (Marsot 2017)"
         href: articles/Marsot_2017_rifampicin.html
+      - text: "Rifampicin (Ngo 2024)"
+        href: articles/Ngo_2024_rifampicin.html
       - text: "Rifampicin (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
       - text: "Rifampicin (Schipani 2016)"
@@ -13746,6 +13748,7 @@ articles:
   - articles/Ngo_2020_HL2351
   - articles/Ngo_2020_rivaroxaban
   - articles/Ngo_2023_rivaroxaban
+  - articles/Ngo_2024_rifampicin
   - articles/NgougniPokem_2022_temocillin
   - articles/Nguyen_2017_model_evaluation
   - articles/Nguyen_2019_cabozantinib
