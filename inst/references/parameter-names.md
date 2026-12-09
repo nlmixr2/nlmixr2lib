@@ -467,7 +467,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** Log-scale maximum binding capacity of a saturable binding site or tissue -- the ceiling on bound drug (or bound radioligand), expressed in the units of the state it saturates (amount or concentration). Distinct from `lvmax`, which is a maximum *rate*: `lbmax` is a maximum *amount*.
 - **Source aliases:**
   - `BMAX` / `Bmax` -- upper-case source-paper forms; the canonical bare name is `bmax`.
-- **Example models:** `Siebinga_2023_lu177psma617.R` (Bmax 40.4 MBq for saturable [177Lu]Lu-PSMA-617 binding in the salivary glands, Table 2), plus the wider `lbmax` / `bmax` population in `inst/modeldb/` (`GonzalezSales_2024_imetelstat.R`, `Nielsen_2011_*.R`, `Svensson_2016_rifampicin.R`, `Sikma_2020_tacrolimus_unbound_plasma.R`, `deWinter_2009_mycophenolic_acid.R`, ...).
+- **Example models:** `Siebinga_2023_lu177psma617.R` (Bmax 40.4 MBq for saturable [177Lu]Lu-PSMA-617 binding in the salivary glands, Table 2), plus the wider `lbmax` / `bmax` population in `inst/modeldb/` (`GonzalezSales_2024_imetelstat.R`, `Nielsen_2011_*.R`, `Svensson_2016_rifampicin.R`, `Sikma_2020_tacrolimus_unbound_plasma.R`, `deWinter_2009_mycophenolic_acid.R`, ...), `Raths_2023_thiacloprid.R` (Bmax 25.0 umol/kg membrane protein; nAChR binding capacity of an amphipod), `Raths_2023_thiacloprid_dead.R` (28.1 umol/kg membrane protein).
 - **Notes:** Analyte- or site-suffixed variants (`lbmax_c`, `lbmax_p`, `lbmax_rbc`) are permitted on the standard suffix pattern when a model carries more than one binding pool.
 
 ### ltmax_abs (**canonical log-transformed saturable absorption Vmax**)
@@ -1212,7 +1212,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `kA`, `kA1` -- Skip 2014 Table 1 ('assimilation rate constant', day^-1) and Tables 2-3.
   - `k1` -- the bioconcentration / OECD 305 literature's uptake rate constant (not used as the canonical because it reads as an ordinal and collides visually with micro-constants such as `k12`).
-- **Example models:** `Skip_2014_cadmium.R` (founding example; kA1 = 0.0018 1/day), `Skip_2014_nickel.R` (kA1 = 0.0751 1/day).
+- **Example models:** `Skip_2014_cadmium.R` (founding example; kA1 = 0.0018 1/day), `Skip_2014_nickel.R` (kA1 = 0.0751 1/day), `Raths_2023_thiacloprid.R` (ku = 10.6 L/kg/day; water concentration in umol/L and body concentration in umol/kg, so `kassim` carries L/kg/day rather than 1/day), `Raths_2023_thiacloprid_dead.R` (ku = 5.7 L/kg/day, heat-killed animals).
 - **Notes:** Ratified by the maintainers 2026-11-25 with the Skip 2014 extraction (PMC4182553). Distinct from `lka`, which moves an AMOUNT out of a dosing depot that it empties; `kassim` acts on an external concentration that the organism does not deplete, so there is no depot and no dose. Because both the input and the state are concentrations, `kassim / kel` is the dimensionless bioaccumulation factor and the steady-state body concentration is `cfood * kassim / kel`. Stage arms are `lkassim_late` (after an estimated switch time `tkchange` within exposure) and `lkassim_depur` (after transfer to clean medium at `tdepur`).
 
 ### lkassim_late (**canonical log-transformed assimilation rate constant after an estimated within-exposure switch**)
@@ -2114,7 +2114,7 @@ The form is valid only over the time span the source studied.
 - **Role:** Bare counterparts of `lkassim`, `lkassim_late` and `lkassim_depur`: first-order assimilation rate constants (1 / time) applied to an external exposure concentration.
 - **Source aliases:**
   - `kA`, `kA1`, `kA2`, `kA3` -- Skip 2014.
-- **Example models:** `Skip_2014_cadmium.R`, `Skip_2014_nickel.R`.
+- **Example models:** `Skip_2014_cadmium.R`, `Skip_2014_nickel.R`, `Raths_2023_thiacloprid.R`, `Raths_2023_thiacloprid_dead.R`.
 - **Notes:** See `lkassim`.
 
 ### kel_late, kel_depur (**canonical bare stage-specific elimination rate constants**)
@@ -2542,7 +2542,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Second-order association (forward / on) rate constant for reversible drug-target or drug-drug complex formation, with units of (1 / (concentration * time)). The paired dissociation rate constant is `k2` and the equilibrium dissociation constant is `kd = k2 / k1`. Used by mechanistic 2-drug interaction models that need separate on / off rates rather than a single steady-state `kd`. When `kd` is fixed from an external (in-vitro) source and `k2` is estimated, `k1 = k2 / kd` is derived inside `model` rather than estimated directly.
 - **Source aliases:**
   - `k_on`, `kon` -- general kinetics notation.
-- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (sugammadex-rocuronium dynamic interaction: `kd` fixed at 0.0559 uM from in-vitro, `log(k2)` estimated, `k1 = k2 / kd = 0.61 1/(min*uM)` derived).
+- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (sugammadex-rocuronium dynamic interaction: `kd` fixed at 0.0559 uM from in-vitro, `log(k2)` estimated, `k1 = k2 / kd = 0.61 1/(min*uM)` derived), `Raths_2023_thiacloprid.R` (log-transformed `lk1`; kon = 199.6 kg/umol/day for irreversible thiacloprid binding to amphipod membrane proteins, Table S11), `Raths_2023_thiacloprid_dead.R` (`lk1 = fixed(log(200))`).
 - **Notes:** Distinct from `kss` (the quasi-steady-state binding parameter used in QSS-TMDD approximations) and from `kd` (the equilibrium dissociation constant). Use the `k1` / `k2` / `kd` triple when the source paper reports the full dynamic-interaction kinetics; use `kss` alone for QSS-TMDD shortcuts.
 
 ### k2 (**canonical dissociation rate constant in reversible binding**)
@@ -2550,7 +2550,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** First-order dissociation (reverse / off) rate constant for reversible drug-target or drug-drug complex formation (1 / time). Paired with `k1` (association) and `kd = k2 / k1` (equilibrium dissociation). Inside `model` the bare name `k2` is the rate constant; the log-transformed `lk2` form is used in `ini` whenever the source paper reports `log_e(k2)` directly.
 - **Source aliases:**
   - `k_off`, `koff` -- general kinetics notation.
-- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (sugammadex-rocuronium dynamic interaction: `lk2 = -3.38`, giving `k2 = 0.034 1/min`, RSE 16.5%; paired with the fixed `kd` and the derived `k1`).
+- **Example models:** `Kleijn_2011_sugammadex_rocuronium.R` (sugammadex-rocuronium dynamic interaction: `lk2 = -3.38`, giving `k2 = 0.034 1/min`, RSE 16.5%; paired with the fixed `kd` and the derived `k1`), `Raths_2023_thiacloprid.R`, `Raths_2023_thiacloprid_dead.R` (koff `fixed(0)`, irreversible receptor binding).
 - **Notes:** Pairs with `k1` (association). The paper-numerical convention `k_d = k_2 / k_1` should be encoded explicitly in `model` so the dimensionally-correct relationship is visible at the call site.
 
 ### kirrev (**canonical second-order irreversible drug-dependent loss rate constant**)
@@ -4896,7 +4896,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Role:** Measured concentration of the xenobiotic in the external medium (food, water or soil) during the uptake phase (`cfood_uptake`) and after transfer to uncontaminated medium (`cfood_depur`), in the model's concentration units. They are the exposure inputs of a `kassim * cfood - kel * central` model, not estimates, and are carried as `fixed()` scenario parameters so a user can override them to simulate another exposure.
 - **Source aliases:**
   - `CEu`, `CEd` -- Skip 2014 Table 1 ('external metal concentration in the uptake / decontamination phase').
-- **Example models:** `Skip_2014_cadmium.R` (founding example; 154.6 and 0.92 mg/kg), `Skip_2014_nickel.R` (2525 and 5.95 mg/kg).
+- **Example models:** `Skip_2014_cadmium.R` (founding example; 154.6 and 0.92 mg/kg), `Skip_2014_nickel.R` (2525 and 5.95 mg/kg), `Raths_2023_thiacloprid.R` (thiacloprid in water, 0.2206 and 0 umol/L), `Raths_2023_thiacloprid_dead.R` (0.2283 and 0 umol/L).
 - **Notes:** Ratified 2026-11-25 with `lkassim`. The `food` token is kept even when the medium is water or soil, so that every exposure-concentration input of this model family shares one stem. A non-zero `cfood_depur` is what lets the body concentration settle at `cfood_depur * kassim_depur / kel_depur` instead of decaying to zero.
 
 ### tdepur (**canonical time of transfer to uncontaminated medium**)
@@ -4904,7 +4904,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Role:** Experimenter-defined time from the start of exposure (time) at which the organism is moved to uncontaminated food or medium, ending the uptake phase and starting depuration. Carried on the linear scale as a `fixed()` scenario input.
 - **Source aliases:**
   - `tc` -- Skip 2014 Table 1 ('time of changing the food from contaminated to uncontaminated').
-- **Example models:** `Skip_2014_cadmium.R` (founding example; 90 day), `Skip_2014_nickel.R` (64 day).
+- **Example models:** `Skip_2014_cadmium.R` (founding example; 90 day), `Skip_2014_nickel.R` (64 day), `Raths_2023_thiacloprid.R`, `Raths_2023_thiacloprid_dead.R` (2 day).
 - **Notes:** Ratified 2026-11-25 with `lkassim`. A design value, not an estimate; contrast with the estimated `tkchange`.
 
 ### lkon_signal, kon_signal (**canonical log-transformed rate constant transforming a secondary signal into response production**)
@@ -5261,7 +5261,7 @@ Vocabulary for permeability-limited whole-body PBPK models, in which each tissue
 - **Type:** paper-named-param
 - **Role:** Volume of the named organ as a fraction of body weight (L per kg), so `v_<organ> = fvol_<organ> * bw / density`. One entry per organ, plus `fvol_blood` for total blood; the set is expected to sum to 1. Distinct from the `vp_<organ>` / `v_<organ>` *absolute* volumes, which are the derived quantities.
 - **Source aliases:** `% of total body weight`
-- **Example models:** `Gaohua_2023_permeabilityLimited_pbpk.R`
+- **Example models:** `Gaohua_2023_permeabilityLimited_pbpk.R`, `Raths_2023_thiacloprid.R` and `Raths_2023_thiacloprid_dead.R` (`fvol_membrane_protein = 0.01`, the membrane-protein share of an amphipod's structure weight, a volume ratio at an assumed density of 1).
 
 ### fq_<organ> (**canonical fractional organ blood flow**)
 - **Type:** paper-named-param

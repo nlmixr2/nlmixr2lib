@@ -155,7 +155,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Type:** compartment
 - **Role:** Drug-target complex in TMDD / receptor-binding models (amount).
 - **Source aliases:** none.
-- **Example models:** TMDD popPK extractions.
+- **Example models:** TMDD popPK extractions; `Raths_2023_thiacloprid.R` and `Raths_2023_thiacloprid_dead.R` (a CONCENTRATION state, umol/kg membrane protein: thiacloprid irreversibly bound to the membrane proteins carrying the nAChR in an amphipod, saturating at `bmax`).
 - **Notes:** Location-suffixed variants (`complex_csf`, `complex_isf`, `complex_peripheral`) are accepted via `targetLocationRegex`.
 
 ### complex_fcrn (**canonical drug-FcRn complex compartment**)
