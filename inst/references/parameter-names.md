@@ -265,6 +265,31 @@ before use; `checkModelConventions()` will not read a level it does not know.
 
 ---
 
+### splitpeak (**absorption-shape stratum level**)
+- **Type:** stratum-level (absorption shape)
+- **Role:** Subgroup of an absorption parameter estimated separately in subjects whose observed profile has the split-peak shape (`ABS_SPLITPEAK` = 1).
+- **Source aliases:** `KA S`, `KTR S` (Jaber 2021 control-stream THETA labels).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (`lka_splitpeak` = log(7.6) 1/h beside the first-order-shape `lka` = log(3.3); `lktr_splitpeak` = log(5.2) 1/h beside the Erlang-shape `lktr` = log(8.2)).
+- **Notes:** The maintainers ratified the authors' parameterisation for the founding model, in which the reference shape keeps the bare name, rather than the symmetric form used by the other stratifiers: the bare `lka` belongs to the first-order shape and the bare `lktr` to the Erlang shape, so no single level names the complement.
+
+### salt_wasting (**CAH-subtype stratum level**)
+- **Type:** stratum-level (CAH subtype)
+- **Role:** Subgroup of a parameter estimated separately in salt-wasting congenital adrenal hyperplasia (`DIS_CAH_SALT_WASTING` = 1); the simple-virilizing subtype keeps the bare name.
+- **Source aliases:** `SW`, `CORT SW` (Jaber 2021 control-stream THETA label).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (`lkin_salt_wasting` = log(1.15) beside the simple-virilizing `lkin` = log(3.26)).
+- **Notes:** Ratified by the maintainers with the Jaber 2021 hydrocortisone extraction, keeping the authors' parameterisation (reference subtype on the bare name).
+
+---
+
+### fasted, fed (**feeding-state stratum levels**)
+- **Type:** stratum-level (feeding)
+- **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time or lag time.
+- **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4).
+- **Example models:** `Chan_2021_gdc0334.R` (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`), `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`).
+- **Notes:** Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat) pooled into one fed level take `fed`; a model that estimates them separately needs a further ruling.
+
+---
+
 ## Log-transformed structural PK parameters
 
 The `l<base>` convention denotes a population mean estimated on the log scale (`ini` carries `l<base> <- log(typical_value)`; `model` declares `<base> <- exp(l<base> + eta_<base>)`). Use the log-transformed form whenever the parameter is strictly positive and the source paper reports an exponential typical-value form.
@@ -5362,6 +5387,22 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `kR` -- Almquist 2020 notation (fixed to 24 day-1 because the hour-scale transient could not be estimated from the imaging schedule).
 - **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; `lkrecoil = fixed(log(24))` 1/day).
 - **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Distinct from the healing rate `p` and from any elimination rate constant.
+
+### lpulse_width_growth_hormone, lamp_growth_hormone (**canonical log-transformed width and amplitude of a Gaussian hormone secretion pulse**)
+- **Type:** log-transformed-pk
+- **Role:** Shape of the Gaussian secretion pulses of a pulsatile endocrine model, `secretion <- sum_k amp_k * exp(-0.5 * ((t - T_k) / pulse_width)^2)`: `lpulse_width_<hormone>` is the log of the pulse standard deviation (time) and `lamp_<hormone>` the log of the peak secretion rate of one pulse (state units per time). Pulse-to-pulse amplitude variability is carried by one eta per pulse slot, `etalamp_<hormone>_t<k>`, matching the pulse-time covariate `<HORMONE>_PULSE_T<k>`.
+- **Source aliases:**
+  - `SW` / 'Secretion width', `AMP` / 'Amplitude' -- van Esdonk 2020 Online Resource 6 GH code and Table 1 (0.184 h and 1.69).
+- **Example models:** `vanEsdonk_2020_bim23b065_gh.R` (founding example; growth hormone, with between-occasion variability on the width).
+- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction, with the spelled-out `pulse_width` token preferred to the source's `SW`. Distinct from the absolute circadian amplitude `lamp` of a cosine rhythm (`GonzalezSales_2015_testosterone.R`), which has no hormone suffix and no pulse index.
+
+### slope_tol_prl (**canonical slope of a cumulative-exposure inhibition of prolactin synthesis**)
+- **Type:** paper-named-param
+- **Role:** Slope of the saturating cumulative-exposure function that inhibits the zero-order PRL synthesis into the lactotroph pool, `I = slope_tol_prl * AUC / (1 + slope_tol_prl * AUC)` with `AUC` the cumulative plasma drug exposure (`auc_central`); the synthesis becomes `ksyn_prl * (1 - I)`. Units are the reciprocal of the exposure units.
+- **Source aliases:**
+  - `Theta_Slope` -- van Esdonk 2020 Eq. 2 and Table 2 (2.73, exposure in mg*h/L); `SF` -- Online Resource 6 PRL code.
+- **Example models:** `vanEsdonk_2020_bim23b065_prl.R` (founding example; multiple-ascending-dose part only).
+- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction. Carried on the linear scale as estimated. Distinct from a time-based tolerance (`emax_exp_famp` / `lemax_exp_kdes`), which waits on time rather than on exposure.
 
 ## Nested (multi-level) random effects
 
