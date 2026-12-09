@@ -10570,6 +10570,12 @@ navbar:
         href: articles/Darwish_2025a_trofinetide.html
       - text: "Trofinetide (Darwish 2025b)"
         href: articles/Darwish_2025b_trofinetide.html
+      - text: "Trofinetide csbs (Darwish 2024)"
+        href: articles/Darwish_2024_trofinetide_exposure_response.html
+      - text: "Trofinetide rsbq (Darwish 2024)"
+        href: articles/Darwish_2024_trofinetide_exposure_response.html
+      - text: "Trofinetide rttcomc (Darwish 2024)"
+        href: articles/Darwish_2024_trofinetide_exposure_response.html
       - text: "Trontinemab (Grimm 2023)"
         href: articles/Grimm_2023.html
       - text: "Tubocurarine (Sheiner 1979)"
@@ -12194,6 +12200,7 @@ articles:
   - articles/Dari_2023b_ad26cov2s
   - articles/Darpo_2014_racSotalol
   - articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder
+  - articles/Darwish_2024_trofinetide_exposure_response
   - articles/Darwish_2025a_trofinetide
   - articles/Darwish_2025b_trofinetide
   - articles/Darwish_2026_remlifanserin
