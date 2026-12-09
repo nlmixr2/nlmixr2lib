@@ -10394,6 +10394,8 @@ navbar:
         href: articles/Boucher_2016_landmark_mbma.html
       - text: "Topiramate pediatric (Smania 2016)"
         href: articles/Smania_2016_topiramate.html
+      - text: "Topiramate qsp (Herrgardh 2023)"
+        href: articles/Herrgardh_2023_insulin_resistance_digital_twin.html
       - text: "Topotecan (Leger 2004)"
         href: articles/Leger_2004_topotecan.html
       - text: "Topotecan (Roberts 2016)"
@@ -12707,6 +12709,7 @@ articles:
   - articles/HerediaOrtiz_2014_benzopyrene
   - articles/HernandezLozano_2019_erlotinib
   - articles/HernandezLozano_2025_apramycin
+  - articles/Herrgardh_2023_insulin_resistance_digital_twin
   - articles/Heuberger_2018_salbutamol
   - articles/Hibma_2023_DMD_NSAA
   - articles/Hibma_2026_elranatamab
