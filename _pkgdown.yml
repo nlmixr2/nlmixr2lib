@@ -10710,6 +10710,8 @@ navbar:
         href: articles/Aguiar_2021_ustekinumab.html
       - text: "Ustekinumab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
+      - text: "Ustekinumab (Straatmijer 2023)"
+        href: articles/Straatmijer_2023_ustekinumab.html
       - text: "Ustekinumab (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Ustekinumab clinbiorem cl (Yarur 2025)"
@@ -10722,6 +10724,12 @@ navbar:
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Ustekinumab ehi50 ctrough (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
+      - text: "Ustekinumab w16 biorem w24 (Straatmijer 2023)"
+        href: articles/Straatmijer_2023_ustekinumab.html
+      - text: "Ustekinumab w8 biorem w12 (Straatmijer 2023)"
+        href: articles/Straatmijer_2023_ustekinumab.html
+      - text: "Ustekinumab w8 biorem w24 (Straatmijer 2023)"
+        href: articles/Straatmijer_2023_ustekinumab.html
       - text: "Utreloxastat (Hu 2026)"
         href: articles/Hu_2026_utreloxastat.html
       - text: "V937 (ParraGuillen 2025)"
@@ -14400,6 +14408,7 @@ articles:
   - articles/Stott_2018_fluconazole
   - articles/Stott_2022_amphotericinB_liposomal
   - articles/Stott_2023_flucytosine
+  - articles/Straatmijer_2023_ustekinumab
   - articles/Straube_2025_TMDD_high_vs_low_affinity
   - articles/Stricker_2013_aminocaproicAcid
   - articles/Stricker_2015_aminocaproic_acid
