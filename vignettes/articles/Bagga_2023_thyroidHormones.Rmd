@@ -1,0 +1,344 @@
+---
+title: "Thyroid hormone PBK model with binding-protein disruption (Bagga 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thyroid hormone PBK model with binding-protein disruption (Bagga 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7)
+```
+
+```{r libs, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+This vignette validates the `Bagga_2023_thyroidHormones_pbk` model against its
+source.
+
+* Reference: `r rxode2::rxode2(readModelDb("Bagga_2023_thyroidHormones_pbk"))$reference`
+
+The paper builds a minimal human physiologically based kinetic (PBK) model of
+the thyroid hormones thyroxine (T4) and triiodothyronine (T3). Four overall
+compartments are modelled: Body Blood, Thyroid, Liver, and Rest-of-Body (RB).
+The Liver, RB, and Thyroid compartments are split into tissue blood
+(vasculature) and tissue proper (extravascular). In every blood
+(sub)compartment, free T4 and T3 bind reversibly, by the law of mass action, to
+the three plasma thyroid-hormone binding proteins (THBP): thyroxine-binding
+globulin (TBG), transthyretin (TTR), and albumin (ALB). The thyroid releases T4
+and T3 as zero-order fluxes; free T4 and T3 move between tissue blood and tissue
+proper by first-order membrane transport; and only free T4 and T3 in the tissue
+proper are converted (T4 to T3) and metabolised. A hypothetical THBP-binding
+endocrine-disrupting chemical (EDC), **X**, that competes with T4 for TBG and
+TTR is included in the model and is inert by default.
+
+The authors published the MATLAB source they ran at
+<https://github.com/pulsatility/2023-TH-PBK-Model>. The packaged model is a
+mechanical translation of that code: the ODEs are `TH_PBK_Nonspatial_ODE.m`
+(identical to Supplementary Table S4), and every parameter value is from
+`TH_PBK_Nonspatial_CMD.m` and Supplementary Tables S1-S3.
+
+This is an **endogenous steady-state model**: there is no dosing, and no
+between-subject or residual variability. Free hormones start at their targeted
+plasma levels, the free binding proteins start in Body Blood, and the system is
+run to steady state. Validation therefore uses steady-state, mass-balance and
+mechanism checks, not NCA. PKNCA is loaded only to follow the package's vignette
+template.
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Bagga_2023_thyroidHormones_pbk"))
+length(mod$state)
+# 57 ODE states: 11 molecular species in each of Body/Thyroid/RB blood (33),
+# 14 X species, plus T4/T3 in RB tissue and Liver tissue (4) and 8 Liver-blood
+# species (Liver-blood free TBG/TTR/ALB are algebraic, not states).
+stopifnot(length(mod$state) == 57)
+# An explicit-ODE model must not be auto-converted to a linear compartment solve.
+stopifnot(is.null(mod$linCmt))
+```
+
+## Population
+
+```{r population, echo = FALSE}
+p <- mod$population
+data.frame(
+  Field = c("Species", "Disease state", "N subjects", "Weight", "Notes"),
+  Value = c(p$species, p$disease_state, p$n_subjects, p$weight_range, p$notes)
+) |>
+  knitr::kable(caption = "Population metadata (Bagga 2023 Methods, Table S1).")
+```
+
+The model represents a single average euthyroid adult (75 kg, 1.75 m, body
+surface area 1.91 m^2). Physiological volumes and blood flows are from Brown et
+al. 1997; binding affinities, association/dissociation rate constants, total TH
+and THBP concentrations, tissue partitioning and half-life targets are from the
+literature compiled in Tables S1-S3. The hypothalamic-pituitary-thyroid (HPT)
+negative-feedback loop is deliberately excluded, which is valid for the
+steady-state behaviours studied.
+
+## Source trace
+
+Every `fixed()` parameter carries an in-file comment pointing to its source
+location. The table below is generated from those comments.
+
+```{r source-trace}
+src <- readLines(system.file(
+  "modeldb", "endogenous", "Bagga_2023_thyroidHormones_pbk.R",
+  package = "nlmixr2lib"
+))
+fixed_idx <- grep("<- fixed\\(", src)
+# Each fixed() line is immediately followed by a label() line carrying the
+# source-trace comment after '#'.
+trace <- data.frame(
+  Parameter = trimws(sub("<-.*", "", src[fixed_idx])),
+  Value = sub(".*fixed\\(([^)]*)\\).*", "\\1", src[fixed_idx]),
+  Source = trimws(sub(".*# ", "", src[fixed_idx + 1]))
+)
+stopifnot(nrow(trace) == 50, all(nzchar(trace$Source)), all(grepl("^label", trimws(src[fixed_idx + 1]))))
+knitr::kable(trace, caption = "Fixed parameters and their sources (Table S1 / MATLAB code).")
+```
+
+| Model element | Source |
+|---|---|
+| Four-compartment layout (Body Blood, Thyroid, Liver, RB), tissue blood + tissue proper split | Methods 'Model structure'; Figure 1A; Table S4 |
+| Reversible TH-THBP binding (mass action; second-order association, first-order dissociation) | Methods 'Kinetic processes'; Figure 1B; Table S4 |
+| Zero-order thyroidal T4/T3 release (`k20`, `k22`); first-order tissue influx/efflux and metabolism | Methods 'Kinetic processes'; Table S1 footnotes p-dd |
+| EDC X: TBG/TTR binding, zero-order production (`k36`), first-order clearance (`k37`) | Methods 'Modeling the effect of EDCs'; Table S4 |
+| Binding-protein mass-conservation equations for Liver-blood free TBG/TTR/ALB | Table S4 (Derived Variables) |
+| All ODEs and parameter values | `TH_PBK_Nonspatial_ODE.m`, `TH_PBK_Nonspatial_CMD.m`; Tables S1-S4 |
+
+### Units
+
+The model runs entirely in SI-second units, as the authors' code does:
+concentrations in pM (pmol/L), volumes in L, flows in L/s, first-order rate
+constants in 1/s, second-order association constants in 1/pM/s, and
+zero-order production in pmol/s. The tissue free-fraction constants
+(`fuT4RBT`, `fuT3RBT`, `fuT4LT`, `fuT3LT`) appear in every tissue rate term as a
+product with the corresponding `1/fu`-scaled rate constant, so they cancel
+exactly (Table S1 footnote ff); their numerical values are therefore
+immaterial. The whole-body amount outputs `AT4_body` / `AT3_body` are in pmol.
+
+## Steady state
+
+Solve from the initial condition to well beyond the slowest relaxation time (the
+T4 half-life is ~6.5 days) and confirm the outputs no longer move.
+
+```{r steady-state}
+day <- 24 * 3600
+ev <- rxode2::et(seq(0, 300 * day, length.out = 400))
+sim <- as.data.frame(rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-8))
+
+out_cols <- c(
+  "freeT4_blood", "T4total_blood", "freeT3_blood", "T3total_blood",
+  "T4_liver_tissue", "T3_liver_tissue", "T4_RB_tissue", "T3_RB_tissue"
+)
+ss <- sim[nrow(sim), ]
+ss_half <- sim[which.min(abs(sim$time - 150 * day)), ]
+rel_change <- abs(unlist(ss[out_cols]) / unlist(ss_half[out_cols]) - 1)
+max(rel_change)
+# Steady-state hold: outputs are unchanged between 150 and 300 days.
+stopifnot(max(rel_change) < 1e-4)
+```
+
+```{r approach-to-ss, fig.height = 4}
+sim[sim$time > 0, ] |>
+  dplyr::transmute(
+    `Time (day)` = time / day,
+    `Total T4 (Body Blood)` = T4total_blood,
+    `Total T3 (Body Blood)` = T3total_blood,
+    `T4 (Liver tissue)` = T4_liver_tissue,
+    `T3 (Liver tissue)` = T3_liver_tissue
+  ) |>
+  tidyr::pivot_longer(-`Time (day)`, names_to = "Output", values_to = "pM") |>
+  ggplot(aes(`Time (day)`, pM, colour = Output)) +
+  geom_line() +
+  facet_wrap(~Output, scales = "free_y") +
+  theme(legend.position = "none") +
+  labs(y = "Concentration (pM)", title = "Approach to the endogenous steady state")
+```
+
+## Table 1: plasma TH concentrations and distribution (Body Blood)
+
+Table 1 of the paper gives steady-state Body-Blood concentrations and the
+percentage of total T4 / T3 carried free and on each binding protein.
+
+```{r table1}
+b <- ss
+tab1 <- data.frame(
+  Quantity = c(
+    "Free T4 (pM)", "Total T4 (pM)", "Free T4 (% total)",
+    "Free T3 (pM)", "Total T3 (pM)", "Free T3 (% total)"
+  ),
+  Published = c(15.0, 9.334e4, 0.0161, 5.0, 1694, 0.296),
+  Simulated = c(
+    signif(b$freeT4_blood, 4), signif(b$T4total_blood, 4),
+    signif(100 * b$freeT4_blood / b$T4total_blood, 3),
+    signif(b$freeT3_blood, 4), signif(b$T3total_blood, 4),
+    signif(100 * b$freeT3_blood / b$T3total_blood, 3)
+  )
+)
+tab1$`Difference (%)` <- round(100 * (tab1$Simulated / tab1$Published - 1), 2)
+knitr::kable(tab1, caption = "Replicates Table 1 of Bagga 2023 (Body Blood).")
+
+stopifnot(
+  abs(b$freeT4_blood - 15) < 0.1,
+  abs(b$T4total_blood / 9.334e4 - 1) < 0.01,
+  abs(b$freeT3_blood - 5) < 0.05,
+  abs(b$T3total_blood / 1694 - 1) < 0.01
+)
+```
+
+## Table 3: tissue TH concentrations
+
+Table 3 gives total T4 and T3 concentrations in Liver tissue and RB tissue.
+
+```{r table3}
+tab3 <- data.frame(
+  Quantity = c(
+    "T4, Liver tissue (pM)", "T4, RB tissue (pM)",
+    "T3, Liver tissue (pM)", "T3, RB tissue (pM)"
+  ),
+  Published = c(2.261e5, 9893, 3508, 790),
+  Simulated = c(
+    signif(b$T4_liver_tissue, 4), signif(b$T4_RB_tissue, 4),
+    signif(b$T3_liver_tissue, 4), signif(b$T3_RB_tissue, 4)
+  )
+)
+tab3$`Difference (%)` <- round(100 * (tab3$Simulated / tab3$Published - 1), 2)
+knitr::kable(tab3, caption = "Replicates Table 3 of Bagga 2023 (tissue concentrations).")
+
+stopifnot(all(abs(tab3$Simulated / tab3$Published - 1) < 0.01))
+```
+
+The Liver-tissue-to-plasma total-T4 ratio is
+`r round(b$T4_liver_tissue / b$T4total_blood, 2)` (paper: 2.42), consistent with
+the near-3:1 ratio of earlier studies.
+
+## Mass-balance half-lives
+
+At steady state the whole-body (extrathyroidal) T4 amount divided by the T4
+production rate, times ln(2), gives the half-life. The paper reports 6.5 days
+for T4 (its tracer estimate is 6.43 days) and 22.5 hours for T3 (tracer estimate
+23.6 hours).
+
+```{r half-lives}
+t_half_T4 <- log(2) * b$AT4_body / 1.6 / day # k20 = 1.6 pmol/s
+t_half_T3 <- log(2) * b$AT3_body / b$T3prod_total / 3600
+half <- data.frame(
+  Hormone = c("T4", "T3"),
+  Quantity = c("half-life (day)", "half-life (hour)"),
+  Published = c(6.5, 22.5),
+  Simulated = c(round(t_half_T4, 2), round(t_half_T3, 2))
+)
+knitr::kable(half, caption = "Mass-balance half-lives (Table S2 / S3 targets).")
+
+cat(sprintf(
+  "Whole-body T4 = %.4g pmol (Table S3: 1.2963e6); T3 = %.4g pmol (6.0099e4)\n",
+  b$AT4_body, b$AT3_body
+))
+stopifnot(
+  abs(t_half_T4 - 6.5) < 0.1,
+  abs(t_half_T3 - 22.5) < 0.3,
+  abs(b$AT4_body / 1.2963e6 - 1) < 0.01,
+  abs(b$AT3_body / 6.0099e4 - 1) < 0.01
+)
+```
+
+## Figure 5: continuous exposure to a THBP-binding EDC
+
+A core finding is that continuous (steady-state) exposure to a THBP-binding EDC
+lowers *total* plasma T4 and T3 but leaves *free* T4 and T3 essentially
+unchanged. Figure 5B/5C: a TBG-binding X whose free concentration equals basal
+free T4 (15 pM) drops Total T4 by 12.4% and Total T3 by 12.63%, with negligible
+change in free hormones.
+
+The EDC is driven by zero-order production `k36` and first-order clearance
+`k37`; at steady state the free-X concentration is `k36 / (k37 * VB)`. We pick a
+fast-turnover X (so the EDC equilibrates quickly) with `k36` set to reach a
+free-X concentration of 15 pM, and give it the same TBG dissociation rate as T4
+(`k43 = 0.018`).
+
+```{r edc}
+VB <- 2.224808 # Body Blood plasma volume (L); = VPC*BW - VTB - VRBB - VLB
+k37 <- 1e-2
+k36 <- 15 * k37 * VB # gives steady-state free X = 15 pM
+edc <- as.data.frame(rxode2::rxSolve(
+  mod, ev,
+  params = c(k36 = k36, k37 = k37, k43 = 0.018, k39 = 0),
+  atol = 1e-10, rtol = 1e-8
+))
+e <- edc[nrow(edc), ]
+
+fig5 <- data.frame(
+  Quantity = c("Total T4", "Total T3", "Free T4", "Free T3"),
+  `Published change (%)` = c(-12.4, -12.63, 0, 0),
+  `Simulated change (%)` = round(c(
+    100 * (e$T4total_blood - b$T4total_blood) / b$T4total_blood,
+    100 * (e$T3total_blood - b$T3total_blood) / b$T3total_blood,
+    100 * (e$freeT4_blood - b$freeT4_blood) / b$freeT4_blood,
+    100 * (e$freeT3_blood - b$freeT3_blood) / b$freeT3_blood
+  ), 2),
+  check.names = FALSE
+)
+knitr::kable(fig5, caption = "Replicates Figure 5B/5C of Bagga 2023 (free X = 15 pM, TBG-binding).")
+
+cat(sprintf("Steady-state free X = %.2f pM (target 15)\n", e$XB))
+stopifnot(
+  abs(e$XB - 15) < 0.5,
+  # Total T4/T3 fall by ~12-13%; free T4/T3 barely move.
+  abs(100 * (e$T4total_blood - b$T4total_blood) / b$T4total_blood - (-12.4)) < 2,
+  abs(100 * (e$T3total_blood - b$T3total_blood) / b$T3total_blood - (-12.63)) < 2,
+  abs(100 * (e$freeT4_blood - b$freeT4_blood) / b$freeT4_blood) < 0.5,
+  abs(100 * (e$freeT3_blood - b$freeT3_blood) / b$freeT3_blood) < 0.5
+)
+```
+
+The free-hormone homeostasis is preserved because a THBP-binding EDC at steady
+state simply reduces the pool of available binding protein; the free T4/T3 set
+point is governed by thyroidal production versus tissue clearance, which the EDC
+does not touch.
+
+## Assumptions and deviations
+
+* **Translated from the authors' published MATLAB code.** The ODEs match
+  `TH_PBK_Nonspatial_ODE.m` / Supplementary Table S4 line for line, and every
+  parameter value is from `TH_PBK_Nonspatial_CMD.m` and Tables S1-S3. No value
+  was tuned; the steady-state outputs reproduce Tables 1 and 3 and the
+  mass-balance half-lives to better than 1%.
+* **Tissue free fractions cancel.** `fuT4RBT`, `fuT3RBT`, `fuT4LT`, `fuT3LT`
+  are kept as explicit parameters (code values 0.1 / 0.01) so the rate laws
+  match the published form, but they cancel exactly in every tissue term (Table
+  S1 footnote ff); their values do not affect any result.
+* **Liver-blood free binding proteins are algebraic.** As in the code, free
+  TBG/TTR/ALB in Liver blood are closed by total binding-protein mass
+  conservation (Table S4 Derived Variables) rather than by their own ODEs.
+* **No HPT feedback, no variability, no dosing.** The model is deterministic and
+  endogenous, exactly as published; the HPT negative-feedback loop is omitted
+  (Methods), which the authors show does not affect any steady-state result.
+* **Tracer half-life not reproduced via tracer states.** The paper's Figure 2-4
+  tracer experiments introduce separate tracer state variables (a different
+  script, `TH_PBK_Nonspatial_ODE_tracer.m`). The packaged model is the base PBK
+  model; the T4/T3 half-lives are validated here by the mass-balance estimate
+  (ln(2) x whole-body amount / production rate), which the paper itself reports
+  as equivalent (6.5 vs 6.43 days for T4; 22.5 vs 23.6 hours for T3).
+* **Convention warnings are expected and justified.** `checkModelConventions()`
+  reports 59 non-blocking warnings (0 errors). 57 are "compartment starts with
+  an uppercase letter": the 57 ODE state names are the authors' exact Table S4 /
+  MATLAB symbols (T4, T3, TBG, TTR, ALB, X are standard biochemical
+  abbreviations), kept uppercase so the packaged ODEs can be audited line for
+  line against the source. The other 2 flag `k12` and `k21` as PK micro-rate
+  constants that "should be log-transformed"; here `k12` is the T3-ALB
+  dissociation rate and `k21` the RB-tissue T4 influx rate constant (the paper's
+  symbols), and the whole model is fixed and deterministic with no estimation,
+  so a log transform would be meaningless.
+* **EDC equilibration time.** The continuous-exposure check uses a fast-turnover
+  X (`k37 = 1e-2`/s) purely so the EDC reaches steady state within the 300-day
+  solve; the steady-state free-T4/T3 effect depends only on the steady-state
+  free-X level (`k36 / (k37 * VB)`), not on the turnover rate, so this choice
+  does not change the validated result.
+```
