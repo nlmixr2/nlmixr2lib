@@ -796,8 +796,12 @@ navbar:
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
       - text: "Atezolizumab aesi auc (Shemesh 2020)"
         href: articles/Shemesh_2020_atezolizumab_tmb.html
+      - text: "Atezolizumab aesi auc (Yagishita 2024)"
+        href: articles/Yagishita_2024_atezolizumab_jtail.html
       - text: "Atezolizumab aesi cmax (Shemesh 2020)"
         href: articles/Shemesh_2020_atezolizumab_tmb.html
+      - text: "Atezolizumab aesi cmax (Yagishita 2024)"
+        href: articles/Yagishita_2024_atezolizumab_jtail.html
       - text: "Atezolizumab aesi ctrough (Shemesh 2020)"
         href: articles/Shemesh_2020_atezolizumab_tmb.html
       - text: "Atezolizumab bladder pbpk (Salgado 2022)"
@@ -828,6 +832,8 @@ navbar:
         href: articles/Shemesh_2020_atezolizumab_tmb.html
       - text: "Atezolizumab os (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
+      - text: "Atezolizumab os (Yagishita 2024)"
+        href: articles/Yagishita_2024_atezolizumab_jtail.html
       - text: "Atezolizumab pfs (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
       - text: "Atezolizumab sae (Chan 2025)"
@@ -14940,6 +14946,7 @@ articles:
   - articles/Yadav_2017_imipenem_aminoglycoside_pseudomonas
   - articles/Yadav_2017_imipenem_tobramycin
   - articles/Yaghini_2021_quantumDot
+  - articles/Yagishita_2024_atezolizumab_jtail
   - articles/Yamada_2025_fluorouracil_oxaliplatin_zolbetuximab
   - articles/Yamada_2025_oncolytic_virus_pembrolizumab
   - articles/Yamada_2025_zolbetuximab
