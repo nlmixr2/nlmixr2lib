@@ -6780,20 +6780,36 @@ navbar:
         href: articles/Yoon_2013_metformin.html
       - text: "Metformin (vanRongen 2018)"
         href: articles/vanRongen_2018_metformin.html
+      - text: "Metformin cat mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
       - text: "Metformin cimetidine ddi pbpk (Nishiyama 2019)"
         href: articles/Nishiyama_2019_metformin_cimetidine.html
       - text: "Metformin crcl (Dissanayake 2018)"
         href: articles/Dissanayake_2018_metformin.html
       - text: "Metformin ddi pbpk (Yang 2021)"
         href: articles/Yang_2021_metformin_ddi_pbpk.html
-      - text: "Metformin human pbpk (Zake 2021)"
-        href: articles/Zake_2021_metformin_pbpk.html
-      - text: "Metformin mouse pbpk (Zake 2021)"
-        href: articles/Zake_2021_metformin_pbpk.html
+      - text: "Metformin dog mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin horse mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin human mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin minipig mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin monkey mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin mouse mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
       - text: "Metformin pbpk (Nishiyama 2019)"
         href: articles/Nishiyama_2019_metformin_cimetidine.html
       - text: "Metformin placentaperfusion (Tiley 2026)"
         href: articles/Tiley_2026_metformin_placentaperfusion.html
+      - text: "Metformin rabbit mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin rat mpbpk (Jeong 2021)"
+        href: articles/Jeong_2021_metformin_interspecies.html
       - text: "Methadone (Watt 2026)"
         href: articles/Watt_2026_methadone.html
       - text: "Methotrexate (Arshad 2021)"
@@ -13596,6 +13612,7 @@ articles:
   - articles/Jeong_2020_tiropramide
   - articles/Jeong_2021_cefaclor
   - articles/Jeong_2021_fexuprazan
+  - articles/Jeong_2021_metformin_interspecies
   - articles/Jeong_2021_methotrexate_nanoformulations
   - articles/Jeong_2022_nafamostat
   - articles/Jeong_2022_torsemide
