@@ -11260,6 +11260,8 @@ navbar:
         href: articles/Sten_2023_galnacSirna.html
       - text: "VwfFviii humateP (Bauer 2023)"
         href: articles/Bauer_2023_vonWillebrandFactor.html
+      - text: "VwfFviii humateP (Bukkems 2021)"
+        href: articles/Bukkems_2021_vwfFviii_humateP.html
       - text: "Warfarin (Krause 2026)"
         href: articles/Krause_2026_warfarin.html
       - text: "Warfarin (Nguyen 2017)"
@@ -11870,6 +11872,7 @@ articles:
   - articles/Buelga_2005_vancomycin
   - articles/BuilBruna_2015_lanreotide
   - articles/Bukkems_2021_raltegravir
+  - articles/Bukkems_2021_vwfFviii_humateP
   - articles/Bukkems_2022_doravirine_placentaperfusion
   - articles/Bukkems_2022_factorviii_thrombin_plasmin
   - articles/Bukkems_2023_lonoctocogAlfa
