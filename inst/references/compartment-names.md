@@ -8999,7 +8999,14 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Type:** metabolite-suffix
 - **Role:** S-norketamine metabolite of S-ketamine.
 - **Source aliases:** none.
-- **Example models:** `Flint_2017_s_ketamine.R`, `Simons_2022_s_ketamine.R` (`central_snk` / `peripheral1_snk`, fed by the two-compartment S-ketamine metabolism delay chain `transit1_snk` / `transit2_snk`).
+- **Example models:** `Flint_2017_s_ketamine.R`, `Simons_2022_s_ketamine.R` (`central_snk` / `peripheral1_snk`, fed by the two-compartment S-ketamine metabolism delay chain `transit1_snk` / `transit2_snk`), `Pargatzi_2024_s_ketamine_dog.R` (`central_snk`, `Cc_snk`, formation rate constant `kmet_snk`, clearance `cl_snk`).
+
+### rnk (**canonical R-norketamine suffix**)
+- **Type:** metabolite-suffix
+- **Role:** R-norketamine metabolite of R-ketamine (arketamine), the R-enantiomer sibling of `snk`.
+- **Source aliases:** `R-nor` -- Pargatzi 2024 text and Figures 1-2; `RN` -- Pargatzi 2024 Figure 3 and Table 1 (`VRN-1`, `ClRNe`).
+- **Example models:** `Pargatzi_2024_r_ketamine_dog.R` (`central_rnk`, `Cc_rnk`, formation rate constant `kmet_rnk`, clearance `cl_rnk`).
+- **Notes:** Used when a model of racemic ketamine resolves the enantiomers: the S-enantiomer chain takes `snk` and the R-enantiomer chain `rnk`, as the `nk` entry prescribes. In a file whose parent is R-ketamine the parent states stay unsuffixed (`central`, `peripheral1`).
 
 ### shnk (**canonical S-hydroxynorketamine suffix**)
 - **Type:** metabolite-suffix
