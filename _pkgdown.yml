@@ -11478,8 +11478,8 @@ navbar:
         href: articles/Savic_2022_voxelotor.html
       - text: "Vrc01 (Huang 2017)"
         href: articles/Huang_2017_vrc01.html
-      - text: "Vrc01 (Seaton 2023)"
-        href: articles/Seaton_2023_vrc01.html
+      - text: "Vrc01 (Huang 2023)"
+        href: articles/Huang_2023_vrc01.html
       - text: "Vupanorsen (Ahn 2023)"
         href: articles/Ahn_2023_vupanorsen.html
       - text: "Vutrisiran (Sten 2023)"
@@ -13039,6 +13039,7 @@ articles:
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2021_cholecalciferol_pbpk
   - articles/Huang_2022_tacrolimus
+  - articles/Huang_2023_vrc01
   - articles/Huang_2025_colistinSulfate
   - articles/Huang_2025_dexmedetomidine
   - articles/Huang_2026_busulfan
