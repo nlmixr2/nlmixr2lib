@@ -7186,6 +7186,8 @@ navbar:
         href: articles/RuizMartinez_2022_nivolumab_qsp.html
       - text: "Nivolumab qsp (Shchelokov 2023)"
         href: articles/Shchelokov_2023_nivolumab_qsp.html
+      - text: "NogapendekinAlfaInbakicept monkey (Cody 2023)"
+        href: articles/Cody_2023_nogapendekinAlfaInbakicept_monkey.html
       - text: "Norepinephrine (Li 2024)"
         href: articles/Li_2024_norepinephrine.html
       - text: "Norepinephrine (Oualha 2014)"
@@ -12129,6 +12131,7 @@ articles:
   - articles/Clinckers_2008_MHD_rat
   - articles/Cloesmeijer_2020_clonidine
   - articles/Codaccioni_2024_cyp3a4_hepatic_ontogeny
+  - articles/Cody_2023_nogapendekinAlfaInbakicept_monkey
   - articles/CohenWolkowiez_2012_metronidazole
   - articles/CohenWolkowiez_2014_piperacillin_tazobactam
   - articles/Cojutti_2020_darunavir

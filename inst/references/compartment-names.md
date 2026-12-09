@@ -2682,7 +2682,7 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Type:** compartment
 - **Role:** Log10-transformed viral load, the observed output of a viral-kinetics model. The linear-scale state is `virus` (or a model-specific extracellular pool such as `vextra`); this is the log10 of it, usually with a small epsilon floor to keep the transform finite once the virus is driven toward clearance.
 - **Source aliases:** none.
-- **Example models:** `Canini_2015_danoprevir.R`, `Canini_2018_setrobuvir.R`, `Dodds_2021_covid19_viralkinetic.R`, `Wang_2018_daclatasvir_asunaprevir.R`, `PiresdeMello_2018_zika_FAV_HFIM.R`, `PiresdeMello_2018_zika_FAV_IFN_RBV.R`.
+- **Example models:** `Canini_2015_danoprevir.R`, `Canini_2018_setrobuvir.R`, `Dodds_2021_covid19_viralkinetic.R`, `Wang_2018_daclatasvir_asunaprevir.R`, `PiresdeMello_2018_zika_FAV_HFIM.R`, `PiresdeMello_2018_zika_FAV_IFN_RBV.R`, `Cody_2023_nogapendekinAlfaInbakicept_monkey.R` (log10 SIV RNA CEQ/mL, no epsilon floor; minus infinity for the SIV-naive scenario).
 - **Notes:** Spelled out rather than the earlier `Vlog10`, which was used by four models without ever being registered and reads as a variable name rather than a quantity. Distinct from `viral_load`, which is the LINEAR-scale output, and from `d_viral_load`, which is a change from baseline. Do NOT name this `Cc` -- see the naming rule under `central`; two of these models did, and the drug concentration went unnamed.
 
 ### news2 (**canonical National Early Warning Score 2 (NEWS-2) PD output**)
@@ -5389,7 +5389,7 @@ State variables specific to the Cardilin combination radiation + radiosensitizer
 - **Type:** compartment
 - **Role:** Free-virus / virion pool (Neumann state V); produced by productively-infected cells (drug-inhibited via the combination antiviral effect) and cleared first-order; the log10 of this state is the viral-load output.
 - **Source aliases:** none.
-- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`, `Kim_2024_islatravir.R` (infectious HIV-1 virions of an eight-state T-cell plus macrophage viral dynamics model; the non-infectious virions are the paper-specific `virus_noninfectious`).
+- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`, `Kim_2024_islatravir.R` (infectious HIV-1 virions of an eight-state T-cell plus macrophage viral dynamics model; the non-infectious virions are the paper-specific `virus_noninfectious`), `Cody_2023_nogapendekinAlfaInbakicept_monkey.R` (plasma SIV RNA in CEQ/mL of a reduced model in which virus grows exponentially and is killed by active SIV-specific CD8+ T cells).
 
 ### infected (**canonical productively-infected cells**)
 - **Type:** compartment
