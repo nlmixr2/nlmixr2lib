@@ -342,6 +342,10 @@ navbar:
         href: articles/Wright_2013_allopurinol.html
       - text: "Allopurinol (Wright 2016)"
         href: articles/Wright_2016_allopurinol.html
+      - text: "Aloeemodin human (Ren 2024)"
+        href: articles/Ren_2024_aloeemodin.html
+      - text: "Aloeemodin rat (Ren 2024)"
+        href: articles/Ren_2024_aloeemodin.html
       - text: "Alogliptin (Dudkowski 2017)"
         href: articles/Dudkowski_2017_alogliptin.html
       - text: "Alprazolam (Klein 2026)"
@@ -14520,6 +14524,7 @@ articles:
   - articles/Reijers_2016_trastuzumab
   - articles/Reinecke_2018_levonorgestrel_contraceptives
   - articles/Rekic_2011_atazanavir
+  - articles/Ren_2024_aloeemodin
   - articles/Ren_2026_rivaroxaban
   - articles/Renard_2011_indacaterol
   - articles/Renaud_2020_glenzocimab

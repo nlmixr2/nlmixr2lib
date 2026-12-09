@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wilson 2024 phenoxymethylpenicillin (penicillin-V) with and without probenecid ([doi:10.1038/s41598-024-67354-6](https://doi.org/10.1038/s41598-024-67354-6)) -- healthy adult volunteers.
+- Add Ren 2024 aloe-emodin and rhein whole-body PBK ([doi:10.1021/acs.jafc.4c00969](https://doi.org/10.1021/acs.jafc.4c00969)) -- rat (male Sprague-Dawley) and human in vitro-in silico QIVIVE models.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
