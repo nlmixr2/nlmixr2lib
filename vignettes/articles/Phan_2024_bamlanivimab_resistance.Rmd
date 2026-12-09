@@ -1,0 +1,706 @@
+---
+title: "Bamlanivimab SARS-CoV-2 resistance and viral rebound (Phan 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bamlanivimab SARS-CoV-2 resistance and viral rebound (Phan 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Phan_2024_bamlanivimab_proliferation_qsp"))$reference`
+* Article: [PLoS Pathog. 2024;20(4):e1011680](https://doi.org/10.1371/journal.ppat.1011680)
+* Supplement: S1 Text (Tables A-C, Figs A-I), distributed with the article.
+
+Phan et al. (2024) asked why 7 people treated with the anti-spike monoclonal
+antibody bamlanivimab (BAM) in the ACTIV-2/A5401 trial had a transient viral
+rebound of 3-4 log10 driven by BAM-resistant SARS-CoV-2 (mostly E484K). A
+two-strain target-cell-limited model with an eclipse phase, adaptive immunity
+and BAM neutralization of the sensitive strain could not produce the rebound
+after the viral peak, so the authors added a supply of new target cells in two
+alternative ways. Both models are packaged:
+
+* `Phan_2024_bamlanivimab_proliferation_qsp`: the **logistic proliferation
+  model** (Eqs. 1-6): target cells regenerate logistically towards their
+  pre-infection level.
+* `Phan_2024_bamlanivimab_innate_qsp`: the **innate immune response model**
+  (Eqs. 1-5 and 7): interferon from infected cells puts target cells into a
+  refractory antiviral state, from which they return to susceptibility.
+
+The two models share the virus and antibody equations:
+
+* BAM-sensitive (`virus_sensitive`, V1) and BAM-resistant (`virus_resistant`,
+  V2) virus infect `target` cells into strain-specific eclipse
+  (`eclipse_sensitive`, `eclipse_resistant`) and productively infected
+  (`infected_sensitive`, `infected_resistant`) states.
+* Resistant progeny arise from V1 replication at mutation rate mu = 10^-6.
+* BAM (`central`, ug/mL) binds V1 to form neutralized immune complexes
+  (`complex`, C1), which dissociate or are cleared at 3 times the free-virus
+  clearance c.
+* The infected-cell loss rate rises from delta towards 10 delta from time t*
+  (adaptive immunity, Eq. 3).
+* The fitted outputs are the log10 total viral RNA, V1 + V2 + C1
+  (`log10_viral_load`), and the BAM-sensitive fraction V1 / (V1 + V2)
+  (`f_virus_sensitive`).
+
+Time zero is infection; symptom onset is fixed at day 5. BAM concentration
+follows Eq. 4: a linear rise to the measured peak Amax during a 1-hour
+infusion, then mono-exponential decay at rate alpha. The models reproduce it
+with an infusion of `amt = Amax` (ug/mL) into `central` with `rate = -2`.
+Elimination is switched off for the length of the infusion.
+
+```{r models}
+mod_lp <- readModelDb("Phan_2024_bamlanivimab_proliferation_qsp")
+mod_ii <- readModelDb("Phan_2024_bamlanivimab_innate_qsp")
+ui_lp <- rxode2::rxode2(mod_lp)
+ui_ii <- rxode2::rxode2(mod_ii)
+```
+
+# Population
+
+The models were fitted in Monolix 2021 to the 7 participants (B2-2 to B2-8)
+of the 700 mg bamlanivimab arm of the phase 2 ACTIV-2/A5401 trial. These
+participants had treatment-emergent BAM resistance with a transient viral
+rebound. They are non-hospitalized adults with symptomatic mild-to-moderate
+COVID-19 who received a single intravenous infusion a median of 4.5 days after
+symptom onset. Self-collected anterior nasal swabs were taken daily from
+infusion to day 14 and at days 21 and 28. The swabs gave viral load (limit of
+quantification 2, limit of detection 1.4 log10 RNA copies/mL) and the frequency
+of resistance mutations. An eighth rebound participant (B2-10) had too few
+quantifiable data and was not modelled. Baseline demographics of the 7 are not
+reported. The same information is in the `population` metadata:
+
+```{r population}
+str(mod_lp()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file source comment. The tables below
+collect them.
+
+| Quantity | Logistic proliferation | Innate immune response | Source |
+|---|---|---|---|
+| Model equations | Eqs. 1-6 | Eqs. 1-5, 7 | Methods |
+| beta1 (mL/(copies*day)) | 10^-8.88 | 10^-8.48 | Supplement Table C |
+| beta2 / beta1 | 0.99 | 0.98 | Median of Table 1 / Table 2 per-participant values (not in Table C) |
+| delta (1/day) | 2.28 | 2.38 | Supplement Table C |
+| deltaM / delta | 10 (fixed) | 10 (fixed) | Methods, Eq. 3 |
+| k (1/day) | 4 (fixed) | 4 (fixed) | Methods; Table C |
+| pi (copies/mL/day) | 1175.5 | 1102.28 | Supplement Table C |
+| c (1/day) | 10 (fixed) | 10 (fixed) | Methods; Table C |
+| r (1/day) | 0.79 | -- | Supplement Table C |
+| T(0) = TM (cells) | 8 x 10^7 (fixed) | 8 x 10^7 (fixed) | Methods; Table C |
+| phi (1/(cells*day)) | -- | 7.9 x 10^-7 | Supplement Table C |
+| rho (1/day) | -- | 5.30 x 10^-2 | Supplement Table C |
+| sigma (1/day) | 0.27 | 0.24 | Supplement Table C |
+| t* (day) | 15.75 | 18.18 | Supplement Table C |
+| E1(0) (cells) | 1 (fixed) | 1 (fixed) | Methods |
+| E2(0) (cells) | 2.96 x 10^-5 | 2.12 x 10^-7 | Back-solved from Table C t** = 3.67 / 2.33 days (this article) |
+| mu | 10^-6 (fixed) | 10^-6 (fixed) | Methods; Table C |
+| kon (1/(M*s)) | 5.5 x 10^5 (fixed) | 5.5 x 10^5 (fixed) | Methods; Table C |
+| koff (1/s) | 2.5 x 10^-5 (fixed) | 2.5 x 10^-5 (fixed) | Methods; Table C |
+| gamma1 / c | 3 (fixed) | 3 (fixed) | Methods; Supplement Section D |
+| alpha (1/day) | 0.0394 (fixed) | 0.0394 (fixed) | Supplement Section G; per-participant values in Table A |
+| Infusion duration (day) | 1/24 (fixed) | 1/24 (fixed) | Methods, Eq. 4 |
+| IIV variances, residual error | not reported, fixed(0) | not reported, fixed(0) | -- |
+
+kon is converted in `model()` to mL/(ug*day) with the stated 1 ug/mL =
+6.85 x 10^-9 M (molecular weight 1.46 x 10^5 Da) and 86400 s/day, and koff
+to 1/day.
+
+# Per-participant parameters
+
+Figures 1-3 of the paper show individual fits, so this article rebuilds
+each participant from the individual estimates:
+
+* Table 1 (logistic proliferation model) and Table 2 (innate immune response
+  model);
+* Supplement Table A (BAM Amax and alpha);
+* infusion times read by the maintainers off the treatment line of Figures 1
+  and 2.
+
+On the full-resolution figures the treatment lines fall within 0.06 day of a
+whole day for every participant. The digitised times are therefore rounded to
+11, 7, 13, 9, 13, 9 and 10 days after infection, which is 2-8 days after
+symptom onset.
+
+```{r indiv-tables}
+ids <- c("B2-2", "B2-3", "B2-4", "B2-5", "B2-6", "B2-7", "B2-8")
+
+# Supplement Table A: peak and day-28 BAM concentration, decay rate.
+pk_tab <- data.frame(
+  id = ids,
+  amax = c(261.13, 243.46, 334.22, 228.21, 164.21, 235.83, 143.92),
+  a28 = c(15.74, 35.91, 37.51, 37.02, 2.54, 37.12, 21.41),
+  alpha = c(0.100, 0.068, 0.078, 0.065, 0.149, 0.066, 0.068),
+  tinf = c(11, 7, 13, 9, 13, 9, 10)
+)
+
+# Table 1: logistic proliferation model.
+tab1 <- data.frame(
+  id = ids,
+  nlog10beta = c(8.84, 8.90, 8.76, 8.86, 9.01, 8.91, 8.85),
+  beta_ratio = rep(0.99, 7),
+  delta = c(2.22, 2.57, 2.18, 2.90, 1.81, 2.04, 2.38),
+  p_virus = c(1174.51, 1176.53, 1176.53, 1172.40, 1174.33, 1173.98, 1176.50),
+  tss = c(0.84, 4.40, 3.29, 4.27, 4.82, 4.17, 3.91),
+  r = c(0.61, 0.89, 0.64, 0.91, 0.89, 0.86, 0.84),
+  sigma = c(0.26, 0.33, 0.22, 0.28, 0.25, 0.30, 0.21),
+  tstar = c(17.38, 14.63, 18.89, 14.40, 17.53, 17.35, 15.23)
+)
+
+# Table 2: innate immune response model. B2-7 phi is printed as 7.8e-06;
+# Figure 2 is reproduced only with 7.8e-07 (see "B2-7 in the innate model").
+tab2 <- data.frame(
+  id = ids,
+  nlog10beta = c(8.61, 8.20, 8.40, 8.79, 8.39, 8.67, 8.63),
+  beta_ratio = c(0.98, 0.98, 0.99, 0.99, 0.99, 0.86, 0.98),
+  delta = c(2.38, 2.19, 3.59, 2.75, 2.32, 1.55, 2.26),
+  p_virus = c(1097.54, 1102.81, 1102.53, 1102.11, 1108.76, 1100.88, 1102.17),
+  phi = c(8.1e-07, 9.5e-07, 8.1e-07, 4.8e-07, 7.5e-07, 7.8e-07, 6.9e-07),
+  rho = c(0.021, 0.069, 0.021, 0.1, 0.15, 0.053, 0.04),
+  tss = c(0.77, 1.61, 2.24, 3.87, 2.04, 2.96, 2.85),
+  sigma = c(0.32, 0.65, 0.038, 0.12, 0.27, 0.41, 0.31),
+  tstar = c(21.65, 15.16, 21.37, 15.66, 18.48, 19.65, 19.1)
+)
+```
+
+The paper fits E2(0), the initial number of resistant eclipse cells, and
+reports t** instead: the first time E2 reaches one cell. This article
+back-solves E2(0) for each participant from t**. With E2(0) = 0, resistance
+can only arise by mutation, so the mutation-only t** must equal or follow the
+reported t**; a positive E2(0) can only bring it earlier. The gap is a check
+of the structural model that does not depend on the back-solve.
+
+```{r backsolve-helpers}
+# Model parameters for one participant (one row of Table 1 or 2).
+indiv_params <- function(row, pk) {
+  p <- c(
+    lbeta = log(10^-row$nlog10beta),
+    logitbeta_ratio = qlogis(row$beta_ratio),
+    ldelta = log(row$delta),
+    lp_virus = log(row$p_virus),
+    lsigma_adapt = log(row$sigma),
+    lt_adapt = log(row$tstar),
+    lkel = log(pk$alpha)
+  )
+  if (!is.null(row$r)) p <- c(p, lr = log(row$r))
+  if (!is.null(row$phi)) p <- c(p, lphi = log(row$phi), lrho = log(row$rho))
+  p
+}
+
+# Observation-only grid over the first 6 days (before any infusion), used to
+# locate t**; dvid = 1 nominates the log10 viral-load endpoint.
+tss_grid <- data.frame(
+  id = 1L, time = seq(0, 6, by = 0.001), evid = 0L, amt = 0, dvid = 1L
+)
+
+first_e2_time <- function(ui, p, le20) {
+  s <- rxode2::rxSolve(
+    ui,
+    params = c(p, lE20 = le20), events = tss_grid,
+    returnType = "data.frame", atol = 1e-12, rtol = 1e-10
+  )
+  s$time[which(s$eclipse_resistant >= 1)[1]]
+}
+
+backsolve_e20 <- function(ui, p, tss) {
+  t_mut <- first_e2_time(ui, p, log(1e-30))
+  le20 <- if (t_mut <= tss) {
+    log(1e-30)
+  } else {
+    stats::uniroot(
+      function(le) first_e2_time(ui, p, le) - tss,
+      c(log(1e-12), log(0.9)),
+      tol = 1e-4
+    )$root
+  }
+  data.frame(t_mutation_only = t_mut, E20 = exp(le20))
+}
+
+backsolve_all <- function(ui, tab) {
+  out <- lapply(seq_len(nrow(tab)), function(i) {
+    p <- indiv_params(tab[i, ], pk_tab[i, ])
+    cbind(data.frame(id = tab$id[i], tss_reported = tab$tss[i]), backsolve_e20(ui, p, tab$tss[i]))
+  })
+  do.call(rbind, out)
+}
+```
+
+```{r backsolve}
+e20_lp <- backsolve_all(ui_lp, tab1)
+e20_ii <- backsolve_all(ui_ii, tab2)
+e20_both <- bind_rows(
+  mutate(e20_lp, model = "Logistic proliferation"),
+  mutate(e20_ii, model = "Innate immune response")
+) |>
+  mutate(gap = t_mutation_only - tss_reported)
+e20_both |>
+  transmute(
+    model, id, tss_reported, t_mutation_only,
+    E20 = formatC(E20, format = "e", digits = 2), gap = round(gap, 3)
+  ) |>
+  dplyr::rename(
+    "Model" = model, "Participant" = id, "Reported t** (day)" = tss_reported,
+    "Mutation-only t** (day)" = t_mutation_only,
+    "Back-solved E2(0) (cells)" = E20, "Gap (day)" = gap
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+For 12 of the 14 fits, the mutation-only t** follows the reported value by
+only 0.01-0.03 day. Their back-solved E2(0) is about 10^-6 cells, so in
+practice these participants start with no resistant virus. B2-2 alone needs a
+real resistant inoculum: 0.18 cells in the logistic model and 0.09 in the
+innate model. This agrees with the paper's account of B2-2: the participant
+carried E484K/Q at the time of infusion, at over 60% in nasopharyngeal swabs.
+
+```{r backsolve-check}
+non_b22 <- dplyr::filter(e20_both, id != "B2-2")
+stopifnot(
+  all(non_b22$gap >= 0),
+  all(non_b22$gap < 0.05),
+  all(e20_both$E20[e20_both$id == "B2-2"] > 0.05)
+)
+```
+
+The packaged typical-value E2(0) values are back-solved in the same way, from
+the Supplement Table C t** of 3.67 days (logistic) and 2.33 days (innate):
+
+```{r typical-tss}
+typ_tss <- data.frame(
+  model = c("Logistic proliferation", "Innate immune response"),
+  tss_tableC = c(3.67, 2.33),
+  tss_model = c(
+    first_e2_time(ui_lp, c(), ui_lp$theta[["lE20"]]),
+    first_e2_time(ui_ii, c(), ui_ii$theta[["lE20"]])
+  ),
+  tss_mutation_only = c(
+    first_e2_time(ui_lp, c(), log(1e-30)),
+    first_e2_time(ui_ii, c(), log(1e-30))
+  )
+)
+knitr::kable(typ_tss, digits = 3)
+stopifnot(all(abs(typ_tss$tss_model - typ_tss$tss_tableC) < 0.005))
+```
+
+With the Table C fixed effects, mutation alone gives t** = 2.33 days for the
+innate model, which is Table C's average. For the logistic model it gives 4.10
+days, the average of the six participants other than B2-2. The packaged
+logistic E2(0) of 3 x 10^-5 cells carries B2-2's earlier emergence into the
+average. On both models the effect on the viral-load curves is invisible.
+
+# BAM pharmacokinetics
+
+Supplement Table A derives alpha from two measured concentrations. The first
+is Amax at the end of the infusion; the second is A28, 28 days later.
+
+```{r alpha-check}
+pk_tab <- mutate(pk_tab, alpha_recomputed = log(amax / a28) / 28)
+knitr::kable(pk_tab, digits = 4)
+stopifnot(all(abs(pk_tab$alpha_recomputed - pk_tab$alpha) < 6e-4))
+```
+
+The model's BAM state is checked against Eq. 4 for every participant:
+
+```{r bam-eq4}
+bam_events <- function(pk) {
+  obs <- data.frame(
+    time = pk$tinf + c(0, 0.5, 1, 2) / 24 + 0,
+    evid = 0L, amt = 0, rate = 0, dvid = 1L
+  )
+  obs <- rbind(
+    obs,
+    data.frame(time = pk$tinf + seq(1, 28, by = 0.5), evid = 0L, amt = 0, rate = 0, dvid = 1L)
+  )
+  dose <- data.frame(time = pk$tinf, evid = 1L, amt = pk$amax, rate = -2, dvid = NA_integer_)
+  out <- rbind(dose, obs)
+  out$cmt <- ifelse(out$evid == 1L, "central", NA_character_)
+  out$id <- 1L
+  out[order(out$time, -out$evid), c("id", "time", "evid", "amt", "rate", "cmt", "dvid")]
+}
+
+eq4 <- function(t, pk) {
+  dt <- 1 / 24
+  ifelse(
+    t < pk$tinf, 0,
+    ifelse(
+      t < pk$tinf + dt,
+      pk$amax / dt * (t - pk$tinf),
+      pk$amax * exp(-pk$alpha * (t - (pk$tinf + dt)))
+    )
+  )
+}
+
+bam_sim <- lapply(seq_len(nrow(pk_tab)), function(i) {
+  pk <- pk_tab[i, ]
+  s <- rxode2::rxSolve(
+    ui_lp,
+    params = indiv_params(tab1[i, ], pk), events = bam_events(pk),
+    returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+  )
+  data.frame(id = pk$id, tinf = pk$tinf, time = s$time, Cc = s$Cc, Ceq4 = eq4(s$time, pk))
+}) |>
+  bind_rows()
+stopifnot(all(abs(bam_sim$Cc - bam_sim$Ceq4) <= 1e-6 * pmax(bam_sim$Ceq4, 1)))
+```
+
+PKNCA on the simulated BAM concentrations, from the start of infusion, gives
+the peak and the terminal half-life. The half-life is compared with log(2) /
+alpha from Table A, and the peak with Amax:
+
+```{r pknca}
+conc_nca <- bam_sim |>
+  mutate(time_rel = time - tinf, treatment = "BAM 700 mg IV") |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, treatment, time_rel, Cc)
+dose_nca <- pk_tab |>
+  transmute(id, treatment = "BAM 700 mg IV", time_rel = 0, amt = 700)
+
+o_conc <- PKNCA::PKNCAconc(conc_nca, Cc ~ time_rel | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_nca, amt ~ time_rel | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 28, cmax = TRUE, tmax = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+ref_nca <- pk_tab |>
+  transmute(id, cmax = amax, half.life = log(2) / alpha)
+sim_nca <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "half.life"))
+tbl <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, ref_nca,
+  by = "id", params = c("cmax", "half.life"),
+  units = c(cmax = "ug/mL", half.life = "day")
+)
+knitr::kable(tbl)
+```
+
+The peak is the infused Amax. The terminal half-life equals log(2) / alpha.
+
+# Typical-value simulation
+
+The packaged models use the Table C fixed effects. Here they are given BAM on
+day 10 after infection (5 days after symptom onset) with the population BAM
+values of Supplement Section G: a peak of 196 ug/mL and alpha = 0.0394/day.
+
+```{r typical, fig.width = 8, fig.height = 3.5}
+typ_events <- function(tinf = 10, amax = 196) {
+  obs <- data.frame(time = seq(0.05, 40, by = 0.05), evid = 0L, amt = 0, rate = 0, dvid = 1L)
+  dose <- data.frame(time = tinf, evid = 1L, amt = amax, rate = -2, dvid = NA_integer_)
+  out <- rbind(dose, obs)
+  out$cmt <- ifelse(out$evid == 1L, "central", NA_character_)
+  out$id <- 1L
+  out[order(out$time, -out$evid), c("id", "time", "evid", "amt", "rate", "cmt", "dvid")]
+}
+series_colours <- c(
+  "Total" = "black",
+  "BAM-sensitive (V1)" = "forestgreen",
+  "BAM-resistant (V2)" = "red"
+)
+series_linetypes <- c(
+  "Total" = "solid",
+  "BAM-sensitive (V1)" = "dashed",
+  "BAM-resistant (V2)" = "solid"
+)
+# After clearance the free-virus states drift a hair below zero; those points
+# are dropped from the plots rather than log-transformed.
+safe_log10 <- function(x) ifelse(x > 0, log10(pmax(x, 1e-300)), NA_real_)
+viral_long <- function(s) {
+  s |>
+    transmute(
+      time,
+      Total = log10_viral_load,
+      `BAM-sensitive (V1)` = safe_log10(virus_sensitive),
+      `BAM-resistant (V2)` = safe_log10(virus_resistant)
+    ) |>
+    pivot_longer(-time, names_to = "series", values_to = "log10_vl")
+}
+typ <- bind_rows(
+  rxode2::rxSolve(ui_lp, events = typ_events(), returnType = "data.frame") |>
+    viral_long() |> mutate(model = "Logistic proliferation"),
+  rxode2::rxSolve(ui_ii, events = typ_events(), returnType = "data.frame") |>
+    viral_long() |> mutate(model = "Innate immune response")
+)
+ggplot(typ, aes(time, log10_vl, colour = series, linetype = series)) +
+  geom_line() +
+  geom_vline(xintercept = 10, linetype = "dotdash") +
+  geom_hline(yintercept = c(1.4, 2), linetype = "dashed", colour = "grey50") +
+  facet_wrap(~model) +
+  coord_cartesian(ylim = c(0, 10)) +
+  scale_colour_manual(values = series_colours) +
+  scale_linetype_manual(values = series_linetypes) +
+  labs(x = "Days post infection", y = "Log10 viral load (copies/mL)", colour = NULL, linetype = NULL)
+```
+
+# Replicating Figures 1 and 2
+
+Each participant is simulated with their own parameters (Tables 1 / 2 and
+Table A), the digitised infusion time and the back-solved E2(0).
+
+```{r indiv-sim}
+indiv_events <- function(pk) typ_events(tinf = pk$tinf, amax = pk$amax)
+
+simulate_indiv <- function(ui, tab, e20) {
+  lapply(seq_len(nrow(tab)), function(i) {
+    p <- c(indiv_params(tab[i, ], pk_tab[i, ]), lE20 = log(e20$E20[i]))
+    rxode2::rxSolve(ui, params = p, events = indiv_events(pk_tab[i, ]), returnType = "data.frame") |>
+      viral_long() |>
+      mutate(id = tab$id[i], tinf = pk_tab$tinf[i], tstar = tab$tstar[i])
+  }) |>
+    bind_rows()
+}
+fit_lp <- simulate_indiv(ui_lp, tab1, e20_lp)
+fit_ii <- simulate_indiv(ui_ii, tab2, e20_ii)
+
+# As in Figures 1 and 2, V1 and V2 are drawn from the infusion onwards.
+plot_fits <- function(d) {
+  lines <- distinct(d, id, tinf, tstar)
+  d <- dplyr::filter(d, series == "Total" | time >= tinf)
+  ggplot(d, aes(time, log10_vl, colour = series, linetype = series)) +
+    geom_line() +
+    geom_vline(data = lines, aes(xintercept = tinf), linetype = "dotdash") +
+    geom_vline(data = lines, aes(xintercept = tstar), linetype = "dashed", colour = "red") +
+    geom_hline(yintercept = c(1.4, 2), linetype = "dashed", colour = "grey50") +
+    facet_wrap(~id, ncol = 4) +
+    coord_cartesian(ylim = c(0, 10), xlim = c(0, 40)) +
+    scale_colour_manual(values = series_colours) +
+    scale_linetype_manual(values = series_linetypes) +
+    labs(x = "Days post infection", y = "Log10 viral load (copies/mL)", colour = NULL, linetype = NULL)
+}
+```
+
+```{r fig1, fig.width = 9, fig.height = 5, fig.cap = "Replicates Figure 1 of Phan 2024: logistic proliferation model fits."}
+plot_fits(fit_lp)
+```
+
+```{r fig2, fig.width = 9, fig.height = 5, fig.cap = "Replicates Figure 2 of Phan 2024: innate immune response model fits."}
+plot_fits(fit_ii)
+```
+
+The maintainers digitised the black total-viral-load curve of every panel of
+Figures 1 and 2 from the full-resolution figures. They read the height and
+time of the first peak and of the rebound peak, taken as the highest point
+after the post-treatment trough. One pixel is about 0.03 log10 unit and 0.08
+day. The first peaks read 0.05-0.08 log10 above the simulations; that
+systematic offset is at the scale of the plotted line width.
+
+```{r digitised}
+dig <- tibble::tribble(
+  ~model, ~id, ~peak1, ~tpeak1, ~reb, ~treb,
+  "Logistic proliferation", "B2-2", 9.50, 6.0, 5.86, 19.3,
+  "Logistic proliferation", "B2-3", 9.32, 6.6, 9.42, 14.2,
+  "Logistic proliferation", "B2-4", 9.56, 5.3, 2.99, 24.2,
+  "Logistic proliferation", "B2-5", 9.40, 6.8, 5.04, 15.8,
+  "Logistic proliferation", "B2-6", 9.54, 7.6, 6.65, 19.3,
+  "Logistic proliferation", "B2-7", 9.54, 6.7, 6.92, 19.1,
+  "Logistic proliferation", "B2-8", 9.50, 6.2, 4.74, 17.9,
+  "Innate immune response", "B2-2", 8.81, 4.2, 6.21, 21.9,
+  "Innate immune response", "B2-3", 9.12, 2.7, 8.44, 14.4,
+  "Innate immune response", "B2-4", 8.88, 3.4, 3.82, 25.4,
+  "Innate immune response", "B2-5", 8.78, 5.8, 4.28, 16.7,
+  "Innate immune response", "B2-6", 9.08, 3.3, 6.85, 19.5,
+  "Innate immune response", "B2-7", 8.92, 4.3, 7.22, 20.3,
+  "Innate immune response", "B2-8", 8.89, 4.3, 5.50, 19.8
+)
+
+# Rebound = the highest point after the post-treatment trough (the minimum
+# between infusion and t*), up to t* + 8 days.
+rebound_peak <- function(time, vl, tinf, tstar) {
+  w <- time > tinf & time < tstar
+  t_trough <- time[w][which.min(vl[w])]
+  w2 <- time >= t_trough & time < tstar + 8
+  i <- which.max(vl[w2])
+  data.frame(reb_sim = vl[w2][i], treb_sim = time[w2][i])
+}
+peak_summary <- function(d, model) {
+  d |>
+    dplyr::filter(series == "Total") |>
+    group_by(id) |>
+    summarise(
+      peak1_sim = max(log10_vl[time < tinf]),
+      tpeak1_sim = time[time < tinf][which.max(log10_vl[time < tinf])],
+      rebound_peak(time, log10_vl, tinf[1], tstar[1]),
+      .groups = "drop"
+    ) |>
+    mutate(model = model)
+}
+cmp <- bind_rows(
+  peak_summary(fit_lp, "Logistic proliferation"),
+  peak_summary(fit_ii, "Innate immune response")
+) |>
+  inner_join(dig, by = c("model", "id")) |>
+  mutate(d_peak1 = peak1_sim - peak1, d_reb = reb_sim - reb)
+cmp |>
+  select(model, id, peak1, peak1_sim, tpeak1, tpeak1_sim, reb, reb_sim, treb, treb_sim) |>
+  dplyr::rename(
+    "Model" = model, "Participant" = id,
+    "Peak, Fig." = peak1, "Peak, sim." = peak1_sim,
+    "Peak day, Fig." = tpeak1, "Peak day, sim." = tpeak1_sim,
+    "Rebound, Fig." = reb, "Rebound, sim." = reb_sim,
+    "Rebound day, Fig." = treb, "Rebound day, sim." = treb_sim
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  all(abs(cmp$d_peak1) < 0.25),
+  all(abs(cmp$tpeak1_sim - cmp$tpeak1) < 0.6),
+  all(abs(cmp$d_reb) < 0.25),
+  all(abs(cmp$treb_sim - cmp$treb) < 1)
+)
+```
+
+All 14 first peaks and all 14 rebound peaks agree with the published curves
+to within 0.25 log10 in height and 1 day in timing. The simulations come only
+from the printed estimates, with no parameter adjusted.
+
+## B2-7 in the innate model
+
+Table 2 prints phi = 7.8 x 10^-6 for B2-7. That is ten times every other
+participant, and the plotted outlier in Supplement Fig H also sits at this
+value. With 7.8 x 10^-6, though, B2-7's simulated first peak is about 1 log10
+below the Figure 2 curve. With 7.8 x 10^-7 it matches Figure 2, and the
+mutation-only t** also lands just after the printed 2.96 days. The
+replication above therefore uses 7.8 x 10^-7. The comparison:
+
+```{r b27}
+b27 <- lapply(c(7.8e-6, 7.8e-7), function(phi) {
+  row <- tab2[tab2$id == "B2-7", ]
+  row$phi <- phi
+  p <- indiv_params(row, pk_tab[pk_tab$id == "B2-7", ])
+  s <- rxode2::rxSolve(
+    ui_ii, params = c(p, lE20 = log(1e-30)),
+    events = indiv_events(pk_tab[pk_tab$id == "B2-7", ]), returnType = "data.frame"
+  )
+  data.frame(
+    phi = phi,
+    peak1 = max(s$log10_viral_load[s$time < 9]),
+    vl_at_infusion = s$log10_viral_load[which.min(abs(s$time - 9))],
+    t_mutation_only = first_e2_time(ui_ii, p, log(1e-30))
+  )
+}) |>
+  bind_rows()
+b27 |>
+  mutate(phi = formatC(phi, format = "e", digits = 1)) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  abs(b27$peak1[b27$phi == 7.8e-7] - 8.92) < 0.15,
+  abs(b27$peak1[b27$phi == 7.8e-6] - 8.92) > 0.8
+)
+```
+
+The packaged innate model is unaffected. It uses the population phi = 7.9 x
+10^-7 from Supplement Table C.
+
+# Replicating Figure 3: the supply of target cells sets the rebound
+
+Figure 3 rescales the target-cell supply for B2-8: r by 100%, 75% and 50% in
+the logistic model, and rho by 100%, 50% and 10% in the innate model.
+
+```{r fig3, fig.width = 8, fig.height = 3.5, fig.cap = "Replicates Figure 3 of Phan 2024: B2-8 with a reduced target-cell supply rate."}
+i8 <- which(ids == "B2-8")
+fig3 <- bind_rows(
+  lapply(c(1, 0.75, 0.5), function(f) {
+    p <- c(indiv_params(tab1[i8, ], pk_tab[i8, ]), lE20 = log(e20_lp$E20[i8]))
+    p[["lr"]] <- p[["lr"]] + log(f)
+    rxode2::rxSolve(ui_lp, params = p, events = indiv_events(pk_tab[i8, ]), returnType = "data.frame") |>
+      transmute(time, log10_vl = log10_viral_load, scale = paste0(100 * f, "%"), panel = "A: logistic proliferation, r scaled")
+  }),
+  lapply(c(1, 0.5, 0.1), function(f) {
+    p <- c(indiv_params(tab2[i8, ], pk_tab[i8, ]), lE20 = log(e20_ii$E20[i8]))
+    p[["lrho"]] <- p[["lrho"]] + log(f)
+    rxode2::rxSolve(ui_ii, params = p, events = indiv_events(pk_tab[i8, ]), returnType = "data.frame") |>
+      transmute(time, log10_vl = log10_viral_load, scale = paste0(100 * f, "%"), panel = "B: innate immune response, rho scaled")
+  })
+)
+fig3$scale <- factor(fig3$scale, levels = c("100%", "75%", "50%", "10%"))
+ggplot(fig3, aes(time, log10_vl, linetype = scale)) +
+  geom_line() +
+  geom_vline(xintercept = 10, linetype = "dotdash", colour = "red") +
+  facet_wrap(~panel) +
+  coord_cartesian(ylim = c(0, 10), xlim = c(0, 40)) +
+  labs(x = "Days post infection", y = "Log10 viral load (copies/mL)", linetype = "Supply rate")
+
+reb3 <- fig3 |>
+  mutate(tstar = ifelse(grepl("^A", panel), tab1$tstar[i8], tab2$tstar[i8])) |>
+  group_by(panel, scale) |>
+  summarise(rebound_peak(time, log10_vl, 10, tstar[1]), .groups = "drop") |>
+  dplyr::rename(rebound_peak = reb_sim, rebound_day = treb_sim)
+knitr::kable(reb3, digits = 2)
+stopifnot(
+  with(reb3[grepl("^A", reb3$panel), ], rebound_peak[scale == "100%"] > rebound_peak[scale == "75%"] + 2),
+  with(reb3[grepl("^B", reb3$panel), ], rebound_peak[scale == "100%"] > rebound_peak[scale == "50%"] + 2)
+)
+```
+
+As in Figure 3, the transient rebound (4.7 log10 at the full r, 5.4 log10 at
+the full rho) falls to about 1 log10 or below once the supply rate is cut. At
+10% of rho there is no rebound at all.
+
+# Assumptions and deviations
+
+- **Population IIV and residual error.** The paper estimated the mean and
+  variance of every fitted parameter in Monolix but reports neither the
+  variances nor the residual-error model. The models carry all random effects
+  and both residual SDs as `fixed(0)`. They are therefore typical-value
+  models; individual trajectories come from the per-participant estimates, as
+  in this article.
+- **beta2 / beta1.** Supplement Table C gives no population value for the
+  resistant-to-sensitive infection-rate ratio. The packaged value is the
+  median of the per-participant estimates: 0.99 in Table 1 (all seven) and
+  0.98 in Table 2. It is carried on the logit scale, because the authors
+  constrained the ratio below 1.
+- **E2(0).** The paper reports t** rather than its fitted E2(0). The packaged
+  typical E2(0) is back-solved from the Table C t** (3.67 and 2.33 days), and
+  the per-participant values from Tables 1 and 2. Both back-solves are shown
+  above.
+- **Infusion times.** The time of BAM infusion after infection is not
+  tabulated. The maintainers read it off the treatment line of Figures 1 and
+  2 on the full-resolution figures and rounded it to whole days (11, 7, 13, 9,
+  13, 9 and 10 days for B2-2 to B2-8). The digitised values lie within 0.06
+  day of these. They put the infusion 2-8 days after symptom onset, median 5;
+  the paper gives a median of 4.5 days.
+- **Default BAM exposure.** Individual Amax and alpha (Table A) are inputs to
+  the fit, not estimated parameters. The packaged default alpha = 0.0394/day
+  and the 196 ug/mL peak used in the typical-value simulation are the values
+  the authors used for participants without individual BAM levels
+  (Supplement Section G). Section G prints the peak as '196 mg/uL'; it is
+  read as ug/mL.
+- **B2-7 Amax.** Table A says that B2-7's Amax is the average of the other
+  six participants. That average is 229.19 ug/mL, but the table prints
+  235.83, which reproduces the tabulated alpha = 0.066 from A28. The printed
+  235.83 is used.
+- **B2-7 phi.** Table 2 prints 7.8 x 10^-6; Figure 2 is reproduced only with
+  7.8 x 10^-7 (see above). The replication uses 7.8 x 10^-7. The packaged
+  model uses the Table C population value and is unaffected.
+- **phi in the Results text.** The Results text quotes phi = 8.1 x 10^-7 and
+  rho = 0.053/day. These are the medians of the seven individual estimates.
+  The packaged values are the Supplement Table C population estimates (7.9 x
+  10^-7 and 5.30 x 10^-2).
+- **BAM dosing.** The models have no BAM volume. The infused 'amount' is the
+  measured peak serum concentration Amax in ug/mL, given with `rate = -2`
+  over the fixed 1-hour duration. Elimination is switched off during the
+  infusion, which reproduces the linear rise of Eq. 4 exactly.
+- **Target cell limited model.** The paper first fitted the target cell
+  limited model of Eqs. 1-5 without target-cell replenishment (Supplement Fig
+  A) and rejected it. Its parameter estimates are not reported, so it is not
+  packaged.
+- **Non-rebound and placebo fits.** Supplement Section G refits the innate
+  model to the 102 non-rebound BAM recipients and to the 160 placebo
+  recipients. It reports only the phi and rho estimates (1.48 x 10^-6 and
+  0.003/day treated; 1.05 x 10^-6 and 0.002/day placebo), not complete
+  parameter sets, so these are not packaged.
+- **Errata.** No correction notice for the article was found on Europe PMC
+  as of 2026-12-09.

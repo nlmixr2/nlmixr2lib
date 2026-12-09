@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wimbish 2024 hydromorphone ([doi:10.3389/fvets.2024.1362730](https://doi.org/10.3389/fvets.2024.1362730)) -- healthy Beagle dogs given an intravenous bolus plus 48-h constant rate infusion.
+- Add Phan 2024 bamlanivimab SARS-CoV-2 resistance viral-dynamics QSP models, logistic-proliferation and innate-immune-response forms ([doi:10.1371/journal.ppat.1011680](https://doi.org/10.1371/journal.ppat.1011680)) -- adults with mild-to-moderate COVID-19 and treatment-emergent bamlanivimab resistance with viral rebound.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -1024,6 +1024,10 @@ navbar:
         href: articles/Retout_2026_baloxavir.html
       - text: "Bamlanivimab etesevimab (Chigutsa 2021)"
         href: articles/Chigutsa_2021_bamlanivimab_etesevimab.html
+      - text: "Bamlanivimab innate qsp (Phan 2024)"
+        href: articles/Phan_2024_bamlanivimab_resistance.html
+      - text: "Bamlanivimab proliferation qsp (Phan 2024)"
+        href: articles/Phan_2024_bamlanivimab_resistance.html
       - text: "Bapineuzumab (Hu 2014)"
         href: articles/Hu_2014_bapineuzumab.html
       - text: "Baricitinib (Decker 2024)"
@@ -14306,6 +14310,7 @@ articles:
   - articles/Petrov_2024_romiplostim
   - articles/Pettersen_2009_pantoprazole
   - articles/Pfaffendorf_2026_fosmidomycin_clindamycin
+  - articles/Phan_2024_bamlanivimab_resistance
   - articles/Phee_2019_colistin_fusidicAcid
   - articles/Philippe_2015_cyclosporine
   - articles/PichardoAlmarza_2017_simvastatin_qsp
