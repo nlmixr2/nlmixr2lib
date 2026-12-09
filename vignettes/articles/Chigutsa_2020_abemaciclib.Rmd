@@ -492,7 +492,9 @@ active species is the molar sum of abemaciclib, M2 and M20. As for MONARCH 2
 above, the day-1 metrics, which hinge on the absorption of the first dose,
 are the ones most affected by sampling the full distribution of the
 zero-order duration rather than shrunken post hoc estimates; steady-state
-exposure depends mainly on clearance.
+exposure depends mainly on clearance. A subject whose zero-order input lasts
+about 1e5 h or more cannot always be integrated (about 1 in 500 subjects);
+such subjects are counted, bounded and left out of the summaries.
 
 ```{r m3-sim}
 coh_m3 <- make_cohort(150, FALSE, 65, 100, c(C3 = 1), seed = 104)
@@ -508,8 +510,30 @@ ev_m3 <- bind_rows(
   select(-cid) |>
   arrange(id, time, desc(evid))
 rxode2::rxSetSeed(2021)
-sim_m3 <- as.data.frame(rxSolve(ui_upd, select(ev_m3, -grp), addlKeepsCov = FALSE)) |>
+# The Box-Cox random effect on the zero-order duration (variance 2.79) now and
+# then draws an input lasting about 1e5 h or more, and rxode2 cannot always
+# integrate that subject: 7 of 3,600 subjects over twelve seeds (0 or 1 per
+# seed), each with a duration above 8.9e4 h; 1 for the seed used here, where a
+# second subject also fails at the default step budget. Such failures are
+# expected, so the render check for unsolved subjects is told to accept them;
+# they are counted, checked against that cause, bounded and dropped below.
+s_m3 <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  rxSolve(ui_upd, select(ev_m3, -grp), addlKeepsCov = FALSE, maxsteps = 1e6)
+)
+sim_m3 <- as.data.frame(s_m3) |>
   mutate(grp = ifelse(id > 1000, "ss", "d1"))
+th <- ui_upd$theta
+d1_m3 <- as.data.frame(s_m3$params) |>
+  transmute(id, d1_h = exp(th[["ld1"]] + (exp(etald1)^th[["boxcox_ld1"]] - 1) / th[["boxcox_ld1"]]))
+failed_m3 <- unique(sim_m3$id[is.na(sim_m3$Cc)])
+filter(d1_m3, id %in% failed_m3)
+stopifnot(
+  length(failed_m3) <= 3L,
+  # each one an input lasting at least ten times the 1344 h simulation
+  all(d1_m3$d1_h[d1_m3$id %in% failed_m3] > 10 * 1344)
+)
+sim_m3 <- filter(sim_m3, !id %in% failed_m3)
 ```
 
 ```{r m3-nca}
