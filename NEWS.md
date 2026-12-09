@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Wilson 2024 phenoxymethylpenicillin (penicillin-V) with and without probenecid ([doi:10.1038/s41598-024-67354-6](https://doi.org/10.1038/s41598-024-67354-6)) -- healthy adult volunteers.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
