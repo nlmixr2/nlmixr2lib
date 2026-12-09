@@ -673,15 +673,24 @@ rates (see Figure 6 replication above). Populate `amt` and
 
 **Number of transit compartments is floored at 1 (deviation).** The Savic chain
 length is `nn = MTT * ktr - 1`, typical value 1.877. Both MTT and ktr carry IIV
-(110% and 25% CV), so nn is a random quantity and roughly a third of random draws
-put it below 1. The Savic input is proportional to `(ktr * t)^nn`, whose slope at
-the dose time behaves like `t^(nn - 1)`: unbounded for nn < 1, discontinuous at
-nn = 0, and undefined for nn < 0. Those draws are unphysical -- a transit chain
-shorter than a single compartment -- and they make the ODE solver fail outright.
-Both packaged models therefore floor nn at 1, the smallest value giving a
-continuously differentiable input. Typical-value results are unaffected
-(nn = 1.877 > 1). This is a simulation-time guard on a published
-parameterisation, not a change to any estimate.
+(110% and 25% CV), so nn is a random quantity: about a third of random draws put
+it below 1 and one in eight below 0. Because `MTT * ktr > 0`, nn is always above
+-1, and the Savic input -- a gamma density in time with shape nn + 1 -- is
+defined for every draw; the paper (fitted in Monolix, whose transit macro uses the
+same gamma-function form) reports no constraint on nn. The input is proportional
+to `(ktr * t)^nn`, whose slope at the dose time behaves like `t^(nn - 1)`:
+unbounded for nn < 1, a jump at nn = 0, and for nn < 0 the input itself is
+infinite at the dose time. The solver handles 0 <= nn < 1, but fails some
+subjects with nn < 0: without the floor, 32 of the 800 subjects in the success-rate
+arms below fail (every one with nn between -0.86 and -0.31), at the per-state
+tolerances used here and at the `rxSolve()` defaults alike. Both packaged models
+therefore floor nn at 1, the smallest value giving a continuously differentiable
+input. A floored subject keeps its ktr, so its mean transit time becomes `2 / ktr`
+rather than its drawn MTT. Where the unfloored form solves, the floor lowers a
+floored subject's Cmax by at most 5.4% (median 0.5%), delays its Tmax by at most
+0.28 h, and leaves its AUC and every success rate below unchanged.
+Typical-value results are unaffected (nn = 1.877 > 1). This is a simulation-time
+guard on a published parameterisation, not a change to any estimate.
 
 **Correlation of 1 between kgr,b and kgr,l is encoded as a shared random effect
 (deviation).** Table 1 fixes that correlation at exactly 1. A perfectly correlated
@@ -702,11 +711,13 @@ jump for subjects with a large gallbladder content. With these settings every
 simulated subject solves.
 
 **Killing-onset delay is integrated as a state (implementation).** Figure 2 writes
-the onset factor as `1 - exp(-kt * t)` with t measured from dosing. `tad()` and
-`tafd()` return `NA` before the first dose record, which would poison the
-pre-dose parasite ODEs and breaks placebo arms entirely, so the factor is
-integrated as `d/dt(kill_onset) = kt * (1 - kill_onset) * dosed`, which yields
+the onset factor as `1 - exp(-kt * t)` with t measured from dosing. The model
+integrates it as `d/dt(kill_onset) = kt * (1 - kill_onset) * dosed`, which yields
 exactly the published expression once dosing has occurred and 0 before.
+`dosed` is `tafd0(depot) > 0`: `tafd0()` is the time after the first dose and 0
+before it (and throughout a placebo arm, which has no dose record), so the switch
+depends on time alone. It does not read a solved drug amount, which sits at the
+solver's noise level just after the dose, where the Savic input starts from zero.
 
 **Simulated terminal half-life exceeds the published value (finding, not a
 deviation).** The model's terminal half-life is about 340 h, against the

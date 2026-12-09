@@ -234,18 +234,20 @@ Courlet_2023_cabamiquine_pk <- function() {
     # nn = mtt * ktr - 1. The typical value is 0.21 * 13.7 - 1 = 1.877.
     #
     # Both MTT and ktr carry IIV (110% and 25% CV), so nn is a random
-    # quantity, and roughly a third of random draws put it below 1. The
-    # Savic input is proportional to (ktr * t)^nn, whose derivative at the
-    # dose time behaves like t^(nn - 1): it is unbounded for nn < 1,
-    # discontinuous at nn = 0, and negative nn makes the gamma density
-    # undefined altogether. Those draws are both unphysical (a transit
-    # chain shorter than one compartment) and unsolvable -- they make the
-    # ODE solver fail outright for the affected subjects.
+    # quantity: about a third of random draws put it below 1 and one in
+    # eight below 0. Because mtt * ktr > 0, nn > -1 always, and the Savic
+    # input (a gamma density in t with shape nn + 1) is defined for every
+    # draw. It is proportional to (ktr * t)^nn, whose derivative at the
+    # dose time behaves like t^(nn - 1): unbounded for nn < 1, a jump at
+    # nn = 0, and for nn < 0 the input itself is infinite at the dose time.
+    # The solver handles 0 <= nn < 1 but fails some subjects with nn < 0.
     #
-    # nn is therefore floored at 1, the smallest value for which the input
-    # is continuously differentiable at the dose time. The typical-value
-    # profile (nn = 1.877) is unaffected. See vignette Assumptions and
-    # deviations, which quantifies how many draws hit the floor.
+    # nn is floored at 1, the smallest value for which the input is
+    # continuously differentiable at the dose time. A floored subject keeps
+    # its ktr, so its mean transit time becomes 2 / ktr rather than its
+    # drawn MTT. The typical-value profile (nn = 1.877) is unaffected. See
+    # vignette Assumptions and deviations, which quantifies how many draws
+    # hit the floor and what the floor changes.
     nn <- mtt * ktr - 1
     nn <- max(nn, 1)
 

@@ -294,10 +294,13 @@ Courlet_2023_cabamiquine <- function() {
 
     # Savic transit-chain shape nn = mtt * ktr - 1 (typical 1.877), floored
     # at 1 -- the smallest value for which the transit input is continuously
-    # differentiable at the dose time. Roughly a third of random draws fall
-    # below that, and they are both unphysical (a chain shorter than one
-    # compartment) and unsolvable. See the PK model file and the vignette
-    # Assumptions and deviations.
+    # differentiable at the dose time. About a third of random draws have
+    # nn < 1 and one in eight nn < 0. The Savic input is defined for any
+    # nn > -1 (always true here), but for nn < 0 it is infinite at the dose
+    # time and the solver fails some of those subjects. A floored subject
+    # keeps its ktr, so its mean transit time is 2 / ktr rather than its
+    # drawn MTT. See the PK model file and the vignette Assumptions and
+    # deviations.
     nn <- mtt * ktr - 1
     nn <- max(nn, 1)
 
@@ -364,16 +367,18 @@ Courlet_2023_cabamiquine <- function() {
     # 4. Killing-onset delay. Fig. 2 gives the killing rates as
     #      k_kill = kki * (1 - exp(-kt * t)) * Ccab^g / (Ccab^g + EC50^g)
     #    where t is time since dosing (Results: the delay is 'in the first
-    #    48 h' after cabamiquine dosing). tad() / tafd() return NA before the
-    #    first dose, which would poison the pre-dose parasite ODEs, so the
-    #    factor is integrated instead as a state:
+    #    48 h' after cabamiquine dosing). The factor is integrated as a state:
     #      d/dt(kill_onset) = kt * (1 - kill_onset) * dosed
-    #    with kill_onset(0) = 0 and `dosed` switching on when drug first
-    #    appears in the body. That yields exactly 1 - exp(-kt * (t - tdose))
-    #    for t >= tdose and 0 before, with no NA.
+    #    with kill_onset(0) = 0, which yields exactly
+    #    1 - exp(-kt * (t - tdose)) after the first dose and 0 before it.
+    #    `dosed` is 1 once the first dose has been given. tafd0() is the time
+    #    after the first dose and 0 before it, so the switch is a function of
+    #    time alone; it does not depend on a solved drug amount, which sits at
+    #    the solver's noise level just after the dose (the Savic input starts
+    #    at zero) and can flicker in sign. A placebo subject has no dose
+    #    record, so `dosed` stays 0.
     # =========================================================================
-    drug_total <- depot + central + peripheral1 + peripheral2 + gallbladder
-    dosed      <- (drug_total > 0)
+    dosed <- (tafd0(depot) > 0)
     d/dt(kill_onset) <- kt * (1 - kill_onset) * dosed
     kill_onset(0)    <- 0
 

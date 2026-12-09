@@ -2,6 +2,8 @@
 
 # development version
 
+- `Courlet_2023_cabamiquine`: the killing-onset state switches on from `tafd0(depot) > 0` (a dose has been given) instead of from the summed drug amount being positive. Just after the dose that amount sits at the solver's noise level and flickered in sign, so liblsoda at `atol = 1e-10, rtol = 1e-8` failed 292 of the article's 800 subjects; it now fails none, and at rxSolve() defaults failures fall from 261 to none. At the article's tolerances every success rate is unchanged over 11 seed sets, and Cc and parasitemia move by no more than the same model moves when its parameters are perturbed by 1e-12. The comments of `Courlet_2023_cabamiquine` and `Courlet_2023_cabamiquine_pk` and the article's Assumptions now describe the transit-chain floor as measured: the Savic input is defined for every draw (nn > -1), the solver handles 0 <= nn < 1 and fails some subjects only for nn < 0, and the floor changes a floored subject's Cmax by at most 5.4% and leaves its AUC unchanged.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
