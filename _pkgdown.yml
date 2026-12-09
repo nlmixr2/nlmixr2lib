@@ -2366,6 +2366,8 @@ navbar:
         href: articles/Guo_2022_ciprofloxacin.html
       - text: "Ciprofloxacin (Schaefer 1996)"
         href: articles/Schaefer_1996_ciprofloxacin.html
+      - text: "Ciprofloxacin (Sima 2021)"
+        href: articles/Sima_2021_ciprofloxacin.html
       - text: "Ciprofloxacin (Sima 2022)"
         href: articles/Sima_2022_ciprofloxacin.html
       - text: "Ciprofloxacin (Thuo 2011)"
@@ -15144,6 +15146,7 @@ articles:
   - articles/Silva_2023_perampanel
   - articles/Silva_2024_apx3330
   - articles/Silvola_2025_gabapentin
+  - articles/Sima_2021_ciprofloxacin
   - articles/Sima_2022_ciprofloxacin
   - articles/Sime_2019_ceftolozane_tazobactam
   - articles/Sime_2019_posaconazole

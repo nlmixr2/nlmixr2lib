@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Albitar 2021 clozapine repeated time to positive-symptoms improvement ([doi:10.3390/pharmaceutics13081121](https://doi.org/10.3390/pharmaceutics13081121)) -- Malaysian patients with schizophrenia spectrum disorders.
+- Add Sima 2021 ciprofloxacin ([doi:10.3390/pharmaceutics13081156](https://doi.org/10.3390/pharmaceutics13081156)) -- critically ill adults.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
