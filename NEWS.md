@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Egbelowo 2021 SQ109 plasma and lung-lesion PK ([doi:10.1128/AAC.00024-21](https://doi.org/10.1128/AAC.00024-21)) -- uninfected rabbits and rabbits with active pulmonary tuberculosis.
+- Add Sayama 2021 ASP2453 and sotorasib KRAS G12C QSP models ([doi:10.1002/psp4.12661](https://doi.org/10.1002/psp4.12661)) -- NCI-H1373 xenograft mice and a virtual population of patients with KRAS G12C-mutant NSCLC.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
