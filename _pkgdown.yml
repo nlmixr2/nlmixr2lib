@@ -5266,6 +5266,8 @@ navbar:
         href: articles/Calderin_2025_pyrazinamide_isoniazid_tbm.html
       - text: "Isoniazid (Chen 2022)"
         href: articles/Chen_2022_isoniazid.html
+      - text: "Isoniazid (Galileya 2023)"
+        href: articles/Galileya_2023_pediatric_tb_drugs.html
       - text: "Isoniazid (Horita 2018)"
         href: articles/Horita_2018_isoniazid.html
       - text: "Isoniazid (Janssen 2025)"
@@ -8376,6 +8378,8 @@ navbar:
         href: articles/Calderin_2025_pyrazinamide_isoniazid_tbm.html
       - text: "Pyrazinamide (Chirehwa 2017)"
         href: articles/Chirehwa_2017_pyrazinamide.html
+      - text: "Pyrazinamide (Galileya 2023)"
+        href: articles/Galileya_2023_pediatric_tb_drugs.html
       - text: "Pyrazinamide (Horita 2018)"
         href: articles/Horita_2018_pyrazinamide.html
       - text: "Pyrazinamide (Jayanti 2026)"
@@ -8712,6 +8716,8 @@ navbar:
         href: articles/Clewe_2015_rifampicin.html
       - text: "Rifampicin (Gafar 2026)"
         href: articles/Gafar_2026_rifampicin.html
+      - text: "Rifampicin (Galileya 2023)"
+        href: articles/Galileya_2023_pediatric_tb_drugs.html
       - text: "Rifampicin (Horita 2018)"
         href: articles/Horita_2018_rifampicin.html
       - text: "Rifampicin (Keutzer 2020)"
@@ -12466,6 +12472,7 @@ articles:
   - articles/Gadkar_2022_pi3kiColitis_qsp
   - articles/Gafar_2026_rifampicin
   - articles/Gaffney_2026_niraparib
+  - articles/Galileya_2023_pediatric_tb_drugs
   - articles/Gall_2023_intestinal_epithelium_toxicity
   - articles/GallegoHernandez_2026_linezolid
   - articles/Gallo_2021_remdesivir_pbpk
