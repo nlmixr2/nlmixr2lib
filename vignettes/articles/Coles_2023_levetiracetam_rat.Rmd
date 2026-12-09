@@ -1,0 +1,303 @@
+---
+title: "Levetiracetam in rats (Coles 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levetiracetam in rats (Coles 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Coles_2023_levetiracetam_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Coles_2023_levetiracetam_rat"))$description`
+* Article: <https://doi.org/10.1124/jpet.122.001377> (open access, PMC10353071)
+
+Coles et al. characterised levetiracetam plasma pharmacokinetics and brain
+uptake in naive Sprague-Dawley rats and in the lateral fluid percussion injury
+(LFPI) model of traumatic brain injury, as part of the EpiBioS4Rx project. The
+plasma data from a single 200 mg/kg intraperitoneal dose were fitted with a
+naive-pooled one-compartment model with first-order absorption (Table 1). The
+model was then used to predict a 200 mg/kg i.p. loading dose followed by a
+7-day subcutaneous minipump infusion of 200 mg/kg/day (Figure 4). Brain
+(parietal cortex) concentrations were measured but not modelled.
+
+# Population
+
+Six naive male Sprague-Dawley rats, about 11 weeks old, received a single
+200 mg/kg intraperitoneal bolus; plasma was sampled from the tail vein at 0.5,
+1, 2, 4 and 6 hours (three samples per rat, destructive brain sampling at 2 or
+6 hours). The loading-dose-plus-infusion study used naive rats and rats with a
+moderate/severe LFPI (n = 9 per group, three blood samples per group per time
+point). Body weights are not reported; the Table 1 estimates are stated for a
+typical 250 g rat.
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Coles_2023_levetiracetam_rat")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | log(0.46) 1/h | Table 1 (%RSE 66) |
+| `lcl` (CL/F) | log(28.0) mL/h | Table 1 (%RSE 18), typical 250 g rat (footnote a) |
+| `lvc` (V/F) | log(73.3) mL | Table 1 (%RSE 41), typical 250 g rat (footnote a) |
+| `propSd` | 0.29 | Table 1 'RUV (%CV) 29'; proportional form from Supplemental Data 'Pharmacokinetic Model Text', `observe(CObs = C * (1 + CEps))` |
+| One compartment, first-order absorption | n/a | Supplemental model text `cfMicro(A1, Cl / V, first = (Aa = Ka))`, single `dosepoint(Aa)`; Results, Table 1 title |
+| `Cc = central / vc * 1000` | n/a | `C = A1 / V` (model text); x 1000 converts mg/mL to ug/mL |
+| No interindividual variability | n/a | Methods (naive-pooled approach); Discussion (destructive sampling, no IIV estimated) |
+
+# Typical-value replication of Figure 1
+
+Doses are absolute amounts for a 250 g rat: 200 mg/kg x 0.25 kg = 50 mg.
+
+```{r fig1-sim}
+mod <- readModelDb("Coles_2023_levetiracetam_rat")
+mod_typ <- rxode2::zeroRe(mod)
+
+wt_kg <- 0.25
+dose_mg <- 200 * wt_kg
+
+ev_sd <- rxode2::et(amt = dose_mg, cmt = "depot") |>
+  rxode2::et(seq(0, 24, by = 0.05))
+sim_sd <- as.data.frame(rxode2::rxSolve(mod_typ, ev_sd))
+
+# Figure 1 'Predicted' line, digitised by the maintainers from the plasma panel.
+fig1_pred <- data.frame(
+  time = c(0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6),
+  Cc = c(164, 256, 305, 322, 324, 310, 270, 226, 189)
+)
+
+ggplot(dplyr::filter(sim_sd, time <= 6), aes(time, Cc)) +
+  geom_line(colour = "darkred") +
+  geom_point(data = fig1_pred, shape = 1) +
+  labs(
+    x = "Time (h)", y = "Levetiracetam plasma concentration (ug/mL)",
+    title = "Single 200 mg/kg i.p. dose, typical 250 g rat",
+    caption = paste(
+      "Line: packaged model. Circles: digitised 'Predicted' line of Figure 1",
+      "of Coles 2023."
+    )
+  )
+```
+
+The packaged model, evaluated at the Table 1 estimates for a 250 g rat, gives
+a peak of `r round(max(sim_sd$Cc))` ug/mL at
+`r round(sim_sd$time[which.max(sim_sd$Cc)], 2)` h. The paper's Figure 1
+prediction has the same shape but sits about 1.2-fold higher throughout:
+
+```{r fig1-ratio}
+fig1_cmp <- fig1_pred |>
+  dplyr::rename(Cc_fig1 = Cc) |>
+  dplyr::left_join(
+    sim_sd |>
+      dplyr::mutate(time = round(time, 2)) |>
+      dplyr::select(time, Cc_model = Cc),
+    by = "time"
+  ) |>
+  dplyr::mutate(ratio = Cc_fig1 / Cc_model)
+stopifnot(nrow(fig1_cmp) == 9, !anyNA(fig1_cmp$Cc_model))
+knitr::kable(fig1_cmp, digits = 2)
+```
+
+The ratio stays between about 1.15 and 1.3 over the whole 6 h. A constant
+ratio is what a different dose amount produces in a linear model, while a
+different Ka or V would distort the shape much more.
+The authors' Figure 1 curve is consistent with a bolus of about 60 mg, which
+is 200 mg/kg in a rat of about 300 g; the paper does not report the weights
+used for that curve. The model is left at the published Table 1 values. The
+ratio band is asserted so that a change to the model's shape is caught:
+
+```{r fig1-assert}
+stopifnot(
+  # Same shape as the published curve: the ratio is nearly constant.
+  diff(range(fig1_cmp$ratio)) < 0.15,
+  # The scale gap stays near 1.2 (the dose-amount discrepancy noted above).
+  abs(median(fig1_cmp$ratio) - 1.2) < 0.1
+)
+```
+
+# Closed-form check
+
+The solve must match the analytic one-compartment first-order-absorption
+solution at the Table 1 values (same parameters on both sides, so the bound is
+numerical error only).
+
+```{r closed-form}
+ka <- 0.46
+cl <- 28.0
+vc <- 73.3
+kel <- cl / vc
+cf <- with(
+  sim_sd,
+  dose_mg * 1000 * ka / (vc * (ka - kel)) * (exp(-kel * time) - exp(-ka * time))
+)
+rel_err <- abs(sim_sd$Cc - cf) / pmax(cf, 1)
+stopifnot(max(rel_err[sim_sd$time > 0]) < 1e-4)
+
+# Table 1 half-life 1.8 h; abstract per-kg values 112 mL/h/kg and 293 mL/kg.
+t_half <- log(2) * vc / cl
+stopifnot(
+  abs(t_half - 1.8) < 0.05,
+  abs(cl / wt_kg - 112) < 1,
+  abs(vc / wt_kg - 293) < 1
+)
+c(t_half_h = t_half, cl_mL_h_kg = cl / wt_kg, v_mL_kg = vc / wt_kg)
+```
+
+# PKNCA validation against the published NCA
+
+The paper's noncompartmental analysis of the single-dose data (pooled naive
+averaging, linear-log trapezoidal, sampling to 6 h) reports Tmax 1 h,
+Cmax 326 ug/mL and AUC 1200 ug*h/mL. The AUC is compared with the simulated
+AUC over the sampled 0-6 h window.
+
+```{r pknca}
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc), time <= 6) |>
+  dplyr::mutate(id = 1L, treatment = "200 mg/kg i.p.") |>
+  dplyr::select(id, time, Cc, treatment)
+stopifnot(any(sim_nca$time == 0))
+
+dose_df <- data.frame(id = 1L, time = 0, amt = dose_mg, treatment = "200 mg/kg i.p.")
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 6, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast,
+  "200 mg/kg i.p.", 326, 1, 1200
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Typical-value simulation vs. published NCA. * differs from the reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res)
+auc_sim <- nca_wide$PPORRES[nca_wide$PPTESTCD == "auclast"]
+cmax_sim <- nca_wide$PPORRES[nca_wide$PPTESTCD == "cmax"]
+stopifnot(
+  length(auc_sim) == 1, length(cmax_sim) == 1,
+  abs(auc_sim / 1200 - 1) < 0.10,
+  abs(cmax_sim / 326 - 1) < 0.20
+)
+```
+
+AUC(0-6 h) agrees with the published NCA within 10% and Cmax within 20%. Tmax
+differs: with pooled naive averaging the NCA Tmax of 1 h is the nominal time
+whose three-sample mean was highest, and one of those samples was about
+500 ug/mL (Figure 1), while the model's typical-value Tmax is about 2.4 h,
+close to the 2.3 h peak of the authors' own predicted curve. The Results note
+that Ka is imprecise (%RSE 66 in Table 1) because few samples cover
+absorption.
+
+# Replication of Figure 4 (loading dose plus 7-day infusion)
+
+A 200 mg/kg i.p. bolus at time 0, then a subcutaneous minipump delivering
+200 mg/kg/day from 1 h to 169 h (removed on day 7). Both doses enter the
+absorption compartment: the authors' Phoenix model has a single dose point
+and the paper assumes the same bioavailability for both routes. The paper
+simulated 100 profiles; with no interindividual variability in the model the
+band is the 95% interval of the proportional residual error.
+
+```{r fig4-sim}
+rate_mg_h <- 200 * wt_kg / 24
+ev_inf <- rxode2::et(amt = dose_mg, cmt = "depot") |>
+  rxode2::et(time = 1, amt = rate_mg_h * 168, rate = rate_mg_h, cmt = "depot") |>
+  rxode2::et(seq(0, 200, by = 0.25))
+
+sim_inf_typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_inf))
+
+rxode2::rxSetSeed(2023)
+sim_inf <- as.data.frame(rxode2::rxSolve(mod, ev_inf, nSub = 100))
+band <- sim_inf |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(sim, 0.025), hi = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(sim_inf_typ, aes(time, Cc)) +
+  geom_line(data = band, aes(time, lo), linetype = "dotted", colour = "darkred") +
+  geom_line(data = band, aes(time, hi), linetype = "dotted", colour = "darkred") +
+  geom_line(colour = "darkred") +
+  labs(
+    x = "Time (h)", y = "Levetiracetam plasma concentration (ug/mL)",
+    title = "200 mg/kg i.p. loading dose + 200 mg/kg/day s.c. for 7 days",
+    caption = "Replicates Figure 4 of Coles 2023 (typical rat, 250 g)."
+  )
+```
+
+The infusion plateau is the infusion rate divided by CL/F. Figure 4's
+predicted plateau, digitised by the maintainers, is about 75 ug/mL and its
+upper dotted line about 117 ug/mL; the observed plasma concentrations during
+infusion were about 100 ug/mL.
+
+```{r fig4-check}
+css <- rate_mg_h * 1000 / cl
+plateau <- sim_inf_typ |> dplyr::filter(time >= 120, time <= 168)
+plateau_band <- band |> dplyr::filter(time >= 120, time <= 168)
+c(
+  css_analytic = css,
+  css_model = median(plateau$Cc),
+  upper_band = median(plateau_band$hi)
+)
+stopifnot(
+  # Deterministic: the solve reaches rate / CL.
+  abs(median(plateau$Cc) / css - 1) < 1e-3,
+  # Figure 4 plateau (digitised ~75 ug/mL).
+  abs(css / 75 - 1) < 0.05,
+  # Residual-error band: median of the 97.5th percentile over many time
+  # points; Figure 4 upper dotted line ~117 ug/mL.
+  abs(median(plateau_band$hi) / 117 - 1) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+- **Absolute parameters for a 250 g rat.** Table 1 reports CL/F and V/F in mL/h
+  and mL "for typical rat (250 g)", and the authors' Phoenix model text has no
+  body-weight term. The packaged model keeps these absolute values; doses must
+  be given as absolute amounts (mg). The abstract's per-kg values
+  (112 mL/h/kg, 293 mL/kg) are the same estimates divided by 0.25 kg. Scaling
+  to another body weight is not part of the published model.
+- **Final estimates from Table 1, not the model text.** The supplemental model
+  text lists `fixef` values of 0.45 1/h, 99.34 mL and 47.33 mL/h and a residual
+  error of 0.20; these are initial estimates. The final Table 1 values are
+  used.
+- **Infusion route.** The subcutaneous minipump infusion is given into the
+  absorption compartment, as the authors' model has a single dose point and
+  the paper assumes equal bioavailability for both routes.
+- **Peak of the published prediction.** The authors' predicted curves in
+  Figures 1 and 4 peak at about 323 ug/mL after the 200 mg/kg bolus, about
+  1.2-fold above the Table 1 typical value for a 50 mg dose (about
+  275 ug/mL), with the same shape. The Figure 4 infusion plateau (about
+  75 ug/mL) matches the Table 1 clearance with a 250 g rat exactly. The
+  maintainers read this as the bolus in the authors' simulations being dosed
+  for a heavier rat (about 300 g); the paper does not state it. The model is
+  left at the published values.
+- **Brain concentrations are not modelled.** The paper reports brain-to-plasma
+  ratios (0.54 to 1.4; Table 2) but fits no brain model.
+- **Errata.** No correction notice was found for this article on EuropePMC as
+  of 2026-12-09.

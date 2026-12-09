@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Challenger 2023 TB31F PK and SMFA oocyst-count PD ([doi:10.1093/infdis/jiad101](https://doi.org/10.1093/infdis/jiad101)) -- healthy malaria-naive adults (transmission-blocking anti-Pfs48/45 antibody).
+- Add Coles 2023 levetiracetam rat ([doi:10.1124/jpet.122.001377](https://doi.org/10.1124/jpet.122.001377)) -- naive male Sprague-Dawley rats (lateral fluid percussion injury model of traumatic brain injury).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

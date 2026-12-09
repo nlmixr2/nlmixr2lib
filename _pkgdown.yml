@@ -5662,6 +5662,8 @@ navbar:
         href: articles/Wang_2012_levetiracetam.html
       - text: "Levetiracetam dog (Munana 2018)"
         href: articles/Munana_2018_levetiracetam_dog.html
+      - text: "Levetiracetam rat (Coles 2023)"
+        href: articles/Coles_2023_levetiracetam_rat.html
       - text: "Levocetirizine (Hussein 2005)"
         href: articles/Hussein_2005_levocetirizine.html
       - text: "Levocetirizine (Jeong 2024)"
@@ -12259,6 +12261,7 @@ articles:
   - articles/Cojutti_2024_dalbavancin
   - articles/Cojutti_2025_ceftolozane
   - articles/Cojutti_2026_fosfomycin
+  - articles/Coles_2023_levetiracetam_rat
   - articles/Colin_2014_moxifloxacin
   - articles/Colin_2025_remimazolam
   - articles/Colin_2026_pediatricT2DM_hba1c_mbma
