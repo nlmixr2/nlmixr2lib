@@ -9350,6 +9350,8 @@ navbar:
         href: articles/Sturm_2017_sembragiline.html
       - text: "Semimechanistic antibiotic pd (Nielsen 2007)"
         href: articles/Nielsen_2007_semimechanistic_antibiotic_pd.html
+      - text: "SenecionineNoxide rat pbpk (Widjaja 2023)"
+        href: articles/Widjaja_2023_senecionineNoxide.html
       - text: "Sepantronium (Aoyama 2012)"
         href: articles/Aoyama_2012_sepantronium.html
       - text: "Serplulimab (Wang 2025)"
@@ -14831,6 +14833,7 @@ articles:
   - articles/Wickramasinghe_2025_pamiparib
   - articles/Wickramasinghe_2025_spatial_cns_pbpk
   - articles/Wiczling_2016_dexmedetomidine
+  - articles/Widjaja_2023_senecionineNoxide
   - articles/Wiebe_2020_midazolam
   - articles/Wijk_2024_first_line_tb_drugs
   - articles/Wilbaux_2014_ovarianCancer_ca125
