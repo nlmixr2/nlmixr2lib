@@ -2,7 +2,7 @@
 
 # development version
 
-- `Germovsek_2016_gentamicin`: the article now compares the model with the publication (typical-infant clearance and volume, terminal half-life and covariate-function values from its Discussion) and lists where the publication and the DDMORE bundle differ; `compartmentData` records the serum matrix from the paper.
+- `Lon_2013_abatacept` now includes the paper's paw-edema disease-progression model (Eqs. 4-5, Table 2) alongside the unchanged PK: a second output `paw_area` (absolute hind-paw area, mm^2) driven by plasma abatacept. Time is now days since collagen induction, so a simulation starts at day 0 and doses on day 21 as in the study. Observation rows must name an endpoint (`cmt = "central", dvid = 1` for `Cc`; `cmt = "paw_area"` for paw area). Registers the `paw_area` output.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
