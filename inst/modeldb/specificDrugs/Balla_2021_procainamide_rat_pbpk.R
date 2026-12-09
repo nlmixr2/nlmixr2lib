@@ -46,6 +46,8 @@ Balla_2021_procainamide_rat_pbpk <- function() {
   )
   vignette <- "Balla_2021_procainamide_rat_pbpk"
 
+  # IV bolus into the venous blood pool.
+  dosing <- "venous"
   units <- list(time = "min", dosing = "ug", concentration = "ug/mL")
 
   # Every ODE state is a model amount (ug). Blood states are reported as

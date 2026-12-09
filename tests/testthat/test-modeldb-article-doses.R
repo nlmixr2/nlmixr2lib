@@ -113,6 +113,17 @@ articleMiscreditedDoses <- rbind(
     )
   ),
   data.frame(
+    model = "Galileya_2023_isoniazid",
+    state = "depot",
+    reason = paste(
+      "`cmt = dose_cmt[[drug]]` in the steady-state and single-dose tables looks up",
+      "`dose_cmt <- c(Rifampicin = \"depot\", Isoniazid = \"transit1\", Pyrazinamide = \"depot\")`;",
+      "the reader credits every literal of the vector to each model in `models`.",
+      "Isoniazid is dosed only into `transit1`; the `depot` doses go to the rifampicin",
+      "and pyrazinamide models"
+    )
+  ),
+  data.frame(
     model = "JimenezToro_2020_ampicillin_mouse",
     state = "central",
     reason = paste(

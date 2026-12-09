@@ -29,6 +29,8 @@ Song_2024_dexamethasone_sheep <- function() {
     sep = " "
   )
   vignette <- "Song_2024_dexamethasone_lung_maturation"
+  # maternal i.m. dexamethasone into depot; fetal i.v. dexamethasone into fetal.
+  dosing <- c("depot", "fetal")
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
   covariateData <- list()

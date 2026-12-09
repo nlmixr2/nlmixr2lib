@@ -62,6 +62,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "trail_periph"
   )
 
+  # oral PAC-1; the virus is set through the solve's initial conditions.
+  dosing <- "pac_gi"
   units <- list(
     time = "day",
     dosing = paste(

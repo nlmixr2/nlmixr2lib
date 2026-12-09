@@ -7,6 +7,8 @@ Martson_2022_ganciclovir <- function() {
     "2022;77(2):466-473. doi:10.1093/jac/dkab419."
   )
   vignette <- "Martson_2022_ganciclovir"
+  # oral valganciclovir into depot; IV ganciclovir into central.
+  dosing <- c("depot", "central")
   units <- list(
     time = "h",
     dosing = "mg",

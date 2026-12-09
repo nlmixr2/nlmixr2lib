@@ -28,6 +28,8 @@ Jacobs_2019_capecitabine <- function() {
     "Pharmacol. 2019;8(12):940-950. doi:10.1002/psp4.12474"
   )
   vignette <- "Jacobs_2019_capecitabine"
+  # first-order absorption through depot; zero-order input (explicit dur) into central.
+  dosing <- c("depot", "central")
   units <- list(
     time = "h",
     dosing = "umol",

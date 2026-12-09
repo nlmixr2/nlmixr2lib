@@ -15,6 +15,8 @@ Reeves_2023_vrc01 <- function() {
     sep = " "
   )
   vignette <- "Reeves_2023_vrc01"
+  # VRC01 IV infusions into central; the HIV-1 acquisition seed into virus and infected (scaled by f(infected)).
+  dosing <- c("central", "virus", "infected")
   units <- list(
     time = "day",
     dosing = "mg",

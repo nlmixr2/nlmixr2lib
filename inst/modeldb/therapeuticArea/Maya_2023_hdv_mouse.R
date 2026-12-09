@@ -34,6 +34,8 @@ Maya_2023_hdv_mouse <- function() {
 
   paper_specific_compartments <- c("virus_bound")
 
+  # HDV inoculation as a bolus into virus.
+  dosing <- "virus"
   units <- list(
     time = "h",
     dosing = "HDV inoculation as a bolus dose into the 'virus' compartment; deposited amount = baseline load V0 (GE/mL) via unit-dose bioavailability scaling",

@@ -15,6 +15,8 @@ Choi_2019_CKD519_rat <- function() {
     "2019;11(7):336. doi:10.3390/pharmaceutics11070336"
   )
   vignette <- "Choi_2019_CKD519"
+  # oral doses into depot; IV doses into central.
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(
