@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wu 2022 linezolid PK and trough-driven myelosuppression models ([doi:10.3389/fphar.2022.844567](https://doi.org/10.3389/fphar.2022.844567)) -- Chinese critically ill adults.
+- Add Busker 2022 temozolomide in plasma and CSF ([doi:10.1007/s00280-022-04424-4](https://doi.org/10.1007/s00280-022-04424-4)) -- children with recurrent malignant CNS tumors on oral metronomic dosing.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

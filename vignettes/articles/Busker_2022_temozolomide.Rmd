@@ -1,0 +1,395 @@
+---
+title: "Temozolomide (Busker 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Temozolomide (Busker 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Busker_2022_temozolomide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Busker_2022_temozolomide"))$description`
+* Article: [Cancer Chemother Pharmacol 2022;89(5):617-627](https://doi.org/10.1007/s00280-022-04424-4) (open access, PMC9054874)
+
+# Population
+
+Eleven children (8 male, 3 female) aged 4-14 years (median 9.5 years) with
+recurrent medulloblastoma (n = 6) or recurrent ependymoma (n = 5) and
+leptomeningeal dissemination, or the risk of it, were studied at the Medical
+University of Vienna (Busker 2022 Table 1). Median (range) weight was 26.65
+(19.4-58) kg, height 128 (101.3-163) cm and Mosteller body surface area (BSA)
+0.98 (0.77-1.62) m^2. Every child had an Ommaya reservoir, prior cranial
+radiotherapy, and concomitant intraventricular chemotherapy. Temozolomide was
+given orally once daily on a continuous metronomic schedule at 24-77
+mg/m^2/day. The analysis used 28 plasma and 64 cerebrospinal-fluid (CSF)
+concentrations measured by HPLC-UV (LLOQ 5 ng/mL in both matrices).
+
+The same information is available programmatically via
+`readModelDb("Busker_2022_temozolomide")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: depot -> central (Ka); central -> CSF (Q); CSF -> transit -> central (KTR on both legs); elimination CL from central | -- | Fig 2; Results 'Population pharmacokinetic analysis' |
+| `lka` (Ka) | 9.64 1/h | Table 2 |
+| `lcl` (CL at BSA 0.98 m^2) | 3.29 L/h | Table 2 |
+| CL covariate model `CL = theta1 * (BSA / 0.98)` | -- | Results text ('TVCL = theta1 * (BSA/0.98)') |
+| `lvc` (Vc) | 10.5 L | Table 2 |
+| `lvcsf` (VCSF) | 0.09 L, fixed | Table 2; Methods (90 mL, 3 mL/kg children / 2 mL/kg adolescents) |
+| `lqcsf` (Q, central -> CSF) | 0.0327 L/h | Table 2 |
+| `lktr` (KTR) | 0.983 1/h | Table 2 |
+| `lfdepot` (F) | 1, fixed | Methods ('A bioavailability of 1 was assumed') |
+| `etalcl` | omega^2 = log(1 + 0.083^2) = 0.0068654 | Table 2, IIV CL 8.3% CV |
+| `propSd`, `addSd` (plasma) | sqrt(0.0911), sqrt(0.0722) mg/L | Table 2 (variances; see below) |
+| `propSd_Ccsf`, `addSd_Ccsf` (CSF) | sqrt(0.126), sqrt(0.0019) mg/L | Table 2 (variances; see below) |
+
+Units: dose in mg, volume in L, so concentrations are in mg/L, which equals
+the paper's ug/mL.
+
+# Load the model
+
+```{r load-model}
+mod <- readModelDb("Busker_2022_temozolomide")
+ui <- rxode2::rxode2(mod)
+# Explicit ODEs are used, not an analytic linear-compartment solution
+stopifnot(is.null(ui$linCmt))
+ui$state
+```
+
+# Steady-state CSF penetration (closed form)
+
+At steady state the CSF mass balance `Q * Cc = KTR * A_csf` makes the
+CSF-to-plasma concentration ratio a constant, independent of dose, CL and
+BSA:
+
+`Ccsf / Cc = Q / (KTR * VCSF)`
+
+This is why the paper states that the AUC ratio "is constant among all
+individuals at steady state" (Results, 'Temozolomide penetration into the
+CSF').
+
+```{r ss-ratio}
+ratio_closed_form <- 0.0327 / (0.983 * 0.09)
+ratio_closed_form
+# Paper: median AUC_CSF / AUC_plasma = 37%; and 5.99 / 16.21 for the
+# printed median AUCs
+5.99 / 16.21
+stopifnot(abs(ratio_closed_form - 0.37) < 0.005)
+```
+
+# Typical-patient simulation
+
+The paper does not print each child's dose, so the typical patient (BSA 0.98
+m^2) is simulated at the lowest (24) and highest (77 mg/m^2) printed daily
+doses, and at 54.4 mg/m^2, the dose at which the typical plasma steady-state
+AUC equals the paper's median of 16.21 mg*h/L (because `AUC_ss(0-24) =
+Dose / CL` exactly for a linear model with F = 1:
+16.21 * 3.29 / 0.98 = 54.4 mg/m^2). Doses are given once daily for 7 days,
+as in the paper's simulations (Methods, 'Model-based simulations').
+
+```{r typical-sim}
+bsa_typ <- 0.98
+dose_levels <- c(24, 54.4, 77)
+grid <- sort(unique(c(seq(0, 168, by = 0.1), 144)))
+
+mk_events <- function(i, dose_m2, bsa) {
+  dose_rows <- data.frame(
+    id = i, time = 0, amt = dose_m2 * bsa, ii = 24, addl = 6,
+    evid = 1L, cmt = "depot", dvid = NA_integer_
+  )
+  obs_rows <- data.frame(
+    id = i, time = grid, amt = 0, ii = 0, addl = 0,
+    evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  out <- dplyr::bind_rows(dose_rows, obs_rows)
+  out$BSA <- bsa
+  out$treatment <- sprintf("%g mg/m^2/day", dose_m2)
+  out
+}
+
+ev_typ <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  mk_events(i, dose_levels[i], bsa_typ)
+}))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_typ,
+  keep = "treatment", returnType = "data.frame"
+)
+```
+
+```{r typical-plot, fig.cap = "Typical-patient (BSA 0.98 m^2) plasma and CSF temozolomide profiles over the 7th day of once-daily dosing."}
+sim_typ |>
+  dplyr::filter(time >= 144) |>
+  dplyr::select(treatment, time, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(time - 144, conc, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(
+    x = "Time after the 7th dose (h)", y = "Temozolomide (ug/mL)",
+    colour = "Daily dose"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state AUC over the 7th dosing interval (144-168 h), the interval the
+paper used, computed with PKNCA for each matrix.
+
+```{r pknca}
+conc_long <- sim_typ |>
+  dplyr::select(id, treatment, time, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "conc") |>
+  dplyr::filter(!is.na(conc))
+
+dose_df <- ev_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, treatment, amt) |>
+  dplyr::slice(rep(seq_len(dplyr::n()), each = 7)) |>
+  dplyr::mutate(time = rep(seq(0, 144, by = 24), times = length(dose_levels))) |>
+  tidyr::crossing(matrix = c("Plasma", "CSF"))
+
+conc_obj <- PKNCA::PKNCAconc(conc_long, conc ~ time | matrix + treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | matrix + treatment + id)
+intervals <- data.frame(
+  start = 144, end = 168,
+  auclast = TRUE, cmax = TRUE, tmax = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+
+nca_tbl |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax")) |>
+  dplyr::select(matrix, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    "Matrix" = matrix, "Daily dose" = treatment,
+    "AUC144-168 (mg*h/L)" = auclast, "Cmax (ug/mL)" = cmax, "Tmax (h)" = tmax
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+```{r pknca-checks}
+auc_of <- function(m, trt) {
+  nca_tbl$PPORRES[nca_tbl$PPTESTCD == "auclast" & nca_tbl$matrix == m &
+    nca_tbl$treatment == trt]
+}
+trt_mid <- "54.4 mg/m^2/day"
+# Linear model with F = 1: AUC_ss over one interval equals Dose / CL
+dose_over_cl <- 54.4 * bsa_typ / 3.29
+stopifnot(
+  abs(auc_of("Plasma", trt_mid) / dose_over_cl - 1) < 0.005,
+  # CSF / plasma AUC ratio equals the closed-form 0.3696
+  abs(auc_of("CSF", trt_mid) / auc_of("Plasma", trt_mid) - ratio_closed_form) < 0.005,
+  # Paper's median CSF AUC 5.99 mg*h/L
+  abs(auc_of("CSF", trt_mid) / 5.99 - 1) < 0.02
+)
+```
+
+## Comparison with the published steady-state AUCs
+
+Busker 2022 (Results, 'Temozolomide penetration into the CSF') reports the
+median (95% prediction interval) steady-state AUC from its simulation of the
+11 patients at their own doses: 16.21 (6.82-22.22) mg*h/L in plasma and 5.99
+(2.52-8.21) mg*h/L in CSF. Below, the medians are set against the 54.4
+mg/m^2/day typical patient and the interval bounds against the lowest and
+highest printed doses. The plasma median is matched by construction (the
+54.4 mg/m^2 dose is back-calculated from it), so the independent checks are
+the CSF median, which tests Q, KTR and VCSF, and the agreement of both bounds
+with the printed dose range, which tests CL. The bounds are percentiles of a
+pooled stochastic simulation and the extreme doses are single patients, so
+only approximate agreement is expected there.
+
+```{r nca-compare}
+reference <- data.frame(
+  matrix = rep(c("Plasma", "CSF"), each = 3),
+  treatment = rep(c("24 mg/m^2/day", "54.4 mg/m^2/day", "77 mg/m^2/day"), 2),
+  auclast = c(6.82, 16.21, 22.22, 2.52, 5.99, 8.21)
+)
+sim_nca <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(matrix, treatment, PPTESTCD, PPORRES)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, reference,
+  by = c("matrix", "treatment"),
+  params = "auclast",
+  units = c(auclast = "mg*h/L")
+)
+knitr::kable(cmp)
+```
+
+The medians agree within 1% and the interval bounds within 5%. Exact
+agreement at the bounds is not expected: they are 2.5th and 97.5th
+percentiles of 500 stochastic replicates of 11 patients, which mix the
+lowest- and highest-dose patients' CL variability with their neighbours'
+doses.
+
+```{r nca-compare-check}
+pct <- as.numeric(gsub("[%*+]", "", cmp[["% diff"]]))
+stopifnot(length(pct) == 6L, !anyNA(pct), all(abs(pct) < 10))
+```
+
+# Residual-error scale
+
+Table 2 prints the four residual-error terms without saying whether they are
+NONMEM SIGMA variances or standard deviations. The two readings differ by a
+factor of 3 to 23 in SD (for example 0.0911 is either a 9.1% or a 30.2%
+proportional error). The packaged model takes them as **variances**. The
+goodness-of-fit plots decide it: Figure 3b and 3d plot observations against
+individual predictions, so their scatter is residual error alone. The points
+furthest from the identity line, read by the maintainers from Figure 3, give
+these standardised residuals under each reading:
+
+```{r resid-scale}
+pts <- data.frame(
+  matrix = c("Plasma", "Plasma", "Plasma", "CSF", "CSF", "CSF", "CSF"),
+  ipred = c(3.31, 1.93, 0.00, 0.66, 0.58, 1.07, 0.48),
+  obs = c(6.00, 0.83, 0.70, 0.14, 0.08, 1.77, 0.85)
+)
+prop_v <- c(Plasma = 0.0911, CSF = 0.126)
+add_v <- c(Plasma = 0.0722, CSF = 0.0019)
+pts <- pts |>
+  dplyr::mutate(
+    sd_variance = sqrt(add_v[matrix] + prop_v[matrix] * ipred^2),
+    sd_sd = sqrt(add_v[matrix]^2 + (prop_v[matrix] * ipred)^2),
+    z_if_variance = (obs - ipred) / sd_variance,
+    z_if_sd = (obs - ipred) / sd_sd
+  )
+pts |>
+  dplyr::select(matrix, ipred, obs, z_if_variance, z_if_sd) |>
+  dplyr::rename(
+    "Matrix" = matrix, "IPRED (ug/mL)" = ipred, "Observed (ug/mL)" = obs,
+    "z, variance reading" = z_if_variance, "z, SD reading" = z_if_sd
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+With 92 observations the largest |z| expected is about 3. The SD reading puts
+every one of these points 5 to 10 SDs from its prediction, which a model the
+authors describe as fitting well cannot produce; the variance reading keeps
+each within 2.6. The points were read by eye, but a reading error of 0.1
+ug/mL does not change the conclusion. To use the SD reading instead, set each
+residual term in `ini()` to the printed value.
+
+```{r resid-scale-check}
+stopifnot(
+  max(abs(pts$z_if_variance)) < 3.5,
+  max(abs(pts$z_if_sd)) > 5
+)
+```
+
+# Visual predictive check
+
+Replicates the layout of Figure 5 of Busker 2022 (plasma, panel a; CSF,
+panel b), plotted against time after the last dose. The paper's 11 patients'
+individual doses and BSA are not published, so this virtual cohort draws the
+daily dose uniformly over the printed 24-77 mg/m^2 range and BSA log-normally
+around the 0.98 m^2 median, redrawing values outside the printed 0.77-1.62
+m^2 range. Simulated observations are taken over the 7th day of dosing and
+include residual error.
+
+```{r vpc-sim}
+rxode2::rxSetSeed(20220330)
+n_sub <- 200
+draw_bsa <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(0.98), 0.2))
+    out <- c(out, x[x >= 0.77 & x <= 1.62])
+  }
+  out[seq_len(n)]
+}
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  BSA = draw_bsa(n_sub),
+  dose_m2 = runif(n_sub, 24, 77)
+)
+obs_t <- 144 + seq(0, 17, by = 0.5)
+ev_vpc <- dplyr::bind_rows(
+  cohort |>
+    dplyr::transmute(
+      id, time = 0, amt = dose_m2 * BSA, ii = 24, addl = 6,
+      evid = 1L, cmt = "depot", dvid = NA_integer_, BSA
+    ),
+  tidyr::crossing(cohort |> dplyr::select(id, BSA), time = obs_t, dvid = 1:2) |>
+    dplyr::mutate(amt = 0, ii = 0, addl = 0, evid = 0L, cmt = NA_character_)
+) |>
+  dplyr::mutate(endpoint = dplyr::case_when(
+    dvid == 1L ~ "Plasma (Fig 5a)",
+    dvid == 2L ~ "CSF (Fig 5b)",
+    TRUE ~ NA_character_
+  )) |>
+  dplyr::select(id, time, amt, ii, addl, evid, cmt, dvid, BSA, endpoint) |>
+  dplyr::arrange(id, time, dplyr::desc(evid), dvid)
+
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, keep = "endpoint", returnType = "data.frame")
+```
+
+```{r vpc-plot, fig.cap = "Replicates Figure 5 of Busker 2022: simulated median (line) and 5th-95th percentiles (band) of temozolomide concentrations with residual error, against time after the last (7th) dose."}
+vpc <- sim_vpc |>
+  dplyr::filter(!is.na(endpoint)) |>
+  dplyr::mutate(
+    tad = time - 144,
+    matrix = factor(endpoint, levels = c("Plasma (Fig 5a)", "CSF (Fig 5b)"))
+  ) |>
+  dplyr::group_by(matrix, tad) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(aes(y = p50)) +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(x = "Time after last dose (h)", y = "Temozolomide (ug/mL)") +
+  theme_bw()
+```
+
+The simulated median falls from about 1.2-1.9 ug/mL in plasma and 0.7-0.8
+ug/mL in CSF at 3-4 h after the dose to about 0.3 and 0.15 ug/mL by 8-9 h.
+The observed medians in Figure 5 are of the same order (plasma about 2.6
+ug/mL near 3 h falling to about 0.3 ug/mL by 9-10 h; CSF about 0.7 ug/mL
+near 4 h falling to about 0.2 ug/mL by 7-9 h). Only shape and order of
+magnitude can be compared, because this cohort's doses, BSA and sampling
+times are not the patients'. The paper notes that its own model slightly
+under-predicts late plasma concentrations. The 5th percentile goes below
+zero at late times because the additive residual error (SD 0.27 ug/mL in
+plasma) is large relative to the concentrations; no LLOQ handling is applied
+here.
+
+# Assumptions and deviations
+
+* **Residual-error scale.** Table 2's residual terms are read as NONMEM SIGMA
+  variances (see 'Residual-error scale' above); the model's SDs are their
+  square roots.
+* **IIV.** The CL IIV is printed as 8.3% CV and converted with
+  `omega^2 = log(1 + CV^2)`.
+* **Transit compartment.** Figure 2 shows one transit compartment between CSF
+  and central with KTR on both legs and no return from CSF directly to
+  central; this is encoded literally. The closed-form steady-state ratio
+  Q / (KTR * VCSF) = 0.3696 reproduces the paper's 37%, confirming that
+  reading.
+* **Dosing.** "Daily" metronomic dosing is simulated as once daily. Individual
+  doses and BSA were not published, so the typical-patient checks use dose
+  levels from the printed range and the VPC draws a virtual cohort.
+* **CSF-volume sensitivity analysis.** The paper refitted the model with VCSF
+  fixed to 50 and 220 mL (AUC ratios 31% and 32%). Those refitted estimates
+  are not printed, so only the 90 mL final model is packaged; changing
+  `lvcsf` alone does not reproduce the sensitivity analysis.
+* **Covariates screened but not retained.** Weight, age and height were
+  significant on CL but highly correlated with BSA, which was kept; they are
+  listed in `covariatesDataExcluded`.
