@@ -5880,6 +5880,8 @@ navbar:
         href: articles/Sood_2026_lu177dotatate.html
       - text: "Lu177hadotatate (Siebinga 2023)"
         href: articles/Siebinga_2023_hadotatate.html
+      - text: "Lu177psma pbpk (FeleParanj 2024)"
+        href: articles/FeleParanj_2024_lu177psma_pbpk.html
       - text: "Lu177psma617 (Siebinga 2023)"
         href: articles/Siebinga_2023_lu177psma617.html
       - text: "Lu177psmaIT (Siebinga 2024)"
@@ -12379,6 +12381,7 @@ articles:
   - articles/FehlingKaschek_2019_trastuzumab_skbr3
   - articles/Feillet_2008_sapropterin
   - articles/Feldmuller_2025_zabedosertib
+  - articles/FeleParanj_2024_lu177psma_pbpk
   - articles/Felmlee_2010_ghb_rat
   - articles/Felton_2014_piperacillin
   - articles/Feng_2006_enoxaparin
