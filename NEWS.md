@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2023 VRC01 with a time-varying tenofovir disoproxil fumarate-emtricitabine PrEP effect on clearance ([doi:10.1038/s41467-023-43399-5](https://doi.org/10.1038/s41467-023-43399-5)) -- HIV-uninfected adults who have sex with men in the AMP trial (registers the covariate `CONMED_TENOFOVIR_DISOPROXIL`).
+- Add Herrgardh 2023 multi-scale insulin-resistance digital twin with diet and topiramate effects, as two calibrations ([doi:10.1186/s13098-023-01223-6](https://doi.org/10.1186/s13098-023-01223-6)) -- healthy young men overfeeding for 4 weeks, and obese adults on a reduced-energy diet with topiramate.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
