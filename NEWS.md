@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sayama 2021 ASP2453 and sotorasib KRAS G12C QSP models ([doi:10.1002/psp4.12661](https://doi.org/10.1002/psp4.12661)) -- NCI-H1373 xenograft mice and a virtual population of patients with KRAS G12C-mutant NSCLC.
+- Add Waxman 2021 enrofloxacin ([doi:10.3390/antibiotics10080957](https://doi.org/10.3390/antibiotics10080957)) -- healthy adult American black vultures (*Coragyps atratus*) given a single intramuscular dose.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
