@@ -1,0 +1,381 @@
+---
+title: "Deoxynivalenol PBK: metabolism, intestinal inflammation and bile-acid kinetics (Wang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Deoxynivalenol PBK: metabolism, intestinal inflammation and bile-acid kinetics (Wang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Wang_2024_deoxynivalenol_pbpk"))$reference`
+* Article: <https://doi.org/10.1021/acs.jafc.3c07137> (PMCID: PMC10786035)
+* Supplements: Section S2 (standalone DON PBK model code), Section S3 (combined
+  DON + GCDCA model code), Table S1 (DON tissue/blood partition coefficients),
+  Table S2 (human physiological parameters), Table S3 (urinary free-DON data).
+
+This paper develops two deterministic whole-body, flow-limited physiologically
+based kinetic (PBK) models for the Fusarium mycotoxin **deoxynivalenol (DON)**,
+an in vitro / in silico "new approach methodology" that uses no laboratory
+animals. The package ships both as separate model files:
+
+* **`Wang_2024_deoxynivalenol_pbpk`** (Section S2) -- the standalone DON PBK
+  model. An oral DON bolus transits a four-segment gastrointestinal lumen
+  (stomach, jejunum, ileum, large intestine), is absorbed into intestinal tissue
+  with segment-specific first-order constants scaled from an in vitro Caco-2
+  permeability, distributes to six flow-limited tissue groups, and is cleared
+  hepatically (human liver microsomes) and renally (glomerular filtration of the
+  unbound fraction). This model is used for the urinary free-DON evaluation
+  (Table 1, Figure 3) and the reverse dosimetry of the in vitro IL-1beta
+  concentration-response curve (Figure 4).
+* **`Wang_2024_deoxynivalenol_gcdca_pbpk`** (Section S3) -- the combined model.
+  The DON sub-model (dosed as three daily meals) is coupled one-way to a
+  bile-acid (glycochenodeoxycholic acid, **GCDCA**) homeostasis sub-model adapted
+  from de Bruijn 2022 (see `deBruijn_2022_bileacid_bosentan_pbpk`): the DON
+  concentration in the ileum lumen reduces the GCDCA ileal reabsorption constant
+  through a four-parameter-logistic fit to a Caco-2 transport-inhibition
+  experiment, so DON raises the GCDCA amount reaching the colon (Figure 5).
+
+Both models are deterministic: the publication reports no inter-individual
+variability and no residual error, and every parameter comes from an in vitro or
+in silico source.
+
+# Population
+
+Not a clinical population fit. Physiological volumes and blood flows are human
+reference values (Brown et al. 1997, Table S2) at a 70 kg reference body weight;
+the gall-bladder fraction is from Van Erpecum et al. 1992. DON tissue/blood
+partition coefficients were predicted in silico with the QIVIVE tool
+(Berezhkovskiy method) from logP = -0.71, fup = 0.862 and blood:plasma ratio
+0.6523 (Table S1). The urinary free-DON evaluation uses human volunteer data
+(Table S3; 1-2.90 ug/kg bw intakes, 60-70 kg). The programmatic metadata is in
+each model's `population` field,
+e.g. `readModelDb("Wang_2024_deoxynivalenol_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin (Section
+S2 / S3 code, Table S1 or Table S2). The principal entries:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Tissue volume fractions (`VLc`,`VRc`,`VSc`,`VFc`,`VBc`,`VIc`) | 0.026 / 0.055 / 0.603 / 0.214 / 0.079 / 0.009 | S2; Table S2 |
+| Cardiac output `QC`, flow fractions | 15*BW^0.74 L/h; 0.046 / 0.473 / 0.248 / 0.052 / 0.181 | S2; Table S2 |
+| DON partition numerators (`PLnum`..`PInum`) / `RDON` | 0.76 / 0.79 / 0.64 / 0.18 / 0.73 over 0.6523 | S2; Table S1 ratios 1.17 / 1.21 / 0.99 / 0.28 / 1.12 |
+| DON `FuDON` | 0.862 | S2 (Simcyp in silico) |
+| GI transit `ksto` / `kin1` / `kin2` | 1.99 / 2.17 / 0.25 /h | S2 (Kimura & Higaki 2002) |
+| DON permeability `PappDONc`; geometry `Dint`,`L1`,`L2`,`L3`,`VLU` | 1.2883 (x10^-4 cm/s); 0.5 / 30 / 30 / 18.7 dm; 0.561 L | S2 (Kararli 1995; Pritchard 2014) |
+| Hepatic clearance `CLintDONc` / `VLM` | 0.008 mL/min/mg / 32 mg/g | S2 (Faeste 2018; Barter 2007) |
+| Renal `GFR` | 1.8 mL/min/kg | S2 (Walton 2004) |
+| GCDCA partition numerators / `RGCDCA` | 0.05 / 0.09 / 0.125 / 0.19 / 0.16 over 0.55 | S3 |
+| BSEP `VmaxBSEPc` / `KmBSEP`; abundance `aBSEP` | 5.848 umol/min/mg / 4.3 uM; 0.839 pmol/1e6 hep | S3 (Kis 2009; Burt 2016) |
+| GCDCA faecal/synthesis `KfFrac`; fasting `CBfs0`; pool `Gdose0` | 0.05 /h; 2.4 uM; 3020 umol | S3 (Garcia-Canaveras 2012; Sips 2018) |
+| DON-GCDCA logistic (`kaBottom`,`kaTop`,`kaLogEC50`,`kaHill`) | -231.5 / 0.9222 / 7.360 / -0.3966 | S3 (Figure 5A fit) |
+
+# Model objects
+
+```{r cohort}
+MW_DON <- 296.3 # g/mol
+# umol of DON for an oral dose of D ug/kg bw at body weight bw (kg)
+don_umol <- function(ug_per_kg, bw = 70) ug_per_kg / 1000 * bw * 1000 / MW_DON
+
+mod_don <- rxode2::rxode2(readModelDb("Wang_2024_deoxynivalenol_pbpk"))
+mod_gcdca <- rxode2::rxode2(readModelDb("Wang_2024_deoxynivalenol_gcdca_pbpk"))
+```
+
+# Urinary free-DON excretion vs human data (Table 1, Figure 3)
+
+The standalone DON model is evaluated against the cumulative 24 h urinary
+free-DON amounts reported for human volunteers. The paper gives both the
+observed amounts and its own PBK prediction for four intake scenarios (Table 1);
+the packaged model reproduces the prediction column exactly. Each scenario is a
+single oral bolus of the summed DON intake at the stated body weight.
+
+```{r table1}
+scen <- data.frame(
+  intake_ug_kg = c(1, 2.90, 2.27, 2.75),
+  bw = c(70, 62.2, 62.2, 60),
+  paper_pred = c(0.042, 0.108, 0.085, 0.099),
+  observed = c(0.042, 0.148, 0.083, 0.078)
+)
+
+pred_urine <- function(ug_kg, bw) {
+  ev <- rxode2::et(amt = don_umol(ug_kg, bw), cmt = "stomach") |>
+    rxode2::et(seq(0, 24, by = 0.05))
+  s <- rxode2::rxSolve(rxode2::ini(mod_don, BW = bw), ev,
+    atol = 1e-10, rtol = 1e-8, returnType = "data.frame"
+  )
+  tail(s$urine, 1)
+}
+scen$predicted <- mapply(pred_urine, scen$intake_ug_kg, scen$bw)
+
+scen |>
+  dplyr::transmute(
+    "DON intake (ug/kg bw)" = intake_ug_kg,
+    "Body weight (kg)" = bw,
+    "Observed urinary free-DON (umol)" = observed,
+    "Paper predicted (umol)" = paper_pred,
+    "Packaged model (umol)" = round(predicted, 4)
+  ) |>
+  knitr::kable(digits = 4, caption = "24 h urinary free-DON (Table 1 of Wang 2024).")
+
+# The packaged model must reproduce the paper's own PBK prediction column
+# (both are the same deterministic model), not the observed column.
+stopifnot(all(abs(scen$predicted - scen$paper_pred) / scen$paper_pred < 0.03))
+```
+
+The model-predicted 24 h urinary free-DON is, on average, 1.00 times the reported
+in vivo value across these scenarios, reproducing the paper's conclusion that the
+model predicts urinary DON excretion well.
+
+# DON plasma disposition and PKNCA (single 1 ug/kg bw dose)
+
+A single 1 ug/kg bw oral DON dose gives the plasma disposition profile used for a
+standard NCA characterisation. The paper validates urinary excretion rather than
+plasma NCA, so this is a characterisation of the packaged model rather than a
+comparison against a published NCA table.
+
+```{r pknca}
+ev_don <- rxode2::et(amt = don_umol(1), cmt = "stomach") |>
+  rxode2::et(seq(0, 24, by = 0.05))
+sim_don <- rxode2::rxSolve(mod_don, ev_don,
+  atol = 1e-10, rtol = 1e-8, returnType = "data.frame"
+)
+
+ggplot(sim_don, aes(time, Cc)) +
+  geom_line(color = "firebrick") +
+  labs(
+    x = "Time (h)", y = "Systemic plasma DON (uM)",
+    title = "DON systemic plasma concentration after 1 ug/kg bw oral",
+    caption = "Standalone Wang 2024 DON PBK model."
+  )
+
+d_don <- data.frame(id = 1L, time = sim_don$time, Cc = sim_don$Cc, treatment = "DON 1 ug/kg") |>
+  dplyr::filter(!is.na(Cc))
+conc_obj <- PKNCA::PKNCAconc(d_don, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = don_umol(1), treatment = "DON 1 ug/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Value" = PPORRES) |>
+  knitr::kable(digits = 5, caption = "PKNCA summary of simulated DON plasma (uM, h, uM*h).")
+```
+
+# Reverse dosimetry of the IL-1beta response (Figure 4)
+
+Reverse dosimetry sets the unbound effective DON concentration in the in vitro
+IL-1beta assay equal to the unbound maximum DON concentration in the venous
+plasma of the intestinal tissue (`Cven_intestine` times `fup`), then reads off the
+corresponding oral dose. Because the model is linear in dose, the intestinal
+venous plasma Cmax rises monotonically with the oral dose, which is what makes the
+in vitro concentration-response curve translatable to an in vivo dose-response
+curve. The IL-1beta curve fit itself (giving ED5 = 246 ug/kg bw/day) is an
+external GraphPad step and is reported from the paper.
+
+```{r figure-4}
+doses_ug <- c(1, 10, 30, 100, 246, 500, 1000)
+cmax_int <- vapply(doses_ug, function(d) {
+  ev <- rxode2::et(amt = don_umol(d), cmt = "stomach") |>
+    rxode2::et(seq(0, 24, by = 0.05))
+  s <- rxode2::rxSolve(mod_don, ev, atol = 1e-10, rtol = 1e-8, returnType = "data.frame")
+  max(s$Cven_intestine)
+}, numeric(1))
+fup <- 0.862
+map_df <- data.frame(dose_ug_kg = doses_ug, cmax_plasma = cmax_int, cmax_unbound = cmax_int * fup)
+
+ggplot(map_df, aes(dose_ug_kg, cmax_unbound)) +
+  geom_line(color = "navy") +
+  geom_point() +
+  scale_x_log10() +
+  labs(
+    x = "Oral DON dose (ug/kg bw)", y = "Unbound intestinal venous plasma Cmax (uM)",
+    title = "Reverse-dosimetry mapping: oral dose to unbound intestinal plasma Cmax",
+    caption = "Dose-to-exposure link underlying Figure 4 of Wang 2024; ED5 = 246 ug/kg bw/day."
+  )
+
+cmax_ed5 <- map_df$cmax_unbound[map_df$dose_ug_kg == 246]
+cat(sprintf(
+  "Reported ED5 for IL-1beta secretion = 246 ug/kg bw/day -> unbound intestinal plasma Cmax %.3f uM (within the 0-5 uM in vitro tested range).\n",
+  cmax_ed5
+))
+# Strictly monotone dose-to-exposure mapping, and the ED5 dose lands within the
+# in vitro tested concentration range (0-5 uM).
+stopifnot(
+  all(diff(map_df$cmax_unbound) > 0),
+  cmax_ed5 > 0 && cmax_ed5 < 5
+)
+```
+
+# GCDCA homeostasis without DON (Figure 5B)
+
+With no DON dose the combined model is healthy GCDCA homeostasis. Subjects fast
+overnight; meals at 08:00, 12:00 and 16:00 contract the gall bladder and produce
+postprandial peaks in systemic plasma GCDCA. The model must be solved on a grid
+fine enough to resolve the ~0.25 h gall-bladder emptying windows.
+
+```{r figure-5b}
+ev_ba <- rxode2::et(seq(8, 32, by = 0.01))
+sim_ba <- rxode2::rxSolve(mod_gcdca, ev_ba,
+  atol = 1e-10, rtol = 1e-10, maxsteps = 1000000L, returnType = "data.frame"
+)
+
+ggplot(data.frame(time = sim_ba$time, Cc = sim_ba$Cc), aes(time, Cc)) +
+  geom_line(color = "firebrick") +
+  geom_vline(xintercept = c(8, 12, 16), linetype = "dotted") +
+  labs(
+    x = "Time (h)", y = "Systemic plasma GCDCA (uM)",
+    title = "Figure 5B - predicted systemic plasma GCDCA without DON",
+    caption = "Replicates the no-DON prediction of Figure 5B of Wang 2024 (reported peak ~4.31 uM)."
+  )
+
+fasting_ba <- min(sim_ba$Cc)
+peak_ba <- max(sim_ba$Cc)
+cat(sprintf("fasting plasma GCDCA = %.3f uM; postprandial peak = %.2f uM (paper 4.31 uM)\n",
+            fasting_ba, peak_ba))
+
+# The fasting level is CBfs = 2.4 uM by construction (exact). The postprandial
+# Cmax reproduces the paper within its own twofold validation band; the residual
+# offset is the Berkeley-Madonna instantaneous gall-bladder pulse vs the rxode2
+# continuous high-rate window (identical to deBruijn_2022; see Assumptions).
+stopifnot(
+  abs(fasting_ba - 2.4) < 0.05,
+  peak_ba > 4.31 / 2 && peak_ba < 4.31 * 2
+)
+```
+
+# GCDCA accumulation in the colon and the effect of DON (Figures 5C, 5D)
+
+Bile acids that escape ileal reabsorption enter the colon lumen. Assuming the
+colon is emptied at 08:00 each day, the GCDCA amount accumulates over the
+following 24 h. DON reduces the ileal reabsorption constant, so more GCDCA
+reaches the colon: the daily DON dose is split over the three meals. The paper
+reports an ED5 of 36 ug/kg bw/day for a 5% increase in the maximum colon GCDCA
+amount.
+
+```{r figure-5cd}
+colon_max <- function(daily_ug) {
+  if (daily_ug == 0) {
+    ev <- rxode2::et(seq(8, 32, by = 0.01))
+  } else {
+    ev <- rxode2::et(amt = don_umol(daily_ug) / 3, cmt = "don_stomach", time = c(8, 12, 16)) |>
+      rxode2::et(seq(8, 32, by = 0.01))
+  }
+  s <- rxode2::rxSolve(mod_gcdca, ev, atol = 1e-9, rtol = 1e-7, maxsteps = 1000000L, returnType = "data.frame")
+  max(s$ba_colon[s$time >= 8 & s$time <= 32])
+}
+
+base_colon <- colon_max(0)
+cat(sprintf("Maximum colon GCDCA amount without DON = %.0f umol (paper ~733 umol).\n", base_colon))
+
+don_grid <- c(0, 12, 36, 84)
+colon_grid <- vapply(don_grid, colon_max, numeric(1))
+pct_inc <- 100 * (colon_grid - base_colon) / base_colon
+
+data.frame(
+  "DON (ug/kg bw/day)" = don_grid,
+  "Max colon GCDCA (umol)" = round(colon_grid, 1),
+  "Increase vs no DON (%)" = round(pct_inc, 1),
+  check.names = FALSE
+) |>
+  knitr::kable(caption = "DON effect on the maximum colon GCDCA amount (Figure 5D).")
+
+ggplot(data.frame(don = don_grid, pct = pct_inc), aes(don, pct)) +
+  geom_line(color = "navy") +
+  geom_point() +
+  labs(
+    x = "DON exposure (ug/kg bw/day)", y = "Increase in max colon GCDCA (%)",
+    title = "Figure 5D - DON raises the colon GCDCA amount",
+    caption = "Reported ED5 = 36 ug/kg bw/day for a 5% increase."
+  )
+
+# The colon GCDCA amount without DON is within the paper's twofold band around
+# 733 umol; DON raises it monotonically; and the reported ED5 (36 ug/kg bw/day)
+# produces an increase in the 3-8% range (paper: 5%).
+ed5_pct <- pct_inc[don_grid == 36]
+stopifnot(
+  base_colon > 733 / 2 && base_colon < 733 * 2,
+  all(diff(colon_grid) > 0),
+  ed5_pct > 3 && ed5_pct < 8
+)
+```
+
+# Mass balance (DON model)
+
+The standalone DON model is a closed system: the single oral dose must be fully
+recovered across the GI lumen, tissues, hepatic metabolism and urine at all times.
+
+```{r massbalance}
+don_states <- c(
+  "stomach", "jejunum_lumen", "ileum_lumen", "colon_lumen", "intestine",
+  "liver", "cleared", "fat", "rapid", "slow", "blood", "urine"
+)
+don_total <- rowSums(sim_don[, don_states])
+don_rel_err <- max(abs(don_total - don_umol(1)) / don_umol(1))
+cat(sprintf("Max relative DON mass-balance error: %.3g%%\n", 100 * don_rel_err))
+stopifnot(don_rel_err < 1e-4)
+```
+
+# Assumptions and deviations
+
+- **Gall-bladder emptying (combined model).** The deposited Berkeley Madonna
+  model empties the entire gall-bladder content instantaneously (a Dirac pulse)
+  at each meal. rxode2 integrates continuous ODEs, so the maintainers reproduce
+  the full emptying with a short high-rate window (~0.25 h, rate 30/h, >99.9%
+  emptied) gated to the three daytime meals via the time-of-day, exactly as in
+  the `deBruijn_2022_bileacid_bosentan_pbpk` model this GCDCA sub-model is adapted
+  from. Downstream users must solve on a grid fine enough to resolve the 0.25 h
+  window.
+- **GCDCA Cmax and colon-amount offset.** The combined model reproduces the
+  fasting plasma GCDCA level exactly (2.4 uM) and the three-peak postprandial
+  pattern, but its postprandial plasma Cmax (~5.7 uM vs the paper's 4.31 uM) and
+  its maximum colon GCDCA amount (~1150 umol vs ~733 umol) run roughly 1.3-1.5x
+  above the paper, the same offset and direction seen in the sanctioned de Bruijn
+  2022 model (6.5 vs 4.4 uM). The offset is the instantaneous-pulse gall-bladder
+  emptying solved by Berkeley Madonna versus the continuous high-rate window
+  solved by rxode2's LSODA; the DON-dependent reabsorption constant is
+  reproduced exactly (0.64/h at zero DON) and the ED5 dose-response is matched
+  (+4.3% at 36 ug/kg bw/day vs the paper's +5%), so nothing was tuned to close
+  the plasma / colon-amount gap. The relative DON effect and the ED5 are robust
+  to the offset because they are ratios against the no-DON baseline.
+- **DON liver arterial term (combined model).** The deposited Section S3 DON
+  liver equation reads `QL*CB`, where `CB` is the GCDCA arterial blood
+  concentration; this is a copy-paste carry-over from the standalone Section S2
+  code (where `CB` was the DON blood concentration). It is inert for the model's
+  GCDCA outputs because the DON liver compartment does not feed back to the ileum
+  lumen that drives the reabsorption inhibition. The packaged combined model uses
+  the physically correct DON arterial term (`CBDON`), matching the standalone DON
+  model.
+- **Reverse dosimetry.** The oral-dose-to-intestinal-plasma-Cmax mapping is from
+  the PBK model; the IL-1beta concentration-response curve fit that yields the
+  ED5 values (IL-1beta 246; IL-8 57; IL-2 70; TNF-alpha 250; IL-6 1070 ug/kg
+  bw/day) is an external GraphPad step and is reported from the paper, not
+  recomputed here.
+- **DON sub-model rapidly perfused volume (combined model).** Section S3 lumps
+  the gall-bladder fraction into the DON rapidly perfused tissue
+  (`VRDON = (VRc + VGc) * BW`); the standalone Section S2 DON model uses
+  `VRc = 0.055`. Both are reproduced as written.
+- **DON metabolites and DOM-1 excluded.** DON-3/15-glucuronide and deepoxy-DON
+  (DOM-1) are not in either model, following the paper (they are less potent and
+  less abundant than free DON).
+- **No IIV / residual error.** Wang 2024 is a deterministic in vitro / in silico
+  PBK model and reports neither; the packaged models have no random effects.
+- **Literature check.** No correction or erratum notice was found for this
+  article as of 2026-12-09.
+```
