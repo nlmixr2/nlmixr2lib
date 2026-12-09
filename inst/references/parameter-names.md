@@ -5085,6 +5085,46 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Jakobsson_2026_velsecorat.R`.
 - **Notes:** Ratified by the maintainers 2026-11-20 (PMC13245144). `active` is the indicator derived in `model()` from the dose covariate, not an input column.
 
+### logit_tr_awake_deep, logit_tr_awake_moderate, logit_tr_awake_light, logit_tr_awake_rescue, logit_tr_light_deep, logit_tr_light_moderate, logit_tr_light_awake, logit_tr_light_rescue, logit_tr_moderate_deep, logit_tr_moderate_light, logit_tr_moderate_awake, logit_tr_deep_moderate, logit_tr_deep_light, logit_tr_deep_awake (**canonical multinomial-logit intercepts of a discrete-time Markov model of sedation states**)
+- **Type:** paper-named-param
+- **Role:** Log relative probability, without drug, of moving from the first-named sedation state to the second at one scoring versus staying in the first. The states are `awake` (not sedated), `light`, `moderate`, `deep` and the absorbing `rescue`; within a row `p_tr_<from>_<from> = 1 / (1 + sum exp(g))` and `p_tr_<from>_<to> = exp(g) * p_tr_<from>_<from>`, where `g` is the intercept plus drug, covariate and random-effect terms.
+- **Source aliases:**
+  - `G41`, `G42`, `G43`, `G46`, `G31`, `G32`, `G34`, `G36`, `G21`, `G23`, `G24`, `G12`, `G13`, `G14` (first digit previous RCMOAA state, second current; 4 = awake, 3 = light, 2 = moderate, 1 = deep, 6 = rescue) -- Zhou 2021 (Clin Transl Sci 14:1554) Table 1 and Figure S1.
+- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
+- **Notes:** Ratified by the maintainers 2026-12-07. States are spelled out rather than numbered so the name reads without the scale's coding. A model with other states extends the family with its own state words. The derived per-scoring probabilities are output as `p_tr_<from>_<to>` (staying: `p_tr_<s>_<s>`).
+
+### p_tr_moderate_rescue, p_tr_deep_rescue (**canonical fixed per-scoring rescue probabilities outside the multinomial logit**)
+- **Type:** paper-named-param
+- **Role:** Probability of moving to the absorbing rescue state from moderate or deep sedation at one scoring, held fixed at the observed frequency and added outside the softmax of that row.
+- **Source aliases:**
+  - `P26 = 9/7823`, `P16 = 1/2438` -- Zhou 2021 Figure S1 ('fixed probability based on the observations').
+- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
+- **Notes:** Ratified by the maintainers 2026-12-07. Because they sit outside the softmax, the source rows sum to 1 plus this probability; the founding model normalises the row for its ordinal endpoint.
+
+### emax_trdown, emax_trup (**canonical Emax drug terms shared by all downward or all upward Markov transitions**)
+- **Type:** paper-named-param
+- **Role:** Maximum drug effect on the transition logits, entering as `emax * U / (1 + U)` with `U` the (interaction-adjusted) normalised effect-site concentration: added to every downward (deeper-sedation) logit (`emax_trdown`) and subtracted from every upward (recovery) logit (`emax_trup`). Unitless, on the logit scale.
+- **Source aliases:**
+  - `EMAX1` (THETA(2), 'Emax for remimazolam, downward transitions'), `EMAX2` (THETA(21), 'upward transitions') -- Zhou 2021 Table 1 and Figure S1.
+- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
+- **Notes:** Ratified by the maintainers 2026-12-07.
+
+### etalogit_trdown, etalogit_trup (**canonical random effects shared by the downward or upward Markov transition logits**)
+- **Type:** paper-named-param
+- **Role:** Subject-level additive random effect on the logit scale, one shared by the downward transition logits and one by the upward ones. Declared in the model's `paper_specific_etas` because no single fixed effect pairs with it.
+- **Source aliases:**
+  - `ETA(3)` (downward: G43, G32, G21), `ETA(4)` (upward: G34, G23, G24, G12) -- Zhou 2021 Figure S1 and Table 1 ('IIV on downward transitions', '+/-0.453').
+- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
+- **Notes:** Ratified by the maintainers 2026-12-07.
+
+### e_age_logit_trup, e_placebo_logit_trrescue (**canonical covariate shifts on the upward or rescue Markov transition logits**)
+- **Type:** paper-named-param
+- **Role:** `e_age_logit_trup` is the slope of a scaled age term added to every upward transition logit (`e_age_logit_trup * (AGE - 54) / 54` in the founding model); `e_placebo_logit_trrescue` is an additive shift on the rescue logits for placebo subjects (`* PLACEBO`).
+- **Source aliases:**
+  - `SLOPE` (THETA(23), 'Slope of age effect on upward transitions'), THETA(22) ('Placebo dropout') -- Zhou 2021 Table 1 and Figure S1.
+- **Example models:** `Zhou_2021_remimazolam_moaas.R`.
+- **Notes:** Ratified by the maintainers 2026-12-07.
+
 ### ratio_cord_central (**canonical bare umbilical-cord : central (maternal plasma) concentration ratio**)
 - **Type:** paper-named-param
 - **Role:** Unitless fetal-to-maternal concentration ratio that derives the umbilical-cord venous concentration algebraically from the maternal central compartment when the fetus has no ODE state of its own: `Ccord <- ratio_cord_central * Cc`.
