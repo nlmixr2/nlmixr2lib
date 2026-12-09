@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Koomen 2020 dapagliflozin exposure-response models for serum creatinine, fasting plasma glucose, haematocrit, systolic blood pressure, UACR, uric acid, and genital and urinary tract infections ([doi:10.1111/bcp.14318](https://doi.org/10.1111/bcp.14318)) -- adults with type 2 diabetes in 13 pooled phase II/III trials.
+- Add Abbas Suleiman 2020 elagolix exposure-BMD model ([doi:10.1002/psp4.12560](https://doi.org/10.1002/psp4.12560)) -- premenopausal women with endometriosis-associated pain (registers the covariates `C_TELOPEPTIDE_TYPE1_COLLAGEN_BL` and `ASSAY_DXA_LUNAR`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

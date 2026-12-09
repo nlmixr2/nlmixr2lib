@@ -1599,7 +1599,7 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 - **Type:** compartment
 - **Role:** Lumbar-spine (L2-L4) bone mineral density ODE state, reported in g/cm^2. Used by mechanistic bone-remodelling models that treat the lumbar-spine DXA region as an ODE compartment distinct from the femoral-neck / total-hip region (Berkhout 2015 indirect-response BMD equation, driven by relative osteoblast (`osteoblast`) production coefficient D_AOB and relative osteoclast (`osteoclast`) degradation coefficient D_AOC). The state's initial condition is a BMI-corrected baseline `BMD_LS_0 * (1 + BMI_frac_LS * (BMI - BMI_ref))` with exponential IIV.
 - **Source aliases:** `LS-BMD`, `LSBMD`, `B_LSBMD` (Berkhout 2015 NONMEM compartment name).
-- **Example models:** `Berkhout_2015_osteoporosis_placebo_qsp.R`.
+- **Example models:** `Berkhout_2015_osteoporosis_placebo_qsp.R`., `AbbasSuleiman_2020_elagolix.R` (indirect-response state started at the individual baseline BMD; the paper writes the same equation for the relative BMD R = BMD_LS / baseline)
 - **Notes:** Capitalisation matches the parent `BMD` canonical. Founding example Berkhout 2015 (doi:10.1002/psp4.12006). Distinct from the general `BMD` canonical (algebraic in Plan 2012; ODE state here) by anatomical region.
 
 ### BMD_TH (**canonical total-hip bone mineral density**)
