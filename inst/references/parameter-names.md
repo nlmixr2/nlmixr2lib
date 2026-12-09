@@ -5678,6 +5678,20 @@ Vocabulary for permeability-limited whole-body PBPK models, in which each tissue
 - **Example models:** `Vasalou_2023_dendriticNanoparticle_human.R` and its rat / dog / mouse siblings (`fvasc_liver`, `fvasc_spleen`), `HernandezLozano_2019_erlotinib_3c_aif.R`, `HernandezLozano_2019_erlotinib_3c_dif.R`, `HernandezLozano_2019_erlotinib_4c_aif.R`, `HernandezLozano_2019_erlotinib_4c_dif.R` (`fvasc_liver` = 0.25, the blood fraction of the liver PET region of interest).
 - **Notes:** Distinct from `frb_<organ>`, which is the blood REMAINING in an organ after exsanguination (a tissue-harvest correction), and from `fv_<organ>`, which is an organ volume as a fraction of BODY weight.
 
+### fblood_<organ> (**canonical organ share of the whole-body blood**)
+- **Type:** paper-named-param
+- **Role:** Fraction of the whole-body blood (and therefore of the blood-pool AMOUNT) that lies inside the named organ or its imaging region, so a measured organ activity or amount is `A_<organ> = <organ tissue states> + fblood_<organ> * central` when `central` is the whole blood pool. Reference values are regional blood volumes as a share of total blood volume (ICRP 89 Table 7.7.2).
+- **Source aliases:** `f_s` and `Blood Fraction [%]` -- Neira 2021 Eq. 2 and Table 3 (printed in percent; carried as a fraction).
+- **Example models:** `Neira_2021_i131iopofosine.R` (`fblood_heart`, `fblood_kidney`, `fblood_lung`, `fblood_liver`, `fblood_bonemarrow`, `fblood_spleen`).
+- **Notes:** Not `fvasc_<organ>`. `fvasc_<organ>` is blood volume per ORGAN volume and multiplies a blood CONCENTRATION; `fblood_<organ>` is blood volume per TOTAL BLOOD volume and multiplies a blood AMOUNT. The two are related by `fblood_<organ> = fvasc_<organ> * V_<organ> / V_blood`. Also distinct from `frb_<organ>` (residual blood after exsanguination) and `fq_<organ>` (share of cardiac output).
+
+### lambda_phy (**canonical radionuclide physical decay rate constant**)
+- **Type:** paper-named-param
+- **Role:** Physical decay rate constant of the radionuclide label (1/time), `ln(2) / T1/2,phys`. Normally `fixed()`. Subtracted as `lambda_phy * <state>` from every labelled state, so the model's amounts and concentrations are physical activities that are NOT decay-corrected; a model that works in decay-corrected units omits it.
+- **Source aliases:** `lambda`, `lambda_phy`, `lambda_p`
+- **Example models:** `Neira_2021_i131iopofosine.R` (131I, fixed from the ICRP 107 half-life because the paper does not print it), `Kletting_2016_lu177psmaIT_pbpk.R`, `Golzaryan_2025_lu177psmaIT_pbpk.R` (177Lu), `Budiansah_2025_dotatate_pbpk.R` (111In).
+- **Notes:** `Kletting_2015_antiCD66_pbpk_model1.R` and `Kletting_2015_antiCD66_pbpk_model2.R` carry the same quantity as `lambdaPhy`, and `Zaid_2021_pb212dotamtate_mouse_pbpk.R` carries one decay constant per nuclide of a decay chain (`lam_pb`, `lam_bia`, `lam_bib`, `lam_tl`).
+
 ### frb_<organ> (**canonical residual blood volume fraction**)
 - **Type:** paper-named-param
 - **Role:** Volume of blood remaining in the named organ after bleeding, as a fraction of that organ's volume. Split by haematocrit into the `<organ>_bc` and `<organ>_plasma` subcompartment volumes. Conventionally sourced from rat tissue-residual-blood measurements.

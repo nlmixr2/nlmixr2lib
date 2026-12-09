@@ -5090,6 +5090,8 @@ navbar:
         href: articles/Sabo_2026_hydroxyurea.html
       - text: "Hyperoside rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
+      - text: "I131iopofosine (Neira 2021)"
+        href: articles/Neira_2021_i131iopofosine.html
       - text: "ISIS325568 posttreatment (Masroor 2019)"
         href: articles/Masroor_2019_glucagon_challenge.html
       - text: "ISIS325568 pretreatment (Masroor 2019)"
@@ -14589,6 +14591,7 @@ articles:
   - articles/Nayak_2026_marstacimab
   - articles/Ndzamba_2025_ethambutol
   - articles/Neant_2023_covid19_news2
+  - articles/Neira_2021_i131iopofosine
   - articles/Nel_2026_ceftriaxone
   - articles/Nemitz_2026_dapagliflozin_pbpk
   - articles/Nemoto_2017_ethanol
