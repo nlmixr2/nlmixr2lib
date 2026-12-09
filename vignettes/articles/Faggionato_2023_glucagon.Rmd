@@ -1,0 +1,335 @@
+---
+title: "Glucagon (Faggionato 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glucagon (Faggionato 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Faggionato_2023_glucagon"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Faggionato_2023_glucagon"))$description`
+* Article: <https://doi.org/10.1109/TBME.2023.3262974> (author manuscript in
+  PubMed Central, PMC10509356)
+
+The model describes the kinetics of exogenous glucagon infused intravenously
+while endogenous glucagon secretion is suppressed by somatostatin. The
+authors built it so that glucagon secretion can later be reconstructed by
+deconvolution of plasma glucagon, as is done for insulin with C-peptide
+kinetics. An earlier version of the same analysis, without covariates, was
+presented at PAGE 30 (2022, abstract 10163).
+
+# Population
+
+Faggionato 2023 analysed glucagon profiles from 53 healthy, non-diabetic
+adults studied at the Mayo Clinic (Database section and Table I): 36 women
+and 17 men, age 54.5 +/- 12.5 years, total body mass (TBM) 81.3 +/- 15.3 kg,
+lean body mass (LBM) 47.1 +/- 10.4 kg, height 170 +/- 9.8 cm, BMI
+28.2 +/- 3.9 kg/m^2 and body surface area (BSA) 1.92 +/- 0.22 m^2. The data
+are those of Laurenti 2020 (Am J Physiol Endocrinol Metab 320:E71-E77),
+which analysed 51 of the 53 subjects by individual fitting.
+
+Each subject received somatostatin (60 ng/kg/min) and a variable insulin
+infusion from t = 0 to 300 min, and a constant glucagon infusion from
+t = 120 min to the end of the study. Plasma glucagon was sampled at 120, 122,
+124, 126, 128, 130, 135, 140, 145, 150, 160, 170, 180, 210, 240, 270 and
+300 min and measured by two-site ELISA (LLoD 1.7 pmol/L). Only data from
+t >= 120 min were used, with values below the LLoD handled as censored
+observations in Monolix.
+
+```{r population}
+str(readModelDb("Faggionato_2023_glucagon")()$population, give.attr = FALSE)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment structure, infusion into central, `y = Q1/V1` | -- | Eq. (2), Fig. 2 panel B |
+| `CL = V1 k01`, `BCL = V1 k21 = V2 k12` | -- | Eq. (3)-(4) |
+| Delayed input `ir(t - t0)` | -- | Eq. (2); Structural model section |
+| Covariate model (TBM on V1; BSA^(3/4) on CL, BCL; BSA on V2) | -- | Eq. (10) |
+| Reference sizes 81.3 kg and 1.92 m^2 (population means) | -- | Eq. (7) definition; Table I |
+| `lcl` | log(1.25 L/min) | Table III |
+| `lvc` | log(5.46 L) | Table III |
+| `lq` (BCL) | log(0.42 L/min) | Table III |
+| `lvp` | log(5.51 L) | Table III |
+| `ltlag` (t0) | log(10.55 min) | Table III |
+| `e_bsa_cl_q` | 0.75 (fixed) | Eq. (9)-(10) |
+| `e_wt_vc`, `e_bsa_vp` | 1 (fixed) | Eq. (8), (10) |
+| `etalcl`, `etalvc` | 0.19^2, 0.38^2, cov 0.75 x 0.19 x 0.38 | Table III, Eq. (11) |
+| `etalq` | 0.49^2 | Table III |
+| `etalvp` | 2.46^2 | Table III |
+| `etaltlag` | 0.48^2 | Table III |
+| `addSd`, `propSd` | 0.07 pmol/L, 0.049 (fixed) | Error model section |
+
+# Glucagon infusion rate
+
+The article and the PAGE 2022 poster both print the glucagon infusion as
+"65 ng/kg/min". The protocol paper for the same data (Laurenti 2020) gives
+**0.65 ng/kg/min**, and only that rate is consistent with the plasma
+concentrations: with CL = 1.25 L/min, 65 ng/kg/min would give a steady state
+above 1000 pmol/L, far beyond the 130 pmol/L upper limit of the assay, while
+the observed plateau is around 10 pmol/L. The simulations below therefore use
+0.65 ng/kg/min.
+
+The article states that "glucagon infusion was normalized to the LBM of the
+subject", whereas Laurenti 2020 writes the rate per kg without naming the
+body-size basis. The simulations follow the article and scale the rate by
+LBM; a TBM-based rate is shown alongside for the typical subject. Glucagon
+amounts are converted with a molar mass of 3482.75 g/mol (1 ng = 0.2871 pmol).
+
+```{r rate}
+mw_glucagon <- 3482.75 # g/mol
+rate_pmol_min <- function(kg) 0.65 * kg / mw_glucagon * 1000 # 0.65 ng/kg/min -> pmol/min
+
+mod <- readModelDb("Faggionato_2023_glucagon")
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Typical-subject profile and closed-form check
+
+The typical subject has TBM 81.3 kg and BSA 1.92 m^2, so every covariate
+ratio is 1. The infusion is switched on at t = 120 min and enters the plasma
+t0 = 10.55 min later.
+
+```{r typical}
+obs_times <- sort(unique(c(seq(120, 300, by = 1), 130.55, 300)))
+make_events <- function(rate, id = 1L) {
+  bind_rows(
+    tibble(id = id, time = 120, evid = 1L, amt = rate * 180, rate = rate, cmt = "central"),
+    tibble(id = id, time = obs_times, evid = 0L, amt = 0, rate = 0, cmt = "central")
+  ) |>
+    mutate(WT = 81.3, BSA = 1.92)
+}
+rate_lbm <- rate_pmol_min(47.1)
+rate_tbm <- rate_pmol_min(81.3)
+
+typ <- bind_rows(
+  rxode2::rxSolve(mod_typ, make_events(rate_lbm), addlKeepsCov = FALSE,
+                  returnType = "data.frame") |> mutate(basis = "0.65 ng/kg LBM/min (47.1 kg)"),
+  rxode2::rxSolve(mod_typ, make_events(rate_tbm), addlKeepsCov = FALSE,
+                  returnType = "data.frame") |> mutate(basis = "0.65 ng/kg TBM/min (81.3 kg)")
+)
+stopifnot(all(c("central", "peripheral1") %in% names(typ)))
+
+ggplot(typ, aes(time, Cc, colour = basis)) +
+  geom_line() +
+  geom_hline(yintercept = 1.7, linetype = "dashed") +
+  labs(x = "Time (min)", y = "Plasma glucagon (pmol/L)", colour = "Infusion rate",
+       caption = "Typical subject; dashed line is the assay LLoD (1.7 pmol/L).") +
+  theme(legend.position = "bottom")
+```
+
+During a constant infusion R that starts at time `ts = 120 + t0`, the central
+concentration of a two-compartment model is
+
+`C(t) = R / V1 * sum_i A_i / lambda_i * (1 - exp(-lambda_i (t - ts)))`,
+
+with `lambda_1,2` the roots of `lambda^2 - (k10 + k12 + k21) lambda + k10 k21`
+and `A_1 = (k21 - lambda_1) / (lambda_2 - lambda_1)`,
+`A_2 = (lambda_2 - k21) / (lambda_2 - lambda_1)`. Both sides use the same
+typical parameters, so the difference is pure solver error.
+
+```{r closed-form}
+cl <- 1.25; v1 <- 5.46; bcl <- 0.42; v2 <- 5.51; t0 <- 10.55
+k10 <- cl / v1; k12 <- bcl / v1; k21 <- bcl / v2
+s <- k10 + k12 + k21; p <- k10 * k21
+lam <- c((s + sqrt(s^2 - 4 * p)) / 2, (s - sqrt(s^2 - 4 * p)) / 2)
+A <- c((k21 - lam[1]) / (lam[2] - lam[1]), (lam[2] - k21) / (lam[2] - lam[1]))
+closed_form <- function(t, rate) {
+  tt <- pmax(t - (120 + t0), 0)
+  rate / v1 * (A[1] / lam[1] * (1 - exp(-lam[1] * tt)) + A[2] / lam[2] * (1 - exp(-lam[2] * tt)))
+}
+chk <- typ |>
+  filter(basis == first(basis)) |>
+  mutate(cf = closed_form(time, rate_lbm))
+max_abs_err <- max(abs(chk$Cc - chk$cf))
+c(half_life_alpha_min = log(2) / lam[1], half_life_beta_min = log(2) / lam[2],
+  max_abs_err_pmol_L = max_abs_err)
+stopifnot(max_abs_err < 1e-3 * rate_lbm / cl)
+
+# At 300 min the profile has reached the steady state R / CL.
+css <- chk$Cc[chk$time == 300]
+stopifnot(abs(css / (rate_lbm / cl) - 1) < 0.01)
+```
+
+The typical plateau is `r signif(rate_lbm / cl, 3)` pmol/L for the LBM-based
+rate and `r signif(rate_tbm / cl, 3)` pmol/L for the TBM-based rate. The
+observed median plateau in the PAGE 2022 poster (Figs. 1 and 3) is close to
+10 pmol/L, between the two.
+
+# Virtual cohort and prediction interval
+
+Covariates for 200 virtual subjects are drawn to approximate Table I: 68%
+women, TBM normal with mean 81.3 kg and SD 15.3 kg, height normal with mean
+170 cm and SD 9.8 cm, both truncated to plausible adult values by redrawing.
+BSA is computed with the Mosteller formula and LBM with the Janmahasatian
+2005 fat-free-mass formula; the paper names neither formula.
+
+```{r cohort}
+rxode2::rxSetSeed(20230329)
+set.seed(20230329)
+n_sub <- 200
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+cohort <- tibble(
+  id = seq_len(n_sub),
+  SEXF = rbinom(n_sub, 1, 36 / 53),
+  WT = draw_trunc(n_sub, 81.3, 15.3, 45, 130),
+  HT = draw_trunc(n_sub, 170, 9.8, 145, 200)
+) |>
+  mutate(
+    BSA = sqrt(HT * WT / 3600),
+    BMI = WT / (HT / 100)^2,
+    LBM = ifelse(SEXF == 1, 9270 * WT / (8780 + 244 * BMI), 9270 * WT / (6680 + 216 * BMI)),
+    rate = rate_pmol_min(LBM)
+  )
+cohort |>
+  summarise(across(c(WT, HT, BMI, BSA, LBM), ~ sprintf("%.1f +/- %.1f", mean(.x), sd(.x)))) |>
+  knitr::kable(caption = "Virtual-cohort covariates (mean +/- SD); compare with Table I.")
+```
+
+```{r vpc}
+sample_times <- c(120, 122, 124, 126, 128, 130, 135, 140, 145, 150, 160, 170, 180,
+                  210, 240, 270, 300)
+vpc_events <- bind_rows(
+  cohort |> transmute(id, time = 120, evid = 1L, amt = rate * 180, rate, cmt = "central"),
+  cohort |> select(id) |> tidyr::crossing(time = sample_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+) |>
+  left_join(cohort |> select(id, WT, BSA), by = "id") |>
+  arrange(id, time, desc(evid))
+
+vpc_sim <- rxode2::rxSolve(mod, vpc_events, addlKeepsCov = FALSE, returnType = "data.frame")
+
+vpc_sum <- vpc_sim |>
+  group_by(time) |>
+  summarise(Q10 = quantile(sim, 0.1), Q50 = median(sim), Q90 = quantile(sim, 0.9),
+            .groups = "drop")
+
+ggplot(vpc_sum, aes(time)) +
+  geom_line(aes(y = Q50), colour = "red") +
+  geom_line(aes(y = Q10), colour = "blue") +
+  geom_line(aes(y = Q90), colour = "blue") +
+  geom_hline(yintercept = 1.7, linetype = "dashed") +
+  labs(x = "Time (min)", y = "Plasma glucagon (pmol/L)",
+       caption = paste("Simulated 10th, 50th and 90th percentiles (n = 200, LBM-based rate);",
+                       "compare with Fig. 4 of Faggionato 2023. Dashed line: LLoD."))
+```
+
+Fig. 4 of the article is a prediction-corrected VPC, so its y-axis is
+normalised to the typical prediction and is not directly comparable in
+absolute units; the plot above shows the same percentiles in absolute
+concentration.
+
+```{r vpc-check}
+# The median at 300 min sits near the typical plateau R/CL (the eta on CL is
+# small, omega = 0.19); the very wide V2 distribution (omega = 2.46) slows the
+# approach to plateau in part of the cohort, so the check is on the centre.
+typ_plateau <- median(cohort$rate) / cl
+med300 <- vpc_sum$Q50[vpc_sum$time == 300]
+c(median_at_300 = med300, typical_plateau = typ_plateau)
+stopifnot(abs(med300 / typ_plateau - 1) < 0.25)
+```
+
+# NCA of the infusion
+
+The paper reports no NCA. As a structural check, PKNCA is run on the
+typical-subject profile with the infusion stopped at 300 min and sampling
+extended to 600 min: `AUC0-inf x CL` must return the infused amount, and the
+terminal half-life must match `log(2) / lambda_2`.
+
+```{r nca}
+nca_events <- bind_rows(
+  tibble(id = 1L, time = 120, evid = 1L, amt = rate_lbm * 180, rate = rate_lbm,
+         cmt = "central"),
+  tibble(id = 1L, time = c(0, seq(120, 600, by = 2)), evid = 0L, amt = 0, rate = 0,
+         cmt = "central")
+) |>
+  mutate(WT = 81.3, BSA = 1.92, treatment = "0.65 ng/kg LBM/min, 180 min")
+nca_sim <- rxode2::rxSolve(mod_typ, nca_events, addlKeepsCov = FALSE,
+                           keep = "treatment", returnType = "data.frame") |>
+  mutate(id = 1L) # a single-subject solve returns no id column
+
+conc <- nca_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose <- nca_events |>
+  filter(evid == 1) |>
+  transmute(id, time, amt, duration = amt / rate, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id, duration = "duration")
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE,
+                        cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  select(PPTESTCD, PPORRES) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life"))
+knitr::kable(nca_tab, digits = 3)
+
+auc <- nca_tab$PPORRES[nca_tab$PPTESTCD == "aucinf.obs"]
+thalf <- nca_tab$PPORRES[nca_tab$PPTESTCD == "half.life"]
+c(cl_x_auc = cl * auc, infused_pmol = rate_lbm * 180,
+  thalf_nca = thalf, thalf_beta = log(2) / lam[2])
+stopifnot(
+  abs(cl * auc / (rate_lbm * 180) - 1) < 0.02,
+  abs(thalf / (log(2) / lam[2]) - 1) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+* **Infusion rate.** The article and the PAGE 2022 poster print the glucagon
+  infusion as 65 ng/kg/min; the protocol paper for the same data (Laurenti
+  2020) gives 0.65 ng/kg/min, which is the only rate consistent with the
+  measured concentrations. The model itself is in pmol and pmol/L and does not
+  depend on this choice; only the simulated dosing does.
+* **Body-size basis of the rate.** The article says the infusion was
+  normalised to LBM; the simulations follow it. A TBM-based rate would raise
+  every concentration by the ratio TBM/LBM (about 1.7 for the typical
+  subject). The observed plateau (about 10 pmol/L in the PAGE 2022 poster)
+  lies between the LBM-based (`r signif(rate_lbm / cl, 3)` pmol/L) and
+  TBM-based (`r signif(rate_tbm / cl, 3)` pmol/L) typical values, so the
+  figures do not settle the question.
+* **Covariate reference values.** Eq. (10) normalises TBM and BSA by
+  `TBM-bar` and `BSA-bar`, which eq. (7) defines as the population mean; eq.
+  (6), describing estimated covariate effects in general, refers to the
+  median. Medians are not reported, so the Table I means (81.3 kg and
+  1.92 m^2) are used.
+* **Allometric exponents.** The exponents (3/4 for CL and BCL, 1 for V1 and V2)
+  are the fixed allometric values of eq. (8)-(10); the paper states that
+  allometric scaling adds no estimated parameters.
+* **Residual error.** The paper describes the residual SD as `a + b * y`; the
+  PAGE 2022 poster writes the same model as `y = y_hat + (a + b y_hat) eps`.
+  It is encoded as the nlmixr2 `combined1` form on the model prediction, with
+  `a` and `b` fixed to the laboratory quality-control values.
+* **Delay.** `t0` delays the whole infusion (`ir(t - t0)`), implemented as
+  `alag(central)`; it carries its own between-subject variability and no
+  covariates or correlations, as in eq. (10)-(11).
+* **Endogenous glucagon.** The model has no endogenous secretion term: it was
+  fitted only to data from t >= 120 min, when somatostatin had suppressed
+  endogenous glucagon. It describes exogenous glucagon under that condition.
+* **Censoring.** Data below the LLoD (1.7 pmol/L) were treated as censored in
+  the Monolix fit; the simulations here return uncensored concentrations.
+* **Sex count.** Table I prints "36 / 37 females / males"; the Database
+  section states 36 women and 17 men (53 in total), which is used here.
+* **Virtual cohort.** Height and weight are drawn independently, and BSA and
+  LBM come from the Mosteller and Janmahasatian formulas; the paper does not
+  say how BSA was computed, and its LBM was measured by DXA.

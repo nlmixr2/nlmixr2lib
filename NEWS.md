@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tang 2023 GDC-2394 ex vivo IL-1beta and IL-18 inhibition ([doi:10.1111/cts.13576](https://doi.org/10.1111/cts.13576)) -- healthy adult volunteers.
+- Add Faggionato 2023 glucagon ([doi:10.1109/TBME.2023.3262974](https://doi.org/10.1109/TBME.2023.3262974)) -- healthy adults under a somatostatin pancreatic clamp.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
