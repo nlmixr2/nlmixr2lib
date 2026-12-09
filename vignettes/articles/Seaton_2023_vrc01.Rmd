@@ -36,8 +36,8 @@ model, so it is described below but not packaged.
 
 # Population
 
-The AMP trials (HVTN 704/HPTN 085, NCT02568215, and HVTN 703/HPTN 081,
-NCT02716675) randomised 4623 HIV-1-uninfected adults 1:1:1 to VRC01 30 mg/kg,
+The AMP trials (HVTN 704/HPTN 085, NCT02716675, and HVTN 703/HPTN 081,
+NCT02568215) randomised 4623 HIV-1-uninfected adults 1:1:1 to VRC01 30 mg/kg,
 VRC01 10 mg/kg or placebo, given as ten IV infusions every 8 weeks over 72
 weeks. HVTN 704/HPTN 085 enrolled men and transgender persons in South
 America, the USA and Switzerland; HVTN 703/HPTN 081 enrolled women in
