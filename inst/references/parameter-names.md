@@ -177,8 +177,7 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
-| absorption shape | `splitpeak` | entry below (`ABS_SPLITPEAK` = 1) |
-| CAH subtype | `salt_wasting` | entry below (`DIS_CAH_SALT_WASTING` = 1) |
+| feeding state | `fasted`, `fed` | entry below (`FED` = 0 / 1) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -189,10 +188,10 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
-immunoassay or chromatographic method) joins the assay entry. A new
-**stratifier** -- age band, centre, formulation, sampling site (venous vs
-capillary), feeding state -- is a new family and needs a maintainers' ruling
+2026-12-02; the feeding-state stratifier 2026-12-07. A level that names a
+further assay of the same kind (another immunoassay or chromatographic method)
+joins the assay entry. A new **stratifier** -- age band, centre, formulation,
+sampling site (venous vs capillary) -- is a new family and needs a maintainers' ruling
 before use; `checkModelConventions()` will not read a level it does not know.
 `plasma` cannot be a level: it is already a registered output suffix
 (`Cc_plasma`), so a plasma-vs-blood split names its outputs instead.
@@ -257,19 +256,12 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### splitpeak (**absorption-shape stratum level**)
-- **Type:** stratum-level (absorption shape)
-- **Role:** Subgroup of an absorption parameter estimated separately in subjects whose observed profile has the split-peak shape (`ABS_SPLITPEAK` = 1).
-- **Source aliases:** `KA S`, `KTR S` (Jaber 2021 control-stream THETA labels).
-- **Example models:** `Jaber_2021_hydrocortisone.R` (`lka_splitpeak` = log(7.6) 1/h beside the first-order-shape `lka` = log(3.3); `lktr_splitpeak` = log(5.2) 1/h beside the Erlang-shape `lktr` = log(8.2)).
-- **Notes:** The maintainers ratified the authors' parameterisation for the founding model, in which the reference shape keeps the bare name, rather than the symmetric form used by the other stratifiers: the bare `lka` belongs to the first-order shape and the bare `lktr` to the Erlang shape, so no single level names the complement.
-
-### salt_wasting (**CAH-subtype stratum level**)
-- **Type:** stratum-level (CAH subtype)
-- **Role:** Subgroup of a parameter estimated separately in salt-wasting congenital adrenal hyperplasia (`DIS_CAH_SALT_WASTING` = 1); the simple-virilizing subtype keeps the bare name.
-- **Source aliases:** `SW`, `CORT SW` (Jaber 2021 control-stream THETA label).
-- **Example models:** `Jaber_2021_hydrocortisone.R` (`lkin_salt_wasting` = log(1.15) beside the simple-virilizing `lkin` = log(3.26)).
-- **Notes:** Ratified by the maintainers with the Jaber 2021 hydrocortisone extraction, keeping the authors' parameterisation (reference subtype on the bare name).
+### fasted, fed (**feeding-state stratum levels**)
+- **Type:** stratum-level (feeding)
+- **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time or lag time.
+- **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4).
+- **Example models:** `Chan_2021_gdc0334.R` (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`), `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`).
+- **Notes:** Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat) pooled into one fed level take `fed`; a model that estimates them separately needs a further ruling.
 
 ---
 
@@ -2826,6 +2818,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Bare counterpart of `lec50`; the half-maximal effect concentration on the linear scale.
 - **Source aliases:** none.
 - **Example models:** widespread sigmoid-Emax PD extractions.
+
+### ec50_hill (**canonical EC50 raised to the Hill coefficient**)
+- **Type:** paper-named-param
+- **Role:** The half-maximal constant of a sigmoid Emax / Imax term written as `ec50_hill + C^hill` rather than `ec50^hill + C^hill`, i.e. EC50 already raised to the Hill coefficient, in (concentration units)^hill. Kept on that scale when the source estimated it there, so the packaged value is the published estimate; the concentration at half-maximal effect is `ec50_hill^(1 / hill)`.
+- **Source aliases:**
+  - `DEC50` -- Chan 2021 Data S1 PK-PD control stream (`DEC50 + PKCONC**DGAM`) and Table S12, where it is labelled ng/mL.
+- **Example models:** `Chan_2021_gdc0334.R` (founding example; `ec50_hill = 1480` (ng/mL)^1.48 with `hill = 1.48`, an EC50 of 138.7 ng/mL).
+- **Notes:** Distinct from `ec50` / `lec50`, which are in concentration units. Changing `hill` with `ec50_hill` held fixed moves the half-maximal concentration; the two are not interchangeable unless the value is converted. Bare (natural-scale) because the founding source estimated it on the natural scale.
 
 ### lauc50, auc50 (**canonical log-transformed exposure (AUC) producing half-maximal effect**)
 - **Type:** paper-named-param

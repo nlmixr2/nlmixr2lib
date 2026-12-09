@@ -3584,6 +3584,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Fidler_2018_olopatadine.R` (power exponent 2.16 on `(OCULAR_ITCH_BL / 2.8)` scaling the vehicle shift `logit_placebo`, a linear shift of 5.37 per unit above 2.8 in every cumulative logit of the `ocular_itch` endpoint, and an extra -0.64 per unit in the olopatadine 0.7% arm after treatment).
 - **Notes:** Follows the `<X>_BL` baseline pattern (`SPGA_BL`, `C3_BL`). Distinct from the outcome itself, the ordinal `ocular_itch` endpoint (see `compartment-names.md`), and from `SCORE_PPNRS`, which is the 0-10 skin peak-pruritus numeric rating scale. A model whose eyes are scored separately carries one value per eye; supply the column per record of that eye. A baseline CAC conjunctival-redness score is a different concept and needs its own entry.
 
+### DERMAL_BLOOD_FLOW_BL (**canonical for pre-challenge dermal blood flow**)
+- **Description:** Dermal blood flow at the skin site of a topical challenge, measured by laser speckle contrast imaging over the 2 min before the challenge agent is applied, on the same image as the challenge response. Units: laser speckle perfusion units as reported by the source.
+- **Units:** (not stated)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** paper-specific centring value; record it per model (40 in the founding model).
+- **Source aliases:**
+  - `BL` -- Chan 2021 Data S1 PK-PD control stream ('Baseline PD measurement (unit)', Table S11; median 39.51, range 22.41-72.43).
+- **Example models:** `Chan_2021_gdc0334.R` (power exponents -1.22 on `DE0` and -0.793 on `DEmax` of `(DERMAL_BLOOD_FLOW_BL / 40)` in the AITC-induced dermal blood flow response `aitc_dermal_blood_flow_auc`).
+- **Notes:** Follows the `<X>_BL` baseline pattern (`OCULAR_ITCH_BL`, `QTC_BL`). Unlike a once-per-subject pre-dose baseline, it is re-measured before every challenge: one value per application site, arm and occasion, so the screening and post-dose challenges of one subject carry different values; supply it on each challenge record. Distinct from the challenge response itself (`aitc_dermal_blood_flow_auc` in `compartment-names.md`).
+
 ### SCORE_EASI (**canonical for Eczema Area and Severity Index**)
 <!-- AUDIT 2026-06-19: renamed from `EASI` to `SCORE_EASI`. The prior name `EASI` is preserved as a source_alias for one release cycle so existing covariate-data CSVs continue to load. -->
 - **Description:** Eczema Area and Severity Index score (atopic-dermatitis severity composite; bounded continuous, scale 0-72 with higher values = more severe disease).

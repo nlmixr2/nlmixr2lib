@@ -4724,6 +4724,8 @@ navbar:
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
       - text: "Gcc4401c (Choi 2016)"
         href: articles/Choi_2016_gcc4401c_rivaroxaban.html
+      - text: "Gdc0334 (Chan 2021)"
+        href: articles/Chan_2021_gdc0334.html
       - text: "Gefapixant (Chawla 2023)"
         href: articles/Chawla_2023_gefapixant.html
       - text: "Gefitinib (Kawata 2019)"
@@ -12735,7 +12737,7 @@ articles:
   - articles/Chan_2008_maraviroc
   - articles/Chan_2017_ipf_fvc
   - articles/Chan_2020_fenebrutinib
-  - articles/Chan_2021_ceftaroline
+  - articles/Chan_2021_gdc0334
   - articles/Chan_2021_pregabalin
   - articles/Chan_2023_amodiaquine
   - articles/Chan_2023_nirmatrelvir
