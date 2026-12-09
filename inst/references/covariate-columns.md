@@ -3956,6 +3956,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Rachedi_2025_avalglucosidaseAlfa_qmft.R` (baseline score; additive linear term on the change from baseline in the same score).
 - **Notes:** Raw total, not a percent of maximum. Baseline-only in the founding model; following the `SCORE_MGADL` / `SCORE_EASI` convention the canonical carries no `BL` marker. The paired change-from-baseline OUTPUT is the `qmftcfb` compartment in `compartment-names.md`.
 
+### HEADACHE_SEV_BL (**canonical for severe (vs moderate) headache pain at the time of dosing**)
+- **Description:** 1 = the treated migraine attack had severe (grade 3) headache pain intensity at the time of dosing, 0 = moderate (grade 2), on the 4-point IHS headache pain scale (0 none, 1 mild, 2 moderate, 3 severe).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (moderate baseline headache).
+- **Source aliases:**
+  - `SEVERE` / `PS0` -- Li 2020 supplementary NONMEM code (`SEVERE = 1` if `PS0 = 3`); Table 2 row 'Headache severity'.
+- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (founding examples; additive shift of -0.563 / -0.575 on both cumulative logits of 2-hour pain freedom and pain relief).
+- **Notes:** Acute-treatment migraine trials enrol only attacks of moderate or severe intensity, so the binary covers the population; a model whose cohort also treats mild attacks needs a separate indicator rather than recoding this one. Per-attack baseline (the pain at the moment of dosing), not a disease-history covariate. Distinct from `PAIN`, a global visual-analogue pain score.
+
 ## Critical-illness severity
 
 ### DIS_CRITILL (**canonical for binary critical-illness / ICU-admission indicator**)
@@ -33319,82 +33330,16 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
-### FORM_LUSUTROMBOPAG_SOLFED (**canonical for the lusutrombopag oral solution taken fed indicator**)
-- **Description:** 1 = the lusutrombopag dose was the oral solution taken in the fed state, 0 = any other formulation/food condition. One of seven mutually exclusive `FORM_LUSUTROMBOPAG_*` indicators; all seven 0 = the oral solution in the fasted state, the relative-bioavailability reference (F1 = 1).
+### FORM_UBROGEPANT_HME (**canonical for the ubrogepant low-compression hot-melt extrusion tablet indicator**)
+- **Description:** 1 = the ubrogepant dose was the low-compression hot-melt extrusion (HME) tablet (the phase III formulation, 'HME_Low' in Li 2020 Figures 2 and S7); 0 = the spray-dried oral compressed tablet (SD-OCT) of the phase IIb trials. Per-dose-record indicator.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
+- **Reference category:** 0 (SD-OCT).
 - **Source aliases:**
-  - `Solution in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.884, fixed; its own KA 0.166 /h and lag time 0.568 h, against 0.218 /h and 0.193 h for every other condition).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The seven Katsube 2019 categories combine formulation and food condition, so food is part of the indicator rather than a separate `FED` column. Used in healthy-subject study 0806M0613 (0.25 and 0.5 mg).
-
-### FORM_LUSUTROMBOPAG_TAB025 (**canonical for the lusutrombopag 0.25 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 0.25 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `0.25 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.725, fixed as 0.820 x the solution-fed F1).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Katsube 2019 classes tablets taken irrespective of meals in the CLD-patient studies as fed.
-
-### FORM_LUSUTROMBOPAG_TAB1 (**canonical for the lusutrombopag 1 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 1 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `1 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.973, estimated).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_TAB2 (**canonical for the lusutrombopag 2 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 2 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `2 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.857, fixed from the relative bioavailability/food-effect studies).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_TAB3 (**canonical for the lusutrombopag 3 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was the 3 mg tablet (the marketed strength), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `3 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.843, estimated; the formulation of the phase 3 studies and of the approved 3 mg once-daily regimen).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_MIX25 (**canonical for the lusutrombopag 2.5 mg mixed-tablet dose indicator**)
-- **Description:** 1 = a 2.5 mg lusutrombopag dose given as 2 x 0.25 mg tablets plus 1 x 2 mg tablet, fed (or irrespective of meals), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `2.5 mg (2 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.831, fixed; the dose-weighted mean of the 0.25 mg and 2 mg tablet values).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in CLD-patient study 1112M0625.
-
-### FORM_LUSUTROMBOPAG_MIX30 (**canonical for the lusutrombopag 3.0 mg mixed-tablet dose indicator**)
-- **Description:** 1 = a 3.0 mg lusutrombopag dose given as 4 x 0.25 mg tablets plus 1 x 2 mg tablet, fed (or irrespective of meals), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `3.0 mg (4 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.813, fixed; the dose-weighted mean of the 0.25 mg and 2 mg tablet values).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in CLD-patient study 1112M0625. Distinct from `FORM_LUSUTROMBOPAG_TAB3`, the single 3 mg tablet, which has its own estimated F1.
+  - `FORM` -- Li 2020 supplementary NONMEM code (1 = SD-OCT, 4 = low-compression HME tablet; other codes are formulations not used in the E-R model); derive `FORM_UBROGEPANT_HME = as.integer(FORM == 4)`.
+- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (founding examples; switches ka 0.967 -> 7.70 1/h, relative bioavailability, and absorption lag 0.120 -> 0.218 h).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. In the founding models the SD-OCT branch carries the migraine-attack reduction of bioavailability and the HME branch has none, as written in the authors' code; all exposure-response data came from SD-OCT and the HME branch is used only for the phase III dose projections.
 
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Alhadab 2020 venetoclax drug interactions with ritonavir and with digoxin ([doi:10.1111/cts.12739](https://doi.org/10.1111/cts.12739)) -- healthy female volunteers.
+- Add Li 2020 ubrogepant ([doi:10.1111/cts.12730](https://doi.org/10.1111/cts.12730)) -- adults treating a migraine attack (2-hour pain freedom / pain relief exposure-response).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

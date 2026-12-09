@@ -2882,6 +2882,14 @@ Each entry below is a paper-mechanistic PD endpoint registered as a canonical co
 
 One family in this section is validated by shape rather than by enumeration -- see `prob_<endpoint>` immediately below. Its per-endpoint entries are retained as documentation of what each endpoint means, but `checkModelConventions()` no longer requires an entry to exist before accepting the name.
 
+### headache_pain_2h (**canonical 2-hour migraine headache pain ordinal response output**)
+- **Type:** compartment
+- **Role:** Three-category ordinal response to an acute migraine treatment, read from the 4-point IHS headache pain intensity (0 none, 1 mild, 2 moderate, 3 severe) 2 hours after a single dose: category 1 = pain freedom (intensity 0), 2 = pain relief without freedom (intensity 1), 3 = no pain relief (intensity 2 or 3). Ordinal PD output: a proportional-odds model whose observation is the rxode2 ordinal endpoint `headache_pain_2h ~ c(prob_headache_free_2h, prob_headache_relief_not_free_2h)`.
+- **Source aliases:**
+  - `DV` (0 = PF, 1 = PR without PF, 2 = no PR) -- Li 2020 Equation 1 and supplementary NONMEM code; the packaged categories are the paper's DV plus one.
+- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (founding examples; both cumulative logits carry an Emax function of the typical-individual plasma ubrogepant concentration 2 hours after the dose).
+- **Notes:** One ordinal variable rather than two binary endpoints, so that every pain-free responder is also a pain-relief responder. The `_2h` suffix is part of the name because the IHS pain-freedom and pain-relief definitions are landmark-specific; a model of the same scale at another landmark gets its own name. Its cumulative probabilities are [[prob_headache_free_2h]] (category 1) and [[prob_headache_relief_2h]] (categories 1 and 2); the middle category is [[prob_headache_relief_not_free_2h]]. Distinct from the prophylaxis count outputs `migraine_days` and `ms_headache_days`.
+
 ### gametocyte_density (**canonical circulating Plasmodium gametocyte density output**)
 - **Type:** compartment
 - **Role:** Density of circulating mature Plasmodium falciparum gametocytes in peripheral blood (gametocytes/uL), the observed output of a gametocyte-dynamics model; fitted on the log scale (`gametocyte_density ~ lnorm(expSd)`).
@@ -3901,8 +3909,22 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) of being free of headache 2 hours after a single dose taken to treat a migraine attack -- the standard primary efficacy endpoint of acute migraine trials. In the founding model this is a STUDY-ARM response rate in a landmark model-based network meta-analysis, not an individual patient's probability.
 - **Source aliases:** `HF2` ('headache free at two hours') -- Mawdsley 2016 (Supplementary Material trial table, columns `HF2_<arm>_ITT` / `HF2_<arm>_PP`).
-- **Example models:** `Mawdsley_2016_triptans_mbma.R` (founding example; landmark logistic Emax MBNMA across 182 arms of 70 trials of seven oral triptans, `logit(p) = E0 + Emax_k * x / (ED50_k + x)` with `x` the dose as a multiple of the agent's common dose and E0 = -2.11).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated by `conv$probOutputRegex` rather than by enumeration; this entry documents what the endpoint means. Distinct from headache RELIEF at 2 hours (pain reduced from moderate/severe to mild or none), a weaker and more frequent endpoint that the same trials also report (`HR2` in the founding trial table) -- the two must not be pooled; a model of relief should register its own `prob_headache_relief_2h`. Distinct from the count outputs `ms_headache_days` and `migraine_days`, which are prophylaxis endpoints (attack frequency), not acute-treatment response. The founding model's likelihood is BINOMIAL on each arm's responder count, so its additive residual is a placeholder; a simulation that wants an arm's observed rate should draw `rbinom(1, N_arm, prob_headache_free_2h) / N_arm`.
+- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (individual typical-value probability; the first cumulative probability of the [[headache_pain_2h]] proportional-odds model, Li 2020 Equation 1), `Mawdsley_2016_triptans_mbma.R` (founding example; landmark logistic Emax MBNMA across 182 arms of 70 trials of seven oral triptans, `logit(p) = E0 + Emax_k * x / (ED50_k + x)` with `x` the dose as a multiple of the agent's common dose and E0 = -2.11).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated by `conv$probOutputRegex` rather than by enumeration; this entry documents what the endpoint means. Distinct from headache RELIEF at 2 hours (pain reduced from moderate/severe to mild or none), a weaker and more frequent endpoint that the same trials also report (`HR2` in the founding trial table) -- the two must not be pooled; relief is [[prob_headache_relief_2h]]. Distinct from the count outputs `ms_headache_days` and `migraine_days`, which are prophylaxis endpoints (attack frequency), not acute-treatment response. The founding model's likelihood is BINOMIAL on each arm's responder count, so its additive residual is a placeholder; a simulation that wants an arm's observed rate should draw `rbinom(1, N_arm, prob_headache_free_2h) / N_arm`.
+
+### prob_headache_relief_2h (**canonical headache-relief-at-2-hours probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) of headache pain relief 2 hours after a single dose taken to treat a migraine attack -- pain reduced from moderate or severe to mild or none (IHS pain intensity 0 or 1). Includes the pain-free responders.
+- **Source aliases:** `PR` / `%PR` -- Li 2020 Table 2 and Results; `HR2` -- the Mawdsley 2016 trial table (not modelled there).
+- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (founding examples; the second cumulative probability of the [[headache_pain_2h]] proportional-odds model).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated by `conv$probOutputRegex` rather than by enumeration; this entry documents what the endpoint means. A weaker and more frequent endpoint than [[prob_headache_free_2h]]; the two must not be pooled. In the founding models it is an individual (typical-value) probability, not a study-arm rate.
+
+### prob_headache_relief_not_free_2h (**canonical pain-relief-without-pain-freedom-at-2-hours probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that the headache pain 2 hours after a single dose for a migraine attack is mild (IHS pain intensity 1): relieved but not free. The middle category of [[headache_pain_2h]], equal to `prob_headache_relief_2h - prob_headache_free_2h`.
+- **Source aliases:** `PR without PF` -- Li 2020 Equation 1 (DV = 1).
+- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (founding examples; the second probability passed to the rxode2 ordinal endpoint).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Not a clinical endpoint in its own right; it exists because the rxode2 ordinal observation takes the per-category probabilities of all but the last category, not the cumulative ones.
 
 ### prob_paresthesia (**canonical paresthesia adverse-event probability output**)
 - **Type:** compartment
