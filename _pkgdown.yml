@@ -1004,6 +1004,10 @@ navbar:
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
       - text: "Azd7648 olaparib xenograft mouse (DeJongh 2025)"
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
+      - text: "Azd8601 vegfa mouse (Almquist 2020)"
+        href: articles/Almquist_2020_azd8601_wound_healing.html
+      - text: "Azd8601 wound mouse (Almquist 2020)"
+        href: articles/Almquist_2020_azd8601_wound_healing.html
       - text: "Azithromycin (Merchan 2015)"
         href: articles/Merchan_2015_azithromycin.html
       - text: "Azithromycin (Sampson 2014)"
@@ -12160,6 +12164,7 @@ articles:
   - articles/Almond_2016_cyp3a4_induction
   - articles/Almquist_2015_Mig1
   - articles/Almquist_2016_ticagrelor
+  - articles/Almquist_2020_azd8601_wound_healing
   - articles/Almquist_2022_anifrolumab
   - articles/Alqahtani_2018_cefuroxime
   - articles/Alqahtani_2018_vancomycin

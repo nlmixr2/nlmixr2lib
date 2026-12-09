@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Esdonk 2020 growth hormone kinetics and GHRH stimulation ([doi:10.1111/bcp.14265](https://doi.org/10.1111/bcp.14265)) -- healthy normal-weight and obese women (registers the analyte suffix `ghrh`).
+- Add Almquist 2020 AZD8601 (VEGF-A mRNA) VEGF-A PK and wound healing ([doi:10.1002/psp4.12516](https://doi.org/10.1002/psp4.12516)) -- diabetic db/db mice with full-thickness skin wounds.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
