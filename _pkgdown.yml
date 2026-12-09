@@ -4628,6 +4628,10 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "GoldNanoparticles mouse pbpk (Cheng 2020)"
+        href: articles/Cheng_2020_nanoparticle_tumor_delivery.html
+      - text: "GoldNanoparticles tumorBearing mouse pbpk (Cheng 2020)"
+        href: articles/Cheng_2020_nanoparticle_tumor_delivery.html
       - text: "Gprc5dbcmacart 41BB invitro (Su 2025)"
         href: articles/Su_2025_dual_targeted_cart.html
       - text: "Gprc5dbcmacart CD28 invitro (Su 2025)"
@@ -12057,6 +12061,7 @@ articles:
   - articles/Chen_2026_nsclc_os_mbma
   - articles/Chen_2026_vancomycin
   - articles/Cheng_2019_lobaplatin
+  - articles/Cheng_2020_nanoparticle_tumor_delivery
   - articles/Cheng_2020_sirolimus
   - articles/Cheng_2021_avadomide
   - articles/Cheng_2021_paclitaxel_nanoMSC

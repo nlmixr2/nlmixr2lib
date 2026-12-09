@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Cheng 2020 gold nanoparticle PBPK models, healthy and tumor-bearing ([doi:10.1021/acsnano.9b08142](https://doi.org/10.1021/acsnano.9b08142)) -- healthy BALB/c mice (13 nm PEG-AuNP) and tumor-bearing mice (31 nm PPAA-cetuximab AuNP).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

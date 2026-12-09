@@ -1,0 +1,537 @@
+---
+title: "Gold nanoparticle tumor delivery PBPK framework (Cheng 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gold nanoparticle tumor delivery PBPK framework (Cheng 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Cheng_2020_goldNanoparticles_tumorBearing_mouse_pbpk"))$reference`
+* Article: <https://doi.org/10.1021/acsnano.9b08142> (open access, PMC7098057)
+* Healthy-mouse model: `r rxode2::rxode2(readModelDb("Cheng_2020_goldNanoparticles_mouse_pbpk"))$description`
+* Tumor-bearing model: `r rxode2::rxode2(readModelDb("Cheng_2020_goldNanoparticles_tumorBearing_mouse_pbpk"))$description`
+
+Cheng et al. used a permeability-limited physiologically based pharmacokinetic
+(PBPK) model to re-analyse 376 published tumor pharmacokinetic datasets for
+nanomaterials given intravenously to tumor-bearing mice, and to estimate how much
+of the injected dose reaches the tumor. They built it in two phases, and the
+library carries one model file per phase:
+
+1. **Phase I, healthy mice** (`Cheng_2020_goldNanoparticles_mouse_pbpk`): an
+   eight-compartment model (plasma, lungs, liver, spleen, kidneys, brain, muscle,
+   rest of body) calibrated to 13 nm PEG-coated gold nanoparticles (AuNPs) in
+   healthy BALB/c mice (Cho 2010).
+2. **Phase II, tumor-bearing mice**
+   (`Cheng_2020_goldNanoparticles_tumorBearing_mouse_pbpk`): the same model with
+   a tumor compartment (capillary blood, tumor interstitium, tumor cells). All
+   non-tumor parameters are carried over from Phase I, and nine tumor parameters
+   are fitted per dataset. The packaged parameter set is the one representative
+   dataset whose complete model code the authors published: 31 nm PPAA-cetuximab
+   AuNPs at 8.17 mg/kg (Karmani 2013, NM ID INM-13).
+
+Both are deterministic: the authors calibrated them by visual fitting and the
+Berkeley Madonna Curve Fitting Module, reporting no between-animal variability and
+no residual-error model, so neither file carries any.
+
+# Population
+
+The healthy-mouse calibration data are the 13 nm PEG-AuNP arm of Cho 2010: male
+BALB/c mice, 6 weeks old, given 0.85 mg/kg intravenously by tail vein, with
+plasma, lungs, liver, spleen and kidneys analysed for gold by ICP-MS at 0.5, 4, 24
+and 168 h (main text Methods). The tumor framework was applied to 376 datasets
+from 200 studies in tumor-bearing mice published 2005-2018 (Supporting
+Information Table S1); the representative Karmani 2013 study used 31 nm
+PPAA-cetuximab AuNPs labelled with zirconium-89.
+
+```{r population}
+readModelDb("Cheng_2020_goldNanoparticles_mouse_pbpk")()$population[
+  c("species", "disease_state", "dose_range")
+]
+readModelDb("Cheng_2020_goldNanoparticles_tumorBearing_mouse_pbpk")()$population[
+  c("species", "n_studies", "dose_range")
+]
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its line in the
+Supporting Information Berkeley Madonna code ("Berkeley Madonna example code for
+PBPK modeling in tumor-bearing mice (Karmani et al., 2013)", SI pp. 101-108). The
+tables below collect the provenance in one place.
+
+| Model element | Source |
+|---|---|
+| Hill uptake rate `Kup(t) = Kmax t^n / (t50^n + t^n)` | Main text Eq. 1; SI code `; Endocytosis rate` |
+| Capillary blood / interstitium / phagocytic-cell ODEs | Main text Eqs. 2-4; SI code organ blocks |
+| Liver Kupffer-cell uptake from capillary blood; splenic outflow into liver | Main text Methods; SI code `{Liver compartment}` |
+| Arterial plasma = 20 %, venous plasma = 80 % of plasma volume | SI code `{Blood compartment}` (`CA = AA/(VPlasma*0.2)`, `CV = AV/(VPlasma*0.8)`) |
+| Urinary excretion from kidney capillary blood, biliary from liver interstitium | SI code `Rurine = Kurine*CVK`, `Rbile = Kbile*CLt` |
+| IV dose as a 0.005 h zero-order infusion into venous plasma | SI code `; IV Dosing` |
+| Delivery efficiency outputs (%ID, %ID/g) | SI code `TumorpercID`, `Tumorperc` |
+| Healthy-model body weight 0.02 kg | Reproduces the authors' simulated profiles in SI Excel file E3 (see below) |
+
+| Parameter group | Values | Source |
+|---|---|---|
+| `qcc`, `qc_*` (cardiac output, fractional flows) | 16.5 L/h/kg^0.75; 0.02, 0.033, 0.091, 0.011, 0.159 | SI code (Brown 1997; Lin 2008; Davies and Morris 1993) |
+| `vc_*` (fractional volumes) | 0.055, 0.017, 0.017, 0.005, 0.007, 0.0355, 0.384 | SI code (Brown 1997; Davies and Morris 1993) |
+| `bv_*` (capillary blood fractions) | 0.31, 0.03, 0.24, 0.17, 0.5, 0.04, 0.04 | SI code (Brown 1997 Table 30) |
+| `kp_*` (distribution coefficients) | 0.08 liver, 0.15 elsewhere | SI code (Lin 2016 start values, calibrated) |
+| `pa_*` (permeability coefficients) | 0.001, 1e-6, 0.01, 0.15, 0.001, 5e-5, 5e-5 | SI code (Lin 2016 start values, calibrated) |
+| `kres_rel_*`, `kres_max_*`, `kres_50_*`, `kres_n_*` | SI code `; Endocytic parameters` | SI code |
+| `kbile_c`, `kurine_c` | 3e-5, 3e-6 L/h/kg^0.75 | SI code |
+| Tumor: `qc_tumor`, `vc_tumor`, `bv_tumor`, `kres_50_tumor`, `kres_n_tumor` | 0.01, 0.021, 0.01, 4.2, 5 | SI code |
+| Tumor: `kp_tumor`, `pa_tumor`, `kres_max_tumor`, `kres_rel_tumor` | 0.065, 0.03, 0.065, 0.0009 | SI code; identical in Table S2 row INM-13 |
+| `dur_iv` | 0.005 h | SI code `Timeiv` |
+
+```{r ini-tables}
+ini_tab <- function(name) {
+  ui <- rxode2::rxode2(readModelDb(name))
+  ui$iniDf |>
+    dplyr::filter(!is.na(ntheta)) |>
+    dplyr::transmute(parameter = name, value = signif(est, 4), fixed = fix, label)
+}
+knitr::kable(ini_tab("Cheng_2020_goldNanoparticles_tumorBearing_mouse_pbpk"))
+```
+
+# Phase I: healthy mice (Figure S1)
+
+The authors' Supporting Information Excel file E3 holds both the Cho 2010 data
+and their own Berkeley Madonna simulation (sheet "13 nm AuNPs (healthy mice)",
+venous plasma `CV` and the organ concentrations excluding capillary blood
+`CLungt`, `CLivert`, `CSpleent`, `CKidneyt`, on a 0.005 h grid). The model output
+names are `Cc`, `Clung`, `Cliver`, `Cspleen` and `Ckidney`.
+
+```{r healthy-sim}
+mod_h <- readModelDb("Cheng_2020_goldNanoparticles_mouse_pbpk")
+bw_h <- 0.02 # kg; see "Body weight of the healthy-mouse simulation" below
+dose_h <- 0.85 * bw_h # mg, 0.85 mg/kg (Cho 2010)
+
+ev_h <- rxode2::et(amt = dose_h, cmt = "venous", rate = -2, time = 0) |>
+  rxode2::et(seq(0, 168, by = 0.1))
+sim_h <- as.data.frame(rxode2::rxSolve(mod_h, events = ev_h, params = c(WT = bw_h)))
+
+obs_h <- data.frame(
+  time = rep(c(0.5, 4, 24, 168), 5),
+  tissue = rep(c("Plasma", "Lung", "Liver", "Spleen", "Kidney"), each = 4),
+  conc = c(
+    8.1115, 6.1231, 4.8756, 0.024529,
+    1.1183, 0.8653, 0.8824, 0.4353,
+    0.3457, 0.6317, 1.4431, 7.2074,
+    1.2077, 1.4937, 4.8716, 44.3593,
+    1.2463, 1.1114, 0.9597, 0.6814
+  ),
+  sd = c(
+    0, 3.2354, 0, 0.0096381,
+    0.1519, 0.1266, 0.1097, 0.07595,
+    0.3152, 0.1201, 0.9306, 0.3902,
+    0.1201, 0.1951, 1.3658, 2.8317,
+    0.1182, 0.1013, 0.1181, 0.1013
+  )
+)
+
+sim_h_long <- sim_h |>
+  dplyr::select(time, Plasma = Cc, Lung = Clung, Liver = Cliver, Spleen = Cspleen, Kidney = Ckidney) |>
+  tidyr::pivot_longer(-time, names_to = "tissue", values_to = "conc")
+# log axis: drop the pre-dose zero
+sim_h_long <- sim_h_long[sim_h_long$time != 0, ]
+
+ggplot(sim_h_long, aes(time, conc)) +
+  geom_line() +
+  geom_pointrange(
+    data = obs_h,
+    aes(ymin = pmax(conc - sd, conc / 10), ymax = conc + sd),
+    colour = "firebrick"
+  ) +
+  facet_wrap(~tissue, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after IV dose (h)", y = "Gold concentration (ug/mL plasma, ug/g tissue)",
+    title = "13 nm PEG-AuNP, 0.85 mg/kg IV, healthy mice",
+    caption = "Replicates Figure S1 A-E of Cheng 2020. Points: Cho 2010 mean +/- SD (SI Excel E3)."
+  )
+```
+
+The authors report a coefficient of determination of 0.95 between
+log-transformed measured and simulated concentrations (Figure S1F). The same
+regression from the packaged model:
+
+```{r healthy-r2}
+pred_h <- sim_h_long |>
+  dplyr::inner_join(obs_h, by = c("time", "tissue"), suffix = c("_pred", "_obs"))
+stopifnot(nrow(pred_h) == 20L)
+r2_h <- summary(lm(log10(conc_pred) ~ log10(conc_obs), data = pred_h))$r.squared
+round(r2_h, 3)
+stopifnot(abs(r2_h - 0.95) < 0.02)
+```
+
+## Exact reproduction of the authors' simulation
+
+The table compares the packaged model against the authors' own simulated values
+(SI Excel E3, the Berkeley Madonna `CV`, `CLungt`, `CLivert`, `CSpleent` and
+`CKidneyt` columns). For this comparison the dose is set to 191/192 of nominal,
+which is what the authors' integration actually delivered: Berkeley Madonna's
+fourth-order Runge-Kutta solver, with `DT = 0.00015625` h, takes 32 steps across
+the 0.005 h infusion and evaluates `step(1, Timeiv)` as already switched off at
+the last sub-stage of the last step, losing 1/6 of one step, that is 1/192 of the
+dose. The packaged model gives the nominal dose; the factor applies to this
+check only.
+
+```{r healthy-oracle}
+oracle_h <- data.frame(
+  time = c(0.5, 4, 24, 48, 72, 96, 120, 168),
+  Cc = c(7.68384, 7.0849, 5.32432, 2.12283, 0.290772, 0.0720144, 0.0541522, 0.0522919),
+  Clung = c(1.15296, 1.06299, 0.80744, 0.538861, 0.435991, 0.41405, 0.400642, 0.377649),
+  Cliver = c(0.124989, 0.620428, 0.830196, 3.98034, 6.70189, 7.06302, 7.09842, 7.11325),
+  Cspleen = c(1.15296, 1.06304, 2.84554, 31.4346, 44.9018, 46.1899, 46.1506, 45.8533),
+  Ckidney = c(1.15417, 1.06379, 0.811452, 0.635804, 0.625582, 0.634333, 0.641821, 0.656031)
+)
+ev_h_oracle <- rxode2::et(amt = dose_h * 191 / 192, cmt = "venous", rate = -2, time = 0) |>
+  rxode2::et(oracle_h$time)
+sim_h_oracle <- as.data.frame(rxode2::rxSolve(
+  mod_h,
+  events = ev_h_oracle, params = c(WT = bw_h), atol = 1e-12, rtol = 1e-10
+))
+cols <- c("Cc", "Clung", "Cliver", "Cspleen", "Ckidney")
+ratio_h <- as.matrix(sim_h_oracle[match(oracle_h$time, sim_h_oracle$time), cols]) /
+  as.matrix(oracle_h[, cols])
+knitr::kable(
+  data.frame(time = oracle_h$time, signif(ratio_h, 6)),
+  caption = "Packaged model / authors' Berkeley Madonna simulation (SI Excel E3)."
+)
+stopifnot(max(abs(ratio_h - 1)) < 1e-4)
+```
+
+Every ratio is 1 to within the six significant figures the authors exported.
+
+### Body weight of the healthy-mouse simulation
+
+The published code hard-codes `BW = 0.0345` kg, but that file is the tumor-bearing
+Karmani example. The healthy-mouse profiles in SI Excel E3 are reproduced exactly
+at 0.02 kg, the mouse body weight the Supporting Information tables list for the
+source studies, and not at 0.0345 kg:
+
+```{r healthy-bw}
+ev_h_0345 <- rxode2::et(amt = 0.85 * 0.0345 * 191 / 192, cmt = "venous", rate = -2, time = 0) |>
+  rxode2::et(oracle_h$time)
+sim_h_0345 <- as.data.frame(rxode2::rxSolve(
+  mod_h,
+  events = ev_h_0345, params = c(WT = 0.0345), atol = 1e-12, rtol = 1e-10
+))
+ratio_0345 <- as.matrix(sim_h_0345[match(oracle_h$time, sim_h_0345$time), cols]) /
+  as.matrix(oracle_h[, cols])
+round(max(abs(ratio_0345 - 1)), 3)
+stopifnot(max(abs(ratio_0345 - 1)) > 0.03)
+```
+
+# Phase II: tumor-bearing mice (Karmani 2013)
+
+```{r tumor-sim}
+mod_t <- readModelDb("Cheng_2020_goldNanoparticles_tumorBearing_mouse_pbpk")
+bw_t <- 0.0345 # kg, SI code BW
+dose_t <- 8.17 * bw_t # mg, SI code PDOSEiv = 8.17 mg/kg
+
+ev_t <- rxode2::et(amt = dose_t, cmt = "venous", rate = -2, time = 0) |>
+  rxode2::et(seq(0, 168, by = 0.1))
+sim_t <- as.data.frame(rxode2::rxSolve(mod_t, events = ev_t, params = c(WT = bw_t)))
+
+obs_t <- data.frame(
+  time = c(6, 24, 48, 72, 96, 168),
+  pct_g = c(1.66929, 3.18110, 3.29134, 3.33858, 3.32283, 3.16535),
+  sd = c(0.49098, 0.68191, 0.81829, 0.60008, 0.60008, 0.57280)
+)
+
+ggplot(sim_t[sim_t$time != 0, ], aes(time, tumor_pct_dose_g)) +
+  geom_line() +
+  geom_pointrange(
+    data = obs_t, aes(y = pct_g, ymin = pct_g - sd, ymax = pct_g + sd),
+    colour = "firebrick"
+  ) +
+  labs(
+    x = "Time after IV dose (h)", y = "Tumor gold (%ID/g)",
+    title = "31 nm PPAA-cetuximab AuNP, 8.17 mg/kg IV, tumor-bearing mice",
+    caption = "Replicates the Karmani 2013 panel of Cheng 2020 Figure 3. Points: Karmani 2013 mean +/- SD (SI Excel E3)."
+  )
+```
+
+The authors selected this dataset for the sensitivity analysis because its
+tumor fit had R^2 > 0.95 (main text Methods):
+
+```{r tumor-r2}
+pred_t <- dplyr::inner_join(sim_t[, c("time", "tumor_pct_dose_g")], obs_t, by = "time")
+stopifnot(nrow(pred_t) == 6L)
+r2_t <- summary(lm(log10(tumor_pct_dose_g) ~ log10(pct_g), data = pred_t))$r.squared
+round(r2_t, 3)
+stopifnot(r2_t > 0.95)
+```
+
+## Exact reproduction of the authors' simulation
+
+SI Excel E3 (sheet "31 nm AuNP (13)") holds the authors' simulated tumor
+`Tumorperc` (%ID/g) and `TumorpercID` (%ID). With the same 191/192 delivered-dose
+factor as above:
+
+```{r tumor-oracle}
+oracle_t <- data.frame(
+  time = c(6, 24, 48, 72, 96, 168),
+  pct_g = c(1.69427, 2.90541, 3.50868, 3.36881, 3.29829, 3.14663),
+  pct = c(1.21523, 2.08392, 2.51662, 2.41629, 2.36571, 2.25693)
+)
+ev_t_oracle <- rxode2::et(amt = dose_t * 191 / 192, cmt = "venous", rate = -2, time = 0) |>
+  rxode2::et(oracle_t$time)
+sim_t_oracle <- as.data.frame(rxode2::rxSolve(
+  mod_t,
+  events = ev_t_oracle, params = c(WT = bw_t), atol = 1e-12, rtol = 1e-10
+))
+k <- match(oracle_t$time, sim_t_oracle$time)
+# %ID is normalised by the dose given, so scale back to the nominal dose the
+# authors' code divides by (DOSEiv).
+ratio_t <- data.frame(
+  time = oracle_t$time,
+  pct_g = sim_t_oracle$tumor_pct_dose_g[k] * 191 / 192 / oracle_t$pct_g,
+  pct = sim_t_oracle$tumor_pct_dose[k] * 191 / 192 / oracle_t$pct
+)
+knitr::kable(
+  dplyr::mutate(ratio_t, dplyr::across(-time, ~ signif(.x, 6))),
+  caption = "Packaged model / authors' Berkeley Madonna simulation (SI Excel E3)."
+)
+stopifnot(max(abs(as.matrix(ratio_t[, -1]) - 1)) < 1e-4)
+```
+
+The `191/192` appears twice in this check because the model's `%ID` output
+divides by the amount actually dosed, whereas the authors' code divides the
+under-delivered tumor amount by the nominal dose.
+
+## Tumor delivery efficiency (PKNCA)
+
+The paper's delivery-efficiency metrics are time-averaged %ID: the area under the
+tumor %ID-time curve to 24 h or 168 h divided by the interval length (DE24,
+DE168), and the maximum %ID (DEmax). The authors' values for this dataset are in
+SI Excel E3 (AUC24 = 36.83 and AUC168 = 377.16 %ID*h, DE24 = 1.534, DE168 = 2.245,
+DEmax = 2.520 %ID at 45 h) and Table S2 (DETlast = 2.25 %ID at Tlast = 168 h). The
+areas and maximum are computed here with PKNCA on the simulated %ID profile.
+
+```{r tumor-nca}
+nca_in <- sim_t |>
+  dplyr::filter(!is.na(tumor_pct_dose)) |>
+  dplyr::transmute(id = 1L, treatment = "Karmani 2013", time, pct_id = tumor_pct_dose) |>
+  dplyr::distinct(time, .keep_all = TRUE)
+stopifnot(any(nca_in$time == 0))
+nca_dose <- data.frame(id = 1L, treatment = "Karmani 2013", time = 0, amt = dose_t)
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, pct_id ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 0), end = c(24, 168),
+  auclast = c(TRUE, TRUE), cmax = c(FALSE, TRUE), tmax = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result)
+
+reference <- data.frame(
+  end = c(24, 168),
+  auclast = c(36.8261, 377.163),
+  cmax = c(NA, 2.52009),
+  tmax = c(NA, 45)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  dplyr::filter(nca_tab, PPTESTCD %in% c("auclast", "cmax", "tmax")),
+  reference,
+  by = "end",
+  units = c(auclast = "%ID*h", cmax = "%ID", tmax = "h")
+)
+knitr::kable(cmp, caption = "Tumor %ID metrics: packaged model vs Cheng 2020 SI Excel E3.")
+
+de <- nca_tab |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::transmute(metric = paste0("DE", end), simulated = PPORRES / end) |>
+  dplyr::mutate(reported = c(1.5344, 2.2450), pct_diff = 100 * (simulated / reported - 1))
+knitr::kable(de, digits = 3, caption = "Time-averaged delivery efficiency (%ID).")
+
+auc168 <- nca_tab$PPORRES[nca_tab$PPTESTCD == "auclast" & nca_tab$end == 168]
+cmax168 <- nca_tab$PPORRES[nca_tab$PPTESTCD == "cmax" & nca_tab$end == 168]
+stopifnot(length(auc168) == 1L, length(cmax168) == 1L)
+stopifnot(abs(auc168 / 377.163 - 1) < 0.01, abs(cmax168 / 2.52009 - 1) < 0.01)
+```
+
+The simulated metrics sit about 0.5 % above the reported ones: the 1/192 dose that
+the authors' integrator did not deliver (see the exact-reproduction check above).
+
+# Sensitivity analysis (Table S3)
+
+Table S3 lists normalised sensitivity coefficients, `NSC = (dAUC/AUC)/(dp/p)` for a
+1 % increase in each parameter, at 24 h and 168 h for the Karmani 2013 dataset.
+The table's AUCs are areas under **amounts**: the plasma amount, the liver, spleen
+and kidney tissue amounts excluding capillary blood (`ALivert`, `ASpleent`,
+`AKidneyt` in the SI code) and the tumor %ID. (With organ concentrations instead,
+coefficients for the organ's own volume and distribution coefficient differ from
+the table by about 1, the derivative of the volume.)
+
+```{r nsc}
+ui_t <- rxode2::rxode2(mod_t)
+theta_t <- ui_t$theta
+ev_nsc <- rxode2::et(amt = dose_t, cmt = "venous", rate = -2, time = 0) |>
+  rxode2::et(seq(0, 168, by = 0.05))
+
+trap <- function(x, y, tmax) {
+  i <- x <= tmax
+  x <- x[i]
+  y <- y[i]
+  sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+}
+auc_metrics <- function(theta) {
+  s <- as.data.frame(rxode2::rxSolve(
+    mod_t,
+    events = ev_nsc, params = c(theta, WT = bw_t),
+    atol = 1e-10, rtol = 1e-10, returnType = "data.frame"
+  ))
+  s <- s[!duplicated(s$time), ]
+  amt <- list(
+    P = s$arterial + s$venous,
+    L = s$is_liver + s$int_liver,
+    S = s$is_spleen + s$int_spleen,
+    K = s$is_kidney + s$int_kidney,
+    T = s$tumor_pct_dose
+  )
+  c(
+    vapply(amt, function(y) trap(s$time, y, 24), numeric(1)),
+    vapply(amt, function(y) trap(s$time, y, 168), numeric(1))
+  )
+}
+
+table_s3 <- rbind(
+  qcc = c(-0.13, 0.06, -0.14, -0.13, -0.12, -0.20, -0.34, -0.28, -0.30, -0.21),
+  qc_spleen = c(-0.08, 0.27, -0.08, -0.08, -0.08, -0.09, 0.21, -0.09, -0.12, -0.09),
+  vc_liver = c(-0.21, 0.62, -0.20, -0.21, -0.21, -0.24, 0.63, -0.31, -0.32, -0.23),
+  vc_spleen = c(-0.01, -0.01, 0.99, -0.01, -0.01, -0.09, -0.30, 0.73, -0.23, -0.09),
+  vc_kidney = c(-0.04, -0.04, -0.04, 0.96, -0.04, -0.03, 0.00, 0.00, 0.99, -0.03),
+  vc_plasma = c(0.74, -0.26, -0.25, -0.25, -0.25, 0.85, 0.09, 0.02, 0.01, -0.15),
+  vc_tumor = c(-0.01, -0.01, -0.01, -0.01, 0.98, -0.01, -0.02, -0.02, -0.02, 0.98),
+  bv_liver = c(-0.19, -0.52, -0.18, -0.19, -0.19, -0.23, 0.55, -0.31, -0.33, -0.21),
+  bv_kidney = c(-0.03, -0.03, -0.03, -0.34, -0.03, -0.01, 0.01, 0.00, -0.31, -0.02),
+  kp_liver = c(-0.03, 0.76, -0.03, -0.03, -0.03, -0.02, 0.04, -0.01, 0.00, -0.02),
+  kp_spleen = c(-0.01, -0.01, 0.99, -0.01, -0.01, -0.09, -0.30, 0.73, -0.23, -0.08),
+  kp_kidney = c(-0.01, -0.01, -0.01, 0.98, -0.01, -0.01, -0.01, -0.01, 0.99, -0.01),
+  kp_tumor = c(-0.02, -0.01, -0.02, -0.02, 0.98, -0.02, -0.03, -0.03, -0.02, 0.97),
+  kres_max_liver = c(0.00, 0.03, 0.00, 0.00, 0.00, -0.12, 0.51, -0.32, -0.34, -0.10),
+  kres_50_liver = c(0.01, -0.15, 0.01, 0.01, 0.00, 0.30, -1.35, 0.85, 0.81, 0.29),
+  kres_n_liver = c(0.01, -0.15, 0.01, 0.01, 0.00, 0.07, -0.28, 0.16, 0.12, 0.07),
+  kres_max_spleen = c(0.00, 0.00, 0.25, 0.00, 0.00, -0.09, -0.31, 0.72, -0.23, -0.08),
+  kres_50_spleen = c(0.01, 0.00, -1.15, 0.01, 0.01, 0.18, 0.52, -1.35, 0.41, 0.18),
+  kres_n_spleen = c(0.01, 0.00, -0.85, 0.01, 0.00, 0.02, 0.02, -0.12, 0.02, 0.03),
+  kres_max_kidney = c(0.00, 0.00, 0.00, 0.00, 0.00, 0.00, -0.01, -0.01, 0.64, 0.00),
+  kres_50_kidney = c(0.00, 0.00, 0.00, -0.01, 0.00, 0.01, 0.03, 0.03, -1.59, 0.01),
+  kres_n_kidney = c(0.00, 0.00, 0.00, -0.01, 0.00, 0.00, 0.00, 0.00, -0.29, 0.00),
+  kres_max_tumor = c(-0.01, 0.00, -0.01, -0.01, 0.33, -0.01, -0.03, -0.03, -0.02, 0.86)
+)
+colnames(table_s3) <- paste0(rep(c("P", "L", "S", "K", "T"), 2), rep(c("_24h", "_168h"), each = 5))
+
+base_auc <- auc_metrics(theta_t)
+nsc <- t(vapply(rownames(table_s3), function(nm) {
+  th <- theta_t
+  th[nm] <- th[nm] * 1.01
+  (auc_metrics(th) / base_auc - 1) / 0.01
+}, numeric(10)))
+colnames(nsc) <- colnames(table_s3)
+
+nsc_diff <- nsc - table_s3
+knitr::kable(round(nsc, 2), caption = "Normalised sensitivity coefficients from the packaged model (compare Cheng 2020 Table S3).")
+max_diff <- max(abs(nsc_diff))
+round(max_diff, 4)
+stopifnot(max_diff < 0.011)
+```
+
+All 230 coefficients agree with Table S3 to within its two-decimal rounding.
+
+# Mass balance
+
+With excretion, the body content plus cumulative urine and bile equals the dose
+once the 0.005 h infusion ends:
+
+```{r mass-balance}
+mb <- sim_t[sim_t$time >= 0.1, ]
+rel_dev <- max(abs(mb$amt_total / dose_t - 1))
+signif(rel_dev, 3)
+stopifnot(rel_dev < 1e-6)
+mb_end <- sim_t[sim_t$time == 168, ]
+stopifnot(nrow(mb_end) == 1L)
+round(100 * c(
+  liver = (mb_end$vp_liver + mb_end$is_liver + mb_end$int_liver),
+  spleen = (mb_end$vp_spleen + mb_end$is_spleen + mb_end$int_spleen),
+  tumor = (mb_end$vp_tumor + mb_end$is_tumor + mb_end$int_tumor),
+  urine = mb_end$urine, bile = mb_end$bile
+) / dose_t, 2)
+```
+
+# Assumptions and deviations
+
+* **Two model files, one per modelling phase.** The healthy-mouse model
+  (Phase I) and the tumor-bearing model (Phase II) are separate files, as the authors
+  built them. The tumor-bearing file carries the Phase I nanoparticle parameters
+  as `fixed()`, because the paper states they were carried over unchanged; in the
+  healthy-mouse file the same values are estimates (not `fixed()`). Physiological
+  values from the literature are `fixed()` in both. The tumor volume fraction
+  `vc_tumor` is `fixed()` because it was derived from the source study's tumor
+  weight; the other tumor parameters were fitted.
+* **Only the Karmani 2013 dataset is complete.** For the other 375 datasets,
+  Table S2 gives the tumor distribution coefficient, permeability coefficient,
+  maximum uptake rate and release rate, but not the tumor blood flow, volume,
+  blood fraction, half-maximum time or Hill coefficient, so the packaged model
+  cannot reproduce them without assuming those five values. The four Table S2
+  values can be substituted into `kp_tumor`, `pa_tumor`, `kres_max_tumor` and
+  `kres_rel_tumor` for exploration, keeping in mind that the remaining tumor
+  parameters are then the Karmani values.
+* **Body weight of the healthy-mouse simulation.** The published code is the
+  Karmani example and sets `BW = 0.0345` kg. The healthy-mouse simulation in SI
+  Excel E3 is reproduced exactly at 0.02 kg and not at 0.0345 kg (checks above),
+  so the healthy-mouse model is simulated at `WT = 0.02` here. Body weight is a
+  covariate (`WT`) in both files.
+* **Undefined `KTRESUP1`.** The code's tumor-interstitium equation removes
+  `KTRESUP1*ATt`, a name defined nowhere, while the tumor-cell equation gains
+  `KTRESUP*ATt`. The packaged model uses `KTRESUP` in both, which conserves mass
+  and reproduces the authors' simulated tumor profile exactly. The parameter list
+  the authors exported with that simulation (SI Excel E3) also contains
+  capacity constants (`ALREScap`, `ASREScap`, ...) and a `KTRESUP3` that the
+  published code does not use; since the published structure reproduces the
+  exported simulation exactly, they did not enter the equations.
+* **Delivered dose in the authors' simulations.** The authors' Berkeley Madonna
+  runs delivered 191/192 of the nominal dose (fourth-order Runge-Kutta stepping
+  across the `step()` that ends the infusion), so their simulated amounts, and the
+  delivery efficiencies and AUCs computed from them, are 0.52 % lower than the
+  model's. The packaged model gives the nominal dose.
+* **Hepatic and splenic flow, as coded.** Splenic outflow (`QS*CVS`) enters the
+  liver capillary blood, but the liver returns only `QL*CVL` to venous plasma, so
+  the liver passes the hepatic-artery flow only. Mass is conserved; this is the
+  authors' structure and was kept. The rest-of-body flow is the remainder of
+  cardiac output, so it includes the portal-drained organs.
+* **Unused printed constants omitted.** `QLuC = 1` and `VBloodC = 0.06` appear in
+  the code but enter no equation; they are not in `ini()`.
+* **Uptake depends on time since dose.** The Hill uptake rate (main-text Eq. 1)
+  is a function of absolute simulation time, so the models describe a single
+  intravenous dose at time 0. Repeated dosing is outside what they represent.
+* **Linear-scale parameters, no variability.** The authors fitted by visual
+  fitting and the Berkeley Madonna Curve Fitting Module on the linear scale and
+  report no uncertainty, between-animal variability or residual error. The
+  distribution coefficients and plasma volume fraction are therefore kept on the
+  linear scale (`kp_*`, `vc_plasma`), and neither file has `eta` or residual-error
+  terms.
+* **Output definitions.** `Cc` is the venous plasma concentration (`CV`), which
+  is what the authors compared with measured plasma. `Clung`, `Cliver`, `Cspleen`,
+  `Ckidney` and `Ctumor` exclude capillary blood (`CLungt`, `CLivert`, ...), the
+  quantity compared with measured organ data; the `*_total` outputs include it.
+  `tumor_pct_dose` and `tumor_pct_dose_g` are the code's `TumorpercID` and
+  `Tumorperc`.
+* **Errata.** No correction to the article was found (Crossref and Europe PMC,
+  checked 2026-12-09).
