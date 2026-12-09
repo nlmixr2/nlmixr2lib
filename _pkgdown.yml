@@ -7648,10 +7648,16 @@ navbar:
         href: articles/Zhao_2024_nivolumab_relatlimab.html
       - text: "Nivolumab (Zhao 2025)"
         href: articles/Zhao_2025_nivolumab.html
-      - text: "Nivolumab (vandenHaak 2023)"
-        href: articles/vandenHaak_2023_nivolumab.html
+      - text: "Nivolumab ae grade3 (Sanghavi 2021)"
+        href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
       - text: "Nivolumab ccrcc (Zhao 2026)"
         href: articles/Zhao_2026_nivolumab.html
+      - text: "Nivolumab dmfs cmind14 (Sanghavi 2021)"
+        href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
+      - text: "Nivolumab dmfs cmind28 (Sanghavi 2021)"
+        href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
+      - text: "Nivolumab imae grade2 (Sanghavi 2021)"
+        href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
       - text: "Nivolumab ipilimumab imae (Du 2024)"
         href: articles/Du_2024_nivolumab_ipilimumab.html
       - text: "Nivolumab ipilimumab orr (Sangro 2023)"
@@ -7664,8 +7670,10 @@ navbar:
         href: articles/RuizMartinez_2022_nivolumab_qsp.html
       - text: "Nivolumab qsp (Shchelokov 2023)"
         href: articles/Shchelokov_2023_nivolumab_qsp.html
-      - text: "NogapendekinAlfaInbakicept monkey (Cody 2023)"
-        href: articles/Cody_2023_nogapendekinAlfaInbakicept_monkey.html
+      - text: "Nivolumab rfs cmind14 (Sanghavi 2021)"
+        href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
+      - text: "Nivolumab rfs cmind28 (Sanghavi 2021)"
+        href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
       - text: "Norepinephrine (Li 2024)"
         href: articles/Li_2024_norepinephrine.html
       - text: "Norepinephrine (Oualha 2014)"
@@ -14951,6 +14959,7 @@ articles:
   - articles/Sandra_2024_siRNA_hbsag_mouse_mbma
   - articles/Sang_2021_doxorubicin_cardiotoxicity
   - articles/Sanghavi_2020_ipilimumab
+  - articles/Sanghavi_2021_nivolumab_adjuvant_melanoma
   - articles/Sangro_2023_nivolumab_ipilimumab_hcc
   - articles/Sanhajariya_2018_snake_venom
   - articles/Sano_2023_fesoterodine
