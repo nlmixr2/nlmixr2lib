@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Mohamed 2020 upadacitinib and tofacitinib ex vivo IL-6-induced pSTAT3 and IL-7-induced pSTAT5 inhibition ([doi:10.1002/jcph.1513](https://doi.org/10.1002/jcph.1513)) -- healthy adults and adults with rheumatoid arthritis (phase 1).
+
 - `Brekkan_2018_pegfilgrastim` now reproduces its paper and has a validation article. The ANC-dependent clearance (Table I prints `CL/F` = 2.80 in '10^6 cells L/h') is divided by 1000 against ANC in 10^9 cells/L; read as L/h per 10^9 cells/L, it made the simulated PG AUC about 34-fold too low. Margination now expands the apparent ANC volume (observed ANC = circulating pool / (1 + effect)), as the paper describes, rather than speeding circulating-neutrophil elimination, which restores the early post-dose ANC dip. Simulated PG and ANC AUCs are now within about 10% of the published geometric means, and a 10% dose increase raises PG AUC by about 50%, as reported. The model also gains complete citation, units, dosing, population and compartment metadata, with a table and page reference on every parameter.
 
 - `igg_kim_2006` (Kim 2007 FcRn-mediated IgG recycling, [doi:10.1016/j.clim.2006.09.001](https://doi.org/10.1016/j.clim.2006.09.001)) now has a validation article reproducing Table 1 (normal and myotonic-dystrophy IgG), Fig. 2 and the IgG plateaus of Fig. 4, and carries units, `dosing` (`igg`), population and compartment metadata with a Table 1 citation on every parameter. Values and equations are unchanged.

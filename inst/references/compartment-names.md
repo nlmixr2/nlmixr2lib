@@ -10251,3 +10251,34 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Role:** Insulin lispro protamine suspension (the intermediate-acting component of the lispro premixes), as an absorption depot feeding `central_lis`: `depot_ilps`, `lka_ilps`.
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
+
+---
+
+## Ex vivo cytokine-stimulated phospho-STAT readouts (JAK inhibition)
+
+Whole-blood flow-cytometry readouts in which blood drawn from a dosed subject is stimulated ex vivo with a cytokine and the phosphorylated STAT protein is stained and measured. The stimulus selects the JAK pair being read out, so the output name carries both the phospho-protein and the cytokine: `phospho_<stat>_<cytokine>`. Values are in arbitrary fluorescence units (AU) and are not comparable across assays or laboratories.
+
+### phospho_stat3_il6 (**canonical ex vivo IL-6-induced STAT3 phosphorylation output**)
+- **Type:** compartment
+- **Role:** IL-6-induced STAT3 phosphorylation (pSTAT3) in whole blood, a measure of JAK1 activity, in arbitrary fluorescence units. Falls under JAK inhibition. Algebraic output in the founding model (no ODE state): an intercept plus a direct Emax drug effect whose Emax is the negative of the intercept.
+- **Source aliases:** `IL-6-induced pSTAT3` -- Mohamed 2020 Table 2.
+- **Example models:** `Mohamed_2020_upadacitinib_pstat3.R`.
+- **Notes:** The observed pre-dose value of this output is the covariate `PHOSPHO_STAT3_IL6_BASE`. Spelled out (`phospho_`) following the spelled-out naming of new PD outputs; STAT3 and IL-6 have no sensible longer form.
+
+### phospho_stat5_il7 (**canonical ex vivo IL-7-induced STAT5 phosphorylation output**)
+- **Type:** compartment
+- **Role:** IL-7-induced STAT5 phosphorylation (pSTAT5) in whole blood, a measure of JAK1/JAK3 activity, in arbitrary fluorescence units. Algebraic output in the founding model: an intercept with a linear placebo drift plus a sigmoid Emax drug effect.
+- **Source aliases:** `IL-7-induced pSTAT5` -- Mohamed 2020 Table 2.
+- **Example models:** `Mohamed_2020_upadacitinib_pstat5.R`.
+- **Notes:** Read alongside `phospho_stat3_il6`: the ratio of a JAK inhibitor's EC50s on the two readouts is its JAK1-over-JAK3 selectivity in humans.
+
+---
+
+## JAK-inhibitor comparator sibling-drug suffixes
+
+### tofacitinib (**canonical tofacitinib sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Tofacitinib as the comparator drug inside a model named for another JAK inhibitor, with its own PK subsystem and potency: `depot_tofacitinib`, `central_tofacitinib`, `lka_tofacitinib`, `lcl_tofacitinib`, `lvc_tofacitinib`, `lec50_tofacitinib`, `Cc_tofacitinib`.
+- **Source aliases:** none.
+- **Example models:** `Mohamed_2020_upadacitinib_pstat3.R`, `Mohamed_2020_upadacitinib_pstat5.R`.
+- **Notes:** Full INN rather than an abbreviation (`tofa`), matching the recent sibling-drug entries. The drug a model is named for keeps the bare names. A model of tofacitinib alone uses the bare names, never this suffix.
