@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tang 2020 acute-exacerbation time-to-event and FVC disease-progression models under nintedanib ([doi:10.1002/psp4.12485](https://doi.org/10.1002/psp4.12485)) -- adults with idiopathic pulmonary fibrosis (INPULSIS-1/2).
+- Add Bermejo 2020 ibuprofen mechanistic oral absorption (InVivo_GISPlus) and intravenous disposition ([doi:10.3390/pharmaceutics12010074](https://doi.org/10.3390/pharmaceutics12010074)) -- fasted healthy adults given an 800 mg immediate-release tablet.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

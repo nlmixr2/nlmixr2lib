@@ -5000,10 +5000,14 @@ navbar:
         href: articles/Ibrahim_2023_ibrutinib.html
       - text: "Ibrutinib venetoclax (Ibrahim 2025)"
         href: articles/Ibrahim_2025_ibrutinib.html
+      - text: "Ibuprofen (Bermejo 2020)"
+        href: articles/Bermejo_2020_ibuprofen.html
       - text: "Ibuprofen (Hirt 2008)"
         href: articles/Hirt_2008_ibuprofen.html
       - text: "Ibuprofen (Morse 2022)"
         href: articles/Morse_2022_acetaminophen_ibuprofen.html
+      - text: "Ibuprofen iv (Bermejo 2020)"
+        href: articles/Bermejo_2020_ibuprofen.html
       - text: "Ibuprofen microgravity (Idkaidek 2011)"
         href: articles/Idkaidek_2011_ibuprofen.html
       - text: "Ibuprofen normalGravity (Idkaidek 2011)"
@@ -12239,6 +12243,7 @@ articles:
   - articles/Berges_2015_ozanezumab
   - articles/Bergmann_2014_tacrolimus
   - articles/Berkhout_2015_osteoporosis_placebo
+  - articles/Bermejo_2020_ibuprofen
   - articles/Berthaud_2025_cefazolin
   - articles/Bertin_2026_levosimendan
   - articles/Bertin_2026_propofol

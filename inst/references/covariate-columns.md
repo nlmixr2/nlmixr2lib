@@ -11841,6 +11841,17 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `Dings_2026_cafedrine_theodrenaline_ephedrine.R` (`iu = (t >= T_INCISION) + (t >= T_UTEROTOMY)`, which adds `eff_event_hr` = 2.75 beats/min and `eff_event_pp` = 2.39 mmHg of pulse pressure per event).
 - **Notes:** General scope. Supplying the event *time* as a time-fixed covariate and deriving the indicator in `model()` is strongly preferred over supplying the indicator as a time-varying column: rxode2 silently drops covariate columns assigned onto an `rxEt` object, so a time-varying indicator is a recurring source of vignettes that render cleanly while modelling nothing.
 
+### T_MMC_PHASE3 (**canonical for time from dose to the first post-dose phase III contraction of the migrating motor complex**)
+- **Description:** Time from an oral dose to the first post-dose phase III ("house-keeper") contraction of the migrating motor complex, identified by antroduodenal manometry. Used inside `model()` as `t >= T_MMC_PHASE3` to switch gastric emptying of solid drug to a much faster rate when the phase III wave arrives. Member of the auto-approved `T_<event>` family.
+- **Units:** h
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a. Reference values observed: 2.04 h, the mean over the fasted visits of the founding study (Bermejo 2020).
+- **Source aliases:**
+  - `TMMC` -- Bermejo 2020 Supplement Equations 2-3 and Figure 1 ("time to the next Phase III wave post-dose").
+- **Example models:** `Bermejo_2020_ibuprofen.R` (founding example; gastric emptying of solid ibuprofen switches from Kempt to 100 x Kempt at this time).
+- **Notes:** General scope: phase III timing governs the gastric emptying of undissolved solids in any fasted-state oral absorption model. Supplied as a time-fixed per-subject value; the 0/1 phase indicator is derived in `model()`, which avoids a time-varying indicator column.
+
 ### T_SURG_START (**canonical for time of the start of the surgical procedure relative to model time zero**)
 - **Description:** Time at which the surgical procedure, and with it the surgical noxious stimulus, begins, relative to model time zero (usually the start of anaesthetic drug administration). Time-fixed per subject. Used to switch on a surgical-stimulus term inside `model()` as `t >= T_SURG_START`, for example a stimulus effect that peaks at onset and then dissipates. Member of the auto-approved `T_<event>` family.
 - **Units:** min
@@ -26151,6 +26162,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:** none.
 - **Example models:** `HernandezLozano_2025_apramycin_invitro.R` (levels 6 and 7.4; apramycin's MIC is 4-fold higher at pH 6 for both strains -- EN591 32 vs 8 mg/L, ATCC 700336 16 vs 4 mg/L -- and for EN591 the pH levels additionally take separate SlopeS / SlopeR / kada estimates, whereas MIC-normalization alone lets ATCC 700336 share one drug-effect set across both), `Morse_2012_ghb_rbc_invitro.R` (levels 6.5 and 7.4; the whole Michaelis-Menten uptake parameter set of the proton-coupled transporter MCT1 switches on it, most sharply the Michaelis constant, 2.2 mM at pH 6.5 against 17.0 mM at pH 7.4 -- the transporter binds GHB nearly 8-fold more avidly at the lower pH).
 - **Notes:** General scope because medium / site pH is an experimental condition with the same meaning in any in vitro experiment, unlike the paper-specific integer coding of `BACT`. Scope broadened 2026-09-02 from antibacterial PD to in vitro work generally, when the Morse 2012 extraction needed the identical column for the pH of an erythrocyte uptake buffer: the covariate's role there -- deliberately varied, selecting a whole parameter set rather than entering as a slope, characterised at only two levels -- is the same in every respect, and forking a second pH canonical would have split one concept across two columns. Proton-coupled transporters (the MCT / SLC16 and SMCT / SLC5 families) are the expected recurring non-antibacterial use, because their affinity is pH-dependent by mechanism and the pH difference between blood and the renal tubule is often the scientific point of the paper. Recorded on the natural pH scale (a numeric such as 6 or 7.4), not as an integer level code, so the value is self-describing across papers. Pairs with `BACT`, which codes the strain and only the strain: the two factors are switched on jointly when a source parameter table is indexed by both. Do not use this column for a model in which pH is fixed rather than varied -- the in vivo siblings `HernandezLozano_2025_apramycin_mouse.R` and `HernandezLozano_2025_apramycin_human.R` deliberately omit it, because there pH is a property of the organ (kidney assumed 7.4, bladder assumed 6) that is baked into which per-site MIC applies, and the MICs are `fixed()` `ini()` parameters a user overrides for a different isolate. The motivating methodological point of the founding paper is that time-kill studies are conventionally run at neutral pH while the target site in a urinary tract infection is acidic, so this covariate is expected to recur in future urinary and other site-specific antibacterial PD extractions.
+
+### PH_DUODENUM (**canonical for the time-varying luminal pH of the duodenum**)
+- **Description:** pH of the duodenal fluid, measured in aspirates drawn through an intestinal tube at each sampling time after an oral dose. Enters a mechanistic oral absorption model continuously, through the pH-dependent solubility of an ionisable drug (for a weak acid `S = S0 * (1 + 10^(PH_DUODENUM - pKa))`), so it changes the duodenal dissolution rate from one sampling interval to the next.
+- **Units:** pH units
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- not a contrast against a baseline. Fasted duodenal pH in the founding study fluctuated between about 4.5 and 5.8 because of the low buffer capacity of intestinal fluid.
+- **Source aliases:**
+  - `pHduod_ti` -- Bermejo 2020 Supplement Equation 12 (pH in the duodenum at sampling time ti).
+- **Example models:** `Bermejo_2020_ibuprofen.R` (founding example; drives the duodenal ibuprofen solubility with Cs0 68 ug/mL and pKa 4.54).
+- **Notes:** Time-varying: supply one row per measured value. In the founding study each value is measured in fluid aspirated at its sampling time and so describes the interval leading up to it; the founding vignette solves with `covsInterpolation = "nocb"`. Member of a `PH_<SEGMENT>` family of luminal-pH columns (siblings `PH_JEJUNUM`, and by the same pattern `PH_STOMACH` / `PH_ILEUM` for future models), each spelled with the full segment name. Distinct from `PH_MEDIUM`, which is the pH of an in vitro medium or a site-of-action condition that selects a parameter set at discrete levels; a GI-segment pH that enters a solubility equation continuously and changes over time takes the segment column instead.
+
+### PH_JEJUNUM (**canonical for the time-varying luminal pH of the jejunum**)
+- **Description:** pH of the jejunal fluid, measured in aspirates drawn through an intestinal tube at each sampling time after an oral dose. Enters a mechanistic oral absorption model continuously, through the pH-dependent solubility of an ionisable drug (for a weak acid `S = S0 * (1 + 10^(PH_JEJUNUM - pKa))`).
+- **Units:** pH units
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- not a contrast against a baseline. Fasted jejunal pH in the founding study ranged from about 5.2 to 6.3.
+- **Source aliases:**
+  - `pHjeju_ti` -- Bermejo 2020 Supplement Equation 13 (pH in the jejunum at sampling time ti).
+- **Example models:** `Bermejo_2020_ibuprofen.R` (founding example; drives the jejunal ibuprofen solubility).
+- **Notes:** Sibling of `PH_DUODENUM`; see that entry for the `PH_<SEGMENT>` family, the interpolation of a measured series, and the distinction from `PH_MEDIUM`.
 
 ### PERFUSION_FETAL_TO_MATERNAL (**canonical for the dosed-circulation (perfusion-direction) indicator of an ex vivo dual-side placenta perfusion**)
 - **Description:** Binary indicator of which circulation of an ex vivo dual-side placental cotyledon perfusion the drug was added to: 1 = drug added to the fetal circulation (a fetal-to-maternal, FTM, transfer experiment); 0 = drug added to the maternal circulation (a maternal-to-fetal, MTF, experiment). The structural transfer model is the same in both directions. The indicator selects whatever the source fitted per direction, such as a direction-specific residual error, and in a closed-open configuration it also selects which circulation is the recirculating (closed) one and which is single-pass (open).
