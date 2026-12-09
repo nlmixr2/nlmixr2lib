@@ -8774,6 +8774,8 @@ navbar:
         href: articles/Zvada_2010_rifapentine.html
       - text: "Rifapentine mouse (Chang 2023)"
         href: articles/Chang_2023_rifapentine_rifabutin_mouse.html
+      - text: "Riliprubart (Chow 2023)"
+        href: articles/Chow_2023_riliprubart.html
       - text: "Rilotumumab (Zhang 2016)"
         href: articles/Zhang_2016_rilotumumab.html
       - text: "Rilpivirine (Aouri 2017)"
@@ -12096,6 +12098,7 @@ articles:
   - articles/Chou_2021_pfos_pbpk
   - articles/Chou_2022_igpbpk
   - articles/Choules_2024_vedotin_ddi
+  - articles/Chow_2023_riliprubart
   - articles/Choy_2016_T2DM_WHIG
   - articles/Chu_2016_vegf165b
   - articles/Chu_2024_allopurinol
