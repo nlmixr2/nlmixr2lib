@@ -1,0 +1,656 @@
+---
+title: "IL-6 classic and trans-signaling in endothelial cells (Song 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{IL-6 classic and trans-signaling in endothelial cells (Song 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Song_2023_interleukin6_signaling_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Song_2023_interleukin6_signaling_qsp"))$description`
+* Article: <https://doi.org/10.1038/s41540-023-00308-2> (open access, PMC10514195)
+
+Song et al. built a mass-action model of interleukin-6 (IL-6) signaling in
+human umbilical vein endothelial cells (HUVEC). IL-6 signals either through
+membrane-bound IL-6 receptor (IL-6R; *classic* signaling) or through soluble
+IL-6R (sIL-6R; *trans*-signaling). Both routes recruit gp130 into a shared
+signaling complex that phosphorylates STAT3 and activates the MAPK
+(Ras-Raf-MEK-ERK) and PI3K/Akt pathways. The STAT3 module (with SOCS3
+negative feedback) is adapted from Reeh 2019, the ERK and Akt modules from
+Song and Finley 2020.
+
+The packaged model is a line-by-line port of the authors' MATLAB right-hand
+side `coreFile_IL6` printed at the end of the Supplementary File (62 species,
+55 reactions R1-R55), with the parameter values of Supplementary Tables 2, 3
+and 6. It is not a PK model: there is no drug, no subject and no
+between-subject variability, so the validation below replaces NCA with the
+paper's own reported outputs (maximum phosphorylation within four hours,
+Table 1; dose-response curves, Figure 3; time courses, Figure 4), the
+dissociation constants it reports, and exact mass-balance identities.
+
+# Population
+
+All data are in vitro. The model was calibrated to digitised western-blot
+time courses (pSTAT3, ppAkt, pERK; 0-240 min) and 15-min pSTAT3
+dose-responses of HUVEC stimulated with 0-50 ng/mL IL-6 alone or with
+100 ng/mL sIL-6R (Zegeye 2018), and validated against HUVEC stimulated with
+10 ng/mL IL-6 alone or with 10 ng/mL sIL-6R (Lindkvist 2019). Particle swarm
+optimisation estimated 28 influential and identifiable variables (13 initial
+concentrations and 15 rate constants); the 12 parameter sets with the
+smallest weighted errors (26.53-33.80) and runs-test p > 0.05 are listed in
+Supplementary Table 6, and every prediction in the paper is the mean (with a
+95% interval) over those 12 sets.
+
+The model file carries **best-fit set 1** (lowest error) as its `ini()`
+values. The vignette below reproduces the paper's figures as the mean over
+all 12 sets by passing them as a per-solve parameter table.
+
+# Source trace
+
+| Model element | Value / form | Source |
+|---|---|---|
+| Reaction network R1-R55, rate laws | mass action; R5 `p9 * pSTAT3^2 * (1 + pSTAT3)`; R48 `p5 * Rcomplex / (1 + p13 * SOCS3)` | Supplementary Table 1; MATLAB `coreFile_IL6` (Supplementary File) |
+| Species balances `d/dt(...)` | 62 states, order `y(1)`-`y(62)` | MATLAB `coreFile_IL6` `dsdt(1)`-`dsdt(62)` |
+| IL-6 and sIL-6R constant | `d/dt(IL6) <- 0`, `d/dt(sIL6R) <- 0` | `dsdt(1) = 0`, `dsdt(6) = 0`; Discussion ("IL-6 and sIL-6 levels are constant over four hours") |
+| Non-refitted rate constants (40) | `fixed()` | Supplementary Table 3, column 'Values' |
+| Refitted rate constants (15): `p2cl`, `p13`, `p6`, `p8`, `p9`, `p11`, `p12`, `kf35`, `k_dpRaf`, `k_aMEKRaf`, `k_aERKMEK`, `ked3`, `k_dpERKp`, `k_aPIP2`, `k_aAkt` | best-fit set 1 | Supplementary Table 6, column 1 |
+| Refitted initial concentrations (13) | best-fit set 1 | Supplementary Table 6, column 1 |
+| Non-refitted initial concentrations: Ptase1 66.4, Ptase2 370, Ptase3 1660, Raf 66.4, PDK1 1580 nM | `fixed()` | Supplementary Table 2 |
+| `gp130(0) = ratio4 * IL6R_0`, `ratio4 = 46.8059 / 1.8` | linked to the fitted IL-6R | Methods 'Model construction'; Supplementary Table 2 (gp130 46.8059 nM at IL-6R 1.8 nM; bounds written as `[IL6R]*ratio4`) |
+| `pAkt(0) = pAkt_basal`, `pERK(0) = pERK_basal` | basal phosphorylation | Supplementary Table 2 (listed as species with non-zero initial concentration) |
+| All other species start at 0, including sIL-6R | -- | Supplementary Table 2; Methods ("negligible basal sIL-6R") |
+| Outputs `pSTAT3_total`, `ppAkt_total`, `pAkt_total`, `pERK_total` | sums of free and bound forms | Methods 'Parameterization'; Results ("we considered both singly and doubly phosphorylated forms of Akt") |
+| Time unit | seconds | Supplementary Table 3 units (s^-1) |
+
+# Simulation set-up
+
+IL-6 and sIL-6R are states with zero derivative, so a bolus dose (in nM) at
+time 0 sets their constant medium concentration. A trans-signaling-only
+scenario ("in the absence of IL-6R") removes membrane IL-6R by replacing the
+`IL6R` state with 0 at time 0 (`evid = 5`); gp130 is still computed from the
+fitted IL-6R level, as in the paper.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Song_2023_interleukin6_signaling_qsp"))
+```
+
+The 12 best-fit sets of Supplementary Table 6 (initial concentrations in nM,
+rate constants in the units of Supplementary Table 3):
+
+```{r fits}
+fits <- data.frame(
+  fit = 1:12,
+  IL6R_0 = c(
+    6.26617127778756, 6.52628476674959, 6.14372152118991, 6.15595712734021,
+    6.33367035832225, 6.73276071891338, 6.34029559295914, 6.58940190384776,
+    6.34029559295914, 6.52628476674959, 6.70049482937665, 6.65405459994552
+  ),
+  PI3K_0 = c(
+    0.000356470722231326, 0.194580577492373, 0.00875214078883405,
+    0.0542233394269445, 0.00181323401882521, 0.12895788409968,
+    0.0124517810516975, 0.000757482341568437, 0.0124517810516975,
+    0.194580577492373, 0.0386905936020497, 0.00881747546565984
+  ),
+  PP2A_0 = c(
+    15.3646922117012, 126271.071200677, 0.289555839780113, 0.258364504170521,
+    7.16244214396588, 319.300882480846, 0.526962488859367, 0.295296556948212,
+    0.526962488859367, 126271.071200677, 0.283926355627303, 11.9668779192503
+  ),
+  Akt_0 = c(
+    3999.63830108704, 8071.33380007972, 1365264.57314806, 119404.821588822,
+    5980.58715524699, 1655889.7251056, 6843.77817430361, 33631.745467966,
+    6843.77817430361, 8071.33380007972, 3041074.51766919, 15508132.5626946
+  ),
+  MEK_0 = c(
+    1.11546332021829, 50.4236252728271, 0.409158524595014, 135.901340197824,
+    389.663130279659, 97.3542151678918, 17.4568386037667, 56.1025689549637,
+    17.4568386037667, 50.4236252728271, 1892.30134784041, 4.96635167881558
+  ),
+  ERK_0 = c(
+    137536.4969627, 41876156.1524566, 4132.06533216518, 1714814.75251989,
+    72734.6037951267, 2896201.17706929, 5218.43678693095, 2400016.56775661,
+    5218.43678693095, 41876156.1524566, 3856.80690123891, 3682.37652530166
+  ),
+  PTEN_0 = c(
+    69.7113516361853, 22.1130159873807, 9660607.44537382, 90.2631533919479,
+    257967.717891441, 42.004642332409, 328.719180277651, 31.9217639019534,
+    328.719180277651, 22.1130159873807, 273.755907464019, 98.8224786158962
+  ),
+  Ras_GDP_0 = c(
+    79.5020313396527, 4.22511679919719, 15.1781945157317, 0.0919365041370045,
+    1.29330966386871, 0.561406237254656, 0.777926065124595, 0.611327552280042,
+    0.777926065124595, 4.22511679919719, 55538.591406277, 29374.3309070371
+  ),
+  PIP2_0 = c(
+    89.7951994951729, 171.994935224294, 16435.1768707417, 112751.499631934,
+    12166367.5421601, 212908.88079669, 37.5902488169673, 1075.01684321032,
+    37.5902488169673, 171.994935224294, 72740.1158386804, 471.865803484007
+  ),
+  PP2Aoff_0 = c(
+    0.0185679266229879, 12462.1139123753, 203.618387029589, 0.20322238550313,
+    0.0193337099323103, 14832.7778324081, 5363.81736241465, 0.0881116212208294,
+    5363.81736241465, 12462.1139123753, 11334.0708504388, 3643.2316053953
+  ),
+  STAT3_0 = c(
+    6.52237653216042, 6.75896968115082, 6.37675995576587, 6.38659457854462,
+    6.59059531855484, 6.99880898210505, 6.59922307369385, 6.87271457705372,
+    6.59922307369385, 6.75896968115082, 6.9873278142681, 6.93736742527982
+  ),
+  ked3 = c(
+    0.00204137788213056, 0.855073922581846, 0.00112337201907457,
+    4.10896960649732, 168.016737836046, 1.12458716249722, 0.0999918747406333,
+    0.000638801624139502, 0.0999918747406333, 0.855073922581846,
+    186.544200681944, 0.00114378545412736
+  ),
+  kf35 = c(
+    1.28285315303545e-05, 1.79100951306064e-07, 2.30428830382081e-05,
+    0.0010743187867767, 0.000815744421394932, 0.00379776010784741,
+    0.00527011256302094, 2.28019940809387e-05, 0.00527011256302094,
+    1.79100951306064e-07, 2.11945161729235e-07, 6.51731732869344e-07
+  ),
+  k_aMEKRaf = c(
+    0.0368859388069379, 1.57605418480615, 0.0910669640553924, 3.62426786583532,
+    0.0032078461972162, 0.00867334212126438, 0.000564263760183652,
+    0.0274663131850241, 0.000564263760183652, 1.57605418480615,
+    18.3096698232792, 0.00208509941695023
+  ),
+  k_dpERKp = c(
+    0.00125899471651097, 2.68044555137786e-06, 0.0027914582540021,
+    7.49243049196126e-07, 2.24272083515027e-07, 1.99142678356648e-06,
+    1.85127064694168e-05, 0.0048749387073998, 1.85127064694168e-05,
+    2.68044555137786e-06, 2.59606159337675e-07, 0.00401738635065786
+  ),
+  p12 = c(
+    0.996212917620227, 0.38070091085924, 0.374349214842326, 0.199049445636506,
+    0.671776503845707, 0.20905901723391, 0.979117142103448, 0.836519809030452,
+    0.979117142103448, 0.38070091085924, 0.536938784202558, 0.797073318722472
+  ),
+  k_aPIP2 = c(
+    0.0153105117568594, 0.000323665167098127, 1.10994877523128e-05,
+    4.18200746071246e-08, 5.01229792860948e-07, 1.03597756039141e-06,
+    0.0371373242577229, 0.000114380718682748, 0.0371373242577229,
+    0.000323665167098127, 6.44422422490989e-08, 0.000102554163890632
+  ),
+  p9 = c(
+    0.731229606852497, 5.72420401807617e-05, 0.0822180658975459,
+    0.0720232876357375, 0.00120773628286496, 0.0275025751325576,
+    0.0180990773919273, 0.0570766140919189, 0.0180990773919273,
+    5.72420401807617e-05, 0.388612816237902, 0.00150918574232576
+  ),
+  k_aAkt = c(
+    0.0113405031167602, 0.00348893322100285, 0.215168149284271,
+    1.69433416680718e-05, 3.29744801108005, 2.45635200253475e-05,
+    0.000573684470748609, 2.57491303999712e-05, 0.000573684470748609,
+    0.00348893322100285, 3.48895779605338e-06, 8.78270761052554e-06
+  ),
+  p11 = c(
+    0.00206289607661848, 0.362155780281049, 6.60380334977723, 2.84377081082495,
+    0.164599744437142, 0.000343416218043106, 0.0010840340061423,
+    0.000250100547929198, 0.0010840340061423, 0.362155780281049,
+    1.84829147317487, 0.0986255184379924
+  ),
+  k_dpRaf = c(
+    1.93034075857076e-05, 0.0647396448911701, 2.21319095889383e-05,
+    0.000611573215136917, 6.34710646401245e-05, 1.3865282519463e-05,
+    1.29983243128894e-05, 5.56949225805263e-05, 1.29983243128894e-05,
+    0.0647396448911701, 0.966246205264506, 1.91709317558544e-05
+  ),
+  p13 = c(
+    4051.05998554777, 109053.404510896, 4.45240148774198, 6.48921021053538,
+    20723.4149101953, 114062.655905335, 297519.268684676, 299885.733541289,
+    297519.268684676, 109053.404510896, 3.63325333472494, 27776.4012042648
+  ),
+  p8 = c(
+    0.000394668883019857, 0.00106042475970079, 0.000395852265274602,
+    0.000512711912073181, 0.000635787996622638, 0.00107759449781718,
+    0.000534380685843269, 0.000436632875675572, 0.000534380685843269,
+    0.00106042475970079, 0.000399389078260009, 0.000514996892944728
+  ),
+  k_aERKMEK = c(
+    2.70464874062787e-07, 0.00368343124405594, 6.97229233903673e-08,
+    1.59070418531619e-07, 1.25166574435481e-08, 3.21080464942384e-08,
+    9.96947377532356e-08, 0.000309999638272729, 9.96947377532356e-08,
+    0.00368343124405594, 3.10836528342316e-08, 6.91583498628787e-06
+  ),
+  p6 = c(
+    0.0159282770878098, 0.00577697841646736, 0.0159818811629664,
+    0.0118020548826698, 0.00970259338734762, 0.00610748002673656,
+    0.0118739052691326, 0.0158284914120806, 0.0118739052691326,
+    0.00577697841646736, 0.0176281831529969, 0.0129455549426174
+  ),
+  p2cl = c(
+    57.5841862440543, 60.9691523863754, 55.7441610661114, 55.9851898660742,
+    58.5366682221046, 65.1037226364833, 58.587227000433, 62.3866061208742,
+    58.587227000433, 60.9691523863754, 64.0603249841311, 63.2833920379876
+  ),
+  pERK_basal = c(
+    0.00095376843303591, 0.000718157406384315, 1.96906834701343e-06,
+    0.149777160842798, 8.5582874815548e-05, 0.0283072310578352,
+    3.08621223483372e-07, 0.124848603120068, 3.08621223483372e-07,
+    0.000718157406384315, 0.187505683648996, 0.00364435665843974
+  ),
+  pAkt_basal = c(
+    2.25968045047155e-06, 2.35053543771677e-08, 8.48984241269057e-07,
+    3.56477043064905e-07, 6.5986328977682e-05, 1.07367141854597e-06,
+    0.00057619974374932, 1.12109810534888e-07, 0.00057619974374932,
+    2.35053543771677e-08, 1.29979438507081e-08, 1.1060772044741e-08
+  )
+)
+```
+
+```{r fit1-matches-model}
+# The model file's defaults are best-fit set 1.
+ini_vals <- setNames(mod$iniDf$est, mod$iniDf$name)
+stopifnot(isTRUE(all.equal(
+  unname(ini_vals[setdiff(names(fits), "fit")]),
+  unname(unlist(fits[1, setdiff(names(fits), "fit")])),
+  tolerance = 1e-12
+)))
+```
+
+```{r helpers}
+# Build one solve per row of `design`. Columns: id, il6 (nM), sil6r (nM; a
+# value of "R" means 'equal to the fit's IL-6R'), il6r_present (TRUE/FALSE).
+make_events <- function(design, times) {
+  bind_rows(lapply(seq_len(nrow(design)), function(i) {
+    d <- design[i, ]
+    ev <- data.frame(id = d$id, time = 0, amt = d$il6, cmt = "IL6", evid = 1L)
+    if (d$sil6r > 0) {
+      ev <- bind_rows(ev, data.frame(id = d$id, time = 0, amt = d$sil6r, cmt = "sIL6R", evid = 1L))
+    }
+    if (!d$il6r_present) {
+      ev <- bind_rows(ev, data.frame(id = d$id, time = 0, amt = 0, cmt = "IL6R", evid = 5L))
+    }
+    bind_rows(ev, data.frame(id = d$id, time = times, amt = NA_real_, cmt = "pSTAT3", evid = 0L))
+  }))
+}
+
+solve_design <- function(model, design, times, extra_params = NULL) {
+  pars <- design |>
+    select(id, fit) |>
+    left_join(fits, by = "fit") |>
+    select(-fit)
+  if (!is.null(extra_params)) pars <- extra_params(pars)
+  rxSolve(
+    model, make_events(design, times),
+    params = pars, returnType = "data.frame",
+    atol = 1e-10, rtol = 1e-8, maxsteps = 1e6
+  ) |>
+    left_join(design, by = "id")
+}
+
+times_4h <- seq(0, 4 * 3600, by = 30)
+```
+
+# Dissociation constants (Supplementary Figure 6)
+
+The Results quote mean dissociation constants Kd = koff / kon for the four
+ligand-receptor reactions. Only the R1 off-rate `p2cl` was refitted, so R2-R4
+follow directly from Supplementary Table 3 and R1 is a mean over the 12 fits.
+
+```{r kd}
+kd <- data.frame(
+  reaction = c("R1 IL-6 + IL-6R", "R2 IL-6:IL-6R + gp130", "R3 IL-6 + sIL-6R", "R4 IL-6:sIL-6R + gp130"),
+  model = c(
+    mean(fits$p2cl / ini_vals[["p1cl"]]),
+    ini_vals[["p4cl"]] / ini_vals[["p3cl"]],
+    ini_vals[["p2tr"]] / ini_vals[["p1tr"]],
+    ini_vals[["p4tr"]] / ini_vals[["p3tr"]]
+  ),
+  paper = c(479.6, 0.05, 17.9, 0.02)
+)
+kd |>
+  mutate(model = signif(model, 4)) |>
+  rename("Reaction" = reaction, "Kd, packaged model (nM)" = model, "Kd, Results text (nM)" = paper) |>
+  knitr::kable()
+stopifnot(
+  abs(kd$model[1] / 479.6 - 1) < 0.001,
+  abs(kd$model[3] / 17.9 - 1) < 0.005,
+  # R2 and R4 are printed to one significant figure.
+  abs(kd$model[2] - 0.05) < 0.005,
+  abs(kd$model[4] - 0.02) < 0.005
+)
+```
+
+The mean fitted IL-6R level is also the "6.4 nM on average among the 12 best
+fits" used for the sIL-6R level in Figure 4 and Table 1:
+
+```{r il6r-mean}
+mean(fits$IL6R_0)
+stopifnot(abs(mean(fits$IL6R_0) - 6.4) < 0.05)
+```
+
+# Time courses (Figure 4)
+
+2 nM IL-6 with membrane IL-6R only (classic), 2 nM IL-6 with sIL-6R equal to
+each fit's IL-6R level and no membrane IL-6R (trans), and both receptors
+present (overall).
+
+```{r fig4-sim}
+scenarios <- c("Classic", "Trans", "Overall")
+design_t1 <- expand.grid(fit = 1:12, scenario = scenarios, stringsAsFactors = FALSE) |>
+  mutate(
+    id = row_number(),
+    il6 = 2,
+    il6r_present = scenario != "Trans"
+  ) |>
+  left_join(select(fits, fit, IL6R_0), by = "fit") |>
+  mutate(sil6r = ifelse(scenario == "Classic", 0, IL6R_0)) |>
+  select(-IL6R_0)
+
+sim_base <- solve_design(mod, design_t1, times_4h)
+```
+
+```{r fig4, fig.height = 3.5}
+sim_base |>
+  select(scenario, fit, time, pSTAT3 = pSTAT3_total, pAkt = pAkt_total, pERK = pERK_total) |>
+  pivot_longer(c(pSTAT3, pAkt, pERK), names_to = "output", values_to = "conc") |>
+  group_by(scenario, output, time) |>
+  summarise(mean = mean(conc), lo = quantile(conc, 0.025), hi = quantile(conc, 0.975), .groups = "drop") |>
+  mutate(output = factor(output, c("pSTAT3", "pAkt", "pERK"))) |>
+  ggplot(aes(time / 60, mean, colour = scenario, fill = scenario)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~output, scales = "free_y") +
+  labs(x = "Time (min)", y = "Concentration (nM)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+*Replicates Figure 4 of Song 2023: mean of the 12 best fits; the band is the
+2.5th-97.5th percentile of the 12 fits (the paper shows a 95% confidence
+interval of the mean, which is narrower).* As in the paper, trans-signaling
+pSTAT3 peaks at about 6.7 nM within the first minutes and settles near
+5 nM, classic pSTAT3 peaks near 3 nM, trans pAkt peaks near 2.7 nM at about
+15 min and falls to about 0.75 nM, and trans pERK peaks near 4.3 nM at about
+26 min (about 4.6 nM in Figure 4C) before returning to baseline; the overall
+curves overlap the trans curves.
+
+# Maximum responses (Table 1)
+
+Table 1 reports the mean over the 12 fits of the maximum pSTAT3, pAkt and
+pERK within four hours for four model variants: the baseline model, membrane
+IL-6R held constant like sIL-6R ("Receptors"), the R1/R2 rate constants set
+equal to the R3/R4 ones ("Params"), and both changes together.
+
+```{r table1-sim}
+# 'Receptors': membrane IL-6R becomes a constant input like sIL-6R.
+mod_rec <- rxode2::rxode2(readModelDb("Song_2023_interleukin6_signaling_qsp")) |>
+  model(d/dt(IL6R) <- 0)
+# 'Params': kinetic rates of R1/R2 set to those of R3/R4.
+same_rates <- function(p) {
+  p$p1cl <- ini_vals[["p1tr"]]
+  p$p2cl <- ini_vals[["p2tr"]]
+  p$p3cl <- ini_vals[["p3tr"]]
+  p$p4cl <- ini_vals[["p4tr"]]
+  p
+}
+
+max_table <- function(sim) {
+  sim |>
+    group_by(scenario, fit) |>
+    summarise(
+      pSTAT3 = max(pSTAT3_total), pAkt = max(pAkt_total), pERK = max(pERK_total),
+      .groups = "drop"
+    ) |>
+    group_by(scenario) |>
+    summarise(across(c(pSTAT3, pAkt, pERK), mean), .groups = "drop")
+}
+
+sim_t1 <- bind_rows(
+  max_table(sim_base) |> mutate(variant = "Baseline"),
+  max_table(solve_design(mod_rec, design_t1, times_4h)) |> mutate(variant = "Receptors"),
+  max_table(solve_design(mod, design_t1, times_4h, same_rates)) |> mutate(variant = "Params"),
+  max_table(solve_design(mod_rec, design_t1, times_4h, same_rates)) |> mutate(variant = "Params & Receptors")
+)
+
+paper_t1 <- tribble(
+  ~variant, ~scenario, ~pSTAT3, ~pAkt, ~pERK,
+  "Baseline", "Classic", 3.14, 0.18, 0.04,
+  "Baseline", "Trans", 6.70, 2.70, 4.64,
+  "Baseline", "Overall", 6.70, 2.69, 4.48,
+  "Receptors", "Classic", 6.69, 2.43, 0.95,
+  "Receptors", "Trans", 6.70, 2.70, 4.64,
+  "Receptors", "Overall", 6.70, 2.69, 5.67,
+  "Params", "Classic", 3.19, 0.18, 0.04,
+  "Params", "Trans", 6.70, 2.70, 4.64,
+  "Params", "Overall", 6.70, 2.70, 4.75,
+  "Params & Receptors", "Classic", 6.70, 2.70, 4.64,
+  "Params & Receptors", "Trans", 6.70, 2.70, 4.64,
+  "Params & Receptors", "Overall", 6.70, 2.73, 7.59
+)
+
+cmp_t1 <- paper_t1 |>
+  pivot_longer(c(pSTAT3, pAkt, pERK), names_to = "output", values_to = "paper") |>
+  left_join(
+    sim_t1 |> pivot_longer(c(pSTAT3, pAkt, pERK), names_to = "output", values_to = "model"),
+    by = c("variant", "scenario", "output")
+  ) |>
+  mutate(pct_diff = 100 * (model / paper - 1))
+```
+
+```{r table1-show}
+cmp_t1 |>
+  mutate(model = signif(model, 3), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "Variant" = variant, "Signaling" = scenario, "Output (max, nM)" = output,
+    "Song 2023 Table 1" = paper, "Packaged model" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+```{r table1-check}
+# The two row groups discussed below are bounded separately; every other row
+# must agree to within 5% (the classic pERK of 0.04 nM is printed to one
+# significant figure).
+classic_pakt <- cmp_t1$output == "pAkt" & cmp_t1$scenario == "Classic" &
+  cmp_t1$variant %in% c("Baseline", "Params")
+trans_perk <- cmp_t1$output == "pERK" & cmp_t1$scenario == "Trans"
+stopifnot(
+  all(abs(cmp_t1$pct_diff[cmp_t1$output == "pSTAT3"]) < 2),
+  all(abs(cmp_t1$pct_diff[!classic_pakt & !trans_perk]) < 5),
+  all(abs(cmp_t1$pct_diff[classic_pakt]) < 20),
+  all(abs(cmp_t1$pct_diff[trans_perk]) < 25)
+)
+```
+
+pSTAT3 reproduces to within 2% in every row, and most pAkt and pERK rows
+to within about 1-2%. The larger gaps have identifiable causes:
+
+* Classic pAkt (model 0.196 nM, Table 1 0.18 nM). The model value is the
+  mean over the 12 fits of each fit's maximum, which is also what the
+  paper's Figure 3B shows (about 0.2 nM at 2 nM IL-6). The maximum of the
+  12-fit *mean* time course is 0.177 nM, so Table 1 appears to report that
+  summary for this row.
+* Trans pERK (Baseline -6%, Receptors -15%). The mean over the 12 fits is
+  dominated by one fit whose maximum is about five times the next largest, and in
+  this network the trans-only run is not independent of the classic arm:
+  the shared complex can dissociate through the R2 reverse reaction into
+  IL-6:IL-6R and then release membrane IL-6R, so changing `p4cl` or holding
+  IL-6R constant changes the trans response. Table 1 prints the same trans
+  values (6.70, 2.70, 4.64) for all four variants, which the authors'
+  network as published does not produce. Disabling the classic arm entirely
+  (`p1cl` = `p2cl` = `p3cl` = `p4cl` = 0) gives a trans maximum pERK of
+  4.70 nM, close to the printed 4.64 nM; the vignette keeps the literal
+  reading (membrane IL-6R set to zero at time 0) because the paper does not
+  describe any other change.
+
+The mechanistic conclusions of Table 1 hold in the packaged model: holding
+IL-6R constant makes classic signaling as strong as trans-signaling for
+pSTAT3 and pAkt, equalising the binding rates alone changes little, and with
+both changes classic and trans responses coincide exactly (the two routes are
+then symmetric).
+
+```{r table1-symmetry}
+pr <- sim_t1 |> filter(variant == "Params & Receptors")
+stopifnot(
+  isTRUE(all.equal(unlist(pr[pr$scenario == "Classic", c("pSTAT3", "pAkt", "pERK")]),
+    unlist(pr[pr$scenario == "Trans", c("pSTAT3", "pAkt", "pERK")]),
+    tolerance = 1e-5
+  ))
+)
+```
+
+# Dose-response (Figure 3)
+
+Maximum response within four hours to 0-5 nM IL-6 alone (classic; panels
+A-C), and to 2 nM IL-6 with 0-100 nM sIL-6R in the absence of IL-6R (trans;
+panels D-F).
+
+```{r fig3-sim}
+il6_grid <- c(0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5)
+sil6r_grid <- c(0, 0.5, 1, 2, 4, 6.4, 10, 15, 20, 30, 50, 75, 100)
+design_f3 <- bind_rows(
+  expand.grid(fit = 1:12, conc = il6_grid) |>
+    mutate(panel = "Classic: IL-6 (nM)", il6 = conc, sil6r = 0, il6r_present = TRUE),
+  expand.grid(fit = 1:12, conc = sil6r_grid) |>
+    mutate(panel = "Trans: sIL-6R with 2 nM IL-6 (nM)", il6 = 2, sil6r = conc, il6r_present = FALSE)
+) |>
+  mutate(id = row_number(), scenario = panel)
+
+times_f3 <- seq(0, 4 * 3600, by = 60)
+f3 <- bind_rows(lapply(split(design_f3, design_f3$panel), function(d) {
+  d$id <- seq_len(nrow(d))
+  solve_design(mod, d, times_f3)
+})) |>
+  group_by(panel, conc, fit) |>
+  summarise(pSTAT3 = max(pSTAT3_total), pAkt = max(pAkt_total), pERK = max(pERK_total), .groups = "drop") |>
+  pivot_longer(c(pSTAT3, pAkt, pERK), names_to = "output", values_to = "max_conc") |>
+  group_by(panel, output, conc) |>
+  summarise(mean = mean(max_conc), lo = quantile(max_conc, 0.025), hi = quantile(max_conc, 0.975), .groups = "drop") |>
+  mutate(output = factor(output, c("pSTAT3", "pAkt", "pERK")))
+```
+
+```{r fig3, fig.height = 5.5}
+ggplot(f3, aes(conc, mean)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "orange") +
+  geom_line(colour = "darkorange", linewidth = 0.8) +
+  facet_grid(output ~ panel, scales = "free") +
+  labs(x = "Ligand concentration (nM)", y = "Maximum within 4 h (nM)") +
+  theme_bw()
+```
+
+*Replicates Figure 3 of Song 2023 (mean of the 12 best fits; band =
+2.5th-97.5th percentile of the fits).* Classic pSTAT3 and pAkt rise and
+plateau near 3.2 nM and 0.2 nM by about 2 nM IL-6, classic pERK stays at its
+basal level, and the trans responses plateau near 6.7 nM (pSTAT3), 2.8 nM
+(pAkt) and 9 nM (pERK), as in Figure 3A-F.
+
+```{r fig3-check}
+f3_at <- function(p, o, x) f3$mean[f3$panel == p & f3$output == o & f3$conc == x]
+cl <- "Classic: IL-6 (nM)"
+tr <- "Trans: sIL-6R with 2 nM IL-6 (nM)"
+stopifnot(
+  # Figure 3A/B plateaus (read from the figure: about 3.2 and 0.2 nM).
+  abs(f3_at(cl, "pSTAT3", 5) / 3.2 - 1) < 0.05,
+  abs(f3_at(cl, "pAkt", 5) / 0.2 - 1) < 0.15,
+  # Figure 3C: no ERK activation, the maximum is the basal pERK.
+  abs(f3_at(cl, "pERK", 5) / mean(fits$pERK_basal) - 1) < 0.01,
+  # Figure 3D-F plateaus at 100 nM sIL-6R (about 6.7, 2.8 and 9.3 nM).
+  abs(f3_at(tr, "pSTAT3", 100) / 6.7 - 1) < 0.05,
+  abs(f3_at(tr, "pAkt", 100) / 2.8 - 1) < 0.15,
+  abs(f3_at(tr, "pERK", 100) / 9.3 - 1) < 0.25
+)
+```
+
+# Mass balance
+
+Every reaction conserves its participants, so the totals below are constant
+in time. The receptor balance counts two gp130 per complex; pSTAT3 carries
+one activated complex (reaction R50 consumes `Rcomplex_a`), exactly as in
+the authors' code.
+
+```{r mass-balance}
+mb <- sim_base |>
+  transmute(
+    scenario, fit, time,
+    STAT3 = STAT3 + pSTAT3,
+    gp130 = gp130 + 2 * (Rcomplex + Rcomplex_a + Rcomplex_a_Ras_GDP + Rcomplex_a_pPI3K +
+      Rcomplex_a_pPI3K_PIP2 + pSTAT3),
+    Ras = Ras_GDP + Rcomplex_a_Ras_GDP + Ras_GTP + Raf_Ras_GTP + aRas_GTP,
+    Raf = Raf + Raf_Ras_GTP + aRaf + aRaf_Ptase1 + MEK_aRaf + pMEK_aRaf,
+    MEK = MEK + pMEK + MEKpp + MEK_aRaf + pMEK_aRaf + ppMEK_Ptase2 + pMEK_Ptase2 +
+      MEKpp_ERK + pERK_ppMEK,
+    ERK = ERK + pERK + ERKpp + MEKpp_ERK + pERK_ppMEK + ppERK_Ptase3 + pERK_Ptase3,
+    Akt = Akt + PIP3_Akt + PIP3_Akt_PDK1 + pAkt + PIP3_pAkt + PIP3_pAkt_PDK1 + ppAkt +
+      ppAkt_PP2A + pAkt_PP2A + ppAkt_PP2Aoff,
+    PDK1 = PDK1 + PIP3_Akt_PDK1 + PIP3_PDK1 + PIP3_pAkt_PDK1,
+    PP2A = PP2A + PP2Aoff + ppAkt_PP2A + pAkt_PP2A + ppAkt_PP2Aoff,
+    PI3K = PI3K + Rcomplex_a_pPI3K + Rcomplex_a_pPI3K_PIP2,
+    PIP = PIP2 + Rcomplex_a_pPI3K_PIP2 + PIP3 + PIP3_PTEN + PIP3_Akt + PIP3_Akt_PDK1 +
+      PIP3_PDK1 + PIP3_pAkt + PIP3_pAkt_PDK1
+  ) |>
+  pivot_longer(-c(scenario, fit, time), names_to = "pool", values_to = "total") |>
+  group_by(scenario, fit, pool) |>
+  summarise(rel_drift = (max(total) - min(total)) / max(total), .groups = "drop")
+
+mb |>
+  group_by(pool) |>
+  summarise(max_relative_drift = signif(max(rel_drift), 2), .groups = "drop") |>
+  rename("Conserved pool" = pool, "Max relative drift over 4 h" = max_relative_drift) |>
+  knitr::kable()
+stopifnot(max(mb$rel_drift) < 1e-5)
+```
+
+# Assumptions and deviations
+
+* **Structure from the authors' code.** The rate laws and species balances
+  follow the MATLAB function `coreFile_IL6` in the Supplementary File. Two
+  features of that code differ from a plain reading of Supplementary Table 1
+  and are kept as run: reaction R50 (`Rcomplex_a + STAT3 <-> pSTAT3`)
+  consumes the activated complex, which pSTAT3 then carries until it is
+  dephosphorylated; SOCS3 transcription (R5) and translation (R9) do not
+  consume pSTAT3 or SOCS3 mRNA. The constant written as "1nM" in R5 of
+  Supplementary Table 1 is the number 1 in the code.
+* **Time unit.** The rate constants are per second (Supplementary Table 3),
+  so model time is in seconds; the four-hour simulations run to 14400 s.
+* **IL-6 and sIL-6R as constant inputs.** Their time derivatives are zero in
+  the code. The packaged model sets them with a bolus dose in nM; the
+  trans-signaling-only scenarios of Figure 3D-F and Table 1 remove membrane
+  IL-6R by replacing the `IL6R` state with 0 at time 0.
+* **gp130 linked to the fitted IL-6R.** The Methods state that the IL-6R
+  level is "correlated ... with the gp130 level ... by one factor: ratio4",
+  and Supplementary Table 2 gives gp130 = 46.8059 nM at IL-6R = 1.8 nM, so
+  `ratio4 = 46.8059 / 1.8 = 26.003` (the Methods round it to 26) and
+  `gp130(0) = ratio4 * IL6R_0` uses each fit's estimated IL-6R. The other
+  reading, gp130 held at 46.8 nM, gives a mean trans-signaling maximum pERK
+  of about 0.27 nM against the 4.64 nM of Table 1, so it was rejected.
+* **Basal phosphorylation.** `pAkt_basal` and `pERK_basal` are listed in
+  Supplementary Table 2 among the species with non-zero initial
+  concentrations but are not states in `coreFile_IL6`; they are used as the
+  initial concentrations of singly phosphorylated Akt and ERK. The classic
+  maximum pERK of Table 1 (0.04 nM) equals the mean fitted `pERK_basal`
+  (0.041 nM), consistent with this reading.
+* **Which parameter set.** The paper uses all 12 best fits. The model file
+  carries set 1 (lowest weighted error); the other sets can be supplied as a
+  parameter table as in this vignette. In the supplementary table, sets 7 and
+  9 are identical to all printed digits, as are sets 2 and 10 (including the
+  weighted error), so two of the 12 published sets may be duplicated in
+  transcription. The means here use the table as printed. Because the pERK
+  means are dominated by one fit, a duplicated or mistranscribed set can
+  move them by several per cent.
+* **Trans-signaling scenario.** "In the absence of IL-6R" is implemented as
+  membrane IL-6R set to zero at time 0, with the network otherwise
+  unchanged. Table 1's identical trans values across all four model variants
+  are not reproduced by that reading (see *Maximum responses*); the closest
+  alternative, disabling reactions R1 and R2, is not described in the paper.
+* **Not reproduced.** Figure 2 (relative change against the training and
+  validation data) needs the ng/mL-to-nM conversion of the experimental IL-6
+  and sIL-6R concentrations, which the paper does not state; Figure 6
+  (two-way dose grid), Figure 7 and the Monte Carlo and PRCC analyses are
+  analyses of this model rather than additional model content.
+* **No variability or error model.** The model was fitted by weighted least
+  squares on relative changes; the paper's Monte Carlo variability (normal
+  and log-normal sampling around the estimates) is a robustness analysis, not
+  an estimated between-unit variability, and is not encoded.
