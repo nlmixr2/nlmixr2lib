@@ -1432,6 +1432,8 @@ navbar:
         href: articles/Han_2023_budesonide_dissolution.html
       - text: "Budigalimab (Powderly 2021)"
         href: articles/Powderly_2021_budigalimab.html
+      - text: "Bulevirtide (Shekhtman 2024)"
+        href: articles/Shekhtman_2024_bulevirtide.html
       - text: "Bumetanide pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
       - text: "Buprenorphine (Bjornsson 2023)"
@@ -14237,6 +14239,7 @@ articles:
   - articles/SheikhGhadzi_2017_T2DM_IGI_OGTT
   - articles/Sheiner_1979_tubocurarine
   - articles/Shekar_2014_meropenem
+  - articles/Shekhtman_2024_bulevirtide
   - articles/Shemesh_2019_atezolizumab
   - articles/Shemesh_2020_atezolizumab_tmb
   - articles/Shen_2013_belatacept
