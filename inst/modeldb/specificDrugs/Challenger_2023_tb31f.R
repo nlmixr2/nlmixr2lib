@@ -9,6 +9,7 @@ Challenger_2023_tb31f <- function() {
   )
   vignette <- "Challenger_2023_tb31f"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
