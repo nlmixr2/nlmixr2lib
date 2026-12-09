@@ -1082,6 +1082,17 @@ The MTP framework partitions the bacterial population into three states. The ori
 
 ---
 
+## Preclinical arthritis paw-edema outputs
+
+### paw_area (**canonical absolute hind-paw area disease-progression state**)
+- **Type:** compartment
+- **Role:** Absolute size of a rodent hind paw, in mm^2, as the state and observed output of a collagen-induced-arthritis (CIA) disease-progression model: the sum of the paw and ankle areas of one hind foot measured with digital calipers. It starts at the individual day-0 paw area (`paw_area(0) <- rbase`), grows at a zero-order natural-growth rate, and from disease onset carries an indirect-response edema term whose production a drug inhibits.
+- **Source aliases:** `Paw` -- Lon 2013 Eq. 4 notation ("paw volume", "paw size" and "paw edema" in the text, all in mm^2).
+- **Example models:** `Lon_2013_abatacept.R` (founding example: `d/dt(paw_area) <- r_paw_area + onset * ((kprod + kin) * (1 - inh) - kout * paw_area)`, with the natural-growth rate kgrow as `r_paw_area` and the onset switch at `tonset` days after collagen induction).
+- **Notes:** Carries an absolute size in mm^2, not a ratio. A model whose output is paw size normalised to its day-0 value (dimensionless, 1 at day 0) uses `paw_swelling` instead; do not divide `paw_area` by its baseline and keep the name. Residual error on this output is `propSd_paw_area` / `addSd_paw_area`.
+
+---
+
 ## Pompe-disease motor-function scores
 
 ### gmfm88cfb (**canonical GMFM-88 total percent score change-from-baseline output**)
