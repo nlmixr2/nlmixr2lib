@@ -8682,6 +8682,8 @@ navbar:
         href: articles/Kang_2020_quizartinib.html
       - text: "Quizartinib (Vaddady 2024)"
         href: articles/Vaddady_2024_quizartinib.html
+      - text: "R ketamine dog (Pargatzi 2024)"
+        href: articles/Pargatzi_2024_ketamine_dog.html
       - text: "R methadone (Aruldhas 2021)"
         href: articles/Aruldhas_2021_methadone.html
       - text: "RBP 7000 (Ivaturi 2017)"
@@ -9294,6 +9296,8 @@ navbar:
         href: articles/Otto_2021_s_ketamine.html
       - text: "S ketamine (Simons 2022)"
         href: articles/Simons_2022_s_ketamine.html
+      - text: "S ketamine dog (Pargatzi 2024)"
+        href: articles/Pargatzi_2024_ketamine_dog.html
       - text: "S ketamine ticlopidine (Ashraf 2018)"
         href: articles/Ashraf_2018_s_ketamine_ticlopidine.html
       - text: "S methadone (Aruldhas 2021)"
@@ -14220,6 +14224,7 @@ articles:
   - articles/Parasrampuria_2025_temsavir
   - articles/Parasuraman_2021_vancomycin
   - articles/Pardridge_2023_brain_plasma_protein_binding
+  - articles/Pargatzi_2024_ketamine_dog
   - articles/Parhiz_2024_mRNALNP
   - articles/Paris_2023_nusinersen_qsp
   - articles/Park_2001_ketoprofen

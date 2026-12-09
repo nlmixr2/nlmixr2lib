@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gardner 2024 olaratumab ([doi:10.3390/cancers16071323](https://doi.org/10.3390/cancers16071323)) -- adults with advanced cancer, updated with metastatic pancreatic cancer (olaratumab + nabpaclitaxel + gemcitabine).
+- Add Pargatzi 2024 S- and R-ketamine with S- and R-norketamine ([doi:10.3390/ani14071012](https://doi.org/10.3390/ani14071012)) -- awake male beagle dogs given low-dose intravenous racemic ketamine.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
