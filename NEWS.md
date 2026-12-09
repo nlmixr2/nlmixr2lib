@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Faelens 2022 tacrolimus ([doi:10.1002/psp4.12758](https://doi.org/10.1002/psp4.12758)) -- de novo adult kidney transplant recipients in the first 14 days after transplantation (base, covariate and joint hematocrit models).
+- Add Pawaskar 2022 garadacimab mPBPK/TMDD with FXIIa-mediated kallikrein activity and aPTT ([doi:10.1111/cts.13192](https://doi.org/10.1111/cts.13192)) -- cynomolgus monkeys (fit) and the 70 kg adult first-in-human projection.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

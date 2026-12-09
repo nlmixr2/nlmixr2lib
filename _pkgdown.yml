@@ -4728,6 +4728,10 @@ navbar:
         href: articles/Garcia_2025_garadacimab.html
       - text: "Garadacimab hae attack (Garcia 2025)"
         href: articles/Garcia_2025_garadacimab.html
+      - text: "Garadacimab mpbpk cyno (Pawaskar 2022)"
+        href: articles/Pawaskar_2022_garadacimab.html
+      - text: "Garadacimab mpbpk human (Pawaskar 2022)"
+        href: articles/Pawaskar_2022_garadacimab.html
       - text: "Garenoxacin (Tanigawara 2012)"
         href: articles/Tanigawara_2012_garenoxacin.html
       - text: "Garenoxacin (VanWart 2004)"
@@ -14884,6 +14888,7 @@ articles:
   - articles/Patel_2025_radamts13_exposure_response
   - articles/Patidar_2024_mAb_size_charge_fcrn
   - articles/Paule_2011_hydroxyurea
+  - articles/Pawaskar_2022_garadacimab
   - articles/Pei_2016_iloperidone
   - articles/Pei_2023_tacrolimus
   - articles/Pejcic_2024_clopidogrel
