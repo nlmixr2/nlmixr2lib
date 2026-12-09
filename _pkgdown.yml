@@ -11254,6 +11254,8 @@ navbar:
         href: articles/Savic_2022_voxelotor.html
       - text: "Vrc01 (Huang 2017)"
         href: articles/Huang_2017_vrc01.html
+      - text: "Vrc01 (Reeves 2023)"
+        href: articles/Reeves_2023_vrc01.html
       - text: "Vupanorsen (Ahn 2023)"
         href: articles/Ahn_2023_vupanorsen.html
       - text: "Vutrisiran (Sten 2023)"
@@ -14020,6 +14022,7 @@ articles:
   - articles/Reed_2025_meropenem_vaborbactam
   - articles/Reeder_2025_piperacillin_tazobactam
   - articles/Rees_2018_meropenem_ciprofloxacin
+  - articles/Reeves_2023_vrc01
   - articles/Reif_2013_ethinylestradiol_drospirenone
   - articles/ReigLopez_2020_mbq167
   - articles/Reijers_2016_trastuzumab

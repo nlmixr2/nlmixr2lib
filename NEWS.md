@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Reeves 2023 VRC01 PK and HIV-1 viral dynamics ([doi:10.1038/s41467-023-43384-y](https://doi.org/10.1038/s41467-023-43384-y)) -- adults who acquired HIV-1 during the AMP trials of VRC01.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

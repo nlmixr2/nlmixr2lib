@@ -1,0 +1,633 @@
+---
+title: "VRC01 and breakthrough HIV-1 viral load (Reeves 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VRC01 and breakthrough HIV-1 viral load (Reeves 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Reeves_2023_vrc01"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Reeves_2023_vrc01"))$description`
+* Article: <https://doi.org/10.1038/s41467-023-43384-y> (open access)
+* Author Correction: <https://doi.org/10.1038/s41467-024-46805-8>
+  (corrects citations only; no equation or parameter changes)
+* Authors' analysis code (Monolix model files and R scripts):
+  <https://github.com/FredHutch/AMPVLAnalysis>
+
+Reeves et al. analysed the pre-ART viral loads of participants who acquired
+HIV-1 during the Antibody Mediated Prevention (AMP) trials of the broadly
+neutralizing antibody VRC01. The packaged model is the paper's final
+"PKPD-V" model: a two-compartment VRC01 PK model feeds a target-cell-limited
+viral-dynamics model in which serum VRC01 blocks new infections through the
+in vitro neutralization curve of the acquired virus, weakened by an in vivo
+potency reduction factor of about 600, and in which more VRC01-resistant
+viruses carry a fitness cost on viral production.
+
+# Population
+
+The analysis used the 162 participants who acquired HIV-1 by week 80 in the
+two AMP trials: HVTN 704/HPTN 085 (cisgender men and transgender persons in
+Brazil, Peru, the USA and Switzerland) and HVTN 703/HPTN 081 (women in
+sub-Saharan Africa), aged 18 to 50 years, who received VRC01 10 mg/kg,
+VRC01 30 mg/kg or saline placebo intravenously every 8 weeks for ten
+infusions (Methods; Supplementary Table 1). Supplementary Data 3 gives final
+individual viral-dynamics parameters for 158 of them: 62 placebo, 53 VRC01
+10 mg/kg and 43 VRC01 30 mg/kg recipients. VRC01 sensitivity of each acquired
+virus was measured as the IC50 and IC80 in the TZM-bl neutralization assay;
+sensitive viruses have IC80 < 1 ug/mL. Weight, age and sex were not
+tabulated for this cohort.
+
+# Model structure
+
+The VRC01 PK is a two-compartment model with linear clearance, a power effect
+of body weight on CL and a trial effect on CL and Vp (Supplementary Table 4;
+the same estimates as the AMP popPK model of Seaton et al. 2023, which this
+paper cites). The viral dynamics follow Methods Eq. 5, in the form of the
+authors' Monolix file `PKPD_Holte.txt`:
+
+* `d/dt(target) = alpha_S - delta_S * S - beta * (1 - nu) * S * V`
+* `d/dt(infected) = beta * (1 - nu) * S * V - kappa * I^n * I`
+* `d/dt(virus) = pi * I - gamma * V - beta * (1 - nu) * S * V`
+* `nu = 1 / (1 + (PT50 / rho)^-h)`, `PT50 = Cc / IC50` (Eq. 7)
+* `h = -ln(4) / ln(IC50 / IC80)` (Eq. 3), or 1.2318 when the IC80 is
+  censored at 100 ug/mL
+* `log10 pi = log10 pi_pop + b_pi * (log10 IC80 - 0.638)` (Eq. 6)
+
+Viral states are concentrations: cells/uL for `target` and `infected`,
+copies/uL for `virus`. The output `viral_load` is copies/mL
+(`virus * 1000`) and `log10_viral_load` its log10.
+
+**How to simulate an infection.** Target cells start at their virus-free
+steady state `alpha_S / delta_S` and remain there until acquisition. As in
+the authors' code, acquisition is two dose records at the infection time,
+each of amount `1e-5`: one into `virus` (0.01 copies/mL) and one into
+`infected`, which the model scales by `gamma / pi` to the quasi-equilibrium
+infected-cell level. VRC01 is dosed in mg into `central` as an infusion.
+Because the model has two residual-error endpoints (`Cc` and `viral_load`),
+observation rows carry `dvid = 1` (both outputs come back as columns).
+
+```{r helpers}
+mod <- readModelDb("Reeves_2023_vrc01")
+mod_typ <- rxode2::zeroRe(mod)
+
+inf_dur <- 1 / 24 # 1-hour infusion (duration not reported)
+dose_times <- seq(0, by = 56, length.out = 10) # ten infusions every 8 weeks
+
+# VRC01 infusions, mg into central (dose_mgkg * WT * multiplier)
+vrc01_doses <- function(dose_mgkg, wt, mult = 1) {
+  if (dose_mgkg == 0 || mult == 0) {
+    return(NULL)
+  }
+  amt <- dose_mgkg * wt * mult
+  data.frame(
+    time = dose_times, evid = 1L, cmt = "central",
+    amt = amt, rate = amt / inf_dur, dvid = NA_integer_
+  )
+}
+
+# Acquisition at t_inf: 1e-5 copies/uL into virus and 1e-5 (scaled in the
+# model by gamma / pi) into infected
+infection_doses <- function(t_inf) {
+  data.frame(
+    time = t_inf, evid = 1L, cmt = c("virus", "infected"),
+    amt = 1e-5, rate = 0, dvid = NA_integer_
+  )
+}
+
+obs_rows <- function(times) {
+  data.frame(
+    time = times, evid = 0L, cmt = NA_character_,
+    amt = 0, rate = 0, dvid = 1L
+  )
+}
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lcl` (CL) | 0.575 L/day | Supplementary Table 4 |
+| `lvc` (Vc) | 3.532 L | Supplementary Table 4 |
+| `lq` (Q) | 0.676 L/day | Supplementary Table 4 |
+| `lvp` (Vp) | 4.749 L | Supplementary Table 4 |
+| `e_wt_cl` | 0.331 | Supplementary Table 4, 'Body weight influence on CL' |
+| `e_study_hvtn704_cl` | 0.111 | Supplementary Table 4, 'Study influence on CL' |
+| `e_study_hvtn704_vp` | 0.165 | Supplementary Table 4, 'Study influence on Vp' |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | SD 0.172, 0.248, 0.064, 0.145 | Supplementary Table 4 |
+| `propSd` | 0.188 | Supplementary Table 4 |
+| `lalpha_s` (alpha_S) | 38.26 cells/uL/day, fixed | Supplementary Table 5, Previous RV217 |
+| `ldelta_s` (delta_S) | 6.77e-4 /day, fixed | Supplementary Table 5, Previous RV217 |
+| `log10_beta` | -4.33, fixed | Supplementary Table 5, Previous RV217 |
+| `log10_pi` | 1.32, fixed | Supplementary Table 5, Previous RV217 |
+| `lkappa` (kappa) | 0.43, fixed | Supplementary Table 5, Previous RV217 |
+| `lnpow` (n) | 0.14, fixed | Supplementary Table 5, Previous RV217 |
+| `lgamma` (gamma) | 23 /day, fixed | Supplementary Table 5; `g = 23` in `PKPD_Holte.txt` |
+| `b_pi_ic80` | -0.07 | Supplementary Table 5, Indirect effects |
+| `log10_ic80_ref` | 0.638, fixed | Methods Eq. 6 (median, not printed); authors' scripts `log10(gmt80ls) - 0.638` |
+| `log10_rho` | 2.79823 | Supplementary Table 5 (2.80); Supplementary Data 3 `lrho_mode`; Results rho = 628 |
+| `hill_imp` | 1.2318108, fixed | Methods (population mean Hill slope); Supplementary Data 3 `hill_ls` of censored IC80 |
+| `etaldelta_s`, `etalog10_beta`, `etalkappa` | SD 1.37, 0.61, 0.39 | Supplementary Table 5, Previous RV217 |
+| `etalog10_pi` | SD 0.14 | Supplementary Table 5, Indirect effects |
+| correlations of the four etas above | 0.91, -0.77, -0.22, -0.71, -0.41, 0.18 | Supplementary Table 5, Present RV217 |
+| `etalnpow` | SD 0.26, fixed | Supplementary Table 5, Previous RV217 |
+| `expSd_viral_load` | 1.16 (natural log), fixed | Supplementary Table 5 sigma_V; Monolix log-normal constant error in the authors' scripts |
+| Viral ODEs | | Methods Eq. 5; `PKPD_Holte.txt` (adds `- beta S V` to the virus equation) |
+| Neutralization | | Methods Eq. 7 |
+| Hill exponent | | Methods Eq. 3 |
+| Fitness cost on pi | | Methods Eq. 6 |
+| Initial conditions | S = alpha_S/delta_S, V = 1e-5 copies/uL, I = gamma V / pi | Methods; `2_Holte_Model.txt`, `04_create-mlx-pkpd-data.Rmd` (`AMT = 0.01/1e3`) |
+
+# Reproducing the authors' placebo viral-load metrics
+
+Supplementary Data 3 lists every participant's final individual parameters
+(the mode of the conditional distribution) together with the summary metrics
+the authors computed by simulating their model from those parameters: peak
+log10 viral load and its day, the set point (mean log10 viral load on days 90
+to 100 after acquisition in the authors' script), and the 3-month geometric
+mean viral load (trapezoidal area of log10 viral load to day 90, divided by
+90). For placebo recipients no VRC01 is present, so supplying the same
+individual parameters to the packaged model must return the same numbers.
+The etas that reproduce each participant's parameters are supplied as data
+columns, and the simulation grid is the authors' (0.1 day for 50 days, then
+daily).
+
+```{r placebo-known-answer}
+supp <- read.csv("data/Reeves_2023_vrc01_suppdata3.csv")
+pl <- dplyr::filter(supp, trt_cat == "Placebo")
+th <- setNames(mod_typ$iniDf$est, mod_typ$iniDf$name)
+
+grid <- c(seq(0, 50, by = 0.1), 51:225)
+ka_events <- dplyr::bind_rows(lapply(seq_len(nrow(pl)), function(i) {
+  p <- pl[i, ]
+  dplyr::bind_rows(infection_doses(0), obs_rows(grid)) |>
+    dplyr::mutate(
+      id = i, WT = 70, STUDY_HVTN704 = 0,
+      IC50_HIV_ENVELOPE = p$gmt50ls, IC80_HIV_ENVELOPE = p$gmt80ls,
+      etaldelta_s = log(p$dS_mode) - th[["ldelta_s"]],
+      etalog10_beta = p$lBt0_mode - th[["log10_beta"]],
+      etalog10_pi = p$lp_mode - (th[["log10_pi"]] +
+        th[["b_pi_ic80"]] * (log10(p$gmt80ls) - th[["log10_ic80_ref"]])),
+      etalkappa = log(p$dI_mode) - th[["lkappa"]],
+      etalnpow = log(p$n_mode) - th[["lnpow"]]
+    )
+}))
+
+ka_sim <- rxode2::rxSolve(
+  mod_typ, ka_events,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+)
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+ka_cmp <- ka_sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    peak = max(log10_viral_load),
+    peak_day = round(time[which.max(log10_viral_load)]),
+    setpt = mean(log10_viral_load[time >= 90 & time <= 100]),
+    auc_3mo = trap(time[time <= 90], log10_viral_load[time <= 90]) / 90,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    pub_id = pl$pub_id,
+    d_peak = peak - pl$model_log10peak,
+    d_peak_day = peak_day - pl$model_peak_day,
+    d_setpt = setpt - pl$model_setpt,
+    d_auc = auc_3mo - pl$geo_auc_3mo
+  )
+
+ka_cmp |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    max_abs_d_peak = max(abs(d_peak)),
+    max_abs_d_peak_day = max(abs(d_peak_day)),
+    max_abs_d_setpt = max(abs(d_setpt)),
+    median_abs_d_auc = median(abs(d_auc)),
+    max_abs_d_auc = max(abs(d_auc))
+  ) |>
+  knitr::kable(
+    digits = 5,
+    caption = "Packaged model minus Supplementary Data 3, 62 placebo recipients (log10 copies/mL; days)."
+  )
+```
+
+```{r placebo-known-answer-plot, fig.width = 6, fig.height = 4}
+ka_cmp |>
+  dplyr::mutate(published = pl$model_log10peak) |>
+  ggplot(aes(published, peak)) +
+  geom_abline(linetype = "dashed", colour = "grey50") +
+  geom_point() +
+  labs(
+    x = "Peak log10 viral load, Supplementary Data 3",
+    y = "Peak log10 viral load, packaged model",
+    title = "Placebo recipients: individual model peaks"
+  ) +
+  theme_bw()
+```
+
+Peak, peak day and set point agree to solver precision for every participant
+(the one-day peak-day differences are rounding of a peak that falls on a
+half-day). The 3-month mean agrees to better than 1e-3 log10 for most
+participants; about ten differ by up to 0.06 log10 (about 1% of the value)
+with the packaged model higher. Their peaks and set points still agree, and
+the offset does not move with solver tolerance, so it comes from how the
+authors' script assembled those trajectories rather than from the model
+equations; it is recorded under Assumptions and deviations.
+
+```{r placebo-known-answer-check}
+# Same parameters on both sides: the difference is numerical, so the bounds
+# are tight.
+stopifnot(
+  nrow(ka_cmp) == 62,
+  !anyNA(ka_cmp$peak),
+  max(abs(ka_cmp$d_peak)) < 0.005,
+  max(abs(ka_cmp$d_peak_day)) <= 1,
+  max(abs(ka_cmp$d_setpt)) < 0.02,
+  median(abs(ka_cmp$d_auc)) < 0.005,
+  max(abs(ka_cmp$d_auc)) < 0.1
+)
+```
+
+The authors' unadjusted reproductive number,
+`R0 = beta * pi * alpha_S / (delta_S * kappa * gamma)`, is also listed in
+Supplementary Data 3; the packaged parameters give it back exactly.
+
+```{r r0-check}
+r0 <- with(pl, 10^lBt0_mode * 10^lp_mode * aS_mode / (dS_mode * dI_mode * exp(th[["lgamma"]])))
+stopifnot(max(abs(r0 / pl$unadjusted_r0 - 1)) < 1e-6)
+```
+
+# Neutralization in vivo versus in vitro
+
+Eq. 7 divides the 50% titer by the potency reduction factor rho = 628. With
+the Hill exponent of Eq. 3, a serum concentration equal to rho times the
+IC80 (PT80 = 628) is needed for 80% neutralization in vivo, where PT80 = 1
+already gives 80% in vitro. The packaged model returns the in vivo
+neutralization as `1 - beta_eff / beta_v`; the check below solves it at
+exactly that concentration.
+
+```{r nu-check}
+rho <- 10^th[["log10_rho"]]
+ic50 <- 0.1
+ic80 <- 0.3
+h <- -log(4) / log(ic50 / ic80)
+# Bolus giving Cc = rho * IC80 at time zero in a typical subject
+vc_typ <- exp(th[["lvc"]])
+ev_nu <- dplyr::bind_rows(
+  data.frame(time = 0, evid = 1L, cmt = "central", amt = rho * ic80 * vc_typ, rate = 0, dvid = NA_integer_),
+  obs_rows(0)
+) |>
+  dplyr::mutate(id = 1, WT = 70, STUDY_HVTN704 = 0, IC50_HIV_ENVELOPE = ic50, IC80_HIV_ENVELOPE = ic80)
+s_nu <- rxode2::rxSolve(mod_typ, ev_nu, returnType = "data.frame")
+nu_model <- 1 - s_nu$beta_eff / s_nu$beta_v
+stopifnot(abs(s_nu$Cc - rho * ic80) < 1e-6 * rho * ic80, abs(nu_model - 0.8) < 1e-8)
+nu_model
+```
+
+```{r fig4c, fig.width = 6, fig.height = 4}
+# Replicates Figure 4c of Reeves 2023 (point estimate of rho only).
+pt80 <- 10^seq(-2, 5, by = 0.05)
+h_mean <- th[["hill_imp"]]
+pt50 <- pt80 * 4^(1 / h_mean) # PT50 = PT80 * IC80 / IC50
+dplyr::bind_rows(
+  data.frame(pt80 = pt80, blocked = 100 / (1 + pt50^-h_mean), curve = "in vitro (TZM-bl)"),
+  data.frame(pt80 = pt80, blocked = 100 / (1 + (pt50 / rho)^-h_mean), curve = "in vivo (rho = 628)")
+) |>
+  ggplot(aes(pt80, blocked, linetype = curve)) +
+  geom_line() +
+  scale_x_log10() +
+  labs(
+    x = "PT80 (serum VRC01 / IC80)", y = "% of cellular infections blocked",
+    linetype = NULL, title = "Figure 4c: in vivo potency reduction"
+  ) +
+  theme_bw()
+```
+
+# VRC01 pharmacokinetics
+
+```{r pk-cohort}
+set.seed(20231214)
+rxode2::rxSetSeed(20231214)
+n_per_arm <- 100
+pk_events <- dplyr::bind_rows(lapply(c(10, 30), function(dose_mgkg) {
+  off <- if (dose_mgkg == 10) 0L else n_per_arm
+  wts <- exp(rnorm(n_per_arm, log(68), 0.2))
+  dplyr::bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    dplyr::bind_rows(
+      vrc01_doses(dose_mgkg, wts[i])[1, ],
+      obs_rows(c(0, inf_dur, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 35, 42, 49, 56))
+    ) |>
+      dplyr::mutate(
+        id = off + i, WT = wts[i], STUDY_HVTN704 = as.integer(i %% 2 == 0),
+        IC50_HIV_ENVELOPE = 1, IC80_HIV_ENVELOPE = 3,
+        treatment = paste0(dose_mgkg, " mg/kg")
+      )
+  }))
+}))
+stopifnot(!anyDuplicated(unique(pk_events[, c("id", "time", "evid", "cmt")])))
+pk_sim <- rxode2::rxSolve(mod, pk_events, keep = "treatment", returnType = "data.frame")
+```
+
+```{r pk-plot, fig.width = 6, fig.height = 4}
+pk_sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Days after first infusion", y = "Serum VRC01 (ug/mL)",
+    title = "First dosing interval: median and 90% interval"
+  ) +
+  theme_bw()
+```
+
+```{r pknca}
+sim_nca <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- pk_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+  route = "intravascular", duration = inf_dur
+)
+intervals <- data.frame(
+  start = 0, end = 56,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, clast.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "clast.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "AUC0-56 d (ug*day/mL)" = auclast,
+    "Trough day 56 (ug/mL)" = clast.obs
+  ) |>
+  knitr::kable(digits = 1, caption = "Median NCA over the first 8-week interval, 100 simulated recipients per arm.")
+```
+
+Reeves 2023 does not tabulate NCA values, so there is no published NCA to
+compare against. The structural check below confirms that the typical
+70 kg, HVTN 703/HPTN 081 profile gives `AUC0-inf = Dose / CL` for a single
+infusion.
+
+```{r auc-closed-form}
+ev_auc <- dplyr::bind_rows(
+  vrc01_doses(30, 70)[1, ],
+  obs_rows(c(0, inf_dur, seq(0.5, 2000, by = 0.5)))
+) |>
+  dplyr::mutate(id = 1, WT = 70, STUDY_HVTN704 = 0, IC50_HIV_ENVELOPE = 1, IC80_HIV_ENVELOPE = 3)
+s_auc <- rxode2::rxSolve(mod_typ, ev_auc, returnType = "data.frame")
+auc_num <- trap(s_auc$time, s_auc$Cc)
+auc_ref <- 30 * 70 / exp(th[["lcl"]])
+stopifnot(abs(auc_num / auc_ref - 1) < 0.01)
+c(numerical = auc_num, dose_over_cl = auc_ref)
+```
+
+# Higher-titer scenarios (Figure 5c, 5e)
+
+The authors re-simulated VRC01 recipients with the doses removed, or
+multiplied by 10, 100 and 1000 as a proxy for more potent antibodies or
+combinations. The table below does the same for one typical participant
+(70 kg, HVTN 703/HPTN 081, 30 mg/kg) infected on day 70, two weeks after the
+second infusion, with a VRC01-sensitive (IC50 0.1, IC80 0.3 ug/mL) or a
+resistant (IC50 5, IC80 20 ug/mL) virus.
+
+```{r titer-scenarios}
+scen <- tidyr::expand_grid(
+  mult = c(0, 1, 10, 100, 1000),
+  strain = c("sensitive", "resistant")
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    ic50 = ifelse(strain == "sensitive", 0.1, 5),
+    ic80 = ifelse(strain == "sensitive", 0.3, 20)
+  )
+t_inf <- 70
+scen_events <- dplyr::bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+  s <- scen[i, ]
+  dplyr::bind_rows(
+    vrc01_doses(30, 70, mult = s$mult),
+    infection_doses(t_inf),
+    obs_rows(sort(unique(c(seq(0, 300, by = 1), t_inf + seq(0, 60, by = 0.1)))))
+  ) |>
+    dplyr::mutate(
+      id = s$id, WT = 70, STUDY_HVTN704 = 0,
+      IC50_HIV_ENVELOPE = s$ic50, IC80_HIV_ENVELOPE = s$ic80
+    )
+}))
+scen_sim <- rxode2::rxSolve(mod_typ, scen_events, returnType = "data.frame") |>
+  dplyr::left_join(dplyr::select(scen, id, mult, strain), by = "id")
+
+scen_tab <- scen_sim |>
+  dplyr::filter(time >= t_inf, time <= t_inf + 90) |>
+  dplyr::group_by(id, mult, strain) |>
+  dplyr::summarise(
+    pt80_at_infection = Cc[which.min(abs(time - t_inf))] /
+      ifelse(strain[1] == "sensitive", 0.3, 20),
+    peak = max(log10_viral_load),
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(strain) |>
+  dplyr::mutate(peak_drop = peak[mult == 0] - peak) |>
+  dplyr::ungroup()
+
+scen_tab |>
+  dplyr::select(strain, mult, pt80_at_infection, peak, peak_drop) |>
+  dplyr::rename(
+    "Virus" = strain, "Dose multiplier" = mult,
+    "PT80 at infection" = pt80_at_infection,
+    "Peak log10 VL" = peak, "Drop vs no VRC01 (log10)" = peak_drop
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r titer-plot, fig.width = 7, fig.height = 4}
+scen_sim |>
+  dplyr::filter(time >= t_inf, time <= t_inf + 90) |>
+  ggplot(aes(time - t_inf, pmax(log10_viral_load, log10(50)),
+    colour = factor(mult)
+  )) +
+  geom_line() +
+  facet_wrap(~strain) +
+  labs(
+    x = "Days after acquisition", y = "log10 viral load (copies/mL; floor 50)",
+    colour = "Dose multiplier",
+    title = "Figure 5c analogue for a typical participant"
+  ) +
+  theme_bw()
+```
+
+The paper reports that the peak falls by a median of about 3 log10 for
+sensitive acquisitions at 10 times the AMP titer, that resistant
+acquisitions need 100 to 1000 times the titer for the same drop, and that
+above 100 times the model starts to predict complete prevention. The typical
+participant shows the same pattern. These are single deterministic solves,
+so the checks are on the computed values.
+
+```{r titer-check}
+pk_of <- function(v, m) scen_tab$peak_drop[scen_tab$strain == v & scen_tab$mult == m]
+stopifnot(
+  pk_of("sensitive", 1) < 1, # AMP titer: transient, modest effect
+  pk_of("sensitive", 10) > 2,
+  pk_of("resistant", 10) < 1,
+  pk_of("resistant", 1000) > 3,
+  # 100x a sensitive virus: viraemia never rises above the inoculum
+  max(scen_tab$peak[scen_tab$strain == "sensitive" & scen_tab$mult == 100]) < -1.9,
+  all(diff(scen_tab$peak[scen_tab$strain == "resistant"]) <= 1e-6)
+)
+```
+
+# Simulated placebo viral loads with between-participant variability
+
+A stochastic cohort of 200 placebo-like participants (acquired-virus IC50 and
+IC80 resampled from Supplementary Data 3) compared with the distribution of
+the authors' individual model metrics for the 62 placebo recipients. The
+simulated cohort draws from the full population distribution, while the
+individual estimates are shrunk toward the typical values, so only the
+centres are compared.
+
+```{r placebo-cohort}
+set.seed(20231215)
+rxode2::rxSetSeed(20231215)
+n_pl <- 200
+idx <- sample(nrow(pl), n_pl, replace = TRUE)
+pl_events <- dplyr::bind_rows(lapply(seq_len(n_pl), function(i) {
+  dplyr::bind_rows(infection_doses(0), obs_rows(c(seq(0, 50, by = 0.25), 51:120))) |>
+    dplyr::mutate(
+      id = i, WT = 70, STUDY_HVTN704 = 0,
+      IC50_HIV_ENVELOPE = pl$gmt50ls[idx[i]], IC80_HIV_ENVELOPE = pl$gmt80ls[idx[i]]
+    )
+}))
+pl_sim <- rxode2::rxSolve(mod, pl_events, returnType = "data.frame")
+stopifnot(!anyNA(pl_sim$log10_viral_load))
+
+pl_metrics <- pl_sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    peak = max(log10_viral_load),
+    setpt = mean(log10_viral_load[time >= 90 & time <= 100]),
+    .groups = "drop"
+  )
+pl_centre <- data.frame(
+  metric = c("Peak log10 VL", "Set point log10 VL"),
+  simulated_median = c(median(pl_metrics$peak), median(pl_metrics$setpt)),
+  supplementary_data_3_median = c(median(pl$model_log10peak), median(pl$model_setpt))
+)
+knitr::kable(pl_centre, digits = 2)
+```
+
+```{r placebo-cohort-plot, fig.width = 6, fig.height = 4}
+pl_sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q10 = quantile(log10_viral_load, 0.1), q50 = median(log10_viral_load),
+    q90 = quantile(log10_viral_load, 0.9), .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = pmax(q10, -2), ymax = q90), alpha = 0.2) +
+  geom_line() +
+  labs(
+    x = "Days after acquisition", y = "log10 viral load (copies/mL)",
+    title = "Placebo: median and 80% interval, 200 simulated participants"
+  ) +
+  theme_bw()
+```
+
+```{r placebo-cohort-check}
+# Centres only: robust to which participants land in the tails.
+stopifnot(
+  abs(median(pl_metrics$peak) - median(pl$model_log10peak)) < 1,
+  abs(median(pl_metrics$setpt) - median(pl$model_setpt)) < 0.75
+)
+```
+
+# Assumptions and deviations
+
+* **Model code over printed equations.** The virus equation includes the
+  loss of virions on infection, `- beta (1 - nu) S V`, which is in the
+  authors' Monolix files (`Holte_Model.txt`, `PKPD_Holte.txt`) and R code and
+  in the RV217 source model (Reeves 2021, Eq. 4.1), but not in the printed
+  Eq. 4/5 of this paper. The initial viral load is `1e-5` copies/uL
+  (0.01 copies/mL) as in the authors' data and model files
+  (`AMT = 0.01/1e3`, `V_0 = V0/1e3`); the Methods text gives 0.01 copies/uL.
+  The placebo reproduction above confirms the code form.
+* **Residual error scale.** Supplementary Table 5 describes sigma_V = 1.16 as
+  an SD in log10 copies/mL, but the authors' Monolix setup is
+  `obs_dist = "lognormal"`, `error_model = "constant"` on viral load in
+  copies/mL, which places the SD on the natural-log scale (0.50 log10). The
+  scripts convert the RV217 SD with `log(10^a)` before using it, and the
+  published RV217 value is 0.45 log10 (about 1.04 on the natural-log scale),
+  in line with 1.16 being natural-log. The model uses
+  `viral_load ~ lnorm(1.16)`.
+* **IC80 centring.** Eq. 6 centres log10 IC80 on "the median value", which is
+  not printed; the authors' scripts use 0.638 (IC80 = 4.35 ug/mL).
+* **Censored IC80.** An IC80 at the 100 ug/mL assay limit gets the mean Hill
+  exponent of the uncensored VRC01 recipients, 1.2318 (Supplementary Data 3;
+  the paper prints only "the population mean Hill slope"). A resistant virus
+  is supplied with IC50 = 100 ug/mL. The model applies this rule internally
+  from the supplied IC50 and IC80; the least-sensitive isolate is used when a
+  participant has several.
+* **Fixed versus estimated.** Parameters carried from the authors' RV217
+  model were held fixed in every AMP fit and are `fixed()` here. The
+  correlations, the fitness-cost slope and its SD were estimated on AMP
+  placebo recipients and rho on VRC01 recipients; these are left free. The
+  PK parameters were estimated in the AMP popPK analysis. In the final
+  PKPD-V fit every parameter except rho was held at these values and each
+  VRC01 recipient's PK parameters entered as fixed individual values; the
+  packaged model instead carries the population PK model with its
+  between-participant variability, so it can simulate new participants.
+* **The 'Previous RV217' values** in Supplementary Table 5 differ from the
+  published RV217 estimates (Reeves 2021 Supplementary Table 2, for example
+  alpha_S 42.7 and sigma_V 0.45 log10). The AMP paper's values are used.
+* **Time from acquisition to first positive** (t0, median 16.46 days, SD of
+  the log 0.38; Supplementary Table 5) is a feature of the estimation, not of
+  the dynamics: the packaged model starts infection at the dose time the user
+  chooses.
+* **Placebo 3-month mean.** For about ten of 62 placebo recipients the
+  packaged model's 3-month mean log10 viral load is up to 0.06 log10 higher
+  than Supplementary Data 3, while peak and set point agree; the cause is not
+  identified and the difference does not depend on solver tolerance.
+* **PK.** The centring weight for the weight effect on CL is not printed;
+  70 kg is used. The trial effect has HVTN 703/HPTN 081 as reference, which
+  the placebo rows of Supplementary Data 3 confirm (typical CL 0.575 versus
+  0.6425 L/day). The infusion duration is not reported; 1 hour is used. The
+  simulated weights (log-normal, median 68 kg) are illustrative.
+* **Guards.** `max(infected, 0)` and `max(virus, 0)` in the nonlinear and
+  infection terms keep the solve defined if round-off takes a state below
+  zero; they do not change a non-negative solution.
+* **Not packaged:** the observation model for left-censored viral loads
+  (below the assay limit) and the per-participant infection-time model used
+  during estimation.
