@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cai 2024 ALS placebo-arm overall survival and ALSFRS-R decline MBMA ([doi:10.1186/s13023-024-03057-5](https://doi.org/10.1186/s13023-024-03057-5)) -- placebo arms of 47 randomized amyotrophic lateral sclerosis trials. Registers the `T_SYMPT_ALS` and `CONMED_RILUZOLE_PCT` covariates and the `alsfrsrcfb` output.
+- Add Farrington 2024 meropenem bacterial-kill and emergent-resistance PK/PD ([doi:10.1128/mbio.03165-23](https://doi.org/10.1128/mbio.03165-23)) -- neutropenic rabbit model of Pseudomonas aeruginosa hospital-acquired pneumonia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
