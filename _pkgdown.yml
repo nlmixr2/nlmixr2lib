@@ -6806,6 +6806,10 @@ navbar:
         href: articles/You_2026_moxifloxacin_tb_ttp.html
       - text: "Moxifloxacin ttp28d (You 2026)"
         href: articles/You_2026_moxifloxacin_tb_ttp.html
+      - text: "Mrna1273 igg (Stoddard 2023)"
+        href: articles/Stoddard_2023_mrna1273.html
+      - text: "Mrna1273 nab (Stoddard 2023)"
+        href: articles/Stoddard_2023_mrna1273.html
       - text: "Mrna1273 qsp (Dasti 2025)"
         href: articles/Dasti_2025_mrna_vaccines.html
       - text: "Mt107 cyclosporine mouse pbpk (Taddio 2018)"
@@ -14390,6 +14394,7 @@ articles:
   - articles/Stitt_2026_tranexamicAcid
   - articles/Stocker_2012_oxypurinol
   - articles/Stockmann_2015_vancomycin
+  - articles/Stoddard_2023_mrna1273
   - articles/Stodtmann_2021_elagolix
   - articles/Stodtmann_2021_veliparib
   - articles/Storgaard_2026_tetrahydrocannabinol
