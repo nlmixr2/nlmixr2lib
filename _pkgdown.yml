@@ -7146,6 +7146,8 @@ navbar:
         href: articles/Chen_2024_nirmatrelvir_ritonavir.html
       - text: "Nirmatrelvir (Zhang 2024)"
         href: articles/Zhang_2024_nirmatrelvir.html
+      - text: "Nirmatrelvir rat (Avedissian 2024)"
+        href: articles/Avedissian_2024_nirmatrelvir_rat.html
       - text: "Nirsevimab (Clegg 2024)"
         href: articles/Clegg_2024_nirsevimab.html
       - text: "Nisin amikacin (Landersdorfer 2013)"
@@ -11680,6 +11682,7 @@ articles:
   - articles/Aubry_2025_ceftazidime_avibactam_colistin
   - articles/Augustin_2023_warfarin_qsp
   - articles/Avachat_2025_vancomycin
+  - articles/Avedissian_2024_nirmatrelvir_rat
   - articles/Axelsen_2024_selexipag
   - articles/Ayyar_2022_il17a_target_engagement
   - articles/Ayyar_2024_givosiran
