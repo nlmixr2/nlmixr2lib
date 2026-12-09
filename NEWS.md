@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ali 2023 change in QTcF, maximum QTcF and maximum change in QTcF with clofazimine + moxifloxacin ([doi:10.1128/aac.01448-22](https://doi.org/10.1128/aac.01448-22)) -- children treated for rifampicin-resistant tuberculosis.
+- Add Anliker-Ort 2023 ACT-1014-6470 PK and concentration-QT ([doi:10.1002/prp2.1112](https://doi.org/10.1002/prp2.1112)) -- healthy adults in single- and multiple-ascending-dose studies.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

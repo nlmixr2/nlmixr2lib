@@ -36,18 +36,8 @@ navbar:
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "ABT 102 (Othman 2013)"
         href: articles/Othman_2013_ABT_102.html
-      - text: "ACI5891v1 nhp (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v1 tg32 (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v5 nhp (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v5 tg32 (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v9 nhp (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
-      - text: "ACI5891v9 tg32 (Ollier 2023)"
-        href: articles/Ollier_2023_ACI5891_charge_variants.html
+      - text: "ACT10146470 (AnlikerOrt 2023)"
+        href: articles/AnlikerOrt_2023_ACT10146470.html
       - text: "ACT451840 (Krause 2016)"
         href: articles/Krause_2016_ACT451840.html
       - text: "ADC human qsp (Scheuher 2023)"
@@ -11753,6 +11743,7 @@ articles:
   - articles/Andrews_2020_tacrolimus
   - articles/Angeli_2016_iron_hepcidin
   - articles/Ankrom_2016_factor_ixa_anticoagulation
+  - articles/AnlikerOrt_2023_ACT10146470
   - articles/Antignac_2007_tacrolimus
   - articles/Aoki_2017_asthma_fev1_placebo
   - articles/Aoki_2024_bosentan_pbpk
