@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Darwish 2024 trofinetide RSBQ, CSBS-DP-IT and RTT-COMC exposure-response ([doi:10.1007/s12325-024-02796-y](https://doi.org/10.1007/s12325-024-02796-y)) -- girls and young women aged 5-20 years with Rett syndrome.
+- Add Galimberti 2024 ponatinib ([doi:10.3390/pharmaceutics16030383](https://doi.org/10.3390/pharmaceutics16030383)) -- adults with chronic myeloid leukemia in routine therapeutic drug monitoring.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
