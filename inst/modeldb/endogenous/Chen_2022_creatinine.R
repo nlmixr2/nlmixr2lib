@@ -15,6 +15,10 @@ Chen_2022_creatinine <- function() {
     "doi:10.1007/s00228-022-03398-9.",
     "Data from Mayersohn M, Conrad KA, Achari R. Br J Clin Pharmacol. 1983;15(2):227-230.",
     "doi:10.1111/j.1365-2125.1983.tb01490.x.",
+    "Also presented as Chen Z, Chen C, Taubert M, Mayersohn M, Fuhr U. A",
+    "Population Pharmacokinetic Model for Creatinine with and without",
+    "ingestion of cooked meat. PAGE 30 (2022) Abstr 10081",
+    "[www.page-meeting.org/?abstract=10081].",
     sep = " "
   )
   vignette <- "Chen_2022_creatinine"

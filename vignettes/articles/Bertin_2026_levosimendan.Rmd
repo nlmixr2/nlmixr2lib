@@ -27,6 +27,11 @@ library(ggplot2)
   dosing-scenario simulations, and -- decisively for this extraction -- the full
   final NONMEM control stream) is distributed with the same DOI as
   `40262_2025_1591_MOESM1_ESM.pdf`.
+* Conference abstract: Bertin S, Guidi M, Haefliger D, Thoueille P, Bardinet C,
+  Decosterd LA, Perez MH, Giraud R, Assouline B, Schneider A, Buclin T, Livio F.
+  Population pharmacokinetics of levosimendan and its metabolites OR-1855 and
+  OR-1896 in critically ill adults and children on ECMO. PAGE 33 (2025) Abstr
+  11345. <https://www.page-meeting.org/?abstract=11345>
 
 Levosimendan is a calcium-sensitising inotrope and vasodilator used in acute
 heart failure and, in particular, to facilitate weaning from veno-arterial

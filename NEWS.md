@@ -2,6 +2,8 @@
 
 # development version
 
+- 33 models now also cite the PAGE meeting abstract that reports the same model (24 abstracts, PAGE 29-33, 2021-2025). Each model's `reference` names the abstract after the journal article, and the model's article lists it under "Model and source". Affected models: `Bertin_2026_levosimendan`, `Calderin_2025_isoniazid`, `Carrot_2025_ovarianCancer_ca125`, `Carrot_2025_ovarianCancer_ca125_tgi`, `Carrot_2025_ovarianCancer_tgi`, `Chen_2022_creatinine`, `Chen_2025_iohexol_creatinine`, `Choi_2025_denosumab`, `Dvorackova_2026_valganciclovir`, `Hayato_2022_lecanemab` (and its `_abeta4240`, `_ptau181`, `_suvr` models), `Henthorn_2024_tetrahydrocannabinol`, `Hwang_2023_carvedilol`, `Ji_2025_eravacycline`, `Kang_2026_ticagrelor`, `Kawuma_2023_tenofovir`, `Kim_2024_teicoplanin`, `Kim_2026_zolpidem` (and its `_crt`, `_dsst`, `_vas` models), `Li_2025_modakafuspAlfa`, `Li_2025_modakafuspAlfa_mprotein`, `Moes_2022_tocilizumab`, `Mohlmann_2026_prednisolone`, `Nassar_2022_midazolam`, `Palmer_2025_moxifloxacin`, `Thoueille_2023_tenofovir_full`, `Thoueille_2026_salmeterol`, `Truong_2025_imipenem` and `Wu_2022_fentanyl`. Only the reference text changed.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
