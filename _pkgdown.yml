@@ -11708,6 +11708,8 @@ navbar:
         href: articles/Tsai_2024_vancomycin.html
       - text: "Vancomycin (Tseng 2026)"
         href: articles/Tseng_2026_vancomycin.html
+      - text: "Vancomycin (Wang 2021)"
+        href: articles/Wang_2021_vancomycin.html
       - text: "Vancomycin (Wei 2022)"
         href: articles/Wei_2022_vancomycin.html
       - text: "Vancomycin (Westra 2019)"
@@ -15731,7 +15733,7 @@ articles:
   - articles/Wang_2021_pertuzumab
   - articles/Wang_2021_polymyxinB
   - articles/Wang_2021_sunitinib
-  - articles/Wang_2021_tetracosactide
+  - articles/Wang_2021_vancomycin
   - articles/Wang_2022_abrocitinib_QTc
   - articles/Wang_2022_aripiprazole
   - articles/Wang_2022_daidzein_equol

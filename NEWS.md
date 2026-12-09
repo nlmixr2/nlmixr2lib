@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Taubert 2021 iohexol, with covariates, without cystatin C and without covariates ([doi:10.1038/s41598-021-01892-1](https://doi.org/10.1038/s41598-021-01892-1)) -- adults aged 70 years or older with normal to severely reduced kidney function.
+- Add Wang 2021 vancomycin ([doi:10.3390/antibiotics10111392](https://doi.org/10.3390/antibiotics10111392)) -- critically ill adults on continuous venovenous hemofiltration.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
