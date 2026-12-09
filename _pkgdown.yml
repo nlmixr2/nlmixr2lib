@@ -130,6 +130,8 @@ navbar:
         href: articles/Franke_2015_oxycodone_acetaminophen.html
       - text: "Acetaminophen (Hammer 2020)"
         href: articles/Hammer_2020_acetaminophen.html
+      - text: "Acetaminophen (Holladay 2023)"
+        href: articles/Holladay_2023_acetaminophen.html
       - text: "Acetaminophen (Mian 2019)"
         href: articles/Mian_2019_acetaminophen.html
       - text: "Acetaminophen (Morse 2022)"
@@ -12762,6 +12764,7 @@ articles:
   - articles/Hoglund_2017_piperaquine
   - articles/Hoglund_2018_mefloquine
   - articles/Holford_1992_tacrine
+  - articles/Holladay_2023_acetaminophen
   - articles/Holze_2021_lysergide
   - articles/Homkham_2019_efavirenz
   - articles/Honda_2005_carvedilol

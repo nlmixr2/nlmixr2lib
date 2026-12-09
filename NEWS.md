@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pai 2023 gentamicin and tobramycin ([doi:10.1002/phar.2746](https://doi.org/10.1002/phar.2746)) -- hospitalised adults with absolute 2021 CKD-EPI eGFR on clearance.
+- Add Holladay 2023 acetaminophen ([doi:10.1111/pan.14579](https://doi.org/10.1111/pan.14579)) -- children aged 2-6 years with congenital heart disease after cardiopulmonary bypass surgery.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
