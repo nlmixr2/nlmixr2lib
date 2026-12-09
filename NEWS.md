@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yu 2024 ulcerative colitis clinical remission, clinical response and endoscopic improvement model-based meta-analysis ([doi:10.3389/fphar.2024.1399963](https://doi.org/10.3389/fphar.2024.1399963)) -- trial arms of adults with moderate-to-severe ulcerative colitis treated with 7 biologics and 5 small targeted molecules. Registers the `T_DIAG_UC` and `CONMED_STEROID_PCT` covariates and the etrasimod, etrolizumab, mirikizumab and ozanimod `CONMED_<drug>_DOSE` columns.
+- Add Minichmayr 2024 bevacizumab serum and CSF ([doi:10.1007/s40272-024-00624-y](https://doi.org/10.1007/s40272-024-00624-y)) -- children, adolescents and young adults with recurrent brain tumours.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
