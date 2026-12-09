@@ -3376,6 +3376,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Perello_2024_hexasodiumFytate_hydroxyapatite.R` (founding example; simple Emax model in the average end-of-infusion hexasodium fytate concentration `CMAX`, hemodialysis patients).
 - **Notes:** Spelled out rather than abbreviated, per the 2026-10-08 maintainer ruling on output names (cf. `serum_phosphorus`). Distinct from any in vivo calcification endpoint such as `lncacvolcfb`: this is a plasma-sample assay readout of the drug's crystallization-inhibiting capacity, not a measure of tissue calcification.
 
+### bronchoprotection (**canonical bronchoprotection PD output**)
+- **Type:** compartment
+- **Role:** Percent (0-100) inhibition of methacholine-induced bronchoconstriction, the bronchoprotective effect of an inhaled or systemic bronchodilator, as an algebraic PD output of an Emax model on the drug concentration at the airway site. Drug-suffixed (`bronchoprotection_<drug>`) when the model carries several drugs.
+- **Source aliases:** `E`, 'effect' -- Himstedt 2020 Equation 5 (Emax model on the unbound bronchial salmeterol concentration), with the EC50 taken from the methacholine-challenge study of Hendrickx et al.
+- **Example models:** `Himstedt_2020_lung_retention_rat.R` (`bronchoprotection_salmeterol`; not observed in the founding paper, which uses it only to compare EC50 values across lung regions).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7284631). Spelled out per the 2026-10-08 ruling on output names. Distinct from lung-function outputs (`fev1pp`, `fvcz`), which are measured spirometry rather than the inhibition of a provoked response.
+
 ### fvcz (**canonical FVC Z-score**)
 - **Type:** compartment
 - **Role:** Forced vital capacity standardised for age, sex, height and ethnicity as a Z-score (GLI reference equations) -- the growth-robust form of the FVC endpoint, preferred over percent predicted in pediatric populations where a child's reference value changes as they grow.
@@ -5135,7 +5142,21 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Bare trachea organ compartment in PBPK extractions that resolve the conducting airway as a distinct target tissue. Holds the total tissue (well-stirred) drug amount and is paired with `lung`, `blood` and `other` in respiratory-target minimal-PBPK models.
 - **Source aliases:** none.
-- **Example models:** `Kang_2023_pyronaridine_hamster_pbpk.R`, `Kang_2023_artesunate_hamster_pbpk.R`.
+- **Example models:** `Kang_2023_pyronaridine_hamster_pbpk.R`, `Kang_2023_artesunate_hamster_pbpk.R`, `Himstedt_2020_lung_retention_rat.R` (drug-suffixed `trachea_<drug>`, a perfusion-limited virtual tissue compartment alongside `bronchi` and `alveolar`).
+
+### bronchi (**canonical bare bronchi (conducting-airway) tissue compartment**)
+- **Type:** compartment
+- **Role:** Bronchial tissue -- the conducting airways below the trachea, sampled to a stated airway generation -- as a distinct target tissue in regional-lung distribution models. Holds the total tissue drug amount; the tissue concentration is `bronchi / v_bronchi`. Sibling of `trachea` and `alveolar`.
+- **Source aliases:** `B`, 'bronchi' -- Himstedt 2020 Figure 2, Table 1 (`QB`, `Kp,B`) and Supplementary Material 2 (`Bronchi`, `CB`); tissue dissected to the third airway generation.
+- **Example models:** `Himstedt_2020_lung_retention_rat.R` (drug-suffixed `bronchi_<drug>`; perfusion-limited, driven by unbound plasma drug and not returning mass to `central`).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7284631). Distinct from the whole-organ `lung`, from `a_conducting_airway` (the lumped trachea-plus-bronchi submucosa of inhalation PBPK models) and from bronchoalveolar-lavage quantities (`logitfbal`, `lv_bal`). A model that resolves bronchi from trachea uses this name; one that lumps them keeps `a_conducting_airway`.
+
+### alveolar (**canonical bare alveolar-parenchyma tissue compartment**)
+- **Type:** compartment
+- **Role:** Alveolar parenchyma -- the peripheral lung tissue remaining after the trachea and bronchi are removed -- as a distinct target tissue in regional-lung distribution models. Holds the total tissue drug amount; the tissue concentration is `alveolar / v_alveolar`. Sibling of `trachea` and `bronchi`.
+- **Source aliases:** `A`, 'alveolar parenchyma', 'parenchyma' -- Himstedt 2020 Figure 2, Table 1 (`QA`, `Kp,A`) and Supplementary Material 2 (`Parenchyma`, `CA`).
+- **Example models:** `Himstedt_2020_lung_retention_rat.R` (drug-suffixed `alveolar_<drug>`; about 80% of the lung by weight, 0.004 kg per kg body weight).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7284631). Not `lung`: `lung` is the whole organ, and the founding paper fits a separate whole-lung comparator. Distinct from `a_pulmonary` (the in-series gas-exchange compartment of inhalation PBPK models) and from the `palv_o2` / `palv_co2` partial-pressure outputs.
 
 ### heart (**canonical bare heart compartment**)
 - **Type:** compartment
@@ -7589,6 +7610,34 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
   - `AS`, `ARS`, `B` -- Mim 2026 abbreviation (`IC50 (AS)`) and Figure 5 subscript (`KaB`, `ClB`, `Cc_B`); generic spellings.
 - **Example models:** `Mim_2026_mefloquine_artesunate_mouse.R` (P. berghei-infected mice; two-compartment oral PK of the parent ester, measured by derivatisation HPLC, driving the second arm of the parasite-production inhibition).
 - **Notes:** Full INN name (lowercase); see the `mefloquine` entry for why both arms are suffixed. The suffix names the parent ester artesunate. Its active metabolite dihydroartemisinin keeps the separate `dihydroart` suffix, so a future model that carries both artesunate and dihydroartemisinin alongside a partner drug composes `central_artesunate` with `central_dihydroart`. The standalone artesunate models (`Guidi_2019_artesunate.R`, `Hendriksen_2013_artesunate.R`, and others) use bare canonical names and must not be retrofitted.
+
+### salmeterol (**canonical salmeterol sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Salmeterol drug-name suffix for multi-drug regional-lung distribution models, covering the systemic PK states (`central_salmeterol`, `peripheral1_salmeterol`), the lung tissue states (`trachea_salmeterol`, `bronchi_salmeterol`, `alveolar_salmeterol`), the drug-specific parameters (`lcl_salmeterol`, `lvc_salmeterol`, `lq_salmeterol`, `lvp_salmeterol`, `fu_salmeterol`, `lkp_<tissue>_salmeterol`) and the tissue outputs (`Cc_salmeterol`, `Ctrachea_salmeterol`, `Cbronchi_salmeterol`, `Calveolar_salmeterol`) with their residual SDs. Also carries the salmeterol Emax layer (`lemax_salmeterol`, `lec50_salmeterol`, output `bronchoprotection_salmeterol`).
+- **Source aliases:** `sal`, `SAL`, `SM` -- Himstedt 2020 Supplementary Material 2 (`tvClsal`, `Ff_sal`) and generic spellings.
+- **Example models:** `Himstedt_2020_lung_retention_rat.R` (one of four i.v. drugs fitted jointly with shared tissue blood flows).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7284631). Full INN name (lowercase), per the `rosuvastatin` / `mefloquine` precedent for a model in which several drugs are carried symmetrically and none can claim the bare canonical names. Distinct from `ohsal` (alpha-hydroxysalmeterol, a metabolite). Standalone models of this drug use bare canonical names and must not be retrofitted.
+
+### fluticasonepropionate (**canonical fluticasone propionate sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Fluticasone propionate drug-name suffix for multi-drug regional-lung distribution models, covering the systemic PK states (`central_fluticasonepropionate`, `peripheral1_fluticasonepropionate`), the lung tissue states (`trachea_fluticasonepropionate`, `bronchi_fluticasonepropionate`, `alveolar_fluticasonepropionate`), the drug-specific parameters (`lcl_fluticasonepropionate`, `lvc_fluticasonepropionate`, `lq_fluticasonepropionate`, `lvp_fluticasonepropionate`, `fu_fluticasonepropionate`, `lkp_<tissue>_fluticasonepropionate`) and the tissue outputs (`Cc_fluticasonepropionate`, `Ctrachea_fluticasonepropionate`, `Cbronchi_fluticasonepropionate`, `Calveolar_fluticasonepropionate`) with their residual SDs.
+- **Source aliases:** `fp`, `FP` -- Himstedt 2020 Supplementary Material 2 (`tvClfp`, `Ff_fp`) and generic spellings.
+- **Example models:** `Himstedt_2020_lung_retention_rat.R` (one of four i.v. drugs fitted jointly with shared tissue blood flows).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7284631). Full INN name (lowercase), per the `rosuvastatin` / `mefloquine` precedent for a model in which several drugs are carried symmetrically and none can claim the bare canonical names. The ester stays in the token so the suffix cannot be read as fluticasone furoate, which has its own models (`Mehta_2018_fluticasoneFuroate.R`). Standalone models of this drug use bare canonical names and must not be retrofitted.
+
+### linezolid (**canonical linezolid sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Linezolid drug-name suffix for multi-drug regional-lung distribution models, covering the systemic PK states (`central_linezolid`, `peripheral1_linezolid`), the lung tissue states (`trachea_linezolid`, `bronchi_linezolid`, `alveolar_linezolid`), the drug-specific parameters (`lcl_linezolid`, `lvc_linezolid`, `lq_linezolid`, `lvp_linezolid`, `fu_linezolid`, `lkp_<tissue>_linezolid`) and the tissue outputs (`Cc_linezolid`, `Ctrachea_linezolid`, `Cbronchi_linezolid`, `Calveolar_linezolid`) with their residual SDs.
+- **Source aliases:** `lin`, `LZD` -- Himstedt 2020 Supplementary Material 2 (`tvCllin`, `Ff_lin`) and generic spellings.
+- **Example models:** `Himstedt_2020_lung_retention_rat.R` (one of four i.v. drugs fitted jointly with shared tissue blood flows).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7284631). Full INN name (lowercase), per the `rosuvastatin` / `mefloquine` precedent for a model in which several drugs are carried symmetrically and none can claim the bare canonical names. The three-letter `lzd` suffix of the combination-antibiotic models (`Wicha_2017_linezolid_meropenem_vancomycin.R`) remains registered for those models; whether to rename it is a separate decision. Standalone models of this drug use bare canonical names and must not be retrofitted.
+
+### indomethacin (**canonical indomethacin sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Indomethacin drug-name suffix for multi-drug regional-lung distribution models, covering the systemic PK states (`central_indomethacin`), the lung tissue states (`trachea_indomethacin`, `bronchi_indomethacin`, `alveolar_indomethacin`), the drug-specific parameters (`lcl_indomethacin`, `lvc_indomethacin`, `fu_indomethacin`, `lkp_<tissue>_indomethacin`) and the tissue outputs (`Cc_indomethacin`, `Ctrachea_indomethacin`, `Cbronchi_indomethacin`, `Calveolar_indomethacin`) with their residual SDs.
+- **Source aliases:** `ind`, `IND`, `INDO` -- Himstedt 2020 Supplementary Material 2 (`tvClind`, `Ff_ind`) and generic spellings.
+- **Example models:** `Himstedt_2020_lung_retention_rat.R` (one of four i.v. drugs fitted jointly with shared tissue blood flows).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7284631). Full INN name (lowercase), per the `rosuvastatin` / `mefloquine` precedent for a model in which several drugs are carried symmetrically and none can claim the bare canonical names. Indomethacin has a one-compartment systemic model in the founding example, so it carries no peripheral state. Standalone models of this drug use bare canonical names and must not be retrofitted.
 
 ---
 
