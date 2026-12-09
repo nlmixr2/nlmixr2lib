@@ -4432,21 +4432,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Scale:** `ini()` carries the coefficient on the scale the source paper estimated it on (maintainers' ruling 2026-12-01). Bare `hill` is the default: natural-scale estimation (`HILL = THETA(n)`, `THETA(n)*EXP(ETA(n))`, a MU-referenced `MU_n = LOG(THETA(n))`, a Monolix `gamma_pop`), a fixed value, or a paper that does not say. A Hill coefficient can be negative, so unstated means bare. Use `lhill` (with `hill <- exp(lhill + etalhill)`) only where the paper estimated the logarithm (`HILL = EXP(THETA(n))`, nlmixr2 `lhill`, a table row labelled log / ln). Exponential IIV on a bare coefficient is `hill_i <- hill * exp(etahill)`. The same rule applies to every suffixed member (`hill_<suffix>` / `lhill_<suffix>`). Examples of the bare form after the 2026-12-01 pilot: `Kleijn_2011_sugammadex_rocuronium.R`, `Kim_2025_evogliptin.R` (control stream `HILL = THETA(3)`); of the log form: `Garcia_2025_garadacimab.R` (`HILL = EXP(THETA(5))`).
 - **Notes:** Codified 2026-05-28 per the naming audit. Distinct from `gamma` for Friberg myelosuppression feedback / TGI power-law growth exponents, which retain `gamma` as a mechanistic-role designator. The maturation example models were added 2026-09-11 with the Kata 2025 extraction by the maintainers' ruling, so that the postnatal-age usage already shipped in `Wu_2024_gfr_maturation.R` stops being an informal precedent. See [[pna50]], [[cl_pna0]] and [[cl_matspan]] for the rest of that family.
 
-### lpulse_width_growth_hormone, lamp_growth_hormone (**canonical log-transformed width and amplitude of a Gaussian hormone secretion pulse**)
-- **Type:** log-transformed-pk
-- **Role:** Shape of the Gaussian secretion pulses of a pulsatile endocrine model, `secretion <- sum_k amp_k * exp(-0.5 * ((t - T_k) / pulse_width)^2)`: `lpulse_width_<hormone>` is the log of the pulse standard deviation (time) and `lamp_<hormone>` the log of the peak secretion rate of one pulse (state units per time). Pulse-to-pulse amplitude variability is carried by one eta per pulse slot, `etalamp_<hormone>_t<k>`, matching the pulse-time covariate `<HORMONE>_PULSE_T<k>`.
-- **Source aliases:**
-  - `SW` / 'Secretion width', `AMP` / 'Amplitude' -- van Esdonk 2020 Online Resource 6 GH code and Table 1 (0.184 h and 1.69).
-- **Example models:** `vanEsdonk_2020_bim23b065_gh.R` (founding example; growth hormone, with between-occasion variability on the width).
-- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction, with the spelled-out `pulse_width` token preferred to the source's `SW`. Distinct from the absolute circadian amplitude `lamp` of a cosine rhythm (`GonzalezSales_2015_testosterone.R`), which has no hormone suffix and no pulse index.
-
-### slope_tol_prl (**canonical slope of a cumulative-exposure inhibition of prolactin synthesis**)
+### dispersion_gp (**canonical dispersion parameter of a generalized Poisson count distribution**)
 - **Type:** paper-named-param
-- **Role:** Slope of the saturating cumulative-exposure function that inhibits the zero-order PRL synthesis into the lactotroph pool, `I = slope_tol_prl * AUC / (1 + slope_tol_prl * AUC)` with `AUC` the cumulative plasma drug exposure (`auc_central`); the synthesis becomes `ksyn_prl * (1 - I)`. Units are the reciprocal of the exposure units.
+- **Role:** Unitless dispersion `delta` of the (Consul) generalized Poisson distribution, `P(Y = y) = lambda * (lambda + y * delta)^(y - 1) * exp(-lambda - y * delta) / y!`, with mean `lambda / (1 - delta)` and variance `lambda / (1 - delta)^3`. Positive values give overdispersion, negative values underdispersion and zero the Poisson, so it is carried on the linear scale with no log form.
 - **Source aliases:**
-  - `Theta_Slope` -- van Esdonk 2020 Eq. 2 and Table 2 (2.73, exposure in mg*h/L); `SF` -- Online Resource 6 PRL code.
-- **Example models:** `vanEsdonk_2020_bim23b065_prl.R` (founding example; multiple-ascending-dose part only).
-- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction. Carried on the linear scale as estimated. Distinct from a time-based tolerance (`emax_exp_famp` / `lemax_exp_kdes`), which waits on time rather than on exposure.
+  - `delta` -- Jonsson 2021 Eq. 6 and Table 2, used in `Jonsson_2021_emicizumab.R`.
+  - `d1`, `d2` -- Sheng 2016 (`Sheng_2016_quinine_rat.R`), whose names collide with the canonical zero-order absorption durations and should migrate to this name.
+- **Example models:** `Jonsson_2021_emicizumab.R` (founding example; daily treated-bleed count, `delta` = 0.0244).
+- **Notes:** Not interchangeable with the negative-binomial overdispersion `ovdp` (variance `mu * (1 + ovdp * mu)`), which parameterizes a different distribution; the `_gp` suffix keeps the two apart. The spelled-out stem was chosen over an `ovdp_gp` form because the parameter can be negative, which "overdispersion" would misdescribe. The maintainers ratified the name (2026-12-07).
 
 ### iplac (**canonical constant fractional placebo inhibition of an IDR production rate**)
 - **Type:** paper-named-param
