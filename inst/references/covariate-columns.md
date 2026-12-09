@@ -25683,6 +25683,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Neant_2023_covid19_news2.R`, `Neant_2023_covid19_news2_highvl.R`, `Neant_2023_covid19_news2_lowvl.R` (multiplies the viral production rate p by `1 - eps * TRT_REMDESIVIR`, where eps is the estimated fractional antiviral efficacy).
 - **Notes:** Specific scope. Well-formed member of the `TRT_<INN>` family (see `TRT_EPHEDRINE`, `TRT_RIFAMPICIN`): the study treatment under investigation, as opposed to `CONMED_<INN>` background co-medication. Unlike the time-fixed arm indicators of that family it switches on at the first dose, because the antiviral effect acts on an infection that started about two weeks before randomisation; supplying a time-fixed 1 for the whole remdesivir arm would apply the effect from infection onward and overstate it. The models carry no remdesivir PK -- the effect is a constant fractional inhibition while the indicator is 1 -- so the same indicator column can represent any antiviral of assumed efficacy by overriding eps, as the source paper does for its 80-99.9% efficacy scenarios.
 
+### TRT_BULEVIRTIDE (**canonical for bulevirtide on-treatment indicator**)
+- **Description:** Binary bulevirtide treatment indicator: 1 = the subject is receiving bulevirtide at this record, 0 = not (before the first injection, during a temporary interruption, and after definitive discontinuation). **Time-varying.**
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (not receiving bulevirtide).
+- **Source aliases:**
+  - `BLV` -- El Messaoudi 2024 supplementary Monolix code, the 0/1 switch built from the regressors `First_stop_BLV`, `Restart_BLV_1`, `End_BLV_2` and `Restart_BLV_2` (bulevirtide 2 mg SC once daily).
+- **Example models:** `ElMessaoudi_2024_bulevirtide.R` (multiplies the HDV infection term by `1 - eps_blv * TRT_BULEVIRTIDE`, where `eps_blv` is the logit-normal entry-inhibition effectiveness).
+- **Notes:** Specific scope. Well-formed member of the `TRT_<INN>` family; like `TRT_REMDESIVIR` it switches with the treatment course rather than marking a time-fixed arm, because the founding model sets the antiviral effect to 0 whenever bulevirtide is interrupted. The founding model has no bulevirtide PK and no delay on start or stop.
+
+### TRT_PEGINTERFERON_ALFA (**canonical for peginterferon alfa on-treatment indicator**)
+- **Description:** Binary peginterferon alfa (Peg-IFN) treatment indicator: 1 = Peg-IFN is acting at this record, 0 = not. **Time-varying.** Covers peginterferon alfa-2a and alfa-2b when the source does not separate them.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no Peg-IFN).
+- **Source aliases:**
+  - `PEG` -- El Messaoudi 2024 supplementary Monolix code, the 0/1 switch built from the regressors `Start_PEG`, `End_PEG_1`, `Restart_PEG_1`, `End_PEG_2`, `Restart_PEG_2` and `End_PEG_3` plus a fixed 8.5-day delay `tlag` (Peg-IFN 45-180 ug SC once weekly).
+- **Example models:** `ElMessaoudi_2024_bulevirtide.R` (multiplies HDV virion production by `1 - eps_pegifn * TRT_PEGINTERFERON_ALFA`, where `eps_pegifn` is the logit-normal production-blocking effectiveness).
+- **Notes:** Specific scope. Well-formed member of the `TRT_<INN>` family, named for the INN stem shared by alfa-2a and alfa-2b; register `TRT_PEGINTERFERON_ALFA_2A` / `_2B` only when a model distinguishes the two. **Whether the column carries a pharmacological delay is per model and must be stated in the model's `covariateData` notes.** In the founding model the effect starts 8.5 days after each Peg-IFN start or restart and stops at once when Peg-IFN is stopped, so the column is supplied with that delay built in. Distinct from `T_PEGIFN`, the time-fixed planned course duration in weeks.
+
 ### TRT_CAFEDRINE_THEODRENALINE (**canonical for cafedrine/theodrenaline treatment-arm indicator**)
 - **Description:** Binary treatment-arm indicator: 1 = the subject received the 20:1 fixed combination of cafedrine and theodrenaline, 0 = the subject did not. A patient-level indicator.
 - **Units:** (binary)
