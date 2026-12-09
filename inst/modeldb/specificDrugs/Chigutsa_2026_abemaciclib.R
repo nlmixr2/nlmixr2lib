@@ -215,8 +215,8 @@ Chigutsa_2026_abemaciclib <- function() {
     ltlag <- log(1.71); label("Lag time of the zero-order absorption route (h)") # Chigutsa 2020 Table S2: THETA9 = 1.71
     lkgutex_m2 <- log(0.347); label("Rate constant of gut formation of M2 from the last transit compartment (1/h)") # Chigutsa 2020 Table S2: THETA8 = 0.347
     lkgutex_m20 <- log(0.259); label("Rate constant of gut formation of M20 from the last transit compartment (1/h)") # Chigutsa 2020 Table S2: THETA15 = 0.259
-    lclint_m2 <- log(285); label("Unbound hepatic intrinsic clearance of abemaciclib forming M2, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA10 = 285
-    lclint_m20 <- log(819); label("Unbound hepatic intrinsic clearance of abemaciclib forming M20, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA11 = 819
+    lclint_form_m2 <- log(285); label("Unbound hepatic intrinsic clearance of abemaciclib forming M2, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA10 = 285
+    lclint_form_m20 <- log(819); label("Unbound hepatic intrinsic clearance of abemaciclib forming M20, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA11 = 819
     boxcox_ld1 <- 0.292; label("Box-Cox shape of the zero-order-duration random effect (unitless)") # Chigutsa 2020 Table S2: THETA16 = 0.292
     e_ae_diarrhea_fa <- -1.28; label("Additive effect of diarrhea on logit(Fa) (unitless)") # Chigutsa 2020 Table S2: THETA17 = -1.28
     e_form_c2_tlag <- 0.822; label("Fractional increase in lag time for the C2 capsule (unitless)") # Chigutsa 2020 Table S2: THETA19 = 0.822
@@ -238,8 +238,8 @@ Chigutsa_2026_abemaciclib <- function() {
     etaltlag ~ fixed(0.005) # Table S2: lag time 7.1% (OMEGA 0.005, not estimated)
     etalkgutex_m2 ~ fixed(0.005) # Table S2: gut M2 formation 7.1% (OMEGA 0.005, not estimated)
     etalkgutex_m20 ~ fixed(0.005) # Table S2: gut M20 formation 7.1% (OMEGA 0.005, not estimated)
-    etalclint_m2 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA5 on CLint forming M2, OMEGA 0.005, not estimated
-    etalclint_m20 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA8 on CLint forming M20, OMEGA 0.005, not estimated
+    etalclint_form_m2 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA5 on CLint forming M2, OMEGA 0.005, not estimated
+    etalclint_form_m20 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA8 on CLint forming M20, OMEGA 0.005, not estimated
 
     expSd <- 0.170; label("Residual error of log abemaciclib concentration (unitless)") # Chigutsa 2020 Table S2: proportional error parent (oral) 17.0%
 
@@ -311,9 +311,9 @@ Chigutsa_2026_abemaciclib <- function() {
 
     # Well-stirred liver: total intrinsic clearance (sum of the M2 and M20
     # formation pathways) with patient BSV, unbound in blood via fu / bp.
-    clint_m2 <- exp(lclint_m2 + etalclint_m2)
-    clint_m20 <- exp(lclint_m20 + etalclint_m20)
-    clint <- (clint_m2 + clint_m20) * exp(etalclint) * (WT / 70)^0.75 * hweek
+    clint_form_m2 <- exp(lclint_form_m2 + etalclint_form_m2)
+    clint_form_m20 <- exp(lclint_form_m20 + etalclint_form_m20)
+    clint <- (clint_form_m2 + clint_form_m20) * exp(etalclint) * (WT / 70)^0.75 * hweek
     eh <- clint * (fu / bp) / (qh + clint * fu / bp)
     k_liver_central <- qh * (1 - eh) / vliv
     k_liver_elim <- qh * eh / vliv
