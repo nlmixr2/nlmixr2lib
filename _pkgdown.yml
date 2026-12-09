@@ -3576,6 +3576,8 @@ navbar:
         href: articles/Ooi_2026_elafibranor.html
       - text: "Elagolix (Beck 2022)"
         href: articles/Beck_2022_elagolix.html
+      - text: "Elagolix (Winzenborg 2020)"
+        href: articles/Winzenborg_2020_elagolix.html
       - text: "Elexacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Elinzanetant (Willmann 2024)"
@@ -15541,6 +15543,7 @@ articles:
   - articles/Winchell_2024_posaconazole
   - articles/Winning_2025_certepetide
   - articles/Winter_2024_oxytetracycline_cattle
+  - articles/Winzenborg_2020_elagolix
   - articles/Wittau_2015_meropenem
   - articles/Woillard_2011_tacrolimus
   - articles/Woillard_2014_ciclosporin

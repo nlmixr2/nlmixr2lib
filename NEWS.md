@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Almquist 2020 AZD8601 (VEGF-A mRNA) VEGF-A PK and wound healing ([doi:10.1002/psp4.12516](https://doi.org/10.1002/psp4.12516)) -- diabetic db/db mice with full-thickness skin wounds.
+- Add Winzenborg 2020 elagolix dysmenorrhea and nonmenstrual pelvic pain Markov exposure-response model ([doi:10.1002/psp4.12545](https://doi.org/10.1002/psp4.12545)) -- premenopausal women with moderate-to-severe endometriosis-associated pain.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
