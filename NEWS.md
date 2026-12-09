@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van den Haak 2023 nivolumab PK and PD-1 receptor occupancy ([doi:10.1111/cts.13503](https://doi.org/10.1111/cts.13503)) -- critically ill adults with sepsis.
+- Add Li 2023 HFB30132A ([doi:10.3389/fphar.2023.1117293](https://doi.org/10.3389/fphar.2023.1117293)) -- healthy Chinese adults (anti-SARS-CoV-2 monoclonal antibody, single IV dose); the printed estimates under-predict the paper's own observed AUC 8- to 10-fold, see the vignette.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
