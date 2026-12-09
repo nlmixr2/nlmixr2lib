@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huth 2022 remibrutinib with CYP3A4 inhibitor and inducer interactions ([doi:10.1111/cts.13126](https://doi.org/10.1111/cts.13126)) -- healthy adults.
+- Add Muensterman 2022 upadacitinib population PK and exposure-response models (ACR50, ACR70, sIGA 0/1, serious infections, hemoglobin decreases; [doi:10.1111/cts.13146](https://doi.org/10.1111/cts.13146)) -- adults with psoriatic arthritis.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

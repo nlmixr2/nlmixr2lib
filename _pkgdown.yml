@@ -11406,10 +11406,14 @@ navbar:
         href: articles/Klunder_2017_upadacitinib.html
       - text: "Upadacitinib (Klunder 2019)"
         href: articles/Klunder_2019_upadacitinib.html
-      - text: "Upadacitinib (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib (Muensterman 2022)"
+        href: articles/Muensterman_2022_upadacitinib.html
       - text: "Upadacitinib (PonceBobadilla 2023)"
         href: articles/PonceBobadilla_2023_upadacitinib.html
+      - text: "Upadacitinib acr50 (Muensterman 2022)"
+        href: articles/Muensterman_2022_upadacitinib.html
+      - text: "Upadacitinib acr70 (Muensterman 2022)"
+        href: articles/Muensterman_2022_upadacitinib.html
       - text: "Upadacitinib asas20 as (Bhatnagar 2024)"
         href: articles/Bhatnagar_2024_upadacitinib.html
       - text: "Upadacitinib asas20 nraxspa (Bhatnagar 2024)"
@@ -11418,26 +11422,10 @@ navbar:
         href: articles/Bhatnagar_2024_upadacitinib.html
       - text: "Upadacitinib asas40 nraxspa (Bhatnagar 2024)"
         href: articles/Bhatnagar_2024_upadacitinib.html
-      - text: "Upadacitinib cdai150 (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib clinrem (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib clinresp (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib easi75 (Mohamed 2021)"
-        href: articles/Mohamed_2021_upadacitinib.html
-      - text: "Upadacitinib easi90 (Mohamed 2021)"
-        href: articles/Mohamed_2021_upadacitinib.html
-      - text: "Upadacitinib endoimp (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib endoimp25 (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib endorem (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib hv er (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib iga01 (Mohamed 2021)"
-        href: articles/Mohamed_2021_upadacitinib.html
+      - text: "Upadacitinib hb decrease (Muensterman 2022)"
+        href: articles/Muensterman_2022_upadacitinib.html
+      - text: "Upadacitinib hb decrease lln (Muensterman 2022)"
+        href: articles/Muensterman_2022_upadacitinib.html
       - text: "Upadacitinib induction clinrem (PonceBobadilla 2023)"
         href: articles/PonceBobadilla_2023_upadacitinib.html
       - text: "Upadacitinib induction clinresp (PonceBobadilla 2023)"
@@ -11458,6 +11446,12 @@ navbar:
         href: articles/PonceBobadilla_2023_upadacitinib.html
       - text: "Upadacitinib mtxir (Mohamed 2019)"
         href: articles/Mohamed_2019_upadacitinib.html
+      - text: "Upadacitinib serious infection (Muensterman 2022)"
+        href: articles/Muensterman_2022_upadacitinib.html
+      - text: "Upadacitinib siga01 wk16 (Muensterman 2022)"
+        href: articles/Muensterman_2022_upadacitinib.html
+      - text: "Upadacitinib siga01 wk24 (Muensterman 2022)"
+        href: articles/Muensterman_2022_upadacitinib.html
       - text: "Upadacitinib tnfir (Mohamed 2019)"
         href: articles/Mohamed_2019_upadacitinib.html
       - text: "UpifitamabRilsodotin (Kumar 2025)"
@@ -14598,6 +14592,7 @@ articles:
   - articles/Muangkasem_2025_ertapenem
   - articles/MuellerSchoell_2021_axicabtageneCiloleucel_qsp
   - articles/Mueller_2025_mescaline
+  - articles/Muensterman_2022_upadacitinib
   - articles/Muhamad_2025_cholecalciferol_pbpk
   - articles/Mukai_2019_mogamulizumab
   - articles/Mukap_2025_amoxicillin
