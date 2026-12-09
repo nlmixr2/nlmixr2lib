@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Verrest 2021 paromomycin ([doi:10.1007/s40262-021-01036-8](https://doi.org/10.1007/s40262-021-01036-8)) -- Eastern African (Kenya, Sudan, Ethiopia) and Indian patients with visceral leishmaniasis (registers `REGION_ETHIOPIA`).
+- Add Lee 2021b meropenem ([doi:10.3389/fphar.2021.768912](https://doi.org/10.3389/fphar.2021.768912)) -- critically ill adults on extracorporeal membrane oxygenation.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
