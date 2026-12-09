@@ -152,8 +152,11 @@ ss_events <- function(subjects, drug, step = 0.25) {
 solve_ss <- function(subjects, drug, typical = FALSE) {
   mod <- models[[drug]]
   if (typical) mod <- rxode2::zeroRe(mod)
+  # Tight absolute tolerance: with the default, a fast-clearing child's
+  # rifampicin trough can undershoot to about -1e-9 mg/L.
   out <- rxode2::rxSolve(mod, ss_events(subjects, drug),
-    returnType = "data.frame", addlKeepsCov = FALSE
+    returnType = "data.frame", addlKeepsCov = FALSE,
+    atol = 1e-12, rtol = 1e-10
   )
   out |>
     dplyr::filter(time >= 144) |>
@@ -245,8 +248,10 @@ dose_ref <- c(Rifampicin = 225, Isoniazid = 150, Pyrazinamide = 450)
 typical_profile <- function(drug, ...) {
   cov <- ref_child
   extra <- list(...)
+  amt_factor <- if (is.null(extra$amt_factor)) 1 else extra$amt_factor
+  extra$amt_factor <- NULL
   for (nm in names(extra)) cov[[nm]] <- extra[[nm]]
-  cov$amt <- dose_ref[[drug]]
+  cov$amt <- dose_ref[[drug]] * amt_factor
   solve_ss(cov, drug, typical = TRUE)
 }
 exposure <- function(p) c(cmax = max(p$Cc), auc = trap(p$tad, p$Cc))
@@ -259,10 +264,12 @@ inh_lpv <- exposure(typical_profile("Isoniazid", CONMED_LOPINAVIR_SIMULTANEOUS =
 inh_efv <- exposure(typical_profile("Isoniazid", CONMED_EFV = 1))
 pza_no <- exposure(typical_profile("Pyrazinamide"))
 pza_lpv <- exposure(typical_profile("Pyrazinamide", CONMED_LOPINAVIR = 1))
+rif_double <- exposure(typical_profile("Rifampicin", amt_factor = 2))
 
 ratios <- c(
   rif_lpv_auc = rif_lpv[["auc"]] / rif_no[["auc"]],
   rif_rcin_auc = rif_rcin[["auc"]] / rif_no[["auc"]],
+  rif_double_dose_auc = rif_double[["auc"]] / rif_no[["auc"]],
   inh_lpv_auc = inh_lpv[["auc"]] / inh_int[["auc"]],
   inh_efv_auc = inh_efv[["auc"]] / inh_int[["auc"]],
   pza_lpv_auc = pza_lpv[["auc"]] / pza_no[["auc"]]
@@ -272,10 +279,12 @@ round(ratios, 3)
 
 Isoniazid and pyrazinamide are linear, so a bioavailability factor moves AUC
 by exactly that factor and a clearance factor by its inverse. Rifampicin is
-saturable, so its ratios differ from the parameter effects: 22.3% lower
-intrinsic clearance raises AUC by more than 1/0.777, and 63.3% lower
-bioavailability lowers it by more than 63.3%, because less drug reaches the
-saturable liver.
+saturable: doubling the dose more than doubles AUC. Its oral AUC through the
+well-stirred liver depends on the dose that is absorbed and on
+`fu * CLint`, not on hepatic blood flow, so 22.3% lower intrinsic clearance
+raises AUC by close to 1/0.777. The 63.3% lower bioavailability of R-Cin
+lowers AUC by more than 63.3%, because less drug reaches the saturable liver
+and a larger fraction of it is extracted.
 
 ```{r gate_covariates}
 stopifnot(
@@ -284,7 +293,11 @@ stopifnot(
   abs(ratios[["pza_lpv_auc"]] - 1 / 1.485) < 0.002,
   # Discussion: 'pyrazinamide exposure was 32.2% lower' on lopinavir/ritonavir.
   abs((1 - ratios[["pza_lpv_auc"]]) - 0.322) < 0.01,
-  ratios[["rif_lpv_auc"]] > 1 / (1 - 0.223),
+  # Rifampicin: more than dose-proportional (2.92 on this child), AUC
+  # close to inverse in intrinsic clearance (1.285 vs 1/0.777 = 1.287), and
+  # a larger drop than the R-Cin bioavailability factor (0.26 vs 0.367).
+  ratios[["rif_double_dose_auc"]] > 2.4,
+  abs(ratios[["rif_lpv_auc"]] * (1 - 0.223) - 1) < 0.02,
   ratios[["rif_rcin_auc"]] < 1 - 0.633
 )
 ```
@@ -349,9 +362,34 @@ fig3_cmax |>
 stopifnot(all(abs(fig3_cmax$pct_diff[fig3_cmax$drug != "Rifampicin"]) < 15))
 ```
 
+If Figure 3 shows the median of simulated profiles rather than the typical
+individual, the large between-occasion variability on rifampicin ka (162%)
+and MTT flattens the curve. The median profile of 200 replicates of the same
+child:
+
+```{r fig3_median}
+rif_reps <- ref_child[rep(1, 200), ]
+rif_reps$id <- seq_len(200)
+rif_reps$amt <- dose_ref[["Rifampicin"]]
+rif_median_peak <- sapply(c(0, 1), function(lpv) {
+  rif_reps$CONMED_LOPINAVIR <- lpv
+  rxode2::rxSetSeed(20231121)
+  solve_ss(rif_reps, "Rifampicin") |>
+    dplyr::group_by(tad) |>
+    dplyr::summarise(med = stats::median(Cc), .groups = "drop") |>
+    dplyr::pull(med) |>
+    max()
+})
+names(rif_median_peak) <- c("No LPV/r", "On LPV/r")
+round(rif_median_peak, 2)
+# The median profile peaks clearly below the typical individual (about 8.9
+# vs 10.9 mg/L when written).
+stopifnot(rif_median_peak[["No LPV/r"]] < 0.9 * rif_no[["cmax"]])
+```
+
 The isoniazid and pyrazinamide peaks agree with Figure 3 within the
 uncertainty of the unstated age and fat-free mass. The rifampicin typical peak
-is about 45% above the figure. This difference is examined below under
+is 36-46% above the figure. This difference is examined below under
 Assumptions and deviations.
 
 ## Virtual cohort
@@ -397,7 +435,7 @@ summary(kids[, c("WT", "AGE", "HT", "FFM")])
 Each child is simulated on the WHO doses with the paediatric FDC
 (rifampicin 75 mg, isoniazid 50 mg, pyrazinamide 150 mg per tablet) for seven
 days, without and with lopinavir/ritonavir (for isoniazid, ingested at the
-same time). Isoniazid is simulated in each NAT2 phenotype, as Figure 4 is
+same time), with the same random effects in both arms. Isoniazid is simulated in each NAT2 phenotype, as Figure 4 is
 stratified by acetylator status.
 
 ```{r simulate}
@@ -426,7 +464,11 @@ for (ph in c("slow", "int", "fast")) {
     list(drug = "Isoniazid", lpv = 1, nat2 = ph, arm = paste("On LPV/r", ph))
   ))
 }
+# The same seed before every solve gives the two arms of a drug (and
+# phenotype) the same children with the same random effects, so the
+# with/without lopinavir/ritonavir contrast is not blurred by redrawing.
 sims <- lapply(runs, function(r) {
+  rxode2::rxSetSeed(20231121)
   solve_ss(arm_kids(r$drug, r$lpv, r$nat2), r$drug) |>
     dplyr::mutate(drug = r$drug, arm = r$arm, treatment = paste(r$drug, r$arm, sep = ": "))
 }) |>
@@ -479,9 +521,15 @@ ggplot(fig1, aes(band, PPORRES)) +
   theme_bw()
 ```
 
-As in Figure 1, rifampicin AUC0-24 sits at or below the lower end of the
-adult range in most bands, isoniazid lies within or above it in the heavier
-bands, and pyrazinamide lies within the adult range.
+With about 37 children per band these medians are indicative only. As in
+Figure 1, the median rifampicin AUC0-24 lies well below the adult range
+(38.7-72.9 mg*h/L) in the 4.0-7.9 and 8.0-11.9 kg bands and inside it in the
+16.0-24.9 kg band; in the 12.0-15.9 kg band it sits near the lower edge of
+the range, where the paper places it just below. Pyrazinamide lies within or
+close to the adult range (233-429 mg*h/L) in every band, as in the paper.
+Isoniazid is shown for intermediate acetylators only and lies within the
+adult range (11.6-26.3 mg*h/L); the paper's Figure 1 mixes the three
+phenotypes and places the 12.0-24.9 kg medians above the range.
 
 ```{r fig4, fig.cap = "Simulated steady-state AUC0-24 without and with lopinavir/ritonavir (isoniazid: ingested simultaneously, by NAT2 phenotype). Replicates Figure 4 of Galileya 2023."}
 nca_res |>
@@ -612,7 +660,7 @@ sim_med
   higher than the 7.5 and 8.6 mg/L read from Figure 3, while the median
   rifampicin AUC0-24 of the cohort agrees with Figure 4. The median of
   stochastic profiles for the same child, which includes the 162%
-  between-occasion variability on ka, peaks near 8.6 mg/L, so Figure 3 may
+  between-occasion variability on ka, peaks lower (printed above), so Figure 3 may
   show a population median or a younger child (a 1-year-old has 71% of adult
   bioavailability). The figure does not say which, so it is reported and not
   gated.
