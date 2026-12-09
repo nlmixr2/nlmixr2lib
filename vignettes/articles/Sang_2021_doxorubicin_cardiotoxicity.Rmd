@@ -501,8 +501,10 @@ cohort_events <- dplyr::bind_rows(lapply(seq_len(nrow(pts)), function(i) {
   e$arm <- p$arm
   e
 }))
+# Each patient's 330-day run crosses 18 switches of the driver; at 1e6 steps
+# one patient of the 200 cannot be integrated, at 1e7 every one is.
 cohort <- rxode2::rxSolve(mod_hum, cohort_events, keep = "arm", covsInterpolation = "locf",
-                          returnType = "data.frame", maxsteps = 1e6)
+                          returnType = "data.frame", maxsteps = 1e7)
 cohort_end <- cohort |>
   dplyr::group_by(id, arm) |>
   dplyr::summarise(change = 100 * (dplyr::last(LVEF) / dplyr::first(LVEF) - 1),
