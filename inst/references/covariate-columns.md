@@ -13702,6 +13702,42 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `Rachedi_2025_avalglucosidaseAlfa_gmfm88.R`, `Rachedi_2025_avalglucosidaseAlfa_qmft.R` (selects the population-specific intercept, baseline-covariate effects, centring medians and motor-improvement asymptote of the jointly fitted IOPD / LOPD motor-function models).
 - **Notes:** Spelled out rather than `DIS_IOPD`, following the `DIS_DILATED_CARDIOMYOPATHY` precedent (the acronym form was rejected there). The reference is the late-onset form because the two phenotypes partition a Pompe disease cohort; a model that contrasts Pompe disease against a non-Pompe population needs a separate `DIS_POMPE` indicator.
 
+### DIS_HUNTINGTON_PREMANIFEST (**canonical for premanifest Huntington's disease indicator**)
+- **Description:** 1 = the subject carries the expanded `HTT` CAG repeat of Huntington's disease (HD) but has not yet been diagnosed with motor-manifest disease (a premanifest gene-expansion carrier); 0 = otherwise. Time-fixed per subject at the paper's enrolment classification. Mutually exclusive with `DIS_HUNTINGTON_MANIFEST`; a subject with both indicators 0 is the paper-defined non-HD reference (healthy control in the founding study).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 with `DIS_HUNTINGTON_MANIFEST` = 0 (healthy control without an expanded `HTT` allele).
+- **Source aliases:**
+  - `group` = `premanifest` -- HD-CSF study dataset variable used by Machacek 2024 (three levels: control, premanifest, manifest); `GROUP_premanifest` in the Machacek 2024 Table S1 covariate row.
+  - `preHD`, `PM` -- common HD-literature abbreviations.
+- **Example models:** `Machacek_2024_huntington_nfl.R` (log-linear categorical effect on the NfL clearance from CSF, `exp(e_huntington_premanifest_cl * DIS_HUNTINGTON_PREMANIFEST)` with `e_huntington_premanifest_cl = fixed(-0.801)`, which reproduces the 136 uL/min median net CSF flow of premanifest HD subjects from the 303 uL/min healthy-control value; the indicator also switches the quadratic brain-volume coefficient from its healthy-control to its HD value, Machacek 2024 Table S1 and Eq. 6).
+- **Notes:** Member of the `DIS_<CONDITION>` family; the covariate-effect parameter drops the `DIS_` prefix (`e_huntington_premanifest_<param>`), per the `DIS_FANCONI` precedent. Spelled out rather than `DIS_HD_PRE` because `HD` is ambiguous against haemodialysis (`CL_HD`, the RRT family) in this register. The premanifest/manifest boundary is a clinical rating (in HD-CSF, a UHDRS diagnostic confidence level of 4 defines manifest disease), not a CAG cut-off, so it carries information that `HTT_CAG_REPEATS` does not. A model that pools all HD subjects against controls without separating the two stages forms the HD indicator inside `model()` as `DIS_HUNTINGTON_PREMANIFEST + DIS_HUNTINGTON_MANIFEST`; do not register a pooled `DIS_HUNTINGTON` column that could disagree with the two stage indicators.
+
+### DIS_HUNTINGTON_MANIFEST (**canonical for manifest Huntington's disease indicator**)
+- **Description:** 1 = the subject has clinically manifest Huntington's disease (motor diagnosis made, expanded `HTT` CAG repeat); 0 = otherwise. Time-fixed per subject at the paper's enrolment classification. Mutually exclusive with `DIS_HUNTINGTON_PREMANIFEST`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 with `DIS_HUNTINGTON_PREMANIFEST` = 0 (healthy control without an expanded `HTT` allele).
+- **Source aliases:**
+  - `group` = `manifest` -- HD-CSF study dataset variable used by Machacek 2024; `GROUP_manifest` in the Machacek 2024 Table S1 covariate row.
+  - `mHD`, `earlyHD` -- common HD-literature abbreviations.
+- **Example models:** `Machacek_2024_huntington_nfl.R` (log-linear categorical effect on the NfL clearance from CSF, `exp(e_huntington_manifest_cl * DIS_HUNTINGTON_MANIFEST)` with `e_huntington_manifest_cl = fixed(-1.03)`, reproducing the 108 uL/min median net CSF flow of manifest HD subjects; the indicator also switches the brain-volume quadratic coefficient to its HD value, Machacek 2024 Table S1 and Eq. 6).
+- **Notes:** See `DIS_HUNTINGTON_PREMANIFEST` for the family placement, the spelled-out name and the stage-vs-genotype distinction. Disease stage within manifest HD (Shoulson-Fahn stage 1-5, total functional capacity) is a severity score, not this indicator; register it separately if a model needs it.
+
+### HTT_CAG_REPEATS (**canonical for HTT gene CAG trinucleotide repeat length**)
+- **Description:** Number of consecutive CAG trinucleotide repeats in exon 1 of the huntingtin (`HTT`) gene, on the longer (expanded) allele. Time-fixed per subject (germline genotype). 40 or more repeats is fully penetrant Huntington's disease, 36-39 reduced penetrance, 27-35 intermediate, 26 or fewer normal.
+- **Units:** (count)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a (continuous). Founding reference value 42.5, the mean CAG repeat length of the HD subjects in the HD-CSF cohort (Machacek 2024 Supplementary Section 1.2).
+- **Source aliases:**
+  - `CAG` -- HD-CSF study dataset variable used by Machacek 2024 (recorded for premanifest and manifest HD subjects only).
+  - `CAGn`, `CAG repeat length`, `CAG_LENGTH` -- common HD-literature forms.
+- **Example models:** `Machacek_2024_huntington_nfl.R` (power-of-ratio effect `(HTT_CAG_REPEATS / 42.5)^2.74` on the quadratic coefficient k2 of the whole-brain-volume polynomial in HD subjects, i.e. on the acceleration of neurodegeneration; Machacek 2024 Eq. 6 and Table S1 `coeffCAG` = 2.74. The effect is gated by the HD indicators, so healthy controls need any finite placeholder value -- 42.5 is conventional -- rather than a measured length).
+- **Notes:** Spelled out (`HTT_CAG_REPEATS`, not `CAG`) per the 2026-11-25 ruling on new covariate names, and gene-prefixed because CAG repeat expansions also define spinocerebellar ataxias (`ATXN1`, `ATXN3`, ...), spinal and bulbar muscular atrophy (`AR`) and dentatorubral-pallidoluysian atrophy (`ATN1`); register a `<GENE>_CAG_REPEATS` sibling for those rather than reusing this column. Record the longer allele only; a model that uses the shorter (normal-range) allele or the CAG-age product (CAP score) needs its own entry. Distinct from the `SNP_<GENE>_RS<rsid>` family, which encodes single-nucleotide genotypes, not repeat counts.
+
 ## Treatment-emergent adverse-event indicators
 
 Binary indicators flagging that a participant is currently experiencing a specific treatment-emergent adverse event, used where the event itself perturbs the drug's pharmacokinetics (most often gastrointestinal events altering oral absorption or bioavailability). Naming follows `AE_<EVENT>`, where `<EVENT>` is the MedDRA-style preferred term in upper case.

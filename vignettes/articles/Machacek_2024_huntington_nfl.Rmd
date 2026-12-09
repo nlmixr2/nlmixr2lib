@@ -1,0 +1,351 @@
+---
+title: "Huntington's disease brain volume and CSF NfL (Machacek 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Huntington's disease brain volume and CSF NfL (Machacek 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Machacek_2024_huntington_nfl"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Machacek_2024_huntington_nfl"))$description`
+* Article: <https://doi.org/10.3389/fnins.2024.1420198> (open access; Supplementary
+  Material with Table S1 at the same address)
+
+The model is a disease-progression model with no drug input. It postulates that
+the NfL entering the CSF is the NfL contained in the brain tissue that is lost to
+neurodegeneration, and that NfL leaves the CSF with the bulk CSF flow. Because
+CSF turns over in hours while brain atrophy develops over years, the CSF
+concentration is taken to be in quasi-steady state (Machacek 2024 Eqs. 1-3):
+
+$$c_{NfL,CSF}(t) = \frac{c_{NfL,Brain} \cdot \left(-\frac{dV_{Brain}}{dt}\right)}{CL_{NfL}}$$
+
+Whole-brain volume is an empirical quadratic in age (Eq. 4),
+$V_{Brain}(t) = k_0 + k_1 t - k_2 t^2$, so the neurodegeneration rate is linear in
+age (Eq. 5), $-dV_{Brain}/dt = -k_1 + 2 k_2 t$. Model time `t` is age in years.
+
+# Population
+
+The model was fit to the HD-CSF study (Rodrigues 2020), a 24-month prospective
+study run at University College London: 20 healthy controls (mean age 50.7 years),
+20 premanifest Huntington's disease (HD) gene-expansion carriers (mean age 42.4
+years, mean CAG 42.0) and 40 manifest HD subjects (mean age 56.0 years, mean CAG
+42.75), each with MRI whole-brain volume (adjusted for total intracranial volume)
+and CSF NfL at baseline and 24 months (Machacek 2024 Section 2.1). Ages span
+roughly 26-77 years. Sex was available in the dataset but did not enter the final
+model. CSF flow was not measured in HD-CSF; the NfL clearance from CSF was fixed to
+the median MRI net aqueductal CSF flow of each group in a separate cohort (Hett
+2023: 51 controls, 17 premanifest and 12 manifest HD).
+
+The same information is available programmatically via
+`readModelDb("Machacek_2024_huntington_nfl")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Quasi-steady-state CSF NfL | `nfl_csf = cnfl_brain * 1.03 * ndr / cl` (units converted) | Eqs. 1-3; Section 3.5 (density 1.03 g/mL) |
+| Brain-volume polynomial | `brain_vol = k0 + k1*t - k2*t^2` | Eq. 4 |
+| Neurodegeneration rate | `ndr = -k1 + 2*k2*t` | Eq. 5 |
+| CAG effect on k2 in HD | `k2 = k2_HD * (CAG/42.5)^betaCAG` | Eq. 6; Supplement Section 1.2 (reference 42.5) |
+| Log-normal IIV | `phi_i = phi_pop * exp(eta_i)` | Supplement Eq. S1 |
+| Categorical effects on CLNfL | `exp(beta * indicator)` | Supplement Eq. S4 |
+| `lk0` | log(1190) mL | Table S1 |
+| `lk1` | log(4.84) mL/yr | Table S1; Section 3.2 |
+| `lk2_hv` | log(0.0902) mL/yr^2 | Table S1 (k2_HC); Section 3.2 |
+| `lk2_patient` | log(0.125) mL/yr^2 | Table S1 (k2_HD); Section 3.2 |
+| `e_htt_cag_repeats_k2` | 2.74 | Table S1 (coeffCAG); Section 3.2 |
+| `lcnfl_brain` | log(15.5) ug/g | Table S1; Section 3.5 |
+| `lcl` | fixed(log(303)) uL/min | Table S1 (fixed); Section 3.3 |
+| `e_huntington_premanifest_cl` | fixed(-0.801) | Table S1 (fixed) |
+| `e_huntington_manifest_cl` | fixed(-1.03) | Table S1 (fixed) |
+| `etalk0`, `etalk1`, `etalk2_hv`, `etalk2_patient`, `etalcl` | 0.0404^2, 0.0897^2, 0.0791^2, 0.0611^2, 0.297^2 | Table S1 omega (SD) |
+| `addSd_brain_vol` | 11 mL | Table S1 (a_V_Brain); Supplement Eq. S2 |
+| `propSd_nfl_csf` | 0.216 | Table S1 (b_cNfL_CSF); Supplement Eq. S2 |
+
+# Model checks
+
+```{r load}
+mod <- rxode2::rxode(readModelDb("Machacek_2024_huntington_nfl"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+## Fixed CSF flow per group
+
+The two fixed log-scale effects reproduce the Hett 2023 median net CSF flows that
+Section 3.3 quotes (136 uL/min premanifest, 108 uL/min manifest).
+
+```{r cl-check}
+ini_df <- mod$iniDf
+th <- setNames(ini_df$est, ini_df$name)
+cl_groups <- c(
+  healthy = exp(th[["lcl"]]),
+  premanifest = exp(th[["lcl"]] + th[["e_huntington_premanifest_cl"]]),
+  manifest = exp(th[["lcl"]] + th[["e_huntington_manifest_cl"]])
+)
+round(cl_groups, 1)
+stopifnot(
+  abs(cl_groups[["healthy"]] - 303) < 0.5,
+  abs(cl_groups[["premanifest"]] - 136) < 0.5,
+  abs(cl_groups[["manifest"]] - 108) < 0.5
+)
+```
+
+## Typical-value solve against the closed form
+
+The packaged model is purely algebraic, so a typical-value solve must equal the
+printed equations evaluated by hand.
+
+```{r closed-form}
+grid <- expand.grid(
+  time = seq(25, 85, by = 5),
+  group = c("Healthy control", "Premanifest (HD)", "Manifest (HD)"),
+  stringsAsFactors = FALSE
+)
+grp_cov <- data.frame(
+  group = c("Healthy control", "Premanifest (HD)", "Manifest (HD)"),
+  DIS_HUNTINGTON_PREMANIFEST = c(0, 1, 0),
+  DIS_HUNTINGTON_MANIFEST = c(0, 0, 1),
+  # Group means of CAG used for the paper's median curves (Figure 2 caption);
+  # the healthy-control value is a neutral placeholder.
+  HTT_CAG_REPEATS = c(42.5, 42.0, 42.75)
+)
+ev_typ <- grid |>
+  left_join(grp_cov, by = "group") |>
+  mutate(id = match(group, grp_cov$group), evid = 0) |>
+  arrange(id, time)
+
+typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_typ, keep = "group"))
+
+hand <- ev_typ |>
+  mutate(
+    hd = DIS_HUNTINGTON_PREMANIFEST + DIS_HUNTINGTON_MANIFEST,
+    k2 = ifelse(hd == 1, 0.125 * (HTT_CAG_REPEATS / 42.5)^2.74, 0.0902),
+    cl = 303 * exp(-0.801 * DIS_HUNTINGTON_PREMANIFEST - 1.03 * DIS_HUNTINGTON_MANIFEST),
+    vb = 1190 + 4.84 * time - k2 * time^2,
+    ndr = -4.84 + 2 * k2 * time,
+    nfl = 15.5 * 1.03 * ndr / (cl * 1e-3 * 525960) * 1e6
+  )
+stopifnot(
+  max(abs(typ$brain_vol - hand$vb)) < 1e-6,
+  max(abs(typ$ndr - hand$ndr)) < 1e-9,
+  max(abs(typ$nfl_csf - hand$nfl)) < 1e-6
+)
+```
+
+## Figure 3: neurodegeneration rate by CAG repeat length
+
+Figure 3 plots the typical neurodegeneration rate (Eqs. 5-6) for healthy controls
+and for HD subjects with CAG 39-51. The maintainers read the end-point values of
+each line at ages 25 and 85 from the published figure; the typical-value solve
+reproduces every one within the reading precision of the plot (0.5 mL/yr).
+
+```{r fig3, fig.width = 7, fig.height = 4.5}
+cag_levels <- seq(39, 51, by = 2)
+ev3 <- bind_rows(
+  data.frame(
+    line = "Healthy control", DIS_HUNTINGTON_PREMANIFEST = 0,
+    HTT_CAG_REPEATS = 42.5
+  ),
+  data.frame(
+    line = as.character(cag_levels), DIS_HUNTINGTON_PREMANIFEST = 1,
+    HTT_CAG_REPEATS = cag_levels
+  )
+) |>
+  mutate(id = seq_along(line), DIS_HUNTINGTON_MANIFEST = 0) |>
+  tidyr::crossing(time = seq(25, 85, by = 1)) |>
+  mutate(evid = 0) |>
+  arrange(id, time)
+sim3 <- as.data.frame(rxode2::rxSolve(mod_typ, ev3, keep = "line"))
+sim3$line <- factor(sim3$line, levels = c(as.character(cag_levels), "Healthy control"))
+
+ggplot(sim3, aes(time, ndr, colour = line)) +
+  geom_line() +
+  scale_colour_manual(
+    values = c(scales::hue_pal()(length(cag_levels)), "black")
+  ) +
+  labs(
+    x = "Age (yr)", y = "Neurodegeneration rate (mL/yr)", colour = "CAG",
+    caption = "Replicates Figure 3 of Machacek 2024."
+  ) +
+  theme_bw()
+```
+
+```{r fig3-check}
+fig3_read <- data.frame(
+  line = rep(c("Healthy control", as.character(cag_levels)), 2),
+  time = rep(c(25, 85), each = 8),
+  published = c(
+    -0.3, 0.1, 0.9, 1.6, 2.5, 3.5, 4.4, 5.5,
+    10.5, 11.9, 14.4, 17.1, 20.0, 23.2, 26.5, 30.2
+  )
+)
+fig3_cmp <- fig3_read |>
+  left_join(
+    sim3 |> mutate(line = as.character(line)) |> select(line, time, ndr),
+    by = c("line", "time")
+  ) |>
+  mutate(difference = ndr - published)
+fig3_cmp |>
+  dplyr::rename(
+    "CAG" = line, "Age (yr)" = time,
+    "Figure 3 (mL/yr)" = published, "Model (mL/yr)" = ndr,
+    "Difference" = difference
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(max(abs(fig3_cmp$difference)) < 0.5)
+```
+
+## Figures 2 and 4: brain volume and CSF NfL by group
+
+The published figures show the median and 90% prediction interval of 500
+simulated subjects per group with between-subject variability and no residual
+error (Supplement Section 1.4), using the group-mean CAG values. Here 200 subjects
+per group are simulated the same way.
+
+```{r vpc-sim}
+set.seed(20240709)
+rxode2::rxSetSeed(20240709)
+n_per_group <- 200
+ages <- seq(25, 80, by = 2.5)
+ev_vpc <- grp_cov |>
+  tidyr::crossing(sub = seq_len(n_per_group)) |>
+  mutate(id = seq_along(sub)) |>
+  tidyr::crossing(time = ages) |>
+  mutate(evid = 0) |>
+  arrange(id, time)
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, ev_vpc, keep = "group")) |>
+  mutate(group = factor(group, levels = grp_cov$group))
+```
+
+The solve returns the individual predictions `brain_vol` and `nfl_csf` (between-
+subject variability only) and puts the residual-error draw in the separate `sim`
+column, so the summaries below use the prediction columns, as the paper did.
+
+```{r vpc-summary}
+vpc <- sim_vpc |>
+  select(group, time, brain_vol, nfl_csf) |>
+  pivot_longer(c(brain_vol, nfl_csf), names_to = "output") |>
+  group_by(group, output, time) |>
+  summarise(
+    p05 = quantile(value, 0.05), p50 = median(value), p95 = quantile(value, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r fig2, fig.width = 8, fig.height = 3.5}
+ggplot(filter(vpc, output == "brain_vol"), aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95, fill = group), alpha = 0.3) +
+  geom_line(aes(y = p50, colour = group), linetype = "dashed") +
+  facet_wrap(~group) +
+  coord_cartesian(ylim = c(600, 1600)) +
+  labs(
+    x = "Age (years)", y = "Brain vol. (mL)",
+    caption = "Replicates Figure 2 of Machacek 2024 (simulation only, no data)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r fig4, fig.width = 8, fig.height = 3.5}
+ggplot(filter(vpc, output == "nfl_csf"), aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95, fill = group), alpha = 0.3) +
+  geom_line(aes(y = p50, colour = group), linetype = "dashed") +
+  facet_wrap(~group) +
+  coord_cartesian(ylim = c(0, 12000)) +
+  labs(
+    x = "Age (years)", y = "NfL in CSF (pg/mL)",
+    caption = "Replicates Figure 4 of Machacek 2024 (simulation only, no data)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+The maintainers digitised the dashed median curves of Figures 2 and 4 from the
+published images, calibrating both axes on the major gridlines (about 4.9 mL and
+59 pg/mL per pixel). Only ages at which the dashed line is clear of data points and
+of the shaded band are used. The curves span each group's observed age range
+(roughly 26 to 77-79 years), not the full 25-80 axis. The typical-value solve is
+compared against the readings: with log-normal random effects of 4-9% on the
+polynomial coefficients, the population median is within a fraction of a percent of
+the typical value.
+
+```{r fig24-check}
+fig24_read <- data.frame(
+  group = c(
+    "Healthy control", rep("Premanifest (HD)", 3), rep("Manifest (HD)", 3),
+    "Healthy control", rep("Premanifest (HD)", 2), rep("Manifest (HD)", 2)
+  ),
+  output = rep(c("brain_vol", "nfl_csf"), c(7, 5)),
+  time = c(70, 30, 50, 60, 30, 50, 60, 70, 40, 60, 40, 60),
+  published = c(1089, 1227, 1131, 1040, 1222, 1123, 1025, 824, 1088, 2147, 1529, 2971)
+)
+typ_long <- typ |>
+  select(group, time, brain_vol, nfl_csf) |>
+  pivot_longer(c(brain_vol, nfl_csf), names_to = "output", values_to = "model")
+fig24_cmp <- fig24_read |>
+  left_join(typ_long, by = c("group", "output", "time")) |>
+  mutate(difference = model - published)
+fig24_cmp |>
+  dplyr::rename(
+    "Group" = group, "Output" = output, "Age (yr)" = time,
+    "Figure 2 / 4 (digitised)" = published, "Model" = model, "Difference" = difference
+  ) |>
+  knitr::kable(digits = 0)
+# Tolerances are about three pixels of the published images.
+stopifnot(
+  !anyNA(fig24_cmp$model),
+  all(abs(fig24_cmp$difference[fig24_cmp$output == "brain_vol"]) < 15),
+  all(abs(fig24_cmp$difference[fig24_cmp$output == "nfl_csf"]) < 150)
+)
+```
+
+# Assumptions and deviations
+
+* **Model time is age.** The paper uses age as the time variable (Figure 1
+  legend: "t is the time variable, which is also equivalent to age"). Event tables
+  must give `time` in years of age, not time since study entry.
+* **Brain tissue density.** Table S1 reports cNfLBrain as 15.5 ug/g, while Eq. 3
+  needs a concentration per mL of tissue because brain volume is in mL. Section
+  3.5 states the estimate assumes a tissue density of 1.03 g/mL (Berger 2017), so
+  the model multiplies 15.5 ug/g by 1.03 g/mL. Dropping the density would lower
+  all NfL predictions by 3%, which the published figures cannot distinguish.
+* **Unit conversion.** CLNfL (uL/min) is converted to mL/yr with a 365.25-day
+  year (525,960 min/yr); the paper does not state the year length it used, and a
+  365-day year changes predictions by 0.07%.
+* **Domain of validity.** Eq. 1 is stated for a shrinking brain
+  (dVBrain/dt < 0). For the typical healthy control the neurodegeneration rate is
+  negative below age k1 / (2 k2) = 26.8 years, so the predicted CSF NfL is
+  negative there. Eq. 3 is encoded as printed (Figure 3 likewise plots a negative
+  healthy-control rate at age 25) and the model should be used only over the
+  fitted age range of about 26-77 years.
+* **Healthy-control CAG value.** `HTT_CAG_REPEATS` enters only for HD subjects but
+  must be finite for every subject; healthy controls are given 42.5, which has no
+  effect on their predictions.
+* **Separate k2 parameters.** Table S1 lists distinct typical values and
+  between-subject SDs for k2 in healthy controls and in HD subjects, so they are
+  two parameters (`lk2_hv`, `lk2_patient`) selected by the summed HD indicators,
+  with one random effect each.
+* **IIV on a fixed typical value.** CLNfL's typical value and group effects are
+  fixed, but its between-subject SD (0.297) was estimated (Table S1); both are
+  kept as published.
+* **Residual error.** Monolix's combined error with a = 0 for NfL and b = 0 for
+  brain volume (Supplement Eq. S2) is encoded as `prop()` and `add()`
+  respectively.
+* **Figure readings.** The published values compared in the Figure 2-4 checks were
+  read (Figure 3) or digitised (Figures 2 and 4) from the figures by the
+  maintainers; no numeric table of these curves is printed.
+* The Svennerholm post-mortem validation (Supplement Section 4) re-estimated only
+  k0 (1501 mL) on a different, non-TIV-adjusted measurement and is not part of the
+  packaged model.

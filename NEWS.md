@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhao 2024 relatlimab (full and final) and nivolumab for the nivolumab/relatlimab fixed-dose combination ([doi:10.1158/1078-0432.CCR-23-2396](https://doi.org/10.1158/1078-0432.CCR-23-2396)) -- adults with advanced melanoma and other solid tumors, plus pediatric patients for nivolumab.
+- Add Machacek 2024 Huntington's disease brain volume and CSF NfL disease progression ([doi:10.3389/fnins.2024.1420198](https://doi.org/10.3389/fnins.2024.1420198)) -- healthy adults and premanifest and manifest Huntington's disease (HD-CSF study).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
