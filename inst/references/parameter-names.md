@@ -177,7 +177,7 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
-| feeding state | `fasted`, `fed` | entry below (`FED` = 0 / 1) |
+| diabetes | `diab`, `nodiab` | entry below (`DIS_DIAB` = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -188,10 +188,10 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02; the feeding-state stratifier 2026-12-07. A level that names a
-further assay of the same kind (another immunoassay or chromatographic method)
-joins the assay entry. A new **stratifier** -- age band, centre, formulation,
-sampling site (venous vs capillary) -- is a new family and needs a maintainers' ruling
+2026-12-02. The diabetes stratifier was ratified 2026-12-07. A level that names a further assay of the same kind (another
+immunoassay or chromatographic method) joins the assay entry. A new
+**stratifier** -- age band, centre, formulation, sampling site (venous vs
+capillary), feeding state -- is a new family and needs a maintainers' ruling
 before use; `checkModelConventions()` will not read a level it does not know.
 `plasma` cannot be a level: it is already a registered output suffix
 (`Cc_plasma`), so a plasma-vs-blood split names its outputs instead.
@@ -256,12 +256,12 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### fasted, fed (**feeding-state stratum levels**)
-- **Type:** stratum-level (feeding)
-- **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time or lag time.
-- **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4).
-- **Example models:** `Chan_2021_gdc0334.R` (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`), `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`).
-- **Notes:** Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat) pooled into one fed level take `fed`; a model that estimates them separately needs a further ruling.
+### diab, nodiab (**diabetes stratum levels**)
+- **Type:** stratum-level (diabetes)
+- **Role:** Subgroup of a parameter estimated separately in patients with (`diab`, `DIS_DIAB` = 1) and without (`nodiab`, `DIS_DIAB` = 0) diabetes mellitus.
+- **Source aliases:** `DM(+)` / `DM(-)` -- Park 2021 Table 3.
+- **Example models:** `Park_2021_acute_ischemic_stroke_mrs.R` (`emax_nodiab` / `emax_diab`, the typical disease-progression Emax of the modified Rankin Scale without and with diabetes, 0.445 and 0.322, each paired with the shared additive infarct-growth and NIHSS effects).
+- **Notes:** `diab` is the lower-cased remainder of the selecting indicator `DIS_DIAB`, and `nodiab` its complement. Only the diabetes split is ratified; another comorbidity used as a stratifier needs its own ruling rather than reading `DIS_<X>` as a family.
 
 ---
 
@@ -2530,8 +2530,16 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** In a proportional-odds (cumulative-logit) model of an ordinal score with grades `0..K`, `logit P(Y <= m) = logite0 + logitstep1 + ... + logitstep<m> + f(covariates, drug) + eta` for `m = 0..K-1`. `logite0` is the cumulative logit of the lowest grade, and `logitstep<m>` is the increment that steps the cumulative logit from threshold `m - 1` to threshold `m`. A score with `K + 1` grades needs `logite0` plus `logitstep1..logitstep<K-1>`. The increments are positive (cumulative probabilities rise with `m`) but are kept on the bare scale, so the stored values are the thetas the source prints; the same names are used in `ini()` and `model()`.
 - **Source aliases:**
   - `beta_1`, `beta_2`, `beta_3` -- Tran 2026 Table 1, with `beta_0` mapped to `logite0`.
-- **Example models:** `Tran_2026_pioglitazone_steatosis_mbma.R` and `Tran_2026_pioglitazone_inflammation_mbma.R` (0-3 scores: `logitstep1`, `logitstep2`), `Tran_2026_pioglitazone_ballooning_mbma.R` (0-2: `logitstep1`), `Tran_2026_pioglitazone_fibrosis_mbma.R` (0-4: `logitstep1` to `logitstep3`), `Fidler_2018_olopatadine.R` (0-4 CAC ocular itching score in 0.5-unit steps, nine grades with grade `k = 2 x score`: `logitstep1` to `logitstep7`, sign-flipped from the paper's logit P(Y >= s) thresholds).
+- **Example models:** `Tran_2026_pioglitazone_steatosis_mbma.R` and `Tran_2026_pioglitazone_inflammation_mbma.R` (0-3 scores: `logitstep1`, `logitstep2`), `Tran_2026_pioglitazone_ballooning_mbma.R` (0-2: `logitstep1`), `Tran_2026_pioglitazone_fibrosis_mbma.R` (0-4: `logitstep1` to `logitstep3`), `Fidler_2018_olopatadine.R` (0-4 CAC ocular itching score in 0.5-unit steps, nine grades with grade `k = 2 x score`: `logitstep1` to `logitstep7`, sign-flipped from the paper's logit P(Y >= s) thresholds), `Park_2021_acute_ischemic_stroke_mrs.R` (modified Rankin Scale 0-4 and pooled 5-6, six grades: `logitstep1` to `logitstep4`, sign-flipped from the paper's logit P(mRS >= m) betas, with the cumulative logits moved by `logitshift`).
 - **Notes:** This is the library-wide convention for proportional-odds models; the numeral indexes the threshold, which is its meaning, so it does not conflict with the rule against bare ordinal suffixes. Extend the family (`logitstep4`, ...) for longer scales. Store the increments the source prints, not running sums: a paper that reports the cumulative thresholds themselves (`theta_m = logit P(Y <= m)`) should have its values differenced into increments, and the source trace should say so. The between-subject eta of such a model usually enters the linear predictor once and is shared by every threshold, so it is `etalogite0`; a drug or covariate term enters the same linear predictor, conventionally as `e_<predictor>_<endpoint>`. The model's per-grade probabilities `p0 = P(Y <= 0)`, `p<m> = P(Y <= m) - P(Y <= m-1)` feed the rxode2 ordinal endpoint `<score> ~ c(p0, p1, ..., p<K-1>)`, whose simulated category `k` is grade `k - 1`; use this unnamed form, because the named form `c(p0 = 0, ...)` adds the category values to `ini()` as pseudo-parameters.
+
+### logitshift (**canonical parallel translation of the cumulative logits under a disease-progression multiplier**)
+- **Type:** paper-named-param
+- **Role:** In a proportional-odds model whose cumulative logits are scaled by a disease-progression multiplier `DP` (1 at the reference time, falling toward `1 - Emax`), `logitshift` is the logit value every cumulative logit is pulled toward as `DP` falls: `logit P(Y <= m) = logitshift - (logitshift - L_m) * DP`, with `L_m = logite0 + logitstep1 + ... + logitstep<m>` the reference-time cumulative logits. Without it, multiplying the logits by `DP` would only shrink them toward 0 (probability 0.5); the shift sets where they converge. Unitless, logit scale.
+- **Source aliases:**
+  - `SHIFT` -- Park 2021 Equation 2 and Table 3, written on the upper tail as `logit P(mRS >= m) = (SHIFT + sum beta_k) * DP - SHIFT`; the two forms are algebraically identical with `L_m = -(beta_1 + ... + beta_(m+1))`.
+- **Example models:** `Park_2021_acute_ischemic_stroke_mrs.R` (founding example; `logitshift = 6.27` for the modified Rankin Scale after acute ischemic stroke, so recovery pulls every `logit P(mRS <= m)` toward 6.27 and raises the probability of the better grades).
+- **Notes:** Shares the threshold parameters `logite0` / `logitstep<m>` of the library's proportional-odds convention; only the shift is new. Positive in the founding model because recovery moves probability toward the LOWER (better) grades; a model of a worsening disease on the same convention would carry a negative shift. Not a placebo or drug intercept (`logit_placebo`): it enters only through `1 - DP` and has no effect at the reference time.
 
 ### probite0_ipssqol, probitstep1_ipssqol, probitstep2_ipssqol, probitstep3_ipssqol, probitstep4_ipssqol, probitstep5_ipssqol, probite0_bii, probitstep1_bii, probitstep2_bii, probitstep3_bii, probitstep4_bii, probitstep5_bii, probitstep6_bii, probitstep7_bii, probitstep8_bii, probitstep9_bii, probitstep10_bii, probitstep11_bii, probitstep12_bii (**canonical ordered-probit cut-offs of a score placed on another score's latent scale**)
 - **Type:** paper-named-param

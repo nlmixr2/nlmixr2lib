@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chan 2021 GDC-0334 PK and AITC-induced dermal blood flow PK-PD ([doi:10.1111/cts.13049](https://doi.org/10.1111/cts.13049)) -- healthy adult volunteers in the first-in-human phase 1 trial (registers the `DERMAL_BLOOD_FLOW_BL` covariate, the `aitc_dermal_blood_flow_auc` output, the `ec50_hill` parameter and the `fasted` / `fed` stratum levels).
+- Add Park 2021 acute ischemic stroke disability on the modified Rankin Scale ([doi:10.1111/cts.13056](https://doi.org/10.1111/cts.13056)) -- Korean adults 1-24 months after acute ischemic stroke.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
