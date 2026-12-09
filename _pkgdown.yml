@@ -1186,6 +1186,8 @@ navbar:
         href: articles/Han_2016_bevacizumab.html
       - text: "Bevacizumab (Li 2020)"
         href: articles/Li_2020_bevacizumab.html
+      - text: "Bevacizumab (Minichmayr 2024)"
+        href: articles/Minichmayr_2024_bevacizumab.html
       - text: "Bevacizumab (Panoilia 2015)"
         href: articles/Panoilia_2015_bevacizumab.html
       - text: "Bevacizumab breast pbpk (Salgado 2022)"
@@ -13605,6 +13607,7 @@ articles:
   - articles/Mim_2026_mefloquine_artesunate
   - articles/Mimram_2022_clindamycin
   - articles/Minichmayr_2021_irinotecan
+  - articles/Minichmayr_2024_bevacizumab
   - articles/Minichmayr_2024_ceftaroline
   - articles/Minichmayr_2025_nafld_histology
   - articles/Minocha_2019_placebo_cardiovascular
