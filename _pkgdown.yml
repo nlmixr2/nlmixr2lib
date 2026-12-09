@@ -580,6 +580,10 @@ navbar:
         href: articles/Huygens_2024_antiSarsCov2IgG.html
       - text: "Antigen mouse 2cmt (Badhan 2017)"
         href: articles/Badhan_2017_liposomal_vaccine.html
+      - text: "Antimir155 human qsp (Dogra 2024)"
+        href: articles/Dogra_2024_antimir155_qsp.html
+      - text: "Antimir155 mouse qsp (Dogra 2024)"
+        href: articles/Dogra_2024_antimir155_qsp.html
       - text: "Antipcsk9 qsp (Sokolov 2019)"
         href: articles/Sokolov_2019_antipcsk9_qsp.html
       - text: "Antipyrine periventricular rat pbpk (Hirasawa 2022)"
@@ -12265,6 +12269,7 @@ articles:
   - articles/Dodds_2013_psoriasis_biologics_mbma
   - articles/Dodds_2021_covid19_viralkinetic
   - articles/Dogra_2023_covid19vaccine
+  - articles/Dogra_2024_antimir155_qsp
   - articles/Dogterom_2018_asenapine
   - articles/Dohmann_2025_piperacillin
   - articles/Doi_2017_nc6004
