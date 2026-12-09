@@ -2,7 +2,7 @@
 
 # development version
 
-- Re-tune the Monte Carlo checks of the Lallemand 2023 benzylpenicillin and Zhao 2025 methotrexate articles from a 20-seed sweep, so they no longer pass only at the article's own seed: the Duplocilline cutoff is asserted as a Q90% within 15% of the PDT (the paper's own margin is 5%), the bleomycin exposure check is a covariate-adjusted regression, and the cohort-median and Q90%/CV% bands cover the measured spread.
+- Re-tune the Monte Carlo checks of the Lallemand 2023 benzylpenicillin and Zhao 2025 methotrexate articles from a 40-seed sweep, so they no longer pass only at the article's own seed: the Duplocilline cutoff is asserted as a Q90% within 25% of the PDT (the paper's own margin is 5%), the 24-h infusion claim at MIC 0.25 mg/L allows the same 1 h as the published-Q90% comparison, the bleomycin exposure check is a covariate-adjusted regression, and the cohort-median and Q90%/CV% bands cover the measured spread.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
