@@ -1,0 +1,486 @@
+---
+title: "Compound H (HSA-GDF15) and dulaglutide weight loss in obese monkeys (Zheng 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Compound H (HSA-GDF15) and dulaglutide weight loss in obese monkeys (Zheng 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zheng et al. (2023) treated spontaneously obese male cynomolgus monkeys once
+weekly for 12 weeks with Compound H (CpdH), a human-serum-albumin fusion of
+GDF15 with an extended half-life, or with the GLP-1 agonist dulaglutide as a
+translational control. A mechanism-based PK/PD model links serum exposure to
+energy intake (EI) and EI to body weight (BW), following the energy-balance
+framework of Hall and colleagues. The paper contributes three models:
+
+* `Zheng_2023_compoundh_cyno` -- CpdH in monkeys (Emax drug effect).
+* `Zheng_2023_dulaglutide_cyno` -- dulaglutide in monkeys (linear drug effect;
+  the compensation constant `kcomp_ei` fixed from the CpdH fit).
+* `Zheng_2023_compoundh_human` -- the authors' projection of CpdH to a 90 kg
+  obese human (allometrically scaled PK, monkey PD).
+
+* Citation: `r rxode2::rxode(readModelDb("Zheng_2023_compoundh_cyno"))$reference`
+* Article: <https://doi.org/10.1111/cts.13543> (open access, PMC10432867)
+
+## Model structure
+
+All three models share the same equations (Methods, Equations 1-7), in days:
+
+* PK (Eq. 1-2): one compartment with first-order SC absorption, parameters and
+  doses per kg body weight.
+* Drug effect (Eq. 3 / Eq. 7): `d/dt(effect) = (E_target(Cc) - effect) / tau`,
+  with `E_target = Emax * Cc / (Cc + EC50)` for CpdH (`Emax` fixed at -100%,
+  Hill coefficient fixed at 1) and `E_target = E_dula * Cc` for dulaglutide.
+* Energy balance (Eq. 4-6), with `bwcfb` the percent change in BW and
+  `energyintakecfb` the percent change in EI:
+  `energyintakecfb = effect - kcomp * bwcfb`,
+  energy expenditure change `eecfb = epsilon * bwcfb`, and
+  `rho * d/dt(bwcfb) = energyintakecfb - eecfb`.
+
+Weight loss (`bwcfb < 0`) lowers energy expenditure and raises appetite, both
+of which slow the loss; at steady state
+`bwcfb = E / (epsilon + kcomp)` and `energyintakecfb = epsilon * bwcfb`.
+
+# Population
+
+32 spontaneously overweight, biologic-naive adult male cynomolgus monkeys
+(mean age 12.8 years, mean BW 9.1 kg, BMI 46.0 kg/m^2, 15.1% body fat; Tables
+S1-S2) were randomised to vehicle (n = 7), CpdH 0.048, 0.16 or 1.6 mg/kg
+(n = 6, 6, 7) or dulaglutide 0.02 mg/kg (n = 6), SC once weekly for 12 weeks
+followed by a 4-week washout. CpdH animals that lost exposure (putative
+anti-drug antibodies; all 0.048 mg/kg animals by day 51) were excluded from
+that point onward. The models were fitted in NONMEM 7.3 to the **group-mean**
+PK, EI and BW profiles, so between-animal variability was fixed to zero; EI
+and BW are baseline-normalised and vehicle-subtracted.
+
+```{r population}
+str(readModelDb("Zheng_2023_compoundh_cyno")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | CpdH (monkey) | Dulaglutide (monkey) | Source location |
+|---|---|---|---|
+| Eq. 1-2, one-compartment SC PK | -- | -- | Methods 'PK/PD model', Equations 1-2 |
+| Eq. 3 Emax drug effect with delay tau | -- | (Eq. 7 linear) | Methods, Equations 3 and 7 |
+| Eq. 4-6 energy balance | -- | -- | Methods, Equations 4-6 |
+| `lka` (ka, 1/day) | log(0.265) | log(0.25) | Table 1 |
+| `lcl` (CL/F, mL/day/kg) | log(4.4) | log(23.5) | Table 1 |
+| `lvc` (Vd/F, mL/kg) | log(16.7) | log(18.3) | Table 1 |
+| `emax` (%) | fixed(-100) | -- | Table 1, footnote a |
+| `lec50` (ug/mL) | log(5.9) | -- | Table 1 |
+| `hill` | fixed(1) | -- | Table 1, footnote b |
+| `slope_drug` (E_dula, %/(ng/mL)) | -- | -0.27 | Table 1 |
+| `lmtt` (tau, day) | log(1.7) | log(0.43) | Table 1 |
+| `lrho_bw` (rho, day) | log(97) | log(149) | Table 1 |
+| `leps_ee` (epsilon) | log(3.1) | log(7.2) | Table 1 |
+| `lkcomp_ei` (kcomp) | log(2.8) | fixed(log(2.8)) | Table 1 ('fixed based on CpdH') |
+| `addSd` (PK) | sqrt(28.2) = 5.31 ug/mL | sqrt(201) = 14.2 ng/mL | Table 1 (printed as variances) |
+| `addSd_energyintakecfb` (%) | sqrt(267) = 16.3 | sqrt(90.2) = 9.50 | Table 1 (printed as variances) |
+| `addSd_bwcfb` (%) | sqrt(2.5) = 1.58 | sqrt(0.37) = 0.608 | Table 1 (printed as variances) |
+
+The human CpdH projection uses the monkey CpdH values above with
+`lcl = log(4.4 * (90 / 9)^(0.75 - 1)) = log(2.474)` and `lvc = log(16.7)`
+(Methods, Equation 8, reference body weights 90 kg and 9 kg), all fixed.
+
+# Simulation
+
+The models have no between-subject variability, so one typical animal per dose
+group reproduces the published mean model fits. Residual error is removed with
+`zeroRe()`. Doses are given on days 0, 7, ..., 77 (12 weekly doses).
+
+```{r events}
+dose_days <- seq(0, by = 7, length.out = 12)
+obs_grid <- seq(0, 112, by = 0.25)
+
+# The monkey models declare three endpoints (Cc, energyintakecfb, bwcfb), so
+# rxode2 needs a `dvid` on the observation rows; with `dvid = 1L` on the
+# ODE-state `central` every endpoint is returned as a column of each row.
+make_events <- function(id, dose, treatment, doses = dose_days, grid = obs_grid) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = doses, evid = 1L, amt = dose, cmt = "depot",
+               dvid = NA_integer_),
+    data.frame(id = id, time = grid, evid = 0L, amt = 0, cmt = "central",
+               dvid = 1L)
+  ) |>
+    dplyr::mutate(treatment = treatment, dose = dose) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_cpdh <- dplyr::bind_rows(
+  make_events(1L, 0.048, "0.048 mg/kg CpdH"),
+  make_events(2L, 0.16, "0.16 mg/kg CpdH"),
+  make_events(3L, 1.6, "1.6 mg/kg CpdH")
+)
+ev_dula <- make_events(1L, 0.02, "0.02 mg/kg dulaglutide")
+stopifnot(!anyDuplicated(unique(ev_cpdh[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+mod_cpdh <- readModelDb("Zheng_2023_compoundh_cyno") |> rxode2::zeroRe()
+mod_dula <- readModelDb("Zheng_2023_dulaglutide_cyno") |> rxode2::zeroRe()
+
+sim_cpdh <- rxode2::rxSolve(
+  mod_cpdh, events = ev_cpdh, keep = c("treatment", "dose"),
+  atol = 1e-10, rtol = 1e-10
+) |> as.data.frame()
+sim_dula <- rxode2::rxSolve(
+  mod_dula, events = ev_dula, keep = c("treatment", "dose"),
+  atol = 1e-10, rtol = 1e-10
+) |> as.data.frame()
+
+sim_cpdh$treatment <- factor(
+  sim_cpdh$treatment,
+  levels = c("0.048 mg/kg CpdH", "0.16 mg/kg CpdH", "1.6 mg/kg CpdH")
+)
+stopifnot(
+  !anyNA(sim_cpdh[, c("Cc", "energyintakecfb", "bwcfb")]),
+  !anyNA(sim_dula[, c("Cc", "energyintakecfb", "bwcfb")])
+)
+```
+
+# Replicate published figures
+
+## Compound H in monkeys (Figure 4)
+
+```{r figure-4a, fig.width = 7, fig.height = 4}
+# Replicates Figure 4a of Zheng 2023 (serum CpdH, ng/mL on a log axis).
+sim_cpdh |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, Cc * 1000, colour = treatment)) +
+  geom_line() +
+  scale_y_log10(limits = c(10, 1e5)) +
+  scale_x_continuous(breaks = seq(0, 112, 7)) +
+  labs(x = "Study day", y = "Serum CpdH (ng/mL)", colour = NULL,
+       caption = "Replicates Figure 4a of Zheng 2023.") +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4bc, fig.width = 7, fig.height = 6}
+# Replicates Figures 4b and 4c of Zheng 2023.
+sim_cpdh |>
+  dplyr::select(time, treatment, energyintakecfb, bwcfb) |>
+  tidyr::pivot_longer(c(energyintakecfb, bwcfb)) |>
+  dplyr::mutate(name = factor(
+    name, levels = c("energyintakecfb", "bwcfb"),
+    labels = c("(b) Energy intake, % change from baseline",
+               "(c) Body weight, % change from baseline")
+  )) |>
+  ggplot(aes(time, value, colour = treatment)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line() +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 112, 7)) +
+  labs(x = "Study day", y = "% change from baseline (vehicle-subtracted)",
+       colour = NULL, caption = "Replicates Figures 4b-c of Zheng 2023.") +
+  theme(legend.position = "bottom")
+```
+
+The model reproduces the features the paper describes: a deep early EI
+reduction with 1.6 mg/kg that partially rebounds as weight is lost (the
+`kcomp` term), a weight plateau after about 8 weeks, and an EI overshoot above
+baseline during washout while weight is still below baseline.
+
+## Dulaglutide in monkeys (Figure 5)
+
+```{r figure-5, fig.width = 7, fig.height = 7}
+# Replicates Figures 5a-c of Zheng 2023.
+sim_dula |>
+  dplyr::select(time, Cc, energyintakecfb, bwcfb) |>
+  tidyr::pivot_longer(-time) |>
+  dplyr::mutate(name = factor(
+    name, levels = c("Cc", "energyintakecfb", "bwcfb"),
+    labels = c("(a) Serum dulaglutide (ng/mL)",
+               "(b) Energy intake, % change from baseline",
+               "(c) Body weight, % change from baseline")
+  )) |>
+  ggplot(aes(time, value)) +
+  geom_line() +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 112, 7)) +
+  labs(x = "Study day", y = NULL,
+       caption = "Replicates Figures 5a-c of Zheng 2023.")
+```
+
+## Compound H projected to humans (Figure 6d)
+
+```{r figure-6d, fig.width = 7, fig.height = 4}
+# Replicates Figure 6d of Zheng 2023: 0.15 mg/kg SC once weekly for 52 weeks.
+mod_hum <- readModelDb("Zheng_2023_compoundh_human")
+ev_hum <- make_events(
+  1L, 0.15, "0.15 mg/kg CpdH (human)",
+  doses = seq(0, by = 7, length.out = 52), grid = seq(0, 364, by = 0.25)
+)
+sim_hum <- rxode2::rxSolve(
+  mod_hum, events = ev_hum, keep = "treatment", atol = 1e-10, rtol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_hum[, c("Cc", "energyintakecfb", "bwcfb")]))
+
+sim_hum |>
+  dplyr::select(time, energyintakecfb, bwcfb) |>
+  tidyr::pivot_longer(-time) |>
+  dplyr::mutate(name = dplyr::recode(
+    name, energyintakecfb = "Energy intake", bwcfb = "Body weight"
+  )) |>
+  ggplot(aes(time / 7, value, colour = name)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 52, 4)) +
+  labs(x = "Time (week)", y = "Predicted % change from baseline",
+       colour = NULL, caption = "Replicates Figure 6d of Zheng 2023.")
+```
+
+# Validation checks
+
+The model is deterministic (no between-subject variability, residual error
+removed), so the checks below are exact up to ODE-solver error and to the
+precision with which values can be read off the published figures.
+
+## PK against the closed-form solution
+
+A one-compartment model with first-order absorption has a closed-form
+superposition solution; the ODE solution must match it to numerical precision.
+This confirms the per-kg unit handling (mg/kg divided by mL/kg) and the
+mg/mL-to-ug/mL (CpdH) and mg/mL-to-ng/mL (dulaglutide) conversions.
+
+```{r pk-closed-form}
+oral_1cmt <- function(t, dose, doses, ka, cl, v, scale) {
+  k <- cl / v
+  td <- outer(t, doses, "-")
+  contrib <- ifelse(td >= 0, exp(-k * pmax(td, 0)) - exp(-ka * pmax(td, 0)), 0)
+  rowSums(contrib) * dose / v * ka / (ka - k) * scale
+}
+cf_cpdh <- sim_cpdh |>
+  dplyr::mutate(cf = oral_1cmt(time, dose[1], dose_days, 0.265, 4.4, 16.7, 1000),
+                .by = treatment)
+cf_dula <- sim_dula |>
+  dplyr::mutate(cf = oral_1cmt(time, 0.02, dose_days, 0.25, 23.5, 18.3, 1e6))
+rel_err <- function(d) max(abs(d$Cc - d$cf)[d$time > 0] / max(d$cf))
+c(CpdH = rel_err(cf_cpdh), dulaglutide = rel_err(cf_dula))
+stopifnot(rel_err(cf_cpdh) < 1e-6, rel_err(cf_dula) < 1e-6)
+
+# Linear, dose-proportional PK (Abstract): dose-normalised profiles coincide.
+dn <- sim_cpdh |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(cn = Cc / dose) |>
+  dplyr::select(time, treatment, cn) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = cn)
+stopifnot(max(abs(dn[[2]] / dn[[4]] - 1)) < 1e-6,
+          max(abs(dn[[3]] / dn[[4]] - 1)) < 1e-6)
+```
+
+## Periodic steady-state identities
+
+Once the response has reached its periodic steady state, the time average of
+every derivative over a dosing interval is zero, so Equations 3-6 give two
+exact identities on interval averages: `mean(energyintakecfb) = epsilon *
+mean(bwcfb)` and `mean(E_target) = (epsilon + kcomp) * mean(bwcfb)`. This is
+the relation the Discussion uses ("steady-state reduction in BW ... equal to
+the initial percentage reductions in EI divided by (epsilon + kcomp)"). The
+52-week human projection is long enough to test it.
+
+```{r steady-state-identities}
+last_wk <- sim_hum |> dplyr::filter(time >= 357, time < 364)
+m_ei <- mean(last_wk$energyintakecfb)
+m_bw <- mean(last_wk$bwcfb)
+m_et <- mean(last_wk$e_target)
+c(mean_EI = m_ei, mean_BW = m_bw, mean_Etarget = m_et,
+  EI_over_eps_BW = m_ei / (3.1 * m_bw),
+  Et_over_epskcomp_BW = m_et / ((3.1 + 2.8) * m_bw))
+stopifnot(
+  abs(m_ei / (3.1 * m_bw) - 1) < 0.01,
+  abs(m_et / ((3.1 + 2.8) * m_bw) - 1) < 0.01
+)
+```
+
+## Published values
+
+Values stated in the text are compared directly; values read off the model
+curves in Figures 4-6 were digitised by the maintainers and carry the
+precision of the figure (about 1 percentage point for BW, 3-5 for EI, and
+about 20% for concentrations, which Figures 4a and 5a plot on log axes).
+
+```{r published-comparison}
+at <- function(sim, day, grp = NULL) {
+  d <- sim[abs(sim$time - day) < 1e-8, , drop = FALSE]
+  if (!is.null(grp)) d <- d[d$treatment == grp, , drop = FALSE]
+  stopifnot(nrow(d) == 1L)
+  d
+}
+cyno_16 <- "1.6 mg/kg CpdH"
+cyno_016 <- "0.16 mg/kg CpdH"
+dula_ss <- sim_dula |> dplyr::filter(time >= 70, time < 77)
+dula_wk1 <- sim_dula |> dplyr::filter(time > 0, time < 7)
+hum_last <- sim_hum |> dplyr::filter(time >= 357, time < 364)
+
+checks <- tibble::tribble(
+  ~Quantity, ~Source, ~Published, ~Simulated, ~Tolerance,
+  "CpdH 1.6 mg/kg: BW day 84 (%)", "Fig 4c curve", -15,
+    at(sim_cpdh, 84, cyno_16)$bwcfb, 1.5,
+  "CpdH 0.16 mg/kg: BW day 84 (%)", "Fig 4c curve", -8,
+    at(sim_cpdh, 84, cyno_016)$bwcfb, 1.5,
+  "CpdH 1.6 mg/kg: EI day 84 (%)", "Fig 4b curve", -48,
+    at(sim_cpdh, 84, cyno_16)$energyintakecfb, 5,
+  "CpdH 0.16 mg/kg: EI day 84 (%)", "Fig 4b curve", -25,
+    at(sim_cpdh, 84, cyno_016)$energyintakecfb, 5,
+  "CpdH 1.6 mg/kg: EI nadir (%)", "Fig 4b curve", -77,
+    min(sim_cpdh$energyintakecfb[sim_cpdh$treatment == cyno_16]), 5,
+  "CpdH 1.6 mg/kg: steady-state peak (ug/mL)", "Fig 4a curve", 50,
+    max(sim_cpdh$Cc[sim_cpdh$treatment == cyno_16 & sim_cpdh$time >= 70 &
+                      sim_cpdh$time < 77]), 10,
+  "Dulaglutide: first-dose peak (ng/mL)", "Fig 5a curve", 140,
+    max(dula_wk1$Cc), 15,
+  "Dulaglutide: steady-state peak (ng/mL)", "Fig 5a curve", 178,
+    max(dula_ss$Cc), 18,
+  "Dulaglutide: BW day 84 (%)", "Fig 5c curve", -3.6,
+    at(sim_dula, 84)$bwcfb, 0.6,
+  "Human CpdH 0.15 mg/kg: BW week 52 (%)", "Results text '~10% BW loss'", -10,
+    mean(hum_last$bwcfb), 1,
+  "Human CpdH 0.15 mg/kg: EI week 52 (%)", "Results text '~30% EI reduction'", -30,
+    mean(hum_last$energyintakecfb), 3,
+  "Human CpdH 0.15 mg/kg: EI nadir (%)", "Fig 6d curve", -44,
+    min(sim_hum$energyintakecfb), 3
+) |>
+  dplyr::mutate(Pass = abs(Simulated - Published) <= Tolerance)
+
+checks |>
+  dplyr::mutate(Simulated = signif(Simulated, 3)) |>
+  knitr::kable(caption = "Simulated values against values stated or plotted in Zheng 2023.")
+stopifnot(all(checks$Pass))
+```
+
+## Dulaglutide translation to humans (Figure 6a-c)
+
+Figure 6a-c pairs a published human dulaglutide PK model (Geiser et al.,
+Clin Pharmacokinet 2016) with the monkey dulaglutide PD parameters. The human
+PK parameters are not printed in Zheng 2023, so that simulation is not
+reproduced here. Its headline result can still be checked from the
+steady-state identity above: with the observed human steady-state
+concentration band of 73-114 ng/mL (Figure 6a dashed lines, digitised by the
+maintainers), a steady concentration in that band gives
+`bwcfb = E_dula * C / (epsilon + kcomp)`:
+
+```{r dula-human-steady-state}
+c_band <- c(Cmin_ss = 73, Cmax_ss = 114)
+bw_band <- -0.27 * c_band / (7.2 + 2.8)
+bw_band
+# Figure 6c predicted plateau: -2.58%; the band must bracket it.
+stopifnot(min(bw_band) < -2.58, max(bw_band) > -2.58)
+```
+
+The band, -3.1% to -2.0%, brackets the -2.6% plateau of Figure 6c (the
+observed human value is about -2%).
+
+# PKNCA validation
+
+NCA of the simulated typical profiles: the first dosing interval (days 0-7),
+the last (days 77-84), and the terminal half-life over the washout (days
+84-112).
+
+```{r pknca}
+nca_in <- dplyr::bind_rows(
+  sim_cpdh |> dplyr::select(id, time, Cc, treatment),
+  sim_dula |> dplyr::mutate(id = 4L, Cc = Cc / 1000) |>
+    dplyr::select(id, time, Cc, treatment)
+) |>
+  dplyr::filter(!is.na(Cc))
+dose_in <- dplyr::bind_rows(
+  ev_cpdh, dplyr::mutate(ev_dula, id = 4L)
+) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_in, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 77, 84), end = c(7, 84, 112),
+  cmax = c(TRUE, TRUE, FALSE), tmax = c(TRUE, TRUE, FALSE),
+  auclast = c(TRUE, TRUE, FALSE), half.life = c(FALSE, FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::mutate(interval = paste0(start, "-", end)) |>
+  dplyr::select(treatment, interval, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::rename(
+    "Group" = treatment, "Interval (day)" = interval,
+    "Cmax (ug/mL)" = cmax, "Tmax (day)" = tmax,
+    "AUClast (ug*day/mL)" = auclast, "t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated NCA (dulaglutide converted to ug/mL).")
+```
+
+## Comparison against published NCA
+
+The paper reports only one NCA-type value: a terminal half-life of "~8 days"
+for CpdH (Abstract).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "0.16 mg/kg CpdH", 8,
+  "1.6 mg/kg CpdH", 8
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published NCA. * differs from reference by >20%.")
+```
+
+The simulated half-life (about 3 days) is far from the "~8 days" in the
+Abstract. This is not a transcription error: with the Table 1 values
+CL/F = 4.4 mL/day/kg and Vd/F = 16.7 mL/kg, the elimination half-life is
+0.693 x 16.7 / 4.4 = 2.6 days and the absorption half-life
+0.693 / 0.265 = 2.6 days, so no phase of the model is as slow as 8 days. The
+model curve in Figure 4a agrees with Table 1: it falls about 400-fold between
+day 84 and day 112 (roughly 40,000 to 100 ng/mL), an apparent half-life of
+about 3.2 days. The 8-day figure is presumably from a separate analysis not
+described in the paper; the packaged model follows Table 1 and Figure 4a.
+
+# Assumptions and deviations
+
+- **Residual error read as variances.** Table 1 lists the residual errors as
+  'Additive (for PK)', '(for FI)' and '(for BW)' without saying whether they
+  are standard deviations or variances. Read as SDs they are impossible (an SD
+  of 267 percentage points on an energy intake that ranges from -80% to +20%,
+  201 ng/mL on dulaglutide concentrations that never exceed 180 ng/mL). They
+  are therefore taken as the NONMEM `$SIGMA` variances, and the packaged
+  `addSd*` values are their square roots.
+- **Vehicle subtraction is in the data, not the model.** The EI and BW outputs
+  are vehicle-subtracted percent changes from baseline, as in Figures 4-5; the
+  model has no vehicle or placebo term.
+- **Per-kg doses.** All PK parameters and doses are per kg body weight, as in
+  Table 1. Concentrations are in ug/mL for CpdH (the EC50 units) and ng/mL for
+  dulaglutide (the E_dula units).
+- **Human CpdH clearance.** Equation 8 with the stated 90 kg and 9 kg body
+  weights gives 4.4 x (90/9)^(0.75 - 1) = 2.474 mL/day/kg, which the Methods
+  round to 2.5. The unrounded value is used.
+- **Human dulaglutide projection (Figure 6a-c) not packaged.** It uses human
+  PK parameters from Geiser et al. (2016), which Zheng 2023 does not print.
+  Only the steady-state consequence is checked above.
+- **Figure values.** The day-84 values, nadirs and peaks in the comparison
+  table were read off the model curves of Figures 4-6 by the maintainers; the
+  week-52 human values are stated in the Results text.
+- **Half-life.** See the PKNCA section: the Abstract's "~8 days" is not
+  consistent with Table 1 or Figure 4a.
+- No erratum or correction notice was found for this article (checked
+  2026-12-09).

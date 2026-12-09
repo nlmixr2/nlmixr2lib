@@ -2332,6 +2332,10 @@ navbar:
         href: articles/Yu_2022_colistinSulfate.html
       - text: "CollagenTargetedPeptideAmphiphile rat (Kassam 2020)"
         href: articles/Kassam_2020_collagenTargetedPeptideAmphiphile_rat.html
+      - text: "Compoundh cyno (Zheng 2023)"
+        href: articles/Zheng_2023_gdf15_obesity.html
+      - text: "Compoundh human (Zheng 2023)"
+        href: articles/Zheng_2023_gdf15_obesity.html
       - text: "Concizumab (Yuan 2019)"
         href: articles/Yuan_2019_concizumab.html
       - text: "ConestatAlfa (Farrell 2013)"
@@ -3156,6 +3160,8 @@ navbar:
         href: articles/Tessier_2016_drugS.html
       - text: "Dsm265 (CherkaouiRbati 2023)"
         href: articles/CherkaouiRbati_2023_dsm265.html
+      - text: "Dulaglutide cyno (Zheng 2023)"
+        href: articles/Zheng_2023_gdf15_obesity.html
       - text: "Dupilumab (Kovalenko 2016)"
         href: articles/Kovalenko_2016_dupilumab.html
       - text: "Dupilumab (Kovalenko 2020)"
@@ -15170,6 +15176,7 @@ articles:
   - articles/Zheng_2016_sifalimumab
   - articles/Zheng_2018_azithromycin
   - articles/Zheng_2020_CNTO5048_mouse_mpbpk
+  - articles/Zheng_2023_gdf15_obesity
   - articles/Zhi_2018_cefathiamidine
   - articles/Zhong_2026_abatacept
   - articles/Zhou_2010_digoxin
