@@ -1,0 +1,528 @@
+---
+title: "Vancomycin (Chuphan 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Chuphan 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chuphan_2022_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chuphan_2022_vancomycin"))$description`
+* Article: <https://doi.org/10.5863/1551-6776-27.5.419> (PMC9268109)
+
+Chuphan 2022 is a retrospective single-centre population PK analysis of
+routine vancomycin therapeutic-drug-monitoring data in Thai children. The
+paper has two quantitative products, and this vignette exercises both:
+
+1. **A one-compartment population PK model** (Table 2), packaged here as
+   `Chuphan_2022_vancomycin`.
+2. **A Monte Carlo dosing analysis** (the paper's "pharmacodynamic" part):
+   the probability of attaining AUC0-24/MIC >= 400 together with
+   AUC0-24 < 800 mg*h/L for a 14-kg child in five eGFR groups (Figure 2 and
+   the Results/Discussion text), and the daily-dose window that keeps AUC0-24
+   between 400 and 800 mg*h/L at body weights 5-120 kg (Figure 3). This is a
+   simulation from the PK model, not a separately fitted PD model, so it is
+   reproduced below from the packaged model.
+
+# Population
+
+The model was fit to 212 children aged 1 month to 18 years (median 3.5 years,
+IQR 0.9-10.9) treated with intravenous vancomycin at King Chulalongkorn
+Memorial Hospital, Bangkok, between 2012 and 2017 (Chuphan 2022 Table 1).
+Median weight was 14.0 kg (IQR 7.2-30.4), median height 95.5 cm and median
+serum creatinine 0.38 mg/dL. Renal function was deliberately broad: the
+bedside-Schwartz eGFR ranged from 15.5 to 359.3 mL/min/1.73 m^2 (median 108.9,
+IQR 70.9-151.3), with 38.7% of children at or above 130 mL/min/1.73 m^2
+(augmented renal clearance) and 4.2% between 15 and 29. Cancer was the most
+common chronic illness (38.7%). Children on renal replacement therapy or with
+eGFR below 15 mL/min/1.73 m^2 were excluded.
+
+Vancomycin was given as intermittent infusions over 1-3 hours (median 1 hour)
+every 6 hours (41.5%), 8 hours (45.3%), 12, 18 or 24 hours, at a median initial
+daily dose of 54.2 mg/kg/day (range 9.7-131.1). The 348 serum concentrations
+were 96.3% troughs and 3.7% peaks.
+
+The same information is available programmatically via the model's
+`population` metadata (`readModelDb("Chuphan_2022_vancomycin")()$population`).
+
+# Source trace
+
+Per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Chuphan_2022_vancomycin.R`. The table
+below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at WT 14 kg, eGFR 108.9) | 1.66 L/h (RSE 4.0%) | Table 2, Final Model, theta1 |
+| `lvc` (Vd at WT 14 kg) | 12.7 L (RSE 11.1%) | Table 2, Final Model, theta2 |
+| `e_wt_cl` | 0.75, fixed | Table 2 CL equation `(weight/14)^0.75`; Results: "fixed exponent of 0.75 for CL" |
+| `e_wt_vc` | 1, fixed | Table 2 Vd equation `(weight/14)`; Results: "1 for volume of distribution" |
+| `e_crcl_cl` | 1, fixed | Table 2 CL equation `(eGFR/108.9)`, printed with no exponent and no separate theta |
+| `etalcl` | `log(1 + 0.348^2)` | Table 2, IIV of CL 34.8 %CV (RSE 14.5%) |
+| `etalvc` | `log(1 + 0.396^2)` | Table 2, IIV of Vd 39.6 %CV (RSE 33.1%) |
+| `addSd` | 1.4 mg/L | Table 2, RV additive SD (RSE 29.1%) |
+| `propSd` | 0.178 | Table 2, RV proportional 17.8 %CV (RSE 18.8%) |
+| `CRCL` definition | 0.413 x height / SCr | Methods, Equation (1) (bedside Schwartz) |
+| Structure: one compartment, first-order elimination, IV infusion | n/a | Results, "Population PK Modeling"; Abstract |
+| Residual model: combined additive + proportional | n/a | Results, "Population PK Modeling" |
+
+# Typical-value parameters
+
+At the reference child (14 kg, eGFR 108.9 mL/min/1.73 m^2) the model gives
+CL = 1.66 L/h (0.119 L/h/kg) and Vd = 12.7 L (0.907 L/kg). The Discussion
+reports the population mean of the individual estimates as 0.13 +/- 0.06
+L/h/kg and 0.88 +/- 0.15 L/kg; those are means of empirical Bayes estimates
+across a cohort whose weights and eGFRs vary, so the typical values are
+expected to be close to them but not equal.
+
+```{r typical-values}
+mod <- readModelDb("Chuphan_2022_vancomycin")
+mod_typ <- rxode2::zeroRe(mod)
+
+ref <- data.frame(WT = 14, CRCL = 108.9)
+cl_typ <- function(WT, CRCL) 1.66 * (WT / 14)^0.75 * (CRCL / 108.9)
+vc_typ <- function(WT) 12.7 * (WT / 14)
+c(
+  cl_L_h_kg = cl_typ(ref$WT, ref$CRCL) / ref$WT,
+  vd_L_kg = vc_typ(ref$WT) / ref$WT
+)
+```
+
+# Steady-state exposure and PKNCA
+
+The paper's dosing analysis rests on AUC0-24 at steady state. For a linear
+one-compartment model, AUC0-24 at steady state equals the daily dose divided
+by CL. The chunk below checks that identity against an ODE solve of the
+packaged model analysed with PKNCA: a 14-kg typical child at the midpoint of
+each of the paper's five eGFR groups receives 15 mg/kg every 6 hours
+(60 mg/kg/day) as 1-hour infusions for twelve days, and the AUC over the last
+day (264-288 h) is compared with daily dose / CL. Twelve days are needed
+because the half-life in the 15-29 group is about 26 hours.
+
+```{r ss-events}
+groups <- tibble::tribble(
+  ~group, ~egfr_lo, ~egfr_hi,
+  "G1a (130-160)", 130, 160,
+  "G1b (90-129)", 90, 129,
+  "G2 (60-89)", 60, 89,
+  "G3a/b (30-59)", 30, 59,
+  "G4 (15-29)", 15, 29
+) |>
+  mutate(group = factor(group, levels = group))
+
+wt_ref <- 14
+dose_mgkg_q6h <- 15
+dose_times <- seq(0, by = 6, length.out = 48)
+obs_times <- sort(unique(c(seq(0, 264, by = 0.5), seq(264, 288, by = 0.1))))
+
+ss_events <- groups |>
+  mutate(
+    id = seq_len(n()),
+    CRCL = (egfr_lo + egfr_hi) / 2,
+    WT = wt_ref,
+    treatment = as.character(group)
+  ) |>
+  select(id, treatment, WT, CRCL) |>
+  tidyr::crossing(
+    bind_rows(
+      tibble(time = dose_times, evid = 1L, amt = dose_mgkg_q6h * wt_ref,
+             rate = dose_mgkg_q6h * wt_ref / 1),
+      tibble(time = obs_times, evid = 0L, amt = 0, rate = 0)
+    )
+  ) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(ss_events[, c("id", "time", "evid")])))
+```
+
+```{r ss-solve}
+sim_ss <- rxode2::rxSolve(
+  mod_typ, events = ss_events, keep = c("treatment", "WT", "CRCL"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_ss$Cc))
+```
+
+```{r fig-ss-profile, fig.cap = "Typical concentration-time profiles for a 14-kg child receiving 15 mg/kg every 6 hours as 1-hour infusions, at the midpoint eGFR of each renal function group."}
+ggplot(sim_ss, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Vancomycin serum concentration (mg/L)",
+       colour = "eGFR group (mL/min/1.73 m^2)")
+```
+
+```{r pknca}
+conc_ss <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss <- ss_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id)
+intervals <- data.frame(start = 264, end = 288, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    sim_ss |> dplyr::distinct(treatment, WT, CRCL),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    auc_closed = 4 * dose_mgkg_q6h * WT / cl_typ(WT, CRCL),
+    pct_diff = 100 * (auclast / auc_closed - 1)
+  )
+
+# Same parameters on both sides: the difference is the trapezoid rule on a
+# 0.1-h grid plus the residual approach to steady state after 11 days
+# (largest in the 15-29 group, half-life ~26 h), measured at up to 0.07%.
+stopifnot(all(abs(nca_tab$pct_diff) < 0.5))
+
+nca_tab |>
+  dplyr::select(treatment, CRCL, cmax, cmin, auclast, auc_closed, pct_diff) |>
+  dplyr::rename(
+    "eGFR group" = treatment,
+    "eGFR (mL/min/1.73 m^2)" = CRCL,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUC264-288 PKNCA (mg*h/L)" = auclast,
+    "Daily dose / CL (mg*h/L)" = auc_closed,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 1, 1, 1, 1, 1, 3),
+               caption = "Steady-state NCA of the packaged model (PKNCA) versus the closed-form AUC0-24 = daily dose / CL; 14-kg child, 60 mg/kg/day.")
+```
+
+The paper does not report NCA parameters, so there is no published NCA table
+to compare against. At the reference eGFR of the normal group (G1b midpoint),
+60 mg/kg/day gives an AUC0-24 inside the 400-800 mg*h/L window, in line with
+the paper's recommendation of 60 mg/kg/day for that group.
+
+# Plausibility against the observed troughs
+
+The observed troughs had a median of 11.7 mg/L (IQR 7.1-18.4) under
+clinician-chosen, TDM-adjusted regimens (Results). As a coarse plausibility
+check, 200 virtual children with log-normal weight and eGFR matched to the
+Table 1 medians and IQRs receive the cohort's median initial daily dose
+(54.2 mg/kg/day, given here as 13.55 mg/kg every 6 hours over 1 hour), and the
+simulated steady-state troughs are summarised. The real regimens mixed 6- and
+8-hourly dosing and were adjusted after each level, so only broad agreement is
+expected.
+
+```{r cohort}
+rxode2::rxSetSeed(20220419)
+set.seed(20220419)
+n_sub <- 200
+# Log-normal with the Table 1 median and IQR: sdlog = log(Q3/Q1) / (2 * 0.6745).
+sd_wt <- log(30.4 / 7.2) / (2 * qnorm(0.75))
+sd_gfr <- log(151.3 / 70.9) / (2 * qnorm(0.75))
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(exp(rnorm(n_sub, log(14), sd_wt)), 3), 120),
+  CRCL = pmin(pmax(exp(rnorm(n_sub, log(108.9), sd_gfr)), 15.5), 359.3)
+)
+
+trough_events <- cohort |>
+  tidyr::crossing(
+    bind_rows(
+      tibble(time = dose_times, evid = 1L, dose_mgkg = 54.2 / 4),
+      tibble(time = c(dose_times[-1], 288) - 1e-3, evid = 0L, dose_mgkg = 0)
+    )
+  ) |>
+  mutate(
+    amt = dose_mgkg * WT,
+    rate = amt / 1,
+    cmt = "central"
+  ) |>
+  select(-dose_mgkg) |>
+  arrange(id, time, desc(evid))
+
+sim_tr <- rxode2::rxSolve(mod, events = trough_events, keep = c("WT", "CRCL")) |>
+  as.data.frame()
+troughs <- sim_tr |> dplyr::filter(time > max(dose_times))
+trough_q <- quantile(troughs$Cc, c(0.25, 0.5, 0.75))
+trough_q
+
+# Broad agreement only (different dosing mix, TDM-adjusted doses). The
+# typical 14-kg, eGFR 108.9 child has a closed-form trough of 13.4 mg/L
+# under this regimen, so the cohort median cannot plausibly leave [5.85, 23.4].
+stopifnot(trough_q[["50%"]] > 11.7 / 2, trough_q[["50%"]] < 11.7 * 2)
+```
+
+# Replicate Figure 3: dose window by body weight
+
+Figure 3 shows, for each eGFR group, the daily dose (mg/kg/day) that keeps
+AUC0-24 between 400 and 800 mg*h/L as a function of body weight. With
+AUC0-24 = daily dose / CL and the eGFR group's limits, the lower edge of each
+band is `400 * CL(eGFR_high) / WT` (the dose that reaches 400 even at the top
+of the group) and the upper edge is `800 * CL(eGFR_low) / WT` (the dose that
+stays below 800 even at the bottom of the group). For the two lowest-eGFR
+groups the two edges nearly coincide, which is why the figure draws them as
+single lines. The AUC identity used here is the one verified with PKNCA above.
+
+```{r fig3}
+wt_grid <- seq(5, 120, by = 0.5)
+fig3 <- groups |>
+  tidyr::crossing(WT = wt_grid) |>
+  mutate(
+    dose_lo = 400 * cl_typ(WT, egfr_hi) / WT,
+    dose_hi = 800 * cl_typ(WT, egfr_lo) / WT
+  )
+
+ggplot(fig3, aes(WT, fill = group)) +
+  geom_ribbon(aes(ymin = dose_lo, ymax = pmax(dose_hi, dose_lo)), alpha = 0.55) +
+  geom_line(aes(y = dose_lo, colour = group)) +
+  geom_line(aes(y = dose_hi, colour = group)) +
+  coord_cartesian(ylim = c(0, 150)) +
+  labs(x = "Body weight (kg)", y = "Dose (mg/kg/day)",
+       fill = "eGFR group", colour = "eGFR group",
+       caption = "Replicates Figure 3 of Chuphan 2022.")
+```
+
+The band edges were read from Figure 3 by the maintainers at the two ends of
+the weight axis (5 and 120 kg; reading resolution about 1-2 mg/kg/day). Where
+a band is drawn behind another (the lower edge of the 130-160 group is hidden
+by the 90-129 band), it was not read.
+
+```{r fig3-compare}
+fig3_read <- tibble::tribble(
+  ~group, ~WT, ~edge, ~read,
+  "G1a (130-160)", 5, "dose_hi", 146,
+  "G1a (130-160)", 120, "dose_hi", 66,
+  "G1b (90-129)", 5, "dose_lo", 72,
+  "G1b (90-129)", 5, "dose_hi", 100,
+  "G1b (90-129)", 120, "dose_lo", 33,
+  "G1b (90-129)", 120, "dose_hi", 46,
+  "G2 (60-89)", 5, "dose_lo", 50,
+  "G2 (60-89)", 5, "dose_hi", 67,
+  "G2 (60-89)", 120, "dose_lo", 23,
+  "G2 (60-89)", 120, "dose_hi", 30,
+  "G3a/b (30-59)", 5, "dose_lo", 34,
+  "G3a/b (30-59)", 120, "dose_lo", 15,
+  "G4 (15-29)", 5, "dose_lo", 17,
+  "G4 (15-29)", 120, "dose_lo", 7.5
+)
+
+fig3_cmp <- fig3_read |>
+  dplyr::left_join(
+    fig3 |>
+      dplyr::filter(WT %in% c(5, 120)) |>
+      dplyr::mutate(group = as.character(group)) |>
+      tidyr::pivot_longer(c(dose_lo, dose_hi), names_to = "edge", values_to = "model"),
+    by = c("group", "WT", "edge")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (model / read - 1))
+stopifnot(nrow(fig3_cmp) == nrow(fig3_read), !anyNA(fig3_cmp$model))
+
+# Deterministic. The by-eye reading is good to a few percent (largest observed
+# deviation 3.9%, at the thin 15-29 line at 5 kg). A 10% error in theta1 moves
+# every edge by 10%; a wrong weight exponent or eGFR exponent moves the 5-kg
+# or 120-kg edges by far more.
+stopifnot(all(abs(fig3_cmp$pct_diff) < 8))
+
+fig3_cmp |>
+  dplyr::select(group, WT, edge, read, model, pct_diff) |>
+  dplyr::rename(
+    "eGFR group" = group,
+    "Weight (kg)" = WT,
+    "Band edge" = edge,
+    "Figure 3 (read)" = read,
+    "Model (mg/kg/day)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 1, 1, 1),
+               caption = "Figure 3 band edges read from the published figure versus the packaged model.")
+```
+
+# Replicate the probability of target attainment (Figure 2 and text)
+
+The Methods state that simulated patients were created within each eGFR group
+and that PTA was computed for AUC0-24/MIC >= 400 together with
+AUC0-24 < 800 mg*h/L, for a 14-kg child (Results). The Results and Discussion
+quote PTA values for MIC = 1 mg/L, which are reproduced in the table below.
+
+Those published values are reproduced closely by a typical-value calculation
+in which eGFR is spread uniformly across each group's range and
+between-subject variability is **not** applied: for example, 40 mg/kg/day in
+the 90-129 group reaches AUC0-24 >= 400 only for eGFR up to 91.8, i.e. about
+5% of the group (published 6%), and 70 mg/kg/day in the 130-160 group stays
+inside the window across the whole group (published 100%). With the Table 2
+IIV on CL (34.8% CV) applied, no regimen can reach a PTA of 100%, because the
+400-800 window spans only a two-fold range of AUC; the "with IIV" column is
+shown for comparison. The paper does not state how the Monte Carlo simulation
+handled IIV or the within-group eGFR distribution, so this reading is inferred
+from the agreement, not stated by the authors.
+
+```{r pta}
+omega_cl <- sqrt(log(1 + 0.348^2))
+egfr_grid <- function(lo, hi) seq(lo, hi, length.out = 2001)
+
+pta_one <- function(dose_mgkg, lo, hi, mic = 1, wt = 14, iiv = FALSE) {
+  g <- egfr_grid(lo, hi)
+  cl <- cl_typ(wt, g)
+  daily <- dose_mgkg * wt
+  if (iiv) {
+    # AUC = daily / (cl * exp(eta)); P(400 * mic <= AUC < 800).
+    p <- pnorm(log(daily / (400 * mic * cl)) / omega_cl) -
+      pnorm(log(daily / (800 * cl)) / omega_cl)
+    mean(pmax(p, 0))
+  } else {
+    auc <- daily / cl
+    mean(auc >= 400 * mic & auc < 800)
+  }
+}
+
+pta_pub <- tibble::tribble(
+  ~group, ~dose_mgkg, ~pta_published, ~source,
+  "G1a (130-160)", 60, 29, "Discussion",
+  "G1a (130-160)", 70, 100, "Discussion",
+  "G1a (130-160)", 80, 100, "Discussion",
+  "G1b (90-129)", 40, 6, "Discussion",
+  "G1b (90-129)", 50, 69, "Discussion",
+  "G1b (90-129)", 60, 100, "Discussion",
+  "G2 (60-89)", 40, 100, "Discussion",
+  "G2 (60-89)", 50, 100, "Discussion",
+  "G3a/b (30-59)", 25, 96, "Discussion",
+  "G4 (15-29)", 12.5, 99, "Discussion"
+) |>
+  dplyr::left_join(groups |> dplyr::mutate(group = as.character(group)), by = "group") |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    pta_model = 100 * pta_one(dose_mgkg, egfr_lo, egfr_hi),
+    pta_model_iiv = 100 * pta_one(dose_mgkg, egfr_lo, egfr_hi, iiv = TRUE)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(diff_pp = pta_model - pta_published)
+
+# Deterministic calculation (no random draws). A wrong theta1 by 10% moves the
+# 50 mg/kg/day G1b value by about 25 percentage points; the observed largest
+# difference is about 5 percentage points.
+stopifnot(all(abs(pta_pub$diff_pp) <= 8))
+
+pta_pub |>
+  dplyr::select(group, dose_mgkg, pta_published, pta_model, pta_model_iiv, diff_pp) |>
+  dplyr::rename(
+    "eGFR group" = group,
+    "Dose (mg/kg/day)" = dose_mgkg,
+    "Published PTA (%)" = pta_published,
+    "Model PTA, no IIV (%)" = pta_model,
+    "Model PTA, with IIV (%)" = pta_model_iiv,
+    "No-IIV minus published (pp)" = diff_pp
+  ) |>
+  knitr::kable(digits = c(0, 1, 0, 1, 1, 1),
+               caption = "Probability of AUC0-24/MIC >= 400 and AUC0-24 < 800 mg*h/L at MIC 1 mg/L for a 14-kg child (Chuphan 2022 Discussion).")
+```
+
+The Discussion also states that 20 mg/kg/day in the 30-59 group and 10
+mg/kg/day in the 15-29 group could not reach a PTA of 85%:
+
+```{r pta-below}
+c(
+  G3_20 = 100 * pta_one(20, 30, 59),
+  G4_10 = 100 * pta_one(10, 15, 29)
+)
+stopifnot(pta_one(20, 30, 59) < 0.85, pta_one(10, 15, 29) < 0.85)
+```
+
+The figure below reproduces the layout of Figure 2 (PTA against MIC for every
+regimen in every group) from the same typical-value calculation.
+
+```{r fig2, fig.height = 6}
+regimens <- tibble::tribble(
+  ~group, ~dose_mgkg,
+  "G1a (130-160)", c(40, 50, 60, 70, 80),
+  "G1b (90-129)", c(40, 50, 60, 70, 80),
+  "G2 (60-89)", c(40, 50, 60, 70, 80),
+  "G3a/b (30-59)", c(20, 25, 30, 35),
+  "G4 (15-29)", c(10, 12.5, 15, 17.5)
+) |>
+  tidyr::unnest(dose_mgkg) |>
+  dplyr::left_join(groups |> dplyr::mutate(group = as.character(group)), by = "group") |>
+  tidyr::crossing(mic = c(0.5, 1, 2, 4)) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(pta = 100 * pta_one(dose_mgkg, egfr_lo, egfr_hi, mic = mic)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(group = factor(group, levels = levels(groups$group)))
+
+ggplot(regimens, aes(factor(mic), pta, colour = factor(dose_mgkg), group = dose_mgkg)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 85, linetype = "dashed") +
+  facet_wrap(~group) +
+  labs(x = "MIC (mg/L)", y = "PTA (%)", colour = "Dose (mg/kg/day)",
+       caption = "Replicates the layout of Figure 2 of Chuphan 2022 (typical-value calculation).")
+```
+
+The Discussion further states that "approximately 20% to 40%" of patients
+would exceed AUC0-24 800 mg*h/L at 60, 30 and 15 mg/kg/day in the 60-89, 30-59
+and 15-29 groups. Under the same uniform-eGFR reading these fractions are:
+
+```{r over800}
+over800 <- function(dose_mgkg, lo, hi, wt = 14) {
+  g <- egfr_grid(lo, hi)
+  100 * mean(dose_mgkg * wt / cl_typ(wt, g) >= 800)
+}
+c(
+  G2_60 = over800(60, 60, 89),
+  G3_30 = over800(30, 30, 59),
+  G4_15 = over800(15, 15, 29)
+)
+```
+
+The 60-89 group falls in the quoted range; the two lowest-eGFR groups come out
+at about 15%, below it. The paper does not give the per-group values or the
+simulated eGFR distribution, so this is recorded as an unresolved difference
+rather than gated.
+
+# Assumptions and deviations
+
+- **eGFR enters CL with an exponent of 1.** Table 2 prints
+  `CL = theta1 x (weight/14)^0.75 x (eGFR/108.9)` with no exponent on the eGFR
+  ratio and no third theta; the model encodes this as `e_crcl_cl = fixed(1)`.
+  The PTA and Figure 3 replications above, which both depend on the eGFR
+  scaling, agree with the published values, which supports this reading.
+- **IIV conversion.** Table 2 reports IIV as %CV without stating the
+  conversion; the variances use `omega^2 = log(1 + CV^2)`.
+- **Residual error.** The combined model is encoded as nlmixr2's
+  `add(addSd) + prop(propSd)`; the paper does not print its error block.
+- **Monte Carlo design.** The published PTA values are matched by a
+  typical-value calculation with eGFR uniform within each group and no IIV.
+  The paper does not state this design; it is inferred from the agreement.
+  The cumulative fraction of response (CFR) needs the EUCAST MRSA MIC
+  distribution the authors used, which is not printed in the paper, so CFR is
+  not reproduced.
+- **Supplementary material not used.** The eight supplementary files
+  (demographics and dosing, body-size and covariate model-building steps, the
+  PTA/CFR table, the dosing-by-weight table, and GOF and pcVPC figures) could
+  not be retrieved from the publisher. The final model equations and every
+  final estimate are printed in Table 2, so the model does not depend on them;
+  the PTA comparison uses the values quoted in the text instead of
+  Supplemental Table S4.
+- **Sex split.** Table 1 prints "Male, n (%) 119 (43.7)", which is internally
+  inconsistent (119/212 = 56.1%), so no sex split is recorded in the model
+  metadata.
+- **Plausibility cohort.** Weight and eGFR are drawn from log-normal
+  distributions matched to the Table 1 medians and IQRs and are assumed
+  independent; all virtual children receive 13.55 mg/kg every 6 hours as
+  1-hour infusions.
+- **Errata.** No correction notice was found on Europe PMC
+  (PMID 35845555) as of 2026-12-09.
