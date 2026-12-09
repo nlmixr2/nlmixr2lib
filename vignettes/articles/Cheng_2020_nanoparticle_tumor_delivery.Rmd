@@ -262,7 +262,7 @@ ggplot(sim_t[sim_t$time != 0, ], aes(time, tumor_pct_dose_g)) +
   labs(
     x = "Time after IV dose (h)", y = "Tumor gold (%ID/g)",
     title = "31 nm PPAA-cetuximab AuNP, 8.17 mg/kg IV, tumor-bearing mice",
-    caption = "Replicates the Karmani 2013 panel of Cheng 2020 Figure 3. Points: Karmani 2013 mean +/- SD (SI Excel E3)."
+    caption = "Karmani 2013 dataset of Cheng 2020 (SI Excel E3, sheet 31 nm AuNP (13)). Points: mean +/- SD."
   )
 ```
 
