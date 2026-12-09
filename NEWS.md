@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nakamura 2024 COVID-19 mRNA vaccine IgG(S) antibody response ([doi:10.1371/journal.pdig.0000497](https://doi.org/10.1371/journal.pdig.0000497)) -- Japanese adults after a two-dose BNT162b2 primary series.
+- Add Avedissian 2024 nirmatrelvir plasma and CSF ([doi:10.1038/s41598-024-60935-5](https://doi.org/10.1038/s41598-024-60935-5)) -- male Sprague-Dawley rats given oral nirmatrelvir/ritonavir twice daily for 5 days.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
