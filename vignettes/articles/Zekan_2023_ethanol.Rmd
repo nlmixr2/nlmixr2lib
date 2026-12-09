@@ -1,0 +1,348 @@
+---
+title: "Ethanol (Zekan 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ethanol (Zekan 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zekan_2023_ethanol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zekan_2023_ethanol"))$description`
+* Article: <https://doi.org/10.3390/toxics11090793> (open access, PMC10534806)
+
+Zekan et al. adapted the Norberg three-compartment ethanol model (two
+distribution compartments plus a separate liver compartment with
+Michaelis-Menten elimination) for oral dosing by adding a gastrointestinal
+compartment from which a fraction f2 of the dose is absorbed by a first-order
+process into the liver. The model was fitted in Monolix 2023R1 to serum
+ethanol after a 0.3 g/kg oral dose and compared with the classic Widmark
+model (instant absorption, zero-order elimination). The Widmark analysis is a
+per-subject linear regression on the 60-120 min samples rather than a
+population model, so it is not packaged; its Table 4 values are drawn as
+reference lines in the figure replication below.
+
+# Population
+
+Eight healthy male volunteers (age 24-25 years, median 24; body weight
+82-112 kg, median 93 kg; median height 185 cm; Table 2) each drank
+0.3 g/kg ethanol (0.93 mL/kg of 40% v/v whisky made up to 0.3 L with tea)
+within 2 min, on three occasions at least three days apart and three hours
+after their last meal. The beverage was unsweetened (C), sweetened with
+sucrose (SU) or with steviol glycoside (ST), in blinded random order. Serum
+ethanol was measured enzymatically (ADH assay) before drinking and at 15, 30,
+60, 90, 120 and 180 min after the end of drinking. Sweetener group was tested
+as a covariate on ka and f2 and was not retained.
+
+```{r population}
+str(readModelDb("Zekan_2023_ethanol")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Zekan_2023_ethanol.R`; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (kA) | log(0.081 1/min) | Table 5 |
+| `lfdepot` (f2) | log(0.51) | Table 5 |
+| `lvmax` (vMAX) | log(0.087 g/min) | Table 5 |
+| `lq` (kCP) | log(0.01 L/min) | Table 5 |
+| `lkm` (KM) | fixed(log(0.02 g/L)) | Table 1 |
+| `lv_liver` (VL) | fixed(log(2.2 L)) | Table 1 |
+| `lq_liver` (q) | fixed(log(1.1 L/min)) | Table 1 |
+| `lvc` (VC/kg) | fixed(log(0.28 L/kg)) | Table 1 |
+| `lvp` (VP/kg) | fixed(log(0.42 L/kg)) | Table 1 |
+| `etalka` | 0.091^2 = 0.008281 | Table 5 (SD of random effects) |
+| `etalfdepot` | 0.099^2 = 0.009801 | Table 5 (SD of random effects) |
+| `propSd` (a) | 0.46 | Table 5; observation model in Methods 2.5.3 |
+| Absorption `dG/dt = -kA (G - (1 - f2) G0)` | `f(depot) <- fdepot`, `d/dt(depot) <- -ka * depot` | Methods 2.5.3, Structural Model |
+| Liver, central, peripheral ODEs | amounts = concentration ODEs x volume | Methods 2.5.3, four-equation system; Figure 3 |
+| Individual models (log-normal ka, f2; no IIV on vMAX, kCP) | `exp(l* + eta*)` | Methods 2.5.3, Statistical Model |
+| `vc = 0.28 * WT`, `vp = 0.42 * WT` | linear in body weight | Table 1 (per-kg constants used as regressors) |
+
+# Typical-value profile and Figure 5
+
+The figure below solves the model without random effects for a 93 kg man
+(the Table 2 median) given 0.3 g/kg. Each panel uses the mean individual
+ka and f2 of one beverage group (Table 6); Table 6 gives vMAX and kCP equal
+to the population values for every group. Points are the group means read
+from Figure 5 by the maintainers. The dashed grey line is the Widmark
+model of Table 4, `C(t) = f1 * D / VD - beta * t` with VD = 0.7 L/kg.
+
+```{r typical}
+mod <- rxode2::rxode2(readModelDb("Zekan_2023_ethanol"))
+mod_typ <- rxode2::zeroRe(mod)
+
+wt_med <- 93
+dose_g_per_kg <- 0.3
+
+make_events <- function(wt, times) {
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = dose_g_per_kg * wt, evid = 1L, cmt = "depot", WT = wt),
+    data.frame(id = 1L, time = times, amt = 0, evid = 0L, cmt = "central", WT = wt)
+  )
+}
+
+grid <- seq(0, 200, by = 1)
+
+# Table 6: mean individual estimates per group; Table 4: Widmark beta and f1.
+groups <- data.frame(
+  group = c("C", "SU", "ST"),
+  ka = c(0.081, 0.082, 0.081),
+  f2 = c(0.520, 0.507, 0.492),
+  beta = c(0.0025, 0.0023, 0.0024),
+  f1 = c(1.05, 0.93, 1.00)
+)
+
+typ <- lapply(seq_len(nrow(groups)), function(i) {
+  m_i <- mod_typ |> rxode2::ini(lka = log(groups$ka[i]), lfdepot = log(groups$f2[i]))
+  s <- rxode2::rxSolve(m_i, make_events(wt_med, grid), returnType = "data.frame")
+  data.frame(group = groups$group[i], time = s$time, Cc = s$Cc)
+}) |>
+  dplyr::bind_rows()
+
+widmark <- groups |>
+  tidyr::crossing(time = grid) |>
+  dplyr::mutate(C_widmark = pmax(f1 * dose_g_per_kg / 0.7 - beta * time, 0))
+
+# Group means read from Figure 5 (serum ethanol, g/L).
+obs_fig5 <- data.frame(
+  group = rep(c("C", "SU", "ST"), each = 7),
+  time = rep(c(0, 15, 30, 60, 90, 120, 180), 3),
+  Cobs = c(
+    0, 0.32, 0.42, 0.36, 0.28, 0.21, 0.04,
+    0, 0.33, 0.35, 0.31, 0.23, 0.17, 0.04,
+    0, 0.32, 0.41, 0.335, 0.26, 0.19, 0.02
+  )
+)
+
+lvl <- c("C", "SU", "ST")
+ggplot() +
+  geom_line(data = widmark, aes(time, C_widmark), linetype = "dashed", colour = "grey50") +
+  geom_line(data = typ, aes(time, Cc)) +
+  geom_point(data = obs_fig5, aes(time, Cobs), shape = 15) +
+  facet_wrap(~ factor(group, levels = lvl), ncol = 3) +
+  labs(
+    x = "Time after end of drinking (min)", y = "Serum ethanol (g/L)",
+    caption = "Replicates Figure 5 of Zekan 2023 (solid: packaged model; dashed: Widmark, Table 4)."
+  )
+```
+
+```{r typical-checks}
+typ_pop <- rxode2::rxSolve(mod_typ, make_events(wt_med, grid), returnType = "data.frame")
+cmax_typ <- max(typ_pop$Cc)
+tmax_typ <- typ_pop$time[which.max(typ_pop$Cc)]
+slope_typ <- -(typ_pop$Cc[typ_pop$time == 120] - typ_pop$Cc[typ_pop$time == 60]) / 60
+
+# Table 3 observed mean CMAX by group (g/L).
+cmax_obs <- c(C = 0.42, SU = 0.37, ST = 0.41)
+cmax_pct <- 100 * (cmax_typ - cmax_obs) / cmax_obs
+# Table 4 Widmark beta (g/L/min), fitted on the same 60-120 min window.
+beta_obs <- c(C = 0.0025, SU = 0.0023, ST = 0.0024)
+slope_pct <- 100 * (slope_typ - beta_obs) / beta_obs
+
+knitr::kable(
+  data.frame(
+    Quantity = c(sprintf("Cmax vs Table 3 (%s)", names(cmax_obs)), sprintf("60-120 min slope vs Table 4 beta (%s)", names(beta_obs))),
+    Model = c(rep(signif(cmax_typ, 3), 3), rep(signif(slope_typ, 3), 3)),
+    Published = c(cmax_obs, beta_obs),
+    `Difference (%)` = round(c(cmax_pct, slope_pct), 1),
+    check.names = FALSE
+  ),
+  caption = "Typical-value (93 kg, population parameters) Cmax and terminal slope against the published group means."
+)
+
+stopifnot(
+  # A volume or dose transcribed per-kg instead of absolute (or the reverse)
+  # moves Cmax by an order of magnitude; a wrong f2 or vMAX by tens of percent.
+  all(abs(cmax_pct) < 20),
+  # Peak timing set by ka = 0.081 1/min; observed peaks are at the 30 min sample.
+  tmax_typ >= 25, tmax_typ <= 45,
+  # The post-peak decline is near zero-order because liver concentrations sit
+  # far above KM; a wrong vMAX or volume moves this slope proportionally.
+  all(abs(slope_pct) < 25)
+)
+```
+
+The typical-value model peaks at `r signif(cmax_typ, 3)` g/L at
+`r tmax_typ` min, within `r ceiling(max(abs(cmax_pct)))`% of the observed group-mean Cmax of Table 3, and
+its 60-120 min decline (`r signif(slope_typ, 3)` g/L/min) is within `r ceiling(max(abs(slope_pct)))`% of
+the Widmark elimination rates of Table 4. The packaged curve sits about
+0.04-0.05 g/L below the model curves drawn in Figure 5 over the whole
+profile while matching their slope; see *Assumptions and deviations*.
+
+# Absorption check against the closed form
+
+The gastrointestinal amount has an exact solution, `f2 * D * exp(-ka * t)`,
+so the solver must reproduce it to numerical precision. The same solve is
+used to confirm that the dose that reaches the systemic circulation never
+exceeds the absorbed amount `f2 * D`.
+
+```{r closed-form}
+s_amt <- rxode2::rxSolve(mod_typ, make_events(wt_med, grid), returnType = "data.frame")
+dose <- dose_g_per_kg * wt_med
+f2 <- 0.51
+ka <- 0.081
+depot_exact <- f2 * dose * exp(-ka * s_amt$time)
+rel_err <- abs(s_amt$depot - depot_exact) / (f2 * dose)
+in_body <- s_amt$depot + s_amt$liver + s_amt$central + s_amt$peripheral1
+
+stopifnot(
+  max(rel_err) < 1e-5,
+  all(in_body <= f2 * dose * (1 + 1e-6)),
+  # Hepatic elimination removes ethanol continuously after dosing.
+  in_body[nrow(s_amt)] < in_body[2]
+)
+```
+
+# Stochastic simulation
+
+A virtual cohort of 200 men with body weight drawn log-normally around the
+93 kg median and redrawn until inside the 82-112 kg study range receives
+0.3 g/kg. Between-subject variability is that of Table 5 (ka and f2 only),
+so the spread of the prediction is narrow; the 46% proportional residual
+error is shown separately as the simulated observations.
+
+```{r vpc}
+rxode2::rxSetSeed(20231)
+n_sub <- 200
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- exp(rnorm(n, log(wt_med), 0.08))
+    out <- c(out, w[w >= 82 & w <= 112])
+  }
+  out[seq_len(n)]
+}
+set.seed(20231)
+wts <- draw_wt(n_sub)
+obs_times <- c(0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180)
+
+ev_vpc <- lapply(seq_len(n_sub), function(i) {
+  e <- make_events(wts[i], obs_times)
+  e$id <- i
+  e
+}) |>
+  dplyr::bind_rows()
+
+sim <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame")
+
+vpc <- sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    o05 = quantile(sim, 0.05), o95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+obs_all <- obs_fig5 |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(Cobs = mean(Cobs), .groups = "drop")
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = o05, ymax = o95), fill = "grey85") +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.4) +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  geom_point(data = obs_all, aes(time, Cobs), shape = 15) +
+  labs(
+    x = "Time after end of drinking (min)", y = "Serum ethanol (g/L)",
+    caption = paste(
+      "Blue: 5th-95th percentile of individual predictions; grey: with residual error;",
+      "points: mean of the three Figure 5 group means."
+    )
+  )
+```
+
+# NCA with PKNCA
+
+Table 3 reports the maximum observed concentration over the six sampling
+times, so the simulated profiles are evaluated on the study's sampling grid
+(0, 15, 30, 60, 90, 120, 180 min) without residual error. The final model
+has no sweetener effect, so the same cohort prediction is compared with each
+group. Table 3's AUC row repeats the C15 row (see *Assumptions and
+deviations*) and is not compared.
+
+```{r nca}
+study_times <- c(0, 15, 30, 60, 90, 120, 180)
+conc <- sim |>
+  dplyr::filter(time %in% study_times) |>
+  dplyr::select(id, time, Cc) |>
+  dplyr::filter(!is.na(Cc))
+conc_all <- dplyr::bind_rows(lapply(names(cmax_obs), function(g) dplyr::mutate(conc, treatment = g)))
+dose_df <- dplyr::bind_rows(lapply(names(cmax_obs), function(g) {
+  data.frame(id = seq_len(n_sub), time = 0, amt = dose_g_per_kg * wts, treatment = g)
+}))
+
+pk_conc <- PKNCA::PKNCAconc(conc_all, Cc ~ time | treatment + id)
+pk_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+pk_int <- data.frame(start = 0, end = 180, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(pk_conc, pk_dose, intervals = pk_int))
+
+summary(nca_res)
+
+published <- data.frame(treatment = names(cmax_obs), cmax = unname(cmax_obs))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "cmax",
+  units = c(cmax = "g/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median Cmax vs. Table 3 observed mean CMAX. * differs by >20%.")
+```
+
+# Assumptions and deviations
+
+* **Dosing time.** Subjects drank over 2 min and sampling times are counted
+  from the end of drinking. The dose is given as a bolus into the
+  gastrointestinal compartment at time 0.
+* **Absorption encoding.** The paper's
+  `dG/dt = -kA (G(t) - (1 - f2) G(0))` keeps the unabsorbed fraction in the
+  gut. The package uses `f(depot) = f2` with a depot emptying at rate ka,
+  which gives the same flux into the liver (`ka * (G - (1 - f2) D)`) at
+  every time point.
+* **Weight-scaled volumes.** Table 1 lists VC/kg = 0.28 and VP/kg = 0.42 with
+  the unit printed as `L`; they are per-kilogram volumes (they sum to the
+  0.7 L/kg ethanol distribution volume of the same table) and were entered in
+  Monolix as regressors. The package computes `vc = 0.28 * WT` and
+  `vp = 0.42 * WT`. VL, q, KM, vMAX and kCP are absolute.
+* **f2 distribution.** The paper states a log-normal individual model for f2
+  (`log f2_i = log f2_pop + eta`), which the package follows. With an SD of
+  0.099, f2 would need a deviation of about 6.8 SD to exceed 1.
+* **Occasions.** Each of the eight men contributed three profiles. The paper
+  does not describe between-occasion variability, and Table 6 summarises
+  individual estimates per group with N = 8, so the profiles are taken as
+  fitted without an occasion level.
+* **Figure 5 offset.** With the Table 5 population values (or the Table 6
+  group means), the packaged model peaks about 0.05 g/L below the model
+  curves of Figure 5 while reproducing their timing and their 60-120 min
+  slope. The Widmark panels of the same figure show a comparable offset from
+  their own Table 4 values (the drawn intercept for group C is about
+  0.49 g/L, whereas Table 4 gives f1 * 0.3 / 0.7 = 0.45 g/L), which suggests
+  that the Figure 5 curves were drawn from a fit to the group-mean data
+  rather than from the tabulated estimates. The model is not adjusted.
+* **Table 3 AUC.** The AUC row of Table 3 (0.32, 0.33, 0.32 g x min/L with
+  the same confidence intervals and p-value) duplicates the C15 row; an
+  AUC(0-180) of about 0.3 g/L for three hours is roughly 40 g x min/L. The
+  published AUC is therefore not used.
+* **Residual error.** The proportional error a = 0.46 is transcribed as
+  printed in Table 5.
+* **Observed data.** The group means plotted here were read from Figure 5
+  by the maintainers; they agree with the Table 3 Cmax values.
+* **Body weight.** Individual weights are not published; typical-value
+  solves use the 93 kg median of Table 2.

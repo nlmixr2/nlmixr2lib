@@ -3766,6 +3766,8 @@ navbar:
         href: articles/Lim_2017_ethanol.html
       - text: "Ethanol (Nemoto 2017)"
         href: articles/Nemoto_2017_ethanol.html
+      - text: "Ethanol (Zekan 2023)"
+        href: articles/Zekan_2023_ethanol.html
       - text: "Ethanol pbpk (Zhu 2021)"
         href: articles/Zhu_2021_ethanol.html
       - text: "Ethaselen (Ye 2017)"
@@ -15083,6 +15085,7 @@ articles:
   - articles/Zecchin_2016_tumorovarian
   - articles/Zecchin_2026_depemokimab
   - articles/Zeigler_2021_cardiacFibroblast_qsp
+  - articles/Zekan_2023_ethanol
   - articles/Zeng_2009_acyclovir
   - articles/Zeng_2010_mycophenolic_acid
   - articles/Zeng_2026_atezolizumab
