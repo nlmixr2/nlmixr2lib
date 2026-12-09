@@ -2610,10 +2610,18 @@ navbar:
         href: articles/Chen_2026_danicopan.html
       - text: "Danirixin (LlanosPaez 2021)"
         href: articles/LlanosPaez_2021_danirixin.html
+      - text: "Danofloxacin aucmic (Wang 2024)"
+        href: articles/Wang_2024_danofloxacin.html
       - text: "Danofloxacin carp (Song 2022)"
         href: articles/Song_2022_danofloxacin_carp.html
       - text: "Danofloxacin chicken (Zhang 2017)"
         href: articles/Zhang_2017_danofloxacin_chicken.html
+      - text: "Danofloxacin killrate 0to1h (Wang 2024)"
+        href: articles/Wang_2024_danofloxacin.html
+      - text: "Danofloxacin killrate 0to3h (Wang 2024)"
+        href: articles/Wang_2024_danofloxacin.html
+      - text: "Danofloxacin killrate 1to3h (Wang 2024)"
+        href: articles/Wang_2024_danofloxacin.html
       - text: "Danofloxacin rabbit blood (Xiao 2018)"
         href: articles/Xiao_2018_danofloxacin_rabbit.html
       - text: "Danofloxacin rabbit liver (Xiao 2018)"
@@ -15203,7 +15211,7 @@ articles:
   - articles/Wang_2023_zoledronicAcid
   - articles/Wang_2024_amphenmulin
   - articles/Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp
-  - articles/Wang_2024_deoxynivalenol
+  - articles/Wang_2024_danofloxacin
   - articles/Wang_2024_docetaxel
   - articles/Wang_2024_evorpacept_qsp
   - articles/Wang_2024_imipenem

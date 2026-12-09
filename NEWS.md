@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mayer 2024 HIV-1 broadly neutralizing antibodies VRC01, VRC01LS, VRC07-523LS, 3BNC117, 3BNC117-LS, PGDM1400, PGDM1400LS, PGT121, PGT121.414.LS, 10-1074 and 10-1074-LS ([doi:10.3390/pharmaceutics16050594](https://doi.org/10.3390/pharmaceutics16050594)) -- healthy adults without HIV.
+- Add Wang 2024 danofloxacin kill-rate and AUC24h/MIC99 PK/PD models ([doi:10.1186/s12917-024-04016-9](https://doi.org/10.1186/s12917-024-04016-9)) -- *Actinobacillus pleuropneumoniae* in static time-kill and peristaltic pump in vitro models.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
