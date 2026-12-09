@@ -7418,8 +7418,16 @@ navbar:
         href: articles/Hartmann_2026_nintedanib.html
       - text: "Nintedanib (Schmid 2017)"
         href: articles/Schmid_2017_nintedanib.html
+      - text: "Nintedanib exacerbation (Tang 2020)"
+        href: articles/Tang_2020_nintedanib_acute_exacerbation.html
+      - text: "Nintedanib exacerbation baseline (Tang 2020)"
+        href: articles/Tang_2020_nintedanib_acute_exacerbation.html
+      - text: "Nintedanib fvc (Tang 2020)"
+        href: articles/Tang_2020_nintedanib_acute_exacerbation.html
       - text: "Nintedanib fvcpp (Hartmann 2026)"
         href: articles/Hartmann_2026_nintedanib.html
+      - text: "Nintedanib fvcpp (Tang 2020)"
+        href: articles/Tang_2020_nintedanib_acute_exacerbation.html
       - text: "Nintedanib fvcz (Hartmann 2026)"
         href: articles/Hartmann_2026_nintedanib.html
       - text: "Nipocalimab (Valenzuela 2025)"
@@ -15061,7 +15069,7 @@ articles:
   - articles/Tanaka_2026_vancomycin
   - articles/Taneja_2019_glpg1690
   - articles/Tang_2019_amoxicillin
-  - articles/Tang_2023_GDC2394
+  - articles/Tang_2020_nintedanib_acute_exacerbation
   - articles/Tang_2023_polymyxinB
   - articles/Tang_2023_tenecteplase
   - articles/Tang_2026_datopotamab_exposure_response

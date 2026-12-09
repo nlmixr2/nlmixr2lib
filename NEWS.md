@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lu 2020 vismodegib muscle-spasm proportional-odds, discrete-time Markov and continuous-time Markov models ([doi:10.1002/psp4.12487](https://doi.org/10.1002/psp4.12487)) -- adults with operable basal cell carcinoma.
+- Add Tang 2020 acute-exacerbation time-to-event and FVC disease-progression models under nintedanib ([doi:10.1002/psp4.12485](https://doi.org/10.1002/psp4.12485)) -- adults with idiopathic pulmonary fibrosis (INPULSIS-1/2).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -4708,6 +4708,13 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Fidler_2018_olopatadine.R` (`logit_placebo = -4.98`, scaled by `(OCULAR_ITCH_BL / 2.8)^2.16` and drifting at `slope_placebo = 0.06` per hour after the vehicle drop), `Lalovic_2020_lemborexant_somnolence.R`, `Lalovic_2020_lemborexant_headache.R` and the other `Lalovic_2020_lemborexant_*` adverse-event models (placebo-arm intercept of a logistic incidence model).
 - **Notes:** Ratified 2026-11-25 alongside the Fidler 2018 olopatadine extraction (PMC6061088), adopting the name the Lalovic 2020 models already used. Spelled with the full `placebo` token as `slope_placebo` and `kon_placebo` are. Its covariate effects follow the `e_<cov>_logit_placebo` pattern.
 
+### slope_dose<N>mg (**canonical linear disease-progression slope at a fixed dose level**)
+- **Type:** paper-named-param
+- **Role:** The annual (or per-time-unit) rate of change of a disease-progression endpoint for patients on a fixed dose level `<N>` mg, estimated as its own parameter alongside `slope_placebo` rather than as a concentration-driven or offset term. Selected by a dose covariate (for example `DOSE_NINTEDANIB_MG`). Bare, untransformed scale; typically negative for a declining endpoint.
+- **Source aliases:** `beta 50`, `beta 100`, `beta 150` -- Tang 2020 Supplementary Table S1 ('Slope for nintedanib 50 mg bid', ...).
+- **Example models:** `Tang_2020_nintedanib_fvc.R` (`slope_dose50mg` -0.191, `slope_dose100mg` -0.114, `slope_dose150mg` -0.109 L/year), `Tang_2020_nintedanib_fvcpp.R` (-5.43, -3.54, -3.19 % predicted/year).
+- **Notes:** Ratified 2026-12-07 with the Tang 2020 extraction. The `mg` unit token is part of the name to keep `slope_dose50` from reading as a half-maximal-dose (`_d50` / `dose50`) parameter. Keeps the printed absolute slopes as parameters; do not re-express them as offsets from placebo. An additive eta on the slope shared by all arms is named after `slope_placebo` (`etaslope_placebo`).
+
 ### lc0, c0 (**canonical log-transformed and bare baseline plasma concentration of the modelled analyte**)
 - **Type:** paper-named-param
 - **Role:** Baseline (time-zero, pre-first-dose) plasma concentration of the analyte the model predicts, carried in the model's own `units$concentration`. `lc0` is the log-transformed primary form in `ini()`; inside `model()` the bare name is `c0`. Distinct from `lrbase`, which is the baseline level of a PD / turnover / endogenous *state* in the units of that state and is explicitly not a concentration. Two applications are in use and the choice between them is a structural statement the model file must make explicit in a comment:
