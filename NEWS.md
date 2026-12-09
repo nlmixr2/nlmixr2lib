@@ -2,7 +2,7 @@
 
 # development version
 
-- Add De Luca 2021 extracellular vesicles ([doi:10.1007/s11095-021-03102-z](https://doi.org/10.1007/s11095-021-03102-z)) -- small extracellular vesicles from three rat cell lines given intravenously to conscious Sprague-Dawley rats.
+- Add Taylor 2021 methotrexate ([doi:10.1111/cts.13086](https://doi.org/10.1111/cts.13086)) -- preclinical Slco1b2 wild-type, heterozygous, and knockout male DBA1/J mice with collagen-induced arthritis.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
