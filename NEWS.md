@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Milani 2024 midazolam and 1'-hydroxymidazolam Gut-Liver organ-on-a-chip ([doi:10.1002/psp4.13110](https://doi.org/10.1002/psp4.13110)) -- in vitro (Caco-2/HT29 Transwell + primary human hepatocytes).
+- Add Maleki 2024b topical brepocitinib dose-exposure model ([doi:10.1007/s11095-024-03654-w](https://doi.org/10.1007/s11095-024-03654-w)) -- adults with atopic dermatitis or plaque psoriasis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
