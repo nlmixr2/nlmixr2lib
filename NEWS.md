@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gu 2022 alteplase (free and in platelet-targeted nanovesicles) systemic thrombolysis QSP model ([doi:10.1007/s11095-021-03161-2](https://doi.org/10.1007/s11095-021-03161-2)) -- simulated acute ischaemic stroke patients.
+- Add Zhang 2022 hypothalamic-pituitary-adrenal axis stress-response QSP model ([doi:10.1007/s10928-021-09798-1](https://doi.org/10.1007/s10928-021-09798-1)) -- virtual patients (theoretical model of the cortisol response to transient stress in PTSD).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
