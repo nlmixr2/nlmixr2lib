@@ -11358,6 +11358,8 @@ navbar:
         href: articles/Savic_2022_voxelotor.html
       - text: "Vrc01 (Huang 2017)"
         href: articles/Huang_2017_vrc01.html
+      - text: "Vrc01 (Seaton 2023)"
+        href: articles/Seaton_2023_vrc01.html
       - text: "Vupanorsen (Ahn 2023)"
         href: articles/Ahn_2023_vupanorsen.html
       - text: "Vutrisiran (Sten 2023)"
@@ -14338,6 +14340,7 @@ articles:
   - articles/Schutte_2018_desmopressin
   - articles/Scotcher_2020_creatinine
   - articles/Scotcher_2021_gadoxetate_rat_pbpk
+  - articles/Seaton_2023_vrc01
   - articles/Selig_2022_piperacillin_tazobactam
   - articles/Selvaggio_2021_mRNA_vaccine_QSP
   - articles/SemereGebreyesus_2024_rifabutin

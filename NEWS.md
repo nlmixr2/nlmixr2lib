@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Anliker-Ort 2023 ACT-1014-6470 PK and concentration-QT ([doi:10.1002/prp2.1112](https://doi.org/10.1002/prp2.1112)) -- healthy adults in single- and multiple-ascending-dose studies.
+- Add Seaton 2023 VRC01 ([doi:10.1016/j.ebiom.2023.104590](https://doi.org/10.1016/j.ebiom.2023.104590)) -- HIV-1-uninfected adults in the AMP trials (HVTN 704/HPTN 085 and HVTN 703/HPTN 081).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
