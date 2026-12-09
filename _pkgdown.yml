@@ -4272,8 +4272,12 @@ navbar:
         href: articles/Huppe_2023_fosfomycin.html
       - text: "Fosfomycin iv (OrtizZacarias 2018)"
         href: articles/OrtizZacarias_2018_fosfomycin.html
+      - text: "Fosfomycin iv dog (Jariyapamornkoon 2023)"
+        href: articles/Jariyapamornkoon_2023_fosfomycin_dog.html
       - text: "Fosfomycin oral (OrtizZacarias 2018)"
         href: articles/OrtizZacarias_2018_fosfomycin.html
+      - text: "Fosfomycin oral dog (Jariyapamornkoon 2023)"
+        href: articles/Jariyapamornkoon_2023_fosfomycin_dog.html
       - text: "Fosfomycin pbpk (AlHroot 2025)"
         href: articles/AlHroot_2025_fosfomycin.html
       - text: "FosfomycinCalcium (Isla 2024)"
@@ -12947,6 +12951,7 @@ articles:
   - articles/Janssen_2023_pregnancy_cytotoxics
   - articles/Janssen_2025_rifapentine_isoniazid
   - articles/Jansson_2008_eflornithine
+  - articles/Jariyapamornkoon_2023_fosfomycin_dog
   - articles/Jarugula_2025_apixaban
   - articles/Javidi_2026_psoriaticDisease_mbma
   - articles/Jaworowicz_2006_levalbuterol

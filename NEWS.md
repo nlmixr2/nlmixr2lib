@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Han 2023 AN11251 ([doi:10.3390/molecules28124628](https://doi.org/10.3390/molecules28124628)) -- 70 kg adult, an allometric projection from rats (no human data).
+- Add Jariyapamornkoon 2023 oral fosfomycin tromethamine and IV fosfomycin disodium ([doi:10.3390/vetsci10060391](https://doi.org/10.3390/vetsci10060391)) -- healthy male beagle dogs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
