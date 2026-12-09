@@ -11032,8 +11032,12 @@ navbar:
         href: articles/Joshi_2017_vancomycin_rat.html
       - text: "Vancomycin schwartz (Downes 2023)"
         href: articles/Downes_2023_vancomycin.html
+      - text: "Vancomycin separate (Zhang 2023)"
+        href: articles/Zhang_2023_vancomycin.html
       - text: "Vancomycin shimamoto (McCarthy 2026)"
         href: articles/McCarthy_2026_vancomycin.html
+      - text: "Vancomycin simultaneous (Zhang 2023)"
+        href: articles/Zhang_2023_vancomycin.html
       - text: "Vancomycin thomson (Tong 2026)"
         href: articles/Tong_2026_vancomycin.html
       - text: "Vandetanib qsp (Wan 2025)"
@@ -15117,6 +15121,7 @@ articles:
   - articles/Zhang_2023_brazikumab
   - articles/Zhang_2023_covid19_viral_dynamics
   - articles/Zhang_2023_valproic_acid_protein_binding
+  - articles/Zhang_2023_vancomycin
   - articles/Zhang_2024_XZP5610
   - articles/Zhang_2024_aripiprazole
   - articles/Zhang_2024_clofazimine
