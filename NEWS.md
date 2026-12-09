@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ren 2024 aloe-emodin and rhein whole-body PBK ([doi:10.1021/acs.jafc.4c00969](https://doi.org/10.1021/acs.jafc.4c00969)) -- rat (male Sprague-Dawley) and human in vitro-in silico QIVIVE models.
+- Add D'Ambrosio 2024 vedolizumab PK with MAdCAM-1, Roseburia abundance and mucosal permeability ([doi:10.3390/bioengineering11070710](https://doi.org/10.3390/bioengineering11070710)) -- adults with ulcerative colitis or Crohn's disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
