@@ -3292,6 +3292,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Du_2026_cendakimab.R` (CUB likelihood with an exponential placebo onset, a drug effect driven by `latent_dysphagia_days`, and baseline records conditioned on the enrolment criterion DD >= 4).
 - **Notes:** Member of the `<symptom>_days` count family with `migraine_days` and `ms_headache_days`. Unlike those monthly counts, the window length varies by record with diary completion, so the binomial size is the `NDAYS` covariate rather than a constant.
 
+### binge_episodes (**canonical normalized weekly binge-eating episode frequency**)
+- **Type:** compartment
+- **Role:** Number of binge-eating episodes in the 7 days before a visit, normalized to a weekly frequency when the interval since the previous visit was not 7 days (binge-eating disorder). An algebraic PD output, not an ODE state. Because the normalization produces non-integer values, the founding model treats it as a CONTINUOUS variable with additive normal residual error rather than as a count; simulated values below 0 are truncated to 0 by the user, not inside `model()`.
+- **Source aliases:** `BEF`, 'binge-eating episode frequency' -- Kalaria 2020 notation.
+- **Example models:** `Kalaria_2020_topiramate_bef.R` (exponential placebo response times an inhibitory dose-response term on `DOSE_TPM_MGD`, additive residual SD 1.55 episodes/week).
+- **Notes:** Spelled out, as the `<symptom>_days` count family (`migraine_days`, `ms_headache_days`, `dysphagia_days`) and the event outputs (`hae_attacks`, `seizure_count`) are; the weekly interval is recorded in the units, not in the name, as it is for the monthly `migraine_days`. Sibling of `binge_days`.
+
+### binge_days (**canonical normalized weekly binge-day frequency**)
+- **Type:** compartment
+- **Role:** Number of days with at least one binge-eating episode in the 7 days before a visit, normalized to a weekly frequency (binge-eating disorder; range 0-7). An algebraic PD output treated as a CONTINUOUS variable with additive normal residual error in the founding model; simulated values are truncated to [0, 7] by the user, not inside `model()`.
+- **Source aliases:** `BDF`, 'binge day frequency' -- Kalaria 2020 notation.
+- **Example models:** `Kalaria_2020_topiramate_bdf.R` (same structure as `Kalaria_2020_topiramate_bef.R`, additive residual SD 1.10 days/week).
+- **Notes:** Member of the `<symptom>_days` family with `migraine_days`, `ms_headache_days` and `dysphagia_days`. Distinct from `binge_episodes`: a day with several episodes counts once here. The US FDA used binge days as the efficacy measure for the lisdexamfetamine approval in binge-eating disorder.
+
 ### hae_attacks (**canonical per-4-week hereditary-angioedema attack-count PD output**)
 - **Type:** compartment
 - **Role:** Per-4-week normalized hereditary-angioedema (HAE) attack count / rate PD output used by count-outcome exposure-response models that relate on-treatment HAE attack rate to a plasma-prekallikrein exposure driver. The state holds the Poisson-rate mean at each observation row (algebraic sigmoidal Emax function of `PKK`); the observation model is `hae_attacks ~ pois(attack_rate)`.
