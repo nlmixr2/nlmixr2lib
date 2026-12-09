@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Storelli 2021 verapamil, N-desmethyl loperamide and metoclopramide blood-brain barrier Kp,uu,brain models ([doi:10.1002/cpt.2227](https://doi.org/10.1002/cpt.2227)) -- in vivo human P-gp-substrate brain distribution predicted from in vitro transport via the proteomics-informed REF approach.
+- Add Egbelowo 2021 SQ109 plasma and lung-lesion PK ([doi:10.1128/AAC.00024-21](https://doi.org/10.1128/AAC.00024-21)) -- uninfected rabbits and rabbits with active pulmonary tuberculosis.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
