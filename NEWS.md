@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sima 2021 ciprofloxacin ([doi:10.3390/pharmaceutics13081156](https://doi.org/10.3390/pharmaceutics13081156)) -- critically ill adults.
+- Add Balla 2021 procainamide + N-acetylprocainamide whole-body PBPK ([doi:10.3390/pharmaceutics13081133](https://doi.org/10.3390/pharmaceutics13081133)) -- male Sprague-Dawley rats, vehicle-control parameterization with the 1,25(OH)2D3-treated scenario reproduced in the vignette.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
