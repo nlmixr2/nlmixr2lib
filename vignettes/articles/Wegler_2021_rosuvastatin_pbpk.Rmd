@@ -1,0 +1,551 @@
+---
+title: "Rosuvastatin proteomics-informed PBPK (Wegler 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rosuvastatin proteomics-informed PBPK (Wegler 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wegler_2021_rosuvastatin_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wegler_2021_rosuvastatin_pbpk"))$description`
+* Article: <https://doi.org/10.1002/cpt.2056> (open access, PMC7984432)
+
+Wegler et al. built a bottom-up, semi-mechanistic model of rosuvastatin with
+four amount states: intestine, liver, gallbladder and blood (Figure 4a,
+Eqs. 4-7). Hepatic active uptake is not estimated. It is predicted for each
+patient from the in vitro clearance (Vmax / Km) of OATP1B1, OATP1B3, OATP2B1
+and NTCP in transfected HEK293 cells, scaled by the ratio of the transporter's
+concentration in that patient's liver biopsy to its concentration in the cells
+and by 88 mg protein per g liver (Eq. 3). Nothing was fitted to the plasma
+data except the gallbladder emptying rate `kb`.
+
+The paper evaluates three models: model 1 with a literature `kb`, model 2 with
+`kb` lowered to 0.0013 1/min to capture the biphasic elimination, and model 3
+(model 2 plus 10% OATP1B1 activity for carriers of SLCO1B1 c.521T>C). The
+packaged model is model 3; setting both SNP covariates to 0 gives model 2.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Wegler_2021_rosuvastatin_pbpk"))
+```
+
+# Population
+
+The 54 patients (Table 1) were enrolled in the Norwegian COCKTAIL study: 36
+with obesity before Roux-en-Y gastric bypass and 18 before cholecystectomy.
+Median age was 47 years (19-63), median body weight 113 kg (47.4-171.3),
+median BMI 39.6 kg/m^2 (18.3-64.5); 74% were women, 98% White and 20% had type
+2 diabetes. Each received one 20 mg rosuvastatin tablet, fasted, the day
+before surgery, and plasma was sampled over 0-24 h. A liver biopsy taken at
+surgery gave each patient's transporter concentrations by global label-free
+proteomics (Total Protein Approach). Eighteen patients carried the c.521C
+allele (one homozygote).
+
+# Source trace
+
+| Element | Value in the model | Source |
+|---|---|---|
+| Structure: intestine, liver, gallbladder, blood | 4 ODEs | Eqs. 4-7; Figure 4a |
+| Intestine loss rate `ka` (fraction `F` to liver, rest to faeces) | 0.244 1/h, F = 0.5 | Table S2; Figure 4a (`kt = ka`) |
+| Gallbladder emptying `kb` (models 2 and 3) | 0.0013 1/min = 0.078 1/h | Table S2 |
+| Vmax, Km per transporter | 24.5/9.54, 22.1/17.2, 6.83/14.7, 300/192 | Figure 3e; Table S3 |
+| Transporter concentration in cells `E_cell` | 1.3, 1.1, 6.2, 0.9 pmol/mg | Figure 3e |
+| `CL_transporter = Vmax / Km` | uL/min/mg protein | Eq. 2 |
+| `CL_uptake = sum(CL_transp * E_liver / E_cell) * HomPPGL` | uL/min/g liver | Eq. 3; HomPPGL 88 mg/g (Table S2) |
+| Liver weight | 704.06 + 8.52 WT + 1.63 AGE + 123.38 male (g) | Table S2 |
+| `CLpassive` | 0.71 uL/min/mg protein, scaled like Eq. 3 | Table S2 (units printed as pmol/min/mg; see Assumptions) |
+| `CLbile` | 1.23 uL/min/10^6 hepatocytes x 120 x 10^6 hepatocytes/g | Table S2 |
+| `CLefflux` | 0 | Table S2 |
+| `CLmet`, `CLrenal` | 3.52 L/h, 13.6 L/h | Table S2 |
+| Liver volume, volume of distribution | 0.021 L/kg, 0.227 L/kg | Table S2 |
+| c.521C OATP1B1 activity | 10% | Results, Figure 4e (model 3) |
+| Per-patient covariates | WT, age, sex, four liver abundances | Supplementary Data S1 |
+
+# Virtual cohort: the 54 patients
+
+The paper publishes every patient's body weight, age, sex and liver transporter
+concentrations (Supplementary Data S1), so the cohort below is the study
+cohort itself, not a simulated one. Genotypes are not given per patient.
+The body weights in Data S1 (median 108 kg, maximum 166.4 kg) differ from
+Table 1 (median 113 kg, maximum 171.3 kg); the paper does not say when each
+was recorded. Data S1 is the per-patient input the predictions used, so it
+is used here.
+
+```{r cohort}
+cohort <- data.frame(
+  donor = c(
+    "Chol1", "Chol2", "Chol3", "Chol4", "Chol5", "Chol6", "Chol7",
+    "Chol8", "Chol9", "Chol10", "Chol11", "Chol12", "Chol13", "Chol14",
+    "Chol15", "Chol16", "Chol17", "Chol18", "GBP1", "GBP2", "GBP3",
+    "GBP4", "GBP5", "GBP6", "GBP7", "GBP8", "GBP9", "GBP10", "GBP11",
+    "GBP12", "GBP13", "GBP14", "GBP15", "GBP16", "GBP17", "GBP18",
+    "GBP19", "GBP20", "GBP21", "GBP22", "GBP23", "GBP24", "GBP25",
+    "GBP26", "GBP27", "GBP28", "GBP29", "GBP30", "GBP31", "GBP32",
+    "GBP33", "GBP34", "GBP35", "GBP36"
+  ),
+  WT = c(
+    83.2, 80.7, 73.4, 65.2, 71.3, 96.5, 73.9, 59.1, 55.8, 76, 63.6,
+    61.5, 67, 47.4, 75.8, 74.8, 75.7, 73.5, 140.4, 141.9, 112.3, 134.5,
+    124, 141.1, 166.4, 147.1, 129.6, 143.4, 110.6, 123.4, 95.2, 144.2,
+    111.1, 128.2, 95.7, 113.2, 154.7, 96.6, 94.3, 138.1, 118.7, 100.6,
+    141.7, 117.4, 113.1, 139.6, 107.4, 87, 99.4, 145.2, 79.2, 151.7,
+    108.5, 130.4
+  ),
+  AGE = c(
+    43, 29, 62, 56, 36, 42, 50, 63, 26, 41, 25, 23, 19, 27, 50, 58, 59,
+    50, 52, 54, 55, 45, 49, 29, 48, 47, 38, 49, 42, 44, 46, 51, 49, 58,
+    40, 48, 36, 32, 56, 23, 50, 53, 48, 43, 53, 34, 47, 47, 44, 25, 54,
+    50, 63, 38
+  ),
+  sex = c(
+    "F", "M", "F", "F", "F", "M", "F", "F", "F", "M", "F", "F", "F",
+    "F", "F", "F", "F", "F", "M", "M", "F", "F", "F", "F", "F", "M",
+    "F", "M", "F", "M", "F", "M", "F", "F", "F", "F", "M", "F", "F",
+    "M", "M", "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "M",
+    "M", "F"
+  ),
+  LIVER_OATP1B1_ABUNDANCE = c(
+    2.403, 2.344, 3.199, 3.716, 0.884, 3.934, 1.804, 2.237, 3.745,
+    2.259, 1.432, 1.654, 1.82, 3.577, 3.623, 3.105, 3.325, 1.941, 3.3,
+    2.433, 1.718, 1.861, 5.459, 2.728, 2.112, 1.701, 2.776, 2.623,
+    2.798, 3.494, 2.306, 2.538, 2.3, 2.936, 1.963, 1.772, 1.826, 3.688,
+    2.034, 3.202, 4.673, 4.271, 1.664, 1.715, 3.67, 2.655, 3.914,
+    3.114, 3.043, 2.516, 2.414, 3.662, 3.019, 1.125
+  ),
+  LIVER_OATP1B3_ABUNDANCE = c(
+    0.926, 1.609, 1.059, 1.594, 0.277, 1.428, 0.811, 1.319, 2.582,
+    1.315, 1.367, 2.099, 1.567, 1.568, 1.463, 1.564, 1.092, 1.161,
+    1.469, 1.372, 0.817, 0.944, 1.491, 1.275, 0.454, 0.839, 1.006, 1.4,
+    1.093, 1.276, 1.724, 0.897, 1.406, 0.535, 1.06, 0.801, 0.844,
+    1.446, 1.073, 1.706, 1.17, 0.909, 0.6, 0.883, 1.248, 0.748, 1.341,
+    0.566, 0.7, 0.94, 0.834, 1.895, 1.146, 0.488
+  ),
+  LIVER_OATP2B1_ABUNDANCE = c(
+    0.798, 0.84, 0.568, 0.596, 0.514, 0.772, 0.645, 0.987, 1.104,
+    0.808, 0.645, 0.495, 0.926, 1.093, 0.795, 0.922, 0.827, 0.639,
+    0.846, 1.092, 0.873, 0.902, 0.906, 0.535, 1.219, 0.714, 0.827,
+    0.719, 0.66, 0.842, 0.766, 0.493, 1.026, 0.622, 1.115, 0.967,
+    0.719, 0.881, 1.109, 0.993, 0.641, 0.862, 0.695, 0.66, 0.8, 0.809,
+    0.668, 0.948, 0.901, 0.637, 0.831, 0.499, 0.949, 0.696
+  ),
+  LIVER_NTCP_ABUNDANCE = c(
+    0.259, 0.432, 0.518, 0.603, 0.225, 0.5, 0.529, 0.421, 0.312, 0.963,
+    0.305, 0.123, 0.191, 0.186, 1.754, 2.506, 0.293, 0.296, 0.353,
+    0.388, 0.273, 0.044, 0.518, 0.373, 0.285, 0.294, 0.333, 0.719,
+    0.522, 0.395, 0.432, 0.064, 0.427, 0.575, 0.411, 0.348, 0.186,
+    0.184, 0.235, 0.186, 0.476, 0.129, 0.158, 0.331, 0.313, 0.295,
+    0.315, 0.371, 0.208, 0.299, 0.309, 0.16, 0.526, 0.307
+  )
+)
+
+cohort <- cohort |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    SEXF = as.integer(sex == "F"),
+    group = ifelse(grepl("^Chol", donor), "Cholecystectomy", "Gastric bypass")
+  )
+
+stopifnot(
+  nrow(cohort) == 54,
+  sum(cohort$SEXF) == 40,
+  min(cohort$WT) == 47.4,
+  abs(median(cohort$LIVER_OATP1B1_ABUNDANCE) - 2.58) < 0.01,
+  abs(median(cohort$LIVER_NTCP_ABUNDANCE) - 0.31) < 0.01
+)
+```
+
+# Predicted hepatic uptake clearance (Figure 3f)
+
+Eq. 3 is a closed form in the covariates, so the per-patient uptake
+clearance reported in Figure 3f (median 630, range 215-1,161 uL/min/g liver)
+checks the transcription of Figure 3e and Data S1 directly.
+
+```{r uptake-clearance}
+cell <- data.frame(
+  transporter = c("OATP1B1", "OATP1B3", "OATP2B1", "NTCP"),
+  vmax = c(24.5, 22.1, 6.83, 300),
+  km = c(9.54, 17.2, 14.7, 192),
+  e_cell = c(1.3, 1.1, 6.2, 0.9)
+)
+cell$cl_transporter <- cell$vmax / cell$km
+# Results: 2.6, 1.3, 0.46 and 1.6 uL/min/mg protein
+stopifnot(all(abs(cell$cl_transporter - c(2.6, 1.3, 0.46, 1.6)) < 0.05))
+
+e_liver <- as.matrix(cohort[, c(
+  "LIVER_OATP1B1_ABUNDANCE", "LIVER_OATP1B3_ABUNDANCE",
+  "LIVER_OATP2B1_ABUNDANCE", "LIVER_NTCP_ABUNDANCE"
+)])
+contrib <- sweep(e_liver, 2, cell$cl_transporter / cell$e_cell, `*`) * 88
+cohort$cl_uptake_g <- rowSums(contrib)
+oatp1b1_share <- contrib[, 1] / cohort$cl_uptake_g
+
+knitr::kable(
+  data.frame(
+    Quantity = c(
+      "CLuptake median (uL/min/g liver)", "CLuptake min", "CLuptake max",
+      "OATP1B1 share, min (%)", "OATP1B1 share, max (%)"
+    ),
+    Paper = c(630, 215, 1161, 49, 86),
+    Model = round(c(
+      median(cohort$cl_uptake_g), min(cohort$cl_uptake_g),
+      max(cohort$cl_uptake_g), 100 * range(oatp1b1_share)
+    ), 0)
+  ),
+  caption = "Eq. 3 applied to Data S1 vs. Figure 3f and the Results text."
+)
+
+# Deterministic; differences come only from the rounding of the printed inputs.
+stopifnot(
+  abs(median(cohort$cl_uptake_g) / 630 - 1) < 0.03,
+  abs(min(cohort$cl_uptake_g) / 215 - 1) < 0.05,
+  abs(max(cohort$cl_uptake_g) / 1161 - 1) < 0.05
+)
+```
+
+The model file computes the same quantity internally (`cl_uptake_g`), which
+the simulation below returns for each patient:
+
+```{r sim-oral}
+covs <- c(
+  "WT", "AGE", "SEXF", "LIVER_OATP1B1_ABUNDANCE", "LIVER_OATP1B3_ABUNDANCE",
+  "LIVER_OATP2B1_ABUNDANCE", "LIVER_NTCP_ABUNDANCE"
+)
+obs_times <- seq(0, 24, by = 0.05)
+
+make_oral_events <- function(cohort, het, hom, treatment) {
+  dose <- data.frame(id = cohort$id, time = 0, amt = 20, evid = 1L, cmt = "intestine")
+  obs <- expand.grid(id = cohort$id, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::left_join(cohort[, c("id", covs)], by = "id") |>
+    dplyr::mutate(
+      SNP_SLCO1B1_RS4149056_HET = het,
+      SNP_SLCO1B1_RS4149056_HOM = hom,
+      treatment = treatment
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_wt <- make_oral_events(cohort, 0, 0, "Model 2 (all 521TT)")
+ev_c <- make_oral_events(cohort, 1, 0, "Model 3, every patient a 521C carrier")
+
+sim_oral <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod, ev_wt, keep = "treatment", returnType = "data.frame")),
+  as.data.frame(rxode2::rxSolve(mod, ev_c, keep = "treatment", returnType = "data.frame"))
+)
+
+cl_check <- sim_oral |>
+  dplyr::filter(treatment == "Model 2 (all 521TT)", time == 0) |>
+  dplyr::distinct(id, cl_uptake_g) |>
+  dplyr::left_join(cohort[, c("id", "cl_uptake_g")], by = "id", suffix = c("_model", "_eq3"))
+stopifnot(
+  nrow(cl_check) == 54,
+  all(abs(cl_check$cl_uptake_g_model / cl_check$cl_uptake_g_eq3 - 1) < 1e-10)
+)
+```
+
+# Plasma profiles (Figure 4b)
+
+```{r fig-profiles, fig.width = 7, fig.height = 4}
+ggplot(
+  sim_oral |> dplyr::filter(time > 0),
+  aes(time, Cc, group = id, colour = treatment)
+) +
+  geom_line(alpha = 0.35) +
+  scale_y_log10() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after a 20 mg oral dose (h)",
+    y = "Rosuvastatin plasma concentration (ng/mL)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+Predicted profiles of the 54 patients. The shape (a sharp peak, then a
+biphasic decline driven by the continuous gallbladder emptying) matches the
+model-2 predictions in Figure 4b.
+
+# PKNCA validation
+
+The paper computed AUC0-24 by the linear trapezoidal rule over the predicted
+profile, Cmax as the largest predicted concentration and the terminal
+half-life from the log-linear terminal slope.
+
+```{r pknca}
+conc <- sim_oral |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose <- dplyr::bind_rows(ev_wt, ev_c) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+  ),
+  options = list(auc.method = "linear")
+))
+nca <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES)
+
+nca_wide <- nca |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+## Comparison against published NCA
+
+Table 2 reports the median and range of the predicted AUC, Cmax and
+half-life of the 54 patients for each model. Model 2 is the packaged model
+with every patient's SNP covariates at 0.
+
+```{r nca-compare}
+published_m2 <- data.frame(
+  treatment = "Model 2 (all 521TT)",
+  auclast = 51.0, cmax = 7.3, half.life = 6.9
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca |>
+    dplyr::filter(treatment == "Model 2 (all 521TT)") |>
+    dplyr::select(-id),
+  reference = published_m2,
+  by = "treatment",
+  params = c("cmax", "auclast", "half.life"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Median of the 54 patients' predictions vs. the model-2 medians in Table 2. * differs by more than 20%."
+)
+
+m2 <- nca_wide |> dplyr::filter(treatment == "Model 2 (all 521TT)")
+range_tbl <- data.frame(
+  Parameter = c("AUC0-24 (ng*h/mL)", "Cmax (ng/mL)", "t1/2 (h)"),
+  `Paper model 2` = c("51.0 (29.7-102.2)", "7.3 (4.4-14.1)", "6.9 (6.5-9.3)"),
+  `This model` = c(
+    sprintf("%.1f (%.1f-%.1f)", median(m2$auclast), min(m2$auclast), max(m2$auclast)),
+    sprintf("%.1f (%.1f-%.1f)", median(m2$cmax), min(m2$cmax), max(m2$cmax)),
+    sprintf("%.1f (%.1f-%.1f)", median(m2$half.life), min(m2$half.life), max(m2$half.life))
+  ),
+  check.names = FALSE
+)
+knitr::kable(range_tbl, caption = "Median (range) over the 54 patients, model 2 (Table 2).")
+
+# The model is deterministic and the cohort is the published one, so the
+# medians and the extremes are reproducible; a mis-transcribed clearance,
+# volume or unit moves them by tens of percent.
+stopifnot(
+  abs(median(m2$auclast) / 51.0 - 1) < 0.10,
+  abs(median(m2$cmax) / 7.3 - 1) < 0.10,
+  abs(min(m2$auclast) / 29.7 - 1) < 0.10,
+  abs(max(m2$auclast) / 102.2 - 1) < 0.10,
+  abs(max(m2$cmax) / 14.1 - 1) < 0.10
+)
+```
+
+The half-life does not match, and the reason is the method rather than the
+model. The predicted decline over 0-24 h keeps curving as the gallbladder
+emptying (`kb` = 0.078 1/h, a 9-h half-life) takes over, so the log-linear
+slope depends on which points are used. On the dense simulated grid PKNCA
+selects the last part of the curve and returns about 14 h. The paper used "at
+least three concentrations" in the terminal phase at the study's sampling
+times, which it does not list. Figure 1a shows samples at roughly 1, 2, 3, 4,
+6, 8, 11 and 23-24 h; fitting the predicted profile at those times gives the
+values below, and windows that start at 3-4 h bracket Table 2's 6.9
+(6.5-9.3) h. No assertion is made on the half-life.
+
+```{r half-life-window}
+hl_window <- function(d, times) {
+  w <- d[vapply(times, function(x) which.min(abs(d$time - x)), integer(1)), ]
+  log(2) / -stats::coef(stats::lm(log(Cc) ~ time, data = w))[[2]]
+}
+windows <- list(
+  "3, 4, 6, 8, 11, 24 h" = c(3, 4, 6, 8, 11, 24),
+  "4, 6, 8, 11, 24 h" = c(4, 6, 8, 11, 24),
+  "6, 8, 11, 24 h" = c(6, 8, 11, 24),
+  "8, 11, 24 h" = c(8, 11, 24)
+)
+prof_m2 <- sim_oral |> dplyr::filter(treatment == "Model 2 (all 521TT)")
+knitr::kable(
+  data.frame(
+    `Points used` = names(windows),
+    `t1/2, median (range), h` = vapply(windows, function(tt) {
+      h <- vapply(split(prof_m2, prof_m2$id), hl_window, numeric(1), times = tt)
+      sprintf("%.1f (%.1f-%.1f)", median(h), min(h), max(h))
+    }, character(1)),
+    check.names = FALSE,
+    row.names = NULL
+  ),
+  caption = "Model-2 half-life from the predicted profile at sampling times read from Figure 1a; Table 2 reports 6.9 (6.5-9.3) h."
+)
+```
+
+## SLCO1B1 c.521C carriers (model 3)
+
+Model 3 cuts OATP1B1 uptake to 10% in every 521C carrier. Data S1 does not say
+which 18 patients carry the allele, so Table 2's model-3 summary
+(AUC 55.7, range 29.7-115.0 ng*h/mL) cannot be rebuilt patient by patient.
+The figure below instead shows the effect on each patient if they were a
+carrier. The paper reports that model 2 under-predicted carriers by a median
+fold of 0.54 (AUC) and 0.59 (Cmax) and that model 3 brought this to 1.0 and
+1.1, i.e. a carrier/non-carrier prediction ratio of roughly 1.85.
+
+```{r carrier-effect, fig.width = 6, fig.height = 4}
+ratio <- nca_wide |>
+  dplyr::select(id, treatment, auclast, cmax) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = c(auclast, cmax)) |>
+  dplyr::mutate(
+    auc_ratio = `auclast_Model 3, every patient a 521C carrier` / `auclast_Model 2 (all 521TT)`,
+    cmax_ratio = `cmax_Model 3, every patient a 521C carrier` / `cmax_Model 2 (all 521TT)`
+  )
+
+knitr::kable(
+  data.frame(
+    Quantity = c("AUC ratio, carrier / 521TT", "Cmax ratio, carrier / 521TT"),
+    Median = round(c(median(ratio$auc_ratio), median(ratio$cmax_ratio)), 2),
+    Range = c(
+      sprintf("%.2f-%.2f", min(ratio$auc_ratio), max(ratio$auc_ratio)),
+      sprintf("%.2f-%.2f", min(ratio$cmax_ratio), max(ratio$cmax_ratio))
+    )
+  ),
+  caption = "Per-patient effect of the model-3 activity reduction."
+)
+
+# Paper: 1.0 / 0.54 = 1.85 (AUC) and 1.1 / 0.59 = 1.86 (Cmax) in carriers.
+stopifnot(
+  abs(median(ratio$auc_ratio) / 1.85 - 1) < 0.25,
+  abs(median(ratio$cmax_ratio) / 1.86 - 1) < 0.25
+)
+
+ggplot(ratio, aes(auc_ratio)) +
+  geom_histogram(bins = 15, fill = "grey60", colour = "white") +
+  geom_vline(xintercept = 1 / 0.54, linetype = 2) +
+  labs(
+    x = "Predicted AUC0-24, carrier / 521TT",
+    y = "Patients",
+    caption = "Dashed: 1 / 0.54, the paper's median model-2 under-prediction in carriers."
+  ) +
+  theme_bw()
+```
+
+# Intravenous infusion (Table S5)
+
+To test the model outside its oral data the paper simulated the 8 mg, 4-h
+intravenous infusion of Martin et al. 2003 in a patient with the mean
+demographics and transporter concentrations of the 18 cholecystectomy
+patients, with the dose entering the blood compartment. Table S5 reports
+AUC 164 ng*h/mL, Cmax 37 ng/mL and a 10-24 h half-life of 5.0 h observed,
+against 247, 60 and 20 for model 2.
+
+```{r iv}
+chol <- cohort |> dplyr::filter(group == "Cholecystectomy")
+mean_pt <- as.data.frame(lapply(chol[, covs], mean))
+mean_pt$id <- 1L
+
+ev_iv <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 8, rate = 2, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::left_join(mean_pt, by = "id") |>
+  dplyr::mutate(SNP_SLCO1B1_RS4149056_HET = 0, SNP_SLCO1B1_RS4149056_HOM = 0, treatment = "8 mg IV, 4-h infusion")
+
+# A one-subject solve has no id column; add it back for PKNCA.
+sim_iv <- as.data.frame(rxode2::rxSolve(mod, ev_iv, keep = "treatment", returnType = "data.frame")) |>
+  dplyr::mutate(id = 1L)
+
+nca_iv <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_iv |> dplyr::filter(!is.na(Cc)), Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(ev_iv |> dplyr::filter(evid == 1), amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE),
+  options = list(auc.method = "linear")
+)))
+term <- sim_iv |> dplyr::filter(time >= 10, time <= 24)
+thalf_10_24 <- log(2) / -stats::coef(stats::lm(log(Cc) ~ time, data = term))[[2]]
+
+iv_tbl <- data.frame(
+  Parameter = c("AUC0-24 (ng*h/mL)", "Cmax (ng/mL)", "t1/2, 10-24 h (h)"),
+  `Observed (Martin 2003)` = c(164, 37, 5.0),
+  `Paper model 2` = c(247, 60, 20),
+  `This model` = round(c(
+    nca_iv$PPORRES[nca_iv$PPTESTCD == "auclast"],
+    nca_iv$PPORRES[nca_iv$PPTESTCD == "cmax"],
+    thalf_10_24
+  ), 1),
+  check.names = FALSE
+)
+knitr::kable(iv_tbl, caption = "8 mg intravenous infusion over 4 h, mean cholecystectomy patient (Table S5).")
+```
+
+The packaged model reproduces the paper's 10-24 h half-life, which is set by
+the gallbladder emptying rate, but gives an AUC and Cmax about 45% lower than
+the paper's model-2 values, close to the values Martin et al. observed. The
+oral predictions of the same model match Table 2 (above), and at an
+infusion steady state the end-of-infusion Cmax is close to rate / total
+clearance, so the paper's 60 ng/mL implies a total clearance near 33 L/h
+where Eqs. 4-7 with the Table S2 values give about 60 L/h (13.6 L/h renal
+plus the hepatic net). The paper does not say how the intravenous simulation
+differed from the oral one (the AUC window is not stated either), and the
+model values were not adjusted to match it; see Assumptions and deviations.
+
+# Assumptions and deviations
+
+* **Final model.** Model 3 is packaged (Table 2's best AFE). Model 2 is the
+  same file with both SNP covariates at 0. Model 1 differs only in the
+  gallbladder emptying rate, taken from Vezina 1990; the paper does not print
+  that value, so model 1 is not reproduced.
+* **Eq. 7 sign typo.** Eq. 7 as printed contains the term
+  `CL_uptake * B / V_B` twice. Only one copy balances the uptake flux that
+  Eq. 5 adds to the liver, and doubling it halves the predicted AUC to about
+  24 ng*h/mL, far from Table 2. The model uses one copy.
+* **`CLpassive` units.** Table S2 prints `CLpassive` as
+  "0.71 pmol/min/mg protein", a rate rather than a clearance. It was read as
+  0.71 uL/min/mg protein (the unit of the transporter clearances from the
+  same mock-transfected cell experiment, Eq. 2) and scaled to the whole liver
+  like Eq. 3: x 88 mg protein/g liver x liver weight. This is the reading
+  under which the model reproduces Table 2.
+* **Unit chain.** Clearances in uL/min per g liver are multiplied by the
+  predicted liver weight (g) and by 60/10^6 to give L/h. `kb` is converted
+  from 1/min to 1/h (x 60).
+* **Intestinal loss.** Figure 4a shows a transit loss `kt = ka` from the
+  intestine besides absorption; Eq. 4 removes `ka * I` and Eq. 5 adds
+  `F * ka * I` to the liver, so `(1 - F) * ka * I` leaves the system. Bile
+  re-enters the intestine and is reabsorbed with the same `F`.
+* **Sex in the liver-weight regression.** Table S2 codes gender M = 1, F = 0;
+  the model uses `1 - SEXF`. For the intravenous check the mean of the coded
+  values (3 men of 18) was used, as the paper averaged the demographics.
+* **No variability.** The model is a bottom-up prediction, not a fit; the
+  paper reports no between-subject or residual variability, so none is
+  included. Individual predictions come from the individual covariates.
+* **Half-life.** The paper's terminal-phase points are not stated; the
+  half-life is shown for several windows of the approximate sampling times
+  read from Figure 1a and not used as a pass/fail check.
+* **Body weight.** Data S1 weights (median 108 kg) are used as the model
+  input; they differ from the Table 1 summary (median 113 kg).
+* **Genotypes.** Per-patient SLCO1B1 genotypes are not published, so the
+  model-3 Table 2 summary is not reproduced; the carrier effect is shown per
+  patient instead.
+* **Intravenous comparison.** The model gives AUC and Cmax about 45% below
+  the paper's model-2 predictions for the Martin 2003 infusion (Table S5),
+  while reproducing the oral Table 2 predictions closely. The difference was
+  not resolved from the paper and no parameter was changed to remove it.
+* **Covariate names.** The liver transporter concentrations use the
+  `LIVER_<PROTEIN>_ABUNDANCE` covariate family, in pmol/mg total liver
+  protein (label-free Total Protein Approach); abundances per mg microsomal or
+  membrane protein are not interchangeable with these.

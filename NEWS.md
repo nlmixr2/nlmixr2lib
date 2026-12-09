@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2021 lidocaine, MEGX and GX ([doi:10.3390/pharmaceutics13020203](https://doi.org/10.3390/pharmaceutics13020203)) -- male Sprague-Dawley rats given lidocaine-incorporated hyaluronic acid filler subcutaneously.
+- Add Wegler 2021 rosuvastatin proteomics-informed PBPK ([doi:10.1002/cpt.2056](https://doi.org/10.1002/cpt.2056)) -- adults with a wide range of body weight (47-171 kg) before gastric bypass or cholecystectomy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
