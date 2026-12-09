@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2022 avilamycin ex vivo PK/PD index model against Clostridium perfringens ([doi:10.3389/fphar.2022.769539](https://doi.org/10.3389/fphar.2022.769539)) -- pig ileal content after oral dosing (registers the `AUC_AVILAMYCIN` covariate).
+- Add Fux 2022 metamizole (4-methylaminoantipyrine) ([doi:10.1371/journal.pone.0265305](https://doi.org/10.1371/journal.pone.0265305)) -- Simmental calves given intravenous metamizole before umbilical hernia surgery under general anaesthesia.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
