@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Moort 2021 factor VIII dosed by ideal body weight ([doi:10.1111/bcp.14670](https://doi.org/10.1111/bcp.14670)) -- adults with severe or moderate hemophilia A of normal weight, overweight and obesity.
+- Add Koomen 2021 atrasentan exposure-response kidney and heart-failure-or-edema time-to-event models ([doi:10.1002/cpt.2143](https://doi.org/10.1002/cpt.2143)) -- adults with type 2 diabetes and chronic kidney disease (SONAR).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
