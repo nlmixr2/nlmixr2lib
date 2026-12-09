@@ -1,0 +1,430 @@
+---
+title: "Dexmedetomidine (Han 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine (Han 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Han_2023_dexmedetomidine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Han_2023_dexmedetomidine"))$description`
+* Article: <https://doi.org/10.3389/fnins.2023.1144141>
+
+Han et al. (2023) recorded EEG (SedLine) and Richmond Agitation-Sedation Scale
+(RASS) scores in adults sedated with dexmedetomidine for drug-induced sleep
+endoscopy (DISE). Venous dexmedetomidine concentrations, sampled every 15 min
+for up to 2 h, were fitted in Phoenix 8.3 with one- to three-compartment
+models. A two-compartment model with additive residual error had the lowest
+AIC (-425.1, against -88.4 for one compartment and -239.0 for three); age,
+weight, BMI and fat-free mass lowered the AIC but not significantly, so no
+covariate was retained. The model's individual predictions were then used as
+the continuous exposure for the EEG analyses.
+
+The paper reports only the four structural point estimates (Section 3.2 and
+the Abstract). It reports no standard errors, no between-subject variability
+and no residual-error magnitude, so the packaged model is a typical-value
+model: it has no `eta` terms and its additive residual SD is `fixed(0)`.
+
+The pharmacodynamic analyses are not part of the packaged model. The 9-min
+"time to effect" is the shift of the concentration time-course that best
+related concentration to RASS score in a linear mixed model (Section 2.3), not
+an effect-compartment rate constant; and the relationships of SEF95,
+correlation dimension and patient state index to concentration are
+exponential-decay regressions whose coefficients are not reported (Section
+2.6, Figure 3). The concentration targets the authors derived from them are
+used below to read Figure 5.
+
+# Population
+
+```{r population}
+mod <- readModelDb("Han_2023_dexmedetomidine")
+str(rxode2::rxode(mod)$population)
+```
+
+Fifty-one adults (ASA I-III) scheduled for elective DISE were enrolled at
+Stanford and 46 completed the study (Table 1): age 26-82 years (mean 54.1),
+weight 54.6-135 kg (mean 90.3), BMI 18.9-39.1 kg/m^2 (mean 29.3), fat-free
+mass 47.1-86.2 kg (mean 64.4). Most were male (N = 40; Section 3.1) and, per
+the Discussion, mostly Caucasian. Dexmedetomidine was given as a loading
+infusion of 1-1.5 mcg/kg over 10-15 min, then 1-1.5 mcg/kg/h until the end of
+the endoscopy (Section 2.1).
+
+# Source trace
+
+| Element | Value in model | Source location |
+|---|---|---|
+| Structure: two compartments, IV input to `central` | `d/dt(central)`, `d/dt(peripheral1)` | Section 3.2 ("A two-compartment model ... was the best fit"); Section 2.1 (IV infusion) |
+| `lcl` (CL) | log(69.5) L/h | Section 3.2 and Abstract ("clearances of 69.5 and 168.9 L/h, respectively") |
+| `lvc` (V1) | log(51.8) L | Section 3.2 and Abstract ("volumes of 51.8 L and 106.2 L") |
+| `lq` (Q, second clearance) | log(168.9) L/h | Section 3.2 and Abstract |
+| `lvp` (V2) | log(106.2) L | Section 3.2 and Abstract |
+| Residual error: additive | `addSd` = `fixed(0)` ug/L | Section 3.2 ("with an additive error"); magnitude not reported |
+| Covariates | none | Section 3.2 (age, weight, BMI, FFM screened, not retained) |
+| Figure 5 regimen | 1.5 mcg/kg over 10 min, then 0.2-1.2 mcg/kg/h, 70 kg | Section 3.5 and Figure 5 caption |
+| Concentration targets | 0.407-0.878 ng/mL (CD); 0.399-0.723 ng/mL (PSI) | Section 3.5 and Figure 5 legend |
+
+The pairing of the two volumes and the two clearances follows Phoenix's `V`,
+`V2`, `Cl`, `Cl2` order: the first clearance is the elimination clearance.
+Figure 5 confirms it, since each curve levels out at about its infusion rate
+divided by 69.5 L/h (1.2 mcg/kg/h x 70 kg / 69.5 L/h = 1.21 ng/mL); the
+other pairing (CL = 168.9 L/h) would put the 1.2 mcg/kg/h curve near
+0.5 ng/mL.
+
+# Replicate Figure 5: loading dose plus maintenance infusions
+
+Figure 5 simulates a 70 kg patient given 1.5 mcg/kg over 10 min followed by a
+maintenance infusion of 0.2, 0.4, 0.6, 0.8, 1.0 or 1.2 mcg/kg/h for 10 h. The
+maintenance infusion starts when the loading infusion ends: all six curves
+share one peak in the figure.
+
+```{r fig5-events}
+# The model has no between-subject variability, so rxSolve() warns that a
+# multi-subject simulation has no omega; every subject here is a typical
+# patient by design.
+solve_tv <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+wt_fig5 <- 70
+load_dose <- 1.5 * wt_fig5 # ug
+load_dur <- 10 / 60 # h
+maint_rates <- c(0.2, 0.4, 0.6, 0.8, 1.0, 1.2) # mcg/kg/h
+obs_times <- sort(unique(c(seq(0, 10, by = 1 / 60), load_dur)))
+
+make_fig5 <- function(i) {
+  rate_ugh <- maint_rates[i] * wt_fig5
+  maint_amt <- rate_ugh * (10 - load_dur)
+  doses <- data.frame(
+    id = i, time = c(0, load_dur), evid = 1L, cmt = "central",
+    amt = c(load_dose, maint_amt), rate = c(load_dose / load_dur, rate_ugh)
+  )
+  obs <- data.frame(
+    id = i, time = obs_times, evid = 0L, cmt = "central",
+    amt = 0, rate = 0
+  )
+  out <- dplyr::bind_rows(doses, obs)
+  out$maint <- maint_rates[i]
+  out
+}
+ev_fig5 <- dplyr::bind_rows(lapply(seq_along(maint_rates), make_fig5)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig5 <- solve_tv(
+  mod,
+  events = ev_fig5,
+  keep = "maint",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+```
+
+```{r fig5-plot, fig.cap = "Replicates Figure 5 of Han 2023: typical 70 kg patient, 1.5 mcg/kg over 10 min followed by the labelled maintenance infusion. Dashed green: 0.407 and 0.878 ng/mL (correlation-dimension targets); dotted orange: 0.399 and 0.723 ng/mL (PSI targets)."}
+ggplot(sim_fig5, aes(time, Cc, colour = factor(maint))) +
+  geom_line() +
+  geom_hline(yintercept = c(0.407, 0.878), linetype = "dashed", colour = "darkgreen") +
+  geom_hline(yintercept = c(0.399, 0.723), linetype = "dotted", colour = "darkorange") +
+  scale_colour_brewer(palette = "Reds", name = "Maintenance\n(mcg/kg/h)") +
+  labs(x = "Time (h)", y = "Dexmedetomidine concentration (ng/mL)") +
+  theme_bw()
+```
+
+The digitised Figure 5 values below were read by the maintainers from the
+published figure (peak of the shared loading curve; trough of the 1.2 mcg/kg/h
+curve; level of each curve at 10 h).
+
+```{r fig5-check}
+at_time <- function(time, conc, t) {
+  v <- conc[abs(time - t) < 1e-9]
+  stopifnot(length(v) == 1L)
+  v
+}
+fig5_10h <- sim_fig5 |>
+  dplyr::group_by(maint) |>
+  dplyr::summarise(
+    peak = max(Cc),
+    t_peak = time[which.max(Cc)],
+    trough = min(Cc[time > load_dur & time < 3]),
+    c10h = at_time(time, Cc, 10),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    digitised_10h = c(0.21, 0.405, 0.60, 0.80, 1.00, 1.20),
+    css_closed_form = maint * wt_fig5 / exp(rxode2::rxode(mod)$theta[["lcl"]])
+  )
+
+fig5_10h |>
+  dplyr::rename(
+    "Maintenance (mcg/kg/h)" = maint,
+    "Peak (ng/mL)" = peak,
+    "Time of peak (h)" = t_peak,
+    "Minimum, 10 min to 3 h (ng/mL)" = trough,
+    "Simulated at 10 h (ng/mL)" = c10h,
+    "Figure 5 at 10 h (ng/mL)" = digitised_10h,
+    "Rate / CL (ng/mL)" = css_closed_form
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Shared peak at the end of the loading infusion: Figure 5 reads ~1.45 ng/mL.
+  all(abs(fig5_10h$peak / 1.45 - 1) < 0.05),
+  all(abs(fig5_10h$t_peak - load_dur) < 1e-6),
+  # Trough of the 1.2 mcg/kg/h curve: Figure 5 reads ~0.79 ng/mL.
+  abs(fig5_10h$trough[fig5_10h$maint == 1.2] / 0.79 - 1) < 0.05,
+  # Level at 10 h against the digitised figure (reading error about 0.01 ng/mL).
+  all(abs(fig5_10h$c10h - fig5_10h$digitised_10h) < 0.03)
+)
+```
+
+The simulated curves reproduce the published figure: one peak of about
+1.45 ng/mL at the end of the loading infusion, the 1.2 mcg/kg/h curve dipping
+to about 0.79 ng/mL before rising, and each curve approaching its infusion
+rate divided by CL by 10 h. The paper's statement that the lower maintenance
+rates level out inside the derived target range holds for 0.4 and
+0.6 mcg/kg/h (about 0.40 and 0.60 ng/mL against 0.399-0.878 ng/mL); the
+0.4 mcg/kg/h level (0.403 ng/mL) sits just below the 0.407 ng/mL
+correlation-dimension limit and just above the 0.399 ng/mL PSI limit.
+
+## Closed-form steady state
+
+With no between-subject variability, the steady-state concentration of a
+constant infusion is exactly `rate / CL`. A 100-h infusion is ample (terminal
+half-life about 1.9 h).
+
+```{r ss-check}
+ss_ev <- data.frame(
+  id = 1L, time = c(0, 100), evid = c(1L, 0L), cmt = "central",
+  amt = c(84 * 100, 0), rate = c(84, 0)
+)
+ss_sim <- rxode2::rxSolve(mod, events = ss_ev, rtol = 1e-10, atol = 1e-12,
+                          returnType = "data.frame")
+css_expected <- 84 / 69.5
+css_sim <- ss_sim$Cc[ss_sim$time == 100]
+stopifnot(length(css_sim) == 1L, abs(css_sim / css_expected - 1) < 1e-6)
+c(simulated = css_sim, closed_form = css_expected)
+```
+
+# Virtual DISE cohort
+
+The study dosed by body weight and the model has no covariates, so the
+predicted concentration of each patient scales with weight only through the
+dose. The cohort below takes 46 weights from a normal distribution with the
+Table 1 mean and SD (90.3 and 17.3 kg) truncated to the Table 1 range, and
+gives the same 46 patients each end of the protocol (1 or 1.5 mcg/kg over 10 min,
+then the same number of mcg/kg/h) for 2 h, the sampling window of the study.
+
+```{r cohort}
+set.seed(2023)
+n_per_arm <- 46L
+draw_wt <- function(n) {
+  w <- rnorm(n * 4, 90.3, 17.3)
+  w <- w[w >= 54.6 & w <= 135]
+  w[seq_len(n)]
+}
+wt_cohort <- draw_wt(n_per_arm)
+make_arm <- function(mcgkg, id_offset, wt) {
+  dplyr::bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    ld <- mcgkg * wt[i]
+    rt <- mcgkg * wt[i]
+    doses <- data.frame(
+      id = id_offset + i, time = c(0, load_dur), evid = 1L, cmt = "central",
+      amt = c(ld, rt * (2 - load_dur)), rate = c(ld / load_dur, rt)
+    )
+    obs <- data.frame(
+      id = id_offset + i, time = sort(c(seq(0, 2, by = 0.05), load_dur)), evid = 0L,
+      cmt = "central", amt = 0, rate = 0
+    )
+    out <- dplyr::bind_rows(doses, obs)
+    out$WT <- wt[i]
+    out$treatment <- paste0(mcgkg, " mcg/kg + ", mcgkg, " mcg/kg/h")
+    out
+  }))
+}
+ev_cohort <- dplyr::bind_rows(
+  make_arm(1.0, 0L, wt_cohort),
+  make_arm(1.5, 1000L, wt_cohort)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(ev_cohort[ev_cohort$evid == 0L, c("id", "time")]))
+
+sim_cohort <- solve_tv(
+  mod,
+  events = ev_cohort,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+)
+```
+
+```{r cohort-plot, fig.cap = "Typical-value concentrations for the 46-patient virtual DISE cohort, by loading/maintenance regimen (median and 5th-95th percentiles across body weights). Compare with Supplementary Figure S1 of Han 2023, where most measured concentrations lie between about 0.2 and 2.5 ng/mL over the first 120 min."}
+sim_cohort |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time * 60, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(x = "Time (min)", y = "Dexmedetomidine concentration (ng/mL)",
+       colour = NULL, fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+The paper reports no NCA, so PKNCA is used to check the model against its own
+closed forms: after the 10-min loading infusion alone, AUC0-inf must equal
+dose / CL and the terminal half-life must equal ln(2) / beta, where beta is the
+smaller root of the two-compartment characteristic equation. The DISE cohort
+is summarised over the 2-h sampling window by regimen.
+
+```{r pknca-single}
+th <- exp(rxode2::rxode(mod)$theta[c("lcl", "lvc", "lq", "lvp")])
+k10 <- th[["lcl"]] / th[["lvc"]]
+k12 <- th[["lq"]] / th[["lvc"]]
+k21 <- th[["lq"]] / th[["lvp"]]
+s <- k10 + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+thalf_expected <- log(2) / beta
+
+single_ev <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, cmt = "central",
+             amt = load_dose, rate = load_dose / load_dur),
+  data.frame(id = 1L, time = sort(unique(c(seq(0, 48, by = 0.25), load_dur))),
+             evid = 0L, cmt = "central", amt = 0, rate = 0)
+)
+single_sim <- rxode2::rxSolve(mod, events = single_ev, rtol = 1e-10, atol = 1e-12,
+                              returnType = "data.frame")
+single_conc <- single_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  # A one-subject solve returns no id column.
+  dplyr::mutate(id = 1L, treatment = "1.5 mcg/kg over 10 min, 70 kg") |>
+  dplyr::select(id, time, Cc, treatment)
+single_dose <- data.frame(id = 1L, time = 0, amt = load_dose,
+                          treatment = "1.5 mcg/kg over 10 min, 70 kg")
+
+nca_single <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(single_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(single_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+res_single <- as.data.frame(nca_single$result)
+get_param <- function(res, code) {
+  v <- res$PPORRES[res$PPTESTCD == code]
+  stopifnot(length(v) == 1L)
+  v
+}
+single_tab <- data.frame(
+  parameter = c("AUC0-inf (ng*h/mL)", "Terminal half-life (h)"),
+  PKNCA = c(get_param(res_single, "aucinf.obs"), get_param(res_single, "half.life")),
+  closed_form = c(load_dose / th[["lcl"]], thalf_expected)
+)
+single_tab |>
+  dplyr::rename("NCA parameter" = parameter, "PKNCA" = PKNCA,
+                "Closed form" = closed_form) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  # Trapezoidal AUC on a 15-min grid: well under 1 % from dose / CL.
+  abs(single_tab$PKNCA[1] / single_tab$closed_form[1] - 1) < 0.01,
+  # Terminal log-linear fit on the beta phase.
+  abs(single_tab$PKNCA[2] / single_tab$closed_form[2] - 1) < 0.02
+)
+```
+
+```{r pknca-cohort}
+conc_cohort <- sim_cohort |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_cohort <- ev_cohort |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_cohort <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_cohort, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_cohort, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 2, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE)
+))
+cohort_summary <- as.data.frame(nca_cohort$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES),
+                   p05 = quantile(PPORRES, 0.05),
+                   p95 = quantile(PPORRES, 0.95), .groups = "drop")
+cohort_summary |>
+  dplyr::rename("Regimen" = treatment, "NCA parameter" = PPTESTCD,
+                "Median" = median, "5th percentile" = p05,
+                "95th percentile" = p95) |>
+  knitr::kable(digits = 3)
+
+cmax_med <- cohort_summary |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::arrange(treatment)
+stopifnot(
+  nrow(cmax_med) == 2L,
+  # Same weights in both arms and linear kinetics: the median Cmax scales
+  # exactly with the mcg/kg dose.
+  abs(cmax_med$median[2] / cmax_med$median[1] - 1.5) < 1e-3
+)
+```
+
+The Cmax of the higher regimen is 1.5 times that of the lower one in the same
+patients, as linear kinetics with weight-based dosing require. The predicted
+peaks at the end of the loading infusion (cohort medians of
+`r sprintf("%.2f", cmax_med$median[1])` and
+`r sprintf("%.2f", cmax_med$median[2])` ng/mL) and the concentrations at 2 h sit within the 0.2-2.5 ng/mL span of
+the measured
+concentrations in Supplementary Figure S1.
+
+# Assumptions and deviations
+
+* **Typical values only.** Section 3.2 reports the four structural point
+  estimates and no standard errors, between-subject variances or residual-error
+  magnitude. The model has no `eta` terms, and the additive residual SD the
+  paper selected is encoded as `fixed(0)`; simulated concentrations are typical
+  predictions for a given dose. Variability cannot be simulated from this model.
+* **Pairing of volumes and clearances.** The paper lists "volumes of 51.8 L and
+  106.2 L, with clearances of 69.5 and 168.9 L/h, respectively". Following
+  Phoenix's `V`/`V2`/`Cl`/`Cl2` order, 51.8 L is the central volume, 69.5 L/h
+  the elimination clearance and 168.9 L/h the intercompartmental clearance.
+  Figure 5's steady-state levels confirm this pairing (see Source trace).
+* **Figure 5 regimen timing.** The maintenance infusion is started when the
+  10-min loading infusion ends, as the shared peak of all six curves in
+  Figure 5 implies.
+* **No PD sub-model.** The 9-min time-to-effect is a lag chosen in a linear
+  mixed model of RASS score, and the exposure-response relationships for SEF95,
+  correlation dimension and patient state index are regressions with no
+  reported coefficients; none can be packaged. The concentration targets
+  derived from them (0.407-0.878 ng/mL for correlation dimension, 0.399-0.723
+  ng/mL for PSI) are shown on the Figure 5 replication only.
+* **Screened covariates.** Age, weight, BMI and fat-free mass were tested and
+  not retained (Section 3.2); they are listed in `covariatesDataExcluded`. Body
+  weight in the virtual cohort only scales the mcg/kg dose.
+* **Virtual cohort weights.** Normal with the Table 1 mean and SD, truncated to
+  the Table 1 range; Table 1 gives no distribution shape.
+* **Sex.** Section 3.1 reports 40 males without saying whether the denominator
+  is the 51 enrolled or the 46 completers, so `sex_female_pct` is left unset.
+* **Errata.** No erratum or correction was listed for the article on Europe
+  PMC as of 2026-12-09.

@@ -2780,6 +2780,8 @@ navbar:
         href: articles/Nyman_2020_dexamethasone.html
       - text: "Dexketoprofen pbpk (Zhang 2022)"
         href: articles/Zhang_2022_dexketoprofen_pbpk.html
+      - text: "Dexmedetomidine (Han 2023)"
+        href: articles/Han_2023_dexmedetomidine.html
       - text: "Dexmedetomidine (Huang 2025)"
         href: articles/Huang_2025_dexmedetomidine.html
       - text: "Dexmedetomidine (PerezGuille 2018)"
@@ -12625,6 +12627,7 @@ articles:
   - articles/Han_2018_methionineMetabolismCycle
   - articles/Han_2022_cabotegravir
   - articles/Han_2023_budesonide_dissolution
+  - articles/Han_2023_dexmedetomidine
   - articles/Han_2024_ainuovirine
   - articles/Han_2024_cabotegravir
   - articles/Han_2025_clozapine
