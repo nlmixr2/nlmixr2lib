@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chakravarty 2023 propofol LFP marker of unconsciousness ([doi:10.1093/pnasnexus/pgad293](https://doi.org/10.1093/pnasnexus/pgad293)) -- two rhesus macaques, one individual fit each.
+- Add Yang 2023 contezolid after IV contezolid acefosamil ([doi:10.1128/aac.00796-23](https://doi.org/10.1128/aac.00796-23)) -- healthy Chinese adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

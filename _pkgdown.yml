@@ -2404,6 +2404,8 @@ navbar:
         href: articles/Bulitta_2024_contezolid.html
       - text: "Contezolid (Wu 2026)"
         href: articles/Wu_2026_contezolid.html
+      - text: "Contezolid (Yang 2023)"
+        href: articles/Yang_2023_contezolid.html
       - text: "ControlQuantumDot earlyIBC mouse pbpk (Forder 2019)"
         href: articles/Forder_2019_calcitriolQuantumDots.html
       - text: "ControlQuantumDot healthy mouse pbpk (Forder 2019)"
@@ -15232,6 +15234,7 @@ articles:
   - articles/Yang_2021_tigecycline
   - articles/Yang_2021_unecritinib
   - articles/Yang_2022_caspofungin
+  - articles/Yang_2023_contezolid
   - articles/Yang_2023_diclazuril
   - articles/Yang_2023_ganciclovir_model_repository
   - articles/Yang_2024_axatilimab

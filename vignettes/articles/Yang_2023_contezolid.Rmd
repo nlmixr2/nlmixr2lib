@@ -1,0 +1,565 @@
+---
+title: "Contezolid after IV contezolid acefosamil (Yang 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Contezolid after IV contezolid acefosamil (Yang 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2023_contezolid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yang_2023_contezolid"))$description`
+* Article: <https://doi.org/10.1128/aac.00796-23> (open access, PMC10648862)
+* Supplement: Supplemental Material (`aac.00796-23-s0001.pdf`, Tables S1-S5 and
+  Figures S1-S3) on the article page.
+
+Contezolid acefosamil (MRX-4) is an intravenous double prodrug of the
+oxazolidinone contezolid (MRX-I). It is converted to the intermediate
+MRX-1352, then to contezolid, which is metabolised to the inactive MRX-1320.
+Yang 2023 is a phase I single- and multiple-dose study in healthy Chinese
+adults. Its population PK analysis models **contezolid** plasma
+concentrations after IV contezolid acefosamil only; the prodrug and the two
+metabolites are not modelled, and the prodrug dose (mg) is the model input.
+A mechanistic model of the whole conversion chain is available as
+`Bulitta_2024_contezolid`.
+
+# Population
+
+The popPK analysis used 990 contezolid concentrations from the 36 actively
+dosed subjects of the IV cohorts (Results, "Population PK (popPK) analysis"):
+single doses of 500, 1000 and 1500 mg infused over 60 min and 2000 mg over
+90 min (6, 6, 6 and 8 subjects), and a multiple-dose cohort of 10 subjects
+given a 2000 mg loading dose then 1000 mg every 12 h to day 11 (Table S5,
+Figure 5). All subjects were Asian (Chinese) healthy volunteers aged 18-45
+years with BMI 19-26 kg/m^2; 17 of the 36 were women. Cohort mean weights
+were 58.1-65.1 kg (Table 1). The analysis was done in Phoenix NLME.
+
+```{r population}
+str(readModelDb("Yang_2023_contezolid")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V) | log(8.45) L | Table S3 'V' 8.45 L; formula 1 |
+| `lvp` (V2) | log(5.95) L | Table S3 'V2' 5.95 L; formula 2 |
+| `lcl` (CL) | log(14.83) L/h | Table S3 'CL' 14.83 L/hr; formula 3 |
+| `lq` (Q) | log(1.39) L/h | Table S3 'Q' 1.39 L/hr; formula 4 |
+| `e_wt_cl` | 0.86 | Table S3 'CLWT' 0.86; formula 3 `(WT/median(WT))^0.86` |
+| WT reference | 60 kg | not printed; see Assumptions |
+| `etalvc` | 0.21 | Table S3 'V' Omega |
+| `etalvp` | 0.08 | Table S3 'V2' Omega |
+| `etalcl` | 0.05 | Table S3 'CL' Omega |
+| `etalq` | fixed(0) | formula 4 carries eta Q; Table S3 Omega 'NA' |
+| `propSd` | 0.17 | Table S3 'PROP' |
+| `addSd` | 0.25195 mg/L | Table S3 'add' 251.95 (ng/mL, the units of Figures S1-S2) |
+| Two-compartment structure, IV input to central | n/a | Results, "Population PK (popPK) analysis"; formulas 1-4 |
+| Mixed (additive + proportional) residual error | n/a | Results, "Population PK (popPK) analysis"; Methods, "popPK analysis" |
+
+# Virtual cohort
+
+Subjects are simulated per study cohort with body weight drawn from a normal
+distribution with the Table 1 mean and SD of that cohort, redrawn when below
+the 45 kg inclusion floor. Infusion durations and the multiple-dose regimen
+follow Table S5: 60 min for 500-1500 mg and 90 min for the single 2000 mg
+dose; the multiple-dose cohort received 2000 mg over 60 min, then 1000 mg
+over 60 min every 12 h, the last dose at the start of day 11 (240 h).
+
+```{r cohort}
+set.seed(2023)
+
+draw_wt <- function(n, mean, sd, floor = 45) {
+  wt <- rnorm(n, mean, sd)
+  while (any(wt < floor)) {
+    bad <- wt < floor
+    wt[bad] <- rnorm(sum(bad), mean, sd)
+  }
+  wt
+}
+
+sad_cohorts <- tibble::tribble(
+  ~treatment, ~dose, ~dur, ~wt_mean, ~wt_sd,
+  "500 mg", 500, 1, 61.26, 7.27,
+  "1000 mg", 1000, 1, 65.11, 6.01,
+  "1500 mg", 1500, 1, 59.78, 9.58,
+  "2000 mg", 2000, 1.5, 63.44, 6.72
+)
+n_per_arm <- 100L
+
+sad_obs_times <- c(
+  0, 0.25, 0.5, 0.75, 1, 1.1667, 1.5, 1.6667, 2, 2.5, 3, 4, 6, 8, 10,
+  12, 16, 24, 36, 48, 60, 72
+)
+
+make_sad <- function(row, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  wt <- draw_wt(n_per_arm, row$wt_mean, row$wt_sd)
+  dose <- tibble(
+    id = ids, time = 0, amt = row$dose, dur = row$dur, evid = 1L,
+    cmt = "central", WT = wt
+  )
+  obs <- tidyr::expand_grid(id = ids, time = sad_obs_times) |>
+    mutate(amt = 0, dur = 0, evid = 0L, cmt = "central") |>
+    left_join(tibble(id = ids, WT = wt), by = "id")
+  bind_rows(dose, obs) |> mutate(treatment = row$treatment)
+}
+
+sad_events <- bind_rows(lapply(seq_len(nrow(sad_cohorts)), function(i) {
+  make_sad(sad_cohorts[i, ], id_offset = (i - 1L) * n_per_arm)
+})) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(sad_events[, c("id", "time", "evid")])))
+
+# Multiple-dose cohort: 2000 mg at 0 h, 1000 mg every 12 h from 12 h to 240 h.
+md_ids <- 1000L + seq_len(n_per_arm)
+md_wt <- draw_wt(n_per_arm, 58.11, 7.91)
+md_dose_times <- c(0, seq(12, 240, by = 12))
+md_doses <- tidyr::expand_grid(id = md_ids, time = md_dose_times) |>
+  mutate(
+    amt = ifelse(time == 0, 2000, 1000), dur = 1, evid = 1L,
+    cmt = "central"
+  )
+md_obs_times <- sort(unique(c(
+  seq(0, 12, by = 0.25), 240 + sad_obs_times[sad_obs_times <= 72]
+)))
+md_obs <- tidyr::expand_grid(id = md_ids, time = md_obs_times) |>
+  mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+md_events <- bind_rows(md_doses, md_obs) |>
+  left_join(tibble(id = md_ids, WT = md_wt), by = "id") |>
+  mutate(treatment = "2000/1000 mg") |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(md_events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Yang_2023_contezolid")
+
+# `dur` on the dose records sets the infusion length.
+sim_sad <- rxode2::rxSolve(mod, events = sad_events, keep = c("treatment", "WT")) |>
+  as.data.frame()
+sim_md <- rxode2::rxSolve(mod, events = md_events, keep = c("treatment", "WT")) |>
+  as.data.frame()
+```
+
+# Typical-value structure checks
+
+These checks use the typical-value model (`zeroRe()`) at the 60 kg reference
+weight, with tight integrator tolerances, and are deterministic.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+ini_tab <- rxode2::rxode(mod)$iniDf
+est <- setNames(ini_tab$est, ini_tab$name)
+cl_typ <- exp(est[["lcl"]])
+vc_typ <- exp(est[["lvc"]])
+vp_typ <- exp(est[["lvp"]])
+q_typ <- exp(est[["lq"]])
+
+# Terminal disposition half-life from the eigenvalues of the printed
+# micro-constants; it does not depend on which compartment is dosed.
+k10 <- cl_typ / vc_typ
+k12 <- q_typ / vc_typ
+k21 <- q_typ / vp_typ
+eig <- eigen(matrix(c(-(k10 + k12), k21, k12, -k21), 2, byrow = TRUE))$values
+t_half_terminal <- log(2) / min(-eig)
+
+typ_grid <- sort(unique(c(seq(0, 4, by = 0.01), seq(4, 96, by = 0.05))))
+typ_one <- function(dose, dur) {
+  ev <- rbind(
+    data.frame(id = 1L, time = 0, amt = dose, dur = dur, evid = 1L, cmt = "central", WT = 60),
+    data.frame(id = 1L, time = typ_grid, amt = 0, dur = 0, evid = 0L, cmt = "central", WT = 60)
+  )
+  s <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev, rtol = 1e-10, atol = 1e-12))
+  auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  i <- which.max(s$Cc)
+  window <- s$time >= 12 & s$time <= 36
+  slope <- coef(lm(log(s$Cc[window]) ~ s$time[window]))[[2]]
+  data.frame(
+    dose = dose, cmax = s$Cc[i], tmax = s$time[i],
+    auc = auc, auc_closed_form = dose / cl_typ, half_life = -log(2) / slope
+  )
+}
+
+typical <- bind_rows(lapply(seq_len(nrow(sad_cohorts)), function(i) {
+  typ_one(sad_cohorts$dose[i], sad_cohorts$dur[i])
+}))
+
+stopifnot(
+  # AUC(0, 96 h) of the solve equals Dose / CL to integrator precision; the
+  # remaining tail after 96 h is below 1e-9 of the total.
+  max(abs(typical$auc / typical$auc_closed_form - 1)) < 1e-4,
+  # The log-linear 12-36 h slope is the slow eigenvalue.
+  max(abs(typical$half_life / t_half_terminal - 1)) < 1e-3
+)
+
+typical |>
+  dplyr::select(dose, cmax, tmax, auc, half_life) |>
+  dplyr::rename(
+    "Dose (mg)" = dose,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (h*mg/L)" = auc,
+    "Terminal t1/2 (h)" = half_life
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value (60 kg) predictions of the packaged model.")
+```
+
+The terminal half-life of the printed parameters is
+`r round(t_half_terminal, 2)` h for every dose and every choice of dosing
+compartment.
+
+# Replicate published figures
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 (contezolid panel) of Yang 2023: plasma contezolid after
+# IV single ascending doses. Points are the published Table 3 mean Cmax at the
+# median Tmax.
+table3_points <- tibble::tribble(
+  ~treatment, ~tmax, ~cmax,
+  "500 mg", 2.75, 1.95,
+  "1000 mg", 2.25, 4.26,
+  "1500 mg", 2.00, 10.53,
+  "2000 mg", 2.50, 15.61
+)
+sim_sad |>
+  filter(time != 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, levels = sad_cohorts$treatment)) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_point(
+    data = table3_points |> mutate(treatment = factor(treatment, levels = sad_cohorts$treatment)),
+    aes(tmax, cmax), colour = "red", size = 2
+  ) +
+  geom_hline(yintercept = 0.01, linetype = "dotted") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)", y = "Contezolid (mg/L)",
+    caption = paste(
+      "Median and 90% interval of the packaged model; red: published mean Cmax",
+      "at median Tmax (Table 3); dotted: assay LLOQ 0.01 mg/L."
+    )
+  )
+```
+
+```{r figure-s3, fig.width = 7, fig.height = 4}
+# Replicates Figure S3 and Table S4 of Yang 2023: 2000 mg over 1 h, then
+# 1000 mg every 12 h for 14 days, in a cohort with median weight 60 kg
+# (range 40-120 kg) split into three weight bands.
+n_s3 <- 200L
+wt_s3 <- exp(rnorm(n_s3, log(60), 0.2))
+while (any(wt_s3 < 40 | wt_s3 > 120)) {
+  bad <- wt_s3 < 40 | wt_s3 > 120
+  wt_s3[bad] <- exp(rnorm(sum(bad), log(60), 0.2))
+}
+s3_ids <- 2000L + seq_len(n_s3)
+s3_doses <- tidyr::expand_grid(id = s3_ids, time = c(0, seq(12, 324, by = 12))) |>
+  mutate(amt = ifelse(time == 0, 2000, 1000), dur = 1, evid = 1L, cmt = "central")
+s3_obs <- tidyr::expand_grid(
+  id = s3_ids, time = c(seq(0, 24, by = 0.25), seq(312, 336, by = 0.25))
+) |>
+  mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+s3_events <- bind_rows(s3_doses, s3_obs) |>
+  left_join(tibble(id = s3_ids, WT = wt_s3), by = "id") |>
+  mutate(band = cut(WT, c(40, 60, 80, 120),
+    labels = c("40-59 kg", "60-79 kg", "80-120 kg"), include.lowest = TRUE, right = FALSE
+  )) |>
+  arrange(id, time, desc(evid))
+sim_s3 <- rxode2::rxSolve(mod, events = s3_events, keep = c("band", "WT")) |>
+  as.data.frame()
+
+sim_s3 |>
+  mutate(day = ifelse(time <= 24, "Day 1", "Day 14")) |>
+  group_by(day, band, time) |>
+  summarise(Cc = mean(Cc), .groups = "drop") |>
+  ggplot(aes(time, Cc, colour = band)) +
+  geom_line() +
+  facet_wrap(~day, scales = "free_x") +
+  labs(
+    x = "Time (h)", y = "Mean contezolid (mg/L)", colour = "Weight band",
+    caption = "Packaged-model counterpart of Figure S3 (A, B) of Yang 2023."
+  )
+```
+
+# PKNCA validation
+
+The assay LLOQ was 0.01 mg/L and samples below it were excluded (Methods), so
+simulated concentrations below 0.01 mg/L after time zero are dropped before
+NCA, as in the paper.
+
+```{r pknca-sad}
+lloq <- 0.01
+sad_conc <- sim_sad |>
+  mutate(Cc = ifelse(time != 0 & Cc < lloq, NA_real_, Cc)) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sad_conc <- bind_rows(
+  sad_conc,
+  sad_conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+sad_dose <- sad_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, dur, treatment)
+
+sad_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sad_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(sad_dose, amt ~ time | treatment + id,
+    route = "intravascular", duration = "dur"
+  ),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+published_sad <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "500 mg", 1.95, 2.75, 40.25, 16.74,
+  "1000 mg", 4.26, 2.25, 60.48, 15.23,
+  "1500 mg", 10.53, 2.00, 110.49, 13.33,
+  "2000 mg", 15.61, 2.50, 129.41, 14.09
+)
+cmp_sad <- nlmixr2lib::ncaComparisonTable(
+  simulated = sad_nca,
+  reference = published_sad,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "h*mg/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_sad,
+  caption = paste(
+    "Single IV doses: simulated median vs. published Table 3 (mean; Tmax median).",
+    "* differs from the published value by more than 20%."
+  )
+)
+```
+
+```{r pknca-md}
+md_conc <- sim_md |>
+  mutate(Cc = ifelse(time != 0 & Cc < lloq, NA_real_, Cc)) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+md_conc <- bind_rows(
+  md_conc,
+  md_conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+md_dose <- md_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, dur, treatment)
+
+md_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(md_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(md_dose, amt ~ time | treatment + id,
+    route = "intravascular", duration = "dur"
+  ),
+  intervals = data.frame(
+    start = 240, end = 252, cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE
+  )
+))
+
+published_md <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~cmin, ~auclast,
+  "2000/1000 mg", 12.62, 2.00, 1.20, 70.92
+)
+cmp_md <- nlmixr2lib::ncaComparisonTable(
+  simulated = md_nca,
+  reference = published_md,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", cmin = "mg/L", auclast = "h*mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_md,
+  caption = paste(
+    "Day 11 dosing interval (240-252 h) of the multiple-dose cohort vs.",
+    "published Table 3 (Cmax,ss, Tmax,ss, Cmin,ss, AUCtau,ss).",
+    "* differs from the published value by more than 20%."
+  )
+)
+```
+
+```{r table-s4}
+s3_conc <- sim_s3 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, band)
+s3_dose <- s3_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, dur, band)
+s3_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(s3_conc, Cc ~ time | band + id),
+  PKNCA::PKNCAdose(s3_dose, amt ~ time | band + id,
+    route = "intravascular", duration = "dur"
+  ),
+  intervals = data.frame(start = c(0, 312), end = c(24, 336), auclast = TRUE)
+))
+s3_auc <- as.data.frame(s3_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  mutate(day = ifelse(start == 0, "Day 1", "Day 14")) |>
+  group_by(day, band) |>
+  summarise(sim_mean = mean(PPORRES), sim_cv = 100 * sd(PPORRES) / mean(PPORRES), .groups = "drop")
+
+published_s4 <- tibble::tribble(
+  ~day, ~band, ~pub_mean, ~pub_cv,
+  "Day 1", "40-59 kg", 229.17, 31.76,
+  "Day 1", "60-79 kg", 215.68, 34.15,
+  "Day 1", "80-120 kg", 213.25, 50.48,
+  "Day 14", "40-59 kg", 195.85, 37.57,
+  "Day 14", "60-79 kg", 180.87, 56.90,
+  "Day 14", "80-120 kg", 165.49, 57.79
+)
+s4_cmp <- published_s4 |>
+  left_join(s3_auc |> mutate(band = as.character(band)), by = c("day", "band")) |>
+  mutate(pct_diff = 100 * (sim_mean / pub_mean - 1))
+
+s4_cmp |>
+  dplyr::rename(
+    "Day" = day, "Weight band" = band,
+    "Published mean AUC0-24 (h*mg/L)" = pub_mean, "Published CV%" = pub_cv,
+    "Simulated mean AUC0-24 (h*mg/L)" = sim_mean, "Simulated CV%" = sim_cv,
+    "% diff (mean)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Table S4 of Yang 2023.")
+
+# High / low weight-band ratio of mean AUC0-24 (Table S4 'AUC0-24 Ratio').
+s4_ratio <- s4_cmp |>
+  group_by(day) |>
+  summarise(
+    published = pub_mean[band == "80-120 kg"] / pub_mean[band == "40-59 kg"],
+    simulated = sim_mean[band == "80-120 kg"] / sim_mean[band == "40-59 kg"],
+    .groups = "drop"
+  )
+knitr::kable(s4_ratio, digits = 2, caption = "AUC0-24 ratio, 80-120 kg band / 40-59 kg band.")
+```
+
+## What the comparison shows
+
+Contezolid **exposure (AUC)** from the packaged model agrees with the
+observed data: the median single-dose AUC0-inf is within about 20% of every
+Table 3 mean and the day-11 AUCtau matches the published AUCtau,ss. This
+follows from clearance alone (AUC = Dose / CL), and clearance is the
+best-determined parameter of the fit (RSE 0.48%).
+
+The authors' own weight simulation (Table S4) is reproduced less well. The
+weight effect on clearance (exponent 0.86) makes the heavy band's mean AUC0-24
+about two-thirds of the light band's (simulated ratio
+`r round(s4_ratio$simulated[s4_ratio$day == "Day 1"], 2)` on day 1), whereas
+Table S4 reports ratios of 0.93 (day 1) and 0.85 (day 14), so the published
+simulation shows a flatter weight dependence than the printed exponent
+implies. The light band agrees on day 1 and the heavier bands fall below the
+published means.
+
+The **shape** of the profile does not agree. The printed V, V2, Q and CL give
+a terminal half-life of `r round(t_half_terminal, 2)` h, so the model peaks at
+the end of the infusion at concentrations 5 to 14 times the published mean
+Cmax, and falls below the assay LLOQ within about a day, whereas the observed
+contezolid peaks 1-1.5 h after the end of the infusion and declines with a
+13-17 h half-life (Table 3). The day-11 trough and the day-14 AUC0-24 of
+Table S4 are under-predicted for the same reason. The paper's own model
+diagnostics show the same conflict with the printed table: the population
+predictions on the goodness-of-fit plot (Figure S1A, PRED in ng/mL) reach
+about 2 x 10^4 ng/mL (20 mg/L), the visual predictive check (Figure S2)
+shows a predicted median falling with a half-life of roughly 12 h between 24
+and 60 h, and the Figure S3 simulation peaks near 26 mg/L after 2000 mg. No
+routing of a dose through the printed two-compartment parameters can produce
+a terminal half-life above `r round(t_half_terminal, 2)` h, because the
+eigenvalues of the system do not depend on the dosed compartment. The
+parameter table therefore does not describe the model that generated the
+figures, and the source does not contain enough information to recover that
+model. The model is packaged as printed; it is suitable for contezolid AUC
+(and hence AUC/MIC) after IV contezolid acefosamil, not for Cmax, Tmax,
+troughs or time above MIC.
+
+```{r assertions}
+sad_med <- as.data.frame(sad_nca$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  group_by(treatment) |>
+  summarise(auc = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  left_join(published_sad, by = "treatment") |>
+  mutate(pct = 100 * (auc / aucinf.obs - 1))
+md_auc <- as.data.frame(md_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  pull(PPORRES)
+
+stopifnot(
+  # Exposure: a mis-transcribed CL, weight exponent or dose unit moves every
+  # cohort median by tens of percent. Measured -18% to -1% (single doses)
+  # and -2% (day 11).
+  all(abs(sad_med$pct) < 30),
+  abs(median(md_auc) / 70.92 - 1) < 0.25,
+  # The documented gap: the printed parameters put the typical peak at least
+  # 4-fold above every published mean Cmax and give a terminal half-life far
+  # below the observed 13-17 h. If either fails, the packaged parameters have
+  # changed and the narrative above must be revised.
+  all(typical$cmax / table3_points$cmax > 4),
+  t_half_terminal < 0.3 * min(published_sad$half.life)
+)
+```
+
+# Assumptions and deviations
+
+- **Printed parameters do not reproduce the paper's figures.** See "What the
+  comparison shows". The model is encoded exactly as printed in Table S3 and
+  formulas 1-4, with the dose entering the central compartment as the text
+  describes ("a simplified two-compartment model for IV administration",
+  "Q ... between central compartment and peripheral compartment"). No
+  parameter was adjusted to match the observed or simulated profiles.
+- **Dose basis.** The model input is the contezolid acefosamil dose in mg,
+  entered into the contezolid central compartment with no molecular-weight
+  or conversion factor, as in the paper's final model; volumes and
+  clearances are therefore apparent values on the prodrug-dose scale. With
+  this basis Dose / CL reproduces the observed contezolid AUC0-inf.
+- **Weight reference.** Formula 3 normalises weight by the dataset median,
+  which is not printed. 60 kg is used: the pooled mean of the 36 dosed IV
+  subjects in Table 1 is 61.3 kg and the authors' own sensitivity simulation
+  used a 60 kg median. The difference changes typical clearance by under 2%.
+- **Variability on Q.** Formula 4 writes Q = 1.39 x Exp(eta Q), but Table S3
+  gives no Omega for Q ('NA'). The eta is kept with variance fixed at zero.
+- **Omega scale.** Table S3's 'Omega' column (0.21, 0.08, 0.05) is read as
+  the Phoenix Omega variances of the exponential random effects; the 'CV%'
+  column next to the estimates is the estimation precision (RSE), not the
+  between-subject CV.
+- **Residual error units and form.** Table S3 'add' = 251.95 is read in
+  ng/mL, the concentration units of the goodness-of-fit and VPC axes
+  (Figures S1 and S2), and converted to 0.25195 mg/L. The mixed error is
+  encoded as nlmixr2's `add() + prop()` (variances summed), the Phoenix
+  additive + multiplicative form.
+- **Covariates screened but not retained** (age, sex, BMI, height, and the
+  laboratory values listed in Methods) are recorded in
+  `covariatesDataExcluded`.
+- **Virtual cohort.** Weights are drawn per cohort from Table 1 means and
+  SDs (redrawn below the 45 kg inclusion floor). For the Table S4
+  replication, a log-normal weight distribution with median 60 kg, truncated
+  to 40-120 kg by redrawing, stands in for the unpublished virtual
+  population; residual error is not added to the simulated profiles, and the
+  published Table S4 CVs (32-58%) are higher than the model's
+  between-subject variability can produce.
+- **Errata.** The erratum to this article (Antimicrob Agents Chemother
+  2024;68(10):e00506-24, doi:10.1128/aac.00506-24) corrects only a grant
+  number in the Acknowledgments and Funding table; no model value changes
+  (checked 2026-12-09).
