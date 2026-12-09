@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Gross 2023 cell-cycle linear-chain-trick models for lapatinib, doxorubicin, gemcitabine, paclitaxel, palbociclib, dactolisib and trametinib ([doi:10.1038/s41467-023-39122-z](https://doi.org/10.1038/s41467-023-39122-z)) -- in vitro AU565, HCC1143, 21MT1 and MDA-MB-157 breast cancer cell lines.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -8658,6 +8658,83 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Yu_2025_doxorubicin_trastuzumab_ac16.R`, `Yu_2025_doxorubicin_trastuzumab_bnp_ac16.R`.
 - **Notes:** Specific scope because the value is bound to trastuzumab and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`). The paper reports the levels in uM (25 uM, 12.5 uM, 13.3 / 23 / 28.4 uM); multiply by 1000 for this column.
 
+### CONC_LAPATINIB_NM (**canonical for static in-vitro lapatinib concentration in the medium of a cancer cell-line culture**)
+- **Description:** Static (time-invariant) lapatinib (EGFR/HER2 tyrosine kinase inhibitor) concentration applied to the culture medium of an in-vitro cancer cell-line drug-response assay, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a Hill fraction `C^k / (EC50^k + C^k)` that moves every cell-cycle progression and death rate from its untreated to its saturating value; 0 for a well without lapatinib. Founding values: AU565 grid 0, 5, 10, 25, 50, 100, 250, 500 nM; fitted EC50 34.6 nM.
+- **Source aliases:**
+  - `Lapatinib` -- the drug label of the deposited Gross 2023 code (meyer-lab/DrugResponseModel.jl); the paper writes `C` in Methods Eq 6.
+- **Example models:** `Gross_2023_cellcycle_au565.R`.
+- **Notes:** Specific scope because the value is bound to lapatinib and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`). In the founding models several of these columns can be non-zero at once: the drugs then combine by Bliss independence on the progression rates and additively on the death rates.
+
+### CONC_DOXORUBICIN_NM (**canonical for static in-vitro doxorubicin concentration in the medium of a cancer cell-line culture**)
+- **Description:** Static (time-invariant) doxorubicin (anthracycline topoisomerase II inhibitor) concentration applied to the culture medium of an in-vitro cancer cell-line drug-response assay, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a Hill fraction `C^k / (EC50^k + C^k)` that moves every cell-cycle progression and death rate from its untreated to its saturating value; 0 for a well without doxorubicin. Founding values: AU565 grid 0, 1, 10, 20, 50, 125, 250, 500 nM.
+- **Source aliases:**
+  - `Doxorubicin` -- the drug label of the deposited Gross 2023 code (meyer-lab/DrugResponseModel.jl); the paper writes `C` in Methods Eq 6.
+- **Example models:** `Gross_2023_cellcycle_au565.R`, `Gross_2023_cellcycle_hcc1143.R`, `Gross_2023_cellcycle_21mt1.R`, `Gross_2023_cellcycle_mdamb157.R`.
+- **Notes:** Specific scope because the value is bound to doxorubicin and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`). In the founding models several of these columns can be non-zero at once: the drugs then combine by Bliss independence on the progression rates and additively on the death rates.
+
+### CONC_GEMCITABINE_NM (**canonical for static in-vitro gemcitabine concentration in the medium of a cancer cell-line culture**)
+- **Description:** Static (time-invariant) gemcitabine (nucleoside-analogue antimetabolite) concentration applied to the culture medium of an in-vitro cancer cell-line drug-response assay, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a Hill fraction `C^k / (EC50^k + C^k)` that moves every cell-cycle progression and death rate from its untreated to its saturating value; 0 for a well without gemcitabine. Founding values: AU565 grid 0, 0.25, 1, 2.5, 5, 10, 30, 100 nM.
+- **Source aliases:**
+  - `Gemcitabine` -- the drug label of the deposited Gross 2023 code (meyer-lab/DrugResponseModel.jl); the paper writes `C` in Methods Eq 6.
+- **Example models:** `Gross_2023_cellcycle_au565.R`, `Gross_2023_cellcycle_hcc1143.R`, `Gross_2023_cellcycle_21mt1.R`, `Gross_2023_cellcycle_mdamb157.R`.
+- **Notes:** Specific scope because the value is bound to gemcitabine and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`). In the founding models several of these columns can be non-zero at once: the drugs then combine by Bliss independence on the progression rates and additively on the death rates.
+
+### CONC_PACLITAXEL_NM (**canonical for static in-vitro paclitaxel concentration in the medium of a cancer cell-line culture**)
+- **Description:** Static (time-invariant) paclitaxel (taxane microtubule stabiliser) concentration applied to the culture medium of an in-vitro cancer cell-line drug-response assay, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a Hill fraction `C^k / (EC50^k + C^k)` that moves every cell-cycle progression and death rate from its untreated to its saturating value; 0 for a well without paclitaxel. Founding values: AU565 grid 0, 0.1, 1, 2, 3, 5, 7.5, 15 nM.
+- **Source aliases:**
+  - `Paclitaxel`, `taxol` -- the drug label of the deposited Gross 2023 code (meyer-lab/DrugResponseModel.jl); the paper writes `C` in Methods Eq 6.
+- **Example models:** `Gross_2023_cellcycle_au565.R`, `Gross_2023_cellcycle_hcc1143.R`, `Gross_2023_cellcycle_21mt1.R`, `Gross_2023_cellcycle_mdamb157.R`.
+- **Notes:** Specific scope because the value is bound to paclitaxel and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`). In the founding models several of these columns can be non-zero at once: the drugs then combine by Bliss independence on the progression rates and additively on the death rates.
+
+### CONC_PALBOCICLIB_NM (**canonical for static in-vitro palbociclib concentration in the medium of a cancer cell-line culture**)
+- **Description:** Static (time-invariant) palbociclib (CDK4/6 inhibitor) concentration applied to the culture medium of an in-vitro cancer cell-line drug-response assay, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a Hill fraction `C^k / (EC50^k + C^k)` that moves every cell-cycle progression and death rate from its untreated to its saturating value; 0 for a well without palbociclib. Founding values: AU565 grid 0, 5, 10, 25, 50, 100, 250, 500 nM.
+- **Source aliases:**
+  - `Palbociclib`, `palbo` -- the drug label of the deposited Gross 2023 code (meyer-lab/DrugResponseModel.jl); the paper writes `C` in Methods Eq 6.
+- **Example models:** `Gross_2023_cellcycle_au565.R`, `Gross_2023_cellcycle_hcc1143.R`, `Gross_2023_cellcycle_21mt1.R`, `Gross_2023_cellcycle_mdamb157.R`.
+- **Notes:** Specific scope because the value is bound to palbociclib and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`). In the founding models several of these columns can be non-zero at once: the drugs then combine by Bliss independence on the progression rates and additively on the death rates.
+
+### CONC_DACTOLISIB_NM (**canonical for static in-vitro dactolisib concentration in the medium of a cancer cell-line culture**)
+- **Description:** Static (time-invariant) dactolisib (dual PI3K/mTOR inhibitor) concentration applied to the culture medium of an in-vitro cancer cell-line drug-response assay, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a Hill fraction `C^k / (EC50^k + C^k)` that moves every cell-cycle progression and death rate from its untreated to its saturating value; 0 for a well without dactolisib. Founding values: fitted EC50 10.9-34.9 nM across the three cell lines.
+- **Source aliases:**
+  - `BEZ235`, `NVP-BEZ235`, `bez` (development code; dactolisib is the INN) -- the drug label of the deposited Gross 2023 code (meyer-lab/DrugResponseModel.jl); the paper writes `C` in Methods Eq 6.
+- **Example models:** `Gross_2023_cellcycle_hcc1143.R`, `Gross_2023_cellcycle_21mt1.R`, `Gross_2023_cellcycle_mdamb157.R`.
+- **Notes:** Specific scope because the value is bound to dactolisib and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`). In the founding models several of these columns can be non-zero at once: the drugs then combine by Bliss independence on the progression rates and additively on the death rates.
+
+### CONC_TRAMETINIB_NM (**canonical for static in-vitro trametinib concentration in the medium of a cancer cell-line culture**)
+- **Description:** Static (time-invariant) trametinib (MEK1/2 inhibitor) concentration applied to the culture medium of an in-vitro cancer cell-line drug-response assay, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a Hill fraction `C^k / (EC50^k + C^k)` that moves every cell-cycle progression and death rate from its untreated to its saturating value; 0 for a well without trametinib. Founding values: fitted EC50 3.7-658 nM across the three cell lines.
+- **Source aliases:**
+  - `Trametinib` -- the drug label of the deposited Gross 2023 code (meyer-lab/DrugResponseModel.jl); the paper writes `C` in Methods Eq 6.
+- **Example models:** `Gross_2023_cellcycle_hcc1143.R`, `Gross_2023_cellcycle_21mt1.R`, `Gross_2023_cellcycle_mdamb157.R`.
+- **Notes:** Specific scope because the value is bound to trametinib and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`). In the founding models several of these columns can be non-zero at once: the drugs then combine by Bliss independence on the progression rates and additively on the death rates.
+
 ### CONC_ROMIDEPSIN_NGML (**canonical for static in-vitro romidepsin concentration applied to a cell culture**)
 - **Description:** Romidepsin concentration applied to the medium of an in-vitro cell culture and held constant over the incubation, supplied as an exogenous covariate that drives a static concentration-response curve. Applied experimental concentration in the in-vitro matrix; distinct from the `CP_<drug>` plasma PD-driver family.
 - **Units:** ng/mL
