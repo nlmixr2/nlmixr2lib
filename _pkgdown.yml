@@ -10008,6 +10008,10 @@ navbar:
         href: articles/Leeds_2013_tecovirimat.html
       - text: "Tecovirimat human (Leeds 2013)"
         href: articles/Leeds_2013_tecovirimat.html
+      - text: "Tecovirimat mpox cyno (Nguyen 2023)"
+        href: articles/Nguyen_2023_tecovirimat_mpox.html
+      - text: "Tecovirimat mpox human (Nguyen 2023)"
+        href: articles/Nguyen_2023_tecovirimat_mpox.html
       - text: "Tedatioxetine (Frederiksen 2021)"
         href: articles/Frederiksen_2021_tedatioxetine.html
       - text: "Tedizolid (Li 2021)"
@@ -13753,6 +13757,7 @@ articles:
   - articles/Nguyen_2021_ceftazidime_imipenem
   - articles/Nguyen_2022_cemiplimab
   - articles/Nguyen_2022_gepotidacin
+  - articles/Nguyen_2023_tecovirimat_mpox
   - articles/Nguyen_2025_valbenazine_huntington_chorea
   - articles/Nguyen_2026_dupilumab
   - articles/Nguyen_2026_levofloxacin
