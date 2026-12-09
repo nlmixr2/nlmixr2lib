@@ -2740,6 +2740,8 @@ navbar:
         href: articles/Lu_2024_desflurane.html
       - text: "Desipramine pbpk (Samant 2017)"
         href: articles/Samant_2017_desipramine_pbpk.html
+      - text: "Desmethylpimobendan dog (McManamey 2023)"
+        href: articles/McManamey_2023_pimobendan_dog.html
       - text: "Desmethylsertraline dQTcF (Abbas 2020)"
         href: articles/Abbas_2020_sertraline_QTc.html
       - text: "Desmopressin (Agerso 2004)"
@@ -7954,6 +7956,8 @@ navbar:
         href: articles/Lu_2017_pictilisib.html
       - text: "Piflufolastat pbpk (vanderGaag 2026)"
         href: articles/vanderGaag_2026_piflufolastat_pbpk.html
+      - text: "Pimobendan dog (McManamey 2023)"
+        href: articles/McManamey_2023_pimobendan_dog.html
       - text: "Pinatuzumab polatuzumab (Lu 2016)"
         href: articles/Lu_2016_pinatuzumab_polatuzumab.html
       - text: "Pioglitazone alt mbma (Tran 2026)"
@@ -13559,6 +13563,7 @@ articles:
   - articles/McLachlan_1996_fluconazole
   - articles/McLaughlin_2024_tld_1
   - articles/McLaughlin_2026_axicabtagene_brexucabtagene
+  - articles/McManamey_2023_pimobendan_dog
   - articles/McNally_2011_mxylene
   - articles/Mead_2023_colistin_chicken
   - articles/MedellinGaribay_2015_gentamicin
