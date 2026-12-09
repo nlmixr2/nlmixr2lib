@@ -1,0 +1,383 @@
+---
+title: "Vancomycin (Roshan N.S. 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Roshan N.S. 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("RoshanNS_2024_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("RoshanNS_2024_vancomycin"))$description`
+* Article: [Iran J Pharm Res 2024;23(1):e145933](https://doi.org/10.5812/ijpr-145933)
+
+# Population
+
+The model comes from a double-blind randomized trial in the paediatric
+intensive care unit of Mofid Children's Hospital, Tehran (August 2022 to
+March 2023). Sixty-eight critically ill children aged 2 months to 15 years,
+weighing less than 67 kg and with a Schwartz GFR of at least
+50 mL/min/1.73 m^2, received vancomycin 60 mg/kg/day for proven or suspected
+MRSA infection: 33 by continuous infusion (15 mg/kg loading dose over 1 h,
+then 60 mg/kg/day by continuous infusion) and 35 by intermittent infusion
+(15 mg/kg every 6 h, each over 1 h). Mean age was 38.96 +/- 43.85 months,
+mean weight 13.19 +/- 10.50 kg, and 36.8% were female (Table 1); mean GFR
+was 96.02 +/- 39.52 mL/min/1.73 m^2 (Table 2). Two samples were drawn per
+patient on day 3: a trough 30 min before an infusion and a second sample
+1.5 h after the infusion start (Methods 3.6), 136 concentrations in all.
+The same information is available programmatically via
+`readModelDb("RoshanNS_2024_vancomycin")$population`.
+
+# Source trace
+
+Every value in `ini()` carries an in-file comment pointing to its source.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (V per kg) | log(0.88 L/kg) | Table 3, 'V-pop' 0.88 (RSE 10.8%) |
+| `lcl` (CL per kg, continuous infusion) | log(0.11 L/h/kg) | Table 3, 'Cl-pop' 0.11 (RSE 7.04%) |
+| `e_intinf_cl` | 0.48 | Table 3, 'Beta-Cl-route-IIV' 0.48 (RSE 20.4%) |
+| `etalvc` | 0.33^2 = 0.1089 | Table 3, 'Omega-V' 0.33 (CV 33.96%) |
+| `etalcl` | 0.33^2 = 0.1089 | Table 3, 'Omega-Cl' 0.33 (CV 34.31%) |
+| `propSd` | 0.28 | Table 3, error model parameter 'B' 0.28 (RSE 11.5%) |
+| One-compartment IV infusion | n/a | Results 4.5; Appendix 3 (BICc 900.49 vs 962.55 for two compartments) |
+| log(V) = log(V-pop) + eta-V | n/a | Table 3 footnote a |
+| log(Cl) = log(Cl-pop) + beta x [route = IIV] + eta-Cl | n/a | Table 3 footnote a |
+| CL and V scaled linearly by WT | n/a | Table 3 units (L/kg, L/h/kg); Methods 3.10 dose 'per kilogram' |
+| AUC24 = Dose24 / Cl | n/a | Methods 3.10 |
+
+# Virtual cohort
+
+Observed data are not available. Each arm of the virtual trial has 150
+children. Body weight is drawn log-normally to match the Table 1 mean and
+SD (13.2 +/- 10.5 kg) and truncated to 3-60 kg; because both CL and V are
+per kilogram, weight sets the dose in mg but not the concentration. Doses
+follow Methods 3.5 for 72 h.
+
+```{r cohort}
+set.seed(20240428)
+rxode2::rxSetSeed(20240428)
+
+n_arm <- 150L
+wt_mean <- 13.19
+wt_sd <- 10.50
+wt_sdlog <- sqrt(log(1 + (wt_sd / wt_mean)^2))
+wt_meanlog <- log(wt_mean) - wt_sdlog^2 / 2
+
+draw_wt <- function(n) {
+  pmin(pmax(rlnorm(n, wt_meanlog, wt_sdlog), 3), 60)
+}
+
+obs_times <- sort(unique(c(seq(0, 72, by = 0.25))))
+
+make_arm <- function(arm, continf, id_offset) {
+  ids <- id_offset + seq_len(n_arm)
+  wt <- draw_wt(n_arm)
+  subj <- data.frame(id = ids, WT = wt, REGIMEN_CONTINF = continf, arm = arm)
+  if (continf == 1L) {
+    # 15 mg/kg loading dose over 1 h, then 60 mg/kg/day continuous infusion
+    # (2.5 mg/kg/h) from 1 h to 72 h.
+    doses <- bind_rows(
+      subj |> mutate(time = 0, amt = 15 * WT, rate = 15 * WT),
+      subj |> mutate(time = 1, amt = 2.5 * WT * 71, rate = 2.5 * WT)
+    )
+  } else {
+    # 15 mg/kg every 6 h, each over 1 h; 12 doses cover 0-72 h.
+    doses <- merge(subj, data.frame(time = seq(0, by = 6, length.out = 12))) |>
+      mutate(amt = 15 * WT, rate = 15 * WT)
+  }
+  doses <- doses |> mutate(evid = 1L, cmt = "central")
+  obs <- merge(subj, data.frame(time = obs_times)) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_arm("Continuous infusion", 1L, 0L),
+  make_arm("Intermittent infusion", 0L, 1000L)
+)
+
+stopifnot(
+  length(unique(events$id)) == 2L * n_arm,
+  !anyNA(events$WT)
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("RoshanNS_2024_vancomycin")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("arm", "WT", "REGIMEN_CONTINF")
+) |>
+  as.data.frame()
+
+sim_typical <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events |> filter(id %in% c(1L, 1001L)),
+  keep = c("arm")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$ipredSim))
+```
+
+# Replicate published figures
+
+## Appendix 7: concentration-time profiles by infusion method
+
+Appendix 7 of the supplement shows the prediction-corrected VPC for each
+arm over the first 72 h. Its median curve rises to a plateau of about
+23-24 mg/L under continuous infusion, and under intermittent infusion
+oscillates between peaks of about 21-22 mg/L and troughs of about 9-10 mg/L
+at steady state. The figure below shows the simulated 5th, 50th and 95th
+percentiles of the individual predictions (ribbon and dashed line) and the
+typical-value profile (solid line).
+
+```{r appendix-7, fig.width = 7, fig.height = 6}
+vpc <- sim |>
+  group_by(arm, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue", linetype = "dashed") +
+  geom_line(data = sim_typical, aes(time, Cc), colour = "black") +
+  facet_wrap(~arm, ncol = 1) +
+  labs(
+    x = "Time since first dose (h)",
+    y = "Vancomycin concentration (mg/L)",
+    caption = "Replicates Appendix 7 of Roshan N.S. 2024 (5th-95th percentile band, median dashed, typical value solid)."
+  )
+```
+
+The typical-value continuous-infusion plateau is the per-kg infusion rate
+divided by the per-kg clearance, 2.5 / 0.11 = 22.7 mg/L, which matches the
+plateau of the Appendix 7 median.
+
+```{r typical-plateau}
+css_typ <- sim_typical |>
+  filter(arm == "Continuous infusion", time == 72) |>
+  pull(Cc)
+stopifnot(length(css_typ) == 1L, abs(css_typ / (2.5 / 0.11) - 1) < 0.01)
+css_typ
+```
+
+# PKNCA validation
+
+The paper reports the steady-state AUC24 as the AUC over 48-72 h, computed
+as Dose24 / CL from each patient's estimated clearance (Methods 3.10;
+Results 4.5): 587.7 +/- 184.4 mg.h/L for continuous and 361.9 +/- 113.2
+mg.h/L for intermittent infusion. Below, the AUC over 48-72 h is computed
+from the simulated profiles by PKNCA, grouped by arm.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | arm + id,
+                             concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id, doseu = "mg")
+
+intervals <- data.frame(
+  start = 48, end = 72,
+  auclast = TRUE, cmax = TRUE, cmin = TRUE, cav = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(summary(nca_res), caption = "Simulated NCA over 48-72 h by arm.")
+```
+
+Because the model is linear and CL is per kilogram, the AUC over 48-72 h
+should equal the daily dose per kg divided by the individual per-kg
+clearance, 60 / (CL / WT), the formula the paper used. The two sides use
+the same drawn parameters, so they should agree closely; the remaining gap
+is the small amount of approach to steady state still left at 48 h.
+
+```{r auc-identity}
+# Concentrations do not depend on weight, so the AUC from 60 mg/kg/day is
+# compared with 60 divided by the per-kg clearance.
+cl_ind <- sim |>
+  filter(time == 72) |>
+  transmute(id = as.character(id), arm, auc_formula = 60 / (cl / WT))
+
+auc_nca <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  transmute(id = as.character(id), arm, auclast = PPORRES) |>
+  inner_join(cl_ind, by = c("id", "arm")) |>
+  mutate(pct_diff = 100 * (auclast - auc_formula) / auc_formula)
+
+stopifnot(
+  nrow(auc_nca) == 2L * n_arm,
+  abs(median(auc_nca$pct_diff)) < 2,
+  quantile(abs(auc_nca$pct_diff), 0.9) < 5
+)
+summary(auc_nca$pct_diff)
+```
+
+## Comparison against published AUC24
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~arm, ~auclast,
+  "Continuous infusion", 587.7,
+  "Intermittent infusion", 361.9
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median AUC over 48-72 h versus the published mean AUC24 (Results 4.5).")
+```
+
+The comparison table pools the simulated values by their median, whereas
+the paper reports means. The means and the share of patients reaching the
+AUC24 target of 400 mg.h/L are compared directly below.
+
+```{r auc-summary}
+auc_summary <- auc_nca |>
+  group_by(arm) |>
+  summarise(
+    sim_mean = mean(auclast),
+    sim_sd = sd(auclast),
+    sim_pct_ge_400 = 100 * mean(auclast >= 400),
+    .groups = "drop"
+  ) |>
+  left_join(
+    tibble::tribble(
+      ~arm, ~pub_mean, ~pub_sd, ~pub_pct_ge_400,
+      "Continuous infusion", 587.7, 184.4, 87,
+      "Intermittent infusion", 361.9, 113.2, 23
+    ),
+    by = "arm"
+  )
+
+stopifnot(
+  nrow(auc_summary) == 2L,
+  all(abs(auc_summary$sim_mean / auc_summary$pub_mean - 1) < 0.15)
+)
+
+auc_summary |>
+  mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Simulated mean AUC24 (mg.h/L)" = sim_mean,
+    "Simulated SD" = sim_sd,
+    "Simulated % >= 400" = sim_pct_ge_400,
+    "Published mean AUC24 (mg.h/L)" = pub_mean,
+    "Published SD" = pub_sd,
+    "Published % >= 400" = pub_pct_ge_400
+  ) |>
+  knitr::kable(caption = "AUC24 over 48-72 h: simulation versus Results 4.5.")
+```
+
+## Day-3 trough concentrations
+
+Table 2 reports the observed day-3 trough as 19.51 +/- 9.74 under
+continuous and 10.03 +/- 6.30 under intermittent infusion. The simulated
+concentrations with residual error (`ipredSim` is the individual
+prediction; `sim` adds the proportional error) 30 min before the 66 h dose
+are shown for comparison.
+
+```{r troughs}
+troughs <- sim |>
+  filter(time == 65.5) |>
+  group_by(arm) |>
+  summarise(
+    sim_mean = mean(sim),
+    sim_sd = sd(sim),
+    .groups = "drop"
+  ) |>
+  left_join(
+    tibble::tribble(
+      ~arm, ~pub_mean, ~pub_sd,
+      "Continuous infusion", 19.51, 9.74,
+      "Intermittent infusion", 10.03, 6.30
+    ),
+    by = "arm"
+  )
+stopifnot(nrow(troughs) == 2L)
+
+troughs |>
+  mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Simulated mean (mg/L)" = sim_mean,
+    "Simulated SD" = sim_sd,
+    "Observed mean (mg/L)" = pub_mean,
+    "Observed SD" = pub_sd
+  ) |>
+  knitr::kable(caption = "Day-3 trough, simulated with residual error versus Table 2 observed.")
+```
+
+The intermittent-infusion trough agrees with Table 2. Under continuous
+infusion the simulated level sits above the observed mean, by about the
+margin between the model's typical plateau (22.7 mg/L, the same level as
+the Appendix 7 median) and the observed 19.51 mg/L. The published model
+therefore predicts this level slightly high for the trial's own patients;
+the packaged parameters are as published and were not adjusted.
+
+# Assumptions and deviations
+
+- **Per-kilogram parameters.** Table 3 gives V in L/kg and CL in L/h/kg and
+  Methods 3.10 defines the dose per kilogram. The packaged model multiplies
+  both by body weight (`WT`, exponent 1) so that doses can be given in mg.
+  This is a normalisation, not a weight covariate: SAMBA screened weight on
+  top of it and did not retain it.
+- **Covariate coding.** The paper's covariate is an indicator of intermittent
+  infusion, `[route = IIV]`, so the typical Cl-pop of 0.11 L/h/kg is that of
+  continuous infusion. The packaged model uses the canonical column
+  `REGIMEN_CONTINF` (1 = continuous infusion) and applies the paper's effect
+  to `1 - REGIMEN_CONTINF`; typical clearance under intermittent infusion is
+  0.11 x exp(0.48) = 0.178 L/h/kg. The direction matches Figure 2 (median
+  log(Cl) about -2.23 under continuous and -1.68 under intermittent
+  infusion) and the higher AUC24 under continuous infusion.
+- **Abbreviation clash.** In this paper 'IIV' means intermittent infusion of
+  vancomycin, not inter-individual variability.
+- **Random effects.** Table 3 gives the SD of the log-scale random effects
+  (0.33 for both V and CL, with CVs of 33.96% and 34.31%); the variances are
+  0.33^2. No correlation between them is reported, so none is included.
+- **Residual error.** Table 3 lists a single error parameter 'B' = 0.28,
+  Monolix's proportional error model, encoded as `prop(propSd)`.
+- **Trough units.** Table 2 labels the trough concentrations 'mg/dL'. Values
+  of 10-20 for vancomycin troughs, and the AUC24 values in mg.h/L that go
+  with them, show the unit is mg/L.
+- **Two AUC24 summaries.** Table 2 reports AUC24 from 'traditional formulas'
+  on the two observed levels (608.52 +/- 248.74 and 347.26 +/- 125.31
+  mg.h/L); Results 4.5 reports the model-based AUC24 (587.7 +/- 184.4 and
+  361.9 +/- 113.2 mg.h/L). The comparison above uses the model-based values.
+  The two target-attainment figures for continuous infusion, 82% in the
+  abstract and 87% in Results 4.5, are not reconciled in the paper.
+- **Virtual cohort.** Weight is drawn log-normally from the Table 1 mean and
+  SD; age, GFR and sex do not enter the model and are not simulated. The
+  continuous infusion in the simulation starts at the end of the loading dose
+  (1 h) and runs to 72 h.
