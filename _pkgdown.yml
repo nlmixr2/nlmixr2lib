@@ -3228,6 +3228,10 @@ navbar:
         href: articles/Budiansah_2025_dotatate_pbpk.html
       - text: "Dotinurad (Motoki 2019)"
         href: articles/Motoki_2019_dotinurad.html
+      - text: "Doxapram (Flint 2021)"
+        href: articles/Flint_2021_doxapram.html
+      - text: "Doxapram parent (Flint 2021)"
+        href: articles/Flint_2021_doxapram.html
       - text: "Doxorubicin (Dabour 2026)"
         href: articles/Dabour_2026_doxorubicin.html
       - text: "Doxorubicin (Freyer 2000)"
@@ -12972,6 +12976,7 @@ articles:
   - articles/Fimbo_2023_ivermectin
   - articles/Fisher_2008_fosamprenavir
   - articles/Flint_2017_s_ketamine
+  - articles/Flint_2021_doxapram
   - articles/Foissac_2011_atazanavir
   - articles/Fokkink_2022_immunoglobulin
   - articles/Fontova_2023_tacrolimus
