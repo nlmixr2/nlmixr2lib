@@ -10624,6 +10624,8 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "UDCA (Zuo 2016)"
         href: articles/Zuo_2016_UDCA.html
+      - text: "Ucart19 (Derippe 2022)"
+        href: articles/Derippe_2022_ucart19.html
       - text: "Udenafil (Kim 2016)"
         href: articles/Kim_2016_udenafil.html
       - text: "Ulotaront (Galluppi 2021)"
@@ -12221,6 +12223,7 @@ articles:
   - articles/Deng_2024_magnesiumSulfate
   - articles/Denti_2010_glucoseMinimal
   - articles/Denti_2018_levofloxacin
+  - articles/Derippe_2022_ucart19
   - articles/Derippe_2024_BH3_mimetics_virtual_tumors
   - articles/Deroche_2023_ceftolozane_imipenem_resistance
   - articles/Desai_2016_isavuconazole
