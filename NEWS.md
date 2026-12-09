@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Braakman 2022 phenytoin one-compartment Michaelis-Menten sensitivity-analysis demonstration model ([doi:10.1002/psp4.12755](https://doi.org/10.1002/psp4.12755)) -- none; illustrative typical values used to compare local and global sensitivity analysis.
+- Add Faelens 2022 tacrolimus ([doi:10.1002/psp4.12758](https://doi.org/10.1002/psp4.12758)) -- de novo adult kidney transplant recipients in the first 14 days after transplantation (base, covariate and joint hematocrit models).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
