@@ -8026,6 +8026,8 @@ navbar:
         href: articles/Thorsted_2019_piperacillin.html
       - text: "Piperacillin (Tseng 2026)"
         href: articles/Tseng_2026_piperacillin.html
+      - text: "Piperacillin (Wulkersdorfer 2024)"
+        href: articles/Wulkersdorfer_2024_piperacillin_tazobactam.html
       - text: "Piperacillin (Zurawska 2026)"
         href: articles/Zurawska_2026_piperacillin.html
       - text: "Piperacillin mbma (Selig 2022)"
@@ -9968,6 +9970,8 @@ navbar:
         href: articles/Sime_2020_ceftolozane_tazobactam.html
       - text: "Tazobactam (Williamson 2026)"
         href: articles/Williamson_2026_tazobactam.html
+      - text: "Tazobactam (Wulkersdorfer 2024)"
+        href: articles/Wulkersdorfer_2024_piperacillin_tazobactam.html
       - text: "Tazobactam (Zhang 2021)"
         href: articles/Zhang_2021_ceftolozane_tazobactam.html
       - text: "Tazobactam healthy (Xiao 2016)"
@@ -14900,6 +14904,7 @@ articles:
   - articles/Wu_2026_bosutinib
   - articles/Wu_2026_contezolid
   - articles/Wu_2026_linezolid
+  - articles/Wulkersdorfer_2024_piperacillin_tazobactam
   - articles/Wurthwein_2013_caspofungin
   - articles/Wurthwein_2021_pegasparaginase
   - articles/Wurthwein_2025_pegasparaginase

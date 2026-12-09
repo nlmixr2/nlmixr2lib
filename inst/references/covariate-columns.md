@@ -1146,6 +1146,17 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Gulati_2014_brownSnakeVenom.R` (founding example; brown snake envenoming, venom-induced consumption coagulopathy).
 - **Notes:** Member of the auto-approved `CONMED_<INN>` family, with the product class in place of an INN as in `CONMED_ABX` (antivenoms are animal-derived immunoglobulin products with no INN). General scope because any venom-kinetics or envenoming model with antivenom treatment needs the same switch. Distinct from a model of the antivenom's own pharmacokinetics (`Isbister_2015_snake_antivenom.R`), where antivenom is the dosed drug in the event table rather than a covariate, and from `SNAKEFAMILY_ELAPID`, which classifies the venom source. A model that resolves antivenom concentration (binding of venom by circulating antivenom) should carry the antivenom as a dosed state instead of this indicator.
 
+### CONMED_ALBUMIN (**canonical for exogenous human-albumin supplementation indicator (time-varying)**)
+- **Description:** Time-varying indicator that an exogenous human-albumin infusion (albumin substitution, e.g. 200 mL of 20% human albumin) has been given: `0` at records before the supplementation, `1` at and after it. Marks the period in which the model uses its post-supplementation parameter values; it is not the albumin dose or the resulting serum albumin concentration.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (before albumin supplementation). In Wulkersdorfer 2024 it selects between separately estimated pre- and post-supplementation values of clearance, of the ultrafiltration and microdialysis unbound fractions and of their interindividual variability, `cl <- cl_pre * (1 - CONMED_ALBUMIN) + cl_post * CONMED_ALBUMIN`.
+- **Source aliases:**
+  - `pre-alb` / `alb` -- Wulkersdorfer 2024 Supplementary Tables S2 and S3 subscripts (before / after albumin supplementation); Study Day 1 = 0, Study Day 2 = 1.
+- **Example models:** `Wulkersdorfer_2024_piperacillin.R`, `Wulkersdorfer_2024_tazobactam.R` (founding examples; burn ICU patients).
+- **Notes:** Member of the auto-approved `CONMED_<INN>` family, with the plasma product in place of an INN as in `CONMED_ANTIVENOM`. Distinct from `ALB` (the measured serum albumin concentration, g/L), which a model uses when the effect is a continuous function of albumin rather than a before/after switch.
+
 ### CONMED_CLODRONATE (**canonical for clodronate-liposome macrophage-depletion pretreatment indicator**)
 - **Description:** 1 = the animal was pretreated with liposome-encapsulated clodronate (clodrosome) to deplete phagocytic macrophages before the modelled dose, 0 = not pretreated. Per-subject (per-group) covariate.
 - **Units:** (binary)

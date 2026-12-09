@@ -1,0 +1,507 @@
+---
+title: "Piperacillin and tazobactam before and after albumin supplementation in burn patients (Wulkersdorfer 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin and tazobactam before and after albumin supplementation in burn patients (Wulkersdorfer 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wulkersdorfer_2024_piperacillin"))$reference`
+* Piperacillin model: `r rxode2::rxode(readModelDb("Wulkersdorfer_2024_piperacillin"))$description`
+* Tazobactam model: `r rxode2::rxode(readModelDb("Wulkersdorfer_2024_tazobactam"))$description`
+* Article: <https://doi.org/10.1093/jac/dkad368> (open access, PMC10832600)
+
+The paper reports a non-compartmental analysis in its main text and, in its
+Supplementary data, two population PK models fitted in NONMEM: one for
+piperacillin (Supplementary Table S2) and one for tazobactam (Supplementary
+Table S3). The two drugs were modelled separately, so they are packaged as two
+model files; this article covers both.
+
+Each model has three outputs, matching the three kinds of sample in the study:
+
+* `Cc` -- total arterial plasma concentration;
+* `Cu_ultrafiltrate` -- unbound concentration measured in vitro by
+  ultrafiltration of plasma, `fu_ultrafiltrate * Cc`;
+* `Cu_microdialysis` -- unbound concentration measured in vivo by intravascular
+  microdialysis (recovery-corrected), `fu_microdialysis * Cc`.
+
+Clearance, both unbound fractions and the random effects on them were estimated
+separately before and after albumin supplementation. The time-varying covariate
+`CONMED_ALBUMIN` (0 before, 1 after) selects between the two sets; the
+distribution parameters are shared.
+
+# Population
+
+Seven adults with second- to third-degree burns over 20-60% of the total body
+surface area (mean 32.4%) were studied in a burn ICU between June 2018 and
+December 2019 (Table 1). Mean age was 52.4 years (SD 19.9), two were women
+(28.6%) and mean BMI was 29.6 kg/m^2. All were sedated and mechanically
+ventilated, and mean GFR was 110.76 mL/min; none needed renal replacement
+therapy or ECMO. All received piperacillin 4 g / tazobactam 0.5 g as a 30-min
+infusion every 8 h, at steady state (at least three prior doses). On Study
+Day 1 the patients were sampled without albumin; on Study Day 2, 200 mL of 20%
+human albumin was infused over 30 min before the next dose. Serum albumin rose
+from a mean of 24.9 to 29.5 g/L. Six patients received albumin, and the
+microdialysis data of two of them were removed on Day 2 for defective
+catheters. The models were fitted to 209 samples per drug (77 arterial plasma,
+22 ultrafiltrate, 110 microdialysate).
+
+```{r population}
+str(readModelDb("Wulkersdorfer_2024_piperacillin")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source row. The
+tables below collect them.
+
+| Parameter | Piperacillin | Tazobactam | Source |
+|---|---|---|---|
+| `lcl_pre` (CL before albumin, L/h) | 11.5 | 10.4 | Tables S2 / S3, CL pre-alb |
+| `lcl_post` (CL after albumin, L/h) | 9.30 | 9.15 | Tables S2 / S3, CL alb |
+| `lvc` (Vc, L) | 13.1 | 15.3 | Tables S2 / S3, Vc |
+| `lq` (Q, L/h) | 15.5 | 22.3 | Tables S2 / S3, Q |
+| `lvp` (Vp, L) | 11.8 | 12.8 | Tables S2 / S3, Vp |
+| `lfu_ultrafiltrate_pre` | 0.94 | 0.87 | Tables S2 / S3, FU UF-pre-alb |
+| `lfu_ultrafiltrate_post` | 0.90 | 0.90 | Tables S2 / S3, FU UF-alb |
+| `lfu_microdialysis_pre` | 1.11 | 1.11 | Tables S2 / S3, FU MD-pre-alb |
+| `lfu_microdialysis_post` | 0.93 | 1.00 | Tables S2 / S3, FU MD-alb |
+| `etalcl_pre` (%CV) | 49.1 | 42.1 | Tables S2 / S3, IIV CL pre-alb |
+| `etalcl_post` (%CV) | 59.0 | 43.3 | Tables S2 / S3, IIV CL alb |
+| `etalvc` (%CV) | 29.2 | 37.1 | Tables S2 / S3, IIV Vc |
+| `etalvp` (%CV) | 33.3 | 36.3 | Tables S2 / S3, IIV Vp |
+| `etalfu_microdialysis_pre` (%CV) | 18.0 | 15.4 | Tables S2 / S3, IIV FU MD-pre-alb |
+| `etalfu_microdialysis_post` (%CV) | 10.0 | 26.8 | Tables S2 / S3, IIV FU MD-alb |
+| `propSd` (plasma) | 0.108 | 0.0915 | Tables S2 / S3, RUV plasma %CV |
+| `addSd` (plasma, mg/L) | 0.41 | 0.057 | Tables S2 / S3, RUV plasma mg/L |
+| `propSd_Cu_microdialysis` | 0.233 | 0.196 | Tables S2 / S3, RUV MD %CV |
+| `addSd_Cu_microdialysis` (mg/L) | 1.9 | 0.29 | Table S2 row labelled 'RUV UF [mg/L]' but described as microdialysis (see below) / Table S3 RUV MD mg/L |
+| `propSd_Cu_ultrafiltrate` | 0.0276 | 0.0393 | Tables S2 / S3, RUV UF %CV |
+| `addSd_Cu_ultrafiltrate` (mg/L) | not reported | 0.12 | Table S3, RUV UF mg/L |
+
+| Equation | Source |
+|---|---|
+| Two-compartment model, linear elimination | Supplementary data 'Pharmacometric data analysis' (dOFV -125 piperacillin, -98 tazobactam versus one compartment) |
+| Unbound concentration = constant fraction of total, one fraction per method | Methods 'Pharmacometric data analysis'; Supplementary data |
+| Separate CL, FU and their IIV before and after albumin | Results 'Pharmacometric data analysis'; Supplementary data |
+| Log-normal IIV, `omega^2 = log(1 + CV^2)` | Methods 'Pharmacometric data analysis' |
+| Combined additive + proportional error per matrix | Supplementary data |
+
+# Typical-value check: steady-state AUC equals dose / CL
+
+At steady state the AUC over one dosing interval equals dose / CL exactly,
+whatever the distribution parameters. This check is deterministic (random
+effects zeroed), so it is held to a tight tolerance; it confirms that the
+period switch selects the right clearance and that no other elimination path
+exists.
+
+```{r typical-auc}
+mod_pip <- readModelDb("Wulkersdorfer_2024_piperacillin")
+mod_taz <- readModelDb("Wulkersdorfer_2024_tazobactam")
+
+tau <- 8
+# Fine grid for the deterministic check, coarser grid for the cohorts.
+fine_grid <- seq(0, tau, by = 0.01)
+cohort_grid <- seq(0, tau, by = 0.05)
+make_ss_events <- function(dose, albumin, id_offset = 0L, n = 1L, obs_grid = fine_grid) {
+  ids <- id_offset + seq_len(n)
+  dosing <- data.frame(
+    id = ids, time = 0, evid = 1L, amt = dose, rate = dose / 0.5,
+    ii = tau, ss = 1L, cmt = "central", dvid = NA_integer_
+  )
+  obs <- expand.grid(id = ids, time = obs_grid)
+  obs$evid <- 0L
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$ii <- 0
+  obs$ss <- 0L
+  obs$cmt <- "central"
+  # Three outputs: observation rows carry dvid = 1 so rxode2 maps them to the
+  # first endpoint (Cc); Cu_ultrafiltrate and Cu_microdialysis are returned as
+  # columns on the same rows.
+  obs$dvid <- 1L
+  out <- rbind(dosing, obs[, names(dosing)])
+  out$CONMED_ALBUMIN <- albumin
+  out[order(out$id, out$time, -out$evid), ]
+}
+
+typ <- expand.grid(
+  drug = c("piperacillin", "tazobactam"),
+  albumin = c(0L, 1L),
+  stringsAsFactors = FALSE
+)
+typ$dose <- ifelse(typ$drug == "piperacillin", 4000, 500)
+typ$cl <- c(11.5, 10.4, 9.30, 9.15)
+
+typ$auc_tau <- vapply(seq_len(nrow(typ)), function(i) {
+  mod <- if (typ$drug[i] == "piperacillin") mod_pip else mod_taz
+  s <- as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = make_ss_events(typ$dose[i], typ$albumin[i])
+  ))
+  # A one-subject solve returns no id column.
+  s$id <- 1L
+  nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(s, Cc ~ time | id),
+    PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = typ$dose[i]), amt ~ time | id),
+    intervals = data.frame(start = 0, end = tau, auclast = TRUE)
+  ))
+  as.data.frame(nca)$PPORRES[1]
+}, numeric(1))
+typ$dose_over_cl <- typ$dose / typ$cl
+typ$pct_diff <- 100 * (typ$auc_tau / typ$dose_over_cl - 1)
+
+typ |>
+  dplyr::mutate(period = ifelse(albumin == 1L, "after albumin", "before albumin")) |>
+  dplyr::select(drug, period, auc_tau, dose_over_cl, pct_diff) |>
+  dplyr::rename(
+    "Drug" = drug, "Period" = period,
+    "AUC0-8 at steady state (mg*h/L)" = auc_tau,
+    "Dose / CL (mg*h/L)" = dose_over_cl, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+# Same drawn (typical) parameters on both sides: only the linear-trapezoid
+# error on a 0.01 h grid remains.
+stopifnot(all(abs(typ$pct_diff) < 0.1))
+```
+
+# Virtual cohort and simulation
+
+Two virtual cohorts of 200 patients each per drug are simulated at steady state
+over one 8-h dosing interval: one before albumin supplementation
+(`CONMED_ALBUMIN = 0`) and one after it (`CONMED_ALBUMIN = 1`). The model has no
+covariates other than the albumin indicator, so the cohorts differ only in
+their random-effect draws.
+
+```{r simulate}
+rxode2::rxSetSeed(20240202)
+n_per_arm <- 200L
+
+ev_pip <- rbind(
+  make_ss_events(4000, 0L, id_offset = 0L, n = n_per_arm, obs_grid = cohort_grid),
+  make_ss_events(4000, 1L, id_offset = n_per_arm, n = n_per_arm, obs_grid = cohort_grid)
+)
+ev_taz <- rbind(
+  make_ss_events(500, 0L, id_offset = 0L, n = n_per_arm, obs_grid = cohort_grid),
+  make_ss_events(500, 1L, id_offset = n_per_arm, n = n_per_arm, obs_grid = cohort_grid)
+)
+stopifnot(!anyDuplicated(ev_pip[ev_pip$evid == 1L, "id"]))
+
+label_period <- function(x) {
+  factor(ifelse(x == 1L, "After albumin", "Before albumin"),
+    levels = c("Before albumin", "After albumin")
+  )
+}
+sim_pip <- as.data.frame(rxode2::rxSolve(
+  mod_pip,
+  events = ev_pip, keep = "CONMED_ALBUMIN"
+)) |>
+  dplyr::mutate(drug = "Piperacillin", period = label_period(CONMED_ALBUMIN))
+sim_taz <- as.data.frame(rxode2::rxSolve(
+  mod_taz,
+  events = ev_taz, keep = "CONMED_ALBUMIN"
+)) |>
+  dplyr::mutate(drug = "Tazobactam", period = label_period(CONMED_ALBUMIN))
+sim <- dplyr::bind_rows(sim_pip, sim_taz)
+stopifnot(all(is.finite(sim$Cc)), all(sim$Cc >= 0))
+```
+
+# Replicate Figure 1: steady-state concentration-time profiles
+
+Figure 1 of the paper shows the observed mean (SD) total and unbound
+concentrations over one dosing interval. The model-predicted mean and SD are
+shown below for total plasma (`Cc`) and microdialysis unbound
+(`Cu_microdialysis`) concentrations. The microdialysate is plotted as the
+instantaneous concentration; the observed values are averages over each
+collection interval (see "Assumptions and deviations").
+
+```{r figure-1, fig.width = 8, fig.height = 6}
+sim |>
+  dplyr::filter(round(time, 2) %in% c(0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8)) |>
+  tidyr::pivot_longer(c(Cc, Cu_microdialysis), names_to = "output", values_to = "conc") |>
+  dplyr::mutate(output = ifelse(output == "Cc", "Total (plasma)", "Unbound (microdialysis)")) |>
+  dplyr::group_by(drug, output, period, time) |>
+  dplyr::summarise(mean = mean(conc), sd = sd(conc), .groups = "drop") |>
+  ggplot(aes(time, mean, colour = period)) +
+  geom_line() +
+  geom_errorbar(aes(ymin = pmax(mean - sd, 0), ymax = mean + sd), width = 0.15) +
+  facet_wrap(drug ~ output, scales = "free_y") +
+  scale_colour_manual(values = c("Before albumin" = "grey45", "After albumin" = "firebrick")) +
+  labs(
+    x = "Time after start of infusion (h)", y = "Concentration (mg/L)",
+    colour = NULL, caption = "Simulated mean (SD); replicates the layout of Figure 1 of Wulkersdorfer 2024."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation against Tables 2 and 3
+
+PKNCA is run on the simulated total plasma concentrations per drug and period.
+The simulated profiles are sampled at the paper's plasma sampling times (0,
+0.5, 1, 2, 4, 6 and 8 h). Tables 2 and 3 of the paper report means (SD) over the
+7 (before) and 6 (after) patients, so the simulated per-subject values are
+summarised as means before comparison. CL is dose / AUC0-8.
+
+```{r pknca}
+# NCA on the paper's plasma sampling times (Methods 'Plasma sampling').
+plasma_times <- c(0, 0.5, 1, 2, 4, 6, 8)
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc), round(time, 2) %in% plasma_times) |>
+  dplyr::select(id, time, Cc, drug, period)
+stopifnot(nrow(sim_nca) == 4L * n_per_arm * length(plasma_times))
+dose_nca <- dplyr::bind_rows(
+  ev_pip[ev_pip$evid == 1L, ] |> dplyr::mutate(drug = "Piperacillin"),
+  ev_taz[ev_taz$evid == 1L, ] |> dplyr::mutate(drug = "Tazobactam")
+) |>
+  dplyr::mutate(period = label_period(CONMED_ALBUMIN)) |>
+  dplyr::select(id, time, amt, drug, period)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, Cc ~ time | drug + period + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | drug + period + id),
+  intervals = data.frame(
+    start = 0, end = tau, cmax = TRUE, tmax = TRUE, auclast = TRUE,
+    half.life = TRUE
+  )
+))
+nca_ind <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::select(drug, period, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dose_nca |> dplyr::select(drug, period, id, amt), by = c("drug", "period", "id")) |>
+  dplyr::mutate(cl = amt / auclast)
+
+nca_mean <- nca_ind |>
+  dplyr::group_by(drug, period) |>
+  dplyr::summarise(
+    cmax = mean(cmax), tmax = median(tmax), auclast = mean(auclast),
+    half.life = mean(half.life), cl = mean(cl), .groups = "drop"
+  ) |>
+  dplyr::mutate(group = paste(drug, period, sep = ", "))
+
+published <- tibble::tribble(
+  ~drug, ~period, ~cmax, ~tmax, ~auclast, ~half.life, ~cl,
+  "Piperacillin", "Before albumin", 229.11, 0.5, 402.08, 2.58, 11.75,
+  "Piperacillin", "After albumin", 221.26, 0.5, 521.80, 2.77, 10.14,
+  "Tazobactam", "Before albumin", 25.84, 0.5, 53.16, 2.70, 10.22,
+  "Tazobactam", "After albumin", 23.33, 0.5, 59.70, 2.93, 9.19
+) |>
+  dplyr::mutate(group = paste(drug, period, sep = ", "))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_mean |> dplyr::select(group, cmax, tmax, auclast, half.life),
+  reference = published |> dplyr::select(group, cmax, tmax, auclast, half.life),
+  by = "group",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated mean vs. published mean (Tables 2 and 3, total plasma). * differs by >20%."
+)
+
+nca_mean |>
+  dplyr::select(group, cl) |>
+  dplyr::left_join(published |> dplyr::select(group, cl_pub = cl), by = "group") |>
+  dplyr::mutate(pct_diff = 100 * (cl / cl_pub - 1)) |>
+  dplyr::rename(
+    "Drug, period" = group, "Simulated mean CL (L/h)" = cl,
+    "Published NCA CL (L/h)" = cl_pub, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Structural check on the centre of the distribution: a mis-transcribed CL or
+# a wrong period switch moves the mean AUC by tens of percent.
+auc_chk <- dplyr::left_join(
+  nca_mean |> dplyr::select(group, auclast),
+  published |> dplyr::select(group, auc_pub = auclast),
+  by = "group"
+)
+stopifnot(
+  nrow(auc_chk) == 4L,
+  all(abs(100 * (auc_chk$auclast / auc_chk$auc_pub - 1)) < 20)
+)
+```
+
+The mean steady-state AUC0-8 reproduces the published NCA means for both drugs
+and both periods within a few percent, including the rise after albumin
+supplementation, which in the model comes entirely from the lower post-albumin
+clearance. Cmax and Tmax agree within about 10%. The NCA half-life is shorter
+than the published mean by up to about 20% (piperacillin before albumin); the
+published values are means over 6-7 patients with SDs close to the means
+(Tables 2 and 3) and are not parameters of the model, so the difference is
+reported rather than adjusted.
+
+# Unbound concentrations
+
+The two unbound fractions differ by method: ultrafiltration gives 0.87-0.94
+and microdialysis gives 0.93-1.11. The microdialysis fraction before albumin
+exceeds 1 for both drugs; the paper notes that its 95% CI overlaps 1. The
+table compares the simulated microdialysis AUC0-8 (instantaneous
+`Cu_microdialysis`, run through PKNCA) against the microdialysis columns of
+Tables 2 and 3.
+
+```{r unbound}
+# Microdialysis collection-interval boundaries (Methods 'MD sampling').
+md_times <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8)
+sim_u <- sim |>
+  dplyr::filter(!is.na(Cu_microdialysis), round(time, 2) %in% md_times) |>
+  dplyr::select(id, time, Cu_microdialysis, drug, period)
+nca_u <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_u, Cu_microdialysis ~ time | drug + period + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | drug + period + id),
+  intervals = data.frame(start = 0, end = tau, auclast = TRUE)
+))
+md_mean <- as.data.frame(nca_u) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(drug, period) |>
+  dplyr::summarise(auclast = mean(PPORRES), .groups = "drop") |>
+  dplyr::mutate(group = paste(drug, period, sep = ", "))
+published_md <- tibble::tribble(
+  ~group, ~auclast,
+  "Piperacillin, Before albumin", 398.94,
+  "Piperacillin, After albumin", 492.46,
+  "Tazobactam, Before albumin", 54.48,
+  "Tazobactam, After albumin", 64.49
+)
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = md_mean |> dplyr::select(group, auclast),
+    reference = published_md,
+    by = "group",
+    units = c(auclast = "mg*h/L"),
+    tolerance_pct = 20
+  ),
+  caption = "Unbound (microdialysis) AUC0-8: simulated mean vs. Tables 2 and 3 MD columns."
+)
+```
+
+# Replicate Figure 2: probability of target attainment
+
+Figure 2 shows the probability that unbound concentrations stay above the MIC
+(piperacillin) or a threshold concentration Ct (tazobactam) for 50% and 100% of
+the 8-h dosing interval, from 500 simulated patients per period. The paper does
+not say which unbound fraction was used for the simulations; both are shown.
+
+```{r figure-2, fig.width = 8, fig.height = 6}
+mic_grid <- 2^seq(-5, 8)
+pta <- sim |>
+  tidyr::pivot_longer(c(Cu_ultrafiltrate, Cu_microdialysis), names_to = "fu_method", values_to = "cu") |>
+  dplyr::filter(time < tau) |>
+  dplyr::group_by(drug, period, fu_method, id) |>
+  dplyr::reframe(
+    mic = mic_grid,
+    ft = vapply(mic_grid, function(m) mean(cu > m), numeric(1))
+  ) |>
+  dplyr::group_by(drug, period, fu_method, mic) |>
+  dplyr::summarise(
+    pta50 = 100 * mean(ft >= 0.5), pta100 = 100 * mean(ft >= 1),
+    .groups = "drop"
+  )
+
+pta |>
+  tidyr::pivot_longer(c(pta50, pta100), names_to = "target", values_to = "pta") |>
+  dplyr::mutate(
+    target = ifelse(target == "pta50", "50% fT > MIC / Ct", "100% fT > MIC / Ct"),
+    fu_method = ifelse(fu_method == "Cu_microdialysis", "microdialysis fu", "ultrafiltration fu")
+  ) |>
+  ggplot(aes(mic, pta, colour = period, linetype = fu_method)) +
+  geom_line() +
+  geom_hline(yintercept = 90) +
+  scale_x_log10(breaks = mic_grid, labels = format(mic_grid, drop0trailing = TRUE)) +
+  facet_grid(target ~ drug) +
+  scale_colour_manual(values = c("Before albumin" = "grey45", "After albumin" = "firebrick")) +
+  labs(
+    x = "MIC or Ct (mg/L)", y = "PTA (%)", colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 2 of Wulkersdorfer 2024 (200 simulated patients per period)."
+  ) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 90, size = 7))
+```
+
+The paper quotes these values from its simulations; the simulated PTA at the
+same MICs is listed beside them. With either unbound fraction the simulated
+PTA is within a few percentage points of the quoted values (with 200 patients
+per period, one patient is 0.5 percentage points), and the two unbound
+fractions give nearly the same PTA, so the figure does not reveal which one the
+authors used.
+
+```{r pta-table}
+pta_at <- function(d, p, m, col, method) {
+  v <- pta[[col]][pta$drug == d & pta$period == p & pta$mic == m & pta$fu_method == method]
+  if (length(v) != 1L) stop("no unique PTA row for ", d, " / ", p, " / ", m)
+  v
+}
+quoted <- tibble::tribble(
+  ~drug, ~period, ~mic, ~target, ~quoted,
+  "Piperacillin", "After albumin", 8, "pta50", "92%",
+  "Piperacillin", "After albumin", 16, "pta50", "81%",
+  "Piperacillin", "Before albumin", 0.5, "pta100", ">90% (highest MIC with >90%)",
+  "Piperacillin", "After albumin", 1, "pta100", ">90% (highest MIC with >90%)",
+  "Tazobactam", "Before albumin", 1, "pta50", ">90%",
+  "Tazobactam", "After albumin", 1, "pta50", ">90%",
+  "Tazobactam", "Before albumin", 0.125, "pta100", ">90% (highest Ct with >90%)",
+  "Tazobactam", "After albumin", 0.25, "pta100", ">90% (highest Ct with >90%)"
+)
+quoted$sim_md <- mapply(pta_at, quoted$drug, quoted$period, quoted$mic, quoted$target, "Cu_microdialysis")
+quoted$sim_uf <- mapply(pta_at, quoted$drug, quoted$period, quoted$mic, quoted$target, "Cu_ultrafiltrate")
+quoted |>
+  dplyr::mutate(
+    target = ifelse(target == "pta50", "50% fT", "100% fT"),
+    mic = vapply(mic, format, character(1), drop0trailing = TRUE)
+  ) |>
+  dplyr::rename(
+    "Drug" = drug, "Period" = period, "MIC / Ct (mg/L)" = mic, "Target" = target,
+    "Paper" = quoted, "Simulated, microdialysis fu (%)" = sim_md,
+    "Simulated, ultrafiltration fu (%)" = sim_uf
+  ) |>
+  knitr::kable(digits = 0)
+```
+
+# Assumptions and deviations
+
+* **Microdialysate as an interval mean.** The paper modelled the microdialysis
+  data as the mean unbound concentration over each collection interval (an
+  approach similar to Tunblad et al.). The packaged `Cu_microdialysis` is the
+  instantaneous unbound concentration `fu_microdialysis * Cc`; the interval
+  mean is its average over the collection interval, which a user can compute
+  from a fine time grid. The AUC over the dosing interval is the same either
+  way.
+* **Piperacillin residual-error rows.** Table S2 prints five residual-error
+  rows where Table S3 prints six. Its fourth row is labelled 'RUV UF [mg/L]'
+  but described as 'Residual additive variability for concentrations obtained
+  from microdialysis', and it sits where Table S3 puts the microdialysis
+  additive term. It is used as the microdialysis additive error (1.9 mg/L).
+  No additive term for piperacillin ultrafiltrate is printed, so that output
+  has a proportional error only.
+* **IIV scale.** Interindividual variability is reported as %CV of log-normal
+  random effects and converted with `omega^2 = log(1 + CV^2)`. No covariances
+  are reported, so all random effects are independent, including the pre- and
+  post-albumin clearance effects of the same patient.
+* **Period switch.** The paper estimated separate clearances and unbound
+  fractions for the two study days. The model selects them with
+  `CONMED_ALBUMIN`; for a patient simulated across both days, set it to 0
+  before the albumin infusion and 1 from the following dose onward.
+* **No weight or renal covariates.** The paper evaluated only the albumin
+  period, given the sample size; the model applies to adults like those
+  studied (burn ICU patients with GFR above 40 mL/min).
+* **PTA simulations.** The paper does not say which unbound fraction it used for
+  Figure 2, and it simulated 500 patients per period; 200 are used here.
+* **Unbound fraction above 1.** The microdialysis unbound fraction before
+  albumin is 1.11 for both drugs, so `Cu_microdialysis` can exceed `Cc`. This
+  is the published estimate (95% CI overlapping 1), kept as printed.
+* No erratum or correction notice was found for this article (EuropePMC
+  search, 2026-12-09).
