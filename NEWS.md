@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chupradit 2023 abacavir ([doi:10.1093/jpids/piad082](https://doi.org/10.1093/jpids/piad082)) -- African children living with HIV under 25 kg dosed by WHO weight band.
+- Add Hansen 2024 tetrahydrocannabinol and cannabidiol oral capsules ([doi:10.1111/cts.13685](https://doi.org/10.1111/cts.13685)) -- adults with multiple sclerosis at steady state.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

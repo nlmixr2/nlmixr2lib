@@ -1640,8 +1640,8 @@ navbar:
         href: articles/Chakraborty_2012_canakinumab.html
       - text: "Candesartan (Kassem 2021)"
         href: articles/Kassem_2021_candesartan.html
-      - text: "Cannabidiol horse (Eichler 2023)"
-        href: articles/Eichler_2023_cannabidiol_horse.html
+      - text: "Cannabidiol (Hansen 2024)"
+        href: articles/Hansen_2024_cannabinoids.html
       - text: "Canrenone (Suyagh 2012)"
         href: articles/Suyagh_2012_canrenone.html
       - text: "Capecitabine (Blesch 2003)"
@@ -10390,6 +10390,8 @@ navbar:
         href: articles/Vogiatzi_2023_testosteroneEnanthate.html
       - text: "TestosteroneUndecanoate (Pastuszak 2021)"
         href: articles/Pastuszak_2021_testosteroneUndecanoate.html
+      - text: "Tetrahydrocannabinol (Hansen 2024)"
+        href: articles/Hansen_2024_cannabinoids.html
       - text: "Tetrahydrocannabinol (Henthorn 2024)"
         href: articles/Henthorn_2024_tetrahydrocannabinol.html
       - text: "Tetrahydrocannabinol (Li 2025)"
@@ -12919,6 +12921,7 @@ articles:
   - articles/Hanke_2026_iclepertin
   - articles/Hanley_2017_bortezomib
   - articles/Hanley_2024_brigatinib
+  - articles/Hansen_2024_cannabinoids
   - articles/Hansson_2013_sunitinib_dbp
   - articles/Hansson_2013_sunitinib_hfs
   - articles/Hansson_2013_sunitinib_myelosuppression
