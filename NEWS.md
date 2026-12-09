@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Clewe 2020 multistate tuberculosis (MTP) models with CFU and MPN outputs, including rifampicin ([doi:10.1007/s10928-020-09694-0](https://doi.org/10.1007/s10928-020-09694-0)) -- in vitro M. tuberculosis H37Rv cultures and BALB/c mice.
+- Add Koomen 2020 dapagliflozin exposure-response models for serum creatinine, fasting plasma glucose, haematocrit, systolic blood pressure, UACR, uric acid, and genital and urinary tract infections ([doi:10.1111/bcp.14318](https://doi.org/10.1111/bcp.14318)) -- adults with type 2 diabetes in 13 pooled phase II/III trials.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
