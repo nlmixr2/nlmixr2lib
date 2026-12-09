@@ -1,0 +1,466 @@
+---
+title: "Dapagliflozin body-weight MBMA in type 2 diabetes (Han 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapagliflozin body-weight MBMA in type 2 diabetes (Han 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Han Y, Li YF, Ye CW, Gu YY, Chen X, Gu Q, Xu QQ, Wang XM, He SM, Wang DD.
+*Effects of dapagliflozin on body weight in patients with type 2 diabetes
+mellitus: Evidence-based practice.* Exp Ther Med. 2024;27(4):173.
+[doi:10.3892/etm.2024.12461](https://doi.org/10.3892/etm.2024.12461)
+(PMC10928832, open access).
+
+Han 2024 is a model-based meta-analysis (MBMA) of the weight loss produced by
+dapagliflozin in adults with type 2 diabetes mellitus (T2DM). Arm-level mean
+body weights were taken from 24 published randomised controlled trials, each
+dapagliflozin arm's percentage change from baseline had the concurrent control
+arm's percentage change subtracted from it, and the resulting placebo-corrected
+time course was described by an Emax-in-time model
+
+$$E = \frac{E_{max} \cdot t}{ET_{50} + t}$$
+
+with additive between-study random effects on `Emax` and `ET50` and an additive
+residual weighted by arm size. The authors fitted **one separate model per dose
+level** (2.5, 5, 10 and 20 mg/day; Table II models A-D), so the package carries
+four model files that share this vignette:
+
+```{r models}
+models <- c(
+  "2.5 mg/day" = "Han_2024_dapagliflozin_2p5mg_mbma",
+  "5 mg/day" = "Han_2024_dapagliflozin_5mg_mbma",
+  "10 mg/day" = "Han_2024_dapagliflozin_10mg_mbma",
+  "20 mg/day" = "Han_2024_dapagliflozin_20mg_mbma"
+)
+uis <- lapply(models, function(m) rxode2::rxode(readModelDb(m)))
+doseLevels <- names(models)
+```
+
+The output `bwcfb` is the placebo-corrected percentage change in body weight
+(negative = weight loss); time is the duration of treatment in weeks. There is
+no dose event and no drug concentration: each model is an algebraic function of
+time.
+
+# Population
+
+The analysis pooled 8,545 adults with T2DM from 24 randomised controlled trials
+published 2009-2020 (Han 2024 Table I), containing 44 dapagliflozin arms: 5 at
+2.5 mg/day, 12 at 5 mg/day, 23 at 10 mg/day and 4 at 20 mg/day. Treatment
+lasted 12-104 weeks and arm-mean ages were 49.9-68.0 years. Trials were run in
+North and South America, Europe, South Africa and Asia (China, Japan, Korea,
+India). The arm sizes below are transcribed from Table I; the totals reproduce
+the counts the paper states.
+
+```{r table1}
+# Han 2024 Table I: one row per arm. dose = 0 is the control arm.
+table1 <- tribble(
+  ~study, ~dose, ~weeks, ~n,
+  "Iacobellis 2020", 10, 24, 50, "Iacobellis 2020", 0, 24, 50,
+  "Yamakage 2020", 5, 24, 27, "Yamakage 2020", 0, 24, 27,
+  "Aso 2019", 5, 24, 33, "Aso 2019", 0, 24, 24,
+  "Yang 2018", 10, 24, 139, "Yang 2018", 0, 24, 133,
+  "Yang 2016", 5, 24, 147, "Yang 2016", 10, 24, 152, "Yang 2016", 0, 24, 145,
+  "Matthaei 2015", 10, 52, 108, "Matthaei 2015", 0, 52, 108,
+  "Mathieu 2015", 10, 24, 160, "Mathieu 2015", 0, 24, 160,
+  "Cefalu 2015", 10, 52, 455, "Cefalu 2015", 0, 52, 459,
+  "Rosenstock 2015", 10, 24, 179, "Rosenstock 2015", 0, 24, 176,
+  "Schumm-Draeger 2015", 2.5, 16, 100, "Schumm-Draeger 2015", 5, 16, 99,
+  "Schumm-Draeger 2015", 10, 16, 99, "Schumm-Draeger 2015", 0, 16, 101,
+  "Kaku 2014", 5, 24, 86, "Kaku 2014", 10, 24, 88, "Kaku 2014", 0, 24, 87,
+  "Leiter 2014", 10, 24, 480, "Leiter 2014", 0, 24, 482,
+  "Grandy 2014", 10, 102, 89, "Grandy 2014", 0, 102, 91,
+  "Ji 2014", 5, 24, 128, "Ji 2014", 10, 24, 133, "Ji 2014", 0, 24, 132,
+  "Kohan 2014", 5, 104, 83, "Kohan 2014", 10, 104, 85, "Kohan 2014", 0, 104, 84,
+  "Wilding 2014", 2.5, 104, 202, "Wilding 2014", 10, 104, 194, "Wilding 2014", 0, 104, 193,
+  "Lambers 2013", 10, 12, 24, "Lambers 2013", 0, 12, 25,
+  "Bailey 2013", 2.5, 102, 137, "Bailey 2013", 5, 102, 137,
+  "Bailey 2013", 10, 102, 135, "Bailey 2013", 0, 102, 137,
+  "Rosenstock 2012", 5, 48, 141, "Rosenstock 2012", 10, 48, 140, "Rosenstock 2012", 0, 48, 139,
+  "Henry 2012", 5, 24, 194, "Henry 2012", 10, 24, 211, "Henry 2012", 0, 24, 208,
+  "Strojek 2011", 2.5, 24, 154, "Strojek 2011", 5, 24, 142,
+  "Strojek 2011", 10, 24, 151, "Strojek 2011", 0, 24, 145,
+  "Zhang 2010", 10, 12, 45, "Zhang 2010", 20, 12, 57, "Zhang 2010", 0, 12, 49,
+  "Zhang 2010", 10, 12, 19, "Zhang 2010", 20, 12, 25, "Zhang 2010", 0, 12, 14,
+  "Wilding 2009", 10, 12, 24, "Wilding 2009", 20, 12, 24, "Wilding 2009", 0, 12, 23,
+  "List 2009", 2.5, 12, 59, "List 2009", 5, 12, 58, "List 2009", 10, 12, 47,
+  "List 2009", 20, 12, 59, "List 2009", 0, 12, 54
+)
+# Kohan 2014's control arm is printed with a 10-week duration in Table I; its
+# two dapagliflozin arms ran 104 weeks and the transcription keeps 104 for the
+# control because the subtraction pairs arms at the same time point.
+
+armSummary <- table1 |>
+  filter(dose > 0) |>
+  group_by(dose) |>
+  summarise(
+    arms = n(), trials = n_distinct(study), patients = sum(n),
+    weeks = if (min(weeks) == max(weeks)) {
+      as.character(min(weeks))
+    } else {
+      paste0(min(weeks), "-", max(weeks))
+    },
+    .groups = "drop"
+  )
+knitr::kable(dplyr::rename(armSummary,
+  "Dose (mg/day)" = dose, "Arms" = arms, "Trials" = trials,
+  "Treated patients" = patients, "Duration (weeks)" = weeks
+))
+
+stopifnot(
+  n_distinct(table1$study) == 24, # Abstract: 24 RCTs
+  sum(table1$n) == 8545, # Abstract: 8,545 patients
+  sum(table1$dose > 0) == 44, # Results: 44 dapagliflozin arms
+  identical(armSummary$arms, c(5L, 12L, 23L, 4L)) # Results: 5 / 12 / 23 / 4
+)
+```
+
+Each model file's `population` element carries its own dose level's counts
+(for example `uis[["5 mg/day"]]$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Equation / parameter | 2.5 mg (A) | 5 mg (B) | 10 mg (C) | 20 mg (D) | Source location |
+|---|---|---|---|---|---|
+| `emax` (%) | -3.04 | -6.57 | -4.12 | -3.23 | Table II 'Emax, %'; Abstract; Equations XI-XIV |
+| `et50` (week) | 30.8 | 27.3 | 20.4 | 4.23 | Table II 'ET50, week'; Abstract; Equations XI-XIV |
+| `eta_study_emax` (variance) | 1.360^2 | 2.773^2 | 0.585^2 | not estimated ('-') | Table II 'omega Emax' (an SD; see below) |
+| `eta_study_et50` (variance) | 17.088^2 | 15.460^2 | 7.918^2 | 3.302^2 | Table II 'omega ET50' (an SD; see below) |
+| `addSd` (%, arm of 100) | 0.062 | 0.100 | 0.327 | 0.010 | Table II 'epsilon'; weighting from Equation III |
+| `bwcfb <- emaxArm * time / (et50Arm + time)` | | | | | Equations II-III, XI-XIV |
+| `emaxArm <- emax + eta_study_emax`, `et50Arm <- et50 + eta_study_et50` | | | | | Methods equations IV-V (additive form) |
+| endpoint definition (percent of baseline, control-arm change subtracted) | | | | | Equation I; Equations II-III; Methods 'Model establishment' |
+
+# Typical-value time course
+
+The typical-value curves are solved through rxode2 and checked against the
+paper's printed Equations XI-XIV evaluated directly. Both sides use the same
+parameter values, so the agreement is pure numerical error and a tight bound is
+correct.
+
+```{r typical}
+printed <- tibble(
+  dose = doseLevels,
+  emax = c(-3.04, -6.57, -4.12, -3.23), # Equations XI-XIV numerators
+  et50 = c(30.8, 27.3, 20.4, 4.23) # Equations XI-XIV denominators
+)
+grid <- seq(0, 104, by = 1)
+
+typ <- bind_rows(lapply(doseLevels, function(d) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(uis[[d]]),
+    events = data.frame(id = 1L, time = grid, evid = 0L, amt = 0),
+    returnType = "data.frame"
+  )
+  tibble(dose = d, time = s$time, bwcfb = s$bwcfb)
+}))
+
+chk <- typ |>
+  left_join(printed, by = "dose") |>
+  mutate(closed = emax * time / (et50 + time))
+stopifnot(
+  nrow(chk) == 4 * length(grid),
+  max(abs(chk$bwcfb - chk$closed)) < 1e-8,
+  all(chk$bwcfb[chk$time == 0] == 0)
+)
+
+# E(ET50) = Emax / 2 by construction; checks that ET50 is in weeks and enters
+# the denominator unscaled.
+half <- bind_rows(lapply(seq_len(4), function(i) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(uis[[doseLevels[i]]]),
+    events = data.frame(id = 1L, time = printed$et50[i], evid = 0L, amt = 0),
+    returnType = "data.frame"
+  )
+  tibble(dose = doseLevels[i], ratio = s$bwcfb / printed$emax[i])
+}))
+stopifnot(max(abs(half$ratio - 0.5)) < 1e-10)
+
+ggplot(typ, aes(time, bwcfb, colour = dose)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Duration of dapagliflozin treatment (weeks)",
+    y = "Placebo-corrected change in body weight (%)",
+    colour = "Dose",
+    title = "Typical-value weight-loss time course by dose (Equations XI-XIV)"
+  ) +
+  theme_bw()
+```
+
+The 20 mg/day curve rises fastest (ET50 4.23 weeks) but plateaus highest; the
+5 mg/day curve is the deepest. Every 20 mg/day arm was observed at 12 weeks
+only, so the 20 mg/day curve beyond 12 weeks is an extrapolation.
+
+# Replicating Figure 4: Emax and ET50 by dose
+
+```{r figure4, fig.height = 6}
+fig4 <- tibble(
+  dose_mg = c(2.5, 5, 10, 20),
+  Emax = unname(vapply(uis, function(u) u$theta[["emax"]], numeric(1))),
+  ET50 = unname(vapply(uis, function(u) u$theta[["et50"]], numeric(1)))
+)
+# Values printed on Figure 4 and in the Abstract.
+stopifnot(
+  isTRUE(all.equal(fig4$Emax, c(-3.04, -6.57, -4.12, -3.23))),
+  isTRUE(all.equal(fig4$ET50, c(30.8, 27.3, 20.4, 4.23)))
+)
+fig4 |>
+  pivot_longer(c(Emax, ET50), names_to = "parameter") |>
+  mutate(parameter = recode(parameter,
+    Emax = "Emax (%)", ET50 = "ET50 (weeks)"
+  )) |>
+  ggplot(aes(dose_mg, value)) +
+  geom_line() +
+  geom_point(size = 2) +
+  geom_text(aes(label = value), vjust = -0.8, size = 3.2) +
+  facet_wrap(~parameter, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Dapagliflozin dose (mg/day)", y = NULL,
+    title = "Replicates Figure 4 of Han 2024"
+  ) +
+  theme_bw()
+```
+
+Because the four doses were fitted independently, these points are four
+separate estimates rather than a fitted dose-response curve. The paper draws a
+smoothed line through them; interpolating to an unstudied dose is outside what
+the models support.
+
+# Replicating Figure 3: visual predictive checks
+
+## Simulated study arms
+
+Each simulated `id` is one study arm. 200 arms per dose are drawn with their
+between-study random effects, and the 2.5th, 50th and 97.5th percentiles of the
+arm-level curve are plotted over the observation window the paper plots
+(0-104 weeks for 2.5-10 mg/day, 0-24 weeks for 20 mg/day). The residual is
+negligible next to the between-study spread and the percentiles use the
+individual predictions.
+
+```{r vpc}
+rxode2::rxSetSeed(20240228)
+nArm <- 200
+vpcGrid <- list(
+  "2.5 mg/day" = seq(0, 104, 4), "5 mg/day" = seq(0, 104, 4),
+  "10 mg/day" = seq(0, 104, 4), "20 mg/day" = seq(0, 24, 1)
+)
+sims <- bind_rows(lapply(doseLevels, function(d) {
+  ev <- expand.grid(time = vpcGrid[[d]], id = seq_len(nArm))
+  ev$evid <- 0L
+  ev$amt <- 0
+  s <- rxode2::rxSolve(uis[[d]], events = ev[, c("id", "time", "evid", "amt")],
+    returnType = "data.frame"
+  )
+  tibble(dose = d, id = s$id, time = s$time, bwcfb = s$bwcfb)
+}))
+stopifnot(identical(as.integer(table(sims$dose)[doseLevels]),
+  as.integer(nArm * lengths(vpcGrid))))
+
+bands <- sims |>
+  group_by(dose, time) |>
+  summarise(
+    lo = quantile(bwcfb, 0.025), med = median(bwcfb),
+    hi = quantile(bwcfb, 0.975), .groups = "drop"
+  ) |>
+  mutate(dose = factor(dose, levels = doseLevels))
+
+ggplot(bands, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "steelblue") +
+  geom_line(aes(y = med), colour = "steelblue", linewidth = 0.9) +
+  facet_wrap(~dose, scales = "free") +
+  coord_cartesian(ylim = c(-12, 1)) +
+  labs(
+    x = "Time (weeks)", y = "Change from baseline (%)",
+    title = "Replicates Figure 3 of Han 2024 (simulated median and 95% interval)",
+    caption = "200 simulated study arms per dose; observed arm data are not reproduced."
+  ) +
+  theme_bw()
+```
+
+The simulated median should sit on the typical-value curve; the median of the
+arm-level curve is robust to the arms that draw an extreme ET50, so this is
+asserted on the median at the end of each window, with a tolerance that admits
+the sampling spread of a 200-arm median.
+
+```{r vpc-centre}
+centre <- bands |>
+  group_by(dose) |>
+  filter(time == max(time)) |>
+  ungroup() |>
+  mutate(dose = as.character(dose)) |>
+  left_join(printed, by = "dose") |>
+  mutate(typical = emax * time / (et50 + time), diff = med - typical)
+knitr::kable(dplyr::rename(
+  dplyr::select(centre, dose, time, med, typical, diff),
+  "Dose" = dose, "Week" = time, "Simulated median (%)" = med,
+  "Typical value (%)" = typical, "Difference (pp)" = diff
+), digits = 2)
+stopifnot(max(abs(centre$diff)) < 1)
+```
+
+## Scale of the printed omegas
+
+Table II labels the between-study terms `omega Emax` and `omega ET50` without
+saying whether they are standard deviations or variances, and the Methods do
+not say whether the additive or the exponential form of equations IV-VII was
+kept. The printed magnitudes settle the form: an exponential omega of 17 on
+ET50 would be meaningless, while 17 weeks on an ET50 of 31 weeks is plausible,
+so the random effects are additive. The scale is settled by Figure 3. Its
+2.5th and 97.5th percentile curves were read off the published figure at the
+time points below, and the same percentiles are computed for the two readings
+of omega from a deterministic quantile grid over the two normal random effects
+(no simulation draw, so the result is the same on every machine).
+
+```{r omega-scale}
+# Percentile values read from Han 2024 Figure 3 (approximate digitisation;
+# about +/- 0.15 percentage points).
+fig3 <- tribble(
+  ~dose, ~time, ~pct, ~fig3,
+  "2.5 mg/day", 24, 0.025, -4.12, "2.5 mg/day", 104, 0.025, -4.70,
+  "2.5 mg/day", 104, 0.975, -0.33,
+  "5 mg/day", 24, 0.025, -8.80, "5 mg/day", 104, 0.025, -10.20,
+  "5 mg/day", 104, 0.975, -1.10,
+  "10 mg/day", 104, 0.025, -4.65, "10 mg/day", 104, 0.975, -2.35,
+  "20 mg/day", 12, 0.025, -3.90, "20 mg/day", 12, 0.975, -1.70,
+  "20 mg/day", 24, 0.025, -3.55, "20 mg/day", 24, 0.975, -2.20
+)
+
+# Equally weighted normal quantile grid: deterministic stand-in for a large
+# Monte Carlo sample of the two independent normal random effects.
+quantileGridSize <- 600L
+z <- qnorm(ppoints(quantileGridSize))
+omegaSd <- function(u, eta) {
+  v <- u$omega
+  if (eta %in% rownames(v)) sqrt(v[eta, eta]) else 0
+}
+bandFor <- function(d, t, p, reading) {
+  u <- uis[[d]]
+  sdE <- omegaSd(u, "eta_study_emax")
+  sdT <- omegaSd(u, "eta_study_et50")
+  # The model stores omega^2. The "variance" reading takes the printed value
+  # itself as the variance, i.e. SD = sqrt(printed omega) = sqrt(sd).
+  if (reading == "variance") {
+    sdE <- sqrt(sdE)
+    sdT <- sqrt(sdT)
+  }
+  em <- u$theta[["emax"]] + rep(z, each = length(z)) * sdE
+  et <- u$theta[["et50"]] + rep(z, times = length(z)) * sdT
+  unname(quantile(em * t / (et + t), p))
+}
+scaleChk <- fig3 |>
+  rowwise() |>
+  mutate(
+    sd_reading = bandFor(dose, time, pct, "sd"),
+    variance_reading = bandFor(dose, time, pct, "variance")
+  ) |>
+  ungroup()
+knitr::kable(dplyr::rename(
+  dplyr::mutate(scaleChk, pct = paste0(100 * pct, "th")),
+  "Dose" = dose, "Week" = time, "Percentile" = pct, "Figure 3 (%)" = fig3,
+  "Omega as SD (%)" = sd_reading, "Omega as variance (%)" = variance_reading
+), digits = 2)
+
+stopifnot(
+  # The SD reading reproduces every digitised percentile.
+  max(abs(scaleChk$sd_reading - scaleChk$fig3)) < 0.35,
+  # The variance reading misses the 2.5 and 5 mg lower bands by more than
+  # 1 percentage point, and cannot put the 20 mg band below Emax at all.
+  with(scaleChk, max(abs(variance_reading - fig3)[dose == "2.5 mg/day"])) > 1,
+  with(scaleChk, max(abs(variance_reading - fig3)[dose == "5 mg/day"])) > 1,
+  with(scaleChk, min(variance_reading[dose == "20 mg/day"])) > -3.23
+)
+```
+
+The 20 mg/day panel is the sharpest test. With no random effect on Emax, the
+arm-level curve can only fall below the typical Emax of -3.23% if ET50 itself
+is negative; Figure 3D's lower band reaches about -3.9% at week 12. Under the SD
+reading 10% of arms draw a negative ET50 and the band is reproduced to within
+the digitisation error; under the variance reading ET50 stays positive at the
+2.5th percentile and the band cannot pass -3.23%. The 10 mg/day panel does not
+discriminate (its omegas are small enough that both readings give similar
+bands), but nothing in it contradicts the SD reading. The models therefore
+store `omega^2` of the printed values.
+
+# Residual error and arm weighting
+
+Equation III adds `epsilon / sqrt(N / 100)` to the prediction, so the residual
+SD of an arm of `N` patients is the tabulated value scaled by `sqrt(100 / N)`.
+`add(addSd)` in the model holds the value for an arm of 100; to simulate an arm
+of a different size, scale the residual by `sqrt(100 / N)` outside the model.
+
+```{r residual}
+armSd <- function(addSd, n) addSd * sqrt(100 / n)
+# A 23-patient 20 mg arm (Wilding 2009) and a 480-patient 10 mg arm (Leiter
+# 2014) for scale.
+stopifnot(
+  isTRUE(all.equal(armSd(uis[["20 mg/day"]]$theta[["addSd"]], 24), 0.010 * sqrt(100 / 24))),
+  isTRUE(all.equal(armSd(uis[["10 mg/day"]]$theta[["addSd"]], 480), 0.327 * sqrt(100 / 480)))
+)
+```
+
+# Comparison against published NCA
+
+Not applicable. These are arm-level time-course models of a body-weight
+endpoint; the paper reports no pharmacokinetic quantity, and the published
+values the models are checked against are the printed Equations XI-XIV, the
+Figure 4 values and the Figure 3 percentile bands above.
+
+# Assumptions and deviations
+
+* **Four files for four fits.** Han 2024 fitted one model per dose level
+  (Results, Modeling and validation), so each dose is its own file. There is no
+  dose-response term, and the files must not be interpolated to an unstudied
+  dose.
+* **Additive between-study random effects; omega read as an SD.** The Methods
+  list additive (equations IV-V) and exponential (equations VI-VII) forms
+  without naming the final one. The magnitudes in Table II fix the additive
+  form, and the Figure 3 percentile bands fix the scale as an SD (see "Scale of
+  the printed omegas"). The models hold `omega^2`.
+* **Negative ET50 draws are kept.** With an additive effect, a fraction of arms
+  draws ET50 <= 0 (about 3.6%, 3.9%, 0.5% and 10% for 2.5, 5, 10 and 20 mg/day),
+  for which the curve has a pole at `time = -ET50`. The published model has
+  this property and Figure 3D depends on it, so the expression is not
+  truncated. Summaries of simulated arms should use medians and percentiles,
+  not means.
+* **Residual epsilon read as an SD.** Table II 'epsilon' is taken on the same
+  scale as the omegas of the same table. The residual is small next to the
+  between-study spread, so Figure 3 cannot settle its scale independently.
+* **Between-study versus between-arm.** The paper calls the random effects
+  inter-study variability, and the models name them `eta_study_*`. Within one
+  dose model a trial contributes one arm, except Zhang 2010, which contributes
+  two 10 mg and two 20 mg cohorts; Figure 2 labels each panel by study identity.
+  One simulated `id` is one arm.
+* **Placebo correction is outside the model.** The endpoint is already the
+  drug-arm change minus the control-arm change (Equations II-III); the control
+  arm's own time course was not modelled and cannot be recovered.
+* **20 mg/day is extrapolated beyond 12 weeks.** All four 20 mg/day arms were
+  observed at 12 weeks only (Table I); Figure 3D draws the curve to 24 weeks.
+* **Figures 1 and 2 not reproduced.** They plot the observed arm-level
+  weight changes, which the paper does not tabulate (Table I gives baseline
+  weights only).
+* **Covariates.** Source (study region), body weight and age were screened with
+  linear, centred-linear and power forms (equations VIII-X) and none was
+  retained. Weight and age are listed under `covariatesDataExcluded`; region
+  has no single canonical column for the multi-country 'Source' entries and is
+  recorded in `population$notes`.
+* **Typographical points in the source.** The Discussion repeats the estimates
+  as "2.5, 5, 10 and 10 mg/day ... -3.04, -6.57, -4.12 and 3.23%"; the Results,
+  Abstract, Table II and Equation XIV give the fourth dose as 20 mg/day and its
+  Emax as -3.23%, which the models use. Table I prints the Kohan 2014 control
+  arm's duration as 10 weeks against 104 weeks for its dapagliflozin arms.
+* **Errata and supplements.** No erratum or correction was found on Crossref
+  or Europe PMC (checked 2026-12-09), and the article has no supplementary
+  material.
