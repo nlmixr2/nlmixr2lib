@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Aranzana-Climent 2024 colistin + meropenem PKPD and day-14 outcomes ([doi:10.1111/cts.13870](https://doi.org/10.1111/cts.13870)) -- critically ill adults with carbapenem-resistant Acinetobacter baumannii infections (AIDA trial).
+- Add ter Avest 2024 pegcetacoplan PK, hemoglobin and LDH simulation model ([doi:10.1007/s00277-024-05699-8](https://doi.org/10.1007/s00277-024-05699-8)) -- adults with paroxysmal nocturnal hemoglobinuria, eculizumab-naive or switching from eculizumab.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

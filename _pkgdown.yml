@@ -8008,6 +8008,8 @@ navbar:
         href: articles/Wurthwein_2025_pegasparaginase.html
       - text: "Pegcetacoplan (Crass 2024)"
         href: articles/Crass_2024_pegcetacoplan.html
+      - text: "Pegcetacoplan (TerAvest 2024)"
+        href: articles/TerAvest_2024_pegcetacoplan.html
       - text: "Pegcetacoplan ga doseresponse (Crass 2025)"
         href: articles/Crass_2025_pegcetacoplan_geographic_atrophy.html
       - text: "Pegcetacoplan ga exposureresponse (Crass 2025)"
@@ -14998,6 +15000,7 @@ articles:
   - articles/Temmerman_2021_enrofloxacin_chicken
   - articles/Teng_2018_rrmm_pfs_mbma
   - articles/Tensil_2026_losartan_pbpk
+  - articles/TerAvest_2024_pegcetacoplan
   - articles/TerHeine_2014_tamoxifen
   - articles/TerHeine_2018_everolimus
   - articles/Ternant_2017_myocardial_necrosis_biomarkers
