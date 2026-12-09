@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Maleki 2024b topical brepocitinib dose-exposure model ([doi:10.1007/s11095-024-03654-w](https://doi.org/10.1007/s11095-024-03654-w)) -- adults with atopic dermatitis or plaque psoriasis.
+- Add Yu 2024 endothelin-1 cardiorenal QSP model ([doi:10.3389/fphar.2024.1332394](https://doi.org/10.3389/fphar.2024.1332394)) -- healthy men (integrated ET-1 kinetics and cardiorenal function).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
