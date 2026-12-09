@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jang 2023 fexofenadine by SLCO1B1 c.521T>C and SLCO2B1 c.1457C>T genotype ([doi:10.1016/j.jpha.2023.04.001](https://doi.org/10.1016/j.jpha.2023.04.001)) -- healthy Caucasian adults (OATP1B1 model) and healthy Japanese men (OATP2B1 model).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
