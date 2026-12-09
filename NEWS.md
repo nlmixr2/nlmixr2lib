@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Husband 2021 whole-brain radiation therapy tumour-bioluminescence and survival model ([doi:10.1002/psp4.12627](https://doi.org/10.1002/psp4.12627)) -- mice bearing orthotopic diffuse intrinsic pontine glioma xenografts (registers the covariates `TUM_BIOLUMINESCENCE` and `CELLLINE_SJDIPGX7`).
+- Add Seeger 2021 levofloxacin cumulative-AUC exposure-effect models ([doi:10.3390/antibiotics10060615](https://doi.org/10.3390/antibiotics10060615)) -- three fluoroquinolone-resistant Escherichia coli isolates in static and dynamic in vitro infection models.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

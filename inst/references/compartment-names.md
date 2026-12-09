@@ -66,7 +66,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Type:** compartment
 - **Role:** Integrator state `d/dt(auc_central) <- Cc` (or the model's central concentration in its own units) that carries the cumulative area under the central-compartment concentration curve from time zero. It is a bookkeeping output, not a drug pool: it has no volume and nothing flows out of it. Use it when a model reports or is driven by cumulative exposure (an AUC-driven PD endpoint, or AUC read directly from the solve in place of trapezoidal NCA).
 - **Source aliases:** none (the source papers integrate AUC under their own local names, or compute it outside the model).
-- **Example models:** `Beguin_2024_carboplatin_dog.R`, `Beguin_2024_carboplatin_thrombocytopenia_dog.R`, `Cantillon_2018_brilaroxazine.R`, `Assmus_2025_benznidazole_qpcr.R`, `Aoki_2024_intratarget_microdosing_pbpk.R`, `Jones_2019_mab_human_pbpk.R`., `vanEsdonk_2020_bim23b065_prl.R` (cumulative BIM23B065 exposure driving the inhibition of PRL synthesis)
+- **Example models:** `Beguin_2024_carboplatin_dog.R`, `Beguin_2024_carboplatin_thrombocytopenia_dog.R`, `Cantillon_2018_brilaroxazine.R`, `Assmus_2025_benznidazole_qpcr.R`, `Aoki_2024_intratarget_microdosing_pbpk.R`, `Jones_2019_mab_human_pbpk.R`, the twelve `Seeger_2021_levofloxacin_ecoli_*.R` models (integrating the in vitro medium concentration covariate `CONC_LEVOFLOXACIN_MGL`).
 - **Notes:** Record the units in `compartmentData` as concentration x time (`ug*h/L`, `umol*h/L`), never the dosing amount. An accumulator over a different concentration takes that concentration's qualifier (`auc_plasma`, `auc_free`, `auc_int_tumor`); a windowed AUC (`auc_0_24`, `auc_8_16`) is not cumulative from time zero and is not this state. Several models listed above declare `auc_central` in `paper_specific_compartments`, which predates this entry.
 
 ### auc_log_central (**canonical cumulative area under the log-concentration curve accumulator**)
@@ -2863,6 +2863,14 @@ These are internationally standardised clinical abbreviations registered as cano
   - `AUBKC` -- Qi 2026 Methods (PK/PD index and targets) and Table 2, over 0-24 h.
 - **Example models:** `Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R` and the other eight Qi 2026 `_aubkc` files.
 - **Notes:** The area under the `log_cfu` curve, not under the linear CFU curve, and not baseline-subtracted: Qi 2026 drug-free controls sit near 200 log10 CFU/mL*h over 24 h, a mean of about 8.6 log10 CFU/mL. Document the integration window per model.
+
+### area_between_log_cfu_curves_fraction (**canonical normalised cumulative area between the growth-control and the treated log CFU curves**)
+- **Type:** compartment
+- **Role:** Dimensionless antibacterial effect of a time-kill experiment as a function of time: the cumulative area between the growth-control log10 CFU/mL curve and the treated (killing and regrowth) log10 CFU/mL curve from time zero, divided by the cumulative area under the growth-control curve over the same time. 0 = growth as in the control (no effect), 1 = eradication. An algebraic output, not an ODE state.
+- **Source aliases:**
+  - `cumABBC(t)/cumAUGC(t)`, 'normalised cumABBC(t)' -- Seeger 2021 Results 2.3-2.4 and Methods 4.3 (ABBC after Firsov et al.).
+- **Example models:** `Seeger_2021_levofloxacin_ecoli_st58.R` and its eleven siblings (founding examples; a sigmoidal Emax model with a regrowth inhibition term in the cumulative levofloxacin AUC, `auc_central`, with proportional residual error).
+- **Notes:** Sits next to `auc_log_cfu`, which is the area under the treated log CFU curve itself over a fixed window, in log10 CFU/mL*h and not baseline-normalised; the two are not interchangeable. Because the normaliser is the growth-control area at the same time point, the value depends on the control's growth curve in the same experiment.
 
 ### steady_state_lymphocyte_count (**canonical steady-state absolute lymphocyte count**)
 - **Type:** compartment

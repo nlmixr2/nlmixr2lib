@@ -5990,6 +5990,30 @@ navbar:
         href: articles/Tao_2026_levofloxacin.html
       - text: "Levofloxacin (vanderLaan 2023)"
         href: articles/vanderLaan_2023_levofloxacin.html
+      - text: "Levofloxacin ecoli st167 (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st167 dynamic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st167 static1mic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st167 static2mic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st58 (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st58 dynamic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st58 static1mic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st58 static2mic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st88 (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st88 dynamic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st88 static1mic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
+      - text: "Levofloxacin ecoli st88 static2mic (Seeger 2021)"
+        href: articles/Seeger_2021_levofloxacin_ecoli.html
       - text: "Levofloxacin elf mouse (Hosoi 2026)"
         href: articles/Hosoi_2026_fluoroquinolones_elf_mouse.html
       - text: "Levofloxacin integral (Busse 2021)"
@@ -14944,7 +14968,7 @@ articles:
   - articles/Schutte_2018_desmopressin
   - articles/Scotcher_2020_creatinine
   - articles/Scotcher_2021_gadoxetate_rat_pbpk
-  - articles/Scott_2023_tenofovir_emtricitabine
+  - articles/Seeger_2021_levofloxacin_ecoli
   - articles/Selig_2022_piperacillin_tazobactam
   - articles/Selvaggio_2021_mRNA_vaccine_QSP
   - articles/SemereGebreyesus_2024_rifabutin
