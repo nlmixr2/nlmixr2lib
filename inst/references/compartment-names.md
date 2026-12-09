@@ -2852,7 +2852,7 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Type:** compartment
 - **Role:** Linear-scale time to positivity of a sputum or culture sample in liquid culture (typically the BACTEC MGIT 960 system), the companion TB bacterial-burden endpoint to `log_cfu`: TTP rises as the viable bacterial load falls. The upper culture limit is typically 42 days.
 - **Source aliases:** none.
-- **Example models:** `You_2026_moxifloxacin_ttp14d.R`, `You_2026_moxifloxacin_ttp28d.R`.
+- **Example models:** `You_2026_moxifloxacin_ttp14d.R`, `You_2026_moxifloxacin_ttp28d.R`, `Gewitz_2021_rifampicin_ttp.R`, `Gewitz_2021_rifapentine_ttp.R` (days, 44-day MGIT limit).
 - **Notes:** Units are paper-dependent (hours or days) and stated in each model's `units` field; the You 2026 models use hours, `Gumbo_2026_ethambutol_hfs.R` uses days. A log-transformed TTP output is a different quantity and keeps its own name (`log_ttp`, paper-specific in the Koele models).
 
 ### MBL (**canonical mean bacterial load**)

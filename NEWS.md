@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cao 2021 SARS-CoV-2 immune-viral dynamics model ([doi:10.1111/cts.13099](https://doi.org/10.1111/cts.13099)) -- untreated adults with mild, moderate or severe COVID-19.
+- Add Gewitz 2021 rifampicin and rifapentine MGIT time-to-positivity models ([doi:10.1128/AAC.01794-20](https://doi.org/10.1128/AAC.01794-20)) -- adults with smear-positive pulmonary tuberculosis (TB Trials Consortium Studies 29 and 29X).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
