@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nikitich 2024 endogenous and adoptively transferred T cell recirculation PBPK ([doi:10.3389/fimmu.2024.1357706](https://doi.org/10.3389/fimmu.2024.1357706)) -- mice.
+- Add Pelletier 2024 fluralaner ([doi:10.1038/s41598-024-63799-x](https://doi.org/10.1038/s41598-024-63799-x)) -- CD-1 laboratory mice and white-footed mice (*Peromyscus leucopus*), the Lyme disease reservoir.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
