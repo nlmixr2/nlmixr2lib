@@ -2066,6 +2066,8 @@ navbar:
         href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
+      - text: "Ceftaroline (Chan 2021)"
+        href: articles/Chan_2021_ceftaroline.html
       - text: "Ceftaroline (Chauzy 2022)"
         href: articles/Chauzy_2022_ceftaroline.html
       - text: "Ceftaroline (Das 2019)"
@@ -12605,6 +12607,7 @@ articles:
   - articles/Chan_2008_maraviroc
   - articles/Chan_2017_ipf_fvc
   - articles/Chan_2020_fenebrutinib
+  - articles/Chan_2021_ceftaroline
   - articles/Chan_2021_pregabalin
   - articles/Chan_2023_amodiaquine
   - articles/Chan_2023_nirmatrelvir

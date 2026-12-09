@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kane 2021 fosfomycin, IV and oral with CSF penetration ([doi:10.1093/jac/dkab083](https://doi.org/10.1093/jac/dkab083)) -- Kenyan neonates with suspected sepsis, plus the authors' adult CSF model fitted to published 5 g data.
+- Add Chan 2021 ceftaroline fosamil and ceftaroline ([doi:10.1002/psp4.12608](https://doi.org/10.1002/psp4.12608)) -- children from birth to under 18 years pooled with healthy, renally impaired and infected adults (pediatric high-dose cSSTI regimens).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
