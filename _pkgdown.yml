@@ -2752,6 +2752,8 @@ navbar:
         href: articles/Wang_2024_danofloxacin.html
       - text: "Danofloxacin carp (Song 2022)"
         href: articles/Song_2022_danofloxacin_carp.html
+      - text: "Danofloxacin chicken (Wang 2022)"
+        href: articles/Wang_2022_danofloxacin_chicken.html
       - text: "Danofloxacin chicken (Zhang 2017)"
         href: articles/Zhang_2017_danofloxacin_chicken.html
       - text: "Danofloxacin elf pig (Xu 2021)"
@@ -15789,6 +15791,7 @@ articles:
   - articles/Wang_2022_abrocitinib_QTc
   - articles/Wang_2022_aripiprazole
   - articles/Wang_2022_daidzein_equol
+  - articles/Wang_2022_danofloxacin_chicken
   - articles/Wang_2022_latamoxef
   - articles/Wang_2022_mycophenolic_acid
   - articles/Wang_2022_ornithinePhenylacetate
