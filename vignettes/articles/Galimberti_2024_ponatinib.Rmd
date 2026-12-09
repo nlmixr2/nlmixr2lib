@@ -1,0 +1,587 @@
+---
+title: "Ponatinib (Galimberti 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ponatinib (Galimberti 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Galimberti_2024_ponatinib"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics16030383>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10975223/>
+
+Galimberti 2024 measured ponatinib plasma concentrations during routine
+follow-up of 32 Italian patients with chronic myeloid leukemia (CML) taking
+15, 30 or 45 mg once daily, and used a population PK model to predict each
+patient's minimum concentration (Cmin) from a single sample taken at a
+recorded time after the last dose. Those predicted Cmin values were then set
+against three efficacy thresholds (5.3, 10.7 and 21.3 ng/mL) and against
+molecular response, which led to the dose-selection algorithm in the paper's
+Figure 2.
+
+The PK model is the Hanley 2022 ponatinib structure (two compartments,
+first-order elimination, transit-compartment absorption) re-estimated in
+Monolix 2021R2 on the 38 study concentrations. The supplement explains that,
+given the small dataset, only the transit-compartment absorption route was
+kept (Hanley's parallel lag-time route was dropped), with the absorption rate
+constant equal to the transit rate constant. Supplementary Table S1 prints
+the Hanley estimates the fit started from and the final estimates; this
+model uses the final estimates.
+
+# Population
+
+`r mod$population$n_subjects` adults (Table 1: 16 men, 16 women; median age
+56.5 years, range 22-71) with CML treated with ponatinib after failure
+(18) or intolerance (14) of earlier tyrosine kinase inhibitors, at five
+Italian haematology centres. Ponatinib was given at 45, 30 and 15 mg/day on
+9, 17 and 12 sampled occasions respectively (38 measurements; some patients
+were sampled more than once). Body weight and other covariates were not
+reported, and the final model has none.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, transit absorption, first-order elimination | -- | Methods 2.3; Supplement text; Hanley 2022 Figure 1 |
+| Transit input only; ka = ktr; Mtt = (n + 1) / ktr | -- | Supplement text (equation for Mtt) |
+| `lka` (ka = ktr) | 0.979 1/h | Table S1, 'ka1 (= ktr, h-1)', final |
+| `lmtt` (Mtt) | 4.525 h | Table S1, 'Mtt (h)', final |
+| `lcl` (CL/F) | 29.24 L/h | Table S1, 'CL/F (L/h)', final |
+| `lvc` (Vc/F) | 746.59 L | Table S1, 'Vcentr/F (L)', final |
+| `lq` (Q/F) | 15.83 L/h | Table S1, 'Q/F (L/h)', final |
+| `lvp` (Vp/F) | 435.25 L | Table S1, 'Vper/F (L)', final |
+| `etalka` | 0.5577^2 | Table S1 IIV 'ka' 55.77% |
+| `etalmtt` | 0.2972^2 | Table S1 IIV 'Mtt' 29.72% |
+| `etalcl` | 0.5142^2 | Table S1 IIV 'CL/F' 51.42% |
+| `etalvc` | 0.6652^2 | Table S1 IIV 'Vcentr/F' 66.52% |
+| `propSd` | 0.3797 | Table S1 'Residual variability (%)' 37.97 |
+| Concentration units ng/mL (x1000 of mg/L) | -- | Methods 2.2 (assay in ng/mL); Figure S4 axis in mg/L |
+
+# Typical-value steady state
+
+Patients were sampled at steady state, so every simulation here gives 60 once-
+daily doses and looks at the last dosing interval (day 60).
+
+```{r typical, message = FALSE}
+doses <- c(45, 30, 15)
+tau <- 24
+n_dose <- 60
+t_last <- (n_dose - 1) * tau
+
+make_ss_events <- function(ids, dose, obs_times) {
+  dose_rows <- data.frame(
+    id = ids, time = 0, amt = dose, evid = 1L, cmt = "depot",
+    ii = tau, addl = n_dose - 1L
+  )
+  obs_rows <- expand.grid(id = ids, time = t_last + obs_times)
+  obs_rows$amt <- 0
+  obs_rows$evid <- 0L
+  obs_rows$cmt <- "central"
+  obs_rows$ii <- 0
+  obs_rows$addl <- 0L
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+mod_typ <- rxode2::zeroRe(mod)
+obs_grid <- seq(0, tau, by = 0.25)
+
+typ <- lapply(doses, function(d) {
+  ev <- make_ss_events(1L, d, obs_grid)
+  s <- as.data.frame(rxode2::rxSolve(mod_typ, ev, returnType = "data.frame"))
+  s$dose <- d
+  s$tad <- s$time - t_last
+  s
+}) |>
+  dplyr::bind_rows()
+
+typ_summary <- typ |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    cmax = max(Cc),
+    tmax = tad[which.max(Cc)],
+    cmin = Cc[tad == tau],
+    auctau = sum(diff(tad) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(auc_closed = dose / exp(mod$theta[["lcl"]]) * 1000) |>
+  dplyr::arrange(dplyr::desc(dose))
+
+typ_summary |>
+  dplyr::rename(
+    "Dose (mg/day)" = dose, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin, "AUCtau (ng*h/mL)" = auctau,
+    "Dose/CL (ng*h/mL)" = auc_closed
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+At the typical values the number of transit compartments is
+`Mtt * ka - 1` = `r round(4.525 * 0.979 - 1, 3)`.
+
+```{r typical-gates}
+# Linear model at steady state: AUCtau must equal Dose / (CL/F) exactly, which
+# checks the transit input delivers the whole dose and the mg -> ng/mL scaling.
+# Same parameters on both sides; the residual is trapezoid + solver error.
+stopifnot(
+  all(abs(typ_summary$auctau / typ_summary$auc_closed - 1) < 1e-3),
+  # Linear in dose: Cmin scales exactly with dose.
+  abs(typ_summary$cmin[typ_summary$dose == 45] /
+        typ_summary$cmin[typ_summary$dose == 15] - 3) < 1e-6
+)
+```
+
+```{r typical-plot, fig.cap = "Typical-value steady-state ponatinib profiles over the day-60 dosing interval, with the three efficacy thresholds of Figure 1 of Galimberti 2024."}
+ggplot(typ, aes(tad, Cc, colour = factor(dose))) +
+  geom_line() +
+  geom_hline(yintercept = c(5.3, 10.7, 21.3), linetype = "dashed", colour = "grey40") +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(
+    x = "Time after dose (h)", y = "Ponatinib (ng/mL)",
+    colour = "Dose (mg/day)"
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and stochastic simulation
+
+The model has no covariates, so the cohort is defined by dose alone: 150
+virtual patients per dose, each at steady state.
+
+```{r cohort}
+n_per_arm <- 150
+rxode2::rxSetSeed(20240311)
+
+cohort_ev <- lapply(seq_along(doses), function(i) {
+  ids <- (i - 1L) * n_per_arm + seq_len(n_per_arm)
+  ev <- make_ss_events(ids, doses[i], obs_grid)
+  ev$dose <- doses[i]
+  ev
+}) |>
+  dplyr::bind_rows()
+
+sim <- rxode2::rxSolve(
+  mod, cohort_ev, returnType = "data.frame",
+  keep = "dose"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - t_last, treatment = paste(dose, "mg/day"))
+```
+
+## Transit input across dosing intervals
+
+The Savic transit input is driven by the most recent dose only, so the part
+of a dose still in transit when the next dose is given is not carried
+forward. The input is a gamma density with shape `Mtt * ka` and rate `ka`,
+so the lost fraction per dose is its upper tail at 24 h. Over the last
+dosing interval the drug eliminated, `CL * AUCtau`, must therefore equal the
+dose entering in that interval, `(1 - tail) * Dose`, minus the rise in the
+amount in the body (zero once a subject is at steady state; a few virtual
+patients with low CL and large volumes are still accumulating after
+`r n_dose` days). The check below asserts that mass balance subject by
+subject.
+
+```{r transit-tail}
+per_subject <- sim |>
+  dplyr::group_by(id, dose, treatment) |>
+  dplyr::summarise(
+    ka = ka[1], mtt = mtt[1], cl = cl[1],
+    auctau = sum(diff(tad) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cmin = Cc[tad == tau],
+    body_start = (depot + central + peripheral1)[tad == 0],
+    body_end = (depot + central + peripheral1)[tad == tau],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    tail_frac = pgamma(tau, shape = mtt * ka, rate = ka, lower.tail = FALSE),
+    eliminated = auctau * cl / 1000,
+    expected = (1 - tail_frac) * dose - (body_end - body_start),
+    accumulation = (body_end - body_start) / dose
+  )
+
+quantile(per_subject$tail_frac, c(0.5, 0.9, 0.99, 1))
+quantile(per_subject$accumulation, c(0.5, 0.9, 0.99, 1))
+
+# Same drawn parameters on both sides, so the difference is numerical only
+# (trapezoid on a 15-minute grid plus solver tolerance).
+stopifnot(
+  nrow(per_subject) == 3 * n_per_arm,
+  all(abs(per_subject$eliminated / per_subject$expected - 1) < 5e-3)
+)
+```
+
+For the typical patient the lost fraction is `r signif(pgamma(24, 4.525 * 0.979, 0.979, lower.tail = FALSE), 2)`;
+across the cohort its median is `r signif(median(per_subject$tail_frac), 2)`,
+so the single-dose closed form is a negligible approximation for once-daily
+dosing.
+
+## Predicted Cmin against the efficacy thresholds (Figure 1)
+
+Figure 1 of Galimberti 2024 reports, by dose, the share of the 38 sampled
+occasions whose model-predicted Cmin reached 5.3, 10.7 and 21.3 ng/mL. The
+simulated shares below use the individual Cmin without residual error (the
+paper's Cmin values were model predictions).
+
+```{r thresholds}
+paper_fig1 <- data.frame(
+  treatment = c("45 mg/day", "30 mg/day", "15 mg/day"),
+  n_paper = c(9, 17, 12),
+  paper_5.3 = c(100, 100, 100),
+  paper_10.7 = c(88.9, 82.4, 41.6),
+  paper_21.3 = c(44.4, 35.3, 0)
+)
+
+sim_thresh <- per_subject |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median_cmin = median(cmin),
+    sim_5.3 = 100 * mean(cmin >= 5.3),
+    sim_10.7 = 100 * mean(cmin >= 10.7),
+    sim_21.3 = 100 * mean(cmin >= 21.3),
+    .groups = "drop"
+  )
+
+paper_fig1 |>
+  dplyr::left_join(sim_thresh, by = "treatment") |>
+  dplyr::select(
+    treatment, n_paper, median_cmin, paper_5.3, sim_5.3,
+    paper_10.7, sim_10.7, paper_21.3, sim_21.3
+  ) |>
+  dplyr::rename(
+    "Dose" = treatment, "Occasions (paper)" = n_paper,
+    "Simulated median Cmin (ng/mL)" = median_cmin,
+    ">= 5.3, paper (%)" = paper_5.3, ">= 5.3, simulated (%)" = sim_5.3,
+    ">= 10.7, paper (%)" = paper_10.7, ">= 10.7, simulated (%)" = sim_10.7,
+    ">= 21.3, paper (%)" = paper_21.3, ">= 21.3, simulated (%)" = sim_21.3
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The simulated steady-state population reaches the thresholds more often
+than the paper's 38 occasions did, most visibly for 21.3 ng/mL, where the
+typical-value Cmin at 30 and 45 mg/day
+(`r round(typ_summary$cmin[typ_summary$dose == 30], 1)` and
+`r round(typ_summary$cmin[typ_summary$dose == 45], 1)` ng/mL) is already above
+the threshold while the paper reports 35% and 44% attainment.
+
+For reference, the table below repeats the comparison for the same model's
+concentration 24 h after a *single* dose, which leaves out the roughly
+two-fold accumulation to steady state, with the same virtual patients (same
+seed, so the same random effects).
+
+```{r thresholds-single-dose}
+rxode2::rxSetSeed(20240311)
+single_ev <- lapply(seq_along(doses), function(i) {
+  ids <- (i - 1L) * n_per_arm + seq_len(n_per_arm)
+  dplyr::bind_rows(
+    data.frame(id = ids, time = 0, amt = doses[i], evid = 1L, cmt = "depot"),
+    data.frame(id = ids, time = tau, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(dose = doses[i])
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+single <- rxode2::rxSolve(mod, single_ev, returnType = "data.frame", keep = "dose") |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = paste(dose, "mg/day"))
+
+single_thresh <- single |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median_c24 = median(Cc),
+    sd_5.3 = 100 * mean(Cc >= 5.3),
+    sd_10.7 = 100 * mean(Cc >= 10.7),
+    sd_21.3 = 100 * mean(Cc >= 21.3),
+    .groups = "drop"
+  )
+
+paper_fig1 |>
+  dplyr::left_join(single_thresh, by = "treatment") |>
+  dplyr::select(
+    treatment, median_c24, paper_5.3, sd_5.3,
+    paper_10.7, sd_10.7, paper_21.3, sd_21.3
+  ) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Simulated median C24, single dose (ng/mL)" = median_c24,
+    ">= 5.3, paper (%)" = paper_5.3, ">= 5.3, single dose (%)" = sd_5.3,
+    ">= 10.7, paper (%)" = paper_10.7, ">= 10.7, single dose (%)" = sd_10.7,
+    ">= 21.3, paper (%)" = paper_21.3, ">= 21.3, single dose (%)" = sd_21.3
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The paper's shares fall between the two simulations: they match the
+single-dose values at 45 mg/day and for 10.7 ng/mL at 30 mg/day, and lie
+between the single-dose and steady-state values elsewhere. The paper does
+not say how its Cmin predictions handled the dosing history,
+and the 38 observations cannot be re-examined, so this is reported as an
+observation, not a correction: the packaged model is the published one, and
+it predicts steady-state concentrations when given the full once-daily
+dosing history. The paper's shares also reflect a small, heavily pre-treated
+real-world cohort with dose reductions for toxicity and possible incomplete
+adherence (Discussion), none of which is in the population model.
+
+## Measured concentrations by dose
+
+Section 3.2 reports the mean +/- SD of the measured concentrations per dose
+group. The samples were taken at recorded but unpublished times after the
+morning dose; Figure S4 shows them spread over roughly 0.5-24 h. The
+simulation below draws one sample per virtual patient at a uniformly random
+time in the dosing interval and includes residual error, which is the
+closest available analogue.
+
+```{r measured}
+rxode2::rxSetSeed(20240312)
+random_sample <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::slice_sample(n = 1) |>
+  dplyr::ungroup()
+
+measured <- data.frame(
+  treatment = c("45 mg/day", "30 mg/day", "15 mg/day"),
+  paper_mean = c(41.99, 34.27, 15.25),
+  paper_sd = c(23.77, 15.19, 8.56)
+)
+
+meas_cmp <- random_sample |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim_mean = mean(sim), sim_sd = sd(sim), .groups = "drop") |>
+  dplyr::right_join(measured, by = "treatment") |>
+  dplyr::mutate(ratio = sim_mean / paper_mean)
+
+meas_cmp |>
+  dplyr::select(treatment, paper_mean, sim_mean, paper_sd, sim_sd) |>
+  dplyr::rename(
+    "Dose" = treatment, "Paper mean (ng/mL)" = paper_mean,
+    "Simulated mean (ng/mL)" = sim_mean, "Paper SD (ng/mL)" = paper_sd,
+    "Simulated SD (ng/mL)" = sim_sd
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The simulated means are higher than the measured means at every dose (by
+`r paste(sprintf("%.1f", meas_cmp$ratio), collapse = ", ")`-fold at
+`r paste(meas_cmp$treatment, collapse = ", ")`), and the
+measured means are not proportional to dose (34.3 ng/mL at 30 mg/day against
+42.0 ng/mL at 45 mg/day), in line with the paper's finding that daily dose
+and plasma concentration were not significantly correlated. Measured samples were drawn mostly in
+the second half of the dosing interval (Figure S4), where concentrations are
+lower than the interval average, so part of the gap is sampling time; the
+rest is the same gap as in the threshold comparison above.
+
+```{r vpc-plot, fig.cap = "Simulated steady-state concentrations (median and 5th-95th percentiles, with residual error) by dose. Compare with the prediction-corrected VPC of Supplementary Figure S4, whose axis is in mg/L."}
+sim |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_x_continuous(breaks = seq(0, 24, 6)) +
+  labs(x = "Time after dose (h)", y = "Ponatinib (ng/mL)") +
+  theme_bw()
+```
+
+# PKNCA
+
+Steady-state NCA over the day-60 interval for each dose.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, tad, Cc)
+
+dose_df <- conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(
+    tad = 0,
+    amt = as.numeric(sub(" mg/day", "", treatment))
+  )
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + id)
+intervals <- data.frame(
+  start = 0, end = tau,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+nca_summary <- nca_res |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+
+nca_summary |>
+  dplyr::rename(
+    "Dose" = treatment, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin, "AUC0-24 (ng*h/mL)" = auclast,
+    "Cavg (ng/mL)" = cav
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+Galimberti 2024 reports no NCA parameters, so there is no published NCA
+table to compare against. The closest published quantity is the mean
+measured concentration per dose group (Section 3.2), which for samples
+spread evenly over the dosing interval would estimate Cavg; the comparison
+is approximate because the sampling times were not uniform.
+
+```{r nca-compare}
+reference <- data.frame(
+  treatment = measured$treatment,
+  cav = measured$paper_mean
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca, reference,
+  by = "treatment", params = "cav",
+  units = c(cav = "ng/mL")
+)
+knitr::kable(cmp)
+```
+
+All three rows exceed the 20% flag (starred). This is the same gap as in the
+measured-concentration comparison above, with the added caveat that the
+measured means are of samples taken mostly late in the dosing interval, not
+an interval average.
+
+```{r nca-gate}
+# PKNCA's median AUC0-24 must match the median of the per-subject trapezoid
+# AUC above: same profiles, but PKNCA uses log-down trapezoids where the
+# per-subject AUC is linear, so the two agree to grid error only.
+pk_auc <- nca_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(auc = median(PPORRES), .groups = "drop")
+tr_auc <- per_subject |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(auc = median(auctau), .groups = "drop")
+chk <- dplyr::inner_join(pk_auc, tr_auc, by = "treatment")
+stopifnot(nrow(chk) == 3, all(abs(chk$auc.x / chk$auc.y - 1) < 1e-3))
+```
+
+# IIV scale: the alternative reading
+
+Table S1 prints the final IIV as percentages without saying whether they are
+`100 * omega` (the SD of the log-scale random effect, which is what Monolix
+estimates and reports) or a log-normal coefficient of variation. The model
+reads them as `100 * omega`, because the same column gives the proportional
+residual error `b` as a percentage too, and Monolix has no CV form for `b`.
+The other reading, `omega^2 = log(1 + CV^2)`, gives smaller variances:
+
+```{r iiv-alt}
+iiv_pct <- c(etalka = 55.77, etalmtt = 29.72, etalcl = 51.42, etalvc = 66.52)
+data.frame(
+  eta = names(iiv_pct),
+  printed = iiv_pct,
+  omega2_sd_reading = (iiv_pct / 100)^2,
+  omega2_cv_reading = log(1 + (iiv_pct / 100)^2)
+) |>
+  dplyr::rename(
+    "Random effect" = eta, "Table S1 (%)" = printed,
+    "omega^2, 100*omega reading (used)" = omega2_sd_reading,
+    "omega^2, CV reading" = omega2_cv_reading
+  ) |>
+  knitr::kable(digits = 4, row.names = FALSE)
+
+mod_cv <- mod |>
+  rxode2::ini(
+    etalka ~ 0.27081,
+    etalmtt ~ 0.084642,
+    etalcl ~ 0.23460,
+    etalvc ~ 0.36637
+  )
+stopifnot(
+  abs(mod_cv$omega["etalvc", "etalvc"] - log(1 + 0.6652^2)) < 1e-4,
+  abs(mod_cv$omega["etalcl", "etalcl"] - log(1 + 0.5142^2)) < 1e-4
+)
+
+rxode2::rxSetSeed(20240311)
+sim_cv <- rxode2::rxSolve(mod_cv, cohort_ev, returnType = "data.frame", keep = "dose") |>
+  as.data.frame() |>
+  dplyr::filter(time == t_last + tau)
+
+dplyr::bind_rows(
+  per_subject |> dplyr::transmute(dose, cmin, reading = "100*omega (used)"),
+  sim_cv |> dplyr::transmute(dose, cmin = Cc, reading = "CV")
+) |>
+  dplyr::group_by(dose, reading) |>
+  dplyr::summarise(
+    p05 = quantile(cmin, 0.05), p50 = median(cmin), p95 = quantile(cmin, 0.95),
+    pct_ge_21.3 = 100 * mean(cmin >= 21.3),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(dplyr::desc(dose), reading) |>
+  dplyr::rename(
+    "Dose (mg/day)" = dose, "IIV reading" = reading,
+    "Cmin P5 (ng/mL)" = p05, "Cmin median (ng/mL)" = p50,
+    "Cmin P95 (ng/mL)" = p95, "Cmin >= 21.3 (%)" = pct_ge_21.3
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The two readings differ mainly in the width of the Cmin distribution, not
+its centre, and neither brings the simulated threshold attainment down to the
+paper's Figure 1 shares. The data available (38 sparse samples, the
+prediction-corrected VPC in Figure S4) cannot separate them.
+
+# Assumptions and deviations
+
+* **IIV scale.** The Table S1 IIV percentages are read as `100 * omega`; see
+  the section above for the alternative reading and its effect.
+* **Absorption.** The supplement states that only the transit route was kept
+  and that ka equals ktr, with `Mtt = (n + 1) / ktr`. The model therefore
+  uses a Savic transit input (non-integer `n = Mtt * ka - 1`, 3.43 at the
+  typical values) into a depot that empties at rate ka. Hanley 2022's second
+  (lag-time) absorption route, its fraction F2 and its absorption rate Ka2
+  are not part of this model.
+* **Single-dose transit input.** The closed-form transit input uses the most
+  recent dose only. For once-daily dosing the part of a dose still in transit
+  at the next dose is about 3e-7 for the typical patient (see the transit
+  section above).
+* **No covariates.** Table S1 has no covariate rows. Hanley 2022's effects of
+  age and body weight on Vc/F are not part of the Galimberti fit, and the
+  footnote's mention of body weight ('BW') has no matching row.
+* **No IIV on Q/F or Vp/F, and no CL/F-Vc/F correlation.** Table S1 lists
+  IIV only for ka, Mtt, CL/F and Vc/F, and no correlation; Hanley 2022's
+  CL/F-Vc/F correlation (63.68%) is not part of this fit.
+* **Residual error.** Table S1 has one residual row in percent and no
+  additive term, so it is the Monolix proportional error `b = 0.3797`.
+* **Initial-values column.** The Table S1 'Initial values' RSE for ka1
+  (94.4%) is Hanley 2022's RSE for F2; Hanley's RSE for Ka1 is 4.06%. This
+  affects only the initial-values column, which the model does not use.
+* **Threshold counts in the text.** Section 3.2 says that 27 patients reached
+  21.3 ng/mL and 10 reached 10.7 ng/mL; the per-dose counts in the same
+  section and Figure 1 add up to the reverse (27 of 38 occasions at
+  >= 10.7 ng/mL, 10 at >= 21.3 ng/mL). The vignette uses the per-dose
+  counts of Figure 1.
+* **Figure 1 threshold shares.** The paper's per-dose shares of Cmin above
+  10.7 and 21.3 ng/mL are lower than the model's steady-state Cmin gives and
+  lie between those and the model's concentration 24 h after a single dose;
+  the paper does not describe the dosing history used for its Cmin
+  predictions. The model is shipped as published; the comparison is shown
+  above and not asserted.
+* **Literature check.** No erratum or correction for Galimberti 2024 was
+  found in Europe PMC on 2026-12-09.

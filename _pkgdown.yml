@@ -8206,6 +8206,8 @@ navbar:
         href: articles/Li_2017_pomalidomide.html
       - text: "Pomalidomide renalcat (Li 2017)"
         href: articles/Li_2017_pomalidomide.html
+      - text: "Ponatinib (Galimberti 2024)"
+        href: articles/Galimberti_2024_ponatinib.html
       - text: "Ponatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Ponezumab (Nicholas 2009)"
@@ -12466,6 +12468,7 @@ articles:
   - articles/Gadkar_2022_pi3kiColitis_qsp
   - articles/Gafar_2026_rifampicin
   - articles/Gaffney_2026_niraparib
+  - articles/Galimberti_2024_ponatinib
   - articles/Gall_2023_intestinal_epithelium_toxicity
   - articles/GallegoHernandez_2026_linezolid
   - articles/Gallo_2021_remdesivir_pbpk
