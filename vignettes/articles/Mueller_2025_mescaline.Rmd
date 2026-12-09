@@ -200,8 +200,8 @@ sim_typical <- dplyr::bind_rows(lapply(as.character(doses$condition), solve_pk))
 
 ```{r pknca-helper}
 run_nca <- function(sim) {
+  stopifnot(all(is.finite(sim$Cc)))
   conc <- sim |>
-    dplyr::filter(!is.na(Cc)) |>
     dplyr::mutate(Cc = pmax(Cc, 0)) |>
     dplyr::select(id, time, Cc, condition)
   conc <- dplyr::bind_rows(

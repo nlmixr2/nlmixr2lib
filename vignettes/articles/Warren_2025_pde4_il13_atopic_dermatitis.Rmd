@@ -304,8 +304,8 @@ ss |>
 Steady-state NCA over the last dosing interval (Recipe 3), stratified by arm.
 
 ```{r pknca}
+stopifnot(all(is.finite(sim$Cc)))
 sim_nca <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, treatment)
 
 # Guarantee a time = 0 row per (id, treatment); pre-dose Cc = 0 for an oral drug.

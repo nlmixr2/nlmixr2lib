@@ -2,6 +2,8 @@
 
 # development version
 
+- `Choi_2011_remifentanil`, `Dimelow_2018_avibactam`, `Dolder_2017_lysergide_anydrugeffect`, `Kim_2026_zolpidem_crt`, `Kim_2026_zolpidem_dsst`, `McCarthy_2016_artefenomel`, `Mo_2024_shikimicAcid_pig_iv`, `Mueller_2025_mescaline_egodissolution`, `Mueller_2025_mescaline_gooddrugeffect`, `Na_2025_hosu53_dog`, `Nielsen_2011_moxifloxacin`, `PerezGuille_2018_dexmedetomidine`, `vanOs_2024_temocillin_atcc25922`, `vanOs_2024_temocillin_isolmic4`, `Warren_2025_apremilast`, `Zhang_2016_doxycycline_killrate` and `Zhang_2019_doxycycline_killrate` now floor the base of their non-integer Hill or power term at zero with `max(x, 0)`, as their sibling models already do. Long after the last dose, integration noise could take the concentration or effect compartment slightly negative, where the power is NaN: a missing PD output, or a failed subject when the term feeds a state. Where the old forms were finite, the simulated values are unchanged. The Choi 2011, Dimelow 2018, Dolder 2017, Kim 2026, McCarthy 2016, Mo 2024, Mueller 2025, Perez-Guille 2018, van Os 2024, Warren 2025, Zhang 2016 and Zhang 2019 articles now assert that the simulated concentrations they analyse are finite instead of filtering out missing values.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -268,8 +268,9 @@ PKNCA is run on the simulated plasma profiles using the single-dose
 recipe, with a treatment grouping for the cohort summary.
 
 ```{r pknca}
+stopifnot(all(is.finite(sim_cc$Cc)))
 sim_nca <- sim_cc |>
-  dplyr::filter(time <= total_h, !is.na(Cc)) |>
+  dplyr::filter(time <= total_h) |>
   dplyr::select(id, time, Cc, treatment)
 
 dose_df <- events |>

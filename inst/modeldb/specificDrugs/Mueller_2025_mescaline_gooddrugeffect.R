@@ -108,7 +108,10 @@ Mueller_2025_mescaline_gooddrugeffect <- function() {
     # Effect site (ug/L): dCe/dt = ke0 * (Cp - Ce).
     d/dt(effect) <- ke0 * (Cc - effect)
 
-    gooddrugeffectvas <- emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect
+    # compartment slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    gooddrugeffectvas <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc ~ prop(propSd)
     gooddrugeffectvas ~ add(addSd_gooddrugeffectvas)

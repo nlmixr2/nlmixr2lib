@@ -149,8 +149,11 @@ PerezGuille_2018_dexmedetomidine <- function() {
 
     # 6. PD response as fraction of baseline (So fixed to 1 per Methods):
     #    response_t / baseline = 1 - Imax * Cc^gamma / (IC50^gamma + Cc^gamma)
-    HR  <- 1 - imax_hr  * Cc^hill_hr  / (ic50_hr^hill_hr  + Cc^hill_hr)
-    MAP <- 1 - imax_map * Cc^hill_map / (ic50_map^hill_map + Cc^hill_map)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    HR  <- 1 - imax_hr  * cc_pos^hill_hr  / (ic50_hr^hill_hr  + cc_pos^hill_hr)
+    MAP <- 1 - imax_map * cc_pos^hill_map / (ic50_map^hill_map + cc_pos^hill_map)
 
     # 7. Observation models
     Cc  ~ prop(propSd)

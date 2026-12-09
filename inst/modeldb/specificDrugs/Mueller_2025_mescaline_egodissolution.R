@@ -110,7 +110,10 @@ Mueller_2025_mescaline_egodissolution <- function() {
     # Effect site (ug/L): dCe/dt = ke0 * (Cp - Ce).
     d/dt(effect) <- ke0 * (Cc - effect)
 
-    egodissolutionvas <- emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect
+    # compartment slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    egodissolutionvas <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc ~ prop(propSd)
     egodissolutionvas ~ add(addSd_egodissolutionvas)
