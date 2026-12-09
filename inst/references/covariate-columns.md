@@ -16358,17 +16358,6 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Aoyama_2012_sepantronium.R` (proportional change of -4.5% on CL for HRPC patients relative to the NSCLC reference; ratio THETA_HRPC = 0.955 in the paper's power form), `Lacy_2018_cabozantinib.R` (multiplicative fractional effect on CL/F = -0.009 and on Vc/F = -0.241 for CRPC patients relative to the healthy-volunteer reference; Lacy 2018 enrolled 823 CRPC patients across Studies XL184-203, XL184-306, and XL184-307, the largest cancer-type cohort in the integrated popPK analysis). `Krishnatry_2022_molibresib_platelets.R` (castration-resistant prostate cancer, control-stream CANCER level 8, sharing one effect with `TUMTP_NUT`: the Friberg feedback exponent gamma is multiplied by `1 - 0.306`; n = 35 of 193).
 - **Notes:** Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC` decomposition pattern. Scope: general because prostate-cancer cohorts (under either HRPC or CRPC nomenclature) recur across small-molecule and targeted-therapy popPK analyses. The "hormone-refractory" wording reflects the 2010s convention; modern papers using CRPC map onto the same canonical.
 
-### TUMTP_GIST (**canonical for gastrointestinal stromal tumour tumor-type indicator**)
-- **Description:** 1 = gastrointestinal stromal tumour (GIST), 0 = other tumor types.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** general
-- **Reference category:** 0 = all other tumor types in the source analysis.
-- **Source aliases:**
-  - `CANCER` (Krishnatry 2022) -- integer-coded tumor type with GIST at level 3; decompose into `TUMTP_GIST = as.integer(CANCER == 3)`.
-- **Example models:** `Krishnatry_2022_molibresib_platelets.R` (multiplies the Friberg feedback exponent gamma by `1 + 0.370` against a pooled breast / colorectal / lung / neuroblastoma / myeloma reference; n = 13 of 193), `Khosravan_2021_sunitinib.R` (`(1 - 0.274 x TUM_Solid)` on CL/F and `(1 - 0.299 x TUM_Solid)` on Vc/F), `Khosravan_2021_sunitinib_su12662.R` (CL/F and Vc/F of the metabolite), and the Khosravan 2021 sunitinib PK-PD family, which carries the parent PK layer and adds tumor-type effects on the platelet baseline and EC50 (`Khosravan_2021_sunitinib_plt.R`) and the lymphocyte baseline and MTT (`Khosravan_2021_sunitinib_lymphocytes.R`).
-- **Notes:** Follows the `TUMTP_<GROUP>` decomposition pattern. A given subject has at most one `TUMTP_<GROUP>` indicator set to 1.
-
 ### TUMTP_NUT (**canonical for NUT carcinoma tumor-type indicator**)
 - **Description:** 1 = NUT carcinoma (NUT midline carcinoma; carcinoma with a rearrangement of the nuclear protein in testis gene), 0 = other tumor types.
 - **Units:** (binary)
@@ -16412,6 +16401,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `TUM_Solid` (`TUMSolid`) -- Khosravan 2021 sunitinib equations, with the OPPOSITE orientation (1 = non-GIST solid tumour, 0 = GIST); applied as `(1 - TUMTP_GIST)` so the published coefficients stay literal.
   - `TUMR` -- Khosravan 2016 sunitinib (Clin Pharmacokinet 55:1251), 1 = GIST, 0 = renal cell carcinoma; same orientation as this canonical.
+  - `CANCER` (Krishnatry 2022) -- integer-coded tumor type with GIST at level 3; decompose into `TUMTP_GIST = as.integer(CANCER == 3)`.
 - **Example models:** `Khosravan_2021_sunitinib.R` (`(1 - 0.274 x TUM_Solid)` on CL/F and `(1 - 0.299 x TUM_Solid)` on Vc/F), `Khosravan_2021_sunitinib_su12662.R` (CL/F and Vc/F of the metabolite), and the Khosravan 2021 sunitinib PK-PD family, which carries the parent PK layer and adds tumor-type effects on the platelet baseline and EC50 (`Khosravan_2021_sunitinib_plt.R`) and the lymphocyte baseline and MTT (`Khosravan_2021_sunitinib_lymphocytes.R`), `Krishnatry_2022_molibresib_platelets.R` (multiplies the Friberg feedback exponent gamma by `1 + 0.370` against a pooled breast / colorectal / lung / neuroblastoma / myeloma reference; n = 13 of 193).
 - **Notes:** Member of the `TUMTP_<type>` family. GIST cohorts recur in tyrosine-kinase-inhibitor programmes (imatinib, sunitinib, regorafenib, ripretinib, avapritinib). Distinct from `TUMTP_SOLID`, whose contrast is solid tumour against haematologic malignancy; Khosravan 2021's 'solid tumours' are the non-GIST solid tumours, so they map to `TUMTP_GIST = 0`, not to `TUMTP_SOLID`.
 
