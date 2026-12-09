@@ -9728,6 +9728,8 @@ navbar:
         href: articles/Brooks_2021_tacrolimus.html
       - text: "Tacrolimus (Cai 2022)"
         href: articles/Cai_2022_tacrolimus.html
+      - text: "Tacrolimus (Campagne 2018)"
+        href: articles/Campagne_2018_tacrolimus.html
       - text: "Tacrolimus (Cao 2026)"
         href: articles/Cao_2026_tacrolimus.html
       - text: "Tacrolimus (Chamzas 2024)"
@@ -11907,6 +11909,7 @@ articles:
   - articles/Caldes_2009_ganciclovir
   - articles/Calvier_2018_iv1cmt_dispersion
   - articles/Cammarata_2024_sulbactam_durlobactam
+  - articles/Campagne_2018_tacrolimus
   - articles/Campagne_2019_cyclophosphamide_mouse
   - articles/Campagne_2024_methotrexate
   - articles/Campbell_2023_chloroprene
