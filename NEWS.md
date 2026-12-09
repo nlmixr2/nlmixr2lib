@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Phan 2024 bamlanivimab SARS-CoV-2 resistance viral-dynamics QSP models, logistic-proliferation and innate-immune-response forms ([doi:10.1371/journal.ppat.1011680](https://doi.org/10.1371/journal.ppat.1011680)) -- adults with mild-to-moderate COVID-19 and treatment-emergent bamlanivimab resistance with viral rebound.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
