@@ -11322,6 +11322,83 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (linear and uncentred, `0.0069` per ng/mL on the logit of SVR12, plus the product term with `CAV_DACLATASVIR`; values from `modellib('Osawa_2018_asunaprevir')`, analysis-set medians 163.7 ng/mL on the 100 mg twice-daily softgel capsule, 268.4 and 590.2 ng/mL on the 200 and 600 mg twice-daily tablets).
 - **Notes:** Member of the self-extending `CAV_<full INN>` family; see `CAV_ERVOGASTAT`. The formulation matters: the softgel capsule gives roughly twice the exposure of the same tablet dose, so state the formulation with the dose when deriving the column.
 
+### CMAX_RS1 (**canonical for group-mean peak plasma concentration of the anonymized radiosensitizer Rs1**)
+- **Description:** Observed maximum plasma concentration of the anonymized ATM-inhibitor radiosensitizer Rs1 (Baaz 2023), averaged over all animals of a dose group after the first oral dose, and applied as the radiosensitizer exposure at every radiation fraction. The source tested PK-model concentrations and average concentrations and kept the group-mean Cmax as the best driver; it observed no accumulation on repeated daily dosing. The model multiplies it by the radiosensitizer's two potency coefficients to enhance the linear-quadratic radiation kill, `(1 + a C)`, and the accumulated radiation dose of the long-term growth inhibition, `(1 + b C)`. Founding-model values (Baaz 2023 Table 2): study 1 100 mg/kg -> 1; study 2 10 / 50 / 200 mg/kg -> 1 / 2 / 9; study 3 25 / 50 / 100 mg/kg -> 5 / 6 / 7 ug/mL.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for vehicle, radiation-only and other-radiosensitizer records, where both enhancement factors reduce to 1.
+- **Source aliases:**
+  - `C`, `Cmax` with compound `Rs1` -- Baaz 2023 Eqs. 9-10 and Table 2 ('Observed average maximum concentration').
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R` (enhancement of the LQ kill `e_cmax_rs1_radkill` and of the accumulated dose `e_cmax_rs1_raddose`).
+- **Notes:** Member of the `CMAX_<DRUG>` family. The source anonymizes its three compounds as Rs1, Rs2 and Rs3 and gives no INN or development code, so the compound token is the source label. Siblings `CMAX_RS1`, `CMAX_RS2` and `CMAX_RS3`; each treatment group receives at most one, so at most one is non-zero per animal. A group-level value, not an individual Cmax: give every animal of a dose group the same value.
+
+### CMAX_RS2 (**canonical for group-mean peak plasma concentration of the anonymized radiosensitizer Rs2**)
+- **Description:** Observed maximum plasma concentration of the anonymized ATM-inhibitor radiosensitizer Rs2 (Baaz 2023), averaged over all animals of a dose group after the first oral dose, and applied as the radiosensitizer exposure at every radiation fraction. The source tested PK-model concentrations and average concentrations and kept the group-mean Cmax as the best driver; it observed no accumulation on repeated daily dosing. The model multiplies it by the radiosensitizer's two potency coefficients to enhance the linear-quadratic radiation kill, `(1 + a C)`, and the accumulated radiation dose of the long-term growth inhibition, `(1 + b C)`. Founding-model values (Baaz 2023 Table 2): study 1 25 / 100 mg/kg -> 2 / 5 ug/mL.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for vehicle, radiation-only and other-radiosensitizer records, where both enhancement factors reduce to 1.
+- **Source aliases:**
+  - `C`, `Cmax` with compound `Rs2` -- Baaz 2023 Eqs. 9-10 and Table 2 ('Observed average maximum concentration').
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R` (enhancement of the LQ kill `e_cmax_rs2_radkill` and of the accumulated dose `e_cmax_rs2_raddose`).
+- **Notes:** Member of the `CMAX_<DRUG>` family. The source anonymizes its three compounds as Rs1, Rs2 and Rs3 and gives no INN or development code, so the compound token is the source label. Siblings `CMAX_RS1`, `CMAX_RS2` and `CMAX_RS3`; each treatment group receives at most one, so at most one is non-zero per animal. A group-level value, not an individual Cmax: give every animal of a dose group the same value.
+
+### CMAX_RS3 (**canonical for group-mean peak plasma concentration of the anonymized radiosensitizer Rs3**)
+- **Description:** Observed maximum plasma concentration of the anonymized ATM-inhibitor radiosensitizer Rs3 (Baaz 2023), averaged over all animals of a dose group after the first oral dose, and applied as the radiosensitizer exposure at every radiation fraction. The source tested PK-model concentrations and average concentrations and kept the group-mean Cmax as the best driver; it observed no accumulation on repeated daily dosing. The model multiplies it by the radiosensitizer's two potency coefficients to enhance the linear-quadratic radiation kill, `(1 + a C)`, and the accumulated radiation dose of the long-term growth inhibition, `(1 + b C)`. Founding-model values (Baaz 2023 Table 2): study 1 20 mg/kg -> 7 ug/mL.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for vehicle, radiation-only and other-radiosensitizer records, where both enhancement factors reduce to 1.
+- **Source aliases:**
+  - `C`, `Cmax` with compound `Rs3` -- Baaz 2023 Eqs. 9-10 and Table 2 ('Observed average maximum concentration').
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R` (enhancement of the LQ kill `e_cmax_rs3_radkill` and of the accumulated dose `e_cmax_rs3_raddose`).
+- **Notes:** Member of the `CMAX_<DRUG>` family. The source anonymizes its three compounds as Rs1, Rs2 and Rs3 and gives no INN or development code, so the compound token is the source label. Siblings `CMAX_RS1`, `CMAX_RS2` and `CMAX_RS3`; each treatment group receives at most one, so at most one is non-zero per animal. A group-level value, not an individual Cmax: give every animal of a dose group the same value.
+
+### AUCMIC_ENROFLOXACIN (**canonical for the enrofloxacin AUC24h/MIC PK/PD index, carried as a ratio**)
+- **Description:** Enrofloxacin PK/PD index formed as the area under the concentration-time curve over 24 h divided by the MIC of the challenge isolate (AUC24h/MIC), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model as an ALREADY-FORMED RATIO. Member of the `AUCMIC_<DRUG>` family (siblings `AUCMIC_TYLO`, `AUCMIC_TILM`, `AUCMIC_CEFQ`, `AUCMIC_FLOR`); see the `AUCMIC_TYLO` entry for the family definition and the ratio-versus-split rule. Distinct from `AUC_ENRO`, which carries an ABSOLUTE 24 h intestinal-content enrofloxacin exposure that the consuming model divides by its own `mic` parameter. Units: equivalently `h*ug/mL` divided by `ug/mL`.
+- **Units:** h
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for the drug-free growth control so the sigmoid term vanishes and the predicted 0-24 h change in log10 CFU/mL reduces to the zero-exposure value `e0`.
+- **Source aliases:**
+  - `AUC24h/MIC (h)` -- printed name in Wei 2023 (Front Pharmacol 14:1226936) Table 4 and Figure 5 (A1), computed from one-compartment WinNonlin fits to the in vitro dynamic-model medium concentrations. Wei 2023 reports EC50 = 24.00 h and a 3 log10 CFU/mL target of 23.29 h.
+- **Example models:** `Wei_2023_enrofloxacin_aucmic.R` (Wei 2023 in vitro one-compartment dynamic-model inhibitory sigmoid Emax fit for enrofloxacin alone against *Klebsiella pneumoniae* ZJ42; the index drives the 0-24 h change in log10 CFU/mL).
+- **Notes:** Specific scope -- enrofloxacin-specific, tied to a 24 h AUC convention. The drug token is spelled out per the naming ruling for new covariate columns; the older `AUC_ENRO` keeps its abbreviation. The ratio-carrying form was chosen because Wei 2023 plots but does not tabulate the per-arm index values and never states which MIC formed the denominator, and enrofloxacin-selected subpopulations with 4- to 8-fold raised MICs emerged within several of the fitted arms (Wei 2023 Table 3), so the reported ZJ42 MIC (0.13 ug/mL) cannot be shown to reconstruct the index column.
+
+### CMAXMIC_ENROFLOXACIN (**canonical for the enrofloxacin Cmax/MIC PK/PD index, carried as a ratio**)
+- **Description:** Enrofloxacin PK/PD index formed as the peak concentration divided by the MIC of the challenge isolate, supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model as an ALREADY-FORMED RATIO. Member of the `CMAXMIC_<DRUG>` family founded by `CMAXMIC_CEFQ`; see that entry and `AUCMIC_TYLO` for the ratio-versus-split rule. Units: a concentration divided by a concentration.
+- **Units:** (unitless)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for the drug-free growth control so the sigmoid term vanishes and the predicted change reduces to the zero-exposure value `e0`.
+- **Source aliases:**
+  - `Cmax/MIC` -- printed name in Wei 2023 (Front Pharmacol 14:1226936) Table 4 and Figure 5 (A2). Wei 2023 reports EC50 = 3.92 and a 3 log10 CFU/mL target of 3.18.
+- **Example models:** `Wei_2023_enrofloxacin_cmaxmic.R` (Wei 2023 in vitro one-compartment dynamic-model inhibitory sigmoid Emax fit for enrofloxacin alone against *Klebsiella pneumoniae* ZJ42; the paper's best-fitting enrofloxacin index, R^2 = 0.951).
+- **Notes:** Specific scope -- enrofloxacin-specific. Ratio-carrying rationale as for `AUCMIC_ENROFLOXACIN`.
+
+### FTMIC_ENROFLOXACIN (**canonical for the enrofloxacin percentage-of-interval-above-MIC PK/PD index**)
+- **Description:** Cumulative percentage of a 24 h period during which the enrofloxacin concentration exceeds the MIC of the challenge isolate (%T > MIC), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model. Member of the `FTMIC_<DRUG>` family (siblings `FTMIC_CEFQ`, `FTMIC_TILM`, `FTMIC_NEMONOXACIN`, `FTMIC_AMIKACIN`, `FTMIC_LINEZOLID`); see the `FTMIC_CEFQ` entry for why this index is always carried whole. On the PERCENT scale (0-100), not the 0-1 fraction scale.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for the drug-free growth control so the sigmoid term vanishes and the predicted change reduces to the zero-exposure value `e0`.
+- **Source aliases:**
+  - `%T > MIC` -- printed name in Wei 2023 (Front Pharmacol 14:1226936) Table 4 and Figure 5 (A3), defined in Materials and methods as "the cumulative percentage of time over a 24 h period in which the concentration exceeded the MIC". Wei 2023 reports EC50 = 72.47% and a 3 log10 CFU/mL target of 62.71%.
+- **Example models:** `Wei_2023_enrofloxacin_tmic.R` (Wei 2023 in vitro one-compartment dynamic-model inhibitory sigmoid Emax fit for enrofloxacin alone against *Klebsiella pneumoniae* ZJ42; the paper describes this curve as not conforming to the pharmacological effect and selects Cmax/MIC and AUC24h/MIC instead).
+- **Notes:** Specific scope -- enrofloxacin-specific, tied to a 24 h convention.
+
+### AUC_AVILAMYCIN (**canonical for the 24 h ex vivo exposure AUC of avilamycin in ileal content**)
+- **Description:** Avilamycin area under the total ileal-content concentration-time curve over a 24 h exposure window (AUC0-24h), used as the numerator of the (AUC0-24h/MIC)ex index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Huang 2022's ex vivo design each ileal-content sample, collected through a T-shaped ileal cannula after a single 4 mg/kg oral dose to pigs, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C.
+- **Units:** `h*ug/mL` (equivalently `mg*h/L`). Document per-model via `covariateData[[AUC_AVILAMYCIN]]$units` if a different exposure unit is reported.
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free control content so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the drug-free value `e0`.
+- **Source aliases:**
+  - `AUC0-24h` -- numerator of the PK/PD index `(AUC0-24h/MIC)ex` printed in Huang 2022 section 2.5.5 (the sigmoid driver `C`), Table 4 (index column) and Table 5 (EC50 and the bacteriostatic / bactericidal / eradication target rows).
+- **Example models:** `Huang_2022_avilamycin_pkpd_index.R` (Huang 2022 ex vivo sigmoid Emax PK/PD integration against *Clostridium perfringens* HS42 in pig ileal content; `AUC_AVILAMYCIN / mic` drives the signed 24 h change in log10 CFU/mL).
+- **Notes:** Specific scope -- avilamycin-specific. Member of the `AUC_<DRUG>` family; the full name is spelled out because `AVI` is the established abbreviation of avibactam. Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Huang 2022 reports the challenge strain's MIC (0.25 ug/mL in both broth and ileal content) and every Table 4 index equals 24 h times the sample concentration over that MIC, so the absolute-AUC form plus a model `mic` parameter is used. Like `AUC_CYADOX` and unlike `AUC_CEFQ`, the index is **not** divided by 24 h.
+
 ## Count / Markov-feedback PD covariates
 
 These columns are specific to count / Markov / time-to-event PD models that
@@ -30680,6 +30757,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Rantanen_2026_methylprednisolone.R` (log-additive effect on V, `exp(-0.884 * STUDY_2008_007413_76_GLENN)`, and the cohort's proportional residual error 0.140).)
 - **Notes:** Member of the auto-approved `STUDY_<id>` family. All four Helsinki trials pooled by Rantanen 2026 were registered under the single EudraCT number 2008-007413-76 (sponsor protocol code 'steroiditutkimus'), so the id is that number with the cohort label as the suffix; the three `STUDY_2008_007413_76_*` indicators are mutually exclusive. Each cohort is defined by its operation, but because each is also one trial, the fitted effects are cohort descriptors rather than procedure effects (Rantanen 2026 Discussion); do not reuse these indicators as procedure-type covariates.
 
+### ASSAY_LAB_INDIA (**canonical for the India (NIRT, Chennai) vs University of Cape Town bioanalytical laboratory indicator**)
+- **Description:** 1 = drug concentrations quantified at the National Institute for Research in Tuberculosis (NIRT) laboratory in Chennai, India; 0 = quantified at the University of Cape Town Division of Clinical Pharmacology laboratory. Per-sample indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (University of Cape Town laboratory).
+- **Source aliases:**
+  - `LAB == 2` -- the Galileya 2023 control streams (S1 Text) code `LAB` = 2 for the India laboratory; derive `ASSAY_LAB_INDIA = as.integer(LAB == 2)`.
+- **Example models:** `Galileya_2023_rifampicin.R` (the prediction is multiplied by `e_assay_lab_india_cc^ASSAY_LAB_INDIA`, 1.22-fold; Table 3 'Lab_Scaling'), `Galileya_2023_pyrazinamide.R` (same form, 1.34-fold).
+- **Notes:** Member of the `ASSAY_LAB_<site>` family founded by `ASSAY_LAB_INTERTEK`. A bioanalytical-site effect, not a patient property: simulations of new patients set it to 0. In Galileya 2023 the India-assayed samples are those of the SHINE India sites (about 5% of all samples); three participants were assayed in both laboratories to support the comparison (Methods).
+
+### MEAL_DELAY_30MIN (**canonical for dose-before-meal indicator: meal started ~0.5 h after the dose, relative to fasted dosing**)
+- **Description:** 1 = the oral dose was taken about 30 minutes before the subject started eating; 0 = fasted dosing, dosing after a meal (carried by `FED`), or a longer dose-to-meal interval that the source found equivalent to fasting. Encodes the **dose-to-meal interval** when the meal FOLLOWS the dose and the comparator is fasted dosing, so the drug arrives in an empty stomach that is then fed before absorption is complete.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (fasted, or a dose-to-meal interval the source found equivalent to fasting). Document the per-protocol interval and the conditions carried at 0 in `covariateData[[MEAL_DELAY_30MIN]]$notes`.
+- **Source aliases:**
+  - `FOOD` -- used in `Kitagawa_2021_camostat.R` (Kitagawa 2021 Data S2 four-level `FOOD`: 0 fasted, 1 after a meal -> `FED = 1`, 2 30 min before a meal -> `MEAL_DELAY_30MIN = 1`, 3 1 h before a meal -> both 0, its effects fixed to 1 in Table 2).
+- **Example models:** `Kitagawa_2021_camostat.R` (multiplies GBPA relative bioavailability by 0.527, one estimate shared with `FED`, and leaves ka unchanged; Kitagawa 2021 Table 2).
+- **Notes:** Member of the `MEAL_DELAY_<n>` family (meal AFTER the dose), the mirror of `MEAL_PREDOSE_<n>` (meal BEFORE the dose). Unlike `MEAL_DELAY_1H`, whose two levels are both fed (0.5 h vs >= 1 h), the reference level here is fasted dosing; the two indicators therefore cannot be combined in one model without redefining a reference. Mutually exclusive with `FED` when `FED` means a meal before the dose. Specific scope until a second paper contrasts the same dose-30-min-before-a-meal condition against fasting.
+
 ## Occasion / period (IOV)
 
 ### OCC (**canonical for the integer-valued occasion / period column**)
@@ -31683,6 +31782,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:** `MIXNUM` -- NONMEM mixture sub-population index. In Tan 2025 sub-population 2 is the resistant class (`IF(MIXNUM.EQ.2) KD = THETA(2)` with `THETA(2) = 0 FIX`), so `MIX_PRIM_RESIST = as.integer(MIXNUM == 2)`. The paper labels the classes `SLD_r` (resistant) and `SLD_s` (sensitive).
 - **Example models:** `Tan_2025_pazopanib_tumor_mrcc.R` (multiplies the first-order decay rate `kkill` by `(1 - MIX_PRIM_RESIST)` in a Claret-type sum-of-longest-diameters model with exponential growth and exponentially waning kill; population probability of the resistant class 0.27, Tan 2025 Table 4 -- founding example), `Tan_2025_pazopanib_tumor_sts.R` (same structure fitted to the soft tissue sarcoma cohort; resistant-class probability 0.134).
 - **Notes:** Population probability of `MIX_PRIM_RESIST = 1` is recorded per model in `covariateData[[MIX_PRIM_RESIST]]$notes`; for population simulation draw `MIX_PRIM_RESIST ~ Bernoulli(p)` per subject. The structural signature is that the drug-kill term is zeroed while growth and any acquired-resistance term are shared by both classes, which distinguishes primary resistance (no response from the start) from acquired resistance (a response that wanes over time, usually a separate `res` rate in the same model). General scope because a non-responding class with no drug effect is a recurring feature of mixture tumor-growth-inhibition models. Distinct from `MIX_NO_GROW` (growth fixed to zero, decay to a plateau) and from `MIX_VAC_RELAPSE` (cure-vs-relapse after a single-dose vaccine, gating a signal-degradation rate).
+
+### T_PREV_EVENT_CLOCK (**canonical for the clock time of the subject's most recent previous event of a repeated time-to-event endpoint**)
+- **Description:** Study time, on the model's integration axis, of the subject's most recent previous event of the endpoint a repeated time-to-event (RTTE) model describes. The model forms the time since the previous event as `t - T_PREV_EVENT_CLOCK`, so that a hazard that depends on the time since the last event restarts after every event while the cumulative hazard integrates continuously. Time-varying: 0 before the first event, then it steps to the study time of each event and is carried forward until the next one. It is a clock TIME, not a time-since: rxode2 holds covariates constant between records, so a time-since covariate would freeze between records inside the ODE, whereas this step function lets the model compute the elapsed time itself. Units: or whatever time unit the model's `units$time` field declares.
+- **Units:** h
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- an offset that anchors the time-since-previous-event clock. With the default 0 the hazard runs on time since study start, which gives the hazard of the first event.
+- **Source aliases:**
+  - `TP` -- Koomen 2020 Supplements 7 and 8 NONMEM code (`IF(NEWIND.NE.2) TP = 0`, `DADT(1) = LAM*SHP*(LAM*(T-TP)+DEL)**(SHP-1)...`), set to the event time after each event.
+- **Example models:** `Koomen_2020_dapagliflozin_gti.R` and `Koomen_2020_dapagliflozin_uti.R` (Weibull hazards of genital and urinary tract infections on `tsince = t - T_PREV_EVENT_CLOCK`; founding examples).
+- **Notes:** The RTTE sibling of `T_STATE_ENTRY`, which anchors the sojourn clock of a semi-Markov multistate model; this one anchors the clock of a single recurrent event endpoint. The `_CLOCK` suffix marks it as a clock time and keeps it apart from the time-since members of the `T_<event>` family (`T_PREVOBS`, `T_LASTDOSE`). Each RTTE model file has one endpoint, so the name needs no endpoint qualifier; the model's `covariateData` states which event it refers to. Supply it only to condition the model on an observed event history; for forward simulation without simulated events, set it to 0. Pairs with `N_PREV_EVENT` when the hazard also depends on the number of previous events.
 
 ## Envenomation / venom source
 
@@ -33245,6 +33355,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Husband_2021_radiation_dipg_mouse.R` (log-scale shifts of -0.639 on the logistic tumour growth rate and +0.323 on the Weibull scale of the survival hazard).
 - **Notes:** Member of the `CELLLINE_<NAME>` family; see `CELLLINE_CAPAN1` for the naming rule and the distinction from `TUMTP_<GROUP>` and `STRAIN_<GROUP>`. SJDIPGx7 is a patient-derived xenograft passaged directly in the mouse brain without in-vitro expansion rather than an established cell line; the family covers it because the paper uses it the same way, as the implanted tumour line that switches line-specific parameters.
 
+### CP_TB31F_MGL (**canonical for the TB31F serum concentration in a standard membrane feeding assay, as the driver of a transmission-reducing-activity model**)
+- **Description:** Concentration of the transmission-blocking anti-Pfs48/45 monoclonal antibody TB31F in a participant's serum sample, supplied as a covariate column rather than computed from a coupled PK model. Used where the serum is fed to mosquitoes together with *Plasmodium falciparum* gametocytes in a standard membrane feeding assay (SMFA) and the outcome is the oocyst count per dissected mosquito.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the sigmoid inhibition `TRA = CP_TB31F_MGL^hill / (CP_TB31F_MGL^hill + ic50^hill)` that scales the mean oocyst count, `lambda = rbase * (1 - TRA)`. Set to 0 for pre-dose (drug-free) serum. Reference values observed: concentrations up to about 15 mg/L in the first-in-human trial (Challenger 2023 Figure 3A); the fitted IC50 is 2.18 mg/L and 80% TRA is reached at 3.43 mg/L.
+- **Source aliases:**
+  - `CONC` (Challenger 2023 final pharmacodynamic NONMEM control stream, Supplementary Material; values in mg/L).
+- **Example models:** `Challenger_2023_tb31f_oocyst.R` (negative-binomial oocyst count with an inter-assay random effect on the baseline mean; IC50 and Hill coefficient both estimated, 2.18 mg/L and 3.05).
+- **Notes:** Specific scope; TB31F-specific. Same `CP_<drug>_<units>` family as `CP_MGL`, whose entry asks for a drug-specific name for each new drug. The matrix is the participant's serum as fed in the assay, not a plasma sample taken for PK; the companion PK model `Challenger_2023_tb31f.R` computes the corresponding serum concentration as `Cc`, so a coupled simulation can pass `Cc` into this column.
+
 ## Simulation / methodology covariates (`SIMCOV_<role>` family)
 
 Methodology papers demonstrate an estimator on synthetic data, and their covariates are
@@ -34587,3 +34708,91 @@ is the experimental condition itself, held constant for the whole solve.
   - `ST3` -- Periclou 2020 Table 2 and Table S2 ('indicator variable for enrollment in study RGH-MD-03') and the control-stream covariate.
 - **Example models:** `Periclou_2020_cariprazine_panss.R` (founding example; additive shifts -1.47 on the baseline, -0.392 on the Weibull shape and -0.087 on Emax), `Periclou_2020_cariprazine_panss_pos.R`, `Periclou_2020_cariprazine_panss_neg.R`.
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id is the sponsor protocol number with the hyphens dropped.
+
+### FORM_LEVODOPA_ENTERIC_CR (**canonical for the levodopa enteric-coated controlled-release tablet indicator**)
+- **Description:** 1 = the levodopa dose was the single-unit enteric-coated controlled-release (ECCR) tablet of the Flashner-Barak et al. patent applications, which starts releasing about 1 h after leaving the stomach; 0 = Sinemet CR (levodopa/carbidopa controlled-release matrix tablet). Per-dose-record.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Sinemet CR).
+- **Source aliases:**
+  - `ECCR` -- Arav 2023 formulation label (Methods 'Release from CRF', Eq. 16; Table 1 'Enteric coated CR').
+- **Example models:** `Arav_2023_levodopa.R` (delays the start of first-order tablet release to 2 h after ingestion; the ECCR has no burst, so its whole dose goes into `tablet`).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family; the formulation token is spelled out (`ENTERIC_CR`) rather than the source abbreviation `ECCR`.
+
+### FORM_LUSUTROMBOPAG_SOLFED (**canonical for the lusutrombopag oral solution taken fed indicator**)
+- **Description:** 1 = the lusutrombopag dose was the oral solution taken in the fed state, 0 = any other formulation/food condition. One of seven mutually exclusive `FORM_LUSUTROMBOPAG_*` indicators; all seven 0 = the oral solution in the fasted state, the relative-bioavailability reference (F1 = 1).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
+- **Source aliases:**
+  - `Solution in the fed state` -- Katsube 2019 Table 2 row label.
+- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.884, fixed; its own KA 0.166 /h and lag time 0.568 h, against 0.218 /h and 0.193 h for every other condition).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The seven Katsube 2019 categories combine formulation and food condition, so food is part of the indicator rather than a separate `FED` column. Used in healthy-subject study 0806M0613 (0.25 and 0.5 mg).
+
+### FORM_LUSUTROMBOPAG_TAB025 (**canonical for the lusutrombopag 0.25 mg tablet indicator**)
+- **Description:** 1 = the lusutrombopag dose was given as 0.25 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
+- **Source aliases:**
+  - `0.25 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
+- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.725, fixed as 0.820 x the solution-fed F1).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Katsube 2019 classes tablets taken irrespective of meals in the CLD-patient studies as fed.
+
+### FORM_LUSUTROMBOPAG_TAB1 (**canonical for the lusutrombopag 1 mg tablet indicator**)
+- **Description:** 1 = the lusutrombopag dose was given as 1 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
+- **Source aliases:**
+  - `1 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
+- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.973, estimated).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
+
+### FORM_LUSUTROMBOPAG_TAB2 (**canonical for the lusutrombopag 2 mg tablet indicator**)
+- **Description:** 1 = the lusutrombopag dose was given as 2 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
+- **Source aliases:**
+  - `2 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
+- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.857, fixed from the relative bioavailability/food-effect studies).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
+
+### FORM_LUSUTROMBOPAG_TAB3 (**canonical for the lusutrombopag 3 mg tablet indicator**)
+- **Description:** 1 = the lusutrombopag dose was the 3 mg tablet (the marketed strength), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
+- **Source aliases:**
+  - `3 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
+- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.843, estimated; the formulation of the phase 3 studies and of the approved 3 mg once-daily regimen).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
+
+### FORM_LUSUTROMBOPAG_MIX25 (**canonical for the lusutrombopag 2.5 mg mixed-tablet dose indicator**)
+- **Description:** 1 = a 2.5 mg lusutrombopag dose given as 2 x 0.25 mg tablets plus 1 x 2 mg tablet, fed (or irrespective of meals), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
+- **Source aliases:**
+  - `2.5 mg (2 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state` -- Katsube 2019 Table 2 row label.
+- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.831, fixed; the dose-weighted mean of the 0.25 mg and 2 mg tablet values).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in CLD-patient study 1112M0625.
+
+### FORM_LUSUTROMBOPAG_MIX30 (**canonical for the lusutrombopag 3.0 mg mixed-tablet dose indicator**)
+- **Description:** 1 = a 3.0 mg lusutrombopag dose given as 4 x 0.25 mg tablets plus 1 x 2 mg tablet, fed (or irrespective of meals), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
+- **Source aliases:**
+  - `3.0 mg (4 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state` -- Katsube 2019 Table 2 row label.
+- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.813, fixed; the dose-weighted mean of the 0.25 mg and 2 mg tablet values).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in CLD-patient study 1112M0625. Distinct from `FORM_LUSUTROMBOPAG_TAB3`, the single 3 mg tablet, which has its own estimated F1.
