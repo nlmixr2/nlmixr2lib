@@ -1,0 +1,556 @@
+---
+title: "Danofloxacin against Actinobacillus pleuropneumoniae in vitro (Wang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Danofloxacin against Actinobacillus pleuropneumoniae in vitro (Wang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Wang 2024 studied danofloxacin against *Actinobacillus pleuropneumoniae*
+strain CVCC259, a porcine respiratory pathogen, in two in vitro systems: static
+time-kill curves in tryptic soy broth (TSB) and a peristaltic pump infection
+model that reproduces the danofloxacin half-life in pig lung. The paper fits
+two kinds of sigmoid model, packaged as four model files that share this
+vignette:
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Wang_2024_danofloxacin_killrate_0to1h` | Sigmoid Emax kill rate vs static concentration, 0-1 h window | Formula 1; Table 3, row 0-1 h |
+| `Wang_2024_danofloxacin_killrate_1to3h` | The same, 1-3 h window | Formula 1; Table 3, row 1-3 h |
+| `Wang_2024_danofloxacin_killrate_0to3h` | The same, 0-3 h window | Formula 1; Table 3, row 0-3 h |
+| `Wang_2024_danofloxacin_aucmic` | Inhibitory sigmoid Emax of the per-interval effect on AUC24h/MIC99 in the pump model | Formula 3; Table 5 |
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2024_danofloxacin_aucmic"))$reference`
+* Article: <https://doi.org/10.1186/s12917-024-04016-9> (PMCID: PMC11145865, open access)
+
+```{r descriptions, results = "asis"}
+mods <- c(
+  "Wang_2024_danofloxacin_killrate_0to1h", "Wang_2024_danofloxacin_killrate_1to3h",
+  "Wang_2024_danofloxacin_killrate_0to3h", "Wang_2024_danofloxacin_aucmic"
+)
+for (m in mods) {
+  cat("**`", m, "`** -- ", rxode2::rxode(readModelDb(m))$description, "\n\n", sep = "")
+}
+```
+
+# Population (experimental system)
+
+There are no subjects: every model describes an in vitro system.
+
+* **Organism.** *A. pleuropneumoniae* standard strain CVCC259, serovar 1.
+  Danofloxacin MIC 0.016 ug/mL in TSB by broth microdilution (Results, "MIC
+  and kill curves"). On Mueller-Hinton agar, MIC 0.0625, MIC99 0.05 and MPC
+  0.4 ug/mL, so the mutant selection window is 0.05-0.4 ug/mL (Results, "MIC,
+  MIC99, and MPC in MHA").
+* **Static time-kill.** 10 mL tubes (100 uL drug + 1 mL culture at 10^7 CFU/mL
+  + 8.9 mL TSB, so about 10^6 CFU/mL) at 0, 0.5, 1, 2, 4, 8, 16, 32 and 64 x MIC,
+  counted at 0, 1, 3, 6, 9, 12 and 24 h in triplicate; detection limit 50
+  CFU/mL (Methods, "MIC and kill curves").
+* **Peristaltic pump model.** A 300 mL TSB central chamber holding a 10 mL
+  dialysis tube with the culture (about 10^8 CFU/mL), diluted by fresh medium
+  at a flow Q = kel x Vc with kel = 0.693/12 1/h. The pig-lung half-life of
+  10.46 h was rounded to 12 h. Seven groups (0, 0.025, 0.05, 0.1, 0.2, 0.4 and
+  0.8 ug/mL) were dosed into both chambers every 24 h for three doses, in
+  triplicate (Methods, "Establishment of the in vitro peristaltic pump model"
+  and "Antibacterial effect and MIC changes").
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Kill-rate equation `E = E0 + (Emax - E0) Ce^N / (Ce^N + EC50^N)` | -- | Methods, Formula 1 |
+| Kill rate = slope of the kill curve over a window, log10 CFU/mL/h | -- | Methods, "Analysis of the kill rate"; Table 2 |
+| 0-1 h: Emax / EC50 / E0 / N | 3.23 / 0.25 ug/mL / 0.12 / 1.49 | Table 3 |
+| 1-3 h: Emax / EC50 / E0 / N | 0.70 / 0.01 ug/mL / -0.80 / 0.81 | Table 3 |
+| 0-3 h: Emax / EC50 / E0 / N | 2.29 / 0.21 ug/mL / -0.52 / 0.52 | Table 3 |
+| MIC in TSB (sets the x MIC scale) | 0.016 ug/mL | Results, "MIC and kill curves" |
+| Time-kill inoculum | 10^6 CFU/mL (1 mL of 10^7 in 10 mL) | Methods, "MIC and kill curves" |
+| Pump PK `C = C0 exp(-k t)`, t1/2 = 12 h | -- | Methods, Formula 2; "Establishment of the in vitro peristaltic pump model" |
+| Index equation `I = Imax - (Imax - I0) Ce^N / (Ce^N + IC50^N)` | -- | Methods, Formula 3 |
+| Paper's Imax = control change; I0 = largest change | -- | Methods, Formula 3 definitions; Table 5 footnote |
+| Imax / IC50 / I0 / N | 0.19 / 257.66 h / -10.95 / 0.53 | Table 5 |
+| MIC99 (index denominator) | 0.05 ug/mL | Results, "MIC, MIC99, and MPC in MHA" |
+| Per-interval AUC24h/MIC99, Cmax/MIC99, %T > MIC99, I | -- | Table 4 |
+| AUC24h/MIC99 for 0, -3, -4 log10 effects | 9.46 / 25.14 / 36.06 h | Table 5 |
+
+No fit reported between-replicate variability or a residual SD (only R^2), so
+every model is a typical-value model with its residual SD fixed at 0.
+
+# Part 1 - Static kill rates (`Wang_2024_danofloxacin_killrate_*`)
+
+## Table 2 data and the Table 3 curves
+
+The kill rate is the negative slope of the log10 count over a window, so
+Table 2 is Table 1 divided by the window length with the sign reversed.
+
+```{r table2}
+mic_tsb <- 0.016
+xmic <- c(0, 0.5, 1, 2, 4, 8, 16, 32, 64)
+table2 <- tibble::tibble(
+  xmic = rep(xmic, 3),
+  conc = xmic * mic_tsb,
+  window = rep(c("0-1 h", "1-3 h", "0-3 h"), each = 9L),
+  kill_obs = c(
+    0.03, 0.11, 0.22, 0.39, 0.53, 0.79, 1.81, 2.41, 2.89,
+    -0.80, -0.25, 0.13, 0.18, 0.35, 0.44, 0.67, 0.67, 0.61,
+    -0.52, -0.13, 0.16, 0.25, 0.41, 0.56, 1.05, 1.25, 1.37
+  )
+)
+window_model <- c(
+  "0-1 h" = "Wang_2024_danofloxacin_killrate_0to1h",
+  "1-3 h" = "Wang_2024_danofloxacin_killrate_1to3h",
+  "0-3 h" = "Wang_2024_danofloxacin_killrate_0to3h"
+)
+kill_mods <- lapply(window_model, function(m) rxode2::rxode(readModelDb(m)))
+
+kill_rate <- function(conc, mod, form = c("asymptote", "increment")) {
+  form <- match.arg(form)
+  th <- mod$theta
+  e0 <- th[["e0"]]
+  emax <- exp(th[["lemax"]])
+  ec50 <- exp(th[["lec50"]])
+  hill <- exp(th[["lhill"]])
+  f <- conc^hill / (ec50^hill + conc^hill)
+  if (form == "asymptote") e0 + (emax - e0) * f else e0 + emax * f
+}
+r2 <- function(obs, pred) 1 - sum((obs - pred)^2) / sum((obs - mean(obs))^2)
+
+table2 <- table2 |>
+  rowwise() |>
+  mutate(
+    kill_model = kill_rate(conc, kill_mods[[window]]),
+    kill_incr = kill_rate(conc, kill_mods[[window]], "increment")
+  ) |>
+  ungroup()
+
+fit_tab <- table2 |>
+  group_by(window) |>
+  summarise(
+    r2_asymptote = r2(kill_obs, kill_model),
+    r2_increment = r2(kill_obs, kill_incr),
+    .groups = "drop"
+  ) |>
+  mutate(r2_printed = c("0-1 h" = 0.996, "0-3 h" = 0.992, "1-3 h" = 0.991)[window])
+
+fit_tab |>
+  rename(
+    "Window" = window, "R^2, Formula 1 as printed" = r2_asymptote,
+    "R^2, Emax read as an increment above E0" = r2_increment,
+    "R^2 printed (Table 3)" = r2_printed
+  ) |>
+  knitr::kable(digits = 3, caption = "Table 3 curves scored against the Table 2 kill rates.")
+
+stopifnot(
+  # Formula 1 as printed (Emax is the asymptote) fits every window well;
+  # reading Emax as an increment above E0 does not.
+  all(fit_tab$r2_asymptote > 0.97),
+  all(fit_tab$r2_asymptote > fit_tab$r2_increment),
+  # The paper's headline 'maximum kill rate 3.23' is the 0-1 h asymptote.
+  abs(kill_rate(1e6, kill_mods[["0-1 h"]]) - 3.23) < 0.005
+)
+```
+
+Formula 1 as printed reproduces every window with R^2 0.97-0.99, a little
+below the printed 0.991-0.996 because Table 3 rounds to two decimals (the
+1-3 h EC50 of 0.01 ug/mL has one significant figure). Reading Emax as an
+increment above E0 gives a negative R^2 for the 1-3 h window, which rules that
+reading out.
+
+```{r fig2}
+curve2 <- tibble::tibble(conc = seq(0, 1.024, length.out = 300)) |>
+  mutate(kill = kill_rate(conc, kill_mods[["0-1 h"]]))
+ggplot(curve2, aes(conc, kill)) +
+  geom_line(colour = "blue") +
+  geom_point(
+    data = filter(table2, window == "0-1 h"), aes(conc, kill_obs),
+    shape = 1, colour = "red", size = 3
+  ) +
+  labs(
+    x = "Danofloxacin (ug/mL)", y = "Kill rate (log10 CFU/mL/h)",
+    caption = "Replicates Figure 2 of Wang 2024 (0-1 h window). Points: Table 2."
+  )
+
+stopifnot(
+  # Figure 2: the fitted curve reaches about 2.9 at 1 ug/mL.
+  abs(kill_rate(1, kill_mods[["0-1 h"]]) - 2.87) < 0.05
+)
+```
+
+## The ODE reproduces the kill rate
+
+Each model integrates the kill rate on the bacterial density, so at a constant
+concentration the log10 count must fall by exactly the kill rate times the
+elapsed time.
+
+```{r killrate-ode}
+win_len <- c("0-1 h" = 1, "1-3 h" = 2, "0-3 h" = 3)
+ev_kill <- bind_rows(lapply(seq_along(xmic), function(i) {
+  bind_rows(
+    data.frame(id = i, time = 0, amt = xmic[i] * mic_tsb, evid = 1, cmt = "danofloxacin"),
+    data.frame(id = i, time = c(0, 0.5, 1, 2, 3), amt = 0, evid = 0, cmt = "bact")
+  )
+})) |>
+  mutate(xmic = xmic[id])
+
+sim_kill <- bind_rows(lapply(names(kill_mods), function(w) {
+  as.data.frame(rxode2::rxSolve(kill_mods[[w]], ev_kill, keep = "xmic")) |>
+    mutate(window = w)
+}))
+
+ode_chk <- sim_kill |>
+  filter(time == win_len[window]) |>
+  mutate(
+    decline_ode = 6 - log10(bact),
+    decline_closed = win_len[window] * kill_log10
+  )
+stopifnot(
+  !anyNA(sim_kill$log_cfu),
+  # Same parameters on both sides: pure numerical error.
+  all(abs(ode_chk$decline_ode - ode_chk$decline_closed) < 1e-4)
+)
+```
+
+## The windows together against the 3 h counts
+
+Table 1 gives the observed change in each window. Chaining the 0-1 h and 1-3 h
+models (each window's change is its kill rate times its length) and the single
+0-3 h model both predict the change from 0 to 3 h.
+
+```{r chain}
+table1_change <- tibble::tibble(
+  xmic = xmic,
+  obs_0_3 = c(-0.03, -0.11, -0.22, -0.39, -0.53, -0.79, -1.81, -2.41, -2.89) +
+    c(1.60, 0.49, -0.26, -0.35, -0.71, -0.89, -1.34, -1.35, -1.21)
+)
+chain <- table2 |>
+  select(xmic, window, kill_model) |>
+  tidyr::pivot_wider(names_from = window, values_from = kill_model) |>
+  transmute(
+    xmic,
+    chained = -(1 * `0-1 h` + 2 * `1-3 h`),
+    single = -3 * `0-3 h`
+  ) |>
+  left_join(table1_change, by = "xmic")
+
+chain |>
+  rename(
+    "x MIC" = xmic, "0-1 h then 1-3 h models" = chained,
+    "0-3 h model" = single, "Observed (Table 1)" = obs_0_3
+  ) |>
+  knitr::kable(digits = 2, caption = "Change in log10 CFU/mL from 0 to 3 h.")
+
+stopifnot(
+  # Each fit is close to its data (R^2 0.97-0.99), so both routes track
+  # the observed 3 h change; the envelope is set by the 1-3 h fit, whose
+  # 4 x MIC residual is about 0.08 log10/h.
+  median(abs(chain$chained - chain$obs_0_3)) < 0.3,
+  median(abs(chain$single - chain$obs_0_3)) < 0.3
+)
+
+sim_chain <- sim_kill |>
+  filter(window == "0-1 h", time <= 1) |>
+  select(xmic, time, log_cfu) |>
+  bind_rows(
+    sim_kill |>
+      filter(window == "1-3 h", time <= 2) |>
+      left_join(
+        sim_kill |> filter(window == "0-1 h", time == 1) |> select(xmic, start = log_cfu),
+        by = "xmic"
+      ) |>
+      transmute(xmic, time = time + 1, log_cfu = start + (log_cfu - 6))
+  ) |>
+  distinct(xmic, time, .keep_all = TRUE)
+
+ggplot(sim_chain, aes(time, log_cfu, colour = factor(xmic))) +
+  geom_line() +
+  geom_point(
+    data = table1_change |> mutate(time = 3, log_cfu = 6 + obs_0_3),
+    shape = 1, size = 3
+  ) +
+  labs(
+    x = "Time (h)", y = "log10 CFU/mL", colour = "x MIC",
+    caption = "0-1 h then 1-3 h kill-rate models from 10^6 CFU/mL (compare the first 3 h of Figure 1 of Wang 2024). Points: observed 3 h change from Table 1."
+  )
+```
+
+# Part 2 - Pump pharmacokinetics (Formula 2)
+
+The pump PK is a design, not a fit: `C = C0 exp(-k t)` with k = 0.693/12 1/h,
+three doses of C0 24 h apart, each added on top of what remains. The paper
+computed AUC24h and Cmax non-compartmentally in WinNonlin. The simulated
+concentrations at the count sampling times (0, 3, 6, 9, 12 and 24 h after each
+dose) are analysed with PKNCA using the linear trapezoidal rule, one profile
+per dosing interval.
+
+```{r pump-pk}
+k_pump <- 0.693 / 12
+mic99 <- 0.05
+grid <- c(0, 3, 6, 9, 12, 24)
+groups <- c(0.025, 0.05, 0.1, 0.2, 0.4, 0.8)
+
+pump <- bind_rows(lapply(groups, function(c0) {
+  bind_rows(lapply(1:3, function(d) {
+    # Superposition of Formula 2 over the doses given so far.
+    t_abs <- 24 * (d - 1) + grid
+    conc <- sapply(t_abs, function(t) sum(c0 * exp(-k_pump * (t - 24 * (seq_len(d) - 1)))))
+    data.frame(group = c0, dose_no = d, tad = grid, conc = conc)
+  }))
+}))
+
+conc_obj <- PKNCA::PKNCAconc(pump, conc ~ tad | group + dose_no)
+nca_pump <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj,
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE),
+  options = list(auc.method = "linear")
+))
+
+table4 <- tibble::tibble(
+  group = rep(groups, each = 3),
+  dose_no = rep(1:3, length(groups)),
+  aucmic_pub = c(
+    6.59, 8.24, 8.65, 13.18, 16.47, 17.30, 26.35, 32.94, 34.59,
+    52.70, 65.89, 69.18, 105.41, 131.78, 138.37, 210.82, 263.55, 276.74
+  ),
+  cmaxmic_pub = c(
+    0.50, 0.63, 0.66, 1.00, 1.25, 1.31, 2.00, 2.50, 2.63,
+    4.00, 5.00, 5.25, 8.00, 10.00, 10.50, 16.00, 20.00, 21.00
+  ),
+  tmic_pub = c(
+    0, 0, 0, 0, 16.32, 19.88, 50.00, 70.00, 73.81,
+    rep(100, 9)
+  ),
+  I_pub = c(
+    -1.02, -0.98, -0.46, -3.06, -2.41, -2.14, -3.07, -1.92, -2.13,
+    -4.82, -2.39, -2.04, -6.25, -3.00, -2.53, -6.73, NA, NA
+  )
+)
+
+reference_pump <- table4 |>
+  transmute(
+    group, dose_no,
+    auclast = aucmic_pub * mic99,
+    cmax = cmaxmic_pub * mic99
+  )
+cmp_pump <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pump,
+  reference = reference_pump,
+  by = c("group", "dose_no"),
+  params = c("auclast", "cmax"),
+  units = c(auclast = "h*ug/mL", cmax = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_pump,
+  caption = "PKNCA on Formula 2 vs. Wang 2024 Table 4 (AUC24h/MIC99 and Cmax/MIC99 multiplied by MIC99 = 0.05 ug/mL). Columns are dose group (ug/mL) and dose number. * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_pump) |>
+  filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  select(group, dose_no, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(table4, by = c("group", "dose_no")) |>
+  mutate(aucmic = auclast / mic99, cmaxmic = cmax / mic99)
+
+# %T > MIC99 by linear interpolation of the same sampling grid.
+tmic_grid <- function(tad, conc, thr) {
+  fine <- approx(tad, conc, xout = seq(0, 24, by = 0.001))$y
+  100 * mean(fine > thr)
+}
+tmic_tab <- pump |>
+  group_by(group, dose_no) |>
+  summarise(tmic = tmic_grid(tad, conc, mic99), .groups = "drop")
+nca_wide <- left_join(nca_wide, tmic_tab, by = c("group", "dose_no"))
+
+stopifnot(
+  # Formula 2 + linear trapezoid on the 0-24 h grid / MIC99 reproduces every
+  # printed AUC24h/MIC99 to within 0.05% (the printed values are rounded) ...
+  all(abs(nca_wide$aucmic / nca_wide$aucmic_pub - 1) < 5e-4),
+  # ... every Cmax/MIC99 ...
+  all(abs(nca_wide$cmaxmic - nca_wide$cmaxmic_pub) < 0.006),
+  # ... and %T > MIC99 from linear interpolation of the same grid.
+  all(abs(nca_wide$tmic - nca_wide$tmic_pub) < 0.1)
+)
+```
+
+Every AUC24h/MIC99, Cmax/MIC99 and %T > MIC99 value in Table 4 is reproduced to
+its printed precision. This pins three facts the paper does not state: the
+denominator is the MIC99 (0.05 ug/mL), the AUC is the linear trapezoid on the
+six count-sampling times rather than the exact integral (which is 1.5% lower),
+and the time above MIC99 is linearly interpolated between those times. The
+packaged `Wang_2024_danofloxacin_aucmic` model takes these per-interval AUCs as
+its covariate `AUC_DANOFLOXACIN_INVITRO`.
+
+```{r fig3}
+pump_fine <- bind_rows(lapply(groups, function(c0) {
+  t <- seq(0, 120, by = 0.25)
+  conc <- sapply(t, function(tt) {
+    d <- (0:2) * 24
+    sum(c0 * exp(-k_pump * (tt - d[d <= tt])))
+  })
+  data.frame(group = factor(c0), time = t, conc = conc)
+}))
+ggplot(pump_fine, aes(time, conc, colour = group)) +
+  geom_line() +
+  geom_hline(yintercept = c(mic99, 0.4), linetype = c("dashed", "dotted")) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 120, 24)) +
+  labs(
+    x = "Time (h)", y = "Danofloxacin (ug/mL)", colour = "Dose (ug/mL)",
+    caption = "Replicates Figure 3 of Wang 2024. Dashed: MIC99; dotted: MPC."
+  )
+```
+
+# Part 3 - AUC24h/MIC99 index model (`Wang_2024_danofloxacin_aucmic`)
+
+## The packaged model reproduces the Figure 6 curve
+
+```{r aucmic}
+mod_auc <- rxode2::rxode(readModelDb("Wang_2024_danofloxacin_aucmic"))
+idx_effect <- function(ce) {
+  th <- mod_auc$theta
+  e0 <- th[["e0"]]
+  emax <- th[["emax"]]
+  ec50 <- exp(th[["lec50"]])
+  hill <- exp(th[["lhill"]])
+  e0 - (e0 - emax) * ce^hill / (ce^hill + ec50^hill)
+}
+
+# Solve the packaged model with the per-interval AUC from Part 2 plus the
+# three drug-free control intervals.
+ev_auc <- bind_rows(
+  nca_wide |> select(group, dose_no, AUC_DANOFLOXACIN_INVITRO = auclast, I_pub),
+  tibble::tibble(group = 0, dose_no = 1:3, AUC_DANOFLOXACIN_INVITRO = 0, I_pub = c(0.98, -0.3, -0.1))
+) |>
+  mutate(id = row_number(), time = 0, evid = 0, amt = 0)
+sim_auc <- as.data.frame(rxode2::rxSolve(mod_auc, ev_auc, keep = c("group", "dose_no", "I_pub", "AUC_DANOFLOXACIN_INVITRO"))) |>
+  mutate(aucmic = AUC_DANOFLOXACIN_INVITRO / mic99)
+
+stopifnot(
+  # Model output equals Formula 3 evaluated directly (same parameters).
+  all(abs(sim_auc$Cc - idx_effect(sim_auc$aucmic)) < 1e-8),
+  # Figure 6 fitted line read by the maintainers: about -3.1 at 50 h,
+  # -4.0 at 100 h, -5.0 at 200 h and -5.3 at 250 h.
+  all(abs(idx_effect(c(50, 100, 200, 250)) - c(-3.1, -4.0, -5.0, -5.3)) < 0.15)
+)
+
+curve6 <- tibble::tibble(aucmic = seq(0, 250, length.out = 500)) |>
+  mutate(I = idx_effect(aucmic))
+ggplot(curve6, aes(aucmic, I)) +
+  geom_line(colour = "blue") +
+  geom_point(data = sim_auc, aes(aucmic, I_pub), shape = 1, colour = "red", size = 3) +
+  labs(
+    x = "AUC24h/MIC99 (h)", y = "I (log10 CFU/mL)",
+    caption = "Replicates Figure 6 of Wang 2024. Points: Table 4 effects at the Part 2 indices."
+  )
+```
+
+## The printed targets do not follow from the printed curve
+
+Table 5 states the AUC24h/MIC99 needed for a bacteriostatic (0), bactericidal
+(-3 log10) and eradication (-4 log10) effect. Inverting the Table 5 curve gives
+very different values.
+
+```{r targets}
+target <- function(effect) uniroot(function(x) idx_effect(x) - effect, c(1e-6, 1e5))$root
+tgt <- tibble::tibble(
+  effect = c("Bacteriostatic (0)", "Bactericidal (-3)", "Eradication (-4)"),
+  level = c(0, -3, -4),
+  printed = c(9.46, 25.14, 36.06)
+) |>
+  rowwise() |>
+  mutate(from_curve = target(level), I_at_printed = idx_effect(printed)) |>
+  ungroup()
+
+tgt |>
+  select(effect, printed, from_curve, I_at_printed) |>
+  rename(
+    "Effect (log10 CFU/mL)" = effect, "AUC24h/MIC99 printed (Table 5, h)" = printed,
+    "AUC24h/MIC99 from the Table 5 curve (h)" = from_curve,
+    "Curve value at the printed target" = I_at_printed
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  abs(tgt$from_curve[2] - 46.0) < 0.5,
+  abs(tgt$from_curve[3] - 99.2) < 0.5
+)
+
+r2_index <- r2(sim_auc$I_pub[!is.na(sim_auc$I_pub)], sim_auc$Cc[!is.na(sim_auc$I_pub)])
+r2_index
+stopifnot(
+  abs(tgt$from_curve[1] - 0.12) < 0.01,
+  all(abs(tgt$I_at_printed - c(-1.46, -2.32, -2.71)) < 0.01),
+  # Quoted below: R^2 of the Table 5 curve on the 19 Table 4 effects.
+  abs(r2_index - 0.65) < 0.01
+)
+```
+
+The curve that Figure 6 draws and Table 5 parameterises reaches the
+bactericidal level at about 46 h and the eradication level at about 99 h, not
+at 25.14 and 36.06 h, and it falls below zero at an AUC24h/MIC99 of only
+0.12 h (its zero-exposure value is 0.19). At the printed targets the curve
+gives -1.46, -2.32 and -2.71 log10 CFU/mL. The same parameters scored against
+the 19 Table 4 effects give R^2 = `r round(r2_index, 2)`, not the printed
+0.8062, so the printed R^2 is not the ordinary coefficient of determination of
+this curve on Table 4. The packaged model carries the Table 5 parameters, which
+match Figure 6; the printed targets are reported here and in the model
+description but are not reproduced by it.
+
+# Assumptions and deviations
+
+* **Typical values only.** No fit reported between-replicate variability or a
+  residual SD (only R^2), so the models have no etas and fix their residual
+  SDs at 0.
+* **Three kill-rate windows, three files.** Table 3 fits Formula 1
+  independently to the 0-1 h, 1-3 h and 0-3 h kill rates; each fit is packaged
+  as its own model. The paper analysed no window beyond 3 h because the
+  highest concentrations fell below the detection limit; none of the kill-rate
+  models has a detection-limit floor (50 CFU/mL) or a carrying capacity, so
+  none should be used past its window. The 1-3 h model starts at the nominal
+  inoculum by default; its time zero is the 1 h sample, so `log10_cfu0` should
+  be set to the 1 h count.
+* **Kill-rate starting density.** The models start at the nominal 10^6 CFU/mL;
+  Figure 1 shows about 6.2-6.3 log10 CFU/mL at 0 h.
+* **Kill-rate concentration units.** Table 3 gives EC50 in ug/mL and Figure 2
+  plots the kill rate against ug/mL, so the static concentrations are the x MIC
+  multiples times the TSB MIC of 0.016 ug/mL (64 x MIC = 1.024 ug/mL).
+* **No pump PK model file.** Formula 2 is the paper's design equation, not a
+  fit; it is used in Part 2 to build the `AUC_DANOFLOXACIN_INVITRO` covariate,
+  and the index model takes the per-interval AUC as an input.
+* **Inverted parameter names.** The paper's index-model "Imax" (control change)
+  and "I0" (largest change) are packaged as `e0` and `emax`. The values are
+  unchanged and the curve is the same.
+* **Index denominator.** The paper's index uses the MIC99 measured on agar
+  (0.05 ug/mL), not the TSB MIC (0.016) or the agar MIC (0.0625). Part 2 shows
+  MIC99 reproduces every Table 4 value.
+* **Per-interval effect, no trajectory.** I is the largest change in count
+  within one 24 h interval, and the counts recover between doses (Figure 4), so
+  the model returns the per-interval effect as its output `Cc` and has no
+  bacterial state.
+* **Extrapolated asymptote.** The fitted maximal change (-10.95 log10 CFU/mL)
+  lies far beyond the largest observed effect (-6.73), and the IC50 (257.66 h)
+  is at the top of the observed index range, so the upper part of the curve is
+  extrapolation.
+* **Printed targets not reproduced.** See Part 3: the Table 5 targets (9.46,
+  25.14 and 36.06 h) are inconsistent with the Table 5 parameters and Figure 6.
+  The paper's conclusion that AUC24h/MIC99 should exceed 62.59 h to avoid the
+  mutant selection window comes from the MIC rises in Figure 5, not from the
+  fitted curve.
+* **Not modelled.** The Cmax/MIC99 (R^2 = 0.8063) and %T > MIC99
+  (R^2 = 0.6950) fits are shown only as curves (Figures 7 and 8) with no printed
+  parameters. Because every Table 4 Cmax/MIC99 equals AUC24h/MIC99 divided by
+  13.18 (Part 2), the Cmax/MIC99 fit is the AUC24h/MIC99 fit with its IC50
+  scaled by the same factor. The MIC changes of Figure 5 are descriptive.
+* **Errata.** No correction notice was found on PubMed (checked 2026-12-09).
