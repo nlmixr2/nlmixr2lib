@@ -3220,6 +3220,18 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Srimani_2022_ixazomib_platelets.R` (linear centred effect on the individual baseline of a Friberg chain, `BL_i = BL + 0.837 * (PLT_BASE - 197) + eta`).
 - **Notes:** Follows the `<X>_BASE` pattern of `WT_BASE` and `CRCL_BASE` for a time-fixed baseline paired with a time-varying quantity of the same analyte. Distinct from `PLT`, the time-varying (or baseline-only, when nothing else carries the analyte) platelet-count covariate, and from the modelled platelet-count state, which belongs in `compartment-names.md`.
 
+### PLATELET_AGGREGATION_BASE (**canonical for per-subject observed drug-free baseline maximal platelet aggregation (time-fixed)**)
+- **Description:** Per-subject observed maximal platelet aggregation (%) measured without drug, by light-transmission aggregometry against platelet-poor plasma; the baseline of the modelled `platelet_aggregation` output. Units: same scale as that output.
+- **Units:** %
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- not a scaling covariate. Enters as the upper asymptote of an inhibitory sigmoid Imax model, `platelet_aggregation = PLATELET_AGGREGATION_BASE - (PLATELET_AGGREGATION_BASE - rmax_platelet_aggregation) * U^hill / (1 + U^hill)`. Noh 2018 simulations start at about 90%.
+- **Source aliases:**
+  - `Base` -- Noh 2018 Methods ('baseline MPA measured in plasma with neither S- nor R-indobufen'); no value transformation.
+  - `MPA` -- maximal platelet aggregation, the measured quantity.
+- **Example models:** `Noh_2018_indobufen.R` (collagen 2 ug/mL, in-vitro spiked platelet-rich plasma).
+- **Notes:** Follows the `<X>_BASE` pattern (cf. `INHIBINB_BASE`, `PROTHROMBIN_BASE`) because it is the observed baseline of the modelled output; covariates are spelled out, as ratified by the maintainers. Record the agonist and its concentration (collagen, ADP, arachidonic acid) in the model's description, since baseline aggregation depends on them. Distinct from `PLT_BASE`, the platelet count.
+
 ### RBC_BASE (**canonical for per-subject observed baseline red blood cell count (time-fixed)**)
 - **Description:** Per-subject observed baseline (pre-treatment) red blood cell count, time-fixed. Used when a model's time-varying output is the red blood cell count itself, so the observed pre-treatment value needs a column of its own -- typically as the per-subject initial condition of the circulating and precursor pools of a Friberg-type erythroid lineage. Units: same scale as `RBC`. Source data sets that carry the count in 10^9 cells/L must be divided by 1000 on ingestion.
 - **Units:** 10^12 cells/L
@@ -8548,6 +8560,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `protein content of each preparation` -- Guo 2016 Materials and Methods, where VCells "was calculated and fixed using the protein content of each preparation and a value of 7.4 uL/mg protein".
 - **Example models:** `Guo_2016_taurocholate_schh.R` (scales the 7.4 uL/mg protein cellular volume and the three Table 2 clearances to the well; the value is not reported by the paper, and the vignette recovers 0.4 mg/well by inverting the paper's own Figure 2 fold-change claims and shows that the Table 4 fold changes are insensitive to the choice across 0.1-2 mg/well).
 - **Notes:** General scope because cellular protein content is the standard normalising basis for in-vitro transport, hepatocyte and microsomal work and means the same thing in every such experiment. Distinct from `ALB` and `TP`, which are plasma protein concentrations in a subject rather than the protein mass of an in-vitro preparation, and from `HUMAN_SERUM_PCT`, which is the protein supplementation of a growth medium. Where a paper reports protein per million cells together with a seeding density, derive the per-well value and record the derivation in `covariateData[[PROTEIN_MG]]$notes`; where it reports neither, say so explicitly rather than substituting a class-typical protein-per-cell factor, and show the model's sensitivity to the choice.
+
+### CONC_INDOBUFEN_S_MGL (**canonical for static in-vitro S-indobufen concentration driving a platelet-aggregation PD model**)
+- **Description:** Static (time-invariant) concentration of the S-enantiomer of indobufen spiked into a platelet-rich plasma sample, supplied as an exogenous covariate that drives inhibition of collagen-induced platelet aggregation. Distinct from a state-derived plasma concentration (`Cc`): this is an applied experimental concentration in the in-vitro matrix. 0 when the sample holds no S-indobufen. For an in vivo projection the user supplies the S-indobufen plasma concentration in its place, as the founding paper does.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- divided by the enantiomer's potency to give its normalised concentration in a Minto response-surface model (`u_s = CONC_INDOBUFEN_S_MGL / c50_s_enant`). Spiked at 0, 0.25, 1, 2, 4, 8, 16, 24, 32, 64 or 128 mg/L in Noh 2018.
+- **Source aliases:**
+  - `Sconc` -- Noh 2018 Methods; no value transformation.
+- **Example models:** `Noh_2018_indobufen.R`.
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_DORIPENEM_MGL`, `CONC_RIFAMPICIN_MGL`). The stereo-descriptor is a trailing token after the whole INN (`CONC_INDOBUFEN_S_MGL`, not `CONC_SINDOBUFEN_MGL`), as ratified by the maintainers, matching the trailing `_s_enant` / `_r_enant` enantiomer suffixes of `compartment-names.md`. Paired with `CONC_INDOBUFEN_R_MGL`; the two enantiomers are spiked alone or together, so both columns are always supplied.
+
+### CONC_INDOBUFEN_R_MGL (**canonical for static in-vitro R-indobufen concentration driving a platelet-aggregation PD model**)
+- **Description:** Static (time-invariant) concentration of the R-enantiomer of indobufen spiked into a platelet-rich plasma sample, supplied as an exogenous covariate that drives inhibition of collagen-induced platelet aggregation. Distinct from a state-derived plasma concentration (`Cc`): this is an applied experimental concentration in the in-vitro matrix. 0 when the sample holds no R-indobufen. For an in vivo projection the user supplies the R-indobufen plasma concentration in its place, as the founding paper does.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- divided by the enantiomer's potency to give its normalised concentration in a Minto response-surface model (`u_r = CONC_INDOBUFEN_R_MGL / c50_r_enant`). Spiked at 0, 0.25, 1, 2, 4, 8, 16, 24, 32, 64 or 128 mg/L in Noh 2018.
+- **Source aliases:**
+  - `Rconc` -- Noh 2018 Methods; no value transformation.
+- **Example models:** `Noh_2018_indobufen.R`.
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_DORIPENEM_MGL`, `CONC_RIFAMPICIN_MGL`). The stereo-descriptor is a trailing token after the whole INN (`CONC_INDOBUFEN_S_MGL`, not `CONC_SINDOBUFEN_MGL`), as ratified by the maintainers, matching the trailing `_s_enant` / `_r_enant` enantiomer suffixes of `compartment-names.md`. Paired with `CONC_INDOBUFEN_S_MGL`; the two enantiomers are spiked alone or together, so both columns are always supplied.
 
 ### CONC_DORIPENEM_MGL (**canonical for static in-vitro doripenem concentration driving a receptor-binding or antibacterial PD model**)
 - **Description:** Static (time-invariant) doripenem concentration applied to the medium of an in-vitro bacterial experiment, supplied as an exogenous covariate that drives target-receptor binding or bacterial kill. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration in the in-vitro matrix.

@@ -2319,6 +2319,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chen_2026_danicopan.R` (`rmax_alternative_pathway_activity` = 3.05% against a typical baseline of 29.1%).
 - **Notes:** Do not encode the source's `Imax` as `limax`: that name is an increment, and reading 3.05 as the amount of activity removed would leave a typical patient at about 26% rather than about 3% at full inhibition.
 
+### lrmax_platelet_aggregation (**canonical log-transformed floor level of platelet aggregation under maximal inhibition**)
+- **Type:** paper-named-param
+- **Role:** Log of the maximal platelet aggregation (%) reached at saturating antiplatelet drug concentration, in the output's own units. A member of the `lrmax_<output>` family: the source estimates the attained level, not the decrement, so the inhibitory term is written `platelet_aggregation = base - (base - rmax) * U^hill / (1 + U^hill)`. Inside `model()` the bare name is `rmax_platelet_aggregation`.
+- **Source aliases:**
+  - `Imax` -- Noh 2018 Table 1 and equation image e002 (`E = Base - (Base - Imax) * U^gamma / (U50^gamma + U^gamma)`).
+- **Example models:** `Noh_2018_indobufen.R` (`rmax_platelet_aggregation` = 6.38% against a typical drug-free baseline near 90%, exponential IIV of 98.4% CV).
+- **Notes:** Do not encode the source's `Imax` as `limax`: that name is an increment, and reading 6.38 as the aggregation removed would leave a typical sample near 84% rather than near 6% at full inhibition.
+
 ### rmax_lsr28 (**canonical bare maximum attainable level of the log 28-day seizure rate intercept**)
 - **Type:** paper-named-param
 - **Role:** Bare (untransformed) member of the `lrmax_<output>` plateau-level family for the natural log-transformed 28-day seizure rate `lsr28`: the level the intercept term reaches under maximal drug effect, in log(seizures per 28 days). The drug increment is recovered as a difference, `lsr28 = int - (int - rmax_lsr28) * CAV / (ec50 + CAV) + ...`. Bare because the value is signed (negative in the founding model), following the positivity condition of the "Transform prefixes" rule.

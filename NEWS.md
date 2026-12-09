@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kalaria 2020 topiramate binge-eating disease-drug-trial models, weekly binge episodes and binge days ([doi:10.1111/cts.12682](https://doi.org/10.1111/cts.12682)) -- obese adults with binge-eating disorder.
+- Add Noh 2018 S- and R-indobufen antiplatelet response surface ([doi:10.12793/tcp.2018.26.4.160](https://doi.org/10.12793/tcp.2018.26.4.160)) -- in vitro, platelet-rich plasma from healthy Korean men.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -5246,6 +5246,8 @@ navbar:
         href: articles/Kappelhoff_2005_indinavir.html
       - text: "Indisulam (Keizer 2015)"
         href: articles/Keizer_2015_indisulam.html
+      - text: "Indobufen (Noh 2018)"
+        href: articles/Noh_2018_indobufen.html
       - text: "IndocyanineGreen pbpk (Koller 2021)"
         href: articles/Koller_2021_indocyanineGreen_pbpk.html
       - text: "Indomethacin (Szederkenyi 2024)"
@@ -14314,6 +14316,7 @@ articles:
   - articles/Niu_2017_veliparib
   - articles/Niu_2020_caspofungin
   - articles/Noe_1996_factor_viii
+  - articles/Noh_2018_indobufen
   - articles/Nolain_2022_alirocumab
   - articles/Nonoshita_2020_doripenem
   - articles/Novakovic_2017_cladribine
