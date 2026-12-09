@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zheng 2021 CSL112 apolipoprotein A-I PK and cholesterol efflux capacity ([doi:10.1111/bcp.14666](https://doi.org/10.1111/bcp.14666)) -- healthy subjects, renal impairment, stable atherosclerosis and acute myocardial infarction patients (registers `STUDY_CSL112_1001` and `STUDY_AEGIS1`).
+- Add Deferm 2021 mannitol ([doi:10.1007/s40262-021-00991-6](https://doi.org/10.1007/s40262-021-00991-6)) -- (near-)term neonates with perinatal asphyxia, with or without therapeutic hypothermia (ALBINO trial).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
