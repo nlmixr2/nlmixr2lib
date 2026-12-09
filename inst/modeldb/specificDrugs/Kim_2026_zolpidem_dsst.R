@@ -352,7 +352,10 @@ Kim_2026_zolpidem_dsst <- function() {
     # Day -1 assessment (-23 h) as t = 1 h so that dosing occurs at
     # t = 24 h; event tables driving this model must place the dose there
     # for the learning term to be on the scale the authors estimated.
-    edrug  <- Cc^hill / (ic50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    edrug  <- cc_pos^hill / (ic50^hill + cc_pos^hill)
     elearn <- rbase + emax_learn * time / (time + t50_learn)
     DSST   <- elearn * (1 - edrug)
 

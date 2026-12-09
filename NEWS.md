@@ -314,6 +314,8 @@
 
 - `Lon_2013_abatacept`: the subcutaneous zero-order release uses `podo0()` and `tad0()`, so subjects dosed only intravenously now solve instead of failing (`podo()` and `tad()` of the never-dosed depot are NA). Subcutaneous profiles are unchanged.
 
+- `Kim_2026_zolpidem_crt` and `Kim_2026_zolpidem_dsst`: the CRT and DSST Hill terms use `max(Cc, 0)`, as the VAS model already did. After washout, integration noise could take `Cc` slightly negative, where the non-integer Hill power is NaN, so CRT and DSST came back NaN from about four days after the last dose. Values are unchanged wherever they were finite. The Kim 2026 article now asserts that its simulated concentrations and endpoints are finite instead of filtering out missing values before NCA and plotting.
+
 - `Courlet_2023_cabamiquine`: the blood- and liver-stage killing Hill terms use `max(Cc, 0)`. The Hill coefficient `exp(log(19))` is 18.999999999999996 in floating point, so a slightly negative concentration gave NaN and failed the subject. Values are unchanged wherever they were finite.
 
 - `Choi_2024_cd123nkce_nhp`: the anti-drug-antibody onset is a model event (`mtime()`), so the solver stops at the switch and fewer animals with extreme ADA-clearance draws fail to solve. The antibodies now switch on at the onset time itself (`t >= tada` rather than `t > tada`), which matters only for a record at exactly that time; the equations are otherwise unchanged.

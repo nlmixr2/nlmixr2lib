@@ -359,7 +359,10 @@ Kim_2026_zolpidem_crt <- function() {
     #   CRT   = EDRUG
     # No learning term: Results 3.2.3 reports that adding one improved the
     # OFV by only 3.887, below the retention threshold.
-    CRT <- rbase * (1 + emax * Cc^hill / (ec50^hill + Cc^hill))
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    CRT <- rbase * (1 + emax * cc_pos^hill / (ec50^hill + cc_pos^hill))
 
     Cc  ~ prop(propSd) + add(addSd)
     CRT ~ prop(propSd_CRT) + add(addSd_CRT)
