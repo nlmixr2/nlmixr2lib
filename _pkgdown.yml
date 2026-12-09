@@ -10244,6 +10244,8 @@ navbar:
         href: articles/Passey_2011_tacrolimus.html
       - text: "Tacrolimus (Pei 2023)"
         href: articles/Pei_2023_tacrolimus.html
+      - text: "Tacrolimus (PradoVelasco 2020)"
+        href: articles/PradoVelasco_2020_tacrolimus.html
       - text: "Tacrolimus (Prytula 2016)"
         href: articles/Prytula_2016_tacrolimus.html
       - text: "Tacrolimus (Quintairos 2021)"
@@ -14574,6 +14576,7 @@ articles:
   - articles/Pouzin_2022_tusamitamab
   - articles/Pouzin_2023_tusamitamab
   - articles/Powderly_2021_budigalimab
+  - articles/PradoVelasco_2020_tacrolimus
   - articles/Prasanchaimontri_2024_favipiravir
   - articles/Preijers_2021_factor_viii
   - articles/Press_2010_ciclosporin
