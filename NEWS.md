@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fux 2022 metamizole (4-methylaminoantipyrine) ([doi:10.1371/journal.pone.0265305](https://doi.org/10.1371/journal.pone.0265305)) -- Simmental calves given intravenous metamizole before umbilical hernia surgery under general anaesthesia.
+- Add Braakman 2022 phenytoin one-compartment Michaelis-Menten sensitivity-analysis demonstration model ([doi:10.1002/psp4.12755](https://doi.org/10.1002/psp4.12755)) -- none; illustrative typical values used to compare local and global sensitivity analysis.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
