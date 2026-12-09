@@ -1,0 +1,510 @@
+---
+title: "Tobramycin and colistin against Pseudomonas aeruginosa biofilms (Roychowdhury 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tobramycin and colistin against Pseudomonas aeruginosa biofilms (Roychowdhury 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Roychowdhury S, Roth CM. Pharmacodynamic Model of the Dynamic
+  Response of *Pseudomonas aeruginosa* Biofilms to Antibacterial Treatments.
+  Biomedicines. 2023;11(8):2316.
+* Article: <https://doi.org/10.3390/biomedicines11082316> (open access; the
+  supplement, Appendix S1 and Tables S1-S2, is linked from the article page)
+* Models:
+  * `Roychowdhury_2023_tobramycin`: tobramycin, five damage-transit states.
+  * `Roychowdhury_2023_colistin`: colistin, one damage-transit state.
+  * `Roychowdhury_2023_tobramycin_colistin`: the two pathways in parallel
+    with cross-over from the tobramycin cascade to the colistin transit
+    state (Figure 8A); no new parameters.
+
+```{r models}
+mod_tob <- readModelDb("Roychowdhury_2023_tobramycin")
+mod_col <- readModelDb("Roychowdhury_2023_colistin")
+mod_cmb <- readModelDb("Roychowdhury_2023_tobramycin_colistin")
+ui_tob <- rxode2::rxode2(mod_tob)
+ui_col <- rxode2::rxode2(mod_col)
+ui_cmb <- rxode2::rxode2(mod_cmb)
+```
+
+# Population
+
+This is an in-vitro model. The data (Musken et al. 2018, Antimicrob Agents
+Chemother 62:e01635-18, re-analysed in the paper) are mature (48 h)
+biofilms of GFP-tagged *P. aeruginosa* PA14 grown in a flow cell at 30 degC
+in minimal medium with 0.5 mM citrate at 3.3 mL/h. Dead biovolume was
+tracked continuously for up to 24 h by propidium iodide fluorescence with
+automated microscopy and normalised to its maximum ("relative biovolume").
+The 1.5 h transit of drug through the tubing was subtracted, so model time
+0 is the arrival of drug at the biofilm.
+
+* Tobramycin: 5, 20 and 50 ug/mL, continuously (fitted, Figure 3) or for
+  the first 4 h (predicted, Figure 4).
+* Colistin: 2.5, 10 and 25 ug/mL, continuously (fitted, Figure 6) or for
+  the first 4 h (predicted, Figure 7).
+* Combinations, continuously: tobramycin + colistin 5 + 10, 5 + 25,
+  50 + 2.5 and 50 + 10 ug/mL (predicted, Figure 8B).
+
+Each drug's five parameters (and the initial viable biovolume) were fitted
+by a genetic algorithm to the ensemble of its three continuous exposures by
+least squares. No between-experiment variability or residual error was
+reported; the packaged models are deterministic (`addSd` fixed to 0).
+
+# Model structure
+
+With all states normalised to the maximum biovolume (Eqs. 1-7, tobramycin):
+
+* `d/dt(viable) = viable * (mu * (1 - total) - ks(t) * C0^gamma)`
+* `d/dt(damaged_cells1) = ks(t) * C0^gamma * viable - kt * damaged_cells1`
+* `d/dt(damaged_cells<i>) = kt * (damaged_cells<i-1> - damaged_cells<i>)`, i = 2..5
+* `d/dt(dead) = kt * damaged_cells5`
+
+where `total` is the sum of all states and `ks(t) = alpha * f(t)` (Eq. 8),
+`f` being the drug flux through a lumped boundary layer normalised to its
+steady-state value. For a constant supply starting at t = 0 (Appendix S1,
+Eq. S6),
+
+`f(t) = 1 + 2 * sum_{n >= 1} (-1)^n * exp(-n^2 * beta * t)`, with
+`beta = pi^2 * D / H^2`.
+
+When the supply stops at `t*` the bulk side of the layer becomes no-flux
+and the drug already in the layer drains into the biofilm (Eqs. S7-S11).
+Colistin uses the same equations with one transit compartment. The
+observed quantity is the dead biovolume, the `dead` state.
+
+The packaged covariates are the bulk concentrations `CONC_TOBRAMYCIN_MGL` /
+`CONC_COLISTIN_MGL` (ug/mL = mg/L) and the exposure durations
+`T_EXPOSURE_TOBRAMYCIN` / `T_EXPOSURE_COLISTIN` (h; use a value beyond the
+end of the simulation for continuous exposure).
+
+# Source trace
+
+| Item | Value (TOB / CST) | Source |
+|---|---|---|
+| Eqs. 1-7 (states, growth, transit cascade) | five / one transit states | Section 2.2, Eqs. 1-7; Figures 1 and 5A |
+| Eq. 8 drug-effect rate `ks = alpha * f(t)` | -- | Section 2.2, Eq. 8; Appendix S1 Eq. S6 |
+| Post-exposure flux | -- | Appendix S1, Eqs. S7-S11 |
+| Combination structure | -- | Section 3 (last paragraph); Figure 8A |
+| `kg` (mu_B, growth rate, 1/h) | 0.0321 / 0.0001 | Table 1 |
+| `alpha` ((ug/mL)^-gamma/h) | 0.0002 / 0.0082 | Table 1 |
+| `betadiff` (beta, normalised diffusivity, 1/h) | 0.2088 / 0.3986 | Table 1 |
+| `hill` (gamma, cooperativity) | 3.5330 / 4.4313 | Table 1 |
+| `ktr` (k_t, transit rate, 1/h) | 0.5424 / 1.8924 | Table 1 |
+| `bl_viable` (initial viable biovolume) | 0.81 / 0.89 | Section 2.2 |
+| Combination `kg`, `bl_viable` | 0.0321, 0.89 | Not stated; Figure 8B plateau (see Assumptions) |
+| `addSd` | fixed 0 | Not reported (least-squares fit) |
+
+# Implementation checks
+
+## The flux series
+
+The packaged models evaluate `f(t)` with a truncated large-time series for
+`beta * t >= 1` and the equivalent small-time (Jacobi-transformed) series
+below that, and the post-exposure flux with a rearrangement of Eq. S11 that
+carries its slowly converging part in closed form. The chunk below checks
+the `flux` the model returns against Eqs. S6 and S10-S11 summed directly
+with thousands of terms. Both sides use the same parameters, so the only
+difference is truncation error.
+
+```{r flux-reference}
+f_on_ref <- function(t, beta, N = 20000) {
+  n <- seq_len(N)
+  vapply(t, function(tt) if (tt <= 0) 0 else 1 + 2 * sum((-1)^n * exp(-n^2 * beta * tt)), 0)
+}
+# Eqs. S9-S11 with the S10 coefficients evaluated at tau* (the profile when
+# the supply stops); normalised by D * C0 / H like Eq. S6.
+f_off_ref <- function(tp, tstar, beta, M = 4001, N = 4000) {
+  m <- seq(1, M, by = 2)
+  n <- seq_len(N)
+  en <- exp(-n^2 * beta * tstar)
+  dm <- vapply(m, function(mm) {
+    (2 / pi^2) * (4 / mm^2 * sin(mm * pi / 2) +
+      sum((-1)^n / n * en * (sin((n - mm / 2) * pi) / (n - mm / 2) -
+        sin((n + mm / 2) * pi) / (n + mm / 2))))
+  }, 0)
+  vapply(tp, function(x) (pi / 2) * sum(m * dm * exp(-m^2 * beta * x / 4)), 0)
+}
+
+flux_grid <- c(0.25, 0.5, 1, 2, 3, 4.1, 4.5, 5, 6, 8, 12, 16, 20, 24)
+flux_check <- function(ui, conc_col, texp_col, beta, tstar) {
+  ev <- data.frame(id = 1L, time = flux_grid, evid = 0L)
+  ev[[conc_col]] <- 10
+  ev[[texp_col]] <- tstar
+  sim <- as.data.frame(rxode2::rxSolve(ui, ev))
+  ref <- ifelse(
+    flux_grid < tstar,
+    f_on_ref(flux_grid, beta),
+    f_off_ref(pmax(flux_grid - tstar, 0), tstar, beta)
+  )
+  data.frame(time = flux_grid, t_exposure = tstar, model = sim$flux, reference = ref)
+}
+fc <- bind_rows(
+  flux_check(ui_tob, "CONC_TOBRAMYCIN_MGL", "T_EXPOSURE_TOBRAMYCIN", 0.2088, 1000) |> mutate(drug = "TOB"),
+  flux_check(ui_tob, "CONC_TOBRAMYCIN_MGL", "T_EXPOSURE_TOBRAMYCIN", 0.2088, 4) |> mutate(drug = "TOB"),
+  flux_check(ui_col, "CONC_COLISTIN_MGL", "T_EXPOSURE_COLISTIN", 0.3986, 1000) |> mutate(drug = "CST"),
+  flux_check(ui_col, "CONC_COLISTIN_MGL", "T_EXPOSURE_COLISTIN", 0.3986, 4) |> mutate(drug = "CST")
+)
+fc$abs_err <- abs(fc$model - fc$reference)
+knitr::kable(
+  fc |>
+    filter(time %in% c(1, 4.1, 4.5, 6, 12, 24)) |>
+    mutate(across(c(model, reference), ~ signif(.x, 5)), abs_err = signif(abs_err, 2)) |>
+    select(drug, t_exposure, time, model, reference, abs_err),
+  caption = "Normalised flux returned by the models against direct summation of Eqs. S6 and S9-S11."
+)
+# Same parameters on both sides: the difference is truncation error only.
+stopifnot(max(fc$abs_err) < 5e-4)
+```
+
+The post-exposure flux first rises (the concentration front is still moving
+through the layer) and then decays as the layer drains; it never exceeds
+the flux under continued supply.
+
+## Mass balance
+
+With growth switched off every viable cell ends up in a damage state or
+dead, so the sum of the states stays at the initial viable biovolume.
+
+```{r mass-balance}
+mb_ev <- data.frame(id = 1L, time = seq(0, 24, by = 2), evid = 0L,
+  CONC_TOBRAMYCIN_MGL = 20, CONC_COLISTIN_MGL = 10,
+  T_EXPOSURE_TOBRAMYCIN = 1000, T_EXPOSURE_COLISTIN = 1000)
+mb_tob <- as.data.frame(rxode2::rxSolve(ui_tob |> rxode2::ini(kg = 0), mb_ev))
+mb_cmb <- as.data.frame(rxode2::rxSolve(ui_cmb |> rxode2::ini(kg = 0), mb_ev))
+stopifnot(
+  max(abs(mb_tob$total - 0.81)) < 1e-6,
+  max(abs(mb_cmb$total - 0.89)) < 1e-6
+)
+```
+
+## The combination model reduces to the single-drug models
+
+With one drug absent the combination model is the other drug's model (given
+the same growth rate and initial viable biovolume).
+
+```{r reduction}
+red_ev <- data.frame(id = 1L, time = seq(0, 16, by = 0.5), evid = 0L,
+  T_EXPOSURE_TOBRAMYCIN = 1000, T_EXPOSURE_COLISTIN = 1000)
+cmb_tob_only <- as.data.frame(rxode2::rxSolve(ui_cmb,
+  mutate(red_ev, CONC_TOBRAMYCIN_MGL = 20, CONC_COLISTIN_MGL = 0)))
+tob_only <- as.data.frame(rxode2::rxSolve(ui_tob |> rxode2::ini(bl_viable = 0.89),
+  mutate(red_ev, CONC_TOBRAMYCIN_MGL = 20)))
+cmb_col_only <- as.data.frame(rxode2::rxSolve(ui_cmb,
+  mutate(red_ev, CONC_TOBRAMYCIN_MGL = 0, CONC_COLISTIN_MGL = 10)))
+col_only <- as.data.frame(rxode2::rxSolve(ui_col |> rxode2::ini(kg = 0.0321),
+  mutate(red_ev, CONC_COLISTIN_MGL = 10)))
+stopifnot(
+  max(abs(cmb_tob_only$dead - tob_only$dead)) < 1e-6,
+  max(abs(cmb_col_only$dead - col_only$dead)) < 1e-6
+)
+```
+
+# Replicating the published figures
+
+The red model curves of Figures 3, 4, 6, 7 and 8B were digitised by the
+maintainers (pixel extraction of the red line from the published images;
+resolution about 0.004 in relative biovolume).
+
+```{r digitised}
+dig <- bind_rows(
+  # Figure 3: tobramycin, continuous
+  data.frame(fig = "Figure 3", drug = "TOB", conc = 5, t_exp = 1000,
+    time = c(12, 14, 16, 18, 20, 22), paper = c(0.026, 0.056, 0.099, 0.151, 0.209, 0.271)),
+  data.frame(fig = "Figure 3", drug = "TOB", conc = 20, t_exp = 1000,
+    time = c(8, 10, 12, 14, 16, 18, 20), paper = c(0.105, 0.253, 0.421, 0.566, 0.671, 0.740, 0.779)),
+  data.frame(fig = "Figure 3", drug = "TOB", conc = 50, t_exp = 1000,
+    time = c(8, 10, 12, 14, 16, 18, 20), paper = c(0.199, 0.368, 0.523, 0.641, 0.718, 0.765, 0.792)),
+  # Figure 4: tobramycin, first 4 h only
+  data.frame(fig = "Figure 4", drug = "TOB", conc = 5, t_exp = 4,
+    time = c(10, 12, 16, 20), paper = c(0.017, 0.040, 0.122, 0.227)),
+  data.frame(fig = "Figure 4", drug = "TOB", conc = 20, t_exp = 4,
+    time = c(8, 10, 12, 16, 20), paper = c(0.093, 0.241, 0.410, 0.668, 0.780)),
+  data.frame(fig = "Figure 4", drug = "TOB", conc = 50, t_exp = 4,
+    time = c(6, 8, 10, 12, 16, 20), paper = c(0.075, 0.211, 0.380, 0.533, 0.723, 0.794)),
+  # Figure 6: colistin, continuous
+  data.frame(fig = "Figure 6", drug = "CST", conc = 2.5, t_exp = 1000,
+    time = c(2, 2.5, 3, 4, 6, 8), paper = c(0.017, 0.046, 0.093, 0.234, 0.539, 0.734)),
+  data.frame(fig = "Figure 6", drug = "CST", conc = 10, t_exp = 1000,
+    time = c(1.5, 2, 2.5, 3, 4, 6), paper = c(0.453, 0.717, 0.823, 0.865, 0.886, 0.890)),
+  data.frame(fig = "Figure 6", drug = "CST", conc = 25, t_exp = 1000,
+    time = c(1, 1.5, 2, 2.5, 3, 4), paper = c(0.393, 0.693, 0.813, 0.862, 0.876, 0.890)),
+  # Figure 7: colistin, first 4 h only
+  data.frame(fig = "Figure 7", drug = "CST", conc = 2.5, t_exp = 4,
+    time = c(2, 3, 4, 6, 8), paper = c(0.078, 0.248, 0.436, 0.698, 0.815)),
+  data.frame(fig = "Figure 7", drug = "CST", conc = 10, t_exp = 4,
+    time = c(1.5, 2, 3, 4, 6), paper = c(0.444, 0.714, 0.866, 0.888, 0.890)),
+  data.frame(fig = "Figure 7", drug = "CST", conc = 25, t_exp = 4,
+    time = c(0.5, 1, 1.5, 2, 3), paper = c(0.529, 0.750, 0.835, 0.869, 0.888))
+)
+
+sim_single <- function(ui, conc_col, texp_col, conc, t_exp, times = seq(0, 24, by = 0.1)) {
+  ev <- data.frame(id = 1L, time = times, evid = 0L)
+  ev[[conc_col]] <- conc
+  ev[[texp_col]] <- t_exp
+  as.data.frame(rxode2::rxSolve(ui, ev))
+}
+cases <- distinct(dig, fig, drug, conc, t_exp)
+sims <- bind_rows(lapply(seq_len(nrow(cases)), function(i) {
+  cs <- cases[i, ]
+  s <- if (cs$drug == "TOB") {
+    sim_single(ui_tob, "CONC_TOBRAMYCIN_MGL", "T_EXPOSURE_TOBRAMYCIN", cs$conc, cs$t_exp)
+  } else {
+    sim_single(ui_col, "CONC_COLISTIN_MGL", "T_EXPOSURE_COLISTIN", cs$conc, cs$t_exp,
+      times = seq(0, 12, by = 0.05))
+  }
+  data.frame(cs, time = s$time, dead = s$dead, row.names = NULL)
+}))
+cmp <- dig |>
+  left_join(sims, by = c("fig", "drug", "conc", "t_exp", "time")) |>
+  mutate(diff = dead - paper)
+stopifnot(!anyNA(cmp$dead))
+```
+
+```{r fig2, fig.cap = "Replicates Figure 2 (right panel): state trajectories for continuous tobramycin 20 ug/mL."}
+s2 <- sim_single(ui_tob, "CONC_TOBRAMYCIN_MGL", "T_EXPOSURE_TOBRAMYCIN", 20, 1000)
+s2 |>
+  select(time, viable, damaged_cells1, damaged_cells2, damaged_cells3,
+    damaged_cells4, damaged_cells5, dead) |>
+  pivot_longer(-time, names_to = "state", values_to = "value") |>
+  mutate(state = factor(state, levels = unique(state))) |>
+  ggplot(aes(time, value, colour = state)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Relative biovolume", colour = NULL)
+```
+
+```{r fig-single, fig.height = 7, fig.cap = "Replicates Figures 3, 4, 6 and 7: dead biovolume for continuous and 4-h exposures. Lines: packaged models; points: the paper's model curves digitised by the maintainers."}
+sims |>
+  mutate(panel = paste0(fig, ": ", drug, " ", conc, " ug/mL")) |>
+  ggplot(aes(time, dead)) +
+  geom_line(colour = "red") +
+  geom_point(data = mutate(dig, panel = paste0(fig, ": ", drug, " ", conc, " ug/mL")),
+    aes(time, paper), colour = "black", shape = 1) +
+  facet_wrap(~panel, scales = "free_x", ncol = 3) +
+  labs(x = "Time (h)", y = "Relative dead biovolume")
+```
+
+## Continuous exposures (the fitted data)
+
+```{r cmp-continuous}
+cont <- filter(cmp, t_exp > 100)
+knitr::kable(
+  cont |>
+    group_by(fig, drug, conc) |>
+    summarise(n_points = n(), max_abs_diff = round(max(abs(diff)), 3), .groups = "drop") |>
+    rename("Figure" = fig, "Drug" = drug, "Conc (ug/mL)" = conc,
+      "Points" = n_points, "Max |packaged - paper|" = max_abs_diff),
+  caption = "Packaged models against the digitised published model curves, continuous exposure."
+)
+# Five of the six fitted concentrations: within digitisation error of the paper's curves.
+stopifnot(max(abs(filter(cont, !(drug == "TOB" & conc == 5))$diff)) < 0.03)
+```
+
+Five of the six continuous curves agree with the paper's model to within
+0.03 (mostly within 0.01). Tobramycin 5 ug/mL runs about 10% below the
+published curve. At this concentration the kill step is rate-limiting, so
+the curve scales with `alpha`, which Table 1 prints to one significant
+figure (0.0002). Bracketing it by its rounding interval (0.00015-0.00025)
+brackets the published curve:
+
+```{r alpha-rounding}
+tob5 <- function(a) {
+  sim_single(ui_tob |> rxode2::ini(alpha = a), "CONC_TOBRAMYCIN_MGL",
+    "T_EXPOSURE_TOBRAMYCIN", 5, 1000, times = c(16, 20, 22))$dead
+}
+rnd <- data.frame(
+  time = c(16, 20, 22),
+  alpha_0.00015 = tob5(0.00015),
+  alpha_0.0002 = tob5(0.0002),
+  alpha_0.00025 = tob5(0.00025),
+  paper = c(0.099, 0.209, 0.271)
+)
+knitr::kable(rnd, digits = 3,
+  caption = "Tobramycin 5 ug/mL continuous: dead biovolume across the rounding interval of alpha.")
+stopifnot(all(rnd$paper > rnd$alpha_0.00015 & rnd$paper < rnd$alpha_0.00025))
+```
+
+## Transient (4-h) exposures
+
+```{r cmp-transient}
+trans <- filter(cmp, t_exp == 4)
+knitr::kable(
+  trans |>
+    mutate(dead = round(dead, 3), diff = round(diff, 3)) |>
+    select(fig, drug, conc, time, paper, dead, diff) |>
+    rename("Figure" = fig, "Drug" = drug, "Conc (ug/mL)" = conc, "Time (h)" = time,
+      "Paper" = paper, "Packaged" = dead, "Difference" = diff),
+  caption = "Packaged models against the digitised published model curves, 4-h exposure."
+)
+# Ending the supply can only lower the flux, so a 4-h exposure never kills
+# more than a continuous one.
+cont_sims <- filter(sims, t_exp > 100) |> select(drug, conc, time, dead_cont = dead)
+tr_vs_cont <- filter(sims, t_exp == 4) |> inner_join(cont_sims, by = c("drug", "conc", "time"))
+stopifnot(all(tr_vs_cont$dead <= tr_vs_cont$dead_cont + 1e-6))
+# Tobramycin 20 and 50 ug/mL saturate the kill step within 4 h and match the paper.
+stopifnot(max(abs(filter(trans, drug == "TOB", conc > 5)$diff)) < 0.03)
+```
+
+Tobramycin 20 and 50 ug/mL match the published transient curves. The other
+four published transient curves cannot be reproduced from the printed
+equations and parameters by any implementation, and the packaged models
+are not tuned to them:
+
+* Before the supply stops at 4 h the transient and continuous experiments
+  follow the same equations, yet the published colistin transient curves
+  (Figure 7) already differ from the continuous ones (Figure 6) in that
+  window: at 25 ug/mL the published transient curve starts at about 0.25
+  at 0.2 h and reads 0.53 at 0.5 h, where the continuous curve is still
+  near 0, and at 2.5 ug/mL it reads 0.25 at 3 h against 0.09 continuously.
+* The published tobramycin 5 ug/mL and colistin 2.5 ug/mL transient curves
+  end above the corresponding continuous curves (0.227 vs 0.209 at 20 h for
+  tobramycin, 0.815 vs 0.734 at 8 h for colistin). With the supply off the
+  flux into the biofilm is below the flux under continued supply, so the
+  printed model cannot kill more after a 4-h exposure than under continuous
+  exposure.
+
+## Combinations (Figure 8B)
+
+```{r fig8, fig.cap = "Replicates Figure 8B: continuous combinations. Lines: packaged model; points: the paper's model curves digitised by the maintainers."}
+dig8 <- bind_rows(
+  data.frame(tob = 5, col = 10, time = c(1.5, 2, 2.5, 3, 4, 8, 16),
+    paper = c(0.501, 0.737, 0.835, 0.872, 0.891, 0.894, 0.894)),
+  data.frame(tob = 5, col = 25, time = c(1, 1.5, 2, 2.5, 3, 4, 16),
+    paper = c(0.400, 0.689, 0.815, 0.863, 0.882, 0.894, 0.894)),
+  data.frame(tob = 50, col = 2.5, time = c(3, 4, 5, 6, 7, 8, 10, 12, 16),
+    paper = c(0.093, 0.235, 0.402, 0.558, 0.681, 0.768, 0.857, 0.884, 0.894)),
+  data.frame(tob = 50, col = 10, time = c(1.5, 2, 2.5, 3, 4, 8, 16),
+    paper = c(0.404, 0.697, 0.818, 0.865, 0.892, 0.897, 0.897))
+)
+combos <- distinct(dig8, tob, col)
+sim8 <- bind_rows(lapply(seq_len(nrow(combos)), function(i) {
+  ev <- data.frame(id = i, time = seq(0, 17, by = 0.05), evid = 0L,
+    CONC_TOBRAMYCIN_MGL = combos$tob[i], CONC_COLISTIN_MGL = combos$col[i],
+    T_EXPOSURE_TOBRAMYCIN = 1000, T_EXPOSURE_COLISTIN = 1000)
+  s <- as.data.frame(rxode2::rxSolve(ui_cmb, ev))
+  data.frame(tob = combos$tob[i], col = combos$col[i], time = s$time, dead = s$dead)
+}))
+lab8 <- function(d) mutate(d, panel = paste0("TOB ", tob, " + CST ", col, " ug/mL"))
+ggplot(lab8(sim8), aes(time, dead)) +
+  geom_line(colour = "red") +
+  geom_point(data = lab8(dig8), aes(time, paper), shape = 1) +
+  facet_wrap(~panel, nrow = 1) +
+  labs(x = "Time (h)", y = "Relative dead biovolume")
+
+# The Figure 8B panels are narrow (one pixel is about 0.15 h), so on the steep
+# rise a one-pixel reading error is about 0.1 in biovolume: the two
+# colistin 10 ug/mL panels, whose model curves coincide early, read 0.50 and
+# 0.40 at 1.5 h. The rise is therefore compared as a time shift (when the
+# packaged curve reaches the paper's value) and the plateau vertically.
+t_at <- function(tob, col, y) {
+  s <- sim8[sim8$tob == tob & sim8$col == col, ]
+  approx(s$dead, s$time, xout = y, ties = "ordered")$y
+}
+cmp8 <- inner_join(dig8, sim8, by = c("tob", "col", "time")) |>
+  mutate(
+    diff = dead - paper,
+    rising = paper < 0.85,
+    t_shift = ifelse(rising, mapply(t_at, tob, col, paper) - time, NA_real_)
+  )
+knitr::kable(
+  cmp8 |>
+    group_by(tob, col) |>
+    summarise(
+      max_t_shift = round(max(abs(t_shift), na.rm = TRUE), 2),
+      max_plateau_diff = round(max(abs(diff[!rising])), 3),
+      .groups = "drop"
+    ) |>
+    rename("TOB (ug/mL)" = tob, "CST (ug/mL)" = col,
+      "Max time shift on the rise (h)" = max_t_shift,
+      "Max |packaged - paper| on the plateau" = max_plateau_diff),
+  caption = "Combination model against the digitised Figure 8B model curves."
+)
+stopifnot(
+  nrow(cmp8) == nrow(dig8),
+  !anyNA(cmp8$t_shift[cmp8$rising]),
+  max(abs(cmp8$t_shift), na.rm = TRUE) < 0.3,
+  max(abs(cmp8$diff[!cmp8$rising])) < 0.01
+)
+```
+
+The paper does not say which growth rate or initial viable biovolume the
+combination simulations used. The Figure 8B model curves plateau at
+0.894-0.897, which an initial viable biovolume of 0.81 (the tobramycin
+value) cannot reach, so the colistin value 0.89 is used. With it, the
+tobramycin growth rate gives plateaus of 0.892-0.895 and the colistin
+growth rate 0.890 on every panel; the tobramycin value is packaged. The
+choice moves the predicted dead biovolume by less than 0.005:
+
+```{r combo-growth}
+alt <- bind_rows(lapply(seq_len(nrow(combos)), function(i) {
+  ev <- data.frame(id = i, time = c(2, 4, 8, 16), evid = 0L,
+    CONC_TOBRAMYCIN_MGL = combos$tob[i], CONC_COLISTIN_MGL = combos$col[i],
+    T_EXPOSURE_TOBRAMYCIN = 1000, T_EXPOSURE_COLISTIN = 1000)
+  a <- as.data.frame(rxode2::rxSolve(ui_cmb, ev))$dead
+  b <- as.data.frame(rxode2::rxSolve(ui_cmb |> rxode2::ini(kg = 0.0001), ev))$dead
+  data.frame(tob = combos$tob[i], col = combos$col[i], time = ev$time, kg_tob = a, kg_col = b)
+}))
+knitr::kable(
+  alt |> rename("TOB (ug/mL)" = tob, "CST (ug/mL)" = col, "Time (h)" = time,
+    "kg = 0.0321 (TOB)" = kg_tob, "kg = 0.0001 (CST)" = kg_col),
+  digits = 3
+)
+stopifnot(max(abs(alt$kg_tob - alt$kg_col)) < 0.01)
+```
+
+# Assumptions and deviations
+
+* **Equation rendering.** In the HTML/XML version of the article the
+  parentheses of Eqs. 1 and 3-6 are lost; the typeset equations are
+  `dB/dt = B * [mu * (1 - B - sum D - X) - ks * C0^gamma]` and
+  `dD_i/dt = kt * (D_{i-1} - D_i)`, which is what is packaged.
+* **Appendix S1 typos.** (a) Eq. S8 prints `d(theta)/d(xi) = 1` at the bulk
+  side after the supply stops; the text ("no additional flux from the bulk
+  fluid") and the eigenfunctions of Eq. S9 (`sin(m * pi * xi / 2)`, odd
+  `m`) require `d(theta)/d(xi) = 0`. (b) The exponential inside the Eq. S10
+  coefficients carries `tau'`; the coefficients project the profile at the
+  moment the supply stops, so it is `tau*`. With both corrections the
+  post-exposure flux is continuous at `t*` and agrees with a direct
+  numerical solution of the diffusion equation. (c) Eq. S11 omits the
+  `D * C0 / H` factor of its last expression; the flux is normalised like
+  Eq. S6.
+* **beta.** The Discussion writes beta as "pi D H^2"; Appendix S1
+  (`tau = D t / H^2` in `exp(-n^2 * pi^2 * tau)`) makes it
+  `pi^2 * D / H^2`, the inverse diffusion time used here.
+* **"fc".** Section 2.2 lists the five fitted parameters as "mu, fc, kt,
+  alpha and beta"; Table 1 and the Discussion make the fifth one gamma.
+* **Series truncation.** The models carry finite series (8 terms for the
+  continuous flux, 11 modes by 8 terms for the post-exposure flux), which
+  reproduce the infinite sums to better than 5e-4 for exposures with
+  `beta * t* >= 0.2` (tobramycin at least about 1 h, colistin at least
+  about 0.5 h). Shorter exposures return NaN rather than an inaccurate
+  flux. The paper's transient experiments lasted 4 h.
+* **Continuous exposure** is encoded as an exposure duration beyond the
+  end of the simulation (1000 h here).
+* **Combination growth rate and initial condition** are not stated; see
+  the Figure 8B section above.
+* **Residual error and variability** were not reported (least-squares fit
+  of mean curves); `addSd` is fixed to 0 and the models have no random
+  effects.
+* **Not packaged.** The sensitivity analyses of Table 2, Figures 9-11 and
+  Tables S1-S2 (each model component removed in turn; 0-6 transit
+  compartments) are alternative refits used to justify the final structure,
+  not separate models.
+* **Observation name.** The observed dead biovolume is the `dead` state
+  itself; no canonical output name exists for a dead-cell fraction, so the
+  convention checker reports it as non-canonical.
+* **No NCA.** These are in-vitro pharmacodynamic models without a
+  pharmacokinetic state, so PKNCA does not apply; validation is against
+  the published curves and the internal checks above.
+* No erratum was found (EuropePMC, checked 2026-12-09).
