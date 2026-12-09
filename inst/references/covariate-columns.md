@@ -962,6 +962,17 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Allegaert_2015_paracetamol.R`, `Knebel_2011_pantoprazole.R` (multiplicative 1.38-fold inflation of the sigmoid-Emax maturation half-time AG50 for preterm infants: `mat_age50 * 1.38^(1 - TERM_BIRTH)`, taking AG50 from 0.153 to 0.211 years; 77 of 202 patients preterm).
 - **Notes:** Distinct from `GA` (continuous gestational age in weeks): `TERM_BIRTH` is the binarized version. Use `GA` when the source paper carries gestational age as a continuous covariate; use `TERM_BIRTH` only when the paper itself dichotomizes. Do not derive `TERM_BIRTH` from `GA` programmatically inside `model` -- the cutoff convention belongs in data assembly, not the model file, and papers disagree on the cutoff (37 vs 38 weeks). Scope promoted from `specific` to `general` on 2026-08-26 alongside the Knebel 2011 pantoprazole extraction, a second and independent paper dichotomizing gestational age at birth into term vs preterm.
 
+### SMALL_FOR_GESTATIONAL_AGE (**canonical for small-for-gestational-age birth indicator**)
+- **Description:** Binary indicator of being born small for gestational age (SGA); `1` = birth weight below a percentile cutoff of a gestational-age-specific birth-weight reference, `0` = appropriate for gestational age (AGA). Time-fixed per subject. The growth reference and the percentile cutoff are the source paper's own and must be recorded per-model in `covariateData[[SMALL_FOR_GESTATIONAL_AGE]]$notes` (Engbers 2020: below the 10th percentile of the Dutch birth-weight charts of Hoftiezer 2019).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (appropriate for gestational age, AGA).
+- **Source aliases:**
+  - `SGA` -- Engbers 2020 source-paper label (same orientation, no transformation); used in `Engbers_2020_ibuprofen.R`.
+- **Example models:** `Engbers_2020_ibuprofen.R` (multiplicative 3.11-fold S-ibuprofen clearance for SGA preterm neonates: `cl * 3.11^SMALL_FOR_GESTATIONAL_AGE`; 7 of 67 neonates SGA).
+- **Notes:** Distinct from `TERM_BIRTH` (a cutoff on gestational age alone) and `WT_BIRTH` (continuous birth weight): `SMALL_FOR_GESTATIONAL_AGE` classifies birth weight relative to the weight expected for the gestational age, so a model can carry it alongside continuous `GA` and `WT_BIRTH`. Do not derive it inside `model()` from `WT_BIRTH` and `GA`; the growth reference belongs in data assembly. The name is spelled out rather than abbreviated (`SGA`), following the rule for new covariate columns.
+
 ### CONMED_BIRTHCONTROL (**canonical for oral-contraceptive use indicator**)
 - **Description:** Binary indicator of oral hormonal contraceptive use; `1` = currently taking an oral contraceptive (estrogen-progestin or progestin-only pill), `0` = not on hormonal contraception. Time-varying as women cycle on/off contraception across study occasions.
 - **Units:** (binary)

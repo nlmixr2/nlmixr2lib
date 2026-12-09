@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chiesa 2020 treosulfan PK and cumulative-AUC exposure-response (transplant success, mortality, engraftment) models ([doi:10.1002/cpt.1715](https://doi.org/10.1002/cpt.1715)) -- children receiving treosulfan-fludarabine conditioning for allogeneic HSCT.
+- Add Engbers 2020 ibuprofen S- and R-enantiomers ([doi:10.1111/bcp.14298](https://doi.org/10.1111/bcp.14298)) -- preterm neonates (GA < 32 weeks) treated for patent ductus arteriosus.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
