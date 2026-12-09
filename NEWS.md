@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Overgaard 2021 oral semaglutide ([doi:10.1007/s40262-021-01025-x](https://doi.org/10.1007/s40262-021-01025-x)) -- healthy adults and adults with renal or hepatic impairment in clinical pharmacology trials.
+- Add Krishnan 2021 docetaxel tumor growth inhibition and multistate overall-survival model ([doi:10.1002/psp4.12693](https://doi.org/10.1002/psp4.12693)) -- women with HER2-negative metastatic breast cancer (AVADO docetaxel arm).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

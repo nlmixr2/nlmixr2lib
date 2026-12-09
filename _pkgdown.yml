@@ -3198,6 +3198,8 @@ navbar:
         href: articles/Kenmotsu_2017_docetaxel.html
       - text: "Docetaxel millidose (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
+      - text: "Docetaxel multistate (Krishnan 2021)"
+        href: articles/Krishnan_2021_docetaxel_multistate.html
       - text: "Docetaxel newlesion (Krishnan 2021)"
         href: articles/Krishnan_2021_docetaxel.html
       - text: "Docetaxel os (Krishnan 2021)"
@@ -14009,6 +14011,7 @@ articles:
   - articles/Krippendorff_2012_zalutumumab_cyno
   - articles/Krishna_2011_anacetrapib
   - articles/Krishnan_2021_docetaxel
+  - articles/Krishnan_2021_docetaxel_multistate
   - articles/Krishnatry_2021_molibresib
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
   - articles/Kruizinga_2022_clonazepam
