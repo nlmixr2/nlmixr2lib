@@ -1,0 +1,292 @@
+---
+title: "PFAS lifetime PBK model (Iulini 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PFAS lifetime PBK model (Iulini 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Iulini_2024_pfoa_pbpk"))$reference`
+* Article: <https://doi.org/10.1016/j.csbj.2024.06.036> (PMCID: PMC11267999)
+* Supplement: the complete Berkeley Madonna PBK code ("Supplementary Model code
+  for PFOA/PFOS/PFNA/PFHxS") carries the model structure, ODEs, physiological
+  parameters and birth/lactation parameters.
+
+Iulini et al. (2024) apply the **EFSA CONTAM 2020** physiologically based
+kinetic (PBK) model for four per- and polyfluoroalkyl substances (PFAS) --
+**PFOA**, **PFOS**, **PFNA** and **PFHxS** -- to generate lifetime
+(birth-to-75-year) blood-concentration profiles that feed an agent-based
+immune-system simulator (UISS-TOX, not reproduced here). The PBK model itself
+was not developed in this paper; it is the EFSA opinion model, derived from the
+monkey model of Loccisano et al. (2011, 2013). No in vivo fitting is done here,
+so the model is deterministic (no between-subject variability, no residual
+error).
+
+The package ships one model file per PFAS, all sharing one structure:
+
+* `Iulini_2024_pfoa_pbpk` -- perfluorooctanoic acid (PFOA)
+* `Iulini_2024_pfos_pbpk` -- perfluorooctane sulfonate (PFOS)
+* `Iulini_2024_pfna_pbpk` -- perfluorononanoic acid (PFNA)
+* `Iulini_2024_pfhxs_pbpk` -- perfluorohexane sulfonate (PFHxS)
+
+The structure (model Figure 1) is a free-fraction plasma pool exchanging with
+gut (portal drainage to liver), liver, fat, skin and rest-of-body by
+flow-limited partitioning, plus a kidney with a renal **filtrate** compartment.
+PFAS filtered into the filtrate are reabsorbed back into the kidney by a
+**saturable transporter** (maximum `Tm`, affinity `Kt`); the remainder passes
+to a urinary **storage** compartment and then first-order to urine. This
+saturable renal reabsorption is what produces the very long PFAS half-lives in
+humans. Body weight follows a lifetime growth curve; the body burden at birth is
+seeded from placental transfer, and intake in the first year is via breast milk,
+switching to chronic dietary intake thereafter.
+
+```{r load-models}
+mods <- list(
+  PFOA  = rxode2::rxode2(readModelDb("Iulini_2024_pfoa_pbpk")),
+  PFOS  = rxode2::rxode2(readModelDb("Iulini_2024_pfos_pbpk")),
+  PFNA  = rxode2::rxode2(readModelDb("Iulini_2024_pfna_pbpk")),
+  PFHxS = rxode2::rxode2(readModelDb("Iulini_2024_pfhxs_pbpk"))
+)
+yr <- 24 * 365 # hours per year
+```
+
+# Population
+
+This is not a population fit. The simulated subject is a single deterministic
+individual followed from birth to 75 years. Body weight follows the French-cohort
+growth curve `BW = 3.68 + 4.47*age - 0.093*age^2 + 0.00061*age^3` kg (age in
+years), the default (`Bwc = 0`) of the EFSA code; WHO infant curves are an
+alternative in the source for ages up to 5 years. Physiological fractional
+volumes and blood flows are human reference values (Brown et al. 1997). The
+same information is available via each model's `population` metadata, e.g.
+`readModelDb("Iulini_2024_pfoa_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin. The
+structure, ODEs and physiological parameters are the supplement Berkeley Madonna
+code; the chemical-specific parameters are the paper tables:
+
+| Parameter | PFOA (Table 1) | PFOS (Table 1) | PFNA (Table 2) | PFHxS (Table 3) |
+|---|---|---|---|---|
+| `Tmc` maximum resorption rate (ug/h/kg^0.75) | 6000 | 3500 | 7900 | 7000 |
+| `Kt` resorption affinity (ug/L) | 55 | 23 | 55 | 23 |
+| `Free` free fraction in plasma | 0.02 | 0.025 | 0.02 | 0.025 |
+| `PL` liver/plasma partition | 2.2 | 3.72 | 1.46 | 0.85 |
+| `PF` fat/plasma partition | 0.04 | 0.14 | 0.04 | 0.14 |
+| `PK` kidney/plasma partition | 1.05 | 0.8 | 0.6 | 0.3 |
+| `PSk` skin/plasma partition | 0.1 | 0.29 | 0.1 | 0.29 |
+| `PR` rest/plasma partition | 0.12 | 0.2 | 0.12 | 0.2 |
+| `PG` gut/plasma partition | 0.05 | 0.57 | 0.05 | 0.57 |
+| `kurinec` urinary rate (1/h/kg^-0.25) | 0.0003 | 0.001 | 0.0003 | 0.001 |
+| milk/serum ratio | 0.03 | 0.015 | 0.03 | 0.015 |
+| milk monthly decline | 0.077 | 0.031 | 0.077 | 0.031 |
+| target human half-life (years) | ~2.7 | ~5-6 | 3.2 | 8.2 |
+
+The `Tmc` values were each calibrated (by EFSA / Fragki et al.) to reproduce the
+target human elimination half-life listed in the last row; that calibration is
+checked directly below.
+
+# Scenario and simulation
+
+The default `ini()` values give **EFSA scenario 1** (French diet): a chronic
+oral exposure of 0.187 ng/kg/day for PFOA and PFNA and 0.444 ng/kg/day for PFOS
+and PFHxS, with birth transfer from a maternal serum concentration of 2 ug/L.
+The model is self-driving (oral intake enters the gut compartment as a
+time-varying rate), so it is solved on an observation grid with no dose events.
+
+```{r simulate-scenario1}
+ev <- rxode2::et(seq(0, 75 * yr, by = yr / 4))
+sim <- bind_rows(lapply(names(mods), function(nm) {
+  s <- as.data.frame(rxode2::rxSolve(mods[[nm]], ev,
+    atol = 1e-8, rtol = 1e-8, maxsteps = 1e6
+  ))
+  s$PFAS <- nm
+  s$year <- s$time / yr
+  s[, c("PFAS", "year", "CA")]
+}))
+sim$PFAS <- factor(sim$PFAS, levels = c("PFOA", "PFOS", "PFNA", "PFHxS"))
+```
+
+## Replicate Figure 2 (scenario 1)
+
+Replicates Figure 2 of Iulini 2024: total blood concentration CA (ng/mL) from
+birth to 75 years for the four PFAS under scenario-1 oral exposure. Each profile
+shows the breast-milk peak in the first year, washout to a trough in early
+childhood, and slow re-accumulation to a plateau driven by chronic diet; the
+plateau is higher and later for the longer-half-life substances (PFOS, PFHxS).
+
+```{r figure2, fig.cap = "Lifetime blood PFAS concentration, scenario 1 (replicates Iulini 2024 Figure 2)."}
+ggplot(sim, aes(year, CA)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~PFAS, scales = "free_y") +
+  labs(x = "Age (years)", y = "CA, total blood concentration (ng/mL)") +
+  theme_bw()
+```
+
+```{r landmarks}
+landmark <- sim |>
+  group_by(PFAS) |>
+  summarise(
+    birth = CA[year == 0],
+    peak_yr1 = CA[which.min(abs(year - 1))],
+    plateau_50yr = CA[which.min(abs(year - 50))],
+    .groups = "drop"
+  )
+knitr::kable(landmark, digits = 2)
+```
+
+The birth concentration is maternal serum x placental transfer = 2 x 0.74 =
+1.48 ng/mL for every PFAS, and the year-1 and plateau values reproduce the
+Figure 2 landmarks (PFOA peak ~9 and plateau ~2; PFNA peak ~11 and plateau ~3;
+the long-half-life PFOS and PFHxS accumulate to ~5 and ~10-11 ng/mL by 50
+years). See the Assumptions and deviations section for the PFOS/PFHxS
+early-childhood peak.
+
+```{r landmark-gate}
+lk <- as.data.frame(landmark)
+rownames(lk) <- lk$PFAS
+stopifnot(
+  # Birth concentration is an exact structural identity (maternal * PT).
+  all(abs(lk$birth - 1.48) < 1e-6),
+  # Plateau accumulation ranks and magnitudes match Figure 2.
+  lk["PFOA", "plateau_50yr"] > 1.5 && lk["PFOA", "plateau_50yr"] < 2.6,
+  lk["PFNA", "plateau_50yr"] > 2.2 && lk["PFNA", "plateau_50yr"] < 3.4,
+  lk["PFOS", "plateau_50yr"] > 4.3 && lk["PFOS", "plateau_50yr"] < 6.5,
+  lk["PFHxS", "plateau_50yr"] > 9 && lk["PFHxS", "plateau_50yr"] < 12,
+  # Longer-half-life PFAS plateau higher.
+  lk["PFHxS", "plateau_50yr"] > lk["PFOS", "plateau_50yr"],
+  lk["PFOS", "plateau_50yr"] > lk["PFOA", "plateau_50yr"]
+)
+```
+
+## Elimination half-life (the model's central calibration)
+
+The transporter maximum `Tmc` of each PFAS was calibrated to a target human
+half-life. Stopping oral exposure at 40 years (parameter `tchng`) and fitting a
+log-linear decay to the subsequent washout recovers that half-life for each
+substance.
+
+```{r half-life}
+thalf <- vapply(names(mods), function(nm) {
+  s <- as.data.frame(rxode2::rxSolve(mods[[nm]],
+    rxode2::et(seq(0, 90 * yr, by = yr / 2)),
+    params = c(tchng = 40 * yr), atol = 1e-9, rtol = 1e-9, maxsteps = 1e7
+  ))
+  s$year <- s$time / yr
+  wo <- s[s$year >= 45 & s$year <= 85, ]
+  fit <- lm(log(CA) ~ year, data = wo)
+  unname(log(2) / (-coef(fit)[2]))
+}, numeric(1))
+thalf_tab <- data.frame(
+  PFAS = names(thalf),
+  simulated_half_life_yr = round(thalf, 2),
+  target_half_life_yr = c("~2.7", "~5-6", "3.2", "8.2")
+)
+knitr::kable(thalf_tab)
+```
+
+```{r half-life-gate}
+# Each simulated washout half-life reproduces its calibration target. The
+# half-life is mildly concentration-dependent through the saturable
+# reabsorption, so a band around each target is the right check.
+stopifnot(
+  thalf[["PFOA"]] > 2.4 && thalf[["PFOA"]] < 3.2,
+  thalf[["PFOS"]] > 4.8 && thalf[["PFOS"]] < 6.3,
+  thalf[["PFNA"]] > 2.8 && thalf[["PFNA"]] < 3.6,
+  thalf[["PFHxS"]] > 6.5 && thalf[["PFHxS"]] < 9.0,
+  # Half-life rank matches the paper (PFHxS > PFOS > PFNA > PFOA).
+  thalf[["PFHxS"]] > thalf[["PFOS"]],
+  thalf[["PFOS"]] > thalf[["PFNA"]],
+  thalf[["PFNA"]] > thalf[["PFOA"]]
+)
+```
+
+## Mass balance
+
+The model has a `cumdose` integrator of oral intake and a cumulative `urine`
+sink. At any time, cumulative intake plus the body burden at birth must equal
+the current total body burden (all tissues plus urine). The check closes to
+machine precision, confirming the ODE system neither creates nor loses mass.
+
+```{r mass-balance}
+phys <- c(
+  "plasma", "gut", "liver", "fat", "kidney",
+  "filtrate", "storage", "rest", "skin", "urine"
+)
+mb_rel <- vapply(names(mods), function(nm) {
+  s <- as.data.frame(rxode2::rxSolve(mods[[nm]],
+    rxode2::et(seq(0, 75 * yr, by = yr)),
+    atol = 1e-9, rtol = 1e-9, maxsteps = 1e7
+  ))
+  first <- s[1, ]
+  last <- s[nrow(s), ]
+  birth <- sum(unlist(first[phys]))
+  body <- sum(unlist(last[phys]))
+  abs((last$cumdose + birth) - body) / (last$cumdose + birth)
+}, numeric(1))
+stopifnot(all(mb_rel < 1e-6))
+mb_rel
+```
+
+# Assumptions and deviations
+
+* **Deterministic model.** The source reports no between-subject variability and
+  no residual error; the model carries none, matching the publication.
+
+* **Birth body burden.** The supplement hard-codes the birth amount in each
+  tissue as a fixed multiple of the plasma amount, and does so correctly only
+  for PFOA and PFNA. The multipliers are the tissue:plasma partition equilibrium
+  with the birth plasma concentration, so each model here seeds the flow-limited
+  tissues (gut, liver, fat, kidney, rest) at that equilibrium, which reproduces
+  the PFOA/PFNA multipliers and generalises to PFOS/PFHxS. The renal
+  filtrate/storage/urine states start empty (they are transient or
+  accounting-only and do not affect the plasma curve).
+
+* **Supplement copy-paste errors (PFOS and PFHxS).** In the deposited Berkeley
+  Madonna code, the "Model code for PFOS" block repeats the PFOA
+  chemical-specific values and the "Model code for PFHxS" block repeats the PFNA
+  values (the partition coefficients, transporter maximum/affinity, free
+  fraction, urinary rate, milk ratio and milk decline are all mis-copied). The
+  figures, however, show substance-specific kinetics (different half-lives and
+  accumulation), so the as-run runs used the Table 1/Table 3 chemical-specific
+  values entered through the Berkeley Madonna parameter window. The packaged
+  PFOS and PFHxS models therefore take their chemical-specific parameters from
+  the paper tables, not from the deposited code block.
+
+* **Milk transfer for PFOS/PFHxS (text vs code).** The paper text states a
+  milk/serum ratio of 0.015 and a 3.1%/month milk decline for PFOS and PFHxS
+  (versus 0.03 and 7.7%/month for PFOA and PFNA); these text values are used
+  here. The deposited code block for PFOS/PFHxS carries the PFOA/PFNA values
+  (0.03, 7.7%) through the same copy-paste, and the published Figure 2B/2D
+  early-childhood peak is roughly twice the peak this text-faithful version
+  produces, consistent with the figures having been generated with the
+  un-corrected (0.03) milk ratio. The long-term accumulation plateau -- the
+  dominant risk-assessment output -- is unaffected and matches the figures.
+
+* **Skin and dermal route.** The skin compartment is retained from the published
+  structure but is inert by default (`Dermconc = 0` gives zero skin blood flow,
+  as in the opinion runs). Set `Dermconc > 0` to enable the dermal route.
+
+* **No NCA.** There is no discrete dose and no single-dose concentration-time
+  profile, so non-compartmental analysis does not apply. The validations above
+  are figure replication, the elimination-half-life washout (the model's central
+  calibration) and a mass-balance check.
+
+* **UISS-TOX not reproduced.** The paper couples the blood concentration CA to
+  an agent-based immune-system model (UISS-TOX) to predict cytokine,
+  immunoglobulin and vaccine-response effects. That agent-based model is outside
+  the scope of nlmixr2lib; only the PBK blood-concentration model is packaged.
+```
