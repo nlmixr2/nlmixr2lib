@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Guan 2020 oxitriptan (5-HTP) challenge test with serum and salivary cortisol ([doi:10.1002/prp2.574](https://doi.org/10.1002/prp2.574)) -- healthy adult men.
+- Add Periclou 2020 cariprazine PANSS / YMRS efficacy and adverse-event exposure-response ([doi:10.1111/cts.12720](https://doi.org/10.1111/cts.12720)) -- adults with schizophrenia or bipolar mania.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

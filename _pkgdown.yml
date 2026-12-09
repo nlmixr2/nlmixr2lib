@@ -1768,8 +1768,32 @@ navbar:
         href: articles/Ismaeil_2026_cariprazine.html
       - text: "Cariprazine (Periclou 2021)"
         href: articles/Periclou_2021_cariprazine.html
+      - text: "Cariprazine bipolar akathisia (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine bipolar eps (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine bipolar nausea vomiting (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine bipolar parkinsonism (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
       - text: "Cariprazine initial (Periclou 2021)"
         href: articles/Periclou_2021_cariprazine.html
+      - text: "Cariprazine panss (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine panss neg (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine panss pos (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine schizophrenia akathisia (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine schizophrenia eps (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine schizophrenia nausea vomiting (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine schizophrenia parkinsonism (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
+      - text: "Cariprazine ymrs (Periclou 2020)"
+        href: articles/Periclou_2020_cariprazine.html
       - text: "Carmrna invitro qsp (Kim 2024)"
         href: articles/Kim_2024_car_mrna_nanoparticle.html
       - text: "Carmrna mouse qsp (Kim 2024)"
@@ -14495,6 +14519,7 @@ articles:
   - articles/PerezRuixo_2015_oxaliplatin_platelet_dynamics
   - articles/PerezRuixo_2020_esketamine
   - articles/PerezRuixo_2025_posdinemab
+  - articles/Periclou_2020_cariprazine
   - articles/Periclou_2021_cariprazine
   - articles/Perlstein_2022_risperidone_tv46000
   - articles/Perlstein_2025_risperidone_tv46000
