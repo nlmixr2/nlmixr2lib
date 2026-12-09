@@ -5532,6 +5532,17 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Holze_2021_lysergide.R`, `Holze_2021_lysergide_anydrugeffect.R`, `Holze_2021_lysergide_gooddrugeffect.R`, `Holze_2021_lysergide_baddrugeffect.R`.
 - **Notes:** Member of the `DOSE_<DRUG>_<UNITS>` auto-approve family (cf. `DOSE_AZ968_MGKG`, which selects per-dose PK the same way). The parameter sets are summaries of individual two-stage fits per dose, not a fitted dose effect, so the covariate does not interpolate between the studied doses. Doses are of LSD base; 1 ug base corresponds to about 1.23-1.33 ug LSD tartrate (Holze 2021 Methods), so a tartrate dose must be converted before use. Distinct from `DOSE_HIGH`, the binary 100 / 200 ug selector of `Dolder_2017_lysergide.R`.
 
+### DOSE_SELENITE_UG (**canonical for the amount of oral sodium selenite in the current administration in ug**)
+- **Description:** Amount of oral sodium selenite given at the current administration, in ug (tablets of 5.5 mg). Carried as a covariate because the relative bioavailability depends on the dose level; the same value is also given as `amt` on the dosing record.
+- **Units:** ug
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as `F = 3.02 - 0.229 x ln(DOSE_SELENITE_UG)` in `Jayachandran_2021_selenite.R`, which gives F close to 1 at 5.5 mg, the paper's reference dose.
+- **Source aliases:**
+  - `DOSE` -- Jayachandran 2021 Table 1 footnote 'F = -0.229 x ln(DOSE) + 3.02'; studied levels 5.5, 11, 16.5, 33 and 49.5 mg. The ug unit is inferred from the paper's own per-dose F values (1.0, 0.9, 0.8, 0.6, 0.5), which the formula reproduces only with the dose in ug.
+- **Example models:** `Jayachandran_2021_selenite.R`.
+- **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_EE_UG]]). The paper states doses as mg of sodium selenite and does not convert them to elemental selenium, while the observations are plasma selenium; the apparent CL/F and V/F absorb any salt-to-selenium factor, so give `amt` in the paper's dose unit, not converted.
+
 ### DOSE_VELSECORAT_UG (**canonical for the nominal once-daily inhaled velsecorat dose of the randomised arm in ug**)
 - **Description:** Nominal once-daily inhaled velsecorat (AZD7594) dry-powder dose of the subject's randomised arm, in ug; 0 for placebo. Constant within a subject.
 - **Units:** ug
