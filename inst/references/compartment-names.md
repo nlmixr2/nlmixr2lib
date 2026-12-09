@@ -3601,6 +3601,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Qin_2025_ropeginterferon_chr_week24.R` (founding example; LINEAR logistic regression on the weeks 0-24 average ropeginterferon alfa-2b concentration, a significant relationship), `Qin_2025_ropeginterferon_chr_week52.R` (the week-52 sibling, fitted with an EMAX logistic form because the relationship had gone flat by that landmark).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **The component thresholds are NOT part of the name and must be recorded per model**, because response criteria differ by disease and by protocol; in the founding paper complete hematologic response means hematocrit < 45% without phlebotomy in the previous 3 months AND white blood cell count < 10 x 10^9/L AND platelet count <= 400 x 10^9/L. Because the endpoint is a composite of three thresholds, it saturates earlier than any single count does, which is why the founding paper's week-52 model needed a saturable form; a user comparing landmarks should expect the exposure slope to flatten with time. Distinct from the continuous hematologic PD states a semi-mechanistic turnover model carries: this is a threshold-crossing probability with no time dimension, and the same paper's `Qin_2025_ropeginterferon_hct` / `_plt` / `_wbc` models describe the underlying counts themselves.
 
+### prob_mmr (**canonical major-molecular-response probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with chronic myeloid leukaemia achieves a MAJOR MOLECULAR RESPONSE (BCR-ABL1 transcripts <= 0.1% on the International Scale) at any time on treatment (cumulative response), in a static landmark exposure-efficacy logistic model.
+- **Source aliases:** `MMR`, `cumulative MMR`, `major molecular response`.
+- **Example models:** `Garrett_2023_bosutinib_mmr.R` (founding example; binomial logistic regression on the natural log of the predicted bosutinib trough prior to the initial response, `logit = -4.5 + 1.3 * log(CTROUGH)`, n = 573).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE (best-ever) response, not a response at a fixed visit such as "MMR at 12 months"; a landmark-visit endpoint is a different event rate and should carry the visit in its name. Deeper molecular responses (MR4, MR4.5) are separate endpoints. Distinct from `prob_ccyr` (cytogenetic, a shallower response) and `prob_chr` (haematologic).
+
+### prob_ccyr (**canonical complete-cytogenetic-response probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with Philadelphia chromosome-positive chronic myeloid leukaemia achieves a COMPLETE CYTOGENETIC RESPONSE (no Ph-positive metaphases) at any time on treatment (cumulative response), in a static landmark exposure-efficacy logistic model.
+- **Source aliases:** `CCyR`, `cumulative CCyR`, `complete cytogenetic response`.
+- **Example models:** `Garrett_2023_bosutinib_ccyr.R` (founding example; binomial logistic regression on the natural log of the predicted bosutinib average concentration up to the initial response, `logit = -10.5 + 2.7 * log(CAV)`, Ph-positive patients only, n = 554).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE (best-ever) response, as for `prob_mmr`; a response at a fixed visit is a different endpoint. Defined only for Ph-positive patients, so the analysis population is narrower than that of `prob_mmr` from the same trials.
+
 ### prob_alt_increase (**canonical alanine-aminotransferase-increase probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences a treatment-related adverse event of increased ALANINE AMINOTRANSFERASE, as an investigator-reported adverse-event term, in a static landmark exposure-safety logistic model.
@@ -4602,6 +4616,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Gupta_2022_brigatinib_bradycardia_grade2.R` (`logit = -2.807 + -0.05964 * AUC_BRIG_EVT`, observed 2/123).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`. A probability of crossing a categorical toxicity threshold, not a heart-rate value. The founding model rests on 2 events in 123 patients, so its coefficients are poorly determined.
 
+### prob_rash (**canonical any-grade rash probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of rash is CTCAE grade 1 or worse, in a static landmark exposure-safety model. The any-grade member of the `prob_rash` / `prob_rash_grade2` / `prob_rash_grade3` ladder.
+- **Source aliases:** none.
+- **Example models:** `Garrett_2023_bosutinib_rash.R` (proportional-odds logistic regression of the worst rash grade in the first year of bosutinib, linear in the predicted trough concentration, 0.006 per ng/mL, cutpoints 1.3, 2.5, 4.4; it also outputs `prob_rash_grade2` and `prob_rash_grade3` from the same linear predictor).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; a bare name means grade >= 1 (any grade), as for `prob_nausea` beside `prob_nausea_grade2`. Any rash preferred term; not restricted to acneiform rash. Distinct from `rash_count`, a count of first-rash events.
+
 ### prob_rash_grade2 (**canonical grade >= 2 rash probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences a grade >= 2 rash adverse event under CTCAE v4.03, all causality, in a static landmark exposure-safety logistic model.
@@ -4622,6 +4643,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Gupta_2022_brigatinib_ast_grade2.R` (`logit = -2.568 + 0.008864 * AUC_BRIG_EVT`, observed 10/123).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`. Severity-qualified sibling of `prob_ast_increase` (treatment-related, any grade). Cumulative with `prob_ast_increase_grade3`.
+
+### prob_ast_increase_grade4 (**canonical grade 4 aspartate-aminotransferase-increase probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of elevated ASPARTATE AMINOTRANSFERASE is CTCAE grade 4, in a static landmark exposure-safety model. The top threshold of the `prob_ast_increase` / `_grade2` / `_grade3` ladder.
+- **Source aliases:** none.
+- **Example models:** `Garrett_2023_bosutinib_ast_increase.R` (founding example; proportional-odds logistic regression of the worst elevated-AST grade in the first year of bosutinib on the predicted trough and log baseline AST, cutpoints 3.6, 4.1, 4.8, 7.5; it also outputs `prob_ast_increase`, `prob_ast_increase_grade2` and `prob_ast_increase_grade3` from the same linear predictor).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; CTCAE has no grade above 4 for this term short of death, so `_grade4` is grade 4 exactly in practice. In the founding model the four thresholds share one linear predictor (proportional odds), so P(grade 4) <= P(grade >= 3) <= P(grade >= 2) <= P(grade >= 1) at every exposure and per-grade probabilities follow by differencing.
 
 ### prob_alt_increase_grade2 (**canonical grade >= 2 alanine-aminotransferase-increase probability output**)
 - **Type:** compartment
