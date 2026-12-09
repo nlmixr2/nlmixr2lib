@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Weddell 2021 trastuzumab emtansine Krogh cylinder QSP model ([doi:10.1111/cts.12892](https://doi.org/10.1111/cts.12892)) -- adults with HER2-positive metastatic breast cancer (virtual patients); a record of the authors' deposited SBML model, which does not reproduce the paper's efficacy results.
+- Add Kim 2021 lidocaine, MEGX and GX ([doi:10.3390/pharmaceutics13020203](https://doi.org/10.3390/pharmaceutics13020203)) -- male Sprague-Dawley rats given lidocaine-incorporated hyaluronic acid filler subcutaneously.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
