@@ -7172,6 +7172,8 @@ navbar:
         href: articles/Zhang_2019b_nivolumab.html
       - text: "Nivolumab (Zhao 2025)"
         href: articles/Zhao_2025_nivolumab.html
+      - text: "Nivolumab (vandenHaak 2023)"
+        href: articles/vandenHaak_2023_nivolumab.html
       - text: "Nivolumab ccrcc (Zhao 2026)"
         href: articles/Zhao_2026_nivolumab.html
       - text: "Nivolumab ipilimumab imae (Du 2024)"
@@ -15293,6 +15295,7 @@ articles:
   - articles/vandenBerg_2025_genericMab
   - articles/vandenBerg_2025_natalizumab
   - articles/vandenBrink_2019_quinpirole_rat
+  - articles/vandenHaak_2023_nivolumab
   - articles/vandenMaagdenberg_2025_a2ar_tme_qsp
   - articles/vanderGaag_2025_osimertinib_pbpk
   - articles/vanderGaag_2026_piflufolastat_pbpk
