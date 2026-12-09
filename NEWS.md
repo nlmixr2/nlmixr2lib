@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Baaz 2023 radiation + three ATM-inhibitor radiosensitizers tumor model ([doi:10.1186/s12885-023-10899-y](https://doi.org/10.1186/s12885-023-10899-y)) -- mice with FaDu head-and-neck xenografts.
+- Add Vogiatzi 2023 testosterone enanthate, subcutaneous and intramuscular ([doi:10.1210/jendso/bvad059](https://doi.org/10.1210/jendso/bvad059)) -- adult men with hypogonadism, with allometric scaling to adolescents.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
