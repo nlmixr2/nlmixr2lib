@@ -8736,6 +8736,10 @@ navbar:
         href: articles/Pargatzi_2024_ketamine_dog.html
       - text: "R methadone (Aruldhas 2021)"
         href: articles/Aruldhas_2021_methadone.html
+      - text: "RBD1016 monkey (Li 2024)"
+        href: articles/Li_2024_RBD1016.html
+      - text: "RBD1016 mouse (Li 2024)"
+        href: articles/Li_2024_RBD1016.html
       - text: "RBP 7000 (Ivaturi 2017)"
         href: articles/Ivaturi_2017_RBP_7000.html
       - text: "RC88 human (Li 2023)"
@@ -13740,6 +13744,7 @@ articles:
   - articles/Li_2023_amisulpride
   - articles/Li_2023_granisetron
   - articles/Li_2023_ornidazole
+  - articles/Li_2024_RBD1016
   - articles/Li_2024_ceftazidime
   - articles/Li_2024_norepinephrine
   - articles/Li_2024_norvancomycin
