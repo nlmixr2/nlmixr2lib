@@ -9150,8 +9150,8 @@ navbar:
         href: articles/Husband_2021_radiation_dipg_mouse.html
       - text: "Radiation radiosensitizer mouse (Cardilin 2018)"
         href: articles/Cardilin_2018_radiation_radiosensitizer_mouse.html
-      - text: "Radiation radiosensitizer mouse (Cardilin 2019)"
-        href: articles/Cardilin_2019_radiation_radiosensitizer_mouse.html
+      - text: "Radiation radiosensitizer mouse (Cardilin 2022)"
+        href: articles/Cardilin_2022_radiation_radiosensitizer_mouse.html
       - text: "Radioiodine (Barbolosi 2017)"
         href: articles/Barbolosi_2017_radioiodine.html
       - text: "Radiotherapy antipdl1 olaparib azd0156 mouse (Hodson 2023)"
@@ -12793,7 +12793,7 @@ articles:
   - articles/Cao_2026_tacrolimus
   - articles/Capparelli_2005_cefepime
   - articles/Cardilin_2018_radiation_radiosensitizer_mouse
-  - articles/Cardilin_2019_radiation_radiosensitizer_mouse
+  - articles/Cardilin_2022_radiation_radiosensitizer_mouse
   - articles/CarlssonPetri_2015_liraglutide
   - articles/CarlssonPetri_2018_semaglutide
   - articles/CarlssonPetri_2021_liraglutide

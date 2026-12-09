@@ -5744,27 +5744,19 @@ State variables specific to the Cardilin combination radiation + radiosensitizer
 - **Type:** compartment
 - **Role:** First irradiated-cell pool; receives proliferating cells killed by the linear-quadratic radiation hazard at each fraction and either dies or progresses to a final division.
 - **Source aliases:** none.
-- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`, `Baaz_2023_radiation_radiosensitizer_mouse.R`.
+- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2022_radiation_radiosensitizer_mouse.R`.
 
 ### irrad2 (**canonical second irradiated-cell pool**)
 - **Type:** compartment
 - **Role:** Second irradiated-cell pool fed by the post-division progression from `irrad1` (factor-2 source for the one final division before death); first-order natural death thereafter.
 - **Source aliases:** none.
-- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`, `Baaz_2023_radiation_radiosensitizer_mouse.R`.
+- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2022_radiation_radiosensitizer_mouse.R`.
 
 ### rad_depot (**canonical radiation-timing trigger compartment**)
 - **Type:** compartment
 - **Role:** Radiation-timing trigger compartment; a unit bolus is dosed in at each irradiation time and decays fast so that the kill hazard integrates to the linear-quadratic lethal-lesion number per fraction (a Dirac-delta numerical device, not a fitted state).
 - **Source aliases:** none.
-- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`, `Baaz_2023_radiation_radiosensitizer_mouse.R`.
-
-### rad_dose_cum (**canonical accumulated effective radiation dose**)
-- **Type:** compartment
-- **Role:** Accumulated effective radiation dose (Gy). Starts at 0 and, at each fraction, jumps by the fraction dose scaled by any radiosensitizer enhancement (Cardilin 2019 Eq. 7: `IR_Tot(t+) = IR_Tot(t-) + (1 + b C) D`), driven through the same `rad_depot` trigger so that `d/dt(rad_dose_cum) <- (1 + b * Cc) * radDose * krad * rad_depot`. It never decays and feeds a permanent growth inhibition such as `exp(-gamma * rad_dose_cum)`.
-- **Source aliases:**
-  - `IR_Tot` -- Cardilin 2019 notation (Eqs. 4, 7, 8).
-- **Example models:** `Cardilin_2019_radiation_radiosensitizer_mouse.R` (founding example; the permanent growth inhibition of Eq. 4, `kg * exp(-gamma * IR_Tot)`). `Husband_2021_radiation_dipg_mouse.R` (undecayed, un-sensitized delivered dose, Mlxtran `ddt_Dacc = A1*100`, driving a Hill inhibition of logistic growth with IC50 32.8 Gy and fixed Hill coefficient 5).
-- **Notes:** Ratified by the maintainers 2026-11-25 (PMC6499765) over the paper-mirroring alternative `irtot`. The snake_case `rad_dose_cum` keeps the `rad_` stem of `rad_depot` and spells out what the state holds. It is a dose-accumulator, not a cell pool, so it is kept apart from `irrad1` / `irrad2`. It also differs from drug-exposure integrators such as `auc_central`: it accumulates a delivered external dose, sensitizer-weighted, not a concentration-time integral.
+- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2022_radiation_radiosensitizer_mouse.R`.
 
 ---
 
@@ -7700,6 +7692,27 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Source aliases:** `Drug C5` -- Terranova 2013 notation.
 - **Example models:** `Terranova_2013_drugC5_irinotecan_mouse.R`.
 - **Notes:** Coded compound with no disclosed INN; see `drugc1`.
+
+### compounda1 (**canonical Cardilin 2022 coded radiosensitizer compound A1 suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A1, used for its one-compartment PK and its radiation-enhancement parameter in a radiation + radiosensitizer tumor model (`central_compounda1`, `lkel_compounda1`, `lvc_compounda1`, `lbRad_compounda1`, `Cc_compounda1`, `propSd_compounda1`).
+- **Source aliases:** `A1`, `compound A1` -- Cardilin 2022 notation (`C1`, `a1` for its concentration and potency).
+- **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
+- **Notes:** Coded compound with no disclosed INN; the suffix is the source's own code, lowercased, per the `drugc1` rule. The word `compound` is kept because the bare code `a1` would collide with existing `_a1` names (`p_a1`, `k_a1` in `Mo_2014_paclitaxel_mouse.R` and `Landersdorfer_2012_vildagliptin_qsp.R`) that the checker would then misread as sibling-drug parameters. `compounda2` and `compounda3` are its siblings from the same paper. Replace with the INN if the compound is identified.
+
+### compounda2 (**canonical Cardilin 2022 coded radiosensitizer compound A2 suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A2 (`central_compounda2`, `lkel_compounda2`, `lvc_compounda2`, `lbRad_compounda2`, `Cc_compounda2`, `propSd_compounda2`).
+- **Source aliases:** `A2`, `compound A2` -- Cardilin 2022 notation.
+- **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
+- **Notes:** Coded compound with no disclosed INN; see `compounda1`.
+
+### compounda3 (**canonical Cardilin 2022 coded radiosensitizer compound A3 suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A3 (`central_compounda3`, `lkel_compounda3`, `lvc_compounda3`, `lbRad_compounda3`, `Cc_compounda3`, `propSd_compounda3`).
+- **Source aliases:** `A3`, `compound A3` -- Cardilin 2022 notation.
+- **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
+- **Notes:** Coded compound with no disclosed INN; see `compounda1`.
 
 ### amphotericinb (**canonical amphotericin B K-PD drug-name suffix**)
 - **Type:** metabolite-suffix
