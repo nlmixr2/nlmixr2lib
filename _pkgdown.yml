@@ -5186,6 +5186,10 @@ navbar:
         href: articles/Rietveld_2024_irinotecan.html
       - text: "Irinotecan (Zhu 2023)"
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
+      - text: "Irinotecan diffusionLimited sw620 mouse (Nasim 2022)"
+        href: articles/Nasim_2022_diffusion_limited_tumor_growth.html
+      - text: "Irinotecan expLinear sw620 mouse (Nasim 2022)"
+        href: articles/Nasim_2022_diffusion_limited_tumor_growth.html
       - text: "Irinotecan invitro (Shinha 2020)"
         href: articles/Shinha_2020_irinotecan_invitro.html
       - text: "Irinotecan liposomal (Adiwijaya 2017)"
@@ -13721,6 +13725,7 @@ articles:
   - articles/Namour_2015_filgotinib
   - articles/Nanga_2019_tacrolimus_metaanalysis
   - articles/Narwal_2013_sifalimumab
+  - articles/Nasim_2022_diffusion_limited_tumor_growth
   - articles/NassarSheikhRashid_2024_adalimumab
   - articles/Nassar_2022_midazolam
   - articles/Nasser_2021_viloxazine
