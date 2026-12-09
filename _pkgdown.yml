@@ -7638,6 +7638,8 @@ navbar:
         href: articles/Zhou_2026_nipocalimab.html
       - text: "Niraparib (Gaffney 2026)"
         href: articles/Gaffney_2026_niraparib.html
+      - text: "Niraparib thrombocytopenia (Akce 2021)"
+        href: articles/Akce_2021_niraparib.html
       - text: "Nirmatrelvir (Chan 2023)"
         href: articles/Chan_2023_nirmatrelvir.html
       - text: "Nirmatrelvir (Chen 2024)"
@@ -12322,6 +12324,7 @@ articles:
   - articles/AitOudhia_2024_sotatercept
   - articles/AjavonHartmann_2025_apixaban
   - articles/Akbar_2025_voriconazole
+  - articles/Akce_2021_niraparib
   - articles/Akil_2016_citalopram
   - articles/Aksenov_2018_uricAcid
   - articles/AlHroot_2025_fosfomycin

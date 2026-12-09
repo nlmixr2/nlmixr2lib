@@ -1,0 +1,431 @@
+---
+title: "Niraparib grade >= 3 thrombocytopenia exposure-response (Akce 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Niraparib grade >= 3 thrombocytopenia exposure-response (Akce 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, error = FALSE
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+Akce 2021 reports a phase 1 study of the PARP inhibitor **niraparib** in
+patients with advanced solid tumours and normal hepatic function (NHF, n = 9)
+or moderate hepatic impairment (MHI, n = 8) after a single 300 mg dose
+(NCT03359850). The pharmacokinetics were analysed by non-compartmental
+analysis: AUCinf was 56% higher with MHI. To translate that exposure increase
+into a dose recommendation, the authors fitted a **logistic exposure-safety
+model for grade >= 3 thrombocytopenia** to individual data from the PRIMA
+trial (N = 480) and used it to simulate dosing scenarios for MHI.
+
+That logistic model is the model packaged here:
+
+* Article: <https://doi.org/10.1007/s00280-021-04329-8> (PMC8484145)
+* Coefficients: Supplementary Table S2 and the final equation printed beneath it
+* Model: `Akce_2021_niraparib_thrombocytopenia`
+
+$$
+\log\frac{p}{1-p} = -1.110 + 0.164 \cdot \mathrm{AUC_{ss}} - 0.0196 \cdot \mathrm{WT} - 0.00314 \cdot \mathrm{PLT}
+$$
+
+with AUCss the steady-state AUC over one day at the starting dose (ug*h/mL),
+WT the baseline body weight (kg) and PLT the baseline platelet count
+(10^9/L). The model has no PK layer and no ODE: the exposure is a data
+column. In the paper it came from a niraparib population PK model then in
+preparation; this article uses the published successor of that model,
+`Gaffney_2026_niraparib`, to generate exposures for the dose-scenario
+replication below.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Akce_2021_niraparib_thrombocytopenia"))
+pk  <- rxode2::rxode(readModelDb("Gaffney_2026_niraparib"))
+
+solve_prob <- function(cohort) {
+  ev <- cohort |>
+    dplyr::select(id, AUC_NIRAPARIB_SS, WT, PLT) |>
+    dplyr::mutate(time = 0, amt = 0, evid = 0L)
+  # The model has no random effects by design (a fixed-effects logistic
+  # regression), so rxode2's multi-subject no-omega warning is expected.
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mod, events = ev, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  cohort$prob <- out$prob_thrombocytopenia_grade3
+  cohort
+}
+```
+
+# Population
+
+The exposure-response dataset is the PRIMA trial: 480 women with newly
+diagnosed advanced ovarian cancer receiving niraparib 200 or 300 mg once
+daily as first-line maintenance, of whom 186 had grade >= 3 thrombocytopenia.
+Sex was not tested because every patient was female, and race was not tested
+because few patients were non-White. The paper does not tabulate the
+PRIMA demographics, but Supplementary Figure S1 prints the quartile bounds
+and the range of each regressor:
+
+```{r population}
+prima_q <- tibble::tribble(
+  ~variable,  ~units,         ~min,  ~q1,   ~median, ~q3,   ~max,
+  "AUCss",    "ug*h/mL",      6.58,  13.2,  16.2,    19.2,  59,
+  "Platelets", "10^9/L",      100,   189,   234,     283,   662,
+  "Weight",   "kg",           38,    58.1,  66,      76.4,  116
+)
+knitr::kable(prima_q, caption = "PRIMA exposure-response dataset (N = 480): range and quartile bounds read from the bin labels of Akce 2021 Supplementary Figure S1 a-c.")
+```
+
+The hepatic impairment study itself contributes only the 1.56-fold AUC ratio
+(Supplementary Table S1; Table 2) used in the paper's simulations.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Logit intercept `logit_ref` | -1.110 | Supplementary Table S2, Intercept |
+| AUCss coefficient `e_auc_logit` | 0.164 per ug*h/mL (OR 1.18) | Supplementary Table S2 |
+| Weight coefficient `e_wt_logit` | -0.0196 per kg (OR 0.981) | Supplementary Table S2 |
+| Platelet coefficient `e_plt_logit` | -0.00314 per 10^9/L (OR 0.997) | Supplementary Table S2 |
+| Linear predictor and logit link | uncentred covariates | Final equation under Supplementary Table S2 |
+| No random effects, no residual error | Bernoulli likelihood | Methods, "Statistical analysis" (logistic regression in R) |
+| `addSd_prob_thrombocytopenia_grade3` | fixed 0.001 | Not from the source (placeholder; see below) |
+| Screened and dropped: age, NCI-ODWG category, ECOG | -- | Results, "Exposure-response modeling" |
+| PRIMA quartiles and events by bin | -- | Supplementary Figure S1 a-c |
+| MHI exposure multiplier | 1.56 | Results, "Exposure-response modeling"; Table 2 |
+| Dose-scenario probabilities | -- | Figure 2a and Results text |
+| Fraction below PRIMA exposure range | 0.3%, 14.64% | Figure 2b |
+
+# Structural verification
+
+The model is closed-form, so the packaged encoding can be checked exactly
+against the printed equation and the printed odds ratios.
+
+```{r closed-form}
+grid <- tidyr::expand_grid(
+  AUC_NIRAPARIB_SS = c(0, 10, 20, 40),
+  WT  = c(0, 50, 80),
+  PLT = c(0, 150, 300)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+grid <- solve_prob(grid)
+grid$hand <- plogis(-1.110 + 0.164 * grid$AUC_NIRAPARIB_SS -
+                      0.0196 * grid$WT - 0.00314 * grid$PLT)
+# Algebraic identity between the printed equation and the packaged model:
+# no cohort and no solver noise, so a machine-precision bound is correct.
+stopifnot(max(abs(grid$prob - grid$hand)) < 1e-10)
+
+base <- solve_prob(data.frame(id = 1:4,
+  AUC_NIRAPARIB_SS = c(10, 11, 10, 10), WT = c(70, 70, 71, 70),
+  PLT = c(200, 200, 200, 201)))
+odds <- base$prob / (1 - base$prob)
+or_check <- tibble::tibble(
+  Covariate = c("AUCss (per ug*h/mL)", "Weight (per kg)", "Platelets (per 10^9/L)"),
+  `Published OR` = c(1.18, 0.981, 0.997),
+  `Model OR` = odds[2:4] / odds[1]
+)
+# The published odds ratios are printed to 3 significant digits, so the
+# model's odds ratio rounded the same way must match each one exactly.
+stopifnot(all(signif(or_check$`Model OR`, 3) == or_check$`Published OR`))
+knitr::kable(or_check, digits = 4, caption = "Odds ratios of Supplementary Table S2 reproduced from the packaged model.")
+```
+
+# Reconstructed PRIMA cohort
+
+A logistic regression fitted by maximum likelihood with an intercept
+satisfies the score equation: the fitted probabilities sum to the number of
+events. Over the PRIMA dataset the mean predicted probability is therefore
+186/480 = 0.3875 exactly. The individual data are not published, so a
+200-subject cohort is reconstructed from the Figure S1 quartiles: each
+regressor is log-normal with the published median and interquartile range,
+truncated to the published range, and the three are taken as independent.
+Quantiles are placed with a Halton sequence rather than random draws, so the
+cohort is identical on every machine.
+
+```{r halton}
+halton <- function(n, base) {
+  out <- numeric(n)
+  for (i in seq_len(n)) {
+    f <- 1
+    r <- 0
+    k <- i
+    while (k > 0) {
+      f <- f / base
+      r <- r + f * (k %% base)
+      k <- k %/% base
+    }
+    out[i] <- r
+  }
+  out
+}
+# Log-normal through the published median and quartiles, truncated to the
+# published range; u in (0, 1) are the quantile positions.
+from_quartiles <- function(u, q) {
+  s  <- log(q[4] / q[2]) / (2 * qnorm(0.75))
+  lo <- pnorm(log(q[1] / q[3]) / s)
+  hi <- pnorm(log(q[5] / q[3]) / s)
+  exp(log(q[3]) + s * qnorm(lo + u * (hi - lo)))
+}
+qv <- function(v) unlist(prima_q[prima_q$variable == v, c("min", "q1", "median", "q3", "max")])
+
+n_prima <- 200
+prima <- data.frame(
+  id = seq_len(n_prima),
+  AUC_NIRAPARIB_SS = from_quartiles(halton(n_prima, 5), qv("AUCss")),
+  PLT = from_quartiles(halton(n_prima, 3), qv("Platelets")),
+  WT  = from_quartiles(halton(n_prima, 2), qv("Weight"))
+)
+prima <- solve_prob(prima)
+```
+
+```{r score-check}
+score <- c(observed = 186 / 480, reconstructed = mean(prima$prob))
+score
+# The reconstruction ignores the correlations PRIMA had between exposure,
+# weight and platelets (low-weight or low-platelet patients started at
+# 200 mg), so it is close but not exact. A sign error, a dropped term or a
+# per-10^3 versus per-10^9 slip in any coefficient moves this mean by far
+# more than 0.03.
+stopifnot(abs(score[["reconstructed"]] - score[["observed"]]) < 0.03)
+```
+
+The same cohort, binned on each regressor at the published quartile bounds,
+reproduces the observed event proportions printed above each panel of
+Supplementary Figure S1:
+
+```{r bins}
+bin_tab <- function(var, label, cuts, observed) {
+  b <- cut(prima[[var]], c(-Inf, cuts, Inf), right = FALSE)
+  tibble::tibble(
+    Regressor = label, Bin = levels(b),
+    Observed = observed,
+    Predicted = as.numeric(tapply(prima$prob, b, mean))
+  )
+}
+bins <- dplyr::bind_rows(
+  bin_tab("AUC_NIRAPARIB_SS", "AUCss", c(13.2, 16.2, 19.2), c(26, 37, 51, 72) / 120),
+  bin_tab("PLT", "Platelets", c(189, 234, 283), c(48 / 118, 51 / 122, 44 / 119, 43 / 121)),
+  bin_tab("WT", "Weight", c(58.1, 66, 76.4), c(54 / 120, 50 / 116, 43 / 123, 39 / 121))
+)
+stopifnot(
+  # The AUCss gradient is the exposure-response itself and must be reproduced.
+  max(abs(bins$Predicted - bins$Observed)[bins$Regressor == "AUCss"]) < 0.06,
+  median(abs(bins$Predicted - bins$Observed)) < 0.04
+)
+knitr::kable(bins, digits = 3, caption = "Observed proportions with grade >= 3 thrombocytopenia per quartile bin (Akce 2021 Supplementary Figure S1 a-c) and the mean predicted probability in the reconstructed cohort.")
+```
+
+```{r fig-s1, fig.cap = "Predicted probability against AUCss for the reconstructed PRIMA cohort (points), with the observed bin proportions of Supplementary Figure S1a (diamonds, plotted at the bin median of the reconstructed cohort)."}
+bin_mid <- prima |>
+  dplyr::mutate(bin = cut(AUC_NIRAPARIB_SS, c(-Inf, 13.2, 16.2, 19.2, Inf), right = FALSE)) |>
+  dplyr::group_by(bin) |>
+  dplyr::summarise(x = median(AUC_NIRAPARIB_SS), .groups = "drop") |>
+  dplyr::mutate(obs = c(26, 37, 51, 72) / 120)
+ggplot(prima, aes(AUC_NIRAPARIB_SS, prob)) +
+  geom_point(alpha = 0.5) +
+  geom_point(data = bin_mid, aes(x, obs), shape = 18, size = 4, colour = "firebrick") +
+  labs(x = "AUCss (ug*h/mL)", y = "P(grade >= 3 thrombocytopenia)") +
+  theme_bw()
+```
+
+# Replicating Figure 2: dose scenarios with moderate hepatic impairment
+
+The paper simulated a PRIMA-like virtual population under four regimens:
+100 mg or 200 mg once daily for all, or weight-and-platelet (W&P) dosing,
+where X/Y mg gives X mg if weight >= 77 kg and platelets >= 150 x 10^9/L
+and Y mg otherwise. MHI exposures were the NHF exposures multiplied by 1.56.
+
+Here the exposure is AUCss = dose x F / (CL/F) from `Gaffney_2026_niraparib`:
+its typical CL/F and F, and its between-subject variances on CL/F and F, at
+the model's reference covariates (fasted). Weight and platelets come from the
+PRIMA quartiles as above. Every quantile is again placed by a Halton
+sequence, using a different prime base for each of the four variables.
+
+```{r pk-exposure}
+th <- pk$theta
+om <- pk$omega
+n_vp <- 200
+vp <- data.frame(
+  WT  = from_quartiles(halton(n_vp, 2), qv("Weight")),
+  PLT = from_quartiles(halton(n_vp, 3), qv("Platelets")),
+  eta_cl = qnorm(halton(n_vp, 5)) * sqrt(om["etalcl", "etalcl"]),
+  eta_f  = qnorm(halton(n_vp, 7)) * sqrt(om["etalfdepot", "etalfdepot"])
+)
+# mg / (L/h) = mg*h/L = ug*h/mL; AUC per mg of daily dose.
+vp$auc_per_mg <- exp(th[["lfdepot"]] + vp$eta_f) / exp(th[["lcl"]] + vp$eta_cl)
+vp$high <- vp$WT >= 77 & vp$PLT >= 150
+
+regimens <- tibble::tribble(
+  ~regimen,          ~dose_high, ~dose_low,
+  "100 mg",          100,        100,
+  "200 mg",          200,        200,
+  "W&P: 200/100 mg", 200,        100,
+  "W&P: 300/200 mg", 300,        200
+)
+scen <- tidyr::expand_grid(
+  hepatic = c("Normal hepatic function", "Moderate hepatic impairment"),
+  regimen = regimens$regimen,
+  vp_id = seq_len(n_vp)
+) |>
+  dplyr::left_join(regimens, by = "regimen") |>
+  dplyr::mutate(
+    WT = vp$WT[vp_id], PLT = vp$PLT[vp_id], high = vp$high[vp_id],
+    dose = ifelse(high, dose_high, dose_low),
+    AUC_NIRAPARIB_SS = dose * vp$auc_per_mg[vp_id] *
+      ifelse(hepatic == "Moderate hepatic impairment", 1.56, 1),
+    id = dplyr::row_number()
+  )
+scen <- solve_prob(scen)
+```
+
+```{r fig2a-table}
+# Figure 2a mean probabilities. Five are also printed in the Results text
+# (31%, 49%, 55%, 20%, 25%); the three NHF arms without a printed value
+# were read off Figure 2a by the maintainers.
+published_2a <- tibble::tribble(
+  ~hepatic,                       ~regimen,          ~published, ~origin,
+  "Normal hepatic function",      "100 mg",          0.11,       "Figure 2a (digitised)",
+  "Normal hepatic function",      "200 mg",          0.27,       "Figure 2a (digitised)",
+  "Normal hepatic function",      "W&P: 200/100 mg", 0.14,       "Figure 2a (digitised)",
+  "Normal hepatic function",      "W&P: 300/200 mg", 0.31,       "Results text",
+  "Moderate hepatic impairment",  "100 mg",          0.20,       "Results text",
+  "Moderate hepatic impairment",  "200 mg",          0.49,       "Results text",
+  "Moderate hepatic impairment",  "W&P: 200/100 mg", 0.25,       "Results text",
+  "Moderate hepatic impairment",  "W&P: 300/200 mg", 0.55,       "Results text"
+)
+fig2a <- scen |>
+  dplyr::group_by(hepatic, regimen) |>
+  dplyr::summarise(simulated = mean(prob), .groups = "drop") |>
+  dplyr::left_join(published_2a, by = c("hepatic", "regimen")) |>
+  dplyr::mutate(difference = simulated - published)
+
+# The cohort is deterministic (Halton quantiles, closed-form model), so these
+# bounds do not depend on the rxode2 build or thread count. A wrong
+# coefficient, a missing 1.56 factor or a 10-fold AUC unit error moves the
+# scenario means by 0.1 or more.
+stopifnot(
+  median(abs(fig2a$difference)) < 0.05,
+  max(abs(fig2a$difference)) < 0.07,
+  # The orderings the paper's conclusion rests on.
+  all(fig2a$simulated[fig2a$hepatic == "Moderate hepatic impairment"] >
+        fig2a$simulated[fig2a$hepatic == "Normal hepatic function"])
+)
+fig2a |>
+  dplyr::select(
+    Hepatic = hepatic, Regimen = regimen, Published = published,
+    Simulated = simulated, Difference = difference, `Published value from` = origin
+  ) |>
+  knitr::kable(digits = 3, caption = "Replicates Figure 2a of Akce 2021: mean predicted probability of grade >= 3 thrombocytopenia by regimen and hepatic function.")
+```
+
+```{r fig2a-plot, fig.cap = "Replicates Figure 2a of Akce 2021. Filled circles: mean simulated probability; open diamonds: published values."}
+ggplot(fig2a, aes(regimen, simulated, colour = hepatic)) +
+  geom_point(position = position_dodge(width = 0.4), size = 3) +
+  geom_point(aes(y = published), position = position_dodge(width = 0.4),
+             shape = 5, size = 3) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = NULL, y = "Predicted probability of grade >= 3 thrombocytopenia",
+       colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Figure 2b compares the simulated MHI exposures with the lowest exposure in
+PRIMA (6.58 ug*h/mL): 0.3% of virtual MHI patients fell below it at 200 mg,
+and 14.64% under W&P 200/100 mg.
+
+```{r fig2b}
+below <- scen |>
+  dplyr::filter(hepatic == "Moderate hepatic impairment",
+                regimen %in% c("200 mg", "W&P: 200/100 mg")) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    simulated = mean(AUC_NIRAPARIB_SS < 6.58),
+    median_auc = median(AUC_NIRAPARIB_SS),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(published = c(0.003, 0.1464))
+stopifnot(max(abs(below$simulated - below$published)) < 0.05)
+knitr::kable(below, digits = 3, caption = "Replicates the percentages of Figure 2b of Akce 2021: fraction of virtual MHI patients with AUCss below the PRIMA range.")
+```
+
+```{r fig2b-plot, fig.cap = "Replicates Figure 2b of Akce 2021: simulated AUCss for virtual MHI patients; the dashed line is the lowest AUCss in PRIMA."}
+scen |>
+  dplyr::filter(hepatic == "Moderate hepatic impairment",
+                regimen %in% c("200 mg", "W&P: 200/100 mg")) |>
+  ggplot(aes(regimen, AUC_NIRAPARIB_SS)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(aes(colour = factor(dose)), width = 0.15, alpha = 0.5) +
+  geom_hline(yintercept = 6.58, linetype = "dashed") +
+  labs(x = NULL, y = "AUCss (ug*h/mL)", colour = "Dose (mg)") +
+  theme_bw()
+```
+
+# Non-compartmental analysis
+
+PKNCA does not apply to this model: it has no time course and no dose
+events, only a per-patient probability. The hepatic impairment study's own
+NCA (Supplementary Table S1) describes a single 300 mg dose and was not used
+to fit any model; its one modelled quantity, the 1.56-fold AUCinf ratio, is
+used above.
+
+# Assumptions and deviations
+
+* **Exposure source.** The paper's AUCss came from a niraparib population PK
+  model that was unpublished at the time. The dose-scenario replication uses
+  the published niraparib reference model `Gaffney_2026_niraparib` instead,
+  with only its between-subject variability on CL/F and F; its albumin,
+  alkaline phosphatase and creatinine clearance effects are held at their
+  reference values. The packaged exposure-response model itself does not
+  depend on this choice: AUCss is a data column.
+* **Reconstructed cohorts.** PRIMA demographics are not published in the
+  paper beyond the Supplementary Figure S1 quartiles. Weight, platelets and
+  (for the score check) AUCss are taken as independent log-normals through
+  those quartiles, truncated to the published range. The real dataset had
+  correlated regressors, because the starting dose depended on weight and
+  platelets; this is why the reconstructed mean probability is slightly
+  above the observed 0.3875.
+* **Figure 2a offset.** Every simulated scenario mean lies 0.01 to 0.04
+  above the published one. The direction is consistent with the
+  simplifications above (independent regressors, PK covariates held at
+  reference); the orderings and the size of the hepatic-impairment shift
+  are reproduced.
+* **Cohort size.** 200 virtual patients per scenario instead of the paper's
+  5000, placed on deterministic Halton quantiles.
+* **Figure 2a values.** Five of the eight scenario means are printed in the
+  Results text; the three remaining NHF means were read off Figure 2a by the
+  maintainers.
+* **Residual error.** The source is a binary logistic regression with no
+  residual error. The model carries a fixed additive placeholder
+  (`addSd_prob_thrombocytopenia_grade3 = 0.001`) only so that rxode2 has an
+  observation model for the probability.
+* **Screened covariates.** Age, NCI-ODWG hepatic category and ECOG status
+  were in the full model and removed by backward deletion; they are listed
+  in `covariatesDataExcluded`. The ECOG coding is not reported, so its
+  placeholder name `ECOG_GE1` records only that ECOG status was screened.
+* **Endpoint.** The paper describes the endpoint as the occurrence of grade
+  >= 3 thrombocytopenia, with adverse events coded in MedDRA and graded by
+  CTCAE v4.03; it is packaged as the adverse-event endpoint
+  `prob_thrombocytopenia_grade3`, not the laboratory-derived
+  `prob_plt_decrease`.
+
+# Errata and source defects
+
+No erratum or correction for Akce 2021 was found (literature check,
+December 2026). No inconsistency was found between Supplementary Table S2,
+its odds-ratio column and the printed final equation.
