@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Waxman 2021 enrofloxacin ([doi:10.3390/antibiotics10080957](https://doi.org/10.3390/antibiotics10080957)) -- healthy adult American black vultures (*Coragyps atratus*) given a single intramuscular dose.
+- Add Mi 2021 cefquinome ([doi:10.3390/antibiotics10080958](https://doi.org/10.3390/antibiotics10080958)) -- healthy and Streptococcus suis-infected pigs (intramuscular PK with ex vivo antibacterial effect).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
