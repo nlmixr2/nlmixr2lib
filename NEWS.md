@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2021 tetracosactide (synthetic ACTH1-24 depot) PK and baseline-adjusted free cortisol PD ([doi:10.1002/cpdd.894](https://doi.org/10.1002/cpdd.894)) -- healthy adults.
+- Add Storelli 2021 verapamil, N-desmethyl loperamide and metoclopramide blood-brain barrier Kp,uu,brain models ([doi:10.1002/cpt.2227](https://doi.org/10.1002/cpt.2227)) -- in vivo human P-gp-substrate brain distribution predicted from in vitro transport via the proteomics-informed REF approach.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
