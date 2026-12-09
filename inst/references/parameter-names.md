@@ -4400,9 +4400,9 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 
 ### kdeg (**canonical degradation rate**)
 - **Type:** paper-named-param
-- **Role:** First-order degradation rate constant (paper-synonym for elimination in turnover models). Also the chemical degradation rate constant of a drug in its prepared infusion solution.
+- **Role:** First-order degradation rate constant (paper-synonym for elimination in turnover models). Also the chemical degradation rate constant of a drug in its prepared infusion solution, or in a biological matrix such as serum, where it contributes the clearance arm `kdeg * vc`.
 - **Source aliases:** none.
-- **Example models:** turnover PD models; `Tien_2024_meropenem.R` (in-container degradation of meropenem, linear-additive temperature and solution-strength effects plus an additive random slope, as fitted by `lmer`).
+- **Example models:** turnover PD models; `Tien_2024_meropenem.R` (in-container degradation of meropenem, linear-additive temperature and solution-strength effects plus an additive random slope, as fitted by `lmer`); `Liebchen_2021_meropenem.R` (spontaneous, non-enzymatic degradation of meropenem in buffered human serum at 37 degC, 0.025 1/h, fixed from an in vitro experiment and entering the body clearance as the additive arm `cl_decay = kdeg * vc`).
 
 ### infusion_log_intercept (**canonical log-scale intercept of an in-container stability model**)
 - **Type:** paper-named-param

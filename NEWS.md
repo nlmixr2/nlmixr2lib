@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tatipalli 2021 spironolactone and canrenone ([doi:10.3390/pharmaceutics13060849](https://doi.org/10.3390/pharmaceutics13060849)) -- healthy adult men, with an allometric bridge to children aged 2 to <17 years.
+- Add Liebchen 2021 meropenem ([doi:10.3390/antibiotics10060715](https://doi.org/10.3390/antibiotics10060715)) -- critically ill adults on continuous-infusion meropenem.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
