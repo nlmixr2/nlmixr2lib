@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hansen 2024 tetrahydrocannabinol and cannabidiol oral capsules ([doi:10.1111/cts.13685](https://doi.org/10.1111/cts.13685)) -- adults with multiple sclerosis at steady state.
+- Add Ali 2024 clofazimine PK and concentration-QTcF ([doi:10.1128/aac.00794-23](https://doi.org/10.1128/aac.00794-23)) -- South African children with rifampicin-resistant tuberculosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
