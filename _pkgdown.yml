@@ -80,6 +80,8 @@ navbar:
         href: articles/Zhao_2012_abacavir.html
       - text: "Abacavir (Zhao 2013)"
         href: articles/Zhao_2013_abacavir.html
+      - text: "Abatacept (Balevic 2024)"
+        href: articles/Balevic_2024_abatacept.html
       - text: "Abatacept (Gandhi 2021)"
         href: articles/Gandhi_2021_abatacept.html
       - text: "Abatacept (Li 2019)"
@@ -11705,6 +11707,7 @@ articles:
   - articles/Baklouti_2021_iohexol_dog
   - articles/Baklouti_2026_amoxicillin
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
+  - articles/Balevic_2024_abatacept
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
   - articles/Bamgboye_2026_topiramate
