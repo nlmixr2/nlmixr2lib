@@ -7472,6 +7472,12 @@ navbar:
         href: articles/Overbeek_2025_cobicistat_olaparib_boosting.html
       - text: "Olaparib (Richardson 2025)"
         href: articles/Richardson_2025_automated_popPK.html
+      - text: "Olaparib (Sterle 2024)"
+        href: articles/Sterle_2024_olaparib.html
+      - text: "Olaparib creatinine (Sterle 2024)"
+        href: articles/Sterle_2024_olaparib.html
+      - text: "Olaparib hb (Sterle 2024)"
+        href: articles/Sterle_2024_olaparib.html
       - text: "Olaparib mouse (DeJongh 2025)"
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
       - text: "Olaratumab (Gardner 2024)"
