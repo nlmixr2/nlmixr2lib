@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Derippe 2022 UCART19 allogeneic CAR-T immune-interplay QSP ([doi:10.1158/2767-9764.CRC-22-0176](https://doi.org/10.1158/2767-9764.CRC-22-0176)) -- adults with relapsed/refractory B-cell acute lymphoblastic leukemia.
+- Add Le Sauteur-Robitaille 2023 TRAIL-producing oncolytic virus + PAC-1 granulosa cell tumour QSP ([doi:10.1080/15384047.2023.2283926](https://doi.org/10.1080/15384047.2023.2283926)) -- human in silico (KGN GCT-derived tumour growth).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

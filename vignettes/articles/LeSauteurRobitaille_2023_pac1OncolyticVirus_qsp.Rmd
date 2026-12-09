@@ -1,0 +1,343 @@
+---
+title: "GCT combination TRAIL-oncolytic virus + PAC-1 QSP (Le Sauteur-Robitaille 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GCT combination TRAIL-oncolytic virus + PAC-1 QSP (Le Sauteur-Robitaille 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1080/15384047.2023.2283926>
+* Supplement (parameter Tables 1-3, fitting figures): <https://doi.org/10.1080/15384047.2023.2283926>
+
+`r ui$description`
+
+This is a quantitative systems pharmacology model that couples several
+sub-models of very different character. Two of them -- the oral PAC-1
+two-compartment PK and the TRAIL target-mediated drug disposition (TMDD) model
+-- are ordinary pharmacokinetic models and are validated here against the
+published concentration-time figures (PAC-1) and a homeostatic steady-state
+hold (TRAIL). The tumour cell-cycle, oncolytic-virus and innate-immune layers
+are mechanistic and are validated by their qualitative published behaviour
+(exponential in-vitro growth, and the near-linear rise of TRAIL with tumour
+size). There is no measured-data NCA table in the source, so PKNCA is used only
+to characterise the PAC-1 profile the model produces.
+
+# Population and biological context
+
+Granulosa cell tumours (GCTs) of the ovary account for about 5% of ovarian
+cancers and are notable for late, often fatal recurrence. No animal model of
+GCT exists, so the authors fitted the tumour-growth core to an in-vitro
+proliferation assay of the human KGN granulosa tumour cell line (15,000 cells
+seeded, counted daily for 6 days, triplicate) and assembled the remaining
+sub-models from published sources, then translated the whole to a human in
+silico setting to explore combination therapy with a TRAIL-producing oncolytic
+vaccinia virus and oral PAC-1 (first procaspase-activating compound).
+
+Parameter provenance by sub-model: tumour growth (`a1`, `a2`, `d2`) fitted to
+the KGN assay, with `d3` and `ktr` derived from the active-phase transit-chain
+count and intermitotic time; viral and innate-immune parameters inherited from
+Jenner et al. 2021 (vaccinia-virus arm); TRAIL TMDD fitted in Monolix to Kelley
+et al. 2001; PAC-1 two-compartment PK fitted to Danciu et al. 2023; and the
+combination pharmacodynamic interaction surface from Cardinal et al. 2022.
+
+```{r population}
+pop <- readModelDb("LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp")()$population
+str(pop, max.level = 1)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment pointing to its source location.
+The table collects the equations and the key units in one place; amount units
+differ by state, which is what makes the couplings work.
+
+| Equation / parameter | Value | Units | Source |
+|---|---|---|---|
+| Tumour cell cycle, `d/dt(quiescent, g1, active1..6)` | n/a | cells | Equations 1-5, 23-27 |
+| Oncolytic virus `d/dt(infected, virus)` | n/a | cells; virions | Equations 6-8, 28-29 |
+| Innate immune `d/dt(cytokine, phagocyte)` | n/a | ng/mL; 10^10 cells | Equations 9-15, 30-31 |
+| PAC-1 PK `d/dt(pac_gi, pac_central, pac_periph)` | n/a | ng; ng/mL | Equations 16-18, 32-34 |
+| TRAIL TMDD `d/dt(trail, trail_complex, trail_periph)` | n/a | ng/mL; ng | Equations 19-21, 35-37 |
+| Combination PD surface `e_combo` | n/a | fraction | Equation 22 |
+| `a1` | 3.3498 /day | 1/day | Supp Table 1 (fit) |
+| `a2` | 1.44 /day | 1/day | Supp Table 1 (fit) |
+| `d2` | 0.2 /day | 1/day | Supp Table 1 (fit) |
+| `d3`, `ktr` | 0.1732, 8.4540 /day | 1/day | Supp Table 1 (calculated) |
+| `kappa`, `delta`, `alpha`, `omega` | 0.054, 2.48, 1.12, 40.3 | 1/day; virions/cell | Supp Table 1 (Jenner 2021) |
+| `kp`, `kq`=`ks`, `psihalf`, `kcp` | 9.23, 0.064, 0.00011, 4.6754 | mixed | Supp Table 1 (Jenner 2021) |
+| `chalf`, `gammap`, `cprodstar`, `cprodmax`, `kelim` | 0.739, 0.35, 3.9863e-4, 1.429, 0.16139 | ng/mL; 1/day | Supp Table 1 (Jenner 2021) |
+| `etahalf`, `tstar` | 0.51 virions, 0.08090 ng/mL | virions; ng/mL | Supp Table 1 (Jenner; Xiang) |
+| PAC-1 `ka`, `vpac`, `kep`, `k12p`, `k21p` | 2.96, 3390.45, 61.97, 183.49, 1.18 | 1/day; mL | Supp Table 2 (Danciu 2023) |
+| TRAIL `alphat`, `kel`, `kon`, `r0`, `k12`, `k21`, `vt`, `kint` | 7.5837e-6, 45, 0.026, 457.49, 11.38, 0.0043, 100.04, 22.15 | mixed | Supp Table 2 (Kelley 2001) |
+| PD `emaxpac`, `emaxtr`, `ec50pac`, `ec50tr`, `gammapac`, `gammatr`, `potency` | 0.8764, 0.438, 1176.7, 5, 1.35, 0.874, 0.8 | mixed | Supp Table 3 (Cardinal 2022) |
+
+The phagocyte state is in units of 10^10 cells (confirmed against Jenner et al.
+2021 Supplementary Table S1); all other cell states are absolute counts, the
+virus is in virions, and TRAIL/PAC-1 concentrations are in ng/mL. The intrinsic
+TRAIL production rate `tprod` is not a free parameter: it is computed in
+`model()` from the homeostatic balance `d(trail)/dt = 0` with no treatment, as
+the paper describes.
+
+# Helper: seed an initial tumour across the cell cycle
+
+The tumour enters the cell cycle distributed across the quiescent, G1 and
+six active-phase states in the proportions of the growing (dominant-eigenvector)
+state, so that a freshly seeded tumour grows without a spurious start-up
+transient.
+
+```{r seedhelper}
+# Dominant-eigenvector proportions of the untreated growth operator
+# (fractions of the total tumour that sit in each cell-cycle state).
+cc_frac <- c(
+  quiescent = 0.23709, g1 = 0.41192,
+  active1 = 0.06653, active2 = 0.06306, active3 = 0.05978,
+  active4 = 0.05667, active5 = 0.05373, active6 = 0.05093
+)
+cc_frac <- cc_frac / sum(cc_frac)
+
+# No-tumour homeostatic baseline of the innate-immune states (solved from
+# d(cytokine)/dt = d(phagocyte)/dt = 0 with no tumour and no infection).
+cyt0 <- 3.9863e-4 / 0.16139
+pha0 <- (4.6754 * cyt0 / (0.739 + cyt0)) / 0.35
+
+seed_tumour <- function(n_cells, moi = 0, immune = TRUE) {
+  ini <- stats::setNames(n_cells * cc_frac, names(cc_frac))
+  ini["virus"] <- moi * n_cells
+  if (immune) {
+    ini["cytokine"] <- cyt0
+    ini["phagocyte"] <- pha0
+  }
+  ini
+}
+tumour_total <- function(s) {
+  s$quiescent + s$g1 + s$active1 + s$active2 + s$active3 +
+    s$active4 + s$active5 + s$active6
+}
+```
+
+# PAC-1 pharmacokinetics (replicates Supplementary Figure S4 / Figure 4d)
+
+The oral PAC-1 model is a standard two-compartment model (GI tract -> plasma
+<-> peripheral). A single oral dose enters `pac_gi` in ng (mg x 1e6). The peak
+plasma concentrations the model produces match the digitised single-dose
+profiles in Supplementary Figure S4 (250, 450, 625, 750 mg) and Figure 4d
+(375, 750 mg).
+
+```{r pacpk}
+pac_dose <- function(dose_mg) {
+  ev <- rxode2::et(amt = dose_mg * 1e6, cmt = "pac_gi")
+  ev <- rxode2::add.sampling(ev, sort(unique(c(seq(0, 0.25, 0.002), seq(0.25, 2, 0.02)))))
+  s <- rxode2::rxSolve(ui, ev, atol = 1e-10, rtol = 1e-10)
+  as.data.frame(s)[, c("time", "pac_central")] |> dplyr::mutate(dose = paste0(dose_mg, " mg"))
+}
+pac <- dplyr::bind_rows(lapply(c(250, 375, 625, 750), pac_dose))
+
+ggplot(pac, aes(time, pac_central, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (days)", y = "PAC-1 plasma concentration (ng/mL)", colour = "Oral dose") +
+  theme_bw()
+```
+
+```{r pacpeaks}
+pac_peaks <- pac |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(Cmax_ngmL = round(max(pac_central), 0), .groups = "drop")
+knitr::kable(pac_peaks, caption = "Model PAC-1 Cmax by oral dose (compare Fig S4 / Fig 4d peaks ~900, 1300, 2300, 2500 ng/mL).")
+```
+
+## PKNCA characterisation of the PAC-1 profile
+
+```{r pacnca}
+# Fine single-dose grid for NCA (375 mg), including the mandatory time-zero row.
+ev <- rxode2::et(amt = 375e6, cmt = "pac_gi")
+ev <- rxode2::add.sampling(ev, sort(unique(c(0, seq(0.005, 2, 0.005)))))
+conc <- as.data.frame(rxode2::rxSolve(ui, ev, atol = 1e-10, rtol = 1e-10))
+conc <- conc |>
+  dplyr::transmute(id = 1L, time, conc = pac_central, dose = "375 mg") |>
+  dplyr::filter(!is.na(conc))
+
+o_conc <- PKNCA::PKNCAconc(conc, conc ~ time | id / dose)
+o_dose <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, dose = 375e6),
+                          dose ~ time | id)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose))
+nca <- as.data.frame(res$result)
+knitr::kable(
+  nca[nca$PPTESTCD %in% c("cmax", "tmax", "half.life", "auclast", "aucinf.obs"),
+      c("PPTESTCD", "PPORRES")],
+  row.names = FALSE,
+  caption = "PKNCA summary of the 375 mg single oral PAC-1 profile."
+)
+```
+
+# TRAIL TMDD homeostasis (steady-state hold)
+
+With no treatment, free TRAIL must hold indefinitely at its homeostatic
+concentration `T* = 0.0809 ng/mL`; the intrinsic production rate `tprod` is
+computed precisely to enforce this. A long untreated solve confirms the state
+does not drift.
+
+```{r trailss}
+ev <- rxode2::et(seq(0, 60, 1))
+s <- rxode2::rxSolve(ui, ev, inits = seed_tumour(15000, moi = 0), atol = 1e-10, rtol = 1e-10)
+cat(sprintf("TRAIL: day 0 = %.5f, day 60 = %.5f ng/mL (homeostatic T* = 0.08090)\n",
+            s$trail[1], tail(s$trail, 1)))
+stopifnot(abs(s$trail[1] - 0.08090) < 1e-4,
+          abs(tail(s$trail, 1) - 0.08090) < 1e-4)
+```
+
+# In-vitro tumour growth (replicates the proliferation-assay fit, Figure 1a / S1)
+
+Without the immune system, the oncolytic virus or drug, the cell-cycle core
+grows exponentially. Seeded at 15,000 cells it reproduces the magnitude and
+shape of the KGN proliferation assay (model reaches roughly 1.5 x 10^5 cells by
+day 7; the dominant growth rate is about 0.29 /day).
+
+```{r growth}
+ev <- rxode2::et(seq(0, 7, 0.25))
+s <- rxode2::rxSolve(ui, ev, inits = seed_tumour(15000, moi = 0, immune = FALSE),
+                     atol = 1e-10, rtol = 1e-10)
+g <- data.frame(time = s$time, cells = tumour_total(s))
+ggplot(g, aes(time, cells)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (days)", y = "Tumour cell count") +
+  theme_bw()
+
+rate <- log(tail(g$cells, 1) / g$cells[1]) / 7
+cat(sprintf("Model day 0 = %.0f cells, day 7 = %.0f cells; mean growth rate = %.3f /day\n",
+            g$cells[1], tail(g$cells, 1), rate))
+stopifnot(tail(g$cells, 1) > g$cells[1])      # grows
+stopifnot(rate > 0.15, rate < 0.40)           # order-of-magnitude of the fitted rate
+```
+
+# TRAIL rises with tumour size under oncolytic virus (replicates Figure 2d trend)
+
+A central finding is that the TRAIL produced by virus-infected cells grows with
+tumour size: for small tumours it stays below the TRAIL EC50 (5 ng/mL, a
+horizontal reference in Figure 2d), while past ~10^6-10^7 cells it climbs
+roughly log-linearly. Here the full model runs for 21 days under the virus
+alone (MOI 0.03) across a range of initial tumour sizes; the final free-TRAIL
+concentration follows the published trend.
+
+```{r fig2d}
+final_trail <- function(n_cells) {
+  ev <- rxode2::et(seq(0, 21, 0.5))
+  s <- rxode2::rxSolve(ui, ev, inits = seed_tumour(n_cells, moi = 0.03),
+                       atol = 1e-9, rtol = 1e-9)
+  tail(s$trail, 1)
+}
+sizes <- 10^(4:10)
+trail_by_size <- data.frame(
+  initial_cells = sizes,
+  final_trail = vapply(sizes, final_trail, numeric(1))
+)
+ggplot(trail_by_size, aes(initial_cells, final_trail)) +
+  geom_line() + geom_point() +
+  geom_hline(yintercept = 5, linetype = "dashed") +
+  scale_x_log10() + scale_y_log10() +
+  annotate("text", x = 1e5, y = 6, label = "TRAIL EC50", vjust = -0.3, size = 3) +
+  labs(x = "Initial tumour cell count", y = "Final TRAIL concentration (ng/mL), day 21") +
+  theme_bw()
+
+knitr::kable(
+  transform(trail_by_size, final_trail = signif(final_trail, 3)),
+  row.names = FALSE,
+  caption = "Final TRAIL vs initial tumour size under virus monotherapy (Fig 2d trend: TRAIL crosses EC50 between 1e7 and 1e8 cells)."
+)
+stopifnot(with(trail_by_size, final_trail[initial_cells == 1e10] >
+                 final_trail[initial_cells == 1e4]))  # monotone rise with tumour size
+```
+
+# Combination therapy time course
+
+The full 18-ODE system under combination therapy (oncolytic virus at MOI 0.03
+on day 0 plus daily oral PAC-1) on a realistically sized tumour. PAC-1
+accumulates toward a steady state over the daily cycle, the virus establishes an
+infected-cell population, and free TRAIL rises above its homeostatic baseline.
+
+```{r combo}
+n0 <- 1e9
+ev <- rxode2::et(seq(0, 21, 0.1))
+# daily 375 mg oral PAC-1 (ng), days 0-20
+for (d in 0:20) ev <- rxode2::et(ev, amt = 375e6, time = d, cmt = "pac_gi")
+s <- rxode2::rxSolve(ui, ev, inits = seed_tumour(n0, moi = 0.03),
+                     atol = 1e-9, rtol = 1e-9)
+sd <- as.data.frame(s)
+sd$tumour <- tumour_total(s)
+
+ggplot(sd, aes(time, pac_central)) + geom_line() +
+  labs(x = "Time (days)", y = "PAC-1 plasma (ng/mL)", title = "PAC-1 accumulation (daily 375 mg)") +
+  theme_bw()
+
+ggplot(sd, aes(time, trail)) + geom_line() +
+  geom_hline(yintercept = 0.08090, linetype = "dotted") +
+  labs(x = "Time (days)", y = "Free TRAIL (ng/mL)", title = "TRAIL rises above homeostasis under infection") +
+  theme_bw()
+
+cat(sprintf("Peak PAC-1 = %.0f ng/mL; peak TRAIL = %.3f ng/mL; peak infected cells = %.0f\n",
+            max(sd$pac_central), max(sd$trail), max(sd$infected)))
+stopifnot(max(sd$trail) > 0.08090)   # infection raises TRAIL above baseline
+```
+
+# Assumptions and deviations
+
+* **Deterministic, population typical values.** The TRAIL and PAC-1 PK
+  sub-models were fitted in Monolix with between-subject variability
+  (Equation 40), but the source tabulates no variance components (`omega^2`), so
+  the integrated model is encoded and simulated deterministically at the
+  reported typical values -- which is how the paper runs all of its own
+  simulations. No IIV or residual-error terms are introduced.
+* **Mechanistic rate constants kept on the linear scale.** `checkModelConventions()`
+  flags five fixed parameters (`d2`, `ka`, `kel`, `k12`, `k21`) as PK-style names
+  that "should be log-transformed". They are deterministic mechanistic rate
+  constants reported on the linear scale in the source (G1 apoptosis; PAC-1
+  absorption; TRAIL elimination and TRAIL transit), not estimated PK parameters,
+  so log-transformation does not apply and the paper's symbols are kept for
+  traceability. These are warnings, not errors. The checker also warns that the
+  oral PAC-1 GI depot `pac_gi` is a "dead state" -- it only ever receives drug
+  from a dosing event, which is exactly its role (the vignette doses into it).
+* **Phagocyte units.** The phagocyte state is in units of 10^10 cells. The
+  source supplement labels the immune parameters with "10^10 cells/day" units
+  but does not state the state's unit explicitly; this was confirmed against the
+  framework paper the immune/viral parameters are taken from (Jenner et al. 2021
+  Supplementary Table S1, which lists P in 10^10 cells). All parameter *values*
+  used here are the ones tabulated in the Le Sauteur-Robitaille supplement.
+* **Redundant aggregate equation.** The paper writes both an explicit
+  active-phase transit chain (Equations 3-4) and an aggregate equation for the
+  sum `N` of the active compartments (Equation 5). These are algebraically
+  equivalent; the model tracks the explicit chain and computes `N` as the sum,
+  which avoids the ambiguous `A_n` coefficient in the printed aggregate equation.
+* **PD interaction surface floored at the TRAIL baseline.** The Greco surface
+  (Equation 22) uses the TRAIL excess over homeostasis `T - T*` raised to a
+  non-integer Hill power. The excess is floored at zero so the power is always
+  real; TRAIL only rises above `T*` during treatment, so this never changes a
+  reachable state.
+* **Initial conditions.** The intrinsic TRAIL baseline (free TRAIL, complex and
+  peripheral TRAIL) is built into the model. The tumour, virus and immune
+  initial conditions are scenario-specific and are set in this vignette: the
+  tumour is distributed across the cell cycle by the growing-state eigenvector,
+  and the innate-immune states start at their no-tumour homeostatic baseline.
+  The source solves the cytokine and phagocyte initial conditions "at
+  homeostasis" but does not tabulate the resulting values; the small-tumour
+  immune-mediated eradication dynamics of Figure 1b-c are sensitive to this
+  choice, so this vignette validates the robustly reproducible behaviours (the
+  PAC-1 PK against the published profiles, the TRAIL homeostasis, the in-vitro
+  growth rate, and the TRAIL-vs-tumour-size trend of Figure 2d) rather than the
+  exact day of small-tumour clearance.
