@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bermejo 2020 ibuprofen mechanistic oral absorption (InVivo_GISPlus) and intravenous disposition ([doi:10.3390/pharmaceutics12010074](https://doi.org/10.3390/pharmaceutics12010074)) -- fasted healthy adults given an 800 mg immediate-release tablet.
+- Add Onyamboko 2020 artemether + DHA and lumefantrine + desbutyl-lumefantrine ([doi:10.1128/AAC.01140-19](https://doi.org/10.1128/AAC.01140-19)) -- pregnant (2nd/3rd trimester) and nonpregnant Congolese women with uncomplicated falciparum malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
