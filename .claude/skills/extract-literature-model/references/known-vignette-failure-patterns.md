@@ -169,7 +169,9 @@ observation (often a follow-on from pattern #2: `tad(depot)` is NA,
 so `Cc` is NA, so a `filter(Cc > 0)` drops everything).
 
 **Fix.** Trace the filter chain back to the first stage where
-`nrow(df)` becomes 0. Often the upstream fix is pattern #2.
+`nrow(df)` becomes 0. Often the upstream fix is pattern #2. A
+`stopifnot(!anyNA(sim$Cc))` right after the solve (as in the template)
+stops the render at the solve instead of three chunks later.
 
 ## 5. `callr timed out` (parallel build only)
 
@@ -358,8 +360,9 @@ assertion measures what it claims. Recurring cases:
   finely.
 * **Concentrations decayed into solver noise** go slightly negative
   in the far tail; PKNCA then takes `log()` of a negative value and
-  `aucinf.obs` is `NaN`. Truncate to a window that is still many
-  half-lives long, and assert `all(conc >= 0)`.
+  `aucinf.obs` is `NaN`. Assert the relative floor
+  `all(conc >= -1e-6 * max(conc))` (never a strict `>= 0`), then trim
+  each profile's post-peak tail below `1e-6 * max(conc)` (pattern 13).
 * **A median across subjects is not the typical-value prediction.**
   With large IIV on a non-linear response, the median of the
   transform sits above the transform of the median. Assert the
@@ -485,17 +488,25 @@ sim <- rxode2::rxSolve(mod, events = ev, rtol = 1e-10, atol = 1e-12,
 stopifnot(max(abs(sim$Cc / closed_form - 1)) < 1e-8)   # measured ~1e-10
 
 # Non-negativity: a relative floor, never an absolute one (the undershoot is
-# in state units and scales with dose and volume).
-stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+# in state units and scales with dose and volume). No `na.rm = TRUE`: assert
+# no NA first, so a failed subject stops the render instead of passing.
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
 
-# Before PKNCA: assert the undershoot is noise, floor it, and drop the
-# numerically-zero TAIL so a half-life fit does not follow integrator noise.
-# Floor only what follows the peak: a plain `Cc >= 1e-6 * max(Cc)` also
-# deletes rising-phase points on lag / transit absorption models and shifts
-# the trapezoid AUC.
-stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+# Before PKNCA: assert no NA and that the undershoot is noise, floor it, and
+# drop the numerically-zero TAIL so a half-life fit does not follow
+# integrator noise. Floor only what follows the peak: a plain
+# `Cc >= 1e-6 * max(Cc)` also deletes rising-phase points on lag / transit
+# absorption models and shifts the trapezoid AUC. PKNCA drops NA
+# concentrations silently (`conc.na = "drop"`), so this assertion is the
+# only guard on its input.
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
 conc <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::group_by(id) |>
   dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
@@ -527,7 +538,12 @@ sim <- rxode2::rxSolve(mod, events = ev, maxsteps = 1e6)
   ways with the same seed and require profile-level agreement (not just an
   AUC identity, which holds regardless of absorption shape); write the
   measured agreement and the mechanism into a comment beside the call.
-- Never `filter(!is.na(Cc))` past a failure you have not explained.
+- Never `filter(!is.na(Cc))`, `na.rm = TRUE`, `is.finite()` filters or
+  `coalesce(Cc, 0)` on simulation output: each hides a subject rxode2
+  could not solve. Assert `stopifnot(!anyNA(sim$Cc))` where the filter
+  would have been. When failures are expected, count them, assert the
+  count or rate, and say so in the text (SKILL.md, Phase 5, "Never filter
+  or zero non-finite simulation output").
 - `ss = 1` solves: pass `maxsteps = 1e6`. liblsoda's 70000-step budget is
   charged cumulatively across the steady-state search's dose-to-dose
   restarts, so a subject with a several-hundred-hour half-life comes back
