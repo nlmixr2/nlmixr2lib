@@ -2288,6 +2288,8 @@ navbar:
         href: articles/Campbell_2023_chloroprene.html
       - text: "Chloroquine (Hoglund 2016)"
         href: articles/Hoglund_2016_chloroquine.html
+      - text: "Chloroquine (Romano 2021)"
+        href: articles/Romano_2021_sarscov2_paediatric_repurposing.html
       - text: "Chloroquine (Simpson 2013)"
         href: articles/Simpson_2013_chloroquine.html
       - text: "Chloroquine (Yao 2021)"
@@ -5052,6 +5054,10 @@ navbar:
         href: articles/Zahr_2021_hydroxychloroquine.html
       - text: "Hydroxychloroquine monkey (Liu 2020)"
         href: articles/Liu_2020_hydroxychloroquine_monkey.html
+      - text: "Hydroxychloroquine plasma (Romano 2021)"
+        href: articles/Romano_2021_sarscov2_paediatric_repurposing.html
+      - text: "Hydroxychloroquine wholeblood (Romano 2021)"
+        href: articles/Romano_2021_sarscov2_paediatric_repurposing.html
       - text: "HydroxyprogesteroneCaproate (Sharma 2016)"
         href: articles/Sharma_2016_hydroxyprogesteroneCaproate.html
       - text: "HydroxysafflorYellowA calycosin rat (Sun 2025)"
@@ -9138,6 +9144,8 @@ navbar:
         href: articles/Leegwater_2022_remdesivir.html
       - text: "Remdesivir (Roberts 2025)"
         href: articles/Roberts_2025_remdesivir.html
+      - text: "Remdesivir (Romano 2021)"
+        href: articles/Romano_2021_sarscov2_paediatric_repurposing.html
       - text: "Remdesivir (Sukeishi 2022)"
         href: articles/Sukeishi_2022_remdesivir.html
       - text: "Remdesivir (Tamura 2023)"
@@ -14907,6 +14915,7 @@ articles:
   - articles/Rolsma_2025_betalactams_cysticfibrosis
   - articles/Rolsma_2026_cefepime
   - articles/RomanoAguilar_2022_meropenem
+  - articles/Romano_2021_sarscov2_paediatric_repurposing
   - articles/Romano_2023_nadroparin
   - articles/Rosario_2008_maraviroc
   - articles/Rosario_2015_vedolizumab
