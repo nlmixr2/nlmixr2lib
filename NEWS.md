@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chae 2019 circadian blood pressure, dipper / non-dipper mixture ([doi:10.12793/tcp.2019.27.1.24](https://doi.org/10.12793/tcp.2019.27.1.24)) -- healthy Korean men, no drug (registers the covariate `MIX_NONDIPPER`).
+- Add Lu 2020 vismodegib muscle-spasm proportional-odds, discrete-time Markov and continuous-time Markov models ([doi:10.1002/psp4.12487](https://doi.org/10.1002/psp4.12487)) -- adults with operable basal cell carcinoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

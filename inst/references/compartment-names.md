@@ -1513,6 +1513,26 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 - **Example models:** `Toyoshima_2021_peficitinib_acr20.R`, `Mohamed_2019_upadacitinib_mtxir.R`, `Mohamed_2019_upadacitinib_tnfir.R`.
 - **Notes:** A model-predicted occupancy, not the output; the output is `prob_acr20`. The Mohamed 2019 models also carry `s_acr50`, `s_acr70` and `s_dropout` in the same namespace.
 
+### s_muscle_spasm_g0 (**canonical CTMM state: probability of no muscle spasm**)
+- **Type:** compartment
+- **Role:** Probability of muscle-spasm grade 0 (no muscle spasm) in a three-state continuous-time Markov model of the muscle-spasm grade; dimensionless, `s_muscle_spasm_g0 + s_muscle_spasm_g1 + s_muscle_spasm_g23 = 1`.
+- **Source aliases:** `PR0` / `A(5)` -- Lu 2020 Model S1; `P(AE=0)` in Eq. 8.
+- **Example models:** `Lu_2020_vismodegib_spasm_ctmm.R`.
+- **Notes:** Initialised to 1 (no muscle spasm before treatment).
+
+### s_muscle_spasm_g1 (**canonical CTMM state: probability of grade 1 muscle spasm**)
+- **Type:** compartment
+- **Role:** Probability of muscle-spasm grade 1 in the three-state continuous-time Markov model; dimensionless.
+- **Source aliases:** `PR1` / `A(6)` -- Lu 2020 Model S1; `P(AE=1)` in Eq. 9.
+- **Example models:** `Lu_2020_vismodegib_spasm_ctmm.R`.
+
+### s_muscle_spasm_g23 (**canonical CTMM state: probability of grade 2 or 3 muscle spasm**)
+- **Type:** compartment
+- **Role:** Probability of pooled muscle-spasm grade 2/3 in the three-state continuous-time Markov model; dimensionless.
+- **Source aliases:** `PR23` / `A(7)` -- Lu 2020 Model S1; `P(AE=2/3)` in Eq. 10.
+- **Example models:** `Lu_2020_vismodegib_spasm_ctmm.R`.
+- **Notes:** Grades 2 and 3 are pooled because only 3 of 74 patients had grade 3 in the founding study; the transitions to and from it include the non-neighbouring 0 <-> 2/3 pair.
+
 ---
 
 ## Body-weight PD output
@@ -3009,6 +3029,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Hansson_2013_sunitinib_hfs.R`, `Schmulenson_2020_capecitabine_hfs.R` (patient-reported CTCAE-based grade 0-3 under capecitabine as an ordinal rxode2 endpoint, `hfs_grade ~ c(p_hfs0, p_hfs1, p_hfs2)`: category 1 = grade 0 through 4 = grade 3, likelihood the minimal-CTMM state probability `s_hfs<k>` of the observed grade).
 - **Notes:** Sibling endpoint to `fatigue_grade` (Hansson 2013c sunitinib), which shares the same Markov + proportional-odds structure. Hansson 2013 outputs the expected grade as a continuous value; Schmulenson 2020 outputs the observed grade as a categorical endpoint.
+
+### muscle_spasm_grade (**canonical muscle-spasm grade ordinal output**)
+- **Type:** compartment
+- **Role:** Muscle-spasm adverse-event grade (NCI CTCAE) as an ordinal rxode2 endpoint, `muscle_spasm_grade ~ c(p0, p1)`: rxode2 categories 1, 2 and 3 are grade 0 (none), grade 1 and pooled grade 2/3.
+- **Source aliases:** `DV` (0 / 1 / 2 / 3, with 2 and 3 sharing one probability) -- Lu 2020 Model S1.
+- **Example models:** `Lu_2020_vismodegib_spasm_po.R` (proportional odds with an effect compartment), `Lu_2020_vismodegib_spasm_dtmm.R` (discrete-time Markov, conditioned on `PREV_AE_SCORE`), `Lu_2020_vismodegib_spasm_ctmm.R` (continuous-time Markov over `s_muscle_spasm_g0` / `s_muscle_spasm_g1` / `s_muscle_spasm_g23`).
+- **Notes:** Sibling endpoint of `hfs_grade` and `fatigue_grade`. A model that pools a different set of grades documents the category mapping in its own file; a probability of a landmark threshold (for example any grade at week 12) is a `prob_<endpoint>` output, not this name.
 
 ### dbp (**canonical diastolic blood pressure PD state**)
 - **Type:** compartment
