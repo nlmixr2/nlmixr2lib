@@ -2,6 +2,8 @@
 
 # development version
 
+- `igg_kim_2006` (Kim 2007 FcRn-mediated IgG recycling, [doi:10.1016/j.clim.2006.09.001](https://doi.org/10.1016/j.clim.2006.09.001)) now has a validation article reproducing Table 1 (normal and myotonic-dystrophy IgG), Fig. 2 and the IgG plateaus of Fig. 4, and carries units, `dosing` (`igg`), population and compartment metadata with a Table 1 citation on every parameter. Values and equations are unchanged.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
