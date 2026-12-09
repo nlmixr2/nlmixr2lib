@@ -3072,6 +3072,8 @@ navbar:
         href: articles/Dickinson_2021_dolutegravir.html
       - text: "Dolutegravir (Dickinson 2026)"
         href: articles/Dickinson_2026_dolutegravir.html
+      - text: "Dolutegravir (Else 2024)"
+        href: articles/Else_2024_tenofovir_dolutegravir.html
       - text: "Dolutegravir (Kawuma 2023)"
         href: articles/Kawuma_2023_dolutegravir.html
       - text: "Dolutegravir (Punyawudho 2025)"
@@ -10426,6 +10428,8 @@ navbar:
         href: articles/Burns_2015_tenofovir.html
       - text: "Tenofovir (Dumond 2017)"
         href: articles/Dumond_2017_tenofovir_emtricitabine.html
+      - text: "Tenofovir (Else 2024)"
+        href: articles/Else_2024_tenofovir_dolutegravir.html
       - text: "Tenofovir (Jayachandran 2021)"
         href: articles/Jayachandran_2021_tenofovir.html
       - text: "Tenofovir (Kawuma 2023)"
@@ -12746,6 +12750,7 @@ articles:
   - articles/Elmokadem_2023_mavoglurant_pbpk
   - articles/Eloot_2016_uremicToxins
   - articles/Eloy_2020_levofloxacin
+  - articles/Else_2024_tenofovir_dolutegravir
   - articles/Emoto_2016_sirolimus
   - articles/Eser_2021_infliximab
   - articles/EudyByrne_2021_buprenorphine

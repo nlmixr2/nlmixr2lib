@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Leebeek 2024 vonicog alfa VWF:RCo / FVIII:C PK/PD and spontaneous-bleeding exposure-response ([doi:10.1055/s-0044-1787815](https://doi.org/10.1055/s-0044-1787815)) -- adults with severe von Willebrand disease.
+- Add Else 2024 tenofovir (from TDF) and dolutegravir in plasma and urine ([doi:10.1093/jac/dkae147](https://doi.org/10.1093/jac/dkae147)) -- HIV-negative healthy adult volunteers after drug intake cessation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
