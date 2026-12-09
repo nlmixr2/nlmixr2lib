@@ -7270,6 +7270,8 @@ navbar:
         href: articles/Richardson_2025_automated_popPK.html
       - text: "Olaparib mouse (DeJongh 2025)"
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
+      - text: "Olaratumab (Gardner 2024)"
+        href: articles/Gardner_2024_olaratumab.html
       - text: "Olaratumab (Mo 2018)"
         href: articles/Mo_2018_olaratumab.html
       - text: "Olaratumab os cavg (Jones 2019)"
@@ -12488,6 +12490,7 @@ articles:
   - articles/GarciaHervalejo_2026_teicoplanin
   - articles/GarciaMartinez_2022_daptomycin
   - articles/Garcia_2025_garadacimab
+  - articles/Gardner_2024_olaratumab
   - articles/Garessus_2019_isoniazid_breast_milk
   - articles/Garg_2014_pertuzumab
   - articles/Garmann_2017_BAY81_8973
