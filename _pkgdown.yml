@@ -9004,6 +9004,10 @@ navbar:
         href: articles/Ling_2025_ropivacaine.html
       - text: "Ropivacaine (Ollier 2015)"
         href: articles/Ollier_2015_ropivacaine.html
+      - text: "Ropivacaine arterial (Matsota 2024)"
+        href: articles/Matsota_2024_ropivacaine.html
+      - text: "Ropivacaine venous (Matsota 2024)"
+        href: articles/Matsota_2024_ropivacaine.html
       - text: "Roscovitine (Leven 2020)"
         href: articles/Leven_2020_roscovitine.html
       - text: "Rosuvastatin (Barnett 2018)"
@@ -13543,6 +13547,7 @@ articles:
   - articles/Masters_2026_sasanlimab
   - articles/Matcha_2025_amikacin
   - articles/Mathis_2022_berotralstat
+  - articles/Matsota_2024_ropivacaine
   - articles/Matsumoto_2005_TF_505
   - articles/Mauro_2025_nilotinib
   - articles/Mawdsley_2016_triptans_mbma
