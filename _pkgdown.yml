@@ -1606,6 +1606,8 @@ navbar:
         href: articles/Chakraborty_2012_canakinumab.html
       - text: "Candesartan (Kassem 2021)"
         href: articles/Kassem_2021_candesartan.html
+      - text: "Cannabidiol horse (Eichler 2023)"
+        href: articles/Eichler_2023_cannabidiol_horse.html
       - text: "Canrenone (Suyagh 2012)"
         href: articles/Suyagh_2012_canrenone.html
       - text: "Capecitabine (Blesch 2003)"
@@ -12327,6 +12329,7 @@ articles:
   - articles/Edstein_2001_tafenoquine
   - articles/Edwards_2016_obeticholicAcid
   - articles/Edwina_2023_fosfomycin
+  - articles/Eichler_2023_cannabidiol_horse
   - articles/Eigenmann_2017_erlotinib_gefitinib_mouse
   - articles/Eissing_2024_finerenone
   - articles/Ekhart_2008_carboplatin
