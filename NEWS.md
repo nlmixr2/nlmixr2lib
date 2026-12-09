@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pelletier 2024 fluralaner ([doi:10.1038/s41598-024-63799-x](https://doi.org/10.1038/s41598-024-63799-x)) -- CD-1 laboratory mice and white-footed mice (*Peromyscus leucopus*), the Lyme disease reservoir.
+- Add Ngo 2024 rifampicin ([doi:10.1093/cid/ciae119](https://doi.org/10.1093/cid/ciae119)) -- adolescents and adults with drug-susceptible pulmonary tuberculosis on 600 mg flat daily dosing (Study 31/ACTG A5349).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
