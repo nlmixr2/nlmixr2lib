@@ -5518,6 +5518,12 @@ navbar:
         href: articles/Lalovic_2020_lemborexant.html
       - text: "Lenacapavir (Kim 2026)"
         href: articles/Kim_2026_lenacapavir.html
+      - text: "Lenacapavir dog suspension (Subramanian 2023)"
+        href: articles/Subramanian_2023_lenacapavir.html
+      - text: "Lenacapavir rat suspension (Subramanian 2023)"
+        href: articles/Subramanian_2023_lenacapavir.html
+      - text: "Lenacapavir suspension (Subramanian 2023)"
+        href: articles/Subramanian_2023_lenacapavir.html
       - text: "Lenalidomide (Kim 2026)"
         href: articles/Kim_2026_lenalidomide.html
       - text: "Lenalidomide (Liang 2024)"
@@ -14414,6 +14420,7 @@ articles:
   - articles/Su_2016_dexmedetomidine
   - articles/Su_2024_tigecycline
   - articles/Su_2025_dual_targeted_cart
+  - articles/Subramanian_2023_lenacapavir
   - articles/Subrtova_2026_daptomycin
   - articles/Suda_2008_theophylline
   - articles/Sudarsono_2026_ganciclovir_hfim
