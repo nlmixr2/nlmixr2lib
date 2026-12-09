@@ -8204,6 +8204,8 @@ navbar:
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Phenobarbital mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
+      - text: "Phenoxymethylpenicillin (Wilson 2024)"
+        href: articles/Wilson_2024_phenoxymethylpenicillin.html
       - text: "Phenytoin (Hennig 2015)"
         href: articles/Hennig_2015_phenytoin.html
       - text: "Phenytoin (Jun 2020)"
@@ -15369,7 +15371,7 @@ articles:
   - articles/Willmann_2024_elinzanetant
   - articles/Wilson_2015_sunitinib_irinotecan_mouse
   - articles/Wilson_2020_hematopoiesis_invitro
-  - articles/Wimbish_2024_hydromorphone_dog
+  - articles/Wilson_2024_phenoxymethylpenicillin
   - articles/Winchell_2024_posaconazole
   - articles/Winning_2025_certepetide
   - articles/Winter_2024_oxytetracycline_cattle

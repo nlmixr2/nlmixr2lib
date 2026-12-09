@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Iulini 2024 PFOA, PFOS, PFNA and PFHxS lifetime PBK models ([doi:10.1016/j.csbj.2024.06.036](https://doi.org/10.1016/j.csbj.2024.06.036)) -- humans from birth to 75 years (EFSA CONTAM 2020 model with saturable renal reabsorption).
+- Add Wilson 2024 phenoxymethylpenicillin (penicillin-V) with and without probenecid ([doi:10.1038/s41598-024-67354-6](https://doi.org/10.1038/s41598-024-67354-6)) -- healthy adult volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
