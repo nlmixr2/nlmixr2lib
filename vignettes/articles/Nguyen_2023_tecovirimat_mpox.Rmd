@@ -1,0 +1,652 @@
+---
+title: "Tecovirimat against mpox in macaques and humans (Nguyen 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tecovirimat against mpox in macaques and humans (Nguyen 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Nguyen et al. (2023) built a two-step PK/PD bridge for oral tecovirimat
+against mpox. In mpox-infected cynomolgus macaques they fitted a
+target-cell-limited viral-dynamic model with an effect-compartment Emax
+model, which estimated the effect-site EC50 and the plasma-to-effect rate
+constant ke0. They then transposed that concentration-effect relationship to
+humans: the human tecovirimat PK model of healthy volunteers (Leeds 2013)
+drives the same effect compartment, which inhibits viral production in a
+viral-dynamic model fitted to skin-lesion viral loads of 54 untreated
+patients. The paper therefore contributes two model files and this one
+article:
+
+* `Nguyen_2023_tecovirimat_mpox_cyno` -- the macaque PK/PD fit.
+* `Nguyen_2023_tecovirimat_mpox_human` -- the human projection.
+
+```{r model-meta}
+mod_cyno <- readModelDb("Nguyen_2023_tecovirimat_mpox_cyno")
+mod_human <- readModelDb("Nguyen_2023_tecovirimat_mpox_human")
+```
+
+* Citation: `r rxode2::rxode(mod_human)$reference`
+* Article: <https://doi.org/10.1371/journal.pbio.3002249>
+* Supporting information (S1 Data, S1-S3 Tables): available from the article page.
+
+The tecovirimat PK layers are the Leeds 2013 models already in the package
+(`modellib("Leeds_2013_tecovirimat_cyno")`,
+`modellib("Leeds_2013_tecovirimat_human")`); Nguyen 2023 S2 Table reprints
+the infected-macaque and healthy-volunteer columns that are used here.
+
+# Population
+
+**Macaques.** 24 cynomolgus macaques (*Macaca fascicularis*, 2-4 years,
+2.8-4.0 kg) were infected intravenously with a lethal dose of
+5 x 10^7 pfu of the mpox Zaire 79 strain on day 0 and randomised into four
+groups of 3 males and 3 females: vehicle, or oral tecovirimat 3, 10 or
+20 mg/kg/day for 14 days from day 4. Blood viral loads were measured every
+3 days to day 28; all untreated animals had to be euthanised between days 12
+and 16 (Materials and methods, 'Study design' and 'Blood sampling').
+
+**Humans.** 54 non-antivirally treated individuals with mpox and a known
+(putative) infection date from a prospective multicentre cohort in Spain
+(Suner 2023) contributed 264 self-collected skin-lesion samples (qPCR lower
+limit of quantification 2.9 log10 copies/mL). Age 23-88 years (median 35.5),
+32 (59%) coinfected with HIV; the text reports all participants as male
+while S3 Table lists 53 men and one transgender woman. The incubation period
+ranged from 0 to 14 days (median 6). The human tecovirimat PK comes from 91
+healthy volunteers (Leeds 2013); every projection used a 78.4 kg man.
+
+```{r population}
+str(mod_human()$population[c("species", "n_subjects", "age_range", "disease_state")])
+str(mod_cyno()$population[c("species", "n_subjects", "weight_range", "dose_range")])
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+below collects them.
+
+| Model | Parameter | Value | Source location |
+|-------|-----------|-------|-----------------|
+| both | PK `lka`, `ltlag`, `lcl`, `lvc`, `lq`, `lvp` | see files | S2 Table (infected NHP column; uninfected human column) |
+| cyno | `e_dose_tecovirimat_mgkg_ka/_cl/_vc` | 0.160 / 0.093 / 0.623 | S2 Table, infected NHP formulae |
+| both | PK IIV (`etalka`, `etalcl`, ...) | (IIV%/100)^2 | S2 Table 'IIV (%)' |
+| both | PK `addSd`, `propSd` | 0.133 ng/mL, 30% (cyno); 10.92 ng/mL, 27% (human) | S2 Table error rows |
+| both | `lke0` | log(0.004) 1/day | S1 Table; Table 1 |
+| both | `lec50` | log(1.6) ng/mL | S1 Table; Table 1 |
+| both | `hill` | 1 (fixed) | Materials and methods 'Assumptions on parameter values' |
+| both | `etalke0` | 0.74^2 | S1 Table; carried into the human projection (see below) |
+| cyno | `lR0` | log(3.94) | S1 Table |
+| cyno | `lpt0` | log(2.5e8) copies/mL/day | S1 Table 'pT0' |
+| cyno | `ldelta` | log(0.3) 1/day | S1 Table |
+| cyno | `mu` | 0.09 | S1 Table |
+| cyno | `etalpt0`, `etaldelta` | 1.62^2, 0.41^2 | S1 Table |
+| cyno | `addSd_log10_viral_load` | 0.52 log10 copies/mL | S1 Table |
+| cyno | `lc`, `lcinoc` | log(10), log(20) 1/day (fixed) | 'Assumptions on parameter values' |
+| cyno | `T0` | 1e5 cells/mL (fixed) | 'Assumptions on parameter values' |
+| cyno | `lk` | log(4/3) 1/day (fixed) | back-solved from S1 Data (text: 4/day); see below |
+| cyno | `vinoc0` | 10^6.27152 copies/mL (fixed) | S1 Data, Data A and E (start of every predicted curve) |
+| human | `lR0` | log(5.60) | Table 1 |
+| human | `lpmut0` | log(1.32e6) copies/day | Table 1 'pmuT0' (per lesion; see below) |
+| human | `ldelta` | log(0.64) 1/day | Table 1 |
+| human | `etalR0`, `etalpmut0`, `etaldelta` | 0.22^2, 0.57^2, 0.30^2 | Table 1 |
+| human | `addSd_log10_viral_load` | 1.30 log10 copies/mL | Table 1 |
+| human | `lk`, `lc`, `mu` | log(4), log(10) 1/day, 1e-3 (fixed) | 'Assumptions on parameter values'; 'Model building and parameter estimation' |
+| human | `T0` | 2e5 cells (fixed) | S7 Fig caption (Methods text: 2.3e5) |
+| human | `I10` | 1 cell (fixed) | back-solved from S1 Data, Data C |
+| human | `vlesion` | 0.5 mL (fixed) | 'Model building and parameter estimation'; S7 Fig |
+| both | viral ODEs | n/a | Equations 1 (inoculum compartment in macaques only) |
+| both | `d/dt(effect)`, `eps` | n/a | Equations 2, 'Predicting tecovirimat concentration-effect relationship' |
+| both | `beta` from `R0` | n/a | R0 = beta p T0 mu / (c delta), Materials and methods |
+
+# Constants pinned by the authors' deposited predictions
+
+The authors deposited their model predictions (S1 Data). Four structural
+constants that the text leaves unstated or states differently were pinned by
+re-fitting the per-subject predicted curves with the published ODEs, keeping
+only the individual random-effect parameters free. A structural guess that is
+wrong leaves a visible residual; the right one reproduces the curves to the
+six significant digits printed.
+
+* **Human infection start.** Every human curve is zero at infection and
+  rises from there, so infection starts from infected cells, not from free
+  virus. One eclipse-phase cell per 2e5 target cells (`I1(0)/T0 = 5e-6`)
+  reproduces all 54 deposited individual curves with a root-mean-square
+  error below 2e-5 log10; starting from a productively infected cell, or
+  from an inoculum, leaves residuals of 0.03-0.05 log10. `T0 = 2e5` is the
+  value of the S7 Fig reference model; the Methods text derives 2.3e5.
+* **Human lesion volume.** In those fits the geometric mean of the
+  individual R0 (5.54) and delta (0.644) match Table 1, while the amplitude
+  that multiplies the infected cells is 2.00 times the tabulated
+  `p mu T0` = 1.32e6. The tabulated value is therefore per lesion (copies
+  per day), and the viral load in copies/mL is the lesion amount divided by
+  the 0.5 mL lesion volume of the Methods.
+* **Macaque eclipse rate.** The deposited untreated-macaque curves are
+  reproduced to below 4e-5 log10 only with an eclipse rate `k = 4/3` per
+  day; with the stated `k = 4` per day no combination of R0, pT0 and delta
+  fits better than 0.02-0.05 log10. With `k = 4/3`, every animal returns
+  R0 = 3.946, the printed 3.94 (R0 carries no IIV in the macaque model),
+  and the free clearance rates return exactly 10 and 20 per day. The
+  macaque model uses `k = 4/3`; the human model, whose curves are reproduced
+  with `k = 4`, keeps 4.
+* **Macaque inoculum.** Every predicted macaque curve starts at 6.27152
+  log10 copies/mL, the inoculum viral load at time 0.
+
+The two chunks below show the packaged models reproducing one deposited
+curve each. The individual parameters are those of the re-fit (human subject
+1; macaque 1002, untreated); the reference values are the deposited
+predictions.
+
+```{r exact-human}
+ind_human <- mod_human |>
+  ini(lR0 = log(5.378632), lpmut0 = log(2840108 * 0.5), ldelta = log(0.6798383)) |>
+  zeroRe()
+ev_h <- et(c(0.5, 1, 5, 8.9, 15, 20, 30), cmt = "central") |> as.data.frame()
+ev_h$WT <- 78.4
+ev_h$dvid <- 1L
+sim_h <- rxSolve(ind_human, ev_h, returnType = "data.frame")
+chk_h <- data.frame(
+  time = c(0.5, 1, 5, 8.9, 15, 20, 30),
+  deposited = c(3.07191, 3.42670, 6.17193, 8.05301, 6.55265, 5.12589, 2.26972),
+  packaged = sim_h$log10_viral_load
+)
+knitr::kable(chk_h, digits = 5, caption = "Human subject 1: deposited (S1 Data, Data C) and packaged log10 lesion viral load.")
+# Same parameters on both sides: the difference is solver error only.
+stopifnot(max(abs(chk_h$deposited - chk_h$packaged)) < 1e-3)
+```
+
+```{r exact-cyno}
+ind_cyno <- mod_cyno |>
+  ini(lR0 = log(3.9456401), lpt0 = log(1506745400), ldelta = log(0.4480375)) |>
+  zeroRe()
+t_c <- c(0.48, 1.01926, 3, 6, 9, 12)
+ev_c <- et(t_c, cmt = "central") |> as.data.frame()
+ev_c$WT <- 3.105
+ev_c$DOSE_TECOVIRIMAT_MGKG <- 10
+ev_c$dvid <- 1L
+sim_c <- rxSolve(ind_cyno, ev_c, returnType = "data.frame")
+sim_c4 <- rxSolve(ind_cyno |> ini(lk = log(4)), ev_c, returnType = "data.frame")
+chk_c <- data.frame(
+  time = t_c,
+  deposited = c(4.73856, 5.04851, 5.63987, 6.48452, 7.23739, 7.62179),
+  packaged = sim_c$log10_viral_load,
+  stated_k4 = sim_c4$log10_viral_load
+)
+knitr::kable(chk_c, digits = 4, caption = "Macaque 1002 (untreated): deposited (S1 Data, Data E), packaged (k = 4/3 per day) and stated-text (k = 4 per day) log10 blood viral load.")
+stopifnot(max(abs(chk_c$deposited - chk_c$packaged)) < 1e-3)
+```
+
+# Macaques: tecovirimat efficacy and viral load (Figure 1C and 1D)
+
+Each arm is 100 virtual animals of 3.105 kg, the reference weight of the PK
+model (individual weights are not reported), dosed once daily for 14 days
+from day 4. The 3, 10 and 20 mg/kg/day levels set both the amount and the
+dose-level covariate; the vehicle arm carries the 10 mg/kg reference value,
+which has no effect without drug.
+
+```{r cyno-sim}
+make_cyno <- function(n, dose_kg, id_offset) {
+  obs <- data.frame(time = seq(0, 28, by = 0.25), evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  dose <- if (dose_kg > 0) {
+    data.frame(time = 4 + 0:13, evid = 1L, amt = dose_kg * 3.105, cmt = "depot", dvid = NA_integer_)
+  }
+  one <- bind_rows(dose, obs) |> arrange(time, desc(evid))
+  bind_rows(lapply(seq_len(n), function(i) mutate(one, id = id_offset + i))) |>
+    mutate(WT = 3.105, DOSE_TECOVIRIMAT_MGKG = if (dose_kg > 0) dose_kg else 10, dose_kg = dose_kg)
+}
+ev_cyno <- bind_rows(
+  make_cyno(100, 0, 0L), make_cyno(100, 3, 100L),
+  make_cyno(100, 10, 200L), make_cyno(100, 20, 300L)
+)
+stopifnot(!anyDuplicated(ev_cyno[, c("id", "time", "evid")]))
+rxode2::rxSetSeed(20231221)
+sim_cyno <- rxSolve(mod_cyno |> zeroRe("sigma"), ev_cyno,
+  keep = "dose_kg", returnType = "data.frame", addlKeepsCov = FALSE
+)
+q_cyno <- sim_cyno |>
+  group_by(dose_kg, time) |>
+  summarise(
+    # Quantiles before the median: summarise() evaluates in order, so a
+    # median assigned to `eps` first would replace the column it reads.
+    eps05 = quantile(eps, 0.05), eps95 = quantile(eps, 0.95), eps = median(eps),
+    lvl = median(log10_viral_load), lvl05 = quantile(log10_viral_load, 0.05),
+    lvl95 = quantile(log10_viral_load, 0.95), .groups = "drop"
+  )
+```
+
+```{r fig1, fig.cap = "Replicates Figure 1C (antiviral effect) and 1D (blood viral load) of Nguyen 2023: median and 90% prediction interval by dose group. The vehicle arm is shown to day 16, as in the paper."}
+q_plot <- q_cyno |>
+  filter(dose_kg > 0 | time <= 16) |>
+  mutate(group = factor(dose_kg, c(0, 3, 10, 20), c("No treatment", "3 mg/kg/day", "10 mg/kg/day", "20 mg/kg/day")))
+ggplot(filter(q_plot, dose_kg > 0, time <= 18), aes(time, 100 * eps, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = 100 * eps05, ymax = 100 * eps95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time since infection (days)", y = "Antiviral effect (%)", colour = NULL, fill = NULL) +
+  theme_bw()
+ggplot(q_plot, aes(time, lvl, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = lvl05, ymax = lvl95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 3, linetype = "dashed") +
+  labs(x = "Time since infection (days)", y = "Blood viral load (log10 copies/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+The authors' median predictions (S1 Data, Data A) are compared below with
+the simulated medians.
+
+```{r fig1-compare}
+pub_eps <- tribble(
+  ~dose_kg, ~time, ~eps_pub,
+  3, 6, 0.407, 10, 6, 0.673, 20, 6, 0.779,
+  3, 10, 0.686, 10, 10, 0.871, 20, 10, 0.921,
+  3, 18, 0.837, 10, 18, 0.941, 20, 18, 0.965
+)
+pub_lvl <- tribble(
+  ~dose_kg, ~time, ~lvl_pub,
+  0, 3, 5.34, 0, 8, 6.22, 0, 12, 6.58,
+  3, 8, 5.57, 3, 12, 5.34, 3, 18, 4.80, 3, 28, 4.06,
+  10, 8, 5.03, 10, 12, 4.49, 10, 18, 3.68, 10, 28, 2.70,
+  20, 8, 4.73, 20, 12, 4.09, 20, 18, 3.18, 20, 28, 2.07
+)
+cmp_eps <- inner_join(pub_eps, q_cyno, by = c("dose_kg", "time")) |> mutate(diff = eps - eps_pub)
+cmp_lvl <- inner_join(pub_lvl, q_cyno, by = c("dose_kg", "time")) |> mutate(diff = lvl - lvl_pub)
+cmp_eps |>
+  select(dose_kg, time, eps_pub, eps, diff) |>
+  rename("Dose (mg/kg/day)" = dose_kg, "Day" = time, "Published median" = eps_pub, "Simulated median" = eps, "Difference" = diff) |>
+  knitr::kable(digits = 3, caption = "Median antiviral effect (fraction).")
+cmp_lvl |>
+  select(dose_kg, time, lvl_pub, lvl, diff) |>
+  rename("Dose (mg/kg/day)" = dose_kg, "Day" = time, "Published median" = lvl_pub, "Simulated median" = lvl, "Difference" = diff) |>
+  knitr::kable(digits = 2, caption = "Median blood viral load (log10 copies/mL).")
+# Centre and envelope checks: a 100-animal median carries Monte Carlo error
+# of about 0.02 on the effect and 0.1-0.2 log10 on the viral load, while a
+# wrong ke0, EC50 or dose scaling moves whole curves by much more.
+stopifnot(
+  nrow(cmp_eps) == 9, nrow(cmp_lvl) == 15,
+  abs(median(cmp_eps$diff)) < 0.03,
+  quantile(abs(cmp_eps$diff), 0.9) < 0.08,
+  abs(median(cmp_lvl$diff)) < 0.15,
+  quantile(abs(cmp_lvl$diff), 0.9) < 0.5
+)
+```
+
+At steady state the paper reports median efficacies of 84%, 94% and 97% at
+3, 10 and 20 mg/kg/day; the simulated day-18 medians are
+`r paste(round(100 * cmp_eps$eps[cmp_eps$time == 18]), collapse = "%, ")`%.
+
+# Humans: tecovirimat PK and antiviral effect (Figure 2)
+
+Three regimens of 14 days in 200 virtual 78.4 kg men each.
+
+```{r human-pk-sim}
+make_human <- function(n, amt, ii_h, id_offset, regimen, start = 0, t_end = 20, dt = 0.25) {
+  ndose <- 14 * 24 / ii_h
+  dose <- data.frame(time = start + (0:(ndose - 1)) * ii_h / 24, evid = 1L, amt = amt, cmt = "depot", dvid = NA_integer_)
+  obs <- data.frame(time = seq(0, t_end, by = dt), evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  one <- bind_rows(dose, obs) |> arrange(time, desc(evid))
+  bind_rows(lapply(seq_len(n), function(i) mutate(one, id = id_offset + i))) |>
+    mutate(WT = 78.4, regimen = regimen)
+}
+ev_pk <- bind_rows(
+  make_human(200, 400, 12, 0L, "400 mg bid"),
+  make_human(200, 600, 12, 200L, "600 mg bid"),
+  make_human(200, 600, 8, 400L, "600 mg tid")
+)
+rxode2::rxSetSeed(20231222)
+sim_pk <- rxSolve(mod_human |> zeroRe("sigma"), ev_pk,
+  keep = "regimen", returnType = "data.frame", addlKeepsCov = FALSE
+)
+q_pk <- sim_pk |>
+  group_by(regimen, time) |>
+  summarise(
+    cc = median(Cc), cc05 = quantile(Cc, 0.05), cc95 = quantile(Cc, 0.95),
+    eps05 = quantile(eps, 0.05), eps95 = quantile(eps, 0.95), eps = median(eps), .groups = "drop"
+  )
+```
+
+```{r fig2, fig.cap = "Replicates Figure 2A (plasma tecovirimat) and 2B (antiviral effect) of Nguyen 2023: median and 90% prediction interval for a 14-day course."}
+ggplot(q_pk, aes(time, cc, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = cc05, ymax = cc95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time since treatment start (days)", y = "Tecovirimat plasma concentration (ng/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+ggplot(q_pk, aes(time, 100 * eps, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = 100 * eps05, ymax = 100 * eps95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time since treatment start (days)", y = "Antiviral effect (%)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+```{r fig2-compare}
+pub_fig2 <- tribble(
+  ~regimen, ~time, ~cc_pub, ~eps_pub, ~eps05_pub, ~eps95_pub,
+  "400 mg bid", 1, 296, 0.583, 0.285, 0.837,
+  "400 mg bid", 5, 443, 0.903, 0.716, 0.972,
+  "400 mg bid", 14, 455, 0.965, 0.882, 0.990,
+  "600 mg bid", 1, 444, 0.677, 0.374, 0.885,
+  "600 mg bid", 5, 664, 0.933, 0.791, 0.981,
+  "600 mg bid", 14, 682, 0.976, 0.918, 0.993,
+  "600 mg tid", 1, 932, 0.747, 0.456, 0.916,
+  "600 mg tid", 5, 1292, 0.954, 0.849, 0.987,
+  "600 mg tid", 14, 1313, 0.984, 0.944, 0.995
+)
+cmp2 <- inner_join(pub_fig2, q_pk, by = c("regimen", "time")) |>
+  mutate(cc_pct = 100 * (cc - cc_pub) / cc_pub)
+cmp2 |>
+  select(regimen, time, cc_pub, cc, eps_pub, eps, eps05_pub, eps05, eps95_pub, eps95) |>
+  rename(
+    "Regimen" = regimen, "Day" = time, "Cc published (ng/mL)" = cc_pub, "Cc simulated" = cc,
+    "Effect published" = eps_pub, "Effect simulated" = eps, "P5 published" = eps05_pub,
+    "P5 simulated" = eps05, "P95 published" = eps95_pub, "P95 simulated" = eps95
+  ) |>
+  knitr::kable(digits = 3, caption = "Medians and 90% interval of the antiviral effect; published values from S1 Data, Data B.")
+stopifnot(
+  nrow(cmp2) == 9,
+  abs(median(cmp2$cc_pct)) < 8,
+  abs(median(cmp2$eps - cmp2$eps_pub)) < 0.03,
+  quantile(abs(cmp2$eps - cmp2$eps_pub), 0.9) < 0.08,
+  # The 5th percentile is where the ke0 variability shows: without it the
+  # simulated P5 sits 0.1-0.3 above the published one.
+  abs(median(cmp2$eps05 - cmp2$eps05_pub)) < 0.05
+)
+```
+
+The effect intervals match the published ones only with the macaque IIV on
+ke0 (SD 0.74) carried into the human model: without it the day-5 interval
+for 600 mg bid narrows to about 0.89-0.95 against the published 0.79-0.98.
+The simulated plasma intervals are somewhat wider than Figure 2A, while the
+medians agree.
+
+## PKNCA: steady-state plasma exposure
+
+The paper reports no NCA. The day-14 dosing interval is summarised here for
+reference, with PKNCA on the simulated plasma concentrations (residual error
+excluded).
+
+```{r pknca}
+tau <- c("400 mg bid" = 0.5, "600 mg bid" = 0.5, "600 mg tid" = 1 / 3)
+ev_nca <- bind_rows(lapply(names(tau), function(r) {
+  amt <- if (r == "400 mg bid") 400 else 600
+  make_human(20, amt, tau[[r]] * 24, match(r, names(tau)) * 1000L, r, t_end = 14, dt = 1 / 96)
+}))
+rxode2::rxSetSeed(20231223)
+sim_nca <- rxSolve(mod_human |> zeroRe("sigma"), ev_nca,
+  keep = "regimen", returnType = "data.frame", addlKeepsCov = FALSE
+)
+start_ss <- 13
+conc_nca <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen)
+dose_nca <- ev_nca |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen)
+o_conc <- PKNCAconc(conc_nca, Cc ~ time | regimen + id)
+o_dose <- PKNCAdose(dose_nca, amt ~ time | regimen + id)
+intervals <- data.frame(
+  regimen = names(tau), start = start_ss, end = start_ss + unname(tau),
+  cmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = intervals))
+summary(nca)
+```
+
+# Humans: untreated lesion viral dynamics (Figure 3)
+
+```{r fig3, fig.cap = "Typical-value lesion viral load of an untreated patient (packaged model, between-subject variability removed), with the qPCR (2.9) and culture (6.5) thresholds."}
+ev_typ <- et(seq(0, 45, by = 0.1), cmt = "central") |> as.data.frame()
+ev_typ$WT <- 78.4
+ev_typ$dvid <- 1L
+sim_typ <- rxSolve(mod_human |> zeroRe(), ev_typ, returnType = "data.frame")
+ggplot(sim_typ, aes(time, log10_viral_load)) +
+  geom_line() +
+  geom_hline(yintercept = c(2.9, 6.5), linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 9)) +
+  labs(x = "Time since infection (days)", y = "Lesion viral load (log10 copies/mL)") +
+  theme_bw()
+peak_typ <- sim_typ$time[which.max(sim_typ$log10_viral_load)]
+```
+
+The typical patient peaks at
+`r round(max(sim_typ$log10_viral_load), 2)` log10 copies/mL on day
+`r peak_typ`, close to the median peak of 8.0 log10 copies/mL around day 9
+reported in the Results.
+
+# Humans: tecovirimat effect on viral dynamics (Figure 4)
+
+The seven scenarios of Figure 4 -- no treatment, and the three regimens for
+14 days started either at infection (post-exposure prophylaxis, PEP) or at
+symptom onset -- are simulated in 150 virtual patients each. The incubation
+period of each patient in the symptom-onset scenarios is drawn from the 54
+incubation periods of the analysed cohort (S1 Data, Data C). Metrics follow
+the Methods: peak viral load, time from infection to undetectable virus by
+qPCR (log10 viral load below 2.9 after the peak) and by culture (below 6.5
+after the peak), and the duration with a viral load above 6.5.
+
+**The published Figure 4 is not reproduced by the printed Equations 2.** In
+the packaged model, as printed, tecovirimat inhibits the production of both
+infectious and non-infectious virions, so once the effect exceeds
+1 - 1/R0 = 82% (about day 3 of treatment, Figure 2B) infection stops
+spreading. Started at infection, treatment then aborts the infection
+within days -- as the paper's own R0 argument predicts -- whereas the
+published PEP scenarios still peak at 6.5-6.8 log10 copies/mL on day 8.6.
+The published values are reproduced instead when the drug inhibits only the
+non-infectious virion production, leaving the infection chain untouched
+(with mu = 1e-3 this is the same as scaling the untreated viral load by
+1 - eps). Both versions are simulated below; the variant is built from the
+packaged model with one `model()` line.
+
+```{r fig4-sim}
+incub_cohort <- c(
+  7, 9, 11, 1, 8, 4, 4, 10, 6, 6, 5, 7, 3, 12, 7, 8, 2, 3, 9, 6, 10, 5, 6, 8, 7, 8, 0,
+  4, 4, 5, 6, 3, 11, 6, 2, 10, 6, 10, 6, 14, 6, 6, 13, 0, 3, 10, 6, 6, 7, 8, 4, 2, 3, 11
+)
+n4 <- 150
+dt4 <- 0.2
+set.seed(4)
+incub_draw <- sample(incub_cohort, n4, replace = TRUE)
+make_fig4 <- function(amt, ii_h, start, id_offset, scenario) {
+  obs <- data.frame(time = seq(0, 60, by = dt4), evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  bind_rows(lapply(seq_len(n4), function(i) {
+    dose <- if (amt > 0) {
+      s0 <- if (start == "onset") incub_draw[i] else 0
+      data.frame(time = s0 + (0:(14 * 24 / ii_h - 1)) * ii_h / 24, evid = 1L, amt = amt, cmt = "depot", dvid = NA_integer_)
+    }
+    bind_rows(dose, obs) |> arrange(time, desc(evid)) |> mutate(id = id_offset + i)
+  })) |> mutate(WT = 78.4, scenario = scenario)
+}
+ev4 <- bind_rows(
+  make_fig4(0, 12, "none", 0L, "No treatment"),
+  make_fig4(400, 12, "infection", 1000L, "PEP 400 mg bid"),
+  make_fig4(600, 12, "infection", 2000L, "PEP 600 mg bid"),
+  make_fig4(600, 8, "infection", 3000L, "PEP 600 mg tid"),
+  make_fig4(400, 12, "onset", 4000L, "Onset 400 mg bid"),
+  make_fig4(600, 12, "onset", 5000L, "Onset 600 mg bid"),
+  make_fig4(600, 8, "onset", 6000L, "Onset 600 mg tid")
+)
+viral_metrics <- function(sim) {
+  m <- sim |>
+    group_by(scenario, id) |>
+    summarise(
+      peak = max(log10_viral_load),
+      tpeak = time[which.max(log10_viral_load)],
+      t_pcr = {
+        after <- time >= tpeak & log10_viral_load < 2.9
+        if (any(after)) min(time[after]) else Inf
+      },
+      t_culture = {
+        after <- time >= tpeak & log10_viral_load < 6.5
+        if (any(after)) min(time[after]) else Inf
+      },
+      dur_culture = dt4 * sum(log10_viral_load > 6.5),
+      .groups = "drop"
+    )
+  # A patient still above the threshold at day 60 is right-censored (Inf);
+  # medians are unaffected while fewer than half are censored.
+  stopifnot(
+    !anyNA(m$peak),
+    mean(is.infinite(m$t_pcr)) < 0.05,
+    !any(is.infinite(m$t_culture))
+  )
+  m
+}
+median_metrics <- function(m) {
+  m |>
+    group_by(scenario) |>
+    summarise(across(c(peak, tpeak, t_pcr, t_culture, dur_culture), median), .groups = "drop")
+}
+
+# Packaged model: printed Equations 2.
+rxode2::rxSetSeed(20231224)
+sim4 <- rxSolve(mod_human |> zeroRe("sigma"), ev4,
+  keep = "scenario", returnType = "data.frame", addlKeepsCov = FALSE
+)
+metrics <- viral_metrics(sim4)
+med4 <- median_metrics(metrics)
+
+# Variant matching the published projections: infectious virion production
+# is not inhibited.
+mod_human_fig4 <- mod_human |> model(d/dt(virus) <- mu * p * infected - c * virus)
+rxode2::rxSetSeed(20231224)
+sim4_alt <- rxSolve(mod_human_fig4 |> zeroRe("sigma"), ev4,
+  keep = "scenario", returnType = "data.frame", addlKeepsCov = FALSE
+)
+metrics_alt <- viral_metrics(sim4_alt)
+med4_alt <- median_metrics(metrics_alt)
+```
+
+```{r fig4-plot, fig.cap = "Figure 4 of Nguyen 2023 replicated with the variant that matches the published projections (no inhibition of infectious virion production): median and 90% interval of the viral metrics by scenario."}
+metrics_alt |>
+  pivot_longer(c(peak, t_pcr, t_culture, dur_culture), names_to = "metric") |>
+  group_by(scenario, metric) |>
+  summarise(med = median(value), lo = quantile(value, 0.05), hi = min(quantile(value, 0.95), 60), .groups = "drop") |>
+  mutate(
+    scenario = factor(scenario, unique(ev4$scenario)),
+    metric = factor(metric, c("peak", "t_pcr", "t_culture", "dur_culture"), c(
+      "Peak VL (log10 copies/mL)", "Time to VL < 2.9 (days)", "Time to VL < 6.5 (days)", "Duration VL > 6.5 (days)"
+    ))
+  ) |>
+  ggplot(aes(scenario, med)) +
+  geom_pointrange(aes(ymin = lo, ymax = hi)) +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(x = NULL, y = NULL) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r fig4-compare}
+pub4 <- tribble(
+  ~scenario, ~peak_pub, ~t_pcr_pub, ~t_culture_pub, ~dur_pub,
+  "No treatment", 8.03, 29.0, 15.6, 9.9,
+  "PEP 400 mg bid", 6.78, 23.4, 10.3, 2.8,
+  "PEP 600 mg bid", 6.61, 22.7, 9.8, 1.6,
+  "PEP 600 mg tid", 6.45, 22.1, 9.3, 0.0,
+  "Onset 400 mg bid", 7.37, 23.5, 11.7, 5.6,
+  "Onset 600 mg bid", 7.25, 22.85, 11.3, 5.0,
+  "Onset 600 mg tid", 7.28, 22.2, 10.8, 4.7
+)
+show4 <- function(med, caption) {
+  inner_join(pub4, med, by = "scenario") |>
+    select(scenario, peak_pub, peak, t_pcr_pub, t_pcr, t_culture_pub, t_culture, dur_pub, dur_culture) |>
+    rename(
+      "Scenario" = scenario, "Peak published" = peak_pub, "Peak simulated" = peak,
+      "qPCR clearance published (day)" = t_pcr_pub, "qPCR clearance simulated" = t_pcr,
+      "Culture clearance published (day)" = t_culture_pub, "Culture clearance simulated" = t_culture,
+      "Culture duration published (day)" = dur_pub, "Culture duration simulated" = dur_culture
+    ) |>
+    knitr::kable(digits = 2, caption = caption)
+}
+show4(med4_alt, "Median viral metrics, variant without inhibition of infectious virion production; published values from S1 Data, Data D.")
+show4(med4, "Median viral metrics, packaged model (printed Equations 2).")
+
+cmp4 <- inner_join(pub4, med4_alt, by = "scenario")
+cmp4_pkg <- inner_join(pub4, med4, by = "scenario")
+# Medians of 150 patients per scenario: Monte Carlo error is about 0.05
+# log10 on the peak, 1 day on qPCR clearance and 0.5 day on the culture
+# metrics.
+stopifnot(
+  nrow(cmp4) == 7, nrow(cmp4_pkg) == 7,
+  abs(median(cmp4$peak - cmp4$peak_pub)) < 0.2,
+  quantile(abs(cmp4$peak - cmp4$peak_pub), 0.9) < 0.4,
+  abs(median(cmp4$t_pcr - cmp4$t_pcr_pub)) < 2,
+  quantile(abs(cmp4$t_pcr - cmp4$t_pcr_pub), 0.9) < 3,
+  abs(median(cmp4$t_culture - cmp4$t_culture_pub)) < 1,
+  abs(median(cmp4$dur_culture - cmp4$dur_pub)) < 1,
+  # No treatment is identical in both versions.
+  abs(cmp4_pkg$peak[cmp4_pkg$scenario == "No treatment"] - 8.03) < 0.2,
+  # Under the printed equations PEP prevents the viral rise: the median
+  # peaks are several log10 below the published ones.
+  all(cmp4_pkg$peak[grepl("^PEP", cmp4_pkg$scenario)] < cmp4_pkg$peak_pub[grepl("^PEP", cmp4_pkg$scenario)] - 2)
+)
+```
+
+With the variant, the paper's headline results are reproduced: starting at
+symptom onset shortens the time to undetectable virus by about 6 days, and
+post-exposure prophylaxis lowers the median peak by 1.2-1.5 log10. Under the
+printed Equations 2 the same regimens act far more strongly, most of all as
+post-exposure prophylaxis.
+
+# Assumptions and deviations
+
+* **Macaque eclipse rate `k = 4/3` per day.** The Methods state `k = 4` per
+  day (a 6-hour eclipse phase), but the deposited macaque predictions are
+  reproduced exactly only with `k = 4/3` per day, and the S1 Table estimates
+  were obtained with the model that produced those predictions; see
+  'Constants pinned by the authors' deposited predictions'. The human model
+  keeps the stated `k = 4`, which its deposited predictions confirm.
+* **Macaque inoculum viral load.** Not stated in the text (the inoculum was
+  5 x 10^7 pfu); set to 10^6.27152 copies/mL, the starting value of every
+  deposited macaque prediction. The observed blood viral load is the sum of
+  the inoculum and the de novo virions, as the deposited curves require.
+* **Infectious fraction `mu` in macaques.** In the printed equations `mu`
+  only splits the produced virions into infectious and non-infectious pools:
+  the infection terms depend on `beta * mu`, which the R0 definition fixes,
+  so changing `mu` with R0 held constant leaves the viral load unchanged.
+  `mu = 0.09` is kept as published.
+* **Human infection start and lesion volume.** One eclipse-phase cell among
+  `T0 = 2e5` target cells at infection, and the viral load as the lesion
+  amount divided by 0.5 mL; both are required by the deposited predictions.
+  The Methods derive `T0 = 2.3e5` cells, but only the ratio `I1(0)/T0`
+  enters the model, and the S7 Fig reference model uses 2e5. Table 1 labels
+  `p mu T0` in copies/mL/day; the packaged value 1.32e6 is per lesion
+  (copies/day), and dividing by 0.5 mL gives the 2.64e6 copies/mL/day that
+  the deposited curves show.
+* **Drug effect in the human projections.** The packaged human model
+  follows the printed Equations 2, in which tecovirimat inhibits the
+  production of infectious and non-infectious virions alike; the macaque
+  fit, whose treated arms reproduce Figure 1, uses the same form. The
+  published human projections (Figure 4; S1 Data, Data D) are reproduced
+  only when the infectious virion production is left uninhibited, which the vignette shows
+  as a one-line `model()` override. The model file keeps the printed form
+  because it is the stated mechanism and no estimate depends on it; users
+  reproducing the paper's projections should use the override.
+* **ke0 variability in humans.** Table 1 lists only the typical ke0 and
+  EC50. The macaque IIV on ke0 (S1 Table, SD 0.74) is included in the human
+  model because the deposited Figure 2B intervals require it.
+* **Human PK.** Male values of the Leeds 2013 model (Vc/F 217.44 L); the
+  Leeds sex effect on Vc/F is omitted because every projection used a man,
+  and S2 Table prints only the male value. All simulations use 78.4 kg.
+* **PK IIV.** S2 Table 'IIV (%)' is read as the SD of the log-normal random
+  effect, as in the Leeds 2013 files. The simulated human plasma intervals
+  are somewhat wider than Figure 2A; the medians agree.
+* **Macaque weight.** Individual weights are not reported; simulations use
+  the 3.105 kg reference weight of the PK model.
+* **Residual error.** Simulations for the figures exclude residual error,
+  as the paper's prediction intervals do; the residual SDs are in the model
+  for simulating observations.
+* **Figure 4 metrics.** Times are days from infection; clearance is the
+  first time after the peak below the threshold. A subject that never
+  exceeds 6.5 log10 copies/mL has a culture-positive duration of zero. The
+  simulation runs to day 60; the few patients still above 2.9 log10
+  copies/mL then are right-censored, which leaves the medians unchanged.
+* **No errata** were found for the article (Europe PMC, checked
+  2026-12-09).

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Barreto 2023 meropenem ([doi:10.1097/CCE.0000000000001011](https://doi.org/10.1097/CCE.0000000000001011)) -- critically ill adults without stage II or higher acute kidney injury.
+- Add Nguyen 2023 tecovirimat mpox viral dynamics ([doi:10.1371/journal.pbio.3002249](https://doi.org/10.1371/journal.pbio.3002249)) -- two models: mpox-infected cynomolgus macaques, and untreated adults with mpox skin lesions (human projection).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
