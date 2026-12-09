@@ -9978,6 +9978,10 @@ navbar:
         href: articles/Xiao_2016_ceftolozane_tazobactam.html
       - text: "Tazobactam qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Tb31f (Challenger 2023)"
+        href: articles/Challenger_2023_tb31f.html
+      - text: "Tb31f oocyst (Challenger 2023)"
+        href: articles/Challenger_2023_tb31f.html
       - text: "Tbaj587 (Leding 2026)"
         href: articles/Leding_2026_tbaj587.html
       - text: "Tbm mortality (Panjasawatwong 2020)"
@@ -11966,6 +11970,7 @@ articles:
   - articles/Chakraborty_2012_canakinumab
   - articles/Chakravartula_2024_fentanyl_pediatric_respiratory_depression
   - articles/Chala_2023_efavirenz
+  - articles/Challenger_2023_tb31f
   - articles/Chamzas_2024_tacrolimus
   - articles/Chan_2008_maraviroc
   - articles/Chan_2017_ipf_fvc

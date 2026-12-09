@@ -30622,6 +30622,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `He_2022_schizandrolB_cyp3a.R` (reversible inhibition of CYP3A4 ki 2.18 uM and CYP3A5 ki 2.03 uM, plus time-dependent inactivation of CYP3A4 kinact 0.37 /min, KI 0.69 uM and CYP3A5 kinact 0.009 /min, KI 0.5 uM).
 - **Notes:** Specific scope; schizandrol-B-specific. Same `CP_<drug>_<units>` family and non-plasma-matrix reuse pattern as [[CP_SZA_UM]], with which it is the sibling column from the same paper (schizandrol B is the more potent of the two schizandrol lignans). The token is the INN-less lignan common name (SZB). Distinct from the concomitant-medication indicator [[CONMED_WUZHI]], which is a 0/1 whole-capsule flag rather than a numeric single-constituent incubation concentration.
 
+### CP_TB31F_MGL (**canonical for the TB31F serum concentration in a standard membrane feeding assay, as the driver of a transmission-reducing-activity model**)
+- **Description:** Concentration of the transmission-blocking anti-Pfs48/45 monoclonal antibody TB31F in a participant's serum sample, supplied as a covariate column rather than computed from a coupled PK model. Used where the serum is fed to mosquitoes together with *Plasmodium falciparum* gametocytes in a standard membrane feeding assay (SMFA) and the outcome is the oocyst count per dissected mosquito.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the sigmoid inhibition `TRA = CP_TB31F_MGL^hill / (CP_TB31F_MGL^hill + ic50^hill)` that scales the mean oocyst count, `lambda = rbase * (1 - TRA)`. Set to 0 for pre-dose (drug-free) serum. Reference values observed: concentrations up to about 15 mg/L in the first-in-human trial (Challenger 2023 Figure 3A); the fitted IC50 is 2.18 mg/L and 80% TRA is reached at 3.43 mg/L.
+- **Source aliases:**
+  - `CONC` (Challenger 2023 final pharmacodynamic NONMEM control stream, Supplementary Material; values in mg/L).
+- **Example models:** `Challenger_2023_tb31f_oocyst.R` (negative-binomial oocyst count with an inter-assay random effect on the baseline mean; IC50 and Hill coefficient both estimated, 2.18 mg/L and 3.05).
+- **Notes:** Specific scope; TB31F-specific. Same `CP_<drug>_<units>` family as `CP_MGL`, whose entry asks for a drug-specific name for each new drug. The matrix is the participant's serum as fed in the assay, not a plasma sample taken for PK; the companion PK model `Challenger_2023_tb31f.R` computes the corresponding serum concentration as `Cc`, so a coupled simulation can pass `Cc` into this column.
+
 ### HEPARIN_RT (**canonical for heparin-chromatography retention time of the administered antibody**)
 - **Description:** Retention time (minutes) at which the administered monoclonal antibody elutes from a heparin affinity column under a defined salt gradient, measured at the centre of the elution peak. A high-throughput surrogate for charge-mediated nonspecific binding, and the strongest in-vitro predictor of fast mAb clearance in the Liu 2023 developability panel. Enters the model as the driver of a sigmoidal relationship for the antibody-specific pinocytosis-uptake coefficient F1 of the Shah & Betts platform PBPK model.
 - **Units:** min
