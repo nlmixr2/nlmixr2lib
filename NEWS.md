@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zekan 2023 ethanol ([doi:10.3390/toxics11090793](https://doi.org/10.3390/toxics11090793)) -- healthy adult men after a 0.3 g/kg oral dose.
+- Add Hodges 2023 green tea catechins EGCG, EGC, ECG and EC ([doi:10.3390/nu15184021](https://doi.org/10.3390/nu15184021)) -- healthy adults after a single oral green tea extract confection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
