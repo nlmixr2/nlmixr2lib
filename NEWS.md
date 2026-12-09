@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kang 2024 pyronaridine and artesunate / dihydroartemisinin interspecies PK ([doi:10.3390/ijms25136998](https://doi.org/10.3390/ijms25136998)) -- healthy male golden hamsters, Sprague-Dawley rats and beagle dogs, with allometric projections to a 70 kg human.
+- Add Zhao 2024 relatlimab (full and final) and nivolumab for the nivolumab/relatlimab fixed-dose combination ([doi:10.1158/1078-0432.CCR-23-2396](https://doi.org/10.1158/1078-0432.CCR-23-2396)) -- adults with advanced melanoma and other solid tumors, plus pediatric patients for nivolumab.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
