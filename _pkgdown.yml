@@ -4068,6 +4068,10 @@ navbar:
         href: articles/Watson_2019_fexinidazole.html
       - text: "Fexofenadine (Gaspar 2025)"
         href: articles/Gaspar_2025_fexofenadine.html
+      - text: "Fexofenadine oatp1b1 (Jang 2023)"
+        href: articles/Jang_2023_fexofenadine.html
+      - text: "Fexofenadine oatp2b1 (Jang 2023)"
+        href: articles/Jang_2023_fexofenadine.html
       - text: "Fexuprazan pbpk (Jeong 2021)"
         href: articles/Jeong_2021_fexuprazan.html
       - text: "Fibrinogen (Bellon 2020)"
@@ -12977,6 +12981,7 @@ articles:
   - articles/Jamsen_2011_dihydroartemisinin
   - articles/Jang_2019_cefprozil
   - articles/Jang_2021_oxcarbazepine
+  - articles/Jang_2023_fexofenadine
   - articles/Jang_2023_zaltoprofen
   - articles/Jang_2025_lacosamide
   - articles/Jansen_2023_itraconazole

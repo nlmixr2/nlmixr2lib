@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ollier 2023 anti-TDP-43 antibody ACI-5891 charge variants (.1, .5, .9) ([doi:10.1080/19420862.2023.2232087](https://doi.org/10.1080/19420862.2023.2232087)) -- preclinical two-compartment PK in cynomolgus monkeys and hFcRn Tg32 transgenic mice.
+- Add Jang 2023 fexofenadine by SLCO1B1 c.521T>C and SLCO2B1 c.1457C>T genotype ([doi:10.1016/j.jpha.2023.04.001](https://doi.org/10.1016/j.jpha.2023.04.001)) -- healthy Caucasian adults (OATP1B1 model) and healthy Japanese men (OATP2B1 model).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

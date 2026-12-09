@@ -21183,6 +21183,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (multiplies the OATP1B1-mediated hepatic uptake clearance PSact,inf,h of BOTH SN-38 and SN-38G by 0.634; Supplementary Table 2A), `Stillemans_2022_atorvastatin.R` (atorvastatin CL/F = theta_CL * (1 + theta), theta = -0.402 for 521T/C; Table 3).
   - `Scholl_2018_egcg.R` (EGCG CL/F `* (1 - 0.152 * (HET + 2 * HOM))`, i.e. -15 percent T/C, -30 percent C/C; Scholl 2018 Table 3 and S6 File, source column `OATP41T` = C-allele count).
   - `Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R`, `Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R` (CPI hepatic active uptake `* (1 - GEN * COVGEN)` with GEN = 0.5 * HET + HOM, i.e. the 521TC effect is half the 521CC effect; COVGEN = 1/(1 + FRAX) = 0.788 / 0.673; Takita 2021 Eqs. 8-9, Table 2).
+  - `Jang_2023_fexofenadine_oatp1b1.R` (fexofenadine CL/F `* (1 - 0.25 * HET)` for 521T/C, multiplied by `(1 - 0.54 * HOM)` for 521C/C; Jang 2023 Formula 3, Supplementary Table S6).
   - `Beck_2022_elagolix.R` (OATP1B1 'intermediate transporter' = heterozygous 521T>C; raises elagolix relative bioavailability F1 by the fraction 0.421, i.e. F1 = 1.42 vs the extensive-transporter reference; Beck 2022 Table 3 footnote d). Paired there with `SNP_SLCO1B1_RS4149056_MISSING` for the non-genotyped stratum.
 - **Notes:** Paired with `SNP_SLCO1B1_RS4149056_HOM`. c.521T>C is the classical **reduced-function** OATP1B1 variant (the defining SNP of the \*5 allele and, in cis with c.388A>G, of the \*15 / \*17 haplotypes). **Relationship to `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM`:** those canonicals encode the phased \*15 HAPLOTYPE (388G and 521C together); this column encodes the single c.521T>C SNP on its own. Use the haplotype canonicals when the source phases the two loci into \*15, and this pair plus `SNP_SLCO1B1_RS2306283_*` when the source models the two SNPs as separate covariates -- as Toshimoto 2017 does, combining their activities multiplicatively on the same transporter. The two encodings must not be mixed in one model. Toshimoto 2017 draws the joint genotype from the linkage-disequilibrium frequency table of its Supplementary Table 2B (Pasanen 2008) rather than treating the two loci as independent. Activity ratio 63.4 percent, from the authors' unpublished in-house data (Supplementary Table 2A footnote b) -- not from a citable source, so a future extraction should prefer its own published ratio.
 
@@ -21199,6 +21200,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
   - `Scholl_2018_egcg.R` -- see `SNP_SLCO1B1_RS4149056_HET`.
   - `Beck_2022_elagolix.R` (OATP1B1 'poor transporter' = homozygous-variant 521T>C; raises elagolix relative bioavailability F1 by the fraction 0.963, i.e. F1 = 1.96; Beck 2022 Table 3 footnote d).
   - `Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R`, `Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R` -- see `SNP_SLCO1B1_RS4149056_HET`.
+  - `Jang_2023_fexofenadine_oatp1b1.R` -- see `SNP_SLCO1B1_RS4149056_HET`.
   - `Yoshikado_2025_grazoprevir_pbpk.R` (multiplies the OATP1B1 Michaelis-Menten hepatic uptake term of grazoprevir by RA_mt = 0.344, from Tomita 2013; Table S1A; heterozygotes not modelled).
 - **Notes:** Companion to `SNP_SLCO1B1_RS4149056_HET`; see that entry's Notes for the \*15-haplotype relationship, the linkage-disequilibrium sampling and the unpublished-ratio caveat. Activity ratio 26.8 percent of wild type.
 
@@ -21289,6 +21291,17 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
   - `SLCO1B3` -- Kim 2019 Table 2 row `SLCO1B3 on V MPAG` ("SLCO1B3 rs4149117 T carrier").
 - **Example models:** `Kim_2019_tacrolimus.R` (multiplicative effect on the apparent volume of mycophenolic acid 7-O-glucuronide: `vc_mpag = 1.76 * 1.2^SNP_SLCO1B3_RS4149117_T_CARRIER`; Kim 2019 Table 2).
 - **Notes:** Dominant (carrier) encoding of the T allele, which in East-Asian cohorts is the minor allele at this position (Kim 2019: 15 of 32 Korean patients were T carriers). The allele is named in the column because the paper's comparison is "T carrier vs GG", and the direction of the "variant" differs between sources that write the SNP as 334T>G and as 334G>T. In the Yin 2021 cohort rs4149117 was in complete linkage disequilibrium with rs7311358 (see `SNP_SLCO1B3_RS7311358_G_CARRIER`); the two columns are kept separate because each records the SNP its source paper genotyped.
+
+### SNP_SLCO2B1_RS2306168_T_CARRIER (**canonical for SLCO2B1 c.1457C>T (rs2306168, S486F) T-allele carrier indicator**)
+- **Description:** Binary indicator for carriage of the T allele at *SLCO2B1* (OATP2B1 intestinal and hepatic uptake transporter) c.1457C>T (rs2306168, p.Ser486Phe): 1 = subject carries at least one T allele (CT or TT); 0 = CC. Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (CC genotype, T-allele non-carrier).
+- **Source aliases:**
+  - `SLCO2B1 1457CT/TT`, `CT/TT = 1` -- Jang 2023 Formulas 2 and 4, Supplementary Table S7.
+- **Example models:** `Jang_2023_fexofenadine_oatp2b1.R` (fexofenadine V/F `* exp(0.66 * SNP_SLCO2B1_RS2306168_T_CARRIER)` and CL/F `* (1 + 0.68 * SNP_SLCO2B1_RS2306168_T_CARRIER)`; Jang 2023 Formulas 2 and 4, Supplementary Table S7).
+- **Notes:** Dominant (carrier) encoding: the source pools CT and TT. Some Japanese sources call c.1457C>T *SLCO2B1\*3*, while others use \*3 for c.935G>A, so record the nucleotide change or rsID rather than the star allele. Jang 2023 does not print the rsID; rs2306168 is the dbSNP identifier of c.1457C>T.
 
 ### SNP_UGT2B7_RS7439366_T_CARRIER (**canonical for UGT2B7 802C>T (rs7439366, H268Y) T-allele carrier indicator**)
 - **Description:** Binary indicator for carriage of the T allele at *UGT2B7* c.802C>T (rs7439366, His268Tyr, the UGT2B7*2 allele): 1 = subject carries at least one T allele (CT or TT); 0 = CC. Time-fixed per subject (germline genotype).
