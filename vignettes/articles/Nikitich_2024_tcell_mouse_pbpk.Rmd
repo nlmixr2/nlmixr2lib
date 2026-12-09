@@ -1,0 +1,541 @@
+---
+title: "T cell recirculation PBPK, mouse (Nikitich 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{T cell recirculation PBPK, mouse (Nikitich 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Nikitich_2024_tcell_mouse_pbpk")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3389/fimmu.2024.1357706>
+* Supplement (thymic output, Table S1 steady-state data, Eq. S4): <https://www.frontiersin.org/articles/10.3389/fimmu.2024.1357706/full#supplementary-material>
+
+`r ui$description`
+
+The model has two independent T cell populations. Endogenous T cells
+(`t_*` states) sit at a homeostatic steady state; exogenously administered
+T cells (`tex_*` states) enter as an intravenous bolus into `tex_blood` and do
+not interact with the endogenous population. Every state is a cell count; the
+`C*` outputs divide by the organ volume to give cells/mL, which is the scale of
+every concentration the paper reports. The exogenous organ outputs
+(`Cex_spleen`, `Cex_liver`, `Cex_lnode`, `Cex_regln`) include the organ's
+intra-tissue delay compartment.
+
+# Population
+
+Nikitich 2024 calibrated the model against aggregate (mean) literature data in
+mice, not individual animals: three calibration studies with 30 measurements
+(25 mean exogenous T cell concentrations over time in blood, lungs, spleen,
+regional lymph node and liver after an intravenous dose of autologous
+51Cr-labeled splenic T cells, Khot et al. 2019; and five endogenous
+steady-state concentrations, Supplementary Table S1), plus three external
+validation studies (24 timepoints) with 89Zr-labeled T or CAR-T cells at
+1.0-20 x 10^6 cells per mouse. Tissue data reported as percent injected dose
+per gram were converted to cells/mL with Supplementary Eq. S4. Parameters were
+estimated with a nonlinear fixed-effects approach (Monolix 2020R1) in two
+stages: endogenous parameters first, then exogenous-cell parameters with the
+endogenous ones fixed.
+
+```{r population}
+str(mod()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(t_blood)` ... `d/dt(tex_del_regln)` | n/a | Equations 1-16 (Methods, 'Mathematical model') |
+| `lmu12` (mu12) | log(2.66) 1/h | Table 1 (RSE 1.32) |
+| `lmu13` (mu13) | log(0.92) 1/h | Table 1 (RSE 1.42) |
+| `lmu14` (mu14) | log(1.05) 1/h | Table 1 (RSE 1.30) |
+| `lmu15` (mu15) | log(2.4) 1/h | Table 1 (RSE 1.42) |
+| `lmu16` (mu16) | log(0.048) 1/h | Table 1 (RSE 1.42) |
+| `lmu25` (mu25) | log(0.51) 1/h | Table 1 (RSE 1.70) |
+| `lmu45` (mu45) | log(0.54) 1/h | Table 1 (RSE 1.71) |
+| `lkapo` (kapo) | log(0.004) 1/h | Table 1 (RSE 1.00) |
+| `lvmax_pro` (Vmaxpro) | log(12281) cells/h | Table 1 (RSE 1.77); unit inferred from Eq. 8 |
+| `lmu21`, `lmu31`, `lmu41` | log(2.31), log(0.17), log(0.63) 1/h, fixed | Table 1, from organ half-lives (ref 20) |
+| `lmu51` (mu51) | log(0.20) 1/h, fixed | Table 1, thoracic-duct flow |
+| `lmu65` (mu65) | log(0.077) 1/h, fixed | Table 1, lymph-node half-life |
+| `lvinf_thymus` (Vinf_thymus) | log(3130) cells/h, fixed | Table 1; Supplement 'Calculation of T cell influx from the thymus' |
+| `lec50_pro` (EC50pro) | log(10^6) cells, fixed | Table 1; Supplement 'Modeling of homeostatic proliferation' |
+| `fccr7`, `fccr7_ex` | 0.75, 0.75, fixed | Table 1 |
+| `lmu12ex` (mu12ex) | log(3.99) 1/h | Table 1 (RSE 2.19) |
+| `lmu13ex` (mu13ex) | log(0.064) 1/h | Table 1 (RSE 10.7) |
+| `lmu16ex` (mu16ex) | log(0.000086) 1/h | Table 1 (RSE 13.7) |
+| `lkdel3` (kdel3 = kdel5 = kdel6) | log(3.55) 1/h | Table 1 (RSE 24.8); Results: one shared value |
+| `lkdel4` (kdel4) | log(72.06) 1/h | Table 1 (RSE 22.2) |
+| `koff3`, `koff4`, `koff5`, `koff6` | = mu31, mu41, mu51, mu65 | Table 1 ('Assumed the same as ...') |
+| `lkdeg` (kdeg) | log(0.84) 1/h, fixed | Table 1 (Khot et al. Table 2) |
+| `lmu15ex` (mu15ex) | log(0.065) 1/h, fixed | **Not printed**; back-solved from Table 2 (see below) |
+| `lv_blood`, `lv_lung`, `lv_spleen`, `lv_liver`, `lv_lnode` | log(2.15), log(0.204), log(0.127), log(1.93), log(0.113) mL | Table 1 (ref 45) |
+| `lv_regln` | log(0.00512) mL, fixed | **Not printed**; back-solved from Table 2 (see below) |
+| Endogenous initial conditions | analytical steady state | Results ('Concentrations of endogenous T cells were at steady-state') |
+
+Table 1 also lists organ masses (lung 0.130 g, spleen 0.106 g, liver 1.013 g).
+They enter only the conversion of the published %ID/g data to cells/mL
+(Supplementary Eq. S4), not the model, so they are not carried in `ini()`.
+
+## Two values the paper does not print
+
+**mu15ex.** Equations 2 and 11 use a rate constant for exogenous T cell
+migration from blood to the generalized lymph nodes, and the Results list it
+among the parameters estimated in the second calibration stage, but Table 1 has
+no row for it (its 30 rows are the 30 parameters the Methods count, without
+mu15ex). **Regional lymph-node volume.** The regional lymph-node outputs
+the paper reports -- the endogenous bar in Figure 2F, Figure 8E and the
+'reg' LN column of Table 2 -- are all about 22-fold higher than the regional
+lymph-node count divided by the only lymph-node volume in Table 1
+(`V_ln` = 0.113 mL), so the authors evidently divided by a smaller, unprinted
+regional lymph-node volume.
+
+The maintainers back-solved both from Table 2, which prints the model's own
+predicted AUC(0-360 h) in six organs at seven `fccr7_ex` values after a
+20 x 10^6 cell dose. The slowly varying spleen, liver, generalized-LN and
+regional-LN columns (28 cells) were fitted jointly, with the regional-LN
+volume entering only as a scale on the regional-LN column: mu15ex = 0.065 1/h
+and regional-LN volume = 0.00512 mL, with every one of the 28 cells
+reproduced within 3.1%. Fitting mu15ex to the generalized-LN column alone gives
+0.062 1/h and to the spleen and liver columns alone 0.080 1/h, so the value is
+pinned to roughly +/-15%. The regional-LN volume has an independent check: the
+endogenous regional-LN steady state it implies is 3.38 x 10^8 cells/mL
+(computed below), against the 3.36 x 10^8 cells/mL lymph-node datum that
+Figure 2F shows for the regional LN. The blood and lung columns of Table 2 were
+not used in the fit and serve as checks (next sections).
+
+# Endogenous steady state
+
+The endogenous states start at the analytical steady state of Eqs. 1, 3, 5, 8,
+12 and 13. Summing those equations shows that, at steady state, apoptosis in
+blood balances thymic influx plus splenic proliferation:
+`kapo * t_blood = Vinf_thymus + Vmaxpro * t_spleen / (EC50pro + t_spleen)`.
+
+```{r endo-ss}
+ev_endo <- rxode2::et(seq(0, 2000, by = 50))
+s_endo <- as.data.frame(rxode2::rxSolve(mod, ev_endo, returnType = "data.frame"))
+
+endo_states <- c("t_blood", "t_lung", "t_liver", "t_spleen", "t_ln", "t_regln")
+drift <- sapply(endo_states, function(s) {
+  max(abs(s_endo[[s]] / s_endo[[s]][1] - 1))
+})
+drift
+
+p0 <- s_endo[1, ]
+prolif <- 12281 * p0$t_spleen / (1e6 + p0$t_spleen)
+mass_balance <- (3130 + prolif) - 0.004 * p0$t_blood
+
+stopifnot(
+  # Steady-state hold: the analytical initial conditions are a fixed point.
+  all(drift < 1e-6),
+  # Mass balance of production vs apoptosis, relative to the influx.
+  abs(mass_balance) / 3130 < 1e-8
+)
+```
+
+Supplementary Table S1 lists the steady-state concentrations the endogenous
+parameters were calibrated against; the Results quote the same five values
+as the model's fit.
+
+```{r endo-table-s1}
+endo_cmp <- tibble::tibble(
+  organ = c("Blood", "Lungs", "Spleen", "Liver", "Generalized LN", "Regional LN"),
+  published = c(1.70e6, 4.22e6, 1.57e8, 4.20e5, 3.36e8, 3.36e8),
+  simulated = c(p0$Cblood, p0$Clung, p0$Cspleen, p0$Cliver, p0$Clnode, p0$Cregln)
+) |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+
+endo_cmp |>
+  mutate(published = signif(published, 3), simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "Organ" = organ,
+    "Published (cells/mL)" = published,
+    "Simulated (cells/mL)" = simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Endogenous T cell steady state vs Supplementary Table S1 (regional LN: Figure 2F).")
+
+stopifnot(all(abs(endo_cmp$pct_diff) < 3))
+```
+
+```{r figure-2f}
+# Replicates Figure 2F of Nikitich 2024: endogenous steady state, model vs data.
+endo_cmp |>
+  select(organ, Model = simulated, Data = published) |>
+  pivot_longer(-organ, names_to = "source", values_to = "conc") |>
+  ggplot(aes(organ, conc / 1e5, fill = source)) +
+  geom_col(position = "dodge") +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "Endogenous T cells (x 10^5 cells/mL)", fill = NULL,
+    caption = "Replicates Figure 2F of Nikitich 2024."
+  )
+```
+
+# Exogenous T cells: calibration profiles (Figure 2A-E)
+
+The paper does not restate the dose of the Khot et al. experiment used for
+calibration; Khot et al. 2019 gave about 2 x 10^7 activated splenic T cells
+per mouse (see the `Khot_2019_tcell_mouse` model in this library, whose fixed
+lung elimination rate constant of 0.84 1/h is also the `kdeg` here). That
+dose, which is also the dose of Figure 8 and Supplementary Figure S7, is used
+below.
+
+```{r exo-helpers}
+grid <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 24, by = 0.25), seq(24, 360, by = 1))))
+exo_outputs <- c("Cex_blood", "Cex_lung", "Cex_spleen", "Cex_liver", "Cex_lnode", "Cex_regln")
+organ_labels <- c(
+  Cex_blood = "Blood", Cex_lung = "Lungs", Cex_spleen = "Spleen",
+  Cex_liver = "Liver", Cex_lnode = "Generalized LN", Cex_regln = "Regional LN"
+)
+
+sim_exo <- function(dose, fccr7_ex = 0.75, times = grid) {
+  ev <- rxode2::et(amt = dose, cmt = "tex_blood", time = 0) |>
+    rxode2::et(times)
+  s <- rxode2::rxSolve(
+    mod, ev,
+    params = c(fccr7_ex = fccr7_ex),
+    returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+  )
+  s[, c("time", exo_outputs, "Cblood")]
+}
+
+long_exo <- function(s) {
+  s |>
+    pivot_longer(all_of(exo_outputs), names_to = "output", values_to = "conc") |>
+    mutate(organ = factor(organ_labels[output], levels = organ_labels))
+}
+```
+
+```{r figure-2}
+fig2 <- sim_exo(20e6)
+# Replicates Figure 2A-E of Nikitich 2024 (model curves; the digitised data
+# points are not reproduced).
+long_exo(fig2) |>
+  ggplot(aes(time, conc / 1e6)) +
+  geom_line() +
+  facet_wrap(~organ, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Exogenous T cells (x 10^6 cells/mL)",
+    caption = "Replicates Figure 2A-E of Nikitich 2024 (20 x 10^6 cell IV dose)."
+  )
+```
+
+```{r figure-2-text}
+peak <- function(s, col) {
+  i <- which.max(s[[col]])
+  c(cmax = s[[col]][i], tmax = s$time[i])
+}
+fig2_cmp <- tibble::tibble(
+  organ = c("Spleen", "Liver", "Regional LN"),
+  cmax_published = c(12.6e6, 3.4e6, 0.5e6),
+  tmax_published = c(9, 8, 45.5),
+  cmax_simulated = c(peak(fig2, "Cex_spleen")[["cmax"]], peak(fig2, "Cex_liver")[["cmax"]], peak(fig2, "Cex_regln")[["cmax"]]),
+  tmax_simulated = c(peak(fig2, "Cex_spleen")[["tmax"]], peak(fig2, "Cex_liver")[["tmax"]], peak(fig2, "Cex_regln")[["tmax"]])
+) |>
+  mutate(cmax_pct_diff = 100 * (cmax_simulated / cmax_published - 1))
+
+fig2_cmp |>
+  mutate(across(starts_with("cmax_"), ~ signif(.x, 3))) |>
+  rename(
+    "Organ" = organ,
+    "Cmax published (cells/mL)" = cmax_published,
+    "Tmax published (h)" = tmax_published,
+    "Cmax simulated (cells/mL)" = cmax_simulated,
+    "Tmax simulated (h)" = tmax_simulated,
+    "Cmax % diff" = cmax_pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Peak exogenous T cell concentrations quoted in the Results for Figure 2.")
+
+stopifnot(
+  all(abs(fig2_cmp$cmax_pct_diff) < 10),
+  abs(fig2_cmp$tmax_simulated[1:2] - fig2_cmp$tmax_published[1:2]) <= 1
+)
+```
+
+The spleen and liver peaks and peak times match. The regional-LN peak value
+matches, but the model's regional-LN curve keeps rising slowly for the whole
+360 h, as it also does in the paper's own Figure 2D and Figure 8E; the "45.5 h"
+the Results give for the regional-LN peak is not where the paper's figure
+peaks either.
+
+# Dose ranging (Figure 7) and the dose-linearity claim
+
+```{r figure-7}
+doses <- c(1, 3, 5, 10, 20, 50, 100) * 1e6
+fig7 <- bind_rows(lapply(doses, function(d) mutate(sim_exo(d), dose = d)))
+
+# Replicates Figure 7 of Nikitich 2024.
+long_exo(fig7) |>
+  ggplot(aes(time, conc / 1e6, colour = factor(dose / 1e6))) +
+  geom_line() +
+  facet_wrap(~organ, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Exogenous T cells (x 10^6 cells/mL)", colour = "Dose (x 10^6)",
+    caption = "Replicates Figure 7 of Nikitich 2024."
+  )
+```
+
+```{r figure-7-cmax}
+fig7_cmax <- fig7 |>
+  group_by(dose) |>
+  summarise(cmax_simulated = max(Cex_blood), .groups = "drop") |>
+  mutate(
+    cmax_published = c(0.46, 1.40, 2.30, 4.65, 9.30, 23.3, 46.5) * 1e6,
+    pct_diff = 100 * (cmax_simulated / cmax_published - 1)
+  )
+fig7_cmax |>
+  mutate(dose = dose / 1e6, across(starts_with("cmax_"), ~ signif(.x, 3)), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "Dose (x 10^6 cells)" = dose,
+    "Blood Cmax simulated (cells/mL)" = cmax_simulated,
+    "Blood Cmax published (cells/mL)" = cmax_published,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Blood Cmax by dose (Results, 'Model simulations').")
+
+# Spleen concentration at 72 h per unit dose (Figure 4B linearity claim).
+spleen72 <- fig7 |>
+  filter(time == 72) |>
+  mutate(per_dose = Cex_spleen / dose)
+
+stopifnot(
+  # Blood Cmax of an IV bolus is dose / V_blood; the paper prints 2.30 for the
+  # 5 x 10^6 dose where 5e6 / 2.15 = 2.33 x 10^6.
+  all(abs(fig7_cmax$pct_diff) < 2),
+  # The exogenous system is linear, so the spleen level at 72 h is
+  # exactly proportional to dose.
+  diff(range(spleen72$per_dose)) / mean(spleen72$per_dose) < 1e-6
+)
+```
+
+The Results report that the model over-predicted the observed spleen peaks in
+the external validation (Figure 4A) at 0.6 x 10^6 and 1.1 x 10^6 cells/mL
+after 1.0 and 1.9 x 10^6 cells, and gave 1.02 x 10^7 cells/mL after
+16.8 x 10^6 cells. Those quoted predictions are on the model's own scale,
+without the empirical labeling factor omega = 2.7 the paper applies to the
+radioactivity data (Eq. 17); omega rescales the data, not the model, so it is
+not part of the packaged model.
+
+```{r figure-4a-text}
+fig4a <- tibble::tibble(
+  dose = c(1.0, 1.9, 16.8) * 1e6,
+  cmax_published = c(0.6e6, 1.1e6, 1.02e7)
+) |>
+  rowwise() |>
+  mutate(cmax_simulated = max(sim_exo(dose)$Cex_spleen)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (cmax_simulated / cmax_published - 1))
+fig4a |>
+  mutate(dose = dose / 1e6, across(starts_with("cmax_"), ~ signif(.x, 3)), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "Dose (x 10^6 cells)" = dose,
+    "Spleen Cmax published (cells/mL)" = cmax_published,
+    "Spleen Cmax simulated (cells/mL)" = cmax_simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Predicted spleen Cmax quoted for the Figure 4A validation doses.")
+
+stopifnot(
+  # The exogenous model is linear, so Cmax / dose must be one constant; the
+  # quoted values give 0.60, 0.58 and 0.61 per cell dosed, so no linear model
+  # can match all three to better than about 5%, and the two-digit 1.1 for
+  # 1.9 x 10^6 cells sits furthest from the other two.
+  all(abs(fig4a$pct_diff) < 12),
+  median(abs(fig4a$pct_diff)) < 8
+)
+```
+
+The model gives about 0.64 x 10^6 cells/mL of spleen per 10^6 cells dosed,
+5-10% above the three quoted predictions, which themselves are not exactly
+proportional to dose.
+
+# CCR7+ fraction of the infused cells (Figure 8, Table 2)
+
+Table 2 prints AUC(0-360 h) in six organs at seven values of `fccr7_ex` after
+20 x 10^6 cells. The paper does not state its AUC method. Its blood and lung
+values are reproduced when the AUC is the linear trapezoid over an hourly
+grid, which is coarse for the first hour, when blood and lung concentrations
+change several-fold (computed on a fine grid, the blood AUC is about 25% lower
+at `fccr7_ex` = 0.1). PKNCA is therefore run on an hourly grid with the linear
+trapezoid (`auc.method = "linear"`; PKNCA's default log-down interpolation
+lowers the blood AUC by a further ~12% on this grid). The four slow
+columns are insensitive to the grid; they are the columns that fixed mu15ex and
+the regional-LN volume, so only blood and lung are independent checks here.
+
+```{r table-2-sim}
+fx_values <- c(0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.9)
+hourly <- seq(0, 360, by = 1)
+sim_t2 <- bind_rows(lapply(seq_along(fx_values), function(i) {
+  sim_exo(20e6, fccr7_ex = fx_values[i], times = hourly) |>
+    mutate(id = i, fccr7_ex = fx_values[i])
+}))
+
+conc_t2 <- sim_t2 |>
+  pivot_longer(all_of(exo_outputs), names_to = "output", values_to = "conc") |>
+  mutate(organ = organ_labels[output]) |>
+  filter(!is.na(conc)) |>
+  select(id, fccr7_ex, organ, time, conc)
+
+dose_t2 <- conc_t2 |>
+  distinct(id, fccr7_ex, organ) |>
+  mutate(time = 0, amt = 20e6)
+
+nca_t2 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_t2, conc ~ time | fccr7_ex + organ + id),
+  PKNCA::PKNCAdose(dose_t2, amt ~ time | fccr7_ex + organ + id),
+  intervals = data.frame(start = 0, end = 360, auclast = TRUE),
+  options = list(auc.method = "linear")
+))
+```
+
+```{r table-2-compare}
+table2 <- tibble::tribble(
+  ~fccr7_ex, ~Spleen, ~Lungs, ~Blood, ~Liver, ~`Generalized LN`, ~`Regional LN`,
+  0.1, 9.906, 0.807, 0.114, 7.827, 117.110, 0.067,
+  0.2, 11.089, 0.809, 0.123, 7.789, 117.614, 0.149,
+  0.3, 12.594, 0.810, 0.135, 7.741, 118.254, 0.254,
+  0.5, 17.281, 0.807, 0.174, 7.591, 120.251, 0.581,
+  0.7, 27.521, 0.788, 0.260, 7.260, 124.609, 1.291,
+  0.8, 39.095, 0.756, 0.359, 6.883, 129.528, 2.089,
+  0.9, 67.376, 0.666, 0.606, 5.945, 141.526, 4.017
+)
+reference_t2 <- table2 |>
+  pivot_longer(-fccr7_ex, names_to = "organ", values_to = "auclast") |>
+  mutate(auclast = auclast * 1e8)
+
+cmp_t2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_t2,
+  reference = reference_t2,
+  by = c("organ", "fccr7_ex"),
+  units = c(auclast = "cells*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_t2,
+  caption = "AUC(0-360 h) after 20 x 10^6 cells vs Table 2 of Nikitich 2024. * differs by >20%."
+)
+
+pct_t2 <- as.numeric(gsub("[^0-9.eE+-]", "", cmp_t2[["% diff"]]))
+indep <- cmp_t2$organ %in% c("Blood", "Lungs")
+stopifnot(
+  nrow(cmp_t2) == 42,
+  median(abs(pct_t2)) < 3,
+  max(abs(pct_t2[!indep])) < 5,
+  max(abs(pct_t2[indep])) < 12
+)
+```
+
+The blood and lung AUCs, which were not used to fix either back-solved value,
+agree within 10%; the remaining differences (lung up to 10% low at
+`fccr7_ex` = 0.1) are of the size expected from the unstated AUC grid.
+
+```{r figure-8}
+fig8 <- bind_rows(lapply(fx_values, function(x) mutate(sim_exo(20e6, fccr7_ex = x), fccr7_ex = x)))
+# Replicates Figure 8 of Nikitich 2024.
+long_exo(fig8) |>
+  ggplot(aes(time, conc / 1e6, colour = factor(fccr7_ex))) +
+  geom_line() +
+  facet_wrap(~organ, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Exogenous T cells (x 10^6 cells/mL)", colour = "fccr7_ex",
+    caption = "Replicates Figure 8 of Nikitich 2024 (20 x 10^6 cells)."
+  )
+```
+
+```{r figure-8-text}
+fig8_txt <- fig8 |>
+  filter(fccr7_ex %in% c(0.1, 0.9)) |>
+  group_by(fccr7_ex) |>
+  summarise(
+    liver_cmax = max(Cex_liver),
+    lung_cmax = max(Cex_lung),
+    lung_360 = Cex_lung[time == 360],
+    .groups = "drop"
+  ) |>
+  mutate(
+    liver_cmax_published = c(4.01e6, 2.63e6),
+    lung_cmax_published = c(31.3e6, 7.67e6),
+    lung_360_published = c(7.5e4, 7.7e4)
+  )
+fig8_long <- fig8_txt |>
+  pivot_longer(-fccr7_ex) |>
+  mutate(
+    source = ifelse(grepl("_published$", name), "published", "simulated"),
+    quantity = sub("_published$", "", name)
+  ) |>
+  select(-name) |>
+  pivot_wider(names_from = source, values_from = value) |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+fig8_long |>
+  mutate(across(c(published, simulated), ~ signif(.x, 3)), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "fccr7_ex" = fccr7_ex,
+    "Quantity" = quantity,
+    "Published (cells/mL)" = published,
+    "Simulated (cells/mL)" = simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Figure 8 values quoted in the Results.")
+
+stopifnot(all(abs(fig8_long$pct_diff) < 15))
+```
+
+The liver peaks agree within 3% and the lung level at 360 h within 8%. The
+lung peak at `fccr7_ex` = 0.1 is about 11% above the quoted value; it occurs
+within 20 minutes of dosing, so the quoted value depends on the output grid.
+The model has the lung level at 360 h rising slightly with `fccr7_ex`, as the
+Results state.
+
+# Assumptions and deviations
+
+- **mu15ex and the regional lymph-node volume are back-solved, not printed.**
+  See "Two values the paper does not print" above. Both are carried as
+  `fixed()` with inline provenance. mu15ex is pinned to about +/-15% by the
+  table; the regional-LN volume is confirmed independently by the endogenous
+  steady state. Users who need either quantity for a new analysis should treat
+  it as a reconstruction.
+- **Table 1 'koff6: assumed the same as mu61'.** No mu61 appears in the
+  equations; the regional-to-generalized LN outflow is mu65 (Eqs. 12-14), and
+  both are 0.077 1/h. `koff6` is set equal to mu65.
+- **Delay-rate and outflow equalities.** `kdel5` and `kdel6` are set equal to
+  `kdel3`, and each `koff` to its organ's outflow rate constant, as Table 1 and
+  the Results state, rather than carried as separate fixed numbers.
+- **Delay compartments count toward the organ.** The exogenous organ outputs
+  include the delay compartment. With the delay excluded, the spleen and liver
+  peaks would be an order of magnitude below the values the Results quote.
+- **Endogenous initial conditions.** The endogenous states start at the
+  analytical steady state (Results: endogenous T cells "were at steady-state").
+  They are unaffected by an exogenous dose, as the paper assumes.
+- **Units of Vmaxpro.** Table 1 prints Vmaxpro = 12281 with no unit; Eq. 8
+  makes it cells/h.
+- **No residual error and no IIV.** The paper estimated a log-normal residual
+  error in Monolix but prints no magnitude, and there is no between-animal
+  variability; the model is typical-value only.
+- **Calibration dose.** The Khot et al. dose is not restated in the paper; the
+  Figure 2 replication uses the 2 x 10^7 cells that Khot et al. 2019 report,
+  and this reproduces the quoted spleen and liver peaks.
+- **Labeling factor omega.** The empirical factor omega = 2.7 (Eq. 17) rescales
+  external radioactivity data onto the model scale and is not part of the
+  model.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  as of 2026-12-09.

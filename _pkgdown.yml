@@ -9992,6 +9992,8 @@ navbar:
         href: articles/Dobrev_2002_tce_perc_mc.html
       - text: "Tcell mouse (Khot 2019)"
         href: articles/Khot_2019_tcell_mouse.html
+      - text: "Tcell mouse pbpk (Nikitich 2024)"
+        href: articles/Nikitich_2024_tcell_mouse_pbpk.html
       - text: "Tebipenem (Ebihara 2025)"
         href: articles/Ebihara_2025_tebipenem.html
       - text: "Tebipenem (Ganesan 2023)"
@@ -13770,6 +13772,7 @@ articles:
   - articles/Nijstad_2021_clofarabine
   - articles/Nijstad_2022_vincristine
   - articles/Nikanjam_2019_siltuximab
+  - articles/Nikitich_2024_tcell_mouse_pbpk
   - articles/Niloy_2026_MTMSATrp_mouse
   - articles/Niloy_2026b_MTMSATrp_mouse
   - articles/Nishiyama_2019_metformin_cimetidine
