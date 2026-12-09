@@ -11178,6 +11178,8 @@ navbar:
         href: articles/Nijstad_2022_vincristine.html
       - text: "Vincristine (vandeVelde 2020)"
         href: articles/vandeVelde_2020_vincristine.html
+      - text: "Vincristine cyclophosphamide qsp (Italia 2023)"
+        href: articles/Italia_2023_vincristine_cyclophosphamide_qsp.html
       - text: "Vincristine mipd (Centanni 2024)"
         href: articles/Centanni_2024_vincristine.html
       - text: "Vinflunine (Schmitt 2018)"
@@ -12853,6 +12855,7 @@ articles:
   - articles/Ishihara_2020_piperacillin_tazobactam
   - articles/Isla_2024_fosfomycinCalcium
   - articles/Ismaeil_2026_cariprazine
+  - articles/Italia_2023_vincristine_cyclophosphamide_qsp
   - articles/Itohara_2019_tacrolimus
   - articles/Itohara_2022_everolimus
   - articles/Ivanova_2024_synucleinopathy_qsp

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chow 2023 riliprubart (SAR445088) PK and CH50 PK-PD ([doi:10.1111/cts.13481](https://doi.org/10.1111/cts.13481)) -- healthy adults in the first-in-human SAD/MAD study.
+- Add Italia 2023 vincristine + cyclophosphamide neuroblastoma clonal-evolution QSP ([doi:10.3390/cancers15071986](https://doi.org/10.3390/cancers15071986)) -- one virtual 3-year-old child with high-risk neuroblastoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
