@@ -2802,8 +2802,15 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Type:** compartment
 - **Role:** Log-transformed sputum / culture CFU output. Universal TB-PK/PD endpoint.
 - **Source aliases:** none.
-- **Example models:** `AranzanaCliment_2024_colistin_meropenem.R` (log10 of the model-averaged A. baumannii density predicted in patients), `Khan_2015_ciprofloxacin.R`, `Mohamed_2016_colistin_meropenem.R`, `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`, `Svensson_2016_rifampicin.R`, `Wicha_2018_rifampicin.R`.
+- **Example models:** `Khan_2015_ciprofloxacin.R`, `Mohamed_2016_colistin_meropenem.R`, `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`, `Svensson_2016_rifampicin.R`, `Wicha_2018_rifampicin.R`, `Thorsted_2020_cefuroxime_endotoxin.R` (in-vitro E. coli time-kill; log10 of S + R + F).
 - **Notes:** Transform base (ln vs log10) is paper-dependent and documented in each source file.
+
+### log_endotoxin (**canonical log endotoxin PD output**)
+- **Type:** compartment
+- **Role:** Log-transformed endotoxin (lipopolysaccharide) concentration output, in endotoxin units (EU) per mL from a Limulus amebocyte lysate assay. The endotoxin companion of `log_cfu` in bacterial time-kill models that link antibiotic killing to endotoxin release.
+- **Source aliases:** `log10(EU/mL)` -- Thorsted 2020 Figures 1, 3 and 4.
+- **Example models:** `Thorsted_2020_cefuroxime_endotoxin.R` (founding example; log10 of the observed baseline `ENDOTOXIN_BL` plus the endotoxin released by growth and drug-induced killing, additive residual error on the log10 scale).
+- **Notes:** Transform base follows the `log_cfu` convention: documented per model (log10 in the founding model). The analyte token is spelled out (`endotoxin`, not `etx`). Distinct from a linear-scale endotoxin concentration such as the `Cc` of `Thorsted_2019_endotoxin.R`, where endotoxin is the administered drug rather than a bacterial product.
 
 ### ttp (**canonical mycobacterial time-to-positivity PD output**)
 - **Type:** compartment

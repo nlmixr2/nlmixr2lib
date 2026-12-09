@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tanneau 2020 bedaquiline mycobacterial-load exposure-response ([doi:10.1111/bcp.14199](https://doi.org/10.1111/bcp.14199)) -- adults with drug-resistant (MDR, pre-XDR, XDR) pulmonary tuberculosis.
+- Add Thorsted 2020 cefuroxime time-kill and endotoxin release ([doi:10.1128/AAC.02070-19](https://doi.org/10.1128/AAC.02070-19)) -- in vitro *Escherichia coli* in static and dynamic time-kill experiments.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
