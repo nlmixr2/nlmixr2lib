@@ -9351,7 +9351,7 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Type:** metabolite-suffix
 - **Role:** Ritonavir sibling-drug / booster suffix.
 - **Source aliases:** none.
-- **Example models:** `Schipani_2013_atazanavir_ritonavir.R`.
+- **Example models:** `Schipani_2013_atazanavir_ritonavir.R`, `Alhadab_2020_venetoclax_ritonavir.R` (ritonavir as the CYP3A perpetrator of venetoclax, with its own concentration-dependent auto-inhibition of clearance).
 
 ### val (**canonical valsartan sibling-drug suffix**)
 - **Type:** metabolite-suffix
@@ -9683,6 +9683,13 @@ concentration output, and the `propSd_<drug>` / `addSd_<drug>` residuals.
   - `Keto` -- Leil 2014 Figure 1 and `$DES` comments.
 - **Example models:** `Leil_2014_4betaHydroxycholesterol.R` (doi:10.1038/psp.2014.18; unmeasured two-compartment oral PK with saturable well-stirred hepatic clearance, `depot_ketoconazole` / `central_ketoconazole` / `peripheral1_ketoconazole`; `cu_ketoconazole` inhibits midazolam intrinsic clearance and 4beta-hydroxycholesterol formation).
 - **Notes:** Use the suffix only when the ketoconazole PK is carried as ODE states inside the model file; a paper that supplies ketoconazole exposure as data, or only its co-administration, uses a covariate column instead. Ketoconazole MW = 531.4 g/mol.
+
+### venetoclax (**canonical venetoclax perpetrator drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Venetoclax (intestinal P-gp inhibitor) perpetrator drug suffix, used when a model carries venetoclax's own PK as coupled ODE states in order to drive an inhibition term on a co-modelled P-gp substrate. Spelled out per the new-canonical policy.
+- **Source aliases:** `VEN`, `V_` -- Alhadab 2020 Table 3 (`V_ALAG`) and its NONMEM control stream.
+- **Example models:** `Alhadab_2020_venetoclax_digoxin.R` (founding example; the gut-lumen concentration `depot_venetoclax / 0.25 L` increases the digoxin absorption rate constant through an Imax term for 13 h after each venetoclax dose, while `central_venetoclax` / `peripheral1_venetoclax` carry venetoclax's own two-compartment disposition).
+- **Notes:** Use only when venetoclax is the second, perpetrator drug. A model in which venetoclax is the victim or the only drug keeps the bare names, as `Alhadab_2020_venetoclax_ritonavir.R` does with ritonavir suffixed `rtv`.
 
 ## TB-treatment drug suffixes (combination antibiotic)
 

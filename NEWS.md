@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Prado-Velasco 2020 tacrolimus ([doi:10.1038/s41598-020-64189-9](https://doi.org/10.1038/s41598-020-64189-9)) -- stable paediatric kidney transplant recipients on twice-daily Prograf.
+- Add Alhadab 2020 venetoclax drug interactions with ritonavir and with digoxin ([doi:10.1111/cts.12739](https://doi.org/10.1111/cts.12739)) -- healthy female volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
