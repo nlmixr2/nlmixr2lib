@@ -350,3 +350,72 @@ test_that("a covariate inside an ODE flux is structural", {
   r <- covariateReferences(ui, covariates = "VC_INDIV")
   expect_equal(r$kind, "structural")
 })
+
+test_that("exponential maturation is saturating and tanh centring is inverted", {
+  mat <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 - exp(-e_cov * AGE))
+  }), "AGE", thetas = c(e_cov = 1.85))
+  expect_equal(mat$kind, "saturating")
+  th <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 - tanh(e_cov * (AGE - 71)))
+  }), "AGE", thetas = c(e_cov = 0.02))
+  expect_equal(th$reference, 71)
+})
+
+test_that("a typical value times a centred unit factor is read as a parameter", {
+  r <- .crOne(quote({
+    hill <- tvhill * (1 + e_cov * (CRT_BL - 438.5))
+    cl <- exp(lcl + etalcl) * 2^hill
+  }), "CRT_BL", thetas = c(tvhill = 2, e_cov = 0.006))
+  expect_equal(r$reference, 438.5)
+})
+
+test_that("caps, gates and hockey sticks are thresholds; a reference behind another covariate is read at its level 0", {
+  cap <- covariateReferences(.crTestUi(quote({
+    flag <- (CRCL >= 150)
+    crclEff <- (1 - flag) * CRCL + flag * 150
+    cl <- exp(lcl + etalcl) * (crclEff / 80)^e_cov
+  })), covariates = "CRCL")
+  expect_setequal(cap$kind, c("threshold", "centred"))
+  expect_equal(cap$reference[cap$kind == "centred"], 80)
+
+  ind <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (CRCL * (CRCL <= 140) + 140 * (CRCL > 140)) / 100
+  }), "CRCL", thetas = c())
+  expect_equal(ind$kind, "threshold")
+
+  hockey <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (AGE / 18)^(e_cov * (AGE < 18))
+  }), "AGE")
+  expect_equal(hockey$kind, "threshold")
+
+  # The other covariate is read at its reference level only when it is an
+  # indicator (binary or categorical).
+  edemaData <- quote(list(
+    WT = list(description = "Body weight", units = "kg", type = "continuous"),
+    DIS_EDEMA = list(description = "Oedema", units = "(binary)", type = "binary")
+  ))
+  edema <- covariateReferences(.crTestUi(quote({
+    wtc <- WT * (1 + e_edema * DIS_EDEMA)
+    cl <- exp(lcl + etalcl) * (wtc / 70)^e_cov
+  }), thetas = c(e_cov = 1, e_edema = 0.2), covariateData = edemaData), covariates = "WT")
+  expect_equal(edema$reference, 70)
+})
+
+test_that("a Hill coefficient built from centred covariate factors is a parameter", {
+  r <- .crOne(quote({
+    cov_hill <- (ALB / 44)^e_cov * (1 + e_crt * (CRT_BL - 438.5))
+    hill <- exp(lcl) * cov_hill
+    cl <- exp(etalcl) * 2^hill / (3^hill + 2^hill)
+  }), "CRT_BL", thetas = c(e_cov = 1, e_crt = 0.006))
+  expect_equal(r$reference, 438.5)
+})
+
+test_that("a covariate multiplying a ratio keeps the ratio's reference", {
+  r <- covariateReferences(.crTestUi(quote({
+    dosenorm <- DOSE * (WT / 60)^e_cov
+    cl <- exp(lcl + etalcl) * (dosenorm / 3000)^0.5
+  })), covariates = c("WT", "DOSE"))
+  expect_equal(r$reference[r$covariate == "WT"], 60)
+  expect_equal(r$reference[r$covariate == "DOSE"], 3000)
+})

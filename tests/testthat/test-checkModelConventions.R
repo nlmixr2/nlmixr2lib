@@ -3919,3 +3919,65 @@ test_that("a residual error with an unregistered level is reported", {
   expect_equal(res$name[res$category == "parameter_naming"], "propSd_m1_iv")
 })
 # nolint end
+
+# A one-compartment model whose clearance is `clLine`, with one covariateData
+# entry `entry` for covariate `cov`.
+.crEntryModel <- function(clLine, cov, entry, extraIni = list(quote(e_cov <- 0.5))) {
+  iniLines <- c(list(quote(lcl <- 1), quote(lvc <- 3)), extraIni, list(quote(etalcl ~ 0.1), quote(propSd <- 0.1)))
+  modelLines <- list(
+    clLine,
+    quote(vc <- exp(lvc)),
+    quote(d / dt(central) <- -cl / vc * central),
+    quote(Cc <- central / vc),
+    quote(Cc ~ prop(propSd))
+  )
+  cd <- call("list")
+  cd[[cov]] <- as.call(c(as.name("list"), entry))
+  fbody <- call(
+    "{",
+    quote(description <- "test"),
+    quote(reference <- "test"),
+    quote(units <- list(time = "day", dosing = "mg", concentration = "mg/L")),
+    call("<-", as.name("covariateData"), cd),
+    call("ini", as.call(c(as.name("{"), iniLines))),
+    call("model", as.call(c(as.name("{"), modelLines)))
+  )
+  eval(call("function", as.pairlist(alist()), fbody))
+}
+
+.crWt <- list(description = "Body weight", units = "kg", type = "continuous")
+
+test_that("an unreadable effect passes only with a no_reference reason, and a readable one must not carry it", {
+  odd <- quote(cl <- exp(lcl + etalcl) * lgamma(WT) * e_cov)
+  expect_equal(nrow(.crRefIssues(.crEntryModel(odd, "WT", .crWt))), 1L)
+  declared <- c(.crWt, list(no_reference = "Physiological input with no reference."))
+  expect_equal(nrow(.crRefIssues(.crEntryModel(odd, "WT", declared))), 0L)
+
+  readable <- quote(cl <- exp(lcl + etalcl) * (WT / 70)^e_cov)
+  expect_equal(nrow(.crRefIssues(.crEntryModel(readable, "WT", .crWt))), 0L)
+  stale <- .crRefIssues(.crEntryModel(readable, "WT", declared))
+  expect_equal(nrow(stale), 1L)
+  expect_match(stale$message, "declares `no_reference`, but every effect")
+
+  empty <- .crRefIssues(.crEntryModel(odd, "WT", c(.crWt, list(no_reference = " "))))
+  expect_true(any(grepl("non-empty reason string", empty$message)))
+})
+
+test_that("covariateData entries hold only known fields and no stored continuous reference", {
+  readable <- quote(cl <- exp(lcl + etalcl) * (WT / 70)^e_cov)
+  legacy <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(reference_value = 70))))
+  expect_equal(nrow(legacy), 1L)
+  expect_match(legacy$message, "unknown field `reference_value`")
+  expect_match(legacy$suggestion, "default_value")
+
+  refcat <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(reference_category = "70 kg"))))
+  expect_equal(nrow(refcat), 1L)
+  expect_match(refcat$message, "has a `reference_category`")
+
+  expect_equal(nrow(.crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(default_value = 70))))), 0L)
+  badDefault <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(default_value = "70 kg"))))
+  expect_match(badDefault$message, "default_value must be one finite number")
+
+  notTitre <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(negative_value = 0))))
+  expect_match(notTitre$message, "is not a titre covariate")
+})
