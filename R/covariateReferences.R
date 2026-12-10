@@ -569,6 +569,14 @@ covariateReferences <- function(model, covariates = NULL) {
   NULL
 }
 
+# A sum term in which the covariate appears only inside a comparison:
+# `cap * (CRCL > cap)`.
+.crCapPiece <- function(t, leaf) {
+  fs <- .crFlattenProd(t$e)
+  hit <- Filter(function(f) .crContains(f$e, leaf), fs)
+  length(hit) > 0L && all(vapply(hit, function(f) any(all.names(f$e) %in% .crCompareFns), logical(1)))
+}
+
 .crDescendSum <- function(node, tgt, leaf, info, acc) {
   terms <- .crFlattenSum(node)
   hasLeaf <- vapply(terms, function(t) .crContains(t$e, leaf), logical(1))
@@ -591,7 +599,8 @@ covariateReferences <- function(model, covariates = NULL) {
     }
     return(invisible())
   }
-  if (length(tl) > 1L && all(vapply(tl, function(t) any(all.names(t$e) %in% .crCompareFns), logical(1)))) {
+  if (length(tl) > 1L && all(vapply(tl, function(t) any(all.names(t$e) %in% .crCompareFns), logical(1))) &&
+    any(vapply(tl, .crCapPiece, logical(1), leaf = leaf))) {
     # `CRCL * (CRCL <= cap) + cap * (CRCL > cap)`: a cap written with indicators.
     .crEmit(acc, .crKind("threshold", node), node)
     return(invisible())
@@ -802,7 +811,11 @@ covariateReferences <- function(model, covariates = NULL) {
   }
   terms <- .crFlattenSum(e)
   lit <- vapply(terms, function(t) if (.crExprClass(t$e, info) == "literal") t$s * .crEval(t$e, info) else 0, numeric(1))
-  isTRUE(all.equal(sum(lit), 1))
+  # `1 + e * (X - c)` carries an estimated coefficient; an indicator's
+  # complement `1 - g` does not.
+  thetas <- names(info$cls)[info$cls == "theta"]
+  hasCoef <- any(vapply(terms, function(t) .crExprClass(t$e, info) != "literal" && any(all.vars(t$e) %in% thetas), logical(1)))
+  isTRUE(all.equal(sum(lit), 1)) && hasCoef
 }
 
 .crHasThetaTerm <- function(e, info) {

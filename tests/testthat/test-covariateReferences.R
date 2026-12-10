@@ -419,3 +419,16 @@ test_that("a covariate multiplying a ratio keeps the ratio's reference", {
   expect_equal(r$reference[r$covariate == "WT"], 60)
   expect_equal(r$reference[r$covariate == "DOSE"], 3000)
 })
+
+test_that("a piecewise spline keeps its knot as the reference; an indicator switch's branches keep theirs", {
+  spline <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * (ALB - 41) * (ALB <= 41) + e_hi * (ALB - 41) * (ALB > 41))
+  }), "ALB", thetas = c(e_cov = 0.02, e_hi = 0.01))
+  expect_equal(unique(spline$reference[spline$kind == "centred"]), 41)
+
+  gated <- .crOne(quote({
+    lcov <- e_cov * ON * (AUC - 104) + e_hi * (1 - ON) * (AUC2 - 132)
+    cl <- exp(lcl + etalcl + lcov)
+  }), "AUC", thetas = c(e_cov = -0.009, e_hi = -0.007))
+  expect_equal(gated$reference, 104)
+})
