@@ -1,0 +1,456 @@
+---
+title: "Pegfilgrastim (Brekkan 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pegfilgrastim (Brekkan 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Brekkan_2018_pegfilgrastim"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Brekkan_2018_pegfilgrastim"))$description`
+* Article: <https://doi.org/10.1208/s12248-018-0249-y> (open access)
+
+The model is bidirectional. Pegfilgrastim (PG) stimulates neutrophil
+proliferation, maturation and margination, and circulating neutrophils in turn
+add a linear ANC-dependent elimination pathway to a saturable non-specific
+(Michaelis-Menten) pathway.
+
+# Population
+
+Brekkan 2018 pooled 174 healthy adult volunteers (43% female, 86% Caucasian)
+from study PG-01-003, a double-blind three-way crossover in the USA. Each
+subject received single 6 mg subcutaneous doses of a proposed biosimilar
+(BIOS_PG) and of US- and EU-sourced Neulasta (US_PG, EU_PG), separated by at
+least 5 weeks of washout; 445 dosing occasions were analysed. Because the
+delivered doses deviated from the nominal 6 mg, the median assayed syringe
+contents per batch were used as individual doses: 6.6 and 6.7 mg for the two
+BIOS_PG batches, 6.3 mg for US_PG and 6.2 mg for EU_PG (Results, Data, page 3).
+Fifteen subjects with measurable baseline PG and all ADA- or anti-PEG-positive
+occasions were excluded. The paper tabulates no age or weight distribution.
+
+The same information is available programmatically via
+`readModelDb("Brekkan_2018_pegfilgrastim")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its table and page in
+`inst/modeldb/specificDrugs/Brekkan_2018_pegfilgrastim.R`. In summary:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | 0.0114 1/h | Table I, page 5 |
+| `lr_depot` (R1, zero-order input rate into depot) | 2.84 mg/h | Table I, page 5 |
+| `lfdepot` (Frel) | 1 (fixed) | Table I, page 5; Methods page 2 |
+| `lvc` (Vc/F) | 1.81 L | Table I, page 5 |
+| `lvmax` (Vmax/F) | 0.0467 mg/h | Table I, page 5 |
+| `lkm` (Km) | 2.05 ng/mL | Table I, page 5 |
+| `lcl_anc` (CL/F, ANC-dependent) | 2.80 (printed unit '10^6 cells L/h'; divided by 1000 in `model()`) | Table I, page 5 |
+| `lbase` (BASE) | 2.70 10^9 cells/L | Table I, page 5 |
+| `lthalf` (neutrophil T1/2) | 7 h (fixed) | Table I, page 5; Results page 3 |
+| `lmmt` (MMT) | 120 h (fixed) | Table I, page 5; Results page 3 |
+| `lec50` (EC50) | 9.24 ng/mL | Table I, page 5 |
+| `lemax_mat`, `lemax_prol` | 102, 109 | Table I, page 5 |
+| `lec50_scale`, `lemax_scale` | 0.477, 0.0622 | Table I, page 5 |
+| IIV (SD, squared to variances) | Ka 0.231, Vc 0.531, CL 0.505, Km 0.521, R1 0.323, Frel 0.214, BASE 0.252, T1/2 0.274, EC50 0.817, Emax,mat 0.417, Emax,prol 0.892 | Table I, page 5 |
+| EC50 / Emax,mat / Emax,prol correlations | 0.27, 0.58, 0.24 | Appendix 2 Table III, page 12 (FREM) |
+| `propSd`, `propSd_ANC` | 0.272, 0.255 | Table I, page 5 |
+| Michaelis-Menten elimination | `vmax * Cc / (km + Cc)` | Eq 1, page 2 |
+| Maturation, proliferation, margination effects | Emax functions of `Cc` | Eqs 2-4, page 4 |
+| Margination as apparent ANC-volume expansion | `ANC <- circ / (1 + marg_eff)` | Results page 3; Fig 2 caption page 5; Discussion page 8 |
+| Transit chain and circulating pool | 4 transits at `4 / MMT`, `kcirc = ln(2) / T1/2` | Results page 3; Fig 2 |
+
+# Simulation design
+
+```{r design}
+mod <- readModelDb("Brekkan_2018_pegfilgrastim")
+ui <- rxode2::rxode(mod)
+
+# Observation grid. The paper's NCA AUCs run from time 0 to each profile's last
+# observation; Fig 1 shows sampling to about 360 h after the dose.
+obs_times <- sort(unique(c(
+  0, 0.5, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40,
+  44, 48, seq(54, 360, by = 6)
+)))
+
+# Two error endpoints (Cc and ANC), so each observation row nominates
+# endpoint 1 through dvid; the solve still returns both Cc and ANC as
+# columns. Dose records use rate = -1 so that rxode2 applies the modelled
+# zero-order input rate R1 into the depot.
+make_events <- function(n, dose, arm, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_rows <- data.frame(
+    id = ids, time = 0, amt = dose, evid = 1L, cmt = "depot",
+    dvid = NA_integer_, rate = -1
+  )
+  obs_rows <- expand.grid(id = ids, time = obs_times)
+  obs_rows <- data.frame(
+    id = obs_rows$id, time = obs_rows$time, amt = 0, evid = 0L,
+    cmt = NA_character_, dvid = 1L, rate = 0
+  )
+  out <- rbind(dose_rows, obs_rows)
+  out$arm <- arm
+  out$dose <- dose
+  out[order(out$id, out$time, -out$evid), ]
+}
+```
+
+# Typical-value behaviour
+
+```{r typical}
+typ <- rxode2::zeroRe(ui)
+sim_typ <- rxode2::rxSolve(
+  typ, make_events(1, 6, "6 mg"),
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+)
+
+# Elimination split. The ANC-dependent route removes cl_anc_t * Cc and the
+# saturable route vmax * Cc / (km + Cc); Cc / 1000 converts ng/mL to mg/L.
+sim_typ <- sim_typ |>
+  mutate(
+    rate_anc = cl_anc_t * Cc / 1000,
+    rate_mm = vmax * Cc / (km + Cc),
+    frac_anc = ifelse(Cc > 0, rate_anc / (rate_anc + rate_mm), 0)
+  )
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+amt_anc <- trap(sim_typ$time, sim_typ$rate_anc)
+amt_mm <- trap(sim_typ$time, sim_typ$rate_mm)
+i_cmax <- which.max(sim_typ$Cc)
+
+typ_summary <- data.frame(
+  quantity = c(
+    "Cmax (ng/mL)", "Tmax (h)", "ANC at 1 h (10^9 cells/L)",
+    "ANC peak (10^9 cells/L)", "ANC-dependent share of elimination at Cmax",
+    "ANC-dependent share of total amount eliminated by 360 h"
+  ),
+  value = c(
+    sim_typ$Cc[i_cmax], sim_typ$time[i_cmax],
+    sim_typ$ANC[sim_typ$time == 1], max(sim_typ$ANC),
+    sim_typ$frac_anc[i_cmax], amt_anc / (amt_anc + amt_mm)
+  )
+)
+knitr::kable(typ_summary, digits = 3, caption = "Typical subject, 6 mg SC.")
+```
+
+The paper states that the saturable non-specific process dominates PG
+elimination and that the ANC-dependent route "played more than a marginal role
+only at the highest PG concentrations where it could account for up to around
+50% of the elimination rate" (Discussion, pages 7-8), that ANC falls during the
+first hours after the dose (Discussion page 8), that the observed NCA Tmax was
+about 16-20 h (Discussion page 7) and that the peak concentration is about ten
+times the EC50 of 9 ng/mL (Discussion page 9). The typical subject reproduces
+each of these.
+
+```{r typical-checks}
+base_anc <- exp(ui$theta[["lbase"]])
+stopifnot(
+  # Saturable route dominates; ANC route below about half even at its peak.
+  amt_anc / (amt_anc + amt_mm) < 0.5,
+  max(sim_typ$frac_anc) < 0.6,
+  # Early margination dip below the 2.70 baseline.
+  sim_typ$ANC[sim_typ$time == 1] < base_anc,
+  # Tmax in the 16-20 h region (grid-limited), Cmax about ten times EC50.
+  sim_typ$time[i_cmax] >= 14, sim_typ$time[i_cmax] <= 28,
+  sim_typ$Cc[i_cmax] > 50, sim_typ$Cc[i_cmax] < 200
+)
+```
+
+Without a dose the system holds its baseline: every transit pool starts at the
+steady-state amount `kin / ktr`, and ANC stays at BASE.
+
+```{r steady-state}
+no_dose <- make_events(1, 0, "none")
+no_dose <- no_dose[no_dose$evid == 0, ]
+sim_ss <- rxode2::rxSolve(typ, no_dose, returnType = "data.frame")
+stopifnot(max(abs(sim_ss$ANC - base_anc)) < 1e-6)
+```
+
+```{r figure-typical, fig.width = 7, fig.height = 3.5}
+sim_typ |>
+  select(time, `PG (ng/mL)` = Cc, `ANC (10^9 cells/L)` = ANC) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = NULL,
+    title = "Typical subject after 6 mg SC",
+    caption = "Note the ANC dip in the first hours (margination)."
+  )
+```
+
+# Virtual cohort
+
+The study was a crossover in which every subject received each formulation once.
+The model has no formulation effect, so formulation enters only through the
+delivered dose. One arm of 200 virtual subjects is simulated per delivered dose.
+The paper does not report the split between the two BIOS_PG batches (6.6 and
+6.7 mg), so the BIOS_PG arm uses their midpoint, 6.65 mg.
+
+```{r cohort}
+arms <- data.frame(
+  arm = c("BIOS_PG", "US_PG", "EU_PG"),
+  dose = c(6.65, 6.3, 6.2)
+)
+n_per_arm <- 200L
+events <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_events(n_per_arm, arms$dose[i], arms$arm[i],
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20180815)
+sim <- rxode2::rxSolve(
+  ui, events,
+  keep = c("arm", "dose"), returnType = "data.frame"
+)
+```
+
+# Figure 3: prediction intervals
+
+Figure 3 of the paper is a VPC of PG and ANC. The panel below shows the 2.5th,
+50th and 97.5th percentiles of the simulated individual predictions (no residual
+error) pooled over the three arms. Figure 1 of the paper labels the PG axis
+ng/L, with individual peaks around 10^5 ng/L; the same axis in Figure 3 is
+labelled ng/mL but spans the same range, so it is read as ng/L. The model's
+`Cc` is in ng/mL, and is plotted here in ng/L (x 1000) for comparison.
+
+```{r figure-3, fig.width = 7, fig.height = 3.5}
+sim |>
+  filter(time > 0) |>
+  mutate(`PG (ng/L)` = Cc * 1000) |>
+  select(time, `PG (ng/L)`, `ANC (10^9 cells/L)` = ANC) |>
+  pivot_longer(-time) |>
+  group_by(name, time) |>
+  summarise(
+    lo = quantile(value, 0.025), med = median(value),
+    hi = quantile(value, 0.975), .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = NULL,
+    title = "Simulated median and 95% prediction interval",
+    caption = "Compare with Figure 3 of Brekkan 2018."
+  )
+```
+
+# Figure 4 and Results: NCA of PG and ANC
+
+The paper reports the geometric means of the individual AUCs from time 0 to the
+last observation: observed 4359 ng*h/mL (PK) and 6214 10^9 cells*h/L (PD), and
+simulated 4523 and 6035 (Results, Simulations, page 4).
+
+```{r nca}
+run_nca <- function(sim, var, by = "arm") {
+  d <- sim[, c("id", "time", by, var)]
+  names(d)[names(d) == var] <- "conc"
+  if (var == "Cc") {
+    # Extravascular: pre-dose PG is zero.
+    d$conc[d$time == 0] <- 0
+  }
+  conc <- PKNCA::PKNCAconc(d, stats::as.formula(paste("conc ~ time |", by, "+ id")))
+  dose_df <- unique(sim[sim$time == 0, c("id", by, "dose")])
+  dose_df$time <- 0
+  dose <- PKNCA::PKNCAdose(dose_df, stats::as.formula(paste("dose ~ time |", by, "+ id")))
+  intervals <- data.frame(start = 0, end = 360, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = intervals))
+  as.data.frame(res$result)
+}
+nca_pk <- run_nca(sim, "Cc")
+nca_pd <- run_nca(sim, "ANC")
+
+gmean <- function(x) exp(mean(log(x)))
+pull_param <- function(nca, param) nca$PPORRES[nca$PPTESTCD == param]
+
+auc_pk <- pull_param(nca_pk, "auclast")
+auc_pd <- pull_param(nca_pd, "auclast")
+cmax_pk <- pull_param(nca_pk, "cmax")
+tmax_pk <- pull_param(nca_pk, "tmax")
+stopifnot(!anyNA(auc_pk), !anyNA(auc_pd), length(auc_pk) == 3 * n_per_arm)
+
+nca_cmp <- data.frame(
+  metric = c("PG AUC (ng*h/mL)", "ANC AUC (10^9 cells*h/L)"),
+  observed = c(4359, 6214),
+  paper_simulated = c(4523, 6035),
+  this_model = c(gmean(auc_pk), gmean(auc_pd))
+) |>
+  mutate(pct_diff_vs_paper_sim = 100 * (this_model / paper_simulated - 1))
+knitr::kable(nca_cmp,
+  digits = 1,
+  caption = "Geometric-mean AUC(0-360 h), pooled over the three arms."
+)
+```
+
+```{r nca-checks}
+stopifnot(
+  # Geometric means over 600 profiles, so cohort-to-cohort noise is about 1-2%.
+  # PK AUC: set by the dose and the saturable elimination; reading CL/F
+  # without the 1/1000 scaling moves it about 34-fold. About -8% when written.
+  abs(nca_cmp$pct_diff_vs_paper_sim[1]) < 20,
+  # PD AUC: baseline ANC and the stimulation effects. About -11% when
+  # written; the shortfall is systematic (no IOV, uncorrelated PK etas).
+  abs(nca_cmp$pct_diff_vs_paper_sim[2]) < 20,
+  # Median Tmax in the observed 16-20 h region.
+  median(tmax_pk) > 12, median(tmax_pk) < 36
+)
+```
+
+```{r figure-4, fig.width = 7, fig.height = 3.5}
+ref_lines <- data.frame(
+  name = c("PG AUC (ng*h/mL)", "ANC AUC (10^9 cells*h/L)"),
+  paper_sim = c(4523, 6035), observed = c(4359, 6214)
+)
+data.frame(
+  name = rep(ref_lines$name, each = length(auc_pk)),
+  value = c(auc_pk, auc_pd)
+) |>
+  ggplot(aes(value)) +
+  geom_histogram(bins = 30, fill = "grey75") +
+  geom_vline(data = ref_lines, aes(xintercept = observed), linetype = "solid") +
+  geom_vline(data = ref_lines, aes(xintercept = paper_sim), linetype = "dashed") +
+  facet_wrap(~name, scales = "free") +
+  scale_x_log10() +
+  labs(
+    x = NULL, y = "Count",
+    title = "Individual AUC(0-360 h)",
+    caption = "Solid: observed geometric mean; dashed: Brekkan 2018 simulated geometric mean."
+  )
+```
+
+# Figure 5: sensitivity to the dose
+
+The paper simulated a 6 mg reference dose and increases of 2, 4, 6, 8 and 10%,
+comparing the geometric means of AUC and Cmax over the simulated individuals
+(Methods, Simulations, page 3). It reports that a 10% dose increase raises PK
+AUC by about 50% and PD AUC by about 5% (Abstract), that PK AUC rises more than
+five times and PK Cmax more than four times as much as the dose, and that PD AUC
+and PD Cmax rise by about 0.5 and 0.4 times the dose increase (Results page 4,
+Fig 5).
+
+The same 200 virtual subjects are used at every dose: `rxSetSeed()` is reset
+before each solve, so the between-subject draws are identical and only the
+dose changes.
+
+```{r figure-5-sim}
+dose_pct <- c(0, 2, 4, 6, 8, 10)
+sens <- bind_rows(lapply(dose_pct, function(p) {
+  ev <- make_events(n_per_arm, 6 * (1 + p / 100), paste0("+", p, "%"))
+  rxode2::rxSetSeed(6012018)
+  s <- rxode2::rxSolve(ui, ev, keep = c("arm", "dose"), returnType = "data.frame")
+  pk <- run_nca(s, "Cc")
+  pd <- run_nca(s, "ANC")
+  data.frame(
+    dose_pct = p,
+    pk_auc = gmean(pull_param(pk, "auclast")),
+    pk_cmax = gmean(pull_param(pk, "cmax")),
+    pd_auc = gmean(pull_param(pd, "auclast")),
+    pd_cmax = gmean(pull_param(pd, "cmax"))
+  )
+}))
+sens_pct <- sens |>
+  mutate(across(-dose_pct, ~ 100 * (.x / .x[dose_pct == 0] - 1)))
+knitr::kable(sens_pct,
+  digits = 1,
+  caption = "Percent increase in geometric-mean AUC(0-360 h) and Cmax from the 6 mg reference."
+)
+```
+
+```{r figure-5-checks}
+# The same subjects at every dose make these ratios insensitive to the cohort.
+# When written: PK AUC +47%, PK Cmax +40%, PD AUC +5.7%, PD Cmax +4.2%; the
+# paper's Fig 5 reads about +54%, +45%, +6% and +4%.
+at10 <- sens_pct[sens_pct$dose_pct == 10, ]
+stopifnot(
+  # PK AUC: ~50% (Abstract); > 5 x the dose increase (Results page 4).
+  at10$pk_auc > 40, at10$pk_auc < 65,
+  # PK Cmax: > 4 x the dose increase (Results page 4); about 45% on Fig 5.
+  at10$pk_cmax > 30, at10$pk_cmax < 60,
+  # PD AUC: ~5% (Abstract); about 0.5 x the dose increase.
+  at10$pd_auc > 2.5, at10$pd_auc < 9,
+  # PD Cmax: about 0.4 x the dose increase.
+  at10$pd_cmax > 1, at10$pd_cmax < 8,
+  # The PK response is supra-proportional at every step.
+  all(sens_pct$pk_auc[-1] > sens_pct$dose_pct[-1])
+)
+```
+
+```{r figure-5, fig.width = 7, fig.height = 3.5}
+sens_pct |>
+  pivot_longer(-dose_pct) |>
+  separate(name, c("type", "metric")) |>
+  mutate(
+    type = toupper(type),
+    metric = ifelse(metric == "auc", "AUC", "Cmax")
+  ) |>
+  ggplot(aes(dose_pct, value, colour = type)) +
+  geom_line() +
+  geom_point() +
+  geom_abline(slope = 1, intercept = 0, linetype = "dotted") +
+  facet_wrap(~metric) +
+  labs(
+    x = "Dose increase (%)", y = "Increase (%)", colour = NULL,
+    title = "Sensitivity to the dose",
+    caption = "Compare with Figure 5 of Brekkan 2018. Dotted: identity line."
+  )
+```
+
+# Assumptions and deviations
+
+- **ANC-dependent clearance unit.** Table I prints `CL/F (10^6 cells L/h)` =
+  2.80. Applied directly as L/h per 10^9 cells/L, the model's PK AUC is about
+  34-fold below the paper's (around 130 against 4359 observed and 4523
+  simulated ng*h/mL), a 10% dose increase raises PK AUC by about 8% instead of
+  about 50%, and the ANC-dependent route dominates elimination, contrary to the
+  Discussion. The maintainers decided to keep the printed 2.80 in `ini()` and
+  divide it by 1000 in `model()`, so that it acts as mL/h per 10^9 cells/L.
+  This is the only scaling tried (x0.1, x0.01, x0.001, x0) that reproduces the
+  paper's AUC, the ~50% / ~5% dose sensitivity, the 16-20 h Tmax and the
+  dominance of the saturable route.
+- **Margination.** The paper describes margination as an increase in the
+  apparent volume of distribution of the ANC compartment that causes the
+  early drop in ANC (Results page 3; Fig 2 caption; Discussion page 8). The
+  model divides the circulating pool by `(1 + margination effect)` to give the
+  observed ANC, and the ANC-dependent PG elimination uses that observed ANC.
+  The maintainers confirmed this reading against the alternative of raising
+  the circulating-pool elimination rate, which produces no early dip.
+- **Interoccasion variability is not encoded.** Table I reports IOV (SD) on Ka
+  (0.113), R1 (0.537), Frel (0.0897) and T1/2 (0.0883). The library model has
+  one occasion per subject; the simulations above therefore understate the
+  spread across occasions, which mainly affects the tails of Figure 4, not the
+  geometric means.
+- **PK random-effect correlations are not encoded.** The PK parameters had a
+  full Omega block, but the correlations of the Table I model are not printed.
+  The Appendix 2 Table III correlations come from the full random effects
+  covariate model (FREM), a different model; the PK etas are left
+  uncorrelated. The EC50 / Emax,mat / Emax,prol block does use the Table III
+  correlations, because Table I gives the variances of that block and no
+  other source gives its correlations.
+- **Covariates.** The FREM covariate effects (sex, lean body weight, BMI,
+  weight, age, race) are shown only as forest plots and explain at most about
+  2% of the variability in AUC and Cmax; they are not part of the model.
+- **Doses and design.** Each formulation arm uses its median delivered dose;
+  the BIOS_PG arm uses 6.65 mg, the midpoint of its two batches, because the
+  batch split is not reported. The paper's AUCs run to each profile's last
+  observation; here every profile runs to 360 h on a dense grid. Figure 3
+  compares percentiles of individual predictions without residual error.
+- **Fixed parameters.** MMT (120 h) and the neutrophil half-life (7 h) are
+  fixed in the paper; the four transit compartments each use the rate
+  `4 / MMT`, so the chain's mean transit time equals MMT.

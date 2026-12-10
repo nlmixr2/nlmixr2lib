@@ -1,0 +1,507 @@
+---
+title: "[177Lu]Lu-PSMA whole-body PBRPK with albumin binding (Fele-Paranj 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{[177Lu]Lu-PSMA whole-body PBRPK with albumin binding (Fele-Paranj 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("FeleParanj_2024_lu177psma_pbpk")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1186/s41181-023-00236-w>\n")
+cat(
+  "* Supplement: Additional file 1 (model structure, S-values and the",
+  "SimBiology-generated listing of compartments, species, parameters,",
+  "initial assignments, repeated assignments, reactions and ODEs)\n"
+)
+cat(
+  "* Model code: SimBiology project and SBML export,",
+  "<https://github.com/alifele/Computational-Physics/tree/main/PSMA-PBPK-Model-Matlab>\n"
+)
+cat("* ODE states: ", length(ui$state), "\n", sep = "")
+```
+
+Fele-Paranj and co-workers rebuilt the whole-body physiologically based
+pharmacokinetic (PBPK) model of Kletting et al. (2016) for 177Lu-labelled
+PSMA ligands in MATLAB SimBiology. Each compartment holds several *species*
+that react with each other, the "reaction graph": hot (177Lu-labelled) ligand,
+cold (unlabelled) ligand, the two ligand-albumin complexes and free albumin.
+The authors call this physiologically based radiopharmacokinetic (PBRPK)
+modelling and use it for three simulation studies:
+
+1. competition between hot and cold ligand for the PSMA binding sites, and the
+   resulting non-linearity between injected activity and absorbed dose;
+2. splitting one injection into several boluses;
+3. ligand binding to serum albumin as a drug-design lever.
+
+Hot and cold ligand share a finite pool of binding sites in nine PSMA-positive
+regions: two tumour lesions, a lumped tumour remainder, salivary glands,
+liver, spleen, GI tract, prostate and kidneys. Each of these regions has
+vascular, interstitial, receptor-bound and internalised sub-compartments.
+177Lu decay turns a hot molecule into a cold one wherever it sits. Albumin
+and the complexes live in every vascular space, the arteries and the veins.
+Only in the tumours do they also cross into the interstitium, through the
+porous tumour vasculature. Complexes are neither filtered by the kidney nor
+bound by PSMA. The kidneys filter free ligand into a tubular space, excrete
+96 % of the filtered load and return the rest through a tubular-cell pool.
+
+The packaged model is a mechanical translation of the SimBiology model. Its
+410 reactions are taken, rate law by rate law, from the listing printed in
+Additional file 1, which is identical to the reaction set in the authors'
+SimBiology project. Its parameter values are those of that listing: the
+authors' baseline virtual patient, with albumin binding switched off.
+
+# Population
+
+No clinical data were fitted. The physiology is population-average: ICRP
+Reference Man organ volumes and flow fractions, inherited from Kletting 2016.
+The baseline virtual patient is the authors' parameter set
+`Patient2PaperFitParameters`, the values printed in Additional file 1. It
+takes the kidney volume (311 mL), salivary-gland volume (21 mL), body surface
+area (1.9 m^2) and tubular extraction rate (200 mL/min) of patient 2 of
+Kletting 2016, adds tumour volumes of 10 and 340 mL, a body weight of 100 kg
+and a hematocrit of 0.4, and fixes the PSMA densities and release rates.
+The studies then vary tumour-1 volume (40-2100 mL), tumour-1 PSMA density
+(10-890 nmol/L), the hot and cold amounts injected, the injection schedule and
+the ligand-albumin dissociation constant (Tables 1-3).
+
+# Source trace
+
+Every value is traceable to the Additional file 1 S.4 listing ("S.4") or to a
+named parameter set (a SimBiology *variant*) in the authors' deposited project.
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Item, ~Value, ~Source,
+  "lambda_phy (177Lu decay)", "7.15e-5 /min", "S.4 parameter 1 lambdaPhys",
+  "kon, koff (PSMA binding)", "0.046 L/nmol/min, 0.368 /min", "S.4 parameters 4-5 k_on, k_off",
+  "conc_alb (albumin)", "0 nmol/L (off); 1000 in the albumin study", "S.4 parameter 135 AlbuminDen; project variant AlbuminStudyParams_KdSweep",
+  "kd_alb", "1 nmol/L; swept 5 to 1e7", "S.4 parameter 136 K_D_Alb; Table 3, Figs 9-11",
+  "koff_alb", "10 /min", "project variant AlbuminStudyParams_KdSweep (S.4 prints 0 with albumin off)",
+  "kon_alb = koff_alb / kd_alb", "derived", "S.4 initial assignment 161",
+  "kpsalb_tumor1/2/rest", "0 (off); 0.1/0.1/0.6 in the albumin study", "S.4 parameters 112-114; project variant AlbuminStudyParams_KdSweep",
+  "kint_tumor1/2/rest", "0.001 /min", "S.4 parameters 13, 20, 27; IAs 99-109, 132 copy kint_tumor1 to normal tissue",
+  "krel_tumor1/2, krel_salgland, krel_kidney", "1.5e-4, 1.5e-4, 4.2e-4, 2.9e-4 /min", "S.4 parameters 14, 21, 34, 82; IAs 98, 102-108",
+  "rdens_tumor1/2/rest, rdens_kidney, rdens_salgland", "57, 19, 266, 14, 38 nmol/L", "S.4 parameters 11, 18, 25, 79, 31",
+  "rdens prostate/liver/spleen/GI", "0.1, 0.005, 0.002, 0.006 x rdens_tumorrest", "S.4 IAs 110-113",
+  "r0_tumorrest", "13 nmol (sets V_TumorRest = 13/266 L)", "S.4 parameter 26; IA 43",
+  "fperf_tumor1/2, fperf_salgland, fperf_prostate", "0.5, 0.5, 0.074, 0.18 x (1-H) /min", "S.4 parameters 116, 118, 119; IA 129",
+  "kps_tumor1/2/rest, kps_muscle, kps_prostate, kps_brain", "0.6, 0.6, 0.6, 0.02, 0.1, 0 /min", "S.4 parameters 95-97, 104, 106; IA 133",
+  "kps liver/spleen/lungs/SG/red marrow", "100 x kps_muscle", "S.4 IAs 118-121, 125",
+  "phi_gfr, f_ex", "0.66, 0.96", "S.4 parameters 84-85",
+  "Serum volume and flow", "V_p = 2.8 (1-H) BSA; F = 1.23 V_p", "S.4 IAs 116-117",
+  "Organ, vascular, interstitial volumes", "fractions of organ volume or V_p", "S.4 IAs 39-89, 134-137",
+  "Organ flows", "fractions of F; tumours, SG, prostate by density", "S.4 IAs 21-38, 114",
+  "GFR", "TER / 3 x 201/151", "S.4 IA 115",
+  "Free receptors", "R = R0 - bound hot - bound cold", "S.4 repeated assignments 1-9",
+  "Reactions (ODE right-hand sides)", "410 mass-action rate laws", "S.4 reactions 1-410",
+  "Dose route", "veins, 100 nmol/min, hot and cold as separate doses", "S.4 repeat doses HotInjection, ColdInjection",
+  "Regional totals and TIA", "sum of hot-ligand states; trapz(A)", "S.4 observables 1-18",
+  "S-values", "Gy/min/MBq by volume", "Additional file 1 Tables S1-S2"
+)
+knitr::kable(trace)
+```
+
+# Virtual cohort
+
+One deterministic virtual patient, the baseline of Additional file 1 S.4. The
+studies below vary individual parameters around it.
+
+```{r cohort}
+base_pt <- data.frame(
+  WT = 100, # bodyWeight, kg
+  BSA = 1.9, # bodySurfaceArea, m^2
+  HCT = 40, # hematocrit 0.4
+  TER_MAG3 = 200, # TER_Kidney 0.2 L/min
+  ORGVOL_KIDNEY = 311, # Kidney 0.311 L
+  ORGVOL_SALGLAND = 21, # SG 0.021 L
+  ORGVOL_TUMOR1 = 10, # Tumor1Volume 0.01 L
+  ORGVOL_TUMOR2 = 340 # Tumor2 0.34 L
+)
+knitr::kable(base_pt)
+```
+
+# Simulation
+
+The injection is a 100 nmol/min venous infusion of the hot and the cold
+amounts as two separate doses (S.4 repeat doses). The helpers below build the
+event table, solve it and integrate the regional amounts.
+
+```{r helpers}
+# MBq carried by 1 nmol of 177Lu-ligand: lambda (1/min) / 60 * molecules per nmol.
+mbq_per_nmol <- 7.15e-5 / 60 * 6.022e14 * 1e-6
+
+# Dense early, sparse late; activity is negligible well before 1e5 min (~10 half-lives).
+obs_grid <- sort(unique(c(
+  seq(0, 10, by = 0.1), seq(10, 600, by = 2), seq(600, 1e5, by = 200)
+)))
+
+make_events <- function(hot, cold, n_inj = 1, tau = 0, grid = obs_grid) {
+  rows <- lapply(seq_along(hot), function(i) {
+    dose_t <- (seq_len(n_inj[i]) - 1) * tau[i]
+    rbind(
+      data.frame(id = i, time = dose_t, amt = hot[i] / n_inj[i], rate = 100, cmt = "pven_lab", evid = 1),
+      data.frame(id = i, time = dose_t, amt = cold[i] / n_inj[i], rate = 100, cmt = "pven_unl", evid = 1),
+      data.frame(id = i, time = grid, amt = 0, rate = 0, cmt = "pven_lab", evid = 0)
+    )
+  })
+  dplyr::arrange(do.call(rbind, rows), id, time, dplyr::desc(evid))
+}
+
+solve_pbrpk <- function(events, params) {
+  out <- rxode2::rxSolve(ui, events = events, params = params, returnType = "data.frame",
+    atol = 1e-8, rtol = 1e-6, maxsteps = 1e6)
+  if (!"id" %in% names(out)) out$id <- 1L
+  out
+}
+
+trapz <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+# Time-integrated activity (MBq min) of the regional hot-ligand totals, per id.
+tia_by_id <- function(sim) {
+  sim |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(
+      tia_tumor1 = trapz(time, tot_tumor1_lab) * mbq_per_nmol,
+      tia_kidney = trapz(time, tot_kidney_lab) * mbq_per_nmol,
+      tia_salgland = trapz(time, tot_salgland_lab) * mbq_per_nmol,
+      blood_int = trapz(time, tot_blood_lab),
+      .groups = "drop"
+    )
+}
+
+# S-values (Gy/min/MBq), Additional file 1 Tables S1-S2.
+s_kidney <- 4.82e-6 # Table S2
+s_tumor_13ml <- 1.10e-4 # Table S1, 13 mL row
+s_sg_17ml <- 8.30e-5 # Table S1, 17 mL row
+```
+
+## Time courses and mass balance
+
+```{r baseline}
+ev_base <- make_events(hot = 10, cold = 100)
+sim_base <- solve_pbrpk(ev_base, base_pt)
+
+all_states <- rxode2::rxState(ui)
+ligand_states <- all_states[!grepl("^alb_", all_states)]
+mass <- rowSums(sim_base[, ligand_states])
+# Every reaction moves ligand between states or into the bookkeeping sinks, so
+# hot plus cold ligand in all states equals the 110 nmol injected once the
+# 1-minute infusion has finished.
+stopifnot(max(abs(mass[sim_base$time >= 2] - 110)) < 1e-4)
+```
+
+```{r baseline-plot, fig.cap = "Labelled ligand in the baseline virtual patient after 10 nmol hot plus 100 nmol cold ligand."}
+sim_base[sim_base$time >= 0.5 & sim_base$time <= 1e4, ] |>
+  dplyr::select(time, Tumour1 = tot_tumor1_lab, Kidney = tot_kidney_lab,
+    `Salivary glands` = tot_salgland_lab, `Venous blood` = tot_blood_lab, Liver = tot_liver_lab) |>
+  tidyr::pivot_longer(-time, names_to = "region", values_to = "amount") |>
+  ggplot(aes(time / 60, amount, colour = region)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Labelled ligand (nmol)", colour = NULL) +
+  theme_bw()
+```
+
+# Replicating the published figures
+
+## Figure 1: hot-cold competition in the tumour
+
+Figure 1 marks two points on the tumour's 20 Gy iso-dose curve. The first has
+about 46 nmol hot with 60 nmol cold ligand. The second reaches the same dose
+only with about 91 nmol hot, because 760 nmol cold ligand competes for the
+binding sites. These two points are digitised from the figure. The small grid
+reproduces the tilt of the iso-dose lines towards higher cold amounts.
+
+```{r fig1}
+pts <- data.frame(hot = c(46, 91), cold = c(60, 760))
+grid <- expand.grid(hot = c(5, 25, 50, 75, 100), cold = c(25, 200, 400, 600, 800))
+both <- rbind(pts, grid)
+sim1 <- solve_pbrpk(make_events(both$hot, both$cold, rep(1, nrow(both)), rep(0, nrow(both))),
+  base_pt[rep(1, nrow(both)), ] |> dplyr::mutate(id = seq_len(nrow(both))))
+d1 <- tia_by_id(sim1) |>
+  dplyr::mutate(hot = both$hot, cold = both$cold, dose_tumor = tia_tumor1 * s_tumor_13ml)
+knitr::kable(d1[1:2, c("hot", "cold", "dose_tumor")] |>
+  dplyr::rename(`Hot (nmol)` = hot, `Cold (nmol)` = cold, `Tumour dose (Gy)` = dose_tumor), digits = 2)
+# Both marked points lie on the 20 Gy iso-dose line; the band allows for
+# digitising the points from a small figure.
+stopifnot(all(abs(d1$dose_tumor[1:2] - 20) < 1))
+```
+
+```{r fig1-plot, fig.cap = "Replicates the tumour panel of Figure 1 of Fele-Paranj 2024 on a coarse grid."}
+ggplot(d1[-(1:2), ], aes(hot, cold, z = dose_tumor)) +
+  geom_contour_filled(bins = 8) +
+  geom_point(data = d1[1:2, ], aes(hot, cold), inherit.aes = FALSE, colour = "red", size = 3) +
+  labs(x = "Injected hot amount (nmol)", y = "Injected cold amount (nmol)", fill = "Tumour dose (Gy)") +
+  theme_bw()
+```
+
+## Figures 9-11: albumin binding
+
+The albumin study uses the authors' variant `AlbuminStudyParams_KdSweep`:
+
+- albumin 1000 nmol/L in every albumin-bearing space;
+- `koff_alb` = 10 /min;
+- albumin permeability densities of 0.1, 0.1 and 0.6 /min in tumour 1,
+  tumour 2 and the tumour remainder.
+
+`kd_alb` is then swept. The injection is 20 nmol hot plus 200 nmol cold. In
+the listing, the 10 and 100 nmol of the text are multiplied by
+`injectionCoeff` = 2 (S.4 initial assignments 163-164). The point
+`kd_alb = 1e7` stands in for no binding.
+
+```{r albumin}
+kds <- c(5, 10, 22, 50, 100, 220, 500, 1000, 1e4, 1e7)
+alb_pars <- base_pt[rep(1, length(kds)), ] |>
+  dplyr::mutate(id = seq_along(kds), conc_alb = 1000, koff_alb = 10, kd_alb = kds,
+    kpsalb_tumor1 = 0.1, kpsalb_tumor2 = 0.1, kpsalb_tumorrest = 0.6)
+sim_alb <- solve_pbrpk(make_events(rep(20, length(kds)), rep(200, length(kds)),
+  rep(1, length(kds)), rep(0, length(kds))), alb_pars)
+alb <- tia_by_id(sim_alb) |>
+  dplyr::mutate(
+    kd = kds,
+    brt = blood_int / 20,
+    dose_tumor = tia_tumor1 * s_tumor_13ml,
+    dose_kidney = tia_kidney * s_kidney,
+    dose_sg = tia_salgland * s_sg_17ml
+  )
+ref <- alb[alb$kd == 1e7, ]
+alb <- alb |>
+  dplyr::mutate(
+    brt_ratio = brt / ref$brt,
+    ef_kidney = (dose_tumor / dose_kidney) / (ref$dose_tumor / ref$dose_kidney),
+    ef_sg = (dose_tumor / dose_sg) / (ref$dose_tumor / ref$dose_sg)
+  )
+```
+
+Figures 9-11 are digitised by the maintainers at the swept values. The
+table puts the simulated and published values side by side.
+
+```{r albumin-table}
+published <- data.frame(
+  kd = c(5, 10, 100, 1000, 1e7),
+  pub_dose_tumor = c(9.05, 10.3, 9.0, 7.6, 7.45),
+  pub_dose_kidney = c(0.70, 1.20, 1.87, 1.72, 1.65),
+  pub_dose_sg = c(1.80, 3.00, 4.72, 4.40, 4.35),
+  pub_ef_kidney = c(2.85, 1.90, 1.08, 1.00, 1.00),
+  pub_ef_sg = c(2.95, 1.97, 1.12, 1.01, 1.00),
+  pub_brt = c(140, 115, 27, 5.2, 2.68)
+)
+cmp <- dplyr::inner_join(alb, published, by = "kd") |>
+  dplyr::mutate(pub_brt_ratio = pub_brt / pub_brt[kd == 1e7])
+cmp |>
+  dplyr::select(kd, dose_tumor, pub_dose_tumor, dose_kidney, pub_dose_kidney, dose_sg, pub_dose_sg,
+    ef_kidney, pub_ef_kidney, brt_ratio, pub_brt_ratio) |>
+  dplyr::rename(
+    `KD alb (nmol/L)` = kd, `Tumour (Gy)` = dose_tumor, `Tumour, Fig 10` = pub_dose_tumor,
+    `Kidney (Gy)` = dose_kidney, `Kidney, Fig 10` = pub_dose_kidney,
+    `SG (Gy)` = dose_sg, `SG, Fig 10` = pub_dose_sg,
+    `EF kidney` = ef_kidney, `EF kidney, Fig 11` = pub_ef_kidney,
+    `BRT / BRT(no binding)` = brt_ratio, `Same, Fig 9` = pub_brt_ratio
+  ) |>
+  knitr::kable(digits = 2)
+
+# Without albumin binding the kidney dose uses the single kidney S-value, so it
+# tests the whole kidney time-activity integral.
+stopifnot(abs(ref$dose_kidney / 1.65 - 1) < 0.03)
+# Doses across the sweep, within the precision of reading Figure 10.
+stopifnot(all(abs(cmp$dose_tumor / cmp$pub_dose_tumor - 1) < 0.05))
+stopifnot(all(abs(cmp$dose_kidney / cmp$pub_dose_kidney - 1) < 0.05))
+# Enhancement factors (S-value free) and the shape of the residence-time curve.
+stopifnot(all(abs(cmp$ef_kidney / cmp$pub_ef_kidney - 1) < 0.06))
+stopifnot(all(abs(cmp$brt_ratio / cmp$pub_brt_ratio - 1) < 0.10))
+```
+
+```{r albumin-plot, fig.cap = "Replicates Figures 10 (doses) and 11 (enhancement factors) of Fele-Paranj 2024; points are digitised from the figures."}
+long_sim <- alb |>
+  dplyr::select(kd, Tumour = dose_tumor, Kidney = dose_kidney, `Salivary glands` = dose_sg) |>
+  tidyr::pivot_longer(-kd, names_to = "region", values_to = "dose")
+long_pub <- published |>
+  dplyr::select(kd, Tumour = pub_dose_tumor, Kidney = pub_dose_kidney, `Salivary glands` = pub_dose_sg) |>
+  tidyr::pivot_longer(-kd, names_to = "region", values_to = "dose")
+ggplot(long_sim, aes(kd, dose, colour = region)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = long_pub, shape = 1, size = 2.5) +
+  scale_x_log10() +
+  labs(x = "Ligand-albumin KD (nmol/L)", y = "Absorbed dose (Gy)", colour = NULL) +
+  theme_bw()
+```
+
+The model reproduces the three regimes the paper describes. Strong binding
+(KD below about 10 nmol/L) lowers every dose, because bound ligand cannot reach
+PSMA. Intermediate binding raises the tumour dose more than the dose to the
+organs at risk, because albumin and complexes leak into the tumour
+interstitium only. Weak binding converges on the albumin-free doses.
+
+The blood residence time reproduces the *shape* of Figure 9 at every swept KD.
+Its absolute level does not: the simulated values are
+`r sprintf('%.1f', ref$brt / 2.68)` times those plotted at every KD,
+`r sprintf('%.1f', ref$brt)` min against 2.68 min without binding. That factor is what
+dividing the venous integral by 100 nmol, rather than by the 20 nmol of hot
+ligand injected, would give. The deposited project does not contain the
+script that drew Figure 9, so the normalisation cannot be checked; the model
+is not adjusted.
+
+## Figure 8: multi-bolus injection
+
+Figure 8 plots the maximum relative change in time-integrated activity when
+10 nmol hot plus 100 nmol cold ligand is split into several boluses, against
+tumour-1 PSMA density. The paper does not state the tumour volume or the
+schedule that gives the maximum. The comparison below therefore uses the
+baseline patient and the most fractionated schedule in Table 2 (10 injections
+1000 min apart), and checks the pattern rather than the level.
+
+```{r fig8}
+dens <- c(43, 342)
+ids <- expand.grid(rdens_tumor1 = dens, n_inj = c(1, 10))
+p8 <- base_pt[rep(1, nrow(ids)), ] |> dplyr::mutate(id = seq_len(nrow(ids)), rdens_tumor1 = ids$rdens_tumor1)
+# Every bolus needs the same fine grid as the first one, or the trapezoidal
+# integral misses the early peaks of the later boluses.
+grid8 <- sort(unique(c(seq(0, 12000, by = 1), seq(12000, 1e5, by = 200))))
+sim8 <- solve_pbrpk(make_events(rep(10, nrow(ids)), rep(100, nrow(ids)), ids$n_inj, rep(1000, nrow(ids)), grid8), p8)
+t8 <- dplyr::bind_cols(ids, tia_by_id(sim8))
+mrdc <- t8 |>
+  dplyr::group_by(rdens_tumor1) |>
+  dplyr::summarise(
+    tumour = 100 * (tia_tumor1[n_inj == 10] / tia_tumor1[n_inj == 1] - 1),
+    kidney = 100 * (tia_kidney[n_inj == 10] / tia_kidney[n_inj == 1] - 1),
+    salivary = 100 * (tia_salgland[n_inj == 10] / tia_salgland[n_inj == 1] - 1)
+  )
+mrdc |>
+  dplyr::mutate(pub_tumour = c(14.9, 9.7), pub_kidney = c(14.5, 14.4), pub_salivary = c(12.9, 12.7)) |>
+  dplyr::rename(`PSMA density (nmol/L)` = rdens_tumor1, `Tumour (%)` = tumour, `Tumour, Fig 8` = pub_tumour,
+    `Kidney (%)` = kidney, `Kidney, Fig 8` = pub_kidney, `SG (%)` = salivary, `SG, Fig 8` = pub_salivary) |>
+  knitr::kable(digits = 1)
+# Fractionation helps the tumour much less at high PSMA density, while the
+# kidney and salivary-gland gains barely move.
+stopifnot(
+  mrdc$tumour[2] < 0.75 * mrdc$tumour[1],
+  abs(mrdc$kidney[2] / mrdc$kidney[1] - 1) < 0.03,
+  abs(mrdc$salivary[2] / mrdc$salivary[1] - 1) < 0.03
+)
+```
+
+The simulated gains run 15-20 % above the plotted ones. The tumour gain falls
+by about the same proportion as in the paper (to
+`r sprintf('%.2f', mrdc$tumour[2] / mrdc$tumour[1])` of its low-density value,
+against `r sprintf('%.2f', 9.7 / 14.9)`), and the organ-at-risk gains are flat,
+as they are in Figure 8.
+
+# Non-compartmental analysis of venous serum
+
+The paper reports no NCA. The block below documents the venous
+labelled-ligand profile of the baseline patient for reference.
+
+```{r nca}
+# The window stops at 5000 min (> 99.9 % of the venous AUC); far into the tail
+# the solver returns values at the level of its absolute tolerance, some negative.
+conc <- sim_base |>
+  dplyr::filter(!is.na(Cc), time <= 5000) |>
+  dplyr::mutate(treatment = "10 nmol hot + 100 nmol cold", id = 1L) |>
+  dplyr::select(id, treatment, time, Cc)
+dose_df <- data.frame(id = 1L, treatment = "10 nmol hot + 100 nmol cold", time = 0, amt = 10)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id, concu = "nmol/L", timeu = "min")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "nmol")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca)
+```
+
+# Assumptions and deviations
+
+- **Source of the model.** The model is the SimBiology listing of Additional
+  file 1 S.4. All 410 reaction rate laws are identical to those in the
+  authors' deposited SimBiology project (July 2023). They are also
+  structurally identical, species by species, to the deposited SBML export
+  (October 2023). The SBML could not be used on its own: SimBiology wrote it
+  with duplicate parameter identifiers (for example, the nine `R0_*` amounts
+  share one identifier), so its parameter values and initial assignments are
+  ambiguous.
+- **Known-answer check.** Every derived volume, flow, permeability-surface
+  product and binding-site amount (103 quantities) reproduces the "Initial
+  Value" column of S.4 to within 0.005 %.
+- **Rate laws ported as run, including five that look unintended:**
+  - The hot-ligand back-diffusion from the skin interstitium divides by the
+    *vascular* volume, while the cold-ligand term divides by the interstitial
+    one (S.4 reaction 270).
+  - The return from the kidney tubular-cell pool divides by the 1 L
+    placeholder compartment `KidneyIntern`, not by the tubular-cell volume
+    of 0.165 L (reactions 360-361).
+  - The spleen and GI tract drain into the liver's vascular space, but the
+    liver returns only its own arterial flow to the veins (reactions 200,
+    364-371). Ligand therefore concentrates in the hepatic vasculature.
+  - The lungs return `F` to the arteries, while the arteries feed
+    `F + F_Tumor1 + F_Tumor2 + F_TumorRest` (reactions 336-339 and the
+    arterial outflows). Kletting 2016 balances this with `F_TOTAL`.
+  - Albumin complexes enter the tumour-2 interstitium irreversibly
+    (reactions 6-7), whereas tumour 1 and the tumour remainder exchange in
+    both directions.
+
+  Each is ported unchanged, and the figure reproductions above are obtained
+  with them in place.
+- **Other as-run choices.**
+  - The serum volume of the "rest" tissue does not subtract the arterial and
+    venous pools (IA 62).
+  - The tumour-remainder perfusion uses tumour 1's perfusion density (IA 38).
+  - GFR is `TER / 3 x 201/151` (IA 115); Kletting 2016 uses 20/15.
+  - The brain interstitium is a 1 L placeholder with zero permeability (IA 71).
+  - The tumour volumes of the baseline patient (10 and 340 mL) are ten
+    times those of Kletting 2016 patient 2 (1 and 34 mL), whose other measured
+    values the parameter set reuses.
+- **Circular initial assignment.** S.4 lists both `k_on_toAlb = k_off_toAlb /
+  K_D_Alb` (IA 161) and `K_D_Alb = k_off_toAlb / k_on_toAlb` (IA 162). Only
+  the first can be active: the albumin study sweeps `K_D_Alb`, and the
+  project's scan tasks warn that it is set by an assignment rule. The model
+  uses the first. `koff_alb` defaults to the albumin-study value of 10 /min,
+  because S.4 prints it with albumin switched off, where its value has no
+  effect.
+- **Albumin-study settings come from the deposited project, not the paper.**
+  The paper does not print the albumin concentration, the albumin
+  dissociation rate or the albumin permeabilities. The values used here
+  (1000 nmol/L, 10 /min, 0.1/0.1/0.6 /min) are the project variant
+  `AlbuminStudyParams_KdSweep`, which the project's K_D scan task uses. The
+  project's other albumin variant, at 10000 nmol/L, does not reproduce
+  Figure 10. The text states that the albumin permeability equals the
+  ligand's; this holds only for the tumour remainder (0.6 /min).
+- **Injected amounts.** The text gives 10 nmol hot plus 100 nmol cold for the
+  albumin study. The listing multiplies both by `injectionCoeff` = 2, and
+  Figure 10's albumin-free doses are reproduced at 20 plus 200 nmol, not at
+  10 plus 100 nmol (kidney 1.66 against 0.96 Gy). The axes of Figure 1 are
+  the injected amounts themselves.
+- **S-values.** The paper does not say which Table S1 row it applied to the
+  10 mL tumour 1 and the 21 mL salivary glands. Figure 10 is reproduced with
+  the 13 mL row for the tumour and the 17 mL row for the salivary glands.
+  With the 21 mL row, the salivary-gland doses would be 17 % lower. The
+  kidney uses Table S2's single value, and the enhancement factors and
+  blood-residence-time ratios do not depend on S-values.
+- **Time-integrated activity.** TIA is integrated by the trapezoidal rule on
+  a dense simulation grid to 1e5 min. The authors used SimBiology's solver
+  time points to 3e5 min, where the activity is long gone.
+- **Bookkeeping sinks.** `urine_lab/unl` and `cleared_lab/unl` are not in the
+  SimBiology model. They accumulate the ligand that the model sends to
+  `null` (renal excretion; release of internalised ligand), with decay
+  continuing, so that total ligand is conserved and can be checked. They
+  feed back into nothing.
+- **Outputs.**
+  - The regional totals reproduce the S.4 observables. The kidney total
+    excludes the tubular-cell pool, as `KidneyTotalHot` does.
+  - `Cc` is the venous concentration of hot ligand, free plus
+    albumin-bound.
+  - `occ_tumor1` is the occupied fraction of tumour-1 PSMA sites.
+- **No variability.** The model is deterministic: it has no between-subject
+  variability and no residual error, as in the source.

@@ -1,0 +1,606 @@
+---
+title: "GDC-0334 (Chan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GDC-0334 (Chan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chan_2021_gdc0334"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chan_2021_gdc0334"))$description`
+* Article: [Clin Transl Sci 2021;14(5):1945-1954](https://doi.org/10.1111/cts.13049)
+  (open access; PMC8504827). The NONMEM code of both final models, the PK-PD
+  parameter table (Table S12) and the NCA tables S6-S8 are in Data S1.
+
+GDC-0334 is a small-molecule inhibitor of the transient receptor potential
+cation channel A1 (TRPA1). The paper reports the first-in-human trial: a
+two-compartment population PK model with first-order absorption after a lag
+time, in which food raises the absorption rate constant, the lag time and the
+relative bioavailability, and a direct sigmoid inhibitory Emax model linking
+the plasma concentration to the dermal blood flow (DBF) response to a topical
+allyl isothiocyanate (AITC) challenge, a target-engagement biomarker. The PD
+model was fitted after the PK model, on the individual PK predictions at the
+time of each challenge; the packaged model drives it with the model's own
+`Cc`, so a dose event table yields both outputs.
+
+# Population
+
+The PopPK dataset holds the 67 healthy adults who received GDC-0334 in the
+phase 1 trial GB40223 (NCT03381144, single site in Nottingham, UK): 43 men and
+24 women, 62 White, aged 19-56 years (mean 35.5) and weighing 51.2-101 kg
+(Table S9, Results). They received single oral doses of 25-600 mg fasted,
+300 mg fasted and after a high-fat and a low-fat meal in a three-period
+crossover, 600 mg after a high-fat meal, 1200 mg as three 400 mg doses in one
+day with a low-fat meal, or once-daily doses for 28 days of 100 mg fasted or
+125 mg with a low-fat meal (Table S1). Of 2116 samples, the 5.7% below the
+1 ng/mL LLOQ were dropped. The PK-PD analysis used the 50 subjects with both PK
+and AITC-challenge data, 390 images in all, from challenges at screening and
+after dosing in the single ascending dose cohorts and the 100 mg once-daily
+cohort (Table S11, Figure S1).
+
+```{r population}
+str(readModelDb("Chan_2021_gdc0334")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F) | log(16.0 L/h) | Table 4 |
+| `lvc` (Vc/F) | log(141 L) | Table 4 |
+| `lq` (Q/F) | log(62.1 L/h) | Table 4 |
+| `lvp` (Vp/F) | log(2650 L) | Table 4 |
+| `lka_fasted`, `lka_fed` | log(0.0932), log(0.201) 1/h | Table 4 rows Ka_fasted, Ka_fed |
+| `ltlag_fasted`, `ltlag_fed` | log(0.872), log(0.959) h | Table 4 rows Tlag_fasted, Tlag_fed |
+| `e_fed_fdepot` | log(1.46) | Table 4 row Frel_fed; Data S1 `F1 = EXP(FED*THETA(9))` |
+| `etalcl`, `etalvc`, covariance | 0.0931, 1.28, 0.0531 | Table 4 omega^2 column |
+| `etalq`, `etalvp`, covariance | 0.104, 0.120, 0.0817 | Table 4 omega^2 column |
+| `etalka` | 0.0405 | Table 4 (one eta shared by Ka_fasted and Ka_fed) |
+| `addSd`, `propSd` | 3.70 ng/mL, 0.255 | Table 4; Data S1 `W = SQRT(THETA(7)**2 + THETA(8)**2*F*F)` |
+| `le0` (DE0) | log(247) | Table S12 |
+| `lemax` (DEmax) | log(332) | Table S12 |
+| `ec50_hill` | 1480 | Table S12 row 'DEC50'; in (ng/mL)^gamma, see Assumptions |
+| `hill` (gamma) | 1.48 | Table S12 |
+| `e_dermal_blood_flow_bl_e0` | -1.22 | Table S12 row 'Baseline on DE0'; Data S1 `(BL/40)**THETA(6)` |
+| `e_dermal_blood_flow_bl_emax` | -0.793 | Table S12 row 'Baseline on DEmax'; Data S1 `(BL/40)**THETA(7)` |
+| `etale0` | 0.1296 = 4 x 0.0324 | Table S12 omega^2 for DE0; see Assumptions |
+| `addSd_aitc_dermal_blood_flow_auc` | 133 | Table S12 row 'Additive error' |
+| Two-compartment ODEs, `alag(depot)`, `f(depot)` | -- | Data S1 PopPK code (`ADVAN4 TRANS4`, `ALAG1`, `F1`) |
+| `Cc = 1000 * central / vc` | -- | Data S1 PopPK code `S2 = V2/1000` (mg dose, ng/mL) |
+| `aitc_dermal_blood_flow_auc = e0 - emax * Cc^hill / (ec50_hill + Cc^hill)` | -- | Main-text PK-PD equation; Data S1 PK-PD code |
+
+# Virtual cohort
+
+The observed data are not public. The PK cohort reproduces the dose arms of
+Table S1 with 100 virtual subjects each. Food status is constant within each
+virtual subject, so every record carries the same `FED` value and the lagged
+doses cannot read another dose's covariates. `DERMAL_BLOOD_FLOW_BL` does not
+enter the PK and is set to its reference value 40.
+
+```{r cohort-pk}
+set.seed(20210525)
+n_arm <- 100L
+
+sd_grid <- sort(unique(c(
+  seq(0, 24, by = 0.25), seq(25, 72, by = 1), seq(84, 840, by = 12)
+)))
+md_grid <- sort(unique(c(
+  seq(0, 24, by = 0.25), seq(48, 648, by = 24),
+  seq(648, 672, by = 0.25), seq(696, 1512, by = 24)
+)))
+
+arms <- tibble::tribble(
+  ~treatment,             ~amt, ~FED, ~dose_times,   ~regimen,
+  "25 mg fasted",           25,    0, list(0),        "single",
+  "75 mg fasted",           75,    0, list(0),        "single",
+  "200 mg fasted",         200,    0, list(0),        "single",
+  "300 mg fasted",         300,    0, list(0),        "single",
+  "600 mg fasted",         600,    0, list(0),        "single",
+  "300 mg fed",            300,    1, list(0),        "single",
+  "600 mg fed",            600,    1, list(0),        "single",
+  "400 mg x3 fed",         400,    1, list(c(0, 4, 10)), "single",
+  "100 mg QD fasted",      100,    0, list(24 * 0:27), "multiple",
+  "125 mg QD fed",         125,    1, list(24 * 0:27), "multiple"
+)
+
+make_arm <- function(i, id_offset) {
+  a <- arms[i, ]
+  ids <- id_offset + seq_len(n_arm)
+  grid <- if (a$regimen == "single") sd_grid else md_grid
+  doses <- tidyr::expand_grid(id = ids, time = unlist(a$dose_times)) |>
+    dplyr::mutate(evid = 1L, amt = a$amt, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(id = ids, time = grid) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      treatment = a$treatment, FED = a$FED, DERMAL_BLOOD_FLOW_BL = 40
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pk <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(i, id_offset = (i - 1L) * n_arm)
+}))
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+stopifnot(all(table(unique(events_pk[, c("id", "treatment")])$treatment) == n_arm))
+```
+
+# Simulation
+
+```{r simulate-pk}
+mod <- readModelDb("Chan_2021_gdc0334")
+rxode2::rxSetSeed(20210525)
+sim_pk <- rxode2::rxSolve(
+  mod,
+  events = events_pk,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 200000L
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_pk$Cc))
+```
+
+# Typical-value checks
+
+Three properties of the packaged model are checked against numbers the paper
+states, without random effects.
+
+```{r typical-checks}
+mod_typ <- rxode2::zeroRe(mod)
+typ_ev <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = 300, cmt = "depot", dvid = NA_integer_, FED = 0),
+  data.frame(id = 1L, time = seq(0, 3000, by = 0.5), evid = 0L, amt = 0, cmt = "central", dvid = 1L, FED = 0),
+  data.frame(id = 2L, time = 0, evid = 1L, amt = 300, cmt = "depot", dvid = NA_integer_, FED = 1),
+  data.frame(id = 2L, time = seq(0, 3000, by = 0.5), evid = 0L, amt = 0, cmt = "central", dvid = 1L, FED = 1)
+) |>
+  dplyr::mutate(DERMAL_BLOOD_FLOW_BL = 40) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+typ <- suppressWarnings(rxode2::rxSolve(
+  mod_typ, events = typ_ev, addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
+)) |>
+  as.data.frame()
+
+# 1. Terminal half-life: the Results report 149 h from the PopPK model.
+tail_fasted <- subset(typ, id == 1 & time >= 1500 & time <= 3000)
+thalf <- log(2) / -coef(lm(log(Cc) ~ time, data = tail_fasted))[["time"]]
+
+# 2. Food effect on extent: AUC0-inf fed / fasted equals Frel_fed = 1.46
+#    ("46% in plasma concentration AUC"). The 3000 h grid covers > 20
+#    terminal half-lives, so the truncated AUC is the full AUC.
+auc_of <- function(d) sum(diff(d$time) * (head(d$Cc, -1) + tail(d$Cc, -1)) / 2)
+auc_ratio <- auc_of(subset(typ, id == 2)) / auc_of(subset(typ, id == 1))
+
+# 3. Mass balance: Dose / AUC0-inf (fasted, F = 1) returns CL/F = 16.0 L/h.
+cl_check <- 300 * 1000 / auc_of(subset(typ, id == 1))
+
+typical_checks <- data.frame(
+  Quantity = c("Terminal half-life (h)", "AUC ratio fed / fasted", "Dose / AUC0-inf (L/h)"),
+  Paper = c(149, 1.46, 16.0),
+  Model = signif(c(thalf, auc_ratio, cl_check), 4)
+)
+knitr::kable(typical_checks, caption = "Typical-value checks against the paper.")
+stopifnot(
+  abs(thalf / 149 - 1) < 0.01,
+  abs(auc_ratio / 1.46 - 1) < 0.001,
+  abs(cl_check / 16.0 - 1) < 0.001
+)
+```
+
+# Replicate published figures
+
+## Figure 1: single ascending doses, fasted
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Chan 2021: arithmetic mean +/- SD by dose group after
+# single fasted doses (main panel to 168 h, inset to 48 h).
+fig1 <- sim_pk |>
+  dplyr::filter(treatment %in% c("25 mg fasted", "75 mg fasted", "200 mg fasted", "600 mg fasted"),
+                time <= 168) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(mean = mean(Cc), sd = sd(Cc), .groups = "drop") |>
+  dplyr::mutate(treatment = factor(treatment, levels = c("25 mg fasted", "75 mg fasted", "200 mg fasted", "600 mg fasted")))
+ggplot(fig1, aes(time, mean, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = pmax(mean - sd, 0), ymax = mean + sd), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "GDC-0334 plasma concentration (ng/mL)",
+       colour = NULL, fill = NULL,
+       caption = "Replicates Figure 1 of Chan 2021 (mean +/- SD; 100 virtual subjects per dose).")
+```
+
+## Figure 2 and Figure 3: concentration and the AITC-induced DBF response
+
+The PK-PD cohort reproduces the challenges of the trial: a drug-free
+challenge at screening for every subject (observed here at time 0, before the
+lagged dose has entered the plasma), and one challenge after dosing, at 3.5 h
+after 25 mg and at 7 h after 75, 200 and 600 mg fasted, 600 mg after a
+high-fat meal, and on day 28 of 100 mg once daily (Methods, PD evaluation).
+The pre-challenge flow `DERMAL_BLOOD_FLOW_BL` is drawn per image from a
+log-normal distribution with the Table S11 median, 39.51, and truncated to the
+reported range 22.41-72.43. The PD rows carry `dvid = 2` so that `sim`
+returns the response with residual error.
+
+```{r cohort-pd}
+set.seed(20210526)
+pd_arms <- tibble::tribble(
+  ~arm,            ~amt, ~FED, ~n_dose, ~t_challenge,
+  "Placebo",          0,    0,       1,  7,
+  "25 mg SAD",       25,    0,       1,  3.5,
+  "75 mg SAD",       75,    0,       1,  7,
+  "200 mg SAD",     200,    0,       1,  7,
+  "600 mg SAD",     600,    0,       1,  7,
+  "600 mg SAD fed", 600,    1,       1,  7,
+  "100 mg MAD ss",  100,    0,      28,  27 * 24 + 7
+)
+n_pd <- 100L
+draw_bl <- function(n) {
+  x <- exp(rnorm(n, log(39.51), 0.2))
+  pmin(pmax(x, 22.41), 72.43)
+}
+events_pd <- dplyr::bind_rows(lapply(seq_len(nrow(pd_arms)), function(i) {
+  a <- pd_arms[i, ]
+  ids <- (i - 1L) * n_pd + seq_len(n_pd)
+  doses <- tidyr::expand_grid(id = ids, time = 24 * seq_len(a$n_dose) - 24) |>
+    dplyr::mutate(evid = 1L, amt = a$amt, cmt = "depot", dvid = NA_integer_,
+                  occasion = NA_character_)
+  obs <- tidyr::expand_grid(id = ids, time = c(0, a$t_challenge)) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 2L,
+                  occasion = ifelse(time == 0, "Screening", "Post-dose"))
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(arm = a$arm, FED = a$FED) |>
+    dplyr::filter(!(evid == 1L & amt == 0))
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+events_pd$DERMAL_BLOOD_FLOW_BL <- draw_bl(nrow(events_pd))
+stopifnot(!anyDuplicated(unique(events_pd[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20210526)
+sim_pd <- rxode2::rxSolve(
+  mod,
+  events = events_pd,
+  keep = c("arm", "occasion", "DERMAL_BLOOD_FLOW_BL"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 200000L
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_pd$sim), nrow(sim_pd) == 2L * n_pd * nrow(pd_arms))
+```
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Analogue of Figure 2 of Chan 2021: the response against the time-matched
+# plasma concentration. The paper plots observed % change from screening with
+# a separate nonlinear regression; here the typical model curve (no random
+# effects) is drawn for low, median and high pre-challenge flow over the
+# simulated post-dose responses.
+curve <- tidyr::expand_grid(
+  Cc = c(0, exp(seq(log(1), log(2500), length.out = 200))),
+  DERMAL_BLOOD_FLOW_BL = c(25, 40, 70)
+) |>
+  dplyr::mutate(
+    e0 = 247 * (DERMAL_BLOOD_FLOW_BL / 40)^-1.22,
+    emax = 332 * (DERMAL_BLOOD_FLOW_BL / 40)^-0.793,
+    response = e0 - emax * Cc^1.48 / (1480 + Cc^1.48),
+    `Pre-challenge flow` = factor(DERMAL_BLOOD_FLOW_BL)
+  )
+ggplot() +
+  geom_point(data = subset(sim_pd, occasion == "Post-dose"),
+             aes(Cc, sim), colour = "grey60", alpha = 0.4, size = 0.8) +
+  geom_line(data = curve, aes(Cc, response, colour = `Pre-challenge flow`)) +
+  labs(x = "GDC-0334 plasma concentration (ng/mL)",
+       y = "AITC-induced DBF response (AUC0-10, source units)",
+       caption = "Analogue of Figure 2 of Chan 2021; lines use the Table S12 equation as printed.")
+```
+
+The lines are computed from the Table S12 estimates in the paper's own form,
+`DE0 - DEmax * C^gamma / (DEC50 + C^gamma)` with `DEC50 = 1480`, and the
+points come from the packaged model, which carries DEC50 unchanged as
+`ec50_hill`. The typical-value model reproduces that function exactly, and the
+concentration at half-maximal inhibition is `1480^(1/1.48)` ng/mL:
+
+```{r reparameterisation}
+typ_pd <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+
+  events = data.frame(
+    id = 1L, time = 0, evid = 0L, amt = 0, cmt = "central", dvid = 2L,
+    FED = 0, DERMAL_BLOOD_FLOW_BL = 40
+  )
+) |>
+  as.data.frame()
+# The response along a typical 1200 mg fed profile, against the Table S12
+# equation evaluated at the same simulated concentrations.
+typ_profile <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = rbind(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = 1200, cmt = "depot",
+               dvid = NA_integer_, FED = 1, DERMAL_BLOOD_FLOW_BL = 40),
+    data.frame(id = 1L, time = c(0, 1, 2, 4, 8, 24, 72, 168), evid = 0L,
+               amt = 0, cmt = "central", dvid = 2L, FED = 1,
+               DERMAL_BLOOD_FLOW_BL = 40)
+  )
+) |>
+  as.data.frame()
+paper_form <- function(C) 247 - 332 * C^1.48 / (1480 + C^1.48)
+ec50_ngml <- 1480^(1 / 1.48)
+stopifnot(
+  abs(typ_pd$aitc_dermal_blood_flow_auc - 247) < 1e-8,
+  max(typ_profile$Cc) > ec50_ngml,
+  max(abs(typ_profile$aitc_dermal_blood_flow_auc -
+            paper_form(typ_profile$Cc))) < 1e-8,
+  abs(paper_form(ec50_ngml) - (247 - 332 / 2)) < 1e-8
+)
+round(ec50_ngml, 1)
+```
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3 of Chan 2021: the response binned by model-predicted
+# concentration, with the paper's bin edges. Paper values (red and blue
+# crosses) were digitised by the maintainers from Figure 3, a
+# prediction-corrected VPC, so they are compared on the centre only.
+bins <- c(-Inf, 0, 8.78, 167.35, Inf)
+bin_labels <- c("[0]", "(0,8.78]", "(8.78,167.35]", "(167.35,1469.8]")
+fig3_paper <- data.frame(
+  bin = factor(bin_labels, levels = bin_labels),
+  p05 = c(0, 85, -20, -150),
+  p50 = c(260, 320, 160, 0),
+  p95 = c(555, 540, 335, 50)
+)
+fig3_sim <- sim_pd |>
+  dplyr::mutate(bin = factor(bin_labels[findInterval(Cc, bins, left.open = TRUE)],
+                             levels = bin_labels)) |>
+  dplyr::group_by(bin) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(fig3_sim, aes(bin)) +
+  geom_errorbar(aes(ymin = p05, ymax = p95), width = 0.2, colour = "steelblue") +
+  geom_point(aes(y = p50), colour = "steelblue", size = 3) +
+  geom_point(data = fig3_paper, aes(y = p50), colour = "red", shape = 3, size = 4) +
+  geom_point(data = fig3_paper, aes(y = p05), colour = "blue", shape = 3, size = 3) +
+  geom_point(data = fig3_paper, aes(y = p95), colour = "blue", shape = 3, size = 3) +
+  labs(x = "Model-predicted GDC-0334 concentration bin (ng/mL)",
+       y = "AITC-induced DBF response (AUC0-10, source units)",
+       caption = "Replicates Figure 3 of Chan 2021. Blue: simulated median and 5th-95th percentiles; crosses: paper.")
+knitr::kable(fig3_sim, digits = 0, caption = "Simulated response by concentration bin.")
+```
+
+The bin medians are asserted against the paper's on the centre, with bounds
+that hold for any cohort the model can draw: a mistyped DE0 or DEmax moves a
+median by about a hundred units.
+
+```{r figure-3-gates}
+med_of <- function(b) {
+  v <- fig3_sim$p50[fig3_sim$bin == b]
+  if (length(v) != 1L) stop("no unique simulated bin '", b, "'")
+  v
+}
+stopifnot(
+  abs(med_of("[0]") - 260) < 50,
+  abs(med_of("(8.78,167.35]") - 160) < 70,
+  abs(med_of("(167.35,1469.8]") - 0) < 50
+)
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+single_arms <- arms$treatment[arms$regimen == "single"]
+intervals <- dplyr::bind_rows(
+  data.frame(treatment = single_arms, start = 0, end = 24,
+             cmax = TRUE, tmax = TRUE, auclast = TRUE),
+  data.frame(treatment = single_arms, start = 0, end = 72, auclast = TRUE),
+  data.frame(treatment = single_arms, start = 0, end = Inf, half.life = TRUE),
+  data.frame(treatment = c("100 mg QD fasted", "125 mg QD fed"), start = 0, end = 24,
+             cmax = TRUE, tmax = TRUE, auclast = TRUE),
+  data.frame(treatment = c("100 mg QD fasted", "125 mg QD fed"), start = 648, end = 672,
+             cmax = TRUE, tmax = TRUE, cmin = TRUE, cav = TRUE, auclast = TRUE),
+  data.frame(treatment = c("100 mg QD fasted", "125 mg QD fed"), start = 648, end = Inf,
+             half.life = TRUE)
+) |>
+  dplyr::mutate(dplyr::across(where(is.logical), ~ dplyr::coalesce(.x, FALSE)))
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = intervals
+))
+```
+
+## Comparison against published NCA
+
+The paper's NCA tables S6-S8 give geometric means (median for Tmax) of 5-12
+subjects per arm; the comparison uses the median of 100 virtual subjects.
+The 300 mg fed reference is the high-fat arm of Table S7 (the low-fat arm is
+almost identical, and the model does not distinguish the two meals).
+
+```{r nca-compare}
+interval_label <- function(start, end) {
+  dplyr::case_when(
+    start == 0 & end == 24 ~ "0-24 h (day 1)",
+    start == 0 & end == 72 ~ "0-72 h",
+    start == 648 & end == 672 ~ "Day 28 dosing interval",
+    TRUE ~ "Terminal"
+  )
+}
+sim_long <- as.data.frame(nca_res) |>
+  dplyr::filter(!is.na(PPORRES)) |>
+  dplyr::mutate(interval = interval_label(start, end)) |>
+  # Keep only what each interval requested; PKNCA also returns the tmax it
+  # computes on the way to the terminal half-life.
+  dplyr::filter(interval != "Terminal" | PPTESTCD == "half.life") |>
+  dplyr::select(treatment, interval, PPTESTCD, PPORRES)
+
+reference <- tibble::tribble(
+  ~treatment,          ~interval,                 ~cmax, ~tmax, ~auclast, ~half.life, ~cmin, ~cav,
+  "25 mg fasted",      "0-24 h (day 1)",           14.2,  7.00,    172,       NA,     NA,   NA,
+  "75 mg fasted",      "0-24 h (day 1)",           81.5,  5.00,    875,       NA,     NA,   NA,
+  "200 mg fasted",     "0-24 h (day 1)",            155,  6.10,   2100,       NA,     NA,   NA,
+  "300 mg fasted",     "0-24 h (day 1)",            321,  6.00,   4200,       NA,     NA,   NA,
+  "600 mg fasted",     "0-24 h (day 1)",            499,  3.51,   5640,       NA,     NA,   NA,
+  "300 mg fed",        "0-24 h (day 1)",            948,  4.00,   7520,       NA,     NA,   NA,
+  "600 mg fed",        "0-24 h (day 1)",           1530,  6.00,  12400,       NA,     NA,   NA,
+  "400 mg x3 fed",     "0-24 h (day 1)",           2000, 12.00,  28500,       NA,     NA,   NA,
+  "25 mg fasted",      "0-72 h",                     NA,    NA,    362,       NA,     NA,   NA,
+  "75 mg fasted",      "0-72 h",                     NA,    NA,   1750,       NA,     NA,   NA,
+  "200 mg fasted",     "0-72 h",                     NA,    NA,   5130,       NA,     NA,   NA,
+  "300 mg fasted",     "0-72 h",                     NA,    NA,   8420,       NA,     NA,   NA,
+  "600 mg fasted",     "0-72 h",                     NA,    NA,  11900,       NA,     NA,   NA,
+  "300 mg fed",        "0-72 h",                     NA,    NA,  12100,       NA,     NA,   NA,
+  "600 mg fed",        "0-72 h",                     NA,    NA,  21500,       NA,     NA,   NA,
+  "400 mg x3 fed",     "0-72 h",                     NA,    NA,  51400,       NA,     NA,   NA,
+  "25 mg fasted",      "Terminal",                   NA,    NA,     NA,      131,     NA,   NA,
+  "75 mg fasted",      "Terminal",                   NA,    NA,     NA,      166,     NA,   NA,
+  "200 mg fasted",     "Terminal",                   NA,    NA,     NA,      146,     NA,   NA,
+  "600 mg fasted",     "Terminal",                   NA,    NA,     NA,      165,     NA,   NA,
+  "600 mg fed",        "Terminal",                   NA,    NA,     NA,      228,     NA,   NA,
+  "400 mg x3 fed",     "Terminal",                   NA,    NA,     NA,      216,     NA,   NA,
+  "100 mg QD fasted",  "0-24 h (day 1)",            113,  6.01,   1340,       NA,     NA,   NA,
+  "125 mg QD fed",     "0-24 h (day 1)",            286,  3.51,   2430,       NA,     NA,   NA,
+  "100 mg QD fasted",  "Day 28 dosing interval",    407,  3.25,   6890,       NA,    224,  287,
+  "125 mg QD fed",     "Day 28 dosing interval",    684,  4.00,   9320,       NA,    276,  388,
+  "100 mg QD fasted",  "Terminal",                   NA,    NA,     NA,      212,     NA,   NA,
+  "125 mg QD fed",     "Terminal",                   NA,    NA,     NA,      156,     NA,   NA
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = reference,
+  by = c("treatment", "interval"),
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", half.life = "h",
+            cmin = "ng/mL", cav = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median of 100 virtual subjects) vs published NCA (Tables S6-S8). * differs by >20%.")
+```
+
+```{r nca-gates}
+pct <- as.data.frame(nca_res) |>
+  dplyr::filter(!is.na(PPORRES)) |>
+  dplyr::mutate(interval = interval_label(start, end)) |>
+  dplyr::group_by(treatment, interval, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(
+    reference |>
+      tidyr::pivot_longer(-c(treatment, interval), names_to = "PPTESTCD", values_to = "ref") |>
+      dplyr::filter(!is.na(ref)),
+    by = c("treatment", "interval", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim / ref - 1))
+auc_pct <- pct$pct_diff[pct$PPTESTCD == "auclast"]
+stopifnot(
+  length(auc_pct) == 20L,
+  # A mis-transcribed clearance, volume, dose unit or food effect moves every
+  # AUC by tens of percent; the medians sit well inside these bounds.
+  abs(median(auc_pct)) < 20,
+  quantile(abs(auc_pct), 0.9) < 45
+)
+```
+
+AUC0-24 and AUC0-72 are reproduced within 20% in most arms, including the
+food effect (300, 600 and 3 x 400 mg fed) and the accumulation over 28 days of
+once-daily dosing (day 28 AUC0-tau, Cavg and Cmin). The starred rows have
+identifiable causes, none of which is a transcription error.
+
+* **25 mg fasted** (AUC +60-80%, t1/2 +30%). The PopPK model is linear, while
+  the 25 mg cohort had lower than dose-proportional exposure (Table S10,
+  footnote: "25 mg had lower than proportional PK"); its concentrations were
+  also near the 1 ng/mL LLOQ by 168 h, the last sample of that cohort.
+* **Cmax and Tmax.** The fasted absorption is slow (ka 0.0932 1/h, an
+  absorption half-life of 7.4 h) and variable; the observed median Tmax
+  ranged from 3.5 to 12 h with no trend by dose, and the Results note "a
+  small second peak ... at 24 h postdose ... likely due to colonic
+  absorption", which a single first-order absorption cannot produce. The
+  geometric means and medians of 5-12 subjects per arm scatter around the
+  model's smooth profile, so Cmax differs by up to about 35% and Tmax by a
+  few hours in either direction.
+* **600 mg fasted** (AUC0-24 about +30%, AUC0-72 within 20%). The NCA slope of
+  the power model was 0.96 (90% CI 0.81-1.10) for AUC0-24 (Table 3); the
+  linear PopPK model sits at the upper edge of that range at the top dose.
+* **Half-lives after fed single doses and 100 mg once daily** (216-228 h and
+  212 h observed, about 150 h simulated). The model has one terminal
+  half-life, 149 h, which the Results report as "consistent with the value
+  determined using NCA"; food "had no impact on t1/2" (Results). The
+  arm-level NCA values of 5-10 subjects spread from 131 to 228 h around it.
+* **125 mg once daily fed, Cmin** (+29%) while AUC0-tau and Cavg are within
+  16%: the model's fed absorption gives a flatter day-28 profile than the
+  observed 100.8% fluctuation (Table S8).
+
+# Assumptions and deviations
+
+- **The PD concentration term follows the fitted equation.** Both the main-text
+  equation and the Data S1 code write `DEC50 + PK^gamma` (DEC50 not raised to
+  gamma), so the estimate 1480 in Table S12 is in (ng/mL)^gamma, although the
+  table and the text label it ng/mL. The packaged model keeps the estimate on
+  the scale it was fitted, as `ec50_hill = 1480` ((ng/mL)^hill), in the term
+  `ec50_hill + Cc^hill`. The concentration at half-maximal inhibition is
+  `1480^(1/1.48) = 138.7 ng/mL`. A user who changes `hill` alone keeps DEC50
+  and so moves that concentration.
+- **The PD inter-individual variance is 4 x the tabulated omega^2.** The Data S1
+  PK-PD code applies `ETA(1)` twice (`TVE0 = THETA(1)*EXP(ETA(1))`, then
+  `E0 = TVE0*EXP(ETA(1))`), so the fitted log-scale variance of DE0 is
+  4 x 0.0324 = 0.1296 (36% CV rather than the 18% the table suggests). The
+  code is followed because it is what was fitted. Figure 3 cannot settle the
+  question: in its drug-free bin the observed 5th-95th percentiles (about 0 to
+  555) lie between those implied by the tabulated variance (about 10 to 525)
+  and by the coded one (about -5 to 590), computed with the 133-unit additive
+  error and the assumed pre-challenge flow distribution below.
+- **The PD is driven by the model's own concentration.** The PK-PD was fitted
+  on the PopPK post hoc individual predictions at each challenge (the PKCONC
+  column of the code); here the same individual `Cc` drives the response.
+- **Screening challenges are simulated at time 0 of the dosed subjects.** The
+  screening challenge took place 13-15 days before dosing, and the model has
+  no inter-occasion variability, so a drug-free observation at time 0 of the
+  same virtual subject is equivalent.
+- **Pre-challenge dermal blood flow distribution.** Only the median (39.51) and
+  range (22.41-72.43) are reported (Table S11); a log-normal distribution with
+  a log-scale SD of 0.2, truncated to the range, is assumed. The covariate
+  enters through `(DERMAL_BLOOD_FLOW_BL / 40)` as in the code (BL/40).
+- **PD response units.** The source gives the AUC0-10 of the baseline-normalised
+  DBF only as "unit" (Table S12); the model keeps those units.
+- **The typical response turns negative at high concentration.** DEmax exceeds
+  DE0 at the reference pre-challenge flow (332 vs 247), so the typical
+  response approaches -85 units above about 1000 ng/mL. This is the published
+  model; Figure 3 shows observed values below zero in the top bin.
+- **Food.** The PopPK model has a single fed level (`FED = FOOD - 1`); the
+  high-fat and low-fat meals are pooled, which the NCA supports (Table S7).
+- **The lag time has no inter-individual variability.** The code carries an
+  `ETA(6)` on ALAG1 with `$OMEGA 0 FIX`; it is omitted.
+- **Residual error.** `W = SQRT(THETA(7)**2 + THETA(8)**2*F*F)` with `$SIGMA 1
+  FIX` is the variance-additive combined error model, encoded with
+  `combined2()`.
+- **Digitised values.** The Figure 3 percentiles used in the comparison were
+  read by the maintainers from the published figure, to about 10 units.
+- **Not extracted.** The preclinical PK and toxicokinetics in rats, dogs and
+  monkeys were analysed by NCA only, the human PBPK model (Simcyp) used for
+  the starting dose has no published parameters, and the guinea pig PK-PD
+  model belongs to a separate publication.
+- **Corrections.** No erratum or correction notice was found for this article
+  (Europe PMC, checked 2026-12-05).

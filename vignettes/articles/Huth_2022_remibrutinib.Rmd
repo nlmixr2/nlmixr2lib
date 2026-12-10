@@ -1,0 +1,481 @@
+---
+title: "Remibrutinib (Huth 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remibrutinib (Huth 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Huth_2022_remibrutinib"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1111/cts.13126> (PMC8742645, open access)\n")
+```
+
+Remibrutinib is an oral, covalent, highly selective Bruton's tyrosine kinase
+(BTK) inhibitor developed for chronic spontaneous urticaria. In vitro it is
+cleared mainly by CYP3A4 (97.8% of its hepatic oxidative metabolism), with the
+rest of its clearance going to hydrolysis, glutathione conjugation and a small
+renal route. Huth 2022 ran a clinical drug-drug-interaction study with
+grapefruit juice and ritonavir, adding an intravenous stable-isotope microtracer
+2 h after each oral dose. From that study they derived the absolute
+bioavailability, systemic clearance, Vss, Fg, Fh and fm CYP3A4, and used these
+to build a **minimal-PBPK model in Simcyp (V18)**. That model predicts the
+effect of five untested CYP3A4 inhibitors and inducers on remibrutinib exposure.
+
+## What this model file is, and what it is not
+
+This is a **compartmental reduction** of the published Simcyp model. Here the
+reduction loses no information on the main path: the Simcyp minimal-PBPK
+distribution model is a systemic compartment plus one single adjusting
+compartment (SAC), and Supplementary Table S5 prints every rate and volume
+that defines it:
+
+* the SAC volume `Vsac` = 0.49 L/kg and the transfer rate constants
+  `kin` = 0.70 1/h and `kout` = 0.37 1/h. In the Simcyp parameterisation
+  `kin = Q / Vsys` and `kout = Q / Vsac`, so the systemic volume is
+  `Vsac * kout / kin` = 0.259 L/kg, i.e. 20.15 L at the 77.8 kg mean weight of
+  the study participants (the weight Table 2 itself uses to express Vss per kg);
+* the observed intravenous blood clearance of 70.1 L/h, split into an
+  additional systemic clearance of 39.5 L/h, a renal clearance of 1.224 L/h and
+  the hepatic remainder of 29.376 L/h, which is 97.8% CYP3A4;
+* `ka` = 0.803 1/h and `f_a` = 0.897.
+
+The gut-wall and hepatic availabilities are taken from the model's own printed
+output (Table 2, "Simulated mean value": Fg = 0.554, Fh = 0.623), so no
+hepatic blood flow or enzyme abundance has to be assumed. With nothing fitted,
+these inputs reproduce the paper's predicted steady-state exposure (below).
+
+**What is not encoded.** Remibrutinib binds BTK covalently, and the resulting
+target-mediated drug disposition (TMDD) lowers first-dose exposure. Simcyp
+represents this with a surrogate: an extra CYP2J2 clearance (in-vitro CLint
+500 uL/min/mg) that remibrutinib inactivates (KI,u = 0.05 uM,
+kinact = 20 1/h, kdeg = 0.0194 1/h). Converting that CLint into an in vivo
+clearance needs the platform's CYP2J2 abundances in liver and gut, which no
+source prints. The surrogate is effectively switched off after the first dose,
+so **this model represents the target-saturated state that applies from the
+second dose onward**. The clinical study design aimed for the same state: every
+interaction day was preceded by a 50 mg lead-in dose. The model over-predicts
+first single doses, as quantified below.
+
+# Population
+
+The PBPK model was verified against single and multiple ascending doses of
+1.5-600 mg in healthy volunteers (Table S6) and the clinical DDI study
+NCT03918980. That study enrolled 17 healthy adults (Table S3): age 23-54 years
+(median 36), weight 60.9-91.4 kg (mean 77.8 kg), 88.2% male, 58.8% Black or
+African American, 35.3% White and 5.9% Native Hawaiian or Pacific Islander.
+The Simcyp simulations used the Sim-Healthy Volunteers (Caucasian) population:
+10 trials of 10 subjects, aged 20-50 years, 50% female, fasted (Table S1).
+The source publishes no inter-individual variance components. The 30% CVs in
+Table S5 are virtual-population inputs, so this file is a typical-value model.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Quantity, ~Value, ~Source,
+  "ka", "0.803 1/h", "Table S5, 'k a'",
+  "fa", "0.897", "Table S5, 'f a'",
+  "egut", "1 - 0.554 = 0.446", "Table 2, simulated Fg 55.4%",
+  "eh", "1 - 0.623 = 0.377", "Table 2, simulated Fh 62.3%",
+  "vc", "0.49 x 0.37 / 0.70 x 77.8 = 20.15 L", "Table S5 'V sac', 'k in', 'k out'; Table S3 mean weight",
+  "k12", "0.70 1/h", "Table S5, 'k in'",
+  "k21", "0.37 1/h", "Table S5, 'k out'",
+  "CL (total)", "70.1 L/h", "Table S5 'CL iv'; Table 2 observed CL",
+  "Hepatic CYP3A4 arm", "0.978 x (70.1 - 39.5 - 1.224) = 28.73 L/h", "Table S5 'Additional CL', 'CL r'; Table S2 fm CYP3A4",
+  "fm_cyp3a4", "0.978", "Table S2, CYP3A4 f m,CYP",
+  "Relative CYP3A4 activity, each perpetrator", "back-solved", "Table 3 AUC ratio (q.d. rows; ritonavir i.v. row)",
+  "F = fa x Fg x Fh", "0.3096", "derived; Table 2 simulated F 30.6%",
+  "Well-stirred rescaling of Fg, Fh and hepatic CL", "E -> E*A/(1 - E + E*A)", "standard relation; paper Methods Eqs. 1-5 use the same Fg / Fh decomposition"
+)
+knitr::kable(trace, caption = "Where every model quantity comes from.")
+```
+
+# Steady-state verification against Table 3
+
+```{r helpers}
+mod <- readModelDb("Huth_2022_remibrutinib")
+
+conmed_cols <- c("CONMED_KETOCONAZOLE", "CONMED_RTV", "CONMED_ERYTHROMYCIN",
+                 "CONMED_FLUVOXAMINE", "CONMED_RIFAMPICIN", "CONMED_EFV")
+
+# One deterministic subject per arm. `perp` names the CONMED column set to 1
+# (NA = remibrutinib alone). Observations sit on the `central` ODE state;
+# rxode2 returns the algebraic observable Cc as a column at those rows.
+make_arm <- function(id, arm, perp, dose, route, n_dose) {
+  ev <- if (route == "iv") {
+    rxode2::et(amt = dose, cmt = "central")
+  } else if (n_dose > 1) {
+    rxode2::et(amt = dose, cmt = "depot", ii = 24, addl = n_dose - 1)
+  } else {
+    rxode2::et(amt = dose, cmt = "depot")
+  }
+  t0 <- 24 * (n_dose - 1)
+  tgrid <- sort(unique(c(seq(t0, t0 + 24, by = 0.02), seq(t0 + 24, t0 + 168, by = 0.5))))
+  ev <- rxode2::et(ev, tgrid, cmt = "central")
+  d <- as.data.frame(ev)
+  d$id <- id
+  d$arm <- arm
+  d$perp <- ifelse(is.na(perp), "none", perp)
+  d$t0 <- t0
+  for (nm in conmed_cols) d[[nm]] <- if (!is.na(perp) && nm == perp) 1 else 0
+  d
+}
+
+arms <- tibble::tribble(
+  ~arm,                         ~perp,                 ~dose, ~route, ~n_dose,
+  "100 mg q.d. p.o.",           NA,                    100,   "po",   8,
+  "100 mg q.d. + ketoconazole", "CONMED_KETOCONAZOLE", 100,   "po",   8,
+  "100 mg q.d. + erythromycin", "CONMED_ERYTHROMYCIN", 100,   "po",   8,
+  "100 mg q.d. + fluvoxamine",  "CONMED_FLUVOXAMINE",  100,   "po",   8,
+  "100 mg q.d. + rifampicin",   "CONMED_RIFAMPICIN",   100,   "po",   8,
+  "100 mg q.d. + efavirenz",    "CONMED_EFV",          100,   "po",   8,
+  "20 mg p.o.",                 NA,                    20,    "po",   1,
+  "20 mg p.o. + ritonavir",     "CONMED_RTV",          20,    "po",   1,
+  "20 mg i.v.",                 NA,                    20,    "iv",   1,
+  "20 mg i.v. + ritonavir",     "CONMED_RTV",          20,    "iv",   1,
+  "100 mg i.v.",                NA,                    100,   "iv",   1,
+  "100 mg i.v. + rifampicin",   "CONMED_RIFAMPICIN",   100,   "iv",   1,
+  "100 mg p.o.",                NA,                    100,   "po",   1
+)
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  make_arm(i, a$arm, a$perp, a$dose, a$route, a$n_dose)
+}))
+```
+
+```{r simulate}
+# A typical-value model has no omega by design; one deterministic subject
+# per arm is intended, so only that specific warning is muffled.
+sim <- withCallingHandlers(
+  rxode2::rxSolve(mod, events, keep = c("arm", "perp", "t0")),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  as.data.frame()
+stopifnot(nrow(sim) > 0, !anyNA(sim$Cc), all(sim$Cc >= 0))
+```
+
+Each arm's NCA interval is its last dosing interval: day 8 (168-192 h) for the
+once-daily arms, and 0 to infinity for the single doses.
+
+```{r pknca}
+nca_in <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm, t0)
+# Defensive time-zero row (the i.v. arms already start at the dose).
+nca_in <- dplyr::bind_rows(
+  nca_in,
+  nca_in |> dplyr::distinct(id, arm, t0) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+dose_df <- events |>
+  dplyr::filter(evid %in% c(1, 101)) |>
+  dplyr::select(id, time, amt, arm)
+# Expand addl so PKNCA sees every once-daily dose.
+dose_df <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  data.frame(id = i, arm = a$arm, amt = a$dose, time = 24 * (seq_len(a$n_dose) - 1))
+}))
+
+intervals <- arms |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  dplyr::transmute(
+    id, arm,
+    start = ifelse(n_dose > 1, 24 * (n_dose - 1), 0),
+    end = ifelse(n_dose > 1, 24 * n_dose, Inf),
+    cmax = TRUE,
+    auclast = n_dose > 1,
+    aucinf.obs = n_dose == 1
+  ) |>
+  as.data.frame()
+
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_in, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id),
+  intervals = intervals
+))
+
+# `auc` is AUCtau (auclast over day 8) for once-daily arms and AUCinf for
+# single doses, matching the definition Table 3 uses for each.
+nca <- as.data.frame(res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs")) |>
+  dplyr::select(arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(auc = dplyr::coalesce(auclast, aucinf.obs))
+```
+
+The reference values are the paper's *predicted* geometric means: this checks
+the reduction against the model it reduces, not against the clinical data.
+
+```{r ss-compare}
+# Huth 2022 Table 3, "No" (no perpetrator) rows. Once-daily AUC is AUCtau at
+# steady state; the 20 mg i.v. AUC is AUCinf.
+published_ss <- tibble::tribble(
+  ~arm,                ~cmax, ~auclast, ~aucinf.obs,
+  "100 mg q.d. p.o.",   188,  432,      NA,
+  "20 mg i.v.",          NA,   NA,      286
+)
+ss_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = res,
+  reference     = published_ss,
+  by            = "arm",
+  params        = c("cmax", "auclast", "aucinf.obs"),
+  units         = c(cmax = "ng/mL", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(ss_cmp, caption = paste(
+  "Reduction vs the Simcyp model's own predicted target-saturated exposure",
+  "(Huth 2022 Table 3). * marks a difference over 20%."
+))
+```
+
+```{r ss-check, echo = FALSE}
+ss_auc <- nca$auc[nca$arm == "100 mg q.d. p.o."]
+ss_cmax <- nca$cmax[nca$arm == "100 mg q.d. p.o."]
+iv_auc <- nca$auc[nca$arm == "20 mg i.v."]
+stopifnot(length(ss_auc) == 1, length(ss_cmax) == 1, length(iv_auc) == 1)
+# Deterministic typical-value model against printed constants: no random
+# component on either side, so these bounds are reproducible everywhere.
+stopifnot(
+  abs(ss_auc / 432 - 1) < 0.05,
+  abs(ss_cmax / 188 - 1) < 0.10,
+  abs(iv_auc / 286 - 1) < 0.02
+)
+vc <- exp(ui$iniDf$est[ui$iniDf$name == "lvc"])
+```
+
+The 20 mg intravenous bolus gives an initial concentration of
+`r signif(1000 * 20 / vc, 4)` ng/mL against the predicted geometric-mean Cmax of
+1089 ng/mL. A bolus Cmax depends on the first sampling time and on each
+subject's own weight-scaled volume, so this is a secondary check only. Table S6
+also lists arithmetic-mean predictions for day 12 of 100 mg once daily
+(Cmax 219 ng/mL, AUCtau 512 ng*h/mL). For a population with a ~45% CV those
+correspond to geometric means about 9% lower, roughly 200 and 470.
+
+## First single doses are over-predicted (TMDD not encoded)
+
+```{r sd-compare}
+# Huth 2022 Table 3, single-dose "No" rows (with TMDD, naive subjects), and
+# Table S6 "Without TMDD" arithmetic-mean prediction for a 100 mg single dose.
+sd_ref <- tibble::tribble(
+  ~Arm, ~`Published Cmax (ng/mL)`, ~`Published AUCinf (ng*h/mL)`, ~Source,
+  "100 mg p.o.", 136, 329, "Table 3, with TMDD (geometric mean)",
+  "100 mg p.o.", 197, 453, "Table S6, without TMDD (arithmetic mean)",
+  "20 mg p.o.",  30.8, 70.2, "Table 3, with TMDD (geometric mean)"
+)
+sd_tab <- sd_ref |>
+  dplyr::left_join(nca |> dplyr::select(arm, cmax, auc), by = c("Arm" = "arm")) |>
+  dplyr::mutate(
+    `Reduction Cmax (ng/mL)` = signif(cmax, 4),
+    `Reduction AUCinf (ng*h/mL)` = signif(auc, 4),
+    `Cmax diff (%)` = round(100 * (cmax / `Published Cmax (ng/mL)` - 1), 1),
+    `AUC diff (%)` = round(100 * (auc / `Published AUCinf (ng*h/mL)` - 1), 1)
+  ) |>
+  dplyr::select(-cmax, -auc)
+knitr::kable(sd_tab, caption = paste(
+  "Single first doses. With TMDD, the Simcyp model gives lower first-dose",
+  "exposure than the target-saturated reduction; without TMDD it agrees."
+))
+```
+
+```{r sd-check, echo = FALSE}
+sd100 <- nca[nca$arm == "100 mg p.o.", ]
+stopifnot(nrow(sd100) == 1)
+# Pins the documented scope: the reduction sits ABOVE the with-TMDD single
+# dose and close to the without-TMDD one.
+stopifnot(sd100$auc > 329 * 1.2, abs(sd100$auc / 453 - 1) < 0.10)
+```
+
+# Drug-interaction verification against Table 3
+
+Each perpetrator's relative CYP3A4 activity was back-solved from **one**
+printed AUC ratio. For the five Simcyp library perpetrators this is the
+once-daily steady-state ratio, which shares the target-saturated state of this
+model. Ritonavir has no once-daily row, so its activity comes from the
+intravenous AUC ratio (1.51); the intravenous dose followed the oral dose by
+2 h in the clinical design, so it too is in the saturated state. Everything
+else in the table is held out.
+
+```{r ddi}
+ratio_of <- function(a_perp, a_ref, what) {
+  nca[[what]][nca$arm == a_perp] / nca[[what]][nca$arm == a_ref]
+}
+ddi <- tibble::tribble(
+  ~Perpetrator,            ~perp_arm,                    ~ref_arm,           ~what,  ~published, ~use,
+  "Ketoconazole 200 mg b.i.d.", "100 mg q.d. + ketoconazole", "100 mg q.d. p.o.", "auc",  4.17, "calibrated",
+  "Ketoconazole 200 mg b.i.d.", "100 mg q.d. + ketoconazole", "100 mg q.d. p.o.", "cmax", 3.44, "held out",
+  "Erythromycin 500 mg b.i.d.", "100 mg q.d. + erythromycin", "100 mg q.d. p.o.", "auc",  2.40, "calibrated",
+  "Erythromycin 500 mg b.i.d.", "100 mg q.d. + erythromycin", "100 mg q.d. p.o.", "cmax", 2.15, "held out",
+  "Fluvoxamine 50 mg q.d.",     "100 mg q.d. + fluvoxamine",  "100 mg q.d. p.o.", "auc",  1.13, "calibrated",
+  "Fluvoxamine 50 mg q.d.",     "100 mg q.d. + fluvoxamine",  "100 mg q.d. p.o.", "cmax", 1.15, "held out",
+  "Rifampicin 600 mg q.d.",     "100 mg q.d. + rifampicin",   "100 mg q.d. p.o.", "auc",  0.11, "calibrated",
+  "Rifampicin 600 mg q.d.",     "100 mg q.d. + rifampicin",   "100 mg q.d. p.o.", "cmax", 0.13, "held out",
+  "Rifampicin 600 mg q.d.",     "100 mg i.v. + rifampicin",   "100 mg i.v.",      "auc",  0.72, "held out (i.v.)",
+  "Efavirenz 600 mg q.d.",      "100 mg q.d. + efavirenz",    "100 mg q.d. p.o.", "auc",  0.36, "calibrated",
+  "Efavirenz 600 mg q.d.",      "100 mg q.d. + efavirenz",    "100 mg q.d. p.o.", "cmax", 0.40, "held out",
+  "Ritonavir 100 mg b.i.d.",    "20 mg i.v. + ritonavir",     "20 mg i.v.",       "auc",  1.51, "calibrated (i.v.)",
+  "Ritonavir 100 mg b.i.d.",    "20 mg p.o. + ritonavir",     "20 mg p.o.",       "auc",  4.27, "held out (single dose, TMDD)",
+  "Ritonavir 100 mg b.i.d.",    "20 mg p.o. + ritonavir",     "20 mg p.o.",       "cmax", 3.41, "held out (single dose, TMDD)"
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(reduction = ratio_of(perp_arm, ref_arm, what)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(diff_pct = 100 * (reduction / published - 1))
+
+ddi |>
+  dplyr::transmute(
+    Perpetrator,
+    Ratio = ifelse(what == "auc", "AUC", "Cmax"),
+    Arm = perp_arm,
+    Published = published,
+    Reduction = round(reduction, 3),
+    `Difference (%)` = round(diff_pct, 1),
+    Use = use
+  ) |>
+  knitr::kable(caption = "Predicted remibrutinib exposure ratios (Huth 2022 Table 3) against the reduction.")
+```
+
+```{r ddi-check, echo = FALSE}
+calib <- ddi$diff_pct[startsWith(ddi$use, "calibrated")]
+held_ss <- ddi$diff_pct[ddi$use %in% c("held out", "held out (i.v.)")]
+rtv_po <- ddi$diff_pct[ddi$use == "held out (single dose, TMDD)"]
+stopifnot(length(calib) == 6, length(held_ss) == 6, length(rtv_po) == 2)
+# Deterministic: calibrated rows reproduce to grid precision; the held-out
+# steady-state rows are a genuine out-of-sample test of the gut/liver split.
+stopifnot(max(abs(calib)) < 1, max(abs(held_ss)) < 7)
+# Ritonavir oral single-dose ratios are TMDD-confounded (see below): the
+# reduction sits below them, as the q.d.-vs-s.d. pattern predicts.
+stopifnot(all(rtv_po < 0), all(rtv_po > -20))
+```
+
+The five held-out steady-state Cmax ratios and the held-out rifampicin
+intravenous AUC ratio all land within about 5% of the paper's predictions. The
+gut/liver split is doing real work here: oral Cmax tracks bioavailability more
+than clearance, so a single clearance multiplier could not reproduce both the
+AUC and the Cmax ratios.
+
+The ritonavir **oral** ratios are under-predicted by about 13% (AUC) and 7%
+(Cmax). These rows are single doses, and in Table 3 every inhibitor's
+single-dose AUC ratio is larger than its steady-state ratio: ketoconazole
+4.62 vs 4.17 (x1.11), erythromycin 2.71 vs 2.40 (x1.13). In the no-inhibitor
+arm, first-dose TMDD clearance lowers exposure; an inhibitor raises the
+inhibited exposure enough that the target saturates. The reduction's
+target-saturated oral ritonavir ratio, 3.72, times that same factor of about
+1.12 gives 4.2, consistent with the printed 4.27.
+
+## The activities follow the paper's potency classes
+
+```{r activity-ladder}
+th <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+act <- tibble::tibble(
+  Perpetrator = c("ketoconazole", "ritonavir", "erythromycin", "fluvoxamine", "efavirenz", "rifampicin"),
+  Class = c("strong inhibitor", "strong inhibitor", "moderate inhibitor", "weak inhibitor",
+            "moderate inducer", "strong inducer"),
+  `Relative CYP3A4 activity` = signif(exp(c(
+    th[["e_conmed_ketoconazole_cyp3a4"]], th[["e_conmed_rtv_cyp3a4"]],
+    th[["e_conmed_erythromycin_cyp3a4"]], th[["e_conmed_fluvoxamine_cyp3a4"]],
+    th[["e_conmed_efv_cyp3a4"]], th[["e_conmed_rifampicin_cyp3a4"]]
+  )), 3)
+)
+stopifnot(!is.unsorted(act$`Relative CYP3A4 activity`))
+knitr::kable(act)
+```
+
+# Concentration-time profiles (Figure 2)
+
+Replicates the simulated mean curves of Figure 2 of Huth 2022: remibrutinib
+20 mg oral and 20 mg intravenous, with and without ritonavir 100 mg twice daily,
+for the typical subject in the target-saturated state.
+
+```{r fig2, fig.height = 5}
+fig2 <- sim |>
+  dplyr::filter(arm %in% c("20 mg p.o.", "20 mg p.o. + ritonavir", "20 mg i.v.", "20 mg i.v. + ritonavir"),
+                time <= 48) |>
+  dplyr::mutate(
+    route = ifelse(grepl("i.v.", arm, fixed = TRUE), "20 mg i.v.", "20 mg p.o."),
+    ritonavir = ifelse(grepl("ritonavir", arm), "with ritonavir", "without ritonavir"),
+    # The oral profile is exactly zero at the dose time, which a log axis
+    # cannot show.
+    Cc_plot = ifelse(Cc > 0, Cc, NA_real_)
+  )
+ggplot(fig2, aes(time, Cc_plot, colour = ritonavir)) +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  facet_wrap(~route, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Remibrutinib blood concentration (ng/mL)", colour = NULL,
+       caption = "Replicates Figure 2 of Huth 2022 (typical subject, log scale).") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Target-saturated state only.** Simcyp's TMDD surrogate (an auto-inactivated
+  CYP2J2 clearance) needs the platform's CYP2J2 abundances in liver and gut to
+  scale its in-vitro CLint, and no source prints them. It is not encoded, so
+  first single doses (and the low-dose range, where target saturation is
+  incomplete) are over-predicted. The 100 mg single-dose AUCinf is about 34%
+  above the paper's with-TMDD prediction and within 3% of its without-TMDD
+  prediction.
+* **Remibrutinib's own CYP3A4 time-dependent inhibition and induction are not
+  encoded.** Table S5 lists these interaction parameters for remibrutinib as a
+  perpetrator. They need Simcyp's CYP3A4 degradation rate constants, which are
+  not printed. In the paper's model they raise day-12 exposure about 15% above
+  a single dose even without TMDD (Table S6: 453 vs 523 ng*h/mL arithmetic
+  mean). The reduction is anchored on the Table 2 state (third dose) and
+  matches the day-8 once-daily prediction to 2%.
+* **Model-predicted Fg and Fh, not the clinical ones.** The encoded Fg = 0.554
+  and Fh = 0.623 are the Simcyp model's own values (Table 2). The clinical
+  estimates (Fg 0.789, Fh 0.493) are discussed in the paper as a possible
+  over-estimate of Fg caused by incomplete grapefruit-juice inhibition. Their
+  products are similar (0.345 vs 0.389). Together with the 29.376 L/h hepatic
+  clearance, Fh = 0.623 implies a hepatic blood flow of 77.9 L/h. The
+  Discussion quotes 87 L/h from the literature, which would raise F by about
+  6%.
+* **Fixed reference weight.** Vsac (and Vss) are per-kg inputs in Simcyp. The
+  reduction fixes the 77.8 kg mean weight of the clinical study, the weight the
+  paper uses to convert Vss. Its steady-state volume, 58.3 L (0.75 L/kg), is
+  below the 0.81 L/kg input Vss; the difference is the liver and portal-vein
+  volume that a minimal PBPK model keeps outside the systemic compartment.
+* **Clearance pathways.** The additional systemic clearance (39.5 L/h, which
+  the paper attributes to hydrolysis, glutathione conjugation and possible
+  biliary secretion) and the renal clearance are not CYP3A4-mediated, are not
+  subject to hepatic first pass, and are unaffected by every perpetrator. The
+  2.2% of hepatic oxidative clearance through CYP2C19, CYP3A5 and CYP2B6 is
+  also left unaffected.
+* **One relative CYP3A4 activity per perpetrator**, applied to gut and liver
+  alike. Back-solved from one printed AUC ratio each and labelled
+  "calibrated" in the table above; every other ratio is held out.
+* **Fluvoxamine dose.** The Methods text says 100 mg once daily, while Table 3
+  and Table S1 both say 50 mg once daily; the table value is used.
+* **Grapefruit juice** was studied clinically (observed oral AUC0-24h ratio
+  1.29) but never simulated with the PBPK model, so no grapefruit arm is
+  encoded.
+* **Whole-blood concentrations.** The study measured remibrutinib in blood and
+  the PBPK model reports blood concentrations (B:P = 0.955). `Cc` is therefore
+  a blood concentration.
+* **No variability.** The source publishes no inter-individual or residual
+  variance components; Simcyp's 30% input CVs describe its virtual
+  population, not a fitted model. `propSd` is fixed at zero.
+* A literature search on 2026-12-05 found no erratum for Huth 2022.

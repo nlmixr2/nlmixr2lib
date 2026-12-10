@@ -1,0 +1,329 @@
+---
+title: "Meropenem (Liebchen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Liebchen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Liebchen_2021_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Liebchen_2021_meropenem"))$description`
+* Article: <https://doi.org/10.3390/antibiotics10060715>
+
+Liebchen et al. measured the non-enzymatic degradation of meropenem in a
+2% (20 mg/mL) normal-saline infusate at 22 degC and in phosphate-buffered human
+serum at 37 degC, then asked how much of the total body clearance of
+continuously infused meropenem in critically ill patients that spontaneous
+degradation could explain. The population PK model splits total clearance into
+three additive arms:
+
+* `CLGFR`: fixed to each patient's measured creatinine clearance, which the
+  authors used as the estimate of glomerular filtration rate;
+* `CLnonGFR`: the only estimated clearance, everything not explained by the
+  other two arms;
+* `CLdecay = k x V`: the serum degradation rate (0.025 1/h) times the volume,
+  fixed.
+
+The volume (26.2 L) is fixed to a published value (Mattioli 2016) because the
+steady-state samples carry no information on it.
+
+# Population
+
+Six critically ill adults (4 men, 2 women) in the intensive care unit of the
+University Hospital, LMU Munich, received meropenem as a continuous infusion of
+3-6 g/24 h (median 6 g/24 h, 250 mg/h) and had one steady-state serum sample per
+day on at least three consecutive days, 24 samples in all. Median age was 46
+years (35-72) and median weight 86 kg (47-170). Creatinine clearance measured
+from urine collections ranged from 28 to 307 mL/min (median 139 mL/min); no
+patient was on renal replacement therapy (Table 1, Section 2.3). Observed
+meropenem concentrations had a median of 19.74 mg/L (7.25-31.25 mg/L).
+
+The same information is available programmatically via
+`readModelDb("Liebchen_2021_meropenem")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl_nonren` (CLnonGFR) | log(3.6) L/h | Table 2, 'CLnonGFR' (RSE 28%) |
+| `lvc` (V) | fixed log(26.2) L | Table 2, 'V [L]'; Section 4.7 (literature value, ref. 26) |
+| `kdeg` (serum degradation rate) | fixed 0.025 1/h | Section 2.2; Section 4.7 'CLdecay = k*V'; Table 2 'CLdecay' 0.66 L/h |
+| `etalcl` (IIV on total CL) | 0.021958 = log(1 + 0.149^2) | Table 2, 'omega CL (CV %)' 14.9 |
+| `propSd` | 0.135 | Table 2, 'sigma Prop. (CV %)' 13.5% |
+| `cl_renal = CRCL x 60 / 1000` | L/h | Section 4.7, 'the renal clearance was fixed to the GFR'; Section 4.4 (CrCl as GFR) |
+| `cl_decay = kdeg x vc` | 0.655 L/h | Section 4.7 |
+| `cl = (cl_renal + cl_nonren + cl_decay) x exp(etalcl)` | | Table 2 footnote; Section 2.3 (IIV on total clearance); Section 4.7 (exponential IIV) |
+| One compartment, zero-order input, first-order elimination | | Section 4.7 |
+| Proportional residual error | | Section 2.3; Table 2 |
+
+# In vitro degradation (Figures 1 and 2)
+
+The two in vitro rates were each estimated by non-linear regression of
+`C(t) = C0 x exp(-k t)` (Section 4.5). They are not population models, so they
+are reproduced here from the closed form; only the serum rate enters the
+packaged model, as `kdeg`.
+
+```{r invitro}
+k_saline <- 0.006 # 1/h, 2% meropenem in normal saline at 22 degC (Section 2.1)
+k_serum <- rxode2::rxode(readModelDb("Liebchen_2021_meropenem"))$theta[["kdeg"]]
+
+invitro <- expand.grid(time = seq(0, 24, by = 0.25),
+                       matrix = c("Normal saline, 22 degC", "Buffered serum, 37 degC")) |>
+  mutate(
+    k = ifelse(matrix == "Normal saline, 22 degC", k_saline, k_serum),
+    recovery = 100 * exp(-k * time)
+  )
+
+ggplot(invitro, aes(time, recovery, colour = matrix)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "red") +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(x = "Time (h)", y = "Relative recovery of meropenem (%)", colour = NULL,
+       caption = "Replicates the meropenem curves of Figures 1 and 2 of Liebchen 2021.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+invitro_check <- tibble(
+  quantity = c("Recovery at 24 h, saline (%)", "Time to 90% recovery, saline (h)",
+               "Recovery at 24 h, serum (%)", "Half-life in serum (h)"),
+  published = c(86.6, 17.5, 54.9, 27.7),
+  computed = c(100 * exp(-k_saline * 24), log(1 / 0.9) / k_saline,
+               100 * exp(-k_serum * 24), log(2) / k_serum)
+)
+invitro_check |>
+  dplyr::rename("Quantity" = quantity, "Published" = published, "Computed" = computed) |>
+  knitr::kable(digits = 1, caption = "Published in vitro stability figures vs. the closed form.")
+
+stopifnot(
+  # The published figures are rounded to one decimal; the closed form is exact.
+  all(abs(invitro_check$computed - invitro_check$published) < 0.1)
+)
+```
+
+# Clearance decomposition (Table 2 and Section 2.3)
+
+Table 2 prints `CLGFR` = 7.1 L/h as the population value of the GFR arm, which
+corresponds to a creatinine clearance of 7.1 / 0.06 = 118.3 mL/min. With the
+random effect set to zero the model reproduces the published total clearance
+(11.4 L/h) and its split (62% GFR, 32% non-GFR, 6% decay).
+
+```{r decomposition}
+mod <- readModelDb("Liebchen_2021_meropenem")
+mod_typ <- rxode2::zeroRe(mod)
+
+crcl_typ <- 7.1 / 0.06
+ev_typ <- data.frame(id = 1L, time = c(0, 0, 96), evid = c(1L, 0L, 0L),
+                     amt = c(250 * 96, 0, 0), rate = c(250, 0, 0),
+                     cmt = "central", CRCL = crcl_typ)
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, returnType = "data.frame")
+final <- sim_typ[sim_typ$time == 96, ]
+
+decomp <- tibble(
+  arm = c("CLGFR", "CLnonGFR", "CLdecay", "Total CL"),
+  published_L_h = c(7.1, 3.6, 0.66, 11.4),
+  published_pct = c(62, 32, 6, 100),
+  model_L_h = c(final$cl_renal, final$cl_nonren, final$cl_decay, final$cl)
+) |>
+  mutate(model_pct = 100 * model_L_h / final$cl)
+
+decomp |>
+  dplyr::rename("Clearance arm" = arm, "Published (L/h)" = published_L_h,
+                "Published (%)" = published_pct, "Model (L/h)" = model_L_h,
+                "Model (%)" = model_pct) |>
+  knitr::kable(digits = 2, caption = "Typical-value clearance arms at CRCL = 118.3 mL/min.")
+
+stopifnot(
+  # Same drawn parameters on both sides: the only difference is the rounding of
+  # the printed values, so the bounds are tight.
+  abs(final$cl - 11.4) < 0.1,
+  abs(final$cl_decay - 0.66) < 0.01,
+  all(abs(decomp$model_pct - decomp$published_pct) < 1),
+  # Steady state of a 1-compartment infusion is rate / CL.
+  abs(final$Cc / (250 / final$cl) - 1) < 1e-4
+)
+```
+
+# Virtual cohort
+
+The paper gives only the median and range of the patient covariates. The
+virtual cohort draws creatinine clearance from a log-normal distribution with
+the observed median (139 mL/min), truncated to the observed range
+(28-307 mL/min); the log-scale SD of 0.45 is a maintainer choice that spreads
+the draws across that range. Two arms bracket the observed daily doses:
+3 g/24 h (125 mg/h) and 6 g/24 h (250 mg/h), each given as a 96-hour
+continuous infusion without a loading dose. Creatinine clearance is held
+constant within each virtual patient.
+
+```{r cohort}
+set.seed(20210618)
+rxode2::rxSetSeed(20210618)
+n_per_arm <- 150
+
+draw_crcl <- function(n) {
+  x <- exp(rnorm(n * 3, log(139), 0.45))
+  x <- x[x >= 28 & x <= 307]
+  x[seq_len(n)]
+}
+
+arms <- tibble(treatment = c("3 g/24 h", "6 g/24 h"), rate = c(125, 250))
+obs_times <- c(0, seq(1, 96, by = 1))
+
+cohort <- arms |>
+  slice(rep(seq_len(n()), each = n_per_arm)) |>
+  mutate(id = row_number(), CRCL = draw_crcl(n()))
+
+dose_rows <- cohort |>
+  mutate(time = 0, evid = 1L, amt = rate * 96, cmt = "central")
+obs_rows <- cohort |>
+  slice(rep(seq_len(n()), each = length(obs_times))) |>
+  mutate(time = rep(obs_times, times = nrow(cohort)), evid = 0L, amt = 0,
+         rate = 0, cmt = "central")
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt, CRCL, treatment)
+
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment",
+                       returnType = "data.frame")
+```
+
+# Steady-state concentrations
+
+```{r vpc}
+vpc <- sim |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "darkgreen") +
+  geom_line(colour = "darkgreen", linewidth = 1) +
+  geom_hline(yintercept = 19.74, linetype = "dashed") +
+  geom_hline(yintercept = c(7.25, 31.25), linetype = "dotted") +
+  facet_wrap(~treatment) +
+  labs(x = "Time (h)", y = "Meropenem concentration (mg/L)",
+       caption = paste(
+         "Median and 90% interval of 150 virtual patients per arm. Dashed: observed",
+         "median (19.74 mg/L); dotted: observed range (Table 1).",
+         "Compare with the steady-state levels of Figure 5 of Liebchen 2021."
+       )) +
+  theme_bw()
+```
+
+Individual total clearance in the virtual cohort can be compared with the
+published individual range of 5.2-25.3 L/h (Section 2.3):
+
+```{r cl-range}
+cl_ind <- sim |>
+  filter(time == 96) |>
+  select(id, treatment, cl, CRCL)
+summary(cl_ind$cl)
+
+stopifnot(
+  # Structural: the median individual CL is set by the median CRCL plus the
+  # two fixed-size arms (139 x 0.06 + 3.6 + 0.655 = 12.6 L/h).
+  abs(median(cl_ind$cl) / 12.6 - 1) < 0.05
+)
+```
+
+# PKNCA validation
+
+The paper has no NCA table. PKNCA computes the average concentration over the
+last 24 h of the infusion (72-96 h, steady state) for each virtual patient. The
+observed median meropenem concentration (19.74 mg/L, Table 1) came from a cohort
+whose median dose was 6 g/24 h, so it is compared with the 6 g/24 h arm.
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+doses <- events |>
+  filter(evid == 1) |>
+  mutate(duration = amt / rate) |>
+  select(id, time, amt, duration, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id,
+                             duration = "duration", route = "intravascular")
+intervals <- data.frame(start = 72, end = 96, cav = TRUE, cmax = TRUE, cmin = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_res <- as.data.frame(nca)
+nca_res |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+            p95 = quantile(PPORRES, 0.95), .groups = "drop") |>
+  dplyr::rename("Arm" = treatment, "NCA parameter" = PPTESTCD,
+                "Median" = median, "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(digits = 2, caption = "Steady-state NCA, 72-96 h (mg/L).")
+
+sim_cav <- nca_res |>
+  filter(PPTESTCD == "cav", treatment == "6 g/24 h") |>
+  select(treatment, id, PPTESTCD, PPORRES)
+published <- tibble(treatment = "6 g/24 h", cav = 19.74)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cav,
+  reference = published,
+  by = "treatment",
+  units = c(cav = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Steady-state average concentration: observed median of all 24 samples",
+  "(Table 1) vs. median of the 6 g/24 h virtual arm.",
+  "* differs from reference by >20%."
+))
+
+cav6 <- sim_cav$PPORRES
+stopifnot(
+  # Centre: a mis-transcribed clearance arm moves the median by tens of percent.
+  abs(median(cav6) / 19.74 - 1) < 0.15
+)
+```
+
+The simulated 6 g/24 h median sits close to the observed median. The observed
+range (7.25-31.25 mg/L) also includes patients on lower doses, so it is wider
+at the bottom than the 6 g/24 h arm alone.
+
+# Assumptions and deviations
+
+* **GFR arm.** Section 4.7 states that 'the renal clearance was fixed to the
+  GFR', and Section 4.4 that the urine-collection creatinine clearance was used
+  as the GFR estimate. The model therefore enters `CRCL` (mL/min) converted to
+  L/h with no estimated coefficient. Table 2's `CLGFR` = 7.1 L/h is the
+  population value of this derived arm (it corresponds to 118.3 mL/min, below the
+  sample median of 139 mL/min; the paper does not say which summary of the
+  patients' values it is), not a parameter.
+* **Degradation arm.** The model computes `CLdecay = kdeg x V` = 0.655 L/h, as
+  Section 4.7 describes; Table 2 prints the rounded 0.66 L/h.
+* **IIV.** The 14.9% CV on total clearance is converted with
+  `omega^2 = log(1 + CV^2)`, the exponential model Section 4.7 names.
+* **Time-varying CRCL.** The source sampled creatinine clearance alongside each
+  daily concentration; the virtual cohort holds it constant per patient.
+* **Covariate distribution.** Only the median and range of creatinine clearance
+  are published, so the log-normal spread of the virtual cohort is assumed.
+* **Doses.** The patients' individual infusion rates and any loading doses are
+  not published; the two arms bracket the reported 3-6 g/24 h range and start
+  without a loading dose.
+* **Not packaged.** The open-ring metabolite (ORM) was measured but not modelled,
+  so the ORM/(meropenem + ORM) ratios of Figure 3 cannot be simulated. The
+  in vitro first-order fits (saline at 22 degC, serum at 37 degC) are reproduced
+  above from their closed form; the in vitro infusate degradation does not enter
+  the population model, so the packaged model delivers the nominal infusion
+  rate.
+* The authors caution that the model rests on six patients with sparse sampling
+  and fixed parameters, and should not be used for dose optimisation without
+  restrictions (Discussion).

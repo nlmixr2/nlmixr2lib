@@ -1,0 +1,432 @@
+---
+title: "Bedaquiline and M2 in plasma and PBMCs (Ngwalero 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline and M2 in plasma and PBMCs (Ngwalero 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ngwalero_2021_bedaquiline"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ngwalero_2021_bedaquiline"))$description`
+* Article: <https://doi.org/10.1128/AAC.02399-20> (open access; the supplement
+  holds the NONMEM code of the intracellular model)
+* Plasma model: <https://doi.org/10.1002/psp4.12147> (Svensson 2016; DDMORE
+  model DDMODEL00000219, also packaged as `Svensson_2016_bedaquiline`)
+* Lopinavir/ritonavir interaction: <https://doi.org/10.1016/j.ijantimicag.2016.10.020>
+  (Brill 2017)
+
+Ngwalero et al. measured bedaquiline and its N-desmethyl metabolite M2 in
+plasma and in peripheral blood mononuclear cells (PBMCs). The plasma data were
+described, without re-estimation, by the Svensson 2016 population PK model with
+the lopinavir/ritonavir effect of Brill 2017 fixed. The individual plasma
+predictions then drove an intracellular model in which each analyte's PBMC
+concentration equilibrates with plasma (half-life fixed to 1 min):
+
+$$\frac{dC_{intra}}{dt} = k_{plasma-intra}\,(ACR_{intra}(t)\,C_{plasma} - C_{intra}), \qquad k_{plasma-intra} = \ln 2 / HL$$
+
+The accumulation ratio $ACR_{intra}$ rises linearly from a fraction 0.123 of its
+maximum at the start of treatment to the maximum at 1500 h (about 2 months) and
+stays there; it shares one random effect between bedaquiline and M2 and is 54%
+lower in HIV-positive patients.
+
+The packaged model reports all four concentrations in umol/L, the unit in which
+the model was fitted. The article reports ng/mL, so this page converts with the
+molar masses of bedaquiline (555.5 g/mol) and M2 (541.5 g/mol).
+
+# Population
+
+Twenty-one adults with rifampin-resistant tuberculosis were enrolled at one
+centre in Cape Town, South Africa (a substudy of the PROBeX cohort); 20 entered
+the population PK analysis (Table 1): median age 29 years (IQR 27-46), 57%
+female, 71% mixed race and 29% Black, median weight 54 kg (IQR 44.3-63.4), and
+48% HIV-positive, of whom half received lopinavir/ritonavir-based and half
+nevirapine-based antiretroviral therapy. Bedaquiline was given at 400 mg daily
+for 2 weeks and then 200 mg three times weekly for 22 weeks, with food. Sparse
+plasma and PBMC samples were taken before the dose at months 1, 2 and 6 and 3
+and 6 months after treatment ended; intensive sampling (0-24 h) was done at
+month 2.
+
+The same information is available programmatically via
+`readModelDb("Ngwalero_2021_bedaquiline")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Intracellular ODE, `d/dt(pbmc)`, `d/dt(pbmc_m2)` | n/a | Methods, Data analysis equations; supplement code `DADT(9)`, `DADT(10)` |
+| Time effect on the accumulation ratio | linear to 1500 h, then flat | Results; supplement code `$DES` (`T2` capped at 1500) |
+| `lthalf_pbmc` | log(1/60 h) (1 min), fixed | Table 3; supplement `THETA(27) = 0.017 FIX` |
+| `lkp_pbmc` | log(1.10) | Table 3 |
+| `lkp_pbmc_m2` | log(22.2) | Table 3 |
+| `f_kp_pbmc_t0` | 0.123 | Table 3 |
+| `t_kp_pbmc_max` | 1500 h, fixed | Results text; supplement code |
+| `e_hiv_pos_kp_pbmc` | -0.54 | Table 3 (factor 0.46 = 1 + theta); Abstract (54% decrease) |
+| `etalkp_pbmc` | 0.2328 (51.2% CV) | Table 3; shared by both ratios (supplement `ETA(1)` on `ACRBDQ` and `ACRM2`) |
+| `expSd_Cpbmc` | 0.8678 (106% CV) | Table 3; log-scale additive error (supplement `$ERROR`) |
+| `expSd_Cpbmc_m2` | 0.7061 (80.4% CV) | Table 3 |
+| `e_lopinavir_cl`, `e_lopinavir_cl_m2` | -0.75, -0.41, fixed | Brill 2017 abstract (clearances to 25% and 59%); fixed per Methods |
+| Plasma structure, `logitmat` ... `e_age_cl`, plasma IIV, BOV and residual error | see model file | Svensson 2016 DDMORE control stream `$THETA`, `$OMEGA`, `$SIGMA` |
+
+# Virtual cohort
+
+The observed data are not public. The cohort below approximates Table 1. Body
+weight and albumin are held constant within a subject.
+
+```{r cohort}
+set.seed(20210811)
+rxode2::rxSetSeed(20210811)
+n_sub <- 200
+
+mw_bdq <- 555.5
+mw_m2 <- 541.5
+
+# 400 mg daily for 14 days, then 200 mg Monday/Wednesday/Friday for 22 weeks.
+dose_times <- c(
+  seq(0, 13 * 24, by = 24),
+  14 * 24 + rep(0:21, each = 3) * 168 + rep(c(0, 48, 96), 22)
+)
+dose_amts <- c(rep(400, 14), rep(200, 66))
+
+# Sparse pre-dose visits (months 1, 2, 6 of treatment; months 9 and 12) and
+# the month-2 intensive profile after the 1440 h dose.
+visits <- tibble::tribble(
+  ~visit, ~time,
+  "Month 1", 720,
+  "Month 2", 1440,
+  "Month 6", 3864,
+  "Month 9", 6570,
+  "Month 12", 8760
+)
+intensive <- 1440 + c(0, 1, 2, 3, 4, 5, 6, 24)
+obs_times <- sort(unique(c(visits$time, intensive, seq(0, 8760, by = 24))))
+
+covs <- tibble(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(rlnorm(n_sub, log(54), 0.27), 35), 95),
+  AGE = pmin(pmax(rlnorm(n_sub, log(31), 0.3), 18), 65),
+  ALB = 38,
+  RACE_BLACK = rbinom(n_sub, 1, 0.29),
+  HIV_POS = rbinom(n_sub, 1, 0.48),
+  OCC = 1L
+) |>
+  mutate(CONMED_LOPINAVIR = HIV_POS * rbinom(n_sub, 1, 0.5))
+
+doses <- tidyr::expand_grid(id = covs$id, dose_idx = seq_along(dose_times)) |>
+  mutate(
+    time = dose_times[dose_idx],
+    amt = dose_amts[dose_idx],
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_
+  ) |>
+  select(-dose_idx)
+obs <- tidyr::expand_grid(id = covs$id, time = obs_times) |>
+  mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+
+events <- bind_rows(doses, obs) |>
+  left_join(covs, by = "id") |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Ngwalero_2021_bedaquiline")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("HIV_POS", "CONMED_LOPINAVIR"),
+  returnType = "data.frame"
+) |>
+  mutate(
+    bdq_plasma = Cc * mw_bdq,
+    m2_plasma = Cc_m2 * mw_m2,
+    bdq_pbmc = Cpbmc * mw_bdq,
+    m2_pbmc = Cpbmc_m2 * mw_m2
+  )
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cpbmc_m2))
+```
+
+# Typical accumulation ratios
+
+The abstract reports typical intracellular-plasma ratios of 0.61 and 1.10 for
+bedaquiline and 12.4 and 22.2 for M2 one and two months after the start of
+treatment. The model's typical ratio is the `kp_pbmc_t` / `kp_pbmc_m2_t`
+output of a solve without random effects.
+
+```{r typical-ratio}
+mod_typical <- rxode2::zeroRe(mod)
+ev_typ <- tibble(
+  id = rep(1:2, each = 4),
+  time = rep(c(0, 744, 1500, 3000), 2),
+  amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+  WT = 54, AGE = 29, ALB = 38, RACE_BLACK = 0,
+  HIV_POS = rep(0:1, each = 4), CONMED_LOPINAVIR = 0, OCC = 1L
+)
+typ <- rxode2::rxSolve(mod_typical, events = ev_typ, keep = "HIV_POS", returnType = "data.frame") |>
+  select(HIV_POS, time, kp_pbmc_t, kp_pbmc_m2_t)
+typ |>
+  dplyr::rename(
+    "HIV positive" = HIV_POS,
+    "Time on treatment (h)" = time,
+    "Bedaquiline ratio" = kp_pbmc_t,
+    "M2 ratio" = kp_pbmc_m2_t
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical intracellular-plasma accumulation ratios.")
+
+ratio_at <- function(hiv, t, col) {
+  out <- typ[[col]][typ$HIV_POS == hiv & typ$time == t]
+  stopifnot(length(out) == 1)
+  out
+}
+stopifnot(
+  # Abstract: month 1 (31 days, 744 h) and month 2.
+  abs(ratio_at(0, 744, "kp_pbmc_t") / 0.61 - 1) < 0.02,
+  abs(ratio_at(0, 744, "kp_pbmc_m2_t") / 12.4 - 1) < 0.02,
+  abs(ratio_at(0, 1500, "kp_pbmc_t") / 1.10 - 1) < 1e-6,
+  abs(ratio_at(0, 1500, "kp_pbmc_m2_t") / 22.2 - 1) < 1e-6,
+  # The plateau holds after 1500 h.
+  abs(ratio_at(0, 3000, "kp_pbmc_t") / ratio_at(0, 1500, "kp_pbmc_t") - 1) < 1e-6,
+  # Table 3: HIV-positive / HIV-negative ratio = 0.46.
+  abs(ratio_at(1, 1500, "kp_pbmc_t") / ratio_at(0, 1500, "kp_pbmc_t") - 0.46) < 1e-6
+)
+```
+
+```{r figure-ratio-time}
+ev_curve <- tidyr::expand_grid(HIV_POS = 0:1, time = seq(0, 3000, by = 25)) |>
+  mutate(
+    id = HIV_POS + 1L, amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+    WT = 54, AGE = 29, ALB = 38, RACE_BLACK = 0, CONMED_LOPINAVIR = 0, OCC = 1L
+  )
+rxode2::rxSolve(mod_typical, events = ev_curve, keep = "HIV_POS", returnType = "data.frame") |>
+  select(time, HIV_POS, Bedaquiline = kp_pbmc_t, M2 = kp_pbmc_m2_t) |>
+  pivot_longer(c(Bedaquiline, M2), names_to = "analyte", values_to = "ratio") |>
+  mutate(HIV = ifelse(HIV_POS == 1, "HIV-positive", "HIV-negative")) |>
+  ggplot(aes(time / 24 / 30.4, ratio, colour = HIV)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time on treatment (months)", y = "Intracellular-plasma ratio",
+    caption = "Typical accumulation ratio over time (Ngwalero 2021 Table 3 and supplement)."
+  )
+```
+
+# Sparse concentrations over treatment
+
+The article states the medians of the paired sparse samples (Results, first
+section). The simulated medians use every virtual subject at the same visits.
+
+```{r figure-1}
+sparse <- sim |>
+  inner_join(visits, by = "time") |>
+  select(id, visit, time, bdq_plasma, bdq_pbmc, m2_plasma, m2_pbmc) |>
+  pivot_longer(-c(id, visit, time), names_to = "series", values_to = "conc") |>
+  mutate(visit = factor(visit, levels = visits$visit))
+
+ggplot(sparse, aes(visit, conc, fill = series)) +
+  geom_boxplot(outlier.size = 0.4) +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "Concentration (ng/mL)", fill = NULL,
+    caption = "Replicates the layout of Figure 1 of Ngwalero 2021 (simulated cohort)."
+  )
+
+published_sparse <- tibble::tribble(
+  ~visit, ~series, ~published,
+  "Month 1", "bdq_plasma", 628,
+  "Month 1", "bdq_pbmc", 277,
+  "Month 1", "m2_plasma", 190,
+  "Month 1", "m2_pbmc", 2252,
+  "Month 2", "bdq_plasma", 450,
+  "Month 2", "bdq_pbmc", 326,
+  "Month 2", "m2_plasma", 185,
+  "Month 2", "m2_pbmc", 2506,
+  "Month 6", "bdq_plasma", 719,
+  "Month 6", "bdq_pbmc", 912,
+  "Month 6", "m2_plasma", 147,
+  "Month 6", "m2_pbmc", 4346
+)
+sparse_cmp <- sparse |>
+  mutate(visit = as.character(visit)) |>
+  group_by(visit, series) |>
+  summarise(simulated = median(conc), .groups = "drop") |>
+  inner_join(published_sparse, by = c("visit", "series")) |>
+  mutate(ratio = simulated / published)
+sparse_cmp |>
+  dplyr::rename(
+    "Visit" = visit, "Series" = series, "Simulated median (ng/mL)" = simulated,
+    "Published median (ng/mL)" = published, "Simulated / published" = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Median pre-dose concentrations, simulated vs. Results text.")
+```
+
+# Month-2 intensive profiles
+
+```{r figure-2}
+prof <- sim |>
+  filter(time >= 1440, time <= 1464, time %in% intensive) |>
+  mutate(tad = time - 1440) |>
+  select(id, tad, bdq_plasma, m2_plasma, bdq_pbmc, m2_pbmc) |>
+  pivot_longer(-c(id, tad), names_to = "series", values_to = "conc")
+
+prof |>
+  group_by(series, tad) |>
+  summarise(
+    Q05 = quantile(conc, 0.05), Q50 = median(conc), Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~series, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = "Concentration (ng/mL)",
+    caption = "Replicates Figure 2 of Ngwalero 2021: month-2 profiles (median and 90% interval)."
+  )
+```
+
+# PKNCA validation
+
+Table 2 reports the median AUC0-24, Cmax and Cmin of the month-2 dosing
+interval for each analyte and matrix.
+
+```{r pknca}
+conc_nca <- prof |>
+  mutate(time = tad, treatment = series) |>
+  filter(!is.na(conc)) |>
+  select(id, time, conc, treatment)
+
+dose_nca <- tidyr::expand_grid(id = covs$id, treatment = unique(conc_nca$treatment)) |>
+  mutate(time = 0, amt = 200)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, conc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~auclast, ~cmax, ~cmin,
+  "bdq_plasma", 20115, 1715, 450,
+  "bdq_pbmc", 26505, 1805, 529,
+  "m2_plasma", 3966, 192, 184,
+  "m2_pbmc", 134937, 8308, 3287
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published month-2 NCA (Table 2 medians). * differs by >20%.")
+
+# Plasma AUC and intracellular trough: the quantities the sparse and
+# intensive data inform best (see the narrative below for the intracellular
+# peaks).
+published_long <- published |>
+  pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "obs")
+sim_med <- as.data.frame(nca_res) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  inner_join(published_long, by = c("treatment", "PPTESTCD")) |>
+  filter(
+    (treatment %in% c("bdq_plasma", "m2_plasma") & PPTESTCD == "auclast") |
+      (treatment %in% c("bdq_pbmc", "m2_pbmc") & PPTESTCD == "cmin")
+  )
+stopifnot(
+  nrow(sim_med) == 4,
+  # Structural: a units slip (umol vs ng/mL), a wrong accumulation ratio or a
+  # dropped lopinavir effect moves these medians by several-fold.
+  all(sim_med$sim / sim_med$obs > 0.5),
+  all(sim_med$sim / sim_med$obs < 2)
+)
+```
+
+The simulated month-2 medians are compared against a small cohort (18 plasma
+and 7 intracellular profiles), so differences of a few tens of percent are
+expected. The plasma model was developed in the C208/C209 trial population and
+was not re-estimated by Ngwalero et al.; the article fitted the plasma data with
+individual random effects, which a virtual cohort cannot reproduce. The
+simulated plasma exposure is somewhat higher than observed (bedaquiline AUC0-24
+and trough), while the plasma M2 values agree closely.
+
+The largest differences are the intracellular peaks (Cmax, and therefore
+AUC0-24) of both analytes, M2 most of all. With a 1-min equilibration half-life
+the model's intracellular profile is a scaled copy of the plasma profile, and
+plasma M2 is almost flat over a dosing interval, so the model cannot produce the
+2.5-fold peak-to-trough swing of the observed intracellular M2 medians (Cmax
+8,308 versus Cmin 3,287 ng/mL). The article itself found no significant
+difference between pre-dose and 5-h intracellular M2 concentrations, and only
+the 7 patients with complete PBMC data at all visits had intensive PBMC
+sampling. Most intracellular observations were pre-dose samples, and the
+simulated intracellular troughs agree with Table 2 within 15%.
+
+# Assumptions and deviations
+
+- **Plasma model.** Ngwalero 2021 used the Svensson 2016 model (the
+  "previously established model", reference 18) without re-estimation. The
+  plasma layer here is transcribed from the Svensson 2016 DDMORE control stream
+  (DDMODEL00000219). The article reports only the intracellular code, so the
+  maintainers assumed the plasma code was otherwise unchanged. Its
+  `$INPUT` lists 19 individual plasma random effects (`ET1`-`ET19`) where the
+  DDMORE stream has 17, which suggests more occasions for the
+  between-occasion variability. The occasion definition is not reported; the
+  model keeps the two-occasion structure of the DDMORE stream (`OCC == 2` uses
+  the second draw) and this page uses one occasion.
+- **Weight and albumin.** Svensson 2016 predicted each patient's weight and
+  albumin from longitudinal sub-models fitted jointly with the PK (the
+  supplement code keeps an `ALBUMIN` compartment). The packaged model takes
+  weight and albumin as time-varying covariates instead, as the packaged
+  `Svensson_2016_bedaquiline` does. Albumin is entered in g/L (the source used
+  g/dL); the reference is the typical steady-state value, 40.4068 g/L. This page
+  holds albumin at 38 g/L, the median during treatment in the Discussion, and
+  weight at each subject's baseline.
+- **Lopinavir/ritonavir.** The effect sizes come from the abstract of Brill
+  2017 (clearances changed to 25% for bedaquiline and 59% for M2); the full
+  text was not available. They are applied as constant multiplicative factors
+  on both clearances when `CONMED_LOPINAVIR = 1`. The M2 formation clearance is
+  the bedaquiline clearance, so the interaction also lowers M2 formation, as in
+  the Svensson 2016 structure.
+- **Plasma concentration driving the cells.** The supplement code drives the
+  intracellular compartments with `A(2)/V` and `A(5)/VM2`, the plasma volumes
+  without the unbound-fraction correction that Svensson 2016 applies to the
+  plasma observations. The model follows the code. The two agree when albumin
+  equals 40.4068 g/L.
+- **Coefficients of variation.** Table 3 reports the IIV and residual errors as
+  %CV. The maintainers converted them with the exact log-normal relation,
+  variance = log(1 + CV^2), the convention the same group used in Svensson 2016
+  (whose Table 3 CVs follow from the DDMORE variances by this relation, e.g.
+  BDQ residual 0.0518 -> 23.1%).
+- **HIV effect.** Table 3 reports the factor 0.46 (95% CI 0.26-0.76); the
+  supplement code applies it as `1 + HIV*THETA(29)`, so the coefficient is
+  -0.54. The abstract states the CI of the decrease as 24-72%, which differs
+  slightly from 1 minus the Table 3 interval (24-74%).
+- **"One month".** The abstract's month-1 ratios (0.61 and 12.4) are reproduced
+  with month 1 taken as 31 days (744 h); with 730 h the model gives 0.60 and 12.2.
+- **Residual correlations.** The DDMORE stream correlates the bedaquiline and
+  M2 plasma residuals and puts between-subject variability on their magnitude;
+  neither can be expressed in an nlmixr2 residual-error model, so both are
+  omitted. The plasma residual errors are the log-scale SDs of the DDMORE
+  stream.
+- **Molar units.** The packaged model reports concentrations in umol/L, as
+  fitted. Plasma amounts are in mg of bedaquiline, with M2 formed mole for mole,
+  and are converted with the factor 1000/555.5 umol/mg of the DDMORE stream.
+  The molar mass of M2 used on this page (541.5 g/mol) is that of N-desmethyl
+  bedaquiline (C31H29BrN2O2).
+- **Cohort.** Age, weight, race, HIV status and antiretroviral regimen are
+  sampled to match the Table 1 medians and proportions; no subject-level data
+  were available.

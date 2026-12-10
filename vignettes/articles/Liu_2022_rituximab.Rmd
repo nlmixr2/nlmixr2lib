@@ -1,0 +1,435 @@
+---
+title: "Rituximab (Liu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rituximab (Liu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Liu_2022_rituximab")()$reference`
+* Description: `r readModelDb("Liu_2022_rituximab")()$description`
+* Article: [Clin Transl Sci. 2022;15(3):680-690](https://doi.org/10.1111/cts.13186) (open access)
+
+Liu 2022 is a prospective observational exposure-response study of rituximab
+in newly diagnosed diffuse large B-cell lymphoma (DLBCL) treated with R-CHOP
+every 3 weeks. Its population PK model (Table 3) is a two-compartment model
+fitted in Phoenix NLME, with body surface area (BSA) on clearance and tumour
+stage on the intercompartmental clearance. The authors used it to choose a
+first-cycle loading dose that brings the cycle-1 trough above 18.40 ug/mL,
+the cutoff that separated progression-free survival in their cohort.
+
+# Population
+
+121 adults (Liu 2022 Table 1): mean age 54 years (18-78), 43.8% male, mean
+BMI 22.79 kg/m^2, mean BSA 1.64 m^2 (1.25-2.06). Stage I/II 54 patients
+(44.6%), stage III 18 (14.9%), stage IV 49 (40.5%); 57.9% non-GCB type;
+IPI 0-1 46.3%, 2-3 43.0%, 4-5 10.7%. All received rituximab 375 mg/m^2 IV
+every 3 weeks with CHOP at the Sun Yat-Sen University Cancer Center
+(ChiCTR1800017001). Peak and trough samples were drawn in cycles 1-5, with
+about 40 additional samples; concentrations were measured by ELISA.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: two-compartment, IV infusion into central | -- | Methods "Population pharmacokinetic model"; Results "Recommended rituximab dosage" |
+| `lcl` (CL) | 0.32 L/day | Table 3 `tvCl (L/d)` |
+| `lvc` (V) | 3.43 L | Table 3 `tvV (L)` |
+| `lvp` (V2) | 7.37 L | Table 3 `tvV2 (L)` |
+| `lq` (CL2) | 0.65 L/day | Table 3 `tvCl2 (L/d)` |
+| `e_bsa_cl` | 1.32 | Table 3 `dCl-BSA` |
+| `e_ann_arbor_stage3_q` | 0.77 | Table 3 `dCl2-stage III` |
+| `e_ann_arbor_stage4_q` | -0.49 | Table 3 `dCl2-stage IV` |
+| `etalcl`, `etalvc`, `etalvp` | 0.06, 0.08, 0.29 | Table 3 `omega2 CL`, `omega2 V`, `omega2 V2` |
+| `addSd` | 3.34 ug/mL | Table 3 `sigma add+Mult` |
+| `propSd` | 0.17 | Table 3 `tvCMultStdev` = -0.17 |
+| BSA centring value | 1.64 m^2 | Not printed; Table 1 mean BSA, confirmed against Table 2 below |
+| Covariate forms: `(BSA/1.64)^theta`, `exp(theta * stage)` | -- | Phoenix NLME defaults; Results "significant associations of BSA with CL and ... tumor stage with CL2" |
+| Residual error: `var = sigma^2 + (CMultStdev * C)^2` | -- | Phoenix NLME additive + multiplicative error model; Table 3 footnote |
+
+# Typical-value check against the observed troughs
+
+Table 2 reports the mean observed trough in each of cycles 1-5. A
+deterministic typical-value solve for each stage at the cohort mean BSA,
+weighted by the Table 1 stage mix, should land close to those means. The same
+solve with BSA left uncentred (`BSA^1.32`) shows why the centring value
+matters: the paper does not print it, and only the centred form is
+consistent with the data.
+
+```{r typical}
+mod <- readModelDb("Liu_2022_rituximab")
+mod_tv <- mod |> rxode2::zeroRe()
+
+stage_levels <- c("Stage I/II", "Stage III", "Stage IV")
+stage_cov <- data.frame(
+  stage = factor(stage_levels, levels = stage_levels),
+  ANN_ARBOR_LT3 = c(1, 0, 0),
+  ANN_ARBOR_LT4 = c(1, 1, 0),
+  n_paper = c(54, 18, 49)
+)
+
+dur_inf <- 4 / 24 # 4 h infusion, assumed
+tau <- 21
+n_cycles <- 6
+
+make_typical <- function(bsa) {
+  dose <- 375 * bsa
+  ev <- rxode2::et(amt = dose, dur = dur_inf, ii = tau, addl = n_cycles - 1, cmt = "central") |>
+    rxode2::et(seq_len(5) * tau, cmt = "central") |>
+    as.data.frame()
+  ev
+}
+
+tv_trough <- function(model, bsa) {
+  ev <- make_typical(bsa)
+  out <- lapply(seq_len(nrow(stage_cov)), function(i) {
+    ev_i <- ev
+    ev_i$id <- i
+    ev_i$BSA <- bsa
+    ev_i$ANN_ARBOR_LT3 <- stage_cov$ANN_ARBOR_LT3[i]
+    ev_i$ANN_ARBOR_LT4 <- stage_cov$ANN_ARBOR_LT4[i]
+    ev_i
+  }) |> dplyr::bind_rows()
+  # One typical subject per stage with all etas at zero; rxode2 warns that a
+  # multi-subject solve has no omega, which is intended here.
+  sim <- suppressWarnings(rxode2::rxSolve(model, out, returnType = "data.frame"))
+  sim$stage <- stage_cov$stage[sim$id]
+  sim$cycle <- round(sim$time / tau)
+  sim[, c("stage", "cycle", "Cc")]
+}
+
+tv <- tv_trough(mod_tv, 1.64)
+
+table2 <- data.frame(cycle = 1:5, observed = c(21.04, 37.92, 42.61, 45.55, 51.63))
+
+weights <- stage_cov$n_paper / sum(stage_cov$n_paper)
+tv_all <- tv |>
+  dplyr::mutate(w = weights[as.integer(stage)]) |>
+  dplyr::group_by(cycle) |>
+  dplyr::summarise(typical = sum(w * Cc), .groups = "drop") |>
+  dplyr::left_join(table2, by = "cycle") |>
+  dplyr::mutate(pct_diff = 100 * (typical - observed) / observed)
+
+# Same solve, BSA uncentred: replace (BSA/1.64)^e with BSA^e by rescaling
+# the typical CL by 1.64^1.32 (identical to dropping the centring).
+mod_uncentred <- mod_tv |>
+  rxode2::ini(lcl = log(0.32 * 1.64^1.32))
+tv_unc <- tv_trough(mod_uncentred, 1.64) |>
+  dplyr::mutate(w = weights[as.integer(stage)]) |>
+  dplyr::group_by(cycle) |>
+  dplyr::summarise(uncentred = sum(w * Cc), .groups = "drop")
+
+tv_tab <- tv_all |>
+  dplyr::left_join(tv_unc, by = "cycle") |>
+  dplyr::left_join(
+    tidyr::pivot_wider(tv, names_from = stage, values_from = Cc),
+    by = "cycle"
+  )
+
+tv_tab |>
+  dplyr::mutate(dplyr::across(-cycle, ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Cycle" = cycle,
+    "Typical, stage-weighted (ug/mL)" = typical,
+    "Table 2 mean (ug/mL)" = observed,
+    "% diff" = pct_diff,
+    "Uncentred BSA, stage-weighted (ug/mL)" = uncentred
+  ) |>
+  knitr::kable(caption = "Typical-value trough at the end of each cycle (375 mg/m^2, BSA 1.64 m^2) against Liu 2022 Table 2.")
+
+stopifnot(
+  # The centred model reproduces every cycle's mean trough.
+  all(abs(tv_all$pct_diff) < 15),
+  # The uncentred alternative is off by about half; it is not the fitted form.
+  all(tv_unc$uncentred < 0.65 * table2$observed)
+)
+```
+
+# Virtual cohort
+
+Three arms, one per stage, of 200 subjects each. BSA is drawn from a normal
+distribution around the Table 1 stage-specific mean (1.60, 1.70 and
+1.64 m^2) with an assumed SD of 0.15 m^2, redrawing any value outside the
+observed range 1.25-2.06 m^2.
+
+```{r cohort}
+set.seed(20221)
+rxode2::rxSetSeed(20221)
+n_per_arm <- 200
+
+draw_bsa <- function(n, mean_bsa, sd_bsa = 0.15, lo = 1.25, hi = 2.06) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean_bsa, sd_bsa)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+bsa_mean <- c(1.60, 1.70, 1.64)
+subjects <- lapply(seq_along(stage_levels), function(i) {
+  data.frame(
+    id = (i - 1) * n_per_arm + seq_len(n_per_arm),
+    stage = stage_levels[i],
+    BSA = draw_bsa(n_per_arm, bsa_mean[i]),
+    ANN_ARBOR_LT3 = stage_cov$ANN_ARBOR_LT3[i],
+    ANN_ARBOR_LT4 = stage_cov$ANN_ARBOR_LT4[i]
+  )
+}) |> dplyr::bind_rows()
+
+obs_times <- sort(unique(c(
+  seq(0, n_cycles * tau, by = 0.5),
+  (0:(n_cycles - 1)) * tau + dur_inf,
+  (1:n_cycles) * tau
+)))
+
+make_events <- function(subj, first_dose_fun = function(bsa) 375 * bsa) {
+  doses <- subj |>
+    tidyr::crossing(cycle = seq_len(n_cycles)) |>
+    dplyr::mutate(
+      time = (cycle - 1) * tau,
+      amt = ifelse(cycle == 1, first_dose_fun(BSA), 375 * BSA),
+      evid = 1L,
+      dur = dur_inf,
+      cmt = "central"
+    ) |>
+    dplyr::select(-cycle)
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, dur = NA_real_, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- make_events(subjects)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = c("stage", "BSA"), returnType = "data.frame")
+```
+
+# Replicate published figures
+
+Replicates the concentration-time course behind Figure S2f of Liu 2022 (VPC
+of all observations; 5th, 50th and 95th percentiles), here split by stage.
+
+```{r vpc}
+vpc <- sim |>
+  dplyr::group_by(stage, time) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 18.40, linetype = "dashed") +
+  facet_wrap(~stage) +
+  labs(
+    x = "Time (day)", y = "Rituximab (ug/mL)",
+    caption = "Median and 5th-95th percentiles; dashed line: the 18.40 ug/mL cycle-1 trough cutoff."
+  )
+```
+
+Figure 1 of Liu 2022 shows the trough in each cycle, and the Results give
+the share of patients whose cycle-1 trough was below 18.40 ug/mL: 18.52%,
+27.78% and 51.02% for stage I/II, III and IV. The simulation matches stage IV
+closely. For stage I/II it predicts about twice the observed share below the
+cutoff, and for stage III somewhat fewer: the model's only stage effect is on
+CL2, which raises the stage III trough above stage I/II, whereas the observed
+counts rank stage III between the other two. The table below shows this
+without an assertion; the stage I/II and III subgroups hold 54 and 18
+patients.
+
+```{r c1trough}
+c1 <- sim |>
+  dplyr::filter(abs(time - tau) < 1e-8) |>
+  dplyr::group_by(stage) |>
+  dplyr::summarise(
+    median_trough = median(Cc),
+    pct_below = 100 * mean(sim < 18.40),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(paper_pct_below = c(18.52, 27.78, 51.02))
+
+c1 |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Stage" = stage,
+    "Median simulated C1 trough (ug/mL)" = median_trough,
+    "Simulated % below 18.40 ug/mL" = pct_below,
+    "Liu 2022 % below 18.40 ug/mL" = paper_pct_below
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Stage IV lowers CL2 and with it the cycle-1 trough; the typical-value gap
+  # is about 3.5 ug/mL, well clear of the sampling error of a 200-subject median.
+  c1$median_trough[c1$stage == "Stage IV"] < c1$median_trough[c1$stage == "Stage I/II"] - 1.5
+)
+```
+
+# PKNCA validation
+
+PKNCA computes the trough at the end of each of cycles 1-5 per subject. Table
+2 reports means over all 121 patients, so the per-stage simulated means are
+weighted by the Table 1 stage mix before comparison.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, stage)
+doses <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, stage)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | stage + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | stage + id)
+# Each cycle's trough is requested over a cumulative interval [0, 21k]:
+# PKNCA 0.12.1 returns NA for ctrough in an interval that does not start at
+# time 0. Cycle-1 Cmax and AUC use the first dosing interval.
+intervals <- dplyr::bind_rows(
+  data.frame(start = 0, end = (1:5) * tau, ctrough = TRUE),
+  data.frame(start = 0, end = tau, cmax = TRUE, auclast = TRUE)
+) |>
+  dplyr::mutate(dplyr::across(c(ctrough, cmax, auclast), ~ dplyr::coalesce(.x, FALSE)))
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_res <- as.data.frame(nca$result) |>
+  dplyr::mutate(cycle = round(end / tau))
+stopifnot(!anyNA(nca_res$PPORRES[nca_res$PPTESTCD == "ctrough"]))
+
+ctrough_sim <- nca_res |>
+  dplyr::filter(PPTESTCD == "ctrough") |>
+  dplyr::group_by(cycle, stage) |>
+  dplyr::summarise(mean_stage = mean(PPORRES), .groups = "drop") |>
+  dplyr::mutate(w = weights[match(stage, stage_levels)]) |>
+  dplyr::group_by(cycle) |>
+  dplyr::summarise(PPORRES = sum(w * mean_stage), .groups = "drop") |>
+  dplyr::mutate(PPTESTCD = "ctrough", Cycle = paste("Cycle", cycle))
+
+reference <- data.frame(
+  Cycle = paste("Cycle", 1:5),
+  ctrough = table2$observed
+)
+
+cmp <- ncaComparisonTable(
+  ctrough_sim[, c("Cycle", "PPTESTCD", "PPORRES")],
+  reference,
+  by = "Cycle",
+  units = c(ctrough = "ug/mL")
+)
+knitr::kable(cmp, caption = "Mean trough per cycle: Liu 2022 Table 2 (all patients) against the stage-weighted simulated mean.")
+
+pct_diff_nca <- ctrough_sim |>
+  dplyr::left_join(reference, by = "Cycle") |>
+  dplyr::mutate(pct = 100 * (PPORRES - ctrough) / ctrough)
+stopifnot(
+  # Structural: a wrong clearance, volume or BSA centring moves every cycle
+  # by tens of percent.
+  abs(median(pct_diff_nca$pct)) < 15,
+  all(abs(pct_diff_nca$pct) < 25)
+)
+```
+
+Cycle-1 exposure by stage from the same NCA:
+
+```{r pknca-c1}
+nca_res |>
+  dplyr::filter(cycle == 1, PPTESTCD %in% c("cmax", "ctrough", "auclast")) |>
+  dplyr::group_by(stage, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Stage" = stage,
+    "Cmax (ug/mL)" = cmax,
+    "Ctrough (ug/mL)" = ctrough,
+    "AUC0-21 (ug*day/mL)" = auclast
+  ) |>
+  knitr::kable()
+```
+
+# Loading-dose scenario
+
+Liu 2022 (Results, "Recommended rituximab dosage") simulated first doses that
+bring about 95% of patients above a cycle-1 trough of 18.40 ug/mL: 850 mg for
+stage I/II, 900 mg for stage III, and 1200 mg or 800 mg/m^2 for stage IV.
+The same doses applied to this cohort:
+
+```{r loading}
+scenarios <- list(
+  list(stage = "Stage I/II", label = "850 mg", fun = function(bsa) rep(850, length(bsa))),
+  list(stage = "Stage III", label = "900 mg", fun = function(bsa) rep(900, length(bsa))),
+  list(stage = "Stage IV", label = "1200 mg", fun = function(bsa) rep(1200, length(bsa))),
+  list(stage = "Stage IV", label = "800 mg/m^2", fun = function(bsa) 800 * bsa)
+)
+loading <- lapply(scenarios, function(sc) {
+  subj <- subjects[subjects$stage == sc$stage, ]
+  ev <- make_events(subj, sc$fun) |>
+    dplyr::filter(evid == 1 | abs(time - tau) < 1e-8)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  data.frame(
+    Stage = sc$stage,
+    `First dose` = sc$label,
+    `% with C1 trough >= 18.40 (Cc)` = signif(100 * mean(s$Cc >= 18.40), 3),
+    `% with C1 trough >= 18.40 (with residual error)` = signif(100 * mean(s$sim >= 18.40), 3),
+    check.names = FALSE
+  )
+}) |> dplyr::bind_rows()
+knitr::kable(loading)
+```
+
+The simulated shares fall between about 87% and 96%, close to the paper's
+"~95% of patients". The paper does not state whether its Monte Carlo target
+included residual error, which BSA distribution it sampled, or the percentile
+it read off, so these percentages are reported without an assertion.
+
+# Assumptions and deviations
+
+* **BSA centring value.** Table 3 gives the BSA exponent but not the value
+  BSA is divided by. The model uses 1.64 m^2, the Table 1 mean. The
+  typical-value check above shows this reproduces the Table 2 mean troughs in
+  every cycle, while the uncentred form `BSA^1.32` predicts about half of
+  them.
+* **Covariate functional forms.** The source prints only the coefficients.
+  The BSA effect is taken as a power function and the stage effects as
+  `exp(theta)` multipliers on CL2, the Phoenix NLME defaults for continuous
+  and categorical covariates on a log-normal parameter.
+* **Stage coding.** The paper's "stage" is taken as the Ann Arbor stage
+  normally used for DLBCL. Its three levels are encoded with two indicators:
+  `ANN_ARBOR_LT3` (1 = stage I/II) and `ANN_ARBOR_LT4` (1 = stage I-III), so
+  stage III is `ANN_ARBOR_LT4 - ANN_ARBOR_LT3` and stage IV is
+  `1 - ANN_ARBOR_LT4`.
+* **Residual error.** Phoenix's additive + multiplicative model has variance
+  `sigma^2 + (CMultStdev * C)^2`; it is encoded as `add(addSd) + prop(propSd)`.
+  Table 3 labels the block "CV%", but the 3.34 value is the additive SD in
+  ug/mL, and the negative `tvCMultStdev` enters squared.
+* **Units.** Methods name clearances in mL/h; Table 3 reports L/day, which
+  the Table 2 check confirms.
+* **IIV.** Variances from Table 3 are used as exponential (log-normal) IIV
+  with no covariances; no CL2 IIV was reported.
+* **Infusion duration** is not reported; 4 h is assumed for every cycle. It
+  affects the peak only marginally and the trough not at all.
+* **Virtual cohort.** The BSA SD (0.15 m^2) is assumed; the stage-specific
+  means and the range come from Table 1.
+* **Not packaged.** The exposure-response results (matched-pair logistic
+  regression with odds ratio 0.79, the ROC cutoff of 18.40 ug/mL, the Cox and
+  Kaplan-Meier survival comparisons, and the multiple linear regression of
+  the cycle-1 trough on stage, albumin and ALT) are statistical summaries
+  without an intercept-complete structural model.

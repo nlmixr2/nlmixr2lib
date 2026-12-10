@@ -9,6 +9,11 @@ Palmer_2025_moxifloxacin <- function() {
     "Br J Clin Pharmacol. 2025;91(6):1853-1864. doi:10.1002/bcp.70005.",
     "Structural model adapted from Radtke KK et al.,",
     "Clin Infect Dis. 2022;74(8):1372-1381.",
+    "Also presented as Zou Y, Palmer M, Hesseling A, Karlsson MO, Denti P,",
+    "Garcia-Prats AJ, Svensson EM. Pharmacokinetics and dosing of dispersible",
+    "moxifloxacin formulation in children with rifampicin-resistance",
+    "tuberculosis. PAGE 32 (2024) Abstr 11025",
+    "[www.page-meeting.org/?abstract=11025].",
     sep = " "
   )
   vignette <- "Palmer_2025_moxifloxacin"

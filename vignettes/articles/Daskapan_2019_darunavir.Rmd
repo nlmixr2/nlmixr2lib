@@ -159,6 +159,9 @@ sd_typ <- rxode2::rxSolve(
   typ, sd_grid,
   omega = NA, # mandatory: rxSolve reuses a previous solve's omega otherwise
   keep = c("WT", "HT", "SEXF", "CRCL"),
+  # tight tolerances: the PKNCA half-life below fits the 300 h tail, where the
+  # default atol would leave solver noise in the terminal phase
+  rtol = 1e-10, atol = 1e-12,
   returnType = "data.frame"
 )
 
@@ -359,7 +362,8 @@ rec_base <- nca_recovery(sd_typ) |>
 sd_f1 <- rxode2::rxSolve(
   typ, sd_grid,
   omega = NA, params = c(lfdepot = log(1)),
-  keep = c("WT", "HT", "SEXF", "CRCL"), returnType = "data.frame"
+  keep = c("WT", "HT", "SEXF", "CRCL"),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
 )
 rec_f1 <- nca_recovery(sd_f1) |>
   dplyr::left_join(dplyr::select(derived, id, cl), by = "id") |>

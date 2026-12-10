@@ -1,0 +1,388 @@
+---
+title: "Mannitol in asphyxiated neonates under therapeutic hypothermia (Deferm 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mannitol in asphyxiated neonates under therapeutic hypothermia (Deferm 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Deferm N, Annink KV, Faelens R, Schroth M, Maiwald CA,
+  el Bakkali L, van Bel F, Benders MJNL, van Weissenbruch MM, Hagen A,
+  Smits A, Annaert P, Franz AR, Allegaert K; ALBINO Study Group.
+  Glomerular Filtration Rate in Asphyxiated Neonates Under Therapeutic
+  Whole-Body Hypothermia, Quantified by Mannitol Clearance.
+  Clin Pharmacokinet. 2021;60(7):897-906.
+* Article: <https://doi.org/10.1007/s40262-021-00991-6>
+  (open access, PMC8249265)
+
+```{r model-meta}
+mod <- readModelDb("Deferm_2021_mannitol")
+mod_meta <- rxode2::rxode(mod)
+mod_meta$description
+mod_meta$units
+```
+
+In the ALBINO trial, asphyxiated (near-)term neonates were randomised to
+allopurinol or to a mannitol placebo given shortly after birth. Neonates who
+went on to therapeutic whole-body hypothermia (TH) received a second dose
+12 h later. Deferm et al. modelled the plasma mannitol concentrations of the
+17 placebo neonates. Mannitol is filtered by the glomerulus and is neither
+secreted nor reabsorbed, so its clearance is a surrogate for the glomerular
+filtration rate (GFR). The final model is one-compartment with first-order
+elimination. CL scales with birth weight (exponent 0.75) and with a sigmoid
+gestational-age maturation function taken from Rhodin et al. (2009). Cooled
+neonates have a 60% lower CL.
+
+# Population
+
+The PK analysis used 77 plasma samples from 17 neonates (Table 2). Median
+gestational age was 39.5 weeks (IQR 1), median birth weight 3.4 kg (IQR 0.5),
+and 13 neonates (76.5%) were cooled. The trial required a gestational age of
+at least 36 weeks and an estimated birth weight of at least 2.5 kg. Cooling
+aimed at a core temperature of 33.5 degC for 72 h and started within 6 h of
+birth, at a median age of 2.1 h. Only neonates with moderate-to-severe
+encephalopathy were cooled, so the TH effect also carries the difference in
+asphyxia severity (Discussion). The sex distribution was not reported.
+
+```{r population}
+str(mod_meta$population)
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: one compartment, first-order elimination | -- | Results 'PK Model Building' |
+| `lcl` | log(0.441) L/h | Table 3, final model CL |
+| `lvc` | log(1.400) L | Table 3, final model V |
+| `e_wt_birth_cl` | 0.75 (fixed) | Table 3 'Birthweight on CL'; footnote a |
+| `e_wt_birth_vc` | 1 (fixed) | Table 3 'Birthweight on V'; footnote b |
+| Birth-weight reference | 3.4 kg | Table 3 legend ('median birth weight in this cohort was 3.4 kg') |
+| `tmat50` | 47.7 weeks (fixed) | Table 3 'Maturation half time'; footnote c (Rhodin 2009) |
+| `hill_mat` | 3.4 (fixed) | Table 3 'Hill coefficient'; footnote c |
+| Maturation form `GA^hill / (TM50^hill + GA^hill)` | -- | Equation 3; Table 3 footnote a |
+| `e_therapeutic_hypothermia_cl` | 0.399 | Table 3 'Asphyxia treated with hypothermia' |
+| TH coding `CL_noTH (1 - TH) + CL_TH TH` | -- | Equation 1 |
+| `etalcl` | log(1 + 1.37^2) = 1.057 | Table 3, IIV CL 137 CV% |
+| `etalvc` | log(1 + 0.419^2) = 0.162 | Table 3, IIV V 41.9 CV% |
+| `propSd` | 0.292 | Table 3, proportional residual error 29.2% |
+| `addSd` | 0.358 mg/L | Table 3, additive residual error 0.358 ug/mL |
+| Dosing: 20 mg/kg at birth, 10 mg/kg over 10 min at 12 h if cooled | -- | Methods 'Setting and Study Design' |
+
+# Typical-value checks
+
+The Abstract and Discussion state that the final model predicts a mannitol
+CL of 0.15 L/h for a neonate of 39.5 weeks and 3.25 kg birth weight who was
+not cooled. The Results state that TH lowers CL by about 60%. Both follow
+from the packaged parameters in closed form.
+
+```{r typical-values}
+th <- rxode2::rxode(mod)$theta
+cl_typ <- function(ga, bw, th_ind) {
+  fmat <- ga^th[["hill_mat"]] / (th[["tmat50"]]^th[["hill_mat"]] + ga^th[["hill_mat"]])
+  exp(th[["lcl"]]) * (bw / 3.4)^th[["e_wt_birth_cl"]] * fmat *
+    th[["e_therapeutic_hypothermia_cl"]]^th_ind
+}
+cl_ref <- cl_typ(39.5, 3.25, 0)
+cl_ref_th <- cl_typ(39.5, 3.25, 1)
+v_ref <- exp(th[["lvc"]]) * (3.25 / 3.4)^th[["e_wt_birth_vc"]]
+typ_tab <- data.frame(
+  Quantity = c(
+    "CL, 39.5 wk, 3.25 kg, not cooled (L/h)",
+    "CL, 39.5 wk, 3.25 kg, cooled (L/h)",
+    "Decrease in CL with TH (%)",
+    "Half-life, not cooled (h)",
+    "Half-life, cooled (h)"
+  ),
+  Model = c(
+    cl_ref, cl_ref_th, 100 * (1 - cl_ref_th / cl_ref),
+    log(2) * v_ref / cl_ref, log(2) * v_ref / cl_ref_th
+  ),
+  Paper = c("0.15 (Abstract, Discussion)", "--", "approximately 60 (Results)", "--", "--")
+)
+knitr::kable(typ_tab, digits = 3)
+
+stopifnot(
+  # The paper rounds the typical CL to two decimals.
+  round(cl_ref, 2) == 0.15,
+  abs(100 * (1 - cl_ref_th / cl_ref) - 60) < 1
+)
+```
+
+# Virtual cohort
+
+The cohort has 200 cooled and 200 non-cooled neonates. Gestational age is
+drawn from a normal distribution with median 39.5 weeks and the reported IQR
+of 1 week, truncated to the 36-42 week range of the ALBINO inclusion
+criteria. Birth weight is log-normal with median 3.4 kg and the reported IQR
+of 0.5 kg, truncated at the 2.5 kg inclusion floor. Every neonate receives
+20 mg/kg at time 0, which stands for about 45 min after birth. Cooled
+neonates receive a further 10 mg/kg at 12 h. Both doses are 10-min
+infusions.
+
+```{r cohort}
+# rxSetSeed() seeds rxode2's draws (etas, residuals); set.seed() seeds the
+# base-R covariate draws below.
+set.seed(2021991)
+rxode2::rxSetSeed(2021991)
+n_arm <- 200
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n * 3, mean, sd)
+  x <- x[x >= lo & x <= hi]
+  x[seq_len(n)]
+}
+cohort <- data.frame(
+  id = seq_len(2 * n_arm),
+  THERAPEUTIC_HYPOTHERMIA = rep(c(0, 1), each = n_arm)
+) |>
+  mutate(
+    treatment = ifelse(THERAPEUTIC_HYPOTHERMIA == 1, "Cooled", "Not cooled"),
+    GA = rtrunc_norm(n(), 39.5, 1 / 1.349, 36, 42),
+    WT_BIRTH = exp(rtrunc_norm(n(), log(3.4), 0.5 / 3.4 / 1.349, log(2.5), log(5)))
+  )
+
+obs_times <- sort(unique(c(
+  0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 12.25, 12.5, 13, 14, 16,
+  18, 21, 24, 30, 36, 42, 48, 60, 72, 84, 96, 120, 144, 168
+)))
+infusion_h <- 10 / 60
+
+dose_rows <- bind_rows(
+  cohort |> mutate(time = 0, amt = 20 * WT_BIRTH),
+  cohort |> filter(THERAPEUTIC_HYPOTHERMIA == 1) |> mutate(time = 12, amt = 10 * WT_BIRTH)
+) |>
+  mutate(evid = 1, rate = amt / infusion_h, cmt = "central")
+obs_rows <- tidyr::crossing(cohort, time = obs_times) |>
+  mutate(evid = 0, amt = 0, rate = 0, cmt = "central")
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid))
+
+cohort |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    GA_median = median(GA), GA_IQR = IQR(GA),
+    BW_median = median(WT_BIRTH), BW_IQR = IQR(WT_BIRTH)
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment") |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+
+# Tight tolerances so the closed-form check below measures the model, not
+# the default ODE step error.
+# zeroRe() removes every omega, so rxSolve() warns that a multi-subject
+# simulation has no between-subject variability; that is the intent here.
+sim_typ <- withCallingHandlers(
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = events, keep = "treatment", atol = 1e-10, rtol = 1e-10
+  ),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  as.data.frame()
+```
+
+## Typical-value solve against the closed form
+
+For a one-compartment model with zero-order input, the concentration after
+a single infusion has a closed form. Neonates who were not cooled receive
+only the first dose, so their typical-value solve must match it to within
+ODE error.
+
+```{r closed-form}
+cf <- sim_typ |>
+  filter(treatment == "Not cooled", time > 0) |>
+  select(id, time, Cc) |>
+  left_join(cohort |> select(id, GA, WT_BIRTH), by = "id") |>
+  mutate(
+    cl_i = cl_typ(GA, WT_BIRTH, 0),
+    v_i = exp(th[["lvc"]]) * (WT_BIRTH / 3.4)^th[["e_wt_birth_vc"]],
+    k_i = cl_i / v_i,
+    r0 = 20 * WT_BIRTH / infusion_h,
+    c_cf = ifelse(
+      time <= infusion_h,
+      r0 / cl_i * (1 - exp(-k_i * time)),
+      r0 / cl_i * (1 - exp(-k_i * infusion_h)) * exp(-k_i * (time - infusion_h))
+    ),
+    rel_err = abs(Cc - c_cf) / c_cf
+  )
+max(cf$rel_err)
+# Same parameters on both sides, so the difference is ODE error only.
+stopifnot(max(cf$rel_err) < 1e-4)
+```
+
+## Concentration-time profiles
+
+Replicates the scale and shape of Supplementary Figure 1 of Deferm 2021,
+the observed concentration-time profiles of the 17 neonates. The observed
+first samples lie between about 17 and 80 ug/mL, and several cooled neonates
+rise above 100 ug/mL after the second dose. The shaded bands are the 5th-95th
+and 25th-75th percentiles of the simulated cohort, and the line is the
+median. The panels use a log scale down to the 0.2 ug/mL LLOQ.
+
+```{r profiles, fig.height = 4.5}
+pi_df <- sim |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p25 = quantile(Cc, 0.25),
+    p50 = median(Cc), p75 = quantile(Cc, 0.75), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  # Floor at the LLOQ so the log axis does not meet zero or ODE round-off.
+  mutate(across(p05:p95, ~ pmax(.x, 0.2)))
+ggplot(pi_df, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.2) +
+  geom_ribbon(aes(ymin = p25, ymax = p75), fill = "steelblue", alpha = 0.35) +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  facet_wrap(~treatment) +
+  scale_y_log10(limits = c(0.2, 300)) +
+  labs(
+    x = "Time after first dose (h)", y = "Mannitol concentration (ug/mL)",
+    caption = "Replicates the range of Supplementary Figure 1 of Deferm 2021."
+  ) +
+  theme_bw()
+```
+
+```{r profile-checks}
+early <- sim |> filter(time == 0.5)
+med_early <- median(early$Cc)
+med_early
+# Typical C after a 20 mg/kg dose with V = 1.4 L per 3.4 kg is about 48 mg/L;
+# the observed first samples (Supplementary Figure 1) are 17-80 ug/mL.
+stopifnot(med_early > 30, med_early < 70)
+```
+
+# Non-compartmental analysis
+
+PKNCA is run per arm. The first interval (0-12 h) covers the first dose in
+both arms. The terminal half-life is taken after the last dose: from 0 h in
+neonates who were not cooled and from 12 h in cooled neonates. The paper
+reports no NCA, so the simulated half-lives are compared with the
+typical-value half-lives from the model parameters.
+
+```{r nca}
+# Concentrations below the 0.2 ug/mL LLOQ are set to 0, as the assay would
+# report them. This also removes the round-off values near zero that the
+# fastest-clearing subjects (137% CV on CL) reach late in the profile.
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = ifelse(Cc < 0.2, 0, Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- dose_rows |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  treatment = c("Not cooled", "Cooled", "Not cooled", "Cooled"),
+  start = c(0, 0, 0, 12),
+  end = c(12, 12, Inf, Inf),
+  cmax = c(TRUE, TRUE, FALSE, FALSE),
+  tmax = c(TRUE, TRUE, FALSE, FALSE),
+  auclast = c(TRUE, TRUE, FALSE, FALSE),
+  half.life = c(FALSE, FALSE, TRUE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  group_by(treatment, start, end, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  # PKNCA computes tmax as a dependency of half.life; report it only for
+  # the first-dose interval where it was requested.
+  mutate(tmax = ifelse(is.finite(end), tmax, NA_real_))
+nca_tab |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Interval start (h)" = start,
+    "Interval end (h)" = end,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-12 (mg*h/L)" = auclast,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r nca-checks}
+hl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "half.life") |>
+  group_by(treatment) |>
+  summarise(med = median(PPORRES, na.rm = TRUE))
+hl_not <- hl$med[hl$treatment == "Not cooled"]
+hl_th <- hl$med[hl$treatment == "Cooled"]
+c(not_cooled = hl_not, cooled = hl_th)
+stopifnot(
+  length(hl_not) == 1, length(hl_th) == 1,
+  # Centre of the half-life distribution against the typical value at
+  # 39.5 weeks and 3.25 kg; IIV on CL (137% CV) widens the spread, so only
+  # the median is asserted, with a generous margin.
+  abs(log(hl_not / (log(2) * v_ref / cl_ref))) < log(1.5),
+  abs(log(hl_th / (log(2) * v_ref / cl_ref_th))) < log(1.5),
+  # Cooling lengthens the half-life by roughly 1 / 0.399.
+  hl_th / hl_not > 1.8
+)
+```
+
+# Assumptions and deviations
+
+* **Covariate coding.** `THERAPEUTIC_HYPOTHERMIA` is a subject-level
+  indicator: a cooled neonate carries 1 on every record, before, during and
+  after the 72-h cooling window, which matches the paper's binary dataset
+  covariate. The paper tried to separate CL before and after the start of
+  cooling and could not (Discussion), so no time-varying form is available.
+* **Gestational age, not postmenstrual age, drives maturation.** The Rhodin
+  2009 function uses postmenstrual age. The paper substitutes gestational age
+  because sampling ended within a few days of birth. The model keeps the
+  paper's choice, so CL does not mature with postnatal age.
+* **Birth weight, not current weight.** The allometric terms use birth
+  weight, centred on the cohort median of 3.4 kg (Table 3 legend).
+* **Inter-individual variability.** Table 3 reports IIV as CV%. The variances
+  are `log(1 + CV^2)`. This reading is confirmed by the Results, which quote
+  base-model variances of 1.41 (CL) and 0.221 (V) for the reported 176% and
+  49.7% CV, and by the Discussion's 24.8% reduction of the CL variance in the
+  final model.
+* **Residual error.** Table 3 gives a proportional error of 29.2% and an
+  additive error of 0.358 ug/mL. Both are taken as standard deviations and
+  combined as `add(addSd) + prop(propSd)` (nlmixr2's default combined form).
+  The paper does not state whether the NONMEM code summed the two variances
+  or the two standard deviations.
+* **Dosing.** The mannitol placebo dose is taken as 20 mg/kg for the first
+  dose and 10 mg/kg for the second, the doses the Methods give for the study
+  medication. Only the second dose is stated to run over 10 min; the first
+  dose is assumed to run over 10 min too. Time 0 in the simulation is the
+  first dose, given within 45 min of birth.
+* **Virtual cohort.** Normal and log-normal shapes for gestational age and
+  birth weight are assumed from the reported medians and IQRs. The paper does
+  not report ranges.
+* **NCA input.** Simulated concentrations below the 0.2 ug/mL LLOQ are set
+  to 0 before PKNCA, which treats them as below the limit of quantification.
+* **No published NCA.** The paper gives no Cmax, AUC or half-life, so the
+  PKNCA results are compared with the model's own typical-value half-lives
+  rather than with published values.
+* **Errata.** No erratum or correction was found for this article as of
+  2026-12-03.

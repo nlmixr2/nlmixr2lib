@@ -1,0 +1,444 @@
+---
+title: "Midazolam (Smeets 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midazolam (Smeets 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Smeets_2022_midazolam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Smeets_2022_midazolam"))$description`
+* Article: <https://doi.org/10.1007/s40262-022-01122-5>
+* Correction: <https://doi.org/10.1007/s40262-024-01389-w>
+
+Smeets et al. fitted midazolam, 1-OH-midazolam (1-OH-M) and
+1-OH-midazolam-glucuronide (1-OH-MG) concentrations from critically ill COVID-19
+patients receiving continuous intravenous midazolam. The paper's question was
+whether hyperinflammation, measured by IL-6, slows CYP3A-mediated midazolam
+metabolism. The final model keeps IL-6 on midazolam clearance and serum
+creatinine on 1-OH-MG clearance. The NONMEM control stream is printed in the
+Electronic Supplementary Material, and the structure here follows it.
+
+# Population
+
+The analysis included 31 mechanically ventilated adults with COVID-19 ARDS at
+the Erasmus MC ICU in Rotterdam between 31 March and 30 April 2020 (Table 1).
+They were 25 men and 6 women, median age 65 years (range 25-76) and median
+weight 90 kg (64-143). Median APACHE IV was 17.3% and median SOFA 9.
+Inflammation was marked: median CRP 201 mg/L (5-692) and IL-6 109 pg/mL
+(2-5987). Median serum creatinine was 96 umol/L (33-593). Patients taking
+strong CYP3A4 inhibitors or inducers, or on continuous renal replacement
+therapy, were excluded. Midazolam was given as a continuous infusion at a median
+of 25 mg/h (3-80 mg/h) for a median of 166 h. Weekly routine samples gave 67
+concentrations per analyte, 189 after removing values below the limit of
+quantification. The same information is available as
+`readModelDb("Smeets_2022_midazolam")$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (midazolam CL at IL-6 = 116.5 pg/mL) | 6.7 L/h | Table 2; supplement THETA(3) |
+| `lvc` (midazolam Vd) | 135 L | Table 2; supplement THETA(2) |
+| `lcl_1ohm` (1-OH-M CL/F) | 132.0 L/h | Table 2; supplement THETA(5) `CLO` |
+| `lvc_1ohm` (1-OH-M Vd/F) | 443 L | Table 2; supplement THETA(4) `VO` |
+| `lcl_1ohmg` (1-OH-MG CL/F at creatinine = 96 umol/L) | 8.7 L/h | Table 2; supplement THETA(7) `CLG` |
+| `lvc_1ohmg` (1-OH-MG Vd/F) | 100.0 L | Table 2; supplement THETA(6) `VG` |
+| `e_il6_cl` | -0.29 | Table 2 '(IL-6/116)^-0.29'; supplement THETA(8) |
+| `e_creat_cl_1ohmg` | -1.24 | Table 2 '(Creatinine/96)^-1.24'; supplement THETA(9) |
+| `etalcl` | log(1 + 0.579^2) = 0.2891 | Table 2 IIV CL midazolam 57.9% |
+| `etalcl_1ohm`, `etalcl_1ohmg` | log(1 + 0.697^2) = 0.3960 each | Table 2 IIV 69.7%; supplement `$OMEGA BLOCK(1) SAME` |
+| `propSd` (all three analytes) | 0.470 | Table 2 proportional residual error 47.0%; supplement `W = IPRED*THETA(1)`, `$SIGMA 1 FIX` |
+| Three one-compartment models in series | n/a | Figure 1; supplement ADVAN5, `k12 = CL/V`, `k23 = CLO/VO`, `k30 = CLG/VG` |
+| Power covariate forms and centring values | n/a | Supplement `$PK`: `(IL6/116.5)**THETA(8)`, `(CREA/96)**THETA(9)` |
+| Output scaling to ug/L | n/a | Supplement `S1 = V/1000`, `S2 = VO/1000`, `S3 = VG/1000` |
+
+The IIV values in Table 2 are CVs on the `sqrt(exp(omega) - 1)` scale. The
+printed confidence interval settles this. For midazolam CL, 57.9% with an RSE
+of 45.0% on omega gives a 95% interval of 18.6-85.0%, which is exactly the
+printed interval. Treating 57.9% as `sqrt(omega)` would give 19.9-79.4%.
+
+```{r omega-scale}
+ci_cv <- function(cv, rse) {
+  om <- log(1 + cv^2)
+  ci <- om + c(-1, 1) * qnorm(0.975) * rse * om
+  100 * sqrt(exp(ci) - 1)
+}
+ci_mdz <- ci_cv(0.579, 0.450)
+ci_met <- ci_cv(0.697, 0.270)
+round(rbind(midazolam = ci_mdz, metabolites = ci_met), 1)
+stopifnot(
+  abs(ci_mdz - c(18.6, 85.0)) < 0.1,
+  abs(ci_met - c(45.2, 91.3)) < 0.1
+)
+```
+
+# Clearance at the paper's covariate values
+
+The Results quote three clearance changes. Midazolam CL falls by 24%, from 6.7
+to 5.1 L/h, when IL-6 rises from 116 to 300 pg/mL. 1-OH-MG CL falls to 3.5 L/h
+at a creatinine of 200 umol/L and to 2.1 L/h at 300 umol/L. The individual
+clearances from a typical-value solve reproduce all three.
+
+```{r cl-check}
+mod <- readModelDb("Smeets_2022_midazolam")
+mod_typ <- rxode2::zeroRe(mod)
+
+cov_grid <- data.frame(
+  id = 1:5,
+  IL6 = c(116, 300, 116.5, 116.5, 116.5),
+  CREAT = c(96, 96, 100, 200, 300)
+)
+obs_one <- cov_grid |>
+  mutate(time = 1, amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L) |>
+  select(id, time, amt, rate, evid, cmt, dvid, IL6, CREAT)
+cl_sim <- as.data.frame(rxode2::rxSolve(mod_typ, obs_one, returnType = "data.frame"))
+cl_tab <- cl_sim |>
+  select(id, IL6, CREAT, cl, cl_1ohmg) |>
+  mutate(
+    published = c(6.7, 5.1, 8.7, 3.5, 2.1),
+    simulated = c(cl[1:2], cl_1ohmg[3:5])
+  )
+knitr::kable(
+  cl_tab |>
+    mutate(Quantity = c("CL midazolam", "CL midazolam", "CL/F 1-OH-MG", "CL/F 1-OH-MG", "CL/F 1-OH-MG")) |>
+    select(Quantity, IL6, CREAT, published, simulated) |>
+    rename(
+      "IL-6 (pg/mL)" = IL6,
+      "Creatinine (umol/L)" = CREAT,
+      "Published (L/h)" = published,
+      "Simulated (L/h)" = simulated
+    ),
+  digits = 2,
+  caption = "Clearance at the covariate values quoted in Smeets 2022 Results."
+)
+```
+
+The 8.7 L/h the paper quotes for a creatinine of 100 umol/L is the typical value
+at the reference 96 umol/L. At 100 umol/L the power model gives 8.27 L/h, so
+that row is shown but not asserted. The other four are pure arithmetic on the
+same parameters and agree to the paper's rounding.
+
+```{r cl-assert}
+stopifnot(
+  abs(cl_tab$simulated[1] - 6.7) < 0.05,
+  abs(cl_tab$simulated[2] - 5.1) < 0.05,
+  abs(cl_tab$simulated[4] - 3.5) < 0.05,
+  abs(cl_tab$simulated[5] - 2.1) < 0.05,
+  abs(1 - cl_tab$simulated[2] / cl_tab$simulated[1] - 0.24) < 0.01
+)
+```
+
+# Replicating the published simulations
+
+Figures 4 and 5 simulate a 5 mg midazolam loading dose followed by 25 mg/h for
+200 h (Methods 'Simulations'). Figure 4 varies IL-6 (10, 116 and 300 pg/mL);
+Figure 5 varies serum creatinine (100, 200 and 300 umol/L). The figures do not
+state the second covariate, so Figure 4 holds creatinine at its 96 umol/L
+reference and Figure 5 holds IL-6 at 116.5 pg/mL. Neither steady-state level
+depends on that choice. The typical-value curves below are compared with points
+digitised by the maintainers from the black curves of each figure.
+
+```{r events}
+build_events <- function(scen) {
+  obs_times <- c(seq(0, 24, by = 1), seq(26, 200, by = 2))
+  doses <- scen |>
+    tidyr::crossing(
+      tibble::tibble(time = 0, amt = c(5, 25 * 200), rate = c(0, 25))
+    ) |>
+    mutate(evid = 1L, cmt = "central", dvid = NA_integer_)
+  obs <- scen |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, rate, evid, cmt, dvid, IL6, CREAT, scenario)
+}
+
+scen_fig4 <- tibble::tibble(
+  id = 1:3,
+  IL6 = c(10, 116, 300),
+  CREAT = 96,
+  scenario = factor(paste("IL-6", c(10, 116, 300), "pg/mL"), levels = paste("IL-6", c(10, 116, 300), "pg/mL"))
+)
+scen_fig5 <- tibble::tibble(
+  id = 4:6,
+  IL6 = 116.5,
+  CREAT = c(100, 200, 300),
+  scenario = factor(paste("creatinine", c(100, 200, 300), "umol/L"), levels = paste("creatinine", c(100, 200, 300), "umol/L"))
+)
+
+sim_typ <- function(scen) {
+  ev <- build_events(scen)
+  s <- as.data.frame(rxode2::rxSolve(mod_typ, ev, keep = "scenario", returnType = "data.frame"))
+  s
+}
+sim4 <- sim_typ(scen_fig4)
+sim5 <- sim_typ(scen_fig5)
+```
+
+## Figure 4: midazolam by IL-6
+
+```{r fig4}
+dig4 <- tibble::tribble(
+  ~scenario, ~time, ~Cc,
+  "IL-6 10 pg/mL", 24, 1624,
+  "IL-6 10 pg/mL", 48, 1760,
+  "IL-6 10 pg/mL", 96, 1780,
+  "IL-6 10 pg/mL", 198, 1780,
+  "IL-6 116 pg/mL", 48, 3410,
+  "IL-6 116 pg/mL", 72, 3682,
+  "IL-6 116 pg/mL", 96, 3764,
+  "IL-6 116 pg/mL", 198, 3804,
+  "IL-6 300 pg/mL", 48, 4062,
+  "IL-6 300 pg/mL", 72, 4558,
+  "IL-6 300 pg/mL", 96, 4755,
+  "IL-6 300 pg/mL", 120, 4837,
+  "IL-6 300 pg/mL", 198, 4885
+) |>
+  mutate(scenario = factor(scenario, levels = levels(scen_fig4$scenario)))
+
+ggplot(sim4, aes(time, Cc, linetype = scenario)) +
+  geom_line() +
+  geom_point(data = dig4, aes(shape = scenario), size = 2) +
+  labs(
+    x = "Time (h)", y = "Midazolam concentration (ug/L)", linetype = NULL, shape = NULL,
+    title = "Replicates Figure 4 of Smeets 2022",
+    caption = "Lines: packaged model, typical values. Points: digitised from the published figure."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: 1-OH-midazolam-glucuronide by creatinine
+
+The model carries 1-OH-MG in midazolam-equivalent mass, the scale it was fitted
+on. Figure 5 plots values about 1.6 times higher than the midazolam-equivalent
+steady state `25 / CL/F`, which matches the 1-OH-MG to midazolam molecular-weight
+ratio (517.9 / 325.8 g/mol). The figure therefore appears to show actual
+1-OH-MG mass concentrations, and the comparison converts the model output with
+that ratio.
+
+```{r fig5}
+mw_ratio_1ohmg <- 517.9 / 325.8
+sim5 <- sim5 |> mutate(Cc_1ohmg_mass = Cc_1ohmg * mw_ratio_1ohmg)
+
+dig5 <- tibble::tribble(
+  ~scenario, ~time, ~Cc_1ohmg_mass,
+  "creatinine 100 umol/L", 48, 4243,
+  "creatinine 100 umol/L", 72, 4811,
+  "creatinine 100 umol/L", 120, 4973,
+  "creatinine 100 umol/L", 198, 5000,
+  "creatinine 200 umol/L", 48, 7405,
+  "creatinine 200 umol/L", 72, 9784,
+  "creatinine 200 umol/L", 120, 11459,
+  "creatinine 200 umol/L", 198, 11973,
+  "creatinine 300 umol/L", 48, 8973,
+  "creatinine 300 umol/L", 72, 12622,
+  "creatinine 300 umol/L", 120, 16324,
+  "creatinine 300 umol/L", 198, 18054
+) |>
+  mutate(scenario = factor(scenario, levels = levels(scen_fig5$scenario)))
+
+ggplot(sim5, aes(time, Cc_1ohmg_mass, linetype = scenario)) +
+  geom_line() +
+  geom_point(data = dig5, aes(shape = scenario), size = 2) +
+  labs(
+    x = "Time (h)", y = "1-OH-midazolam-glucuronide (ug/L)", linetype = NULL, shape = NULL,
+    title = "Replicates Figure 5 of Smeets 2022",
+    caption = "Lines: packaged model (midazolam equivalents x 517.9/325.8), typical values. Points: digitised."
+  ) +
+  theme_bw()
+```
+
+```{r fig-assert}
+cmp_dig <- function(sim, dig, col) {
+  dig |>
+    left_join(
+      sim |> select(scenario, time, sim = all_of(col)),
+      by = c("scenario", "time")
+    ) |>
+    mutate(pct_diff = 100 * (sim - .data[[col]]) / .data[[col]])
+}
+chk4 <- cmp_dig(sim4, dig4, "Cc")
+chk5 <- cmp_dig(sim5, dig5, "Cc_1ohmg_mass")
+knitr::kable(
+  bind_rows(
+    chk4 |> rename(published = Cc),
+    chk5 |> rename(published = Cc_1ohmg_mass)
+  ) |>
+    rename("Scenario" = scenario, "Time (h)" = time, "Digitised (ug/L)" = published,
+           "Simulated (ug/L)" = sim, "% diff" = pct_diff),
+  digits = 1,
+  caption = "Packaged model vs points digitised from Figures 4 and 5."
+)
+# The 1-OH-MG plateau is rate / (CL/F) and does not depend on the unstated
+# IL-6 of Figure 5; the rise before it does, so only the plateau is asserted.
+chk5_plateau <- chk5 |> filter(time >= 120)
+stopifnot(
+  !anyNA(chk4$sim), !anyNA(chk5$sim),
+  abs(median(chk4$pct_diff)) < 5,
+  max(abs(chk4$pct_diff)) < 10,
+  abs(median(chk5_plateau$pct_diff)) < 10,
+  max(abs(chk5_plateau$pct_diff)) < 10
+)
+```
+
+Figure 4 is reproduced within 3.3% at every digitised point. The Figure 5
+plateaus (120 h onwards) agree within 6%. At 48 h the 1-OH-MG curves here
+lie up to 16% below the figure. The rise follows the midazolam input, so it
+depends on the IL-6 value the figure does not state. A solve at IL-6 =
+10 pg/mL instead of 116.5 pg/mL lands within about 7% of the figure at 48 h.
+
+# PKNCA: steady-state average concentration
+
+The paper reports no NCA table. The check below runs PKNCA over the last 24 h of
+the 200 h Figure 4 simulation. At steady state the average concentration
+`cav` equals the infusion rate divided by clearance, and the reference is the
+digitised Figure 4 plateau.
+
+```{r pknca}
+conc4 <- sim4 |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, scenario)
+stopifnot(any(conc4$time == 0))
+
+conc_obj <- PKNCA::PKNCAconc(conc4, Cc ~ time | scenario + id)
+intervals <- data.frame(start = 176, end = 200, cav = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+
+published_nca <- tibble::tibble(
+  scenario = levels(scen_fig4$scenario),
+  cav = c(1780, 3804, 4885),
+  cmax = c(1780, 3804, 4885)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "scenario",
+  units = c(cav = "ug/L", cmax = "ug/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated steady-state NCA (176-200 h) vs the Figure 4 plateau. * differs by >20%."
+)
+```
+
+```{r pknca-assert}
+cav_sim <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "cav") |>
+  arrange(match(scenario, levels(scen_fig4$scenario)))
+stopifnot(
+  nrow(cav_sim) == 3,
+  # At steady state cav = rate / CL; the IL-6 116 arm shares cl_tab row 1's
+  # parameters, so only PKNCA's trapezoid error separates the two.
+  abs(cav_sim$PPORRES[2] - 25 / cl_tab$simulated[1] * 1000) / cav_sim$PPORRES[2] < 0.01,
+  all(abs(cav_sim$PPORRES - published_nca$cav) / published_nca$cav < 0.05)
+)
+```
+
+No row is starred. The steady-state midazolam level at the median IL-6 is
+`r round(cav_sim$PPORRES[2])` ug/L. The Discussion describes it as "almost
+3500 ug/L", but Figure 4 plots about 3800 ug/L and the arithmetic
+25 mg/h / 6.7 L/h gives 3730 ug/L, so the prose figure is the outlier.
+
+# Between-subject variability
+
+A cohort of 200 virtual patients at the reference covariates (IL-6
+116.5 pg/mL, creatinine 96 umol/L) checks that the IIV is encoded on the
+intended scale. The realised spread of log clearance should match
+`sqrt(omega)`: 0.538 for midazolam and 0.629 for each metabolite.
+
+```{r iiv}
+rxode2::rxSetSeed(20220408)
+n_sub <- 200
+ev_iiv <- tibble::tibble(id = seq_len(n_sub), IL6 = 116.5, CREAT = 96) |>
+  tidyr::crossing(tibble::tibble(
+    time = c(0, 0, 200), amt = c(5, 25 * 200, 0), rate = c(0, 25, 0),
+    evid = c(1L, 1L, 0L), dvid = c(NA, NA, 1L)
+  )) |>
+  mutate(cmt = "central") |>
+  select(id, time, amt, rate, evid, cmt, dvid, IL6, CREAT)
+sim_iiv <- as.data.frame(rxode2::rxSolve(mod, ev_iiv, returnType = "data.frame"))
+
+robust_sd <- function(x) stats::IQR(log(x)) / 1.349
+iiv_tab <- tibble::tibble(
+  Clearance = c("midazolam", "1-OH-M", "1-OH-MG"),
+  `Typical (L/h)` = c(6.7, 132.0, 8.7),
+  `Median simulated (L/h)` = c(median(sim_iiv$cl), median(sim_iiv$cl_1ohm), median(sim_iiv$cl_1ohmg)),
+  `sqrt(omega)` = sqrt(c(0.28911, 0.39596, 0.39596)),
+  `Robust SD of log CL` = c(robust_sd(sim_iiv$cl), robust_sd(sim_iiv$cl_1ohm), robust_sd(sim_iiv$cl_1ohmg))
+)
+knitr::kable(iiv_tab, digits = 3, caption = "Realised IIV in 200 virtual patients at the reference covariates.")
+stopifnot(
+  all(abs(iiv_tab$`Median simulated (L/h)` / iiv_tab$`Typical (L/h)` - 1) < 0.2),
+  all(abs(iiv_tab$`Robust SD of log CL` / iiv_tab$`sqrt(omega)` - 1) < 0.3)
+)
+```
+
+```{r vpc, fig.height = 3.5}
+ss_long <- sim_iiv |>
+  select(id, Cc, Cc_1ohm, Cc_1ohmg) |>
+  pivot_longer(-id, names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(analyte, levels = c("Cc", "Cc_1ohm", "Cc_1ohmg"),
+                          labels = c("midazolam", "1-OH-M (mdz eq)", "1-OH-MG (mdz eq)")))
+ggplot(ss_long, aes(analyte, conc)) +
+  geom_boxplot() +
+  scale_y_log10() +
+  labs(x = NULL, y = "Concentration at 200 h (ug/L)",
+       title = "Steady-state spread at 25 mg/h, reference covariates (IIV only, no residual error)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **IL-6 centring.** The supplement NONMEM code centres IL-6 on 116.5 pg/mL.
+  Table 2 and the text round it to 116. The model uses the code's 116.5, which
+  changes typical midazolam CL by 0.1%.
+* **Missing covariates.** The published code originally set the covariate
+  factors to 96 and 116.5 when a covariate was missing (`-99`). The 2024
+  correction says they should be 1. Methods say entirely missing covariates were
+  imputed with the median, so the packaged model has no missing-value branch:
+  supply `IL6` and `CREAT` for every record, using the medians (116.5 pg/mL and
+  96 umol/L) when unknown.
+* **Shared residual error.** NONMEM uses one THETA for the proportional error of
+  all three analytes. nlmixr2 needs a distinct name per endpoint, so
+  `propSd_1ohm` and `propSd_1ohmg` are set equal to `propSd` inside `model()`.
+  Re-estimating with this model fits one shared parameter, as the authors did.
+* **Shared metabolite IIV.** `$OMEGA BLOCK(1) SAME` gives 1-OH-M and 1-OH-MG
+  clearance independent etas with one shared variance. Both etas are
+  initialised to that variance here; a re-fit would estimate them separately
+  unless constrained.
+* **Metabolite units.** Metabolite states and outputs are in
+  midazolam-equivalent mass (Methods: concentrations corrected to midazolam
+  equivalents by molecular weight), and metabolite CL and Vd are apparent values
+  per unknown formation fraction. Multiply `Cc_1ohm` by 341.8/325.8 or
+  `Cc_1ohmg` by 517.9/325.8 to get each metabolite's own mass concentration.
+  The molecular weights are standard values, not taken from the paper.
+* **Figure 5 units.** The conversion applied to compare with Figure 5 is
+  inferred from the size of the plotted steady states. The figure's axis label
+  does not say whether it shows midazolam equivalents.
+* **Second covariate in the figure simulations.** Figures 4 and 5 do not state
+  the creatinine or IL-6 value used alongside the varied covariate. The
+  reference values were used.
+* **Observed concentrations.** Table 1 reports a median midazolam concentration
+  of 1446 ug/L, well below the 3730 ug/L typical steady state at the median
+  25 mg/h. Per-sample infusion rates and sampling times relative to infusion
+  changes are not published, so that summary cannot be simulated and is not
+  used as a validation target.

@@ -1,0 +1,378 @@
+---
+title: "Bevacizumab serum and CSF (Minichmayr 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab serum and CSF (Minichmayr 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Minichmayr_2024_bevacizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Minichmayr_2024_bevacizumab"))$description`
+* Article: <https://doi.org/10.1007/s40272-024-00624-y> (open access, PMC11192692)
+* Serum model source: Han et al., Br J Clin Pharmacol 2016, <https://doi.org/10.1111/bcp.12778>
+
+Minichmayr et al. measured bevacizumab in serum (one trough and one peak per
+patient) and in CSF drawn from an Ommaya reservoir (3-4 samples per patient,
+1-15 days after a dose) in 12 children, adolescents and young adults with
+recurrent brain tumours. Because the serum data were too sparse to support
+their own model, the authors fixed the paediatric serum model of Han 2016 at
+the parameters for children with primary CNS tumours and added a CSF
+compartment to it (Fig. 1). Only the CSF uptake factor (UPTK), its
+inter-individual variability and the CSF residual error were estimated.
+
+# Population
+
+Twelve patients (5 female, 7 male), median age 13 years (5-27), weight 18-60 kg
+(Table 2), with recurrent medulloblastoma (n = 5), pineoblastoma (n = 2),
+ependymoma, choroid plexus carcinoma, CNS germ cell tumour, CNS embryonal tumour
+NOS and ATRT (n = 1 each). All received bevacizumab 10 mg/kg as a 30-min
+infusion every 2 weeks within a metronomic antiangiogenic regimen with
+intraventricular etoposide / liposomal cytarabine, and were sampled after a
+median of 22 (7-41) prior doses, i.e. at steady state. The model's
+`population` metadata holds the same information:
+
+```{r population}
+str(readModelDb("Minichmayr_2024_bevacizumab")()$population, max.level = 1)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(9.9 mL/h = 0.0099 L/h), fixed | Table 1 serum block, CL |
+| `lvc` | log(2850 mL = 2.85 L), fixed | Table 1, V1 |
+| `lq` | log(28 mL/h = 0.028 L/h), fixed | Table 1, Q |
+| `lvp` | log(2564 mL = 2.564 L), fixed | Table 1, V2 |
+| `e_wt_cl`, `e_wt_vc`, `e_wt_q`, `e_wt_vp` | 0.75, 0.701, 0.75, 0.766, fixed | Table 1, TBW on CL / V1 / Q / V2 |
+| Weight reference | 70 kg | Han 2016 final-model equations, `CL_i = 9.90 x (BWT_i/70)^0.75 x ...` |
+| `e_alb_cl` | -0.3 (reference 39 g/L), fixed | Table 1, ALB on CL; reference from Han 2016 equations |
+| `e_sex_cl`, `e_sex_vc` | 1.11, 1.14 (male), fixed | Table 1, Male on CL / V1 |
+| `e_cns_prim_cl`, `e_cns_prim_vc` | 0.725, 0.854, fixed | Table 1, CNS tumor on CL / V1 |
+| `etalcl + etalvc + etalvp` | (0.214^2, 0.0248, 0.176^2, 0.0228, 0.0248, 0.58^2), fixed | Table 1 serum IIV block |
+| `propSd`, `addSd` | 0.139, 3.06 mg/L, fixed | Han 2016 Table 2 (not reprinted in Minichmayr 2024) |
+| `lvcsf` | log(0.15 L) x WT/70, fixed | Table 1, VCSF footnote a |
+| `qc`, `qcsf` | 15 L/h x WT^0.74; qc x 0.12 x (1 - HCT/100) | Table 1, QCSF footnote b; Results |
+| `lkp_csf` | log(0.158 / 100) | Table 1, UPTK = 0.158 (percent; see Assumptions) |
+| `etalkp_csf` | log(1 + 1.07^2) = 0.7635 | Table 1, IIV UPTK 107 CV% |
+| `propSd_Ccsf` | 0.342 | Table 1, RUVprop 34.2 CV% |
+| `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(csf)` | n/a | Fig. 1; Methods, 'Pharmacokinetic Assessment' |
+
+# Virtual cohort
+
+The 12 study patients are reproduced from Table 2 (sex and weight). Individual
+albumin and haematocrit values are not published; every patient is given the
+albumin reference of 39 g/L (the study and Han-cohort median, Discussion) and an
+age- and sex-typical haematocrit (46% for males aged 15 years or older, 41%
+otherwise; the paper assumed median reference values of 41-46%). All patients
+have a primary CNS tumour (`TUMTP_CNS_PRIM = 1`).
+
+```{r cohort}
+patients <- tibble::tibble(
+  id = 1:12,
+  SEXF = c(0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0),
+  AGE = c(15, 24, 8, 12, 19, 5, 7, 15, 8, 27, 6, 14),
+  WT = c(54, 42, 24, 52, 54, 18, 28, 60, 24, 58, 23, 55)
+) |>
+  mutate(
+    ALB = 39,
+    TUMTP_CNS_PRIM = 1,
+    HCT = ifelse(SEXF == 0 & AGE >= 15, 46, 41)
+  )
+knitr::kable(patients, caption = "Virtual cohort: the 12 patients of Minichmayr 2024 Table 2.")
+```
+
+Each patient receives 22 prior doses of 10 mg/kg as a 30-min infusion every 14
+days, and the 23rd dosing interval is observed. Serum (`dvid = 1`) is observed
+just before the dose, at the end of the infusion and daily; CSF (`dvid = 2`) is
+observed daily from day 1 to day 14.
+
+```{r events}
+tau <- 14 * 24
+n_prior <- 22
+t_last <- n_prior * tau
+
+make_events <- function(pt, n_rep = 1L, id_offset = 0L) {
+  ids <- id_offset + (seq_len(n_rep) - 1L) * nrow(pt)
+  bind_rows(lapply(seq_along(ids), function(k) {
+    p <- pt |> mutate(patient = id, id = id + ids[k])
+    dose <- p |>
+      tidyr::crossing(time = (0:n_prior) * tau) |>
+      mutate(amt = 10 * WT, rate = amt / 0.5, evid = 1L, cmt = "central", dvid = NA_integer_)
+    obs_serum <- p |>
+      tidyr::crossing(time = t_last + c(0, 0.5, seq(24, tau, by = 24))) |>
+      mutate(amt = 0, rate = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+    obs_csf <- p |>
+      tidyr::crossing(time = t_last + seq(24, tau - 24, by = 24)) |>
+      mutate(amt = 0, rate = 0, evid = 0L, cmt = NA_character_, dvid = 2L)
+    bind_rows(dose, obs_serum, obs_csf)
+  })) |>
+    arrange(id, time, desc(evid), dvid) |>
+    select(id, time, amt, rate, evid, cmt, dvid, patient, SEXF, AGE, WT, ALB, TUMTP_CNS_PRIM, HCT)
+}
+
+events_typ <- make_events(patients)
+```
+
+# Typical-value serum predictions (Figures 3 and 4)
+
+```{r sim-typical}
+mod <- rxode2::rxode2(readModelDb("Minichmayr_2024_bevacizumab"))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = events_typ, keep = c("patient", "dvid"),
+  returnType = "data.frame"
+) |>
+  mutate(tad = time - t_last)
+
+pk_typ <- sim_typ |>
+  filter(dvid == 1) |>
+  group_by(patient) |>
+  summarise(Cmin = Cc[tad == 0], Cmax = Cc[tad == 0.5], .groups = "drop")
+knitr::kable(pk_typ, digits = 0,
+  caption = "Population-predicted steady-state trough (pre-dose) and peak (end of infusion) serum concentrations (mg/L).")
+```
+
+Figure 3 (left) of the paper plots the observed Cmin and Cmax against the
+population predictions, which span roughly 135-200 mg/L (Cmin) and 310-490 mg/L
+(Cmax). The packaged model, with the patients' published sex and weight and the
+cohort-median albumin, gives the same ranges. The observed medians were 144 mg/L
+(Cmin) and 417 mg/L (Cmax).
+
+```{r serum-check}
+pred_med <- c(Cmin = median(pk_typ$Cmin), Cmax = median(pk_typ$Cmax))
+obs_med <- c(Cmin = 144, Cmax = 417)
+round(100 * (pred_med / obs_med - 1), 1)
+stopifnot(
+  # A reference weight of 44 kg instead of 70 kg, or a dropped CNS-tumour
+  # factor, moves both medians by 25-40%.
+  abs(pred_med[["Cmin"]] / obs_med[["Cmin"]] - 1) < 0.3,
+  abs(pred_med[["Cmax"]] / obs_med[["Cmax"]] - 1) < 0.15
+)
+```
+
+```{r fig4, fig.width = 7, fig.height = 5}
+ggplot(filter(sim_typ, dvid == 1), aes(tad / 24, Cc, group = patient)) +
+  geom_line(colour = "grey40") +
+  geom_hline(yintercept = c(77, 305), linetype = "dotted", colour = "steelblue") +
+  geom_hline(yintercept = c(267, 612), linetype = "dashed", colour = "steelblue") +
+  labs(x = "Time after dose (days)", y = "Bevacizumab serum concentration (mg/L)",
+       caption = paste("Replicates Figure 4 of Minichmayr 2024 (population predictions).",
+                       "Dotted / dashed lines: observed Cmin and Cmax ranges."))
+```
+
+# CSF predictions (Figure 6)
+
+A stochastic simulation of 16 replicates of the 12-patient cohort (192 virtual
+patients) with inter-individual and residual variability reproduces the visual
+predictive check of Figure 6. The green median line of Figure 6 reads about
+0.45 mg/L in the 0-5 day bin, 0.27 mg/L at 5-10 days and 0.23 mg/L at 10-15
+days (read from the figure by the maintainers).
+
+```{r sim-vpc}
+rxode2::rxSetSeed(20240410)
+events_vpc <- make_events(patients, n_rep = 16L)
+sim_vpc <- rxode2::rxSolve(
+  mod, events = events_vpc, keep = c("patient", "dvid"),
+  returnType = "data.frame"
+) |>
+  mutate(tad = time - t_last)
+
+csf_vpc <- sim_vpc |>
+  filter(dvid == 2) |>
+  mutate(bin = cut(tad / 24, c(0, 5, 10, 15), labels = c("0-5 d", "5-10 d", "10-15 d"))) |>
+  group_by(bin) |>
+  summarise(p10 = quantile(sim, 0.1), median = median(sim), p90 = quantile(sim, 0.9), .groups = "drop") |>
+  mutate(paper_median = c(0.45, 0.27, 0.23))
+knitr::kable(csf_vpc, digits = 3, caption = "Simulated CSF concentrations (mg/L) by time-after-dose bin vs the Figure 6 prediction median.")
+
+stopifnot(
+  # A UPTK read as a fraction (0.158) instead of a percentage would put the
+  # CSF medians 100-fold too high.
+  all(abs(log(csf_vpc$median / csf_vpc$paper_median)) < log(1.5))
+)
+```
+
+```{r fig6, fig.width = 7, fig.height = 5}
+csf_obs_range <- tibble::tibble(lo = 0.01, hi = 2.26)
+sim_vpc |>
+  filter(dvid == 2) |>
+  group_by(tad) |>
+  summarise(p10 = quantile(sim, 0.1), p50 = median(sim), p90 = quantile(sim, 0.9), .groups = "drop") |>
+  ggplot(aes(tad / 24)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "palegreen", alpha = 0.5) +
+  geom_line(aes(y = p50), colour = "darkgreen") +
+  geom_hline(yintercept = c(csf_obs_range$lo, csf_obs_range$hi), linetype = "dotted", colour = "steelblue") +
+  scale_y_log10() +
+  labs(x = "Time after dose (days)", y = "Bevacizumab CSF concentration (mg/L)",
+       caption = paste("Replicates the layout of Figure 6 of Minichmayr 2024: simulated median and 10th-90th percentiles.",
+                       "Dotted lines: observed CSF range 0.01-2.26 mg/L."))
+```
+
+# CSF:serum exposure ratio
+
+The paper simulated 20 doses of 10 mg/kg and reported a median CSF/serum
+AUC ratio over a 2-week interval of 0.156 with a 95% prediction interval of
+0.00282-0.897 (all in percent). At steady state the CSF compartment has no
+elimination of its own, so its AUC over a dosing interval is exactly the
+uptake factor times the serum AUC. The packaged model reproduces that identity
+subject by subject:
+
+```{r auc-ratio}
+ratio <- sim_vpc |>
+  filter(dvid == 1) |>
+  group_by(id) |>
+  arrange(tad, .by_group = TRUE) |>
+  summarise(
+    auc_csf = sum(diff(tad) * (head(Ccsf, -1) + tail(Ccsf, -1)) / 2),
+    auc_ser = sum(diff(tad) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    kp_csf = first(kp_csf),
+    .groups = "drop"
+  ) |>
+  mutate(ratio_pct = 100 * auc_csf / auc_ser)
+# Both AUCs use the same drawn parameters; the only difference is the minutes-long
+# CSF equilibration lag, so the bound is tight.
+stopifnot(all(abs(ratio$ratio_pct / (100 * ratio$kp_csf) - 1) < 0.01))
+```
+
+Because the ratio equals the individual uptake factor, its distribution is the
+log-normal distribution of UPTK itself. The table compares the quantiles of
+that distribution, from the packaged `ini()` values, with the paper's
+simulation:
+
+```{r auc-ratio-quantiles}
+ini_df <- mod$iniDf
+lkp <- ini_df$est[ini_df$name == "lkp_csf"]
+om <- ini_df$est[ini_df$name == "etalkp_csf"]
+q_model <- 100 * qlnorm(c(0.025, 0.5, 0.975), lkp, sqrt(om))
+q_sim <- 100 * quantile(ratio$kp_csf, c(0.025, 0.5, 0.975))
+knitr::kable(
+  tibble::tibble(
+    Quantile = c("2.5%", "50%", "97.5%"),
+    `Model (%)` = signif(q_model, 3),
+    `Simulated, 192 patients (%)` = signif(q_sim, 3),
+    `Minichmayr 2024 (%)` = c(0.00282, 0.156, 0.897)
+  ),
+  caption = "CSF/serum AUC ratio at steady state."
+)
+stopifnot(
+  abs(q_model[2] / 0.156 - 1) < 0.05,
+  abs(q_model[3] / 0.897 - 1) < 0.05
+)
+```
+
+The median and the upper limit agree to within 3%. The paper's lower limit,
+0.00282%, is ten-fold below the model's 0.0286%; the log-normal distribution
+that reproduces both other quantiles cannot also produce that value, so the
+printed lower limit is read as a decimal slip for 0.0282% (see Assumptions).
+
+# Haematocrit sensitivity
+
+The CSF exchange flow (about 20 L/h for a 50 kg patient) is far larger than
+the CSF volume (about 0.1 L), so the CSF equilibrates with serum within
+minutes, and the assumed haematocrit has no visible effect on the CSF
+concentrations:
+
+```{r hct}
+sim_hct <- lapply(c(41, 46), function(h) {
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = mutate(events_typ, HCT = h),
+                  keep = "dvid", returnType = "data.frame") |>
+    filter(dvid == 2) |>
+    pull(Ccsf)
+})
+max_rel_diff <- max(abs(sim_hct[[2]] / sim_hct[[1]] - 1))
+max_rel_diff
+stopifnot(max_rel_diff < 0.001)
+```
+
+# PKNCA validation
+
+Steady-state serum NCA over the observed 14-day interval for the 192 simulated
+patients, compared with the observed median Cmin and Cmax of the study.
+
+```{r pknca}
+nca_conc <- sim_vpc |>
+  filter(dvid == 1, !is.na(Cc)) |>
+  mutate(treatment = "10 mg/kg q2w") |>
+  select(id, tad, Cc, treatment)
+nca_dose <- sim_vpc |>
+  distinct(id) |>
+  mutate(tad = 0, treatment = "10 mg/kg q2w") |>
+  left_join(distinct(events_vpc, id, WT), by = "id") |>
+  mutate(amt = 10 * WT)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- tibble::tibble(treatment = "10 mg/kg q2w", cmax = 417, cmin = 144)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res, reference = reference, by = "treatment",
+  params = c("cmax", "cmin"), units = c(cmax = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated steady-state serum NCA (median) vs the observed medians of Minichmayr 2024 (Results). * differs by >20%.")
+```
+
+The simulated median peak matches the observed median. The simulated median
+trough is about 20% above the observed median of 144 mg/L; the population
+predictions in Figure 3 of the paper sit above the observed troughs in the same
+way, and the individual serum parameters of the study patients were obtained
+post hoc from their two serum samples.
+
+# Assumptions and deviations
+
+* **UPTK is a percentage.** Table 1 prints UPTK = 0.158 without a unit, and the
+  Abstract and Key Points call it a 'CSF/serum ratio of 0.16'. The observed
+  CSF concentrations (median 0.35 mg/L) are about 0.16% of the serum
+  concentrations (median Cmin 144 mg/L, Cmax 417 mg/L), and the Results report
+  the sensitivity rerun without the BLQ sample as 'UPTK 0.0016'. The model
+  therefore uses the fraction 0.00158. The CSF medians of Figure 6 confirm this
+  reading (CSF predictions section above).
+* **IIV of UPTK.** The 107 CV% is converted with omega^2 = log(1 + CV^2) =
+  0.7635. This reading reproduces the paper's simulated median and upper 95%
+  limit of the CSF/serum AUC ratio. The printed lower limit (0.00282%) is
+  ten-fold below what any log-normal distribution matching the other two
+  quantiles gives, and is read as a decimal slip for 0.0282%.
+* **CSF exchange structure.** Fig. 1 shows bidirectional exchange between the
+  central and CSF compartments at QCSF, with UPTK on the uptake arrow. Influx is
+  encoded as QCSF x UPTK x Cc and efflux as QCSF x Ccsf, mass-balanced with the
+  central compartment, so that Ccsf/Cc equilibrates at UPTK. This is the
+  formulation of the cited CSF models (Kane 2021 fosfomycin, Kumpulainen 2010
+  flurbiprofen). The paper's flow correction factor FCSF was tested and not
+  retained, so it is not included.
+* **Cardiac output.** Footnote b gives CO = 15,000 mL x TBW^0.74 without a time
+  unit; it is read as 15 L/h x TBW^0.74 (about 5.8 L/min at 70 kg), the
+  standard allometric cardiac output of the cited PBPK sources.
+* **Haematocrit.** The paper assumed median age- and sex-specific reference
+  values of 0.41-0.46 (printed as '0.41-0.46%'). The model takes
+  haematocrit as the `HCT` covariate in percent; the virtual cohort uses 46% for
+  males aged 15 years or older and 41% otherwise. The CSF concentrations are
+  insensitive to this choice (Haematocrit sensitivity above).
+* **Serum model reference values.** Minichmayr 2024 Table 1 prints the Han 2016
+  covariate coefficients without their reference values. The Han 2016 final-model
+  equations normalise body weight to 70 kg and albumin to 39 g/L, and those
+  references are used here.
+* **Serum IIV.** Table 1 reprints the Han 2016 IIV as CV% for the diagonal and
+  as raw covariances for the off-diagonals; the diagonal is encoded as
+  (CV/100)^2 so that it is on the same scale as the printed covariances.
+  Table 1 prints the V1-V2 covariance as 0.0248, the same value as the CL-V1
+  covariance, as does Han 2016.
+* **Serum residual error.** Not reprinted in Minichmayr 2024; the Han 2016
+  combined error (13.9% proportional, 3.06 mg/L additive) is carried, fixed,
+  because the serum model was used at its published final estimates.
+* **Individual covariates.** Albumin was not published per patient; all patients
+  are given 39 g/L. Dosing history is idealised as 22 prior doses every 14 days
+  at the Table 2 weight; the study's actual intervals were 12-15 days.

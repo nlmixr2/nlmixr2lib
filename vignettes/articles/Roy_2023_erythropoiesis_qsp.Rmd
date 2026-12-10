@@ -229,8 +229,11 @@ dose_run <- function(stage, cmt, amt, ii, n_dose, weeks,
   eq <- equilibrate(pars)
   ev <- et(amt = amt, cmt = cmt, ii = ii, addl = n_dose - 1, time = 0) |>
     add.sampling(seq(0, weeks * 7 * 24, by = by))
+  # The tolerances of the equilibration: the states span 1e13 (receptor) down
+  # to ~1e-45 (undosed drug residues), and at atol = 1e-10, rtol = 1e-8 the
+  # healthy-volunteer 40,000 IU weekly run cannot be integrated.
   s <- rxSolve(mod, params = pars, ev, inits = eq$inits,
-               atol = 1e-10, rtol = 1e-8, maxsteps = 1e7)
+               atol = 1e-12, rtol = 1e-10, maxsteps = 1e7)
   list(baseline = eq$hb, final = tail(s$HGB, 1),
        delta = tail(s$HGB, 1) - eq$hb, sim = s)
 }
@@ -469,7 +472,7 @@ pk_run <- function(cmt, amt, extra, tmax, by) {
   eq <- equilibrate(pars)
   ev <- et(amt = amt, cmt = cmt, time = 0) |> add.sampling(seq(0, tmax, by = by))
   rxSolve(mod, params = pars, ev, inits = eq$inits,
-          atol = 1e-10, rtol = 1e-8, maxsteps = 1e7)
+          atol = 1e-12, rtol = 1e-10, maxsteps = 1e7)
 }
 
 s_rhu <- pk_run("rhuEPO_SC_Dose", 40000 * IU_to_ng, NULL, 336, 2)

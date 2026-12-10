@@ -1,0 +1,585 @@
+---
+title: "Diffusion-limited tumour growth and irinotecan in mouse xenografts (Nasim 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diffusion-limited tumour growth and irinotecan in mouse xenografts (Nasim 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Nasim A, Yates J, Derks G, Dunlop C. A spatially resolved
+  mechanistic growth law for cancer drug development predicting tumor growing
+  fractions. Cancer Res Commun. 2022;2(8):754-761.
+* Article: <https://doi.org/10.1158/2767-9764.CRC-22-0032> (open access, with
+  a Supplementary Information document and the authors' MATLAB code at
+  <https://github.com/DrAdamNasim/Diffusion_Limited_Cancer_Growth_Model>)
+
+Nasim 2022 reduce the classical nutrient-diffusion model of a spherical tumour
+with a necrotic core to a growth law of the form used in preclinical drug
+development. While the tumour volume `V` is below a critical volume
+`V* = 4/3 pi R*^3` every cell proliferates and the tumour grows exponentially.
+Above `V*`, nutrient no longer reaches the centre: only an outer rim
+proliferates, and its volume fraction, the growth fraction `GF`, is set by the
+tumour volume alone (Eq. 3). The necrotic core is removed at rate `kn`. A
+cytotoxic drug kills only proliferating cells, at a rate proportional to `GF`.
+
+The authors fit this diffusion-limited (DL) model, and the widely used
+exponential-linear (EL) growth law as comparator, by nonlinear mixed effects to
+nine mouse xenograft datasets: one irinotecan-treated SW620 cell-line-derived
+xenograft (CDX) study (Table 2) and eight untreated control datasets
+(Supplementary Tables S.1 to S.8). Each fit is independent, so each is packaged
+as its own model, eighteen in all:
+
+```{r models}
+datasets <- tibble::tribble(
+  ~dataset, ~label, ~source, ~n, ~tumour,
+  "sw620tx", "SW620 CDX, irinotecan", "Table 2", 95L, "colorectal adenocarcinoma CDX (AstraZeneca)",
+  "sw620", "SW620 CDX, control", "Table S.1", 29L, "colorectal adenocarcinoma CDX (AstraZeneca)",
+  "calu6", "Calu6 CDX, control", "Table S.2", 178L, "lung adenocarcinoma CDX (AstraZeneca)",
+  "pdac", "PDAC PDX, control", "Table S.3", 37L, "pancreatic ductal carcinoma PDX (Novartis)",
+  "brca", "BRCA PDX, control", "Table S.4", 39L, "breast carcinoma PDX (Novartis)",
+  "nsclc", "NSCLC PDX, control", "Table S.5", 28L, "non-small cell lung carcinoma PDX (Novartis)",
+  "gc", "GC PDX, control", "Table S.6", 44L, "gastric cancer PDX (Novartis)",
+  "crc", "CRC PDX, control", "Table S.7", 45L, "colorectal cancer PDX (Novartis)",
+  "cm", "CM PDX, control", "Table S.8", 33L, "cutaneous melanoma PDX (Novartis)"
+)
+model_name <- function(dataset, structure) {
+  long <- c(DL = "diffusionLimited", EL = "expLinear")[[structure]]
+  if (dataset == "sw620tx") {
+    paste0("Nasim_2022_irinotecan_", long, "_sw620_mouse")
+  } else {
+    paste0("Nasim_2022_", long, "_", dataset, "_mouse")
+  }
+}
+models <- tidyr::expand_grid(datasets, structure = c("DL", "EL")) |>
+  mutate(model = mapply(model_name, dataset, structure))
+knitr::kable(models |> select(Model = model, Dataset = label, Source = source))
+```
+
+# Population
+
+All data are subcutaneous tumour volumes in mice, measured with calipers and
+computed as `(pi / 6) * length * width^2` (Methods). The strain is not reported
+for the AstraZeneca CDX studies; the Novartis data are the public
+patient-derived xenograft (PDX) encyclopedia of Gao et al. (Nat Med 2015).
+
+```{r population}
+knitr::kable(
+  datasets |> select(Dataset = label, Tumour = tumour, Mice = n, Source = source),
+  caption = "Datasets (Nasim 2022 Methods, Datasets Used for Model Validation)."
+)
+```
+
+The treated SW620 mice received irinotecan (CPT-11) 50 mg/kg once weekly on
+days 1, 8 and 15 (protocol 1, 68 mice), on days 1, 8, 15 and 22 (protocol 2,
+18 mice) or on days 4, 11, 18 and 25 (protocol 3, 9 mice).
+
+# Model structure
+
+**Diffusion-limited model** (Eqs. 2-4 and Supplementary Eqs. S.12-S.18). With
+`x = (1 - GF)^(1/3)`, the ratio of the necrotic to the tumour radius,
+
+* `dV/dt = [(kp - kd) GF - kn (1 - GF)] V - Kkill GF w V`, `V(0) = V0`
+* `V* / V = (1 + 2x)^(3/2) (1 - x)^3` for `V > V*`, and `GF = 1` for `V <= V*`
+
+The authors integrate a differential form of the constraint (S.18) and switch
+between the exponential and the necrotic phase with an event solver. The
+packaged models solve the constraint directly instead. Squaring the
+two-thirds power of it gives the cubic `2x^3 - 3x^2 + 1 - rho = 0` with
+`rho = (V*/V)^(2/3)`, whose root in `[0, 1)` is
+
+`x = 1/2 + cos(acos(2 rho - 1) / 3 - 2 pi / 3)`.
+
+With `rho` capped at 1 this gives `x = 0`, `GF = 1` below `V*` and is continuous
+at `V*`, so a single ODE in `V` covers both phases, including a tumour that
+shrinks back below `V*` under treatment. The necrotic fraction of a central
+cross-section, compared with histology in Figure 3, is `(1 - GF)^(2/3) = x^2`
+and is returned as `necrotic_area`.
+
+**Exponential-linear model** (Table 1):
+`dV/dt = a0 V / [1 + (a0 V / a1)^psi]^(1/psi)` with `psi = 20`. For the treated
+data the drug term follows Simeoni et al. 2004: drug moves proliferating cells
+at rate `Kkill w` into three damaged-cell compartments that die with transit
+rate `k1` (see Assumptions and deviations).
+
+**Irinotecan exposure.** `w(t) = w0 exp(-alpha t)` after each dose, with `w0`
+the dose in mg/kg and `alpha = 1.39 1/day` (12-hour half-life), superposed over
+doses as in the authors' code. It is a one-compartment K-PD state `depot_kpd`
+that receives the mg/kg doses.
+
+**Statistical model.** `nlmefitsa` (MATLAB 2019a) estimated every parameter on
+the probit scale of the box `(0, 1)` (`k1` as `k1 / 30`), with the MATLAB
+constant (additive) error model. The packaged models store each population
+value as `qnorm(value)` and back-transform it with `probitInv()`; the additive
+residual SD is the reported root mean square error.
+
+# Source trace
+
+Every population value below is read back from the packaged models and
+compared with the transcription of the source tables.
+
+```{r source-trace}
+reported <- tibble::tribble(
+  ~dataset, ~structure, ~param, ~value, ~iiv,
+  "sw620tx", "DL", "p", 0.12, 0.02, "sw620tx", "DL", "knecrosis", 0.05, 0.03,
+  "sw620tx", "DL", "drugSlope", 5.7e-3, 2.4e-4, "sw620tx", "DL", "rcrit", 0.41, 0.07,
+  "sw620tx", "DL", "rbase_tumor", 0.25, 0.11,
+  "sw620tx", "EL", "tumorExpGrowth", 0.08, 0.25, "sw620tx", "EL", "tumorLinGrowth", 0.31, 0.06,
+  "sw620tx", "EL", "damageTransit", 24, 6.2, "sw620tx", "EL", "drugSlope", 1.2e-3, 4e-4,
+  "sw620tx", "EL", "rbase_tumor", 0.29, 0.13,
+  "sw620", "DL", "p", 0.131, 0.021, "sw620", "DL", "knecrosis", 0.021, 0.012,
+  "sw620", "DL", "rcrit", 0.251, 0.007, "sw620", "DL", "rbase_tumor", 0.185, 0.088,
+  "sw620", "EL", "tumorExpGrowth", 0.103, 0.062, "sw620", "EL", "tumorLinGrowth", 0.157, 0.327,
+  "sw620", "EL", "rbase_tumor", 0.182, 0.321,
+  "calu6", "DL", "p", 0.091, 0.018, "calu6", "DL", "knecrosis", 0.038, 0.020,
+  "calu6", "DL", "rcrit", 0.485, 0.118, "calu6", "DL", "rbase_tumor", 0.255, 0.111,
+  "calu6", "EL", "tumorExpGrowth", 0.086, 0.025, "calu6", "EL", "tumorLinGrowth", 0.203, 0.058,
+  "calu6", "EL", "rbase_tumor", 0.266, 0.112,
+  "pdac", "DL", "p", 0.054, 0.190, "pdac", "DL", "knecrosis", 0.055, 0.041,
+  "pdac", "DL", "rcrit", 0.458, 0.086, "pdac", "DL", "rbase_tumor", 0.259, 0.035,
+  "pdac", "EL", "tumorExpGrowth", 0.062, 0.019, "pdac", "EL", "tumorLinGrowth", 0.040, 0.025,
+  "pdac", "EL", "rbase_tumor", 0.264, 0.031,
+  "brca", "DL", "p", 0.061, 0.190, "brca", "DL", "knecrosis", 0.004, 4e-4,
+  "brca", "DL", "rcrit", 0.6, 0.086, "brca", "DL", "rbase_tumor", 0.247, 0.035,
+  "brca", "EL", "tumorExpGrowth", 0.053, 0.562, "brca", "EL", "tumorLinGrowth", 0.183, 3.153,
+  "brca", "EL", "rbase_tumor", 0.246, 0.054,
+  "nsclc", "DL", "p", 0.085, 0.052, "nsclc", "DL", "knecrosis", 0.010, 0.004,
+  "nsclc", "DL", "rcrit", 0.385, 0.19, "nsclc", "DL", "rbase_tumor", 0.218, 0.068,
+  "nsclc", "EL", "tumorExpGrowth", 0.062, 0.067, "nsclc", "EL", "tumorLinGrowth", 0.193, 0.037,
+  "nsclc", "EL", "rbase_tumor", 0.220, 0.061,
+  "gc", "DL", "p", 0.060, 0.028, "gc", "DL", "knecrosis", 0.002, 0.006,
+  "gc", "DL", "rcrit", 0.413, 0.140, "gc", "DL", "rbase_tumor", 0.252, 0.082,
+  "gc", "EL", "tumorExpGrowth", 0.052, 0.031, "gc", "EL", "tumorLinGrowth", 0.057, 0.049,
+  "gc", "EL", "rbase_tumor", 0.254, 0.073,
+  "crc", "DL", "p", 0.054, 0.040, "crc", "DL", "knecrosis", 0.048, 0.043,
+  "crc", "DL", "rcrit", 0.434, 0.128, "crc", "DL", "rbase_tumor", 0.223, 0.173,
+  "crc", "EL", "tumorExpGrowth", 0.061, 0.034, "crc", "EL", "tumorLinGrowth", 0.045, 0.034,
+  "crc", "EL", "rbase_tumor", 0.228, 0.051,
+  "cm", "DL", "p", 0.048, 0.051, "cm", "DL", "knecrosis", 0.05, 0.02,
+  "cm", "DL", "rcrit", 0.53, 0.064, "cm", "DL", "rbase_tumor", 0.30, 0.034,
+  "cm", "EL", "tumorExpGrowth", 0.105, 0.080, "cm", "EL", "tumorLinGrowth", 0.086, 0.057,
+  "cm", "EL", "rbase_tumor", 0.214, 0.030
+) |>
+  mutate(scale = ifelse(param == "damageTransit", 30, 1))
+
+ui_list <- lapply(setNames(models$model, models$model), function(m) rxode2::rxode2(readModelDb(m)))
+packaged <- bind_rows(lapply(seq_len(nrow(models)), function(i) {
+  ini <- ui_list[[models$model[i]]]$iniDf
+  fe <- ini[is.na(ini$neta1) & startsWith(ini$name, "probit"), ]
+  om <- ini[!is.na(ini$neta1), ]
+  tibble::tibble(
+    dataset = models$dataset[i], structure = models$structure[i],
+    param = sub("^probit", "", fe$name), theta = fe$est,
+    omega2 = om$est[match(paste0("eta", fe$name), om$name)]
+  )
+}))
+trace <- reported |>
+  left_join(packaged, by = c("dataset", "structure", "param")) |>
+  mutate(packaged = scale * pnorm(theta))
+stopifnot(
+  !anyNA(trace$theta),
+  nrow(packaged) == nrow(reported),
+  all(abs(trace$packaged / trace$value - 1) < 1e-5)
+)
+knitr::kable(
+  trace |>
+    left_join(models |> select(dataset, structure, source), by = c("dataset", "structure")) |>
+    select(
+      Dataset = dataset, Model = structure, Parameter = param, Source = source,
+      "Reported value" = value, "Packaged value" = packaged, "Reported iiv SD" = iiv
+    ),
+  digits = 4,
+  caption = "Population values and IIV SDs as printed (Table 2, Supplementary Tables S.1 to S.8) and as stored in the packaged models."
+)
+```
+
+| Element | Source location |
+|---|---|
+| DL growth law, `dV/dt = K_V V - L_Drug V` | Eqs. 2 and S.12-S.13 |
+| `K_V = (kp - kd) GF - kn (1 - GF)` | inline equation after Eq. 1; Eq. S.13 |
+| Growth-fraction constraint (`V*/V`) | Eqs. 3, S.6 and S.15 |
+| `GF = 1` for `V <= V*` | text after Eq. 3 |
+| Drug kill `L_Drug = Kkill GF w` | Methods (Eq. 4 with uniform drug); authors' code `DB_fun` |
+| `w = w0 exp(-alpha t)`, `alpha = 1.39 1/day` | Methods, Mathematical Models; code `CL = 1.39` |
+| Necrotic area `(1 - GF)^(2/3)` | Results, Diffusion-limited Model Predicts Growth Fraction |
+| EL growth law and `psi = 20` | Table 1 and footnotes b, c; Table 2 footnote b |
+| `k = k1 / 30` scaling | Table 2 row 'Transient death rate'; Supplementary p. S-6 |
+| Probit transform, constant error model, nlmefitsa | Supplementary Information, Numerical implementation (p. S-6) |
+| `R*` as the fitted parameter | Supplementary p. S-6; Table 2 row 'R*' |
+
+# The between-subject variability
+
+The tables report, as "iiv", the SD of the individual parameter values after
+back-transformation to the natural scale (Supplementary p. S-6), not the
+variance of the probit-scale random effect the models need. For each parameter
+the packaged variance `omega^2` is the one for which the individual values
+`probitInv(qnorm(value) + eta)`, `eta ~ N(0, omega^2)`, have exactly the
+reported SD about the reported population value. This is the only ingredient
+not printed in the paper. The check below integrates that SD back out of each
+packaged model:
+
+```{r iiv-check}
+pn_sd <- function(theta, omega2, scale) {
+  w <- sqrt(omega2)
+  m1 <- integrate(function(z) pnorm(theta + w * z) * dnorm(z), -Inf, Inf)$value
+  m2 <- integrate(function(z) pnorm(theta + w * z)^2 * dnorm(z), -Inf, Inf)$value
+  scale * sqrt(m2 - m1^2)
+}
+iiv <- trace |>
+  filter(!is.na(omega2)) |>
+  rowwise() |>
+  mutate(sd_model = pn_sd(theta, omega2, scale)) |>
+  ungroup()
+stopifnot(all(abs(iiv$sd_model / iiv$iiv - 1) < 0.01))
+no_iiv <- trace |> filter(is.na(omega2)) |> mutate(max_sd = scale * sqrt(value / scale * (1 - value / scale)))
+knitr::kable(
+  no_iiv |> select(Dataset = dataset, Model = structure, Parameter = param, "Reported value" = value, "Reported iiv SD" = iiv, "Largest possible SD" = max_sd),
+  digits = 3,
+  caption = "Parameters packaged without IIV: the reported SD exceeds the largest SD of any variable bounded on the probit box."
+)
+```
+
+All `r nrow(iiv)` packaged variances return the reported SD to within 1%. Two
+reported SDs cannot come from a probit-normal parameter on `(0, 1)` at all, so
+those parameters carry no IIV.
+
+# Growth-fraction solution
+
+Two properties of the closed form are checked on a deterministic solve of the
+SW620 control model: the packaged `GF` satisfies the constraint of Eq. 3 to
+rounding error once the tumour is necrotic, and below `V*` the tumour grows
+exactly exponentially at `kp - kd`, which the Calu6 model (whose `V0` lies
+below `V*`) shows for its first days.
+
+```{r gf-check}
+solve_det <- function(model, events) {
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_list[[model]]), events, returnType = "data.frame"))
+}
+sw <- solve_det("Nasim_2022_diffusionLimited_sw620_mouse", rxode2::et(seq(0, 21, by = 0.5), cmt = "tumor_vol"))
+x <- (1 - sw$gf)^(1 / 3)
+resid <- sw$vcrit / sw$tumor_vol - (1 + 2 * x)^(3 / 2) * (1 - x)^3
+stopifnot(all(sw$tumor_vol > sw$vcrit), max(abs(resid)) < 1e-10)
+
+ca <- solve_det("Nasim_2022_diffusionLimited_calu6_mouse", rxode2::et(seq(0, 25, by = 0.25), cmt = "tumor_vol"))
+t_switch <- log(ca$vcrit[1] / ca$rbase_tumor[1]) / ca$p[1]
+early <- ca |> filter(time < t_switch)
+stopifnot(
+  all(early$gf == 1),
+  max(abs(early$tumor_vol / (early$rbase_tumor * exp(early$p * early$time)) - 1)) < 1e-5,
+  all(ca$gf[ca$time > t_switch + 0.5] < 1)
+)
+```
+
+Calu6 tumours become necrotic at day `r round(t_switch, 1)` (typical values),
+matching the onset of the simulated necrotic area in Figure 3C (about day 6).
+
+# Figure 3B and 3C: growth fraction against histology
+
+Figures 3B and 3C simulate the SW620 and Calu6 control tumours with the
+population parameters of Tables S.1 and S.2 and compare the predicted necrotic
+area at the end of the experiment with histology (Ki-67 stained bisected
+tumours; 8 SW620 and 10 Calu6 xenografts).
+
+```{r fig3bc}
+ctrl <- bind_rows(
+  solve_det("Nasim_2022_diffusionLimited_sw620_mouse", rxode2::et(seq(0, 21, by = 0.25), cmt = "tumor_vol")) |>
+    mutate(panel = "B: SW620"),
+  solve_det("Nasim_2022_diffusionLimited_calu6_mouse", rxode2::et(seq(0, 21, by = 0.25), cmt = "tumor_vol")) |>
+    mutate(panel = "C: Calu6")
+)
+ctrl |>
+  transmute(panel, time, "Tumour volume (cm^3)" = tumor_vol, "Necrotic area (%)" = 100 * necrotic_area) |>
+  pivot_longer(-c(panel, time)) |>
+  ggplot(aes(time, value)) +
+  geom_line() +
+  facet_grid(name ~ panel, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL)
+```
+
+```{r fig3bc-endpoint}
+# Range of the histology box plots (whisker ends), digitised by the maintainers
+# from Figure 3B and 3C.
+histology <- tibble::tibble(
+  panel = c("B: SW620", "C: Calu6"),
+  low = c(50, 27), high = c(67, 46)
+)
+end <- ctrl |>
+  filter(time == 21) |>
+  transmute(panel, volume = tumor_vol, necrotic_pct = 100 * necrotic_area) |>
+  left_join(histology, by = "panel")
+knitr::kable(
+  end |> rename(Panel = panel, "Day-21 volume (cm^3)" = volume, "Predicted necrotic area (%)" = necrotic_pct, "Histology low (%)" = low, "Histology high (%)" = high),
+  digits = 1
+)
+stopifnot(all(end$necrotic_pct >= end$low - 2 & end$necrotic_pct <= end$high))
+```
+
+The predicted day-21 necrotic areas lie within the histology ranges, as the
+paper reports. The Calu6 volume and necrotic area (1.5 cm^3, 28%) match
+Figure 3C (about 1.6 cm^3 and 30%). Figure 3B starts its SW620 curve at about
+0.155 cm^3 with about 28% necrosis rather than at the Table S.1 initial volume
+of 0.185 cm^3 (25% necrosis); the fold-growth over 21 days (5.7 in the figure,
+6.1 here) and the shape of the necrotic-area curve agree.
+
+# Figure 3A: irinotecan dose response with the growth fraction
+
+Figure 3A simulates the treated SW620 DL model at 25, 50, 75 and 100 mg/kg on
+days 1, 8 and 15. Below, the packaged model (solid) is shown together with the
+same model with `GF` held at 1 (dashed; `R*` set close to 1 cm so `V*` is never
+reached).
+
+```{r fig3a}
+dl_tx <- "Nasim_2022_irinotecan_diffusionLimited_sw620_mouse"
+fig3a_events <- function(dose) {
+  rxode2::et(amt = dose, time = c(1, 8, 15), cmt = "depot_kpd") |>
+    rxode2::et(seq(0, 22, by = 0.1), cmt = "tumor_vol")
+}
+ui_gf1 <- rxode2::ini(ui_list[[dl_tx]], probitrcrit = qnorm(0.999))
+fig3a <- bind_rows(lapply(c(25, 50, 75, 100), function(d) {
+  bind_rows(
+    solve_det(dl_tx, fig3a_events(d)) |> mutate(variant = "packaged (Eq. 3)"),
+    as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_gf1), fig3a_events(d), returnType = "data.frame")) |>
+      mutate(variant = "GF held at 1")
+  ) |> mutate(dose = paste(d, "mg/kg"))
+}))
+fig3a |>
+  transmute(dose, variant, time, "Tumour volume (cm^3)" = tumor_vol, "Growth fraction (%)" = 100 * gf) |>
+  pivot_longer(-c(dose, variant, time)) |>
+  ggplot(aes(time, value, colour = dose, linetype = variant)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Time (days)", y = NULL, colour = NULL, linetype = NULL)
+```
+
+```{r fig3a-table}
+# Tumour volumes read off Figure 3A by the maintainers (approximate).
+fig3a_read <- tibble::tibble(
+  dose = rep(paste(c(25, 50, 75, 100), "mg/kg"), each = 2),
+  time = rep(c(15, 22), 4),
+  figure = c(1.2, 2.05, 1.0, 1.65, 0.85, 1.37, 0.73, 1.1)
+)
+fig3a_cmp <- fig3a |>
+  filter(time %in% c(15, 22)) |>
+  select(dose, variant, time, tumor_vol) |>
+  pivot_wider(names_from = variant, values_from = tumor_vol) |>
+  left_join(fig3a_read, by = c("dose", "time"))
+knitr::kable(
+  fig3a_cmp |> rename(Dose = dose, Day = time, "Figure 3A (read)" = figure),
+  digits = 2,
+  caption = "Typical tumour volume (cm^3) with Table 2 parameters."
+)
+day22 <- fig3a |> filter(time == 22, variant == "packaged (Eq. 3)")
+ratio <- fig3a_cmp$`packaged (Eq. 3)` / fig3a_cmp$figure
+# Quoted below and in Assumptions and deviations: packaged volumes 10-12%
+# under the figure at day 15 and 14-18% under it at day 22; growth fraction
+# 74-86% at day 22.
+stopifnot(
+  all(diff(day22$tumor_vol) < 0),
+  all(ratio[fig3a_cmp$time == 15] > 0.87 & ratio[fig3a_cmp$time == 15] < 0.91),
+  all(ratio[fig3a_cmp$time == 22] > 0.81 & ratio[fig3a_cmp$time == 22] < 0.87),
+  all(day22$gf > 0.74 & day22$gf < 0.86)
+)
+```
+
+Up to day 15 the figure follows the `GF = 1` variant, and its growth fraction
+stays at or above about 96% throughout, while the packaged model gives 74-86% at day 22.
+The authors' treated-data code (`Diffusion_Limited_Time_Dependent_Drug_Fitting_Function.m`)
+restarts the growth-fraction ODE at `GF = 1` when a tumour first reaches `V*`.
+That is a stationary point of the ODE (S.18), whose right-hand side vanishes
+like `(1 - GF)^(1/3)`, so the integrated `GF` stays at 1 until rounding error
+moves it off and only then falls, which is the late, accelerating decline in
+Figure 3A. The packaged models follow Eq. 3, which fixes a unique `GF` for every
+`V > V*` and is what the authors' control-data code and Figures 3B and 3C use.
+See Assumptions and deviations.
+
+# Treated SW620 study: simulated percentiles (Figure 2E)
+
+A cohort of 100 virtual mice per model on protocol 1 (50 mg/kg on days 1, 8
+and 15), with between-subject variability and residual error.
+
+```{r vpc}
+rxode2::rxSetSeed(20221)
+n_sub <- 100
+vpc_events <- rxode2::et(amt = 50, time = c(1, 8, 15), cmt = "depot_kpd") |>
+  rxode2::et(seq(0, 35, by = 1), cmt = "tumor_vol") |>
+  rxode2::et(id = seq_len(n_sub))
+vpc <- bind_rows(
+  as.data.frame(rxode2::rxSolve(ui_list[[dl_tx]], vpc_events, returnType = "data.frame")) |> mutate(model = "DL"),
+  as.data.frame(rxode2::rxSolve(ui_list[["Nasim_2022_irinotecan_expLinear_sw620_mouse"]], vpc_events, returnType = "data.frame")) |> mutate(model = "EL")
+)
+vpc_sum <- vpc |>
+  group_by(model, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_sum, aes(time, p50, colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Tumour volume (cm^3)", colour = NULL, fill = NULL,
+       caption = "Median and 5th-95th percentiles of 100 simulated mice per model, protocol 1.")
+```
+
+```{r treated-typical}
+typ_events <- rxode2::et(amt = 50, time = c(1, 8, 15), cmt = "depot_kpd") |>
+  rxode2::et(c(20, 30), cmt = "tumor_vol")
+typ <- c(
+  solve_det(dl_tx, typ_events)$tumor_vol,
+  solve_det("Nasim_2022_irinotecan_expLinear_sw620_mouse", typ_events)$tumor_vol
+)
+# DL day 20, DL day 30, EL day 20, EL day 30, as quoted below.
+stopifnot(max(abs(typ - c(1.20, 2.56, 1.26, 2.81))) < 0.01)
+```
+
+The two models give similar treated-tumour growth, as in Figure 2D. Both
+simulated medians, however, rise faster than the observed median of
+Figure 2E, which is about 0.8 cm^3 at day 20 and about 1.1 cm^3 at day 30. The
+typical-value predictions of the two Table 2 parameter sets are 1.20 (DL) and
+1.26 (EL) cm^3 at day 20 and 2.56 and 2.81 cm^3 at day 30, about 1.5-fold and
+2.5-fold the observed median. This is inherent to the printed estimates (the EL set, for
+example, grows at `a0 = 0.08 1/day` with less than 5% kill per dose) and is
+recorded under Assumptions and deviations.
+
+# Control datasets: DL against EL (Supplementary Figure S.1)
+
+Typical-value growth curves of the DL and EL fits for the eight control
+datasets. Each curve runs until the first of the two typical tumours reaches
+2 cm^3 or the end of the observation window of Supplementary Figure S.1,
+whichever comes first: the plotted data in that figure rarely exceed 2 to
+3 cm^3, so beyond that the curves are extrapolations.
+
+```{r controls, fig.height = 6}
+windows <- c(sw620 = 21, calu6 = 25, pdac = 80, nsclc = 100, crc = 100, brca = 120, gc = 150, cm = 60)
+ctrl_all <- bind_rows(lapply(names(windows), function(ds) {
+  ev <- rxode2::et(seq(0, windows[[ds]], by = 0.1), cmt = "tumor_vol")
+  out <- bind_rows(
+    solve_det(model_name(ds, "DL"), ev) |> mutate(model = "DL"),
+    solve_det(model_name(ds, "EL"), ev) |> mutate(model = "EL")
+  )
+  t_end <- min(c(windows[[ds]], out$time[out$tumor_vol >= 2]))
+  out |> filter(time <= t_end) |> mutate(dataset = ds)
+}))
+ggplot(ctrl_all, aes(time, tumor_vol, colour = model)) +
+  geom_line() +
+  facet_wrap(~dataset, scales = "free_x", ncol = 4) +
+  labs(x = "Time (days)", y = "Tumour volume (cm^3)", colour = NULL)
+ctrl_cmp <- ctrl_all |>
+  select(dataset, time, model, tumor_vol) |>
+  pivot_wider(names_from = model, values_from = tumor_vol) |>
+  group_by(dataset) |>
+  summarise(
+    "End (day)" = max(time),
+    "DL V0" = DL[time == 0], "EL V0" = EL[time == 0],
+    "Largest DL/EL difference (%)" = 100 * max(abs(DL / EL - 1)),
+    .groups = "drop"
+  )
+knitr::kable(
+  ctrl_cmp |> rename(Dataset = dataset),
+  digits = 2,
+  caption = "Typical DL and EL control curves up to 2 cm^3: initial volumes (cm^3) and the largest relative difference."
+)
+```
+
+The paper's claim of comparable fits (Tables S.1 to S.8 rmse and AIC) is about
+the individual fits. The typical curves of the two laws differ by
+`r round(min(ctrl_cmp[["Largest DL/EL difference (%)"]]))` to
+`r round(max(ctrl_cmp[["Largest DL/EL difference (%)"]]))`% over this range,
+partly because some fits estimate different initial volumes (for CM, 0.30
+against 0.214 cm^3) and partly because the DL curve bends once the tumour
+becomes necrotic while the EL curve stays exponential until `a1 / a0`.
+
+# PKNCA validation of the irinotecan exposure
+
+The model has no measured drug concentration: irinotecan enters as the
+dose-normalised exposure `w`. PKNCA on `w` after one 50 mg/kg dose checks the
+two quantities the paper fixes, the 12-hour half-life (Methods) and the
+exposure area `w0 / alpha` implied by `w = w0 exp(-alpha t)`.
+
+```{r pknca}
+pk_events <- rxode2::et(amt = 50, time = 0, cmt = "depot_kpd") |>
+  rxode2::et(seq(0, 7, by = 0.05), cmt = "tumor_vol")
+w_sim <- solve_det(dl_tx, pk_events) |>
+  transmute(id = 1L, treatment = "irinotecan 50 mg/kg", time, w = depot_kpd) |>
+  filter(!is.na(w))
+w_dose <- tibble::tibble(id = 1L, treatment = "irinotecan 50 mg/kg", time = 0, amt = 50)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(w_sim, w ~ time | treatment + id),
+  PKNCA::PKNCAdose(w_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, half.life = TRUE, aucinf.obs = TRUE)
+))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = data.frame(treatment = "irinotecan 50 mg/kg", cmax = 50, half.life = 0.5, aucinf.obs = 50 / 1.39),
+  by = "treatment",
+  units = c(cmax = "mg/kg", half.life = "day", aucinf.obs = "mg*day/kg"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "PKNCA on the K-PD exposure w vs the values fixed in the paper. * marks rows differing by more than 20%.")
+stopifnot(!any(grepl("\\*", cmp[["% diff"]])))
+```
+
+# Assumptions and deviations
+
+* **Growth fraction solved from Eq. 3, not integrated.** The authors integrate
+  the derivative of the constraint (S.18) with ODE45/ODE15S and an event switch.
+  The packaged models use the exact root of the constraint, which is
+  algebraically the same model and needs no switch. For the control data this
+  matches the authors' code, which integrates the regular variable
+  `(R_N / R_T)^2` (`Diffusion_Limited_Growth_Function.m`), and Figures 3B and
+  3C. The treated-data code instead restarts the `GF` equation at its
+  stationary point `GF = 1` when a tumour reaches `V*`, so for a mouse that
+  starts below `V*` (the typical one does: `V0 = 0.25 < V* = 0.29 cm^3`) the
+  growth fraction stays near 1 until numerical error releases it (Figure 3A).
+  The Table 2 DL estimates were fitted with that code; the packaged treated DL
+  model therefore predicts lower growth fractions and somewhat smaller tumours
+  than Figure 3A (10-12% smaller at day 15, 14-18% at day 22). No parameter was
+  adjusted.
+* **Treated typical predictions exceed the observed median.** With the Table 2
+  values, both treated models give typical day-30 volumes 2.3 to 2.6 times
+  the observed median of Figure 2E. The values are packaged as printed.
+* **IIV derived from the reported SDs.** The paper reports SDs of the
+  back-transformed individual parameters, not the probit-scale variances; the
+  packaged variances reproduce those SDs (see above). They are therefore
+  empirical (shrinkage-affected) spreads, not estimates of the population
+  variance. The BRCA EL `a0` and `a1` SDs (0.562 and 3.153) exceed the largest
+  SD possible for a parameter bounded on `(0, 1)`, so those two parameters
+  carry no IIV. The reported value of each parameter is taken as its
+  population (median) value; the tables state that they summarise 10 NLME runs
+  without saying how.
+* **Treated EL drug structure.** The paper does not print the treated EL
+  equations. It names the drug potency and a "transient death rate" `k1`
+  (fitted as `k1 / 30`) and cites Simeoni 2004 (ref. 2), so the packaged model
+  uses the Simeoni structure with three damaged-cell compartments driven by
+  `Kkill w`. The 24 1/day in Table 2 is read as `k1` itself, not `k1 / 30`,
+  because the probit box of the scaled parameter is `(0, 1)`.
+* **Units of `a1`.** The supplementary tables print the EL linear growth rate
+  `a1` in 1/day; in the growth law `a1` is the asymptotic growth rate
+  `dV/dt` and has units of cm^3/day (V in cm^3), which the labels use.
+* **Residual error.** Additive, with SD equal to the reported rmse (MATLAB
+  `nlmefitsa` constant error model).
+* **Irinotecan exposure.** `w` is the dose in mg/kg decaying at
+  `alpha = 1.39 1/day`, superposed across doses as in the authors' code; it is
+  not a plasma concentration.
+* **Probit box.** Because every parameter was estimated on `(0, 1)`, individual
+  values are bounded by 1 in their units (for example `V0 < 1 cm^3`,
+  `R* < 1 cm`) and `k1 < 30 1/day`.
+* **Spatial drug-distribution model not packaged.** Eqs. 4-5 and Figure 4
+  extend the DL model with a diffusing drug (Bessel-function solution in the
+  Supplementary Information). It is an illustration with no fitted parameters,
+  so it is not included.
+* **Species and strain.** Mouse; the strain is not reported for the
+  AstraZeneca studies. The Novartis PDX data are from Gao et al. 2015.
+* **Literature check.** No erratum or correction was found (EuropePMC,
+  2026-12-09).

@@ -15,7 +15,11 @@ Ji_2025_eravacycline <- function() {
     "Ji X-w, Mak WY, Xue F, Yang W-y, Kuan IH-S, Xiang X-q, Li Y, Zhu X.",
     "Population pharmacokinetics and pulmonary modeling of eravacycline and the determination of",
     "microbiological breakpoint and cutoff of PK/PD. Antimicrob Agents Chemother. 2025;69(3):e01065-24.",
-    "doi:10.1128/aac.01065-24",
+    "doi:10.1128/aac.01065-24.",
+    "Also presented as Ji X, Mak W, Xiang X, Li Y, Zhu X. Population",
+    "pharmacokinetics and pharmacodynamics of eravacycline against pulmonary",
+    "infections. PAGE 31 (2023) Abstr 10320",
+    "[www.page-meeting.org/?abstract=10320].",
     sep = " "
   )
   vignette <- "Ji_2025_eravacycline"

@@ -1,0 +1,326 @@
+---
+title: "Senecionine N-oxide PBK (Widjaja 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Senecionine N-oxide PBK (Widjaja 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Widjaja_2023_senecionineNoxide_rat_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Widjaja_2023_senecionineNoxide_rat_pbpk"))$description`
+* Article: <https://doi.org/10.3389/fphar.2023.1125146>
+* Supplement (parameter Table 1S and the complete Berkeley Madonna ODE
+  listing): <https://www.frontiersin.org/articles/10.3389/fphar.2023.1125146/full#supplementary-material>
+
+This is a deterministic, whole-body **physiologically based kinetic (PBK)**
+model, not a population fit. It describes the toxicokinetics of the
+pyrrolizidine-alkaloid *N*-oxide **senecionine N-oxide (SENO)** and its parent
+alkaloid **senecionine (SEN)** in the rat, and the hepatic formation of the
+glutathione conjugate **7-GS-DHP** from SEN. The study's purpose is to explain
+why the *relative potency* (REP) of SENO versus SEN differs depending on the
+endpoint used (parent-PA exposure vs. pyrrole-protein adduct burden) and on
+dose.
+
+# Population / biological context
+
+The model is parameterised for a **0.25 kg Sprague-Dawley rat** (Brown et al.
+1997 reference physiology). It is an in vitro-to-in silico PBK model with no
+inter-individual variability and no residual-error model. Simulations in the
+paper use an equimolar oral dose of **55 umol/kg bw** (19.33 mg/kg SENO or
+18.45 mg/kg SEN), matching the in vivo rat study of Yang et al. (2017) from
+which the observed REP values are taken, and explore dose levels from 0.1 to
+200 umol/kg bw.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Widjaja_2023_senecionineNoxide_rat_pbpk")()$population`).
+
+# Model structure
+
+Each compound (SENO and SEN) has a flow-limited whole-body structure with six
+tissue groups (blood, liver, fat, kidney, rapidly perfused, slowly perfused)
+plus a small-intestine lumen and a large-intestine lumen (the gut-microbiota
+compartment). The two sub-models are coupled by the reduction of SENO to SEN:
+
+* **Gut microbiota** (large-intestine lumen): SENO is reduced to SEN by
+  capacity-limited (Michaelis-Menten) anaerobic metabolism (`rLIM1`).
+* **Liver**: SENO is reduced to SEN by first-order aerobic metabolism
+  (`rLM1`); the formed SEN feeds the SEN liver compartment.
+* **Liver**: SEN is cleared by capacity-limited overall metabolism (`rLM2`)
+  and, in parallel, forms 7-GS-DHP by first-order kinetics (`rLM4`). The
+  7-GS-DHP term is added to and subtracted from the SEN liver balance in the
+  deposited code so it can be quantified separately without being
+  double-counted in the overall clearance; here that cancellation is kept
+  implicit (7-GS-DHP is tracked in `a_lm4_dhp` and `liver_sen` loses only the
+  overall-clearance term).
+* **Kidney**: both compounds are removed by glomerular filtration of the
+  unbound venous concentration.
+
+Oral bioavailability is applied pre-systemically as a dose fraction
+(`f(si_seno) = F1`, `f(si_sen) = F2`), reproducing the deposited code, which
+initialises the small-intestine compartment to `dose * BW * F`.
+
+Dose SENO into `si_seno` for the SENO arm and SEN into `si_sen` for the SEN
+arm; running the two arms separately gives the exposures the paper compares.
+
+# Source trace
+
+Every `ini()` value is traced in-file to Supplementary Table 1S / the deposited
+Berkeley Madonna code. The table below collects the key parameters; the ODE
+structure (section 2.5 and the Supplementary Material) is transcribed in
+`inst/modeldb/specificDrugs/Widjaja_2023_senecionineNoxide_rat_pbpk.R`.
+
+| Parameter | Value | Units | Source |
+|-----------|-------|-------|--------|
+| `BW` | 0.25 | kg | Table 1S (Brown 1997) |
+| `VLc` / `VBc` / `VKc` / `VFc` / `VRc` / `VSc` | 0.034 / 0.074 / 0.007 / 0.070 / 0.041 / 0.774 | fraction bw | Table 1S |
+| `QC` | 5.38 | L/h | Table 1S (15*BW^0.74) |
+| `QLc` / `QKc` / `QFc` / `QRc` / `QSc` | 0.250 / 0.141 / 0.070 / 0.369 / 0.170 | fraction QC | Table 1S |
+| `PLseno` / `PLsen` | 0.82 / 0.70 | -- | Table 1S (QIVIVE tools) |
+| `kin1` = `kin2` | 0.46 | 1/h | Table 1S (Kimura 2002) |
+| `ka1` = `ka2` | 0.245 | 1/h | Table 1S (Yang 2020; Chen 2018) |
+| `kb1` = `kb2` | 1.552 | 1/h | Table 1S |
+| `VmaxLIM1c` / `KmLIM1` | 0.32 / 35.09 | umol/h/g feces; umol/L | Table 1S |
+| `VmaxLM2c` / `KmLM2` | 0.56 / 24.39 | nmol/min/mg; umol/L | Table 1S |
+| `Lslopec` | 0.0012 | mL/min/mg S9 | Table 1S |
+| `Lslope2c` | 0.0023 | mL/min/mg S9 | section 3.1; measured here (in vivo 0.1677 L/h) |
+| `GFR` | 0.08 | L/h | Table 1S (Walton 2003) |
+| `Fubseno` / `Fubsen` | 0.987 / 0.491 | -- | Table 1S |
+| `F1` = `F2` | 0.082 | -- | section 3.2 best fit (Wang 2011); code toggles 1 or 0.082 |
+| `d/dt(*)` | n/a | -- | section 2.5 and Supplementary Material (Berkeley Madonna code) |
+
+## In vivo-scaling of the 7-GS-DHP kcat
+
+The paper's single new measurement is the in vitro kcat for 7-GS-DHP formation,
+0.0023 mL/min/mg S9, scaled to an in vivo value of 0.1677 L/h with the factor
+`1/1000*60*S9L*L*BW` (S9 protein yield 143 mg/g liver, 34 g liver/kg bw, 0.25 kg
+bw). The model reproduces this scaling exactly:
+
+```{r scaling-check}
+scaled <- 0.0023 / 1000 * 60 * 143 * (0.034 * 1000) * 0.25
+cat(sprintf("Lslope2 scaled = %.4f L/h  (paper: 0.1677 L/h)\n", scaled))
+stopifnot(abs(scaled - 0.1677) < 1e-3)
+```
+
+# Validation
+
+Because this is a deterministic toxicokinetic PBK model with amount
+integrators, NCA (PKNCA) is not the right validation target -- the paper reports
+no plasma-NCA table to compare against. The validations that catch translation
+errors here are (1) mass balance, (2) reproduction of the published REP values
+(Figures 5-7), and (3) the dose-dependence of the REP.
+
+```{r load}
+mod <- readModelDb("Widjaja_2023_senecionineNoxide_rat_pbpk")
+BW <- 0.25
+dose_umol <- 55 * BW # nominal 55 umol/kg bw
+
+# Solve one arm; `cmt` selects which compound is dosed and `Lslope2c`
+# sets the 7-GS-DHP kcat (reduced to mimic GSH depletion when dosing SEN).
+run_arm <- function(cmt, Lslope2c = 0.0023, dose = dose_umol) {
+  m <- rxode2::ini(mod, Lslope2c = Lslope2c)
+  ev <- rxode2::et(amt = dose, cmt = cmt)
+  ev <- rxode2::et(ev, seq(0, 24, by = 0.05))
+  rxode2::rxSolve(m, ev, returnType = "data.frame")
+}
+```
+
+## 1. Mass balance
+
+The paper's own check: at any time the recovered amount must equal the absorbed
+dose (`dose * F`). Summing all SENO and SEN states (excluding the
+SENO-to-SEN conversion counters, which are transfer accumulators) must close to
+the absorbed dose for each dosing arm.
+
+```{r mass-balance}
+closes <- function(cmt) {
+  s <- run_arm(cmt)
+  last <- s[nrow(s), ]
+  recovered <- with(last, {
+    seno <- si_seno + li_seno + liver_seno + fat_seno + kidney_seno +
+      a_gf_seno + rapid_seno + slow_seno + blood_seno
+    sen <- li_sen + liver_sen + a_lm2_sen + fat_sen + kidney_sen +
+      a_gf_sen + rapid_sen + slow_sen + blood_sen
+    seno + sen + if (cmt == "si_sen") last$si_sen else 0
+  })
+  recovered / (dose_umol * 0.082)
+}
+cat(sprintf("SENO arm recovered/absorbed = %.6f\n", closes("si_seno")))
+cat(sprintf("SEN  arm recovered/absorbed = %.6f\n", closes("si_sen")))
+stopifnot(
+  abs(closes("si_seno") - 1) < 1e-4,
+  abs(closes("si_sen") - 1) < 1e-4
+)
+```
+
+## 2. REP at 55 umol/kg (Figure 5B) -- the two endpoints
+
+The in vivo REP values of SENO relative to SEN (Table 1, from Yang et al. 2017)
+are **0.88** by Method 1 (ratio of SEN AUC) and **0.61** by Method 2 (ratio of
+pyrrole-protein adduct burden). The best-fitting PBK conditions (section 3.2)
+use 8.2% bioavailability, a fraction bioactivated `f = 0.20`, and a 7-GS-DHP
+kcat reduced to 63% of nominal (0.00145 mL/min/mg S9) when dosing SEN to mimic
+dose-dependent glutathione depletion -- but full kcat (0.0023) when dosing SENO,
+whose lower peak SEN concentration does not deplete GSH.
+
+```{r rep-55}
+f_bioact <- 0.20
+F_oral <- 0.082
+
+seno <- run_arm("si_seno", Lslope2c = 0.0023) # N-oxide arm: no GSH depletion
+sen <- run_arm("si_sen", Lslope2c = 0.00145) # PA arm: 63% residual kcat
+
+auc_sen_seno <- tail(seno$auc_sen, 1)
+auc_sen_sen <- tail(sen$auc_sen, 1)
+dhp_seno <- tail(seno$a_lm4_dhp, 1)
+dhp_sen <- tail(sen$a_lm4_dhp, 1)
+
+# Method 1: ratio of SEN AUC.
+rep_m1 <- auc_sen_seno / auc_sen_sen
+
+# Method 2: pyrrole-protein adduct amount = total bioactivated pool minus
+# the 7-GS-DHP amount (section 2.6); the SENO pool is scaled by rep_m1.
+pp_seno <- F_oral * f_bioact * rep_m1 * dose_umol - dhp_seno
+pp_sen <- F_oral * f_bioact * dose_umol - dhp_sen
+rep_m2 <- pp_seno / pp_sen
+
+rep_tab <- tibble::tibble(
+  Endpoint = c("Method 1 (SEN AUC ratio)", "Method 2 (pyrrole-protein ratio)"),
+  `PBK (this model)` = c(rep_m1, rep_m2),
+  `In vivo (Yang 2017)` = c(0.88, 0.61)
+)
+knitr::kable(rep_tab, digits = 3, caption = "REP of SENO relative to SEN at 55 umol/kg bw.")
+
+# Structural guard: a mis-transcribed clearance, dose or unit moves these
+# ratios by tens of percent. Both endpoints are reproduced within the
+# tolerance of the paper's own PBK-vs-in vivo match.
+stopifnot(
+  abs(rep_m1 - 0.88) < 0.10,
+  abs(rep_m2 - 0.61) < 0.10
+)
+```
+
+## 3. Dose-dependence of the REP (Figure 7)
+
+To mimic the gradually lower GSH depletion at lower dose, the kcat for 7-GS-DHP
+formation when dosing SEN is increased linearly from 63% residual at 55 umol/kg
+to 100% at 0.1 umol/kg (and decreased above 55 umol/kg). The key qualitative
+result (section 3.3): at low dose the two endpoints give the **same** REP (no
+GSH depletion), while at high dose Method 2 falls below Method 1.
+
+```{r dose-dep}
+# Residual-kcat schedule for the SEN arm (section 3.3): linear in dose from
+# 100% at 0.1 umol/kg to 63% at 55 umol/kg.
+residual_kcat <- function(dose_per_kg) {
+  frac <- 1 - (1 - 0.63) * pmin(dose_per_kg, 55) / 55
+  0.0023 * frac
+}
+
+doses_per_kg <- c(0.1, 1, 5, 20, 55)
+rep_by_dose <- lapply(doses_per_kg, function(dpk) {
+  d <- dpk * BW
+  s_seno <- run_arm("si_seno", Lslope2c = 0.0023, dose = d)
+  s_sen <- run_arm("si_sen", Lslope2c = residual_kcat(dpk), dose = d)
+  m1 <- tail(s_seno$auc_sen, 1) / tail(s_sen$auc_sen, 1)
+  pp_o <- F_oral * f_bioact * m1 * d - tail(s_seno$a_lm4_dhp, 1)
+  pp_s <- F_oral * f_bioact * d - tail(s_sen$a_lm4_dhp, 1)
+  tibble::tibble(dose = dpk, Method1 = m1, Method2 = pp_o / pp_s)
+}) |> dplyr::bind_rows()
+
+knitr::kable(rep_by_dose, digits = 3, caption = "Dose-dependent REP (Figure 7).")
+
+rep_by_dose |>
+  tidyr::pivot_longer(c(Method1, Method2), names_to = "Method", values_to = "REP") |>
+  ggplot(aes(dose, REP, colour = Method)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  labs(
+    x = "Oral dose (umol/kg bw)", y = "REP (SENO relative to SEN)",
+    title = "Dose-dependent REP by endpoint",
+    caption = "Replicates Figure 7 of Widjaja et al. 2023."
+  )
+
+# At the lowest dose the two endpoints converge (no GSH depletion); at the
+# highest dose Method 2 sits below Method 1. These are the paper's qualitative
+# claims and hold for the deterministic model regardless of machine.
+low <- rep_by_dose[rep_by_dose$dose == min(doses_per_kg), ]
+high <- rep_by_dose[rep_by_dose$dose == max(doses_per_kg), ]
+stopifnot(
+  abs(low$Method1 - low$Method2) < 0.02,
+  high$Method2 < high$Method1
+)
+```
+
+## 4. Blood concentration-time profiles
+
+The coupled model reproduces the qualitative feature behind the whole study
+(Figure 2): dosing SENO gives a lower, later peak of SEN in blood than dosing
+an equimolar dose of SEN directly, because SENO must first be reduced to SEN.
+
+```{r profiles}
+prof <- dplyr::bind_rows(
+  run_arm("si_seno")[, c("time", "Cc", "Cc_sen")] |> dplyr::mutate(arm = "Dose SENO"),
+  run_arm("si_sen")[, c("time", "Cc", "Cc_sen")] |> dplyr::mutate(arm = "Dose SEN")
+)
+
+prof |>
+  ggplot(aes(time, Cc_sen, colour = arm)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "SEN blood concentration (umol/L)",
+    title = "Senecionine blood profile by dosing arm",
+    caption = "The SENO arm gives a lower, later SEN peak (cf. Figure 2)."
+  )
+
+cmax_seno_arm <- max(run_arm("si_seno")$Cc_sen)
+cmax_sen_arm <- max(run_arm("si_sen")$Cc_sen)
+cat(sprintf("Peak SEN: dose-SENO arm %.4f vs dose-SEN arm %.4f umol/L\n",
+            cmax_seno_arm, cmax_sen_arm))
+stopifnot(cmax_seno_arm < cmax_sen_arm)
+```
+
+# Assumptions and deviations
+
+* **Bioavailability default.** The model defaults `F1 = F2 = 0.082`, the value
+  the paper's best fit to the in vivo REP uses (8.2% oral bioavailability of
+  SEN, Wang et al. 2011). The deposited code toggles `F` between 1 (hypothetical
+  complete absorption, Figure 5A) and 0.082 (Figure 5B); the maintainers chose
+  0.082 as the default because it is the physiologically grounded, best-fitting
+  value. Set `F1`/`F2` to 1 to reproduce the 100%-bioavailability comparison.
+* **7-GS-DHP kcat / GSH depletion is a scenario input, not a state.** The
+  model's default `Lslope2c = 0.0023` is the measured in vitro kcat with no GSH
+  depletion. The paper does **not** model intracellular GSH as a dynamic state;
+  instead it reduces `Lslope2c` by hand to mimic dose-dependent GSH depletion
+  when dosing SEN (63% residual = 0.00145 at 55 umol/kg, scaling linearly with
+  dose per section 3.3). The vignette reproduces this by setting `Lslope2c` per
+  arm; the model itself holds the undepleted value.
+* **Pyrrole-protein adduct amount is computed outside the ODEs.** The PBK model
+  predicts the SEN AUC and the 7-GS-DHP amount; the pyrrole-protein adduct
+  amount (the Method-2 endpoint) is derived from these in post-processing using
+  the fraction bioactivated `f = 0.20` and the balance equations of section 2.6,
+  exactly as the authors did. `f = 0.20` is the best-fitting value (Figure 6)
+  and is applied in the vignette, not in the ODEs.
+* **Method-1 REP.** The model predicts 0.83 versus the in vivo 0.88; this
+  matches the paper's own PBK output, which also sits somewhat below 0.88 at the
+  63%-residual-kcat condition (Figure 5B). Method-2 REP (0.61) is reproduced
+  essentially exactly.
+* **Supplement provenance.** The supplied supplement document carries the title
+  of a companion publication by the same group, but its Table 1S and Berkeley
+  Madonna listing are exactly the rat SENO/SEN PBK model this article cites
+  ("Table 1S of the Supplementary Material", Figure 8 caption); the parameters
+  and ODEs used here are from that listing.
+* **Deterministic.** No inter-individual variability or residual-error model is
+  reported, so the model is for typical-value simulation only.
+* No correction notice for this article was found as of 2026-12-09.

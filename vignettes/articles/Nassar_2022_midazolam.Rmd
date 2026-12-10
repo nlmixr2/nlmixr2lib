@@ -22,6 +22,11 @@ library(ggplot2)
 * Citation: `r rxode2::rxode(readModelDb("Nassar_2022_midazolam"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Nassar_2022_midazolam"))$description`
 * Article: <https://doi.org/10.1007/s40262-022-01175-6> (open access, CC BY-NC 4.0)
+* Conference abstract: Nassar Y, Mikus G, Huisinga W, Michelet R, Kloft C.
+  Quantifying the dynamics of the modulatory effect of CYP3A perpetrators on
+  hepatic CYP3A activity using a nonlinear mixed-effects model of microdosed
+  midazolam and its metabolite 1-hydroxymidazolam. PAGE 29 (2021) Abstr 9619.
+  <https://www.page-meeting.org/?abstract=9619>
 
 Nassar et al. gave 24 healthy adults an intravenous microdose of midazolam as a
 bolus followed by a constant-rate infusion, and 2 h later a single CYP3A

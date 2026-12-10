@@ -23,6 +23,10 @@ library(ggplot2)
 * Description: `r rxode2::rxode(readModelDb("Choi_2025_denosumab"))$description`
 * Article: <https://doi.org/10.3389/fphar.2025.1631034>
 * Supplement (Table S1 demographics, Figure S1 simulation): <https://www.frontiersin.org/articles/10.3389/fphar.2025.1631034/full#supplementary-material>
+* Conference abstract: Choi SC, Langdahl B, Eastell R, Baek S, Jung J, Chung YS,
+  Koh JM, Ha J, Park S, Lim HS. Demonstrating Similarity of Denosumab Biosimilar
+  SB16 to Reference Denosumab Using Population PK-PD Modeling. PAGE 33 (2025)
+  Abstr 11375. <https://www.page-meeting.org/?abstract=11375>
 
 Choi 2025 developed a two-compartment target-mediated drug disposition (TMDD)
 model under the quasi-steady-state (QSS) approximation for subcutaneous

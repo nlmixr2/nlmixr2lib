@@ -1,0 +1,697 @@
+---
+title: "Docetaxel tumour dynamics and multistate overall survival in HER2-negative breast cancer (Krishnan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Docetaxel tumour dynamics and multistate overall survival in HER2-negative breast cancer (Krishnan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Krishnan SM, Friberg LE, Bruno R, Beyer U, Jin JY, Karlsson MO. Multistate model
+for pharmacometric analyses of overall survival in HER2-negative breast cancer
+patients treated with docetaxel. *CPT Pharmacometrics Syst Pharmacol.*
+2021;10(10):1255-1266. doi:10.1002/psp4.12693.
+
+The paper joins a tumour growth inhibition (TGI) model of the sum of longest
+diameters (SLD) with a five-state continuous-time multistate model of stable
+disease (S1, every patient's state at the first dose), tumour response (S2),
+progression (S3), second-line treatment (S4) and death (S5). One model is
+shipped, `Krishnan_2021_docetaxel_multistate`; it is a different paper from the
+lesion-level TGI model of the same authors and trial (`Krishnan_2021_docetaxel`,
+doi:10.1002/psp4.12629).
+
+* **Tumour model** (Equations 1-2, Table 2): exponential growth `kgrow`, a
+  K-PD docetaxel amount that decays at `kel`, and a kill term `kkill * A(t)`
+  attenuated by resistance `exp(-res * t)`.
+* **Multistate model** (Equations 3-8, Table 3, Supplementary S3): Weibull
+  hazards in time since the first dose for stable -> response and stable ->
+  progression, constant hazards elsewhere, a two-class mixture on progression ->
+  second line whose membership probability falls with age, and a
+  gamma-Gompertz-Makeham background mortality from stable disease and response
+  after week 9.
+
+The hazards depend on three time-varying covariates computed from the observed
+tumour data up to each assessment, so a future measurement never changes a past
+hazard: the relative change in SLD from baseline (`RCFB_SLD`, data column
+`RCHB`), the relative change between the two most recent assessments
+(`SLD_RELATIVE_CHANGE_PREVIOUS`, `DSLD`) and the time to progression
+(`T_PROGRESSION`, `TTP`).
+
+```{r load-model}
+mod <- readModelDb("Krishnan_2021_docetaxel_multistate")
+ui <- rxode2::rxode2(mod)
+th <- ui$theta
+om <- diag(ui$omega)
+mod_typ <- rxode2::zeroRe(ui)
+
+# The multistate model has no IIV and the tumour part is solved with
+# per-subject parameters supplied below, so rxode2 notes a multi-subject
+# solve without omega and the zeroed etas; both are expected and muffled.
+solve_typ <- function(...) {
+  withCallingHandlers(
+    suppressMessages(rxode2::rxSolve(mod_typ, ..., returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+```
+
+# Population
+
+`r ui$population$n_subjects` women with HER2-negative metastatic breast cancer
+from the docetaxel (control) arm of the phase III AVADO trial (NCT00333775):
+`r ui$population$notes` Median age 54 years (range 29-83; Table 1), median
+baseline SLD 56 mm (range 10-221), ECOG 0/1 in 108/75 patients. Docetaxel
+100 mg/m^2 was infused over 1 h on day 1 of each 3-week cycle (Methods, Data).
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Tumour ODE, K-PD | `d/dt(TS) = kgrow*TS - kSHR*A*exp(-LAMBDA*t)*TS`; `d/dt(A) = -KPD*A` | Equations 1-2; Supplementary S3 `$DES` |
+| `lkgrow`, `lres`, `lkkill`, `lrbase_tumor_size`, `lkel` | 0.00576, 0.0703, 0.000809, 58.9 mm, 0.66 | Table 2 |
+| IIV (`etalkgrow` ... `etalkel`) | CV 126, 46, 48, 77, 22 %; `omega^2 = log(1 + CV^2)` | Table 2; scale checked against Figure S1 below |
+| `expSd` | 0.22 (log scale) | Table 2 'RUV 22%'; Supplementary S3 `Y = LOG(A7) + W*EPS(1)` |
+| State ODEs | `S1(0) = 1`; flows as printed | Equations 3-7 |
+| Weibull hazard form | `scale*shape*(scale*t)^(shape-1)` | Supplementary S3 `$DES` (`HZL = 1/MTT`) |
+| `lscale12`, `lshape12`, `lscale13`, `lshape13` | 0.0348, 0.316, 0.0206, 1.99 | Table 3 |
+| `lk23` | 0.0372 /week | Table 3 |
+| `lk34_secondline`, `lk34_nosecondline` | 0.171 /week; 0.001 /week fixed | Table 3 rows 'lambda45_POP1' (transition column 'Progression -> Second line') and 'lambda45_POP2' |
+| `lk35` (= lambda45) | 0.050 /week at `T_PROGRESSION = 0` | Table 3; Results (`lambda45 = lambda35`); TTP centring adjudicated below |
+| `p_mix_second_line`, `e_age_mix_second_line` | 0.445; -0.0512 per year on `AGE - 54` | Table 3; Supplementary S3 `$MIX` |
+| `e_rcfb_sld_k12` | -6.42 on `RCFB_SLD + 0.142` | Table 3; Equation 8; centring back-solved below |
+| `e_sld_relative_change_previous_k23` | 1.36, uncentred | Table 3; Supplementary S3 `K23` |
+| `e_ttp_k35` | -0.0477 per week, uncentred | Table 3; adjudicated below |
+| Gompertz-Makeham constants | alpha 1.65e-4, beta 0.117, c 0.0007, gamma 0.097 (per year) | Supplementary S3 `$PK`; Results |
+| No background death before week 9 | `k15 = k25 = 0` for `t <= 9` | Supplementary S3 `$DES` |
+
+# Hazard-ratio and mixture checks
+
+Table 3 footnote a defines each hazard ratio as `exp(beta * X)` for a stated
+change `X`; the shipped coefficients must reproduce the printed ratios, and the
+mixture probability must be 0.445 at the median age of 54 years.
+
+```{r hr-checks}
+hr <- data.frame(
+  effect = c(
+    "RCFB_SLD, 10% decrease", "SLD_RELATIVE_CHANGE_PREVIOUS, 10% increase",
+    "T_PROGRESSION, +1 week", "AGE, 1 year younger (odds of class 1)"
+  ),
+  model = c(
+    exp(th[["e_rcfb_sld_k12"]] * -0.1),
+    exp(th[["e_sld_relative_change_previous_k23"]] * 0.1),
+    exp(th[["e_ttp_k35"]] * 1),
+    exp(th[["e_age_mix_second_line"]] * -1)
+  ),
+  table3 = c(1.90, 1.14, 0.95, 1.05)
+)
+knitr::kable(hr, digits = 3, caption = "Hazard ratios from the shipped coefficients against Table 3.")
+stopifnot(all(abs(hr$model - hr$table3) < 0.01))
+
+chk <- data.frame(
+  id = 1:3, time = 0, evid = 0, amt = 0, cmt = "s_stable",
+  AGE = c(54, 44, 64), RCFB_SLD = 0, SLD_RELATIVE_CHANGE_PREVIOUS = 0,
+  T_PROGRESSION = 35, MIX_SECOND_LINE = 1
+)
+pm <- solve_typ(events = chk)$prob_mix_second_line
+pm
+stopifnot(abs(pm[1] - 0.445) < 1e-12, pm[2] > pm[1], pm[3] < pm[1])
+```
+
+# Typical tumour profile
+
+A typical patient (all etas zero) receives docetaxel 100 mg/m^2 every 3 weeks.
+The paper does not state a body surface area or the number of cycles; the
+simulations here assume 1.75 m^2 (175 mg per cycle) and nine cycles (weeks
+0-24). The control stream doses `WDOSE * BSA` mg into the K-PD compartment.
+
+```{r typical-tumour}
+bsa <- 1.75
+dose_mg <- 100 * bsa
+dose_times <- seq(0, 24, by = 3)
+assess <- c(0, 9, 18, 27, 36, seq(48, 144, by = 12))
+
+ev_typ <- bind_rows(
+  data.frame(id = 1L, time = dose_times, evid = 1L, amt = dose_mg, cmt = "depot_kpd"),
+  data.frame(id = 1L, time = seq(0, 104, by = 0.5), evid = 0L, amt = 0, cmt = "tumor_size")
+) |>
+  arrange(time, desc(evid)) |>
+  mutate(AGE = 54, RCFB_SLD = 0, SLD_RELATIVE_CHANGE_PREVIOUS = 0, T_PROGRESSION = 35, MIX_SECOND_LINE = 0)
+typ <- solve_typ(events = ev_typ)
+
+ggplot(typ, aes(time, tumor_size)) +
+  geom_line() +
+  labs(x = "Time since first dose (weeks)", y = "SLD (mm)",
+       title = "Typical tumour profile, docetaxel 175 mg every 3 weeks for 9 cycles")
+
+# Baseline equals IBASE; each cycle shrinks the tumour; growth resumes once the
+# drug washes out and resistance accumulates.
+stopifnot(
+  abs(typ$tumor_size[typ$time == 0] - 58.9) < 1e-8,
+  typ$tumor_size[typ$time == 24] < 58.9,
+  typ$tumor_size[typ$time == 104] > min(typ$tumor_size)
+)
+```
+
+## IIV scale against the tumour VPC (Figure S1)
+
+Table 2 reports IIV as CV%. The shipped `omega^2 = log(1 + CV^2)` is checked
+against the first bin of the tumour VPC (Supplementary Figure S1), where the SLD
+spread is IBASE's lognormal IIV plus the residual error alone. The 95% intervals
+of the simulated 5th, 50th and 95th percentiles at baseline, digitised by the
+maintainers from Figure S1, are 15.4-21.3, 50-61 and 147-209 mm.
+
+```{r figS1-baseline}
+sd_ln <- function(omega2) sqrt(omega2 + th[["expSd"]]^2)
+q <- c(0.05, 0.5, 0.95)
+base_cmp <- data.frame(
+  percentile = c("5th", "50th", "95th"),
+  shipped_log1pCV2 = qlnorm(q, log(58.9), sd_ln(om[["etalrbase_tumor_size"]])),
+  alternative_variance_CV2 = qlnorm(q, log(58.9), sd_ln(0.77^2)),
+  figS1_low = c(15.4, 50, 147),
+  figS1_high = c(21.3, 61, 209)
+)
+knitr::kable(base_cmp, digits = 1,
+  caption = "Baseline SLD percentiles (mm): two IIV readings against the Figure S1 bands.")
+stopifnot(
+  all(base_cmp$shipped_log1pCV2 > base_cmp$figS1_low & base_cmp$shipped_log1pCV2 < base_cmp$figS1_high),
+  base_cmp$alternative_variance_CV2[3] > base_cmp$figS1_high[3]
+)
+```
+
+# Virtual cohort
+
+Two hundred patients. Ages are drawn from a normal distribution with mean 54 and
+SD 10 years, redrawn until they fall in the observed 29-83 range. The tumour
+parameters carry IIV drawn from the model's omegas, and each patient's
+second-line class is drawn from her `prob_mix_second_line`. SLD is observed at
+the paper's assessment schedule (every 9 weeks to week 36, then every 12 weeks)
+with the model's log-scale residual error. All random numbers come from base R,
+and rxode2 solves each patient deterministically, so the cohort does not depend
+on the rxode2 build.
+
+```{r cohort}
+set.seed(20211255)
+n_sub <- 200
+age <- numeric(0)
+while (length(age) < n_sub) {
+  a <- rnorm(n_sub, 54, 10)
+  age <- c(age, a[a >= 29 & a <= 83])
+}
+age <- age[seq_len(n_sub)]
+eta_nm <- c("etalkgrow", "etalres", "etalkkill", "etalrbase_tumor_size", "etalkel")
+th_nm <- sub("^eta", "", eta_nm)
+etas <- sapply(eta_nm, function(e) rnorm(n_sub, 0, sqrt(om[[e]])))
+pars <- data.frame(id = seq_len(n_sub))
+for (k in seq_along(th_nm)) pars[[th_nm[k]]] <- th[[th_nm[k]]] + etas[, k]
+
+ev1 <- bind_rows(
+  merge(data.frame(id = seq_len(n_sub)),
+        data.frame(time = dose_times, evid = 1L, amt = dose_mg, cmt = "depot_kpd")),
+  merge(data.frame(id = seq_len(n_sub)),
+        data.frame(time = assess, evid = 0L, amt = 0, cmt = "tumor_size"))
+) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(AGE = age[id], RCFB_SLD = 0, SLD_RELATIVE_CHANGE_PREVIOUS = 0,
+         T_PROGRESSION = 35, MIX_SECOND_LINE = 0)
+s1 <- solve_typ(events = ev1, params = pars)
+
+sld <- s1 |>
+  select(id, time, tumor_size, prob_mix_second_line) |>
+  arrange(id, time) |>
+  mutate(sld_obs = tumor_size * exp(rnorm(n(), 0, th[["expSd"]]))) |>
+  group_by(id) |>
+  mutate(
+    RCFB_SLD = (sld_obs - first(sld_obs)) / first(sld_obs),
+    SLD_RELATIVE_CHANGE_PREVIOUS = c(0, diff(sld_obs) / head(sld_obs, -1))
+  ) |>
+  ungroup()
+mix_class <- sld |>
+  distinct(id, prob_mix_second_line) |>
+  mutate(MIX_SECOND_LINE = as.integer(runif(n()) < prob_mix_second_line))
+
+summary(sld$RCFB_SLD[sld$time == 9])
+stopifnot(nrow(mix_class) == n_sub, all(sld$RCFB_SLD[sld$time == 0] == 0))
+```
+
+The state solve uses the same patients with the covariates switched on at each
+assessment and carried forward until the next one (`covsInterpolation =
+"locf"`), as in the source data, where the new value sits on the records just
+after the assessment that measured it.
+
+```{r cohort-states}
+grid <- seq(0, 150, by = 0.125)
+state_events <- function(shift_rcfb = 0, shift_prev = 0, ttp = 35) {
+  merge(data.frame(id = seq_len(n_sub)), data.frame(time = grid)) |>
+    arrange(id, time) |>
+    mutate(
+      evid = 0L, amt = 0, cmt = "s_stable", AGE = age[id],
+      k_assess = findInterval(time, assess)
+    ) |>
+    left_join(
+      sld |> group_by(id) |> mutate(k_assess = row_number()) |> ungroup() |>
+        select(id, k_assess, RCFB_SLD, SLD_RELATIVE_CHANGE_PREVIOUS),
+      by = c("id", "k_assess")
+    ) |>
+    left_join(mix_class |> select(id, MIX_SECOND_LINE), by = "id") |>
+    mutate(
+      RCFB_SLD = RCFB_SLD + shift_rcfb,
+      SLD_RELATIVE_CHANGE_PREVIOUS = SLD_RELATIVE_CHANGE_PREVIOUS + shift_prev,
+      T_PROGRESSION = ttp
+    ) |>
+    select(-k_assess)
+}
+solve_states <- function(...) {
+  solve_typ(events = state_events(...), covsInterpolation = "locf")
+}
+st_ship <- solve_states()
+stopifnot(max(abs(st_ship$prob_state_sum - 1)) < 1e-6)
+
+cohort_mean <- function(st, weeks) {
+  st |>
+    filter(time %in% weeks) |>
+    group_by(time) |>
+    summarise(
+      stable = mean(prob_stable_disease), response = mean(prob_tumor_response),
+      progression = mean(prob_progressive_disease), second_line = mean(prob_second_line),
+      death = mean(prob_death), .groups = "drop"
+    )
+}
+```
+
+# Centring of the tumour-change covariates (Equation 8)
+
+Equation 8 centres every covariate on its population median, but the paper does
+not print the medians of the two tumour-change covariates, and the control
+stream in Supplementary S3 writes both uncentred. That stream is not the final
+run (it derives the changes from model predictions rather than from the data
+columns, and is missing an `ENDIF`), so Figure 2, the VPC of the state
+proportions, decides. The maintainers digitised the observed proportions:
+
+```{r fig2-digitised}
+fig2 <- data.frame(
+  time = c(9, 18, 27, 36, 48, 60),
+  stable = c(0.731, 0.379, 0.231, 0.149, 0.077, 0.041),
+  response = c(0.213, 0.449, 0.456, 0.326, 0.192, 0.138),
+  progression = c(0.046, 0.118, 0.187, 0.272, 0.328, 0.333),
+  second_line = c(0.015, 0.031, 0.067, 0.123, 0.172, 0.200),
+  death = c(0.003, 0.031, 0.067, 0.133, 0.231, 0.292)
+)
+knitr::kable(fig2, digits = 3, caption = "Figure 2 observed state proportions (digitised).")
+```
+
+Figure 2 carries each patient's last observed state forward after follow-up
+ends: its week-150 values equal the end-of-study counts of Figure 1 (92 of 183
+dead = 0.50). So it is compared here over the first 60 weeks, while most
+patients are still followed.
+
+## `RCFB_SLD`: back-solved from the week-9 stable proportion
+
+Before the first assessment at week 9 every covariate is 0, no background death
+applies and nothing leaves stable disease except through the two Weibull hazards.
+So `S1(9) = exp(-(H12(9) * exp(-6.42 * (0 - c)) + H13(9)))`, where `H` are the
+Weibull cumulative hazards and `c` is the centring value. That one equation has
+one unknown:
+
+```{r rcfb-backsolve}
+H12 <- (exp(th[["lscale12"]]) * 9)^exp(th[["lshape12"]])
+H13 <- (exp(th[["lscale13"]]) * 9)^exp(th[["lshape13"]])
+c_hat <- log((-log(fig2$stable[1]) - H13) / H12) / -th[["e_rcfb_sld_k12"]]
+c_hat
+s9 <- st_ship |> filter(time == 9) |> summarise(stable = mean(prob_stable_disease))
+s9_unc <- solve_states(shift_rcfb = -0.142) |> filter(time == 9) |>
+  summarise(stable = mean(prob_stable_disease))
+c(shipped = s9$stable, uncentred = s9_unc$stable, figure2 = fig2$stable[1])
+stopifnot(
+  round(c_hat, 3) == -0.142,
+  abs(s9$stable - 0.731) < 0.001,
+  s9_unc$stable < 0.5
+)
+```
+
+The uncentred form would leave only 48% of patients in stable disease at week 9
+against 73% observed. The later stable proportions, which the back-solve did not
+use, test the value:
+
+```{r rcfb-later}
+st_unc <- solve_states(shift_rcfb = -0.142)
+cmp_rcfb <- data.frame(
+  time = fig2$time,
+  figure2 = fig2$stable,
+  shipped = cohort_mean(st_ship, fig2$time)$stable,
+  uncentred = cohort_mean(st_unc, fig2$time)$stable
+)
+knitr::kable(cmp_rcfb, digits = 3, caption = "Stable-disease proportion: shipped centring versus uncentred.")
+later <- cmp_rcfb$time > 9
+mad_ship <- mean(abs(cmp_rcfb$shipped[later] - cmp_rcfb$figure2[later]))
+mad_unc <- mean(abs(cmp_rcfb$uncentred[later] - cmp_rcfb$figure2[later]))
+c(shipped = mad_ship, uncentred = mad_unc)
+stopifnot(mad_ship < 0.06, mad_unc > 2 * mad_ship)
+```
+
+## `SLD_RELATIVE_CHANGE_PREVIOUS`: the back-solve fails, so it stays uncentred
+
+The same week-9 split also depends on response -> progression, so a centring
+value for the change since the previous assessment can be back-solved from the
+week-9 response proportion. Before week 9 every patient has the same covariates,
+so a single typical patient suffices; a centring value `d` is supplied as a
+covariate shift of `-d`.
+
+```{r prev-backsolve}
+resp9 <- function(d) {
+  e <- data.frame(id = 1L, time = c(0, 9), evid = 0L, amt = 0, cmt = "s_stable",
+    AGE = 54, RCFB_SLD = 0, SLD_RELATIVE_CHANGE_PREVIOUS = -d, T_PROGRESSION = 35,
+    MIX_SECOND_LINE = 0)
+  solve_typ(events = e)$prob_tumor_response[2]
+}
+d_hat <- uniroot(function(d) resp9(d) - fig2$response[1], c(-1, 3))$root
+c(uncentred = resp9(0), d_hat = d_hat)
+```
+
+A median relative change of `r signif(d_hat, 2)` (a
+`r round(100 * d_hat)`% growth between consecutive assessments) is not
+plausible for a cohort in which most tumours shrink, and the later response
+proportions, which this back-solve did not use, reject it:
+
+```{r prev-later}
+st_dhat <- solve_states(shift_prev = -d_hat)
+cmp_prev <- data.frame(
+  time = fig2$time,
+  figure2 = fig2$response,
+  shipped_uncentred = cohort_mean(st_ship, fig2$time)$response,
+  backsolved = cohort_mean(st_dhat, fig2$time)$response
+)
+knitr::kable(cmp_prev, digits = 3, caption = "Response proportion: uncentred (shipped) versus week-9 back-solved centring.")
+mad_u <- mean(abs(cmp_prev$shipped_uncentred[later] - cmp_prev$figure2[later]))
+mad_d <- mean(abs(cmp_prev$backsolved[later] - cmp_prev$figure2[later]))
+c(uncentred = mad_u, backsolved = mad_d)
+stopifnot(d_hat > 0.25, mad_u < 0.04, mad_d > 2.5 * mad_u)
+```
+
+The shipped model therefore keeps this covariate uncentred, as in the control
+stream. The 2.6-point shortfall in response at week 9 (`r round(resp9(0), 3)`
+against 0.213) is left as it is.
+
+# Time to progression and the progression -> death hazard
+
+Table 3 prints `lambda35 = 0.050` per week with a TTP coefficient of -0.0477
+"from median TTP of 35 weeks", and the control stream writes
+`K35 = 1/MTT35 * EXP(THETA(11) * (TTP - 35))` with `MTT35 = 100` weeks. With
+that centring the printed 0.050 is the hazard of a patient who progresses at week
+35. Read uncentred, `exp(-0.0477 * TTP)`, it is the hazard at `TTP = 0`, and at
+35 weeks it is `0.050 * exp(-0.0477 * 35)` = `r signif(0.05 * exp(-0.0477 * 35), 2)`
+per week, i.e. a mean residence of about 100 weeks, as in the control stream. The
+two readings differ five-fold in post-progression mortality.
+
+Because the TTP effect depends on each patient's own history, the state
+proportions are computed from simulated patient histories. Each history takes
+its transition probabilities from the shipped model's own output for its patient:
+the stable-disease survival `prob_stable_disease` and the hazards `k12`, `k13`,
+`k15`, `k23`, `k25`, `k34` and `k35`. TTP is set to 35 weeks until progression is
+seen at an assessment and to that assessment's week afterwards, as in the control
+stream.
+
+```{r histories}
+h <- 0.25
+tg <- seq(0, 150, by = h)
+pick <- function(col, times) {
+  st_ship |> filter(time %in% times) |> arrange(id, time) |>
+    pull(col) |> matrix(nrow = n_sub, byrow = TRUE)
+}
+S1 <- pick("prob_stable_disease", tg)
+mid <- tg[-1] - h / 2
+K <- lapply(c(k12 = "k12", k13 = "k13", k15 = "k15", k23 = "k23", k25 = "k25"), pick, times = mid)
+k34 <- st_ship |> filter(time == 0) |> arrange(id) |> pull(k34)
+
+# k35 for any T_PROGRESSION value, read from the shipped model.
+k35_of <- function(ttp) {
+  u <- sort(unique(ttp))
+  e <- data.frame(id = seq_along(u), time = 0, evid = 0L, amt = 0, cmt = "s_stable",
+    AGE = 54, RCFB_SLD = 0, SLD_RELATIVE_CHANGE_PREVIOUS = 0, T_PROGRESSION = u,
+    MIX_SECOND_LINE = 0)
+  out <- solve_typ(events = e)
+  out$k35[match(ttp, u)]
+}
+
+simulate_histories <- function(nrep, ttp_shift = 0, update_ttp = TRUE, report) {
+  sid <- rep(seq_len(n_sub), each = nrep)
+  n <- length(sid)
+  state <- rep(1L, n)
+  pending <- rep(NA_real_, n)
+  ttp <- rep(35, n)
+  ttp_vals <- c(35, assess)
+  k35_tab <- k35_of(ttp_vals + ttp_shift)
+  occ <- list()
+  for (j in seq_along(mid)) {
+    u <- runif(n)
+    v <- runif(n)
+    new <- state
+    k35 <- k35_tab[match(ttp, ttp_vals)]
+    # Stable: exact leaving probability from the model's S1 over the step.
+    i1 <- which(state == 1L)
+    if (length(i1)) {
+      s <- sid[i1]
+      p <- 1 - S1[cbind(s, j + 1)] / pmax(S1[cbind(s, j)], 1e-300)
+      hz <- cbind(K$k12[cbind(s, j)], K$k13[cbind(s, j)], K$k15[cbind(s, j)])
+      go <- u[i1] < p
+      dest <- c(2L, 3L, 5L)[1 + (v[i1] * rowSums(hz) > hz[, 1]) +
+        (v[i1] * rowSums(hz) > hz[, 1] + hz[, 2])]
+      new[i1[go]] <- dest[go]
+    }
+    i2 <- which(state == 2L)
+    if (length(i2)) {
+      s <- sid[i2]
+      a <- K$k23[cbind(s, j)]
+      b <- K$k25[cbind(s, j)]
+      go <- u[i2] < 1 - exp(-(a + b) * h)
+      new[i2[go]] <- ifelse(v[i2[go]] * (a[go] + b[go]) < a[go], 3L, 5L)
+    }
+    i3 <- which(state == 3L)
+    if (length(i3)) {
+      a <- k34[sid[i3]]
+      b <- k35[i3]
+      go <- u[i3] < 1 - exp(-(a + b) * h)
+      new[i3[go]] <- ifelse(v[i3[go]] * (a[go] + b[go]) < a[go], 4L, 5L)
+    }
+    i4 <- which(state == 4L)
+    if (length(i4)) new[i4[u[i4] < 1 - exp(-k35[i4] * h)]] <- 5L
+    entered3 <- new == 3L & state != 3L
+    pending[entered3] <- assess[findInterval(mid[j], assess) + 1]
+    state <- new
+    if (update_ttp) {
+      seen <- !is.na(pending) & ttp == 35 & state %in% c(3L, 4L) & tg[j + 1] >= pending
+      ttp[seen] <- pending[seen]
+    }
+    if (tg[j + 1] %in% report) {
+      occ[[length(occ) + 1]] <- data.frame(
+        time = tg[j + 1],
+        stable = mean(state == 1L), response = mean(state == 2L),
+        progression = mean(state == 3L), second_line = mean(state == 4L),
+        death = mean(state == 5L)
+      )
+    }
+  }
+  bind_rows(occ)
+}
+```
+
+First, the simulator against the ODEs: with TTP held at 35 weeks, the fractions of
+the simulated histories in each state must equal the cohort-averaged ODE
+probabilities within Monte Carlo error (standard error at most 0.008 for 4000
+histories).
+
+```{r histories-check}
+set.seed(1255)
+fig_weeks <- fig2$time
+sim_fixed <- simulate_histories(nrep = 20, update_ttp = FALSE, report = fig_weeks)
+ode_fixed <- cohort_mean(st_ship, fig_weeks)
+diff_fixed <- as.matrix(sim_fixed[, -1]) - as.matrix(ode_fixed[, -1])
+round(diff_fixed, 3)
+stopifnot(max(abs(diff_fixed)) < 0.03)
+```
+
+Then both readings of the TTP effect, with TTP updated at the observed
+progression, against Figure 2 and against the overall-survival Kaplan-Meier curve
+of Supplementary Figure S3D, which accounts for censoring. The maintainers
+digitised the observed Kaplan-Meier survival:
+
+```{r os-digitised}
+figS3d <- data.frame(
+  time = c(13, 26, 39, 52, 65, 78, 91, 104, 117, 130),
+  os = c(0.999, 0.928, 0.845, 0.738, 0.692, 0.648, 0.604, 0.574, 0.513, 0.473)
+)
+```
+
+```{r ttp-readings}
+set.seed(35)
+os_weeks <- figS3d$time
+report <- sort(unique(c(fig_weeks, os_weeks)))
+sim_ship <- simulate_histories(nrep = 20, report = report)
+set.seed(35)
+sim_centred <- simulate_histories(nrep = 20, ttp_shift = -35, report = report)
+
+os_cmp <- data.frame(
+  time = os_weeks,
+  figS3d = figS3d$os,
+  shipped = 1 - sim_ship$death[match(os_weeks, sim_ship$time)],
+  centred_ttp = 1 - sim_centred$death[match(os_weeks, sim_centred$time)]
+)
+knitr::kable(os_cmp, digits = 3,
+  caption = "Overall survival: shipped (uncentred TTP) and centred-TTP readings against Figure S3D.")
+
+death_cmp <- data.frame(
+  time = fig_weeks,
+  figure2 = fig2$death,
+  shipped = sim_ship$death[match(fig_weeks, sim_ship$time)],
+  centred_ttp = sim_centred$death[match(fig_weeks, sim_centred$time)]
+)
+knitr::kable(death_cmp, digits = 3, caption = "Proportion dead: both readings against Figure 2.")
+
+os_err_ship <- median(abs(os_cmp$shipped - os_cmp$figS3d))
+os_err_cent <- median(abs(os_cmp$centred_ttp - os_cmp$figS3d))
+c(shipped = os_err_ship, centred = os_err_cent)
+stopifnot(
+  os_err_ship < 0.05,
+  os_err_cent > 0.15,
+  # Half-way through the follow-up the centred reading has killed far more.
+  os_cmp$centred_ttp[os_cmp$time == 52] < os_cmp$figS3d[os_cmp$time == 52] - 0.15
+)
+```
+
+The centred reading kills progressors several times too fast; the uncentred
+reading reproduces both figures, and also the control stream's `MTT35 = 100`
+weeks. The shipped model therefore reads `lambda35 = 0.050` as the hazard at
+`TTP = 0` and enters TTP uncentred.
+
+# Replicating Figure 2
+
+```{r fig2-replicate, fig.height = 6}
+sim_long <- sim_ship |>
+  filter(time <= 60) |>
+  pivot_longer(-time, names_to = "state", values_to = "p") |>
+  mutate(source = "Simulated (shipped model)")
+obs_long <- fig2 |>
+  pivot_longer(-time, names_to = "state", values_to = "p") |>
+  mutate(source = "Figure 2 observed (digitised)")
+st_levels <- c("stable", "response", "progression", "second_line", "death")
+ggplot(bind_rows(sim_long, obs_long),
+       aes(time, p, colour = source)) +
+  geom_line(data = ~ filter(.x, source != "Figure 2 observed (digitised)")) +
+  geom_point(data = ~ filter(.x, source == "Figure 2 observed (digitised)")) +
+  facet_wrap(~ factor(state, st_levels)) +
+  labs(x = "Time since first dose (weeks)", y = "Proportion of patients", colour = NULL,
+       title = "Replicates Figure 2 of Krishnan 2021 (first 60 weeks)") +
+  theme(legend.position = "bottom")
+
+state_err <- sapply(st_levels, function(s) {
+  median(abs(sim_ship[[s]][match(fig_weeks, sim_ship$time)] - fig2[[s]]))
+})
+round(state_err, 3)
+stopifnot(all(state_err < 0.06))
+```
+
+# Replicating Figure S3D (overall survival)
+
+```{r figS3d-replicate}
+os_long <- bind_rows(
+  data.frame(time = os_cmp$time, os = os_cmp$shipped, source = "Shipped model"),
+  data.frame(time = os_cmp$time, os = os_cmp$centred_ttp, source = "Centred TTP reading"),
+  data.frame(time = figS3d$time, os = figS3d$os, source = "Figure S3D observed (digitised)")
+)
+ggplot(os_long, aes(time, os, colour = source)) +
+  geom_line() +
+  geom_point() +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time since first dose (weeks)", y = "Overall survival", colour = NULL,
+       title = "Replicates Figure S3D of Krishnan 2021") +
+  theme(legend.position = "bottom")
+```
+
+# NCA
+
+The model has no measured drug concentration: docetaxel enters only as a K-PD
+virtual amount, whose single parameter `KPD` was estimated from the tumour data.
+PKNCA is therefore used only to confirm that the K-PD amount behaves as a
+one-compartment bolus, `AUC0-inf = dose / KPD` and half-life `log(2) / KPD`.
+
+```{r nca}
+ev_nca <- data.frame(
+  id = 1L, time = c(0, 0, seq(0.25, 30, by = 0.25)), evid = c(1L, rep(0L, 121)),
+  amt = c(dose_mg, rep(0, 121)), cmt = c("depot_kpd", rep("depot_kpd", 121)),
+  AGE = 54, RCFB_SLD = 0, SLD_RELATIVE_CHANGE_PREVIOUS = 0, T_PROGRESSION = 35,
+  MIX_SECOND_LINE = 0
+)
+kpd_out <- solve_typ(events = ev_nca) |>
+  mutate(id = 1L, treatment = "docetaxel 175 mg") |>
+  filter(!is.na(depot_kpd)) |>
+  distinct(time, .keep_all = TRUE)
+conc <- PKNCA::PKNCAconc(kpd_out, depot_kpd ~ time | treatment + id)
+dose <- PKNCA::PKNCAdose(data.frame(id = 1L, treatment = "docetaxel 175 mg", time = 0, amt = dose_mg),
+                        amt ~ time | treatment + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)))
+res <- as.data.frame(nca$result) |> filter(PPTESTCD %in% c("aucinf.obs", "half.life"))
+expected <- c(aucinf.obs = dose_mg / exp(th[["lkel"]]), half.life = log(2) / exp(th[["lkel"]]))
+res$expected <- expected[res$PPTESTCD]
+knitr::kable(res |> select(PPTESTCD, PPORRES, expected), digits = 3,
+  caption = "K-PD amount: PKNCA against the closed form (mg*week, week).")
+stopifnot(all(abs(res$PPORRES / res$expected - 1) < 0.01))
+```
+
+# Assumptions and deviations
+
+* **`RCFB_SLD` centring.** Equation 8 centres on the population median, which is
+  not printed, and the control stream writes the term uncentred. The shipped
+  model centres at -0.142, back-solved in closed form from the 0.731 stable
+  proportion at week 9 of Figure 2 (digitised by the maintainers), the only
+  observed quantity that depends on this constant alone. The later stable
+  proportions, not used in the back-solve, agree; the uncentred form does not.
+* **`SLD_RELATIVE_CHANGE_PREVIOUS` uncentred.** Back-solving a centring value from
+  the week-9 response proportion gives an implausible median of about +0.5, and
+  that value overshoots the later response proportions of Figure 2. The
+  uncentred form of the control stream reproduces weeks 18-60 and is shipped; it
+  under-predicts the week-9 response proportion by about 2.6 points.
+* **TTP entered uncentred.** Table 3's footnote and the control stream centre TTP
+  at 35 weeks, but with that centring the printed `lambda35 = 0.050`/week
+  over-predicts deaths after progression several-fold against Figure 2 and the
+  censoring-adjusted overall-survival curve of Figure S3D. Read as the hazard at
+  `TTP = 0`, the same value gives 0.0094/week at 35 weeks, which reproduces both
+  figures and matches the stream's `MTT35 = 100` weeks. All three printed
+  coefficients and hazard ratios are unchanged.
+* **Gompertz-Makeham age term.** The control stream prints
+  `X1 = EXP(BETA*AGE-30)`; it is read as `exp(beta * (AGE - 30))`, the
+  age-specific Gompertz curve the Results describe. The term affects only the
+  small background mortality from stable disease and response after week 9.
+* **Mixture as a covariate.** The age-dependent probability of the second-line
+  subpopulation cannot be expressed with rxode2 `mix()`, so the class is the data
+  column `MIX_SECOND_LINE`; the model returns `prob_mix_second_line` for drawing
+  it.
+* **Fitting versus simulation.** In the source likelihood the state
+  probabilities are reset to the observed state at every assessment. The shipped
+  model gives the unconditional probabilities from the first dose; for fitting,
+  supply the resets as replace events.
+* **IIV scale.** Table 2 reports CV%; `omega^2 = log(1 + CV^2)` is used and is
+  consistent with the baseline percentile bands of Figure S1, which the
+  `omega^2 = CV^2` reading misses at the 95th percentile.
+* **Simulation design.** The paper does not state body surface area, the number
+  of docetaxel cycles or the age distribution beyond its median and range. The
+  cohort assumes 1.75 m^2, nine cycles and a normal age distribution (mean 54,
+  SD 10 years) truncated to 29-83 years. The TGI covariates of the virtual
+  cohort therefore approximate, rather than reproduce, the observed tumour data
+  behind Figure 2.
+* **Figure 2 is not censoring-adjusted.** It carries each patient's last state
+  forward after follow-up ends, so it is compared only over the first 60 weeks;
+  overall survival is checked against the Kaplan-Meier curve of Figure S3D.

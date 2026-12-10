@@ -1,0 +1,555 @@
+---
+title: "Radiation + three ATM-inhibitor radiosensitizers, tumor model (Baaz 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radiation + three ATM-inhibitor radiosensitizers, tumor model (Baaz 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Baaz_2023_radiation_radiosensitizer_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Baaz_2023_radiation_radiosensitizer_mouse"))$description`
+* Article (open access): <https://doi.org/10.1186/s12885-023-10899-y>
+
+Baaz 2023 pooled three FaDu head-and-neck xenograft studies in mice to rank
+three radiosensitizers, all ataxia telangiectasia-mutated (ATM) inhibitors that
+the paper anonymizes as Rs1, Rs2 and Rs3. The tumor model is the authors'
+long-term radiation model (`Cardilin_2019_radiation_radiosensitizer_mouse`,
+also in this library):
+
+* Untreated growth is **exponential**: proliferating cells `V1`
+  (`cycling_cells`) grow at `kg` and leave at `kk` into a three-stage
+  natural-death transit chain `V2`-`V4` (`damaged_cells1`-`damaged_cells3`).
+* At each radiation fraction a fraction
+  `F(D, C) = 1 - exp[-(1 + a C)(alpha D + beta D^2)]` of the proliferating cells
+  is lethally irradiated and moved to `U1` (`irrad1`), which divides once
+  more into `U2` (`irrad2`, factor 2) before both die through the transit
+  chain (Eqs. 3-6, 10).
+* The accumulated radiation dose `D_Acc` (`rad_dose_cum`), scaled by
+  `(1 + b C)`, inhibits growth permanently. Baaz 2023 compared exponential,
+  saturating and linear inhibition and kept the **linear** form,
+  `kg (1 - gamma D_Acc (1 + b C))` (Eqs. 1, 2, 9).
+* `C` is the radiosensitizer's **observed group-mean Cmax** (Table 2), not a PK
+  model. It is supplied as the covariate `CMAX_RS1`, `CMAX_RS2` or `CMAX_RS3`
+  (0 for the other two compounds). Each compound has its own `a` and `b`.
+* The typical `gamma` and `V0` differ by study (Eq. 14), selected by the
+  indicators `STUDY_BAAZ2023_2` and `STUDY_BAAZ2023_3` (both 0 = study 1).
+
+The paper uses the model to compute **tumor static exposure (TSE)** curves: the
+pairs of total radiation dose and radiosensitizer Cmax that hold a tumor in
+stasis, for the median animal and for a population percentile.
+
+# Population
+
+Female CD1 nude or NMRI nude mice, 7-9 weeks old at purchase, carried
+subcutaneous FaDu xenografts (human pharyngeal squamous cell carcinoma),
+randomized at a mean volume of about 100 mm^3. Every arm was treated on five
+days a week, with 2 Gy local irradiation per fraction given 10 min after the
+oral radiosensitizer (Methods, "Experimental data"; Table 1):
+
+* **Study 1** (9 per group, 6 weeks): vehicle, radiation, and radiation +
+  Rs1 100 mg/kg, Rs2 25 or 100 mg/kg, or Rs3 20 mg/kg.
+* **Study 2** (10 per group, 1 week, followed to 120 days): vehicle,
+  radiation, and radiation + Rs1 10, 50 or 200 mg/kg.
+* **Study 3** (10 per group, 6 weeks): radiation, and radiation + Rs1 25, 50
+  or 100 mg/kg.
+
+Plasma Cmax came from separate PK animals sampled after the first dose; the
+paper found no accumulation on repeated dosing. The model was fit to the
+tumor volumes of all arms at once by FOCE in the Fraunhofer-Chalmers Centre
+Mathematica framework. The same information is available programmatically via
+`readModelDb("Baaz_2023_radiation_radiosensitizer_mouse")$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkg` (growth rate kg) | 0.44 1/day | Table 4 |
+| `lkk` (kill rate kk) | 0.3 1/day | Table 4 |
+| `lv0_study1`, `lv0_study2`, `lv0_study3` (V0) | 26, 44, 22 mm^3 | Table 4 |
+| `lgammaRad_study1`, `_study2`, `_study3` (gamma) | 0.0027, 0.0044, 0.0022 1/Gy | Table 4 (printed 0.027, 0.044, 0.02; see Assumptions), Results prose, Fig. 5a |
+| `lalpha` (LQ alpha) | 0.06 1/Gy | Table 4 |
+| `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
+| `e_cmax_rs1_radkill`, `_rs2_`, `_rs3_` (a) | 0.65, 0.2, 0.14 mL/ug | Table 4 |
+| `e_cmax_rs1_raddose`, `_rs2_`, `_rs3_` (b) | 0.26, 0.4, 0.16 mL/ug | Table 4 |
+| `radDose` (dose per fraction, fixed input) | 2 Gy | Methods; Table 1 |
+| `etalalpha` | 0.50^2 | Table 4 (BSV 50%, footnote a) |
+| `etalgammaRad` | 0.64^2 | Table 4 (BSV 64%) |
+| `etalv0` | 0.40^2 | Table 4 (BSV 40%) |
+| `propSd`, `addSd` | 0.35, 4.4 mm^3 | Table 4 |
+| `CMAX_RS1` / `CMAX_RS2` / `CMAX_RS3` | 1-9 ug/mL by group | Table 2 |
+| Growth, U1/U2, transit chain | `d/dt` of V1, U1, U2, V2-V4 | Eqs. 1, 4, 5, 6 |
+| LQ kill with radiosensitizer | `1 - exp(-(1 + a C)(alpha D + beta D^2))` | Eqs. 3, 10 |
+| Linear long-term inhibition | `1 - gamma D_Acc (1 + b C)` | Eqs. 2, 9 (linear form chosen by AIC, Results) |
+| Initial conditions | `V_i(0) = V0 (kk/kg)^(i-1)`, `U_j(0) = 0` | Eq. 7 |
+| Total volume | `V1 + V2 + V3 + V4 + U1 + U2` | Eq. 8 |
+| Study-specific gamma and V0 | `gamma_j = sum(gamma_k Study_k) exp(eta_j)` | Eq. 14 |
+
+# Simulation set-up
+
+Each radiation fraction is a unit bolus (`amt = 1`) into `rad_depot`; the dose
+per fraction (Gy) is the model parameter `radDose` (default 2). Treatment runs
+Monday to Friday from day 0 for one week (study 2) or six weeks (studies 1 and
+3), 5 or 30 fractions. Vehicle arms get no fractions. Observation records are
+placed on the `cycling_cells` state; the model returns `tumor_vol` at each.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Baaz_2023_radiation_radiosensitizer_mouse"))
+mod_typ <- rxode2::zeroRe(mod)
+
+# Typical values used by the closed-form checks below (Table 4; gamma as
+# encoded, see Assumptions)
+kg <- 0.44
+kk <- 0.3
+alpha <- 0.06
+beta <- alpha / 10
+gam <- c(study1 = 0.0027, study2 = 0.0044, study3 = 0.0022)
+a_rs <- c(Rs1 = 0.65, Rs2 = 0.2, Rs3 = 0.14)
+b_rs <- c(Rs1 = 0.26, Rs2 = 0.4, Rs3 = 0.16)
+
+rad_days <- as.vector(outer(0:4, 7 * (0:5), "+"))
+
+arms <- tibble::tribble(
+  ~study, ~arm, ~rs, ~dose_mgkg, ~cmax, ~weeks, ~erad_obs,
+  1, "Vehicle", "none", 0, 0, 0, NA,
+  1, "Radiation", "none", 0, 0, 6, NA,
+  1, "Rs1 100 mg/kg", "Rs1", 100, 1, 6, "1/9",
+  1, "Rs2 25 mg/kg", "Rs2", 25, 2, 6, "9/9",
+  1, "Rs2 100 mg/kg", "Rs2", 100, 5, 6, "8/9",
+  1, "Rs3 20 mg/kg", "Rs3", 20, 7, 6, "6/9",
+  2, "Vehicle", "none", 0, 0, 0, NA,
+  2, "Radiation", "none", 0, 0, 1, NA,
+  2, "Rs1 10 mg/kg", "Rs1", 10, 1, 1, "0/10",
+  2, "Rs1 50 mg/kg", "Rs1", 50, 2, 1, "1/10",
+  2, "Rs1 200 mg/kg", "Rs1", 200, 9, 1, "3/9",
+  3, "Radiation", "none", 0, 0, 6, NA,
+  3, "Rs1 25 mg/kg", "Rs1", 25, 5, 6, "8/10",
+  3, "Rs1 50 mg/kg", "Rs1", 50, 6, 6, "8/9",
+  3, "Rs1 100 mg/kg", "Rs1", 100, 7, 6, "10/10"
+) |>
+  mutate(arm_id = row_number(), label = paste0("Study ", study, ": ", arm))
+
+# Per-animal covariates for one arm; n animals with ids starting at id0
+arm_covs <- function(a, n = 1, id0 = 1) {
+  data.frame(
+    id = id0 - 1 + seq_len(n),
+    arm_id = a$arm_id,
+    CMAX_RS1 = if (a$rs == "Rs1") a$cmax else 0,
+    CMAX_RS2 = if (a$rs == "Rs2") a$cmax else 0,
+    CMAX_RS3 = if (a$rs == "Rs3") a$cmax else 0,
+    STUDY_BAAZ2023_2 = as.integer(a$study == 2),
+    STUDY_BAAZ2023_3 = as.integer(a$study == 3)
+  )
+}
+
+# Event table: radiation fractions plus observation rows, covariates on every row
+make_events <- function(covs, weeks, obs) {
+  rad <- rad_days[rad_days < 7 * weeks]
+  doses <- if (length(rad)) {
+    merge(covs, data.frame(time = rad)) |> mutate(evid = 1, amt = 1, cmt = "rad_depot")
+  }
+  obs_rows <- merge(covs, data.frame(time = obs)) |> mutate(evid = 0, amt = 0, cmt = "cycling_cells")
+  bind_rows(doses, obs_rows) |> arrange(id, time, desc(evid))
+}
+
+# Rate of change of the total volume between fractions (sum of the Eqs. 1, 5,
+# 6 right-hand sides with no kill hazard): kg I V1 + kg U1 - kk V4
+dvtot <- function(s) with(s, kg * inhib * cycling_cells + kg * irrad1 - kk * damaged_cells3)
+```
+
+# Typical tumor trajectories (Figure 4, Figures 10-12)
+
+```{r typical, fig.height = 7}
+obs_grid <- seq(0, 140, by = 1)
+ev_typ <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_events(arm_covs(arms[i, ], id0 = i), arms$weeks[i], obs_grid)
+}))
+sim_typ <- suppressWarnings(as.data.frame(rxSolve(mod_typ, ev_typ))) |>
+  left_join(select(arms, arm_id, study, label), by = c("id" = "arm_id"))
+
+ggplot(sim_typ, aes(time, tumor_vol, colour = label)) +
+  geom_line() +
+  facet_wrap(~study, ncol = 1, scales = "free_y", labeller = label_both) +
+  coord_cartesian(ylim = c(0, 1500)) +
+  labs(
+    x = "Time (days)", y = "Tumor volume (mm^3)", colour = NULL,
+    caption = "Typical-value (median animal) trajectories for every arm of the three studies."
+  ) +
+  theme(legend.position = "right")
+```
+
+Untreated tumors grow exponentially at `kg - kk = 0.14` 1/day, a doubling time
+of `r round(log(2) / (kg - kk), 2)` days; the paper reports about 5 days
+(Results, "Parameter estimation").
+
+```{r untreated}
+v_untreated <- sim_typ |> filter(study == 1, label == "Study 1: Vehicle", time %in% c(0, 10))
+growth_rate <- log(v_untreated$tumor_vol[2] / v_untreated$tumor_vol[1]) / 10
+stopifnot(abs(growth_rate - (kg - kk)) < 1e-6)
+growth_rate
+```
+
+# Checks against values quoted in the Results
+
+The Results text converts several estimates into percentages. The model
+reproduces the growth-inhibition figures; the per-fraction kill figures agree
+only if the quadratic term is ignored (see Assumptions).
+
+```{r prose-checks}
+inhib_pct <- function(g, b, C) 100 * g * 60 * (1 + b * C)
+kill_pct <- function(C, quad = TRUE) {
+  100 * (1 - exp(-(1 + a_rs[["Rs1"]] * C) * (alpha * 2 + quad * beta * 4)))
+}
+prose <- tibble::tribble(
+  ~quantity, ~paper, ~model,
+  "Growth inhibition after 60 Gy, study 1 (%)", 16, inhib_pct(gam[["study1"]], 0, 0),
+  "Growth inhibition after 60 Gy, study 2 (%)", 26, inhib_pct(gam[["study2"]], 0, 0),
+  "Growth inhibition after 60 Gy, study 3 (%)", 13, inhib_pct(gam[["study3"]], 0, 0),
+  "Study 1, 60 Gy + Rs1 at lowest dose, Cmax 1 (%)", 20, inhib_pct(gam[["study1"]], b_rs[["Rs1"]], 1),
+  "Study 1, 60 Gy + Rs1 at highest dose, Cmax 9 (%)", 55, inhib_pct(gam[["study1"]], b_rs[["Rs1"]], 9),
+  "Cells killed per 2 Gy fraction (%)", 11, kill_pct(0),
+  "Killed per 2 Gy fraction, Rs1 Cmax 1 (%)", 17, kill_pct(1),
+  "Killed per 2 Gy fraction, Rs1 Cmax 9 (%)", 55, kill_pct(9),
+  "Killed per 2 Gy fraction, linear term only (%)", 11, kill_pct(0, quad = FALSE),
+  "Linear term only, Rs1 Cmax 1 (%)", 17, kill_pct(1, quad = FALSE),
+  "Linear term only, Rs1 Cmax 9 (%)", 55, kill_pct(9, quad = FALSE),
+  "Untreated doubling time (days)", 5, log(2) / (kg - kk)
+)
+prose |>
+  mutate(model = round(model, 1)) |>
+  dplyr::rename(Quantity = quantity, "Paper (Results)" = paper, Model = model) |>
+  knitr::kable()
+stopifnot(all(abs(prose$model[1:5] - prose$paper[1:5]) <= 1.5))
+```
+
+## Radiation kill per fraction: solve against closed form
+
+One 2 Gy fraction with Rs1 at 9 ug/mL. The proliferating volume just after the
+fraction, relative to an unirradiated twin, must equal the LQ surviving
+fraction `exp(-(1 + a C)(alpha D + beta D^2))`. Both sides use the same
+parameters, so the bound is tight.
+
+```{r kill-check}
+a9 <- arms |> filter(study == 2, cmax == 9)
+cv <- bind_rows(arm_covs(a9, id0 = 1), arm_covs(a9, id0 = 2))
+ev_kill <- bind_rows(
+  make_events(cv[1, ], weeks = 1, obs = 0.01) |> filter(evid == 0 | time == 0),
+  make_events(cv[2, ], weeks = 0, obs = 0.01)
+)
+s_kill <- suppressWarnings(as.data.frame(rxSolve(mod_typ, ev_kill)))
+ratio <- s_kill$cycling_cells[s_kill$id == 1] / s_kill$cycling_cells[s_kill$id == 2]
+expected <- exp(-(1 + a_rs[["Rs1"]] * 9) * (alpha * 2 + beta * 4))
+c(simulated = ratio, closed_form = expected)
+stopifnot(abs(ratio / expected - 1) < 1e-3)
+```
+
+# Tumor static exposure (Figures 5 and 6)
+
+## Analytical TSE (Eq. 12)
+
+Eq. 12 gives the total dose that stops the proliferating pool from growing
+once only the long-term effect remains,
+`D_Acc = (1 - kk/kg) / (gamma (1 + b C))`. Fig. 5a draws it for Rs1 with the
+study-3 parameters. The maintainers digitized the curve at 8 and 14 ug/mL; at
+`C = 0` it starts at about 143 Gy.
+
+```{r tse-analytic}
+tse_analytic <- function(C, g, b) (1 - kk / kg) / (g * (1 + b * C))
+tibble(
+  C = c(0, 8, 14),
+  fig5a = c(143, 46, 30.5),
+  model = tse_analytic(C, gam[["study3"]], b_rs[["Rs1"]])
+) |>
+  mutate(model = round(model, 1)) |>
+  dplyr::rename("Cmax (ug/mL)" = C, "Fig. 5a, digitized (Gy)" = fig5a, "Eq. 12 (Gy)" = model) |>
+  knitr::kable()
+```
+
+## Simulation-based median TSE
+
+The paper's simulation-based TSE (Eq. 13) is the smallest total dose,
+delivered as 30 equal fractions over six weeks, for which the total tumor
+volume is no longer growing at `t* = 60` days (`dV/dt <= 1e-4` mm^3/day). For
+each compound and Cmax, the chunk below solves the median animal (study-3
+`gamma` and `V0`, as for the paper's ranking) for a fine grid of total doses
+and interpolates the threshold.
+
+```{r tse-median}
+tse_grid <- seq(4, 160, by = 0.5)
+
+tse_median <- function(rs, C) {
+  a <- tibble(study = 3, rs = rs, cmax = C, arm_id = 1L)
+  covs <- arm_covs(a, n = length(tse_grid))
+  ev <- make_events(covs, weeks = 6, obs = 60)
+  s <- suppressWarnings(as.data.frame(rxSolve(
+    mod_typ, ev,
+    params = data.frame(radDose = tse_grid / 30)
+  )))
+  ok <- dvtot(s) <= 1e-4
+  if (!any(ok)) {
+    return(NA_real_)
+  }
+  tse_grid[min(which(ok))]
+}
+
+fig6a <- tibble::tribble(
+  ~rs, ~C, ~digitized,
+  "Rs1", 2, 58.2, "Rs1", 5, 34.9, "Rs1", 8, 24.9, "Rs1", 14, 16.0,
+  "Rs2", 2, 63.0, "Rs2", 5, 39.4, "Rs2", 8, 28.6, "Rs2", 14, 18.5,
+  "Rs3", 2, 80.3, "Rs3", 5, 59.7, "Rs3", 8, 47.4, "Rs3", 14, 33.6
+)
+fig6a$model <- mapply(tse_median, fig6a$rs, fig6a$C)
+tse0 <- tse_median("Rs1", 0)
+fig6a <- fig6a |> mutate(pct_diff = 100 * (model - digitized) / digitized)
+
+fig6a |>
+  mutate(pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    Compound = rs, "Cmax (ug/mL)" = C, "Fig. 6a, digitized (Gy)" = digitized,
+    "Model (Gy)" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+With no radiosensitizer the median animal needs `r tse0` Gy; Figs. 5a and 6a
+start at about 103-105 Gy.
+
+```{r tse-median-assert}
+stopifnot(
+  abs(tse0 - 104) / 104 < 0.1,
+  abs(median(fig6a$pct_diff)) < 12,
+  max(abs(fig6a$pct_diff)) < 20
+)
+```
+
+```{r tse-median-plot}
+curve_grid <- tidyr::expand_grid(rs = c("Rs1", "Rs2", "Rs3"), C = c(0, 0.5, 1, 2, 3, 5, 8, 11, 14))
+curve_grid$model <- mapply(tse_median, curve_grid$rs, curve_grid$C)
+ggplot(curve_grid, aes(C, model, colour = rs)) +
+  geom_line() +
+  geom_point(data = fig6a, aes(y = digitized), shape = 1, size = 2) +
+  labs(
+    x = "Radiosensitizer Cmax (ug/mL)", y = "Total radiation dose (Gy)", colour = NULL,
+    caption = "Replicates Figure 6a: median TSE curves (lines, model; circles, digitized from the paper)."
+  ) +
+  coord_cartesian(ylim = c(0, 250))
+```
+
+## 95% population TSE
+
+For a population percentile, the paper draws 1000 virtual animals from the
+between-subject distributions of `alpha`, `gamma` and `V0` and finds, for each
+total dose, the Cmax that keeps 95% of the tumors from growing at day 60. The
+chunk below uses 200 animals (the same draws at every dose) and reads off the
+total dose at which 95% are in stasis. The abstract quotes 220 Gy for
+radiation alone and 50, 65 and 100 Gy with 8 ug/mL of Rs1, Rs2 and Rs3. A
+95th percentile of 200 draws is a noisy estimate, so this is shown, not
+asserted.
+
+```{r tse-95}
+set.seed(2023)
+n_vp <- 200
+etas <- data.frame(
+  etalalpha = rnorm(n_vp, 0, 0.5),
+  etalgammaRad = rnorm(n_vp, 0, 0.64),
+  etalv0 = rnorm(n_vp, 0, 0.4)
+)
+dose_grid <- seq(20, 300, by = 10)
+
+frac_stasis <- function(rs, C) {
+  a <- tibble(study = 3, rs = rs, cmax = C, arm_id = 1L)
+  covs <- arm_covs(a, n = n_vp * length(dose_grid))
+  pars <- cbind(
+    etas[rep(seq_len(n_vp), times = length(dose_grid)), ],
+    radDose = rep(dose_grid / 30, each = n_vp)
+  )
+  s <- suppressWarnings(as.data.frame(rxSolve(mod, make_events(covs, weeks = 6, obs = 60), params = pars)))
+  tapply(dvtot(s) <= 1e-4, rep(dose_grid, each = n_vp), mean)
+}
+
+tse95 <- tibble::tribble(
+  ~scenario, ~rs, ~C, ~paper,
+  "Radiation alone", "Rs1", 0, 220,
+  "Rs1, Cmax 8 ug/mL", "Rs1", 8, 50,
+  "Rs2, Cmax 8 ug/mL", "Rs2", 8, 65,
+  "Rs3, Cmax 8 ug/mL", "Rs3", 8, 100
+)
+tse95$model <- mapply(function(rs, C) {
+  fr <- frac_stasis(rs, C)
+  stats::approx(fr, dose_grid, xout = 0.95, ties = "ordered")$y
+}, tse95$rs, tse95$C)
+tse95 |>
+  select(-rs, -C) |>
+  mutate(model = round(model)) |>
+  dplyr::rename(Scenario = scenario, "Abstract (Gy)" = paper, "Model, 200 animals (Gy)" = model) |>
+  knitr::kable()
+tse95_diff <- round(range(100 * (tse95$model - tse95$paper) / tse95$paper))
+# The ranking the paper draws from Fig. 6b: Rs1 < Rs2 < Rs3 < radiation alone
+stopifnot(all(diff(tse95$model[c(2, 3, 4, 1)]) > 0))
+```
+
+The model's 95% values differ from the abstract's by `r tse95_diff[1]` to
+`r tse95_diff[2]`%, and keep the paper's ranking (Rs1 before Rs2 before Rs3,
+all far below radiation alone). The paper does not say how it drew its 1000
+animals or interpolated the percentile, and a 95th percentile of 200 draws
+moves by several gray between seeds, so the gap is reported rather than
+tuned.
+
+# Visual predictive check and eradication (Figures 10-12, Table 3)
+
+100 virtual animals per arm, with between-subject variability on `alpha`,
+`gamma` and `V0` and without residual error. A tumor counts as eradicated when
+its total volume is not growing at day 60 (the TSE criterion above).
+
+```{r vpc, fig.height = 8}
+set.seed(2024)
+n_arm <- 100
+covs_all <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  arm_covs(arms[i, ], n = n_arm, id0 = (i - 1) * n_arm + 1)
+}))
+ev_vpc <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_events(filter(covs_all, arm_id == i), arms$weeks[i], c(seq(0, 140, by = 2), 60))
+})) |> distinct()
+eta_vpc <- data.frame(
+  etalalpha = rnorm(nrow(covs_all), 0, 0.5),
+  etalgammaRad = rnorm(nrow(covs_all), 0, 0.64),
+  etalv0 = rnorm(nrow(covs_all), 0, 0.4)
+)
+sim_vpc <- suppressWarnings(as.data.frame(rxSolve(mod, ev_vpc, params = eta_vpc))) |>
+  left_join(select(covs_all, id, arm_id), by = "id") |>
+  left_join(select(arms, arm_id, label), by = "arm_id")
+
+vpc_sum <- sim_vpc |>
+  group_by(label, time) |>
+  summarise(
+    q05 = quantile(tumor_vol, 0.05), q50 = median(tumor_vol), q95 = quantile(tumor_vol, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_sum, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey80") +
+  geom_line() +
+  facet_wrap(~label, scales = "free_y", ncol = 3) +
+  coord_cartesian(ylim = c(0, NA)) +
+  labs(
+    x = "Time (days)", y = "Tumor volume (mm^3)",
+    caption = "Compare with Figures 10-12: simulated median and 90% prediction interval per arm."
+  )
+```
+
+```{r eradication}
+erad <- sim_vpc |>
+  filter(time == 60) |>
+  mutate(eradicated = dvtot(pick(everything())) <= 1e-4) |>
+  group_by(arm_id) |>
+  summarise(predicted = mean(eradicated), .groups = "drop") |>
+  right_join(arms, by = "arm_id") |>
+  filter(!is.na(erad_obs)) |>
+  mutate(
+    observed = vapply(strsplit(erad_obs, "/"), function(x) as.numeric(x[1]) / as.numeric(x[2]), 0)
+  )
+erad |>
+  transmute(label, cmax, erad_obs, observed = round(observed, 2), predicted = round(predicted, 2)) |>
+  dplyr::rename(
+    Arm = label, "Cmax (ug/mL)" = cmax, "Observed (Table 3)" = erad_obs,
+    "Observed fraction" = observed, "Predicted fraction" = predicted
+  ) |>
+  knitr::kable()
+# Study-level pattern of Table 3: little eradication after one week of
+# treatment (study 2), most tumors eradicated in study 3
+stopifnot(
+  mean(erad$predicted[erad$study == 2]) < 0.25,
+  mean(erad$predicted[erad$study == 3]) > 0.75
+)
+```
+
+The model reproduces the ordering across studies: almost no eradication after
+the one-week course of study 2, and most tumors eradicated in the six-week
+Rs1 arms of study 3, as observed. The largest gaps are in study 1, where the
+model over-predicts eradication for Rs1 100 mg/kg (1 of 9 observed) and
+under-predicts it for Rs2 25 mg/kg (9 of 9 observed); each arm has nine
+animals. The paper compared observed eradication with the fitted
+(individual) predictions, not with a population simulation.
+
+# NCA
+
+The model has no pharmacokinetic component: radiosensitizer exposure enters
+as the observed group-mean Cmax (Table 2), and the output is tumor volume.
+PKNCA therefore has nothing to compute here; the checks above (closed-form
+radiation kill, untreated growth rate, Results percentages, and the paper's
+TSE curves) replace the NCA comparison.
+
+# Assumptions and deviations
+
+- **Table 4 prints `gamma` ten times too large.** Table 4 lists
+  `gamma1, gamma2, gamma3 = 0.027, 0.044, 0.02` 1/Gy. With the linear
+  inhibition of Eq. 2 those values would stop all growth after 12-23 Gy and
+  eradicate nearly every irradiated tumor, which the data contradict (study 2
+  Rs1 10 mg/kg: 0 of 10). The paper's own derived numbers all use values ten
+  times smaller: the Results quote 16%, 26% and 13% growth inhibition after
+  60 Gy (`gamma x 60`), 20% and 55% for Rs1 at the lowest and highest dose,
+  and Fig. 5a's analytical median TSE starts at about 143 Gy, which is
+  `(1 - kk/kg) / gamma3` with `gamma3 = 0.0022`. With the Table 4 value the
+  simulation-based median TSE for radiation alone would be 14 Gy instead of
+  the 103-105 Gy of Figs. 5a and 6a; with the encoded value it is
+  `r tse0` Gy. The model therefore uses 0.0027, 0.0044 and 0.0022 1/Gy.
+  For study 3 Table 4 gives only one significant figure ("0.02"); 0.0022 is
+  the value both the prose (13%) and Fig. 5a give, where 0.0020 would give
+  12% and 159 Gy. The authors' earlier fit of part of the study-1 data
+  (Cardilin 2019, exponential inhibition) estimated `gamma = 0.004` 1/Gy,
+  the same order.
+- **Kill per fraction in the Results.** The Results say 11% of proliferating
+  cells are lethally damaged per 2 Gy, and 17% and 55% with Rs1 at the lowest
+  and highest dose. Those numbers equal `1 - exp(-(1 + a C) alpha D)`, which
+  leaves out the quadratic term. With `alpha / beta = 10` Gy, as the Methods
+  state, Eq. 10 gives 13%, 21% and 63%. The model follows Eq. 10 with
+  `beta = alpha / 10`.
+- **Median initial volumes in the Results.** The Results quote estimated
+  median initial volumes of 56, 110 and 66 mm^3 for studies 1-3. With Eq. 7
+  and Table 4 the initial total volume is `V0 (1 + q + q^2 + q^3)`, `q` being the
+  ratio `kk / kg`, i.e. 64, 108 and 54 mm^3. Studies 1 and 3 do not match. The
+  model uses Table 4's `V0` values.
+- **Study 2 doses.** The Methods prose lists study 2 Rs1 doses of 25, 50 and
+  100 mg/kg; Tables 1, 2 and 3 give 10, 50 and 200 mg/kg, which the model
+  and vignette use.
+- **Radiosensitizer exposure.** `C` is the group-mean observed Cmax of Table 2,
+  applied unchanged at every fraction (the paper found no accumulation). The
+  paper rounds these values to whole ug/mL. Each animal receives at most one
+  radiosensitizer; the model adds the three `a C` and `b C` terms, which
+  reduces to the paper's equations whenever only one Cmax is non-zero. Its
+  behaviour for a combination of radiosensitizers is untested.
+- **Study-specific typical values.** `gamma` and `V0` take one typical value
+  per study (Eq. 14) with one shared between-subject random effect each. For
+  new simulations, choose the study whose conditions are closest; the paper
+  used study 3, the smallest `gamma`, for its ranking.
+- **Between-subject variability scale.** Table 4's footnote defines the BSV as
+  the square root of the diagonal of the population covariance matrix, so the
+  variances are `(BSV / 100)^2`. No correlations were estimated.
+- **Residual error.** Table 4 gives a proportional (0.35) and an additive
+  (4.4 mm^3) component without the combination rule. They are encoded as
+  nlmixr2's combined `add(addSd) + prop(propSd)`, as for the authors' 2019
+  model.
+- **Linear inhibition can turn negative.** Eq. 2's linear form is not bounded:
+  once `gamma D_Acc (1 + b C)` exceeds 1 the growth term changes sign. The
+  model keeps it as printed.
+- **Instantaneous radiation effects.** The jumps of Eqs. 4 and 5 at each
+  fraction use a fast-decaying trigger compartment (`rad_depot`, rate
+  `krad = 5000` per day) whose integral is 1 per fraction; the closed-form
+  check above shows the remaining error is below 0.1%.
+- **TSE settings.** The simulation-based TSE uses the paper's `t* = 60` days,
+  `epsilon = 1e-4` and six weeks of weekday fractions of `D_Acc / 30` Gy. The
+  derivative is evaluated analytically from the model states. The 95%
+  population TSE uses 200 virtual animals instead of the paper's 1000.
+- **Figure values.** Fig. 5a and Fig. 6a values were digitized by the
+  maintainers from the published figures.

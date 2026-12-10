@@ -1,0 +1,559 @@
+---
+title: "Bedaquiline exposure-response for mycobacterial load (Tanneau 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline exposure-response for mycobacterial load (Tanneau 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta}
+ui <- rxode2::rxode2(readModelDb("Tanneau_2020_bedaquiline"))
+```
+
+* Citation: `r ui$meta$reference`
+* Description: `r ui$meta$description`
+* Article: <https://doi.org/10.1111/bcp.14199>
+* Reference model (Svensson 2017, C208 data): <https://doi.org/10.1093/jac/dkx317>,
+  shipped as `modellib("Svensson_2017_bedaquiline")` in its reduced, load-only form
+* Upstream bedaquiline PK model (Svensson 2016): <https://doi.org/10.1002/psp4.12147>,
+  shipped as `modellib("Svensson_2016_bedaquiline")`
+
+Tanneau 2020 externally validated the bedaquiline exposure-response relationship of
+Svensson 2017 on the C209 phase IIb study and then re-estimated the model on C209 with
+the C208 estimates as priors (NONMEM `NWPRI`). The final model, encoded here, has three
+linked parts (Figure 1 of the paper; Supplement A.1):
+
+1. the bacterial load in the patient, `Bpatient(t) = N0 * exp(-log(2)/HL * t)`, where the
+   half-life `HL` is shortened by the bedaquiline weekly-average concentration through an
+   Emax function with the maximum fixed at 100% inhibition (Equation 2);
+2. the probability that a sputum sample is positive,
+   `Ppos = Pmax * B / (B + Bpatient50)`, where `B` is the load inoculated into the tube
+   (the patient load times a per-visit random effect, IOV);
+3. a time-to-event model of the MGIT signal: the inoculated bacteria grow logistically in
+   the tube and the hazard of a positive signal is proportional to the bacteria present.
+
+The model's time axis is time after the start of bedaquiline in weeks. The MGIT tube has
+its own time axis (days since inoculation). Because logistic growth with a hazard
+proportional to the bacteria integrates in closed form, the tube part is written
+algebraically: for a sample inoculated with `b_inoc` bacteria the cumulative hazard at
+tube time `tau` is
+
+`H(tau) = scale_haz / kg_mgit * log(1 + b_inoc * (exp(kg_mgit * bmax_mgit * tau) - 1) / bmax_mgit)`
+
+and the model returns `b_inoc`, the tube parameters and the median time-to-positivity
+`ttp_med_mgit` on every row so that individual TTP values can be drawn by inverting
+`exp(-H(tau))`, as below.
+
+# Population
+
+The C209 study was a single-arm open-label phase IIb trial of bedaquiline (400 mg once
+daily for 2 weeks, then 200 mg three times weekly for 22 weeks) on top of an
+individualised background regimen in 233 adults with drug-resistant pulmonary
+tuberculosis. 206 patients contributed 3628 MGIT time-to-positivity observations (1077
+positive). Resistance type was MDR in 40%, pre-XDR in 19%, XDR in 16%, drug-sensitive in
+1% and missing in 24% (missing and drug-sensitive were assigned to MDR); 91% had received
+TB treatment within one month before bedaquiline (Table 1). Per-group demographics are in
+Supplement A.5 (median age 30-35.5 years, median weight 56-59 kg, 27-38% female).
+
+```{r population}
+str(ui$meta$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Mono-exponential decline of the patient load | n/a | Supplement Eq. A.1; NONMEM `$PK` `MBL = OMBL*EXP(-KD*DTAST)` |
+| Half-life covariate model (Emax CAV, TB type, pretreatment, Box-Cox IIV) | n/a | Equation 2; NONMEM `HL = THETA(4)*(1+BDQEFF)*(1+XDREFF*XDR+PXDREFF*PXDR)*(1+BGEFF*BG2)*EXP(ETATR)` |
+| Baseline TTP effect on N0, reference 163.7 h | n/a | NONMEM `N0MBL = THETA(3)*10000*((MTTP2/163.7)**MTTPEFF)` |
+| Probability of a positive sample (Emax) | n/a | Supplement Eq. A.4; NONMEM `P1 = MAX*N0/(N50 + N0)` |
+| Logistic MGIT growth, hazard proportional to bacteria | n/a | Supplement Eq. A.5-A.8; NONMEM `$DES` |
+| Inoculum capped at the tube carrying capacity | n/a | NONMEM `IF(N0.GT.NMAX) N0 = NMAX` |
+| `lmbl0` (N0) | 522 bacteria | Table 2 |
+| `e_ttp_mbl0` | -3.65 | Table 2 |
+| `lhl` (HL) | 0.90 week | Table 2 |
+| `etalhl` (IIV HL, variance) | 0.57 | Table 2 |
+| `boxcox_lhl` (Box-Cox shape) | 0.57 | Table 2 |
+| `lec50_bdq` (EC50) | 1.57 mg/L | Table 2 |
+| `emax_bdq` | 1 (fixed) | Methods, 'Exposure-response relationship evaluation' |
+| `e_prexdr_hl` | 0.216 | Table 2 (21.6%) |
+| `e_xdr_hl` | 0.856 | Table 2 (85.6%) |
+| `e_prior_antituberculosis_hl` | 0.276 | Table 2 (27.6%) |
+| `etaiov_mbl_1` ... `etaiov_mbl_7` (IOV, variance) | 3.71 (fixed) | Table 2 |
+| `pmax_pos` | 0.969 (fixed) | Table 2 |
+| `b50_pos` | 0.5 (fixed) | Table 2 |
+| `lkg_mgit` | 3.37e-6 1/(day*bacteria) | Table 2 |
+| `lbmax_mgit` | 1.68e5 bacteria | Table 2 |
+| `lscale_haz` | 2.63e-6 | Table 2 |
+
+# The MGIT closed form against a numerical solution
+
+The closed-form cumulative hazard used for the tube must agree with a direct numerical
+integration of the NONMEM `$DES` block (`DADT(1) = A(1)*KGROWTH*(NMAX-A(1))`,
+`DADT(2) = A(1)*SCALEHAZ`). Both sides use the same parameters, so the difference is
+numerical error only.
+
+```{r closed-form-check}
+th <- ui$theta
+kg <- exp(th[["lkg_mgit"]])
+bmax <- exp(th[["lbmax_mgit"]])
+sh <- exp(th[["lscale_haz"]])
+
+tube <- rxode2::rxode2({
+  d/dt(bact) <- kg * bact * (bmax - bact)
+  d/dt(cumhaz) <- sh * bact
+})
+tau <- seq(0, 42, by = 0.5)
+check <- lapply(c(0.01, 1, 100, 1e4), function(b0) {
+  num <- as.data.frame(rxode2::rxSolve(
+    tube,
+    params = c(kg = kg, bmax = bmax, sh = sh),
+    inits = c(bact = b0, cumhaz = 0),
+    events = rxode2::et(tau),
+    atol = 1e-12, rtol = 1e-10
+  ))
+  closed <- sh / kg * log(1 + b0 * (exp(kg * bmax * tau) - 1) / bmax)
+  data.frame(b0 = b0, tau = tau, numeric = num$cumhaz, closed = closed)
+}) |>
+  bind_rows()
+stopifnot(all(abs(check$numeric - check$closed) <= 1e-6 * pmax(1, check$closed)))
+
+ggplot(check, aes(tau, exp(-closed), colour = factor(b0))) +
+  geom_line() +
+  labs(
+    x = "Time in MGIT tube (days)", y = "Probability of no signal yet",
+    colour = "Inoculated bacteria",
+    title = "MGIT time-to-positivity survival by inoculum size"
+  )
+```
+
+# Bedaquiline exposure from the upstream PK model
+
+The paper derived weekly-average bedaquiline concentrations from the Svensson 2016
+population PK model. The same model is used here for the four regimens of Table 3 and
+Figure 3, with 200 virtual patients per regimen. PK covariates are held at C209-like
+values (weight 56 kg, albumin 3.7 g/dL, age 30 years; 32% Black race, Supplement A.5).
+
+```{r pk-cohort}
+rxode2::rxSetSeed(20200101)
+set.seed(20200101)
+n_per_arm <- 200
+pk_mod <- rxode2::rxode2(readModelDb("Svensson_2016_bedaquiline"))
+
+regimens <- tibble::tribble(
+  ~regimen, ~label, ~load_mg, ~maint_mg, ~load_weeks, ~three_weekly,
+  "standard", "400 mg qd 2 wk, then 200 mg 3x/wk", 400, 200, 2, TRUE,
+  "alt_prexdr", "500 mg qd 2 wk, then 200 mg qd", 500, 200, 2, FALSE,
+  "alt_xdr", "1000 mg qd 2 wk, then 500 mg qd", 1000, 500, 2, FALSE,
+  "zenix", "200 mg qd 8 wk, then 100 mg qd", 200, 100, 8, FALSE
+)
+
+dose_days <- function(load_mg, maint_mg, load_weeks, three_weekly) {
+  maint_days <- seq(load_weeks * 7, 24 * 7 - 1)
+  if (three_weekly) {
+    maint_days <- maint_days[(maint_days - load_weeks * 7) %% 7 %in% c(0, 2, 4)]
+  }
+  rbind(
+    data.frame(day = seq(0, load_weeks * 7 - 1), amt = load_mg),
+    data.frame(day = maint_days, amt = maint_mg)
+  )
+}
+
+pk_cov <- data.frame(
+  id = seq_len(n_per_arm),
+  WT = 56, ALB = 3.7, AGE = 30,
+  RACE_BLACK = rbinom(n_per_arm, 1, 0.32)
+)
+
+pk_sim <- lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  dd <- dose_days(r$load_mg, r$maint_mg, r$load_weeks, r$three_weekly)
+  doses <- merge(data.frame(id = pk_cov$id), dd) |>
+    transmute(id, time = day * 24, evid = 1L, amt, cmt = "depot", dvid = NA_integer_)
+  # 4-hourly grid over 24 weeks; it includes 144 h and 312 h, the bounds of
+  # the week-2 exposure check below.
+  obs <- expand.grid(id = pk_cov$id, time = seq(0, 24 * 168, by = 4)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  ev <- bind_rows(doses, obs) |>
+    left_join(pk_cov, by = "id") |>
+    arrange(id, time, desc(evid))
+  as.data.frame(rxode2::rxSolve(pk_mod, ev, returnType = "data.frame")) |>
+    mutate(regimen = r$regimen)
+}) |>
+  bind_rows()
+```
+
+Table 1 reports a median C209 weekly-average concentration at week 2 of 1.6 mg/L,
+calculated from the AUC over the 168 h after dose 7 of the 400 mg loading phase. The
+same quantity from the simulated standard regimen, via PKNCA:
+
+```{r pknca-week2}
+conc_w2 <- pk_sim |>
+  filter(regimen == "standard", !is.na(Cc)) |>
+  mutate(treatment = "400 mg qd loading") |>
+  select(id, time, Cc, treatment)
+dose_w2 <- pk_sim |>
+  filter(regimen == "standard", time == 0) |>
+  distinct(id) |>
+  mutate(time = 0, amt = 400, treatment = "400 mg qd loading")
+
+conc_obj <- PKNCA::PKNCAconc(conc_w2, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_w2, amt ~ time | treatment + id)
+intervals <- data.frame(start = 144, end = 312, cav = TRUE)
+nca_w2 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ref <- data.frame(treatment = "400 mg qd loading", cav = 1.6)
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_w2,
+    reference = nca_ref,
+    by = "treatment",
+    units = c(cav = "mg/L"),
+    label_first_column = "NCA parameter"
+  ),
+  caption = "Week-2 weekly-average bedaquiline concentration: simulated median vs Tanneau 2020 Table 1."
+)
+
+cav_w2 <- as.data.frame(nca_w2) |> filter(PPTESTCD == "cav")
+stopifnot(abs(median(cav_w2$PPORRES) / 1.6 - 1) < 0.2)
+```
+
+The simulated weekly-average concentrations, one value per patient and week, become the
+time-varying `CAV` covariate of the exposure-response model.
+
+```{r weekly-cav}
+cav_weekly <- pk_sim |>
+  filter(time < 24 * 168) |>
+  mutate(week = floor(time / 168) + 1) |>
+  group_by(regimen, id, week) |>
+  summarise(CAV = mean(Cc), .groups = "drop")
+
+cav_weekly |>
+  group_by(regimen, week) |>
+  summarise(median = median(CAV), q05 = quantile(CAV, 0.05), q95 = quantile(CAV, 0.95), .groups = "drop") |>
+  left_join(regimens |> select(regimen, label), by = "regimen") |>
+  ggplot(aes(week, median, colour = label, fill = label)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Week of treatment", y = "Weekly-average bedaquiline (mg/L)",
+    colour = NULL, fill = NULL,
+    title = "Weekly-average bedaquiline concentration (median, 90% interval)"
+  ) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+# Virtual cohort
+
+Table 3 and Figure 3 simulate **treatment-naive** patients (`PRIOR_ANTITUBERCULOSIS = 0`) with MDR,
+pre-XDR or XDR TB. The baseline MGIT time-to-positivity of treatment-naive patients had a
+median of 7.5 days (Discussion); it is drawn log-normally around that median with a
+log-scale SD of 0.5, truncated to the C208 range of 2.3-42 days (Table 1). Sputum is
+sampled in triplicate at the C209 visits (weeks 2, 4, 8, 12, 16, 20 and 24), which are
+the seven occasions of the inter-occasion variability.
+
+```{r cohort}
+visits <- c(2, 4, 8, 12, 16, 20, 24)
+arms <- tibble::tribble(
+  ~arm, ~regimen, ~tb_type, ~DIS_TB_XDR, ~DIS_TB_XDR_STRICT,
+  "MDR, standard", "standard", "MDR", 0, 0,
+  "pre-XDR, standard", "standard", "pre-XDR", 1, 0,
+  "XDR, standard", "standard", "XDR", 1, 1,
+  "pre-XDR, 500/200 mg qd", "alt_prexdr", "pre-XDR", 1, 0,
+  "XDR, 1000/500 mg qd", "alt_xdr", "XDR", 1, 1,
+  "MDR, ZeNix", "zenix", "MDR", 0, 0,
+  "pre-XDR, ZeNix", "zenix", "pre-XDR", 1, 0,
+  "XDR, ZeNix", "zenix", "XDR", 1, 1
+)
+ttp_base <- pmin(pmax(exp(rnorm(n_per_arm, log(7.5), 0.5)), 2.3), 42)
+
+# One row per week: rxode2 carries a covariate forward from its row, so the
+# row at week w holds the weekly-average concentration of week w + 1.
+pd_events <- lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  expand.grid(pk_id = seq_len(n_per_arm), time = 0:24) |>
+    mutate(week = pmin(time + 1, 24)) |>
+    left_join(
+      cav_weekly |> filter(regimen == a$regimen) |> select(pk_id = id, week, CAV),
+      by = c("pk_id", "week")
+    ) |>
+    mutate(
+      id = (i - 1) * n_per_arm + pk_id,
+      arm = a$arm,
+      DIS_TB_XDR = a$DIS_TB_XDR,
+      DIS_TB_XDR_STRICT = a$DIS_TB_XDR_STRICT,
+      PRIOR_ANTITUBERCULOSIS = 0,
+      TTP_MGIT_BASE = ttp_base[pk_id],
+      OCC = match(time, visits, nomatch = 0),
+      evid = 0L,
+      cmt = "cum_kel"
+    )
+}) |>
+  bind_rows() |>
+  arrange(id, time) |>
+  select(id, time, evid, cmt, arm, CAV, DIS_TB_XDR, DIS_TB_XDR_STRICT, PRIOR_ANTITUBERCULOSIS, TTP_MGIT_BASE, OCC)
+stopifnot(!anyNA(pd_events$CAV))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(ui, pd_events, keep = "arm", returnType = "data.frame")
+```
+
+Each visit yields three sputum samples. A sample is positive when a Bernoulli draw with
+probability `prob_culture_pos` succeeds and the MGIT signal appears within the 42-day
+incubation limit; its time-to-positivity is drawn by inverting the closed-form survival
+`exp(-H(tau))` at a uniform random number.
+
+```{r samples}
+samples <- sim |>
+  filter(time %in% visits) |>
+  tidyr::uncount(3, .id = "replicate") |>
+  mutate(
+    e = -log(runif(n())),
+    ttp = log(1 + bmax_mgit * (exp(e * kg_mgit / scale_haz) - 1) / b_inoc) /
+      (kg_mgit * bmax_mgit),
+    positive = runif(n()) < prob_culture_pos & ttp <= 42
+  )
+```
+
+## Typical bacterial load
+
+```{r typical-load}
+typ_events <- expand.grid(time = seq(0, 24, by = 0.25), tb = c("MDR", "pre-XDR", "XDR")) |>
+  mutate(
+    id = as.integer(factor(tb)),
+    CAV = 1.6,
+    DIS_TB_XDR = as.integer(tb != "MDR"),
+    DIS_TB_XDR_STRICT = as.integer(tb == "XDR"),
+    PRIOR_ANTITUBERCULOSIS = 0,
+    TTP_MGIT_BASE = 163.7 / 24,
+    OCC = 0,
+    evid = 0L,
+    cmt = "cum_kel"
+  ) |>
+  arrange(id, time)
+typ <- rxode2::rxSolve(rxode2::zeroRe(ui), typ_events, keep = "tb", returnType = "data.frame")
+
+ggplot(typ, aes(time, mbl, colour = tb)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Weeks after start of bedaquiline", y = "Bacterial load (bacteria/inoculum)",
+    colour = "TB type",
+    title = "Typical bacterial load at a constant 1.6 mg/L weekly-average bedaquiline"
+  )
+
+# Half-lives at 1.6 mg/L: 0.90 * (1 - 1.6/(1.57 + 1.6)) * (1 + effect)
+hl_typ <- typ |> group_by(tb) |> summarise(hl = first(hl))
+hl_expected <- 0.90 * (1 - 1.6 / (1.57 + 1.6)) * c(1, 1.216, 1.856)
+stopifnot(all(abs(hl_typ$hl - hl_expected) < 1e-8))
+hl_typ |>
+  dplyr::rename("TB type" = tb, "Half-life (weeks)" = hl) |>
+  knitr::kable(digits = 3, caption = "Typical half-life (weeks) by TB type at CAV = 1.6 mg/L.")
+```
+
+## Probability of a positive sample
+
+Figure 2A of the paper shows the proportion of positive samples over time by resistance
+type for the (mostly pretreated) C209 patients. The same quantity for the simulated
+treatment-naive patients on the standard regimen:
+
+```{r figure-2a}
+samples |>
+  filter(grepl("standard", arm)) |>
+  group_by(arm, time) |>
+  summarise(prop_positive = mean(positive), .groups = "drop") |>
+  ggplot(aes(time, prop_positive, colour = arm)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Weeks after start of bedaquiline", y = "Proportion of positive samples",
+    colour = NULL,
+    title = "Simulated proportion of positive MGIT samples (cf. Figure 2A)"
+  )
+```
+
+## Time to positivity
+
+```{r figure-2b}
+samples |>
+  filter(grepl("standard", arm), positive) |>
+  ggplot(aes(factor(time), ttp, fill = arm)) +
+  geom_boxplot(outlier.size = 0.5) +
+  labs(
+    x = "Week of treatment", y = "Time to positivity (days)", fill = NULL,
+    title = "Simulated time to positivity of positive samples (cf. Figure 2B)"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Time to sputum culture conversion
+
+Sputum culture conversion (SCC) is the first of two visits with no positive cultures
+obtained at least 25 days apart, with no positive visit in between. Patients without SCC
+by week 24 are censored there.
+
+```{r scc}
+visit_status <- samples |>
+  group_by(arm, id, time) |>
+  summarise(any_positive = any(positive), .groups = "drop") |>
+  arrange(arm, id, time)
+
+first_scc <- function(time, any_positive) {
+  for (j in seq_along(time)) {
+    if (any_positive[j]) next
+    w <- which(time >= time[j] + 25 / 7)[1]
+    if (is.na(w)) break
+    if (!any(any_positive[j:w])) {
+      return(c(tscc = time[j], event = 1))
+    }
+  }
+  c(tscc = 24, event = 0)
+}
+
+scc <- visit_status |>
+  group_by(arm, id) |>
+  summarise(
+    tscc = first_scc(time, any_positive)[["tscc"]],
+    event = first_scc(time, any_positive)[["event"]],
+    .groups = "drop"
+  )
+
+km <- survival::survfit(survival::Surv(tscc, event) ~ arm, data = scc)
+km_df <- data.frame(
+  time = km$time, surv = km$surv,
+  arm = rep(sub("arm=", "", names(km$strata)), km$strata)
+) |>
+  group_by(arm) |>
+  group_modify(function(d, k) bind_rows(data.frame(time = 0, surv = 1), d)) |>
+  ungroup()
+```
+
+## Comparison with Table 3
+
+```{r table-3}
+km_at <- summary(km, times = c(8, 20), extend = TRUE)
+sim_tab <- data.frame(
+  arm = sub("arm=", "", as.character(km_at$strata)),
+  time = km_at$time,
+  pct_no_scc = 100 * km_at$surv
+) |>
+  pivot_wider(names_from = time, values_from = pct_no_scc, names_prefix = "sim_wk") |>
+  left_join(
+    data.frame(
+      arm = sub("arm=", "", names(km$strata)),
+      sim_median = unname(summary(km)$table[, "median"])
+    ),
+    by = "arm"
+  )
+
+paper_tab <- tibble::tribble(
+  ~arm, ~paper_median, ~paper_wk8, ~paper_wk20,
+  "MDR, standard", 7, 42, 14,
+  "pre-XDR, standard", 9, 50, 18,
+  "XDR, standard", 14, 73, 31,
+  "pre-XDR, 500/200 mg qd", 7, 42, 13,
+  "XDR, 1000/500 mg qd", 7, 40, 12
+)
+
+cmp <- paper_tab |>
+  left_join(sim_tab, by = "arm") |>
+  select(arm, paper_median, sim_median, paper_wk8, sim_wk8, paper_wk20, sim_wk20)
+cmp |>
+  dplyr::rename(
+    "Arm (treatment-naive)" = arm,
+    "Median TSCC, paper (weeks)" = paper_median,
+    "Median TSCC, simulated (weeks)" = sim_median,
+    "% without SCC wk 8, paper" = paper_wk8,
+    "% without SCC wk 8, simulated" = sim_wk8,
+    "% without SCC wk 20, paper" = paper_wk20,
+    "% without SCC wk 20, simulated" = sim_wk20
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Table 3 of Tanneau 2020.")
+
+diffs <- c(cmp$sim_wk8 - cmp$paper_wk8, cmp$sim_wk20 - cmp$paper_wk20)
+stopifnot(
+  # Structural: a mis-transcribed half-life, EC50 or tube parameter moves
+  # every arm by tens of percentage points.
+  median(abs(diffs)) < 10,
+  # The XDR penalty under standard dosing is the paper's main finding.
+  cmp$sim_wk8[cmp$arm == "XDR, standard"] - cmp$sim_wk8[cmp$arm == "MDR, standard"] > 15
+)
+```
+
+The simulated medians move in steps because conversion can only be dated to a C209
+visit (weeks 2, 4, 8, ...); the paper's 7, 9 and 14 weeks fall between those visits.
+
+## Figure 3: ZeNix against the standard regimen
+
+```{r figure-3}
+km_df |>
+  filter(grepl("standard|ZeNix", arm)) |>
+  mutate(
+    tb_type = sub(",.*", "", arm),
+    regimen = ifelse(grepl("ZeNix", arm), "ZeNix", "Standard")
+  ) |>
+  ggplot(aes(time, 100 * surv, colour = tb_type, linetype = regimen)) +
+  geom_step() +
+  labs(
+    x = "Weeks after start of bedaquiline", y = "% without sputum culture conversion",
+    colour = "TB type", linetype = "Regimen",
+    title = "Replicates Figure 3: ZeNix vs standard bedaquiline dosing"
+  )
+```
+
+As in the paper, the once-daily ZeNix schedule (200 mg for 8 weeks, then 100 mg) gives
+a conversion profile close to that of the approved regimen within each resistance type.
+
+# Assumptions and deviations
+
+- **Tube time-to-event written in closed form.** The authors integrate the logistic
+  MGIT growth and the cumulative hazard as ODEs on a tube time axis (NONMEM resets the
+  compartments for every sample). The model here runs on the patient time axis and uses
+  the exact closed-form solution of the same equations; the check above shows the two
+  agree. The model returns the median time-to-positivity (`ttp_med_mgit`) and the
+  quantities needed to draw individual values; the observed-TTP likelihood is not part
+  of the packaged endpoint.
+- **Declared endpoint.** The declared endpoint is `prob_culture_pos`, the probability that
+  a sample is positive, with a small placeholder residual (`addSd_prob_culture_pos`)
+  that is not from the source; the source likelihood is Bernoulli for positivity and a
+  time-to-event density for the TTP of positive samples.
+- **Bacterial load state.** The load is computed as `mbl0 * exp(-cum_kel)` from the
+  integrated decline rate, which equals the NONMEM record-to-record exponential decay
+  and stays positive at the very small loads reached late in treatment.
+- **Weekly-average concentration.** In the estimation data, the weekly AUC at each visit
+  was applied to the whole interval since the previous visit. Here each week carries its
+  own weekly-average concentration. The paper does not say which form its regimen
+  simulations used.
+- **Virtual cohort.** The paper does not give the covariate distributions behind Table 3
+  and Figure 3. Baseline TTP is drawn around the treatment-naive median of 7.5 days
+  (Discussion) with an assumed log-scale SD of 0.5; PK covariates are held at C209-like
+  values; sampling follows the C209 visit schedule. The 200 patients per arm keep the
+  vignette fast, so the percentages carry a Monte Carlo standard error of about 3
+  percentage points.
+- **Pre-XDR effect.** The NONMEM code estimates a joint pre-XDR + XDR effect (with the
+  C208 prior) and the pre-XDR effect, and derives the XDR effect from them; the model
+  uses the pre-XDR and XDR effects reported in Table 2 directly, which is the same model.
+- **Half-life units.** Table 2 and the NONMEM code give the half-life in weeks
+  (`TASTW = TAST2/24/7`); the Discussion's "0.90 days" is a typo for weeks.
+- **Figure 3 caption.** The caption describes the ZeNix arm as "100 mg qd 8 weeks,
+  followed by 200 mg qd 16 weeks"; Methods and Discussion give 200 mg for 8 weeks then
+  100 mg, which is used here.
+- **Missing covariates.** The source assigned patients with missing or drug-sensitive
+  resistance type to MDR and imputed a missing baseline TTP to the 163.7 h reference;
+  users should do the same.

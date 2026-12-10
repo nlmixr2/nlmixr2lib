@@ -1,0 +1,421 @@
+---
+title: "QTcF in children treated for rifampicin-resistant TB (Ali 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{QTcF in children treated for rifampicin-resistant TB (Ali 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20230626)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Ali_2023_TB_dQTcF")()$reference`
+* Article: <https://doi.org/10.1128/aac.01448-22>
+
+Children with rifampicin-resistant tuberculosis (RR-TB) are treated with
+regimens that can contain several QT-prolonging drugs: clofazimine (CFZ),
+levofloxacin (LFX), moxifloxacin (MFX), bedaquiline (BDQ) and delamanid (DLM).
+Ali et al. (2023) pooled triplicate 12-lead ECGs, taken before and after an
+observed dose, from two prospective observational studies in Cape Town
+(MDRPK1 and MDRPK2) and fitted two linear mixed-effects models in NONMEM. The
+paper did not measure drug concentrations, so drug use enters as regimen
+indicators.
+
+* `Ali_2023_TB_dQTcF`: the change in the Fridericia-corrected QT interval from
+  the pre-dose value of the same visit (DeltaQTcF, Table 3),
+  $$
+  \Delta\mathrm{QTcF} = \theta_\mathrm{TYP} + \theta_\mathrm{CFZ+MFX}\,I_\mathrm{CFZ+MFX}
+    + \theta_\mathrm{age}(\mathrm{age} - 2.83)
+    + \theta_\mathrm{QTcF_0}\,\frac{\mathrm{QTcF_0} - 363}{10}
+    + \eta_\mathrm{BSV} + \eta_\mathrm{BOV} + \varepsilon
+  $$
+  with between-subject and between-occasion (visit) variability, all additive
+  in ms. Time after dose was tested and not retained, so the model predicts
+  one level for every post-dose ECG of a visit.
+* `Ali_2023_TB_QTcFmax`: the maximum absolute QTcF after the dose in a visit
+  (Table 4),
+  $$
+  \mathrm{QTcF_{max}} = \theta_\mathrm{TYP} + \theta_\mathrm{CFZ+MFX}\,I_\mathrm{CFZ+MFX}
+    + \theta_\mathrm{age}(\mathrm{age} - 2.83) + \eta_\mathrm{BSV} + \varepsilon .
+  $$
+* `Ali_2023_TB_maxdQTcF`: the preliminary multivariate linear regression of
+  the maximum DeltaQTcF of each child over all visits (supplemental Table S2),
+  with the same covariate form as the DeltaQTcF model and no random effects.
+  The paper does not report its residual SD, so it is a typical-value model.
+
+In both files the observation variable is `QTcF`; the indicator
+`I_CFZ+MFX` is the product `CONMED_CLOFAZIMINE * CONMED_MOXIFLOXACIN`, the age
+is `AGE` (years), the pre-dose QTcF is `QTC_BL` (ms) and the visit is `OCC`.
+
+# Population
+
+88 children with probable or confirmed RR-TB were included (Table 1): median
+(2.5th-97.5th percentile) age 3.9 (0.5-15.7) years, 55 (62.5%) under 5 years,
+weight 13.8 (6.6-51.6) kg, 47 (53.4%) girls and 8 (9.1%) living with HIV.
+At the ECG, 71.6% were receiving LFX, 70.5% CFZ and 67.0% MFX; 36.4%
+received CFZ and MFX together. Children had been on treatment for 2 to 16
+weeks at enrolment, and no ECG was taken before treatment started, so the
+pre-dose QTcF of each visit is the reference for DeltaQTcF. ECGs were taken
+pre-dose and 2 h post-dose (MDRPK1) or pre-dose and 1, 4 and 10 h post-dose
+(MDRPK2); 442 post-dose ECGs from 159 patient-visits were analysed. 63
+children had an ECG at visit 1, 50 at visit 2 and one at visit 3.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| DeltaQTcF structure | linear; additive BSV, BOV and residual error | Methods, equation 1; Table 3 footnote equations |
+| `e0` (DeltaQTcF) | 3.7 ms | Table 3 'thetaTYP' |
+| `e_clofazimine_moxifloxacin_e0` (DeltaQTcF) | 13.0 ms | Table 3 'thetaCFZ+MFX'; Results '13.0-ms (3.5-fold) increase' |
+| `e_age_e0` (DeltaQTcF) | 1.3 ms/year | Table 3 'thetaage' |
+| `e_qtc_bl_e0` | -3.4 ms per 10 ms | Table 3 'thetaQTcF0' |
+| Centring values | age 2.83 years; QTcF0 363 ms, scaled by 10 | Table 3 footnote equations |
+| `etae0` (DeltaQTcF) | SD 7.2 ms, variance 51.84 | Table 3 'etaBSV' |
+| `etaiov_e0_1` to `_3` | SD 9.2 ms, variance 84.64, shared | Table 3 'etaBOV'; Table S3A footnote (occasion = visit) |
+| `addSd` (DeltaQTcF) | 11.1 ms | Table 3 'epsilon' |
+| QTcFmax structure | linear; additive BSV and residual error | Table 4 footnote equations |
+| `e0` (QTcFmax) | 380 ms | Table 4 'thetaTYP' |
+| `e_clofazimine_moxifloxacin_e0` (QTcFmax) | 13.0 ms | Table 4 'thetaCFZ+MFX'; Results |
+| `e_age_e0` (QTcFmax) | 3.8 ms/year | Table 4 'thetaage' |
+| `etae0` (QTcFmax) | SD 18.5 ms, variance 342.25 | Table 4 'etaBSV' |
+| `addSd` (QTcFmax) | 14.2 ms | Table 4 'epsilon' |
+| `Ali_2023_TB_maxdQTcF` coefficients | intercept 14.5 ms; CFZ+MFX 13.4 ms; age 1.1 ms/year; QTcF0 -2.1 ms per 10 ms | Table S2 multivariate column and equation |
+| `addSd` (maximum DeltaQTcF regression) | not reported, `fixed(0)` | Table S2 |
+| Observed maximum QTcF and DeltaQTcF by regimen | medians | Table 2 |
+| Mean DeltaQTcF with and without CFZ+MFX | 11.63 and 1.76 ms | Table S3A |
+
+# Models
+
+```{r models}
+mod_d <- readModelDb("Ali_2023_TB_dQTcF")
+mod_max <- readModelDb("Ali_2023_TB_QTcFmax")
+mod_lm <- readModelDb("Ali_2023_TB_maxdQTcF")
+mod_d_typ <- rxode2::zeroRe(mod_d)
+mod_max_typ <- rxode2::zeroRe(mod_max)
+
+# The variances are the squares of the SDs printed in Tables 3 and 4.
+ini_d <- rxode2::rxode(mod_d)$iniDf
+ini_max <- rxode2::rxode(mod_max)$iniDf
+eta_var <- function(ini, nm) ini$est[!is.na(ini$neta1) & ini$name == nm]
+stopifnot(
+  isTRUE(all.equal(eta_var(ini_d, "etae0"), 7.2^2)),
+  isTRUE(all.equal(
+    sapply(paste0("etaiov_e0_", 1:3), eta_var, ini = ini_d),
+    rep(9.2^2, 3),
+    check.attributes = FALSE
+  )),
+  isTRUE(all.equal(eta_var(ini_max, "etae0"), 18.5^2))
+)
+
+# PD-only event rows: no doses and no ODE states, so every row is an
+# observation and the covariates are columns.
+pd_rows <- function(id, time, AGE, QTC_BL = 363, cfz = 0, mfx = 0, OCC = 1L) {
+  data.frame(
+    id = id, time = time, evid = 0L, amt = 0,
+    AGE = AGE, QTC_BL = QTC_BL,
+    CONMED_CLOFAZIMINE = cfz, CONMED_MOXIFLOXACIN = mfx, OCC = OCC
+  )
+}
+```
+
+# Structural checks
+
+The typical-value predictions must reproduce the statements of the Results
+section: a typical DeltaQTcF of 3.7 ms, an increase of 13.0 ms (3.5-fold) with
+CFZ+MFX, a decrease of 3.4 ms per 10 ms higher pre-dose QTcF and an increase
+of 1.3 ms per year of age; for QTcFmax a typical 380 ms, 13.0 ms higher
+with CFZ+MFX and 3.8 ms higher per year; and for the Table S2 regression an
+intercept of 14.5 ms, 13.4 ms higher with CFZ+MFX ("The maximum DeltaQTcF was
+13.4 ms greater in CFZ+MFX recipients"), 2.1 ms lower per 10 ms of pre-dose
+QTcF and 1.1 ms higher per year. Each row below changes one covariate
+from the reference child (2.83 years, pre-dose QTcF 363 ms, no CFZ+MFX).
+
+```{r structural}
+scen <- data.frame(
+  scenario = c(
+    "Reference child", "CFZ + MFX", "CFZ alone", "MFX alone",
+    "Pre-dose QTcF +10 ms", "Age +1 year"
+  ),
+  AGE = c(2.83, 2.83, 2.83, 2.83, 2.83, 3.83),
+  QTC_BL = c(363, 363, 363, 363, 373, 363),
+  cfz = c(0, 1, 1, 0, 0, 0),
+  mfx = c(0, 1, 0, 1, 0, 0)
+)
+ev_scen <- pd_rows(
+  id = seq_len(nrow(scen)), time = 1, AGE = scen$AGE, QTC_BL = scen$QTC_BL,
+  cfz = scen$cfz, mfx = scen$mfx
+)
+typ_d <- as.data.frame(rxode2::rxSolve(mod_d_typ, events = ev_scen, omega = NA))
+typ_max <- as.data.frame(rxode2::rxSolve(mod_max_typ, events = ev_scen, omega = NA))
+scen$dQTcF <- typ_d$QTcF
+scen$QTcFmax <- typ_max$QTcF
+scen$maxdQTcF <- as.data.frame(
+  rxode2::rxSolve(rxode2::zeroRe(mod_lm), events = ev_scen)
+)$QTcF
+
+stopifnot(
+  isTRUE(all.equal(scen$dQTcF, c(3.7, 16.7, 3.7, 3.7, 0.3, 5.0))),
+  isTRUE(all.equal(scen$QTcFmax, c(380, 393, 380, 380, 380, 383.8))),
+  isTRUE(all.equal(scen$maxdQTcF, c(14.5, 27.9, 14.5, 14.5, 12.4, 15.6))),
+  # '3.5-fold increase': the CFZ+MFX increment relative to the typical value
+  abs((scen$dQTcF[2] - scen$dQTcF[1]) / scen$dQTcF[1] - 3.5) < 0.05
+)
+
+scen |>
+  dplyr::select(scenario, dQTcF, QTcFmax, maxdQTcF) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Typical DeltaQTcF (ms)" = dQTcF,
+    "Typical QTcFmax (ms)" = QTcFmax,
+    "Max DeltaQTcF regression (ms)" = maxdQTcF
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value predictions (Tables 3, 4 and S2).")
+```
+
+The visit selects one between-occasion eta. In a stochastic solve the
+individual DeltaQTcF minus its typical value must equal
+`etae0 + etaiov_e0_<visit>` on every row; this is an identity of the encoding,
+so the tolerance is numerical.
+
+```{r structural-iov}
+ev_iov <- dplyr::bind_rows(lapply(1:20, function(i) {
+  pd_rows(
+    id = i, time = c(1, 4, 10, 1001, 1004, 1010, 2001), AGE = 5, QTC_BL = 370,
+    cfz = 1, mfx = i %% 2, OCC = c(1L, 1L, 1L, 2L, 2L, 2L, 3L)
+  )
+}))
+solve_iov <- rxode2::rxSolve(
+  mod_d,
+  events = ev_iov, sigma = NA,
+  keep = c("OCC", "CONMED_MOXIFLOXACIN")
+)
+sim_iov <- as.data.frame(solve_iov)
+pars <- as.data.frame(solve_iov$params)
+row_of_id <- match(as.character(sim_iov$id), as.character(pars$id))
+typ_iov <- 3.7 + 13.0 * sim_iov$CONMED_MOXIFLOXACIN + 1.3 * (5 - 2.83) - 3.4 * (370 - 363) / 10
+iov_term <- (sim_iov$OCC == 1) * pars$etaiov_e0_1[row_of_id] +
+  (sim_iov$OCC == 2) * pars$etaiov_e0_2[row_of_id] +
+  (sim_iov$OCC == 3) * pars$etaiov_e0_3[row_of_id]
+stopifnot(isTRUE(all.equal(
+  sim_iov$QTcF - typ_iov,
+  pars$etae0[row_of_id] + iov_term,
+  tolerance = 1e-10
+)))
+```
+
+# Virtual cohort
+
+The paper reports the cohort's age and weight but not their joint
+distribution by regimen, and does not summarise the pre-dose QTcF. The cohort
+below therefore takes the same age distribution in every regimen: log-normal
+with the Table 1 median of 3.9 years and a spread that puts the 97.5th
+percentile at 15.7 years, redrawn (not clamped) into the 0.5-17.9 year range of
+the studies. The pre-dose QTcF is drawn as `363 + 3.8 * (AGE - 2.83)` plus
+normal noise with SD 15 ms; the age slope is the QTcFmax age effect of Table 4.
+Each virtual child has two visits (`OCC` 1 and 2) on the same regimen, with
+post-dose ECGs at 1, 4 and 10 h as in MDRPK2. 150 children per regimen.
+
+```{r cohort}
+draw_age <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rlnorm(2 * n, log(3.9), log(15.7 / 3.9) / 1.96)
+    out <- c(out, x[x >= 0.5 & x < 18])
+  }
+  out[seq_len(n)]
+}
+
+regimens <- data.frame(
+  regimen = c("LFX alone", "CFZ alone", "MFX alone", "CFZ+MFX", "CFZ+LFX"),
+  cfz = c(0, 1, 0, 1, 1),
+  mfx = c(0, 0, 1, 1, 0)
+)
+n_per_arm <- 150L
+
+cohort <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(r) {
+  data.frame(
+    id = (r - 1L) * n_per_arm + seq_len(n_per_arm),
+    regimen = regimens$regimen[r],
+    cfz = regimens$cfz[r],
+    mfx = regimens$mfx[r],
+    AGE = draw_age(n_per_arm)
+  )
+}))
+
+# Visit-specific pre-dose QTcF: one draw per child and visit.
+visits <- merge(cohort, data.frame(OCC = 1:2))
+visits$QTC_BL <- 363 + 3.8 * (visits$AGE - 2.83) + stats::rnorm(nrow(visits), 0, 15)
+
+ev_d <- dplyr::bind_rows(lapply(seq_len(nrow(visits)), function(k) {
+  v <- visits[k, ]
+  pd_rows(
+    id = v$id, time = (v$OCC - 1) * 1000 + c(1, 4, 10), AGE = v$AGE,
+    QTC_BL = v$QTC_BL, cfz = v$cfz, mfx = v$mfx, OCC = v$OCC
+  )
+})) |>
+  dplyr::arrange(id, time)
+
+ev_max <- visits |>
+  dplyr::transmute(
+    id, time = (OCC - 1) * 1000 + 1, evid = 0L, amt = 0, AGE, QTC_BL,
+    CONMED_CLOFAZIMINE = cfz, CONMED_MOXIFLOXACIN = mfx, OCC
+  ) |>
+  dplyr::arrange(id, time)
+
+sim_d <- as.data.frame(rxode2::rxSolve(mod_d, events = ev_d, keep = "OCC"))
+sim_max <- as.data.frame(rxode2::rxSolve(mod_max, events = ev_max, keep = "OCC"))
+sim_d$regimen <- cohort$regimen[match(sim_d$id, cohort$id)]
+sim_max$regimen <- cohort$regimen[match(sim_max$id, cohort$id)]
+stopifnot(all(is.finite(sim_d$QTcF)), all(is.finite(sim_max$QTcF)))
+```
+
+# Maximum change in QTcF by regimen (Figure 1, Table 2)
+
+Figure 1 and Table 2 summarise, per patient-visit, the largest post-dose
+DeltaQTcF. The simulated equivalent is the maximum of the three simulated
+post-dose ECGs of a visit.
+
+```{r fig1, fig.width = 7, fig.height = 4, fig.cap = "Replicates Figure 1 of Ali 2023: maximum change in QTcF after drug administration per patient-visit, by regimen (simulated). Dashed red line: 30 ms."}
+max_d <- sim_d |>
+  dplyr::group_by(id, OCC, regimen) |>
+  dplyr::summarise(max_dQTcF = max(QTcF), .groups = "drop") |>
+  dplyr::mutate(regimen = factor(regimen, levels = regimens$regimen))
+
+ggplot(max_d, aes(regimen, max_dQTcF)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.2, alpha = 0.15, size = 0.7) +
+  geom_hline(yintercept = 30, linetype = "dashed", colour = "red") +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  labs(x = NULL, y = "Maximum change in QTcF (ms)") +
+  theme_bw()
+```
+
+```{r table2}
+table2 <- data.frame(
+  regimen = regimens$regimen,
+  obs_max_dQTcF = c(7.7, 12.0, 15.8, 20.0, 5.0),
+  obs_max_QTcF = c(397, 393, 408, 420, 407)
+)
+cmp <- max_d |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(sim_max_dQTcF = median(max_dQTcF), .groups = "drop") |>
+  dplyr::left_join(
+    sim_max |>
+      dplyr::group_by(regimen) |>
+      dplyr::summarise(sim_max_QTcF = median(QTcF), .groups = "drop"),
+    by = "regimen"
+  ) |>
+  dplyr::mutate(regimen = as.character(regimen)) |>
+  dplyr::left_join(table2, by = "regimen")
+
+cmp |>
+  dplyr::select(regimen, obs_max_dQTcF, sim_max_dQTcF, obs_max_QTcF, sim_max_QTcF) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Max DeltaQTcF, Table 2 median (ms)" = obs_max_dQTcF,
+    "Max DeltaQTcF, simulated median (ms)" = sim_max_dQTcF,
+    "QTcFmax, Table 2 median (ms)" = obs_max_QTcF,
+    "QTcFmax, simulated median (ms)" = sim_max_QTcF
+  ) |>
+  knitr::kable(digits = 1, caption = "Medians per patient-visit: Table 2 versus the virtual cohort.")
+
+# CFZ+MFX is the only regimen effect retained in either model, so it must
+# have the highest simulated median in both endpoints, by about the 13 ms
+# coefficient (the cohort is identical in age across regimens).
+stopifnot(
+  cmp$sim_max_dQTcF[cmp$regimen == "CFZ+MFX"] == max(cmp$sim_max_dQTcF),
+  cmp$sim_max_QTcF[cmp$regimen == "CFZ+MFX"] == max(cmp$sim_max_QTcF),
+  abs(median(cmp$sim_max_QTcF[cmp$regimen == "CFZ+MFX"] -
+    cmp$sim_max_QTcF[cmp$regimen != "CFZ+MFX"]) - 13) < 8
+)
+
+gap_d <- round(range(cmp$obs_max_dQTcF - cmp$sim_max_dQTcF), 1)
+gap_max <- round(range(cmp$obs_max_QTcF - cmp$sim_max_QTcF), 1)
+```
+
+The simulated maxima are compared with Table 2 for orientation only, and they
+do not match it closely. CFZ+MFX has the largest median maximum DeltaQTcF and
+the largest median QTcFmax, as in Table 2 and Figure 1. Table 2 minus
+simulated median ranges from `r gap_d[1]` to `r gap_d[2]` ms for the maximum
+DeltaQTcF, with the largest shortfalls for MFX alone and CFZ alone, and from `r gap_max[1]` to `r gap_max[2]` ms for
+QTcFmax. Three differences between the virtual cohort and the study may
+explain part of this, and none can be removed with what the paper reports. (1) Every regimen here has the same age distribution,
+whereas local guidelines gave MFX from 8 years of age and LFX below it
+(some younger children were switched to MFX by the MDRPK2 design), so the
+MFX-containing regimens in the study were probably older; both models carry a
+positive age effect (1.3 and 3.8 ms per year). (2) Table 2's maximum QTcF is
+taken over the individual replicates of each triplicate, which is at least
+as high as the maximum of triplicate means that the models describe. (3) The pre-dose
+QTcF distribution, which sets the level of DeltaQTcF, is not reported and is
+assumed here. The models themselves were not adjusted.
+
+# Mean change with and without CFZ+MFX (Table S3A)
+
+Table S3A gives the mean DeltaQTcF over all post-dose ECGs: 11.63 ms with
+CFZ+MFX and 1.76 ms without. The simulated cohort has equal age
+distributions in every arm and an assumed pre-dose QTcF distribution. Table
+S3A reports raw means, whereas the 13.0 ms model coefficient is adjusted for
+age and pre-dose QTcF.
+
+```{r tables3a}
+sim_d |>
+  dplyr::mutate(cfz_mfx = ifelse(regimen == "CFZ+MFX", "CFZ+MFX", "Other regimens")) |>
+  dplyr::group_by(cfz_mfx) |>
+  dplyr::summarise(mean_dQTcF = mean(QTcF), .groups = "drop") |>
+  dplyr::mutate(table_s3a = ifelse(cfz_mfx == "CFZ+MFX", 11.63, 1.76)) |>
+  dplyr::rename(
+    "Group" = cfz_mfx,
+    "Simulated mean DeltaQTcF (ms)" = mean_dQTcF,
+    "Table S3A mean (ms)" = table_s3a
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# PKNCA
+
+The models are PD-only: there are no doses, no drug concentrations and no
+time course, so non-compartmental analysis does not apply and PKNCA is not
+used. The checks above test the encoded equations directly against the
+paper's statements.
+
+# Assumptions and deviations
+
+* **CFZ+MFX effect is additive.** The footnote equations of Tables 3 and 4
+  print the non-levofloxacin branch as `thetaTYP * (1 + thetaCFZ+MFX)` with no
+  indicator. Read literally with the tabulated 13.0 ms this gives a DeltaQTcF of
+  51.8 ms for every child not on levofloxacin, and a QTcFmax above 5000 ms.
+  The Results text ("a 13.0-ms (3.5-fold) increase in DeltaQTcF"; "CFZ+MFX was
+  significantly associated with a 13.0-ms increase in QTcFmax") and the
+  equation of supplemental Table S2 (`thetaCFZ+MFX x CFZ+MFX`) show an
+  additive 13.0 ms term switched on by the CFZ+MFX indicator, which is how the
+  models are encoded. If the NONMEM parameter was a fractional increase
+  (3.5 for DeltaQTcF), the typical predictions are the same.
+* **One intercept.** The Methods say two intercepts (levofloxacin-based and
+  other regimens) were estimated a priori. Table 3 and Table 4 report a single
+  `thetaTYP`, and the Results state the difference was not significant for
+  DeltaQTcF; both files use one intercept for every regimen.
+* **Occasion.** The occasion is the ECG visit (Table S3A footnote). Three
+  occasion slots with one shared variance are encoded, since one child had a
+  third visit.
+* **Pre-dose QTcF.** `QTC_BL` here is the pre-dose QTcF of each visit, not a
+  pre-treatment baseline, and enters per 10 ms around 363 ms as printed.
+* **Age centring.** The equations centre age on 2.83 years, not the Table 1
+  median of 3.9 years; the paper does not say which median 2.83 years is.
+* **Virtual cohort.** Age by regimen and the pre-dose QTcF distribution are
+  not reported; the cohort assumptions are stated in the Virtual cohort
+  section. The Table 2 comparison is descriptive only.
+* **Table S2 regression.** The maximum DeltaQTcF regression is packaged as
+  a typical-value model with `addSd` fixed to 0 because its residual SD is not
+  reported. Table S2 labels the intercept row with the error symbol; the
+  equation below the table makes it the intercept. Which visit's pre-dose
+  QTcF enters for a child with several visits is not stated.

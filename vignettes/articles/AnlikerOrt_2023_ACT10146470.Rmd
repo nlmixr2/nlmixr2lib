@@ -1,0 +1,552 @@
+---
+title: "ACT-1014-6470 concentration-QT (Anliker-Ort 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ACT-1014-6470 concentration-QT (Anliker-Ort 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("AnlikerOrt_2023_ACT10146470"))$reference`
+* Description: `r rxode2::rxode(readModelDb("AnlikerOrt_2023_ACT10146470"))$description`
+* Article: <https://doi.org/10.1002/prp2.1112> (open access, PMC10357345); parameter
+  estimates are in Supplementary Table S4 (Data S1).
+
+ACT-1014-6470 is an oral complement factor 5a receptor 1 (C5a1 receptor)
+antagonist. Holter ECGs recorded in the first-in-human single-ascending-dose
+(SAD) and multiple-ascending-dose (MAD) studies showed a QTcF prolongation that
+lagged far behind plasma concentration: after a single dose, plasma `tmax` was
+about 3 h but the largest change in QTcF came about 10 h after dosing, and
+after 4.5 days of twice-daily dosing the placebo-corrected change was already
+raised before the last dose. Anliker-Ort et al. fitted a sequential
+population PK / concentration-QT model in Monolix 2021R1:
+
+* **PK.** Three compartments; parallel linear (`CL`) and Michaelis-Menten
+  (`Vm`, `Km`) elimination; simultaneous zero-order (fraction `F` of the dose
+  over `Tk0`, lag `Tlag0`, directly into the central compartment) and
+  first-order (fraction `1 - F`, rate `ka`, lag `Tlag1`) absorption. Lean body
+  mass (LBM, Hume formula) scales `CL` and `Vc`; body fat (body weight minus
+  LBM) scales `Q1` and `Vp1`.
+* **QT.** The change from baseline in QTcF is a 24-h cosine (amplitude `A`,
+  phase shift `phi`) plus a sigmoidal Emax function of an effect-compartment
+  concentration whose equilibration rate constant `ke0` is fixed at
+  0.0001 1/h. With such a small `ke0` the effect-site concentration is close
+  to `ke0` times the cumulative plasma AUC, which is why the predicted effect
+  keeps rising through the dosing period.
+
+**Read this before using the PK layer.** The Table S4 parameters reproduce
+the paper's steady-state exposures (Table S2 AUC over the dosing interval,
+the troughs in Supplementary Figure S11) and the published model-predicted
+median placebo-corrected changes in QTcF, with no systematic bias (see
+"Published QT predictions" below). They do **not** reproduce the
+concentration peaks: the typical-value peak is about 1.9-fold the medians of
+the authors' own simulations (Figure S11), and the simulated single-dose
+Cmax is about 1.4- to 2.2-fold the observed geometric means (Table S2). The
+discrepancy is in the paper's printed values
+(see "Assumptions and deviations"); the model is shipped as printed, and the
+peak ratio is asserted below so that a later change to the PK layer cannot
+pass silently.
+
+## Dosing the model
+
+Each oral dose is two event records at the same time with the same amount:
+one to `depot` (the first-order arm) and one to `central` with `rate = -2`
+(the zero-order arm, whose duration `d1` is a model parameter). The model
+applies the fractions `1 - F` and `F` and both lag times itself.
+
+The model has two outputs (`Cc` and `QTcF`), so observation records are
+placed on the `central` state with `dvid = 1`; `rxSolve()` returns both
+outputs, and every intermediate (`circ`, `drug_effect`), at those records.
+
+```{r helpers}
+mod <- readModelDb("AnlikerOrt_2023_ACT10146470")
+
+# Hume (1966) lean body mass, as printed in the Methods.
+hume_lbm <- function(wt, ht, sexf) {
+  ifelse(
+    sexf == 1,
+    0.29569 * wt + 0.41813 * ht - 43.2933,
+    0.32810 * wt + 0.33929 * ht - 29.5336
+  )
+}
+
+# Virtual healthy volunteers: height by sex, BMI 24.5 (SD 2.8) kg/m^2 redrawn
+# into 18.5-30 kg/m^2, weight = BMI * height^2.
+make_cohort <- function(n, female_frac, id_offset = 0) {
+  sexf <- rbinom(n, 1, female_frac)
+  ht <- ifelse(sexf == 1, rnorm(n, 167, 6), rnorm(n, 180, 7))
+  bmi <- rnorm(n, 24.5, 2.8)
+  while (any(out <- bmi < 18.5 | bmi > 30)) {
+    bmi[out] <- rnorm(sum(out), 24.5, 2.8)
+  }
+  wt <- bmi * (ht / 100)^2
+  lbm <- hume_lbm(wt, ht, sexf)
+  data.frame(id = id_offset + seq_len(n), SEXF = sexf, WT = wt, HT = ht, LBM = lbm, FM = wt - lbm)
+}
+
+# Dose records (two per administration) plus observation records on central.
+make_events <- function(cohort, dose, ii, n_dose, obs_times, regimen) {
+  dose_times <- (seq_len(n_dose) - 1) * ii
+  doses <- tidyr::expand_grid(id = cohort$id, time = dose_times)
+  ev <- dplyr::bind_rows(
+    dplyr::mutate(doses, amt = dose, cmt = "depot", evid = 1L, rate = 0, dvid = NA_integer_),
+    dplyr::mutate(doses, amt = dose, cmt = "central", evid = 1L, rate = -2, dvid = NA_integer_),
+    tidyr::expand_grid(id = cohort$id, time = obs_times) |>
+      dplyr::mutate(amt = 0, cmt = "central", evid = 0L, rate = 0, dvid = 1L)
+  )
+  ev |>
+    dplyr::left_join(cohort[, c("id", "LBM", "FM")], by = "id") |>
+    dplyr::mutate(regimen = regimen) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Population
+
+The concentration-QT analysis used Holter ECG data from 54 healthy adults (39
+men, 15 women): three SAD cohorts (30, 100 and 200 mg; 6 active and 2
+placebo each, men only) and three MAD cohorts (30, 60 and 120 mg twice daily
+for 4.5 days; 8 active and 2 placebo each, men and women 1:1), all dosed
+under fed conditions. Mean (SD) age was 40.7 (11.2) years and BMI 24.5 (2.8)
+kg/m^2; 93% were White (Results, "Subject disposition"). The PK sub-model was
+fitted to all SAD (0.5 to 200 mg) and MAD PK data (Supplementary Figure S8);
+this paper does not report the total PK sample size or per-cohort
+demographics, which are in the two study reports it cites.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| PK structure: 3 compartments, parallel linear + Michaelis-Menten elimination, simultaneous zero- and first-order absorption with separate lags | -- | Results "Concentration-QT modeling"; Figure 3 |
+| Tk0 (zero-order duration) | 2.11 h | Table S4 |
+| ka | 0.0929 1/h | Table S4 |
+| Tlag0 (zero-order arm) | 0.855 h | Table S4 |
+| Tlag1 (first-order arm) | 0.505 h | Table S4 |
+| F (fraction absorbed zero-order) | 0.478 | Table S4 |
+| CL | 0.99 L/h | Table S4 |
+| Vc | 8.38 L | Table S4 |
+| Q1, Vp1 | 10.6 L/h, 1040 L | Table S4 |
+| Q2, Vp2 | 8.24 L/h, 7940 L | Table S4 |
+| Vm, Km | 0.981 mg/h, 0.0865 mg/L | Table S4 |
+| LBM exponent on CL, Vc | 1.023, 1.031 | Table S4 |
+| Body-fat exponent on Q1, Vp1 | 0.965, 0.965 | Table S4 |
+| LBM formula (Hume), body fat = BW - LBM | -- | Methods "Concentration-QT modeling" |
+| LBM and body-fat reference values | 55 kg, 20 kg (not printed; see deviations) | maintainers' choice |
+| QTcF circadian model, one 24-h oscillator | -- | Methods Equation 1; Results |
+| A (amplitude) | 5.02 ms | Table S4 |
+| phi (phase shift) | 17.5 h | Table S4 |
+| Emax (normal, no IIV) | 18.8 ms | Table S4; Results |
+| EC50 (no IIV) | 4.17 ng/mL | Table S4; Results |
+| ke0 | 0.0001 1/h (fixed) | Table S4; Results |
+| gamma | 2.33 | Table S4 |
+| IIV SDs: Tk0, ka, Tlag0, Tlag1, F | 0.318, 0.404, 0.524, 0.323, 0.636 | Table S4 |
+| IIV SDs: CL, Vc (correlation 0.999) | 0.147, 0.199 | Table S4 |
+| IIV SDs: Q1, Vp1, Q2, Vp2, Vm, Km | 0.13, 0.168, 0.491, 0.0795, 0.159, 0.121 | Table S4 |
+| IIV SDs: A, phi, ke0, gamma | 0.756, 0.0647, 1.05, 1.48 | Table S4 |
+| Residual error PK: a1, b1 | 2.36e-6 mg/L, 0.188 | Table S4 |
+| Residual error QT: a2, b2 | 5.6 ms, 0.002 | Table S4 |
+
+# Simulation of the published dosing scenarios
+
+The paper simulated 1000 subjects for single doses (10, 30, 100, 200 mg),
+once-daily dosing (10, 30, 60, 120 mg for 5 days) and twice-daily dosing (10,
+30, 60, 120 mg; the MAD schedule of 9 doses, the last on the morning of Day
+5) and reported the medians of the individual placebo-corrected change from
+baseline in QTcF (Methods "Simulations"; Results "Simulations"; Figure 4).
+Here each regimen uses 200 virtual subjects drawn with the Holter cohorts'
+sex mix (28% women). Because the circadian term does not depend on drug, an
+individual's placebo-corrected change equals that individual's
+`drug_effect`, and an individual's placebo profile equals `circ`.
+
+```{r sim-scenarios}
+rxode2::rxSetSeed(20231)
+set.seed(20231)
+n_per <- 200
+obs_t <- seq(0, 120, by = 0.5)
+scen <- tibble::tribble(
+  ~regimen, ~dose, ~ii, ~n_dose, ~t_last,
+  "10 mg single", 10, 24, 1, 0,
+  "30 mg single", 30, 24, 1, 0,
+  "100 mg single", 100, 24, 1, 0,
+  "200 mg single", 200, 24, 1, 0,
+  "10 mg o.d.", 10, 24, 5, 96,
+  "30 mg o.d.", 30, 24, 5, 96,
+  "60 mg o.d.", 60, 24, 5, 96,
+  "120 mg o.d.", 120, 24, 5, 96,
+  "10 mg b.i.d.", 10, 12, 9, 96,
+  "30 mg b.i.d.", 30, 12, 9, 96,
+  "60 mg b.i.d.", 60, 12, 9, 96,
+  "120 mg b.i.d.", 120, 12, 9, 96
+)
+ev_all <- dplyr::bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+  coh <- make_cohort(n_per, 15 / 54, id_offset = (i - 1) * n_per)
+  make_events(coh, scen$dose[i], scen$ii[i], scen$n_dose[i], obs_t, scen$regimen[i])
+}))
+sim <- rxode2::rxSolve(mod, events = ev_all, keep = "regimen", returnType = "data.frame") |>
+  dplyr::left_join(scen[, c("regimen", "t_last")], by = "regimen") |>
+  dplyr::mutate(tal = time - t_last) |>
+  dplyr::filter(tal >= 0, tal <= 24)
+# Every solved record must be finite, including individuals with an extreme
+# Emax sigmoidicity (omega 1.48).
+stopifnot(all(is.finite(sim$Cc)), all(is.finite(sim$QTcF)), all(is.finite(sim$drug_effect)))
+
+summ <- sim |>
+  dplyr::group_by(regimen, tal) |>
+  dplyr::summarise(
+    Cc_med = median(Cc), ddqtcf_med = median(drug_effect),
+    dqtcf_med = median(QTcF), dqtcf_lo = quantile(QTcF, 0.05), dqtcf_hi = quantile(QTcF, 0.95),
+    pbo_med = median(circ), pbo_lo = quantile(circ, 0.05), pbo_hi = quantile(circ, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(regimen = factor(regimen, levels = scen$regimen))
+```
+
+## Figure 4: median concentration and placebo-corrected change in QTcF
+
+```{r fig4, fig.height = 6}
+scale_f <- 100
+ggplot(summ, aes(tal)) +
+  geom_line(aes(y = Cc_med)) +
+  geom_line(aes(y = ddqtcf_med * scale_f), linetype = "dashed", colour = "steelblue") +
+  geom_hline(yintercept = 10 * scale_f, colour = "red") +
+  facet_wrap(~regimen, ncol = 4) +
+  scale_y_continuous(
+    "Median ACT-1014-6470 concentration (ng/mL)",
+    sec.axis = sec_axis(~ . / scale_f, name = "Median placebo-corrected change in QTcF (ms)")
+  ) +
+  labs(x = "Time after (last) administration (h)") +
+  theme_bw()
+```
+
+Replicates Figure 4 of Anliker-Ort 2023 (solid: concentration; dashed:
+placebo-corrected change in QTcF; red line: the 10 ms threshold). The
+concentration peaks are higher than in the paper's figure; see the note at
+the top.
+
+## Figure S11: change from baseline in QTcF with 90% prediction interval
+
+```{r figS11, fig.height = 5.5}
+pbo <- summ |>
+  dplyr::filter(regimen == "10 mg o.d.") |>
+  dplyr::transmute(regimen = "Placebo", tal, dqtcf_med = pbo_med, dqtcf_lo = pbo_lo, dqtcf_hi = pbo_hi)
+s11 <- dplyr::bind_rows(
+  pbo,
+  summ |>
+    dplyr::filter(grepl("o.d.|b.i.d.", regimen)) |>
+    dplyr::transmute(regimen = as.character(regimen), tal, dqtcf_med, dqtcf_lo, dqtcf_hi)
+) |>
+  dplyr::mutate(regimen = factor(regimen, levels = c("Placebo", scen$regimen)))
+ggplot(s11, aes(tal, dqtcf_med)) +
+  geom_ribbon(aes(ymin = dqtcf_lo, ymax = dqtcf_hi), fill = "grey75") +
+  geom_line() +
+  facet_wrap(~regimen, ncol = 3) +
+  labs(x = "Time after last administration (h)", y = "Change from baseline in QTcF (ms)") +
+  theme_bw()
+```
+
+Replicates the change-from-baseline QTcF panels of Supplementary Figure S11
+(model predictions without residual error). The placebo median peaks at
+5 ms about 17.5 h after the morning dose, and its 5th-95th percentile band at
+the peak, 1.5 to 17 ms, is what a log-normal amplitude with SD 0.756 gives
+(`5.02 * exp(c(-1.645, 1.645) * 0.756)` = 1.45 to 17.4 ms).
+
+## Published QT predictions
+
+Results, "Simulations", reports the median placebo-corrected change in QTcF
+for each regimen. The `drug_effect` medians reproduce them:
+
+```{r qt-compare}
+pick <- function(reg, t) summ$ddqtcf_med[summ$regimen == reg & summ$tal == t]
+max_t <- function(reg) max(summ$ddqtcf_med[summ$regimen == reg])
+qt_cmp <- tibble::tribble(
+  ~Scenario, ~Published,
+  "200 mg single, 24 h", 1.5,
+  "10 mg o.d., maximum on Day 5", 0.04,
+  "30 mg o.d., maximum on Day 5", 0.72,
+  "60 mg o.d., predose Day 5", 2.2,
+  "60 mg o.d., 24 h after last dose", 3.4,
+  "120 mg o.d., 24 h after last dose", 8.7,
+  "10 mg b.i.d., predose Day 5", 0.1,
+  "30 mg b.i.d., predose Day 5", 2.0,
+  "60 mg b.i.d., predose Day 5", 6.5,
+  "120 mg b.i.d., predose Day 5", 10.7,
+  "10 mg b.i.d., 24 h after last dose", 0.2,
+  "30 mg b.i.d., 24 h after last dose", 3.2,
+  "60 mg b.i.d., 24 h after last dose", 8.4,
+  "120 mg b.i.d., 24 h after last dose", 12.4
+)
+qt_cmp$Simulated <- c(
+  pick("200 mg single", 24), max_t("10 mg o.d."), max_t("30 mg o.d."),
+  pick("60 mg o.d.", 0), pick("60 mg o.d.", 24), pick("120 mg o.d.", 24),
+  pick("10 mg b.i.d.", 0), pick("30 mg b.i.d.", 0), pick("60 mg b.i.d.", 0), pick("120 mg b.i.d.", 0),
+  pick("10 mg b.i.d.", 24), pick("30 mg b.i.d.", 24), pick("60 mg b.i.d.", 24), pick("120 mg b.i.d.", 24)
+)
+qt_cmp |>
+  dplyr::mutate(Difference = Simulated - Published) |>
+  dplyr::rename(
+    "Median placebo-corrected change in QTcF" = Scenario,
+    "Published (ms)" = Published,
+    "Simulated (ms)" = Simulated,
+    "Difference (ms)" = Difference
+  ) |>
+  knitr::kable(digits = 2)
+
+big <- qt_cmp$Published >= 1
+abs_diff <- abs(qt_cmp$Simulated - qt_cmp$Published)
+stopifnot(
+  # Centre: no systematic bias in the scenarios with a non-trivial effect. A
+  # mis-transcribed Emax, EC50, ke0 or clearance shifts every row together.
+  abs(median(qt_cmp$Simulated[big] / qt_cmp$Published[big]) - 1) < 0.25,
+  median(abs_diff) < 1,
+  # Envelope: a 200-subject median of an effect whose sigmoidicity has IIV SD
+  # 1.48 moves by up to about 2 ms between random draws.
+  all(abs_diff < 4)
+)
+```
+
+The median absolute difference across the `r nrow(qt_cmp)` scenarios is
+`r round(median(abs_diff), 2)` ms and the largest is
+`r round(max(abs_diff), 2)` ms. Each simulated value is the median of 200
+virtual subjects against the paper's 1000, and because the sigmoidicity
+`gamma` carries an IIV SD of 1.48, single scenarios move by up to about 2 ms
+between random draws; the comparison is about the pattern across doses and
+regimens, which is reproduced.
+
+## Trough concentrations
+
+The Discussion reports median predicted trough concentrations of 11.8 ng/mL
+for 10 mg once daily and 17.8 ng/mL for 10 mg twice daily "at steady state".
+
+```{r troughs}
+trough <- tibble::tibble(
+  Regimen = c("10 mg o.d.", "10 mg b.i.d."),
+  Published = c(11.8, 17.8),
+  `Simulated, predose Day 5` = c(
+    summ$Cc_med[summ$regimen == "10 mg o.d." & summ$tal == 0],
+    summ$Cc_med[summ$regimen == "10 mg b.i.d." & summ$tal == 0]
+  )
+)
+trough |>
+  dplyr::rename("Published (ng/mL)" = Published, "Simulated, predose Day 5 (ng/mL)" = `Simulated, predose Day 5`) |>
+  knitr::kable(digits = 1)
+stopifnot(abs(trough$`Simulated, predose Day 5`[2] / 17.8 - 1) < 0.25)
+```
+
+The twice-daily trough matches on Day 5. The once-daily value of 11.8 ng/mL
+is not reached until about Day 13 with the printed parameters, because the
+second peripheral compartment (7940 L, Q2 8.24 L/h) keeps filling for weeks;
+the paper does not say on which day its once-daily trough was taken.
+
+# PKNCA validation against the observed NCA (Table S2)
+
+Table S2 summarises observed NCA in the Holter cohorts: Cmax, tmax and
+AUC(0-inf) after single doses of 30, 100 and 200 mg (men), and Cmax, tmax and
+AUC over the 12-h dosing interval on Day 5 of 30, 60 and 120 mg twice daily
+(men and women 1:1). The simulation uses the Table S1 PK sampling times.
+
+```{r nca-sim}
+rxode2::rxSetSeed(20232)
+set.seed(20232)
+n_nca <- 200
+sad_t <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 14, 16, 24, 36, 48, 60, 72)
+mad_t <- 96 + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12)
+nca_scen <- tibble::tribble(
+  ~treatment, ~dose, ~ii, ~n_dose, ~female,
+  "SAD 30 mg", 30, 24, 1, 0,
+  "SAD 100 mg", 100, 24, 1, 0,
+  "SAD 200 mg", 200, 24, 1, 0,
+  "MAD 30 mg b.i.d.", 30, 12, 9, 0.5,
+  "MAD 60 mg b.i.d.", 60, 12, 9, 0.5,
+  "MAD 120 mg b.i.d.", 120, 12, 9, 0.5
+)
+ev_nca <- dplyr::bind_rows(lapply(seq_len(nrow(nca_scen)), function(i) {
+  coh <- make_cohort(n_nca, nca_scen$female[i], id_offset = (i - 1) * n_nca)
+  tt <- if (nca_scen$n_dose[i] == 1) sad_t else mad_t
+  make_events(coh, nca_scen$dose[i], nca_scen$ii[i], nca_scen$n_dose[i], tt, nca_scen$treatment[i])
+}))
+sim_nca <- rxode2::rxSolve(mod, events = ev_nca, keep = "regimen", returnType = "data.frame") |>
+  dplyr::rename(treatment = regimen)
+
+conc <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment = regimen)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- dplyr::bind_rows(
+  data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, treatment = nca_scen$treatment[1:3]),
+  data.frame(start = 96, end = 108, cmax = TRUE, tmax = TRUE, auclast = TRUE, treatment = nca_scen$treatment[4:6])
+) |>
+  dplyr::mutate(dplyr::across(c(aucinf.obs, auclast), ~ dplyr::coalesce(.x, FALSE)))
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+# Table S2 reports geometric means for Cmax and AUC and the median tmax;
+# summarise the simulation the same way before comparing.
+sim_summary <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "auclast"), is.finite(PPORRES)) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = if (PPTESTCD[1] == "tmax") median(PPORRES) else exp(mean(log(PPORRES))),
+    .groups = "drop"
+  )
+reference <- data.frame(
+  treatment = nca_scen$treatment,
+  cmax = c(216, 517, 1635, 343, 805, 1485),
+  tmax = c(3.5, 3.0, 3.0, 3.0, 2.0, 3.0),
+  aucinf.obs = c(1600, 4758, 10224, NA, NA, NA),
+  auclast = c(NA, NA, NA, 1953, 4177, 8390)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_summary, reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", auclast = "ng*h/mL")
+)
+knitr::kable(cmp)
+```
+
+`r attr(cmp, "footnote")`
+
+```{r nca-gates}
+ratio <- function(trt, code) {
+  sim_summary$PPORRES[sim_summary$treatment == trt & sim_summary$PPTESTCD == code] /
+    reference[[code]][reference$treatment == trt]
+}
+auc_tau_ratio <- sapply(nca_scen$treatment[4:6], ratio, code = "auclast")
+cmax_sad_ratio <- sapply(nca_scen$treatment[1:3], ratio, code = "cmax")
+stopifnot(
+  # Steady-state exposure reproduces the observed AUCtau.
+  all(abs(auc_tau_ratio - 1) < 0.25),
+  # The printed PK parameters over-predict the single-dose peak; this gate
+  # goes red if the PK layer is changed without revisiting the deviation.
+  all(cmax_sad_ratio > 1.25 & cmax_sad_ratio < 3.5)
+)
+cmax_mad_ratio <- sapply(nca_scen$treatment[4:6], ratio, code = "cmax")
+```
+
+In the twice-daily rows `AUClast` is the AUC over the Day 5 dosing interval
+(96 to 108 h), the paper's `AUCtau`. The steady-state exposure agrees: the
+simulated twice-daily AUCtau is `r round(min(auc_tau_ratio), 2)` to
+`r round(max(auc_tau_ratio), 2)` times the observed geometric means, and the
+Day 5 Cmax `r round(min(cmax_mad_ratio), 2)` to
+`r round(max(cmax_mad_ratio), 2)` times. The single-dose rows show the peak
+discrepancy described at the top: simulated Cmax is
+`r round(min(cmax_sad_ratio), 2)` to `r round(max(cmax_sad_ratio), 2)` times
+the observed geometric mean (the observed 100 mg value is itself low against
+the 30 and 200 mg cohorts). The simulated single-dose AUC(0-inf) is also
+higher at 100 and 200 mg, partly because the extrapolation from 72 h sees a
+terminal phase that the deep peripheral compartment stretches over weeks.
+Simulated `tmax` falls on the 2 or 3 h sampling time against observed
+medians of 2 to 3.5 h.
+
+## Typical-value peak against the authors' simulations
+
+The deterministic typical-value solve (LBM 55 kg, body fat 20 kg, no
+random effects) against the median peaks read by the maintainers from
+Supplementary Figure S11:
+
+```{r typical-peak}
+mod_typ <- rxode2::zeroRe(mod)
+peak_ref <- tibble::tribble(
+  ~regimen, ~dose, ~ii, ~n_dose, ~t_last, ~fig_peak,
+  "30 mg single", 30, 24, 1, 0, 190,
+  "100 mg single", 100, 24, 1, 0, 680,
+  "200 mg single", 200, 24, 1, 0, 1390,
+  "30 mg o.d.", 30, 24, 5, 96, 210,
+  "60 mg o.d.", 60, 24, 5, 96, 450,
+  "120 mg o.d.", 120, 24, 5, 96, 920
+)
+typ <- dplyr::bind_rows(lapply(seq_len(nrow(peak_ref)), function(i) {
+  coh <- data.frame(id = i, LBM = 55, FM = 20)
+  make_events(coh, peak_ref$dose[i], peak_ref$ii[i], peak_ref$n_dose[i], seq(0, 120, by = 0.1), peak_ref$regimen[i])
+}))
+typ_sim <- rxode2::rxSolve(mod_typ, events = typ, keep = "regimen", returnType = "data.frame") |>
+  dplyr::left_join(peak_ref[, c("regimen", "t_last", "fig_peak")], by = "regimen") |>
+  dplyr::filter(time >= t_last, time <= t_last + 24) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(typical_peak = max(Cc), fig_peak = fig_peak[1], .groups = "drop") |>
+  dplyr::mutate(ratio = typical_peak / fig_peak)
+typ_sim |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Typical-value peak (ng/mL)" = typical_peak,
+    "Figure S11 median peak (ng/mL)" = fig_peak,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(typ_sim$ratio > 1.5 & typ_sim$ratio < 2.4))
+```
+
+# Assumptions and deviations
+
+* **Concentration peaks are not reproduced (paper-internal).** With the Table
+  S4 values the typical peak is about 1.9-fold the medians of the authors'
+  own simulated profiles (Figure S11) at every dose and regimen, and the
+  simulated single-dose Cmax is `r round(min(cmax_sad_ratio), 1)`- to `r round(max(cmax_sad_ratio), 1)`-fold the observed Table S2
+  geometric means, while the steady-state AUCtau, the troughs and all the
+  published placebo-corrected QTcF medians (which depend on cumulative
+  exposure through the slow effect compartment) are reproduced. The
+  maintainers checked the obvious readings: the two unprinted covariate
+  references cannot explain it (scaling CL and Vc together by 2 to 5 lowers
+  the peak only partly and pulls AUCtau 20-30% below the observed values; no
+  body-fat reference fits both peaks and AUCtau); the median of a stochastic
+  cohort is about 15% below the typical peak, not 50%; and swapping the
+  zero- and first-order fractions changes nothing material. A central volume
+  of about 59 L, or a zero-order duration of about 5.3 h, would reproduce
+  the figure, but neither is printed. The model is shipped exactly as
+  printed and the peak ratio is asserted above. Use it for exposure and QT
+  questions; do not use it to predict Cmax.
+* **Covariate references.** The paper does not print the normalising lean
+  body mass or body fat. 55 kg (lean body mass) and 20 kg (body fat) are
+  used, rounded central values for 39 men and 15 women with mean BMI 24.5
+  kg/m^2 under the Hume formula; the Table S4 typical values are read as the
+  values at those references. The virtual cohorts here (height 180 (7) cm in
+  men and 167 (6) cm in women, BMI 24.5 (2.8) kg/m^2 within 18.5-30) are
+  assumptions, since the paper does not tabulate weight or height.
+* **Distribution of F.** The paper does not say how the fraction absorbed
+  by zero-order kinetics was distributed. It is encoded logit-normal, so
+  that every individual fraction lies in (0, 1); a log-normal F with SD
+  0.636 would put about 12% of subjects above 1, which would give a negative
+  first-order arm.
+* **Amplitude and phase distribution.** A and phi are taken as log-normal.
+  For A this is confirmed by the asymmetric 90% prediction interval of the
+  placebo panel in Figure S11 (see above).
+* **Form of the circadian term.** Equation 1 is printed as
+  `QTcF = QTcF0 * (1 + sum A_i cos(...))`; with A = 5.02 that would give
+  swings of about 2000 ms. The model is fitted to the change from baseline,
+  and Figure S11 shows a placebo cosine of amplitude 5 ms about zero, so the
+  term is encoded as an additive `A * cos(2 * pi * (t - phi) / 24)` in ms.
+* **Time origin of the rhythm.** The Methods call `t` clock time, but the
+  authors' simulations (Figure S11) peak 17.5 h after the dose on both Day 1
+  and Day 5, and the observed placebo profiles in Figure S2 follow that
+  phasing. The model therefore evaluates the cosine on the model time `t`
+  with `t = 0` at a morning dose, as in the authors' simulations. Start
+  simulations at a morning dose and keep doses on that 24-h grid.
+* **Residual-error form.** Table S4 gives separate additive and proportional
+  terms without saying whether they combine on the SD or variance scale; the
+  nlmixr2 default (variance scale) is used. The choice is immaterial here,
+  because a1 (2.36e-6 mg/L) and b2 (0.002, RSE 1240%) are negligible. a1 is
+  converted from mg/L to ng/mL.
+* **Units.** Dose is in mg and the volumes in L, so the model concentration
+  is in mg/L (the unit of Km); `Cc` is reported in ng/mL (x 1000) and the
+  effect compartment is in ng/mL, the unit of EC50.
+* **Body fat column.** The paper's body fat (BW - Hume LBM) is carried in the
+  `FM` (fat mass) column.
+* **Errata.** No erratum or correction was found (Europe PMC search on
+  2026-12-09).

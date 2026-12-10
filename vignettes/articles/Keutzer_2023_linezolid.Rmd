@@ -1,0 +1,646 @@
+---
+title: "Linezolid safety in drug-resistant tuberculosis (Keutzer 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid safety in drug-resistant tuberculosis (Keutzer 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Keutzer et al. (2023) related linezolid exposure to four safety endpoints in
+patients treated for multidrug- or extensively drug-resistant tuberculosis.
+The exposures were predicted, day by day, from an earlier linezolid population
+PK model of the same cohort (Mockeliunas 2022,
+`modellib("Mockeliunas_2022_linezolid")`). The paper fits four independent
+models, packaged here as four files:
+
+| Model file | Endpoint | Structure | Exposure driver |
+|---|---|---|---|
+| `Keutzer_2023_linezolid_anemia` | anemia (Hb < 8.5 g/dL) | Gompertz time to first event | daily trough `CTROUGH` |
+| `Keutzer_2023_linezolid_neuropathy` | peripheral neuropathy | Gompertz time to first event | daily trough `CTROUGH` |
+| `Keutzer_2023_linezolid_platelets` | thrombocyte count | indirect response, two-class mixture | daily AUC0-24h `AUC_LINEZOLID_TOTAL` |
+| `Keutzer_2023_linezolid_dropout` | stopping linezolid within 3 months | log-normal time to event | daily trough `CTROUGH` |
+
+* Citation: `r readModelDb("Keutzer_2023_linezolid_anemia")()$reference`
+* Article: <https://doi.org/10.3390/ph16111575> (open access, PMC10674798)
+* Supplement: <https://www.mdpi.com/article/10.3390/ph16111575/s1>
+* Upstream PK model: <https://doi.org/10.3390/pharmaceutics14040753>
+
+# Population
+
+Seventy-five adults and adolescents (15-70 years, mean 32; 35.3-88.9 kg, mean
+60.7; 56% male) with multidrug- or extensively drug-resistant tuberculosis
+were treated with linezolid at the Tuberculosis Center Beatrixoord, University
+Medical Center Groningen, between 2007 and 2021 (Keutzer 2023 Table 1).
+Linezolid was given at 150-1200 mg daily together with other antituberculosis
+drugs (Table S1); the median treatment length was 182 days and 63% of patients
+had a dose reduction. The analysis data set was retrospective therapeutic drug
+monitoring data. Patients who already had an adverse event at the start of
+linezolid, or who lacked information on it, were excluded from that endpoint,
+leaving 38 at risk for anemia, 50 for peripheral neuropathy and 73 for
+thrombocytopenia (Table 2).
+
+```{r population}
+str(readModelDb("Keutzer_2023_linezolid_platelets")()$population)
+```
+
+# Source trace
+
+| Parameter (file) | Value | Source |
+|---|---|---|
+| `llam_haz` (anemia) | log(0.004) 1/day | Table 3, lambda, anemia |
+| `gam_haz` (anemia) | -0.0056 1/day | Table 3, gamma, anemia |
+| `e_ctrough_haz` (anemia) | 0.417 | Table 3, betaER (Cmin), anemia |
+| `llam_haz` (neuropathy) | log(0.0006) 1/day | Table 3, lambda, peripheral neuropathy |
+| `gam_haz` (neuropathy) | -0.0011 1/day | Table 3, gamma, peripheral neuropathy |
+| `e_ctrough_haz` (neuropathy) | 0.464 | Table 3, betaER (Cmin), peripheral neuropathy |
+| Gompertz hazard `lambda * exp(gamma * t)` | | Equation (3) |
+| `(exp(CTROUGH^beta) - 1)` exposure factor | | Equation (5), Results 2.2.1 (power function), Methods 4.3.1 (zero hazard at zero exposure); form confirmed below |
+| `lkin` (platelets) | log(6.72) 10^9/L/day | Table 4, kin |
+| `lrbase` (platelets) | log(279) 10^9/L | Table 4, base |
+| `lkinhib_cohort1` (platelets) | log(0.0022) L/(mg h) | Table 4, Slope1 |
+| `kinhib_cohort2` (platelets) | -0.0027 L/(mg h) | Table 4, Slope2 |
+| `e_age_kinhib` (platelets) | 0.0206 1/year | Table 4, betaAge |
+| `p_cohort2` (platelets) | 0.073 | Table 4, p |
+| `etalkin`, `etalrbase`, `etalkinhib` | 1.82, 0.0789, 0.18 (variances) | Table 4, IIV column (scale settled below) |
+| `etapropSd` | 0.103 (variance) | Table 4, IIV on epsilon |
+| `propSd` | sqrt(0.0207) | Table 4, epsilon (%) = 2.07 (scale discussed below) |
+| `dPLT/dt = kin (1 - slope AUC) - kout PLT`, `kout = kin / base` | | Equation (6), Methods 4.3.2 |
+| `ltmed` (dropout) | 5.22 | Table 5, mu |
+| `sdlogt` (dropout) | 0.983 | Table 5, sigma |
+| `e_ctrough_haz` (dropout) | 0.251 L/mg | Table 5, betaER (Cmin) |
+| log-normal hazard `f(t) / S(t)` | | Equation (4) (printed as f/F; see deviations) |
+
+# Exposure inputs from the upstream PK model
+
+Every model is driven by a daily exposure index. The paper predicted these for
+each patient from the empirical Bayes estimates of the Mockeliunas 2022 PK
+model; the paper's typical-patient predictions use the typical PK. Here the
+typical PK model (random effects zeroed) is solved for a male, HIV-negative
+patient without a P-glycoprotein inhibitor, at the Table 1 mean weight of
+60.7 kg. The daily trough is the lowest end-of-dosing-interval concentration of
+the day and the daily AUC0-24h is the trapezoidal area over that day.
+
+```{r pk-exposure}
+pk_mod <- rxode2::zeroRe(readModelDb("Mockeliunas_2022_linezolid")())
+regimens <- data.frame(
+  regimen = c("300 mg QD", "600 mg QD", "300 mg BID", "1200 mg QD", "600 mg BID"),
+  amt = c(300, 600, 300, 1200, 600),
+  ii = c(24, 24, 12, 24, 12)
+)
+n_days <- 365
+pk_one <- function(amt, ii) {
+  ev <- rxode2::et(amt = amt, ii = ii, addl = n_days * 24 / ii - 1, cmt = "depot") |>
+    rxode2::et(seq(0, n_days * 24, by = 0.5))
+  d <- as.data.frame(ev)
+  d$WT <- 60.7
+  d$HIV_POS <- 0
+  d$SEXF <- 0
+  d$CONMED_PGP_INH <- 0
+  d$OCC <- 1
+  as.data.frame(rxode2::rxSolve(pk_mod, d, returnType = "data.frame"))[, c("time", "Cc")]
+}
+pk <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  out <- pk_one(regimens$amt[i], regimens$ii[i])
+  out$regimen <- regimens$regimen[i]
+  out$ii <- regimens$ii[i]
+  out
+}))
+stopifnot(all(is.finite(pk$Cc)))
+
+daily <- pk |>
+  arrange(regimen, time) |>
+  group_by(regimen) |>
+  mutate(
+    auc_seg = (time - lag(time)) * (Cc + lag(Cc)) / 2,
+    day = ceiling(time / 24)
+  ) |>
+  filter(time > 0) |>
+  group_by(regimen, day) |>
+  summarise(
+    AUC24 = sum(auc_seg),
+    CMIN = min(Cc[abs(time %% ii) < 1e-8]),
+    .groups = "drop"
+  )
+
+daily |>
+  filter(day %in% c(1, 7, 28, 91, 182, 365)) |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen)) |>
+  arrange(regimen, day) |>
+  dplyr::rename(
+    Regimen = regimen, Day = day,
+    "AUC0-24h (mg*h/L)" = AUC24, "Cmin (mg/L)" = CMIN
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical daily linezolid exposure indices (Mockeliunas 2022 typical PK, 60.7 kg).")
+```
+
+Linezolid clearance is auto-inhibited over weeks, so both indices rise during
+the first two to three months of treatment.
+
+## PKNCA cross-check of the daily AUC
+
+```{r pknca}
+nca_conc <- pk |>
+  filter(time >= 181 * 24, time <= 182 * 24) |>
+  mutate(id = 1L, tad_h = time - 181 * 24)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ tad_h | regimen + id)
+dose_df <- regimens |>
+  select(regimen, amt) |>
+  mutate(id = 1L, tad_h = 0)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad_h | regimen + id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmin = TRUE)
+nca_res <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)))
+nca_wide <- nca_res |>
+  select(regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(filter(daily, day == 182) |> select(regimen, AUC24, CMIN), by = "regimen")
+nca_wide |>
+  dplyr::rename(
+    Regimen = regimen,
+    "PKNCA AUClast 0-24 h" = auclast, "PKNCA Cmin" = cmin,
+    "Daily AUC0-24h" = AUC24, "Daily Cmin" = CMIN
+  ) |>
+  knitr::kable(digits = 2, caption = "Day 182: PKNCA against the daily indices used below.")
+stopifnot(
+  all(abs(nca_wide$auclast / nca_wide$AUC24 - 1) < 1e-3),
+  all(nca_wide$cmin <= nca_wide$CMIN + 1e-9),
+  all(nca_wide$cmin / nca_wide$CMIN > 0.9)
+)
+```
+
+The PKNCA AUC over day 182 equals the daily trapezoidal AUC. PKNCA's `cmin` is
+the lowest sampled concentration in the day, which falls shortly after a dose
+(absorption through the transit chain lags the dose), so it sits slightly below
+the end-of-interval trough used as the exposure index.
+
+# Anemia and peripheral neuropathy
+
+## Which exposure-response form?
+
+Table 3 prints betaER in (mg/L)^-1, as if the hazard were linear in Cmin on the
+log scale, while Results 2.2.1 states a power function and Methods 4.3.1 that
+the hazard is zero without linezolid. The only form that satisfies both
+statements is `h(t) = lambda * exp(gamma * t) * (exp(Cmin^beta) - 1)`: Equation
+(5)'s `h0(t) * exp(f(C))` with `f(C) = Cmin^beta`, minus the drug-free part.
+That form reproduces every published target to the printed precision, with no
+patient-level information needed, because at constant Cmin the cumulative
+hazard has the closed form
+`lambda / gamma * (exp(gamma * T) - 1) * (exp(Cmin^beta) - 1)`. Here the
+packaged models are solved for constant troughs and compared with Table 6,
+Table S2 and Results 2.2.4 / Discussion.
+
+```{r tte-constant}
+mod_anemia <- readModelDb("Keutzer_2023_linezolid_anemia")
+mod_pnp <- readModelDb("Keutzer_2023_linezolid_neuropathy")
+month <- 365 / 12
+cum_prob <- function(mod, cmin, months) {
+  d <- data.frame(id = 1L, time = c(0, months * month), evid = 0, CTROUGH = cmin)
+  s <- rxode2::rxSolve(mod, d, covsInterpolation = "locf", returnType = "data.frame")
+  1 - s$sur[s$time == months * month]
+}
+targets <- data.frame(
+  endpoint = c(rep("Anemia", 5), rep("Peripheral neuropathy", 9)),
+  source = c(
+    "Table 6", "Table 6", "Table 6", "Results 2.2.4", "Discussion",
+    "Table 6", "Table 6", "Table 6", "Table S2", "Table S2", "Table S2", "Table S2",
+    "Results 2.2.4", "Discussion"
+  ),
+  cmin = c(0.11, 0.08, 0.06, 2, 2, 1.4, 1.0, 0.7, 0.15, 0.05, 0.5, 0.2, 2, 2),
+  months = c(6, 9, 12, 6, 12, 6, 9, 12, 6, 12, 6, 12, 6, 12),
+  published = c(20, 20, 20, 72.2, 82.4, 20, 20, 20, 5, 5, 10, 10, 25.5, 41.5)
+)
+targets$model <- mapply(
+  function(e, c, m) 100 * cum_prob(if (e == "Anemia") mod_anemia else mod_pnp, c, m),
+  targets$endpoint, targets$cmin, targets$months
+)
+targets |>
+  dplyr::rename(
+    Endpoint = endpoint, Source = source, "Cmin (mg/L)" = cmin, Months = months,
+    "Published cumulative probability (%)" = published, "Model (%)" = model
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 0, 1, 1), caption = "Cumulative probability of the event at a constant linezolid trough.")
+# Table 6 / S2 targets are rounded troughs, so their probabilities sit within
+# about 2 points of the nominal 5 / 10 / 20%; the four probabilities the paper
+# states to one decimal are reproduced to within 0.2 points.
+stopifnot(
+  all(abs(targets$model - targets$published) < 2.5),
+  all(abs(targets$model - targets$published)[targets$cmin == 2] < 0.2)
+)
+```
+
+```{r tte-linear-reading}
+# Ratio of cumulative hazards at Cmin 2 versus 0.11 mg/L (same time, so the
+# Gompertz factor cancels): implied by the published 72.2% and 20%, under the
+# packaged form, and under a linear log-hazard reading exp(beta * Cmin).
+ratio_pub <- log(1 - 0.722) / log(1 - 0.20)
+ratio_pkg <- (exp(2^0.417) - 1) / (exp(0.11^0.417) - 1)
+ratio_lin <- exp(0.417 * 2) / exp(0.417 * 0.11)
+```
+
+A linear log-hazard reading (`exp(beta * Cmin)`) cannot reach these numbers:
+its hazard would not vanish at zero exposure, and the ratio of anemia
+cumulative hazards between Cmin 2 and 0.11 mg/L would be
+`r round(ratio_lin, 2)`, against the `r round(ratio_pub, 2)` that the published
+72.2% and 20% imply (packaged form: `r round(ratio_pkg, 2)`).
+
+## Figure 2: cumulative probability at 6 months versus trough
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Keutzer 2023 (typical prediction; the paper's band is parameter uncertainty, not reproduced)."}
+cgrid <- seq(0, 6, by = 0.1)
+fig2 <- bind_rows(
+  data.frame(endpoint = "Anemia", cmin = cgrid, p = sapply(cgrid, function(x) cum_prob(mod_anemia, x, 6))),
+  data.frame(endpoint = "Peripheral neuropathy", cmin = cgrid, p = sapply(cgrid, function(x) cum_prob(mod_pnp, x, 6)))
+)
+ggplot(fig2, aes(cmin, p)) +
+  geom_line() +
+  geom_hline(yintercept = 0.2, linetype = "dashed") +
+  facet_wrap(~endpoint) +
+  labs(x = "Linezolid Cmin (mg/L)", y = "Cumulative probability at 6 months") +
+  theme_bw()
+```
+
+## Dose groups (Results 2.2.4, Figure S3, Figure S7)
+
+With the daily troughs of the typical patient as a time-varying covariate, the
+models give the published dose-group probabilities at 6 months.
+
+```{r tte-doses}
+tte_dose <- function(mod, reg, months = 6) {
+  x <- filter(daily, regimen == reg)
+  tt <- months * month
+  d <- data.frame(id = 1L, time = c(x$day - 1, tt), evid = 0, CTROUGH = c(x$CMIN, NA)) |>
+    filter(time <= tt) |>
+    arrange(time) |>
+    tidyr::fill(CTROUGH)
+  s <- rxode2::rxSolve(mod, d, covsInterpolation = "locf", returnType = "data.frame")
+  100 * (1 - s$sur[s$time == tt][1])
+}
+dose_tab <- data.frame(regimen = regimens$regimen)
+dose_tab$anemia <- sapply(dose_tab$regimen, function(r) tte_dose(mod_anemia, r))
+dose_tab$pnp <- sapply(dose_tab$regimen, function(r) tte_dose(mod_pnp, r))
+dose_tab$anemia_pub <- c(40.3, 57.1, NA, 78.2, NA)
+dose_tab$pnp_pub <- c(10.1, 16.9, NA, 30.2, NA)
+dose_tab |>
+  dplyr::rename(
+    Regimen = regimen, "Anemia, model (%)" = anemia, "Anemia, published (%)" = anemia_pub,
+    "Neuropathy, model (%)" = pnp, "Neuropathy, published (%)" = pnp_pub
+  ) |>
+  knitr::kable(digits = 1, caption = "Cumulative probability at 6 months for the typical patient (published: Results 2.2.4).")
+pub_rows <- !is.na(dose_tab$anemia_pub)
+stopifnot(
+  all(abs(dose_tab$anemia - dose_tab$anemia_pub)[pub_rows] < 4),
+  all(abs(dose_tab$pnp - dose_tab$pnp_pub)[pub_rows] < 3)
+)
+```
+
+The twice-daily regimens are not tabulated in the text; Figure S7 shows about
+0.81 (anemia) and 0.33 (neuropathy) for 300 mg twice daily, close to the values
+above. Twice-daily dosing raises the trough and with it both Cmin-driven risks,
+which is the paper's argument for once-daily dosing.
+
+```{r figS3, fig.cap = "Replicates Figure S3 of Keutzer 2023 (typical prediction)."}
+s3 <- bind_rows(lapply(c("300 mg QD", "600 mg QD", "1200 mg QD"), function(reg) {
+  x <- filter(daily, regimen == reg)
+  d <- data.frame(id = 1L, time = c(x$day - 1, 365), evid = 0, CTROUGH = c(x$CMIN, x$CMIN[365]))
+  bind_rows(
+    data.frame(endpoint = "Anemia", regimen = reg, rxode2::rxSolve(mod_anemia, d, covsInterpolation = "locf", returnType = "data.frame")[, c("time", "sur")]),
+    data.frame(endpoint = "Peripheral neuropathy", regimen = reg, rxode2::rxSolve(mod_pnp, d, covsInterpolation = "locf", returnType = "data.frame")[, c("time", "sur")])
+  )
+}))
+ggplot(s3, aes(time, 1 - sur, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  labs(x = "Treatment length (days)", y = "Cumulative probability", colour = NULL) +
+  theme_bw()
+```
+
+# Thrombocyte indirect-response model
+
+## Scale of the Table 4 variability column
+
+The footnote of Table 4 says the IIV column is a coefficient of variation.
+Read that way, the baseline count would vary by only 7.9% between patients and
+almost nobody would become thrombocytopenic at the published safety target. Read
+as variances of the log-normal random effects, the column reproduces the
+targets. The check below uses the closed-form solution of Equation (6) at a
+constant AUC0-24h, `PLT(t) = base * (1 - slope * AUC * (1 - exp(-kout t)))`,
+for patients of subpopulation 1 (as in the paper's Monte Carlo simulations, which
+fixed the mixture to subpopulation 1). Ages are drawn log-normally around the
+Table 1 mean of 32 years within its 15-70 range. The proportions use 20000
+draws per reading from base R's random-number generator, which is stable across
+platforms.
+
+```{r iiv-scale}
+set.seed(20231575)
+n_mc <- 20000
+draw_age <- function(n) {
+  a <- rlnorm(n, log(32) - 0.35^2 / 2, 0.35)
+  while (any(bad <- a < 15 | a > 70)) a[bad] <- rlnorm(sum(bad), log(32) - 0.35^2 / 2, 0.35)
+  a
+}
+age_mc <- draw_age(n_mc)
+z_mc <- matrix(rnorm(3 * n_mc), ncol = 3)
+p_below <- function(auc, sds, threshold, days = 6 * month) {
+  kin <- 6.72 * exp(sds[1] * z_mc[, 1])
+  base <- 279 * exp(sds[2] * z_mc[, 2])
+  slope <- 0.0022 * (1 + 0.0206 * (age_mc - 32)) * exp(sds[3] * z_mc[, 3])
+  plt <- base * (1 - slope * auc * (1 - exp(-kin / base * days)))
+  100 * mean(plt < threshold)
+}
+readings <- list(
+  "Variance (as packaged)" = sqrt(c(1.82, 0.0789, 0.18)),
+  "Coefficient of variation" = sqrt(log(1 + c(1.82, 0.0789, 0.18)^2))
+)
+tgt <- data.frame(
+  check = c(
+    "Thrombocytopenia target, 6 months (Table 6)", "Thrombocytopenia target, 9 months (Table 6)",
+    "Thrombocytopenia target, 12 months (Table 6)",
+    "Severe target, 6 months (Table 6)", "Severe target, 12 months (Table 6)",
+    "Severe 5% target, 6 months (Table S2)", "Severe 10% target, 6 months (Table S2)"
+  ),
+  auc = c(111, 110, 106, 270, 255, 172, 206),
+  months = c(6, 9, 12, 6, 12, 6, 6),
+  threshold = c(150, 150, 150, 50, 50, 50, 50),
+  published = c(20, 20, 20, 20, 20, 5, 10)
+)
+for (nm in names(readings)) {
+  tgt[[nm]] <- mapply(function(a, m, th) p_below(a, readings[[nm]], th, m * month), tgt$auc, tgt$months, tgt$threshold)
+}
+tgt |>
+  dplyr::rename(
+    Check = check, "AUC0-24h (mg*h/L)" = auc, Months = months, "Threshold (10^9/L)" = threshold,
+    "Published (%)" = published
+  ) |>
+  knitr::kable(digits = 1, caption = "Proportion of patients below the threshold at the published safety targets, by reading of the Table 4 IIV column.")
+stopifnot(
+  all(abs(tgt[["Variance (as packaged)"]] - tgt$published) < 7),
+  all(tgt[["Coefficient of variation"]] < tgt$published / 2)
+)
+```
+
+The variance reading lands within
+`r round(max(abs(tgt[["Variance (as packaged)"]] - tgt$published)), 1)` points of
+every target despite the unknown age distribution and the omitted dropout model
+(which the paper included). The coefficient-of-variation reading falls short of
+every target by a factor of at least
+`r round(min(tgt$published / tgt[["Coefficient of variation"]]), 1)`.
+Table 4 also reports `kin` variability of 1.82, which as a coefficient of
+variation would be 182%; as a variance it is a standard deviation of 1.35 on
+the log scale. Either is large: the thrombocyte turnover time is poorly
+determined by these data.
+
+## Identity check: packaged ODE against the closed form
+
+```{r plt-identity}
+mod_plt <- readModelDb("Keutzer_2023_linezolid_platelets")
+rxode2::rxSetSeed(1575)
+d_id <- data.frame(
+  id = rep(1:100, each = 2), time = rep(c(0, 6 * month), 100), evid = 0,
+  AUC_LINEZOLID_TOTAL = 150, AGE = rep(round(draw_age(100)), each = 2)
+)
+s_id <- rxode2::rxSolve(mod_plt, d_id, covsInterpolation = "locf", returnType = "data.frame",
+                        atol = 1e-10, rtol = 1e-10)
+s_end <- s_id[s_id$time > 0, ]
+closed <- with(s_end, rbase * (1 - kinhib * AUC_LINEZOLID_TOTAL * (1 - exp(-kout * time))))
+stopifnot(max(abs(s_end$PLT / closed - 1)) < 1e-6)
+```
+
+## Figure 4: typical thrombocyte count during and after one year of treatment
+
+The typical patient (subpopulation 1, age 32 years) receives the daily
+AUC0-24h of the typical PK for 365 days, after which the AUC is zero and the
+count recovers.
+
+```{r fig4-typical}
+plt_events <- function(reg, ids = 1L, age = 32) {
+  x <- filter(daily, regimen == reg)
+  base <- data.frame(
+    time = c(x$day - 1, 365:545),
+    AUC_LINEZOLID_TOTAL = c(x$AUC24, rep(0, length(365:545)))
+  )
+  bind_rows(lapply(seq_along(ids), function(i) {
+    b <- base
+    b$id <- ids[i]
+    b$AGE <- if (length(age) == 1) age else age[i]
+    b
+  })) |>
+    mutate(evid = 0, mixest = 2)
+}
+typ <- bind_rows(lapply(c("600 mg QD", "1200 mg QD"), function(reg) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod_plt), plt_events(reg), covsInterpolation = "locf",
+                       returnType = "data.frame")
+  data.frame(regimen = reg, time = s$time, PLT = s$PLT)
+}))
+# Typical counts digitised by the maintainers from Figure 4 (plateau over
+# days 231-321 and the value at day 500 after stopping).
+fig4_digitised <- data.frame(
+  regimen = c("600 mg QD", "1200 mg QD"),
+  plateau_published = c(191, 115),
+  day500_published = c(264, 260)
+)
+fig4_cmp <- typ |>
+  group_by(regimen) |>
+  summarise(plateau_model = PLT[time == 300], day500_model = PLT[time == 500]) |>
+  left_join(fig4_digitised, by = "regimen")
+fig4_cmp |>
+  dplyr::rename(
+    Regimen = regimen, "Day 300, model" = plateau_model, "Plateau, Figure 4" = plateau_published,
+    "Day 500, model" = day500_model, "Day 500, Figure 4" = day500_published
+  ) |>
+  knitr::kable(digits = 0, caption = "Typical thrombocyte count (10^9/L) against Figure 4.")
+stopifnot(
+  all(abs(fig4_cmp$plateau_model / fig4_cmp$plateau_published - 1) < 0.1),
+  all(abs(fig4_cmp$day500_model / fig4_cmp$day500_published - 1) < 0.1)
+)
+```
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Keutzer 2023: typical count (line) and 80% prediction interval of 200 simulated patients of subpopulation 1 per regimen (IIV only)."}
+rxode2::rxSetSeed(4)
+n_sub <- 200
+vpc <- bind_rows(lapply(c("600 mg QD", "1200 mg QD"), function(reg) {
+  ev <- plt_events(reg, ids = seq_len(n_sub), age = draw_age(n_sub))
+  s <- rxode2::rxSolve(mod_plt, ev, covsInterpolation = "locf", returnType = "data.frame")
+  s |>
+    group_by(time) |>
+    summarise(lo = quantile(PLT, 0.1), md = median(PLT), hi = quantile(PLT, 0.9)) |>
+    mutate(regimen = reg)
+}))
+stopifnot(all(is.finite(vpc$md)))
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line(data = typ, aes(y = PLT)) +
+  geom_hline(yintercept = 150, linetype = "dashed") +
+  geom_hline(yintercept = 50, colour = "red") +
+  facet_wrap(~regimen) +
+  labs(x = "Treatment length (days)", y = "Thrombocyte count (10^9/L)") +
+  theme_bw()
+```
+
+In the paper's figure the lower limit of the band falls slightly below zero at
+1200 mg once daily (here its minimum is
+`r round(min(vpc$lo[vpc$regimen == "1200 mg QD"]))` x 10^9/L): the linear
+inhibition `1 - slope * AUC` turns negative for patients whose individual slope
+exceeds 1 / AUC, and the model as published has no floor.
+
+## Dose groups (Results 2.2.4)
+
+```{r plt-doses}
+ss_auc <- filter(daily, day == 182)
+plt_dose <- data.frame(regimen = c("300 mg QD", "600 mg QD", "1200 mg QD"))
+plt_dose$auc <- ss_auc$AUC24[match(plt_dose$regimen, ss_auc$regimen)]
+plt_dose$thrombo <- sapply(plt_dose$auc, p_below, sds = readings[[1]], threshold = 150)
+plt_dose$severe <- sapply(plt_dose$auc, p_below, sds = readings[[1]], threshold = 50)
+plt_dose$thrombo_pub <- c(5.6, 21.6, 56.0)
+plt_dose$severe_pub <- c(0, 1.2, 19.7)
+plt_dose |>
+  dplyr::rename(
+    Regimen = regimen, "Day-182 AUC0-24h" = auc,
+    "Thrombocytopenia, model (%)" = thrombo, "Thrombocytopenia, published (%)" = thrombo_pub,
+    "Severe, model (%)" = severe, "Severe, published (%)" = severe_pub
+  ) |>
+  knitr::kable(digits = 1, caption = "Proportion below 150 and 50 x 10^9/L at 6 months (steady-state AUC held constant; no dropout).")
+stopifnot(
+  all(abs(plt_dose$thrombo - plt_dose$thrombo_pub) < 10),
+  all(abs(plt_dose$severe - plt_dose$severe_pub) < 10)
+)
+```
+
+# Dropout model
+
+```{r dropout}
+mod_drop <- readModelDb("Keutzer_2023_linezolid_dropout")
+drop_tab <- data.frame(regimen = c("600 mg QD", "300 mg BID", "1200 mg QD"))
+drop_tab$model <- sapply(drop_tab$regimen, function(r) tte_dose(mod_drop, r, months = 3))
+drop_tab$published <- c(9, 45, 40)
+drop_cmin0 <- 100 * (1 - rxode2::rxSolve(mod_drop, data.frame(id = 1L, time = c(0, 3 * month), evid = 0, CTROUGH = 0),
+                                         covsInterpolation = "locf", returnType = "data.frame")$sur[2])
+# Closed form with the trough constant within each day: the log-normal
+# cumulative hazard over day k is -log S0(k) + log S0(k - 1).
+drop_closed <- function(reg, zero_at_zero) {
+  x <- filter(daily, regimen == reg, day <= 92)
+  tt <- pmin(x$day, 3 * month)
+  t0 <- x$day - 1
+  keep <- t0 < 3 * month
+  h_cum <- function(t) -pnorm((log(pmax(t, 1e-6)) - 5.22) / 0.983, lower.tail = FALSE, log.p = TRUE)
+  dh <- (h_cum(tt) - h_cum(t0))[keep]
+  f <- exp(0.251 * x$CMIN[keep]) - zero_at_zero
+  100 * (1 - exp(-sum(dh * f)))
+}
+drop_tab$closed <- sapply(drop_tab$regimen, drop_closed, zero_at_zero = 0)
+drop_tab$zero_at_zero <- sapply(drop_tab$regimen, drop_closed, zero_at_zero = 1)
+stopifnot(max(abs(drop_tab$model - drop_tab$closed)) < 0.05)
+drop_tab |>
+  select(-closed) |>
+  dplyr::rename(
+    Regimen = regimen, "Model (%)" = model, "Discussion (%)" = published,
+    "Zero-at-zero form (%)" = zero_at_zero
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical probability of stopping linezolid within 3 months.")
+stopifnot(
+  all(abs(drop_tab$model - drop_tab$published)[drop_tab$regimen != "600 mg QD"] < 6)
+)
+```
+
+The packaged model reproduces the Discussion's 45% (300 mg twice daily) and
+40% (1200 mg once daily) but not its 9% for 600 mg once daily: with the printed
+log-normal parameters the drug-free probability of stopping within 3 months is
+already `r round(drop_cmin0, 1)`%, so no positive trough can give 9%. The
+alternative column removes the drug-free hazard, as the anemia and neuropathy
+models do; it gives `r round(drop_tab$zero_at_zero[1], 1)`% for 600 mg once
+daily but only `r round(drop_tab$zero_at_zero[2], 1)`% and
+`r round(drop_tab$zero_at_zero[3], 1)`% for the other two regimens. The
+packaged form, which is Equation (5) with a linear exposure-response as
+Results 2.2.3 describes, matches two of the three published values, and the 9%
+is treated as an error in the Discussion.
+
+# Clinical utility index (Figure 5, Figure S7)
+
+The paper weights the four 6-month cumulative probabilities 1 : 0.1 : 0.1 : 1
+(neuropathy, anemia, thrombocytopenia, severe thrombocytopenia) and sums them.
+
+```{r cui}
+cui <- data.frame(regimen = regimens$regimen)
+cui$pnp <- sapply(cui$regimen, function(r) tte_dose(mod_pnp, r)) / 100
+cui$anemia <- sapply(cui$regimen, function(r) tte_dose(mod_anemia, r)) / 100
+cui$auc <- ss_auc$AUC24[match(cui$regimen, ss_auc$regimen)]
+cui$thrombo <- sapply(cui$auc, p_below, sds = readings[[1]], threshold = 150) / 100
+cui$severe <- sapply(cui$auc, p_below, sds = readings[[1]], threshold = 50) / 100
+cui$CUI <- 1 * cui$pnp + 0.1 * cui$anemia + 0.1 * cui$thrombo + 1 * cui$severe
+cui |>
+  select(-auc) |>
+  dplyr::rename(
+    Regimen = regimen, Neuropathy = pnp, Anemia = anemia,
+    Thrombocytopenia = thrombo, "Severe thrombocytopenia" = severe
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical 6-month cumulative probabilities and clinical utility index (lower is safer).")
+stopifnot(
+  cui$CUI[cui$regimen == "600 mg QD"] < cui$CUI[cui$regimen == "300 mg BID"],
+  cui$CUI[cui$regimen == "600 mg QD"] < cui$CUI[cui$regimen == "1200 mg QD"]
+)
+```
+
+As in Figure 5, 600 mg once daily has a lower index than both 300 mg twice
+daily (same daily dose, higher trough) and 1200 mg once daily.
+
+# Assumptions and deviations
+
+* **Exposure as data.** The paper predicted the daily exposure indices for each
+  patient from the empirical Bayes estimates of the Mockeliunas 2022 PK model.
+  The packaged models take them as data columns (`CTROUGH`, mg/L;
+  `AUC_LINEZOLID_TOTAL`, mg*h/L); a user generates them from
+  `modellib("Mockeliunas_2022_linezolid")` as above. The typical patient used
+  here weighs 60.7 kg (the Table 1 mean); the paper does not state its typical
+  weight.
+* **Hazard form of the adverse-event models.** Table 3 prints betaER with unit
+  (mg/L)^-1. The packaged `exp(Cmin^beta) - 1` form follows the text (power
+  function, zero hazard at zero exposure) and reproduces the published
+  probabilities to the printed precision; `CTROUGH` must be in mg/L.
+* **Dropout hazard.** Equation (4) prints the log-normal hazard as `f(t) / F(t)`
+  and uses Phi for the density. The hazard of a log-normal distribution,
+  `f(t) / (1 - F(t))` with the normal density, is used. The exposure enters
+  as `exp(beta * Cmin)` (Equation (5), linear exposure-response). The
+  Discussion's 9% dropout at 600 mg once daily cannot be reproduced (see the
+  dropout section).
+* **Table 4 variability.** The IIV column is encoded as variances of
+  exponential random effects, against its footnote, because only that reading
+  reproduces Table 6, Table S2 and the Results 2.2.4 percentages. The same
+  variance is used for both slopes, as Results 2.2.2 reports.
+* **Residual error.** Table 4 prints the proportional residual error as
+  "2.07 (%)". A 2.07% standard deviation is implausibly small for thrombocyte
+  counts: the observed 10th-90th percentiles of the prediction-corrected VPC
+  (Figure S4) span roughly 150-370 x 10^9/L early in treatment, wider than the
+  baseline variability alone gives. Consistent with the variance reading of the
+  rest of the table, the value is taken as a variance of 2.07 x 10^-2
+  (standard deviation 14.4%); a 20.7% standard deviation would fit Figure S4
+  about as well. The residual error does not enter any published target.
+* **Age effect.** Methods 4.3.1 centres continuous covariates on the median
+  and parameterises them as `1 + beta * (X - median)`; the median age is not
+  printed, so the slope is centred at the Table 1 mean of 32 years. The age
+  distribution of the paper's virtual patients is not reported; a log-normal
+  distribution with mean 32 years, truncated to 15-70 years by redrawing, is
+  assumed here.
+* **Monte Carlo checks.** The paper's thrombocytopenia simulations included
+  dropout and the daily (time-varying) AUC. The checks above hold the
+  steady-state AUC constant and omit dropout, which slightly moves the
+  proportions; they are used to settle the variance scale, not to re-derive
+  the targets.
+* **Mixture.** `mix()` assigns subpopulation 2 (increasing counts) with
+  probability 0.073. A `mixest` column pins the class: 1 = subpopulation 2,
+  2 = subpopulation 1. The paper's safety-target simulations used
+  subpopulation 1 only.
+* **No negative-count floor.** As published, the count can become negative
+  when `slope * AUC > 1`.
+* **Months.** Six, nine and twelve months are taken as 182.5, 273.75 and 365
+  days.

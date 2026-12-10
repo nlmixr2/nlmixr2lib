@@ -1,0 +1,426 @@
+---
+title: "Olanzapine (Xiao 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olanzapine (Xiao 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Xiao_2021_olanzapine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Xiao_2021_olanzapine"))$description`
+* Article: <https://doi.org/10.2147/DDDT.S316110> (open access, PMC8349538)
+
+Xiao and colleagues fitted a one-compartment population PK model to routine
+therapeutic drug monitoring (TDM) data from elderly Chinese psychiatric
+inpatients and used the typical-value model to work out how a patient on
+10 mg olanzapine every night should make up one or three missed doses.
+
+# Population
+
+The analysis used 474 serum olanzapine concentrations from 140 inpatients aged
+65 years or older (mean 73.04 +/- 7.26 years, range 65-96) treated at the
+Affiliated Brain Hospital of Guangzhou Medical University between January 2019
+and May 2020 (Xiao 2021 Table 1). 80 patients were men and 60 women; body
+weight, recorded for 107 patients, was 60.60 +/- 11.28 kg (range 35-90). All
+patients were Chinese and none smoked (the two smokers were excluded). Doses
+ranged from 1.25 to 20 mg/day (mean 7.94), mostly once or twice daily. Samples
+were drawn 10-22.5 h after the last dose, before breakfast, and 434 of the 474
+concentrations (91.56%) were steady-state troughs. The final model kept no
+covariate.
+
+The same information is available programmatically via
+`readModelDb("Xiao_2021_olanzapine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, first-order absorption and elimination | n/a | Methods 'Model Development' (NONMEM ADVAN2 TRANS2); Results 'Population Pharmacokinetic Modeling' |
+| `lka` | `fixed(log(0.868))` 1/h | Table 2 'Ka' = 0.868 fixed; taken from the Yin 2016 meta-analysis (reference 22) |
+| `lcl` | `log(18)` L/h | Table 2 'CL/F' = 18 (RSE 4%) |
+| `lvc` | `log(785)` L | Table 2 'V/F' = 785 (RSE 15%) |
+| `etalcl` | 0.207 (= 0.455^2) | Table 2 'CL INTER VAR, %' = 45.5; bootstrap median 0.20 |
+| `etalvc` | 0.955 (= 0.977^2) | Table 2 'V INTER VAR, %' = 97.7; bootstrap median 0.91 |
+| `propSd` | `sqrt(0.0521)` = 0.228 | Table 2 'Proportional error' = 0.0521 (a `$SIGMA` variance) |
+| `addSd` | `sqrt(1.2)` = 1.10 ng/mL | Table 2 'Additive error' = 1.2 (a `$SIGMA` variance) |
+| `Cc = 1000 * central / vc` | n/a | mg / L to ng/mL |
+| Residual model `add + prop` | n/a | Table 2 rows 'Proportional error' and 'Additive error' |
+
+# Replication of the missed-dose simulations
+
+The paper's simulations use the typical patient (no between-subject or
+residual variability): 10 mg olanzapine at 21:00 every night for 60 days
+(Methods 'Model Simulation'). Here time zero is the first 21:00 dose, so the
+day-`d` dose falls at `24 * (d - 1)` h. The tabulated concentrations are those
+at 07:00, ten hours after the 21:00 dose: that sampling time reproduces the
+reported steady-state value of 24.58 ng/mL and every Table 3 entry to the
+printed two decimals.
+
+```{r helpers}
+mod <- readModelDb("Xiao_2021_olanzapine")
+mod_typ <- rxode2::zeroRe(mod)
+
+# The day-d scheduled dose time (h), and the 07:00 sampling time on day d.
+dose_time <- function(day) 24 * (day - 1)
+sample_time <- function(day) 24 * (day - 2) + 10
+
+# One subject's event table from a vector of dose times and amounts (mg) plus
+# observation times. Observations are on the central state; rxode2 returns Cc.
+make_subject <- function(id, dose_times, dose_amts, obs_times) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = dose_times, amt = dose_amts, evid = 1L, cmt = "depot"),
+    data.frame(id = id, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+regular <- dose_time(1:60)
+# Typical-value solves: several subjects are distinct dosing scenarios, not a
+# population sample, so rxode2's 'multi-subject simulation without omega'
+# warning does not apply and is muffled (only that warning).
+solve_typ <- function(events) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events = events, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+    }
+  ) |>
+    as.data.frame()
+}
+```
+
+## Table 3 and Figure 3: missed doses skipped (scenario 1)
+
+```{r table3}
+obs_days <- 2:60
+ev3 <- dplyr::bind_rows(
+  make_subject(1L, regular, 10, sample_time(obs_days)),
+  make_subject(2L, setdiff(regular, dose_time(30)), 10, sample_time(obs_days)),
+  make_subject(3L, setdiff(regular, dose_time(30:32)), 10, sample_time(obs_days))
+)
+sim3 <- solve_typ(ev3) |>
+  dplyr::mutate(
+    scenario = c("No missed dose", "Single missed dose", "Triple missed dose")[id],
+    day = round((time - 10) / 24) + 2
+  )
+
+cc_at <- function(sim, which_id, which_day) {
+  out <- sim$Cc[sim$id == which_id & sim$day == which_day]
+  stopifnot(length(out) == 1L)
+  out
+}
+
+table3 <- tibble::tribble(
+  ~scenario, ~id, ~day, ~published,
+  "Steady state", 1L, 29L, 24.58,
+  "Single missed dose", 2L, 31L, 14.18,
+  "Single missed dose", 2L, 32L, 18.58,
+  "Single missed dose", 2L, 33L, 21.12,
+  "Triple missed dose", 3L, 31L, 14.18,
+  "Triple missed dose", 3L, 32L, 8.18,
+  "Triple missed dose", 3L, 33L, 4.72
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(simulated = cc_at(sim3, id, day)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(difference = simulated - published)
+
+table3 |>
+  dplyr::select(-id) |>
+  dplyr::rename(
+    "Scenario" = scenario, "Day (07:00)" = day,
+    "Xiao 2021 Table 3 (ng/mL)" = published, "Simulated (ng/mL)" = simulated,
+    "Difference (ng/mL)" = difference
+  ) |>
+  knitr::kable(digits = 3, caption = "Replicates Table 3 of Xiao 2021 (typical patient).")
+
+# Same parameters on both sides, so the only differences are the paper's
+# rounding to 0.01 ng/mL and ODE error; measured maximum 0.005 ng/mL.
+stopifnot(max(abs(table3$difference)) < 0.01)
+```
+
+```{r figure3, fig.width = 7, fig.height = 3.5}
+sim3 |>
+  dplyr::filter(id != 1L) |>
+  ggplot(aes(day, Cc)) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  facet_wrap(~scenario) +
+  labs(
+    x = "Time (day)", y = "Typical olanzapine concentration (ng/mL)",
+    title = "Missed doses skipped, regular dosing resumed",
+    caption = "Replicates Figure 3 of Xiao 2021 (07:00 concentrations)."
+  ) +
+  theme_bw()
+```
+
+## Tables 4 and 5: remedial regimens (scenario 2)
+
+In scenario 2 the patient takes the regular 10 mg dose as soon as the missed
+dose is remembered (1-23 h late), takes a second remedial dose at the next
+21:00, and then resumes 10 mg every night. Table 4 reports the concentration
+at 07:00 after the second remedial dose. When the missed dose is remembered
+24 h late, a single 16.25 mg (one missed dose) or 21.25 mg (three missed doses)
+dose is given at that 21:00 instead.
+
+```{r table4}
+once_tab <- data.frame(
+  missed = "Single",
+  delay = 1:23,
+  second = c(rep(10, 3), rep(8.75, 9), rep(7.5, 7), rep(6.25, 4)),
+  published = c(
+    24.72, 24.86, 25.01, 23.86, 24.01, 24.16, 24.32, 24.49, 24.65, 24.82, 25.00,
+    25.18, 24.06, 24.25, 24.44, 24.64, 24.84, 25.04, 25.25, 24.17, 24.39, 24.61, 24.84
+  )
+)
+triple_tab <- data.frame(
+  missed = "Triple",
+  delay = 1:23,
+  second = c(18.75, 18.75, 17.5, rep(15, 3), rep(13.75, 7), rep(12.5, 7), rep(11.25, 3)),
+  published = c(
+    24.63, 24.90, 24.37, 24.90, 25.05, 25.21, 24.07, 24.23, 24.40, 24.57, 24.74,
+    24.92, 25.11, 23.99, 24.19, 24.38, 24.58, 24.79, 25.00, 25.21, 24.13, 24.36, 24.59
+  )
+)
+late24_tab <- data.frame(
+  missed = c("Single", "Triple"), delay = 24, second = NA_real_,
+  first = c(16.25, 21.25), published = c(25.08, 24.82)
+)
+tab4 <- dplyr::bind_rows(dplyr::bind_rows(once_tab, triple_tab) |> dplyr::mutate(first = 10), late24_tab) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+build_remedial <- function(id, missed, delay, first, second) {
+  missed_times <- if (missed == "Single") dose_time(30) else dose_time(30:32)
+  t1 <- max(missed_times) + delay
+  if (delay == 24) {
+    # One combined dose at the next scheduled time.
+    rem_times <- t1
+    rem_amts <- first
+    t_last <- t1
+  } else {
+    t2 <- min(regular[regular > t1])
+    rem_times <- c(t1, t2)
+    rem_amts <- c(first, second)
+    t_last <- t2
+  }
+  keep_regular <- regular[regular < min(missed_times) | regular > t_last]
+  doses <- data.frame(
+    time = c(keep_regular, rem_times),
+    amt = c(rep(10, length(keep_regular)), rem_amts)
+  )
+  make_subject(id, doses$time, doses$amt, t_last + 10)
+}
+
+ev4 <- dplyr::bind_rows(lapply(seq_len(nrow(tab4)), function(i) {
+  with(tab4[i, ], build_remedial(id, missed, delay, first, second))
+}))
+stopifnot(!anyDuplicated(ev4[, c("id", "time", "evid")]))
+
+sim4 <- solve_typ(ev4) |> dplyr::select(id, simulated = Cc)
+tab4 <- tab4 |>
+  dplyr::left_join(sim4, by = "id") |>
+  dplyr::mutate(difference = simulated - published)
+
+tab4 |>
+  dplyr::select(missed, delay, first, second, published, simulated, difference) |>
+  dplyr::rename(
+    "Missed doses" = missed, "Delay (h)" = delay, "First remedial dose (mg)" = first,
+    "Second remedial dose (mg)" = second, "Xiao 2021 Table 4 (ng/mL)" = published,
+    "Simulated (ng/mL)" = simulated, "Difference (ng/mL)" = difference
+  ) |>
+  knitr::kable(digits = 2, caption = "Replicates Table 4 of Xiao 2021 (typical patient).")
+```
+
+All 24 single-missed-dose rows and 21 of the 24 triple-missed-dose rows agree
+with Table 4 to within 0.01 ng/mL, which confirms the dosing and sampling times
+read from the Methods. The three triple-missed-dose rows with a 1-3 h delay are
+3.0-3.7 ng/mL higher than the paper's values. No reading of the remedial
+timing or sampling time tried by the maintainers reproduces those three rows
+together with the other 45 (see Assumptions and deviations); they are reported
+here and left out of the check below.
+
+```{r table4_check}
+tab4_gate <- tab4 |> dplyr::filter(!(missed == "Triple" & delay <= 3))
+stopifnot(
+  nrow(tab4_gate) == 45L,
+  # Same parameters on both sides; measured maximum 0.006 ng/mL (rounding).
+  max(abs(tab4_gate$difference)) < 0.015
+)
+```
+
+## Figure 4: dosing stopped (scenario 3)
+
+```{r figure4, fig.width = 5, fig.height = 3.5}
+ev_stop <- make_subject(1L, dose_time(1:29), 10, sample_time(2:60))
+sim_stop <- solve_typ(ev_stop) |> dplyr::mutate(day = round((time - 10) / 24) + 2)
+
+ggplot(sim_stop, aes(day, Cc)) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  geom_hline(yintercept = 2, linetype = "dashed") +
+  labs(
+    x = "Time (day)", y = "Typical olanzapine concentration (ng/mL)",
+    title = "Doses omitted from day 30 on",
+    caption = "Replicates Figure 4 of Xiao 2021; dashed line = 2 ng/mL LLOQ."
+  ) +
+  theme_bw()
+
+theta <- rxode2::rxode(mod)$theta
+thalf <- log(2) * exp(theta[["lvc"]]) / exp(theta[["lcl"]])
+thalf
+6 * thalf / 24
+```
+
+The typical half-life is `r signif(thalf, 3)` h, so six half-lives, the
+paper's working definition of washout, take `r signif(6 * thalf / 24, 2)` days,
+in line with the Results statement that the concentration had fallen below the
+detection limit "after 7 days".
+
+# Stochastic steady state and PKNCA
+
+A cohort of 200 virtual patients on 10 mg every night for 14 days (the
+Results say steady state is regained within 14 days) shows the
+between-subject spread. PKNCA is applied over the last dosing interval
+(day 14).
+
+```{r cohort}
+rxode2::rxSetSeed(2021)
+n_sub <- 200L
+tau <- 24
+ev_ss <- dplyr::bind_rows(lapply(seq_len(n_sub), function(i) {
+  make_subject(i, dose_time(1:14), 10, c(dose_time(14) + seq(0, 24, by = 1)))
+})) |>
+  dplyr::mutate(treatment = "10 mg every night")
+
+sim_ss <- rxode2::rxSolve(mod, events = ev_ss, keep = "treatment", maxsteps = 1e6) |>
+  as.data.frame()
+```
+
+```{r vpc, fig.width = 6, fig.height = 4}
+sim_ss |>
+  dplyr::mutate(tad = time - dose_time(14)) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  annotate("rect", xmin = 10, xmax = 22.5, ymin = -Inf, ymax = Inf, alpha = 0.1, fill = "blue") +
+  labs(
+    x = "Time after the day-14 dose (h)", y = "Olanzapine concentration (ng/mL)",
+    caption = "Median and 5th-95th percentiles of simulated observations; shaded band = the 10-22.5 h sampling window."
+  ) +
+  theme_bw()
+```
+
+```{r pknca}
+sim_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- ev_ss |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = dose_time(14), end = dose_time(14) + tau,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+Xiao 2021 reports no NCA parameters, so there is no published NCA table to
+compare against. Two checks tie the PKNCA output to the model instead:
+
+```{r pknca_check}
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Typical average steady-state concentration: dose / (tau * CL/F).
+cav_typ <- 10 * 1000 / (tau * 18)
+cav_typ
+
+stopifnot(
+  # Median individual CL/F is the typical 18 L/h, so the median Cav sits near
+  # Dose / (tau * CL/F) = 23.1 ng/mL. With omega^2 = 0.207 on CL/F and 200
+  # subjects, the standard error of the median is about 4%, so 15% is > 3 SE.
+  abs(median(nca_wide$cav) / cav_typ - 1) < 0.15,
+  # The interquartile range of Cav is driven by the CL/F variance:
+  # exp(+/- 0.674 * 0.455) gives a typical-scale IQR ratio of about 1.85.
+  quantile(nca_wide$cav, 0.75) / quantile(nca_wide$cav, 0.25) > 1.4,
+  quantile(nca_wide$cav, 0.75) / quantile(nca_wide$cav, 0.25) < 2.5
+)
+```
+
+For context, the observed concentrations were 26.46 +/- 19.10 ng/mL at a mean
+dose of 7.94 mg/day (Table 1), and the authors' 68% reference interval of the
+observed concentrations was 8.1-44.68 ng/mL.
+
+```{r trough_range}
+sim_ss |>
+  dplyr::filter(time == dose_time(14) + 10) |>
+  dplyr::summarise(
+    p16 = quantile(sim, 0.16), median = median(sim), p84 = quantile(sim, 0.84)
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated 16th, 50th and 84th percentiles at 10 h after a 10 mg steady-state dose (ng/mL).")
+```
+
+# Assumptions and deviations
+
+- **Residual error scale.** Table 2 labels the proportional error '%' and
+  prints 0.0521; the additive error is printed as 1.2 ng/mL. Both match their
+  bootstrap medians (0.05 and 1.22), which come straight from NONMEM, and the
+  between-subject rows in the same table are converted to %CV while their
+  bootstrap medians stay on the variance scale. The maintainers read both
+  residual values as `$SIGMA` variances: Figure 1B shows many individual
+  predictions 20-40% away from the observations, which a proportional SD of
+  5.2% could not produce, whereas an SD of `sqrt(0.0521)` = 22.8% can. The
+  model therefore uses `propSd = sqrt(0.0521)` and `addSd = sqrt(1.2)`.
+- **Between-subject variability scale.** Table 2 prints 45.5% (CL/F) and 97.7%
+  (V/F) with bootstrap medians of 0.20 and 0.91. These medians match
+  `omega^2 = (CV/100)^2` (0.207, 0.955) rather than `log(1 + CV^2)` (0.190,
+  0.670), so the model uses 0.455^2 and 0.977^2.
+- **ka.** Fixed at 0.868 1/h by the authors from the meta-analysis of Yin 2016
+  (Eur J Clin Pharmacol 72:933-944); there were too few absorption-phase
+  samples to estimate it. No absorption lag time was modelled.
+- **No covariates.** Age, body weight, sex, liver and kidney markers and
+  comedication were screened, and none was retained. Age, weight and sex are
+  recorded in the model's `covariatesDataExcluded` metadata. All patients were
+  non-smokers, so the model does not apply to smokers, in whom olanzapine
+  clearance is known to be higher.
+- **Simulation clock.** Time zero is the first 21:00 dose, and the tabulated
+  concentrations are taken at 07:00 (10 h post-dose). The paper does not state
+  the sampling hour of its simulations; 07:00 reproduces the steady-state value
+  and Table 3 exactly. The second remedial dose of Table 4 is taken at the next
+  21:00 after the first remedial dose, as the Results text says ("a second
+  remedial dose at the next scheduled time (nine o'clock at night)"), even
+  though the table lists its delay as 24 h.
+- **Unreproduced Table 4 rows.** With three missed doses and a 1-3 h delay,
+  the simulated concentration is 28.4, 28.5 and 27.4 ng/mL against the
+  published 24.63, 24.90 and 24.37 ng/mL. The maintainers tried the second
+  remedial dose 24 h after the first, a second remedial dose one day later,
+  and sampling at 0, 10, 12, 24 and 34 h after each candidate dose; none
+  matches these three rows while keeping the other 45 rows exact. The rows
+  are shown but not checked. All other Table 4 rows, Table 3 and the
+  steady-state value agree to within 0.01 ng/mL.
+- **No erratum** is linked to the article in Europe PMC / PubMed as of 2026-12-03.

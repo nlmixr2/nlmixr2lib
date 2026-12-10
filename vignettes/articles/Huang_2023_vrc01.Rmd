@@ -1,0 +1,467 @@
+---
+title: "VRC01 with tenofovir-emtricitabine PrEP (Huang 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VRC01 with tenofovir-emtricitabine PrEP (Huang 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r libs, message = FALSE}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Huang_2023_vrc01"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Huang_2023_vrc01"))$description`
+* Article: <https://doi.org/10.1038/s41467-023-43399-5> (open access; the
+  parameter tables are in Supplementary Information, Supplementary Tables 3,
+  6 and 7)
+
+Huang 2023 asked whether oral HIV-1 pre-exposure prophylaxis (PrEP) with
+emtricitabine/tenofovir disoproxil fumarate (FTC/TDF) changes the
+pharmacokinetics of the broadly neutralizing antibody VRC01. The authors fitted
+a two-compartment Monolix model to VRC01 serum concentrations from 48
+participants of the Antibody Mediated Prevention (AMP) trial HVTN 704/HPTN 085.
+They report three fits:
+
+1. a **base model** with no covariates (Supplementary Table 3), whose
+   individual estimates fed the paper's main TMLE comparison of PrEP and
+   non-PrEP users (Table 2, Figure 3);
+2. the **final model**, which adds a time-varying PrEP indicator on log(CL)
+   (Supplementary Table 6; Supplementary Figure 7 calls it "the final
+   time-dependent PrEP popPK model");
+3. a sensitivity version of the final model that also adds body weight on
+   log(CL) (Supplementary Table 7).
+
+The packaged model `Huang_2023_vrc01` is the final model (2). The base model
+and the weight-adjusted sensitivity model are not packaged; their estimates are
+listed under "Assumptions and deviations".
+
+# Population
+
+The 48 participants were HIV-1-uninfected cisgender men and transgender persons
+who have sex with men at US sites of HVTN 704/HPTN 085 (NCT02716675). They were
+sampled so that 24 were oral FTC/TDF PrEP users and 24 were non-PrEP users, with
+12 of each group in the 10 mg/kg arm and 12 in the 30 mg/kg arm (Table 1).
+VRC01 was given as ten intravenous infusions every 8 weeks; 94% of participants
+received all ten (Supplementary Table 2). Median (range) body weight was 75.2
+(59.9-130.2) kg in non-PrEP users and 80.8 (55.7-106.1) kg in PrEP users; median
+age 31 (19-50) and 27 (20-43) years; one participant was assigned female sex at
+birth; 25% and 29% identified as Black or African American (Table 1). Seventeen
+PrEP users started PrEP during the study and seven before enrolment (Figure 1).
+
+Serum VRC01 was measured by ELISA about 4 and 8 weeks after each infusion, 5 days
+after the 2nd infusion (Day 61), and at Week 88, 16 weeks after the last
+infusion. The lower limit of quantification was 1.0 ug/mL; values below it were
+set to 0.5 ug/mL.
+
+The same information is available programmatically via
+`readModelDb("Huang_2023_vrc01")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment IV model, first-order elimination from central | n/a | Methods, "Population pharmacokinetics (PopPK) modeling" |
+| IIV on CL and Vp only (exponential) | n/a | Methods, same section |
+| `lcl` (CL, no PrEP) | 0.52 L/day | Supplementary Table 6 |
+| `lvc` (Vc) | 4.81 L | Supplementary Table 6 |
+| `lq` (Q) | 0.56 L/day | Supplementary Table 6 |
+| `lvp` (Vp) | 4.94 L | Supplementary Table 6 |
+| `e_conmed_tenofovir_disoproxil_cl` | 0.02 on log(CL) | Supplementary Table 6, "PrEP effect on Ln(CL) (PrEP vs. non-PrEP)"; Results: CL "1.02 (95% CI: 1.02, 1.03) fold higher when PrEP was detected" |
+| `etalcl` | 0.24^2 = 0.0576 | Supplementary Table 6, "SD, clearance" 0.24 |
+| `etalvp` | 0.24^2 = 0.0576 | Supplementary Table 6, "SD, peripheral volume" 0.24 |
+| `propSd` | 0.24 | Supplementary Table 6, "Proportional error" |
+| PrEP indicator definition (DBS tenofovir-diphosphate detectable AND self-reported use, per visit) | n/a | Methods, "Population pharmacokinetics (PopPK) modeling" |
+
+# Virtual cohort
+
+The cohort mirrors the trial design: ten infusions every 8 weeks (days 0, 56,
+..., 504) at 10 or 30 mg/kg, followed to Week 88 (day 616). Body weight is drawn
+log-normally around the pooled median of about 78 kg and kept within the
+observed range 55.7-130.2 kg by redrawing out-of-range values, so that the band
+does not pile subjects up at its edges. PrEP status is held constant for the
+whole study in each arm (0 = never on PrEP, 1 = on PrEP at every visit). This is
+the same "as if all participants were PrEP users / non-PrEP users" contrast that
+the paper's TMLE analysis reports (Figure 3 caption).
+
+```{r cohort}
+# set.seed() seeds R's RNG (the body weights below); rxSetSeed() seeds rxode2's
+# random effects. rxode2's streams are per solver thread, so the simulated
+# cohort differs across machines; the assertions below allow for that.
+set.seed(20231128)
+rxode2::rxSetSeed(20231128)
+
+n_per_arm <- 100L
+dose_times <- seq(0, 504, by = 56)
+t_inf <- 1 / 24 # infusion duration (day); not reported, see Assumptions
+obs_times <- sort(unique(c(seq(0, 616, by = 1), 61, dose_times + t_inf)))
+
+draw_weight <- function(n, median_wt = 78, sdlog = 0.17, lo = 55.7, hi = 130.2) {
+  wt <- stats::rlnorm(n, log(median_wt), sdlog)
+  bad <- wt < lo | wt > hi
+  while (any(bad)) {
+    wt[bad] <- stats::rlnorm(sum(bad), log(median_wt), sdlog)
+    bad <- wt < lo | wt > hi
+  }
+  wt
+}
+
+make_arm <- function(n, dose_mgkg, prep, id_offset) {
+  subj <- tibble(id = id_offset + seq_len(n), WT = draw_weight(n))
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(
+      evid = 1L, cmt = "central", amt = dose_mgkg * WT,
+      rate = amt / t_inf
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+  bind_rows(doses, obs) |>
+    mutate(
+      CONMED_TENOFOVIR_DISOPROXIL = prep,
+      dose_group = paste(dose_mgkg, "mg/kg"),
+      prep_group = ifelse(prep == 1, "PrEP", "Non-PrEP")
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_arm(n_per_arm, 10, 0, 0L),
+  make_arm(n_per_arm, 10, 1, n_per_arm),
+  make_arm(n_per_arm, 30, 0, 2L * n_per_arm),
+  make_arm(n_per_arm, 30, 1, 3L * n_per_arm)
+) |>
+  mutate(arm = paste(dose_group, prep_group, sep = ", "))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Huang_2023_vrc01")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("dose_group", "prep_group", "arm", "WT")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2b: concentration summaries by visit type
+
+Figure 2b of Huang 2023 shows, for each dose group and PrEP group, the
+concentration 5 days after the 2nd infusion (Day 61), the geometric mean of the
+concentrations 4 weeks and 8 weeks after each infusion, and the Week 88
+concentration. Read by eye from the figure, the group geometric means are about
+60-70 ug/mL (10 mg/kg) and 200 ug/mL (30 mg/kg) at Day 61, about 20 and 55
+ug/mL four weeks after an infusion, and about 4-6 and 10-15 ug/mL eight weeks
+after an infusion. Week 88 values are near or below the quantification limit
+(1.0 ug/mL, imputed as 0.5 ug/mL) in most participants.
+
+```{r figure-2b, fig.height = 5}
+visit_times <- bind_rows(
+  tibble(visit = "Day 61", time = 61),
+  tibble(visit = "4 weeks post infusion", time = dose_times + 28),
+  tibble(visit = "8 weeks post infusion", time = dose_times[-1]),
+  tibble(visit = "Week 88", time = 616)
+) |>
+  mutate(visit = factor(visit, levels = unique(visit)))
+
+fig2b <- sim |>
+  inner_join(visit_times, by = "time", relationship = "many-to-many") |>
+  group_by(id, dose_group, prep_group, visit) |>
+  summarise(gm_subject = exp(mean(log(Cc))), .groups = "drop")
+
+fig2b_gm <- fig2b |>
+  group_by(dose_group, prep_group, visit) |>
+  summarise(gm = exp(mean(log(gm_subject))), .groups = "drop")
+
+ggplot(fig2b, aes(visit, gm_subject, colour = prep_group)) +
+  geom_point(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.6),
+             alpha = 0.25, size = 0.8) +
+  geom_point(data = fig2b_gm, aes(y = gm), shape = 95, size = 12,
+             position = position_dodge(width = 0.6)) +
+  facet_wrap(~dose_group, ncol = 1) +
+  scale_y_log10() +
+  scale_colour_manual(values = c("Non-PrEP" = "blue", "PrEP" = "red")) +
+  labs(
+    x = NULL, y = "VRC01 serum concentration (ug/mL)", colour = NULL,
+    caption = "Replicates Figure 2b of Huang 2023 (simulated; bars are group geometric means)."
+  ) +
+  theme_bw()
+
+fig2b_gm |>
+  tidyr::pivot_wider(names_from = visit, values_from = gm) |>
+  knitr::kable(digits = 1, caption = "Simulated group geometric means (ug/mL).")
+```
+
+The simulated Day 61 and 8-week geometric means match the levels in Figure 2b.
+The 4-week means are about 15-20% below the figure's bars. The simulated PrEP
+and non-PrEP groups are almost the same, because the final model's PrEP effect
+on CL is only 2%. The larger gap that Figure 2b shows between the observed
+groups, most visible at Week 88 in the 30 mg/kg arm, is not reproduced; see
+the comparison with Table 2 below. The simulated Week 88 values are unaffected
+by the 0.5 ug/mL substitution applied to the observed data below 1.0 ug/mL.
+
+## Concentration-time profiles
+
+```{r profiles}
+sim |>
+  filter(time > 0) |>
+  group_by(time, dose_group, prep_group) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = prep_group, fill = prep_group)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~dose_group, ncol = 1) +
+  scale_y_log10() +
+  scale_colour_manual(values = c("Non-PrEP" = "blue", "PrEP" = "red")) +
+  scale_fill_manual(values = c("Non-PrEP" = "blue", "PrEP" = "red")) +
+  labs(
+    x = "Time since first infusion (day)", y = "VRC01 serum concentration (ug/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 90% interval; compare with the observed profiles in Figure 2a of Huang 2023."
+  ) +
+  theme_bw()
+```
+
+# Typical-value checks
+
+These checks use the model with random effects removed, so their two sides
+share the same parameters and agree to numerical precision.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_events <- function(prep_switch_day = Inf) {
+  doses <- tibble(time = dose_times, evid = 1L, amt = 780, rate = 780 / t_inf)
+  obs <- tibble(time = obs_times, evid = 0L, amt = 0, rate = 0)
+  bind_rows(doses, obs) |>
+    mutate(
+      id = 1L, cmt = "central",
+      CONMED_TENOFOVIR_DISOPROXIL = as.numeric(time >= prep_switch_day)
+    ) |>
+    arrange(time, desc(evid))
+}
+
+typ_off <- rxode2::rxSolve(mod_typ, typ_events(Inf)) |> as.data.frame()
+typ_on <- rxode2::rxSolve(mod_typ, typ_events(0)) |> as.data.frame()
+typ_switch <- rxode2::rxSolve(mod_typ, typ_events(168)) |> as.data.frame()
+
+# Closed-form two-compartment half-lives from the typical parameters.
+two_cmt_half_lives <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  root <- sqrt(s^2 - 4 * k10 * k21)
+  log(2) / c(distribution = (s + root) / 2, elimination = (s - root) / 2)
+}
+p <- typ_off[1, ]
+hl_off <- two_cmt_half_lives(p$cl, p$vc, p$q, p$vp)
+p_on <- typ_on[1, ]
+hl_on <- two_cmt_half_lives(p_on$cl, p_on$vc, p_on$q, p_on$vp)
+
+# Steady-state AUC over the 10th dosing interval divided by dose equals 1/CL.
+auc_tau <- function(d, start, end) {
+  d <- d[d$time >= start & d$time <= end, ]
+  sum(diff(d$time) * (head(d$Cc, -1) + tail(d$Cc, -1)) / 2)
+}
+fine <- function(prep) {
+  ev <- typ_events(if (prep == 1) 0 else Inf)
+  ev <- bind_rows(
+    ev,
+    tibble(id = 1L, time = seq(504, 560, by = 0.05), evid = 0L, amt = 0, rate = 0,
+           cmt = "central", CONMED_TENOFOVIR_DISOPROXIL = prep)
+  ) |>
+    distinct(time, evid, .keep_all = TRUE) |>
+    arrange(time, desc(evid))
+  rxode2::rxSolve(mod_typ, ev) |> as.data.frame()
+}
+auc_dn_off <- auc_tau(fine(0), 504, 560) / 780
+auc_dn_on <- auc_tau(fine(1), 504, 560) / 780
+
+typical_tbl <- tibble(
+  Quantity = c("CL (L/day)", "Distribution half-life (day)", "Elimination half-life (day)",
+               "Dose-normalized steady-state AUC (day/L)"),
+  `Non-PrEP` = c(p$cl, hl_off[["distribution"]], hl_off[["elimination"]], auc_dn_off),
+  PrEP = c(p_on$cl, hl_on[["distribution"]], hl_on[["elimination"]], auc_dn_on)
+)
+knitr::kable(typical_tbl, digits = 3, caption = "Typical-value PK of the final model.")
+
+cl_before <- typ_switch$cl[typ_switch$time == 167]
+cl_after <- typ_switch$cl[typ_switch$time == 169]
+
+stopifnot(
+  # Steady-state AUC over one interval equals Dose / CL (10 doses reach steady state).
+  abs(auc_dn_off * p$cl - 1) < 0.01,
+  abs(auc_dn_on * p_on$cl - 1) < 0.01,
+  # The PrEP indicator multiplies CL by exp(0.02) and changes nothing else.
+  abs(p_on$cl / p$cl - exp(0.02)) < 1e-8,
+  abs(p_on$vp - p$vp) < 1e-10,
+  # A mid-study switch to PrEP changes CL from that visit on.
+  abs(cl_after / cl_before - exp(0.02)) < 1e-8,
+  # Typical half-lives agree with the paper's mean individual half-lives
+  # (Table 2: distribution 2.35-2.37 day, elimination 16.8-17.4 day).
+  abs(hl_off[["distribution"]] - 2.37) / 2.37 < 0.05,
+  abs(hl_off[["elimination"]] - 17.39) / 17.39 < 0.05
+)
+```
+
+# PKNCA validation
+
+NCA is run per arm on the 10th dosing interval (days 504-560) for the
+dose-normalized AUC, and on the washout after the last infusion (days 504-616)
+for the terminal half-life.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm, prep_group)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + prep_group + id,
+                             concu = "ug/mL", timeu = "day")
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm, prep_group)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + prep_group + id,
+                             doseu = "mg")
+
+intervals <- data.frame(
+  start = c(504, 504),
+  end = c(560, 616),
+  auclast.dn = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+nca_tbl <- as.data.frame(nca_res$result)
+
+nca_tbl |>
+  filter(PPTESTCD %in% c("auclast.dn", "half.life")) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(mean = mean(PPORRES), median = median(PPORRES), .groups = "drop") |>
+  knitr::kable(digits = 3, caption = "Simulated NCA by arm (auclast.dn in day/L; half.life in day).")
+```
+
+## Comparison against published values
+
+Table 2 of Huang 2023 reports covariate-adjusted **means** of individual PK
+features by PrEP group, pooled over the two dose groups. The simulated values
+below are means pooled the same way. The paper labels the dose-normalized AUC
+"day/mL"; its value equals 1/CL with CL in L/day, so the unit is day/L (the
+authors' response to the reviewers gives the AUC as concentration divided by
+dose multiplied by time).
+
+```{r nca-compare}
+sim_means <- nca_tbl |>
+  filter(PPTESTCD %in% c("auclast.dn", "half.life")) |>
+  group_by(prep_group, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop")
+
+published <- tibble::tribble(
+  ~prep_group, ~auclast.dn, ~half.life,
+  "Non-PrEP",  2.03,        17.39,
+  "PrEP",      1.74,        16.83
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_means,
+  reference = published,
+  by = "prep_group",
+  units = c(auclast.dn = "day/L", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table 2) means. * differs from reference by >20%.")
+
+pct <- function(g, code) {
+  s <- sim_means$PPORRES[sim_means$prep_group == g & sim_means$PPTESTCD == code]
+  r <- published[[code]][published$prep_group == g]
+  100 * (s - r) / r
+}
+stopifnot(
+  abs(pct("Non-PrEP", "auclast.dn")) < 15,
+  abs(pct("Non-PrEP", "half.life")) < 15,
+  abs(pct("PrEP", "half.life")) < 15
+)
+```
+
+The non-PrEP AUC and both terminal half-lives agree with Table 2. The PrEP AUC
+is about 10-15% higher than the published 1.74 day/L, and that is expected. In the
+final model PrEP raises CL by only 2% (exp(0.02)), whereas the Table 2 contrast
+(CL 0.60 vs 0.52 L/day, AUC 1.74 vs 2.03 day/L) comes from a different
+analysis: a TMLE comparison of the individual estimates of the covariate-free
+base model, adjusted for age, weight, race, creatinine clearance, risk score,
+IFN-gamma and IL-10. The paper itself reports both numbers ("The same trend was
+observed, showing a clearance rate that is 1.02 ... fold higher when PrEP was
+detected"). The packaged model reproduces the final model as published; it is
+not tuned toward the TMLE contrast.
+
+# Assumptions and deviations
+
+- **Which model is packaged.** The final time-varying PrEP model
+  (Supplementary Table 6) is packaged. For reference, the base model
+  (Supplementary Table 3) estimates were CL 0.54 L/day, Vc 5.19 L, Q 0.56
+  L/day, Vp 4.85 L, SD of the CL and Vp random effects 0.24 and 0.25, and
+  proportional error 0.24. The sensitivity model with body weight
+  (Supplementary Table 7) estimated CL 0.53 L/day, Vc 5.53 L, Q 0.51 L/day,
+  Vp 4.59 L, a body-weight effect on Ln(CL) of 0.01 (RSE 42.66%), a PrEP effect
+  of 0.02, SDs 0.22 and 0.25 and proportional error 0.24. It is not packaged
+  because the paper does not give the centring value or transformation of body
+  weight, and it is a sensitivity analysis rather than the reported final
+  model.
+- **Covariate coding.** Monolix reports the PrEP effect as a coefficient on
+  Ln(CL); the model uses `cl = exp(lcl + etalcl + 0.02 * CONMED_TENOFOVIR_DISOPROXIL)`
+  with non-PrEP as the reference (Supplementary Table 6 row "PrEP vs.
+  non-PrEP"; Results "1.02 ... fold higher when PrEP was detected").
+  `CONMED_TENOFOVIR_DISOPROXIL` should be 1 at visits where dried-blood-spot
+  tenofovir-diphosphate is detectable and PrEP use is self-reported, and 0
+  otherwise, carried forward to the next visit (Methods). The maintainers
+  registered this column as a new canonical covariate for FTC/TDF use.
+- **Unusually narrow confidence intervals.** Supplementary Table 6 gives RSEs
+  of 0.58% for Vc, 0.43% for Q and 12.9% for the PrEP effect, much tighter
+  than in the base model (4.96% and 18.4% for Vc and Q). The values are used as
+  printed.
+- **Random effects and residual error.** Monolix reports random-effect
+  standard deviations; they are squared to give the `ini()` variances
+  (0.24^2 = 0.0576 for CL and Vp). No correlation between the two random
+  effects is reported, so none is included. The residual error is
+  proportional, as stated in Supplementary Table 6.
+- **Infusion duration.** The paper does not state the infusion duration; the
+  simulations use 1 hour. For an antibody with a 2-day distribution half-life
+  this has no visible effect on the profiles or on the AUC.
+- **Virtual cohort.** Body weight is log-normal around 78 kg (pooled median of
+  Table 1) with a log-scale SD of 0.17, redrawn to stay within the observed
+  55.7-130.2 kg range; the paper gives no weight distribution beyond median and
+  range. Weight only sets the mg/kg dose, since the final model has no weight
+  effect. PrEP status is held constant within each simulated arm, whereas real
+  PrEP use in the trial started, stopped and resumed (Figure 1).
+- **Errata.** No correction notice for this article was found in Europe PMC on
+  2026-12-09.

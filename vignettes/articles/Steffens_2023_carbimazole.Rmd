@@ -1,0 +1,511 @@
+---
+title: "Carbimazole and levothyroxine in paediatric Graves' disease (Steffens 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Carbimazole and levothyroxine in paediatric Graves' disease (Steffens 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Steffens_2023_carbimazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Steffens_2023_carbimazole"))$description`
+* Article: <https://doi.org/10.3389/fmed.2023.1099470> (open access, PMC10188966)
+
+Steffens and colleagues built a pharmacometric model of free thyroxine (FT4)
+in children and adolescents with Graves' disease treated with carbimazole
+(CMZ), either alone or as block-and-replace therapy with levothyroxine (LT4).
+The model has two parts:
+
+* **Component I (PK, Equations 1-5)** -- oral CMZ is absorbed, converted to its
+  active metabolite methimazole (MMZ), and MMZ distributes into a peripheral
+  compartment. All PK parameters were fixed from the literature and product
+  labels to give a methimazole peak at 2 h and a 6 h elimination half-life;
+  no drug concentrations were measured in the study.
+* **Component II (PD, Equations 6-8)** -- a one-compartment T4 turnover model
+  extended from the authors' congenital-hypothyroidism model (Koch et al.).
+  Endogenous T4 production `kendoT4` is inhibited by MMZ through an Imax term,
+  LT4 enters through an absorption compartment, and FT4 is 0.03% of total T4
+  divided by a weight-scaled T4 volume. `kendoT4`, `IC50`, the T4 volume and
+  its weight exponent were estimated in Monolix; `kendoT4` depends on age at
+  diagnosis and disease severity.
+
+# Population
+
+The model was fitted to 494 FT4 measurements from 44 children and adolescents
+(75% female) with Graves' disease treated between 1990 and 2020 at four Swiss
+paediatric hospitals (Basel, Bern, Zurich, St. Gallen). Median age at diagnosis
+was 11.0 years (IQR 8.4-13.5; about 2-17 years in Figure 3) and median weight
+31.4 kg (IQR 27.8-50.0). Severity at diagnosis followed the Leger grading on FT4:
+13 mild (< 50 pmol/L), 15 moderate (50-70 pmol/L) and 16 severe (> 70 pmol/L),
+with a median FT4 at diagnosis of 59.9 pmol/L (Table 1). Twenty-seven patients
+(61%) received CMZ monotherapy three times daily (median starting dose
+0.72 mg/kg/day); 17 switched to block-and-replace therapy at a median of day 75,
+with a median CMZ dose of 0.42 mg/kg/day at the switch and a median LT4 starting
+dose of 1.86 ug/kg/day once daily (Table 2). Median follow-up was 1.89 years.
+
+The same information is available programmatically via
+`readModelDb("Steffens_2023_carbimazole")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Steffens_2023_carbimazole.R`. The table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (kaC) | log(144) 1/day, fixed | Table 3; Results 'Component I' |
+| `lkmet_mmz` (kt) | log(28.8) 1/day, fixed | Table 3; Results 'Component I' |
+| `fm` (fM) | 0.61, fixed | Table 3; Methods (MW 114.17 / 186.23) |
+| `lkel_mmz` (kelM) | log(2.77) 1/day, fixed | Table 3 (6 h half-life) |
+| `lk12_mmz`, `lk21_mmz` (k12, k21) | log(2.4) 1/day each, fixed | Table 3 |
+| `lvc_mmz` (fVM) | log(0.5) L/kg, fixed | Table 3 |
+| `lka_lt4` (kaT4) | log(20) 1/day, fixed | Table 3 |
+| `lfdepot_lt4` (LT4 bioavailability) | log(0.6), fixed | Results 'Component II' text |
+| `lkin_t4_serum` (kendoT4) | log(261) nmol/day | Table 3 |
+| `lkout_t4_serum` (kelT4) | log(0.1) 1/day, fixed | Table 3 |
+| `limax` (Imax) | log(0.9), fixed | Table 3 |
+| `lic50` (IC50) | log(0.024) mg/L | Table 3 |
+| `lv_t4_serum` (fVT4) | log(20.3) L | Table 3 |
+| `e_wt_v_t4_serum` (beta) | 0.7 | Table 3 |
+| `e_age_diagnosis_kin_t4_serum` | 0.464 | Table 3; covariate equation (AGERef = 8.98 years) |
+| `e_graves_sev_kin_t4_serum` (Cat 1) | 0.52 | Table 3 |
+| `e_graves_mod_kin_t4_serum` (Cat 2) | 0.16 | Table 3 |
+| `etalkin_t4_serum` | 0.04^2 = 0.0016 | Table 3 (SD 0.04) |
+| `etalic50` | 0.77^2 = 0.5929 | Table 3 (SD 0.77) |
+| `etalv_t4_serum` | 0.1^2 = 0.01, fixed | Table 3 (SD 0.1 fix) |
+| `etae_wt_v_t4_serum` | 0.25^2 = 0.0625, fixed | Table 3 (SD 0.25 fix) |
+| `propSd` | 0.344 | Table 3 |
+| `d/dt(depot)`, `d/dt(central)` | n/a | Equations 1-2 |
+| `d/dt(central_mmz)`, `d/dt(peripheral1_mmz)`, `Cc_mmz` | n/a | Equations 3-5 |
+| `d/dt(depot_lt4)`, `d/dt(t4_serum)`, `t4_serum(0)` | n/a | Equations 6-7 |
+| LT4 ug-to-nmol factor 1.29 | n/a | Methods, text after Equation 8 (MW 776.9) |
+| `ft4 = 0.3 * t4_serum / v_t4_serum`, WRef = 42.7 kg | n/a | Equation 8; Results 'Component II' |
+
+```{r model}
+mod <- readModelDb("Steffens_2023_carbimazole")
+mod_typ <- rxode2::zeroRe(rxode2::rxode2(mod))
+```
+
+# Structural checks
+
+## Pre-treatment equilibrium
+
+Equation 7 starts T4 at `kendoT4 / kelT4`, so without treatment FT4 must stay at
+`0.3 * kendoT4 / (kelT4 * V_T4)`. The typical subject below has mild disease,
+is 8.98 years old (the centring age) and weighs 42.7 kg (the reference weight),
+so the closed form is `0.3 * 261 / (0.1 * 20.3)`.
+
+```{r equilibrium}
+covs_ref <- data.frame(WT = 42.7, AGE_DIAGNOSIS = 8.98, DIS_GRAVES_SEV = 0L, DIS_GRAVES_MOD = 0L)
+ev_eq <- cbind(
+  data.frame(id = 1L, time = seq(0, 60, by = 5), evid = 0L, amt = 0, cmt = "t4_serum"),
+  covs_ref
+)
+sim_eq <- rxode2::rxSolve(mod_typ, ev_eq, returnType = "data.frame")
+ft4_closed <- 0.3 * 261 / (0.1 * 20.3)
+ft4_closed
+range(sim_eq$ft4)
+# Same parameters on both sides, so only solver error separates them.
+stopifnot(max(abs(sim_eq$ft4 / ft4_closed - 1)) < 1e-6)
+```
+
+## Levothyroxine input: bioavailability and unit conversion
+
+At steady state a once-daily LT4 dose of `D` ug adds
+`0.6 * 1.29 * D / kelT4` nmol to the dosing-interval average of T4. Solving the
+same subject with and without LT4 and averaging the difference over the last
+day pins `F = 0.6`, the 1.29 nmol/ug conversion and `kelT4` together.
+
+```{r lt4-superposition}
+lt4_dose <- 1.86 * 42.7 # ug/day, the Table 2 median starting dose per kg
+obs_grid <- seq(149, 150, by = 1 / 96)
+ev_obs <- data.frame(id = 1L, time = obs_grid, evid = 0L, amt = 0, cmt = "t4_serum")
+ev_lt4 <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = lt4_dose, cmt = "depot_lt4", ii = 1, addl = 149L),
+  ev_obs
+) |>
+  cbind(covs_ref)
+ev_none <- cbind(ev_obs, covs_ref)
+t4_lt4 <- rxode2::rxSolve(mod_typ, ev_lt4, returnType = "data.frame")
+t4_none <- rxode2::rxSolve(mod_typ, ev_none, returnType = "data.frame")
+# Trapezoidal mean over one full dosing interval
+interval_mean <- function(time, y) sum(diff(time) * (head(y, -1) + tail(y, -1)) / 2) / diff(range(time))
+delta_sim <- interval_mean(t4_lt4$time, t4_lt4$t4_serum) - interval_mean(t4_none$time, t4_none$t4_serum)
+delta_closed <- 0.6 * 1.29 * lt4_dose / 0.1
+c(simulated = delta_sim, closed_form = delta_closed)
+stopifnot(abs(delta_sim / delta_closed - 1) < 1e-3)
+```
+
+# Replicate published figures
+
+## Figure 5: endogenous T4 production by age and severity
+
+Figure 5 plots the typical `kendoT4` against age at diagnosis for each
+severity group. The maintainers digitised the three curves at two ages from
+the published figure; the model's `kin_t4_serum` is computed from a
+typical-value solve.
+
+```{r figure-5}
+fig5_grid <- tidyr::expand_grid(
+  AGE_DIAGNOSIS = sort(unique(c(seq(2, 18, by = 0.25), 12.52, 17.2))),
+  severity = c("mild", "moderate", "severe")
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(), time = 0, evid = 0L, amt = 0, cmt = "t4_serum", WT = 42.7,
+    DIS_GRAVES_SEV = as.integer(severity == "severe"),
+    DIS_GRAVES_MOD = as.integer(severity == "moderate")
+  )
+sim_fig5 <- rxode2::rxSolve(mod_typ, fig5_grid, keep = "severity", returnType = "data.frame")
+
+ggplot(sim_fig5, aes(AGE_DIAGNOSIS, kin_t4_serum, linetype = severity)) +
+  geom_line() +
+  scale_linetype_manual(values = c(severe = "solid", moderate = "dashed", mild = "dotdash")) +
+  coord_cartesian(ylim = c(0, 650)) +
+  labs(
+    x = "Age at diagnosis (years)", y = "Endogenous T4 production rate (nmol/day)",
+    linetype = "Severity", caption = "Replicates Figure 5 of Steffens 2023."
+  )
+
+# Digitised from Figure 5 (pixel-calibrated on the 100 nmol/day and 2.5-year gridlines)
+fig5_digitised <- tibble::tribble(
+  ~AGE_DIAGNOSIS, ~severity,  ~kendo_fig,
+  12.52,          "severe",   512,
+  12.52,          "moderate", 357,
+  12.52,          "mild",     305,
+  17.20,          "severe",   593.5,
+  17.20,          "moderate", 413.9,
+  17.20,          "mild",     352.8
+)
+fig5_cmp <- fig5_digitised |>
+  dplyr::inner_join(
+    sim_fig5 |> dplyr::select(AGE_DIAGNOSIS, severity, kendo_model = kin_t4_serum),
+    by = c("AGE_DIAGNOSIS", "severity")
+  ) |>
+  dplyr::mutate(
+    kendo_equation = 261 * (AGE_DIAGNOSIS / 8.98)^0.464 *
+      exp(0.52 * (severity == "severe") + 0.16 * (severity == "moderate")),
+    pct_diff = 100 * (kendo_model / kendo_fig - 1)
+  )
+fig5_cmp |>
+  dplyr::select(AGE_DIAGNOSIS, severity, kendo_fig, kendo_model, pct_diff) |>
+  dplyr::rename(
+    "Age (years)" = AGE_DIAGNOSIS, "Severity" = severity,
+    "Figure 5 (nmol/day)" = kendo_fig, "Model (nmol/day)" = kendo_model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical endogenous T4 production rate: model vs digitised Figure 5.")
+stopifnot(
+  nrow(fig5_cmp) == 6,
+  # The model's covariate code must reproduce the paper's covariate equation exactly
+  all(abs(fig5_cmp$kendo_model / fig5_cmp$kendo_equation - 1) < 1e-8),
+  # Digitisation error is about one pixel (2 nmol/day)
+  all(abs(fig5_cmp$pct_diff) < 3)
+)
+```
+
+## Figure 4: methimazole after a single oral dose
+
+Figure 4 checks Component I against literature methimazole concentrations
+after single oral MMZ doses of 30 and 60 mg (Cooper et al., assumed 60 kg) and
+10 mg (Okamura et al., mean weight 46.8 kg). The authors converted those MMZ
+doses to 49.2, 96.4 and 16.4 mg of CMZ.
+
+```{r figure-4}
+fig4_scen <- tibble::tribble(
+  ~scenario,                       ~cmz_mg, ~WT,
+  "(1) 30 mg MMZ, Cooper",         49.2,    60,
+  "(2) 60 mg MMZ, Cooper",         96.4,    60,
+  "(3) 10 mg MMZ, Okamura",        16.4,    46.8
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+fig4_times <- seq(0, 1, by = 1 / 288)
+ev_fig4 <- dplyr::bind_rows(
+  fig4_scen |> dplyr::transmute(id, scenario, WT, time = 0, evid = 1L, amt = cmz_mg, cmt = "depot"),
+  tidyr::expand_grid(fig4_scen |> dplyr::select(id, scenario, WT), time = fig4_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central_mmz")
+) |>
+  dplyr::mutate(AGE_DIAGNOSIS = 8.98, DIS_GRAVES_SEV = 0L, DIS_GRAVES_MOD = 0L) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_fig4 <- rxode2::rxSolve(mod_typ, ev_fig4, keep = "scenario", returnType = "data.frame") |>
+  dplyr::mutate(mmz_ngml = 1000 * Cc_mmz)
+
+ggplot(sim_fig4, aes(time, mmz_ngml, linetype = scenario)) +
+  geom_line() +
+  scale_y_log10(limits = c(10, 1e4)) +
+  labs(
+    x = "Time (day)", y = "Methimazole (ng/mL)", linetype = NULL,
+    caption = "Replicates the simulated curves of Figure 4 of Steffens 2023."
+  )
+```
+
+The maintainers digitised the three simulated curves of Figure 4 just before
+their right-hand end (t = 0.985 day).
+
+```{r figure-4-check}
+fig4_digitised <- tibble::tibble(
+  scenario = fig4_scen$scenario,
+  conc_fig = c(98, 195, 41)
+)
+fig4_cmp <- sim_fig4 |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(conc_model = stats::approx(time, mmz_ngml, xout = 0.985)$y, .groups = "drop") |>
+  dplyr::inner_join(fig4_digitised, by = "scenario") |>
+  dplyr::mutate(pct_diff = 100 * (conc_model / conc_fig - 1))
+fig4_cmp |>
+  dplyr::rename(
+    "Scenario" = scenario, "Model (ng/mL)" = conc_model,
+    "Figure 4 (ng/mL)" = conc_fig, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Methimazole at t = 0.985 day: model vs digitised Figure 4.")
+stopifnot(nrow(fig4_cmp) == 3, all(abs(fig4_cmp$pct_diff) < 5))
+```
+
+## Methimazole NCA
+
+The paper states that the PK parameters were chosen to give a methimazole peak
+2 h after an oral CMZ dose. PKNCA on the three single-dose profiles (time in
+hours) checks that target.
+
+```{r pknca}
+sim_nca <- sim_fig4 |>
+  dplyr::filter(!is.na(mmz_ngml)) |>
+  dplyr::transmute(id, scenario, time = 24 * time, Cc = mmz_ngml)
+dose_nca <- ev_fig4 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, scenario, time = 24 * time, amt)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | scenario + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | scenario + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(scenario = fig4_scen$scenario, tmax = 2)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "scenario",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated methimazole NCA vs the stated 2 h peak time. * differs from reference by >20%.")
+tmax_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "tmax")
+stopifnot(nrow(tmax_sim) == 3, all(abs(tmax_sim$PPORRES - 2) < 0.1))
+```
+
+The AUC rises in proportion to the CMZ dose divided by weight, as the linear
+PK requires; the paper reports no methimazole AUC or Cmax to compare against.
+
+# Virtual cohort: FT4 under treatment by severity
+
+Patient-level data are not public. The cohort below draws age at diagnosis
+and weight per severity group from log-normal distributions matched to the
+medians and IQRs of Table 1; ages are redrawn until they fall in the 2-17 year
+span of Figure 3. Each subject takes the Table 2 median CMZ starting dose,
+0.72 mg/kg/day split three times daily, held constant for 120 days.
+
+```{r cohort}
+rxode2::rxSetSeed(2023)
+set.seed(2023)
+
+table1 <- tibble::tribble(
+  ~severity,  ~age_med, ~age_q1, ~age_q3, ~wt_med, ~wt_q1, ~wt_q3,
+  "severe",   8.9,      6.6,     13.5,    31.9,    28.6,   50.0,
+  "moderate", 10.8,     8.5,     14.1,    30.5,    25.7,   39.1,
+  "mild",     12.0,     10.9,    13.4,    41.5,    27.9,   46.2
+)
+
+draw_lognormal_in_band <- function(n, med, q1, q3, lower, upper) {
+  sdlog <- log(q3 / q1) / (2 * stats::qnorm(0.75))
+  out <- stats::rlnorm(n, log(med), sdlog)
+  bad <- out < lower | out > upper
+  while (any(bad)) {
+    out[bad] <- stats::rlnorm(sum(bad), log(med), sdlog)
+    bad <- out < lower | out > upper
+  }
+  out
+}
+
+n_per_group <- 100L
+subjects <- table1 |>
+  dplyr::group_by(severity) |>
+  dplyr::reframe(
+    AGE_DIAGNOSIS = draw_lognormal_in_band(n_per_group, age_med, age_q1, age_q3, 2, 17),
+    WT = draw_lognormal_in_band(n_per_group, wt_med, wt_q1, wt_q3, 10, 100)
+  ) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    DIS_GRAVES_SEV = as.integer(severity == "severe"),
+    DIS_GRAVES_MOD = as.integer(severity == "moderate")
+  )
+
+ev_dose <- subjects |>
+  dplyr::mutate(time = 0, evid = 1L, amt = 0.72 * WT / 3, cmt = "depot", ii = 1 / 3, addl = 359L)
+ev_obs <- tidyr::expand_grid(subjects, time = 0:120) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "t4_serum", ii = 0, addl = 0L)
+events <- dplyr::bind_rows(ev_dose, ev_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(mod, events, keep = "severity", returnType = "data.frame")
+```
+
+```{r figure-2}
+sim |>
+  dplyr::group_by(severity, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(ft4, 0.05), Q50 = stats::median(ft4), Q95 = stats::quantile(ft4, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~severity) +
+  labs(
+    x = "Time after treatment initiation (day)", y = "FT4 (pmol/L)",
+    caption = paste(
+      "Median and 90% interval (individual predictions, no residual error) under a constant",
+      "0.72 mg/kg/day CMZ dose.\nCompare with the observed FT4 in Figure 2B of Steffens 2023."
+    )
+  )
+```
+
+In the study the CMZ dose was titrated down as FT4 fell (Table 2: median
+0.42 mg/kg/day at the switch to block-and-replace), so a constant starting dose
+settles somewhat lower than the observed FT4 of Figure 2B, which clusters
+around 10-25 pmol/L after the first month.
+
+```{r cohort-check}
+cohort_summary <- sim |>
+  dplyr::filter(time %in% c(0, 60)) |>
+  dplyr::group_by(severity, time) |>
+  dplyr::summarise(median_ft4 = stats::median(ft4), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = time, values_from = median_ft4, names_prefix = "day_")
+cohort_summary |>
+  dplyr::rename("Severity" = severity, "Median FT4 day 0 (pmol/L)" = day_0, "Median FT4 day 60 (pmol/L)" = day_60) |>
+  knitr::kable(digits = 1)
+med0 <- setNames(cohort_summary$day_0, cohort_summary$severity)
+stopifnot(
+  # Severity ordering of baseline FT4 is structural (exp(0.52) vs exp(0.16)).
+  med0[["severe"]] > med0[["moderate"]], med0[["moderate"]] > med0[["mild"]],
+  # A constant 0.72 mg/kg/day dose inhibits ~80% of production in the typical
+  # subject; the median must have fallen well below baseline by day 60.
+  all(cohort_summary$day_60 < 0.4 * cohort_summary$day_0)
+)
+```
+
+## Baseline FT4 against Table 1
+
+For a typical subject at each group's median age and weight, the equilibrium
+FT4 can be set beside the observed median FT4 at diagnosis (Table 1). The
+groups were defined on FT4 at diagnosis and the model was not fitted to these
+medians directly, so agreement within about 20% is the expectation.
+
+```{r table-1}
+tab1_typ <- table1 |>
+  dplyr::mutate(
+    id = dplyr::row_number(), time = 0, evid = 0L, amt = 0, cmt = "t4_serum",
+    AGE_DIAGNOSIS = age_med, WT = wt_med,
+    DIS_GRAVES_SEV = as.integer(severity == "severe"),
+    DIS_GRAVES_MOD = as.integer(severity == "moderate")
+  )
+tab1_cmp <- rxode2::rxSolve(mod_typ, tab1_typ, keep = "severity", returnType = "data.frame") |>
+  dplyr::select(severity, ft4_model = ft4) |>
+  dplyr::inner_join(
+    tibble::tibble(severity = c("severe", "moderate", "mild"), ft4_table1 = c(84.8, 59.6, 38.9)),
+    by = "severity"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (ft4_model / ft4_table1 - 1))
+tab1_cmp |>
+  dplyr::rename(
+    "Severity" = severity, "Typical model FT4 (pmol/L)" = ft4_model,
+    "Table 1 median FT4 (pmol/L)" = ft4_table1, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(nrow(tab1_cmp) == 3, all(abs(tab1_cmp$pct_diff) < 20))
+```
+
+# Block-and-replace therapy
+
+A typical patient in each severity group (Table 1 median age and weight) starts
+on 0.72 mg/kg/day CMZ. From day 75, the median switch day in Table 2, the
+block-and-replace arm reduces CMZ to the Table 2 median of 0.42 mg/kg/day and
+adds LT4 1.86 ug/kg/day once daily; the comparison arm stays on CMZ
+monotherapy at the starting dose.
+
+```{r block-and-replace}
+bar_subjects <- tidyr::expand_grid(
+  tab1_typ |> dplyr::select(severity, AGE_DIAGNOSIS, WT, DIS_GRAVES_SEV, DIS_GRAVES_MOD),
+  regimen = c("CMZ monotherapy", "Block-and-replace from day 75")
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+bar_doses <- dplyr::bind_rows(
+  bar_subjects |> dplyr::filter(regimen == "CMZ monotherapy") |>
+    dplyr::mutate(time = 0, amt = 0.72 * WT / 3, cmt = "depot", ii = 1 / 3, addl = 599L),
+  bar_subjects |> dplyr::filter(regimen != "CMZ monotherapy") |>
+    dplyr::mutate(time = 0, amt = 0.72 * WT / 3, cmt = "depot", ii = 1 / 3, addl = 224L),
+  bar_subjects |> dplyr::filter(regimen != "CMZ monotherapy") |>
+    dplyr::mutate(time = 75, amt = 0.42 * WT / 3, cmt = "depot", ii = 1 / 3, addl = 374L),
+  bar_subjects |> dplyr::filter(regimen != "CMZ monotherapy") |>
+    dplyr::mutate(time = 75, amt = 1.86 * WT, cmt = "depot_lt4", ii = 1, addl = 124L)
+) |>
+  dplyr::mutate(evid = 1L)
+bar_obs <- tidyr::expand_grid(bar_subjects, time = seq(0, 200, by = 0.5)) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "t4_serum", ii = 0, addl = 0L)
+bar_events <- dplyr::bind_rows(bar_doses, bar_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_bar <- rxode2::rxSolve(mod_typ, bar_events, keep = c("severity", "regimen"), returnType = "data.frame")
+
+ggplot(sim_bar, aes(time, ft4, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~severity) +
+  labs(
+    x = "Time after treatment initiation (day)", y = "FT4 (pmol/L)", colour = NULL,
+    caption = "Typical-value FT4 under CMZ monotherapy and CMZ/LT4 block-and-replace therapy."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **Dose conversion for Figure 4, scenario (2).** The paper converts the 60 mg
+  methimazole dose to 96.4 mg carbimazole, but 60 / 0.61 = 98.4 mg (the other
+  two conversions, 49.2 and 16.4 mg, match 30 / 0.61 and 10 / 0.61). The printed
+  96.4 mg is used here; the two values differ by 2% in predicted concentration,
+  below what Figure 4 can resolve.
+- **Figure values were digitised by the maintainers.** The Figure 5 production
+  rates and the Figure 4 concentrations at t = 0.985 day were read from the
+  published images after calibrating pixel positions on the axis gridlines;
+  digitisation error is about 1-3%.
+- **Disease severity encoding.** The paper's three-level severity category
+  (Cat 1 severe, Cat 2 moderate, mild reference) is carried as two indicators,
+  `DIS_GRAVES_SEV` and `DIS_GRAVES_MOD`, both 0 for mild disease.
+- **Free-T4 output name.** The observed output is named `ft4`. No registered
+  output name exists for free thyroxine and one paper does not establish one,
+  so `checkModelConventions()` reports it as non-canonical; a second model with
+  an FT4 output would be the trigger to register the name.
+- **Weight exponent IIV.** Table 3 lists a fixed log-normal random effect on the
+  power exponent beta (SD 0.25); it is encoded as `beta_i = beta * exp(eta)`.
+- **Sex** was tested as a covariate and not retained; it is recorded in
+  `covariatesDataExcluded`.
+- **Sensitivity analyses not packaged.** The paper's simplified one-compartment
+  intravenous PK variant (Equations 9-10, IC50 = 0.016 mg/L) and the test of a
+  treatment-type effect on `kendoT4` and `IC50` are reported as additional
+  information outside the final model, and are not included.
+- **Virtual cohort.** Age and weight are drawn per severity group from
+  log-normal distributions fitted to the Table 1 medians and IQRs, weight is
+  held constant over the simulated period, and every subject takes the median
+  starting dose without titration. The study's weights were time-varying, and
+  the model accepts a time-varying `WT`.
+- No erratum or correction notice for the article was found in Europe PMC
+  (checked 2026-12-09).

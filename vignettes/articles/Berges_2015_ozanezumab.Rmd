@@ -189,16 +189,24 @@ sim_part2 <- rxode2::rxSolve(
   keep = c("WT", "cohort"),
   returnType = "data.frame"
 )
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_part2$Cc)),
+  all(is.finite(sim_part2$nogoColoc))
+)
 
 sim_part2_cc <- sim_part2 |> dplyr::filter(CMT == cmt_cc)
 
 sim_part2_cc |>
+  # Time 0 is pre-dose (Cc = 0), which the log axis cannot show.
   dplyr::filter(time > 0) |>
   dplyr::group_by(time, cohort) |>
   dplyr::summarise(
-    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
-    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
-    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50, group = cohort)) +
@@ -228,9 +236,9 @@ sim_part2_pd <- sim_part2 |> dplyr::filter(CMT == cmt_nogoColoc)
 sim_part2_pd |>
   dplyr::group_by(time, cohort) |>
   dplyr::summarise(
-    Q05 = quantile(nogoColoc, 0.05, na.rm = TRUE),
-    Q50 = quantile(nogoColoc, 0.50, na.rm = TRUE),
-    Q95 = quantile(nogoColoc, 0.95, na.rm = TRUE),
+    Q05 = quantile(nogoColoc, 0.05),
+    Q50 = quantile(nogoColoc, 0.50),
+    Q95 = quantile(nogoColoc, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50, group = cohort)) +
@@ -301,6 +309,8 @@ fig4_results <- lapply(seq_len(nrow(fig4_specs)), function(i) {
                   monthly_dose = factor(fig4_specs$monthly_dose[i],
                                         levels = c("5 mg/kg/month", "10 mg/kg/month", "20 mg/kg/month")),
                   schedule     = fig4_specs$schedule[i])
+  # Simulated columns used below are finite.
+  stopifnot(all(is.finite(sim_i$nogoColoc)))
   sim_i
 }) |> dplyr::bind_rows()
 
@@ -332,6 +342,12 @@ sim_consts <- rxode2::rxSolve(
   mod_consts,
   events = build_repeat_dose_events(per_dose_mg_kg = 15, interval_days = 1e6),
   returnType = "data.frame"
+)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_consts$ke0)),
+  all(is.finite(sim_consts$q)),
+  all(is.finite(sim_consts$vp))
 )
 ke0_val   <- unique(sim_consts$ke0)[1]
 q_over_vp <- unique(sim_consts$q)[1] / unique(sim_consts$vp)[1]
@@ -367,6 +383,8 @@ sim_sd <- rxode2::rxSolve(
   keep = c("WT", "cohort"),
   returnType = "data.frame"
 ) |> dplyr::filter(CMT == cmt_cc)
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(sim_sd$Cc)))
 
 sim_nca <- sim_sd |> dplyr::select(id, time, Cc, cohort)
 dose_df <- sd_events |>

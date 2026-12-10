@@ -1,0 +1,732 @@
+---
+title: "Meropenem on ECMO (Lee 2021b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem on ECMO (Lee 2021b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lee_2021b_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lee_2021b_meropenem"))$description`
+* Article: [Front Pharmacol 2021;12:768912](https://doi.org/10.3389/fphar.2021.768912)
+  (open access, PMC8591204)
+
+This is a different study from the one packaged as `Lee_2021_meropenem`
+(Lee DH et al., Pharmaceutics 2021, 26 ICU patients at an Anyang hospital, of
+whom 8 were on ECMO). The present paper enrolled 30 patients, all on ECMO, at a
+Busan hospital, and it retains different covariates: Cockcroft-Gault creatinine
+clearance on CL and ECMO blood flow on the central volume. The `b` suffix keeps
+the two models apart.
+
+Meropenem is a carbapenem whose efficacy is driven by the fraction of the
+dosing interval during which the free concentration exceeds the MIC
+(%*f*T>MIC). Lee and colleagues fitted a population PK model to dense samples
+after a single dose in adults on ECMO. They then used Monte Carlo simulation to
+find steady-state regimens that reach a 90% probability of target attainment
+(PTA) across six bands of renal function.
+
+# Population
+
+Thirty adults on ECMO for respiratory and/or cardiac failure were enrolled at
+Inje University Haeundae Paik Hospital, Busan, South Korea, between November
+2018 and November 2020 (Table 1). Twenty-three were on veno-venous and seven on
+veno-arterial ECMO. Ten were on continuous renal replacement therapy (CRRT).
+Pneumonia was the commonest primary diagnosis (16 of 30), and 13 of 30 patients
+were female. Median age was 63 years in both CRRT groups. Median weight was
+67.9 kg without CRRT and 66.5 kg with CRRT. The Cockcroft-Gault creatinine
+clearance, the renal covariate retained in the model, had a cohort median of
+49.7 mL/min (IQR 35.7-88.9; Supplementary Table 2). ECMO blood flow had a
+median of 3.70 L/min (range 1.27-5.75).
+
+Each patient received a single 1000 mg dose (one patient 500 mg) as a 3-h IV
+infusion. Seven samples were drawn, from predose to up to 14 h after the start
+of the infusion, for 210 concentrations in total. The model was fitted in
+NONMEM 7.5 with FOCE-I.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Lee_2021b_meropenem")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Lee_2021b_meropenem.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value as published | Value in `ini()` | Source location |
+|---|---|---|---|
+| `lcl` | theta1 = 7.35 L/h (RSE 7.33%) | `log(7.35)` | Table 2, structural model |
+| `e_crcl_cl` | theta2 = 0.0104 (RSE 30.3%) | `0.0104` | Table 2, structural model |
+| CL covariate form | `CL = theta1 * (1 + theta2 * (CG - 49.7))`, CG = Cockcroft-Gault CLCR | `exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 49.7))` | Table 2, structural-model row |
+| `lvc` | theta3 = 17.3 L (RSE 10.9%) | `log(17.3)` | Table 2 |
+| `e_qecmo_vc` | theta4 = 0.337 (RSE 7.10%) | `0.337` | Table 2 |
+| VC covariate form | `VC = theta3 * (1 + theta4 * (LPM - 3.7))`, LPM = ECMO flow (L/min) | `exp(lvc + etalvc) * (1 + e_qecmo_vc * (Q_ECMO - 3.7))` | Table 2, structural-model row; Discussion (VC < 0 below 0.733 L/min) |
+| `lq` | Q = 14.5 L/h (RSE 10.8%) | `log(14.5)` | Table 2 |
+| `lvp` | VP = 12.8 L (RSE 9.32%) | `log(12.8)` | Table 2 |
+| `etalcl` | omega CL = 39.6% (RSE 17.4%) | `log(1 + 0.396^2)` | Table 2 |
+| `etalvc` | omega Vc = 48.5% (RSE 17.1%) | `log(1 + 0.485^2)` | Table 2 |
+| `etalvp` | omega Vp = 38.8% (RSE 18.2%) | `log(1 + 0.388^2)` | Table 2 |
+| `addSd` | sigma additive error = 0.370 mg/L | `0.370` | Table 2 |
+| `propSd` | sigma proportional error = 4.73% | `0.0473` | Table 2 |
+| `fu` | "The f was fixed at 0.98" | `fixed(0.98)` | Methods, PD Target Attainment |
+| `d/dt(central)`, `d/dt(peripheral1)` | two-compartment model with CL, VC, VP, Q (ADVAN3 TRANS4) | n/a | Methods; Results, Population PK Analysis |
+| `Cc ~ add(addSd) + prop(propSd)` | "combined additive and proportional error model" | n/a | Results, Population PK Analysis |
+| `Cu <- fu * Cc` | %*f*T>MIC computed on free drug | n/a | Methods, PD Target Attainment |
+
+# Simulation setup
+
+```{r load-model}
+mod <- readModelDb("Lee_2021b_meropenem")
+ini_df <- rxode2::rxode(mod)$iniDf
+theta <- setNames(ini_df$est, ini_df$name)
+omega_sd <- sqrt(theta[c("etalcl", "etalvc", "etalvp")])
+omega_sd
+```
+
+The random effects are drawn with base R (`stats::rnorm`) and passed to
+`rxSolve()` as per-subject columns of the event data with `omega = NA`. That
+fixes the virtual patients independently of the rxode2 build, and it lets every
+regimen below be solved on the *same* patients, so regimen comparisons are
+paired.
+
+```{r cohort-helpers}
+draw_etas <- function(n, seed) {
+  set.seed(seed)
+  tibble::tibble(
+    etalcl = stats::rnorm(n, 0, omega_sd[["etalcl"]]),
+    etalvc = stats::rnorm(n, 0, omega_sd[["etalvc"]]),
+    etalvp = stats::rnorm(n, 0, omega_sd[["etalvp"]])
+  )
+}
+
+typ_cl <- function(crcl) 7.35 * (1 + 0.0104 * (crcl - 49.7))
+typ_vc <- function(qecmo) 17.3 * (1 + 0.337 * (qecmo - 3.7))
+
+# Solve one event template for every subject in `cohort` (columns id, CRCL,
+# Q_ECMO and the three etas). With omega = NA the solve is deterministic.
+solve_cohort <- function(cohort, ev_template) {
+  ev <- cohort |>
+    dplyr::select(id, CRCL, Q_ECMO, etalcl, etalvc, etalvp) |>
+    tidyr::crossing(ev_template) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  s <- rxode2::rxSolve(mod, events = ev, omega = NA, sigma = NA, maxsteps = 1e6) |>
+    as.data.frame()
+  # rxSolve omits the id column for a single-subject solve.
+  if (!"id" %in% names(s)) s$id <- cohort$id[1]
+  if (dplyr::n_distinct(s$id) != nrow(cohort)) stop("rxSolve dropped subjects")
+  # Every patient's clearance and central volume must equal the closed form
+  # built from its own covariates and etas.
+  chk <- dplyr::distinct(s, id, cl, vc) |> dplyr::left_join(cohort, by = "id")
+  if (any(abs(chk$cl / (typ_cl(chk$CRCL) * exp(chk$etalcl)) - 1) > 1e-8) ||
+      any(abs(chk$vc / (typ_vc(chk$Q_ECMO) * exp(chk$etalvc)) - 1) > 1e-8)) {
+    stop("random effects or covariates were not applied")
+  }
+  if (!all(is.finite(s$Cc))) stop("non-finite concentrations")
+  s
+}
+```
+
+## Typical values and the covariate model
+
+The Discussion gives the typical values CL = 7.35 L/h and
+Vss = VC + VP = 30.1 L, and states that VC becomes negative below an ECMO flow
+of 0.733 L/min (`3.7 - 1/0.337`). Both covariate terms are exactly 1 at the
+cohort medians (49.7 mL/min and 3.7 L/min).
+
+```{r typical-covariate}
+one_dose <- tibble::tibble(
+  time = c(0, 1), amt = c(1000, NA), dur = c(3, NA),
+  evid = c(1L, 0L), cmt = "central"
+)
+typ <- solve_cohort(
+  tibble::tibble(id = 1:5, CRCL = c(49.7, 10, 130, 49.7, 49.7),
+                 Q_ECMO = c(3.7, 3.7, 3.7, 2, 6),
+                 etalcl = 0, etalvc = 0, etalvp = 0),
+  one_dose
+) |>
+  dplyr::distinct(id, cl, vc, vp, q)
+typ |>
+  dplyr::mutate(`CLCR (mL/min)` = c(49.7, 10, 130, 49.7, 49.7),
+                `ECMO flow (L/min)` = c(3.7, 3.7, 3.7, 2, 6),
+                `Vss (L)` = vc + vp) |>
+  dplyr::select(`CLCR (mL/min)`, `ECMO flow (L/min)`, `CL (L/h)` = cl,
+                `VC (L)` = vc, `VP (L)` = vp, `Q (L/h)` = q, `Vss (L)`) |>
+  knitr::kable(digits = 3, caption = "Typical-value parameters across the covariate range.")
+stopifnot(
+  abs(typ$cl[1] - 7.35) < 1e-8,
+  abs(typ$vc[1] + typ$vp[1] - 30.1) < 1e-8,
+  abs(typ_vc(3.7 - 1 / 0.337)) < 1e-8,
+  abs(typ_vc(0.733)) < 0.01
+)
+```
+
+The Discussion also quotes a half-life of 2.84 h. The terminal half-life of
+the typical patient follows from the micro-constants:
+
+```{r typical-half-life}
+k10 <- 7.35 / 17.3; k12 <- 14.5 / 17.3; k21 <- 14.5 / 12.8
+s_k <- k10 + k12 + k21
+beta <- (s_k - sqrt(s_k^2 - 4 * k10 * k21)) / 2
+alpha <- (s_k + sqrt(s_k^2 - 4 * k10 * k21)) / 2
+c(distribution_half_life_h = log(2) / alpha, terminal_half_life_h = log(2) / beta)
+```
+
+The typical terminal half-life is about 3.1 h. The paper does not say how its
+2.84 h was computed (it may be a median of individual estimates), so the
+difference is noted rather than tested.
+
+## Individual estimates of Supplementary Table 2
+
+Supplementary Table 2 lists each patient's empirical-Bayes CL, VC and VP with
+their Cockcroft-Gault CLCR and ECMO flow. Under the published covariate
+equations the implied individual random effects should centre on zero. Row 15
+is omitted: its CLCR column holds 1.91 mL/min next to a serum creatinine of
+21.7 mg/dL, which is a column shift in the source.
+
+```{r supp-table-2}
+st2 <- tibble::tribble(
+  ~id, ~CL, ~CRCL, ~VC, ~VP, ~Q_ECMO,
+  1, 5.79, 31.8, 12.2, 18.6, 3.96,   2, 6.20, 49.5, 2.57, 25.5, 1.27,
+  3, 5.66, 35.2, 13.5, 16.5, 2.09,   4, 8.24, 51.4, 29.4, 15.1, 5.00,
+  5, 20.3, 89.2, 30.1, 22.7, 4.00,   6, 6.85, 47.2, 8.04, 12.4, 3.50,
+  7, 5.86, 37.3, 29.8, 13.3, 3.70,   8, 45.1, 137, 72.3, 15.5, 4.04,
+  9, 3.89, 19.6, 15.6, 19.9, 2.66,  10, 6.76, 59.1, 33.2, 7.08, 4.78,
+  11, 7.57, 63.3, 9.30, 10.9, 2.30, 12, 7.33, 31.8, 32.5, 12.0, 3.30,
+  13, 18.1, 88.2, 21.0, 15.2, 5.34, 14, 4.42, 21.1, 10.4, 10.3, 3.54,
+  16, 8.85, 52.9, 26.3, 13.4, 4.21, 17, 8.24, 90.8, 14.8, 13.7, 4.00,
+  18, 11.7, 130, 18.5, 12.7, 4.70,  19, 5.48, 50.0, 17.1, 12.2, 4.03,
+  20, 3.79, 47.3, 5.20, 13.2, 1.50, 21, 3.54, 19.2, 11.4, 13.2, 3.70,
+  22, 14.3, 111, 44.1, 15.6, 5.75,  23, 7.36, 42.3, 13.0, 11.8, 4.00,
+  24, 24.2, 208, 12.1, 9.21, 2.99,  25, 4.23, 29.5, 13.5, 17.6, 3.44,
+  26, 9.39, 75.8, 8.5, 12.5, 2.48,  27, 6.94, 42.2, 14.1, 11.2, 4.50,
+  28, 11.3, 127, 13.8, 11.5, 4.20,  29, 13.1, 290, 11.1, 5.2, 3.54,
+  30, 4.94, 42.7, 9.20, 7.96, 3.40
+)
+st2_eta <- st2 |>
+  dplyr::mutate(eta_cl = log(CL / typ_cl(CRCL)),
+                eta_vc = log(VC / typ_vc(Q_ECMO)),
+                eta_vp = log(VP / 12.8))
+st2_eta |>
+  dplyr::summarise(dplyr::across(c(eta_cl, eta_vc, eta_vp),
+                                 list(mean = mean, sd = stats::sd))) |>
+  tidyr::pivot_longer(dplyr::everything(), names_to = c("eta", "stat"),
+                      names_pattern = "eta_(.*)_(mean|sd)") |>
+  tidyr::pivot_wider(names_from = stat, values_from = value) |>
+  dplyr::mutate(`model omega` = unname(omega_sd)) |>
+  dplyr::rename(Parameter = eta, `mean implied eta` = mean, `SD implied eta` = sd) |>
+  knitr::kable(digits = 3, caption = "Random effects implied by Supplementary Table 2 under the packaged covariate model (n = 29).")
+# A mis-transcribed centring value or slope shifts these means by tenths.
+stopifnot(
+  abs(mean(st2_eta$eta_cl)) < 0.1,
+  abs(mean(st2_eta$eta_vc)) < 0.1,
+  abs(mean(st2_eta$eta_vp)) < 0.1
+)
+```
+
+The implied etas average close to zero, which confirms the centring values and
+slopes. Their spread is close to the model omegas, as expected for empirical
+Bayes estimates with modest shrinkage.
+
+# Concentration-time profiles
+
+The study design is replicated: a single 1000 mg dose as a 3-h infusion, with
+concentrations up to 14 h. The virtual patients take their CLCR and ECMO flow
+from the 29 usable rows of Supplementary Table 2, resampled with replacement.
+The plotted quantity is the individual prediction `Cc` without residual error,
+with the study's sampling times marked.
+
+```{r vpc-cohort}
+n_vpc <- 200L
+set.seed(768912)
+pick <- sample(nrow(st2), n_vpc, replace = TRUE)
+vpc_cohort <- dplyr::bind_cols(
+  tibble::tibble(id = seq_len(n_vpc), CRCL = st2$CRCL[pick], Q_ECMO = st2$Q_ECMO[pick]),
+  draw_etas(n_vpc, seed = 912)
+)
+vpc_times <- sort(unique(c(seq(0, 3, by = 0.1), seq(3.25, 14, by = 0.25))))
+vpc_ev <- dplyr::bind_rows(
+  tibble::tibble(time = 0, amt = 1000, dur = 3, evid = 1L, cmt = "central"),
+  tibble::tibble(time = vpc_times, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+)
+sim_vpc <- solve_cohort(vpc_cohort, vpc_ev)
+```
+
+```{r figure-2}
+sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(Q10 = stats::quantile(Cc, 0.10), Q50 = stats::median(Cc),
+                   Q90 = stats::quantile(Cc, 0.90), .groups = "drop") |>
+  ggplot2::ggplot(ggplot2::aes(time, Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  ggplot2::geom_line() +
+  ggplot2::geom_vline(xintercept = c(3.33, 3.67, 4, 5, 6, 8, 10, 11, 14),
+                      colour = "grey70", linetype = "dotted") +
+  ggplot2::labs(x = "Time after start of infusion (h)", y = "Meropenem Cc (mg/L)",
+                title = "Single 1 g 3-h infusion: median and 10th-90th percentile",
+                caption = "Model-side analogue of Figure 2 of Lee 2021b (the paper's figure is a pcVPC).")
+```
+
+# PKNCA validation
+
+The paper reports no NCA table. The NCA below checks the model against its own
+exact identities: for a linear model with IV input `AUCinf = Dose / CL`, so the
+NCA clearance must equal the model clearance and the NCA Vss must equal
+`vc + vp`. The cohort is split by renal function at the 49.7 mL/min median.
+
+```{r pknca}
+nca_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.17, 3.33, 3.5, 3.67, 4, 4.5, 5, 6, 7, 8, 10,
+               12, 14, 18, 24, 36, 48)
+sim_nca <- solve_cohort(vpc_cohort, dplyr::bind_rows(
+  tibble::tibble(time = 0, amt = 1000, dur = 3, evid = 1L, cmt = "central"),
+  tibble::tibble(time = nca_times, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+))
+stopifnot(!anyNA(sim_nca$Cc))
+grp <- vpc_cohort |>
+  dplyr::mutate(treatment = ifelse(CRCL < 49.7, "CLCR < 49.7 mL/min", "CLCR >= 49.7 mL/min")) |>
+  dplyr::select(id, treatment)
+# Fast-clearing patients fall to solver noise (about +/-1e-11 mg/L, sometimes
+# negative) by 36-48 h. Values below 1e-4 mg/L, far under the 1 mg/L LLOQ, are
+# recorded as zero so PKNCA treats them as BLQ.
+nca_conc <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = ifelse(Cc < 1e-4, 0, Cc)) |>
+  dplyr::left_join(grp, by = "id") |>
+  dplyr::select(id, time, Cc, treatment)
+# An IV pre-dose concentration is zero; guarantee a time-zero record.
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+nca_dose <- nca_conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 1000, dur = 3)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id,
+                   doseu = "mg", route = "intravascular", duration = "dur"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE, cl.obs = TRUE, vss.iv.obs = TRUE
+  )
+))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life", "cl.obs", "vss.iv.obs")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(dplyr::across(c(cmax, aucinf.obs, half.life, cl.obs, vss.iv.obs),
+                                 \(x) stats::median(x, na.rm = TRUE)), .groups = "drop") |>
+  dplyr::rename(`Renal group` = treatment, `Cmax (mg/L)` = cmax,
+                `AUC0-inf (mg*h/L)` = aucinf.obs, `t1/2 (h)` = half.life,
+                `CL (L/h)` = cl.obs, `Vss (L)` = vss.iv.obs) |>
+  knitr::kable(digits = 2, caption = "Median NCA parameters after a single 1 g 3-h infusion.")
+
+ident <- nca_wide |>
+  dplyr::left_join(dplyr::distinct(sim_nca, id, cl, vc, vp), by = "id") |>
+  dplyr::mutate(cl_ratio = cl.obs / cl, vss_ratio = vss.iv.obs / (vc + vp))
+# Both sides use the same drawn parameters; the residual is trapezoidal error
+# and the log-linear extrapolation beyond the last positive concentration.
+stopifnot(
+  !anyNA(ident$cl_ratio),
+  abs(stats::median(ident$cl_ratio, na.rm = TRUE) - 1) < 0.02,
+  abs(stats::median(ident$vss_ratio, na.rm = TRUE) - 1) < 0.05
+)
+```
+
+## Comparison against the published typical values
+
+The paper's only cohort-level PK summaries are the typical values in the
+Discussion (CL 7.35 L/h, Vss 30.1 L). They are compared with the NCA of a
+single typical patient at the median CLCR and ECMO flow.
+
+```{r nca-compare}
+typ_times <- sort(unique(c(seq(0, 3, by = 0.25), seq(3.1, 6, by = 0.1), seq(6.5, 48, by = 0.5))))
+typ_sim <- solve_cohort(
+  tibble::tibble(id = 1L, CRCL = 49.7, Q_ECMO = 3.7, etalcl = 0, etalvc = 0, etalvp = 0),
+  dplyr::bind_rows(
+    tibble::tibble(time = 0, amt = 1000, dur = 3, evid = 1L, cmt = "central"),
+    tibble::tibble(time = typ_times, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+  )
+) |>
+  dplyr::mutate(treatment = "Typical patient")
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(dplyr::select(typ_sim, id, time, Cc, treatment),
+                   Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(
+    tibble::tibble(id = 1L, time = 0, amt = 1000, dur = 3, treatment = "Typical patient"),
+    amt ~ time | treatment + id, doseu = "mg", route = "intravascular", duration = "dur"
+  ),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cl.obs = TRUE,
+                         vss.iv.obs = TRUE)
+))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = typ_nca,
+  reference = tibble::tibble(treatment = "Typical patient",
+                             aucinf.obs = 1000 / 7.35, cl.obs = 7.35, vss.iv.obs = 30.1),
+  by = "treatment",
+  units = c(aucinf.obs = "mg*h/L", cl.obs = "L/h", vss.iv.obs = "L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated typical patient vs. the Lee 2021b Discussion typical values",
+  "(AUC0-inf reference = 1000 mg / 7.35 L/h). * differs from reference by >20%."
+))
+typ_wide <- as.data.frame(typ_nca) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+stopifnot(
+  abs(typ_wide$cl.obs / 7.35 - 1) < 0.01,
+  abs(typ_wide$vss.iv.obs / 30.1 - 1) < 0.02
+)
+```
+
+# Probability of target attainment
+
+Methods, PD Target Attainment describes the dose-finding simulation. Virtual
+patients had CLCR drawn uniformly between 0 and 170 mL/min, split into six
+renal bands, with ECMO flow fixed at the median 3.7 L/min. Each received every
+combination of three doses (0.5, 1 and 2 g), two infusion durations (0.5 and
+3 h) and two dosing intervals (8 and 12 h) at steady state. The PTA was
+computed for three targets on the free concentration (`fu` = 0.98):
+40% *f*T>MIC, 100% *f*T>MIC and 100% *f*T>4xMIC. A regimen is adequate when
+the PTA is at least 90%. The paper used 1,000 patients in all; here each band
+has 200.
+
+Steady state is solved directly with `ss = 1`. Because the model is linear, a
+0.5 g or 2 g profile is exactly 0.5 or 2 times the 1 g profile of the same
+patient, so only the four interval-by-infusion shapes are solved, each at 1 g.
+
+```{r pta-cohort}
+renal_bands <- tibble::tibble(
+  band = factor(c("0-10", "10-25", "25-50", "50-90", "90-130", "130-170"),
+                levels = c("0-10", "10-25", "25-50", "50-90", "90-130", "130-170")),
+  lo = c(0, 10, 25, 50, 90, 130),
+  hi = c(10, 25, 50, 90, 130, 170)
+)
+n_per_band <- 200L
+pta_cohort <- do.call(dplyr::bind_rows, lapply(seq_len(nrow(renal_bands)), function(i) {
+  set.seed(2021 + i)
+  crcl <- stats::runif(n_per_band, renal_bands$lo[i], renal_bands$hi[i])
+  dplyr::bind_cols(
+    tibble::tibble(CRCL = crcl, band = renal_bands$band[i]),
+    draw_etas(n_per_band, seed = 8591 + i)
+  )
+})) |>
+  dplyr::mutate(id = dplyr::row_number(), Q_ECMO = 3.7)
+
+dt <- 0.05
+solve_ss <- function(cohort, tau, dur) {
+  ev <- dplyr::bind_rows(
+    tibble::tibble(time = 0, amt = 1000, dur = dur, ii = tau, ss = 1L,
+                   evid = 1L, cmt = "central"),
+    tibble::tibble(time = seq(0, tau - dt, by = dt), amt = NA_real_,
+                   dur = NA_real_, ii = NA_real_, ss = NA_integer_,
+                   evid = 0L, cmt = "central")
+  )
+  solve_cohort(cohort, ev) |>
+    dplyr::select(id, time, Cu, cl) |>
+    dplyr::mutate(tau = tau, dur = dur)
+}
+shapes <- tidyr::expand_grid(tau = c(8, 12), dur = c(0.5, 3))
+ss_profiles <- do.call(dplyr::bind_rows, lapply(seq_len(nrow(shapes)), function(i) {
+  solve_ss(pta_cohort, shapes$tau[i], shapes$dur[i])
+}))
+# Steady state: AUCtau = Dose / CL for every patient (same drawn parameters on
+# both sides, so the tolerance is tight).
+auc_gate <- ss_profiles |>
+  dplyr::group_by(id, tau, dur) |>
+  dplyr::summarise(auc = sum(Cu) * dt / 0.98, cl = cl[1], .groups = "drop") |>
+  dplyr::mutate(ratio = auc / (1000 / cl))
+stopifnot(all(abs(auc_gate$ratio - 1) < 0.01))
+```
+
+```{r pta-compute}
+mics <- c(0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16)
+targets <- tibble::tibble(
+  target = factor(c("40% fT>MIC", "100% fT>MIC", "100% fT>4xMIC"),
+                  levels = c("40% fT>MIC", "100% fT>MIC", "100% fT>4xMIC")),
+  mult = c(1, 1, 4),
+  frac = c(0.40, 1, 1)
+)
+# %fT above threshold on the 1 g profile for every patient, shape and
+# threshold; a dose of d grams scales the profile by d.
+pta_from_profiles <- function(profiles, cohort, by_cols) {
+  thr_grid <- tidyr::expand_grid(dose_g = c(0.5, 1, 2), MIC = mics, targets) |>
+    dplyr::mutate(eff = mult * MIC / dose_g)
+  keys <- dplyr::distinct(profiles, dplyr::across(dplyr::all_of(c("id", by_cols))))
+  split_cu <- split(profiles$Cu, profiles[c("id", by_cols)], drop = TRUE)
+  split_cu <- split_cu[do.call(paste, c(as.list(keys), sep = "."))]
+  ft_mat <- vapply(split_cu, function(cu) {
+    1 - findInterval(thr_grid$eff, sort(cu)) / length(cu)
+  }, numeric(nrow(thr_grid)))
+  keys[rep(seq_len(nrow(keys)), each = nrow(thr_grid)), ] |>
+    dplyr::bind_cols(thr_grid[rep(seq_len(nrow(thr_grid)), times = nrow(keys)), ]) |>
+    dplyr::mutate(ft = as.vector(ft_mat)) |>
+    dplyr::left_join(dplyr::select(cohort, id, band), by = "id") |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(c("band", by_cols))), dose_g, MIC, target) |>
+    dplyr::summarise(PTA = 100 * mean(ft >= frac - 1e-9), .groups = "drop")
+}
+pta <- pta_from_profiles(ss_profiles, pta_cohort, c("tau", "dur"))
+```
+
+## Figure 4 and Supplementary Table S1
+
+```{r figure-4, fig.height = 9}
+pta |>
+  dplyr::filter(dose_g == 1) |>
+  dplyr::mutate(regimen = sprintf("1 g q%gh, %g-h infusion", tau, dur)) |>
+  ggplot2::ggplot(ggplot2::aes(MIC, PTA, colour = band)) +
+  ggplot2::geom_hline(yintercept = 90, colour = "grey50", linetype = "dashed") +
+  ggplot2::geom_line() +
+  ggplot2::geom_point(size = 0.8) +
+  ggplot2::facet_grid(target ~ regimen) +
+  ggplot2::scale_x_log10(breaks = c(0.06, 0.25, 1, 4, 16),
+                         labels = c("0.06", "0.25", "1", "4", "16")) +
+  ggplot2::labs(x = "MIC (mg/L)", y = "PTA (%)", colour = "CLCR band (mL/min)",
+                title = "PTA at steady state, 1 g regimens, ECMO flow 3.7 L/min",
+                caption = "Replicates the 1 g panels of Figure 4 of Lee 2021b; dashed line = 90% PTA.") +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+Supplementary Tables S1A-S1C print every PTA of Figure 4. The 1 g blocks of all
+three tables are transcribed below (rows: CLCR bands 0-10 to 130-170 mL/min;
+columns: MIC 0.06 to 16 mg/L). The 0.5 g and 2 g blocks are the same numbers
+shifted by one MIC dilution, because the paper also solved one set of patients
+and scaled by dose.
+
+```{r supp-table-s1}
+s1 <- list(
+  "40% fT>MIC" = list(
+    "8_0.5" = c(100, 100, 100, 100, 100, 100, 100, 98, 91,  100, 100, 100, 100, 100, 100, 100, 99, 82,
+                100, 100, 100, 100, 100, 100, 100, 97, 63,  100, 100, 100, 100, 100, 100, 95, 79, 31,
+                100, 100, 100, 100, 100, 98, 90, 61, 16,    100, 100, 100, 100, 99, 94, 81, 49, 4),
+    "12_0.5" = c(100, 100, 100, 100, 100, 100, 98, 96, 77,  100, 100, 100, 100, 100, 100, 99, 92, 63,
+                 100, 100, 100, 100, 100, 100, 99, 80, 26,  100, 100, 100, 100, 99, 94, 80, 44, 9,
+                 100, 100, 100, 99, 96, 86, 63, 27, 1,      100, 100, 99, 97, 91, 80, 54, 11, 1),
+    "8_3" = c(100, 100, 100, 100, 100, 100, 100, 100, 95,  100, 100, 100, 100, 100, 100, 100, 100, 91,
+              100, 100, 100, 100, 100, 100, 100, 100, 76,  100, 100, 100, 100, 100, 100, 100, 92, 41,
+              100, 100, 100, 100, 100, 100, 99, 81, 25,    100, 100, 100, 100, 100, 100, 99, 71, 8),
+    "12_3" = c(100, 100, 100, 100, 100, 100, 100, 98, 79,  100, 100, 100, 100, 100, 100, 100, 96, 67,
+               100, 100, 100, 100, 100, 100, 100, 94, 35,  100, 100, 100, 100, 100, 100, 93, 60, 11,
+               100, 100, 100, 100, 99, 98, 82, 43, 3,      100, 100, 100, 100, 98, 93, 73, 28, 2)
+  ),
+  "100% fT>MIC" = list(
+    "8_0.5" = c(100, 100, 100, 100, 100, 98, 96, 86, 67,  100, 100, 100, 100, 98, 95, 85, 74, 40,
+                100, 100, 100, 100, 99, 95, 78, 48, 16,   99, 99, 97, 93, 85, 69, 44, 21, 4,
+                98, 96, 93, 85, 70, 54, 30, 9, 0,         96, 95, 86, 79, 62, 40, 12, 2, 0),
+    "12_0.5" = c(100, 100, 98, 96, 96, 89, 86, 67, 35,  100, 99, 96, 95, 88, 81, 69, 41, 12,
+                 100, 100, 96, 93, 85, 66, 42, 19, 3,   93, 89, 81, 70, 55, 37, 17, 4, 0,
+                 87, 78, 68, 54, 38, 20, 7, 1, 0,       82, 68, 59, 41, 18, 7, 1, 0, 0),
+    "8_3" = c(100, 100, 100, 100, 100, 98, 96, 91, 74,  100, 100, 100, 100, 100, 97, 94, 82, 52,
+              100, 100, 100, 100, 100, 98, 89, 62, 25,  100, 100, 99, 97, 92, 83, 59, 31, 8,
+              99, 99, 97, 95, 84, 68, 44, 17, 1,        99, 97, 96, 88, 78, 59, 26, 5, 1),
+    "12_3" = c(100, 100, 100, 98, 96, 93, 86, 70, 39,  100, 100, 99, 96, 94, 84, 74, 49, 15,
+               100, 100, 100, 96, 92, 75, 51, 26, 4,   96, 93, 88, 79, 65, 43, 24, 7, 0,
+               93, 86, 76, 65, 49, 29, 11, 2, 0,       87, 81, 68, 56, 37, 11, 2, 1, 0)
+  ),
+  "100% fT>4xMIC" = list(
+    "8_0.5" = c(100, 100, 100, 98, 96, 86, 67, 28, 2,  100, 100, 98, 95, 85, 74, 40, 9, 1,
+                100, 100, 99, 95, 78, 48, 16, 1, 0,    97, 93, 85, 69, 44, 21, 4, 0, 0,
+                93, 85, 70, 54, 30, 9, 0, 0, 0,        87, 79, 62, 40, 12, 2, 0, 0, 0),
+    "12_0.5" = c(100, 96, 96, 89, 86, 67, 35, 2, 2,  96, 95, 88, 81, 69, 41, 12, 1, 0,
+                 97, 93, 85, 66, 42, 19, 3, 0, 0,    82, 70, 55, 37, 17, 4, 0, 0, 0,
+                 69, 54, 38, 20, 7, 1, 0, 0, 0,      59, 41, 18, 7, 1, 0, 0, 0, 0),
+    "8_3" = c(100, 100, 100, 98, 96, 91, 74, 35, 2,  100, 100, 100, 97, 94, 82, 52, 15, 1,
+              100, 100, 100, 98, 89, 62, 25, 3, 0,   99, 97, 92, 83, 59, 31, 8, 0, 0,
+              97, 95, 84, 68, 44, 17, 1, 0, 0,       96, 88, 78, 59, 26, 5, 1, 0, 0),
+    "12_3" = c(100, 98, 96, 93, 86, 70, 39, 2, 2,  99, 96, 94, 84, 74, 49, 15, 2, 0,
+               100, 96, 92, 75, 51, 26, 4, 0, 0,   88, 79, 65, 43, 24, 7, 0, 0, 0,
+               76, 65, 49, 29, 11, 2, 0, 0, 0,     69, 56, 37, 11, 2, 1, 0, 0, 0)
+  )
+)
+published <- do.call(dplyr::bind_rows, lapply(names(s1), function(tg) {
+  do.call(dplyr::bind_rows, lapply(names(s1[[tg]]), function(sh) {
+    v <- s1[[tg]][[sh]]
+    stopifnot(length(v) == 54)
+    parts <- as.numeric(strsplit(sh, "_")[[1]])
+    tibble::tibble(
+      target = tg, tau = parts[1], dur = parts[2],
+      band = rep(levels(renal_bands$band), each = 9),
+      MIC = rep(mics, times = 6), PTA_published = v
+    )
+  }))
+})) |>
+  dplyr::mutate(band = factor(band, levels = levels(renal_bands$band)),
+                target = factor(target, levels = levels(targets$target)))
+
+cmp_s1 <- pta |>
+  dplyr::filter(dose_g == 1) |>
+  dplyr::inner_join(published, by = c("band", "tau", "dur", "MIC", "target")) |>
+  dplyr::mutate(diff = PTA - PTA_published)
+stopifnot(nrow(cmp_s1) == 3 * 4 * 6 * 9)
+# The informative cells are those away from the 0% and 100% floors.
+informative <- dplyr::filter(cmp_s1, PTA_published > 5, PTA_published < 95)
+informative |>
+  dplyr::group_by(target) |>
+  dplyr::summarise(cells = dplyr::n(), `median difference` = stats::median(diff),
+                   `90th pct of |difference|` = stats::quantile(abs(diff), 0.9),
+                   .groups = "drop") |>
+  dplyr::rename(Target = target) |>
+  knitr::kable(digits = 1, caption = "Simulated minus published PTA (percentage points), 1 g regimens, cells with a published PTA between 5% and 95%.")
+```
+
+```{r figure-s1-scatter, fig.height = 4.5}
+ggplot2::ggplot(cmp_s1, ggplot2::aes(PTA_published, PTA, colour = target)) +
+  ggplot2::geom_abline(colour = "grey50") +
+  ggplot2::geom_point(alpha = 0.6) +
+  ggplot2::labs(x = "Published PTA (%), Supplementary Tables S1A-S1C",
+                y = "Simulated PTA (%)", colour = NULL,
+                caption = "Every 1 g regimen, CLCR band and MIC.") +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+A PTA is a tail quantity of a 200-patient band and the paper's own bands held
+about 167 patients each, so each cell carries Monte Carlo noise of several
+percentage points on both sides. The checks are therefore on the centre and a
+robust upper quantile of the differences, not on individual cells.
+
+```{r pta-assert}
+stopifnot(
+  abs(stats::median(informative$diff)) < 5,
+  stats::quantile(abs(informative$diff), 0.9) < 15
+)
+```
+
+## The published dose-finding statements
+
+The Results name six regimens as optimal (PTA >= 90%). Each is a single cell of
+Supplementary Tables S1A-S1C.
+
+```{r claims}
+claims <- tibble::tribble(
+  ~band,    ~dose_g, ~tau, ~dur, ~target,          ~MIC,
+  "90-130",  1,       8,   0.5,  "40% fT>MIC",      4,
+  "90-130",  2,       8,   3,    "100% fT>MIC",     1,
+  "90-130",  2,       8,   3,    "100% fT>4xMIC",   0.25,
+  "10-25",   2,       8,   3,    "100% fT>4xMIC",   2,
+  "25-50",   0.5,     8,   0.5,  "40% fT>MIC",      4,
+  "50-90",   1,       8,   3,    "100% fT>MIC",     1
+) |>
+  dplyr::mutate(`Published PTA (%)` = c(90, 95, 95, 94, 97, 92))
+claims |>
+  dplyr::left_join(
+    dplyr::mutate(pta, band = as.character(band), target = as.character(target)),
+    by = c("band", "dose_g", "tau", "dur", "target", "MIC")
+  ) |>
+  dplyr::mutate(regimen = sprintf("%g g q%gh, %g-h", dose_g, tau, dur),
+                MIC = format(MIC)) |>
+  dplyr::select(`CLCR band` = band, Regimen = regimen, Target = target,
+                `MIC (mg/L)` = MIC, `Published PTA (%)`, `Simulated PTA (%)` = PTA) |>
+  knitr::kable(digits = 0, caption = "Regimens the Results call optimal, with their Supplementary Table S1 PTA.")
+```
+
+The first statement (1 g q8h over 0.5 h at MIC 4 mg/L in the 90-130 band) sits
+exactly on the 90% boundary in the paper, so it may fall on either side in a
+different virtual cohort.
+
+## Supplementary Figure 2 -- ECMO flow
+
+The second simulation also varied ECMO flow (2, 4 and 6 L/min) for the
+40% *f*T>MIC target with 0.5-h infusions. A larger central volume lowers the
+peak but lengthens the half-life, so higher flow raises the PTA at high MICs.
+
+```{r figure-s2, fig.height = 7}
+flow_profiles <- do.call(dplyr::bind_rows, lapply(c(2, 4, 6), function(fl) {
+  coh <- dplyr::mutate(pta_cohort, Q_ECMO = fl)
+  dplyr::bind_rows(solve_ss(coh, 8, 0.5), solve_ss(coh, 12, 0.5)) |>
+    dplyr::mutate(flow = fl)
+}))
+pta_flow <- pta_from_profiles(flow_profiles, pta_cohort, c("tau", "flow")) |>
+  dplyr::filter(target == "40% fT>MIC", dose_g == 1)
+pta_flow |>
+  dplyr::mutate(interval = paste0("1 g q", tau, "h")) |>
+  ggplot2::ggplot(ggplot2::aes(MIC, PTA, colour = factor(flow))) +
+  ggplot2::geom_hline(yintercept = 90, colour = "grey50", linetype = "dashed") +
+  ggplot2::geom_line() +
+  ggplot2::facet_grid(band ~ interval) +
+  ggplot2::scale_x_log10(breaks = c(0.06, 0.25, 1, 4, 16),
+                         labels = c("0.06", "0.25", "1", "4", "16")) +
+  ggplot2::labs(x = "MIC (mg/L)", y = "PTA (%)", colour = "ECMO flow (L/min)",
+                title = "40% fT>MIC, 0.5-h infusion, by CLCR band (mL/min)",
+                caption = "Replicates the 1 g panels of Supplementary Figure 2 of Lee 2021b.") +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+```{r flow-direction}
+flow_hi_mic <- pta_flow |>
+  dplyr::filter(MIC == 8) |>
+  dplyr::select(band, tau, flow, PTA) |>
+  tidyr::pivot_wider(names_from = flow, values_from = PTA, names_prefix = "flow_")
+flow_hi_mic |>
+  dplyr::mutate(regimen = paste0("1 g q", tau, "h")) |>
+  dplyr::select(`CLCR band` = band, Regimen = regimen, `2 L/min` = flow_2,
+                `4 L/min` = flow_4, `6 L/min` = flow_6) |>
+  knitr::kable(digits = 0, caption = "PTA (%) for 40% fT>MIC at MIC 8 mg/L by ECMO flow.")
+# Paired patients: only VC changes between the flows, so the direction of the
+# effect is a property of the model, not of the draw.
+stopifnot(stats::median(flow_hi_mic$flow_6 - flow_hi_mic$flow_2) > 0)
+```
+
+The Results state that 1 g q12h over 0.5 h reaches 90% at MIC 4 mg/L in the
+50-90 mL/min band at 4 and 6 L/min but not at 2 L/min. Supplementary Table S1A
+gives 80% for the same cell at 3.7 L/min, so the published 4 L/min curve rises
+steeply between 3.7 and 4 L/min; the simulation here shows the direction of the
+flow effect but that particular crossing is not tested.
+
+# Assumptions and deviations
+
+* **Two Lee 2021 meropenem models.** This paper (Lee JH et al., Front
+  Pharmacol 2021) and Lee DH et al. (Pharmaceutics 2021, packaged as
+  `Lee_2021_meropenem`) share authors and year but are different cohorts and
+  analyses. The file name takes the `2021b` suffix; the earlier model is
+  unchanged.
+* **IIV scale.** Table 2 prints omega as a percentage without saying whether it
+  is a CV or `100 * sqrt(omega^2)`. The default CV reading,
+  `omega^2 = log(1 + CV^2)`, is used. Only bootstrap percentile intervals are
+  reported, which cannot separate the two readings, and the difference at these
+  magnitudes is small (for CL, a variance of 0.146 vs 0.157).
+* **Residual error.** Table 2 labels both components as sigma, with the
+  additive one in mg/L and the proportional one in percent. Both are read as
+  standard deviations. The combined error is encoded as the variance sum
+  (`add() + prop()`), the usual NONMEM `Y = F + F*EPS(1) + EPS(2)` form. The
+  printed RSEs of the two residual rows (30.3% and 7.10%) repeat those of theta2
+  and theta4; the estimates and their bootstrap intervals are consistent with
+  each other and are used as printed.
+* **Covariate range.** The ECMO-flow effect is linear, so VC is negative below
+  0.733 L/min (Discussion). The model is for patients on ECMO only and should
+  not be used outside the observed flows of 1.27-5.75 L/min. Cockcroft-Gault
+  CLCR is used for CRRT and non-CRRT patients alike, as in the paper.
+* **Figure 3 not replicated.** The first simulation (recommended regimens by
+  CLCR over 0-130 mL/min, EUCAST MIC distribution) draws CLCR from a log-normal
+  distribution whose parameters the paper does not give, and the infusion
+  duration of the recommended regimens is not stated. In the published Figure 3
+  the 100% *f*T>MIC and 100% *f*T>4xMIC symbols appear to be swapped: the
+  triangle curve lies below the circle curve, but 100% *f*T>4xMIC can never be
+  easier to attain than 100% *f*T>MIC, and the triangle curve at each MIC
+  matches the circle curve four-fold higher.
+* **Supplementary Table 2.** Row 15 has its CLCR in the wrong column (1.91
+  mL/min next to a serum creatinine of 21.7 mg/dL) and is left out of the
+  back-check and of the resampled cohort.
+* **Half-life.** The Discussion quotes a half-life of 2.84 h; the typical
+  terminal half-life implied by Table 2 is about 3.1 h. The paper does not say
+  how 2.84 h was obtained.
+* **PTA cohort size.** The paper used 1,000 patients over six bands; the
+  vignette uses 200 per band, with etas drawn in base R so the cohort is the
+  same across rxode2 builds.

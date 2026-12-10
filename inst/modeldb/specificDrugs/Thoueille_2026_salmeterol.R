@@ -22,6 +22,11 @@ Thoueille_2026_salmeterol <- function() {
     "Urine: Practical Implications for Doping Control. CPT Pharmacometrics",
     "Syst Pharmacol. 2026;15(2):e70187. doi:10.1002/psp4.70187. Final NONMEM",
     "control stream and data-formatting description in Data S1.",
+    "Also presented as Thoueille P, Danion A, Hostrup M, Petrou M, Deventer K,",
+    "Buclin T, Girardin FR, Mazzoni I, Guidi M. Pharmacometrics-based analysis",
+    "of salmeterol and its metabolite alpha-hydroxysalmeterol in plasma and",
+    "urine: practical implications for doping control. PAGE 32 (2024) Abstr",
+    "10947 [www.page-meeting.org/?abstract=10947].",
     sep = " "
   )
   vignette <- "Thoueille_2026_salmeterol"

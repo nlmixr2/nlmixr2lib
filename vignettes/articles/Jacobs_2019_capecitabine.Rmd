@@ -1,0 +1,425 @@
+---
+title: "Capecitabine and four metabolites (Jacobs 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Capecitabine and four metabolites (Jacobs 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jacobs_2019_capecitabine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jacobs_2019_capecitabine"))$description`
+* Article: <https://doi.org/10.1002/psp4.12474> (open access, PMC6930859)
+
+The model describes oral capecitabine and the four species of its activation
+and catabolic cascade: capecitabine -> 5'-DFCR (carboxylesterase) -> 5'-DFUR
+(cytidine deaminase) -> 5-FU (thymidine phosphorylase) -> FBAL (via
+dihydropyrimidine dehydrogenase, DPD). Concentrations are on the molar scale
+(umol/L), so doses are given in umol: a 2,000 mg capecitabine dose is
+`2000 / 359.35 * 1000` = 5,566 umol (capecitabine molecular weight
+359.35 g/mol).
+
+# Population
+
+Jacobs et al. pooled 237 adult cancer patients from seven studies at the
+Netherlands Cancer Institute (Table 1): a study of DPYD\*2A carriers given about
+half the registered dose, phase I/II studies in gastric, gastroesophageal and
+esophageal cancer (some after tumour resection, with radiotherapy and/or
+cisplatin, docetaxel, oxaliplatin or epirubicin co-treatment), a colorectal
+cancer study, and a phase I study in anal cancer. Single capecitabine doses
+ranged from 300 to 2,600 mg (median 1,650 mg), taken within 30 minutes after
+food, with rich sampling over 4-8 h. Table 2: 67.1% male, mean age 57.5 years
+(range 27.8-77.8); 44 patients (18.6%) had a partial gastrectomy, 24 (10.1%) a
+total gastrectomy and 15 (6.3%) an esophagogastrectomy; 21 (8.9%) were
+heterozygous DPYD\*2A carriers. In all, 8,988 concentrations over 301 PK
+occasions were analysed; 63 patients contributed two occasions and one
+patient three.
+
+The same information is available programmatically via
+`readModelDb("Jacobs_2019_capecitabine")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lktr` (transit rate constant ktr) | 5.08 1/h | Table 3 |
+| `e_prior_gast_partial_ktr` | 1.46 | Table 3 |
+| `e_prior_gast_total_ktr` | 3.14 | Table 3 |
+| `lcl`, `lvc`, `lq`, `lvp` (capecitabine) | 337 L/h, 207 L, 15.8 L/h, 31.4 L | Table 3 |
+| `lcl_dfcr`, `lvc_dfcr`, `lq_dfcr`, `lvp_dfcr` | 148 L/h, 20.5 L, 94.1 L/h, 39 L | Table 3 |
+| `lvc_dfur`, `lvc_5fu` | fixed 1 L | Results, "Metabolite population PK modeling" (volumes not estimable, only rate constants estimated) |
+| `lk_5fu_form` (k dFUR>5-FU) | 129 1/h | Table 3 |
+| `lk_fbal_form` (k 5-FU>FBAL) | 777 1/h | Table 3 |
+| `e_snp_dpyd_rs3918290_k_fbal_form` | 0.785 | Table 3 |
+| `lcl_fbal`, `lvc_fbal`, `lq_fbal`, `lvp_fbal` | 36.7 L/h, 84.7 L, 11.7 L/h, 39 L | Table 3 |
+| `e_age_cl_fbal` | -0.97, (AGE/57.5) | Table 3; Methods Eq. 3; Table 2 mean age |
+| `e_sexf_cl_fbal` | 0.757 | Table 3 |
+| `etalktr` | 60.7% CV | Table 3 BSV |
+| `etalcl`, `etalvc` block | 57.5%, 132.1% CV, r = 0.53 | Table 3 BSV and correlations |
+| `etalcl_dfcr` | 47.1% CV | Table 3 BSV |
+| `etalk_5fu_form`, `etalk_fbal_form` block | 33.6%, 41.5% CV, r = 0.63 | Table 3 BSV and correlations |
+| `etalcl_fbal` | 32.3% CV | Table 3 BSV |
+| `etalvc_fbal` | 46.7% CV | Table 3 BSV (row labelled Vp/F FBAL); Results text places it on Vc/F FBAL -- see Assumptions |
+| `etaiov_ktr_1..3` | 57.4% CV | Table 3 BOV |
+| `propSd`, `propSd_dfcr`, `propSd_dfur`, `propSd_5fu`, `propSd_fbal` | 0.576, 0.405, 0.427, 0.377, 0.304 | Table 3 proportional RUV |
+| `addSd`, `addSd_dfcr`, `addSd_dfur`, `addSd_5fu`, `addSd_fbal` | fixed 0.0695, 0.102, 0.1015, 0.192, 0.2335 umol/L | Methods "Statistical model" (additive SD = LLoQ/2) and "Bioanalytical analysis" (LLoQ, assay 2) |
+| Gut depot + 4 transit compartments, one ktr | n/a | Figure 1; Results (mean transit time (4 + 1)/ktr) |
+| Optional zero-order input into capecitabine central | n/a | Figure 1; Results "Capecitabine PK" |
+| Sequential cascade, full elimination of each species forms the next | n/a | Figure 1; Methods "Structural model development" |
+| Exponential BSV/BOV, power age effect, multiplicative categorical effects | n/a | Methods Eqs. 1, 3, 4 |
+| Combined additive + proportional residual error | n/a | Methods Eq. 2 |
+
+# Virtual cohort
+
+The paper's simulations (Figure 4, Figure S4, Table S2) use a single 2,000 mg
+dose in six scenarios: no, partial or total gastrectomy, each in DPYD\*2A wild
+type and heterozygous patients; Figure S4 states the simulated patients were
+female and of median age. During model building a zero-order input was used
+for occasions whose peak fell at the first sample, and the authors' simulations
+reproduce that: each simulated patient receives a zero-order input with
+probability 29% (no gastrectomy), 31.8% (partial) or 50% (total), with a
+duration resampled from the observed durations up to 1 h (Figure S3); everyone
+else absorbs through the transit chain.
+
+The Figure S3 histogram (bins of 0.1 h) was digitised by the maintainers; the
+bars at or below the 1 h cut-off hold 1, 11, 27, 4, 32, 10, 2, 1 and 1 occasions
+at 0.1, 0.2, ..., 0.6, 0.8, 0.9 and 1.0 h.
+
+```{r cohort}
+set.seed(20191025)
+rxode2::rxSetSeed(20191025)
+
+mw_capecitabine <- 359.35 # g/mol
+dose_umol <- 2000 / mw_capecitabine * 1000
+n_per_arm <- 200L
+
+zo_dur_h <- c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 0.9, 1.0)
+zo_dur_count <- c(1, 11, 27, 4, 32, 10, 2, 1, 1)
+
+scenarios <- tibble::tribble(
+  ~scenario, ~gastrectomy, ~dpyd, ~PRIOR_GAST_PARTIAL, ~PRIOR_GAST_TOTAL, ~SNP_DPYD_RS3918290, ~p_zero_order,
+  "None / wild type", "None", "Wild type", 0, 0, 0, 0.29,
+  "Partial / wild type", "Partial", "Wild type", 1, 0, 0, 0.318,
+  "Total / wild type", "Total", "Wild type", 0, 1, 0, 0.50,
+  "None / DPYD*2A", "None", "DPYD*2A", 0, 0, 1, 0.29,
+  "Partial / DPYD*2A", "Partial", "DPYD*2A", 1, 0, 1, 0.318,
+  "Total / DPYD*2A", "Total", "DPYD*2A", 0, 1, 1, 0.50
+) |>
+  mutate(scenario = factor(scenario, levels = scenario))
+
+obs_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2.25, 12, by = 0.25))))
+
+make_cohort <- function(row, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  zero_order <- stats::runif(n_per_arm) < row$p_zero_order
+  zo_dur <- sample(zo_dur_h, n_per_arm, replace = TRUE, prob = zo_dur_count)
+  doses <- tibble(
+    id = ids, time = 0, evid = 1L, amt = dose_umol,
+    cmt = ifelse(zero_order, "central", "depot"),
+    dur = ifelse(zero_order, zo_dur, 0),
+    dvid = NA_integer_
+  )
+  # Five error-model endpoints: observation rows carry dvid = 1 and no cmt, so
+  # rxSolve returns every observable (Cc, Cc_dfcr, ...) on each row.
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = NA_character_, dur = 0, dvid = 1L)
+  bind_rows(doses, obs) |>
+    mutate(
+      PRIOR_GAST_PARTIAL = row$PRIOR_GAST_PARTIAL,
+      PRIOR_GAST_TOTAL = row$PRIOR_GAST_TOTAL,
+      SNP_DPYD_RS3918290 = row$SNP_DPYD_RS3918290,
+      AGE = 57.5,
+      SEXF = 1,
+      OCC = 1L
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  make_cohort(scenarios[i, ], id_offset = (i - 1L) * n_per_arm)
+}))
+id_scenario <- tibble(
+  id = seq_len(nrow(scenarios) * n_per_arm),
+  scenario = rep(scenarios$scenario, each = n_per_arm)
+) |>
+  left_join(select(scenarios, scenario, gastrectomy, dpyd), by = "scenario")
+
+stopifnot(!anyDuplicated(events[events$evid == 1L, "id"]))
+```
+
+# Simulation
+
+The paper's simulated concentrations carry no residual error, so the
+prediction columns (`Cc`, `Cc_dfcr`, `Cc_dfur`, `Cc_5fu`, `Cc_fbal`) are used.
+
+```{r simulate}
+mod <- readModelDb("Jacobs_2019_capecitabine")
+# The between-occasion etas enter ktr through an occasion-indicator sum, which
+# rxode2 notes is not mu-referenced; that only matters for estimation.
+muffle_mu_ref <- function(w) {
+  if (grepl("non-mu referenced", conditionMessage(w))) invokeRestart("muffleWarning")
+}
+sim <- withCallingHandlers(
+  rxode2::rxSolve(mod, events = events, returnType = "data.frame"),
+  warning = muffle_mu_ref
+) |>
+  left_join(id_scenario, by = "id")
+```
+
+# Replicate published figures
+
+```{r figure-4a}
+band <- function(d, var) {
+  d |>
+    group_by(scenario, gastrectomy, dpyd, time) |>
+    summarise(
+      Q05 = quantile(.data[[var]], 0.05),
+      Q50 = median(.data[[var]]),
+      Q95 = quantile(.data[[var]], 0.95),
+      .groups = "drop"
+    )
+}
+
+band(filter(sim, dpyd == "Wild type", time <= 6), "Cc") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70") +
+  geom_line(colour = "red") +
+  facet_wrap(~gastrectomy) +
+  labs(
+    x = "Time after dose (h)", y = "Capecitabine (umol/L)",
+    title = "Capecitabine after a single 2,000 mg dose",
+    caption = "Replicates Figure 4a of Jacobs 2019: median and 90% prediction interval."
+  )
+```
+
+```{r figure-4b}
+band(filter(sim, time <= 6), "Cc_5fu") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70") +
+  geom_line(colour = "red") +
+  facet_grid(dpyd ~ gastrectomy) +
+  labs(
+    x = "Time after dose (h)", y = "5-FU (umol/L)",
+    title = "5-FU after a single 2,000 mg capecitabine dose",
+    caption = "Replicates Figure 4b of Jacobs 2019: median and 90% prediction interval."
+  )
+```
+
+```{r figure-s4a}
+bind_rows(
+  band(filter(sim, dpyd == "Wild type", time <= 8), "Cc_dfcr") |> mutate(analyte = "5'-DFCR"),
+  band(filter(sim, dpyd == "Wild type", time <= 8), "Cc_dfur") |> mutate(analyte = "5'-DFUR")
+) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70") +
+  geom_line(colour = "red") +
+  facet_grid(analyte ~ gastrectomy) +
+  labs(
+    x = "Time after dose (h)", y = "Concentration (umol/L)",
+    caption = "Replicates Figure S4a of Jacobs 2019: median and 90% prediction interval."
+  )
+```
+
+```{r figure-s4b}
+band(sim, "Cc_fbal") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70") +
+  geom_line(colour = "red") +
+  facet_grid(dpyd ~ gastrectomy) +
+  labs(
+    x = "Time after dose (h)", y = "FBAL (umol/L)",
+    caption = "Replicates Figure S4b of Jacobs 2019: median and 90% prediction interval."
+  )
+```
+
+In Figure S4b (no gastrectomy, wild type) the 95th-percentile FBAL curve peaks
+near 46 umol/L, the 5th-percentile curve reaches about 11 umol/L and the median
+peaks near 25 umol/L around 2.5 h. The packaged model reproduces those
+landmarks:
+
+```{r figure-s4b-landmarks}
+fbal_ref <- band(filter(sim, scenario == "None / wild type"), "Cc_fbal")
+fbal_landmarks <- tibble(
+  Landmark = c("Peak of 95th percentile", "Peak of 5th percentile", "Peak of median"),
+  `Figure S4b (digitised, umol/L)` = c(46, 11, 25),
+  `Simulated (umol/L)` = c(max(fbal_ref$Q95), max(fbal_ref$Q05), max(fbal_ref$Q50))
+)
+knitr::kable(fbal_landmarks, digits = 1)
+```
+
+# PKNCA validation
+
+Cmax and tmax of capecitabine and Cmax of 5-FU are computed per simulated
+patient with PKNCA, grouped by scenario.
+
+```{r pknca}
+run_nca <- function(conc_col) {
+  d <- sim |>
+    filter(!is.na(.data[[conc_col]])) |>
+    select(id, time, scenario, conc = all_of(conc_col)) |>
+    # The fast 5'-DFUR and 5-FU rate constants leave solver round-off of
+    # order -1e-12 umol/L once the profile has decayed; floor it at zero.
+    mutate(conc = pmax(conc, 0))
+  d <- bind_rows(d, distinct(d, id, scenario) |> mutate(time = 0, conc = 0)) |>
+    distinct(id, scenario, time, .keep_all = TRUE) |>
+    arrange(id, time)
+  dose_df <- distinct(d, id, scenario) |> mutate(time = 0, amt = dose_umol)
+  conc_obj <- PKNCA::PKNCAconc(d, conc ~ time | scenario + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | scenario + id)
+  intervals <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_cap <- run_nca("Cc")
+nca_5fu <- run_nca("Cc_5fu")
+
+summary(nca_cap)
+```
+
+# Comparison against published simulations
+
+Jacobs 2019 report the median simulated capecitabine Cmax and tmax for the
+three gastrectomy groups (Results, "PK simulations"; DPYD\*2A does not act on
+capecitabine) and the median 5-FU Cmax for all six scenarios (Table S2). The
+paper labels these values "mmol/L"; the axes of Figure 4 and the magnitudes
+show they are umol/L.
+
+```{r nca-compare}
+ref_cap <- tibble(
+  scenario = c("None / wild type", "Partial / wild type", "Total / wild type"),
+  cmax = c(11.0, 13.0, 16.7),
+  tmax = c(0.8, 0.7, 0.4)
+)
+ref_5fu <- tibble(
+  scenario = levels(scenarios$scenario),
+  cmax = c(3.3, 3.9, 4.6, 4.2, 4.8, 5.7)
+)
+
+sim_cap <- as.data.frame(nca_cap$result) |>
+  filter(scenario %in% ref_cap$scenario) |>
+  mutate(scenario = as.character(scenario))
+sim_5fu <- as.data.frame(nca_5fu$result) |>
+  mutate(scenario = as.character(scenario))
+
+cmp_cap <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cap, reference = ref_cap, by = "scenario",
+  params = c("cmax", "tmax"),
+  units = c(cmax = "umol/L", tmax = "h"), tolerance_pct = 20
+)
+cmp_5fu <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_5fu, reference = ref_5fu, by = "scenario",
+  params = "cmax", units = c(cmax = "umol/L"), tolerance_pct = 20
+)
+
+cmp <- bind_rows(
+  mutate(cmp_cap, Analyte = "Capecitabine"),
+  mutate(cmp_5fu, Analyte = "5-FU")
+) |>
+  relocate(Analyte)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Median simulated Cmax and tmax after 2,000 mg capecitabine vs the",
+    "medians published by Jacobs 2019 (200 simulated patients per",
+    "scenario here; the paper simulated 1,000).",
+    "* differs from the published value by more than 20%."
+  )
+)
+```
+
+```{r nca-assert}
+cmax_check <- bind_rows(
+  sim_cap |> filter(PPTESTCD == "cmax") |>
+    group_by(scenario) |> summarise(sim = median(PPORRES), .groups = "drop") |>
+    inner_join(select(ref_cap, scenario, ref = cmax), by = "scenario"),
+  sim_5fu |> filter(PPTESTCD == "cmax") |>
+    group_by(scenario) |> summarise(sim = median(PPORRES), .groups = "drop") |>
+    inner_join(select(ref_5fu, scenario, ref = cmax), by = "scenario")
+) |>
+  mutate(pct_diff = 100 * (sim - ref) / ref)
+
+stopifnot(
+  nrow(cmax_check) == 9L,
+  # Centre: a transcription error in a clearance, a rate constant, the
+  # cascade wiring or the molar dose shifts every median by tens of percent.
+  abs(median(cmax_check$pct_diff)) < 10,
+  # Envelope: a 200-patient capecitabine Cmax median carries about 7% Monte
+  # Carlo standard error (log-scale SD about 0.8), so allow about 4 SE.
+  quantile(abs(cmax_check$pct_diff), 0.9) < 30
+)
+```
+
+The 5-FU medians track the published ones closely across all six scenarios,
+including the DPYD\*2A increase (a 21.5% lower 5-FU elimination rate
+constant). The capecitabine Cmax medians are noisier: individual capecitabine
+Cmax spans more than a tenfold range (published 90% prediction interval
+2.7-39.9 umol/L without gastrectomy), so a 200-patient median moves by 10-20%
+from one cohort to the next, and the ordering of the no-gastrectomy and
+partial-gastrectomy medians, only 18% apart in the paper, can swap. The 5-FU
+medians are steadier because the cascade averages the absorption variability.
+A tmax difference of 0.1 h is at the resolution of both the simulation grid and
+the published one-decimal values. The capecitabine upper 90% prediction limits
+also run somewhat above the published ones (Results: 39.9, 41.0 and 55.5 umol/L
+for the three gastrectomy groups); the published limits come from one draw of
+1,000 patients, and the paper does not state how the zero-order durations were
+resampled beyond the 1 h cap.
+
+# Assumptions and deviations
+
+* **Volumes of 5'-DFUR and 5-FU.** The paper states that estimated volumes for
+  these flip-flop metabolites ran to a boundary near zero and that only their
+  elimination rate constants were estimated, but it does not print the volume
+  used to form a concentration. A 1 L volume (concentration equals amount) is
+  used, as in the Urien 2005 capecitabine model. The reading is confirmed by
+  the published 5-FU Cmax medians (Table S2), which the model reproduces within
+  a few percent; any other fixed volume would scale them proportionally.
+* **Placement of the 46.7% CV FBAL volume variability.** Table 3 lists it on
+  Vp/F FBAL, while the Results text says BSV was estimated on the clearance
+  and "distribution volume (Vc/F FBAL)". The Figure S4b FBAL prediction
+  bands decide it: with the variability on Vc/F FBAL the 95th-percentile peak
+  is about 47 umol/L and the 5th-percentile maximum about 11 umol/L (figure: 46
+  and 11), whereas on Vp/F FBAL they are about 40 and 13 umol/L. The model
+  therefore places it on Vc/F FBAL.
+* **Variability scale.** Table 3 reports BSV and BOV as %CV; they are
+  converted with omega^2 = log(1 + CV^2). The capecitabine Cmax medians and
+  prediction intervals support this reading over omega = CV.
+* **Additive residual error.** The additive variance was fixed to (LLoQ/2)^2
+  per assay. Capecitabine, 5'-DFCR and 5'-DFUR were measured with two assays
+  (LLoQ 27.8/40.8/40.6 nmol/L for assay 1, used for study 7 and the first 27
+  patients of study 3; 139/204/203 nmol/L for assay 2, used for all other
+  samples). The model carries the assay 2 values; for assay 1 samples the
+  additive SDs are 0.0139, 0.0204 and 0.0203 umol/L.
+* **Zero-order absorption.** The authors fitted 95 of 301 occasions (those
+  whose peak fell at the first sample) with a zero-order input lasting from
+  dose to first sample. This is a data-handling choice, not a model parameter:
+  dose such occasions into `central` with an explicit `dur`. The probabilities
+  and durations used in the simulations above follow the paper's simulation
+  section and the digitised Figure S3.
+* **Esophagogastrectomy.** It was tested on ktr and not retained, so these
+  patients take 0 on both gastrectomy indicators.
+* **Age centring.** Methods Eq. 3 centres age on "the average age within the
+  study population", which is the Table 2 mean of 57.5 years. Figure S4 says
+  its simulated patients were of median age; the median is not printed, so the
+  simulations here use 57.5 years.
+* **Occasions.** Between-occasion variability on ktr is carried for up to
+  three occasions (the most any patient contributed). Records with `OCC`
+  outside 1-3 receive no occasion effect.
+* **Covariate estimates.** Table S1 lists slightly different gastrectomy
+  effects (1.48 and 3.18) from the first stage of model building; the final
+  Table 3 values (1.46 and 3.14) are used.

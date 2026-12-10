@@ -1,0 +1,343 @@
+---
+title: "Dexmedetomidine (Disma 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine (Disma 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Disma_2023_dexmedetomidine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Disma_2023_dexmedetomidine"))$description`
+* Article: <https://doi.org/10.1111/pan.14605> (open access; PMC10107467)
+* Supplement: Appendix S1, the NONMEM control stream of the pooled model.
+
+No erratum or correction notice for this article was found in Europe PMC or
+PubMed as of 2026-12-09.
+
+Disma 2023 pooled the dexmedetomidine concentrations from the Italian arm of
+the TREX trial with the published paediatric and adult data behind the
+"universal" dexmedetomidine model of Morse, Cortinez and Anderson
+(J Clin Med 2020; reference 12 of the paper), re-estimated the
+three-compartment model, and used it to ask whether the higher infusion rates
+needed in the TREX pilot study reflected different pharmacokinetics or a
+higher target concentration. The parameters packaged here are the re-estimated
+Table 1 values, not those of the 2020 model.
+
+# Population
+
+The pooled analysis used 2267 dexmedetomidine concentrations from children
+(Potts, including children sedated in intensive care after cardiac surgery)
+and adults (Cortinez, Rolle, Talke), plus the TREX infants (Results; Figure 2
+legend). The total number of subjects is not restated in Disma 2023. Figure 2
+shows individual clearance estimates from about 40 to 1000 weeks
+postmenstrual age.
+
+The TREX Italian arm (NCT03089905, eight Italian centres) contributed
+32 term-born infants under 2 years (22 male, 10 female; median age 12 months,
+IQR 5.2-15.5; median weight 9.9 kg, IQR 7.3-10.8; gestational age median
+39 weeks, IQR 38-40) anaesthetised for 2-6 h with dexmedetomidine 1 ug/kg over
+10 min followed by 1 ug/kg/h, remifentanil and 0.8 vol% sevoflurane. Plasma was
+sampled at baseline, 10-15 and 30 min after the loading dose, mid-surgery, at
+the end of surgery and 20 min after the end of the infusion, and assayed by
+LC-MS/MS (lower limit of detection 0.15 ug/L).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Disma_2023_dexmedetomidine"))$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source. The
+structural values are the Table 1 final estimates; the `$THETA` values in
+Appendix S1 are initial estimates and differ from Table 1 (for example
+`POP_CL` 0.641, `POP_TM50CL` 45.7, `POP_HILLCL` 1.81), so the stream is used
+only for the model's structure.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, 70 kg, mature) | `log(0.67)` L/min | Table 1 'CL (L/min/70 kg)' |
+| `lvc` (V1, 70 kg) | `log(19)` L | Table 1 'V1 (L/70 kg)' |
+| `lq` (Q2, 70 kg) | `log(1.37)` L/min | Table 1 'Q2 (L/min/70 kg)' |
+| `lvp` (V2, 70 kg) | `log(24.1)` L | Table 1 'V2 (L/70 kg)' |
+| `lq2` (Q3, 70 kg) | `log(0.518)` L/min | Table 1 'Q3 (L/min/70 kg)' |
+| `lvp2` (V3, 70 kg) | `log(50)` L | Table 1 'V3 (L/70 kg)' |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Eq. 1; Table 1 note; Appendix S1 `FSZCL`, `FSZV` |
+| Size = total body weight | Ffat = 1 (fixed) | Appendix S1 `POP_FFATCL`, `POP_FFATV` = 1 FIX |
+| `ltmat50` | `log(48.9)` weeks PMA | Table 1 'TM50' |
+| `hill_mat` | 1.29 | Table 1 'Hill' |
+| Maturation `PMA^Hill / (TM50^Hill + PMA^Hill)` on CL only | n/a | Eq. 2-3; Appendix S1 `CLAGE` |
+| Three-compartment ODEs | n/a | Methods; Appendix S1 `$DES` |
+| `etalcl` ... `etalvp2` | 0.377^2, 1.05^2, 0.543^2, 0.352^2, 0.944^2, 0.634^2 | Table 1 'PPV (%)' (PPV% = sqrt(variance)) |
+| `etaRUV` | 0.53^2 | Table 1 'etaRUV 53' |
+| `propSd` | 0.207 | Table 1 'Proportional Residual Error (%)' = 20.7 |
+| `addSd` | 0.006 ug/L | Table 1 'Additive residual Error' |
+| `sqrt((Cc * propSd)^2 + addSd^2) * exp(etaRUV)` | n/a | Eq. 5-6; Appendix S1 `$ERROR` |
+
+# Clearance maturation (Figure 2)
+
+Figure 2 of the paper plots the population-mean clearance, standardised to
+70 kg, against postmenstrual age. The chunk below evaluates it through the
+packaged model (a typical-value solve at 70 kg) and checks it against values
+read from the figure by the maintainers: about 0.22 L/min at 28 weeks (the
+left end of the curve), 0.49 L/min at 100 weeks and 0.66 L/min at 1000 weeks.
+
+```{r figure-2}
+mod <- readModelDb("Disma_2023_dexmedetomidine")
+mod_typical <- rxode2::zeroRe(mod)
+
+pma_grid <- exp(seq(log(28), log(1000), length.out = 80))
+fig2_ev <- data.frame(
+  id = seq_along(pma_grid), time = 0, evid = 0, amt = 0, cmt = "central",
+  WT = 70, PAGE = pma_grid
+)
+fig2 <- rxode2::rxSolve(mod_typical, events = fig2_ev, returnType = "data.frame") |>
+  mutate(PAGE = pma_grid[id])
+
+cl_at <- function(pma) {
+  stats::approx(log(fig2$PAGE), fig2$cl, xout = log(pma))$y
+}
+fig2_check <- data.frame(
+  pma_weeks = c(28, 100, 1000),
+  digitised = c(0.22, 0.49, 0.66),
+  model = cl_at(c(28, 100, 1000))
+) |>
+  mutate(pct_diff = 100 * (model - digitised) / digitised)
+knitr::kable(fig2_check, digits = 3)
+
+stopifnot(
+  # Figure digitisation is good to a few hundredths of a L/min; the initial
+  # estimates of Appendix S1 (TM50 45.7, Hill 1.81, CL 0.641) give 0.19 L/min
+  # at 28 weeks and would fail the first check.
+  all(abs(fig2_check$pct_diff) < 8)
+)
+
+ggplot(fig2, aes(PAGE, cl)) +
+  geom_line() +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 2)) +
+  labs(x = "Postmenstrual age (weeks)", y = "Clearance (L/min/70 kg)")
+```
+
+*Replicates the population-mean line of Figure 2 of Disma 2023.*
+
+# Virtual TREX cohort
+
+The TREX infants are simulated with the trial's dosing: 1 ug/kg over 10 min,
+then 1 ug/kg/h. Ages are drawn uniformly between 1 and 24 months, which gives a
+median near the reported 12 months; weight is a WHO median weight-for-age
+(sexes averaged) with 12% log-normal scatter, and gestational age at birth is
+39 weeks with a 1-week SD, so that postmenstrual age is gestational age plus
+postnatal weeks. The infusion runs for 360 min, the longest anaesthetic in the
+cohort.
+
+```{r cohort}
+set.seed(20231)
+rxode2::rxSetSeed(20231)
+n_sub <- 200
+who_age_mo <- c(0, 3, 6, 9, 12, 18, 24)
+who_wt_kg <- c(3.3, 6.1, 7.6, 8.6, 9.4, 10.6, 11.8)
+cohort <- data.frame(id = seq_len(n_sub)) |>
+  mutate(
+    age_mo = stats::runif(n_sub, 1, 24),
+    WT = stats::approx(who_age_mo, who_wt_kg, xout = age_mo)$y *
+      exp(stats::rnorm(n_sub, 0, 0.12)),
+    ga_wk = stats::rnorm(n_sub, 39, 1),
+    PAGE = ga_wk + age_mo * 52.18 / 12
+  )
+summary(cohort[, c("age_mo", "WT", "PAGE")])
+
+infusion_end <- 360
+obs_times <- c(0, 10, 15, 30, 60, 90, 120, 180, 240, 300, 360, 380, 420, 480)
+trex_events <- function(cov) {
+  base <- cov |> select(id, WT, PAGE)
+  # 1 ug/kg over 10 min, then 1 ug/kg/h until the end of the infusion.
+  dose <- bind_rows(
+    base |> mutate(time = 0, amt = WT, rate = WT / 10),
+    base |> mutate(time = 10, amt = WT * (infusion_end - 10) / 60, rate = WT / 60)
+  ) |>
+    mutate(evid = 1, cmt = "central")
+  obs <- cov |>
+    select(id, WT, PAGE) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0, cmt = "central", amt = 0, rate = 0)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid))
+}
+ev_cohort <- trex_events(cohort)
+```
+
+# TREX concentrations (Figure 3)
+
+Figure 3 is a prediction-corrected VPC of the TREX concentrations; the
+prediction median sits near 1 ug/L through the first 5 h and the observed
+median between about 0.6 and 1.1 ug/L. The Discussion states that the
+concentration "approximated 1 ug/L, albeit with considerable variability",
+and that the mean concentration before episodes of light anaesthesia was
+0.79 ug/L.
+
+```{r figure-3}
+sim <- rxode2::rxSolve(mod, events = ev_cohort, returnType = "data.frame")
+
+vpc <- sim |>
+  filter(time %in% obs_times[-1]) |>
+  group_by(time) |>
+  summarise(
+    p10 = quantile(Cc, 0.10), p50 = median(Cc), p90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+knitr::kable(vpc, digits = 2)
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "lightblue", alpha = 0.6) +
+  geom_line(aes(y = p50), colour = "red") +
+  geom_vline(xintercept = infusion_end, linetype = "dotted") +
+  scale_y_log10(limits = c(0.01, 100)) +
+  labs(
+    x = "Time (min)", y = "Dexmedetomidine concentration (ug/L)",
+    caption = "Median and 10th-90th percentiles of 200 simulated TREX infants"
+  )
+
+# Typical TREX infant: 12 months, 9.9 kg, gestational age 39 weeks.
+typ_infant <- data.frame(id = 1L, WT = 9.9, PAGE = 39 + 12 * 52.18 / 12)
+typ <- rxode2::rxSolve(mod_typical, events = trex_events(typ_infant), returnType = "data.frame")
+window <- vpc$time >= 30 & vpc$time <= 300
+typ_window <- typ$time >= 30 & typ$time <= 300
+
+stopifnot(
+  # The paper's claim: about 1 ug/L through the anaesthetic. The typical
+  # infant runs 1.0-1.4 ug/L between 30 and 300 min.
+  all(typ$Cc[typ_window] > 0.7 & typ$Cc[typ_window] < 1.6),
+  # Cohort median over the same window: robust centre, not an extreme.
+  all(vpc$p50[window] > 0.6 & vpc$p50[window] < 1.8)
+)
+```
+
+*Simulated counterpart of the right panel of Figure 3 of Disma 2023 (not
+prediction-corrected).*
+
+The simulated median agrees with the paper's statement. The simulated
+10th-90th percentile band is narrower than the prediction interval drawn in
+Figure 3 (roughly 0.4-0.5 to 1.6-2 ug/L by eye): the virtual cohort shares one
+dosing schedule, whereas the TREX infants had anaesthetics of different length
+and sampling at different times, and the packaged OMEGA omits the covariances
+(see Assumptions and deviations).
+
+The steady state implied by the TREX maintenance rate is higher than the
+concentrations reached during a 2-6 h anaesthetic, because the deep peripheral
+compartment (V3 50 L/70 kg) is still filling:
+
+```{r steady-state}
+typ_pars <- typ[1, c("cl", "vc", "vp", "vp2")]
+css_typ <- (9.9 / 60) / typ_pars$cl
+data.frame(
+  quantity = c("CL (L/min)", "Css at 1 ug/kg/h (ug/L)", "Cc at 120 min", "Cc at 360 min"),
+  value = c(typ_pars$cl, css_typ, typ$Cc[typ$time == 120][1], typ$Cc[typ$time == 360][1])
+) |>
+  knitr::kable(digits = 3)
+```
+
+# PKNCA validation
+
+PKNCA is run on two typical-value single-dose solves, a 70 kg adult (PMA
+40 weeks plus 30 years) and the typical 12-month TREX infant, each given
+1 ug/kg over 10 min. Disma 2023 reports no NCA, so the check is that the
+extrapolated AUC reproduces the model's own clearance, `AUCinf = Dose / CL`.
+
+```{r pknca}
+nca_subjects <- data.frame(
+  id = 1:2,
+  group = c("adult 70 kg", "infant 9.9 kg"),
+  WT = c(70, 9.9),
+  PAGE = c(40 + 30 * 52.18, 39 + 12 * 52.18 / 12)
+)
+nca_times <- sort(unique(c(seq(0, 60, by = 5), seq(60, 600, by = 30), seq(600, 6000, by = 120))))
+nca_ev <- bind_rows(
+  nca_subjects |> mutate(time = 0, evid = 1, cmt = "central", amt = WT, rate = WT / 10),
+  nca_subjects |> tidyr::crossing(time = nca_times) |> mutate(evid = 0, cmt = "central", amt = 0, rate = 0)
+) |>
+  arrange(id, time, desc(evid))
+nca_sim <- rxode2::rxSolve(mod_typical, events = nca_ev, returnType = "data.frame") |>
+  left_join(nca_subjects |> select(id, group), by = "id")
+
+conc_df <- nca_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, group, time, Cc)
+dose_df <- nca_subjects |>
+  transmute(id, group, time = 0, amt = WT)
+
+conc_obj <- PKNCAconc(conc_df, Cc ~ time | group + id)
+dose_obj <- PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(
+    nca_sim |> group_by(group) |> summarise(cl = first(cl), .groups = "drop"),
+    by = "group"
+  ) |>
+  left_join(dose_df |> select(group, amt), by = "group") |>
+  mutate(auc_expected = amt / cl, pct_diff = 100 * (aucinf.obs - auc_expected) / auc_expected)
+
+nca_tab |>
+  dplyr::rename(
+    "Group" = group, "Cmax (ug/L)" = cmax, "AUC0-inf (ug*min/L)" = aucinf.obs,
+    "t1/2 terminal (min)" = half.life, "CL (L/min)" = cl, "Dose (ug)" = amt,
+    "Dose / CL" = auc_expected, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Deterministic solves against the model's own clearance: only trapezoidal
+  # and extrapolation error separate the two.
+  all(abs(nca_tab$pct_diff) < 2)
+)
+```
+
+# Assumptions and deviations
+
+* **Covariances not encoded.** Table 1 reports only the PPV of each
+  parameter. The `$OMEGA BLOCK(6)` in Appendix S1 contains initial estimates,
+  not final ones, so the six etas are packaged as a diagonal OMEGA. Stochastic
+  simulations therefore omit the between-parameter correlations the final
+  model estimated; typical-value predictions are unaffected.
+* **Additive residual units.** Table 1 prints the additive residual error as
+  0.006 "ug/ml". Concentrations in the paper are in ug/L (lower limit of
+  detection 0.15 ug/L; observed up to 10.7 ug/L; target 1 ug/L), and
+  0.006 ug/mL = 6 ug/L would exceed almost every observation, so the value is
+  taken as 0.006 ug/L.
+* **Size descriptor.** Appendix S1 writes size as normal fat mass with
+  Ffat fixed to 1 for both clearance and volume, which is total body weight;
+  the packaged model uses `WT` directly and needs no fat-free mass.
+* **Time unit.** Clearances are kept in L/min as published, so the model's
+  time unit is minutes.
+* **Postmenstrual age in weeks.** The register default for `PAGE` is months;
+  this model declares weeks because TM50 is in weeks. For adults use
+  approximately 40 + 52.18 * age (years).
+* **Minor reporting inconsistencies, not affecting the model.** The abstract
+  gives 162 TREX samples and the Results 120; Methods state 1000 bootstrap
+  replicates and the Table 1 footnote 100. The "median postnatal age 39 weeks"
+  in the Results is the gestational age at birth (the infants were 12 months
+  old). The Discussion's reference to Figure 2 for steady-state concentrations
+  appears to mean Figure 3.
+* **Virtual cohort.** Ages, weights (WHO median weight-for-age, sexes
+  averaged, 12% scatter) and gestational ages were chosen to match the
+  reported TREX medians; the paper does not give their distributions.

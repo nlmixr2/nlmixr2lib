@@ -1,0 +1,428 @@
+---
+title: "Nirmatrelvir plasma and CSF in rats (Avedissian 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nirmatrelvir plasma and CSF in rats (Avedissian 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Avedissian_2024_nirmatrelvir_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Avedissian_2024_nirmatrelvir_rat"))$description`
+* Article: <https://doi.org/10.1038/s41598-024-60935-5> (open access, PMC11087525)
+
+The paper combines an in-vitro uptake study of nirmatrelvir and ritonavir in
+human astrocytes, pericytes and neurons with an in-vivo rat study of plasma,
+CSF, tissue and PBMC exposure. Only the rat plasma/CSF population PK model is
+a model; the cell-uptake, tissue and PBMC results are single measurements and
+are not packaged.
+
+# Population
+
+Ten male Sprague-Dawley rats (mean weight 306 g, about 65-70 days old) carried
+an internal jugular vein catheter and an intracisternal catheter. Each
+received 30 mg/kg nirmatrelvir with 10 mg/kg ritonavir by oral gavage twice
+daily for 5 days. In all, 327 plasma and 83 CSF concentrations were measured
+by LC-MS/MS (plasma 20-10,000 ng/mL, CSF 1-250 ng/mL). One rat lost its
+intracisternal catheter before any CSF sample, and rat 7 completed only one
+day. Food and water were not restricted. The model was fitted with the
+non-parametric adaptive grid (NPAG) algorithm in Pmetrics 1.5.0.
+
+The same information is available programmatically via
+`readModelDb("Avedissian_2024_nirmatrelvir_rat")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: oral depot -> central (Ka); central elimination Kel = CL/Vc; one-way central -> CSF (K23); CSF elimination (K30) | -- | Supplemental Figure 1 (schematic and differential equations) |
+| `f(depot) <- FRACABS` (per-dose relative F supplied as data) | -- | Methods, 'NMR PK and drug exposure'; Table 1b |
+| `lka` (Ka) | log(0.51) 1/h | Table 1a, Ka median |
+| `lcl` (CL) | log(0.23) L/h | Table 1a, CL median |
+| `lvc` (Vc) | log(1.05) L | Table 1a, Vc median |
+| `lk_central_csf` (K23) | log(0.05) 1/h | Table 1a, K23 median |
+| `lkel_csf` (K30) | log(0.24) 1/h | Table 1a, K30 median |
+| `lvcsf` (Vcsf) | log(3.46) L | Table 1a, Vcsf median |
+| `etalka` | 0.200899 | Table 1a, Ka CV 47.17%: log(1 + CV^2) |
+| `etalcl` | 0.222984 | Table 1a, CL CV 49.98% |
+| `etalvc` | 0.156222 | Table 1a, Vc CV 41.12% |
+| `etalk_central_csf` | 0.752414 | Table 1a, K23 CV 105.93% |
+| `etalkel_csf` | 0.174987 | Table 1a, K30 CV 43.73% |
+| `etalvcsf` | 0.343124 | Table 1a, Vcsf CV 63.98% |
+| `addSd`, `propSd` (plasma) | 0.1 mg/L, 0.15 (fixed) | Supplemental Figure 2 legend, plasma C0 and C1 |
+| `addSd_Ccsf`, `propSd_Ccsf` (CSF) | 0.01 mg/L, 0.15 (fixed) | Supplemental Figure 2 legend, CSF C0 and C1 |
+| `Cc <- central / vc`, `Ccsf <- csf / vcsf` | mg/L | Supplemental Figure 2 legend (error model in mg/L) |
+
+# Typical-value checks
+
+```{r typical}
+mod <- readModelDb("Avedissian_2024_nirmatrelvir_rat")
+wt_kg <- 0.306 # Methods: mean weight 306 g
+dose_mg <- 30 * wt_kg # 30 mg/kg per dose
+
+ka <- 0.51
+cl <- 0.23
+vc <- 1.05
+k23 <- 0.05
+k30 <- 0.24
+vcsf <- 3.46
+
+# Terminal plasma half-life of the typical rat. Drug leaves central by
+# elimination AND by the one-way transfer into CSF.
+thalf_typ <- log(2) / (cl / vc + k23)
+thalf_typ
+
+stopifnot(
+  # Table 1b median individual half-life is 2.55 h. A mis-transcribed CL,
+  # Vc or K23 moves this by tens of percent.
+  abs(thalf_typ / 2.55 - 1) < 0.05
+)
+
+# Single dose to (near) infinity: AUC identities of the one-way structure.
+#   AUC_plasma = F * Dose / (CL + K23 * Vc)
+#   AUC_csf / AUC_plasma = K23 * Vc / (K30 * Vcsf)
+# Observation rows sit on the central state with dvid = 1 (the plasma
+# endpoint); Cc and Ccsf are both returned as columns at every row.
+ev_sd <- dplyr::bind_rows(
+  data.frame(time = 0, evid = 1L, amt = dose_mg, cmt = "depot", dvid = NA_integer_),
+  data.frame(time = seq(0, 200, by = 0.25), evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+) |>
+  dplyr::mutate(id = 1L, FRACABS = 1) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+sim_sd <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_sd,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+auc_p <- PKNCA::pk.calc.auc.last(conc = sim_sd$Cc, time = sim_sd$time)
+auc_c <- PKNCA::pk.calc.auc.last(conc = sim_sd$Ccsf, time = sim_sd$time)
+auc_p_cf <- dose_mg / (cl + k23 * vc)
+ratio_cf <- k23 * vc / (k30 * vcsf)
+c(
+  auc_plasma = auc_p, auc_plasma_closed_form = auc_p_cf,
+  csf_plasma_ratio = auc_c / auc_p, csf_plasma_ratio_closed_form = ratio_cf
+)
+
+stopifnot(
+  # Linear-trapezoid error on a 0.25 h grid is ~1e-3 here; a wrong arrow
+  # (CSF returning to plasma, or K23 not removing drug from central) moves
+  # these by >5%.
+  abs(auc_p / auc_p_cf - 1) < 0.01,
+  abs((auc_c / auc_p) / ratio_cf - 1) < 0.01
+)
+```
+
+The typical half-life of `r signif(thalf_typ, 3)` h reproduces the Table 1b
+median of 2.55 h. The typical steady-state CSF:plasma exposure ratio is
+`r signif(100 * ratio_cf, 3)`%, well below the paper's median Bayesian
+penetration of 15.2% by AUC; see the comparison below.
+
+# Virtual cohort and simulation
+
+The cohort is 200 rats of 306 g, each given 30 mg/kg nirmatrelvir every 12 h
+for 5 days (10 doses at 0, 12, ..., 108 h), with concentrations every 12 min
+(the paper's Bayesian prediction grid) up to 120 h. Every dose carries the
+median relative bioavailability, `FRACABS = 0.545`.
+
+```{r cohort}
+rxode2::rxSetSeed(20240510)
+n_rat <- 200
+dose_times <- seq(0, 108, by = 12)
+obs_times <- seq(0, 120, by = 0.2)
+
+make_events <- function(n, mgkg, f_rel, id_offset = 0) {
+  dose_rows <- expand.grid(id = seq_len(n) + id_offset, time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = mgkg * wt_kg, cmt = "depot", dvid = NA_integer_)
+  obs_rows <- expand.grid(id = seq_len(n) + id_offset, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::mutate(FRACABS = f_rel, dose_mgkg = mgkg) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev <- make_events(n_rat, 30, 0.545) |>
+  dplyr::mutate(treatment = "30 mg/kg BID")
+sim <- rxode2::rxSolve(mod, ev, keep = "treatment", returnType = "data.frame") |>
+  dplyr::filter(time %in% obs_times)
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Ccsf))
+```
+
+# Replicate Figure 2 (concentration-time profiles vs EC90 targets)
+
+Figure 2 shows each rat's Bayesian plasma and CSF profile against the EC90
+targets. Individual posteriors are not published, so the figure is replicated
+as the simulated median and 90% interval of the cohort, with the paper's
+reference lines: 3 x EC90 adjusted for protein binding in plasma
+(0.876 mg/L) and 3 x EC90 unadjusted in CSF (0.2715 mg/L), plus the
+unadjusted EC90 itself (0.0905 mg/L).
+
+```{r figure2, fig.width = 7, fig.height = 5}
+prof <- sim |>
+  dplyr::select(id, time, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "conc") |>
+  dplyr::group_by(matrix, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(conc, 0.05),
+    q50 = stats::median(conc),
+    q95 = stats::quantile(conc, 0.95),
+    .groups = "drop"
+  )
+targets <- data.frame(
+  matrix = c("Plasma", "CSF", "CSF"),
+  conc = c(0.876, 0.2715, 0.0905),
+  what = c("3 x EC90 adjusted", "3 x EC90 unadjusted", "EC90 unadjusted")
+)
+ggplot(prof, aes(time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line(aes(y = q50)) +
+  geom_hline(data = targets, aes(yintercept = conc, linetype = what)) +
+  facet_wrap(~matrix, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Nirmatrelvir (mg/L)", linetype = NULL,
+    caption = "Replicates the layout of Figure 2 of Avedissian 2024 (cohort summary, not individual fits)."
+  )
+```
+
+# Replicate Supplemental Figure 5 (30, 60 and 90 mg/kg BID)
+
+Supplemental Figure 5 shows the authors' Monte Carlo simulation (1,000 rats of
+300 g, fraction unbound 1) at 30, 60 and 90 mg/kg BID. The relative
+bioavailability used there is not stated; the replication uses 0.545.
+
+```{r suppfig5, fig.width = 7, fig.height = 6}
+ev5 <- dplyr::bind_rows(
+  make_events(n_rat, 30, 0.545, id_offset = 0),
+  make_events(n_rat, 60, 0.545, id_offset = n_rat),
+  make_events(n_rat, 90, 0.545, id_offset = 2 * n_rat)
+) |>
+  dplyr::mutate(treatment = paste(dose_mgkg, "mg/kg BID"))
+sim5 <- rxode2::rxSolve(mod, ev5, keep = "treatment", returnType = "data.frame") |>
+  dplyr::filter(time %in% obs_times)
+
+prof5 <- sim5 |>
+  dplyr::select(id, treatment, time, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "conc") |>
+  dplyr::group_by(treatment, matrix, time) |>
+  dplyr::summarise(
+    q025 = stats::quantile(conc, 0.025),
+    q50 = stats::median(conc),
+    q975 = stats::quantile(conc, 0.975),
+    .groups = "drop"
+  )
+ggplot(prof5, aes(time)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), alpha = 0.2) +
+  geom_line(aes(y = q50)) +
+  facet_grid(matrix ~ treatment, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Nirmatrelvir (mg/L)",
+    caption = "Replicates Supplemental Figure 5 of Avedissian 2024 (median and 95% interval)."
+  )
+
+# Peak of the median profile over the last dosing interval (108-120 h).
+peaks5 <- prof5 |>
+  dplyr::filter(time >= 108) |>
+  dplyr::group_by(treatment, matrix) |>
+  dplyr::summarise(sim_median_peak = max(q50), .groups = "drop") |>
+  dplyr::mutate(
+    paper_median_peak = dplyr::case_when(
+      matrix == "Plasma" & treatment == "30 mg/kg BID" ~ 2.4,
+      matrix == "Plasma" & treatment == "60 mg/kg BID" ~ 4.8,
+      matrix == "Plasma" & treatment == "90 mg/kg BID" ~ 7.2,
+      matrix == "CSF" & treatment == "30 mg/kg BID" ~ 0.29,
+      matrix == "CSF" & treatment == "60 mg/kg BID" ~ 0.58,
+      matrix == "CSF" & treatment == "90 mg/kg BID" ~ 0.88
+    ),
+    ratio = sim_median_peak / paper_median_peak
+  )
+peaks5 |>
+  dplyr::rename(
+    "Regimen" = treatment, "Matrix" = matrix,
+    "Simulated median peak (mg/L)" = sim_median_peak,
+    "Supplemental Figure 5 median peak (mg/L, digitised)" = paper_median_peak,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 3)
+
+plasma_peak_ratio <- peaks5$ratio[peaks5$matrix == "Plasma"]
+stopifnot(
+  # Median of 200 rats per regimen against a digitised median line: robust to
+  # RNG differences between rxode2 builds. Measured 0.98-1.06; a dose, CL or
+  # Vc error, or the wrong relative F (FRACABS = 1 roughly doubles the peak),
+  # leaves this window.
+  all(plasma_peak_ratio > 0.8), all(plasma_peak_ratio < 1.25)
+)
+```
+
+The paper's median peaks were read off Supplemental Figure 5 by the
+maintainers and are approximate (about +/-5%). The simulated plasma peaks
+match within a few percent at all three doses when every dose carries the
+median relative F of 0.545. The CSF median sits at roughly 35-40% of the
+authors' CSF median, the same gap as the AUC penetration ratio below.
+
+# PKNCA validation
+
+NCA is run per rat over the whole 5-day study (0-120 h), for plasma and CSF,
+matching the paper's AUC(0-end of treatment) and Cmax(0-5 days).
+
+```{r pknca}
+dose_nca <- ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time, treatment, dose = amt)
+
+run_nca <- function(conc_col) {
+  conc_nca <- sim |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::transmute(id, time, treatment, conc = pmax(.data[[conc_col]], 0))
+  o_conc <- PKNCA::PKNCAconc(conc_nca, conc ~ time | treatment + id)
+  o_dose <- PKNCA::PKNCAdose(dose_nca, dose ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 120, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+}
+nca_plasma <- run_nca("Cc")
+nca_csf <- run_nca("Ccsf")
+```
+
+# Comparison against published NCA
+
+Table 2 reports, from each rat's Bayesian posterior profile, the median plasma
+Cmax(0-5 days) of 2240 ng/mL and AUC(0-end of treatment) of 113.9 ug*h/mL,
+and the median CSF Cmax of 410 ng/mL and AUC of 17.6 ug*h/mL. Concentrations
+here are in mg/L (1 mg/L = 1000 ng/mL = 1 ug/mL).
+
+```{r nca-compare}
+published_plasma <- data.frame(treatment = "30 mg/kg BID", cmax = 2.240, auclast = 113.9)
+published_csf <- data.frame(treatment = "30 mg/kg BID", cmax = 0.410, auclast = 17.6)
+units_nca <- c(cmax = "mg/L", auclast = "mg*h/L")
+
+cmp <- dplyr::bind_rows(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_plasma, reference = published_plasma, by = "treatment",
+    units = units_nca, tolerance_pct = 20
+  ) |>
+    dplyr::mutate(Matrix = "Plasma", .before = 1),
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_csf, reference = published_csf, by = "treatment",
+    units = units_nca, tolerance_pct = 20
+  ) |>
+    dplyr::mutate(Matrix = "CSF", .before = 1)
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (median of 200 rats, FRACABS = 0.545 on every dose) vs the",
+    "paper's Table 2 median of the Bayesian posteriors. * marks rows",
+    "differing by >20%."
+  )
+)
+
+per_rat <- function(nca, param) {
+  as.data.frame(nca$result) |>
+    dplyr::filter(PPTESTCD == param) |>
+    dplyr::select(id, PPORRES)
+}
+pen <- dplyr::inner_join(
+  per_rat(nca_csf, "auclast"), per_rat(nca_plasma, "auclast"),
+  by = "id", suffix = c("_csf", "_plasma")
+) |>
+  dplyr::mutate(pen_auc = 100 * PPORRES_csf / PPORRES_plasma)
+pen_cmax <- dplyr::inner_join(
+  per_rat(nca_csf, "cmax"), per_rat(nca_plasma, "cmax"),
+  by = "id", suffix = c("_csf", "_plasma")
+) |>
+  dplyr::mutate(pen_cmax = 100 * PPORRES_csf / PPORRES_plasma)
+
+auc_plasma_ratio <- stats::median(per_rat(nca_plasma, "auclast")$PPORRES) / 113.9
+pen_auc_ratio <- stats::median(pen$pen_auc) / 15.2
+data.frame(
+  quantity = c(
+    "Median plasma AUC(0-120 h), simulated / Table 2",
+    "Median % CSF penetration by AUC (Table 2: 15.2%)",
+    "Median % CSF penetration by Cmax (Table 2: 18.1%)"
+  ),
+  value = c(auc_plasma_ratio, stats::median(pen$pen_auc), stats::median(pen_cmax$pen_cmax))
+) |>
+  dplyr::rename("Quantity" = quantity, "Value" = value) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # Pins the documented gap rather than hiding it. Measured: median plasma
+  # AUC 1.42 x Table 2, median CSF:plasma AUC ratio 5.1% (0.34 x 15.2%);
+  # medians of 200 rats are robust to RNG differences between rxode2
+  # builds, and a mis-transcribed CL, Vc, K23, K30 or Vcsf moves the whole
+  # distribution out of these windows.
+  auc_plasma_ratio > 1.1, auc_plasma_ratio < 2.2,
+  pen_auc_ratio > 0.2, pen_auc_ratio < 0.8
+)
+```
+
+Simulated plasma Cmax is close to the Table 2 median, but simulated plasma
+AUC is about `r round(100 * (auc_plasma_ratio - 1))`% above it, and the
+simulated CSF Cmax, CSF AUC and CSF penetration (median
+`r signif(stats::median(pen$pen_auc), 2)`% by AUC and
+`r signif(stats::median(pen_cmax$pen_cmax), 2)`% by Cmax) are well below the
+paper's values; these rows are flagged. Cmax is not a like-for-like
+comparison: the paper's Cmax(0-5 days) is the highest peak, which follows the
+dose whose relative F is 1, whereas every simulated dose carries F = 0.545.
+The parameters were not adjusted. The terminal half-life is
+reproduced within 1% (2.58 vs 2.55 h), so the disposition medians are
+internally consistent; the gaps come from summarising a non-parametric fit by
+its marginal medians. Table 1a's own 'Variance' and 'CV%' columns imply a K23
+marginal MEAN of about 0.21 1/h against a MEDIAN of 0.05 1/h, a strongly
+skewed (likely multimodal) distribution: rats with a large K23 lose much more
+drug from plasma into CSF, which both lowers their plasma AUC and raises their
+penetration. A log-normal centred on the median cannot carry that tail.
+
+# Assumptions and deviations
+
+* **Non-parametric medians carried as log-normal medians.** NPAG returns a
+  discrete joint distribution of support points; Table 1a reports the median,
+  CV% and variance of each marginal. Each median is the median of a log-normal
+  marginal with variance log(1 + CV^2). The joint distribution is not
+  published, so the six random effects are independent and any correlation in
+  the fitted support points is lost. The 'Variance' column is the
+  linear-scale variance of each marginal (sqrt(variance)/CV gives a marginal
+  mean, for example 0.67 1/h for Ka against its 0.51 median) and is not an
+  omega.
+* **Plasma AUC and CSF penetration are not reproduced.** See the comparison
+  above: the typical-value plasma AUC is about 1.5 x the Table 2 median and
+  the CSF:plasma AUC ratio about 6% against 15%. The half-life matches.
+* **Relative bioavailability is a data input.** The authors computed F for
+  each dose from the observed peaks (best dose F = 1) rather than estimating
+  it, so it is the covariate `FRACABS` on the dose records. The simulations
+  use the median relative F of 0.545 (Discussion; Table 1b IQR 0.45-0.58) on
+  every dose. Absolute oral bioavailability is not identifiable and is
+  absorbed into the apparent CL and volumes.
+* **Dosing interval.** The Methods say 'twice a day'; doses were placed every
+  12 h, consistent with the 12-h spacing of the peaks in Supplemental
+  Figure 5.
+* **Body weight.** Only the mean weight (306 g) is reported and the model has
+  no weight covariate; every simulated rat weighs 306 g, which sets the
+  absolute dose (9.18 mg per 30 mg/kg dose).
+* **Residual error.** The Pmetrics assay-error polynomial SD = C0 + C1 x Y is
+  carried as `combined1()` with the printed coefficients (plasma 0.1 mg/L and
+  0.15; CSF 0.01 mg/L and 0.15). The additive lambda that Pmetrics estimated
+  on top of it is not reported and is taken as 0.
+* **Ritonavir.** All rats received the same ritonavir dose (10 mg/kg BID), so
+  the boosting effect is embedded in the nirmatrelvir parameters. The model
+  does not describe nirmatrelvir given without ritonavir.
+* **Vcsf is an apparent volume.** The fitted 3.46 L is far larger than the
+  physical CSF volume of a rat; it is the scaling between the CSF amount
+  state and the measured CSF concentration and should not be read as
+  anatomy. K30 lumps all loss from CSF, including uptake into CNS cells
+  (Table 1a footnote).
+* **Not replicated.** Figure 1 (in-vitro cell uptake), Figure 3 and
+  Supplemental Figure 3 (tissue and PBMC accumulation ratios), Supplemental
+  Figure 2 (observed vs individual predicted) and Supplemental Figure 4
+  (probability of target attainment, whose relative-F and time-window
+  settings are not stated) cannot be reproduced from the model.

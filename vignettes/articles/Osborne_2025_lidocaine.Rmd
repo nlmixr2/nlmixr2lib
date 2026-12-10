@@ -175,6 +175,14 @@ sim <- rxode2::rxSolve(
   useLinCmt = FALSE,
   returnType = "data.frame"
 )
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$Cunbound)),
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$score))
+)
 ```
 
 # Typical-value checks
@@ -191,11 +199,19 @@ typ_solve <- function(rate_mgkgh, route = "depot_ip", wt = 70, t_end = 72) {
   ev <- rxode2::et(amt = 100, cmt = route, time = 0) |>
     rxode2::et(amt = rate_mgkgh * wt * t_end, rate = rate_mgkgh * wt, cmt = route, time = 0) |>
     rxode2::et(typ_times, cmt = "aag")
-  rxode2::rxSolve(
+  s <- rxode2::rxSolve(
     mod, ev,
     params = c(WT = wt, PAGE = 52.18 * 50 + 40, T_SURG = 0),
     omega = NA, sigma = NA, useLinCmt = FALSE, returnType = "data.frame"
-  ) |>
+  )
+  # Simulated columns used below are finite.
+  stopifnot(
+    all(is.finite(s$Cunbound)),
+    all(is.finite(s$Cc)),
+    all(is.finite(s$aag)),
+    all(is.finite(s$score))
+  )
+  s |>
     mutate(rate_mgkgh = rate_mgkgh)
 }
 
@@ -352,7 +368,6 @@ run_nca <- function(conc_col) {
     filter(time %in% c(0, pk_times)) |>
     # The trial took no time-0 sample; the pre-dose concentration is 0.
     mutate(conc = if_else(time == 0, 0, .data[[conc_col]])) |>
-    filter(!is.na(conc)) |>
     select(id, arm, time, conc)
   doses <- events |>
     filter(evid == 1, rate == 0) |>
