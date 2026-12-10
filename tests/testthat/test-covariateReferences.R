@@ -441,3 +441,17 @@ test_that("a polynomial in the covariate alone is neutral at zero", {
   expect_setequal(r$kind, "uncentred")
   expect_equal(unique(r$reference), 0)
 })
+
+test_that("a physiological polynomial and a base-10 sigmoid are read", {
+  poly <- .crOne(quote({
+    hct <- 39.1 - 0.0544 * EGA - 0.0021 * EGA^2
+    cl <- exp(lcl + etalcl) * (1 - hct / 100)
+  }), "EGA", thetas = c())
+  expect_setequal(poly$kind, "uncentred")
+  expect_equal(unique(poly$reference), 0)
+
+  sig <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + 2 / (1 + 10^((e_cov - FT) * 0.3)))
+  }), "FT", thetas = c(e_cov = 32))
+  expect_equal(sig$kind, "saturating")
+})

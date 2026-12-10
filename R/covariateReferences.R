@@ -467,7 +467,11 @@ covariateReferences <- function(model, covariates = NULL) {
       id0 = .crKind("unrecognised", node),
       exact = {
         bv <- .crEval(b, info)
-        if (is.na(bv) || bv <= 0 || bv == 1 || tgt$value <= 0) {
+        if (!is.na(bv) && bv > 1 && tgt$value == 0) {
+          # `10^((ec50 - X) * hill)` reaches 0 only as the exponent falls
+          # without bound: a sigmoid.
+          .crKind("saturating", node)
+        } else if (is.na(bv) || bv <= 0 || bv == 1 || tgt$value <= 0) {
           .crKind("unrecognised", node)
         } else {
           .crExact(log(tgt$value) / log(bv), tgt, node)
@@ -618,6 +622,15 @@ covariateReferences <- function(model, covariates = NULL) {
     any(vapply(tl, .crCapPiece, logical(1), leaf = leaf))) {
     # `CRCL * (CRCL <= cap) + cap * (CRCL > cap)`: a cap written with indicators.
     .crEmit(acc, .crKind("threshold", node), node)
+    return(invisible())
+  }
+  pureTl <- length(tl) > 1L && all(vapply(tl, function(t) {
+    all(vapply(setdiff(all.vars(t$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
+  }, logical(1)))
+  if (pureTl && all(vapply(cs, function(t) .crExprClass(t$e, info) == "literal", logical(1)))) {
+    # A polynomial in the covariate alone (`39.1 - 0.0544 * EGA - 0.0021 *
+    # EGA^2`) equals its intercept where every covariate term vanishes.
+    for (t in tl) .crDescend(t$e, .crTarget("id0"), leaf, info, acc)
     return(invisible())
   }
   type <- tgt$type
