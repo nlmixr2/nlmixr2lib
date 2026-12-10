@@ -10858,6 +10858,8 @@ navbar:
         href: articles/Fu_2021_vancomycin.html
       - text: "Vancomycin (Garreau 2021)"
         href: articles/Garreau_2021_vancomycin.html
+      - text: "Vancomycin (Germovsek 2019)"
+        href: articles/Germovsek_2019_vancomycin.html
       - text: "Vancomycin (Goti 2018)"
         href: articles/Goti_2018_vancomycin.html
       - text: "Vancomycin (Goyal 2022)"
@@ -12517,6 +12519,7 @@ articles:
   - articles/Georges_2009_ceftazidime
   - articles/Germovsek_2016_gentamicin
   - articles/Germovsek_2018_meropenem
+  - articles/Germovsek_2019_vancomycin
   - articles/Gevertz_2025_teclistamab
   - articles/Ghoneim_2021_gentamicin
   - articles/Giacometti_2025_dalbavancin

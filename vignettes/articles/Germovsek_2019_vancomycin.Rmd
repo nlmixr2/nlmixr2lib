@@ -1,0 +1,476 @@
+---
+title: "Vancomycin in neonates and infants (Germovsek 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in neonates and infants (Germovsek 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Germovsek_2019_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Germovsek_2019_vancomycin"))$description`
+* Article: [J Antimicrob Chemother 2019;74(4):1003-1011](https://doi.org/10.1093/jac/dky525)
+* Maturation constants: [Rhodin et al., Pediatr Nephrol 2009;24:67-76](https://doi.org/10.1007/s00467-008-0997-5)
+
+# Population
+
+Germovsek et al. prospectively collected vancomycin concentrations from
+newborn infants receiving vancomycin for suspected or confirmed late-onset
+sepsis on the neonatal unit of the Royal London Hospital (single centre,
+London, UK). The model-development dataset (September 2014 to August 2015)
+comprised 54 infants: 23 on intermittent 1-h infusions (81 concentrations)
+and 31 on continuous infusion (102 concentrations). Gestational age at birth
+was median 29 (range 23.7-41.9) weeks and postnatal age at inclusion 30
+(1-156) days; serum creatinine at the start of therapy was 31.0 (18-98)
+umol/L and 4 infants (7.4%) had positive blood cultures (Table 2). A further
+34 infants (9 intermittent / 25 continuous, 107 concentrations; February to
+June 2016) formed the external-evaluation dataset, predicted without
+re-estimation. Weight and sex were not tabulated; the Discussion notes that
+roughly 30-40% of the local population was of Bangladeshi ethnic origin.
+
+Intermittent dosing followed the BNFc: 15 mg/kg over 1 h every 24 h, 12 h or
+8 h for a postmenstrual age (PMA) below 29, 29-35, or above 35 weeks.
+Continuous dosing was a 15 mg/kg loading dose over 1 h followed by 30, 25 or
+15 mg/kg per 24 h for serum creatinine below 64, 64-100 or above 100-150
+umol/L (Table 1).
+
+The same information is available programmatically via
+`readModelDb("Germovsek_2019_vancomycin")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Germovsek_2019_vancomycin.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, IV infusion into `central` | n/a | Results 'Population pharmacokinetic modelling' (a 2-compartment model gave no improvement) |
+| `lcl` (CL, mature 70-kg adult) | log(5.7) L/h | Table 3 'CL (L/h/70kg)' 5.7 (SE 0.26); Abstract |
+| `lvc` (V, 70 kg) | log(39.3) L | Table 3 'V (L/70kg)' 39.3 (SE 3.7); Abstract |
+| `e_wt_cl` | 0.75 (fixed) | Methods 'allometric weight scaling (with a fixed exponent)'; Rhodin 2009 Abstract 'allometric coefficient of 3/4' |
+| `e_wt_vc` | 1 (fixed) | Methods 'fixed exponent'; Table 3 units 'L/70kg' |
+| `pma50_cl` | 47.7 weeks (fixed) | Methods ref 31 (Rhodin 2009); Rhodin 2009 Abstract 'Half of the adult value is reached at 47.7 post-menstrual weeks' |
+| `h_pma_cl` | 3.4 (fixed) | Rhodin 2009 Abstract 'Hill coefficient of 3.40' |
+| `etalcl`, `etalvc` variances | 0.10, 0.10 | Table 3 'BSV in CL', 'BSV in V' (Discussion: 'approximately 30%') |
+| `etalcl`-`etalvc` covariance | 0.04 | Table 3 'Covariance between BSV in CL and BSV in V' |
+| `propSd` | 0.30 | Table 3 'Proportional RUV' 0.09, read as a variance (see Assumptions) |
+| `fmat_cl = PAGE^3.4 / (PAGE^3.4 + 47.7^3.4)` | n/a | Methods 'Population pharmacokinetic analysis'; Rhodin 2009 sigmoid hyperbolic model |
+| `cl = CL * (WT/70)^0.75 * fmat_cl`, `vc = V * (WT/70)` | n/a | Methods; Table 3 units |
+
+# Virtual cohort
+
+The observed data are not public. The paper's Monte Carlo simulations drew
+gestational age from a uniform distribution and postnatal age from a
+log-normal distribution with the ranges of the development dataset, added
+them to obtain PMA, and predicted weight from PMA (Methods 'Simulations to
+compare dosing regimens'). The cohort below follows that recipe. Figure 3 of
+the paper splits the simulated infants into a "younger" group (GA <= 25
+weeks and PNA <= 2 weeks) and an "older" group (everyone else); because the
+younger group is a small corner of the joint distribution, each group is
+drawn here as its own cohort of 200.
+
+```{r cohort}
+set.seed(2019)
+rxode2::rxSetSeed(2019)
+
+# Approximate median weight (kg) against PMA (weeks). The paper used the
+# Sumpter and Holford 2011 PMA-weight equation, whose coefficients are not
+# printed in the paper; this piecewise-linear curve through approximate
+# median weights stands in for it. Under mg/kg dosing AUC scales with
+# WT^0.25 only, so a 20% weight error moves AUC by about 5%.
+wt_from_pma <- function(pma) {
+  stats::approx(
+    x = c(22, 24, 28, 32, 36, 40, 44, 48, 52, 60, 70),
+    y = c(0.50, 0.65, 1.10, 1.75, 2.60, 3.50, 4.40, 5.30, 6.00, 7.20, 8.40),
+    xout = pma,
+    rule = 2
+  )$y
+}
+
+# GA uniform over the development range; PNA log-normal with the median of
+# the development dataset, truncated to its range (1-156 days). `younger`
+# selects the GA <= 25 weeks and PNA <= 14 days corner of that distribution.
+draw_covariates <- function(n, younger) {
+  out <- tibble(GA = numeric(0), PNA = numeric(0))
+  while (nrow(out) < n) {
+    cand <- tibble(
+      GA = stats::runif(4 * n, 23.7, 41.9),
+      PNA = stats::rlnorm(4 * n, log(30), 1)
+    ) |>
+      filter(PNA >= 1, PNA <= 156) |>
+      filter((GA <= 25 & PNA <= 14) == younger)
+    out <- bind_rows(out, cand)
+  }
+  out[seq_len(n), ] |>
+    mutate(
+      PAGE = GA + PNA / 7,
+      WT = wt_from_pma(PAGE) * exp(stats::rnorm(n, 0, 0.1))
+    )
+}
+
+n_per_arm <- 200
+cov_younger <- draw_covariates(n_per_arm, younger = TRUE)
+cov_older <- draw_covariates(n_per_arm, younger = FALSE)
+```
+
+```{r events}
+t_end <- 480 # 20 days: steady state is assessed over the last 24 h
+obs_times <- c(seq(0, 24, by = 0.25), seq(t_end - 24, t_end, by = 0.25))
+
+# BNFc intermittent regimen (Table 1): 15 mg/kg over 1 h every 24/12/8 h by PMA.
+make_intermittent <- function(cov, id_offset) {
+  cov |>
+    mutate(
+      id = id_offset + row_number(),
+      tau = ifelse(PAGE < 29, 24, ifelse(PAGE <= 35, 12, 8)),
+      daily_dose = 15 * WT * 24 / tau
+    ) |>
+    rowwise() |>
+    reframe(
+      id = id, WT = WT, PAGE = PAGE, GA = GA, PNA = PNA, daily_dose = daily_dose,
+      time = c(seq(0, t_end - tau, by = tau), obs_times),
+      evid = c(rep(1L, length(seq(0, t_end - tau, by = tau))), rep(0L, length(obs_times))),
+      amt = ifelse(evid == 1L, 15 * WT, 0),
+      rate = ifelse(evid == 1L, 15 * WT / 1, 0)
+    )
+}
+
+# Study continuous regimen (Table 1): 15 mg/kg loading dose over 1 h, then
+# 30 mg/kg per 24 h (the serum-creatinine < 64 umol/L band) to the end.
+make_continuous <- function(cov, id_offset) {
+  cov |>
+    mutate(id = id_offset + row_number(), daily_dose = 30 * WT) |>
+    rowwise() |>
+    reframe(
+      id = id, WT = WT, PAGE = PAGE, GA = GA, PNA = PNA, daily_dose = daily_dose,
+      time = c(0, 1, obs_times),
+      evid = c(1L, 1L, rep(0L, length(obs_times))),
+      amt = c(15 * WT, 30 * WT / 24 * (t_end - 1), rep(0, length(obs_times))),
+      rate = c(15 * WT, 30 * WT / 24, rep(0, length(obs_times)))
+    )
+}
+
+events <- bind_rows(
+  make_intermittent(cov_younger, 0L) |> mutate(arm = "BNFc intermittent, younger"),
+  make_intermittent(cov_older, 200L) |> mutate(arm = "BNFc intermittent, older"),
+  make_continuous(cov_younger, 400L) |> mutate(arm = "Study continuous, younger"),
+  make_continuous(cov_older, 600L) |> mutate(arm = "Study continuous, older")
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+stopifnot(
+  !anyDuplicated(unique(events[, c("id", "time", "evid")])),
+  length(unique(events$id)) == 4 * n_per_arm
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Germovsek_2019_vancomycin")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("arm", "daily_dose"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Typical-value profiles
+
+```{r typical}
+# The median development-dataset infant: GA 29 weeks + PNA 30 days (Table 2).
+typ_pma <- 29 + 30 / 7
+typ_wt <- wt_from_pma(typ_pma)
+typ_tau <- 12 # BNFc band for PMA 29-35 weeks
+lab_int <- "Intermittent 15 mg/kg q12h"
+lab_cont <- "Continuous: 15 mg/kg LD + 30 mg/kg/24 h"
+typ_events <- bind_rows(
+  data.frame(
+    id = 1L, time = seq(0, 72 - typ_tau, by = typ_tau), evid = 1L,
+    amt = 15 * typ_wt, rate = 15 * typ_wt, regimen = lab_int
+  ),
+  data.frame(
+    id = 2L, time = c(0, 1), evid = 1L,
+    amt = c(15 * typ_wt, 30 * typ_wt / 24 * 71), rate = c(15 * typ_wt, 30 * typ_wt / 24),
+    regimen = lab_cont
+  ),
+  data.frame(id = 1L, time = seq(0, 72, by = 0.25), evid = 0L, amt = 0, rate = 0, regimen = lab_int),
+  data.frame(id = 2L, time = seq(0, 72, by = 0.25), evid = 0L, amt = 0, rate = 0, regimen = lab_cont)
+) |>
+  mutate(cmt = "central", WT = typ_wt, PAGE = typ_pma) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = typ_events, keep = "regimen", returnType = "data.frame")
+
+# Exactly one row per lookup, so an empty match fails instead of passing.
+typ_at <- function(reg, t) {
+  v <- sim_typ$Cc[sim_typ$regimen == reg & abs(sim_typ$time - t) < 1e-8]
+  if (length(v) != 1L) stop("no unique typical-value row for '", reg, "' at t = ", t)
+  v
+}
+typ_vals <- c(
+  peak1 = typ_at(lab_int, 1), trough1 = typ_at(lab_int, 12),
+  cont12 = typ_at(lab_cont, 12), cont72 = typ_at(lab_cont, 72)
+)
+
+ggplot(sim_typ, aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  labs(
+    x = "Time after first dose (h)", y = "Vancomycin concentration (mg/L)", colour = NULL,
+    title = sprintf("Typical infant: PMA %.1f weeks, %.2f kg", typ_pma, typ_wt),
+    caption = "Compare with the observed concentrations of Figure 1 of Germovsek 2019."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+For this typical infant the first intermittent dose gives a peak (end of the
+1-h infusion) of `r round(typ_vals[["peak1"]], 1)` mg/L and
+`r round(typ_vals[["trough1"]], 1)` mg/L at 12 h, in line with the observed
+development data of Figure 1 (peaks of about 20-40 mg/L in the first hours,
+about 5-20 mg/L at 10-15 h). On the continuous regimen the typical
+concentration is `r round(typ_vals[["cont12"]], 1)` mg/L at 12 h (the
+protocol sampling time) and `r round(typ_vals[["cont72"]], 1)` mg/L at 72 h,
+in the upper part of the observed continuous-infusion spread of Figure 1
+(about 10-30 mg/L, median near 17 mg/L). The paper does not tabulate the
+continuous-arm infants separately, and the continuous patients were dosed by
+serum-creatinine band, so a single typical infant at the cohort median is
+only indicative for that arm.
+
+## Concentration-time distribution in the first 24 h
+
+```{r figure-1-like}
+sim |>
+  filter(time <= 24) |>
+  group_by(arm, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time after first dose (h)", y = "Vancomycin concentration (mg/L)",
+    caption = "Median and 90% interval of individual predictions (no residual error)."
+  )
+```
+
+# PKNCA validation
+
+AUC over the first 24 h and over the last 24-h interval at steady state
+(day 20) per arm. The steady-state AUC is the paper's AUC24h,SS (Table 4,
+Figure 3); with an MIC of 1 mg/L, AUC/MIC equals the AUC in mg*h/L.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, arm, time, Cc)
+# Guarantee a time-zero row per subject (pre-dose concentration is zero).
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, arm) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, arm, time, .keep_all = TRUE) |>
+  arrange(arm, id, time)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  mutate(duration = amt / rate) |>
+  select(id, arm, time, amt, duration)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id, route = "intravascular", duration = "duration")
+intervals <- data.frame(
+  start = c(0, t_end - 24),
+  end = c(24, t_end),
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast")
+stopifnot(nrow(nca_df) == 2 * 4 * n_per_arm, !anyNA(nca_df$PPORRES))
+```
+
+## Steady-state AUC against daily dose / CL
+
+At steady state the AUC over 24 h equals the daily dose divided by the
+individual clearance. Both sides use the same simulated subject, so the
+difference is integration and trapezoid error, plus the shortfall of the
+20-day run from true steady state, which is about `exp(-kel * 456)`; subjects
+for which that shortfall could exceed 0.2% are excluded from the check.
+
+```{r auc-identity}
+indiv <- sim |>
+  group_by(id, arm) |>
+  summarise(cl = cl[1], kel = kel[1], daily_dose = daily_dose[1], .groups = "drop")
+ss_check <- nca_df |>
+  filter(start == t_end - 24) |>
+  select(id, arm, auc_ss = PPORRES) |>
+  inner_join(indiv, by = c("id", "arm")) |>
+  mutate(
+    auc_closed = daily_dose / cl,
+    pct_diff = 100 * (auc_ss / auc_closed - 1),
+    converged = kel * (t_end - 24) >= log(500)
+  )
+stopifnot(
+  nrow(ss_check) == 4 * n_per_arm,
+  mean(!ss_check$converged) < 0.05,
+  abs(median(ss_check$pct_diff[ss_check$converged])) < 0.5,
+  max(abs(ss_check$pct_diff[ss_check$converged])) < 2
+)
+ss_check |>
+  group_by(arm) |>
+  summarise(
+    "Subjects checked" = sum(converged),
+    "Median % diff" = round(median(pct_diff[converged]), 3),
+    "Max |% diff|" = round(max(abs(pct_diff[converged])), 3)
+  ) |>
+  rename(Arm = arm) |>
+  knitr::kable(caption = "PKNCA steady-state AUC24 against daily dose / CL.")
+```
+
+## Comparison with Figure 3 of the paper
+
+Figure 3 of the paper shows box plots of AUC24h,SS/MIC by regimen for the
+younger and older groups. The medians below were digitised by the
+maintainers from the 300-dpi figure (log axis calibrated on the 100 and 1000
+ticks and checked against the dotted AUC/MIC = 400 line).
+
+```{r figure-3}
+auc_ss <- nca_df |>
+  filter(start == t_end - 24) |>
+  select(id, arm, PPTESTCD, PPORRES)
+
+published_fig3 <- tibble::tribble(
+  ~arm,                          ~auclast,
+  "BNFc intermittent, younger",  530,
+  "BNFc intermittent, older",    618,
+  "Study continuous, younger",   846,
+  "Study continuous, older",     456
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = auc_ss,
+  reference = published_fig3,
+  by = "arm",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median steady-state AUC24 (= AUC24h,SS/MIC at MIC 1 mg/L): simulated vs digitised Figure 3. * differs by >20%.")
+
+ggplot(auc_ss, aes(arm, PPORRES)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_point(data = published_fig3, aes(arm, auclast), colour = "red", shape = 4, size = 3) +
+  geom_hline(yintercept = 400, linetype = "dotted") +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "AUC24h,SS / MIC (MIC 1 mg/L)",
+    caption = "Replicates the BNFc and 'our' continuous panels of Figure 3 of Germovsek 2019; red crosses are the digitised published medians."
+  ) +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+# The BNFc regimen depends only on PMA, so it is a direct check of the CL
+# typical value, the allometry and the maturation function. The bounds are
+# on cohort medians (Monte Carlo SE about 3.5% at 200 subjects and ~40% CV);
+# the older-group bound is wider because that group's median also depends on
+# the unpublished PNA spread and weight curve.
+bnfc_med <- auc_ss |>
+  filter(grepl("^BNFc", arm)) |>
+  group_by(arm) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  inner_join(published_fig3, by = "arm") |>
+  mutate(pct = 100 * (sim / auclast - 1))
+stopifnot(
+  nrow(bnfc_med) == 2,
+  abs(bnfc_med$pct[bnfc_med$arm == "BNFc intermittent, younger"]) < 15,
+  abs(bnfc_med$pct[bnfc_med$arm == "BNFc intermittent, older"]) < 30
+)
+```
+
+The BNFc intermittent medians agree with the digitised Figure 3 values. The
+study continuous regimen is shown for completeness but is not gated: the
+paper assigned its 30 / 25 / 15 mg/kg per 24 h maintenance by a serum
+creatinine predicted from PMA (Germovsek 2016 equation, not printed in this
+paper), whereas every simulated infant here receives the 30 mg/kg band, so
+the simulated continuous AUCs are expected to sit above the published ones,
+most of all in the younger group, whose predicted creatinine is highest.
+
+## First-day exposure
+
+```{r auc-0-24}
+nca_df |>
+  filter(start == 0) |>
+  group_by(arm) |>
+  summarise(
+    "Median AUC0-24 (mg*h/L)" = round(median(PPORRES)),
+    "2.5th-97.5th percentile" = paste(round(quantile(PPORRES, c(0.025, 0.975))), collapse = "-"),
+    "% below 400" = round(100 * mean(PPORRES < 400))
+  ) |>
+  rename(Arm = arm) |>
+  knitr::kable(caption = "AUC over the first 24 h of therapy (AUC0-24/MIC at MIC 1 mg/L).")
+```
+
+As in Table 4 and the Results of the paper, the continuous regimen with a
+15 mg/kg loading dose reaches higher first-day exposure than intermittent
+dosing in the younger, more immature infants.
+
+# Assumptions and deviations
+
+- **Proportional residual error scale.** Table 3 prints 'Proportional RUV
+  0.09' without saying whether it is a variance or an SD. It is read as the
+  NONMEM sigma^2 (SD sqrt(0.09) = 0.30) because the BSV rows of the same table
+  are variances (the Discussion describes them as 'approximately 30%', i.e.
+  sqrt(0.10)). The external-evaluation precision (RMSE 6.0 and 8.5 mg/L at
+  concentrations mostly around 10-30 mg/L) also sits closer to a 30%
+  proportional error than to a 9% one, although the paper does not say
+  whether those prediction errors are population or individual. The
+  residual error does not affect any AUC check in this article.
+- **Allometric exponents.** The paper says only that weight scaling used a
+  'fixed exponent'. 0.75 on CL is the allometric coefficient of the cited
+  Rhodin 2009 maturation model (and the convention of the authors' group);
+  1 on V follows the 'L/70kg' units of Table 3.
+- **Maturation constants.** The paper fixes the PMA maturation function to
+  the values of Rhodin 2009 without printing them; TM50 = 47.7 weeks and Hill
+  = 3.4 are taken from the Rhodin 2009 abstract. Maturation acts on CL only,
+  and the function is not normalised, so the Table 3 CL is that of a fully
+  mature 70-kg adult.
+- **Weight in the virtual cohort.** The paper's Sumpter and Holford 2011
+  PMA-weight equation is not printed in the paper; a piecewise-linear curve
+  through approximate median weights for PMA is used instead, with 10%
+  log-normal scatter.
+- **Postnatal-age spread.** The paper drew PNA from a log-normal distribution
+  with the SD of the development data, which is not reported; a log-SD of 1
+  around the median of 30 days, truncated to 1-156 days, is used. The younger
+  and older groups are drawn as separate cohorts of 200 rather than split
+  from one cohort of 1000.
+- **Serum-creatinine-based continuous dosing.** The paper's continuous
+  simulations predicted serum creatinine from PMA with the Germovsek 2016
+  equation (not printed); every simulated infant here is in the
+  < 64 umol/L band (30 mg/kg per 24 h), which overstates the continuous-arm
+  AUCs, and that comparison is therefore not gated.
+- **Covariates held constant.** PMA and weight are held at their baseline
+  values over the 20-day simulation; the paper does not describe time-varying
+  covariates in its simulations either.
+- **Supplement.** The supplementary figures S1-S4 (goodness-of-fit plots,
+  external-evaluation VPC, first-day AUC distributions) and Table S1
+  (continuous regimens in detail) were not used; the model parameters and
+  equations are all in the main article.
+- **Errata.** No correction notice for this article was found as of
+  2026-12-10.
