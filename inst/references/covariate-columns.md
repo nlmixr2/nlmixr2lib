@@ -16395,7 +16395,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `MAYO_E` -- prior canonical name (pre-2026-06-19 standardization audit).
   - `MPRE` -- used in `Faelens_2021_infliximab.R` (NONMEM column for "Mayo endoscopic score pre-induction"). The Faelens 2021 dataset additionally codes a "missing" sentinel `MPRE = -99`; treat this as out-of-domain when applying the model and document per-model.
-- **Example models:** `Faelens_2021_infliximab.R` (categorical effect on KE: separate typical KE for Mayo 1 / Mayo 2 / Mayo 3; reference category Mayo 2).
+- **Example models:** `Faelens_2021_infliximab.R` (categorical effect on KE: separate typical KE for Mayo 1 / Mayo 2 / Mayo 3; reference category Mayo 2), `Dreesen_2019_infliximab.R` (the original fit that Faelens 2021 re-estimated: categorical effect on the elimination rate constant, 0.0521 / 0.0543 / 0.0667 /day for Mayo 1 / 2 / 3, and the starting state of an ordered MES-transition exposure-response layer).
 - **Notes:** Distinct from the full Mayo score (0-12) and the partial Mayo score (`SCORE_PMAYO`, 0-9). The endoscopic subscore alone is the core inclusion criterion in many UC induction-therapy popPK datasets (typically Mayo 2 or 3 = moderate-to-severe disease). Mutually compatible with `SCORE_PMAYO` in datasets that report both.
 
 ### SCORE_AMAYO (**canonical for Adapted Mayo score**)
