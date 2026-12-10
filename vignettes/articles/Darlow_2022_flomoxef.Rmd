@@ -71,15 +71,14 @@ str(mod$population[c("species", "n_subjects", "age_median", "weight_median", "ra
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Structural model (2 compartments, IV input to X(1)) | ODEs | Methods, Population pharmacokinetic modelling |
-| `cl` covariate model | `(WT/70)^(0.75 + B) * (Age + 1)^A` | Methods Eqn 3 |
+| `cl` covariate model | `(WT/70)^(0.75 + B) * (Age + 1)^A`, coded as `(WT/70)^e_wt_cl * (Age + 1)^e_pna_cl` | Methods Eqn 3 |
 | `vc` covariate model | `VStd * (WT/70)` | Methods Eqns 1-3 |
-| Allometric exponent 0.75 (fixed in the equation) | 0.75 | Methods, before Eqn 1 |
 | `lcl` (ClStd) | 23.759 L/h (mean) | Table 2 |
 | `lvc` (VStd) | 22.499 L (mean) | Table 2 |
 | `lk12` (KCP) | 5.890 1/h (mean) | Table 2 |
 | `lk21` (KPC) | 11.443 1/h (mean) | Table 2 |
 | `e_pna_cl` (A) | 0.400 (mean) | Table 2 as corrected by the erratum |
-| `e_wt_cl` (B) | 0.693 (mean) | Table 2 as corrected by the erratum |
+| `e_wt_cl` (0.75 + B) | 0.75 + 0.693 (mean B) | 0.75 fixed: Methods, before Eqn 1; B: Table 2 as corrected by the erratum |
 | `etalcl`, `etalvc`, `etalk12`, `etalk21` | `log(1 + (SD/mean)^2)` | Table 2 SD and Mean columns |
 | `addSd`, `propSd` | fixed(0) | not reported |
 | Observed pcVPC median (digitised) | 40.1 ... 0.9 mg/L | Figure S1 |
@@ -111,7 +110,7 @@ mod_typ <- rxode2::zeroRe(mod)
 mod_median <- rxode2::ini(
   mod_typ,
   lcl = log(24.059), lvc = log(19.595), lk12 = log(2.770), lk21 = log(7.007),
-  e_pna_cl = 0.350, e_wt_cl = 0.744
+  e_pna_cl = 0.350, e_wt_cl = 0.75 + 0.744
 )
 
 typ_events <- rxode2::et(amt = 20 * 2.9, cmt = "central") |>
