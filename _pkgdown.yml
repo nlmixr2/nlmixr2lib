@@ -3280,6 +3280,8 @@ navbar:
         href: articles/Dumond_2017_unbound_antiretrovirals.html
       - text: "Efavirenz (Duwal 2019)"
         href: articles/Duwal_2019_efavirenz.html
+      - text: "Efavirenz (Gausi 2021)"
+        href: articles/Gausi_2021_isoniazid_efavirenz.html
       - text: "Efavirenz (Heathman 2024)"
         href: articles/Heathman_2024_efavirenz.html
       - text: "Efavirenz (Hirt 2009)"
@@ -5266,6 +5268,8 @@ navbar:
         href: articles/Calderin_2025_pyrazinamide_isoniazid_tbm.html
       - text: "Isoniazid (Chen 2022)"
         href: articles/Chen_2022_isoniazid.html
+      - text: "Isoniazid (Gausi 2021)"
+        href: articles/Gausi_2021_isoniazid_efavirenz.html
       - text: "Isoniazid (Horita 2018)"
         href: articles/Horita_2018_isoniazid.html
       - text: "Isoniazid (Janssen 2025)"
@@ -12506,6 +12510,7 @@ articles:
   - articles/Gatault_2015_eculizumab
   - articles/Gatti_1996_dapsone
   - articles/Gaurav_2026_favezelimab
+  - articles/Gausi_2021_isoniazid_efavirenz
   - articles/Ge_2020_metoclopramide
   - articles/Gearhart_1994_dfp
   - articles/Gebhard_2023_leukemia_maintenance_therapy

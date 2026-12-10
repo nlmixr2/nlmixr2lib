@@ -16666,6 +16666,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Kengo_2024_levofloxacin.R` (fractional effect `1 + e_conmed_clofazimine_cl * CONMED_CLOFAZIMINE` on levofloxacin clearance, `e_conmed_clofazimine_cl = -0.148`; time-varying within subject: 0 at the pre-clofazimine PK visit and 1 at the visit 21 days after clofazimine 100 mg daily was started). Screened and not retained, documented in `covariatesDataExcluded`: `Kengo_2024_isoniazid.R`, `Kengo_2024_linezolid.R`, `Salinger_2019_pretomanid.R`, `Nyangwa_2026_pretomanid.R` (the BPaLC arm).
 - **Notes:** Auto-approved member of the `CONMED_<INN>` family. Record per-model the clofazimine dose and how long it had been given before the victim-drug sampling, since clofazimine accumulates over weeks; a before/after design cannot separate a clofazimine effect from other changes between the two periods (e.g. clinical improvement), which the model's `notes` should say when it applies.
 
+### CONMED_ISONIAZID (**canonical for concomitant isoniazid coadministration indicator**)
+- **Description:** 1 = isoniazid coadministered with the victim drug, 0 = no concomitant isoniazid. Isoniazid inhibits CYP2A6 (and, more weakly, CYP2C19 and CYP3A), which is the usual mechanism proposed for its interactions; isoniazid preventive therapy is commonly co-prescribed with antiretroviral therapy.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no concomitant isoniazid).
+- **Source aliases:**
+  - `INH` / `INH co-administration` -- Gausi 2021 Table 3 and Results.
+- **Example models:** `Gausi_2021_efavirenz.R` (fractional effect on efavirenz intrinsic clearance that depends on CYP2B6 genotype, `1 + e_inh * CONMED_ISONIAZID` with `e_inh` = -0.0687 in normal and -0.134 in intermediate and slow metabolizers; time-varying within subject because the randomised arms took isoniazid 300 mg daily either during pregnancy or from week 12 postpartum, with placebo otherwise).
+- **Notes:** Auto-approved member of the `CONMED_<INN>` family; the INN is spelled out as in `CONC_ISONIAZID_MGL`. Distinct from `CONMED_INH_CC` (a time-varying isoniazid concentration driving a PD term) and `CONMED_INH_DOSE` (an isoniazid dose level). Record the isoniazid dose per model, since the inhibition may be dose-dependent.
+
 ### CONMED_ZINC (**canonical for concomitant zinc therapy indicator**)
 - **Description:** 1 = on oral zinc therapy (zinc acetate, sulfate or gluconate), 0 = no zinc therapy. Zinc induces enterocyte metallothionein, which binds dietary copper and blocks its absorption; it is a standard maintenance therapy in Wilson disease. Time-varying allowed.
 - **Units:** (binary)

@@ -1,0 +1,626 @@
+---
+title: "Isoniazid and efavirenz in pregnancy (Gausi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isoniazid and efavirenz in pregnancy (Gausi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gausi 2021 analysed isoniazid and efavirenz concentrations from IMPAACT P1078
+(TB APPRISE), a randomised trial of isoniazid preventive therapy in pregnant
+women living with HIV. Women took isoniazid 300 mg daily for 28 weeks either
+during pregnancy or from week 12 postpartum, with placebo otherwise, and most
+were on efavirenz 600 mg daily. Pharmacokinetic samples were drawn at a
+pregnancy visit and at week 16 postpartum. The paper fitted one population PK
+model per drug, with the same structure (Figure 2): a Savic transit chain and a
+first-order absorption compartment, first-pass and systemic elimination through
+a well-stirred liver whose intrinsic clearance depends on the metabolizer
+genotype, and two disposition compartments. Each model is packaged here as its
+own file:
+
+* `Gausi_2021_isoniazid` -- intrinsic clearance by NAT2 acetylator genotype,
+  26.2% higher during pregnancy.
+* `Gausi_2021_efavirenz` -- intrinsic clearance by composite CYP2B6 genotype,
+  15.9% higher during pregnancy and 6.87% (normal metabolizers) or 13.4%
+  (intermediate and slow metabolizers) lower with concomitant isoniazid.
+
+```{r citations}
+mod_inh <- readModelDb("Gausi_2021_isoniazid")
+mod_efv <- readModelDb("Gausi_2021_efavirenz")
+ui_inh <- rxode2::rxode2(mod_inh)
+ui_efv <- rxode2::rxode2(mod_efv)
+```
+
+* Citation: `r ui_inh$reference`
+* Article: <https://doi.org/10.1002/cpt.2044>
+* Description (isoniazid): `r ui_inh$description`
+* Description (efavirenz): `r ui_efv$description`
+
+# Population
+
+847 women contributed isoniazid concentrations (32 intensively sampled, 815
+sparsely) and 786 contributed efavirenz concentrations (21 intensive, 765
+sparse), at 13 sites in South Africa, Tanzania, Botswana, Zimbabwe, Uganda,
+India, Thailand and Haiti (Gausi 2021 Results and Table 1). Median age was 29
+years (range 18-45). Median weight was 68 kg in pregnancy and 62 kg postpartum
+in the isoniazid analysis (67 and 61 kg in the efavirenz analysis), and median
+body mass index 27 and 24 kg/m^2. The pregnancy visit was between 28 and 40
+weeks' gestation and the postpartum visit at week 16 after delivery. Of the
+genotyped women, 14% were NAT2 rapid, 42% intermediate and 44% slow acetylators,
+and 28% were CYP2B6 normal, 51% intermediate and 22% slow metabolizers
+(Table S1); about a fifth were not genotyped and were assigned a phenotype with
+a mixture model.
+
+The same information is available programmatically via each model's
+`population` metadata, for example
+`readModelDb("Gausi_2021_efavirenz")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Gausi 2021. Clearance
+parameters are reported for a fat-free mass (FFM) of 39 kg and volumes for a
+weight of 67 kg, the cohort medians (Tables 2 and 3, footnotes c and d). Table
+footnote b reports variability as an "approximate percentage CV" of a
+log-normal distribution, so each variance is (%CV / 100)^2.
+
+## Isoniazid (Table 2)
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lclint_slow`, `lclint_int`, `lclint_rapid` | `log(14.5)`, `log(38.5)`, `log(72.3)` L/h | Table 2 CLint by NAT2 genotype |
+| `lvc`, `lvp` | `log(37.6)`, `log(13.3)` L | Table 2 Vc, Vp |
+| `lq` | `log(3.32)` L/h | Table 2 Q/F |
+| `lka`, `lmtt`, `lntr` | `log(2.69)` 1/h, `log(0.342)` h, `log(48.4)` | Table 2 ka, MTT, NN |
+| `lfdepot` | `fixed(log(1))` | Table 2 prehepatic relative bioavailability, fixed |
+| `lqh` | `fixed(log(37.4))` L/h | Table S2 footnote, hepatic plasma flow (see below) |
+| `fu` | `fixed(0.95)` | Table 2 fu 95% fixed; Methods |
+| `e_preg_clint` | 0.262 | Table 2 pregnancy effect on CL +26.2% |
+| `e_ffm_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, allometric scaling (exponents not printed) |
+| `etalclint` | 0.478864 | Table 2 BSV 69.2% |
+| `etaiov_lka`, `etaiov_lmtt`, `etaiov_lfdepot` | 2.1025, 1.3456, 0.015129 | Table 2 BOV 145%, 116%, 12.3% |
+| `propSd`, `addSd` | 0.132, 0.0378 mg/L | Table 2 residual error |
+
+## Efavirenz (Table 3)
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lclint`, `lclint_im`, `lclint_pm` | `log(2690)`, `log(1940)`, `log(545)` L/h | Table 3 CLint by CYP2B6 genotype (normal, intermediate, slow) |
+| `lvc`, `lvp` | `log(135)`, `log(512)` L | Table 3 Vc, Vp |
+| `lq` | `log(26.9)` L/h | Table 3 Q/F |
+| `lka` | `fixed(log(1.75))` 1/h | Table 3 Ka fixed; Results (value from the intensive-data analysis) |
+| `lmtt`, `lntr` | `log(1.78)` h, `log(48.4)` | Table 3 MTT, NN |
+| `lfdepot` | `fixed(log(1))` | Table 3 prehepatic relative bioavailability, fixed |
+| `lqh` | `fixed(log(37.4))` L/h | Table S3 footnote, hepatic plasma flow (see below) |
+| `fu` | `fixed(0.005)` | Table 3 fu 0.5% fixed; Methods |
+| `e_preg_clint` | 0.159 | Table 3 pregnancy effect on CL +15.9% |
+| `e_conmed_isoniazid_clint` | -0.0687 | Table 3 INH effect, CYP2B6 normal ("fast") metabolizers |
+| `e_conmed_isoniazid_clint_impm` | -0.134 | Table 3 INH effect, intermediate and slow metabolizers |
+| `e_ffm_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, allometric scaling (exponents not printed) |
+| `etalclint` | 0.289444 | Table 3 BSV 53.8% |
+| `etaiov_lka`, `etaiov_lmtt`, `etaiov_lfdepot` | 3.24, 1.7161, 0.053824 | Table 3 BOV 180%, 131%, 23.2% |
+| `propSd`, `addSd` | 0.0691, 0.353 mg/L | Table 3 residual error |
+
+## Equations (both models)
+
+| Equation | Source location |
+|---|---|
+| `eh = fu*clint/(fu*clint + qh)`, `clh = qh*eh`, absorbed fraction reaching plasma `fh = 1 - eh` | Figure 2; Methods (well-stirred liver, ref 19) |
+| Savic transit chain, `ktr = (ntr + 1)/mtt`, into a first-order absorption compartment | Figure 2; Results "Structural model" |
+| `clint`, `q`, `qh` scaled by `(FFM/39)^0.75`; `vc`, `vp` by `WT/67` | Tables 2-3 footnotes c, d; Results |
+| Pregnancy and isoniazid effects as fractional changes in `clint` | Tables 2-3; Results |
+| Combined additive and proportional residual error | Methods; Tables 2-3 |
+| Between-occasion variability with each dose an occasion | Methods "Data analysis" |
+
+# The well-stirred liver reproduces Tables S2 and S3
+
+The supplement tabulates, for each genotype, the hepatic clearance, extraction
+ratio, first-pass availability and oral clearance that follow from the fitted
+intrinsic clearances "for a typical individual (67 kg), liver hepatic plasma
+flow 37.4 L/h". The packaged parameters must give the same numbers. This check
+is what fixes the hepatic flow at 37.4 L/h rather than the 90 L/h hepatic blood
+flow printed in Tables 2 and 3: with 90 L/h the isoniazid rapid-acetylator
+extraction ratio would be 43% instead of the tabulated 65%.
+
+```{r liver-tables}
+liver_table <- function(ui, clint_names) {
+  th <- ui$theta
+  qh <- exp(th[["lqh"]])
+  fu <- th[["fu"]]
+  clint <- unname(exp(th[clint_names]))
+  eh <- fu * clint / (fu * clint + qh)
+  data.frame(
+    genotype = names(clint_names),
+    clint = clint, clh = qh * eh, eh = eh, fh = 1 - eh, cl_f = qh * eh / (1 - eh)
+  )
+}
+s2 <- liver_table(ui_inh, c(rapid = "lclint_rapid", intermediate = "lclint_int", slow = "lclint_slow"))
+s3 <- liver_table(ui_efv, c(normal = "lclint", intermediate = "lclint_im", slow = "lclint_pm"))
+s2_paper <- data.frame(clh = c(24.2, 18.5, 10.1), eh = c(0.65, 0.49, 0.27), cl_f = c(68.7, 36.6, 13.8))
+s3_paper <- data.frame(clh = c(9.89, 7.70, 2.54), eh = c(0.26, 0.21, 0.07), cl_f = c(13.5, 9.70, 2.73))
+
+bind_rows(
+  mutate(s2, drug = "isoniazid", clh_paper = s2_paper$clh, eh_paper = s2_paper$eh, cl_f_paper = s2_paper$cl_f),
+  mutate(s3, drug = "efavirenz", clh_paper = s3_paper$clh, eh_paper = s3_paper$eh, cl_f_paper = s3_paper$cl_f)
+) |>
+  select(drug, genotype, clint, clh, clh_paper, eh, eh_paper, cl_f, cl_f_paper) |>
+  rename(
+    "Drug" = drug, "Genotype" = genotype, "CLint (L/h)" = clint,
+    "CLh model (L/h)" = clh, "CLh Table S2/S3" = clh_paper,
+    "Eh model" = eh, "Eh Table S2/S3" = eh_paper,
+    "CL/F model (L/h)" = cl_f, "CL/F Table S2/S3" = cl_f_paper
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-individual liver quantities (FFM 39 kg) versus Tables S2 and S3.")
+
+# Same parameters on both sides of an algebraic identity: rounding of the
+# printed tables (3 significant figures, Eh to whole percent) is the only
+# difference.
+stopifnot(
+  all(abs(s2$clh / s2_paper$clh - 1) < 0.01),
+  all(abs(s2$cl_f / s2_paper$cl_f - 1) < 0.01),
+  all(abs(s2$eh - s2_paper$eh) < 0.006),
+  all(abs(s3$clh / s3_paper$clh - 1) < 0.01),
+  all(abs(s3$cl_f / s3_paper$cl_f - 1) < 0.01),
+  all(abs(s3$eh - s3_paper$eh) < 0.006)
+)
+```
+
+The oral clearance `CL/F = fu * CLint` does not depend on the hepatic flow, so
+the slow-to-rapid acetylator and slow-to-normal CYP2B6 exposure ratios are the
+ratios of the intrinsic clearances: `r sprintf("%.2f", 72.3 / 14.5)` for
+isoniazid and `r sprintf("%.2f", 2690 / 545)` for efavirenz, the "five-fold
+difference for both drugs" of the abstract.
+
+# Virtual cohorts
+
+Each drug gets a pregnant and a postpartum arm of 200 women. Weights are drawn
+log-normally around the Table 1 medians and truncated to the Table 1 ranges;
+height is drawn around 1.60 m, the height implied by the Table 1 median weights
+and body mass indices. Fat-free mass uses the Janmahasatian equation for women,
+which gives a cohort median close to the paper's 39 kg. Genotypes are drawn with
+the Table S1 frequencies. For efavirenz, isoniazid co-administration follows
+Table 1 (49% of pregnant and 80% of postpartum women on efavirenz were also on
+isoniazid at the PK visit).
+
+Each dose is its own occasion for the between-occasion variability, so every
+record carries the occasion of the dose that opened its interval. Isoniazid is
+given for 10 days and efavirenz, whose terminal half-life in slow metabolizers
+is about a week, for 42 days; one sample 2 h after every dose spans the
+occasions, and the last dosing interval is sampled densely.
+
+```{r cohort}
+set.seed(2021)
+rxode2::rxSetSeed(2021)
+n_arm <- 200
+
+draw_trunc_lnorm <- function(n, median, sdlog, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(2 * n, log(median), sdlog))
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+
+make_subjects <- function(n, preg, wt_median, wt_lower, wt_upper, id_offset) {
+  wt <- draw_trunc_lnorm(n, wt_median, 0.2, wt_lower, wt_upper)
+  ht <- pmin(pmax(rnorm(n, 1.60, 0.06), 1.45), 1.80)
+  bmi <- wt / ht^2
+  tibble(
+    id = id_offset + seq_len(n),
+    arm = if (preg == 1) "Pregnant" else "Postpartum",
+    PREG = preg,
+    WT = wt,
+    FFM = 9270 * wt / (8780 + 244 * bmi)
+  )
+}
+
+make_events <- function(subj, dose, n_doses, dense_by) {
+  dose_times <- (seq_len(n_doses) - 1) * 24
+  last <- max(dose_times)
+  doses <- tidyr::crossing(subj, tibble(time = dose_times, OCC = seq_len(n_doses))) |>
+    mutate(evid = 1L, amt = dose, cmt = "depot")
+  obs_times <- sort(unique(c(dose_times + 2, last + seq(0, 24, by = dense_by))))
+  obs <- tidyr::crossing(subj, tibble(time = obs_times)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    ungroup()
+}
+
+nat2_p <- c(slow = 314, int = 301, rapid = 103) / 714
+inh_subj <- bind_rows(
+  make_subjects(n_arm, 1, 68, 39, 167, 0L),
+  make_subjects(n_arm, 0, 62, 38, 165, n_arm)
+) |>
+  mutate(
+    nat2 = sample(names(nat2_p), n(), replace = TRUE, prob = nat2_p),
+    NAT2_SLOW = as.integer(nat2 == "slow"),
+    NAT2_RAPID = as.integer(nat2 == "rapid")
+  )
+
+cyp_p <- c(normal = 197, intermediate = 361, slow = 156) / 714
+efv_subj <- bind_rows(
+  make_subjects(n_arm, 1, 67, 42, 164, 1000L),
+  make_subjects(n_arm, 0, 61, 37, 114, 1000L + n_arm)
+) |>
+  mutate(
+    cyp2b6 = sample(names(cyp_p), n(), replace = TRUE, prob = cyp_p),
+    CYP2B6_IM = as.integer(cyp2b6 == "intermediate"),
+    CYP2B6_PM = as.integer(cyp2b6 == "slow"),
+    CONMED_ISONIAZID = rbinom(n(), 1, ifelse(PREG == 1, 0.49, 0.80))
+  )
+
+inh_events <- make_events(inh_subj, 300, 10, 0.25)
+efv_events <- make_events(efv_subj, 600, 42, 0.5)
+stopifnot(
+  !anyDuplicated(inh_events[, c("id", "time", "evid")]),
+  !anyDuplicated(efv_events[, c("id", "time", "evid")]),
+  !anyNA(inh_events$OCC), !anyNA(efv_events$OCC)
+)
+
+bind_rows(
+  inh_subj |> mutate(drug = "isoniazid"),
+  efv_subj |> mutate(drug = "efavirenz")
+) |>
+  group_by(drug, arm) |>
+  summarise(n = n(), median_WT = median(WT), median_FFM = median(FFM), .groups = "drop") |>
+  rename("Drug" = drug, "Arm" = arm, "N" = n, "Median weight (kg)" = median_WT, "Median FFM (kg)" = median_FFM) |>
+  knitr::kable(digits = 1, caption = "Virtual cohorts (compare Table 1).")
+```
+
+# Simulation
+
+```{r simulate}
+sim_inh_all <- rxode2::rxSolve(mod_inh, events = inh_events, returnType = "data.frame")
+sim_efv_all <- rxode2::rxSolve(mod_efv, events = efv_events, returnType = "data.frame")
+
+# Each dose is an occasion; every woman has 10 (isoniazid) or 42 (efavirenz)
+# of them, so rxode2 must draw the occasion effects per woman and dose.
+nlmixr2lib:::assertDrawsPerLevel(sim_inh_all, eta = "etaiov_lka", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_inh_all, eta = "etaiov_lmtt", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_inh_all, eta = "etaiov_lfdepot", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_efv_all, eta = "etaiov_lka", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_efv_all, eta = "etaiov_lmtt", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_efv_all, eta = "etaiov_lfdepot", by = "OCC")
+
+last_interval <- function(sim, subj, last_dose) {
+  sim |>
+    filter(time >= last_dose) |>
+    mutate(tad = time - last_dose) |>
+    select(id, time, tad, Cc) |>
+    left_join(subj, by = "id")
+}
+sim_inh <- last_interval(sim_inh_all, inh_subj, 9 * 24)
+sim_efv <- last_interval(sim_efv_all, efv_subj, 41 * 24)
+stopifnot(!anyNA(sim_inh$Cc), !anyNA(sim_efv$Cc))
+```
+
+## Steady-state profiles
+
+The simulated median and 5th-95th percentiles over the last dosing interval,
+stratified as in the visual predictive checks of Figures S1 and S2.
+
+```{r vpc-inh, fig.width = 8, fig.height = 5}
+pct <- function(d, ...) {
+  d |>
+    group_by(..., tad) |>
+    summarise(p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95), .groups = "drop")
+}
+pct(sim_inh, nat2, arm) |>
+  filter(tad <= 12) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(arm ~ nat2) +
+  labs(x = "Time after dose (h)", y = "Isoniazid concentration (mg/L)",
+       caption = "Compare Figure S2 of Gausi 2021 (VPC by NAT2 genotype and pregnancy).")
+```
+
+```{r vpc-efv, fig.width = 8, fig.height = 5}
+pct(sim_efv, cyp2b6, arm) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(arm ~ cyp2b6) +
+  labs(x = "Time after dose (h)", y = "Efavirenz concentration (mg/L)",
+       caption = "Compare Figure S1 of Gausi 2021 (VPC by CYP2B6 genotype and pregnancy).")
+```
+
+# PKNCA validation
+
+NCA over the last 24-h dosing interval at steady state. The pre-dose sample is
+the time-zero record.
+
+```{r pknca}
+run_nca <- function(sim, group_cols) {
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    mutate(treatment = arm) |>
+    select(all_of(c("id", "treatment", group_cols, "tad", "Cc")))
+  doses <- conc |>
+    filter(tad == 0) |>
+    distinct(across(all_of(c("id", "treatment", group_cols)))) |>
+    mutate(tad = 0, amt = 1)
+  grp <- paste(c("treatment", group_cols, "id"), collapse = " + ")
+  intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, stats::as.formula(paste("Cc ~ tad |", grp))),
+    PKNCA::PKNCAdose(doses, stats::as.formula(paste("amt ~ tad |", grp))),
+    intervals = intervals
+  ))
+  as.data.frame(res$result)
+}
+nca_inh <- run_nca(sim_inh, "nat2")
+nca_efv <- run_nca(sim_efv, c("cyp2b6", "CONMED_ISONIAZID"))
+
+c12_efv <- sim_efv |>
+  filter(tad == 12) |>
+  select(id, arm, cyp2b6, CONMED_ISONIAZID, c12 = Cc)
+stopifnot(nrow(c12_efv) == nrow(efv_subj))
+
+nca_inh |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(treatment, nat2, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename("Visit" = treatment, "NAT2" = nat2, "Cmax (mg/L)" = cmax, "AUC0-24 (mg*h/L)" = auclast) |>
+  knitr::kable(digits = 2, caption = "Isoniazid: simulated median NCA by visit and NAT2 genotype.")
+```
+
+## Figure 3: isoniazid exposure by NAT2 genotype and pregnancy
+
+```{r fig3, fig.width = 8, fig.height = 4}
+nca_inh |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  mutate(
+    PPTESTCD = factor(PPTESTCD, c("auclast", "cmax"), c("AUC0-24 (mg*h/L)", "Cmax (mg/L)")),
+    nat2 = factor(nat2, c("slow", "int", "rapid"))
+  ) |>
+  ggplot(aes(nat2, PPORRES, fill = treatment)) +
+  stat_summary(
+    fun.data = function(x) {
+      q <- quantile(x, c(0.05, 0.25, 0.5, 0.75, 0.95))
+      data.frame(ymin = q[1], lower = q[2], middle = q[3], upper = q[4], ymax = q[5])
+    },
+    geom = "boxplot", position = position_dodge(0.8), width = 0.7
+  ) +
+  facet_wrap(~PPTESTCD, scales = "free_y") +
+  labs(x = "NAT2 genotype", y = NULL, fill = NULL,
+       caption = "Replicates Figure 3 of Gausi 2021 (box: median and IQR; whiskers: 5th-95th percentiles).")
+```
+
+## Figure 4: efavirenz exposure by CYP2B6 genotype, pregnancy and isoniazid
+
+```{r fig4, fig.width = 8, fig.height = 7}
+efv_exp <- nca_efv |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auc = PPORRES) |>
+  left_join(c12_efv, by = "id") |>
+  pivot_longer(c(auc, c12), names_to = "metric", values_to = "value") |>
+  mutate(
+    metric = factor(metric, c("auc", "c12"), c("AUC0-24 (mg*h/L)", "C12 (mg/L)")),
+    cyp2b6 = factor(cyp2b6, c("slow", "intermediate", "normal")),
+    inh = ifelse(CONMED_ISONIAZID == 1, "With isoniazid", "Without isoniazid")
+  )
+box5 <- function(x) {
+  q <- quantile(x, c(0.05, 0.25, 0.5, 0.75, 0.95))
+  data.frame(ymin = q[1], lower = q[2], middle = q[3], upper = q[4], ymax = q[5])
+}
+bind_rows(
+  efv_exp |> mutate(panel = "By pregnancy", group = arm),
+  efv_exp |> mutate(panel = "By isoniazid", group = inh)
+) |>
+  ggplot(aes(cyp2b6, value, fill = group)) +
+  stat_summary(fun.data = box5, geom = "boxplot", position = position_dodge(0.8), width = 0.7) +
+  facet_grid(metric ~ panel, scales = "free_y") +
+  labs(x = "CYP2B6 genotype", y = NULL, fill = NULL,
+       caption = "Replicates Figure 4 of Gausi 2021 (box: median and IQR; whiskers: 5th-95th percentiles).")
+```
+
+# Comparison against the published exposures
+
+Gausi 2021 reports cohort medians of the model-predicted individual exposures
+(Results): isoniazid AUC0-24 8.05 mg\*h/L in pregnancy and 11.1 mg\*h/L
+postpartum, Cmax 2.89 and 3.69 mg/L; efavirenz AUC0-24 55.8 and 70.6 mg\*h/L,
+and C12 2.18 and 2.69 mg/L. The published values are medians over the women
+actually studied, whose genotypes included the mixture-assigned ones, and they
+are medians of empirical-Bayes predictions, in which the between-occasion
+variability on absorption (145% and 180% CV on ka) is shrunk towards the
+typical value for the sparsely sampled women. The simulation draws that
+variability in full, which spreads the absorption and lowers the simulated
+isoniazid Cmax by about 15-20% while leaving the AUC unchanged. Differences of
+that size are expected; a mis-transcribed clearance, unbound fraction or dose
+moves these medians several-fold.
+
+```{r nca-compare}
+ref_inh <- data.frame(treatment = c("Pregnant", "Postpartum"), auclast = c(8.05, 11.1), cmax = c(2.89, 3.69))
+cmp_inh <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_inh |> select(treatment, PPTESTCD, PPORRES),
+  reference = ref_inh,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "mg/L", auclast = "mg*h/L")
+)
+knitr::kable(cmp_inh, caption = "Isoniazid: simulated median versus Gausi 2021 Results.")
+attr(cmp_inh, "footnote")
+
+ref_efv <- data.frame(treatment = c("Pregnant", "Postpartum"), auclast = c(55.8, 70.6))
+cmp_efv <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_efv |> select(treatment, PPTESTCD, PPORRES),
+  reference = ref_efv,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "mg*h/L")
+)
+knitr::kable(cmp_efv, caption = "Efavirenz AUC0-24: simulated median versus Gausi 2021 Results.")
+
+c12_med <- c12_efv |>
+  group_by(arm) |>
+  summarise(sim = median(c12), .groups = "drop") |>
+  mutate(paper = ifelse(arm == "Pregnant", 2.18, 2.69))
+c12_med |>
+  rename("Visit" = arm, "Simulated median C12 (mg/L)" = sim, "Gausi 2021 median C12 (mg/L)" = paper) |>
+  knitr::kable(digits = 2, caption = "Efavirenz C12 versus Gausi 2021 Results.")
+
+med_of <- function(nca, param, arm) {
+  v <- nca$PPORRES[nca$PPTESTCD == param & nca$treatment == arm]
+  if (length(v) == 0L) stop("no ", param, " values for ", arm)
+  median(v)
+}
+rel <- c(
+  inh_auc_preg = med_of(nca_inh, "auclast", "Pregnant") / 8.05,
+  inh_auc_pp = med_of(nca_inh, "auclast", "Postpartum") / 11.1,
+  inh_cmax_preg = med_of(nca_inh, "cmax", "Pregnant") / 2.89,
+  inh_cmax_pp = med_of(nca_inh, "cmax", "Postpartum") / 3.69,
+  efv_auc_preg = med_of(nca_efv, "auclast", "Pregnant") / 55.8,
+  efv_auc_pp = med_of(nca_efv, "auclast", "Postpartum") / 70.6,
+  stats::setNames(c12_med$sim / c12_med$paper, paste0("efv_c12_", tolower(c12_med$arm)))
+)
+round(rel, 3)
+# Cohort medians, not extremes, and a wide envelope: the published medians
+# are of empirical-Bayes individual predictions, in which the large
+# between-occasion variability on absorption is shrunk, whereas the
+# simulation draws it in full (which lowers the simulated Cmax). A
+# mis-transcribed CLint, fu, volume or dose moves these medians two-fold
+# or more.
+stopifnot(all(abs(log(rel)) < log(1.5)))
+```
+
+## Covariate effects at the typical value
+
+The stochastic medians mix genotypes, weights and occasion effects. The covariate
+effects themselves are checked on typical-value solves (no random effects) for a
+woman of 67 kg and FFM 39 kg, where the steady-state AUC0-24 must equal
+`dose / (fu * CLint)`.
+
+```{r typical}
+typ_subj <- tidyr::expand_grid(
+  PREG = c(0, 1), CONMED_ISONIAZID = c(0, 1),
+  geno = c("normal", "intermediate", "slow")
+) |>
+  mutate(id = row_number(), arm = ifelse(PREG == 1, "Pregnant", "Postpartum"), WT = 67, FFM = 39,
+         CYP2B6_IM = as.integer(geno == "intermediate"), CYP2B6_PM = as.integer(geno == "slow"),
+         NAT2_SLOW = as.integer(geno == "slow"), NAT2_RAPID = as.integer(geno == "normal"))
+typ_events <- make_events(typ_subj, 600, 63, 0.05)
+typ_efv <- rxode2::rxSolve(rxode2::zeroRe(mod_efv), events = typ_events, returnType = "data.frame") |>
+  last_interval(typ_subj, 62 * 24)
+typ_inh <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_inh),
+  events = make_events(filter(typ_subj, CONMED_ISONIAZID == 0), 300, 10, 0.05),
+  returnType = "data.frame"
+) |>
+  last_interval(typ_subj, 9 * 24)
+
+auc_trap <- function(d) {
+  d |>
+    group_by(id) |>
+    arrange(tad, .by_group = TRUE) |>
+    summarise(auc = sum(diff(tad) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop")
+}
+efv_clint <- c(normal = 2690, intermediate = 1940, slow = 545)
+efv_inh <- c(normal = -0.0687, intermediate = -0.134, slow = -0.134)
+typ_efv_auc <- auc_trap(typ_efv) |>
+  left_join(typ_subj, by = "id") |>
+  mutate(expected = 600 / (0.005 * efv_clint[geno] * (1 + 0.159 * PREG) * (1 + efv_inh[geno] * CONMED_ISONIAZID)))
+inh_clint <- c(normal = 72.3, intermediate = 38.5, slow = 14.5)
+typ_inh_auc <- auc_trap(typ_inh) |>
+  left_join(typ_subj, by = "id") |>
+  mutate(expected = 300 / (0.95 * inh_clint[geno] * (1 + 0.262 * PREG)))
+
+bind_rows(
+  typ_inh_auc |> mutate(drug = "isoniazid", geno = recode(geno, normal = "rapid")),
+  typ_efv_auc |> mutate(drug = "efavirenz")
+) |>
+  select(drug, geno, arm, CONMED_ISONIAZID, auc, expected) |>
+  rename("Drug" = drug, "Genotype" = geno, "Visit" = arm, "Isoniazid" = CONMED_ISONIAZID,
+         "AUC0-24 solve (mg*h/L)" = auc, "dose/(fu*CLint) (mg*h/L)" = expected) |>
+  knitr::kable(digits = 2, caption = "Typical-value steady-state AUC0-24 versus the well-stirred oral-clearance identity.")
+
+# Isoniazid is at steady state after 10 doses. Efavirenz in slow
+# metabolizers has a terminal half-life of about a week, so the typical
+# solve runs 63 doses (over 98% of steady state) and the tolerance is 2%.
+stopifnot(
+  all(abs(typ_inh_auc$auc / typ_inh_auc$expected - 1) < 0.01),
+  all(abs(typ_efv_auc$auc / typ_efv_auc$expected - 1) < 0.02)
+)
+```
+
+The isoniazid-on versus isoniazid-off efavirenz AUC ratio is
+`r sprintf("%.3f", with(typ_efv_auc, auc[geno == "normal" & PREG == 0 & CONMED_ISONIAZID == 1] / auc[geno == "normal" & PREG == 0 & CONMED_ISONIAZID == 0]))`
+in normal metabolizers and
+`r sprintf("%.3f", with(typ_efv_auc, auc[geno == "slow" & PREG == 0 & CONMED_ISONIAZID == 1] / auc[geno == "slow" & PREG == 0 & CONMED_ISONIAZID == 0]))`
+in slow metabolizers (1/(1 - 0.0687) = 1.074 and 1/(1 - 0.134) = 1.155). The
+published cohort medians, 66.8 mg\*h/L with isoniazid and 55.4 mg\*h/L without
+(ratio 1.21), also carry the imbalance between the arms: women on isoniazid at
+the PK visit were mostly postpartum, when clearance is lower.
+
+# Assumptions and deviations
+
+* **Hepatic flow.** Tables 2 and 3 print the hepatic blood flow "QH 90 FIXED",
+  with the Methods stating 90 L/h "in a typical individual" scaled
+  allometrically. Tables S2 and S3 state that the well-stirred calculations use
+  a hepatic plasma flow of 37.4 L/h for the typical individual, scaled by FFM,
+  and every tabulated hepatic clearance and extraction ratio reproduces only
+  with 37.4 L/h (check above). The paper does not say how 90 L/h becomes
+  37.4 L/h (a haematocrit correction and a different reference size would both
+  be consistent); the packaged models use 37.4 L/h at FFM 39 kg, scaled by
+  `(FFM/39)^0.75`. The choice leaves the oral clearance unchanged and alters
+  only the split between first-pass and systemic extraction, i.e. the shape of
+  the profile.
+* **Allometric exponents.** The paper applies allometric scaling to all
+  clearances (by FFM) and volumes (by weight) but does not print the exponents;
+  the theory-based 0.75 and 1 are used, as in the same group's other models.
+* **FFM equation.** Not printed; the vignette computes FFM with the
+  Janmahasatian equation for women, which reproduces the reported median of
+  39 kg. In pregnancy the weight includes the fetus and placenta, as it did in
+  the analysis.
+* **Liver without a volume.** Figure 2 draws the liver between the absorption
+  and central compartments but no liver volume is reported. The liver is
+  treated as instantly equilibrating: the absorbed drug is multiplied by
+  `fh = 1 - eh` and systemic drug is cleared at `qh * eh`, the form of the same
+  group's isoniazid models (`Kengo_2024_isoniazid`, `Calderin_2025_isoniazid`).
+* **Transit chain.** The Savic chain is evaluated in closed form from the most
+  recent dose, which is exact for daily dosing because the chain empties within
+  hours (MTT 0.342 and 1.78 h). Both tables print the same NN, 48.4, with
+  different confidence intervals (22.2-83.8 for isoniazid, 11.3-64.7 for
+  efavirenz); the values are used as printed.
+* **Covariate effects.** Pregnancy and isoniazid co-administration are encoded
+  as fractional changes in intrinsic clearance, combined multiplicatively. In
+  the well-stirred model the oral clearance is `fu * CLint`, so each changes the
+  oral clearance ("CL/F" in Table 3) by exactly the printed percentage. Table 3
+  labels the normal-metabolizer interaction row "CYP2B6 fast metabolizers"; the
+  Results and Abstract call the same group normal metabolizers.
+* **Genotype definitions.** The CYP2B6 composite genotype includes 15582C>T as
+  well as 516G>T and 983T>C. Ultra-slow (983CC) carriers fall in the slow group
+  by the paper's definition, and no separate ultra-slow clearance was
+  estimated, so they are pooled as `CYP2B6_PM`. Women with no genotype were
+  assigned a phenotype by a mixture model whose mixing proportions are not
+  reported; the packaged models need the genotype.
+* **Variability.** The footnote "approximate percentage CV" is read as
+  `sqrt(omega^2) * 100`, the convention of the same group. Between-occasion
+  variability is per dose (Methods); no between-visit variability was retained.
+* **Residual error.** Combined additive and proportional error as printed. The
+  inflation of the additive error for imputed below-LLOQ values (Methods) is a
+  fitting device and is not part of the packaged model.
+* **Footnote typos.** The Table 3 footnote copies the isoniazid abbreviations
+  ("first-order rate constant of INH absorption", "apparent central volume of
+  distribution for INH"); the rows are the efavirenz parameters.
+* **Cohort design.** Weights, heights and isoniazid co-administration are drawn
+  from the Table 1 summaries; the paper's individual covariates and its
+  outlier-excluded sparse data are not available, so exposures are compared as
+  medians.
