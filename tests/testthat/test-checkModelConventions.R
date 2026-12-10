@@ -3592,7 +3592,9 @@ test_that("a model that cannot be read is reported by the dead-state check", {
 # carrying `negativeValue` (NULL omits the field).
 .crCheckModel <- function(clLine, negativeValue, extraIni = NULL, extraModel = NULL) {
   ada <- list(description = "ADA titre", units = "(reciprocal dilution)", type = "continuous")
-  if (!is.null(negativeValue)) ada$negative_value <- negativeValue
+  if (!is.null(negativeValue)) {
+    ada$negative_value <- negativeValue
+  }
   iniLines <- c(
     list(quote(lcl <- 1), quote(lvc <- 3), quote(e_ada_cl <- 0.03)),
     extraIni,

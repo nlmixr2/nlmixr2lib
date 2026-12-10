@@ -30,118 +30,180 @@
 }
 
 test_that("a centred power, linear and exponential effect each give the reference", {
-  power <- .crOne(quote({
+  power <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (WT / 70)^e_cov
-  }), "WT")
+  }),
+    "WT"
+  )
   expect_equal(power$kind, "centred")
   expect_equal(power$reference, 70)
   expect_equal(power$variable, "cl")
   expect_equal(power$expression, "(WT/70)^e_cov")
 
-  linear <- .crOne(quote({
+  linear <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * (AGE - 40))
-  }), "AGE")
+  }),
+    "AGE"
+  )
   expect_equal(linear$kind, "centred")
   expect_equal(linear$reference, 40)
 
-  expMu <- .crOne(quote({
+  expMu <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl + e_cov * (CRCL - 100))
-  }), "CRCL")
+  }),
+    "CRCL"
+  )
   expect_equal(expMu$reference, 100)
 
-  expFactor <- .crOne(quote({
+  expFactor <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * exp(e_cov * (CRCL - 100))
-  }), "CRCL")
+  }),
+    "CRCL"
+  )
   expect_equal(expFactor$reference, 100)
 
-  logLinear <- .crOne(quote({
+  logLinear <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl + e_cov * log(WT / 70))
-  }), "WT")
+  }),
+    "WT"
+  )
   expect_equal(logLinear$reference, 70)
 })
 
 test_that("the reference is in the covariate's input units", {
   # TBILI read in umol/L, converted to mg/dL and centred on 0.4 mg/dL.
-  tbili <- .crOne(quote({
+  tbili <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (TBILI / 17.1 / 0.4)^e_cov
-  }), "TBILI")
+  }),
+    "TBILI"
+  )
   expect_equal(tbili$reference, 0.4 * 17.1)
   expect_equal(tbili$kind, "centred")
 
-  creat <- .crOne(quote({
+  creat <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (CREAT / 88.4 / 0.8)^e_cov
-  }), "CREAT")
+  }),
+    "CREAT"
+  )
   expect_equal(creat$reference, 0.8 * 88.4)
 })
 
 test_that("centring constants defined in model() or as thetas are resolved", {
-  named <- .crOne(quote({
+  named <- .crOne(
+    quote({
     wt_ref <- 62
     cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_cov
-  }), "WT")
+  }),
+    "WT"
+  )
   expect_equal(named$reference, 62)
 
-  theta <- .crOne(quote({
+  theta <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * (AGE - age_ref))
-  }), "AGE", thetas = c(e_cov = 0.01, age_ref = 6.28))
+  }),
+    "AGE",
+    thetas = c(e_cov = 0.01, age_ref = 6.28)
+  )
   expect_equal(theta$reference, 6.28)
 })
 
 test_that("effects carried through intermediate variables are followed", {
-  lwt <- .crOne(quote({
+  lwt <- .crOne(
+    quote({
     lwt <- log(WT / 70)
     cl <- exp(lcl + e_cov * lwt + etalcl)
-  }), "WT")
+  }),
+    "WT"
+  )
   expect_equal(lwt$reference, 70)
   expect_equal(lwt$variable, "lwt")
 
-  wtEff <- .crOne(quote({
+  wtEff <- .crOne(
+    quote({
     wt_eff <- (WT / 70)^0.75
     cl <- exp(lcl + etalcl) * wt_eff
-  }), "WT", thetas = c())
+  }),
+    "WT",
+    thetas = c()
+  )
   expect_equal(wtEff$reference, 70)
 
   # A sum of components: the renal term is centred, not vanishing.
-  renal <- .crOne(quote({
+  renal <- .crOne(
+    quote({
     clr <- exp(lcl) * (CRCL / 100)^e_cov
     cl <- (clr + 2) * exp(etalcl)
-  }), "CRCL")
+  }),
+    "CRCL"
+  )
   expect_equal(renal$reference, 100)
 
-  frac <- .crOne(quote({
+  frac <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 - fr + fr * CRCL / 120)
-  }), "CRCL", thetas = c(fr = 0.6))
+  }),
+    "CRCL",
+    thetas = c(fr = 0.6)
+  )
   expect_equal(frac$reference, 120)
 })
 
 test_that("uncentred, proportional and threshold effects are classified", {
-  lin0 <- .crOne(quote({
+  lin0 <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * CRCL)
-  }), "CRCL", thetas = c(e_cov = 0.01))
+  }),
+    "CRCL",
+    thetas = c(e_cov = 0.01)
+  )
   expect_equal(lin0$kind, "uncentred")
   expect_equal(lin0$reference, 0)
 
-  logBare <- .crOne(quote({
+  logBare <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * log(ADA_TITER))
-  }), "ADA_TITER", thetas = c(e_cov = 0.03))
+  }),
+    "ADA_TITER",
+    thetas = c(e_cov = 0.03)
+  )
   expect_equal(logBare$kind, "uncentred")
   expect_equal(logBare$reference, 1)
 
-  emax <- .crOne(quote({
+  emax <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * AUC / (40 + AUC))
-  }), "AUC", thetas = c(e_cov = 0.5))
+  }),
+    "AUC",
+    thetas = c(e_cov = 0.5)
+  )
   expect_equal(emax$kind, "uncentred")
   expect_equal(emax$reference, 0)
 
-  prop <- .crOne(quote({
+  prop <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * WT
-  }), "WT", thetas = c())
+  }),
+    "WT",
+    thetas = c()
+  )
   expect_equal(prop$kind, "proportional")
   expect_equal(prop$reference, 1)
 
-  thr <- .crOne(quote({
+  thr <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * (ADA_TITER >= 128))
-  }), "ADA_TITER", thetas = c(e_cov = 0.43))
+  }),
+    "ADA_TITER",
+    thetas = c(e_cov = 0.43)
+  )
   expect_equal(thr$kind, "threshold")
   expect_true(is.na(thr$reference))
   expect_equal(thr$target, "0")
@@ -149,38 +211,58 @@ test_that("uncentred, proportional and threshold effects are classified", {
 })
 
 test_that("saturating, data-dependent and unreadable effects are labelled", {
-  mat <- .crOne(quote({
+  mat <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * PMA^e_cov / (47^e_cov + PMA^e_cov)
-  }), "PMA", thetas = c(e_cov = 3.4))
+  }),
+    "PMA",
+    thetas = c(e_cov = 3.4)
+  )
   expect_equal(mat$kind, "saturating")
 
-  dd <- .crOne(quote({
+  dd <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * (WT - WT_BASE))
-  }), "WT", thetas = c(e_cov = 0.01))
+  }),
+    "WT",
+    thetas = c(e_cov = 0.01)
+  )
   expect_equal(dd$kind, "data_dependent")
 
-  odd <- .crOne(quote({
+  odd <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * lgamma(WT)
-  }), "WT", thetas = c())
+  }),
+    "WT",
+    thetas = c()
+  )
   expect_equal(odd$kind, "unrecognised")
   expect_equal(odd$expression, "lgamma(WT)")
 })
 
 test_that("each effect of a covariate keeps its own reference", {
-  r <- .crOne(quote({
+  r <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (WT / 75)^e_cov
     ka <- exp(lka) * (WT / 69)^e_cov
-  }), "WT", thetas = c(e_cov = 0.75, lka = 0))
+  }),
+    "WT",
+    thetas = c(e_cov = 0.75, lka = 0)
+  )
   expect_equal(r$variable, c("cl", "ka"))
   expect_equal(r$reference, c(75, 69))
 })
 
 test_that("an indicator switch between two branches is read per branch", {
   # Kang 2020 form: ADA-negative records (ADA_POS = 0) take the second branch.
-  r <- .crOne(quote({
+  r <- .crOne(
+    quote({
     ratio <- ADA_POS * (ADA_TITER / 16) + (1 - ADA_POS)
     cl <- exp(lcl + etalcl) * ratio^e_cov
-  }), "ADA_TITER", thetas = c(e_cov = 0.1))
+  }),
+    "ADA_TITER",
+    thetas = c(e_cov = 0.1)
+  )
   expect_equal(r$kind, "centred")
   expect_equal(r$reference, 16)
 })
@@ -202,9 +284,12 @@ test_that("covariateReferences() defaults to the continuous covariateData entrie
 })
 
 test_that("a derived reference is neutral, and an off-by-unit value is not", {
-  ui <- .crTestUi(quote({
+  ui <- .crTestUi(
+    quote({
     cl <- exp(lcl + etalcl) * (TBILI / 17.1 / 0.4)^e_cov * (1 + e_age * (AGE - 40))
-  }), thetas = c(e_cov = 0.5, e_age = 0.01))
+  }),
+    thetas = c(e_cov = 0.5, e_age = 0.01)
+  )
   tb <- covariateReferences(ui, covariates = "TBILI")
   expect_true(.covRefNeutralAtUi(ui, tb, "TBILI", 6.84))
   # 0.4 is the reference in mg/dL; the input is umol/L.
@@ -216,21 +301,27 @@ test_that("a derived reference is neutral, and an off-by-unit value is not", {
 
 test_that("neutrality must hold whatever the other inputs are", {
   # Neutral at 16 for any ADA_POS; at 0 only when ADA_POS = 0.
-  ui <- .crTestUi(quote({
+  ui <- .crTestUi(
+    quote({
     ratio <- ADA_POS * (ADA_TITER / 16) + (1 - ADA_POS)
     cl <- exp(lcl + etalcl) * ratio^e_cov
-  }), thetas = c(e_cov = 0.1))
+  }),
+    thetas = c(e_cov = 0.1)
+  )
   r <- covariateReferences(ui, covariates = "ADA_TITER")
   expect_true(.covRefNeutralAtUi(ui, r, "ADA_TITER", 16))
   expect_false(.covRefNeutralAtUi(ui, r, "ADA_TITER", 0))
 })
 
 test_that("threshold and if() effects are neutral below the threshold", {
-  ui <- .crTestUi(quote({
+  ui <- .crTestUi(
+    quote({
     ada_high <- 0
     if (ADA_TITER >= 10000) ada_high <- 1
     cl <- exp(lcl + etalcl) * (1 + e_cov * ada_high) * (1 + e_cov * (ADA_TITER >= 128))
-  }), thetas = c(e_cov = 0.25))
+  }),
+    thetas = c(e_cov = 0.25)
+  )
   r <- covariateReferences(ui, covariates = "ADA_TITER")
   expect_setequal(r$kind, "threshold")
   expect_true(all(.covRefNeutralAtUi(ui, r, "ADA_TITER", 0)))
@@ -248,15 +339,23 @@ test_that("library models give the references their notes state", {
 
 test_that("maturation, hinge and derived-covariate forms are labelled", {
   # 1 / (1 + (PMA / tm50)^-hill) reaches 1 only as PMA grows without bound.
-  mat <- .crOne(quote({
+  mat <- .crOne(
+    quote({
     fmat <- 1 / (1 + (PMA / 47)^(-e_cov))
     cl <- exp(lcl + etalcl) * fmat
-  }), "PMA", thetas = c(e_cov = 3.4))
+  }),
+    "PMA",
+    thetas = c(e_cov = 3.4)
+  )
   expect_equal(mat$kind, "saturating")
 
-  hinge <- .crOne(quote({
+  hinge <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * max(CRP, 10))
-  }), "CRP", thetas = c(e_cov = 0.01))
+  }),
+    "CRP",
+    thetas = c(e_cov = 0.01)
+  )
   expect_equal(hinge$kind, "threshold")
   expect_equal(hinge$expression, "max(CRP, 10)")
 
@@ -272,12 +371,15 @@ test_that("maturation, hinge and derived-covariate forms are labelled", {
 
 test_that("an observed variable is read as a parameter, not through its error model", {
   # The residual SD uses prob; the effect is read from prob's own definition.
-  ui <- .crTestUi(quote({
+  ui <- .crTestUi(
+    quote({
     prob <- expit(e_cov + e_auc * AUC)
     sdp <- propSd * sqrt(prob * (1 - prob))
     cl <- exp(lcl + etalcl)
     prob ~ add(sdp)
-  }), thetas = c(e_cov = -1, e_auc = 0.01))
+  }),
+    thetas = c(e_cov = -1, e_auc = 0.01)
+  )
   r <- covariateReferences(ui, covariates = "AUC")
   expect_equal(r$kind, "uncentred")
   expect_equal(r$reference, 0)
@@ -286,11 +388,14 @@ test_that("an observed variable is read as a parameter, not through its error mo
 test_that("a covariate converted by constants alone is structural, not centred", {
   # gfr_lh is a parameter (it multiplies a compartment amount) defined by a
   # unit conversion; an additive renal term would instead vanish at 0.
-  ui <- .crTestUi(quote({
+  ui <- .crTestUi(
+    quote({
     gfr_lh <- CRCL * 60 / 1000
     renal_out <- gfr_lh * central
     cl <- exp(lcl + etalcl)
-  }), thetas = c())
+  }),
+    thetas = c()
+  )
   r <- covariateReferences(ui, covariates = "CRCL")
   expect_equal(r$kind, "structural")
   expect_true(is.na(r$reference))
@@ -298,95 +403,148 @@ test_that("a covariate converted by constants alone is structural, not centred",
 
 test_that("a log-scale parameter carrying its own typical value is centred correctly", {
   # Frederiksen 2021 form: CL = THETA + (AGE - 37) * THETA, then log-normal IIV.
-  r <- .crOne(quote({
+  r <- .crOne(
+    quote({
     lcl_i <- log(tv + (AGE - 37) * e_cov)
     cl <- exp(lcl_i + etalcl + lcl - lcl)
-  }), "AGE", thetas = c(tv = 20, e_cov = -0.1))
+  }),
+    "AGE",
+    thetas = c(tv = 20, e_cov = -0.1)
+  )
   expect_equal(r$reference, 37)
-  la <- .crOne(quote({
+  la <- .crOne(
+    quote({
     lka <- log(exp(lcl) * (WT / 70)^e_cov)
     cl <- exp(lka + etalcl)
-  }), "WT")
+  }),
+    "WT"
+  )
   expect_equal(la$reference, 70)
 })
 
 test_that("a covariate subtracted from its reference is centred on it", {
-  r <- .crOne(quote({
+  r <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * exp(e_cov * (age50 - AGE))
-  }), "AGE", thetas = c(e_cov = 0.02, age50 = 45))
+  }),
+    "AGE",
+    thetas = c(e_cov = 0.02, age50 = 45)
+  )
   expect_equal(r$reference, 45)
   # An added literal next to an added covariate term is still a component.
-  comp <- .crOne(quote({
+  comp <- .crOne(
+    quote({
     clr <- exp(lcl) * (CRCL / 100)^e_cov
     cl <- (clr + 2) * exp(etalcl)
-  }), "CRCL")
+  }),
+    "CRCL"
+  )
   expect_equal(comp$reference, 100)
 })
 
 test_that("each divisor centres the covariate it follows", {
-  r <- covariateReferences(.crTestUi(quote({
+  r <- covariateReferences(
+    .crTestUi(
+      quote({
     cl <- exp(lcl + etalcl) * (CRCL / 119.3) * (HT / 69)
-  }), thetas = c()), covariates = c("CRCL", "HT"))
+  }),
+      thetas = c()
+    ),
+    covariates = c("CRCL", "HT")
+  )
   expect_equal(r$reference, c(119.3, 69))
 })
 
 test_that("maturation written with the covariate in a denominator is saturating", {
-  hill <- .crOne(quote({
+  hill <- .crOne(
+    quote({
     fmat <- 1 / (1 + (47 / PAGE)^e_cov)
     cl <- exp(lcl + etalcl) * fmat
-  }), "PAGE", thetas = c(e_cov = 3.4))
+  }),
+    "PAGE",
+    thetas = c(e_cov = 3.4)
+  )
   expect_equal(hill$kind, "saturating")
-  ratio <- .crOne(quote({
+  ratio <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 - e_cov * 30 / PAGE)
-  }), "PAGE", thetas = c(e_cov = 0.5))
+  }),
+    "PAGE",
+    thetas = c(e_cov = 0.5)
+  )
   expect_equal(ratio$kind, "saturating")
 })
 
 test_that("a covariate inside an ODE flux is structural", {
-  ui <- .crTestUi(quote({
+  ui <- .crTestUi(
+    quote({
     cl <- exp(lcl + etalcl)
     d / dt(peripheral1) <- central / VC_INDIV - peripheral1
-  }), thetas = c())
+  }),
+    thetas = c()
+  )
   r <- covariateReferences(ui, covariates = "VC_INDIV")
   expect_equal(r$kind, "structural")
 })
 
 test_that("exponential maturation is saturating and tanh centring is inverted", {
-  mat <- .crOne(quote({
+  mat <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 - exp(-e_cov * AGE))
-  }), "AGE", thetas = c(e_cov = 1.85))
+  }),
+    "AGE",
+    thetas = c(e_cov = 1.85)
+  )
   expect_equal(mat$kind, "saturating")
-  th <- .crOne(quote({
+  th <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 - tanh(e_cov * (AGE - 71)))
-  }), "AGE", thetas = c(e_cov = 0.02))
+  }),
+    "AGE",
+    thetas = c(e_cov = 0.02)
+  )
   expect_equal(th$reference, 71)
 })
 
 test_that("a typical value times a centred unit factor is read as a parameter", {
-  r <- .crOne(quote({
+  r <- .crOne(
+    quote({
     hill <- tvhill * (1 + e_cov * (CRT_BL - 438.5))
     cl <- exp(lcl + etalcl) * 2^hill
-  }), "CRT_BL", thetas = c(tvhill = 2, e_cov = 0.006))
+  }),
+    "CRT_BL",
+    thetas = c(tvhill = 2, e_cov = 0.006)
+  )
   expect_equal(r$reference, 438.5)
 })
 
 test_that("caps, gates and hockey sticks are thresholds; a reference behind another covariate is read at its level 0", {
-  cap <- covariateReferences(.crTestUi(quote({
+  cap <- covariateReferences(
+    .crTestUi(quote({
     flag <- (CRCL >= 150)
     crclEff <- (1 - flag) * CRCL + flag * 150
     cl <- exp(lcl + etalcl) * (crclEff / 80)^e_cov
-  })), covariates = "CRCL")
+  })),
+    covariates = "CRCL"
+  )
   expect_setequal(cap$kind, c("threshold", "centred"))
   expect_equal(cap$reference[cap$kind == "centred"], 80)
 
-  ind <- .crOne(quote({
+  ind <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (CRCL * (CRCL <= 140) + 140 * (CRCL > 140)) / 100
-  }), "CRCL", thetas = c())
+  }),
+    "CRCL",
+    thetas = c()
+  )
   expect_equal(ind$kind, "threshold")
 
-  hockey <- .crOne(quote({
+  hockey <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (AGE / 18)^(e_cov * (AGE < 18))
-  }), "AGE")
+  }),
+    "AGE"
+  )
   expect_equal(hockey$kind, "threshold")
 
   # The other covariate is read at its reference level only when it is an
@@ -395,63 +553,96 @@ test_that("caps, gates and hockey sticks are thresholds; a reference behind anot
     WT = list(description = "Body weight", units = "kg", type = "continuous"),
     DIS_EDEMA = list(description = "Oedema", units = "(binary)", type = "binary")
   ))
-  edema <- covariateReferences(.crTestUi(quote({
+  edema <- covariateReferences(
+    .crTestUi(
+      quote({
     wtc <- WT * (1 + e_edema * DIS_EDEMA)
     cl <- exp(lcl + etalcl) * (wtc / 70)^e_cov
-  }), thetas = c(e_cov = 1, e_edema = 0.2), covariateData = edemaData), covariates = "WT")
+  }),
+      thetas = c(e_cov = 1, e_edema = 0.2),
+      covariateData = edemaData
+    ),
+    covariates = "WT"
+  )
   expect_equal(edema$reference, 70)
 })
 
 test_that("a Hill coefficient built from centred covariate factors is a parameter", {
-  r <- .crOne(quote({
+  r <- .crOne(
+    quote({
     cov_hill <- (ALB / 44)^e_cov * (1 + e_crt * (CRT_BL - 438.5))
     hill <- exp(lcl) * cov_hill
     cl <- exp(etalcl) * 2^hill / (3^hill + 2^hill)
-  }), "CRT_BL", thetas = c(e_cov = 1, e_crt = 0.006))
+  }),
+    "CRT_BL",
+    thetas = c(e_cov = 1, e_crt = 0.006)
+  )
   expect_equal(r$reference, 438.5)
 })
 
 test_that("a covariate multiplying a ratio keeps the ratio's reference", {
-  r <- covariateReferences(.crTestUi(quote({
+  r <- covariateReferences(
+    .crTestUi(quote({
     dosenorm <- DOSE * (WT / 60)^e_cov
     cl <- exp(lcl + etalcl) * (dosenorm / 3000)^0.5
-  })), covariates = c("WT", "DOSE"))
+  })),
+    covariates = c("WT", "DOSE")
+  )
   expect_equal(r$reference[r$covariate == "WT"], 60)
   expect_equal(r$reference[r$covariate == "DOSE"], 3000)
 })
 
 test_that("a piecewise spline keeps its knot as the reference; an indicator switch's branches keep theirs", {
-  spline <- .crOne(quote({
+  spline <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + e_cov * (ALB - 41) * (ALB <= 41) + e_hi * (ALB - 41) * (ALB > 41))
-  }), "ALB", thetas = c(e_cov = 0.02, e_hi = 0.01))
+  }),
+    "ALB",
+    thetas = c(e_cov = 0.02, e_hi = 0.01)
+  )
   expect_equal(unique(spline$reference[spline$kind == "centred"]), 41)
 
-  gated <- .crOne(quote({
+  gated <- .crOne(
+    quote({
     lcov <- e_cov * ON * (AUC - 104) + e_hi * (1 - ON) * (AUC2 - 132)
     cl <- exp(lcl + etalcl + lcov)
-  }), "AUC", thetas = c(e_cov = -0.009, e_hi = -0.007))
+  }),
+    "AUC",
+    thetas = c(e_cov = -0.009, e_hi = -0.007)
+  )
   expect_equal(gated$reference, 104)
 })
 
 test_that("a polynomial in the covariate alone is neutral at zero", {
-  r <- .crOne(quote({
+  r <- .crOne(
+    quote({
     alb <- 39.1 - 0.0544 * EGA - 0.0021 * EGA^2
     cl <- exp(lcl + etalcl) * (alb / 39.1)^e_cov
-  }), "EGA")
+  }),
+    "EGA"
+  )
   expect_setequal(r$kind, "uncentred")
   expect_equal(unique(r$reference), 0)
 })
 
 test_that("a physiological polynomial and a base-10 sigmoid are read", {
-  poly <- .crOne(quote({
+  poly <- .crOne(
+    quote({
     hct <- 39.1 - 0.0544 * EGA - 0.0021 * EGA^2
     cl <- exp(lcl + etalcl) * (1 - hct / 100)
-  }), "EGA", thetas = c())
+  }),
+    "EGA",
+    thetas = c()
+  )
   expect_setequal(poly$kind, "uncentred")
   expect_equal(unique(poly$reference), 0)
 
-  sig <- .crOne(quote({
+  sig <- .crOne(
+    quote({
     cl <- exp(lcl + etalcl) * (1 + 2 / (1 + 10^((e_cov - FT) * 0.3)))
-  }), "FT", thetas = c(e_cov = 32))
+  }),
+    "FT",
+    thetas = c(e_cov = 32)
+  )
   expect_equal(sig$kind, "saturating")
 })
