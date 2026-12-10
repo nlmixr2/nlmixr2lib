@@ -10094,6 +10094,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Sangro_2023_nivolumab_ipilimumab_orr.R` (natural log, 0.3712 on the logit of central-review objective response), `Sangro_2023_nivolumab_ipilimumab_os.R` (natural log, -0.1539 on the log hazard of death), `Du_2024_nivolumab_ipilimumab_imae.R` (time-varying daily Cavg, linear and uncentred, 0.007693 per ug/mL on the log hazard of a first grade 2+ immune-mediated adverse event, plus the product term with `CAV_NIVOLUMAB`); in both Sangro 2023 models the log term is 0 when the column is 0.
 - **Notes:** The ipilimumab member of the `CAV_<full INN>` family founded with `CAV_NIVOLUMAB`. The averaging window must be stated in each model's `covariateData[[CAV_IPILIMUMAB]]$notes`. `Feng_2019_ipilimumab.R`, a single-drug model, uses plain `CAV` for ipilimumab and is unaffected.
 
+### CAV_ALECTINIB_M4_6WK (**canonical for the 6-week landmark average molar plasma concentration of alectinib plus its active metabolite M4**)
+- **Description:** Average MOLAR plasma concentration of alectinib plus M4 over the first 6 weeks from the first dose: the cumulative area under the summed molar concentration-time curve of both analytes from day 0 to week 6, divided by 6 weeks. Per-subject, time-fixed, derived from population PK post hoc parameters. Not a steady-state dosing-interval average.
+- **Units:** nmol/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- in `Hsu_2021_alectinib_pfs.R` it is used only through the category `CAV_ALECTINIB_M4_6WK >= 1040` nmol/L (low vs high exposure), and only for alectinib-treated patients (`TRT_ALECTINIB = 1`). Reference values observed: medians 2230 / 1840 / 1240 nmol/L in ALEX patients < 60 / 60-90 / >= 90 kg at 600 mg twice daily, 2030 nmol/L in ALESIA (600 mg), 1270 nmol/L in J-ALEX (300 mg) (Hsu 2021 Supplement 2 Table S3).
+- **Source aliases:**
+  - `Caverage_6 week` -- Hsu 2021 (CPT Pharmacometrics Syst Pharmacol 10:1357) Methods and Supplement 3 Tables S1-S3.
+- **Example models:** `Hsu_2021_alectinib_pfs.R` (landmark Cox PFS: log HR vs crizotinib -0.2738 below and -1.032 at or above the 1040 nmol/L cutoff).
+- **Notes:** A member of the `CAV_<full INN>` family that adds two tokens: `_M4` (the metabolite, registered suffix `m4`) marks a parent + metabolite SUM, and `_6WK` marks a landmark window (0-6 weeks from the first dose) rather than a dosing interval. The sum is MOLAR: from ng/mL, alectinib / 0.4826 + M4 / 0.4566 gives nmol/L (molecular weights 482.6 and 456.6 g/mol). No unit suffix: the unit is recorded here, as for `CAV_NIVOLUMAB`. Distinct from the `TOT` token of `AUC_BTZ043TOT`, which is an assay-defined sum in mass equivalents. Ratified by the operator in the bulk sidecar review of 2026-12-10.
+
 ### AUC_POLYMYXINB (**canonical for steady-state daily AUC(0-24) of polymyxin B**)
 - **Description:** Individual steady-state 24 h area under the plasma concentration-time curve of TOTAL polymyxin B (the sum of polymyxin B1 and B2), used as the time-fixed exposure driver of a polymyxin B exposure-nephrotoxicity model.
 - **Units:** ug*h/mL
@@ -28759,6 +28770,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `TRT` -- Chigutsa 2026 Data S1 control stream (arm-specific half-life of the waning tumor drug effect).
 - **Example models:** `Chigutsa_2026_abemaciclib.R` (selects the half-life of the waning tumor drug effect, 8.44 weeks in the abemaciclib arm vs 2.51 weeks in the control arm, Table 1). Abemaciclib exposure itself comes from the dosing records.
 - **Notes:** Well-formed member of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`). The indicator is needed because a structural parameter differs by arm rather than by concentration.
+
+### TRT_ALECTINIB (**canonical for alectinib treatment-arm indicator**)
+- **Description:** Binary randomized treatment-arm indicator: 1 = alectinib arm (300 mg twice daily in J-ALEX, 600 mg twice daily in ALEX and ALESIA), 0 = crizotinib 250 mg twice daily comparator arm. A per-subject property of the randomization, independent of the alectinib dose actually taken.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (crizotinib 250 mg twice daily).
+- **Source aliases:**
+  - treatment arm (alectinib vs. crizotinib) -- Hsu 2021 Supplement 3 Table S3 rows 'Low alectinib exposure vs. crizotinib' and 'High alectinib exposure vs. crizotinib'.
+- **Example models:** `Hsu_2021_alectinib_pfs.R` (gates the exposure-category term: both coefficients are contrasts against crizotinib, so `CAV_ALECTINIB_M4_6WK` is ignored when `TRT_ALECTINIB = 0`).
+- **Notes:** Well-formed member of the `TRT_<INN>` family with the active = 1 orientation (same active-vs-comparator TKI pattern as `TRT_GEFITINIB`).
 
 ### READ_SITE (**canonical for the clinical-site-read vs central-read measurement-reading indicator**)
 - **Description:** 1 = the measurement was read (interpreted) at the clinical site by the local investigator or site staff; 0 = the same kind of measurement read by a central, independent reader (core laboratory or blinded central review). Per-observation (per-row) indicator for endpoints whose raw acquisition (an echocardiogram, a scan, an image) is read twice, once locally and once centrally, so the two reads of one acquisition share the subject's random effects but differ systematically.
