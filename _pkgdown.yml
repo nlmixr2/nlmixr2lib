@@ -2442,6 +2442,8 @@ navbar:
         href: articles/Goulooze_2020_DRL17822.html
       - text: "DZIF10c (Kurup 2024)"
         href: articles/Kurup_2024_DZIF10c.html
+      - text: "Dabigatran (Delavenne 2013)"
+        href: articles/Delavenne_2013_dabigatran.html
       - text: "Dabigatran (Fuhr 2020)"
         href: articles/Fuhr_2020_dabigatran.html
       - text: "Dabigatran (Kong 2025)"
@@ -12216,6 +12218,7 @@ articles:
   - articles/Deferm_2025_lactation_physiology
   - articles/DelFrari_2018_propranolol
   - articles/Delattre_2010_amikacin
+  - articles/Delavenne_2013_dabigatran
   - articles/Delor_2013_alzheimer
   - articles/Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp
   - articles/Deng_2024_magnesiumSulfate
