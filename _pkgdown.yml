@@ -9918,6 +9918,8 @@ navbar:
         href: articles/Gong_2025_talquetamab.html
       - text: "Tamibarotene pediatric (Azechi 2024)"
         href: articles/Azechi_2024_tamibarotene_pediatric.html
+      - text: "Tamoxifen (Dahmane 2013)"
+        href: articles/Dahmane_2013_tamoxifen.html
       - text: "Tamoxifen pbpk (Nakamura 2018)"
         href: articles/Nakamura_2018_tamoxifen_pbpk.html
       - text: "Tamsulosin (Tsuda 2010)"
@@ -12183,6 +12185,7 @@ articles:
   - articles/Dabour_2026_doxorubicin
   - articles/Dadkhah_2022_busulfan
   - articles/Dahan_2026_naloxone
+  - articles/Dahmane_2013_tamoxifen
   - articles/Dai_2021_covid19_qsp
   - articles/Damle_2021_dalteparin
   - articles/Damnjanovic_2023_pediatric_antiepileptics

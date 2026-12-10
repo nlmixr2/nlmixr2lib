@@ -1,0 +1,432 @@
+---
+title: "Tamoxifen and metabolites (Dahmane 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tamoxifen and metabolites (Dahmane 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Dahmane_2013_tamoxifen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Dahmane_2013_tamoxifen"))$description`
+* Thesis: <https://doi.org/10.13097/archive-ouverte/unige:33429> (Archive
+  ouverte UNIGE). The model is Chapter V, a manuscript marked "in
+  preparation"; no journal version was found in Europe PMC as of 2026-12-10.
+
+Chapter V describes the joint steady-state pharmacokinetics of tamoxifen
+(Tam) and three metabolites: N-desmethyltamoxifen (NDTam), 4-hydroxytamoxifen
+(4OHTam) and endoxifen. Chapter VI of the same thesis reports the observed
+concentrations of the same trial (NCT00963209), which this article uses as
+the validation reference.
+
+# Population
+
+97 adult patients (all but one women) with hormone-sensitive breast cancer
+on adjuvant tamoxifen for at least four months, enrolled in a prospective
+multicentre Swiss trial (Lausanne, Geneva, Morges). Median age 50 years
+(32-78), median weight 65 kg (47-116), 94 Caucasian. Genotype-predicted
+CYP2D6 phenotypes: 4 poor (PM), 30 intermediate (IM), 60 extensive (EM) and
+3 ultrarapid (UM) metabolizers. CYP3A4/5 activity was measured as the
+midazolam metabolic ratio (median 4.81, range 0.37-17). Three patients took
+a potent and seven a moderate CYP2D6 inhibitor. Patients took 20 mg once
+daily at baseline (sampled at inclusion and day 0), then 20 mg twice daily
+(sampled at days 30, 90 and 120): 457 samples at random times after the last
+dose (Chapter V Table 1, Section V.4.1).
+
+```{r population}
+readModelDb("Dahmane_2013_tamoxifen")()$population
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. All values
+are from Chapter V Table 2 (final model) unless noted.
+
+| Parameter | Value | Source |
+|---|---|---|
+| `lka` (fixed) | log(0.7) 1/h | Table 2; Section V.4.2.1 (fixed from the tamoxifen-only model) |
+| `lcl` | log(5.8) L/h | Table 2 CLTam/F |
+| `lvc` | log(724) L | Table 2 V2/F, shared by all analytes (Section V.4.2.1) |
+| `lk_ndmtam_form` | log(7.07e-3) 1/h | Table 2 k23 |
+| `lk_ohtam_form` | log(5.49e-5) 1/h | Table 2 k24 |
+| `lk_endox_form_ndmtam` | log(2.84e-4) 1/h | Table 2 k35 |
+| `lk_endox_form_ohtam` | log(0.015) 1/h | Table 2 k45 |
+| `lcl_ndmtam`, `lcl_ohtam`, `lcl_endox` | log(3.4), log(2.9), log(6.2) L/h | Table 2 CLNDTam/F, CL4OHTam/F, CLEndoxifen/F |
+| `e_age_cl` | -0.5 | Table 2 'Age' under CLTam/F; sign from Section V.4.2.2 |
+| `e_cyp3a4_cl` | 0.16 | Table 2 'MR' under CLTam/F |
+| `e_adherence_le80_cl` | 0.09 | Table 2 'Compliance'; Section V.4.2.2 |
+| `e_cyp3a4_k_ndmtam_form` | 0.07 | Table 2 'MR' under k23 |
+| `e_cyp2d6_pmim_k_ohtam_form` | -0.26 | Table 2 'CYP2D6 PM/IM' under k24 |
+| `e_cyp2d6_pm_k_endox_form_ndmtam`, `e_cyp2d6_im_k_endox_form_ndmtam` | -0.96, -0.56 | Table 2 under k35 |
+| `e_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam`, `..._mod_...` | -0.85, -0.41 | Table 2 under k35 |
+| IIV CL, k23, k24, k35 | 25, 16, 26, 59 %CV | Table 2 IIV column |
+| corr(k24, k35) | 0.51 | Table 2 |
+| `propSd`, `propSd_ndmtam`, `propSd_ohtam`, `propSd_endox` | 0.17, 0.17, 0.18, 0.19 | Table 2 sigma rows |
+| Covariate forms | `(1 + b (X - MX)/MX)`, `(1 + b I)` | Section V.3.4.3 |
+| Covariate medians | age 50 y, MR 4.81 | Table 1 |
+| ODE structure | first-order transfers, one volume | Section V.4.2.1, Figure 3; ADVAN5 (Section V.3.4.4) |
+| Molar mass of tamoxifen | 371.52 g/mol | C26H29NO (formula as in Chapter IV) |
+
+# Which clearance reading the model uses
+
+Section V.4.2.1 says tamoxifen "is either eliminated with a clearance CLTam
+or partially converted" to NDTam and 4OHTam, which can be read two ways:
+
+* **A, total clearance**: CLTam/F is tamoxifen's total apparent clearance and
+  the formation rate constants route part of it to the metabolites; likewise
+  for CLNDTam/F and CL4OHTam/F.
+* **B, additive**: the formation rate constants drain the donor on top of
+  its clearance, so tamoxifen leaves at CL/F + (k23 + k24) V/F.
+
+The two readings give the same metabolite-to-parent ratios but different
+absolute levels. At steady state the average concentrations follow in closed
+form, and Chapter VI (Table 2) reports the observed geometric means of this
+trial at 20 mg/day.
+
+```{r reading-check}
+mod <- readModelDb("Dahmane_2013_tamoxifen")
+th <- exp(rxode2::rxode2(mod)$theta[c(
+  "lcl", "lvc", "lk_ndmtam_form", "lk_ohtam_form", "lk_endox_form_ndmtam",
+  "lk_endox_form_ohtam", "lcl_ndmtam", "lcl_ohtam", "lcl_endox"
+)])
+mw <- c(tam = 371.52, ndmtam = 357.50, ohtam = 387.52, endox = 373.50) # g/mol
+dose_rate_nmol <- 20 / 24 * 1e6 / mw[["tam"]] # nmol/h of tamoxifen at 20 mg/day
+v <- th[["lvc"]]
+css <- function(cl_tam, cl_nd, cl_oh) {
+  tam <- dose_rate_nmol / cl_tam
+  nd <- th[["lk_ndmtam_form"]] * v * tam / cl_nd
+  oh <- th[["lk_ohtam_form"]] * v * tam / cl_oh
+  endox <- (th[["lk_endox_form_ndmtam"]] * v * nd + th[["lk_endox_form_ohtam"]] * v * oh) / th[["lcl_endox"]]
+  c(tam = tam, ndmtam = nd, ohtam = oh, endox = endox) * mw / 1000 # ng/mL
+}
+readings <- rbind(
+  "A: total clearance" = css(th[["lcl"]], th[["lcl_ndmtam"]], th[["lcl_ohtam"]]),
+  "B: additive drain" = css(
+    th[["lcl"]] + (th[["lk_ndmtam_form"]] + th[["lk_ohtam_form"]]) * v,
+    th[["lcl_ndmtam"]] + th[["lk_endox_form_ndmtam"]] * v,
+    th[["lcl_ohtam"]] + th[["lk_endox_form_ohtam"]] * v
+  ),
+  "Observed geometric mean (Chapter VI Table 2)" = c(144, 215, 2.0, 8.3)
+)
+knitr::kable(readings, digits = 2,
+  caption = "Typical steady-state average concentration (ng/mL) at 20 mg/day, CYP2D6 extensive metabolizer for endoxifen.")
+
+# Reading A reproduces the parent and both primary metabolites of the
+# trial; reading B halves tamoxifen and leaves 4OHTam at about a tenth.
+stopifnot(
+  abs(readings[1, "tam"] / 144 - 1) < 0.10,
+  abs(readings[1, "ndmtam"] / 215 - 1) < 0.10,
+  abs(readings[1, "ohtam"] / 2.0 - 1) < 0.10,
+  readings[2, "tam"] / 144 < 0.6,
+  readings[2, "ohtam"] / 2.0 < 0.3
+)
+```
+
+The packaged model uses reading A. (The observed endoxifen mean pools all
+phenotypes and inhibitor use; the EM-only value is compared below.)
+
+# Virtual cohort
+
+Two cohorts reuse one design. The main cohort (200 patients) draws CYP2D6
+phenotype and inhibitor use at the Table 1 frequencies. The phenotype cohort
+holds 100 patients in each CYP2D6 activity-score group (0 to 3), for
+comparison with Chapter VI Table 3. Every patient takes 20 mg once daily for
+60 days (to steady state), then 20 mg twice daily for 120 days.
+
+```{r cohort}
+set.seed(2013)
+rxode2::rxSetSeed(2013)
+
+draw_covariates <- function(n, phenotype = NULL, id_offset = 0L) {
+  if (is.null(phenotype)) {
+    phenotype <- sample(c("PM", "IM", "EM", "UM"), n, replace = TRUE,
+                        prob = c(4, 30, 60, 3) / 97)
+  }
+  inhibitor <- sample(c("strong", "moderate", "none"), n, replace = TRUE,
+                      prob = c(3, 7, 87) / 97)
+  age <- pmin(pmax(rnorm(n, 50, 10), 32), 78)
+  mr <- pmin(pmax(rlnorm(n, log(4.81), 0.6), 0.37), 17)
+  tibble(
+    id = id_offset + seq_len(n),
+    phenotype = phenotype,
+    AGE = age,
+    CYP3A4 = mr,
+    ADHERENCE_LE80 = 0,
+    CYP2D6_PM = as.integer(phenotype == "PM"),
+    CYP2D6_IM = as.integer(phenotype == "IM"),
+    CONMED_CYP2D6_INH_STRONG = as.integer(inhibitor == "strong"),
+    CONMED_CYP2D6_INH_MOD = as.integer(inhibitor == "moderate")
+  )
+}
+
+qd_times <- 24 * (0:59) # 20 mg once daily, days 0-59
+bid_times <- seq(1440, 4296, by = 12) # 20 mg twice daily, days 60-179
+qd_window <- c(1416, 1440) # last once-daily interval
+bid_window <- c(4296, 4308) # last twice-daily interval
+obs_times <- c(seq(qd_window[1], qd_window[2], by = 1),
+               seq(bid_window[1], bid_window[2], by = 1))
+
+make_events <- function(cov) {
+  doses <- tidyr::crossing(id = cov$id, time = c(qd_times, bid_times)) |>
+    mutate(evid = 1L, amt = 20, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::crossing(id = cov$id, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |>
+    left_join(cov, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+cov_main <- draw_covariates(200)
+cov_pheno <- bind_rows(lapply(seq_along(c("PM", "IM", "EM", "UM")), function(i) {
+  draw_covariates(100, phenotype = rep(c("PM", "IM", "EM", "UM")[i], 100),
+                  id_offset = 1000L * i)
+}))
+events_main <- make_events(cov_main)
+events_pheno <- make_events(cov_pheno)
+stopifnot(!anyDuplicated(rbind(cov_main["id"], cov_pheno["id"])))
+```
+
+# Simulation
+
+```{r simulate}
+to_ngml <- function(sim) {
+  as.data.frame(sim) |>
+    transmute(
+      id, time,
+      Tamoxifen = Cc * mw[["tam"]] / 1000,
+      NDTam = Cc_ndmtam * mw[["ndmtam"]] / 1000,
+      `4OHTam` = Cc_ohtam * mw[["ohtam"]] / 1000,
+      Endoxifen = Cc_endox * mw[["endox"]] / 1000
+    ) |>
+    mutate(regimen = ifelse(time <= qd_window[2], "20 mg QD", "20 mg BID"),
+           tad = ifelse(regimen == "20 mg QD", time - qd_window[1], time - bid_window[1]))
+}
+sim_main <- rxode2::rxSolve(mod, events = events_main) |> to_ngml()
+sim_pheno <- rxode2::rxSolve(mod, events = events_pheno) |> to_ngml() |>
+  left_join(cov_pheno |> select(id, phenotype), by = "id")
+stopifnot(nrow(sim_main) == 200 * length(obs_times), !anyNA(sim_main$Endoxifen))
+```
+
+Simulated concentrations are individual predictions; residual error is not
+added.
+
+# Replicate Figure 4
+
+Chapter V Figure 4 shows the steady-state VPC of each analyte against time
+after dose at 20 mg once daily (panels A-D) and twice daily (E-H), with
+endoxifen's 6 ng/mL efficacy threshold.
+
+```{r figure-4, fig.width = 8, fig.height = 8}
+long_main <- sim_main |>
+  pivot_longer(c(Tamoxifen, NDTam, `4OHTam`, Endoxifen),
+               names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(analyte, c("Tamoxifen", "NDTam", "4OHTam", "Endoxifen")),
+         regimen = factor(regimen, c("20 mg QD", "20 mg BID")))
+
+long_main |>
+  group_by(regimen, analyte, tad) |>
+  summarise(p025 = quantile(conc, 0.025), p50 = median(conc),
+            p975 = quantile(conc, 0.975), .groups = "drop") |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), alpha = 0.25) +
+  geom_line() +
+  geom_hline(data = data.frame(analyte = factor("Endoxifen", levels(long_main$analyte)), y = 6),
+             aes(yintercept = y), linetype = "dashed") +
+  facet_grid(analyte ~ regimen, scales = "free") +
+  labs(x = "Time after dose (h)", y = "Concentration (ng/mL)",
+       caption = "Replicates Figure 4 of Dahmane 2013 (Chapter V): median and 95% interval; dashed line 6 ng/mL.")
+```
+
+# PKNCA validation
+
+Steady-state average concentrations over the last dosing interval of each
+regimen, per analyte.
+
+```{r pknca}
+nca_conc <- long_main |>
+  filter(!is.na(conc)) |>
+  select(id, time, conc, regimen, analyte) |>
+  mutate(regimen = as.character(regimen), analyte = as.character(analyte))
+nca_dose <- events_main |>
+  filter(evid == 1, time %in% c(qd_window[1], bid_window[1])) |>
+  mutate(regimen = ifelse(time == qd_window[1], "20 mg QD", "20 mg BID")) |>
+  select(id, time, amt, regimen)
+intervals <- data.frame(
+  regimen = c("20 mg QD", "20 mg BID"),
+  start = c(qd_window[1], bid_window[1]),
+  end = c(qd_window[2], bid_window[2]),
+  cmax = TRUE, cmin = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, conc ~ time | regimen + id / analyte),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | regimen + id),
+  intervals = intervals
+))
+nca_tbl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "cav"))
+stopifnot(nrow(nca_tbl) == 200 * 2 * 4 * 3, !anyNA(nca_tbl$PPORRES))
+```
+
+## Comparison against the trial's observed concentrations
+
+Chapter VI Table 2 gives observed geometric means at baseline (20 mg/day) and
+30 days after the dose increase (40 mg/day); the samples were taken 6-31 h
+after the last dose, so they are compared with the simulated average
+concentration. `ncaComparisonTable()` summarises the simulated cohort by its
+median, which for a log-normal spread estimates the geometric mean.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~regimen,    ~analyte,    ~cav,
+  "20 mg QD",  "Tamoxifen", 144,
+  "20 mg QD",  "NDTam",     215,
+  "20 mg QD",  "4OHTam",    2.0,
+  "20 mg QD",  "Endoxifen", 8.3,
+  "20 mg BID", "Tamoxifen", 269,
+  "20 mg BID", "NDTam",     387,
+  "20 mg BID", "4OHTam",    3.5,
+  "20 mg BID", "Endoxifen", 14.8
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tbl,
+  reference = published,
+  by = c("regimen", "analyte"),
+  params = "cav",
+  units = c(cav = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median Cav vs observed geometric mean (Chapter VI Table 2). * differs by >20%.")
+
+sim_cav <- nca_tbl |>
+  filter(PPTESTCD == "cav") |>
+  group_by(regimen, analyte) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  inner_join(published, by = c("regimen", "analyte"))
+stopifnot(
+  nrow(sim_cav) == 8,
+  # Structural: a mis-transcribed clearance or rate constant moves a centre
+  # by far more than this.
+  all(abs(log(sim_cav$sim / sim_cav$cav)) < log(1.4))
+)
+```
+
+The parent and both primary metabolites at 20 mg/day are reproduced within a
+few percent. At 40 mg/day the model, being linear, predicts exactly twice the
+once-daily level, whereas the trial observed 1.7- to 1.9-fold increases at
+day 30 (Chapter VI Table 2), so the twice-daily rows run 4-11% above the
+observed means.
+
+## Endoxifen by CYP2D6 activity score
+
+```{r endoxifen-phenotype}
+pheno_cav <- sim_pheno |>
+  filter(time >= qd_window[1], time < qd_window[2] | time >= bid_window[1]) |>
+  group_by(id, phenotype, regimen) |>
+  summarise(cav = mean(Endoxifen), .groups = "drop") |>
+  group_by(phenotype, regimen) |>
+  summarise(simulated = exp(mean(log(cav))), .groups = "drop")
+observed_pheno <- tibble::tribble(
+  ~phenotype, ~regimen,    ~observed,
+  "PM",       "20 mg QD",  3.1,
+  "IM",       "20 mg QD",  6.7,
+  "EM",       "20 mg QD",  10.0,
+  "UM",       "20 mg QD",  13.3,
+  "PM",       "20 mg BID", 4.6,
+  "IM",       "20 mg BID", 12.4,
+  "EM",       "20 mg BID", 19.8,
+  "UM",       "20 mg BID", 30.3
+)
+pheno_cmp <- inner_join(pheno_cav, observed_pheno, by = c("phenotype", "regimen")) |>
+  mutate(phenotype = factor(phenotype, c("PM", "IM", "EM", "UM")),
+         `% diff` = 100 * (simulated / observed - 1)) |>
+  arrange(regimen, phenotype)
+pheno_cmp |>
+  rename("CYP2D6 phenotype" = phenotype, "Regimen" = regimen,
+         "Simulated geometric mean (ng/mL)" = simulated,
+         "Observed geometric mean (ng/mL)" = observed) |>
+  knitr::kable(digits = 1, caption = "Endoxifen by CYP2D6 phenotype vs Chapter VI Table 3.")
+
+em_pm <- pheno_cmp |> filter(regimen == "20 mg QD")
+stopifnot(
+  nrow(pheno_cmp) == 8,
+  # The ordering PM < IM < EM is the k35 covariate structure itself.
+  with(em_pm, simulated[phenotype == "PM"] < simulated[phenotype == "IM"]),
+  with(em_pm, simulated[phenotype == "IM"] < simulated[phenotype == "EM"]),
+  abs(log(em_pm$simulated[em_pm$phenotype == "EM"] / 10.0)) < log(1.3)
+)
+```
+
+EM patients are reproduced exactly at 20 mg/day and PM and IM patients
+within about 20%. The observed groups include patients on CYP2D6 inhibitors
+(the paroxetine user was reclassified as PM in Chapter VI), which the
+virtual groups draw at the overall Table 1 frequency. The model puts UM
+patients in the EM reference group (the 35% higher k35 in UM was not
+retained, Section V.4.2.2), so it under-predicts the two UM patients of
+Chapter VI, and it over-predicts the PM group at 40 mg/day, whose observed
+increase was only 1.47-fold against the model's linear 2-fold.
+
+# Assumptions and deviations
+
+- **Clearance reading.** Each analyte's apparent clearance is its total
+  apparent clearance, and the formation rate constants route part of it to
+  the product (reading A above). The text can also be read as the formation
+  rate constants draining the donor on top of its clearance; that reading
+  halves predicted tamoxifen and leaves 4OHTam at about a tenth of the trial's
+  observed levels, so it cannot be what was fitted. Reading A equals an
+  ADVAN5 system with K20 = CL/V - K23 - K24, K30 = CL3/V - K35 and
+  K40 = CL4/V - K45; at the typical values K40 is negative (k45 exceeds
+  CL4OHTam/V), which a linear system tolerates.
+- **Amounts and units.** The source fitted concentrations in nmol/L. The
+  model keeps every state in tamoxifen mass equivalents (mg), converts with
+  the tamoxifen base molar mass (371.52 g/mol, C26H29NO) and reports nmol/L.
+  Doses are mg of tamoxifen base, the labelled strength of the 20 mg
+  tablets. The ng/mL conversions in this article use the average molar
+  masses of C25H27NO (NDTam, 357.50), C26H29NO2 (4OHTam, 387.52) and
+  C25H27NO2 (endoxifen, 373.50).
+- **Residual correlations.** Table 2 reports correlations between the
+  tamoxifen and NDTam residuals (87%) and between the 4OHTam and endoxifen
+  residuals (75%); nlmixr2 residual-error models cannot carry them, so the
+  packaged residuals are independent.
+- **IIV scale.** Table 2 gives IIV as %CV without a definition; the
+  variances are `log(1 + CV^2)`.
+- **Covariate signs.** Table 2 prints the magnitudes of the covariate
+  coefficients; the signs follow the directions in Section V.4.2.2 and the
+  abstract (age lowers, midazolam ratio and low adherence raise tamoxifen
+  CL/F; CYP2D6 PM/IM and inhibitors lower k24 and k35).
+- **Covariate centring.** Age and the midazolam metabolic ratio enter
+  linearly, normalised by the cohort medians of Table 1 (50 years and 4.81),
+  following the covariate form of Section V.3.4.3.
+- **Combining k35 effects.** The CYP2D6 phenotype and the CYP2D6-inhibitor
+  effects on k35 are multiplied. The source does not print the combined
+  equation; an additive combination would make k35 negative for a poor
+  metabolizer on a potent inhibitor.
+- **Adherence.** The compliance effect is a 0/1 indicator for self-reported
+  adherence of 80% or less (Section V.4.2.2). The virtual cohorts use 0 for
+  everyone; in the trial at most 3 patients per visit fell in that group.
+- **Text vs table.** Table 2 is used throughout; the abstract agrees with it.
+  The Results text quotes slightly different covariate effects (k35 in PM
+  98% and IM 55%, potent and moderate inhibitors 87% and 45%, k24 "about
+  25%"), and gives the base-model rate constants in L/h, a typographical
+  slip for 1/h.
+- **Weight on k35.** Section V.4.2.2 reports body weight as significant on
+  k35 in the multivariate analysis, but the final model (same section and
+  Table 2) does not include it; it is not in the packaged model.
+- **Source status.** The model comes from a thesis chapter that had not been
+  published in a journal; Table 1 prints the sex split as "97/1", while
+  Chapter VI of the same trial reports one male patient.
+- **Virtual covariates.** Age is drawn from a normal distribution (mean 50,
+  SD 10) truncated to 32-78 years, and the midazolam ratio from a log-normal
+  with median 4.81 (log-SD 0.6) truncated to 0.37-17; the source gives only
+  medians and ranges. Phenotype and inhibitor frequencies follow Table 1.
