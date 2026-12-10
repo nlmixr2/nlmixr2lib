@@ -43,6 +43,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - `pbpkSubCompartmentRegex = "^(bc|eu|eb|fr|is|int|mrna|luc|bound|memvas|memvasfr1|memvasfr2|memvasns|memint|memintfr1|memintfr2|memintns|endoearly|endoearlyfr1|endoearlyfr2|endosort|endosortfr1|endosortfr2|endorecyc|endorecycfr1|endorecycfr2|fcrnmemvas|fcrnmemint|fcrnendoearly|fcrnendosort|fcrnendorecyc)_(liver|lung|kidney|spleen|heart|muscle|skin|adipose|bone|brain_globus_pallidus|brain_olfactory_bulb|brain_cerebellum|brain|pituitary|small_intestine|large_intestine|pancreas|thymus|portal|remainder|other|hepatic|fat|rapidly_perfused|slowly_perfused|venous|arterial|urine|gut|tumor|stomach)$` -- membrane-limited PBPK sub-compartments: vascular blood cells (`bc_`), endosomal unbound (`eu_`), endosomal FcRn-bound (`eb_`), endosomal free FcRn (`fr_`), interstitial space (`is_`), intracellular (`int_`), mRNA pool (`mrna_`), luciferase reporter (`luc_`), saturable bound / protein-complexed pool (`bound_`). See the "Saturable bound tissue pools" section below for `bound_`, and the Jones 2019 pH-resolved endothelial-transcytosis family (`memvas_`, `memint_`, `endoearly_`, `endosort_`, `endorecyc_`, their `fr1` / `fr2` FcRn-complex and `ns` non-specifically bound variants, and the `fcrn<location>_` free-FcRn pools). See the "pH-resolved endothelial transcytosis sub-compartments" section below for that family. Longer organ alternatives are listed before the prefixes they extend so the anchored alternation matches `brain_globus_pallidus` rather than stopping at `brain`.
 - `rbcCompartmentRegex = "^rbc_[a-z0-9]+$"` -- intracellular drug / active-metabolite pools inside red blood cells, carried as ODE states in concentration units (`rbc_mtx`, `rbc_tgn`). Deliberately kept out of `registeredMetabolites` because the analyte is frequently the *parent* drug (methotrexate), and recording a parent drug in the metabolite register would mislead later readers of that list. See the "Intracellular red-cell analyte pools" section below for the naming rule and the per-analyte entries.
 - `slabCompartmentRegex = "^[a-z][a-z_]*_slab[0-9]+$"` -- method-of-lines spatial discretisation slabs of a single tissue (`buccal_slab1`... `buccal_slab20`). The `<tissue>_slab<n>` stem states explicitly that the numbering indexes numerical discretisation elements of one tissue, not distinct anatomical structures. See the "Method-of-lines spatial discretisation slabs" section below.
+- `vascularGenerationRegex = "^[a-z][a-z_]*_(vas|ec)_gen[0-9]+$"` -- vessel-branching generations of an organ's vasculature (`lung_vas_gen1`... `lung_vas_gen32`, `lung_ec_gen1`...). Each generation of a bifurcating vascular tree carries a vascular pool (`vas` suffix) and an endothelial-cell bound pool (`ec` suffix); `gen` states that the index is a branching generation, not a compartment ordinal. See the "Vessel-branching generations" section below.
 - `compartmentRegex` and the four extension patterns above are extended only when a new paper introduces a structurally new shape. Adding a new spelled-out organ to the `pbpkSubCompartmentRegex` is a routine extension; introducing a new chain prefix is a naming-audit decision.
 
 
@@ -1988,6 +1989,20 @@ Rules for using the family:
   - `Ctiss(x)` -- Salehi 2025 Equation 1 (the continuous field these slabs discretise).
 - **Example models:** `Salehi_2025_nicotine_pbpk.R` (founding example; `buccal_slab1`.. `buccal_slab20`, 20 slabs across a 1.75 mm effective buccal epithelium with `D = 1.2e-5 cm^2/s`, perfect sink at the far face feeding `a_buccal`); `Boger_2018_inhaled_pbpk.R` (six parallel chains -- `elf_tb_slab<n>`, `epithelium_tb_slab<n>`, `subepithelium_tb_slab<n>` and the `_alv_` counterparts -- indexing lung *depth* rather than tissue thickness, plus the paired particle-phase chains `particles_<region>_<class>_slab<n>` / `pmass_<region>_<class>_slab<n>`); `Khera_2024_dyp688_mouse_krogh_qsp.R` (Krogh cylinder tumour model: 15 co-located species chains such as `adc_free_twoactive_slab<n>`, `target_free_slab<n>`, `payload_ext_slab<n>` and `gq_free_slab<n>` on 10 equal-width annular shells from the capillary wall (slab 1, Robin boundary condition) to the Krogh radius (zero-flux), so the slab index runs along the radial coordinate of a cylinder and fluxes are weighted by the face radius); `Guo_2025_mucus_spatial_pk.R` and `Guo_2025_imipenem_mucus.R` (airway mucus on the authors' 25 um grid of 21 nodes: node 1 is a Dirichlet boundary whose free concentration is an algebraic output equal to the (penetration-scaled) plasma concentration, so the free chain runs `mucus_free_slab2`..`mucus_free_slab20` while the co-located immobile chains `mucus_bound_slab<n>`, `bact_susceptible_slab<n>` and `bact_resistant_slab<n>` start at slab 1; slab index = grid node, node 21 copies node 20 as a reflective face; no paired perfused compartment because the paper treats plasma as an infinite, non-depleting source).
 - **Notes:** Validated by `slabCompartmentRegex` rather than by an enumerated list, since the slab count varies per model. Do not use this family for physiologically distinct serial compartments -- those get role-based names. The spatial coordinate need not be a thickness: in Boger 2018 the slab index runs along cumulative airway depth `x`, and several co-located tissue layers each carry their own chain on the same grid, so `elf_tb_slab7`, `epithelium_tb_slab7` and `subepithelium_tb_slab7` are three layers of the *same* slice. When a second, non-spatial coordinate is also discretised (there, particle size), put it in the stem as a letter-coded class (`particles_tb_c_slab7`) and keep `_slab<n>` for the spatial index, so the slab numbering means the same thing across every chain in the model.
+
+---
+
+## Vessel-branching generations
+
+A PBPK model can resolve each organ's vasculature into the generations of a bifurcating vessel tree instead of one well-mixed vascular pool. Each generation then carries its own vascular pool and its own endothelial-cell bound pool, while the organ keeps one tissue pool fed from every generation.
+
+### `<organ>_vas_gen<n>`, `<organ>_ec_gen<n>` (**canonical vessel-branching generation pools**)
+- **Type:** compartment
+- **Role:** Vascular pool (`_vas_gen<n>`) and endothelial-cell bound pool (`_ec_gen<n>`) of generation `n` of an organ's vascular tree. Generation 1 receives the organ's inflow, each generation flows into the next, and the last generation drains to the organ's outflow; the bound pool of each generation exchanges only with the vascular pool of the same generation and with the organ tissue pool (`<organ>`).
+- **Source aliases:**
+  - `C_bl,n`, `C_EC,n` -- Glass 2022 Equations 22-33 (n = 1..32: 16 bifurcations from a 600 um artery down to a 15 um capillary, then 16 back out).
+- **Example models:** `Glass_2022_icam1Nanoparticle_branched_mouse.R` (founding example; 32 generations x 7 organs).
+- **Notes:** Validated by `vascularGenerationRegex` rather than by an enumerated list, since the tree depth is a per-model choice. Number generations from the organ's inflow. Use this family only when the index is a branching generation; serial compartments with distinct anatomical roles get role-based names, and a method-of-lines discretisation of one tissue uses `<tissue>_slab<n>`.
 
 ---
 
@@ -9804,8 +9819,17 @@ PBPK organ sub-compartment suffixes used by Ayyar 2024 givosiran whole-organ ext
 ### vas (**canonical vascular-pool suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Vascular pool inside the named organ, alongside the existing `vp_<organ>` membrane-limited form.
-- **Source aliases:** none.
-- **Example models:** `Ayyar_2024_givosiran.R`.
+- **Source aliases:**
+  - `Cbl_i` / `V_i_BL` -- Glass 2022 Equations 5 and 10-13 (NP in the vascular compartment of organ i).
+- **Example models:** `Ayyar_2024_givosiran.R`, `Glass_2022_icam1Nanoparticle_modelA_mouse.R`, `Glass_2022_icam1Nanoparticle_modelB_mouse.R`.
+
+### ec (**canonical endothelial-cell-layer bound-pool suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Amount bound to receptors on the luminal endothelial-cell surface of the named organ (`lung_ec`, `liver_ec`): the pool a targeted carrier enters from the organ's vascular pool (`<organ>_vas`) by binding and leaves by unbinding back to the vascular pool, by transcytosis into the tissue (`<organ>`), or by degradation.
+- **Source aliases:**
+  - `C_EC,i` / `V_EC,i` ('endothelial cell compartment') -- Glass 2022 Equation 6 (ICAM-1-targeted nanoparticles).
+- **Example models:** `Glass_2022_icam1Nanoparticle_modelA_mouse.R`, `Glass_2022_icam1Nanoparticle_modelB_mouse.R`, `Glass_2022_icam1Nanoparticle_branched_mouse.R` (per generation, as `<organ>_ec_gen<n>`).
+- **Notes:** The binding is linear (first-order on and off rates, no capacity term), which is what separates it from `bound_<organ>`: that family requires the shared free-capacity term `bmax_<organ> - bound_<organ>`. It is also not the Jones 2019 `memvas_<organ>` pool, which is FcRn-mediated transcytosis of an antibody across the vascular-side membrane. `endo` is taken by the endosomal pool, so the spelled-out alternative to `ec` would be `endothelium`.
 
 ---
 

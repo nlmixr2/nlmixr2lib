@@ -4164,6 +4164,38 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:** none.
 - **Example models:** turnover PD models; `Tien_2024_meropenem.R` (in-container degradation of meropenem, linear-additive temperature and solution-strength effects plus an additive random slope, as fitted by `lmer`).
 
+### lkdeg_<organ>, kdeg_<organ>, lkdeg_blood, kdeg_blood (**canonical per-organ and blood degradation rate constants of a carrier**)
+- **Type:** paper-named-param
+- **Role:** Organ-resolved members of `kdeg`: first-order degradation rate constant (1 / time) of a carrier (nanoparticle) in every pool of the named organ (vascular `<organ>_vas`, endothelial-bound `<organ>_ec`, tissue `<organ>`); `kdeg_blood` applies to the venous and arterial blood (`venous`, `arterial`). The `<organ>` token is a canonical bare organ compartment name.
+- **Source aliases:**
+  - `Kdeg_i`, `K_i_deg` -- Glass 2022 Equations 5-7 and Supplementary Table S4.
+  - `Kdeg_vein`, `Kdeg_art`, `K_deg_vein` -- Glass 2022 Equations 3, 4, 8 and 9.
+- **Example models:** `Glass_2022_icam1Nanoparticle_modelA_mouse.R`, `Glass_2022_icam1Nanoparticle_modelB_mouse.R`, `Glass_2022_icam1Nanoparticle_branched_mouse.R`.
+- **Notes:** Use bare `kdeg` when a model has one degradation rate.
+
+### lkup_<organ>, kup_<organ> (**canonical receptor-mediated endothelial-to-tissue uptake rate constants**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) at which carrier bound to the endothelial-cell surface of the named organ (`<organ>_ec`) is taken into the organ tissue (`<organ>`) by receptor-mediated endocytosis / transcytosis.
+- **Source aliases:**
+  - `Kup_i`, `K_i_up` -- Glass 2022 Equations 6, 7 and 32-33 and Supplementary Table S4.
+- **Example models:** `Glass_2022_icam1Nanoparticle_modelA_mouse.R`, `Glass_2022_icam1Nanoparticle_modelB_mouse.R`, `Glass_2022_icam1Nanoparticle_branched_mouse.R`.
+- **Notes:** Distinct from `kint`, which internalises a drug-target complex and removes it, and from `kphag`, phagocytic uptake by host cells. `kup` moves an endothelium-bound carrier into the tissue of the same organ.
+
+### lkupns_<organ>, kupns_<organ> (**canonical non-specific vascular-to-tissue uptake rate constants**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) at which carrier in the vascular pool of the named organ (`<organ>_vas`) enters the organ tissue (`<organ>`) without receptor binding (passive transport through the endothelial intercellular cleft).
+- **Source aliases:**
+  - `KNS_i`, `K_NS` -- Glass 2022 Equations 5, 7 and 33 and Supplementary Table S4.
+- **Example models:** `Glass_2022_icam1Nanoparticle_modelA_mouse.R`, `Glass_2022_icam1Nanoparticle_modelB_mouse.R`, `Glass_2022_icam1Nanoparticle_branched_mouse.R`.
+- **Notes:** Not `kns`: that name is the linear non-saturable protein-binding constant. The `ns` qualifier on `kup` keeps the non-specific route beside the receptor-mediated `kup_<organ>`.
+
+### np_diam (**canonical nanoparticle diameter**)
+- **Type:** paper-named-param
+- **Role:** Diameter (nm) of the nanoparticle, a fixed property of the formulation that sets size-dependent rate constants inside `model()` (in Glass 2022, the Stokes-Einstein binding on-rate and the size-dependent endothelial association constant that sets the off-rate). Carried as a fixed `ini()` value, not a covariate column, because it is a property of the dosed product; override it with `params` to simulate another size.
+- **Source aliases:**
+  - `a` -- Glass 2022 Section 2.5.2 and Supplementary Tables S1-S3 (4, 15, 50, 79 and 100 nm).
+- **Example models:** `Glass_2022_icam1Nanoparticle_modelA_mouse.R`, `Glass_2022_icam1Nanoparticle_modelB_mouse.R`, `Glass_2022_icam1Nanoparticle_branched_mouse.R`.
+
 ### infusion_log_intercept (**canonical log-scale intercept of an in-container stability model**)
 - **Type:** paper-named-param
 - **Role:** Intercept of a first-order in-vitro stability model `log(C / C0) = infusion_log_intercept - kdeg * t`, i.e. the modelled log fraction of the initial concentration remaining at preparation (ideally 0). Enters the observable `infusion_fraction_remaining`; it does not scale the delivered dose.

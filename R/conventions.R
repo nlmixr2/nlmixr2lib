@@ -289,6 +289,18 @@
   # 1.75 mm effective buccal epithelium). Documented in
   # inst/references/compartment-names.md.
   slabCompartmentRegex = "^[a-z][a-z_]*_slab[0-9]+$",
+  # Vessel-branching generations of an organ's vasculature. A PBPK model
+  # that resolves each organ's vascular tree into the N generations of a
+  # bifurcating network (main artery -> capillary -> main vein) carries one
+  # vascular pool and one endothelial-cell bound pool per generation:
+  # `<organ>_vas_gen<n>` and `<organ>_ec_gen<n>`, using the registered
+  # `vas` / `ec` organ sub-pool suffixes. `gen` states that the index is a
+  # vessel-branching generation rather than a compartment ordinal. Validated
+  # by regex because the generation count is a per-model choice of tree
+  # depth. Founding example: Glass_2022_icam1Nanoparticle_branched_mouse
+  # (32 generations x 7 organs). Documented in
+  # inst/references/compartment-names.md.
+  vascularGenerationRegex = "^[a-z][a-z_]*_(vas|ec)_gen[0-9]+$",
   observationVar = "Cc",
   # Canonical PD-output form for a landmark exposure-response model whose
   # dependent variable is an event PROBABILITY in [0, 1] rather than a
@@ -1695,6 +1707,7 @@
 #   - target species in physiologic compartments via conv$targetLocationRegex
 #   - intracellular red-cell analyte pools via conv$rbcCompartmentRegex
 #   - method-of-lines diffusion slabs via conv$slabCompartmentRegex
+#   - vessel-branching generations via conv$vascularGenerationRegex
 #   - metabolite-suffixed compartments: <canonical>_<metab>
 .matchesCompartment <- function(name, conv) {
   if (name %in% conv$compartments) {
@@ -1730,6 +1743,12 @@
   if (
     !is.null(conv$slabCompartmentRegex) &&
       grepl(conv$slabCompartmentRegex, name)
+  ) {
+    return(TRUE)
+  }
+  if (
+    !is.null(conv$vascularGenerationRegex) &&
+      grepl(conv$vascularGenerationRegex, name)
   ) {
     return(TRUE)
   }
