@@ -3983,3 +3983,13 @@ test_that("covariateData entries hold only known fields and no stored continuous
   notTitre <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(negative_value = 0))))
   expect_match(notTitre$message, "is not a titre covariate")
 })
+
+test_that("a covariate that is neither canonical nor an alias does not break the reference check", {
+  f <- .crEntryModel(
+    quote(cl <- exp(lcl + etalcl) * (ZZ_NOT_REGISTERED / 70)^e_cov),
+    "ZZ_NOT_REGISTERED",
+    list(description = "Unregistered", units = "kg", type = "continuous")
+  )
+  expect_no_error(res <- .crRefIssues(f))
+  expect_equal(nrow(res), 0L)
+})

@@ -60,8 +60,7 @@ Lau_2026_paracetamol <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Two roles. (1) Power-law scaling on the glucuronide volume of distribution with reference TBW = 130.9 kg (the pooled median inherited from van Rongen 2016). (2) Drives cardiac output through the Young 2009 polynomial CO = (9119 - exp(9.164 - 0.0291*WT + 0.000391*WT^2 - 0.00000191*WT^3))/1000 L/min (Table S1), from which hepatic, portal, intestinal, mucosal and villous blood flows are derived; every extraction ratio in the model therefore responds to total body weight. Time-fixed at baseline. Source column 'TBW' / 'WT' renamed to canonical 'WT' on input.",
-      source_name = "WT",
-      no_reference = "Also enters the cubic weight polynomial for cardiac output, which has no reference value; the power-law effect is centred on 130.9 kg."
+      source_name = "WT"
     ),
     LBM = list(
       description = "Lean body mass at baseline (Janmahasatian et al. 2005 formula).",

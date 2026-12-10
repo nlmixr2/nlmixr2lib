@@ -3707,7 +3707,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       )
     }
     if (!is.null(entry$negative_value)) {
-      canon <- if (nm %in% names(conv$canonicalCovariates)) nm else alias_map[[nm]] %||% NA_character_
+      canon <- if (nm %in% names(conv$canonicalCovariates)) nm else if (nm %in% names(alias_map)) alias_map[[nm]] else NA_character_
       if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
         issues <- rbind(
           issues,
@@ -3775,7 +3775,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   }
   alias_map <- .nlmixr2libCovariateAliasMap()
   for (nm in covs) {
-    canon <- if (nm %in% names(conv$canonicalCovariates)) nm else alias_map[[nm]] %||% NA_character_
+    canon <- if (nm %in% names(conv$canonicalCovariates)) nm else if (nm %in% names(alias_map)) alias_map[[nm]] else NA_character_
     if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
       next
     }

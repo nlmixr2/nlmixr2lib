@@ -252,8 +252,7 @@ Shah_2026_rrmm_orr_mbma <- function() {
       description = "Percentage (0-100) of the arm's patients who had received exactly one prior line of therapy, i.e. who were treated in the second line.",
       units = "%",
       type = "continuous",
-      reference_category = "0 (no patient in the second line; all had two or more prior lines)",
-      notes = "MBMA study-arm-level covariate. Enters as Emax_PT * LINE_2L_PCT / (EC50_PT + LINE_2L_PCT) on the logit of the arm ORR (Monolix code). Supplied in PERCENT, not as a fraction: EC50_PT = 40.54 is on the 0-100 scale. Table S6 'Prior.therapy.1': 167 arms, mean 29.17%, median 12%, range 0-100; missing values were median-imputed (Methods). The Figure 4 simulations hold it at 12% (the median) unless varied, and Figure 4B contrasts 0% ('>= 2 prior lines') with 100% ('1 prior line'); both readings reproduce the digitised Figure 4B medians.",
+      notes = "MBMA study-arm-level covariate. Enters as Emax_PT * LINE_2L_PCT / (EC50_PT + LINE_2L_PCT) on the logit of the arm ORR (Monolix code). Supplied in PERCENT, not as a fraction: EC50_PT = 40.54 is on the 0-100 scale. Table S6 'Prior.therapy.1': 167 arms, mean 29.17%, median 12%, range 0-100; missing values were median-imputed (Methods). The Figure 4 simulations hold it at 12% (the median) unless varied, and Figure 4B contrasts 0% ('>= 2 prior lines') with 100% ('1 prior line'); both readings reproduce the digitised Figure 4B medians. Reference: 0 (no patient in the second line; all had two or more prior lines).",
       source_name = "ptherapy1 (Monolix regressor); Table S6 'Prior.therapy.1'; 'Ptherapy1%' in the Figure 4 caption"
     ),
     N_ARM = list(
