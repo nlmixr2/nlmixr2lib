@@ -1,0 +1,510 @@
+---
+title: "Superparamagnetic iron oxide nanoparticles, mouse (Klapproth 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Superparamagnetic iron oxide nanoparticles, mouse (Klapproth 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+- Citation: Klapproth AP, Shevtsov M, Stangl S, Li WB, Multhoff G. A new
+  pharmacokinetic model describing the biodistribution of intravenously and
+  intratumorally administered superparamagnetic iron oxide nanoparticles
+  (SPIONs) in a GL261 xenograft glioblastoma model. *Int J Nanomedicine*
+  2020;15:4677-4689.
+- Article: <https://doi.org/10.2147/IJN.S254745> (open access, PMC7335747)
+- Supplement (Figures S1-S2, Tables S1-S2):
+  <https://www.dovepress.com/get_supplementary_file.php?f=254745.pdf>
+- Corrigendum: *Int J Nanomedicine* 2020;15:6067,
+  <https://doi.org/10.2147/IJN.S274126> (PMC7441734). It corrects the author
+  list (adding Carter TJ and Chester K) and states that the two intravenous
+  datasets were previously published supplementary datasets. No equation or
+  parameter value changes.
+
+Klapproth et al. describe the biodistribution of dextran-coated iron oxide
+nanoparticles in mice with a linear compartmental model: blood exchanges
+nanoparticles first order with each body part (uptake `k1,X` from blood into
+body part X, emission `kX,1` back), and an alimentary-tract chain moves
+particles from liver and stomach into the small-intestine contents, on to the
+colon and out as faeces (`kExc`). Urinary excretion is not modelled, because
+the iron is taken into normal iron metabolism. The paper fits the structure to
+three datasets, each with its own rate constants, and the package carries
+them as three models that share this article:
+
+| Model | Particle | Route, mice | Rate constants |
+|---|---|---|---|
+| `Klapproth_2020_perimag_it_mouse` | 89Zr-Perimag-COOH, 130 nm | intratumoral, GL261 tumor-bearing | Table 1 |
+| `Klapproth_2020_ferucarbotran_mouse` | 99mTc-ferucarbotran, about 60 nm | intravenous, GL261 tumor-bearing | Supplementary Table S1 (skin from Table 1) |
+| `Klapproth_2020_perimag_iv_mouse` | 89Zr-Perimag-COOH, 130 nm | intravenous, tumor-free | Supplementary Table S2 (heart and skin from Table 1) |
+
+The intravenous ferucarbotran dataset also measured the tail (the injection
+site), so that model has a fifteenth compartment, `tail`. The tumor-free
+Perimag model has no tumor compartment.
+
+```{r models}
+mod_it <- readModelDb("Klapproth_2020_perimag_it_mouse")
+mod_feru <- readModelDb("Klapproth_2020_ferucarbotran_mouse")
+mod_iv <- readModelDb("Klapproth_2020_perimag_iv_mouse")
+mod_it
+```
+
+# Population
+
+Female C57Bl/6 mice, 8-10 weeks old, carried GL261 glioblastoma cells
+(5 x 10^6) implanted subcutaneously in the right flank and were treated when
+the tumor reached about 50 mm3 (Methods, "Animals" and "Glioblastoma Mouse
+Model"). 89Zr-Perimag-COOH (20 mg Fe/mL) was injected into the tumor at
+0.34 uL per mm3 of tumor. Tissues of perfused animals were counted ex vivo at
+24, 48 and 72 h, n = 3 mice per time point (Results, "In vivo Analysis").
+The two intravenous datasets are earlier supplementary data (reference 39 of
+the paper): 99mTc-ferucarbotran in GL261 tumor-bearing C57BL/6 mice counted at
+24 h, and 89Zr-Perimag-COOH in tumor-free C57BL/6 mice counted at 80 min and
+24 h. Their animal numbers and doses are not reported. Each model's
+`population` metadata records the same facts.
+
+The measurements were %ID/g, multiplied by mean organ weights from the
+literature to give amounts before fitting (Methods, "Parameter Estimation");
+the weights are not printed. Fitting was by weighted least squares in MATLAB
+with a 1000-start multistart, against group means, so there is no
+between-animal or residual variability to carry: the models are deterministic.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its table row. The table
+below collects the equations and the parameter sources.
+
+| Equation / parameter | Source location |
+|---|---|
+| `d/dt(central)` (blood) | Equation 1, page 4680 |
+| `d/dt(tumor)` | Equation 2 |
+| `d/dt(liver)`, with `kbile * liver` to the small intestine | Equation 3 |
+| `d/dt(spleen)`, `d/dt(kidney)`, `d/dt(heart)`, `d/dt(lung)` | Equations 4-7 |
+| `d/dt(intestine)` (small-intestine contents) | Equation 8 |
+| `d/dt(colon)`, with `kfec * colon` to faeces | Equation 9 |
+| `d/dt(stomach)`, with `kst * stomach` to the small intestine | Equation 10 |
+| `d/dt(brain)`, `d/dt(muscle)`, `d/dt(bone)`, `d/dt(skin)` | Equations 11-14 |
+| `d/dt(tail)` (ferucarbotran model only) | Not printed; the blood <-> body-part exchange of Figure 1B with the tail row of Table S1 |
+| `d/dt(a_feces)` | Bookkeeping sink of the `kExc` flux, added by the maintainers for the mass balance |
+| Intratumoral: `lk_central_<X>`, `lk_<X>_central`, `lkbile`, `lkst`, `lk_intestine_colon`, `lkfec` | Table 1, page 4682 |
+| Intravenous ferucarbotran: same names plus `lk_central_tail`, `lk_tail_central` | Supplementary Table S1; skin from Table 1 (Results, "Intravenously Injected SPIONs") |
+| Intravenous Perimag: same names, no tumor | Supplementary Table S2; heart and skin from Table 1 (same section) |
+| Dose = 100 %ID into `tumor` (intratumoral) or `central` (intravenous) | Methods, "Model Structure": all other initial values 0 |
+
+The paper's index notation maps onto the package names as follows: compartment
+1 = blood (`central`), 2 = tumor, 3 = liver, 4 = spleen, 5 = kidney, 6 =
+heart, 7 = lung, 8 = small-intestine contents (`intestine`), 9 = colon, 10 =
+stomach, 11 = brain, 12 = muscle, 13 = bone, 14 = skin. `k1,X` is
+`k_central_<X>`, `kX,1` is `k_<X>_central`, `k3,8` is `kbile`, `k10,8` is
+`kst`, `k8,9` is `k_intestine_colon` and `kExc` is `kfec`.
+
+```{r helpers}
+organs_it <- c(
+  "central", "tumor", "liver", "spleen", "kidney", "heart", "lung",
+  "intestine", "colon", "stomach", "brain", "muscle", "bone", "skin"
+)
+
+# One animal, one 100 %ID bolus, dense early grid to catch the
+# sub-hour redistribution.
+simulate_route <- function(mod, cmt, t_end) {
+  times <- sort(unique(c(0, seq(0.005, 1, by = 0.005), seq(1, t_end, by = 0.25))))
+  ev <- rxode2::et(amt = 100, cmt = cmt) |> rxode2::et(times)
+  as.data.frame(rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12))
+}
+
+to_long <- function(sim, states) {
+  sim |>
+    dplyr::select(time, dplyr::all_of(states)) |>
+    tidyr::pivot_longer(-time, names_to = "compartment", values_to = "amount")
+}
+
+at_time <- function(sim, t) {
+  sim[which.min(abs(sim$time - t)), , drop = FALSE]
+}
+```
+
+# Simulations
+
+```{r simulate}
+sim_it <- simulate_route(mod_it, "tumor", 100)
+sim_feru <- simulate_route(mod_feru, "central", 30)
+sim_iv <- simulate_route(mod_iv, "central", 30)
+```
+
+## Mass balance
+
+Every flux in Equations 1-14 leaves one compartment and enters another, except
+`kExc`, which the `a_feces` sink collects. The states therefore sum to the
+dose at all times, which checks that each equation was transcribed with
+matching signs.
+
+```{r mass-balance}
+mass_error <- function(sim, states) {
+  total <- rowSums(sim[, c(states, "a_feces")])
+  max(abs(total - 100))
+}
+mb <- c(
+  intratumoral = mass_error(sim_it, organs_it),
+  ferucarbotran_iv = mass_error(sim_feru, c(organs_it, "tail")),
+  perimag_iv = mass_error(sim_iv, setdiff(organs_it, "tumor"))
+)
+mb
+# Both sides use the same solve; the residual is integration error only.
+stopifnot(all(mb < 1e-4))
+```
+
+# Replicating Figure 2 (intratumoral 89Zr-Perimag-COOH)
+
+The tumor starts with the whole dose. Table 1 releases about half of it
+within the first half hour, after which the tumor amount declines slowly,
+while the liver and spleen take up particles steadily over 100 h.
+
+```{r fig2-amounts, fig.width = 8, fig.height = 6}
+to_long(sim_it, organs_it) |>
+  ggplot(aes(time, amount)) +
+  geom_line(colour = "darkgreen") +
+  facet_wrap(~compartment, scales = "free_y", ncol = 4) +
+  labs(
+    x = "Time after intratumoral injection (h)", y = "Amount (% of injected dose)",
+    title = "Intratumoral 89Zr-Perimag-COOH, Table 1 rate constants"
+  ) +
+  theme_bw()
+```
+
+The y axis of Figure 2 is a per-gram scale: following the paper's
+normalisation (tumor initial value = tumor weight x 100 %/g), each panel shows
+`S_X / w_X`, the model amount divided by the organ weight, in units where the
+tumor starts at 100. That is the model amount in %ID times the ratio
+`w_tumor / w_X`. The organ weights are not printed, so the other panels cannot
+be redrawn exactly, but the tumor panel needs no weight, and for every other
+organ the ratio of Figure 2 to the simulated amount must be the same at every
+time. The values below were digitised by the maintainers from Figure 2 at 1 h
+(just after the initial drop) and at 100 h; the liver and spleen rise from
+zero, so 50 h is used as their early point.
+
+```{r fig2-check}
+fig2 <- tibble::tribble(
+  ~compartment, ~t_early, ~fig_early, ~fig_100h,
+  "tumor",      1,        52,         26,
+  "central",    1,        0.39,       0.19,
+  "liver",      50,       3.05,       4.8,
+  "spleen",     50,       0.25,       0.41,
+  "kidney",     1,        0.47,       0.236,
+  "lung",       1,        0.0436,     0.0218,
+  "intestine",  1,        0.38,       0.187,
+  "muscle",     1,        0.227,      0.11,
+  "bone",       1,        0.413,      0.206,
+  "skin",       1,        0.0686,     0.035
+)
+fig2_cmp <- fig2 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    sim_early = at_time(sim_it, t_early)[[compartment]],
+    sim_100h = at_time(sim_it, 100)[[compartment]],
+    ratio_early = fig_early / sim_early,
+    ratio_100h = fig_100h / sim_100h,
+    ratio_change_pct = 100 * (ratio_100h / ratio_early - 1)
+  ) |>
+  dplyr::ungroup()
+fig2_cmp |>
+  dplyr::transmute(
+    Compartment = compartment,
+    `Early time (h)` = t_early,
+    `Simulated early (%ID)` = signif(sim_early, 3),
+    `Simulated 100 h (%ID)` = signif(sim_100h, 3),
+    `Figure 2 / simulated, early` = signif(ratio_early, 3),
+    `Figure 2 / simulated, 100 h` = signif(ratio_100h, 3),
+    `Change (%)` = round(ratio_change_pct, 1)
+  ) |>
+  knitr::kable()
+```
+
+For the tumor the ratio is 1, so the simulated tumor amount reproduces the
+Figure 2 tumor curve directly (52 % just after injection, 26 % at 100 h). For
+every other organ the ratio stays within the digitising error between the two
+times, so Table 1 reproduces the shape of every Figure 2 curve.
+
+```{r fig2-assert}
+stopifnot(
+  # Tumor needs no weight: the amount is the Figure 2 value.
+  abs(fig2_cmp$ratio_early[fig2_cmp$compartment == "tumor"] - 1) < 0.05,
+  abs(fig2_cmp$ratio_100h[fig2_cmp$compartment == "tumor"] - 1) < 0.05,
+  # Every other organ: a constant ratio over 1 (or 50) to 100 h.
+  all(abs(fig2_cmp$ratio_change_pct) < 10)
+)
+```
+
+The ratios are `w_tumor / w_X`. Taking the liver of a 25 g mouse as about
+1.2 g, the implied tumor weight is about 0.11 g, and the implied weights of
+the other organs are those of a normal mouse (blood about 2 g, kidneys about
+0.4 g, muscle about 10 g, skin about 3.6 g, spleen about 0.12 g), which is
+consistent with the literature weights the authors say they used.
+
+```{r fig2-weights}
+w_liver_assumed <- 1.2
+w_tumor_implied <- w_liver_assumed * fig2_cmp$ratio_100h[fig2_cmp$compartment == "liver"]
+fig2_cmp |>
+  dplyr::transmute(
+    Compartment = compartment,
+    `Implied weight (g)` = signif(w_tumor_implied / ratio_100h, 2)
+  ) |>
+  knitr::kable()
+```
+
+The text states that "around 80% of the initial dose stays inside the tumor
+for more than two days" (Discussion). The Table 1 model and Figure 2 both
+put the tumor at about 37 % at 48 h, and the measured retention at 72 h was
+46 % (Results); the 80 % statement is not a model output.
+
+```{r it-tumor-48h}
+signif(at_time(sim_it, 48)$tumor, 3)
+```
+
+# Replicating Figure 3 (intravenous 99mTc-ferucarbotran)
+
+```{r fig3, fig.width = 8, fig.height = 7}
+organs_feru <- c(organs_it, "tail")
+to_long(sim_feru, organs_feru) |>
+  ggplot(aes(time, amount)) +
+  geom_line(colour = "darkgreen") +
+  facet_wrap(~compartment, scales = "free_y", ncol = 4) +
+  labs(
+    x = "Time after intravenous injection (h)", y = "Amount (% of injected dose)",
+    title = "Intravenous 99mTc-ferucarbotran, Supplementary Table S1 rate constants"
+  ) +
+  theme_bw()
+```
+
+Figures 3 and 4 plot amounts in % of the injected dose (blood starts at 100
+and the organ amounts add up to about the dose). The simulated curves at
+24 h, compared with the Figure 3 curves digitised by the maintainers:
+
+```{r fig3-check}
+fig3 <- tibble::tribble(
+  ~compartment, ~fig_24h,
+  "tumor",      0.0125,
+  "liver",      63,
+  "spleen",     6.1,
+  "kidney",     0.105,
+  "colon",      0.024,
+  "stomach",    0.0083,
+  "lung",       0.53,
+  "intestine",  0.10,
+  "muscle",     0.45,
+  "bone",       3.6,
+  "skin",       0.095,
+  "brain",      0.09,
+  "heart",      0.026,
+  "tail",       0.30
+)
+fig3_cmp <- fig3 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim_24h = at_time(sim_feru, 24)[[compartment]]) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(ratio = sim_24h / fig_24h)
+fig3_cmp |>
+  dplyr::transmute(
+    Compartment = compartment,
+    `Figure 3 at 24 h (%ID)` = fig_24h,
+    `Simulated at 24 h (%ID)` = signif(sim_24h, 3),
+    `Simulated / Figure 3` = round(ratio, 2)
+  ) |>
+  knitr::kable()
+```
+
+The liver, spleen, bone, muscle, skin, tumor, tail and gastrointestinal
+amounts agree within about 30 %, and the shapes (the liver jump to about 94 %,
+the slow spleen rise and the bone hump peaking near 8 h) are reproduced. Four
+organs do not: the simulated kidney is about one fifth of the Figure 3 curve, lung is
+about 1.7-fold higher and brain and heart are about 0.6-fold. Each of these
+is a blood-exchanging body part whose equilibrium amount is set by
+`k1,X / kX,1` times the blood amount, and the printed Table S1 ratios do not
+give the Figure 3 levels. The printed Table S1 values are kept; see
+"Assumptions and deviations".
+
+```{r fig3-assert}
+fig3_ok <- fig3_cmp |>
+  dplyr::filter(!compartment %in% c("kidney", "lung", "brain", "heart"))
+stopifnot(
+  abs(median(log(fig3_ok$ratio))) < log(1.15),
+  all(abs(log(fig3_ok$ratio)) < log(1.35))
+)
+```
+
+The Discussion states that after intravenous injection the tumor amount peaks
+at about 0.07 % of the injected dose. Table S1 puts the peak at about 0.09 %
+about one minute after the bolus, and the tumor spike in Figure 3 also runs
+past the top of its 0.08 % axis, so the printed 0.07 % is a rounded reading
+of a peak a little above it.
+
+```{r fig3-tumor-peak}
+tumor_peak <- max(sim_feru$tumor)
+c(
+  peak_pct_dose = signif(tumor_peak, 3),
+  time_of_peak_min = signif(60 * sim_feru$time[which.max(sim_feru$tumor)], 2)
+)
+stopifnot(tumor_peak > 0.08, tumor_peak < 0.1)
+```
+
+# Replicating Figure 4 (intravenous 89Zr-Perimag-COOH, tumor-free)
+
+```{r fig4, fig.width = 8, fig.height = 6}
+organs_iv <- setdiff(organs_it, "tumor")
+to_long(sim_iv, organs_iv) |>
+  ggplot(aes(time, amount)) +
+  geom_line(colour = "darkgreen") +
+  facet_wrap(~compartment, scales = "free_y", ncol = 4) +
+  labs(
+    x = "Time after intravenous injection (h)", y = "Amount (% of injected dose)",
+    title = "Intravenous 89Zr-Perimag-COOH, Supplementary Table S2 rate constants"
+  ) +
+  theme_bw()
+```
+
+```{r fig4-check}
+fig4 <- tibble::tribble(
+  ~compartment, ~fig_24h,
+  "central",    1.74,
+  "liver",      59,
+  "spleen",     12.5,
+  "kidney",     0.22,
+  "colon",      0.22,
+  "stomach",    0.07,
+  "lung",       0.50,
+  "intestine",  0.60,
+  "muscle",     3.2,
+  "bone",       14.8,
+  "skin",       0.6,
+  "brain",      0.02
+)
+fig4_cmp <- fig4 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim_24h = at_time(sim_iv, 24)[[compartment]]) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(ratio = sim_24h / fig_24h)
+fig4_cmp |>
+  dplyr::transmute(
+    Compartment = compartment,
+    `Figure 4 at 24 h (%ID)` = fig_24h,
+    `Simulated at 24 h (%ID)` = signif(sim_24h, 3),
+    `Simulated / Figure 4` = round(ratio, 2)
+  ) |>
+  knitr::kable()
+stopifnot(
+  abs(median(log(fig4_cmp$ratio))) < log(1.1),
+  all(abs(log(fig4_cmp$ratio)) < log(1.3))
+)
+```
+
+Table S2 reproduces Figure 4 throughout: the liver and spleen saturate within
+the first 80 min at about 70 % and 12 %, bone rises to about 15 % by 24 h, and
+the brief early peaks in muscle (about 28 %), skin (about 8 %) and lung (about
+8 %) match the figure.
+
+# Long-run behaviour (Supplementary Figure S2)
+
+The abstract says the intratumoral model reaches equilibrium after about
+100 h, and Supplementary Figure S2 shows a long-running simulation in which
+every compartment levels off within about three days. Table 1 does not do
+this: its slowest exchange modes (liver and spleen, whose emission constants
+are below 1e-3 1/h) have time constants of hundreds of hours, so the tumor
+and the other fast-exchanging body parts keep emptying into the liver well
+past 100 h.
+
+```{r slow-modes}
+sim_long <- simulate_route(mod_it, "tumor", 2000)
+at_time(sim_long, c(100))[, c("tumor", "liver", "spleen")] |> signif(3)
+at_time(sim_long, c(500))[, c("tumor", "liver", "spleen")] |> signif(3)
+at_time(sim_long, c(2000))[, c("tumor", "liver", "spleen")] |> signif(3)
+```
+
+Supplementary Figure S2 therefore cannot have been drawn with the printed
+Table 1 constants (its tumor curve drops to about 2 %/g within an hour,
+whereas Figure 2 and Table 1 keep about 50 %). Figure 2, which the paper uses
+to show the fit, agrees with Table 1, and the package follows Table 1.
+
+# Non-compartmental analysis
+
+The paper reports no NCA quantities, and the model's states are amounts in
+body parts rather than plasma concentrations, so there is no published
+Cmax, AUC or half-life to compare against. For reference, PKNCA summarises the
+blood and tumor exposures of the intratumoral model over 0-72 h, the span of
+the measured data.
+
+```{r pknca}
+nca_in <- sim_it |>
+  dplyr::filter(time <= 72) |>
+  dplyr::select(time, central, tumor) |>
+  tidyr::pivot_longer(-time, names_to = "compartment", values_to = "amount") |>
+  dplyr::filter(!is.na(amount)) |>
+  dplyr::mutate(id = 1L, treatment = "intratumoral")
+conc_obj <- PKNCA::PKNCAconc(nca_in, amount ~ time | treatment + compartment / id)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, treatment = "intratumoral", time = 0, dose = 100),
+  dose ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = 72, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+as.data.frame(nca_res) |>
+  dplyr::select(compartment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    Compartment = compartment,
+    `Peak amount (%ID)` = cmax,
+    `Time of peak (h)` = tmax,
+    `AUC 0-72 h (%ID x h)` = auclast
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Assumptions and deviations
+
+- **States are amounts in % of the injected dose, dosed as 100.** The paper
+  set the tumor initial value to the tumor weight times 100 %/g. Because the
+  model is linear the scale of the initial value does not change any rate,
+  so a 100 %ID bolus gives amounts in % of the dose. Figures 3 and 4 plot
+  exactly these amounts; Figure 2 plots them divided by organ weight relative
+  to the tumor (see above).
+- **No concentrations are output.** The organ weights the authors used to
+  convert %ID/g to amounts (their references 42 and 47-52) are not printed,
+  so the model cannot return %ID/g. Divide a state by an organ weight to get
+  one.
+- **Deterministic.** The rate constants were fitted to group means; no
+  between-animal or residual variability was estimated.
+- **Constants carried from Table 1 are fixed.** Skin in the ferucarbotran
+  model and heart and skin in the intravenous Perimag model had no data and
+  were "adopted from K" (Results); they are wrapped in `fixed()`.
+- **Tail compartment.** Supplementary Table S1 has a tail row and Figure 3 a
+  tail panel, but the paper prints no equation for it. The maintainers encode
+  it as the generic blood <-> body-part exchange of Figure 1B, which the
+  simulated tail curve (a small early peak, then about 0.3 % at 24 h) matches.
+  `tail` is a paper-specific compartment name.
+- **Faeces sink.** `a_feces` accumulates the `kExc` flux. It does not feed
+  back and exists for the mass-balance check.
+- **Small-intestine contents.** The paper's compartment 8 "represents the
+  contents of the small intestine" (Figure 1 legend); it is named `intestine`.
+- **Figure 3 discrepancies.** With the printed Table S1 constants the
+  simulated kidney, lung, brain and heart amounts differ from the Figure 3
+  curves by factors of about 0.2, 1.7, 0.6 and 0.6. The other ten
+  compartments agree. No correction is published, and the source of the
+  difference (a misprint in Table S1 or a figure drawn from a different fit)
+  cannot be established from the article, so the printed values are kept.
+- **Supplementary Figure S2 and the 80 % retention statement** are not
+  consistent with Table 1, which Figure 2 confirms (see above).
+- **Figure values** in this article (Figures 2-4) were digitised by the
+  maintainers from the published PDF at 200 dpi and carry a few percent of
+  reading error.
+- **Corrigendum.** The corrigendum changes the author list and the wording of
+  the intravenous-data sentence only; the model `reference` fields carry the
+  corrected author list.

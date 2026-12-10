@@ -4020,6 +4020,8 @@ navbar:
         href: articles/Zhang_2022_ferricPyrophosphateCitrate.html
       - text: "FerricPyrophosphateCitrate predialyzer (Zhang 2022)"
         href: articles/Zhang_2022_ferricPyrophosphateCitrate.html
+      - text: "Ferucarbotran mouse (Klapproth 2020)"
+        href: articles/Klapproth_2020_spion.html
       - text: "Ferumoxytol (Plock 2014)"
         href: articles/Plock_2014_ferumoxytol.html
       - text: "Fesoterodine (Oishi 2014)"
@@ -7856,6 +7858,10 @@ navbar:
         href: articles/Silva_2023_perampanel.html
       - text: "Perampanel (Yu 2025)"
         href: articles/Yu_2025_perampanel.html
+      - text: "Perimag it mouse (Klapproth 2020)"
+        href: articles/Klapproth_2020_spion.html
+      - text: "Perimag iv mouse (Klapproth 2020)"
+        href: articles/Klapproth_2020_spion.html
       - text: "Perindopril pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "PermeabilityLimited pbpk (Gaohua 2023)"
@@ -13072,6 +13078,7 @@ articles:
   - articles/Kirubakaran_2022_tacrolimus
   - articles/Kirwan_2021_vancomycin
   - articles/Kitabi_2018_efavirenz
+  - articles/Klapproth_2020_spion
   - articles/Kleiber_2017_clonidine
   - articles/Kleideiter_2017_cebranopadol
   - articles/Kleideiter_2018_cebranopadol
