@@ -494,7 +494,12 @@ covariateReferences <- function(model, covariates = NULL) {
   }
   if (is.call(e)) {
     fn <- as.character(e[[1]])[1]
-    if (fn %in% c("^", "**") || fn == "exp") {
+    # A power of a centred base (`(CRCL / 100)^e`) or of a parameter
+    # (`theta^ind`) is ratio-type; a bare `X^2` in a term vanishes at 0.
+    if (fn %in% c("^", "**") && !(is.name(.crStrip(e[[2]])) && as.character(.crStrip(e[[2]])) %in% leaf)) {
+      return(.crTarget("id1"))
+    }
+    if (fn == "exp") {
       return(.crTarget("id1"))
     }
     if (fn %in% c("*", "/") && !is.null(info)) {
@@ -612,6 +617,14 @@ covariateReferences <- function(model, covariates = NULL) {
       .crDescend(tl[[1]]$e, .crExact((tgt$value - sum(cv)) / tl[[1]]$s, tgt, node), leaf, info, acc)
       return(invisible())
     }
+    pure <- all(vapply(tl, function(t) {
+      all(vapply(setdiff(all.vars(t$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
+    }, logical(1)))
+    if (length(tl) > 1L && pure && !anyNA(cv) && isTRUE(all.equal(tgt$value - sum(cv), 0))) {
+      # The target is the polynomial's intercept: every covariate term vanishes.
+      for (t in tl) .crDescend(t$e, .crTarget("id0"), leaf, info, acc)
+      return(invisible())
+    }
     if (tgt$value %in% c(0, 1)) {
       type <- if (tgt$value == 0) "id0" else "id1"
     } else {
@@ -656,9 +669,13 @@ covariateReferences <- function(model, covariates = NULL) {
     return(invisible())
   }
   if (length(tl) != 1L) {
-    # A polynomial inside a unit factor (`1 + a * GA - b * GA^2`) is neutral
-    # where every covariate term vanishes.
-    if (unitFactor && isTRUE(all.equal(norm, 1))) {
+    # A polynomial inside a unit factor (`1 + a * GA - b * GA^2`), or a
+    # polynomial in the covariate alone (`39.1 - 0.0544 * EGA - 0.0021 * EGA^2`),
+    # is neutral where every covariate term vanishes.
+    pureTerms <- all(vapply(tl, function(t) {
+      all(vapply(setdiff(all.vars(t$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
+    }, logical(1)))
+    if ((unitFactor && isTRUE(all.equal(norm, 1))) || pureTerms) {
       for (t in tl) .crDescend(t$e, .crTarget("id0"), leaf, info, acc)
     } else {
       .crEmit(acc, .crKind("unrecognised", node), node)

@@ -432,3 +432,12 @@ test_that("a piecewise spline keeps its knot as the reference; an indicator swit
   }), "AUC", thetas = c(e_cov = -0.009, e_hi = -0.007))
   expect_equal(gated$reference, 104)
 })
+
+test_that("a polynomial in the covariate alone is neutral at zero", {
+  r <- .crOne(quote({
+    alb <- 39.1 - 0.0544 * EGA - 0.0021 * EGA^2
+    cl <- exp(lcl + etalcl) * (alb / 39.1)^e_cov
+  }), "EGA")
+  expect_setequal(r$kind, "uncentred")
+  expect_equal(unique(r$reference), 0)
+})
