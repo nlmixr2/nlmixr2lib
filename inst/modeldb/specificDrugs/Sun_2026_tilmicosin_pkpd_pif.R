@@ -155,7 +155,7 @@ Sun_2026_tilmicosin_pkpd_pif <- function() {
     # deterministic typical-value simulation. See the vignette
     # Assumptions and deviations section.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Sun 2026)")  # Sun 2026 Table 3 reports standard errors of the estimates only, no residual SD
+    label("Additive residual SD; 0; not reported in Sun 2026 (log10 CFU/mL)")  # Sun 2026 Table 3 reports standard errors of the estimates only, no residual SD
   })
 
   model({

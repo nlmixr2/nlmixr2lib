@@ -85,15 +85,15 @@ Samineni_2022_venetoclax_sae <- function() {
   ini({
     # Samineni 2022 Table 4, 'serious adverse events' block. Uncentred logit-linear
     # model: logit(p) = intercept + slope * AUC_VENETOCLAX_SS + covariate terms.
-    logit_ref <- -3.07; label("Logit of the event probability at zero venetoclax exposure with every covariate at zero (unitless logit)") # Table 4 Intercept -3.07 (SE 0.87, 95% CI -4.77 to -1.36), p = 0.00042
-    e_auc_logit <- -0.51; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless logit)") # Table 4 Slope of AUCss nominal -0.51 (SE 0.63, 95% CI -1.75 to 0.73), p = 0.628
-    e_age_logit <- 0.05; label("Log-odds of the event per year of age (unitless logit)") # Table 4 Age 0.05 (SE 0.01, 95% CI 0.02 to 0.07), p = 0.00011
+    logit_ref <- -3.07; label("Logit of the event probability at zero venetoclax exposure with every covariate at zero (unitless)") # Table 4 Intercept -3.07 (SE 0.87, 95% CI -4.77 to -1.36), p = 0.00042
+    e_auc_logit <- -0.51; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Table 4 Slope of AUCss nominal -0.51 (SE 0.63, 95% CI -1.75 to 0.73), p = 0.628
+    e_age_logit <- 0.05; label("Log-odds of the event per year of age (unitless)") # Table 4 Age 0.05 (SE 0.01, 95% CI 0.02 to 0.07), p = 0.00011
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
     # only so rxode2 has an error model to attach to the probability; it is
     # not a published quantity.
-    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

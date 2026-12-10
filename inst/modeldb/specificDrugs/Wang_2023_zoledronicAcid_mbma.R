@@ -255,7 +255,7 @@ Wang_2023_zoledronicAcid_mbma <- function() {
     # the published number stays visible in the source trace.
     # -----------------------------------------------------------------
     addSd <- sqrt(0.00005)
-    label("Additive residual SD on lumbar-spine BMD (g/cm^2); sqrt of the reported EPS variance 5e-5")
+    label("Additive residual SD on lumbar-spine BMD; sqrt of the reported EPS variance 5e-5 (g/cm^2)")
     # Wang 2023 Table 2: EPS = 0.00005 (variance; RSE 25.8%; bootstrap median 0.00003, 95% CI 0.00003-0.00006; shrinkage 7.1%)
   })
 

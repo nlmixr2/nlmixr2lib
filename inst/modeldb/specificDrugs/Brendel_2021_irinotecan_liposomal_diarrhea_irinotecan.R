@@ -76,15 +76,15 @@ Brendel_2021_irinotecan_liposomal_diarrhea_irinotecan <- function() {
     # printed odds ratio. Observed events per exposure quartile in Figure 4a:
     # 6/78, 12/80, 19/79 and 19/79 (overall 17.7%).
     logit_ref <- -2.663
-    label("Logit of the event probability at CAV = 1 ug/mL (unitless logit)") # digitised from Brendel 2021 Figure 4a; no printed value exists
+    label("Logit of the event probability at CAV = 1 ug/mL (unitless)") # digitised from Brendel 2021 Figure 4a; no printed value exists
     e_log10cav <- log(8.70)
-    label("Log-odds of the event per unit increase in log10 CAV (unitless logit)") # Brendel 2021 Results, odds ratio 8.70 per log10 unit of irinotecan Cavg,ss
+    label("Log-odds of the event per unit increase in log10 CAV (unitless)") # Brendel 2021 Results, odds ratio 8.70 per log10 unit of irinotecan Cavg,ss
 
     # Binomial logistic regression (R glm): no random effect and no residual
     # error are estimated. The placeholder additive residual exists only so
     # that rxode2 accepts an observation declaration.
     addSd_prob_diarrhea_grade3 <- fixed(0.001)
-    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

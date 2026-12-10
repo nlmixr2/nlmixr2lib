@@ -140,10 +140,13 @@ times <- sort(unique(c(0,
                        c(0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 24, 48))))
 obs_plasma <- expand.grid(id = seq_len(n_sub), time = times)
 obs_plasma$amt <- NA_real_
-obs_plasma$cmt <- "Cc"
+# Observation rows sit on the `central` ODE state; dvid picks the endpoint
+# in the order of the model's `~` lines (1 = Cc, 2 = Cic).
+obs_plasma$cmt <- "central"
 obs_plasma$evid <- 0L
+obs_plasma$dvid <- 1L
 obs_ic <- obs_plasma
-obs_ic$cmt <- "Cic"
+obs_ic$dvid <- 2L
 events <- dplyr::bind_rows(events, obs_plasma, obs_ic)
 events <- events[order(events$id, events$time, events$evid > 0), ]
 ```

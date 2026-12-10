@@ -124,9 +124,9 @@ Assmus_2026_oxfendazole <- function() {
 
     # Residual error: additive on the natural-log scale for each analyte
     # (nlmixr2 `~ lnorm(expSd)`). $SIGMA holds variances; expSd = sqrt.
-    expSd <- sqrt(0.0231); label("Residual SD on the natural-log scale, oxfendazole (log units)") # $SIGMA 1 = 0.0231; Table 1 'sigma OXF 0.152'
-    expSd_fenbendazole <- sqrt(0.177); label("Residual SD on the natural-log scale, fenbendazole (log units)") # $SIGMA 2 = 0.177; Table 1 'sigma FEN 0.421'
-    expSd_oxfsfn <- sqrt(0.0189); label("Residual SD on the natural-log scale, oxfendazole sulfone (log units)") # $SIGMA 3 = 0.0189; Table 1 'sigma OXF-SO2 0.137'
+    expSd <- sqrt(0.0231); label("Residual SD on the natural-log scale, oxfendazole; log units (unitless)") # $SIGMA 1 = 0.0231; Table 1 'sigma OXF 0.152'
+    expSd_fenbendazole <- sqrt(0.177); label("Residual SD on the natural-log scale, fenbendazole; log units (unitless)") # $SIGMA 2 = 0.177; Table 1 'sigma FEN 0.421'
+    expSd_oxfsfn <- sqrt(0.0189); label("Residual SD on the natural-log scale, oxfendazole sulfone; log units (unitless)") # $SIGMA 3 = 0.0189; Table 1 'sigma OXF-SO2 0.137'
   })
 
   model({

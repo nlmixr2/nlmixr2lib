@@ -296,11 +296,11 @@ Fimbo_2023_ivermectin <- function() {
     # Fimbo 2023 Table 2 row 'Vc (L)' = 146.1 (RSE 11%); bootstrap median 144.38 (95% CI 10.79-168.02)
 
     lq <- log(20.42)
-    label("Apparent intercompartmental clearance Q/F (L/h; not weight-scaled)")
+    label("Apparent intercompartmental clearance Q/F; not weight-scaled (L/h)")
     # Fimbo 2023 Table 2 row 'Q (L/h)' = 20.42 (RSE 12%); bootstrap median 20.13 (95% CI 15.59-23.63)
 
     lvp <- log(207.1)
-    label("Apparent peripheral volume of distribution Vp/F (L; not weight-scaled)")
+    label("Apparent peripheral volume of distribution Vp/F; not weight-scaled (L)")
     # Fimbo 2023 Table 2 row 'Vp (L)' = 207.1 (RSE 11%); bootstrap median 208.72 (95% CI 199.35-249)
 
     # =========================================================================
@@ -308,7 +308,7 @@ Fimbo_2023_ivermectin <- function() {
     # (depot) compartment that empties into central at ka.
     # =========================================================================
     lmtt <- log(1.523)
-    label("Mean transit time MTT through the NN-compartment Savic chain (h), reference subpopulation")
+    label("Mean transit time MTT through the NN-compartment Savic chain; reference subpopulation (h)")
     # Fimbo 2023 Table 2 row 'MTT (h)' = 1.523 (RSE 5%); bootstrap median 1.53 (95% CI 1.33-1.98)
 
     lka <- log(0.7082)
@@ -320,7 +320,7 @@ Fimbo_2023_ivermectin <- function() {
     # Fimbo 2023 Table 2 row 'NN' = '6 (Fixed to this value)'; Data S3 control stream '$THETA (6) FIX ; N' and 'LNFAC = 6.579251 ; log NN factorial, NN=number of transit compartments [log(6!)]'
 
     lfdepot <- fixed(log(1))
-    label("Reference relative oral bioavailability F (unitless; 1 because no intravenous data were available)")
+    label("Reference relative oral bioavailability F; 1 because no intravenous data were available (unitless)")
     # Fimbo 2023 Results, 'Population pharmacokinetic model': 'we estimated the IIV for bioavailability (IIV-F1), whereas F1 was fixed to 1'; Data S3 control stream 'TVBIO = 1 * (1 + THETA(10))**DOSE3MG'
 
     # =========================================================================

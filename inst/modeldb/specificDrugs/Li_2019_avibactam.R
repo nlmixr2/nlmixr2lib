@@ -281,12 +281,12 @@ Li_2019_avibactam <- function() {
     # Table 2: theta7 'Power CrCL (< 80) on CL' = 1.05 (RSE 2.4%). Results:
     # 'estimated as a power function of 1.05 indicating an approximately
     # linear relationship'.
-    e_crcl_cl_ge80 <- 0.00279; label("Avibactam CRCL linear slope on CL at or above 80 mL/min (per mL/min)")
+    e_crcl_cl_ge80 <- 0.00279; label("Avibactam CRCL linear slope on CL at or above 80 mL/min (1/(mL/min))")
     # Table 2: theta8 'Linear CrCL (>= 80) on CL' = 0.00279 (RSE 3.7%).
     # Results: 'avibactam CL increased by 27.9% for an increase of 100 mL/min
     # in CrCL over 80 mL/min', which is 100 * 0.00279 exactly.
 
-    e_renalimp_esrd_cl <- 0.0678; label("Multiplicative factor on avibactam CL for end-stage renal disease off dialysis (unitless factor, not a 1+theta shift)")
+    e_renalimp_esrd_cl <- 0.0678; label("Multiplicative factor on avibactam CL for end-stage renal disease off dialysis; not a 1+theta shift (unitless)")
     # Table 2: theta5, printed as 'CL estimate for patients with ESRD' = 0.0678
     # (RSE 8.3%), and described in Results as 'CL was 0.0678 L/h off dialysis'.
     # BOTH of those readings are wrong: the control stream uses theta5 as a
@@ -301,7 +301,7 @@ Li_2019_avibactam <- function() {
     # same effect as leaving 7.7% of reference clearance, against 6.78% here.
     # Recorded in the validation vignette's Assumptions and deviations section.
 
-    e_renal_arc_cl <- 0.992; label("Multiplicative scaling of the supra-80 CRCL slope on avibactam CL for augmented renal clearance (unitless factor)")
+    e_renal_arc_cl <- 0.992; label("Multiplicative scaling of the supra-80 CRCL slope on avibactam CL for augmented renal clearance (unitless)")
     # Table 2: theta13 'Scaling factor for CrCL in subjects with ARC,
     # CL = TVCL*(1 + theta8 * theta13 * [CrCL-80])' = 0.992 (RSE 17.4%).
     # A 0.8% softening of the supra-80 slope. The flag is 0 for every Phase 3
@@ -390,12 +390,12 @@ Li_2019_avibactam <- function() {
     # standard deviation is divided by 1000. Only the Phase 1 stratum has
     # an additive component.
     # =====================================================================
-    propSdPhase1 <- 0.173; label("Proportional residual standard deviation, Phase 1 studies (fraction)")   # Table 2: theta17 'Proportional error, phase I' = 0.173 (RSE 0.1%)
-    addSdPhase1 <- 0.0446; label("Additive residual standard deviation, Phase 1 studies (mg/L)")
+    propSd_Cc_phase1 <- 0.173; label("Proportional residual standard deviation, Phase 1 studies (fraction)")   # Table 2: theta17 'Proportional error, phase I' = 0.173 (RSE 0.1%)
+    addSd_Cc_phase1 <- 0.0446; label("Additive residual standard deviation, Phase 1 studies (mg/L)")
     # Table 2: theta18 'Additive variability, phase I' = 44.6 ng/mL (RSE 0.5%)
     # = 0.0446 mg/L.
-    propSdPhase2 <- 0.492; label("Proportional residual standard deviation, Phase 2 studies (fraction)")   # Table 2: theta19 'Proportional variability, phase II' = 0.492 (RSE 3%)
-    propSdPhase3 <- 0.363; label("Proportional residual standard deviation, Phase 3 studies (fraction)")   # Table 2: theta20 'Proportional variability, phase III' = 0.363 (RSE 1.1%)
+    propSd_Cc_phase2 <- 0.492; label("Proportional residual standard deviation, Phase 2 studies (fraction)")   # Table 2: theta19 'Proportional variability, phase II' = 0.492 (RSE 3%)
+    propSd_Cc_phase3 <- 0.363; label("Proportional residual standard deviation, Phase 3 studies (fraction)")   # Table 2: theta20 'Proportional variability, phase III' = 0.363 (RSE 1.1%)
   })
 
   model({
@@ -482,10 +482,10 @@ Li_2019_avibactam <- function() {
     Cc <- central / vc
 
     phase1 <- 1 - STUDY_CAZAVI_PHASE2 - STUDY_CAZAVI_PHASE3
-    propSd <- propSdPhase1 * phase1 +
-      propSdPhase2 * STUDY_CAZAVI_PHASE2 +
-      propSdPhase3 * STUDY_CAZAVI_PHASE3
-    addSd <- addSdPhase1 * phase1
+    propSd <- propSd_Cc_phase1 * phase1 +
+      propSd_Cc_phase2 * STUDY_CAZAVI_PHASE2 +
+      propSd_Cc_phase3 * STUDY_CAZAVI_PHASE3
+    addSd <- addSd_Cc_phase1 * phase1
 
     Cc ~ add(addSd) + prop(propSd)
   })

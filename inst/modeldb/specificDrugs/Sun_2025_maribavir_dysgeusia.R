@@ -137,14 +137,14 @@ Sun_2025_maribavir_dysgeusia <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -2.06; label("Logit of the dysgeusia probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Intercept -2.06 (SE 0.423), p < 0.001
+    logit_ref <- -2.06; label("Logit of the dysgeusia probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Intercept -2.06 (SE 0.423), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0686; label("Log-odds of dysgeusia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Estimate 0.0686 (SE 0.0129), odds ratio 1.07 (1.04-1.10), p < 0.001
+    e_auc_logit <- 0.0686; label("Log-odds of dysgeusia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Estimate 0.0686 (SE 0.0129), odds ratio 1.07 (1.04-1.10), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_region_asiapacific_logit <- -0.455; label("Log-odds of dysgeusia for enrolment in Asia Pacific versus North America (unitless logit)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Enrolling region, Asia Pacific Estimate -0.455 (SE 0.469), odds ratio 0.635 (0.253-1.59), p = 0.33200
-    e_region_europe_logit <- -1.22; label("Log-odds of dysgeusia for enrolment in Europe versus North America (unitless logit)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Enrolling region, Europe Estimate -1.22 (SE 0.386), odds ratio 0.295 (0.138-0.629), p = 0.00157
+    e_region_asiapacific_logit <- -0.455; label("Log-odds of dysgeusia for enrolment in Asia Pacific versus North America (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Enrolling region, Asia Pacific Estimate -0.455 (SE 0.469), odds ratio 0.635 (0.253-1.59), p = 0.33200
+    e_region_europe_logit <- -1.22; label("Log-odds of dysgeusia for enrolment in Europe versus North America (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Enrolling region, Europe Estimate -1.22 (SE 0.386), odds ratio 0.295 (0.138-0.629), p = 0.00157
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -152,7 +152,7 @@ Sun_2025_maribavir_dysgeusia <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_dysgeusia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_dysgeusia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

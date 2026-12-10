@@ -85,7 +85,7 @@ Janssen_2023_doxorubicin <- function() {
     etalvp ~ fixed(0.060625)   # Table 1: V2 IIV 25.0% CV -> log(0.250^2 + 1)
 
     # --- Residual error -----------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")  # Janssen 2023 reports predictions, never a residual-error model
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")  # Janssen 2023 reports predictions, never a residual-error model
   })
 
   model({

@@ -45,11 +45,11 @@ Sheng_2026_sugemalimab <- function() {
     ),
     ADA_TITER = list(
       description = "Time-varying anti-drug-antibody titre, last observation carried forward",
-      units = "reciprocal dilution",
+      units = "(reciprocal dilution)",
       type = "continuous",
       negative_value = 0.5,
       reference_category = NULL,
-      notes = "Enters CL_T linearly on the natural-log scale: CL_T * (1 + 0.092 * (log(ADA_TITER) - log(0.5))). Zero-encoding convention: an ADA-negative record carries 0.5 (half the lowest dilution factor), NOT 0 and NOT 1, so the effect term is exactly 1 for ADA-negative subjects (control stream comment 'Baseline (negative ADA) was set to 0.5 (half dilution factor) in dataset'). Supplying 0 gives log(0) = -Inf and an invalid clearance. Source column TITERLCF (titre with LOCF). 112 of 1002 subjects (11.2%) were ADA-positive at some time (Table S1). The paper's dosing simulations omit ADA (all subjects negative), which it argues is conservative.",
+      notes = "Enters CL_T linearly on the natural-log scale: CL_T * (1 + 0.092 * (log(ADA_TITER) - log(0.5))). Zero-encoding convention: an ADA-negative record carries 0.5 (half the lowest dilution factor), NOT 0 and NOT 1, so the effect term is exactly 1 for ADA-negative subjects (control stream comment 'Baseline (negative ADA) was set to 0.5 (half dilution factor) in dataset'). Supplying 0 gives log(0) = -Inf and an invalid clearance. Source column TITERLCF (titre with LOCF). 112 of 1002 subjects (11.2%) were ADA-positive at some time (Table S1). The paper's dosing simulations omit ADA (all subjects negative), which it argues is conservative. Units: titre (dilution factor); 0.5 for ADA-negative.",
       source_name = "TITERLCF"
     ),
     TUMTP_LYMPH = list(
@@ -94,7 +94,7 @@ Sheng_2026_sugemalimab <- function() {
     lcl_exp_inf <- log(0.149); label("Time-independent clearance CL0 (L/day)") # Table S2 CL0 = 0.149 L/day (RSE 1.4%)
     lcl_exp_component <- log(0.108); label("Initial time-dependent clearance CLT at t = 0 (L/day)") # Table S2 CLT = 0.108 L/day (RSE 4.4%)
     lcl_exp_kdes <- log(0.0188); label("Decay rate constant of time-dependent clearance kdes, non-lymphoma (1/day)") # Table S2 Kdes = 0.0188 1/day (RSE 6.8%)
-    lcl_exp_kdes_lymph <- log(0.0465); label("Decay rate constant of time-dependent clearance kdes in lymphoma (1/day; replaces the non-lymphoma value)") # Table S2 'Effect of Lymphoma Disease on Kdes' = 0.0465 (RSE 13.7%); control stream IF(DSSTAT.EQ.1) TVKDES = THETA(13)
+    lcl_exp_kdes_lymph <- log(0.0465); label("Decay rate constant of time-dependent clearance kdes in lymphoma; replaces the non-lymphoma value (1/day)") # Table S2 'Effect of Lymphoma Disease on Kdes' = 0.0465 (RSE 13.7%); control stream IF(DSSTAT.EQ.1) TVKDES = THETA(13)
     lvc <- log(3.42); label("Central volume of distribution Vc (L)") # Table S2 Vc = 3.42 L (RSE 1.1%)
     lq <- log(0.373); label("Intercompartmental clearance Q (L/day)") # Table S2 Q = 0.373 L/day (RSE 8.0%)
     lvp <- log(0.573); label("Peripheral volume of distribution Vp, non-NSCLC (L)") # Table S2 Vp = 0.573 L (RSE 22.2%)
@@ -116,7 +116,7 @@ Sheng_2026_sugemalimab <- function() {
     e_nsclc_vp <- log(3.21); label("Log multiplier of Vp for NSCLC (unitless)") # Table S2 Effect of NSCLC Disease on Vp = 3.21 (RSE 23.8%)
 
     # Time-varying ADA titre on CLT: 1 + theta * (log(TITER) - log(0.5)).
-    e_adatiter_cl_exp_component <- 0.092; label("Slope of CLT on log ADA titre above the ADA-negative value 0.5 (per log unit)") # Table S2 Effect of Time-varying ADA Titer on CLT = 0.092 (RSE 15.6%)
+    e_adatiter_cl_exp_component <- 0.092; label("Slope of CLT on log ADA titre above the ADA-negative value 0.5; per log unit (unitless)") # Table S2 Effect of Time-varying ADA Titer on CLT = 0.092 (RSE 15.6%)
 
     # Between-subject variability. The control stream estimates each SD and
     # each correlation directly as a THETA (Cholesky reparameterisation over

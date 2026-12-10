@@ -162,23 +162,23 @@ Hong_2016_pregabalin <- function() {
     # non-integer and the analytical Erlang/gamma input form is required rather
     # than an integer chain of ODE states.
     lnn <- log(3.61)
-    label("Number of Savic transit compartments NN (unitless, non-integer)")
+    label("Number of Savic transit compartments NN; non-integer (unitless)")
     # Hong 2016 Table 5 row 'nn' = 3.61 (RSE 5.32%; bootstrap median 3.63, 95% CI 3.19-4.26); also named in the Table 4 final-model row 'Transit compartment + two compartments (nn = 3.61)'
 
     # MTT and ka are estimated SEPARATELY for the two prandial states rather
     # than as a reference value plus a fed effect; the model reproduces that
     # structure literally (see model() below).
     lmtt_fasted <- log(0.494)
-    label("Mean transit time MTT in the overnight-fasted state (h, FED = 0)")
+    label("Mean transit time MTT in the overnight-fasted state; FED = 0 (h)")
     # Hong 2016 Table 5 row 'MTT fast' = 0.494 (RSE 9.94%; bootstrap median 0.499, 95% CI 0.411-0.600)
     lmtt_fed <- log(0.879)
-    label("Mean transit time MTT in the fed state (h, FED = 1)")
+    label("Mean transit time MTT in the fed state; FED = 1 (h)")
     # Hong 2016 Table 5 row 'MTT fed' = 0.879 (RSE 6.88%; bootstrap median 0.884, 95% CI 0.751-1.101). Discussion cross-check: food 'prolonged mean transit time by ~0.39 h'; 0.879 - 0.494 = 0.385 h.
     lka_fasted <- log(5.69)
-    label("First-order absorption rate constant ka in the overnight-fasted state (1/h, FED = 0)")
+    label("First-order absorption rate constant ka in the overnight-fasted state; FED = 0 (1/h)")
     # Hong 2016 Table 5 row 'Ka fast' = 5.69 (RSE 33.57%; bootstrap median 5.73, 95% CI 2.94-9.11)
     lka_fed <- log(0.713)
-    label("First-order absorption rate constant ka in the fed state (1/h, FED = 1)")
+    label("First-order absorption rate constant ka in the fed state; FED = 1 (1/h)")
     # Hong 2016 Table 5 row 'Ka fed' = 0.713 (RSE 1.47%; bootstrap median 0.709, 95% CI 0.617-0.814). Discussion cross-check: food decreased the rate constant 'by 87.5% compared with overnight fasting'; 0.713 / 5.69 = 0.1253, i.e. -87.5%.
 
     # --- Bioavailability ---
@@ -186,7 +186,7 @@ Hong_2016_pregabalin <- function() {
     # paper folds it into the apparent parameters above. Fixed to 1 so that the
     # transit() input delivers the whole nominal dose and CL/F x AUC = Dose.
     lfdepot <- fixed(log(1))
-    label("Oral bioavailability F (unitless; absorbed into the apparent CL/F and V/F)")
+    label("Oral bioavailability F; absorbed into the apparent CL/F and V/F (unitless)")
     # Hong 2016 Table 5 reports only apparent (/F) disposition parameters; F itself is not estimated and relative bioavailability was deliberately not allowed to vary with food (Results: 'The relative bioavailability changes caused by meals were not considered in the model')
 
     # --- Between-subject variability ---

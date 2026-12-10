@@ -6,7 +6,10 @@
 #' `inst/references/covariate-columns.md`). The checker inspects:
 #' file-level metadata (description, reference, units, covariateData);
 #' parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
-#' residual error); parameter labels; covariates (canonical register, units,
+#' residual error); parameter labels, each of which must end in a readable
+#' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
+#' units" section of `inst/references/parameter-names.md`); covariates
+#' (canonical register, units,
 #' declared aliases); in a template, any symbol read but never defined;
 #' compartment names; the observation variable (`Cc`); a syntactic
 #' dosing-vs-concentration unit cross-check; that every dose-history call
@@ -509,6 +512,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (grepl(conv$covEffectPattern, name) && startsWith(name, "e_")) {
     return("cov_effect")
   }
+  if (!is.null(.parseStratifiedName(name, conv))) {
+    return("stratified")
+  }
   if (grepl("^l[A-Za-z]", name)) {
     return("log_transformed")
   }
@@ -652,8 +658,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
   obs_vars <- unique(ui$predDf$cond %||% character())
   canonical_reserr <- .canonicalResidualErrorNames(obs_vars, conv)
+  output_tokens <- .residualOutputTokens(obs_vars, conv)
   for (nm in reserr$name) {
     if (nm %in% paper_specific_reserr) {
+      next
+    }
+    if (.isStratifiedResidualName(nm, output_tokens, conv)) {
       next
     }
     if (!(nm %in% canonical_reserr) && !.matchesDeprecatedReserr(nm, conv)) {
@@ -676,7 +686,77 @@ checkModelConventions <- function(model, verbose = TRUE) {
     }
   }
 
+  # A residual SD estimated per subgroup is often an ordinary fixed effect
+  # that model() switches into the error line (`propSd <- propSd_Cc_iv *
+  # ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)`), so it never appears as an
+  # `err` row above. Such a name is reported against the same grammar at
+  # severity info: about a hundred shipped models carry a stratifier that has
+  # no registered vocabulary yet (healthy vs patient, assay, early vs late).
+  for (nm in setdiff(fixed$name, paper_specific_reserr)) {
+    if (!grepl("^(propSd|addSd|expSd|powExp)_", nm) || nm %in% canonical_reserr) {
+      next
+    }
+    if (.isStratifiedResidualName(nm, output_tokens, conv)) {
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "parameter_naming",
+        "info",
+        nm,
+        sprintf(
+          paste0(
+            "Residual-error parameter '%s' is neither '<err>_<output>' for an output ",
+            "of this model nor a stratum-suffixed '<err>_<output>_<level>' with a registered level."
+          ),
+          nm
+        ),
+        paste(
+          "Name it <err>_<output>_<level> (e.g. propSd_Cc_iv), with the level",
+          "registered under 'Stratum-suffixed parameters' in parameter-names.md."
+        )
+      )
+    )
+  }
+
   issues
+}
+
+# Output tokens a residual-error name may carry: `Cc` for the parent (whose
+# unstratified SD is the bare `propSd`), and for every other output the
+# suffix .canonicalResidualErrorNames() appends.
+.residualOutputTokens <- function(obs_vars, conv) {
+  out <- conv$observationVar
+  for (v in obs_vars) {
+    if (is.na(v) || v == conv$observationVar) {
+      next
+    }
+    out <- c(out, .residualOutputSuffix(v, conv))
+  }
+  unique(out)
+}
+
+# Every non-parent output uses parameter-name-then-output-suffix:
+# propSd_<x> / addSd_<x>. For metabolite outputs Cc_<metab> the suffix is the
+# metabolite name; for non-PK paper-named outputs (Rtot, freeIgE, totalIgE,
+# das28, tumorSize, ...) the suffix is the output name itself, preserving its
+# case.
+.residualOutputSuffix <- function(v, conv) {
+  if (startsWith(v, "Cc_")) {
+    candidate <- substr(v, 4, nchar(v))
+    if (candidate %in% conv$registeredMetabolites) {
+      return(candidate)
+    }
+  }
+  v
+}
+
+# TRUE when `nm` is `<err>_<output>_<level>` for an output of the model and a
+# registered stratum level.
+.isStratifiedResidualName <- function(nm, output_tokens, conv) {
+  p <- .parseStratifiedName(nm, conv)
+  !is.null(p) && identical(p$kind, "residual") && p$output %in% output_tokens
 }
 
 .canonicalResidualErrorNames <- function(obs_vars, conv) {
@@ -692,18 +772,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       # parent special-cased to the bare suffix-free form.
       next
     }
-    # Every non-parent output uses parameter-name-then-output-suffix:
-    # propSd_<x> / addSd_<x>. For metabolite outputs Cc_<metab> the
-    # suffix is the metabolite name; for non-PK paper-named outputs
-    # (Rtot, freeIgE, totalIgE, das28, tumorSize, ...) the suffix is
-    # the output name itself, preserving its case.
-    suffix <- v
-    if (startsWith(v, "Cc_")) {
-      candidate <- substr(v, 4, nchar(v))
-      if (candidate %in% conv$registeredMetabolites) {
-        suffix <- candidate
-      }
-    }
+    suffix <- .residualOutputSuffix(v, conv)
     out <- c(
       out,
       paste0("propSd_", suffix),
@@ -783,33 +852,47 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# Every labelled fixed effect and residual-error parameter ends its label in a
+# unit slot that R/labelUnits.R can read: `label("Clearance (L/h)")`. The
+# grammar and vocabulary are in the "Parameter label units" section of
+# inst/references/parameter-names.md. A missing label is reported by
+# .checkParameterLabels(), so unlabelled parameters are skipped here.
 .checkParameterUnits <- function(ui, conv) {
   issues <- .emptyIssues()
   ini <- ui$iniDf
   if (is.null(ini) || nrow(ini) == 0) {
     return(issues)
   }
-  fixed <- ini[is.na(ini$neta1) & is.na(ini$err), , drop = FALSE]
-  for (i in seq_len(nrow(fixed))) {
-    nm <- fixed$name[i]
-    lbl <- fixed$label[i]
+  thetas <- ini[is.na(ini$neta1), , drop = FALSE]
+  for (i in seq_len(nrow(thetas))) {
+    nm <- thetas$name[i]
+    lbl <- thetas$label[i]
     if (is.na(lbl) || !nzchar(lbl)) {
       next
     }
-    has_units_hint <- grepl("\\([^)]*[A-Za-z/0-9%][^)]*\\)", lbl)
-    needs_units <- nm %in% conv$pkParams || grepl("^l[a-z]", nm) || nm %in% conv$pkBareParams
-    if (needs_units && !has_units_hint) {
-      issues <- rbind(
-        issues,
-        .issue(
-          "parameter_units",
-          "info",
-          nm,
-          sprintf("Label for '%s' does not appear to include a unit hint in parentheses.", nm),
-          "Include units in the label, e.g. `label(\"Clearance (CL, L/day)\")`."
+    slot <- .labelUnitSlotOne(lbl)
+    problem <- if (is.na(slot)) {
+      "the label does not end in a parenthesised unit"
+    } else {
+      .labelUnitProblem(slot, conv)
+    }
+    if (is.na(problem)) {
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "parameter_units",
+        "error",
+        nm,
+        sprintf("Label of '%s' has no readable unit: %s. Label: \"%s\"", nm, problem, lbl),
+        paste0(
+          "End the label with its unit alone in parentheses, e.g. `label(\"Clearance (L/h)\")`; ",
+          "use \"unitless\", \"fraction\" or \"%\" for a dimensionless value and \"not stated\" ",
+          "when the source gives no unit. Notes go before the unit slot."
         )
       )
-    }
+    )
   }
   issues
 }
@@ -1010,6 +1093,30 @@ checkModelConventions <- function(model, verbose = TRUE) {
           "Add a `units` field (use \"(binary)\" or \"(categorical)\" where appropriate)."
         )
       )
+    } else {
+      why <- .covariateUnitsProblem(entry$units, conv)
+      if (!is.na(why)) {
+        issues <- rbind(
+          issues,
+          .issue(
+            "covariates",
+            "error",
+            nm,
+            sprintf(
+              "covariateData[['%s']]$units = '%s' is not a unit alone (%s).",
+              nm,
+              entry$units,
+              why
+            ),
+            paste0(
+              "Keep only the unit in `units` (or one of ",
+              paste(conv$covariateUnitTokens, collapse = ", "),
+              " for a dimensionless quantity) and move ranges, coding ",
+              "conventions and provenance to `notes`."
+            )
+          )
+        )
+      }
     }
     # Check that the covariateData entry corresponds to a name actually
     # used inside model(). Use the unfiltered ui$covariates list so
@@ -1382,6 +1489,55 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# Return NA when `x` is a unit alone or a registered dimensionless token,
+# otherwise a short reason. `register = TRUE` also accepts the register-only
+# tokens (a register entry may say its unit is chosen per model). The test is
+# a prose detector, not a unit parser: it rejects the shapes prose takes in
+# this library (a parenthetical after the unit, a numeric range, list
+# punctuation, English function words, a bare dimensionless word that should
+# be its token) and accepts anything else, so a new physical unit needs no
+# registration.
+.covariateUnitsProblem <- function(x, conv, register = FALSE) {
+  if (!is.character(x) || length(x) != 1L || is.na(x)) {
+    return("not a single string")
+  }
+  tokens <- conv$covariateUnitTokens
+  if (register) {
+    tokens <- c(tokens, conv$covariateUnitRegisterOnlyTokens)
+  }
+  if (x %in% tokens) {
+    return(NA_character_)
+  }
+  if (!nzchar(trimws(x))) {
+    return("empty")
+  }
+  if (!identical(x, trimws(x))) {
+    return("leading or trailing whitespace")
+  }
+  if (startsWith(x, "(")) {
+    return("parenthesised text that is not a registered token")
+  }
+  if (grepl("\\s\\(", x)) {
+    return("a parenthetical after the unit")
+  }
+  if (grepl("[][,;=:`'\"<>{}]|\\.\\.|\\.$", x, perl = TRUE)) {
+    return("punctuation that marks prose")
+  }
+  # 0-100 or 1 - 3, but not 10^-3 or MgSO4-7H2O
+  if (grepl("(^|[^0-9A-Za-z.^])[0-9]+(\\.[0-9]+)?\\s*-\\s*[0-9]+", x, perl = TRUE)) {
+    return("a numeric range")
+  }
+  words <- tolower(strsplit(x, "[[:space:]]+")[[1]])
+  if (length(words) > 4L) {
+    return("more than four words")
+  }
+  hit <- intersect(words, conv$covariateUnitProseWords)
+  if (length(hit) > 0L) {
+    return(sprintf("the word '%s'", hit[[1]]))
+  }
+  NA_character_
+}
+
 .unitsCompatible <- function(a, b) {
   if (identical(a, b)) {
     return(TRUE)
@@ -1750,10 +1906,15 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # is the fractional slope of the linear-in-time form `cl * (1 + slope * t)`;
 # `cl_time_fday` is the fraction compounded once per dosing day in
 # `cl * (1 + cl_time_fday)^floor(t / 24)`; `cl_time_hyp` is the rate of the
-# hyperbolic decline `cl0 / (1 + cl_time_hyp * t)`.
+# hyperbolic decline `cl0 / (1 + cl_time_hyp * t)`. `cl_time_emax` matches
+# `lcl_time_emax`, the log-scale magnitude of the sigmoidal form. `cl_ada_t50`
+# is the onset midpoint of an ADA-mediated clearance arm (`lcl_ada` family),
+# which switches on over time on treatment.
 .timeVaryingClearanceAcceptPattern <- paste(
   "cl_time_max",
+  "cl_time_emax",
   "cl_t50",
+  "cl_ada_t50",
   "cl_time_hill",
   "cl_time_slope",
   "cl_time_fday",
@@ -1809,11 +1970,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
         sprintf("'%s' makes clearance depend on time but uses none of the canonical names.", nm),
         paste(
           "Use cl_time_max / cl_t50 / cl_time_hill for a sigmoidal-in-time",
-          "clearance, cl_time_slope for a linear-in-time clearance,",
+          "clearance (lcl_time_emax where the source estimated the log",
+          "magnitude), cl_time_slope for a linear-in-time clearance,",
           "cl_time_fday for a clearance compounded once per dosing day,",
           "cl_time_hyp for a hyperbolic decline cl0 / (1 + rate * t),",
-          "cl_exp_inf / cl_exp_component / cl_exp_kdes for an exponential",
-          "decay, or tclchange / cl_late for a piecewise-constant step, so",
+          "cl_exp_inf / cl_exp_component / cl_exp_kdes (or cl_exp_thalf) for",
+          "an exponential decay, cl_ada / cl_ada_t50 / cl_ada_kslope for an",
+          "ADA-mediated arm with a logistic onset, or tclchange / cl_late",
+          "for a piecewise-constant step, so",
           "the structure can be found by name (issue #481)."
         )
       )
@@ -2820,31 +2984,38 @@ checkModelConventions <- function(model, verbose = TRUE) {
   "podo0"
 )
 
-# Every `f(cmt)` call to a dose-history function in an expression, as
-# c(fn = , cmt = ) pairs. A bare `tad()` refers to any compartment's doses and
-# is not collected. A namespaced `rxode2::tad(depot)` is not collected either:
-# rxode2's model syntax has no `::` and rejects it, as it rejects a quoted
-# compartment, so only an expression built outside a model can carry either.
-# The quoted form is still collected.
-.doseTimingCalls <- function(e, acc = list()) {
-  if (!is.call(e)) {
-    return(acc)
-  }
-  # `e[[i]]` is tested in place throughout: bound to a variable, an empty
-  # argument such as the one in `x[, 1]` or `tad(, 1)` errors when the variable
-  # is read. The empty argument is a name whose text is "".
+# Every `f(cmt)` call to a dose-history function in an expression, or in a
+# list of expressions such as `ui$lstExpr`, as c(fn = , cmt = ) pairs, in the
+# depth-first order .walkCalls() visits them. A bare `tad()` refers to any
+# compartment's doses and is not collected. A namespaced `rxode2::tad(depot)`
+# is not collected either: rxode2's model syntax has no `::` and rejects it, as
+# it rejects a quoted compartment, so only an expression built outside a model
+# can carry either. The quoted form is still collected.
+.doseTimingCalls <- function(e) {
+  acc <- new.env(parent = emptyenv())
+  acc$calls <- list()
+  .walkCalls(e, function(x) {
+    hit <- .doseTimingCall(x)
+    if (!is.null(hit)) acc$calls[[length(acc$calls) + 1L]] <- hit
+  })
+  acc$calls
+}
+
+# The c(fn = , cmt = ) pair of the call `e` when it is `f(cmt)` with `f` a
+# dose-history function (see .doseTimingCalls()), or NULL. `e[[2]]` is tested
+# in place: bound to a variable, an empty argument such as the one in
+# `tad(, 1)` errors when the variable is read. The empty argument is a name
+# whose text is "".
+.doseTimingCall <- function(e) {
   if (
     is.name(e[[1]]) &&
       as.character(e[[1]]) %in% .doseTimingFunctions &&
       length(e) >= 2L &&
       ((is.name(e[[2]]) && nzchar(as.character(e[[2]]))) || (is.character(e[[2]]) && length(e[[2]]) == 1L))
   ) {
-    acc[[length(acc) + 1L]] <- c(fn = as.character(e[[1]]), cmt = as.character(e[[2]]))
+    return(c(fn = as.character(e[[1]]), cmt = as.character(e[[2]])))
   }
-  for (i in seq_along(e)[-1L]) {
-    if (is.call(e[[i]])) acc <- .doseTimingCalls(e[[i]], acc)
-  }
-  acc
+  NULL
 }
 
 # A dose-history function must name a compartment the model is dosed into. A
@@ -2865,10 +3036,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       "Check that the model parses with rxode2::rxode2()."
     ))
   }
-  calls <- list()
-  for (e in exprs) {
-    calls <- .doseTimingCalls(e, calls)
-  }
+  calls <- .doseTimingCalls(exprs)
   if (!length(calls)) {
     return(issues)
   }

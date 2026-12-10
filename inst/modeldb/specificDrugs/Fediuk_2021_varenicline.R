@@ -110,10 +110,10 @@ Fediuk_2021_varenicline <- function() {
   # the STUDY_PHASE4 indicator (the Rich_2026_momelotinib.R pattern), declared
   # here so checkModelConventions() accepts the stratum suffixes.
   paper_specific_residual_sds <- c(
-    "propSdPh1",
-    "addSdPh1",
-    "propSdPh4",
-    "addSdPh4"
+    "propSd_Cc_phase1",
+    "addSd_Cc_phase1",
+    "propSd_Cc_phase4",
+    "addSd_Cc_phase4"
   )
 
   ini({
@@ -149,10 +149,10 @@ Fediuk_2021_varenicline <- function() {
     # proportional with summed variances (nlmixr2 default combined2).
     # Table 3 prints sigma^2; the SDs below are its square roots, as printed in
     # the Table 3 footnote (additive) and the Results text (proportional).
-    propSdPh1 <- 0.291; label("Proportional residual SD, phase 1 studies (fraction)") # Table 3 'Phase 1 proportional' sigma2 = 0.0847; Results '29.1%'
-    addSdPh1 <- 0.240; label("Additive residual SD, phase 1 studies (ng/mL)") # Table 3 'Phase 1 additive' sigma2 = 0.0577 (0.240 ng/mL)
-    propSdPh4 <- 0.432; label("Proportional residual SD, phase 4 study (fraction)") # Table 3 'Phase 4 proportional' sigma2 = 0.187; Results '43.2%'
-    addSdPh4 <- 0.580; label("Additive residual SD, phase 4 study (ng/mL)") # Table 3 'Phase 4 additive' sigma2 = 0.336 (0.580 ng/mL)
+    propSd_Cc_phase1 <- 0.291; label("Proportional residual SD, phase 1 studies (fraction)") # Table 3 'Phase 1 proportional' sigma2 = 0.0847; Results '29.1%'
+    addSd_Cc_phase1 <- 0.240; label("Additive residual SD, phase 1 studies (ng/mL)") # Table 3 'Phase 1 additive' sigma2 = 0.0577 (0.240 ng/mL)
+    propSd_Cc_phase4 <- 0.432; label("Proportional residual SD, phase 4 study (fraction)") # Table 3 'Phase 4 proportional' sigma2 = 0.187; Results '43.2%'
+    addSd_Cc_phase4 <- 0.580; label("Additive residual SD, phase 4 study (ng/mL)") # Table 3 'Phase 4 additive' sigma2 = 0.336 (0.580 ng/mL)
   })
 
   model({
@@ -179,8 +179,8 @@ Fediuk_2021_varenicline <- function() {
     Cc <- 1000 * central / vc
 
     # Study-stratum residual error (Text S1 $ERROR IND switch)
-    propSdCc <- propSdPh4 * STUDY_PHASE4 + propSdPh1 * (1 - STUDY_PHASE4)
-    addSdCc <- addSdPh4 * STUDY_PHASE4 + addSdPh1 * (1 - STUDY_PHASE4)
+    propSdCc <- propSd_Cc_phase4 * STUDY_PHASE4 + propSd_Cc_phase1 * (1 - STUDY_PHASE4)
+    addSdCc <- addSd_Cc_phase4 * STUDY_PHASE4 + addSd_Cc_phase1 * (1 - STUDY_PHASE4)
     Cc ~ add(addSdCc) + prop(propSdCc)
   })
 }

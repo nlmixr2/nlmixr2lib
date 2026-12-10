@@ -108,7 +108,7 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
     ),
     SCORE_SESCD = list(
       description = "Baseline Simple Endoscopic Score for Crohn's Disease (SES-CD)",
-      units = "(score, 0-56)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -123,7 +123,8 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
         "threshold. Note the induction counterpart estimates a steeper ",
         "-0.113 per point on the same covariate. Reproduced in ",
         "Figure 4c. Analysis-set distribution (Table S6): median 12.0, ",
-        "range 3.00-38.0."
+        "range 3.00-38.0.",
+        " Units: 0-56."
       ),
       source_name = "SES-CD score"
     )
@@ -172,16 +173,16 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
     # expit(logit(0.0418)) = 0.0418 and
     # expit(logit(0.0418) + 1.03) = 0.109 from this parameterisation.
     # ==================================================================
-    logite0 <- logit(0.0418); label("Logit of the probability of endoscopic remission at end of maintenance for the reference placebo patient (unitless logit)")  # Table S9: Intercept = 0.0418 (RSE 9.53%, P < 0.01), on the PROBABILITY scale per the Units line and footnote b
+    logite0 <- logit(0.0418); label("Logit of the probability of endoscopic remission at end of maintenance for the reference placebo patient (unitless)")  # Table S9: Intercept = 0.0418 (RSE 9.53%, P < 0.01), on the PROBABILITY scale per the Units line and footnote b
 
     # ----- Exposure slope (log-odds per ug/mL) -----
     # The steepest slope of the six models, acting on the lowest
     # baseline probability.
-    e_ctrough_endorem <- 0.257; label("Log-odds of endoscopic remission at end of maintenance per ug/mL of single-dose week-4 trough (unitless logit)")  # Table S9 'ER effect' = 0.257 (RSE 29.0%, P < 0.01); main-text Table 2 gives the same value with P = 0.000555
+    e_ctrough_endorem <- 0.257; label("Log-odds of endoscopic remission at end of maintenance per ug/mL of single-dose week-4 trough (unitless)")  # Table S9 'ER effect' = 0.257 (RSE 29.0%, P < 0.01); main-text Table 2 gives the same value with P = 0.000555
 
     # ----- Covariate effects on the logit -----
-    e_colon_endorem <- 1.03;    label("Log-odds shift for colon-only vs ileocolonic disease location (unitless logit)")             # Table S9 'Disease location Colon only' = 1.03 (RSE 39.7%, P < 0.05)
-    e_sescd_endorem <- -0.0765; label("Log-odds shift per SES-CD point above the reference score of 12.0 (unitless logit)")         # Table S9 'SES-CD effect' = -0.0765 (RSE 43.3%, P < 0.05); units 'LO per score'
+    e_colon_endorem <- 1.03;    label("Log-odds shift for colon-only vs ileocolonic disease location (unitless)")             # Table S9 'Disease location Colon only' = 1.03 (RSE 39.7%, P < 0.05)
+    e_sescd_endorem <- -0.0765; label("Log-odds shift per SES-CD point above the reference score of 12.0 (unitless)")         # Table S9 'SES-CD effect' = -0.0765 (RSE 43.3%, P < 0.05); units 'LO per score'
 
     # Ileum-only was NOT retained for this endpoint (Table S9 leaves the
     # cell blank; Figure 4h states ileum-only is predicted identically to
@@ -189,10 +190,10 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
     # so it reads unmistakably as a structural zero rather than an
     # estimate, to keep the data-column contract uniform across the
     # six-model family.
-    e_ileum_endorem <- fixed(0); label("Log-odds shift for ileum-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless logit)")  # Table S9: no ileum-only row for endoscopic remission; Figure 4h caption confirms ileum only is predicted identically to ileum and colon
+    e_ileum_endorem <- fixed(0); label("Log-odds shift for ileum-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless)")  # Table S9: no ileum-only row for endoscopic remission; Figure 4h caption confirms ileum only is predicted identically to ileum and colon
 
     # ----- No between-subject variability, no residual error -----
-    addSd_prob_endorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_endorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

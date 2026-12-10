@@ -232,16 +232,16 @@ Bhagunde_2026_lecanemab_abeta4240 <- function() {
     # Plasma Abeta42/40 indirect-response PD model                      #
     # (Bhagunde 2026 Section 2.2.2 equation and Table 1)                #
     # ---------------------------------------------------------------- #
-    lrbase <- log(0.0864);    label("Baseline plasma Abeta42/40 ratio at the reference subject (unitless ratio)")   # Bhagunde 2026 Table 1: Baseline plasma Abeta42/40 ratio = 0.0864 (RSE 0.272%)
+    lrbase <- log(0.0864);    label("Baseline plasma Abeta42/40 ratio at the reference subject (unitless)")   # Bhagunde 2026 Table 1: Baseline plasma Abeta42/40 ratio = 0.0864 (RSE 0.272%)
     lkout  <- log(1.51);      label("First-order degradation rate constant of the plasma Abeta42/40 pool (1/year)")  # Bhagunde 2026 Table 1: Kout = 1.51 /year (RSE 9.63%), t1/2 = ln(2)/1.51 = 0.46 year, matching the paper approximately 0.5 years
-    lslope <- log(0.000704);  label("Linear slope of the lecanemab-concentration effect on Abeta42/40 production (per ug/mL)")  # Bhagunde 2026 Table 1: Slope for lecanemab exposure effect = 0.000704 per ug/mL (RSE 3.89%)
+    lslope <- log(0.000704);  label("Linear slope of the lecanemab-concentration effect on Abeta42/40 production (1/(ug/mL))")  # Bhagunde 2026 Table 1: Slope for lecanemab exposure effect = 0.000704 per ug/mL (RSE 3.89%)
 
-    e_age_rbase            <- -0.00181; label("Log-linear coefficient for age on baseline Abeta42/40, exp(e * (AGE - 72)) (per year)")            # Bhagunde 2026 Table 1: Age on baseline (exponential) = -0.00181 (RSE 15.4%)
+    e_age_rbase            <- -0.00181; label("Log-linear coefficient for age on baseline Abeta42/40, exp(e * (AGE - 72)) (1/year)")            # Bhagunde 2026 Table 1: Age on baseline (exponential) = -0.00181 (RSE 15.4%)
     e_apoe4_carrier_rbase  <- 0.0138;   label("Log-linear coefficient for APOE4-carrier status on baseline Abeta42/40, exp(e * APOE4_CARRIER) (unitless)")  # Bhagunde 2026 Table 1: APOE4 carrier on baseline = 0.0138 (RSE 26.9%)
     e_race_japanese_rbase  <- 0.0346;   label("Log-linear coefficient for Japanese race on baseline Abeta42/40, exp(e * RACE_JAPANESE) (unitless)")  # Bhagunde 2026 Table 1: Japanese (vs others) on baseline = 0.0346 (RSE 14.4%)
     e_sexf_rbase           <- -0.00888; label("Log-linear coefficient for female sex on baseline Abeta42/40, exp(e * SEXF) (unitless)")            # Bhagunde 2026 Table 1: Females (vs males) on baseline = -0.00888 (RSE 38.3%)
-    e_age_slope            <- 0.0193;   label("Log-linear coefficient for age on SLOPE, exp(e * (AGE - 72)) (per year)")                          # Bhagunde 2026 Table 1: Age on slope (exponential) = 0.0193 (RSE 19.4%)
-    e_wt_slope             <- -0.00602; label("Log-linear coefficient for body weight on SLOPE, exp(e * (WT - 72)) (per kg)")                     # Bhagunde 2026 Table 1: Weight on slope (exponential) = -0.00602 (RSE 25.4%)
+    e_age_slope            <- 0.0193;   label("Log-linear coefficient for age on SLOPE, exp(e * (AGE - 72)) (1/year)")                          # Bhagunde 2026 Table 1: Age on slope (exponential) = 0.0193 (RSE 19.4%)
+    e_wt_slope             <- -0.00602; label("Log-linear coefficient for body weight on SLOPE, exp(e * (WT - 72)) (1/kg)")                     # Bhagunde 2026 Table 1: Weight on slope (exponential) = -0.00602 (RSE 25.4%)
 
     # Lecanemab PK interindividual variability, fixed from Majid 2024. Majid
     # 2024 Table 1 defines "CV%, square root of variance x 100", so each PK

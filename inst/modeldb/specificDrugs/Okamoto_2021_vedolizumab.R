@@ -23,11 +23,11 @@ Okamoto_2021_vedolizumab <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-vedolizumab antibody (AVA) titer by electrochemiluminescence assay (time-varying). Linear-titer zero-encoding convention: ADA_TITER = 0 for AVA-negative records (any titer below 10).",
-      units = "reciprocal dilution",
+      units = "(reciprocal dilution)",
       type = "continuous",
       negative_value = 0,
       reference_category = NULL,
-      notes = "Time-varying; the authors linearly interpolated titers between observed samples. AVA-positive is defined as a titer >= 10 and AVA-negative as a titer < 10 (Okamoto 2021 Results 'Final PK Model'). A record with ADA_TITER >= 10 switches the typical CLL from the AVA-negative value (0.165 L/day) to the AVA-positive value (0.246 L/day at a titer of 250) and applies the titer power term (ADA_TITER / 250)^0.0713; a record with ADA_TITER < 10 (including 0) takes the AVA-negative CLL with no titer term. Total binding antibodies, not neutralizing antibodies. Observed positive titers were typically 10-6,250.",
+      notes = "Time-varying; the authors linearly interpolated titers between observed samples. AVA-positive is defined as a titer >= 10 and AVA-negative as a titer < 10 (Okamoto 2021 Results 'Final PK Model'). A record with ADA_TITER >= 10 switches the typical CLL from the AVA-negative value (0.165 L/day) to the AVA-positive value (0.246 L/day at a titer of 250) and applies the titer power term (ADA_TITER / 250)^0.0713; a record with ADA_TITER < 10 (including 0) takes the AVA-negative CLL with no titer term. Total binding antibodies, not neutralizing antibodies. Observed positive titers were typically 10-6,250. Units: titer.",
       source_name = "AVA titer"
     ),
     RACE_ASIAN = list(
@@ -109,7 +109,7 @@ Okamoto_2021_vedolizumab <- function() {
     # albumin 4 g/dL, non-Asian, UC, AVA-negative (titer < 10); AVA-positive
     # reference titer 250.
     lcl <- log(0.165); label("Linear clearance CLL for the reference AVA-negative patient (L/day)") # Table 2: AVA- CLL = 0.165 L/day (0.160, 0.170)
-    lcl_adapos <- log(0.246); label("Linear clearance CLL for the reference AVA-positive patient at titer 250 (L/day)") # Table 2: AVA+ CLL = 0.246 L/day (0.222, 0.273)
+    lcl_ada_pos <- log(0.246); label("Linear clearance CLL for the reference AVA-positive patient at titer 250 (L/day)") # Table 2: AVA+ CLL = 0.246 L/day (0.222, 0.273)
     lvc <- log(3.16); label("Central volume of distribution Vc (L)") # Table 2: Vc = 3.16 L (3.11, 3.22)
     lvp <- log(1.84); label("Peripheral volume of distribution Vp (L)") # Table 2: Vp = 1.84 L (1.71, 1.99)
     lq <- log(0.161); label("Intercompartmental clearance Q (L/day)") # Table 2: Q = 0.161 L/day (0.150, 0.173)
@@ -117,12 +117,12 @@ Okamoto_2021_vedolizumab <- function() {
     lkm <- log(0.851); label("Michaelis-Menten constant Km (ug/mL)") # Table 2: Km = 0.851 ug/mL (0.641, 1.150)
 
     # Covariate effects on CLL and Vc (Table 2).
-    e_wt_cl <- 0.472; label("Weight exponent on CLL (unitless; reference 70 kg)") # Table 2: CLL ~ WT = 0.472 (0.400, 0.533)
-    e_alb_cl <- -1.19; label("Albumin exponent on CLL (unitless; reference 4 g/dL = 40 g/L)") # Table 2: CLL ~ albumin = -1.19 (-1.27, -1.11)
+    e_wt_cl <- 0.472; label("Weight exponent on CLL; reference 70 kg (unitless)") # Table 2: CLL ~ WT = 0.472 (0.400, 0.533)
+    e_alb_cl <- -1.19; label("Albumin exponent on CLL; reference 4 g/dL = 40 g/L (unitless)") # Table 2: CLL ~ albumin = -1.19 (-1.27, -1.11)
     e_ada_titer_cl <- 0.0713; label("AVA-titer power exponent on CLL for AVA-positive records, (ADA_TITER/250)^e (unitless)") # Table 2: CLL ~ AVA+ = 0.0713 (0.0404, 0.1020)
     e_race_asian_cl <- 1.10; label("Asian-race multiplier on CLL, CLL * e^RACE_ASIAN (unitless)") # Table 2: CLL ~ race: Asian = 1.10 (1.06, 1.14)
     e_ibd_cd_cl <- 0.990; label("Crohn's-disease multiplier on CLL, CLL * e^IBD_CD (unitless)") # Table 2: CLL ~ diagnosis: CD = 0.990 (0.960, 1.020)
-    e_wt_vc <- 0.466; label("Weight exponent on Vc (unitless; reference 70 kg)") # Table 2: Vc ~ WT = 0.466 (0.424, 0.509)
+    e_wt_vc <- 0.466; label("Weight exponent on Vc; reference 70 kg (unitless)") # Table 2: Vc ~ WT = 0.466 (0.424, 0.509)
 
     # Fixed allometric exponents (Table 2 'Fixed').
     e_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 2: Vp ~ WT = 1.00 Fixed
@@ -193,7 +193,7 @@ Okamoto_2021_vedolizumab <- function() {
     # AVA-positive records sharing the IIV, IOV and the WT / albumin / race /
     # diagnosis effects (Table 2 footnote a). Albumin reference 4 g/dL = 40 g/L.
     cl_typ <- (1 - ada_pos) * exp(lcl) +
-      ada_pos * exp(lcl_adapos) * (ada_titer_use / 250)^e_ada_titer_cl
+      ada_pos * exp(lcl_ada_pos) * (ada_titer_use / 250)^e_ada_titer_cl
     cl <- cl_typ * exp(etalcl + iov_cl) *
       (WT / 70)^e_wt_cl *
       (ALB / 40)^e_alb_cl *

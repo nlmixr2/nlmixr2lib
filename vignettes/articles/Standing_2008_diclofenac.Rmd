@@ -150,7 +150,7 @@ make_cohort <- function(spec, id_offset) {
                       dose_mg = dose_mg)
   obs <- do.call(rbind, lapply(seq_len(n_per_cohort), function(k) {
     data.frame(id = ids[k], cohort = spec$cohort, time = obs_grid,
-               evid = 0L, amt = 0, cmt = "Cc",
+               evid = 0L, amt = 0, cmt = "central",
                WT = wts[k], CHILD = spec$child_flag, OCC = 1L,
                dose_mg = dose_mg[k])
   }))
@@ -272,7 +272,7 @@ bov_events <- do.call(rbind, lapply(1:2, function(k) {
   rbind(
     transform(base, time = occasion_start[k], evid = 1L, amt = dose_nmol, cmt = "depot1"),
     transform(base, time = occasion_start[k], evid = 1L, amt = dose_nmol, cmt = "depot2"),
-    transform(base, time = occasion_start[k] + 1, evid = 0L, amt = 0, cmt = "Cc")
+    transform(base, time = occasion_start[k] + 1, evid = 0L, amt = 0, cmt = "central")
   )
 }))
 bov_events <- bov_events[order(bov_events$id, bov_events$time, -bov_events$evid), ]

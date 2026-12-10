@@ -72,11 +72,11 @@ Robbie_2012_palivizumab <- function() {
     ),
     ADA_TITER = list(
       description = "Antidrug-antibody reciprocal-dilution titer at the matched PK sample time. American linear-titer convention: 0 = ADA negative.",
-      units = "reciprocal dilution",
+      units = "(reciprocal dilution)",
       type = "continuous",
       negative_value = 0,
       reference_category = NULL,
-      notes = "Robbie 2012 modelled ADA titer as a step-function multiplicative effect on CL with four non-reference categories (10, 20, 40, >=80); only the >=80 category CI excluded unity. In the implementation we derive the category indicators inside model() from the continuous ADA_TITER column using comparison expressions, so users supply a single ADA_TITER column rather than four separate indicator columns. Renamed from source column ADA titer to canonical ADA_TITER per covariate-columns.md.",
+      notes = "Robbie 2012 modelled ADA titer as a step-function multiplicative effect on CL with four non-reference categories (10, 20, 40, >=80); only the >=80 category CI excluded unity. In the implementation we derive the category indicators inside model() from the continuous ADA_TITER column using comparison expressions, so users supply a single ADA_TITER column rather than four separate indicator columns. Renamed from source column ADA titer to canonical ADA_TITER per covariate-columns.md. Units: 0 = negative.",
       source_name = "ADA titer"
     )
   )
@@ -123,7 +123,7 @@ Robbie_2012_palivizumab <- function() {
     # i.e. the Anderson/Allegaert/Holford 2006 parameterization added as reference 1a by
     # the 2012 erratum (PMC3457364).
     beta_cl <- 0.411; label("Fraction of mature CL at 40-week PAGE (term) (unitless)") # Robbie 2012 Table 2
-    t50_cl  <- 62.3;  label("Maturation half-life for CL (months)")               # Robbie 2012 Table 2
+    t50_cl  <- 62.3;  label("Maturation half-life for CL (month)")               # Robbie 2012 Table 2
 
     # Race effects on CL (multiplicative; white = reference). All 95% CIs include unity
     # in the source analysis (Robbie 2012 Table 2) but the estimates are reported as

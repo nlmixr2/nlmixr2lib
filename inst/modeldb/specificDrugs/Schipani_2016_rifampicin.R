@@ -81,7 +81,7 @@ Schipani_2016_rifampicin <- function() {
     # constant (ka), probably due to the limited data').
 
     lfdepot <- fixed(log(1))
-    label("Bioavailability anchor (adult; unity)")
+    label("Bioavailability anchor; adult; unity (fraction)")
     # Schipani 2016 Results: 'for the adults this bioavailability
     # factor was fixed at unity.' The reported child relative-F
     # value (0.517) is encoded as a multiplicative factor below.
@@ -111,7 +111,7 @@ Schipani_2016_rifampicin <- function() {
     # header note).
 
     e_child_fdepot <- 0.517
-    label("Child relative bioavailability ratio (F_child / F_adult)")
+    label("Child relative bioavailability ratio; F_child / F_adult (unitless)")
     # Schipani 2016 Table 4 'F (% relative bioavailability,
     # children) = 51.7 (RSE 18%)'. Encoded as 0.517 (fractional)
     # and applied as F_i = 0.517^CHILD; CHILD = 0 (adult) gives F =

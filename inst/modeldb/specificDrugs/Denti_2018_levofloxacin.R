@@ -164,12 +164,12 @@ Denti_2018_levofloxacin <- function() {
     # 33 months (= 2 yr postnatal + 9 mo assumed term gestation): Denti 2018 Table 2
     # footnote 'a' typical values refer to a 12-kg child aged 2 years.
 
-    lcl     <- log(4.70);  label("Clearance (CL, L/h) at 12 kg / 33 mo PMAGE / HIV-")  # Table 2 row "CL"
-    lvc     <- log(19.2);  label("Central volume of distribution (Vc, L) at 12 kg")    # Table 2 row "Vc"
-    lq      <- log(0.796); label("Intercompartmental clearance (Q, L/h) at 12 kg")     # Table 2 row "Q"
-    lvp     <- log(3.40);  label("Peripheral volume of distribution (Vp, L) at 12 kg") # Table 2 row "Vp"
+    lcl     <- log(4.70);  label("Clearance at 12 kg / 33 mo PMAGE / HIV- (L/h)")  # Table 2 row "CL"
+    lvc     <- log(19.2);  label("Central volume of distribution at 12 kg (L)")    # Table 2 row "Vc"
+    lq      <- log(0.796); label("Intercompartmental clearance at 12 kg (L/h)")     # Table 2 row "Q"
+    lvp     <- log(3.40);  label("Peripheral volume of distribution at 12 kg (L)") # Table 2 row "Vp"
     lka     <- log(1.61);  label("Absorption rate constant (1/h)")                 # Table 2 row "ka"
-    ltlag   <- log(0.242); label("Absorption lag time (T_lag, h) for oral dosing")     # Table 2 row "T_lag" (for oral)
+    ltlag   <- log(0.242); label("Absorption lag time for oral dosing (h)")     # Table 2 row "T_lag" (for oral)
     lfdepot <- fixed(log(1)); label("Bioavailability anchor (fraction)")            # Table 2 row "F" = 1 (fixed)
 
     # Allometric exponents (fixed per Denti 2018 Methods: 0.75 on CL parameters and
@@ -178,7 +178,7 @@ Denti_2018_levofloxacin <- function() {
     e_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)") # Methods, p.7 col.2 paragraph 2
 
     # Maturation parameters (Hill function on postmenstrual age, applied to CL).
-    pmage50   <- 10.6; label("PMAGE_50: postmenstrual age (months) at 50% maturation") # Table 2 row "PMAGE_50"
+    pmage50   <- 10.6; label("PMAGE_50: postmenstrual age at 50% maturation (month)") # Table 2 row "PMAGE_50"
     gamma_mat <- 3.39; label("Maturation shape parameter (unitless)")                  # Table 2 row "gamma"
 
     # Covariate effects.
@@ -199,7 +199,7 @@ Denti_2018_levofloxacin <- function() {
 
     # Residual error: combined proportional + additive (additive fixed at 20% of LLOQ).
     propSd <- 0.116;           label("Proportional residual error (fraction)")  # Table 2 row "Proportional error (%)"
-    addSd  <- fixed(0.0160);   label("Additive residual error (mg/L; 20% of LLOQ)") # Table 2 row "Additive error" (fixed)
+    addSd  <- fixed(0.0160);   label("Additive residual error; 20% of LLOQ (mg/L)") # Table 2 row "Additive error" (fixed)
   })
 
   model({

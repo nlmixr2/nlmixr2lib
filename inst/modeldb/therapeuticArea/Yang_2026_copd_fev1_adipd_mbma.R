@@ -42,10 +42,10 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     ),
     N_ARM = list(
       description = "Number of patients contributing to this study arm.",
-      units = "(count of patients)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column NTRT. Used ONLY on aggregated-data records, in two places: the residual-error weight (additive error scaled by 1/sqrt(N_ARM), paper Equation 10 'err = eps_AD / sqrt(N_ij)') and the standard deviation of the normal approximation to the arm-mean baseline (paper Equations 6-8, variance divided by N). The arm sizes in the aggregated data range from 18 to 5,724 patients (paper Section 2.3.2), which is what makes the central-limit-theorem approximation valid. Set to 1 on individual-patient records, where it is not referenced.",
+      notes = "Source column NTRT. Used ONLY on aggregated-data records, in two places: the residual-error weight (additive error scaled by 1/sqrt(N_ARM), paper Equation 10 'err = eps_AD / sqrt(N_ij)') and the standard deviation of the normal approximation to the arm-mean baseline (paper Equations 6-8, variance divided by N). The arm sizes in the aggregated data range from 18 to 5,724 patients (paper Section 2.3.2), which is what makes the central-limit-theorem approximation valid. Set to 1 on individual-patient records, where it is not referenced. Units: count of patients.",
       source_name = "NTRT"
     ),
     MEAS_POSTBD = list(
@@ -92,92 +92,92 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     ),
     SEXF = list(
       description = "Female-sex indicator (individual records) or the arm's female fraction (aggregated records), on a 0-1 scale.",
-      units = "(binary on individual records; fraction 0-1 on aggregated records)",
+      units = "(binary)",
       type = "binary",
       reference_category = "0 (male). The source centres the male-coded column at the pooled male fraction 0.671, so the model's typical value corresponds to a mixed-sex arm rather than to either sex.",
-      notes = "Source column SEX is coded 1 = male and is centred at 0.671 as '(1 + THETA(62)*(SEX - 0.671))'. The canonical SEXF is its complement (SEXF = 1 - SEX), so the identical algebra is '(1 + e_sexf_base * (0.329 - SEXF))' with the published coefficient e_sexf_base = +0.276389 carried over unchanged in both value and sign. Check: a female subject gives 1 + 0.276389*(0.329 - 1) = 0.8145 and a male gives 1 + 0.276389*0.329 = 1.0909, a female/male baseline ratio of 0.747 -- matching the 0.752 ratio implied by the sibling individual-patient model's coefficient of -0.248, and the paper's repeated statement that female sex relates to a lower baseline (Abstract, Sections 3.3 and 4). On an aggregated record the column carries the arm's female FRACTION, which is the aggregation of the individual indicator and is exactly what the linear covariate form requires.",
+      notes = "Source column SEX is coded 1 = male and is centred at 0.671 as '(1 + THETA(62)*(SEX - 0.671))'. The canonical SEXF is its complement (SEXF = 1 - SEX), so the identical algebra is '(1 + e_sexf_base * (0.329 - SEXF))' with the published coefficient e_sexf_base = +0.276389 carried over unchanged in both value and sign. Check: a female subject gives 1 + 0.276389*(0.329 - 1) = 0.8145 and a male gives 1 + 0.276389*0.329 = 1.0909, a female/male baseline ratio of 0.747 -- matching the 0.752 ratio implied by the sibling individual-patient model's coefficient of -0.248, and the paper's repeated statement that female sex relates to a lower baseline (Abstract, Sections 3.3 and 4). On an aggregated record the column carries the arm's female FRACTION, which is the aggregation of the individual indicator and is exactly what the linear covariate form requires. Units: binary on individual records; fraction 0-1 on aggregated records.",
       source_name = "SEX (1 = male, centred at 0.671)"
     ),
     SMOKE = list(
       description = "Current-smoker indicator (individual records) or the arm's current-smoker fraction (aggregated records), on a 0-1 scale.",
-      units = "(binary on individual records; fraction 0-1 on aggregated records)",
+      units = "(binary)",
       type = "binary",
       reference_category = "Centred at the pooled current-smoker fraction 0.463, so the typical value corresponds to a mixed arm rather than to either smoking status.",
-      notes = "Source column FL_SMOK, coded 1 = current smoker, matching the canonical SMOKE coding exactly (no transformation). Entered as '(1 + THETA(66)*(IMPFL_SMOK - 0.463))' with e_smoke_base = +0.0365392, i.e. a current smoker has a 3.7% higher FEV1 baseline than a non-current smoker -- the paper quotes 3.6% (Section 4) and cautions explicitly that this is NOT causal: patients tend to stop smoking at more severe COPD stages. Set to the sentinel -99 when the arm's smoking fraction was not reported, which activates the source's fixed-coefficient logistic imputation (13.5% of records were missing, per Supporting Information Table S5 discussion).",
+      notes = "Source column FL_SMOK, coded 1 = current smoker, matching the canonical SMOKE coding exactly (no transformation). Entered as '(1 + THETA(66)*(IMPFL_SMOK - 0.463))' with e_smoke_base = +0.0365392, i.e. a current smoker has a 3.7% higher FEV1 baseline than a non-current smoker -- the paper quotes 3.6% (Section 4) and cautions explicitly that this is NOT causal: patients tend to stop smoking at more severe COPD stages. Set to the sentinel -99 when the arm's smoking fraction was not reported, which activates the source's fixed-coefficient logistic imputation (13.5% of records were missing, per Supporting Information Table S5 discussion). Units: binary on individual records; fraction 0-1 on aggregated records.",
       source_name = "FL_SMOK"
     ),
     DIS_COPD_GOLD = list(
       description = "GOLD spirometric severity stage as an ordinal 1-4 category (1 = mild, 2 = moderate, 3 = severe, 4 = very severe). Used on INDIVIDUAL-patient records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "3 (severe), the cohort median and the model's centring constant.",
-      notes = "Source column FL_COPD; Supporting Information Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. Set to the sentinel -99 when missing, which the source replaces with the median stage 3 (0.62% of records; paper Section 2.4). On AGGREGATED records this column is not used -- the arm's severity is the midpoint of DIS_COPD_GOLD_LOW and DIS_COPD_GOLD_HIGH instead. The combined model uses a SINGLE linear slope in the stage, not the hockey-stick of the sibling individual-patient model: that linearization is deliberate and is the paper's remedy for aggregation bias (Section 2.3.1, 'the covariate effects of lowest/highest disease severity on baseline ... was revised to a single covariate (lowest+highest)/2 on baseline to keep consistent with IPD part of the model'). The source keeps the two hockey-stick slopes in the control stream as THETA(64) and THETA(65) but fixes both to zero.",
+      notes = "Source column FL_COPD; Supporting Information Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. Set to the sentinel -99 when missing, which the source replaces with the median stage 3 (0.62% of records; paper Section 2.4). On AGGREGATED records this column is not used -- the arm's severity is the midpoint of DIS_COPD_GOLD_LOW and DIS_COPD_GOLD_HIGH instead. The combined model uses a SINGLE linear slope in the stage, not the hockey-stick of the sibling individual-patient model: that linearization is deliberate and is the paper's remedy for aggregation bias (Section 2.3.1, 'the covariate effects of lowest/highest disease severity on baseline ... was revised to a single covariate (lowest+highest)/2 on baseline to keep consistent with IPD part of the model'). The source keeps the two hockey-stick slopes in the control stream as THETA(64) and THETA(65) but fixes both to zero. Units: ordinal stage 1-4.",
       source_name = "FL_COPD"
     ),
     DIS_COPD_GOLD_LOW = list(
       description = "Lowest GOLD spirometric stage admitted by the trial's inclusion criteria, as an ordinal 1-4 category. Used on AGGREGATED-data records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "n/a -- combined with DIS_COPD_GOLD_HIGH into the arm's mean stage, which is centred at 3.",
-      notes = "Source column LOWDS. A published trial reports its inclusion range rather than a per-patient severity distribution, so the aggregated arm's mean severity is taken as the midpoint (DIS_COPD_GOLD_LOW + DIS_COPD_GOLD_HIGH) / 2 (control stream 'IF (DTYPE.EQ.1) IMPFL_COPD=(LOWDSact+HIGHDSact)/2'). Also enters the fixed-coefficient regressions that impute missing background-therapy fractions, where it is centred at 2.",
+      notes = "Source column LOWDS. A published trial reports its inclusion range rather than a per-patient severity distribution, so the aggregated arm's mean severity is taken as the midpoint (DIS_COPD_GOLD_LOW + DIS_COPD_GOLD_HIGH) / 2 (control stream 'IF (DTYPE.EQ.1) IMPFL_COPD=(LOWDSact+HIGHDSact)/2'). Also enters the fixed-coefficient regressions that impute missing background-therapy fractions, where it is centred at 2. Units: ordinal stage 1-4.",
       source_name = "LOWDS"
     ),
     DIS_COPD_GOLD_HIGH = list(
       description = "Highest GOLD spirometric stage admitted by the trial's inclusion criteria, as an ordinal 1-4 category. Used on AGGREGATED-data records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "n/a -- combined with DIS_COPD_GOLD_LOW into the arm's mean stage, which is centred at 3.",
-      notes = "Source column HIGHDS. See DIS_COPD_GOLD_LOW. In the background-therapy imputation regressions it is centred at 4.",
+      notes = "Source column HIGHDS. See DIS_COPD_GOLD_LOW. In the background-therapy imputation regressions it is centred at 4. Units: ordinal stage 1-4.",
       source_name = "HIGHDS"
     ),
 
     # ---- Background (non-randomized) therapy in the arm -------------------
     BGTHER_ICS_RUNIN_PCT = list(
       description = "Percentage of the arm receiving background inhaled corticosteroid during the run-in period, before randomized treatment begins.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background inhaled corticosteroid).",
-      notes = "Source column ICSpRUNIN. Determines the FEV1 already present at time 0 from background therapy, and also the starting point of the corticosteroid effect-onset time course (control stream 'ICSTC = ICSR/100 + (1-ICSR/100)*(1-EXP(-DSCS*TIME))'), so that an arm already on inhaled corticosteroids starts part-way up the onset curve. The background contribution is valued at the fluticasone propionate b.i.d. Emax (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'). Sentinel 9999 means completely unknown and is treated as 0; sentinel 7777 means the class was used but the fraction was not reported and activates the source's fixed-coefficient logistic imputation.",
+      notes = "Source column ICSpRUNIN. Determines the FEV1 already present at time 0 from background therapy, and also the starting point of the corticosteroid effect-onset time course (control stream 'ICSTC = ICSR/100 + (1-ICSR/100)*(1-EXP(-DSCS*TIME))'), so that an arm already on inhaled corticosteroids starts part-way up the onset curve. The background contribution is valued at the fluticasone propionate b.i.d. Emax (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'). Sentinel 9999 means completely unknown and is treated as 0; sentinel 7777 means the class was used but the fraction was not reported and activates the source's fixed-coefficient logistic imputation. Units: % of patients in the arm (0-100).",
       source_name = "ICSpRUNIN"
     ),
     BGTHER_LABA_RUNIN_PCT = list(
       description = "Percentage of the arm receiving a background long-acting beta-2 agonist during the run-in period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background LABA).",
-      notes = "Source column LABApRUNIN. Valued at the salmeterol effect (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol') and sets the starting point of the once-daily beta-agonist onset curve. Sentinels 9999 (unknown, treated as 0) and 7777 (imputed) as for BGTHER_ICS_RUNIN_PCT.",
+      notes = "Source column LABApRUNIN. Valued at the salmeterol effect (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol') and sets the starting point of the once-daily beta-agonist onset curve. Sentinels 9999 (unknown, treated as 0) and 7777 (imputed) as for BGTHER_ICS_RUNIN_PCT. Units: % of patients in the arm (0-100).",
       source_name = "LABApRUNIN"
     ),
     BGTHER_LAAC_RUNIN_PCT = list(
       description = "Percentage of the arm receiving a background long-acting anticholinergic during the run-in period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background LAAC).",
-      notes = "Source column LAACpRUNIN. Valued at the tiotropium HandiHaler effect at its 18 ug/day reference dose (control stream 'LAAC = DE20CD*LAACR/100 ;based on tiotropium HandiHaler', where DE20CD carries no onset time course) and sets the starting point of the once-daily anticholinergic onset curve. Sentinels 9999 and 7777 as above.",
+      notes = "Source column LAACpRUNIN. Valued at the tiotropium HandiHaler effect at its 18 ug/day reference dose (control stream 'LAAC = DE20CD*LAACR/100 ;based on tiotropium HandiHaler', where DE20CD carries no onset time course) and sets the starting point of the once-daily anticholinergic onset curve. Sentinels 9999 and 7777 as above. Units: % of patients in the arm (0-100).",
       source_name = "LAACpRUNIN"
     ),
     BGTHER_ICS_MAINT_PCT = list(
       description = "Percentage of the arm receiving background inhaled corticosteroid during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background inhaled corticosteroid).",
-      notes = "Source column ICSpMAINT. Replaces the run-in fraction for every record after time 0 (control stream: the run-in contributions are carried at TIME = 0 and the maintenance contributions at TIME > 0). Sentinels 9999 and 7777 as for the run-in columns; the imputation uses the same regression and the same random effect, so an arm whose run-in and maintenance fractions are both missing receives the same imputed value for both.",
+      notes = "Source column ICSpMAINT. Replaces the run-in fraction for every record after time 0 (control stream: the run-in contributions are carried at TIME = 0 and the maintenance contributions at TIME > 0). Sentinels 9999 and 7777 as for the run-in columns; the imputation uses the same regression and the same random effect, so an arm whose run-in and maintenance fractions are both missing receives the same imputed value for both. Units: % of patients in the arm (0-100).",
       source_name = "ICSpMAINT"
     ),
     BGTHER_LABA_MAINT_PCT = list(
       description = "Percentage of the arm receiving a background long-acting beta-2 agonist during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background LABA).",
-      notes = "Source column LABApMAINT. See BGTHER_ICS_MAINT_PCT.",
+      notes = "Source column LABApMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100).",
       source_name = "LABApMAINT"
     ),
     BGTHER_LAAC_MAINT_PCT = list(
       description = "Percentage of the arm receiving a background long-acting anticholinergic during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background LAAC).",
-      notes = "Source column LAACpMAINT. See BGTHER_ICS_MAINT_PCT.",
+      notes = "Source column LAACpMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100).",
       source_name = "LAACpMAINT"
     ),
 
@@ -470,7 +470,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # Table S3.
 
     # ---- Effect-onset rates ---------------------------------------------
-    lonset_ai   <- -0.950958 ; label("log onset rate of the anti-inflammatory effect (log 1/week)")   # Table S3 'Log of onset rate of anti-inflammatory treatments (log (week^-1))' = -0.951 (RSE 12.3%); shared by the corticosteroid and PDE4-inhibitor time courses
+    lonset_ai   <- -0.950958 ; label("log onset rate of the anti-inflammatory effect (1/week)")   # Table S3 'Log of onset rate of anti-inflammatory treatments (log (week^-1))' = -0.951 (RSE 12.3%); shared by the corticosteroid and PDE4-inhibitor time courses
     onset_qdba  <-  9.36613  ; label("Onset rate of the once-daily beta-agonist effect (1/week)")     # Table S3 'Onset rate for q.d. LABA bronchodilator (week^-1)' = 9.37 (RSE 8.4%)
     onset_qdac  <- 11.5118   ; label("Onset rate of the once-daily anticholinergic effect (1/week)")  # Table S3 'Onset rate for q.d. LAAC bronchodilators (week^-1)' = 11.5 (RSE 10.0%)
 
@@ -512,44 +512,44 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     postbd_recon   <- 0.884349 ; label("Post-bronchodilator baseline reconciliation factor (unitless)")      # Table S3 'Post-bronchodilator correction' = 0.884 (RSE 1.3%); applies only via FEV1_PBD_ANCHOR
 
     # ---- log ED50 values (log ug/day of total daily dose) ----------------
-    led50_acli_qd  <- 3.60989  ; label("log ED50 for aclidinium q.d. (log ug/day)")        # Table S3 'Log of ED50 for aclidinium q.d.' = 3.61 (RSE 30.2%)
-    led50_acli_bid <- 5.3772   ; label("log ED50 for aclidinium b.i.d. (log ug/day)")      # Table S3 'Log of ED50 for aclidinium b.i.d.' = 5.38 (RSE 11.9%)
-    led50_bud      <- 5.68377  ; label("log ED50 for budesonide (log ug/day)")             # Table S3 'Log of ED50 for budesonide' = 5.68 (RSE 19.7%)
-    led50_form     <- 1.36718  ; label("log ED50 for formoterol (log ug/day)")             # Table S3 'Log of ED50 for formoterol' = 1.37 (RSE 53.0%); arformoterol's ED50 is half of this
-    led50_indac    <- 0.963735 ; label("log ED50 for indacaterol (log ug/day)")            # Table S3 'Log of ED50 for indacaterol' = 0.964 (RSE 189.8%)
-    led50_glyco    <- 2.20241  ; label("log ED50 for glycopyrronium (log ug/day)")         # Table S3 'Log of ED50 for glycopyrronium' = 2.2 (RSE 15.4%)
-    led50_roflu    <- 5.1029   ; label("log ED50 for roflumilast (log ug/day)")            # Table S3 'Log of ED50 for roflumilast' = 5.1 (RSE 19.2%)
-    led50_tio      <- 0.961315 ; label("log ED50 for tiotropium HandiHaler (log ug/day)")  # Table S3 'Log of ED50 for tiotropium (Handihaler)' = 0.961 (RSE 52.0%); the Respimat ED50 is derived from this, not estimated
-    led50_vil      <- 1.2732   ; label("log ED50 for vilanterol (log ug/day)")             # Table S3 'Log of ED50 for vilanterol' = 1.27 (RSE 80.3%)
-    led50_rev      <- 3.78054  ; label("log ED50 for revefenacin (log ug/day)")            # Table S3 'Log of ED50 for revefenacin' = 3.78 (RSE 14.8%)
-    led50_olo      <- 0.465982 ; label("log ED50 for olodaterol q.d. (log ug/day)")        # Table S3 'Log of ED50 for olodaterol' = 0.465 (RSE 105.2%)
-    led50_bat      <- 3.19838  ; label("log ED50 for batefenterol q.d. (log ug/day)")      # Table S3 'Log of ED50 for batefenterol' = 3.2 (RSE 19.9%)
-    led50_ff       <- 2.61137  ; label("log ED50 for fluticasone furoate q.d. (log ug/day)") # Table S3 'Log of ED50 for fluticasone q.d.' = 2.61 (RSE 139.5%); the control stream names it 'log.ED50.FF.QD' and uses it for drug 32, fluticasone furoate
+    led50_acli_qd  <- 3.60989  ; label("log ED50 for aclidinium q.d. (ug/day)")        # Table S3 'Log of ED50 for aclidinium q.d.' = 3.61 (RSE 30.2%)
+    led50_acli_bid <- 5.3772   ; label("log ED50 for aclidinium b.i.d. (ug/day)")      # Table S3 'Log of ED50 for aclidinium b.i.d.' = 5.38 (RSE 11.9%)
+    led50_bud      <- 5.68377  ; label("log ED50 for budesonide (ug/day)")             # Table S3 'Log of ED50 for budesonide' = 5.68 (RSE 19.7%)
+    led50_form     <- 1.36718  ; label("log ED50 for formoterol (ug/day)")             # Table S3 'Log of ED50 for formoterol' = 1.37 (RSE 53.0%); arformoterol's ED50 is half of this
+    led50_indac    <- 0.963735 ; label("log ED50 for indacaterol (ug/day)")            # Table S3 'Log of ED50 for indacaterol' = 0.964 (RSE 189.8%)
+    led50_glyco    <- 2.20241  ; label("log ED50 for glycopyrronium (ug/day)")         # Table S3 'Log of ED50 for glycopyrronium' = 2.2 (RSE 15.4%)
+    led50_roflu    <- 5.1029   ; label("log ED50 for roflumilast (ug/day)")            # Table S3 'Log of ED50 for roflumilast' = 5.1 (RSE 19.2%)
+    led50_tio      <- 0.961315 ; label("log ED50 for tiotropium HandiHaler (ug/day)")  # Table S3 'Log of ED50 for tiotropium (Handihaler)' = 0.961 (RSE 52.0%); the Respimat ED50 is derived from this, not estimated
+    led50_vil      <- 1.2732   ; label("log ED50 for vilanterol (ug/day)")             # Table S3 'Log of ED50 for vilanterol' = 1.27 (RSE 80.3%)
+    led50_rev      <- 3.78054  ; label("log ED50 for revefenacin (ug/day)")            # Table S3 'Log of ED50 for revefenacin' = 3.78 (RSE 14.8%)
+    led50_olo      <- 0.465982 ; label("log ED50 for olodaterol q.d. (ug/day)")        # Table S3 'Log of ED50 for olodaterol' = 0.465 (RSE 105.2%)
+    led50_bat      <- 3.19838  ; label("log ED50 for batefenterol q.d. (ug/day)")      # Table S3 'Log of ED50 for batefenterol' = 3.2 (RSE 19.9%)
+    led50_ff       <- 2.61137  ; label("log ED50 for fluticasone furoate q.d. (ug/day)") # Table S3 'Log of ED50 for fluticasone q.d.' = 2.61 (RSE 139.5%); the control stream names it 'log.ED50.FF.QD' and uses it for drug 32, fluticasone furoate
 
     # ---- Bronchodilator class interaction --------------------------------
     int_labd <- 1.35496 ; label("LABA / LAAC / MABA interaction exponent (unitless)")  # Table S3 'LABD interaction parameter' = 1.35 (RSE 3.2%); combines the class effects as (sum of class^int)^(1/int), which is INFRA-additive for int > 1
 
     # ---- Covariate effects on baseline -----------------------------------
-    e_age_base       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
-    e_gold_base      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
-    e_incl_exac_base <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
-    e_sexf_base      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
-    e_smoke_base     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
+    e_age_base       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4 (1/year)")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
+    e_gold_base      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3 (unitless)")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
+    e_incl_exac_base <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history (unitless)") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
+    e_sexf_base      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1 (unitless)")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
+    e_smoke_base     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1 (unitless)")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
 
     # The individual-patient model's hockey-stick GOLD slopes on baseline and
     # its GOLD slope on the disease-progression slope were both dropped in the
     # combined model; the source keeps them in the control stream fixed to zero.
-    e_gold_lo_base <- fixed(0) ; label("Second GOLD slope on baseline below stage 3 (fractional per stage)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
-    e_gold_hi_base <- fixed(0) ; label("Second GOLD slope on baseline above stage 3 (fractional per stage)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
-    e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope (fractional per stage)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
+    e_gold_lo_base <- fixed(0) ; label("Second GOLD slope on baseline below stage 3; fractional per stage (unitless)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
+    e_gold_hi_base <- fixed(0) ; label("Second GOLD slope on baseline above stage 3; fractional per stage (unitless)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
+    e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope; fractional per stage (unitless)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
 
     # ---- Covariate effects of the predicted baseline on drug effects ------
     # Linearized from the published aggregated-data model's step function at a
     # baseline of 1.2 L (paper Section 2.3.1). Table S3 keeps the step-function
     # wording 'Effect of predicted baseline <1.2 L on ...' for these rows; the
     # control stream shows the linear form actually fitted.
-    e_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
-    e_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
+    e_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L (1/L)") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
+    e_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L (1/L)")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
 
     # $THETA (31) '0 FIX ; Incr.LOWDS.MHLA', the medical-history adjustment of
     # the lowest admitted disease-severity class, was estimated to zero and the
@@ -560,7 +560,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # ---- Residual error ---------------------------------------------------
     # Two different error models, selected by DTYPE_AGGREGATED (paper Eq. 10).
     addSd_FEV1  <- sqrt(0.040742)   ; label("Additive residual SD for an aggregated arm-mean record, before the 1/sqrt(N_ARM) weight (L)") # Table S3 'Variance of the additive residual error of AD' = 0.0407 (RSE 2.8%); $SIGMA (1.) = 0.040742. NONMEM $SIGMA is a VARIANCE, so the SD is sqrt(0.040742) = 0.2018
-    powSd_FEV1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record (L^(1-powExp_FEV1))") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
+    powSd_FEV1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record; L^(1-powExp_FEV1) (not stated)") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
     powExp_FEV1 <- 0.629635         ; label("Power of the prediction in the individual-patient residual-error model (unitless)") # Table S3 'power error index for IPD error model' = 0.63 (RSE 4.1%); $THETA (68) = 0.629635
 
     # ==================================================================
@@ -605,7 +605,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
 
     # Scale parameters for the N(0,1) random-effect carriers above.
     cv_base     <-  0.236954 ; label("Between-subject log-SD of baseline FEV1 (unitless)")                       # Table S3 'IIV CV for baseline' = 0.237 (RSE 1.4%); $THETA (63)
-    lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (log L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
+    lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
     isv_cv_bd   <- fixed(0.193)  ; label("Between-study SD of the fractional bronchodilator effect (unitless)")  # Table S3 'ISV CV for bronchodilator efficacy' = 0.193*; $THETA (48)
     isv_cv_ai   <- fixed(0.422)  ; label("Between-study SD of the fractional anti-inflammatory effect (unitless)") # Table S3 'ISV CV for anti-inflammatory efficacy' = 0.422*; $THETA (29)
   })

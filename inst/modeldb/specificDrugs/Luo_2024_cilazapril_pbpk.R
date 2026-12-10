@@ -142,12 +142,12 @@ Luo_2024_cilazapril_pbpk <- function() {
   ini({
     # ================= CILAZAPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(0.1997));       label("cilazapril hepatic CES1 intrinsic clearance (log L/min)")  # Table 2: CLint 199.7 mL/min (footnote c, recalculated from CL_L,b); CLb 205 mL/min
-    lcl_int_k            <- fixed(log(0.118095));     label("cilazapril renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 118.095 mL/min [ref 52]
-    lvc                  <- fixed(log(18.23));        label("cilazapril systemic apparent volume of distribution (log L)")  # Table 2: Vsys 18.23 L [ref 51] (footnote f, simulated by WinNonlin)
-    lk12                 <- fixed(log(0.00325));      label("cilazapril central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.00325 1/min [ref 51] (footnote f)
-    lk21                 <- fixed(log(0.00155));      label("cilazapril peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.00155 1/min [ref 51] (footnote f)
-    lka                  <- fixed(log(0.099));        label("cilazapril gut-lumen absorption rate constant (log 1/min)")  # Table 2: ka 0.099 1/min [ref 53] (footnote g, calculated by WinNonlin)
+    lcl_int_h            <- fixed(log(0.1997));       label("cilazapril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 199.7 mL/min (footnote c, recalculated from CL_L,b); CLb 205 mL/min
+    lcl_int_k            <- fixed(log(0.118095));     label("cilazapril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 118.095 mL/min [ref 52]
+    lvc                  <- fixed(log(18.23));        label("cilazapril systemic apparent volume of distribution (L)")  # Table 2: Vsys 18.23 L [ref 51] (footnote f, simulated by WinNonlin)
+    lk12                 <- fixed(log(0.00325));      label("cilazapril central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.00325 1/min [ref 51] (footnote f)
+    lk21                 <- fixed(log(0.00155));      label("cilazapril peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.00155 1/min [ref 51] (footnote f)
+    lka                  <- fixed(log(0.099));        label("cilazapril gut-lumen absorption rate constant (1/min)")  # Table 2: ka 0.099 1/min [ref 53] (footnote g, calculated by WinNonlin)
     kp_liver             <- fixed(1.32);              label("cilazapril liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut               <- fixed(1.31);              label("cilazapril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(1.43);              label("cilazapril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
@@ -156,10 +156,10 @@ Luo_2024_cilazapril_pbpk <- function() {
 
     # ================= CILAZAPRILAT (active metabolite) =================
     # Luo 2024 Table 2, cilazaprilat row.
-    lcl_int_k_cilat      <- fixed(log(0.07548));      label("cilazaprilat renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 75.48 mL/min [ref 52]
-    lvc_cilat            <- fixed(log(10.3517));      label("cilazaprilat systemic apparent volume of distribution (log L)")  # Table 2: Vsys 10.3517 L [ref 51] (footnote f)
-    lk12_cilat           <- fixed(log(0.00084));      label("cilazaprilat central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.00084 1/min [ref 51] (footnote f)
-    lk21_cilat           <- fixed(log(0.008));        label("cilazaprilat peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.008 1/min [ref 51] (footnote f)
+    lcl_int_k_cilat      <- fixed(log(0.07548));      label("cilazaprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 75.48 mL/min [ref 52]
+    lvc_cilat            <- fixed(log(10.3517));      label("cilazaprilat systemic apparent volume of distribution (L)")  # Table 2: Vsys 10.3517 L [ref 51] (footnote f)
+    lk12_cilat           <- fixed(log(0.00084));      label("cilazaprilat central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.00084 1/min [ref 51] (footnote f)
+    lk21_cilat           <- fixed(log(0.008));        label("cilazaprilat peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.008 1/min [ref 51] (footnote f)
     kp_liver_cilat       <- fixed(1.28);              label("cilazaprilat liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut_cilat         <- fixed(1.22);              label("cilazaprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_cilat      <- fixed(1.42);              label("cilazaprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)

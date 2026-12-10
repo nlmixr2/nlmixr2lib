@@ -260,9 +260,9 @@ PonceBobadilla_2023_upadacitinib <- function() {
     etalka_ir ~ 0.509796 # OSM Table 6 'ISV on Immediate-Release KA (%)' = 71.4; 0.714^2 = 0.509796
 
     # ---------------- Residual error ----------------------------------------
-    propSdPhase1 <- 0.261
+    propSd_Cc_phase1 <- 0.261
     label("Proportional residual error SD, phase I studies (fraction)") # OSM Table 6 'Proportional Error (Phase 1) SD' = 0.261 (95% CI 0.258-0.264)
-    propSdPhase23 <- 0.456
+    propSd_Cc_phase23 <- 0.456
     label("Proportional residual error SD, phase II/III studies (fraction)") # OSM Table 6 'Proportional Error (Phase 2/3) SD' = 0.456 (95% CI 0.447-0.465)
     addSdBase <- 0.115
     label("Additive residual error SD (ng/mL)") # OSM Table 6 'Additive Error SD (ng/mL)' = 0.115 (95% CI 0.110-0.120)
@@ -333,7 +333,7 @@ PonceBobadilla_2023_upadacitinib <- function() {
     early <- 0
     if (tad(depot) < 2) early <- 1
     ruv_scale <- 1 + (ruv_early - 1) * early
-    propSd <- ruv_scale * (propSdPhase1 * STUDY_UPA_PHASE1 + propSdPhase23 * (1 - STUDY_UPA_PHASE1))
+    propSd <- ruv_scale * (propSd_Cc_phase1 * STUDY_UPA_PHASE1 + propSd_Cc_phase23 * (1 - STUDY_UPA_PHASE1))
     addSd <- ruv_scale * addSdBase
     Cc ~ add(addSd) + prop(propSd)
   })

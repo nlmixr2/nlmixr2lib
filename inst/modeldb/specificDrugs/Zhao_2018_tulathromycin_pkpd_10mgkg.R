@@ -107,7 +107,7 @@ Zhao_2018_tulathromycin_pkpd_10mgkg <- function() {
     e0 <- 2.65
     label("Change in H. parasuis count over 24 h in drug-free serum (log10 CFU/mL)") # Zhao 2018 Table 6, 10 mg/kg, 'Emax' = 2.65 log10 CFU/mL
     emax <- -4.01
-    label("Maximal change in H. parasuis count over 24 h (log10 CFU/mL; negative = reduction)") # Zhao 2018 Table 6, 10 mg/kg, 'E0' = -4.01 log10 CFU/mL
+    label("Maximal change in H. parasuis count over 24 h; negative = reduction (log10 CFU/mL)") # Zhao 2018 Table 6, 10 mg/kg, 'E0' = -4.01 log10 CFU/mL
     lec50 <- log(26.0)
     label("AUC0-24h/MIC producing half the maximal effect EC50 (h)") # Zhao 2018 Table 6, 10 mg/kg, EC50 = 26.0
     lhill <- log(10.0)
@@ -127,7 +127,7 @@ Zhao_2018_tulathromycin_pkpd_10mgkg <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Zhao 2018)") # Zhao 2018 Table 6 reports R^2 = 1 only
+    label("Additive residual SD; 0; not reported in Zhao 2018 (log10 CFU/mL)") # Zhao 2018 Table 6 reports R^2 = 1 only
   })
 
   model({

@@ -153,7 +153,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     koff     <- fixed(0.04)    ; label("sst2 dissociation rate (1/min)")                          # Table S1, k_off = 0.04
     kd       <- fixed(1)       ; label("sst2 dissociation constant (nmol/L)")                     # Table S1, KD = 1; k_on = k_off / KD
     lam_pb   <- fixed(0.00109) ; label("Physical decay rate of 212Pb (1/min)")                    # Table S1, lambda_phy(212Pb) = 0.00109
-    f_diss   <- fixed(0.16)    ; label("Fraction of 212Pb decays to excited 212Bi that free the 212Bi from the chelator") # Table S1, f = 0.16
+    f_diss   <- fixed(0.16)    ; label("Fraction of 212Pb decays to excited 212Bi that free the 212Bi from the chelator (fraction)") # Table S1, f = 0.16
     lam_bib  <- fixed(0.00732) ; label("Beta decay rate of 212Bi (1/min)")                        # Table S1, lambda_phy,beta(212Bi) = 0.00732
     lam_bia  <- fixed(0.00412) ; label("Alpha decay rate of 212Bi (1/min)")                       # Table S1, lambda_phy,alpha(212Bi) = 0.00412
     lam_tl   <- fixed(0.22360) ; label("Beta decay rate of 208Tl (1/min)")                        # Table S1, lambda_phy,beta(208Tl) = 0.22360
@@ -161,8 +161,8 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     krec     <- fixed(0.05)    ; label("Recycling rate from early endosomes (1/min)")             # Table S1, lambda_rec = 0.05; Methods 2.1
     krel_nt  <- fixed(0)       ; label("Release rate, normal tissues other than pancreas and kidneys (1/min)") # Table S1, lambda_rel,NT = 0.0 (preliminary fit)
     krel_tum <- fixed(0)       ; label("Release rate, tumour (1/min)")                            # Table S1, lambda_rel,T = 0.0 (preliminary fit)
-    rratio_adrenal <- fixed(0.4)  ; label("Adrenal sst2 density relative to pancreas")            # Table S1, [R_Ad] = 0.4 * [R_pan]
-    rratio_gi      <- fixed(0.75) ; label("GI sst2 density relative to pancreas")                 # Table S1, [R_GI] = 0.75 * [R_pan]
+    rratio_adrenal <- fixed(0.4)  ; label("Adrenal sst2 density relative to pancreas (unitless)")            # Table S1, [R_Ad] = 0.4 * [R_pan]
+    rratio_gi      <- fixed(0.75) ; label("GI sst2 density relative to pancreas (unitless)")                 # Table S1, [R_GI] = 0.75 * [R_pan]
 
     # ---- Free 212Bi binding in blood (Table S1, from the rat 212Bi PBPK) --
     kass_rbc   <- fixed(0.01)  ; label("Association rate of free 212Bi with red blood cells (1/min)") # Table S1, Bi-RBC-ass = 0.01
@@ -187,20 +187,20 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
 
     # ---- Kidney (Table S1) -------------------------------------------------
     gfr          <- fixed(0.0001)    ; label("Glomerular filtration rate (L/min)")                  # Table S1, GFR = 0.0001
-    theta_p      <- fixed(0.97)      ; label("Sieving coefficient ratio, peptide")                  # Table S1, Theta_p = 0.97
-    fexc_p       <- fixed(0.98)      ; label("Excretion fraction, peptide")                         # Table S1, f_exc,p = 0.98
-    theta_f      <- fixed(1)         ; label("Sieving coefficient ratio, free radionuclides")       # Table S1, Theta_f = 1
-    fexc_f       <- fixed(0)         ; label("Excretion fraction, free radionuclides")              # Table S1, f_exc,f = 0.0
+    theta_p      <- fixed(0.97)      ; label("Sieving coefficient ratio, peptide (unitless)")                  # Table S1, Theta_p = 0.97
+    fexc_p       <- fixed(0.98)      ; label("Excretion fraction, peptide (fraction)")                         # Table S1, f_exc,p = 0.98
+    theta_f      <- fixed(1)         ; label("Sieving coefficient ratio, free radionuclides (unitless)")       # Table S1, Theta_f = 1
+    fexc_f       <- fixed(0)         ; label("Excretion fraction, free radionuclides (fraction)")              # Table S1, f_exc,f = 0.0
     v_tub        <- fixed(0.0001449) ; label("Volume of the kidney proximal tubules (L)")           # Table S1, V_K_Prox_Tub = 0.0001449
     kendo_kidney <- fixed(0.03)      ; label("Renal non-specific tubular uptake rate (1/min)")      # Table S1, lambda_Endo,k = 0.03; Methods 2.1
 
     # ---- Mouse physiology (Table S1) ---------------------------------------
     bw              <- fixed(0.03)  ; label("Body weight of the standard mouse (kg)")         # Table S1, BW = 0.03
     hct             <- fixed(0.45)  ; label("Hematocrit (fraction)")                          # Table S1, H = 0.45
-    fsc             <- fixed(0.86)  ; label("Red-cell volume scaling factor")                 # Table S1, f_sc = 0.86
+    fsc             <- fixed(0.86)  ; label("Red-cell volume scaling factor (unitless)")                 # Table S1, f_sc = 0.86
     vtot_tumor      <- fixed(300e-6); label("Total tumour volume (L)")                        # Table S1, V_T,total = 300e-6
-    vfrac_tumor_int <- fixed(0.4)   ; label("Tumour interstitial volume fraction")            # Table S1, v_t,int = 0.4
-    vfrac_tumor_v   <- fixed(0.1)   ; label("Tumour vascular volume fraction")                # Table S1, v_t,v = 0.1
+    vfrac_tumor_int <- fixed(0.4)   ; label("Tumour interstitial volume fraction (fraction)")            # Table S1, v_t,int = 0.4
+    vfrac_tumor_v   <- fixed(0.1)   ; label("Tumour vascular volume fraction (fraction)")                # Table S1, v_t,v = 0.1
   })
 
   model({

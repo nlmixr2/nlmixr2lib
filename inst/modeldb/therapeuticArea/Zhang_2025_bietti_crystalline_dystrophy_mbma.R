@@ -148,7 +148,7 @@ Zhang_2025_bietti_crystalline_dystrophy_mbma <- function() {
     # equation 2, P_i = P_TV * exp(eta_i); supplement appendix 4 model 102,
     # "ETA: Exponential type", selected as the base model). log() of the
     # published linear-scale estimate is the exact nlmixr2 equivalent.
-    lslope <- log(0.0566); label("Log rate of BCVA loss on the LogMAR scale (LogMAR/year)")
+    lslope <- log(0.0566); label("Log rate of BCVA loss on the LogMAR scale; LogMAR/year (1/year)")
     # Zhang 2025 supplement appendix 7, "Final model / Parameter of population / K": estimate 0.0566 (RSE 10.1%), 95% CI 0.0454 to 0.0678. Bootstrap (1000 successes) median 0.0564, 95% CI 0.0452 to 0.0694.
 
     # Between-EYE (not between-study) exponential random effect on the
@@ -169,7 +169,7 @@ Zhang_2025_bietti_crystalline_dystrophy_mbma <- function() {
     # normal distribution with mean 0 and variance sigma_i,1^2 and
     # sigma_i,2^2" (supplement text following equations 4 to 6). nlmixr2's
     # add() also takes an SD, so the published value is used unchanged.
-    addSd <- 0.336; label("Additive residual error standard deviation on the LogMAR scale (LogMAR)")
+    addSd <- 0.336; label("Additive residual error standard deviation on the LogMAR scale; LogMAR (unitless)")
     # Zhang 2025 supplement appendix 7, "Intra-individual random effect parameters / sigma (ADD)": estimate 0.336 (RSE 5.3%), 95% CI 0.301 to 0.371. Bootstrap median 0.336, 95% CI 0.205 to 0.446.
   })
 

@@ -167,15 +167,15 @@ McCarthy_2026_vancomycin_colin <- function() {
 
     # Maturation, decline and creatinine shape: held at the Colin 2019 values
     # (control stream $THETA(5)-(9) FIX), log scale as in the stream.
-    ltdec50 <- fixed(4.12); label("Postmenstrual age at 50% clearance decline (log years)")
+    ltdec50 <- fixed(4.12); label("Postmenstrual age at 50% clearance decline (year)")
     # control stream $THETA(5) DEG50 4.12 FIX (exp = 61.6 years)
-    ltmat50 <- fixed(-0.113); label("Postmenstrual age at 50% clearance maturation (log years)")
+    ltmat50 <- fixed(-0.113); label("Postmenstrual age at 50% clearance maturation (year)")
     # control stream $THETA(6) MAT50 -0.113 FIX (exp = 0.893 years)
-    lhill_mat <- fixed(1.06); label("Hill coefficient of clearance maturation (log unitless)")
+    lhill_mat <- fixed(1.06); label("Hill coefficient of clearance maturation (unitless)")
     # control stream $THETA(7) GAM 1.06 FIX (exp = 2.89)
-    lhill_dec <- fixed(0.807); label("Hill coefficient of clearance decline (log unitless)")
+    lhill_dec <- fixed(0.807); label("Hill coefficient of clearance decline (unitless)")
     # control stream $THETA(8) GAM2 0.807 FIX, used as GAM2 = -EXP(THETA(8)) (exp = 2.24)
-    le_creat_cl <- fixed(-0.433); label("Exponential serum-creatinine coefficient on CL (log dL/mg)")
+    le_creat_cl <- fixed(-0.433); label("Exponential serum-creatinine coefficient on CL (dL/mg)")
     # control stream $THETA(9) EXPO2 -0.433 FIX (exp = 0.649 dL/mg)
 
     e_cancer_ped_cl <- 0.0563011; label("Fractional increase in CL for paediatric oncology patients (unitless)")

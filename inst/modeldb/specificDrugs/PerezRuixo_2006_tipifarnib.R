@@ -73,43 +73,43 @@ PerezRuixo_2006_tipifarnib <- function() {
     #   DIS_HEALTHY = 0 (cancer patient), FORM_SOLUTION = 0 (solid oral form),
     #   WT = 70 kg, TBILI = 9 umol/L. All apparent / true clearances in L/h,
     #   volumes in L, ka in 1/h, durations in h.
-    lcl  <- log(21.9);  label("Systemic clearance (CL, L/h) for cancer patients at TBILI = 9 umol/L")         # Perez-Ruixo 2006 Table 4: CL cancer = 21.9 L/h (footnote a normalises to TBIL = 9 umol/L)
-    lvc  <- log(54.9);  label("Central volume of distribution (V2, L per 70 kg) for cancer patients")          # Perez-Ruixo 2006 Table 4: V2 cancer = 54.9 L / 70 kg
+    lcl  <- log(21.9);  label("Systemic clearance for cancer patients at TBILI = 9 umol/L (L/h)")         # Perez-Ruixo 2006 Table 4: CL cancer = 21.9 L/h (footnote a normalises to TBIL = 9 umol/L)
+    lvc  <- log(54.9);  label("Central volume of distribution for cancer patients (L)")          # Perez-Ruixo 2006 Table 4: V2 cancer = 54.9 L / 70 kg
     lq   <- log(4.11);  label("Inter-compartmental clearance Q3 to peripheral1 (L/h)")                         # Perez-Ruixo 2006 Table 4: Q3 = 4.11 L/h (cancer = healthy)
     lvp  <- log(92.4);  label("First peripheral volume of distribution (L)")                                # Perez-Ruixo 2006 Table 4: V3 = 92.4 L (cancer = healthy)
-    lq2  <- log(14.8);  label("Inter-compartmental clearance Q4 to peripheral2 (L/h) for cancer patients")     # Perez-Ruixo 2006 Table 4: Q4 cancer = 14.8 L/h
-    lvp2 <- log(21.4);  label("Second peripheral volume of distribution (V4, L) for cancer patients")          # Perez-Ruixo 2006 Table 4: V4 cancer = 21.4 L
-    ld1  <- log(1.20);  label("Duration of zero-order release into depot D1 (h) for the solid formulation")    # Perez-Ruixo 2006 Table 4: D1 solid = 1.20 h
-    lka  <- log(0.71);  label("First-order absorption rate constant Ka (1/h) for cancer patients, solid form") # Perez-Ruixo 2006 Table 4: Ka cancer solid = 0.71 1/h
-    ltlag <- log(0.11); label("Absorption lag time (h) for the solid formulation, subpopulation 1")            # Perez-Ruixo 2006 Table 4: tlag solid subpop 1 = 0.11 h (representing 71.7 percent of subjects)
+    lq2  <- log(14.8);  label("Inter-compartmental clearance Q4 to peripheral2 for cancer patients (L/h)")     # Perez-Ruixo 2006 Table 4: Q4 cancer = 14.8 L/h
+    lvp2 <- log(21.4);  label("Second peripheral volume of distribution for cancer patients (L)")          # Perez-Ruixo 2006 Table 4: V4 cancer = 21.4 L
+    ld1  <- log(1.20);  label("Duration of zero-order release into depot D1 for the solid formulation (h)")    # Perez-Ruixo 2006 Table 4: D1 solid = 1.20 h
+    lka  <- log(0.71);  label("First-order absorption rate constant Ka for cancer patients, solid form (1/h)") # Perez-Ruixo 2006 Table 4: Ka cancer solid = 0.71 1/h
+    ltlag <- log(0.11); label("Absorption lag time for the solid formulation, subpopulation 1 (h)")            # Perez-Ruixo 2006 Table 4: tlag solid subpop 1 = 0.11 h (representing 71.7 percent of subjects)
 
     # Bioavailability anchor. Perez-Ruixo 2006 used a logit transformation
     # constrained to [0, 1]; the typical value back-transforms to F = 0.267.
     # Stored here as logit(F) so the IIV (paper-reported logit-domain SD
     # 0.74) applies on the same scale.
-    logitfdepot <- logit(0.267); label("Logit of absolute bioavailability into depot (F = 0.267)")             # Perez-Ruixo 2006 Table 4: Fabs = 26.7 percent
+    logitfdepot <- logit(0.267); label("Logit of absolute bioavailability into depot; F = 0.267 (unitless)")             # Perez-Ruixo 2006 Table 4: Fabs = 26.7 percent
 
     # Healthy-vs-cancer multipliers (Perez-Ruixo 2006 Table 4 'Ratio healthy
     # subjects : cancer subjects' column). The reference cohort is cancer
     # patients (DIS_HEALTHY = 0); healthy subjects (DIS_HEALTHY = 1) receive
     # the indicated multiplicative ratio on each structural parameter.
-    e_healthy_cl  <- 1.21; label("Healthy-vs-cancer CL ratio (multiplicative; applied as ratio^DIS_HEALTHY)")  # Perez-Ruixo 2006 Table 4 ratio CL = 1.21
-    e_healthy_vc  <- 0.55; label("Healthy-vs-cancer V2 ratio (multiplicative; applied as ratio^DIS_HEALTHY)")  # Perez-Ruixo 2006 Table 4 ratio V2 = 0.55
-    e_healthy_q2  <- 8.83; label("Healthy-vs-cancer Q4 ratio (multiplicative; applied as ratio^DIS_HEALTHY)")  # Perez-Ruixo 2006 Table 4 ratio Q4 = 8.83
-    e_healthy_vp2 <- 2.66; label("Healthy-vs-cancer V4 ratio (multiplicative; applied as ratio^DIS_HEALTHY)")  # Perez-Ruixo 2006 Table 4 ratio V4 = 2.66
-    e_healthy_ka  <- 2.31; label("Healthy-vs-cancer Ka ratio (multiplicative; applied as ratio^DIS_HEALTHY)")  # Perez-Ruixo 2006 Table 4 ratio Ka = 2.31
+    e_healthy_cl  <- 1.21; label("Healthy-vs-cancer CL ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio CL = 1.21
+    e_healthy_vc  <- 0.55; label("Healthy-vs-cancer V2 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio V2 = 0.55
+    e_healthy_q2  <- 8.83; label("Healthy-vs-cancer Q4 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio Q4 = 8.83
+    e_healthy_vp2 <- 2.66; label("Healthy-vs-cancer V4 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio V4 = 2.66
+    e_healthy_ka  <- 2.31; label("Healthy-vs-cancer Ka ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio Ka = 2.31
 
     # Solution-vs-solid formulation multipliers (Perez-Ruixo 2006 Table 4
     # footnotes i, j, k). The reference (FORM_SOLUTION = 0) is the pooled
     # solid oral cohort (capsule or tablet; both had statistically
     # indistinguishable absorption profiles per Results).
-    e_solution_d1   <- 0.348; label("Solution-vs-solid D1 ratio (multiplicative; applied as ratio^FORM_SOLUTION)") # Perez-Ruixo 2006 Table 4 footnote i
-    e_solution_ka   <- 2.07;  label("Solution-vs-solid Ka ratio (multiplicative; applied as ratio^FORM_SOLUTION)") # Perez-Ruixo 2006 Table 4 footnote j
-    e_solution_tlag <- 0.183; label("Solution-vs-solid tlag ratio (multiplicative; applied as ratio^FORM_SOLUTION)") # Perez-Ruixo 2006 Table 4 footnote k
+    e_solution_d1   <- 0.348; label("Solution-vs-solid D1 ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote i
+    e_solution_ka   <- 2.07;  label("Solution-vs-solid Ka ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote j
+    e_solution_tlag <- 0.183; label("Solution-vs-solid tlag ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote k
 
     # Continuous-covariate exponents.
-    e_wt_vc      <- fixed(1);     label("WT exponent on V2 (unitless; 1 per Table 3 footnote 2)")    # Perez-Ruixo 2006 Table 3 footnote 2: exponent not different from 1, set to 1
-    e_tbili_cl   <- -0.103;       label("TBILI power exponent on CL (unitless; reference 9 umol/L)")          # Perez-Ruixo 2006 Table 4 footnote a: theta_TBIL = -0.103
+    e_wt_vc      <- fixed(1);     label("WT exponent on V2; 1 per Table 3 footnote 2 (unitless)")    # Perez-Ruixo 2006 Table 3 footnote 2: exponent not different from 1, set to 1
+    e_tbili_cl   <- -0.103;       label("TBILI power exponent on CL; reference 9 umol/L (unitless)")          # Perez-Ruixo 2006 Table 4 footnote a: theta_TBIL = -0.103
 
     # Inter-individual variability (cancer-patient values; Perez-Ruixo 2006
     # Table 4 IIV column). Lognormal variances computed as
@@ -136,7 +136,7 @@ PerezRuixo_2006_tipifarnib <- function() {
     # value as the representative analytical-method residual error; the
     # vignette Assumptions and deviations section documents the alternative
     # arms.
-    propSd <- 0.245; label("Proportional residual error (fraction; full PK profile)")                          # Perez-Ruixo 2006 Table 4 footnote h: full PK profiles = 24.5 percent CV
+    propSd <- 0.245; label("Proportional residual error; full PK profile (fraction)")                          # Perez-Ruixo 2006 Table 4 footnote h: full PK profiles = 24.5 percent CV
   })
 
   model({

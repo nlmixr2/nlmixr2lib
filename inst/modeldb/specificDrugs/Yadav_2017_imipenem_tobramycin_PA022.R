@@ -73,15 +73,15 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
 
   ini({
     log10cfu0   <- 6.99;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3: Log CFU0 = 6.99 (SE 1.3%)
-    log10cfumax <- 9.54;  label("Maximum population size (log10 CFU/mL); PLAT half-saturation")        # Table 3: CFUmax = 9.54 (SE 2.9%)
+    log10cfumax <- 9.54;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.54 (SE 2.9%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")           # Table 3: k21 = 50 (fixed)
 
     mgt_ss <- 63.8; label("Mean generation time, SS subpop (min)")                                     # Table 3: k12,SS row = 63.8 (SE 10.8%)
     mgt_ri <- 565;  label("Mean generation time, IPM-resistant/TOB-intermediate (min)")                # Table 3: k12,RI row = 565 (SE 19.9%)
     mgt_ir <- 63.8; label("Mean generation time, IPM-intermediate/TOB-resistant (min)")                # Table 3: k12,IR row = 63.8 (SE 10.8%)
 
-    log10mf_ipm <- -3.90; label("Log10 imipenem mutation frequency (seeds RI subpopulation)")          # Table 3: Log MUT,IPM = -3.90 (SE 9.4%)
-    log10mf_ags <- -7.55; label("Log10 tobramycin mutation frequency (seeds IR subpopulation)")        # Table 3: Log MUT,AGS = -7.55 (SE 4.0%)
+    log10mf_ipm <- -3.90; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -3.90 (SE 9.4%)
+    log10mf_ags <- -7.55; label("Log10 tobramycin mutation frequency; seeds IR subpopulation (unitless)")        # Table 3: Log MUT,AGS = -7.55 (SE 4.0%)
 
     kmax_ipm    <- 2.23;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 2.23 (SE 10%)
     kc50_ss_ipm <- 15.2;  label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 15.2 (SE 25.7%)

@@ -351,10 +351,10 @@ Lee_2026_oxacillin <- function() {
     # residual noise and reproduce IPRED, not DV.
     # =================================================================
     addSd <- fixed(0)
-    label("Additive residual error SD (ug/mL; ZERO - magnitude not reported in source)")  # Lee 2026 declares a combined error model but publishes no sigma estimates
+    label("Additive residual error SD; ZERO - magnitude not reported in source (ug/mL)")  # Lee 2026 declares a combined error model but publishes no sigma estimates
 
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - magnitude not reported in source)")  # Lee 2026 declares a combined error model but publishes no sigma estimates
+    label("Proportional residual error; ZERO - magnitude not reported in source (fraction)")  # Lee 2026 declares a combined error model but publishes no sigma estimates
   })
 
   model({

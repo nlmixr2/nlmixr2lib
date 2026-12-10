@@ -55,11 +55,11 @@ Kang_2020_adalimumab_phase3_base <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-drug-antibody titre, reciprocal-dilution convention",
-      units = "reciprocal dilution",
+      units = "(reciprocal dilution)",
       type = "continuous",
       negative_value = 16,
       reference_category = NULL,
-      notes = "Time-varying, matched in time to the PK sample. Determined by a 3-tier bridging electrochemiluminescence assay as the lowest 2-fold dilution still giving a positive response, so the values are generally powers of 2 (Kang 2020 Section 2.2). Zero-encoding convention: ADA-NEGATIVE records carry the REFERENCE titre of 16, not 0 and not 1, so that log(ADA_TITER / 16) vanishes and the entire ADA-negative effect is carried by the ADA_POS = 0 indicator. This is the only encoding consistent with the paper's own arithmetic in Section 3.3, which quotes the Table 3 factor 0.560 directly as the ADA-negative-versus-titre-16 clearance ratio. The titre effect is confirmed independently by the same paragraph: clearance is approximately 28% greater at a titre of 64 than at 16, and (64/16)^0.178 = 1.28. model() applies a defensive guard so any ADA_TITER coding on ADA-negative records gives the same result. ADA titre was the other covariate whose 95% CI fell outside the +/-20% clinical-relevance band (Figure 3A).",
+      notes = "Time-varying, matched in time to the PK sample. Determined by a 3-tier bridging electrochemiluminescence assay as the lowest 2-fold dilution still giving a positive response, so the values are generally powers of 2 (Kang 2020 Section 2.2). Zero-encoding convention: ADA-NEGATIVE records carry the REFERENCE titre of 16, not 0 and not 1, so that log(ADA_TITER / 16) vanishes and the entire ADA-negative effect is carried by the ADA_POS = 0 indicator. This is the only encoding consistent with the paper's own arithmetic in Section 3.3, which quotes the Table 3 factor 0.560 directly as the ADA-negative-versus-titre-16 clearance ratio. The titre effect is confirmed independently by the same paragraph: clearance is approximately 28% greater at a titre of 64 than at 16, and (64/16)^0.178 = 1.28. model() applies a defensive guard so any ADA_TITER coding on ADA-negative records gives the same result. ADA titre was the other covariate whose 95% CI fell outside the +/-20% clinical-relevance band (Figure 3A). Units: powers of 2: 1, 2, 4, 8, 16, 32, ...",
       source_name = "ADA"
     ),
     CRP = list(

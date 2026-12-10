@@ -284,7 +284,7 @@ Francis_2020_lumefantrine <- function() {
     lmtt <- log(2.86); label("Mean absorption transit time MTT (h)") # Table 3: MTT = 2.86 h (95% CI 2.74-2.94)
     lnn <- log(7.58); label("Number of hypothetical transit compartments NN (unitless)") # Table 3: NN = 7.58 (95% CI 7.06-8.10)
     lka <- log(0.727); label("First-order absorption rate constant ka (1/h)") # Table 3: Ka = 0.727 1/h (95% CI 0.62-0.83)
-    lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (reference: InterACT/SEACAT evening doses)") # Table 3: F = 1 FIXED
+    lfdepot <- fixed(log(1)); label("Relative oral bioavailability F; reference: InterACT/SEACAT evening doses (unitless)") # Table 3: F = 1 FIXED
 
     # ---- Drug-drug interactions (fractional effects; Table 3) ---------------
     e_conmed_lpv_cl <- -0.501; label("Fractional effect of LPV/r-based ART on CL/F (unitless)") # Table 3: Lopinavir-ritonavir on CL = -50.1% (95% CI -53.0 to -46.4)
@@ -299,7 +299,7 @@ Francis_2020_lumefantrine <- function() {
     e_study_uganda_fdepot <- -0.269; label("Fractional effect on F in the Uganda studies (unitless)") # Table 3: Uganda studies on F = -26.9% (95% CI -32.3 to -20.7)
     e_study_nigeria1_fdepot <- -0.608; label("Fractional effect on F of the 6th (morning) dose in Nigeria study 1 (unitless)") # Table 3: Nigeria study 1 on F = -60.8% (95% CI -73.2 to -47.3); Results text says 60.1%, see vignette
     tlag_unobs <- 4.30; label("Delay of the unobserved 5th dose in Nigeria study 1 and the US healthy-volunteer study (h)") # Table 3: Delay for unobserved dose = 4.30 h (95% CI 2.84-5.73)
-    e_sample_dbs_cc <- 2.28; label("Dried-blood-spot to plasma concentration scaling factor (fold)") # Table 3: Scaling factor for DBS concn = 2.28-fold (95% CI 2.05-2.55)
+    e_sample_dbs_cc <- 2.28; label("Dried-blood-spot to plasma concentration scaling factor (unitless)") # Table 3: Scaling factor for DBS concn = 2.28-fold (95% CI 2.05-2.55)
 
     # ---- Between-subject / between-visit variability ------------------------
     # Table 3 reports 'approximate CV%' (footnote b); for log-normal etas the

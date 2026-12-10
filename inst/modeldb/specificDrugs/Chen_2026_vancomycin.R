@@ -133,7 +133,7 @@ Chen_2026_vancomycin <- function() {
     e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for Vd (unitless)")  # Chen 2026 Results Vd equation: linear (WT/70)
 
     # Sigmoid postmenstrual-age maturation on CL, MF = 1 / (1 + (PMA/TM50)^Hill).
-    pma_tm50 <- 37.1;  label("Postmenstrual age at 50% mature CL (weeks)")                       # Chen 2026 Table S4: TM50 = 37.1 (RSE 3.8%)
+    pma_tm50 <- 37.1;  label("Postmenstrual age at 50% mature CL (week)")                       # Chen 2026 Table S4: TM50 = 37.1 (RSE 3.8%)
     pma_hill <- -1.64; label("Hill coefficient of the sigmoid CL maturation function (unitless)")  # Chen 2026 Table S4: Hill = -1.64 (RSE 9.1%)
 
     # Covariate effects on CL.

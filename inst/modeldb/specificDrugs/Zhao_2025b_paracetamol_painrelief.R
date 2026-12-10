@@ -106,12 +106,12 @@ Zhao_2025b_paracetamol_painrelief <- function() {
     # ------------------------------------------------------------------
 
     e0 <- fixed(0)
-    label("Baseline pain relief score with no drug (score units, 0-10 scale)")
+    label("Baseline pain relief score with no drug; 0-10 scale (unitless)")
     # Zhao 2025 Results: 'E0 = 0 ... where E0 is the worst pain relief
     # possible'. Fixed: the bottom of the 0-10 scale, not an estimate.
 
     lemax <- log(3.898)
-    label("Log of Emax, maximum drug-attributable pain relief score (score units)")
+    label("Log of Emax, maximum drug-attributable pain relief score (unitless)")
     # Zhao 2025 Results: 'Emax = 3.898'.
 
     lec50 <- log(1.612)
@@ -123,7 +123,7 @@ Zhao_2025b_paracetamol_painrelief <- function() {
     # Zhao 2025 Results: 'Hill coefficient = 1.36'.
 
     addSd <- fixed(0)
-    label("Additive residual SD on the pain relief score (score units; ZERO - no residual-error model is reported by the source)")
+    label("Additive residual SD on the pain relief score; ZERO - no residual-error model is reported by the source (unitless)")
   })
 
   model({

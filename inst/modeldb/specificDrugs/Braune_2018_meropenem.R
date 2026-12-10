@@ -219,7 +219,7 @@ Braune_2018_meropenem <- function() {
     # SD). Same convention as the sibling Pmetrics extraction
     # Setiawan_2023_sulbactam.R. See vignette 'Assumptions and deviations'.
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; 0 -- magnitude not reported in the source)")
+    label("Additive residual SD; 0 -- magnitude not reported in the source (mg/L)")
   })
   model({
     # Normalising residual diuresis for the native-renal clearance arm.

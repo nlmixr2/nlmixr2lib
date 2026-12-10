@@ -120,8 +120,8 @@ Shinha_2020_irinotecan_invitro <- function() {
     # PD: Eq. 7, cell density / control cell density = -0.086 * ln(AUC) + 0.512,
     # AUC of SN-38 in h*ng/uL. Built from the literature (ref. 17) before the
     # chip experiments and held constant here.
-    viability_ref <- fixed(0.512); label("Cell density ratio at an SN-38 AUC of 1 h*ng/uL (fraction of control)") # Eq. 7 intercept 0.512
-    e_auc_sn38 <- fixed(-0.086); label("Change in cell density ratio per unit natural-log SN-38 AUC (fraction of control)") # Eq. 7 slope -0.086
+    viability_ref <- fixed(0.512); label("Cell density ratio at an SN-38 AUC of 1 h*ng/uL; fraction of control (fraction)") # Eq. 7 intercept 0.512
+    e_auc_sn38 <- fixed(-0.086); label("Change in cell density ratio per unit natural-log SN-38 AUC; fraction of control (fraction)") # Eq. 7 slope -0.086
   })
 
   model({

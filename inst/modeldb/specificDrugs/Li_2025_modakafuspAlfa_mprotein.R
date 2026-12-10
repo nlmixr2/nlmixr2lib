@@ -33,11 +33,11 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-drug-antibody titer carried on the log3 scale and rounded to the nearest integer, time-varying. Drives both the total ADA target pool and the drug-ADA dissociation rate constant in the PK layer.",
-      units = "log3(reciprocal dilution)",
+      units = "(unitless)",
       type = "continuous",
       negative_value = 0,
       reference_category = NULL,
-      notes = "ZERO-ENCODING: ADA-negative is encoded as 0 on this log3 scale, and the model gates every ADA term on ADA_TITER > 3 (the NONMEM stream's L3OFFTITER = 3.0), so the ADA pool is exactly zero for ADA-negative records and for reciprocal titers at or below 27. Carried unchanged from the population PK layer; see modellib('Li_2025_modakafuspAlfa'). The column is rounded to the nearest integer; a value of 4 is a reciprocal titer of 81.",
+      notes = "ZERO-ENCODING: ADA-negative is encoded as 0 on this log3 scale, and the model gates every ADA term on ADA_TITER > 3 (the NONMEM stream's L3OFFTITER = 3.0), so the ADA pool is exactly zero for ADA-negative records and for reciprocal titers at or below 27. Carried unchanged from the population PK layer; see modellib('Li_2025_modakafuspAlfa'). Units: log3(reciprocal dilution), rounded to the nearest integer (a value of 4 is a reciprocal titer of 81).",
       source_name = "L3TITER"
     ),
     ALB = list(
@@ -112,7 +112,7 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     lkon_ada             <- fixed(log(3.6 * 24))    ; label("ADA association rate constant (1/(nM*day))")                            # Li 2025 Table 2: kon,ADA = 3.6 1/(nM*h), literature value from Chen 2016 (reference 14); x24
     lkoff_ada_max        <- fixed(log(3600 * 24))   ; label("ADA dissociation rate constant at the reference log3 titer of 4 (1/day)")  # Li 2025 Table 2: koff,ADA,max = 3600 1/h, literature value from Chen 2016 (reference 14); x24
     lkoff_ada_min        <- fixed(log(0.036 * 24))  ; label("ADA dissociation rate constant as the ADA titer approaches infinity (1/day)")  # Li 2025 Table 2: koff,ADA,min = 0.036 1/h, literature value from Chen 2016 (reference 14); x24
-    kdecay_ada           <- 0.0275     ; label("Rate of decline of koff,ADA per unit log3 ADA titer (1/log3 titer unit)")            # Li 2025 Table 2: kdec = 0.0275 (%RSE 5.23). The PK-PD control stream instead hardcodes KD_TITERDEC = 0.210, which is kel,ADA's value and is contradicted by Figure S6; see the vignette Errata.
+    kdecay_ada           <- 0.0275     ; label("Rate of decline of koff,ADA per unit log3 ADA titer (unitless)")            # Li 2025 Table 2: kdec = 0.0275 (%RSE 5.23). The PK-PD control stream instead hardcodes KD_TITERDEC = 0.210, which is kel,ADA's value and is contradicted by Figure S6; see the vignette Errata.
     lkel_ada             <- log(0.210 * 24)         ; label("Elimination rate constant of the modakafusp alfa-ADA complex (1/day)")  # Li 2025 Table 2: kel,ADA = 0.210 1/h (%RSE 10.8); x24
 
     # ---- Serum M-protein (Claret tumor-growth-inhibition) layer,

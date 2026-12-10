@@ -93,7 +93,7 @@ Chen_2024_hyperoside_rat <- function() {
     lcl_ghih <- fixed(log(4.915)); label("Elimination clearance CL1, GHI-H (L/h/kg)")  # Table 4, CL1, GHI-H
     lq_ghih <- fixed(log(7.26)); label("Intercompartmental clearance Q, GHI-H (L/h/kg)")  # Table 4, Q, GHI-H
 
-    addSd <- fixed(0); label("Additive residual SD on hyperoside plasma concentration (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
+    addSd <- fixed(0); label("Additive residual SD on hyperoside plasma concentration; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
   })
 
   model({

@@ -148,13 +148,13 @@ Chen_2014_immunogenicity_qsp <- function() {
     betaPep   <- fixed(144);       label("Epitope-peptide degradation rate in endosome (1/day)")                # Table S2 (Agrawal 1996 ref 8)
     betaMHC   <- fixed(1.663);     label("MHC-II degradation rate (1/day)")                                     # Table S2 (Cella 1997 ref 9)
     betaPM    <- fixed(0.1663);    label("Peptide-MHC complex degradation rate (1/day)")                        # Table S2 (Cella 1997 ref 9)
-    kExt      <- fixed(28.8);      label("Exocytosis rate of peptide-MHC complex (endosome -> membrane, 1/day)")# Table S2 (Agrawal 1996 ref 8)
-    kIntCplx  <- fixed(14.4);      label("Internalization rate of peptide-MHC & Ag-BCR (membrane -> endosome, 1/day)")# Table S2 (Agrawal 1996 ref 8)
+    kExt      <- fixed(28.8);      label("Exocytosis rate of peptide-MHC complex; endosome -> membrane (1/day)")# Table S2 (Agrawal 1996 ref 8)
+    kIntCplx  <- fixed(14.4);      label("Internalization rate of peptide-MHC & Ag-BCR; membrane -> endosome (1/day)")# Table S2 (Agrawal 1996 ref 8)
     Vendo     <- fixed(4e-16);     label("Endosome volume in one dendritic cell (L)")                           # Table S2 (Agrawal 1996 ref 8)
     konMHC    <- fixed(8.64e-3);   label("On-rate constant for peptide-MHC-II binding (1/(pM*day))")            # Table S2 (Foote 1995 ref 1)
-    KpMN      <- fixed(400);       label("Number of peptide-MHC on DC for half-max naive T activation (dimensionless)")# Table S2 (Kimachi 1997 ref 10)
-    KpMM      <- fixed(40);        label("Number of peptide-MHC on DC for half-max memory T activation (dimensionless)")# Table S2 (Kimachi 1997 ref 10)
-    cp0pl     <- fixed(3.025e8);   label("Endogenous competing-protein amount in plasma (pmole)")               # Table S2 (Agrawal 1996 ref 8)
+    KpMN      <- fixed(400);       label("Number of peptide-MHC on DC for half-max naive T activation (unitless)")# Table S2 (Kimachi 1997 ref 10)
+    KpMM      <- fixed(40);        label("Number of peptide-MHC on DC for half-max memory T activation (unitless)")# Table S2 (Kimachi 1997 ref 10)
+    cp0pl     <- fixed(3.025e8);   label("Endogenous competing-protein amount in plasma (pmol)")               # Table S2 (Agrawal 1996 ref 8)
     koffC     <- fixed(34560);     label("Off-rate constant for competing peptide-MHC binding (1/day)")         # Table S2 (Agrawal 1996 ref 8)
     koffT     <- fixed(150000 * 8.64e-3); label("Off-rate constant for T-epitope-MHC binding (1/day)")       # Ag-specific (Table S2 'koff'); Kd = koff/kon (supplement Eqs 5-8) with the demo T-epitope's Kd = 150 nmol/L = 150000 pM (Methods) and konMHC = 8.64e-3 /(pM*day) (Table S2): 150000 * 8.64e-3 = 1296 /day
 
@@ -167,7 +167,7 @@ Chen_2014_immunogenicity_qsp <- function() {
     betaMT   <- fixed(2.7397e-4);  label("Memory T-cell death rate (1/day)")                         # Table S2 (Hammarlund 2003 ref 17)
     betaFT   <- fixed(0.18);       label("Functional T-cell death rate (1/day)")                     # Table S2 (Lee 2009 ref 5)
     fracT1   <- fixed(0.5);        label("Fraction of activated T cells differentiating to memory T cells (unitless)")# Table S2 (Bell 1970 ref 18)
-    NT0      <- fixed(1445);       label("Initial naive T-cell number (cells, per T-epitope)")       # Table S2 (Castiglione 2005 / Delluc 2011 refs 26, 32)
+    NT0      <- fixed(1445);       label("Initial naive T-cell number; per T-epitope (cells)")       # Table S2 (Castiglione 2005 / Delluc 2011 refs 26, 32)
 
     # 4) B cell kinetics (paper section 4)
     deltaNB  <- fixed(3);          label("Maximum naive B-cell activation rate (1/day)")             # Table S2 (Lee 2009 ref 5)
@@ -184,21 +184,21 @@ Chen_2014_immunogenicity_qsp <- function() {
     CCM      <- fixed(100);        label("Carrying capacity of one FT cell for memory B activation (unitless)")# Table S2 (Yefenof 1986 ref 21)
     BRN      <- fixed(75000);      label("BCR number per B cell (receptors/cell)")                   # Table S2 (Greer 2004 ref 20)
     KRb      <- fixed(1);          label("Occupied BCR number for half-max naive B activation (unitless)")# Table S2 (Bell 1970 ref 18)
-    Kab      <- fixed(1e-6);       label("Ag-BCR/Ab binding association constant (1/pM, lumped middle clone, i=1)")# Table S2 note 1 (middle of 17-clone 2-fold ladder, Bell 1970 ref 18)
-    NB0      <- fixed(5200);       label("Initial naive B-cell number (cells, i=1 lumped over 17 sub-clones)")# Table S2 (Castiglione 2005 / Crotty 2003 refs 26, 33)
+    Kab      <- fixed(1e-6);       label("Ag-BCR/Ab binding association constant; lumped middle clone, i=1 (1/pM)")# Table S2 note 1 (middle of 17-clone 2-fold ladder, Bell 1970 ref 18)
+    NB0      <- fixed(5200);       label("Initial naive B-cell number; i=1 lumped over 17 sub-clones (cells)")# Table S2 (Castiglione 2005 / Crotty 2003 refs 26, 33)
 
     # 5) ADA (antibody) disposition (paper section 5)
     alphaAb  <- fixed(8.64e8);     label("Ab secretion rate per plasma cell (molecules/(cell*day))") # Table S2 (Auner / Hibi refs 28-29)
     betaAb   <- fixed(0.0301);     label("Free Ab elimination rate (1/day)")                         # Table S2 (Castiglione 2005 ref 26)
-    betaCmp  <- fixed(0.0301);     label("Ag-Ab immune complex elimination rate (1/day) (paper notes as Ag-specific; set equal to betaAb here as the neutral default)")# paper 'Ag-specific'; see vignette Errata
+    betaCmp  <- fixed(0.0301);     label("Ag-Ab immune complex elimination rate; (paper notes as Ag-specific; set equal to betaAb here as the neutral default) (1/day)")# paper 'Ag-specific'; see vignette Errata
 
     # 6) Antigen (therapeutic protein) PK (paper section 6, 1-compartment reduction of the extended 2-cpt model)
-    kelAg    <- fixed(log(2) / 2); label("Antigen plasma elimination rate (1/day; from paper t1/2 = 2 days)")# paper Methods (hypothetical Ag t1/2 = 2 days)
-    kaAg     <- fixed(0);          label("Antigen absorption rate from injection site (1/day; 0 for IV dose)")# paper Methods (IV bolus)
+    kelAg    <- fixed(log(2) / 2); label("Antigen plasma elimination rate; from paper t1/2 = 2 days (1/day)")# paper Methods (hypothetical Ag t1/2 = 2 days)
+    kaAg     <- fixed(0);          label("Antigen absorption rate from injection site; 0 for IV dose (1/day)")# paper Methods (IV bolus)
     Vp       <- fixed(2.75);       label("Plasma volume (L)")                                        # Table S2
 
     # No IIV; residual error nominal (deterministic QSP)
-    propSd <- fixed(0.001); label("Residual proportional error (nominal; deterministic model)")
+    propSd <- fixed(0.001); label("Residual proportional error; nominal; deterministic model (fraction)")
   })
 
   model({

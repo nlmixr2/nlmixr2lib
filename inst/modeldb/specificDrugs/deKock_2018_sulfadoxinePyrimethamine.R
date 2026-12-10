@@ -112,7 +112,7 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age Z-score (WHO Multicentre Growth Reference Study standard)",
-      units = "unitless (z-score; standard-deviation units)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -128,7 +128,8 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
         "inert. No patient in the pooled analysis had a Z-score below",
         "-4.27 (Materials and Methods, simulation paragraph); the linear",
         "hockey-stick form turns the pyrimethamine bioavailability negative",
-        "below WAZ = -5.74, so do not extrapolate past the observed range."
+        "below WAZ = -5.74, so do not extrapolate past the observed range.",
+        "Units: z-score; standard-deviation units."
       ),
       source_name = "Z-score"
     ),
@@ -412,11 +413,11 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # factor is applied directly and is NOT renormalised to a reference age.
     # =====================================================================
     pma50_cl <- 8.12
-    label("Sulfadoxine postgestational age at 50% of mature clearance (months)") # Table 2 sulfadoxine: PGA50 = 8.12 mo after conception, RSE 56%
+    label("Sulfadoxine postgestational age at 50% of mature clearance (month)") # Table 2 sulfadoxine: PGA50 = 8.12 mo after conception, RSE 56%
     hill_cl <- 3.20
     label("Sulfadoxine maturation Hill coefficient (unitless)") # Table 2 sulfadoxine: gamma = 3.20, RSE 21%
     pma50_cl_pyra <- 11.9
-    label("Pyrimethamine postgestational age at 50% of mature clearance (months)") # Table 2 pyrimethamine: PGA50 = 11.9 mo after conception, RSE 13%
+    label("Pyrimethamine postgestational age at 50% of mature clearance (month)") # Table 2 pyrimethamine: PGA50 = 11.9 mo after conception, RSE 13%
     hill_cl_pyra <- 3.01
     label("Pyrimethamine maturation Hill coefficient (unitless)") # Table 2 pyrimethamine: gamma = 3.01, RSE 46%
 
@@ -515,11 +516,11 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # observation.
     # =====================================================================
     addSd <- 3.79
-    label("Sulfadoxine additive residual SD (ug/mL whole blood)") # Table 2 sulfadoxine: additive error = 3.79 ug/mL, RSE 5%
+    label("Sulfadoxine additive residual SD; whole blood (ug/mL)") # Table 2 sulfadoxine: additive error = 3.79 ug/mL, RSE 5%
     propSd <- 0.171
     label("Sulfadoxine proportional residual SD (fraction)") # Table 2 sulfadoxine: proportional error = 17.1%, RSE 3%
     addSd_pyra <- 6.58
-    label("Pyrimethamine additive residual SD (ng/mL whole blood)") # Table 2 pyrimethamine: additive error = 6.58 ng/mL, RSE 5%
+    label("Pyrimethamine additive residual SD; whole blood (ng/mL)") # Table 2 pyrimethamine: additive error = 6.58 ng/mL, RSE 5%
     propSd_pyra <- 0.232
     label("Pyrimethamine proportional residual SD (fraction)") # Table 2 pyrimethamine: proportional error = 23.2%, RSE 2%
   })
