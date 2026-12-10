@@ -222,7 +222,7 @@ has_dissolution <- function(ui) "depot2" %in% ui$state
 ka_check <- bind_rows(lapply(unique(ref$model), function(key) {
   ui <- uis[[match(model_of(key), models)]]
   lab <- label[match(key, label$key), ]
-  wt <- ui$covariateData$WT$reference_value
+  wt <- ui$covariateData$WT$default_value
   ev <- cohort_events(wt, lab$route, lab$dose, lab$n, lab$ii, has_dissolution(ui),
                       obs_times = c(2, 24, 72, 168, 336))
   sim <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, atol = 1e-12, rtol = 1e-10,
@@ -260,7 +260,7 @@ mb <- bind_rows(lapply(names(uis), function(nm) {
   ui <- uis[[nm]]
   mw <- mw_tab[[sub("Chou_2022_([A-Za-z]+)_.*", "\\1", models[[nm]])]]
   met <- sub("^plasma_", "", grep("^plasma_", ui$state, value = TRUE))
-  wt <- ui$covariateData$WT$reference_value
+  wt <- ui$covariateData$WT$default_value
   route <- if (has_dissolution(ui)) "im" else "sc"
   ev <- cohort_events(wt, route, 10, 1, 24, has_dissolution(ui), obs_times = c(24, 336))
   sim <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, atol = 1e-12, rtol = 1e-10,
@@ -302,7 +302,7 @@ draw_animals <- function(ui, n) {
     if (startsWith(e, "etal")) -sd^2 / 2 + z * sd else z * sd
   }, numeric(n))
   if (n == 1) etas <- matrix(etas, nrow = 1, dimnames = list(NULL, names(om)))
-  wt0 <- ui$covariateData$WT$reference_value
+  wt0 <- ui$covariateData$WT$default_value
   data.frame(id = seq_len(n), WT = wt0 * (1 + 0.2 * rtrunc_z(n)), etas, check.names = FALSE)
 }
 ```
@@ -453,7 +453,7 @@ label dose is summarised with PKNCA as a reference for users.
 nca_sims <- bind_rows(lapply(seq_len(nrow(label)), function(i) {
   lab <- label[i, ]
   ui <- uis[[match(model_of(lab$key), models)]]
-  wt <- ui$covariateData$WT$reference_value
+  wt <- ui$covariateData$WT$default_value
   ev <- cohort_events(wt, lab$route, lab$dose, 1, lab$ii, has_dissolution(ui),
                       obs_times = c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 36, 48, 72, 96, 120, 168, 240, 336))
   sim <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame", maxsteps = 500000L)

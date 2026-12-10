@@ -50,7 +50,9 @@ example_models:
 notes: <free text>
 ```
 
-**Continuous references are read from the equations, not stored.** The reference of a continuous covariate (the 70 in `(WT / 70)^e_wt_cl`) is returned by `covariateReferences(<model>)` in the covariate's input units, one row per effect; do not copy it into `covariateData`. `checkModelConventions()` reports an error for an effect whose form it cannot read. A model's `notes` may still state the reference with its source ("Reference 70 kg, Table 2 footnote") -- it must agree with the equation.
+**Continuous references are read from the equations, not stored.** The reference of a continuous covariate (the 70 in `(WT / 70)^e_wt_cl`) is returned by `covariateReferences(<model>)` in the covariate's input units, one row per effect; do not copy it into `covariateData` (`reference_category` stays `NULL` on a continuous or count entry). A model's `notes` may still state the reference with its source ("Reference 70 kg, Table 2 footnote") -- it must agree with the equation.
+
+`checkModelConventions()` reports an error for an effect whose form it cannot read, unless the entry says why the covariate has no reference: `no_reference = "<why>"` (a physiological input to PBPK organ volumes, an input to an in-model fat-free mass or creatinine clearance, a clock time for a circadian rhythm). A `no_reference` on an entry whose effects are all readable is also an error. A value to use when simulating without the covariate (a PBPK species body weight, an individual lag of 0) goes in `default_value`, a number in the entry's `units`. A `covariateData` entry may carry only `description`, `units`, `type`, `source_name`, `source_alias`, `notes`, `reference_category`, `negative_value`, `no_reference` and `default_value`.
 
 **Titre columns** (`Titre: yes`) carry one extra field in each model's `covariateData` entry: `negative_value`, the number an antibody-negative record carries in that model's units. The encodings differ between papers (0, 0.5, 1, a reference titre), and `checkModelConventions()` reports an error when a titre effect is not neutral at the declared value.
 
@@ -3768,7 +3770,7 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Units:** (score)
 - **Type:** continuous (ordinal integer)
 - **Scope:** general
-- **Reference category:** n/a -- ordinal; each model states its own reference grouping in `covariateData[[SCORE_GBS_DISABILITY]]$reference_category`. Baseline-versus-time-varying status is recorded per model in `covariateData[[SCORE_GBS_DISABILITY]]$notes`, following the `SCORE_NIHSS` convention of not carrying a `_BL` suffix on the canonical name.
+- **Reference category:** n/a -- ordinal; each model's reference grouping is read from its equation by `covariateReferences()`; state it with its source in `covariateData[[SCORE_GBS_DISABILITY]]$notes`. Baseline-versus-time-varying status is recorded per model in `covariateData[[SCORE_GBS_DISABILITY]]$notes`, following the `SCORE_NIHSS` convention of not carrying a `_BL` suffix on the canonical name.
 - **Source aliases:**
   - `GBS` -- the NONMEM `$INPUT` column in the Fokkink 2022 ESM control stream (integer 0-5; CIDP patients coded -99).
   - `GBS-DS` / `GBSDS` -- the abbreviation used throughout the GBS literature.
@@ -25909,7 +25911,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Units:** %
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** paper-specific and **frequently 100%, not 0%**. Li 2017 defines its reference population as an all-treatment-naive cohort, so the reference for that model is `LINE_1L_PCT = 100`. Record the model's own reference level in `covariateData[[LINE_1L_PCT]]$reference_category`.
+- **Reference category:** paper-specific and **frequently 100%, not 0%**. Li 2017 defines its reference population as an all-treatment-naive cohort, so the reference for that model is `LINE_1L_PCT = 100`. The model's own reference level is read from its equation by `covariateReferences()`; state it with its source in `covariateData[[LINE_1L_PCT]]$notes`.
 - **Source aliases:**
   - `Percentage of patients with different numbers of prior treatments (naive, 1, 2+)` -- Li 2017 Methods.
   - `% experienced patients` -- Li 2017 Table S1 coefficient row. **Opposite polarity**: the source coefficient multiplies the treatment-EXPERIENCED fraction, so a consuming model forms `(100 - LINE_1L_PCT) / 100`. Do not register a reverse-coded `LINE_2L_PLUS_PCT` companion; the two would have to sum to 100 and could silently disagree.
@@ -25921,7 +25923,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Units:** %
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** paper-specific; record it in `covariateData[[LINE_2L_PCT]]$reference_category`. In `Shah_2026_rrmm_orr_mbma.R` the reference is 0% (every patient had two or more prior lines), where the Emax term vanishes.
+- **Reference category:** paper-specific; `covariateReferences()` reads it from the equation, and `covariateData[[LINE_2L_PCT]]$notes` states it with its source. In `Shah_2026_rrmm_orr_mbma.R` the reference is 0% (every patient had two or more prior lines), where the Emax term vanishes.
 - **Source aliases:**
   - `Prior.therapy.1`, `ptherapy1`, `Ptherapy1%` -- Shah 2026 Tables S5-S6, Monolix regressor and Figure 4 caption ("percent of a trial's patients who had received 1 prior line of therapy"). **Off-by-one**: one prior line is the second line, per the `N prior regimens -> line N + 1` rule documented under `LINE_3L`.
 - **Example models:** `Shah_2026_rrmm_orr_mbma.R` (Emax function on the logit of the arm overall response rate in relapsed/refractory multiple myeloma, `1.85 * LINE_2L_PCT / (40.54 + LINE_2L_PCT)`; analysis-set median 12%, mean 29.2%, range 0-100; screened and not retained in the companion `Shah_2026_rrmm_neutropenia_mbma.R`).
@@ -30835,7 +30837,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Units:** nM
 - **Type:** continuous
 - **Scope:** general
-- **Reference category:** paper-specific; state the reference level in `covariateData[[IC50_NEURAMINIDASE]]$reference_category`. In the founding models the reference is 0.18 nM (influenza A/Texas/36/91 (H1N1)) and the single comparison level is 16.76 nM (influenza B/Yamagata/16/88).
+- **Reference category:** paper-specific; `covariateReferences()` reads it from the equation, and `covariateData[[IC50_NEURAMINIDASE]]$notes` states it with its source. In the founding models the reference is 0.18 nM (influenza A/Texas/36/91 (H1N1)) and the single comparison level is 16.76 nM (influenza B/Yamagata/16/88).
 - **Source aliases:**
   - `IC50` -- the printed variable name in Rayner 2013 Tables 2, 5 and 6 (written `IC50 (nM)` as a table row label); same orientation, no value transformation.
 - **Example models:** `Rayner_2013_oseltamivir_symptomscore.R`, `Rayner_2013_oseltamivir_symptomalleviation.R`, `Rayner_2013_oseltamivir_shedding.R` (oseltamivir carboxylate against influenza A/Texas/36/91 (H1N1), 0.18 +/- 0.11 nM, and influenza B/Yamagata/16/88, 16.76 +/- 4.10 nM; founding examples).

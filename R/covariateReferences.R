@@ -40,6 +40,13 @@
 #'     sub-expression that stopped the analysis.}
 #' }
 #'
+#' `checkModelConventions()` reports an `unrecognised` effect as an error unless
+#' the covariate's `covariateData` entry says why it has no reference in
+#' `no_reference` (a physiological input, an input to a quantity computed inside
+#' `model()`, a clock time). A reference that holds only when another covariate
+#' is at its reference level (an oedema-corrected weight) is read at that
+#' level, 0 for an indicator.
+#'
 #' @param model A model name in the library, a model function, or an rxode2
 #'   ui.
 #' @param covariates Covariate names to analyse. The default is every
@@ -494,10 +501,13 @@ covariateReferences <- function(model, covariates = NULL) {
   }
   if (is.call(e)) {
     fn <- as.character(e[[1]])[1]
-    # A power of a centred base (`(CRCL / 100)^e`) or of a parameter
-    # (`theta^ind`) is ratio-type; a bare `X^2` in a term vanishes at 0.
-    if (fn %in% c("^", "**") && !(is.name(.crStrip(e[[2]])) && as.character(.crStrip(e[[2]])) %in% leaf)) {
-      return(.crTarget("id1"))
+    # A power is ratio-type (`(CRCL / 100)^e`, `WT^e`, `theta^ind`) except a
+    # polynomial term, a bare covariate to a positive literal power (`EGA^2`),
+    # which vanishes at 0.
+    if (fn %in% c("^", "**")) {
+      pexp <- .crStrip(e[[3]])
+      polyTerm <- is.name(.crStrip(e[[2]])) && as.character(.crStrip(e[[2]])) %in% leaf && is.numeric(pexp) && pexp > 0
+      return(.crTarget(if (polyTerm) "id0" else "id1"))
     }
     if (fn == "exp") {
       return(.crTarget("id1"))
@@ -818,7 +828,13 @@ covariateReferences <- function(model, covariates = NULL) {
   if (is.name(e) && length(info$defs[[as.character(e)]]) == 1L) {
     e <- .crStrip(info$defs[[as.character(e)]][[1]])
   }
-  is.call(e) && as.character(e[[1]])[1] %in% c("exp", "^", "**")
+  if (!is.call(e)) {
+    return(FALSE)
+  }
+  fn <- as.character(e[[1]])[1]
+  # `HT^0.725` is a magnitude: only a power of a ratio or a parameter is
+  # neutral at 1.
+  fn == "exp" || (fn %in% c("^", "**") && !(is.name(.crStrip(e[[2]])) && as.character(.crStrip(e[[2]])) %in% info$covs))
 }
 
 .crIsUnitSum <- function(e, info) {

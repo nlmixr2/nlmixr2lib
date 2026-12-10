@@ -698,12 +698,12 @@ test_that("linCmtRiskCandidates() screens every model file and stops on an unrea
   expect_error(.probeScreenOneFile(path), "no model\\(\\) block in ")
 })
 
-test_that("a reference value in covariateData beats a constant read from the equations", {
+test_that("a default value in covariateData beats a constant read from the equations", {
   ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(.pbMetadataReferenceModel))
   cov <- probeCovariateValues(ui)
   # The model also contains `FPG - 3.5`, which the equation rule would read.
   expect_identical(cov$values[["FPG"]], 8.2)
-  expect_identical(cov$why[["FPG"]], "covariateData$reference_value")
+  expect_identical(cov$why[["FPG"]], "covariateData$default_value")
   # Without metadata the equation rule still applies.
   expect_identical(cov$values[["WT"]], 70)
 })
