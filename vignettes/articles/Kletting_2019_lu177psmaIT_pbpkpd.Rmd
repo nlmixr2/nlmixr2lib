@@ -1,0 +1,650 @@
+---
+title: "[177Lu]Lu-PSMA I&T PBPK/PD tumour-response model (Kletting 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{[177Lu]Lu-PSMA I&T PBPK/PD tumour-response model (Kletting 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Kletting_2019_lu177psmaIT_pbpkpd"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.2967/jnumed.118.210377>\n")
+cat("* Supplement: Supplemental Data (part A equations and parameters, part B data assignment, part C population parameters)\n")
+cat("* ODE states: ", length(ui$state), "\n", sep = "")
+```
+
+Kletting and co-workers extended their whole-body physiologically based
+pharmacokinetic (PBPK) model of the PSMA-targeting radioligand
+[177Lu]Lu-PSMA I&T with a pharmacodynamic tumour layer, to predict the
+PSMA-positive tumour volume six weeks after radioligand therapy from a
+pretherapeutic 68Ga-PSMA PET/CT alone. Each tumour lesion grows exponentially
+from the PET/CT date and is reduced by the linear-quadratic surviving fraction,
+
+$$V_{TU}(t) = V_{TU,0} \, e^{\lambda_g t - \alpha_{TU} \, BED_{TU}(t)}, \qquad
+BED_{TU} = D_{TU}\left(1 + \frac{G_{TU}}{\alpha_{TU}/\beta_{TU}} D_{TU}\right)$$
+
+(Eqs. 1-2), where the absorbed dose $D_{TU}$ accumulates from the self-dose
+rate $\dot D_{TU}(t) = A_{TU}(t)\,S_{TU \leftarrow TU}$ (Eqs. 4-5) and
+$G_{TU}$ is the Lea-Catcheside factor (Eq. 3). The PBPK layer is the one of
+the earlier 177Lu-PSMA I&T analyses: labelled and unlabelled peptide travel in
+two parallel circulations, compete for the same finite pool of PSMA binding
+sites in nine PSMA-positive regions, and are coupled by physical decay. The
+tumour volume feeds back on the lesion's vascular and interstitial volumes,
+perfusion, permeability-surface product and binding-site number, all of which
+scale with the total lesion volume (Supplemental Table A1).
+
+Thirteen patients were fitted simultaneously to their pretherapeutic PET/CT,
+planar scintigraphy during therapy and the tumour volumes before and after
+therapy, in an iterative Bayesian (population-prior) scheme. The leave-one-out
+jackknife then gave, for each patient, a population parameter distribution
+built from the other 12; the prediction for that patient used those
+populations as Bayesian information, fitted to the pretherapy PET/CT only.
+
+**Implementation in nlmixr2lib.** The packaged model carries the mean of the
+jackknife population distributions of the 12 PSA-positive patients
+(Supplemental Table C1; radiosensitivity from Table 2) as typical values, and
+the population SDs as log-normal between-patient variability. Time zero is the
+pretherapeutic PET/CT; the therapy infusion starts later, at the clinical
+interval. Absorbed dose and BED are carried as ODE states (the Lea-Catcheside
+double integral is the state `lqint_<region>`), so the tumour volume can be
+read off at any time.
+
+# Population
+
+```{r population}
+str(ui$meta$population)
+```
+
+Thirteen men with metastatic castration-resistant prostate cancer, receiving
+their first cycle of 91.0 +/- 5.0 nmol PSMA I&T labelled with 7.3 +/- 0.3 GBq
+177Lu (Methods), age 70 +/- 6 years and body surface area 2.0 +/- 0.12 m2. Two
+lesions per patient were analysed (patient 10 had two bone lesions; Table 1
+lists 26 lesions, 20 bone and 6 soft tissue). Patient 7, the only
+PSA-negative patient, shifted the jackknife populations considerably and was
+excluded from the final population. The per-patient measurements used below
+(age, body surface area, kidney and salivary-gland volumes, the PET volume of
+the remaining lesions, the therapy activity and peptide amount) are from the
+companion analysis of the same 13 patients (Begum 2018, Supplemental Table
+B1); the lesion volumes and locations, and the timing of the PET/CTs, are from
+Table 1 of the paper.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| PBPK equations (bound, internalised, vascular, interstitial, kidney, veins, arteries, protein-bound) | -- | Supplement A, Eqs. 1-13; Supplemental Figures A, B1-B3, C, D |
+| `kon`, `kd`, `kint`, `kpr`, `lambda_phy` | 0.046 L/nmol/min, 1 nmol/L, 0.001 /min, 4.7e-4 /min, 7.15e-5 /min | Supplemental Table A1 |
+| `lrdens_kidney`, `lrdens_tumor1`, `lrdens_tumor2` | log(16), log(45), log(45) nmol/L | Supplemental Table C1 |
+| `lkrel_kidney`, `lkrel_tumor1`, `lkrel_tumor2` | log(2.2e-4), log(1.4e-4), log(1.4e-4) /min | Supplemental Table C1 |
+| `lfperf_tumor1`, `lfperf_tumor2`, `lfperf_tumorrest`, `lfperf_kidney` | log(0.14), log(0.14), log(0.06), log(4.0) mL/min/g | Supplemental Table C1 |
+| `lalpha_tumor` | log(0.0172) /Gy | Abstract, Results, Table 2 |
+| IIV (`etal...`) | omega^2 = log(1 + (SD/mean)^2) | Supplemental Table C1 (SDs); Table 2 (alpha) |
+| `abratio_tumor`, `krepair_tumor` | 1.49 Gy, ln(2)/60/1.9 /min | Tumor Effect Model text; Supplemental Table A2 |
+| `abratio_kidney`, `krepair_kidney` | 2.5 Gy, ln(2)/60/2.8 /min | Supplemental Table A2 |
+| `kg_tumor1`, `kg_tumor2`, `kg_tumorrest` | 5.12e-6 /min (bone); 3.85e-6 /min (soft tissue) | Supplemental Table A1 (Tumor Effect Model text rounds to 5.1e-6 and 3.8e-6) |
+| `rdens_salgland`, `krel_salgland`, `fperf_salgland`, `kps_salgland` | 42 nmol/L, 3.7e-4 /min, 0.16 and 0.4 mL/min/g | Supplemental Table A1 |
+| `rfrac_tumorrest`, `rfrac_prostate`, `rfrac_liver`, `rfrac_spleen`, `rfrac_gi` | 1, 0.1, 0.05, 0.2, 0.06 | Supplemental Table A1 (prostate factor: see Assumptions) |
+| `fperf_prostate`, `kps_tumor`, `kps_muscle`, `kps_liver`, `kps_prostate` | 0.18, 0.6, 0.02, 2, 0.1 mL/min/g | Supplemental Table A1 |
+| `phi_gfr`, `f_ex` | 0.66, 0.96 | Supplemental Table A1 |
+| `xk` | 0.18 | Begum 2018 Supplemental Table C1 (see Assumptions) |
+| Renal serum flow `F_K = (f_K,C - 0.026*Age) * V_K * (1-H)`, `GFR = F_K * x_k` | -- | Supplemental Table A1 |
+| Organ volumes (`c * BW/71`), vascular and interstitial fractions, alpha ratios, serum flow fractions | -- | Supplemental Table A1 |
+| Tumour volume (Eq. 1), BED (Eq. 2), Lea-Catcheside factor (Eq. 3), dose rate and dose (Eqs. 4-5) | -- | Main text; Supplement A Eqs. 14-18 |
+| Tumour dose factor `S = 82.81/m + 1.21/m^(2/3) - 0.11/m^(1/3)` | mGy/(MBq h), m in g | Supplemental Table A2 and footnote a |
+| Kidney dose factor `4.82e-6 * 0.299 / V_K` | Gy/(MBq min) | Supplemental Table A2 |
+| Tumour remainder volume `x_v * V_VOI,TU,Rest`; `x_v` per patient | 0.34-0.72 | Supplemental Table A1; Supplement B, Eq. B.3 |
+
+# Virtual cohort
+
+The 13 patients, rebuilt from their published measurements. Body weight,
+hematocrit and the liver, spleen and lacrimal-gland volumes are not published
+(see *Assumptions and deviations*).
+
+```{r cohort}
+asp_lu177 <- 7.15e-5 / 60 * 6.02214076e23 * 1e-9 * 1e-6 # MBq per nmol of 177Lu-labelled peptide
+asp_ga68  <- 1.03e-2 / 60 * 6.02214076e23 * 1e-9 * 1e-6 # MBq per nmol of 68Ga-labelled peptide
+
+# Begum 2018 Supplemental Table B1 (same 13 patients); x_v from Supplement B,
+# Eq. B.3 of this paper; lesion sites and PET/CT timing from Table 1.
+patients <- tibble::tribble(
+  ~id, ~AGE, ~BSA, ~kidney, ~submand, ~parotid, ~voi_rest, ~xv,  ~act_mbq, ~amt_nmol, ~dt_pet_ther, ~dt_ther_pet2, ~site1, ~site2,
+   1,  66,  2.0,  372, 17, 39,  201, 0.62, 7155, 87, 20, 42, "bone",  "bone",
+   2,  75,  1.8,  273, 17, 46,  130, 0.55, 7019, 85, 21, 42, "soft",  "soft",
+   3,  72,  2.0,  304, 13, 43,  156, 0.67, 6471, 80, 13, 42, "bone",  "bone",
+   4,  66,  1.9,  282, 14, 26,  370, 0.55, 7170, 87, 21, 42, "bone",  "bone",
+   5,  74,  1.9,  281, 19, 44,  686, 0.53, 7510, 92, 18, 41, "bone",  "bone",
+   6,  58,  2.7,  400, 13, 36, 5620, 0.58, 7700, 94,  8, 42, "bone",  "bone",
+   7,  64,  1.9,  278, 16, 21,   17, 0.61, 7780, 95, 35, 41, "bone",  "soft",
+   8,  73,  2.0,  233, 18, 45,  429, 0.72, 7205, 88, 12, 41, "bone",  "bone",
+   9,  77,  1.8,  256, 12, 41, 1481, 0.44, 7380, 90, 63, 41, "bone",  "bone",
+  10,  63,  2.0,  392, 13, 40,  252, 0.34, 7552, 93, 15, 41, "bone",  "bone",
+  11,  73,  1.8,  305, 21, 39,   10, 0.35, 7200, 92, 20, 41, "bone",  "soft",
+  12,  74,  2.1,  297, 13, 59,  217, 0.62, 7562, 97, 21, 38, "bone",  "bone",
+  13,  74,  2.1,  348, 13, 48,   17, 0.55, 7464, 96, 19, 38, "soft",  "soft"
+)
+
+# Table 1: PET/CT lesion volumes before and after therapy (mL)
+lesions <- tibble::tribble(
+  ~id, ~lesion, ~v_pet1, ~v_pet2,
+   1, 1, 9.4,  7.7,   1, 2, 19,  12,
+   2, 1, 2.1,  1.2,   2, 2, 4.2, 3.9,
+   3, 1, 14,   19,    3, 2, 52,  102,
+   4, 1, 14,   15,    4, 2, 31,  29,
+   5, 1, 26,   12,    5, 2, 17,  16,
+   6, 1, 81,   79,    6, 2, 92,  96,
+   7, 1, 48,   32,    7, 2, 37,  4.6,
+   8, 1, 5.7,  3.3,   8, 2, 19,  14,
+   9, 1, 15,   32,    9, 2, 8.7, 17,
+  10, 1, 1.9,  2.4,  10, 2, 5.3, 6.4,
+  11, 1, 0.33, 0.33, 11, 2, 1.2, 1.7,
+  12, 1, 9.9,  11,   12, 2, 8.7, 11,
+  13, 1, 5.9,  10,   13, 2, 2.0, 2.1
+)
+
+# Table 2: predicted quantities for the 12 PSA-positive patients
+table2 <- tibble::tribble(
+  ~id, ~lesion, ~rd_pct, ~alpha, ~d_gy, ~bed_gy, ~v_ther, ~v_post, ~red_pct,
+   1, 1, -17,  0.0176, 28,  48,  11,   6.4,  41,     1, 2,  57,  0.0176, 17,  24,  22,  19,   11,
+   2, 1,  34,  0.0174, 24,  36,  2.3,  1.6,  31,     2, 2, -17,  0.0174, 24,  36,  4.7, 3.2,  31,
+   3, 1, -18,  0.0161, 13,  17,  15,   15,  -0.95,   3, 2, -43,  0.0161, 13,  16,  57,  59,  -2.4,
+   4, 1, -4.7, 0.0152, 15,  21,  16,   15,   7.9,    4, 2,  10,  0.0152, 16,  23,  36,  32,   11,
+   5, 1, 120,  0.0186, 19,  27,  30,   27,   10,     5, 2,  13,  0.0186, 17,  24,  20,  18,   6.3,
+   6, 1,  30,  0.0172, 6.6, 7.7, 85,   103, -21,     6, 2,  23,  0.0172, 6.2, 7.1, 97,  118, -21,
+   8, 1,  49,  0.0165, 21,  31,  6.3,  4.9,  22,     8, 2,  28,  0.0165, 20,  30,  21,  17,   19,
+   9, 1, -26,  0.0187, 13,  17,  24,   24,   1.8,    9, 2, -15,  0.0187, 11,  14,  14,  14,  -3.2,
+  10, 1, -23,  0.0182, 17,  25,  2.2,  1.9,  14,    10, 2, -15,  0.0182, 16,  21,  6.0, 5.5,  8.3,
+  11, 1,  3.0, 0.0182, 17,  25,  0.38, 0.34, 11,    11, 2, -32,  0.0182, 17,  23,  1.4, 1.1,  16,
+  12, 1, -3.9, 0.0174, 15,  21,  12,   11,   5.6,   12, 2, -12,  0.0174, 15,  21,  10,  10,   6.1,
+  13, 1, -58,  0.0163, 24,  36,  6.8,  4.3,  36,    13, 2, -66,  0.0163, 39,  74,  2.2, 0.72, 68
+)
+
+kg_rate <- c(bone = 5.12e-6, soft = 3.85e-6)
+
+cohort <- patients |>
+  mutate(
+    WT = 71, HCT = 45, ORGVOL_LIVER = 1910, ORGVOL_SPLEEN = 183,
+    ORGVOL_KIDNEY = kidney,
+    ORGVOL_SALGLAND = submand + parotid, # lacrimal glands not published
+    ORGVOL_TUMORREST = xv * voi_rest,
+    kg_tumor1 = kg_rate[site1], kg_tumor2 = kg_rate[site2],
+    t_ther = dt_pet_ther * 1440, t_pet2 = (dt_pet_ther + dt_ther_pet2) * 1440,
+    lab = act_mbq / asp_lu177, unl = amt_nmol - act_mbq / asp_lu177
+  ) |>
+  left_join(lesions |> filter(lesion == 1) |> select(id, ORGVOL_TUMOR1 = v_pet1), by = "id") |>
+  left_join(lesions |> filter(lesion == 2) |> select(id, ORGVOL_TUMOR2 = v_pet1), by = "id")
+
+COVS <- c("WT", "HCT", "BSA", "AGE", "ORGVOL_KIDNEY", "ORGVOL_SALGLAND",
+          "ORGVOL_LIVER", "ORGVOL_SPLEEN", "ORGVOL_TUMOR1", "ORGVOL_TUMOR2",
+          "ORGVOL_TUMORREST", "kg_tumor1", "kg_tumor2")
+
+knitr::kable(
+  cohort |>
+    select(id, AGE, BSA, ORGVOL_KIDNEY, ORGVOL_SALGLAND, ORGVOL_TUMOR1,
+           ORGVOL_TUMOR2, ORGVOL_TUMORREST, act_mbq, amt_nmol, dt_pet_ther) |>
+    rename("Patient" = id, "Age (y)" = AGE, "BSA (m2)" = BSA,
+           "Kidneys (mL)" = ORGVOL_KIDNEY, "Salivary glands (mL)" = ORGVOL_SALGLAND,
+           "Lesion 1 (mL)" = ORGVOL_TUMOR1, "Lesion 2 (mL)" = ORGVOL_TUMOR2,
+           "Remainder (mL)" = ORGVOL_TUMORREST, "Activity (MBq)" = act_mbq,
+           "Peptide (nmol)" = amt_nmol, "PET to therapy (d)" = dt_pet_ther),
+  digits = 3,
+  caption = "Virtual cohort (one row per patient)."
+)
+```
+
+Patient 10 has two bone lesions in the Table 1 PDF (1.9 and 5.3 mL).
+
+# Simulation
+
+`build_events()` gives each patient a 20 min infusion of the labelled and the
+unlabelled peptide into the veins at the clinical PET-to-therapy interval, and
+observations of the venous serum state from the PET/CT to the second PET/CT.
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Kletting_2019_lu177psmaIT_pbpkpd"))
+mod_typ <- rxode2::zeroRe(mod)
+
+build_events <- function(p) {
+  obs <- sort(unique(c(
+    seq(0, p$t_pet2, by = 720),
+    p$t_ther + c(0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720),
+    p$t_ther + 30000, p$t_pet2
+  )))
+  doses <- data.frame(time = p$t_ther, evid = 1L, cmt = c("pven_lab", "pven_unl"),
+                      amt = c(p$lab, p$unl), rate = c(p$lab, p$unl) / 20)
+  ev <- bind_rows(doses, data.frame(time = obs, evid = 0L, cmt = "pven_lab", amt = 0, rate = 0)) |>
+    arrange(time, desc(evid))
+  ev$id <- p$id
+  for (nm in COVS) ev[[nm]] <- p[[nm]]
+  ev
+}
+
+events <- bind_rows(lapply(split(cohort, cohort$id), build_events))
+sim_typ <- rxode2::rxSolve(mod_typ, events, returnType = "data.frame",
+                           atol = 1e-10, rtol = 1e-8) |>
+  left_join(cohort |> select(id, t_ther, t_pet2, lab, unl), by = "id")
+stopifnot(!anyNA(sim_typ$Vtumor1), !anyNA(sim_typ$bed_tumor2))
+```
+
+## Time course for one patient
+
+```{r tc, fig.cap = "Typical-value time course for patient 1: tumour volumes (top) and BED (bottom) from the pretherapeutic PET/CT to the second PET/CT. The dashed line marks the start of therapy."}
+p1 <- sim_typ |>
+  filter(id == 1) |>
+  transmute(day = time / 1440, `Lesion 1 volume (mL)` = Vtumor1,
+            `Lesion 2 volume (mL)` = Vtumor2, `Lesion 1 BED (Gy)` = bed_tumor1,
+            `Lesion 2 BED (Gy)` = bed_tumor2) |>
+  pivot_longer(-day)
+ggplot(p1, aes(day, value)) +
+  geom_line() +
+  geom_vline(xintercept = 20, linetype = "dashed") +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Days after pretherapeutic PET/CT", y = NULL)
+```
+
+The lesion grows from the PET/CT to the therapy and then shrinks as the BED
+accrues in the first days of therapy; growth takes over again once the dose
+rate has decayed.
+
+## Mass balance
+
+Every molecule is either labelled or unlabelled, and decay only moves a
+molecule from one system to the other, so the total peptide over all states
+(including the cumulative urine and release sinks) must equal the injected
+amount at every time after the infusion.
+
+```{r massbalance}
+pk_states <- grep("^(pv|pint|rp|pintern|pintra|part|pven|pprp|urine|cleared)_",
+                  names(sim_typ), value = TRUE)
+mb <- sim_typ |>
+  filter(time >= t_ther + 20) |>
+  mutate(total = rowSums(across(all_of(pk_states))), injected = lab + unl,
+         rel_err = abs(total / injected - 1))
+stopifnot(max(mb$rel_err) < 1e-6)
+max(mb$rel_err)
+```
+
+# Validation against the published results
+
+## Tumour growth to the start of therapy
+
+Between the PET/CT and the therapy the BED is zero, so the model volume at the
+start of therapy is the exponential growth of Eq. 1 alone. Table 2 lists the
+same quantity ("Therapy predicted"), to two significant figures.
+
+```{r growth}
+v_ther <- sim_typ |>
+  filter(time == t_ther) |>
+  select(id, Vtumor1, Vtumor2) |>
+  pivot_longer(-id, names_to = "lesion", values_to = "v_ther_sim") |>
+  mutate(lesion = as.numeric(sub("Vtumor", "", lesion))) |>
+  inner_join(table2 |> select(id, lesion, v_ther), by = c("id", "lesion")) |>
+  mutate(pct_diff = 100 * (v_ther_sim / v_ther - 1))
+knitr::kable(
+  v_ther |> rename("Patient" = id, "Lesion" = lesion,
+                   "Simulated (mL)" = v_ther_sim, "Table 2 (mL)" = v_ther,
+                   "Difference (%)" = pct_diff),
+  digits = 2,
+  caption = "Lesion volume at the start of therapy."
+)
+# Deterministic growth against a two-significant-figure table: every lesion
+# within rounding.
+stopifnot(max(abs(v_ther$pct_diff)) < 5)
+```
+
+Every lesion agrees within the rounding of Table 2. The one lesion where the
+bone and soft-tissue growth rates would give visibly different values is
+patient 13, lesion 1 (lymph node): the printed 6.8 mL is reproduced by the
+bone rate (6.79 mL) rather than the soft-tissue rate (6.55 mL), while its
+lymph-node sibling lesion 2 is reproduced by the soft-tissue rate. The
+packaged comparison keeps the lesion site of Table 1.
+
+## The tumour-response equation against Table 2
+
+Given the BED and radiosensitivity printed in Table 2, Eq. 1 gives the volume
+six weeks after therapy relative to the start of therapy,
+$e^{\lambda_g \Delta t - \alpha_{TU} BED}$. This checks the PD layer against the
+paper's own predicted reductions, independently of the PBPK layer.
+
+```{r pd-check}
+pd_check <- table2 |>
+  left_join(cohort |> select(id, site1, site2, dt_ther_pet2), by = "id") |>
+  mutate(
+    site = ifelse(lesion == 1, site1, site2),
+    red_eq1 = 100 * (1 - exp(kg_rate[site] * dt_ther_pet2 * 1440 - alpha * bed_gy)),
+    diff_pts = red_eq1 - red_pct
+  )
+knitr::kable(
+  pd_check |> select(id, lesion, site, bed_gy, alpha, red_pct, red_eq1, diff_pts) |>
+    mutate(alpha = sprintf("%.4f", alpha)) |>
+    rename("Patient" = id, "Lesion" = lesion, "Site" = site, "BED (Gy)" = bed_gy,
+           "alpha (1/Gy)" = alpha, "Table 2 reduction (%)" = red_pct,
+           "Eq. 1 reduction (%)" = red_eq1, "Difference (points)" = diff_pts),
+  digits = 3,
+  caption = "Predicted volume reduction from therapy to the second PET/CT."
+)
+stopifnot(
+  median(abs(pd_check$diff_pts)) < 3,
+  max(abs(pd_check$diff_pts)) < 10
+)
+```
+
+The median difference is about two percentage points, which is the rounding
+of BED to two significant figures (one Gy of BED moves the reduction by about
+1.5 points). Six lesions, both lesions of patients 4, 5 and 13, differ by
+4.7 to 8.1 points, more than that rounding explains; the paper does not say
+which of the Table 2 columns were rounded or recomputed, so these are listed
+rather than resolved.
+
+## Absorbed dose and BED with the population parameters
+
+Table 2's doses came from each patient's own Bayesian fit to the pretherapy
+PET/CT, which the paper does not publish. With the population means for every
+patient, the simulation therefore reproduces the cohort, not each lesion. The
+quantities are evaluated at T = 30000 min after the start of therapy, the
+integration time of Supplemental Table A2.
+
+```{r dose}
+dose_sim <- sim_typ |>
+  filter(time == t_ther + 30000) |>
+  select(id, absdose_tumor1, absdose_tumor2, bed_tumor1, bed_tumor2,
+         absdose_kidney, bed_kidney) |>
+  pivot_longer(c(absdose_tumor1, absdose_tumor2, bed_tumor1, bed_tumor2),
+               names_to = c(".value", "lesion"), names_pattern = "(absdose|bed)_tumor(.)") |>
+  mutate(lesion = as.numeric(lesion)) |>
+  inner_join(table2 |> select(id, lesion, d_gy, bed_gy), by = c("id", "lesion"))
+
+dose_summary <- tibble::tibble(
+  Quantity = c("Tumour absorbed dose (Gy)", "Tumour BED (Gy)"),
+  `Simulated mean` = c(mean(dose_sim$absdose), mean(dose_sim$bed)),
+  `Simulated SD` = c(sd(dose_sim$absdose), sd(dose_sim$bed)),
+  `Table 2 mean` = c(17.7, 26),
+  `Table 2 SD` = c(6.9, 14)
+)
+knitr::kable(dose_summary, digits = 1,
+             caption = "Tumour dose and BED over the 24 lesions of the PSA-positive patients.")
+stopifnot(
+  abs(mean(dose_sim$absdose) / 17.7 - 1) < 0.25,
+  abs(mean(dose_sim$bed) / 26 - 1) < 0.25
+)
+```
+
+The cohort mean dose and BED lie about 12 % above the Table 2 means, well
+inside the published spread. The simulated spread is
+smaller, as it must be: the population means give every lesion the same
+receptor density, perfusion and release rate, so the simulated variation is
+from volume and injected activity only. The kidney absorbed dose with the
+population parameters is
+`r sprintf("%.1f", mean(dose_sim$absdose_kidney[dose_sim$lesion == 1]))` Gy
+on average (kidney BED
+`r sprintf("%.1f", mean(dose_sim$bed_kidney[dose_sim$lesion == 1]))` Gy2.5);
+the paper reports no kidney doses for this analysis.
+
+## The Lea-Catcheside factor
+
+The BED state uses the ODE form of Eq. 3. Recomputing it from the simulated
+dose rate by direct numerical integration of Supplement A Eq. 18 on a fine
+grid checks that the two forms agree (same drawn parameters, so this is a
+numerical identity).
+
+```{r lea}
+p <- cohort[cohort$id == 1, ]
+tt <- p$t_ther + c(seq(0, 600, 1), seq(605, 30000, 5))
+ev1 <- build_events(p) |> filter(evid == 1) |>
+  bind_rows(data.frame(id = 1, time = tt, evid = 0L, cmt = "pven_lab", amt = 0, rate = 0)) |>
+  arrange(time, desc(evid))
+for (nm in COVS) ev1[[nm]] <- p[[nm]]
+s1 <- rxode2::rxSolve(mod_typ, ev1, returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
+s1 <- s1[!duplicated(s1$time), ]
+mu <- log(2) / 60 / 1.9
+dr <- s1$doserate_tumor1
+dt <- diff(s1$time)
+inner <- numeric(length(dr))
+for (k in seq_along(dt)) {
+  inner[k + 1] <- inner[k] * exp(-mu * dt[k]) +
+    (dr[k] + dr[k + 1]) / 2 * (1 - exp(-mu * dt[k])) / mu
+}
+d_num <- sum((dr[-1] + dr[-length(dr)]) / 2 * dt)
+q_num <- sum((dr[-1] * inner[-1] + dr[-length(dr)] * inner[-length(inner)]) / 2 * dt)
+bed_num <- d_num + 2 * q_num / 1.49
+bed_ode <- s1$bed_tumor1[nrow(s1)]
+c(BED_ODE = bed_ode, BED_numerical = bed_num, G = 2 * q_num / d_num^2)
+stopifnot(abs(bed_num / bed_ode - 1) < 0.01)
+```
+
+## Figure 3: BED against tumour volume reduction
+
+A between-patient simulation draws each patient's PK parameters and
+radiosensitivity from the population distributions (ten draws per
+PSA-positive patient, two lesions each) and plots the predicted BED against
+the predicted volume reduction six weeks after therapy, as Figure 3 does from
+the paper's individual predictions (points from Table 2).
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Kletting 2019: predicted tumour volume reduction 6 weeks after therapy against predicted BED. Grey: packaged model with between-patient variability (10 draws per patient). Black: the paper's individual predictions (Table 2)."}
+rxode2::rxSetSeed(20190101)
+n_rep <- 10
+vpc_cohort <- cohort |>
+  filter(id != 7) |>
+  slice(rep(seq_len(n()), each = n_rep)) |>
+  mutate(patient = id, id = row_number())
+vpc_events <- bind_rows(lapply(split(vpc_cohort, vpc_cohort$id), function(p) {
+  ev <- build_events(p)
+  ev[ev$evid == 1 | ev$time %in% c(p$t_ther, p$t_ther + 30000, p$t_pet2), ]
+}))
+sim_vpc <- rxode2::rxSolve(mod, vpc_events, returnType = "data.frame",
+                           atol = 1e-10, rtol = 1e-8) |>
+  left_join(vpc_cohort |> select(id, patient, t_ther, t_pet2), by = "id")
+
+vpc_long <- bind_rows(lapply(1:2, function(l) {
+  sim_vpc |>
+    group_by(id, patient) |>
+    summarise(
+      bed = get(paste0("bed_tumor", l))[time == t_ther + 30000],
+      v_ther = get(paste0("Vtumor", l))[time == t_ther],
+      v_post = get(paste0("Vtumor", l))[time == t_pet2],
+      .groups = "drop"
+    ) |>
+    mutate(lesion = l)
+})) |>
+  mutate(red_pct = 100 * (1 - v_post / v_ther))
+
+ggplot(vpc_long, aes(bed, red_pct)) +
+  geom_point(colour = "grey60", alpha = 0.6) +
+  geom_point(data = table2, aes(bed_gy, red_pct), colour = "black", size = 2) +
+  labs(x = "Predicted BED (Gy)", y = "Predicted volume reduction (%)")
+
+vpc_summary <- tibble::tibble(
+  Quantity = c("BED (Gy)", "Volume reduction (%)"),
+  `Simulated median` = c(median(vpc_long$bed), median(vpc_long$red_pct)),
+  `Simulated 10th-90th percentile` = c(
+    paste(signif(quantile(vpc_long$bed, c(0.1, 0.9)), 3), collapse = " to "),
+    paste(signif(quantile(vpc_long$red_pct, c(0.1, 0.9)), 3), collapse = " to ")
+  ),
+  `Table 2 median` = c(median(table2$bed_gy), median(table2$red_pct)),
+  `Table 2 range` = c(
+    paste(range(table2$bed_gy), collapse = " to "),
+    paste(range(table2$red_pct), collapse = " to ")
+  )
+)
+knitr::kable(vpc_summary, digits = 1, caption = "BED and volume reduction over the simulated and the published lesions.")
+stopifnot(
+  abs(median(vpc_long$bed) / median(table2$bed_gy) - 1) < 0.3,
+  abs(median(vpc_long$red_pct) - median(table2$red_pct)) < 10
+)
+```
+
+The simulated lesions lie on the same dose-effect relation as the paper's
+predictions: the reduction rises with BED and lesions with BED below about
+10 Gy grow, as for patient 6.
+
+## The pretherapeutic PET/CT
+
+The same structure describes the 68Ga-PSMA-HBED-CC PET tracer with the 68Ga
+decay constant and the PET sieving ratio of Supplemental Table A1. The PET
+ligand is injected as a bolus at time zero, so the simulation below sets
+`lambda_phy` and `phi_gfr` for the tracer and doses patient 1's mean tracer
+amount (1.6 nmol, 115 MBq; Methods).
+
+```{r pet, fig.cap = "Typical-value 68Ga-PSMA PET tracer in patient 1: fraction of the injected activity in the kidneys and the two lesions during the first 2 h."}
+p <- cohort[cohort$id == 1, ]
+lab_pet <- 115 / asp_ga68
+ev_pet <- bind_rows(
+  data.frame(time = 0, evid = 1L, cmt = c("pven_lab", "pven_unl"), amt = c(lab_pet, 1.6 - lab_pet), rate = 0),
+  data.frame(time = seq(0, 120, 2), evid = 0L, cmt = "pven_lab", amt = 0, rate = 0)
+) |> arrange(time, desc(evid))
+ev_pet$id <- 1
+for (nm in COVS) ev_pet[[nm]] <- p[[nm]]
+pet <- rxode2::rxSolve(mod_typ, ev_pet, params = c(lambda_phy = 1.03e-2, phi_gfr = 0.75),
+                       returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
+# Fraction of injected activity, decay-corrected to the injection time.
+pet_long <- pet |>
+  transmute(time,
+            Kidneys = Pkidney / lab_pet,
+            `Lesion 1` = Ptumor1 / lab_pet,
+            `Lesion 2` = Ptumor2 / lab_pet) |>
+  mutate(across(-time, ~ .x * exp(1.03e-2 * time))) |>
+  pivot_longer(-time, values_to = "fia")
+ggplot(pet_long, aes(time, 100 * fia, colour = name)) +
+  geom_line() +
+  labs(x = "Minutes after tracer injection", y = "Injected activity (%)", colour = NULL)
+stopifnot(!anyNA(pet_long$fia))
+```
+
+# Non-compartmental analysis of venous serum
+
+The paper reports no serum pharmacokinetics, so this is a descriptive summary
+of the labelled peptide in venous serum (`Cc`, nmol/L) during the first week
+after each patient's therapy, with two physical checks: the peak falls at the
+end of the 20 min infusion, and the terminal half-life cannot exceed the
+physical half-life of 177Lu (6.65 days).
+
+```{r pknca}
+nca_in <- sim_typ |>
+  filter(!is.na(Cc), time >= t_ther, time <= t_ther + 10080) |>
+  transmute(id, treatment = "therapy", time = time - t_ther, Cc)
+nca_in <- bind_rows(
+  nca_in,
+  nca_in |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(treatment, id, time, .keep_all = TRUE) |>
+  arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  cohort |> transmute(id, treatment = "therapy", time = 0, amt = lab),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  select(id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+knitr::kable(
+  nca_tab |>
+    mutate(half_life_d = half.life / 1440) |>
+    select(id, cmax, tmax, aucinf.obs, half_life_d) |>
+    rename("Patient" = id, "Cmax (nmol/L)" = cmax, "Tmax (min)" = tmax,
+           "AUCinf (nmol*min/L)" = aucinf.obs,
+           "Terminal half-life (days)" = half_life_d),
+  digits = 3,
+  caption = "Venous serum labelled peptide after the therapy infusion."
+)
+stopifnot(
+  all(nca_tab$tmax >= 15 & nca_tab$tmax <= 25),
+  all(nca_tab$half.life <= log(2) / 7.15e-5)
+)
+```
+
+# Assumptions and deviations
+
+- **Typical values and variability.** The shipped values are the means of the
+  12 leave-one-out jackknife population distributions of the PSA-positive
+  patients (Supplemental Table C1; radiosensitivity 0.0172 /Gy from the
+  Results and Table 2). The fit used normal Bayesian priors with these means
+  and SDs; the model encodes the SDs as log-normal between-patient
+  variability with the same coefficient of variation,
+  omega^2 = log(1 + CV^2), which keeps every parameter positive. Each
+  delineated lesion draws its own receptor density, release rate and
+  perfusion, as each lesion was fitted separately; the radiosensitivity is
+  one value per patient, applied to every lesion.
+- **Filtered fraction `x_k`.** Supplemental Table A1 lists x_k as fitted, but
+  Supplemental Table C1 omits it, and the "10 adjustable parameters" of the
+  population fit are exactly the kidney and two-lesion receptor densities,
+  release rates and perfusions, the remainder perfusion and f_K,C. The model
+  uses x_k = 0.18, the value the companion analysis of the same 13 patients
+  held fixed (Begum 2018 Supplemental Table C1).
+- **Prostate binding-site density.** Supplemental Table A1 prints
+  [R_PRO,0] = [R_TU,Rest,0] 110, which would put about 5000 nmol/L of PSMA in
+  the normal prostate, more binding sites than the whole injected peptide
+  amount. The model reads it as 1/10 (`rfrac_prostate = 0.1`), the factor of
+  the cited source (Kletting 2016), where the slash was lost in typesetting.
+- **Salivary and lacrimal glands lumped.** The parotid, submandibular and
+  lacrimal glands are separate compartments in the source, but all their
+  volumes, flows, permeability-surface products and binding sites are the
+  same multiples of the gland volume with the same rates, so they are lumped
+  exactly into one `salgland` compartment of the summed volume
+  (`ORGVOL_SALGLAND`). The lacrimal-gland volumes are not published; this
+  article sums the parotid and submandibular volumes only.
+- **Unpublished measurements.** Body weight, hematocrit and the CT liver and
+  spleen volumes are listed as measured but not published. This article uses
+  71 kg (the Reference Man weight of the `BW/71` organ scaling), 45 %, and the
+  liver and spleen volumes of the earlier 177Lu-PSMA I&T analysis (1910 mL and
+  183 mL, Kletting 2016, S1 File Table A).
+- **Tumour dose factor units.** Supplemental Table A2 gives the tumour dose
+  factor in Gy/(min MBq), but its sphere fit evaluates to 83.9 at 1 g, which
+  is the 177Lu non-penetrating energy per decay deposited in 1 g expressed in
+  mGy/(MBq h). The model converts it to Gy/(MBq min); the resulting cohort
+  dose matches Table 2. The kidney factor (4.82e-6 Gy/(MBq min) for 299 g) is
+  already in Gy/(MBq min).
+- **Constant dose factors.** The tumour dose factors are constant during
+  therapy (Tumor Effect Model text); the model evaluates them at the lesion
+  volume at the start of the therapy infusion. The packaged model therefore
+  expects one therapy cycle per simulation, with the pretherapeutic PET/CT at
+  time zero.
+- **Activity per labelled molecule.** The dose rate needs the activity in a
+  region, A = A_inj * a(t). The model computes it from the labelled amount
+  with the physical decay law, A = lambda_phy * N (717.6 MBq per nmol of
+  177Lu-labelled peptide), so the injected labelled amount is the injected
+  activity divided by that factor and the rest of the peptide is unlabelled.
+  The P_inj and P*_inj values printed at the foot of Supplemental Table A1
+  belong to the earlier five-patient cohort and are not used.
+- **Tumour remainder.** Its volume, x_v * V_VOI,TU,Rest, uses the per-patient
+  x_v of Supplement B (Eq. B.3) and the remainder PET volumes of the companion
+  analysis; it grows with the bone rate and is reduced by its own BED,
+  computed with the sphere dose factor at its total volume.
+- **Dosimetry regions.** Tumour activity is the labelled peptide in the
+  lesion's vascular, interstitial, bound and internalised compartments
+  (Supplement B); kidney activity adds the unspecific tubular-cell pool. The
+  planar-image background corrections (Supplement B, Eqs. B.1-B.4) assign
+  measured counts to compartments during fitting and are not part of the
+  packaged model.
+- **PET tracer.** The fit ran the 68Ga PET tracer and the therapy in one
+  timeline. The packaged model has one labelled system; the PET tracer is
+  simulated separately by setting `lambda_phy = 1.03e-2` and
+  `phi_gfr = 0.75`, with the same binding constants (Supplemental Table A1,
+  footnote a). The tracer's 1.6 nmol occupies a negligible share of the
+  binding sites by the time of therapy.
+- **Residual error.** The fit weighted the posttherapy tumour volumes with an
+  assumed 10 % relative error; the weights of the imaging data are not
+  reported. The model carries no residual-error terms.
+- **Growth-rate precision.** The model uses the Supplemental Table A1 growth
+  rates (5.12e-6 and 3.85e-6 /min); the main text rounds them to 5.1e-6 and
+  3.8e-6 /min. A soft-tissue lesion takes `kg_tumor1` or `kg_tumor2` =
+  3.85e-6, supplied as a data column as in this article.
+- **Errata.** No erratum or correction was found for the paper (Europe PMC and
+  the journal page, checked 2026-12-10).
