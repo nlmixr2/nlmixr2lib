@@ -3639,6 +3639,18 @@ checkModelConventions <- function(model, verbose = TRUE) {
   "default_value"
 )
 
+# The canonical register name of a covariate column (itself, or the canonical
+# it is an alias of), NA when it is neither.
+.covCanonicalName <- function(nm, conv, alias_map) {
+  if (nm %in% names(conv$canonicalCovariates)) {
+    nm
+  } else if (nm %in% names(alias_map)) {
+    alias_map[[nm]]
+  } else {
+    NA_character_
+  }
+}
+
 .covIssue <- function(nm, message, suggestion) {
   .issue("covariate-reference", "error", nm, message, suggestion)
 }
@@ -3664,8 +3676,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
           sprintf("covariateData[['%s']] has an unknown field `%s`.", nm, f),
           switch(
             f,
-            reference_value = "A continuous reference is read from the equation (covariateReferences()); keep a simulation default as `default_value`, move anything else into `notes`.",
-            reference = "Use `reference_category` for a binary or categorical reference; for a continuous covariate the reference is read from the equation, so move the text into `notes`.",
+            reference_value = paste(
+              "A continuous reference is read from the equation (covariateReferences()); keep a",
+              "simulation default as `default_value`, move anything else into `notes`."
+            ),
+            reference = paste(
+              "Use `reference_category` for a binary or categorical reference; for a continuous",
+              "covariate the reference is read from the equation, so move the text into `notes`."
+            ),
             sprintf("Allowed fields: %s.", paste(.covariateDataFields, collapse = ", "))
           )
         )
@@ -3677,7 +3695,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
         .covIssue(
           nm,
           sprintf("covariateData[['%s']] is %s but has a `reference_category`.", nm, type),
-          "The reference of a continuous covariate is read from the equation (covariateReferences()); move the text into `notes` and set `reference_category = NULL`."
+          paste(
+            "The reference of a continuous covariate is read from the equation (covariateReferences());",
+            "move the text into `notes` and set `reference_category = NULL`."
+          )
         )
       )
     }
@@ -3707,7 +3728,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       )
     }
     if (!is.null(entry$negative_value)) {
-      canon <- if (nm %in% names(conv$canonicalCovariates)) nm else if (nm %in% names(alias_map)) alias_map[[nm]] else NA_character_
+      canon <- .covCanonicalName(nm, conv, alias_map)
       if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
         issues <- rbind(
           issues,
@@ -3753,7 +3774,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
               bad$variable[i],
               bad$expression[i]
             ),
-            "Write the effect in a standard form (power, linear or exponential on a centred covariate, Emax, threshold), or, if the covariate has no reference (a physiological input), say why in `no_reference`; see ?covariateReferences."
+            paste(
+              "Write the effect in a standard form (power, linear or exponential on a centred covariate,",
+              "Emax, threshold), or, if the covariate has no reference (a physiological input), say why",
+              "in `no_reference`; see ?covariateReferences."
+            )
           )
         )
       }
@@ -3775,7 +3800,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   }
   alias_map <- .nlmixr2libCovariateAliasMap()
   for (nm in covs) {
-    canon <- if (nm %in% names(conv$canonicalCovariates)) nm else if (nm %in% names(alias_map)) alias_map[[nm]] else NA_character_
+    canon <- .covCanonicalName(nm, conv, alias_map)
     if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
       next
     }
@@ -3805,7 +3830,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
             rows$expression[i],
             format(nv)
           ),
-          "Check `negative_value` against the equation: an antibody-negative record must leave the parameter at its typical value."
+          paste(
+            "Check `negative_value` against the equation: an antibody-negative record must leave the",
+            "parameter at its typical value."
+          )
         )
       )
     }

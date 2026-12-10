@@ -585,17 +585,39 @@ covariateReferences <- function(model, covariates = NULL) {
   length(hit) > 0L && all(vapply(hit, function(f) any(all.names(f$e) %in% .crCompareFns), logical(1)))
 }
 
+# A term of the covariate and literals only.
+.crIsPureTerm <- function(t, leaf, info) {
+  all(vapply(setdiff(all.vars(t$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
+}
+
 .crDescendSum <- function(node, tgt, leaf, info, acc) {
   terms <- .crFlattenSum(node)
   hasLeaf <- vapply(terms, function(t) .crContains(t$e, leaf), logical(1))
   tl <- terms[hasLeaf]
   cs <- terms[!hasLeaf]
+  if (.crSumSpecial(node, tgt, leaf, info, acc, terms, tl, cs)) {
+    return(invisible())
+  }
+  type <- tgt$type
+  if (type == "exact") {
+    type <- .crSumExact(node, tgt, leaf, info, acc, tl, cs)
+    if (is.null(type)) {
+      return(invisible())
+    }
+  }
+  .crSumIdentity(node, type, tgt, leaf, info, acc, tl, cs)
+}
+
+# Sums with a fixed reading, whatever the target: a switch on an indicator, a
+# cap written with indicators, a polynomial in the covariate alone. TRUE when
+# handled.
+.crSumSpecial <- function(node, tgt, leaf, info, acc, terms, tl, cs) {
   sw <- .crSwitch(terms, leaf)
   if (!is.null(sw) && identical(sw$gate, leaf)) {
     # The traced variable is the switch's indicator (`crclFlag` in
     # `(1 - crclFlag) * CRCL + crclFlag * 150`): its effect is a threshold.
     .crEmit(acc, .crKind("threshold", node), node)
-    return(invisible())
+    return(TRUE)
   }
   if (!is.null(sw)) {
     for (b in sw$branches) {
@@ -605,82 +627,65 @@ covariateReferences <- function(model, covariates = NULL) {
       sub["expr"] <- list(NULL)
       .crDescend(b, sub, leaf, info, acc)
     }
-    return(invisible())
+    return(TRUE)
+  }
+  if (length(tl) < 2L) {
+    return(FALSE)
   }
   if (
-    length(tl) > 1L &&
-      all(vapply(tl, function(t) any(all.names(t$e) %in% .crCompareFns), logical(1))) &&
+    all(vapply(tl, function(t) any(all.names(t$e) %in% .crCompareFns), logical(1))) &&
       any(vapply(tl, .crCapPiece, logical(1), leaf = leaf))
   ) {
     # `CRCL * (CRCL <= cap) + cap * (CRCL > cap)`: a cap written with indicators.
     .crEmit(acc, .crKind("threshold", node), node)
-    return(invisible())
+    return(TRUE)
   }
-  pureTl <- length(tl) > 1L &&
-    all(vapply(
-      tl,
-      function(t) {
-        all(vapply(setdiff(all.vars(t$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
-      },
-      logical(1)
-    ))
-  if (pureTl && all(vapply(cs, function(t) .crExprClass(t$e, info) == "literal", logical(1)))) {
+  if (
+    all(vapply(tl, .crIsPureTerm, logical(1), leaf = leaf, info = info)) &&
+      all(vapply(cs, function(t) .crExprClass(t$e, info) == "literal", logical(1)))
+  ) {
     # A polynomial in the covariate alone (`39.1 - 0.0544 * EGA - 0.0021 *
     # EGA^2`) equals its intercept where every covariate term vanishes.
     for (t in tl) {
       .crDescend(t$e, .crTarget("id0"), leaf, info, acc)
     }
-    return(invisible())
+    return(TRUE)
   }
-  type <- tgt$type
-  if (type == "exact") {
-    cv <- vapply(cs, function(t) t$s * .crEval(t$e, info), numeric(1))
-    if (length(tl) == 1L && !anyNA(cv)) {
-      .crDescend(tl[[1]]$e, .crExact((tgt$value - sum(cv)) / tl[[1]]$s, tgt, node), leaf, info, acc)
-      return(invisible())
-    }
-    pure <- all(vapply(
-      tl,
-      function(t) {
-        all(vapply(setdiff(all.vars(t$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
-      },
-      logical(1)
-    ))
-    if (length(tl) > 1L && pure && !anyNA(cv) && isTRUE(all.equal(tgt$value - sum(cv), 0))) {
-      # The target is the polynomial's intercept: every covariate term vanishes.
-      for (t in tl) {
-        .crDescend(t$e, .crTarget("id0"), leaf, info, acc)
-      }
-      return(invisible())
-    }
-    if (tgt$value %in% c(0, 1)) {
-      type <- if (tgt$value == 0) "id0" else "id1"
-    } else {
-      .crEmit(acc, .crKind("unrecognised", node), node)
-      return(invisible())
-    }
+  FALSE
+}
+
+# An exact target on a sum: solve for the covariate term. Returns NULL when
+# handled, or the identity target ("id0"/"id1") to continue with.
+.crSumExact <- function(node, tgt, leaf, info, acc, tl, cs) {
+  cv <- vapply(cs, function(t) t$s * .crEval(t$e, info), numeric(1))
+  if (length(tl) == 1L && !anyNA(cv)) {
+    .crDescend(tl[[1]]$e, .crExact((tgt$value - sum(cv)) / tl[[1]]$s, tgt, node), leaf, info, acc)
+    return(NULL)
   }
-  # Identity targets: a term carrying a typical value (a theta added, an eta,
-  # another covariate's effect) is the baseline and drops out; a literal, or a
-  # theta subtracted from the covariate, is centring arithmetic.
-  leafIsCov <- leaf %in% info$covs
-  # A literal or theta of the opposite sign is centring arithmetic when the
-  # covariate term is a pure chain of the covariate (`WT - 70`,
-  # `log(WT) - log(70)`, `age50 - AGE`);
-  # literals are also centring when they make up the `1` of a factor
-  # (`1 - fr + fr * CRCL / 120`). An added literal is otherwise a fixed
-  # additive component (`clr + 2`).
-  pureChain <- length(tl) == 1L &&
-    all(vapply(setdiff(all.vars(tl[[1]]$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
-  litSum <- sum(vapply(
-    cs,
-    function(t) if (.crExprClass(t$e, info) == "literal") t$s * .crEval(t$e, info) else 0,
-    numeric(1)
-  ))
-  unitFactor <- type == "id1" && isTRUE(all.equal(litSum, 1))
+  if (
+    length(tl) > 1L &&
+      all(vapply(tl, .crIsPureTerm, logical(1), leaf = leaf, info = info)) &&
+      !anyNA(cv) &&
+      isTRUE(all.equal(tgt$value - sum(cv), 0))
+  ) {
+    # The target is the polynomial's intercept: every covariate term vanishes.
+    for (t in tl) {
+      .crDescend(t$e, .crTarget("id0"), leaf, info, acc)
+    }
+    return(NULL)
+  }
+  if (tgt$value %in% c(0, 1)) {
+    return(if (tgt$value == 0) "id0" else "id1")
+  }
+  .crEmit(acc, .crKind("unrecognised", node), node)
+  NULL
+}
+
+# The terms of a sum that are centring arithmetic, their signed total, and
+# whether the covariate is centred on another data column (`WT - WT_BASE`).
+.crSumNormalisers <- function(cs, tl, unitFactor, pureChain, leafIsCov, info) {
   norm <- 0
-  nNorm <- 0L
-  normTerms <- list()
+  terms <- list()
   for (t in cs) {
     cl <- .crExprClass(t$e, info)
     if (
@@ -688,35 +693,53 @@ covariateReferences <- function(model, covariates = NULL) {
         (pureChain && t$s != tl[[1]]$s && cl %in% c("literal", "theta"))
     ) {
       norm <- norm + t$s * .crEval(t$e, info)
-      nNorm <- nNorm + 1L
-      normTerms <- c(normTerms, list(t))
+      terms <- c(terms, list(t))
     } else if (leafIsCov && t$s < 0 && .crIsDataTerm(t$e, info)) {
-      .crEmit(acc, .crKind("data_dependent", node), node)
-      return(invisible())
+      return(list(dataDependent = TRUE))
     }
   }
+  list(dataDependent = FALSE, norm = norm, terms = terms)
+}
+
+# Identity targets: a term carrying a typical value (a theta added, an eta,
+# another covariate's effect) is the baseline and drops out. A literal or
+# theta of the opposite sign is centring arithmetic when the covariate term is
+# a pure chain of the covariate (`WT - 70`, `log(WT) - log(70)`,
+# `age50 - AGE`); literals are also centring when they make up the `1` of a
+# factor (`1 - fr + fr * CRCL / 120`). An added literal is otherwise a fixed
+# additive component (`clr + 2`).
+.crSumIdentity <- function(node, type, tgt, leaf, info, acc, tl, cs) {
+  leafIsCov <- leaf %in% info$covs
+  pureChain <- length(tl) == 1L && .crIsPureTerm(tl[[1]], leaf, info)
+  litSum <- sum(vapply(
+    cs,
+    function(t) if (.crExprClass(t$e, info) == "literal") t$s * .crEval(t$e, info) else 0,
+    numeric(1)
+  ))
+  unitFactor <- type == "id1" && isTRUE(all.equal(litSum, 1))
+  nt <- .crSumNormalisers(cs, tl, unitFactor, pureChain, leafIsCov, info)
+  if (nt$dataDependent) {
+    .crEmit(acc, .crKind("data_dependent", node), node)
+    return(invisible())
+  }
+  norm <- nt$norm
+  normTerms <- nt$terms
   if (is.na(norm)) {
     .crEmit(acc, .crKind("unrecognised", node), node)
     return(invisible())
   }
-  if (nNorm == 0L) {
+  if (!length(normTerms)) {
     for (t in tl) {
       .crDescend(t$e, if (pureChain) .crTarget("id0") else .crNatural(t$e, leaf, info), leaf, info, acc)
     }
     return(invisible())
   }
   if (length(tl) != 1L) {
-    # A polynomial inside a unit factor (`1 + a * GA - b * GA^2`), or a
-    # polynomial in the covariate alone (`39.1 - 0.0544 * EGA - 0.0021 * EGA^2`),
-    # is neutral where every covariate term vanishes.
-    pureTerms <- all(vapply(
-      tl,
-      function(t) {
-        all(vapply(setdiff(all.vars(t$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
-      },
-      logical(1)
-    ))
-    if ((unitFactor && isTRUE(all.equal(norm, 1))) || pureTerms) {
+    # A polynomial inside a unit factor (`1 + a * GA - b * GA^2`) is neutral
+    # where every covariate term vanishes.
+    if (
+      (unitFactor && isTRUE(all.equal(norm, 1))) || all(vapply(tl, .crIsPureTerm, logical(1), leaf = leaf, info = info))
+    ) {
       for (t in tl) {
         .crDescend(t$e, .crTarget("id0"), leaf, info, acc)
       }
@@ -725,8 +748,6 @@ covariateReferences <- function(model, covariates = NULL) {
     }
     return(invisible())
   }
-  # With literal centring and an identity-1 target (`1 + e * (X - 40)` as a
-  # factor), the covariate terms must sum to 1 minus the literals.
   v <- (if (type == "id1") 1 else 0) - norm
   from <- if (type == "top") {
     .crTarget("id0")
@@ -779,85 +800,104 @@ covariateReferences <- function(model, covariates = NULL) {
     return(invisible())
   }
   if (type == "exact") {
-    fv <- vapply(fo, function(f) .crEval(f$e, info)^f$s, numeric(1))
-    if (anyNA(fv)) {
-      # Another covariate in the factor (`WT * (1 + e * DIS_EDEMA)`): read the
-      # reference at that covariate's reference level, 0.
-      fv <- vapply(fo, function(f) .crEvalCov0(f$e, info)^f$s, numeric(1))
-    }
-    if (length(ds) == 1L && (anyNA(fv) || any(fv == 0)) && !.crIsDerivedFormula(node, info)) {
-      bad <- is.na(fv) | fv == 0
-      ratioType <- vapply(fo[bad], function(f) .crIsPureRatio(f$e, info), logical(1))
-      if (all(ratioType)) {
-        # A ratio-type factor that cannot be evaluated (a trajectory
-        # `exp(k * f(time))`) is taken at its neutral value, 1.
-        fv[bad] <- 1
-      } else if (ds[[1]]$s > 0) {
-        # A covariate factor carries the magnitude (`DOSE * (WT / 60)^e`): the
-        # traced factor is neutral at its own natural value.
-        .crDescend(ds[[1]]$e, .crNatural(ds[[1]]$e, leaf, info), leaf, info, acc)
-        return(invisible())
-      }
-    }
-    if (length(ds) == 1L && !anyNA(fv) && all(fv != 0)) {
-      v <- tgt$value / prod(fv)
-      if (ds[[1]]$s < 0) {
-        v <- 1 / v
-      }
-      .crDescend(ds[[1]]$e, .crExact(v, tgt, node), leaf, info, acc)
+    type <- .crProdExact(node, tgt, leaf, info, acc, ds, fo)
+    if (is.null(type)) {
       return(invisible())
     }
-    if (tgt$value != 1) {
-      .crEmit(acc, .crKind("unrecognised", node), node)
-      return(invisible())
-    }
-    type <- "id1"
   }
-  # Identity-1 or top: factors are each neutral at 1. A bare covariate divided
-  # by literals or thetas (`WT / 70`, `CRCL / crcl_ref`) is centred on their
-  # product; other multipliers are the typical value and drop out.
-  leafIsCov <- leaf %in% info$covs
-  if (length(ds) == 1L && all(dsSign > 0) && is.name(.crStrip(ds[[1]]$e))) {
-    # A divisor belongs to the covariate factor it follows, so in
-    # `(CRCL / 119.3) * (HT / 69)` HT is centred on 69, not 119.3 * 69.
-    owner <- 0L
-    owned <- logical(length(fs))
-    for (i in seq_along(fs)) {
-      if (any(all.vars(fs[[i]]$e) %in% info$covs) || hasLeaf[i]) {
-        owner <- i
-      } else if (fs[[i]]$s < 0) {
-        owned[i] <- owner == 0L || hasLeaf[owner]
-      }
+  .crProdIdentity(node, type, tgt, leaf, info, acc, fs, hasLeaf, ds, fo)
+}
+
+# An exact target on a product: divide out the other factors. Returns NULL
+# when handled, or "id1" to continue with the identity rule.
+.crProdExact <- function(node, tgt, leaf, info, acc, ds, fo) {
+  fv <- vapply(fo, function(f) .crEval(f$e, info)^f$s, numeric(1))
+  if (anyNA(fv)) {
+    # Another covariate in the factor (`WT * (1 + e * DIS_EDEMA)`): read the
+    # reference at that covariate's reference level, 0.
+    fv <- vapply(fo, function(f) .crEvalCov0(f$e, info)^f$s, numeric(1))
+  }
+  if (length(ds) == 1L && (anyNA(fv) || any(fv == 0)) && !.crIsDerivedFormula(node, info)) {
+    bad <- is.na(fv) | fv == 0
+    ratioType <- vapply(fo[bad], function(f) .crIsPureRatio(f$e, info), logical(1))
+    if (all(ratioType)) {
+      # A ratio-type factor that cannot be evaluated (a trajectory
+      # `exp(k * f(time))`) is taken at its neutral value, 1.
+      fv[bad] <- 1
+    } else if (ds[[1]]$s > 0) {
+      # A covariate factor carries the magnitude (`DOSE * (WT / 60)^e`): the
+      # traced factor is neutral at its own natural value.
+      .crDescend(ds[[1]]$e, .crNatural(ds[[1]]$e, leaf, info), leaf, info, acc)
+      return(NULL)
     }
-    divs <- fs[!hasLeaf & owned]
-    # A parameter defined as the covariate times constants only
-    # (`gfr_lh <- CRCL * 60 / 1000`) is a unit conversion, not a centred effect.
-    allLiteral <- all(vapply(fo, function(f) .crExprClass(f$e, info) == "literal", logical(1)))
-    if (type == "top" && allLiteral && leafIsCov) {
-      .crEmit(acc, .crKind("structural", node), node)
-      return(invisible())
+  }
+  if (length(ds) == 1L && !anyNA(fv) && all(fv != 0)) {
+    v <- tgt$value / prod(fv)
+    if (ds[[1]]$s < 0) {
+      v <- 1 / v
     }
-    if (leafIsCov) {
-      if (any(vapply(divs, function(f) .crIsDataTerm(f$e, info), logical(1)))) {
-        .crEmit(acc, .crKind("data_dependent", node), node)
-        return(invisible())
-      }
-      divCls <- vapply(divs, function(f) .crExprClass(f$e, info), "")
-      keep <- divs[divCls %in% c("literal", "theta")]
-      if (length(keep)) {
-        dv <- prod(vapply(keep, function(f) .crEval(f$e, info), numeric(1)))
-        from <- if (type == tgt$type) tgt else .crTarget(type)
-        .crDescend(ds[[1]]$e, .crExact(dv, from, .crRebuildProd(c(ds, keep))), leaf, info, acc)
-        return(invisible())
-      }
+    .crDescend(ds[[1]]$e, .crExact(v, tgt, node), leaf, info, acc)
+    return(NULL)
+  }
+  if (tgt$value != 1) {
+    .crEmit(acc, .crKind("unrecognised", node), node)
+    return(NULL)
+  }
+  "id1"
+}
+
+# Identity-1 or top: factors are each neutral at 1. A bare covariate divided
+# by literals or thetas (`WT / 70`, `CRCL / crcl_ref`) is centred on their
+# product; other multipliers are the typical value and drop out.
+.crProdIdentity <- function(node, type, tgt, leaf, info, acc, fs, hasLeaf, ds, fo) {
+  dsSign <- vapply(ds, `[[`, numeric(1), "s")
+  if (!(length(ds) == 1L && all(dsSign > 0) && is.name(.crStrip(ds[[1]]$e)))) {
+    for (d in ds) {
+      .crDescend(d$e, .crTarget("id1"), leaf, info, acc)
     }
-    .crDescend(ds[[1]]$e, .crTarget("id1", expr = node), leaf, info, acc)
     return(invisible())
   }
-  for (d in ds) {
-    .crDescend(d$e, .crTarget("id1"), leaf, info, acc)
+  leafIsCov <- leaf %in% info$covs
+  # A parameter defined as the covariate times constants only
+  # (`gfr_lh <- CRCL * 60 / 1000`) is a unit conversion, not a centred effect.
+  allLiteral <- all(vapply(fo, function(f) .crExprClass(f$e, info) == "literal", logical(1)))
+  if (type == "top" && allLiteral && leafIsCov) {
+    .crEmit(acc, .crKind("structural", node), node)
+    return(invisible())
   }
+  if (leafIsCov) {
+    divs <- .crOwnDivisors(fs, hasLeaf, info)
+    if (any(vapply(divs, function(f) .crIsDataTerm(f$e, info), logical(1)))) {
+      .crEmit(acc, .crKind("data_dependent", node), node)
+      return(invisible())
+    }
+    divCls <- vapply(divs, function(f) .crExprClass(f$e, info), "")
+    keep <- divs[divCls %in% c("literal", "theta")]
+    if (length(keep)) {
+      dv <- prod(vapply(keep, function(f) .crEval(f$e, info), numeric(1)))
+      from <- if (type == tgt$type) tgt else .crTarget(type)
+      .crDescend(ds[[1]]$e, .crExact(dv, from, .crRebuildProd(c(ds, keep))), leaf, info, acc)
+      return(invisible())
+    }
+  }
+  .crDescend(ds[[1]]$e, .crTarget("id1", expr = node), leaf, info, acc)
   invisible()
+}
+
+# The divisors that belong to the traced covariate: a divisor belongs to the
+# covariate factor it follows, so in `(CRCL / 119.3) * (HT / 69)` HT is
+# centred on 69, not 119.3 * 69.
+.crOwnDivisors <- function(fs, hasLeaf, info) {
+  owner <- 0L
+  owned <- logical(length(fs))
+  for (i in seq_along(fs)) {
+    if (any(all.vars(fs[[i]]$e) %in% info$covs) || hasLeaf[i]) {
+      owner <- i
+    } else if (fs[[i]]$s < 0) {
+      owned[i] <- owner == 0L || hasLeaf[owner]
+    }
+  }
+  fs[!hasLeaf & owned]
 }
 
 # Does a variable's definition add an estimated typical value (`tvcl + e *
