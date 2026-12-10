@@ -11246,6 +11246,8 @@ navbar:
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
       - text: "Voriconazole rat (Staudt 2023)"
         href: articles/Staudt_2023_voriconazole_rat.html
+      - text: "Vortioxetine (Frederiksen 2021)"
+        href: articles/Frederiksen_2021_vortioxetine.html
       - text: "Vortioxetine (Naik 2016)"
         href: articles/Naik_2016_vortioxetine.html
       - text: "Vosoritide (Qi 2024)"
@@ -12434,6 +12436,7 @@ articles:
   - articles/Fratoni_2023_funobactam_mouse
   - articles/Fratoni_2025_humanized_exposures_mouse
   - articles/Frederiksen_2021_tedatioxetine
+  - articles/Frederiksen_2021_vortioxetine
   - articles/Frederiksen_2023_brexpiprazole
   - articles/Freriksen_2020_dolutegravir_pregnancy_pbpk
   - articles/Frey_2010_tocilizumab
