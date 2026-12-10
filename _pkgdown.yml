@@ -566,6 +566,8 @@ navbar:
         href: articles/Figueroa_2018_antiCD33ADC.html
       - text: "AntiCD33ADC human (Figueroa 2018)"
         href: articles/Figueroa_2018_antiCD33ADC.html
+      - text: "AntiCD45 pbpk (Kletting 2009)"
+        href: articles/Kletting_2009_antiCD45_pbpk.html
       - text: "AntiCD66 pbpk model1 (Kletting 2015)"
         href: articles/Kletting_2015_antiCD66_pbpk.html
       - text: "AntiCD66 pbpk model2 (Kletting 2015)"
@@ -13077,6 +13079,7 @@ articles:
   - articles/Kleideiter_2018_cebranopadol
   - articles/Kleijn_2011_sugammadex_rocuronium
   - articles/Klein_2026_alprazolam
+  - articles/Kletting_2009_antiCD45_pbpk
   - articles/Kletting_2015_antiCD66_pbpk
   - articles/Kletting_2016_lu177psmaIT_pbpk
   - articles/Kloft_2004_sibrotuzumab
