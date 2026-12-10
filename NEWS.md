@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hopkins 2015 leflunomide and teriflunomide semi-physiological PBPK ([doi:10.1002/psp4.46](https://doi.org/10.1002/psp4.46)) -- adults with rheumatoid arthritis, pooled with literature mean data in healthy volunteers and multiple-sclerosis patients (registers the metabolite suffix `teriflunomide` and the covariate `CONMED_COLESTYRAMINE`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

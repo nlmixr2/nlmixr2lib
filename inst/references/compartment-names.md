@@ -9443,6 +9443,14 @@ Antibiotic combination-PK drug suffixes (linezolid, vancomycin, meropenem long f
 
 ## Miscellaneous metabolite suffixes
 
+### teriflunomide (**canonical teriflunomide active-metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Teriflunomide (A77 1726), the active metabolite of the prodrug leflunomide, formed by hepatic CYP-mediated ring opening and by non-enzymatic degradation in blood; also marketed in its own right for multiple sclerosis. In a leflunomide parent + metabolite model the leflunomide states keep the bare canonical names and the teriflunomide states, parameters and outputs take this suffix (`central_teriflunomide`, `liver_teriflunomide`, `bound_liver_teriflunomide`, `lclint_teriflunomide`, `lvc_teriflunomide`, `Cc_teriflunomide`, `Cu_teriflunomide`, `propSd_teriflunomide`).
+- **Source aliases:**
+  - `A77 1726` -- laboratory code used in older leflunomide literature.
+- **Example models:** `Hopkins_2015_leflunomide_pbpk.R` (founding example; semi-physiological PBPK with parallel leflunomide and teriflunomide trees, doi:10.1002/psp4.46).
+- **Notes:** Full INN (lowercase), following the `morphine` metabolite-suffix precedent of the codeine models rather than a coined abbreviation. A standalone teriflunomide model, with teriflunomide dosed and no leflunomide states, keeps the bare canonical names.
+
 ### dcar (**canonical desmethyl-cariprazine suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Desmethyl-cariprazine (DCAR), the CYP3A4 / CYP2D6 N-demethylation product of cariprazine and itself an active dopamine D3/D2 partial agonist. Precursor of `ddcar`. Used on `central_dcar`, `peripheral1_dcar`, `lcl_dcar` / `lvc_dcar` / `lq_dcar` / `lvp_dcar`, `Cc_dcar` and `propSd_dcar`.

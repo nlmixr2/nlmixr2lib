@@ -16810,6 +16810,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Rancic_2024_meropenem.R` (additive shift `+1.28` L/h on meropenem clearance in critically ill adults; Rancic 2024 Table 3, 7 of 101 patients exposed).
 - **Notes:** Member of the `CONMED_<INN>` binary concomitant-medication family, and the direct sibling of `CONMED_VANCOMYCIN`: both are reserve antibiotics that Rancic 2024 retained as additive shifts on meropenem clearance, and the paper's own reading is that neither is a mechanistic drug-drug interaction -- they mark the augmented renal clearance of patients sick enough to need combination reserve therapy (Discussion). **The two indicators are not mutually exclusive**: 3 of the 101 patients received both, so a dataset must be able to set both to 1 and let the additive shifts sum. Named for the administered prodrug rather than for colistin because that is what is given intravenously and what a prescribing record captures; a future paper that instead flags *oral* or *inhaled* colistimethate, or that separates polymyxin B, should register its own name rather than overloading this one (`Ma_2026_colistinSulfate.R` and `Jacobs_2016_colistin.R` model colistin as the analyte, not as a comedication, and a model must never use this indicator for its own analyte). Distinct from the class-level `CONMED_ABX` composite, which is the right column only when a paper does not resolve individual agents.
 
+### CONMED_COLESTYRAMINE (**canonical for concomitant colestyramine (cholestyramine) bile-acid-sequestrant washout indicator**)
+- **Description:** Binary indicator that the bile-acid-binding resin colestyramine (USAN cholestyramine) is being given, typically as an accelerated-elimination "washout" of a drug with enterohepatic recycling; `1` = resin given, `0` = not given. TIME-VARYING: set to 1 from the start of the washout onwards.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no colestyramine). In `Hopkins_2015_leflunomide_pbpk.R` the column switches the bile reabsorption flow to 0 and routes the whole bile flow to faecal excretion, `qreabs <- bileflow * freab * (1 - CONMED_COLESTYRAMINE)`, which is the source paper's 'assume all bile contents to be eliminated' rule.
+- **Source aliases:**
+  - `WASHOUT` -- the `$INPUT` data item of the Hopkins 2015 example NONMEM control stream (Supporting Information psp40004-0362-sd11.txt), `IF (WASHOUT.EQ.1) THEN KREABS = BILEFLOW*0`.
+- **Example models:** `Hopkins_2015_leflunomide_pbpk.R` (founding example; doi:10.1002/psp4.46; teriflunomide washout with colestyramine in three literature studies).
+- **Notes:** Member of the `CONMED_<INN>` family, spelled with the INN `colestyramine` rather than the USAN `cholestyramine`. The indicator carries the mechanistic switch only: the source models the resin as completely interrupting enterohepatic reabsorption, with no dose-response, so no `DOSE_COLESTYRAMINE_<UNITS>` column is needed.
+
 ### CONMED_CYCLOPHOSPHAMIDE (**canonical for concomitant cyclophosphamide coadministration indicator**)
 - **Description:** 1 = the subject was receiving cyclophosphamide alongside the modelled drug, 0 = not. Cyclophosphamide is an alkylating immunosuppressant used with B-cell-depleting antibodies in paediatric and adult autoimmune disease (lupus, ANCA-associated vasculitis).
 - **Units:** (binary)

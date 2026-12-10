@@ -1,0 +1,651 @@
+---
+title: "Leflunomide and teriflunomide semi-PBPK in rheumatoid arthritis (Hopkins 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Leflunomide and teriflunomide semi-PBPK in rheumatoid arthritis (Hopkins 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", error = FALSE, message = FALSE,
+  fig.width = 7, fig.height = 4.5, dpi = 96
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hopkins_2015_leflunomide_pbpk"))$reference`
+* Article (open access): <https://doi.org/10.1002/psp4.46>
+* Supporting Information: an example NONMEM 7.2 control stream (file
+  `psp40004-0362-sd11.txt`) declaring all 15 compartments, an example dataset
+  (`psp40004-0362-sd1.csv`), supplementary methods and results, and
+  Supplementary Tables 1 (literature studies) and 2 (patient demographics).
+
+Leflunomide is an oral prodrug for rheumatoid arthritis (RA). It is almost
+completely converted during its first pass to the active metabolite
+teriflunomide, which is more than 99% bound to plasma protein, has a half-life
+of about two weeks, and undergoes enterohepatic recycling that the bile-acid
+sequestrant cholestyramine interrupts. Hopkins and colleagues built a
+15-compartment semi-physiological PBPK model with parallel leflunomide and
+teriflunomide trees (gut, portal blood, lung, liver, body), a liver in which
+teriflunomide is split into protein-bound and unbound pools, unbound hepatic
+clearance and biliary secretion, and a bile compartment from which 95% of the
+flow is reabsorbed. The model was fitted to total and free teriflunomide in RA
+patients together with literature mean total teriflunomide curves after
+leflunomide or teriflunomide dosing.
+
+The packaged model is the paper's **final covariate model** (Table 1, last
+column): fat-free mass allometry plus a power effect of ALT on teriflunomide
+intrinsic clearance.
+
+This is a different analysis from `Hopkins_2015_leflunomide`, the same group's
+time-to-event model of leflunomide cessation for toxicity (Br J Clin Pharmacol
+2016, doi:10.1111/bcp.12760), which carries no PK.
+
+# Population
+
+The individual data came from 69 adults with RA in the Royal Adelaide Hospital
+inception cohort (2000-2013) who had leflunomide added after failing triple
+DMARD therapy; they contributed 156 samples, each assayed for total and free
+teriflunomide (Supplementary Table 2): 17 men (25%), median age 54.2 years
+(19.2-86.2), weight 72.3 kg (40.4-151.7), fat-free mass (FFM) 44.55 kg
+(28.7-91.4), ALT 26 U/L (8-159); 83% were on methotrexate and 77% on
+sulfasalazine at baseline. Doses were 10-20 mg leflunomide daily or on
+alternate days. The literature data were 272 mean total teriflunomide
+concentrations from 20 studies of 6-364 subjects each (Supplementary Table 1):
+one intravenous and eight oral teriflunomide studies in healthy volunteers,
+eight oral teriflunomide studies in multiple-sclerosis patients, and three
+single-dose oral leflunomide studies in healthy volunteers; three of the
+teriflunomide studies ended with a cholestyramine washout.
+
+The same information is available programmatically:
+
+```{r population}
+readModelDb("Hopkins_2015_leflunomide_pbpk")()$population$notes
+```
+
+# Model structure
+
+Compartments in the order of the authors' control stream (`$MODEL`), with the
+names used here. Leflunomide, the dosed parent, keeps the bare canonical names;
+teriflunomide states carry the `_teriflunomide` suffix.
+
+| Control stream | Role | nlmixr2lib state |
+|---|---|---|
+| 1 ABSLEF | leflunomide gut | `depot` |
+| 2 PORTLEF | leflunomide portal blood | `portal` |
+| 3 LUNGLEF | leflunomide lung (receives the whole cardiac output) | `lung` |
+| 4 LIVLEF | leflunomide liver | `liver` |
+| 5 BODYLEF | leflunomide body | `central` |
+| 6 METLEF | leflunomide to other metabolites (sink) | `a_metabolized` |
+| 7 ABS | teriflunomide gut | `depot_teriflunomide` |
+| 8 PORT | teriflunomide portal blood | `portal_teriflunomide` |
+| 9 LUNG | teriflunomide lung | `lung_teriflunomide` |
+| 10 LIVB | teriflunomide bound in liver | `bound_liver_teriflunomide` |
+| 11 LIVU | teriflunomide unbound in liver | `liver_teriflunomide` |
+| 12 BODY | teriflunomide body (plasma sampling site) | `central_teriflunomide` |
+| 13 BILE | teriflunomide in bile | `bile_transit_teriflunomide` |
+| 14 MET | teriflunomide intrinsic clearance (sink) | `a_metabolized_teriflunomide` |
+| 15 METBILE | teriflunomide excreted in faeces via bile (sink) | `a_feces_teriflunomide` |
+
+Leflunomide doses go into `depot`, oral teriflunomide doses into
+`depot_teriflunomide`. Outputs are total (`Cc_teriflunomide`) and unbound
+(`Cu_teriflunomide = fu * Cc_teriflunomide`) plasma teriflunomide in mg/L.
+
+# Source trace
+
+Every `ini()` value carries a source comment in
+`inst/modeldb/specificDrugs/Hopkins_2015_leflunomide_pbpk.R`. "Code" is the
+authors' example control stream.
+
+| Parameter / equation | Value | Source |
+|---|---|---|
+| `qc` (cardiac output) | 8640 L/day per 70 kg FFM, fixed | Table 1 QCO; code `QCO` |
+| `q_liver` (hepatic blood flow) | 2160 L/day, fixed | Table 1 QH; code `QH` |
+| `fha`, `fpv` | 0.25, 0.75, fixed | Table 1 QHA, QHP; code `QHA = QH*0.25`, `QHP = QH*0.75` |
+| `qbody` | `qc - q_liver` | Table 1 QBODY 6480; code `QBODY = QCO-QH` |
+| `v_lung`, `v_liver`, `v_portal`, `v_bile` | 1, 1.5, 0.5, 0.5 L, fixed | Table 1 VLUNG, VLIV, VPORT, VBILE; code |
+| `q_bile`, `freab` | 0.5 L/day, 0.95, fixed | Table 1 BILEFLOW, aQREABS, aQE; code `KREABS`, `KE` |
+| `cprot` | 4500 mg/L, fixed | Table 1 CPROT; code |
+| `lka` (leflunomide) | log(24) 1/day, fixed | Table 1 KALEF; code `KAL` |
+| `lvc` (leflunomide body) | log(7.5) L, fixed | Table 1 VBODYLEF; code `VBL` |
+| `lcl` (leflunomide CLM) | log(566.4) L/day, fixed | Table 1 CLM; code `CLM` |
+| `kdeg` (blood-borne degradation) | 23.21 1/day, fixed | code `RBBM` (Table 1 RATEBBM 23.31; see Assumptions) |
+| `fm` (MFCLL) | 0.65 | Table 1 theta1, covariate model |
+| `lka_teriflunomide` | log(39.6) 1/day, fixed | Table 1 KA; code `KA` |
+| `koff` | 69120 1/day, fixed | Table 1 KOFF; text 2,880 1/h; code |
+| `kon` | `koff * (1/fu - 1) / cprot` | Eqs. 1-2; code `KON` |
+| `logitfu_teriflunomide` (LGTFU) | -6.15 | Table 1 theta2; Eqs. 4-5 |
+| `lclint_teriflunomide` (CLINT) | log(176) L/day | Table 1 theta3; Eq. 6 |
+| `lcl_bile_teriflunomide` (QBILE) | log(1870) L/day | Table 1 theta4 |
+| `lvc_teriflunomide` (VBODY) | log(7.95) L | Table 1 theta5 |
+| `e_alt_clint_teriflunomide` | -0.669 | Table 1 COVALT theta6; Eq. 6 |
+| `etalogitfu_teriflunomide` | 0.206^2 | Table 1 omega1 (SD) |
+| `etalclint_teriflunomide` | 1.086^2 | Table 1 omega2 (108.6 %CV) |
+| `etalvc_teriflunomide` | 0.569^2 | Table 1 omega3 (56.9 %CV) |
+| `propSd_teriflunomide` | 0.297 | Table 1 sigma1 (29.7 %CV) |
+| `propSd_Cu_teriflunomide` | 0.392 | Table 1 sigma2 (39.2 %CV) |
+| FFM allometry | flows and clearances ^0.75, volumes ^1, reference 70 kg | Methods; code `MFFM = 70` |
+| cholestyramine | reabsorption 0, whole bile flow excreted | Table 1 footnote; code `WASHOUT` |
+| ODEs | rate constants `K12` ... `K1315` | code `$PK` (ADVAN5); Figure 1 |
+| outputs | `A(12)/VBODY` and `FU * A(12)/VBODY` | code `$ERROR` |
+
+# Typical-value checks against the paper
+
+A helper to read one value off a simulation without silently passing on an
+empty selection:
+
+```{r helpers}
+value_at <- function(df, col, t) {
+  x <- df[[col]][abs(df$time - t) < 1e-6]
+  stopifnot(length(x) == 1L)
+  x
+}
+
+# Event table for one subject. Doses into `cmt`; observation rows carry
+# dvid = 1 with no compartment, so every endpoint column is returned.
+make_events <- function(id, dose_times, amts, obs_times, cmt = "depot",
+                        FFM = 44.55, ALT = 26, chol_from = Inf) {
+  doses <- tibble(
+    id = id, time = dose_times, amt = amts, evid = 1L, cmt = cmt,
+    dvid = NA_integer_
+  )
+  obs <- tibble(
+    id = id, time = obs_times, amt = 0, evid = 0L, cmt = NA_character_,
+    dvid = 1L
+  )
+  bind_rows(doses, obs) |>
+    arrange(time, desc(evid)) |>
+    mutate(
+      FFM = FFM, ALT = ALT,
+      CONMED_COLESTYRAMINE = as.integer(time >= chol_from)
+    )
+}
+
+mod <- readModelDb("Hopkins_2015_leflunomide_pbpk")
+mod_typ <- rxode2::zeroRe(rxode2::rxode(mod))
+```
+
+The paper states the typical CLINT is 176 L/day at FFM 70 kg and ALT 26 U/L
+and falls to 110 L/day when ALT doubles to 52 U/L (Results, after Eq. 6); the
+typical fraction unbound back-transforms to the 0.00213 printed for LGTFU in
+Table 1.
+
+```{r typical-params}
+ini_df <- rxode2::rxode(mod)$iniDf
+th <- setNames(ini_df$est, ini_df$name)
+clint_at <- function(FFM, ALT) {
+  exp(th[["lclint_teriflunomide"]]) * (FFM / 70)^0.75 *
+    (ALT / 26)^th[["e_alt_clint_teriflunomide"]]
+}
+fu_typ <- plogis(th[["logitfu_teriflunomide"]])
+checks <- tibble(
+  quantity = c("CLINT at ALT 26 (L/day)", "CLINT at ALT 52 (L/day)", "FU"),
+  model = c(clint_at(70, 26), clint_at(70, 52), fu_typ),
+  paper = c(176, 110, 0.00213)
+) |>
+  mutate(pct_diff = 100 * (model - paper) / paper)
+knitr::kable(checks, digits = c(0, 5, 5, 2))
+# Deterministic: rounding of the printed values only (110 is 110.7 rounded).
+stopifnot(all(abs(checks$pct_diff) < 1))
+```
+
+# Mass balance and the liver binding equilibrium
+
+With no elimination outside the three sink states, the total amount in all
+15 states must equal the cumulative dose. At steady state the bound and
+unbound liver pools must sit at the ratio `(1 - fu) / fu` set by Eqs. 1-2.
+
+```{r mass-balance}
+ev_mb <- make_events(1, 0:364, rep(20, 365), c(1, 10, 100, 200, 364.5))
+sim_mb <- rxode2::rxSolve(mod_typ, ev_mb, returnType = "data.frame")
+states <- rxode2::rxode(mod)$state
+dosed <- 20 * ceiling(sim_mb$time + 1e-9)
+mass_err <- rowSums(sim_mb[, states]) - dosed
+sim_mb$bound_ratio <- sim_mb$bound_liver_teriflunomide /
+  sim_mb$liver_teriflunomide
+ratio_ss <- value_at(sim_mb, "bound_ratio", 364.5)
+c(max_abs_mass_error_mg = max(abs(mass_err)),
+  bound_unbound_ratio = ratio_ss, expected = (1 - fu_typ) / fu_typ)
+# Same drawn parameters on both sides: pure numerical error.
+stopifnot(
+  max(abs(mass_err)) < 1e-4,
+  abs(ratio_ss / ((1 - fu_typ) / fu_typ) - 1) < 1e-3
+)
+```
+
+At the end of a year of 20 mg daily the fate of the leflunomide dose is:
+
+```{r dose-fate}
+end <- sim_mb[sim_mb$time == 364.5, ]
+fate_mg <- c(
+  "other leflunomide metabolites" = end$a_metabolized,
+  "teriflunomide intrinsic clearance" = end$a_metabolized_teriflunomide,
+  "teriflunomide faecal (bile)" = end$a_feces_teriflunomide,
+  "still in the body" = sum(unlist(end[, states])) - end$a_metabolized -
+    end$a_metabolized_teriflunomide - end$a_feces_teriflunomide
+)
+knitr::kable(
+  tibble(fate = names(fate_mg), mg = fate_mg, pct = 100 * fate_mg / sum(fate_mg)),
+  digits = 1
+)
+```
+
+# Figure 4: steady state over one year
+
+Figure 4 simulates 1,000 subjects with the median FFM of 44.55 kg for one year
+of four leflunomide regimens. The authors used the base model for it; the
+packaged final model at the median ALT of 26 U/L differs from the base model
+only by the re-estimated typical values in Table 1 (CLINT 176 vs 179, QBILE
+1870 vs 1890, MFCLL 0.65 vs 0.705), so the comparison is like-for-like within
+a few percent.
+
+The maintainers read the day-365 values off the published figure:
+
+```{r fig4-digitised}
+fig4 <- tribble(
+  ~regimen,              ~tot_median, ~tot_upper, ~free_median, ~free_upper,
+  "10 mg alt. days",             8.5,         23,        0.019,       0.045,
+  "10 mg daily",                17.5,         47,        0.038,       0.093,
+  "10 and 20 mg alt. days",     26.0,         68,        0.056,       0.134,
+  "20 mg daily",                34.0,         91,        0.073,       0.180
+)
+```
+
+## Typical-value medians
+
+```{r fig4-typical}
+regimens <- list(
+  "10 mg alt. days" = list(t = seq(0, 364, by = 2), amt = 10),
+  "10 mg daily" = list(t = 0:364, amt = 10),
+  "10 and 20 mg alt. days" = list(t = 0:364, amt = rep(c(10, 20), length.out = 365)),
+  "20 mg daily" = list(t = 0:364, amt = 20)
+)
+typ <- bind_rows(lapply(names(regimens), function(r) {
+  ev <- make_events(1, regimens[[r]]$t,
+    rep_len(regimens[[r]]$amt, length(regimens[[r]]$t)), 365)
+  s <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
+  tibble(regimen = r,
+    total = value_at(s, "Cc_teriflunomide", 365),
+    free = value_at(s, "Cu_teriflunomide", 365))
+}))
+cmp_typ <- left_join(typ, fig4, by = "regimen") |>
+  mutate(
+    pct_total = 100 * (total - tot_median) / tot_median,
+    pct_free = 100 * (free - free_median) / free_median
+  )
+cmp_typ |>
+  select(regimen, total, tot_median, pct_total, free, free_median, pct_free) |>
+  rename(
+    "Regimen" = regimen,
+    "Total, model (mg/L)" = total, "Total, Fig. 4 (mg/L)" = tot_median,
+    "Total diff (%)" = pct_total,
+    "Free, model (mg/L)" = free, "Free, Fig. 4 (mg/L)" = free_median,
+    "Free diff (%)" = pct_free
+  ) |>
+  knitr::kable(digits = c(0, 2, 1, 1, 4, 3, 1))
+# Deterministic solve vs. a figure read to about +/-5%; a wrong dose unit,
+# volume or clearance moves these by far more than 15%.
+stopifnot(
+  all(abs(cmp_typ$pct_total) < 15),
+  all(abs(cmp_typ$pct_free) < 15)
+)
+```
+
+## The 95% band and the reading of the variability table
+
+Table 1 labels the CLINT and VBODY variability "%CV" and the FU variability an
+SD. The maintainers read all three as `100 * sqrt(OMEGA)`, the same convention
+as the residual "%CV" rows, so the variances are the squares
+(`1.086^2 = 1.179` for CLINT). The alternative exact log-normal reading,
+`OMEGA = log(1 + CV^2) = 0.765`, gives a visibly narrower band, and Figure 4
+decides between them.
+
+Because the hepatic extraction of teriflunomide is tiny
+(`fu * CLINT / QH` is about 0.02%), the steady-state total concentration of an
+individual is the typical value scaled by
+`(fu * CLu)_typical / (fu * CLu)_individual`, where `CLu = CLINT + (1 - freab) * QBILE`
+is the unbound clearance net of bile reabsorption; VBODY does not affect it.
+The ODE confirms the scaling for a few extreme draws, and the percentiles can
+then be taken over a large number of draws without solving the ODE.
+
+```{r fig4-band-closed-form}
+ss_20 <- typ$total[typ$regimen == "20 mg daily"]
+clu <- function(eta_clint) {
+  clint_at(44.55, 26) * exp(eta_clint) +
+    (1 - th[["freab"]]) * exp(th[["lcl_bile_teriflunomide"]]) * (44.55 / 70)^0.75
+}
+css_scaled <- function(eta_fu, eta_clint) {
+  fu_i <- plogis(th[["logitfu_teriflunomide"]] + eta_fu)
+  ss_20 * (fu_typ * clu(0)) / (fu_i * clu(eta_clint))
+}
+
+# ODE check of the scaling at a few draws (same drawn parameters on both sides)
+draws <- tibble(eta_fu = c(-0.4, 0, 0.4), eta_clint = c(1.5, -2, 0.3))
+ode_vs_scaled <- bind_rows(lapply(seq_len(nrow(draws)), function(i) {
+  p <- data.frame(
+    logitfu_teriflunomide = th[["logitfu_teriflunomide"]] + draws$eta_fu[i],
+    lclint_teriflunomide = th[["lclint_teriflunomide"]] + draws$eta_clint[i]
+  )
+  ev <- make_events(1, 0:364, rep(20, 365), 365)
+  s <- rxode2::rxSolve(mod_typ, ev, params = p, returnType = "data.frame")
+  tibble(ode = value_at(s, "Cc_teriflunomide", 365),
+    scaled = css_scaled(draws$eta_fu[i], draws$eta_clint[i]))
+}))
+ode_vs_scaled
+# The low-CLINT draw needs a longer approach to steady state than the others,
+# so its day-365 value sits slightly below the scaled steady state.
+stopifnot(all(abs(ode_vs_scaled$ode / ode_vs_scaled$scaled - 1) < 0.05))
+
+set.seed(20150715)
+n_draw <- 1e5
+eta_fu <- rnorm(n_draw, 0, sqrt(ini_df$est[ini_df$name == "etalogitfu_teriflunomide"]))
+z <- rnorm(n_draw)
+band <- function(omega_clint) {
+  quantile(css_scaled(eta_fu, z * sqrt(omega_clint)), c(0.025, 0.5, 0.975))
+}
+om_pkg <- ini_df$est[ini_df$name == "etalclint_teriflunomide"]
+bands <- rbind(
+  "sqrt(OMEGA) reading (packaged)" = band(om_pkg),
+  "exact log-normal reading" = band(log(1 + 1.086^2)),
+  "Figure 4 (20 mg daily, read off)" = c(5.5, 34, 91)
+)
+knitr::kable(bands, digits = 1,
+  caption = "Day-365 total teriflunomide, 20 mg daily, FFM 44.55 kg (mg/L)")
+# R's RNG with 1e5 draws: the quantiles are stable to well under 1%.
+stopifnot(
+  abs(bands[1, 3] / 91 - 1) < 0.10,
+  bands[1, 1] < 7,
+  bands[2, 1] > 7.5
+)
+```
+
+The packaged reading reproduces both edges of the published band; the exact
+log-normal reading lifts the lower edge to about 9 mg/L, well above the
+figure.
+
+## Stochastic replication
+
+```{r fig4-cohort}
+rxode2::rxSetSeed(2015)
+n_per_arm <- 200
+events <- bind_rows(lapply(seq_along(regimens), function(k) {
+  r <- names(regimens)[k]
+  obs_t <- c(seq(0, 60, by = 5), seq(70, 360, by = 15), 365)
+  bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    make_events((k - 1) * n_per_arm + i, regimens[[r]]$t,
+      rep_len(regimens[[r]]$amt, length(regimens[[r]]$t)), obs_t)
+  })) |> mutate(regimen = r)
+}))
+stopifnot(!anyDuplicated(events[events$evid == 1, c("id", "time")]))
+sim <- rxode2::rxSolve(mod, events, keep = "regimen", returnType = "data.frame")
+
+sim_long <- sim |>
+  select(id, time, regimen, Cc_teriflunomide, Cu_teriflunomide) |>
+  pivot_longer(c(Cc_teriflunomide, Cu_teriflunomide),
+    names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = ifelse(analyte == "Cc_teriflunomide", "Total", "Free"))
+bands_t <- sim_long |>
+  group_by(regimen, analyte, time) |>
+  summarise(
+    lo = quantile(conc, 0.025), med = median(conc), hi = quantile(conc, 0.975),
+    .groups = "drop"
+  )
+
+for (a in c("Total", "Free")) {
+  print(
+    ggplot(filter(bands_t, analyte == a), aes(time, med)) +
+      geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70") +
+      geom_line(colour = "steelblue", linewidth = 1) +
+      facet_wrap(~regimen) +
+      labs(x = "Days on leflunomide",
+        y = paste(a, "teriflunomide (mg/L)"),
+        caption = paste0("Replicates Figure 4 of Hopkins 2015 (", tolower(a),
+          "): median and 95% interval, ", n_per_arm, " subjects per regimen, ",
+          "FFM 44.55 kg."))
+  )
+}
+
+d365 <- bands_t |> filter(time == 365)
+cmp_cohort <- d365 |>
+  pivot_wider(id_cols = regimen, names_from = analyte,
+    values_from = c(med, hi)) |>
+  left_join(fig4, by = "regimen") |>
+  mutate(
+    pct_med_total = 100 * (med_Total - tot_median) / tot_median,
+    pct_hi_total = 100 * (hi_Total - tot_upper) / tot_upper,
+    pct_med_free = 100 * (med_Free - free_median) / free_median
+  )
+cmp_cohort |>
+  select(regimen, med_Total, tot_median, hi_Total, tot_upper,
+    med_Free, free_median) |>
+  rename(
+    "Regimen" = regimen,
+    "Total median, sim" = med_Total, "Total median, Fig. 4" = tot_median,
+    "Total 97.5th, sim" = hi_Total, "Total 97.5th, Fig. 4" = tot_upper,
+    "Free median, sim" = med_Free, "Free median, Fig. 4" = free_median
+  ) |>
+  knitr::kable(digits = c(0, 1, 1, 1, 0, 4, 3),
+    caption = "Day 365, simulated cohort vs. Figure 4 (mg/L)")
+# Cohort medians of 200 subjects sit within a few percent of the typical
+# value; the 97.5th percentile of 200 draws is noisier, hence the wider bound.
+stopifnot(
+  all(abs(cmp_cohort$pct_med_total) < 25),
+  all(abs(cmp_cohort$pct_med_free) < 25),
+  all(abs(cmp_cohort$pct_hi_total) < 40)
+)
+```
+
+# Sensitivity indices (Supplementary Results)
+
+The supplementary sensitivity analysis (typical values, FFM 44.55 kg, 20 mg
+daily) reports a steady-state sensitivity index of about -0.68 for CLINT and
+-0.35 for QBILE on both total and free teriflunomide, about -1.0 for FU on
+total teriflunomide, and no lasting effect of FU on free teriflunomide. The
+index is the relative change in concentration per relative change in the
+parameter; here it is taken from a 1% perturbation either side.
+
+```{r sensitivity}
+ss_conc <- function(p) {
+  s <- rxode2::rxSolve(mod_typ, make_events(1, 0:364, rep(20, 365), 365),
+    params = p, returnType = "data.frame")
+  c(total = value_at(s, "Cc_teriflunomide", 365),
+    free = value_at(s, "Cu_teriflunomide", 365))
+}
+perturb <- function(name, f) {
+  p <- data.frame(
+    lclint_teriflunomide = th[["lclint_teriflunomide"]],
+    lcl_bile_teriflunomide = th[["lcl_bile_teriflunomide"]],
+    logitfu_teriflunomide = th[["logitfu_teriflunomide"]]
+  )
+  if (name == "CLINT") p$lclint_teriflunomide <- p$lclint_teriflunomide + log(f)
+  if (name == "QBILE") p$lcl_bile_teriflunomide <- p$lcl_bile_teriflunomide + log(f)
+  if (name == "FU") p$logitfu_teriflunomide <- qlogis(fu_typ * f)
+  ss_conc(p)
+}
+si <- bind_rows(lapply(c("CLINT", "QBILE", "FU"), function(nm) {
+  up <- perturb(nm, 1.01)
+  dn <- perturb(nm, 0.99)
+  tibble(parameter = nm,
+    si_total = unname((up["total"] - dn["total"]) / perturb(nm, 1)["total"] / 0.02),
+    si_free = unname((up["free"] - dn["free"]) / perturb(nm, 1)["free"] / 0.02))
+}))
+si$paper_total <- c(-0.68, -0.35, -1.0)
+knitr::kable(si, digits = 3)
+# Deterministic solves; the paper gives the indices only approximately.
+stopifnot(
+  abs(si$si_total[1] - -0.68) < 0.06,
+  abs(si$si_total[2] - -0.35) < 0.03,
+  abs(si$si_total[3] - -1.0) < 0.03,
+  abs(si$si_free[3]) < 0.05,
+  abs(si$si_free[1] - si$si_total[1]) < 0.01
+)
+```
+
+# Cholestyramine washout
+
+The paper reports that the long teriflunomide half-life "significantly
+decreased when enterohepatic recycling was turned off" and cites a half-life of
+about 15.7 days that falls to 1-2 days with cholestyramine (Introduction). After
+200 days of 20 mg leflunomide daily, stopping the drug with and without a
+cholestyramine washout from day 200:
+
+```{r washout}
+wash <- bind_rows(lapply(c(FALSE, TRUE), function(w) {
+  ev <- make_events(1, 0:199, rep(20, 200), seq(200, 260, by = 0.5),
+    chol_from = if (w) 200 else Inf)
+  rxode2::rxSolve(mod_typ, ev, returnType = "data.frame") |>
+    mutate(washout = if (w) "cholestyramine from day 200" else "no washout")
+}))
+ggplot(wash, aes(time, Cc_teriflunomide, colour = washout)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Day", y = "Total teriflunomide (mg/L)", colour = NULL,
+    caption = "Typical subject, FFM 44.55 kg; leflunomide 20 mg daily to day 199.")
+
+thalf <- function(df, from, to) {
+  d <- df[df$time >= from & df$time <= to, ]
+  log(2) / -coef(lm(log(Cc_teriflunomide) ~ time, d))[[2]]
+}
+t12 <- c(
+  no_washout = thalf(filter(wash, washout == "no washout"), 210, 240),
+  washout = thalf(filter(wash, washout != "no washout"), 203, 213)
+)
+round(t12, 2)
+stopifnot(
+  abs(t12[["no_washout"]] / 15.7 - 1) < 0.15,
+  t12[["washout"]] > 1, t12[["washout"]] < 2
+)
+```
+
+# PKNCA: single oral doses
+
+The paper reports no NCA of its own. For orientation, single doses of 14 mg
+teriflunomide and 20 mg leflunomide (the doses of the literature studies in
+Supplementary Table 1) are simulated in 200 subjects each, with the FFM of
+58.26 kg that the authors' example dataset assigns to literature-study records.
+The teriflunomide reference values are those the Introduction quotes from the
+product information (refs. 8, 9): a half-life of about 15.7 days and a
+clearance of 31 mL/h (0.744 L/day).
+
+```{r nca-sim}
+rxode2::rxSetSeed(1407)
+obs_sd <- c(0, 0.02, 0.05, 0.1, 0.15, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28,
+  35, 42, 56, 70, 84)
+ev_nca <- bind_rows(
+  bind_rows(lapply(1:200, function(i) {
+    make_events(i, 0, 14, obs_sd, cmt = "depot_teriflunomide", FFM = 58.26)
+  })) |> mutate(treatment = "teriflunomide 14 mg"),
+  bind_rows(lapply(1:200, function(i) {
+    make_events(200 + i, 0, 20, obs_sd, cmt = "depot", FFM = 58.26)
+  })) |> mutate(treatment = "leflunomide 20 mg")
+)
+sim_nca <- rxode2::rxSolve(mod, ev_nca, keep = "treatment",
+  returnType = "data.frame")
+
+# A subject with a very high CLINT reaches solver round-off (|Cc| below
+# 1e-6 mg/L, occasionally negative) within the 84-day grid; those values are
+# set to 0 so PKNCA's below-quantification rules drop them from the tail.
+conc_df <- sim_nca |>
+  transmute(id, time, treatment, Cc = Cc_teriflunomide) |>
+  mutate(Cc = ifelse(Cc < 1e-6, 0, Cc)) |>
+  filter(!is.na(Cc))
+conc_df <- bind_rows(
+  conc_df,
+  conc_df |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+dose_df <- ev_nca |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+  intervals = intervals))
+summary(nca_res)
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,            ~half.life, ~cl.obs,
+  "teriflunomide 14 mg",       15.7,   0.744
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "day", cl.obs = "L/day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated (teriflunomide 14 mg) vs. product-information values quoted in",
+  "the Introduction. * differs by more than 20%."))
+
+hl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "half.life", treatment == "teriflunomide 14 mg")
+# Cohort median over 200 subjects whose half-lives spread with an SD of about
+# 15 days; the typical-subject half-life is gated tightly in the washout
+# section above, so this only guards against a unit or structural slip.
+stopifnot(
+  sum(!is.na(hl$PPORRES)) >= 190,
+  abs(median(hl$PPORRES, na.rm = TRUE) / 15.7 - 1) < 0.5
+)
+```
+
+The simulated half-life is within 15% of the quoted 15.7 days. The simulated
+apparent clearance (median about 0.45-0.5 L/day) is 30-40% below the quoted
+31 mL/h; the
+quoted figure is a product-information summary in healthy volunteers, not a
+result of this model, and the fitted typical CLINT is driven by the RA cohort,
+whose individual data the literature means were pooled with.
+
+# Assumptions and deviations
+
+- **Final covariate model packaged.** Table 1 reports a base model and a
+  covariate model; the packaged values are the covariate model's. Figure 4 and
+  the supplementary sensitivity analysis were produced with the base model, so
+  the comparisons above carry the small differences between the two columns of
+  Table 1.
+- **Blood-borne degradation rate.** Table 1 prints RATEBBM 23.31 1/day; the
+  authors' control stream fixes `RBBM = 23.21`. The control-stream value is
+  used. The difference (0.4%) has no visible effect on teriflunomide.
+- **Variability scale.** Table 1's "%CV" for CLINT and VBODY is read as
+  `100 * sqrt(OMEGA)` and the FU entry as `sqrt(OMEGA)` on the logit scale;
+  Figure 4's 95% band confirms this reading (see above).
+- **Literature-data residual error not carried.** The control stream weights
+  the literature mean concentrations by `Y = IPRED * (1 + EPS(3)/SQRT(NSUB))`
+  with a 64.0% CV (Table 1 sigma3; Eq. 3), where `NSUB` is the number of
+  subjects behind each mean. This is an estimation device for averaged data,
+  not a property of an individual, so the packaged model carries only the
+  individual total and free residual errors (sigma1, sigma2).
+- **MFCLL for teriflunomide dosing.** The control stream sets MFCLL to 0.85
+  for records with `ROUTE` other than 2 (teriflunomide dosing). With no
+  leflunomide in the system the value has no effect, so the model carries the
+  single estimated `fm`.
+- **Cholestyramine.** Represented as the time-varying indicator
+  `CONMED_COLESTYRAMINE` (the authors' `WASHOUT` column); the resin is assumed
+  to stop reabsorption completely from the record where the indicator becomes
+  1, as in the paper.
+- **Intravenous teriflunomide.** One literature study was intravenous, but the
+  example dataset does not show which compartment received the IV dose. A user
+  simulating IV teriflunomide should dose `central_teriflunomide`, the venous
+  plasma pool; this is the maintainers' choice, not a statement of the paper.
+- **Table 3 not packaged.** Table 3 is the structural model fitted to the
+  literature means alone (RUN8; MFCLL 0.645, VBODY 5.55 L, CLINT 3.76 L/h,
+  QBILE 50.4 L/h), a development step superseded by the population model.
+- **Errata.** No correction notice was found for the article (checked
+  2026-12-10). A Letter to the Editor (Srinivas 2015) and the authors'
+  response (doi:10.1002/psp4.12036) discuss canalicular transporters and the
+  inverse-square-root weighting of the literature data, and change no value.

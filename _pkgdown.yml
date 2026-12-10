@@ -5502,6 +5502,8 @@ navbar:
         href: articles/Bian_2024_lefamulin.html
       - text: "Leflunomide (Hopkins 2015)"
         href: articles/Hopkins_2015_leflunomide.html
+      - text: "Leflunomide pbpk (Hopkins 2015)"
+        href: articles/Hopkins_2015_leflunomide_pbpk.html
       - text: "Lemborexant (Lalovic 2020)"
         href: articles/Lalovic_2020_lemborexant.html
       - text: "Lemborexant headache (Lalovic 2020)"
@@ -12751,6 +12753,7 @@ articles:
   - articles/Hong_2026_datopotamab_exposure_response
   - articles/Hood_2021_medi7836
   - articles/Hopkins_2015_leflunomide
+  - articles/Hopkins_2015_leflunomide_pbpk
   - articles/Hopkins_2017_doxycycline
   - articles/Hopkins_2024_amisulpride
   - articles/Horita_2018_ethambutol
