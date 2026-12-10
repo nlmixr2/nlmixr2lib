@@ -490,6 +490,10 @@
     # cytosolic arylketone reductases (Rodrigues 2017 BJCP
     # doi:10.1111/bcp.13392).
     "mhd",
+    # Teriflunomide (A77 1726), the active metabolite of the prodrug
+    # leflunomide, in parent + metabolite models where leflunomide keeps
+    # the bare canonical names (Hopkins 2015 doi:10.1002/psp4.46).
+    "teriflunomide",
     # Naloxone as a co-administered SECOND ANALYTE (not a metabolite) in
     # mechanistic opioid-overdose-reversal PK-PD models. Yang 2024
     # (doi:10.1002/psp4.13215) couples an opioid agonist -- the parent,
