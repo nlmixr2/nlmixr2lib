@@ -10868,6 +10868,8 @@ navbar:
         href: articles/Hartinger_2023_vancomycin.html
       - text: "Vancomycin (Hirunsomboon 2026)"
         href: articles/Hirunsomboon_2026_vancomycin.html
+      - text: "Vancomycin (Hui 2022)"
+        href: articles/Hui_2022_vancomycin.html
       - text: "Vancomycin (Ji 2017)"
         href: articles/Ji_2017_vancomycin.html
       - text: "Vancomycin (Jung 2024)"
@@ -12796,6 +12798,7 @@ articles:
   - articles/Huh_2021_sorafenib
   - articles/Huh_2024_ritlecitinib
   - articles/Huh_2025_ritlecitinib_safety
+  - articles/Hui_2022_vancomycin
   - articles/Hui_2024_linezolid
   - articles/Humphries_2021_tb_lung_pbpk
   - articles/Hunt_2024_renal_transporter_ontogeny
