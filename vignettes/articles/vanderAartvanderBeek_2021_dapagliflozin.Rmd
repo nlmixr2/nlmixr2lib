@@ -305,7 +305,7 @@ only.
 
 ```{r er-models}
 er_names <- c(
-  uacr = "uacrcfb", mgfr = "mgfrcfb", sbp = "sbpcfb", bw = "bwcfb",
+  uacr = "uacrcfb", mgfr = "mgfrcfb", sbp = "sbpcfb", bw = "bw_absolutecfb",
   proteinuria = "upropctcfb"
 )
 auc_grid <- data.frame(id = 1:41, time = 0, evid = 0, AUC_DAPA = seq(0, 2000, by = 50))

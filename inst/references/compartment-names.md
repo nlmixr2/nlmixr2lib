@@ -1407,12 +1407,12 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `vanderAartvanderBeek_2021_dapagliflozin_mgfr.R` (founding example; linear mixed-effects model of the week-6 change from baseline, intercept plus a slope on the individual dapagliflozin AUC).
 - **Notes:** Sibling of `egfrcfb`, kept separate because a tracer-measured GFR and a creatinine-based estimate respond differently to drugs that alter creatinine secretion or muscle mass, and the founding paper analysed both and chose the measured one. As a covariate the two share `CRCL`; as an output they are not interchangeable.
 
-### bwcfb (**canonical change in body weight output**)
+### bw_absolutecfb (**canonical absolute change from baseline in body weight output**)
 - **Type:** compartment
 - **Role:** Absolute change in body weight from the patient's own pre-treatment value, in kg. Signed: a NEGATIVE value is weight loss. Algebraic output in the founding model (no ODE state).
 - **Source aliases:** `Body weight (kg)` change -- van der Aart-van der Beek 2021 Table 3 and Figure 3.
 - **Example models:** `vanderAartvanderBeek_2021_dapagliflozin_bw.R` (founding example; linear mixed-effects model of the week-6 change from baseline, intercept plus a slope on the individual dapagliflozin AUC).
-- **Notes:** Formed by the library-wide `<state>cfb` convention on the registered `bw` state. Distinct from `bwloss`, a PERCENT body-weight loss state with the opposite sign.
+- **Notes:** Formed by the library-wide `<state>cfb` convention on the registered `bw` state, with the qualifier `absolute` where `cd123_pctcfb` (Choi 2024) carries its `pct` infix. Both this model and Han 2024 (a percentage change) proposed `bwcfb`; because the bare `<state>cfb` form is used for absolute changes (`egfrcfb`, `uprocfb`) and for percentage changes (`crcfb`, `uacrcfb`) alike, neither keeps it, and the percentage sibling is `bw_pctcfb`. Distinct from `bw_pctcfb` and from `bwloss`, a PERCENT body-weight loss state with the opposite sign.
 
 ### upropctcfb (**canonical percentage change from baseline in daily urinary protein excretion output**)
 - **Type:** compartment

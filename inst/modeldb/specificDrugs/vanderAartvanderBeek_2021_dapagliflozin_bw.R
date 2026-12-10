@@ -74,6 +74,6 @@ vanderAartvanderBeek_2021_dapagliflozin_bw <- function() {
   })
 
   model({
-    bwcfb <- cfb_placebo + slope_drug * AUC_DAPA / 100
+    bw_absolutecfb <- cfb_placebo + slope_drug * AUC_DAPA / 100
   })
 }
