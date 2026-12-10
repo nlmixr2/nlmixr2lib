@@ -1,0 +1,529 @@
+---
+title: "ICAM-1-targeted nanoparticle multiphysics PBPK (Glass 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ICAM-1-targeted nanoparticle multiphysics PBPK (Glass 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 6)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Glass_2022_icam1Nanoparticle_modelB_mouse"))$reference`
+* Article: [Front Med Technol 2022;4:934015](https://doi.org/10.3389/fmedt.2022.934015)
+  (open access, PMC9335923); preprint
+  [bioRxiv 2022.03.07.483218](https://doi.org/10.1101/2022.03.07.483218).
+* Model code: [emmamglass/Multiscale-PBPK-Nanoparticle-Biodistribution-Model](https://github.com/emmamglass/Multiscale-PBPK-Nanoparticle-Biodistribution-Model)
+  (Julia notebooks and MATLAB scripts; commit dc9736aef4 used here).
+
+Glass et al. built a physics-based PBPK model for the biodistribution of
+nanoparticles (NP) coated with an antibody to ICAM-1, an endothelial
+surface receptor. Every organ is split into three pools (paper Figure 2):
+
+* a **vascular** pool (`<organ>_vas`), perfused by blood flow;
+* an **endothelial-cell (EC) bound** pool (`<organ>_ec`), entered by
+  binding to ICAM-1 (`Kon`) and left by unbinding (`Koff`), by
+  receptor-mediated transcytosis into the tissue (`Kup`) or by degradation
+  (`Kdeg`);
+* a **tissue** pool (`<organ>`), entered from the EC pool (`Kup`) and
+  directly from the vascular pool by non-specific uptake (`KNS`), and left
+  only by degradation.
+
+The on-rate is diffusion-limited: `Kon = D / l^2`, with `D` the
+Stokes-Einstein diffusivity of the NP and `l` the glycocalyx thickness. The
+off-rate is `Koff = Kon / log(KEC)`, where `log(KEC)` is linear in NP size,
+so both rates depend on the NP diameter (`np_diam`). `Kdeg`, `Kup` and `KNS`
+were not estimated: the authors adjusted them by hand until the model
+resembled digitised biodistribution data of Dong et al. 2019 for 100 nm
+PEGylated gold NP.
+
+The paper contributes three ODE models, packaged as three files:
+
+| File | Paper | Organs | ODEs |
+|------|-------|--------|------|
+| `Glass_2022_icam1Nanoparticle_modelA_mouse` | Model A (Figure 1A, Eqs 3-7) | lung, heart, kidney, liver, spleen, perfused in parallel | 17 |
+| `Glass_2022_icam1Nanoparticle_modelB_mouse` | Model B (Figure 1B, Eqs 6-13) | adds gut and other; pulmonary circuit; gut and spleen drain into the liver | 23 |
+| `Glass_2022_icam1Nanoparticle_branched_mouse` | Branched model (Figure 3, Eqs 17-33) | as model B, each organ's vessels resolved into 32 branching generations | 457 |
+
+The paper also describes a steady-state algebraic model (Eqs 1-2), a
+quasi-steady-state reduction of the branched model and a neural-network
+ODE solver (Sections 2.7-2.8). These are an algebraic approximation and
+numerical methods rather than further dynamic models, so they are not
+packaged.
+
+# Population
+
+The models describe a generic mouse. Organ blood flows and vascular and
+interstitial volumes come from Diehl and Morse, scaled by organ weights
+from Boswell et al. averaged over the sexes (Section 2.5.1). The comparison
+data are the Dong 2019 biodistribution of 100 nm PEGylated gold NP at 5,
+30, 60 and 120 min, digitised by the authors and converted to percent of
+injected dose per whole tissue (Section 2.6.2). No individual data were
+fitted and there is no variability model. The dose is 1 mol (a relative
+amount) injected into the venous blood, and tissue results are shown, as
+in the paper, as the tissue concentration relative to the initial venous
+concentration.
+
+# Source trace
+
+| Quantity | Value(s) | Source |
+|----------|----------|--------|
+| Model A ODEs | 17 states | Eqs 3-7; authors' `modelA_julia.ipynb` |
+| Model B ODEs | 23 states | Eqs 6-13; `modelB_julia.ipynb` |
+| Branched model ODEs | 457 states | Eqs 8-9, 17-33; `branched_model_julia.ipynb` |
+| Organ flows, vascular and tissue volumes | see model files | Section 2.5.1 (derivation); values from the notebooks |
+| `Kon` | `kB T / (6 pi mu r) / l^2`, 120.9 1/s at 100 nm | Section 2.5.2; Supplementary Table S1 |
+| `log(KEC)` | linear in radius, slope `(22 - 4) / (500 - 50) * 3.9` | Section 2.5.2; Supplementary Table S3 |
+| `Koff` | `Kon / log(KEC)` | Section 2.5.1; Supplementary Table S2 |
+| `Kdeg`, `Kup`, `KNS` per organ, blood `Kdeg` | see model files | Section 2.5.3 (method); values from the notebooks (see below) |
+| Branching tree | `d0` = 600 um, `k` = 3, `L = 3 d`, 32 generations | Section 2.4.1, Eqs 17-21; `branched_model_julia.ipynb` |
+| `phi` scaling of branched rates | organ vascular volume / element volume | Section 2.4.1; `branched_model_julia.ipynb` |
+| `np_diam` | 100 nm (4, 15, 50, 79, 100 nm in the size sweep) | Section 2.5.2; Supplementary Tables S1-S3 |
+
+**Which rate constants.** Supplementary Table S4 prints `Kdeg`, `Kup` and
+`KNS` for models A and B, and they are the values in the authors' MATLAB
+scripts. The paper's figures were not made with them: "All plots were
+generated through Julia" (Section 2.6.1), and the Julia notebooks use a
+different set (the matrix `p` in each notebook). The notebook values
+reproduce Figures 8 and 9 (shown below), and the Table S4 values do not.
+The models therefore carry the notebook values. Each `ini()` line quotes
+the Table S4 value beside it, and a section below simulates model B with
+Table S4.
+
+```{r models}
+modA <- rxode2::rxode(readModelDb("Glass_2022_icam1Nanoparticle_modelA_mouse"))
+modB <- rxode2::rxode(readModelDb("Glass_2022_icam1Nanoparticle_modelB_mouse"))
+modBr <- rxode2::rxode(readModelDb("Glass_2022_icam1Nanoparticle_branched_mouse"))
+
+organsA <- c("lung", "heart", "kidney", "liver", "spleen")
+organsB <- c("lung", "heart", "kidney", "liver", "spleen", "gut", "other")
+v_venous <- 466.9e-6 # L, venous blood volume (all three models)
+
+# Bolus of 1 mol into the venous blood; observations on a log grid to
+# 10000 s (the paper's simulation window), plus time zero.
+obs_times <- c(0, exp(seq(log(0.36), log(10000), length.out = 300)))
+ev <- rxode2::et(amt = 1, cmt = "venous") |>
+  rxode2::et(obs_times)
+
+# Tight tolerances: the EC binding rates (about 120 1/s) are orders of
+# magnitude faster than the flows, so the system is stiff.
+solve_tight <- function(mod, events, params = NULL) {
+  rxode2::rxSolve(
+    mod, events,
+    params = params,
+    atol = 1e-12, rtol = 1e-10, maxsteps = 1e7,
+    returnType = "data.frame"
+  )
+}
+
+relative_tissue <- function(sim, organs) {
+  sim |>
+    dplyr::select(time, dplyr::all_of(paste0("C", organs))) |>
+    tidyr::pivot_longer(-time, names_to = "organ", values_to = "conc") |>
+    dplyr::mutate(
+      organ = sub("^C", "", organ),
+      rel = conc * v_venous, # relative to the initial venous concentration (1 mol / v_venous)
+      time_h = time / 3600
+    )
+}
+```
+
+# Size-dependent binding rates (Supplementary Tables S1-S3)
+
+`Kon` and `Koff` are computed inside `model()` from `np_diam`. The table
+below evaluates them at the five diameters the paper tabulates and compares
+them with Supplementary Tables S1 (Kon), S3 (log KEC) and S2 (Koff).
+
+```{r binding-rates}
+sizes <- c(4, 15, 50, 79, 100)
+one_point <- rxode2::et(amt = 1, cmt = "venous") |> rxode2::et(1)
+rates <- dplyr::bind_rows(lapply(sizes, function(d) {
+  s <- rxode2::rxSolve(modB, one_point, params = c(np_diam = d), returnType = "data.frame")
+  s <- s[s$time == 1, ]
+  data.frame(
+    diameter = d,
+    organ = organsB,
+    kon = s$kon,
+    lnkec = unname(unlist(s[1, paste0("lnkec_", organsB)])),
+    koff = unname(unlist(s[1, paste0("koff_", organsB)]))
+  )
+}))
+
+# Supplementary Tables S1-S3, rows = diameter, columns = organ.
+paper_kon <- c(`4` = 3022.51, `15` = 806.0, `50` = 241.8, `79` = 153.04, `100` = 120.9)
+paper_lnkec <- rbind(
+  `4` = c(89.43, 2.37, 3.15, 20.97, 42.91, 28.25, 28.25),
+  `15` = c(90.29, 2.37, 4.01, 21.83, 43.77, 29.11, 29.11),
+  `50` = c(93.02, 2.37, 6.74, 24.56, 46.5, 31.84, 31.84),
+  `79` = c(95.28, 2.37, 9.0, 26.82, 48.76, 34.1, 34.1),
+  `100` = c(96.92, 2.37, 10.64, 28.46, 50.4, 35.74, 35.74)
+)
+paper_koff <- rbind(
+  `4` = c(33.8, 1277.38, 958.77, 144.15, 70.43, 106.98, 106.98),
+  `15` = c(8.93, 340.64, 200.97, 36.93, 18.41, 27.69, 27.69),
+  `50` = c(2.6, 102.19, 35.87, 9.85, 5.2, 7.59, 7.59),
+  `79` = c(1.61, 64.68, 17.0, 5.71, 3.14, 4.49, 4.49),
+  `100` = c(1.25, 51.1, 11.36, 4.25, 2.4, 3.38, 3.38)
+)
+colnames(paper_lnkec) <- colnames(paper_koff) <- organsB
+
+rates <- rates |>
+  dplyr::mutate(
+    kon_paper = unname(paper_kon[as.character(diameter)]),
+    lnkec_paper = paper_lnkec[cbind(as.character(diameter), organ)],
+    koff_paper = paper_koff[cbind(as.character(diameter), organ)]
+  )
+
+rates |>
+  dplyr::filter(diameter %in% c(4, 100)) |>
+  dplyr::mutate(dplyr::across(c(kon, lnkec, koff), ~ signif(.x, 4))) |>
+  dplyr::rename(
+    "Diameter (nm)" = diameter, "Organ" = organ,
+    "Kon model (1/s)" = kon, "Kon Table S1" = kon_paper,
+    "log(KEC) model" = lnkec, "log(KEC) Table S3" = lnkec_paper,
+    "Koff model (1/s)" = koff, "Koff Table S2" = koff_paper
+  ) |>
+  knitr::kable(caption = "Binding rates at 4 and 100 nm against Supplementary Tables S1-S3.")
+
+# The tables print 2-3 significant figures past the decimal; the model
+# reproduces all 5 x 7 entries of each table to that rounding.
+stopifnot(
+  max(abs(rates$kon / rates$kon_paper - 1)) < 0.001,
+  max(abs(rates$lnkec - rates$lnkec_paper)) < 0.006,
+  max(abs(rates$koff / rates$koff_paper - 1)) < 0.004
+)
+```
+
+# Model A: Figure 8
+
+```{r model-a}
+simA <- solve_tight(modA, ev)
+relA <- relative_tissue(simA, organsA)
+
+# Dong 2019 data as digitised in the authors' notebooks (relative
+# concentration at 0, 5, 30, 60, 120 min; lung and heart at 120 min only).
+dong <- dplyr::bind_rows(
+  data.frame(organ = "kidney", time_h = c(0, 5, 30, 60, 120) / 60, rel = c(0, 1.326803, 0.75, 0.5, 0.25)),
+  data.frame(organ = "liver", time_h = c(0, 5, 30, 60, 120) / 60, rel = c(0, 64.3331574, 80.1237696, 83.0615579, 84.1632286)),
+  data.frame(organ = "spleen", time_h = c(0, 5, 30, 60, 120) / 60, rel = c(0, 3.4820602, 3.21158546, 3.15035765, 3.04021763)),
+  data.frame(organ = "heart", time_h = 2, rel = 3.3389),
+  data.frame(organ = "lung", time_h = 2, rel = 0.40230)
+)
+
+plot_tissues <- function(rel, organs, title) {
+  d_obs <- dong |>
+    dplyr::filter(organ %in% organs, organ != "liver") |>
+    dplyr::mutate(time_h = pmax(time_h, 1e-4))
+  # Time zero is dropped only for the log time axis.
+  ggplot(rel[rel$time > 0, ], aes(time_h, rel)) +
+    geom_line(colour = "steelblue") +
+    geom_point(data = d_obs, colour = "firebrick") +
+    scale_x_log10() +
+    facet_wrap(~ factor(organ, levels = organs), scales = "free_y", ncol = 2) +
+    labs(x = "Time (h)", y = "Tissue concentration relative to initial venous", title = title)
+}
+plot_tissues(relA, organsA, "Model A tissue profiles")
+```
+
+Replicates Figure 8A of Glass 2022. The liver data (64-84) are omitted
+from the plot, as the paper explains that no mass-conserving setting
+reaches them (Section 2.5.3).
+
+# Model B: Figure 9
+
+```{r model-b}
+simB <- solve_tight(modB, ev)
+relB <- relative_tissue(simB, organsB)
+plot_tissues(relB, organsB, "Model B tissue profiles")
+```
+
+Replicates Figure 9A of Glass 2022.
+
+```{r blood-b, fig.height = 3}
+simB[simB$time > 0, c("time", "venous", "arterial")] |>
+  tidyr::pivot_longer(-time, names_to = "pool", values_to = "amount") |>
+  ggplot(aes(time / 3600, amount, colour = pool)) +
+  geom_line() +
+  scale_x_log10() +
+  labs(x = "Time (h)", y = "NP amount (mol per mol injected)", colour = NULL)
+```
+
+Replicates the vein/artery panel of Figure 9A: the venous amount falls from
+1 within about 0.01 h and the arterial amount peaks near 0.3 at about
+0.004 h.
+
+## Peak tissue concentrations against Figures 8 and 9
+
+PKNCA computes the peak (`cmax`) and its time (`tmax`) of each organ's
+relative tissue concentration. The reference values were read from Figures
+8 and 9; for organs whose curve rises to a plateau the time of the maximum
+is not identifiable from the figure, so `tmax` is compared only for the
+kidney and spleen, which peak and fall.
+
+```{r pknca}
+nca_input <- dplyr::bind_rows(
+  dplyr::mutate(relA, model = "Model A"),
+  dplyr::mutate(relB, model = "Model B")
+) |>
+  dplyr::mutate(id = 1L, group = paste(model, organ)) |>
+  dplyr::filter(!is.na(rel))
+
+dose_df <- nca_input |>
+  dplyr::distinct(group, model, organ, id) |>
+  dplyr::mutate(time_h = 0, amt = 1)
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, rel ~ time_h | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time_h | group + id)
+intervals <- data.frame(start = 0, end = 10000 / 3600, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  group = c(
+    paste("Model A", organsA),
+    paste("Model B", organsB)
+  ),
+  cmax = c(6.4, 1.25, 1.47, 0.65, 4.35, 0.39, 3.3, 1.5, 0.55, 3.45, 2.45, 0.16),
+  tmax = c(NA, NA, 0.15, NA, 0.15, NA, NA, 0.15, NA, 0.15, NA, NA)
+)
+nca_tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference,
+  by = "group",
+  units = c(cmax = "relative", tmax = "h")
+)
+knitr::kable(nca_tbl, caption = "Simulated peak relative tissue concentrations against values read from Figures 8 and 9.")
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  dplyr::select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(reference, by = "group", suffix = c("_sim", "_fig"))
+# Deterministic model, compared with values read off a figure: every peak
+# within 10 % of the figure reading. A transposed flow, volume or rate
+# constant moves these by far more.
+stopifnot(all(abs(nca_wide$cmax_sim / nca_wide$cmax_fig - 1) < 0.10))
+```
+
+## Mass conservation
+
+Figures 8B and 9B show that the total NP amount is conserved. Setting every
+degradation rate constant to a negligible value, the sum over all states
+stays at the injected amount in all three models.
+
+```{r mass-balance}
+no_degradation <- function(mod) {
+  pn <- grep("^lkdeg_", names(mod$theta), value = TRUE)
+  setNames(rep(log(1e-30), length(pn)), pn)
+}
+mass_times <- c(10, 100, 300, 1000, 10000)
+mass_ev <- rxode2::et(amt = 1, cmt = "venous") |> rxode2::et(mass_times)
+mass <- dplyr::bind_rows(lapply(
+  list(`Model A` = modA, `Model B` = modB, `Branched` = modBr),
+  function(mod) {
+    s <- rxode2::rxSolve(mod, mass_ev,
+      params = no_degradation(mod),
+      atol = 1e-12, rtol = 1e-10, maxsteps = 1e7, returnType = "data.frame"
+    )
+    data.frame(time = s$time, total = rowSums(s[, rxode2::rxState(mod)]))
+  }
+), .id = "model")
+mass |>
+  dplyr::mutate(total = sprintf("%.10f", total)) |>
+  tidyr::pivot_wider(names_from = model, values_from = total) |>
+  dplyr::rename("Time (s)" = time) |>
+  knitr::kable(caption = "Total NP amount (mol) with degradation switched off.")
+stopifnot(all(abs(mass$total - 1) < 1e-6))
+```
+
+# Supplementary Table S4 rate constants
+
+The same model B structure solved with the Table S4 "Model B" rate
+constants does not resemble Figure 9: the heart, gut and other organs peak
+well below the figure, the liver and spleen well above it, and the curves
+peak near 1 h rather than 0.1-0.3 h.
+
+```{r table-s4}
+s4_b <- c(
+  lkdeg_lung = log(2e-8), lkdeg_heart = log(2e-6), lkdeg_kidney = log(0.002),
+  lkdeg_liver = log(5e-6), lkdeg_spleen = log(1e-6), lkdeg_gut = log(3.3e-6),
+  lkdeg_other = log(3.3e-4), lkdeg_blood = log(1.67e-6),
+  lkup_lung = log(100), lkup_heart = log(0.025), lkup_kidney = log(0.005),
+  lkup_liver = log(100), lkup_spleen = log(3), lkup_gut = log(1e-3), lkup_other = log(1e-3),
+  lkupns_lung = log(100), lkupns_heart = log(0.025), lkupns_kidney = log(0.0014),
+  lkupns_liver = log(100), lkupns_spleen = log(2.25), lkupns_gut = log(2e-5), lkupns_other = log(2e-5)
+)
+simS4 <- solve_tight(modB, ev, params = s4_b)
+relS4 <- relative_tissue(simS4, organsB)
+peaks <- dplyr::bind_rows(
+  dplyr::mutate(relB, set = "Notebook (packaged)"),
+  dplyr::mutate(relS4, set = "Table S4")
+) |>
+  dplyr::group_by(set, organ) |>
+  dplyr::summarise(peak = max(rel), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = set, values_from = peak) |>
+  dplyr::left_join(
+    data.frame(organ = organsB, `Figure 9` = c(0.39, 3.3, 1.5, 0.55, 3.45, 2.45, 0.16), check.names = FALSE),
+    by = "organ"
+  )
+peaks |>
+  dplyr::mutate(dplyr::across(-organ, ~ signif(.x, 3))) |>
+  dplyr::rename("Organ" = organ) |>
+  knitr::kable(caption = "Peak relative tissue concentration, model B, with the two rate-constant sets.")
+# With Table S4 the heart and gut peaks are less than half the Figure 9
+# values and the liver peak is more than twice it.
+pk <- function(set, organ) peaks[[set]][peaks$organ == organ]
+stopifnot(
+  pk("Table S4", "heart") < 0.5 * pk("Figure 9", "heart"),
+  pk("Table S4", "gut") < 0.6 * pk("Figure 9", "gut"),
+  pk("Table S4", "liver") > 2 * pk("Figure 9", "liver"),
+  all(abs(peaks$`Notebook (packaged)` / peaks$`Figure 9` - 1) < 0.10)
+)
+```
+
+Only the lung lands near the figure. The Table S4 values belong with the
+MATLAB scripts, which also use different binding rates (`Kon` = 1534.3
+1/s for every organ, and in model B `Koff` = 104711.6 1/s) from those of
+Supplementary Tables S1 and S2 and of the Julia code.
+
+# Branched model
+
+## Figure 10: branched against unbranched
+
+Figure 10 plots NP **amounts** in each organ's tissue for the branched model
+and for the unbranched model B.
+
+```{r branched}
+simBr <- solve_tight(modBr, ev)
+amounts <- dplyr::bind_rows(
+  dplyr::mutate(simBr[, c("time", organsB)], model = "Branched"),
+  dplyr::mutate(simB[, c("time", organsB)], model = "Unbranched (model B)")
+) |>
+  tidyr::pivot_longer(dplyr::all_of(organsB), names_to = "organ", values_to = "amount")
+
+ggplot(amounts[amounts$time > 0, ], aes(time / 3600, amount, colour = model)) +
+  geom_line() +
+  scale_x_log10() +
+  facet_wrap(~ factor(organ, levels = organsB), scales = "free_y", ncol = 2) +
+  labs(x = "Time (h)", y = "NP amount in tissue (mol per mol injected)", colour = NULL)
+
+br_peak <- amounts |>
+  dplyr::filter(model == "Branched") |>
+  dplyr::group_by(organ) |>
+  dplyr::summarise(peak = max(amount), end = amount[which.max(time)], .groups = "drop")
+knitr::kable(
+  dplyr::mutate(br_peak, dplyr::across(c(peak, end), ~ signif(.x, 3))) |>
+    dplyr::rename("Organ" = organ, "Peak (mol)" = peak, "At 10000 s (mol)" = end),
+  caption = "Branched-model tissue amounts."
+)
+# Figure 10 readings: lung plateau 0.024, liver peak 0.14, other peak 0.30
+# falling to about 0 by 3 h.
+fig10 <- c(lung = 0.024, liver = 0.14, other = 0.30)
+stopifnot(
+  all(abs(br_peak$peak[match(names(fig10), br_peak$organ)] / fig10 - 1) < 0.10),
+  br_peak$end[br_peak$organ == "other"] < 0.01
+)
+```
+
+Replicates Figure 10 of Glass 2022. Lung, liver, spleen, gut and other
+match the published branched curves; the simulated kidney (peak about 0.12)
+and heart (about 0.13) sit slightly above the figure (0.10 and 0.12). The
+unbranched curves match Figure 10 except the kidney, which peaks at 0.18
+here against 0.11 in the figure.
+
+## Figure 11: nanoparticle size
+
+```{r size-sweep}
+ev5 <- rxode2::et(amt = 1, cmt = "venous") |> rxode2::et(c(0, 300))
+v_tissue <- c(kidney = 56.02057122e-6, liver = 75.3542703e-6, spleen = 7.91726e-6)
+size_res <- dplyr::bind_rows(lapply(sizes, function(d) {
+  s <- rxode2::rxSolve(modBr, ev5,
+    params = c(np_diam = d),
+    atol = 1e-12, rtol = 1e-10, maxsteps = 1e7, returnType = "data.frame"
+  )
+  s <- s[s$time == 300, ]
+  data.frame(
+    diameter = d,
+    organ = names(v_tissue),
+    rel = unname(unlist(s[1, paste0("C", names(v_tissue))])) * v_venous
+  )
+}))
+ggplot(size_res, aes(diameter, rel)) +
+  geom_point(colour = "steelblue") +
+  facet_wrap(~organ, scales = "free_y", ncol = 1) +
+  labs(x = "NP diameter (nm)", y = "Relative tissue concentration at 5 min")
+```
+
+Compare with the simulation panels of Figure 11. Only the spleen agrees:
+it rises with size here (1.03 at 4 nm to 1.15 at 100 nm) as in the figure
+(1.11 to 1.13). The liver varies by about 1 % here and in the figure, but
+falls with size here (0.89 to 0.88) and rises in the figure (0.71 to
+0.73). The kidney does not match at all: Figure 11 shows 1.0-1.3, where the
+branched model has already cleared the kidney by 5 min (about 0.002; the
+early kidney peak is also visible in Figure 10). Figure 11 does
+not state how its "relative concentration" is normalised, and no Figure 11
+script is in the authors' repository, so the difference could not be
+traced.
+
+# Assumptions and deviations
+
+* **Rate constants from the Julia notebooks, not Supplementary Table S4.**
+  Table S4 holds the authors' MATLAB values; the figures were produced in
+  Julia with the notebook values, which reproduce Figures 8, 9 and 10. The
+  Table S4 values are quoted beside each `ini()` line. The notebook value of
+  model A's kidney `Kup` (3.35e-3) and spleen `KNS` (1.43e-2) are the
+  rounded forms printed in the notebook; the `.jl` script uses 1/300 and
+  1/70.
+* **Physiological values from the notebooks.** The paper derives the flows
+  and volumes (Section 2.5.1) but does not tabulate them; the values are
+  those in the notebooks. They differ between the models as coded: the lung
+  flow is 1100.8 uL/min in model A and 74.8 uL/min in model B, and the
+  other-organ vascular volume is 750 uL in model B and 700 uL in the
+  branched model. The blood degradation rate is 1/6000 1/s in model B,
+  1/1600 1/s in the branched model and absent in model A, whose Equations 3
+  and 4 print one but whose code (and Figure 8) has none.
+* **Equation typesetting.** Several printed equations differ from the code
+  in ways that read as typesetting slips: Eq 9 lists the arterial outflow
+  as lung, heart, gut and other (the code: kidney, liver, spleen, gut and
+  other), Eq 11 has no `Kon` term, Eq 13 multiplies the liver vascular
+  degradation by the EC volume, and Eq 28 feeds the liver from the spleen
+  concentration twice and from the other organ (the code: spleen and gut).
+  The models follow the code that produced the figures.
+* **States are amounts.** The paper writes concentration equations
+  multiplied by volumes; the code integrates amounts with flow terms
+  `Q * amount / V`. The models do the same, and `Clung` ... `Cother` are
+  tissue concentrations (mol/L). Figures 8 and 9 show `C<organ> * v_venous`
+  per mol injected.
+* **Branched-model liver flow.** As coded, every liver generation carries
+  the hepatic-artery flow while the first generation receives hepatic
+  artery plus spleen and gut outflow, and the veins receive the full
+  hepatic flow from the last generation. This does not conserve flow, but
+  bound and taken-up NP leave almost nothing in the last liver generation,
+  so total mass is conserved to better than 1e-9 (mass-balance table above).
+  It is reproduced unchanged.
+* **Branched-model generation volume.** The code uses the generation-1
+  volume for every generation. Because each daughter diameter is 2^(-1/3)
+  of its parent and the count doubles, every generation of the tree has the
+  same volume, so this is exact; each organ generation holds 1/32 of the
+  organ vascular volume.
+* **Boltzmann constant.** The code uses 1.36e-23 J/K (rather than
+  1.381e-23); it is kept because Supplementary Table S1 follows from it.
+* **NRMSD.** The paper reports NRMSD of models A and B against the Dong
+  data (Section 3.2) without defining the normalisation; none of the usual
+  definitions (by mean, range or SD, with or without time zero) reproduces
+  the printed values with either rate-constant set, so they are not used as
+  a check.
+* **Not packaged.** The steady-state model (Eqs 1-2), the QSSA-reduced
+  branched model and the neural-network solver are approximations or
+  numerical methods rather than further dynamic models.
+* **Preprint.** The bioRxiv preprint (doi:10.1101/2022.03.07.483218) was
+  published as Front Med Technol 2022;4:934015; the journal version and its
+  supplement are the cited source.
