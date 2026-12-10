@@ -59,16 +59,14 @@ Yang_2025_osimertinib <- function() {
       description = "Total body weight at baseline.",
       units = "kg",
       type = "continuous",
-      reference_value = "62 kg (Yang 2025 Table 1 overall median; the reference used in Eqs 2-4 and in the Figure 3 forest-plot reference patient).",
-      notes = "Power (allometric-form) effect on parent CL/F (exponent 0.36), parent V/F (0.64) and AZ5104 CL/F (0.74). The source control stream maps a missing weight (coded -999) onto a covariate factor of 1, i.e. the typical value; this implementation has no missingness code and expects an observed weight.",
+      notes = "Power (allometric-form) effect on parent CL/F (exponent 0.36), parent V/F (0.64) and AZ5104 CL/F (0.74). The source control stream maps a missing weight (coded -999) onto a covariate factor of 1, i.e. the typical value; this implementation has no missingness code and expects an observed weight. Reference: 62 kg (Yang 2025 Table 1 overall median; the reference used in Eqs 2-4 and in the Figure 3 forest-plot reference patient).",
       source_name = "WT (Yang 2025 supplementary NONMEM control stream $INPUT)"
     ),
     ALB = list(
       description = "Serum albumin at baseline.",
       units = "g/L",
       type = "continuous",
-      reference_value = "40 g/L (Yang 2025 Table 1 overall median; the reference used in Eqs 2-5).",
-      notes = "Power effect on parent CL/F (exponent 0.67), parent V/F (1.57), AZ5104 CL/F (0.72) and AZ5104 V/F (-0.65). The AZ5104 V/F exponent is NEGATIVE: Table 2 prints its magnitude (0.65) only, but Eq 5 and $THETA(13) = -0.652465 both carry the sign. Reported in g/L (SI); US-convention g/dL values must be multiplied by 10.",
+      notes = "Power effect on parent CL/F (exponent 0.67), parent V/F (1.57), AZ5104 CL/F (0.72) and AZ5104 V/F (-0.65). The AZ5104 V/F exponent is NEGATIVE: Table 2 prints its magnitude (0.65) only, but Eq 5 and $THETA(13) = -0.652465 both carry the sign. Reported in g/L (SI); US-convention g/dL values must be multiplied by 10. Reference: 40 g/L (Yang 2025 Table 1 overall median; the reference used in Eqs 2-5).",
       source_name = "BALB (Yang 2025 supplementary NONMEM control stream $INPUT)"
     ),
     RACE_ASIAN_OTH = list(

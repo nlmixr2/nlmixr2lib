@@ -51,7 +51,6 @@ Han_2024_ainuovirine <- function() {
       description = "Administered ainuovirine dose level for the record's dosing event, in mg.",
       units = "mg",
       type = "continuous",
-      reference_category = "75 mg (the dose level at which relative bioavailability is anchored to 1)",
       notes = paste(
         "Used ONLY to select which of the three studied dose levels the",
         "record belongs to; it is not a continuous regressor. Han 2024",
@@ -76,7 +75,8 @@ Han_2024_ainuovirine <- function() {
         "bioavailability level (a between-dose-group contrast), while",
         "MULTI_DOSE_PT selects the clearance level (a within-subject",
         "first-dose-vs-steady-state contrast). The two are orthogonal and",
-        "both apply to the phase 1 records."
+        "both apply to the phase 1 records.",
+        "Reference: 75 mg (the dose level at which relative bioavailability is anchored to 1)."
       ),
       source_name = "Dose group (75 mg / 150 mg / 300 mg)"
     ),

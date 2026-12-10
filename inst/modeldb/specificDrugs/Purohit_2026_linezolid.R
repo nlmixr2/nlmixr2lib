@@ -58,11 +58,6 @@ Purohit_2026_linezolid <- function() {
       ),
       units = "mg",
       type = "continuous",
-      reference_category = paste(
-        "Daily rifampicin doses of 300, 450, 600 or 1200 mg (the reference",
-        "group; Results 'Participants receiving rifampicin at doses of 300,",
-        "450, 600, or 1200 mg were considered the reference group')."
-      ),
       notes = paste(
         "Weight-band dosing (Supplementary Table 1): standard-dose arms",
         "received 300 / 450 / 600 / 750 mg for 30-37 / 38-54 / 55-70 / >=71",
@@ -75,7 +70,8 @@ Purohit_2026_linezolid <- function() {
         "not observed (all participants weighed 34-69 kg) and are assigned",
         "to the reference and high categories respectively by the >= 1650 mg",
         "threshold, which is an extrapolation.",
-        "Units: per day."
+        "Units: per day.",
+        "Reference: Daily rifampicin doses of 300, 450, 600 or 1200 mg (the reference group; Results 'Participants receiving rifampicin at doses of 300, 450, 600, or 1200 mg were considered the reference group')."
       ),
       source_name = "absolute dose of rifampicin"
     )

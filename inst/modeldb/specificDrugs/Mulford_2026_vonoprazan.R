@@ -138,7 +138,6 @@ Mulford_2026_vonoprazan <- function() {
       description = "Administered vonoprazan dose level carried on every record of the dosing interval, in mg.",
       units = "mg",
       type = "continuous",
-      reference_category = "20 mg (the dose at which relative bioavailability equals its typical value)",
       notes = paste(
         "Continuous power-model regressor on relative bioavailability,",
         "centered at 20 mg (Mulford 2026 Methods 2.2.2; Supporting",
@@ -149,7 +148,8 @@ Mulford_2026_vonoprazan <- function() {
         "(Table S1), so the power model is supported over that range only.",
         "This column is the dose LEVEL and is distinct from the record's",
         "AMT: a subject on 20 mg once daily carries 20 on every record,",
-        "including observation records."
+        "including observation records.",
+        "Reference: 20 mg (the dose at which relative bioavailability equals its typical value)."
       ),
       source_name = "DOSE"
     )

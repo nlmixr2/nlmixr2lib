@@ -78,7 +78,6 @@ Felmlee_2010_ghb_rat <- function() {
       description = "MCT-inhibitor concentration ratio [I]/Ki acting on the reabsorption Michaelis-Menten constant",
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 = no inhibitor present",
       notes = paste(
         "Source paper Eqs. 11-13 modify the Eq. 4 reabsorption term for a",
         "steady-state transport inhibitor with R = [I]/Ki. Set together with",
@@ -86,7 +85,8 @@ Felmlee_2010_ghb_rat <- function() {
         "competitive (Eq. 11) INH_MCT_KM_RATIO = R, INH_MCT_CONC_RATIO = 0;",
         "noncompetitive (Eq. 12) both = R;",
         "uncompetitive (Eq. 13) INH_MCT_KM_RATIO = 0, INH_MCT_CONC_RATIO = R.",
-        "Both zero recovers the fitted model, Eq. 4."
+        "Both zero recovers the fitted model, Eq. 4.",
+        "Reference: 0 = no inhibitor present."
       ),
       source_name = "R"
     ),
@@ -94,10 +94,10 @@ Felmlee_2010_ghb_rat <- function() {
       description = "MCT-inhibitor concentration ratio [I]/Ki acting on the proximal-tubule substrate concentration",
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 = no inhibitor present",
       notes = paste(
         "Companion to INH_MCT_KM_RATIO; see that entry for the",
-        "mechanism-selection table (source paper Eqs. 11-13)."
+        "mechanism-selection table (source paper Eqs. 11-13).",
+        "Reference: 0 = no inhibitor present."
       ),
       source_name = "R"
     )

@@ -20,7 +20,8 @@ LlanosPaez_2020_gentamicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying; combined with FFM via NFM = FFM + Ffat * (WT - FFM) for size scaling on CL, V1, Q, V2.",
-      source_name = "TBW"
+      source_name = "TBW",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass (Janmahasatian 2005 prediction equation in the source paper; equivalent estimators acceptable)",
@@ -28,7 +29,8 @@ LlanosPaez_2020_gentamicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying. Reference adult value 56.1 kg. Combined with WT via NFM = FFM + Ffat * (WT - FFM).",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     PAGE = list(
       description = "Postmenstrual age (gestational age in weeks / 4.35 + postnatal age in months)",

@@ -24,8 +24,7 @@ Mathis_2022_berotralstat <- function() {
       description = "Administered berotralstat dose on the dose record",
       units = "mg",
       type = "continuous",
-      reference_category = "300 mg (the median dose; relative bioavailability = 1)",
-      notes = "Enters relative bioavailability as (DOSE_BEROTRALSTAT_MG / 300)^0.497 (Mathis 2022 Equation 1; Supporting Information Text S2: 'CDOSE = 300', 'F1=1*(DOSE/CDOSE)**THETA(11)*(1+FOODONF)', with the food term fixed to 0 in the final model). Set it to the same value as the dose record's amt. The paper's studies record API-in-capsule doses as the HCl salt and blend-in-capsule doses as the free base (Supporting Information Table S1 note); the commercial 150 mg blend-in-capsule dose is free base.",
+      notes = "Enters relative bioavailability as (DOSE_BEROTRALSTAT_MG / 300)^0.497 (Mathis 2022 Equation 1; Supporting Information Text S2: 'CDOSE = 300', 'F1=1*(DOSE/CDOSE)**THETA(11)*(1+FOODONF)', with the food term fixed to 0 in the final model). Set it to the same value as the dose record's amt. The paper's studies record API-in-capsule doses as the HCl salt and blend-in-capsule doses as the free base (Supporting Information Table S1 note); the commercial 150 mg blend-in-capsule dose is free base. Reference: 300 mg (the median dose; relative bioavailability = 1).",
       source_name = "DOSE"
     )
   )

@@ -68,7 +68,7 @@ Yamamoto_2017_morphine_rat_pbpk <- function() {
       ),
       units = "(binary)",
       type = "binary",
-      reference = "0 (4 mg/kg)",
+      reference_category = "0 (4 mg/kg)",
       source_name = "dose group"
     ),
     OCC = list(
@@ -82,7 +82,7 @@ Yamamoto_2017_morphine_rat_pbpk <- function() {
       units = "(categorical)",
       notes = "Units: index.",
       type = "categorical",
-      reference = "1",
+      reference_category = "1",
       source_name = "STUD"
     )
   )

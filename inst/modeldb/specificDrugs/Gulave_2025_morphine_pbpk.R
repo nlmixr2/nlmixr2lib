@@ -47,14 +47,14 @@ Gulave_2025_morphine_pbpk <- function() {
       ),
       units = "(ratio)",
       type = "continuous",
-      reference_category = "0 (no inhibitor; the uninhibited model)",
       notes = paste(
         "Supplementary Table 1 tabulates the term per inhibitor in its 'DDI'",
         "column. Those printed values are 1000-fold larger than fu,p * Css / Ki",
         "computed in consistent units (Css in ng/mL converted to uM with the",
         "inhibitor molecular weight, Ki in uM); the paper's Figures 2-3 are",
         "reproduced only with the printed values, so the published",
-        "simulations used them. See the vignette Assumptions and deviations."
+        "simulations used them. See the vignette Assumptions and deviations.",
+        "Reference: 0 (no inhibitor; the uninhibited model)."
       ),
       source_name = "fu,p,inhibitor * C_inhibitor / Ki (Eq. 2); 'DDI' column of Supplementary Table 1"
     )

@@ -228,7 +228,6 @@ Traynard_2017_prostateSignaling_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no EGF)",
       notes = paste(
         "Per-condition covariate, constant in time. The supplement fitting",
         "script sets unstimulated stimulus nodes to 0.5 rather than 0",
@@ -240,7 +239,8 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "applied / not-applied contrast is recoverable here and the covariate",
         "is expressed on the model's own normalized activity scale.",
         sep = " ",
-        "Units: fraction of maximal activity, `[0, 1]`."
+        "Units: fraction of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no EGF)."
       ),
       source_name = "TR:EGF"
     ),
@@ -252,7 +252,6 @@ Traynard_2017_prostateSignaling_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no IGF-1)",
       notes = paste(
         "Per-condition covariate, constant in time. Traynard 2017 notes that",
         "the fitted tau_IGF1_R is exactly 0, so IGF1_R is frozen at basal and",
@@ -262,7 +261,8 @@ Traynard_2017_prostateSignaling_qsp <- function() {
         "alpha'). It is retained because it is part of the published model",
         "structure.",
         sep = " ",
-        "Units: fraction of maximal activity, `[0, 1]`."
+        "Units: fraction of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no IGF-1)."
       ),
       source_name = "TR:IGF_1"
     ),
@@ -274,13 +274,13 @@ Traynard_2017_prostateSignaling_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no IL-6)",
       notes = paste(
         "Per-condition covariate, constant in time. tau_IL6R is very small",
         "(3.14e-04 per min), so the IL-6 arm moves only slightly over the",
         "240 min of the experiment.",
         sep = " ",
-        "Units: fraction of maximal activity, `[0, 1]`."
+        "Units: fraction of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no IL-6)."
       ),
       source_name = "TR:IL6"
     ),
@@ -292,13 +292,13 @@ Traynard_2017_prostateSignaling_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no TNF-alpha)",
       notes = paste(
         "Per-condition covariate, constant in time. tau_TNFR is exactly 0 in",
         "the trained model, so TNFR is frozen at basal and this covariate has",
         "no effect on any state (Traynard 2017, paragraph following Table 1).",
         sep = " ",
-        "Units: fraction of maximal activity, `[0, 1]`."
+        "Units: fraction of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no TNF-alpha)."
       ),
       source_name = "TR:TNFa"
     ),
@@ -310,13 +310,13 @@ Traynard_2017_prostateSignaling_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no DHT)",
       notes = paste(
         "Per-condition covariate, constant in time. DHT is the androgen",
         "stimulus whose survival advantage in LNCaP cells, and the abrogation",
         "of that advantage by PI3K inhibition, the paper reproduces.",
         sep = " ",
-        "Units: fraction of maximal activity, `[0, 1]`."
+        "Units: fraction of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no DHT)."
       ),
       source_name = "TR:DHT"
     ),

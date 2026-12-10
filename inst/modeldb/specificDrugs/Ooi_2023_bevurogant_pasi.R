@@ -62,8 +62,7 @@ Ooi_2023_bevurogant_pasi <- function() {
       description = "Baseline static Physician's Global Assessment score",
       units = "(score)",
       type = "count",
-      reference_category = "3 (moderate; the most common category)",
-      notes = "Additive shift of 0.154 on the logit baseline when SPGA_BL >= 4 (control stream 'IF(BSPGA.EQ.4) BASEBSPGA = THETA(11)'). Only scores 3 and 4 occur in the analysis (moderate-to-severe inclusion); other values are outside the data.",
+      notes = "Additive shift of 0.154 on the logit baseline when SPGA_BL >= 4 (control stream 'IF(BSPGA.EQ.4) BASEBSPGA = THETA(11)'). Only scores 3 and 4 occur in the analysis (moderate-to-severe inclusion); other values are outside the data. Reference: 3 (moderate; the most common category).",
       source_name = "BSPGA"
     )
   )

@@ -28,8 +28,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
       description = "DYP688 dose per administration of the animal's treatment group (mg/kg); categorical covariate on the kill rate constant kkill.",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "1.5 mg/kg (any value other than 3 or 6 uses the reference kkill)",
-      notes = "Monolix categorical covariate Dose with levels 1.5 (reference), 3 and 6 mg/kg (beta_kkill_Dose_3, beta_kkill_Dose_6). The 3 mg/kg Q2W and Q4W groups share the 3 mg/kg level. Doses other than 3 or 6 mg/kg take the reference (smallest) kkill, which is the conservative choice the authors made for all subsequent simulations (Khera 2024 Results, before Table 4).",
+      notes = "Monolix categorical covariate Dose with levels 1.5 (reference), 3 and 6 mg/kg (beta_kkill_Dose_3, beta_kkill_Dose_6). The 3 mg/kg Q2W and Q4W groups share the 3 mg/kg level. Doses other than 3 or 6 mg/kg take the reference (smallest) kkill, which is the conservative choice the authors made for all subsequent simulations (Khera 2024 Results, before Table 4). Reference: 1.5 mg/kg (any value other than 3 or 6 uses the reference kkill).",
       source_name = "Dose"
     )
   )

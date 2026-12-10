@@ -14,8 +14,7 @@ Mo_2014_az968_mouse <- function() {
       description = "AZ968 dose per administration of the animal's treatment group",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "10 mg/kg",
-      notes = "Selects the dose-specific PK parameters of Mo 2014 Table 3: 20 mg/kg and 30 mg/kg use their own kel and V; every other value (including 10 mg/kg and the untreated controls) takes the 10 mg/kg values. The dose-specific values were fitted to single 10, 20 and 30 mg/kg intraperitoneal doses and are not an exposure-response; do not interpolate to other doses.",
+      notes = "Selects the dose-specific PK parameters of Mo 2014 Table 3: 20 mg/kg and 30 mg/kg use their own kel and V; every other value (including 10 mg/kg and the untreated controls) takes the 10 mg/kg values. The dose-specific values were fitted to single 10, 20 and 30 mg/kg intraperitoneal doses and are not an exposure-response; do not interpolate to other doses. Reference: 10 mg/kg.",
       source_name = "dose group (10, 20 or 30 mg/kg)"
     )
   )

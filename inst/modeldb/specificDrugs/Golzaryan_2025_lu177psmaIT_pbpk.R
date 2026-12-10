@@ -77,7 +77,8 @@ Golzaryan_2025_lu177psmaIT_pbpk <- function() {
         "paper-derived.",
         "Units: volume fraction x 100."
       ),
-      source_name = "H"
+      source_name = "H",
+      no_reference = "Physiological input: sets the serum volume 2.8 * (1 - H) * BSA and every vascular sub-volume of the PBPK model; it has no reference value."
     ),
     BSA = list(
       description = "Body surface area",

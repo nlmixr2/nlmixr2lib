@@ -12,7 +12,8 @@ Morse_2022_ibuprofen <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Enters the Janmahasatian fat-free-mass prediction (Eq. 2) and the normal fat mass (Eqs. 3-4) used for both clearances and volumes. Standard 70 kg.",
-      source_name = "TBM / TBW"
+      source_name = "TBM / TBW",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     HT = list(
       description = "Body height",
@@ -20,7 +21,8 @@ Morse_2022_ibuprofen <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Converted to metres inside model() for the Janmahasatian fat-free-mass equation (Morse 2022 Eq. 2 uses HT in m).",
-      source_name = "HT"
+      source_name = "HT",
+      no_reference = "Input to the fat-free mass computed inside model(); the reference belongs to the FFM size effect."
     ),
     SEXF = list(
       description = "Biological sex, 1 = female, 0 = male",

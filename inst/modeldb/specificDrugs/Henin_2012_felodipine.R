@@ -75,7 +75,8 @@ Henin_2012_felodipine <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Per-subject covariate. Population MRT and VRT are fasted/fed-dependent; the vignette shows an example of sampling IP_FA and its siblings from these distributions.",
-      source_name = "IP_FA"
+      source_name = "IP_FA",
+      no_reference = "Individual time of a logistic switch in time (intestinal transit); it has no reference value."
     ),
     IP_APSI = list(
       description = "Individual inflection-point time (h) for tablet transition from antrum to proximal small intestine (STEP value 0.5). Sampled as MRT_antrum * exp(eta_antrum) with MRT_antrum = 0.32 h (fasted) or 1.58 h (fed) and eta ~ N(0, VRT_antrum) with VRT_antrum = 0.15 (fasted) or 2.50 (fed) h^2 per Table II.",

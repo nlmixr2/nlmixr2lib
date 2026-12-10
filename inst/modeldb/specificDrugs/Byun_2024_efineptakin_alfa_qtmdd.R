@@ -64,7 +64,6 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
       description = "Observed baseline endogenous serum IL-7 concentration of the subject",
       units = "pmol/L",
       type = "continuous",
-      reference_category = "n/a",
       notes = "Added to the predicted drug concentration: S1 Text (g) $ERROR 'IPRED = BASE + Cf ; add baseline IL7 conc'. Range 1.51-4.98 pmol/L in the S2 Table dataset.",
       source_name = "BASE"
     )

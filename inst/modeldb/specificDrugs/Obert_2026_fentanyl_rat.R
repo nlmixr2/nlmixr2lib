@@ -27,7 +27,6 @@ Obert_2026_fentanyl_rat <- function() {
       description = "Injection (dose) number of the twice-weekly fentanyl course, 1 = first injection",
       units = "(count)",
       type = "count",
-      reference_category = "injections 1-9 (CYCLE < 10)",
       notes = paste(
         "Source column INJ, which took the values 1, 5 and 10 (the sampled",
         "injections; 4 animals were sampled at the 11th injection instead of",
@@ -37,7 +36,8 @@ Obert_2026_fentanyl_rat <- function() {
         "cycle10 = (CYCLE >= 10) multiplies fentanyl clearance by",
         "(1 + e_cycle10_cl). Only injections 1, 5 and 10 informed the estimate,",
         "so the factor applied to injections 2-4 and 6-9 (none) is an",
-        "extrapolation."
+        "extrapolation.",
+        "Reference: injections 1-9 (CYCLE < 10)."
       ),
       source_name = "INJ"
     )

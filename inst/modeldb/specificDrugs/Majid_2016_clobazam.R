@@ -72,7 +72,6 @@ Majid_2016_clobazam <- function() {
       description = "Perampanel plasma concentration (mean of the two samples taken at the visit); 0 for placebo and before perampanel start.",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "0 ng/mL (no perampanel)",
       notes = paste0(
         "Majid 2016 Table S2 'Perampanel concentration effect' 0.0000678, ",
         "additive inside the relative bracket (the paper: 'proportional to ",
@@ -81,7 +80,8 @@ Majid_2016_clobazam <- function() {
         "(Supplement section A). The concentration unit is not printed; ",
         "ng/mL is assumed. Table 2's +0.09 / +0.11 L/h increments at 8 / 12 ",
         "mg (identical in both sexes, as this form requires) imply about ",
-        "280 / 340 ng/mL."
+        "280 / 340 ng/mL.",
+        " Reference: 0 ng/mL (no perampanel)."
       ),
       source_name = "perampanel concentration"
     ),

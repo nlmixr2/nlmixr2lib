@@ -30,7 +30,6 @@ Alvarez_2021_lopinavir <- function() {
       description = "Ritonavir trough plasma concentration (per-subject, time-fixed)",
       units = "mg/L",
       type = "continuous",
-      reference_category = "0 (no ritonavir; CL/F equals CL0/F)",
       notes = paste(
         "Measured ritonavir trough concentration (CresRTV) of each patient",
         "on 100 mg ritonavir BID, entering lopinavir CL/F through",
@@ -39,7 +38,8 @@ Alvarez_2021_lopinavir <- function() {
         "text writes the unit as mg/mL; the Table 2 legend, the fixed IC50",
         "(0.057 mg/L) and the observed range (< 0.02 to 1.5 mg/L, Results)",
         "are all in mg/L, which is used here. The paper does not report the",
-        "cohort median trough."
+        "cohort median trough.",
+        "Reference: 0 (no ritonavir; CL/F equals CL0/F)."
       ),
       source_name = "CresRTV"
     )

@@ -52,8 +52,7 @@ Hamberg_2007_warfarin_s <- function() {
       description = "Count of CYP2C9*1 (wild-type) alleles per subject (0, 1, or 2)",
       units = "(count)",
       type = "continuous",
-      reference_category = "*1/*1 (S1_COUNT == 2) is the model's reference category; CL_S for *1/*1 is 0.314 L/h.",
-      notes = "Sum of CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2 per subject. Six diplotypes (*1/*1, *1/*2, *1/*3, *2/*2, *2/*3, *3/*3) map to the counts. Hamberg 2007 Table 2 reports per-diplotype CL_S reduction (vs *1/*1) which the model selects via diplotype indicator built from the three count covariates. Units: 0/1/2.",
+      notes = "Sum of CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2 per subject. Six diplotypes (*1/*1, *1/*2, *1/*3, *2/*2, *2/*3, *3/*3) map to the counts. Hamberg 2007 Table 2 reports per-diplotype CL_S reduction (vs *1/*1) which the model selects via diplotype indicator built from the three count covariates. Units: 0/1/2. Reference: *1/*1 (S1_COUNT == 2) is the model's reference category; CL_S for *1/*1 is 0.314 L/h.",
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S2_COUNT = list(
@@ -76,8 +75,7 @@ Hamberg_2007_warfarin_s <- function() {
       description = "Count of VKORC1 -1639G alleles per subject (0, 1, or 2). The complementary -1639A count is 2 - VKORC1_1639G_COUNT.",
       units = "(count)",
       type = "continuous",
-      reference_category = "GG (G_COUNT == 2) is the EC50 reference category in the per-diplotype Hamberg parameterisation; typical EC50 = 4.61 mg/L.",
-      notes = "Hamberg 2007 cohort distribution (Table 1, Study I, n=56 with VKORC1 data): GG 39%, AG 41%, AA 20%. Per-diplotype EC50 (Table 4): GG 4.61, AG 3.02, AA 2.20 mg/L. The model uses diplotype indicators rather than a continuous per-allele dosage because the original paper reported three categorical EC50 values rather than two per-allele coefficients. Units: 0/1/2.",
+      notes = "Hamberg 2007 cohort distribution (Table 1, Study I, n=56 with VKORC1 data): GG 39%, AG 41%, AA 20%. Per-diplotype EC50 (Table 4): GG 4.61, AG 3.02, AA 2.20 mg/L. The model uses diplotype indicators rather than a continuous per-allele dosage because the original paper reported three categorical EC50 values rather than two per-allele coefficients. Units: 0/1/2. Reference: GG (G_COUNT == 2) is the EC50 reference category in the per-diplotype Hamberg parameterisation; typical EC50 = 4.61 mg/L.",
       source_name = "VKORC1 -1639G>A genotype"
     ),
     INR_BASE = list(

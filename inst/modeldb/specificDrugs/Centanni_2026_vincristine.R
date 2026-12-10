@@ -103,7 +103,6 @@ Centanni_2026_vincristine <- function() {
       description = "CTCAE grade (0, 1, >= 2 coded 2) of the same VIPN subscore at the previous assessment",
       units = "(score)",
       type = "count",
-      reference_category = 0,
       notes = paste(
         "Markov state on a three-level scale: CTCAE 0, 1 and >= 2 (Methods",
         "'Pharmacodynamic Model'). Only PREV_AE_SCORE > 0 versus 0 enters",
@@ -116,7 +115,8 @@ Centanni_2026_vincristine <- function() {
         ">= 2 at the previous assessment, which spans the four chains and",
         "so is returned as two outputs (p_cens_vipn and p_cens_prev_vipn)",
         "rather than read from this column.",
-        "Units: ordinal score."
+        "Units: ordinal score.",
+        "Reference: 0."
       ),
       source_name = "PDV1-PDV4 (previous score per subscore)"
     )

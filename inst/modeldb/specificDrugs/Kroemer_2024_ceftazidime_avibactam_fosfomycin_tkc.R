@@ -32,24 +32,21 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube. Drives the sigmoidal Emax kill of both bacterial subpopulations and, as perpetrator, the GPDI shift of the fosfomycin EC50 on the resistant subpopulation.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 0.002-128 mg/L (Results, Static time-kill experiments; Fig. 1)",
-      notes = "Held constant for the 30-h experiment; the static model has no PK component. Ceftazidime MIC of the isolate was 16 mg/L alone and 0.125 mg/L in the presence of 4 mg/L avibactam (Results, Bacterial isolate and susceptibility).",
+      notes = "Held constant for the 30-h experiment; the static model has no PK component. Ceftazidime MIC of the isolate was 16 mg/L alone and 0.125 mg/L in the presence of 4 mg/L avibactam (Results, Bacterial isolate and susceptibility). Reference: n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 0.002-128 mg/L (Results, Static time-kill experiments; Fig. 1).",
       source_name = "CAZ"
     ),
     CONC_AVIBACTAM_MGL = list(
       description = "Static (time-invariant) avibactam concentration in the time-kill tube. Drives its own (weak) kill of both bacterial subpopulations and, as perpetrator, the GPDI shift of the ceftazidime EC50 on both subpopulations.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the avibactam-free arm; concentrations up to ~64 mg/L were applied (Text S5: the avibactam effect at the highest applied concentration was 0.294 1/h, which the power model slope_avi_r = 0.0787 and hill_avi_r = 0.317 reach at ~64 mg/L)",
-      notes = "Held constant for the 30-h experiment. The bioanalysis found no degradation of ceftazidime at the avibactam concentrations studied, so a permanent (rather than concentration-dependent) inhibition of the beta-lactamases was assumed and no PK drug interaction is modelled (Discussion; Text S5).",
+      notes = "Held constant for the 30-h experiment. The bioanalysis found no degradation of ceftazidime at the avibactam concentrations studied, so a permanent (rather than concentration-dependent) inhibition of the beta-lactamases was assumed and no PK drug interaction is modelled (Discussion; Text S5). Reference: n/a -- 0 mg/L is the avibactam-free arm; concentrations up to ~64 mg/L were applied (Text S5: the avibactam effect at the highest applied concentration was 0.294 1/h, which the power model slope_avi_r = 0.0787 and hill_avi_r = 0.317 reach at ~64 mg/L).",
       source_name = "AVI"
     ),
     CONC_FOSFOMYCIN_MGL = list(
       description = "Static (time-invariant) fosfomycin concentration in the time-kill tube. Drives a power-model kill of the susceptible subpopulation and a sigmoidal Emax kill of the resistant subpopulation.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 2-16 mg/L (Results, Static time-kill experiments; Fig. 1)",
-      notes = "Held constant for the 30-h experiment. Fosfomycin MIC of the isolate was 16/0.5 mg/L (microdilution/agar dilution). All fosfomycin-containing media were supplemented with 25 mg/L glucose-6-phosphate per EUCAST recommendations.",
+      notes = "Held constant for the 30-h experiment. Fosfomycin MIC of the isolate was 16/0.5 mg/L (microdilution/agar dilution). All fosfomycin-containing media were supplemented with 25 mg/L glucose-6-phosphate per EUCAST recommendations. Reference: n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 2-16 mg/L (Results, Static time-kill experiments; Fig. 1).",
       source_name = "FOF"
     )
   )

@@ -29,8 +29,7 @@ Janssen_2025_isoniazid <- function() {
       description = "Fat-free mass",
       units = "kg",
       type = "continuous",
-      reference_category = "n/a; power scaling (FFM / 45)^0.75 on CL/F and Q/F, (FFM / 45)^1 on V/F and Vp/F",
-      notes = "Calculated with the Janmahasatian 2005 formula (Janssen 2025 Methods, reference 12). Cohort median 38.6 kg (IQR 34.5-42.8), Table 1.",
+      notes = "Calculated with the Janmahasatian 2005 formula (Janssen 2025 Methods, reference 12). Cohort median 38.6 kg (IQR 34.5-42.8), Table 1. Reference: n/a; power scaling (FFM / 45)^0.75 on CL/F and Q/F, (FFM / 45)^1 on V/F and Vp/F.",
       source_name = "FFM"
     ),
     NAT2_SLOW = list(

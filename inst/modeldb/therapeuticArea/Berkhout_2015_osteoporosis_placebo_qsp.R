@@ -81,7 +81,6 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
       ),
       units = "kg/m^2",
       type = "continuous",
-      reference_category = 25.34114,
       notes = paste0(
         "Centred (referenced) at 25.34114 kg/m^2 in the source NONMEM code ",
         "(supplement $PK block: 'BMI-25.34114'). The paper text (Methods, ",
@@ -89,7 +88,8 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
         "reports the median EPIC 2 cohort BMI as 25.2 kg/m^2, so the coded ",
         "25.34114 is a small refinement over the printed median; the ",
         "coded value is authoritative for the ini() coefficients ",
-        "BMI_frac_LS = 0.0111 and BMI_frac_TH = 0.0154 (Table 2)."
+        "BMI_frac_LS = 0.0111 and BMI_frac_TH = 0.0154 (Table 2).",
+        " Reference: 25.34114."
       ),
       source_name = "BMI"
     ),

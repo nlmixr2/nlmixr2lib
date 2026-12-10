@@ -85,14 +85,14 @@ Dias_2024_quetiapine_rat <- function() {
       ),
       units = "%",
       type = "continuous",
-      reference_category = "33.4 (PPImd, the median PPI across the whole animal study population)",
       notes = paste0(
         "Centred at PPImd = 33.4% and entered linearly on both the dopamine ",
         "baseline (Eq 7) and the quetiapine effect slope (Eq 6). Group ",
         "medians reported in Supplementary Material S1: 49.7% for naive ",
         "animals and 23.6% for SPR. Higher PPI (less disease) gives a ",
         "higher dopamine baseline and a larger drug effect. Sex and body ",
-        "weight were screened and not retained (p > 0.05)."
+        "weight were screened and not retained (p > 0.05).",
+        " Reference: 33.4 (PPImd, the median PPI across the whole animal study population)."
       ),
       source_name = "PPI"
     ),

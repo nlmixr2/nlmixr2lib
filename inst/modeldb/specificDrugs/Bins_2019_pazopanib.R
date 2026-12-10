@@ -58,16 +58,14 @@ Bins_2019_pazopanib <- function() {
       description = "Pazopanib amount of the current administration (mg)",
       units = "mg",
       type = "continuous",
-      reference_category = "200 mg (relative bioavailability = 1)",
-      notes = "Drives the dose-dependent relative bioavailability 1 - Emax * (DOSE - 200) / (ED50 + DOSE - 200). Per administration: 400 for 400 mg twice daily. Doses in the source data ranged 200-1000 mg once daily (Yu 2017 Table 1 also lists 1200 mg).",
+      notes = "Drives the dose-dependent relative bioavailability 1 - Emax * (DOSE - 200) / (ED50 + DOSE - 200). Per administration: 400 for 400 mg twice daily. Doses in the source data ranged 200-1000 mg once daily (Yu 2017 Table 1 also lists 1200 mg). Reference: 200 mg (relative bioavailability = 1).",
       source_name = "DOSE"
     ),
     T_FIRSTDOSE = list(
       description = "Time since the first pazopanib dose of the treatment course (h)",
       units = "h",
       type = "continuous",
-      reference_category = "0 at the first dose",
-      notes = "The control stream uses the NONMEM TIME data item in TVF1 = 1 - DCRP + DCRP * EXP(-LAMBDA * TIME); the decay rate is printed per day and divided by 24 in $PK, so TIME is in hours since the start of treatment. When a simulation starts at the first dose, set T_FIRSTDOSE equal to the model time.",
+      notes = "The control stream uses the NONMEM TIME data item in TVF1 = 1 - DCRP + DCRP * EXP(-LAMBDA * TIME); the decay rate is printed per day and divided by 24 in $PK, so TIME is in hours since the start of treatment. When a simulation starts at the first dose, set T_FIRSTDOSE equal to the model time. Reference: 0 at the first dose.",
       source_name = "TIME"
     ),
     OCC = list(

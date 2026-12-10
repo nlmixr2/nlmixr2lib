@@ -62,10 +62,6 @@ Yu_2022_igaNephropathy_mbma <- function() {
       ),
       units = "g/day",
       type = "continuous",
-      reference_category = paste0(
-        "n/a -- enters linearly as (UPRO_BL - 1.82) on the drug-arm Emax. ",
-        "1.82 g/day is the centring value printed in Yu 2022 Equation 7."
-      ),
       notes = paste0(
         "MBMA study-arm-level covariate: the published arm's baseline, not ",
         "an individual patient's. Range across the analysis 0.57-5.29 g/day ",
@@ -77,7 +73,8 @@ Yu_2022_igaNephropathy_mbma <- function() {
         "baseline gives a larger (more negative) drug effect: -0.63 g/day of ",
         "extra reduction per 1 g/day of baseline. The paper's simulations use ",
         "1.80 g/day (mild-to-moderate proteinuria) and 3.85 g/day (severe ",
-        "proteinuria), stated as medians of the included studies."
+        "proteinuria), stated as medians of the included studies.",
+        " Reference: n/a -- enters linearly as (UPRO_BL - 1.82) on the drug-arm Emax. 1.82 g/day is the centring value printed in Yu 2022 Equation 7."
       ),
       source_name = "Baseline daily urinary protein excretion (Yu 2022 Equation 7 'Baseline')"
     ),

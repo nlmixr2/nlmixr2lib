@@ -74,24 +74,21 @@ Bursi_2017_lidocaine <- function() {
       description = "Number of lidocaine 5% medicated plasters applied simultaneously (Bursi 2017 Fig. 1 legend: 'DLVL dose level, i.e., number of plasters applied simultaneously'). Binarised in the model as DLVL > 2, which switches BOTH the typical-value GX elimination rate constant (Table 3: 1.44 -> 2.07 /h) and the lidocaine apparent central volume (Table 3: 1320 -> 1810 L).",
       units = "(count)",
       type = "count",
-      reference_category = "DLVL <= 2 (one or two plasters; Table 3 rows 'k 30 for DLVL B2' and 'V 1 for DLVL B2').",
-      notes = "Protocol allowed up to three plasters applied simultaneously for at most 12 h in each 24-h period (Sect. 1 and Sect. 2.4). Table 2 shows observations contributed at 1, 2 and 3 plasters. Results Sect. 3: 'The influence of DLVL can be interpreted as a decrease of systemic bioavailability when the dose, i.e., the number of plasters, increases.' DLVL also sets the input rate in the dataset (1800 ug/h per plaster), so it enters the simulation twice - once through the dose record and once as this covariate. The `NA_NA_lidocaine.R` sibling binarises the same column at the same threshold. Units: count of plasters; 1, 2 or 3.",
+      notes = "Protocol allowed up to three plasters applied simultaneously for at most 12 h in each 24-h period (Sect. 1 and Sect. 2.4). Table 2 shows observations contributed at 1, 2 and 3 plasters. Results Sect. 3: 'The influence of DLVL can be interpreted as a decrease of systemic bioavailability when the dose, i.e., the number of plasters, increases.' DLVL also sets the input rate in the dataset (1800 ug/h per plaster), so it enters the simulation twice - once through the dose record and once as this covariate. The `NA_NA_lidocaine.R` sibling binarises the same column at the same threshold. Units: count of plasters; 1, 2 or 3. Reference: DLVL <= 2 (one or two plasters; Table 3 rows 'k 30 for DLVL B2' and 'V 1 for DLVL B2').",
       source_name = "DLVL"
     ),
     TBILI = list(
       description = "Total serum bilirubin. Binarised as TBILI > 0.53, which adds an additive modifier of -0.526 /h to the typical-value GX elimination rate constant (Table 3 row 'Effect of BIL [0.53 on k 30').",
       units = "mg/dL",
       type = "continuous",
-      reference_category = "TBILI <= 0.53 (additive modifier off).",
-      notes = "UNIT DISCREPANCY, carried deliberately: the Table 3 footnote reads 'BIL bilirubin (lmol/L)' i.e. umol/L, but 0.53 umol/L is roughly an order of magnitude below any measurable total bilirubin (clinical reference range 5-21 umol/L), whereas 0.53 mg/dL sits squarely inside the normal range (0.3-1.2 mg/dL) and is a plausible cohort split. The threshold VALUE is transcribed verbatim from Table 3; the unit label is recorded here as mg/dL. Sect. 2.7.7 assumption 4 and the Discussion make clear these thresholds are distributional cohort splits ('laboratory safety parameters from the 30th percentile'), not clinical cutoffs - the sibling ALT threshold of 11 U/L is likewise below the clinical reference range. Flagged in the vignette Errata. Paper column name `BIL`; canonical `TBILI`. Units: the paper's own footnote says umol/L.",
+      notes = "UNIT DISCREPANCY, carried deliberately: the Table 3 footnote reads 'BIL bilirubin (lmol/L)' i.e. umol/L, but 0.53 umol/L is roughly an order of magnitude below any measurable total bilirubin (clinical reference range 5-21 umol/L), whereas 0.53 mg/dL sits squarely inside the normal range (0.3-1.2 mg/dL) and is a plausible cohort split. The threshold VALUE is transcribed verbatim from Table 3; the unit label is recorded here as mg/dL. Sect. 2.7.7 assumption 4 and the Discussion make clear these thresholds are distributional cohort splits ('laboratory safety parameters from the 30th percentile'), not clinical cutoffs - the sibling ALT threshold of 11 U/L is likewise below the clinical reference range. Flagged in the vignette Errata. Paper column name `BIL`; canonical `TBILI`. Units: the paper's own footnote says umol/L. Reference: TBILI <= 0.53 (additive modifier off).",
       source_name = "BIL"
     ),
     CRCL = list(
       description = "Creatinine clearance. Binarised as CRCL <= 52.7, which adds an additive modifier of -0.32 /h to the typical-value GX elimination rate constant (Table 3 row 'Effect of CL CR B52.7 on k 30').",
       units = "mL/min",
       type = "continuous",
-      reference_category = "CRCL > 52.7 (additive modifier off).",
-      notes = "Table 3 footnote gives 'CLCR creatinine clearance (mL/min)' with no BSA normalisation and no statement of the estimating equation (Cockcroft-Gault vs MDRD vs measured). Results Sect. 3 notes this covariate was at the limit of significance (dOFV = 6.72 against the 6.63 backward-deletion criterion) and was retained on mechanistic grounds: 'CLCR ... describes the relationship between excretion of GX and kidney function, which naturally decreases with increasing age.' The canonical CRCL register entry is BSA-normalised; this model's values are not, which matters if a user supplies mL/min/1.73m^2. Paper column name `CLCR`. Units: not stated to be BSA-normalised.",
+      notes = "Table 3 footnote gives 'CLCR creatinine clearance (mL/min)' with no BSA normalisation and no statement of the estimating equation (Cockcroft-Gault vs MDRD vs measured). Results Sect. 3 notes this covariate was at the limit of significance (dOFV = 6.72 against the 6.63 backward-deletion criterion) and was retained on mechanistic grounds: 'CLCR ... describes the relationship between excretion of GX and kidney function, which naturally decreases with increasing age.' The canonical CRCL register entry is BSA-normalised; this model's values are not, which matters if a user supplies mL/min/1.73m^2. Paper column name `CLCR`. Units: not stated to be BSA-normalised. Reference: CRCL > 52.7 (additive modifier off).",
       source_name = "CLCR"
     ),
     S1A2 = list(
@@ -106,24 +103,21 @@ Bursi_2017_lidocaine <- function() {
       description = "Body mass index. Binarised as BMI > 27.9, which adds an additive modifier of +0.938 /h to the typical-value GX elimination rate constant (Table 3 row 'Effect of BMI [27.9 on k 30').",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "BMI <= 27.9 (additive modifier off).",
-      notes = "Cohort median BMI 26.3 kg/m^2 (Table 1), so the 27.9 threshold is near the middle of the distribution rather than at the WHO overweight (25) or obesity (30) cutoff. The Discussion states the direction explicitly - 'the effect of BMI on the elimination half-life of GX, k 30 , indicated a modest decrease for patients with a BMI [27.9 kg/m2' - a shorter half-life, i.e. a LARGER k30, which is the sign carried here - 'which could not be explained by any physiological mechanism.'",
+      notes = "Cohort median BMI 26.3 kg/m^2 (Table 1), so the 27.9 threshold is near the middle of the distribution rather than at the WHO overweight (25) or obesity (30) cutoff. The Discussion states the direction explicitly - 'the effect of BMI on the elimination half-life of GX, k 30 , indicated a modest decrease for patients with a BMI [27.9 kg/m2' - a shorter half-life, i.e. a LARGER k30, which is the sign carried here - 'which could not be explained by any physiological mechanism.' Reference: BMI <= 27.9 (additive modifier off).",
       source_name = "BMI"
     ),
     ALT = list(
       description = "Serum alanine transaminase. Binarised as ALT > 11, which adds an additive modifier of -0.492 /h to the GX elimination rate constant AND +0.229 /h to the 2,6-xylidine elimination rate constant (Table 3 rows 'Effect of ALT [11 on k 30' and 'Effect of ALT [11 on k 40').",
       units = "U/L",
       type = "continuous",
-      reference_category = "ALT <= 11 (both additive modifiers off).",
-      notes = "The threshold of 11 U/L is below the lower end of the usual adult reference range (about 7-56 U/L), confirming these binarisations are distributional cohort splits rather than clinical hepatic-impairment cutoffs; Sect. 3 describes simulating 'subjects not affected by the pharmacokinetic covariates ... and by laboratory safety parameters from the 30th percentile'. The two ALT effects have OPPOSITE signs (GX down, 2,6-xylidine up), which is transcribed as printed. Paper column name `ALT`.",
+      notes = "The threshold of 11 U/L is below the lower end of the usual adult reference range (about 7-56 U/L), confirming these binarisations are distributional cohort splits rather than clinical hepatic-impairment cutoffs; Sect. 3 describes simulating 'subjects not affected by the pharmacokinetic covariates ... and by laboratory safety parameters from the 30th percentile'. The two ALT effects have OPPOSITE signs (GX down, 2,6-xylidine up), which is transcribed as printed. Paper column name `ALT`. Reference: ALT <= 11 (both additive modifiers off).",
       source_name = "ALT"
     ),
     LDH = list(
       description = "Serum lactate dehydrogenase. Binarised as LDH > 195, which switches the typical-value 2,6-xylidine elimination rate constant baseline (Table 3: 0.667 /h for LDH <= 195, 0.410 /h for LDH > 195).",
       units = "U/L",
       type = "continuous",
-      reference_category = "LDH <= 195 (baseline rate constant 0.667 /h).",
-      notes = "Encoded as a stratum switch rather than an additive modifier because Table 3 prints two parallel baseline estimates ('k 40 for LDH B195' and 'k 40 for LDH [195') rather than a reference value plus an increment - the same shape as the DLVL effects. 195 U/L is within the usual clinical reference range (about 140-280 U/L). The Discussion groups LDH with CYP1A2 and ALT as effects whose confidence intervals 'was found to be quite large' and which 'might be due to spurious effects emerging from a large number of tests.'",
+      notes = "Encoded as a stratum switch rather than an additive modifier because Table 3 prints two parallel baseline estimates ('k 40 for LDH B195' and 'k 40 for LDH [195') rather than a reference value plus an increment - the same shape as the DLVL effects. 195 U/L is within the usual clinical reference range (about 140-280 U/L). The Discussion groups LDH with CYP1A2 and ALT as effects whose confidence intervals 'was found to be quite large' and which 'might be due to spurious effects emerging from a large number of tests.' Reference: LDH <= 195 (baseline rate constant 0.667 /h).",
       source_name = "LDH"
     )
   )

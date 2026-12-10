@@ -26,7 +26,8 @@ Lawson_2022_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline in the source analysis. Combined with FFM to compute parameter-specific normal fat mass (NFM = FFM + Ffat * (WT - FFM)) for allometric scaling. Reference adult TBW corresponds to 70 kg (Lawson 2022 Methods, Equation 2 and Table 3 footnote).",
-      source_name = "TBW"
+      source_name = "TBW",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass (Al-Sallami 2015 pediatric extension of the Janmahasatian 2005 semi-mechanistic model, derived from TBW, height, age, and sex)",
@@ -34,7 +35,8 @@ Lawson_2022_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Combined with WT to compute parameter-specific NFM. NFM reference values for a 70 kg TBW adult are 62 kg for CL (Ffat = 0.509), 59 kg for V1 and V2 (Ffat = 0.203), and 56.1 kg for Q (Ffat = 0); Ffat values are fixed a priori per McCune 2014 (Lawson 2022 Methods + Table 3).",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     PAGE = list(
       description = "Postmenstrual age",

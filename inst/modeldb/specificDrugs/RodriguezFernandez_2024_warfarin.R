@@ -79,8 +79,7 @@ RodriguezFernandez_2024_warfarin <- function() {
       description = "Count of CYP2C9*1 (wild-type) alleles per subject (0, 1, or 2)",
       units = "(count)",
       type = "continuous",
-      reference_category = "*1/*1 (CYP2C9_S1_COUNT == 2) is the reference diplotype; kel = 0.0189 1/h.",
-      notes = "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT + CYP2C9_S5_COUNT + CYP2C9_S6_COUNT + CYP2C9_S8_COUNT = 2 per subject. Reyes-Gonzalez 2020 groups *3/*5/*6/*8 together as the pooled reduced-function allele 'n', so the model derives a pooled n-count from the four columns. Cohort distribution (Rodriguez-Fernandez 2024 Table 1, n=138): *1/*1 71%, *1/*2 15%, *1/*3 5.1%, *1/*5 0.72%, *1/*8 1.44%, *2/*2 1.44%, *2/*3 4.34%, *2/*5 0.72%. Units: 0/1/2.",
+      notes = "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT + CYP2C9_S5_COUNT + CYP2C9_S6_COUNT + CYP2C9_S8_COUNT = 2 per subject. Reyes-Gonzalez 2020 groups *3/*5/*6/*8 together as the pooled reduced-function allele 'n', so the model derives a pooled n-count from the four columns. Cohort distribution (Rodriguez-Fernandez 2024 Table 1, n=138): *1/*1 71%, *1/*2 15%, *1/*3 5.1%, *1/*5 0.72%, *1/*8 1.44%, *2/*2 1.44%, *2/*3 4.34%, *2/*5 0.72%. Units: 0/1/2. Reference: *1/*1 (CYP2C9_S1_COUNT == 2) is the reference diplotype; kel = 0.0189 1/h.",
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S2_COUNT = list(
@@ -127,8 +126,7 @@ RodriguezFernandez_2024_warfarin <- function() {
       description = "Count of VKORC1 -1639G alleles per subject (0, 1, or 2). The complementary -1639A count is 2 - VKORC1_1639G_COUNT.",
       units = "(count)",
       type = "continuous",
-      reference_category = "No single reference level: IC50 is a per-allele sum (5.88 mg/L per G allele + 4.61 mg/L per A allele) and the baseline INR is a three-level categorical (G/A 1.78, G/G 1.84, A/A 2.18).",
-      notes = "Cohort distribution (Rodriguez-Fernandez 2024 Table 1, n=138): G/A 45%, G/G 41.3%, A/A 13.7%. The per-allele IC50 sum reproduces the genotype IC50 values quoted in the Results exactly: G/G 2*5.88 = 11.76, G/A 5.88+4.61 = 10.49, A/A 2*4.61 = 9.22 mg/L. The baseline INR effect is categorical rather than per-allele and is NOT monotone in the G count (G/A 1.78 < G/G 1.84 < A/A 2.18), so it cannot be collapsed to an allele-dosage term. Units: 0/1/2.",
+      notes = "Cohort distribution (Rodriguez-Fernandez 2024 Table 1, n=138): G/A 45%, G/G 41.3%, A/A 13.7%. The per-allele IC50 sum reproduces the genotype IC50 values quoted in the Results exactly: G/G 2*5.88 = 11.76, G/A 5.88+4.61 = 10.49, A/A 2*4.61 = 9.22 mg/L. The baseline INR effect is categorical rather than per-allele and is NOT monotone in the G count (G/A 1.78 < G/G 1.84 < A/A 2.18), so it cannot be collapsed to an allele-dosage term. Units: 0/1/2. Reference: No single reference level: IC50 is a per-allele sum (5.88 mg/L per G allele + 4.61 mg/L per A allele) and the baseline INR is a three-level categorical (G/A 1.78, G/G 1.84, A/A 2.18).",
       source_name = "VKORC1 haplotype"
     )
   )

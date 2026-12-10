@@ -119,14 +119,14 @@ Mulford_2026_vonoprazan_maturation <- function() {
       description = "Administered vonoprazan dose level carried on every record of the dosing interval, in mg.",
       units = "mg",
       type = "continuous",
-      reference_category = "20 mg (the dose at which relative bioavailability equals its typical value)",
       notes = paste(
         "Continuous power-model regressor on relative bioavailability,",
         "centered at 20 mg (Supporting Information Model Code line",
         "TVFREL = TVFREL * (DOSE/20)**THETA(10)). Methods 2.4.3 swept",
         "candidate pediatric doses from 1 mg to 25 mg through this term",
         "when matching pediatric to adult steady-state AUC; the source",
-        "studies span 1 mg to 120 mg (Table S1)."
+        "studies span 1 mg to 120 mg (Table S1).",
+        "Reference: 20 mg (the dose at which relative bioavailability equals its typical value)."
       ),
       source_name = "DOSE"
     )

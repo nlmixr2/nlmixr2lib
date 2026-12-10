@@ -16,24 +16,21 @@ Zhang_2024_valproic_acid <- function() {
       description = "Body weight",
       units = "kg",
       type = "continuous",
-      reference_category = "60 kg (the cohort median; Zhang 2024 Results 3.2)",
-      notes = "Power effect on both CL/F (exponent 0.787) and V/F (exponent 0.751), each normalised to the 60.0 kg cohort median. Cohort range 5.50-120.00 kg (Zhang 2024 Table 1). The V/F exponent is reported only in the Abstract equation and in Results 3.2 ('0.75 for Vd and BW'); it is absent from Table 3, which tabulates only the CL/F exponent.",
+      notes = "Power effect on both CL/F (exponent 0.787) and V/F (exponent 0.751), each normalised to the 60.0 kg cohort median. Cohort range 5.50-120.00 kg (Zhang 2024 Table 1). The V/F exponent is reported only in the Abstract equation and in Results 3.2 ('0.75 for Vd and BW'); it is absent from Table 3, which tabulates only the CL/F exponent. Reference: 60 kg (the cohort median; Zhang 2024 Results 3.2).",
       source_name = "BW"
     ),
     CREAT = list(
       description = "Serum creatinine",
       units = "umol/L",
       type = "continuous",
-      reference_category = "50.3 umol/L (the cohort median; Zhang 2024 Results 3.2)",
-      notes = "Power effect on CL/F with a NEGATIVE exponent (-0.253): valproic acid clearance falls as creatinine rises. Cohort range 13.00-447.60 umol/L, with 33.86% of patients outside the 44.0-132 umol/L normal range (Zhang 2024 Discussion). Reported in SI units (umol/L), not mg/dL.",
+      notes = "Power effect on CL/F with a NEGATIVE exponent (-0.253): valproic acid clearance falls as creatinine rises. Cohort range 13.00-447.60 umol/L, with 33.86% of patients outside the 44.0-132 umol/L normal range (Zhang 2024 Discussion). Reported in SI units (umol/L), not mg/dL. Reference: 50.3 umol/L (the cohort median; Zhang 2024 Results 3.2).",
       source_name = "Cr"
     ),
     ALB = list(
       description = "Serum albumin",
       units = "g/L",
       type = "continuous",
-      reference_category = "39 g/L (the cohort median; Zhang 2024 Results 3.2)",
-      notes = "Power effect on CL/F with a NEGATIVE exponent (-0.873): apparent clearance of TOTAL valproic acid falls as albumin rises. Valproic acid is 90-95% albumin-bound, so a lower albumin leaves a larger unbound fraction and raises total-drug apparent clearance (Zhang 2024 Discussion). Cohort range 23.5-51.80 g/L, with 21.90% below the 28-54 g/L reference range. Reported in SI units (g/L).",
+      notes = "Power effect on CL/F with a NEGATIVE exponent (-0.873): apparent clearance of TOTAL valproic acid falls as albumin rises. Valproic acid is 90-95% albumin-bound, so a lower albumin leaves a larger unbound fraction and raises total-drug apparent clearance (Zhang 2024 Discussion). Cohort range 23.5-51.80 g/L, with 21.90% below the 28-54 g/L reference range. Reported in SI units (g/L). Reference: 39 g/L (the cohort median; Zhang 2024 Results 3.2).",
       source_name = "ALB"
     ),
     SEXF = list(

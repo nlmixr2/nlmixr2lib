@@ -64,16 +64,14 @@ Yang_2026_copd_fev1_ipd <- function() {
       description = "Per-arm total daily vilanterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no vilanterol in this arm, which collapses the vilanterol Emax term to zero).",
-      notes = "Source column avdostotN for the slot whose drgNoN equals 25 (vilanterol). The reference dose against which the reported reference efficacy is quoted is 25 ug/day (control stream 'REFDVIL = 25'), i.e. vilanterol 25 ug q.d. Dose levels present in the two IPD studies are 0 and 25 ug/day. The unit must match the ED50 unit -- ED50_vilanterol = exp(0.709) = 2.03 ug/day.",
+      notes = "Source column avdostotN for the slot whose drgNoN equals 25 (vilanterol). The reference dose against which the reported reference efficacy is quoted is 25 ug/day (control stream 'REFDVIL = 25'), i.e. vilanterol 25 ug q.d. Dose levels present in the two IPD studies are 0 and 25 ug/day. The unit must match the ED50 unit -- ED50_vilanterol = exp(0.709) = 2.03 ug/day. Reference: 0 (no vilanterol in this arm, which collapses the vilanterol Emax term to zero).",
       source_name = "avdostot (drgNo = 25)"
     ),
     CONMED_FLUTICASONEFUROATE_DOSE = list(
       description = "Per-arm total daily fluticasone furoate dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no fluticasone furoate in this arm, which collapses the fluticasone furoate Emax term to zero).",
-      notes = "Source column avdostotN for the slot whose drgNoN equals 32 (fluticasone furoate). The reference dose against which the reported reference efficacy is quoted is 100 ug/day (control stream 'REFDFF = 100'), i.e. fluticasone furoate 100 ug q.d. Dose levels present in the two IPD studies are 0, 50, 100 and 200 ug/day (Kerwin 2013 gave 50/25 and 100/25 ug FF/VI; Martinez 2013 gave 100/25 and 200/25 ug FF/VI). The unit must match the ED50 unit -- ED50_fluticasone furoate = exp(2.43) = 11.4 ug/day.",
+      notes = "Source column avdostotN for the slot whose drgNoN equals 32 (fluticasone furoate). The reference dose against which the reported reference efficacy is quoted is 100 ug/day (control stream 'REFDFF = 100'), i.e. fluticasone furoate 100 ug q.d. Dose levels present in the two IPD studies are 0, 50, 100 and 200 ug/day (Kerwin 2013 gave 50/25 and 100/25 ug FF/VI; Martinez 2013 gave 100/25 and 200/25 ug FF/VI). The unit must match the ED50 unit -- ED50_fluticasone furoate = exp(2.43) = 11.4 ug/day. Reference: 0 (no fluticasone furoate in this arm, which collapses the fluticasone furoate Emax term to zero).",
       source_name = "avdostot (drgNo = 32)"
     )
   )

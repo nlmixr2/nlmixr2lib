@@ -126,24 +126,21 @@ NA_NA_lidocaine <- function() {
       description = "Total serum bilirubin concentration. Used as binary `BIL_HIGH = as.integer(TBILI > 0.53)` per the source `.ctl` `IF(BIL.GT.0.53)P2=0` line; adds an additive linear modifier (THETA(6) = -0.529) to the typical-value GX elimination rate constant kel_gx in the elevated-bilirubin cohort.",
       units = "mg/dL",
       type = "continuous",
-      reference_category = "TBILI <= 0.53 (additive modifier off; the high-bilirubin effect is +0 to kel_gx).",
-      notes = "Source column name `BIL`; canonical name `TBILI` (the `inst/references/covariate-columns.md` `TBILI` entry registers `BIL` as an alias). Rename `BIL -> TBILI` before passing the dataset to `rxSolve`. Threshold 0.53 mg/dL is well within the clinical normal range (<=1.2 mg/dL) so the binarisation reflects a paper-specific cohort split, not a clinical hepatic-impairment cutoff.",
+      notes = "Source column name `BIL`; canonical name `TBILI` (the `inst/references/covariate-columns.md` `TBILI` entry registers `BIL` as an alias). Rename `BIL -> TBILI` before passing the dataset to `rxSolve`. Threshold 0.53 mg/dL is well within the clinical normal range (<=1.2 mg/dL) so the binarisation reflects a paper-specific cohort split, not a clinical hepatic-impairment cutoff. Reference: TBILI <= 0.53 (additive modifier off; the high-bilirubin effect is +0 to kel_gx).",
       source_name = "BIL"
     ),
     LDH = list(
       description = "Serum lactate dehydrogenase activity. Used as binary `LDH_HIGH = as.integer(LDH > 195)` per the source `.ctl` `IF(LDH.GT.195)P3=0` line; switches typical-value baseline of the 2,6-xylidide elimination rate constant kel_xyl between a low-LDH (THETA(11) = 0.667) and a high-LDH (THETA(12) = 0.410) regimen.",
       units = "U/L",
       type = "continuous",
-      reference_category = "LDH <= 195 (baseline rate constant THETA(11) = 0.667).",
-      notes = "Threshold 195 U/L sits at the upper end of the clinical reference range (140-280 U/L). Binarisation rather than continuous power form, matching the source `.ctl` exactly.",
+      notes = "Threshold 195 U/L sits at the upper end of the clinical reference range (140-280 U/L). Binarisation rather than continuous power form, matching the source `.ctl` exactly. Reference: LDH <= 195 (baseline rate constant THETA(11) = 0.667).",
       source_name = "LDH"
     ),
     CRCL = list(
       description = "Creatinine-based renal function. Used as binary `CRCL_LOW = as.integer(CRCL <= 52.7)` per the source `.ctl` `IF(CRCL.LE.52.7)P4=0` line; adds an additive linear modifier (THETA(7) = -0.319) to the typical-value GX rate constant k_gx_elim in the renal-impaired cohort.",
       units = "mL/min",
       type = "continuous",
-      reference_category = "CRCL > 52.7 (additive modifier off).",
-      notes = "The source `.ctl` does not specify whether CRCL is BSA-normalised or how it was estimated (Cockcroft-Gault vs MDRD vs measured). Documented as `mL/min` (raw clinical units) here; downstream re-users should consult the linked publication if a unit-normalisation question arises. Units: BSA-normalisation method not stated in the bundle.",
+      notes = "The source `.ctl` does not specify whether CRCL is BSA-normalised or how it was estimated (Cockcroft-Gault vs MDRD vs measured). Documented as `mL/min` (raw clinical units) here; downstream re-users should consult the linked publication if a unit-normalisation question arises. Units: BSA-normalisation method not stated in the bundle. Reference: CRCL > 52.7 (additive modifier off).",
       source_name = "CRCL"
     ),
     S1A2 = list(
@@ -158,16 +155,14 @@ NA_NA_lidocaine <- function() {
       description = "Body mass index. Used as binary `BMI_HIGH = as.integer(BMI > 27.93)` per the source `.ctl` `IF(BMI.GT.27.93)P7=0` line; adds an additive linear modifier (THETA(9) = +0.939) to the typical-value GX rate constant k_gx_elim in the high-BMI cohort.",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "BMI <= 27.93 (additive modifier off).",
-      notes = "Threshold 27.93 kg/m^2 sits between WHO overweight (>=25) and obesity (>=30) cutoffs; the value most likely reflects the source-cohort median rather than a clinical-guideline threshold. Binarisation rather than continuous power form, matching the source `.ctl` exactly.",
+      notes = "Threshold 27.93 kg/m^2 sits between WHO overweight (>=25) and obesity (>=30) cutoffs; the value most likely reflects the source-cohort median rather than a clinical-guideline threshold. Binarisation rather than continuous power form, matching the source `.ctl` exactly. Reference: BMI <= 27.93 (additive modifier off).",
       source_name = "BMI"
     ),
     ALT = list(
       description = "Serum alanine aminotransferase activity. Used as binary `SGPT_HIGH = as.integer(ALT > 11)` per the source `.ctl` `IF(SGPT.GT.11)P6=0` line; adds an additive linear modifier (THETA(10) = -0.492) to the typical-value GX rate constant kel_gx AND a separate modifier (THETA(13) = +0.229) to the typical-value 2,6-xylidide rate constant kel_xyl, in the elevated-ALT cohort.",
       units = "U/L",
       type = "continuous",
-      reference_category = "ALT <= 11 (additive modifiers off).",
-      notes = "Source column name `SGPT` (legacy serum glutamic-pyruvic transaminase label); canonical name `ALT` (the `inst/references/covariate-columns.md` `ALT` entry registers `SGPT` as an alias paralleling `SGOT` -> `AST`). Rename `SGPT -> ALT` before passing the dataset to `rxSolve`. Threshold 11 U/L is below the lower end of the clinical reference range (~7-56 U/L for adults), so the binarisation almost certainly reflects a paper-specific cohort split rather than a clinical hepatic-impairment cutoff; this could not be confirmed against the linked publication, which was not available when this model was built.",
+      notes = "Source column name `SGPT` (legacy serum glutamic-pyruvic transaminase label); canonical name `ALT` (the `inst/references/covariate-columns.md` `ALT` entry registers `SGPT` as an alias paralleling `SGOT` -> `AST`). Rename `SGPT -> ALT` before passing the dataset to `rxSolve`. Threshold 11 U/L is below the lower end of the clinical reference range (~7-56 U/L for adults), so the binarisation almost certainly reflects a paper-specific cohort split rather than a clinical hepatic-impairment cutoff; this could not be confirmed against the linked publication, which was not available when this model was built. Reference: ALT <= 11 (additive modifiers off).",
       source_name = "SGPT"
     )
   )

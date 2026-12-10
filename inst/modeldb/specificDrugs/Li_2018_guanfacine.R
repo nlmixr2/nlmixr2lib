@@ -158,7 +158,6 @@ Li_2018_guanfacine <- function() {
       description = "Daily dose of coadministered efavirenz (mg)",
       units = "mg",
       type = "continuous",
-      reference_category = "0 = no efavirenz coadministered",
       notes = paste(
         "Li 2018 simulated two efavirenz dose levels, 400 mg and 600 mg",
         "once daily (Section 2.5, Table 3), and reports a materially",
@@ -169,7 +168,8 @@ Li_2018_guanfacine <- function() {
         "coefficient and any lower nonzero value selects the 400 mg",
         "coefficient. Do not interpolate. The 600 mg model is the one",
         "published by Ke et al.; the 400 mg model was built from it by",
-        "adjusting efavirenz oral clearance to 17.7 L/h."
+        "adjusting efavirenz oral clearance to 17.7 L/h.",
+        "Reference: 0 = no efavirenz coadministered."
       ),
       source_name = "efavirenz dose"
     )

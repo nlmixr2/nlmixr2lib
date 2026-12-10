@@ -76,7 +76,6 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
       description = "Total cardiac output Qb + Qt feeding the inherited Mann 2022 shock-state Q_Scale feedback that concentrates fentanyl in the central / biophase compartment as overdose-driven hyperperfusion raises cardiac output above baseline.",
       units = "L/min",
       type = "continuous",
-      reference_category = "4.87 (baseline, gives Q_Scale ~ 1, no amplification)",
       notes = paste(
         "Inherited verbatim from Mann_2022_fentanyl_iv. Standalone PK use",
         "leaves Q_TOTAL_LPM at the baseline 4.87 L/min so Q_Scale ~ 1 and",
@@ -84,7 +83,8 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
         "pediatric physiology layer, pass that model's Q_total so the FDA",
         "shock-state feedback engages during overdose hyperperfusion.",
         "Source: FDA delaymymod.c Q_0 = 4.87/60 L/s baseline and the",
-        "Q_Scale sigmoid (lines 353-368)."
+        "Q_Scale sigmoid (lines 353-368).",
+        "Reference: 4.87 (baseline, gives Q_Scale ~ 1, no amplification)."
       ),
       source_name = "(none; inherited from Mann 2022 PK layer)"
     )

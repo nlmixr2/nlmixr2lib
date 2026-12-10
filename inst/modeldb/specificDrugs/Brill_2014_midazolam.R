@@ -58,7 +58,6 @@ Brill_2014_midazolam <- function() {
       description = "Body mass index at baseline",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "BMI <= 40 (non-morbidly-obese reference cohort).",
       notes = paste(
         "Used as a binary stratifier `OBES = as.integer(BMI > 40)` per Brill",
         "2014 Methods 2.1 (morbid obesity inclusion threshold) and the .docx",
@@ -71,7 +70,8 @@ Brill_2014_midazolam <- function() {
         "The lidocaine NA_NA_lidocaine.R model (DDMODEL00000281) sets the",
         "registered-precedent for using BMI with a binary threshold inside",
         "model() rather than registering a separate canonical obesity-status",
-        "column."
+        "column.",
+        "Reference: BMI <= 40 (non-morbidly-obese reference cohort)."
       ),
       source_name = "BMI"
     )

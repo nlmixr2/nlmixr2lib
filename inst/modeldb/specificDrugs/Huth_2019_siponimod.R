@@ -87,10 +87,6 @@ Huth_2019_siponimod <- function() {
       description = "CYP2C9*1 (wild-type) allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = paste(
-        "CYP2C9*1/*1 (CYP2C9_S1_COUNT == 2) is the reference diplotype;",
-        "relative CYP2C9 activity 1 and total CL 3.12 L/h."
-      ),
       notes = paste(
         "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2 per",
         "subject. Huth 2019 simulates the six clinically relevant CYP2C9",
@@ -100,7 +96,8 @@ Huth_2019_siponimod <- function() {
         "paper reports no CYP2C9 alleles beyond *1, *2 and *3, so the",
         "*5 / *6 / *8 count columns registered for the warfarin models",
         "are not carried here.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: CYP2C9*1/*1 (CYP2C9_S1_COUNT == 2) is the reference diplotype; relative CYP2C9 activity 1 and total CL 3.12 L/h."
       ),
       source_name = "CYP2C9 genotype"
     ),
@@ -108,12 +105,12 @@ Huth_2019_siponimod <- function() {
       description = "CYP2C9*2 (rs1799853) reduced-function allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *2 allele); the *1/*1 diplotype is the model reference.",
       notes = paste(
         "Huth 2019 Introduction: subjects with the *1/*2 genotype behave",
         "as extensive metabolizers and *2/*2 as intermediate",
         "metabolizers. Enters only through the diplotype indicators.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: 0 (no *2 allele); the *1/*1 diplotype is the model reference."
       ),
       source_name = "CYP2C9 genotype"
     ),
@@ -121,7 +118,6 @@ Huth_2019_siponimod <- function() {
       description = "CYP2C9*3 (rs1057910) reduced-function allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *3 allele); the *1/*1 diplotype is the model reference.",
       notes = paste(
         "Huth 2019 Introduction: *1/*3 behaves as an intermediate",
         "metabolizer and *2/*3 and *3/*3 as poor metabolizers. The",
@@ -129,7 +125,8 @@ Huth_2019_siponimod <- function() {
         "clearance arm, which is why CYP3A4 becomes the dominant",
         "elimination route in that subpopulation and why siponimod is",
         "contraindicated there.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: 0 (no *3 allele); the *1/*1 diplotype is the model reference."
       ),
       source_name = "CYP2C9 genotype"
     ),

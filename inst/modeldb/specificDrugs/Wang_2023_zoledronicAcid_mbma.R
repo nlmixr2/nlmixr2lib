@@ -75,7 +75,6 @@ Wang_2023_zoledronicAcid_mbma <- function() {
       ),
       units = "g/cm^2",
       type = "continuous",
-      reference_category = "n/a -- per-arm anchor; no covariate coefficient is estimated on it",
       notes = paste(
         "Wang 2023 Table 1 reports the per-study baseline vertebral BMD for each",
         "of the 10 included trials: 1.03, 1.03, 0.81, 0.79, 0.64, 0.93, 0.75,",
@@ -86,7 +85,8 @@ Wang_2023_zoledronicAcid_mbma <- function() {
         "BMD_BL for percent-change-from-baseline output -- BMD_LS(t) / BMD_BL",
         "does not depend on BMD_BL -- so the choice of baseline affects only the",
         "absolute g/cm^2 scale, which is why the paper's own figures are all",
-        "plotted as percent change from baseline."
+        "plotted as percent change from baseline.",
+        "Reference: n/a -- per-arm anchor; no covariate coefficient is estimated on it."
       ),
       source_name = "Baseline of vertebral BMD (Wang 2023 Table 1); BASE (Wang 2023 Equations 3 and 4)"
     )

@@ -18,16 +18,14 @@ Phee_2019_colistin_fusidicAcid <- function() {
       description = "Static (time-invariant) colistin concentration in the time-kill tube. Drives the sigmoidal Emax kill by colistin and its contribution to the time-dependent loss of effect; any colistin above zero also switches on the colistin-on-fusidic-acid Emax interaction.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.25-8192 mg/L (Methods, Time-kill assays)",
-      notes = "Colistin sulphate (Alfa Aesar). Held constant over the 24-h experiment: colistin degradation in broth (0.0175 1/h) did not improve the description of the CFU data and was not included in the final model (Results, Drug degradation experiments). Concentrations are in mg/L; Table 2 prints the EC50 units as ng/mL, which the vignette shows is inconsistent with the rest of the model.",
+      notes = "Colistin sulphate (Alfa Aesar). Held constant over the 24-h experiment: colistin degradation in broth (0.0175 1/h) did not improve the description of the CFU data and was not included in the final model (Results, Drug degradation experiments). Concentrations are in mg/L; Table 2 prints the EC50 units as ng/mL, which the vignette shows is inconsistent with the rest of the model. Reference: n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.25-8192 mg/L (Methods, Time-kill assays).",
       source_name = "colistin concentration"
     ),
     CONC_FUSIDIC_MGL = list(
       description = "Static (time-invariant) fusidic acid concentration in the time-kill tube. Drives the sigmoidal Emax kill by fusidic acid and its contribution to the time-dependent loss of effect; any fusidic acid above zero also switches on the fusidic-acid-on-colistin EC50 interaction.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 1-8192 mg/L (Methods, Time-kill assays)",
-      notes = "Fusidic acid (Sigma-Aldrich). Constant in broth over 24 h by LC-MS/MS (Results, Drug degradation experiments).",
+      notes = "Fusidic acid (Sigma-Aldrich). Constant in broth over 24 h by LC-MS/MS (Results, Drug degradation experiments). Reference: n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 1-8192 mg/L (Methods, Time-kill assays).",
       source_name = "fusidic acid concentration"
     ),
     STRAIN_AB205 = list(
@@ -50,8 +48,7 @@ Phee_2019_colistin_fusidicAcid <- function() {
       description = "Observed starting inoculum of the time-kill experiment, used as the initial condition of the bacterial count.",
       units = "log10 CFU/mL",
       type = "continuous",
-      reference_category = "n/a -- standard inoculum about 6 log10 CFU/mL; high-inoculum experiments with AB14 used 7-8 log10 CFU/mL (Methods, Time-kill assays)",
-      notes = "Table 2 carries no inoculum parameter: the model starts each experiment from its observed baseline (Methods, Eq. 1 and the sentence that follows it). Eight high-inoculum experiments showed no inoculum effect on model fit (Results; Figures S5-S8).",
+      notes = "Table 2 carries no inoculum parameter: the model starts each experiment from its observed baseline (Methods, Eq. 1 and the sentence that follows it). Eight high-inoculum experiments showed no inoculum effect on model fit (Results; Figures S5-S8). Reference: n/a -- standard inoculum about 6 log10 CFU/mL; high-inoculum experiments with AB14 used 7-8 log10 CFU/mL (Methods, Time-kill assays).",
       source_name = "baseline cfu"
     )
   )

@@ -63,7 +63,6 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
       units = "ng/mL",
       type = "continuous",
       source_name = "Cp(t)",
-      reference_category = NA_character_,
       notes = paste(
         "Time-varying. Converted inside the model to umol/L with the Table 1",
         "molecular weight (338.414 g/mol) because IC50 is reported in uM. The",
@@ -72,7 +71,8 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
         "3), Tmax 0.26 h and terminal half-life 2.98 h (Discussion). Because the Hill",
         "coefficient is 0.5, the kill rate is sensitive to the low-concentration tail",
         "of each dosing interval, so the trajectory should be supplied on a fine",
-        "time grid and with linear covariate interpolation."
+        "time grid and with linear covariate interpolation.",
+        "Reference: NA."
       )
     )
   )

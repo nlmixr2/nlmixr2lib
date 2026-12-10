@@ -76,7 +76,6 @@ Gidal_2018_eslicarbazepine_dizziness <- function() {
       ),
       units = "mg/day",
       type = "continuous",
-      reference_category = "0 mg/day (placebo)",
       notes = paste(
         "Carried as a dose level rather than as two separate indicator",
         "columns; model() derives the paper's two indicator variables as",
@@ -87,7 +86,8 @@ Gidal_2018_eslicarbazepine_dizziness <- function() {
         "2-week titration period. Gidal 2018 identifies it as the single",
         "strongest predictor of each of the three analysed TEAEs, and the",
         "practical conclusion of the paper (Table 1) is that starting at",
-        "400 mg rather than 800 mg gives a better risk-benefit profile."
+        "400 mg rather than 800 mg gives a better risk-benefit profile.",
+        "Reference: 0 mg/day (placebo)."
       ),
       source_name = "400 mg_i and 800 mg_i (Eq. E-3)"
     ),

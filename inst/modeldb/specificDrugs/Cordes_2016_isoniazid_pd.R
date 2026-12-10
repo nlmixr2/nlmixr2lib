@@ -82,12 +82,12 @@ Cordes_2016_isoniazid_pd <- function() {
       units = "umol/L",
       type = "continuous",
       source_name = "C",
-      reference_category = NA_character_,
       notes = paste0(
         "Time-varying. Cordes 2016 equation 2 divides C by the MIC before it enters the sigmoid, ",
         "so CEFFECT must be a molar concentration on the same scale as the mic parameter ",
         "(umol/L). To convert from mass units, INH molecular weight is 137.14 g/mol (Table 1), ",
-        "so 1 mg/L = 7.292 umol/L."
+        "so 1 mg/L = 7.292 umol/L.",
+        " Reference: NA."
       )
     )
   )

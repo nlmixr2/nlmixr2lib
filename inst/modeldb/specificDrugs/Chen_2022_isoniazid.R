@@ -27,7 +27,6 @@ Chen_2022_isoniazid <- function() {
       description = "Number of NAT2 *5 alleles (341T>C, rs1801280 variant C allele): 0, 1 or 2.",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *5 allele)",
       notes = paste(
         "Chen 2022 Methods 'Covariates' method 3 scores each of the *5, *6",
         "and *7 alleles as 0 (w/w), 1 (m/w) or 2 (m/m); Table 3 row 'M341'.",
@@ -36,7 +35,8 @@ Chen_2022_isoniazid <- function() {
         "The paper writes the SNP as 'C341 -> T'; the NAT2*5 defining change",
         "is 341T>C (variant C). Enters as exp(-0.77 * count) on CL/F and",
         "exp(-0.72 * count) on FM.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: 0 (no *5 allele)."
       ),
       source_name = "M341"
     ),
@@ -44,11 +44,11 @@ Chen_2022_isoniazid <- function() {
       description = "Number of NAT2 *6 alleles (590G>A, rs1799930 variant A allele): 0, 1 or 2.",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *6 allele)",
       notes = paste(
         "Chen 2022 Methods 'Covariates' method 3; Table 3 row 'M590'.",
         "Enters as exp(-0.60 * count) on CL/F and exp(-0.45 * count) on FM.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: 0 (no *6 allele)."
       ),
       source_name = "M590"
     ),
@@ -56,13 +56,13 @@ Chen_2022_isoniazid <- function() {
       description = "Number of NAT2 *7 alleles (857G>A, rs1799931 variant A allele): 0, 1 or 2.",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *7 allele)",
       notes = paste(
         "Chen 2022 Methods 'Covariates' method 3; Table 3 row 'M870' and",
         "the Table 3 footnote 'M803' are both misprints of the 857 position",
         "that defines NAT2*7 (Methods 'Genotyping': 'G857 -> A').",
         "Enters as exp(-0.29 * count) on CL/F and exp(-0.14 * count) on FM.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: 0 (no *7 allele)."
       ),
       source_name = "M870"
     )

@@ -82,7 +82,6 @@ Calderin_2025_isoniazid <- function() {
       units = "kg",
       type = "continuous",
       source_name = "FFM",
-      reference_value = 45,
       notes = paste(
         "Cohort median FFM 45 kg (range 30-59), Table 1. The S10 control",
         "stream carries two allometric references: ALLMCL_FFM = (FFM/45)^0.75",

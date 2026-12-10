@@ -118,7 +118,8 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
         "microsomal-protein-per-gram-liver (MPPGL) function; simulated cohort",
         "18-60 y (Virtual population). Enters the model as AGE."
       ),
-      source_name = "XAge"
+      source_name = "XAge",
+      no_reference = "Physiological input to the model's organ-volume, blood-flow and body-composition equations; it has no reference value."
     )
   )
 
