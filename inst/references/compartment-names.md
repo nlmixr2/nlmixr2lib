@@ -8744,6 +8744,27 @@ Sibling-drug suffixes for the Hill-McManus 2017 dual-urate-lowering-therapy PKPD
 
 ---
 
+## Corticosteroid sibling-drug suffixes
+
+Sibling-drug suffixes for models that fit dexamethasone and betamethasone jointly, with system parameters shared between the two epimers, so neither drug can claim the bare canonical names. Full INN names (lowercase), following the `dapagliflozin` / `empagliflozin` / `canagliflozin` precedent. A standalone model of either drug keeps the bare names.
+
+### dexamethasone (**canonical dexamethasone sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Dexamethasone drug-name suffix covering its compartments (`depot_oral_dexamethasone`, `depot_im_dexamethasone`, `central_dexamethasone`, `peripheral1_dexamethasone`, `peripheral2_dexamethasone`, plus paper-specific maternal-fetal states), its parameters (`lcl_dexamethasone`, `lcl_placenta_dexamethasone`, `lka_oral_dexamethasone`, `lka_im_dexamethasone`, `lfdepot_oral_dexamethasone`), its outputs (`Cc_dexamethasone`, `Cfetal_dexamethasone`) and their residual SDs (`expSd_dexamethasone`, `expSd_Cfetal_dexamethasone`).
+- **Source aliases:**
+  - `DEX`, `DEX-P` -- Krzyzanski 2023 subscripts (`CL^m_DEX`, `C^m_pDEX`) and regimen labels.
+- **Example models:** `Krzyzanski_2023_corticosteroids_mpbpk.R` (founding example; hybrid maternal-placental-fetal mPBPK model fitted jointly to dexamethasone and betamethasone literature data).
+
+### betamethasone (**canonical betamethasone sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Betamethasone drug-name suffix, the sibling of `dexamethasone`, covering its compartments (`depot_im_betamethasone`, `central_betamethasone`, `peripheral1_betamethasone`, `peripheral2_betamethasone`, plus the paper-specific acetate depot and maternal-fetal states), its parameters (`lcl_betamethasone`, `lcl_placenta_betamethasone`, `lka_im_betamethasone`, `lka_im_acetate_betamethasone`, `lfdepot_im_acetate_betamethasone`), its outputs (`Cc_betamethasone`, `Cfetal_betamethasone`) and their residual SDs.
+- **Source aliases:**
+  - `BET`, `BET-P`, `BET-PA` -- Krzyzanski 2023 subscripts and regimen labels (BET-PA is the 1:1 phosphate/acetate IM product).
+- **Example models:** `Krzyzanski_2023_corticosteroids_mpbpk.R` (founding example).
+- **Notes:** The acetate ester released slowly from the IM injection site is modelled as a separate depot (`depot_im_acetate_betamethasone`) of the same analyte rather than as a metabolite, so it takes no suffix of its own.
+
+---
+
 ## Neuromuscular-blocking-agent / reversal-agent sibling-drug suffixes
 
 Sibling-drug suffix for the Kleijn 2011 sugammadex-mediated reversal of rocuronium-induced neuromuscular blockade PK-PD model, where sugammadex (the reversal agent, mentioned first in the paper title) is the unsuffixed parent and rocuronium (the substrate aminosteroid NMBA) carries the `roc` suffix throughout. The model also uses the existing `complex` registered suffix for the sugammadex-rocuronium inclusion complex compartments (with PK set equal to free sugammadex), so all three species coexist as separate compartment chains.

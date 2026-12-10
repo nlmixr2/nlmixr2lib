@@ -1,0 +1,480 @@
+---
+title: "Dexamethasone and betamethasone in pregnancy, maternal-fetal mPBPK (Krzyzanski 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexamethasone and betamethasone in pregnancy, maternal-fetal mPBPK (Krzyzanski 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Krzyzanski_2023_corticosteroids_mpbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Krzyzanski_2023_corticosteroids_mpbpk"))$description`
+* Article: <https://doi.org/10.1002/psp4.12899> (open access; Appendix S1 holds
+  Tables S1-S2 and Figures S1-S6)
+
+The hybrid minimal physiologically based PK (mPBPK) model links a two-tissue
+maternal mPBPK model (maternal blood, a well-perfused Tissue 1 and a remainder
+Tissue 2, sharing one tissue-to-plasma partition coefficient) to a one-tissue
+fetal mPBPK model (fetal blood and the fetus) through a placenta compartment
+(Figure 1, Eqs. 1-7). Drug leaves the mother by elimination from maternal blood
+(`CL^m`), the fetus by elimination from fetal blood (`CL^f = CL^m / 33.8`), and
+the placenta by an efflux clearance back to maternal blood (`CL^p`, interpreted
+as P-glycoprotein efflux plus net permeability). Inputs are an IV bolus into
+maternal blood, first-order oral (DEX) and IM absorption, and, for the 1:1
+betamethasone phosphate/acetate product (BET-PA), a second, slow acetate depot
+(Eqs. 8-12). Dexamethasone (DEX) and betamethasone (BET) were fitted
+simultaneously, sharing the partition coefficient and the Tissue 1 fractions of
+blood flow and volume; the physiology is fixed at 39 weeks of gestation.
+
+Doses are entered in mg of the labelled product (DEX-P, BET-P or BET-PA), as in
+the paper. A BET-PA dose is split equally between `depot_im_betamethasone` and
+`depot_im_acetate_betamethasone`.
+
+# Population
+
+The model is a meta-analysis of literature data (Table S1): 13 published studies
+of parturient women receiving antenatal dexamethasone phosphate (IV, IM or oral,
+5-8 mg) or betamethasone phosphate (IV or IM 8 mg) or phosphate/acetate (IM
+11.4-12.5 mg, two doses 12 or 24 h apart). The data were 71 maternal and 14
+fetal DEX concentrations and 333 maternal and 232 fetal BET concentrations;
+fetal values are single umbilical-vein samples at birth. With no individual
+information the data were analysed by the naive pooled approach, so the model
+carries no between-subject variability. The physiological parameters are those
+of a typical woman at 39 weeks of gestation (body weight 76.27 kg; Table S2).
+
+The same information is available programmatically via
+`readModelDb("Krzyzanski_2023_corticosteroids_mpbpk")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Maternal blood, Tissue 1, Tissue 2 (`central`, `peripheral1`, `peripheral2`) | ODEs | Eqs. 1-3 |
+| Placenta, fetal blood, fetus | ODEs | Eqs. 4-6 |
+| Oral, IM and BET acetate IM depots; `f()` | ODEs | Eqs. 8-11 |
+| `vtissue = BW / rho - VB - Vf - Vp - Va` | 65.65 L | Eq. 13; Table S2 (65.66) |
+| `vp`, `vp2` (Tissue 1 and 2 volumes) | 15.36, 50.29 L | Eq. 14; Table S2 |
+| `vfetus_tissue = Vf - VBf * Vf / (Vf + Vp)` | 2.96 L | Eq. 15; Table S2 |
+| `lqco` | log(397.9 L/h) | Table S2 |
+| `lqco_fetal` | log(82.62 L/h) | Table S2 |
+| `lq_placenta` | log(39.0 L/h) | Table S2 |
+| `lq_umbilical` | log(26.58 L/h) | Table S2 |
+| `lvblood` | log(5.738 L) | Table S2 |
+| `lvblood_fetal` | log(0.471 L) | Table S2 |
+| `lvfetus` | log(3.356 L) | Table S2 |
+| `lvplacenta` | log(0.640 L) | Table S2 |
+| `lvamniotic` | log(0.886 L) | Table S2 |
+| `bw_maternal` | 76.27 kg | Table S2 |
+| `rho_tissue` | 1 kg/L | Table S2; Eq. 13 |
+| `rb`, `rb_fetal` | 1, 1 | Table S2; Methods |
+| `clrat_fetal` | 33.8 | Table S2 footnote; Methods |
+| `lkp` (fetal `K^f_p = K^m_p`) | log(2.37) | Table 1; Table S2 |
+| `frac_qco_tissue1` | 0.953 | Table 1 |
+| `frac_vt_tissue1` | 0.234 | Table 1 |
+| `lfdepot_im` | log(1), fixed | Table 1 |
+| `lcl_dexamethasone` | log(26.7 L/h) | Table 1 |
+| `lcl_placenta_dexamethasone` | log(36.1 L/h) | Table 1 |
+| `lka_oral_dexamethasone` | log(0.446 1/h) | Table 1 |
+| `lfdepot_oral_dexamethasone` | log(1), fixed | Table 1 |
+| `lka_im_dexamethasone` | log(0.893 1/h) | Table 1 |
+| `lcl_betamethasone` | log(8.93 L/h) | Table 1 |
+| `lcl_placenta_betamethasone` | log(42.0 L/h) | Table 1 |
+| `lka_im_betamethasone` | log(0.335 1/h) | Table 1 |
+| `lka_im_acetate_betamethasone` | log(0.00534 1/h) | Table 1 |
+| `lfdepot_im_acetate_betamethasone` | log(0.575) | Table 1 |
+| `expSd_dexamethasone` | sqrt(0.185) | Table 1 (variance on the log scale) |
+| `expSd_Cfetal_dexamethasone` | sqrt(0.157) | Table 1 |
+| `expSd_betamethasone` | sqrt(0.510) | Table 1 |
+| `expSd_Cfetal_betamethasone` | sqrt(0.691) | Table 1 |
+
+# Simulation set-up
+
+The model has no between-subject variability, so every regimen is a single
+typical-value solve. The model has four observation endpoints; observation
+records are placed on the maternal blood state of the drug and carry
+`dvid = 1`, which returns all four concentration columns.
+
+```{r helpers}
+mod <- readModelDb("Krzyzanski_2023_corticosteroids_mpbpk")
+
+# doses: data frame with time, amt, cmt; drug: "dexamethasone" or
+# "betamethasone"; returns the typical maternal and fetal plasma profiles.
+simulate_regimen <- function(doses, drug, times) {
+  dose_rows <- doses |>
+    mutate(id = 1L, evid = 1L, dvid = NA_integer_)
+  obs_rows <- data.frame(
+    id = 1L, time = times, amt = 0, evid = 0L,
+    cmt = paste0("central_", drug), dvid = 1L
+  )
+  ev <- bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid))
+  sim <- rxode2::rxSolve(mod, ev, useLinCmt = FALSE, returnType = "data.frame")
+  data.frame(
+    time = sim$time,
+    maternal = sim[[paste0("Cc_", drug)]],
+    fetal = sim[[paste0("Cfetal_", drug)]]
+  )
+}
+
+im_doses <- function(drug, mg, n, tau, acetate = FALSE) {
+  t <- seq(0, by = tau, length.out = n)
+  if (acetate) {
+    bind_rows(
+      data.frame(time = t, amt = mg / 2, cmt = paste0("depot_im_", drug)),
+      data.frame(time = t, amt = mg / 2, cmt = "depot_im_acetate_betamethasone")
+    )
+  } else {
+    data.frame(time = t, amt = mg, cmt = paste0("depot_im_", drug))
+  }
+}
+```
+
+# Replicate Table 2 and Figure 5: WHO antenatal regimens
+
+Table 2 lists the simulated maternal and fetal peak, the trough before the last
+dose and the AUC from 0 to 72 h for the four WHO-recommended regimens of
+Figure 5.
+
+```{r who-sim}
+grid <- seq(0, 72, by = 0.05)
+regimens <- list(
+  "DEX-P i.m. 6 mg 4 x 12 h" = list(drug = "dexamethasone", doses = im_doses("dexamethasone", 6, 4, 12), last = 36),
+  "BET-P i.m. 12 mg 2 x 24 h" = list(drug = "betamethasone", doses = im_doses("betamethasone", 12, 2, 24), last = 24),
+  "BET-PA i.m. 12 mg 2 x 24 h" = list(drug = "betamethasone", doses = im_doses("betamethasone", 12, 2, 24, acetate = TRUE), last = 24),
+  "BET-P i.m. 2 mg 4 x 12 h" = list(drug = "betamethasone", doses = im_doses("betamethasone", 2, 4, 12), last = 36)
+)
+who <- bind_rows(lapply(names(regimens), function(nm) {
+  r <- regimens[[nm]]
+  simulate_regimen(r$doses, r$drug, grid) |>
+    mutate(regimen = nm, last_dose = r$last)
+}), .id = "id") |>
+  mutate(id = as.integer(id), regimen = factor(regimen, levels = names(regimens)))
+who_long <- who |>
+  pivot_longer(c(maternal, fetal), names_to = "matrix", values_to = "Cc")
+```
+
+```{r fig5, fig.height = 6}
+# The 5th-95th percentile band is the log-normal residual error around the
+# prediction (Methods, Simulations), using the Table 1 variances.
+sd_tab <- c(
+  dexamethasone.maternal = sqrt(0.185), dexamethasone.fetal = sqrt(0.157),
+  betamethasone.maternal = sqrt(0.510), betamethasone.fetal = sqrt(0.691)
+)
+who_band <- who_long |>
+  mutate(
+    drug = ifelse(grepl("^DEX", regimen), "dexamethasone", "betamethasone"),
+    sd = sd_tab[paste(drug, matrix, sep = ".")],
+    lo = Cc * exp(qnorm(0.05) * sd),
+    hi = Cc * exp(qnorm(0.95) * sd),
+    matrix = factor(matrix, levels = c("maternal", "fetal"))
+  )
+ggplot(who_band, aes(time, Cc)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line() +
+  facet_grid(matrix ~ regimen, scales = "free_y") +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL)") +
+  theme_bw() +
+  theme(strip.text.x = element_text(size = 7))
+```
+
+Replicates Figure 5 of Krzyzanski 2023: typical maternal (top) and fetal
+(bottom) plasma concentrations with the 5th-95th percentile band of the
+residual error.
+
+## PKNCA
+
+Peak and AUC0-72 are computed with PKNCA, one analysis per matrix. The trough
+before the last dose is read from the profile at the last dose time (pre-dose
+row; the IM absorption has not started).
+
+```{r pknca}
+who_doses <- bind_rows(lapply(seq_along(regimens), function(i) {
+  regimens[[i]]$doses |>
+    mutate(id = i, regimen = factor(names(regimens)[i], levels = names(regimens)))
+})) |>
+  group_by(id, regimen, time) |>
+  summarise(amt = sum(amt), .groups = "drop")
+intervals <- data.frame(start = 0, end = 72, cmax = TRUE, auclast = TRUE)
+
+nca_matrix <- function(m) {
+  conc <- who_long |> filter(matrix == m, !is.na(Cc))
+  o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id)
+  o_dose <- PKNCA::PKNCAdose(who_doses, amt ~ time | regimen + id)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+  as.data.frame(res) |>
+    select(regimen, PPTESTCD, PPORRES) |>
+    mutate(matrix = m)
+}
+troughs <- who_long |>
+  filter(time == last_dose) |>
+  group_by(regimen, matrix) |>
+  slice(1) |>
+  ungroup() |>
+  transmute(regimen, matrix, PPTESTCD = "ctrough", PPORRES = Cc)
+sim_nca <- bind_rows(nca_matrix("maternal"), nca_matrix("fetal"), troughs) |>
+  mutate(regimen = as.character(regimen))
+
+published <- tibble::tribble(
+  ~regimen,                     ~matrix,    ~cmax, ~ctrough, ~auclast,
+  "DEX-P i.m. 6 mg 4 x 12 h",   "maternal",  50.8,      5.2,      879,
+  "BET-P i.m. 12 mg 2 x 24 h",  "maternal",  92.0,     17.6,     2390,
+  "BET-PA i.m. 12 mg 2 x 24 h", "maternal",  48.0,     10.1,     1368,
+  "BET-P i.m. 2 mg 4 x 12 h",   "maternal",  21.5,     10.0,      796,
+  "DEX-P i.m. 6 mg 4 x 12 h",   "fetal",     14.2,      1.6,      266,
+  "BET-P i.m. 12 mg 2 x 24 h",  "fetal",     25.3,      5.0,      676,
+  "BET-PA i.m. 12 mg 2 x 24 h", "fetal",     13.2,      2.9,      378,
+  "BET-P i.m. 2 mg 4 x 12 h",   "fetal",      5.9,      2.8,      221
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = published,
+  by = c("regimen", "matrix"),
+  units = c(cmax = "ng/mL", ctrough = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 5
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. Table 2 of Krzyzanski 2023 (AUC over 0-72 h). * differs by more than 5%."
+)
+```
+
+```{r table2-check}
+chk <- sim_nca |>
+  inner_join(
+    pivot_longer(published, c(cmax, ctrough, auclast), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("regimen", "matrix", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (PPORRES - ref) / ref)
+stopifnot(nrow(chk) == 24)
+# A deterministic typical-value solve: the differences are rounding of the
+# printed values and the trapezoid grid. A wrong volume, flow or clearance
+# moves these by tens of percent.
+stopifnot(max(abs(chk$pct_diff)) < 5)
+```
+
+Every Table 2 value is reproduced within 5%; the peaks and troughs agree to the
+printed precision. The largest difference is the maternal AUC0-72 of BET-P 12
+mg 2 x 24 h (about 3% above the printed 2390 ng h/mL), with the corresponding
+fetal AUC about 1% high, while the peak and trough of that regimen match to the
+printed digit; it is consistent with a coarser trapezoid grid in the paper and
+is not adjusted. The fetal-to-maternal AUC ratio is
+`r round(median(chk$PPORRES[chk$PPTESTCD == "auclast" & chk$matrix == "fetal"] / chk$PPORRES[chk$PPTESTCD == "auclast" & chk$matrix == "maternal"]), 3)`
+(median over regimens), matching the "approximately 0.28 for all dosing
+regimens" of the Results.
+
+# Single-dose peaks, half-lives and fetal-to-maternal ratios (Results)
+
+The Results report peaks of the fitted single-dose curves (Figures 2-4) and
+the terminal half-lives.
+
+```{r single-dose}
+fine <- sort(unique(c(seq(0, 2, by = 0.01), seq(2, 30, by = 0.05), seq(30, 240, by = 1))))
+peak <- function(prof, col, from = 0) {
+  p <- prof[prof$time >= from, ]
+  i <- which.max(p[[col]])
+  c(value = p[[col]][i], time = p$time[i])
+}
+iv_dex <- simulate_regimen(data.frame(time = 0, amt = 8, cmt = "central_dexamethasone"), "dexamethasone", fine)
+iv_bet <- simulate_regimen(data.frame(time = 0, amt = 8, cmt = "central_betamethasone"), "betamethasone", fine)
+im_dex <- simulate_regimen(im_doses("dexamethasone", 8, 1, 24), "dexamethasone", fine)
+im_bet <- simulate_regimen(im_doses("betamethasone", 8, 1, 24), "betamethasone", fine)
+po_dex <- simulate_regimen(data.frame(time = 0, amt = 8, cmt = "depot_oral_dexamethasone"), "dexamethasone", fine)
+pa_bet <- simulate_regimen(im_doses("betamethasone", 12, 2, 24, acetate = TRUE), "betamethasone", fine)
+
+single <- tibble::tribble(
+  ~quantity, ~published,
+  "DEX-P 8 mg IV: fetal secondary peak (ng/mL)", 28.0,
+  "DEX-P 8 mg IV: time of fetal secondary peak (h)", 0.4,
+  "BET-P 8 mg IV: fetal secondary peak (ng/mL)", 30.9,
+  "BET-P 8 mg IV: time of fetal secondary peak (h)", 0.6,
+  "DEX-P 8 mg IV: maternal concentration at 0.1 h (ng/mL)", 145.2,
+  "BET-P 8 mg IV: maternal concentration at 0.1 h (ng/mL)", 157.3,
+  "DEX-P 8 mg IM: maternal peak (ng/mL)", 61.3,
+  "DEX-P 8 mg IM: fetal peak (ng/mL)", 17.0,
+  "BET-P 8 mg IM: maternal peak (ng/mL)", 50.3,
+  "BET-P 8 mg IM: fetal peak (ng/mL)", 13.9,
+  "DEX-P 8 mg oral: maternal peak (ng/mL)", 41.8,
+  "DEX-P 8 mg oral: fetal peak (ng/mL)", 12.1,
+  "BET-PA 12 mg 2 x 24 h: maternal peak after the first dose (ng/mL)", 38.3,
+  "BET-PA 12 mg 2 x 24 h: fetal peak after the first dose (ng/mL)", 10.6
+)
+first_dose <- pa_bet[pa_bet$time < 24, ]
+single$simulated <- c(
+  peak(iv_dex, "fetal", from = 0.1)[["value"]], peak(iv_dex, "fetal", from = 0.1)[["time"]],
+  peak(iv_bet, "fetal", from = 0.1)[["value"]], peak(iv_bet, "fetal", from = 0.1)[["time"]],
+  iv_dex$maternal[iv_dex$time == 0.1], iv_bet$maternal[iv_bet$time == 0.1],
+  peak(im_dex, "maternal")[["value"]], peak(im_dex, "fetal")[["value"]],
+  peak(im_bet, "maternal")[["value"]], peak(im_bet, "fetal")[["value"]],
+  peak(po_dex, "maternal")[["value"]], peak(po_dex, "fetal")[["value"]],
+  peak(first_dose, "maternal")[["value"]], peak(first_dose, "fetal")[["value"]]
+)
+single <- single |> mutate(`% diff` = round(100 * (simulated - published) / published, 1))
+knitr::kable(
+  single |> rename(Quantity = quantity, Published = published, Simulated = simulated),
+  digits = 2,
+  caption = "Single-dose quantities quoted in the Results of Krzyzanski 2023."
+)
+```
+
+```{r half-lives}
+thalf <- function(prof, t1, t2) {
+  c1 <- prof$maternal[prof$time == t1]
+  c2 <- prof$maternal[prof$time == t2]
+  log(2) * (t2 - t1) / log(c1 / c2)
+}
+hl <- tibble::tribble(
+  ~regimen, ~published, ~simulated,
+  "DEX-P (8 mg IV, slope 199-200 h)", 8.3, thalf(iv_dex, 199, 200),
+  "BET-P (8 mg IV, slope 199-200 h)", 16.5, thalf(iv_bet, 199, 200),
+  "BET-PA (12 mg 2 x 24 h, slope 199-200 h)", 117, thalf(pa_bet, 199, 200)
+)
+knitr::kable(
+  hl |> rename(Regimen = regimen, `Published t1/2 (h)` = published, `Simulated t1/2 (h)` = simulated),
+  digits = 1,
+  caption = "Maternal terminal half-lives (Results; slope of the simulated curve at 200 h)."
+)
+```
+
+```{r single-check}
+# Peaks of the absorption-limited curves and the IV secondary fetal peaks are
+# grid-insensitive and must match the printed values.
+grid_robust <- single |> filter(!grepl("at 0.1 h|time of", quantity))
+stopifnot(nrow(grid_robust) == 10, max(abs(grid_robust$`% diff`)) < 3)
+stopifnot(abs(hl$simulated[2] - 16.5) < 0.5)
+```
+
+The absorption-limited peaks after single IM and oral doses, the first-dose
+peaks of BET-PA 12 mg 2 x 24 h and the secondary fetal peaks after IV doses
+agree with the Results to within 3%, and the times of the secondary fetal peaks
+match (0.42 vs 0.4 h, 0.59 vs 0.6 h). Two quoted values are not reproduced as
+closely, and neither is a model property:
+
+* The IV "peaks at time 0" of the Results (maternal 145.2 and 157.3 ng/mL,
+  fetal 24.7 and 32.5 ng/mL) are not the bolus concentration itself, which is
+  8 mg / 5.738 L = 1394 ng/mL. Maternal blood equilibrates with Tissue 1 within
+  minutes, and the quoted values match the first point of a coarse time grid:
+  at 0.1 h the model gives 157.3 ng/mL for BET (exact) and 140.7 ng/mL for DEX,
+  and a fetal 24.4 ng/mL for DEX. The quoted BET fetal value of 32.5 ng/mL is
+  not reproduced at any grid point near 0.1 h.
+* The half-lives depend on exactly where the slope is taken. The BET-P value
+  of 16.5 h is reproduced. The BET-PA value (`r round(hl$simulated[3], 1)` vs
+  117 h) is flip-flop kinetics still approaching the acetate absorption
+  half-life (`ln 2 / 0.00534 = 130 h`) at 200 h, and the DEX value
+  (`r round(hl$simulated[1], 1)` vs 8.3 h) is read where the concentrations are
+  below 1e-6 ng/mL; both differ by less than 5%.
+
+# Replicate Figure S2: fetal-to-maternal plasma concentration ratio
+
+```{r figS2}
+ratio <- bind_rows(
+  iv_dex |> mutate(drug = "DEX-P", route = "IV"),
+  im_dex |> mutate(drug = "DEX-P", route = "IM"),
+  iv_bet |> mutate(drug = "BET-P", route = "IV"),
+  im_bet |> mutate(drug = "BET-P", route = "IM")
+) |>
+  filter(time > 0, time <= 30) |>
+  mutate(ratio = fetal / maternal)
+ggplot(ratio, aes(time, ratio, colour = route, linetype = drug)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Fetal / maternal plasma concentration", colour = "Route", linetype = "Drug") +
+  theme_bw()
+
+ratio_summary <- ratio |>
+  group_by(drug, route) |>
+  summarise(peak = max(ratio), t_peak = time[which.max(ratio)], plateau = ratio[time == 30], .groups = "drop")
+knitr::kable(
+  ratio_summary |> rename(Drug = drug, Route = route, `Peak ratio` = peak, `Time of peak (h)` = t_peak, `Ratio at 30 h` = plateau),
+  digits = 3,
+  caption = "Results: DEX-P peaks 0.40 (IV, 2.4 h) and 0.33 (IM, 5 h), plateau 0.311; BET-P peaks 0.32 (IV, 2 h) and 0.29 (IM, 6 h), plateau 0.282."
+)
+plateau <- ratio_summary$plateau
+stopifnot(
+  all(abs(plateau[ratio_summary$drug == "DEX-P"] - 0.311) < 0.005),
+  all(abs(plateau[ratio_summary$drug == "BET-P"] - 0.282) < 0.005)
+)
+```
+
+Replicates Figure S2 of Krzyzanski 2023. The plateau ratios (0.311 for DEX-P and
+0.282 for BET-P) are reproduced to three decimals. The IV peak ratios (0.40 and
+0.32) and the BET-P IM peak (0.29 at about 6 h) match the Results, with the DEX-P
+IV peak at 1.9 h rather than the quoted 2.4 h; the DEX-P IM peak ratio comes out
+higher and earlier (0.36 at 4 h) than the quoted 0.33 at 5 h.
+
+# Typical curves for the fitted literature regimens (Figures 2-4)
+
+```{r figs2to4, fig.height = 7}
+lit <- list(
+  "DEX-P IV 8 mg" = list(drug = "dexamethasone", doses = data.frame(time = 0, amt = 8, cmt = "central_dexamethasone")),
+  "DEX-P IM 8 mg 2 x 24 h" = list(drug = "dexamethasone", doses = im_doses("dexamethasone", 8, 2, 24)),
+  "DEX-P IM 5 mg 4 x 12 h" = list(drug = "dexamethasone", doses = im_doses("dexamethasone", 5, 4, 12)),
+  "DEX-P IM 6 mg" = list(drug = "dexamethasone", doses = im_doses("dexamethasone", 6, 1, 24)),
+  "DEX-P PO 8 mg" = list(drug = "dexamethasone", doses = data.frame(time = 0, amt = 8, cmt = "depot_oral_dexamethasone")),
+  "BET-P IV 8 mg" = list(drug = "betamethasone", doses = data.frame(time = 0, amt = 8, cmt = "central_betamethasone")),
+  "BET-P IM 8 mg 2 x 24 h" = list(drug = "betamethasone", doses = im_doses("betamethasone", 8, 2, 24)),
+  "BET-PA IM 12 mg 2 x 24 h" = list(drug = "betamethasone", doses = im_doses("betamethasone", 12, 2, 24, acetate = TRUE))
+)
+lit_grid <- c(seq(0.05, 2, by = 0.05), seq(2.25, 200, by = 0.25))
+lit_sim <- bind_rows(lapply(names(lit), function(nm) {
+  simulate_regimen(lit[[nm]]$doses, lit[[nm]]$drug, lit_grid) |> mutate(regimen = nm)
+})) |>
+  filter(time > 0) |>
+  pivot_longer(c(maternal, fetal), names_to = "matrix", values_to = "Cc") |>
+  mutate(regimen = factor(regimen, levels = names(lit)))
+ggplot(lit_sim, aes(time, Cc, colour = matrix)) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~regimen, ncol = 2) +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+Typical maternal and fetal plasma curves for the literature regimens of Table S1
+(Figure 2: DEX-P; Figure 3: BET-P; Figure 4: BET-PA). The observed data are not
+distributed with the paper and are not shown.
+
+# Assumptions and deviations
+
+- **Doses are in mg of the labelled product.** The paper enters "8 mg DEX-P",
+  "12 mg BET-P" and so on without converting to the free alcohol, and with the
+  fitted bioavailabilities this reproduces Table 2. A user dosing a
+  free-alcohol amount should convert it to the labelled-product amount the
+  model was fitted on.
+- **Fetal volume in Eq. 6.** Eq. 6 is printed with the fetal volume `V^f`
+  (3.356 L), while Table S2 derives the fetal *tissue* volume `V^f_t` (2.96 L,
+  Eq. 15) and the sensitivity analysis lists `V^f_t` as the model parameter.
+  The model uses `V^f_t`; it reproduces the printed fetal peaks of Table 2 and
+  the Results to the last digit (for example 14.24 vs 14.2 ng/mL for DEX-P
+  6 mg 4 x 12 h, against 13.99 ng/mL with `V^f`).
+- **Placental efflux term.** Eq. 1 adds the placental efflux to maternal blood
+  as `CL^p * C^p * R^f_b`, while Eq. 4 removes it from the placenta as
+  `CL^p * C^p * R^m_b`. Both are encoded as printed; with both blood-to-plasma
+  ratios fixed to 1 the two terms are equal and mass is conserved.
+- **Single bioavailability for IM phosphate.** Table 1 reports one fixed
+  `F_IM = 1`, applied to both DEX-P and BET-P IM depots.
+- **Residual error.** The additive error on log-transformed concentrations is
+  encoded as `lnorm()`, with the SD taken as the square root of the Table 1
+  variance.
+- **No between-subject variability.** The naive pooled analysis estimated none;
+  the model gives typical curves, and the residual-error bands of Figure 5 are
+  the only variability.
+- **Physiology at 39 weeks.** All physiological parameters are those of a
+  typical woman at full term (Table S2); the paper does not give gestational-age
+  relationships, so the model is not suitable for earlier gestation without
+  them. Table S2 labels the umbilical-cord flow "at GA = 29 wk" in its
+  definition column; the value (26.58 L/h) is the one used throughout and is
+  taken as the 39-week value.
+- No correction notice for the article was found in Europe PMC as of
+  2026-12-10.
