@@ -10848,6 +10848,8 @@ navbar:
         href: articles/Chung_2013_vancomycin.html
       - text: "Vancomycin (Chung 2026)"
         href: articles/Chung_2026_vancomycin.html
+      - text: "Vancomycin (Colin 2019)"
+        href: articles/Colin_2019_vancomycin.html
       - text: "Vancomycin (Ding 2026)"
         href: articles/Ding_2026_vancomycin.html
       - text: "Vancomycin (Dorajoo 2019)"
@@ -12141,6 +12143,7 @@ articles:
   - articles/Cojutti_2025_ceftolozane
   - articles/Cojutti_2026_fosfomycin
   - articles/Colin_2014_moxifloxacin
+  - articles/Colin_2019_vancomycin
   - articles/Colin_2025_remimazolam
   - articles/Colin_2026_pediatricT2DM_hba1c_mbma
   - articles/Collins_2023_belantamab_mprotein
