@@ -5870,6 +5870,8 @@ navbar:
         href: articles/Yang_2013_losmapimod.html
       - text: "Lserine (Lee 2024)"
         href: articles/Lee_2024_lserine.html
+      - text: "Lu177dotatate (Devasia 2021)"
+        href: articles/Devasia_2021_lu177dotatate.html
       - text: "Lu177dotatate adolescent (Sood 2026)"
         href: articles/Sood_2026_lu177dotatate.html
       - text: "Lu177dotatate adult (Sood 2026)"
@@ -12229,6 +12231,7 @@ articles:
   - articles/Deshpande_2025_tigecycline
   - articles/Desikan_2022_covidVaccine
   - articles/Desmee_2015_PSA_mCRPC
+  - articles/Devasia_2021_lu177dotatate
   - articles/Dhondt_2017_cox2inhibitors_cockatiel
   - articles/Dhoro_2015_efavirenz
   - articles/DiDeo_2025_tideglusib

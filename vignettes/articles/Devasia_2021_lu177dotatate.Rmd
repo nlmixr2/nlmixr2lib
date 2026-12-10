@@ -1,0 +1,431 @@
+---
+title: "Lutetium Lu 177 dotatate kidney time-activity (Devasia 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lutetium Lu 177 dotatate kidney time-activity (Devasia 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r ui}
+ui <- rxode2::rxode(readModelDb("Devasia_2021_lu177dotatate"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.2967/jnumed.120.256255>
+* Supplement (Supplemental Tables 1-2, Supplemental Figures 1-2):
+  <https://jnm.snmjournals.org/content/62/8/1118/suppl/DC1>
+
+Devasia et al. propose using a nonlinear mixed-effects model to estimate the
+kidney time-integrated activity (TIA) after 177Lu-DOTATATE peptide receptor
+radionuclide therapy from only 1 or 2 SPECT/CT scans. The new patient's sparse
+scans are fitted jointly with the full time-activity data of earlier patients.
+The model is a three-parameter biexponential (Bateman) curve (Eq. 3):
+
+$$A(t) = \frac{k_e k_a}{c\,(k_a - k_e)}\left(e^{-k_e t} - e^{-k_a t}\right) + \varepsilon,
+\qquad \mathrm{TIA} = \frac{1}{c},$$
+
+with independent log-normal random effects on `ka`, `ke` and `c` for each
+kidney. Activity is normalized to the first measurement (~4 h), so `A(t)` is
+unitless and the TIA is in hours. The packaged model gives a unit impulse
+into `depot` and sets `f(depot) = ke / c`. The `kidney` state then equals
+Eq. 3 exactly. `ke` is the *effective* rate constant: it includes the
+physical decay of 177Lu (half-life 6.65 days), because the SPECT activities
+were not decay-corrected.
+
+# Population
+
+Ten adults with neuroendocrine tumors volunteered for multiple-time-point
+SPECT/CT after one cycle of standard 177Lu-DOTATATE therapy at the University
+of Michigan Medical Center (August 2018 - March 2020). Supplemental Table 1
+lists them all: age 38-71 years, 4 women and 6 men. Injected activity was
+7.02-7.49 GBq, except 3.7 GBq for patient 10. Creatinine was 0.59-1.66 mg/dL
+and estimated GFR 32 to >=90 mL/min. Eight patients had four scans (~4 h, then
+between days 1 and 7) and patients 1 and 9 had two. Imaging was after cycle 1,
+except patients 3 and 9 (cycle 2). The model treats each of the 20 kidneys as
+an independent unit.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Bateman time-activity curve, `TIA = 1/c` | n/a | Eq. 3 (Methods, "Nonlinear Mixed Model Formulation") |
+| Log-normal random effects on `ka`, `ke`, `c`; independent | n/a | Eq. 3 and following text |
+| `lka` | log(0.667) 1/h | Supplemental Table 2, `ka_fixed` |
+| `lkel` | log(0.012) 1/h | Supplemental Table 2, `ke_fixed` |
+| `ltiainv_kidney` | log(0.01062) 1/h | Supplemental Table 2, `c_fixed` printed as 1.062 (see Assumptions) |
+| `etalka` | 0.7532^2 = 0.56731 | Supplemental Table 2, `sigma_ka` |
+| `etalkel` | 0.2932^2 = 0.08597 | Supplemental Table 2, `sigma_ke` |
+| `etaltiainv_kidney` | 0.3539^2 = 0.12524 | Supplemental Table 2, `sigma_c` |
+| `addSd` | fixed(0) | Eq. 3 additive `e ~ N(0, s2_err)`; value not reported |
+| `propSd` | fixed(0.05) | Methods, "Generating Virtual Patient Kidney Time-Activity" (5% measurement error) |
+| Individual fits and observed activities | n/a | Supplemental Table 1 |
+
+# Closed-form check
+
+A typical-value solve must reproduce Eq. 3 and its integral `1/c`. The two
+sides use the same parameters, so the only difference is ODE integration
+error, and a tight bound is appropriate.
+
+```{r closed-form}
+mod <- readModelDb("Devasia_2021_lu177dotatate")
+mod_typ <- rxode2::zeroRe(mod)
+th <- c(ka = 0.667, kel = 0.012, c = 0.01062)
+eq3 <- function(t, ka, ke, c) ke * ka / (c * (ka - ke)) * (exp(-ke * t) - exp(-ka * t))
+
+t_grid <- c(0.5, 1, 2, 4, 8, 24, 48, 72, 96, 120, 168, 240, 336)
+ev_typ <- rxode2::et(amt = 1, cmt = "depot") |> rxode2::et(t_grid)
+typ <- rxode2::rxSolve(mod_typ, ev_typ, rtol = 1e-10, atol = 1e-12,
+                       returnType = "data.frame")
+cf <- eq3(typ$time, th[["ka"]], th[["kel"]], th[["c"]])
+rel_err <- max(abs(typ$kidney / cf - 1))
+rel_err
+stopifnot(rel_err < 1e-6)
+
+# Typical activity at the ~4 h first scan is ~1, as it must be on data
+# normalized to the first scan. This pins the scale of c (see Assumptions).
+a4 <- typ$kidney[typ$time == 4]
+a4
+stopifnot(length(a4) == 1, a4 > 0.9, a4 < 1.1)
+
+# TIA = integral of A(t) = 1 / c, in hours of normalized activity.
+c(TIA_numeric = integrate(eq3, 0, Inf, ka = th[["ka"]], ke = th[["kel"]], c = th[["c"]])$value,
+  TIA_1_over_c = 1 / th[["c"]])
+
+# Typical effective half-life ln(2)/ke; the paper reports a mean Teff of
+# 59.6 h (range 35.4-117.7 h) across the clinical kidneys.
+log(2) / th[["kel"]]
+```
+
+# Individual fits of Supplemental Table 1
+
+Supplemental Table 1 lists every patient's kidney activities (MBq) and the
+biexponential parameters fitted to each kidney's data after normalization to
+the first activity. Solving the packaged model with each kidney's `ka`, `ke`
+and `c` should reproduce that kidney's normalized observations. This check
+confirms the parameterization, the normalization and the 1/h scale of `c`.
+
+```{r supp-table-1}
+ind <- tibble::tribble(
+  ~patient, ~kidney, ~ka,   ~ke,   ~c,
+  1,  "L", 0.488, 0.013, 0.011,
+  1,  "R", 0.460, 0.014, 0.011,
+  2,  "L", 0.535, 0.014, 0.012,
+  2,  "R", 0.526, 0.014, 0.012,
+  3,  "L", 2.817, 0.015, 0.014,
+  3,  "R", 3.173, 0.020, 0.018,
+  4,  "L", 3.684, 0.015, 0.014,
+  4,  "R", 3.855, 0.015, 0.014,
+  5,  "L", 1.330, 0.010, 0.010,
+  5,  "R", 4.658, 0.012, 0.012,
+  6,  "L", 0.244, 0.014, 0.009,
+  6,  "R", 0.234, 0.014, 0.008,
+  7,  "L", 1.925, 0.010, 0.010,
+  7,  "R", 0.802, 0.010, 0.009,
+  8,  "L", 0.713, 0.014, 0.013,
+  8,  "R", 0.970, 0.014, 0.013,
+  9,  "L", 0.462, 0.012, 0.010,
+  9,  "R", 0.467, 0.010, 0.008,
+  10, "L", 0.227, 0.007, 0.004,
+  10, "R", 0.275, 0.006, 0.004
+) |>
+  mutate(id = row_number())
+
+obs_raw <- tibble::tribble(
+  ~patient, ~time,                         ~L,                          ~R,
+  1,  list(c(3.8, 120.1)),                 list(c(83.3, 22.0)),         list(c(83.2, 21.1)),
+  2,  list(c(3.7, 24.7, 101.0, 120.3)),    list(c(65.4, 56.8, 19.2, 14.3)),  list(c(77.7, 67.8, 22.9, 16.9)),
+  3,  list(c(4.9, 101.6, 127.5, 172.7)),   list(c(83.0, 20.2, 8.9, 9.3)),    list(c(135.1, 21.2, 8.8, 9.2)),
+  4,  list(c(4.7, 98.3, 125.9, 174.6)),    list(c(104.6, 25.6, 17.6, 10.2)), list(c(96.6, 23.6, 16.6, 9.8)),
+  5,  list(c(4.4, 29.2, 48.4, 171.0)),     list(c(57.6, 43.8, 37.5, 9.5)),   list(c(58.7, 40.1, 34.0, 9.5)),
+  6,  list(c(4.1, 33.3, 100.1, 193.9)),    list(c(43.4, 46.8, 17.4, 5.4)),   list(c(113.2, 126.5, 48.5, 15.2)),
+  7,  list(c(4.1, 30.2, 98.2, 148.3)),     list(c(40.8, 31.5, 16.1, 9.7)),   list(c(45.8, 37.1, 19.5, 11.9)),
+  8,  list(c(3.8, 51.5, 123.3, 147.4)),    list(c(77.5, 42.9, 16.1, 11.0)),  list(c(75.6, 40.7, 15.1, 11.3)),
+  9,  list(c(3.8, 123.4)),                 list(c(73.7, 21.7)),         list(c(77.1, 27.7)),
+  10, list(c(3.8, 50.1, 98.2, 166.6)),     list(c(26.0, 33.1, 23.7, 14.6)),  list(c(26.4, 31.3, 24.1, 15.6))
+)
+obs <- obs_raw |>
+  pivot_longer(c(L, R), names_to = "kidney", values_to = "activity") |>
+  # tribble() wraps each list() cell once more; unlist to plain vectors.
+  mutate(across(c(time, activity), \(x) lapply(x, unlist))) |>
+  unnest(c(time, activity)) |>
+  group_by(patient, kidney) |>
+  mutate(norm_activity = activity / first(activity)) |>
+  ungroup() |>
+  left_join(ind |> select(patient, kidney, id), by = c("patient", "kidney"))
+stopifnot(nrow(obs) == 72, !anyNA(obs$id))
+
+# One solve per kidney with that kidney's printed parameters.
+ind_params <- ind |>
+  transmute(id, lka = log(ka), lkel = log(ke), ltiainv_kidney = log(c))
+ev_ind <- bind_rows(
+  ind |> transmute(id, time = 0, amt = 1, evid = 1L, cmt = "depot"),
+  obs |> transmute(id, time, amt = 0, evid = 0L, cmt = "kidney")
+) |>
+  arrange(id, time, desc(evid))
+fit_ind <- rxode2::rxSolve(mod_typ, ev_ind, params = ind_params,
+                           returnType = "data.frame")
+chk_ind <- obs |>
+  mutate(pred = fit_ind$kidney[match(paste(id, time), paste(fit_ind$id, fit_ind$time))],
+         pct_diff = 100 * (pred - norm_activity) / norm_activity)
+stopifnot(!anyNA(chk_ind$pred))
+summary(abs(chk_ind$pct_diff))
+# Deterministic: printed 3-decimal parameters against printed data.
+# Measured median 3.5% and 90th percentile 12%. The largest misses are the
+# plateaued last two scans of patient 3, which a biexponential cannot follow.
+stopifnot(
+  median(abs(chk_ind$pct_diff)) < 6,
+  quantile(abs(chk_ind$pct_diff), 0.9) < 20
+)
+```
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 of Devasia 2021: individual biexponential curves and
+# observed data normalized to the first measured time point.
+curve_t <- c(seq(0, 10, by = 0.5), seq(12, 200, by = 4))
+ev_curve <- bind_rows(
+  ind |> transmute(id, time = 0, amt = 1, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(id = ind$id, time = curve_t) |>
+    mutate(amt = 0, evid = 0L, cmt = "kidney")
+) |>
+  arrange(id, time, desc(evid))
+curves <- rxode2::rxSolve(mod_typ, ev_curve, params = ind_params,
+                          returnType = "data.frame") |>
+  # The solve's `kidney` column is the state; carry the side as `side`.
+  left_join(ind |> select(id, patient, side = kidney), by = "id")
+ggplot() +
+  geom_line(data = curves,
+            aes(time, kidney, group = id, colour = factor(patient))) +
+  geom_point(data = obs,
+             aes(time, norm_activity, colour = factor(patient), shape = kidney)) +
+  labs(x = "Time after administration (h)",
+       y = "Activity normalized to first scan",
+       colour = "Patient", shape = "Kidney",
+       title = "Individual kidney fits (Supplemental Table 1)",
+       caption = "Replicates Figure 2 of Devasia 2021.")
+```
+
+# Virtual kidneys
+
+The authors generated 250 virtual patients (500 kidneys) from this model to
+evaluate reduced-time-point methods. Below, 200 kidneys are simulated with
+between-kidney variability, and the 5th, 50th and 95th percentiles are drawn
+over the clinical data.
+
+```{r simulate}
+rxode2::rxSetSeed(20211118)
+n_kid <- 200
+sim_t <- c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96, 120,
+           144, 168, 216, 264, 336, 432, 552, 672)
+ev_vk <- bind_rows(
+  tibble(id = seq_len(n_kid), time = 0, amt = 1, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(id = seq_len(n_kid), time = sim_t) |>
+    mutate(amt = 0, evid = 0L, cmt = "kidney")
+) |>
+  mutate(treatment = "virtual kidneys") |>
+  arrange(id, time, desc(evid))
+sim_obj <- rxode2::rxSolve(mod, ev_vk, keep = "treatment")
+sim <- as.data.frame(sim_obj)
+stopifnot(!anyNA(sim$kidney))
+```
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+sim |>
+  filter(time <= 200) |>
+  group_by(time) |>
+  summarise(q05 = quantile(kidney, 0.05), q50 = median(kidney),
+            q95 = quantile(kidney, 0.95), .groups = "drop") |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  geom_point(data = obs, aes(time, norm_activity), inherit.aes = FALSE,
+             colour = "firebrick") +
+  labs(x = "Time after administration (h)",
+       y = "Activity normalized to first scan",
+       title = "Simulated kidneys (median, 5th-95th percentile) and clinical data",
+       caption = "Points: Supplemental Table 1 activities normalized to the first scan.")
+```
+
+The figure below follows the virtual-patient design (Figure 4). Each kidney is
+scanned at 4 h, at one of 24/36/48 h, at one of 84/96/108 h and at one of
+144/156/168 h, each choice equally likely. The noisy scans and the true curve
+are both normalized to the 4-h value. The noise is the model's 5%
+proportional error.
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+set.seed(4)
+n_fig4 <- 25
+fig4_times <- tibble(id = seq_len(n_fig4)) |>
+  mutate(t1 = 4,
+         t2 = sample(c(24, 36, 48), n_fig4, replace = TRUE),
+         t3 = sample(c(84, 96, 108), n_fig4, replace = TRUE),
+         t4 = sample(c(144, 156, 168), n_fig4, replace = TRUE)) |>
+  pivot_longer(t1:t4, values_to = "time") |>
+  select(id, time)
+ev_fig4 <- bind_rows(
+  tibble(id = seq_len(n_fig4), time = 0, amt = 1, evid = 1L, cmt = "depot"),
+  bind_rows(fig4_times, tidyr::expand_grid(id = seq_len(n_fig4), time = curve_t)) |>
+    distinct() |>
+    mutate(amt = 0, evid = 0L, cmt = "kidney")
+) |>
+  arrange(id, time, desc(evid))
+rxode2::rxSetSeed(4)
+sim4 <- rxode2::rxSolve(mod, ev_fig4, returnType = "data.frame") |>
+  group_by(id) |>
+  mutate(true_norm = kidney / kidney[time == 4][1],
+         obs_norm = sim / sim[time == 4][1]) |>
+  ungroup()
+stopifnot(!anyNA(sim4$true_norm))
+scans4 <- sim4 |> semi_join(fig4_times, by = c("id", "time"))
+stopifnot(nrow(scans4) == 4 * n_fig4)
+ggplot(sim4, aes(time, true_norm, group = id, colour = factor(id))) +
+  geom_line(show.legend = FALSE) +
+  geom_point(data = scans4, aes(y = obs_norm), show.legend = FALSE) +
+  labs(x = "Elapsed time (h)", y = "Normalized activity",
+       title = "True curves and 4-time-point virtual scans, 25 kidneys",
+       caption = "Replicates the design of Figure 4 of Devasia 2021.")
+```
+
+# PKNCA validation
+
+The area under the normalized curve is the kidney TIA (h). For each simulated
+kidney it must equal `1 / c` for that kidney's own `c`. The terminal half-life
+is the effective half-life `ln(2)/ke`. The paper reports a mean of 59.6 h
+across the clinical kidneys.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(kidney)) |>
+  select(id, time, kidney, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, kidney = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, kidney ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  ev_vk |> filter(evid == 1) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  select(id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Each kidney's own c, from its simulated random effect.
+eta_c <- sim_obj$params
+stopifnot("etaltiainv_kidney" %in% names(eta_c))
+tia_true <- tibble(id = as.integer(as.character(eta_c$id)),
+                   tia = 1 / exp(log(0.01062) + eta_c$etaltiainv_kidney))
+chk_tia <- nca_wide |>
+  left_join(tia_true, by = "id") |>
+  mutate(pct_diff = 100 * (aucinf.obs - tia) / tia)
+stopifnot(nrow(chk_tia) == n_kid, !anyNA(chk_tia$pct_diff))
+summary(chk_tia$pct_diff)
+# Same parameters on both sides; the gap is trapezoid and extrapolation error
+# on a 25-point grid, largest for kidneys with very fast uptake.
+stopifnot(
+  abs(median(chk_tia$pct_diff)) < 2,
+  quantile(abs(chk_tia$pct_diff), 0.9) < 5
+)
+```
+
+## Comparison against published values
+
+```{r nca-compare}
+published <- tibble::tibble(treatment = "virtual kidneys", half.life = 59.6)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated median effective half-life vs. the paper's mean Teff of the",
+  "clinical kidneys (59.6 h). * differs from reference by >20%."
+))
+
+# Centre and robust spread of the simulated Teff. The paper reports a
+# clinical range of 35.4-117.7 h and states that kidney Teff in similar
+# cohorts can reach 35-135 h.
+teff <- nca_wide$half.life
+quantile(teff, c(0.05, 0.5, 0.95))
+stopifnot(
+  abs(median(teff) / 59.6 - 1) < 0.15,
+  quantile(teff, 0.05) > 25,
+  quantile(teff, 0.95) < 150
+)
+```
+
+The simulated median effective half-life (about 58 h, `ln(2)/0.012`) agrees
+with the paper's mean of 59.6 h. A log-normal mean sits slightly above its
+median, which explains most of the small gap.
+
+# Assumptions and deviations
+
+- **Scale of `c`.** Supplemental Table 2 prints `c_fixed = 1.062` with the
+  unit "MBq-1 h-1". The packaged value is 0.01062 1/h, i.e. the printed value
+  divided by 100. Two independent facts from the paper fix this scale.
+  (1) Supplemental Table 1 lists the 20 individual fits on the same normalized
+  data with `c` in h-1: 0.004-0.018 (geometric mean 0.0102). (2) With `ka`
+  0.667 and `ke` 0.012, `c = 0.01062` gives a typical normalized activity of
+  1.02 at the 4-h first scan, as normalized data must. The printed 1.062 gives
+  0.0102. The authors renormalized every virtual curve to its 4-h value, so
+  their simulations do not depend on the absolute scale of `c`. That is
+  presumably why the misprint did not affect their results. The other
+  Supplemental Table 2 values sit on the same scale as Supplemental Table 1
+  and were used as printed.
+- **Residual error.** Eq. 3 has an additive normal error on normalized
+  activity, but its variance `s2_err` is not reported. It is carried as
+  `addSd = fixed(0)`. The 5% in `propSd = fixed(0.05)` comes from a different
+  sentence. It is the measurement error the authors set when generating
+  virtual patients ("Measurement error variance after normalization was set
+  to 5% on average at each time point"). Reading it as a variance of 0.05
+  (SD 0.22) would contradict the small scatter in Figure 4, so it is read as a
+  5% coefficient of variation. The fitted model's own residual SD is unknown.
+- **What the Supplemental Table 2 values are.** The table is titled
+  "Parameter values used to generate virtual patient time-activity curves",
+  and the Methods say they are "based on observed parameter values for the
+  clinical dataset". They are the population fixed effects and random-effect
+  SDs of the mixed model. They sit close to, but are shrunk relative to, the
+  spread of the individual fits (for example `sigma_ka` 0.75 vs. an SD of 0.98
+  for log individual `ka`). No standard errors are printed.
+- **Parameter ranges.** For the virtual patients the authors truncated the
+  sampled kidney parameters to `ka` 0.200-4.600 1/h, `ke` 0.005-0.022 1/h and
+  `c` 0.500-1.800 (printed scale) "to ensure that simulated data were
+  reflective of the clinical data". The packaged model does not truncate: its
+  random effects are plain log-normal.
+- **Kidneys as independent units.** As in the paper, the two kidneys of a
+  patient are independent subjects. No correlation between kidneys or between
+  the three random effects was estimated.
+- **Output is normalized activity.** The model output is the `kidney` state,
+  in units of the activity at the first (~4 h) scan. To get activity in MBq,
+  multiply by a measured first-scan activity. To get absorbed dose, multiply
+  the TIA (`1/c` in hours, times the first-scan activity) by an S value. Both
+  steps are outside the model.
+- **Patient 5.** Patient 5 is in Supplemental Table 1, but the paper's Table 1
+  leaves them out (no scan near 96 h). Both kidneys of patient 5 are used in
+  the individual-fit check above because their fits are printed.
+- No correction notice for this article was found as of 2026-12-10.

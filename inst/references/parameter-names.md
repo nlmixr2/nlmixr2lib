@@ -3556,6 +3556,13 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Felmlee_2010_ghb_rat.R` (`Vkidney = 4.0 mL`, fixed to the rat physiological value; Table I footnote a).
 - **Notes:** Ratified by the maintainers 2026-09-02 (PMC2895455). Paired with `lq_kidney` in the founding example but independent of it -- a model may carry a kidney volume without an explicit perfusion flow, or vice versa.
 
+### ltiainv_kidney, tiainv_kidney (**canonical log-transformed inverse of the kidney time-integrated activity**)
+- **Type:** log-transformed-pk
+- **Role:** Inverse of the time-integrated activity (TIA, the area under the time-activity curve) of a radiopharmaceutical in a `kidney` compartment (1 / time when the activity is normalized; 1 / (activity * time) otherwise). It is the scale parameter of a Bateman time-activity curve `A(t) = kel * ka / (tiainv_kidney * (ka - kel)) * (exp(-kel * t) - exp(-ka * t))`, whose integral over 0..Inf is `1 / tiainv_kidney`. Encoded as a unit impulse into `depot` with `f(depot) <- kel / tiainv_kidney`, observing the `kidney` state. The bare form `tiainv_kidney` is used inside `model()`.
+- **Source aliases:** `c` -- Devasia 2021 Eq. 3 (`TIA_i = 1 / c_i`) and Supplemental Table 2 (`c_fixed`, `sigma_c`).
+- **Example models:** `Devasia_2021_lu177dotatate.R` (c = 0.01062 1/h on kidney activity normalized to the ~4 h scan, with log-normal IIV `etaltiainv_kidney`).
+- **Notes:** Ratified by the maintainers 2026-12-10. Kept in the paper's parameterization rather than reparameterized to the TIA itself, so the printed estimate and its random-effect SD map one-to-one onto `ini()`. For another organ or tumour, swap the compartment suffix (`ltiainv_<cmt>`).
+
 ### lv_brain, v_brain (**canonical log-transformed apparent brain compartment volume**)
 - **Type:** log-transformed-pk
 - **Role:** Apparent volume of distribution of the bare `brain` compartment in a compartmental brain-distribution model (volume); the brain concentration is `brain / v_brain`. A member of the `lv_<space>` family (`lv_elf`, `lv_kidney`, `lv_lung`), for the reason given under `lv_kidney`: `lvp` / `lvp2` are reserved for numbered peripheral compartments and a sampled, named organ is not one. The bare form `v_brain` is used inside `model()`.
