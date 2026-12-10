@@ -238,12 +238,7 @@ summary(cohort[, c("AGE", "WT", "CREAT", "SEXF")])
 
 ```{r simulate}
 ev_cohort <- make_events(cohort$id) |> left_join(cohort, by = "id")
-# dop853: liblsoda (the default) lets the emptying depot overshoot below zero
-# (to -6e-10 at the output times), a negative concentration has no finite
-# `Cc^hill` (hill 0.41), and liblsoda fails 1 subject of the 200 here. dop853
-# integrates every subject and agrees with liblsoda to 2e-4 (relative) on the
-# others.
-sim <- rxSolve(mod, ev_cohort, method = "dop853", returnType = "data.frame") |>
+sim <- rxSolve(mod, ev_cohort, returnType = "data.frame") |>
   as.data.frame() |>
   select(id, time, Cc, Cc_m1, sUA)
 # Figure 3 is a NONMEM $SIMULATION, so its bands include the additive
