@@ -1,0 +1,480 @@
+---
+title: "Adalimumab in Crohn's disease (FDA 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab in Crohn's disease (FDA 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA clinical pharmacology review of the Humira (adalimumab) Crohn's disease
+supplement (BLA 125057/S-0089, approved 27 February 2007) contains two
+population models, packaged here as two files:
+
+1. **`FDA_2007_adalimumab`** -- the sponsor's population PK/PD model of the
+   induction study M02-403 (CLASSIC I): a one-compartment PK model with
+   first-order SC absorption, linked to an indirect-response model of the Crohn's
+   Disease Activity Index (CDAI). The sponsor used it to show that splitting the
+   160 mg induction dose over two days would not change exposure or efficacy.
+2. **`FDA_2007_crohns_dcdai`** -- the FDA reviewer's empirical longitudinal model
+   of the change from baseline in CDAI, fit to pooled data from four trials, with
+   baseline CDAI as its only covariate and no exposure term.
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2007_adalimumab"))$reference`
+* Description (PK/PD): `r rxode2::rxode(readModelDb("FDA_2007_adalimumab"))$description`
+* Description (longitudinal): `r rxode2::rxode(readModelDb("FDA_2007_crohns_dcdai"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/bla/2007/125057_S0089.pdf>
+  (the pharmacometrics review is the section headed "Humira PM review",
+  pp. 83-117 of its own numbering).
+
+# Population
+
+The population PK model was fit to the 211 adalimumab-treated subjects of study
+M02-403, a 4-week, placebo-controlled induction study in infliximab-naive adults
+with moderately to severely active Crohn's disease, randomized to 40/20 mg,
+80/40 mg or 160/80 mg adalimumab SC at weeks 0/2 (299 randomized in total). PK
+sampling was mainly at trough. Across the adalimumab arms (medical review
+Table 3) the median age was 38 years (range 18-74), 56% were female, 88% were
+White, and body weight ranged from 41 to 126 kg. The review's simulation
+distributions (Humira PM review Table 3) put the geometric mean weight at
+73.3 kg, baseline CRP at 0.76 mg/dL and baseline CDAI at 294.
+
+The longitudinal CDAI model pooled studies M02-403, M04-691
+(infliximab-experienced induction), M02-433 and M02-404 (52-week maintenance),
+including placebo subjects. The number of subjects in that analysis is not stated.
+
+```{r population}
+str(rxode2::rxode(readModelDb("FDA_2007_adalimumab"))$population)
+```
+
+# Source trace
+
+Page numbers are those of the Humira PM review.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| PK/PD | Structure: 1-cmt, first-order absorption and elimination | n/a | p. 87 Results |
+| PK/PD | `lka` (Ka, fixed) | 0.648 1/day | Table 1, p. 87 (fixed from the RA population PK analysis) |
+| PK/PD | `lcl` (CL/F) | 12.7 mL/h = 0.3048 L/day | Table 1, p. 87 |
+| PK/PD | `lvc` (V/F at 72 kg) | 9.39 L | Table 1, p. 87 |
+| PK/PD | `e_wt_vc` | 0.126 L/kg, `V/F = 9.39 + 0.126 (WT - 72)` | Table 1, p. 87 |
+| PK/PD | `etalcl`, `etalvc` | 0.227, 0.123 (variances) | Table 1, p. 87; SDs 0.476 and 0.351 in Table 3, p. 90 |
+| PK/PD | `propSd` | form only; magnitude not reported | p. 87 text |
+| PK/PD | Indirect response `dR/dt = Kin (1 - Imax C/(IC50 + C)) - Kout R`, `CDAI = R * BL_CDAI`, `Kout = Kin` | n/a | Equations 1-2, p. 86 |
+| PK/PD | `lkin` (Kin) | 0.175 1/day | Table 2, p. 88 |
+| PK/PD | `lic50` | 45.6 ug/mL | Table 2, p. 88 |
+| PK/PD | `e_crp_ic50` | -5.74, `IC50 = 45.6 - 5.74 (ln CRP + 3.82)` | Table 2, p. 88 |
+| PK/PD | `limax` (Imax, fixed) | 1 | Table 2, p. 88 |
+| PK/PD | `etalic50` | 2.29 (variance) | Table 2, p. 88; SD 1.513 in Table 3, p. 90 |
+| PK/PD | `addSd_cdai` | form only; magnitude not reported | p. 88 text |
+| Longitudinal | `dCDAI(t) = CDAImax,i (1 - exp(-k_i t))`, `CDAImax,i = slope * BSL + eta`, `k_i = k exp(eta)` | n/a | p. 103; control stream p. 115 |
+| Longitudinal | `e_score_cdai_emax` | -0.362 | Table 5, p. 103 |
+| Longitudinal | `lkonset` (k) | 0.453 1/week | Table 5, p. 103 |
+| Longitudinal | `etaemax` | 85.3 SD -> 7276.09 | Table 5, p. 103 |
+| Longitudinal | `etalkonset` | 91.4 CV% -> 0.914^2 = 0.835 | Table 5, p. 103 |
+| Longitudinal | `addSd` | 46.3 | Table 5, p. 103 |
+
+# Virtual cohort
+
+The review's simulations (pp. 89-90) drew log body weight, log baseline CRP and
+log baseline CDAI from normal distributions (Table 3) and truncated every random
+effect at plus or minus 3 SD. The covariates below are drawn the same way. The
+review's covariate minima and maxima are redacted, so the covariates are
+truncated at plus or minus 3 SD too. That keeps every typical IC50 positive: the
+linear CRP effect would push IC50 below zero only for ln CRP above 4.12, which is
+more than 3 SD above the mean. rxode2 draws the random effects itself, without
+truncation.
+
+```{r cohort}
+set.seed(2007)
+rxode2::rxSetSeed(2007)
+
+n_per_arm <- 200
+rtnorm3 <- function(n, mean, sd) {
+  z <- pmin(pmax(rnorm(n), -3), 3)
+  mean + sd * z
+}
+
+regimens <- list(
+  "40/20 mg" = tibble(time = c(0, 14), amt = c(40, 20)),
+  "80/40 mg" = tibble(time = c(0, 14), amt = c(80, 40)),
+  "160/80 mg, 160 mg over 1 day" = tibble(time = c(0, 14), amt = c(160, 80)),
+  "160/80 mg, 160 mg over 2 days" = tibble(time = c(0, 1, 14), amt = c(80, 80, 80))
+)
+
+obs_times <- sort(unique(c(seq(0, 28, by = 0.25), 13.99)))
+
+make_arm <- function(regimen, doses, id_offset) {
+  covs <- tibble(
+    id = id_offset + seq_len(n_per_arm),
+    WT = exp(rtnorm3(n_per_arm, 4.295, 0.233)),
+    CRP = exp(rtnorm3(n_per_arm, -0.278, 1.418)),
+    SCORE_CDAI = exp(rtnorm3(n_per_arm, 5.683, 0.184))
+  )
+  dose_rows <- tidyr::crossing(id = covs$id, doses) |>
+    mutate(evid = 1L, cmt = "depot")
+  # Observation rows sit on the CDAI ODE state; rxode2 also returns Cc there.
+  obs_rows <- tidyr::crossing(id = covs$id, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "cdai")
+  bind_rows(dose_rows, obs_rows) |>
+    left_join(covs, by = "id") |>
+    mutate(regimen = regimen) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(lapply(seq_along(regimens), function(i) {
+  make_arm(names(regimens)[i], regimens[[i]], id_offset = (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(events[events$evid == 0, c("id", "time")]))
+```
+
+# Simulation
+
+The residual-error magnitudes are not reported, so they are fixed at zero in the
+packaged model; the review's own simulations also omitted residual error (p. 86).
+
+```{r simulate}
+mod <- readModelDb("FDA_2007_adalimumab")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("regimen", "SCORE_CDAI"),
+  returnType = "data.frame"
+)
+sim$regimen <- factor(sim$regimen, levels = names(regimens))
+```
+
+# Replicate published results
+
+## Table 4: serum adalimumab concentrations at weeks 1, 2 and 4
+
+The week-2 value is taken just before the week-2 dose.
+
+```{r table-4}
+paper_t4 <- tribble(
+  ~regimen, ~week, ~mean, ~median, ~p5, ~p95,
+  "160/80 mg, 160 mg over 1 day", 1, 14.28, 13.63, 7.71, 23.01,
+  "160/80 mg, 160 mg over 1 day", 2, 11.05, 10.61, 6.14, 17.52,
+  "160/80 mg, 160 mg over 1 day", 4, 12.40, 11.98, 5.96, 20.43,
+  "160/80 mg, 160 mg over 2 days", 1, 14.53, 13.76, 7.80, 24.27,
+  "160/80 mg, 160 mg over 2 days", 2, 11.15, 10.62, 6.47, 18.06,
+  "160/80 mg, 160 mg over 2 days", 4, 12.23, 11.71, 5.88, 20.35
+)
+
+sim_t4 <- sim |>
+  filter(time %in% c(7, 13.99, 28), grepl("^160", regimen)) |>
+  mutate(week = c(`7` = 1, `13.99` = 2, `28` = 4)[as.character(time)]) |>
+  group_by(regimen, week) |>
+  summarise(
+    sim_mean = mean(Cc),
+    sim_median = median(Cc),
+    sim_p5 = quantile(Cc, 0.05),
+    sim_p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(regimen = as.character(regimen))
+
+cmp_t4 <- left_join(paper_t4, sim_t4, by = c("regimen", "week")) |>
+  mutate(
+    pct_mean = 100 * (sim_mean - mean) / mean,
+    pct_median = 100 * (sim_median - median) / median
+  )
+
+cmp_t4 |>
+  transmute(
+    regimen, week,
+    median, sim_median = round(sim_median, 2),
+    p5, sim_p5 = round(sim_p5, 2),
+    p95, sim_p95 = round(sim_p95, 2),
+    pct_median = round(pct_median, 1)
+  ) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Week" = week,
+    "Median (review)" = median, "Median (simulated)" = sim_median,
+    "P5 (review)" = p5, "P5 (simulated)" = sim_p5,
+    "P95 (review)" = p95, "P95 (simulated)" = sim_p95,
+    "Median % diff" = pct_median
+  ) |>
+  knitr::kable(caption = "Simulated serum adalimumab (ug/mL) against Humira PM review Table 4 (p. 91).")
+
+# The centre of the distribution pins CL/F, V/F, Ka and the dosing; a
+# transcription error in any of them moves every row by tens of percent.
+stopifnot(
+  nrow(cmp_t4) == 6L,
+  all(abs(cmp_t4$pct_median) < 15),
+  all(abs(cmp_t4$pct_mean) < 15)
+)
+```
+
+## Figure 6: concentration-time profiles
+
+```{r figure-6, fig.width = 7, fig.height = 4.5}
+sim |>
+  filter(grepl("^160", regimen)) |>
+  group_by(regimen, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 7, Q50, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time (weeks)", y = "Adalimumab (ug/mL)", colour = NULL, fill = NULL,
+    title = "Median and 5th-95th percentiles",
+    caption = "Replicates Figure 6 of the Humira PM review (p. 90)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Figures 7 and 8: CDAI and remission
+
+```{r figure-7, fig.width = 7, fig.height = 4.5}
+sim |>
+  filter(grepl("^160", regimen)) |>
+  group_by(regimen, time) |>
+  summarise(
+    Q05 = quantile(cdai, 0.05), Q50 = median(cdai), Q95 = quantile(cdai, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 7, Q50, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time (weeks)", y = "CDAI score", colour = NULL, fill = NULL,
+    title = "Median and 5th-95th percentiles",
+    caption = "Replicates Figure 7 of the Humira PM review (p. 92)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+Remission is a CDAI score below 150. The review's simulated curve for the
+one-day regimen was digitised by the maintainers from Figure 8 (p. 92) at
+weekly points, to about 2 percentage points.
+
+```{r figure-8, fig.width = 7, fig.height = 4.5}
+rem <- sim |>
+  group_by(regimen, time) |>
+  summarise(remission_pct = 100 * mean(cdai < 150), .groups = "drop")
+
+fig8_digitised <- tibble(
+  week = c(1, 2, 3, 4),
+  review_pct = c(18, 30, 37, 35)
+)
+
+ggplot(filter(rem, grepl("^160", regimen)), aes(time / 7, remission_pct, linetype = regimen)) +
+  geom_line() +
+  geom_point(data = fig8_digitised, aes(week, review_pct), inherit.aes = FALSE, shape = 4, size = 3) +
+  labs(
+    x = "Time (weeks)", y = "Remission, CDAI < 150 (%)", linetype = NULL,
+    caption = "Replicates Figure 8 of the Humira PM review (p. 92); crosses: review's simulated curve (160 mg over 1 day), digitised."
+  ) +
+  theme(legend.position = "bottom")
+
+cmp_rem <- rem |>
+  filter(regimen == "160/80 mg, 160 mg over 1 day", time %in% c(7, 14, 21, 28)) |>
+  mutate(week = time / 7) |>
+  left_join(fig8_digitised, by = "week") |>
+  transmute(week, review_pct, simulated_pct = round(remission_pct, 1))
+
+cmp_rem |>
+  dplyr::rename(
+    "Week" = week, "Review, digitised (%)" = review_pct,
+    "Simulated (%)" = simulated_pct
+  ) |>
+  knitr::kable(caption = "Percent in remission, 160 mg over 1 day.")
+
+# 200 subjects give a Monte Carlo SE of about 3.4 percentage points per week;
+# the mean absolute difference over four weeks is the robust summary.
+stopifnot(
+  nrow(cmp_rem) == 4L,
+  mean(abs(cmp_rem$simulated_pct - cmp_rem$review_pct)) < 10
+)
+```
+
+# PKNCA validation
+
+PKNCA computes the first-interval Cmax, Tmax and AUC (days 0-14) and the trough
+over weeks 2-4 (Cmin, days 14-28) for every arm. The review reports observed
+mean troughs, consistent between weeks 2 and 4, of 2.8, 5.7 and 12.6 ug/mL for
+the 40/20, 80/40 and 160/80 mg arms of M02-403 (p. 98). It gives no other NCA
+values.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen)
+
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, regimen) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, regimen, time, .keep_all = TRUE) |>
+  arrange(id, time)
+
+dose_nca <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | regimen + id)
+intervals <- data.frame(
+  start = c(0, 14),
+  end = c(14, 28),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  cmin = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(median = median(PPORRES), mean = mean(PPORRES), .groups = "drop")
+
+nca_tbl |>
+  select(regimen, PPTESTCD, median) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Cmax, days 0-14 (ug/mL)" = cmax,
+    "Tmax (day)" = tmax, "AUC 0-14 (ug*day/mL)" = auclast,
+    "Cmin, days 14-28 (ug/mL)" = cmin
+  ) |>
+  knitr::kable(digits = 2, caption = "Median simulated NCA by regimen.")
+```
+
+The review's observed troughs are arithmetic means, so the simulated values are
+summarised as means before the comparison (`ncaComparisonTable()` would
+otherwise take the median).
+
+```{r nca-compare}
+sim_cmin <- nca_tbl |>
+  filter(PPTESTCD == "cmin", !grepl("2 days", regimen)) |>
+  transmute(
+    regimen = sub(", 160 mg over 1 day", "", as.character(regimen)),
+    cmin = mean
+  )
+ref_cmin <- data.frame(
+  regimen = c("40/20 mg", "80/40 mg", "160/80 mg"),
+  cmin = c(2.8, 5.7, 12.6)
+)
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cmin,
+  reference = ref_cmin,
+  by = "regimen",
+  units = c(cmin = "ug/mL")
+)
+knitr::kable(cmp_nca, caption = "Mean trough over weeks 2-4: simulated against observed (Humira PM review p. 98).")
+```
+
+The simulated troughs reproduce the observed dose proportionality across the
+three induction arms. These are observed concentrations, so the comparison
+checks the model against data, not against the sponsor's simulation. PKNCA's
+Cmin is the lower of the week-2 and week-4 troughs, so it sits a little below a
+mean of troughs.
+
+# Longitudinal CDAI model (FDA reviewer)
+
+The reviewer's model describes the change from baseline in CDAI as an
+exponential approach to a maximum change of -0.362 times the baseline score, at a
+rate of 0.453 per week. The review notes that reaching the maximal effect takes
+about four half-lives, `4 * log(2) / 0.453 = 6.1` weeks (p. 103). The model has
+no dose or concentration term; it describes the pooled trial population,
+placebo subjects included.
+
+```{r longitudinal}
+mod_l <- readModelDb("FDA_2007_crohns_dcdai")
+
+wk <- seq(0, 52, by = 0.5)
+typ_events <- tidyr::crossing(id = 1:3, time = wk) |>
+  mutate(evid = 0L, SCORE_CDAI = c(220, 294, 400)[id])
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod_l), events = typ_events, returnType = "data.frame")
+typ$SCORE_CDAI <- typ_events$SCORE_CDAI
+
+# Same parameters on both sides: a solve against its own closed form.
+closed <- -0.362 * typ$SCORE_CDAI * (1 - exp(-0.453 * typ$time))
+stopifnot(max(abs(typ$d_cdai - closed)) < 1e-8)
+
+# Four half-lives reach 93.75% of the maximum change (p. 103).
+frac_6 <- with(subset(typ, id == 2 & time == 6), d_cdai) / (-0.362 * 294)
+stopifnot(length(frac_6) == 1L, abs(frac_6 - (1 - exp(-0.453 * 6))) < 1e-8)
+
+set.seed(2008)
+rxode2::rxSetSeed(2008)
+vpc_events <- tidyr::crossing(id = 1:200, time = c(0, 1, 2, 4, 8, 12, 16, 26, 39, 52)) |>
+  mutate(evid = 0L) |>
+  left_join(tibble(id = 1:200, SCORE_CDAI = exp(rtnorm3(200, 5.683, 0.184))), by = "id")
+vpc <- rxode2::rxSolve(mod_l, events = vpc_events, returnType = "data.frame")
+
+vpc_sum <- vpc |>
+  group_by(time) |>
+  summarise(Q05 = quantile(sim, 0.05), Q50 = median(sim), Q95 = quantile(sim, 0.95), .groups = "drop")
+
+ggplot() +
+  geom_ribbon(data = vpc_sum, aes(time, ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line(data = vpc_sum, aes(time, Q50)) +
+  geom_line(data = typ, aes(time, d_cdai, colour = factor(SCORE_CDAI)), linetype = 2) +
+  geom_hline(yintercept = c(-70, -100), linetype = 3) +
+  labs(
+    x = "Time (weeks)", y = "Change from baseline CDAI", colour = "Baseline CDAI",
+    caption = "Grey band: 5th-95th percentiles with residual error, baseline CDAI from M02-403 (Table 3). Dashed: typical subjects."
+  )
+```
+
+# Assumptions and deviations
+
+* **Residual-error magnitudes (PK/PD model).** The review states a proportional
+  residual error for adalimumab concentration and an additive one for CDAI, but
+  prints neither estimate (Tables 1-2, pp. 87-88; no other part of the review
+  gives them). Both are fixed at zero in the packaged model. The review's own
+  simulations also excluded residual error (p. 86), so the figures above are
+  comparable; anyone simulating observations must supply values.
+* **CDAI state.** Equation 1 is written for the ratio `R = CDAI / BL_CDAI` with
+  `R(0) = 1`. The packaged model multiplies through by `BL_CDAI` and integrates
+  CDAI directly, starting at the baseline score. The two forms are identical.
+  The additive residual error is assumed to be on the CDAI scale (Equation 2
+  defines the predicted CDAI).
+* **CRP units.** Table 2 prints `ln CRP` with no unit. CRP is carried in mg/dL,
+  the unit used throughout the BLA. The simulation distribution of log CRP
+  (mean -0.278, SD 1.418) implies an arithmetic mean of 2.07, matching the stated
+  M02-403 adalimumab-arm baseline mean of 2.0 mg/dL. The centring constant 3.82
+  equals the mean minus 2.5 SD of log CRP, so it probably corresponds to the
+  lowest observed value; the review does not say.
+* **Linear covariate models.** V/F and IC50 are linear in their covariates, as
+  printed. IC50 is positive only for ln CRP < 4.12 (CRP < 61 mg/dL). This is far
+  above any plausible baseline CRP, but the model does not guard against it.
+* **PK/PD fitting sequence.** The sponsor fixed each subject's post-hoc CL/F and
+  V/F, and the population Ka, when fitting the PD model (p. 86). The packaged
+  model joins the two layers with the population PK parameters and their IIV,
+  which is how the sponsor simulated (p. 86).
+* **Ka.** Fixed at 0.648 per day, taken from the sponsor's rheumatoid arthritis
+  population PK analysis because the trough-dominated Crohn's data could not
+  inform it (pp. 85, 87, 95).
+* **Reviewer caveats.** The FDA reviewer judged the IC50 estimate "highly
+  questionable": fewer than 1% of the measured concentrations exceeded the median
+  IC50 of 21.9 ug/mL (p. 95). The very large IC50 variance (2.29) reflects this.
+* **Virtual covariates.** The review's covariate truncation limits are redacted.
+  Covariates here are truncated at plus or minus 3 SD of their log-normal
+  distributions; random effects are not truncated.
+* **Longitudinal model IIV.** Table 5 reports the IIV of CDAImax as an SD (85.3)
+  and that of k as "91.4 (CV%)". The CV% is read as `100 * sqrt(OMEGA)`, the same
+  square-root convention as the SD column, giving a variance of 0.835. If it were
+  instead a log-normal CV, the variance would be `log(1 + 0.914^2) = 0.607`.
+* **Longitudinal model intercept.** The control stream computes
+  `MXCDAI = TVCMX * BSL + ETA(1)`, with no intercept. The packaged model carries a
+  fixed zero intercept, `emax`, so that the additive random effect has a
+  fixed-effect counterpart.
+* **Errata.** No errata or corrections to this review were found (checked
+  2026-12-10).
