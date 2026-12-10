@@ -49,7 +49,7 @@ uis <- lapply(models, function(m) rxode2::rxode(readModelDb(m)))
 doseLevels <- names(models)
 ```
 
-The output `bwcfb` is the placebo-corrected percentage change in body weight
+The output `bw_pctcfb` is the placebo-corrected percentage change in body weight
 (negative = weight loss); time is the duration of treatment in weeks. There is
 no dose event and no drug concentration: each model is an algebraic function of
 time.
@@ -142,7 +142,7 @@ collects them.
 | `eta_study_emax` (variance) | 1.360^2 | 2.773^2 | 0.585^2 | not estimated ('-') | Table II 'omega Emax' (an SD; see below) |
 | `eta_study_et50` (variance) | 17.088^2 | 15.460^2 | 7.918^2 | 3.302^2 | Table II 'omega ET50' (an SD; see below) |
 | `addSd` (%, arm of 100) | 0.062 | 0.100 | 0.327 | 0.010 | Table II 'epsilon'; weighting from Equation III |
-| `bwcfb <- emaxArm * time / (et50Arm + time)` | | | | | Equations II-III, XI-XIV |
+| `bw_pctcfb <- emaxArm * time / (et50Arm + time)` | | | | | Equations II-III, XI-XIV |
 | `emaxArm <- emax + eta_study_emax`, `et50Arm <- et50 + eta_study_et50` | | | | | Methods equations IV-V (additive form) |
 | endpoint definition (percent of baseline, control-arm change subtracted) | | | | | Equation I; Equations II-III; Methods 'Model establishment' |
 
@@ -166,7 +166,7 @@ typ <- bind_rows(lapply(doseLevels, function(d) {
     events = data.frame(id = 1L, time = grid, evid = 0L, amt = 0),
     returnType = "data.frame"
   )
-  tibble(dose = d, time = s$time, bwcfb = s$bwcfb)
+  tibble(dose = d, time = s$time, bw_pctcfb = s$bw_pctcfb)
 }))
 
 chk <- typ |>
@@ -174,8 +174,8 @@ chk <- typ |>
   mutate(closed = emax * time / (et50 + time))
 stopifnot(
   nrow(chk) == 4 * length(grid),
-  max(abs(chk$bwcfb - chk$closed)) < 1e-8,
-  all(chk$bwcfb[chk$time == 0] == 0)
+  max(abs(chk$bw_pctcfb - chk$closed)) < 1e-8,
+  all(chk$bw_pctcfb[chk$time == 0] == 0)
 )
 
 # E(ET50) = Emax / 2 by construction; checks that ET50 is in weeks and enters
@@ -185,11 +185,11 @@ half <- bind_rows(lapply(seq_len(4), function(i) {
     events = data.frame(id = 1L, time = printed$et50[i], evid = 0L, amt = 0),
     returnType = "data.frame"
   )
-  tibble(dose = doseLevels[i], ratio = s$bwcfb / printed$emax[i])
+  tibble(dose = doseLevels[i], ratio = s$bw_pctcfb / printed$emax[i])
 }))
 stopifnot(max(abs(half$ratio - 0.5)) < 1e-10)
 
-ggplot(typ, aes(time, bwcfb, colour = dose)) +
+ggplot(typ, aes(time, bw_pctcfb, colour = dose)) +
   geom_line(linewidth = 0.9) +
   labs(
     x = "Duration of dapagliflozin treatment (weeks)",
@@ -264,7 +264,7 @@ sims <- bind_rows(lapply(doseLevels, function(d) {
   s <- rxode2::rxSolve(uis[[d]], events = ev[, c("id", "time", "evid", "amt")],
     returnType = "data.frame"
   )
-  tibble(dose = d, id = s$id, time = s$time, bwcfb = s$bwcfb)
+  tibble(dose = d, id = s$id, time = s$time, bw_pctcfb = s$bw_pctcfb)
 }))
 stopifnot(identical(as.integer(table(sims$dose)[doseLevels]),
   as.integer(nArm * lengths(vpcGrid))))
@@ -272,8 +272,8 @@ stopifnot(identical(as.integer(table(sims$dose)[doseLevels]),
 bands <- sims |>
   group_by(dose, time) |>
   summarise(
-    lo = quantile(bwcfb, 0.025), med = median(bwcfb),
-    hi = quantile(bwcfb, 0.975), .groups = "drop"
+    lo = quantile(bw_pctcfb, 0.025), med = median(bw_pctcfb),
+    hi = quantile(bw_pctcfb, 0.975), .groups = "drop"
   ) |>
   mutate(dose = factor(dose, levels = doseLevels))
 

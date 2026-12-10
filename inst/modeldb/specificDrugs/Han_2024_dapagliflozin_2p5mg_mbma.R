@@ -8,7 +8,7 @@ Han_2024_dapagliflozin_2p5mg_mbma <- function() {
     "Han 2024 Table I). The endpoint is the drug-arm change minus the ",
     "concurrent control-arm change, both expressed as a percentage of ",
     "baseline weight, and follows an Emax-in-time curve ",
-    "bwcfb = Emax * t / (ET50 + t) with Emax = -3.04 percent and ",
+    "bw_pctcfb = Emax * t / (ET50 + t) with Emax = -3.04 percent and ",
     "ET50 = 30.8 weeks (Han 2024 Equation XI, Table II model ",
     "A). The paper fitted one separate model per dose level; the ",
     "other three doses are modellib('Han_2024_dapagliflozin_5mg_mbma'), ",
@@ -35,7 +35,7 @@ Han_2024_dapagliflozin_2p5mg_mbma <- function() {
   units <- list(
     time = "week (duration of dapagliflozin treatment; ET50 is reported in weeks)",
     dosing = "n/a (one model per dose level; this model is the 2.5 mg/day fit and consumes no rxode2 dose events)",
-    concentration = "percent/percent (bwcfb is the study-arm mean PLACEBO-CORRECTED percentage change from baseline in body weight, drug-arm change minus control-arm change; negative = weight loss. There is no drug-concentration output. The slash satisfies checkModelConventions unit parsing.)"
+    concentration = "percent/percent (bw_pctcfb is the study-arm mean PLACEBO-CORRECTED percentage change from baseline in body weight, drug-arm change minus control-arm change; negative = weight loss. There is no drug-concentration output. The slash satisfies checkModelConventions unit parsing.)"
   )
 
   # Han 2024 Methods (Model establishment, equations VIII-X) screened the
@@ -138,7 +138,7 @@ Han_2024_dapagliflozin_2p5mg_mbma <- function() {
     # Placebo-corrected percentage change from baseline in body weight
     # (Han 2024 Equations II-III and XI): 0 at time 0, Emax / 2 at
     # time = ET50, approaching Emax as time grows.
-    bwcfb <- emaxArm * time / (et50Arm + time)
-    bwcfb ~ add(addSd)
+    bw_pctcfb <- emaxArm * time / (et50Arm + time)
+    bw_pctcfb ~ add(addSd)
   })
 }
