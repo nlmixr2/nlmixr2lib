@@ -10050,6 +10050,10 @@ navbar:
         href: articles/Zhao_2015_teicoplanin.html
       - text: "Teicoplanin (Zhou 2025)"
         href: articles/Zhou_2025_teicoplanin.html
+      - text: "Teicoplanin crcl (Nakayama 2006)"
+        href: articles/Nakayama_2006_teicoplanin.html
+      - text: "Teicoplanin crclalb (Nakayama 2006)"
+        href: articles/Nakayama_2006_teicoplanin.html
       - text: "Telapristone (Morris 2011)"
         href: articles/Morris_2011_telapristone.html
       - text: "Telavancin (VanWart 2025)"
@@ -13718,6 +13722,7 @@ articles:
   - articles/Nakao_2019_afatinib
   - articles/Nakashima_2015_valproic_acid_seizure_control
   - articles/Nakatani_2013_E2110_rat
+  - articles/Nakayama_2006_teicoplanin
   - articles/Namour_2015_filgotinib
   - articles/Nanga_2019_tacrolimus_metaanalysis
   - articles/Narwal_2013_sifalimumab
