@@ -106,14 +106,14 @@ Abdelgawad_2022_rifampicin <- function() {
       notes = paste(
         "Outpatients are the reference group for the absorption effect.",
         "Hospitalized patients were too ill to start treatment as outpatients",
-        "but did not need intensive care. Together with DEATH_12WK this",
+        "but did not need intensive care. Together with DEATH_WITHIN_12WK this",
         "rebuilds the control stream PATIENT column (0 = outpatient,",
         "1 = hospitalized and survived, 2 = hospitalized and died within",
         "12 weeks): OUTPATIENT = as.integer(PATIENT == 0)."
       ),
       source_name = "PATIENT (HOSPITALIZED = 1 - OUTPATIENT)"
     ),
-    DEATH_12WK = list(
+    DEATH_WITHIN_12WK = list(
       description = "1 = hospitalized patient died within 12 weeks of starting tuberculosis treatment; 0 = survived 12 weeks",
       units = "(binary)",
       type = "binary",
@@ -123,7 +123,7 @@ Abdelgawad_2022_rifampicin <- function() {
         "hospitalized patients (11 of 60 died). Only read for hospitalized",
         "patients (OUTPATIENT = 0); set to 0 for outpatients, whose 12-week",
         "outcome was not recorded (control stream DIED = -99).",
-        "DEATH_12WK = as.integer(PATIENT == 2)."
+        "DEATH_WITHIN_12WK = as.integer(PATIENT == 2)."
       ),
       source_name = "DIED (PATIENT == 2)"
     )
@@ -247,8 +247,8 @@ Abdelgawad_2022_rifampicin <- function() {
 
     # Patient-group factor (control stream PATKAMTT: 1 for outpatients,
     # THETA(9) for hospitalized survivors, THETA(10) for hospitalized deaths).
-    hosp_surv <- (1 - OUTPATIENT) * (1 - DEATH_12WK)
-    hosp_death <- (1 - OUTPATIENT) * DEATH_12WK
+    hosp_surv <- (1 - OUTPATIENT) * (1 - DEATH_WITHIN_12WK)
+    hosp_death <- (1 - OUTPATIENT) * DEATH_WITHIN_12WK
     patkamtt <- OUTPATIENT + hosp_surv * e_hosp_surv_ka + hosp_death * e_hosp_death_ka
 
     # Covariate effects on CL and V.

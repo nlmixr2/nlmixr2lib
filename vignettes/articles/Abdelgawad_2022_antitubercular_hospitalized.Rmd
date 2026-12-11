@@ -114,10 +114,10 @@ rnorm_trunc <- function(n, mean, sd, lower, upper) {
 }
 
 groups <- tibble::tribble(
-  ~group,                   ~OUTPATIENT, ~DEATH_12WK, ~wt_median, ~frac_female, ~dbil_median, ~dbil_q1, ~dbil_q3,
-  "Outpatients",            1,           0,           57,         0.25,         6,            4,        8,
-  "Hospitalized survivors", 0,           0,           55,         0.51,         5,            2.25,     8,
-  "Hospitalized deaths",    0,           1,           54,         0.55,         8,            6,        10
+  ~group,                   ~OUTPATIENT, ~DEATH_WITHIN_12WK, ~wt_median, ~frac_female, ~dbil_median, ~dbil_q1, ~dbil_q3,
+  "Outpatients",            1,           0,                  57,         0.25,         6,            4,        8,
+  "Hospitalized survivors", 0,           0,                  55,         0.51,         5,            2.25,     8,
+  "Hospitalized deaths",    0,           1,                  54,         0.55,         8,            6,        10
 )
 group_levels <- groups$group
 n_per_group <- 200
@@ -128,7 +128,7 @@ cohort <- bind_rows(lapply(seq_len(nrow(groups)), function(i) {
     id = (i - 1L) * n_per_group + seq_len(n_per_group),
     group = g$group,
     OUTPATIENT = g$OUTPATIENT,
-    DEATH_12WK = g$DEATH_12WK,
+    DEATH_WITHIN_12WK = g$DEATH_WITHIN_12WK,
     WT = rnorm_trunc(n_per_group, g$wt_median, 9, 35, 88),
     SEXF = rbinom(n_per_group, 1, g$frac_female),
     # Log-normal with the Table 2 median and an interquartile ratio matching
@@ -246,7 +246,7 @@ ggplot(vpc_data, aes(tad, p50)) +
 dbil_grid <- data.frame(DBIL = c(1, 2, 3, 4, 6, 8, 10, 15, 20, 30, 40))
 ev_dbil <- dbil_grid |>
   mutate(id = seq_len(n()), time = 0, evid = 0L, amt = 0, cmt = "central",
-         OCC = 2L, FFM = 43.5, OUTPATIENT = 1, DEATH_12WK = 0)
+         OCC = 2L, FFM = 43.5, OUTPATIENT = 1, DEATH_WITHIN_12WK = 0)
 cl_dbil <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Abdelgawad_2022_rifampicin")), events = ev_dbil) |>
   as.data.frame() |>
   select(id, cl) |>
@@ -273,7 +273,7 @@ factor divides the whole mean absorption time.
 
 ```{r mat}
 ev_mat <- groups |>
-  select(group, OUTPATIENT, DEATH_12WK) |>
+  select(group, OUTPATIENT, DEATH_WITHIN_12WK) |>
   mutate(id = seq_len(n()), time = 0, evid = 0L, amt = 0, cmt = "central",
          OCC = 2L, FFM = 43.5, DBIL = 6)
 mat <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Abdelgawad_2022_rifampicin")), events = ev_mat) |>
@@ -330,7 +330,7 @@ auc_identity <- function(model, amt, covs, cl_expected) {
   auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
   data.frame(model = model, auc = auc, expected = amt / cl_expected, cmax = max(s$Cc))
 }
-base_cov <- list(OCC = 2L, FFM = 43.5, OUTPATIENT = 1, DEATH_12WK = 0, DBIL = 6)
+base_cov <- list(OCC = 2L, FFM = 43.5, OUTPATIENT = 1, DEATH_WITHIN_12WK = 0, DBIL = 6)
 identity_tab <- bind_rows(
   auc_identity("Abdelgawad_2022_rifampicin", 600, base_cov, 8.82),
   auc_identity("Abdelgawad_2022_rifampicin", 600, modifyList(base_cov, list(FFM = 50, DBIL = 12)), 8.82 * (50 / 43.5)^0.75 * 2^-0.333),
@@ -475,7 +475,7 @@ typical rifampicin profile matches the published outpatient median.
 * **Missing conjugated bilirubin.** The control stream sets the bilirubin
   effect to 1 when the value is missing; supply `DBIL = 6` umol/L for that.
 * **Patient group covariates.** The paper's three-level patient status is
-  encoded as `OUTPATIENT` and `DEATH_12WK`. Death within 12 weeks is an
+  encoded as `OUTPATIENT` and `DEATH_WITHIN_12WK`. Death within 12 weeks is an
   outcome observed after sampling, so these models describe that stratum and
   cannot be used to predict exposure for an individual patient at the start
   of treatment.

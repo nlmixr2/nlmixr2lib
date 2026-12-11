@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Abdelgawad 2022 rifampicin, isoniazid and pyrazinamide ([doi:10.12688/wellcomeopenres.17660.3](https://doi.org/10.12688/wellcomeopenres.17660.3)) -- South African adults hospitalized with HIV-associated tuberculosis and tuberculosis outpatients (registers the covariate `DEATH_12WK`).
+- Add Abdelgawad 2022 rifampicin, isoniazid and pyrazinamide ([doi:10.12688/wellcomeopenres.17660.3](https://doi.org/10.12688/wellcomeopenres.17660.3)) -- South African adults hospitalized with HIV-associated tuberculosis and tuberculosis outpatients (registers the covariate `DEATH_WITHIN_12WK`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
