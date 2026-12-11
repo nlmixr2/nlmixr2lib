@@ -4150,6 +4150,8 @@ navbar:
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Flunixin cattle pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "Flunixin horse (Kuroda 2022)"
+        href: articles/Kuroda_2022_flunixin_horse.html
       - text: "Flunixin swine pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
       - text: "Fluorouracil (Arshad 2020)"
@@ -13173,6 +13175,7 @@ articles:
   - articles/Kunarajah_2017_doxorubicin
   - articles/Kunisawa_2014_olprinone
   - articles/Kunisawa_2015_landiolol
+  - articles/Kuroda_2022_flunixin_horse
   - articles/Kuroda_2023_cephalothin
   - articles/Kuroda_2024_quinidine_horse
   - articles/Kurosawa_2021_bedaquiline

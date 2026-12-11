@@ -1,0 +1,469 @@
+---
+title: "Flunixin in Thoroughbred horses (Kuroda 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flunixin in Thoroughbred horses (Kuroda 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kuroda_2022_flunixin_horse"))$reference`
+* Article: <https://doi.org/10.1111/evj.13532>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9546317/>
+
+Kuroda 2022 is a population pharmacokinetic analysis of the nonsteroidal
+anti-inflammatory drug flunixin, given intravenously as flunixin meglumine, in
+Thoroughbred horses. Its purpose is medication control in racing: the fitted
+model drives a Monte Carlo simulation of 5000 virtual horses from which the
+authors read statistical detection times against the international screening
+limits (ISL) of the International Federation of Horseracing Authorities
+(1 ng/mL in plasma, 100 ng/mL in urine).
+
+The model is a three-compartment disposition system fitted in Phoenix NLME 8.3
+jointly to plasma and urine concentrations. Urine is not a compartment: its
+concentration is the plasma concentration multiplied by a steady-state
+urine-to-plasma ratio `Rss` (`furine` here), which the authors estimated only
+from urine collected 24 h or more after a dose, once the drug had reached
+pseudo-distribution equilibrium. The urine output therefore describes the
+post-distribution phase and should not be read in the first hours after a dose,
+when the observed urine concentrations are several hundred times plasma
+(Figure 1 and Table 1 of the paper).
+
+Every volume and clearance is reported per kilogram of body weight, so the
+packaged model multiplies each by `WT` with an exponent of 1. Doses are in mg,
+and because the regimen is 1.1 mg/kg, body weight cancels out of every
+concentration in this vignette.
+
+```{r model}
+mod <- readModelDb("Kuroda_2022_flunixin_horse")
+ui <- rxode2::rxode(mod)
+
+# Typical values read back out of the packaged model, so the checks below
+# cannot drift away from the ini() block.
+ini_df <- ui$iniDf
+theta <- setNames(ini_df$est, ini_df$name)[!is.na(ini_df$ntheta)]
+tv <- list(
+  vc = exp(theta[["lvc"]]), vp = exp(theta[["lvp"]]), vp2 = exp(theta[["lvp2"]]),
+  cl = exp(theta[["lcl"]]), q = exp(theta[["lq"]]), q2 = exp(theta[["lq2"]]),
+  furine = exp(theta[["lfurine"]])
+)
+dose_mg_per_kg <- 1.1
+```
+
+# Population
+
+Twenty healthy female Thoroughbred horses aged 3 to 10 years and weighing
+428-530 kg were studied at the Equine Research Institute of the Japan Racing
+Association. Ten received a single 1.1 mg/kg IV bolus of flunixin (Banamine 5%)
+and ten received 1.1 mg/kg q 24 h for 5 days (doses at 0, 24, 48, 72 and 96 h).
+Only mares were used, for convenience of urine collection; the authors note no
+sex difference in flunixin disposition has been reported. Straw bedding was
+replaced daily to prevent oral recycling of urinary flunixin. Plasma was
+sampled for 240 h after the single dose and for 240 h after the last of the
+multiple doses; urine was collected by catheter.
+
+The same information is in the model's `population` metadata.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Three-compartment structure, parameters V, V2, V3, CL, CL2, CL3 | -- | Methods, Pharmacokinetic analysis |
+| `lvc` (V) | 0.149 L/kg | Table 2, typical value (single run) |
+| `lvp` (V2) | 0.012 L/kg | Table 2 |
+| `lvp2` (V3) | 0.029 L/kg | Table 2 |
+| `lcl` (CL) | 0.047 L/kg/h | Table 2 |
+| `lq` (CL2) | 0.00015 L/kg/h | Table 2 |
+| `lq2` (CL3) | 0.00443 L/kg/h | Table 2 |
+| `lfurine` (Rss) | 36.8 | Table 2; Methods (urine proportional to plasma) |
+| `etalvc` ... `etalfurine` | CV 2.0, 4.2, 19.1, 30.0, 14.8, 10.3, 55.5% | Table 2 CV% column, converted with Equation 2 |
+| Exponential IIV | -- | Equation 1 |
+| `propSd` (shared by plasma and urine) | 0.30 | Table 3, tvCMultStdev (bootstrap median) |
+| `addSd` (plasma) | 0.063 ng/mL | Table 3, stdev0 (bootstrap median) |
+| `addSd_Curine` (urine) | 0.080 ng/mL | Table 3, stdev1 (bootstrap median) |
+| Residual form `f * (1 + eps1) + eps2` | -- | Equation 4 |
+| Per-kilogram scaling by `WT` | -- | Table 2 and Table 3 units |
+| `Cc <- central / vc * 1000` (ng/mL) | -- | Figures 1, 2 and 4 axes |
+| `Curine <- furine * Cc` | -- | Methods, Pharmacokinetic analysis |
+
+# Structural checks against the published secondary parameters
+
+Table 3 reports the bootstrap medians of the secondary parameters. They are
+computed from the bootstrap replicates, not from the single-run estimates the
+model carries, so a few percent of difference is expected.
+
+```{r secondary}
+k10 <- tv$cl / tv$vc
+k12 <- tv$q / tv$vc
+k21 <- tv$q / tv$vp
+k13 <- tv$q2 / tv$vc
+k31 <- tv$q2 / tv$vp2
+rate_matrix <- matrix(
+  c(
+    -(k10 + k12 + k13), k21, k31,
+    k12, -k21, 0,
+    k13, 0, -k31
+  ),
+  nrow = 3, byrow = TRUE
+)
+half_lives <- sort(log(2) / -Re(eigen(rate_matrix)$values))
+vss <- tv$vc + tv$vp + tv$vp2
+mrt <- vss / tv$cl
+# Equation 5: EPC = dose per 24 h / clearance per 24 h; IPC = EPC / 500;
+# IUC = IPC * Rss.
+epc <- dose_mg_per_kg / (tv$cl * 24) * 1000
+ipc <- epc / 500
+iuc <- ipc * tv$furine
+
+secondary <- tibble::tibble(
+  Parameter = c(
+    "Half-life alpha (h)", "Half-life beta (h)", "Half-life gamma (h)",
+    "Vss (L/kg)", "MRT (h)", "EPC (ng/mL)", "IPC (ng/mL)", "IUC (ng/mL)"
+  ),
+  Model = c(half_lives, vss, mrt, epc, ipc, iuc),
+  Published = c(2.0, 5.1, 58.8, 0.191, 4.2, 995.9, 2.0, 73.0),
+  Source = c(rep("Table 3", 5), rep("Table 4", 3))
+) |>
+  mutate(`Difference (%)` = 100 * (Model - Published) / Published)
+
+knitr::kable(secondary, digits = c(0, 3, 3, 0, 1))
+
+# Deterministic arithmetic on the typical values. The largest difference is the
+# alpha half-life (1.89 vs 2.0 h, about 6%), which is the bootstrap-median vs
+# single-run difference, not a transcription error: a misread volume or
+# clearance moves these by tens of percent.
+stopifnot(all(abs(secondary$`Difference (%)`) < 8))
+```
+
+# Virtual cohort
+
+The paper's Monte Carlo simulation used 5000 horses. Here 200 horses per
+regimen are simulated, the four regimens of Table 5: a single 1.1 mg/kg dose,
+1.1 mg/kg q 12 h for 1 day (two doses), q 24 h for 5 days and q 12 h for 5 days
+(ten doses). Body weights are drawn uniformly over the study range; they cancel
+out of the concentrations.
+
+```{r cohort}
+rxode2::rxSetSeed(20221005)
+n_per_arm <- 200
+
+regimens <- tibble::tribble(
+  ~regimen,       ~ii, ~n_doses,
+  "Single",        24,        1,
+  "q 12 h 1 d",    12,        2,
+  "q 24 h 5 d",    24,        5,
+  "q 12 h 5 d",    12,       10
+) |>
+  mutate(last_dose = ii * (n_doses - 1), arm = row_number())
+
+make_arm <- function(regimen, ii, n_doses, last_dose, arm, obs_times) {
+  ids <- (arm - 1) * n_per_arm + seq_len(n_per_arm)
+  wt <- stats::runif(n_per_arm, 428, 530)
+  dose_times <- ii * (seq_len(n_doses) - 1)
+  doses <- expand.grid(id = ids, time = dose_times) |>
+    mutate(evid = 1L, amt = dose_mg_per_kg * wt[match(id, ids)])
+  obs <- expand.grid(id = ids, time = sort(unique(c(0, obs_times + last_dose)))) |>
+    mutate(evid = 0L, amt = 0, dvid = 1L)
+  bind_rows(doses, obs) |>
+    mutate(
+      cmt = "central",
+      WT = wt[match(id, ids)],
+      regimen = regimen,
+      last_dose = last_dose
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+# A 0.5 h grid from the last dose to 320 h after it resolves the detection
+# times, which the paper reports in whole hours (the longest Table 5 entry is
+# 217 h).
+dt_grid <- seq(0, 320, by = 0.5)
+events <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  make_arm(r$regimen, r$ii, r$n_doses, r$last_dose, r$arm, dt_grid)
+}))
+
+# The model has two endpoints (Cc, Curine). Observation rows are tagged
+# dvid = 1 (the plasma endpoint) on the central state; Curine is an algebraic
+# function of Cc and is returned as a column on every row.
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("regimen", "last_dose"),
+  returnType = "data.frame",
+  useLinCmt = FALSE
+)
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Curine))
+```
+
+# Detection times (Table 5)
+
+The detection time of a horse is the last time after the last dose at which its
+concentration is at or above the screening limit. As in the paper, it is taken
+from the individual predictions (no residual error): "Monte Carlo simulation was
+used to generate plasma and urine concentrations of a virtual population of
+5000 horses using individual predictions (IPRED)".
+
+```{r detection-times}
+detection <- sim |>
+  mutate(tad = time - last_dose) |>
+  filter(tad >= 0) |>
+  group_by(regimen, id) |>
+  summarise(
+    plasma = max(tad[Cc >= 1], 0),
+    urine = max(tad[Curine >= 100], 0),
+    .groups = "drop"
+  )
+
+quantile_levels <- c(0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95)
+sim_q <- detection |>
+  pivot_longer(c(plasma, urine), names_to = "matrix", values_to = "dt") |>
+  group_by(matrix, regimen) |>
+  reframe(quantile = 100 * quantile_levels, simulated = quantile(dt, quantile_levels))
+
+published_q <- tibble::tribble(
+  ~quantile, ~`plasma.Single`, ~`plasma.q 12 h 1 d`, ~`plasma.q 24 h 5 d`, ~`plasma.q 12 h 5 d`,
+  ~`urine.Single`, ~`urine.q 12 h 1 d`, ~`urine.q 24 h 5 d`, ~`urine.q 12 h 5 d`,
+  5,  47,  53,  58,  76, 30, 37, 38,  45,
+  10, 49,  55,  62,  84, 32, 40, 41,  48,
+  25, 52,  60,  70, 107, 35, 44, 45,  56,
+  50, 57,  68,  91, 139, 39, 49, 51,  68,
+  75, 64,  87, 121, 170, 42, 55, 59,  84,
+  90, 74, 112, 149, 199, 46, 61, 68, 104,
+  95, 84, 128, 164, 217, 49, 65, 75, 117
+) |>
+  pivot_longer(-quantile, names_to = c("matrix", "regimen"), names_sep = "\\.", values_to = "published")
+
+dt_cmp <- inner_join(sim_q, published_q, by = c("matrix", "regimen", "quantile")) |>
+  mutate(
+    regimen = factor(regimen, levels = regimens$regimen),
+    `Difference (%)` = 100 * (simulated - published) / published
+  ) |>
+  arrange(matrix, regimen, quantile)
+
+dt_cmp |>
+  select(matrix, regimen, quantile, simulated, published, `Difference (%)`) |>
+  dplyr::rename(
+    Matrix = matrix, Regimen = regimen, `Quantile (%)` = quantile,
+    `Simulated (h)` = simulated, `Kuroda 2022 Table 5 (h)` = published
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 1, 0, 1), caption = "Detection-time quantiles after the last 1.1 mg/kg dose. Replicates Table 5 of Kuroda 2022.")
+```
+
+```{r detection-plot, fig.height = 5}
+ggplot(dt_cmp, aes(quantile, simulated, colour = regimen)) +
+  geom_line() +
+  geom_point(aes(y = published), shape = 4, size = 2) +
+  facet_wrap(~matrix, scales = "free_y", labeller = labeller(matrix = c(
+    plasma = "Plasma (ISL 1 ng/mL)", urine = "Urine (ISL 100 ng/mL)"
+  ))) +
+  labs(
+    x = "Quantile of the virtual population (%)", y = "Detection time after last dose (h)",
+    colour = "Regimen",
+    caption = "Lines: simulated; crosses: Kuroda 2022 Table 5."
+  ) +
+  theme_bw()
+```
+
+```{r detection-assert}
+dt_median <- dt_cmp |> filter(quantile == 50)
+dt_plasma <- dt_cmp |> filter(matrix == "plasma")
+stopifnot(
+  # The medians are the structural check. A mis-transcribed clearance or
+  # distribution volume moves every regimen's median by tens of percent. With
+  # 2000 horses per arm the plasma medians land within 2% of Table 5; at 200
+  # per arm the sampling SE of a median is about 4%, hence the 15% bound.
+  all(abs(dt_median$`Difference (%)`[dt_median$matrix == "plasma"]) < 15),
+  # Urine adds the 55.5% CV of Rss; the single-dose median runs about 14%
+  # above Table 5 systematically (see Assumptions and deviations), so the
+  # urine bound is wider.
+  all(abs(dt_median$`Difference (%)`[dt_median$matrix == "urine"]) < 25),
+  # Envelope over all plasma quantiles, robust to which simulated horses land
+  # in the tails.
+  median(abs(dt_plasma$`Difference (%)`)) < 15
+)
+```
+
+The plasma medians reproduce Table 5 to within a few hours for every regimen,
+including the prolongation after repeated dosing that is the paper's main
+regulatory point: the 1 ng/mL limit falls in the slow terminal phase
+(half-life about 56 h), where the peripheral compartment V2 has accumulated
+drug over five days. The urine medians are also close. In both matrices the
+simulated distribution is wider than the published one: the plasma lower tail
+runs up to about 25% shorter, and the urine upper tail up to about 50% longer,
+which follows from the 55.5% between-horse CV of Rss. See Assumptions and
+deviations.
+
+# Concentration-time profiles (Figure 1 and Figure 4)
+
+```{r profiles}
+# Typical-value profiles for one 500 kg horse under the two studied regimens.
+typ_events <- bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = dose_mg_per_kg * 500, evid = 1L),
+  tibble::tibble(id = 2L, time = 24 * (0:4), amt = dose_mg_per_kg * 500, evid = 1L),
+  tibble::tibble(id = 1L, time = seq(0, 240, by = 0.5), amt = 0, evid = 0L),
+  tibble::tibble(id = 2L, time = seq(0, 336, by = 0.5), amt = 0, evid = 0L)
+) |>
+  mutate(cmt = "central", WT = 500, dvid = ifelse(evid == 0L, 1L, NA_integer_)) |>
+  arrange(id, time, desc(evid))
+
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_events, returnType = "data.frame", useLinCmt = FALSE) |>
+  mutate(study = ifelse(id == 1, "Single administration", "Multiple administrations (q 24 h x 5)"))
+
+typ |>
+  select(study, time, Plasma = Cc, Urine = Curine) |>
+  pivot_longer(c(Plasma, Urine), names_to = "matrix", values_to = "conc") |>
+  filter(conc > 0) |>
+  ggplot(aes(time, conc, linetype = matrix)) +
+  geom_line() +
+  geom_hline(yintercept = c(1, 100), colour = "grey50", linetype = "dotted") +
+  scale_y_log10(limits = c(0.01, 1e6)) +
+  facet_wrap(~study, scales = "free_x") +
+  labs(
+    x = "Time after first dose (h)", y = "Flunixin (ng/mL)", linetype = NULL,
+    caption = paste(
+      "Typical horse. Compare with Figure 1 of Kuroda 2022. Dotted lines: ISL",
+      "(1 ng/mL plasma, 100 ng/mL urine). Urine is modelled from 24 h after a dose only."
+    )
+  ) +
+  theme_bw()
+```
+
+Figure 4 of the paper is a visual predictive check after a single dose. The
+simulated observations below add the Equation 4 residual error to the
+individual predictions of the single-dose arm.
+
+```{r vpc}
+set.seed(20221005)
+vpc_df <- sim |>
+  filter(regimen == "Single", time %in% c(0.5, 1, 3, 6, 9, 24, 30, 48, 72, 96, 120, 144, 168, 192, 216, 240)) |>
+  mutate(
+    Plasma = Cc * (1 + theta[["propSd"]] * rnorm(n())) + theta[["addSd"]] * rnorm(n()),
+    Urine = Curine * (1 + theta[["propSd"]] * rnorm(n())) + theta[["addSd_Curine"]] * rnorm(n())
+  ) |>
+  select(time, Plasma, Urine) |>
+  pivot_longer(-time, names_to = "matrix", values_to = "conc") |>
+  filter(!(matrix == "Urine" & time < 24)) |>
+  group_by(matrix, time) |>
+  summarise(
+    p10 = quantile(conc, 0.1), p50 = quantile(conc, 0.5), p90 = quantile(conc, 0.9),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(time)) +
+  geom_ribbon(aes(ymin = pmax(p10, 0.01), ymax = p90), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  scale_y_log10() +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = "Flunixin (ng/mL)",
+    caption = "Simulated 10th-90th percentiles and median after a single 1.1 mg/kg dose. Compare with Figure 4 of Kuroda 2022."
+  ) +
+  theme_bw()
+```
+
+# NCA of the simulated single dose (PKNCA)
+
+The paper reports no NCA of its own beyond the Table 1 ranges and the
+model-derived secondary parameters of Table 3. The simulated single-dose plasma
+profiles are analysed with PKNCA and compared with the Table 3 bootstrap medians
+for clearance (the text's 0.046 L/kg/h), Vss, MRT and the terminal half-life.
+Concentrations are converted to ug/mL (= mg/L) and the dose is given per
+kilogram so the outputs come out per kilogram.
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(regimen == "Single", !is.na(Cc), time <= 240) |>
+  mutate(conc = Cc / 1000, treatment = "1.1 mg/kg single IV") |>
+  select(id, time, conc, treatment)
+nca_dose <- nca_conc |>
+  distinct(id, treatment) |>
+  mutate(time = 0, dose = dose_mg_per_kg)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(
+  start = 0, end = Inf, c0 = TRUE, cl.obs = TRUE, vss.obs = TRUE,
+  mrt.iv.obs = TRUE, half.life = TRUE, aucinf.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_nca <- tibble::tibble(
+  treatment = "1.1 mg/kg single IV",
+  cl.obs = 0.046, vss.obs = 0.191, mrt.iv.obs = 4.2, half.life = 58.8
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cl.obs = "L/kg/h", vss.obs = "L/kg", mrt.iv.obs = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated single-dose NCA (median of 200 horses) vs. Kuroda 2022 Table 3 bootstrap medians. * differs from reference by >20%.")
+
+c0_sim <- as.data.frame(nca_res) |> filter(PPTESTCD == "c0")
+c0_range <- range(c0_sim$PPORRES)
+```
+
+The simulated back-extrapolated initial concentration ranges over
+`r sprintf("%.2f-%.2f", c0_range[1], c0_range[2])` ug/mL against the observed
+6.54-9.91 ug/mL of Table 1. The simulated range is narrow because the reported
+between-horse CV of the central volume is only 2%.
+
+# Assumptions and deviations
+
+* **Supplement.** The paper's Supporting Information (EVJ-54-979-s001.docx) is a
+  German translation of the summary and holds no model information.
+* **No erratum** was found (Europe PMC correction list and journal page,
+  checked 2026-12-11).
+* **Typical values** are the single-run final estimates of Table 2. Table 3
+  gives bootstrap medians of the same parameters, which differ by up to 8%
+  (tvV3 0.030, tvCL 0.05); the text quotes the bootstrap median clearance
+  (0.046 L/kg/h) and Rss (37.1).
+* **Residual error** is reported only as bootstrap medians (Table 3), which are
+  used. Table 3 prints the two additive SDs in "ng/L"; the Methods say the
+  additive SD has "the same units as plasma concentration (ug/mL)". Both are
+  read as ng/mL: the paper's figures are drawn in ng/mL, the plasma assay goes
+  down to 0.1 ng/mL, and the individual fits in Figure 2 stay tight down to
+  0.1 ng/mL, which an additive SD of 0.063 ug/mL (63 ng/mL) would not allow.
+* **Urine residual error.** Table 3 lists one proportional SD (tvCMultStdev)
+  and two additive SDs (stdev0, stdev1). Equation 4 applies one proportional
+  and one additive term; the packaged model uses the proportional SD for both
+  matrices, stdev0 as the plasma additive SD and stdev1 as the urine additive
+  SD. The paper does not state which additive SD belongs to which matrix. The
+  error model is the Phoenix additive-plus-multiplicative form, with variance
+  `addSd^2 + (propSd * f)^2`, which is nlmixr2's default `combined2`. The
+  residual error does not affect the detection times, which use individual
+  predictions.
+* **Urine model domain.** `Curine = furine * Cc` was fitted to urine collected
+  24 h or more after a dose. Before then observed urine concentrations are far
+  above `furine * Cc` (Table 1 urine Cmax 270-420 ug/mL at 3-6 h). The urine
+  detection times are all beyond 24 h, inside the fitted domain.
+* **Between-horse variability** follows the Table 2 CV% column through
+  Equation 2. Table 2 also lists ranges of the individual post hoc estimates,
+  and for V, V2, CL2 and CL3 these ranges are much wider than the reported CVs
+  allow (for example CL3 ranges 0.00183-0.01369 L/kg/h, a 7.5-fold spread,
+  against a CV of 10.3%). The paper does not explain this. The CVs are used as
+  printed: with them, the simulated plasma detection-time medians reproduce
+  Table 5 for all four regimens. No covariances are reported, and none are
+  included. The simulated detection-time distributions are wider than Table 5
+  (plasma lower tail, urine upper tail; the single-dose urine median is also
+  about 14% longer than published). The authors' simulation ("individual
+  predictions (IPRED) (eta was as estimated)") is not described in enough
+  detail to say why. Nothing here was adjusted to narrow the distributions.
+* **Body weight.** Parameters are per kilogram and multiplied by `WT`; with a
+  mg/kg dose the concentrations do not depend on weight.
+* **Cohort size.** 200 horses per regimen rather than the paper's 5000, which
+  widens the sampling noise of the outer quantiles; the assertions are on
+  medians.
