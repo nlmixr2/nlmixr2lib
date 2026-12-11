@@ -4,9 +4,10 @@ Zhang_2023_vancomycin_separate <- function() {
     "overweight and obese adolescents (10-18 years) and adults (29-88 years)",
     "with population-specific covariate models (Zhang 2023 'final separate",
     "model'). In adolescents clearance and central volume scale linearly with",
-    "standard weight (weight for length, age and sex; reference 47 kg) and",
-    "males have 21% higher clearance; in adults clearance scales with",
-    "standard weight (weight for length; reference 67 kg) by an estimated",
+    "standard weight (BMI-method ideal body weight, IBW: weight for height at",
+    "the BMI-for-age 50th percentile; reference 47 kg) and males have 21%",
+    "higher clearance; in adults clearance scales with standard weight (IBW",
+    "at BMI 22 kg/m^2; reference 67 kg) by an estimated",
     "power exponent and declines linearly with age (reference 68 years), and",
     "the central volume has no covariate. Typical clearance, volumes,",
     "variability and residual error are shared by both populations."
@@ -21,16 +22,18 @@ Zhang_2023_vancomycin_separate <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list(
-    WT_STANDARD = list(
-      description = "Standard weight (weight expected for the subject's length, and for age and sex in adolescents)",
+    IBW = list(
+      description = "Ideal body weight by the BMI method (the paper's 'standard weight': weight for the subject's height at a reference BMI)",
       units = "kg",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Adolescents: WT_STANDARD = BMI_P50 * (HT/100)^2, where BMI_P50 is the",
-        "CDC 2000 BMI-for-age 50th percentile for the subject's age and sex",
-        "(Eq. 1). Adults: WT_STANDARD = 22 * (HT/100)^2 (Eq. 2). Computed",
-        "outside the model. Reference 47 kg (adolescents, linear on CL and Vc)",
+        "BMI-method IBW, which the paper calls standard weight. Adolescents:",
+        "IBW = BMI_P50 * (HT/100)^2, where BMI_P50 is the CDC 2000",
+        "BMI-for-age 50th percentile for the subject's age and sex (Eq. 1).",
+        "Adults: IBW = 22 * (HT/100)^2 (Eq. 2; the Lemmens 2005 formula).",
+        "HT in cm. Not the Devine-family IBW: supply the BMI-method value.",
+        "Computed outside the model. Reference 47 kg (adolescents, linear on CL and Vc)",
         "and 67 kg (adults, power exponent 0.842 on CL); study ranges",
         "21.3-81.6 kg (adolescents) and 49.5-83.7 kg (adults) (Table 1)."
       ),
@@ -140,9 +143,9 @@ Zhang_2023_vancomycin_separate <- function() {
 
   ini({
     # Structural parameters: Zhang 2023 Table 2, 'Separate model' block.
-    # TVCL2 is the CL of a female adolescent at WT_STANDARD 47 kg and of an
-    # adult aged 68 years at WT_STANDARD 67 kg; TVVc2 is the Vc of an
-    # adolescent at WT_STANDARD 47 kg and of every adult.
+    # TVCL2 is the CL of a female adolescent at IBW 47 kg and of an
+    # adult aged 68 years at IBW 67 kg; TVVc2 is the Vc of an
+    # adolescent at IBW 47 kg and of every adult.
     lcl <- log(3.99); label("Clearance at the population reference values (L/h)") # Table 2: TVCL2 = 3.99 L/h (RSE 3%)
     lvc <- log(22.7); label("Central volume at the population reference values (L)") # Table 2: TVVc2 = 22.7 L (RSE 4%)
     lq <- log(2.43); label("Intercompartmental clearance (L/h)") # Table 2: Q = 2.43 L/h (RSE 6%)
@@ -151,7 +154,7 @@ Zhang_2023_vancomycin_separate <- function() {
     # Covariate effects
     e_sexm_cl <- 1.21; label("CL multiplier for male vs female adolescents (unitless)") # Table 2: theta4 = 1.21 (RSE 4%)
     e_age_cl <- -0.00990; label("Linear slope of (AGE - 68) on adult CL (1/year)") # Table 2: theta5 = -0.00990 (RSE 32%)
-    e_wtstandard_cl <- 0.842; label("Power exponent of (WT_STANDARD/67) on adult CL (unitless)") # Table 2: theta6 = 0.842 (RSE 39%)
+    e_ibw_cl <- 0.842; label("Power exponent of (IBW/67) on adult CL (unitless)") # Table 2: theta6 = 0.842 (RSE 39%)
 
     # Between-subject variability printed as CV%; omega^2 = log(1 + CV^2).
     etalcl ~ 0.0388 # Table 2: IIV CL 19.9% (RSE 8%); log(1 + 0.199^2) = 0.0388
@@ -170,10 +173,10 @@ Zhang_2023_vancomycin_separate <- function() {
     #   Vc_adults      = TVVc2
     # The adolescent standard-weight exponents were estimated at 1.09 (CL)
     # and 1.10 (Vc) and then fixed to 1 (Results), giving the linear terms.
-    cl_adol <- (WT_STANDARD / 47) * e_sexm_cl^(1 - SEXF)
-    cl_adult <- (1 + e_age_cl * (AGE - 68)) * (WT_STANDARD / 67)^e_wtstandard_cl
+    cl_adol <- (IBW / 47) * e_sexm_cl^(1 - SEXF)
+    cl_adult <- (1 + e_age_cl * (AGE - 68)) * (IBW / 67)^e_ibw_cl
     cl <- exp(lcl + etalcl) * (ADOLESCENT * cl_adol + (1 - ADOLESCENT) * cl_adult)
-    vc <- exp(lvc) * (ADOLESCENT * (WT_STANDARD / 47) + (1 - ADOLESCENT))
+    vc <- exp(lvc) * (ADOLESCENT * (IBW / 47) + (1 - ADOLESCENT))
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 
