@@ -1,0 +1,350 @@
+---
+title: "Neopetasitenine and petasitenine simplified PBPK (Yanagi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Neopetasitenine and petasitenine simplified PBPK (Yanagi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yanagi et al. (2021) built a simplified physiologically based pharmacokinetic
+(PBPK) model for the pyrrolizidine alkaloid neopetasitenine (acetylfukinotoxin),
+a constituent of the edible plant *Petasites japonicus* (Japanese "fuki"), and
+its deacetylated carcinogenic metabolite petasitenine (fukinotoxin). The rat
+model was fitted to plasma data after single 1.0 mg/kg oral doses; a human model
+was obtained by allometric scale-up and used for forward-dosimetry simulation of
+toxicity-case exposures.
+
+* Rat citation: `r rxode2::rxode(readModelDb("Yanagi_2021_neopetasitenine_rat"))$reference`
+* Article: [J Toxicol Sci 2021;46(9):391-399](https://doi.org/10.2131/jts.46.391)
+
+Two model files are packaged, both walked through below:
+
+* `Yanagi_2021_neopetasitenine_rat` -- the rat model fitted to the in vivo data.
+* `Yanagi_2021_neopetasitenine_human` -- the allometrically scaled human model.
+
+## Structure
+
+Each compound moves through four compartments of the Yamazaki-group simplified
+PBPK framework (Kamiya et al. 2020, 2021; Miura et al. 2021): a gut
+(chemical-receptor) depot, a liver, a kidney, and a central (systemic
+circulation) blood compartment. States are amounts; the plasma concentration the
+paper plots is the blood concentration divided by the blood:plasma ratio
+(`Cc = cb / bpr`). Neopetasitenine is deacetylated in the liver to petasitenine
+at a fraction `fm` = 0.1 of the parent hepatic intrinsic clearance. The
+differential-equation system is Materials and Methods p. 394:
+
+```
+d/dt(Xg)  = -ka * Xg
+Vh dCh/dt = ka*Xg - Qh*Ch*Rb/Kp,h - CLh,int*(Ch/Kp,h)*fu,p + Qh*Cb
+V1 dCb/dt = -(Qh+Qr)*Cb + Qh*Ch*Rb/Kp,h + Qr*Cr*Rb/Kp,r
+Vr dCr/dt = Qr*Cb - Qr*Cr*Rb/Kp,r - CLr*(Cr/Kp,r)*fu,p
+```
+
+with the matching metabolite equations (subscript m), the metabolite liver state
+gaining `fm * CLh,int * (Ch/Kp,h) * fu,p` from the parent.
+
+# Population
+
+The rat model was fitted to three 7-week-old male Sprague-Dawley rats dosed
+orally at 1.0 mg/kg of neopetasitenine or petasitenine, with plasma sampled
+0.083-8 h post-dose and quantified by LC-MS/MS (Materials and Methods, p. 393).
+The human model carries no subjects: it simulates plasma and hepatic
+concentrations for a virtual 70 kg adult at three daily oral regimens taken from
+reported toxicity cases (EFSA 2011) -- a lethal 3.0 mg/kg/day for 4 days, a
+hepatic veno-occlusive-disease 1.3 mg/kg/day for 2 weeks, and the lowest
+long-term dose 0.015 mg/kg/day for 90 days (Results and Discussion, p. 396).
+
+```{r population}
+readModelDb("Yanagi_2021_neopetasitenine_rat")()$population$species
+readModelDb("Yanagi_2021_neopetasitenine_human")()$population$dose_range
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry. Both species share Table 1 physicochemistry and the metabolic ratio;
+structural parameters come from the species-specific column of Table 2.
+
+| Parameter | Rat | Human | Source |
+|-----------|-----|-------|--------|
+| `lka` (neopetasitenine ka) | 5.72 /h | 4.25 /h | Table 2 PBPK |
+| `lvc` (neopetasitenine V1) | 0.413 L | 116 L | Table 2 PBPK |
+| `lclint` (neopetasitenine CLh,int) | 1.33 L/h | 200 L/h | Table 2 PBPK |
+| `lka_peta` (petasitenine ka) | 6.68 /h | 4.97 /h | p.394 text; human = rat x 0.744 |
+| `lvc_peta` (petasitenine V1) | 0.501 L | 141 L | Table 2 PBPK |
+| `lclint_peta` (petasitenine CLh,int) | 0.118 L/h | 17.7 L/h | Table 2 PBPK |
+| `clr`, `clr_peta` (renal CL) | 0.055, 0.065 L/h | 2.35, 2.78 L/h | Table 2 PBPK |
+| `qh` = `qr` (blood flow) | 0.853 L/h | 96.6 L/h | Methods p.394 |
+| `vliver`, `vkidney` | 8.5, 3.7 mL | 1.5, 0.28 L | Methods p.394 |
+| `fafg` (Fa.Fg) | 0.559 | 0.559 | Table 2 PBPK |
+| `fm` (metabolic ratio) | 0.1 | 0.1 | p.394 text |
+| `bpr`, `bpr_peta` | 0.754, 0.826 | same | Table 1 |
+| `fup`, `fup_peta` | 0.860, 0.752 | same | Table 1 |
+| `lkp_liver`, `lkp_liver_peta` | 0.765, 0.674 | same | Table 1 |
+| `d/dt` system (8 states) | n/a | n/a | Methods p.394 equations |
+
+# Rat model -- reproducing Figure 1B/1C and Table 2
+
+The rat model is deterministic (no between-subject variability was reported), so
+the typical-value solve (`zeroRe()`) is the model's full prediction. Observation
+rows name the ODE state `central` and carry `dvid = 1L`; `rxode2` returns both
+the parent (`Cc`) and metabolite (`Cc_peta`) plasma concentrations as columns.
+Doses are the full absolute amount in ug; the model applies the bioavailable
+fraction `Fa.Fg` through `f(depot)`.
+
+```{r rat-sim}
+rat <- readModelDb("Yanagi_2021_neopetasitenine_rat") |> rxode2::zeroRe()
+
+rat_bw <- 0.25 # kg; the reference body weight used for the rat-to-human scaling
+dose_ug <- 1.0 * rat_bw * 1000 # 1.0 mg/kg -> ug
+
+obs_times <- seq(0, 8, by = 0.02)
+rat_events_neo <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_ug, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  data.frame(id = 1L, time = obs_times, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+)
+rat_events_peta <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_ug, evid = 1L, cmt = "depot_peta", dvid = NA_integer_),
+  data.frame(id = 1L, time = obs_times, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+)
+
+sim_neo <- rxode2::rxSolve(rat, rat_events_neo, useLinCmt = FALSE) |> as.data.frame()
+sim_peta <- rxode2::rxSolve(rat, rat_events_peta, useLinCmt = FALSE) |> as.data.frame()
+```
+
+```{r rat-figure-1b}
+# Replicates Figure 1B of Yanagi 2021: plasma neopetasitenine and petasitenine
+# after a single 1.0 mg/kg oral dose of neopetasitenine in rats.
+sim_neo |>
+  dplyr::select(time, Neopetasitenine = Cc, Petasitenine = Cc_peta) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "Cp") |>
+  ggplot(aes(time, Cp, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ng/mL)",
+    title = "Figure 1B -- neopetasitenine dosed (rat)",
+    caption = "Replicates Figure 1B of Yanagi 2021."
+  )
+```
+
+```{r rat-figure-1c}
+# Replicates Figure 1C of Yanagi 2021: plasma petasitenine after a single
+# 1.0 mg/kg oral dose of petasitenine in rats.
+sim_peta |>
+  ggplot(aes(time, Cc_peta)) +
+  geom_line(linewidth = 0.8, colour = "#00BFC4") +
+  labs(
+    x = "Time (h)", y = "Petasitenine plasma concentration (ng/mL)",
+    title = "Figure 1C -- petasitenine dosed (rat)",
+    caption = "Replicates Figure 1C of Yanagi 2021."
+  )
+```
+
+## PKNCA validation against Table 2
+
+Table 2 reports model-estimated Cmax and AUC(0-8 h) for the neopetasitenine-dosed
+rat: neopetasitenine Cmax 100 ng/mL, AUC 109 ng*h/mL; petasitenine Cmax 21
+ng/mL, AUC 86 ng*h/mL. NCA on the simulated curves should reproduce these (the
+model was fitted to the same data).
+
+```{r pknca-parent}
+nca_one <- function(sim, conc_col, label) {
+  df <- sim |>
+    dplyr::transmute(id = 1L, time, Cc = .data[[conc_col]], treatment = label) |>
+    dplyr::filter(!is.na(Cc))
+  df <- dplyr::bind_rows(
+    df,
+    df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  conc <- PKNCA::PKNCAconc(df, Cc ~ time | treatment + id)
+  dose <- PKNCA::PKNCAdose(
+    data.frame(id = 1L, time = 0, amt = dose_ug, treatment = label),
+    amt ~ time | treatment + id
+  )
+  ivl <- data.frame(start = 0, end = 8, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = ivl))
+}
+
+nca_neo_parent <- nca_one(sim_neo, "Cc", "neopetasitenine")
+nca_neo_metab <- nca_one(sim_neo, "Cc_peta", "petasitenine")
+
+published_neo <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "neopetasitenine", 100, 109
+)
+published_metab <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "petasitenine", 21, 86
+)
+
+cmp_neo <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_neo_parent, reference = published_neo, by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"), tolerance_pct = 20
+)
+cmp_metab <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_neo_metab, reference = published_metab, by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"), tolerance_pct = 20
+)
+
+knitr::kable(
+  dplyr::bind_rows(cmp_neo, cmp_metab),
+  caption = "Simulated vs. Table 2 estimated NCA (rat, neopetasitenine dosed). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The simulated Cmax and AUC(0-8 h) land within a couple of percent of the Table 2
+estimates, confirming the rat structure, parameters, and the `Cc = cb / bpr`
+plasma relationship.
+
+## Kidney:plasma ratio sensitivity
+
+Table 1 does not tabulate the kidney:plasma ratio, so the model sets it equal to
+the liver:plasma ratio. The kidney here is flow-limited (renal clearance is much
+smaller than renal blood flow), so this ratio has a negligible effect on the
+plasma profile. Doubling it leaves the neopetasitenine plasma curve essentially
+unchanged:
+
+```{r rat-kpr-sensitivity}
+# Double both kidney:plasma ratios and re-solve.
+rat_hi <- readModelDb("Yanagi_2021_neopetasitenine_rat")() |>
+  rxode2::zeroRe() |>
+  rxode2::ini(lkp_kidney = log(2 * 0.765), lkp_kidney_peta = log(2 * 0.674))
+sim_hi <- rxode2::rxSolve(rat_hi, rat_events_neo, useLinCmt = FALSE) |> as.data.frame()
+
+max_rel_diff <- max(abs(sim_hi$Cc - sim_neo$Cc) / max(sim_neo$Cc))
+stopifnot(max_rel_diff < 0.01)
+sprintf("Max relative change in neopetasitenine plasma from doubling Kp,r: %.4f", max_rel_diff)
+```
+
+# Human model -- reproducing the forward-dosimetry concentrations
+
+The human model is dosed with multiple daily oral administrations. The paper
+reports mean plasma concentrations (AUC over 24 h divided by 24) on the last day
+of each regimen: 3.0 mg/kg/day for 4 days gives neopetasitenine 27 and
+petasitenine 30 ng/mL; 1.3 mg/kg/day for 14 days gives 12 and 13 ng/mL (Results
+and Discussion, p. 396).
+
+```{r human-sim}
+human <- readModelDb("Yanagi_2021_neopetasitenine_human") |> rxode2::zeroRe()
+human_bw <- 70 # kg
+
+mean_last_day <- function(mgkg, ndays) {
+  dose <- mgkg * human_bw * 1000 # ug/day
+  tt <- seq(0, 24 * ndays, by = 0.1)
+  ev <- dplyr::bind_rows(
+    data.frame(
+      id = 1L, time = 24 * (0:(ndays - 1)), amt = dose, evid = 1L,
+      cmt = "depot", dvid = NA_integer_
+    ),
+    data.frame(id = 1L, time = tt, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  )
+  r <- rxode2::rxSolve(human, ev, useLinCmt = FALSE) |> as.data.frame()
+  win <- r$time >= 24 * (ndays - 1) & r$time <= 24 * ndays
+  trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2) / 24
+  data.frame(
+    regimen = sprintf("%g mg/kg/day x%dd", mgkg, ndays),
+    neopetasitenine = trap(r$time[win], r$Cc[win]),
+    petasitenine = trap(r$time[win], r$Cc_peta[win])
+  )
+}
+
+human_means <- dplyr::bind_rows(mean_last_day(3.0, 4), mean_last_day(1.3, 14))
+knitr::kable(
+  human_means |>
+    dplyr::mutate(
+      neopetasitenine = round(neopetasitenine, 1),
+      petasitenine = round(petasitenine, 1),
+      published = c("27 / 30", "12 / 13")
+    ) |>
+    dplyr::rename(
+      "Regimen" = regimen,
+      "Neopetasitenine (ng/mL)" = neopetasitenine,
+      "Petasitenine (ng/mL)" = petasitenine,
+      "Published neo / peta" = published
+    ),
+  caption = "Human mean last-day plasma concentrations vs. Yanagi 2021 p.396.",
+  align = c("l", "r", "r", "r")
+)
+
+# Structural gate: the simulated means must track the published values closely.
+stopifnot(
+  abs(human_means$neopetasitenine[1] - 27) < 3,
+  abs(human_means$petasitenine[1] - 30) < 3,
+  abs(human_means$neopetasitenine[2] - 12) < 3,
+  abs(human_means$petasitenine[2] - 13) < 3
+)
+```
+
+```{r human-figure-1d}
+# Replicates Figure 1D of Yanagi 2021: plasma neopetasitenine / petasitenine
+# after 3.0 mg/kg/day neopetasitenine for 4 days in a 70 kg human.
+dose <- 3.0 * human_bw * 1000
+tt <- seq(0, 96, by = 0.1)
+ev_1d <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 24 * (0:3), amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  data.frame(id = 1L, time = tt, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+)
+rxode2::rxSolve(human, ev_1d, useLinCmt = FALSE) |>
+  as.data.frame() |>
+  dplyr::select(time, Neopetasitenine = Cc, Petasitenine = Cc_peta) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "Cp") |>
+  ggplot(aes(time, Cp, colour = Analyte)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ng/mL)",
+    title = "Figure 1D -- 3.0 mg/kg/day neopetasitenine x4 days (human)",
+    caption = "Replicates Figure 1D of Yanagi 2021."
+  )
+```
+
+# Assumptions and deviations
+
+- **Metabolic ratio `fm` = 0.1.** The printed metabolite liver equation carries
+  the parent's full `CLh,int` on its formation term, but the text (p. 394) states
+  the metabolic ratio to petasitenine is 0.1, and the in vitro deacetylation rate
+  (2.0 uL/min/mg) is about one-tenth of the total neopetasitenine elimination
+  rate (35 uL/min/mg microsomal protein). The maintainers therefore apply
+  `fm = 0.1` as the formation fraction; the parent's full hepatic intrinsic
+  clearance is retained on the parent elimination term. With this reading the
+  packaged model reproduces the Table 2 metabolite Cmax (21 ng/mL) and AUC (86
+  ng*h/mL) within a couple of percent.
+- **Kidney:plasma ratio.** Table 1 tabulates only the liver:plasma ratio, so the
+  maintainers set the kidney:plasma ratio equal to it for each compound. The
+  kidney is flow-limited, so this choice has a negligible effect on the plasma
+  prediction (shown above: doubling it changes the plasma curve by < 1%).
+- **Equal hepatic and renal blood flows.** The text gives a single blood-flow
+  value for "(Qh and Qr)" in each species, so the hepatic and renal flows are set
+  equal (0.853 L/h rat, 96.6 L/h human).
+- **Human metabolite absorption rate.** The human petasitenine `ka` is not
+  tabulated; the maintainers scaled the rat value (6.68 /h) by the same 0.744
+  rat-to-human factor the paper applies to the parent, giving 4.97 /h. It is only
+  used when petasitenine is dosed directly; the paper's human simulations dose
+  only neopetasitenine.
+- **Metabolite oral depot.** A gut depot for petasitenine (`depot_peta`) is
+  included so the same model can reproduce the direct-petasitenine case (Figure
+  1C) by dosing it; when only neopetasitenine is dosed this compartment stays
+  empty and the model matches the printed coupled equations exactly.
+- **No variability or residual error.** The paper reports a deterministic
+  forward-dosimetry fit with no between-subject variability and no residual-error
+  model, so the model carries no etas and `propSd` / `propSd_Cc_peta` are fixed
+  placeholders.
+- **Reference body weight.** The rat absolute dose is computed for a 0.25 kg rat,
+  the reference weight the authors used for the rat-to-human renal-clearance
+  scaling (Methods, p. 394).
+- No correction notice for this article was found as of 2026-12-11.
