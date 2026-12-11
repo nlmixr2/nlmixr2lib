@@ -164,8 +164,17 @@ sim_ttp <- rxode2::rxSolve(mod_ttp, ev_ttp, keep = "risk", returnType = "data.fr
 ## Closed-form check
 
 ```{r ttp-closed-form}
-sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_ttp), ev_ttp, keep = "risk",
-  returnType = "data.frame")
+# Typical-value solve: rxode2 warns that this multi-subject solve has no
+# omega, which is intended, so only that warning is muffled.
+sim_typ <- withCallingHandlers(
+  rxode2::rxSolve(rxode2::zeroRe(mod_ttp), ev_ttp, keep = "risk",
+    returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
 expected <- base[as.character(sim_typ$risk)] + slope[as.character(sim_typ$risk)] * sim_typ$time
 # Same parameters on both sides: a tight bound is correct here.
 stopifnot(max(abs(sim_typ$ttp - expected)) < 1e-6)
@@ -245,7 +254,17 @@ tgrid <- seq(0, 183, by = 1)
 ev_tscc <- merge(tscc_cohort, data.frame(time = tgrid)) |>
   dplyr::mutate(evid = 0L, cmt = "cumhaz") |>
   dplyr::arrange(id, time)
-sim_tscc <- rxode2::rxSolve(mod_tscc, ev_tscc, returnType = "data.frame")
+# The TSCC model has no random effects, so rxode2 warns that a multi-subject
+# solve has no omega; subjects differ only by baseline TTP, which is intended,
+# so only that warning is muffled.
+sim_tscc <- withCallingHandlers(
+  rxode2::rxSolve(mod_tscc, ev_tscc, returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
 ```
 
 ## Closed-form check
