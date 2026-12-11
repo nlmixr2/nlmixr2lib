@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Passot 2016 infliximab ([doi:10.1080/19420862.2016.1216741](https://doi.org/10.1080/19420862.2016.1216741)) -- adults and children with ankylosing spondylitis, psoriatic arthritis, rheumatoid arthritis, Crohn's disease or ulcerative colitis.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

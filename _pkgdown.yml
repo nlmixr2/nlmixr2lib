@@ -5052,6 +5052,8 @@ navbar:
         href: articles/Hanzel_2021_infliximab.html
       - text: "Infliximab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
+      - text: "Infliximab (Passot 2016)"
+        href: articles/Passot_2016_infliximab.html
       - text: "Infliximab (Samuels 2025)"
         href: articles/Samuels_2025_infliximab.html
       - text: "Infliximab (Song 2025)"
@@ -13890,6 +13892,7 @@ articles:
   - articles/ParraGuillen_2013_tumor_immunotherapy
   - articles/ParraGuillen_2025_v937
   - articles/Passey_2011_tacrolimus
+  - articles/Passot_2016_infliximab
   - articles/Pastuszak_2021_testosteroneUndecanoate
   - articles/Patel_2011_fluconazole
   - articles/Patel_2015_oseltamivir
