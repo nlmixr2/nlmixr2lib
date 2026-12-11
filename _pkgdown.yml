@@ -8448,6 +8448,8 @@ navbar:
         href: articles/SaeHeng_2022_quinine_phenobarbital.html
       - text: "Quinine rat (Maciel 2024)"
         href: articles/Maciel_2024_quinine.html
+      - text: "Quinine rat (Michels 2019)"
+        href: articles/Michels_2019_quinine.html
       - text: "Quinine rat (Sheng 2016)"
         href: articles/Sheng_2016_quinine_rat.html
       - text: "Quinpirole rat brain (vandenBrink 2019)"
@@ -13595,6 +13597,7 @@ articles:
   - articles/Michalickova_2020_riociguat
   - articles/Michalon_2025_cliramitug
   - articles/Michelet_2025_BI754111_mpbpk
+  - articles/Michels_2019_quinine
   - articles/Mielke_2025_fluorouracil_pbpk
   - articles/Mikhailova_2026_dapagliflozin_mpbpk
   - articles/Milakovic_2024_linezolid

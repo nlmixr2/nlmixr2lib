@@ -30728,8 +30728,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** specific
 - **Reference category:** 0. With `FORM_QUININE_NCEUD` it forms a three-level formulation factor (free / NCP80 / NCEUD); the two indicators are mutually exclusive and both 0 means free quinine.
 - **Source aliases:**
-  - `NCP80` -- formulation label in Maciel 2024 Tables 1-3 (`V2_NCP80`, `Emax_NCP80`) and in Michels 2019.
-- **Example models:** `Maciel_2024_quinine_rat.R` (rat whole-blood PK: V2 = 0.204 L/kg vs 0.066 for free quinine; with `FORM_QUININE_NCEUD` it also forms the either-nanocapsule term `nc = FORM_QUININE_NCP80 + FORM_QUININE_NCEUD` that sets CL = 0.059 L/h/kg and V1 = 0.028 L/kg), `Maciel_2024_quinine_mouse.R` (allometric mouse PK with additive V2 shift +4.494 L/kg; Emax = 0.025 1/h vs 0.055 for free quinine).
+  - `NCP80` -- formulation label in Maciel 2024 Tables 1-3 (`V2_NCP80`, `Emax_NCP80`) and in Michels 2019 Table 4 (`beta_Q_CATNCP80`, `beta_V2_NCP80`).
+- **Example models:** `Maciel_2024_quinine_rat.R` (rat whole-blood PK: V2 = 0.204 L/kg vs 0.066 for free quinine; with `FORM_QUININE_NCEUD` it also forms the either-nanocapsule term `nc = FORM_QUININE_NCP80 + FORM_QUININE_NCEUD` that sets CL = 0.059 L/h/kg and V1 = 0.028 L/kg), `Maciel_2024_quinine_mouse.R` (allometric mouse PK with additive V2 shift +4.494 L/kg; Emax = 0.025 1/h vs 0.055 for free quinine), `Michels_2019_quinine_rat.R` (rat plasma PK, Monolix log-scale effects: beta = -1.71 on Q and +1.91 on V2).
 - **Notes:** Specific scope because the contrast is one nanoencapsulated product against its own free-drug comparator. Models that use one shared effect for both coatings (Maciel 2024 "NC" on CL and V1) form the sum of the two indicators inside `model()` rather than reading a third column, so the data never carry a redundant `NC` flag. A model of a different quinine nanocarrier registers its own `FORM_QUININE_<carrier>` sibling.
 
 ### FORM_QUININE_NCEUD (**canonical for the Eudragit RS100 (cationic) quinine nanocapsule indicator**)
@@ -30739,8 +30739,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** specific
 - **Reference category:** 0. Mutually exclusive with `FORM_QUININE_NCP80`; both 0 means free quinine.
 - **Source aliases:**
-  - `NCEUD` -- formulation label in Maciel 2024 Tables 1-3 (`V2_NCEUD`, `Emax_NCEUD`) and in Michels 2019.
-- **Example models:** `Maciel_2024_quinine_rat.R` (V2 = 0.099 L/kg vs 0.066 for free quinine, plus the shared nanocapsule CL and V1), `Maciel_2024_quinine_mouse.R` (additive V2 shift +0.274 L/kg; Emax = 0.069 1/h vs 0.055 for free quinine).
+  - `NCEUD` -- formulation label in Maciel 2024 Tables 1-3 (`V2_NCEUD`, `Emax_NCEUD`) and in Michels 2019 Table 4 (`beta_V1_CATNCEUD`, `beta_Q_CATNCEUD`).
+- **Example models:** `Maciel_2024_quinine_rat.R` (V2 = 0.099 L/kg vs 0.066 for free quinine, plus the shared nanocapsule CL and V1), `Maciel_2024_quinine_mouse.R` (additive V2 shift +0.274 L/kg; Emax = 0.069 1/h vs 0.055 for free quinine), `Michels_2019_quinine_rat.R` (rat plasma PK, Monolix log-scale effects: beta = -3.59 on Q and -1.29 on V1).
 - **Notes:** See `FORM_QUININE_NCP80` for how the shared "either nanocapsule" effect is formed.
 
 ### FORM_DRL17822_ASD (**canonical for the DRL-17822 amorphous solid dispersion formulation indicator**)
