@@ -1,0 +1,340 @@
+---
+title: "HIV-1 NNRTI and InSTI monotherapy exposure-response MBMA (Xu 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 NNRTI and InSTI monotherapy exposure-response MBMA (Xu 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Xu_2016_nnrti_mbma"))$reference`
+* Article: <https://doi.org/10.1111/cts.12395> (open access, PMC5351339)
+* Models:
+  * `Xu_2016_nnrti_mbma` -- nonnucleoside reverse transcriptase inhibitors
+  * `Xu_2016_insti_mbma` -- integrase strand transfer inhibitors
+
+Xu 2016 is a model-based meta-analysis (MBMA) of 14 randomised,
+placebo-controlled, short-term (7-14 day) monotherapy trials in HIV-1-infected
+adults. Within each drug class, the viral-load decline of every compound is
+described by ONE exposure-response curve once the steady-state trough is
+normalised by the compound's in vitro potency (`Ctrough / IP`). The paper fits
+the two classes separately, so they are packaged as two model files that share
+this article.
+
+For drug class *k* the model is (Xu 2016 Eqs. 1-3)
+
+$$
+\Delta VL = E_0 + E_{max,t} \cdot \frac{C^\gamma}{EC_{50}^\gamma + C^\gamma},
+\qquad
+E_{max,t} = E_{max} \left(1 - e^{-K_{on} t}\right),
+\qquad
+C = \frac{C_{trough}}{IP}
+$$
+
+with, for NNRTIs only, $E_{max} = -3.81 \cdot (\text{baseline} / 4.55)^{1.81}$,
+where the baseline is the arm's log10 viral load (Table 2 footnote a).
+
+```{r load}
+uiN <- rxode2::rxode(readModelDb("Xu_2016_nnrti_mbma"))
+uiI <- rxode2::rxode(readModelDb("Xu_2016_insti_mbma"))
+uiN$description
+uiI$description
+```
+
+# Population
+
+Fourteen trials were included (Table 1): nine NNRTI trials (doravirine,
+efavirenz, etravirine, IDX899, lersivirine, MK-1, nevirapine, RDEA806,
+rilpivirine; 7 days of treatment except 14 days for efavirenz and nevirapine)
+and five InSTI trials (cabotegravir, dolutegravir, elvitegravir, MK-2,
+raltegravir; 10 days). Arms held 2 to 21 patients. All patients were HIV-1
+infected and treatment-naive, aged 17 years or older; the elvitegravir trial
+reported combined results for treatment-naive and treatment-experienced
+patients and was used as reported. The paper does not tabulate patient
+demographics. Two trials were unpublished Merck studies (MK-1 and MK-2).
+
+```{r population}
+str(uiN$population)
+str(uiI$population)
+```
+
+# Source trace
+
+| Equation / parameter | NNRTI | InSTI | Source location |
+|----------------------|-------|-------|-----------------|
+| Structure `VL = E0 + Edrug + eta + eps` | -- | -- | Xu 2016 Eq. 1 |
+| Sigmoid Emax in `C = Ctrough / IP` | -- | -- | Xu 2016 Eq. 2 |
+| `Emax,t = Emax * (1 - exp(-Kon * t))` | -- | -- | Xu 2016 Eq. 3 |
+| `emax` (log10 copies/mL) | -3.81 | -3.20 | Table 2, 'Emax' |
+| `e_hiv_vload_emax` (exponent on baseline / 4.55) | 1.81 | -- | Table 2, 'Baseline effect on Emax' and footnote a |
+| `lec50` = log(EC50) (unitless) | log(0.458) | log(0.113) | Table 2, 'EC50 (Unitless)' |
+| `hill` (gamma) | 1.78 | 1 (fixed) | Table 2, 'gamma' |
+| `lemax_exp_kdes` = log(Kon) (1/day) | log(0.0986) | log(0.129) | Table 2, 'Kon (1/day)' |
+| `e0` (placebo) | 0 (fixed) | 0 (fixed) | Eq. 1; not reported (non-parametric per trial and time) |
+| Trial random effect `omega^2 / N`, residual `sigma^2 / N` | not reported | not reported | Eq. 1 text |
+| In vitro potency `IC50_HIV1` per compound | Table 1 | Table 1 | Table 1, 'In vitro potency (nM)' |
+| `Ctrough / IP` at the approved dose | Table 1 | Table 1 | Table 1, last numeric row |
+
+# Prediction helper
+
+Both models are algebraic: there are no doses and no ODE states. Each
+prediction is one record carrying the time on treatment and the covariates.
+`d_viral_load` is the change from baseline relative to placebo (log10
+copies/mL), because the source's placebo term `E0` is not reported and is
+fixed at 0.
+
+```{r helper}
+# One record per prediction. rxSolve drops the id column for a single subject,
+# so the result is matched back to the input rows explicitly.
+predictDvl <- function(ui, ratio, day, blLog10 = 4.55) {
+  n <- max(length(ratio), length(day), length(blLog10))
+  d <- data.frame(
+    id = seq_len(n), time = rep_len(day, n), evid = 0, amt = 0,
+    CTROUGH = rep_len(ratio, n), IC50_HIV1 = 1,
+    HIV_VLOAD = 10^rep_len(blLog10, n)
+  )
+  out <- rxode2::rxSolve(ui, d, returnType = "data.frame")
+  if (is.null(out$id)) {
+    stopifnot(nrow(out) == n)
+    return(out$d_viral_load)
+  }
+  idx <- match(seq_len(n), out$id)
+  stopifnot(!anyNA(idx), nrow(out) == n)
+  out$d_viral_load[idx]
+}
+
+# Percent of the maximal effect at the same day and baseline (Figure 4 scale).
+pctMax <- function(ui, ratio, day) {
+  100 * predictDvl(ui, ratio, day) / predictDvl(ui, 1e8, day)
+}
+```
+
+`CTROUGH` is supplied as the potency-normalised ratio itself with
+`IC50_HIV1 = 1`, since only the ratio enters either model. In a real
+application supply the trough and the potency in the same molar unit.
+
+# Gate 1: the class pharmacokinetic targets (Figure 4)
+
+Results: the NNRTI target is the `Ctrough / IP` ratio at which the median
+response reaches 99% of the maximal effect, **6.17**; the InSTI target is the
+ratio reaching 95%, **2.15**. These follow from EC50 and gamma alone, so the
+model must reproduce them to the rounding of the printed estimates.
+
+```{r gate-targets}
+tgt <- tibble::tibble(
+  class = c("NNRTI (day 7)", "InSTI (day 10)"),
+  ratio = c(6.17, 2.15),
+  published_pct = c(99, 95),
+  model_pct = c(pctMax(uiN, 6.17, 7), pctMax(uiI, 2.15, 10))
+)
+knitr::kable(tgt, digits = 2,
+             caption = "Percent of maximal viral-load decline at the published targets.")
+# Closed form, same drawn parameters on both sides: a tight bound is correct.
+stopifnot(abs(tgt$model_pct - tgt$published_pct) < 0.15)
+```
+
+# Gate 2: baseline viral load on the NNRTI Emax (Figure 3, Results)
+
+Results: "for a viral load baseline of 5.5 (log10 copies/mL), the maximum
+viral load change from baseline vs. placebo in NNRTIs would be ~2.3-fold
+greater when compared with a viral load baseline of 3.5." Figure 3 shows the
+day-7 curves for baselines 3.5 to 5.5 log10 copies/mL; their plateaus at
+`Ctrough / IP = 20` were digitised by the maintainers from the published figure.
+
+```{r gate-baseline}
+fold <- predictDvl(uiN, 1e8, 7, 5.5) / predictDvl(uiN, 1e8, 7, 3.5)
+fold
+stopifnot(abs(fold - 2.3) < 0.05)
+
+fig3 <- tibble::tibble(
+  baseline = c(3.5, 4, 4.5, 5, 5.5),
+  digitised = c(-1.17, -1.50, -1.86, -2.25, -2.68)
+) |>
+  mutate(model = predictDvl(uiN, 20, 7, baseline),
+         pct_diff = 100 * (model - digitised) / digitised)
+fig3 |>
+  rename("Baseline (log10 copies/mL)" = baseline,
+         "Figure 3, digitised" = digitised,
+         "Model" = model,
+         "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 2,
+               caption = "Day-7 NNRTI decline vs placebo at Ctrough/IP = 20 (Figure 3).")
+# Typical-value curve against a digitised typical-value curve: the only error
+# is the digitisation, about 0.02 log10 on this figure.
+stopifnot(all(abs(fig3$pct_diff) < 3))
+```
+
+The 2.3-fold figure and the five plateaus pin the covariate as a power of the
+baseline **on the log10 scale** centred at 4.55: a linear-scale baseline would
+give a fold change of `(10^5.5 / 10^3.5)^1.81`, about 4000.
+
+```{r figure-3}
+grid <- 10^seq(log10(0.1), log10(20), length.out = 80)
+expand.grid(ratio = grid, baseline = c(3.5, 4, 4.5, 5, 5.5)) |>
+  mutate(dvl = predictDvl(uiN, ratio, 7, baseline)) |>
+  ggplot(aes(ratio, dvl, colour = factor(baseline))) +
+  geom_line() +
+  scale_x_log10() +
+  labs(x = "Ctrough normalised by in vitro potency",
+       y = "Viral load change from baseline vs placebo (log10)",
+       colour = "Baseline\n(log10 copies/mL)",
+       title = "NNRTI, day 7: impact of baseline viral load",
+       caption = "Replicates the typical curves of Figure 3 of Xu 2016.")
+```
+
+# Figure 4: percent of maximal effect and the approved doses
+
+Table 1 gives `Ctrough / IP` at the approved dose for seven marketed drugs.
+Figure 4 places them on the class curves; the paper states that the approved
+NNRTI doses sit at about 99% of the maximal effect and the approved InSTI
+doses at about 95%. The lowest point in each panel of Figure 4 -- rilpivirine
+at about 98% and raltegravir at about 94% -- is reproduced in the table below
+(97.8% and 93.4%).
+
+```{r figure-4}
+approved <- tibble::tribble(
+  ~class,  ~drug,                       ~ratio,
+  "NNRTI", "Efavirenz 600 mg QD",       187,
+  "NNRTI", "Etravirine 200 mg BID",     10.2,
+  "NNRTI", "Nevirapine 200 mg QD",      34.6,
+  "NNRTI", "Rilpivirine 25 mg QD",      3.89,
+  "InSTI", "Dolutegravir 50 mg QD",     15.6,
+  "InSTI", "Elvitegravir 150 mg QD",    6.72,
+  "InSTI", "Raltegravir 400 mg BID",    1.61
+) |>
+  mutate(pct = ifelse(class == "NNRTI", pctMax(uiN, ratio, 7),
+                      pctMax(uiI, ratio, 10)))
+knitr::kable(approved, digits = c(0, 0, 2, 1),
+             caption = "Percent of maximal effect at the approved dose (Table 1 ratios).")
+
+curves <- bind_rows(
+  tibble::tibble(class = "NNRTI", ratio = 10^seq(-1, log10(250), length.out = 80)) |>
+    mutate(pct = pctMax(uiN, ratio, 7)),
+  tibble::tibble(class = "InSTI", ratio = 10^seq(-2, log10(120), length.out = 80)) |>
+    mutate(pct = pctMax(uiI, ratio, 10))
+)
+ggplot(curves, aes(ratio, pct)) +
+  geom_line() +
+  geom_point(data = approved, aes(colour = drug)) +
+  geom_vline(data = tibble::tibble(class = c("NNRTI", "InSTI"), x = c(6.17, 2.15)),
+             aes(xintercept = x), linetype = "dashed") +
+  facet_wrap(~class, scales = "free_x") +
+  scale_x_log10() +
+  labs(x = "In vitro potency normalised Ctrough",
+       y = "Viral load inhibition (% of maximum)", colour = NULL,
+       caption = "Replicates the median curves of Figure 4 of Xu 2016 (no uncertainty band).")
+```
+
+The curve values at the left edge of each Figure 4 panel, read by the
+maintainers from the figure (about 6% at a ratio of 0.1 for NNRTIs and about 8%
+at 0.01 for InSTIs), compare as follows:
+
+```{r figure-4-edges}
+edges <- c(NNRTI = pctMax(uiN, 0.1, 7), InSTI = pctMax(uiI, 0.01, 10))
+edges
+stopifnot(abs(edges[["NNRTI"]] - 6) < 1.5, abs(edges[["InSTI"]] - 8) < 1.5)
+```
+
+# Figure 1: decline against potency-normalised exposure
+
+Figure 1 overlays the fitted curve on the arm means, NNRTIs at day 7 and
+InSTIs at day 10. The paper does not say which baseline viral load the NNRTI
+curve was drawn at; the reference value 4.55 log10 copies/mL is used here. Its
+plateau, about -1.78 log10 copies/mL as read from the figure, corresponds to a
+baseline of about 4.4 under the model.
+
+```{r figure-1}
+fig1 <- bind_rows(
+  tibble::tibble(class = "NNRTI, day 7", ratio = 10^seq(-1.1, log10(150), length.out = 80)) |>
+    mutate(dvl = predictDvl(uiN, ratio, 7)),
+  tibble::tibble(class = "InSTI, day 10", ratio = 10^seq(-1.1, log10(13), length.out = 80)) |>
+    mutate(dvl = predictDvl(uiI, ratio, 10))
+)
+ggplot(fig1, aes(ratio, dvl)) +
+  geom_line() +
+  facet_wrap(~class, scales = "free_x") +
+  scale_x_log10() +
+  labs(x = "Ctrough normalised by in vitro potency",
+       y = "Viral load change from baseline vs placebo (log10)",
+       caption = "Replicates the fitted curves of Figure 1 of Xu 2016 (NNRTI at baseline 4.55).")
+
+insti_plateau <- predictDvl(uiI, 13, 10)
+c(model = insti_plateau, figure_1b = -2.23)
+stopifnot(abs(100 * (insti_plateau - (-2.23)) / -2.23) < 6)
+```
+
+The InSTI curve is about 3% deeper than the published plateau at the right edge
+of Figure 1b (-2.30 versus about -2.23 log10 copies/mL). The figure's y-axis
+has gridlines only every 0.5 log10, so the difference is within what can be
+read from it; the paper does not say whether its plotted curve includes a
+placebo term.
+
+# Time course of the maximal effect (Figure 2)
+
+The onset of the drug effect is the same for every compound in a class. At the
+class pharmacokinetic target:
+
+```{r figure-2}
+tc <- bind_rows(
+  tibble::tibble(class = "NNRTI (Ctrough/IP = 6.17)", day = seq(0, 14, by = 0.25)) |>
+    mutate(dvl = predictDvl(uiN, 6.17, day)),
+  tibble::tibble(class = "InSTI (Ctrough/IP = 2.15)", day = seq(0, 14, by = 0.25)) |>
+    mutate(dvl = predictDvl(uiI, 2.15, day))
+)
+ggplot(tc, aes(day, dvl, colour = class)) +
+  geom_line() +
+  labs(x = "Day of monotherapy", y = "Viral load change from baseline vs placebo (log10)",
+       colour = NULL,
+       caption = "Typical time course implied by Xu 2016 Eq. 3 (compare Figure 2).")
+```
+
+# Non-compartmental analysis
+
+Not applicable. Neither model has a pharmacokinetic layer: exposure enters as
+a supplied steady-state trough, and the output is a viral-load change, not a
+concentration. The checks above are the paper's own reported quantities.
+
+# Assumptions and deviations
+
+- **Placebo term fixed at 0.** Eq. 1 includes a non-parametric placebo effect
+  `E0` for each trial-time combination; none of those values is reported. `e0`
+  is fixed at 0, so the default output is the drug effect relative to placebo
+  -- the quantity Figures 3 and 4 plot. Set `e0` through `ini()` to a trial's
+  observed placebo change to predict an absolute change from baseline.
+- **No between-trial or residual variability.** The trial-level random effect
+  (variance `omega^2 / N`) and residual error (variance `sigma^2 / N`) are in
+  Eq. 1, but their estimates are not reported in the paper or Supplementary
+  Material 1-4. The models predict the typical trial only, and the 90%
+  uncertainty bands of Figures 1, 3 and 4 (which come from the parameter
+  variance-covariance matrix, also unreported) cannot be reproduced.
+- **Arm-level, not individual, predictions.** Every covariate is a study-arm
+  summary. The models predict the mean response of a monotherapy arm.
+- **Baseline viral load scale.** Table 2 footnote a writes
+  `Emax = (-3.81) * (Baseline / 4.55)^1.81` without units. The Results' 2.3-fold
+  contrast and the five Figure 3 plateaus (Gate 2) fix the baseline as the
+  log10 viral load, so the model takes `log10(HIV_VLOAD)` of a linear
+  `HIV_VLOAD` column; supply 10 to the arm's mean baseline log10 value.
+- **InSTI Emax sign.** Table 2 prints -3.20; its footnote writes
+  "For InSTI, Emax = 3.20" without the sign. The table value is used, since a
+  decline is negative throughout the paper.
+- **Exposure held constant in time.** The steady-state trough applies from the
+  first day of treatment; the paper models the delay in the response through
+  the onset of `Emax` (Eq. 3), not through drug accumulation.
+- **Onset parameter name.** The paper's onset rate constant `Kon` is carried
+  as `lemax_exp_kdes`, the library's rate constant of a closed-form
+  time-varying maximal effect; here the effect rises from zero to `emax`.
+- **Supplementary material.** Supplementary Material 1 describes the
+  literature search and data handling; Supplementary Materials 2-4 are
+  goodness-of-fit and exploratory figures. None carries additional parameter
+  values. No correction notice for the article was found (checked 2026-12-11).

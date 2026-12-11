@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Xu 2016 NNRTI and InSTI class-level monotherapy exposure-response MBMA ([doi:10.1111/cts.12395](https://doi.org/10.1111/cts.12395)) -- treatment-naive adults with HIV-1 in short-term monotherapy trials (registers the covariate `IC50_HIV1`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
