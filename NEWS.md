@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zhang 2019 RGD gold nanosphere and nanorod mouse PBPK ([doi:10.7150/thno.30523](https://doi.org/10.7150/thno.30523)) -- H1299 tumour-bearing nude mice.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
