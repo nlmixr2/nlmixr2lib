@@ -3666,6 +3666,14 @@ navbar:
         href: articles/Eigenmann_2017_erlotinib_gefitinib_mouse.html
       - text: "Erlotinib mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
+      - text: "Erlotinib os (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
+      - text: "Erlotinib os age50 (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
+      - text: "Erlotinib pfs (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
+      - text: "Erlotinib pfs age50 (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
       - text: "Erlotinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Erlotinib tumor (Yin 2024)"
@@ -7394,6 +7402,8 @@ navbar:
         href: articles/Johnson_2025_osimertinib.html
       - text: "Osimertinib (Richardson 2025)"
         href: articles/Richardson_2025_automated_popPK.html
+      - text: "Osimertinib (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
       - text: "Osimertinib (Westra 2025)"
         href: articles/Westra_2025_osimertinib.html
       - text: "Osimertinib (Yang 2025)"
@@ -7412,8 +7422,16 @@ navbar:
         href: articles/Johnson_2024_osimertinib_exposure_response.html
       - text: "Osimertinib organoid (Pin 2026)"
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
+      - text: "Osimertinib os auc (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
+      - text: "Osimertinib os cmin (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
       - text: "Osimertinib pbpk (vanderGaag 2025)"
         href: articles/vanderGaag_2025_osimertinib_pbpk.html
+      - text: "Osimertinib pfs auc (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
+      - text: "Osimertinib pfs cmin (Rodier 2022)"
+        href: articles/Rodier_2022_egfr_tki_exposure_response.html
       - text: "Osimertinib qsp (Liang 2024)"
         href: articles/Liang_2024_osimertinib.html
       - text: "Osimertinib qsp (Liang 2024b)"
@@ -14056,6 +14074,7 @@ articles:
   - articles/Roberts_2016_topotecan
   - articles/Roberts_2025_remdesivir
   - articles/Rode_2018_turoctocogAlfaPegol
+  - articles/Rodier_2022_egfr_tki_exposure_response
   - articles/Rodjun_2023_colistin_sitafloxacin
   - articles/Rodrigues_2017_oxcarbazepine
   - articles/RodriguezFernandez_2024_warfarin
