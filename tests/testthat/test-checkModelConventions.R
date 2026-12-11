@@ -3887,6 +3887,14 @@ test_that("registered names and members of registered families pass the registra
     "lk0",
     "lrbase_vegf",
     "lauc50_pbtk",
+    "lte_haz",
+    "lkkill_max",
+    "lkdeath_lung",
+    "lkin_cd4t_pre",
+    "lemax_bmax",
+    "lhaz_base_measurable",
+    "lhaz_base_nonmeasurable",
+    "lrbase_target_cd3_bonemarrow",
     "rpg0_os",
     "lclin_liver",
     "e_wt_cl",
@@ -3908,6 +3916,19 @@ test_that("a deprecated legacy stem is an error once no model uses it", {
   expect_false("lbl" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
   hit <- .registrationIssues("lbl")
   expect_equal(hit$severity, "error")
+  # `lkkillmax` was unified to `lkkill_max`; the run-together spelling is not
+  # a member of the `lkkill` family, so it is unregistered.
+  expect_false("lkkillmax" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  hit <- .registrationIssues("lkkillmax")
+  expect_equal(hit$severity, "error")
+})
+
+test_that("the RECIST measurability levels are registered stratum levels", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_identical(
+    unname(conv$stratumLevels[c("measurable", "nonmeasurable")]),
+    c("measurability", "measurability")
+  )
 })
 
 test_that("a grandfathered unregistered name is reported at info severity", {

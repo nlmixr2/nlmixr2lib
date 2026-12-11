@@ -7890,8 +7890,6 @@ lbgip
 lbglp1
 lbio
 lbiog
-lbl_cd3_bm
-lbl_mbcma_bm
 lblin
 lbm0
 lbm50_dig
@@ -9684,7 +9682,6 @@ lkiu_oat3
 lkiu_oatp1b3
 lkji
 lkk
-lkkillmax
 lkl
 lkla
 lklag
@@ -11297,7 +11294,6 @@ ltdouble_pop2
 ltdur
 lte0
 lte50
-lte_haz
 lteq
 ltesc
 ltet1
