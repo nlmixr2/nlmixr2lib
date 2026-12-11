@@ -6358,6 +6358,8 @@ navbar:
         href: articles/Choi_2018_metformin.html
       - text: "Metformin (Dissanayake 2018)"
         href: articles/Dissanayake_2018_metformin.html
+      - text: "Metformin (Kuan 2021)"
+        href: articles/Kuan_2021_metformin.html
       - text: "Metformin (Li 2020)"
         href: articles/Li_2020_metformin.html
       - text: "Metformin (Yoon 2013)"
@@ -13158,6 +13160,7 @@ articles:
   - articles/Krzyzanski_2021_corticosteroids
   - articles/Krzyzanski_2026_dexamethasone
   - articles/Ku_2018_diazepam
+  - articles/Kuan_2021_metformin
   - articles/Kuan_2023_flipflop
   - articles/Kubota_2018_naldemedine
   - articles/Kuchimanchi_2018_evolocumab

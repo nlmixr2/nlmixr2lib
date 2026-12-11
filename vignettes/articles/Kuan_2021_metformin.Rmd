@@ -1,0 +1,580 @@
+---
+title: "Metformin (Kuan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin (Kuan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kuan 2021 built a kidney-function dose-banding guideline for immediate-release
+metformin. The population PK step re-estimated the published Duong 2013
+metformin model (two compartments, first-order absorption with a lag time,
+clearance proportional to creatinine clearance, central volume proportional to
+total body weight) on 395 plasma concentrations from 52 adults in two New
+Zealand studies. No new structure or covariates were searched for; the
+re-estimation dropped IIV on Q and V2, fixed bioavailability at 0.55 and moved
+the between-occasion variability onto bioavailability (S2 File). The final
+estimates are in S3 Table of S2 File, and this is the model packaged here.
+
+The paper then regressed the individual clearance estimates on three kidney
+function measures (S4 Table), turned the regressions into daily-dose bands
+(Table 3), and checked the bands by simulating the *original* Duong 2013 model
+(Table 4, Figure 1). The regressions are reproduced below; the Duong 2013 model
+itself is not part of this paper's estimates and is not packaged from it.
+
+* Citation: `r rxode2::rxode(readModelDb("Kuan_2021_metformin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kuan_2021_metformin"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0246247>
+
+# Population
+
+Two studies were pooled (S1 File; Table 2):
+
+* **Dunedin Public Hospital** (n = 34): metformin-naive adults without type 2
+  diabetes, stratified by eGFR (>= 60, 30-59, < 30 mL/min), who took a single
+  fasted 500 mg dose with samples to 24 h (some to 30-36 h). Median age 51.5
+  years, weight 82.1 kg, Cockcroft-Gault creatinine clearance 73.5 mL/min
+  (range 9.5-167).
+* **Middlemore Hospital** (n = 18; Dissanayake 2017): adults with type 2
+  diabetes and stable stage 4 chronic kidney disease randomised to 250, 500
+  or 1000 mg once daily for four weeks, sampled at 0, 2, 4, 6, 8 and 24 h
+  after the first dose and at weekly troughs. Median age 66.0 years, weight
+  111.7 kg, creatinine clearance 23.4 mL/min (range 11.4-37.3).
+
+Pooled: 8 women and 44 men, median age 61.5 years (20-79), weight 85.7 kg
+(48.0-149.8), creatinine clearance 29.0 mL/min (9.5-167.0). The same
+information is available as `readModelDb("Kuan_2021_metformin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two compartments, first-order absorption with lag, F on the depot | n/a | S2 File, 'Description of published metformin model'; S1 Figure |
+| `CL = theta_CL x (CLcr / 6) x exp(eta)`, CLcr in L/h (here `CRCL / 100`, mL/min) | n/a | S2 File Eq S1 |
+| `V1 = theta_V1 x (TBW / 70) x exp(eta)` | n/a | S2 File Eq S2 |
+| `lcl` | log(40.2) L/h | S3 Table 'CL/F (L/h)' 40.2 (SE 3.7) |
+| `lvc` | log(71.2) L | S3 Table 'V1/F (L)' 71.2 (SE 10.2) |
+| `lq` | log(5.3) L/h | S3 Table 'Q/F (L/h)' 5.3 (SE 0.53) |
+| `lvp` | log(190.8) L | S3 Table 'V2/F (L)' 190.8 (SE 24.8) |
+| `lka` | log(0.39) 1/h | S3 Table 'ka (h-1)' 0.39 (SE 0.04) |
+| `ltlag` | log(0.09) h | S3 Table 'TLAG (h)' 0.09 (SE 0.02) |
+| `lfdepot` | fixed log(0.55) | S3 Table 'F1' 0.55 (fix); S2 File modification 2 |
+| `etalcl` | log(1 + 0.458^2) = 0.1904 | S3 Table 'etaCL (CV%)' 45.8 |
+| `etalvc` | log(1 + 0.281^2) = 0.0760 | S3 Table 'etaV1 (CV%)' 28.1 |
+| cov(`etalcl`, `etalvc`) | 0.39 x sqrt(0.1904 x 0.0760) = 0.0469 | S3 Table 'etaCL, etaV1' 0.39 |
+| `etaiov_lfdepot` (per occasion) | log(1 + 0.289^2) = 0.0802 | S3 Table 'Between occasion variability F1 (CV%)' 28.9; S2 File modification 3 |
+| IIV on Q and V2 | none | S2 File modification 1 |
+| `addSd` | fixed 0.01 mg/L | S3 Table 'sigma add (mg/L)' 0.01 (fix) |
+| `propSd` | 0.34 | S3 Table 'sigma prop' 0.34 (SE 0.01) |
+| Regression `CL = b + m x GFR` | S4 Table | S5 File, S4 Table |
+| Dose = CL / 0.55 x Css,ave x 24 h, Css,ave = 1 mg/L | n/a | Methods, 'Predicted dose bands', steps 1-3 |
+
+```{r load-model}
+mod <- readModelDb("Kuan_2021_metformin")
+mod_ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(mod_ui, "omega")
+```
+
+# Clearance and the regression of S4 Table
+
+The individual clearance estimates of this model were regressed on Cockcroft-
+Gault creatinine clearance (L/h, unscaled) and on MDRD and CKD-EPI eGFR
+(L/h/1.73 m^2). The typical-value clearance of the packaged model is
+`40.2 x CLcr / 6`, a through-origin line of slope 6.70; S4 Table's
+Cockcroft-Gault regression has slope 6.34 (95% CI 5.18-7.50) and intercept
+6.81 L/h. A clearance misread as apparent CL/F (40.2 / 0.55 = 73 L/h at
+100 mL/min) would give a slope of 12.2, far outside the interval.
+
+```{r regression-check}
+slope_model <- exp(mod_ui$theta[["lcl"]]) / 6
+reg <- tibble::tribble(
+  ~method,     ~b,   ~m,   ~m_lo, ~m_hi,
+  "CLcr CG",   6.81, 6.34, 5.18,  7.50,
+  "eGFR MDRD", 3.99, 7.21, 5.94,  8.48,
+  "eGFR CKDEPI", 4.76, 6.45, 5.36, 7.54
+)
+stopifnot(
+  abs(slope_model - 6.70) < 0.01,
+  slope_model > reg$m_lo[reg$method == "CLcr CG"],
+  slope_model < reg$m_hi[reg$method == "CLcr CG"]
+)
+
+grid_cl <- tibble::tibble(crcl_ml_min = seq(10, 170, by = 2)) |>
+  mutate(
+    `Packaged model (typical)` = exp(mod_ui$theta[["lcl"]]) * crcl_ml_min / 100,
+    `S4 Table regression (CLcr CG)` = 6.81 + 6.34 * crcl_ml_min * 60 / 1000
+  ) |>
+  pivot_longer(-crcl_ml_min, names_to = "source", values_to = "cl")
+ggplot(grid_cl, aes(crcl_ml_min, cl, colour = source)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Cockcroft-Gault creatinine clearance (mL/min)",
+    y = "Metformin clearance (L/h)", colour = NULL,
+    caption = "Compare S4 Figure (a) of Kuan 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Dose bands (Table 3)
+
+Table 3 converts each regression to an apparent clearance (dividing by 0.55),
+evaluates it at both ends of each KDIGO band (Table 1, with 120 mL/min as the
+upper end of the top band) and multiplies by a target Css,ave of 1 mg/L over
+24 h. The paper then rounds to doses that 250 mg (half a 500 mg tablet),
+500 mg and 850 mg tablets can make. Rounding each unrounded dose below to the
+nearest of the steps Table 3 uses (500, 750, 1000, 1250, 1700 and 2250 mg)
+reproduces all 30 cells of the table.
+
+```{r dose-bands}
+bands <- tibble::tribble(
+  ~band,    ~lower, ~upper, ~tab_lower, ~tab_upper,
+  "90-120", 90,     120,    1700,       2250,
+  "60-89",  60,     89,     1250,       1700,
+  "45-59",  45,     59,     1000,       1250,
+  "30-44",  30,     44,     750,        1000,
+  "15-29",  15,     29,     500,        750
+) |>
+  mutate(tab_lower = as.numeric(tab_lower), tab_upper = as.numeric(tab_upper)
+)
+dose_bands <- tidyr::crossing(bands, reg) |>
+  mutate(
+    dose_lower = (b + m * lower * 60 / 1000) / 0.55 * 1 * 24,
+    dose_upper = (b + m * upper * 60 / 1000) / 0.55 * 1 * 24
+  )
+# Table 3 uses the dose steps 500, 750, 1000, 1250, 1700 and 2250 mg; each
+# unrounded dose rounds to the nearest step, for all three kidney measures.
+dose_steps <- c(500, 750, 1000, 1250, 1700, 2250)
+nearest_step <- function(x) dose_steps[vapply(x, function(v) which.min(abs(dose_steps - v)), integer(1))]
+stopifnot(
+  identical(nearest_step(dose_bands$dose_lower), dose_bands$tab_lower),
+  identical(nearest_step(dose_bands$dose_upper), dose_bands$tab_upper)
+)
+dose_bands |>
+  mutate(
+    computed = sprintf("%.0f-%.0f", dose_lower, dose_upper),
+    table3 = sprintf("%.0f-%.0f", tab_lower, tab_upper)
+  ) |>
+  select(band, method, computed, table3) |>
+  pivot_wider(names_from = method, values_from = computed) |>
+  dplyr::rename(
+    "Kidney function band" = band,
+    "Table 3 (all methods)" = table3
+  ) |>
+  knitr::kable(caption = "Unrounded daily doses (mg) from S4 Table versus the rounded Table 3 ranges.")
+```
+
+# Virtual cohort and event tables
+
+Bioavailability carries between-occasion variability. The paper does not say
+what an occasion was; the simulations below give each dosing day its own
+occasion (`OCC` = day number), so all doses of one day share one
+bioavailability draw. Every record carries the `OCC` of the day it falls in.
+
+```{r helpers}
+# Multiple-dose regimen over `days` days; one occasion per day.
+make_regimen <- function(n, crcl_lo, crcl_hi, dose_times, dose_amts,
+                         days = 30, wt = 70, id0 = 0) {
+  dose_grid <- expand.grid(k = seq_along(dose_times), day = seq_len(days) - 1)
+  obs_t <- sort(unique(c(
+    seq(0, 24 * days, by = 1),
+    seq(24 * (days - 1), 24 * days, by = 0.25)
+  )))
+  crcl <- stats::runif(n, crcl_lo, crcl_hi)
+  bind_rows(lapply(seq_len(n), function(i) {
+    dose <- data.frame(
+      id = id0 + i, time = dose_grid$day * 24 + dose_times[dose_grid$k],
+      amt = dose_amts[dose_grid$k], evid = 1L, cmt = "depot",
+      OCC = dose_grid$day + 1L
+    )
+    obs <- data.frame(
+      id = id0 + i, time = obs_t, amt = 0, evid = 0L, cmt = "central",
+      OCC = pmin(floor(obs_t / 24) + 1L, days)
+    )
+    out <- rbind(dose, obs)
+    out$CRCL <- crcl[i]
+    out$WT <- wt
+    out[order(out$time, -out$evid), ]
+  }))
+}
+```
+
+# Table 4 and Figure 1 analogue
+
+Kuan 2021 judged a dose acceptable if no more than 5% of simulated day-30
+profiles had Css,ave above 3 mg/L or Cmax above 5 mg/L. Their simulations used
+the Duong 2013 model with creatinine clearance uniform within each band and
+weight fixed at 70 kg. The same design is run here with the packaged
+re-estimated model (200 subjects per regimen; `Cc` is the individual
+prediction, without residual error).
+
+```{r table4-sim}
+rxode2::rxSetSeed(20210218)
+regimens <- tibble::tribble(
+  ~band,    ~lo, ~hi, ~daily, ~label,                ~times,       ~amts,
+  "90-120", 90,  120, 2250,   "750 TID",             c(0, 8, 16),  c(750, 750, 750),
+  "90-120", 90,  120, 1700,   "850 BD",              c(0, 12),     c(850, 850),
+  "60-89",  60,  89,  1700,   "850 BD",              c(0, 12),     c(850, 850),
+  "60-89",  60,  89,  1250,   "750 mane, 500 nocte", c(0, 12),     c(750, 500),
+  "45-59",  45,  59,  1250,   "750 mane, 500 nocte", c(0, 12),     c(750, 500),
+  "45-59",  45,  59,  1000,   "500 BD",              c(0, 12),     c(500, 500),
+  "30-44",  30,  44,  1000,   "500 BD",              c(0, 12),     c(500, 500),
+  "30-44",  30,  44,  750,    "750 OD",              0,            750,
+  "15-29",  15,  29,  750,    "750 OD",              0,            750,
+  "15-29",  15,  29,  500,    "500 OD",              0,            500
+) |>
+  mutate(
+    paper_cav = c(0.006, 0.001, 0.015, 0.003, 0.014, 0.003, 0.031, 0.006, 0.149, 0.020),
+    paper_cmax = c(0.001, 0.001, 0.009, 0.001, 0.012, 0.000, 0.008, 0.021, 0.122, 0.014),
+    row = dplyr::row_number()
+  )
+
+n_per <- 200
+events_t4 <- bind_rows(lapply(seq_len(nrow(regimens)), function(r) {
+  make_regimen(
+    n_per, regimens$lo[r], regimens$hi[r], regimens$times[[r]], regimens$amts[[r]],
+    id0 = (r - 1) * n_per
+  ) |>
+    mutate(row = r)
+}))
+sim_t4 <- rxode2::rxSolve(
+  mod_ui, events_t4,
+  keep = "row", addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+# One bioavailability draw per subject and day, not one per day shared by
+# all subjects.
+nlmixr2lib:::assertDrawsPerLevel(sim_t4, eta = "etaiov_lfdepot", by = "OCC")
+
+day30 <- sim_t4 |>
+  filter(time >= 29 * 24, time <= 30 * 24) |>
+  group_by(row, id) |>
+  summarise(
+    cav = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 24,
+    cmax = max(Cc),
+    .groups = "drop"
+  )
+t4 <- day30 |>
+  group_by(row) |>
+  summarise(
+    frac_cav = mean(cav > 3), frac_cmax = mean(cmax > 5),
+    median_cav = median(cav), .groups = "drop"
+  ) |>
+  left_join(regimens, by = "row")
+
+t4 |>
+  transmute(
+    "Kidney function band" = band, "Daily dose (mg)" = daily,
+    "Regimen (mg)" = label,
+    "Css,ave > 3: Table 4 (Duong 2013)" = paper_cav,
+    "Css,ave > 3: this model" = round(frac_cav, 3),
+    "Cmax > 5: Table 4 (Duong 2013)" = paper_cmax,
+    "Cmax > 5: this model" = round(frac_cmax, 3),
+    "Median Css,ave (mg/L)" = round(median_cav, 2)
+  ) |>
+  knitr::kable(caption = "Fraction of day-30 profiles above the safety targets: Table 4 of Kuan 2021 (Duong 2013 model) and the packaged re-estimated model.")
+```
+
+The median Css,ave lands near the 1 mg/L target in the upper bands, and both
+models single out 750 mg once daily in the 15-29 mL/min band as by far the
+worst regimen. The re-estimated model gives larger exceedance fractions
+across the board than Table 4. Its typical apparent clearance is almost the
+same as Duong 2013's (73 versus 72 L/h at 100 mL/min), but its variability is
+larger: IIV on clearance of 45.8% against 34.4%, plus 28.9% between-occasion
+variability on bioavailability, and a smaller central volume that raises
+Cmax. Several regimens the paper accepted (for example 750 mg mane plus 500 mg
+nocte at 45-59 mL/min, and 500 mg once daily at 15-29 mL/min) come out near or
+above the 5% limit with this model. The two sets of fractions are not expected
+to agree, since Table 4 used the Duong 2013 parameters.
+
+```{r table4-check}
+worst <- t4$row[which.max(t4$frac_cav)]
+upper_dose <- t4 |>
+  group_by(band) |>
+  arrange(desc(daily), .by_group = TRUE) |>
+  summarise(higher_dose_higher_cav = median_cav[1] > median_cav[2], .groups = "drop")
+stopifnot(
+  # The CKD-4 upper dose is the regimen the paper rejects; the re-estimated
+  # model puts it highest as well.
+  t4$band[worst] == "15-29", t4$daily[worst] == 750,
+  # Within each band the higher daily dose gives the higher median Css,ave.
+  all(upper_dose$higher_dose_higher_cav),
+  # Median day-30 Css,ave of the top-band regimens near the 1 mg/L target.
+  all(abs(t4$median_cav[t4$band == "90-120"] - 1) < 0.5)
+)
+```
+
+```{r figure1, fig.height = 6}
+fig1_rows <- c(1, 3, 5, 7, 10)
+fig1 <- sim_t4 |>
+  filter(row %in% fig1_rows, time >= 24 * 27) |>
+  group_by(row, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  left_join(regimens |> select(row, band, label), by = "row") |>
+  mutate(panel = paste0(band, " mL/min: ", label))
+ggplot(fig1, aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(3, 5), linetype = "dashed") +
+  facet_wrap(~panel, ncol = 2) +
+  labs(
+    x = "Time (days)", y = "Metformin plasma concentration (mg/L)",
+    caption = "Analogue of Figure 1 of Kuan 2021 (median and 90% interval, last three days), with the packaged model."
+  ) +
+  theme_bw()
+```
+
+# Closed-form check of the steady-state average
+
+For a linear model the steady-state average concentration over a day is
+`F x daily dose / (24 x CL)`. The typical-value solve must reproduce it.
+
+```{r css-closed-form}
+typ_events <- bind_rows(lapply(seq_len(nrow(regimens)), function(r) {
+  make_regimen(
+    1, (regimens$lo[r] + regimens$hi[r]) / 2, (regimens$lo[r] + regimens$hi[r]) / 2,
+    regimens$times[[r]], regimens$amts[[r]],
+    days = 40, id0 = r - 1
+  ) |>
+    mutate(row = r)
+}))
+typ_sim <- rxode2::rxSolve(
+  mod_typ, typ_events,
+  keep = c("row", "CRCL"), addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+typ_cav <- typ_sim |>
+  filter(time >= 39 * 24, time <= 40 * 24) |>
+  group_by(row, CRCL) |>
+  summarise(
+    cav_sim = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 24,
+    .groups = "drop"
+  ) |>
+  left_join(regimens |> select(row, daily), by = "row") |>
+  mutate(cav_exact = 0.55 * daily / (24 * 40.2 * CRCL / 100))
+stopifnot(all(abs(typ_cav$cav_sim / typ_cav$cav_exact - 1) < 0.02))
+knitr::kable(
+  typ_cav |>
+    transmute(
+      "CrCl (mL/min)" = CRCL, "Daily dose (mg)" = daily,
+      "Css,ave simulated" = signif(cav_sim, 4), "F x dose / (24 x CL)" = signif(cav_exact, 4)
+    ),
+  caption = "Typical-value Css,ave (mg/L) on day 40 at the band midpoints."
+)
+```
+
+# PKNCA validation
+
+## Single 500 mg dose (Dunedin design)
+
+A 500 mg single dose in three creatinine-clearance strata matching the Dunedin
+recruitment (weight around the Dunedin median of 82.1 kg). Kuan 2021 reports no
+NCA for these subjects, so the check is internal: for each subject the
+PKNCA AUC0-inf must match `F x dose / CL` from that subject's own drawn
+parameters.
+
+```{r dunedin-sim}
+rxode2::rxSetSeed(34)
+strata <- tibble::tribble(
+  ~treatment,          ~lo, ~hi,
+  "CrCl >= 60",        60,  140,
+  "CrCl 30-59",        30,  59,
+  "CrCl < 30",         10,  29
+)
+n_d <- 150
+obs_d <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 24, 36, 48, 72, 96, 120, 168, 240, 336)
+events_d <- bind_rows(lapply(seq_len(nrow(strata)), function(s) {
+  crcl <- stats::runif(n_d, strata$lo[s], strata$hi[s])
+  wt <- stats::rlnorm(n_d, log(82.1), 0.115)
+  bind_rows(lapply(seq_len(n_d), function(i) {
+    rbind(
+      data.frame(id = (s - 1) * n_d + i, time = 0, amt = 500, evid = 1L, cmt = "depot"),
+      data.frame(id = (s - 1) * n_d + i, time = obs_d, amt = 0, evid = 0L, cmt = "central")
+    ) |>
+      mutate(CRCL = crcl[i], WT = wt[i], OCC = 1L, treatment = strata$treatment[s])
+  }))
+}))
+# rxode2 draws an OCC-nested eta per subject and occasion only when some
+# subject has two occasion levels; one evid = 2 record gives subject 1 a second.
+events_d <- bind_rows(
+  events_d,
+  events_d |> filter(id == 1, evid == 1) |> mutate(time = 400, amt = 0, evid = 2L, OCC = 2L)
+) |>
+  arrange(id, time, desc(evid))
+sim_d <- rxode2::rxSolve(
+  mod_ui, events_d,
+  keep = "treatment", addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+nlmixr2lib:::assertDrawsPerLevel(sim_d, eta = "etaiov_lfdepot", by = "OCC")
+sim_d <- filter(sim_d, time <= 336)
+```
+
+```{r dunedin-nca}
+nca_in <- sim_d |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+conc_d <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id)
+dose_d <- PKNCA::PKNCAdose(
+  events_d |> filter(evid == 1, amt > 0) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+int_d <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_d <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_d, dose_d, intervals = int_d))
+
+exact_d <- sim_d |>
+  filter(time == 0) |>
+  distinct(id, treatment, cl, fdepot) |>
+  mutate(auc_exact = fdepot * 500 / cl)
+chk_d <- as.data.frame(nca_d) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, treatment, aucinf = PPORRES) |>
+  left_join(exact_d, by = c("id", "treatment")) |>
+  mutate(pct_diff = 100 * (aucinf / auc_exact - 1))
+stopifnot(
+  !anyNA(chk_d$pct_diff),
+  abs(median(chk_d$pct_diff)) < 3,
+  quantile(abs(chk_d$pct_diff), 0.9) < 8
+)
+
+as.data.frame(nca_d) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Stratum" = treatment, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (mg h/L)" = aucinf.obs, "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(caption = "Median single-dose NCA (150 virtual subjects per stratum).")
+```
+
+## First dose in stage 4 CKD (Middlemore design)
+
+The Discussion of Kuan 2021 quotes the Middlemore study (Dissanayake 2017)
+median Cmax of 0.76, 1.13 and 2.28 mg/L for 250, 500 and 1000 mg once daily.
+The virtual patients below follow the Middlemore demographics (Table 2:
+creatinine clearance median 23.4 mL/min, IQR 19.0-28.3, range 11.4-37.3;
+weight median 111.7 kg, IQR 91.0-125.8, range 77.2-149.8) and its first-dose
+sampling times (0, 2, 4, 6, 8, 24 h). Cmax is read from the individual
+predictions at those times.
+
+```{r middlemore}
+rxode2::rxSetSeed(17)
+n_m <- 200
+mm_arm <- function(dose, id0) {
+  crcl <- pmin(pmax(stats::rlnorm(n_m, log(23.4), 0.295), 11.4), 37.3)
+  wt <- pmin(pmax(stats::rlnorm(n_m, log(111.7), 0.24), 77.2), 149.8)
+  bind_rows(lapply(seq_len(n_m), function(i) {
+    rbind(
+      data.frame(id = id0 + i, time = 0, amt = dose, evid = 1L, cmt = "depot"),
+      data.frame(id = id0 + i, time = c(0, 2, 4, 6, 8, 24), amt = 0, evid = 0L, cmt = "central")
+    ) |>
+      mutate(CRCL = crcl[i], WT = wt[i], OCC = 1L, treatment = paste(dose, "mg"))
+  }))
+}
+events_m <- bind_rows(mm_arm(250, 0), mm_arm(500, n_m), mm_arm(1000, 2 * n_m))
+events_m <- bind_rows(
+  events_m,
+  events_m |> filter(id == 1, evid == 1) |> mutate(time = 30, amt = 0, evid = 2L, OCC = 2L)
+) |>
+  arrange(id, time, desc(evid))
+sim_m <- rxode2::rxSolve(
+  mod_ui, events_m,
+  keep = "treatment", addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+nlmixr2lib:::assertDrawsPerLevel(sim_m, eta = "etaiov_lfdepot", by = "OCC")
+
+nca_m_in <- sim_m |>
+  filter(time <= 24, !is.na(Cc)) |>
+  select(id, time, conc = Cc, treatment)
+conc_m <- PKNCA::PKNCAconc(nca_m_in, conc ~ time | treatment + id)
+dose_m <- PKNCA::PKNCAdose(
+  events_m |> filter(evid == 1) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+nca_m <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_m, dose_m,
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE)
+))
+published_m <- tibble::tribble(
+  ~treatment, ~cmax,
+  "250 mg",   0.76,
+  "500 mg",   1.13,
+  "1000 mg",  2.28
+)
+cmp_m <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_m,
+  reference = published_m,
+  by = "treatment",
+  units = c(cmax = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_m, caption = "Simulated median first-dose Cmax (200 per arm) versus the medians quoted in the Kuan 2021 Discussion. * differs by >20%.")
+
+sim_cmax <- as.data.frame(nca_m) |>
+  filter(PPTESTCD == "cmax") |>
+  group_by(treatment) |>
+  summarise(cmax = median(PPORRES), .groups = "drop") |>
+  left_join(published_m, by = "treatment", suffix = c("_sim", "_pub"))
+stopifnot(all(sim_cmax$cmax_sim / sim_cmax$cmax_pub > 0.6), all(sim_cmax$cmax_sim / sim_cmax$cmax_pub < 1.8))
+```
+
+The 250 mg arm agrees closely. At 500 and 1000 mg the simulated medians are
+higher than the quoted values. The Discussion does not say whether those
+medians are first-dose or steady-state values, and six patients per arm give
+a wide sampling interval for a median. For the same first-dose profiles,
+Dissanayake 2018 (doi:10.1002/prp2.424, Table 2) reports model-based typical
+Cmax of 0.69, 1.37 and 2.74 mg/L, close to the simulated medians here. The
+model was not adjusted to match.
+
+# Assumptions and deviations
+
+* **Systemic, not apparent, clearance and volumes.** S3 Table labels the rows
+  CL/F, V1/F, Q/F and V2/F, but bioavailability is fixed at 0.55 inside the
+  model, so the estimates are systemic values; `f(depot)` carries the 0.55.
+  The apparent clearance at 100 mL/min is 40.2 / 0.55 = 73 L/h, close to the
+  72 L/h of Duong 2013, and the clearance-on-CrCl slope agrees with the
+  regression of S4 Table (checked above).
+* **IIV conversion.** S3 Table gives CV% without saying how it was computed.
+  The usual log-normal conversion `omega^2 = log(1 + CV^2)` is used. Read as
+  `omega^2 = CV^2`, the variances would be 0.2098 (CL), 0.0790 (V1) and
+  0.0835 (F), 3-10% larger; nothing in the paper decides between the two.
+* **Between-occasion variability on F.** Implemented as a log-normal
+  occasion-level deviation of the 0.55 bioavailability, `F = 0.55 x exp(eta)`.
+  The occasion definition is not reported; the simulations here use one
+  occasion per dosing day.
+* **Residual error.** S3 Table lists additive 0.01 mg/L (fixed) and
+  proportional 0.34 as standard deviations; they are combined as
+  `add + prop` (variances summed). S3 Table writes the proportional term as
+  '(%)' with value 0.34, read as a 34% CV.
+* **Covariate units.** S2 File Eq S1 normalises creatinine clearance in L/h by
+  6 L/h; the model takes `CRCL` in mL/min and divides by 100 mL/min, which is
+  the same number.
+* **Below-quantification data** (LLOQ 0.02 mg/L) were handled with M3 in the
+  fit; the simulations do not censor.
+* **Duong 2013 model not packaged.** Table 4 and Figure 1 of Kuan 2021 come from
+  the original Duong 2013 parameters (S2 Table). That model belongs to Duong
+  2013 and S2 Table reports it incompletely (no between-occasion variability,
+  and a correlation pattern that is not positive definite on its own), so it
+  is not packaged from this paper; the analogue above uses the re-estimated
+  model.
+* **Authors' dataset.** The concentration data are deposited at
+  <https://doi.org/10.6084/m9.figshare.13524335>; they were not used here.
