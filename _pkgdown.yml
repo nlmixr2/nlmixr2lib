@@ -8920,6 +8920,10 @@ navbar:
         href: articles/Willmann_2021_rivaroxaban.html
       - text: "Rivaroxaban (Willmann 2022)"
         href: articles/Willmann_2022_rivaroxaban.html
+      - text: "Rivaroxaban (Zhao 2022)"
+        href: articles/Zhao_2022_rivaroxaban.html
+      - text: "Rivaroxaban healthy (Zhao 2022)"
+        href: articles/Zhao_2022_rivaroxaban.html
       - text: "Rivaroxaban human (Ngo 2023)"
         href: articles/Ngo_2023_rivaroxaban.html
       - text: "Rivaroxaban rat (Ngo 2023)"
@@ -15154,6 +15158,7 @@ articles:
   - articles/Zhao_2018_omeprazole
   - articles/Zhao_2018_tulathromycin
   - articles/Zhao_2021_vancomycin
+  - articles/Zhao_2022_rivaroxaban
   - articles/Zhao_2024_ciprofloxacin_colistin
   - articles/Zhao_2024_tacrolimus
   - articles/Zhao_2025_methotrexate
