@@ -293,16 +293,20 @@ Courlet_2023_cabamiquine <- function() {
     fdepot <- exp(lfdepot + etalfdepot)
 
     # Savic transit-chain shape nn = mtt * ktr - 1 (typical 1.877), floored
-    # at 1 -- the smallest value for which the transit input is continuously
-    # differentiable at the dose time. About a third of random draws have
-    # nn < 1 and one in eight nn < 0. The Savic input is defined for any
-    # nn > -1 (always true here), but for nn < 0 it is infinite at the dose
-    # time and the solver fails some of those subjects. A floored subject
-    # keeps its ktr, so its mean transit time is 2 / ktr rather than its
-    # drawn MTT. See the PK model file and the vignette Assumptions and
+    # at 0, where the transit input is a single exponential, finite at the
+    # dose time. One in eight random draws has nn < 0. The Savic input is
+    # defined for any nn > -1 (always true here), but for nn < 0 it is
+    # infinite at the dose time and the solver fails some of those
+    # subjects (the typical subject at nn <= -0.3 on the IBSM regimen). A
+    # floored subject's ktr is recomputed as (nn + 1) / mtt = 1 / mtt so it
+    # keeps its drawn MTT; draws with nn >= 0 keep the paper's form
+    # unchanged. See the PK model file and the vignette Assumptions and
     # deviations.
     nn <- mtt * ktr - 1
-    nn <- max(nn, 1)
+    if (nn < 0) {
+      nn  <- 0
+      ktr <- 1 / mtt
+    }
 
     # =========================================================================
     # 2. Individual PD parameters.

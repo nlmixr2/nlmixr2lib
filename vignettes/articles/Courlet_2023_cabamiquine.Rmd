@@ -671,7 +671,7 @@ free-base reading is the one that reproduces the published per-dose recrudescenc
 rates (see Figure 6 replication above). Populate `amt` and
 `DOSE_CABAMIQUINE_MG` on the free-base scale.
 
-**Number of transit compartments is floored at 1 (deviation).** The Savic chain
+**Number of transit compartments is floored at 0 (deviation).** The Savic chain
 length is `nn = MTT * ktr - 1`, typical value 1.877. Both MTT and ktr carry IIV
 (110% and 25% CV), so nn is a random quantity: about a third of random draws put
 it below 1 and one in eight below 0. Because `MTT * ktr > 0`, nn is always above
@@ -683,14 +683,18 @@ unbounded for nn < 1, a jump at nn = 0, and for nn < 0 the input itself is
 infinite at the dose time. The solver handles 0 <= nn < 1, but fails some
 subjects with nn < 0: without the floor, 32 of the 800 subjects in the success-rate
 arms below fail (every one with nn between -0.86 and -0.31), at the per-state
-tolerances used here and at the `rxSolve()` defaults alike. Both packaged models
-therefore floor nn at 1, the smallest value giving a continuously differentiable
-input. A floored subject keeps its ktr, so its mean transit time becomes `2 / ktr`
-rather than its drawn MTT. Where the unfloored form solves, the floor lowers a
-floored subject's Cmax by at most 5.4% (median 0.5%), delays its Tmax by at most
-0.28 h, and leaves its AUC and every success rate below unchanged.
-Typical-value results are unaffected (nn = 1.877 > 1). This is a simulation-time
-guard on a published parameterisation, not a change to any estimate.
+tolerances used here and at the `rxSolve()` defaults alike (the typical subject
+fails from nn <= -0.3 on the IBSM regimen). Both packaged models therefore floor
+nn at 0, where the input is a single exponential, finite at the dose time, and
+recompute a floored subject's ktr as `(nn + 1) / MTT = 1 / MTT`, so every subject
+keeps its drawn MTT. Draws with nn >= 0 (seven in eight) keep the paper's form
+exactly. Where the unfloored form solves, the floor raises a floored subject's
+Cmax by at most 1.7%, brings its Tmax forward by at most 0.02 h, and leaves its
+AUC and every success rate below unchanged; with it, none of the 980 subjects
+simulated in this article fails, at these tolerances or at the `rxSolve()`
+defaults. Typical-value results are unaffected (nn = 1.877). This is a
+simulation-time guard on a published parameterisation, not a change to any
+estimate.
 
 **Correlation of 1 between kgr,b and kgr,l is encoded as a shared random effect
 (deviation).** Table 1 fixes that correlation at exactly 1. A perfectly correlated

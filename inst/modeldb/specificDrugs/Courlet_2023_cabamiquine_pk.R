@@ -240,16 +240,20 @@ Courlet_2023_cabamiquine_pk <- function() {
     # draw. It is proportional to (ktr * t)^nn, whose derivative at the
     # dose time behaves like t^(nn - 1): unbounded for nn < 1, a jump at
     # nn = 0, and for nn < 0 the input itself is infinite at the dose time.
-    # The solver handles 0 <= nn < 1 but fails some subjects with nn < 0.
+    # The solver handles 0 <= nn < 1 but fails some subjects with nn < 0
+    # (the typical subject at nn <= -0.5 on this model's regimen).
     #
-    # nn is floored at 1, the smallest value for which the input is
-    # continuously differentiable at the dose time. A floored subject keeps
-    # its ktr, so its mean transit time becomes 2 / ktr rather than its
-    # drawn MTT. The typical-value profile (nn = 1.877) is unaffected. See
-    # vignette Assumptions and deviations, which quantifies how many draws
-    # hit the floor and what the floor changes.
+    # nn is floored at 0, where the input is a single exponential, finite
+    # at the dose time. A floored subject's ktr is recomputed as
+    # (nn + 1) / mtt = 1 / mtt so it keeps its drawn MTT. Draws with
+    # nn >= 0 keep the paper's form unchanged. The typical-value profile
+    # (nn = 1.877) is unaffected. See vignette Assumptions and deviations,
+    # which quantifies how many draws hit the floor and what it changes.
     nn <- mtt * ktr - 1
-    nn <- max(nn, 1)
+    if (nn < 0) {
+      nn  <- 0
+      ktr <- 1 / mtt
+    }
 
     # =========================================================================
     # 2. Absorption input. The Savic 2007 analytical transit-chain density is
