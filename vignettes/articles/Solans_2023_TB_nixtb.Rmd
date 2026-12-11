@@ -1,0 +1,355 @@
+---
+title: "Nix-TB BPaL efficacy endpoints: culture conversion and time to positivity (Solans 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nix-TB BPaL efficacy endpoints: culture conversion and time to positivity (Solans 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Solans et al. (2023) analysed the efficacy endpoints of the Nix-TB trial, in
+which adults with highly drug-resistant pulmonary tuberculosis received
+bedaquiline, pretomanid and high-dose linezolid (BPaL) for 26 weeks. Three
+endpoints were modelled; two are nlmixr2lib models:
+
+* `Solans_2023_TB_tscc` -- a parametric Weibull time-to-event model for the
+  time to stable culture conversion (TSCC: two consecutive culture-negative
+  samples and no positive culture afterwards). Baseline MGIT time to
+  positivity (TTP), a measure of the baseline bacterial burden, changes
+  both the hazard rate and the shape.
+* `Solans_2023_TB_ttp` -- a linear mixed-effects model of the longitudinal
+  MGIT TTP, right-censored at the 42-day culture limit (M3 method). The TTP
+  at the start of treatment and its rate of rise are estimated separately
+  for three TB-outcome risk groups.
+
+The third endpoint, the unfavourable treatment outcome (failure, relapse or
+death; 8 of 93 participants), was analysed only with univariate logistic
+regressions whose odds ratios are shown in Figure 2; no intercept or final
+multivariable model is reported, so there is no model to package. No
+trough concentration, daily exposure or cumulative AUC of any of the three
+drugs was significant in any of the models, so neither model contains a
+drug-exposure term.
+
+* Citation: Solans BP, Imperial MZ, Olugbosi M, Savic RM. Analysis of
+  Dynamic Efficacy Endpoints of the Nix-TB Trial. Clin Infect Dis.
+  2023;76(11):1903-1910.
+* Article: <https://doi.org/10.1093/cid/ciad051> (open access, PMC10249992)
+
+```{r load}
+mod_tscc <- readModelDb("Solans_2023_TB_tscc")
+mod_ttp <- readModelDb("Solans_2023_TB_ttp")
+```
+
+# Population
+
+93 of the 109 Nix-TB participants (85%) had a positive baseline culture
+and were analysed (Results, Table 1): median age 35 years (17-60), weight
+55 kg (29-112), BMI 19.7 kg/m^2 (12.4-41.1); 49% female; 47% living with
+HIV; 67% extensively and 33% multidrug-resistant TB; cavities on the chest
+X-ray in 85% (unilateral 43%, bilateral 42%). Sputum was cultured in MGIT
+at baseline, weeks 1, 2, 4, 6 and 8, and then monthly to week 26. The
+risk groups are quartiles of a risk score built from HIV status, sex, BMI
+and cavitation (Imperial 2018 and 2021): first quartile low, second and
+third moderate, fourth high.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| TSCC hazard `h(t) = BASEH * beta * (BASEH * t)^(beta - 1)` | Weibull | Supplementary 'Model Equations' |
+| Baseline-TTP effects on BASEH and beta, centred at 16.38 days | linear | Supplementary 'Model Equations'; Table 2 footnotes |
+| `llam_haz` (BASEH) | log(0.031) 1/day | Table 2 'Base' |
+| `lgam_haz` (beta) | log(1.61) | Table 2 'Shape' |
+| `e_ttp_lam_haz` | 0.0095 | Table 2 'Baseline TTP effect on base' |
+| `e_ttp_gam_haz` | -0.018 | Table 2 'Baseline TTP effect on shape' |
+| TTP model `TTP = BASE + ALPHA * t`, M3 censoring at 42 days | linear | Supplementary 'Model Equations'; Methods 'Time to Positivity in MGIT Assay' |
+| `lrbase_ttp_risk_low` / `_moderate` / `_high` | log(25.81) / log(15.53) / log(11.11) day | Table 2 'Baseline low / moderate / high risk' |
+| `lttp_slope_risk_low` / `_moderate` / `_high` | log(1.75) / log(1.13) / log(1.00) day/day | Table 2 'Slope low / moderate / high risk' |
+| `etalrbase_ttp` | CV 79.79% | Table 2 IIV column, baseline rows |
+| `etalttp_slope` | CV 63.61% | Table 2 IIV column, slope rows |
+| baseline-slope correlation | 0.6785 | Table 2 'Correlation baseline-slope' |
+| `propSd` | 0.25 | Table 2 'RUV'; footnote 'modeled as proportional error' |
+
+## How the printed equations are read
+
+* **Covariate form.** The supplement and the Table 2 footnotes print the
+  baseline-TTP effects as `(1 + theta) x (Baseline_i - 16.38)`. Taken
+  literally this is zero at the median and negative below it, which cannot
+  be a factor on a hazard. The covariates were selected with the PsN
+  stepwise covariate procedure, whose linear form for a continuous
+  covariate is `P * (1 + theta * (x - median))`; that form is used:
+  `BASEH = 0.031 * (1 + 0.0095 * (TTP_base - 16.38))` and
+  `beta = 1.61 * (1 - 0.018 * (TTP_base - 16.38))`. A higher baseline TTP
+  (lower burden) raises the hazard of conversion, as the paper reports.
+* **Continuous, not dichotomised.** The Discussion describes baseline TTP
+  in the TSCC model as a two-group split at the median, but the supplement
+  equations and the Table 2 footnotes use the continuous value centred at
+  16.38 days; the equations are followed.
+* **TTP equation.** The supplement prints `TTP/dt = BASE + ALPHA * t`; the
+  text calls the model a mixed-effects linear model and Table 2 calls BASE
+  the TTP at the start of treatment, so `ttp = BASE + ALPHA * t` is used.
+  Time is in days (Table 2 prints the slopes in days^-1, and the censoring
+  check below fits days, not weeks).
+
+```{r typical-checks}
+# Typical values quoted in the Results and Discussion.
+base <- c(low = 25.81, moderate = 15.53, high = 11.11)
+slope <- c(low = 1.75, moderate = 1.13, high = 1.00)
+typ <- data.frame(
+  risk = names(base),
+  ttp_start_d = base,
+  slope_d_per_d = slope,
+  days_to_42 = (42 - base) / slope
+)
+knitr::kable(typ, digits = 2, row.names = FALSE,
+  caption = "Typical TTP trajectories per risk group (days until the 42-day culture limit).")
+stopifnot(
+  # Discussion: the low-risk group has 'almost 2.5 times' the baseline TTP
+  # (printed as 'lower') and '1.8 times the rate' of the high-risk group.
+  abs(base[["low"]] / base[["high"]] - 2.32) < 0.01,
+  abs(slope[["low"]] / slope[["high"]] - 1.75) < 0.01
+)
+```
+
+# Virtual cohort
+
+Risk groups are assigned by the quartile definition: 100 low-risk, 200
+moderate-risk and 100 high-risk participants. Baseline TTP for the TSCC
+model is not drawn from an assumed distribution: it is each simulated
+participant's TTP at day 0 from the TTP model (with residual error), and,
+as in the paper, only participants whose baseline culture is positive
+(TTP below 42 days) enter the TSCC simulation.
+
+```{r cohort}
+set.seed(2023)
+rxode2::rxSetSeed(2023)
+n_grp <- c(low = 100L, moderate = 200L, high = 100L)
+cohort <- data.frame(
+  id = seq_len(sum(n_grp)),
+  risk = factor(rep(names(n_grp), n_grp), levels = names(n_grp))
+) |>
+  dplyr::mutate(
+    TB_OUTCOME_RISK_LOW = as.integer(risk == "low"),
+    TB_OUTCOME_RISK_HIGH = as.integer(risk == "high")
+  )
+# Protocol sampling: baseline, weeks 1, 2, 4, 6, 8, then monthly to week 26.
+sample_days <- c(0, 1, 2, 4, 6, 8, 12, 16, 20, 24, 26) * 7
+ev_ttp <- merge(cohort, data.frame(time = sample_days)) |>
+  dplyr::mutate(evid = 0L) |>
+  dplyr::arrange(id, time)
+```
+
+# Time to positivity
+
+```{r sim-ttp}
+sim_ttp <- rxode2::rxSolve(mod_ttp, ev_ttp, keep = "risk", returnType = "data.frame") |>
+  dplyr::mutate(
+    ttp_obs = pmin(sim, 42),
+    censored = sim >= 42,
+    month = round(time / 30.4375)
+  )
+```
+
+## Closed-form check
+
+```{r ttp-closed-form}
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_ttp), ev_ttp, keep = "risk",
+  returnType = "data.frame")
+expected <- base[as.character(sim_typ$risk)] + slope[as.character(sim_typ$risk)] * sim_typ$time
+# Same parameters on both sides: a tight bound is correct here.
+stopifnot(max(abs(sim_typ$ttp - expected)) < 1e-6)
+```
+
+## Censored fraction over time (Supplementary Figure 2)
+
+The lower panels of Supplementary Figure 2 show the observed fraction of
+participants with a TTP of at least 42 days (a negative culture) by month
+of treatment and risk group. The values below were read off that figure by
+the maintainers; the month-0 bin of the figure is not explained (all
+analysed participants had a positive baseline culture), so the comparison
+uses months 1-3. Samples are binned to the nearest month.
+
+```{r censored-fraction}
+digitised <- data.frame(
+  risk = rep(c("low", "moderate", "high"), each = 4),
+  month = rep(0:3, 3),
+  observed = c(0.54, 0.87, 0.97, 1.00, 0.33, 0.79, 0.96, 1.00, 0.35, 0.56, 0.82, 0.94)
+)
+cens_sim <- sim_ttp |>
+  dplyr::group_by(risk, month) |>
+  dplyr::summarise(simulated = mean(censored), .groups = "drop") |>
+  dplyr::mutate(risk = as.character(risk))
+cens_cmp <- dplyr::inner_join(digitised, cens_sim, by = c("risk", "month")) |>
+  dplyr::mutate(difference = simulated - observed)
+cens_cmp |>
+  dplyr::rename(
+    "Risk group" = risk, "Month" = month,
+    "Observed (Suppl. Fig. 2)" = observed, "Simulated" = simulated,
+    "Difference" = difference
+  ) |>
+  knitr::kable(digits = 2, caption = "Fraction of samples with TTP >= 42 days.")
+chk <- dplyr::filter(cens_cmp, month >= 1)
+stopifnot(
+  # Units: a slope read per week instead of per day would leave most
+  # participants culture-positive at month 1 and miss by more than 0.5.
+  median(abs(chk$difference)) < 0.12,
+  # The low-risk group converts fastest at month 1, as in the figure.
+  cens_sim$simulated[cens_sim$risk == "low" & cens_sim$month == 1] >
+    cens_sim$simulated[cens_sim$risk == "high" & cens_sim$month == 1]
+)
+```
+
+```{r fig-ttp, fig.cap = "Simulated TTP (median and 5th-95th percentiles, censored at 42 days) by risk group; compare Figure 4C and Supplementary Figure 2."}
+sim_ttp |>
+  dplyr::group_by(risk, time) |>
+  dplyr::summarise(
+    med = median(ttp_obs), lo = quantile(ttp_obs, 0.05), hi = quantile(ttp_obs, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 30.4375, med, colour = risk, fill = risk)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~risk) +
+  labs(x = "Time (months)", y = "TTP (days)", colour = "Risk group", fill = "Risk group") +
+  theme_bw()
+```
+
+The paper's median baseline TTP is 16.38 days (Supplementary Material;
+"16 days" in the Results).
+
+```{r baseline-median}
+baseline <- sim_ttp |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(id, risk, TTP_MGIT_BASE = ttp_obs, censored)
+med_base <- median(baseline$TTP_MGIT_BASE)
+med_base
+stopifnot(abs(med_base / 16.38 - 1) < 0.2)
+```
+
+# Time to stable culture conversion
+
+```{r sim-tscc}
+tscc_cohort <- dplyr::filter(baseline, !censored)
+tgrid <- seq(0, 183, by = 1)
+ev_tscc <- merge(tscc_cohort, data.frame(time = tgrid)) |>
+  dplyr::mutate(evid = 0L, cmt = "cumhaz") |>
+  dplyr::arrange(id, time)
+sim_tscc <- rxode2::rxSolve(mod_tscc, ev_tscc, returnType = "data.frame")
+```
+
+## Closed-form check
+
+```{r tscc-closed-form}
+chk_tscc <- sim_tscc |>
+  dplyr::left_join(dplyr::select(tscc_cohort, id, ttp0 = TTP_MGIT_BASE), by = "id") |>
+  dplyr::mutate(
+    lam = 0.031 * (1 + 0.0095 * (ttp0 - 16.38)),
+    gam = 1.61 * (1 - 0.018 * (ttp0 - 16.38)),
+    sur_cf = exp(-((lam * time + 1e-6)^gam - 1e-6^gam))
+  )
+stopifnot(max(abs(chk_tscc$sur - chk_tscc$sur_cf)) < 1e-4)
+```
+
+## Comparison with the published Kaplan-Meier curve (Figure 3A)
+
+```{r tscc-km}
+km <- data.frame(
+  month = c(0.5, 1, 1.5, 2, 3),
+  observed = c(0.80, 0.61, 0.35, 0.16, 0.03)
+)
+pop_s <- sim_tscc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(simulated = mean(sur), .groups = "drop")
+km$simulated <- approx(pop_s$time, pop_s$simulated, xout = km$month * 30.4375)$y
+km |>
+  dplyr::rename("Month" = month, "Kaplan-Meier (Fig. 3A)" = observed,
+    "Model, population mean" = simulated) |>
+  knitr::kable(digits = 2,
+    caption = "Fraction of participants not yet in stable culture conversion.")
+typ_med <- (log(2)^(1 / 1.61)) / 0.031
+typ_med
+```
+
+```{r fig-tscc, fig.cap = "Population-mean survival from the printed Weibull estimates (line) and the Kaplan-Meier values read off Figure 3A (points)."}
+ggplot(pop_s, aes(time / 30.4375, simulated)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = km, aes(month, observed), colour = "firebrick", size = 2) +
+  labs(x = "Time (months)", y = "Fraction not yet converted") +
+  theme_bw()
+```
+
+The printed estimates do **not** reproduce the paper's own Kaplan-Meier
+curve or its Supplementary Figure 1 VPC: at the median baseline TTP the
+model's median time to conversion is `r round(typ_med, 1)` days, and the
+population curve is near 0.41 at 1 month and 0.07 at 2 months, where the
+observed curve (which the published VPC matches) is near 0.6 and 0.16.
+The gap is not a time-unit question: reading the hazard rate per week or
+per month moves the curve by a factor of 7 or 30, while the observed curve
+lies only about 1.4-fold later than the model. No other reading of the
+printed equation and Table 2 reproduces the figures, so the model is
+packaged as printed and the gap is recorded here; use it with that in
+mind.
+
+```{r tscc-burden, fig.cap = "Model survival by baseline-TTP half (compare Figure 3B)."}
+sim_tscc |>
+  dplyr::left_join(dplyr::select(tscc_cohort, id, ttp0 = TTP_MGIT_BASE), by = "id") |>
+  dplyr::mutate(burden = ifelse(ttp0 < 16.38, "< median baseline TTP", ">= median baseline TTP")) |>
+  dplyr::group_by(burden, time) |>
+  dplyr::summarise(S = mean(sur), .groups = "drop") |>
+  ggplot(aes(time / 30.4375, S, colour = burden)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time (months)", y = "Fraction not yet converted", colour = NULL) +
+  theme_bw()
+```
+
+## NCA
+
+Neither model contains a drug concentration: both outcomes are driven by
+time on treatment, baseline burden and risk group. A PKNCA
+non-compartmental analysis therefore does not apply; the closed-form,
+censored-fraction and Kaplan-Meier comparisons above take its place.
+
+# Assumptions and deviations
+
+* **TSCC estimates do not reproduce the published curves.** See the
+  comparison above; the model is the printed Table 2 and supplement, not a
+  re-estimate. The abstract's "3 months" versus "4.5 months" for low versus
+  high baseline burden match the times at which the two Figure 3B curves
+  reach zero, not their medians (about 1 and 1.4 months).
+* **Covariate form.** The PsN linear form `P * (1 + theta * (x - 16.38))`
+  replaces the printed `(1 + theta) x (Baseline_i - 16.38)`, which cannot be
+  a multiplier on a hazard (see above).
+* **Baseline TTP as a continuous covariate.** Supplement and Table 2 are
+  followed over the Discussion's description of a two-group split.
+* **IIV distribution.** The TTP model was estimated with a nonparametric
+  step that allows non-normal individual parameter distributions; the
+  table reports CV% and a correlation. The model uses correlated log-normal
+  IIV with variances `log(1 + CV^2)` and covariance
+  `0.6785 * sqrt(var_base * var_slope)`. A log-normal slope keeps a few
+  simulated participants culture-positive for longer than observed (about
+  8% at month 3 against 0-6% in Supplementary Figure 2).
+* **Residual error.** `RUV 0.25` is read as the proportional SD (25%).
+* **Censoring.** The M3 likelihood is an estimation feature; when
+  simulating, values at or above 42 days are treated as negative cultures,
+  as above. Supply `DV = 42` with `CENS = -1` for culture-negative records
+  when estimating.
+* **Risk score.** The score weights and the cohort's quartile cut-offs are
+  not printed, so the risk group must be supplied directly as the two
+  indicators `TB_OUTCOME_RISK_LOW` and `TB_OUTCOME_RISK_HIGH`.
+* **Treatment-outcome model.** Only univariate odds ratios are reported
+  (Figure 2), so it is not packaged.
+* **Digitised values.** The censored fractions (Supplementary Figure 2)
+  and the Kaplan-Meier values (Figure 3A) were read off the published
+  figures by the maintainers and are approximate.
+* **Errata.** No erratum was found (Europe PMC, checked 2026-12-11).

@@ -176,6 +176,7 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
+| TB outcome risk | `risk_low`, `risk_moderate`, `risk_high` | entry below (`TB_OUTCOME_RISK_LOW` / `TB_OUTCOME_RISK_HIGH`; moderate = both 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -186,7 +187,7 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
+2026-12-02, the TB-outcome-risk stratifier 2026-12-10. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
 **stratifier** -- age band, centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
@@ -253,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### risk_low, risk_moderate, risk_high (**TB-outcome risk-group stratum levels**)
+- **Type:** stratum-level (TB outcome risk)
+- **Role:** Subgroup of a parameter estimated separately in the low-, moderate- and high-risk groups of a baseline risk score for unfavourable tuberculosis outcomes, selected by `TB_OUTCOME_RISK_LOW` and `TB_OUTCOME_RISK_HIGH` (moderate = both 0).
+- **Source aliases:** `low risk` / `moderate risk` / `high risk` (Solans 2023 Table 2).
+- **Example models:** `Solans_2023_TB_ttp.R` (`lrbase_ttp_risk_low` / `_risk_moderate` / `_risk_high`, `lttp_slope_risk_low` / `_risk_moderate` / `_risk_high`).
+- **Notes:** Ratified 2026-12-10. Every group carries its level, the moderate one included (the symmetric rule). The `risk_` prefix keeps the levels from reading as the bare words `low` / `high`, which are not levels; a risk score for another disease is a different stratifier and needs its own ruling.
 
 ---
 
@@ -2268,6 +2276,22 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `R0`, `Base`, `BASE`, `BL`, `S0`, `TS0`, `R_baseline` -- common source-paper notations; all translate to `lrbase` without a separate ruling.
 - **Example models:** 187 shipped models, e.g. `Zhang_2022_ormutivimab.R`, `Hansson_2013_sunitinib_dbp.R`, `Ibrahim_2023_ibrutinib_sbp.R`.
 - **Notes:** Documented 2026-09-01 as part of the Dings 2026 extraction. This entry records a long-standing convention that had never been written into the register: `lrbase` was already in consistent use across 187 model files (log baseline testosterone, baseline COWA score, baseline endogenous FVIII,...) and was cross-referenced from `le0`'s Notes as though registered. The deprecated legacy forms `lr0`, `lbl`, `lbase`, `lBase`, `ls0`, `lts0` should be migrated to `lrbase`. Distinct from `lemax` (an effect *increment*) and from `lrmax_<output>` (the plateau *level* reached under maximal drug effect); `lrbase` and `lrmax_<output>` are the two ends of the same scale, and `emax = rmax - rbase` relates them.
+
+### lrbase_ttp (**canonical log-transformed time to positivity at the start of treatment**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed typical value of the mycobacterial time to positivity (`ttp` output, in the model's TTP units) at the start of treatment, the per-output `lrbase` of a longitudinal TTP model. Inside `model()` the bare name is `rbase_ttp`.
+- **Source aliases:**
+  - `BASE` / `Baseline` -- Solans 2023 Supplementary 'Model Equations' and Table 2 ('TTP at asymptotic baseline (pre-study)').
+- **Example models:** `Solans_2023_TB_ttp.R` (`lrbase_ttp_risk_low` = log(25.81), `lrbase_ttp_risk_moderate` = log(15.53), `lrbase_ttp_risk_high` = log(11.11) days, one per TB-outcome risk group, with the shared eta `etalrbase_ttp`).
+- **Notes:** Ratified 2026-12-10 under the `lrbase` alias rule (`BASE` translates to `lrbase`), suffixed with the registered `ttp` output. Registered by name so that a stratum suffix parses (`lrbase_ttp_risk_low` = `lrbase_ttp` + `risk_low`). A model whose TTP intercept is the parameter of an exponential approach (`la_exp` in `You_2026_moxifloxacin_ttp28d.R`) keeps its own name.
+
+### lttp_slope (**canonical log-transformed linear rate of rise of time to positivity**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed slope of a linear-in-time time-to-positivity trajectory `ttp = rbase_ttp + ttp_slope * t`: the increase in TTP per unit of treatment time (day of TTP per day when both are in days). Inside `model()` the bare name is `ttp_slope`.
+- **Source aliases:**
+  - `ALPHA` / `Slope` -- Solans 2023 Supplementary 'Model Equations' and Table 2 (printed in days^-1).
+- **Example models:** `Solans_2023_TB_ttp.R` (`lttp_slope_risk_low` = log(1.75), `lttp_slope_risk_moderate` = log(1.13), `lttp_slope_risk_high` = log(1.00), with the shared eta `etalttp_slope`).
+- **Notes:** Ratified 2026-12-10. A linear slope, not a first-order rate constant: an exponential approach to a TTP plateau uses a rate constant (`lalpha_exp` in `You_2026_moxifloxacin_ttp28d.R`). Distinct from `lslope` (steepness of a logistic exposure-response sigmoid) and from `slope_placebo` / `slope_drug` (disease-progression slopes).
 
 ### lrbase_target (**canonical log-transformed baseline concentration of a TMDD target or ligand**)
 - **Type:** paper-named-param
