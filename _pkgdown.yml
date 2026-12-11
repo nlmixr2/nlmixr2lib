@@ -1010,6 +1010,10 @@ navbar:
         href: articles/Chigutsa_2021_bamlanivimab_etesevimab.html
       - text: "Bapineuzumab (Hu 2014)"
         href: articles/Hu_2014_bapineuzumab.html
+      - text: "Bapineuzumab adascog (Samtani 2015)"
+        href: articles/Samtani_2015_bapineuzumab.html
+      - text: "Bapineuzumab dropout (Samtani 2015)"
+        href: articles/Samtani_2015_bapineuzumab.html
       - text: "Baricitinib (Decker 2024)"
         href: articles/Decker_2024_baricitinib.html
       - text: "Baricitinib (Decker 2026)"
@@ -14127,6 +14131,7 @@ articles:
   - articles/Samineni_2022_venetoclax
   - articles/Sampson_2014_azithromycin
   - articles/Sampson_2014_gentamicin
+  - articles/Samtani_2015_bapineuzumab
   - articles/Samuels_2025_infliximab
   - articles/Sanche_2017_hiv_virological_failure
   - articles/Sanches_2022_piperacillin

@@ -16476,8 +16476,19 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Reference category:** 1 (on concomitant Alzheimer's-symptomatic medication) in the Conrado 2014 model -- the source paper labels CONMED_AD = 1 as the "most common" category and centres the slope-effect coefficient on this group, so the multiplicative factor on disease-progression slope is `1` for `CONMED_AD = 1` and `1 + e_sl_conmed_ad_off` for `CONMED_AD = 0`. The non-standard "most-common-as-reference" convention is preserved from the source for traceability; future Alzheimer's models that adopt the more common "off-treatment as reference" convention should register a successor canonical (`CONMED_AD_TREATED`) rather than overloading this one.
 - **Source aliases:**
   - `COMED2` -- used in `Conrado_2014_alzheimer.R` (DDMORE Foundation Model Repository entry DDMODEL00000290). The `2` suffix in the source distinguishes this binary from upstream `COMED` and `PRIMCOMED` columns (free-text concomitant-medication entries) in the same NONMEM input dataset; the binary `COMED2` flag is what enters the model.
-- **Example models:** `Conrado_2014_alzheimer.R` (multiplicative factor on the typical-value disease-progression slope: `slope_factor = 1 + (1 - CONMED_AD) * e_sl_conmed_ad_off` with `e_sl_conmed_ad_off = -0.302`, i.e. ~30% smaller progression slope for the off-treatment reference cohort).
+- **Example models:** `Conrado_2014_alzheimer.R` (multiplicative factor on the typical-value disease-progression slope: `slope_factor = 1 + (1 - CONMED_AD) * e_sl_conmed_ad_off` with `e_sl_conmed_ad_off = -0.302`, i.e. ~30% smaller progression slope for the off-treatment reference cohort). `Samtani_2015_bapineuzumab_adascog.R` (paired with the sibling `CONMED_AD_GE2` to encode none / one / both of an acetylcholinesterase inhibitor and memantine; the typical ADAS-cog/11 progression rate is multiplied by `CONMED_AD`, so it is 0 for patients on no AD comedication, with one AD comedication as the reference).
 - **Notes:** The source `.mod` does not specify the symptomatic-medication class beyond the binary flag; the Conrado 2014 publication context (CAMD ADAS-Cog disease-progression dataset, 2014) makes cholinesterase-inhibitor / memantine the dominant interpretation. Treating `CONMED_AD = 1` as the reference category is unusual relative to the rest of the `CONMED_*` family (`CONMED_PARA`, `CONMED_NSAID`, `CONMED_AZA`, etc.) which all use 0 = not-on as reference; the inversion is preserved here only because the source paper's coefficient was estimated with the "most common = 1" convention.
+
+### CONMED_AD_GE2 (**canonical for two concomitant Alzheimer's-symptomatic medications**)
+- **Description:** 1 = subject takes two Alzheimer's-symptomatic medications concomitantly (an acetylcholinesterase inhibitor and memantine), 0 = takes at most one. Sibling binary to [[CONMED_AD]] for comedication-count covariate models: the two binaries together encode the three-level count none (0, 0) / one (1, 0) / two (1, 1). Time-fixed baseline value in the founding model.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (zero or one AD comedication). With `CONMED_AD = 1` the reference is one AD comedication; with `CONMED_AD = 0` it is no AD comedication.
+- **Source aliases:**
+  - `Comed` (0 / 1 / 2 AD concomitant medications) -- Samtani 2015 Table 3 footnote (`Comed_R0i`, `Comed_alpha_i`); derive `CONMED_AD_GE2 = as.integer(Comed == 2)`.
+- **Example models:** `Samtani_2015_bapineuzumab_adascog.R` (factor 1.19 on the baseline ADAS-cog/11 score and 1.11 on the progression rate for patients taking both an acetylcholinesterase inhibitor and memantine).
+- **Notes:** Follows the `CONMED_AED` / `CONMED_AED_GE2` tier pattern. Use it only with `CONMED_AD`, since `CONMED_AD_GE2 = 1` implies `CONMED_AD = 1`. A paper that distinguishes the individual drugs (acetylcholinesterase inhibitor alone vs memantine alone) needs drug-level indicators instead.
 
 ### CONMED_AED (**canonical for any concomitant antiepileptic drug coadministration**)
 - **Description:** 1 = subject is on at least one concomitant antiepileptic drug (AED) other than the modelled AED at the PK observation, 0 = on the modelled AED as monotherapy. Time-varying when concurrent AEDs cycle on / off across study occasions, time-fixed when the source paper analyses chronic-maintenance cohorts whose concurrent therapy is unchanged across the analysis window.
@@ -20768,6 +20779,17 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
   - `disease duration`, `duration of Crohn's disease` -- Yu 2022 Table 1, Table 2 and Methods 'Covariate'.
 - **Example models:** `Yu_2022_crohns_dcrp_mbma.R` (exponent 4.95 on every drug effect: a longer disease duration gives a larger CRP decrease), `Yu_2022_crohns_dibdq_mbma.R` (exponent -8.98 on every drug effect: a longer disease duration gives a smaller IBDQ improvement).
 - **Notes:** Sibling of `T_DIAG_DIAB` and `T_DIAG_CANCER` under the auto-approved `T_<event>` family. Crohn's-disease-specific in meaning, but `general` in scope because disease duration carries the same definition in every Crohn's disease model. Distinct from the Crohn's disease indicator `IBD_CD`, which records the diagnosis itself; a pooled ulcerative-colitis cohort would need a separate `T_DIAG_UC`. Both founding exponents are steep, so the reference value is load-bearing: in `Yu_2022_crohns_dibdq_mbma.R` a 1% change in the reference moves the drug effect by about 9%, which is why each model states the dataset mean it normalises by.
+### T_DIAG_AD (**canonical for time since Alzheimer's disease onset or diagnosis**)
+- **Description:** Duration of Alzheimer's disease at study entry -- years since disease onset or clinical diagnosis, as the source records it -- in years. Continuous and time-fixed.
+- **Units:** years
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- continuous. Samtani 2015 enters it without centring (exponential effects, reference 0 years = recently diagnosed); median 2.8 years in the bapineuzumab phase-3 population.
+- **Source aliases:**
+  - `YSO` ('years since AD onset', also 'AD duration') -- Samtani 2015 Table 3 and Section 2.5.
+- **Example models:** `Samtani_2015_bapineuzumab_adascog.R` (`exp(0.017 * T_DIAG_AD)` on the baseline ADAS-cog/11 score and `exp(-0.0506 * T_DIAG_AD)` on the progression rate).
+- **Notes:** Sibling of `T_DIAG_DIAB`, `T_DIAG_CD` and `T_DIAG_RA` under the `T_<event>` family. Samtani 2015 names the covariate 'years since onset' but describes its zero as 'recently diagnosed', so the paper does not separate symptom onset from diagnosis; record which one a source uses in `covariateData[[T_DIAG_AD]]$notes`.
+
 ### T_SYMPT_BPH (**canonical for duration of benign prostatic hyperplasia symptoms**)
 - **Description:** Time elapsed between the onset of the patient's BPH / lower urinary tract symptoms (as reported at the medical-history interview) and study entry. Continuous time-fixed covariate. Distinct from the time since the formal BPH DIAGNOSIS, which is typically shorter (D'Agate 2020 Table 1: median symptom duration 4 y versus median time since diagnosis 2.3 y) and should be a separate `T_DIAG_BPH` canonical if a model needs it.
 - **Units:** years

@@ -1,0 +1,488 @@
+---
+title: "ADAS-cog/11 progression and dropout in bapineuzumab trials (Samtani 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ADAS-cog/11 progression and dropout in bapineuzumab trials (Samtani 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Samtani_2015_bapineuzumab_adascog"))$reference`
+* Article: <https://doi.org/10.1016/j.trci.2015.09.001> (open access, PMC5975060)
+
+The paper contributes two separately estimated models, packaged as two files:
+
+* `Samtani_2015_bapineuzumab_adascog`: `r rxode2::rxode(readModelDb("Samtani_2015_bapineuzumab_adascog"))$description`
+* `Samtani_2015_bapineuzumab_dropout`: `r rxode2::rxode(readModelDb("Samtani_2015_bapineuzumab_dropout"))$description`
+
+# Population
+
+Pooled data from two 78-week, randomised, double-blind, placebo-controlled
+phase-3 studies of bapineuzumab (0.5 or 1.0 mg/kg IV over 1 h every 13 weeks,
+six infusions) in mild-to-moderate Alzheimer's disease: study 301 in
+APOE-epsilon4 non-carriers (NCT00575055) and study 302 in carriers
+(NCT00574132). The analysis set held 2451 patients (1480 bapineuzumab, 971
+placebo) with ADAS-cog/11 assessments at weeks 0, 13, 26, 39, 52, 65 and 78;
+1808 (74%) were assessed at week 78 (Figure 3 legend). Median age was 74 years
+and median years since AD onset 2.8 years (Figure 3 legend); 34% of patients
+were APOE-epsilon4 heterozygotes and 11% homozygotes; 53% took both an
+acetylcholinesterase inhibitor and memantine and 10% (n = 232) took no AD
+concomitant medication (Discussion). Mild AD was defined as baseline
+MMSE >= 21 and moderate AD as MMSE < 21. The paper refers to the primary trial
+publication (Salloway 2014, N Engl J Med 370:322-333) for the full baseline
+characteristics. The same information is available programmatically via
+`readModelDb("Samtani_2015_bapineuzumab_adascog")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. Collected
+here:
+
+| Parameter | Value | Source location |
+|-----------|-------|-----------------|
+| `lrbase` (theta_Ro) | log(19.2) points | Table 3 |
+| `e_t_diag_ad_rbase` (theta_Ro_YSO) | 0.017 /year | Table 3 |
+| `e_male_rbase` (theta_Ro_SEX) | 0.938 | Table 3 |
+| `e_apoe4_non_rbase` (theta_Ro_ApoE4_0) | 0.952 | Table 3 |
+| `e_conmed_ad_ge2_rbase` (theta_Ro_Comed) | 1.19 | Table 3 |
+| `sl` (theta_alpha) | 0.219 /year | Table 3 |
+| `e_t_diag_ad_sl` (theta_alpha_YSO) | 0.0506 /year | Table 3 |
+| `e_age_sl` (theta_alpha_AGE) | 1.08 | Table 3 |
+| `e_male_sl` (theta_alpha_SEX) | 1.05 | Table 3 |
+| `e_apoe4_non_sl` (theta_alpha_ApoE4_0) | 0.96 | Table 3 |
+| `e_apoe4_hom_sl` (theta_alpha_ApoE4_2) | 1.00 | Table 3 |
+| `e_conmed_ad_ge2_sl` (theta_alpha_Comed) | 1.11 | Table 3 |
+| `lshape` (beta) | log(6.03) | Table 3 |
+| `emax_placebo` (theta_plbmax) | 0.696 points | Table 3 |
+| `e_mmse_emax_placebo` (theta_MMSE) | 0.582 points per MMSE point | Table 3 |
+| `lkplacebo` (theta_kplb) | log(3.59) /year | Table 3 |
+| `etalrbase` variance | 0.377^2 = 0.142129 | Table 3 (SD of eta1) |
+| `etasl` variance | 0.171^2 = 0.029241 | Table 3 (SD of eta2) |
+| `etalrbase`-`etasl` covariance | 0.00988 | Table 3 footnote |
+| `ltau` (tau) | log(76.0) | Table 3 |
+| `cloglog_drop_p1` ... `_p6` | -4.320, -4.031, -3.904, -4.042, -3.865, -4.319 | Table 4 |
+| `e_adas_cog_drop` | 0.039 per point | Table 4 |
+| `e_age_drop` | 0.038 per year | Table 4 |
+| Richards function | `R(t) = 70 R0 / [(70^b - R0^b) exp(-a b t) + R0^b]^(1/b)` | Table 1, last row and footnote |
+| Covariate model | `R0 = 19.2 exp(0.017 YSO) Sex ApoE4 Comed exp(eta1)`; `alpha = 0.219 exp(-0.0506 YSO) (AGE/74)^-1.08 Sex ApoE4 Comed + eta2` | Table 3 footnote |
+| Placebo course | `[(-0.696 - 0.582 (MMSE - 21)) / 70] (1 - exp(-3.59 t))` | Table 3 footnote |
+| Beta residual | `y ~ Beta(mu tau, (1 - mu) tau)` on ADAS-cog/70 | Table 2, Section 3.2 |
+| Dropout model | `log(-log(1 - P)) = alpha_j + beta1 PD_j-1 + beta2 (bAge - 74)` | Equation 2, Table 4 |
+
+# Model equations
+
+With time `t` in years and ADAS-cog/11 normalised to the 0-1 scale by dividing
+by 70, the mean normalised score is
+
+```
+mu(t) = R(t) / 70 + placebo(t)
+R(t)  = 70 R0 / [(70^beta - R0^beta) exp(-alpha beta t) + R0^beta]^(1/beta)
+placebo(t) = -(0.696 + 0.582 (MMSE - 21)) / 70 * (1 - exp(-3.59 t))
+```
+
+and an observation `y = ADAS-cog/70` follows a beta distribution with mean
+`mu` and precision `tau = 76`. `R(t)` is the explicit solution of
+`dR/dt = alpha R (1 - (R/70)^beta)`, `R(0) = R0`.
+
+The time unit follows from the paper: Figure 3 is plotted against time in
+years, theta_kplb = 3.59 gives the stated placebo half-life of 10 weeks only
+when it is per year, and theta_alpha = 0.219 gives the stated 5 points per
+year for the typical patient only when it is per year (checks below).
+
+# Checks against the values stated in the paper
+
+Several solves below have no eta draws: the disease-progression solves fix
+the etas (at zero, or per patient as data columns) with
+`zeroRe(mod, "omega")`, and the dropout model has no random effects. rxode2
+warns that such a multi-subject solve has no omega, which is intended here, so
+the solves go through this helper:
+
+```{r helpers}
+solve_no_omega <- function(mod, events, ...) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, events, ...)),
+    warning = function(w) {
+      if (grepl("multi-subject simulation without", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+```{r typical-checks}
+ui <- rxode2::rxode2(readModelDb("Samtani_2015_bapineuzumab_adascog"))
+th <- ui$theta
+alpha <- th[["sl"]]
+beta <- exp(th[["lshape"]])
+
+# Typical patient (Discussion): 74-year-old woman, one APOE-epsilon4 allele,
+# one AD concomitant medication, recently diagnosed (YSO = 0), baseline
+# ADAS-cog/11 of 23 -> about 5 points per year.
+rate_23 <- alpha * 23 * (1 - (23 / 70)^beta)
+# Inflection point (Table 3 footnote): 51
+inflection <- (70^beta / (1 + beta))^(1 / beta)
+# Placebo-course half-life (Section 3.4): 10 weeks
+thalf_wk <- log(2) / exp(th[["lkplacebo"]]) * 365.25 / 7
+
+checks <- data.frame(
+  Quantity = c("Typical progression rate at ADAS-cog 23 (points/year)",
+               "Inflection point of the Richards function (points)",
+               "Placebo-course half-life (weeks)"),
+  Paper = c(5, 51, 10),
+  Model = signif(c(rate_23, inflection, thalf_wk), 3)
+)
+knitr::kable(checks)
+stopifnot(
+  abs(rate_23 - 5) < 0.1,
+  round(inflection) == 51,
+  abs(thalf_wk - 10) < 0.2
+)
+```
+
+The covariate statements in the Abstract and Discussion are the Table 3
+factors themselves:
+
+```{r covariate-statements}
+cov_tab <- data.frame(
+  Statement = c("Men: baseline 6% lower than women",
+                "Two AD comedications: baseline 19% higher",
+                "APOE-epsilon4 non-carriers: baseline 5% lower",
+                "Men: progression-rate parameter 5% faster",
+                "Two AD comedications: progression rate 11% higher"),
+  Paper_pct = c(-6, 19, -5, 5, 11),
+  Model_pct = round(100 * (c(th[["e_male_rbase"]], th[["e_conmed_ad_ge2_rbase"]],
+                             th[["e_apoe4_non_rbase"]], th[["e_male_sl"]],
+                             th[["e_conmed_ad_ge2_sl"]]) - 1), 1)
+)
+knitr::kable(cov_tab |> rename("Paper (%)" = Paper_pct, "Model (%)" = Model_pct))
+stopifnot(all(abs(cov_tab$Paper_pct - cov_tab$Model_pct) < 1))
+```
+
+The packaged closed form satisfies the Richards differential equation. A
+central finite difference of the model's `rich` output is compared with
+`alpha R (1 - (R/70)^beta)` for four patients spanning the baseline range
+(both sides use the same parameters, so the bound is tight):
+
+```{r ode-identity}
+mod_adas <- readModelDb("Samtani_2015_bapineuzumab_adascog")
+tgrid <- seq(0, 1.5, by = 0.001)
+ref_cov <- data.frame(T_DIAG_AD = 0, AGE = 74, SEXF = 1, APOE4_HET = 1,
+                      APOE4_HOM = 0, CONMED_AD = 1, CONMED_AD_GE2 = 0,
+                      SCORE_MMSE = 21)
+ode_ev <- tidyr::crossing(id = 1:4, time = tgrid) |>
+  mutate(evid = 0, etalrbase = c(-1.2, -0.3, 0.5, 1.0)[id],
+         etasl = c(0.1, 0.3, -0.1, 0.2)[id]) |>
+  bind_cols(ref_cov[rep(1, 4 * length(tgrid)), ])
+ode_sim <- solve_no_omega(rxode2::zeroRe(mod_adas, "omega"), ode_ev)
+ode_chk <- ode_sim |>
+  group_by(id) |>
+  mutate(dR = (lead(rich) - lag(rich)) / (lead(time) - lag(time)),
+         rhs = sl_i * rich * (1 - (rich / 70)^shape)) |>
+  filter(!is.na(dR)) |>
+  ungroup()
+max_rel <- max(abs(ode_chk$dR - ode_chk$rhs) / pmax(abs(ode_chk$rhs), 1e-3))
+max_rel
+stopifnot(max_rel < 1e-4)
+```
+
+# Typical trajectories by covariate
+
+Typical-value (eta = 0) ADAS-cog/11 trajectories over the 78 weeks for the
+reference patient and one-at-a-time covariate changes, the model counterpart
+of the exploratory Figure 2 panels (Figure 2 shows observed means, which mix
+the baseline differences of the subgroups with their progression):
+
+```{r covariate-trajectories, fig.width = 7, fig.height = 4.5}
+profiles <- bind_rows(
+  ref_cov |> mutate(profile = "Reference (woman, 74 y, het., 1 comed, YSO 0)"),
+  ref_cov |> mutate(SEXF = 0, profile = "Man"),
+  ref_cov |> mutate(APOE4_HET = 0, profile = "APOE-e4 non-carrier"),
+  ref_cov |> mutate(CONMED_AD = 0, profile = "No AD comedication"),
+  ref_cov |> mutate(CONMED_AD_GE2 = 1, profile = "Two AD comedications"),
+  ref_cov |> mutate(AGE = 64, profile = "Age 64 y"),
+  ref_cov |> mutate(T_DIAG_AD = 2.8, profile = "YSO 2.8 y"),
+  ref_cov |> mutate(SCORE_MMSE = 26, profile = "Baseline MMSE 26")
+) |>
+  mutate(id = seq_len(n()))
+prof_ev <- tidyr::crossing(id = profiles$id, time = seq(0, 1.5, by = 0.02)) |>
+  left_join(profiles, by = "id") |>
+  mutate(evid = 0)
+prof_sim <- solve_no_omega(rxode2::zeroRe(mod_adas, "omega"), prof_ev, keep = "profile")
+ggplot(prof_sim, aes(time * 52.18, ADAS_cog, colour = profile)) +
+  geom_line() +
+  labs(x = "Time (week)", y = "Typical ADAS-cog/11 score", colour = NULL) +
+  theme_bw()
+```
+
+The placebo course is the initial dip of the baseline-MMSE-26 curve
+(a 3.6-point maximum improvement); at the reference MMSE of 21 it is only
+0.7 points. A patient taking no AD comedication has a typical progression rate
+of zero, so that typical curve shows only the placebo improvement.
+
+# Stratified visual predictive check (Figure 3)
+
+Figure 3 of the paper is a visual predictive check stratified by baseline
+disease status (mild AD, MMSE >= 21; moderate AD, MMSE < 21), in which the
+baseline ADAS-cog/11 score was resampled from the observed week-0 scores of
+each stratum and the simulation accounted for dropout. The individual data are
+not available, so the replication below draws each patient's baseline from a
+log-normal distribution matched to the observed week-0 median and 5th-95th
+percentiles of the placebo panels (digitised by the maintainers), draws the
+progression-rate eta from its marginal distribution, simulates beta-distributed
+observations, and removes observations after a simulated dropout from the
+dropout model, using each patient's simulated score at the visit that opens a
+period.
+
+```{r fig3-digitised}
+# Observed percentiles read from the Figure 3 placebo panels (circles).
+fig3_obs <- tibble::tribble(
+  ~stratum, ~week, ~p05, ~p50, ~p95,
+  "Mild AD",      0, 7.6, 17.3, 29.7,
+  "Mild AD",     13, 6.9, 17.3, 30.3,
+  "Mild AD",     26, 6.9, 17.3, 32.3,
+  "Mild AD",     39, 6.2, 18.0, 34.1,
+  "Mild AD",     52, 6.5, 18.8, 37.3,
+  "Mild AD",     65, 5.9, 19.3, 40.4,
+  "Mild AD",     78, 6.6, 20.0, 42.5,
+  "Moderate AD",  0, 15.3, 28.3, 46.9,
+  "Moderate AD", 13, 16.0, 28.3, 49.6,
+  "Moderate AD", 26, 16.3, 30.8, 52.3,
+  "Moderate AD", 39, 16.4, 32.6, 56.8,
+  "Moderate AD", 52, 17.4, 34.1, 59.8,
+  "Moderate AD", 65, 18.3, 35.9, 60.0,
+  "Moderate AD", 78, 19.0, 36.6, 64.5
+)
+```
+
+```{r fig3-cohort}
+set.seed(20151109) # covariates, baselines and dropout draws
+rxode2::rxSetSeed(20151109) # beta residual draws
+n_per <- 200
+weeks <- c(0, 13, 26, 39, 52, 65, 78)
+make_stratum <- function(stratum, mmse_range, id0) {
+  b <- dplyr::filter(fig3_obs, stratum == !!stratum, week == 0)
+  n <- n_per
+  apoe <- sample(c("non", "het", "hom"), n, replace = TRUE, prob = c(0.55, 0.34, 0.11))
+  ncomed <- sample(0:2, n, replace = TRUE, prob = c(0.10, 0.37, 0.53))
+  data.frame(
+    id = id0 + seq_len(n),
+    stratum = stratum,
+    AGE = pmin(pmax(round(rnorm(n, 74, 8)), 50), 89),
+    T_DIAG_AD = rlnorm(n, log(2.8), 0.7),
+    SEXF = rbinom(n, 1, 0.5),
+    APOE4_HET = as.integer(apoe == "het"),
+    APOE4_HOM = as.integer(apoe == "hom"),
+    CONMED_AD = as.integer(ncomed >= 1),
+    CONMED_AD_GE2 = as.integer(ncomed == 2),
+    SCORE_MMSE = sample(mmse_range, n, replace = TRUE),
+    # Baseline score: log-normal through the observed week-0 median with the
+    # observed 5th-95th percentile spread, kept inside the 0-70 scale.
+    R0 = pmin(pmax(exp(rnorm(n, log(b$p50), (log(b$p95) - log(b$p05)) / (2 * 1.645))), 4), 66)
+  )
+}
+cohort <- bind_rows(
+  make_stratum("Mild AD", 21:26, 0),
+  make_stratum("Moderate AD", 16:20, n_per)
+)
+
+# Typical baseline for each patient's covariates; the eta that reproduces the
+# drawn baseline replaces the model's own baseline eta.
+typ_r0 <- with(cohort, exp(th[["lrbase"]]) * exp(th[["e_t_diag_ad_rbase"]] * T_DIAG_AD) *
+  th[["e_male_rbase"]]^(1 - SEXF) *
+  th[["e_apoe4_non_rbase"]]^(1 - APOE4_HET - APOE4_HOM) *
+  th[["e_conmed_ad_ge2_rbase"]]^CONMED_AD_GE2)
+cohort$etalrbase <- log(cohort$R0 / typ_r0)
+cohort$etasl <- rnorm(nrow(cohort), 0, sqrt(ui$omega["etasl", "etasl"]))
+
+vpc_ev <- tidyr::crossing(id = cohort$id, week = weeks) |>
+  left_join(cohort, by = "id") |>
+  mutate(time = week * 7 / 365.25, evid = 0) |>
+  arrange(id, time)
+vpc_sim <- solve_no_omega(rxode2::zeroRe(mod_adas, "omega"), vpc_ev,
+                          keep = c("stratum", "week")) |>
+  mutate(adas_obs = 70 * sim)
+stopifnot(!anyNA(vpc_sim$adas_obs))
+```
+
+`zeroRe(mod, "omega")` only switches off the model's own eta draws (both etas are
+supplied per patient); the beta residual is driven by the fixed effect `tau`
+and is still drawn in the `sim` column.
+
+```{r fig3-dropout}
+mod_drop <- readModelDb("Samtani_2015_bapineuzumab_dropout")
+drop_ev <- vpc_sim |>
+  filter(week < 78) |>
+  transmute(id, time, week, evid = 0, SCORE_ADAS_COG = adas_obs) |>
+  left_join(dplyr::select(cohort, id, AGE), by = "id")
+drop_sim <- solve_no_omega(mod_drop, drop_ev, keep = "week",
+                           covsInterpolation = "locf")
+# A patient observed at visit w drops out during the following period with
+# probability prob_dropout; later visits are then missing.
+drop_sim$drop <- runif(nrow(drop_sim)) < drop_sim$prob_dropout
+first_drop <- drop_sim |>
+  group_by(id) |>
+  summarise(last_week = if (any(drop)) min(week[drop]) else 78, .groups = "drop")
+vpc_obs <- vpc_sim |>
+  left_join(first_drop, by = "id") |>
+  filter(week <= last_week)
+```
+
+```{r fig3-plot, fig.width = 7, fig.height = 4}
+vpc_q <- vpc_obs |>
+  group_by(stratum, week) |>
+  summarise(n = n(),
+            p05 = unname(quantile(adas_obs, 0.05)),
+            p50 = median(adas_obs),
+            p95 = unname(quantile(adas_obs, 0.95)), .groups = "drop")
+obs_long <- fig3_obs |> pivot_longer(c(p05, p50, p95), names_to = "pct", values_to = "score")
+sim_long <- vpc_q |> pivot_longer(c(p05, p50, p95), names_to = "pct", values_to = "score")
+ggplot() +
+  geom_line(data = sim_long, aes(week / 52.18, score, group = pct), colour = "steelblue") +
+  geom_point(data = obs_long, aes(week / 52.18, score), shape = 1, colour = "firebrick") +
+  facet_wrap(~stratum) +
+  coord_cartesian(ylim = c(0, 70)) +
+  labs(x = "Time (yr)", y = "ADAS-cog/11 score",
+       caption = "Lines: 5th, 50th, 95th percentiles of the simulation. Circles: observed (placebo panels).") +
+  theme_bw()
+```
+
+Replicates Figure 3 of Samtani 2015 (placebo panels; the bapineuzumab panels
+are the same model, since the final model has no drug effect). The simulated
+95th percentile lies above the observed one at week 0 because the drawn
+baselines already carry the observed spread and the beta residual is added on
+top; the model lines of the published Figure 3, built from resampled observed
+baselines, show the same upward offset at week 0. The medians are compared
+below.
+
+```{r fig3-compare}
+cmp <- vpc_q |>
+  left_join(fig3_obs, by = c("stratum", "week"), suffix = c("_sim", "_obs")) |>
+  mutate(diff_p50 = p50_sim - p50_obs)
+knitr::kable(
+  cmp |>
+    transmute(Stratum = stratum, Week = week, `N simulated` = n,
+              `Median sim` = round(p50_sim, 1), `Median obs` = p50_obs,
+              `Difference` = round(diff_p50, 1)),
+  caption = "Simulated vs. observed median ADAS-cog/11 by visit."
+)
+chg <- cmp |>
+  group_by(stratum) |>
+  summarise(change_sim = p50_sim[week == 78] - p50_sim[week == 0],
+            change_obs = p50_obs[week == 78] - p50_obs[week == 0], .groups = "drop")
+knitr::kable(chg, digits = 1,
+             caption = "Change in median ADAS-cog/11 from week 0 to week 78 (shown, not tested: a difference of two medians varies by about 2 points between draws).")
+# The median of ~130-200 simulated patients moves by 1-2 points between
+# random draws, so the checks pool visits instead of testing each one.
+stopifnot(
+  # Centre over all visits: a mis-transcribed rate, shape, time unit or
+  # placebo term shifts every post-baseline visit together.
+  abs(median(cmp$diff_p50)) < 2,
+  # Late visits (weeks 52-78, both strata), where progression has acted.
+  abs(median(cmp$diff_p50[cmp$week >= 52])) < 3,
+  # Envelope, robust to which visits land in the tails.
+  quantile(abs(cmp$diff_p50), 0.9) < 4
+)
+```
+
+# Dropout
+
+The proportion of the simulated patients still assessed at each visit is
+compared with the observed numbers of ADAS-cog/11 assessments (Figure 3
+legend: 2451, 2331, 2215, 2093, 1989, 1870 and 1808).
+
+```{r dropout-retention}
+ret <- vpc_obs |>
+  count(week) |>
+  mutate(sim_retained = n / nrow(cohort),
+         obs_retained = c(2451, 2331, 2215, 2093, 1989, 1870, 1808)[match(week, weeks)] / 2451)
+knitr::kable(ret |> dplyr::select(-n), digits = 3)
+stopifnot(abs(ret$sim_retained[ret$week == 78] - ret$obs_retained[ret$week == 78]) < 0.08)
+```
+
+Per-period dropout probability for a 74-year-old at a constant ADAS-cog/11
+score; the hazard ratios of exp(0.039) and exp(0.038) are the 4% increases per
+ADAS-cog point and per year of age stated with Table 4:
+
+```{r dropout-curves}
+period_tab <- tidyr::crossing(score = c(10, 25, 40), week = weeks[-7]) |>
+  mutate(id = match(score, c(10, 25, 40)), time = week * 7 / 365.25,
+         evid = 0, SCORE_ADAS_COG = score, AGE = 74) |>
+  arrange(id, time)
+per <- solve_no_omega(mod_drop, period_tab, keep = c("score", "week"))
+knitr::kable(per |> transmute(score, period_start_week = week,
+                              prob_dropout = round(prob_dropout, 4)) |>
+               pivot_wider(names_from = score, names_prefix = "ADAS-cog ",
+                           values_from = prob_dropout))
+th_d <- rxode2::rxode2(mod_drop)$theta
+stopifnot(abs(exp(th_d[["e_adas_cog_drop"]]) - 1.04) < 0.005,
+          abs(exp(th_d[["e_age_drop"]]) - 1.04) < 0.005)
+```
+
+# Assumptions and deviations
+
+* **No PKNCA analysis.** The final model has no drug input: bapineuzumab
+  treatment (dOFV 0.03) and exposure (steady-state AUC dOFV 0.02, Ctrough
+  dOFV 0.22) were not significant, so the model is a disease-progression and
+  placebo model; validation uses the analytic checks and the Figure 3 VPC.
+* **Placebo term added on the 0-1 scale.** The Table 3 footnote gives the
+  placebo response divided by 70 but does not write out how it combines with
+  the Richards function; it is added to the normalised Richards prediction,
+  which is the only reading consistent with the division by 70.
+  The additive term can make `mu` non-positive for a patient with a very low
+  baseline score and a high baseline MMSE (the beta distribution is then
+  undefined); the paper does not say how such cases were handled. The VPC
+  cohort keeps baseline scores within 4-66 points.
+* **Time in years.** Not stated as a unit; fixed by Figure 3's time axis, the
+  10-week placebo half-life and the 5 points/year typical progression (see the
+  checks above). A year is taken as 365.25 days, so a 13-week period is
+  0.249 years.
+* **Comedication coding.** The Table 3 footnote defines three levels (no AD
+  comedication: progression-rate factor 0; one, either an acetylcholinesterase
+  inhibitor or memantine: 1; both: 1.11 on rate and 1.19 on baseline). They are
+  encoded with the two indicators `CONMED_AD` (at least one) and
+  `CONMED_AD_GE2` (both).
+* **APOE-epsilon4 coding.** The heterozygote is the reference genotype
+  (factor 1 on both parameters); `APOE4_HET` and `APOE4_HOM` together give the
+  non-carrier factor (0.952 on baseline, 0.96 on rate) and the homozygote factor
+  on rate (1.00; on baseline, homozygotes share the carrier factor 1).
+* **Years since onset.** The paper's YSO ("years since AD onset", also called
+  AD duration) is supplied as `T_DIAG_AD`. It enters without centring, so the
+  reference patient is recently diagnosed, matching the paper's typical patient.
+* **Boundary rescaling.** The authors moved observations at 0 or 70 slightly
+  inside the scale (delta = 0.01, Smithson-Verkuilen scaling) before fitting
+  with the beta likelihood. This matters only when fitting data with boundary
+  values and is not part of the model file.
+* **Dropout model as a separate file.** Equation 2 is a grouped-time
+  (complementary log-log) model estimated separately from the disease
+  progression model (Table 4). `PD_ij-1`, the score at the visit that opens
+  period `j`, is the time-varying covariate `SCORE_ADAS_COG`; supply it with
+  last-observation-carried-forward records. The same model is also written as
+  a piecewise-constant hazard, whose integral over a 13-week period equals
+  `exp(alpha_j + ...)`, so `sur` gives the probability of remaining in the
+  study along a given score path. The 0.001 additive error on `prob_dropout`
+  is a placeholder that makes the output a valid endpoint; it is not from the
+  paper. After week 78 the period-6 intercept continues to apply.
+* **VPC cohort.** Covariate distributions not reported in this paper are
+  assumed: age normal with mean 74 (the reported median) and SD 8, truncated to
+  50-89 years; years since onset log-normal with median 2.8 (reported) and
+  log-SD 0.7; 50% women; baseline MMSE uniform over 21-26 (mild) and 16-20
+  (moderate); APOE-epsilon4 and comedication frequencies as reported in the
+  Discussion and applied to both strata. Baseline scores are drawn from a
+  log-normal through the digitised week-0 percentiles rather than resampled
+  from the individual data, and the progression-rate eta is drawn from its
+  marginal distribution (the baseline-rate correlation is 0.153). 200 patients
+  per stratum.
+* **Digitisation.** Observed percentiles were read from the 728-pixel Figure 3
+  image; reading error is about 0.5 points.
