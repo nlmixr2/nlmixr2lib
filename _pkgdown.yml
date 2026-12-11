@@ -200,6 +200,8 @@ navbar:
         href: articles/NassarSheikhRashid_2024_adalimumab.html
       - text: "Adalimumab (Pan 2026)"
         href: articles/Pan_2026_adalimumab.html
+      - text: "Adalimumab (Ternant 2015)"
+        href: articles/Ternant_2015_adalimumab.html
       - text: "Adalimumab minipig (Zheng 2012)"
         href: articles/Zheng_2012_minipig_mab.html
       - text: "Adalimumab phase1 (Kang 2020)"
@@ -14525,6 +14527,7 @@ articles:
   - articles/Tensil_2026_losartan_pbpk
   - articles/TerHeine_2014_tamoxifen
   - articles/TerHeine_2018_everolimus
+  - articles/Ternant_2015_adalimumab
   - articles/Ternant_2017_myocardial_necrosis_biomarkers
   - articles/Ternant_2021_infliximab
   - articles/Terranova_2013_combination_tgi
