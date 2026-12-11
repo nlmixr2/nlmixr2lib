@@ -5060,6 +5060,8 @@ navbar:
         href: articles/Ternant_2021_infliximab.html
       - text: "Infliximab (Vicente 2026)"
         href: articles/Vicente_2026_infliximab.html
+      - text: "Infliximab (Xiong 2021)"
+        href: articles/Xiong_2021_infliximab.html
       - text: "Infliximab (Zhao 2026)"
         href: articles/Zhao_2026_infliximab.html
       - text: "Infliximab (Zhu 2024)"
@@ -14919,6 +14921,7 @@ articles:
   - articles/Xie_2022_colistinSulfate
   - articles/Xie_2025_aztreonam_avibactam
   - articles/Xie_2025_midazolam
+  - articles/Xiong_2021_infliximab
   - articles/Xiong_2021_tepotinib
   - articles/Xiong_2022_tepotinib
   - articles/Xu_2011_sirukumab
