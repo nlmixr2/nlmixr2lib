@@ -101,34 +101,34 @@ Bukkems_2021_vwfFviii_humateP <- function() {
       ),
       source_name = "ASA class 3,4"
     ),
-    DIS_VWD_TYPE2 = list(
+    DIS_VON_WILLEBRAND_TYPE2 = list(
       description = "von Willebrand disease type 2 (any subtype 2A, 2B, 2M or 2N) indicator (1 = type 2, 0 = type 1 or type 3)",
       units = "(binary)",
       type = "binary",
-      reference_category = "0 (VWD type 1 when DIS_VWD_TYPE3 is also 0)",
+      reference_category = "0 (VWD type 1 when DIS_VON_WILLEBRAND_TYPE3 is also 0)",
       notes = paste(
         "Multiplicative factors 0.39 on the VWF baseline and 0.44 on FVIII",
         "clearance (Table 2 footnote: '0.39^VWD type 2', '0.44^VWD type 2').",
         "VWD type as diagnosed by the local centre. The paper does not split",
         "the type 2 subtypes in the covariate model; Table 1 lists 2A 32,",
         "2B 9, 2M 11 and 2N 3 patients, all carried here as type 2.",
-        "Mutually exclusive with DIS_VWD_TYPE3."
+        "Mutually exclusive with DIS_VON_WILLEBRAND_TYPE3."
       ),
       source_name = "VWD type 2"
     ),
-    DIS_VWD_TYPE3 = list(
+    DIS_VON_WILLEBRAND_TYPE3 = list(
       description = "von Willebrand disease type 3 indicator (1 = type 3, 0 = type 1 or type 2)",
       units = "(binary)",
       type = "binary",
-      reference_category = "0 (VWD type 1 when DIS_VWD_TYPE2 is also 0)",
+      reference_category = "0 (VWD type 1 when DIS_VON_WILLEBRAND_TYPE2 is also 0)",
       notes = paste(
         "Multiplicative factors 0.18 on the VWF baseline and 0.34 on FVIII",
         "clearance (Table 2 footnote: '0.18^VWD type 3', '0.34^VWD type 3').",
-        "6 of 118 patients (Table 1). Mutually exclusive with DIS_VWD_TYPE2."
+        "6 of 118 patients (Table 1). Mutually exclusive with DIS_VON_WILLEBRAND_TYPE2."
       ),
       source_name = "VWD type 3"
     ),
-    ASSAY_VWF_RCO = list(
+    ASSAY_VWF_RISTOCETIN_COFACTOR = list(
       description = "VWF activity measured by the ristocetin cofactor (VWF:RCo) assay (1) rather than a GPIb-binding assay (VWF:Ab or VWF:GP1bM) (0)",
       units = "(binary)",
       type = "binary",
@@ -226,11 +226,11 @@ Bukkems_2021_vwfFviii_humateP <- function() {
 
     # Covariate effects (Table 2 final; forms in the Table 2 footnote).
     e_tsurg_cl <- -0.29; label("Power exponent of surgery duration (relative to 68 min) on VWF clearance (unitless)") # Table 2 final: Duration of surgery on CL VWF -0.29 (RSE 30.6%)
-    e_dis_vwd_type2_rbase <- 0.39; label("Multiplicative factor on the VWF baseline for VWD type 2 (unitless)") # Table 2 final: VWD type 2 on baseline VWF 0.39 (RSE 18.8%)
-    e_dis_vwd_type3_rbase <- 0.18; label("Multiplicative factor on the VWF baseline for VWD type 3 (unitless)") # Table 2 final: VWD type 3 on baseline VWF 0.18 (RSE 65.4%)
+    e_dis_von_willebrand_type2_rbase <- 0.39; label("Multiplicative factor on the VWF baseline for VWD type 2 (unitless)") # Table 2 final: VWD type 2 on baseline VWF 0.39 (RSE 18.8%)
+    e_dis_von_willebrand_type3_rbase <- 0.18; label("Multiplicative factor on the VWF baseline for VWD type 3 (unitless)") # Table 2 final: VWD type 3 on baseline VWF 0.18 (RSE 65.4%)
     e_asa_ge3_rbase <- 1.53; label("Multiplicative factor on the VWF baseline for ASA class III or IV (unitless)") # Table 2 final: ASA score III/IV on baseline VWF 1.53 (RSE 15.4%)
-    e_dis_vwd_type2_cl_fviii <- 0.44; label("Multiplicative factor on FVIII clearance for VWD type 2 (unitless)") # Table 2 final: VWD type 2 on CL FVIII 0.44 (RSE 26.4%)
-    e_dis_vwd_type3_cl_fviii <- 0.34; label("Multiplicative factor on FVIII clearance for VWD type 3 (unitless)") # Table 2 final: VWD type 3 on CL FVIII 0.34 (RSE 52.8%)
+    e_dis_von_willebrand_type2_cl_fviii <- 0.44; label("Multiplicative factor on FVIII clearance for VWD type 2 (unitless)") # Table 2 final: VWD type 2 on CL FVIII 0.44 (RSE 26.4%)
+    e_dis_von_willebrand_type3_cl_fviii <- 0.34; label("Multiplicative factor on FVIII clearance for VWD type 3 (unitless)") # Table 2 final: VWD type 3 on CL FVIII 0.34 (RSE 52.8%)
 
     # IIV, exponential. Table 2 prints CV% = sqrt(exp(omega^2) - 1) * 100, so
     # omega^2 = log(1 + CV^2). The baselines are correlated (r = 0.324);
@@ -262,13 +262,13 @@ Bukkems_2021_vwfFviii_humateP <- function() {
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
     rbase <- exp(lrbase + etalrbase) *
       e_asa_ge3_rbase^ASA_GE3 *
-      e_dis_vwd_type2_rbase^DIS_VWD_TYPE2 *
-      e_dis_vwd_type3_rbase^DIS_VWD_TYPE3
+      e_dis_von_willebrand_type2_rbase^DIS_VON_WILLEBRAND_TYPE2 *
+      e_dis_von_willebrand_type3_rbase^DIS_VON_WILLEBRAND_TYPE3
 
     cl_fviii <- exp(lcl_fviii + etalcl_fviii) *
       (WT / 70)^e_wt_cl *
-      e_dis_vwd_type2_cl_fviii^DIS_VWD_TYPE2 *
-      e_dis_vwd_type3_cl_fviii^DIS_VWD_TYPE3
+      e_dis_von_willebrand_type2_cl_fviii^DIS_VON_WILLEBRAND_TYPE2 *
+      e_dis_von_willebrand_type3_cl_fviii^DIS_VON_WILLEBRAND_TYPE3
     vc_fviii <- exp(lvc_fviii) * (WT / 70)^e_wt_vc
     rbase_fviii <- exp(lrbase_fviii + etalrbase_fviii)
 
@@ -300,7 +300,7 @@ Bukkems_2021_vwfFviii_humateP <- function() {
 
     Cfviii <- fviii / vc_fviii
 
-    propSd <- propSd_Cc_rco * ASSAY_VWF_RCO + propSd_Cc_gpib * (1 - ASSAY_VWF_RCO)
+    propSd <- propSd_Cc_rco * ASSAY_VWF_RISTOCETIN_COFACTOR + propSd_Cc_gpib * (1 - ASSAY_VWF_RISTOCETIN_COFACTOR)
 
     Cc ~ prop(propSd)
     Cfviii ~ add(addSd_Cfviii) + prop(propSd_Cfviii)

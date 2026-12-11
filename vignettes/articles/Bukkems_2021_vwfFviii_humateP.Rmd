@@ -96,9 +96,9 @@ Every equation and parameter value in the model file traces to the article
 | `imax` | 1 (fixed) | Table 2 |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Supplemental Methods Eq. 3; Table 2 footnote |
 | `e_tsurg_cl` (surgery duration / 68 min on CL VWF) | -0.29 | Table 2; footnote formula |
-| `e_dis_vwd_type2_rbase`, `e_dis_vwd_type3_rbase` | 0.39, 0.18 | Table 2; footnote formula |
+| `e_dis_von_willebrand_type2_rbase`, `e_dis_von_willebrand_type3_rbase` | 0.39, 0.18 | Table 2; footnote formula |
 | `e_asa_ge3_rbase` | 1.53 | Table 2; footnote formula |
-| `e_dis_vwd_type2_cl_fviii`, `e_dis_vwd_type3_cl_fviii` | 0.44, 0.34 | Table 2; footnote formula |
+| `e_dis_von_willebrand_type2_cl_fviii`, `e_dis_von_willebrand_type3_cl_fviii` | 0.44, 0.34 | Table 2; footnote formula |
 | IIV CL VWF, V VWF, CL FVIII | 49.9, 27.6, 85.4 CV% | Table 2 |
 | IIV baseline FVIII, baseline VWF; correlation | 27.8, 85.2 CV%; 32.4% | Table 2 |
 | `propSd_Cfviii`, `addSd_Cfviii` | 18.7%, 0.13 IU/mL | Table 2; supplemental Eq. 2 |
@@ -172,7 +172,7 @@ elimination.
 ```{r steady-state}
 cov_ref <- data.frame(
   WT = 70, T_SURG = 68 / 60, ASA_GE3 = 0,
-  DIS_VWD_TYPE2 = 0, DIS_VWD_TYPE3 = 0, ASSAY_VWF_RCO = 1
+  DIS_VON_WILLEBRAND_TYPE2 = 0, DIS_VON_WILLEBRAND_TYPE3 = 0, ASSAY_VWF_RISTOCETIN_COFACTOR = 1
 )
 
 obs_rows <- function(times) {
@@ -338,7 +338,7 @@ case_iu <- c(1500, 3500, 1500, 1500, 1500, 1500, 1500, 2000)
 ev_case <- bind_rows(humate_doses(case_times, case_iu), obs_rows(seq(0, 240, by = 0.5))) |>
   arrange(time, desc(evid)) |>
   mutate(id = 1L, WT = 69, T_SURG = 68 / 60, ASA_GE3 = 0,
-         DIS_VWD_TYPE2 = 0, DIS_VWD_TYPE3 = 1, ASSAY_VWF_RCO = 1)
+         DIS_VON_WILLEBRAND_TYPE2 = 0, DIS_VON_WILLEBRAND_TYPE3 = 1, ASSAY_VWF_RISTOCETIN_COFACTOR = 1)
 
 ui_case <- ui |>
   rxode2::model(central(0) <- 0) |>
@@ -377,9 +377,9 @@ cohort <- data.frame(
   WT = pmin(pmax(rlnorm(n_coh, log(77), 0.25), 8.8), 118),
   T_SURG = rlnorm(n_coh, log(67.5), log(110 / 45) / (2 * qnorm(0.75))) / 60,
   ASA_GE3 = rbinom(n_coh, 1, 0.18),
-  DIS_VWD_TYPE2 = as.integer(types == "2"),
-  DIS_VWD_TYPE3 = as.integer(types == "3"),
-  ASSAY_VWF_RCO = 1L
+  DIS_VON_WILLEBRAND_TYPE2 = as.integer(types == "2"),
+  DIS_VON_WILLEBRAND_TYPE3 = as.integer(types == "3"),
+  ASSAY_VWF_RISTOCETIN_COFACTOR = 1L
 )
 
 reg_times <- seq(0, 72, by = 12)
@@ -445,8 +445,8 @@ nca_input <- bind_rows(lapply(c("1", "2", "3"), function(ty) {
   ev <- bind_rows(humate_doses(0, 50 * 70), obs_rows(grid_nca)) |>
     arrange(time, desc(evid)) |>
     mutate(id = 1L, WT = 70, T_SURG = 68 / 60, ASA_GE3 = 0,
-           DIS_VWD_TYPE2 = as.integer(ty == "2"), DIS_VWD_TYPE3 = as.integer(ty == "3"),
-           ASSAY_VWF_RCO = 1L)
+           DIS_VON_WILLEBRAND_TYPE2 = as.integer(ty == "2"), DIS_VON_WILLEBRAND_TYPE3 = as.integer(ty == "3"),
+           ASSAY_VWF_RISTOCETIN_COFACTOR = 1L)
   nodose <- ev |> filter(evid == 0)
   s <- rxode2::rxSolve(mod_typ, ev, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
   s0 <- rxode2::rxSolve(mod_typ, nodose, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
@@ -539,7 +539,7 @@ VWD types; no row is starred.
   article does not say whether lot-specific potencies were used in the fit.
   Supplemental Figure 4 is reproduced with this ratio.
 * **VWD type 2 subtypes.** The covariate model carries a single VWD type 2
-  factor. All subtypes (2A, 2B, 2M, 2N) are coded `DIS_VWD_TYPE2 = 1`.
+  factor. All subtypes (2A, 2B, 2M, 2N) are coded `DIS_VON_WILLEBRAND_TYPE2 = 1`.
 * **Correlation of the baseline random effects.** Table 2 prints the
   correlation as 32.4% (structural model 55.4%) with a second value (0.032;
   structural 0.0767) in the RSE column. That second value matches neither the
@@ -547,7 +547,7 @@ VWD types; no row is starred.
   correlation together with the two variances.
 * **Residual-error magnitudes** are read as SDs (proportional as a fraction),
   following supplemental Eq. 2. The VWF:Act proportional SD is selected per
-  observation by `ASSAY_VWF_RCO` (1 = VWF:RCo, 0 = VWF:Ab or VWF:GP1bM).
+  observation by `ASSAY_VWF_RISTOCETIN_COFACTOR` (1 = VWF:RCo, 0 = VWF:Ab or VWF:GP1bM).
 * **Surgery duration** is supplied in hours (`T_SURG`), so the 68 min reference
   becomes 68 / 60 h; the effect is unchanged.
 * **Age range.** Table 1 gives 0.5-82 years and the Results text 1-82 years;

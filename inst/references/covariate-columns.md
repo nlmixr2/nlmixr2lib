@@ -3349,27 +3349,27 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Nayak_2026_marstacimab.R` (linear `1 + e_dis_hemophilia_b_cl * DIS_HEMOPHILIA_B` on CL).
 - **Notes:** Follows the `DIS_<disease>` pattern of `DIS_HEMOPHILIA_A_MILD`. It encodes hemophilia type, not severity; a model that tests severity within hemophilia B registers a `DIS_HEMOPHILIA_B_<stage>` sibling. A model whose reference category is hemophilia B uses `1 - DIS_HEMOPHILIA_B` for a hemophilia-only population; in a population that also contains healthy volunteers the hemophilia A indicator is `(1 - DIS_HEMOPHILIA_B) * (1 - DIS_HEALTHY)`.
 
-### DIS_VWD_TYPE2 (**canonical for von Willebrand disease type 2 (any subtype) indicator**)
-- **Description:** 1 = the patient has von Willebrand disease (VWD) type 2, any subtype (2A, 2B, 2M or 2N); 0 = VWD type 1 or type 3. Time-fixed per subject. Always used together with `DIS_VWD_TYPE3`: type 1 = `DIS_VWD_TYPE2 = 0, DIS_VWD_TYPE3 = 0`; type 2 = `1, 0`; type 3 = `0, 1`.
+### DIS_VON_WILLEBRAND_TYPE2 (**canonical for von Willebrand disease type 2 (any subtype) indicator**)
+- **Description:** 1 = von Willebrand disease (VWD) type 2, any subtype (2A, 2B, 2M or 2N pooled); 0 = VWD type 1 or type 3. Time-fixed per subject. Used together with `DIS_VON_WILLEBRAND_TYPE3`: type 1 = `DIS_VON_WILLEBRAND_TYPE2 = 0, DIS_VON_WILLEBRAND_TYPE3 = 0`; type 2 = `1, 0`; type 3 = `0, 1`.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
-- **Reference category:** 0 (VWD type 1 when `DIS_VWD_TYPE3` is also 0).
+- **Reference category:** model-specific; document per model. In `Bukkems_2021_vwfFviii_humateP.R` the reference is type 1 (both indicators 0).
 - **Source aliases:**
-  - `VWD type 2` -- Bukkems 2021 Table 2 ('VWD type 2 on baseline VWF' 0.39, 'VWD type 2 on CL FVIII' 0.44) and the Table 2 footnote formulas (`0.39^VWD type 2`, `0.44^VWD type 2`). From a VWD-type column: `DIS_VWD_TYPE2 = as.integer(substr(type, 1, 1) == "2")`.
+  - `VWD type 2` -- Bukkems 2021 Table 2 ('VWD type 2 on baseline VWF' 0.39, 'VWD type 2 on CL FVIII' 0.44) and the Table 2 footnote formulas (`0.39^VWD type 2`, `0.44^VWD type 2`). From a VWD-type column: `DIS_VON_WILLEBRAND_TYPE2 = as.integer(substr(type, 1, 1) == "2")`.
 - **Example models:** `Bukkems_2021_vwfFviii_humateP.R` (multiplicative factors 0.39 on the VWF:Act baseline and 0.44 on FVIII clearance).
-- **Notes:** Follows the `DIS_<disease>_<subtype>` pattern of `DIS_DIAB_TYPE2` and `DIS_HEMOPHILIA_A_MILD`. The subtypes are pooled because the founding source estimated one coefficient for all of type 2 (its cohort had 2A 32, 2B 9, 2M 11 and 2N 3 patients). A paper that estimates subtype-specific effects registers `DIS_VWD_TYPE2A`, `DIS_VWD_TYPE2B`, `DIS_VWD_TYPE2M` or `DIS_VWD_TYPE2N` as siblings rather than reusing this column. Classification as diagnosed locally (ISTH classification of Sadler 2006). Distinct from `VWF` (a measured von Willebrand factor level) and from `TRT_PDFVIII_VWF` (which product was given).
+- **Notes:** Sibling of `DIS_VON_WILLEBRAND_TYPE3`, on the `DIS_<CONDITION>_<SUBTYPE>` pattern of `DIS_HEMOPHILIA_A_MILD`, spelled out (`VON_WILLEBRAND`) rather than abbreviated to VWD. The subtypes are pooled because the founding source estimated one coefficient for all of type 2 (its cohort had 2A 32, 2B 9, 2M 11 and 2N 3 patients). A paper that estimates subtype-specific effects registers `DIS_VON_WILLEBRAND_TYPE2A`-style siblings rather than reusing this column. Classification as diagnosed locally (ISTH classification of Sadler 2006). Distinct from `VWF` (a measured von Willebrand factor level) and from `TRT_PDFVIII_VWF` (which product was given).
 
-### DIS_VWD_TYPE3 (**canonical for von Willebrand disease type 3 indicator**)
-- **Description:** 1 = the patient has von Willebrand disease (VWD) type 3 (virtually complete absence of VWF); 0 = VWD type 1 or type 2. Time-fixed per subject. Read jointly with `DIS_VWD_TYPE2` (see that entry for the three-level coding).
+### DIS_VON_WILLEBRAND_TYPE3 (**canonical for von Willebrand disease type 3 indicator**)
+- **Description:** 1 = von Willebrand disease (VWD) type 3 (virtual absence of von Willebrand factor); 0 = VWD type 1 or type 2. Time-fixed per subject.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
-- **Reference category:** 0 (VWD type 1 when `DIS_VWD_TYPE2` is also 0).
+- **Reference category:** model-specific; document per model. In `Bukkems_2021_vwfFviii_humateP.R` the reference is type 1 (`DIS_VON_WILLEBRAND_TYPE2` and `DIS_VON_WILLEBRAND_TYPE3` both 0).
 - **Source aliases:**
-  - `VWD type 3` -- Bukkems 2021 Table 2 ('VWD type 3 on baseline VWF' 0.18, 'VWD type 3 on CL FVIII' 0.34) and the Table 2 footnote formulas (`0.18^VWD type 3`, `0.34^VWD type 3`). From a VWD-type column: `DIS_VWD_TYPE3 = as.integer(type == "3")`.
-- **Example models:** `Bukkems_2021_vwfFviii_humateP.R` (multiplicative factors 0.18 on the VWF:Act baseline and 0.34 on FVIII clearance).
-- **Notes:** Sibling of `DIS_VWD_TYPE2`. A model fitted to type 3 patients only (for example `Bauer_2023_vwfFviii_humateP.R`) needs no indicator; the population is recorded in `population$disease_state` instead.
+  - `VWD type 3` -- Bukkems 2021 Table 2 ('VWD type 3 on baseline VWF' 0.18, 'VWD type 3 on CL FVIII' 0.34) and the Table 2 footnote formulas (`0.18^VWD type 3`, `0.34^VWD type 3`). From a type column: `DIS_VON_WILLEBRAND_TYPE3 = as.integer(type == "3")`.
+- **Example models:** `Bukkems_2021_vwfFviii_humateP.R` (multiplicative factors 0.18 on the VWF:Act baseline and 0.34 on FVIII clearance; reference type 1).
+- **Notes:** Follows the `DIS_<CONDITION>_<SUBTYPE>` pattern of `DIS_HEMOPHILIA_A_MILD`, spelled out (`VON_WILLEBRAND`) rather than abbreviated to VWD. Used alone it pools types 1 and 2 in the 0 level; with `DIS_VON_WILLEBRAND_TYPE2` it codes all three types. A model fitted to type 3 patients only (for example `Bauer_2023_vwfFviii_humateP.R`) needs no indicator; the population is recorded in `population$disease_state` instead.
 
 ### DDIMER (**canonical for plasma D-dimer concentration**)
 - **Description:** Plasma D-dimer protein concentration, the fibrin-degradation peptide produced by plasmin-mediated cleavage of cross-linked fibrin. Used in vascular / coagulation-pathology models as a circulating biomarker of fibrin turnover, intra-aneurysmal thrombus burden, or systemic fibrinolytic activity.
@@ -24940,7 +24940,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Abrantes_2017_moroctocog.R` (multiplicative effect on F: `(1 - 0.146 * ASSAY_OSA_LOCAL)` so OSA-local-laboratory observations have an additional 14.6% F reduction beyond the central-laboratory OSA effect captured by `ASSAY_OSA`).
 - **Notes:** Specific scope because OSA inter-laboratory variability is a FVIII-domain phenomenon. Paired with `ASSAY_OSA`. When the pooled dataset contains no local-laboratory observations, set `ASSAY_OSA_LOCAL = 0` for every row and the corresponding F multiplier collapses to 1.
 
-### ASSAY_VWF_RCO (**canonical for ristocetin cofactor (VWF:RCo) vs GPIb-binding assay indicator for von Willebrand factor activity**)
+### ASSAY_VWF_RISTOCETIN_COFACTOR (**canonical for ristocetin cofactor (VWF:RCo) vs GPIb-binding assay indicator for von Willebrand factor activity**)
 - **Description:** 1 = von Willebrand factor activity measured by the ristocetin cofactor platelet-agglutination assay (VWF:RCo); 0 = measured by an assay of binding to the platelet glycoprotein Ib receptor (the GPIb-binding-site monoclonal-antibody assay VWF:Ab, or the gain-of-function GPIb assay VWF:GPIbM). Per-observation (per-row) binary indicator.
 - **Units:** (binary)
 - **Type:** binary
@@ -24948,8 +24948,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (VWF:Ab or VWF:GPIbM).
 - **Source aliases:**
   - `VWF:RCo` vs `VWF:Ab and VWF:Gp1bM` -- Bukkems 2021 Table 2 (separate proportional residual errors 27.0% and 22.6%); one centre switched assays over time (VWF:RCo 2000-May 2005, VWF:Ab May 2005-2012, VWF:GP1bM from 2012; Methods and Supplementary Methods).
-- **Example models:** `Bukkems_2021_vwfFviii_humateP.R` (selects the stratified residual SD: `propSd <- propSd_Cc_rco * ASSAY_VWF_RCO + propSd_Cc_gpib * (1 - ASSAY_VWF_RCO)`).
-- **Notes:** Specific scope because the contrast is a VWF-domain bioanalytical one. The pairing in the founding model only switches the residual error; a model that also estimates a systematic bias between the assay classes applies it as an `e_assay_vwf_rco_<param>` effect. Distinct from `ASSAY_OSA`, which is the one-stage vs chromogenic contrast for factor VIII activity. The matching stratum levels are `rco` and `gpib` (parameter-names.md, assay stratum levels).
+- **Example models:** `Bukkems_2021_vwfFviii_humateP.R` (selects the stratified residual SD: `propSd <- propSd_Cc_rco * ASSAY_VWF_RISTOCETIN_COFACTOR + propSd_Cc_gpib * (1 - ASSAY_VWF_RISTOCETIN_COFACTOR)`).
+- **Notes:** Specific scope because the contrast is a VWF-domain bioanalytical one. The pairing in the founding model only switches the residual error; a model that also estimates a systematic bias between the assay classes applies it as an `e_assay_vwf_ristocetin_cofactor_<param>` effect. Distinct from `ASSAY_OSA`, which is the one-stage vs chromogenic contrast for factor VIII activity. The matching stratum levels are `rco` and `gpib` (parameter-names.md, assay stratum levels).
 
 ### ASSAY_SEPIP (**canonical for the separation-of-interfering-peak bioanalytical-method indicator**)
 - **Description:** 1 = the concentration was measured by a liquid-chromatography method in which an interfering chromatographic peak was separated from the analyte peak, WITHOUT addition of formic acid to the mobile phase; 0 = neither modification was applied. Per-observation indicator used to shift the predicted concentration and to select the residual-error magnitudes between bioanalytical method versions. Mutually exclusive with `ASSAY_SEPIP_FA`, which carries the peak separation AND the formic-acid modification; both 0 selects the unmodified reference method.
