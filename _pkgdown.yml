@@ -9926,6 +9926,8 @@ navbar:
         href: articles/Jonsson_2016_tanezumab.html
       - text: "Taniborbactam (Fouad 2025)"
         href: articles/Fouad_2025_cefepime_taniborbactam_crrt.html
+      - text: "Tapentadol (Hellinga 2023)"
+        href: articles/Hellinga_2023_tapentadol.html
       - text: "Tapentadol (Watson 2019)"
         href: articles/Watson_2019_tapentadol.html
       - text: "Tapentadol allometryEstimated (Khalil 2020)"
@@ -12690,6 +12692,7 @@ articles:
   - articles/HeermavanVoss_2024_docetaxel
   - articles/Heida_2024_mycophenolic_acid
   - articles/Helfer_2026_pentobarbital
+  - articles/Hellinga_2023_tapentadol
   - articles/Hempel_2003_daunorubicin_liposomal
   - articles/Hendriks_2012_doxorubicin_liposomal
   - articles/Hendriksen_2013_artesunate
