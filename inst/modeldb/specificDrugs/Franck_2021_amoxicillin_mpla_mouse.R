@@ -155,7 +155,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     label("First-order bacterial growth rate constant in lung kg (1/h)") # Table 1: kg = 0.477 1/h (RSE 7.00%)
     lklag <- log(0.0595)
     label("First-order rate constant for the delayed onset of lung growth klag (1/h)") # Table 1: klag = 0.0595 1/h (RSE 46.2%)
-    lkkill_lung <- log(0.274)
+    lkdeath_lung <- log(0.274)
     label("Treatment-unrelated killing and natural death rate constant in lung kkill,lung (1/h)") # Table 1: kkill,lung = 0.274 1/h (RSE 20.3%)
     lntr <- log(23.0)
     label("Number of lung-to-spleen transit compartments n (unitless)") # Table 1: n = 23.0 (RSE 13.1%)
@@ -163,7 +163,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     label("Mean lung-to-spleen transit time MTT (h)") # Table 1: MTT = 40.8 h (RSE 4.30%); Supplementary Section S3 text says 42.0 h
 
     # --- Disease and treatment submodel
-    e_conmed_mpla_kkill_lung <- 1.40
+    e_conmed_mpla_kdeath_lung <- 1.40
     label("Multiplicative factor on kkill,lung under MPLA (unitless)") # Table 1: MPLA_lung = 1.40 (RSE 6.10%); 'fractional change of kkill,lung in presence of MPLA', Supplementary Section S2 'proportionality factor'
     lemax <- log(0.255)
     label("Maximum amoxicillin kill rate in lung Emax (1/h)") # Table 1: Emax = 0.255 1/h (RSE 6.00%)
@@ -231,12 +231,12 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     #    Figure 1). `t` is the time since infection.
     kg <- exp(lkg)
     klag <- exp(lklag)
-    kkill_lung <- exp(lkkill_lung) * e_conmed_mpla_kkill_lung^CONMED_MPLA
+    kdeath_lung <- exp(lkdeath_lung) * e_conmed_mpla_kdeath_lung^CONMED_MPLA
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     kill_amx_lung <- emax * effect_lung^hill_lung / (ec50^hill_lung + effect_lung^hill_lung)
     d/dt(bacteria_lung) <- kg * (1 - exp(-klag * t)) * bacteria_lung -
-      kkill_lung * bacteria_lung - kill_amx_lung * bacteria_lung
+      kdeath_lung * bacteria_lung - kill_amx_lung * bacteria_lung
     bacteria_lung(0) <- 10^bl_log_cfu_lung
 
     # 4. Lung-to-spleen transit: Savic analytical transit input (Supplementary

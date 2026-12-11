@@ -91,7 +91,7 @@ Ojara_2023_paclitaxel_tgi <- function() {
 
     expSd <- 0.179; label("Exponential residual error on tumor size; log-scale SD (unitless)") # Table 1: residual variability, exponential model, CV 17.9%
 
-    llam_haz <- log(0.000473); label("Baseline hazard of dropout from tumor assessment, lambda0 (1/h)") # Table S4, right column (both arms): lambda0 = 0.000473 1/h (RSE 9.2%)
+    lhaz_base <- log(0.000473); label("Baseline hazard of dropout from tumor assessment, lambda0 (1/h)") # Table S4, right column (both arms): lambda0 = 0.000473 1/h (RSE 9.2%)
     e_tsshrink_haz <- -1.88; label("Effect of relative tumor shrinkage (BASE - TS)/BASE on the log dropout hazard (unitless)") # Table S4, right column (both arms): beta = -1.88 (1/RelTS) (RSE 16.9%); Appendix S1 equation 6
   })
 
@@ -107,9 +107,9 @@ Ojara_2023_paclitaxel_tgi <- function() {
 
     # Appendix S1 equation 6: exponential dropout hazard driven by tumor
     # shrinkage relative to baseline; shrinkage lowers the hazard.
-    lam_haz <- exp(llam_haz)
+    haz_base <- exp(lhaz_base)
     ts_shrink <- (TUMSZ - tumor_size) / TUMSZ
-    hazard <- lam_haz * exp(e_tsshrink_haz * ts_shrink)
+    hazard <- haz_base * exp(e_tsshrink_haz * ts_shrink)
     d/dt(cumhaz) <- hazard
     sur_drop <- exp(-cumhaz)
 

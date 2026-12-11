@@ -66,7 +66,7 @@ ARI40002 switch patients are excluded (Methods 2.2, Figure 1).
 |---|---|---|---|
 | Hazard form (exponential, proportional covariates) | `hazard` | Eq. 3; density $\lambda e^{-\lambda t}$ | Methods 2.3; Results 3.3 |
 | Survival and cumulative hazard | `cumhaz`, `sur` | $S = e^{-H}$, $H = \int h$ | Supporting Information, 'Parameterisation of the hazard function' |
-| Baseline hazard | `llam_haz` | 7.78 per 100,000 per day = 7.78e-5 /day | Table 3 |
+| Baseline hazard | `lhaz_base` | 7.78 per 100,000 per day = 7.78e-5 /day | Table 3 |
 | Baseline IPSS HR | `e_ipss_bl_haz` | log(1.04), centred at 16 | Table 3; median Table 2 |
 | Baseline PSA HR | `e_psa_bl_haz` | log(1.08) per ng/mL, centred at 3.4 | Table 3; median Table 2 |
 | Baseline prostate volume HR | `e_prostate_vol_bl_haz` | log(1.01) per mL, centred at 48.5 | Table 3; median Table 2 |
@@ -84,7 +84,7 @@ Results 3.3 states that the baseline hazard corresponds to an incidence of
 2.84% events per year, and Figures 4-6 use 2.84% as the colour midpoint.
 
 ```{r annual-incidence}
-lam <- exp(ui$theta[["llam_haz"]])
+lam <- exp(ui$theta[["lhaz_base"]])
 annual_pct <- 100 * lam * 365.25
 annual_pct
 stopifnot(abs(annual_pct - 2.84) < 0.005)

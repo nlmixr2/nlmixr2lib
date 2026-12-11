@@ -160,7 +160,7 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     lclout_drg <- log(0.57698); label("Efflux clearance across the blood-DRG barrier, CLout,BDB (uL/h)") # Table III CLout,BDB = 0.577 uL/h; $THETA(9) = 0.57698
     lbmax_drg <- log(0.286703); label("Initial tubulin binding capacity in DRG cells, Bmax,DRG,initial (mg/L)") # Table III Bmax,DRG,initial = 0.287; $THETA(10) = 0.286703
     lkd <- log(0.352706); label("Paclitaxel-tubulin dissociation constant in DRG and nerve cells, Kd (ug/L)") # Table III Kd_DRG = Kd_PN = 0.353 ug/L; $THETA(11) = 0.352706
-    lbmax_max <- log(14.9417); label("Maximum relative increase in DRG and brain Bmax, MAX (unitless)") # Table III MAX_DRG = MAX_BRN = 14.9; $THETA(20) = 14.9417
+    lemax_bmax <- log(14.9417); label("Maximum relative increase in DRG and brain Bmax, MAX (unitless)") # Table III MAX_DRG = MAX_BRN = 14.9; $THETA(20) = 14.9417
     lauc50 <- log(97.9133); label("Cumulative plasma AUC at half-maximal Bmax increase, AUC50 (mg*h/L)") # Table III AUC50,DRG = AUC50,BRN = 97.9; $THETA(22) = 97.9133
     lhill <- log(2.75525); label("Hill coefficient of the Bmax increase in DRG and brain, h (unitless)") # Table III h_DRG = h_BRN = 2.76; $THETA(21) = 2.75525
     wt_drg <- fixed(40); label("DRG weight at 0.300 kg body weight, WT_DRG (mg)") # Table III WT_DRG = 40 mg FIX
@@ -255,7 +255,7 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     bmax_drg <- exp(lbmax_drg)
     bmax_pn <- exp(lbmax_pn)
     bmax_brain <- exp(lbmax_brain)
-    bmax_max <- exp(lbmax_max)
+    emax_bmax <- exp(lemax_bmax)
     auc50 <- exp(lauc50)
     hill <- exp(lhill)
 
@@ -300,8 +300,8 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     cu_icf_drg <- ecf_drg / vecf_drg * kpuucell_drg
     cu_icf_pn <- ecf_pn / vecf_pn * kpuucell_pn
     cu_icf_brain <- brain_ecf / vecf_brain * kpuucell_brain
-    bmax_drg_t <- bmax_drg * (1 + bmax_max * auc_cum^hill / (auc50^hill + auc_cum^hill))
-    bmax_brain_t <- bmax_brain * (1 + bmax_max * auc_cum^hill / (auc50^hill + auc_cum^hill))
+    bmax_drg_t <- bmax_drg * (1 + emax_bmax * auc_cum^hill / (auc50^hill + auc_cum^hill))
+    bmax_brain_t <- bmax_brain * (1 + emax_bmax * auc_cum^hill / (auc50^hill + auc_cum^hill))
     bmax_pn_t <- bmax_pn * exp(slp_bmax_pn * auc_cum)
     cb_icf_drg <- bmax_drg_t * cu_icf_drg / (kd + cu_icf_drg)
     cb_icf_pn <- bmax_pn_t * cu_icf_pn / (kd + cu_icf_pn)

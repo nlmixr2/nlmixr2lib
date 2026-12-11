@@ -102,7 +102,7 @@ collects them here.
 | `e_alb_rbase` | -2.74 | Table 3 and footnote a |
 | `lp` (kg) | 0.0303 1/week | Table 3 |
 | `llambda` (kr) | 0.0568 1/week | Table 3 |
-| `lkkillmax` | 0.816 1/week | Table 3 |
+| `lkkill_max` | 0.816 1/week | Table 3 |
 | `lec50` | 447 ng/mL | Table 3 |
 | PD IIV, EC50 / kkill,max covariance | omega^2, -0.374 | Table 3 and footnote b |
 | PD residual error | sigma^2 = 0.0161 (prop), 6.58 (add) | Table 3 |

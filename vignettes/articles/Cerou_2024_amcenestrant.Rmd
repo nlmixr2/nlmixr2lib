@@ -94,7 +94,7 @@ Data S1 Monolix model.
 | `lke0` (ke0, 1/day) | 0.005 fixed | 0.005 fixed | Table 3; grid search in Data S1 |
 | `logitpr` (pR) | 0.714 | 0.660 | Table 3 |
 | `e_age_pr` | -- | 1.35 | Table 3 |
-| `llam_haz` (Te, day) | 165 | 297.73 | Table 3 |
+| `lte_haz` (Te, day) | 165 | 297.73 | Table 3 |
 | `lk_haz` (s) | 0.79 | 0.84 | Table 3 |
 | `e_tsslope_haz` (betaL, day/mm) | 10.20 | 10.73 | Table 3 |
 | `e_alpr_haz` | 0.93 | -- | Table 3 (beta E logtALKN) |

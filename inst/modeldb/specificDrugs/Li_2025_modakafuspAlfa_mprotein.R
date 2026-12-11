@@ -122,7 +122,7 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     e_alb_rbase <- -2.74            ; label("Power exponent on (ALB/36) for the baseline serum M-protein (unitless)")         # Li 2025 Table 3: ALB0 effect coefficient on MP0 = -2.74 (%RSE 28.7); Table 3 footnote a: TVMP0 = 17.4 * (ALB/3.6)^-2.74 with albumin in g/dL, equivalently (ALB/36) with albumin in g/L
     lp          <- log(0.0303 / 7)  ; label("First-order serum M-protein growth rate constant (1/day)")                       # Li 2025 Table 3: kg = 0.0303 1/week (%RSE 18.5); /7 for the day time base
     llambda     <- log(0.0568 / 7)  ; label("First-order rate constant for the appearance of resistance to treatment (1/day)")# Li 2025 Table 3: kr = 0.0568 1/week (%RSE 61.2); /7 for the day time base
-    lkkillmax   <- log(0.816 / 7)   ; label("Maximal serum M-protein kill rate constant (1/day)")                             # Li 2025 Table 3: kkill,max = 0.816 1/week (%RSE 42.6); /7 for the day time base
+    lkkill_max   <- log(0.816 / 7)   ; label("Maximal serum M-protein kill rate constant (1/day)")                             # Li 2025 Table 3: kkill,max = 0.816 1/week (%RSE 42.6); /7 for the day time base
     lec50       <- log(447)         ; label("Unbound modakafusp alfa concentration producing half of kkill,max (ng/mL)")      # Li 2025 Table 3: EC50 = 447 ng/mL (%RSE 48.0), on the unbound-drug driver
 
     # ---- PK-layer inter-individual variability (Li 2025 Table 2), carried
@@ -142,7 +142,7 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     etalrbase    ~ 0.343  ; label("IIV variance on log MP0")               # Li 2025 Table 3: omega^2 for MP0 = 0.343 (63.9% CV, %RSE 28.7)
     etalp        ~ 1.01   ; label("IIV variance on log kg")                # Li 2025 Table 3: omega^2 for kg = 1.01 (132% CV, %RSE 29.9)
     etallambda   ~ 1.25   ; label("IIV variance on log kr")                # Li 2025 Table 3: omega^2 for kr = 1.25 (157% CV, %RSE > 100)
-    etalec50 + etalkkillmax ~ c(1.57,
+    etalec50 + etalkkill_max ~ c(1.57,
                                 -0.374, 1.11)                              # Li 2025 Table 3: omega^2 for EC50 = 1.57 (195% CV) and for kkill,max = 1.11 (143% CV); footnote b covariance = -0.374 (174% RSE, correlation -0.282)
 
     # ---- Residual error on serum M-protein. The source $ERROR is
@@ -198,12 +198,12 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     mp0      <- exp(lrbase + etalrbase) * (ALB / 36)^e_alb_rbase
     kg       <- exp(lp + etalp)
     kr       <- exp(llambda + etallambda)
-    kkillmax <- exp(lkkillmax + etalkkillmax)
+    kkill_max <- exp(lkkill_max + etalkkill_max)
     ec50     <- exp(lec50 + etalec50)
 
     mprotein(0) <- mp0
     d/dt(mprotein) <- kg * mprotein -
-      kkillmax * exp(-kr * t) * (Cc / (ec50 + Cc)) * mprotein
+      kkill_max * exp(-kr * t) * (Cc / (ec50 + Cc)) * mprotein
 
     mprotein ~ add(addSd) + prop(propSd)
   })

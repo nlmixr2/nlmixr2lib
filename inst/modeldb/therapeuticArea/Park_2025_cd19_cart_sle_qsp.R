@@ -322,7 +322,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("CAR-target complexes per CD19+ B cell giving 50% of maximum killing (complexes/cell)")  # Park 2025 Table 1 (IC50)
     lcart_rev_min <- log(2.38)
     label("Total CAR-T threshold below which naive B cell reconstitution starts (cells/uL)")  # Park 2025 Table 1 (TtoR); Table 1 prints cells/L but Appendix S2 compares against the cells/uL total
-    lk0_rev_cd19b <- log(1.58e6)
+    lkin_cd19b_rev_pb <- log(1.58e6)
     label("Zero-order generation rate constant of naive CD19+ B cells (cells/L/day)")  # Park 2025 Table 1 (K0_rev_CD19B)
     lcd19b_pb_max <- log(449e6)
     label("Maximum CD19+ B cell level in peripheral blood (cells/L)")            # Park 2025 Table 1 (CD19B_PB_MAX)
@@ -358,7 +358,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("First-order elimination rate constant of the K-PD lymphodepletion signal (1/day)")  # Park 2025 Table 1 (Kel)
     kprol_cd4pre <- fixed(0.0007)
     label("Differentiation rate constant, precursor to CD4+ T cells (1/day)")                  # Park 2025 Table 1 reference 26 (Pc_CD4_Kp)
-    lk0_cd4pre <- log(210.18)
+    lkin_cd4t_pre <- log(210.18)
     label("Zero-order proliferation rate constant of the CD4+ T cell precursor (cells/uL/day)")  # Park 2025 Table 1 (Pc_CD4_K0)
     lkout_cd4 <- log(1.02)
     label("First-order disappearance rate constant of host CD4+ T cells (1/day)")              # Park 2025 Table 1 (CD4_Kout)
@@ -368,7 +368,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("LDC concentration producing 50% of the maximum CD4+ T cell effect (mg/L)")          # Park 2025 Table 1; estimated first, then held constant (Results 3.1)
     kprol_cd8pre <- fixed(0.00045)
     label("Differentiation rate constant, precursor to CD8+ T cells (1/day)")                  # Park 2025 Table 1 reference 26 (Pc_CD8_Kp)
-    lk0_cd8pre <- log(525.59)
+    lkin_cd8t_pre <- log(525.59)
     label("Zero-order proliferation rate constant of the CD8+ T cell precursor (cells/uL/day)")  # Park 2025 Table 1 (Pc_CD8_K0)
     lkout_cd8 <- log(1.49)
     label("First-order disappearance rate constant of host CD8+ T cells (1/day)")              # Park 2025 Table 1 (CD8_Kout)
@@ -477,9 +477,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     etalkkill_max ~ 0.007569       # Park 2025 Table 1, omega = 0.087
     etalec50_exp ~ fixed(0.04)     # Park 2025 Table 1, omega = 0.2 held constant
     etalcart_rev_min ~ 0.6561      # Park 2025 Table 1, omega = 0.81
-    etalk0_rev_cd19b ~ 1.0816      # Park 2025 Table 1, omega = 1.04
+    etalkin_cd19b_rev_pb ~ 1.0816      # Park 2025 Table 1, omega = 1.04
     etalcd19b_pb_max ~ 0.6561      # Park 2025 Table 1, omega = 0.81
-    etalk0_cd4pre ~ 0.4624         # Park 2025 Table 1, omega = 0.68
+    etalkin_cd4t_pre ~ 0.4624         # Park 2025 Table 1, omega = 0.68
     etalkout_cd4 ~ 0.0225          # Park 2025 Table 1, omega = 0.15
     etalkout_cd8 ~ 0.25            # Park 2025 Table 1, omega = 0.5
     etalrbase_nt ~ 0.0841          # Park 2025 Table 1, omega = 0.29
@@ -518,16 +518,16 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     k21 <- exp(lk21)
     kc50_cart <- exp(lkc50_cart)
     cart_rev_min <- exp(lcart_rev_min + etalcart_rev_min)
-    k0_rev_cd19b <- exp(lk0_rev_cd19b + etalk0_rev_cd19b)
+    kin_cd19b_rev_pb <- exp(lkin_cd19b_rev_pb + etalkin_cd19b_rev_pb)
     cd19b_pb_max <- exp(lcd19b_pb_max + etalcd19b_pb_max)
     rbase_cd19b <- exp(lrbase_cd19b)
 
     kel_ldc <- exp(lkel_ldc)
-    k0_cd4pre <- exp(lk0_cd4pre + etalk0_cd4pre)
+    kin_cd4t_pre <- exp(lkin_cd4t_pre + etalkin_cd4t_pre)
     kout_cd4 <- exp(lkout_cd4 + etalkout_cd4)
     emax_cd4 <- exp(lemax_cd4)
     ec50_cd4 <- exp(lec50_cd4)
-    k0_cd8pre <- exp(lk0_cd8pre)
+    kin_cd8t_pre <- exp(lkin_cd8t_pre)
     kout_cd8 <- exp(lkout_cd8 + etalkout_cd8)
     emax_cd8 <- exp(lemax_cd8)
     ec50_cd8 <- exp(lec50_cd8)
@@ -552,10 +552,10 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # Host T cell baselines. Appendix S1 equations 29 and 30 define the
     # precursor pool at K0/Kprol and the circulating pool at Kprol * precursor
     # / Kout, which simplifies to K0/Kout.
-    cd4t_pre_base <- k0_cd4pre / kprol_cd4pre
-    cd4t_base <- k0_cd4pre / kout_cd4
-    cd8t_pre_base <- k0_cd8pre / kprol_cd8pre
-    cd8t_base <- k0_cd8pre / kout_cd8
+    cd4t_pre_base <- kin_cd4t_pre / kprol_cd4pre
+    cd4t_base <- kin_cd4t_pre / kout_cd4
+    cd8t_pre_base <- kin_cd8t_pre / kprol_cd8pre
+    cd8t_base <- kin_cd8t_pre / kout_cd8
 
     # -------------------------------------------------------------------
     # Initial conditions
@@ -678,7 +678,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     if (total_cart >= cart_rev_min) {
       k_rev <- 0
     } else {
-      k_rev <- k0_rev_cd19b
+      k_rev <- kin_cd19b_rev_pb
     }
     d/dt(cd19b_rev_pb) <- k_rev * (1 - (cd19b_pb + cd19b_rev_pb) / cd19b_pb_max)
 
@@ -732,9 +732,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
 
     # Host CD4+ / CD8+ T cells, precursor-dependent indirect response
     # (Appendix S1 equations 31-34)
-    d/dt(cd4t_pre) <- k0_cd4pre - cd4t_pre * kprol_cd4pre * (1 - eff_cd4)
+    d/dt(cd4t_pre) <- kin_cd4t_pre - cd4t_pre * kprol_cd4pre * (1 - eff_cd4)
     d/dt(cd4t) <- cd4t_pre * kprol_cd4pre * (1 - eff_cd4) - cd4t * kout_cd4
-    d/dt(cd8t_pre) <- k0_cd8pre - cd8t_pre * kprol_cd8pre * (1 - eff_cd8)
+    d/dt(cd8t_pre) <- kin_cd8t_pre - cd8t_pre * kprol_cd8pre * (1 - eff_cd8)
     d/dt(cd8t) <- cd8t_pre * kprol_cd8pre * (1 - eff_cd8) - cd8t * kout_cd8
 
     # Neutrophils, Friberg myelosuppression chain with three transit

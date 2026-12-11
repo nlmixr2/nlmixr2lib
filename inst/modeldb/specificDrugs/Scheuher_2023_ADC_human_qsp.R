@@ -214,7 +214,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lklin    <- log(621 / 24); label("Human linear tumor growth k_lin (mm^3/h)")       # Table S2d: 621 mm^3/day
 
     # Kill parameters from mouse N87 T-DM1 (Table S2c)
-    lkkillmax <- log(0.139 / 24); label("Kill max k_kill_max; T-DM1 mean (1/h)")       # Table S2e: mean 1.39e-1 /day
+    lkkill_max <- log(0.139 / 24); label("Kill max k_kill_max; T-DM1 mean (1/h)")       # Table S2e: mean 1.39e-1 /day
     ltau      <- log(0.25 * 24); label("Kill delay tau; N87 (h)")                       # Table S2c: 0.25 day (N87 T-DM1)
     lkc50     <- log(23.8); label("Kill kc_50; T-DM1 mean (nM)")                           # Table S2e: 23.8 nM (calibrated)
     lnHill    <- fixed(log(1)); label("Hill coefficient; N87 T-DM1 (unitless)")                      # Table S2c: 1
@@ -258,7 +258,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
 
     psi <- exp(lpsi); Vtumor_max <- exp(lVtumor_max); Vtumor_i <- exp(lVtumor_i)
     tdouble <- exp(ltdouble); klin_h <- exp(lklin)
-    kkillmax <- exp(lkkillmax); tau_kill <- exp(ltau); kc50 <- exp(lkc50); nHill <- exp(lnHill)
+    kkill_max <- exp(lkkill_max); tau_kill <- exp(ltau); kc50 <- exp(lkc50); nHill <- exp(lnHill)
 
     # -------------------------------------------------------------------
     # Derived quantities
@@ -426,7 +426,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # Tumor growth kinetics (Simeoni transit chain)
     # -------------------------------------------------------------------
     Cpl_intra <- (pl_cyto_tumor + tpl_cyto_tumor) / Vint_tumor
-    kkill <- kkillmax * Cpl_intra^nHill / (kc50^nHill + Cpl_intra^nHill)
+    kkill <- kkill_max * Cpl_intra^nHill / (kc50^nHill + Cpl_intra^nHill)
 
     Nmax <- (1 - eps_pl) * Vtumor_max / Vcell
     growth_num <- (log(2) / tdouble) * (1 - Ntot_safe / Nmax)

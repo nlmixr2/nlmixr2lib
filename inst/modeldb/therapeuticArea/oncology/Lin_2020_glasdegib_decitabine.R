@@ -89,7 +89,7 @@ Lin_2020_glasdegib_decitabine <- function() {
     #   median OS = ln(2) / (0.00540 * 0.382) = log(2) / 0.002063 = 336
     #   days = 11.0 months, matching the paper's "estimated median OS of
     #   11.1 months for glasdegib + decitabine" (page 6).
-    llam_haz       <- log(0.00540); label("Exponential baseline hazard for overall survival in the LDAC alone reference arm; lambda (1/day)")  # Lin 2020 Results page 6: lambda = 0.00540, RSE 14.1%
+    lhaz_base       <- log(0.00540); label("Exponential baseline hazard for overall survival in the LDAC alone reference arm; lambda (1/day)")  # Lin 2020 Results page 6: lambda = 0.00540, RSE 14.1%
     e_gl_ldac_haz  <- 0.480;        label("Proportional hazard reduction for glasdegib + LDAC vs LDAC alone; hazard fraction = 1 - 0.480 = 0.520 (unitless)")  # Lin 2020 page 6 equation: 0.480 = 48.0% hazard reduction
     e_gl_dec_haz   <- 0.618;        label("Proportional hazard reduction for glasdegib + decitabine vs LDAC alone; hazard fraction = 1 - 0.618 = 0.382 (unitless)")  # Lin 2020 page 6 equation: 0.618 = 61.8% hazard reduction (95% CI -95.0% to -28.6%)
 
@@ -110,8 +110,8 @@ Lin_2020_glasdegib_decitabine <- function() {
     gl_dec_arm  <- CONMED_GLASDEGIB * CONMED_DECITABINE
 
     # Constant exponential baseline hazard with multiplicative arm effects.
-    lam_haz <- exp(llam_haz)
-    hazard  <- lam_haz *
+    haz_base <- exp(lhaz_base)
+    hazard  <- haz_base *
       (1 - e_gl_ldac_haz * gl_ldac_arm) *
       (1 - e_gl_dec_haz  * gl_dec_arm)
 

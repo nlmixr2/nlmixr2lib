@@ -268,8 +268,8 @@ Chigutsa_2026_abemaciclib <- function() {
     propSd_tumor_size <- 0.0904; label("Proportional residual error on tumor size (fraction)") # Table 1: 9.04%
 
     # ---- PFS hazard layer: Chigutsa 2026 Table 2 ----
-    llam_haz <- log(0.0157); label("Baseline PFS hazard, measurable disease (1/week)") # Table 2: 0.0157
-    llam_haz_nonmeasurable <- log(0.0103); label("Baseline PFS hazard, non-measurable disease (1/week)") # Table 2: 0.0103
+    lhaz_base_measurable <- log(0.0157); label("Baseline PFS hazard, measurable disease (1/week)") # Table 2: 0.0157
+    lhaz_base_nonmeasurable <- log(0.0103); label("Baseline PFS hazard, non-measurable disease (1/week)") # Table 2: 0.0103
     e_cfb_haz <- 0.0156; label("Coefficient of change-from-baseline tumor size on the log hazard (1/mm)") # Table 2: 0.0156
     e_mix_high_ts_hazard_cfb <- 13.6; label("Fractional increase in the tumor-size coefficient in the mixture subpopulation (unitless)") # Table 2: 13.6
     slope_haz <- 1.42; label("Coefficient of the non-tumor-size drug effect on the log hazard (L/umol)") # Table 2: 1.42
@@ -366,7 +366,7 @@ Chigutsa_2026_abemaciclib <- function() {
 
     # ---- PFS hazard layer ----
     measurable <- 1 - RECIST_NONMEASURABLE
-    hbase <- (exp(llam_haz) * measurable + exp(llam_haz_nonmeasurable) * RECIST_NONMEASURABLE) *
+    hbase <- (exp(lhaz_base_measurable) * measurable + exp(lhaz_base_nonmeasurable) * RECIST_NONMEASURABLE) *
       (1 + e_lmet_haz * LMET) * (1 + e_ecog_ge1_haz * ECOG_GE1)
     thaz <- e_cfb_haz * (1 + e_mix_high_ts_hazard_cfb * MIX_HIGH_TS_HAZARD) * measurable
     cfb <- (tumor_size - rbase) * measurable

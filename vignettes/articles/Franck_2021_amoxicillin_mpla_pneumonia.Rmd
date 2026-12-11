@@ -82,9 +82,9 @@ below collects them.
 | `propSd` | 0.282 | Table S1: proportional RUV 28.2 %CV (PK submodel only) |
 | `lke0_lung`, `lke0_spleen` | log(0.125), log(0.0435) 1/h | Table 1; Supplementary Eq. 4 |
 | `bl_log_cfu_lung` | 6.12 log10 CFU, fixed | Table 1 (N at -12 h, i.e. at infection) |
-| `lkg`, `lklag`, `lkkill_lung` | log(0.477), log(0.0595), log(0.274) 1/h | Table 1; Supplementary Eq. 2 |
+| `lkg`, `lklag`, `lkdeath_lung` | log(0.477), log(0.0595), log(0.274) 1/h | Table 1; Supplementary Eq. 2 |
 | `lntr`, `lmtt` | log(23.0), log(40.8) h | Table 1; Supplementary Eq. 3 (`ktr = (n + 1) / MTT`) |
-| `e_conmed_mpla_kkill_lung` | 1.40 | Table 1 `MPLA_lung` |
+| `e_conmed_mpla_kdeath_lung` | 1.40 | Table 1 `MPLA_lung` |
 | `lemax`, `lec50`, `hill_lung` | log(0.255) 1/h, log(0.00109) ug/mL, 20 fixed | Table 1; Supplementary Eq. 5 |
 | `lkmpla_spleen` | log(3.71) 1/h | Table 1 `kMPLA,spleen` |
 | `lkamx_spleen`, `hill_spleen` | log(10^13.7), 5.06 | Table 1 `kAMX` = 13.7 log10(1/h); `H_spleen` |
