@@ -1,0 +1,558 @@
+---
+title: "Sugemalimab tumor growth inhibition and overall survival in NSCLC (Sheng 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sugemalimab tumor growth inhibition and overall survival in NSCLC (Sheng 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sheng 2024 used the phase III GEMSTONE-302 trial (first-line sugemalimab or
+placebo, each with platinum-based chemotherapy, in metastatic non-small cell
+lung cancer) to compare tumor growth inhibition - overall survival (TGI-OS)
+models. Three TGI models were re-estimated on the trial's tumor-size data, and
+one survival model was fitted to its overall-survival data. Each is extracted as
+its own model file:
+
+* `Sheng_2024_sugemalimab_tgi_wang` -- Wang et al. (2009) model: exponential
+  shrinkage of the baseline tumor plus linear progression (Equation 1, Table 2).
+* `Sheng_2024_sugemalimab_tgi_stein` -- Stein et al. (2011) bi-exponential model
+  (Equation 2, Table 2).
+* `Sheng_2024_sugemalimab_tgi_claret` -- simplified Claret model with constant
+  exposure (Equation 3, Table 2); it also returns the individual time to tumor
+  growth `ttg` (Equation 6).
+* `Sheng_2024_sugemalimab_os` -- the study-specific log-normal parametric
+  survival model, driven by the time to tumor growth from the Claret model, the
+  number of metastatic sites and the neutrophil-to-lymphocyte ratio (Table 3).
+
+The paper also evaluated two published TGI-OS models, Wang et al. (2009) and
+Chan et al. (2021), by simulation with their original published coefficients.
+Those two survival models were not re-estimated on GEMSTONE-302, so they belong
+to their primary publications and are not packaged here.
+
+Every structural rate in the three TGI models was estimated separately in each
+arm; the `PLACEBO` covariate (1 = placebo plus chemotherapy) selects the arm.
+Baseline tumor size, the inter-individual variances and the residual error are
+shared between arms. There is no exposure term: the arm is the treatment input.
+
+* Article: <https://doi.org/10.1002/psp4.13094> (open access, PMC10941555)
+* Supporting information: Table S1 (univariate Cox screen) and Table S2
+  (stepwise selection of the survival model); a dummy data set and the R script
+  used to simulate overall survival with the Chan model.
+
+```{r citations}
+wang_fun <- readModelDb("Sheng_2024_sugemalimab_tgi_wang")
+stein_fun <- readModelDb("Sheng_2024_sugemalimab_tgi_stein")
+claret_fun <- readModelDb("Sheng_2024_sugemalimab_tgi_claret")
+os_fun <- readModelDb("Sheng_2024_sugemalimab_os")
+
+cat(claret_fun()$reference)
+```
+
+# Population
+
+GEMSTONE-302 randomized 479 patients with metastatic NSCLC to sugemalimab
+(n = 320) or placebo (n = 159), each combined with platinum-based chemotherapy as
+first-line treatment. The 460 patients (96 percent) with at least one
+post-baseline tumor assessment were analysed: 308 sugemalimab and 152 placebo.
+They contributed 2922 tumor-size records (sum of the longest diameters of target
+lesions per RECIST 1.1). Baseline characteristics (Sheng 2024 Table 1): median
+age 63 years (range 29-75), median weight 62 kg (41-96), 20 percent female, ECOG
+performance status 1 in 83 percent, non-squamous histology in 60 percent, liver
+metastasis in 12 percent, median 3 metastatic sites (range 1-12) and median
+neutrophil-to-lymphocyte ratio 3.29 (0.93-31.1). All patients were Asian.
+
+Tumors were assessed at baseline, at weeks 6 and 12, then every 9 weeks for the
+first year and every 12 weeks thereafter. At the 22 November 2021 data cut-off
+156 sugemalimab and 97 placebo patients had died. The 44 placebo patients who
+crossed over to sugemalimab after progression contributed no tumor records after
+their first sugemalimab dose, and their survival was censored at that dose.
+
+```{r population}
+str(claret_fun()$population)
+```
+
+# Source trace
+
+## Tumor growth inhibition models (Sheng 2024 Table 2)
+
+| Quantity | Wang | Stein | Claret | Model name |
+|---|---|---|---|---|
+| Baseline tumor size TS0 (mm) | 65.8 | 65.3 | 67.4 | `lrbase` |
+| Shrinkage rate SR / KS, sugemalimab (1/week) | 0.0477 | 0.0405 | -- | `lkse_drug` |
+| Shrinkage rate SR / KS, placebo (1/week) | 0.0545 | 0.0455 | -- | `lkse_placebo` |
+| Linear progression PR, sugemalimab (mm/week) | 0.687 | -- | -- | `lslope_grow_drug` |
+| Linear progression PR, placebo (mm/week) | 1.14 | -- | -- | `lslope_grow_placebo` |
+| Growth rate KG, sugemalimab (1/week) | -- | 0.00792 | -- | `lkge_drug` |
+| Growth rate KG, placebo (1/week) | -- | 0.0132 | -- | `lkge_placebo` |
+| Growth rate KL, sugemalimab (1/week) | -- | -- | printed 0.587, used 0.00587 | `lp_drug` |
+| Growth rate KL, placebo (1/week) | -- | -- | printed 0.995, used 0.00995 | `lp_placebo` |
+| Inhibition rate KDE, sugemalimab (1/week) | -- | -- | 0.0691 | `lkkill_drug` |
+| Inhibition rate KDE, placebo (1/week) | -- | -- | 0.0697 | `lkkill_placebo` |
+| Resistance rate lambda, sugemalimab (1/week) | -- | -- | 0.0894 | `lres_drug` |
+| Resistance rate lambda, placebo (1/week) | -- | -- | 0.121 | `lres_placebo` |
+| omega^2 TS0 | 0.306 | 0.312 | 0.312 | `etalrbase` |
+| omega^2 SR / KS | 0.486 | 0.515 | -- | `etalkse` |
+| omega^2 PR | 1.03 | -- | -- | `etalslope_grow` |
+| omega^2 KG | -- | 0.546 | -- | `etalkge` |
+| omega^2 KL | -- | -- | 1.93 | `etalp` |
+| omega^2 KDE | -- | -- | 0.61 | `etalkkill` |
+| omega^2 lambda | -- | -- | 0.471 | `etalres` |
+| sigma^2 additive (mm^2) | 45.5 | 45.3 | 27.2 | `addSd` = sqrt(sigma^2) |
+
+Structural equations: Equation 1 (Wang), Equation 2 (Stein), Equation 3
+(Claret); log-normal inter-individual variability, Equation 4; additive residual
+error, Equation 5; time to tumor growth, Equation 6. Time is in weeks.
+
+## Overall-survival model (Sheng 2024 Table 3, study-specific column)
+
+| Quantity | Estimate (SE) | Model name |
+|---|---|---|
+| Intercept (log day) | 6.38 (0.140) | `ltmed0` |
+| Time to tumor growth (per week) | 0.0318 (0.00326) | `e_ttg_sld_tmed` |
+| Number of metastatic sites (per site) | -0.112 (0.0263) | `e_metastatic_site_count_tmed` |
+| Neutrophil-to-lymphocyte ratio (per unit) | -0.0680 (0.0167) | `e_nlr_tmed` |
+| Log(scale) | -0.141 (0.0515) | `lsdlogt` |
+
+Log-normal accelerated-failure-time form (Methods, Survival model; fitted with
+`survreg`): log(T) = intercept + sum(beta x covariate) + scale x epsilon, with
+epsilon standard normal. Covariate selection: Supplementary Tables S1 and S2
+(final model is run 55, TTG + NLR + MetaNo).
+
+# Check 1: the Claret model's time to tumor growth is the nadir of its own profile
+
+Equation 6, TTG = (log KDE - log KL) / lambda, is where the derivative of
+Equation 3 is zero. The packaged model computes `ttg` from Equation 6 and
+`tumor_size` from Equation 3; locating the nadir of the solved typical profile on
+a fine grid must give the same time. This checks the encoding of both equations
+against each other.
+
+```{r check-ttg}
+claret_mod <- rxode2::rxode2(claret_fun())
+claret_typ <- rxode2::zeroRe(claret_mod)
+
+solve_typical <- function(mod, placebo, times) {
+  ev <- data.frame(time = times, evid = 0L, PLACEBO = placebo)
+  out <- as.data.frame(rxode2::rxSolve(mod, ev))
+  out$PLACEBO <- placebo
+  out
+}
+
+fine <- seq(0, 80, by = 0.01)
+ttg_chk <- bind_rows(lapply(0:1, function(pl) {
+  s <- solve_typical(claret_typ, pl, fine)
+  data.frame(
+    arm = ifelse(pl == 1, "Placebo + chemo", "Sugemalimab + chemo"),
+    ttg_eq6 = s$ttg[1],
+    nadir_time = s$time[which.min(s$tumor_size)],
+    nadir_pct = 100 * (min(s$tumor_size) / s$tumor_size[1] - 1)
+  )
+}))
+knitr::kable(ttg_chk, digits = 2)
+
+# Deterministic and self-consistent: the grid step is 0.01 week.
+stopifnot(all(abs(ttg_chk$ttg_eq6 - ttg_chk$nadir_time) < 0.02))
+```
+
+The typical time to tumor growth is 27.6 weeks with sugemalimab and 16.1 weeks
+with placebo, with typical nadirs of -42 and -28 percent.
+
+# Check 2: the three TGI models agree on the typical tumor time course
+
+All three TGI models were fitted to the same 2922 tumor-size records. Their
+typical (eta = 0) profiles should therefore describe the same average course in
+each arm, even though their functional forms differ.
+
+```{r check-crossmodel}
+wang_typ <- rxode2::zeroRe(rxode2::rxode2(wang_fun()))
+stein_typ <- rxode2::zeroRe(rxode2::rxode2(stein_fun()))
+typ_mods <- list(Wang = wang_typ, Stein = stein_typ, Claret = claret_typ)
+
+grid <- seq(0, 104, by = 0.5)
+typ <- bind_rows(lapply(names(typ_mods), function(nm) {
+  bind_rows(lapply(0:1, function(pl) {
+    s <- solve_typical(typ_mods[[nm]], pl, grid)
+    data.frame(
+      model = nm,
+      arm = ifelse(pl == 1, "Placebo + chemo", "Sugemalimab + chemo"),
+      time = s$time,
+      tumor_size = s$tumor_size,
+      pct = 100 * (s$tumor_size / s$tumor_size[1] - 1)
+    )
+  }))
+}))
+
+typ_tab <- typ |>
+  filter(time %in% c(6, 12, 24, 48)) |>
+  mutate(pct = round(pct, 1), time = paste("week", time)) |>
+  select(arm, model, time, pct) |>
+  pivot_wider(names_from = time, values_from = pct)
+knitr::kable(typ_tab, caption = "Typical percentage change from baseline in tumor size.")
+
+spread <- typ |>
+  filter(time >= 6, time <= 24) |>
+  group_by(arm, time) |>
+  summarise(range_pct = max(pct) - min(pct), .groups = "drop")
+
+# Deterministic: no random numbers are involved.
+stopifnot(max(spread$range_pct) < 10)
+```
+
+```{r fig-typical, fig.cap = "Typical tumor-size profiles of the three TGI models by arm. Sheng 2024 Figure 2 shows the corresponding individual fits; the typical curves are the model-level summary of the same data."}
+ggplot(typ, aes(time, tumor_size, colour = model)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~arm) +
+  labs(x = "Time since first dose (weeks)", y = "Typical tumor size, SLD (mm)", colour = "TGI model") +
+  theme_bw()
+```
+
+Over weeks 6 to 24 the three typical profiles lie within a few percentage points
+of each other in each arm. The typical nadir falls between about 28 and 34
+weeks with sugemalimab and between about 16 and 21 weeks with placebo. The agreement of the Claret profile with the other two depends on the
+KL scale correction described in the errata below.
+
+# Virtual cohort
+
+Two hundred virtual patients per arm are simulated from each TGI model with
+inter-individual variability. Tumor assessments follow the GEMSTONE-302
+schedule (baseline, weeks 6 and 12, every 9 weeks to week 48, then every 12
+weeks) to two years. The two survival covariates are drawn to match Table 1:
+the neutrophil-to-lymphocyte ratio from a log-normal distribution with the
+observed median (3.29) and mean (4.05), and the number of metastatic sites as 1
+plus a negative-binomial count with the observed mean (3.35) and SD (1.81),
+capped at the observed maximum of 12.
+
+```{r cohort}
+set.seed(20240437)
+# set.seed() seeds R's RNG; rxSetSeed() seeds rxode2's, which is partitioned per
+# solver thread, so the cohort differs across machines with different thread
+# counts. Every assertion below is written to hold for any cohort the models
+# can produce.
+rxode2::rxSetSeed(20240437)
+
+n_per_arm <- 200L
+visit_weeks <- c(0, 6, 12, 21, 30, 39, 48, 60, 72, 84, 96, 104)
+
+cohort <- data.frame(id = seq_len(2L * n_per_arm)) |>
+  mutate(
+    PLACEBO = as.integer(id > n_per_arm),
+    arm = ifelse(PLACEBO == 1L, "Placebo + chemo", "Sugemalimab + chemo"),
+    NLR = exp(rnorm(n(), log(3.29), sqrt(2 * log(4.05 / 3.29)))),
+    METASTATIC_SITE_COUNT = pmin(12L, 1L + rnbinom(n(), size = 5.9, mu = 2.35))
+  )
+
+events <- cohort |>
+  select(id, PLACEBO, arm) |>
+  tidyr::crossing(time = visit_weeks) |>
+  mutate(evid = 0L) |>
+  arrange(id, time)
+stopifnot(!anyDuplicated(events[, c("id", "time")]))
+
+knitr::kable(
+  cohort |>
+    group_by(arm) |>
+    summarise(
+      n = n(),
+      `NLR median` = median(NLR),
+      `NLR mean` = mean(NLR),
+      `Metastatic sites mean` = mean(METASTATIC_SITE_COUNT),
+      `Metastatic sites SD` = sd(METASTATIC_SITE_COUNT)
+    ),
+  digits = 2
+)
+```
+
+# Simulation of tumor size
+
+```{r sim-tgi}
+full_mods <- list(
+  Wang = rxode2::rxode2(wang_fun()),
+  Stein = rxode2::rxode2(stein_fun()),
+  Claret = claret_mod
+)
+sim_tgi <- bind_rows(lapply(names(full_mods), function(nm) {
+  s <- as.data.frame(rxode2::rxSolve(full_mods[[nm]], events, keep = c("arm", "PLACEBO")))
+  s$model <- nm
+  s
+}))
+
+vpc <- sim_tgi |>
+  group_by(model, arm, time) |>
+  summarise(
+    p05 = quantile(tumor_size, 0.05),
+    p50 = median(tumor_size),
+    p95 = quantile(tumor_size, 0.95),
+    .groups = "drop"
+  )
+
+# Centre-of-distribution check: at week 12 the median simulated patient has
+# shrunk in every model and arm (GEMSTONE-302 is a responding population,
+# and every typical profile above is below baseline at week 12).
+wk12 <- vpc |> filter(time == 12) |> left_join(
+  vpc |> filter(time == 0) |> select(model, arm, p50_0 = p50),
+  by = c("model", "arm")
+)
+stopifnot(all(wk12$p50 < wk12$p50_0))
+```
+
+```{r fig-vpc, fig.cap = "Simulated tumor size (median and 90 percent interval, including residual error) for 200 virtual patients per arm from each TGI model, at the GEMSTONE-302 assessment schedule."}
+ggplot(vpc, aes(time, p50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~model) +
+  labs(x = "Time since first dose (weeks)", y = "Tumor size, SLD (mm)", colour = NULL, fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Linking tumor dynamics to overall survival
+
+Sheng 2024 obtained each patient's time to tumor growth from the empirical-Bayes
+estimates of the Claret model and used it, with the number of metastatic sites
+and the neutrophil-to-lymphocyte ratio, in the log-normal survival model. Here
+the time to tumor growth of each virtual Claret patient is passed to the
+survival model as `TTG_SLD`. The model's survivor function is averaged over the
+patients of each arm to give the expected survival curve of the arm.
+
+```{r sim-os}
+ttg_tab <- sim_tgi |>
+  filter(model == "Claret") |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  select(id, TTG_SLD = ttg, ttg_eq6)
+
+os_cohort <- cohort |> left_join(ttg_tab, by = "id")
+stopifnot(!anyNA(os_cohort$TTG_SLD))
+
+# Share of patients whose Equation 6 value is not positive (tumor growing from
+# the first dose), for whom TTG_SLD is floored at 0.
+os_cohort |>
+  group_by(arm) |>
+  summarise(
+    `Median TTG (weeks)` = median(TTG_SLD),
+    `Equation 6 <= 0 (%)` = 100 * mean(ttg_eq6 <= 0)
+  ) |>
+  knitr::kable(digits = 1)
+
+days_per_month <- 365.25 / 12
+os_grid <- c(seq(0, 36, by = 0.25), 12, 18, 24) |> unique() |> sort()
+
+os_events <- os_cohort |>
+  select(id, arm, PLACEBO, TTG_SLD, METASTATIC_SITE_COUNT, NLR) |>
+  tidyr::crossing(month = os_grid) |>
+  mutate(time = month * days_per_month, evid = 0L) |>
+  arrange(id, time)
+
+os_mod <- rxode2::rxode2(os_fun())
+sim_os <- as.data.frame(rxode2::rxSolve(os_mod, os_events, keep = c("arm", "month")))
+stopifnot(!anyNA(sim_os$surv))
+
+surv_curve <- sim_os |>
+  group_by(arm, month) |>
+  summarise(surv = mean(surv), .groups = "drop")
+
+median_os <- surv_curve |>
+  group_by(arm) |>
+  summarise(median_month = approx(surv, month, xout = 0.5, ties = mean)$y)
+landmark <- surv_curve |>
+  filter(month %in% c(12, 18, 24)) |>
+  mutate(rate = 100 * surv)
+```
+
+```{r os-table}
+published <- tribble(
+  ~arm, ~metric, ~observed, ~predicted_paper,
+  "Placebo + chemo", "Median OS (months)", 16.8, 17.1,
+  "Sugemalimab + chemo", "Median OS (months)", 26.9, 24.3,
+  "Placebo + chemo", "12-month OS (%)", 62.7, 63.9,
+  "Sugemalimab + chemo", "12-month OS (%)", 73.4, 74.2,
+  "Placebo + chemo", "18-month OS (%)", 46.7, 48.3,
+  "Sugemalimab + chemo", "18-month OS (%)", 60.8, 61.3,
+  "Placebo + chemo", "24-month OS (%)", 35.9, 37.3,
+  "Sugemalimab + chemo", "24-month OS (%)", 54.8, 51.1
+)
+simulated <- bind_rows(
+  median_os |> transmute(arm, metric = "Median OS (months)", simulated = median_month),
+  landmark |> transmute(arm, metric = paste0(month, "-month OS (%)"), simulated = rate)
+)
+os_cmp <- published |>
+  left_join(simulated, by = c("arm", "metric")) |>
+  mutate(`Sim vs paper prediction (%)` = 100 * (simulated / predicted_paper - 1))
+
+os_cmp |>
+  rename(
+    Arm = arm,
+    Metric = metric,
+    `Observed (KM, Table 4)` = observed,
+    `Paper simulation (Table 4)` = predicted_paper,
+    `This simulation` = simulated
+  ) |>
+  knitr::kable(digits = 1, caption = "Overall survival: Kaplan-Meier observations and the paper's study-specific simulation (Sheng 2024 Table 4) against the expected survival of the 200-per-arm virtual cohort.")
+
+med_cmp <- os_cmp |> filter(metric == "Median OS (months)")
+# Centre checks on the arm-level expected curve. A transcription error in the
+# survival coefficients or in the KL scale moves the median by tens of percent
+# (with KL as printed the typical median is under a year in both arms).
+stopifnot(
+  all(abs(med_cmp$`Sim vs paper prediction (%)`) < 30),
+  med_cmp$simulated[med_cmp$arm == "Sugemalimab + chemo"] >
+    med_cmp$simulated[med_cmp$arm == "Placebo + chemo"]
+)
+```
+
+```{r fig-os, fig.cap = "Replicates the study-specific panel of Sheng 2024 Figure 3: expected overall survival by arm for the virtual cohort (lines). Points are the Kaplan-Meier median and landmark survival observed in GEMSTONE-302 (Table 4); the paper's figure shows the full Kaplan-Meier curves with a 95 percent band from 1000 simulated trials."}
+obs_pts <- published |>
+  mutate(
+    month = case_when(
+      metric == "12-month OS (%)" ~ 12,
+      metric == "18-month OS (%)" ~ 18,
+      metric == "24-month OS (%)" ~ 24,
+      TRUE ~ observed
+    ),
+    surv = ifelse(metric == "Median OS (months)", 0.5, observed / 100)
+  )
+ggplot(surv_curve, aes(month, surv, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = obs_pts, size = 2.5, shape = 21, fill = "white", stroke = 1.2) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Time (months)", y = "Survival probability", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Driven by simulated rather than empirical-Bayes times to tumor growth, the
+study-specific model gives median survival and landmark rates close to, and
+typically somewhat above, the paper's simulated values, and close to the
+Kaplan-Meier observations. Two differences in method
+explain the remaining gap. Sheng 2024 resampled each patient's empirical-Bayes
+time to tumor growth, which shrinks towards the typical value (Table 2 reports
+19 to 39 percent shrinkage on the Claret parameters), while this cohort draws
+the individual parameters from the full population distribution, giving a
+longer right tail of time to tumor growth. And the paper's figures are medians
+over 1000 simulated trials with uniform censoring, while this vignette uses the
+expected (uncensored) survival curve of a single cohort.
+
+## Hazard ratio of one simulated trial
+
+Sheng 2024 simulated censoring by drawing study durations from a uniform
+distribution (30 to 1100 days in the Supporting Information R script) and
+reported a median simulated hazard ratio of 0.68 (95 percent prediction
+interval 0.50-0.88) against the observed 0.64. One trial of this size is shown
+for orientation; a single trial's hazard ratio is far noisier than the median
+over 1000 trials, so it is not asserted on.
+
+```{r hr}
+# Per-patient log-scale location and scale, as computed by the survival model.
+os_par <- sim_os |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  select(id, mu_logt, sdlogt) |>
+  left_join(os_cohort |> select(id, PLACEBO), by = "id")
+stopifnot(nrow(os_par) == nrow(os_cohort), !anyNA(os_par$mu_logt))
+# Event times: log-normal with the model's scale; censoring U(30, 1100) days.
+os_par <- os_par |>
+  mutate(
+    os_day = exp(mu_logt + sdlogt * rnorm(n())),
+    cens_day = runif(n(), 30, 1100),
+    event = as.integer(os_day <= cens_day),
+    obs_day = pmin(os_day, cens_day)
+  )
+fit <- survival::coxph(survival::Surv(obs_day, event) ~ I(PLACEBO == 0L), data = os_par)
+data.frame(
+  `Hazard ratio (sugemalimab vs placebo)` = unname(exp(coef(fit))),
+  `Censored fraction` = 1 - mean(os_par$event),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2)
+```
+
+# Why there is no PKNCA section
+
+None of the four models has a pharmacokinetic component: the tumor models are
+driven by the randomized arm, and the survival model by the time to tumor
+growth. There are no concentrations to analyse by non-compartmental methods.
+The checks above (Equation 6 against the solved Equation 3 profile, agreement
+of the three TGI models, and survival against Table 4) take the place of an NCA
+comparison.
+
+# Assumptions and deviations
+
+* **Time units of the survival model.** Table 3 does not state the time unit of
+  the survival regression. Days are used: the intercept gives exp(6.38) = 590
+  days for a patient with all covariates at zero, and the paper's own survival
+  simulation script draws censoring times of 30 to 1100 days. In months or
+  weeks the typical survival would be implausible by more than an order of
+  magnitude.
+* **Floor on the time to tumor growth.** Equation 6 is negative when a patient's
+  KDE is at or below KL, i.e. when the predicted tumor grows from the first
+  dose and its nadir is at t = 0. The Claret model returns `ttg` floored at 0,
+  the definition of the `TTG_SLD` covariate, and keeps the unfloored value as
+  `ttg_eq6`. Sheng 2024 does not say whether the empirical-Bayes TTG values were
+  floored. The share of virtual patients affected is printed with the survival
+  simulation above; it is a small minority in each arm, so the choice moves the
+  arm-level survival only slightly.
+* **Virtual covariates.** The neutrophil-to-lymphocyte ratio and the number of
+  metastatic sites are drawn independently of each other and of the tumor
+  parameters, matched only to the Table 1 summaries. Sheng 2024 resampled
+  observed patients with their covariates jointly.
+* **Arm-specific parameters.** The `drug` / `placebo` suffix marks a rate
+  estimated separately in each arm. In the placebo arm the 44 crossover
+  patients contributed tumor data only before their first sugemalimab dose, so
+  the placebo rates describe placebo plus chemotherapy.
+* **Months.** Days are converted to months with 365.25 / 12 = 30.44 days per
+  month. The paper does not state its conversion.
+* **Borrowed survival models not packaged.** The Wang 2009 and Chan 2021 survival
+  models evaluated in Table 3 and Figure 3 used their published coefficients
+  unchanged and are extractable only from their primary publications.
+
+# Errata and source observations
+
+* **Table 2, Claret KL is printed 100-fold too large.** Table 2 gives KL as
+  0.587 /week (sugemalimab) and 0.995 /week (placebo). Read as printed, KL is
+  larger than KDE (0.0691 and 0.0697 /week) in both arms, so Equation 6 gives a
+  negative typical time to tumor growth (-23.9 and -22.0 weeks) and the typical
+  tumor grows from the first dose with a doubling time of about one week. That
+  contradicts the shrinking individual Claret fits in Figure 2, the typical
+  nadirs of about -44 and -30 percent from the Wang and Stein models fitted to
+  the same data, and the observed survival: with KL as printed the
+  study-specific survival model predicts a typical median of about 5 months
+  (unfloored Equation 6) or 11 months (floored), against the observed 26.9 and
+  16.8 months. With KL divided by 100 (0.00587 and 0.00995 /week, the same
+  order as the Stein KG of 0.00792 and 0.0132 /week) the typical time to tumor
+  growth is 27.6 and 16.1 weeks, the typical nadirs are -42 and -28 percent (in
+  line with Wang and Stein, Check 2 above), and the survival model reproduces
+  Table 4. The model file encodes `log(0.587 / 100)` and `log(0.995 / 100)` with
+  the printed values in the source-trace comments. The table probably reports
+  KL x 10^2 without saying so.
+* **Table 2, residual-error unit.** The residual variance sigma^2 is printed with
+  the unit 'mm'; as a variance of tumor size in mm its unit is mm^2. The model
+  files use the square root as the additive SD in mm (6.75, 6.73 and 5.22 mm).
+
+```{r errata-kl}
+kl_tab <- tribble(
+  ~arm, ~kl, ~kde, ~lambda,
+  "Sugemalimab + chemo", 0.587, 0.0691, 0.0894,
+  "Placebo + chemo", 0.995, 0.0697, 0.121
+) |>
+  mutate(
+    `TTG as printed (weeks)` = (log(kde) - log(kl)) / lambda,
+    `TTG with KL / 100 (weeks)` = (log(kde) - log(kl / 100)) / lambda,
+    `Typical median OS, KL / 100 (months)` = exp(6.38 + 0.0318 * `TTG with KL / 100 (weeks)` - 0.112 * 3 - 0.0680 * 3.29) / days_per_month,
+    `Typical median OS, KL as printed (months)` = exp(6.38 + 0.0318 * `TTG as printed (weeks)` - 0.112 * 3 - 0.0680 * 3.29) / days_per_month
+  ) |>
+  rename(Arm = arm, `KL printed (1/week)` = kl, `KDE (1/week)` = kde, `lambda (1/week)` = lambda)
+knitr::kable(kl_tab, digits = 3, caption = "Typical time to tumor growth and typical median OS (3 metastatic sites, NLR 3.29) under the two readings of KL.")
+```

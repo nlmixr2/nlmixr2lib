@@ -14789,6 +14789,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate_dose.R` (proportional-hazards effect on the stable-disease -> progression Weibull hazard: `k13 = Weibull(t) * exp(e_metge1_k13 * (1 - MET_GE1))` with `e_metge1_k13 = -1.431` (final) / `-1.430` (dose-dependent), i.e. metastases raise k13 4.18-fold relative to no metastases; 65 of 80 2L NSCLC patients had metastases).
 - **Notes:** Lowest-split sibling of `MET_GE2` (Bruno 2012), `MET_GE3` (Terranova 2022) and `MET_GE4` (Bruno 2005), registered under the per-split naming those entries prescribe. `MET_GE1 >= MET_GE2 >= MET_GE3 >= MET_GE4` holds by construction for the same patient. Distinct from `LMET` (liver metastases specifically); a `MET_GE1 = 1` patient may have `LMET = 0`.
 
+### METASTATIC_SITE_COUNT (**canonical for number of metastatic sites at baseline**)
+- **Description:** Count of documented metastatic sites (organs or anatomical sites with metastases) at baseline, supplied as a per-subject integer. Time-fixed per subject. A tumor-burden prognostic factor.
+- **Units:** (count)
+- **Type:** count
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly per site, uncentred, `beta * METASTATIC_SITE_COUNT`.
+- **Source aliases:**
+  - `MetaNO`, `MetaNo` -- Sheng 2024 Methods, Table 3 ('Number of metastatic sites') and Supplementary Tables S1/S2 ('Number of metastatic sites as continuous').
+- **Example models:** `Sheng_2024_sugemalimab_os.R` (-0.112 per site on the log of overall-survival time in a log-normal accelerated-failure-time model; GEMSTONE-302 median 3, range 1-12).
+- **Notes:** Use this count when the source enters the number of metastatic sites as a raw number inside a continuous term, which binary bands cannot rebuild without truncation. When a paper dichotomises the count, use the binary siblings `MET_GE1`, `MET_GE2`, `MET_GE3` and `MET_GE4`, which derive from this column as `as.integer(METASTATIC_SITE_COUNT >= k)`. Distinct from `LMET` (liver metastasis present), which marks a site rather than counting them. Scope: specific until a second model uses the count.
+
 ### PERIT_CARC (**canonical for peritoneal carcinomatosis indicator**)
 - **Description:** Binary indicator of radiologically or surgically documented peritoneal carcinomatosis (diffuse peritoneal-surface metastatic spread) at baseline / re-baseline in a solid-tumor oncology cohort, 1 = peritoneal carcinomatosis present, 0 = absent. Time-fixed per subject at the assessed baseline. Distinct from `PERIT_DIAL` (peritoneal-dialysis treatment-status indicator; entirely different clinical concept) and from `DIS_PERIT` (peritonitis, an infectious inflammation of the peritoneum).
 - **Units:** (binary)
@@ -15914,8 +15925,8 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Scope:** general
 - **Reference category:** n/a -- enters a log-hazard linearly, `exp(beta * TTG_SLD)`.
 - **Source aliases:**
-  - `TTG` -- Krishnan 2021 Table S2 ('coefficient of the effect of time to growth on OS').
-- **Example models:** `Krishnan_2021_docetaxel_os.R` (coefficient -0.0134 per week on the hazard of death; TTG from the `Krishnan_2021_docetaxel.R` predictions with dosing as given).
+  - `TTG` -- Krishnan 2021 Table S2 ('coefficient of the effect of time to growth on OS'); Sheng 2024 Equation 6 and Table 3 ('Time-to-tumor growth (week)').
+- **Example models:** `Krishnan_2021_docetaxel_os.R` (coefficient -0.0134 per week on the hazard of death; TTG from the `Krishnan_2021_docetaxel.R` predictions with dosing as given), `Sheng_2024_sugemalimab_os.R` (coefficient +0.0318 per week on the log of survival time in a log-normal accelerated-failure-time model; TTG = (log KDE - log KL) / lambda from the simplified Claret model, returned as `ttg` by `Sheng_2024_sugemalimab_tgi_claret.R`).
 - **Notes:** Time-fixed per patient. A model-derived metric, not an observed event time: distinct from `T_PROGRESSION` (observed time of documented progression) and from `T_MPROTEIN_NADIR` (nadir time of a different biomarker). Depends on the dosing history fed to the tumor model, so derive it with treatment stopped where the patient stopped it.
 
 ### PROGRESSION_SLD (**canonical for time-varying SLD-based disease-progression flag**)
@@ -27778,7 +27789,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** general
 - **Reference category:** 0 (active-treatment arm)
 - **Source aliases:** none.
-- **Example models:** `Hansson_2013_sunitinib_dbp.R` (switches the typical baseline diastolic blood pressure `dbp0` from 71.8 mmHg in the active arm to 77.6 mmHg in the placebo run-in arm via `exp(ldbp0 + e_placebo_dbp0 * PLACEBO)`; the sunitinib AUC drug effect on `kin` is modelled separately and exposure-driven), `Lalovic_2020_lemborexant_somnolence.R`, `Hammer_2020_acetaminophen.R` (0.524-fold multiplier on acetaminophen clearance in the saline-placebo arm, whose subjects had residual acetaminophen concentrations, via `e_placebo_cl^PLACEBO`).; `Schlachter_2026b_atogepant.R` (selects the placebo-only branch of the combined effect, which carries the placebo random effect and no drug term; the atogepant branch is driven by `CTROUGH`)
+- **Example models:** `Hansson_2013_sunitinib_dbp.R` (switches the typical baseline diastolic blood pressure `dbp0` from 71.8 mmHg in the active arm to 77.6 mmHg in the placebo run-in arm via `exp(ldbp0 + e_placebo_dbp0 * PLACEBO)`; the sunitinib AUC drug effect on `kin` is modelled separately and exposure-driven), `Lalovic_2020_lemborexant_somnolence.R`, `Hammer_2020_acetaminophen.R` (0.524-fold multiplier on acetaminophen clearance in the saline-placebo arm, whose subjects had residual acetaminophen concentrations, via `e_placebo_cl^PLACEBO`).; `Schlachter_2026b_atogepant.R` (selects the placebo-only branch of the combined effect, which carries the placebo random effect and no drug term; the atogepant branch is driven by `CTROUGH`), `Sheng_2024_sugemalimab_tgi_wang.R`, `Sheng_2024_sugemalimab_tgi_stein.R`, `Sheng_2024_sugemalimab_tgi_claret.R` (select the placebo-plus-chemotherapy typical tumor-dynamics rates, `<stem>_placebo`, against the sugemalimab-plus-chemotherapy `<stem>_drug`; the arm is the only treatment input, as the tumor models carry no exposure term)
 - **Notes:** Distinct from `ON_TREATMENT` (the generic pooled active-vs-placebo on/off switch used when the active arm REPLACES exposure in the structural model, reference 0 = placebo): `PLACEBO` has the opposite polarity (1 = placebo) and is used alongside, not instead of, an exposure-driven drug effect, marking the placebo subpopulation for an arm-specific structural parameter. If a model needs the pooled on/off drug switch, use `ON_TREATMENT` (= `1 - PLACEBO`) instead.
 
 ### REGIMEN_ONDEMAND (**canonical for on-demand (episodic) vs scheduled-prophylaxis treatment-strategy indicator**)

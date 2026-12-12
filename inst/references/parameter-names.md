@@ -177,6 +177,7 @@ Level vocabulary per stratifier:
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
+| treatment arm | `drug`, `placebo` | entry below (`PLACEBO` = 0 / 1) |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
@@ -253,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### drug, placebo (**treatment-arm stratum levels**)
+- **Type:** stratum-level (treatment arm)
+- **Role:** Subgroup of a parameter estimated separately in the active-drug arm (`drug`, `PLACEBO` = 0) and the placebo or control arm (`placebo`, `PLACEBO` = 1) of a randomized trial, when the fit carries no exposure term and the arm itself is the treatment input. In an add-on design (drug or placebo on top of a common background therapy) the levels name the add-on: `placebo` is placebo plus the background therapy.
+- **Source aliases:** `Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` / `placebo`.
+- **Example models:** `Sheng_2024_sugemalimab_tgi_wang.R` (`lkse_drug` / `lkse_placebo`, `lslope_grow_drug` / `lslope_grow_placebo`), `Sheng_2024_sugemalimab_tgi_stein.R` (`lkse_drug` / `lkse_placebo`, `lkge_drug` / `lkge_placebo`), `Sheng_2024_sugemalimab_tgi_claret.R` (`lp_drug` / `lp_placebo`, `lkkill_drug` / `lkkill_placebo`, `lres_drug` / `lres_placebo`).
+- **Notes:** Ratified by the maintainers 2026-12-10. The spelling matches the registered `slope_placebo` / `slope_drug` and `lwlambda_placebo` / `lwlambda_drug` pairs, which are names of their own rather than stratified forms. Not for a comparison of several active drugs or doses: those name the drug (`lkkill_docetaxel`) or are covariate effects.
 
 ---
 
@@ -4946,6 +4954,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `sp` ("switching time-point") -- Mistry 2018 notation.
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
+
+### slope_grow, lslope_grow (**canonical linear tumour-progression slope acting from the start of treatment**)
+- **Type:** paper-named-param
+- **Role:** Zero-order (linear-in-time) tumour-growth rate of the Wang (2009) tumour-size model `TS(t) = TS0 * exp(-kse * t) + slope_grow * t`, in tumour-size units per time (mm/week). The term acts from `t = 0` alongside the exponential shrinkage of the baseline tumour. Inside `model()` the bare name is `slope_grow`; `lslope_grow` is used in `ini()` when the source estimates the rate with log-normal IIV.
+- **Source aliases:**
+  - `PR` ("linear tumor progression rate") -- Wang 2009 Equation 1; Sheng 2024 Equation 1 and Table 2.
+- **Example models:** `Sheng_2024_sugemalimab_tgi_wang.R` (`lslope_grow_drug` = log(0.687), `lslope_grow_placebo` = log(1.14) mm/week).
+- **Notes:** Distinct from `slope_regrow`, the regrowth arm of a piecewise-linear model that starts only after the switch time `tregrow`; `slope_grow` has no switch time. Distinct also from the first-order rate constants `kge` and `p` (1/time). `MilenkovicGrisic_2024_pembrolizumab_nsclc.R` encodes the same linear term as `lp`, which predates this entry. Ratified by the maintainers 2026-12-10.
 
 ## Nested (multi-level) random effects
 

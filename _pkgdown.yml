@@ -9618,12 +9618,20 @@ navbar:
         href: articles/Sheng_2026_sugemalimab.html
       - text: "Sugemalimab (Wang 2024)"
         href: articles/Wang_2024_sugemalimab.html
+      - text: "Sugemalimab os (Sheng 2024)"
+        href: articles/Sheng_2024_sugemalimab_tgi_os.html
       - text: "Sugemalimab os (Sheng 2026)"
         href: articles/Sheng_2026_sugemalimab.html
       - text: "Sugemalimab pfs bicr (Sheng 2026)"
         href: articles/Sheng_2026_sugemalimab.html
       - text: "Sugemalimab pfs inv (Sheng 2026)"
         href: articles/Sheng_2026_sugemalimab.html
+      - text: "Sugemalimab tgi claret (Sheng 2024)"
+        href: articles/Sheng_2024_sugemalimab_tgi_os.html
+      - text: "Sugemalimab tgi stein (Sheng 2024)"
+        href: articles/Sheng_2024_sugemalimab_tgi_os.html
+      - text: "Sugemalimab tgi wang (Sheng 2024)"
+        href: articles/Sheng_2024_sugemalimab_tgi_os.html
       - text: "Sulbactam (Abouelhassan 2025)"
         href: articles/Abouelhassan_2025_sulbactam_durlobactam_crrt.html
       - text: "Sulbactam (Onita 2025)"
@@ -14248,6 +14256,7 @@ articles:
   - articles/Sheng_2013_ABPM
   - articles/Sheng_2016_quinine_rat
   - articles/Sheng_2020_mycophenolic_acid
+  - articles/Sheng_2024_sugemalimab_tgi_os
   - articles/Sheng_2026_sugemalimab
   - articles/Shenkoya_2026_enoxaparin
   - articles/Sherer_2012_AAA
