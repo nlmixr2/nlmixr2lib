@@ -177,6 +177,7 @@ Level vocabulary per stratifier:
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
+| hyaluronidase co-administration | `hyaluronidase`, `nohyaluronidase` | entry below (`CONMED_HYALURONIDASE` = 1 / 0) |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
@@ -253,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### hyaluronidase, nohyaluronidase (**hyaluronidase co-administration stratum levels**)
+- **Type:** stratum-level (hyaluronidase co-administration)
+- **Role:** Subgroup of a subcutaneous absorption parameter (absorption rate constant, bioavailability) estimated separately for SC doses given with recombinant human hyaluronidase PH20 (`hyaluronidase`, `CONMED_HYALURONIDASE` = 1) and without it (`nohyaluronidase`, `CONMED_HYALURONIDASE` = 0).
+- **Source aliases:** `kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP` / `no EDP`.
+- **Example models:** `Nolan_2024_crenezumab.R`, `Nolan_2024_tocilizumab.R`, `Nolan_2024_bococizumab.R`, `Nolan_2024_adalimumab.R`, `Nolan_2024_amivantamab.R` (`lka_nohyaluronidase` / `lka_hyaluronidase`, `lfdepot_nohyaluronidase` / `lfdepot_hyaluronidase`; Nolan 2024 Table 1 prints ka, kaPH20, F and FPH20 as separate values).
+- **Notes:** Ratified 2026-12-10. `hyaluronidase` is the lower-cased remainder of the selecting indicator `CONMED_HYALURONIDASE`, and `nohyaluronidase` its complement. Use the levels only when the source prints a value per subgroup; a source that estimates a factor on the no-hyaluronidase value keeps the reference parameter and a covariate effect on it (`e_edp_fdepot`, `e_edp_cl` in `Mahomed_2025_CAP256V2LS.R`). Not a route level: the covariate records the adjuvant, and the route is carried by the dosing compartment. Only this co-medication is ratified as a stratifier; another `CONMED_<X>` split needs its own ruling rather than reading `CONMED_<X>` as a family. A model whose only SC formulation includes hyaluronidase keeps the bare `lka` / `lfdepot` (the five other Nolan 2024 antibodies).
 
 ---
 

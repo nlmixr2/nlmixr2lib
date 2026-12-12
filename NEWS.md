@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nolan 2024 trastuzumab, daratumumab, rituximab, atezolizumab, pertuzumab, crenezumab, tocilizumab, bococizumab, adalimumab and amivantamab IV and SC with rHuPH20 TMDD models ([doi:10.1111/cts.13788](https://doi.org/10.1111/cts.13788)) -- published mean clinical profiles of each antibody in humans.
+- Add Nolan 2024 trastuzumab, daratumumab, rituximab, atezolizumab, pertuzumab, crenezumab, tocilizumab, bococizumab, adalimumab and amivantamab IV and SC with rHuPH20 TMDD models ([doi:10.1111/cts.13788](https://doi.org/10.1111/cts.13788)) -- published mean clinical profiles of each antibody in humans (ratifies the `hyaluronidase` / `nohyaluronidase` stratum levels, e.g. `lka_hyaluronidase` / `lka_nohyaluronidase`, for SC absorption parameters estimated separately with and without rHuPH20).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
