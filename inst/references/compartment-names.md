@@ -69,6 +69,20 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Example models:** `Beguin_2024_carboplatin_dog.R`, `Beguin_2024_carboplatin_thrombocytopenia_dog.R`, `Cantillon_2018_brilaroxazine.R`, `Assmus_2025_benznidazole_qpcr.R`, `Aoki_2024_intratarget_microdosing_pbpk.R`, `Jones_2019_mab_human_pbpk.R`.
 - **Notes:** Record the units in `compartmentData` as concentration x time (`ug*h/L`, `umol*h/L`), never the dosing amount. An accumulator over a different concentration takes that concentration's qualifier (`auc_plasma`, `auc_free`, `auc_int_tumor`); a windowed AUC (`auc_0_24`, `auc_8_16`) is not cumulative from time zero and is not this state. Several models listed above declare `auc_central` in `paper_specific_compartments`, which predates this entry.
 
+### Cu_ultrafiltrate (**canonical unbound plasma concentration measured by ultrafiltration**)
+- **Type:** compartment
+- **Role:** Algebraic output, not an ODE state: the unbound drug concentration in plasma as measured in an in vitro ultrafiltrate of the plasma sample, `Cu_ultrafiltrate <- fu_ultrafiltrate * Cc`. Same units as `Cc`.
+- **Source aliases:** `UF` / `ultrafiltrate` concentrations, `C_u,UF`.
+- **Example models:** `Wulkersdorfer_2024_piperacillin.R`, `Wulkersdorfer_2024_tazobactam.R` (founding examples).
+- **Notes:** Ratified 2026-12-10. A sibling of the unbound `Cu` used when one model fits unbound concentrations from more than one method; with a single method the output is plain `Cu`. Residual errors take the output suffix (`propSd_Cu_ultrafiltrate`, `addSd_Cu_ultrafiltrate`). Pairs with `fu_ultrafiltrate` (parameter-names.md).
+
+### Cu_microdialysis (**canonical unbound plasma concentration measured by intravascular microdialysis**)
+- **Type:** compartment
+- **Role:** Algebraic output, not an ODE state: the unbound drug concentration in blood plasma as measured by an intravascular microdialysis catheter after recovery correction, `Cu_microdialysis <- fu_microdialysis * Cc`. Same units as `Cc`.
+- **Source aliases:** `MD` / `microdialysate` concentrations, `C_u,MD`.
+- **Example models:** `Wulkersdorfer_2024_piperacillin.R`, `Wulkersdorfer_2024_tazobactam.R` (founding examples; the source fitted the mean over each collection interval, the packaged output is the instantaneous value).
+- **Notes:** Ratified 2026-12-10. Intravascular only: microdialysate from a tissue (muscle, subcutis, brain) is a tissue concentration (`Cu_brain`, `isf`), not this output. Residual errors take the output suffix (`propSd_Cu_microdialysis`, `addSd_Cu_microdialysis`). Pairs with `fu_microdialysis` (parameter-names.md).
+
 ### auc_log_central (**canonical cumulative area under the log-concentration curve accumulator**)
 - **Type:** compartment
 - **Role:** Integrator state carrying the cumulative area under the NATURAL-LOG central concentration curve from time zero, the "AUlogC" exposure metric: `d/dt(auc_log_central) <- log(max(Cc_conv, 1)) / tscale`, where `Cc_conv` is the central concentration in the unit the source takes the logarithm in and `tscale` converts the model time unit to the source's AUlogC time unit. The `max(..., 1)` truncation integrates only the positive part of `ln C`, so the accumulator never decreases and stops growing once the concentration falls below 1 unit. A bookkeeping output with no volume and no outflow, like `auc_central`.

@@ -56,29 +56,29 @@ Wulkersdorfer_2024_piperacillin <- function() {
 
   ini({
     # Structural parameters (Supplementary Table S2). Clearance was estimated
-    # separately before (_pre) and after (_post) albumin
+    # separately before (suffix _before) and after (suffix _after) albumin
     # supplementation; the distribution parameters are shared.
-    lcl_pre <- log(11.5); label("Clearance before albumin supplementation (L/h)") # Table S2 CL pre-alb = 11.5 L/h (95% CI 8.06-16.0)
-    lcl_post <- log(9.30); label("Clearance after albumin supplementation (L/h)") # Table S2 CL alb = 9.30 L/h (95% CI 5.93-13.8)
+    lcl_before <- log(11.5); label("Clearance before albumin supplementation (L/h)") # Table S2 CL pre-alb = 11.5 L/h (95% CI 8.06-16.0)
+    lcl_after <- log(9.30); label("Clearance after albumin supplementation (L/h)") # Table S2 CL alb = 9.30 L/h (95% CI 5.93-13.8)
     lvc <- log(13.1); label("Central volume of distribution (L)") # Table S2 Vc = 13.1 L (95% CI 10.4-16.5)
     lq <- log(15.5); label("Intercompartmental clearance (L/h)") # Table S2 Q = 15.5 L/h (95% CI 10.6-20.9)
     lvp <- log(11.8); label("Peripheral volume of distribution (L)") # Table S2 Vp = 11.8 L (95% CI 9.11-15.7)
 
     # Linear protein binding: unbound = fraction * total (Supplementary data
     # 'Pharmacometric data analysis'; Table S2).
-    lfu_ultrafiltrate_pre <- log(0.94); label("Fraction unbound in in vitro ultrafiltrate, before albumin supplementation (fraction)") # Table S2 FU UF-pre-alb = 0.94 (95% CI 0.93-0.95)
-    lfu_ultrafiltrate_post <- log(0.90); label("Fraction unbound in in vitro ultrafiltrate, after albumin supplementation (fraction)") # Table S2 FU UF-alb = 0.90 (95% CI 0.89-0.91)
-    lfu_microdialysis_pre <- log(1.11); label("Fraction unbound in recovery-corrected microdialysate, before albumin supplementation (fraction)") # Table S2 FU MD-pre-alb = 1.11 (95% CI 0.96-1.27)
-    lfu_microdialysis_post <- log(0.93); label("Fraction unbound in recovery-corrected microdialysate, after albumin supplementation (fraction)") # Table S2 FU MD-alb = 0.93 (95% CI 0.83-1.06)
+    lfu_ultrafiltrate_before <- log(0.94); label("Fraction unbound in in vitro ultrafiltrate, before albumin supplementation (fraction)") # Table S2 FU UF-pre-alb = 0.94 (95% CI 0.93-0.95)
+    lfu_ultrafiltrate_after <- log(0.90); label("Fraction unbound in in vitro ultrafiltrate, after albumin supplementation (fraction)") # Table S2 FU UF-alb = 0.90 (95% CI 0.89-0.91)
+    lfu_microdialysis_before <- log(1.11); label("Fraction unbound in recovery-corrected microdialysate, before albumin supplementation (fraction)") # Table S2 FU MD-pre-alb = 1.11 (95% CI 0.96-1.27)
+    lfu_microdialysis_after <- log(0.93); label("Fraction unbound in recovery-corrected microdialysate, after albumin supplementation (fraction)") # Table S2 FU MD-alb = 0.93 (95% CI 0.83-1.06)
 
     # Interindividual variability, log-normal (Methods 'Pharmacometric data
     # analysis'); Table S2 %CV converted with omega^2 = log(1 + CV^2).
-    etalcl_pre ~ log(1 + 0.491^2) # Table S2 IIV CL pre-alb = 49.1% CV
-    etalcl_post ~ log(1 + 0.590^2) # Table S2 IIV CL alb = 59.0% CV
+    etalcl_before ~ log(1 + 0.491^2) # Table S2 IIV CL pre-alb = 49.1% CV
+    etalcl_after ~ log(1 + 0.590^2) # Table S2 IIV CL alb = 59.0% CV
     etalvc ~ log(1 + 0.292^2) # Table S2 IIV Vc = 29.2% CV
     etalvp ~ log(1 + 0.333^2) # Table S2 IIV Vp = 33.3% CV
-    etalfu_microdialysis_pre ~ log(1 + 0.180^2) # Table S2 IIV FU MD-pre-alb = 18.0% CV
-    etalfu_microdialysis_post ~ log(1 + 0.100^2) # Table S2 IIV FU MD-alb = 10.0% CV
+    etalfu_microdialysis_before ~ log(1 + 0.180^2) # Table S2 IIV FU MD-pre-alb = 18.0% CV
+    etalfu_microdialysis_after ~ log(1 + 0.100^2) # Table S2 IIV FU MD-alb = 10.0% CV
 
     # Residual error, combined proportional + additive, separate per matrix
     # (Table S2). Table S2 prints no additive term for ultrafiltrate.
@@ -92,18 +92,18 @@ Wulkersdorfer_2024_piperacillin <- function() {
   model({
     # Pre- and post-albumin parameter sets (Supplementary Table S2), switched
     # by CONMED_ALBUMIN; each period has its own random effect.
-    cl_pre <- exp(lcl_pre + etalcl_pre)
-    cl_post <- exp(lcl_post + etalcl_post)
-    cl <- cl_pre * (1 - CONMED_ALBUMIN) + cl_post * CONMED_ALBUMIN
+    cl_before <- exp(lcl_before + etalcl_before)
+    cl_after <- exp(lcl_after + etalcl_after)
+    cl <- cl_before * (1 - CONMED_ALBUMIN) + cl_after * CONMED_ALBUMIN
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
-    fu_ultrafiltrate_pre <- exp(lfu_ultrafiltrate_pre)
-    fu_ultrafiltrate_post <- exp(lfu_ultrafiltrate_post)
-    fu_ultrafiltrate <- fu_ultrafiltrate_pre * (1 - CONMED_ALBUMIN) + fu_ultrafiltrate_post * CONMED_ALBUMIN
-    fu_microdialysis_pre <- exp(lfu_microdialysis_pre + etalfu_microdialysis_pre)
-    fu_microdialysis_post <- exp(lfu_microdialysis_post + etalfu_microdialysis_post)
-    fu_microdialysis <- fu_microdialysis_pre * (1 - CONMED_ALBUMIN) + fu_microdialysis_post * CONMED_ALBUMIN
+    fu_ultrafiltrate_before <- exp(lfu_ultrafiltrate_before)
+    fu_ultrafiltrate_after <- exp(lfu_ultrafiltrate_after)
+    fu_ultrafiltrate <- fu_ultrafiltrate_before * (1 - CONMED_ALBUMIN) + fu_ultrafiltrate_after * CONMED_ALBUMIN
+    fu_microdialysis_before <- exp(lfu_microdialysis_before + etalfu_microdialysis_before)
+    fu_microdialysis_after <- exp(lfu_microdialysis_after + etalfu_microdialysis_after)
+    fu_microdialysis <- fu_microdialysis_before * (1 - CONMED_ALBUMIN) + fu_microdialysis_after * CONMED_ALBUMIN
 
     kel <- cl / vc
     k12 <- q / vc

@@ -176,6 +176,7 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
+| intervention period | `before`, `after` | entry below (the period indicator, e.g. `CONMED_ALBUMIN` = 0 / 1) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
@@ -186,7 +187,7 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
+2026-12-02, the intervention-period stratifier 2026-12-10. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
 **stratifier** -- age band, centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
@@ -253,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### before, after (**intervention-period stratum levels**)
+- **Type:** stratum-level (intervention period)
+- **Role:** Subgroup of a parameter, its random effect or a residual error estimated separately within the same subjects before and after an intervention (a co-medication started, a supplementation given, surgery, an extracorporeal device connected). The intervention is named in each parameter's `label()` and by the time-varying indicator that switches between the periods (`CONMED_ALBUMIN` = 0 / 1), not by the level.
+- **Source aliases:** `pre-<x>` / `<x>` (`CL pre-alb` / `CL alb`), `before` / `after`, `baseline period` / `treatment period`.
+- **Example models:** `Wulkersdorfer_2024_piperacillin.R` and `Wulkersdorfer_2024_tazobactam.R` (`lcl_before` / `lcl_after`, `etalcl_before` / `etalcl_after`, `lfu_ultrafiltrate_before` / `lfu_ultrafiltrate_after`, `lfu_microdialysis_before` / `lfu_microdialysis_after` and their etas, before and after albumin supplementation).
+- **Notes:** Ratified 2026-12-10. Spelled out because `pre` already means "precursor" in shipped names (`lmtt_pre` in `Boak_2014_linezolid.R`, `lfini_pre` in `Rognas_2025_bitopertin.R`) and `prealbumin` is a protein (transthyretin). Not for a continuous change over time (`lcl_time_*`) or a clearance step at an estimated breakpoint (`ltclchange` / `lcl_late`), and not for the complement of a covariate effect, where the bare name plus `e_<cov>_<param>` applies.
 
 ---
 
@@ -4271,6 +4279,13 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:** none.
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
+
+### fu_ultrafiltrate, fu_microdialysis (**canonical method-specific fractions unbound in plasma**)
+- **Type:** paper-named-param
+- **Role:** Constant fraction unbound in plasma estimated separately for each method that measured the unbound concentration: `fu_ultrafiltrate` from in vitro ultrafiltration of plasma samples, `fu_microdialysis` from (recovery-corrected) intravascular microdialysate. Each scales the total concentration to its own unbound output, `Cu_ultrafiltrate <- fu_ultrafiltrate * Cc` and `Cu_microdialysis <- fu_microdialysis * Cc` (compartment-names.md). Estimated on the log scale as `lfu_ultrafiltrate` / `lfu_microdialysis`; a microdialysis value above 1 is possible because the recovery correction is imperfect.
+- **Source aliases:** `FU UF` / `FU MD`, `fu,UF` / `fu,MD`.
+- **Example models:** `Wulkersdorfer_2024_piperacillin.R` and `Wulkersdorfer_2024_tazobactam.R` (founding examples; each also split before and after albumin supplementation, `lfu_ultrafiltrate_before` / `lfu_ultrafiltrate_after`, `lfu_microdialysis_before` / `lfu_microdialysis_after`).
+- **Notes:** Ratified 2026-12-10. Use the scalar `fu` when one method (or a single literature value) gives the unbound fraction. Spelled out rather than `fu_uf` / `fu_md` because `md` is a study stratum level (`STUDY_MD`), so `lfu_md` would be read as `lfu` in that study. Distinct from a tissue-specific unbound fraction (`fu_liver`) and from a concentration- or time-dependent fraction (`fumin` / `fumax` / `cup50`, `lfuA` / `lkfu` / `lfuB`).
 
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param

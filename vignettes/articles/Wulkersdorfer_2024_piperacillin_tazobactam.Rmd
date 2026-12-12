@@ -70,21 +70,21 @@ tables below collect them.
 
 | Parameter | Piperacillin | Tazobactam | Source |
 |---|---|---|---|
-| `lcl_pre` (CL before albumin, L/h) | 11.5 | 10.4 | Tables S2 / S3, CL pre-alb |
-| `lcl_post` (CL after albumin, L/h) | 9.30 | 9.15 | Tables S2 / S3, CL alb |
+| `lcl_before` (CL before albumin, L/h) | 11.5 | 10.4 | Tables S2 / S3, CL pre-alb |
+| `lcl_after` (CL after albumin, L/h) | 9.30 | 9.15 | Tables S2 / S3, CL alb |
 | `lvc` (Vc, L) | 13.1 | 15.3 | Tables S2 / S3, Vc |
 | `lq` (Q, L/h) | 15.5 | 22.3 | Tables S2 / S3, Q |
 | `lvp` (Vp, L) | 11.8 | 12.8 | Tables S2 / S3, Vp |
-| `lfu_ultrafiltrate_pre` | 0.94 | 0.87 | Tables S2 / S3, FU UF-pre-alb |
-| `lfu_ultrafiltrate_post` | 0.90 | 0.90 | Tables S2 / S3, FU UF-alb |
-| `lfu_microdialysis_pre` | 1.11 | 1.11 | Tables S2 / S3, FU MD-pre-alb |
-| `lfu_microdialysis_post` | 0.93 | 1.00 | Tables S2 / S3, FU MD-alb |
-| `etalcl_pre` (%CV) | 49.1 | 42.1 | Tables S2 / S3, IIV CL pre-alb |
-| `etalcl_post` (%CV) | 59.0 | 43.3 | Tables S2 / S3, IIV CL alb |
+| `lfu_ultrafiltrate_before` | 0.94 | 0.87 | Tables S2 / S3, FU UF-pre-alb |
+| `lfu_ultrafiltrate_after` | 0.90 | 0.90 | Tables S2 / S3, FU UF-alb |
+| `lfu_microdialysis_before` | 1.11 | 1.11 | Tables S2 / S3, FU MD-pre-alb |
+| `lfu_microdialysis_after` | 0.93 | 1.00 | Tables S2 / S3, FU MD-alb |
+| `etalcl_before` (%CV) | 49.1 | 42.1 | Tables S2 / S3, IIV CL pre-alb |
+| `etalcl_after` (%CV) | 59.0 | 43.3 | Tables S2 / S3, IIV CL alb |
 | `etalvc` (%CV) | 29.2 | 37.1 | Tables S2 / S3, IIV Vc |
 | `etalvp` (%CV) | 33.3 | 36.3 | Tables S2 / S3, IIV Vp |
-| `etalfu_microdialysis_pre` (%CV) | 18.0 | 15.4 | Tables S2 / S3, IIV FU MD-pre-alb |
-| `etalfu_microdialysis_post` (%CV) | 10.0 | 26.8 | Tables S2 / S3, IIV FU MD-alb |
+| `etalfu_microdialysis_before` (%CV) | 18.0 | 15.4 | Tables S2 / S3, IIV FU MD-pre-alb |
+| `etalfu_microdialysis_after` (%CV) | 10.0 | 26.8 | Tables S2 / S3, IIV FU MD-alb |
 | `propSd` (plasma) | 0.108 | 0.0915 | Tables S2 / S3, RUV plasma %CV |
 | `addSd` (plasma, mg/L) | 0.41 | 0.057 | Tables S2 / S3, RUV plasma mg/L |
 | `propSd_Cu_microdialysis` | 0.233 | 0.196 | Tables S2 / S3, RUV MD %CV |
