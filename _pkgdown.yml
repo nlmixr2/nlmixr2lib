@@ -9322,6 +9322,8 @@ navbar:
         href: articles/Dumortier_2025_secukinumab.html
       - text: "Selatogrel (Henrich 2021)"
         href: articles/Henrich_2021_selatogrel.html
+      - text: "Selatogrel (Hsin 2023)"
+        href: articles/Hsin_2023_selatogrel.html
       - text: "Selexipag (Krause 2017)"
         href: articles/Krause_2017_selexipag.html
       - text: "Selexipag adult (Axelsen 2024)"
@@ -12768,6 +12770,7 @@ articles:
   - articles/Hosseini_2024_flt3lfc
   - articles/HourcadePotelleret_2014_trastuzumab
   - articles/Howden_2025_antisecretory_mbma
+  - articles/Hsin_2023_selatogrel
   - articles/Hu_2014_bapineuzumab
   - articles/Hu_2017_peginterferon_beta_1a
   - articles/Hu_2019_coptisine_rat
