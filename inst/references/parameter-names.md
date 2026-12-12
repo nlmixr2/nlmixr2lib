@@ -373,21 +373,37 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 
 ### lalpha (**canonical log-transformed distribution-phase hybrid disposition rate constant**)
 - **Type:** log-transformed-pk
-- **Role:** Log of the fast (distribution-phase) hybrid rate constant `alpha` / `lambda1` of a two-compartment disposition, i.e. the larger eigenvalue satisfying `alpha + beta = kel + k12 + k21` and `alpha * beta = kel * k21` (1 / time). Bare form inside `model()` is `alpha`. Used when a source estimates the model on its macro (biexponential) scale rather than by `cl` / `vc` / `q` / `vp`; the micro-constants are then derived inside `model()`.
+- **Role:** Log of the fastest hybrid rate constant `alpha` / `lambda1` of a two- or three-compartment disposition (1 / time). For a two-compartment disposition it is the larger eigenvalue satisfying `alpha + beta = kel + k12 + k21` and `alpha * beta = kel * k21`; for a three-compartment (tri-exponential) disposition it is the largest of the three, with `lbeta` the second and `lgamma_disp` the terminal exponent. Bare form inside `model()` is `alpha`. Used when a source estimates the model on its macro (bi- or tri-exponential) scale rather than by `cl` / `vc` / `q` / `vp`; the micro-constants are then derived inside `model()`.
 - **Source aliases:**
   - `Alpha` -- Zhang 2025 Supplementary Table S2.
   - `lambda1` / `l1` -- Paioni 2021 Section 2.3 and Table 3 ("apparent rate constant of distribution").
-- **Example models:** `Zhang_2025_cefiderocol.R` (alpha = 0.845 1/h, with the terminal sibling `lbeta` = log(0.271 1/h)), `Paioni_2021_gentamicin.R` (lambda1 = exp(3.644) 1/d = 1.59 1/h, paired with `lvparea`), `Kinsale_2024_islatravir_rat.R` (alpha = 1.21 1/h, paired with `lbeta`, `lvc` and `lk21`).
+- **Example models:** `Zhang_2025_cefiderocol.R` (alpha = 0.845 1/h, with the terminal sibling `lbeta` = log(0.271 1/h)), `Paioni_2021_gentamicin.R` (lambda1 = exp(3.644) 1/d = 1.59 1/h, paired with `lvparea`), `Kinsale_2024_islatravir_rat.R` (alpha = 1.21 1/h, paired with `lbeta`, `lvc` and `lk21`), `Reed_2024_fentanyl_horse.R` (alpha = 17.8 1/h, fastest exponent of a tri-exponential with `lbeta`, `lgamma_disp` and `lmacro_a` / `lmacro_b` / `lmacro_c`).
 - **Notes:** Ratified 2026-09-29 with the Paioni 2021 extraction (PMC8541459); `Zhang_2025_cefiderocol.R` shipped the same name and meaning earlier without an entry. The terminal-phase sibling is `lbeta` (Zhang 2025), which is distinct from the registered `lbeta_cl` (exponential-nonlinear-clearance slope). Distinct from `lkdist` (Braem 2026), which is numerically the same fast exponent but decays an additive distribution-phase flux in a model with no peripheral state.
 
-### lbeta (**canonical log-transformed terminal-phase hybrid disposition rate constant**)
+### lbeta (**canonical log-transformed second hybrid disposition rate constant**)
 - **Type:** log-transformed-pk
-- **Role:** Log of the slow (terminal-phase) hybrid rate constant `beta` / `lambda2` of a two-compartment disposition, i.e. the smaller eigenvalue satisfying `alpha + beta = kel + k12 + k21` and `alpha * beta = kel * k21` (1 / time). Bare form inside `model()` is `beta`. The terminal-phase sibling of `lalpha`, used with it when a source reports the model on its macro (biexponential) scale.
+- **Role:** Log of the second-fastest hybrid rate constant `beta` / `lambda2` of a two- or three-compartment disposition (1 / time). For a two-compartment disposition it is the terminal exponent, the smaller eigenvalue satisfying `alpha + beta = kel + k12 + k21` and `alpha * beta = kel * k21`; for a three-compartment (tri-exponential) disposition it is the intermediate exponent and the terminal one is `lgamma_disp`. Bare form inside `model()` is `beta`. The sibling of `lalpha`, used with it when a source reports the model on its macro (bi- or tri-exponential) scale.
 - **Source aliases:**
   - `Beta` -- Zhang 2025 Supplementary Table S2.
   - `beta`, `alpha2` -- Kinsale 2024 Supplementary Table S1 / Figure 2 inset, and Section 3.2 (unit impulse response).
-- **Example models:** `Zhang_2025_cefiderocol.R` (beta = 0.271 1/h), `Kinsale_2024_islatravir_rat.R` (beta = 0.103 1/h).
-- **Notes:** Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`. When a source reports the macro coefficients A and B rather than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters.
+- **Example models:** `Zhang_2025_cefiderocol.R` (beta = 0.271 1/h), `Kinsale_2024_islatravir_rat.R` (beta = 0.103 1/h), `Reed_2024_fentanyl_horse.R` (beta = 2.12 1/h, intermediate exponent of a tri-exponential).
+- **Notes:** Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`. When a source reports the macro coefficients A and B rather than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters. The exception is a source that puts between-subject variability on the coefficients themselves: then the coefficients are kept on the source's scale as `lmacro_a` / `lmacro_b` / `lmacro_c` (see that entry), since folding them into `lvc` / `lk21` would change the random-effect structure.
+
+### lmacro_a, lmacro_b, lmacro_c (**canonical log-transformed macro-constant coefficients of a multi-exponential disposition**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the intercepts A, B and C of a bi- or tri-exponential disposition `C(t) = A exp(-alpha t) + B exp(-beta t) + C exp(-gamma t)`, each paired with the exponent of the same rank (`lalpha`, `lbeta`, `lgamma_disp`). Units are concentration, either per unit dose or at a stated reference dose; the model file divides by the reference dose inside `model()` and derives `vc` (= dose / (A + B + C)) and the micro-constants from the coefficients and exponents. Bare forms inside `model()` are `macro_a`, `macro_b`, `macro_c`.
+- **Source aliases:**
+  - `A`, `B`, `C` / `tvA`, `tvB`, `tvC` -- Reed 2024 Table 2 (Phoenix NLME macro-constant parameterisation, pg/mL at a 2 mg IV dose).
+- **Example models:** `Reed_2024_fentanyl_horse.R` (A = 12,661.7, B = 6,613.1, C = 528.6 pg/mL at 2 mg, each with its own IIV).
+- **Notes:** Ratified by the maintainers 2026-12-10. Use these only when the source estimates the coefficients as parameters with their own between-subject variability; when they are fixed-effect only, derive `lvc` and `lk21` (and `lk31`) in `ini()` instead, as the `lbeta` entry describes. The `macro_` prefix keeps the single-letter coefficient names clear of the many bare `a` / `b` / `c` shape terms elsewhere in the register.
+
+### lgamma_disp (**canonical log-transformed terminal hybrid disposition rate constant of a three-compartment disposition**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the slowest (terminal-phase) hybrid rate constant `gamma` / `lambda3` of a three-compartment (tri-exponential) disposition (1 / time), the smallest of the three exponents whose sum is `kel + k12 + k21 + k13 + k31`. Bare form inside `model()` is `gamma_disp`. Used with `lalpha` and `lbeta` when a source reports the model on its macro (tri-exponential) scale.
+- **Source aliases:**
+  - `Gamma` / `tvGamma` -- Reed 2024 Table 2.
+- **Example models:** `Reed_2024_fentanyl_horse.R` (gamma = 0.375 1/h).
+- **Notes:** Ratified by the maintainers 2026-12-10. The `_disp` suffix keeps the disposition exponent clear of `lgamma` (Friberg myelosuppression feedback and TGI growth exponents) and of `lwgamma` (Weibull time exponent).
 
 ### lq (**canonical log-transformed first inter-compartmental clearance**)
 - **Type:** log-transformed-pk
