@@ -49,7 +49,9 @@ trial's titration protocol in a virtual cohort:
   (Supplement Table S3).
 
 Both models are packaged here exactly as the supplement prints them, apart
-from the two points listed under Assumptions and deviations. The article and
+from the points listed under Assumptions and deviations. The main one is the
+dose-dependent gabapentin bioavailability, which the supplement prints without
+the reference dose needed to apply it. The article and
 its supplement are open access; no erratum was found (PubMed and the journal
 page, checked 2026-12-09).
 
@@ -84,7 +86,8 @@ a typesetting slip for 4.5-76.6.
 | `ltlag` | log(0.181) h | Table S2, theta5 |
 | `etae_crcl_cl`, `etalvc`, `etalka`, `etaltlag` | 0.088, 0.094, 0.185, 0.626 | Table S2, Omega1-Omega4 |
 | `addSd`, `propSd` | 1.32 mg/L, 0.064 | Table S2, sigma1, sigma2 |
-| Dose-dependent F, equation 1 | not applied | Supplement equation 1 (see Assumptions) |
+| `ldmax_fdepot`, `ld50_fdepot` (fixed) | log(2340) mg/day, log(3080) mg/day | Supplement equation 1, `F = (2340 * Dose / (3080 + Dose)) / Dose` |
+| Reference daily dose of equation 1 | 900 mg/day | not printed; the maintainers' normalisation (see Assumptions) |
 | **Tramadol** | | |
 | Structure: 2 compartments, first-order absorption, Cle and Clf leaving central | | Supplement Figure S3 |
 | `lvc`, `e_wt_vc` | log(3.12) L, 4.89 L | Table S3, theta1, theta2, `V = theta1 + theta2 * (WT/19.64)` |
@@ -161,7 +164,13 @@ study days 2, 4, 13, 20 and 23, one day inside each step. The comparison below
 uses the last dosing interval of each of those days (16-24 h of the day), at
 steady state for both drugs. Sampling is every 0.25 h, with extra samples
 every 0.02 h in the first quarter hour after each dose, where tramadol peaks
-(its absorption rate is 50 per hour). Each gabapentin weight band has 100 subjects
+(its absorption rate is 50 per hour). Every gabapentin record carries the
+daily dose of the titration step in force at its time in
+`DOSE_GABAPENTIN_MGD`, which drives the dose-dependent bioavailability. The
+covariate is set from the record's time, not from the study day it is reported
+under, so an observation at 24 h that shares its time with the first dose of
+the next step carries that step's dose, as the dose does. Each gabapentin
+weight band has 100 subjects
 (the paper simulated trials of 94 per arm); tramadol, a single arm for all
 weights, takes the first 50 subjects of each weight band.
 
@@ -214,7 +223,10 @@ gbp_daily <- function(step, WT) {
 }
 tram_daily <- function(step, WT) pmin(steps$tram[step] * WT, 400)
 
-ev_gbp <- make_events(cohort, gbp_daily)
+ev_gbp <- make_events(cohort, gbp_daily) |>
+  dplyr::mutate(
+    DOSE_GABAPENTIN_MGD = gbp_daily(step_of_day(floor(time / 24) + 1), WT)
+  )
 cohort_tram <- cohort |>
   dplyr::group_by(band) |>
   dplyr::slice_head(n = 50) |>
@@ -231,8 +243,9 @@ mod_tram <- readModelDb("Healy_2023_tramadol")
 sim_gbp <- rxode2::rxSolve(
   mod_gbp,
   events = ev_gbp,
-  keep = c("band", "step"),
+  keep = c("band", "step", "DOSE_GABAPENTIN_MGD"),
   addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
   returnType = "data.frame"
 )
 sim_tram <- rxode2::rxSolve(
@@ -359,47 +372,73 @@ knitr::kable(cmp_gbp_pred,
 )
 ```
 
-## Gabapentin bioavailability: three readings
+## Gabapentin bioavailability: the reference dose
 
-Supplement equation 1 prints a dose-dependent bioavailability,
-`F = (2340 * Dose / (3080 + Dose)) / Dose`, which the packaged model does not
-apply (see Assumptions). The table below rescales each simulated subject's
-AUC0-8 by three readings of it and compares the medians with Table 3: no
-dose-dependent F (the packaged model); equation 1 as an absolute
-bioavailability of the daily dose; and equation 1 relative to its value at
-900 mg/day (0.588), which is shown for comparison only.
+Supplement equation 1 prints the bioavailability as
+`F = (2340 * Dose / (3080 + Dose)) / Dose` and calls it relative, but names no
+reference dose. The packaged model takes it relative to 900 mg/day (see
+Assumptions). Because equation 1 is a fixed saturable curve, the reference
+dose only rescales every exposure by the same factor, `(3080 + Dref) / 2340`.
+The table below rescales each subject's AUC0-8 by the alternative readings and
+compares the medians with Table 3: no dose-dependent F; equation 1 as an
+absolute bioavailability of the daily dose (as printed); and the packaged
+900 mg/day reference.
 
 ```{r f-readings}
-dose_kg <- function(band, step) {
-  ifelse(band == "5-15 kg", steps$gbp_light[step], steps$gbp_heavy[step])
-}
 f_eq1 <- function(dose) 2340 / (3080 + dose)
-f_readings <- nca_gbp_pred |>
+auc_gbp <- nca_gbp_pred |>
   dplyr::filter(PPTESTCD == "auclast") |>
-  dplyr::left_join(dplyr::select(cohort, id, WT), by = "id") |>
-  dplyr::mutate(daily = dose_kg(band, step) * WT, f = f_eq1(daily)) |>
+  dplyr::left_join(
+    sim_gbp |>
+      dplyr::filter(time == (steps$obs_day[step] - 1) * 24 + 16) |>
+      dplyr::distinct(id, step, DOSE_GABAPENTIN_MGD),
+    by = c("id", "step")
+  ) |>
+  dplyr::mutate(
+    f_rel = f_eq1(DOSE_GABAPENTIN_MGD) / f_eq1(900),
+    auc_none = PPORRES / f_rel,
+    auc_abs = auc_none * f_eq1(DOSE_GABAPENTIN_MGD)
+  )
+stopifnot(!anyNA(auc_gbp$f_rel))
+f_readings <- auc_gbp |>
   dplyr::group_by(band, step) |>
   dplyr::summarise(
-    none = median(PPORRES),
-    absolute = median(PPORRES * f),
-    relative_900 = median(PPORRES * f / f_eq1(900)),
+    none = median(auc_none),
+    absolute = median(auc_abs),
+    packaged = median(PPORRES),
     .groups = "drop"
   ) |>
   dplyr::left_join(dplyr::select(ref_gbp, band, step, auclast),
     by = c("band", "step")
-  ) |>
-  dplyr::mutate(dplyr::across(
-    c(none, absolute, relative_900),
-    ~ 100 * (.x / auclast - 1)
-  ))
+  )
 f_readings |>
+  dplyr::mutate(dplyr::across(
+    c(none, absolute, packaged),
+    ~ 100 * (.x / auclast - 1)
+  )) |>
   dplyr::rename(
     "Table 3 AUC0-8 (mg*h/L)" = auclast,
     "% diff, no F" = none,
     "% diff, eq. 1 absolute" = absolute,
-    "% diff, eq. 1 relative to 900 mg/day" = relative_900
+    "% diff, eq. 1 relative to 900 mg/day (packaged)" = packaged
   ) |>
   knitr::kable(digits = 1)
+```
+
+The reference dose that best reproduces Table 3 follows in closed form from
+the absolute-F medians: the log-scale least-squares scale factor is
+`exp(mean(log(Table 3 / absolute)))`, and `Dref = 2340 x factor - 3080`.
+
+```{r best-dref}
+best_dref <- function(d) 2340 * exp(mean(log(d$auclast / d$absolute))) - 3080
+dref <- tibble::tibble(
+  fit = c("All five steps", "Steps 2-5 (excluding the first step)"),
+  `Best-fitting reference (mg/day)` = c(
+    best_dref(f_readings),
+    best_dref(dplyr::filter(f_readings, step > 1))
+  )
+)
+knitr::kable(dref, digits = 0)
 ```
 
 ## Tramadol (Table 4)
@@ -476,18 +515,40 @@ typ <- function(mod, wt, crcl, amt) {
   ev <- rxode2::et(amt = amt, ii = 8, addl = 40, cmt = "depot") |>
     rxode2::et(seq(320, 328, by = 0.01))
   s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
-    params = c(WT = wt, CRCL = crcl), returnType = "data.frame"
+    params = c(WT = wt, CRCL = crcl, DOSE_GABAPENTIN_MGD = 3 * amt),
+    returnType = "data.frame"
   )
   sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
 }
-auc_gbp_typ <- typ(mod_gbp, 25.7, 90, 300)
-auc_gbp_closed <- 300 / (0.116 * 90)
+# 600 mg t.i.d. = 1800 mg/day, where F relative to 900 mg/day is
+# 3980 / 4880 = 0.816.
+auc_gbp_typ <- typ(mod_gbp, 25.7, 90, 600)
+auc_gbp_closed <- (3980 / 4880) * 600 / (0.116 * 90)
 auc_tram_typ <- typ(mod_tram, 19.64, 100, 30)
 auc_tram_closed <- 1000 * 0.68 * 30 / (14.7 + 0.51)
 
+# Per-subject pairing of the dose-dependent F with the titration step: each
+# simulated subject's steady-state AUC0-8 against F(step dose) * dose / CL
+# from its own drawn clearance. Both sides use the same parameters, so the
+# difference is the 0.25 h trapezoid error plus the small residual approach
+# to steady state on day 4 (second day of step 2).
+pair_gbp <- auc_gbp |>
+  dplyr::left_join(
+    sim_gbp |>
+      dplyr::filter(time == (steps$obs_day[step] - 1) * 24 + 16) |>
+      dplyr::distinct(id, step, cl),
+    by = c("id", "step")
+  ) |>
+  dplyr::mutate(
+    closed = f_rel * DOSE_GABAPENTIN_MGD / 3 / cl,
+    pct_diff = 100 * (PPORRES / closed - 1)
+  )
+
 checks <- tibble::tibble(
   check = c(
-    "Gabapentin typical AUC0-8 vs dose / CL",
+    "Gabapentin typical AUC0-8 vs F x dose / CL at 1800 mg/day",
+    "Gabapentin per-subject AUC0-8 vs F(step dose) x dose / CL, median",
+    "Gabapentin per-subject AUC0-8 vs F(step dose) x dose / CL, 95th percentile of |diff|",
     "Tramadol typical AUC0-8 vs F x dose / (Cle + Clf)",
     "Gabapentin >15 kg day 23 AUC0-8 vs Table 3",
     "Gabapentin 5-15 kg day 23 AUC0-8 vs Table 3",
@@ -496,6 +557,8 @@ checks <- tibble::tibble(
   ),
   pct_diff = c(
     pct(auc_gbp_typ, auc_gbp_closed),
+    median(pair_gbp$pct_diff),
+    quantile(abs(pair_gbp$pct_diff), 0.95),
     pct(auc_tram_typ, auc_tram_closed),
     pct(med(nca_gbp_pred, "auclast", 5, ">15 kg"), 35.0),
     pct(med(nca_gbp_pred, "auclast", 5, "5-15 kg"), 37.2),
@@ -510,16 +573,21 @@ knitr::kable(checks, digits = 1)
 stopifnot(
   # Closed form: the two sides use the same parameters, so the difference is
   # only the 0.01 h trapezoid error.
-  abs(checks$pct_diff[1:2]) < 0.1,
+  abs(checks$pct_diff[c(1, 4)]) < 0.1,
+  # Per-subject pairing. A record carrying the previous step's dose shifts F
+  # by 1-8 % (more in heavier children, at higher doses); the median and the
+  # 95th percentile pin the pairing well inside that.
+  abs(checks$pct_diff[2]) < 1,
+  checks$pct_diff[3] < 3,
   # Cohort medians against the published medians. The rebuilt cohort differs
   # from the authors' sampled cohort, so the tolerance is wider than the
   # differences seen while writing.
-  abs(checks$pct_diff[3:4]) < 20,
+  abs(checks$pct_diff[5:6]) < 20,
   # Tramadol runs below Table 4 by the same fraction at every dose (see
   # Assumptions); this pins that the offset stays a constant scale.
-  checks$pct_diff[5:6] > -25,
-  checks$pct_diff[5:6] < -5,
-  abs(checks$pct_diff[5] - checks$pct_diff[6]) < 5
+  checks$pct_diff[7:8] > -25,
+  checks$pct_diff[7:8] < -5,
+  abs(checks$pct_diff[7] - checks$pct_diff[8]) < 5
 )
 ```
 
@@ -538,20 +606,31 @@ stopifnot(
   are sampled. On the grid used here the simulated Cmax is about twice
   Table 4's, which therefore reflects a coarser grid the paper does not report.
   Cmax is shown for completeness only.
-* **Dose-dependent gabapentin bioavailability (Supplement equation 1) is not
-  applied.** The supplement says it was, but applied as printed it cannot
-  reproduce the paper's results. The "three readings" table shows this. As an
-  absolute bioavailability of the daily dose it reproduces the dose trend of
-  Table 3: the paper's AUC per mg/kg falls with dose by about as much as
-  equation 1 predicts. But it puts every step from day 4 on 35-42% below
-  Table 3. Without it, the packaged model matches the maintenance doses (day
-  23 within 8%), but runs 34% low at the first step and 14% low at the
-  second. Equation 1 taken relative to its 900 mg/day value matches days 4-23
-  within 11%, but that normalisation is not printed anywhere in the paper. The
+* **Dose-dependent gabapentin bioavailability is taken relative to
+  900 mg/day.** Supplement equation 1 prints
+  `F = (2340 * Dose / (3080 + Dose)) / Dose`, calls it the relative
+  bioavailability, and names no reference dose. Applied as an absolute
+  bioavailability of the daily dose, it reproduces the dose trend of Table 3
+  (the paper's AUC per mg/kg falls with dose by about as much as equation 1
+  predicts) but puts every step from day 4 on 35-42% below the table. The
   clearance `CL = 0.116 x CRCL` is Ouellet's apparent clearance CL/F, which
-  already carries the bioavailability of the doses it was fitted to. Applying
-  an absolute F on top counts bioavailability twice. Users who want the
-  dose-dependent form can rescale the dose with equation 1 themselves.
+  already carries the bioavailability of the doses it was fitted to, so an
+  absolute F on top counts bioavailability twice. Equation 1 is therefore
+  applied relative to a reference daily dose. The paper does not print that
+  dose; the maintainers chose 900 mg/day, the lowest approved adult daily dose
+  named in the article's Introduction. The "reference dose" tables above show
+  that it reproduces days 4-23 of Table 3 within about 11% in both weight
+  bands. The least-squares best-fitting reference over all five steps is
+  about 900 mg/day as well (905 mg/day in the rendering checked by the
+  maintainers); excluding the first step it falls to about 710 mg/day, which
+  would raise every exposure by about 5%.
+  Ouellet 2001, whose typical doses would be the natural reference, could not
+  be consulted, and the authors' scripts are available only on request. The
+  daily dose (not the per-administration third of it) enters the equation,
+  because only the daily dose reproduces the Table 3 trend. The first
+  titration step stays about 18% below Table 3 under the packaged reading,
+  and further below under the others; it is also the step whose Cmax departs
+  most from Table 3 (below).
 * **Creatinine clearance enters as an absolute value.** Table 1 lists the
   cohort's CrCL in mL/min, but medians of 163-188 mL/min in children of
   13-26 kg are only physiological per 1.73 m^2, the unit of the Schwartz

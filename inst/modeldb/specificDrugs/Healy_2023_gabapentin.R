@@ -1,5 +1,5 @@
 Healy_2023_gabapentin <- function() {
-  description <- "One-compartment population PK model for oral gabapentin in children aged 3 months to <18 years with chronic pain (Healy 2023), adapted from the Ouellet 2001 infant and child model and used for clinical trial simulations of a weight-banded titration regimen. First-order absorption with a lag time, apparent clearance proportional to absolute creatinine clearance and an apparent central volume linear in body weight."
+  description <- "One-compartment population PK model for oral gabapentin in children aged 3 months to <18 years with chronic pain (Healy 2023), adapted from the Ouellet 2001 infant and child model and used for clinical trial simulations of a weight-banded titration regimen. First-order absorption with a lag time and a saturable, daily-dose-dependent relative bioavailability, apparent clearance proportional to absolute creatinine clearance and an apparent central volume linear in body weight."
   reference <- "Healy P, Verrest L, Felisi M, Ceci A, Della Pasqua O, on behalf of the GAPP Consortium. Dose rationale for gabapentin and tramadol in pediatric patients with chronic pain. Pharmacol Res Perspect. 2023;11(5):e01138. doi:10.1002/prp2.1138"
   vignette <- "Healy_2023_gabapentin_tramadol"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -13,6 +13,14 @@ Healy_2023_gabapentin <- function() {
       reference_category = NULL,
       notes = "Supplement Table S2 'CL = theta1 * CRCL (L/h)': CL/F is directly proportional to CRCL, with no centering value. The source cohort derived CRCL from serum creatinine with the Schwartz formula below 12 years and the Cockcroft-Gault formula from 12 years (Supplement, Demographic Characteristics). Main-text Table 1 tabulates the virtual cohort's CRCL as 173.7 mL/min (79.4-281.5), values that are only physiological per 1.73 m^2; the paper's simulated exposures (Table 3, Figure 1A) are reproduced only when that value is de-indexed by body surface area (CRCL x BSA / 1.73) before entering this equation, so supply the absolute value. See the vignette for the comparison.",
       source_name = "CRCL"
+    ),
+    DOSE_GABAPENTIN_MGD = list(
+      description = "Total daily gabapentin dose",
+      units = "mg/day",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Enters the Supplement equation 1 dose-dependent bioavailability, F = (2340 * Dose / (3080 + Dose)) / Dose, here taken relative to its value at 900 mg/day (the lowest approved adult daily dose named in the Introduction). The DAILY dose, not the per-administration dose: with t.i.d. dosing the daily dose reproduces the dose trend of Table 3 and the per-administration dose does not. Constant within a titration step and updated when the daily dose changes; carry the value of the step on every record, dose and observation alike.",
+      source_name = "Dose"
     ),
     WT = list(
       description = "Body weight",
@@ -57,6 +65,13 @@ Healy_2023_gabapentin <- function() {
     ltlag <- log(0.181)
     label("Absorption lag time (h)") # Table S2 theta5, 'Tlag (h)' = 0.181 (0.106-0.256)
 
+    # Supplement equation 1, F = (2340 * Dose / (3080 + Dose)) / Dose: fixed
+    # constants of the printed equation, not Healy 2023 estimates.
+    ldmax_fdepot <- fixed(log(2340))
+    label("Dmax: maximal absorbed gabapentin amount per day (mg/day)") # Supplement equation 1, 2340
+    ld50_fdepot <- fixed(log(3080))
+    label("D50: daily dose at which absorption is 50% saturated (mg/day)") # Supplement equation 1, 3080
+
     # Inter-individual variability: Table S2 Omega1-Omega4, exponential
     # model (Supplement text), values taken as variances.
     etae_crcl_cl ~ 0.088 # Table S2 'CL' Omega1 = 0.088
@@ -88,11 +103,18 @@ Healy_2023_gabapentin <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    # Supplement equation 1 prints a dose-dependent bioavailability,
-    # F = (2340 * Dose / (3080 + Dose)) / Dose. It is not applied here: the
-    # paper's own simulated exposures (Table 3, Figure 1A) are reproduced only
-    # with CL/F carrying the bioavailability, as Ouellet's apparent clearance
-    # does. See the vignette Assumptions.
+    # Supplement equation 1, F = (2340 * Dose / (3080 + Dose)) / Dose, which
+    # the supplement calls the RELATIVE bioavailability, with Dose the daily
+    # dose. CL/F already carries the absolute bioavailability, so F enters
+    # relative to its value at a reference daily dose of 900 mg/day (the
+    # lowest approved adult dose, Introduction). The paper prints no reference
+    # dose; 900 mg/day is the maintainers' normalisation, chosen because it
+    # reproduces Table 3 (see the vignette Assumptions).
+    dmax_fdepot <- exp(ldmax_fdepot)
+    d50_fdepot <- exp(ld50_fdepot)
+    fabs_dose <- dmax_fdepot / (d50_fdepot + DOSE_GABAPENTIN_MGD)
+    fabs_ref <- dmax_fdepot / (d50_fdepot + 900)
+    f(depot) <- fabs_dose / fabs_ref
     alag(depot) <- tlag
 
     Cc <- central / vc
