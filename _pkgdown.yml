@@ -2076,6 +2076,8 @@ navbar:
         href: articles/Melander_2025_cetirizine.html
       - text: "Cetuximab (Dirks 2008)"
         href: articles/Dirks_2008_cetuximab.html
+      - text: "Cetuximab invitro (Zhou 2024)"
+        href: articles/Zhou_2024_cetuximab.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
         href: articles/Hughes_2023_chemotherapy_gcsf_anc.html
       - text: "ChikusetsusaponinIVa rat (Shuai 2026)"
@@ -15191,6 +15193,7 @@ articles:
   - articles/Zhou_2022_simurosertib
   - articles/Zhou_2024_HER2breastCancer_qsp
   - articles/Zhou_2024_cetagliptin
+  - articles/Zhou_2024_cetuximab
   - articles/Zhou_2025_brentuximab
   - articles/Zhou_2025_fruquintinib
   - articles/Zhou_2025_fruquintinib_poppk

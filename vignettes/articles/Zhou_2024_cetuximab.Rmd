@@ -1,0 +1,458 @@
+---
+title: "Cetuximab ADCC phenotypic switching, in vitro (Zhou 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cetuximab ADCC phenotypic switching, in vitro (Zhou 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+- Citation: Zhou J, Liu C, Tang Y, Li Z, Cao Y. Phenotypic switching as a
+  non-genetic mechanism of resistance predicts antibody therapy regimens.
+  iScience. 2024;27(4):109450.
+  [doi:10.1016/j.isci.2024.109450](https://doi.org/10.1016/j.isci.2024.109450)
+- Authors' code: the Monolix model and the deSolve regimen scripts were
+  deposited at <https://github.com/zhoujw14/ADCC_model> (commit `d144baf`).
+  The maintainers used that deposit for the residual-error estimate, the
+  model predictions of Figure 5B and the regimen simulations of Figure 5C-G,
+  which are the known answers below.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Zhou_2024_cetuximab_invitro"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+The model describes LIM1215 colorectal cancer cells exposed to repeated
+72-hour challenges of cetuximab (1 ug/mL) with NK-CD16 effector cells at an
+effector-to-target ratio of 1:1. Cells are either ADCC-sensitive
+(`sensitive_cells`) or ADCC-resistant (`resistant_cells`), and both grow at
+the same rate `p`. While a challenge is on (`TRT_PHASE = 1`, Equations 3-4)
+sensitive cells switch to resistant at `kmut`, and both states are killed at
+first-order rates that fall with the effector efficacy,
+`exp(-kdecay * (t - T_ADCC_START))`. The resistant-cell kill rate also falls
+with the accumulated challenge time, `exp(-res * (T_ADCC_PRIOR + t -
+T_ADCC_START))`, which is the paper's resistance evolution. While a challenge
+is off (`TRT_PHASE = 0`, Equations 5-6), resistant cells revert to sensitive
+at `krev`. The observation is percent ADCC viability relative to an untreated
+control growing at `p`.
+
+# Population (biological context)
+
+The model is an in-vitro system, not a patient population. It was fitted to
+one 72-hour ADCC viability profile (0, 4, 24, 48 and 72 h; triplicate wells
+averaged) for each of three single-cell-derived LIM1215 clones, starting from
+5,000 tumour cells per well:
+
+- **parental** LIM1215;
+- **R20**, the parental clone after 20 cycles of ADCC challenge;
+- **W20**, the R20 clone after 20 further generations without ADCC.
+
+The fraction of sensitive cells at the start of each assay was measured by
+single-cell RNA sequencing of 3,560 LIM1215 cells (clusters 2 and 4 =
+sensitive, clusters 0, 1 and 3 = resistant; Figure 4C): parental 0.239, R20
+0.098, W20 0.169. The model reads it from the data column
+`FRACTION_SENSITIVE_BASE`, and the clone from `CELLLINE_LIM1215R20` and
+`CELLLINE_LIM1215W20` (both 0 = parental). SW48 and Caco-2 cells were
+characterised in the paper but were not modelled.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Two-state ODEs, challenge on | Eq 3-4 | Methods, "Modeling the dynamics of phenotypic switching" |
+| Two-state ODEs, challenge off | Eq 5-6 | same section |
+| Initial conditions `S(0) = f N`, `R(0) = (1 - f) N` | Eq 3-6 | same section |
+| `w` from the R20 and parental `dr` over 60 days | Eq 7 | same section |
+| Viability `100 (S + R) / (N exp(g t))` | - | deposited Monolix model `SRcell` |
+| `p` (g) | 0.4 /day, fixed | Table 1 |
+| `kmut` (mu_SR) | 0.347 /day | Table 1 (RSE 944%) |
+| `krev` (mu_RS) | 0.0014 /day, fixed | Table 1 (separate fit to the S fractions) |
+| `kkill_sens` (ds) | 5 /day, fixed | Table 1 |
+| `kkill_resist` (dr, parental) | 4.26 /day | Table 1 (RSE 21.1%) |
+| `e_cellline_lim1215r20_kkill_resist` | log(0.78 / 4.26) | Table 1 dr - R20 (RSE 19.9%) |
+| `e_cellline_lim1215w20_kkill_resist` | log(3.76 / 4.26) | Table 1 dr - W20 (RSE 75.7%) |
+| `kdecay` (k) | 2.67 /day | Table 1 (RSE 17.7%) |
+| `res` (w) | 0.028 /day, fixed | Table 1; Eq 7 |
+| `rbase` (N) | 5,000 cells, fixed | Methods, ADCC assay; `SRcell` |
+| `propSd` | 0.152 | deposited `populationParameters.txt`, `b` = 0.1516 (not printed in the paper) |
+| `FRACTION_SENSITIVE_BASE` | 0.239 / 0.098 / 0.169 | Results, Figure 4C; deposited `data.csv` |
+
+# Simulation helpers
+
+A challenge enters through covariates, not doses: the antibody is not
+modelled as a PK input. `challenge_events()` writes one record per grid time.
+On a phase boundary the record carries the values of the phase that starts
+there, and rxode2's default last-observation-carried-forward covariate rule
+applies them from that record onward, so every switch falls on a record and
+the solver restarts there.
+
+```{r helpers}
+challenge_events <- function(on, off, ncycles, accumulate, step = 0.25,
+                             fsens = 0.239, r20 = 0L, w20 = 0L, id = 1L) {
+  period <- on + off
+  starts <- (seq_len(ncycles) - 1) * period
+  grid <- sort(unique(c(seq(0, ncycles * period, by = step), starts, starts + on)))
+  cycle <- pmin(findInterval(grid, starts), ncycles)
+  start <- starts[cycle]
+  data.frame(
+    id = id,
+    time = grid,
+    evid = 0L,
+    cmt = "sensitive_cells",
+    TRT_PHASE = as.integer(grid - start < on & grid < ncycles * period),
+    T_ADCC_START = start,
+    T_ADCC_PRIOR = if (accumulate) (cycle - 1) * on else 0,
+    FRACTION_SENSITIVE_BASE = fsens,
+    CELLLINE_LIM1215R20 = r20,
+    CELLLINE_LIM1215W20 = w20
+  )
+}
+
+solve_typical <- function(model, events) {
+  # The model has no between-well variability, so rxode2 warns about a
+  # multi-subject solve without omega; only that message is muffled.
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(model, events,
+      returnType = "data.frame",
+      atol = 1e-10, rtol = 1e-10, maxsteps = 1e6
+    )),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+```
+
+# Figure 5B: the 72-hour model fit
+
+Equation 4 prints the resistance term `exp(-w t)`, but the Monolix model that
+produced Table 1 does not contain it: `w` was derived after the fit from the
+R20 and parental `dr` (Equation 7). The fit is therefore reproduced with
+`res` set to a negligible value; the packaged value (0.028 /day) changes the
+72-hour viability by at most about 2%.
+
+```{r fig5b}
+clones <- data.frame(
+  id = 1:3,
+  clone = c("Parental", "R20", "W20"),
+  fsens = c(0.239, 0.098, 0.169),
+  r20 = c(0L, 1L, 0L),
+  w20 = c(0L, 0L, 1L)
+)
+# Deposited Monolix output: model_estimation/test1/predictions.txt (popPred)
+# and the observed means from model_estimation/data.csv.
+monolix <- data.frame(
+  id = rep(1:3, each = 5),
+  time = rep(c(0, 0.167, 1, 2, 3), 3),
+  observed = c(
+    100, 64.34489, 18.45297, 20.62929, 20.11502,
+    100, 71.88986, 50.10353, 73.92173, 83.69970,
+    100, 66.02427, 19.64099, 20.93505, 28.34320
+  ),
+  popPred = c(
+    100, 55.0740, 21.4883, 19.3396, 19.2072,
+    100, 86.3306, 70.8974, 69.4825, 69.4133,
+    100, 58.7561, 25.4864, 23.2214, 23.0826
+  )
+)
+
+fit_events <- function(times) {
+  dplyr::bind_rows(lapply(seq_len(nrow(clones)), function(i) {
+    data.frame(
+      id = i, time = times, evid = 0L, cmt = "sensitive_cells",
+      TRT_PHASE = 1L, T_ADCC_START = 0, T_ADCC_PRIOR = 0,
+      FRACTION_SENSITIVE_BASE = clones$fsens[i],
+      CELLLINE_LIM1215R20 = clones$r20[i], CELLLINE_LIM1215W20 = clones$w20[i]
+    )
+  }))
+}
+
+mod_fit <- rxode2::ini(mod_typ, lres = log(1e-12))
+at_obs <- solve_typical(mod_fit, fit_events(c(0, 0.167, 1, 2, 3))) |>
+  dplyr::select(id, time, viability) |>
+  dplyr::inner_join(monolix, by = c("id", "time")) |>
+  dplyr::mutate(rel_err = viability / popPred - 1)
+
+knitr::kable(
+  at_obs |>
+    dplyr::left_join(clones[, c("id", "clone")], by = "id") |>
+    dplyr::transmute(clone, time,
+      observed = signif(observed, 4), popPred = signif(popPred, 4),
+      packaged = signif(viability, 4), rel_err = signif(rel_err, 2)
+    ) |>
+    dplyr::rename(
+      "Clone" = clone, "Time (day)" = time, "Observed (%)" = observed,
+      "Monolix popPred (%)" = popPred, "Packaged model (%)" = packaged,
+      "Relative difference" = rel_err
+    ),
+  caption = "Packaged model (Table 1 values, w = 0) against the deposited Monolix predictions."
+)
+
+# Table 1 rounds the estimates to three significant figures; with them the
+# packaged model is within 0.3% of the Monolix predictions. A wrong clone
+# coefficient or a swapped initial fraction moves a clone by tens of percent.
+stopifnot(max(abs(at_obs$rel_err)) < 0.005)
+```
+
+The deposited full-precision estimates give the same agreement, about 0.2%
+at most. The remaining difference therefore does not come from Table 1's
+rounding: the rxode2 solution does not change when the solver tolerances are
+tightened from 1e-6 to 1e-10, so it lies in the numerical solution Monolix
+reported.
+
+```{r fig5b-full-precision}
+mod_dep <- rxode2::ini(mod_fit,
+  lkmut = log(0.346882934174808),
+  lkkill_resist = log(4.26466258674885),
+  e_cellline_lim1215r20_kkill_resist = -1.7035793807315,
+  e_cellline_lim1215w20_kkill_resist = -0.126481767534607,
+  lkdecay = log(2.66560444506106)
+)
+dep <- solve_typical(mod_dep, fit_events(c(0, 0.167, 1, 2, 3))) |>
+  dplyr::inner_join(monolix, by = c("id", "time"))
+max(abs(dep$viability / dep$popPred - 1))
+stopifnot(max(abs(dep$viability / dep$popPred - 1)) < 0.005)
+```
+
+```{r fig5b-plot, fig.width = 7, fig.height = 3}
+dense <- solve_typical(mod_fit, fit_events(seq(0, 3, by = 0.02))) |>
+  dplyr::left_join(clones[, c("id", "clone")], by = "id")
+obs <- monolix |> dplyr::left_join(clones[, c("id", "clone")], by = "id")
+ggplot(dense, aes(time, viability)) +
+  geom_line() +
+  geom_point(data = obs, aes(y = observed)) +
+  facet_wrap(~clone) +
+  labs(x = "Time (day)", y = "ADCC viability (%)") +
+  theme_bw()
+```
+
+Time course of the 72-hour fit (points: observed means; lines: packaged
+model). Figure 5B of Zhou 2024 shows the same fit as observed against
+predicted viability:
+
+```{r fig5b-obs-pred, fig.width = 4, fig.height = 3.5}
+at_obs |>
+  dplyr::left_join(clones[, c("id", "clone")], by = "id") |>
+  ggplot(aes(observed, viability, colour = clone)) +
+  geom_abline() +
+  geom_point() +
+  coord_equal(xlim = c(0, 100), ylim = c(0, 100)) +
+  labs(x = "Observed (%)", y = "Predicted (%)", colour = "Clone") +
+  theme_bw()
+```
+
+Replicates Figure 5B of Zhou 2024.
+
+# Figure 5C-G: dosing regimens
+
+The regimen simulations use the parental clone. The deposited code is not
+consistent about the resistance clock: the continuous-dosing script
+accumulates it over back-to-back challenges (`n_time <- (n - 1) * 3 + t`),
+while the on/off scripts restart it at every challenge (`exp(-w * t)`). Both
+are reproduced here as written: `T_ADCC_PRIOR` holds the accumulated earlier
+challenge time for the continuous regimen and 0 for the on/off regimens.
+
+```{r regimens}
+regimens <- data.frame(
+  regimen = c("Continuous", "3 on / 3 off", "3 on / 5 off", "3 on / 10 off"),
+  on = 3,
+  off = c(0, 3, 5, 10),
+  ncycles = c(40, 20, 15, 10),
+  accumulate = c(TRUE, FALSE, FALSE, FALSE)
+)
+reg_sim <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  ev <- challenge_events(regimens$on[i], regimens$off[i], regimens$ncycles[i],
+    accumulate = regimens$accumulate[i], id = i
+  )
+  solve_typical(mod_typ, ev) |>
+    dplyr::mutate(regimen = regimens$regimen[i], total = sensitive_cells + resistant_cells)
+}))
+reg_sim$regimen <- factor(reg_sim$regimen, levels = regimens$regimen)
+```
+
+The deposited result files (`Simulation_figure5/result/*.csv`) give the
+known answer. The packaged model solves the same equations with the same
+parameters, so the difference is numerical only and a tight bound is
+appropriate:
+
+```{r regimen-check}
+# Total cells (S + R) from continuous.csv, 3on3off.csv, 3on5off.csv and
+# 3on10off.csv at days 3, 30, 60 and 100.
+deposited <- data.frame(
+  regimen = rep(regimens$regimen, each = 4),
+  time = rep(c(3, 30, 60, 100), 4),
+  deposited_total = c(
+    3239.72, 10936.2, 1.45536e7, 1.04241e13,
+    3239.72, 280488, 1.69443e7, 2.37248e9,
+    3239.72, 1.35878e6, 3.96956e8, 1.30383e12,
+    3239.72, 6.58489e6, 4.51672e10, 3.47855e15
+  )
+)
+reg_chk <- reg_sim |>
+  dplyr::mutate(regimen = as.character(regimen)) |>
+  dplyr::distinct(regimen, time, .keep_all = TRUE) |>
+  dplyr::inner_join(deposited, by = c("regimen", "time")) |>
+  dplyr::mutate(rel_err = total / deposited_total - 1)
+knitr::kable(
+  reg_chk |>
+    dplyr::transmute(regimen, time,
+      deposited = signif(deposited_total, 5), packaged = signif(total, 5),
+      rel_err = signif(rel_err, 2)
+    ) |>
+    dplyr::rename(
+      "Regimen" = regimen, "Day" = time, "Deposited total cells" = deposited,
+      "Packaged total cells" = packaged, "Relative difference" = rel_err
+    )
+)
+stopifnot(nrow(reg_chk) == 16, max(abs(reg_chk$rel_err)) < 1e-3)
+```
+
+```{r fig5c-f, fig.width = 7, fig.height = 5}
+reg_sim |>
+  dplyr::select(regimen, time, sensitive_cells, resistant_cells) |>
+  tidyr::pivot_longer(c(sensitive_cells, resistant_cells), names_to = "state") |>
+  dplyr::mutate(value = pmax(value, 1)) |>
+  ggplot(aes(time, value, colour = state)) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~regimen) +
+  labs(x = "Time (day)", y = "Cell number", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Replicates Figure 5C-F of Zhou 2024 (cell numbers below one are drawn at one,
+as in the paper).
+
+```{r fig5g, fig.width = 7, fig.height = 3}
+ggplot(reg_sim, aes(time, total, colour = regimen)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Total cell number", colour = "Regimen") +
+  theme_bw()
+```
+
+Replicates Figure 5G of Zhou 2024. Continuous dosing controls the tumour best
+at first, then the resistant cells take over; the intermittent regimens keep
+cells switching between the two states.
+
+# Figure 6: dependence on w and mu_RS
+
+Figure 6 compares the total cell number at day 100 across regimens as `w`
+(`res`) or `mu_RS` (`krev`) is scaled. The deposited scripts save only
+images, so these panels are checked against the paper's statements.
+
+```{r fig6}
+day100 <- function(model, on, off, ncycles, accumulate) {
+  ev <- challenge_events(on, off, ncycles, accumulate, step = 1)
+  r <- solve_typical(model, ev)
+  r <- r[r$time == 100, ]
+  r$sensitive_cells[1] + r$resistant_cells[1]
+}
+# Fold grid of the deposited Simulation_figure6 scripts (w.R, mu_RS.R)
+folds <- c(1e-4, 1e-3, 0.01, 0.1, 0.5, 1, 5, 10, 100, 1e3, 1e4, 1e5)
+fig6 <- dplyr::bind_rows(lapply(folds, function(fd) {
+  m_w <- rxode2::ini(mod_typ, lres = log(0.028 * fd))
+  m_rs <- rxode2::ini(mod_typ, lkrev = log(0.0014 * fd))
+  data.frame(
+    fold = fd,
+    parameter = rep(c("w", "mu_RS"), each = 3),
+    regimen = rep(c("Continuous", "3 on / 3 off", "3 on / 5 off"), 2),
+    total = c(
+      day100(m_w, 3, 0, 40, TRUE), day100(m_w, 3, 3, 20, FALSE),
+      day100(m_w, 3, 5, 15, FALSE),
+      day100(m_rs, 3, 0, 40, TRUE), day100(m_rs, 3, 3, 20, FALSE),
+      day100(m_rs, 3, 5, 15, FALSE)
+    )
+  )
+}))
+```
+
+```{r fig6-plot, fig.width = 7, fig.height = 3}
+ggplot(fig6, aes(fold, total, colour = regimen)) +
+  geom_line() +
+  scale_x_log10() +
+  scale_y_log10() +
+  facet_wrap(~parameter, scales = "free") +
+  labs(x = "Fold change from the Table 1 value", y = "Total cells at day 100", colour = "Regimen") +
+  theme_bw()
+```
+
+Replicates Figure 6A-D of Zhou 2024 (all three regimens in each panel; the
+paper splits them into pairs).
+
+```{r fig6-check}
+at <- function(par, fd, reg) {
+  fig6$total[fig6$parameter == par & abs(log10(fig6$fold / fd)) < 1e-9 & fig6$regimen == reg]
+}
+stopifnot(
+  # Figure 6A: continuous beats 3 on / 3 off at low w and loses at high w.
+  at("w", 0.01, "Continuous") < at("w", 0.01, "3 on / 3 off"),
+  at("w", 100, "Continuous") > at("w", 100, "3 on / 3 off"),
+  # Figure 6C: mu_RS acts only off challenge, so the continuous regimen does
+  # not depend on it.
+  diff(range(log(fig6$total[fig6$parameter == "mu_RS" & fig6$regimen == "Continuous"]))) < 1e-8,
+  # Figure 6D: 3 on / 3 off beats 3 on / 5 off across the mu_RS range.
+  all(fig6$total[fig6$parameter == "mu_RS" & fig6$regimen == "3 on / 3 off"] <
+    fig6$total[fig6$parameter == "mu_RS" & fig6$regimen == "3 on / 5 off"])
+)
+```
+
+# Mechanistic checks
+
+Without a challenge the two states only exchange cells, so the total grows
+exactly at `p` and the viability stays at 100%. This holds both off
+challenge and for an untreated well:
+
+```{r mass-balance}
+ev_off <- challenge_events(3, 10, 1, accumulate = FALSE, step = 0.5)
+ev_off$TRT_PHASE <- 0L
+r_off <- solve_typical(mod_typ, ev_off)
+max(abs(r_off$viability - 100))
+stopifnot(max(abs(r_off$viability / 100 - 1)) < 1e-8)
+```
+
+There is no PK input or exposure metric in this model, so non-compartmental
+analysis does not apply.
+
+# Assumptions and deviations
+
+- **Resistance term in the fit.** Equation 4 prints `exp(-w t)` on the
+  resistant-cell kill rate, but the deposited Monolix model that produced
+  Table 1 has no such term; `w` was derived afterwards from the clone-specific
+  `dr` (Equation 7: log(4.26 / 0.78) / 60 = 0.0283 /day). The packaged model
+  follows Equation 4 and the regimen code, so with the default `res` its
+  72-hour viability differs from the Monolix predictions by up to about 2%.
+  Set `res` to a negligible value, as above, to reproduce the fit.
+- **Resistance clock.** The deposited continuous-dosing code accumulates the
+  resistance clock over challenges, and the on/off code restarts it at each
+  challenge. The covariate `T_ADCC_PRIOR` expresses either; Figures 5 and 6
+  are reproduced with each script's own choice. Which one the authors
+  intended for the on/off regimens is not stated in the paper.
+- **Clone coefficients.** Table 1 prints `dr` per clone. The model carries
+  the parental value and log ratios, `log(0.78 / 4.26)` and
+  `log(3.76 / 4.26)`, matching the Monolix categorical covariate on `dr`; the
+  deposited full-precision coefficients are -1.7036 and -0.1265.
+- **Residual error.** The proportional residual error (0.152) is not printed
+  in the paper; it is the deposited Monolix estimate `b`.
+- **Fixed values.** `p`, `kkill_sens`, `krev`, `res` and `rbase` are fixed:
+  they were calculated from separate experiments (g from proliferation data,
+  mu_RS from a separate fit to the S fractions, w from Equation 7), fixed per
+  a prior analysis (ds), or set by the assay (N = 5,000 cells per well).
+- **Viability definition.** The observation `100 * (S + R) / (N * exp(p * t))`
+  comes from the deposited Monolix model; the paper describes it only as ADCC
+  viability. It assumes the untreated control grows at the same rate `p` from
+  model time zero, so it is meaningful within the first challenge.
+- **No between-well variability.** The Monolix fit has no random effects
+  (`no-variability` on every parameter), so the model has none.

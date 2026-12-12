@@ -664,6 +664,22 @@ The Cao 2013 mAb mPBPK family uses paper-anatomical compartment names that are a
 - **Example models:** `Braniff_2025_lorlatinib_qsp.R` (founding example).
 - **Notes:** In Braniff 2025 this terminal state is load-bearing beyond simple clearance: it appears in the shell-to-core transfer rate `kn`, and its initial value is bounded by the paper's no-spontaneous-shrinkage constraint `N_n4 < kg0 * tau * N_p`.
 
+### sensitive_cells (**canonical treatment-sensitive tumor-cell subpopulation**)
+- **Type:** compartment
+- **Role:** Number (or size) of the treatment-sensitive subpopulation of tumor cells in a model that splits a tumor-cell population into a sensitive and a resistant state, with switching between them. Paired with `resistant_cells`.
+- **Source aliases:**
+  - `S` -- Zhou 2024 notation for the ADCC-sensitive LIM1215 subpopulation (single-cell RNA clusters 2 and 4).
+- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; in-vitro LIM1215 cells under cetuximab-induced ADCC, cells per well; switches to `resistant_cells` at `kmut` while a challenge is on and is replenished from it at `krev` while it is off).
+- **Notes:** Follows the `*_cells` naming of the tumor-cell states (`cycling_cells`, `damaged_cells1`-`damaged_cells5`). Distinct from the registered `S` / `R` entries, which are BACTERIAL susceptible / resistant subpopulations, and from the Stein-model `shrink` state, which is a closed-form exponential decay of a tumor-size fraction rather than a cell population with switching. Units are model-specific (cells per well in vitro, mm^3 for a xenograft pool) and are recorded in the model's `compartmentData`.
+
+### resistant_cells (**canonical treatment-resistant tumor-cell subpopulation**)
+- **Type:** compartment
+- **Role:** Number (or size) of the treatment-resistant subpopulation of tumor cells, paired with `sensitive_cells` in a sensitive / resistant split, or standing alone as the drug-resistant pool beside a proliferating-cell chain.
+- **Source aliases:**
+  - `R` -- Zhou 2024 notation for the ADCC-resistant LIM1215 subpopulation (single-cell RNA clusters 0, 1 and 3).
+- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; killed at a clone-specific rate that decays with accumulated ADCC exposure, and reverts to `sensitive_cells` off challenge), `Eigenmann_2017_erlotinib_gefitinib_mouse.R` (drug-resistant proliferating tumor cells in mm^3 beside the Simeoni-type `cycling_cells` / damaged-cell chain).
+- **Notes:** See `sensitive_cells`. Distinct from the bacterial `R` entry.
+
 ### growth (**canonical Stein-model tumor-growth sub-state**)
 - **Type:** compartment
 - **Role:** Exponentially growing (treatment-resistant) sub-population of the Stein bi-exponential tumor-size model: `d/dt(growth) = kge * growth` with `growth(0) = TSb`, so `growth(t) = TSb * exp(kge * t)`. Paired with `shrink`; the observed tumor size is `TS = growth + shrink - TSb`.

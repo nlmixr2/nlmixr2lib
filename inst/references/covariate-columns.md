@@ -10459,7 +10459,7 @@ readable.
 - **Source aliases:**
   - `Q2` -- used in the Schoemaker 2018 LEV / BRV pediatric extrapolation (DDMODEL00000239) as the treatment-phase gating multiplier on the combined placebo + drug-effect log-rate term (`LE = LS0 + Q2 * LTRTE`).
   - `UNDERTREAT` -- Yin 2024 NONMEM data column (Appendix S2, 'if treatment started: 1, yes'), switching on the erlotinib kill rate, the sensitive-to-resistant transfer and the resistant-clone growth.
-- **Example models:** `Schoemaker_2018_levetiracetam.R` (DDMODEL00000239), `Yin_2024_erlotinib_tumor.R` and `Yin_2024_erlotinib_tumor_ctdna.R` (1 from the start of erlotinib; before it the tumor grows at `kge` only), `Courlet_2023_melanoma_ici_tgi.R`, `Courlet_2023_melanoma_ici_tgi_radiomics.R` (ON/OFF immune checkpoint inhibitor regressor `trt` gating the log-kill term of a TGI model; see Notes for its post-discontinuation convention), `Fidler_2018_olopatadine.R` (the paper's vehicle indicator `Vi`, 0 on the screening-challenge records and 1 on every record after a bilateral drop of vehicle or olopatadine; it gates the vehicle effect and the 0.7%-arm baseline shift of an ordinal ocular-itching model).
+- **Example models:** `Schoemaker_2018_levetiracetam.R` (DDMODEL00000239), `Yin_2024_erlotinib_tumor.R` and `Yin_2024_erlotinib_tumor_ctdna.R` (1 from the start of erlotinib; before it the tumor grows at `kge` only), `Courlet_2023_melanoma_ici_tgi.R`, `Courlet_2023_melanoma_ici_tgi_radiomics.R` (ON/OFF immune checkpoint inhibitor regressor `trt` gating the log-kill term of a TGI model; see Notes for its post-discontinuation convention), `Fidler_2018_olopatadine.R` (the paper's vehicle indicator `Vi`, 0 on the screening-challenge records and 1 on every record after a bilateral drop of vehicle or olopatadine; it gates the vehicle effect and the 0.7%-arm baseline shift of an ordinal ocular-itching model), `Zhou_2024_cetuximab_invitro.R` (1 while a 72-h cetuximab + NK-CD16 ADCC challenge of in-vitro LIM1215 cells is on, 0 during recovery between challenges; selects the paper's on- or off-treatment equations).
 - **Notes:** New canonical because the source name `Q2` collides with the canonical PK parameter `q2` (inter-compartmental clearance to peripheral2) -- `q2` could not be used as a covariate column without confusing source-trace lookups. Useful for any phase-gated PD model where placebo and drug effects are constrained to a specific study period; analogous to a "treatment-on" indicator. **Post-discontinuation convention varies by source; read it before supplying the column.** In the Courlet 2023 TGI models the regressor stays 1 after treatment discontinuation (Supplementary Material S6: 'trt (=0 for baseline images and =1 for on-treatment images and images collected after treatment discontinuation)'), because the paper found the same kill rate described post-discontinuation images; a user who sets it back to 0 after the last dose simulates a different model from the published one. In Schoemaker 2018 the column follows the study-phase definition above.
 
 ### PDV (**canonical for previous-period observed count (Markov-feedback state)**)
@@ -29137,6 +29137,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Karlsson_2010_acute_stroke_nihss.R` (on the probability of not reaching a fully recovered score, `e_t_prevobs_p_notmax = 0.0277` per day), `Karlsson_2010_acute_stroke_bi.R` (on the logit-scale relative-decline magnitude, `e_t_prevobs_decl = -0.0332` per day; founding examples).
 - **Notes:** Member of the `T_<event>` family in the "time since" sense of `T_ECMO` / `T_LASTDOSE`, not the "total duration" sense of `T_CPB` / `T_TRT`. The distinction that matters most in practice is against the study-origin clock: a paper can carry BOTH, and Karlsson 2010 does -- its Barthel Index model puts `T_PREVOBS` on the relative decline and time-since-stroke on the not-maximum probability, and Table II lists "Influence of time since previous observation" and "Influence of time since baseline" as separate rows. Where the study-origin clock coincides with the model's integration axis (as it does there, the source stream setting `TSS = DAY`), encode it as rxode2's `time` rather than duplicating it as a covariate column, and reserve `T_PREVOBS` for the gap. Distinct from `T_FIRSTDOSE` and `T_LASTDOSE`, which are keyed to dosing events rather than to observation records, and from `TAD`; a drug-free disease-progression model has no dose events at all yet still needs this covariate. Ratified canonically alongside the Karlsson 2010 acute-stroke disease-progression extraction.
 
+
+### T_ADCC_START (**canonical for start time of the current ADCC challenge**)
+- **Description:** Time, relative to model time zero, at which the current (or most recent) antibody-dependent cellular cytotoxicity challenge started -- the moment antibody and effector cells were added to the culture. The effector-efficacy clock of an in-vitro ADCC model is `t - T_ADCC_START`, which restarts at every challenge. Constant within a challenge, stepping at each new one.
+- **Units:** day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a.
+- **Source aliases:**
+  - `t` in `exp(-k*t)` (Zhou 2024 Equations 3-4; the deposited deSolve code restarts `t` at 0 for each 3-day challenge).
+- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; `exp(-kdecay * (t - T_ADCC_START))` scales both ADCC kill rates).
+- **Notes:** Member of the `T_<event>` family. Carried in days, unlike the hour-based clinical `T_<event>` members, because it is a time on the model integration axis and the founding model runs in days. Exists because the challenges carry no dose records (the antibody is not modelled as a PK input), so rxode2's `tad()` has nothing to key off. Paired with `T_ADCC_PRIOR` and the on/off indicator `TRT_PHASE`.
+
+### T_ADCC_PRIOR (**canonical for accumulated ADCC exposure time before the current challenge**)
+- **Description:** Total time a culture has spent under ADCC challenge before the current challenge started, counted toward resistance evolution. The resistance clock of an in-vitro ADCC model is `T_ADCC_PRIOR + (t - T_ADCC_START)`. Constant within a challenge.
+- **Units:** day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a.
+- **Source aliases:**
+  - `n_time - t = (n - 1) * 3` (Zhou 2024 deposited continuous-dosing script); 0 in the deposited on/off scripts, which restart the resistance clock every challenge.
+- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; `exp(-res * (T_ADCC_PRIOR + t - T_ADCC_START))` scales the resistant-cell kill rate).
+- **Notes:** Member of the `T_<event>` family; see `T_ADCC_START` for the units. Set it to 0 on every challenge to restart the resistance clock each time, or to the summed duration of earlier challenges to accumulate it.
 ### MIX_PDI (**canonical for binary mixture-model class indicator: PDI inhibition-of-synthesis vs PDS stimulation-of-elimination thrombocytopenia mechanism**)
 - **Description:** Per-subject latent mixture-model class indicator from the Tsuji 2017 linezolid platelet PKPD model. 1 = subject classified to the PDI mechanism (linezolid inhibits platelet synthesis via a linear effect on the proliferation rate of the formation compartment); 0 = subject classified to the PDS mechanism (linezolid stimulates platelet elimination via an Emax effect on the circulating-compartment first-order loss rate). Not a measured clinical covariate -- the mixture assignment is a posterior class assignment from the NONMEM `$MIXTURE` block (Tsuji 2017 Equation 8 and Methods, "Mixture model" subsection).
 - **Units:** (binary)
@@ -31104,7 +31126,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `TYPE` (Vasalou 2024 NONMEM data column; `TYPE = 2` is Capan-1) -- decompose into `CELLLINE_CAPAN1 = as.integer(TYPE == 2)`.
 - **Example models:** `Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp.R` (selects 2e4 HER2 receptors per cell and a HER2/ADC internalization rate of 2.77 1/day in the Krogh-cylinder tumor disposition model of trastuzumab deruxtecan; male NOD-SCID mice).
-- **Notes:** Founding member of the `CELLLINE_<NAME>` family. A cell line is a different covariate from the tumor histology captured by `TUMTP_<GROUP>` (two breast lines such as JIMT-1 and MDA-MB-468 share a histology but differ in receptor density) and from the host strain captured by `STRAIN_<GROUP>`. New lines take `CELLLINE_<NAME>`, with the line's published name uppercased and its punctuation and spaces dropped (`CELLLINE_MDAMB468` for MDA-MB-468, `CELLLINE_NCIN87` for NCI-N87). The indicators of one model are mutually exclusive; all zero is the model's reference line, which each consuming model names in its `covariateData` notes. Cell-line values are per-tumor and time-fixed. Not for in-vitro models, where the cell line is the whole system and is chosen by parameter values rather than by a data column.
+- **Notes:** Founding member of the `CELLLINE_<NAME>` family. A cell line is a different covariate from the tumor histology captured by `TUMTP_<GROUP>` (two breast lines such as JIMT-1 and MDA-MB-468 share a histology but differ in receptor density) and from the host strain captured by `STRAIN_<GROUP>`. New lines take `CELLLINE_<NAME>`, with the line's published name uppercased and its punctuation and spaces dropped (`CELLLINE_MDAMB468` for MDA-MB-468, `CELLLINE_NCIN87` for NCI-N87). The indicators of one model are mutually exclusive; all zero is the model's reference line, which each consuming model names in its `covariateData` notes. Cell-line values are per-tumor (or, in vitro, per well) and time-fixed. A single-line in-vitro model needs no indicator, because the cell line is the whole system and is chosen by parameter values; use an indicator in vitro only when one jointly fitted model carries several lines or clones as a categorical covariate (as `STRAIN_<GROUP>` does for bacterial isolates). Clones derived from one parent line take the parent's name with the clone label appended (`CELLLINE_LIM1215R20`).
 
 ### CELLLINE_JIMT1 (**canonical for JIMT-1 tumor cell-line indicator**)
 - **Description:** Binary tumor cell-line indicator: 1 = the subject carries a tumor grown from the JIMT-1 human breast carcinoma cell line (HER2-amplified, trastuzumab-resistant), 0 = a tumor from another cell line in the same analysis.
@@ -31159,6 +31181,39 @@ synthetic covariate that still denotes a real physical quantity -- a simulated A
 simulated body weight -- takes the ordinary canonical for that quantity, or a `specific`-scope
 sibling such as `AUC_BAST_FW`.
 
+
+### CELLLINE_LIM1215R20 (**canonical for LIM1215 R20 ADCC-resistant clone indicator**)
+- **Description:** Binary cell-line indicator: 1 = the well holds the R20 clone of the LIM1215 human colorectal cancer cell line, derived by 20 cycles of 72-h cetuximab + NK-CD16 ADCC challenge, 0 = another LIM1215 clone in the same analysis. Time-fixed (per well).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (parental LIM1215 when `CELLLINE_LIM1215W20` is also 0).
+- **Source aliases:**
+  - `TYPE` (Zhou 2024 Monolix categorical covariate; `TYPE = 'R20'`) -- decompose into `CELLLINE_LIM1215R20 = as.integer(TYPE == "R20")`.
+- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; multiplies the resistant-cell ADCC death rate by 0.78 / 4.26).
+- **Notes:** Member of the `CELLLINE_<NAME>` family; see `CELLLINE_CAPAN1` for the naming rule. Specific scope because the clone is a laboratory derivation of one study: reuse it only for the same R20 clone.
+
+### CELLLINE_LIM1215W20 (**canonical for LIM1215 W20 washout clone indicator**)
+- **Description:** Binary cell-line indicator: 1 = the well holds the W20 clone of the LIM1215 human colorectal cancer cell line, the R20 clone grown for 20 further generations without ADCC pressure, 0 = another LIM1215 clone in the same analysis. Time-fixed (per well).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (parental LIM1215 when `CELLLINE_LIM1215R20` is also 0).
+- **Source aliases:**
+  - `TYPE` (Zhou 2024 Monolix categorical covariate; `TYPE = 'W20'`) -- decompose into `CELLLINE_LIM1215W20 = as.integer(TYPE == "W20")`.
+- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; multiplies the resistant-cell ADCC death rate by 3.76 / 4.26).
+- **Notes:** Member of the `CELLLINE_<NAME>` family; see `CELLLINE_LIM1215R20`.
+
+### FRACTION_SENSITIVE_BASE (**canonical for measured initial fraction of treatment-sensitive cells**)
+- **Description:** Fraction (0-1) of the tumor-cell population that is in the treatment-sensitive state at model time zero, measured per sample (e.g. by single-cell RNA sequencing) and supplied as data. Sets the initial conditions of a sensitive / resistant split: `sensitive_cells(0) = FRACTION_SENSITIVE_BASE * N`, `resistant_cells(0) = (1 - FRACTION_SENSITIVE_BASE) * N`. Time-fixed.
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a (continuous; no centering).
+- **Source aliases:**
+  - `f` (Zhou 2024 Equations 3-6) / `F` (Zhou 2024 Monolix regressor) -- LIM1215 parental 0.239, R20 0.098, W20 0.169 (Figure 4C).
+- **Example models:** `Zhou_2024_cetuximab_invitro.R` (founding example; single-cell RNA clusters 2 and 4 of 3,560 LIM1215 cells define the ADCC-sensitive state).
+- **Notes:** `_BASE` because the value fixes the initial condition and does not vary with time, like `WT_BASE`. A model that estimates the initial sensitive fraction instead of reading it from data carries it as a parameter, not as this column.
 ### SIMCOV_TI (**canonical for a meaning-free simulation covariate with a time-invariant effect**)
 - **Description:** A semantically-empty per-subject covariate used in a simulation or methodology study to demonstrate estimation of a **time-invariant** covariate effect. Carries no clinical interpretation; in the founding example it is a standard-normal draw (mean 0, SD 1) entering the log hazard directly. Units: z-score; standard normal, mean 0, SD 1 in the founding example -- record the actual generating distribution per model via `covariateData[["SIMCOV_TI"]]$units`.
 - **Units:** (unitless)

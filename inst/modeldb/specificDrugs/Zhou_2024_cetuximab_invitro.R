@@ -63,35 +63,45 @@ Zhou_2024_cetuximab_invitro <- function() {
         sep = " "
       )
     ),
-    FRAC_SENSITIVE = list(
+    FRACTION_SENSITIVE_BASE = list(
       description = "Fraction of ADCC-sensitive cells at model time zero, measured by single-cell RNA sequencing.",
       units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      source_name = "f / F (Equations 3-6; Monolix regressor F)",
+      source_name = "f (Equations 3-6); regressor F in the deposited Monolix model",
       notes = "Parental 0.239, R20 0.098, W20 0.169 (Results, Figure 4C; deposited data.csv). The regimen simulations of Figures 5-6 use the parental 0.239."
     ),
-    CLONE_R20 = list(
-      description = "Clone indicator: 1 = LIM1215 R20 clone (after 20 ADCC challenge cycles), 0 = another clone.",
+    CELLLINE_LIM1215R20 = list(
+      description = "Cell-line indicator: 1 = LIM1215 R20 clone (after 20 cycles of ADCC challenge), 0 = another LIM1215 clone.",
       units = "(binary)",
       type = "binary",
-      reference_category = "0 (parental clone when CLONE_W20 is also 0)",
-      source_name = "TYPE = 'R20' (Monolix categorical covariate)",
-      notes = "Mutually exclusive with CLONE_W20; both 0 selects the parental clone."
+      reference_category = "0 (parental LIM1215 when CELLLINE_LIM1215W20 is also 0)",
+      source_name = "TYPE = 'R20' (Monolix categorical covariate in the deposited test1.mlxtran)",
+      notes = "Mutually exclusive with CELLLINE_LIM1215W20; both 0 selects the parental LIM1215 clone. Time-fixed (per well)."
     ),
-    CLONE_W20 = list(
-      description = "Clone indicator: 1 = LIM1215 W20 clone (R20 followed by 20 generations without ADCC), 0 = another clone.",
+    CELLLINE_LIM1215W20 = list(
+      description = "Cell-line indicator: 1 = LIM1215 W20 clone (R20 followed by 20 generations without ADCC), 0 = another LIM1215 clone.",
       units = "(binary)",
       type = "binary",
-      reference_category = "0 (parental clone when CLONE_R20 is also 0)",
-      source_name = "TYPE = 'W20' (Monolix categorical covariate)",
-      notes = "Mutually exclusive with CLONE_R20; both 0 selects the parental clone."
+      reference_category = "0 (parental LIM1215 when CELLLINE_LIM1215R20 is also 0)",
+      source_name = "TYPE = 'W20' (Monolix categorical covariate in the deposited test1.mlxtran)",
+      notes = "Mutually exclusive with CELLLINE_LIM1215R20; both 0 selects the parental LIM1215 clone. Time-fixed (per well)."
     )
   )
 
   compartmentData <- list(
-    sensitive_cells = list(analyte = "ADCC-sensitive LIM1215 cells (scRNA clusters 2 and 4)", units = "cells per well", specimen = "culture medium", verified = TRUE),
-    resistant_cells = list(analyte = "ADCC-resistant LIM1215 cells (scRNA clusters 0, 1 and 3)", units = "cells per well", specimen = "culture medium", verified = TRUE)
+    sensitive_cells = list(
+      analyte = "ADCC-sensitive LIM1215 cells (scRNA clusters 2 and 4)",
+      units = "cells per well",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    resistant_cells = list(
+      analyte = "ADCC-resistant LIM1215 cells (scRNA clusters 0, 1 and 3)",
+      units = "cells per well",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   population <- list(
@@ -120,14 +130,14 @@ Zhou_2024_cetuximab_invitro <- function() {
     label("Sensitive-cell death rate ds under ADCC (1/day)") # Table 1 'ds' = 5, 'Fixed per prior analysis'
     lkkill_resist <- log(4.26)
     label("Resistant-cell death rate dr under ADCC, parental clone (1/day)") # Table 1 'dr - Parental' = 4.26 (RSE 21.1%)
-    e_clone_r20_kkill_resist <- log(0.78 / 4.26)
-    label("Log ratio of the R20 to the parental resistant-cell death rate (unitless)") # Table 1 'dr - R20' = 0.78 (RSE 19.9%) over 'dr - Parental' = 4.26
-    e_clone_w20_kkill_resist <- log(3.76 / 4.26)
-    label("Log ratio of the W20 to the parental resistant-cell death rate (unitless)") # Table 1 'dr - W20' = 3.76 (RSE 75.7%) over 'dr - Parental' = 4.26
+    e_cellline_lim1215r20_kkill_resist <- log(0.78 / 4.26)
+    label("Log ratio of the R20 to the parental resistant-cell death rate (unitless)") # Table 1 'dr - R20' = 0.78 (RSE 19.9%) over 'dr - Parental' = 4.26; deposited populationParameters.txt 'beta_dr_TYPE_R20' = -1.7036
+    e_cellline_lim1215w20_kkill_resist <- log(3.76 / 4.26)
+    label("Log ratio of the W20 to the parental resistant-cell death rate (unitless)") # Table 1 'dr - W20' = 3.76 (RSE 75.7%) over 'dr - Parental' = 4.26; deposited populationParameters.txt 'beta_dr_TYPE_W20' = -0.1265
     lkdecay <- log(2.67)
     label("ADCC efficacy decay rate k within a challenge (1/day)") # Table 1 'k' = 2.67 (RSE 17.7%)
     lres <- fixed(log(0.028))
-    label("Resistance evolution rate w (1/day)") # Table 1 'W' = 0.028, 'Calculated from dr-Parental and dr-R20' (Equation 7, t = 60 days)
+    label("Resistance evolution rate w (1/day)") # Table 1 'W' = 0.028, 'Calculated from dr-Parental and dr-R20' (Equation 7: log(4.26/0.78)/60 = 0.0283); not part of the 72-h Monolix fit
     lrbase <- fixed(log(5000))
     label("Initial total cell number per well N (cells)") # Methods 'ADCC assay': 5,000 cells/well; deposited SRcell 'N = 5000'
     propSd <- 0.152
@@ -138,7 +148,7 @@ Zhou_2024_cetuximab_invitro <- function() {
     kmut <- exp(lkmut)
     krev <- exp(lkrev)
     kkill_sens <- exp(lkkill_sens)
-    kkill_resist <- exp(lkkill_resist + e_clone_r20_kkill_resist * CLONE_R20 + e_clone_w20_kkill_resist * CLONE_W20)
+    kkill_resist <- exp(lkkill_resist + e_cellline_lim1215r20_kkill_resist * CELLLINE_LIM1215R20 + e_cellline_lim1215w20_kkill_resist * CELLLINE_LIM1215W20)
     kdecay <- exp(lkdecay)
     res <- exp(lres)
     rbase <- exp(lrbase)
@@ -148,8 +158,8 @@ Zhou_2024_cetuximab_invitro <- function() {
     tchal <- t - T_ADCC_START
     tres <- T_ADCC_PRIOR + tchal
 
-    sensitive_cells(0) <- FRAC_SENSITIVE * rbase
-    resistant_cells(0) <- (1 - FRAC_SENSITIVE) * rbase
+    sensitive_cells(0) <- FRACTION_SENSITIVE_BASE * rbase
+    resistant_cells(0) <- (1 - FRACTION_SENSITIVE_BASE) * rbase
 
     # Equations 3-4 while TRT_PHASE = 1, Equations 5-6 while TRT_PHASE = 0
     d/dt(sensitive_cells) <- p * sensitive_cells -
