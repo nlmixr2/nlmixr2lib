@@ -8486,6 +8486,8 @@ navbar:
         href: articles/Li_2023_RC88.html
       - text: "RFIXFc (Diao 2014)"
         href: articles/Diao_2014_rFIXFc.html
+      - text: "RHuEPO romiplostim rat (Fan 2023)"
+        href: articles/Fan_2023_rHuEPO_romiplostim.html
       - text: "Rabeprazole (Jeong 2023)"
         href: articles/Jeong_2023_rabeprazole.html
       - text: "RacSotalol QTcF (Darpo 2014)"
@@ -12354,6 +12356,7 @@ articles:
   - articles/Faessel_2019_pevonedistat
   - articles/Faisal_2019_enalapril
   - articles/Falkenhagen_2023_warfarin_qsp
+  - articles/Fan_2023_rHuEPO_romiplostim
   - articles/Fan_2024_sirolimus
   - articles/Fan_2025_antiCD4_nanobody_HIV
   - articles/Fan_2025_iron_wholebody_pbpk

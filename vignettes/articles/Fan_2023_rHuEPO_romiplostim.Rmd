@@ -1,0 +1,547 @@
+---
+title: "rHuEPO + romiplostim for chemotherapy-induced anemia and thrombocytopenia (Fan 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{rHuEPO + romiplostim for chemotherapy-induced anemia and thrombocytopenia (Fan 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96
+)
+```
+
+```{r libraries, message = FALSE, warning = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+Fan et al. (2023) developed a mechanism-based PK/PD model for a novel
+combination therapy -- recombinant human erythropoietin (rHuEPO) plus the
+thrombopoietin-receptor agonist romiplostim -- against carboplatin-induced
+anemia and thrombocytopenia (CIAT) in tumor-bearing rats. The clinical idea is
+that romiplostim expands hematopoietic stem and progenitor cells (HSPCs) while
+rHuEPO draws those progenitors into the erythroid lineage, so the combination
+raises both red cells and platelets while damping the platelet rebound and the
+secondary thrombocytopenia seen with either monotherapy.
+
+The model couples three fixed drug-PK layers -- carboplatin (three-compartment
+IV), rHuEPO (two-compartment IV) and romiplostim (one-compartment with
+subcutaneous absorption) -- to one shared catenary-lifespan hematopoiesis model
+that produces red blood cells (RBC), hemoglobin (HGB) and platelets (PLT)
+simultaneously.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Fan_2023_rHuEPO_romiplostim_rat"))
+mod$description
+```
+
+# Population
+
+```{r population}
+pop <- mod$population
+tibble::tibble(Field = names(pop), Value = vapply(pop, as.character, character(1))) |>
+  knitr::kable()
+```
+
+Female Sprague-Dawley rats (160-200 g) bearing orthotopic LA-7 mammary tumors
+received a single carboplatin 60 mg/kg IV dose to induce CIAT, then rHuEPO
+(100, 450 or 1350 IU/kg IV thrice-weekly), romiplostim (30 ug/kg SC weekly), or
+their combination for two weeks. Hematology was followed to day 40. The analysis
+was a **naive pooled-data** fit in NONMEM 7.5, so the model carries no
+between-subject variability: it is a typical-value mechanism model.
+
+# Source trace
+
+Every value in the packaged model file, and where it came from. The PK
+parameters are in the Supporting Information Table S1; the PD parameters are in
+the main-text Table 1.
+
+```{r source-trace-params}
+tibble::tribble(
+  ~Parameter,     ~Source,                      ~Value,
+  "Kel(CAR)",     "Table S1 (fixed)",           "2.504 /h",
+  "VCar",         "Table S1 (fixed)",           "158.8 mL",
+  "KCP1/KPC1(CAR)", "Table S1 (fixed)",         "0.06625 / 0.5182 /h",
+  "KCP2/KPC2(CAR)", "Table S1 (fixed)",         "3.556 / 4.059 /h",
+  "CLE / QE",     "Table S1 (fixed)",           "9.696 / 2.959 mL/h",
+  "V4 / V5",      "Table S1 (fixed)",           "44.38 / 11.97 mL",
+  "CLR / V7 / Ka", "Table S1 (fixed)",          "29.28 mL/h / 634.9 mL / 0.1874 /h",
+  "T_RET",        "Table 1",                    "35.13 h",
+  "T_RBC",        "Table 1",                    "297.3 h",
+  "RBC0",         "Table 1",                    "6.343 x10^12 cells/L",
+  "T_MP",         "Table 1",                    "106 h",
+  "T_PLT",        "Table 1",                    "139.8 h",
+  "PLT0",         "Table 1",                    "1.009 x10^12 cells/L",
+  "KE",           "Table 1",                    "52.94e-4 /h",
+  "MCH",          "Table 1",                    "21.75 pg/cell",
+  "kill",         "Table 1",                    "0.06174 mL/ug",
+  "Ke0",          "Table 1",                    "0.01669 /h",
+  "SmaxRM1 / SmaxRM2", "Table 1",               "0.07491 / 0.08929",
+  "SmaxPLT1 / SmaxPLT2", "Table 1",             "1.963 / 2.768",
+  "SmaxEPO / SC50EPO", "Table 1",               "2.784 / 66.08 mIU/mL",
+  "CF",           "Methods, PD Model (fixed)",  "4000 platelets/MK",
+  "MCFU, MNOR",   "Determined from Figure 7C",  "5, 5",
+  "sigma_PLT1 / PLT2", "Table 1",               "0.1657 / 0.1103",
+  "sigma_RBC",    "Table 1",                    "0.5616",
+  "sigma_HGB",    "Table 1",                    "1.177 g/dL"
+) |>
+  knitr::kable(caption = "Parameter provenance. Equation numbers below refer to the display equations of Fan 2023 in order of appearance.")
+```
+
+## Equations
+
+| Model element | Source |
+|---|---|
+| Carboplatin three-compartment PK | Eq. 1-3 |
+| rHuEPO two-compartment PK; `Kel = CLE/V4`, `KCP = QE/V4`, `KPC = QE/V5` | Eq. 4-5, 8 |
+| Romiplostim one-compartment PK with SC absorption | Eq. 6-7 |
+| HSPC balance with carboplatin inhibition, rHuEPO/romiplostim/feedback stimulation | Eq. 10-12 |
+| Carboplatin effect compartment | Eq. 13 |
+| BFU-E, CFU-E, normoblast, reticulocyte, mature-RBC chain | Eq. 14-18 |
+| `RBC = MRBC + RET`, `HGB = MCH * RBC / 10` | Eq. 19-20 |
+| MK precursor aging chain (n = 10) with carboplatin apoptosis | Eq. 21-22 |
+| Platelet aging chain (n = 10) and total PLT | Eq. 23-25 |
+| Baseline (secondary) parameters | Eq. 26-33 |
+
+# The baseline identity that anchors the model
+
+The erythroid and megakaryocytic cascades are initialised at steady state from
+the two estimated baselines (`RBC0`, `PLT0`) via the secondary-parameter
+equations 26-33. The amplification exponents `MCFU` and `MNOR` are never printed,
+but **Figure 7C** pins them: its three model-simulated marrow pools (HSPC, BFU-E,
+MK1) are plotted in absolute units, and only `MCFU = MNOR = 5` reproduces all
+three baselines at once.
+
+```{r secondary-params}
+obs_rbc <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
+}
+ev0 <- obs_rbc(rxode2::et(0, cmt = "rbc"))
+s0 <- rxode2::rxSolve(mod, ev0, returnType = "data.frame", useLinCmt = FALSE)
+
+fig7c <- tibble::tibble(
+  Pool = c("HSPCs (prol)", "BFU-E", "MK1 (per compartment)"),
+  `Simulated baseline` = c(s0$prol, s0$bfue, s0$mk1),
+  `Figure 7C axis & baseline` = c(
+    "x10^9 cells/L; ~3.5", "x10^8 cells/L; ~6.5", "x10^7 cells/L; ~1.9"
+  ),
+  `Simulated on that axis` = c(s0$prol * 1e3, s0$bfue * 1e4, s0$mk1 * 1e5)
+)
+knitr::kable(fig7c, digits = 4,
+             caption = "Hidden marrow-pool baselines vs Figure 7C (cell states carried in x10^12 cells/L).")
+
+# All three Figure 7C baselines reproduce only with MCFU = MNOR = 5.
+stopifnot(
+  abs(s0$prol * 1e3 - 3.5) < 0.3, # HSPC ~3.5 x10^9/L
+  abs(s0$bfue * 1e4 - 6.5) < 0.6, # BFU-E ~6.5 x10^8/L
+  abs(s0$mk1 * 1e5 - 1.9) < 0.3 # MK1 ~1.9 x10^7/L
+)
+```
+
+The measured RBC count is the sum of the reticulocyte and mature-RBC pools
+(equation 19), so `RBC0` is split between them before the chain is initialised:
+
+```{r rbc-split}
+theta <- setNames(mod$theta, names(mod$theta))
+rbc0 <- exp(theta[["lrbase_RBC"]])
+tret <- exp(theta[["lt_ret"]])
+trbc <- exp(theta[["lt_rbc"]])
+tibble::tibble(
+  Quantity = c("RET0 = RBC0*T_RET/(T_RBC+T_RET)", "MRBC0 = RBC0*T_RBC/(T_RBC+T_RET)",
+               "RET0 + MRBC0", "RBC0 (Table 1)"),
+  Value = c(s0$ret, s0$rbc, s0$ret + s0$rbc, rbc0)
+) |>
+  knitr::kable(digits = 4)
+stopifnot(abs((s0$ret + s0$rbc) - rbc0) < 1e-8)
+```
+
+# Steady-state check
+
+With no drug given, every state must hold flat at its baseline forever: the
+production and loss fluxes cancel exactly at the reported baselines.
+
+```{r steady-state}
+ev_ss <- obs_rbc(rxode2::et(seq(0, 60 * 24, by = 12), cmt = "rbc"))
+ss <- rxode2::rxSolve(mod, ev_ss, returnType = "data.frame", useLinCmt = FALSE)
+
+drift <- tibble::tibble(
+  State = c("RBC", "HGB", "PLT", "BFU-E", "HSPCs"),
+  `Max relative drift over 60 days` = c(
+    diff(range(ss$RBC)) / ss$RBC[1],
+    diff(range(ss$HGB)) / ss$HGB[1],
+    diff(range(ss$PLT)) / ss$PLT[1],
+    diff(range(ss$bfue)) / ss$bfue[1],
+    diff(range(ss$prol)) / ss$prol[1]
+  )
+)
+knitr::kable(drift, digits = 10)
+stopifnot(all(drift[[2]] < 1e-6))
+
+# Baselines match Table 1 (and MCH-derived HGB0).
+mch <- exp(theta[["lmch"]])
+tibble::tibble(
+  Output = c("RBC0", "PLT0", "HGB0 = MCH*RBC0/10"),
+  Simulated = c(ss$RBC[1], ss$PLT[1], ss$HGB[1]),
+  Reported = c(rbc0, exp(theta[["lrbase_PLT"]]), mch * rbc0 / 10)
+) |>
+  knitr::kable(digits = 4)
+stopifnot(abs(ss$HGB[1] - mch * rbc0 / 10) < 1e-8)
+```
+
+## Mass balance at the baseline
+
+```{r mass-balance}
+flux <- tibble::tibble(
+  Balance = c("HSPC production vs loss: KIN vs (KE+KM)*HSPC",
+              "Erythroid: KE*HSPC vs BFUE/T_EP",
+              "Reticulocyte -> RBC: RET0/T_RET vs MRBC0/T_RBC",
+              "MK chain: KM*HSPC vs (n/T_MP)*MK1",
+              "Platelet chain: CF*(n/T_MP)*MK10 vs (n/T_PLT)*PLT1"),
+  `In` = c(s0$kin1,
+           s0$ke * s0$prol,
+           s0$ret / s0$t_ret,
+           s0$km * s0$prol,
+           s0$cf * (10 / s0$t_mp) * s0$mk10),
+  `Out` = c((s0$ke + s0$km) * s0$prol,
+            s0$bfue / s0$t_ep,
+            s0$rbc / s0$t_rbc,
+            (10 / s0$t_mp) * s0$mk1,
+            (10 / s0$t_plt) * s0$plt1)
+) |>
+  mutate(`Relative imbalance` = abs(`In` - `Out`) / `In`)
+knitr::kable(flux, digits = c(0, 8, 8, 12))
+stopifnot(all(flux$`Relative imbalance` < 1e-9))
+```
+
+Every flux pair cancels to solver precision, confirming the sign and magnitude
+of every transfer term and the baseline closure.
+
+# Reproducing the carboplatin-induced CIAT time course (Figure 2)
+
+Carboplatin alone (the chemotherapy-control arm) drives the model away from
+baseline. The platelet response is the full CIAT signature of Figure 2C:
+platelets fall to a nadir, **rebound above baseline**, then fall to a second
+nadir before settling. The erythroid response is discussed below: as the printed
+equations stand, the control-arm RBC/HGB *rise* rather than dipping to the
+anemia nadir that Figure 7B shows, which is the documented
+printed-equation/figure discrepancy (see Errata). Doses are per kg body weight
+(Figure 4 pins this; see Errata) and carboplatin is given on study day 4.
+
+```{r dosing-helpers}
+day <- 24 # h
+
+# Doses are per kg body weight (see Errata); amounts below are per kg.
+carbo_amt <- 60 * 1e3 # ug/kg  (60 mg/kg)
+romi_amt <- 30 * 1e3 # ng/kg   (30 ug/kg)
+epo_amt <- function(iu_kg) iu_kg * 1e3 # mIU/kg
+
+# rHuEPO thrice-weekly for 2 weeks from day 8; romiplostim weekly from day 8.
+epo_times <- c(8, 10, 12, 15, 17, 19) * day
+romi_times <- c(8, 15) * day
+carbo_time <- 4 * day
+
+build_events <- function(epo_iu_kg = 0, give_romi = FALSE, tmax_day = 40, by = 6) {
+  ev <- rxode2::et(amt = carbo_amt, cmt = "central_carb", time = carbo_time)
+  if (epo_iu_kg > 0) {
+    ev <- ev |> rxode2::et(amt = epo_amt(epo_iu_kg), cmt = "central_epo", time = epo_times)
+  }
+  if (give_romi) {
+    ev <- ev |> rxode2::et(amt = romi_amt, cmt = "depot_rom", time = romi_times)
+  }
+  ev <- ev |> rxode2::et(seq(0, tmax_day * day, by = by), cmt = "rbc")
+  obs_rbc(ev)
+}
+
+solve_arm <- function(label, epo_iu_kg = 0, give_romi = FALSE) {
+  s <- rxode2::rxSolve(mod, build_events(epo_iu_kg, give_romi),
+    returnType = "data.frame", useLinCmt = FALSE
+  )
+  s$arm <- label
+  s$day <- s$time / 24
+  s
+}
+```
+
+```{r fig2-chemo, fig.height = 3.4}
+chemo <- solve_arm("Carboplatin control")
+
+chemo |>
+  select(day, RBC, HGB, PLT) |>
+  rename(`RBC (x10^12/L)` = RBC, `HGB (g/dL)` = HGB, `PLT (x10^12/L)` = PLT) |>
+  pivot_longer(-day) |>
+  ggplot(aes(day, value)) +
+  geom_line(linewidth = 0.7, colour = "firebrick") +
+  facet_wrap(~name, scales = "free_y", nrow = 1) +
+  labs(x = "Study day", y = NULL,
+       title = "Carboplatin-induced CIAT (reproduces Figure 2 control arm)") +
+  theme_bw()
+```
+
+```{r fig2-assert}
+# The platelet CIAT signature of Figure 2C: platelets fall to a nadir, rebound
+# above baseline, then fall to a second nadir (the sequence the Results
+# describe). This is the behaviour the eq-12-style non-negativity clamp on the
+# MK feedback factor makes well-posed.
+plt0b <- chemo$PLT[1]
+post <- chemo[chemo$day >= 4, ]
+nadir1_day <- post$day[which.min(post$PLT[post$day <= 16])]
+rebound_day <- post$day[which.max(post$PLT)]
+plt_after_rebound <- post$PLT[post$day > rebound_day]
+tibble::tibble(
+  Feature = c("PLT first nadir / baseline", "PLT rebound peak / baseline",
+              "PLT second nadir / baseline"),
+  Value = c(min(post$PLT[post$day <= 16]) / plt0b, max(post$PLT) / plt0b,
+            min(plt_after_rebound) / plt0b)
+) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  min(post$PLT[post$day <= 16]) < plt0b, # thrombocytopenia
+  max(post$PLT) > plt0b * 1.02, # rebound overshoot above baseline
+  min(plt_after_rebound) < plt0b, # second nadir below baseline after rebound
+  all(chemo$PLT >= 0) # the clamp keeps platelets physical (non-negative)
+)
+```
+
+The platelet trajectory reproduces the thrombocytopenia -> rebound -> second
+nadir sequence the paper highlights, and the clamp keeps platelets non-negative
+throughout (without it, the unclamped MK feedback drives platelets to large
+negative values during the rebound; see Errata). The erythroid dip of
+Figure 7B is not reproduced by the printed equations -- that discrepancy is
+analysed in the Errata, not asserted here.
+
+# Reproducing the treatment arms (Figure 7B)
+
+Adding rHuEPO raises RBC/HGB recovery in a dose-dependent way; adding
+romiplostim on top holds platelets higher than rHuEPO monotherapy and blunts the
+sharp romiplostim-monotherapy rebound. The combination raises red cells while
+keeping platelets nearer the physiological range -- the paper's central claim.
+
+```{r fig7b, fig.height = 5.5}
+arms <- bind_rows(
+  solve_arm("Carboplatin control"),
+  solve_arm("rHuEPO 450 IU/kg", epo_iu_kg = 450),
+  solve_arm("rHuEPO 1350 IU/kg", epo_iu_kg = 1350),
+  solve_arm("Romiplostim 30 ug/kg", give_romi = TRUE),
+  solve_arm("rHuEPO 450 + Romi", epo_iu_kg = 450, give_romi = TRUE)
+) |>
+  mutate(arm = factor(arm, levels = c(
+    "Carboplatin control", "rHuEPO 450 IU/kg", "rHuEPO 1350 IU/kg",
+    "Romiplostim 30 ug/kg", "rHuEPO 450 + Romi"
+  )))
+
+arms |>
+  select(arm, day, RBC, HGB, PLT) |>
+  rename(`RBC (x10^12/L)` = RBC, `HGB (g/dL)` = HGB, `PLT (x10^12/L)` = PLT) |>
+  pivot_longer(-c(arm, day)) |>
+  ggplot(aes(day, value, colour = arm)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Study day", y = NULL, colour = NULL,
+       title = "Treatment arms (reproduces Figure 7B)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig7b-assert}
+peak_rbc <- arms |>
+  filter(day >= 4) |>
+  group_by(arm) |>
+  summarise(RBC_max = max(RBC), .groups = "drop")
+knitr::kable(peak_rbc, digits = 3,
+             caption = "Peak RBC by arm. rHuEPO raises the erythroid recovery dose-dependently.")
+
+rbc_ctrl <- peak_rbc$RBC_max[peak_rbc$arm == "Carboplatin control"]
+rbc_450 <- peak_rbc$RBC_max[peak_rbc$arm == "rHuEPO 450 IU/kg"]
+rbc_1350 <- peak_rbc$RBC_max[peak_rbc$arm == "rHuEPO 1350 IU/kg"]
+# rHuEPO raises the erythroid peak, and higher dose raises it further
+# (the dose-dependent erythropoiesis of Figure 7B / Figure 2A).
+stopifnot(rbc_450 > rbc_ctrl, rbc_1350 > rbc_450)
+
+# Combination effect on platelets (the paper's central claim). Over the
+# treatment window the combination holds platelets higher than rHuEPO
+# monotherapy (alleviated secondary thrombocytopenia), and it blunts the sharp
+# romiplostim-monotherapy rebound peak. Means/peaks over a window are used
+# rather than a single-point extremum (robust across solver builds).
+plt_window <- function(arm_label, lo, hi) {
+  v <- arms$PLT[arms$arm == arm_label & arms$day >= lo & arms$day <= hi]
+  c(mean = mean(v), max = max(v))
+}
+plt_tab <- tibble::tibble(
+  Arm = c("rHuEPO 450 IU/kg", "rHuEPO 450 + Romi", "Romiplostim 30 ug/kg"),
+  `Mean PLT d8-22` = c(plt_window("rHuEPO 450 IU/kg", 8, 22)["mean"],
+                       plt_window("rHuEPO 450 + Romi", 8, 22)["mean"],
+                       plt_window("Romiplostim 30 ug/kg", 8, 22)["mean"]),
+  `Peak PLT d8-25` = c(plt_window("rHuEPO 450 IU/kg", 8, 25)["max"],
+                       plt_window("rHuEPO 450 + Romi", 8, 25)["max"],
+                       plt_window("Romiplostim 30 ug/kg", 8, 25)["max"])
+)
+knitr::kable(plt_tab, digits = 3,
+             caption = "Platelet level and rebound peak over the treatment window.")
+
+# Combination holds platelets higher than rHuEPO monotherapy.
+stopifnot(
+  plt_window("rHuEPO 450 + Romi", 8, 22)["mean"] >
+    plt_window("rHuEPO 450 IU/kg", 8, 22)["mean"],
+  # Combination blunts the romiplostim-monotherapy rebound peak.
+  plt_window("rHuEPO 450 + Romi", 8, 25)["max"] <
+    plt_window("Romiplostim 30 ug/kg", 8, 25)["max"]
+)
+```
+
+# PKNCA check on the rHuEPO PK layer
+
+The PD model is a turnover cascade for which NCA is not meaningful, but the
+rHuEPO layer is a classical two-compartment IV-bolus model, which carries an
+exact identity: for a single IV bolus the peak concentration must equal
+`Dose/V4`.
+
+```{r pknca}
+# Single rHuEPO bolus, no other drug, so Cmax is the first-dose peak.
+v4 <- exp(theta[["lvc_epo"]])
+doses_iu <- c(100, 450, 1350)
+nca_sim <- lapply(seq_along(doses_iu), function(i) {
+  amt <- epo_amt(doses_iu[i])
+  ev <- rxode2::et(amt = amt, cmt = "central_epo", time = 0) |>
+    rxode2::et(seq(0, 72, by = 0.25), cmt = "central_epo")
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame", useLinCmt = FALSE)
+  data.frame(id = i, dose_iu = doses_iu[i], amt = amt,
+             time_h = s$time, conc = s$central_epo / v4)
+}) |>
+  bind_rows() |>
+  filter(!is.na(conc))
+
+conc_obj <- PKNCA::PKNCAconc(nca_sim, conc ~ time_h | id)
+dose_obj <- PKNCA::PKNCAdose(
+  nca_sim |> distinct(id, amt) |> mutate(time_h = 0),
+  amt ~ time_h | id
+)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj))
+
+nca_tab <- as.data.frame(res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  select(id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(nca_sim |> distinct(id, dose_iu, amt), by = "id") |>
+  mutate(`Dose/V4 (mIU/mL)` = amt / v4) |>
+  rename(`rHuEPO (IU/kg)` = dose_iu, `Cmax (mIU/mL)` = cmax,
+         `Tmax (h)` = tmax, `AUClast (mIU*h/mL)` = auclast) |>
+  select(-amt)
+knitr::kable(nca_tab, digits = 3,
+             caption = "PKNCA on the rHuEPO PK layer (single IV bolus).")
+
+# IV bolus identity: Cmax == Dose/V4 per dose, exactly.
+stopifnot(all(abs(nca_tab$`Cmax (mIU/mL)` / nca_tab$`Dose/V4 (mIU/mL)` - 1) < 1e-6))
+# And AUC is dose-proportional for the linear PK.
+auc_per_dose <- nca_tab$`AUClast (mIU*h/mL)` / nca_tab$`Dose/V4 (mIU/mL)`
+stopifnot(diff(range(auc_per_dose)) / mean(auc_per_dose) < 1e-5)
+```
+
+Both identities hold: `Cmax = Dose/V4` per dose and `AUClast` is dose-proportional,
+as required for a linear model with the dose entering the central compartment.
+The paper reports no NCA table for rHuEPO, so these are internal-consistency
+assertions rather than a reproduction of published values.
+
+# Assumptions and deviations (Errata)
+
+**`MCFU` and `MNOR` are determined from Figure 7C, not assumed.** Neither
+exponent is printed and Fan 2023 ships no secondary-parameter table (the
+Supporting Information holds only the PK Table S1). They enter the baseline
+equations as `BFUE0 = RET0 / (2^MNOR * 2^MCFU)` and
+`HSPC0 = BFUE0 / (T_RET * KE)`, and Figure 7C plots the simulated HSPC, BFU-E and
+MK1 pools in absolute units. With `RET0 = RBC0*T_RET/(T_RBC+T_RET) = 0.67 x10^12/L`,
+`MCFU = MNOR = 5` reproduces HSPC0 = 3.5 x10^9/L, BFU-E0 = 6.5 x10^8/L and
+MK1_0 = 1.9 x10^7/L simultaneously, and no other integer pair matches all three.
+These exponents do **not** affect the fitted outputs (RBC, HGB, PLT): because the
+whole erythroid chain is anchored to the measured `RBC0`, the amplification
+factors cancel in the fractional dynamics of RET, RBC and HGB, so the observable
+response is independent of their exact value. They set only the absolute scale of
+the unmeasured marrow pools.
+
+**Residual errors are read as standard deviations, not variances.** Table 1 labels
+them `sigma` with no units. Read as SD/CV they are physiologically sensible
+(RBC additive 0.56 x10^12/L on a 6.34 baseline ~9%, HGB additive 1.18 g/dL on a
+13.8 baseline ~8.5%, PLT 16.6% CV + 0.11 x10^12/L additive); the variance reading
+would roughly double every noise magnitude. The face-value SD reading is used,
+matching the sibling Fan/Yan rat-hematopoiesis models (Cao 2025, Zhang 2025).
+
+**RBC and HGB use additive error only.** Equation 34 describes a generic combined
+proportional-plus-additive model, but Table 1 reports only an additive term for
+RBC (`sigma_RBC`) and for HGB (`sigma_HGB`), with the combined form retained for
+platelets (`sigma_PLT1` proportional + `sigma_PLT2` additive). The packaged model
+follows Table 1.
+
+**`KM`, `KIN1` and the MK baseline are recomputed from equations 31-33.** The
+paper gives no secondary-parameter table, so `KM` (HSPC-to-MK rate), `KIN1`
+(HSPC production) and the per-compartment MK baseline are evaluated from the
+published equations with the Table 1 estimates, exactly as the paper specifies.
+This keeps the whole cascade in steady state at time zero (see the mass-balance
+table).
+
+**`T_EP1 = T_EP2 = T_EP3 = T_RET`.** Equations 14-18 carry three separate transit
+times, but the Methods state `T_EP` was assumed equal to `T_RET` to reduce the
+number of parameters.
+
+**The printed MK feedback factor is clamped non-negative, as the paper already
+does for the HSPC production factor.** Equations 10 and 21 write the
+platelet-feedback factor on HSPC-to-MK differentiation,
+`1 + SmaxRM2*CROM + SmaxPLT2*dPLT` (with `dPLT = PLT0 - PLT`), without a lower
+bound. During the platelet rebound `PLT > PLT0`, so `dPLT < 0` and this factor
+turns strongly negative, giving negative MK production and driving platelets to
+large negative (non-physical) values. Equation 12 applies exactly a
+non-negativity floor, `max(0, .)`, to the structurally identical HSPC production
+factor TOTAL; the packaged model extends the same floor to the MK factor
+(`mk_stim_c = max(0, mk_stim)`). This is the minimal change that makes the
+published dynamics well-posed and reproduces the Figure 2C/7B platelet sequence.
+An author query records the omission.
+
+**The printed erythroid equations carry no carboplatin term, so the control-arm
+RBC dip of Figure 7B is not reproduced.** The Methods state that `Kill` inhibits
+carboplatin on `Kin1` *and* on differentiation of HSPCs into BFU-E and MK, but
+the printed erythroid equations (14-18) and the MK production term (21) contain
+no `Kill*Ceff` factor on differentiation -- only the weak `Kill*Ceff` term inside
+eq 11's TOTAL (on HSPC production) and the MK apoptosis term in eq 21. As the
+equations stand, the control-arm RBC/HGB rise instead of dipping to the anemia
+nadir that the authors' own simulation (Figure 7B) shows. Adding a
+`(1 - Kill*Ceff)` factor on the erythroid differentiation flux (per the Methods
+text) produces only a ~0.5% dip, far short of Figure 7B, because the suppressed
+HSPC pool refloods erythropoiesis -- so the figure cannot be matched from the
+printed equations and parameters by any faithful reading. The packaged model
+therefore follows the printed equations (operator ruling: ship equation-faithful,
+record the discrepancy). An author query records the Methods-text/equation/Figure
+contradiction. The erythroid-recovery *ordering* across rHuEPO doses is still
+reproduced (higher dose -> higher RBC peak), so the dose-response layer is sound.
+
+**Doses are per kg body weight.** Although Table S1 prints the volumes and
+clearances in mL and mL/h with no explicit `/kg`, the observed PK peaks of
+Figure 4 fix the scale: a 100 IU/kg rHuEPO dose reaches ~2250 mIU/mL at 5 min,
+which is `100 x 1000 / 44.38` (dose in mIU/kg over V4 = 44.38 mL/kg), and the
+30 ug/kg romiplostim dose reaches ~27 ng/mL -- both reproduce only when the
+volumes act per kg. The model and this vignette therefore dose per kg and carry
+the PK parameters as per-kg quantities. The exact per-rat body weights and the
+precise thrice-weekly dosing days used in the fit are not reported, so the
+treatment-arm figures reproduce the paper's qualitative behaviour rather than an
+exact overlay.
+
+**Romiplostim bioavailability is folded into apparent V7/CLR.** The paper notes
+that only apparent romiplostim volume and clearance are identifiable (no IV data),
+so `F = 1` is used and the subcutaneous dose enters the deposition compartment
+directly.
+
+**Endogenous EPO is assumed negligible.** The rHuEPO assay did not measure
+endogenous EPO, and the paper assumes it negligible; the model carries no
+endogenous erythropoietin term.
