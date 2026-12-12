@@ -25,6 +25,7 @@ TarnokiZach_2023_tb501_invitro <- function() {
     sep = " "
   )
   vignette <- "TarnokiZach_2023_tb501"
+  dosing <- "apical"
 
   units <- list(
     time = "min",
