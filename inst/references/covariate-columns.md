@@ -4400,7 +4400,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Reference category:** n/a -- enters as the individual baseline, `rbase = exp(log(BL_PRU) + etalrbase)`, not as a scaling covariate. The cohort distribution is not reported by Kathman 2022; the `PRU` register entry quotes a normal baseline range of 180-376 PRU.
 - **Source aliases:**
   - `BPRU` -- Kathman 2022 control stream (Supplementary Material S1 `Base=EXP(LOG(BPRU) + ETA(14))`) and Table 3 ('Base = Log(BPRU) baseline PRU').
-- **Example models:** `Kathman_2022_bentracimab.R` (ticagrelor + bentracimab PK-PD; baseline 'fixed in model to observed baseline values' with a 10% fixed IIV to absorb measurement error).
+- **Example models:** `Kathman_2022_bentracimab.R` (ticagrelor + bentracimab PK-PD; baseline 'fixed in model to observed baseline values' with a 10% fixed IIV to absorb measurement error). `Henrich_2021_selatogrel.R` (selatogrel + clopidogrel / prasugrel / ticagrelor receptor-interaction PK-PD; source column `BSLN`, the naive pre-antagonist baseline, entering as `rbase = BL_PRU * exp(etalrbase)` with a 0.0694 SD IIV; subjects on background oral P2Y12 therapy had no naive baseline and were imputed 200 PRU; Table S1 median 200, range 6-339 PRU).
 - **Notes:** Member of the existing `BL_<biomarker>` family (`BL_E2`, `BL_PARP_PBL`, `BL_TGN_RBC`, `BL_MTX_RBC`): the observed baseline of a measured analyte carried as a covariate. The `BL_` prefix is load-bearing here rather than cosmetic, because the same models predict PRU as their observation output (`PRU` / `pru` in `compartment-names.md`); a bare `PRU` covariate column would collide with the endpoint. Distinct from a model-estimated baseline such as `PRU(0) = kin / kout` in `Jung_2024_clopidogrel.R`. Record the timing of the baseline draw in the per-model notes -- a sample drawn on P2Y12-inhibitor maintenance therapy is not a baseline in this sense.
 
 ### DOSE_MTX_MGM2 (**canonical for administered methotrexate dose per body-surface area**)
@@ -5307,6 +5307,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `CTB DOSE` -- Sahasrabudhe 2026 Table S12 / S15.
 - **Example models:** `Sahasrabudhe_2026_ceftibuten_avibactam.R`, `Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R` (founding examples; less-than-proportional cis-ceftibuten exposure above 800 mg).
 - **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Should equal the amount dosed into the ceftibuten depot.
+
+### DOSE_CLOPIDOGREL_MG (**canonical for the clopidogrel amount of the current administration in milligrams**)
+- **Description:** Milligram clopidogrel amount of the current oral administration, carried as a per-dose-record covariate so a model can switch between loading-dose and maintenance-dose parameter sets. Time-varying when a loading dose is followed by maintenance dosing; 0 on the records of subjects given no clopidogrel.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a. `Henrich_2021_selatogrel.R` uses it only as a switch: an administration above 75 mg (the 300 and 600 mg loading doses) takes the loading-dose bioavailability 0.491 and 2-oxo-clopidogrel formation rate constant 1.86 1/h, a 75 mg maintenance dose takes 1 and 3.93 1/h.
+- **Source aliases:**
+  - `DFLCO` / `DOSECO` / `MDCO` -- Henrich 2021 Supplementary Material Monolix regressors (loading-dose flag, loading dose, maintenance dose).
+- **Example models:** `Henrich_2021_selatogrel.R` (founding example; literature clopidogrel PK of Ernest 2008 carried into a selatogrel receptor-interaction model, with 300 mg doses given the 600 mg parameter values).
+- **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Should equal the amount dosed into the clopidogrel depot. Where a model encodes the loading-versus-maintenance switch it states the threshold in its own `covariateData` notes.
+
+### DOSE_PRASUGREL_MG (**canonical for the prasugrel amount of the current administration in milligrams**)
+- **Description:** Milligram prasugrel amount of the current oral administration, carried as a per-dose-record covariate because the prasugrel PK parameters depend linearly on dose. Time-varying when a 60 mg loading dose is followed by 10 mg maintenance dosing; 0 on the records of subjects given no prasugrel.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a. `Henrich_2021_selatogrel.R`: active-metabolite clearance `169 - 0.334 * DOSE_PRASUGREL_MG` L/h and precursor formation rate constant `3.86 - 0.0123 * DOSE_PRASUGREL_MG` 1/h.
+- **Source aliases:**
+  - `PrDose` / `DOSEPR` / `MDPR` -- Henrich 2021 Supplementary Material Monolix code (dose used in the PK equations; loading dose; maintenance dose).
+- **Example models:** `Henrich_2021_selatogrel.R` (founding example; literature prasugrel PK of Ernest 2008 carried into a selatogrel receptor-interaction model).
+- **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Should equal the amount dosed into the prasugrel depot.
 
 ### DOSE_AVIBACTAMTOMILOPIL_MG (**canonical for the avibactam tomilopil (prodrug) dose of the current administration in milligrams**)
 - **Description:** Milligram dose of the oral avibactam prodrug avibactam tomilopil in the current administration, expressed as PRODRUG mass (not avibactam equivalents). Time-varying across administrations of different size.
@@ -25218,7 +25240,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** general
 - **Reference category:** 0 (non-ACS arm).
 - **Source aliases:** `ACS` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename); alias of the canonical `DIS_ACS` form rename.
-- **Example models:** `Vargo_2014_statins_ezetimibe_mbma.R` (additive shift of -0.117 on the statin Emax in ACS arms; greater statin LDL-C lowering in ACS patients than in the non-ACS reference), `Cirincione_2018_apixaban.R`, `Cirincione_2018_apixaban_asian_subgroups.R` (fractional-change effects on TWO structural parameters at once: `(1 + e_dis_acs_cl * DIS_ACS)` on total apparent apixaban clearance, -21.5 percent in the stage 2 final model, and `(1 + e_dis_acs_vc * DIS_ACS)` on the apparent central volume, -18.0 percent. Reference category here is the healthy volunteer, NOT the non-ACS patient: the indicator is paired with `DIS_NVAF` and both zero selects the 270 phase I healthy subjects. The ACS records come from the APPRAISE-1 global phase II study and the Japan ACS phase II study, which the authors included specifically to supply a non-NVAF patient population of similar demographics so that race and patient-status effects could be separated), `Willmann_2018a_rivaroxaban.R` (multiplicative study / indication effect on rivaroxaban CL/F: `1.14^DIS_ACS`, i.e. 14% higher apparent clearance than the VTE-treatment reference; n = 2,251 patients, the largest single cohort in the pooled analysis).
+- **Example models:** `Vargo_2014_statins_ezetimibe_mbma.R` (additive shift of -0.117 on the statin Emax in ACS arms; greater statin LDL-C lowering in ACS patients than in the non-ACS reference), `Cirincione_2018_apixaban.R`, `Cirincione_2018_apixaban_asian_subgroups.R` (fractional-change effects on TWO structural parameters at once: `(1 + e_dis_acs_cl * DIS_ACS)` on total apparent apixaban clearance, -21.5 percent in the stage 2 final model, and `(1 + e_dis_acs_vc * DIS_ACS)` on the apparent central volume, -18.0 percent. Reference category here is the healthy volunteer, NOT the non-ACS patient: the indicator is paired with `DIS_NVAF` and both zero selects the 270 phase I healthy subjects. The ACS records come from the APPRAISE-1 global phase II study and the Japan ACS phase II study, which the authors included specifically to supply a non-NVAF patient population of similar demographics so that race and patient-status effects could be separated), `Willmann_2018a_rivaroxaban.R` (multiplicative study / indication effect on rivaroxaban CL/F: `1.14^DIS_ACS`, i.e. 14% higher apparent clearance than the VTE-treatment reference; n = 2,251 patients, the largest single cohort in the pooled analysis), `Henrich_2021_selatogrel.R` (1 = acute myocardial infarction, STEMI or NSTEMI, the 47 patients of phase II study ID-076A202; reference 0 pools healthy subjects and stable coronary artery disease patients. Multiplies the selatogrel dissociation constant by `exp(1.60 * DIS_ACS)` and also drives the literature ticagrelor terms on bioavailability `exp(-0.230 * DIS_ACS)` and active-metabolite clearance `exp(-0.200 * DIS_ACS)`).
 - **Notes:** Specific scope: the two ratifying papers use the name with the same 1 = ACS-arm orientation but different reference complements (Vargo 2014 pools against non-ACS statin-trial arms; Cirincione 2018 against healthy volunteers, with NVAF carried in a separate indicator), so the coefficient is not portable between them and the per-model `covariateData[[DIS_ACS]]$reference_category` is load-bearing. Sibling of `DIS_NVAF` and `DIS_HEFH` (HeFH cohort indicator) and the broader `DIS_<indication>` family.
 
 ### DIS_NVAF (**canonical for nonvalvular atrial fibrillation cohort indicator**)
