@@ -115,6 +115,21 @@ with_cov <- function(label, ...) {
   out$scenario <- label
   out
 }
+
+# Each `id` here is a covariate scenario, not a sampled subject, so rxode2's
+# warning about a multi-subject solve without omega is expected; only that
+# message is muffled.
+muffle_no_omega <- function(w) {
+  if (grepl("multi-subject simulation without", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+solve_typical <- function(ui, events) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(ui), events, returnType = "data.frame"),
+    warning = muffle_no_omega
+  )
+}
 ```
 
 ```{r fig2b-check}
@@ -129,7 +144,7 @@ panss_scen <- bind_rows(
   with_cov("Plasma calcium (2.10 mmol/L)", CALCIUM = 2.10)
 )
 ev_panss <- scenario_events(panss_scen, c(0, 8))
-sim_panss_tv <- rxode2::rxSolve(rxode2::zeroRe(ui_panss), ev_panss, returnType = "data.frame")
+sim_panss_tv <- solve_typical(ui_panss, ev_panss)
 sim_panss_tv$scenario <- panss_scen$scenario[sim_panss_tv$id]
 
 fig2b <- sim_panss_tv |>
@@ -218,7 +233,7 @@ prl_scen <- bind_rows(
   with_cov("Course of the disease (0.5 years)", T_DIAG_SCZ = 0.5)
 )
 ev_prl <- scenario_events(prl_scen, 2)
-sim_prl_tv <- rxode2::rxSolve(rxode2::zeroRe(ui_prl), ev_prl, returnType = "data.frame")
+sim_prl_tv <- solve_typical(ui_prl, ev_prl)
 sim_prl_tv$scenario <- prl_scen$scenario[sim_prl_tv$id]
 
 fig3b <- sim_prl_tv |>
@@ -279,10 +294,7 @@ ggplot(sim_2c, aes(time, panss, colour = scenario)) +
 
 ```{r fig3c, fig.cap = "Replicates Figure 3C of Huang 2024: typical prolactin over 8 weeks for the male and female reference patients."}
 fig3c_scen <- bind_rows(with_cov("Male"), with_cov("Female", SEXF = 1))
-sim_3c <- rxode2::rxSolve(
-  rxode2::zeroRe(ui_prl), scenario_events(fig3c_scen, times),
-  returnType = "data.frame"
-)
+sim_3c <- solve_typical(ui_prl, scenario_events(fig3c_scen, times))
 sim_3c$scenario <- factor(fig3c_scen$scenario[sim_3c$id], levels = c("Male", "Female"))
 
 ggplot(sim_3c, aes(time, prolactin, colour = scenario)) +
