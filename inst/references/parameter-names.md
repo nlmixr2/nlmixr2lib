@@ -970,14 +970,30 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Li_2023_ornidazole.R` (founding example; `lcmpr = log(0.58)`, RSE 8.63%, IIV variance 0.327, power effect of time postpartum with exponent 1.37 centred on a back-solved median postpartum sampling time of 54 h).
 - **Notes:** Distinct from the `lkp_<tissue>` partition-coefficient family (including `lkp_milk`) in that `cmpr` is an **estimated popPK parameter** fitted to paired maternal plasma and milk observations, whereas a `kp` is a physicochemically predicted or literature-fixed partition constant used inside a mechanistic distribution model. Use `cmpr` when the paper estimates a concentration ratio as a model parameter; use `kp_milk` when the paper supplies a milk:plasma partition coefficient as a mechanistic input to a milk compartment. Use an AUC-based ratio name only if the paper actually parameterises the model on an exposure ratio -- Li 2023 reports `MPRauc` as a derived simulation **output**, not a model parameter, and it is deliberately not encoded. Pair with the `Cmilk` observable and the `propSd_Cmilk` residual.
 
-### lkp_adipose, lkp_brain, lkp_fat, lkp_heart, lkp_intestine, lkp_kidney, lkp_liver, lkp_lung, lkp_milk, lkp_muscle, lkp_other, lkp_rapidly_perfused, lkp_red_marrow, lkp_reproductive_organ, lkp_rest, lkp_skin, lkp_slowly_perfused, lkp_spleen, lkp_trachea, lkp_yellow_marrow (**canonical log-transformed tissue-to-plasma partition coefficients**)
+### lkp_adipose, lkp_brain, lkp_fat, lkp_heart, lkp_intestine, lkp_kidney, lkp_liver, lkp_lung, lkp_milk, lkp_monolayer, lkp_muscle, lkp_other, lkp_rapidly_perfused, lkp_red_marrow, lkp_reproductive_organ, lkp_rest, lkp_skin, lkp_slowly_perfused, lkp_spleen, lkp_trachea, lkp_yellow_marrow (**canonical log-transformed tissue-to-plasma partition coefficients**)
 - **Type:** log-transformed-pk
 - **Role:** Log of the tissue-to-plasma (or tissue-to-blood) partition coefficient Kp for one named anatomical tissue, i.e. the equilibrium ratio of tissue concentration to plasma (or blood) concentration. Unitless. The family shape is `lkp_<tissue>`, where `<tissue>` is the same lowercase anatomical token used for the corresponding PBPK compartment name, so `lkp_liver` is the partition coefficient of the `liver` compartment. Each drives the perfusion- or permeability-limited distribution term for its tissue (e.g. `d/dt(liver) <- q_liver * (Cc - liver / vliver / kp_liver) -...`). The bare counterparts inside `model()` are `kp_<tissue>`, registered below. Usually fixed from the source paper's physicochemical predictions (Rodgers-Rowland, Poulin-Theil) or measured tissue:plasma ratios, but may be estimated when the paper fits them.
 - **Source aliases:**
   - `Kp` -- near-universal PBPK notation, subscripted by tissue in the source tables.
   - `Kt` / `Ptp` -- tissue:plasma partition notation used by some perfusion-limited PBPK papers.
-- **Example models:** `Levitt_2005_propofol_pbpk.R` (`lkp_adipose`, `lkp_brain`, `lkp_liver`, `lkp_intestine`, `lkp_rest`), `Mi_2023_cefquinome_pbpk.R` (`lkp_liver`, `lkp_kidney`, `lkp_lung`, `lkp_muscle`, `lkp_other`), `Kang_2023_artesunate_hamster_pbpk.R` and `Kang_2023_pyronaridine_hamster_pbpk.R` (`lkp_lung`, `lkp_trachea`, `lkp_other`, plus metabolite-suffixed `lkp_lung_dihydroart` etc.), `Tan_2021_cefadroxil_mouse_pbpk.R` and its rat / human siblings (thirteen tissues including `lkp_reproductive_organ`, `lkp_red_marrow` and `lkp_yellow_marrow`, the GastroPlus default tissues), `Amice_2021_nicotine_pbpk.R` (`lkp_fat`, `lkp_slowly_perfused`, `lkp_rapidly_perfused` for the `a_fat` / `a_slowly_perfused` / `a_rapidly_perfused` compartments, plus cotinine-suffixed `lkp_fat_cot` etc.).
-- **Notes:** This entry formally registers a family that had been de-facto in use across the PBPK model files listed above since before the register existed; the members enumerated in the heading are those currently used, and a new anatomical tissue may be added to the heading without a fresh naming ruling so long as `<tissue>` matches the canonical compartment name in `compartment-names.md`. `lkp_milk` is the lactation member: the milk:plasma partition coefficient for mechanistic milk-compartment models. Distinct from `lkpu<n>`, which is a *cluster*-indexed unbound partition coefficient shared by several tissues rather than one named organ, and from `sf<n>`, which scales a predicted Kpu rather than replacing it. Distinct from `lcmpr` above, which is an estimated popPK milk:plasma **concentration ratio** rather than a mechanistic partition constant. Two existing names collide on prefix but are NOT members of this family and must not be read as partition coefficients: `lkp_f` and `lkp_hb` in `Li_2015_taspoglutide_mbma.R` are placebo-response rate constants for fasting plasma glucose and HbA1c, and `lkpin` / `lkpout` are precursor-pool turnover rate constants. Family registered 2026-08-05 alongside the Li 2023 ornidazole extraction.
+- **Example models:** `Levitt_2005_propofol_pbpk.R` (`lkp_adipose`, `lkp_brain`, `lkp_liver`, `lkp_intestine`, `lkp_rest`), `Mi_2023_cefquinome_pbpk.R` (`lkp_liver`, `lkp_kidney`, `lkp_lung`, `lkp_muscle`, `lkp_other`), `Kang_2023_artesunate_hamster_pbpk.R` and `Kang_2023_pyronaridine_hamster_pbpk.R` (`lkp_lung`, `lkp_trachea`, `lkp_other`, plus metabolite-suffixed `lkp_lung_dihydroart` etc.), `Tan_2021_cefadroxil_mouse_pbpk.R` and its rat / human siblings (thirteen tissues including `lkp_reproductive_organ`, `lkp_red_marrow` and `lkp_yellow_marrow`, the GastroPlus default tissues), `Amice_2021_nicotine_pbpk.R` (`lkp_fat`, `lkp_slowly_perfused`, `lkp_rapidly_perfused` for the `a_fat` / `a_slowly_perfused` / `a_rapidly_perfused` compartments, plus cotinine-suffixed `lkp_fat_cot` etc.), `TarnokiZach_2023_tb501_invitro.R` (`lkp_monolayer`, the cell-membrane partition coefficient of the `monolayer_slab<n>` chain, `Kcell` = 250).
+- **Notes:** This entry formally registers a family that had been de-facto in use across the PBPK model files listed above since before the register existed; the members enumerated in the heading are those currently used, and a new anatomical tissue may be added to the heading without a fresh naming ruling so long as `<tissue>` matches the canonical compartment name in `compartment-names.md`. `lkp_milk` is the lactation member: the milk:plasma partition coefficient for mechanistic milk-compartment models. `lkp_monolayer` is the in-vitro member: its reference phase is the culture medium, not plasma -- it is the equilibrium ratio of drug concentration in the apical membrane of a cell monolayer to that in the adjacent `apical` medium (Tarnoki-Zach 2023 Equation 19, `Kcell`), and `<tissue>` is the stem of the `monolayer_slab<n>` chain. Distinct from `lkpu<n>`, which is a *cluster*-indexed unbound partition coefficient shared by several tissues rather than one named organ, and from `sf<n>`, which scales a predicted Kpu rather than replacing it. Distinct from `lcmpr` above, which is an estimated popPK milk:plasma **concentration ratio** rather than a mechanistic partition constant. Two existing names collide on prefix but are NOT members of this family and must not be read as partition coefficients: `lkp_f` and `lkp_hb` in `Li_2015_taspoglutide_mbma.R` are placebo-response rate constants for fasting plasma glucose and HbA1c, and `lkpin` / `lkpout` are precursor-pool turnover rate constants. Family registered 2026-08-05 alongside the Li 2023 ornidazole extraction.
+
+### ldmonolayer (**canonical log-transformed drug diffusivity within a cell monolayer**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the diffusion coefficient (area / time) of the drug inside a cell monolayer whose thickness is resolved by a method-of-lines `monolayer_slab<n>` chain. Sets the inter-node exchange rate `dmonolayer / dx^2` of Fick's second law and, with the insert area `sainsert`, the diffusive conductance `dmonolayer * sainsert / dx`. The bare counterpart inside `model()` is `dmonolayer`.
+- **Source aliases:**
+  - `D` -- Tarnoki-Zach 2023 Table 3 and Equation 20 (um^2/min).
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 1.8 um^2/min, fitted).
+- **Notes:** The barrier-tissue sibling of the device-membrane `dfilter`: the `d<site>` / `th<site>` / `sa<site>` / `perm<site>` shapes are shared, with `<site>` the slab-chain stem (`monolayer`) for the cell layer and the device token (`filter`, `insert`) for an artificial membrane.
+
+### lmetflux (**canonical log-transformed zero-order metabolic loss per unit barrier area**)
+- **Type:** log-transformed-pk
+- **Role:** Log of a zero-order rate of drug metabolism by a cell layer expressed per unit barrier area (amount / time / area), i.e. a loss flux independent of drug concentration. Multiplied by the barrier area it gives a constant amount-per-time loss from the compartment the paper debits (the apical medium in Tarnoki-Zach 2023). The bare counterpart inside `model()` is `metflux`.
+- **Source aliases:**
+  - `M` -- Tarnoki-Zach 2023 Table 3 and Equations 22-23 (nmol/h/cm^2); `w` (apical loss, uM/min) in the deposited `cell-sim-4` notebook.
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; as-run 0.2442 nmol/h/cm^2, debited from the apical medium).
+- **Notes:** A zero-order loss does not stop when the debited compartment empties; a model using it should be simulated only while that compartment stays well above zero, or state why it does. Distinct from first-order or saturable metabolism (`cl*`, `vmax` / `km`), which are concentration-dependent.
 
 ### lfuA, lkfu, lfuB (**canonical log-transformed mono-exponentially decaying free fraction**)
 - **Type:** log-transformed-pk
@@ -2089,13 +2105,20 @@ The form is valid only over the time span the source studied.
 - **Example models:** `Li_2023_ornidazole.R` (founding example).
 - **Notes:** See `lcmpr` above for the distinction from the `kp_<tissue>` partition-coefficient family and for why an AUC-based ratio is not encoded as a model parameter.
 
-### kp_adipose, kp_bone, kp_brain, kp_cerebellum, kp_choroid_plexus, kp_cortex, kp_csf, kp_fat, kp_gut, kp_heart, kp_hippocampus, kp_intestine, kp_kidney, kp_liver, kp_lnode, kp_lung, kp_milk, kp_muscle, kp_other, kp_rapidly_perfused, kp_red_marrow, kp_reproductive_organ, kp_rest, kp_skin, kp_slowly_perfused, kp_spleen, kp_striatum, kp_testes, kp_trachea, kp_yellow_marrow (**canonical bare tissue-to-plasma partition coefficients**)
+### kp_adipose, kp_bone, kp_brain, kp_cerebellum, kp_choroid_plexus, kp_cortex, kp_csf, kp_fat, kp_gut, kp_heart, kp_hippocampus, kp_intestine, kp_kidney, kp_liver, kp_lnode, kp_lung, kp_milk, kp_monolayer, kp_muscle, kp_other, kp_rapidly_perfused, kp_red_marrow, kp_reproductive_organ, kp_rest, kp_skin, kp_slowly_perfused, kp_spleen, kp_striatum, kp_testes, kp_trachea, kp_yellow_marrow (**canonical bare tissue-to-plasma partition coefficients**)
 - **Type:** bare-pk
 - **Role:** Bare counterparts of the `lkp_<tissue>` family. Unitless equilibrium ratio of concentration in one named anatomical tissue to concentration in plasma (or blood), used inside `model` either as the exponentiated form of an `ini` entry (`kp_liver <- exp(lkp_liver)`) or as a value computed in place from the source paper's physicochemical prediction equations.
 - **Source aliases:**
   - `Kp` -- near-universal PBPK notation, subscripted by tissue.
-- **Example models:** `Levitt_2005_propofol_pbpk.R`, `Mi_2023_cefquinome_pbpk.R`, `Gaohua_2012_pregnancy_pbpk_midazolam.R`, `Litjens_2023_linezolid_cns_pbpk.R`, `Yang_2023_diclazuril_chicken_pbpk.R`, `Kang_2023_artesunate_hamster_pbpk.R`.
+- **Example models:** `Levitt_2005_propofol_pbpk.R`, `Mi_2023_cefquinome_pbpk.R`, `Gaohua_2012_pregnancy_pbpk_midazolam.R`, `Litjens_2023_linezolid_cns_pbpk.R`, `Yang_2023_diclazuril_chicken_pbpk.R`, `Kang_2023_artesunate_hamster_pbpk.R`, `TarnokiZach_2023_tb501_invitro.R` (`kp_monolayer`, cell-membrane to culture-medium).
 - **Notes:** Many PBPK models compute additional bare `kp_*` names that are qualifiers rather than tissues (`kp_free`, `kp_bound`, `kp_preg`) or per-tissue loop indices (`kp_i`); those are local `model()` intermediates and are intentionally not registered as canonicals.
+
+### dmonolayer, metflux (**canonical bare cell-monolayer diffusivity and zero-order metabolic loss per unit area**)
+- **Type:** bare-pk
+- **Role:** Bare counterparts of `ldmonolayer` (diffusivity within a cell monolayer, area / time) and `lmetflux` (zero-order metabolic loss per unit barrier area, amount / time / area), used inside `model()` as `dmonolayer <- exp(ldmonolayer)` and `metflux <- exp(lmetflux)`.
+- **Source aliases:**
+  - `D`, `M` -- Tarnoki-Zach 2023 Table 3.
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example).
 
 ### kst, kfec, kbile (**canonical bare gastrointestinal transit and enterohepatic rate constants**)
 - **Type:** bare-pk
@@ -5449,6 +5472,32 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Source aliases:** `D`, `MembraneDiffusionCoefficient`
 - **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example)
 - **Notes:** Usually an *estimated* quantity (optimized against ex vivo circuit data) rather than a device constant, so it is drug-specific as well as filter-specific.
+
+### thmonolayer (**canonical cell-monolayer thickness**)
+- **Type:** paper-named-param
+- **Role:** Thickness of a cell monolayer (length) across which a diffusion PDE is solved by the method of lines; the grid spacing is `thmonolayer / N` for an `N`-node `monolayer_slab<n>` chain. The barrier-tissue sibling of `thfilter`.
+- **Source aliases:** `H` -- Tarnoki-Zach 2023 Table 3 (um).
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 10 um, fixed from histology)
+
+### perminsert (**canonical transwell insert-membrane permeability**)
+- **Type:** paper-named-param
+- **Role:** Diffusive permeability (length / time) of the porous transwell insert membrane that carries a cell monolayer, acting at the basal face between the monolayer and the basolateral medium: flux = `perminsert * sainsert * (C_basal / kp_monolayer - Cbasolateral)`. The device sibling of `permrbc`.
+- **Source aliases:** `P0` -- Tarnoki-Zach 2023 Table 3 and Equation 21 (mm/h).
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 5.33 mm/h, fixed from a cell-free insert run)
+- **Notes:** Measured from a cell-free insert, so it is device- and drug-specific but not cell-specific. Carry it in the units the paper prints and convert to the model's flow units in `model()`, recording the conversion in a comment.
+
+### sainsert (**canonical transwell insert-membrane area**)
+- **Type:** paper-named-param
+- **Role:** Growth (and exchange) area of a transwell insert membrane, i.e. the cross-sectional area of the cell monolayer and of the insert membrane beneath it. Multiplies every per-area flux of the barrier model (diffusive conductance, insert permeability, per-area metabolism). The device sibling of `safilter`.
+- **Source aliases:** `A` -- Tarnoki-Zach 2023 Sections 2.2 and 3.3 (cm^2).
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 0.6 cm^2)
+
+### v_apical, v_basolateral (**canonical transwell media volumes**)
+- **Type:** paper-named-param
+- **Role:** Volumes of the well-mixed `apical` and `basolateral` media of a transwell assay, so that `Capical = apical / v_apical` and `Cbasolateral = basolateral / v_basolateral`. Usually device constants fixed from the protocol.
+- **Source aliases:** `V_a`, `V_b` -- Tarnoki-Zach 2023 Equation 17 and the deposited `cell-sim-4` notebook (as heights `h_a`, `h_b` times the insert area).
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 0.5 mL and 1.7 mL)
+- **Notes:** The basolateral volume is the well-mixed medium of the transport model; a separate sampling sub-volume (Tarnoki-Zach 2023 Equation 17, 110 uL) belongs to a sampling model and is not this parameter.
 
 ### krbc (**canonical red-cell to plasma concentration ratio**)
 - **Type:** paper-named-param
