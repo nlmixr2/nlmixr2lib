@@ -74,7 +74,7 @@ Xu_2024_umifenovirUp_nitazoxanideDown <- function() {
     # (R2 = 0.861).
     ic50_nitazoxanide_int <- 7.38
     label("Nitazoxanide IC50, quadratic intercept (uM)") # Supplementary Figure S5B, IC50,N = -0.37 C_A^2 + 1.17 C_A + 7.38
-    ic50_nitazoxanide_lin <- 1.17
+    ic50_nitazoxanide_slope <- 1.17
     label("Nitazoxanide IC50, linear coefficient in C_A (unitless)") # Supplementary Figure S5B, 1.17 C_A
     ic50_nitazoxanide_quad <- -0.37
     label("Nitazoxanide IC50, quadratic coefficient in C_A (1/uM)") # Supplementary Figure S5B, -0.37 C_A^2
@@ -107,7 +107,7 @@ Xu_2024_umifenovirUp_nitazoxanideDown <- function() {
     # at 0-5 uM umifenovir (Supplementary Table S9); at 10 uM the fit did not
     # converge, so the functions are held at 5 uM.
     cfit <- min(cup, 5)
-    ic50_down <- ic50_nitazoxanide_int + ic50_nitazoxanide_lin * cfit + ic50_nitazoxanide_quad * cfit^2
+    ic50_down <- ic50_nitazoxanide_int + ic50_nitazoxanide_slope * cfit + ic50_nitazoxanide_quad * cfit^2
     hill_down <- hill_nitazoxanide_int + hill_nitazoxanide_amp * exp(-hill_nitazoxanide_kconc * cfit)
 
     # Equation 3: downstream (nitazoxanide) efficacy in the presence of umifenovir.

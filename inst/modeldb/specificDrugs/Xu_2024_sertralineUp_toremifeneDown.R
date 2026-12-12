@@ -86,7 +86,7 @@ Xu_2024_sertralineUp_toremifeneDown <- function() {
     # -0.90 C + 0.84 C^2 - 0.14 C^3 + 1.8.
     hill_toremifene_int <- 1.8
     label("Toremifene Hill coefficient, cubic intercept (unitless)") # Supplementary Figure S3 right-hand panel C, + 1.8
-    hill_toremifene_lin <- -0.90
+    hill_toremifene_slope <- -0.90
     label("Toremifene Hill coefficient, linear coefficient in C_S (1/uM)") # Supplementary Figure S3 right-hand panel C, -0.90 (printed against C^3; see the note above)
     hill_toremifene_quad <- 0.84
     label("Toremifene Hill coefficient, quadratic coefficient in C_S (1/uM^2)") # Supplementary Figure S3 right-hand panel C, 0.84 C^2
@@ -113,7 +113,7 @@ Xu_2024_sertralineUp_toremifeneDown <- function() {
     # identifiable, so the functions are held at 5 uM.
     cfit <- min(cup, 5)
     ic50_down <- ic50_toremifene_int + ic50_toremifene_amp * exp(-ic50_toremifene_kconc * cfit)
-    hill_down <- hill_toremifene_int + hill_toremifene_lin * cfit + hill_toremifene_quad * cfit^2 + hill_toremifene_cub * cfit^3
+    hill_down <- hill_toremifene_int + hill_toremifene_slope * cfit + hill_toremifene_quad * cfit^2 + hill_toremifene_cub * cfit^3
 
     # Equation 3: downstream (toremifene) efficacy in the presence of sertraline.
     eff_down <- 0

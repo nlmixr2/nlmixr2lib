@@ -85,7 +85,7 @@ Xu_2024_nitazoxanideUp_remdesivirDown <- function() {
     # right-hand panel C (R2 = 0.984).
     hill_remdesivir_int <- 2.74
     label("Remdesivir Hill coefficient, cubic intercept (unitless)") # Supplementary Figure S4 right-hand panel C, n_R = 0.40 C_N^3 - 2.82 C_N^2 + 3.78 C_N + 2.74
-    hill_remdesivir_lin <- 3.78
+    hill_remdesivir_slope <- 3.78
     label("Remdesivir Hill coefficient, linear coefficient in C_N (1/uM)") # Supplementary Figure S4 right-hand panel C, 3.78 C_N
     hill_remdesivir_quad <- -2.82
     label("Remdesivir Hill coefficient, quadratic coefficient in C_N (1/uM^2)") # Supplementary Figure S4 right-hand panel C, -2.82 C_N^2
@@ -112,7 +112,7 @@ Xu_2024_nitazoxanideUp_remdesivirDown <- function() {
     # identifiable, so the functions are held at 5 uM.
     cfit <- min(cup, 5)
     ic50_down <- ic50_remdesivir_int + ic50_remdesivir_amp * exp(-ic50_remdesivir_kconc * cfit)
-    hill_down <- hill_remdesivir_int + hill_remdesivir_lin * cfit + hill_remdesivir_quad * cfit^2 + hill_remdesivir_cub * cfit^3
+    hill_down <- hill_remdesivir_int + hill_remdesivir_slope * cfit + hill_remdesivir_quad * cfit^2 + hill_remdesivir_cub * cfit^3
 
     # Equation 3: downstream (remdesivir) efficacy in the presence of
     # nitazoxanide. The guard keeps a zero remdesivir concentration at zero

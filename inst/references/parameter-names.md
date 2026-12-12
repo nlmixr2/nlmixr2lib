@@ -116,13 +116,16 @@ required for them, and `covEffectPattern` already admits the `e_` forms.
   term, `_kconc` the exponential decay constant per unit of the driving
   concentration (`ic50_bepridil_int + ic50_bepridil_amp * exp(-ic50_bepridil_kconc * C)`),
   `_c50` and `_hill` the half-change point and exponent of a sigmoid term, and
-  `_lin` / `_quad` / `_cub` the first-, second- and third-power coefficients of
-  a polynomial. `_lin` is used here, against the advice above, because an
+  `_slope` / `_quad` / `_cub` the first-, second- and third-power coefficients
+  of a polynomial (`hill_bepridil_int + hill_bepridil_slope * C +
+  hill_bepridil_quad * C^2 + hill_bepridil_cub * C^3`). The linear term is
+  suffixed here, unlike the unsuffixed linear term above, because an
   unsuffixed `hill_<drug>` would read as that drug's own Hill coefficient,
-  which the same models also carry. Founding examples: the eight
+  which the same models also carry; it is `_slope` rather than `_lin` because
+  `_lin` means a linear clearance component. Founding examples: the eight
   `Xu_2024_*Up_*Down.R` two-way pharmacodynamic models, where the downstream
   drug's IC50 and Hill coefficient are functions of the upstream drug's
-  concentration.
+  concentration. Ratified by the maintainers 2026-12-10.
 
 Founding example: `Wahlquist_2024_propofol.R` (symbolic-regression network
 covariate model on all four inter-compartmental rate constants, the

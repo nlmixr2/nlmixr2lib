@@ -83,7 +83,7 @@ Xu_2024_nitazoxanideUp_umifenovirDown <- function() {
     # S5 right-hand panel C (R2 = 0.46).
     hill_umifenovir_int <- 3.92
     label("Umifenovir Hill coefficient, quadratic intercept (unitless)") # Supplementary Figure S5 right-hand panel C, n_A = -0.48 C_N^2 + 2.17 C_N + 3.92
-    hill_umifenovir_lin <- 2.17
+    hill_umifenovir_slope <- 2.17
     label("Umifenovir Hill coefficient, linear coefficient in C_N (1/uM)") # Supplementary Figure S5 right-hand panel C, 2.17 C_N
     hill_umifenovir_quad <- -0.48
     label("Umifenovir Hill coefficient, quadratic coefficient in C_N (1/uM^2)") # Supplementary Figure S5 right-hand panel C, -0.48 C_N^2
@@ -108,7 +108,7 @@ Xu_2024_nitazoxanideUp_umifenovirDown <- function() {
     # identifiable, so the functions are held at 5 uM.
     cfit <- min(cup, 5)
     ic50_down <- ic50_umifenovir_int + ic50_umifenovir_amp * exp(-ic50_umifenovir_kconc * cfit)
-    hill_down <- hill_umifenovir_int + hill_umifenovir_lin * cfit + hill_umifenovir_quad * cfit^2
+    hill_down <- hill_umifenovir_int + hill_umifenovir_slope * cfit + hill_umifenovir_quad * cfit^2
 
     # Equation 3: downstream (umifenovir) efficacy in the presence of nitazoxanide.
     eff_down <- 0

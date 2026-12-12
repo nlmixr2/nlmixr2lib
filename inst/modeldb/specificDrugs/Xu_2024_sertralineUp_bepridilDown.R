@@ -82,7 +82,7 @@ Xu_2024_sertralineUp_bepridilDown <- function() {
     # (R2 = 0.979).
     hill_bepridil_int <- 6.04
     label("Bepridil Hill coefficient, cubic intercept (unitless)") # Supplementary Figure S2F, n_B = -0.18 C_S^3 + 1.36 C_S^2 - 3.06 C_S + 6.04
-    hill_bepridil_lin <- -3.06
+    hill_bepridil_slope <- -3.06
     label("Bepridil Hill coefficient, linear coefficient in C_S (1/uM)") # Supplementary Figure S2F, -3.06 C_S
     hill_bepridil_quad <- 1.36
     label("Bepridil Hill coefficient, quadratic coefficient in C_S (1/uM^2)") # Supplementary Figure S2F, 1.36 C_S^2
@@ -109,7 +109,7 @@ Xu_2024_sertralineUp_bepridilDown <- function() {
     # 10 uM they were not identifiable, so the functions are held at 5 uM.
     cfit <- min(cup, 5)
     ic50_down <- ic50_bepridil_int + ic50_bepridil_amp * exp(-ic50_bepridil_kconc * cfit)
-    hill_down <- hill_bepridil_int + hill_bepridil_lin * cfit + hill_bepridil_quad * cfit^2 + hill_bepridil_cub * cfit^3
+    hill_down <- hill_bepridil_int + hill_bepridil_slope * cfit + hill_bepridil_quad * cfit^2 + hill_bepridil_cub * cfit^3
 
     # Equation 3: downstream (bepridil) efficacy in the presence of sertraline.
     eff_down <- 0
