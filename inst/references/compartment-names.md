@@ -8683,6 +8683,24 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Notes:** Spelled out, following the drug-name suffixes `sunitinib` / `osimertinib` / `rosuvastatin`, because the metabolite is itself a marketed drug with an INN; the development code `TQ-B3101M` is recorded as the source alias instead. A model in which crizotinib is the DOSED drug uses the bare canonical names (`central`, `Cc`) and needs no suffix. Every clearance and volume carrying this suffix in the founding model is apparent in the compound sense `X/Fm`.
 
 
+### ub (**canonical unconjugated-bilirubin suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Unconjugated (indirect) bilirubin, the haem-breakdown product taken up by the hepatocyte and glucuronidated there to conjugated bilirubin (`cb`). Gives `central_ub` (plasma) and `liver_ub` (hepatocyte) pools, the `lkm_ub` OATP Michaelis constant and the `Cc_ub` plasma output.
+- **Source aliases:**
+  - `UB`, `UBp`, `UBc` -- Levitt 2023 throughout (plasma and cell unconjugated bilirubin).
+  - `indirect bilirubin` -- clinical-laboratory name.
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; states held as concentrations in mg/dL).
+- **Notes:** Paired with `cb`. Two-letter token chosen to match the paper's own abbreviations, in the style of `sa` / `gx` / `h4`. Bilirubin is endogenous, so neither species is a "parent": both carry a suffix and the model has no bare `central` / `Cc`.
+
+### cb (**canonical conjugated-bilirubin suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Conjugated (direct) bilirubin, the mono- and diglucuronides formed from unconjugated bilirubin (`ub`) by hepatocyte UGT1A1, secreted into bile and, through MRP efflux and OATP reuptake, recycled between hepatocyte and plasma. Gives `central_cb` (plasma) and `liver_cb` (hepatocyte) pools, the `lkm_cb` OATP Michaelis constant and the `Cc_cb` plasma output.
+- **Source aliases:**
+  - `CB`, `CBp`, `CBc` -- Levitt 2023 throughout (plasma and cell conjugated bilirubin).
+  - `direct bilirubin` -- clinical-laboratory name.
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example).
+- **Notes:** Paired with `ub`. Distinct from the generic `gluc` suffix (an unspecified glucuronide of a dosed parent): conjugated bilirubin is a named endogenous analyte measured clinically in its own right. Does not cover delta-bilirubin (CB covalently bound to albumin), which would need its own token.
+
 ## Cell-type suffixes (Friberg multi-cell-type chains)
 
 Cell-type suffixes used with Friberg-style `circ_<celltype>` myelosuppression compartments and `precursor1_<celltype>`... `precursorN_<celltype>` maturation chains for paired-output multi-cell models.

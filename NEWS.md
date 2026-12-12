@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Levitt 2023 unconjugated and conjugated bilirubin ([doi:10.2147/CEG.S438140](https://doi.org/10.2147/CEG.S438140)) -- normal adults and hyperbilirubinemic pathologies (Gilbert's, hemolysis, Dubin-Johnson, Rotor, biliary atresia, alcoholic cirrhosis).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

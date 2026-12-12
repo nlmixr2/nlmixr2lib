@@ -696,8 +696,24 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `CL-EFV,UGT` -- Heathman 2024 paper notation (parent EFV cleared via UGT2B7).
   - `CL-8OH,UGT` -- Heathman 2024 paper notation when applied to the 8-OH metabolite (in that role the canonical name is `lcl_ugt_8oh`).
-- **Example models:** `Heathman_2024_efavirenz.R`.
+- **Example models:** `Heathman_2024_efavirenz.R`; `Levitt_2023_bilirubin.R` (`lcl_ugt` = RGlu, hepatocyte glucuronidation of unconjugated bilirubin, a clearance acting on the cell concentration).
 - **Notes:** Founding example: `Heathman_2024_efavirenz.R` (parent CL-EFV,UGT = 0.0504 L/h; constant in time).
+
+### lcl_bile, cl_bile (**canonical biliary secretion clearance**)
+- **Type:** log-transformed-pk
+- **Role:** First-order clearance (volume / time) that moves a species from a hepatocyte or liver pool into bile and out of the model: the flux is `cl_bile * <liver concentration>`. Written as a clearance, so its units are volume per time.
+- **Source aliases:**
+  - `RBile` -- Levitt 2023 eq. 6 and Table 2 (2082 dL/day; the paper calls it a rate constant but gives it in dL/day).
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; biliary secretion of hepatocyte conjugated bilirubin).
+- **Notes:** Distinct from `lkbile`, a first-order rate constant (1 / time). Use `lcl_bile` when the source parameterises biliary excretion as a clearance acting on a concentration, `lkbile` when it acts on an amount. Ratified 2026-12-10 with the Levitt 2023 extraction.
+
+### lps_<tissue>, ps_<tissue> (**canonical bidirectional passive permeability clearance between plasma and a tissue**)
+- **Type:** log-transformed-pk
+- **Role:** Passive (diffusive) permeability-surface-area clearance (volume / time) between plasma and the named tissue, applied to the concentration gradient in both directions: the net flux into the tissue is `ps_<tissue> * (C_plasma - C_tissue)`. `<tissue>` must be a canonical compartment.
+- **Source aliases:**
+  - `P` -- Levitt 2023 eq. 2 and Table 2 (passive UB permeability, 151 dL/day).
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `lps_liver`, passive unconjugated-bilirubin exchange between plasma and hepatocyte alongside OATP uptake).
+- **Notes:** One clearance acting on a gradient, unlike the `lclin_<tissue>` / `lclef_<tissue>` pair whose two legs are independent. Shares the `ps_` token with `ps_bc_plasma`. Ratified 2026-12-10 with the Levitt 2023 extraction.
 
 ### ld1 (**canonical log-transformed zero-order absorption duration**)
 - **Type:** log-transformed-pk
@@ -833,7 +849,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Type:** log-transformed-pk
 - **Role:** Influx / efflux permeation clearance pair across a membrane INSIDE a resolved tissue, i.e. between two named sub-spaces of one organ rather than between plasma and a tissue (volume / time). Destination-suffixed members of the bare `lclin` / `lclef` pair, added for the same reason the `lq_<destination>` family exists: bare `lclin` / `lclef` are scoped to "plasma central to a tissue ECF compartment", so a transfer whose donor is itself a tissue sub-space needs its own token or a reader will mis-assign the donor compartment.
 - **Source aliases:** `fb*PSinf` (influx), `fu*PSeff` (efflux) -- Yoshii 2016 Table I and eqs. (3), (4).
-- **Example models:** `Yoshii_2016_acotiamide_rat_pbpk.R` (`lclin_stomach` = `fb*PSinf` = 0.174 mL/min fixed from the authors' earlier integration-plot analysis; `lclef_stomach` = `fu*PSeff` = 0.00600 mL/min fitted); `Dias_2026_vildagliptin_rat.R` and `Dias_2026_vildagliptin_human.R` (plasma-to-tissue use: `lclin_muscle` / `lclef_muscle` = Qin,muscle / Qout,muscle and `lclin_liver` / `lclef_liver` = Qin,liver / Qout,liver, Dias 2026 Table 1, with `lv_muscle` / `lv_liver` for the tissue volumes).
+- **Example models:** `Yoshii_2016_acotiamide_rat_pbpk.R` (`lclin_stomach` = `fb*PSinf` = 0.174 mL/min fixed from the authors' earlier integration-plot analysis; `lclef_stomach` = `fu*PSeff` = 0.00600 mL/min fitted); `Dias_2026_vildagliptin_rat.R` and `Dias_2026_vildagliptin_human.R` (plasma-to-tissue use: `lclin_muscle` / `lclef_muscle` = Qin,muscle / Qout,muscle and `lclin_liver` / `lclef_liver` = Qin,liver / Qout,liver, Dias 2026 Table 1, with `lv_muscle` / `lv_liver` for the tissue volumes). `Levitt_2023_bilirubin.R` (`lclef_liver` = RMRP, hepatocyte-to-plasma MRP efflux of conjugated bilirubin, used without an `lclin_liver` partner because hepatic uptake is saturable OATP transport, `lvmax` / `lkm_cb`).
 - **Notes:** The two legs are independent, not a single clearance applied in both directions -- in the founding example influx exceeds efflux by a factor of 29, which is what makes the drug accumulate in the organ. A permeation clearance of this kind is typically a *permeability-surface-area product multiplied by a free fraction*, so it is blood-flow independent; that independence is the usual published evidence for carrier-mediated rather than perfusion-limited uptake, and it is why such a model carries this pair ALONGSIDE `lq_<organ>` rather than instead of it. **Second use: plasma central to more than one named tissue.** A compartmental model in which plasma `central` exchanges with two or more named tissue compartments, each through its own influx and efflux clearance (typically microdialysis models sampling several tissues), cannot use the bare `lclin` / `lclef` pair, which names only one tissue. There the suffix names the tissue compartment that exchanges with `central`: `clin_<tissue>` moves drug from `central` into `<tissue>` (`clin_<tissue> / vc * central`) and `clef_<tissue>` moves it back (`clef_<tissue> / v_<tissue> * <tissue>`). Read the donor of each leg off the model's ODEs: in this use it is always `central`, whereas in the founding PBPK use it is another sub-space of the same organ.
 
 ### lkamax (**canonical log-transformed Weibull-absorption asymptotic maximum rate constant**)
@@ -4946,6 +4962,31 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `sp` ("switching time-point") -- Mistry 2018 notation.
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
+
+### fold_kin (**canonical fold multiplier on an endogenous production rate**)
+- **Type:** paper-named-param
+- **Role:** Unitless factor multiplying the zero-order production rate `kin` of an endogenous species to represent a pathological increase in production (1 = normal).
+- **Source aliases:**
+  - `Fraction Increase in M` -- Levitt 2023 Table 5 (hemolytic anemia; 2.7 reproduces the clinical UB of 1.46 mg/dL).
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `fixed(1)` in `ini()`, overridden to simulate hemolysis).
+- **Notes:** A scenario input held at 1, not an estimate. Ratified 2026-12-10 with the Levitt 2023 extraction.
+
+### frac_cl_<component> (**canonical fraction of a normal clearance arm remaining in a disease state**)
+- **Type:** paper-named-param
+- **Role:** Fraction (0-1) of the normal value of the clearance arm `cl_<component>` that remains in a pathology, applied as `cl_<component> <- exp(lcl_<component>) * frac_cl_<component>` (1 = normal). `<component>` is a registered clearance-component token.
+- **Source aliases:**
+  - `Fractional Decrease in RBile` -- Levitt 2023 Table 3 (`frac_cl_bile`; Dubin-Johnson 0.046, biliary atresia 0.02).
+  - `Fraction Decrease in RGlu` -- Levitt 2023 Table 4 (`frac_cl_ugt`; Gilbert's 0.072, Crigler-Najjar 0.014).
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `frac_cl_bile` and `frac_cl_ugt`, both `fixed(1)`).
+- **Notes:** The source tables call these a "fractional decrease" but tabulate the fraction REMAINING (0.1 = one tenth of normal); the canonical name follows the arithmetic. Ratified 2026-12-10 with the Levitt 2023 extraction.
+
+### fr_liver (**canonical hepatic functional-impairment fraction**)
+- **Type:** paper-named-param
+- **Role:** Global fraction (0-1) of normal hepatocellular function in chronic liver disease, which scales several hepatic rate parameters at once by paper-specific functions of it (1 = normal).
+- **Source aliases:**
+  - `FR` -- Levitt 2023 eqs. 15-16 and Table 6 ('functional impairment parameter'; VM and RBile scale by FR, P, RGlu and RMRP by `kappa * FR` with `kappa = 8 / (1 + 7 * FR)`).
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; alcoholic cirrhosis, `fixed(1)`).
+- **Notes:** The mapping from `fr_liver` to each rate is defined in the model body, not by the name; read the model. Not a Child-Pugh or MELD score and not a covariate column. Ratified 2026-12-10 with the Levitt 2023 extraction.
 
 ## Nested (multi-level) random effects
 
