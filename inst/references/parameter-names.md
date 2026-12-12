@@ -592,7 +592,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
   - `CLlast` -- Dam 2024 Supplementary 2, Table S1 and Figure S1.
   - `CLinduced` -- Dam 2024 main-text Results; Wurthwein 2017 (Eur J Drug Metab Pharmacokinet 42:955), the structure Dam 2024 extends.
 - **Example models:** `Dam_2024_pegasparaginase.R` (founding example; 198 L/day at 70 kg, RSE 60.6%, beside `lcl` = 0.202 L/day out of each of the ten compartments).
-- **Notes:** Named by POSITION rather than mechanism because the paper uses both 'last' and 'induced' for it and 'induced' collides with enzyme-induction clearance (`Wang_2014_vatalanib.R` CL_induced). Models in which the terminal-compartment loss equals the transit clearance itself (`Wurthwein_2021_pegasparaginase.R`, `Siebel_2022_pegasparaginase.R`, where the source set CLinduced = Qtr) need no `lcl_last`.
+- **Notes:** Named by POSITION rather than mechanism because the paper uses both 'last' and 'induced' for it and 'induced' collides with enzyme-induction clearance (`Wang_2014_vatalanib.R` CL_induced; `LohyDas_2018_artemether.R` computes `cl_induced <- cl * enzyme`). Ratified by the maintainers 2026-12-10 (sidecar oasweep_PMC10997509 q1, option A) over `lcl_induced`. Models in which the terminal-compartment loss equals the transit clearance itself (`Wurthwein_2021_pegasparaginase.R`, `Siebel_2022_pegasparaginase.R`, where the source set CLinduced = Qtr) need no `lcl_last`.
 
 ### lcl_nonren (**canonical log-transformed non-renal clearance arm**)
 - **Type:** log-transformed-pk
@@ -2766,7 +2766,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `Emax` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 ('Maximum relative time-dependent increase in Qtr').
 - **Example models:** `Dam_2024_pegasparaginase.R` (founding example; 58.1, active only in the `MIX_INCREASING_CLEARANCE = 1` class).
-- **Notes:** Member of the sigmoidal-in-time `<param>_time_max` / `<param>_t50` / `<param>_time_hill` family ([[cl_time_max]], [[ec50_time_max]]), on the transit clearance of a de-PEGylation chain instead of the elimination clearance.
+- **Notes:** Member of the sigmoidal-in-time `<param>_time_max` / `<param>_t50` / `<param>_time_hill` family ([[cl_time_max]], [[ec50_time_max]]), on the transit clearance of a de-PEGylation chain instead of the elimination clearance. Ratified with [[q_t50]] and [[q_time_hill]] by the maintainers 2026-12-10 (sidecar oasweep_PMC10997509 q2, option A) over reusing the `cl_time_*` names: the term multiplies Qtr, not the elimination clearance.
 
 ### q_t50 (**canonical half-time of a sigmoidal-in-time intercompartmental or transit clearance change**)
 - **Type:** bare-pk
@@ -2774,7 +2774,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `T50` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 (time since the first peg-asparaginase dose).
 - **Example models:** `Dam_2024_pegasparaginase.R` (founding example; 49.6 days, IIV 72.5% CV).
-- **Notes:** Named without a `time` infix because `t50` already denotes a time, matching [[cl_t50]] and [[ec50_t50]].
+- **Notes:** Named without a `time` infix because `t50` already denotes a time, matching [[cl_t50]] and [[ec50_t50]]. Ratified 2026-12-10 with [[q_time_max]].
 
 ### q_time_hill (**canonical Hill coefficient of a sigmoidal-in-time intercompartmental or transit clearance change**)
 - **Type:** paper-named-param
@@ -2782,7 +2782,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `HILL` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 ('Sigmoidicity factor for time-dependent increase in Qtr').
 - **Example models:** `Dam_2024_pegasparaginase.R` (founding example; 13.1, IIV 119.9% CV).
-- **Notes:** Distinct from [[hill]] (exponent on concentration). Sibling of [[cl_time_hill]] and [[ec50_time_hill]].
+- **Notes:** Distinct from [[hill]] (exponent on concentration). Sibling of [[cl_time_hill]] and [[ec50_time_hill]]. Ratified 2026-12-10 with [[q_time_max]].
 
 ### lki50 (**canonical log-transformed half-maximal upstream-biomarker level driving a downstream effect rate**)
 - **Type:** paper-named-param
