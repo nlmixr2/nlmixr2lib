@@ -10816,8 +10816,12 @@ navbar:
         href: articles/Zhang_2023_valproic_acid_protein_binding.html
       - text: "Valproic acid pediatric (Williams 2012)"
         href: articles/Williams_2012_valproic_acid_pediatric.html
+      - text: "Valsartan (GonzalezAlvarez 2024)"
+        href: articles/GonzalezAlvarez_2024_valsartan.html
       - text: "Valsartan (Kim 2015)"
         href: articles/Kim_2015_valsartan.html
+      - text: "Valsartan gis (GonzalezAlvarez 2024)"
+        href: articles/GonzalezAlvarez_2024_valsartan.html
       - text: "Valsartan pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
       - text: "Vancomycin (Abramavicius 2021)"
@@ -12547,6 +12551,7 @@ articles:
   - articles/Goncalves_2017_primaquine
   - articles/Gong_2023_pemigatinib
   - articles/Gong_2025_talquetamab
+  - articles/GonzalezAlvarez_2024_valsartan
   - articles/GonzalezSales_2015_testosterone
   - articles/GonzalezSales_2024_imetelstat
   - articles/Goryanin_2026_semaglutide_aging_qsp

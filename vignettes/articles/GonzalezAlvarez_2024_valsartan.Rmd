@@ -1,0 +1,445 @@
+---
+title: "Valsartan (Gonzalez-Alvarez 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Valsartan (Gonzalez-Alvarez 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("GonzalezAlvarez_2024_valsartan"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics16030390> (open access)
+* Supplement: equations of both models, <https://www.mdpi.com/article/10.3390/pharmaceutics16030390/s1>
+
+Gonzalez-Alvarez et al. explain the bioequivalence (BE) outcomes of three
+320 mg valsartan / 25 mg hydrochlorothiazide fixed-dose tablets. The
+reference is Co-Diovan Forte. The two generic candidates are named by the
+paper for their BE outcome: `VALS_BE/HCTZ_Low` (valsartan bioequivalent)
+and `VALS_Supra/HCTZ_BE` (valsartan above the acceptance range). The paper
+contributes two models, packaged as two files that share this article:
+
+* `GonzalezAlvarez_2024_valsartan_gis`: an in vitro mass-transport model of
+  dissolution, stomach precipitation and transit through the three chambers
+  of a gastrointestinal simulator (GIS). It is fitted to the GIS dissolution
+  data (Table 4, Figure 3).
+* `GonzalezAlvarez_2024_valsartan`: the in vivo physiologically based
+  biopharmaceutic model (PBBM). It uses the same luminal structure with
+  scaled GIS coefficients, absorption from duodenum and jejunum at
+  `2 * DF / R * Peff`, and a two-compartment disposition model (Tables 5
+  and 7, Figure 4).
+
+The formulation is chosen with the indicators `FORM_VALSARTAN_LOW` and
+`FORM_VALSARTAN_SUPRA`. Co-Diovan Forte is the product when both are 0.
+
+**Read this first.** Both models are encoded exactly as the supplement and
+tables print them. As printed, neither reproduces the paper's own results.
+The in vivo model under-predicts the Table 8 exposures about 6- to 11-fold,
+and the GIS model misses the Figure 3 fits by more than 10-fold for the
+reference and `Low` tablets (and 2- to 3-fold for `Supra`). The section [Reproducibility](#reproducibility) shows the
+miss and what the maintainers checked. The models are packaged so that the
+published structure is available and auditable. They are **not suitable
+for prediction** until the discrepancy is resolved with the authors.
+
+# Population
+
+The in vivo data come from two single-dose, randomised, open-label,
+two-period, two-sequence crossover BE studies of 48 healthy volunteers each
+under fasting conditions (Section 2.2):
+
+* Co-Diovan Forte against `VALS_BE/HCTZ_Low`, completed by 44 subjects, with
+  sampling over 48 h;
+* Co-Diovan Forte against `VALS_Supra/HCTZ_BE`, completed by 46 subjects,
+  with sampling over 72 h.
+
+No demographics are reported. The PBBM was fitted to the mean plasma
+profiles (Figure 4), and it is deterministic, with no between-subject or
+residual variability (Discussion). The in vitro data are four tablets per
+product in the GIS under fasted-state conditions (Table 2, Section 3.1).
+
+```{r population}
+str(readModelDb("GonzalezAlvarez_2024_valsartan")()$population)
+```
+
+# Model structure
+
+Each luminal segment (stomach `s`, duodenum `d`, jejunum `j`) holds an
+undissolved amount `X_ud` (states `*_undissolved`) and a dissolved amount
+`X_d` (states `stomach`, `duodenum`, `jejunum`). Dissolution in a segment
+with volume `V` and solubility `Cs` is
+
+`Z * (X_d + X_ud)^(1/3) * X_ud^(2/3) * (Cs - X_d / V)`.
+
+Dissolved drug precipitates in the stomach at
+`kpre * (X_d(s) - Cend * V_s)`. The volumes and flows follow the supplement:
+
+* the stomach volume is `V_s = V_s,0 * exp(-ln2 / t1/2G * t)`;
+* the duodenal volume `V_d` is constant;
+* the jejunal volume is `V_j = V_s,0 * (1 - exp(-ln2 / t1/2G * t)) + 2 * ksec * t`;
+* the flow out of the stomach is `-dV_s/dt + ksec`, and the flow out of the
+  duodenum is that plus a second `ksec`;
+* after 45 min, time is frozen in the volume equations and both secretions
+  stop, so luminal flow stops.
+
+In vivo, three terms are added: dissolved drug is absorbed from the
+duodenum and jejunum at `2 * DF / R * Peff`; both jejunal pools transit
+onward at `kt`; and absorbed drug enters the central compartment
+multiplied by `Fsys`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Luminal ODEs, GIS | n/a | Supplement, 'Mass Equations for GIS' |
+| Luminal and systemic ODEs, in vivo | n/a | Supplement, 'Mass Equations for in vivo plasma predictions' |
+| `V_s`, `V_d`, `V_j`, `ksec`, 45-min cap | n/a | Supplement, volume equations (page 2) |
+| `Cp = X_cen / V_c` | n/a | Supplement, 'Plasma drug concentration' |
+| `lvc` (Vc/Fsys) | 25,120.7 mL | Table 5 |
+| `lkel`, `lk12`, `lk21` | 0.26753, 0.06743, 0.05925 1/h | Table 5 |
+| `fsys` | 0.39 | Table 7 |
+| `lkt_jejunum` | 0.0056 1/min | Table 7; supplement 'Definition of terms' |
+| `radius`, `dflat` | 1.5 cm, 2 | Table 7; supplement 'Definition of terms' |
+| `v_stomach0`, `v_duodenum`, `ksec` | 300 mL, 50 mL, 1 mL/min | Table 3; Table 2; Section 2.3 |
+| `sol_stomach`, `sol_intestine` | 0.08, 9.21 mg/mL | Table 3 (Cs at pH 2.0 and pH 6.8) |
+| `cend_stomach` | 0.08 mg/mL | not printed; see Assumptions |
+| `thalf_ge` (GIS) | 8 min | Table 3; Section 2.3 |
+| `thalf_ge`, `_low`, `_supra` (in vivo) | 13, 15, 13 min | Table 7 |
+| `tcut`, `_low`, `_supra` | 600, 360, 600 min | Table 7; Section 3.2 |
+| `lpeff`, `_low`, `_supra` | 41.6, 47.0, 59.5 x 10^-4 cm/min | Table 7 |
+| GIS `lkpre`, `lzs`, `lzd`, `lzj` (three products each) | see model file | Table 4 |
+| In vivo `lkpre`, `lzs`, `lzd`, `lzj` (three products each) | see model file | Table 7 (Table 4 x 0.2, x 4, x 4, x 10) |
+
+# In vitro GIS model (Figure 3)
+
+```{r gis-sim}
+mod_gis <- readModelDb("GonzalezAlvarez_2024_valsartan_gis")
+
+products <- tibble::tibble(
+  id = 1:3,
+  product = c("CoDiovan", "VALS_BE/HCTZ_Low", "VALS_Supra/HCTZ_BE"),
+  FORM_VALSARTAN_LOW = c(0L, 1L, 0L),
+  FORM_VALSARTAN_SUPRA = c(0L, 0L, 1L)
+)
+
+make_events <- function(obs_times) {
+  dose <- products |>
+    dplyr::mutate(time = 0, amt = 320, evid = 1L, cmt = "stomach_undissolved")
+  obs <- tidyr::crossing(products, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "stomach")
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_gis <- make_events(seq(0, 90, by = 0.5))
+sim_gis <- rxode2::rxSolve(
+  mod_gis,
+  events = ev_gis,
+  keep = "product",
+  atol = 1e-10, rtol = 1e-8
+) |>
+  as.data.frame()
+
+# The GIS is a closed system: the six luminal amounts must sum to the dose.
+gis_total <- with(sim_gis, stomach_undissolved + stomach + duodenum_undissolved +
+  duodenum + jejunum_undissolved + jejunum)
+stopifnot(all(abs(gis_total - 320) < 1e-3))
+```
+
+```{r figure-3, fig.width = 7, fig.height = 6}
+sim_gis |>
+  dplyr::select(time, product, stomach, duodenum, jejunum) |>
+  tidyr::pivot_longer(c(stomach, duodenum, jejunum), names_to = "chamber", values_to = "dissolved") |>
+  dplyr::mutate(chamber = factor(chamber, c("stomach", "duodenum", "jejunum"))) |>
+  ggplot(aes(time, dissolved, colour = product)) +
+  geom_line() +
+  facet_wrap(~chamber, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Dissolved amount (mg)",
+    title = "GIS dissolved amounts per chamber, Table 4 parameters as printed",
+    caption = "Counterpart of Figure 3 of Gonzalez-Alvarez 2024."
+  )
+```
+
+The table compares the simulated landmarks with approximate values read
+by the maintainers from the fitted (dashed) lines of Figure 3. The figure
+values are read by eye and carry an uncertainty of about 1 mg; the
+mismatch is much larger than that.
+
+```{r gis-compare}
+landmark <- function(d) {
+  d |>
+    dplyr::summarise(
+      stomach_peak = max(stomach),
+      duodenum_at_35 = duodenum[time == 35],
+      jejunum_at_90 = jejunum[time == 90],
+      .by = product
+    )
+}
+fig3 <- tibble::tribble(
+  ~product, ~stomach_peak_fig3, ~duodenum_at_35_fig3, ~jejunum_at_90_fig3,
+  "CoDiovan", 9, 10, 53,
+  "VALS_BE/HCTZ_Low", 11, 9, 53,
+  "VALS_Supra/HCTZ_BE", 21, 11, 66
+)
+gis_cmp <- landmark(sim_gis) |>
+  dplyr::left_join(fig3, by = "product")
+stopifnot(nrow(gis_cmp) == 3L, !anyNA(gis_cmp))
+gis_cmp |>
+  dplyr::relocate(product, stomach_peak, stomach_peak_fig3, duodenum_at_35, duodenum_at_35_fig3) |>
+  dplyr::rename(
+    "Product" = product,
+    "Stomach peak, sim (mg)" = stomach_peak,
+    "Stomach peak, Fig 3 (mg)" = stomach_peak_fig3,
+    "Duodenum 35 min, sim (mg)" = duodenum_at_35,
+    "Duodenum 35 min, Fig 3 (mg)" = duodenum_at_35_fig3,
+    "Jejunum 90 min, sim (mg)" = jejunum_at_90,
+    "Jejunum 90 min, Fig 3 (mg)" = jejunum_at_90_fig3
+  ) |>
+  knitr::kable(digits = 2, caption = "GIS model as printed vs Figure 3 fitted lines (read by eye).")
+```
+
+# In vivo PBBM (Figure 4, Table 8)
+
+```{r vivo-sim}
+mod <- readModelDb("GonzalezAlvarez_2024_valsartan")
+
+# Dense grid through 72 h, with the absorption cut-off times 360 and 600 min
+# on the grid so the solver does not step over the switch.
+ev_vivo <- make_events(sort(unique(c(seq(0, 4320, by = 5), 360, 600))))
+sim <- rxode2::rxSolve(
+  mod,
+  events = ev_vivo,
+  keep = "product",
+  atol = 1e-12, rtol = 1e-8, maxsteps = 1e6
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r figure-4, fig.width = 7, fig.height = 4}
+sim |>
+  ggplot(aes(time, Cc, colour = product)) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "Valsartan plasma concentration (mg/mL)",
+    title = "Simulated plasma profiles, Tables 5 and 7 as printed",
+    caption = paste(
+      "Counterpart of Figure 4 of Gonzalez-Alvarez 2024, whose predicted",
+      "curves peak at 5.8-6.9e-3 mg/mL."
+    )
+  )
+```
+
+## PKNCA against Table 8
+
+Table 8 reports Cmax and AUC0-t by the linear trapezoidal rule. The
+sampling windows were 48 h for the first study (Co-Diovan Forte and
+`VALS_BE/HCTZ_Low`) and 72 h for the second (`VALS_Supra/HCTZ_BE`). The
+reference product appears in both studies; its 48-h window is used here,
+matching Figure 4.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, product)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, product) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, product, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, product, time)
+
+dose_df <- ev_vivo |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, product)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | product + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | product + id)
+intervals <- data.frame(
+  product = products$product,
+  start = 0,
+  end = c(2880, 2880, 4320),
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    conc_obj, dose_obj,
+    intervals = intervals,
+    options = list(auc.method = "linear")
+  )
+)
+
+table8 <- tibble::tribble(
+  ~product, ~cmax, ~auclast,
+  "CoDiovan", 5.75e-3, 2.90,
+  "VALS_BE/HCTZ_Low", 6.39e-3, 3.14,
+  "VALS_Supra/HCTZ_BE", 6.94e-3, 2.95
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = table8,
+  by = "product",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "mg/mL", auclast = "mg*min/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (as printed) vs Table 8 'Predicted'. * differs by >20%."
+)
+```
+
+Every row is starred. The simulated exposures are about one-sixth to
+one-eleventh of the Table 8 predictions. The chunk below pins this
+discrepancy so that a change in the model's behaviour (for example, a
+correction from the authors) is noticed and this article is revisited.
+
+```{r gate-known-miss}
+ratio <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(product, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(table8, by = "product", suffix = c("_sim", "_pub")) |>
+  dplyr::mutate(
+    cmax_ratio = cmax_sim / cmax_pub,
+    auc_ratio = auclast_sim / auclast_pub
+  )
+stopifnot(nrow(ratio) == 3L, !anyNA(ratio$auc_ratio))
+# Deterministic model; realised AUC ratios 0.11 / 0.091 / 0.17 and Cmax
+# ratios 0.10 / 0.091 / 0.15 for CoDiovan / Low / Supra.
+stopifnot(
+  all(ratio$auc_ratio > 0.07 & ratio$auc_ratio < 0.2),
+  all(ratio$cmax_ratio > 0.07 & ratio$cmax_ratio < 0.2)
+)
+ratio |>
+  dplyr::select(product, cmax_ratio, auc_ratio) |>
+  dplyr::rename(
+    "Product" = product,
+    "Cmax ratio (sim / Table 8)" = cmax_ratio,
+    "AUC0-t ratio (sim / Table 8)" = auc_ratio
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Reproducibility {#reproducibility}
+
+The maintainers transcribed every term of the supplement's equations and
+every value of Tables 3, 4, 5 and 7. They found the following.
+
+1. **Table 5 cannot produce Table 8.** All the absorbed drug enters a
+   linear two-compartment model. AUC from 0 to infinity therefore cannot
+   exceed `Dose / (k10 * Vc/Fsys)`. That bound is reached only if the
+   whole dose is absorbed:
+
+   ```{r auc-bound}
+   pk <- readModelDb("GonzalezAlvarez_2024_valsartan")()$iniDf
+   vc_app <- exp(pk$est[pk$name == "lvc"])
+   k10 <- exp(pk$est[pk$name == "lkel"]) / 60
+   auc_max <- 320 / (k10 * vc_app)
+   auc_max
+   stopifnot(abs(auc_max - 2.857) < 0.001)
+   ```
+
+   Table 8, however, prints a predicted AUC0-t of 3.14 mg*min/mL for
+   `VALS_BE/HCTZ_Low`, above this bound. Table 8 also prints 2.90 and 2.95
+   for the other products, which would need almost complete absorption.
+   That cannot be reconciled with Fsys = 0.39 unless Fsys is not applied
+   to the absorbed flux, while Vc is then read as the apparent Vc/Fsys.
+   Under the printed equations, the fraction of the dose absorbed is only
+   about 0.10 to 0.20. Most of the drug leaves the duodenum undissolved,
+   because the duodenal outflow (about 18 mL/min through 50 mL) is much
+   faster than `Zd * Cs` dissolution. The jejunal `Zj` values
+   (10^-8 to 10^-12) dissolve essentially nothing.
+2. **Table 4 does not reproduce Figure 3 under the printed units.** With
+   amounts in mg, volumes in mL and Z in mL/mg/min, the reference tablet
+   dissolves less than 0.3 mg in the stomach, against about 9 mg in
+   Figure 3. The printed stomach coefficients of the reference and `Low`
+   tablets (2.4 and 3.3 x 10^-5) are four orders of magnitude below that of
+   `Supra` (0.287). Figure 3, however, shows stomach peaks that differ only
+   about two-fold. The maintainers tried rescaling all Z by a common factor,
+   including the factor 1000 that the supplement's litre-based volumes
+   would imply. No single factor fits all three products.
+3. **Quantities used but not given a value.** `Cend(s)`, the "final
+   concentration in GIS stomach", appears in the precipitation term but
+   has no value. `tcut` ("total transit time in the absorption window")
+   appears in no equation. No pH is assigned to the duodenal and jejunal
+   solubility. The resolutions are listed under Assumptions.
+
+The packaged model therefore shows the structure the authors published,
+not their numerical results. No parameter has been tuned to close the gap.
+The likeliest explanations are unit or scale conventions inside the
+authors' Phoenix WinNonlin implementation that the supplement does not
+record.
+
+# Assumptions and deviations
+
+- **Encoded as printed, despite the miss.** The equations follow the
+  supplement and the values follow Tables 3, 4, 5 and 7 verbatim. The
+  maintainers ratified packaging the printed model with this article,
+  rather than holding it until the authors respond, because a complete
+  verbatim reading exists. The 6- to 11-fold under-prediction of Table 8 is
+  shown above and is pinned by the `gate-known-miss` chunk.
+- **Central volume and Fsys.** Table 5 reports the apparent `Vc/Fsys`,
+  and the supplement applies `Fsys` to the absorption flux and divides by
+  `Vc`. The model uses `Vc = (Vc/Fsys) * Fsys` = 9,797 mL, which makes the
+  two consistent. Using 25,120.7 mL as `Vc` with `Fsys` on the flux would
+  lower the exposures a further 2.6-fold.
+- **Duodenal and jejunal solubility.** Table 3 lists the solubility at
+  pH 2.0, 4.5 and 6.8 without assigning segments. The stomach uses pH 2.0
+  (0.08 mg/mL), the pH of the GIS gastric medium (Table 2). The duodenum
+  and jejunum use pH 6.8 (9.21 mg/mL), the pH of the GIS duodenal buffer.
+  The pH 4.5 value is not used.
+- **`Cend(s)`** is not printed; it is set to the gastric solubility,
+  0.08 mg/mL. Because `kpre` is at most 4.8 x 10^-4 1/min in vivo and
+  2.4 x 10^-3 1/min in vitro, its value has a negligible effect.
+- **`tcut`.** The paper calls `tcut` the total transit time in the
+  absorption window, and Figure 2 marks it at the end of the jejunum, but
+  it appears in no equation. The model switches absorption from both
+  segments off for `t > tcut`.
+- **In vivo volumes and flows.** The supplement gives the volume equations,
+  secretion rates and the 45-min cap only for the GIS. The in vivo model
+  reuses them (`V_s,0` = 300 mL, `V_d` = 50 mL, `ksec` = 1 mL/min, cap at
+  45 min), with the product-specific in vivo gastric emptying half-life of
+  Table 7 instead of the GIS value of 8 min.
+- **Sign of the GIS precipitation term.** The GIS dissolved-stomach
+  equation prints `+ kpre (X_d(s) - Cend V_s)`, which adds drug to both
+  pools and does not conserve mass. The in vivo equation prints `-`. Both
+  packaged models use `-`, and the GIS model's mass balance is asserted in
+  the `gis-sim` chunk.
+- **Transit topology.** Figure 2 draws a first-order `kt` transit from
+  duodenum to jejunum. The supplement's equations use the volume-flow
+  transit and apply `kt` only out of the jejunum. The equations are
+  followed.
+- **Units.** The supplement prints volumes in L and `ksec` as 0.001 L/min,
+  while Tables 3, 4 and 7 use mL, mg/mL and mL/mg/min. The models use mL
+  throughout, the units of the tables that carry the fitted values.
+  Table 8 prints the AUC unit as mg/mL*min. Table 7 gives `Peff` in cm/min,
+  while the Discussion quotes the same number in cm/s; the table's cm/min
+  is used.
+- **Fixed status.** The disposition values of Table 5 and the GIS
+  coefficients of Table 4 were fitted and are left unfixed. The in vivo
+  dissolution and precipitation coefficients of Table 7 are the Table 4
+  values times the scaling factors 0.2, 4, 4 and 10, and are `fixed()`, as
+  are the literature and experimental inputs (`Peff`, `t1/2G`, `tcut`,
+  `Fsys`, `kt`, `R`, `DF`, volumes, secretion rates and solubilities).
+- **Other inconsistencies noted.** In Table 6 the rat absorption rate
+  constant is higher for `VALS_BE/HCTZ_Low` (1.01 1/h) than for
+  `VALS_Supra/HCTZ_BE` (0.89 1/h), while the Table 7 permeabilities scaled
+  from them rank the other way (47.0 against 59.5 x 10^-4 cm/min).
+  Table 3 gives the GIS stomach volume as "300 to 5" mL, while Section 2.3
+  gives "300 mL to 10 mL"; the volume equation gives 6.1 mL at 45 min.
+- No correction notice for this article was found as of 2026-12-12.
