@@ -2756,7 +2756,7 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Source aliases:**
   - `DeltaCFUmax` -- Gibson 2024 Results, Table 1 and Figure 3 ('the maximum decrease in CFU compared to control samples obtained at the same timepoint').
 - **Example models:** `Gibson_2024_amikacin_hfim_tmic_dcfumax.R`, `Gibson_2024_amikacin_hfim_aucmic_dcfumax.R`.
-- **Notes:** Follows the `nadir_hr_change` form: the `nadir_` prefix names the summary statistic and the rest names the time-matched change. Distinct from `log_cfu` (a burden, or a time course of it) and from a change from the inoculum over a fixed window, which is a change in `log_cfu` with no control subtraction.
+- **Notes:** Follows the `nadir_hr_change` form: the `nadir_` prefix names the summary statistic and the rest names the time-matched change. Distinct from `log_cfu` (a burden, or a time course of it) and from a change from the inoculum over a fixed window, which is a change in `log_cfu` with no control subtraction. Ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206), as a member of the `nadir_` summary family beside the `log_cfu` / `auc_log_cfu` CFU outputs.
 
 ### growth_recovery_day (**canonical day of bacterial growth recovery**)
 - **Type:** compartment
@@ -2764,7 +2764,7 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Source aliases:**
   - `DGR`, `day of growth recovery` -- Gibson 2024 Methods, Table 1 and Figure 3.
 - **Example models:** `Gibson_2024_amikacin_hfim_tmic_dgr.R`, `Gibson_2024_amikacin_hfim_aucmic_dgr.R`.
-- **Notes:** State the rebound threshold per model. Not a time-to-event output: there is no hazard and no censoring, and every arm in the founding data regrew within 14 days.
+- **Notes:** State the rebound threshold per model. Not a time-to-event output: there is no hazard and no censoring, and every arm in the founding data regrew within 14 days. The spelled-out name was ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206) over the paper's abbreviation `dgr`; it founds the per-experiment day-of-event summary, which no earlier output family covered.
 
 ### steady_state_lymphocyte_count (**canonical steady-state absolute lymphocyte count**)
 - **Type:** compartment
