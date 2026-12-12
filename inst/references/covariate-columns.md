@@ -4548,7 +4548,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Source aliases:**
   - `CRPcycle3` -- Nassar 2023 Table 1 ('model-estimated cycle 3 day 1').
 - **Example models:** `Nassar_2023_paclitaxel_pfs.R`, `Nassar_2023_paclitaxel_os.R` (founding examples; the value comes from `Nassar_2023_paclitaxel_crp.R`).
-- **Notes:** Kept separate from `CRP` because the landmark day is part of the covariate's meaning, as with `RCFB6_SLD` / `RCFB8_SLD`: a coefficient fitted on the day-42 value does not apply to the baseline or another day. Named by study day rather than cycle number so it does not depend on the cycle length. A model that consumes it needs a two-stage simulation: solve the CRP model, read the individual prediction at day 42, then pass it in.
+- **Notes:** Kept separate from `CRP` because the landmark day is part of the covariate's meaning, as with `RCFB6_SLD` / `RCFB8_SLD`: a coefficient fitted on the day-42 value does not apply to the baseline or another day. Named by study day rather than cycle number so it does not depend on the regimen. Day counts days since the first dose (first dose = day 0), so day 42 is 1008 h after the first dose. A model that consumes it needs a two-stage simulation: solve the CRP model, read the individual prediction at day 42, then pass it in.
 
 ### CRP_CHANGE_DAY21_DAY42 (**canonical for the change in model-predicted C-reactive protein from day 21 to day 42 after the first dose**)
 - **Description:** Per-subject difference `CRP(day 42) - CRP(day 21)` in serum C-reactive protein, the values at day 1 of the third and second 21-day treatment cycles, as predicted by an upstream longitudinal CRP model. Negative values are a fall in CRP. Time-fixed.
@@ -4559,7 +4559,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Source aliases:**
   - `CRPcycle3-2` -- Nassar 2023 Table 1 ('absolute difference in CRP concentration, cycle 3 from cycle 2').
 - **Example models:** `Nassar_2023_paclitaxel_pfs.R` (exponent -0.26), `Nassar_2023_paclitaxel_os.R` (exponent -0.392) (founding examples; the value comes from `Nassar_2023_paclitaxel_crp.R`).
-- **Notes:** Sign convention is later minus earlier, so a fall is negative. Pairs with `CRP_DAY42`. A power-form model is undefined at exactly 0 and, under the magnitude reading, treats a rise like a fall of the same size; document the handling per model.
+- **Notes:** Day counts days since the first dose (first dose = day 0), as for `CRP_DAY42`. Sign convention is later minus earlier, so a fall is negative. Pairs with `CRP_DAY42`. A power-form model is undefined at exactly 0 and, under the magnitude reading, treats a rise like a fall of the same size; document the handling per model.
 
 ### ERYTHROCYTE_SEDIMENTATION_RATE (**canonical for erythrocyte sedimentation rate**)
 - **Description:** Erythrocyte sedimentation rate (Westergren or equivalent), a non-specific marker of systemic inflammation. Covers baseline and time-varying usages; each model's `covariateData[[ERYTHROCYTE_SEDIMENTATION_RATE]]$notes` must state which, and the paper-specific reference value used for power scaling.
@@ -14757,8 +14757,8 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Chatterjee_2017_pembrolizumab_consolidated.R` (fractional-deviation effect on the tumor kill rate of a bi-exponential tumor-size model: `kdeath * (1 - 0.614)` for PD-L1-negative relative to the PD-L1-positive reference; the largest single dOFV in that covariate search, 37, P = 8.66e-09).
 - **Notes:** Use this column, not a threshold derived from `PDL1_TUM`, whenever the source paper dichotomises PD-L1 without printing the percent cut-point or the assay clone -- deriving a binary from the continuous column would require inventing a threshold the source never states. Chatterjee 2017 is exactly that case: it says only "PD-L1 expression level grouped into two categories (positive and negative)". Conversely, when the source reports a TPS percentage, carry `PDL1_TUM` and derive the strata inside `model()` so the cut-point is auditable. The two columns may coexist in a dataset assembled for several models. Assay comparability is the usual confounder across studies (22C3, 73-10, SP142, SP263 clones, and melanoma-era prototype assays scoring tumor nests and stromal bands rather than a pure tumor proportion score), so record the assay per model. Gate this indicator off (set it to 0) whenever `PDL1_TUM_MISSING == 1`, so an unknown-status subject receives only its own coefficient.
 
-### CANCER_STAGE_IIIB (**canonical for cancer stage IIIB indicator**)
-- **Description:** Binary indicator of AJCC/UICC TNM disease stage IIIB at baseline, 1 = stage IIIB, 0 = otherwise (in the founding cohort, stage IV). Time-fixed.
+### TNM_STAGE_IIIB (**canonical for AJCC/UICC TNM stage group IIIB indicator**)
+- **Description:** Binary indicator of AJCC/UICC TNM stage group IIIB at baseline, 1 = stage IIIB, 0 = otherwise (in the founding cohort, stage IV). Time-fixed.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
@@ -14766,7 +14766,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `disease stage` (IIIB vs IV) -- Nassar 2023 Table 2 ('Disease stage IIIB relative to stage IV') and Supplementary Equation 5.
 - **Example models:** `Nassar_2023_paclitaxel_crp.R` (founding example; fractional-change effect `(1 - 0.392)` on the CRP production rate constant in advanced NSCLC).
-- **Notes:** A member of a TNM stage indicator set for solid tumors; add sibling `CANCER_STAGE_<stage>` indicators (Roman numeral plus letter, as printed) when a model estimates a separate value for another stage, keeping the reference stage in the per-model notes. Distinct from `ANN_ARBOR_LT4` (lymphoma staging) and `ISS_II` / `ISS_III` (myeloma staging).
+- **Notes:** Staging covariates carry the prefix of their staging system (`TNM_`, `ISS_II` / `ISS_III` for myeloma, `ANN_ARBOR_LT4` for lymphoma, `KDIGO_AKI_1` for acute kidney injury). The prefix is load-bearing here: 'stage IIIB' also exists in FIGO gynaecological staging with a different meaning, so a bare `STAGE_IIIB` or `CANCER_STAGE_IIIB` would be ambiguous. Add sibling `TNM_STAGE_<stage>` indicators (Roman numeral plus letter, as printed) when a model estimates a separate value for another stage group, keeping the reference stage in the per-model notes. The TNM edition (AJCC 7th / 8th) belongs in the per-model notes, since stage-group boundaries moved between editions.
 
 ### LMET (**canonical for baseline presence of liver metastases**)
 - **Description:** Binary indicator of radiologically documented liver metastases at baseline, 1 = liver metastases present, 0 = no liver metastases.

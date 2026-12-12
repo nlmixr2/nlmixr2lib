@@ -176,7 +176,7 @@ make_events <- function(id, covs, auc = 18.4) {
 }
 
 ref_covs <- data.frame(
-  TUMSZ = 82.5, IL6 = 2.57, CANCER_STAGE_IIIB = 0,
+  TUMSZ = 82.5, IL6 = 2.57, TNM_STAGE_IIIB = 0,
   SMOKE_CURRENT = 0, SMOKE_NEVER = 1
 )
 sim_typ <- rxode2::rxSolve(
@@ -236,13 +236,13 @@ cohort <- data.frame(
   id = seq_len(n_sub),
   TUMSZ = 10 * rlnorm(n_sub, ts_par[["meanlog"]], ts_par[["sdlog"]]),
   IL6 = rlnorm(n_sub, il6_par[["meanlog"]], il6_par[["sdlog"]]),
-  CANCER_STAGE_IIIB = rbinom(n_sub, 1, 0.159),
+  TNM_STAGE_IIIB = rbinom(n_sub, 1, 0.159),
   SMOKE_CURRENT = as.integer(smk == "current"),
   SMOKE_NEVER = as.integer(smk == "never"),
   LMET = rbinom(n_sub, 1, 0.198)
 )
 ev_cohort <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
-  make_events(i, cohort[i, c("TUMSZ", "IL6", "CANCER_STAGE_IIIB", "SMOKE_CURRENT", "SMOKE_NEVER")])
+  make_events(i, cohort[i, c("TUMSZ", "IL6", "TNM_STAGE_IIIB", "SMOKE_CURRENT", "SMOKE_NEVER")])
 }))
 sim_cohort <- rxode2::rxSolve(
   crp_mod,

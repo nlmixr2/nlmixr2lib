@@ -51,12 +51,12 @@ Nassar_2023_paclitaxel_crp <- function() {
       notes = "Per-subject, baseline only. Enters CRP production linearly, kin * (1 + 0.315 * (IL6 - 2.57)), centered at the cohort median 2.57 pg/mL (Supplementary Section S1e; 5th / 95th percentiles 0.438 / 14.9 pg/mL, Results). The linear factor stays positive for any IL6 >= 0.",
       source_name = "IL6"
     ),
-    CANCER_STAGE_IIIB = list(
+    TNM_STAGE_IIIB = list(
       description = "Disease stage indicator: 1 = stage IIIB non-small-cell lung cancer, 0 = stage IV.",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (stage IV)",
-      notes = "Per-subject, baseline. Fractional-change effect on kin: (1 - 0.392) for stage IIIB. 41 of 258 patients (15.9%) were stage IIIB, 217 (84.1%) stage IV (Table S2).",
+      notes = "Per-subject, baseline. AJCC/UICC TNM stage group; the paper does not state the TNM edition. Fractional-change effect on kin: (1 - 0.392) for stage IIIB. 41 of 258 patients (15.9%) were stage IIIB, 217 (84.1%) stage IV (Table S2).",
       source_name = "disease stage"
     ),
     SMOKE_CURRENT = list(
@@ -185,7 +185,7 @@ Nassar_2023_paclitaxel_crp <- function() {
     kin <- exp(lkin + etalkin) *
       (1 + e_il6_kin * (IL6 - 2.57)) *
       (1 + e_smokeformer_kin * smoke_former + e_smokecurrent_kin * SMOKE_CURRENT) *
-      (1 + e_stage3b_kin * CANCER_STAGE_IIIB)
+      (1 + e_stage3b_kin * TNM_STAGE_IIIB)
     kin_basal <- exp(lkin_basal)
     kout <- exp(lkout)
     slope <- exp(lslope + etalslope)
