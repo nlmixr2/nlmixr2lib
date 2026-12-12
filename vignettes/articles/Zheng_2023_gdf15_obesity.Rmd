@@ -46,13 +46,16 @@ All three models share the same equations (Methods, Equations 1-7), in days:
   Hill coefficient fixed at 1) and `E_target = E_dula * Cc` for dulaglutide.
 * Energy balance (Eq. 4-6), with `bwcfb` the percent change in BW and
   `energyintakecfb` the percent change in EI:
-  `energyintakecfb = effect - kcomp * bwcfb`,
-  energy expenditure change `eecfb = epsilon * bwcfb`, and
-  `rho * d/dt(bwcfb) = energyintakecfb - eecfb`.
+  `energyintakecfb = effect - kcomp_ei * bwcfb`,
+  energy expenditure change `eecfb = eps_ee * bwcfb`, and
+  `rho_bw * d/dt(bwcfb) = energyintakecfb - eecfb`.
+  The paper's rho, epsilon and kcomp are packaged as `rho_bw`, `eps_ee` and
+  `kcomp_ei`; the qualifiers keep them apart from other models' uses of a bare
+  `rho` or `eps`.
 
 Weight loss (`bwcfb < 0`) lowers energy expenditure and raises appetite, both
 of which slow the loss; at steady state
-`bwcfb = E / (epsilon + kcomp)` and `energyintakecfb = epsilon * bwcfb`.
+`bwcfb = E / (eps_ee + kcomp_ei)` and `energyintakecfb = eps_ee * bwcfb`.
 
 # Population
 

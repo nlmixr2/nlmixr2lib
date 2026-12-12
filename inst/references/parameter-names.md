@@ -4836,6 +4836,30 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Goryanin_2026_semaglutide_aging_qsp.R` (founding example; 15% and 1.80% points).
 - **Notes:** Positive by construction. The plateau does not depend on dose; only the approach rate does.
 
+### lrho_bw, rho_bw (**canonical log-transformed energy-balance time constant of percent body-weight change**)
+- **Type:** paper-named-param
+- **Role:** Time constant (time) of the Hall-type energy-balance equation that converts a percent energy imbalance into a rate of percent body-weight change: `d/dt(bwcfb) = (energyintakecfb - eps_ee * bwcfb) / rho_bw`. Inside `model()` the bare name is `rho_bw`.
+- **Source aliases:**
+  - `rho` -- Zheng 2023 Methods Eq. 4 and Table 1 ('rho (day)').
+- **Example models:** `Zheng_2023_compoundh_cyno.R` (founding example; 97 day), `Zheng_2023_dulaglutide_cyno.R` (149 day), `Zheng_2023_compoundh_human.R` (97 day, carried from the monkey fit).
+- **Notes:** Ratified 2026-12-10 with the Zheng 2023 extraction (PMC10432867). The `_bw` qualifier keeps it apart from paper-local uses of a bare `rho` in other models (a sigmoidicity in `Weng_2015_PF05231023_dio_mouse_qsp.R`, a particle density in `Yu_2025_paliperidone_dog.R`). Pairs with `eps_ee` and `kcomp_ei`.
+
+### leps_ee, eps_ee (**canonical log-transformed energy-expenditure change per percent body-weight change**)
+- **Type:** paper-named-param
+- **Role:** Unitless proportionality between the percent change in energy expenditure and the percent change in body weight in a Hall-type energy-balance model: `eecfb = eps_ee * bwcfb`. As weight falls, expenditure falls with it and slows further loss. Inside `model()` the bare name is `eps_ee`.
+- **Source aliases:**
+  - `epsilon` -- Zheng 2023 Methods Eq. 5 and Table 1 ('epsilon (unitless)').
+- **Example models:** `Zheng_2023_compoundh_cyno.R` (founding example; 3.1), `Zheng_2023_dulaglutide_cyno.R` (7.2), `Zheng_2023_compoundh_human.R`.
+- **Notes:** Ratified 2026-12-10 with the Zheng 2023 extraction. Distinct from the FGF21 energy expenditure per gram of fat that `Weng_2015_PF05231023_dio_mouse_qsp.R` names `eps` locally. Pairs with `rho_bw` and `kcomp_ei`.
+
+### lkcomp_ei, kcomp_ei (**canonical log-transformed compensatory energy-intake change per percent body-weight loss**)
+- **Type:** paper-named-param
+- **Role:** Unitless appetite-feedback coefficient of a Hall-type energy-balance model: the percent change in energy intake is the drug effect minus `kcomp_ei` times the percent change in body weight, `energyintakecfb = effect - kcomp_ei * bwcfb`, so intake rises back as weight is lost. Inside `model()` the bare name is `kcomp_ei`.
+- **Source aliases:**
+  - `k comp`, `kcomp` -- Zheng 2023 Methods Eq. 6 and Table 1 ('k comp (unitless)').
+- **Example models:** `Zheng_2023_compoundh_cyno.R` (founding example; 2.8), `Zheng_2023_dulaglutide_cyno.R` (2.8, fixed from the Compound H fit), `Zheng_2023_compoundh_human.R`.
+- **Notes:** Ratified 2026-12-10 with the Zheng 2023 extraction. Pairs with `rho_bw` and `eps_ee`.
+
 ### ktol (**canonical tolerance-development rate constant**)
 - **Type:** paper-named-param
 - **Role:** Rate constant of a tolerance (`moderator<n>`) pool. Two uses are recorded: the single symmetric turnover rate shared by every stage of a moderator chain (`Rognas_2025_bitopertin.R`, `Ahlstrom_2010_nicotinicAcid_rat.R`), and the build-up rate of a bounded tolerance state driven by the response it attenuates, `d/dt(moderator1) = ktol * nausea * (1 - moderator1)` (`Goryanin_2026_semaglutide_aging_qsp.R`).

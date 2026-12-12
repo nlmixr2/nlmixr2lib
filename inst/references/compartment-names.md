@@ -1505,6 +1505,22 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 - **Source aliases:** none.
 - **Example models:** `Han_2015_sibutramine.R`, `Thorsted_2016_somatropin_rat.R`.
 
+### bwcfb (**canonical percent change from baseline in body weight**)
+- **Type:** compartment
+- **Role:** Percent change in body weight from the subject's own baseline, `100 * (BW(t) - BW(0)) / BW(0)`. **Sign convention: NEGATIVE for weight loss.** An ODE state in the founding models, integrating a Hall-type energy balance `d/dt(bwcfb) = (energyintakecfb - eps_ee * bwcfb) / rho_bw`.
+- **Source aliases:**
+  - `Delta W`, `deltaW(t)` -- Zheng 2023 Methods Eq. 4-6 and Figures 4c, 5c, 6.
+- **Example models:** `Zheng_2023_compoundh_cyno.R` (founding example; vehicle-subtracted), `Zheng_2023_dulaglutide_cyno.R`, `Zheng_2023_compoundh_human.R`.
+- **Notes:** Ratified 2026-12-10 with the Zheng 2023 extraction; follows the library-wide `<state>cfb` change-from-baseline form (see `bcvacfb`). Distinct from `bw` / `weight` (body weight itself, kg or g) and from `bwloss` (percent loss signed POSITIVE for loss): compare `bwcfb` with `-bwloss`.
+
+### energyintakecfb (**canonical percent change from baseline in energy (food) intake**)
+- **Type:** compartment
+- **Role:** Percent change in energy intake from baseline. **Sign convention: NEGATIVE for reduced intake.** Algebraic output in the founding models: the drug effect on intake minus the compensatory appetite term, `energyintakecfb = effect - kcomp_ei * bwcfb`.
+- **Source aliases:**
+  - `Delta EI`, `deltaEI(t)`, `FI` (food intake) -- Zheng 2023 Methods Eq. 6, Table 1 and Figures 4b, 5b, 6.
+- **Example models:** `Zheng_2023_compoundh_cyno.R` (founding example; vehicle-subtracted), `Zheng_2023_dulaglutide_cyno.R`, `Zheng_2023_compoundh_human.R`.
+- **Notes:** Ratified 2026-12-10 with the Zheng 2023 extraction. Food intake measured as kcal per day; a model of intake in absolute units (kcal/day, g/day) should register a sibling rather than overload this name.
+
 ### igf1 (**canonical IGF-1 plasma biomarker**)
 - **Type:** compartment
 - **Role:** IGF-1 (insulin-like growth factor 1) plasma biomarker compartment used by somatropin / GH PK/PD models. Stimulated by central GH via an Emax function; drives downstream body-weight dynamics.

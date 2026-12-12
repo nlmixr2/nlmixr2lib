@@ -28,8 +28,6 @@ Zheng_2023_dulaglutide_cyno <- function() {
   units <- list(time = "day", dosing = "mg/kg", concentration = "ng/mL")
   dosing <- "depot"
 
-  paper_specific_compartments <- c("bwcfb")
-
   compartmentData <- list(
     depot = list(
       analyte = "dulaglutide",

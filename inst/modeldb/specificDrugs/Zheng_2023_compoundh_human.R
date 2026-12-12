@@ -26,8 +26,6 @@ Zheng_2023_compoundh_human <- function() {
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/mL")
   dosing <- "depot"
 
-  paper_specific_compartments <- c("bwcfb")
-
   compartmentData <- list(
     depot = list(
       analyte = "Compound H",
