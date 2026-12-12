@@ -1,0 +1,549 @@
+---
+title: "Ten antituberculosis drugs in mice and translation to early bactericidal activity (Ernest 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ten antituberculosis drugs in mice and translation to early bactericidal activity (Ernest 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ernest_2023_isoniazid_mouse"))$reference`
+* Article: [Eur Respir J. 2023;62(3):2300165](https://doi.org/10.1183/13993003.00165-2023)
+  (open access, PMC10469274, with a 22-page supplement)
+
+Ernest et al. built one integrated mouse PK-PD model per drug for ten
+antituberculosis drugs -- bedaquiline (BDQ), delamanid (DLM), ethambutol (EMB),
+isoniazid (INH), linezolid (LZD), moxifloxacin (MXF), pretomanid (PMD),
+pyrazinamide (PZA), rifampicin (RIF) and rifapentine (RPT) -- and then predicted
+the clinical early bactericidal activity (EBA, the fall in sputum log10 CFU over
+the first 2 to 14 days of monotherapy) by driving each mouse exposure-response
+with concentrations from a published human population PK model, corrected for
+the human/mouse unbound-fraction ratio.
+
+Each mouse model has three layers:
+
+1. **PK** (Table 1; supplement Eq. S6-S12): one- or two-compartment, first-order
+   absorption, linear or Michaelis-Menten elimination, and for DLM, PMD, PZA and
+   RIF a dose-dependent bioavailability.
+2. **Bacterial infection** (Table S2; supplement Eq. S1): growth of
+   *Mycobacterium tuberculosis* in the lung, a natural death rate, and two
+   adaptive-immune inhibitions of growth, one rising with bacterial number and one
+   with time since infection,
+   $$\frac{dB}{dt} = K_g B \left(1 - \frac{K_B B^{\gamma_B}}{B_{50}^{\gamma_B} + B^{\gamma_B}}\right)\left(1 - \frac{K_T t^{\gamma_T}}{T_{50}^{\gamma_T} + t^{\gamma_T}}\right) - K_d B - EFF \cdot B .$$
+   These parameters were re-estimated on each drug's own untreated controls and
+   are carried as fixed values.
+3. **Drug effect** (Table 2; supplement Eq. S2-S4): an Emax or sigmoidal Emax
+   kill rate `EFF` driven by plasma concentration, either directly or through a
+   delay compartment `dA/dt = Kdelay (C - A)`. PZA is driven by the delayed
+   cumulative plasma AUC.
+
+The ten models are packaged as one file per drug:
+
+```{r model-list}
+drugs <- c(
+  "bedaquiline", "delamanid", "ethambutol", "isoniazid", "linezolid",
+  "moxifloxacin", "pretomanid", "pyrazinamide", "rifampicin", "rifapentine"
+)
+abbr <- c(
+  bedaquiline = "BDQ", delamanid = "DLM", ethambutol = "EMB", isoniazid = "INH",
+  linezolid = "LZD", moxifloxacin = "MXF", pretomanid = "PMD",
+  pyrazinamide = "PZA", rifampicin = "RIF", rifapentine = "RPT"
+)
+models <- setNames(
+  lapply(drugs, function(d) rxode2::rxode(readModelDb(paste0("Ernest_2023_", d, "_mouse")))),
+  drugs
+)
+data.frame(
+  Drug = unname(abbr[drugs]),
+  Model = paste0("Ernest_2023_", drugs, "_mouse"),
+  States = vapply(models, function(m) paste(m$state, collapse = ", "), character(1))
+) |>
+  knitr::kable()
+```
+
+Time in every model is hours since the aerosol infection (time zero), so the
+untreated incubation period is part of the simulation; the per-day rates of
+Tables 2 and S2 are divided by 24 inside `model()`. The infecting inoculum is a
+bolus into `bacteria` at time zero, and oral doses go into `depot` as the
+per-mouse amount in mg.
+
+# Population
+
+All PK and PD data came from BALB/c mice, mostly from Johns Hopkins University
+(Table S1): 29 to 238 plasma concentrations per drug from single- or
+multiple-dose oral studies (2 to 10 dose levels; LZD also intravenous), and 54 to
+414 lung CFU counts per drug from aerosol-infection studies with 2 to 15 dose
+levels given once daily, 5 days a week, for 14 to 70 days. Most PD studies used
+a subacute infection model (inoculum of at least 3.5 log10 CFU, 13 to 17 days of
+incubation before treatment). EMB and LZD came from acute models (7 and 5 days of
+incubation) and RPT from a chronic model (41 days, inoculum below 3.5 log10 CFU).
+The EMB PK model was taken from a published mouse model rather than fitted. The
+models are typical-value models: the paper reports no between-animal variability
+or residual-error magnitudes.
+
+# Source trace
+
+| Quantity | Source | Notes |
+|---|---|---|
+| PK structure | Table 1 'Structural PK model'; supplement Eq. S6-S11 | |
+| PK parameter values | Table 1, one row per drug | volumes and clearances are per mouse |
+| Saturable bioavailability | supplement Eq. S12; Table 1 PMD and PZA rows | reference dose written in `model()` |
+| Dose-level bioavailability | Table 1 DLM 'F3mg/kg', RIF 'F10mg/kg' to 'F40mg/kg' | |
+| Bacterial infection model | supplement Eq. S1; Table S2, one column per drug | Kg switches at day 4 after infection |
+| Kill function | supplement Eq. S2 and S4; Table 2 | sigmoidal where Table 2 gives a gamma |
+| Delay compartment | supplement Eq. S3; Table 2 'Kdelay' | DLM, INH, LZD, MXF, PZA, RIF |
+| PZA AUC driver | supplement Methods (cumulative AUC); Table 2 'EC50 (AUC)' | mg*day/L |
+| Human/mouse unbound ratio | Table 1 last column | used in the translation below |
+| Human isoniazid PK for the translation | Table S1 reference 26 | `Wilkins_2011_isoniazid` |
+
+Every `ini()` value carries its own Table 1, Table 2 or Table S2 trace comment in
+the model file.
+
+# Simulation helpers
+
+Doses are given in mg/kg and converted to the per-mouse amount with a body
+weight of 20 g (see the assumptions below). Every observation row carries
+`dvid = 1` because the models have two endpoints (`Cc` and `log_cfu`); the solve
+still returns every model variable.
+
+```{r helpers}
+mouse_wt <- 0.020 # kg
+dose_cov <- c(
+  delamanid = "DOSE_DELAMANID_MGKG", pretomanid = "DOSE_PRETOMANID_MGKG",
+  pyrazinamide = "DOSE_PYRAZINAMIDE_MGKG", rifampicin = "DOSE_RIFAMPICIN_MGKG"
+)
+
+# One subject: inoculum at time 0, oral doses (mg/kg) on the given days,
+# observations at the given hours.
+build_events <- function(drug, dose_mgkg, dose_days, obs_h, inoculum_log10 = 4,
+                         id = 1L, cmt_dose = "depot") {
+  dose_rows <- data.frame(
+    time = dose_days * 24, amt = dose_mgkg * mouse_wt, evid = 1L,
+    cmt = cmt_dose, dvid = NA_integer_
+  )
+  if (dose_mgkg == 0) dose_rows <- dose_rows[0, ]
+  ev <- rbind(
+    data.frame(time = 0, amt = 10^inoculum_log10, evid = 1L, cmt = "bacteria", dvid = NA_integer_),
+    dose_rows,
+    data.frame(time = obs_h, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  )
+  ev$id <- id
+  if (drug %in% names(dose_cov)) ev[[dose_cov[[drug]]]] <- dose_mgkg
+  ev[order(ev$time, -ev$evid), ]
+}
+
+solve_one <- function(drug, ev) {
+  as.data.frame(rxode2::rxSolve(models[[drug]], ev, returnType = "data.frame"))
+}
+
+weekdays_from <- function(start_day, n_days) {
+  d <- 0:(n_days - 1)
+  start_day + d[d %% 7 < 5]
+}
+```
+
+# Mouse PK (Figure S1)
+
+Figure S1 shows visual predictive checks at representative doses. The PK
+studies were single doses except MXF (daily), RIF (2 weeks) and RPT (16 days).
+RIF and RPT are simulated with 5-days-a-week dosing ending on day 14 (the last
+dose before the Figure S1 sampling window); MXF needs no accumulation because
+it is cleared within a day.
+
+```{r pk-sim}
+pk_design <- tibble::tribble(
+  ~drug, ~dose, ~days,
+  "bedaquiline", 12.5, list(0), "bedaquiline", 25, list(0),
+  "delamanid", 2.5, list(0), "delamanid", 3, list(0),
+  "ethambutol", 100, list(0), "ethambutol", 1000, list(0),
+  "isoniazid", 1.56, list(0), "isoniazid", 6.25, list(0), "isoniazid", 25, list(0),
+  "linezolid", 100, list(0), "linezolid", 250, list(0), "linezolid", 500, list(0),
+  "moxifloxacin", 100, list(0), "moxifloxacin", 200, list(0), "moxifloxacin", 400, list(0),
+  "pretomanid", 6, list(0), "pretomanid", 50, list(0), "pretomanid", 162, list(0), "pretomanid", 486, list(0),
+  "pyrazinamide", 7, list(0), "pyrazinamide", 100, list(0), "pyrazinamide", 300, list(0), "pyrazinamide", 900, list(0),
+  "rifampicin", 10, list(weekdays_from(0, 15)), "rifampicin", 15, list(weekdays_from(0, 15)),
+  "rifampicin", 20, list(weekdays_from(0, 15)), "rifampicin", 40, list(weekdays_from(0, 15)),
+  "rifapentine", 5, list(weekdays_from(0, 15)), "rifapentine", 10, list(weekdays_from(0, 15)),
+  "rifapentine", 20, list(weekdays_from(0, 15))
+)
+
+pk_sim <- bind_rows(lapply(seq_len(nrow(pk_design)), function(i) {
+  drug <- pk_design$drug[i]
+  days <- pk_design$days[[i]][[1]]
+  last <- max(days) * 24
+  ev <- build_events(drug, pk_design$dose[i], days, obs_h = last + seq(0, 72, by = 0.05), id = i)
+  solve_one(drug, ev) |>
+    filter(time >= last) |>
+    transmute(
+      id = i, drug = abbr[[drug]], dose = pk_design$dose[i],
+      treatment = paste(pk_design$dose[i], "mg/kg"), tad = time - last, Cc
+    )
+}))
+
+ggplot(pk_sim, aes(tad, Cc, colour = factor(dose))) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free", ncol = 4) +
+  coord_cartesian(xlim = c(0, 48)) +
+  labs(x = "Time after (last) dose (h)", y = "Plasma concentration (mg/L)", colour = "mg/kg")
+```
+
+Replicates Figure S1 of Ernest 2023 (typical-value curves; the figure shows
+visual predictive checks).
+
+## Noncompartmental analysis
+
+```{r pk-nca}
+conc_df <- pk_sim |>
+  filter(!is.na(Cc), tad <= 24) |>
+  mutate(treatment = paste(drug, treatment))
+dose_df <- conc_df |>
+  distinct(id, drug, treatment, dose) |>
+  mutate(tad = 0, amt = dose * mouse_wt)
+
+conc_obj <- PKNCAconc(conc_df, Cc ~ tad | drug + treatment + id)
+dose_obj <- PKNCAdose(dose_df, amt ~ tad | drug + treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  select(drug, treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide |>
+  dplyr::rename("Drug" = drug, "Dose" = treatment, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax, "AUC0-24 (mg*h/L)" = auclast) |>
+  knitr::kable(digits = 3)
+```
+
+The paper reports no NCA. The reference values below are the peaks of the
+simulated-median lines of Figure S1, read off the figure by the maintainers
+(about 10-15% reading uncertainty). PZA is left out because its absorption is
+nearly instantaneous (Ka fixed at 100 per hour) and the first Figure S1 sample is
+at 0.5 h; LZD is left out because its panels are on a log scale that cannot be
+read to better than a factor of two; EMB has no Figure S1 panel.
+
+```{r pk-compare}
+fig_s1 <- tibble::tribble(
+  ~drug, ~treatment, ~cmax,
+  "BDQ", "BDQ 12.5 mg/kg", 1.0, "BDQ", "BDQ 25 mg/kg", 1.7,
+  "DLM", "DLM 2.5 mg/kg", 0.40, "DLM", "DLM 3 mg/kg", 0.35,
+  "INH", "INH 1.56 mg/kg", 0.9, "INH", "INH 6.25 mg/kg", 4.0, "INH", "INH 25 mg/kg", 18,
+  "MXF", "MXF 100 mg/kg", 10, "MXF", "MXF 200 mg/kg", 18, "MXF", "MXF 400 mg/kg", 32,
+  "PMD", "PMD 6 mg/kg", 0.9, "PMD", "PMD 50 mg/kg", 8, "PMD", "PMD 162 mg/kg", 22, "PMD", "PMD 486 mg/kg", 55,
+  "RIF", "RIF 10 mg/kg", 14, "RIF", "RIF 15 mg/kg", 18, "RIF", "RIF 20 mg/kg", 35, "RIF", "RIF 40 mg/kg", 43,
+  "RPT", "RPT 10 mg/kg", 18, "RPT", "RPT 20 mg/kg", 40
+)
+cmp <- ncaComparisonTable(
+  nca_res, as.data.frame(fig_s1),
+  by = c("drug", "treatment"), params = "cmax", units = c(cmax = "mg/L")
+)
+knitr::kable(cmp, digits = 2)
+```
+
+`r attr(cmp, "footnote")`
+
+BDQ, DLM, INH, MXF, RIF and RPT reproduce the figure within the reading
+uncertainty (MXF 400 mg/kg is the largest difference, about 25% above a peak
+that is hard to read). PMD misses, and the miss is in the PK layer as printed
+rather than in a reading of it: it is under-predicted by 1.5- to 2-fold at every
+dose. A 25 g mouse closes only a quarter of the gap. It cannot be the saturable
+bioavailability, because the gap is the same at 6 mg/kg, where F = 1.
+
+LZD is not in the table, but its log-scale panels show the same pattern: the
+model gives Cmax of about 100, 260 and 530 mg/L at 100, 250 and 500 mg/kg, while
+Figure S1 shows peaks near 100 mg/L at all three oral doses. With
+Michaelis-Menten elimination (Vmax = CLint x Km = 0.42 mg/h per mouse), a
+500 mg/kg dose takes about two days to clear.
+
+```{r pk-assert}
+chk <- inner_join(
+  nca_wide |> select(treatment, cmax),
+  fig_s1 |> rename(ref = cmax),
+  by = "treatment"
+)
+good <- chk |> filter(grepl("^(BDQ|DLM|INH|MXF|RIF|RPT)", treatment))
+# Deterministic typical-value solves against figure read-offs: 30% covers the
+# reading error, and a wrong unit or volume would be off by an order of magnitude.
+stopifnot(all(abs(good$cmax / good$ref - 1) < 0.3))
+```
+
+# Bacterial infection and drug effect (Figure S2)
+
+Figure S2 shows the PD visual predictive checks: the untreated incubation from
+infection to the start of treatment (day 0 in the figure), then treatment with
+once-daily doses 5 days a week. The inoculum and the incubation period of each
+experiment are not tabulated; the values below are read from the first time
+point of each Figure S2 panel and from the incubation periods in the Results.
+
+```{r pd-design}
+pd_design <- tibble::tribble(
+  ~drug, ~inoc, ~incub, ~dur, ~doses,
+  "bedaquiline", 4.2, 14, 56, list(c(0, 12.5, 25, 50)),
+  "delamanid", 4.0, 14, 14, list(c(0, 3, 10, 100)),
+  "ethambutol", 4.0, 7, 28, list(c(0, 100, 400, 1600)),
+  "isoniazid", 4.3, 14, 7, list(c(0, 0.1, 6.25, 50)),
+  "linezolid", 3.6, 5, 28, list(c(0, 100, 300, 1000)),
+  "moxifloxacin", 4.2, 14, 28, list(c(0, 25, 50, 100)),
+  "pretomanid", 3.9, 14, 28, list(c(0, 50, 100)),
+  "pyrazinamide", 4.0, 14, 28, list(c(0, 15, 150, 450)),
+  "rifampicin", 3.7, 14, 14, list(c(0, 2.5, 10, 40)),
+  "rifapentine", 2.0, 41, 56, list(c(0, 5, 10, 20))
+)
+
+pd_sim <- bind_rows(lapply(seq_len(nrow(pd_design)), function(i) {
+  r <- pd_design[i, ]
+  bind_rows(lapply(r$doses[[1]][[1]], function(dose) {
+    obs_h <- seq(0, (r$incub + r$dur) * 24, by = 12)
+    ev <- build_events(r$drug, dose, weekdays_from(r$incub, r$dur), obs_h, r$inoc)
+    solve_one(r$drug, ev) |>
+      transmute(
+        drug = abbr[[r$drug]], dose = dose,
+        day = time / 24 - r$incub, log_cfu
+      )
+  }))
+}))
+
+ggplot(pd_sim, aes(day, log_cfu, colour = factor(dose))) +
+  geom_line() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  facet_wrap(~drug, ncol = 5, scales = "free_x") +
+  labs(x = "Time since start of treatment (days)", y = "log10 CFU per lung", colour = "mg/kg") +
+  theme(legend.position = "bottom")
+```
+
+Replicates Figure S2 of Ernest 2023 (typical-value curves).
+
+The end-of-treatment values of the Figure S2 simulated-median lines, read by the
+maintainers (about 0.3 log10 reading uncertainty), against the packaged models:
+
+```{r pd-compare}
+fig_s2 <- tibble::tribble(
+  ~drug, ~dose, ~day, ~ref,
+  "BDQ", 12.5, 56, 2.5, "BDQ", 25, 56, 0.8, "BDQ", 50, 56, 0.1,
+  "EMB", 100, 28, 6.1, "EMB", 400, 28, 5.1, "EMB", 1600, 28, 4.4,
+  "INH", 0, 7, 8.5,
+  "LZD", 0, 21, 8.8, "LZD", 100, 28, 7.2, "LZD", 300, 28, 6.4, "LZD", 1000, 28, 5.0,
+  "MXF", 25, 28, 7.5, "MXF", 50, 28, 6.7, "MXF", 100, 28, 6.6,
+  "PMD", 0, 28, 7.1, "PMD", 50, 28, 4.8, "PMD", 100, 28, 4.8,
+  "RIF", 2.5, 14, 7.5, "RIF", 10, 14, 6.3, "RIF", 40, 14, 4.7,
+  "RPT", 0, 56, 5.6, "RPT", 5, 56, 1.6, "RPT", 10, 56, 0.3, "RPT", 20, 56, 0.1
+)
+pd_cmp <- fig_s2 |>
+  left_join(pd_sim, by = c("drug", "dose", "day")) |>
+  mutate(diff = log_cfu - ref)
+pd_cmp |>
+  dplyr::rename(
+    "Drug" = drug, "Dose (mg/kg)" = dose, "Treatment day" = day,
+    "Figure S2" = ref, "Simulated" = log_cfu, "Difference (log10)" = diff
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+BDQ, EMB, INH, PMD, RIF and RPT, and the untreated LZD arm, reproduce
+Figure S2 within about 0.6 log10, across all three kill shapes and all three
+infection models. Three arms (BDQ 50 mg/kg, RPT 10 and 20 mg/kg) go below one
+CFU per lung in the model (negative log10). In the figure those lines sit at the
+axis floor, so the comparison is not meaningful there. Two drugs do not
+reproduce:
+
+* **MXF** kills about 4 log10 more over 28 days than Figure S2 shows (the figure
+  has almost no net kill at 25 to 100 mg/kg). With the printed Table 2 values,
+  EC50 = 0.0000586 mg/L and Kdelay = 0.0000708 per day, the delayed
+  concentration exceeds the EC50 within the first days of dosing, so every dose
+  gets the full Emax of 0.553 per day. No single unit reading of EC50, Kdelay or
+  Ka gives the Figure S2 dose ordering. The values are packaged as printed and
+  this gap is recorded in the assumptions below.
+* **LZD** kills more than Figure S2 shows at 300 and 1000 mg/kg, which follows
+  from its PK over-prediction at high doses (above).
+
+```{r pd-assert}
+ok <- pd_cmp |> filter(drug %in% c("BDQ", "EMB", "INH", "PMD", "RIF", "RPT"), ref >= 1)
+# Deterministic solves against figure read-offs: 0.8 log10 covers the reading
+# error and the inoculum read from the first data point of each panel. Arms
+# below 1 log10 CFU are left out: the figure lines sit at the axis floor.
+stopifnot(all(abs(ok$diff) < 0.8))
+```
+
+## Moxifloxacin absorption: the per-minute reading
+
+Table 1 prints the MXF absorption rate constant as 0.0723 per hour. That makes
+the model flip-flop, with Cmax 0.69, 1.37 and 2.74 mg/L at 5 h for 100, 200 and
+400 mg/kg. Figure S1 shows median peaks of about 10, 19 and 32 mg/L within the
+first half hour. Read as 0.0723 per minute (4.34 per hour), the same table gives
+9.95, 19.9 and 39.8 mg/L at 0.3 h and the observed decline. The packaged model
+carries the per-minute value.
+
+```{r mxf-ka}
+mxf_ka <- bind_rows(lapply(c(per_minute = 0.0723 * 60, per_hour = 0.0723), function(ka) {
+  m <- rxode2::ini(models$moxifloxacin, lka = log(ka))
+  bind_rows(lapply(c(100, 200, 400), function(dose) {
+    ev <- build_events("moxifloxacin", dose, 0, seq(0, 12, by = 0.05))
+    as.data.frame(rxode2::rxSolve(m, ev, returnType = "data.frame")) |>
+      transmute(time, Cc, dose = dose, reading = ifelse(ka > 1, "0.0723 per minute", "0.0723 per hour"))
+  }))
+}))
+ggplot(mxf_ka, aes(time, Cc, colour = factor(dose), linetype = reading)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "MXF plasma concentration (mg/L)", colour = "mg/kg", linetype = "Ka")
+
+mxf_peak <- mxf_ka |>
+  group_by(reading, dose) |>
+  summarise(cmax = max(Cc), .groups = "drop")
+knitr::kable(mxf_peak, digits = 2)
+stopifnot(
+  with(mxf_peak, all(abs(cmax[reading == "0.0723 per minute"] / c(10, 19, 32) - 1) < 0.3)),
+  with(mxf_peak, all(cmax[reading == "0.0723 per hour"] < 3))
+)
+```
+
+# Translation to clinical EBA: isoniazid
+
+The paper predicts human EBA by driving the mouse kill function with human
+concentrations multiplied by the human/mouse unbound-fraction ratio (Table 1;
+1.455 for INH), and by setting the net growth of bacteria in sputum to zero over
+the study (supplement Eq. S5):
+$$\frac{dB}{dt} = K_{net} B - EFF \cdot B, \quad K_{net} = 0 .$$
+The human INH model the paper used (Table S1 reference 26) is in this library as
+`Wilkins_2011_isoniazid`. The translation layer has no parameters of its own, so
+it is shown here rather than packaged: the mouse delay compartment and Emax are
+re-used from `Ernest_2023_isoniazid_mouse`.
+
+```{r eba-inh}
+wilkins <- rxode2::zeroRe(rxode2::rxode(readModelDb("Wilkins_2011_isoniazid")))
+inh_mouse <- models$isoniazid
+th <- inh_mouse$theta
+
+eba_driver <- rxode2::rxode2({
+  d/dt(effect) <- ke0 / 24 * (CMOUSE - effect)
+  eff <- emax * effect / (ec50 + effect)
+  d/dt(lcfu) <- -eff / 24 / log(10)
+})
+
+eba_doses <- c(9, 37.5, 150, 600)
+eba <- bind_rows(lapply(eba_doses, function(dose) {
+  bind_rows(lapply(c(slow = 0, fast = 1), function(fast) {
+    ev <- rbind(
+      data.frame(id = 1, time = c(0, 24), amt = dose, evid = 1L, cmt = "depot"),
+      data.frame(id = 1, time = seq(0, 48, by = 0.1), amt = 0, evid = 0L, cmt = "central")
+    )
+    ev$WT <- 50
+    ev$SEXF <- 0
+    ev$HIV_POS <- 0
+    ev$MIX_FAST_ELIM <- fast
+    pk <- as.data.frame(rxode2::rxSolve(wilkins, ev, returnType = "data.frame"))
+    drv <- data.frame(id = 1, time = pk$time, CMOUSE = pk$Cc * 1.455, evid = 0L)
+    out <- as.data.frame(rxode2::rxSolve(
+      eba_driver,
+      params = c(
+        ke0 = exp(th[["lke0"]]), emax = exp(th[["lemax"]]),
+        ec50 = exp(th[["lec50"]])
+      ),
+      events = drv, inits = c(effect = 0, lcfu = 0),
+      covsInterpolation = "linear", returnType = "data.frame"
+    ))
+    data.frame(
+      dose = dose, acetylator = ifelse(fast == 1, "fast eliminator", "slow eliminator"),
+      time = out$time, lcfu = out$lcfu
+    )
+  }))
+}))
+
+ggplot(eba, aes(time / 24, lcfu, colour = factor(dose), linetype = acetylator)) +
+  geom_line() +
+  labs(
+    x = "Day of treatment", y = "Change in sputum log10 CFU",
+    colour = "INH dose (mg)", linetype = NULL
+  )
+
+eba02 <- eba |>
+  filter(abs(time - 48) < 1e-6) |>
+  transmute(dose, acetylator, eba_0_2 = -lcfu / 2)
+eba02 |>
+  dplyr::rename("Dose (mg)" = dose, "Eliminator" = acetylator, "EBA 0-2 d (log10/day)" = eba_0_2) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  # Emax / ln(10) = 0.39 log10/day is the ceiling; doses of 37.5 mg and above
+  # sit near it because the mouse EC50 is 0.004 mg/L.
+  all(eba02$eba_0_2 <= 0.901 / log(10) + 1e-9),
+  all(eba02$eba_0_2[eba02$dose >= 37.5] > 0.3)
+)
+```
+
+Replicates the INH panel of Figure 3 of Ernest 2023 (the paper shows the median
+and 95% interval of 1000 simulated patients; this is the typical slow and fast
+eliminator). Over 2 days the typical prediction falls by about 0.7 log10 at
+every dose from 37.5 mg up. The low mouse EC50 puts all of these doses near the
+mouse Emax, which matches the flat dose-response of the Figure 3 predictions.
+Only 9 mg in a fast eliminator falls clearly below it.
+
+# Assumptions and deviations
+
+* **Doses per mouse.** Volumes and clearances in Table 1 are per mouse (mL or L,
+  not per kg). Doses are converted with a 20 g body weight, which reproduces the
+  Figure S1 peaks for BDQ, DLM, INH, MXF and RIF. A 25 g weight over-predicts
+  them by about 25%.
+* **Hill term on the linear count.** Table S2 prints B50 in log10 CFU. The
+  bacterial-number inhibition of Eq. S1 is applied to the linear count with
+  B50 = 10^(tabled value). The simulated untreated controls then reproduce
+  Figure S2 (RPT: 6.61, 6.15 and 5.69 log10 at treatment days 0, 28 and 56,
+  against about 6.6, 6.0 and 5.7 read off). The log10-scale reading leaves too
+  little inhibition and gives 4.4 at day 56.
+* **Clock.** `t` in Eq. S1 is the time since inoculation, so the Kg switch at
+  4 days and the time-dependent immune inhibition both run from the infection,
+  not from the first dose. Every simulation starts at the infection.
+* **Moxifloxacin Ka (erratum).** Table 1 prints 'Ka 0.0723 (10%) per hour'. It is
+  carried as 0.0723 per minute (4.338 per hour), the only reading that
+  reproduces the Figure S1 peaks (see the MXF section). No erratum is published.
+  The maintainers ratified the per-minute reading and are raising the unit with
+  the authors.
+* **Moxifloxacin PD.** The Table 2 MXF values (EC50 0.0000586 mg/L, Kdelay
+  0.0000708 per day) are packaged as printed. They predict near-maximal kill at
+  every mouse dose and about 4 log10 more decline than Figure S2 shows. They are
+  consistent with the human MXF predictions of Figure 3, which sit at the Emax
+  ceiling (about 0.24 log10/day).
+* **Rifapentine Vmax (erratum).** Table 1 prints 'Vmax 0.0333 (24%) ug/h'. With V
+  in L and Km in mg/L, that rate would leave the drug accumulating without
+  bound over 16 days of dosing (concentrations above 100 mg/L, against 15 to
+  40 mg/L in Figure S1). It is carried as 0.0333 mg/h.
+* **PK dosing schedules.** RIF and RPT PK are simulated with 5-days-a-week dosing
+  ending on day 14. With daily dosing, RPT 20 mg/kg reaches 84 mg/L, against
+  about 40 mg/L in Figure S1.
+* **Saturable bioavailability.** Eq. S12 is applied to the dose excess over the
+  reference dose, with F = 1 at and below the reference dose, so that F stays
+  between 0 and 1 as the Table 1 footnote states. The PZA reference dose is
+  7 mg/kg ('F7mg/kg (fixed)'). The PMD reference dose is not printed; the
+  lowest PMD PK dose, 6 mg/kg, is used. The PMD Hill exponent is fixed at 1, so
+  the form is the hyperbolic one of Eq. S12.
+* **Dose-level bioavailability.** RIF dose levels between the PK levels take the
+  estimate of the highest level not above the dose (2.5 and 5 mg/kg take the
+  10 mg/kg reference, 80 to 640 mg/kg take the 40 mg/kg value). DLM 'F3mg/kg'
+  applies to the 3 mg/kg dose. Those data were digitised from a published study,
+  and every other dose has F = 1.
+* **PZA AUC driver.** The cumulative plasma AUC from the first dose is
+  accumulated in `auc_central` (mg*h/L), converted to mg*day/L, and delayed
+  through the Kdelay compartment before the Emax function, matching the
+  'EC50 (AUC) mg*day/L' units of Table 2.
+* **Residual error.** The supplement describes an additive error on log CFU and
+  tested additive, proportional and combined errors for PK, but reports no
+  magnitudes. All residual SDs are `fixed(0)`.
+* **PMD and LZD PK.** PMD is under-predicted by 1.5- to 2-fold, and LZD over-
+  predicted at oral doses of 250 mg/kg and above, against Figure S1. Neither was
+  tuned. The PMD unbound-fraction ratio is 0.71 in Table 1 and 0.99 in Table S1;
+  only the human translation uses it.
+* **Inoculum and incubation.** These are experiment-specific inputs, not model
+  parameters, and were read from Figure S2 and the Results text.
+* **Translation.** The human EBA example uses the typical `Wilkins_2011_isoniazid`
+  patient (50 kg, male, HIV-negative) and a single typical mouse kill function.
+  It omits the 1000-patient variability and the baseline sputum CFU of the
+  paper's simulation, so it reproduces the central tendency of Figure 3, not
+  its interval.
