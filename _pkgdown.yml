@@ -724,6 +724,8 @@ navbar:
         href: articles/Lv_2025_asc10a.html
       - text: "Asenapine (Dogterom 2018)"
         href: articles/Dogterom_2018_asenapine.html
+      - text: "Aso monkey (Linninger 2023)"
+        href: articles/Linninger_2023_aso_monkey.html
       - text: "AsparaginaseErwiniaRecombinant (Lin 2021)"
         href: articles/Lin_2021_asparaginaseErwiniaRecombinant.html
       - text: "AsparaginaseErwiniaRecombinant (Lin 2023)"
@@ -13388,6 +13390,7 @@ articles:
   - articles/Ling_2024_tnfi_biosimilars
   - articles/Ling_2024_voriconazole
   - articles/Ling_2025_ropivacaine
+  - articles/Linninger_2023_aso_monkey
   - articles/Lioger_2017_rituximab
   - articles/LiricRajlic_2024_mRNA6231
   - articles/Litjens_2023_linezolid_tuberculous_meningitis
