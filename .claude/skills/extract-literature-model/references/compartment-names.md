@@ -42,6 +42,8 @@ Lower case. Snake case only when combining concepts.
   `<metab>` suffix must be a registered metabolite from
   `R/conventions.R::registeredMetabolites`.
 - `bwloss`, `hba1cred`, `nausea` — % body-weight loss, absolute HbA1c reduction (% points) and nausea prevalence (%) as integrated response states, positive = improvement / prevalence; `damage`, `repair`, `frailty`, `bioagegap` — the four arbitrary-unit states of a damage-repair aging model; `cysc`, `leptin` — cystatin C and leptin biomarker states. Founding example: `Goryanin_2026_semaglutide_aging_qsp.R`.
+- `tumor_tissue` — total drug concentration in a tumour treated as one well-stirred space (no extracellular / intracellular split), filled by `kin_tumor` and emptied by `kout_tumor`; output `Ctumor`. Not `tumor` (TGI size), `is_tumor` / `int_tumor` (PBPK split) or `ecf` (microdialysis fluid). Founding example: `Jiang_2024_daraxonrasib_mouse.R`.
+- `dusp6` — tumour DUSP6 mRNA indirect-response biomarker state (per-biomarker family with `vegf`, `skit`, `inos`, `cysc`, `leptin`). Founding example: `Jiang_2024_daraxonrasib_mouse.R`.
 - Therapeutic-area or mechanism-specific compartments: open a GitHub issue before adding new names.
 
 ### Paper-specific compartments

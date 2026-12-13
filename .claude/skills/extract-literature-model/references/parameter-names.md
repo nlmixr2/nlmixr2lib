@@ -321,6 +321,13 @@ Examples: `Luo_2024_perindopril_pbpk.R` (both `fixed(1)`, assumed),
 `Schlachter_2026_atogepant.R` (estimated 0.573, RSE 2%; relates the DBS arm of
 the pooled dataset to the plasma prediction).
 
+Concentration-dependent ratio: **`bpr0`**, **`imax_bpr`**, **`ic50_bpr`**, with
+the derived `bpr <- bpr0 - imax_bpr * Cc / (ic50_bpr + Cc)` in `model()`
+(ratio at zero concentration, maximal decrease, half-maximal concentration;
+normally all `fixed()` from in-vitro fits). Keeps the source's printed
+`B:P0 - Imax*C/(IC50 + C)` form rather than asymptotes. Founding example:
+`Jiang_2024_daraxonrasib_mouse.R`.
+
 ## Gastrointestinal transit and enterohepatic rate constants
 
 First-order rate constants for the gut-lumen mass balance in oral PBPK models
@@ -417,6 +424,13 @@ rate constants directly:
 Inside `model()` the bare names are `kin`, `kout`, `kdeg`, `ksyn`,
 `kpin`, `kpout`. Suffix variants `lkin_<analyte>` etc. are permitted
 for multi-analyte / combination-therapy IDR models.
+
+The compartment-suffixed `kin_<compartment>` / `kout_<compartment>`
+(`lkin_tumor` / `lkout_tumor`, ...) are also the tissue-exchange family:
+central-to-tissue uptake and tissue-to-central return, 1/time (e.g.
+`Siebinga_2023_lu177psma617.R`; `Jiang_2024_daraxonrasib_mouse.R`, where
+`kin_tumor` acts on the unbound plasma concentration and fills
+`tumor_tissue`, alongside a bare `kin` / `kout` DUSP6 IDR pair).
 
 ### Baseline values
 

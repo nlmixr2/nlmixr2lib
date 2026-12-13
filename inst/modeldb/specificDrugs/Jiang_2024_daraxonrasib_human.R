@@ -97,8 +97,8 @@ Jiang_2024_daraxonrasib_human <- function() {
     imax_bpr <- fixed(5.2); label("Maximal decrease of the blood:plasma ratio Imax (unitless)") # Supplementary Methods equation; 'In vitro Human BP Fitting' Imax = 5.230
     ic50_bpr <- fixed(963); label("Blood concentration at half-maximal decrease of the blood:plasma ratio IC50 (nmol/L)") # Supplementary Methods equation; 'In vitro Human BP Fitting' IC50 = 0.9628 (uM)
 
-    lkinf_tumor <- fixed(log(115)); label("Uptake rate constant of unbound plasma drug into tumour Kpt (1/h)") # Supplementary Table, mouse Kpt = 115 1/h; Methods: tumour partitioning rate constants held constant from the mouse model
-    lkeff_tumor <- fixed(log(0.1)); label("Removal rate constant of drug from tumour Ktb (1/h)") # Supplementary Table, mouse Ktb = 0.1 1/h; held from the mouse model
+    lkin_tumor <- fixed(log(115)); label("Uptake rate constant of unbound plasma drug into tumour Kpt (1/h)") # Supplementary Table, mouse Kpt = 115 1/h; Methods: tumour partitioning rate constants held constant from the mouse model
+    lkout_tumor <- fixed(log(0.1)); label("Removal rate constant of drug from tumour Ktb (1/h)") # Supplementary Table, mouse Ktb = 0.1 1/h; held from the mouse model
 
     limax <- fixed(log(1)); label("Maximal inhibition of DUSP6 production Imax (fraction)") # Supplementary Table: Imax = 1, Fixed
     lic50 <- fixed(log(42.261016)); label("Tumour concentration at half-maximal inhibition of DUSP6 production IC50 (nmol/L)") # Supplementary Table, mouse IC50 = 42.26 nM; Methods: DUSP6 parameters kept the same in humans
@@ -113,12 +113,14 @@ Jiang_2024_daraxonrasib_human <- function() {
     ka <- exp(lka)
     cl <- exp(lcl) * WT
     vc <- exp(lvc) * WT
-    kinf_tumor <- exp(lkinf_tumor)
-    keff_tumor <- exp(lkeff_tumor)
+    kin_tumor <- exp(lkin_tumor)
+    kout_tumor <- exp(lkout_tumor)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     kout <- exp(lkout)
     rbase <- exp(lrbase)
+    # Bare kin / kout are the DUSP6 indirect-response production and loss
+    # rates; kin_tumor / kout_tumor are the tumour uptake and removal legs.
     kin <- rbase * kout
     kel <- cl / vc
 
@@ -130,7 +132,7 @@ Jiang_2024_daraxonrasib_human <- function() {
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
-    d/dt(tumor_tissue) <- kinf_tumor * Cu - keff_tumor * tumor_tissue
+    d/dt(tumor_tissue) <- kin_tumor * Cu - kout_tumor * tumor_tissue
     d/dt(dusp6) <- kin * (1 - imax * tumor_tissue / (tumor_tissue + ic50)) - kout * dusp6
     dusp6(0) <- rbase
 

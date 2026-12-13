@@ -277,6 +277,13 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`, `Daryani_2016_fluorouracil_mouse.R` (cerebral-microdialysis tumor ECF of an orthotopic ependymoma; fixed 0.001 L/kg volume, entered from the unbound plasma amount by `kin_ecf` and left by `kout_ecf`, with its own Michaelis-Menten elimination and an exchange with the intracellular tumor space `int_tumor` by `kin_int_tumor` / `kout_int_tumor`), `Daryani_2016_fluorouracil.R` and `Daryani_2016_fluorouracil_scaled_adult.R` (the same mouse tumor ECF model driven by human plasma PK).
 - **Notes:** A model that does resolve an intracellular tumor space alongside the ECF keeps `ecf` for the microdialysis-sampled fluid and uses `int_tumor` (the `pbpkSubCompartmentRegex` intracellular form) for the intracellular pool, as in the Daryani 2016 models.
 
+### tumor_tissue (**canonical whole-tumour drug-concentration compartment**)
+- **Type:** compartment
+- **Role:** Total (bound plus unbound) drug concentration in a tumour treated as one well-stirred space, without an extracellular / intracellular split. Filled from the plasma by `kin_tumor` and emptied by `kout_tumor`; the observed output is `Ctumor`.
+- **Source aliases:** `Ct` -- Jiang 2024 Supplementary Methods, Mouse and Human PK/PD Model, `dCt/dt = Kpt * fu * (C/BP) - Ktb * Ct`.
+- **Example models:** `Jiang_2024_daraxonrasib_mouse.R` (founding example; NCI-H441 xenograft, driven by the unbound plasma concentration and measured as tumour homogenate) and `Jiang_2024_daraxonrasib_human.R` (the same tumour model on human plasma PK).
+- **Notes:** Distinct from four neighbours. `tumor` holds a tumour *size* in a TGI model, not a drug concentration. `is_tumor` / `int_tumor` are the extracellular and intracellular spaces of a permeability-limited PBPK model that resolves them separately. `ecf` is the microdialysis-sampled extracellular fluid only. `tumor_rim` / `tumor_bulk` / `tumor_core` are spatial regions. When one model also carries a TGI size state, keep `tumor` for the size and `tumor_tissue` for the drug.
+
 ### saliva (**canonical salivary-fluid compartment**)
 - **Type:** compartment
 - **Role:** Secreted salivary fluid as a kinetically distinct state -- the sampling matrix a Salivette or equivalent collects. Used by saliva-based therapeutic-drug-monitoring models that retain saliva as its own compartment with its own transfer and loss rate constants, rather than as an algebraic rescaling of plasma. Pairs with the `kin_saliva` / `kout_saliva` members of the `kin_<compartment>` / `kout_<compartment>` tissue-exchange family for the central-to-saliva and saliva-to-central legs, and with `kel_saliva` for irreversible loss of drug out of saliva (swallowing plus salivary flow); the observed concentration output name is `Csaliva` with a `propSd_Csaliva` residual.
@@ -6200,6 +6207,17 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Role:** Acute-response level fed by the CRP transit cascade.
 - **Source aliases:** none.
 - **Example models:** `AitOudhia_2012_canakinumab.R`.
+
+---
+
+## RAS-MAPK pathway biomarkers
+
+### dusp6 (**canonical DUSP6 mRNA biomarker state**)
+- **Type:** compartment
+- **Role:** Tumour dual-specificity phosphatase 6 (DUSP6) mRNA, a transcriptional read-out of RAS-MAPK pathway output, carried as an indirect-response pool whose zero-order production the drug inhibits. Units follow the source: percent of vehicle control in the founding example, with the baseline at 100.
+- **Source aliases:** `E` -- Jiang 2024 Supplementary Methods, `dE/dt = Kin * (1 - Imax*Ct/(Ct + IC50)) - Kout*E`.
+- **Example models:** `Jiang_2024_daraxonrasib_mouse.R` (founding example; NCI-H441 xenograft) and `Jiang_2024_daraxonrasib_human.R`.
+- **Notes:** A member of the per-biomarker compartment family (`vegf`, `skit`, `inos`, `cysc`, `leptin`), spelled as the lower-case gene symbol. Not the generic `bm`, which is scoped to the delayed biomarker-signal role of Hansson 2013.
 
 ---
 

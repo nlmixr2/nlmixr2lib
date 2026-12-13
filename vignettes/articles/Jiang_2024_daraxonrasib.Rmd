@@ -79,7 +79,7 @@ the Supplementary Methods (abbreviated 'SM').
 | Mouse `lka`, `lvc`, `lcl` | 0.6483 1/h, 10.20 L/kg, 2.911 L/h/kg | Table, NCI-H441 PKPD |
 | Mouse `fu` | 0.011 | SM (98.9% bound) |
 | Mouse `bpr0`, `imax_bpr`, `ic50_bpr` | 5.5, 5.2, 1819 nmol/L | SM Mouse PK/PD Model; 'In vitro Mouse BP Fitting' 5.524, 5.199, 1.819 uM |
-| `lkinf_tumor` (Kpt), `lkeff_tumor` (Ktb) | 115, 0.1 1/h | Table (manually fitted) |
+| `lkin_tumor` (Kpt), `lkout_tumor` (Ktb) | 115, 0.1 1/h | Table (manually fitted) |
 | `limax`, `lic50`, `lkout`, `lrbase` | 1 (fixed), 42.26 nmol/L, 2.386 1/h, 100% | Table; SM (Baseline = 100) |
 | NCI-H441 `ltumorExpGrowth`, `ltumorLinGrowth`, `psi` | 7.199e-3 1/h, 4.314 mm^3/h, 20 | Table, NCI-H441 PK-Efficacy (fixed) |
 | NCI-H441 `ldrugSlope`, `ldamageTransit` | 4.686e-5 L/(h*nmol), 6.512 1/h | Table, NCI-H441, 10 mg/kg level |

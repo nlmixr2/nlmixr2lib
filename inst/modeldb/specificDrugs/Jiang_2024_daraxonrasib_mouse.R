@@ -89,8 +89,8 @@ Jiang_2024_daraxonrasib_mouse <- function() {
     imax_bpr <- fixed(5.2); label("Maximal decrease of the blood:plasma ratio Imax (unitless)") # Supplementary Methods equation; 'In vitro Mouse BP Fitting' Imax = 5.199
     ic50_bpr <- fixed(1819); label("Blood concentration at half-maximal decrease of the blood:plasma ratio IC50 (nmol/L)") # Supplementary Methods equation; 'In vitro Mouse BP Fitting' IC50 = 1.819 (uM)
 
-    lkinf_tumor <- fixed(log(115)); label("Uptake rate constant of unbound plasma drug into tumour Kpt (1/h)") # Supplementary Table: Kpt = 115 1/h, 'Manually Fit' to repeat-dose data
-    lkeff_tumor <- fixed(log(0.1)); label("Removal rate constant of drug from tumour Ktb (1/h)") # Supplementary Table: Ktb = 0.1 1/h, manually fit (no CV)
+    lkin_tumor <- fixed(log(115)); label("Uptake rate constant of unbound plasma drug into tumour Kpt (1/h)") # Supplementary Table: Kpt = 115 1/h, 'Manually Fit' to repeat-dose data
+    lkout_tumor <- fixed(log(0.1)); label("Removal rate constant of drug from tumour Ktb (1/h)") # Supplementary Table: Ktb = 0.1 1/h, manually fit (no CV)
 
     limax <- fixed(log(1)); label("Maximal inhibition of DUSP6 production Imax (fraction)") # Supplementary Table: Imax = 1, Fixed
     lic50 <- log(42.261016); label("Tumour concentration at half-maximal inhibition of DUSP6 production IC50 (nmol/L)") # Supplementary Table: IC50 = 42.26 nM (CV 60.2%)
@@ -105,12 +105,14 @@ Jiang_2024_daraxonrasib_mouse <- function() {
     ka <- exp(lka)
     cl <- exp(lcl)
     vc <- exp(lvc)
-    kinf_tumor <- exp(lkinf_tumor)
-    keff_tumor <- exp(lkeff_tumor)
+    kin_tumor <- exp(lkin_tumor)
+    kout_tumor <- exp(lkout_tumor)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     kout <- exp(lkout)
     rbase <- exp(lrbase)
+    # Bare kin / kout are the DUSP6 indirect-response production and loss
+    # rates; kin_tumor / kout_tumor are the tumour uptake and removal legs.
     kin <- rbase * kout
     kel <- cl / vc
 
@@ -124,7 +126,7 @@ Jiang_2024_daraxonrasib_mouse <- function() {
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
-    d/dt(tumor_tissue) <- kinf_tumor * Cu - keff_tumor * tumor_tissue
+    d/dt(tumor_tissue) <- kin_tumor * Cu - kout_tumor * tumor_tissue
     d/dt(dusp6) <- kin * (1 - imax * tumor_tissue / (tumor_tissue + ic50)) - kout * dusp6
     dusp6(0) <- rbase
 
