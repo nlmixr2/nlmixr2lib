@@ -1550,7 +1550,28 @@
 }
 
 # Stratifier of a level token, or NA when the token is not a registered level.
+# A crossed level names one cell of two stratifiers estimated jointly
+# (`nrf_surv`: renal status x survival). Each part must be a registered level
+# and the two stratifiers must differ; the result is "<s1> x <s2>". A token
+# that is itself a single level (`ada_pos`) is read as that level first.
 .stratumOfLevel <- function(level, conv) {
+  strat <- .stratumOfSingleLevel(level, conv)
+  if (!is.na(strat)) {
+    return(strat)
+  }
+  toks <- strsplit(level, "_", fixed = TRUE)[[1]]
+  n <- length(toks)
+  for (k in seq_len(n - 1L)) {
+    s1 <- .stratumOfSingleLevel(paste(toks[1L:k], collapse = "_"), conv)
+    s2 <- .stratumOfSingleLevel(paste(toks[(k + 1L):n], collapse = "_"), conv)
+    if (!is.na(s1) && !is.na(s2) && s1 != s2) {
+      return(paste(s1, s2, sep = " x "))
+    }
+  }
+  NA_character_
+}
+
+.stratumOfSingleLevel <- function(level, conv) {
   if (level %in% names(conv$stratumLevels)) {
     return(conv$stratumLevels[[level]])
   }

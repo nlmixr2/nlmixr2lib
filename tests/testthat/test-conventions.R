@@ -365,6 +365,28 @@ test_that(".parseStratifiedName reads every stratifier's levels", {
   expect_equal(f("addSd_Cc_late")[["stratifier"]], "time window")
   expect_equal(f("expSd_Cc_mix1")[c("level", "stratifier")], c(level = "mix1", stratifier = "mixture"))
   expect_equal(f("lcl_mix2")[c("stem", "level", "stratifier")], c(stem = "lcl", level = "mix2", stratifier = "mixture"))
+  # renal status and survival (register entries)
+  expect_equal(
+    f("lcl_arf")[c("stem", "level", "stratifier")],
+    c(stem = "lcl", level = "arf", stratifier = "renal status")
+  )
+  expect_equal(f("hill_nrf")[c("stem", "level")], c(stem = "hill", level = "nrf"))
+  expect_equal(f("lcl_died")[c("level", "stratifier")], c(level = "died", stratifier = "survival"))
+  # crossed strata: one cell of two stratifiers
+  expect_equal(
+    f("lksyn_gfrbirth_nrf_surv"),
+    c(
+      kind = "parameter",
+      stem = "lksyn_gfrbirth",
+      output = NA,
+      level = "nrf_surv",
+      stratifier = "renal status x survival"
+    )
+  )
+  expect_equal(f("lksyn_gfrbirth_arf_died")[["level"]], "arf_died")
+  expect_equal(f("lcl_iv_female")[c("level", "stratifier")], c(level = "iv_female", stratifier = "route x sex"))
+  # a single multi-token level is read as that level, not as a crossing
+  expect_equal(f("lcl_ada_pos")[["stratifier"]], "ADA status")
 })
 
 test_that(".parseStratifiedName rejects unregistered levels and registered names", {
@@ -389,6 +411,9 @@ test_that(".parseStratifiedName rejects unregistered levels and registered names
   expect_null(f("propSd_Cc_venous")) # sampling site is not ratified
   expect_null(f("propSd_Cc_adult")) # age band is not ratified
   expect_null(f("propSd_Cc_plasma")) # `plasma` is an output suffix, not a level
+  # A crossing needs two registered levels of different stratifiers.
+  expect_null(f("lcl_female_male"))
+  expect_null(f("lcl_nrf_xyz"))
   # Registered names built on a level-like token are not stratified.
   expect_null(f("lvc_wtslope"))
   expect_null(f("thalf_age_cl"))

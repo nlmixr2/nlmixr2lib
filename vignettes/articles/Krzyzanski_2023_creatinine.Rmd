@@ -1,0 +1,377 @@
+---
+title: "Serum creatinine in neonates treated with therapeutic hypothermia (Krzyzanski 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Serum creatinine in neonates treated with therapeutic hypothermia (Krzyzanski 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Krzyzanski_2023_creatinine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Krzyzanski_2023_creatinine"))$description`
+* Article (open access): <https://doi.org/10.1208/s12248-023-00851-0>
+* PMID: 38051395; PMCID: PMC11177850
+
+Krzyzanski 2023 applies the neonatal serum creatinine (sCr) model of
+Krzyzanski 2021 (AAPS J 23:86) to (near)term neonates with moderate-to-severe
+hypoxic-ischemic encephalopathy who received therapeutic hypothermia (TH) for
+the first 3 days of life. The model is a quasi-steady-state description of
+creatinine kinetics (Fig. 2 of the paper): creatinine is synthesised at a
+constant rate `ksyn`, filtered by a glomerular filtration rate that rises
+after birth, and transiently returned from the renal tubules to plasma by a
+back-flow `Q`. Because only sCr is observed, the model is written in ratios
+(Eqs. 2-4):
+
+* `sCr = (1 + Q(PNA)/UF) * (ksyn/GFR0) / (GFR(PNA)/GFR0)`
+* `Q(PNA)/UF = Qmax/UF * exp(-K^2/2 * (PNA - PNAp)^2)`
+* `GFR(PNA)/GFR0 = 1 + (GFRss/GFR0 - 1) * PNA^gamma / (PNA50^gamma + PNA^gamma)`
+
+The back-flow parameters (`Qmax/UF`, `PNAp`, `K`) were not identifiable in the
+TH cohort and were fixed, with their gestational-age relationships, at the
+reference-population values. `PNA50`, `GFRss/GFR0`, `ksyn/GFR0` and `gamma`
+were re-estimated; acute kidney injury (AKI) and neonatal death enter as
+cell-mean typical values (Eq. 7). The model has no states and no dosing: time
+is postnatal age (PNA) in days and the output `Cc` is sCr in mg/dL. The
+relative GFR, `gfr_gfrbirth`, is returned alongside it.
+
+# Population
+
+The data are the retrospective multicentre cohort of Keles et al.
+(Neonatology 2022): 975 neonates with 4636 sCr observations over the first
+10 days of life, after excluding sCr above 2 mg/dL and GA above 42 weeks
+(Methods, Data). Table I gives the covariates: GA median 39 weeks (range
+34-42), birth weight median 3340 g (1750-6230), sampling PNA median 3 days
+(1-10), 79 neonates with KDIGO acute kidney injury and 148 neonatal deaths
+(day 1-28). Sex was not reported. Jaffe sCr values were converted to
+IDMS-traceable enzymatic equivalents with Eq. 1.
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| `Cc` (sCr) equation | `(1 + q_uf) * ksyn_gfrbirth / gfr_gfrbirth` | Eq. 2 |
+| Back-flow `q_uf` | Gaussian in PNA | Eq. 3 |
+| Relative GFR `gfr_gfrbirth` | sigmoid Emax in PNA | Eq. 4 (divided by GFR0) |
+| Log-normal IIV | `P = theta * exp(eta)` | Eq. 5 |
+| GA relationship | `P = theta * (1 + slope * (GA - 34.2))` | Eq. 6 |
+| Cell means for AKI / DEATH | `theta = theta1 * COV + theta0 * (1 - COV)` | Eq. 7 |
+| Residual error | additive on log sCr | Eq. 8 |
+| `lpna50_nrf` / `lpna50_arf` | 1.94 / 6.21 day | Table II, final model |
+| `lgfrmax_gfrbirth` | 1.74 | Table II |
+| `lksyn_gfrbirth_nrf_surv` / `_arf_surv` / `_nrf_died` / `_arf_died` | 0.631 / 0.785 / 0.750 / 0.834 mg/dL | Table II |
+| `hill_nrf` / `hill_arf` | 4.46 / 22.8 | Table II |
+| `lk_backflow` | 0.709 1/day (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| `lpnap` | 2.42 day (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| `lqmax_uf` | 0.575 (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| `e_ga_pnap` | -0.0747 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| `e_ga_qmax_uf` | 0.0178 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| IIV variances | PNA50 0.220, GFRss/GFR0 0.0955, ksyn/GFR0 0.0180, gamma 0.168, K 0.207, PNAp 0.11, Qmax/UF 0.153 | Table II |
+| `expSd` | sqrt(0.0227) | Table II, sigma^2 |
+
+# Typical-value check against the closed form
+
+The model has no differential equations, so the solved typical-value sCr must
+equal Eqs. 2-4 evaluated by hand. This check uses the same parameters on both
+sides, so the bound is tight.
+
+```{r closed-form}
+mod <- readModelDb("Krzyzanski_2023_creatinine")
+mod_typ <- rxode2::zeroRe(mod)
+
+pna_grid <- seq(0, 10, by = 0.1)
+cells <- expand.grid(GA = c(34, 39, 42), DIS_ARF = 0:1, DEATH_NEONATAL = 0:1)
+ev_typ <- cells |>
+  mutate(id = row_number()) |>
+  tidyr::crossing(time = pna_grid) |>
+  mutate(evid = 0L) |>
+  arrange(id, time)
+
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, keep = c("GA", "DIS_ARF", "DEATH_NEONATAL")) |>
+  as.data.frame()
+
+closed_form <- function(pna, GA, aki, death) {
+  pnap <- 2.42 * (1 - 0.0747 * (GA - 34.2))
+  qmax <- 0.575 * (1 + 0.0178 * (GA - 34.2))
+  pna50 <- ifelse(aki == 1, 6.21, 1.94)
+  hill <- ifelse(aki == 1, 22.8, 4.46)
+  ksyn <- ifelse(aki == 1, ifelse(death == 1, 0.834, 0.785), ifelse(death == 1, 0.750, 0.631))
+  q <- qmax * exp(-0.709^2 / 2 * (pna - pnap)^2)
+  gfr <- 1 + (1.74 - 1) * pna^hill / (pna50^hill + pna^hill)
+  (1 + q) * ksyn / gfr
+}
+
+chk <- sim_typ |>
+  mutate(ref = closed_form(time, GA, DIS_ARF, DEATH_NEONATAL), rel = abs(Cc / ref - 1))
+stopifnot(nrow(chk) == nrow(ev_typ), all(is.finite(chk$Cc)), max(chk$rel) < 1e-8)
+```
+
+The typical neonate at GA 39 weeks without AKI who survived has an sCr of
+`r signif(closed_form(0, 39, 0, 0), 3)` mg/dL at birth, peaks at
+`r signif(max(closed_form(pna_grid, 39, 0, 0)), 3)` mg/dL, and falls to
+`r signif(closed_form(10, 39, 0, 0), 3)` mg/dL by day 10.
+
+# Virtual cohorts
+
+Figures 4 and 5 of the paper simulate 700 neonates of GA 39 weeks, without
+residual error, at PNA steps of 0.1 day. Here each arm has 200 neonates.
+
+```{r cohorts}
+make_cohort <- function(n, aki, death, ga = 39, id_offset = 0L) {
+  data.frame(
+    id = id_offset + seq_len(n),
+    GA = ga,
+    DIS_ARF = aki,
+    DEATH_NEONATAL = death
+  ) |>
+    tidyr::crossing(time = pna_grid) |>
+    mutate(evid = 0L) |>
+    arrange(id, time)
+}
+
+ev_fig <- dplyr::bind_rows(
+  make_cohort(200, aki = 0, death = 0, id_offset = 0L) |> mutate(arm = "TH, no AKI"),
+  make_cohort(200, aki = 1, death = 0, id_offset = 200L) |> mutate(arm = "TH, AKI")
+)
+stopifnot(!anyDuplicated(ev_fig[, c("id", "time")]))
+
+mod_nores <- rxode2::zeroRe(mod, which = "sigma")
+rxode2::rxSetSeed(20231206)
+sim_fig <- rxode2::rxSolve(mod_nores, ev_fig, keep = "arm") |> as.data.frame()
+stopifnot(all(is.finite(sim_fig$Cc)), all(is.finite(sim_fig$gfr_gfrbirth)))
+
+summ_fig <- sim_fig |>
+  group_by(arm, time) |>
+  summarise(
+    across(
+      c(Cc, gfr_gfrbirth),
+      list(
+        med = median,
+        lo = ~ quantile(.x, 0.05),
+        hi = ~ quantile(.x, 0.95)
+      )
+    ),
+    .groups = "drop"
+  )
+```
+
+# Replicate published figures
+
+```{r fig5-scr, fig.cap = "Replicates Figure 5 (upper panel) of Krzyzanski 2023: median sCr and 90% prediction interval for TH neonates of GA 39 weeks who survived past day 28, with and without AKI; no residual error."}
+ggplot(summ_fig, aes(time, Cc_med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = Cc_lo, ymax = Cc_hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  labs(x = "Postnatal age (day)", y = "sCr (mg/dL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+```{r fig5-gfr, fig.cap = "Replicates Figure 5 (lower panel) of Krzyzanski 2023: median GFR/GFR0 and 90% prediction interval for the same two arms. The no-AKI arm is also the TH arm of Figure 4."}
+ggplot(summ_fig, aes(time, gfr_gfrbirth_med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = gfr_gfrbirth_lo, ymax = gfr_gfrbirth_hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  labs(x = "Postnatal age (day)", y = "GFR / GFR0", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+## Comparison with the values given in the text
+
+The Results section reports several features of the median curves of
+Figures 4 and 5. The table compares them with the simulated medians.
+
+```{r text-metrics}
+med_at <- function(arm_name, var, t) {
+  summ_fig[[paste0(var, "_med")]][summ_fig$arm == arm_name & abs(summ_fig$time - t) < 1e-9]
+}
+d_scr <- summ_fig |>
+  select(arm, time, Cc_med) |>
+  tidyr::pivot_wider(names_from = arm, values_from = Cc_med) |>
+  mutate(diff = `TH, AKI` - `TH, no AKI`)
+d_gfr <- summ_fig |>
+  select(arm, time, gfr_gfrbirth_med) |>
+  tidyr::pivot_wider(names_from = arm, values_from = gfr_gfrbirth_med) |>
+  mutate(diff = `TH, no AKI` - `TH, AKI`)
+
+metrics <- tibble::tribble(
+  ~Quantity, ~Paper, ~Simulated,
+  "GFR/GFR0 plateau, TH no AKI, day 6", "1.65", med_at("TH, no AKI", "gfr_gfrbirth", 6),
+  "GFR/GFR0, TH AKI, day 5", "about 1", med_at("TH, AKI", "gfr_gfrbirth", 5),
+  "Largest GFR/GFR0 gap (no AKI - AKI)", "0.6 on day 5", max(d_gfr$diff),
+  "PNA of the largest GFR/GFR0 gap (day)", "5", d_gfr$time[which.max(d_gfr$diff)],
+  "Largest sCr gap (AKI - no AKI), mg/dL", "0.5 on days 2-3", max(d_scr$diff),
+  "PNA of the largest sCr gap (day)", "2-3", d_scr$time[which.max(d_scr$diff)],
+  "sCr gap (AKI - no AKI) on day 10, mg/dL", "0.1", d_scr$diff[abs(d_scr$time - 10) < 1e-9]
+) |>
+  mutate(Simulated = signif(Simulated, 3))
+knitr::kable(metrics)
+
+stopifnot(
+  # The no-AKI GFR rise has levelled off by day 6, near GFRss/GFR0 = 1.74.
+  abs(med_at("TH, no AKI", "gfr_gfrbirth", 6) - 1.65) < 0.15,
+  # With AKI the median GFR has barely moved from its birth value by day 5.
+  med_at("TH, AKI", "gfr_gfrbirth", 5) < 1.3,
+  abs(max(d_gfr$diff) - 0.6) < 0.2,
+  abs(max(d_scr$diff) - 0.5) < 0.15,
+  d_scr$time[which.max(d_scr$diff)] >= 1.5,
+  d_scr$time[which.max(d_scr$diff)] <= 4,
+  abs(d_scr$diff[abs(d_scr$time - 10) < 1e-9] - 0.1) < 0.1
+)
+```
+
+The reference-population arm of Figure 4 (and the 0.24 mg/dL difference on
+day 1 between TH and reference neonates) comes from the Krzyzanski 2021 model,
+which is not part of this model file, so it is not reproduced here.
+
+# Cohort check against the observed means
+
+The Results report the mean observed sCr as about 0.92 mg/dL on day 1,
+0.57 mg/dL on day 3 and 0.39 mg/dL on day 10, with a small bump around day 5
+that the model does not capture (the paper's VPC under-predicts days 4-8). A
+cohort drawn with the TH covariate mix (GA 34-42 weeks around a median of 39,
+8.1% AKI, 15.2% neonatal death; Table I) and residual error gives means of the
+same size. GA is drawn from a triangular distribution because only the median
+and range are published.
+
+```{r cohort-means}
+# Inverse-CDF draw from a triangular distribution on [lo, hi] with mode md.
+rtri <- function(n, lo, hi, md) {
+  u <- runif(n)
+  m <- (md - lo) / (hi - lo)
+  lo + (hi - lo) * ifelse(u < m, sqrt(u * m), 1 - sqrt((1 - u) * (1 - m)))
+}
+set.seed(2023)
+n_obs <- 200
+cohort <- data.frame(
+  id = seq_len(n_obs),
+  GA = round(rtri(n_obs, 34, 42, 39), 1),
+  DIS_ARF = rbinom(n_obs, 1, 79 / 975),
+  DEATH_NEONATAL = rbinom(n_obs, 1, 148 / 975)
+)
+ev_obs <- cohort |>
+  tidyr::crossing(time = c(1, 2, 3, 5, 7, 10)) |>
+  mutate(evid = 0L) |>
+  arrange(id, time)
+rxode2::rxSetSeed(1977)
+sim_obs <- rxode2::rxSolve(mod, ev_obs) |> as.data.frame()
+
+means <- sim_obs |>
+  group_by(time) |>
+  summarise(sim_mean = mean(sim), .groups = "drop") |>
+  left_join(tibble::tibble(time = c(1, 3, 10), observed_mean = c(0.92, 0.57, 0.39)), by = "time")
+means |>
+  mutate(sim_mean = signif(sim_mean, 3)) |>
+  dplyr::rename("PNA (day)" = time, "Simulated mean sCr (mg/dL)" = sim_mean, "Observed mean sCr (mg/dL)" = observed_mean) |>
+  knitr::kable()
+
+m_chk <- filter(means, !is.na(observed_mean))
+stopifnot(all(abs(m_chk$sim_mean / m_chk$observed_mean - 1) < 0.25))
+```
+
+The observed means come from whichever neonates were sampled on each day
+(clinically driven, retrospective sampling), so this is a check of scale, not
+a visual predictive check. The simulated day-3 mean sits above the observed
+one; the paper's own diagnostics show the model's largest misfit between
+days 4 and 8, in the opposite direction.
+
+# NCA
+
+This is an endogenous model with no dose, so a PKNCA analysis of exposure
+does not apply. PKNCA is used here only to summarise each simulated neonate's
+sCr profile over days 0-10 (peak, time of peak and the area under the sCr
+curve) by arm, which shows the AKI arm's higher and later sCr.
+
+```{r pknca}
+conc <- sim_fig |>
+  select(id, time, Cc, arm) |>
+  filter(!is.na(Cc))
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+intervals <- data.frame(start = 0, end = 10, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Peak sCr (mg/dL)" = cmax,
+    "PNA of peak (day)" = tmax,
+    "AUC 0-10 day (mg/dL*day)" = auclast
+  ) |>
+  knitr::kable()
+```
+
+# Sensitivity to the GA slope on Qmax/UF
+
+Both Krzyzanski 2023 (Table II) and Krzyzanski 2021 (Table 1) print the fixed
+GA slope on `Qmax/UF` as +0.0178 per week, and the model uses that value. The
+2021 paper's text, however, says the back-flow peak decreases with GA, and its
+Table 3 lists `Qmax/UF` of 0.630, 0.60, 0.571 and 0.543 at GA 25, 30, 35 and
+40 weeks, which implies a slope of about -0.0101 per week (the other rows of
+that table reproduce Eq. 6 exactly with the printed slopes). The size of the
+discrepancy for this cohort is shown below for a typical neonate of GA 39
+weeks without AKI who survived.
+
+```{r qmax-slope}
+ev_one <- data.frame(id = 1L, time = pna_grid, evid = 0L, GA = 39, DIS_ARF = 0, DEATH_NEONATAL = 0)
+s_print <- rxode2::rxSolve(mod_typ, ev_one) |> as.data.frame()
+mod_alt <- rxode2::ini(mod_typ, e_ga_qmax_uf = fixed(-0.0101))
+s_alt <- rxode2::rxSolve(mod_alt, ev_one) |> as.data.frame()
+pct <- 100 * (s_print$Cc / s_alt$Cc - 1)
+stopifnot(all(is.finite(pct)))
+data.frame(
+  `PNA (day)` = c(0, 1.5, 3, 10),
+  `sCr, slope +0.0178` = signif(s_print$Cc[match(c(0, 15, 30, 100), round(pna_grid * 10))], 3),
+  `sCr, slope -0.0101` = signif(s_alt$Cc[match(c(0, 15, 30, 100), round(pna_grid * 10))], 3),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+The largest difference is `r signif(max(abs(pct)), 2)`% of sCr, near the
+back-flow peak; from day 6 on it is below
+`r signif(max(abs(pct[pna_grid >= 6])), 1)`%.
+
+# Assumptions and deviations
+
+* **Time axis.** Time is postnatal age in days, and the model returns sCr at
+  every observation time; there are no states or doses.
+* **Cell means on the log scale.** Eq. 7 selects natural-scale typical values;
+  the model selects their logarithms with the same 0/1 indicators, which gives
+  the same typical value in every cell. One eta per parameter is shared across
+  cells, as in Table II.
+* **Hill coefficient.** `gamma` is estimated on the natural scale with
+  log-normal IIV (Eq. 5), so the model carries bare `hill_nrf` / `hill_arf`
+  with `hill_i = hill * exp(etahill)`.
+* **GA slope on Qmax/UF.** The printed +0.0178 per week is used; the -0.0101
+  per week implied by the 2021 Table 3 and text is shown above as a
+  sensitivity. The difference is at most about 5% of sCr near PNA 1.5 days at
+  GA 39 weeks.
+* **GA relationships.** Only the fixed GA relationships on `PNAp` and
+  `Qmax/UF` are kept, as the paper states ("The original covariate
+  relationships between GA, Qmax/UF, and PNAp were preserved"); the 2021 GA
+  effects on `PNA50`, `ksyn/GFR0` and `GFRss/GFR0` were not carried into the
+  TH model, and GA was not retained as a covariate on the re-estimated
+  parameters.
+* **Outcome-defined covariate.** `DEATH_NEONATAL` (neonatal death, day 1-28)
+  is known only after the fact. The model describes the subgroup; it is not a
+  predictor available at the time of treatment.
+* **Supplement.** The supplement (Figures 1S-3S, Table IS covariate steps and
+  Table IIS comparing the reference and TH estimates) holds no value the model
+  needs; all values are from Table II.
+* **Cohort size.** Figures 4 and 5 used 700 neonates per arm; this article uses
+  200.
+* **Virtual cohort for the observed-mean check.** GA is drawn from a
+  triangular distribution on 34-42 weeks with mode 39, and AKI and death as
+  independent Bernoulli draws at the Table I proportions; the paper does not
+  give the joint distribution.
