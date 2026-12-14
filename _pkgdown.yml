@@ -11342,6 +11342,8 @@ navbar:
         href: articles/Izat_2025_aldehyde_oxidase_substrates.html
       - text: "Ziprasidone panss subscales (PillaReddy 2013)"
         href: articles/PillaReddy_2013_panss_subscales.html
+      - text: "Ziritaxestat (Neve 2024)"
+        href: articles/Neve_2024_ziritaxestat.html
       - text: "Zolbetuximab (Yamada 2025)"
         href: articles/Yamada_2025_zolbetuximab.html
       - text: "ZoledronicAcid (Mori 2018)"
@@ -13740,6 +13742,7 @@ articles:
   - articles/Netterberg_2017_docetaxel
   - articles/Netterberg_2018_breast_cancer_FN
   - articles/Netterberg_2019_atezolizumab
+  - articles/Neve_2024_ziritaxestat
   - articles/Ng_2018_exendin939
   - articles/Ngamprasertwong_2016_propofol_sheep
   - articles/Ngara_2020_atazanavir_ritonavir_hair

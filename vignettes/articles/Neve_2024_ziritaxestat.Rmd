@@ -1,0 +1,374 @@
+---
+title: "Ziritaxestat (Neve 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ziritaxestat (Neve 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20240626)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Neve_2024_ziritaxestat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Neve_2024_ziritaxestat"))$description`
+* Article: <https://doi.org/10.1002/acr2.11678> (open access, with the
+  Supplementary Material holding the model equations and parameter table)
+
+Ziritaxestat (GLPG1690) is an oral autotaxin inhibitor. Neve et al. modelled the
+modified Rodnan skin score (mRSS, 0-51 points) of the NOVESA phase 2a
+proof-of-concept trial in diffuse cutaneous systemic sclerosis and used the
+model for clinical trial simulations. The model is empirical: there is no
+pharmacokinetic layer, and ziritaxestat enters as a binary on-treatment
+indicator because no exposure-response relationship could be identified at the
+single 600 mg dose studied.
+
+# Population
+
+NOVESA (NCT03798366) randomised 33 adults with diffuse cutaneous systemic
+sclerosis 2:1 to ziritaxestat 600 mg once daily (n = 21) or placebo (n = 12)
+for 24 weeks, on top of unchanged standard-of-care therapy (methotrexate and/or
+mycophenolate mofetil, with or without prednisone, in 91% of subjects). Mean
+age was 49.3 years, 69.7% were female, mean BMI 25.8 kg/m^2 and mean disease
+duration 1.9 years. Mean baseline mRSS was 27.0 (SD 8.8) on ziritaxestat and
+22.5 (SD 6.2) on placebo (Supplementary Table S1). Thirty-one subjects entered
+the open-label extension (NCT03976648), all on ziritaxestat; it was terminated
+early, with the last subject completing 76 weeks. The model parameters were
+estimated from the 158 double-blind mRSS observations; the 126 open-label
+observations were used for external validation.
+
+The same information is available programmatically via
+`readModelDb("Neve_2024_ziritaxestat")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Neve_2024_ziritaxestat.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `mrss = (B0 + B1 * SCORE_MRSS) * (1 - Pmax * (1 - exp(-exp(Kp) * t)) * (1 + Dmax * TRT))` | -- | Supplementary Material, 'Equations for models', 'Time effect + treatment effect' |
+| `rbase` (B0) | -1.69 | Supplementary Table S2, B0 (theta1), final-model column |
+| `e_score_mrss_rbase` (B1) | 1.09 | Supplementary Table S2, B1 (theta2) |
+| `pmax_placebo` (Pmax) | 0.422 | Supplementary Table S2, Pmax (theta3) |
+| `lkp` (Kp) | log(0.0334 1/week) | Supplementary Table S2, Kp (theta4); footnote: estimated on the log scale, reported on the natural scale |
+| `edrug_ziritaxestat` (Dmax) | 0.45 | Supplementary Table S2, Dmax (theta5) |
+| `etalkp` | log(1 + 0.857^2) | Supplementary Table S2, IIV Kp (omega3) 85.7%; Results: lognormal |
+| `addSd` | sqrt(5) | Supplementary Table S2, Add Res Err (sigma1) 5, read as a variance (see below) |
+| Typical baselines 28.9 / 23.5 | -- | Methods, 'Development of the mRSS model' |
+| Typical % change at weeks 26, 40, 52 | -- | Supplementary Table S3; Figure 1 inset |
+| Time to MCID (4.7 points) | 8.9 / 18.1 weeks | Results, 'mRSS model validation' |
+| Simulated week-26 mRSS | -- | Table 2 |
+
+```{r model}
+mod <- readModelDb("Neve_2024_ziritaxestat")
+ui <- rxode2::rxode(mod)
+th <- ui$theta
+```
+
+# Typical-patient time course (Figure 1, Supplementary Table S3)
+
+With interindividual and residual variability removed, the percent change from
+the *estimated* baseline does not depend on the baseline:
+`-100 * Pmax * (1 - exp(-Kp t)) * (1 + Dmax * TRT)`. The model is solved at the
+paper's typical baselines (28.9 ziritaxestat, 23.5 placebo) and compared with
+the typical predictions printed in Supplementary Table S3 and the Figure 1
+inset.
+
+```{r typical}
+modTyp <- rxode2::zeroRe(mod)
+typEv <- expand.grid(time = seq(0, 80, by = 0.5), arm = c("Ziritaxestat 600 mg QD", "Placebo")) |>
+  dplyr::mutate(
+    id = as.integer(factor(arm)),
+    TRT_ZIRITAXESTAT = as.integer(arm == "Ziritaxestat 600 mg QD"),
+    SCORE_MRSS = ifelse(TRT_ZIRITAXESTAT == 1, 28.9, 23.5),
+    evid = 0L, amt = 0
+  ) |>
+  dplyr::arrange(id, time)
+typ <- as.data.frame(rxode2::rxSolve(modTyp, typEv, keep = c("arm", "SCORE_MRSS"))) |>
+  dplyr::mutate(
+    base = th[["rbase"]] + th[["e_score_mrss_rbase"]] * SCORE_MRSS,
+    pctChange = 100 * (mrss / base - 1)
+  )
+
+pub <- data.frame(
+  arm = rep(c("Ziritaxestat 600 mg QD", "Placebo"), each = 3),
+  time = rep(c(26, 40, 52), 2),
+  published = c(-35.4, -45, -50.4, -24.4, -31.1, -34.7)
+)
+cmpTyp <- pub |>
+  dplyr::left_join(dplyr::select(typ, arm, time, pctChange), by = c("arm", "time")) |>
+  dplyr::mutate(simulated = round(pctChange, 1), difference = simulated - published)
+cmpTyp |>
+  dplyr::select(Arm = arm, Week = time, `Published (%)` = published,
+                `Packaged model (%)` = simulated, Difference = difference) |>
+  knitr::kable(caption = "Typical % change in mRSS from the estimated baseline (Supplementary Table S3 and Figure 1 inset).")
+# Closed-form typical values: only the rounding of the printed one-decimal
+# percentages (and of the printed parameters) separates the two columns.
+stopifnot(all(abs(cmpTyp$difference) <= 0.2))
+```
+
+```{r fig1, fig.width = 7, fig.height = 4.5}
+ggplot(typ, aes(time, pctChange, colour = arm)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = pub, aes(time, published, colour = arm), shape = 4, size = 3, stroke = 1.2) +
+  labs(x = "Time (weeks)", y = "mRSS (% change from estimated baseline)", colour = NULL,
+       caption = "Lines: packaged model, typical patient. Crosses: Supplementary Table S3 / Figure 1 inset.") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+Replicates the typical-patient curves of Figure 1 of Neve 2024. In Figure 1
+the placebo curve continues without the switch to ziritaxestat (its week-52
+value, -34.7%, is the no-switch placebo prediction), so the placebo arm is
+simulated with `TRT_ZIRITAXESTAT = 0` throughout here.
+
+## Time to the minimal clinically important difference
+
+The paper reports that a 4.7-point decrease in mRSS is reached at 8.9 weeks on
+ziritaxestat and 18.1 weeks on placebo for the typical patients. Inverting the
+typical curve, measured from the estimated baseline:
+
+```{r mcid}
+mcidTime <- function(blObs, trt) {
+  base <- th[["rbase"]] + th[["e_score_mrss_rbase"]] * blObs
+  frac <- 4.7 / base / (th[["pmax_placebo"]] * (1 + th[["edrug_ziritaxestat"]] * trt))
+  -log(1 - frac) / exp(th[["lkp"]])
+}
+mcid <- data.frame(
+  Arm = c("Ziritaxestat 600 mg QD", "Placebo"),
+  `Published (weeks)` = c(8.9, 18.1),
+  `Packaged model (weeks)` = round(c(mcidTime(28.9, 1), mcidTime(23.5, 0)), 2),
+  check.names = FALSE
+)
+knitr::kable(mcid, caption = "Time to a 4.7-point mRSS decrease for the typical patients.")
+stopifnot(abs(mcid[1, 3] - 8.9) < 0.1, abs(mcid[2, 3] / 18.1 - 1) < 0.05)
+```
+
+The ziritaxestat value matches. The placebo value is 0.7 weeks (3.6%) later than
+published. No reading of the baseline reproduces both arms at once (with the
+pooled mean baseline the placebo time would be 16.8 weeks), and the paper's
+figure intervals come from simulations with parameter uncertainty, so the
+printed placebo value is probably a simulation summary rather than the typical
+curve; the difference is noted, not tuned.
+
+# Clinical trial simulations (Table 2): residual-error scale
+
+Table 2 reports the mean week-26 mRSS (95% CI) of 2,500 simulated trials for
+three designs. The CTS arms share a common mean (16.74 on ziritaxestat and
+19.62 on placebo across designs, so the predicted baseline is about 26.0 in
+both arms, which is the pooled mean observed baseline of 25.3 put through
+`B0 + B1 * baseline`). The CI half-widths shrink exactly with the square root
+of the arm size, which pins the per-subject SD of the simulated week-26 mRSS:
+
+```{r ctsTable}
+cts <- data.frame(
+  design = rep(c("CTS 1 (n = 300, 1:1)", "CTS 2 (n = 300, 2:1)", "CTS 3 (n = 150, 1:1)"), each = 2),
+  arm = rep(c("Ziritaxestat", "Placebo"), 3),
+  n = c(150, 150, 200, 100, 75, 75),
+  mean = c(16.74, 19.62, 16.74, 19.61, 16.76, 19.64),
+  lo = c(15.63, 18.43, 15.78, 18.15, 15.18, 17.94),
+  hi = c(17.84, 20.82, 17.70, 21.08, 18.34, 21.34)
+) |>
+  dplyr::mutate(sdImplied = (hi - lo) / 2 / qnorm(0.975) * sqrt(n))
+sdImplied <- tapply(cts$sdImplied, cts$arm, mean)
+cts |>
+  dplyr::mutate(sdImplied = round(sdImplied, 2)) |>
+  dplyr::select(Design = design, Arm = arm, `n per arm` = n, `Mean mRSS` = mean,
+                `Lower 95% CI` = lo, `Upper 95% CI` = hi, `Implied per-subject SD` = sdImplied) |>
+  knitr::kable(caption = "Table 2 of Neve 2024 and the per-subject SD implied by each CI.")
+```
+
+The mean and SD of the week-26 mRSS follow from the model in closed form,
+integrating over the lognormal Kp and a normal baseline (mean 25.3, SD 8.2,
+the pooled NOVESA values of Supplementary Table S1), because baseline and Kp
+are independent. They are computed below for the printed residual value 5 read
+as a variance (the packaged `addSd = sqrt(5)`) and read as an SD:
+
+```{r ctsClosedForm}
+week26Moments <- function(trt, sigma2, blMean = 25.3, blSd = 8.2) {
+  om <- sqrt(ui$omega["etalkp", "etalkp"])
+  dmax <- th[["pmax_placebo"]] * (1 + th[["edrug_ziritaxestat"]] * trt)
+  remain <- function(eta) 1 - dmax * (1 - exp(-exp(th[["lkp"]] + eta) * 26))
+  m1 <- integrate(function(e) remain(e) * dnorm(e, 0, om), -Inf, Inf)$value
+  m2 <- integrate(function(e) remain(e)^2 * dnorm(e, 0, om), -Inf, Inf)$value
+  bMean <- th[["rbase"]] + th[["e_score_mrss_rbase"]] * blMean
+  bSd <- th[["e_score_mrss_rbase"]] * blSd
+  c(mean = bMean * m1,
+    sd = sqrt((bMean^2 + bSd^2) * m2 - (bMean * m1)^2 + sigma2))
+}
+mom <- expand.grid(arm = c("Ziritaxestat", "Placebo"), reading = c("variance (packaged)", "SD")) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    m = list(week26Moments(trt = as.integer(arm == "Ziritaxestat"),
+                           sigma2 = ifelse(reading == "SD", 5^2, 5))),
+    mean = m[["mean"]], sd = m[["sd"]]
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    tableMean = ifelse(arm == "Ziritaxestat", 16.74, 19.62),
+    impliedSd = unname(sdImplied[as.character(arm)])
+  )
+mom |>
+  dplyr::transmute(`Sigma read as` = reading, Arm = arm,
+                   `Model mean` = round(mean, 2), `Table 2 mean` = tableMean,
+                   `Model SD` = round(sd, 2), `Table 2 implied SD` = round(impliedSd, 2)) |>
+  knitr::kable(caption = "Week-26 mRSS: closed-form mean and per-subject SD of the packaged model versus Table 2.")
+pkg <- dplyr::filter(mom, reading == "variance (packaged)")
+alt <- dplyr::filter(mom, reading == "SD")
+stopifnot(
+  # The means do not depend on the residual error and land within 1% of
+  # Table 2 given the assumed mean baseline of 25.3.
+  all(abs(pkg$mean / pkg$tableMean - 1) < 0.01),
+  # The variance reading reproduces the implied SDs within 5%; the SD
+  # reading overshoots them by more than 10% in both arms.
+  all(abs(pkg$sd / pkg$impliedSd - 1) < 0.05),
+  all(alt$sd / alt$impliedSd - 1 > 0.1)
+)
+```
+
+The variance reading reproduces the per-subject SDs of Table 2 to within a few
+percent; reading the printed 5 as the residual SD overshoots them by about
+17-22%, and would need a baseline SD of about 5.5 (well below the observed 8.2)
+to fit. This is why the packaged residual SD is `sqrt(5)` points.
+
+A stochastic check of one CTS 1 trial (150 subjects per arm, within the
+200-per-arm cap) gives the same picture:
+
+```{r ctsSim}
+nArm <- 150
+ctsEv <- data.frame(id = seq_len(2 * nArm)) |>
+  dplyr::mutate(
+    TRT_ZIRITAXESTAT = rep(c(1L, 0L), each = nArm),
+    SCORE_MRSS = rnorm(2 * nArm, 25.3, 8.2),
+    time = 26, evid = 0L, amt = 0
+  )
+ctsSim <- as.data.frame(rxode2::rxSolve(mod, ctsEv, keep = "TRT_ZIRITAXESTAT")) |>
+  dplyr::mutate(arm = ifelse(TRT_ZIRITAXESTAT == 1, "Ziritaxestat", "Placebo"))
+ctsSum <- ctsSim |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(mean = mean(sim), sd = sd(sim), .groups = "drop")
+knitr::kable(ctsSum, digits = 2, caption = "One simulated CTS 1 trial at week 26 (observations including residual error).")
+stopifnot(
+  # Monte Carlo SE of an arm mean is about 0.6 points with 150 subjects.
+  abs(ctsSum$mean[ctsSum$arm == "Ziritaxestat"] - 16.74) < 2.5,
+  abs(ctsSum$mean[ctsSum$arm == "Placebo"] - 19.62) < 2.5
+)
+```
+
+# Open-label extension (Supplementary Figure S6)
+
+The external validation simulated the double-blind and open-label phases, with
+placebo subjects switching to ziritaxestat at week 24. The cohort below draws
+baselines through the quantiles of the observed baselines in Supplementary
+Figure S5 (minimum, quartiles and maximum, read by the maintainers: ziritaxestat
+11, 19, 29, 32, 46; placebo 12, 19.2, 24, 28, 29), 200 subjects per arm, and
+switches `TRT_ZIRITAXESTAT` to 1 after the week-24 assessment in the placebo arm. The crosses are
+the observed medians read by the maintainers from Supplementary Figure S6.
+
+```{r oleSim, fig.width = 7, fig.height = 4.5}
+nOle <- 200
+blDraw <- function(n, q) approx(c(0, 0.25, 0.5, 0.75, 1), q, xout = runif(n))$y
+oleTimes <- c(0, 4, 8, 16, 24, 28, 40, 52, 64, 76)
+oleSubj <- data.frame(
+  id = seq_len(2 * nOle),
+  arm = rep(c("Ziritaxestat 600 mg QD", "Placebo"), each = nOle)
+) |>
+  dplyr::mutate(SCORE_MRSS = c(blDraw(nOle, c(11, 19, 29, 32, 46)),
+                               blDraw(nOle, c(12, 19.2, 24, 28, 29))))
+oleEv <- tidyr::crossing(oleSubj, time = oleTimes) |>
+  dplyr::mutate(
+    TRT_ZIRITAXESTAT = as.integer(arm == "Ziritaxestat 600 mg QD" | time > 24),
+    evid = 0L, amt = 0
+  ) |>
+  dplyr::arrange(id, time)
+oleSim <- as.data.frame(rxode2::rxSolve(mod, oleEv, keep = "arm", covsInterpolation = "locf"))
+oleSum <- oleSim |>
+  dplyr::filter(time %in% oleTimes[-1]) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975),
+                   .groups = "drop")
+obsS6 <- data.frame(
+  arm = rep(c("Ziritaxestat 600 mg QD", "Placebo"), each = 7),
+  time = rep(c(4, 16, 24, 40, 52, 64, 76), 2),
+  median = c(25.4, 19.9, 17.4, 16.0, 15.5, 12.5, 12.5,
+             23.1, 17.4, 19.0, 14.9, 10.9, 11.0, 8.9)
+)
+ggplot(oleSum, aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975, fill = arm), alpha = 0.2) +
+  geom_line(aes(y = p50, colour = arm), linewidth = 1) +
+  geom_point(data = obsS6, aes(time, median), shape = 4, size = 3, stroke = 1.2) +
+  geom_vline(xintercept = 24, linetype = 2) +
+  facet_wrap(~arm) +
+  labs(x = "Time (weeks)", y = "mRSS (points)",
+       caption = "Line and band: simulated median and 2.5th-97.5th percentiles. Crosses: observed medians, Supplementary Figure S6.") +
+  theme_bw() + theme(legend.position = "none")
+```
+
+Replicates the median trend of Supplementary Figure S6 of Neve 2024: after the
+switch at week 24 the former placebo arm drops toward the ziritaxestat
+trajectory, as observed.
+
+```{r oleCheck}
+oleCmp <- obsS6 |>
+  dplyr::left_join(dplyr::select(oleSum, arm, time, p50), by = c("arm", "time")) |>
+  dplyr::mutate(ratio = p50 / median)
+knitr::kable(oleCmp, digits = 2, caption = "Simulated versus observed median mRSS (Supplementary Figure S6).")
+stopifnot(
+  # Centre of the comparison: observed medians of 12-21 subjects scatter by
+  # several points, so the check is on the median ratio and a robust envelope.
+  abs(median(oleCmp$ratio) - 1) < 0.15,
+  quantile(abs(oleCmp$ratio - 1), 0.75) < 0.3
+)
+```
+
+# PKNCA
+
+This model has no pharmacokinetic component: ziritaxestat enters as a binary
+indicator and the output is a clinical score, so non-compartmental analysis
+does not apply. The closed-form and simulation checks above take its place.
+
+# Assumptions and deviations
+
+* **Residual error read as a variance.** Supplementary Table S2 prints the
+  additive residual error as "5 (22.9%)" with no scale. It is read as the
+  NONMEM SIGMA variance (SD 2.24 points) because that reproduces the
+  per-subject SD implied by the Table 2 trial-simulation confidence intervals,
+  while an SD of 5 overshoots them by about 17-22% (section above).
+* **IIV on Kp.** The table prints 85.7% without defining the CV. The exact
+  lognormal relation, omega^2 = log(1 + 0.857^2), is used. The Table 2 check
+  cannot separate it from omega^2 = 0.857^2 (both give SDs within about 5% of
+  the implied values).
+* **Final model.** The packaged parameters are the 'time effect + treatment
+  effect' column of Supplementary Table S2, the model the paper used for its
+  trial simulations. The 'updated model' re-estimated with the open-label data
+  is not reported numerically and is not packaged.
+* **Treatment switch.** The paper adjusted the model for the placebo-to-
+  ziritaxestat switch in the open-label extension without giving the details.
+  Here the switch is a change of `TRT_ZIRITAXESTAT` from 0 to 1 at week 24,
+  which, because the drug effect is symptomatic, immediately scales the whole
+  accumulated placebo decline by 1 + Dmax.
+* **Baselines for simulation.** Table 2 does not state the baseline
+  distribution of the simulated trials. A normal baseline with the pooled
+  NOVESA mean and SD (25.3, 8.2) is assumed; it reproduces the common mean of
+  both arms. The open-label cohort uses the observed-baseline quantiles of
+  Supplementary Figure S5, read by the maintainers.
+* **Time to MCID on placebo** is 18.76 weeks for the typical curve against
+  18.1 weeks printed (section above); not tuned.
+* **Covariates screened but not retained:** age, sex, weight, BMI, baseline
+  FVC, disease duration and baseline LPA C18:2 (Methods; Results). They are
+  recorded in `covariatesDataExcluded`.
+* **No bounds.** The model does not restrict mRSS to 0-51; the additive
+  residual error can give small negative simulated observations for low
+  baselines.
+* **Errata.** No erratum or correction was found on Europe PMC (checked
+  2026-12-14).

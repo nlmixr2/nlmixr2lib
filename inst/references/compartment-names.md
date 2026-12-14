@@ -3211,7 +3211,14 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Role:** Change from baseline in the modified Rodnan skin score (mRSS), the standard measure of skin thickening in systemic sclerosis: 17 anatomical sites each scored 0-3, so the score runs 0-51 points and the change is bounded by the baseline. Used as the modelled endpoint by models that fit the change score directly. Signed: a NEGATIVE value is improvement (less skin thickening).
 - **Source aliases:** `CFB mRSS`, `change in mRSS`, `delta mRSS` -- translate to `mrsscfb`.
 - **Example models:** `Vaskeikina_2026_systemicSclerosis_mbma.R` (founding example; arm-mean change from baseline in an MBMA of targeted therapies, `Emax * t / (ET50 + t)` with a comparator Emax of -5.29 points and additive per-drug shifts; jointly fitted with `fvcppcfb` and sharing its ET50).
-- **Notes:** Named under the library-wide `<state>cfb` change-from-baseline convention (maintainers' ruling of 2026-09-11, PMC11997835; see `bcvacfb`), matching its sibling output `fvcppcfb`. No absolute-score `mrss` state is registered; a model of the absolute score should register `mrss`. The founding model does not enforce the 0-51 bound, and a simulated arm mean can fall below minus its baseline at long times for the largest drug effects.
+- **Notes:** Named under the library-wide `<state>cfb` change-from-baseline convention (maintainers' ruling of 2026-09-11, PMC11997835; see `bcvacfb`), matching its sibling output `fvcppcfb`. The absolute score is the sibling state `mrss`. The founding model does not enforce the 0-51 bound, and a simulated arm mean can fall below minus its baseline at long times for the largest drug effects.
+
+### mrss (**canonical modified Rodnan skin score**)
+- **Type:** compartment
+- **Role:** Absolute modified Rodnan skin score (mRSS), the standard measure of skin thickening in systemic sclerosis: 17 anatomical sites each scored 0-3 by palpation, total 0-51 points, higher = more skin thickening. Used as the modelled endpoint by models that fit the score itself rather than its change from baseline.
+- **Source aliases:** `mRSS`, `total mRSS`, `modified Rodnan skin score` -- translate to `mrss`.
+- **Example models:** `Neve_2024_ziritaxestat.R` (founding example; individual-subject disease-progression model, `(B0 + B1 * SCORE_MRSS) * (1 - Pmax * (1 - exp(-Kp * t)) * (1 + Dmax * TRT_ZIRITAXESTAT))`, with additive residual error in mRSS points).
+- **Notes:** Sibling of the change-from-baseline output `mrsscfb`; converting between them needs the subject's (or arm's) baseline. The observed baseline score supplied as an input column is the covariate `SCORE_MRSS`, not this state. The founding model does not enforce the 0-51 bound, but its multiplicative structure keeps the prediction positive whenever the plateau decrease `Pmax * (1 + Dmax)` is below 1 (0.61 there); the additive residual error can still produce negative simulated observations for low baselines.
 
 ### lncacvolcfb (**canonical change-from-baseline natural-log coronary artery calcium volume score**)
 - **Type:** compartment

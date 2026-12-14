@@ -3445,6 +3445,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Takechi_2025_nemolizumab_ppnrs.R` (per-subject observed baseline, used as the initial value of the weekly average PP-NRS response; median 8.6, range 6.4-10).
 - **Notes:** Member of the `SCORE_<instrument>` family (`SCORE_EASI`, `SCORE_MADRS`, `SCORE_HAMD`, `SCORE_NIHSS`, ...), registered on the same family-conforming basis. Baseline-vs-time-varying status is recorded in the per-model `notes` rather than in the column name, matching the `SCORE_EASI` decision. When a model consumes the score as a per-subject baseline anchor there is deliberately no corresponding estimated baseline parameter in `ini()`.
 
+### SCORE_MRSS (**canonical for modified Rodnan skin score**)
+- **Description:** Modified Rodnan skin score (mRSS) of systemic sclerosis: skin thickness assessed by palpation at 17 body areas, each scored 0 (normal) to 3 (severe thickening), summed to a total of 0-51 points. Higher values = more skin involvement. As a covariate it is usually the subject's observed BASELINE score.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- continuous; the founding model uses it linearly and uncentred.
+- **Source aliases:**
+  - `Baseline_obs`, `baseline observed`, `observed baseline mRSS` -- Neve 2024 Supplementary Material 'Equations for models'.
+- **Example models:** `Neve_2024_ziritaxestat.R` (PER-SUBJECT observed baseline; the predicted baseline of the `mrss` output is `-1.69 + 1.09 * SCORE_MRSS`, which multiplies the whole placebo and ziritaxestat time course).
+- **Notes:** Member of the `SCORE_<instrument>` family (`SCORE_EASI`, `SCORE_DAS28CRP`, `SCORE_PPNRS`, ...), registered on the same family-conforming basis; baseline-vs-time-varying status is recorded in the per-model `notes`, as for `SCORE_EASI`. When the model's output is the mRSS itself, the column must carry the time-fixed baseline value on every record, not the evolving score. Distinct from the OUTPUT-side canonicals `mrss` (absolute score) and `mrsscfb` (change from baseline) in `inst/references/compartment-names.md`. In an MBMA the column carries an arm-mean baseline; record that grain per model.
+
 ### SCORE_WOMAC_PAIN, SCORE_WOMAC_STIFFNESS, SCORE_WOMAC_FUNCTION (**canonical for WOMAC osteoarthritis subscale scores on the 0-10-per-item scale**)
 - **Description:** Western Ontario and McMaster Universities Osteoarthritis Index (WOMAC) subscale totals: pain (5 items), stiffness (2 items) and physical function (17 items). Each item is expressed on a 0-10 scale (0 = none, 10 = extreme), so the subscale ranges are pain 0-50, stiffness 0-20 and function 0-170. Higher values = worse symptoms. As a covariate it is usually the BASELINE value (per subject, or the arm mean in an MBMA).
 - **Units:** (score)
@@ -28759,6 +28770,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `TRT` -- Chigutsa 2026 Data S1 control stream (arm-specific half-life of the waning tumor drug effect).
 - **Example models:** `Chigutsa_2026_abemaciclib.R` (selects the half-life of the waning tumor drug effect, 8.44 weeks in the abemaciclib arm vs 2.51 weeks in the control arm, Table 1). Abemaciclib exposure itself comes from the dosing records.
 - **Notes:** Well-formed member of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`). The indicator is needed because a structural parameter differs by arm rather than by concentration.
+
+### TRT_ZIRITAXESTAT (**canonical for ziritaxestat on-treatment indicator**)
+- **Description:** Binary indicator: 1 = the subject is receiving ziritaxestat (GLPG1690, an autotaxin inhibitor), 0 = the subject is receiving placebo. May be time-varying: in a double-blind phase it is the randomised arm, and a subject who switches to open-label ziritaxestat changes from 0 to 1 at the switch.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (placebo).
+- **Source aliases:**
+  - `treatment effect (ziritaxestat vs placebo)` -- Neve 2024 Methods ('a treatment effect represented as a binary response variable (ziritaxestat vs placebo)').
+- **Example models:** `Neve_2024_ziritaxestat.R` (binary symptomatic effect: multiplies the maximum placebo decrease in mRSS by `1 + 0.45`; switches to 1 at week 24 for placebo subjects entering the open-label extension).
+- **Notes:** Well-formed member of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`, `TRT_REMDESIVIR` for the time-varying on-treatment form). The indicator is needed because the source could identify no exposure-response relationship at its single 600 mg dose, so the drug effect is not driven by concentration; the model therefore does not extrapolate to other doses.
 
 ### READ_SITE (**canonical for the clinical-site-read vs central-read measurement-reading indicator**)
 - **Description:** 1 = the measurement was read (interpreted) at the clinical site by the local investigator or site staff; 0 = the same kind of measurement read by a central, independent reader (core laboratory or blinded central review). Per-observation (per-row) indicator for endpoints whose raw acquisition (an echocardiogram, a scan, an image) is read twice, once locally and once centrally, so the two reads of one acquisition share the subject's random effects but differ systematically.
