@@ -5608,6 +5608,12 @@ navbar:
         href: articles/Wang_2012_levetiracetam.html
       - text: "Levetiracetam dog (Munana 2018)"
         href: articles/Munana_2018_levetiracetam_dog.html
+      - text: "Levetiracetam lassen (MarstrandJoergensen 2024)"
+        href: articles/MarstrandJoergensen_2024_levetiracetam.html
+      - text: "Levetiracetam numerical (MarstrandJoergensen 2024)"
+        href: articles/MarstrandJoergensen_2024_levetiracetam.html
+      - text: "Levetiracetam singlestep (MarstrandJoergensen 2024)"
+        href: articles/MarstrandJoergensen_2024_levetiracetam.html
       - text: "Levocetirizine (Hussein 2005)"
         href: articles/Hussein_2005_levocetirizine.html
       - text: "Levocetirizine (Jeong 2024)"
@@ -13526,6 +13532,7 @@ articles:
   - articles/Marques_2025_salbutamol
   - articles/MarquezMegias_2023_adalimumab
   - articles/Marsot_2017_rifampicin
+  - articles/MarstrandJoergensen_2024_levetiracetam
   - articles/Martial_2016_caspofungin
   - articles/Martial_2017_micafungin
   - articles/Martial_2021_tacrolimus
