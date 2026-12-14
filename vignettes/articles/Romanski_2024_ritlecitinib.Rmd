@@ -1,0 +1,408 @@
+---
+title: "Ritlecitinib tablet and capsule (Romanski 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ritlecitinib tablet and capsule (Romanski 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Romanski_2024_ritlecitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Romanski_2024_ritlecitinib"))$description`
+* Article: <https://doi.org/10.1021/acs.molpharmaceut.4c00117> (open access,
+  PMC11345944)
+* Supporting Information (Tables S1-S3, Figures S1-S5):
+  <https://pubs.acs.org/doi/suppl/10.1021/acs.molpharmaceut.4c00117/suppl_file/mp4c00117_si_001.pdf>
+
+Romanski et al. combined biopredictive dissolution tests in the PhysioCell
+apparatus with pharmacokinetic modelling to infer gastric-motility patterns
+from the plasma profiles of an immediate-release ritlecitinib capsule. The
+packaged model is the paper's population PK model (Table 1, Table S3): a
+two-compartment model with first-order absorption and a lag time, body weight
+on CL/F and V1/F, and separately estimated absorption parameters for the
+tablet and the capsule. The paper's in vitro-in vivo prediction (IVIVP)
+gastrointestinal transit and dissolution model is not packaged; see
+"Assumptions and deviations".
+
+# Population
+
+A single-centre crossover study in 123 healthy volunteers (Table S1: age
+33.1 +/- 9.5 years, height 173.7 +/- 9.2 cm, weight 76.1 +/- 12.3 kg, mean
++/- SD). Each volunteer received 100 mg ritlecitinib (as tosylate) fasted,
+either as two 50 mg immediate-release tablets or as one 100 mg hydroxypropyl
+methylcellulose capsule. PK profiles were available for 122 subjects after the
+tablet and 120 after the capsule (118 with both). Plasma was sampled at 0.5,
+1, 1.5, 2, 3, 4, 6, 12, 16 and 24 h. Sex and race are not reported.
+
+```{r population}
+str(readModelDb("Romanski_2024_ritlecitinib")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 2-cmt, first-order absorption, lag, linear elimination | n/a | Methods "Population Pharmacokinetic Modeling" |
+| Covariate form `theta_i = theta * exp(eta) * (COV/70)^beta` | n/a | Equation 1 |
+| `ltlag_tablet` | log(0.157 h) | Table 1, tablet tlag |
+| `lka_tablet` | log(5.08 1/h) | Table 1, tablet ka |
+| `ltlag_capsule` | log(0.36 h) | Table 1, capsule tlag |
+| `lka_capsule` | log(4.88 1/h) | Table 1, capsule ka |
+| `lcl` | log(75.23 L/h) | Table 1, CL/F |
+| `lvc` | log(86.69 L) | Table 1, V1/F |
+| `lq` | log(41.43 L/h) | Table 1, Q/F |
+| `lvp` | log(31.38 L) | Table 1, V2/F |
+| `e_wt_cl` | 1.21 | Table 1, beta CL/F, weight |
+| `e_wt_vc` | 0.73 | Table 1, beta V1/F, weight |
+| `etaltlag_tablet` | SD 0.688 (variance 0.4733) | Table S3 diagonal; Table 1 BSV 77.86% |
+| `etalka_tablet` | SD 0.8736 (variance 0.7631) | Table 1 BSV 107.0% (Table S3 diagonal misprinted, see below) |
+| tablet tlag-ka correlation | -0.589 | Table S3 |
+| `etaltlag_capsule` | SD 0.283 (variance 0.0801) | Table S3; Table 1 BSV 28.88% |
+| `etalka_capsule` | SD 0.931 (variance 0.8668) | Table S3; Table 1 BSV 117.34% |
+| capsule tlag-ka correlation | -0.289 | Table S3 |
+| `etalcl`, `etalvc`, `etalvp` | SD 0.364, 0.391, 0.253 | Table S3; Table 1 BSV 37.61%, 40.69%, 25.75% |
+| CL-V1, CL-V2, V1-V2 correlations | 0.797, 0.021, -0.348 | Table S3 |
+| `addSd` | 0.70 ug/L | Table 1, additive error |
+| `propSd` | 0.12 | Table 1, proportional error |
+
+Table S3 prints the eta standard deviations on its diagonal: with
+BSV% = 100 * sqrt(exp(SD^2) - 1) every diagonal except one reproduces the
+Table 1 BSV column to within rounding, as the next chunk shows.
+
+```{r iiv-check}
+iiv <- tibble::tribble(
+  ~eta, ~sd_tableS3, ~bsv_table1,
+  "tlag tablet", 0.688, 77.86,
+  "ka tablet", 0.688, 107.0,
+  "tlag capsule", 0.283, 28.88,
+  "ka capsule", 0.931, 117.34,
+  "CL/F", 0.364, 37.61,
+  "V1/F", 0.391, 40.69,
+  "V2/F", 0.253, 25.75
+) |>
+  mutate(bsv_from_sd = 100 * sqrt(exp(sd_tableS3^2) - 1))
+iiv |>
+  dplyr::rename(
+    "Eta" = eta,
+    "Table S3 diagonal" = sd_tableS3,
+    "Table 1 BSV (%)" = bsv_table1,
+    "BSV implied by the diagonal (%)" = bsv_from_sd
+  ) |>
+  knitr::kable(digits = 2)
+# Six of seven agree within rounding; the tablet ka diagonal does not.
+stopifnot(
+  sum(abs(iiv$bsv_from_sd - iiv$bsv_table1) < 0.2) == 6,
+  abs(iiv$bsv_from_sd[iiv$eta == "ka tablet"] - 107.0) > 25
+)
+```
+
+# Virtual cohort
+
+The observed data are not public. Two arms of 200 virtual subjects each
+receive 100 mg as tablets or as a capsule; body weight is drawn from a normal
+distribution with the Table S1 mean and SD, truncated to 45-130 kg. Each arm
+is simulated as its own set of subjects, so the cohort is parallel rather
+than crossover; the population summaries compared below do not depend on the
+pairing.
+
+```{r cohort}
+set.seed(20240708)
+n_arm <- 200
+trial_times <- c(0.5, 1, 1.5, 2, 3, 4, 6, 12, 16, 24)
+dense_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2.25, 24, by = 0.25))))
+
+draw_wt <- function(n) {
+  wt <- rnorm(n * 3, mean = 76.1, sd = 12.3)
+  wt[wt >= 45 & wt <= 130][seq_len(n)]
+}
+
+make_arm <- function(n, form_capsule, treatment, id_offset, times) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = draw_wt(n),
+    FORM_CAPSULE = form_capsule,
+    treatment = treatment
+  )
+  dose <- subj |> mutate(time = 0, evid = 1L, amt = 100, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = c(0, times)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+events_trial <- bind_rows(
+  make_arm(n_arm, 0, "Tablet", 0L, trial_times),
+  make_arm(n_arm, 1, "Capsule", n_arm, trial_times)
+)
+stopifnot(!anyDuplicated(events_trial[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Romanski_2024_ritlecitinib")
+rxode2::rxSetSeed(20240708)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events_trial,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 1: mean +/- SD profiles
+
+Figure 1 of the paper plots the observed mean (line) and SD (ribbon) at the
+sampling times, in mg/L. The simulated observations (`sim`, residual error
+included) are summarised the same way.
+
+```{r figure-1}
+fig1 <- sim |>
+  filter(time > 0) |>
+  mutate(conc_mgL = sim / 1000) |>
+  group_by(treatment, time) |>
+  summarise(
+    mean = mean(conc_mgL),
+    sd = sd(conc_mgL),
+    .groups = "drop"
+  )
+
+ggplot(fig1, aes(time, mean, linetype = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = pmax(mean - sd, 0), ymax = mean + sd), alpha = 0.3) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 15)) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (mg/L)",
+    linetype = "Formulation",
+    fill = "Formulation",
+    caption = "Replicates Figure 1 of Romanski 2024 (simulated, n = 200 per formulation)."
+  )
+```
+
+The paper's Figure 1 shows a tablet mean peak of about 0.56 mg/L at 0.5 h and
+a capsule mean peak of about 0.53 mg/L at 1 h, with the capsule mean below the
+tablet mean at 0.5 h. The simulated means show the same pattern; the ordering
+itself is asserted on the typical-value solve below, where it does not depend
+on which subjects were drawn.
+
+```{r figure-1-check}
+fig1 |>
+  filter(time %in% c(0.5, 1)) |>
+  dplyr::rename("Formulation" = treatment, "Time (h)" = time,
+                "Mean (mg/L)" = mean, "SD (mg/L)" = sd) |>
+  knitr::kable(digits = 3)
+
+```
+
+# PKNCA validation
+
+Table S2 reports NCA of the observed concentrations at the trial sampling
+times, so the simulated observations at the same times are analysed the same
+way. Simulated observations at or below zero (the additive residual error
+acting on the low late concentrations) are dropped, as values below the assay
+limit would be.
+
+```{r pknca}
+# Pre-dose records are 0 (no residual error before the dose); post-dose
+# non-positive simulated observations become NA and are dropped.
+sim_nca <- sim |>
+  transmute(
+    id, time, treatment,
+    Cc = dplyr::case_when(time == 0 ~ 0, sim > 0 ~ sim, TRUE ~ NA_real_)
+  ) |>
+  filter(!is.na(Cc)) |>
+  arrange(id, treatment, time)
+stopifnot(all(tapply(sim_nca$time == 0, sim_nca$id, any)))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events_trial |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table S2 gives both medians and means. `ncaComparisonTable()` compares the
+medians directly; the means are compared by passing the per-group means of the
+simulated results.
+
+```{r nca-compare-median}
+published_median <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs,
+  "Tablet", 624.0, 0.50, 1211.5, 1182.8,
+  "Capsule", 612.0, 1.00, 1285.7, 1283.1
+)
+nca_units <- c(cmax = "ug/L", tmax = "h", auclast = "ug*h/L", aucinf.obs = "ug*h/L")
+cmp_median <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_median,
+  by = "treatment",
+  units = nca_units,
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_median,
+  caption = "Simulated vs. published (Table S2) medians. * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-mean}
+published_mean <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs,
+  "Tablet", 660.04, 0.74, 1311.40, 1324.14,
+  "Capsule", 667.84, 0.99, 1363.0, 1371.38
+)
+sim_mean <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% names(nca_units)) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+cmp_mean <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean,
+  reference = published_mean,
+  by = "treatment",
+  units = nca_units,
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_mean,
+  caption = "Simulated vs. published (Table S2) means. * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-assert}
+mean_diff <- sim_mean |>
+  inner_join(
+    tidyr::pivot_longer(published_mean, -treatment,
+                        names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(pct = 100 * (PPORRES - ref) / ref)
+d_auc <- mean_diff$pct[mean_diff$PPTESTCD %in% c("auclast", "aucinf.obs")]
+d_cmax <- mean_diff$pct[mean_diff$PPTESTCD == "cmax"]
+stopifnot(
+  length(d_auc) == 4,
+  length(d_cmax) == 2,
+  # Exposure is set by CL/F, the weight exponent and the dose: a
+  # mis-transcribed clearance or unit would move it by tens of percent.
+  all(abs(d_auc) < 15),
+  all(abs(d_cmax) < 20)
+)
+
+```
+
+## Typical-value check
+
+For a 70 kg subject the apparent clearance is 75.23 L/h, so AUC0-inf after
+100 mg is 100 / 75.23 * 1000 = 1329.3 ug*h/L for either formulation. The
+typical-value solve on a dense grid reproduces it, and shows the capsule's
+later and lower early profile.
+
+```{r typical}
+events_typ <- bind_rows(
+  make_arm(1, 0, "Tablet", 0L, seq(0.01, 72, by = 0.01)),
+  make_arm(1, 1, "Capsule", 1L, seq(0.01, 72, by = 0.01))
+) |>
+  mutate(WT = 70)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events_typ,
+  keep = "treatment",
+  atol = 1e-10,
+  rtol = 1e-10
+) |>
+  as.data.frame()
+auc_typ <- sim_typ |>
+  group_by(treatment) |>
+  arrange(time, .by_group = TRUE) |>
+  summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    tmax = time[which.max(Cc)],
+    cmax = max(Cc),
+    .groups = "drop"
+  )
+knitr::kable(auc_typ, digits = 3)
+c05 <- sim_typ |>
+  filter(abs(time - 0.5) < 1e-8) |>
+  select(treatment, Cc)
+stopifnot(
+  # Closed form and solve use the same typical parameters: numerical error only.
+  all(abs(auc_typ$auc / (100 / 75.23 * 1000) - 1) < 0.005),
+  # The capsule's longer lag (0.36 vs 0.157 h) delays and lowers the early
+  # profile, as in Figure 1 and the Table S2 tmax.
+  auc_typ$tmax[auc_typ$treatment == "Tablet"] < auc_typ$tmax[auc_typ$treatment == "Capsule"],
+  c05$Cc[c05$treatment == "Capsule"] < 0.8 * c05$Cc[c05$treatment == "Tablet"]
+)
+```
+
+# Assumptions and deviations
+
+- **Tablet ka IIV.** Table S3 prints 0.688 as the SD of the tablet ka eta,
+  the same number as the tablet lag-time SD beside it; 0.688 implies a BSV of
+  77.9%, while Table 1 reports 107.0%. Every other diagonal of Table S3
+  reproduces its Table 1 BSV. The model uses the Table 1 value,
+  SD = sqrt(log(1 + 1.070^2)) = 0.8736, with the Table S3 correlation of
+  -0.589 against the tablet lag time.
+- **Correlation V1/F-V2/F.** Table S3 is printed as a full matrix whose two
+  copies of this element differ (-0.348 and -0.347). The V1/F row value,
+  -0.348, is used.
+- **Units of the additive error.** Table 1 gives the additive error as 0.70
+  without units. The clinical concentrations are reported in ug/L (Table S2)
+  and an additive SD of 0.70 mg/L would exceed the mean Cmax (about
+  0.66 mg/L), so the model reports concentrations in ug/L (ng/mL) and reads
+  the additive SD as 0.70 ug/L. Both residual terms are read as standard
+  deviations, as nlmixr reports them; the model uses nlmixr2's default
+  combined form.
+- **Weight effects.** Only CL/F and V1/F carry a weight effect (Methods). The
+  "/70 kg" in the Table 1 units of Q/F and V2/F is read as the reference
+  weight of the typical values, not as an allometric scaling.
+- **Formulation-specific absorption.** The capsule absorption parameters were
+  estimated with the tablet disposition model fixed (Methods). The two
+  formulations' absorption etas are separate; no correlation between the
+  tablet and capsule absorption etas was reported, so none is included.
+- **The IVIVP model is not packaged.** The paper's in vitro-in vivo
+  prediction model (Figure 2B: stomach and five small-intestine segments,
+  Weibull or double-Weibull capsule release, modified Noyes-Whitney
+  dissolution with z = 1.08 mL/mg/h, first-order gastric emptying kGE,
+  permeability 1.5e-4 cm/s, dynamic fluid volumes from Figure S1) was built
+  in Python. The paper does not print the intestinal transfer rate constants
+  kT_1 to kT_4, the conversion of the effective permeability into a
+  segmental absorption rate, the gastric fluid-volume function, the
+  Weibull and double-Weibull equations behind the Figure 5 parameters (MDT,
+  b, f1, Finf), or how the ka variability is assigned to the duodenal fluid
+  volume. These values are needed to reproduce Figures 6 and 7; they have been
+  requested from the authors, and the IVIVP model can be added once they are
+  available. The gastric-motility group prevalences (Table 2) and the
+  dissolution-scenario simulations are therefore not reproduced here.
+- **Virtual cohort.** Body weight is drawn from N(76.1, 12.3) kg truncated to
+  45-130 kg; the paper gives only the mean and SD. The simulated arms are
+  parallel rather than crossover.
+- **Errata.** No correction notice for the article was found (Crossref and
+  Europe PMC, checked 2026-12-14).

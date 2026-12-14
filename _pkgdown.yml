@@ -8832,6 +8832,8 @@ navbar:
         href: articles/Huh_2024_ritlecitinib.html
       - text: "Ritlecitinib (Purohit 2023)"
         href: articles/Purohit_2023_ritlecitinib.html
+      - text: "Ritlecitinib (Romanski 2024)"
+        href: articles/Romanski_2024_ritlecitinib.html
       - text: "Ritlecitinib QTcF (Huh 2025)"
         href: articles/Huh_2025_ritlecitinib_safety.html
       - text: "Ritlecitinib base (Wojciechowski 2023)"
@@ -14071,6 +14073,7 @@ articles:
   - articles/Rolsma_2026_cefepime
   - articles/RomanoAguilar_2022_meropenem
   - articles/Romano_2023_nadroparin
+  - articles/Romanski_2024_ritlecitinib
   - articles/Rosario_2008_maraviroc
   - articles/Rosario_2015_vedolizumab
   - articles/Rose_2016_follitropin_delta
