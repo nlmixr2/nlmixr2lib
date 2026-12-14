@@ -132,7 +132,7 @@ bln0 <- c(
 )
 bln0 <- signif(bln0, 2)
 bln0
-baseline$LEUKEMIC_BCELL_LNODE_BL <- unname(bln0[baseline$group])
+baseline$LEUKEMIC_BCELL_LYMPH_NODE_BASE <- unname(bln0[baseline$group])
 ```
 
 The figure is low resolution (about 5 percentage points per pixel near
@@ -181,8 +181,8 @@ must agree with them.
 closed_form <- function(p, b) {
   bbl0 <- b$BLBCELL / 1000
   treg0 <- b$REGULATORY_TCELL_ABS / 1000
-  bln <- p[["fin"]] / (b$LEUKEMIC_BCELL_LNODE_BL * (p[["fout"]] + p[["kdeath"]]))
-  flux <- p[["fout"]] * b$LEUKEMIC_BCELL_LNODE_BL * bln # lymph-node outflux, 10^9 cells/L/day
+  bln <- p[["fin"]] / (b$LEUKEMIC_BCELL_LYMPH_NODE_BASE * (p[["fout"]] + p[["kdeath"]]))
+  flux <- p[["fout"]] * b$LEUKEMIC_BCELL_LYMPH_NODE_BASE * bln # lymph-node outflux, 10^9 cells/L/day
   treg_abs <- sqrt(flux / p[["mu_treg"]]) # absolute Treg count at steady state
   c(
     cll_lnode = bln,
@@ -347,7 +347,7 @@ n_per_group <- 200
 tgrid_n <- sort(unique(c(seq(0, 90, by = 3), seq(105, 730, by = 15), 730)))
 cohort <- baseline |>
   dplyr::mutate(LYMPHOCYTOSIS_PROLONGED = as.integer(group == "pHL"),
-                LEUKEMIC_BCELL_LNODE_BL = 300) |>
+                LEUKEMIC_BCELL_LYMPH_NODE_BASE = 300) |>
   dplyr::slice(rep(1:2, each = n_per_group)) |>
   dplyr::mutate(id = dplyr::row_number())
 ev_n <- tidyr::expand_grid(id = cohort$id, time = tgrid_n) |>

@@ -35,7 +35,7 @@ Cadot_2024_ibrutinib_cll_phl <- function() {
   )
 
   covariateData <- list(
-    LEUKEMIC_BCELL_LNODE_BL = list(
+    LEUKEMIC_BCELL_LYMPH_NODE_BASE = list(
       description = paste(
         "Pre-treatment leukemic (CD19+/CD5+) B-cell count in lymph nodes, B_LN^0, estimated from",
         "whole-body MRI lymph-node volume."
@@ -177,7 +177,7 @@ Cadot_2024_ibrutinib_cll_phl <- function() {
   })
 
   model({
-    bln0 <- LEUKEMIC_BCELL_LNODE_BL
+    bln0 <- LEUKEMIC_BCELL_LYMPH_NODE_BASE
     bbl0 <- BLBCELL / 1000
     t40 <- CD4_ABS / 1000
     t80 <- CD8_ABS / 1000

@@ -7398,7 +7398,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `vanMaanen_2025_amyloid.R` (van Maanen 2025 indirect-response plaque turnover model; sets `plaque(0) <- PLAQUE_BL` per subject).
 - **Notes:** Specific scope because the initial-condition idiom is paper-defined (van Maanen 2025 specifies per-subject baseline rather than estimating a typical plaque baseline). Promote to `general` if a second paper ratifies the same baseline-plaque-as-initial-condition pattern (e.g., an amyloid-plaque or biomarker turnover model in an independent Alzheimer's disease programme).
 
-### LEUKEMIC_BCELL_LNODE_BL (**canonical for per-subject baseline leukemic B-cell count in lymph nodes (initial-condition use)**)
+### LEUKEMIC_BCELL_LYMPH_NODE_BASE (**canonical for per-subject baseline leukemic B-cell count in lymph nodes (initial-condition use)**)
 - **Description:** Pre-treatment leukemic (CLL, CD19+/CD5+) B-cell count in lymph nodes, estimated from imaging of lymph-node volume, used to normalise a lymph-node leukemic-cell state and to scale lymph-node-to-blood fluxes in cell-kinetic models of BTK-inhibitor-induced lymphocytosis.
 - **Units:** 10^9 cells
 - **Type:** continuous
@@ -7407,7 +7407,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Source aliases:**
   - `B_LN^0` -- Cadot 2024 notation (Table 1 'Initial leukemic B cell count in LN').
 - **Example models:** `Cadot_2024_ibrutinib_cll.R`, `Cadot_2024_ibrutinib_cll_thl.R`, `Cadot_2024_ibrutinib_cll_phl.R` (founding examples; doi:10.1371/journal.pmed.1004430).
-- **Notes:** Cadot 2024 prints neither a value nor the unit nor the MRI-volume-to-count conversion; the 10^9-cell scale is inferred from the model's consistency with blood counts in 10^9 cells/L (see the Cadot 2024 vignette), where the group means implied by Fig 4C are roughly 2500 (tHL) and 1000 (pHL). Patterned on `PLAQUE_BL` (per-subject baseline used as an initial-condition anchor). Distinct from `BLBCELL` / `CD19_ABS` (blood counts per volume) and from lymph-node size measures such as SPD.
+- **Notes:** Cadot 2024 prints neither a value nor the unit nor the MRI-volume-to-count conversion; the 10^9-cell scale is inferred from the model's consistency with blood counts in 10^9 cells/L (see the Cadot 2024 vignette), where the group means implied by Fig 4C are roughly 2500 (tHL) and 1000 (pHL). The `_BASE` suffix marks an observed per-subject pre-treatment value used as a state's initial condition (as `NPT_BASE`, `PROTHROMBIN_BASE`); `LYMPH_NODE` is spelled out as in `LESION_SITE_LYMPH_NODE`. Distinct from `BLBCELL` / `CD19_ABS` (blood counts per volume) and from lymph-node size measures such as SPD.
 
 ### CLI (**canonical for individual posthoc clearance from an upstream popPK fit**)
 - **Description:** Subject-specific empirical-Bayes (posthoc) total plasma clearance from a separately published population PK model that the current PD model treats as a fixed input. Used as a per-subject (time-fixed) covariate in PD-only models that derive a per-cycle exposure metric (e.g., AUC = DOSE / CLI) without instantiating a PK ODE. Units: document per-model via `covariateData[[CLI]]$units`.
