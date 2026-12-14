@@ -69,7 +69,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
       ),
       source_name = "cat_LineageBroad"
     ),
-    SARS_VACCINATED_TWO_PLUS_DOSES = list(
+    SARS_VACCINE_GE2DOSES = list(
       description = "Received at least two SARS-CoV-2 vaccine doses (second dose or booster)",
       units = "(binary)",
       type = "binary",
@@ -262,7 +262,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     phi <- exp(lphi + log(10) * (e_omicron_phi * SARS_VARIANT_OMICRON + e_unknownvariant_phi * SARS_VARIANT_UNKNOWN) + etalphi)
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau_adapt <- exp(ltau_adapt + e_omicron_tau * SARS_VARIANT_OMICRON + e_unknownvariant_tau * SARS_VARIANT_UNKNOWN + e_vacc_tau * SARS_VACCINATED_TWO_PLUS_DOSES + etaltau_adapt)
+    tau_adapt <- exp(ltau_adapt + e_omicron_tau * SARS_VARIANT_OMICRON + e_unknownvariant_tau * SARS_VARIANT_UNKNOWN + e_vacc_tau * SARS_VACCINE_GE2DOSES + etaltau_adapt)
     logittzero_i <- logittzero + etalogittzero
     tzero <- 20 / (1 + exp(-logittzero_i))
     cvir <- exp(lcvir)

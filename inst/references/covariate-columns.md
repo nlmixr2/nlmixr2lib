@@ -13685,6 +13685,42 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Lin_2024_casirivimab.R` (multiplicative fractional change on CL), `dePillis_2025_covid19Vaccine.R` (additive logit-scale shifts on the four NAb rate constants and on the initial NAb level), `dePillis_2025_covid19Vaccine_lme.R` (intercept and quadratic-term shifts of logit NAb decay).
 - **Notes:** SARS-CoV-2-specific. The exact assay (anti-spike vs anti-nucleocapsid; vendor) varies by study; document per-model in `covariateData[[SARS_SEROPOS]]$notes`. In de Pillis 2025 the indicator is convalesced status from the subject's COVID-19 history rather than an assay result; because all subjects were vaccine-naive at baseline and nucleocapsid-seropositive subjects without a known infection were excluded, 1 there means seropositive from prior infection and 0 means nucleocapsid-seronegative.
 
+### SARS_VARIANT_OMICRON (**canonical for infecting SARS-CoV-2 Omicron lineage indicator**)
+- **Description:** 1 = the infecting SARS-CoV-2 lineage is Omicron (any sublineage), 0 = another lineage or lineage not determined. Time-fixed per infection, set by sequencing or a variant-specific PCR. One of a set of mutually exclusive `SARS_VARIANT_<lineage>` indicators decomposed from a single lineage column; a model registers only the lineages whose effect it estimates, and the remaining lineages form the reference group.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0. In the founding model the reference group pools pre-variant-of-concern, Alpha and Delta infections (`SARS_VARIANT_OMICRON = SARS_VARIANT_UNKNOWN = 0`).
+- **Source aliases:**
+  - `tCat_LineageBroad == 'G_Omicron'` (reference level `G_Delta_Other`) -- Monolix covariate in `Owens_2024_covid19_treiv.R` (authors' deposited `populationParameters.txt`).
+  - `cat_LineageBroad` (group `G_Omicron`) -- the same NBA-cohort Monolix fit as re-used by Esmaeili 2024 (deposited `populationParameters.txt`; Supplementary Table S1 prints the row as the deviation for 'delta/other').
+- **Example models:** `Owens_2024_covid19_treiv.R` (additive shifts of +0.324 on log10 phi, the conversion rate of susceptible cells to a refractory state, and -0.364 on log tau, the onset of acquired immunity), `Esmaeili_2024_nirmatrelvir_covid19.R` (the same shifts, in the viral-dynamic layer combined with nirmatrelvir PK/PD).
+- **Notes:** SARS-CoV-2-specific; parallel to the `DENV_SEROTYPE<n>` decomposition. Record the lineages that make up the reference group in `covariateData[[SARS_VARIANT_OMICRON]]$reference_category`, because it differs between papers. Register a `SARS_VARIANT_DELTA` (etc.) sibling when a paper estimates that lineage separately.
+
+### SARS_VARIANT_UNKNOWN (**canonical for undetermined infecting SARS-CoV-2 lineage indicator**)
+- **Description:** 1 = the lineage of the infecting SARS-CoV-2 was not determined (no sequencing or variant typing result), 0 = lineage known. Time-fixed per infection. Sibling of [[SARS_VARIANT_OMICRON]]; at most one `SARS_VARIANT_<lineage>` indicator is 1.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (lineage known and in the model's reference lineage group).
+- **Source aliases:**
+  - `tCat_LineageBroad == 'G_None'` -- Monolix covariate in `Owens_2024_covid19_treiv.R`.
+  - `cat_LineageBroad` (group `G_None`) -- Esmaeili 2024 deposited `populationParameters.txt` (not printed in Supplementary Table S1).
+- **Example models:** `Owens_2024_covid19_treiv.R` (+1.53 on log10 phi and -0.422 on log tau; 101 of 1,510 infections), `Esmaeili_2024_nirmatrelvir_covid19.R` (the same shifts).
+- **Notes:** A missing-category indicator, kept as its own level because the founding model estimated separate effects for it rather than imputing a lineage. In the founding cohort most undetermined infections occurred in the Omicron period.
+
+### SARS_VACCINE_GE2DOSES (**canonical for at-least-two-dose SARS-CoV-2 vaccination indicator**)
+- **Description:** 1 = at least two recorded SARS-CoV-2 vaccine doses before the infection (a completed primary series or a booster), 0 = unvaccinated, a single recorded dose, or no vaccination record. Time-fixed per infection (status at infection).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (unvaccinated, one dose, or no record).
+- **Source aliases:**
+  - `tCat_VaccStatus == 'G_Boosted_Second dose'` (reference level `G_First dose_No record_Unvaccinated`) -- Monolix covariate in `Owens_2024_covid19_treiv.R`.
+  - `cat_VaccStatus` (group `G_Boosted_Five dose_Fourth dose_Second dose` vs `G_First dose_No record_Unvaccinated`) -- Esmaeili 2024 joint PLATCOV + NBA Omicron fit (Supplementary Table S5), whose estimated shift sits on the unvaccinated side, so the model applies it to `1 - SARS_VACCINE_GE2DOSES`.
+- **Example models:** `Owens_2024_covid19_treiv.R` (additive shift of -0.141 on log tau, the onset of acquired immunity relative to detection), `Esmaeili_2024_nirmatrelvir_covid19.R` (the same shift), `Esmaeili_2024_nirmatrelvir_covid19_platcov.R` (-0.057 on log tau applied to `1 - SARS_VACCINE_GE2DOSES`).
+- **Notes:** The founding paper's text describes the grouping as unvaccinated or no record versus at least one dose, but its deposited Monolix output places single-dose infections (5 of 1,510) in the reference group; the canonical follows the as-run grouping. Distinct from [[SARS_SEROPOS]] (serostatus from an antibody assay or prior infection) and from `TRT_TOZINAMERAN` (the vaccine product given in a vaccine trial).
+
 ### OXYSUP_LOW (**canonical for low-flow supplemental oxygen indicator**)
 - **Description:** 1 = subject is receiving low-flow supplemental oxygen at baseline (e.g., nasal cannula, simple face mask), 0 = no supplemental oxygen at baseline.
 - **Units:** (binary)
@@ -32404,3 +32440,15 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_PLATCOV (**canonical for the PLATCOV antiviral platform trial cohort indicator**)
+- **Description:** 1 = subject is a participant of the PLATCOV antiviral platform trial in low-risk symptomatic COVID-19 (either the control or the nirmatrelvir/ritonavir arm); 0 = subject from the other pooled cohort. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (in the founding model, the symptomatic Omicron infections of the National Basketball Association (NBA) cohort).
+- **Source aliases:**
+  - `cat_Cohort` / `tCat_Cohort` (group `G_PLATCOV_PLATCOV_trtmnt` vs `G_NBA`) -- Esmaeili 2024 Supplementary Table S5 and the authors' deposited Monolix output.
+- **Example models:** `Esmaeili_2024_nirmatrelvir_covid19_platcov.R` (shifts log tau, the onset of acquired immunity, by -0.831 and logit tzero, the infection time before the first swab, by +1.05).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Supplementary Table S5 prints both shifts as the deviation 'for NBA'; the deposited individual estimates put NBA subjects at the reference values, so the shifts are encoded on the PLATCOV side. Time zero differs between the cohorts (PLATCOV baseline swab vs NBA first detection), which the tzero shift absorbs.
+

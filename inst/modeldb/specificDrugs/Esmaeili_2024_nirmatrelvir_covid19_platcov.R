@@ -54,7 +54,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
       ),
       source_name = "cat_Cohort"
     ),
-    SARS_VACCINATED_TWO_PLUS_DOSES = list(
+    SARS_VACCINE_GE2DOSES = list(
       description = "Received at least two SARS-CoV-2 vaccine doses (second dose or later, including boosters)",
       units = "(binary)",
       type = "binary",
@@ -63,7 +63,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
         "Monolix covariate tCat_VaccStatus (G_Boosted_Five dose_Fourth",
         "dose_Second dose vs G_First dose_No record_Unvaccinated). Table S5",
         "reports the shift for the unvaccinated / no-record group (-0.057 on",
-        "log tau), so the model applies it to (1 - SARS_VACCINATED_TWO_PLUS_DOSES)."
+        "log tau), so the model applies it to (1 - SARS_VACCINE_GE2DOSES)."
       ),
       source_name = "cat_VaccStatus"
     )
@@ -228,7 +228,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     phi <- exp(lphi + etalphi)
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau_adapt <- exp(ltau_adapt + e_platcov_tau * STUDY_PLATCOV + e_unvacc_tau * (1 - SARS_VACCINATED_TWO_PLUS_DOSES) + etaltau_adapt)
+    tau_adapt <- exp(ltau_adapt + e_platcov_tau * STUDY_PLATCOV + e_unvacc_tau * (1 - SARS_VACCINE_GE2DOSES) + etaltau_adapt)
     logittzero_i <- logittzero + e_platcov_tzero * STUDY_PLATCOV + etalogittzero
     tzero <- 20 / (1 + exp(-logittzero_i))
     cvir <- exp(lcvir)

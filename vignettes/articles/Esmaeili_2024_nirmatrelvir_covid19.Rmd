@@ -158,7 +158,7 @@ expit_tzero <- function(logit) 20 / (1 + exp(-logit))
 
 ```{r pk-typical}
 pk_typ <- rxode2::zeroRe(ui_nba)
-cov0 <- data.frame(SARS_VARIANT_OMICRON = 0, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 0)
+cov0 <- data.frame(SARS_VARIANT_OMICRON = 0, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINE_GE2DOSES = 0)
 ev_sd <- cbind(subject_events(1, 0, 250, seq(0, 2, by = 1 / 48)), cov0)
 sim_sd <- rxSolve(pk_typ, ev_sd, returnType = "data.frame", hmax = 0.05)
 
@@ -176,7 +176,7 @@ Table S2 values as printed (rounded), the NBA model the deposited full-precision
 estimates. The typical single-dose profiles agree to within the rounding:
 
 ```{r pk-equivalence}
-ev_sd_pc <- cbind(subject_events(1, 0, 250, seq(0, 2, by = 1 / 48)), STUDY_PLATCOV = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 1)
+ev_sd_pc <- cbind(subject_events(1, 0, 250, seq(0, 2, by = 1 / 48)), STUDY_PLATCOV = 0, SARS_VACCINE_GE2DOSES = 1)
 sim_sd_pc <- rxSolve(rxode2::zeroRe(ui_pc), ev_sd_pc, returnType = "data.frame", hmax = 0.05)
 rel_diff <- max(abs(sim_sd_pc$Cc - sim_sd$Cc)) / max(sim_sd$Cc)
 rel_diff
@@ -310,8 +310,8 @@ vl_typ <- function(cov, label) {
     mutate(group = label)
 }
 vl_groups <- bind_rows(
-  vl_typ(data.frame(SARS_VARIANT_OMICRON = 0, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 0), "Pre-Omicron, unvaccinated"),
-  vl_typ(data.frame(SARS_VARIANT_OMICRON = 1, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 1), "Omicron, two or more doses")
+  vl_typ(data.frame(SARS_VARIANT_OMICRON = 0, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINE_GE2DOSES = 0), "Pre-Omicron, unvaccinated"),
+  vl_typ(data.frame(SARS_VARIANT_OMICRON = 1, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINE_GE2DOSES = 1), "Omicron, two or more doses")
 )
 ggplot(vl_groups, aes(time, log10_viral_load, colour = group)) +
   geom_line(linewidth = 1) +
@@ -329,7 +329,7 @@ Typical Omicron-infected, vaccinated subject; 300 mg twice daily for 5 days
 started on day 1, 4, 7 or 10 after infection, typical prf (40.3).
 
 ```{r timing}
-cov_om <- data.frame(SARS_VARIANT_OMICRON = 1, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINATED_TWO_PLUS_DOSES = 1)
+cov_om <- data.frame(SARS_VARIANT_OMICRON = 1, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINE_GE2DOSES = 1)
 timing <- bind_rows(lapply(c(NA, 1, 4, 7, 10), function(start) {
   dose_times <- if (is.na(start)) numeric(0) else start + seq(0, 4.5, by = 0.5)
   ev <- cbind(subject_events(1, dose_times, 300, seq(0, 30, by = 0.02)), cov_om)
@@ -487,7 +487,7 @@ platcov_arm <- function(dosed) {
     dose_times <- if (dosed) tz_pc[i] + seq(0, 4.5, by = 0.5) else numeric(0)
     cbind(
       subject_events(i, dose_times, 300, tz_pc[i] + seq(0, 14, by = 0.05)),
-      eta_pc[i, ], STUDY_PLATCOV = 1, SARS_VACCINATED_TWO_PLUS_DOSES = 1
+      eta_pc[i, ], STUDY_PLATCOV = 1, SARS_VACCINE_GE2DOSES = 1
     )
   }))
   rxSolve(rxode2::zeroRe(ui_pc), ev, returnType = "data.frame", hmax = 0.05) |>
