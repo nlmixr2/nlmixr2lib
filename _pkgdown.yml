@@ -2010,6 +2010,8 @@ navbar:
         href: articles/Deroche_2023_ceftolozane_imipenem_resistance.html
       - text: "Ceftolozanetazobactam PaS (Deroche 2023)"
         href: articles/Deroche_2023_ceftolozane_imipenem_resistance.html
+      - text: "Ceftriaxone (Deshpande 2024)"
+        href: articles/Deshpande_2024_ceftriaxone.html
       - text: "Ceftriaxone (FernandezRubio 2025)"
         href: articles/FernandezRubio_2025_ceftriaxone.html
       - text: "Ceftriaxone (Garot 2011)"
@@ -2026,6 +2028,12 @@ navbar:
         href: articles/Standing_2018_ceftriaxone_metronidazole.html
       - text: "Ceftriaxone (Tsai 2023)"
         href: articles/Tsai_2023_ceftriaxone.html
+      - text: "Ceftriaxone hfs (Deshpande 2024)"
+        href: articles/Deshpande_2024_ceftriaxone.html
+      - text: "Ceftriaxone hfs pk (Deshpande 2024)"
+        href: articles/Deshpande_2024_ceftriaxone.html
+      - text: "Ceftriaxone hfs tmic (Deshpande 2024)"
+        href: articles/Deshpande_2024_ceftriaxone.html
       - text: "Cefuroxime (Alqahtani 2018)"
         href: articles/Alqahtani_2018_cefuroxime.html
       - text: "Cefuroxime (Mouton 2025)"
@@ -12226,6 +12234,7 @@ articles:
   - articles/Desai_2016_isavuconazole
   - articles/Desai_2016_isavuconazole_secure
   - articles/Desai_2024_crisprCas9
+  - articles/Deshpande_2024_ceftriaxone
   - articles/Deshpande_2025_tigecycline
   - articles/Desikan_2022_covidVaccine
   - articles/Desmee_2015_PSA_mCRPC

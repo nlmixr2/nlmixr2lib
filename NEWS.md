@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Deshpande 2024 ceftriaxone ([doi:10.1093/infdis/jiad545](https://doi.org/10.1093/infdis/jiad545)) -- hollow fiber system model of intracellular Mycobacterium avium complex, and virtual adults with MAC lung disease (Monte Carlo PK).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
