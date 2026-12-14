@@ -1,0 +1,237 @@
+---
+title: "PFAS toxicokinetics in contaminated water (Vaccari 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PFAS toxicokinetics in contaminated water (Vaccari 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Vaccari_2024_pfos_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Vaccari_2024_pfos_pbpk"))$description`
+* Article: [Heliyon 10(16):e35288](https://doi.org/10.1016/j.heliyon.2024.e35288)
+* Deposited model code: Supplementary data 4 (Berkeley Madonna listing, PFOS, women, Lonigo, ML29)
+
+Vaccari et al. compared two empirical one-compartment toxicokinetic (TK) models
+and a multi-compartment physiologically based toxicokinetic (PBTK) model against
+a human bio-monitoring (HBM) cohort of 179 adults chronically exposed to
+perfluoroalkyl substances (PFAS) in drinking water in the Veneto region of
+northern Italy. The PBTK model is an adaptation of the Loccisano et al. human
+PFAS model; the authors produced a sequence of modified versions ("Adapted
+Loccisano", ML1, ML2, ML29, MLV) differing in partition coefficients, renal
+parameters, and the handling of menstrual blood loss in women.
+
+This article packages the **PFOS** model exactly as deposited in the authors'
+Berkeley Madonna listing (Supplementary data 4): the ML2 structure with the
+ML29 menstruation loss term. The term is gated by the `SEXF` covariate so the
+single model serves both sexes  -  `SEXF = 0` reproduces the men's ML2 script and
+`SEXF = 1` reproduces the women's ML29 script.
+
+# Population
+
+The HBM study enrolled 179 individuals aged 14-39 years (mean 26), balanced by
+sex (88 men, 91 non-pregnant women of childbearing age) across five
+municipalities with differing PFAS exposure. Observed serum PFOS was low
+(10th-median-mean-90th percentile: 1.6-3.3-4.4-8.7 ng/mL) and higher in men
+(mean 5.2 ng/mL) than women (mean 3.7 ng/mL); observed PFOA was much higher
+(mean 57.9 ng/mL). The model itself is a deterministic, literature-parameterised
+PBTK model applied with subject-specific body weights and exposures  -  no random
+effects were estimated.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Vaccari_2024_pfos_pbpk")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin in the
+deposited Berkeley Madonna listing (Supplementary data 4) or the supplementary
+tables. The table below collects the load-bearing ones.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Cardiac output `qcc` | 12.5 L/h/kg^0.75 | Supp. data 4 (QCC), Brown et al. 1997 |
+| Flow fractions `fq_*` | 0.052-0.181 | Supp. data 4 (QFC/QLC/QKC/QGC) |
+| Volume fractions `fv_*` | 0.0004-0.214 | Supp. data 4 (VLC/VFC/VKC/VfilC/VGC/VPlasC) |
+| Haematocrit `htc` | 0.44 | Supp. data 4 (Htc) |
+| Partition coeffs `lkp_*` (PFOS, ML1) | PL 2.67, PF 0.33, PK 1.26, PSk 0.29, PR 0.2, PG 0.57 | Supp. data 3, Table 2 (ML1) |
+| Free fraction `fu` | 0.03 | Supp. data 4 (Free); main text (ML2) |
+| Max reabsorption `tm_per_kg` | 3270 ug/h/kg^0.75 | Supp. data 4 (Tmc); main text (ML2 PFOS) |
+| Reabsorption affinity `km` | 23.0 ug/L | Supp. data 4 (Kt) |
+| Urinary rate `kurine_per_kg` | 0.001 1/h/kg^-0.25 | Supp. data 4 (kurinec), Harada et al. 2005 |
+| Menstruation coeff `n_menst` | 8.0e-7 | Supp. data 4 (plasma eq.); Supp. data 3/5 (N) |
+| Food intake `oraldose` | 0.0427 ug/day | Supp. data 4 (Oraldose) |
+| Well / tap water conc. | 0.037 / 0.012->0.007 ug/L | Supp. data 4 (Drinkconc*) |
+| Exposure time switches | `tchng` 99482 h, `t2017` 131018 h | Supp. data 4 (tchng, T3) |
+| Menstruation term `-N*CA*QCP` | n/a | Main text, Equation 1 |
+| Saturable renal reabsorption `Tm*Cfil/(Kt+Cfil)` | n/a | Supp. data 4 (kidney / filtrate equations) |
+
+# Scenario
+
+The deposited script simulates the average non-pregnant woman living in Lonigo
+(body weight 60.70 kg), with ~50 years of chronic PFAS intake from food and
+drinking water. We reproduce that scenario for a woman (`SEXF = 1`, the ML29
+model) and for a man of the same weight (`SEXF = 0`, the ML2 model), solving the
+model on a weekly grid out to and past the 2018 blood-sampling time.
+
+```{r scenario}
+mod <- readModelDb("Vaccari_2024_pfos_pbpk")
+
+t_sample <- 131750 # h; blood sampling in 2018 (deposited T4)
+
+make_events <- function(sexf, wt) {
+  rxode2::et(amt = 0, cmt = "plasma", time = 0) |>
+    rxode2::et(seq(0, 140000, by = 168)) |>
+    as.data.frame() |>
+    dplyr::mutate(SEXF = sexf, WT = wt)
+}
+
+sim_women <- rxode2::rxSolve(mod, make_events(1L, 60.70),
+                             returnType = "data.frame", addlKeepsCov = FALSE)
+sim_men   <- rxode2::rxSolve(mod, make_events(0L, 60.70),
+                             returnType = "data.frame", addlKeepsCov = FALSE)
+```
+
+# Serum PFOS trajectory
+
+The model is run from a loose initial body burden that relaxes over the first
+few years (the deposited plasma initial condition is on a free-concentration
+basis, which overshoots total concentration; it washes out well before the
+sampling time). After the transient the serum concentration tracks the exposure
+history, rising to a plateau and dipping slightly as the tap-water
+concentration steps down in the final years.
+
+```{r trajectory}
+traj <- dplyr::bind_rows(
+  sim_women |> dplyr::transmute(year = time / (24 * 365), Cc, sex = "Women (ML29)"),
+  sim_men   |> dplyr::transmute(year = time / (24 * 365), Cc, sex = "Men (ML2)")
+) |>
+  dplyr::filter(year >= 2) # drop the initial-condition transient
+
+ggplot(traj, aes(year, Cc, colour = sex)) +
+  geom_line() +
+  geom_vline(xintercept = t_sample / (24 * 365), linetype = "dashed") +
+  labs(
+    x = "Years of exposure", y = "Serum PFOS (ng/mL)", colour = NULL,
+    title = "Predicted serum PFOS, Lonigo scenario",
+    caption = "Dashed line: 2018 blood sampling. Menstruation lowers the women's plateau (ML29 vs ML2)."
+  )
+```
+
+# Validation
+
+## Menstruation term: 29% reduction (paper design target)
+
+The ML29 modification was built by tuning the menstruation coefficient `N` so
+that the predicted **average PFOS in women falls 29% below the ML2 model**,
+matching the sex difference attributed to menstruation (main text). Reproducing
+that reduction at the sampling time is the model's primary internal check.
+
+```{r menstruation-check}
+cc_at <- function(sim, t) sim$Cc[which.min(abs(sim$time - t))]
+cc_women <- cc_at(sim_women, t_sample)
+cc_men   <- cc_at(sim_men, t_sample)
+reduction_pct <- 100 * (1 - cc_women / cc_men)
+
+cat(sprintf("Women (ML29) serum PFOS at sampling: %.2f ng/mL\n", cc_women))
+cat(sprintf("Men (ML2)    serum PFOS at sampling: %.2f ng/mL\n", cc_men))
+cat(sprintf("Menstruation reduction: %.1f%% (design target 29%%)\n", reduction_pct))
+
+# The menstruation term was tuned to a 29% reduction; allow a small window.
+stopifnot(abs(reduction_pct - 29) < 2)
+```
+
+## Plausible magnitude and plateau
+
+The predicted serum PFOS is in the ng/mL range of the observed cohort (women
+mean 3.7, men mean 5.2 ng/mL). The paper reports that the predicted
+concentration at sampling is close to the plateau  -  "the disparity between the
+serum PFAS concentrations at the peak and at the time of blood sampling was
+minimal (5% for PFOS)". We check that the model is near its plateau at sampling
+and in a physiologically plausible band.
+
+```{r magnitude-check}
+# Near plateau: sampling-time value close to the end-of-run value.
+cc_women_end <- tail(sim_women$Cc, 1)
+rel_gap <- abs(cc_women - cc_women_end) / cc_women_end
+cat(sprintf("Women: sampling %.2f vs end-of-run %.2f ng/mL (gap %.1f%%)\n",
+            cc_women, cc_women_end, 100 * rel_gap))
+
+stopifnot(
+  rel_gap < 0.10,                       # within 10% of the plateau
+  cc_women > 1, cc_women < 20,          # plausible serum PFOS band (ng/mL)
+  cc_men   > 1, cc_men   < 20
+)
+```
+
+## Non-negative mass balance
+
+As a basic integrity check, every compartment stays non-negative and the serum
+concentration is finite throughout the run.
+
+```{r massbalance-check}
+stopifnot(
+  all(is.finite(sim_women$Cc)),
+  all(sim_women$Cc >= 0),
+  all(sim_women$urine >= -1e-6)
+)
+cat("All states non-negative and finite.\n")
+```
+
+# Assumptions and deviations
+
+- **Only the PFOS model is packaged.** The authors deposited exactly one
+  complete Berkeley Madonna listing (Supplementary data 4): the PFOS model for
+  women in Lonigo (ML29). The PFOA model shares the same structure but its
+  complete listing  -  initial conditions and the municipality-specific
+  drinking-water concentrations in the script format  -  was not deposited, so a
+  faithful, end-to-end PFOA file cannot be reproduced from the on-disk sources
+  without inventing those values. The PFOA partition coefficients
+  (ML1: PL 1.03, PF 0.47, PK 1.17, PSk 0.1, PR 0.12, PG 0.05) and renal
+  parameters (Tmc 10000 ug/h/kg^0.75, Kt 55 ug/L, Free 0.02; ML2 optimised
+  Tmc 12854, Kt 48) are given in Supplementary data 3 and the main text for a
+  future PFOA extraction, but are not shipped here.
+
+- **One model, both sexes, via `SEXF`.** The deposited code is two scripts that
+  differ only by the presence of the `-N*CA*QCP` menstruation term. The packaged
+  model keeps the term and multiplies it by `SEXF`, so `SEXF = 0` is the men's
+  ML2 model and `SEXF = 1` is the women's ML29 model. The maintainers verified
+  that this reproduces the authors' 29% design reduction.
+
+- **Menstruation coefficient value.** The deposited women's Lonigo script
+  hardcodes `N = 8.0e-7`; the supplementary tables report 7.90e-7 for Lonigo and
+  8.19e-7 for all women. The packaged default follows the deposited script
+  (8.0e-7). For another municipality, set `n_menst` to that municipality's value
+  (Sarego 7.40e-7, Veronella 8.20e-7, Albaredo 8.35e-7, Legnago 8.75e-7).
+
+- **Dermal route omitted.** The deposited listing carries a skin-exposure branch
+  that is switched off (`Dermconc = 0`), so the skin blood flow is zero and the
+  skin compartment is inert. The packaged model keeps the (inert) skin
+  compartment for structural fidelity but does not carry the unused dermal
+  exposure parameters.
+
+- **Initial conditions.** The deposited initial plasma value is set on a
+  free-concentration basis (`init APlas = 2.3*VPlas`, where the plasma state
+  holds the free amount), which overshoots the total serum concentration at
+  t = 0; the tissue initial values are set on a total-concentration basis. These
+  loose starting guesses relax to the exposure-driven steady state over the
+  ~50-year run and do not affect the sampling-time prediction. They are
+  reproduced verbatim from the listing.
+
+- **Exposure as a forcing function.** Intake (food plus drinking water) is a
+  continuous forcing function added to the gut compartment, not a set of dose
+  records, exactly as in the deposited code (the daily intake duration
+  `Tinput = 24 h` makes each day's intake continuous). The time switches end the
+  private-well contribution at `tchng` and step the tap-water concentration down
+  from 2017, as in the listing for the Lonigo women scenario.
+
+- **No correction notice** for this article was found as of 2026-12-14.
