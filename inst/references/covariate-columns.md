@@ -10354,6 +10354,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Srivastava_2017_linezolid_hfs_adr.R` (Srivastava 2017 day-specific quadratic model of the linezolid-resistant *M. tuberculosis* H37Rv subpopulation in the hollow fiber system model of tuberculosis).
 - **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_TZP`, `FTMIC_CEFQ`) and on the same PERCENT scale; a fraction-scaled column would silently mis-scale the quadratic, whose squared term makes the error grow with exposure.
 
+### FTMIC_BENZYLPENICILLIN (**canonical for the benzylpenicillin percentage-of-interval-above-MIC PK/PD index**)
+- **Description:** Percentage of the dosing interval during which the benzylpenicillin concentration exceeds the MIC of the challenge strain (%T>MIC), supplied to a sigmoid Emax exposure-response model with no PK ODE of its own. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter. Units: (0-100), the scale of the fitted EC50. Document per-model via `covariateData[[FTMIC_BENZYLPENICILLIN]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for non-treated control records. Founding-model exposures: 0, 20, 40, 50, 60, 66, 75 and 100% (hollow-fiber regimens against the *M. avium* ATCC 700898 MIC of 2 mg/L).
+- **Source aliases:**
+  - `%TMIC` -- Deshpande 2024 Methods, Results and Figure 3 x-axis ('% of dosing interval concentration persists above MIC').
+- **Example models:** `Deshpande_2024_benzylpenicillin_hfs_tmic.R` (Deshpande 2024 sigmoid Emax model of the benzylpenicillin kill rate against intracellular *M. avium* complex in the hollow fiber system model).
+- **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_AMIKACIN`, `FTMIC_LINEZOLID`); INN spelled out, matching the `FORM_BENZYLPENICILLIN_*` columns.
+
 ### AUC_ENRO (**canonical for the 24 h intestinal-content AUC of enrofloxacin**)
 - **Description:** Enrofloxacin area under the concentration-time curve over 24 h (AUC24h) in chicken intestinal contents, used as the numerator of the AUC24h/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model against an enteric pathogen. Li 2017 dosed broilers 10 mg/kg orally, measured enrofloxacin in serum and intestinal contents by HPLC, derived AUC non-compartmentally in WinNonlin 5.2.1, and incubated *Salmonella* Typhimurium in the intestinal contents to build ex vivo time-kill curves; because that source publishes no structural PK model, the PD model consumes AUC_ENRO directly as a covariate. Units: equivalently `mg*h/L`; Li 2017 also writes intestinal concentrations as ug/g. Document per-model via `covariateData[[AUC_ENRO]]$units` if a different exposure unit is reported.
 - **Units:** h*ug/mL

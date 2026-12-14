@@ -38,9 +38,9 @@ $$\frac{dB_w}{dt} = r_w B_w \left(1 - \frac{B_w + B_m}{K_{max}}\right) - m B_w -
 $$\frac{dB_m}{dt} = r_m B_m \left(1 - \frac{B_w + B_m}{K_{max}}\right) + m B_w$$
 
 The same equations were fitted to earlier HFS-MAC data for azithromycin alone
-and for azithromycin plus ethambutol. The paper therefore contributes three
-model files, all with this structure (states `S` = $B_w$ and `R` = $B_m$, in
-CFU/mL; output `log_cfu` = log10 of the total burden):
+and for azithromycin plus ethambutol. Three model files have this structure
+(states `S` = $B_w$ and `R` = $B_m$, in CFU/mL; output `log_cfu` = log10 of
+the total burden):
 
 * `Deshpande_2024_benzylpenicillin_hfs`: benzylpenicillin, one parameter set
   per regimen (Table); the defaults are Regimen 8, the continuous infusion.
@@ -48,6 +48,15 @@ CFU/mL; output `log_cfu` = log10 of the total burden):
   (Supplementary Table S3).
 * `Deshpande_2024_azithromycin_ethambutol_hfs`: azithromycin 500 mg/day plus
   ethambutol 15 mg/kg/day (Supplementary Table S3).
+
+A fourth file is the paper's exposure-response for the benzylpenicillin kill
+rate (Figure 3), a sigmoid Emax model of $\gamma_s$ against %T>MIC with
+Methods Eq. 1, written with $\gamma$ in place of the burden:
+
+$$\gamma = E_{con} + \frac{E_{max} \cdot \%T_{MIC}^H}{\%T_{MIC}^H + EC_{50}^H}$$
+
+* `Deshpande_2024_benzylpenicillin_hfs_tmic`: output `kill_rate` (1/day),
+  exposure as the covariate `FTMIC_BENZYLPENICILLIN` (0-100).
 
 The drug exposure is not a model input. The authors fitted the mutant growth
 rate, the mutation rate, the capacity and the kill rate separately to each
@@ -58,6 +67,7 @@ a different exposure is simulated by supplying that regimen's parameter set.
 mod_pen <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs"))
 mod_azm <- rxode2::rxode(readModelDb("Deshpande_2024_azithromycin_hfs"))
 mod_azm_emb <- rxode2::rxode(readModelDb("Deshpande_2024_azithromycin_ethambutol_hfs"))
+mod_tmic <- rxode2::rxode(readModelDb("Deshpande_2024_benzylpenicillin_hfs_tmic"))
 ```
 
 # Population
@@ -93,7 +103,13 @@ The same information is available programmatically via each model's
 | `log10cfumax` (azithromycin; combination) | 7.87; 8.66 | Supplementary Table S3, row 'K max' |
 | `lkkill` (azithromycin; combination) | log(0.74); log(0.94) | Supplementary Table S3, row 'gamma s' |
 | `log10cfu0` (azithromycin; combination) | 5.5; 4.9, fixed | digitised from Figure 2H and 2I at day 0 |
-| `addSd` (all three) | 0, fixed | not reported |
+| `addSd` (all four) | 0, fixed | not reported |
+| Kill-rate model, Eq. 1 with $\gamma$ as the response | -- | Methods, Eq. 1 and the paragraph after it |
+| `e0` (kill-rate model) | 0, fixed | Results, 'with an gamma Econ of 0' |
+| `lemax` (kill-rate model) | log(1.02) | Results, 'gamma Emax of 1.02 (95% CI 0.82-1.22)' |
+| `lec50` (kill-rate model) | log(59.40) | Results, 'EC50 %TMIC of 59.40 (95% CI 54.0-58.26)' |
+| `hill` (kill-rate model) | 3.92 | Results, 'H of 3.92 (95% CI 1.03-6.82)' |
+| EC80 %T>MIC | 84.6% | Results, 'The gamma-based EC80 was calculated as %TMIC of 84.6%' |
 
 The benzylpenicillin parameter sets, as printed in the Table. The Table heads
 its columns 'Regimen 1' to 'Regimen 7', but they are the seven treated
@@ -331,16 +347,102 @@ The authors then regressed the per-regimen kill rate $\gamma_s$ on %T>MIC. The
 Table's kill rates are the points of Figure 3; the 66% regimen (R6, 0.99) is
 the point the regression dropped as an outlier and is absent from the figure.
 
-```{r fig3-points}
-ggplot(pen_sets, aes(ftmic, kkill)) +
-  geom_point(size = 2) +
-  geom_point(data = dplyr::filter(pen_sets, regimen == "R6"), shape = 4, size = 4, colour = "firebrick") +
-  geom_point(data = data.frame(ftmic = 0, kkill = 0), size = 2) +
+```{r fig3-solve}
+# Solve the kill-rate model at a vector of %T>MIC values.
+kill_rate_at <- function(ftmic) {
+  ev <- data.frame(
+    id = seq_along(ftmic), time = 0, evid = 0, amt = NA_real_,
+    FTMIC_BENZYLPENICILLIN = ftmic
+  )
+  # One row per exposure value; the model has no between-unit variability, so
+  # rxode2's notice about a multi-subject solve without omega does not apply.
+  out <- withCallingHandlers(
+    suppressMessages(rxode2::rxSolve(mod_tmic, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("multi-subject simulation without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  stopifnot(nrow(out) == length(ftmic), !anyNA(out$kill_rate))
+  out$kill_rate
+}
+ini_tmic <- mod_tmic$iniDf
+tmic_par <- function(nm) ini_tmic$est[ini_tmic$name == nm]
+emax_tmic <- exp(tmic_par("lemax"))
+curve_tmic <- data.frame(ftmic = seq(0, 100, by = 1))
+curve_tmic$kill_rate <- kill_rate_at(curve_tmic$ftmic)
+```
+
+The EC80, the exposure at which the kill rate reaches 80% of Emax, is the
+target the paper carried into its Monte Carlo dose finding. Solving the
+packaged model for it returns the printed 84.6%. Both sides are deterministic,
+so the tolerance is only the rounding of the printed values.
+
+```{r fig3-ec80}
+ec80 <- uniroot(
+  function(x) kill_rate_at(x) - 0.8 * emax_tmic,
+  c(1, 100), tol = 1e-10
+)$root
+round(ec80, 2)
+stopifnot(abs(ec80 - 84.6) < 0.1)
+```
+
+```{r fig3-plot}
+ggplot(curve_tmic, aes(ftmic, kill_rate)) +
+  geom_line() +
+  geom_point(data = pen_sets, aes(ftmic, kkill), size = 2) +
+  geom_point(data = dplyr::filter(pen_sets, regimen == "R6"), aes(ftmic, kkill),
+             shape = 4, size = 4, colour = "firebrick") +
+  geom_point(data = data.frame(ftmic = 0, kkill = 0), aes(ftmic, kkill), size = 2) +
+  geom_vline(xintercept = 84.6, linetype = "dashed") +
   labs(
     x = "%T>MIC", y = "gamma_s (1/day)",
-    caption = "Kill rates of the Table against %T>MIC (Figure 3 points; x = outlier dropped by the authors)."
+    caption = paste(
+      "Replicates Figure 3 of Deshpande 2024: packaged model (line) and the Table's kill rates",
+      "(points; x = outlier dropped by the authors); dashed line, EC80 84.6%.",
+      sep = "\n"
+    )
   )
 ```
+
+The packaged curve runs below the one drawn in Figure 3. With the printed Emax
+and Hill coefficient, the drawn curve (read by the maintainers at about 0.32,
+0.52, 0.70, 0.88 and 0.965 per day at 40, 50, 60, 80 and 100%) corresponds to
+an EC50 near 48%, not 59.40%. The table below compares the printed EC50 with
+48% at the plotted points.
+
+```{r fig3-compare}
+fig3_pts <- dplyr::filter(pen_sets, regimen != "R6")
+sig_emax <- function(x, ec50) emax_tmic * x^3.92 / (x^3.92 + ec50^3.92)
+r2_of <- function(ec50) {
+  1 - sum((fig3_pts$kkill - sig_emax(fig3_pts$ftmic, ec50))^2) /
+    sum((c(0, fig3_pts$kkill) - mean(c(0, fig3_pts$kkill)))^2)
+}
+fig3_cmp <- fig3_pts |>
+  dplyr::transmute(
+    ftmic, kkill,
+    packaged = kill_rate_at(ftmic),
+    ec50_48 = sig_emax(ftmic, 48)
+  )
+stopifnot(isTRUE(all.equal(fig3_cmp$packaged, sig_emax(fig3_pts$ftmic, 59.40))))
+fig3_cmp |>
+  dplyr::mutate(dplyr::across(c(packaged, ec50_48), \(x) round(x, 3))) |>
+  dplyr::rename(
+    "%T>MIC" = ftmic,
+    "Table gamma_s (1/day)" = kkill,
+    "Packaged, EC50 59.40 (1/day)" = packaged,
+    "EC50 48 (1/day)" = ec50_48
+  ) |>
+  knitr::kable()
+c(r2_ec50_59.40 = r2_of(59.40), r2_ec50_48 = r2_of(48))
+```
+
+The printed estimates explain the plotted points less well ($r^2$ about 0.86
+over the six treated points and the control) than an EC50 of 48% does (about
+0.96, close to the reported 0.97). The model keeps the printed values, because
+they are the reported estimates and they also give the EC80 of 84.6% that the
+paper uses; see Assumptions and deviations.
 
 # NCA
 
@@ -383,7 +485,24 @@ burden with the paper's figures instead.
   posterior draws other than the printed summaries; the model keeps the
   printed values.
 * **Residual error.** The MCMC fit used a Gaussian likelihood whose variance
-  is not reported; `addSd` is fixed at 0.
+  is not reported; `addSd` is fixed at 0. The kill-rate regression reports
+  only $r^2$; its `addSd` is fixed at 0 as well.
+* **Kill-rate EC50.** The Results print EC50 59.40% with the 95% CI
+  54.0-58.26%, which does not contain the estimate, and EC80 84.6% with the CI
+  76.91-82.98%, which does not contain it either. The point estimates agree
+  with each other (59.40 x 4^(1/3.92) = 84.6), and the two CIs agree with each
+  other around a centre near EC50 56.1% and EC80 79.9%. The curve drawn in
+  Figure 3 matches neither: with the printed Emax and Hill coefficient it
+  corresponds to EC50 near 48%. The model uses the printed point estimates,
+  which also give the EC80 carried into the paper's dose finding; at 48% the
+  EC80 would be 68%.
+* **Kill-rate model form.** Methods Eq. 1 is printed for the burden as
+  '[Econ - Emax*EC^H]/[EC^H + EC50^H]', an inhibitory form. With $\gamma$ as
+  the response the effect rises with exposure (Figure 3) from $E_{con} = 0$,
+  so the packaged model adds the Emax term to `e0`.
+* **Kill-rate units.** As for the ODE parameters, the paper labels
+  $\gamma$ 'log10 CFU/mL/day'; the output `kill_rate` is the same first-order
+  rate per day as the `kkill` of `Deshpande_2024_benzylpenicillin_hfs`.
 * **Not extracted.**
   - The per-day inhibitory sigmoid Emax fits of burden against %T>MIC
     (Supplementary Table S2), which the paper reports as poor fits with

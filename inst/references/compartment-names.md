@@ -2750,6 +2750,14 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R` and the other eight Qi 2026 `_aubkc` files.
 - **Notes:** The area under the `log_cfu` curve, not under the linear CFU curve, and not baseline-subtracted: Qi 2026 drug-free controls sit near 200 log10 CFU/mL*h over 24 h, a mean of about 8.6 log10 CFU/mL. Document the integration window per model.
 
+### kill_rate (**canonical bacterial kill-rate exposure-response output**)
+- **Type:** compartment
+- **Role:** First-order rate at which a drug kills the susceptible bacterial population, as the observation of an exposure-response regression over per-experiment kill rates (one value per experiment, each estimated with a bacterial-dynamics ODE model), so the output is algebraic rather than an ODE state. Units 1/time, documented per model.
+- **Source aliases:**
+  - `gamma`, `gamma_s` (kill slope) -- Deshpande 2024 Figure 3 y-axis, labelled 'log10 CFU/mL/day'.
+- **Example models:** `Deshpande_2024_benzylpenicillin_hfs_tmic.R`.
+- **Notes:** The same quantity as the parameter `kkill` inside a bacterial-dynamics ODE; the output keeps a distinct name so that one name never means both an ODE parameter and an observation. Papers from the Gumbo laboratory label the kill slope 'log10 CFU/mL/day' although it enters the ODE as a first-order rate on the linear CFU/mL scale; record the paper's label in the model's `units` field.
+
 ### steady_state_lymphocyte_count (**canonical steady-state absolute lymphocyte count**)
 - **Type:** compartment
 - **Role:** Per-subject scalar endpoint: the patient's mean absolute peripheral-blood lymphocyte count once the count has reached steady state on treatment, in 10^9 cells/L. Used as the observation variable of exposure-response models that relate one steady-state exposure metric per subject to the lymphocyte sequestration produced by sphingosine-1-phosphate receptor modulators. One observation per subject and no ODE state.

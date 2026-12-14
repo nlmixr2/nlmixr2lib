@@ -15,7 +15,8 @@ Deshpande_2024_benzylpenicillin_hfs <- function() {
     "the Day-0 burden 10^5.85 CFU/mL and the mutant at 0. No residual error was",
     "reported, so addSd is fixed at 0. Siblings fitted to earlier HFS-MAC data in",
     "the same paper: Deshpande_2024_azithromycin_hfs and",
-    "Deshpande_2024_azithromycin_ethambutol_hfs."
+    "Deshpande_2024_azithromycin_ethambutol_hfs; the Figure 3 kill-rate",
+    "exposure-response: Deshpande_2024_benzylpenicillin_hfs_tmic."
   )
   reference <- paste(
     "Deshpande D, Magombedze G, Srivastava S, Gumbo T.",
@@ -71,8 +72,8 @@ Deshpande_2024_benzylpenicillin_hfs <- function() {
       "The ODEs were fitted per regimen by MCMC (R package FME, Gaussian",
       "likelihood, 25000 samples; Supplementary Methods). The Day-0 burden B0",
       "was 5.85 log10 CFU/mL. The paper's exposure-response for the kill rate",
-      "(an inhibitory sigmoid Emax of kkill versus %T>MIC: Emax 1.02, EC50 59.40%,",
-      "Hill 3.92, Econ 0; Figure 3) is described in the vignette."
+      "(a sigmoid Emax of kkill versus %T>MIC; Figure 3) is the sibling model",
+      "Deshpande_2024_benzylpenicillin_hfs_tmic."
     )
   )
 
