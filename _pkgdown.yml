@@ -1428,6 +1428,8 @@ navbar:
         href: articles/Koele_2025_btz043.html
       - text: "Buagafuran rat (Yang 2017)"
         href: articles/Yang_2017_buagafuran.html
+      - text: "Budesonide (Simeoli 2024)"
+        href: articles/Simeoli_2024_budesonide.html
       - text: "Budesonide dissolution (Han 2023)"
         href: articles/Han_2023_budesonide_dissolution.html
       - text: "Budigalimab (Powderly 2021)"
@@ -14292,6 +14294,7 @@ articles:
   - articles/Sime_2019_posaconazole
   - articles/Sime_2019b_ceftolozane_tazobactam
   - articles/Sime_2020_ceftolozane_tazobactam
+  - articles/Simeoli_2024_budesonide
   - articles/Simons_2022_s_ketamine
   - articles/Simpson_2006_artesunate
   - articles/Simpson_2013_artesunate

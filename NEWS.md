@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Simeoli 2024 oral viscous budesonide ([doi:10.3390/pharmaceutics16070872](https://doi.org/10.3390/pharmaceutics16070872)) -- children with eosinophilic oesophagitis after repaired oesophageal atresia (registers the covariate `MIX_ZERO_ORDER_ABS`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
