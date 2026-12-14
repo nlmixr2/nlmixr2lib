@@ -1,0 +1,403 @@
+---
+title: "Drug-induced cholestasis risk prioritization PBK (de Bruijn 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Drug-induced cholestasis risk prioritization PBK (de Bruijn 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("deBruijn_2024_bileacid_cyclosporine_pbpk"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("deBruijn_2024_bileacid_cyclosporine_pbpk"))$description`
+* Article: <https://doi.org/10.1007/s00204-024-03775-6>
+* Model code: the authors' deSolve listing and all parameter values are open at
+  <https://github.com/Veronique-de-Bruijn/PBK-model-cholestasis>
+  (`functions/20230713_cmp_liver_cBA_work.R` equations,
+  `functions/20230714_run_cBA_work.R` parameters, `input/inputDataFile_final.csv`
+  compound-specific inputs).
+
+This is a whole-body, flow-limited physiologically based kinetic (PBK) model that
+links a **generic drug PBK model** (12 tissue compartments, structure from Punt
+et al. 2022) to a **bile-acid homeostasis PBK model** (from de Bruijn et al.
+2023) to predict **drug-induced cholestasis** from inhibition of hepatic bile-acid
+efflux. The drug's free intrahepatic concentration competitively inhibits the
+Bile Salt Export Pump (**BSEP**), raising its apparent Michaelis constant
+(`KmBSEPapp = KmBSEP * (1 + Cliverfree/Ki)`), so the exemplary bile acid
+glycochenodeoxycholic acid (**GCDCA**) accumulates in liver intracellular water.
+The paper screens 15 drugs; the packaged model is parameterised for
+**cyclosporine**, the drug the authors selected for the detailed risk-factor
+simulations because its therapeutic free intrahepatic concentration meets the Ki.
+
+The central finding is that the hazard (the BSEP inhibition Ki or IC50) does not
+by itself predict cholestasis risk: the **AUC of the free intrahepatic drug
+concentration above the Ki**, driven by dose and clearance, does. The model
+reproduces this by predicting intrahepatic GCDCA accumulation from the coupled
+drug and bile-acid kinetics.
+
+# Population
+
+The model is a deterministic in vitro / in silico PBK, not a clinical population
+fit. Physiological tissue volumes and blood flows are human reference values at a
+70 kg reference body weight (generic drug model structure from Punt et al. 2022).
+Cyclosporine physicochemical and kinetic inputs use the method combination
+selected in the paper's Table S3: pkCSM total clearance, Berezhkovskiy tissue
+partitioning and Lobell & Sivarajah in-silico fraction unbound. The BSEP
+inhibition constant `Ki` is derived from the IC50 for glycocholic-acid efflux in
+suspension-cultured primary human hepatocytes (Zhang et al. 2016) via the
+Cheng-Prusoff relation (Eq. 4) and a non-specific-binding correction (Kilford et
+al. 2008). BSEP Vmax/Km are from an Sf9 vesicular transport assay (Kis et al.
+2009); NTCP and ASBT kinetics and the enterohepatic rate constants are from de
+Bruijn et al. (2023).
+
+Two individual cholestasis risk factors are explored, both left as overridable
+fixed parameters: a **1.5-fold larger bile-acid pool** (`sens = 1.5`, which scales
+the gall-bladder initial content) and a **low BSEP abundance** (`aBSEP = 0.23` vs
+the reference `0.839` pmol/10^6 hepatocytes, the Burt et al. 2016 mean minus 3 SD).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("deBruijn_2024_bileacid_cyclosporine_pbpk")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin (the
+deposited run script, the input CSV, or the paper's Table 2 / equations). Because
+the model is a reproduction of the authors' deposited code, most physiological
+and kinetic constants are sourced to that code rather than to the article text.
+The table below collects the principal entries; the full set is in
+`inst/modeldb/endogenous/deBruijn_2024_bileacid_cyclosporine_pbpk.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Tissue volume fractions (`FVad`,`FVli`,`FVliw`,`FVlew`, ...) | 0.21 / 0.021 / 0.017535 / 0.003465 / ... | run script, pars list |
+| Cardiac output `QC`; flow fractions (`FQh`, `FQki`, ...) | 389.988 L/h; 0.215385 / 0.19 / ... | run script, pars list |
+| Cyclosporine `Ka`,`Fa`,`Fup`,`BP` | 0.1401 /h; 0.3626; 0.0840; 0.55 | input CSV (Cyclosporine, PDD.max, SHH) |
+| Cyclosporine `CLint`,`SF`,`scaling_for_liver`,`CLrenal` | 3.656 mL/min/kg; 70; 0; 6.7 L/h | input CSV / run script (pkCSM path) |
+| Cyclosporine partition coeffs (`Kpli`,`Kpad`, ...) | 5.620 / 17.511 / ... | input CSV (Berezhkovskiy 2004) |
+| Cyclosporine `Ki` | 0.004885 uM (= 4.88 nM) | Table 2; input CSV (Eq. 4, Zhang 2016 IC50) |
+| GCDCA `Gdose`; `CBfs_cBA` | 3020 umol; 0.45 uM | run script, pars list |
+| BSEP `VmaxBSEPc`,`KmBSEP`,`aBSEP`,`MWBSEP`,`Hep`,`WL` | 5.848 umol/min/mg; 4.3 uM; 0.839; 140000; 99; 1400 | run script (Kis 2009; Burt 2016) |
+| NTCP `VmaxNTCPc`,`KmNTCP`,`SF_OATP` | 510 pmol/1e6/min; 5.284 uM; 1.25 | run script (de Bruijn 2023) |
+| ASBT `VmaxASBTc`,`KmASBT` | 203.2 pmol/cm^2/min; 0.662 uM | run script (de Bruijn 2023) |
+| Enterohepatic rates `ka_cBA`,`ge`,`fec`,`ktj_*`,`kti_*`,`QGb` | 0.09 /h; 1.2 /h; 0.05 /h; 2.155/2.44; 1.2/2.76; 0.5 | run script (de Bruijn 2023) |
+
+The paper's Table 2 risk ranking for all 15 drugs is reproduced here for context;
+the packaged model validates the cyclosporine row (highlighted by its
+`Ratio max liver:Ki` = 12.9 and `Ratio liver AUC:Ki` = 253).
+
+```{r table2}
+table2 <- tibble::tribble(
+  ~Drug,            ~Dose_mgkg, ~Ki_nM, ~Ratio_maxliver_Ki, ~Ratio_AUC_Ki, ~AUC_above_Ki,
+  "Atorvastatin",      1.143,    112,    0.15,    1.26,   0.00,
+  "Bicalutamide",      0.714,    979,    0.22,    1.85,   0.00,
+  "Bosentan",          3.571,    493,    0.03,    0.39,   0.00,
+  "Chlorpromazine",   28.57,     460,    2.56,    2.20,   0.36,
+  "Cyclosporine",     15.00,       4.88, 12.9,  253,      1.12,
+  "Deferasirox",      20.00,     505,  505,       0.51, 103,
+  "Fluoxetine",        0.635,    320,    0.80,    2.29,   0.00,
+  "Glimepiride",       0.086,    603,    0.03,    0.31,   0.00,
+  "Haloperidol",       0.214,   1134,    0.11,    0.28,   0.00,
+  "Ketoconazole",     17.14,     173,    5.16,   26.0,    1.26,
+  "Pioglitazone",      0.643,    631,    0.91,   14.8,    0.00,
+  "Ritonavir",        17.14,      28.0,  4.88,   38.3,    0.44,
+  "Rosiglitazone",     0.114,      8.18, 0.47,   10.8,    0.00,
+  "Trazodone",         8.571,   1919,    1.28,    9.88,   0.20,
+  "Troglitazone",     11.43,      64.0,  2.20,   12.4,    0.12
+)
+table2 |>
+  dplyr::rename(
+    "Drug" = Drug, "Dose (mg/kg)" = Dose_mgkg, "Ki (nM)" = Ki_nM,
+    "Ratio max liver:Ki" = Ratio_maxliver_Ki, "Ratio liver AUC:Ki" = Ratio_AUC_Ki,
+    "AUC above Ki (uM*h)" = AUC_above_Ki
+  ) |>
+  knitr::kable(caption = "de Bruijn 2024 Table 2 (reproduced). The packaged model validates the cyclosporine row.")
+```
+
+# Virtual cohort
+
+This is a **deterministic** PBK model: the publication reports no residual error.
+Validation is a typical-value replication of the published predictions.
+Cyclosporine enters the gut lumen (absorption site) as an oral dose; a dose of
+`D` mg corresponds to `amt = D * 1000 / 1203` umol (cyclosporine MW 1203 g/mol)
+with `f(drug_depot) = Fa = 0.363`. The gall-bladder GCDCA content (3020 umol) is
+an initial condition, not a dose. The model is solved on a fine grid so the fed
+period (first 1.5 h, driving gall-bladder emptying and faster transit) is
+resolved.
+
+```{r cohort}
+MW_cyclosporine <- 1203 # g/mol
+BW <- 70 # kg (reference)
+dose_umol <- function(mg_per_kg) mg_per_kg * BW * 1000 / MW_cyclosporine
+
+mod <- rxode2::rxode2(readModelDb("deBruijn_2024_bileacid_cyclosporine_pbpk"))
+
+Ki_uM <- 0.00488474278989244 # Table 2, Ki = 4.88 nM
+
+solve_dose <- function(mg_per_kg, sens_val = 1, aBSEP_val = 0.839, tmax = 24, by = 0.05) {
+  ev <- rxode2::et(amt = dose_umol(mg_per_kg), cmt = "drug_depot") |>
+    rxode2::et(seq(0, tmax, by = by))
+  rxode2::rxSolve(mod, c(sens = sens_val, aBSEP = aBSEP_val), ev,
+    atol = 1e-10, rtol = 1e-8, maxsteps = 500000L, returnType = "data.frame"
+  )
+}
+trapz <- function(x, t) sum(diff(t) * (head(x, -1) + tail(x, -1)) / 2)
+```
+
+# Cyclosporine disposition and the Ki threshold (Figure 5, Table 2)
+
+The generic drug PBK model predicts the free intrahepatic cyclosporine
+concentration over 24 h at the maximal prescribed daily dose (15 mg/kg). The
+paper's key dose metrics are the ratio of the **maximum** free hepatic
+concentration to the Ki (Table 2 = 12.9) and the ratio of the free hepatic
+**AUC** to the Ki (Table 2 = 253).
+
+```{r figure-5}
+sim_cyc <- solve_dose(15)
+
+ggplot(data.frame(time = sim_cyc$time, free = sim_cyc$cyclosporine_liver_free), aes(time, free)) +
+  geom_line(color = "firebrick") +
+  geom_hline(yintercept = Ki_uM, linetype = "dashed", color = "navy") +
+  geom_hline(yintercept = 0.1 * Ki_uM, linetype = "dotted", color = "grey40") +
+  labs(
+    x = "Time (h)", y = "Free intrahepatic cyclosporine (uM)",
+    title = "Figure 5 - free intrahepatic cyclosporine vs the Ki",
+    caption = "Blue dashed = Ki; grey dotted = 10% of Ki. Replicates the cyclosporine panel of Figure 5 of de Bruijn 2024."
+  )
+
+ratio_max <- max(sim_cyc$cyclosporine_liver_free) / Ki_uM
+ratio_auc <- trapz(sim_cyc$cyclosporine_liver_free, sim_cyc$time) / Ki_uM
+cmax_plasma <- max(sim_cyc$Cc_cyclosporine)
+cat(sprintf(
+  "max free hepatic:Ki = %.2f (Table 2 = 12.9); free hepatic AUC:Ki = %.1f (Table 2 = 253)\n",
+  ratio_max, ratio_auc
+))
+cat(sprintf(
+  "predicted cyclosporine plasma Cmax = %.3f uM (= %.0f ng/mL)\n",
+  cmax_plasma, cmax_plasma * MW_cyclosporine
+))
+
+# Deterministic structural gate: both Table 2 ratios are exact reproduction
+# targets (no IIV, no residual error).
+stopifnot(
+  abs(ratio_max - 12.9) < 0.3,
+  abs(ratio_auc - 253) < 5
+)
+```
+
+# PKNCA validation (cyclosporine plasma, single dose)
+
+PKNCA computes Cmax, Tmax, AUC and the terminal half-life on the simulated
+cyclosporine plasma profile at the 15 mg/kg dose.
+
+```{r pknca}
+d_cyc <- data.frame(
+  id = 1L, time = sim_cyc$time, Cc = sim_cyc$Cc_cyclosporine,
+  treatment = "cyclosporine 15 mg/kg"
+) |>
+  dplyr::filter(!is.na(Cc))
+d_cyc <- dplyr::bind_rows(d_cyc, transform(d_cyc[1, ], time = 0, Cc = 0)) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(time)
+
+conc_obj <- PKNCA::PKNCAconc(d_cyc, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = dose_umol(15), treatment = "cyclosporine 15 mg/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(PPTESTCD, PPORRES)
+
+nca_tab |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Value" = PPORRES) |>
+  knitr::kable(digits = 3, caption = "PKNCA summary of the simulated cyclosporine plasma profile (uM, h, uM*h).")
+```
+
+# Intrahepatic GCDCA accumulation: cyclosporine vs placebo (Figures 6-7)
+
+Linking the drug PBK model to the bile-acid PBK model, cyclosporine's competitive
+BSEP inhibition raises intracellular GCDCA in the liver. The cholestasis dose
+metric is the AUC of intrahepatic (intracellular-water) GCDCA relative to placebo
+(no drug).
+
+```{r figure-6}
+sim_pla <- solve_dose(0) # placebo = no drug
+
+gcdca_df <- dplyr::bind_rows(
+  data.frame(time = sim_cyc$time, gcdca = sim_cyc$gcdca_liver, arm = "cyclosporine 15 mg/kg"),
+  data.frame(time = sim_pla$time, gcdca = sim_pla$gcdca_liver, arm = "placebo")
+)
+
+ggplot(gcdca_df, aes(time, gcdca, color = arm)) +
+  geom_line() +
+  scale_color_manual(values = c("cyclosporine 15 mg/kg" = "firebrick", "placebo" = "grey40")) +
+  labs(
+    x = "Time (h)", y = "Intrahepatic GCDCA (uM, intracellular water)",
+    title = "Figures 6-7 - intrahepatic GCDCA under cyclosporine vs placebo",
+    caption = "Replicates the GCDCA accumulation of Figures 6-7 of de Bruijn 2024 (cyclosporine, a common cholestasis drug)."
+  )
+
+auc_drug <- trapz(sim_cyc$gcdca_liver, sim_cyc$time)
+auc_placebo <- trapz(sim_pla$gcdca_liver, sim_pla$time)
+fold <- auc_drug / auc_placebo
+cat(sprintf(
+  "intrahepatic GCDCA AUC: cyclosporine = %.1f, placebo = %.1f, fold change = %.2f\n",
+  auc_drug, auc_placebo, fold
+))
+
+# Cyclosporine is a common cholestasis drug whose therapeutic free hepatic
+# concentration exceeds the Ki, so it accumulates GCDCA well above placebo.
+stopifnot(fold > 2)
+```
+
+# Individual risk factors: bile-acid pool and BSEP abundance (Figure 8)
+
+The paper simulates cyclosporine in four individuals: a reference individual, one
+with a 1.5-fold larger bile-acid pool (`sens = 1.5`), one with low BSEP abundance
+(`aBSEP = 0.23`), and one with both. The combination raises intrahepatic GCDCA
+above the sum of each factor acting alone -- a synergistic risk.
+
+```{r figure-8}
+scenarios <- tibble::tribble(
+  ~label, ~sens, ~aBSEP,
+  "Control", 1.0, 0.839,
+  "Pool size", 1.5, 0.839,
+  "Low BSEP", 1.0, 0.23,
+  "Pool + BSEP", 1.5, 0.23
+)
+
+fig8 <- scenarios |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    cyclosporine = trapz(solve_dose(15, sens, aBSEP)$gcdca_liver, seq(0, 24, by = 0.05)),
+    placebo = trapz(solve_dose(0, sens, aBSEP)$gcdca_liver, seq(0, 24, by = 0.05))
+  ) |>
+  dplyr::ungroup()
+
+fig8_long <- fig8 |>
+  tidyr::pivot_longer(c(placebo, cyclosporine), names_to = "arm", values_to = "gcdca_auc") |>
+  dplyr::mutate(label = factor(label, levels = scenarios$label))
+
+ggplot(fig8_long, aes(label, gcdca_auc, fill = arm)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c("placebo" = "gold", "cyclosporine" = "navy")) +
+  labs(
+    x = NULL, y = "Intrahepatic GCDCA AUC 0-24 h (uM*h)", fill = NULL,
+    title = "Figure 8 - GCDCA accumulation in sensitive individuals",
+    caption = "Replicates Figure 8 of de Bruijn 2024: cyclosporine vs placebo in four individuals."
+  )
+
+fig8 |>
+  dplyr::select(label, placebo, cyclosporine) |>
+  dplyr::rename("Individual" = label, "Placebo" = placebo, "Cyclosporine" = cyclosporine) |>
+  knitr::kable(digits = 1, caption = "Intrahepatic GCDCA AUC (uM*h) by individual and treatment.")
+
+# Synergy gate: the combined pool+BSEP cyclosporine AUC exceeds the reference
+# AUC plus the two single-factor increments (super-additive), as the paper
+# reports ("surpassing the cumulative effects of each factor in isolation").
+auc_ctrl <- fig8$cyclosporine[fig8$label == "Control"]
+auc_pool <- fig8$cyclosporine[fig8$label == "Pool size"]
+auc_bsep <- fig8$cyclosporine[fig8$label == "Low BSEP"]
+auc_both <- fig8$cyclosporine[fig8$label == "Pool + BSEP"]
+additive <- auc_ctrl + (auc_pool - auc_ctrl) + (auc_bsep - auc_ctrl)
+cat(sprintf(
+  "combined = %.1f vs additive expectation = %.1f (super-additive by %.0f%%)\n",
+  auc_both, additive, 100 * (auc_both - additive) / additive
+))
+stopifnot(
+  auc_both > additive, # synergy
+  auc_bsep > auc_pool, # low BSEP is the stronger single factor
+  auc_both > auc_ctrl
+)
+```
+
+# Mass balance
+
+Both sub-systems are closed. The drug mass balance sums all 18 cyclosporine
+states (including the cumulative hepatic and renal clearance integrators) and must
+equal the absorbed dose `amt * Fa`. The bile-acid mass balance sums all 12 GCDCA
+states and must equal the gall-bladder initial content `Gdose` (3020 umol at
+`sens = 1`), since de-novo synthesis equals faecal excretion.
+
+```{r massbalance}
+drug_cols <- c(
+  "drug_adipose", "drug_bone", "drug_brain", "drug_gut", "drug_heart",
+  "drug_kidney", "drug_liver", "drug_lung", "drug_muscle", "drug_skin",
+  "drug_spleen", "drug_testes", "drug_venous", "drug_arterial", "drug_rest",
+  "drug_depot", "drug_clmet", "drug_clrenal"
+)
+ba_cols <- c(
+  "ba_adipose", "ba_gut", "ba_liver_iw", "ba_liver_ew", "ba_portal",
+  "ba_slow", "ba_rapid", "ba_gallbladder", "ba_jejunum", "ba_ileum",
+  "ba_colon", "ba_blood"
+)
+
+drug_in <- dose_umol(15) * 0.362576026762338 # absorbed = amt * Fa
+drug_total <- rowSums(sim_cyc[, drug_cols])
+drug_rel_err <- max(abs(drug_total - drug_in) / drug_in)
+ba_total <- rowSums(sim_cyc[, ba_cols])
+ba_rel_err <- max(abs(ba_total - 3020) / 3020)
+cat(sprintf("Max relative cyclosporine mass-balance error: %.3g%%\n", 100 * drug_rel_err))
+cat(sprintf("Max relative GCDCA mass-balance error: %.3g%%\n", 100 * ba_rel_err))
+
+stopifnot(drug_rel_err < 1e-6, ba_rel_err < 1e-6)
+```
+
+# Assumptions and deviations
+
+- **Exemplar drug.** The paper screens 15 drugs with the same generic model
+  structure, swapping only the compound-specific inputs (partition coefficients,
+  Ki, Fup, clearance, Ka, Fa, dose). The packaged model is parameterised for
+  **cyclosporine**, the drug the authors selected for the detailed risk-factor
+  simulations (Fig. 8) because its therapeutic free intrahepatic concentration
+  meets the Ki. Other drugs can be simulated by overriding the compound-specific
+  `ini()` values with the Table 2 / Table S1 inputs.
+- **Clearance path.** Cyclosporine uses the pkCSM total-clearance input selected
+  in Table S3. In the deposited code this path sets `scaling_for_liver = 0`, so
+  the Vli-scaled hepatic clearance term `CLmet` evaluates to 0 and systemic
+  clearance is renal only (`CLrenal = 6.7` L/h). This reproduces the deposited
+  parameterization exactly: the packaged model returns the Table 2 cyclosporine
+  ratios (max free hepatic:Ki = 12.9, free hepatic AUC:Ki = 253) to three
+  significant figures. The parameter is retained as a fixed input so the hepatic
+  in-vitro-clearance path (`scaling_for_liver = 1`) used for other drugs can be
+  selected by override.
+- **Intrahepatic GCDCA output.** The model's `gcdca_liver` observation is the
+  intracellular-water GCDCA concentration (`ba_liver_iw / Vliw`), the state the
+  BSEP Michaelis-Menten efflux acts on and the quantity the paper's Figure 8
+  plots ("GCDCA levels in liver intracellular water"). The deposited deSolve code
+  returns a diagnostic column named `Cliveriw_cBA` that is actually set equal to
+  the **extracellular**-water concentration (a naming slip in its `return()`
+  list); this slip affects only that plotting-convenience column and not the
+  integrated dynamics or the published figures. The packaged model additionally
+  exposes the extracellular concentration as `gcdca_liver_ew` for completeness.
+- **Fed/fasted schedule.** A single fed period over the first 1.5 h drives
+  gall-bladder emptying (`ge`) and the faster fed intestinal transit rates
+  (`ktj_fed`, `kti_fed`); after 1.5 h the fasted transit rates apply, as in the
+  deposited code. The model should be solved on a grid fine enough to resolve the
+  1.5 h fed window.
+- **Risk-factor scenarios.** The 1.5-fold pool increase is implemented via
+  `sens`, which scales the gall-bladder initial content (as in the deposited
+  code). Low BSEP abundance uses `aBSEP = 0.23` (Burt et al. 2016 mean minus
+  3 SD); the in-vitro-to-in-vivo extrapolation of BSEP Vmax scales linearly with
+  `aBSEP`.
+- **No IIV / residual error.** de Bruijn 2024 is a deterministic in vitro /
+  in silico PBK and reports neither; the packaged model has no random effects, so
+  the validation gates above are exact reproduction targets.
+- **Literature check.** No correction or erratum notice was found for this
+  article as of 2026-12-14.
+```
