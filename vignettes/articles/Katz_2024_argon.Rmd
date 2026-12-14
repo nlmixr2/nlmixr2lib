@@ -1,0 +1,479 @@
+---
+title: "Argon PBPK in pigs and adults (Katz 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Argon PBPK in pigs and adults (Katz 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+male_ui <- rxode2::rxode(nlmixr2lib::readModelDb("Katz_2024_argon_adultmale_pbpk"))
+cat("* Citation: ", male_ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.4103/mgr.mgr_20_23>\n")
+cat("* Equations: Katz et al. 2015, <https://doi.org/10.1186/s13618-015-0029-z>\n")
+```
+
+Katz et al. (2024) measured blood argon in four mechanically ventilated
+juvenile pigs and used a whole-body physiologically based pharmacokinetic
+(PBPK) model of inhaled inert gases to analyse argon in pigs and humans.
+The 2024 paper prints the parameter table (Table 1) but not the equations;
+it refers to Katz et al. (2015) for them. The 2015 paper gives the lung
+equation (Eq. 1), the ideal-gas conversion of the inspired fraction
+(Eq. 2) and the perfusion-limited tissue equations (Eqs. 3-4), and its
+Table 1 also gives the arterial and venous blood volumes that the 2024
+table omits.
+
+Table 1 of the 2024 paper has four physiologies. Three are packaged here,
+one model per column:
+
+| Model | Table 1 column | Body mass | Cardiac output |
+|---|---|---|---|
+| `Katz_2024_argon_pig_pbpk` | Pig | 13.65 kg | 1.19 L/min |
+| `Katz_2024_argon_adultmale_pbpk` | Human male | 70 kg | 6 L/min |
+| `Katz_2024_argon_adultfemale_pbpk` | Human female | 60 kg | 4.9 L/min |
+
+The neonate column is not packaged; see [The neonate](#the-neonate).
+
+## Structure
+
+* Arterial blood and venous blood are well-mixed pools.
+* Each tissue (fat, liver, richly perfused tissue, poorly perfused tissue,
+  muscle including skin, brain; the human models split fat into a richly
+  and a poorly perfused compartment) is perfusion-limited: blood leaving
+  it is in equilibrium with the tissue through the tissue:blood partition
+  coefficient (2015 Eqs. 3-4).
+* Blood leaving the lung is the 2015 Eq. 1 with the 2024 assumption that
+  the alveolar argon concentration equals the inhaled concentration
+  ("Immediately upon opening the gas source, we assume the argon gas
+  concentration of the source is the same as the alveolar concentration"):
+  a fraction `f_shunt` = 0.1 of cardiac output bypasses gas exchange, and
+  the rest leaves at `pc_blood_air` times the inspired concentration.
+* No metabolism; elimination is the reverse of uptake through the lung.
+* The inspired argon fraction `conc_air_pct` is applied from time 0 for
+  `inhale_time` minutes. Both are `ini()` parameters, so a scenario is set
+  with `rxSolve(params = ...)`; there are no dose records.
+* Time is in minutes, concentrations in umol/L (uM), the units of the
+  paper's figures. `Cc` is the arterial blood concentration.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- lapply(
+  c("Katz_2024_argon_pig_pbpk", "Katz_2024_argon_adultmale_pbpk", "Katz_2024_argon_adultfemale_pbpk"),
+  function(nm) {
+    p <- rxode2::rxode(nlmixr2lib::readModelDb(nm))$population
+    data.frame(
+      Model = nm, Species = p$species, Subjects = p$n_subjects,
+      Weight = p$weight_range, Exposure = p$dose_range
+    )
+  }
+)
+knitr::kable(do.call(rbind, pop))
+```
+
+The pig experiment (Methods, Figure 1) used four juvenile pigs (two female,
+two male), 6-8 weeks old and 12-15 kg, anaesthetised and ventilated. Each
+breathed 75% argon / 25% oxygen for 3 min (one sample at 2 min) and, after
+a washout of at least 60 min, for 30 min (samples at 29 and 32 min). The
+blood assay could not be calibrated to absolute concentration, so each
+pig's series was normalised to its 29 min sample (Tables 2-3).
+
+The human models are reference individuals, not fits to data; no human
+argon pharmacokinetic data exist. The male is the Lockwood 70 kg adult;
+the female (60 kg) moves body mass from muscle to fat (total fat 18.0% to
+26.5% of body mass) and lowers cardiac output from 6.0 to 4.9 L/min.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Body mass, cardiac output | per column | 2024 Table 1 |
+| Tissue blood flows `fq_*` | per column | 2024 Table 1, 'Perfusion per compartment' |
+| Tissue volumes `fvol_*` (tissues) | per column | 2024 Table 1, 'Volumes' |
+| `fvol_arterial`, `fvol_venous` (pig) | 0.018, 0.042 | 2015 Table 1, Pig |
+| `fvol_arterial`, `fvol_venous` (male) | 0.0209, 0.0545 | 2015 Table 1, Human (Adult Male) |
+| `fvol_arterial`, `fvol_venous` (female) | 0.0209, 0.0545 | assumed = male (not printed; see Assumptions) |
+| `pc_blood_air` | 0.03 | 2024 Table 1, 'Blood:gas' |
+| `lkp_fat`, `lkp_liver`, `lkp_rapidly_perfused`, `lkp_slowly_perfused`, `lkp_muscle`, `lkp_brain` | log of 4.162, 0.754, 1.028, 0.999, 0.72, 0.675 | 2024 Table 1, 'Argon partition coefficients' |
+| `f_shunt` | 0.1 | 2015 Eq. 1 and Methods ('10 % of the cardiac output was shunted past the lung') |
+| `p_total`, `r_gas`, `temp_k` | 101325 Pa, 8314.4621 Pa L/(mol K), 298 K | 2015 Eq. 2 and text |
+| `conc_air_pct`, `inhale_time` (pig) | 75%, 30 min | 2024 Methods, Measurements in pigs |
+| `conc_air_pct`, `inhale_time` (humans) | 60%, 60 min | 2024 Results, PBPK analysis in humans |
+| Lung equation | 2015 Eq. 1 with alveolar = inspired concentration | 2015 Eq. 1; 2024 Methods, Gas PK |
+| Inspired concentration | `conc_air_pct / 100 * p_total / (r_gas * temp_k)` | 2015 Eq. 2 |
+| Tissue equations | `d/dt(a_x) = q_x * (c_arterial - c_x / kp_x)` | 2015 Eqs. 3-4 |
+| Blood pools | venous collects tissue outflow; arterial fed from the lung | 2015 Figure 1, Table 1 (blood volumes) |
+
+# Simulation helper
+
+The inhalation window is a switch in time, so the output grid always
+contains the switch time and is fine (0.002 min, about 0.1 s) for 5 min
+after each switch, where the arterial concentration changes within
+seconds. `hmax` keeps the solver from stepping across the switch.
+
+```{r helpers}
+grid_for <- function(dur, tend) {
+  sort(unique(c(
+    seq(0, tend, by = 0.1),
+    seq(0, 5, by = 0.002),
+    seq(dur, min(tend, dur + 5), by = 0.002)
+  )))
+}
+
+simulate_argon <- function(model, scenario, dur, tend, params = c()) {
+  out <- rxode2::rxSolve(
+    model,
+    params = c(inhale_time = dur, params),
+    events = rxode2::et(grid_for(dur, tend)),
+    hmax = 0.1
+  )
+  out <- as.data.frame(out)
+  out$scenario <- scenario
+  out$id <- 1L
+  out
+}
+
+# Time (s) for a concentration to fall to half its value at the end of
+# the exposure, by linear interpolation on the output grid.
+thalf_s <- function(sim, var = "Cc", dur) {
+  c_end <- approx(sim$time, sim[[var]], dur)$y
+  after <- sim[sim$time >= dur, ]
+  60 * (approx(after[[var]], after$time, c_end / 2, ties = mean)$y - dur)
+}
+
+auc_trap <- function(sim, var = "Cc", upper = Inf) {
+  x <- sim[sim$time <= upper, ]
+  sum(diff(x$time) * (head(x[[var]], -1) + tail(x[[var]], -1)) / 2)
+}
+
+mod_pig <- rxode2::rxode(readModelDb("Katz_2024_argon_pig_pbpk"))
+mod_male <- rxode2::rxode(readModelDb("Katz_2024_argon_adultmale_pbpk"))
+mod_female <- rxode2::rxode(readModelDb("Katz_2024_argon_adultfemale_pbpk"))
+```
+
+# Structural check against Katz 2015 Table 2
+
+Katz 2015 Table 2 reports AUC over the 60 min exposure and Cmax for every
+compartment of the same human male model breathing 50% argon for 60 min,
+with the 2015 parameter values: blood:gas partition coefficient 0.037,
+richly perfused tissue flow 0.3303 and brain flow 0.093. Setting those
+three values (and 50%) on the packaged male model reproduces the table:
+
+```{r table2-2015}
+sim15 <- simulate_argon(
+  mod_male, "2015", dur = 60, tend = 120,
+  params = c(
+    conc_air_pct = 50, pc_blood_air = 0.037,
+    fq_rapidly_perfused = 0.3303, fq_brain = 0.093
+  )
+)
+pub15 <- data.frame(
+  var = c("Cc", "Cvenous", "Cliver", "Cmuscle", "Cfat_richly_perfused", "Cfat_poorly_perfused", "Cbrain"),
+  compartment = c("Arterial blood", "Venous blood", "Liver", "Muscle", "Fat (richly perfused)", "Fat (poorly perfused)", "Brain"),
+  auc_pub = c(4.41e-2, 3.74e-2, 3.21e-2, 2.37e-2, 4.18e-2, 1.19e-2, 2.90e-2),
+  cmax_pub = c(7.49e-4, 7.02e-4, 5.64e-4, 5.26e-4, 1.30e-3, 3.93e-4, 5.05e-4)
+)
+# Model output is in umol/L; Table 2 is in mol/L.
+chk15 <- pub15 |>
+  mutate(
+    auc_sim = vapply(var, function(v) auc_trap(sim15, v, 60), numeric(1)) * 1e-6,
+    cmax_sim = vapply(var, function(v) max(sim15[[v]]), numeric(1)) * 1e-6,
+    auc_pct = 100 * (auc_sim / auc_pub - 1),
+    cmax_pct = 100 * (cmax_sim / cmax_pub - 1)
+  )
+chk15 |>
+  transmute(
+    Compartment = compartment,
+    "AUC0-60, model (mol min/L)" = signif(auc_sim, 3),
+    "AUC0-60, 2015 Table 2" = auc_pub,
+    "AUC diff (%)" = round(auc_pct, 1),
+    "Cmax, model (mol/L)" = signif(cmax_sim, 3),
+    "Cmax, 2015 Table 2" = cmax_pub,
+    "Cmax diff (%)" = round(cmax_pct, 1)
+  ) |>
+  knitr::kable()
+stopifnot(all(abs(chk15$auc_pct) < 2), all(abs(chk15$cmax_pct) < 2))
+```
+
+All seven compartments agree to within 1%. The small, uniformly positive
+difference is the lung assumption: the 2015 model used a finite alveolar
+ventilation of 4.875 L/min, which the 2024 paper drops in favour of an
+alveolar concentration equal to the inspired one, so the packaged model
+loads slightly faster. The arterial t1/2 is
+`r sprintf("%.2f", thalf_s(sim15, "Cc", 60) / 60)` min against the 2015
+table's 0.18 min, a difference of about 1 s that the coarser output of the
+2015 solve (maximum step 0.5 s) does not resolve well. This pins the structure (blood pools, tissue equations, shunt, units)
+before the 2024 parameters are applied.
+
+# Replicating Figure 6 (humans)
+
+Figure 6 plots the arterial argon concentration for 60% argon in the 70 kg
+male for 30, 60 and 120 min, the female for 60 min and the male with a 50%
+pulmonary shunt for 60 min.
+
+```{r figure-6}
+fig6 <- bind_rows(
+  simulate_argon(mod_male, "Male 70 kg, 60 min", 60, 180),
+  simulate_argon(mod_male, "Male 70 kg, 30 min", 30, 180),
+  simulate_argon(mod_male, "Male 70 kg, 120 min", 120, 180),
+  simulate_argon(mod_female, "Female 60 kg, 60 min", 60, 180),
+  simulate_argon(mod_male, "Male, 50% shunt, 60 min", 60, 180, params = c(f_shunt = 0.5))
+)
+ggplot(fig6, aes(time, Cc, colour = scenario)) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "Arterial argon concentration (uM)", colour = NULL,
+    caption = "Replicates Figure 6 of Katz 2024 (neonate and +/-20 kg males not shown)."
+  ) +
+  theme_bw()
+```
+
+As in the paper, every healthy curve rises to a plateau of about 730 uM
+within a minute and falls back within a minute of the gas being switched
+off; the shunt curve rises and falls more slowly and plateaus lower.
+
+## The paper's quantitative statements
+
+```{r claims}
+base <- fig6[fig6$scenario == "Male 70 kg, 60 min", ]
+fem <- fig6[fig6$scenario == "Female 60 kg, 60 min", ]
+shunt <- fig6[fig6$scenario == "Male, 50% shunt, 60 min", ]
+c60 <- approx(base$time, base$Cc, 60)$y
+claims <- data.frame(
+  Statement = c(
+    "Cmax, male 60 min (uM)",
+    "Arterial t1/2, male (s)",
+    "Arterial t1/2, female (s)",
+    "Brain t1/2, male (s)",
+    "AUC vs square wave, male (% difference)",
+    "50% shunt: change in Cmax (%)",
+    "50% shunt: change in arterial t1/2 (%)"
+  ),
+  Paper = c(
+    "about 730 (Figure 6)", "about 10", "essentially identical to male",
+    "about 100", "0.17", "about -5", "about +270"
+  ),
+  Model = c(
+    max(base$Cc),
+    thalf_s(base, "Cc", 60),
+    thalf_s(fem, "Cc", 60),
+    thalf_s(base, "Cbrain", 60),
+    100 * (auc_trap(base) / (c60 * 60) - 1),
+    100 * (max(shunt$Cc) / max(base$Cc) - 1),
+    100 * (thalf_s(shunt, "Cc", 60) / thalf_s(base, "Cc", 60) - 1)
+  )
+)
+claims$Model <- format(signif(claims$Model, 3), drop0trailing = TRUE, trim = TRUE)
+knitr::kable(claims)
+stopifnot(
+  abs(max(base$Cc) - 730) < 15,
+  thalf_s(base, "Cc", 60) > 5, thalf_s(base, "Cc", 60) < 20,
+  abs(thalf_s(fem, "Cc", 60) / thalf_s(base, "Cc", 60) - 1) < 0.15,
+  abs(max(fem$Cc) / max(base$Cc) - 1) < 0.01,
+  abs(100 * (auc_trap(base) / (c60 * 60) - 1)) < 0.5,
+  abs(100 * (max(shunt$Cc) / max(base$Cc) - 1) + 5) < 1.5
+)
+```
+
+The model's arterial t1/2 is about 12 s against the paper's "about 10
+seconds", and the shunt raises it by about 240% against "about 270%"; the
+paper gives both as round numbers, and a difference of this size is within
+that rounding. The brain t1/2 (87 s) matches "about 100 seconds". The AUC
+differs from a square wave of the same plateau by about 0.25% here against
+the paper's 0.17%; the figure depends on the integration interval and on
+which concentration is taken as the plateau, neither of which the paper
+states.
+
+The paper also says the 50% shunt lowers AUC by "about 6%" without saying
+over which interval. The model's change depends strongly on the interval,
+because the shunt mainly delays wash-in and wash-out:
+
+```{r shunt-auc}
+data.frame(
+  "AUC interval (min)" = c("0-60", "0-90", "0-120", "0-180"),
+  "Change with 50% shunt (%)" = round(100 * (
+    vapply(c(60, 90, 120, 180), function(u) auc_trap(shunt, "Cc", u), numeric(1)) /
+      vapply(c(60, 90, 120, 180), function(u) auc_trap(base, "Cc", u), numeric(1)) - 1), 1),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+The paper's 6% lies inside this range, closest to a 0-90 min interval
+(-5.1%); it cannot be pinned without the interval.
+
+## AUC is proportional to exposure time (PKNCA)
+
+The paper's central human conclusion is that argon behaves as an on-off
+square wave, so that AUC is proportional to the administration time. NCA
+of the simulated arterial curves for the 30, 60 and 120 min male exposures
+confirms it:
+
+```{r pknca}
+nca_in <- fig6 |>
+  filter(grepl("^Male 70 kg", scenario), !is.na(Cc)) |>
+  mutate(duration = as.numeric(sub(".*, ([0-9]+) min", "\\1", scenario))) |>
+  select(id, time, Cc, scenario, duration)
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | scenario + id)
+intervals <- data.frame(start = 0, end = 180, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  select(scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(duration = as.numeric(sub(".*, ([0-9]+) min", "\\1", scenario))) |>
+  arrange(duration) |>
+  mutate(auc_per_min = auclast / duration)
+nca_tab |>
+  select(duration, cmax, tmax, auclast, auc_per_min) |>
+  mutate(across(c(cmax, auclast, auc_per_min), \(x) signif(x, 4))) |>
+  dplyr::rename(
+    "Exposure (min)" = duration, "Cmax (uM)" = cmax, "Tmax (min)" = tmax,
+    "AUC0-180 (uM min)" = auclast, "AUC / exposure time (uM)" = auc_per_min
+  ) |>
+  knitr::kable()
+stopifnot(diff(range(nca_tab$auc_per_min)) / mean(nca_tab$auc_per_min) < 0.02)
+```
+
+AUC per minute of exposure is constant to within 2%, which is the paper's
+"directly proportional" result.
+
+# Replicating Figure 5 (pigs)
+
+Figure 5 compares the pig model, normalised to its value at 29 min, with
+the mean of the four pigs (Table 3, normalised data). The 0 min sample is
+the pre-exposure (ambient argon) baseline and the 2 min sample comes from
+the separate 3 min exposure.
+
+```{r figure-5}
+pig30 <- simulate_argon(mod_pig, "Pig, 75% for 30 min", 30, 60)
+pig3 <- simulate_argon(mod_pig, "Pig, 75% for 3 min", 3, 10)
+c29 <- approx(pig30$time, pig30$Cc, 29)$y
+obs <- data.frame(
+  time = c(0, 2, 29, 32),
+  mean = c(0.255, 0.829, 1.00, 0.336),
+  sd = c(0.0346, 0.182, 0.248, 0.0676)
+)
+ggplot() +
+  geom_line(data = pig30, aes(time, Cc / c29), colour = "steelblue") +
+  geom_pointrange(data = obs, aes(time, mean, ymin = mean - sd, ymax = mean + sd), colour = "firebrick") +
+  geom_line(data = obs, aes(time, mean), colour = "firebrick", linetype = "dashed") +
+  labs(
+    x = "Time (min)", y = "Normalised output",
+    caption = "Replicates Figure 5 of Katz 2024: model (line) vs mean +/- SD of 4 pigs (Table 3)."
+  ) +
+  theme_bw()
+
+pig_tab <- data.frame(
+  "Time (min)" = c(2, 29, 32),
+  "Measured, mean +/- SD (Table 3)" = c("0.829 +/- 0.182", "1.00 +/- 0.248", "0.336 +/- 0.068"),
+  "Model" = round(c(approx(pig3$time, pig3$Cc, 2)$y, c29, approx(pig30$time, pig30$Cc, 32)$y) / c29, 3),
+  check.names = FALSE
+)
+knitr::kable(pig_tab)
+```
+
+The model reproduces the shape of the Figure 5 model curve: about 0.92 of
+the plateau at 1 min and 0.08 one minute after the gas is switched off.
+Against the measurements, the model is within one SD of the 2 min sample
+and well below the 32 min sample. The paper attributes that miss to the
+model ignoring gas wash-out from the lung (about 1 min) and to the
+two-point linear estimate of the measured decline, and concludes that
+both put the pig t1/2 at "about 1 minute".
+
+```{r pig-numbers}
+pig_thalf <- thalf_s(pig30, "Cc", 30)
+pig_cmax <- max(pig30$Cc)
+c(t_half_s = pig_thalf, Cmax_uM = pig_cmax)
+stopifnot(pig_thalf > 5, pig_thalf < 20, abs(pig_cmax - 0.03 * 0.75 * 101325 / (8314.4621 * 298) * 1e6) < 25)
+```
+
+Two numbers differ from the paper. The paper quotes a model t1/2 of 30 s
+for the pig; the packaged model gives `r round(pig_thalf)` s. Its own
+Figure 5 model curve has fallen well below half within 30 s of the
+switch-off, which agrees with the packaged model, so the 30 s appears to
+be a coarse reading. The model's Cmax of `r round(pig_cmax)` uM sits above
+the measured range of 190-872 uM, which the paper expects: the measured
+range implies a blood:gas partition coefficient of 0.005-0.022 against the
+0.03 used in the model, and the paper attributes the low measurements
+mainly to argon leaking from the sample syringes before analysis.
+
+# Steady-state check
+
+With no metabolism, a long exposure must bring arterial blood to
+`pc_blood_air` times the inspired concentration (the shunt then carries
+venous blood at the same concentration), and each tissue to its
+tissue:blood partition coefficient times that.
+
+```{r steady-state}
+ss <- simulate_argon(mod_male, "male, 6000 min", 6000, 6000)
+last <- ss[nrow(ss), ]
+c_inh <- 60 / 100 * 101325 / (8314.4621 * 298) * 1e6
+ss_tab <- data.frame(
+  Quantity = c("Arterial / (PC x C_inhaled)", "Brain / arterial", "Fat (poorly perfused) / arterial", "Muscle / arterial"),
+  Model = c(last$Cc / (0.03 * c_inh), last$Cbrain / last$Cc, last$Cfat_poorly_perfused / last$Cc, last$Cmuscle / last$Cc),
+  Expected = c(1, 0.675, 4.162, 0.72)
+)
+knitr::kable(ss_tab, digits = 4)
+stopifnot(all(abs(ss_tab$Model / ss_tab$Expected - 1) < 0.01))
+```
+
+# The neonate
+
+Table 1 also has a 3.3 kg neonate column (cardiac output 0.63 L/min,
+volumes from Haddad 2001 and perfusion from Price 2003). It is not
+packaged. Neither the 2024 nor the 2015 paper prints the neonate's
+arterial or venous blood volume, and the paper's neonate result (an
+arterial t1/2 of about 36 s, with a wash-in over several minutes in
+Figure 6) could not be reproduced: the printed tissue values give a t1/2
+of about 5 s with an adult blood fraction, and matching 36 s would need an
+arterial blood volume of about 16% of body mass. The neonate will be added
+once its blood volumes are obtained from the cited source; the question of
+the 36 s t1/2 has been put to the authors.
+
+# Assumptions and deviations
+
+* **Equations from the 2015 paper.** The 2024 paper prints no equations.
+  The structure is Katz 2015 Eqs. 1-4 and Figure 1, with the 2024 lung
+  assumption (alveolar = inspired concentration), which removes the
+  ventilation term of Eq. 1; that is why the 2024 Table 1 has no
+  ventilation rows. The Katz 2015 Table 2 check above confirms the
+  structure to within 1%.
+* **No lung blood volume.** Katz 2015 Table 1 lists a small lung blood
+  volume (0.00245 of body mass in the male) that does not appear in its
+  equations or in the 2024 Table 1; it is not modelled. The 2015 Table 2
+  check is met without it.
+* **Blood volumes.** The 2024 Table 1 has no blood volumes. The pig and
+  male models take them from the matching columns of the 2015 Table 1 (the
+  2015 pig weighed 25 kg; its tissue fractions are the same as the 2024
+  pig except the richly perfused tissue volume). The female's blood volumes
+  are not printed anywhere: the 2024 Methods say arterial blood volume was
+  "adapted" from a correlation (Sackner 1974) without giving the result.
+  The female model uses the male fractions; with them it reproduces the
+  paper's statement that Cmax and t1/2 are essentially identical to the
+  male's, and the t1/2 moves by about 30% for a 30% change in the arterial
+  fraction.
+* **Exposure input.** The inspired fraction is a square wave from time 0
+  for `inhale_time` minutes, as in every scenario of the paper, and the
+  initial argon is zero in every compartment (the paper: "The initial
+  argon concentration in all compartments was zero"). Ambient argon
+  (0.93%) is not modelled.
+* **Scenarios not reproduced.** The +/-20 kg males, the obese 90 kg male
+  and the neonate of Figure 6 are not reproduced: the paper does not print
+  the arterial blood volume and cardiac output "adaptations" used for the
+  weight variants, nor how the tissue volumes were rebalanced for the
+  obese case. The xenon check of Figure 4 is not reproduced because the
+  xenon exposure of the Schaefer 2017 study is not given in the paper.
+* **No variability.** The authors' model is deterministic; there is no
+  IIV or residual error to carry.
