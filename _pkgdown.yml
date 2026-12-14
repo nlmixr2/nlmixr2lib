@@ -1100,6 +1100,12 @@ navbar:
         href: articles/Zhou_2021_belimumab.html
       - text: "Belimumab sri (Wu 2025)"
         href: articles/Wu_2025_belimumab.html
+      - text: "Belvarafenib (Goetz 2024)"
+        href: articles/Goetz_2024_belvarafenib_cobimetinib_melanoma.html
+      - text: "Belvarafenib cobimetinib braf qsp (Goetz 2024)"
+        href: articles/Goetz_2024_belvarafenib_cobimetinib_melanoma.html
+      - text: "Belvarafenib cobimetinib nras qsp (Goetz 2024)"
+        href: articles/Goetz_2024_belvarafenib_cobimetinib_melanoma.html
       - text: "Belzutifan (Marathe 2023)"
         href: articles/Marathe_2023_belzutifan.html
       - text: "Bemarituzumab (Xiang 2020)"
@@ -12537,6 +12543,7 @@ articles:
   - articles/Glazar_2025_glioma_tgi
   - articles/Glerum_2018_gabapentin
   - articles/Goel_2016_Sonidegib
+  - articles/Goetz_2024_belvarafenib_cobimetinib_melanoma
   - articles/Goeyvaerts_2026_canagliflozin
   - articles/Goeyvaerts_2026_mosnodenvir
   - articles/Goggin_2004_emfilermin
