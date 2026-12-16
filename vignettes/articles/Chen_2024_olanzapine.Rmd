@@ -1,0 +1,459 @@
+---
+title: "Olanzapine in bipolar disorder (Chen 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olanzapine in bipolar disorder (Chen 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2024_olanzapine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chen_2024_olanzapine"))$description`
+* Article: <https://doi.org/10.3389/fphar.2024.1444169>
+
+Chen and colleagues fitted a one-compartment model with first-order oral
+absorption to sparse therapeutic-drug-monitoring (TDM) trough concentrations
+from 39 patients with bipolar disorder. The absorption rate constant was fixed
+to the Sun 2021 value (0.861 1/h); apparent oral clearance and apparent volume
+were estimated, with fixed allometric weight scaling. Of the candidate
+covariates, only body weight and concomitant quetiapine were retained:
+patients co-prescribed quetiapine had 84.8% lower olanzapine CL/F (a clearance
+ratio of 0.152:1). The paper then used Monte Carlo simulation to recommend
+initial mg/kg doses against a 20-80 ng/mL therapeutic range.
+
+# Population
+
+Thirty-nine patients with bipolar disorder treated with olanzapine at Xuzhou
+Oriental Hospital (Jiangsu, China) between July 2020 and August 2023
+contributed concentrations (Methods 2.1). The cohort was 25 men and 14 women,
+aged 14.99-73.09 years (mean 43.49) and weighing 45-85 kg (mean 70.01 kg)
+(Table 1). Two of the 39 patients were co-prescribed quetiapine fumarate
+tablets (Table 2). The paper reports no administered olanzapine doses or
+sampling times, so every regimen below is a scenario taken from the paper's
+own simulation design rather than a replication of the observed data.
+
+The same information is available programmatically via
+`readModelDb("Chen_2024_olanzapine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg, no quetiapine) | 18.5 L/h | Table 3 (RSE 16%; bootstrap median 18.9 [12.6, 26.2]); Results Formula 6 |
+| `lvc` (V/F at 70 kg) | 106 L | Table 3 (RSE 32%; bootstrap median 113 [52, 282]); Results Formula 7 |
+| `lka` (ka, fixed) | 0.861 1/h | Table 3 "0.861 (fixed)"; Methods 2.2, quoted from Sun 2021 |
+| `e_wt_cl` (fixed) | 0.75 | Methods Formula 3 (Anderson & Holford 2008); Results Formula 6 |
+| `e_wt_vc` (fixed) | 1 | Methods Formula 3; Results Formula 7 |
+| `e_que_cl` | -0.848 | Table 3 theta_QUE (RSE 4%; bootstrap median -0.836 [-0.896, -0.262]); Formula 6 `(1 - 0.848 * QUE)` |
+| `etalcl` | SD 0.184 (variance 0.184^2) | Table 3 omega_CL/F = 18.4% (shrinkage 20%) |
+| `propSd` | 0.307 | Table 3 sigma_1 = 30.7%, proportional error |
+| `addSd` | 1.764 ng/mL | Table 3 sigma_2 = 1.764 ng/mL, additive error |
+| IIV `Q_i = TV(Q) * exp(eta_i)` | n/a | Methods Formula 1 |
+| Residual `P_i = R_i + R_i*eps_1 + eps_2` | n/a | Methods Formula 2 |
+| Categorical covariate (linear shift) | n/a | Methods Formula 5 |
+| Clearance ratio 0.152:1 with vs without quetiapine | n/a | Section 3.3; Figure 1H |
+| Therapeutic range 20-80 ng/mL | n/a | Methods 2.4 |
+| Target attainment | n/a | Figure 7; Table 4 |
+
+```{r model}
+mod <- readModelDb("Chen_2024_olanzapine")
+```
+
+# Structural checks against Formulas 6 and 7
+
+```{r structural-check}
+cl_published <- function(wt, que) 18.5 * (wt / 70)^0.75 * (1 - 0.848 * que)
+vc_published <- function(wt) 106 * (wt / 70)
+
+grid <- tidyr::expand_grid(
+  WT = c(40, 50, 60, 70, 80, 90, 100),
+  CONMED_QUETIAPINE = c(0, 1)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    arm = paste0(WT, " kg, ", ifelse(CONMED_QUETIAPINE == 1, "with", "no"), " quetiapine")
+  )
+
+ev_struct <- grid |>
+  dplyr::mutate(time = 0, amt = 10, evid = 1, cmt = "depot") |>
+  dplyr::bind_rows(
+    grid |> dplyr::mutate(time = 1, amt = NA_real_, evid = 0, cmt = "central")
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_struct <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_struct,
+  keep = c("WT", "CONMED_QUETIAPINE", "arm")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(cl_paper = cl_published(WT, CONMED_QUETIAPINE),
+                vc_paper = vc_published(WT))
+
+# Deterministic typical values against the printed equations: an identity.
+stopifnot(
+  nrow(sim_struct) == 14L,
+  max(abs(sim_struct$cl - sim_struct$cl_paper)) < 1e-8,
+  max(abs(sim_struct$vc - sim_struct$vc_paper)) < 1e-8,
+  max(abs(sim_struct$ka - 0.861)) < 1e-8
+)
+
+ratio <- sim_struct |>
+  dplyr::select(WT, CONMED_QUETIAPINE, cl) |>
+  tidyr::pivot_wider(names_from = CONMED_QUETIAPINE, names_prefix = "que", values_from = cl) |>
+  dplyr::mutate(ratio = que1 / que0)
+stopifnot(max(abs(ratio$ratio - 0.152)) < 1e-9)
+
+ratio |>
+  dplyr::mutate(que0 = round(que0, 2), que1 = round(que1, 3), ratio = round(ratio, 4)) |>
+  dplyr::rename(
+    "Weight (kg)" = WT,
+    "CL/F without quetiapine (L/h)" = que0,
+    "CL/F with quetiapine (L/h)" = que1,
+    "Ratio (with:without)" = ratio
+  ) |>
+  knitr::kable(caption = "Replicates Figure 1H of Chen 2024: a clearance ratio of 0.152:1 with vs without quetiapine at every weight.")
+```
+
+# PKNCA validation
+
+The paper reports no NCA table, but for a single oral dose of a linear
+one-compartment model the printed parameters imply exact values:
+`AUC0-inf = Dose / (CL/F)`, terminal `t1/2 = ln(2) * (V/F) / (CL/F)` (ka is
+much faster than kel in both arms), and `tmax = ln(ka/kel) / (ka - kel)`.
+Running PKNCA over a typical-value simulation therefore checks the units, the
+mg-to-ng/mL conversion and the covariate model against Table 3.
+
+```{r pknca}
+# Observe for ~20 half-lives per arm: 80 h without quetiapine (t1/2 ~4 h) and
+# 600 h with it (t1/2 ~26 h). Longer tails without quetiapine fall to the ODE
+# solver's absolute tolerance and bias the log-linear terminal fit.
+obs_grid <- dplyr::bind_rows(
+  tibble::tibble(CONMED_QUETIAPINE = 0, time = c(seq(0, 12, by = 0.02), seq(12.5, 80, by = 0.5))),
+  tibble::tibble(CONMED_QUETIAPINE = 1, time = c(seq(0, 24, by = 0.02), seq(25, 600, by = 1)))
+)
+
+ev_nca <- grid |>
+  dplyr::mutate(time = 0, amt = 10, evid = 1, cmt = "depot") |>
+  dplyr::bind_rows(
+    grid |> dplyr::inner_join(obs_grid, by = "CONMED_QUETIAPINE", relationship = "many-to-many") |>
+      dplyr::mutate(amt = NA_real_, evid = 0, cmt = "central")
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_nca <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_nca, keep = "arm") |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id, concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(
+  ev_nca |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, arm),
+  amt ~ time | arm + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- grid |>
+  dplyr::mutate(
+    cl = cl_published(WT, CONMED_QUETIAPINE),
+    vc = vc_published(WT),
+    kel = cl / vc,
+    aucinf.obs = 1000 * 10 / cl,
+    half.life = log(2) / kel,
+    tmax = log(0.861 / kel) / (0.861 - kel),
+    cmax = 1000 * (10 / vc) * (0.861 / (0.861 - kel)) * (exp(-kel * tmax) - exp(-0.861 * tmax))
+  ) |>
+  dplyr::select(arm, cmax, tmax, aucinf.obs, half.life)
+
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_res,
+    reference = published,
+    by = "arm",
+    units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+    tolerance_pct = 20
+  ),
+  caption = "Simulated NCA vs the closed-form values implied by Chen 2024 Table 3 (10 mg single oral dose). * marks a >20% difference."
+)
+```
+
+```{r nca-gate}
+# A typical-value solve against a closed form of the same parameters: the
+# residual difference is numerical only, so tight bounds are correct.
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published, by = "arm", suffix = c("_sim", "_pub"))
+pct <- function(a, b) 100 * (a - b) / b
+stopifnot(
+  nrow(nca_wide) == 14L,
+  max(abs(pct(nca_wide$aucinf.obs_sim, nca_wide$aucinf.obs_pub))) < 0.5,
+  max(abs(pct(nca_wide$half.life_sim, nca_wide$half.life_pub))) < 1,
+  max(abs(pct(nca_wide$cmax_sim, nca_wide$cmax_pub))) < 1,
+  max(abs(pct(nca_wide$tmax_sim, nca_wide$tmax_pub))) < 2
+)
+```
+
+# Replicating the dose-finding simulation (Figures 3-7, Table 4)
+
+Chen 2024 simulated 1000 virtual patients for each of 11 doses (0.05-1.00
+mg/kg/day), 7 weights (40-100 kg), once- or twice-daily dosing, with and
+without quetiapine, and scored the probability that the concentration fell in
+20-80 ng/mL (Methods 2.4). The paper does not state when the simulated
+concentration was taken. The maintainers found that the trough 0.5 h before
+the 7th dose (i.e. after 6 doses: 143.5 h once daily, 71.5 h twice daily),
+with between-subject variability on CL/F and no residual error, reproduces the
+paper's Figure 7 curves and Table 4 to within about one percentage point. The
+choice of the 6th-dose trough matters only with quetiapine, where the half-life
+is ~26 h and steady state takes more than six days; without quetiapine
+(half-life ~4 h) every candidate sampling time is already at steady state.
+
+To make the comparison free of Monte Carlo noise, the virtual cohort at each
+weight is a deterministic 200-point lattice of normal quantiles on `etalcl`
+(SD 0.184), supplied to `rxSolve()` as a data column with `omega = NA`. The
+model is linear in dose, so each (weight, regimen, quetiapine) arm is solved
+once at 1 mg/kg/day and scaled to the other ten dose levels.
+
+```{r pta-sim}
+n_lattice <- 200L
+eta_grid <- 0.184 * stats::qnorm((seq_len(n_lattice) - 0.5) / n_lattice)
+
+scenarios <- tidyr::expand_grid(
+  CONMED_QUETIAPINE = c(0L, 1L),
+  ndose_day = c(1L, 2L),
+  WT = c(40, 50, 60, 70, 80, 90, 100)
+) |>
+  dplyr::mutate(
+    scen = dplyr::row_number(),
+    tau = 24 / ndose_day,
+    condition = paste0(
+      ifelse(ndose_day == 1L, "Once daily", "Twice daily"), ", ",
+      ifelse(CONMED_QUETIAPINE == 1L, "with", "without"), " quetiapine"
+    )
+  )
+
+# Six doses of 1 mg/kg/day (split over the interval), then a trough 0.5 h
+# before the 7th dose.
+events_pta <- scenarios |>
+  tidyr::crossing(k = seq_len(n_lattice)) |>
+  dplyr::mutate(id = (scen - 1L) * n_lattice + k, etalcl = eta_grid[k]) |>
+  tidyr::crossing(row = 1:2) |>
+  dplyr::mutate(
+    evid = dplyr::if_else(row == 1L, 1L, 0L),
+    time = dplyr::if_else(row == 1L, 0, 6 * tau - 0.5),
+    amt = dplyr::if_else(row == 1L, WT * 1 * tau / 24, NA_real_),
+    ii = dplyr::if_else(row == 1L, tau, 0),
+    addl = dplyr::if_else(row == 1L, 5L, 0L),
+    cmt = dplyr::if_else(row == 1L, "depot", "central")
+  ) |>
+  dplyr::select(id, time, evid, amt, ii, addl, cmt, WT, CONMED_QUETIAPINE, etalcl, condition) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events_pta[, c("id", "time", "evid")]))
+
+trough_1 <- rxode2::rxSolve(
+  mod, events = events_pta, omega = NA, returnType = "data.frame",
+  keep = c("WT", "CONMED_QUETIAPINE", "condition")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, WT, condition, ctrough_per_mgkg = Cc)
+
+stopifnot(nrow(trough_1) == nrow(scenarios) * n_lattice, !anyNA(trough_1$ctrough_per_mgkg))
+
+doses <- round(c(0.05, seq(0.1, 1, by = 0.1)), 2)
+troughs <- trough_1 |>
+  tidyr::crossing(dose = doses) |>
+  dplyr::mutate(ctrough = ctrough_per_mgkg * dose)
+
+pta <- troughs |>
+  dplyr::group_by(condition, WT, dose) |>
+  dplyr::summarise(
+    pta_pct = 100 * mean(ctrough >= 20 & ctrough <= 80),
+    median = stats::median(ctrough),
+    .groups = "drop"
+  )
+```
+
+## Figures 3-6: simulated concentrations by dose
+
+```{r figures-3-6, fig.height = 7}
+troughs |>
+  dplyr::filter(WT %in% c(40, 70, 100)) |>
+  dplyr::mutate(WT = paste(WT, "kg"), dose = factor(dose)) |>
+  ggplot(aes(dose, ctrough)) +
+  geom_boxplot(outlier.size = 0.4) +
+  geom_hline(yintercept = c(20, 80), linetype = "dashed", colour = "red") +
+  facet_grid(condition ~ WT, scales = "free_y") +
+  labs(
+    x = "Olanzapine dose (mg/kg/day)", y = "Olanzapine trough (ng/mL)",
+    caption = "Replicates Figures 3-6 (panels A, D and G) of Chen 2024; red dashed lines at 20 and 80 ng/mL."
+  ) +
+  theme(axis.text.x = element_text(angle = 90, size = 6), strip.text.y = element_text(size = 7))
+```
+
+## Figure 7: probability of target attainment
+
+```{r figure-7, fig.height = 6}
+pta |>
+  ggplot(aes(WT, pta_pct, colour = factor(dose))) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  facet_wrap(~condition) +
+  labs(
+    x = "Weight (kg)", y = "Probability of 20-80 ng/mL (%)", colour = "mg/kg/day",
+    caption = "Replicates Figure 7 of Chen 2024 (A: once daily without, B: twice daily without, C: once daily with, D: twice daily with quetiapine)."
+  )
+```
+
+The maintainers digitised six curves from Figure 7 (to about +/- 2
+percentage points) for a direct comparison.
+
+```{r figure-7-compare}
+fig7 <- tibble::tribble(
+  ~condition,                         ~dose, ~WT, ~published,
+  "Once daily, without quetiapine",   1.0, c(40, 50, 60, 70, 80, 90, 100), c(10, 16, 22, 28, 35, 43, 50),
+  "Twice daily, without quetiapine",  0.3, c(40, 50, 60, 70, 80, 90, 100), c(18, 26, 35, 43, 50, 57, 63),
+  "Twice daily, without quetiapine",  0.4, c(40, 50, 60, 70, 80, 90, 100), c(43, 55, 65, 72, 78, 82, 85),
+  "Twice daily, without quetiapine",  1.0, c(40, 50, 60, 70, 80, 90, 100), c(88, 85, 80, 75, 69, 63, 57),
+  "Once daily, with quetiapine",      0.1, c(40, 50, 60, 70, 80, 90, 100), c(85, 77, 69, 60, 51, 45, 39),
+  "Twice daily, with quetiapine",     0.1, c(40, 50, 60, 70, 80, 90, 100), c(82, 75, 65, 57, 50, 43, 37)
+) |>
+  tidyr::unnest(c(WT, published)) |>
+  dplyr::left_join(pta, by = c("condition", "WT", "dose")) |>
+  dplyr::mutate(diff = pta_pct - published)
+
+fig7_summary <- fig7 |>
+  dplyr::group_by(condition, dose) |>
+  dplyr::summarise(
+    published = paste(published, collapse = ", "),
+    simulated = paste(round(pta_pct), collapse = ", "),
+    med_abs_diff = stats::median(abs(diff)),
+    .groups = "drop"
+  )
+
+fig7_summary |>
+  dplyr::rename(
+    "Condition" = condition, "Dose (mg/kg/day)" = dose,
+    "Figure 7, 40-100 kg (%)" = published, "Simulated, 40-100 kg (%)" = simulated,
+    "Median |difference| (points)" = med_abs_diff
+  ) |>
+  knitr::kable(caption = "Probability of target attainment: digitised Figure 7 vs the packaged model.")
+
+# Deterministic lattice, so no cohort noise; the tolerance covers digitisation
+# error (~2 points). A misread omega scale (variance 0.184, SD 0.43) or a
+# steady-state trough with quetiapine misses individual curves by 20-40 points.
+stopifnot(
+  nrow(fig7) == 42L,
+  !anyNA(fig7$pta_pct),
+  stats::median(abs(fig7$diff)) < 3,
+  all(fig7_summary$med_abs_diff < 5)
+)
+```
+
+## Table 4: recommended initial doses
+
+```{r table-4}
+table4 <- tibble::tribble(
+  ~condition,                         ~dose, ~wt_lo, ~wt_hi, ~published,
+  "Twice daily, without quetiapine",  0.80,   40,     56,    "88.6-91.0",
+  "Twice daily, without quetiapine",  0.70,   56,     74,    "91.0-92.1",
+  "Twice daily, without quetiapine",  0.60,   74,    100,    "92.0-93.5",
+  "Once daily, with quetiapine",      0.05,   40,    100,    "96.3-99.9",
+  "Twice daily, with quetiapine",     0.05,   40,    100,    "99.8-100.0"
+)
+
+table4_sim <- table4 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    sim = list(pta$pta_pct[pta$condition == condition & abs(pta$dose - dose) < 1e-9 &
+                             pta$WT >= wt_lo & pta$WT <= wt_hi])
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    sim_lo = vapply(sim, min, numeric(1)),
+    sim_hi = vapply(sim, max, numeric(1)),
+    simulated = sprintf("%.1f-%.1f", sim_lo, sim_hi),
+    band = sprintf("%g-%g kg", wt_lo, wt_hi)
+  )
+
+qd_without_max <- max(pta$pta_pct[pta$condition == "Once daily, without quetiapine"])
+
+table4_sim |>
+  dplyr::select(condition, band, dose, published, simulated) |>
+  dplyr::rename(
+    "Condition" = condition, "Weight band (simulated weights inside it)" = band,
+    "Dose (mg/kg/day)" = dose, "Table 4 (%)" = published, "Simulated (%)" = simulated
+  ) |>
+  knitr::kable(caption = "Replicates Table 4 of Chen 2024 at the simulated weights within each band.")
+
+stopifnot(
+  # Every recommendation is reproduced with high attainment.
+  all(table4_sim$sim_lo > 85),
+  # The with-quetiapine recommendations sit near 100%.
+  all(table4_sim$sim_lo[grepl("with quetiapine", table4_sim$condition)] > 95),
+  # Table 4: once daily without quetiapine, all doses <= 50.2%.
+  qd_without_max < 55
+)
+```
+
+Once-daily dosing without quetiapine reaches at most
+`r round(qd_without_max, 1)`% attainment at any dose and weight (Table 4:
+"all <= 50.2"), because the ~4 h half-life lets the 24 h trough fall below
+20 ng/mL before the peak exceeds 80 ng/mL.
+
+# Assumptions and deviations
+
+- **`omega_CL/F` = 18.4% is read as an SD of 0.184 on the log scale**
+  (variance 0.184^2). Reading it as a variance (SD 0.43) flattens every
+  Figure 7 curve: at the Table 4 twice-daily recommendations attainment drops
+  to ~55% instead of ~90%. The SD reading reproduces Figure 7 and Table 4
+  (above). `sigma_1` = 30.7% and `sigma_2` = 1.764 ng/mL are read as SDs on the
+  same convention; the paper's simulations omit residual error, so their scale
+  cannot be checked that way.
+- **The simulation sampling time is unstated.** The trough 0.5 h before the 7th
+  dose, with no residual error, reproduces Figure 7 and Table 4; a
+  steady-state trough reproduces the without-quetiapine panels equally well but
+  overstates twice-daily concentrations with quetiapine by about 15%, moving
+  Figure 7D's 0.1 mg/kg/day curve down by about 30 points. This sampling time
+  is the maintainers' reconstruction of the published simulation, not part of
+  the model.
+- **Quetiapine effect rests on two patients.** Only 2 of 39 patients took
+  quetiapine (Table 2), and the bootstrap 95% interval of theta_QUE runs from
+  -0.896 to -0.262, so the 0.152:1 clearance ratio is very imprecise. It is
+  used here as published.
+- **`ka` and both allometric exponents are `fixed()`.** `ka` = 0.861 1/h is
+  quoted from Sun 2021 (Table 3 "0.861 (fixed)"); the exponents 0.75 and 1 are
+  asserted in Methods Formula 3. None is an estimate of this study.
+- **No IIV on V/F or ka.** Table 3 reports a single omega row, for CL/F.
+- **Body weight and quetiapine status are time-fixed**, as the paper records
+  one value per patient.
+- **Candidate covariates that were not retained** (age, sex, the Table 1
+  clinical chemistry and the Table 2 concomitant drugs) are recorded in the
+  model's `covariatesDataExcluded` metadata where a canonical column exists,
+  and otherwise in `population$notes`. The paper does not tabulate its
+  stepwise covariate tests.
+- **No supplement and no erratum.** The article has no supplementary material,
+  and no correction was found (checked 2026-12-16).

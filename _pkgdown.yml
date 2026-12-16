@@ -7248,6 +7248,8 @@ navbar:
         href: articles/Yu_2022_ofatumumab.html
       - text: "Ofloxacin (Chigutsa 2012)"
         href: articles/Chigutsa_2012_ofloxacin.html
+      - text: "Olanzapine (Chen 2024)"
+        href: articles/Chen_2024_olanzapine.html
       - text: "Olanzapine (Li 2018)"
         href: articles/Li_2018_olanzapine.html
       - text: "Olanzapine (Sun 2021)"
@@ -12044,6 +12046,7 @@ articles:
   - articles/Chen_2024_nadroparin
   - articles/Chen_2024_nirmatrelvir_ritonavir
   - articles/Chen_2024_noscapine
+  - articles/Chen_2024_olanzapine
   - articles/Chen_2024_remimazolam
   - articles/Chen_2024_rituximab
   - articles/Chen_2025_ceftazidime_avibactam
