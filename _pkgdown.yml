@@ -3512,6 +3512,8 @@ navbar:
         href: articles/Ishibashi_2024_ensitrelvir.html
       - text: "Entinostat nivolumab ipilimumab qsp (Wang 2020)"
         href: articles/Wang_2020_entinostat_nivolumab_ipilimumab_qsp.html
+      - text: "Envafolimab (Cui 2024)"
+        href: articles/Cui_2024_envafolimab.html
       - text: "Epcoritamab (Li 2025)"
         href: articles/Li_2025_epcoritamab.html
       - text: "Epcoritamab (Li 2026)"
@@ -12177,6 +12179,7 @@ articles:
   - articles/Csajka_2004_indinavir
   - articles/Csajka_2005_ephedrine_caffeine
   - articles/Cuffari_2016_mesalamine
+  - articles/Cui_2024_envafolimab
   - articles/DAgate_2020_bph_ipss_mbma
   - articles/DAgate_2021_bph_aurs_mbma
   - articles/DAgate_2024_aciclovir
