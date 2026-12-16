@@ -1,0 +1,653 @@
+---
+title: "Trimethoprim + sulfadiazine / sulfamethoxazole in broilers (Boulanger 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trimethoprim + sulfadiazine / sulfamethoxazole in broilers (Boulanger 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+set.seed(20240808)
+rxode2::rxSetSeed(20240808)
+```
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Boulanger_2024_trimethoprim_sulfonamides_chicken"))
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1016/j.psj.2024.104200>
+* Full text and supplement: <https://europepmc.org/article/PMC/PMC11399637>
+
+In poultry, sulfonamides are given with trimethoprim (TMP) in a fixed 1:5
+TMP:sulfonamide *dose* ratio, carried over from human medicine on the
+assumption that it yields the synergistic 1:19 *plasma concentration* ratio.
+Boulanger and colleagues gave 39 broilers either TMP/sulfadiazine (SDZ) or
+TMP/sulfamethoxazole (SMX) intravenously and by crop gavage in a cross-over
+design and fitted all three drugs simultaneously in Monolix. Their conclusion is
+that the 1:19 target is rarely or never reached at the marketed doses.
+
+A sibling model for the same three drugs (plus sulfadimethoxine) in pigs, by
+the same group, is `Boulanger_2025_trimethoprim_sulfonamides_pig`. It is a
+separate study in a different species with a two-compartment structure; the two
+models share only their naming scheme.
+
+# Why this is one model file and not three
+
+The Methods say that "a separate model was developed for each drug but the
+parameters for the TMP model were shared between the 2 experimental designs",
+which reads like three independent models. Statistically it is one: the random
+effects of all three drugs were estimated in a single full variance-covariance
+matrix, and Supplementary Table 1 reports all 36 pairwise correlations of the
+9 random effects (ka, Vd and CL of SDZ, SMX and TMP), including cross-drug ones
+such as `CL_TMP - CL_SDZ` (0.71) and `ka_TMP - ka_SDZ` (0.82). The paper's
+central output is the TMP:sulfonamide ratio in the same bird, which depends on
+those correlations, so the model is packaged as one file. TMP takes the
+unsuffixed canonical names and the sulfonamides the sibling-drug suffixes
+`_sdz` and `_smx`, exactly as in the pig model.
+
+Each bird received only one of the two sulfonamides, so in any simulation only
+one of the two sulfonamide sub-models is dosed; the other's random effects are
+drawn but have no observable consequence.
+
+```{r structure}
+mod$state
+```
+
+# Population
+
+```{r population}
+pop <- mod$population
+str(pop, max.level = 1, give.attr = FALSE)
+```
+
+Thirty-nine healthy Ross 308 broilers, 3-4 weeks old at the start of the study,
+were enrolled in two independent two-period cross-over studies: 19 birds
+(13 male, 6 female) on TMP/SDZ and 20 birds (9 male, 11 female) on TMP/SMX
+(Methods, "Animals"). Body weight ranged from 1.07 to 2.98 kg in the TMP/SDZ
+study and from 1.86 to 2.65 kg in the TMP/SMX study, with a pooled median of
+1.91 kg (Methods, "Experimental Study" and Equation 1). Sampling was sparse
+(7-8 samples per bird per period over 32 h); concentrations below the limit of
+quantification (0.004 ug/mL for TMP, 0.02 ug/mL for the sulfonamides) were
+treated as left-censored, and 132 of 1,142 concentrations were excluded as
+outliers (Results).
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Boulanger_2024_trimethoprim_sulfonamides_chicken.R`
+carries an in-file comment naming its origin. Collected here:
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| One-compartment disposition with first-order absorption, each drug | -- | Results, "Population PK Analysis" (BICc + GOF selection) |
+| Log-normal individual parameters, body-weight power model normalised to 1.91 kg | -- | Methods Equation 1 |
+| `lka` / `lka_sdz` / `lka_smx` | 0.59 / 0.71 / 0.59 1/h | Table 1, `ka_TMP` / `ka_SDZ` / `ka_SMX` |
+| `lfdepot` / `lfdepot_sdz` / `lfdepot_smx` | 0.99 / 0.99 / 0.99 | Table 1, `F_TMP` / `F_SDZ` / `F_SMX` = 99% |
+| `lcl` / `lcl_sdz` / `lcl_smx` | 1.53 / 0.15 / 0.15 L/h/kg | Table 1, `CL_TMP` / `CL_SDZ` / `CL_SMX` |
+| `lvc` / `lvc_sdz` / `lvc_smx` | 3.14 / 0.51 / 0.62 L/kg | Table 1, `Vd_TMP` / `Vd_SDZ` / `Vd_SMX` |
+| `e_wt_cl` / `e_wt_cl_sdz` | 0.42 / 0.42 | Table 1, `beta_CL_TMP_BW` / `beta_CL_SDZ_BW` |
+| `e_wt_vc_sdz` / `e_wt_vc_smx` | 0.65 / 0.36 | Table 1, `beta_Vd_SDZ_BW` / `beta_Vd_SMX_BW` |
+| IIV SDs on ka, Vd, CL | 0.23-0.93 (SD) | Table 1, `omega_*`, squared to variance |
+| IIV correlations (9x9 block) | 36 pairwise values | Supplementary Table 1 |
+| `propSd` / `propSd_sdz` / `propSd_smx` | 0.37 / 0.33 / 0.36 | Table 1, `b_TMP` / `b_SDZ` / `b_SMX` |
+| Doses per route and combination | -- | Methods, "Experimental Study" |
+| Reference secondary parameters (t1/2, AUCinf) | -- | Table 2 |
+| Unbound fractions 0.20 (SDZ), 0.23 (TMP), 0.38 (SMX) | -- | Methods, "Simulations" (protein binding 80%, 77%, 62%) |
+
+Two points about the parameterisation are implicit in the paper rather than
+written out.
+
+**Everything is per kilogram.** The Methods give every dose in mg/kg and Table 1
+reports clearances in L/h/kg and volumes in L/kg. Feeding a mg/kg amount into an
+L/kg volume gives mg/L = ug/mL, the unit of the reported concentrations, so the
+model expects `amt` in mg/kg.
+
+**Equation 1 is a power model.** It reads
+
+```
+Log(H_i) = log(H_pop) + beta[sex = M] + beta_BW x log(BW / 1.91) + eta_Hi
+```
+
+so adding `beta_BW * log(BW/1.91)` on the log scale multiplies the typical value
+by `(BW/1.91)^beta_BW`. No sex effect was retained (Table 1 reports none), so the
+sex term drops out; it is documented in the model's `covariatesDataExcluded`.
+
+The IIV column of Table 1 confirms that Monolix's `omega` is the standard
+deviation of a log-normal random effect: the reported CV of 116.87% for
+`omega_ka_SDZ = 0.93` is `sqrt(exp(0.93^2) - 1)`.
+
+```{r cv-check}
+omega <- c(ka_SDZ = 0.93, ka_SMX = 0.63, ka_TMP = 0.65,
+           Vd_SDZ = 0.30, Vd_SMX = 0.24, Vd_TMP = 0.28,
+           CL_SDZ = 0.25, CL_SMX = 0.23, CL_TMP = 0.27)
+cv_paper <- c(116.87, 70.47, 72.05, 30.27, 24.31, 28.67, 25.76, 22.82, 27.48)
+cv_tbl <- tibble::tibble(
+  `Random effect` = names(omega),
+  `omega (SD)` = omega,
+  `CV% from omega` = round(100 * sqrt(exp(omega^2) - 1), 2),
+  `CV% Table 1` = cv_paper
+)
+knitr::kable(cv_tbl, caption = "Log-normal CV implied by each Table 1 omega against the CV printed beside it.")
+# The omegas are printed to two decimals, so the implied CV can differ from
+# the printed one by the rounding of omega only.
+stopifnot(all(abs(cv_tbl$`CV% from omega` - cv_tbl$`CV% Table 1`) < 1))
+```
+
+# Typical-value check against the reported half-lives
+
+For a one-compartment model the typical elimination half-life at the 1.91 kg
+reference weight is `log(2) * V / CL`. The abstract reports 2.01 h (SDZ),
+2.83 h (SMX) and 1.49 h (TMP); these are means of the individual estimates
+(Table 2), not typical values, so a close but not exact match is expected.
+
+```{r typical-halflife}
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  data.frame(id = 1L, time = c(0, 1), amt = c(1, NA), cmt = c("central", "central"),
+             evid = c(1L, 0L), dvid = c(NA, 1L), WT = 1.91),
+  returnType = "data.frame", useLinCmt = FALSE
+)[1, ]
+typ_tbl <- tibble::tibble(
+  Drug = c("SDZ", "SMX", "TMP"),
+  `CL (L/h/kg)` = c(typ$cl_sdz, typ$cl_smx, typ$cl),
+  `V (L/kg)` = c(typ$vc_sdz, typ$vc_smx, typ$vc),
+  `Typical t1/2 (h)` = round(log(2) * c(typ$vc_sdz, typ$vc_smx, typ$vc) /
+                               c(typ$cl_sdz, typ$cl_smx, typ$cl), 2),
+  `Mean individual t1/2, abstract (h)` = c(2.01, 2.83, 1.49)
+)
+knitr::kable(typ_tbl, caption = "Typical-value half-life at 1.91 kg against the mean individual half-life reported in the abstract.")
+stopifnot(
+  isTRUE(all.equal(c(typ$cl_sdz, typ$cl_smx, typ$cl), c(0.15, 0.15, 1.53))),
+  isTRUE(all.equal(c(typ$vc_sdz, typ$vc_smx, typ$vc), c(0.51, 0.62, 3.14)))
+)
+```
+
+SMX and TMP agree to within 5%. The SDZ typical value (2.36 h) is 17% above the
+reported mean of 2.01 h; this is a property of the authors' individual
+estimates, not of the transcription (see "Comparison against Table 2" below).
+
+# Study design
+
+```{r design}
+# Methods, "Experimental Study": IV 0.16 mL/kg = 32 mg/kg S + 6.4 mg/kg TMP;
+# oral 0.35 mL/kg TMP/SDZ = 29.2 + 5.8 mg/kg, 0.37 mL/kg TMP/SMX = 37.5 + 7.5 mg/kg.
+design <- tibble::tribble(
+  ~combo,    ~sulfa, ~admin, ~amt_tmp, ~amt_s, ~cmt_tmp,  ~cmt_s,        ~n_birds, ~wt_lo, ~wt_hi,
+  "TMP/SDZ", "SDZ",  "IV",        6.4,   32.0, "central", "central_sdz",       19,   1.07,   2.98,
+  "TMP/SDZ", "SDZ",  "Oral",      5.8,   29.2, "depot",   "depot_sdz",         19,   1.07,   2.98,
+  "TMP/SMX", "SMX",  "IV",        6.4,   32.0, "central", "central_smx",       20,   1.86,   2.65,
+  "TMP/SMX", "SMX",  "Oral",      7.5,   37.5, "depot",   "depot_smx",         20,   1.86,   2.65
+)
+knitr::kable(design[, c("combo", "admin", "amt_tmp", "amt_s", "n_birds", "wt_lo", "wt_hi")],
+             caption = "Single-dose design of Boulanger 2024 (doses in mg/kg, weights in kg).")
+```
+
+# Virtual cohort and simulation
+
+Each arm gets 100 birds, with body weight drawn uniformly over the range reported
+for that combination study. Observations run to 32 h, the last sampling time of
+the study.
+
+```{r simulate}
+n_per_arm <- 100L
+grid <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 12, by = 0.25), seq(12, 32, by = 1))))
+
+simulate_arm <- function(row, arm_index) {
+  ids <- seq_len(n_per_arm) + (arm_index - 1L) * n_per_arm
+  wt <- stats::runif(n_per_arm, row$wt_lo, row$wt_hi)
+  dose <- tidyr::expand_grid(id = ids, k = 1:2) |>
+    dplyr::mutate(
+      time = 0,
+      amt = ifelse(k == 1, row$amt_tmp, row$amt_s),
+      cmt = ifelse(k == 1, row$cmt_tmp, row$cmt_s),
+      evid = 1L, dvid = NA_integer_
+    ) |>
+    dplyr::select(-k)
+  # Observation rows name an ODE state plus dvid = 1L: with three declared
+  # endpoints rxode2 then returns every endpoint column (Cc, Cc_sdz, Cc_smx).
+  obs <- tidyr::expand_grid(id = ids, time = grid) |>
+    dplyr::mutate(amt = NA_real_, cmt = "central", evid = 0L, dvid = 1L)
+  ev <- dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(WT = wt[id - (arm_index - 1L) * n_per_arm])
+  rxode2::rxSolve(mod, ev, keep = "WT", returnType = "data.frame", useLinCmt = FALSE) |>
+    dplyr::mutate(combo = row$combo, sulfa = row$sulfa, admin = row$admin)
+}
+
+sim <- dplyr::bind_rows(lapply(seq_len(nrow(design)), \(i) simulate_arm(design[i, ], i)))
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cc_sdz), !anyNA(sim$Cc_smx))
+nrow(sim)
+```
+
+`Cc`, `Cc_sdz` and `Cc_smx` are the individual predictions; residual error is
+not used below because Table 2 reports secondary parameters derived from the
+individual model fits rather than from noisy observations.
+
+```{r reshape}
+long <- sim |>
+  dplyr::mutate(conc_s = ifelse(sulfa == "SDZ", Cc_sdz, Cc_smx)) |>
+  dplyr::select(id, time, combo, sulfa, admin, WT, TMP = Cc, S = conc_s) |>
+  tidyr::pivot_longer(c(TMP, S), names_to = "which", values_to = "conc") |>
+  dplyr::mutate(analyte = ifelse(which == "TMP", "TMP", sulfa))
+```
+
+## Concentration-time profiles
+
+```{r fig-profiles, fig.height = 5, fig.cap = "Simulated median (line) and 5th-95th percentile (band) total plasma concentrations by analyte and route. Compare with Figure 1 and the prediction-corrected VPCs of Figure 2 of Boulanger 2024."}
+prof <- long |>
+  dplyr::group_by(analyte, combo, admin, time) |>
+  dplyr::summarise(med = stats::median(conc), lo = stats::quantile(conc, 0.05),
+                   hi = stats::quantile(conc, 0.95), .groups = "drop") |>
+  dplyr::filter(time > 0, time <= 24) |>
+  dplyr::mutate(panel = ifelse(analyte == "TMP", paste("TMP with", sub("TMP/", "", combo)), analyte))
+
+ggplot(prof, aes(time, med, colour = admin, fill = admin)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c(IV = "black", Oral = "red")) +
+  scale_fill_manual(values = c(IV = "black", Oral = "red")) +
+  labs(x = "Time (h)", y = "Total plasma concentration (ug/mL)",
+       colour = "Route", fill = "Route") +
+  theme_bw()
+```
+
+The simulated ranges match Figure 1: SDZ and SMX peak at roughly 50-100 ug/mL
+after IV dosing and remain above the 0.02 ug/mL LOQ through 24 h, while TMP
+starts near 2 ug/mL and falls toward its 0.004 ug/mL LOQ between 12 and 24 h.
+
+# PKNCA validation
+
+Each analyte's NCA input is truncated at its limit of quantification (Figure 1
+caption: 0.004 ug/mL for TMP, 0.02 ug/mL for SDZ and SMX), the censoring the
+assay itself imposed. Without it, a fast-clearing bird's TMP profile decays to
+~1e-17 ug/mL by 32 h, where solver round-off produces slightly negative values
+that make AUCinf undefined. The time-zero record is kept unconditionally, as
+PKNCA requires.
+
+```{r pknca}
+# Limits of quantification, Figure 1 caption of Boulanger 2024 (ug/mL).
+loq <- c(TMP = 0.004, SDZ = 0.02, SMX = 0.02)
+
+# PKNCA reserves the column names `dose` and `route`, hence `dosemgkg` / `admin`.
+nca_conc <- long |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::filter(time == 0 | conc >= loq[analyte])
+
+nca_dose <- sim |>
+  dplyr::distinct(id, combo, sulfa, admin) |>
+  dplyr::left_join(dplyr::select(design, combo, admin, amt_tmp, amt_s), by = c("combo", "admin")) |>
+  tidyr::pivot_longer(c(amt_tmp, amt_s), names_to = "which", values_to = "dosemgkg") |>
+  dplyr::mutate(analyte = ifelse(which == "amt_tmp", "TMP", sulfa), time = 0) |>
+  dplyr::select(id, combo, admin, analyte, time, dosemgkg)
+
+o_conc <- PKNCA::PKNCAconc(nca_conc, conc ~ time | combo + admin + analyte + id)
+o_dose <- PKNCA::PKNCAdose(nca_dose, dosemgkg ~ time | combo + admin + analyte + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, half.life = TRUE,
+  aucinf.obs = TRUE, auclast = TRUE
+)
+
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca <- as.data.frame(res)
+head(nca, 3)
+```
+
+## Structural identity: AUCinf must equal F x Dose / CL
+
+For a linear one-compartment model this is exact, so it checks the whole chain --
+unit convention, bioavailability target and dose bookkeeping -- per bird. Both
+sides use the same drawn parameters, so the tolerance is numerical only.
+
+```{r identity}
+fvals <- c(IV = 1, Oral = 0.99)  # Table 1, F = 99% for all three drugs
+
+clpar <- sim |>
+  dplyr::distinct(combo, admin, id, cl, cl_sdz, cl_smx) |>
+  tidyr::pivot_longer(c(cl, cl_sdz, cl_smx), names_to = "par", values_to = "CL") |>
+  dplyr::mutate(analyte = c(cl = "TMP", cl_sdz = "SDZ", cl_smx = "SMX")[par]) |>
+  dplyr::select(combo, admin, id, analyte, CL)
+
+identity_tbl <- nca |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(combo, admin, analyte, id, AUCinf = PPORRES) |>
+  dplyr::inner_join(clpar, by = c("combo", "admin", "analyte", "id")) |>
+  dplyr::inner_join(dplyr::select(nca_dose, combo, admin, analyte, id, dosemgkg),
+                    by = c("combo", "admin", "analyte", "id")) |>
+  dplyr::mutate(expected = fvals[admin] * dosemgkg / CL, ratio = AUCinf / expected)
+
+identity_summary <- identity_tbl |>
+  dplyr::group_by(combo, analyte, admin) |>
+  dplyr::summarise(n = dplyr::n(), `min ratio` = round(min(ratio), 4),
+                   `max ratio` = round(max(ratio), 4), .groups = "drop")
+knitr::kable(identity_summary,
+             caption = "Per-bird ratio of PKNCA AUCinf to F x Dose / CL. Exact agreement is 1.")
+
+stopifnot(nrow(identity_tbl) == 4L * 2L * n_per_arm)
+stopifnot(!anyNA(identity_tbl$ratio))
+stopifnot(all(abs(identity_tbl$ratio - 1) < 0.02))
+```
+
+## Comparison against Table 2
+
+Table 2 reports the mean over birds of the individual elimination half-life and
+AUCinf per analyte and route. The TMP rows pool both combination studies (all 39
+birds), which used the same 6.4 mg/kg TMP IV dose but different oral TMP doses
+(5.8 mg/kg with SDZ, 7.5 mg/kg with SMX); the simulated values are pooled the
+same way.
+
+Table 2's half-lives are identical for the IV and oral routes of every drug
+(2.00 / 2.00 h, 2.80 / 2.80 h, 1.50 / 1.50 h), so they are the model-derived
+elimination half-life `log(2) x V / CL` of each bird, not a terminal slope fitted
+to the profile. The simulated comparator is computed the same way. A PKNCA
+terminal slope after oral dosing would not match it: ka (0.59-0.71 1/h, with
+70-117% CV) is close to the elimination rate constant (0.29, 0.24 and 0.49 1/h),
+so in many birds absorption is the slower process and the observed terminal
+phase reflects ka (flip-flop), lengthening the NCA half-life.
+
+```{r nca-comparison}
+thalf_model <- sim |>
+  dplyr::distinct(combo, admin, sulfa, id, cl, vc, cl_sdz, vc_sdz, cl_smx, vc_smx) |>
+  dplyr::mutate(TMP = log(2) * vc / cl,
+                S = ifelse(sulfa == "SDZ", log(2) * vc_sdz / cl_sdz, log(2) * vc_smx / cl_smx)) |>
+  tidyr::pivot_longer(c(TMP, S), names_to = "which", values_to = "half.life") |>
+  dplyr::mutate(analyte = ifelse(which == "TMP", "TMP", sulfa)) |>
+  dplyr::group_by(analyte, admin) |>
+  dplyr::summarise(half.life = mean(half.life), .groups = "drop")
+
+sim_summary <- nca |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(analyte, admin) |>
+  dplyr::summarise(aucinf.obs = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(thalf_model, by = c("analyte", "admin"))
+
+# Table 2 of Boulanger 2024 (means of all individuals). Column names are PKNCA
+# codes; ncaComparisonTable() derives the display labels from `units`.
+ref_summary <- tibble::tribble(
+  ~analyte, ~admin, ~half.life, ~aucinf.obs,
+  "SDZ",    "IV",         2.00,      187.00,
+  "SDZ",    "Oral",       2.00,      183.70,
+  "SMX",    "IV",         2.80,      204.00,
+  "SMX",    "Oral",       2.80,      253.30,
+  "TMP",    "IV",         1.50,        4.00,
+  "TMP",    "Oral",       1.50,        4.52
+)
+
+comparison <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_summary,
+  reference = ref_summary,
+  by = c("analyte", "admin"),
+  tolerance_pct = 20,
+  units = c(half.life = "h", aucinf.obs = "h*ug/mL")
+)
+knitr::kable(comparison, caption = "Simulated versus published secondary parameters (Table 2 of Boulanger 2024). Starred rows differ by more than 20%.")
+```
+
+SMX and TMP land close to Table 2 on both routes. The SMX oral AUCinf is the
+sharpest single check: at F = 0.99 the typical bird has `0.99 x 37.5 / 0.15 =
+247.5` h*ug/mL against the reported mean of 253.3.
+
+SDZ is where the simulation sits highest -- by roughly 10-20% on AUCinf and
+about 30% on half-life, the two half-life rows starring. The typical-value arithmetic shows the source: the reported SDZ means
+imply a mean individual clearance of `32 / 187 = 0.171` L/h/kg (IV) and
+`0.99 x 29.2 / 183.7 = 0.157` L/h/kg (oral), and a half-life of 2.0 h then
+implies a mean volume of about 0.49 L/kg. So the birds' individual estimates
+centre on a volume close to the typical 0.51 L/kg but on a clearance 5-14% above
+the typical 0.15 L/h/kg. A cohort simulated from the population distribution
+cannot reproduce a shift that lives in the fitted individual estimates
+(shrinkage of the empirical Bayes estimates, the actual weight mix of the 19
+birds); nothing in Table 1 is inconsistent with it, and no parameter was
+adjusted. Table 2's own ranges (1.40-3.20 h and 133.6-310.2 h*ug/mL for IV SDZ)
+contain the simulated means.
+
+```{r nca-sanity}
+# Structural check on the centre: a mis-transcribed clearance, volume, dose or
+# unit would move a whole row by far more than this.
+pct_auc <- with(dplyr::left_join(sim_summary, ref_summary, by = c("analyte", "admin")),
+                100 * (aucinf.obs.x / aucinf.obs.y - 1))
+pct_hl <- with(dplyr::left_join(sim_summary, ref_summary, by = c("analyte", "admin")),
+               100 * (half.life.x / half.life.y - 1))
+stopifnot(abs(stats::median(pct_auc)) < 15, abs(stats::median(pct_hl)) < 15)
+```
+
+# Replicating Figure 3: per-bird total TMP:S ratio after oral dosing
+
+Figure 3 plots the ratio of total TMP to total sulfonamide concentration over
+24 h for each bird after its oral dose, against the 1:19 line (0.0526). The
+paper reports that the ratio stayed below 1:19 for every TMP/SDZ bird and only
+transiently reached it in the TMP/SMX study (up to 1:11 in one bird).
+
+```{r fig-ratio-total, fig.height = 4, fig.cap = "Simulated median (line) and 5th-95th percentile (band) of the total TMP:S concentration ratio after the study's oral doses. The dashed red line is the 1:19 ratio. Compare with Figure 3 of Boulanger 2024."}
+ratio_total <- sim |>
+  dplyr::filter(admin == "Oral", time > 0, time <= 24) |>
+  dplyr::mutate(ratio = Cc / ifelse(sulfa == "SDZ", Cc_sdz, Cc_smx))
+
+ratio_total |>
+  dplyr::group_by(combo, time) |>
+  dplyr::summarise(med = stats::median(ratio), lo = stats::quantile(ratio, 0.05),
+                   hi = stats::quantile(ratio, 0.95), .groups = "drop") |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1 / 19, colour = "red", linetype = "dashed") +
+  facet_wrap(~combo) +
+  scale_y_log10() +
+  labs(x = "Time after oral dose (h)", y = "Total TMP:S concentration ratio") +
+  theme_bw()
+```
+
+```{r ratio-total-summary}
+ratio_total |>
+  dplyr::group_by(combo, id) |>
+  dplyr::summarise(max_ratio = max(ratio), .groups = "drop") |>
+  dplyr::group_by(combo) |>
+  dplyr::summarise(`Birds reaching 1:19 (%)` = round(100 * mean(max_ratio >= 1 / 19), 1),
+                   `Median peak ratio (1:x)` = round(1 / stats::median(max_ratio), 1),
+                   .groups = "drop") |>
+  knitr::kable(caption = "Share of simulated birds whose total TMP:S ratio ever reaches 1:19 within 24 h of the study oral dose.")
+```
+
+As in the paper, the total ratio peaks early and then falls steadily, because
+TMP's elimination rate constant (`1.53 / 3.14 = 0.49` 1/h) is about twice that of
+SDZ (0.29 1/h) and SMX (0.24 1/h). The direction of the paper's finding is
+reproduced -- the median bird stays well below 1:19 in both combinations -- but
+the simulated share of birds that ever touch 1:19 (about 5% for TMP/SDZ and
+about 30% for TMP/SMX) is higher than the paper's per-bird observation (none of
+19 TMP/SDZ birds, 2 of 20 TMP/SMX birds). Figure 3 plots the authors' individual
+fits to the 39 study birds, which are shrunk toward the typical value, whereas
+this simulation samples the full population distribution, so its tails are
+wider; with 20 birds, 2 of 20 is also compatible with a true share well above
+10%.
+
+# Replicating Figure 4: unbound TMP:S ratio at the registered doses
+
+Figure 4 simulates 1,000 broilers given a single oral dose at the registered
+regimen -- 25 mg/kg SDZ + 5 mg/kg TMP (Adjusol) and 37.5 mg/kg SMX + 7.5 mg/kg
+TMP (T.S SOL) -- and converts total to unbound concentrations with the protein
+binding used by the authors: 80% (SDZ), 77% (TMP) and 62% (SMX) (Methods,
+"Simulations"). Here 200 birds per combination are simulated, with weights drawn
+uniformly over that combination study's range.
+
+```{r ratio-sim}
+fu <- c(TMP = 0.23, SDZ = 0.20, SMX = 0.38)  # 1 - protein binding, Methods 'Simulations'
+
+reg <- tibble::tribble(
+  ~combo,    ~sulfa, ~amt_tmp, ~amt_s, ~cmt_s,      ~wt_lo, ~wt_hi,
+  "TMP/SDZ", "SDZ",       5.0,   25.0, "depot_sdz",   1.07,   2.98,
+  "TMP/SMX", "SMX",       7.5,   37.5, "depot_smx",   1.86,   2.65
+)
+
+n_ratio <- 200L
+ratio_grid <- seq(0, 24, by = 0.1)
+
+simulate_ratio <- function(row) {
+  ids <- seq_len(n_ratio)
+  wt <- stats::runif(n_ratio, row$wt_lo, row$wt_hi)
+  dose <- tidyr::expand_grid(id = ids, k = 1:2) |>
+    dplyr::mutate(time = 0,
+                  amt = ifelse(k == 1, row$amt_tmp, row$amt_s),
+                  cmt = ifelse(k == 1, "depot", row$cmt_s),
+                  evid = 1L, dvid = NA_integer_) |>
+    dplyr::select(-k)
+  obs <- tidyr::expand_grid(id = ids, time = ratio_grid) |>
+    dplyr::mutate(amt = NA_real_, cmt = "central", evid = 0L, dvid = 1L)
+  ev <- dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(WT = wt[id])
+  rxode2::rxSolve(mod, ev, returnType = "data.frame", useLinCmt = FALSE) |>
+    dplyr::mutate(combo = row$combo, sulfa = row$sulfa)
+}
+
+ratio_sim <- dplyr::bind_rows(lapply(seq_len(nrow(reg)), \(i) simulate_ratio(reg[i, ]))) |>
+  dplyr::mutate(
+    conc_s = ifelse(sulfa == "SDZ", Cc_sdz, Cc_smx),
+    ratio = (Cc * fu[["TMP"]]) / (conc_s * fu[sulfa])
+  ) |>
+  dplyr::filter(time > 0, is.finite(ratio))
+```
+
+```{r fig-ratio-free, fig.height = 4, fig.cap = "Median (line) and 10th-90th percentile (band) of the unbound TMP:S concentration ratio over 24 h after a single oral dose at the registered regimen, n = 200 broilers per combination. The red line is the 1:19 ratio. Replicates Figure 4 of Boulanger 2024."}
+ratio_sim |>
+  dplyr::group_by(combo, time) |>
+  dplyr::summarise(med = stats::median(ratio), lo = stats::quantile(ratio, 0.10),
+                   hi = stats::quantile(ratio, 0.90), .groups = "drop") |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1 / 19, colour = "red") +
+  facet_wrap(~combo) +
+  scale_y_log10() +
+  labs(x = "Time after oral dose (h)", y = "Unbound TMP:S concentration ratio") +
+  theme_bw()
+```
+
+The Discussion gives two quantitative landmarks for this figure: within the
+5th-95th percentiles at 12 h, the unbound ratio spans about 1:40 to 1:550 for
+TMP/SDZ and about 1:70 to 1:1,000 for TMP/SMX; and the 1:19 target is reached
+only by birds above the 90th percentile of TMP/SDZ, for less than 2 h after
+dosing, and never for TMP/SMX.
+
+```{r ratio-landmarks}
+at12 <- ratio_sim |>
+  dplyr::filter(abs(time - 12) < 1e-8) |>
+  dplyr::group_by(combo) |>
+  dplyr::summarise(`5th pct (1:x)` = round(1 / stats::quantile(ratio, 0.95)),
+                   `Median (1:x)` = round(1 / stats::median(ratio)),
+                   `95th pct (1:x)` = round(1 / stats::quantile(ratio, 0.05)),
+                   .groups = "drop") |>
+  dplyr::left_join(tibble::tibble(combo = c("TMP/SDZ", "TMP/SMX"),
+                                  `Paper 5th-95th (1:x)` = c("40-550", "70-1000")),
+                   by = "combo")
+knitr::kable(at12, caption = "Unbound TMP:S ratio at 12 h after the registered oral dose, as 1:x (a higher x is less TMP), against the range given in the Discussion of Boulanger 2024.")
+
+reach <- ratio_sim |>
+  dplyr::group_by(combo, id) |>
+  dplyr::summarise(hours_at_target = sum(ratio >= 1 / 19) * 0.1, .groups = "drop") |>
+  dplyr::group_by(combo) |>
+  dplyr::summarise(`Birds ever at >= 1:19 (%)` = round(100 * mean(hours_at_target > 0), 1),
+                   `Max hours at >= 1:19` = max(hours_at_target), .groups = "drop")
+knitr::kable(reach, caption = "Share of simulated birds whose unbound TMP:S ratio reaches 1:19, and the longest time any bird spends there.")
+
+# The paper's statement is about percentile bands of the cohort (the 90th-95th
+# percentile band touches 1:19 for about 1.5 h), so summarise the same way.
+band_time <- ratio_sim |>
+  dplyr::group_by(combo, time) |>
+  dplyr::summarise(q90 = stats::quantile(ratio, 0.90), q95 = stats::quantile(ratio, 0.95),
+                   .groups = "drop") |>
+  dplyr::group_by(combo) |>
+  dplyr::summarise(`Hours 95th pct >= 1:19` = sum(q95 >= 1 / 19) * 0.1,
+                   `Hours 90th pct >= 1:19` = sum(q90 >= 1 / 19) * 0.1,
+                   .groups = "drop") |>
+  dplyr::left_join(tibble::tibble(combo = c("TMP/SDZ", "TMP/SMX"),
+                                  `Paper` = c("90th-95th band only, about 1.5 h", "never")),
+                   by = "combo")
+knitr::kable(band_time, caption = "Time for which the 90th and 95th percentiles of the unbound TMP:S ratio are at or above 1:19, against the Discussion of Boulanger 2024.")
+```
+
+The percentile-band summary, which is how the paper states the result,
+reproduces it: for TMP/SDZ only the band above the 90th percentile reaches
+1:19, for about an hour after dosing, and for TMP/SMX no percentile up to the
+95th ever does. The 12 h envelopes overlap the Discussion's ranges, closely for
+TMP/SDZ (1:39-1:509 against 1:40-1:550) and shifted somewhat toward less TMP for
+TMP/SMX (1:112-1:1315 against 1:70-1:1,000). A per-bird count is more
+tail-sensitive: about 16% of simulated TMP/SDZ birds touch 1:19 at some point,
+a few of them for many hours. Those are the birds that combine a high SDZ
+clearance with a low TMP clearance, and their number depends on the
+cross-drug correlations, which here are the full estimated set rather than the
+authors' reduced simulation set (see Assumptions).
+
+# Assumptions and deviations
+
+* **One file for a jointly estimated model.** The three drug sub-models share a
+  single 9x9 variance-covariance matrix (Supplementary Table 1), so they are one
+  statistical model and are packaged as one file, following the sibling pig model.
+
+* **Full estimated correlation matrix, not the simulation subset.** The authors
+  kept only correlations above 0.2 when simulating (Methods, "Simulations";
+  Supplementary Table 1 footnote). The model encodes all 36 estimated
+  correlations, which is the fitted model. The full matrix is positive definite
+  (smallest eigenvalue 0.0064 of the covariance matrix). Setting the
+  correlations at or below 0.2 to zero, as the authors describe, gives a matrix
+  that is *not* positive definite (one negative eigenvalue of the correlation
+  matrix, about -0.15, whether "below 0.2" is read on the signed or the absolute
+  value), so that subset cannot be simulated as stated; how Simulx resolved this
+  is not reported. Simulations here therefore carry slightly more cross-drug
+  correlation than the authors' Figure 4.
+
+* **Correlations without a standard error.** Several entries of Supplementary
+  Table 1 have no RSE ("-"). They are carried as estimated values; the paper does
+  not say they were fixed.
+
+* **Bioavailability transform.** F was estimated on a logit-normal scale with no
+  random effect reported, so the transform has no simulation consequence; the
+  three F values (99%) are carried on the canonical log scale as typical values.
+
+* **Sex.** Equation 1 includes a male-vs-female term on every parameter, but no
+  sex beta survived the significance criterion (Table 1), so sex is not a model
+  covariate.
+
+* **Weight distribution.** Individual weights are not reported (the deposited
+  dataset at doi:10.57745/D0R0Q5 is access-restricted), only the per-study
+  range and the pooled 1.91 kg median, so weights are drawn uniformly over each
+  study's range. The authors' Figure 4 cohort weight distribution is not stated.
+
+* **SDZ secondary parameters.** The simulated SDZ half-life and AUCinf sit
+  above the Table 2 means; the arithmetic above traces this to the authors'
+  individual clearance estimates centring above the typical value. Nothing was
+  tuned.
+
+* **Censoring and outliers.** BLQ data were left-censored and 132 concentrations
+  excluded in the original fit; neither affects simulation from the final model.
+
+* **Per-bird ratio tails.** The central result (the percentile bands of
+  Figure 4 and the 12 h envelopes) is reproduced, but per-bird counts of how
+  many birds ever touch 1:19 come out higher than the paper's (Figure 3:
+  about 30% of simulated TMP/SMX birds against 2 of 20 observed; Figure 4:
+  about 16% of TMP/SDZ birds). Likely contributors are the full rather than
+  the reduced correlation matrix, the unknown weight distribution, and
+  comparing population draws with shrunk individual fits. None was adjusted to
+  close the gap.
+
+* **Cohort sizes.** 100 birds per arm for the NCA comparison and 200 per
+  combination for the ratio simulation, against the paper's 1,000; this is a
+  render-time cap and widens the Monte Carlo error on the percentile summaries.
+
+# Session
+
+```{r session}
+sessionInfo()
+```

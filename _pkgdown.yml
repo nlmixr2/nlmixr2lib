@@ -10560,6 +10560,8 @@ navbar:
         href: articles/Chen_2025_cotrimoxazole.html
       - text: "Trimethoprim (Leegwater 2025)"
         href: articles/Leegwater_2025_cotrimoxazole.html
+      - text: "Trimethoprim sulfonamides chicken (Boulanger 2024)"
+        href: articles/Boulanger_2024_trimethoprim_sulfonamides_chicken.html
       - text: "Trimethoprim sulfonamides pig (Boulanger 2025)"
         href: articles/Boulanger_2025_trimethoprim_sulfonamides_pig.html
       - text: "Tripegfilgrastim (Lee 2023)"
@@ -11832,6 +11834,7 @@ articles:
   - articles/Boucher_2016_landmark_mbma
   - articles/Boucher_2018_naproxen_mbma
   - articles/Bouhaddou_2020_iadademstat
+  - articles/Boulanger_2024_trimethoprim_sulfonamides_chicken
   - articles/Boulanger_2025_trimethoprim_sulfonamides_pig
   - articles/Bousema_2010_malaria_gametocyte
   - articles/Brain_2008_ifosfamide
