@@ -1,0 +1,314 @@
+---
+title: "Enrofloxacin resistance dynamics in cattle (Chandra Deb 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin resistance dynamics in cattle (Chandra Deb 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("ChandraDeb_2024_enrofloxacin_cattle"))$reference`
+* Description: `r rxode2::rxode(readModelDb("ChandraDeb_2024_enrofloxacin_cattle"))$description`
+* Article: <https://doi.org/10.1038/s41598-024-70741-8>
+* Predecessor (PK structure and the drug / *E. coli* parameters): Erwin et al. (2020) PLoS ONE, <https://doi.org/10.1371/journal.pone.0228138>
+
+This is a deterministic within-host quantitative-systems-pharmacology model. It
+couples the disposition of subcutaneous enrofloxacin (modelled together with its
+active metabolite ciprofloxacin) through plasma to two infection sites -- the
+colon and the lung -- with the population dynamics of two bacterial species:
+commensal *Escherichia coli* in the gut and the respiratory pathogen
+*Pasteurella multocida* in the lung. Each species is split into a drug-susceptible
+and a drug-resistant subpopulation, and the model is used to compare enrofloxacin
+dose regimens for the trade-off between clearing *P. multocida* and selecting for
+resistance in the commensal *E. coli*.
+
+# Population
+
+The pharmacokinetic layer was fit to twelve healthy six-month-old steers
+(124-241 kg) monitored across two subcutaneous enrofloxacin experiments
+(Foster et al. 2016, re-analysed by Erwin et al. 2020): a single high dose
+(12.5 mg/kg) and lower doses (5.0 mg/kg) given 24 h apart. Enrofloxacin and
+ciprofloxacin concentrations were measured in plasma, the colon (ultrafiltration
+probe) and the lung (pulmonary epithelial lining fluid), and faecal *E. coli*
+colony-forming units were counted and classified against the epidemiological
+cut-off (ECOFF, 0.125 ug/mL) into susceptible and resistant subpopulations. The
+*P. multocida* dynamics were calibrated to an infection-cleared scenario rather
+than measured. Parameter values are in Chandra Deb 2024 Table 1.
+
+The same information is available programmatically via
+`readModelDb("ChandraDeb_2024_enrofloxacin_cattle")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Chandra Deb 2024
+Table 1. The table below collects them.
+
+| Equation / parameter | Symbol | Value | Source |
+|----------------------|--------|-------|--------|
+| `k_abs` | k | 0.44 /h | Table 1 (fixed, Erwin 2020) |
+| `f_plasma` | beta | 0.0016 ug*mg-1*kg*mL-1 | Table 1 (estimated) |
+| `k_pc` | alpha | 0.16 /h | Table 1 (estimated) |
+| `k_pl` | gamma | 0.16 /h | Table 1 (estimated) |
+| `k_ce` | vartheta | 0.53 /h | Table 1 (estimated) |
+| `k_le` | delta | 0.24 /h | Table 1 (estimated) |
+| `growth_ecoli` | sigma | 0.28 /h | Table 1 (estimated) |
+| `nmax_ecoli` | N<sub>emax</sub> | 484577 CFU | Table 1 (estimated) |
+| `kmax_ecoli` | d | 1.01 /h | Table 1 (calibrated) |
+| `c50_ecoli_s` | C<sub>s50</sub> | 0.25 ug/mL | Table 1 (Liu 2021) |
+| `c50_ecoli_r` | C<sub>r50</sub> | 0.471 ug/mL | Table 1 (calibrated) |
+| `fcost_ecoli` | c | 0.05 | Table 1 (calibrated) |
+| `growth_pmult` | lambda | 0.25 /h | Table 1 (calibrated) |
+| `nmax_pmult` | N<sub>mmax</sub> | 512861 CFU | Table 1 (calibrated) |
+| `kmax_pmult` | eta | 0.40 /h | Table 1 (calibrated) |
+| `c50_pmult_s` | L<sub>s50</sub> | 0.016 ug/mL | Table 1 (Bello 2019) |
+| `c50_pmult_r` | L<sub>r50</sub> | 0.125 ug/mL | Table 1 (Bello 2019) |
+| `fcost_pmult` | p | 0.05 (0.10 cleared) | Table 1 (calibrated) |
+| `kdeath_imm_pmult` | phi | 0.14 (0.22 cleared) | Table 1 (calibrated) |
+| Initial *E. coli* S / R | -- | 400000 / 1000 CFU | Model description, initial conditions |
+| Initial *P. multocida* S / R | -- | 40000 / 1000 CFU | Model description, initial conditions |
+| `d/dt(depot_sc,plasma,colon,lung)` | -- | n/a | Model description Eqs (a)-(d) |
+| `d/dt(ecoli_s, ecoli_r)` | -- | n/a | Model description Eq (1) |
+| `d/dt(pmult_s, pmult_r)` | -- | n/a | Model description Eqs (f)-(g) |
+
+# Dose scaling
+
+Enrofloxacin is dosed into `depot_sc` as **total milligrams**, i.e. the mg/kg
+regimen multiplied by body weight. The per-steer data the model was fit to
+entered the dose this way (Erwin 2020 supplementary data file: `DOSE` =
+mg/kg x body weight, e.g. 2987.5 mg for a 239 kg steer at 12.5 mg/kg). A 200 kg
+reference steer (within the 124-241 kg range) is used below; it reproduces the
+published plasma peaks (about 1-3 ug/mL) and the Figure 3 *E. coli* dynamics.
+
+```{r doses}
+BW <- 200 # kg, representative steer
+
+make_regimen <- function(mgkg, n_doses, label) {
+  et(amt = mgkg * BW, cmt = "depot_sc", addl = n_doses - 1,
+     ii = if (n_doses > 1) 24 else 0) |>
+    et(seq(0, 150, by = 0.5)) |>
+    as.data.frame() |>
+    mutate(regimen = label)
+}
+
+# The three FDA-approved regimens of Figures 2 and 3.
+regimens <- bind_rows(
+  make_regimen(12.5, 1, "12.5 mg/kg single"),
+  make_regimen(7.5, 1, "7.5 mg/kg single"),
+  make_regimen(5, 3, "5 mg/kg three")
+)
+```
+
+# Simulation
+
+The model is deterministic (no between-subject variability and no residual
+error are reported), so a single typical-value solve per regimen is the whole
+prediction.
+
+```{r simulate}
+mod <- readModelDb("ChandraDeb_2024_enrofloxacin_cattle")
+
+solve_regimen <- function(df) {
+  rxode2::rxSolve(mod, events = df |> select(-regimen)) |>
+    as.data.frame() |>
+    mutate(regimen = df$regimen[1])
+}
+
+sim <- regimens |>
+  group_split(regimen) |>
+  lapply(solve_regimen) |>
+  bind_rows()
+```
+
+# Drug disposition
+
+The subcutaneous depot feeds a plasma concentration state that distributes to
+the colon and lung. The 12.5 mg/kg single-dose plasma peak is about 1.7 ug/mL, within
+the 1-3 ug/mL plasma range reported by Erwin 2020 for the high dose.
+
+```{r pk-cascade}
+sim |>
+  filter(regimen == "12.5 mg/kg single") |>
+  select(time, plasma, colon, lung) |>
+  pivot_longer(c(plasma, colon, lung), names_to = "site", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = site)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Enrofloxacin + ciprofloxacin (ug/mL)",
+       colour = "Site", title = "Drug concentration at each site (12.5 mg/kg single dose)")
+
+pk_peaks <- sim |>
+  group_by(regimen) |>
+  summarise(plasma_Cmax = max(plasma), colon_Cmax = max(colon),
+            lung_Cmax = max(lung), .groups = "drop")
+knitr::kable(pk_peaks, digits = 3,
+             caption = "Peak site concentrations by regimen (ug/mL).")
+
+# Plasma peak sits in the Erwin 2020 high-dose range (1-3 ug/mL).
+stopifnot(
+  with(pk_peaks[pk_peaks$regimen == "12.5 mg/kg single", ],
+       plasma_Cmax > 1 && plasma_Cmax < 3)
+)
+```
+
+# Replicate Figure 3 -- bacterial dynamics under approved regimens
+
+Figure 3 shows the susceptible / resistant *E. coli* (panels a, b) and
+*P. multocida* (panels c, d) populations over 150 h for the three approved
+regimens, in the scenario where the single doses fail to clear the infection
+(default `fcost_pmult` = 0.05, `kdeath_imm_pmult` = 0.14).
+
+```{r figure-3}
+bac_long <- sim |>
+  select(time, regimen, ecoli_s, ecoli_r, pmult_s, pmult_r) |>
+  pivot_longer(c(ecoli_s, ecoli_r, pmult_s, pmult_r),
+               names_to = "state", values_to = "cfu") |>
+  mutate(panel = recode(state,
+    ecoli_s = "(a) Susceptible E. coli", ecoli_r = "(b) Resistant E. coli",
+    pmult_s = "(c) Susceptible P. multocida", pmult_r = "(d) Resistant P. multocida"))
+
+ggplot(bac_long, aes(time, cfu, colour = regimen)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (h)", y = "CFU", colour = "Regimen",
+       title = "Figure 3 -- bacterial dynamics (approved regimens)",
+       caption = "Replicates Figure 3 of Chandra Deb 2024.")
+```
+
+The *E. coli* arm (panels a and b) reproduces the published figure closely. The
+central qualitative finding -- the multiple-dose 5 mg/kg regimen leaves the most
+resistant commensal *E. coli* in the gut, while the single doses leave far less --
+is reproduced, as are the endpoint magnitudes.
+
+```{r figure-3-ecoli-check}
+endpoints <- sim |>
+  group_by(regimen) |>
+  summarise(across(c(ecoli_s, ecoli_r, pmult_s, pmult_r), ~ tail(.x, 1)),
+            .groups = "drop")
+knitr::kable(endpoints, digits = 0,
+             caption = "Bacterial populations at 150 h (CFU).")
+
+ep <- function(reg, col) endpoints[[col]][endpoints$regimen == reg]
+
+# Digitised from Figure 3a/b of Chandra Deb 2024 (CFU at 150 h). The
+# susceptible E. coli plateaus are carrying-capacity-limited and robust; the
+# resistant E. coli endpoints are checked by ordering and order of magnitude.
+stopifnot(
+  # Panel a: susceptible E. coli recovers toward ~4.1-4.8e5 for all regimens.
+  abs(ep("12.5 mg/kg single", "ecoli_s") - 4.76e5) / 4.76e5 < 0.1,
+  abs(ep("7.5 mg/kg single", "ecoli_s") - 4.78e5) / 4.78e5 < 0.1,
+  abs(ep("5 mg/kg three", "ecoli_s") - 4.12e5) / 4.12e5 < 0.15,
+  # Panel b: the multiple-dose regimen selects FAR more resistant E. coli than
+  # either single dose -- the paper's key gut-resistance result.
+  ep("5 mg/kg three", "ecoli_r") > 5 * ep("12.5 mg/kg single", "ecoli_r"),
+  ep("5 mg/kg three", "ecoli_r") > 5 * ep("7.5 mg/kg single", "ecoli_r"),
+  ep("5 mg/kg three", "ecoli_r") > 5e4
+)
+```
+
+For *P. multocida* (panels c, d) the model reproduces the qualitative result --
+the multiple-dose regimen clears the pathogen while the single doses allow it to
+rebound -- but the absolute rebound level at 150 h runs higher than the published
+panels. The rebound is a near-exponential regrowth once the drug has cleared, so
+its 150 h magnitude is extremely sensitive to the exact net growth rate and the
+clearance timing; see *Assumptions and deviations*.
+
+```{r figure-3-pmult-check}
+# Qualitative P. multocida result: multiple doses drive the pathogen far below
+# the rebounding single doses.
+stopifnot(
+  ep("5 mg/kg three", "pmult_s") < ep("12.5 mg/kg single", "pmult_s") / 100,
+  ep("5 mg/kg three", "pmult_r") < ep("12.5 mg/kg single", "pmult_r") / 10
+)
+```
+
+# Replicate Figure 2 -- infection-cleared scenario
+
+Figure 2 uses the higher resistant fitness cost and immunological clearance
+(`fcost_pmult` = 0.10, `kdeath_imm_pmult` = 0.22) under which *all* approved
+regimens clear *P. multocida*.
+
+```{r figure-2}
+sim_cleared <- regimens |>
+  group_split(regimen) |>
+  lapply(function(df) {
+    rxode2::rxSolve(mod, c(fcost_pmult = 0.10, kdeath_imm_pmult = 0.22),
+                    events = df |> select(-regimen)) |>
+      as.data.frame() |>
+      mutate(regimen = df$regimen[1])
+  }) |>
+  bind_rows()
+
+sim_cleared |>
+  select(time, regimen, pmult_s, pmult_r) |>
+  pivot_longer(c(pmult_s, pmult_r), names_to = "state", values_to = "cfu") |>
+  mutate(panel = recode(state, pmult_s = "(c) Susceptible P. multocida",
+                        pmult_r = "(d) Resistant P. multocida")) |>
+  ggplot(aes(time, cfu, colour = regimen)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (h)", y = "CFU", colour = "Regimen",
+       title = "Figure 2 -- P. multocida cleared under all approved regimens",
+       caption = "Replicates Figure 2 of Chandra Deb 2024.")
+
+cleared_ep <- sim_cleared |>
+  group_by(regimen) |>
+  summarise(pmult_total = tail(pmult_s + pmult_r, 1), .groups = "drop")
+# All regimens drive P. multocida near zero (started at 41000 CFU total).
+stopifnot(all(cleared_ep$pmult_total < 1000))
+```
+
+# Assumptions and deviations
+
+- **Dose units.** The published model takes the subcutaneous dose `S0` as total
+  milligrams. The paper's text gives regimens in mg/kg, and the governing
+  equation prints `S0` without a body-weight term, but the per-steer data the
+  model was fit to (Erwin 2020 supplementary data) enter `DOSE` as mg/kg x body
+  weight, and only the total-mg interpretation reproduces the published plasma
+  concentrations and *E. coli* dynamics. The maintainers therefore dose in total
+  mg and use a 200 kg reference steer (within the 124-241 kg study range) in
+  this vignette.
+- **Corrected transcription error in the susceptible *P. multocida* equation.**
+  The printed `dSm/dt` (Chandra Deb 2024, susceptible *P. multocida* equation)
+  multiplies the logistic growth term by the resistant count `Rm`; the matching
+  susceptible *E. coli* equation and the text's logistic-growth description both
+  multiply by the susceptible count. The maintainers treat the printed `Rm` as a
+  typesetting error and use `pmult_s` (Sm) in the packaged model.
+- **Fixed- vs estimated-parameter provenance.** All parameters are held `fixed()`
+  for deterministic simulation. Their original status (literature-fixed,
+  estimated in Monolix, or calibrated to a cleared-infection scenario) is
+  recorded per parameter in the model file and the source-trace table; the paper
+  reports no estimation uncertainty, IIV, or residual error.
+- **No residual error / IIV.** The paper assumed log-normal distributions when
+  fitting the PK but reports only typical values in Table 1. The packaged model
+  is for typical-value simulation; no `~` error model is defined.
+- **Scenario parameters.** `fcost_pmult` (p) and `kdeath_imm_pmult` (phi) default
+  to the not-cleared values (0.05, 0.14) of Figure 3. The cleared scenario of
+  Figure 2 uses 0.10 and 0.22; override both parameters to reproduce it, as the
+  Figure 2 block above does.
+- **P. multocida rebound magnitude.** The 150 h rebound level of *P. multocida*
+  under the single-dose regimens runs about three-fold higher than the published
+  Figure 3 panels. Once the drug has cleared, the pathogen regrows almost
+  exponentially, so its 150 h magnitude is exponentially sensitive to the net
+  growth rate (lambda - phi) and to the precise drug-clearance timing; a rate difference
+  of ~0.01 /h accounts for the three-fold gap. The qualitative behaviour (single
+  doses rebound, the multiple-dose regimen clears the pathogen, and all regimens
+  clear it in the Figure 2 scenario) is reproduced. The *E. coli* arm, whose
+  endpoints are carrying-capacity-limited, reproduces Figure 3 within about 1%. The
+  maintainers ship the published Table 1 parameters unchanged rather than tuning
+  to the figure.
+- **Table 3 cost outcomes not reproduced here.** Table 3 reports an
+  "accumulative resistant *E. coli* (%)" and treatment-cost metric whose
+  time-integration and per-scenario initial conditions are not fully specified in
+  the paper; it is a downstream economic summary rather than a model output, and
+  is not reproduced in this vignette.
+- No correction notice for this article was found as of 2026-12-16.

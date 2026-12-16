@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chandra Deb 2024 enrofloxacin within-host resistance QSP ([doi:10.1038/s41598-024-70741-8](https://doi.org/10.1038/s41598-024-70741-8)) -- cattle (bovine respiratory disease / commensal gut E. coli).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -3484,6 +3484,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Enoxaparin (Shenkoya 2026)"
         href: articles/Shenkoya_2026_enoxaparin.html
+      - text: "Enrofloxacin cattle (ChandraDeb 2024)"
+        href: articles/ChandraDeb_2024_enrofloxacin_cattle.html
       - text: "Enrofloxacin chicken (Temmerman 2021)"
         href: articles/Temmerman_2021_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken healthy (Li 2017)"
@@ -11978,6 +11980,7 @@ articles:
   - articles/Chandasana_2024_abacavir_dolutegravir_lamivudine_pediatric
   - articles/Chandasana_2024_dolutegravir_lamivudine
   - articles/Chandorkar_2015_ceftolozane_tazobactam
+  - articles/ChandraDeb_2024_enrofloxacin_cattle
   - articles/ChandralayamAyyappaMenon_2026_isb2001
   - articles/Chang_2011_PF04455242_prolactin
   - articles/Chang_2021_natalizumab
