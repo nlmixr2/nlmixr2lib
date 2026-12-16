@@ -6238,6 +6238,10 @@ navbar:
         href: articles/Tosca_2023_men1611_trastuzumab.html
       - text: "Men1611 trastuzumab pdx173jal mouse (Tosca 2023)"
         href: articles/Tosca_2023_men1611_trastuzumab.html
+      - text: "Menbutone cattle im (Diez 2024)"
+        href: articles/Diez_2024_menbutone.html
+      - text: "Menbutone cattle iv (Diez 2024)"
+        href: articles/Diez_2024_menbutone.html
       - text: "Mepolizumab (Cao 2013)"
         href: articles/Cao_2013_mepolizumab.html
       - text: "Mercaptopurine (Gebhard 2023)"
@@ -12246,6 +12250,7 @@ articles:
   - articles/Diep_2022_eplontersen
   - articles/Diep_2026_donidalorsen
   - articles/Diepstraten_2013_propofol
+  - articles/Diez_2024_menbutone
   - articles/Dimelow_2018_ceftazidime_avibactam_elf
   - articles/Dimelow_2023_belimumab
   - articles/Dimelow_2024_belimumab
