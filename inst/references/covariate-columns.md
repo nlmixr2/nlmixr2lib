@@ -30384,8 +30384,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Type:** binary
 - **Scope:** general
 - **Reference category:** 0 (no concomitant quetiapine).
-- **Source aliases:** none.
-- **Example models:** `Zhang_2024_sertraline.R` (screened on sertraline CL/F and V/F via the paper's categorical-covariate form and not retained; declared in `covariatesDataExcluded` to preserve the screen -- founding example).
+- **Source aliases:** `QUE` -- Chen 2024 olanzapine Formula 6.
+- **Example models:** `Zhang_2024_sertraline.R` (screened on sertraline CL/F and V/F via the paper's categorical-covariate form and not retained; declared in `covariatesDataExcluded` to preserve the screen -- founding example); `Chen_2024_olanzapine.R` (linear `(1 - 0.848 * CONMED_QUETIAPINE)` on apparent olanzapine clearance; 2 of 39 TDM patients with bipolar disorder).
 - **Notes:** Named-drug member of the `CONMED_<INN>` family. Quetiapine is a CYP3A4 substrate and a weak CYP2D6 inhibitor; it is neither a strong CYP3A4 inhibitor nor an inducer, so it should not be folded into `CONMED_CYP3A4_INH` / `CONMED_CYP3A4_IND`. Register sibling named canonicals (`CONMED_OLANZAPINE`, `CONMED_RISPERIDONE`,...) rather than reusing this one when a source screens a different antipsychotic, and reserve a future class-level `CONMED_ANTIPSYCHOTIC` for sources that pool the class.
 
 ### CONMED_AMISULPRIDE (**canonical for concomitant amisulpride coadministration indicator**)
