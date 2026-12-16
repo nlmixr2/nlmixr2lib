@@ -1,0 +1,411 @@
+---
+title: "Efmoroctocog alfa (Morfini 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Efmoroctocog alfa (Morfini 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Morfini 2024 collected single-dose pharmacokinetic (PK) studies of
+efmoroctocog alfa (recombinant factor VIII Fc fusion protein, rFVIIIFc,
+Elocta) from 173 patients with severe or moderately severe haemophilia A at 11
+Italian haemophilia treatment centres. Factor VIII clotting activity (FVIII:C)
+was measured by one-stage clotting assay (OSA) up to 96 h after a 40-50 IU/kg
+dose. Each patient's decay curve was analysed in Phoenix WinNonlin 7.0 by
+non-compartmental analysis (NCA), a one-compartment model (OCM) and a
+two-compartment model (TCM), each fitted to **that patient alone**. All 173
+curves fitted the NCA and the OCM; 106 (61%) had a biphasic decay that also
+fitted the TCM, which the authors recommend for those patients. Fifty patients
+also had a PK study with their previous standard half-life (SHL) recombinant
+FVIII.
+
+The paper therefore contributes three typical-value model files, one per
+compartmental fit that the paper summarises coherently:
+
+```{r models}
+morfini_models <- c(
+  tcm = "Morfini_2024_efmoroctocogAlfa", # Table 1a, TCM, n = 106
+  ocm = "Morfini_2024_efmoroctocogAlfa_1cmt", # Table 1a, OCM, n = 173
+  shl = "Morfini_2024_factorviii_1cmt" # Table 4, OCM, SHL rFVIII, n = 50
+)
+mods <- lapply(morfini_models, function(m) rxode2::rxode(readModelDb(m)))
+```
+
+* Citation: `r mods$tcm$reference`
+* Article: [J Clin Med 2024;13:4986](https://doi.org/10.3390/jcm13174986)
+
+```{r description}
+for (m in mods) {
+  cat(strwrap(m$description, 76), sep = "\n")
+  cat("\n")
+}
+```
+
+Because only the mean +/- SD of the individual estimates is reported, every
+file is a typical-value model: no between-subject variability is encoded, and
+the residual SD (whose weighting and magnitude are not reported) is fixed at
+zero. All parameters are per kg body weight, as the paper reports them, so the
+dose is entered in IU/kg and no covariates are needed. The output `Cc` is
+FVIII:C in IU/dL above the pre-dose baseline (the patients had FVIII < 2 IU/dL
+after a washout of at least 96 h).
+
+# Population
+
+```{r population}
+pop <- dplyr::bind_rows(lapply(mods, function(m) {
+  p <- m$population
+  data.frame(N = p$n_subjects, Disease = p$disease_state, Dose = p$dose_range)
+}), .id = "Model")
+knitr::kable(pop, caption = "Analysis populations (Morfini 2024 Subjects and Methods, Results 3.1 and 3.3).")
+```
+
+Of the 173 patients, 131 had severe and 42 moderately severe haemophilia A;
+80 were blood group O and 93 non-O. Patients with a current or past FVIII
+inhibitor were excluded. Age, body weight and race were collected but are not
+reported.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: one- or two-compartment, bolus input, elimination from central | -- | Subjects and Methods 2.2; Discussion (TCM Cmax is the extrapolated concentration at time 0) |
+| Per-patient fits, means of individual estimates (two-stage) | -- | Subjects and Methods 2.2, Table 1a |
+| TCM `lcl`: Cl (mL/h/kg) | log(2.50) | Table 1a, TCM mean |
+| TCM `lq`: CLD2 (mL/h/kg) | log(4.82) | Table 1a, TCM mean |
+| TCM `lvc`: V1 = K1_0 HL x Cl / ln 2 (mL/kg) | log(49.48) | Table 1a, TCM means 13.72 h and 2.50 mL/h/kg |
+| TCM `lvp`: V2 = Vss - V1 (mL/kg) | log(9.84) | Table 1a, TCM mean Vss 59.32 mL/kg |
+| OCM `lcl`: Cl (mL/h/kg) | log(2.76) | Table 1a, OCM mean |
+| OCM `lvc`: V = Vss (mL/kg) | log(49.04) | Table 1a, OCM mean |
+| SHL OCM `lcl`: Cl (mL/h/kg) | log(3.44) | Table 4, OCM SHL rFVIII mean |
+| SHL OCM `lvc`: V = Vss (mL/kg) | log(47.72) | Table 4, OCM SHL rFVIII mean |
+| `propSd`: residual error not reported | fixed 0 | -- |
+| Dose 40-50 IU/kg over 2-3 min | -- | Subjects and Methods 2.1 |
+| Cc = 100 x central / V1; IU/kg over mL/kg is IU/mL | -- | Units of Table 1a |
+
+## The central volume of the two-compartment model
+
+WinNonlin's two-compartment clearance parameterisation estimates V1, Cl, V2
+and CLD2, but Table 1a prints only Cl, CLD2, Vss (= V1 + V2) and the secondary
+half-lives. Because Vss is a sum, the mean Vss is exactly the mean V1 plus the
+mean V2, so one more relation fixes both volumes. The packaged V1 uses the K10
+half-life, ln 2 x V1 / Cl:
+
+```{r v1-derivation}
+two_cmt <- function(cl, v1, v2, q) {
+  k10 <- cl / v1
+  k12 <- q / v1
+  k21 <- q / v2
+  s <- k10 + k12 + k21
+  d <- sqrt(s^2 - 4 * k10 * k21)
+  c(
+    alpha_hl = log(2) / ((s + d) / 2),
+    beta_hl = log(2) / ((s - d) / 2),
+    k10_hl = log(2) / k10,
+    mrt = (v1 + v2) / cl
+  )
+}
+
+tab1a_tcm <- list(cl = 2.50, q = 4.82, vss = 59.32, k10_hl = 13.72, beta_hl = 20.42, cmax = 99.74)
+v1_k10 <- tab1a_tcm$k10_hl * tab1a_tcm$cl / log(2)
+th <- mods$tcm$theta
+stopifnot(
+  abs(exp(th[["lvc"]]) / v1_k10 - 1) < 1e-3,
+  abs(exp(th[["lvc"]]) + exp(th[["lvp"]]) - tab1a_tcm$vss) < 1e-6
+)
+
+# Beta-anchored alternative: V1 such that the beta half-life equals the mean.
+v1_beta <- stats::uniroot(
+  function(v1) {
+    two_cmt(tab1a_tcm$cl, v1, tab1a_tcm$vss - v1, tab1a_tcm$q)[["beta_hl"]] - tab1a_tcm$beta_hl
+  },
+  c(5, 58)
+)$root
+
+data.frame(
+  Anchor = c("K1_0 HL 13.72 h (packaged)", "Beta HL 20.42 h (rejected)"),
+  V1 = c(v1_k10, v1_beta),
+  V2 = tab1a_tcm$vss - c(v1_k10, v1_beta),
+  C0_45 = 45 / c(v1_k10, v1_beta) * 100
+) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) signif(x, 4))) |>
+  dplyr::rename(
+    "V1 (mL/kg)" = V1, "V2 (mL/kg)" = V2,
+    "Concentration at time 0 after 45 IU/kg (IU/dL)" = C0_45
+  ) |>
+  knitr::kable(caption = "Two ways to fix the untabulated central volume.")
+```
+
+With V1 = 49.5 mL/kg, a 45 IU/kg dose gives a time-zero concentration of
+91 IU/dL, close to the Table 1a TCM Cmax of 99.7 IU/dL (which is that
+extrapolated time-zero concentration). Making the beta half-life equal the
+mean of 20.4 h instead would need V1 = 21 mL/kg, below the plasma volume, and
+a time-zero concentration more than twice the reported Cmax, so it was
+rejected.
+
+# Typical-value secondary parameters
+
+The paper's secondary parameters are means over patients of nonlinear
+functions of the individual estimates (a half-life is ln 2 times a ratio), so
+the same function of the mean parameters is expected to fall below them. The
+table compares both.
+
+```{r secondary}
+tcm_derived <- two_cmt(2.50, exp(th[["lvc"]]), exp(th[["lvp"]]), 4.82)
+ocm_k10 <- function(m) log(2) * exp(m$theta[["lvc"]]) / exp(m$theta[["lcl"]])
+ocm_mrt <- function(m) exp(m$theta[["lvc"]]) / exp(m$theta[["lcl"]])
+secondary <- tibble::tribble(
+  ~model, ~parameter, ~typical, ~reported,
+  "TCM", "Alpha HL (h)", tcm_derived[["alpha_hl"]], 3.74,
+  "TCM", "Beta HL (h)", tcm_derived[["beta_hl"]], 20.42,
+  "TCM", "K1_0 HL (h)", tcm_derived[["k10_hl"]], 13.72,
+  "TCM", "MRT (h)", tcm_derived[["mrt"]], 25.64,
+  "OCM", "K1_0 HL (h)", ocm_k10(mods$ocm), 13.98,
+  "OCM", "MRT (h)", ocm_mrt(mods$ocm), 20.16,
+  "SHL OCM", "K1_0 HL (h)", ocm_k10(mods$shl), 10.52,
+  "SHL OCM", "MRT (h)", ocm_mrt(mods$shl), 15.17
+) |>
+  dplyr::mutate(pct = 100 * (typical / reported - 1))
+
+# The K1_0 HL of the TCM is reproduced by construction.
+stopifnot(abs(secondary$pct[secondary$model == "TCM" & secondary$parameter == "K1_0 HL (h)"]) < 0.1)
+
+secondary |>
+  dplyr::mutate(dplyr::across(c(typical, reported, pct), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    Model = model, Parameter = parameter,
+    "From mean parameters" = typical, "Reported mean" = reported,
+    "Difference (%)" = pct
+  ) |>
+  knitr::kable(caption = "Secondary parameters of the packaged typical values versus the Table 1a and Table 4 means.")
+```
+
+The typical-value half-lives and mean residence times are 7-18% below the
+reported means, the expected direction and size for right-skewed individual
+estimates (Table 1a SDs are 34-46% of the means for Cl and the half-lives).
+The distribution half-life is the exception: Alpha HL has an SD (3.00 h) close
+to its mean (3.74 h), and the typical-value curve distributes faster (1.2 h)
+than the mean of the individual alpha half-lives. The terminal-phase
+behaviour that defines the paper's conclusion (Beta HL longer than the OCM
+K1_0 HL) is preserved: 16.7 h for the TCM against 12.3 h for the OCM.
+
+# Simulation
+
+Every parameter is per kg and the dose is weight-normalised, so one typical
+patient per model represents the population; there is no between-subject
+variability to sample. The dose is 45 IU/kg, the middle of the 40-50 IU/kg
+protocol range (individual doses are not reported).
+
+```{r simulate}
+dose_iu_per_kg <- 45
+obs_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 120, by = 0.5))))
+ev <- rxode2::et(amt = dose_iu_per_kg, cmt = "central") |>
+  rxode2::et(obs_times, cmt = "central")
+
+model_labels <- c(
+  tcm = "Efmoroctocog alfa, TCM",
+  ocm = "Efmoroctocog alfa, OCM",
+  shl = "SHL rFVIII, OCM"
+)
+sim <- dplyr::bind_rows(lapply(names(mods), function(nm) {
+  as.data.frame(rxode2::rxSolve(mods[[nm]], ev)) |>
+    dplyr::mutate(model = model_labels[[nm]])
+})) |>
+  dplyr::select(model, time, Cc)
+```
+
+## Figure 1: FVIII:C decay
+
+```{r fig1, fig.cap = "Typical-value decay curves (lines) after 45 IU/kg, with the group mean profiles of Figure 1 of Morfini 2024 read approximately by the maintainers (points)."}
+fig1 <- data.frame(
+  group = rep(c("Figure 1 triangles", "Figure 1 circles"), each = 9),
+  time = rep(c(0, 1, 3, 6, 9, 24, 48, 72, 96), 2),
+  Cc = c(
+    102, 94, 86, 74, 62, 32, 14, 5, 3,
+    92, 87, 72, 60, 48, 24, 9, 3, 3
+  )
+)
+
+ggplot(dplyr::filter(sim, time <= 96), aes(time, Cc)) +
+  geom_line(aes(colour = model)) +
+  geom_point(data = fig1, aes(shape = group), size = 2) +
+  scale_shape_manual(values = c("Figure 1 triangles" = 17, "Figure 1 circles" = 16)) +
+  labs(x = "Time (h)", y = "FVIII:C (IU/dL)", colour = NULL, shape = NULL) +
+  theme_bw()
+```
+
+Figure 1 shows the mean decay of group A (patients whose curves fitted the
+TCM, triangles in the legend) and group B (those that did not, circles).
+Over the first 9 h the TCM curve runs below both published profiles, because
+the typical-value curve distributes faster (alpha half-life 1.2 h) than the
+mean of the individual alpha half-lives (3.74 h). From 24 h onwards it lies
+between the two profiles. The TCM curve has the flatter terminal phase that the
+authors describe for group A: it lies below the OCM curve through 9 h and
+above it from 24 h onwards.
+
+# PKNCA validation
+
+The typical profiles are sampled at the protocol times (0, 0.25, 6, 9, 24, 48,
+72 and 96 h) and analysed by NCA the way the paper analysed the observed
+curves. The reference values are the paper's NCA means: group A (Table 1b, the
+106 patients behind the TCM) for the TCM, all 173 patients (Table 1a) for the
+OCM, and the SHL rFVIII arm (Table 4) for the SHL model.
+
+```{r pknca}
+protocol_times <- c(0, 0.25, 6, 9, 24, 48, 72, 96)
+nca_input <- sim |>
+  dplyr::filter(time %in% protocol_times, !is.na(Cc)) |>
+  dplyr::mutate(id = 1L)
+stopifnot(all(tapply(nca_input$time, nca_input$model, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | model + id)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(model = unname(model_labels), id = 1L, time = 0, amt = dose_iu_per_kg),
+  amt ~ time | model + id,
+  route = "intravascular"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, vss.obs = TRUE, mrt.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Dose IU/kg over AUC IU*h/dL gives dL/h/kg; x 100 converts CL to mL/h/kg and
+# Vss to mL/kg, the units of the paper's tables.
+sim_nca <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(PPORRES = dplyr::if_else(PPTESTCD %in% c("cl.obs", "vss.obs"), 100 * PPORRES, PPORRES))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~model, ~PPTESTCD, ~PPORRES,
+  "Efmoroctocog alfa, TCM", "cmax", 92.88, # Table 1b group A
+  "Efmoroctocog alfa, TCM", "aucinf.obs", 1884, # Table 1b group A
+  "Efmoroctocog alfa, TCM", "half.life", 18.87, # Table 1b group A, Lambda_z HL
+  "Efmoroctocog alfa, TCM", "cl.obs", 2.36, # Table 1b group A
+  "Efmoroctocog alfa, TCM", "vss.obs", 61.08, # Table 1b group A
+  "Efmoroctocog alfa, TCM", "mrt.obs", 19.94, # Table 1b group A
+  "Efmoroctocog alfa, OCM", "cmax", 94.46, # Table 1a NCA
+  "Efmoroctocog alfa, OCM", "aucinf.obs", 1978, # Table 1a NCA
+  "Efmoroctocog alfa, OCM", "half.life", 17.27, # Table 1a NCA, Lambda_z HL
+  "Efmoroctocog alfa, OCM", "cl.obs", 2.36, # Table 1a NCA
+  "Efmoroctocog alfa, OCM", "vss.obs", 55.08, # Table 1a NCA
+  "Efmoroctocog alfa, OCM", "mrt.obs", 19.09, # Table 1a NCA
+  "SHL rFVIII, OCM", "cmax", 76.84, # Table 4 NCA SHL rFVIII
+  "SHL rFVIII, OCM", "aucinf.obs", 1320, # Table 4 NCA SHL rFVIII
+  "SHL rFVIII, OCM", "half.life", 17.33, # Table 4 NCA SHL rFVIII, Lambda_z HL
+  "SHL rFVIII, OCM", "cl.obs", 2.83, # Table 4 NCA SHL rFVIII
+  "SHL rFVIII, OCM", "vss.obs", 63.82, # Table 4 NCA SHL rFVIII
+  "SHL rFVIII, OCM", "mrt.obs", 15.09 # Table 4 NCA SHL rFVIII
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = published_nca,
+  by = "model",
+  params = c("cmax", "aucinf.obs", "half.life", "cl.obs", "vss.obs", "mrt.obs"),
+  units = c(
+    cmax = "IU/dL", aucinf.obs = "IU h/dL", half.life = "h",
+    cl.obs = "mL/h/kg", vss.obs = "mL/kg", mrt.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "NCA of the typical-value profiles (45 IU/kg, protocol sampling) versus the",
+  "published NCA means. * marks a difference above 20%."
+))
+```
+
+```{r nca-assert}
+cl_check <- sim_nca |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  dplyr::select(model, sim = PPORRES) |>
+  dplyr::mutate(packaged = c(
+    "Efmoroctocog alfa, TCM" = 2.50,
+    "Efmoroctocog alfa, OCM" = 2.76,
+    "SHL rFVIII, OCM" = 3.44
+  )[model])
+# Deterministic typical-value solves analysed with the same sampling design:
+# the NCA clearance (dose / AUC0-inf with log-linear extrapolation) recovers
+# the packaged clearance to within the error of the sparse trapezoids.
+stopifnot(
+  nrow(cl_check) == 3,
+  all(abs(cl_check$sim / cl_check$packaged - 1) < 0.10)
+)
+```
+
+The NCA clearance of each simulated profile recovers its packaged clearance,
+and the efmoroctocog alfa and SHL profiles separate in the direction the paper
+reports: lower clearance and longer MRT for efmoroctocog alfa. The TCM, the
+paper's preferred model, is within 20% of the group A NCA means for every
+parameter.
+
+The starred rows are differences the paper itself reports between its
+compartmental and non-compartmental analyses of the same curves, or follow
+from the assumed dose; they are not transcription errors:
+
+* **SHL clearance (+22%) and Vss (-25%).** The packaged values are the
+  Table 4 OCM means (3.44 mL/h/kg, 47.72 mL/kg), which already differ from the
+  Table 4 NCA means (2.83 mL/h/kg, 63.82 mL/kg) by the same amounts.
+* **One-compartment half-lives (-29% and -45%).** A one-compartment profile
+  is monoexponential, so its NCA half-life is the K1_0 half-life (12.3 and
+  9.6 h), whereas the paper's NCA Lambda_z half-life comes from the flatter
+  terminal points of the observed curves. The paper shows the same gap
+  between its OCM K1_0 HL and NCA Lambda_z HL (13.98 versus 17.27 h, Table 1a;
+  10.52 versus 17.33 h, Table 4).
+* **SHL Cmax (+23%).** Table 4 gives an SHL in vivo recovery of 2.33 IU/dL per
+  IU/kg with a mean Cmax of 76.8 IU/dL, which implies a mean dose near
+  33 IU/kg rather than the 45 IU/kg simulated here.
+
+# Assumptions and deviations
+
+* **Two-stage summaries packaged as typical values.** Tables 1a and 4 report
+  the mean +/- SD of per-patient WinNonlin fits. The means are packaged;
+  no between-subject variability is encoded because the SDs of individual
+  estimates include estimation error and are not population variances.
+* **TCM central volume derived.** V1 is not tabulated. It is the mean K1_0
+  half-life times the mean clearance over ln 2 (49.48 mL/kg), and V2 is the
+  mean Vss minus V1 (9.84 mL/kg). The alternative that reproduces the mean
+  Beta HL needs V1 = 21 mL/kg and a time-zero concentration twice the
+  reported Cmax, and was rejected (see the derivation table).
+* **Dose assumed.** Individual doses are not reported; simulations use
+  45 IU/kg, the middle of the 40-50 IU/kg protocol range.
+* **Bolus input.** The 2-3 min infusion is modelled as a bolus, as the TCM
+  Cmax is described as the extrapolated concentration at time 0.
+* **Baseline.** The output is FVIII:C above the pre-dose level. The paper does
+  not say whether the residual endogenous FVIII (< 2 IU/dL) was subtracted
+  before fitting.
+* **Residual error.** Neither the WinNonlin weighting nor the residual
+  magnitude is reported, so `propSd` is fixed at 0.
+* **Subgroup tables not packaged.** Table 3 (OSA versus chromogenic assay, 52
+  patients for the OCM and 34 for the TCM) and the efmoroctocog alfa rows of
+  Table 4 (the 50-patient comparison subgroup) summarise the same per-patient
+  fits over subsets of the cohort in Table 1a and are not separate models.
+* **SHL two-compartment fit not packaged.** The Table 4 TCM rows report a
+  clearance (6.35 mL/h/kg) and Vss (141 mL/kg) for SHL rFVIII that are about
+  twice the NCA and OCM values for the same patients, and an efmoroctocog
+  alfa TCM clearance (4.63 mL/h/kg) close to the Table 1a CLD2 rather than
+  its clearance, suggesting misaligned columns. With no CLD2 column, the table
+  cannot be resolved, so only the SHL OCM is packaged. The SHL products are
+  not named in the paper, so that file uses the generic `factorviii` stem.
+* **Figure 1 points.** The plotted Figure 1 points were read by eye and are
+  approximate. The figure legend assigns triangles to group A, but the
+  triangles start higher (about 102 IU/dL) than the circles (about 92 IU/dL),
+  whereas Table 1b gives group A the lower Cmax (92.9 versus 101.7 IU/dL); the
+  points are used for display only.
+* **Errata.** No erratum or correction was found for this article as of
+  2026-12-16.

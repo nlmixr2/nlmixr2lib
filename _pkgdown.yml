@@ -3332,6 +3332,10 @@ navbar:
         href: articles/Byun_2024_tmdd_approximations.html
       - text: "Eflornithine rat (Jansson 2008)"
         href: articles/Jansson_2008_eflornithine.html
+      - text: "EfmoroctocogAlfa (Morfini 2024)"
+        href: articles/Morfini_2024_efmoroctocogAlfa.html
+      - text: "EfmoroctocogAlfa 1cmt (Morfini 2024)"
+        href: articles/Morfini_2024_efmoroctocogAlfa.html
       - text: "Efpeglenatide (Choi 2025)"
         href: articles/Choi_2025_efpeglenatide.html
       - text: "Efzofitimod (Walker 2023)"
@@ -3912,6 +3916,8 @@ navbar:
         href: articles/Valke_2024_factorviii_thrombin_plasmin.html
       - text: "Factorviii (deJager 2020)"
         href: articles/deJager_2020_factorviii.html
+      - text: "Factorviii 1cmt (Morfini 2024)"
+        href: articles/Morfini_2024_efmoroctocogAlfa.html
       - text: "Factorviii dog (Larsen 2018)"
         href: articles/Larsen_2018_haemophilia_animal_popPK.html
       - text: "Factorviii fanhdi (Chelle 2019)"
@@ -13655,6 +13661,7 @@ articles:
   - articles/Morcos_2023_copanlisib
   - articles/Morcos_2023b_copanlisib
   - articles/MorentinGutierrez_2019_AZD7687
+  - articles/Morfini_2024_efmoroctocogAlfa
   - articles/Morganroth_2015_moxifloxacin
   - articles/Mori_2018_zoledronicAcid
   - articles/Morita_2026_pemetrexed
