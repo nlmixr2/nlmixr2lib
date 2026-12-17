@@ -1,0 +1,502 @@
+---
+title: "Fluconazole and amphotericin B deoxycholate in cryptococcal meningitis (Stott 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluconazole and amphotericin B deoxycholate in cryptococcal meningitis (Stott 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# The paper and the two models
+
+Stott and colleagues integrated pathogen genomics, pharmacokinetics and clinical
+outcomes in a sub-study of the Phase III AMBITION-cm trial (ISRCTN72509687),
+recruited at Queen Elizabeth Central Hospital, Blantyre, Malawi, between November
+2018 and October 2019. The pharmacometric content is four population PK models
+(their Table 1), used to derive each patient's Bayesian posterior drug exposure
+so that exposure could be regressed against early fungicidal activity and
+mortality.
+
+Two of those four models were newly fitted to this Malawi cohort and are packaged
+here:
+
+* `Stott_2024_fluconazole` -- a four-compartment (gut, central, CSF/CNS,
+  peripheral) model for oral fluconazole;
+* `Stott_2024_amphotericinB_deoxycholate` -- a two-compartment IV model for
+  amphotericin B deoxycholate with body weight entering the central volume.
+
+The paper's other two models (flucytosine and liposomal amphotericin B) were
+reused unchanged from the group's earlier publications and are already packaged
+as `modellib("Stott_2023_flucytosine")` and
+`modellib("Stott_2022_amphotericinB_liposomal")`; this vignette does not
+re-derive them. The two new models share their structure with the group's
+earlier Vietnam/Uganda fits, `modellib("Stott_2018_fluconazole")` and
+`modellib("Stott_2018_amphotericinB_deoxycholate")`.
+
+```{r meta}
+flu <- readModelDb("Stott_2024_fluconazole")
+amb <- readModelDb("Stott_2024_amphotericinB_deoxycholate")
+flu_meta <- rxode2::rxode(flu)$meta
+amb_meta <- rxode2::rxode(amb)$meta
+```
+
+* Citation: `r flu_meta$reference`
+* Article (DOI): <https://doi.org/10.1128/mbio.01592-24>
+
+# Population
+
+64 patients were recruited, 31 in the amphotericin B deoxycholate control arm and
+33 in the single-dose liposomal amphotericin B intervention arm. 37% were female;
+median age 36 years (IQR 33-41), median weight 50 kg (IQR 47-56), median
+Cockcroft-Gault creatinine clearance 105.15 mL/min (IQR 80.63-123.05).
+Immunosuppression was advanced (median CD4 39 cells/mm^3, IQR 21-83, n = 57). The
+whole-drug PK data set comprised 577 plasma and 207 CSF samples; blood for PK was
+drawn on days 1 and 7 at 0, 2, 4, 7, 12 and 23 h after dosing and CSF on days 1,
+7 and 14.
+
+The two arms dosed the oral drugs identically (flucytosine 100 mg/kg/day and
+fluconazole 1,200 mg/day) but on different schedules: the intervention arm
+received fluconazole from day 1, while the control arm received amphotericin B
+deoxycholate 1 mg/kg/day for 7 days and started fluconazole only on day 8. This
+timing matters for the exposure comparison below.
+
+```{r population}
+str(flu_meta$population)
+```
+
+Neither model retains a covariate except the weight term on amphotericin B
+deoxycholate central volume. Fluconazole was detectable at baseline in 37 of 64
+patients (58%), attributed to fluconazole taken for prophylaxis or at diagnosis
+before trial enrolment; that pre-trial exposure is not part of either model and
+is discussed under *Assumptions and deviations*.
+
+# Source trace
+
+Every value is the **Mean** column of Stott 2024 Table 1; every IIV variance is
+`log(1 + (SD/Mean)^2)` from the Mean and SD of the same table. The per-parameter
+origin is also recorded as an in-file comment next to each `ini()` entry in the
+two model files.
+
+```{r source-trace, echo = FALSE}
+knitr::kable(
+  tibble::tribble(
+    ~Model,        ~Parameter,                 ~Value,      ~`Table 1 row (Mean)`,
+    "Fluconazole", "lka (Ka)",                 "log(0.63)", "Ka 0.63",
+    "Fluconazole", "lcl (CL/F)",               "log(0.65)", "CL 0.65",
+    "Fluconazole", "lvc (V/F)",                "log(10.44)","V 10.44",
+    "Fluconazole", "lk_central_csf (K23)",     "log(32.73)","K23 32.73",
+    "Fluconazole", "lk_csf_central (K32)",     "log(9.54)", "K32 9.54",
+    "Fluconazole", "lk12 (K24)",               "log(9.92)", "K24 9.92",
+    "Fluconazole", "lk21 (K42)",               "log(7.79)", "K42 7.79",
+    "Fluconazole", "lvcsf (Vcns/F)",           "log(21.05)","Vcns 21.05",
+    "AmB deoxycholate", "lcl (CL)",            "log(3.25)", "CL 3.25",
+    "AmB deoxycholate", "lvc (V intercept)",   "log(3.14)", "Intercept 3.14",
+    "AmB deoxycholate", "e_wt_vc (V slope)",   "0.53",      "Slope 0.53",
+    "AmB deoxycholate", "lk12 (K24)",          "log(12.50)","K24 12.50",
+    "AmB deoxycholate", "lk21 (K42)",          "log(8.65)", "K42 8.65"
+  ),
+  caption = "Structural parameters transcribed from Stott 2024 Table 1."
+)
+```
+
+# Fluconazole: structural identity checks
+
+These are exact algebraic consequences of the Table 1 fluconazole parameters;
+both sides of each check use the same numbers, so the only gap is numerical
+integration error and the bounds are tight. A mis-transcribed clearance, volume
+or transfer constant breaks them immediately.
+
+```{r flu-constants}
+flu_p <- list(
+  cl = 0.65, vc = 10.44, k23 = 32.73, k32 = 9.54,
+  k24 = 9.92, k42 = 7.79, vcns = 21.05,
+  dose_mg = 1200, tau = 24
+)
+# Steady-state CSF:plasma AUC ratio is an exact property of the ODE system:
+# integrating d/dt(csf) = 0 over a full interval gives int(csf)/int(central) =
+# K23/K32, and the concentration ratio multiplies by Vc/Vcns.
+flu_ratio_closed <- (flu_p$k23 / flu_p$k32) * (flu_p$vc / flu_p$vcns)
+# Steady-state plasma daily AUC of a linear model equals daily dose / CL.
+flu_auc_daily_closed <- flu_p$dose_mg / flu_p$cl
+trapz <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+```
+
+```{r flu-simulate}
+rxode2::rxSetSeed(20261217)
+flu_typ <- rxode2::zeroRe(flu)
+
+# Observations are anchored by dvid = 1 (cmt = NA): this model has two output
+# endpoints (Cc -> slot 5, Ccsf -> slot 6), so an observation row must name an
+# endpoint, not an ODE state. rxSolve returns BOTH Cc and Ccsf as columns on
+# every such row. Writing cmt = "central" (an ODE state) errors under this
+# rxode2, and writing cmt = "Cc" would risk the observable-slot renumbering, so
+# dvid is the safe anchor.
+flu_grid <- 0.1
+flu_events <- dplyr::bind_rows(
+  data.frame(id = 1L, time = seq(0, 144, by = flu_p$tau), evid = 1L,
+             amt = flu_p$dose_mg, cmt = "depot", dvid = NA_integer_),
+  data.frame(id = 1L, time = seq(0, 168, by = flu_grid), evid = 0L,
+             amt = NA_real_, cmt = NA_character_, dvid = 1L)
+)
+flu_events <- flu_events[order(flu_events$time, -flu_events$evid), ]
+
+flu_sim <- rxode2::rxSolve(flu_typ, flu_events, useLinCmt = FALSE) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc))
+
+flu_ss <- dplyr::filter(flu_sim, time >= 144, time <= 168)
+flu_ratio_sim <- trapz(flu_ss$time, flu_ss$Ccsf) / trapz(flu_ss$time, flu_ss$Cc)
+
+cat(sprintf("CSF:plasma AUC ratio -- closed form (K23/K32 * V/Vcns): %.4f\n", flu_ratio_closed))
+cat(sprintf("CSF:plasma AUC ratio -- simulated over 144-168 h:        %.4f\n", flu_ratio_sim))
+
+stopifnot(
+  # Exact algebraic identity of the four-compartment system. Realised < 0.001.
+  abs(flu_ratio_sim - flu_ratio_closed) < 0.01
+)
+```
+
+```{r flu-dose-proportionality}
+# Linearity: doubling the dose doubles every concentration. Compare 1200 vs 2400
+# mg/day plasma AUC over the final interval.
+flu_dbl_events <- dplyr::bind_rows(
+  data.frame(id = 1L, time = seq(0, 144, by = flu_p$tau), evid = 1L,
+             amt = 2 * flu_p$dose_mg, cmt = "depot", dvid = NA_integer_),
+  data.frame(id = 1L, time = seq(0, 168, by = flu_grid), evid = 0L,
+             amt = NA_real_, cmt = NA_character_, dvid = 1L)
+)
+flu_dbl_events <- flu_dbl_events[order(flu_dbl_events$time, -flu_dbl_events$evid), ]
+flu_dbl <- rxode2::rxSolve(flu_typ, flu_dbl_events, useLinCmt = FALSE) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc), time >= 144, time <= 168)
+
+auc_1x <- trapz(flu_ss$time, flu_ss$Cc)
+auc_2x <- trapz(flu_dbl$time, flu_dbl$Cc)
+cat(sprintf("Plasma AUC144-168: 1200 mg/day = %.1f, 2400 mg/day = %.1f, ratio = %.4f\n",
+            auc_1x, auc_2x, auc_2x / auc_1x))
+stopifnot(abs(auc_2x / auc_1x - 2) < 0.001)
+```
+
+The simulated day-6-to-7 plasma AUC (`r sprintf("%.0f", auc_1x)` mg*h/L) is still
+below the steady-state closed form `dose / CL` =
+`r sprintf("%.0f", flu_auc_daily_closed)` mg*h/L, because fluconazole's long
+disposition half-life means the 1,200 mg/day regimen has not fully accumulated by
+day 7 -- the expected approach to steady state from below, not a transcription
+error.
+
+```{r flu-profile-figure}
+flu_prof <- flu_sim |>
+  dplyr::filter(time >= 144) |>
+  dplyr::mutate(day6_7 = time - 144) |>
+  dplyr::select(day6_7, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "Matrix", values_to = "conc")
+
+ggplot(flu_prof, aes(day6_7, conc, colour = Matrix)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time after start of day 6 (hours)",
+    y = "Fluconazole concentration (mg/L)",
+    title = "Typical-value fluconazole profile, days 6-7 of 1,200 mg/day",
+    subtitle = "CSF tracks plasma at the model's exact 1.70 apparent CSF:plasma ratio"
+  ) +
+  theme_minimal()
+```
+
+# Amphotericin B deoxycholate: structural identity checks
+
+The central volume is an additive linear function of weight (intercept + slope x
+weight), as flagged by the Table 1 footnote; clearance carries no weight term in
+this fit. The checks below reproduce the weight relation exactly and compare the
+full ODE solve against an independent biexponential written from the printed
+micro-constants.
+
+```{r amb-constants}
+amb_p <- list(
+  cl = 3.25, vc_int = 3.14, vc_slope = 0.53,
+  k12 = 12.50, k21 = 8.65,
+  wt_median = 50, wt_min = 40, wt_max = 70,
+  tinf = 5.5, # infusion duration not stated in Stott 2024; the companion
+              # Stott 2018 study infused amphotericin B deoxycholate over 5-6 h
+  tau = 24
+)
+amb_vc <- function(wt) amb_p$vc_int + amb_p$vc_slope * wt
+```
+
+```{r amb-weight-check}
+amb_typ <- rxode2::zeroRe(amb)
+wt_grid <- seq(amb_p$wt_min, amb_p$wt_max, by = 5)
+amb_cov_ev <- tidyr::crossing(
+  tibble::tibble(id = seq_along(wt_grid), WT = wt_grid),
+  time = c(0, 1)
+) |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+
+amb_cov <- rxode2::rxSolve(
+  amb_typ, as.data.frame(amb_cov_ev), keep = "WT",
+  useLinCmt = FALSE, returnType = "data.frame"
+) |>
+  dplyr::distinct(id, WT, cl, vc) |>
+  dplyr::mutate(vc_paper = amb_vc(WT), vc_pct = 100 * (vc - vc_paper) / vc_paper)
+
+stopifnot(
+  max(abs(amb_cov$vc_pct)) < 1e-8,       # exact reproduction of V = 3.14 + 0.53*WT
+  max(abs(amb_cov$cl - amb_p$cl)) < 1e-8 # clearance is weight-independent
+)
+knitr::kable(
+  amb_cov |>
+    dplyr::filter(WT %in% c(40, 50, 70)) |>
+    dplyr::transmute(
+      "Weight (kg)" = WT,
+      "CL, model (L/h)" = cl,
+      "V, paper 3.14 + 0.53*WT (L)" = vc_paper,
+      "V, model (L)" = vc
+    ),
+  digits = 3,
+  caption = "Central volume reproduces the Table 1 intercept-plus-slope weight relation exactly."
+)
+```
+
+```{r amb-closed-form}
+# Independent two-compartment infusion solution from the printed micro-constants,
+# superposed over the q24h dosing history. Agreement with the packaged ODE solve
+# exercises the disposition block, the IV infusion route and the observation
+# equation at once, and is the check that detects a silent useLinCmt compartment
+# collapse (which would leave dose/CL intact but change the curve shape).
+amb_biexp <- function(times, wt, mg, ndose, p = amb_p) {
+  cl <- p$cl
+  vc <- amb_vc(wt)
+  k10 <- cl / vc
+  b <- k10 + p$k12 + p$k21
+  cprod <- k10 * p$k21
+  alpha <- (b + sqrt(b^2 - 4 * cprod)) / 2
+  beta  <- (b - sqrt(b^2 - 4 * cprod)) / 2
+  rate <- mg / p$tinf
+  ca <- (alpha - p$k21) / ((alpha - beta) * alpha)
+  cb <- (p$k21 - beta) / ((alpha - beta) * beta)
+  step <- function(u) ifelse(u <= 0, 0,
+    rate * (ca * (1 - exp(-alpha * pmax(u, 0))) + cb * (1 - exp(-beta * pmax(u, 0)))))
+  amt <- rep(0, length(times))
+  for (d in seq_len(ndose)) {
+    t0 <- (d - 1) * p$tau
+    amt <- amt + step(times - t0) - step(times - t0 - p$tinf)
+  }
+  amt / vc
+}
+
+amb_wt <- amb_p$wt_median
+amb_mg <- amb_wt # 1 mg/kg
+amb_obs_t <- seq(0, 168, by = 0.1)
+amb_events <- dplyr::bind_rows(
+  data.frame(id = 1L, time = seq(0, 144, by = amb_p$tau), evid = 1L,
+             amt = amb_mg, rate = amb_mg / amb_p$tinf, cmt = "central", WT = amb_wt),
+  data.frame(id = 1L, time = amb_obs_t, evid = 0L,
+             amt = NA_real_, rate = NA_real_, cmt = "central", WT = amb_wt)
+)
+amb_events <- amb_events[order(amb_events$time, -amb_events$evid), ]
+amb_sim <- rxode2::rxSolve(amb_typ, amb_events, keep = "WT", useLinCmt = FALSE) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc))
+
+amb_ref <- amb_biexp(amb_sim$time, amb_wt, amb_mg, ndose = 7)
+amb_max_abs <- max(abs(amb_sim$Cc - amb_ref))
+cat(sprintf("Max |packaged ODE - independent biexponential| over 168 h: %.3e mg/L\n", amb_max_abs))
+stopifnot(amb_max_abs < 1e-3)
+
+# Steady-state plasma daily AUC equals daily dose / CL for a linear model.
+amb_ss <- dplyr::filter(amb_sim, time >= 144, time <= 168)
+amb_auc_ss <- trapz(amb_ss$time, amb_ss$Cc)
+cat(sprintf("Plasma AUC144-168 (near SS): %.2f ; daily dose / CL = %.2f\n",
+            amb_auc_ss, amb_mg / amb_p$cl))
+stopifnot(abs(amb_auc_ss - amb_mg / amb_p$cl) / (amb_mg / amb_p$cl) < 0.05)
+```
+
+```{r amb-profile-figure}
+amb_prof <- amb_sim |>
+  dplyr::filter(time <= 48) |>
+  dplyr::select(time, Cc)
+ggplot(amb_prof, aes(time, Cc)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time (hours)",
+    y = "Amphotericin B concentration (mg/L)",
+    title = "Typical-value amphotericin B deoxycholate profile, first two daily doses",
+    subtitle = "1 mg/kg/day IV over 5.5 h, 50 kg patient"
+  ) +
+  theme_minimal()
+```
+
+# PKNCA validation
+
+NCA is run on the typical-value solves. For fluconazole both plasma and CSF are
+checked; for amphotericin B deoxycholate only plasma is measured.
+
+```{r pknca-fluconazole}
+flu_nca_conc <- dplyr::bind_rows(
+  flu_sim |>
+    dplyr::transmute(id = 1L, time, matrix = "Plasma", conc = Cc),
+  flu_sim |>
+    dplyr::transmute(id = 1L, time, matrix = "CSF", conc = Ccsf)
+) |>
+  dplyr::filter(!is.na(conc))
+
+flu_nca_dose <- flu_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::transmute(id = 1L, time, amt) |>
+  tidyr::crossing(matrix = c("Plasma", "CSF"))
+
+flu_nca <- suppressWarnings(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(flu_nca_conc, conc ~ time | matrix + id, concu = "mg/L", timeu = "hr"),
+  PKNCA::PKNCAdose(flu_nca_dose, amt ~ time | matrix + id, doseu = "mg"),
+  intervals = data.frame(start = 144, end = 168,
+                         cmax = TRUE, cmin = TRUE, tmax = TRUE,
+                         auclast = TRUE, cav = TRUE)
+)))
+
+knitr::kable(summary(flu_nca),
+  caption = "Typical-value fluconazole NCA over the day-6-to-7 interval (144-168 h).")
+```
+
+```{r pknca-amb}
+amb_nca_conc <- amb_sim |>
+  dplyr::transmute(id = 1L, time, conc = Cc) |>
+  dplyr::filter(!is.na(conc))
+amb_nca_dose <- amb_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::transmute(id = 1L, time, amt)
+
+amb_nca <- suppressWarnings(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(amb_nca_conc, conc ~ time | id, concu = "mg/L", timeu = "hr"),
+  PKNCA::PKNCAdose(amb_nca_dose, amt ~ time | id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 24,
+                         cmax = TRUE, tmax = TRUE, auclast = TRUE)
+)))
+
+knitr::kable(summary(amb_nca),
+  caption = "Typical-value amphotericin B deoxycholate NCA over the first 24 h.")
+```
+
+# Comparison against the published exposures (Table 2)
+
+Stott 2024 Table 2 reports the median and IQR of each patient's **Bayesian
+posterior** AUC. These are summarised below alongside the typical-value forward
+simulations. **The posterior medians are deliberately not used as tight gates**,
+because a typical-value forward simulation of the trial's nominal regimen cannot
+reproduce them, for reasons that are structural rather than transcription errors
+(detailed under *Assumptions and deviations*): the control arm received no
+study fluconazole during the 0-168 h window, 58% of patients carried un-modeled
+baseline fluconazole, and the amphotericin B deoxycholate volume has a
+right-skewed NPAG posterior (intercept CV ~125%) whose median patient differs
+markedly from the mean-parameter typical value.
+
+```{r table2-comparison}
+flu_csf_144 <- trapz(flu_ss$time, flu_ss$Ccsf)
+flu_csf_0_168 <- trapz(flu_sim$time, flu_sim$Ccsf)
+amb_0_24 <- {
+  w <- dplyr::filter(amb_sim, time <= 24)
+  trapz(w$time, w$Cc)
+}
+amb_0_168 <- trapz(amb_sim$time, amb_sim$Cc)
+
+knitr::kable(
+  tibble::tribble(
+    ~Quantity,                                   ~`Typical-value forward sim`, ~`Table 2 posterior median (IQR)`,
+    "Fluconazole CSF AUC144-168 (mg*h/L)",       round(flu_csf_144),           "5503.6 (3902.5-6751.9)",
+    "Fluconazole CSF AUC0-168 (mg*h/L)",         round(flu_csf_0_168),         "7263.4 (5575.6-9511.6)",
+    "AmB deoxycholate plasma AUC0-24 (mg*h/L)",  round(amb_0_24, 1),           "18.04 (7.03-21.67)",
+    "AmB deoxycholate plasma AUC0-168 (mg*h/L)", round(amb_0_168, 1),          "123.01 (64.45-173.69)"
+  ),
+  caption = paste(
+    "Typical-value forward simulation versus the Table 2 Bayesian posterior",
+    "medians. The two are not expected to coincide; see Assumptions and",
+    "deviations."
+  )
+)
+```
+
+The structural quantity that **does** reproduce exactly is the model's internal
+consistency: the simulated CSF:plasma AUC ratio
+(`r sprintf("%.3f", flu_ratio_sim)`) equals the closed-form
+`K23/K32 * V/Vcns` (`r sprintf("%.3f", flu_ratio_closed)`), and the packaged ODE
+solve matches an independent biexponential to
+`r sprintf("%.0e", amb_max_abs)` mg/L. No parameter was adjusted toward the
+Table 2 values.
+
+# Assumptions and deviations
+
+- **Non-parametric support points approximated by a diagonal log-normal.** Both
+  models were fitted with Pmetrics' non-parametric adaptive grid algorithm, which
+  yields a discrete support-point distribution rather than an OMEGA matrix; Table
+  1 publishes only a per-parameter Mean and SD. The packaged models take the
+  **Mean** column as the typical value and set each IIV variance to
+  `log(1 + (SD/Mean)^2)`, with no off-diagonal covariances -- the same
+  approximation used in the group's earlier `Stott_2018_*` and `Stott_2023_*`
+  extractions. The model's population median therefore equals the paper's
+  reported mean, and derived quantities are over-dispersed relative to the true
+  correlated posterior.
+
+- **Residual error fixed to zero.** Pmetrics weighted each observation by the
+  inverse of the estimated assay variance; the error polynomial is not tabulated
+  for either drug, so both an additive and a proportional term are carried and
+  fixed to zero rather than invented. The supplement gives only LC-MS-MS
+  calibration ranges (fluconazole 0.1-100 mg/L, amphotericin B 0.025-10 mg/L),
+  which characterise the assay, not the model's residual variability.
+
+- **Table 2 posterior medians are not forward-reproducible, and this is
+  expected.** Three mechanisms, none a transcription error, separate the
+  typical-value forward simulation from the published posterior medians:
+  - *Trial-arm fluconazole timing.* Fluconazole was given from day 1 in the
+    intervention arm but only from day 8 in the control arm. A naive 1,200 mg/day
+    forward simulation from day 1 does not represent the pooled cohort over the
+    0-168 h window, in which roughly half the patients received no study
+    fluconazole at all.
+  - *Un-modeled baseline fluconazole.* 58% of patients had detectable fluconazole
+    at enrolment from pre-trial prophylaxis. That drug is on board before the
+    model's zero initial condition and inflates the real patients' early AUC
+    relative to a de-novo simulation -- consistent with the posterior
+    AUC144-168 (5503.6) being a large fraction of the posterior AUC0-168
+    (7263.4), which a model starting from zero cannot produce.
+  - *Skewed NPAG posterior for amphotericin B deoxycholate.* The central-volume
+    intercept has a coefficient of variation near 125%, so the posterior AUC
+    distribution is right-skewed and its median patient has substantially lower
+    clearance-per-volume than the mean-parameter typical value. The typical-value
+    AUC0-24 (~9 mg*h/L) sits below the posterior median (18.04) for this reason,
+    not because of a mis-transcribed constant.
+
+  The vignette therefore gates tightly only on the deterministic structural
+  identities (CSF:plasma AUC ratio, dose-proportionality, the weight-volume
+  relation and the whole-ODE biexponential check) and treats Table 2 as
+  documented context.
+
+- **Amphotericin B deoxycholate infusion duration assumed 5.5 h.** The 2024
+  paper does not state the infusion duration; the group's companion study
+  (Stott 2018) infused amphotericin B deoxycholate over 5-6 h, so 5.5 h is used.
+  The steady-state AUC (`dose / CL`) is independent of infusion duration, so this
+  assumption does not affect any AUC gate -- only the shape of the first-interval
+  peak.
+
+- **Two-endpoint observations anchored by `dvid`.** The fluconazole model
+  defines two output endpoints (`Cc`, `Ccsf`); under this rxode2, an observation
+  row must identify an endpoint, so observation rows carry `dvid = 1` with
+  `cmt = NA`. `rxSolve()` returns both `Cc` and `Ccsf` as columns on every such
+  row. Writing an observable name into `cmt` is avoided because it can trigger
+  the observable-slot renumbering described in the model-library conventions.
+
+- **`useLinCmt = FALSE` on every solve.** Both models are written with explicit
+  micro-constants and (for fluconazole) two observables reading from two
+  different ODE states; rxode2's automatic `linCmt()` conversion would corrupt
+  the state-to-observable mapping, so the ODE solver is forced.
