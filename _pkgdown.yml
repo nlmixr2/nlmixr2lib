@@ -7926,6 +7926,12 @@ navbar:
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Phenobarbital mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
+      - text: "Phenol brooktrout (Kolanczyk 2024)"
+        href: articles/Kolanczyk_2024_phenol.html
+      - text: "Phenol laketrout (Kolanczyk 2024)"
+        href: articles/Kolanczyk_2024_phenol.html
+      - text: "Phenol rainbowtrout (Kolanczyk 2024)"
+        href: articles/Kolanczyk_2024_phenol.html
       - text: "Phenytoin (Hennig 2015)"
         href: articles/Hennig_2015_phenytoin.html
       - text: "Phenytoin (Jun 2020)"
@@ -13105,6 +13111,7 @@ articles:
   - articles/Koenig_2025_cefiderocol
   - articles/Koh_2025_aspirin
   - articles/Kohl_2010_posaconazole
+  - articles/Kolanczyk_2024_phenol
   - articles/Koller_2021_indocyanineGreen_pbpk
   - articles/Kollo_2026_selumetinib
   - articles/Kolodkin_2013_cortisol_qsp

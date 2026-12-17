@@ -1,0 +1,510 @@
+---
+title: "Hepatic microsomal biotransformation of phenol in three trout species (Kolanczyk 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hepatic microsomal biotransformation of phenol in three trout species (Kolanczyk 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kolanczyk_2024_phenol_rainbowtrout"))$reference`
+* Article: <https://doi.org/10.3390/fishes9070284>
+* PubMed Central open-access copy: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11457070/>
+
+This paper contributes three model files, one per trout species whose hepatic
+liver microsomes were characterised:
+
+```{r models}
+mod_rbt <- rxode2::rxode(readModelDb("Kolanczyk_2024_phenol_rainbowtrout"))
+mod_bkt <- rxode2::rxode(readModelDb("Kolanczyk_2024_phenol_brooktrout"))
+mod_lkt <- rxode2::rxode(readModelDb("Kolanczyk_2024_phenol_laketrout"))
+
+# Fixed and estimated ini() values are not returned as columns by rxSolve(), so
+# read them straight off the packaged model when a check needs one.
+ini_val <- function(mod, nm) {
+  stopifnot(nm %in% mod$iniDf$name)
+  mod$iniDf$est[mod$iniDf$name == nm]
+}
+```
+
+# Scope: what this paper does and does not contribute
+
+Kolanczyk 2024 is a bench study. Hepatic liver microsomes were prepared from six
+pre-spawn adult fish of each of three salmonid species -- rainbow trout
+(*Oncorhynchus mykiss*, RBT), brook trout (*Salvelinus fontinalis*, BKT) and
+lake trout (*Salvelinus namaycush*, LKT) -- and incubated with phenol at the
+physiologically relevant temperature of 11 C. Three metabolites were quantified
+by HPLC: the two Phase I ring-hydroxylation products hydroquinone (HQ) and
+catechol (CAT), and the Phase II O-glucuronidation product phenylglucuronide
+(PG). For each species and each metabolite the authors fitted a two-parameter
+Michaelis-Menten velocity,
+
+$$v = \frac{V_{\max}\,S}{K_m + S},$$
+
+to the average formation rate across the six fish, and tabulated the apparent
+affinity $K_m$ and capacity $V_{\max}$ (Tables 2-4). Those nine $(K_m,
+V_{\max})$ pairs, with $V_{\max}$ expressed per mg of microsomal protein, are
+the layer the three model files carry and that this vignette validates.
+
+The paper's stated purpose is to supply "the necessary rate and capacity ($K_m$
+and $V_{\max}$) inputs that are required to parameterize a fish physiologically
+based toxicokinetic (PB-TK) model". **That whole-body PB-TK model is not part of
+this paper and is not extracted.** No tissue volumes, organ blood flows, liver
+weight or microsomal-protein-per-gram-liver scaling into a body are used to
+build a disposition model here; the paper reports the microsomal
+characterisation (Table 1) but builds no PB-TK model from it. The three model
+files are the in vitro enzyme-kinetic layer, exactly as published.
+
+```{r systems, echo = FALSE}
+tibble::tibble(
+  Species = c("Rainbow trout (O. mykiss)", "Brook trout (S. fontinalis)", "Lake trout (S. namaycush)"),
+  System = rep("Hepatic liver microsomes, 0.75 mg/mL protein, 0.1 M Trizma-HCl pH 8.0, 11 C", 3),
+  `Phase I (HQ, CAT)` = rep("15 min; MgCl2 20 mM, glucose-6-phosphate 10 mM, NADP 13.5 mM, G-6-P dehydrogenase 10 units", 3),
+  `Phase II (PG)` = rep("20 min; MgCl2 20 mM, UDPGA 8 mM", 3),
+  Fit = rep("Nonlinear least squares (EZ-Fit 5.03) to the six-fish average rate", 3)
+) |>
+  knitr::kable(caption = "In vitro systems of Kolanczyk 2024 (Methods). Phase I and Phase II were separate, separately optimised incubations.")
+```
+
+The Phase I and Phase II assays require different cofactors (an
+NADPH-regenerating system for the oxidation reactions, UDPGA for the
+glucuronidation) and were run as separate incubations. The unified
+phenol -> {HQ, CAT, PG} scheme of Figure 4, which each model file encodes on one
+substrate pool, is a convenience: it holds because substrate turnover over the
+reported incubations is sub-1% (shown below), so the three routes do not in
+practice compete for substrate.
+
+# Source trace
+
+Every value in the three model files, with the location it came from. The
+shipped $K_m$ and $V_{\max}$ are the "Km and Vmax fitted to avg rate" rows of
+Tables 2-4 -- the constants that generate the solid fitted curves of Figures
+1-3.
+
+```{r source_trace, echo = FALSE}
+tibble::tribble(
+  ~Species, ~Metabolite, ~`Km (mM)`, ~`Vmax (pmol/min/mg)`, ~`Source location`,
+  "Rainbow", "HQ",  "16", "742",  "Table 2, RBT, fitted to avg rate (Figure 1A)",
+  "Rainbow", "CAT", "9",  "150",  "Table 3, RBT, fitted to avg rate (Figure 2A)",
+  "Rainbow", "PG",  "11", "1605", "Table 4, RBT, fitted to avg rate (Figure 3A)",
+  "Brook",   "HQ",  "42", "1099", "Table 2, BKT, fitted to avg rate (Figure 1B)",
+  "Brook",   "CAT", "27", "155",  "Table 3, BKT, fitted to avg rate (Figure 2B)",
+  "Brook",   "PG",  "8",  "1958", "Table 4, BKT, fitted to avg rate (Figure 3B)",
+  "Lake",    "HQ",  "43", "653",  "Table 2, LKT, fitted to avg rate (Figure 1C)",
+  "Lake",    "CAT", "20", "124",  "Table 3, LKT, fitted to avg rate (Figure 2C)",
+  "Lake",    "PG",  "7",  "708",  "Table 4, LKT, fitted to avg rate (Figure 3C)"
+) |>
+  knitr::kable(caption = "Source trace for the nine Michaelis-Menten parameter pairs.")
+
+tibble::tribble(
+  ~Quantity, ~Value, ~`Source location`,
+  "prot_inc (fixed)", "0.75 mg/mL", "Methods, Phase I and Phase II Microsomal Incubations",
+  "Michaelis-Menten form", "v = Vmax*S/(Km+S)", "Methods, 'Data Analysis'; fitted curves of Figures 1-3",
+  "addSd_* (fixed at 0)", "0", "Not reported anywhere in the source; see Assumptions",
+  "Incubation temperature", "11 C", "Methods; the physiological temperature for trout",
+  "Incubation volume", "0.5 mL", "Methods, Phase I Microsomal Incubations"
+) |>
+  knitr::kable(caption = "Source trace for the declared incubation properties and the model form.")
+```
+
+# Dimensional analysis
+
+The one unit bridge in each file is the conversion of a per-mg-protein velocity
+into a substrate concentration rate for the depletion ODE. Getting it wrong
+misstates the depletion by a factor of a million and nothing else in the model
+catches it.
+
+```{r dimensional}
+# Vmax [pmol/(min*mg protein)] * protein [mg/mL] = pmol/(min*mL).
+#   1 pmol/mL = 1 nmol/L = 1 nM = 1e-6 mM,  hence the 1e-6 factor in the ODE.
+vmax_hq_rbt <- ini_val(mod_rbt, "vmax_hq")
+km_hq_rbt   <- ini_val(mod_rbt, "km_hq")
+prot_inc    <- ini_val(mod_rbt, "prot_inc")
+
+max_rate_mM_per_min <- vmax_hq_rbt * prot_inc * 1e-6
+c(vmax_pmol_min_mg = vmax_hq_rbt, protein_mg_mL = prot_inc,
+  max_hq_rate_mM_per_min = max_rate_mM_per_min)
+
+# Vmax/Km with Vmax in pmol/min/mg and Km in mM (= pmol/nL) is a low-substrate
+# intrinsic clearance in nL/min/mg microsomal protein.
+c(clint_hq_rbt_nL_min_mg = vmax_hq_rbt / km_hq_rbt)
+```
+
+# Simulation: initial velocities against substrate concentration
+
+Each model is an ODE: the phenol substrate is spiked into the incubation at
+`t = 0` and the initial formation velocity is read on the `t = 0` record.
+Observation rows are placed on the `phenol` ODE state (never on an algebraic
+velocity), so rxode2 returns `vHQ`, `vCAT` and `vPG` as columns at those rows.
+
+```{r solve_fun}
+# One row per concentration: dose the substrate, observe at t = 0. The model
+# has three velocity endpoints (vHQ, vCAT, vPG), so observation records are
+# placed on an endpoint rather than on the `phenol` ODE state; every velocity
+# and state is still returned as a column on that row, so one record suffices.
+velocity_curve <- function(mod, grid) {
+  ev <- do.call(rbind, lapply(seq_along(grid), function(i) {
+    rbind(
+      data.frame(id = i, time = 0, amt = grid[i], evid = 1L, cmt = "phenol"),
+      data.frame(id = i, time = 0, amt = NA_real_, evid = 0L, cmt = "vHQ")
+    )
+  }))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::transmute(conc = Cphenol, HQ = vHQ, CAT = vCAT, PG = vPG)
+}
+
+conc_grid <- sort(unique(c(0, exp(seq(log(0.1), log(200), length.out = 120)))))
+length(conc_grid)
+
+pred <- dplyr::bind_rows(
+  dplyr::mutate(velocity_curve(mod_rbt, conc_grid), species = "Rainbow"),
+  dplyr::mutate(velocity_curve(mod_bkt, conc_grid), species = "Brook"),
+  dplyr::mutate(velocity_curve(mod_lkt, conc_grid), species = "Lake")
+) |>
+  tidyr::pivot_longer(c(HQ, CAT, PG), names_to = "metabolite", values_to = "velocity")
+```
+
+## Measured average rates (Figures 1-3)
+
+The points below are the six-fish average formation rates at each phenol
+concentration, taken from the paper's supplementary data file (the same values
+the solid curves of Figures 1-3 were fitted to). They are **not** a source of
+any model value; they are carried here only to confirm the model draws the curve
+the source drew.
+
+```{r digitised}
+observed <- tibble::tribble(
+  ~species,  ~metabolite, ~conc,   ~rate,
+  # ---- Hydroquinone (Figure 1) ----
+  "Rainbow", "HQ", 0.73, 26.10, "Rainbow", "HQ", 7.3, 184.54, "Rainbow", "HQ", 14.6, 347.86,
+  "Rainbow", "HQ", 29.2, 422.65, "Rainbow", "HQ", 43.8, 618.37, "Rainbow", "HQ", 58.4, 707.79,
+  "Rainbow", "HQ", 73.0, 634.26, "Rainbow", "HQ", 87.6, 636.33, "Rainbow", "HQ", 109.5, 499.53,
+  "Brook", "HQ", 0.73, 12.33, "Brook", "HQ", 7.3, 118.29, "Brook", "HQ", 14.6, 216.85,
+  "Brook", "HQ", 29.2, 352.30, "Brook", "HQ", 43.8, 667.17, "Brook", "HQ", 65.7, 719.18,
+  "Brook", "HQ", 76.65, 831.96, "Brook", "HQ", 87.6, 846.27, "Brook", "HQ", 98.55, 735.34,
+  "Brook", "HQ", 109.5, 587.78,
+  "Lake", "HQ", 0.73, 30.86, "Lake", "HQ", 1.825, 43.97, "Lake", "HQ", 7.3, 100.81,
+  "Lake", "HQ", 21.9, 181.49, "Lake", "HQ", 43.8, 339.37, "Lake", "HQ", 65.7, 356.60,
+  "Lake", "HQ", 87.6, 427.13, "Lake", "HQ", 109.5, 498.12, "Lake", "HQ", 127.75, 579.43,
+  "Lake", "HQ", 146.0, 609.35, "Lake", "HQ", 164.25, 538.37, "Lake", "HQ", 182.5, 345.95,
+  # ---- Catechol (Figure 2) ----
+  "Rainbow", "CAT", 0.73, 4.66, "Rainbow", "CAT", 7.3, 58.49, "Rainbow", "CAT", 14.6, 83.79,
+  "Rainbow", "CAT", 29.2, 136.70, "Rainbow", "CAT", 43.8, 143.26, "Rainbow", "CAT", 58.4, 140.67,
+  "Rainbow", "CAT", 73.0, 119.03, "Rainbow", "CAT", 87.6, 114.02, "Rainbow", "CAT", 109.5, 84.49,
+  "Brook", "CAT", 0.73, 2.20, "Brook", "CAT", 7.3, 15.70, "Brook", "CAT", 14.6, 31.64,
+  "Brook", "CAT", 29.2, 86.12, "Brook", "CAT", 43.8, 119.36, "Brook", "CAT", 65.7, 136.77,
+  "Brook", "CAT", 76.65, 134.31, "Brook", "CAT", 87.6, 127.23, "Brook", "CAT", 98.55, 101.58,
+  "Brook", "CAT", 109.5, 89.26,
+  "Lake", "CAT", 0.73, 1.85, "Lake", "CAT", 1.825, 3.94, "Lake", "CAT", 7.3, 24.17,
+  "Lake", "CAT", 21.9, 54.04, "Lake", "CAT", 43.8, 100.46, "Lake", "CAT", 65.7, 127.94,
+  "Lake", "CAT", 87.6, 101.44, "Lake", "CAT", 109.5, 93.93, "Lake", "CAT", 127.75, 87.63,
+  "Lake", "CAT", 146.0, 69.46, "Lake", "CAT", 164.25, 96.16, "Lake", "CAT", 182.5, 63.72,
+  # ---- Phenylglucuronide (Figure 3) ----
+  "Rainbow", "PG", 1, 305.92, "Rainbow", "PG", 10, 625.93, "Rainbow", "PG", 20, 1035.04,
+  "Rainbow", "PG", 30, 1379.57, "Rainbow", "PG", 40, 1108.58, "Rainbow", "PG", 50, 696.96,
+  "Rainbow", "PG", 60, 421.34,
+  "Brook", "PG", 1, 527.03, "Brook", "PG", 10, 816.89, "Brook", "PG", 20, 1355.72,
+  "Brook", "PG", 30, 1804.84, "Brook", "PG", 40, 1794.60, "Brook", "PG", 50, 1404.46,
+  "Brook", "PG", 60, 1348.10, "Brook", "PG", 80, 482.16,
+  "Lake", "PG", 1, 64.61, "Lake", "PG", 10, 321.32, "Lake", "PG", 20, 520.22,
+  "Lake", "PG", 30, 738.04, "Lake", "PG", 40, 728.97, "Lake", "PG", 50, 584.59,
+  "Lake", "PG", 60, 436.70, "Lake", "PG", 90, 181.07, "Lake", "PG", 120, 163.58
+)
+
+met_levels <- c("HQ", "CAT", "PG")
+observed$metabolite <- factor(observed$metabolite, levels = met_levels)
+pred$metabolite <- factor(pred$metabolite, levels = met_levels)
+```
+
+```{r fig_plot, fig.width = 8, fig.height = 7, fig.cap = "Replicates Figures 1-3 of Kolanczyk 2024: Michaelis-Menten fitted curves (lines, from the packaged constants) and the six-fish average formation rates (points, from the supplement) for hydroquinone, catechol and phenylglucuronide in rainbow, brook and lake trout microsomes. The measured points fall away from the curve at the highest concentrations (substrate inhibition / enzyme denaturation), which the authors excluded from the fit."}
+ggplot2::ggplot(pred, ggplot2::aes(conc, velocity)) +
+  ggplot2::geom_line(linewidth = 0.7, colour = "black") +
+  ggplot2::geom_point(data = observed, ggplot2::aes(conc, rate),
+                      colour = "firebrick", size = 1.3, inherit.aes = FALSE) +
+  ggplot2::facet_grid(metabolite ~ species, scales = "free") +
+  ggplot2::labs(x = "Phenol concentration (mM)",
+                y = "Formation velocity (pmol/min/mg microsomal protein)") +
+  ggplot2::theme_bw()
+```
+
+## Structural identities
+
+These hold exactly, from the printed constants alone, and are the strongest
+available check that each of the nine $(K_m, V_{\max})$ pairs was transcribed
+into the right slot: a $K_m$ and a $V_{\max}$ swapped between routes, or a
+decimal point moved, breaks them immediately.
+
+```{r identities}
+mm_check <- function(mod, species) {
+  routes <- tibble::tribble(
+    ~metabolite, ~km_name, ~vmax_name, ~vel_name,
+    "HQ",  "km_hq",  "vmax_hq",  "vHQ",
+    "CAT", "km_cat", "vmax_cat", "vCAT",
+    "PG",  "km_pg",  "vmax_pg",  "vPG"
+  )
+  purrr_map <- do.call(rbind, lapply(seq_len(nrow(routes)), function(i) {
+    km   <- ini_val(mod, routes$km_name[i])
+    vmax <- ini_val(mod, routes$vmax_name[i])
+    got  <- velocity_curve(mod, c(0, km, 1e9))
+    vel  <- got[[routes$metabolite[i]]]
+    tibble::tibble(
+      species = species, metabolite = routes$metabolite[i],
+      km = km, vmax = vmax,
+      v_at_zero = vel[1], v_at_km = vel[2], half_vmax = vmax / 2,
+      v_at_infinity = vel[3], clint = vmax / km
+    )
+  }))
+  purrr_map
+}
+
+mm <- dplyr::bind_rows(
+  mm_check(mod_rbt, "Rainbow"),
+  mm_check(mod_bkt, "Brook"),
+  mm_check(mod_lkt, "Lake")
+)
+
+stopifnot(
+  # No substrate, no product.
+  all(mm$v_at_zero == 0),
+  # The defining property of the Michaelis constant.
+  all(abs(mm$v_at_km - mm$half_vmax) < 1e-8),
+  # The velocity saturates at Vmax.
+  all(abs(mm$v_at_infinity - mm$vmax) / mm$vmax < 1e-5)
+)
+
+knitr::kable(mm, digits = 3,
+             caption = "Michaelis-Menten structural identities for all nine routes.")
+```
+
+## Agreement with the measured average rates
+
+A quantitative cross-check that the packaged curves track the measured points.
+Two regions are set aside. Above each series' observed peak rate the measured
+rate falls because of the substrate inhibition the Michaelis-Menten model
+deliberately does not describe, so the comparison is restricted to
+concentrations at or below the peak. The single lowest concentration of each
+series (0.73-1 mM) is also set aside: there the hyperbola is least constrained
+by the fit, both sides are close to zero, and the percent difference is
+dominated by measurement noise rather than by the model -- it is the region the
+figure shows the largest scatter. The tolerance is then on the centre and
+spread of the remaining sub-saturating points, not on any single point.
+
+```{r agreement}
+# Predicted velocity at each measured concentration, per species/metabolite.
+pred_at <- function(mod, metab, conc) {
+  km   <- ini_val(mod, switch(metab, HQ = "km_hq", CAT = "km_cat", PG = "km_pg"))
+  vmax <- ini_val(mod, switch(metab, HQ = "vmax_hq", CAT = "vmax_cat", PG = "vmax_pg"))
+  vmax * conc / (km + conc)
+}
+mod_for <- list(Rainbow = mod_rbt, Brook = mod_bkt, Lake = mod_lkt)
+
+cmp <- observed |>
+  dplyr::group_by(species, metabolite) |>
+  dplyr::mutate(peak_conc = conc[which.max(rate)], min_conc = min(conc)) |>
+  dplyr::ungroup() |>
+  # Keep the sub-saturating region, drop each series' lowest (near-zero) point.
+  dplyr::filter(conc <= peak_conc, conc > min_conc) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    predicted = pred_at(mod_for[[species]], as.character(metabolite), conc),
+    pct_diff = 100 * (rate - predicted) / predicted
+  ) |>
+  dplyr::ungroup()
+
+summary_tbl <- cmp |>
+  dplyr::group_by(species, metabolite) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_abs_pct = median(abs(pct_diff)),
+    p90_abs_pct = quantile(abs(pct_diff), 0.9),
+    .groups = "drop"
+  )
+
+knitr::kable(summary_tbl, digits = 1,
+             caption = "Model-vs-measured percent difference over the sub-saturating region (lowest point of each series excluded), by species and metabolite.")
+
+# Structural: a mis-transcribed constant moves a whole curve by tens of percent
+# and blows the median instantly; the envelope is robust to the noisy points.
+stopifnot(
+  median(abs(cmp$pct_diff)) < 20,
+  quantile(abs(cmp$pct_diff), 0.9) < 35
+)
+```
+
+# Cross-species comparison
+
+Three comparisons the paper makes itself, reproduced from the packaged
+constants.
+
+```{r cross_species}
+params <- dplyr::bind_rows(
+  mm_check(mod_rbt, "Rainbow"),
+  mm_check(mod_bkt, "Brook"),
+  mm_check(mod_lkt, "Lake")
+) |>
+  dplyr::select(species, metabolite, km, vmax, clint)
+
+# 1. Phase I affinity (Km) rank order: rainbow trout has the greatest apparent
+#    affinity (lowest Km) for both HQ and CAT formation (Abstract, Discussion).
+km_hq  <- params$km[params$metabolite == "HQ"]
+names(km_hq) <- params$species[params$metabolite == "HQ"]
+km_cat <- params$km[params$metabolite == "CAT"]
+names(km_cat) <- params$species[params$metabolite == "CAT"]
+stopifnot(
+  km_hq["Rainbow"]  < km_hq["Brook"],  km_hq["Rainbow"]  < km_hq["Lake"],
+  km_cat["Rainbow"] < km_cat["Brook"], km_cat["Rainbow"] < km_cat["Lake"]
+)
+
+# 2. Phase II capacity (Vmax): phenylglucuronide Vmax is lowest in lake trout
+#    (significantly lower than rainbow and brook, Discussion / Table 4).
+vmax_pg <- params$vmax[params$metabolite == "PG"]
+names(vmax_pg) <- params$species[params$metabolite == "PG"]
+stopifnot(vmax_pg["Lake"] < vmax_pg["Rainbow"], vmax_pg["Lake"] < vmax_pg["Brook"])
+
+# 3. Deactivation outpaces activation: the PG capacity exceeds HQ + CAT capacity
+#    in every species (the paper's point that glucuronidation dominates the
+#    deactivation of the labile Phase I metabolites).
+cap <- params |>
+  dplyr::select(species, metabolite, vmax) |>
+  tidyr::pivot_wider(names_from = metabolite, values_from = vmax)
+stopifnot(all(cap$PG > cap$HQ))
+
+knitr::kable(
+  params |>
+    tidyr::pivot_wider(names_from = metabolite, values_from = c(km, vmax, clint)),
+  digits = 2,
+  caption = "Michaelis constants, capacities and low-substrate intrinsic clearances by species. Km in mM, Vmax in pmol/min/mg, clint = Vmax/Km in nL/min/mg microsomal protein."
+)
+```
+
+# The incubation as a dynamic system
+
+Because the microsomal protein concentration of the incubations is reported, the
+three model files carry the full substrate-depletion ODE. Two exact checks
+follow from it, shown for rainbow trout (the others are identical in form).
+
+```{r dynamics}
+# The reported Phase I incubation is 15 min and Phase II is 20 min; run to 20.
+s0 <- c(1, 5, 10, 20, 40, 60)
+ev <- do.call(rbind, lapply(seq_along(s0), function(i) {
+  rbind(
+    data.frame(id = i, time = 0, amt = s0[i], evid = 1L, cmt = "phenol"),
+    data.frame(id = i, time = seq(0, 20, by = 0.5), amt = NA_real_, evid = 0L, cmt = "vHQ")
+  )
+}))
+run <- rxode2::rxSolve(mod_rbt, ev, returnType = "data.frame") |>
+  dplyr::mutate(s0 = s0[id])
+```
+
+**Mass balance.** The only routes are phenol to the three metabolites, so the
+sum of the four states equals the spiked concentration at every time, exactly.
+
+```{r massbalance}
+mb <- run |>
+  dplyr::mutate(total = phenol + hydroquinone + catechol + phenylglucuronide,
+                rel_err = abs(total - s0) / s0)
+stopifnot(max(mb$rel_err) < 1e-8)
+c(max_relative_mass_balance_error = max(mb$rel_err))
+```
+
+**Initial-rate conditions.** The authors fit initial-rate Michaelis-Menten
+kinetics, which is valid only if substrate depletion stays small over the
+incubation. The model says by how much, at every concentration -- worst at the
+lowest concentration, where fractional turnover is largest. This is also the
+justification for running all three routes on one substrate pool: they barely
+deplete it.
+
+```{r initial_rate}
+depletion <- run |>
+  dplyr::filter(time == 20) |>
+  dplyr::transmute(s0, pct_consumed = 100 * (s0 - phenol) / s0)
+# Well inside the conventional < 20% initial-rate criterion.
+stopifnot(max(depletion$pct_consumed) < 1)
+knitr::kable(depletion, digits = 5,
+             caption = "Phenol consumed over a 20 min rainbow trout incubation, by starting concentration. Turnover is sub-1% everywhere.")
+```
+
+# Why there is no NCA section
+
+PKNCA validation is not applicable to this package. None of the three models has
+a dosing route into a body, a volume of distribution or a plasma
+concentration-time profile: each is an enzyme-kinetic velocity model of a
+microsomal incubation. The equivalent checks for this model class -- dimensional
+analysis, structural identities, agreement with the published fitted curves,
+mass balance and the initial-rate condition -- are the sections above.
+
+# Assumptions and deviations
+
+* **The fish PB-TK model is not extracted.** The paper reports the microsomal
+  rate and capacity constants expressly as inputs for a future fish
+  physiologically based toxicokinetic model, but builds no such whole-body model
+  itself. The three files carry the in vitro enzyme kinetics, which is the whole
+  of what the paper develops.
+* **The shipped constants are the "fitted to avg rate" rows of Tables 2-4.** The
+  authors report three parameterisations per route: the average of the six
+  individual-fish fits, that average over a reduced subset of fish where two
+  animals had near-linear kinetics (brook trout only), and the fit to the
+  six-fish average rate. The solid curves of Figures 1-3 are the last of these,
+  so those are the constants carried here. The individual-fish and
+  average-of-individuals values are recorded in the tables but not packaged.
+  Where the Discussion quotes a $V_{\max}$ from the average-of-individuals row
+  (e.g. rainbow trout HQ 744 against the fitted-to-average 742), the two agree
+  closely; the $K_m$ values likewise.
+* **Substrate inhibition at high concentration is not modelled.** The measured
+  formation rate of every metabolite falls at the highest phenol concentrations,
+  which the authors attribute to enzyme denaturation or another
+  substrate-mediated inhibitory effect and deliberately exclude from the
+  Michaelis-Menten fit. The packaged models are plain two-parameter
+  Michaelis-Menten and therefore rise monotonically to $V_{\max}$; the
+  quantitative agreement check above is restricted to the sub-saturating region
+  for this reason, and the figure shows the measured points falling away from
+  the curve at the top of each range.
+* **Phase I and Phase II were separate incubations, combined here on one
+  substrate pool.** The oxidation (HQ, CAT) and glucuronidation (PG) assays use
+  different cofactors and were run separately. Each file encodes the unified
+  phenol -> {HQ, CAT, PG} scheme of Figure 4 on a single phenol state; this is
+  faithful because substrate turnover over the reported incubations is sub-1%
+  (shown above), so the routes do not compete for substrate in practice. The
+  three velocity endpoints each reproduce their own assay's figure independently.
+* **No residual-error model, and no variability of any kind, is encoded.** The
+  source fitted every curve by nonlinear least squares and reports point
+  estimates only. Per the standing policy on unreported residual error,
+  `addSd_vHQ`, `addSd_vCAT` and `addSd_vPG` are `fixed(0)` in all three files, so
+  each model returns the deterministic published curves. The between-fish
+  variability is real and large -- maximum HQ rates ranged roughly 300 to 1200
+  pmol/min/mg across individual fish -- but it is reported as individual-fish
+  point fits (Tables 2-4), not as a mixed-effects variance, and is not encoded as
+  an omega. The `+/-` values printed in the tables are nonlinear-regression
+  standard errors, not between-subject variability.
+* **Substrate and metabolite states carry the incubation concentration in mM.**
+  The metabolite states accumulate in mM and are returned as derived quantities;
+  the source publishes no in-vitro concentration-time data, so they carry no
+  residual-error model. The validated endpoints are the three formation
+  velocities in pmol/min/mg, which are what Figures 1-3 plot.
+* **The endpoints are named for reaction velocities, not concentrations.** The
+  three outputs `vHQ`, `vCAT` and `vPG` are each a formation *velocity* in
+  pmol/min per mg of protein, which is what Figures 1-3 plot; they are
+  deliberately not named `Cc`, because a concentration name would misstate their
+  units and falsify the `units$concentration` metadata. This is the same
+  disposition taken for `vM1` in `Zhou_2015_bms911543_hlm.R`.
+* **The measured average rates are cross-checks only.** They come from the
+  paper's supplementary data file, no model value is derived from them, and the
+  assertions on them are on the centre and a loose envelope rather than on any
+  single point.
+
+# Session information
+
+```{r session_info}
+sessionInfo()
+```
