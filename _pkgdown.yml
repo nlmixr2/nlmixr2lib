@@ -6450,6 +6450,10 @@ navbar:
         href: articles/Billard_1995_methoxsalen.html
       - text: "MethoxyPolyethyleneGlycolEpoetinBeta (Chanu 2010)"
         href: articles/Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.html
+      - text: "Methylglyoxal human (Zheng 2024)"
+        href: articles/Zheng_2024_methylglyoxal.html
+      - text: "Methylglyoxal mouse (Zheng 2024)"
+        href: articles/Zheng_2024_methylglyoxal.html
       - text: "Methylphenidate (Lyauk 2016)"
         href: articles/Lyauk_2016_methylphenidate.html
       - text: "Methylphenidate (Teuscher 2015)"
@@ -15170,6 +15174,7 @@ articles:
   - articles/Zheng_2016_sifalimumab
   - articles/Zheng_2018_azithromycin
   - articles/Zheng_2020_CNTO5048_mouse_mpbpk
+  - articles/Zheng_2024_methylglyoxal
   - articles/Zhi_2018_cefathiamidine
   - articles/Zhong_2026_abatacept
   - articles/Zhou_2010_digoxin
