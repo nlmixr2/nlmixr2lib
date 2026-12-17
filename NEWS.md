@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lamsfus Calle 2024 malaria HRP2 clearance ([doi:10.1128/spectrum.00994-24](https://doi.org/10.1128/spectrum.00994-24)) -- Gabonese children and young adults treated with artesunate/amodiaquine for uncomplicated falciparum malaria.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

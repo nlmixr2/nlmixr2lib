@@ -1,0 +1,298 @@
+---
+title: "Malaria HRP2 clearance (Lamsfus Calle 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Malaria HRP2 clearance (Lamsfus Calle 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("LamsfusCalle_2024_malaria_hrp2"))$reference`
+* Description: `r rxode2::rxode(readModelDb("LamsfusCalle_2024_malaria_hrp2"))$description`
+* Article: <https://doi.org/10.1128/spectrum.00994-24> (open access; Fig. S1
+  to S6 and Tables S1 and S2 are in the supplemental PDF)
+
+Rapid diagnostic tests for *Plasmodium falciparum* detect the parasite
+protein histidine-rich protein 2 (HRP2), which stays in the blood after the
+parasites are gone and makes the tests read positive for weeks. Lamsfus Calle
+et al. measured HRP2 by ELISA in capillary whole blood for 28 days after a
+3-day course of artesunate/amodiaquine and described its decline with a
+two-compartment, first-order elimination model.
+
+The model was built by the method of residuals (curve stripping), not by a
+nonlinear mixed-effects fit. For each participant a straight line through
+log(HRP2) on days 12, 17, 22 and 28 gives the terminal slope beta (Eq. 1);
+subtracting that line from the early values and fitting the residuals gives
+the initial slope alpha (Eqs. 2-3). The intercepts A and B of the two lines
+and the slopes then give the micro-constants k21, kel and k12 (Eqs. 4-6).
+These relations assume the textbook intravenous-bolus case: everything starts
+in the central compartment and the peripheral compartment is empty.
+
+The packaged model is that two-compartment system with the published
+constants. HRP2 is in ELISA arbitrary units (AU) and no volume is defined,
+so the HRP2 level at the start of the decay is given as a bolus into
+`central` and `Cc` is `central` itself (unit volume).
+
+# Population
+
+`r rxode2::rxode(readModelDb("LamsfusCalle_2024_malaria_hrp2"))$population$notes`
+
+Twenty-seven participants aged 6 months to 25 years with uncomplicated
+*P. falciparum* mono-infection were enrolled in the Lambarene region of
+Gabon between January and March 2009 (Supplemental Table 2: 70% female;
+age median 7, range 1-23 years; weight median 21, range 8-68 kg). HRP2 at
+inclusion was 2.48 AU (95% CI 1.38-4.44). The rate constants come from the
+nine participants without post-treatment gametocytes, recrudescence or
+reinfection and with HRP2 above the ELISA detection limit beyond day 7
+(Fig. 3, Fig. S5).
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Two-compartment structure, elimination from central | -- | Methods "Two-compartment model"; Fig. S1a |
+| Terminal half-life from slope beta | t1/2 = ln(2) / beta | Eq. 1 |
+| Residuals and initial slope alpha | HRP2 - HRP2late = A exp(-alpha t); t1/2 = ln(2) / alpha | Eqs. 2-3 |
+| k21 | (A beta + B alpha) / (A + B) | Eq. 4 |
+| kel | alpha beta / k21 | Eq. 5 |
+| k12 | alpha + beta - k21 - kel | Eq. 6 |
+| `lkel` | log(0.23) 1/day | Results "Half-life HRP2": kel 0.23 days-1 |
+| `lk12` | log(0.17) 1/day | Results "Half-life HRP2": k12 0.17 days-1 |
+| `lk21` | log(0.22) 1/day | Results "Half-life HRP2": k21 0.22 days-1 |
+| Mean terminal half-life | 9 days (95% CI 6-12) | Results "Half-life HRP2" |
+| Mean initial half-life | 2 days (95% CI -1 to 6) | Results "Half-life HRP2" |
+| Population | n = 9 analysed of 27 enrolled | Results; Fig. 3; Fig. S5; Table S2 |
+
+The paper reports no between-subject or residual variability, so the model
+has none.
+
+# Hybrid rate constants implied by the published micro-constants
+
+The two exponents of a two-compartment system are the roots of
+`x^2 - (kel + k12 + k21) x + kel k21 = 0`. They are computed here from the
+printed constants, independently of the model file.
+
+```{r hybrid}
+kel_p <- 0.23
+k12_p <- 0.17
+k21_p <- 0.22
+s <- kel_p + k12_p + k21_p
+p <- kel_p * k21_p
+alpha <- (s + sqrt(s^2 - 4 * p)) / 2
+beta <- (s - sqrt(s^2 - 4 * p)) / 2
+hl <- tibble::tibble(
+  Phase = c("Initial (alpha)", "Terminal (beta)"),
+  `Rate constant (1/day)` = signif(c(alpha, beta), 3),
+  `Implied half-life (day)` = signif(log(2) / c(alpha, beta), 3),
+  `Paper mean half-life (day)` = c(2, 9),
+  `Paper 95% CI (day)` = c("-1 to 6", "6 to 12")
+)
+knitr::kable(hl)
+
+stopifnot(
+  log(2) / beta >= 6, log(2) / beta <= 12,
+  log(2) / alpha >= -1, log(2) / alpha <= 6
+)
+```
+
+The constants imply a terminal half-life of 7.2 days and an initial half-life
+of 1.3 days. Both lie inside the paper's 95% confidence intervals but below
+its mean half-lives of 9 and 2 days. The paper averages each quantity over
+the nine participants separately, and a mean of per-subject rate constants
+is not the rate constant of the mean curve, so the two sets need not agree.
+The model uses the printed rate constants because they are the model the
+paper reports.
+
+# Structural check: the model solves as two compartments
+
+A model written with `k12` / `k21` can be rewritten to a one-compartment
+closed form by `rxSolve()`'s default `useLinCmt = TRUE`. The packaged model
+routes transfer through `q` and `vp` to prevent that. The default solve is
+compared with the closed-form biexponential for a unit bolus into an empty
+system, `C(t) = ((alpha - k21) exp(-alpha t) + (k21 - beta) exp(-beta t)) / (alpha - beta)`.
+
+```{r structural}
+mod <- readModelDb("LamsfusCalle_2024_malaria_hrp2")
+ev_unit <- rxode2::et(amt = 1, cmt = "central") |>
+  rxode2::et(seq(0, 60, by = 0.5))
+sim_unit <- rxode2::rxSolve(mod, ev_unit) |> as.data.frame()
+closed <- ((alpha - k21_p) * exp(-alpha * sim_unit$time) +
+  (k21_p - beta) * exp(-beta * sim_unit$time)) / (alpha - beta)
+late <- sim_unit$time %in% c(40, 60)
+sim_beta <- -diff(log(sim_unit$Cc[late])) / 20
+c(max_rel_err = max(abs(sim_unit$Cc / closed - 1)), sim_terminal_hl = log(2) / sim_beta)
+
+stopifnot(
+  "peripheral1" %in% names(sim_unit),
+  max(abs(sim_unit$Cc / closed - 1)) < 1e-4,
+  abs(sim_beta / beta - 1) < 1e-4
+)
+```
+
+# Replicate Figure 3
+
+Figure 3 shows log(HRP2) for the nine analysed participants with a lowess
+smooth (blue), the terminal regression through days 12-28 (purple) and the
+corrected initial regression of the residuals (red). The maintainers
+digitised the lowess curve and the two regression lines from the published
+figure. The lines read as purple: intercept 0.955, slope -0.0725/day
+(t1/2 9.6 days); red: intercept 1.115, slope -0.229/day (t1/2 3.0 days).
+
+The paper does not state the state of the peripheral compartment when the
+decay starts. Two starting conditions are simulated from the lowess value at
+day 0 (exp(1.569) = 4.80 AU):
+
+* **Empty peripheral** -- the intravenous-bolus case that Eqs. 4-6 assume.
+* **Pre-treatment equilibrium** -- HRP2 accumulated during the infection, so
+  the peripheral compartment starts at its equilibrium with central,
+  `peripheral1 = (k12 / k21) central`. This is an illustration by the
+  maintainers, not part of the paper.
+
+```{r fig3}
+fig3_lowess <- tibble::tibble(
+  time = c(0, 1, 2, 3, 5, 7, 12, 17, 22, 28),
+  ln_hrp2 = c(1.569, 1.462, 1.308, 1.155, 0.840, 0.594, 0.018, -0.358, -0.657, -0.995)
+)
+c0 <- exp(fig3_lowess$ln_hrp2[1])
+times <- seq(0, 28, by = 0.25)
+
+ev_empty <- rxode2::et(amt = c0, cmt = "central") |> rxode2::et(times)
+ev_equil <- rxode2::et(amt = c0, cmt = "central") |>
+  rxode2::et(amt = c0 * k12_p / k21_p, cmt = "peripheral1") |>
+  rxode2::et(times)
+
+sim_fig3 <- dplyr::bind_rows(
+  rxode2::rxSolve(mod, ev_empty) |> as.data.frame() |>
+    dplyr::mutate(scenario = "Model, empty peripheral"),
+  rxode2::rxSolve(mod, ev_equil) |> as.data.frame() |>
+    dplyr::mutate(scenario = "Model, pre-treatment equilibrium")
+) |>
+  dplyr::select(time, Cc, scenario)
+
+paper_lines <- tibble::tibble(time = times) |>
+  dplyr::mutate(
+    `Paper terminal line (purple)` = 0.955 - 0.0725 * time,
+    `Paper residual line (red)` = 1.115 - 0.2293 * time
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "scenario", values_to = "ln_hrp2") |>
+  dplyr::filter(ln_hrp2 > -3.2)
+
+ggplot() +
+  geom_line(data = paper_lines, aes(time, ln_hrp2, colour = scenario), linetype = "dashed") +
+  geom_line(data = sim_fig3, aes(time, log(Cc), colour = scenario), linewidth = 1) +
+  geom_point(data = fig3_lowess, aes(time, ln_hrp2), size = 2) +
+  scale_x_continuous(breaks = c(0, 1, 2, 3, 5, 7, 12, 17, 22, 28)) +
+  labs(
+    x = "Time (days)", y = "ln(HRP2, AU)", colour = NULL,
+    caption = "Points: digitised lowess smooth of Figure 3. Replicates Figure 3 of Lamsfus Calle 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+```{r fig3-error}
+fig3_err <- sim_fig3 |>
+  dplyr::filter(time %in% fig3_lowess$time) |>
+  dplyr::left_join(fig3_lowess, by = "time") |>
+  dplyr::mutate(err = log(Cc) - ln_hrp2)
+fig3_err |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    `RMS error, days 0-28 (ln units)` = signif(sqrt(mean(err^2)), 2),
+    `Error at day 28 (ln units)` = signif(err[time == 28], 2)
+  ) |>
+  dplyr::rename(`Starting condition` = scenario) |>
+  knitr::kable()
+```
+
+Starting from an empty peripheral compartment, the model falls well below
+the lowess smooth from day 7 onwards. Starting from equilibrium it follows
+the smooth closely to day 17, then falls below it because its terminal
+half-life (7.2 days) is shorter than that of the paper's own terminal
+regression line (9.6 days). Neither choice changes the printed rate
+constants. Users simulating HRP2 after treatment should set the starting
+state of `peripheral1` explicitly.
+
+# PKNCA: terminal half-life over the paper's regression window
+
+The paper's terminal half-life comes from a regression through the last four
+sampling days (12, 17, 22 and 28). PKNCA is run on the model profile sampled
+on the study days, with the half-life interval restricted to that window.
+
+```{r pknca}
+study_days <- c(0, 1, 2, 3, 5, 7, 12, 17, 22, 28)
+nca_sim <- sim_fig3 |>
+  dplyr::filter(time %in% study_days, !is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = scenario)
+nca_dose <- tibble::tibble(
+  id = 1L, time = 0,
+  treatment = unique(nca_sim$treatment), amt = c0
+)
+conc_obj <- PKNCA::PKNCAconc(nca_sim, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 12, end = 28, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = unique(nca_sim$treatment),
+  half.life = 9
+)
+nlmixr2lib::ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment", params = "half.life", units = c(half.life = "day")
+) |>
+  knitr::kable()
+```
+
+Both starting conditions give the same terminal half-life over days 12-28
+(about 7.2 days), because by day 12 the initial phase has decayed to under
+1% of its starting amplitude. It is about 20% below the paper's mean of 9
+days, for the reason given in the hybrid-rate-constant section: the paper's
+mean half-life and its micro-constants are separate averages over the nine
+participants.
+
+# Assumptions and deviations
+
+* **Rate-constant units.** The paper gives "kel 0.23 days-1 (5.46 hours-1),
+  k12 0.17 days-1 (4.12 hours-1), and k21 0.22 days-1 (5.27 hours-1)". The
+  per-hour figures are the per-day values multiplied by 24 (for example
+  0.2275 x 24 = 5.46) rather than divided by 24; a per-hour kel of 5.46
+  would give a half-life of under 8 minutes. The per-day values are used.
+* **Inconsistent summaries.** The printed micro-constants imply hybrid
+  half-lives of 1.3 and 7.2 days, while the paper reports mean half-lives
+  of 2 and 9 days, and the regression lines drawn in Figure 3 give 3.0 and
+  9.6 days. No single biexponential matches all three. The model uses the
+  printed micro-constants, since those are the two-compartment model the
+  paper reports; the half-lives were not used to adjust them.
+* **Starting state.** No initial condition is given. The HRP2 level at the
+  start of the decay is entered as a bolus into `central`; the model file's
+  default behaviour (empty `peripheral1`) is the intravenous-bolus case that
+  Eqs. 4-6 assume. The pre-treatment-equilibrium start shown above is an
+  illustration, not a paper result.
+* **Units and volume.** HRP2 is in ELISA arbitrary units relative to a
+  parasite-culture standard, and the analysis defines no volume, so `vc` is
+  fixed at 1 inside `model()` and `Cc` equals `central`. The
+  `q` / `vp` / `vc` intermediates exist only so that `rxSolve()` keeps the
+  peripheral compartment; they carry no physiological meaning.
+* **No variability.** The paper reports no between-subject or residual
+  variability; the model is typical-value only.
+* **Production of HRP2 after treatment.** The model has no HRP2 input. The
+  paper notes that HRP2 rose on day 1 in seven participants and rises again
+  with reinfection or recrudescence; neither is modelled.
+* **Population metadata.** Age, weight and sex are reported only for the 27
+  enrolled participants, not for the nine used in the analysis.
+* **Errata.** No erratum or correction was found in Europe PMC (checked
+  2026-12-17).
