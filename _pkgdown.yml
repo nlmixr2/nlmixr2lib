@@ -5330,6 +5330,8 @@ navbar:
         href: articles/Ding_2024_ivermectin.html
       - text: "Ivermectin (Fimbo 2023)"
         href: articles/Fimbo_2023_ivermectin.html
+      - text: "Ivermectin (Golhen 2024)"
+        href: articles/Golhen_2024_ivermectin.html
       - text: "Ivermectin (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
       - text: "Ivermectin estimatedExponents (Gwee 2020)"
@@ -12540,6 +12542,7 @@ articles:
   - articles/Goeyvaerts_2026_canagliflozin
   - articles/Goeyvaerts_2026_mosnodenvir
   - articles/Goggin_2004_emfilermin
+  - articles/Golhen_2024_ivermectin
   - articles/Golubovic_2019_sirolimus
   - articles/Golzaryan_2025_lu177psmaIT_pbpk
   - articles/Gomeni_2019_methylphenidate
