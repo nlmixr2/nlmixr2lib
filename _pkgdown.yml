@@ -4320,6 +4320,10 @@ navbar:
         href: articles/Silvola_2025_gabapentin.html
       - text: "Gabapentin mpr (Silvola 2025)"
         href: articles/Silvola_2025_gabapentin.html
+      - text: "Gadoquatrane (Hofmann 2024)"
+        href: articles/Hofmann_2024_gadoquatrane.html
+      - text: "Gadoquatrane QTcF (Hofmann 2024)"
+        href: articles/Hofmann_2024_gadoquatrane.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -12731,6 +12735,7 @@ articles:
   - articles/Hoeben_2026_calaspargasePegol
   - articles/Hoefman_2021_asp8232
   - articles/Hof_2021_transit_equidosing
+  - articles/Hofmann_2024_gadoquatrane
   - articles/Hoglund_2012_piperaquine
   - articles/Hoglund_2015_artemether_lumefantrine
   - articles/Hoglund_2016_chloroquine

@@ -7868,6 +7868,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Sakares_2025_deferasirox.R` (drives `kon * cfe * (CP_DEFERASIROX_UM * fu)^2` with fu = 0.004).
 - **Notes:** Specific scope; deferasirox-specific. Follows the `CP_<drug>_<units>` family (`CP_RIF_UM`, `CP_AMITRIPTYLINE_UM`), as `CP_MGL`'s Notes prescribe for a new drug. TOTAL, not unbound: the founding model applies fu itself, so supplying an unbound concentration understates the driver by about 250-fold. The founding source generated the profile with a Simcyp V22 whole-body PBPK model that is not reproducible from the publication. Distinct from `CSS_DFO` (deferoxamine steady-state average, ug/mL) and from the `Cc` output of the deferiprone PK models.
 
+### CP_GADOQUATRANE_UM (**canonical for instantaneous gadoquatrane plasma concentration, expressed as gadolinium, as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of the tetrameric gadolinium-based contrast agent gadoquatrane, **expressed as gadolinium** (umol Gd/L), supplied as a time-varying covariate column rather than computed from a coupled PK model. Each gadoquatrane molecule carries four Gd ions, so 1 umol gadoquatrane/L = 4 umol Gd/L; this is the scale on which the source paper reports every dose and concentration.
+- **Units:** umol Gd/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for placebo and pre-dose records. Reference values observed: Hofmann 2024 C-QTc dataset 0.577-2782 umol Gd/L (mean 353; Supplement Chapter 6); geometric-mean Cmax 250, 948 and 1780 umol Gd/L after 0.03, 0.1 and 0.2 mmol Gd/kg IV bolus (Table 2).
+- **Source aliases:**
+  - `Gd concentration` / `gadolinium concentration` -- Hofmann 2024 Figure 4 x-axis and Supplement Chapter 6.
+- **Example models:** `Hofmann_2024_gadoquatrane_QTcF.R` (drives the linear placebo-corrected QTcF term `e0 + slope * CP_GADOQUATRANE_UM`).
+- **Notes:** Specific scope; gadoquatrane-specific. Follows the `CP_<drug>_<units>` family (`CP_RIF_UM`, `CP_DEFERASIROX_UM`), as `CP_MGL`'s Notes prescribe for a new drug. **Gadolinium-equivalent, not molar gadoquatrane**: supplying a molar gadoquatrane concentration understates the driver four-fold. The `Cc` output of `Hofmann_2024_gadoquatrane.R` is on the same umol Gd/L scale and can be fed in directly. Total gadolinium measured by ICP-MS; metabolite profiling found no degradation or free Gd, so total Gd equals intact gadoquatrane.
+
 ### CP_ZIDOVUDINE_UM (**canonical for instantaneous total zidovudine plasma concentration as a time-varying intracellular-uptake driver**)
 - **Description:** Instantaneous total plasma concentration of zidovudine (AZT, ZDV), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives first-order uptake of zidovudine into an intracellular pool (PBMCs), where it is phosphorylated to the mono-, di- and triphosphate. Units: equivalent to uM; zidovudine MW = 267.2 g/mol, so 1 umol/L = 267.2 ng/mL.
 - **Units:** umol/L
