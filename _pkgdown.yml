@@ -2258,6 +2258,8 @@ navbar:
         href: articles/Kleiber_2017_clonidine.html
       - text: "Clopidogrel (Danielak 2017)"
         href: articles/Danielak_2017_clopidogrel.html
+      - text: "Clopidogrel (Grafeneder 2024)"
+        href: articles/Grafeneder_2024_clopidogrel.html
       - text: "Clopidogrel (Jung 2024)"
         href: articles/Jung_2024_clopidogrel.html
       - text: "Clopidogrel (Pejcic 2024)"
@@ -12561,6 +12563,7 @@ articles:
   - articles/Goulooze_2022_finerenone_uacr_egfr
   - articles/Goyal_2022_vancomycin
   - articles/Gracia_2025_cr51edta_tc99mdtpa
+  - articles/Grafeneder_2024_clopidogrel
   - articles/Granda_2024_kidney_pbpk
   - articles/Grasela_1985_phenobarbital
   - articles/Green_2003_enoxaparin
