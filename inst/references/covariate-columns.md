@@ -22717,6 +22717,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Jamois_2025_tocilizumab_ra.R` and `Jamois_2025_tocilizumab_crs.R` (multiplies the SC absorption rate ka by exp(theta16) = 0.807; inherited fixed in the CRS model, where it is always 0).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; one indicator covers two studies because the model gives them a single shared effect, as `STUDY_DORZA_EARLY` does.
 
+### STUDY_1336_6 (**canonical for the BI 836880 once-weekly phase I study 1336.6 indicator**)
+- **Description:** 1 = record from Boehringer Ingelheim study 1336.6 (NCT02689505; BI 836880 IV once weekly); 0 = study 1336.1 (NCT02674152; BI 836880 IV every 3 weeks). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (study 1336.1).
+- **Source aliases:**
+  - `study .6` / `study .1` -- Keller 2024 Supplement Table S2 row labels of the study-specific additive residual SDs.
+- **Example models:** `Keller_2024_BI836880.R` (selects the additive residual SD of the BI 836880 concentration, `addSd_Cc_study1` 2.27 mg/L or `addSd_Cc_study6` 0.803 mg/L; no structural effect).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; the dot of the Boehringer Ingelheim trial number is written as an underscore.
+
 ### STUDY_BAUER2018RIF (**canonical for the Bauer 2018 [11C]erlotinib + rifampicin PET study cohort indicator**)
 - **Description:** 1 = subject belongs to the [11C]erlotinib + rifampicin PET study (Bauer et al. 2018, Mol Pharm 15:4589; six healthy volunteers, baseline scan and a scan after 600 mg i.v. rifampicin); 0 = the [11C]erlotinib + erlotinib PET study (Bauer et al. 2018, Clin Pharmacol Ther 104:139; six other healthy volunteers). Subject-level (time-fixed).
 - **Units:** (binary)

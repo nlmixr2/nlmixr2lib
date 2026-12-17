@@ -982,6 +982,8 @@ navbar:
         href: articles/Solms_2020_BAY94_9027.html
       - text: "BI754111 mpbpk (Michelet 2025)"
         href: articles/Michelet_2025_BI754111_mpbpk.html
+      - text: "BI836880 (Keller 2024)"
+        href: articles/Keller_2024_BI836880.html
       - text: "BIIB023 (Galluppi 2016)"
         href: articles/Galluppi_2016_BIIB023.html
       - text: "BITS7201A mpbpk (Spinosa 2026)"
@@ -13011,6 +13013,7 @@ articles:
   - articles/Keij_2023_amoxicillin
   - articles/Keizer_2011_E7820
   - articles/Keizer_2015_indisulam
+  - articles/Keller_2024_BI836880
   - articles/Kelman_1984_gentamicin
   - articles/Kemal_2026_nemtabrutinib
   - articles/Kengo_2024_clofazimine_ddi

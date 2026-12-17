@@ -1,0 +1,445 @@
+---
+title: "BI 836880 PopPK and Ang-2 binding (Keller 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BI 836880 PopPK and Ang-2 binding (Keller 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod <- readModelDb("Keller_2024_BI836880")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1186/s12967-024-05612-x> (open access, PMC11476076)
+
+BI 836880 is a humanized bispecific nanobody that binds and blocks vascular
+endothelial growth factor A (VEGF-A) and angiopoietin-2 (Ang-2), with an
+albumin-binding module that extends its half-life. Keller 2024 is mainly a
+biomarker paper (assay validation, free and total VEGF-A and Ang-2, angiogenic
+markers, DCE-MRI). Its population PK/PD model is described in the Results
+section "PopPK/PD modeling" and its parameter estimates are printed in
+Additional file 1, Tables S2 (PK) and S3 (PD). The model was fitted with
+NONMEM 7.3 in two steps: a two-compartment PK model first, then a PD model
+driven by each patient's PK-model-predicted concentrations. Free and total
+VEGF-A were not modelled (free VEGF-A was below the limit of quantification at
+every dose, and total VEGF-A was measured in too few patients).
+
+# Population
+
+The model pooled two non-randomized, open-label phase I dose-escalation studies
+in adults with locally advanced or metastatic solid tumours that were refractory
+to standard therapy, or for which standard therapy was not reliably effective:
+
+* Study 1336.1 (NCT02674152): BI 836880 IV every 3 weeks (q3w), 40-1000 mg;
+  maximum tolerated dose 720 mg q3w.
+* Study 1336.6 (NCT02689505): BI 836880 IV once weekly (qw), from 40 mg;
+  maximum tolerated dose 180 mg qw.
+
+The paper does not report the number of patients in the PopPK/PD dataset or
+their demographics; these were published with the clinical results of the two
+studies. In the study 1336.1 biomarker analysis 29 patients had baseline
+samples (40 mg n = 3, 120 mg n = 2, 360 mg n = 2, 720 mg n = 17, 1000 mg n = 5;
+Figure 1 caption). Free Ang-2 was quantifiable in only 25% of the 771 samples.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment PK, linear CL | -- | Results, PopPK/PD modeling ('A two-compartment PK model') |
+| `CL = CL * (HSA/40)^CLHSA * (WT/70)^0.75 * exp(eta)` | -- | Table S2 footnote |
+| `lcl` | 0.0125 L/h | Table S2 CL |
+| `lvc` | 3.48 L | Table S2 Vc |
+| `lq` | 0.0326 L/h | Table S2 Q |
+| `lvp` | 2.79 L | Table S2 Vp |
+| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Table S2 'CL, Q weight' |
+| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table S2 'Vc, VP weight' |
+| `e_alb_cl` | -0.744 | Table S2 CLHSA |
+| `sd_ratio_q` | 0.973 | Table S2 'IIV Q scale' and footnote |
+| `sd_ratio_vp` | 1.30 | Table S2 'IIV Vp scale' and footnote |
+| `etalcl` | 23.1% CV | Table S2 omega CL |
+| `etalvc` (shared by Vc, Vp, Q) | 18.9% CV | Table S2 omega Vc/Vp/Q |
+| corr(`etalcl`, `etalvc`) | 0.533 | Table S2 'CorVc/Vp/Q-CL' |
+| `propSd` | 12.8% | Table S2 sigma prop |
+| `addSd_Cc_study1` / `addSd_Cc_study6` | 2.27 / 0.803 mg/L | Table S2 sigma add (study .1) / (study .6) |
+| Mass-action binding of free Ang-2 by BI 836880 in the central compartment; complex degrades | -- | Results, PopPK/PD modeling; Discussion |
+| `ksyn = Baseline Ang-2 * Turnover`, IOV on synthesis | -- | Table S3 footnote; Methods |
+| `lrbase_target` | 2.21 ugEq/L | Table S3 'Baseline Ang-2' |
+| `lkdeg` | 15.0 1/h | Table S3 'Turnover Ang-2' |
+| `lkon` | 14.8 1/(h mg/L) | Table S3 Kon |
+| `lkoff` | 0.00674 1/h (fixed) | Table S3 Koff |
+| `lcl_complex` | 0.313 L/h | Table S3 'CL complex' |
+| `etalrbase_target`, `etalcl_complex`, `etalkon` | 43.2%, 40.6%, 79.1% CV | Table S3 |
+| `etaiov_ksyn_*` | 27.8% CV | Table S3 'IOV-synthesis Ang-2' |
+| `propSd_Ctotal_target`, `propSd_Ctarget` | 28.6%, 59.8% | Table S3 sigma Total / Free Ang-2 |
+
+The model equations are
+
+$$
+\begin{aligned}
+\frac{dA_c}{dt} &= -\frac{CL}{V_c} A_c - \frac{Q}{V_c} A_c + \frac{Q}{V_p} A_p, \qquad C = A_c / V_c \\
+\frac{dR}{dt} &= k_{syn} - k_{deg} R - k_{on} C R + k_{off} RC \\
+\frac{dRC}{dt} &= k_{on} C R - k_{off} RC - \frac{CL_{complex}}{V_c} RC
+\end{aligned}
+$$
+
+with $R(0) = R_0$ (baseline Ang-2), $k_{syn} = R_0 \, k_{deg} \, e^{\eta_{IOV}}$,
+free Ang-2 $= R$ and total Ang-2 $= R + RC$.
+
+# Virtual cohort
+
+The paper's target-attainment simulation sampled 1000 patients per dose from
+multivariate approximations of the studies' covariates, which are not printed.
+Here each q3w dose arm has 200 patients with body weight log-normal (median
+70 kg, 20% CV, truncated to 40-130 kg) and serum albumin normal (mean 40 g/L,
+SD 4 g/L, truncated to 25-50 g/L), centred on the model's reference values. Each
+dose is a 90-min IV infusion at the start of each 3-week cycle, as in the
+paper's simulations. One occasion is one treatment cycle.
+
+```{r cohort}
+set.seed(20241015)
+rxode2::rxSetSeed(20241015)
+
+doses <- c(40, 120, 360, 500, 720)
+n_per_arm <- 200
+tau <- 504 # 3-week cycle (h)
+n_cycles <- 5
+
+obs_times <- sort(unique(c(
+  0, 0.75, 1.5, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168, 216, 264, 336, 408, 480,
+  seq(0, n_cycles * tau, by = 24),
+  (seq_len(n_cycles)) * tau - 0.01
+)))
+
+make_arm <- function(dose, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  covs <- data.frame(
+    id = ids,
+    WT = pmin(pmax(exp(rnorm(n_per_arm, log(70), 0.2)), 40), 130),
+    ALB = pmin(pmax(rnorm(n_per_arm, 40, 4), 25), 50)
+  )
+  dose_rows <- expand.grid(id = ids, cycle = seq_len(n_cycles)) |>
+    mutate(
+      time = (cycle - 1) * tau, amt = dose, rate = dose / 1.5, evid = 1L,
+      cmt = "central", dvid = NA_integer_
+    ) |>
+    select(-cycle)
+  obs_rows <- expand.grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(
+      OCC = pmin(floor(time / tau) + 1, 12),
+      STUDY_1336_6 = 0L,
+      dose = dose
+    ) |>
+    left_join(covs, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(lapply(seq_along(doses), function(i) {
+  make_arm(doses[i], (i - 1) * n_per_arm)
+}))
+
+sim <- rxode2::rxSolve(mod, events, keep = c("dose", "OCC"), returnType = "data.frame")
+sim$dose_lab <- factor(paste(sim$dose, "mg q3w"), levels = paste(doses, "mg q3w"))
+```
+
+# Typical-value profiles
+
+```{r typical}
+typ_events <- events |> filter(id %in% ((seq_along(doses) - 1) * n_per_arm + 1)) |>
+  mutate(WT = 70, ALB = 40)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_events, keep = "dose", returnType = "data.frame")
+typ$dose_lab <- factor(paste(typ$dose, "mg q3w"), levels = paste(doses, "mg q3w"))
+
+typ_long <- typ |>
+  select(time, dose_lab, `BI 836880 (mg/L)` = Cc, `Free Ang-2 (ug/L)` = Ctarget,
+         `Total Ang-2 (ug/L)` = Ctotal_target) |>
+  pivot_longer(-c(time, dose_lab))
+
+ggplot(typ_long, aes(time / 24, value, colour = dose_lab)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = NULL, colour = "Dose",
+       title = "Typical patient (70 kg, albumin 40 g/L), five q3w cycles")
+```
+
+The typical terminal half-life follows from the micro-constants:
+
+```{r half-life}
+p <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_events |> filter(dose == 720), returnType = "data.frame")[1, ]
+beta <- with(p, ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2)
+alpha <- with(p, kel * k21 / beta)
+c(alpha_half_life_day = log(2) / alpha / 24, beta_half_life_day = log(2) / beta / 24)
+```
+
+The typical patient (70 kg, albumin 40 g/L) has a distribution half-life of
+about 1.3 days and a terminal half-life of about 15.7 days. The paper says only
+that the half-life of BI 836880 is "around 11 days" (Discussion), without a
+source or definition; see the PKNCA section for the comparison.
+
+# Free and total Ang-2 (Figure 1C and 1D)
+
+Figure 1 of Keller 2024 shows observed mean free and total Ang-2 over the first
+cycle in study 1336.1, with two to 17 patients per dose. Total Ang-2 rose from
+about 2 ugEq/L to a few hundred ugEq/L within a week at every dose (mean about
+300-750 ugEq/L at 168 h, 200-370 ugEq/L at 504 h), while free Ang-2 fell below
+1 ugEq/L. The model reproduces this: when Ang-2 is fully bound, total Ang-2
+approaches $k_{syn} / k_{int} = R_0 k_{deg} V_c / CL_{complex}$, about
+370 ugEq/L for the typical patient, nearly independent of dose. The simulated
+medians at 168 h (about 280-370 ugEq/L) sit at the lower end of the observed
+means; the highest observed means (120 mg and 1000 mg, two and five patients)
+were attributed by the authors to a few patients with high Ang-2 turnover, and
+a mean of so few patients is pulled up by such individuals where a median is
+not.
+
+```{r fig1}
+cyc1 <- sim |>
+  filter(time <= tau) |>
+  group_by(dose_lab, time) |>
+  summarise(
+    across(c(Ctarget, Ctotal_target), list(
+      med = median, lo = ~ quantile(.x, 0.1), hi = ~ quantile(.x, 0.9)
+    )),
+    .groups = "drop"
+  )
+
+ggplot(cyc1, aes(time, Ctotal_target_med, colour = dose_lab, fill = dose_lab)) +
+  geom_ribbon(aes(ymin = Ctotal_target_lo, ymax = Ctotal_target_hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Total Ang-2 (ug/L)", colour = "Dose", fill = "Dose",
+       title = "Simulated total Ang-2, cycle 1 (median, 10th-90th percentile)",
+       caption = "Compare with Figure 1D of Keller 2024 (observed means, study 1336.1).")
+
+ggplot(cyc1, aes(time, Ctarget_med, colour = dose_lab, fill = dose_lab)) +
+  geom_ribbon(aes(ymin = Ctarget_lo, ymax = Ctarget_hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Free Ang-2 (ug/L)", colour = "Dose", fill = "Dose",
+       title = "Simulated free Ang-2, cycle 1 (median, 10th-90th percentile)",
+       caption = "Compare with Figure 1C of Keller 2024 (observed means, study 1336.1).")
+```
+
+```{r fig1-check}
+tot_168 <- sim |>
+  filter(time == 168) |>
+  group_by(dose) |>
+  summarise(median_total = median(Ctotal_target), median_free = median(Ctarget))
+knitr::kable(tot_168, digits = 2,
+             caption = "Simulated median total and free Ang-2 (ug/L) at 168 h, cycle 1.")
+stopifnot(
+  # Figure 1D: mean total Ang-2 at 168 h was about 300-750 ugEq/L across doses.
+  all(tot_168$median_total > 150 & tot_168$median_total < 800),
+  # Figure 1C: free Ang-2 suppressed far below the ~2 ugEq/L baseline.
+  all(tot_168$median_free < 1)
+)
+```
+
+# Target attainment (Table 2)
+
+Table 2 gives the percentage of patients with more than 90% and more than 95%
+inhibition of free Ang-2 at the end of each 3-week cycle. Inhibition is taken
+here relative to the patient's drug-free free-Ang-2 level in the same cycle
+($k_{syn} / k_{deg}$), so the between-occasion variability in synthesis cancels.
+
+```{r table2}
+published_t2 <- data.frame(
+  dose = rep(doses, each = 5),
+  cycle = rep(1:5, times = 5),
+  pub_gt90 = c(8.8, 14.2, 16.5, 17.4, 17.7, 35.3, 46.9, 50.4, 51.8, 52.1,
+               73.8, 82.5, 84.4, 85.4, 85.5, 82.8, 89.2, 90.6, 91.2, 91.4,
+               90.1, 94.3, 95.2, 95.4, 95.6),
+  pub_gt95 = c(1.8, 3.5, 4.4, 4.8, 5.0, 13.8, 21.4, 24.3, 25.6, 26.0,
+               47.5, 59.6, 62.9, 64.4, 64.6, 59.7, 71.0, 73.7, 75.0, 75.2,
+               72.4, 81.5, 83.6, 84.5, 84.7)
+)
+
+trough_times <- seq_len(n_cycles) * tau - 0.01
+troughs <- sim |>
+  mutate(cycle = match(round(time, 4), round(trough_times, 4))) |>
+  filter(!is.na(cycle)) |>
+  mutate(inhibition = 1 - Ctarget / (ksyn / kdeg))
+
+sim_t2 <- troughs |>
+  group_by(dose, cycle) |>
+  summarise(sim_gt90 = 100 * mean(inhibition > 0.90),
+            sim_gt95 = 100 * mean(inhibition > 0.95), .groups = "drop")
+
+t2 <- left_join(published_t2, sim_t2, by = c("dose", "cycle"))
+t2 |>
+  dplyr::rename(
+    "Dose (mg q3w)" = dose, "Cycle" = cycle,
+    ">90% inhibition, published (%)" = pub_gt90, ">90% inhibition, simulated (%)" = sim_gt90,
+    ">95% inhibition, published (%)" = pub_gt95, ">95% inhibition, simulated (%)" = sim_gt95
+  ) |>
+  knitr::kable(digits = 1, caption = "Percentage of patients reaching >90% / >95% free Ang-2 inhibition at the end of each cycle: Keller 2024 Table 2 (medians of 1000 x 1000 simulations with parameter uncertainty) vs this model (200 patients per dose, no parameter uncertainty).")
+```
+
+```{r table2-plot}
+t2 |>
+  pivot_longer(c(pub_gt90, sim_gt90, pub_gt95, sim_gt95)) |>
+  mutate(source = ifelse(grepl("^pub", name), "Published (Table 2)", "Simulated"),
+         threshold = ifelse(grepl("90", name), "> 90% inhibition", "> 95% inhibition")) |>
+  ggplot(aes(cycle, value, colour = factor(dose), linetype = source)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~threshold) +
+  labs(x = "Treatment cycle", y = "Patients (%)", colour = "Dose (mg q3w)", linetype = NULL)
+```
+
+```{r table2-check}
+d90 <- t2$sim_gt90 - t2$pub_gt90
+d95 <- t2$sim_gt95 - t2$pub_gt95
+c(median_abs_diff_gt90 = median(abs(d90)), median_abs_diff_gt95 = median(abs(d95)))
+c5 <- t2 |> filter(cycle == 5)
+stopifnot(
+  # Structural: a mis-transcribed kon, kdeg, CL or dose moves the whole grid by
+  # tens of percentage points.
+  median(abs(d90)) < 12,
+  median(abs(d95)) < 12,
+  # Dose response at steady state: 720 mg far above 40 mg, as in Table 2.
+  c5$sim_gt90[c5$dose == 720] - c5$sim_gt90[c5$dose == 40] > 50
+)
+```
+
+The simulated percentages follow Table 2 closely. They are a few points lower
+than published at 40 mg and a few points higher at 360-720 mg; the published
+values also carry parameter uncertainty (1000 replicate parameter sets), which
+widens the between-patient distribution and so pulls the attainment towards
+50% at every dose.
+
+# PKNCA validation
+
+Non-compartmental analysis of the first 3-week cycle (single dose, 0-504 h) by
+dose group. The paper reports no NCA table; the comparison below is against its
+quoted half-life of about 11 days and against dose proportionality ("PK was
+approximately dose linear").
+
+```{r pknca}
+conc_df <- sim |>
+  filter(time <= tau, !is.na(Cc)) |>
+  mutate(treatment = paste(dose, "mg q3w")) |>
+  select(id, time, Cc, treatment, dose)
+dose_df <- events |>
+  filter(evid == 1, time == 0) |>
+  mutate(treatment = paste(dose, "mg q3w")) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = tau, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  left_join(distinct(conc_df, id, dose), by = "id") |>
+  group_by(treatment, dose, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  arrange(dose) |>
+  mutate(cmax_per_mg = cmax / dose, auclast_per_mg = auclast / dose)
+
+nca_summary |>
+  dplyr::rename(
+    "Treatment" = treatment, "Dose (mg)" = dose, "Cmax (mg/L)" = cmax,
+    "AUC0-504 (h*mg/L)" = auclast, "t1/2 (h)" = half.life,
+    "Cmax / dose" = cmax_per_mg, "AUC0-504 / dose" = auclast_per_mg
+  ) |>
+  knitr::kable(digits = 3, caption = "Median cycle-1 NCA of simulated BI 836880 by dose.")
+```
+
+```{r nca-compare}
+sim_hl <- data.frame(treatment = "pooled", PPTESTCD = "half.life",
+                     PPORRES = median(as.data.frame(nca_res$result) |>
+                                        filter(PPTESTCD == "half.life") |>
+                                        pull(PPORRES), na.rm = TRUE))
+ref_hl <- data.frame(treatment = "pooled", half.life = 11 * 24)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_hl, reference = ref_hl, by = "treatment",
+  units = c(half.life = "h"), tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated cycle-1 half-life vs the 'around 11 days' quoted in Keller 2024. * differs by >20%.")
+stopifnot(
+  # Linear PK: dose-normalised AUC is flat across the dose range.
+  max(nca_summary$auclast_per_mg) / min(nca_summary$auclast_per_mg) < 1.25,
+  # Half-life within the window 0-504 h lies between the distribution and
+  # terminal half-lives (about 1.3 and 16 days).
+  sim_hl$PPORRES > 5 * 24, sim_hl$PPORRES < 20 * 24
+)
+```
+
+Dose-normalised Cmax and AUC are flat across 40-720 mg, consistent with the
+paper's "approximately dose linear" PK. The half-life PKNCA estimates from the
+tail of the first 3-week interval (about 15 days) is about 40% longer than the
+"around 11 days" quoted in the paper's Discussion. This is flagged rather than
+adjusted: every PK value in Supplement Table S2 is consistent with its printed
+RSE and confidence interval, the paper gives no source or definition for the
+11 days (it may be an NCA value from the clinical reports of the two studies,
+or an effective half-life over the dosing interval), and the model's own
+predictions of total Ang-2 (Figure 1D) and target attainment (Table 2), which
+depend on the drug concentration over the whole cycle, agree with the paper.
+
+# Assumptions and deviations
+
+* **Sequential PK/PD, no target-mediated drug loss.** The paper fitted the PD
+  model on PK-model-predicted concentrations, so binding to Ang-2 does not
+  remove drug in this model. With Ang-2 in the ugEq/L range and BI 836880 in
+  the mg/L range the omission is immaterial, and the paper gives no molecular
+  weights with which to couple the two.
+* **Complex elimination.** The paper estimates a complex clearance
+  `CL complex` (L/h) and states that the complex is in the central compartment.
+  Its first-order elimination rate is taken as `CL complex / Vc` with the
+  individual central volume.
+* **IIV and IOV scale.** Tables S2 and S3 print IIV and IOV as CV%. The printed
+  95% confidence intervals are reproduced only by `omega^2 = log(1 + CV^2)`
+  (see the comments in the model file), which is used for every random effect.
+  The residual-error rows carry SD-scale intervals and are used as SDs
+  (CV% / 100).
+* **Unreported off-diagonals.** The Methods mention a full covariance matrix,
+  but only the CL vs Vc/Vp/Q correlation (0.533) is printed; all other random
+  effects are independent here.
+* **Occasion definition.** The paper puts IOV on Ang-2 synthesis but does not
+  say what an occasion is. One occasion per 3-week treatment cycle is assumed,
+  with twelve occasions to cover the cycles 1-12 sampling of study 1336.1. The
+  IOV applies to the synthesis rate only; the drug-free free-Ang-2 level at the
+  start of treatment is the baseline `rbase_target`, and because Ang-2 turns
+  over in minutes (`kdeg` = 15 1/h) the level re-equilibrates almost at once to
+  each occasion's synthesis rate.
+* **Additive PK residual by study.** The additive residual SD differs between
+  studies 1336.1 and 1336.6; the `STUDY_1336_6` column selects it. The
+  simulations here use study 1336.1 (`STUDY_1336_6 = 0`).
+* **Residual error form.** The PD residual errors are described as
+  proportional and are encoded as proportional.
+* **Covariate distributions.** The paper's simulation cohort was drawn from
+  multivariate approximations of the observed covariates, which are not
+  printed. The virtual cohort here is centred on the model's reference values
+  (70 kg, 40 g/L), and its spread is assumed.
+* **Target attainment.** Inhibition is computed relative to the drug-free
+  free-Ang-2 level of the same cycle. The paper does not define its reference
+  level and its simulations also include parameter uncertainty; this article's
+  do not.
+* **Covariates screened but not retained.** Sex, eGFR, alkaline phosphatase
+  and ECOG performance status were in the full covariate model on CL and were
+  removed; anti-drug antibodies and country were screened and not retained.
+  They are listed in `covariatesDataExcluded`.
+* **Half-life.** The model's half-life (terminal about 15.7 days for the
+  typical patient) is longer than the "around 11 days" stated in the paper's
+  Discussion; the parameters are used as printed (see the PKNCA section).
+* **Errata.** No erratum or correction for Keller 2024 was found in Europe PMC
+  (checked 2026-12-17).
