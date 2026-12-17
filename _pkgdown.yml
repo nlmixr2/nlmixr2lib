@@ -3938,6 +3938,8 @@ navbar:
         href: articles/Shahraz_2024_falbikitug.html
       - text: "Fanastomig (Jiang 2025)"
         href: articles/Jiang_2025_fanastomig.html
+      - text: "Fap41bbl qsp (Sanchez 2024)"
+        href: articles/Sanchez_2024_fap41bbl.html
       - text: "Farletuzumab (Farrell 2012)"
         href: articles/Farrell_2012_farletuzumab.html
       - text: "Fasiglifam (Naik 2013)"
@@ -14135,6 +14137,7 @@ articles:
   - articles/SanchezVidaurre_2025_denosumab
   - articles/Sanchez_2011_efavirenz
   - articles/Sanchez_2023_ro7122290_cibisatamab
+  - articles/Sanchez_2024_fap41bbl
   - articles/Sandra_2024_siRNA_hbsag_mouse_mbma
   - articles/Sang_2021_doxorubicin_cardiotoxicity
   - articles/Sanghavi_2020_ipilimumab

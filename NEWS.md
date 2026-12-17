@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sanchez 2024 FAP-4-1BBL bispecific target-engagement QSP ([doi:10.3389/fphar.2024.1472662](https://doi.org/10.3389/fphar.2024.1472662)) -- virtual oncology patients (colon-cancer reference indication); plasma PK, tumor distribution and trimeric-complex formation.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
