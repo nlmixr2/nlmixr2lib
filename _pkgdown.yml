@@ -9992,6 +9992,8 @@ navbar:
         href: articles/Dobrev_2002_tce_perc_mc.html
       - text: "Tcell mouse (Khot 2019)"
         href: articles/Khot_2019_tcell_mouse.html
+      - text: "Tebentafusp qsp (Anbari 2024)"
+        href: articles/Anbari_2024_tebentafusp_qsp.html
       - text: "Tebipenem (Ebihara 2025)"
         href: articles/Ebihara_2025_tebipenem.html
       - text: "Tebipenem (Ganesan 2023)"
@@ -11630,6 +11632,7 @@ articles:
   - articles/An_2012_mitoxantrone_pbpk
   - articles/An_2025_rosuvastatin_ezetimibe
   - articles/Anbari_2023_atezolizumab_cibisatamab_qsp
+  - articles/Anbari_2024_tebentafusp_qsp
   - articles/Ande_2018_paclitaxel_everolimus_dasatinib
   - articles/Anderson_1998_paracetamol
   - articles/Andersson_2017_nicotinicAcid_rat
