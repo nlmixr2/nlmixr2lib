@@ -1762,6 +1762,8 @@ navbar:
         href: articles/Komatsu_2026_cefazolin.html
       - text: "Cefazolin (Lanoiselee 2021)"
         href: articles/Lanoiselee_2021_cefazolin.html
+      - text: "Cefazolin (Murray 2025)"
+        href: articles/Murray_2025_cefazolin.html
       - text: "Cefazolin (Onita 2025)"
         href: articles/Onita_2025_cefazolin.html
       - text: "Cefazolin (Santavy 2022)"
@@ -13693,6 +13695,7 @@ articles:
   - articles/Munn_2024_carprofen_moxidectin_internal_standard
   - articles/Muntau_2017_sapropterin
   - articles/Murinova_2022_oxacillin
+  - articles/Murray_2025_cefazolin
   - articles/Muthukrishnan_2025_clazakizumab
   - articles/Muto_2015_voriconazole
   - articles/NA_NA_lidocaine
