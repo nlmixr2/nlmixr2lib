@@ -3902,6 +3902,8 @@ navbar:
         href: articles/Larsen_2018_haemophilia_animal_popPK.html
       - text: "Factorviia rat (Larsen 2018)"
         href: articles/Larsen_2018_haemophilia_animal_popPK.html
+      - text: "Factorviii (AlArashi 2025)"
+        href: articles/AlArashi_2025_vonWillebrandFactor_factorviii.html
       - text: "Factorviii (Allard 2020)"
         href: articles/Allard_2020_factorviii.html
       - text: "Factorviii (Bukkems 2022)"
@@ -11178,6 +11180,8 @@ navbar:
         href: articles/Wang_2020_vitacoxib_cat.html
       - text: "Vixarelimab (Tang 2026)"
         href: articles/Tang_2026_vixarelimab.html
+      - text: "VonWillebrandFactor (AlArashi 2025)"
+        href: articles/AlArashi_2025_vonWillebrandFactor_factorviii.html
       - text: "VonicogAlfa (Bauer 2023)"
         href: articles/Bauer_2023_vonWillebrandFactor.html
       - text: "Vonoprazan (Mulford 2026)"
@@ -11588,6 +11592,7 @@ articles:
   - articles/Akbar_2025_voriconazole
   - articles/Akil_2016_citalopram
   - articles/Aksenov_2018_uricAcid
+  - articles/AlArashi_2025_vonWillebrandFactor_factorviii
   - articles/AlHroot_2025_fosfomycin
   - articles/AlHuniti_2016_naloxegol
   - articles/AlHuniti_2017_naloxegol
