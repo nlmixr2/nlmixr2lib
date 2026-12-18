@@ -5122,6 +5122,8 @@ navbar:
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Iohexol (Asberg 2020)"
         href: articles/Asberg_2020_iohexol.html
+      - text: "Iohexol (Dong 2025)"
+        href: articles/Dong_2025_iohexol.html
       - text: "Iohexol (Taubert 2018)"
         href: articles/Taubert_2018_iohexol.html
       - text: "Iohexol creatinine (Chen 2025)"
@@ -12275,6 +12277,7 @@ articles:
   - articles/Dong_2015_snx2112_nanocrystals
   - articles/Dong_2016_hydroxyurea
   - articles/Dong_2024_adefovir
+  - articles/Dong_2025_iohexol
   - articles/Dong_2026_piperacillin
   - articles/Doodnaught_2017_buprenorphine_cat
   - articles/Dorajoo_2019_vancomycin
