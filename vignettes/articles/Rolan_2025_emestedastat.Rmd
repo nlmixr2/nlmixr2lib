@@ -1,0 +1,634 @@
+---
+title: "Emestedastat (Rolan 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Emestedastat (Rolan 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rolan_2025_emestedastat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Rolan_2025_emestedastat"))$description`
+* Article: [Clin Pharmacol Drug Dev. 2025;14(2):105-115](https://doi.org/10.1002/cpdd.1496)
+* Open-access archive: [PMC11788964](https://pmc.ncbi.nlm.nih.gov/articles/PMC11788964/)
+
+# Population
+
+The population pharmacokinetic (PPK) model of emestedastat (previously
+designated UE2343 and Xanamem, an orally active 11-beta-hydroxysteroid
+dehydrogenase type 1 [11beta-HSD1] inhibitor) was developed from pooled plasma
+concentration data across three clinical trials (Rolan 2025, Methods and
+Table 1):
+
+* **ACW0001 (MAD)**: 18 healthy volunteers receiving 10, 20, or 35 mg twice
+  daily (20, 40, or 70 mg/day) for 9 days plus a single morning dose on Day 10
+  (19 doses total).
+* **ACW0002 (XanADu, NCT02727699)**: 90 patients with mild Alzheimer disease
+  (AD) receiving 10 mg once daily for 12 weeks.
+* **ACW0003 (XanaHES, NCT03830762)**: 30 cognitively normal, older volunteers
+  (aged 50-75 years) receiving 20 mg once daily for 12 weeks.
+
+In total, 138 participants contributed 1,087 evaluable plasma concentration
+observations across sites in Australia, the UK, and the USA (Supplemental
+Table S1). The PPK analysis was conducted in NONMEM Version 7.3.0 using Monte
+Carlo Importance Sampling Expectation Maximization (MC-IMP-EM) with the M3
+method for below-the-limit-of-quantification observations. Baseline body
+weight, sex, and race summaries were not tabulated in the publication.
+
+The same metadata are available programmatically via
+`readModelDb("Rolan_2025_emestedastat")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment next to
+each `ini()` entry in `inst/modeldb/specificDrugs/Rolan_2025_emestedastat.R`.
+The table below collects all model parameters and equations for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`) | `log(4.76)` (4.76 L/h; 9.73% RSE; 95% CI 3.85-5.67) | Rolan 2025 Table 2 |
+| `lvc` (`V/F`) | `log(64.3)` (64.3 L; 4.70% RSE; 95% CI 58.4-70.2) | Rolan 2025 Table 2 |
+| `lka` (`ka`) | `log(1.74)` (1.74 1/h; 92.5% RSE; 95% CI -1.42 to 4.90) | Rolan 2025 Table 2 |
+| `ltlag` (`ALAG`) | `log(0.900)` (0.900 h; 38.1% RSE; 95% CI 0.228-1.57) | Rolan 2025 Table 2 |
+| `e_wt_vc` (`WT on V/F`) | `fixed(1.00)` (no RSE/CI reported) | Rolan 2025 Table 2 |
+| `etalcl` | `0.224745` (`log(0.502^2 + 1)`; 50.2% CV; shrinkage 3.77%) | Rolan 2025 Table 2 |
+| `etalvc` | `0.103369` (`log(0.330^2 + 1)`; 33.0% CV; shrinkage 12.8%) | Rolan 2025 Table 2 |
+| `etalka` | `0.235250` (`log(0.515^2 + 1)`; 51.5% CV; shrinkage 32.1%) | Rolan 2025 Table 2 |
+| `etaltlag` | `0.453978` (`log(0.758^2 + 1)`; 75.8% CV; shrinkage 22.2%) | Rolan 2025 Table 2 |
+| `propSd` | `fixed(0)` (residual error not published) | Rolan 2025 (unreported) |
+| `vc = exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | Linear body-weight scaling on `V/F` | Rolan 2025 Methods & Table 2 (70 kg reference assumed) |
+| `d/dt(depot) = -ka * depot`; `alag(depot) = tlag` | One-compartment oral absorption with lag time | Rolan 2025 Methods & Table 2 |
+| `d/dt(central) = ka * depot - kel * central` | Linear elimination (`kel = cl / vc`) | Rolan 2025 Methods & Table 2 footnote |
+| `Cc = central / vc * 1000` | Dose in mg, volume in L -> plasma concentration in ng/mL | Rolan 2025 Table 1, Table 2, Figure 2, Supplement Bioanalysis |
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. Virtual adult cohorts
+(<= 150 participants per arm) were generated with body weight sampled from a
+log-normal distribution centered at 70 kg (truncated to 45-120 kg) to replicate
+the dosing regimens and sampling windows of the three PPK trials shown in
+Figure 2 of Rolan (2025), as well as dense single-dose and steady-state
+profiles across 5, 10, and 20 mg once daily for PKNCA validation.
+
+```{r cohort}
+set.seed(20250204)
+
+sample_wt <- function(n) {
+  wt <- 70 * exp(rnorm(n, mean = 0, sd = 0.20))
+  pmin(pmax(wt, 45), 120)
+}
+
+# Helper to build a dosing + observation event table with disjoint subject IDs.
+# Observation rows use the ODE state name "central" (never the algebraic
+# observable "Cc"). Time-fixed WT is carried on every record.
+make_trial_cohort <- function(n, dose_mg_vec, ii, addl, obs_times,
+                              treatment_label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = sample_wt(n),
+    dose_mg   = rep_len(dose_mg_vec, n),
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_mg,
+      evid = 1L,
+      cmt  = "depot",
+      ii   = ii,
+      addl = addl
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = 0,
+      evid = 0L,
+      cmt  = "central",
+      ii   = 0,
+      addl = 0L
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(id, time, amt, evid, cmt, ii, addl, WT, treatment, dose_mg)
+}
+
+# Figure 2A: ACW0001 MAD (10, 20, 35 mg BID for 9 days + 1 dose on Day 10 = 19 doses)
+mad_obs_times <- sort(unique(c(
+  seq(24, 216, by = 24),
+  216 + c(0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 60, 72)
+)))
+ev_mad <- make_trial_cohort(
+  n               = 150L,
+  dose_mg_vec     = c(10, 20, 35),
+  ii              = 12,
+  addl            = 18L,
+  obs_times       = mad_obs_times,
+  treatment_label = "ACW0001 MAD (10-35 mg BID)",
+  id_offset       = 0L
+)
+
+# Figure 2B: ACW0003 XanaHES (20 mg QD for 12 weeks = 84 doses)
+# Peak samples at 3-5 h (modeled at 4 h) on Weeks 0, 2, 4, 8;
+# trough samples (24 h postdose) on Weeks 2, 4, 8, 12.
+hes_obs_times <- sort(unique(c(
+  4,
+  2 * 168 + c(0, 4),
+  4 * 168 + c(0, 4),
+  8 * 168 + c(0, 4),
+  12 * 168
+)))
+ev_hes <- make_trial_cohort(
+  n               = 150L,
+  dose_mg_vec     = 20,
+  ii              = 24,
+  addl            = 83L,
+  obs_times       = hes_obs_times,
+  treatment_label = "ACW0003 XanaHES (20 mg QD)",
+  id_offset       = 200L
+)
+
+# Figure 2C: ACW0002 XanADu (10 mg QD for 12 weeks = 84 doses)
+# Peak samples at 3-5 h (modeled at 4 h) on Weeks 0, 4, 8;
+# trough samples (24 h postdose) on Weeks 4, 8, 12.
+ad_obs_times <- sort(unique(c(
+  4,
+  4 * 168 + c(0, 4),
+  8 * 168 + c(0, 4),
+  12 * 168
+)))
+ev_ad <- make_trial_cohort(
+  n               = 150L,
+  dose_mg_vec     = 10,
+  ii              = 24,
+  addl            = 83L,
+  obs_times       = ad_obs_times,
+  treatment_label = "ACW0002 XanADu (10 mg QD)",
+  id_offset       = 400L
+)
+
+events_vpc <- dplyr::bind_rows(ev_mad, ev_hes, ev_ad)
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Rolan_2025_emestedastat")
+
+# Stochastic VPC simulations across the three PPK trials.
+# Pass addlKeepsCov = FALSE explicitly for the lagged depot compartment.
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events            = events_vpc,
+  keep              = c("treatment", "WT"),
+  addlKeepsCov      = FALSE,
+  covsInterpolation = "locf",
+  maxsteps          = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_vpc$Cc)))
+stopifnot(all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc)))
+```
+
+# Replicate published figures
+
+```{r figure-2a}
+# Replicates Figure 2A of Rolan 2025: Healthy BID (MAD/ACW0001).
+vpc_mad <- sim_vpc |>
+  dplyr::filter(treatment == "ACW0001 MAD (10-35 mg BID)", time >= 24) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(Cc, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_mad, aes(x = time, y = Q500)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "skyblue", alpha = 0.45) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  scale_y_log10(breaks = c(2, 5, 10, 20, 50, 100, 200, 500, 1000)) +
+  coord_cartesian(ylim = c(2, 2000)) +
+  labs(
+    x       = "Time after first dose (h)",
+    y       = "Emestedastat Concentration (ng/mL)",
+    title   = "Figure 2A -- Simulated VPC for Healthy BID (ACW0001 MAD)",
+    caption = "Replicates Figure 2A of Rolan 2025 (pooled 10, 20, 35 mg BID for 9 days + Day 10 AM dose; 2.5th-97.5th PI and median)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2bc, fig.height = 5.5}
+# Replicates Figures 2B and 2C of Rolan 2025: XanaHES (20 mg QD) and
+# XanADu (10 mg QD), split into 3-5 h postdose and trough panels.
+vpc_qd <- sim_vpc |>
+  dplyr::filter(treatment != "ACW0001 MAD (10-35 mg BID)") |>
+  dplyr::mutate(
+    Cc    = pmax(Cc, 0),
+    week  = floor(time / 168),
+    window = ifelse(time %% 168 == 4, "3-5 h after dosing", "Trough")
+  ) |>
+  dplyr::group_by(treatment, window, week) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(Cc, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_qd, aes(x = week, y = Q500)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "skyblue", alpha = 0.45) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_point(color = "firebrick", size = 1.8) +
+  facet_grid(treatment ~ window, scales = "free") +
+  scale_y_log10(breaks = c(5, 10, 20, 50, 100, 200, 500, 1000)) +
+  scale_x_continuous(breaks = c(0, 2, 4, 8, 12)) +
+  labs(
+    x       = "Time after first dose (weeks)",
+    y       = "Emestedastat Concentration (ng/mL)",
+    title   = "Figures 2B-2C -- Simulated VPC for XanaHES (20 mg QD) and XanADu (10 mg QD)",
+    caption = "Replicates Figures 2B and 2C of Rolan 2025 (2.5th-97.5th PI and median; steady-state Weeks 2-12 match observed medians)."
+  ) +
+  theme_bw()
+```
+
+At steady state (Weeks 2-12), the simulated median concentrations reproduce
+Figure 2B of Rolan (2025) for XanaHES 20 mg QD (~300 ng/mL at 3-5 h postdose
+and ~70 ng/mL at trough) and Figure 2C for XanADu 10 mg QD (~150 ng/mL at
+3-5 h postdose and ~35 ng/mL at trough). Simulated Week 0 (Day 1) postdose
+medians sit above the observed Week 0 medians in Figure 2B and 2C because the
+study-specific Day-1 relative bioavailability parameters described in Methods
+were not tabulated in Table 2 (see *Assumptions and deviations*).
+
+# PKNCA validation
+
+Dense single-dose (0-72 h) and steady-state (Day 7, 144-168 h) profiles were
+simulated across the three clinically evaluated once-daily dose levels (5, 10,
+and 20 mg QD; 100 virtual subjects per dose group) and analyzed with PKNCA.
+In addition, a deterministic typical-value (70 kg) simulation using
+`rxode2::zeroRe()` verifies exact recovery of the model-implied elimination
+half-life (`t1/2 = ln(2) / (CL/V) = 9.36 h`, Table 2 footnote) and linear
+clearance (`AUC0-inf = Dose / (CL/F)`).
+
+```{r pknca}
+# 1. Single-dose dense grid (0-72 h) across 5, 10, 20 mg
+sd_grid <- sort(unique(c(
+  0, 0.5, 0.9, 1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 12,
+  16, 20, 24, 30, 36, 48, 60, 72
+)))
+
+ev_sd <- dplyr::bind_rows(
+  make_trial_cohort(100L,  5, ii = 0, addl = 0L, obs_times = sd_grid,
+                    treatment_label = "5 mg SD",  id_offset = 1000L),
+  make_trial_cohort(100L, 10, ii = 0, addl = 0L, obs_times = sd_grid,
+                    treatment_label = "10 mg SD", id_offset = 1200L),
+  make_trial_cohort(100L, 20, ii = 0, addl = 0L, obs_times = sd_grid,
+                    treatment_label = "20 mg SD", id_offset = 1400L)
+)
+stopifnot(!anyDuplicated(unique(ev_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events            = ev_sd,
+  keep              = c("treatment", "WT"),
+  addlKeepsCov      = FALSE,
+  covsInterpolation = "locf",
+  maxsteps          = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0, Cc = 0 row per (id, treatment) for extravascular dosing
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd, dose_sd_obj, intervals = intervals_sd)
+)
+
+# 2. Steady-state dense grid (Day 7: 144-168 h) across 5, 10, 20 mg QD
+ss_grid <- sort(unique(c(
+  0,
+  144 + c(0, 0.5, 0.9, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12, 16, 20, 24)
+)))
+
+ev_ss <- dplyr::bind_rows(
+  make_trial_cohort(100L,  5, ii = 24, addl = 6L, obs_times = ss_grid,
+                    treatment_label = "5 mg QD (Day 7)",  id_offset = 2000L),
+  make_trial_cohort(100L, 10, ii = 24, addl = 6L, obs_times = ss_grid,
+                    treatment_label = "10 mg QD (Day 7)", id_offset = 2200L),
+  make_trial_cohort(100L, 20, ii = 24, addl = 6L, obs_times = ss_grid,
+                    treatment_label = "20 mg QD (Day 7)", id_offset = 2400L)
+)
+stopifnot(!anyDuplicated(unique(ev_ss[, c("id", "time", "evid")])))
+
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events            = ev_ss,
+  keep              = c("treatment", "WT"),
+  addlKeepsCov      = FALSE,
+  covsInterpolation = "locf",
+  maxsteps          = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss <- ev_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 144,
+  end     = 168,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss, dose_ss_obj, intervals = intervals_ss)
+)
+
+# 3. Deterministic typical-value (70 kg) identity check via zeroRe()
+mod_typ <- mod |> rxode2::zeroRe()
+ev_typ <- tibble::tibble(
+  id        = 1L,
+  time      = c(0, sd_grid),
+  amt       = c(10, rep(0, length(sd_grid))),
+  evid      = c(1L, rep(0L, length(sd_grid))),
+  cmt       = c("depot", rep("central", length(sd_grid))),
+  WT        = 70,
+  treatment = "10 mg SD (typical 70 kg)"
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events            = ev_typ,
+  keep              = c("treatment", "WT"),
+  addlKeepsCov      = FALSE,
+  covsInterpolation = "locf",
+  rtol              = 1e-10,
+  atol              = 1e-12
+) |>
+  as.data.frame()
+
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+sim_typ_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  tibble::tibble(id = 1L, time = 0, Cc = 0, treatment = "10 mg SD (typical 70 kg)")
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_typ <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_typ <- PKNCA::PKNCAdose(
+  tibble::tibble(id = 1L, time = 0, amt = 10, treatment = "10 mg SD (typical 70 kg)"),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ, dose_typ, intervals = intervals_sd)
+)
+
+typ_tbl <- as.data.frame(nca_typ_res$result)
+typ_t12 <- typ_tbl$PPORRES[typ_tbl$PPTESTCD == "half.life"]
+typ_auc <- typ_tbl$PPORRES[typ_tbl$PPTESTCD == "aucinf.obs"]
+expected_t12 <- log(2) / (4.76 / 64.3)
+expected_auc <- (10 * 1000) / 4.76 # 2100.84 ng*h/mL
+
+stopifnot(length(typ_t12) == 1L, abs(typ_t12 / expected_t12 - 1) < 0.01)
+stopifnot(length(typ_auc) == 1L, abs(typ_auc / expected_auc - 1) < 0.02)
+```
+
+## Comparison against published NCA
+
+Rolan (2025) does not tabulate per-dose NCA Cmax or AUC values; it reports the
+model-derived mean elimination half-life of 9.36 h (95% CI 8.58-10.51 h; Table 2
+footnote) and notes from the earlier SAD/MAD trials that peak plasma
+concentrations occur at 4-6 h with a terminal half-life of 10-14 h (Results,
+"Data From the SAD and MAD Trials"). The table below compares the simulated
+single-dose PKNCA elimination half-life against the Table 2 model-derived
+reference value (9.36 h), followed by the full single-dose and steady-state
+PKNCA summary across 5, 10, and 20 mg QD.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "5 mg SD",  9.36,
+  "10 mg SD", 9.36,
+  "20 mg SD", 9.36
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_sd_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published elimination half-life (Rolan 2025 Table 2 footnote: 9.36 h). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_summary_tables}
+sd_summary <- as.data.frame(nca_sd_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("5 mg SD", "10 mg SD", "20 mg SD"))
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment"            = treatment,
+    "Cmax (ng/mL)"         = cmax,
+    "Tmax (h)"             = tmax,
+    "AUC0-inf (h*ng/mL)"   = aucinf.obs,
+    "Half-life (h)"        = half.life
+  )
+
+knitr::kable(
+  sd_summary,
+  digits  = 2,
+  caption = "Simulated single-dose PKNCA medians (n = 100 virtual subjects per dose group)."
+)
+
+ss_summary <- as.data.frame(nca_ss_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("5 mg QD (Day 7)", "10 mg QD (Day 7)", "20 mg QD (Day 7)")
+    )
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, cmin, cav, auclast) |>
+  dplyr::rename(
+    "Treatment"              = treatment,
+    "Cmax,ss (ng/mL)"        = cmax,
+    "Ctrough,ss (ng/mL)"     = cmin,
+    "Cavg,ss (ng/mL)"        = cav,
+    "AUC0-24,ss (h*ng/mL)"   = auclast
+  )
+
+knitr::kable(
+  ss_summary,
+  digits  = 2,
+  caption = "Simulated steady-state (Day 7, 144-168 h) PKNCA medians (n = 100 virtual subjects per dose group)."
+)
+```
+
+For the typical 70 kg subject (`zeroRe()`), PKNCA recovers an elimination
+half-life of `r sprintf("%.2f", typ_t12)` h (vs. 9.36 h in Table 2 footnote)
+and `AUC0-inf` of `r sprintf("%.1f", typ_auc)` h\*ng/mL after 10 mg (vs.
+exact `Dose / (CL/F) = 2100.8` h\*ng/mL), with simulated median `Tmax` around
+2.8-3.0 h (slightly shorter than the 4-6 h SAD/MAD noncompartmental range
+noted in Results, consistent with the high uncertainty on `ka` [%RSE 92.5%]
+and `ALAG` [%RSE 38.1%] from predominantly sparse clinical sampling).
+
+# Assumptions and deviations
+
+* **Reference body weight (70 kg assumed)**: Table 2 reports a body-weight
+  exponent of `1.00` on `V/F` without uncertainty (encoded as `fixed(1.00)`),
+  but neither the centering weight nor baseline cohort body weights were
+  published. The maintainers adopted the standard adult reference weight of
+  70 kg, which reproduces both the Table 2 footnote elimination half-life
+  (9.36 h) and the steady-state concentration medians in Figures 2B and 2C.
+* **Residual unexplained variability not published**: Neither the main article
+  nor the supplement reports residual error estimates or error structure. The
+  maintainers encoded `propSd <- fixed(0)` rather than inventing a residual
+  variance; simulated outputs therefore reflect structural kinetics and
+  between-subject variability without assay noise.
+* **Off-diagonal OMEGA covariances not published**: Methods states that a full
+  omega block was estimated across all four parameters (`CL/F`, `V/F`, `ka`,
+  `ALAG`), whereas Table 2 tabulates only the four diagonal between-participant
+  variability CV% values. The packaged model encodes the diagonal variances via
+  `omega^2 = log(CV^2 + 1)` without fabricating off-diagonal covariances.
+* **Study-specific Day-1 relative bioavailability terms not published**:
+  Methods states that separate relative bioavailability terms were fitted for
+  Day-1 PK data from the XanADu and XanaHES trials, but those estimates were
+  omitted from Table 2. The packaged model retains nominal bioavailability
+  (`F = 1`, with apparent `CL/F` and `V/F`), so simulated steady-state
+  concentrations (Weeks 2-12) match Figures 2B and 2C while simulated Week 0
+  (Day 1) concentrations are higher than the observed Day-1 medians.
+* **Figure 2C caption discrepancy in the source article**: The caption of
+  Figure 2C refers to "participants with AD in the XanaMIA-DR/ACW0005 trial",
+  whereas Methods ("Population Pharmacokinetics"), Results ("Population
+  Pharmacokinetics"), and Table 1 confirm that the PPK analysis pooled
+  ACW0001 (MAD), ACW0002 (XanADu, 10 mg QD for 12 weeks in AD patients), and
+  ACW0003 (XanaHES, 20 mg QD for 12 weeks in healthy older volunteers), while
+  ACW0005 (XanaMIA-DR) was a 6-week study in cognitively normal older
+  volunteers. Figure 2C is therefore replicated using the ACW0002 (10 mg QD,
+  12-week) regimen.
+* **Virtual cohort body weight distribution**: Because baseline weight
+  distributions were not tabulated in Rolan (2025), virtual subjects were drawn
+  from a log-normal distribution centered at 70 kg (log-SD 0.20, truncated to
+  45-120 kg).
+* **Lagged-dose event table conventions**: Subject covariates are time-fixed
+  and populated on all dose and observation records; every `rxSolve()` call
+  passes `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly.
+* **Errata check**: As of 2026-12-18, no correction or erratum notice was
+  associated with DOI `10.1002/cpdd.1496` in the PMC JATS XML record (last PMC
+  update 2026-06-07).
