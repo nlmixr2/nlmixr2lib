@@ -5594,6 +5594,8 @@ navbar:
         href: articles/Li_2025_levamlodipine.html
       - text: "Levetiracetam (BilbaoMeseguer 2021)"
         href: articles/BilbaoMeseguer_2021_levetiracetam.html
+      - text: "Levetiracetam (Chykharivska 2025)"
+        href: articles/Chykharivska_2025_levetiracetam.html
       - text: "Levetiracetam (Damnjanovic 2023)"
         href: articles/Damnjanovic_2023_pediatric_antiepileptics.html
       - text: "Levetiracetam (Johnson 2025)"
@@ -12107,6 +12109,7 @@ articles:
   - articles/Chung_2013_vancomycin
   - articles/Chung_2021_GC1118
   - articles/Chung_2026_vancomycin
+  - articles/Chykharivska_2025_levetiracetam
   - articles/Cirincione_2017_exenatide
   - articles/Cirincione_2017_exenatide_er
   - articles/Cirincione_2017_exenatide_qt
