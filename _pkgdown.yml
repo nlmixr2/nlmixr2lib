@@ -4710,6 +4710,8 @@ navbar:
         href: articles/Ryu_2021_hyaluronicAcid_fillers_mouse.html
       - text: "Hydrochlorothiazide (Song 2013)"
         href: articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide.html
+      - text: "Hydrocortisone (Bindellini 2024)"
+        href: articles/Bindellini_2024_hydrocortisone.html
       - text: "Hydrocortisone (Stachanow 2023)"
         href: articles/Stachanow_2023_hydrocortisone.html
       - text: "Hydromorphone (Gao 2026)"
@@ -11790,6 +11792,7 @@ articles:
   - articles/Biliouris_2018_nusinersen
   - articles/Billard_1995_methoxsalen
   - articles/Bilous_2019_nsclc_brain_metastasis
+  - articles/Bindellini_2024_hydrocortisone
   - articles/Bindellini_2025_cefazolin
   - articles/Bins_2019_pazopanib
   - articles/Birgersson_2016_artemisinin
