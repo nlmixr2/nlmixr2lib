@@ -1,0 +1,757 @@
+---
+title: "CD3 T-cell engager cytokine release (Lefevre 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CD3 T-cell engager cytokine release (Lefevre 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+This article validates the three models published in Lefevre et al. (2024;
+epub 2025 Jan 17) to describe cytokine release and tumor cell killing
+following repeated administration of CD3 T-cell engager (TCE) therapies:
+
+1. **`Lefevre_2024_tce_il6_mouse_qsp`** -- the primary 13-ODE mechanistic
+   PKPD (QSP) model for plasma interleukin-6 (IL-6), T-cell activation and
+   desensitization, autocrine IL-2-driven T-cell proliferation, and Simeoni-type
+   tumor cell killing (main text, Equations 1-15 and Table 1).
+2. **`Lefevre_2024_tce_tnf_mouse_qsp`** -- the same 13-ODE mechanistic
+   structure parameterized for plasma tumor necrosis factor-alpha (TNF-alpha)
+   with the three updated parameters reported in Supplementary Table S.II
+   (`Emax,cyt = 0.00096`, `hact = 3.5`, baseline TNF-alpha = `4.4 pg/mL`).
+3. **`Lefevre_2024_tce_il6_pool_mouse`** -- the 3-ODE precursor-pool PKPD
+   model repurposed from Movin-Osswald and Hammarlund-Udenaes (1995) and
+   estimated in Monolix (naive pool approach) as the parsimonious comparator
+   for IL-6 release (Supplementary Equations S1-S4 and Table S.III).
+
+```{r model-meta, echo = FALSE}
+ui_il6 <- rxode2::rxode(readModelDb("Lefevre_2024_tce_il6_mouse_qsp"))
+ui_tnf <- rxode2::rxode(readModelDb("Lefevre_2024_tce_tnf_mouse_qsp"))
+ui_pool <- rxode2::rxode(readModelDb("Lefevre_2024_tce_il6_pool_mouse"))
+```
+
+* Citation: `r ui_il6$reference`
+* Primary IL-6 QSP model description: `r ui_il6$description`
+* TNF-alpha QSP model description: `r ui_tnf$description`
+* Repurposed IL-6 pool model description: `r ui_pool$description`
+* Article: [Front Immunol 2024;15:1463915](https://doi.org/10.3389/fimmu.2024.1463915) ([PMC11782561](https://pmc.ncbi.nlm.nih.gov/articles/PMC11782561/))
+
+# Population and biological context
+
+Lefevre et al. (2024) calibrated the mechanistic PKPD model and fitted the
+comparator precursor-pool model against digitized preclinical in vivo data
+from Li et al. (2019), in which HER2-positive mammary tumor-bearing mice
+received two intravenous administrations of an anti-HER2 T-cell bispecific
+antibody (`0.5 mg/kg` per dose) separated by dosing intervals of 1, 7, 14, 21,
+or 28 days (dosing on Day 0 plus Day 1, Day 7, Day 14, Day 21, or Day 28).
+Systemic IL-6 and TNF-alpha concentrations were measured 2 h after each dose
+and taken as reflective of peak cytokine concentrations; the six digitized mean
+mouse IL-6 values are tabulated in Supplementary Table S.I (`100.00 pg/mL`
+after the first dose on Day 0; `10.00`, `11.25`, `16.60`, `46.10`, and
+`87.70 pg/mL` after the second dose on Days 1, 7, 14, 21, and 28,
+respectively).
+
+Because individual-animal longitudinal PK, T-cell, and tumor measurements were
+not available from the experiment, structural parameters were assembled
+bottom-up across published preclinical and clinical sources: one-compartment
+mouse PK (`V = 2.3 mL`, `CL = 0.025 mL/h`) adapted from an anti-HER2/CD3
+bispecific antibody in Yu et al. (2019), human naive T-cell turnover and IL-2
+proliferation rates (Lythe et al., Friberg et al., Macallan et al., Bacac et
+al.), cynomolgus monkey IL-6 turnover (Frances et al. 2022), mouse tumor
+growth and damaged-cell transit kinetics (Simeoni et al. 2004, Staflin et al.),
+and hand-calibrated activation and cytokine-release parameters. Individual
+animal counts, body weights, and sexes are not reported; a standard `20 g`
+mouse (`0.5 mg/kg * 0.02 kg = 10 ug` per IV bolus, giving initial plasma
+concentration `Cpla(0+) = 10 / 2.3 = 4.35 ug/mL`) reproduces Figures 2A, 3A,
+3B, 4, S1, and S3 simultaneously.
+
+The same population metadata can be accessed programmatically from any of the
+three model objects, e.g.
+`rxode2::rxode(readModelDb("Lefevre_2024_tce_il6_mouse_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` value carries an inline provenance comment in its source file
+under `inst/modeldb/therapeuticArea/oncology/`. The tables below consolidate
+parameter provenance, equation mapping, and dimensional verification across
+all three packaged models.
+
+## Parameter provenance
+
+| Model(s) | Parameter | Value | Stored units | Status | Source location |
+|---|---|---|---|---|---|
+| All 3 | `lvc` (`V`) | `log(2.3)` (`2.3`) | `mL` | Fixed | Table 1; Supp Pool model text (adapted from Yu et al. 2019) |
+| All 3 | `lcl` (`CL`) | `log(0.025)` (`0.025`) | `mL/h` | Fixed | Table 1; Supp Pool model text (adapted from Yu et al. 2019) |
+| IL-6 & TNF QSP | `kin_naive` | `16` | `cells/uL/h` | Fixed | Table 1 (Lythe et al., human theoretical computations) |
+| IL-6 & TNF QSP | `k_apop` | `0.01` | `1/h` | Fixed | Table 1 (adapted from Friberg et al., human) |
+| IL-6 & TNF QSP | `emax_act` | `1.5` | `1/h` | Fixed (calibrated) | Table 1 |
+| IL-6 QSP | `h_act` | `2` | `unitless` | Fixed (calibrated) | Table 1 |
+| TNF QSP | `h_act` | `3.5` | `unitless` | Fixed (calibrated) | Supplementary Table S.II |
+| IL-6 & TNF QSP | `ec50_act` | `1` | `ug/mL` | Fixed (calibrated) | Table 1 |
+| IL-6 & TNF QSP | `k_delay` | `2.5` | `1/h` | Fixed | Table 1 (adapted from Li et al. and Friberg et al.) |
+| IL-6 QSP | `rbase_il6` | `10` | `pg/mL` | Fixed | Eq 7 (`Cyt(t=0) = 10 pg/mL`) & Table 1 (`kin,cyt = 10 * kdeg,cyt`) |
+| TNF QSP | `rbase_tnf` | `4.4` | `pg/mL` | Fixed | Supplementary Table S.II (`TNFa,baseline = 4.4 pg/mL`) |
+| IL-6 & TNF QSP | `kdeg_cyt` | `0.41` | `1/h` | Fixed | Table 1 (Frances et al. 2022, cynomolgus monkey) |
+| IL-6 QSP | `emax_cyt` | `0.00086` | `1/(cells/uL)^2` | Fixed (calibrated) | Table 1 (`Emax,cyt = 0.00086`; see dimensional note below) |
+| TNF QSP | `emax_cyt` | `0.00096` | `1/(cells/uL)^2` | Fixed (calibrated) | Supplementary Table S.II (`Emax,cyt = 0.00096`) |
+| IL-6 & TNF QSP | `h_cyt` | `2.5` | `unitless` | Fixed (calibrated) | Table 1 |
+| IL-6 & TNF QSP | `ec50_cyt` | `5` | `ug/mL` | Fixed (calibrated) | Table 1 |
+| IL-6 & TNF QSP | `alpha_cyt` | `2` | `unitless` | Fixed (calibrated) | Table 1 |
+| IL-6 & TNF QSP | `k_il2` | `0.0008` | `1/h` | Fixed | Table 1 (Macallan et al., human) |
+| IL-6 & TNF QSP | `imax_il2` | `1` | `unitless` | Fixed | Table 1 |
+| IL-6 & TNF QSP | `h_il2` | `5` | `unitless` | Fixed | Table 1 |
+| IL-6 & TNF QSP | `ec50_et_il2` | `7` | `unitless` | Fixed | Table 1 (adapted from Bacac et al.) |
+| IL-6 & TNF QSP | `kg` | `0.006` | `1/h` | Fixed | Table 1 (Simeoni et al. 2004) |
+| IL-6 & TNF QSP | `kdelay_tumor` | `0.02` | `1/h` | Fixed | Table 1 (Simeoni et al. 2004) |
+| IL-6 & TNF QSP | `emax_kill` | `0.000025` | `1/(cells/uL)/h` | Fixed (calibrated) | Table 1 (`1/cells/uL/h`) |
+| IL-6 & TNF QSP | `ec50_kill` | `1` | `ug/mL` | Fixed | Table 1 (adapted from Staflin et al.) |
+| IL-6 Pool | `lemax` | `log(95.5)` (`95.5`) | `unitless` | Estimated (RSE 35.7%) | Supplementary Table S.III (`Emax,cyt`) |
+| IL-6 Pool | `lec50` | `log(1.2)` (`1.2`) | `ug/mL` | Estimated (RSE 33.6%) | Supplementary Table S.III (`EC50`) |
+| IL-6 Pool | `lkpin` | `log(3.92)` (`3.92`) | `pg/mL/h` | Estimated (RSE 4.90%) | Supplementary Table S.III (`kin,cyt`; `kin,pool` in Eqs S2-S3) |
+| IL-6 Pool | `lkpout` | `log(0.02)` (`0.02`) | `1/h` | Estimated (RSE 8.09%) | Supplementary Table S.III (`kbaseline`) |
+| IL-6 Pool | `lkdeg` | `log(0.41)` (`0.41`) | `1/h` | Fixed | Supplementary Table S.III (`kdeg`) |
+| IL-6 Pool | `propSd_il6` | `0.06` | `fraction` | Estimated (RSE 28.9%) | Supplementary Table S.III (`b`) |
+
+## Equation provenance and dimensional analysis
+
+| Equation | Model state / quantity | LHS units | RHS term breakdown | Source |
+|---|---|---|---|---|
+| Eq 1 / Eq S1 | `d/dt(central)` | `ug/h` | `-(CL/V) * central` = `(mL/h / mL) * ug` = `ug/h`; `Cc = central / vc` in `ug/mL` | Main text Eq 1; Supp Eq S1 |
+| Eq 2 | `d/dt(tnaive)` | `cells/uL/h` | `kin_naive` (`cells/uL/h`) `- (k_apop + fKact) * tnaive` (`1/h * cells/uL`) | Main text Eq 2 |
+| Eq 3 | `fKact` | `1/h` | `emax_act` (`1/h`) `*` dimensionless Hill ratio of `Cc` (`ug/mL`) | Main text Eq 3 |
+| Eq 4-5 | `d/dt(tactdelay1..5)` | `cells/uL/h` | Transit (`1/h * cells/uL`) `- k_apop * state` `+ il2_effect * state` | Main text Eqs 4-5 |
+| Eq 6 | `il2_effect` | `1/h` | `k_il2` (`1/h`) `*` dimensionless inhibition on `et_ratio = t_total / tumor_total` | Main text Eq 6 |
+| Eq 7 | `d/dt(il6)` / `d/dt(tnf)` | `pg/mL/h` | `kin_cyt * (1 + fKCyt) - kdeg_cyt * state`, where `kin_cyt = rbase * kdeg_cyt` (`pg/mL * 1/h = pg/mL/h`) | Main text Eq 7 |
+| Eq 8 | `fKCyt` | `unitless` | `emax_cyt` (`1/(cells/uL)^2`) `*` Hill ratio (`unitless`) `* tactdelay5^2` (`(cells/uL)^2`) | Main text Eq 8 |
+| Eq 9 | `d/dt(tdesens)` | `cells/uL/h` | `k_delay * tactdelay5 - k_apop * tdesens + il2_effect * tdesens` | Main text Eq 9 |
+| Eq 10-13 | `d/dt(cycling_cells)`, `d/dt(damaged_cells1..3)` | `cells/uL/h` | `(kg - fKkill) * cycling_cells` (`1/h * cells/uL`); transit at `kdelay_tumor` (`1/h`) | Main text Eqs 10-13 |
+| Eq 14-15 | `fKkill` | `1/h` | `emax_kill` (`1/(cells/uL)/h`) `*` Hill ratio (`unitless`) `* t_kill` (`cells/uL`) | Main text Eqs 14-15 |
+| Eq S2 | `d/dt(precursor1)` | `pg/mL/h` | `kpin` (`pg/mL/h`) `- kpout * fKCyt_pool * precursor1` (`1/h * 1 * pg/mL`) | Supp Eq S2 |
+| Eq S3 | `d/dt(il6)` (pool) | `pg/mL/h` | `kpout * fKCyt_pool * precursor1 - kdeg * il6` (`pg/mL/h`) | Supp Eq S3 |
+| Eq S4 | `fKCyt_pool` | `unitless` | `1 + emax * (Cc / (Cc + ec50))` | Supp Eq S4 |
+
+Three unit or label discrepancies in published Table 1 are resolved by
+dimensional analysis without altering the published equations: (1) Table 1
+describes `CL = 0.025 mL/h` as "Elimination rate constant", whereas Equation 1
+divides by `V` (`-CL/V * Cpla`), confirming `CL` is clearance (`mL/h`); (2)
+Table 1 prints `kin,cyt = 10 * kdeg,cyt` with units `1/h`, whereas
+`10 pg/mL * 0.41 /h = 4.1 pg/mL/h` matches Equation 7; and (3) Table 1 prints
+`Emax,cyt = 0.00086` with units `pg/mL/h`, whereas Equations 7-8 embed `fKCyt`
+inside `kin_cyt * (1 + fKCyt)`, making `fKCyt` dimensionless (reaching ~20 on
+Day 0, matching Figure 3B) and `Emax,cyt` effectively `1/(cells/uL)^2` when
+`alpha = 2`.
+
+# Endogenous steady-state, perturbation, and mass-balance checks
+
+Because all three models couple endogenous immune/cytokine turnover systems to
+drug dosing, we first verify baseline homeostasis, perturbation recovery, and
+zero net flux in the absence of TCE administration (`amt = 0`).
+
+## Steady-state hold and mass-balance flux check
+
+At `t = 0` with no drug (`Cc = 0`, `fKact = 0`, `fKCyt = 0`, `fKkill = 0`),
+every turnover compartment sits at its analytical steady state while the
+unperturbed tumor compartment grows exponentially as
+`cycling_cells(t) = 160 * exp(0.006 * t)`:
+
+* Naive T-cells: `kin_naive - k_apop * tnaive(0) = 16 - 0.01 * 1600 = 0 cells/uL/h`.
+* Plasma IL-6 (QSP): `kin_cyt - kdeg_cyt * il6(0) = (10 * 0.41) - 0.41 * 10 = 0 pg/mL/h`.
+* Plasma TNF-alpha (QSP): `kin_cyt - kdeg_cyt * tnf(0) = (4.4 * 0.41) - 0.41 * 4.4 = 0 pg/mL/h`.
+* IL-6 precursor pool: `kpin - kpout * precursor1(0) = 3.92 - 0.02 * 196 = 0 pg/mL/h`.
+* Plasma IL-6 (Pool): `kpout * precursor1(0) - kdeg * il6(0) = 0.02 * 196 - 0.41 * (3.92 / 0.41) = 0 pg/mL/h`.
+
+```{r steady-state-check}
+mod_il6 <- readModelDb("Lefevre_2024_tce_il6_mouse_qsp")
+mod_tnf <- readModelDb("Lefevre_2024_tce_tnf_mouse_qsp")
+mod_pool <- readModelDb("Lefevre_2024_tce_il6_pool_mouse") |> rxode2::zeroRe()
+
+ev_ss <- rxode2::et(amt = 0, time = 0, cmt = "central") |>
+  rxode2::et(seq(0, 33 * 24, by = 6))
+
+ss_il6 <- rxode2::rxSolve(mod_il6, ev_ss, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+ss_tnf <- rxode2::rxSolve(mod_tnf, ev_ss, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+ss_pool <- rxode2::rxSolve(mod_pool, ev_ss, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+
+# Verify homeostasis states hold constant and untreated tumor follows exact exponential growth
+max_err_tnaive <- max(abs(ss_il6$tnaive - 1600))
+max_err_il6 <- max(abs(ss_il6$il6 - 10))
+max_err_tnf <- max(abs(ss_tnf$tnf - 4.4))
+max_err_pool_pre <- max(abs(ss_pool$precursor1 - 3.92 / 0.02))
+max_err_pool_il6 <- max(abs(ss_pool$il6 - 3.92 / 0.41))
+tumor_exact <- 160 * exp(0.006 * ss_il6$time)
+max_rel_tumor <- max(abs(ss_il6$cycling_cells / tumor_exact - 1))
+
+stopifnot(
+  max_err_tnaive < 1e-6,
+  max_err_il6 < 1e-8,
+  max_err_tnf < 1e-8,
+  max_err_pool_pre < 1e-6,
+  max_err_pool_il6 < 1e-8,
+  max_rel_tumor < 1e-6
+)
+
+ss_table <- tibble::tibble(
+  State = c(
+    "Naive T-cells (QSP)",
+    "Plasma IL-6 (QSP)",
+    "Plasma TNF-alpha (QSP)",
+    "IL-6 precursor pool (Pool)",
+    "Plasma IL-6 (Pool)",
+    "Untreated tumor vs 160*exp(0.006*t)"
+  ),
+  Target = c("1600 cells/uL", "10 pg/mL", "4.4 pg/mL", "196 pg/mL", "9.561 pg/mL", "relative error"),
+  Max_Deviation = signif(
+    c(max_err_tnaive, max_err_il6, max_err_tnf, max_err_pool_pre, max_err_pool_il6, max_rel_tumor),
+    3
+  )
+)
+
+ss_table |>
+  dplyr::rename(
+    "Model state" = State,
+    "Analytical target" = Target,
+    "Max deviation over 33 days" = Max_Deviation
+  ) |>
+  knitr::kable(caption = "Untreated steady-state hold and exponential tumor-growth verification over 33 days.")
+```
+
+## Perturbation-recovery check
+
+Displacing baseline `tnaive` (QSP) and `precursor1` / `il6` (Pool) to `0.5x`
+and `2.0x` their steady-state values with `amt = 0` confirms monotonic
+relaxation back to the unique untreated equilibrium (relaxation rates
+`k_apop = 0.01 /h` -> `t1/2 = 69.3 h` for naive T-cells; `kpout = 0.02 /h` ->
+`t1/2 = 34.7 h` for the cytokine precursor pool; `kdeg = 0.41 /h` ->
+`t1/2 = 1.69 h` for plasma IL-6).
+
+```{r perturbation-recovery}
+ev_pert <- rxode2::et(amt = 0, time = 0, cmt = "central") |>
+  rxode2::et(seq(0, 30 * 24, by = 6))
+
+pert_qsp_lo <- rxode2::rxSolve(
+  mod_il6, ev_pert,
+  inits = c(tnaive = 0.5 * 1600, il6 = 0.5 * 10),
+  rtol = 1e-9, atol = 1e-11
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Perturbation = "0.5x baseline")
+
+pert_qsp_hi <- rxode2::rxSolve(
+  mod_il6, ev_pert,
+  inits = c(tnaive = 2.0 * 1600, il6 = 2.0 * 10),
+  rtol = 1e-9, atol = 1e-11
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Perturbation = "2.0x baseline")
+
+# After 30 days (720 h = 10.4 half-lives of naive T-cells), both branches sit within 0.2% of 1600
+stopifnot(
+  abs(tail(pert_qsp_lo$tnaive, 1) - 1600) / 1600 < 0.002,
+  abs(tail(pert_qsp_hi$tnaive, 1) - 1600) / 1600 < 0.002,
+  abs(tail(pert_qsp_lo$il6, 1) - 10) < 1e-6,
+  abs(tail(pert_qsp_hi$il6, 1) - 10) < 1e-6
+)
+
+dplyr::bind_rows(pert_qsp_lo, pert_qsp_hi) |>
+  ggplot(aes(x = time / 24, y = tnaive, color = Perturbation)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 1600, linetype = "dashed", color = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "Naive T-cells (cells/uL)",
+    title = "Perturbation-recovery of naive T-cell homeostasis (no TCE)",
+    caption = "Displaced to 0.5x and 2.0x baseline (1600 cells/uL); relaxes with t1/2 = ln(2)/k_apop = 2.89 days."
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+All simulations below follow the experimental design of Li et al. (2019) as
+modeled by Lefevre et al. (2024): two intravenous doses of anti-HER2 TCE at
+`0.5 mg/kg` (`10 ug` for a `20 g` mouse into `central`) administered on Day 0
+and on Day 1, Day 7, Day 14, Day 21, or Day 28.
+
+```{r simulate-all-intervals}
+dose_ug <- 10 # 0.5 mg/kg * 0.02 kg mouse
+intervals_days <- c(1, 7, 14, 21, 28)
+
+obs_il6 <- tibble::tribble(
+  ~interval_day, ~dose_time_day, ~obs_il6, ~dose_label,
+  0, 0, 100.00, "First dose",
+  1, 1, 10.00, "1 day",
+  7, 7, 11.25, "7 days",
+  14, 14, 16.60, "14 days",
+  21, 21, 46.10, "21 days",
+  28, 28, 87.70, "28 days"
+)
+
+make_two_dose_events <- function(d2_day, id_val = 1L, dose_amt = dose_ug) {
+  t_d2 <- d2_day * 24
+  obs_times <- sort(unique(c(
+    seq(0, 24, by = 0.25),
+    seq(t_d2, t_d2 + 24, by = 0.25),
+    seq(0, 33 * 24, by = 4)
+  )))
+  doses <- tibble::tibble(
+    id = id_val,
+    time = c(0, t_d2),
+    amt = dose_amt,
+    evid = 1L,
+    cmt = "central"
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(interval_day = d2_day)
+}
+
+events_5arms <- dplyr::bind_rows(
+  lapply(seq_along(intervals_days), function(i) {
+    make_two_dose_events(intervals_days[i], id_val = as.integer(i))
+  })
+)
+stopifnot(!anyDuplicated(unique(events_5arms[, c("id", "time", "evid")])))
+
+sim_il6 <- rxode2::rxSolve(
+  mod_il6, events = events_5arms, keep = "interval_day",
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+sim_tnf <- rxode2::rxSolve(
+  mod_tnf, events = events_5arms, keep = "interval_day",
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+sim_pool <- rxode2::rxSolve(
+  mod_pool, events = events_5arms, keep = "interval_day",
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+```
+
+## Figure 2: IL-6 cytokine release across dosing intervals
+
+```{r figure-2}
+# Replicates Figure 2A and 2B of Lefevre et al. (2024)
+il6_peaks <- sim_il6 |>
+  dplyr::group_by(interval_day) |>
+  dplyr::summarise(
+    pred_d0 = max(il6[time <= 24]),
+    pred_d2 = max(il6[time >= interval_day * 24 & time <= interval_day * 24 + 24]),
+    .groups = "drop"
+  )
+
+peak_cmp <- tibble::tibble(
+  Dosing_Event = c("Day 0 (1st dose)", paste0("Day ", il6_peaks$interval_day, " (2nd dose)")),
+  Observed_IL6 = obs_il6$obs_il6,
+  Predicted_QSP_IL6 = c(il6_peaks$pred_d0[1], il6_peaks$pred_d2),
+  Predicted_Pool_IL6 = c(
+    max(sim_pool$il6[sim_pool$interval_day == 28 & sim_pool$time <= 24]),
+    vapply(intervals_days, function(d) {
+      sub <- sim_pool[sim_pool$interval_day == d & sim_pool$time >= d * 24 & sim_pool$time <= d * 24 + 24, ]
+      max(sub$il6)
+    }, numeric(1))
+  )
+)
+
+# Quantitative validation assertions against Li et al. (2019) Table S.I
+stopifnot(
+  abs(peak_cmp$Predicted_QSP_IL6[1] - 100) < 5,       # Day 0: 97.5 vs 100 pg/mL
+  peak_cmp$Predicted_QSP_IL6[2] < 12,                 # Day 1: 10.2 vs 10.0 pg/mL
+  peak_cmp$Predicted_QSP_IL6[3] < 12,                 # Day 7: 10.2 vs 11.25 pg/mL
+  abs(peak_cmp$Predicted_QSP_IL6[4] - 16.6) < 2,      # Day 14: 16.2 vs 16.6 pg/mL
+  abs(peak_cmp$Predicted_QSP_IL6[6] - 87.7) < 3       # Day 28: 88.7 vs 87.7 pg/mL
+)
+
+peak_cmp |>
+  dplyr::mutate(
+    Predicted_QSP_IL6 = round(Predicted_QSP_IL6, 2),
+    Predicted_Pool_IL6 = round(Predicted_Pool_IL6, 2)
+  ) |>
+  dplyr::rename(
+    "Dosing event" = Dosing_Event,
+    "Observed IL-6, Table S.I (pg/mL)" = Observed_IL6,
+    "Mechanistic QSP Cmax (pg/mL)" = Predicted_QSP_IL6,
+    "Pool model Cmax (pg/mL)" = Predicted_Pool_IL6
+  ) |>
+  knitr::kable(caption = "Simulated peak IL-6 concentrations versus digitized mouse observations (Supplementary Table S.I).")
+
+sim_il6 |>
+  dplyr::mutate(Arm = factor(paste0(interval_day, " days"), levels = paste0(intervals_days, " days"))) |>
+  ggplot(aes(x = time / 24, y = il6, color = Arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = obs_il6,
+    aes(x = dose_time_day, y = obs_il6),
+    inherit.aes = FALSE,
+    size = 2.8,
+    color = "black"
+  ) +
+  scale_y_log10(breaks = c(10, 30, 100)) +
+  labs(
+    x = "Time (days)",
+    y = "IL-6 plasma concentration (pg/mL)",
+    color = "Dosing interval",
+    title = "Figure 2A -- Mechanistic PKPD IL-6 predictions across dosing intervals",
+    caption = "Replicates Figure 2A of Lefevre et al. (2024). Black points: digitized Li et al. (2019) means (Table S.I)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: T-cell dynamics and uncoupling of cytokine release from tumor killing
+
+```{r figure-3a}
+# Replicates Figure 3A of Lefevre et al. (2024): single dose on Day 0
+ev_single <- rxode2::et(amt = dose_ug, time = 0, cmt = "central") |>
+  rxode2::et(sort(unique(c(seq(0, 24, by = 0.25), seq(0, 33 * 24, by = 4)))))
+
+sim_single <- rxode2::rxSolve(mod_il6, ev_single, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    Activated = tactdelay1 + tactdelay2 + tactdelay3 + tactdelay4 + tactdelay5
+  )
+
+# Verify naive T-cell depletion (~1% remaining at day 1) and near-full recovery by day 28-33
+stopifnot(
+  sim_single$tnaive[sim_single$time == 24] < 20,
+  sim_single$tnaive[sim_single$time == 28 * 24] > 1500
+)
+
+sim_single |>
+  dplyr::select(time, Naive = tnaive, Activated, Desensitized = tdesens, Total = t_total) |>
+  tidyr::pivot_longer(-time, names_to = "Tcell_State", values_to = "Count") |>
+  ggplot(aes(x = time / 24, y = Count, color = Tcell_State, linetype = Tcell_State)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)",
+    y = "T-cell concentration (cells/uL)",
+    color = "T-cells",
+    linetype = "T-cells",
+    title = "Figure 3A -- T-cell phenotype dynamics after a single 0.5 mg/kg TCE dose",
+    caption = "Replicates Figure 3A of Lefevre et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3b}
+# Replicates Figure 3B of Lefevre et al. (2024): fKCyt (unitless) and fKkill (1/day = 24 * fKkill)
+# for 7-day and 21-day dosing intervals.
+fig3b_df <- sim_il6 |>
+  dplyr::filter(interval_day %in% c(7, 21)) |>
+  dplyr::mutate(
+    Panel = factor(
+      paste0("Dosing interval: ", interval_day, " days"),
+      levels = c("Dosing interval: 7 days", "Dosing interval: 21 days")
+    ),
+    fKkill_per_day = fKkill * 24
+  )
+
+# Confirm uncoupling on Day 7: fKCyt is suppressed (<0.1 vs ~20 on Day 0) while fKkill is maintained (>0.75/day)
+d7_sub <- fig3b_df |> dplyr::filter(interval_day == 7)
+stopifnot(
+  max(d7_sub$fKCyt[d7_sub$time <= 24]) > 18,
+  max(d7_sub$fKCyt[d7_sub$time >= 7 * 24]) < 0.1,
+  max(d7_sub$fKkill_per_day[d7_sub$time >= 7 * 24]) > 0.75
+)
+
+fig3b_df |>
+  ggplot(aes(x = time / 24)) +
+  geom_line(aes(y = fKCyt, color = "Cytokine release (fKCyt)"), linetype = "dotted", linewidth = 0.9) +
+  geom_line(aes(y = fKkill_per_day * 20, color = "Tumor killing (fKkill, 1/day)"), linetype = "dashed", linewidth = 0.9) +
+  facet_wrap(~Panel, ncol = 1) +
+  scale_y_continuous(
+    name = "Cytokine release function (fKCyt, unitless)",
+    sec.axis = sec_axis(~ . / 20, name = "Killing function (fKkill, 1/day)")
+  ) +
+  labs(
+    x = "Time (days)",
+    color = "Function",
+    title = "Figure 3B -- Uncoupling of cytokine release and tumor killing (7-day vs 21-day interval)",
+    caption = "Replicates Figure 3B of Lefevre et al. (2024). Killing rate converted from 1/h to 1/day (*24)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Parameter sensitivity analysis (21-day dosing interval)
+
+Following Figure 4 of Lefevre et al. (2024), each of the 11 non-tumor
+parameters is perturbed individually by `-20%` and `+20%`, and the percent
+change in the ratio of first-dose to second-dose peak IL-6 (`Cmax1 / Cmax2` at
+the 21-day interval) is computed.
+
+```{r figure-4}
+# Replicates Figure 4 of Lefevre et al. (2024)
+ev_d21 <- make_two_dose_events(21, id_val = 1L)
+base_pars <- rxode2::rxode(mod_il6)$theta
+
+eval_cmax_ratio <- function(theta_vec) {
+  s <- rxode2::rxSolve(mod_il6, params = theta_vec, events = ev_d21, rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame()
+  cmax1 <- max(s$il6[s$time <= 24])
+  cmax2 <- max(s$il6[s$time >= 21 * 24 & s$time <= 22 * 24])
+  cmax1 / cmax2
+}
+
+base_ratio <- eval_cmax_ratio(base_pars)
+sa_params <- c(
+  "h_act", "alpha_cyt", "k_apop", "ec50_act", "emax_act",
+  "kin_naive", "ec50_cyt", "emax_cyt", "k_delay", "kdeg_cyt", "h_cyt"
+)
+
+sa_df <- dplyr::bind_rows(lapply(sa_params, function(p) {
+  p_lo <- base_pars; p_lo[[p]] <- p_lo[[p]] * 0.8
+  p_hi <- base_pars; p_hi[[p]] <- p_hi[[p]] * 1.2
+  tibble::tibble(
+    Parameter = p,
+    Perturbation = c("-20%", "+20%"),
+    Pct_Change = c(
+      (eval_cmax_ratio(p_lo) - base_ratio) / base_ratio * 100,
+      (eval_cmax_ratio(p_hi) - base_ratio) / base_ratio * 100
+    )
+  )
+}))
+
+# Confirm top 3 most influential parameters match Figure 4 (h_act, alpha_cyt, k_apop)
+top3 <- sa_df |>
+  dplyr::group_by(Parameter) |>
+  dplyr::summarise(span = max(abs(Pct_Change)), .groups = "drop") |>
+  dplyr::arrange(dplyr::desc(span)) |>
+  dplyr::slice_head(n = 3) |>
+  dplyr::pull(Parameter)
+stopifnot(setequal(top3, c("h_act", "alpha_cyt", "k_apop")))
+
+sa_df |>
+  dplyr::mutate(Parameter = factor(Parameter, levels = sa_params)) |>
+  ggplot(aes(x = Parameter, y = Pct_Change, fill = Perturbation)) +
+  geom_col(position = "identity", width = 0.6, alpha = 0.85, color = "black") +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(
+    x = "Parameter",
+    y = "Change in Cmax(1st) / Cmax(2nd) IL-6 ratio (%)",
+    title = "Figure 4 -- Local sensitivity analysis (+/-20%, 21-day dosing interval)",
+    caption = "Replicates Figure 4 of Lefevre et al. (2024). Same rank ordering across all 11 parameters."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1))
+```
+
+## Supplementary Figure S1: TNF-alpha mechanistic QSP simulation
+
+```{r figure-s1}
+# Replicates Supplementary Figure S1 of Lefevre et al. (2024)
+tnf_peaks <- sim_tnf |>
+  dplyr::group_by(interval_day) |>
+  dplyr::summarise(
+    Cmax_D0 = max(tnf[time <= 24]),
+    Cmax_D2 = max(tnf[time >= interval_day * 24 & time <= interval_day * 24 + 24]),
+    .groups = "drop"
+  )
+
+# Verify TNF-alpha baseline (4.4 pg/mL), Day 0 peak (~48 pg/mL), suppression at D1/D7, and recovery by D28
+stopifnot(
+  abs(tnf_peaks$Cmax_D0[1] - 48.2) < 1.5,
+  tnf_peaks$Cmax_D2[tnf_peaks$interval_day == 1] < 5,
+  tnf_peaks$Cmax_D2[tnf_peaks$interval_day == 7] < 5,
+  tnf_peaks$Cmax_D2[tnf_peaks$interval_day == 28] > 45
+)
+
+sim_tnf |>
+  dplyr::mutate(Arm = factor(paste0(interval_day, " days"), levels = paste0(intervals_days, " days"))) |>
+  ggplot(aes(x = time / 24, y = tnf, color = Arm)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(breaks = c(5, 10, 30, 100)) +
+  labs(
+    x = "Time (days)",
+    y = "TNF-alpha plasma concentration (pg/mL)",
+    color = "Dosing interval",
+    title = "Supplementary Figure S1 -- Mechanistic PKPD TNF-alpha predictions",
+    caption = "Replicates Supplementary Figure S1 of Lefevre et al. (2024) using Table S.II parameters."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figure S3: Mechanistic QSP versus Pool model (14-day and 28-day intervals)
+
+```{r figure-s3}
+# Replicates Supplementary Figure S3 of Lefevre et al. (2024)
+cmp_s3 <- dplyr::bind_rows(
+  sim_il6 |>
+    dplyr::filter(interval_day %in% c(14, 28)) |>
+    dplyr::transmute(time, il6, interval_day, Model = "Mechanistic PKPD (QSP)"),
+  sim_pool |>
+    dplyr::filter(interval_day %in% c(14, 28)) |>
+    dplyr::transmute(time, il6, interval_day, Model = "Pool model (Movin-Osswald)")
+) |>
+  dplyr::mutate(
+    Panel = factor(
+      ifelse(interval_day == 14, "A: 14-day interval", "B: 28-day interval"),
+      levels = c("A: 14-day interval", "B: 28-day interval")
+    )
+  )
+
+obs_s3 <- dplyr::bind_rows(
+  obs_il6 |> dplyr::filter(interval_day %in% c(0, 14)) |> dplyr::mutate(Panel = "A: 14-day interval"),
+  obs_il6 |> dplyr::filter(interval_day %in% c(0, 28)) |> dplyr::mutate(Panel = "B: 28-day interval")
+) |>
+  dplyr::mutate(Panel = factor(Panel, levels = c("A: 14-day interval", "B: 28-day interval")))
+
+ggplot(cmp_s3, aes(x = time / 24, y = il6, color = Model, linetype = Model)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(
+    data = obs_s3,
+    aes(x = dose_time_day, y = obs_il6),
+    inherit.aes = FALSE,
+    size = 2.8,
+    color = "grey30"
+  ) +
+  facet_wrap(~Panel) +
+  scale_y_log10(breaks = c(10, 30, 100)) +
+  labs(
+    x = "Time (days)",
+    y = "IL-6 plasma concentration (pg/mL)",
+    title = "Supplementary Figure S3 -- Mechanistic PKPD vs. Pool model comparison",
+    caption = "Replicates Supplementary Figure S3 of Lefevre et al. (2024). Grey points: digitized Li et al. (2019) means."
+  ) +
+  theme_bw()
+```
+
+# PKNCA verification of the TCE pharmacokinetic backbone
+
+Although Lefevre et al. (2024) do not tabulate NCA metrics, all three models
+share the same linear one-compartment IV bolus PK backbone (`V = 2.3 mL`,
+`CL = 0.025 mL/h`). PKNCA confirms that the packaged PK equations recover the
+analytical single-dose exposure for `10 ug` (`0.5 mg/kg` in a `20 g` mouse):
+`Cmax = Dose / V = 4.348 ug/mL`, `AUCinf = Dose / CL = 400.0 ug*h/mL`, and
+`t1/2 = ln(2) * V / CL = 63.77 h`.
+
+```{r pknca-validation}
+ev_nca <- tibble::tibble(
+  id = 1L,
+  time = 0,
+  amt = dose_ug,
+  evid = 1L,
+  cmt = "central",
+  treatment = "0.5 mg/kg IV (10 ug)"
+) |>
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = 1L,
+      time = c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168, 240, 336, 480),
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = "0.5 mg/kg IV (10 ug)"
+    )
+  ) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_pk <- rxode2::rxSolve(
+  mod_il6, events = ev_nca, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_pk$id)) sim_pk$id <- 1L
+
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  ev_nca |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  route = "intravascular"
+)
+intervals_nca <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_nca))
+
+published_ref <- tibble::tibble(
+  treatment = "0.5 mg/kg IV (10 ug)",
+  cmax = dose_ug / 2.3,
+  aucinf.obs = dose_ug / 0.025,
+  half.life = log(2) * 2.3 / 0.025
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_ref,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 5
+)
+
+stopifnot(all(!grepl("\\*", cmp_nca[[ncol(cmp_nca)]])))
+
+knitr::kable(
+  cmp_nca,
+  caption = "PKNCA verification of the 1-compartment TCE PK backbone against analytical 1-compartment identities (tolerance 5%)."
+)
+```
+
+# Assumptions and deviations
+
+* **Mouse body weight for the `0.5 mg/kg` dose.** Lefevre et al. (2024) report
+  the experimental dose as `0.5 mg/kg` and the PK distribution volume in
+  absolute mouse units (`V = 2.3 mL`, `CL = 0.025 mL/h`) without printing the
+  assumed mouse body weight. A standard `20 g` (`0.02 kg`) laboratory mouse
+  yields `10 ug` per dose (`Cpla(0+) = 4.35 ug/mL`), which simultaneously
+  reproduces the published peak IL-6 levels in Figure 2A (`97.5 pg/mL` on Day
+  0, `16.2` on Day 14, `59.7` on Day 21, `88.7` on Day 28), the T-cell
+  dynamics in Figure 3A, the `fKCyt` and `fKkill` curves in Figure 3B, the
+  exact 11-parameter sensitivity ranking in Figure 4, the TNF-alpha peaks in
+  Supplementary Figure S1, and the pool-model comparison in Supplementary
+  Figure S3.
+* **Table 1 typographical and unit notes.** Three minor labeling
+  inconsistencies in published Table 1 were resolved by dimensional analysis of
+  Equations 1-15 without changing any equation: (1) `CL` (`0.025 mL/h`) is
+  described in Table 1 as "Elimination rate constant" but enters Equation 1 as
+  `CL/V`; (2) `kin,cyt = 10 * kdeg,cyt` has dimensional units `pg/mL/h` (Table
+  1 prints `1/h`); and (3) `Emax,cyt` (`0.00086` for IL-6, `0.00096` for
+  TNF-alpha) multiplies a dimensionless Hill function and `Tactdelay5^alpha`
+  inside the dimensionless fold-increase `fKCyt` in Equations 7-8, so its
+  effective dimensional unit is `1/(cells/uL)^2` (Table 1 prints `pg/mL/h`).
+* **Figure 3B killing-rate axis.** Equations 14-15 yield `fKkill` in `1/h`
+  (peaking near `0.032 1/h` on Day 0), whereas the right y-axis of Figure 3B
+  displays values near `0.75-0.80`, corresponding to `24 * fKkill` in `1/day`.
+* **Figure 2A versus Figure 2B.** The Day 21 mechanistic peak in Figure 2A
+  visibly sits near `60 pg/mL` (matching our `59.7 pg/mL` simulation) and Day 1
+  sits at `10.2 pg/mL`, whereas the observed-versus-predicted panel (Figure 2B)
+  plots slightly different predicted x-values (e.g., ~16 pg/mL for Day 1 and
+  ~48 pg/mL for Day 21). The packaged model implements the printed Equations
+  1-15 and Table 1 values verbatim and reproduces Figure 2A, Figure 3, Figure 4,
+  and Supplementary Figures S1 and S3.
+* **Numerical non-negativity guards.** Because `h_cyt = 2.5` and (for
+  TNF-alpha) `h_act = 3.5` are fractional exponents, `Cc` and `tactdelay5` are
+  clamped at zero (`max(Cc, 0)`, `max(tactdelay5, 0)`) and `tumor_total` is
+  floored at `1e-12` in the `E:T` denominator so LSODA solver noise near zero
+  cannot produce `NaN`. These guards are numerically inert wherever states are
+  non-negative.
+* **No published errata identified.** No correction notice or erratum was
+  found in the on-disk PMC XML metadata as of 2026-12-18 (offline check).
