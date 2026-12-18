@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kurita 2022 remimazolam three-compartment PK and effect-site BIS / SEF95 PD models at baseline and during haemorrhagic shock ([doi:10.1097/EA9.0000000000000007](https://doi.org/10.1097/EA9.0000000000000007)) -- normovolaemic and unresuscitated haemorrhagic-shock swine.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
