@@ -2898,6 +2898,8 @@ navbar:
         href: articles/Eckernas_2023_dimethyltryptamine_EEG.html
       - text: "Dioxin mixture pbpk (Liu 2022)"
         href: articles/Liu_2022_dioxin_mixture_pbpk.html
+      - text: "Dioxin pbpk (Ying 2024)"
+        href: articles/Ying_2024_dioxin_pbpk.html
       - text: "DiroximelFumarate (Kuchimanchi 2022)"
         href: articles/Kuchimanchi_2022_diroximelFumarate.html
       - text: "Dndi6148 (Assmus 2026)"
@@ -15019,6 +15021,7 @@ articles:
   - articles/Yin_2024_erlotinib
   - articles/Yin_2024_soticlestat
   - articles/Yin_2026_ceftazidime
+  - articles/Ying_2024_dioxin_pbpk
   - articles/Yip_2021_carbamazepine
   - articles/Ynineb_2025_propofol_remifentanil
   - articles/Yoneyama_2017_emicizumab
