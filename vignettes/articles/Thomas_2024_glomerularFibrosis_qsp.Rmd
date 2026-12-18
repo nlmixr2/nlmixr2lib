@@ -1,0 +1,754 @@
+---
+title: "Glomerular fibrosis in diabetic kidney disease QSP model (Thomas 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glomerular fibrosis in diabetic kidney disease QSP model (Thomas 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model, include = FALSE}
+mod <- readModelDb("Thomas_2024_glomerularFibrosis_qsp")
+rxmod <- rxode2::rxode(mod)
+mod_meta <- rxmod$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article: <https://doi.org/10.3389/fphar.2024.1481768>
+  ([PMC11543426](https://pmc.ncbi.nlm.nih.gov/articles/PMC11543426/))
+* Supplementary Material (Sections S1-S2, Figures S1-S7):
+  <https://doi.org/10.3389/fphar.2024.1481768.s001>
+* Authors' deposited MATLAB implementation and fitted parameter archive:
+  <https://github.com/ashleefv/GlomerularFibrosis>
+  (<https://doi.org/10.5281/zenodo.7971796>)
+
+# Population and biological context
+
+Thomas and Ford Versypt (2024) developed a deterministic quantitative systems
+pharmacology (QSP) ordinary differential equation (ODE) model of glomerular
+fibrosis in diabetic kidney disease (DKD), adapting the lupus interstitial
+fibrosis framework of Hao et al. (2014) to the diabetic glomerulus. The network
+links chronic hyperglycemia to collagen IV accumulation through four sequential
+modules (Figure 1 of the paper):
+
+1. **Disease initiation**: elevated blood glucose stimulates formation of
+   advanced glycation end products (AGE, represented by
+   N-epsilon-(carboxymethyl)lysine, CML), which induces quiescent mesangial
+   cells (MC, held at constant tissue density) to secrete monocyte
+   chemoattractant protein-1 (MCP-1).
+2. **Immune cell recruitment**: MCP-1 recruits circulating monocytes/macrophages
+   into the glomerulus (MAC).
+3. **Mesangial cell activation**: recruited macrophages produce transforming
+   growth factor-beta (TGF-beta), which activates resident mesangial cells into
+   profibrotic activated mesangial cells (AMC).
+4. **Collagen production and degradation**: AMC produce excess collagen IV
+   (COL), while macrophages also secrete matrix metalloproteinase (MMP) and
+   tissue inhibitor of metalloproteinase (TIMP); MMP enzymatically degrades
+   collagen and is inhibited by binding to TIMP.
+
+Model parameters were calibrated sequentially against pooled literature datasets
+from spontaneously diabetic db/db mice (in vivo glomerular time series from 0 to
+24 weeks: blood glucose from 6 studies, AGE fold change from Sohn et al. 2013,
+F4/80+ macrophage fold change from 7 studies, TGF-beta1 area fold change from 4
+studies, alpha-SMA fold change from Wang et al. 2016, and collagen IV area fold
+change from 9 studies) together with rodent in vitro mesangial cell culture
+dose-response experiments (murine AGE-MCP from Lu et al. 2004; rat
+TGF-beta-alpha-SMA from Fu et al. 2013) and literature turnover and binding
+constants (Hao et al. 2014; Gineyts et al. 2000; Brings et al. 2017; Vempati
+et al. 2007; Supplementary Section S1).
+
+The same metadata is available programmatically from the packaged model:
+
+```{r population}
+str(mod_meta$population)
+```
+
+# Source trace and dimensional analysis
+
+## Parameter provenance
+
+Each `ini()` entry in
+`inst/modeldb/therapeuticArea/Thomas_2024_glomerularFibrosis_qsp.R` carries an
+in-file source-trace comment. The table below summarizes all packaged
+parameters, their fixed/estimated status, their published Table 1 values, and
+their provenance in the paper and authors' deposited MATLAB code
+(`GlomerularFibrosis.m`, `GlucoseInputFunc.m`, `parameter_vals.m`, and
+`ModelFitResultsFinal.mat`).
+
+```{r param-table}
+ini_df <- rxmod$iniDf
+param_trace <- tibble::tribble(
+  ~name,          ~paper_val,    ~source_loc,
+  "lambda_age",   "1.54e-5",     "Table 1 (Estimated); ModelFitResultsFinal.mat L_AGE",
+  "k_glu",        "3.37e-2",     "Table 1 (Estimated); ModelFitResultsFinal.mat K_GLU",
+  "n_glu",        "2.7",         "Table 1 (Estimated); ModelFitResultsFinal.mat n_GLU",
+  "mu_age",       "8.7e-3",      "Table 1 (Gineyts 2000; Brings 2017; ln(2)/80 day)",
+  "s_mcp",        "2.77e-10",    "Table 1 / Eq 12 (mu_MCP * MCP_vitro = 1.73 * 1.60e-10)",
+  "lambda_mcp",   "4.09e-10",    "Table 1 (Estimated, Lu 2004); parameter_vals.m L_MCP",
+  "k_age",        "1.14e-6",     "Table 1 (Estimated, Lu 2004); parameter_vals.m K_AGE",
+  "mu_mcp",       "1.73",        "Table 1 (Hao 2014)",
+  "lambda_mac",   "6.2e-2",      "Table 1 (Estimated); ModelFitResultsFinal.mat L_MAC",
+  "k_mcp",        "5.00e-9",     "Table 1 (Hao 2014)",
+  "n_mcp",        "5.38",        "Table 1 (Estimated); ModelFitResultsFinal.mat n_MCP",
+  "mac0",         "5.00e-5",     "Table 1 (Hao 2014)",
+  "mu_mac",       "1.5e-1",      "Table 1 (Estimated); ModelFitResultsFinal.mat mu_MAC",
+  "s_tgf",        "2.85e-7",     "Table 1 (Estimated); ModelFitResultsFinal.mat S_TGF",
+  "lambda_tgf",   "1.34e5",      "Table 1 (Estimated); ModelFitResultsFinal.mat L_TGF",
+  "mu_tgf",       "3.33e2",      "Table 1 (Hao 2014)",
+  "s_amc",        "2.6e-4",      "Table 1 (Estimated); ModelFitResultsFinal.mat S_AMC",
+  "lambda_amc",   "4e-3",        "Table 1 (Estimated, Fu 2013); parameter_vals.m L_AMC",
+  "k_tgf",        "2.5e-9",      "Table 1 (Estimated, Fu 2013); parameter_vals.m K_TGF",
+  "n_tgf",        "4.14",        "Table 1 (Estimated); ModelFitResultsFinal.mat n_TGF",
+  "mu_amc",       "5e-1",        "Table 1 (Estimated); parameter_vals.m mu_AMC",
+  "mc_const",     "omitted",     "Section 2.2.1; parameter_vals.m MC = 0.67 g/mL",
+  "lambda_mmp",   "2.06e7",      "Table 1 (Estimated); ModelFitResultsFinal.mat L_MMP",
+  "f_timp_mmp",   "1/5",         "Section 2.3.6 (Hao 2014); GlomerularFibrosis.m L_TIMP = (1/5)*L_MMP",
+  "gamma_mmp",    "1.46e8*",     "ModelFitResultsFinal.mat G_MMP = 4.98e8 (reproduces Table 2)",
+  "mu_mmp",       "4.32",        "Table 1 (Hao 2014)",
+  "gamma_timp",   "6.9e8*",      "ModelFitResultsFinal.mat G_TIMP = 1.04e9 (reproduces Table 2)",
+  "mu_timp",      "21.60",       "Table 1 (Hao 2014)",
+  "lambda_col",   "3.00e-3",     "Table 1 (Hao 2014)",
+  "lambda_cola",  "1.83e3",      "Table 1 (Estimated); ModelFitResultsFinal.mat L_COLA",
+  "mu_col",       "3.70e-1",     "Table 1 (Hao 2014)",
+  "gamma_col",    "1.84e4",      "Table 1 (Estimated); ModelFitResultsFinal.mat G_COL",
+  "glu_base",     "1e-3*",       "GlucoseInputFunc.m 5.8 mmol/L * 180e-6 = 1.044e-3 g/mL",
+  "glu_diab",     "5e-3*",       "GlucoseInputFunc.m 28.3 mmol/L * 180e-6 = 5.094e-3 g/mL",
+  "t_glu_start",  "6 weeks",     "Table 1 t1 = 6 weeks (42 days)",
+  "t_glu_end",    "16 weeks",    "Table 1 t2 = 16 weeks (112 days)",
+  "t_treat",      "24 weeks",    "Results 3.2-3.4 TreatmentTime = 24 weeks (168 days)",
+  "ki_treat",     "1e5",         "Table 1 KI = 1e5 (Set value)",
+  "f_diabetic",   "switch",      "GlomerularFibrosis.m healthy vs diabetic scenario",
+  "f_glu_ctrl",   "switch",      "Results 3.2; GlomerularFibrosis.m YesGlucoseCtrl",
+  "f_age_inhib",  "switch",      "Results 3.3 Eq 13; GlomerularFibrosis.m AGEInhibition",
+  "f_age_deg",    "switch",      "Results 3.4 Eq 14; GlomerularFibrosis.m AGEDegradation"
+)
+
+param_tbl <- ini_df |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::left_join(param_trace, by = "name") |>
+  dplyr::mutate(
+    est_fmt = vapply(est, function(x) format(signif(x, 6), scientific = NA, trim = TRUE), character(1)),
+    status = ifelse(fix, "Fixed", "Estimated")
+  ) |>
+  dplyr::select(name, est_fmt, paper_val, status, label, source_loc) |>
+  dplyr::rename(
+    "Parameter" = name,
+    "Model value" = est_fmt,
+    "Table 1 / text" = paper_val,
+    "Status" = status,
+    "Description (units)" = label,
+    "Source" = source_loc
+  )
+
+knitr::kable(
+  param_tbl,
+  caption = "Packaged parameters vs. Thomas & Ford Versypt (2024). *Differs from printed Table 1; see Assumptions and deviations."
+)
+```
+
+## Dimensional analysis of every ODE
+
+Every state variable is a glomerular tissue concentration in `g/mL` and time is
+in `day`, so every term on the right-hand side of all eight ODEs must have
+units of `g/(mL*day)`.
+
+| ODE state (Source eq.) | Production term(s) and units | Loss / binding term(s) and units | Resulting `d/dt` units |
+|---|---|---|---|
+| `age` (Eqs. 2, 13, 14) | `lambda_age [g/(mL*day)] * pi_glu [1] / (1 + k_age_i) [1]` | `mu_age [1/day] * age [g/mL] * (1 + k_age_deg) [1]` | `g/(mL*day)` |
+| `mcp` (Eq. 3) | `s_mcp [g/(mL*day)] + lambda_mcp [1/day] * (age/(k_age+age)) [1] * mc_const [g/mL]` | `mu_mcp [1/day] * mcp [g/mL]` | `g/(mL*day)` |
+| `mac` (Eq. 4) | `lambda_mac [1/day] * pi_mcp [1] * mac0 [g/mL]` | `mu_mac [1/day] * mac [g/mL]` | `g/(mL*day)` |
+| `tgfb` (Eq. 5) | `s_tgf [g/(mL*day)] + lambda_tgf [1/day] * mac [g/mL]` | `mu_tgf [1/day] * tgfb [g/mL]` | `g/(mL*day)` |
+| `amc` (Eq. 6) | `s_amc [g/(mL*day)] + lambda_amc [1/day] * pi_tgfb [1] * mc_const [g/mL]` | `mu_amc [1/day] * amc [g/mL]` | `g/(mL*day)` |
+| `mmp` (Eq. 7) | `lambda_mmp [1/day] * mac [g/mL]` | `gamma_mmp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + mu_mmp [1/day] * mmp [g/mL]` | `g/(mL*day)` |
+| `timp` (Eq. 8) | `lambda_timp [1/day] * mac [g/mL]` | `gamma_timp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + mu_timp [1/day] * timp [g/mL]` | `g/(mL*day)` |
+| `collagen` (Eq. 9; code) | `lambda_col [1/day] * mc_const [g/mL] + lambda_cola [1/day] * amc [g/mL]` | `gamma_col [mL/(g*day)] * mmp [g/mL] * collagen [g/mL] + mu_col [1/day] * collagen [g/mL]` | `g/(mL*day)` |
+
+Note that printed Equation 9 omitted the factor `COL` from the enzymatic lysis
+term (`- gamma_col * mmp`), which would have conflicted dimensionally with
+`gamma_col` in `mL/(g*day)` and would not reproduce Table 2; `GlomerularFibrosis.m`
+includes the `* COL` factor (`- G_COL * MMP * COL`), making every term in
+Equation 9 dimensionally consistent.
+
+# Endogenous / mechanistic validation
+
+Because this QSP model has no pharmacokinetic dosing events and no drug
+concentration-time curve, non-compartmental analysis (PKNCA) is not applicable.
+Instead, we verify the implementation with the four mechanistic checks: healthy
+steady-state hold (against Table 2), perturbation-recovery, steady-state
+mass-balance / flux cancellation, and replication of all published disease and
+treatment scenarios (Figures 8-12 and Supplementary Figure S7).
+
+Because macrophage concentrations are on the order of `1e-13 g/mL`, all solves
+use tight absolute tolerance (`atol = 1e-18`, `rtol = 1e-10`), matching the
+authors' MATLAB solver settings (`AbsTol = 1e-15`, `RelTol = 1e-5` in
+`runGlomerularFibrosis.m`).
+
+## 1. Healthy steady-state check and Table 2 comparison
+
+Setting `f_diabetic = 0` holds blood glucose constant at the healthy baseline
+(`1.044e-3 g/mL`). All eight species are initialized at their analytical steady
+states and simulated for 3,000 days (matching the authors' `timespan_dbm` in
+`runGlomerularFibrosis.m`).
+
+```{r ss-check}
+species_names <- c("age", "mcp", "mac", "tgfb", "amc", "mmp", "timp", "collagen")
+
+ev_ss <- rxode2::et(seq(0, 3000, by = 50))
+sim_ss <- rxode2::rxSolve(
+  rxmod,
+  events = ev_ss,
+  params = c(f_diabetic = 0),
+  atol = 1e-18,
+  rtol = 1e-10
+) |>
+  as.data.frame()
+
+table2_ref <- tibble::tribble(
+  ~species,    ~symbol,  ~table2_val,
+  "age",       "AGEss",  1.5e-7,
+  "mcp",       "MCPss",  1.783e-10,
+  "mac",       "MACss",  3.37e-13,
+  "tgfb",      "TGFss",  9.91e-10,
+  "amc",       "AMCss",  6.35e-4,
+  "mmp",       "MMPss",  1.46e-6,
+  "timp",      "TIMPss", 9.05e-10,
+  "collagen",  "COLss",  2.94
+)
+
+ss_summary <- tibble::tibble(
+  species = species_names,
+  sim_init = vapply(species_names, function(s) sim_ss[[s]][1], numeric(1)),
+  sim_end = vapply(species_names, function(s) sim_ss[[s]][nrow(sim_ss)], numeric(1)),
+  max_rel_drift = vapply(
+    species_names,
+    function(s) max(abs(sim_ss[[s]] - sim_ss[[s]][1]) / sim_ss[[s]][1]),
+    numeric(1)
+  )
+) |>
+  dplyr::left_join(table2_ref, by = "species") |>
+  dplyr::mutate(
+    pct_diff_table2 = 100 * (sim_init - table2_val) / table2_val
+  )
+
+# All 8 states must hold steady state over 3000 days and match Table 2 within 1%
+stopifnot(
+  nrow(ss_summary) == 8L,
+  all(ss_summary$max_rel_drift < 1e-10),
+  all(abs(ss_summary$pct_diff_table2) < 1.0)
+)
+
+ss_summary |>
+  dplyr::mutate(
+    sim_init = sprintf("%.4e", sim_init),
+    table2_val = sprintf("%.4e", table2_val),
+    pct_diff_table2 = sprintf("%+.3f%%", pct_diff_table2),
+    max_rel_drift = sprintf("%.2e", max_rel_drift)
+  ) |>
+  dplyr::select(species, symbol, sim_init, table2_val, pct_diff_table2, max_rel_drift) |>
+  dplyr::rename(
+    "State" = species,
+    "Table 2 symbol" = symbol,
+    "Simulated SS (g/mL)" = sim_init,
+    "Table 2 value (g/mL)" = table2_val,
+    "Diff vs Table 2" = pct_diff_table2,
+    "Max 3000-day rel. drift" = max_rel_drift
+  ) |>
+  knitr::kable(caption = "Healthy steady-state hold over 3,000 days compared against Table 2 of Thomas & Ford Versypt (2024).")
+```
+
+Every state holds its healthy steady state to better than `1e-10` relative
+drift over 3,000 days and reproduces all eight reported Table 2 values within
+`0.2%` (purely rounding of Table 2 to 3-4 significant figures).
+
+## 2. Perturbation-recovery check
+
+Under healthy blood glucose (`f_diabetic = 0`), we displace all eight species
+simultaneously to `0.5x` and `2.0x` of their healthy steady-state values and
+simulate for 700 days (~8.75 AGE half-lives, since
+`t1/2,AGE = ln(2)/0.0087 = 79.7 days`).
+
+```{r perturbation-recovery, fig.cap = "Perturbation-recovery check under healthy blood glucose (0.5x and 2.0x initial displacement across all eight species). Dashed horizontal lines show the analytical healthy steady state (fold = 1)."}
+ss_vec <- setNames(
+  vapply(species_names, function(s) sim_ss[[s]][1], numeric(1)),
+  species_names
+)
+
+ev_pert <- rxode2::et(seq(0, 700, by = 2))
+
+sim_low <- rxode2::rxSolve(
+  rxmod,
+  events = ev_pert,
+  params = c(f_diabetic = 0),
+  inits = 0.5 * ss_vec,
+  atol = 1e-18,
+  rtol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(perturbation = "0.5x baseline")
+
+sim_high <- rxode2::rxSolve(
+  rxmod,
+  events = ev_pert,
+  params = c(f_diabetic = 0),
+  inits = 2.0 * ss_vec,
+  atol = 1e-18,
+  rtol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(perturbation = "2.0x baseline")
+
+# Both perturbations must recover within 1% of healthy steady state by day 700
+end_low <- sim_low[nrow(sim_low), paste0(species_names, "_fc")]
+end_high <- sim_high[nrow(sim_high), paste0(species_names, "_fc")]
+stopifnot(
+  all(abs(as.numeric(end_low) - 1) < 0.01),
+  all(abs(as.numeric(end_high) - 1) < 0.01)
+)
+
+pert_long <- dplyr::bind_rows(sim_low, sim_high) |>
+  dplyr::select(time, perturbation, dplyr::ends_with("_fc")) |>
+  tidyr::pivot_longer(
+    cols = dplyr::ends_with("_fc"),
+    names_to = "species",
+    values_to = "fold"
+  ) |>
+  dplyr::mutate(
+    species = factor(
+      sub("_fc$", "", species),
+      levels = species_names,
+      labels = c("AGE", "MCP-1", "MAC", "TGF-beta", "AMC", "MMP", "TIMP", "Collagen")
+    )
+  )
+
+ggplot(pert_long, aes(x = time, y = fold, color = perturbation)) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~species, ncol = 4, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Fold relative to healthy steady state",
+    color = "Initial state",
+    title = "Perturbation-recovery across all eight glomerular species"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## 3. Mass-balance and steady-state flux check
+
+At the healthy steady state (`glu = glu_base`), we compute every production and
+elimination/binding flux independently from the parameter vector and verify
+that net flux cancels to zero across all eight ODEs.
+
+```{r flux-check}
+p <- stats::setNames(ini_df$est, ini_df$name)
+s0 <- ss_vec
+
+pi_glu0 <- (p[["glu_base"]]^p[["n_glu"]]) /
+  (p[["k_glu"]]^p[["n_glu"]] + p[["glu_base"]]^p[["n_glu"]])
+pi_mcp0 <- (s0[["mcp"]]^p[["n_mcp"]]) /
+  (p[["k_mcp"]]^p[["n_mcp"]] + s0[["mcp"]]^p[["n_mcp"]])
+pi_tgf0 <- (s0[["tgfb"]]^p[["n_tgf"]]) /
+  (p[["k_tgf"]]^p[["n_tgf"]] + s0[["tgfb"]]^p[["n_tgf"]])
+lam_timp <- p[["f_timp_mmp"]] * p[["lambda_mmp"]]
+
+flux_tbl <- tibble::tribble(
+  ~state, ~prod_flux, ~loss_flux,
+  "age",
+    p[["lambda_age"]] * pi_glu0,
+    p[["mu_age"]] * s0[["age"]],
+  "mcp",
+    p[["s_mcp"]] + p[["lambda_mcp"]] * s0[["age"]] * p[["mc_const"]] / (p[["k_age"]] + s0[["age"]]),
+    p[["mu_mcp"]] * s0[["mcp"]],
+  "mac",
+    p[["lambda_mac"]] * pi_mcp0 * p[["mac0"]],
+    p[["mu_mac"]] * s0[["mac"]],
+  "tgfb",
+    p[["s_tgf"]] + p[["lambda_tgf"]] * s0[["mac"]],
+    p[["mu_tgf"]] * s0[["tgfb"]],
+  "amc",
+    p[["s_amc"]] + p[["lambda_amc"]] * pi_tgf0 * p[["mc_const"]],
+    p[["mu_amc"]] * s0[["amc"]],
+  "mmp",
+    p[["lambda_mmp"]] * s0[["mac"]],
+    p[["gamma_mmp"]] * s0[["mmp"]] * s0[["timp"]] + p[["mu_mmp"]] * s0[["mmp"]],
+  "timp",
+    lam_timp * s0[["mac"]],
+    p[["gamma_timp"]] * s0[["mmp"]] * s0[["timp"]] + p[["mu_timp"]] * s0[["timp"]],
+  "collagen",
+    p[["lambda_col"]] * p[["mc_const"]] + p[["lambda_cola"]] * s0[["amc"]],
+    p[["gamma_col"]] * s0[["mmp"]] * s0[["collagen"]] + p[["mu_col"]] * s0[["collagen"]]
+) |>
+  dplyr::mutate(
+    net_flux = prod_flux - loss_flux,
+    rel_residual = abs(net_flux) / prod_flux
+  )
+
+stopifnot(all(flux_tbl$rel_residual < 1e-12))
+
+flux_tbl |>
+  dplyr::mutate(
+    prod_flux = sprintf("%.4e", prod_flux),
+    loss_flux = sprintf("%.4e", loss_flux),
+    rel_residual = sprintf("%.2e", rel_residual)
+  ) |>
+  dplyr::select(state, prod_flux, loss_flux, rel_residual) |>
+  dplyr::rename(
+    "State" = state,
+    "Production flux (g/(mL*day))" = prod_flux,
+    "Loss flux (g/(mL*day))" = loss_flux,
+    "Relative residual |net|/prod" = rel_residual
+  ) |>
+  knitr::kable(caption = "Healthy steady-state flux balance across all eight ODEs.")
+```
+
+# Replication of published figures
+
+## Base case: diabetic glomerular fibrosis over 24 weeks (Figures 8B and 9)
+
+With default parameters (`f_diabetic = 1`, all treatment switches `0`), blood
+glucose ramps linearly from `1.044e-3 g/mL` at week 6 to `5.094e-3 g/mL` at
+week 16 and plateaus through week 24 (day 168).
+
+```{r figure-9, fig.height = 7, fig.cap = "Replicates Figure 9 of Thomas & Ford Versypt (2024): base-case dynamics of glucose and all eight glomerular species over 24 weeks in db/db mice."}
+ev_base <- rxode2::et(seq(0, 168, by = 1))
+sim_base <- rxode2::rxSolve(
+  rxmod,
+  events = ev_base,
+  atol = 1e-18,
+  rtol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(week = time / 7)
+
+# Verify week-24 fold changes against published fits (Figures 3C, 5B, 6B, 7C, 8B)
+w24 <- sim_base[nrow(sim_base), ]
+stopifnot(
+  abs(w24$collagen_fc - 3.01) < 0.05,
+  abs(w24$age - 5.36e-6) / 5.36e-6 < 0.01,
+  abs(w24$mac - 4.50e-12) / 4.50e-12 < 0.01,
+  abs(w24$tgfb - 2.67e-9) / 2.67e-9 < 0.01,
+  abs(w24$amc - 3.52e-3) / 3.52e-3 < 0.01
+)
+
+base_long <- sim_base |>
+  dplyr::select(week, glu, age, mcp, mac, tgfb, amc, mmp, timp, collagen) |>
+  tidyr::pivot_longer(
+    cols = -week,
+    names_to = "species",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("glu", "age", "mcp", "mac", "tgfb", "amc", "mmp", "timp", "collagen"),
+      labels = c(
+        "A. Glucose (g/mL)",
+        "B. AGE (g/mL)",
+        "C. MCP-1 (g/mL)",
+        "D. Macrophage (g/mL)",
+        "E. TGF-beta (g/mL)",
+        "F. AMC (g/mL)",
+        "G. MMP (g/mL)",
+        "H. TIMP (g/mL)",
+        "I. Collagen (g/mL)"
+      )
+    )
+  )
+
+ggplot(base_long, aes(x = week, y = conc)) +
+  geom_line(linewidth = 0.9, color = "#1f77b4") +
+  facet_wrap(~species, ncol = 3, scales = "free_y") +
+  labs(
+    x = "Time (weeks)",
+    y = "Concentration (g/mL)",
+    title = "Figure 9 -- Base-case glomerular fibrosis dynamics (0-24 weeks)",
+    caption = "Replicates Figure 9 of Thomas & Ford Versypt (2024). At week 24, collagen reaches 3.01x baseline (Figure 8B)."
+  ) +
+  theme_bw()
+```
+
+At week 24, collagen increases `r sprintf("%.2f", w24$collagen_fc)`-fold (from
+`2.94` to `8.86 g/mL`), matching Figure 8B (~3.0-fold). Panels A-F quantitatively
+match Figure 9A-F; see Assumptions and deviations for the difference between
+`ModelFitResultsFinal.mat` / Table 2 and Figure 9G-I for MMP, TIMP, and
+absolute collagen scale.
+
+## Therapeutic scenarios applied at 24 weeks (Figures 10, 11, and 12)
+
+We simulate all three therapeutic interventions applied at week 24 (day 168):
+
+1. **Blood glucose control** (`f_glu_ctrl = 1`, Figure 10): immediate return of
+   blood glucose to baseline `1.044e-3 g/mL` over 30 weeks (short term) and 80
+   weeks (long term).
+2. **AGE formation inhibition** (`f_age_inhib = 1`, Equation 13, Figure 11;
+   mimicking aminoguanidine): AGE synthesis divided by `1 + KI` (`KI = 1e5`)
+   over 30 and 80 weeks.
+3. **Enhanced AGE degradation** (`f_age_deg = 1`, Equation 14, Figure 12;
+   mimicking alagebrium): AGE degradation multiplied by `1 + KI` over 30 weeks.
+
+```{r figures-10-12, fig.height = 5.5, fig.cap = "Replicates Figures 10, 11, and 12 of Thomas & Ford Versypt (2024): comparison of blood glucose control, AGE formation inhibition, and enhanced AGE degradation applied at week 24."}
+ev_long <- rxode2::et(seq(0, 560, by = 1))
+ev_short <- rxode2::et(seq(0, 210, by = 1))
+
+sim_gc <- rxode2::rxSolve(
+  rxmod,
+  events = ev_long,
+  params = c(f_glu_ctrl = 1),
+  atol = 1e-18,
+  rtol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(week = time / 7, scenario = "Glucose control (Fig. 10)")
+
+sim_ai <- rxode2::rxSolve(
+  rxmod,
+  events = ev_long,
+  params = c(f_age_inhib = 1),
+  atol = 1e-18,
+  rtol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(week = time / 7, scenario = "AGE inhibition (Fig. 11)")
+
+sim_ad <- rxode2::rxSolve(
+  rxmod,
+  events = ev_short,
+  params = c(f_age_deg = 1),
+  atol = 1e-18,
+  rtol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(week = time / 7, scenario = "Enhanced AGE degradation (Fig. 12)")
+
+# Key mechanistic predictions of the paper:
+# - At week 30 (6 weeks post-treatment), glucose control and AGE inhibition leave
+#   collagen elevated (>2.5x baseline), whereas enhanced AGE degradation restores
+#   collagen to baseline (<1.05x baseline).
+# - By week 80 (~56 weeks post-treatment), glucose control and AGE inhibition
+#   reverse collagen back to near-baseline (<1.05x baseline).
+gc_w30 <- sim_gc$collagen_fc[sim_gc$time == 210]
+gc_w80 <- sim_gc$collagen_fc[sim_gc$time == 560]
+ai_w30 <- sim_ai$collagen_fc[sim_ai$time == 210]
+ai_w80 <- sim_ai$collagen_fc[sim_ai$time == 560]
+ad_w30 <- sim_ad$collagen_fc[sim_ad$time == 210]
+
+stopifnot(
+  gc_w30 > 2.5,
+  ai_w30 > 2.5,
+  ad_w30 < 1.05,
+  gc_w80 < 1.05,
+  ai_w80 < 1.05
+)
+
+scen_df <- dplyr::bind_rows(sim_gc, sim_ai, sim_ad) |>
+  dplyr::select(week, scenario, age, collagen) |>
+  tidyr::pivot_longer(
+    cols = c(age, collagen),
+    names_to = "species",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("age", "collagen"),
+      labels = c("AGE (g/mL)", "Collagen (g/mL)")
+    )
+  )
+
+ggplot(scen_df, aes(x = week, y = conc, color = scenario, linetype = scenario)) +
+  geom_vline(xintercept = 24, linetype = "dotted", color = "grey40") +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~species, ncol = 2, scales = "free_y") +
+  labs(
+    x = "Time (weeks)",
+    y = "Concentration (g/mL)",
+    color = "Intervention (week 24)",
+    linetype = "Intervention (week 24)",
+    title = "Figures 10-12 -- Therapeutic reversal of advanced glomerular fibrosis",
+    caption = "Replicates Figures 10, 11, and 12 of Thomas & Ford Versypt (2024). Dotted line marks treatment onset at week 24."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r scenario-table}
+scen_tbl <- tibble::tribble(
+  ~scenario, ~w24_fc, ~w30_fc, ~w80_fc,
+  "Glucose control (Fig. 10)",
+    sim_gc$collagen_fc[sim_gc$time == 168], gc_w30, gc_w80,
+  "AGE formation inhibition (Fig. 11)",
+    sim_ai$collagen_fc[sim_ai$time == 168], ai_w30, ai_w80,
+  "Enhanced AGE degradation (Fig. 12)",
+    sim_ad$collagen_fc[sim_ad$time == 168], ad_w30, NA_real_
+) |>
+  dplyr::mutate(
+    w24_fc = sprintf("%.2fx", w24_fc),
+    w30_fc = sprintf("%.2fx", w30_fc),
+    w80_fc = ifelse(is.na(w80_fc), "(reversed by wk 28)", sprintf("%.2fx", w80_fc))
+  ) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Week 24 (onset)" = w24_fc,
+    "Week 30 (+6 wk)" = w30_fc,
+    "Week 80 (+56 wk)" = w80_fc
+  )
+
+knitr::kable(
+  scen_tbl,
+  caption = "Collagen fold change relative to healthy baseline across therapeutic scenarios."
+)
+```
+
+## Local sensitivity analysis of peak collagen (Supplementary Figure S7)
+
+Supplementary Section S2 reports normalized local sensitivities of peak
+collagen concentration at week 24 to model parameters. Below we compute
+central-difference normalized sensitivities
+`S_i = (dCOL_peak / dtheta_i) * (theta_i / COL_peak)` with `+/- 5%` parameter
+perturbations.
+
+```{r sensitivity-s7, fig.height = 5, fig.cap = "Replicates Supplementary Figure S7 of Thomas & Ford Versypt (2024): normalized local sensitivity of week-24 peak collagen concentration to model parameters."}
+sens_params <- c(
+  "lambda_age", "k_glu", "n_glu", "mu_age",
+  "s_mcp", "lambda_mcp", "k_age", "mu_mcp",
+  "lambda_mac", "k_mcp", "n_mcp", "mac0", "mu_mac",
+  "s_tgf", "lambda_tgf", "mu_tgf",
+  "s_amc", "lambda_amc", "k_tgf", "n_tgf", "mu_amc", "mc_const",
+  "lambda_mmp", "gamma_mmp", "mu_mmp", "gamma_timp", "mu_timp",
+  "lambda_col", "lambda_cola", "mu_col", "gamma_col"
+)
+
+peak_base <- max(sim_base$collagen)
+delta <- 0.05
+
+sens_vals <- vapply(sens_params, function(nm) {
+  p_val <- p[[nm]]
+  p_hi <- stats::setNames(p_val * (1 + delta), nm)
+  p_lo <- stats::setNames(p_val * (1 - delta), nm)
+  s_hi <- rxode2::rxSolve(rxmod, events = ev_base, params = p_hi, atol = 1e-18, rtol = 1e-10)
+  s_lo <- rxode2::rxSolve(rxmod, events = ev_base, params = p_lo, atol = 1e-18, rtol = 1e-10)
+  ((max(s_hi$collagen) - max(s_lo$collagen)) / (2 * delta)) / peak_base
+}, numeric(1))
+
+sens_df <- tibble::tibble(
+  parameter = sens_params,
+  sensitivity = sens_vals
+) |>
+  dplyr::arrange(dplyr::desc(abs(sensitivity))) |>
+  dplyr::slice_head(n = 15) |>
+  dplyr::mutate(
+    direction = ifelse(sensitivity >= 0, "Positive", "Negative"),
+    parameter = stats::reorder(parameter, sensitivity)
+  )
+
+# Supplementary Section S2: n_mcp, k_mcp, mu_mcp are top negative regulators;
+# mc_const, lambda_cola, s_mcp, lambda_mcp, lambda_tgf, lambda_amc are positive
+stopifnot(
+  sens_vals[["n_mcp"]] < 0,
+  sens_vals[["k_mcp"]] < 0,
+  sens_vals[["mu_mcp"]] < 0,
+  sens_vals[["mc_const"]] > 0,
+  sens_vals[["lambda_tgf"]] > 0,
+  sens_vals[["lambda_amc"]] > 0
+)
+
+ggplot(sens_df, aes(x = parameter, y = sensitivity, fill = direction)) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_manual(values = c(Positive = "#2b8cbe", Negative = "#d95f02")) +
+  labs(
+    x = NULL,
+    y = "Normalized sensitivity of peak collagen (unitless)",
+    fill = NULL,
+    title = "Supplementary Figure S7 -- Top 15 sensitivities of week-24 collagen",
+    caption = "Replicates Supplementary Figure S7 of Thomas & Ford Versypt (2024)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **Published code precedence over printed text and tables.** The authors
+  deposited their MATLAB implementation and final fitted parameter archive at
+  <https://github.com/ashleefv/GlomerularFibrosis>
+  (`doi:10.5281/zenodo.7971796`). Where the printed manuscript and the
+  deposited code disagree on structure or fixed constants, the packaged model
+  follows the authors' code so that Table 2 steady states and the fitted
+  trajectories are reproduced faithfully:
+  1. **Constant mesangial cell density (`mc_const = 0.67 g/mL`)**: Section 2.2.1
+     states that MC is constant at the value listed in Table 1, but Table 1
+     omitted the `MC` row. `parameter_vals.m` and `ModelFitResultsFinal.mat`
+     explicitly define `MC = 0.67 g/mL`.
+  2. **Collagen enzymatic lysis term (`- gamma_col * mmp * collagen`)**:
+     Printed Equation 9 reads `dCOL/dt = lambda_COL*MC + lambda_COLA*AMC - mu_COL*COL - gamma_COL*MMP`
+     (missing `* COL` and printing `gamma_COL` with units `day^-1`), whereas
+     `GlomerularFibrosis.m` (line 83) implements
+     `dCOLdt = L_COL*MC + L_COLA*AMC - G_COL*MMP*COL - mu_COL*COL`. The code's
+     second-order mass-action form is used (with `gamma_col` in `mL/(g*day)`),
+     which is dimensionally consistent and reproduces Table 2 (`COLss = 2.94 g/mL`)
+     and Figure 8B (`3.01`-fold collagen increase at week 24).
+  3. **TIMP production rate (`lambda_timp = 0.2 * lambda_mmp`)**: Section 2.3.6
+     states that `lambda_TIMP` is constrained to one-fifth of `lambda_MMP` as in
+     Hao et al. (2014), and `GlomerularFibrosis.m` (line 50) enforces
+     `L_TIMP = (1/5)*L_MMP`. Table 1 instead printed `6.00e-9 day^-1` (a
+     transcription typo relative to `parameter_vals.m`'s unused initial value
+     `6.00e-5`). The code's constraint `f_timp_mmp = 0.2` is implemented.
+  4. **MMP-TIMP binding constants (`gamma_mmp = 4.98e8`, `gamma_timp = 1.04e9 mL/(g*day)`)**:
+     Table 1 prints `1.46e8` and `6.9e8 mL/(g*day)` (matching `parameter_vals.m`),
+     whereas `ModelFitResultsFinal.mat` (`FitColData`) used `4.98e8` and
+     `1.04e9 mL/(g*day)`. The `ModelFitResultsFinal.mat` values are used because
+     they are the values with which `lambda_mmp`, `lambda_cola`, and `gamma_col`
+     were fitted and are the only values that reproduce Table 2 (`MMPss = 1.46e-6`,
+     `TIMPss = 9.05e-10`, `COLss = 2.94 g/mL`).
+  5. **Blood glucose baseline and diabetic plateau (`glu_base = 1.044e-3`, `glu_diab = 5.094e-3 g/mL`)**:
+     `GlucoseInputFunc.m` converts `5.8 mmol/L` and `28.3 mmol/L` via
+     `180e-6 g/mL per mmol/L`, yielding `1.044e-3` and `5.094e-3 g/mL`; Table 1
+     rounds these to `1e-3` and `5e-3 g/mL`. The exact code values reproduce
+     Table 2 `AGEss = 1.5e-7 g/mL` and Figure 9A.
+  6. **Full-precision fitted estimates**: Fitted parameters in `ini()` carry the
+     full-precision values from `ModelFitResultsFinal.mat`; every one rounds to
+     the 3-significant-figure value reported in Table 1.
+  7. **Figure 9G-I panels**: In the published Figure 9, panels G, H, and I display
+     smaller MMP/TIMP magnitudes (`~1e-11` / `~1e-12 g/mL`) and a slightly lower
+     baseline collagen (`~2.76` to `9.4 g/mL`) than Table 2 (`MMPss = 1.46e-6`,
+     `TIMPss = 9.05e-10`, `COLss = 2.94 g/mL`) and `ModelFitResultsFinal.mat`,
+     indicating those panels were exported from an earlier intermediate fit. The
+     packaged model matches `ModelFitResultsFinal.mat`, Table 2, Figure 8B, and
+     Figure 9A-F exactly, and reproduces all qualitative and quantitative
+     reversal dynamics in Figures 10-12.
+- **Analytical steady-state initialization**: `runGlomerularFibrosis.m` obtains
+  initial conditions by integrating the healthy system for 3,000 days from zero.
+  The packaged model computes the exact closed-form analytical healthy steady
+  state directly inside `model()` (identical to `y_dbm(3000, :)` to machine
+  precision), ensuring exact steady-state consistency even when parameters are
+  perturbed.
+- **Non-negative guards on non-integer Hill exponents**: `glu`, `age`, `mcp`,
+  and `tgfb` are floored at zero (`max(state, 0)`) inside the fractional-power
+  Hill terms (`n_glu = 2.70`, `n_mcp = 5.38`, `n_tgf = 4.14`) so transient
+  negative solver steps cannot yield `NaN`.
+- **Solver tolerance**: Because glomerular macrophage concentrations are near
+  `3.37e-13 g/mL`, callers should pass `atol = 1e-18` (or at most `1e-15`) and
+  `rtol = 1e-10` to `rxode2::rxSolve()`, consistent with the authors' MATLAB
+  `ode23s` tolerances.
+- **No errata or corrigenda**: Crossref and EuropePMC queries for
+  `doi:10.3389/fphar.2024.1481768` showed no errata or corrigenda as of
+  2026-12-18.

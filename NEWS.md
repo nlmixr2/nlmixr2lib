@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Thomas 2024 glomerular fibrosis in diabetic kidney disease QSP model ([doi:10.3389/fphar.2024.1481768](https://doi.org/10.3389/fphar.2024.1481768)) -- db/db mouse and rodent mesangial cell culture mechanistic ODE model of AGE-driven glomerular fibrosis and therapeutic reversal scenarios.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
