@@ -9356,6 +9356,8 @@ navbar:
         href: articles/Wang_2025_serplulimab.html
       - text: "Serplulimab (Wang 2026)"
         href: articles/Wang_2026_serplulimab.html
+      - text: "Sertraline (Chen 2024)"
+        href: articles/Chen_2024_sertraline.html
       - text: "Sertraline (Cooper 2015)"
         href: articles/Cooper_2015_sertraline.html
       - text: "Sertraline (GandaraMireles 2026)"
@@ -12046,6 +12048,7 @@ articles:
   - articles/Chen_2024_noscapine
   - articles/Chen_2024_remimazolam
   - articles/Chen_2024_rituximab
+  - articles/Chen_2024_sertraline
   - articles/Chen_2025_ceftazidime_avibactam
   - articles/Chen_2025_cotrimoxazole
   - articles/Chen_2025_hemoporfin

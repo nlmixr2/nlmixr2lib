@@ -1,0 +1,683 @@
+---
+title: "Sertraline (Chen 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sertraline (Chen 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model, include = FALSE}
+mod <- readModelDb("Chen_2024_sertraline")
+ui <- rxode2::rxode(mod)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.3389/fphar.2024.1470865>
+* PMC full text: <https://pmc.ncbi.nlm.nih.gov/articles/PMC11747706/>
+
+Chen and colleagues developed a one-compartment population pharmacokinetic (popPK)
+model for oral sertraline in Chinese pediatric patients with major depressive
+disorder (MDD) using retrospective therapeutic drug monitoring (TDM) trough
+concentrations. Body weight enters both apparent oral clearance (`CL/F`) and
+apparent central volume (`V/F`) through fixed allometric scaling (70 kg reference,
+exponents 0.75 and 1), and a stepwise screen of 20 concomitant psychiatric and
+neurological medications retained a single drug-drug interaction: co-administration
+of **zopiclone lowers sertraline CL/F by 54.7%** (clearance ratio 0.453:1 with
+versus without zopiclone). The authors then used Monte Carlo simulation against a
+10-150 ng/mL therapeutic window to propose weight- and zopiclone-stratified initial
+once-daily and twice-daily regimens.
+
+# Population
+
+The analysis cohort comprised 111 pediatric MDD patients (23 boys and 88 girls;
+79.3% female) treated with oral sertraline at Xuzhou Oriental Hospital Affiliated
+to Xuzhou Medical University (Jiangsu, China) between September 2021 and January
+2024 (Methods 2.1; Results 3.1; Table 1). Age averaged 14.38 +/- 0.86 years
+(median 14.17, range 11.04-16.00 years) and body weight averaged 56.58 +/- 15.01 kg
+(median 52.50, range 35.00-117.00 kg). Table 1 additionally tabulates 15 baseline
+laboratory indices (albumin, globulin, ALT, AST, creatinine, urea, total protein,
+total cholesterol, triglyceride, direct and total bilirubin, hematocrit,
+hemoglobin, MCH, and MCHC), none of which entered the final model. Table 2 lists
+counts for 20 concomitant drugs; the most common were clonazepam (54/111),
+quetiapine (52/111), olanzapine (42/111), lithium carbonate extended-release
+(25/111), alprazolam (18/111), and aripiprazole (10/111), while 3 of 111 patients
+received zopiclone tablets.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Chen_2024_sertraline")()$population`):
+
+```{r population-summary}
+pop <- ui$population
+tibble::tibble(
+  Field = c(
+    "Species",
+    "Subjects (N)",
+    "Age median (range)",
+    "Weight median (range)",
+    "Female (%)",
+    "Disease state",
+    "Region"
+  ),
+  Value = c(
+    pop$species,
+    as.character(pop$n_subjects),
+    paste0(pop$age_median, " (", pop$age_range, ")"),
+    paste0(pop$weight_median, " (", pop$weight_range, ")"),
+    sprintf("%.1f%%", pop$sex_female_pct),
+    pop$disease_state,
+    pop$regions
+  )
+) |>
+  knitr::kable(caption = "Study population summary (Chen 2024 Table 1).")
+```
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Chen_2024_sertraline.R`. The table
+below collects every equation and parameter in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg, ZOP = 0) | `log(74)` (74 L/h; SE 12.1%) | Results 3.2 Formula (6); Table 3 (bootstrap median 74 [43, 91]) |
+| `lvc` (V/F at 70 kg) | `log(874)` (874 L; SE 36.6%) | Results 3.2 Formula (7); Table 3 (bootstrap median 886 [215, 2013]) |
+| `lka` (first-order absorption rate) | `fixed(log(0.5))` (0.5 1/h) | Methods 2.2; Results 3.2 (OFV profile across 0.01-2.0 1/h, citing Poweleit 2023); Table 3 (`0.5 (fixed)`) |
+| `e_wt_cl` (allometric exponent on CL/F) | `fixed(0.75)` | Methods 2.2 Formula (3), citing Anderson and Holford 2008; Results 3.2 Formula (6); Table 3 (`0.75 (fixed)`) |
+| `e_wt_vc` (allometric exponent on V/F) | `fixed(1)` | Methods 2.2 Formula (3); Results 3.2 Formula (7); Table 3 (`1 (fixed)`) |
+| `e_zop_cl` (zopiclone fractional shift on CL/F) | `-0.547` (SE 19.0%) | Results 3.2 Formula (6); Table 3 (`theta_ZOP = -0.547`, bootstrap median -0.550 [-0.727, -0.245]); Supplementary Table S1 (dOFV = -9.84) |
+| `etalcl` (IIV on CL/F) | `0.391^2` (variance 0.1529; CV 40.6%) | Methods 2.2 Formula (1) (`variance omega^2`); Table 3 (`omega_CL/F = 0.391`, SE 11.4%, bootstrap median 0.383 [0.266, 0.481]), interpreted as SD |
+| `propSd` (proportional residual SD) | `0.159` (SE 22.4%) | Methods 2.2 Formula (2) (`variance sigma^2`); Table 3 (`sigma_1 = 0.159`, bootstrap median 0.157 [0.076, 0.223]) |
+| `addSd` (additive residual SD) | `9.803` ng/mL (SE 18.0%) | Methods 2.2 Formula (2); Table 3 (`sigma_2 = 9.803`, bootstrap median 9.534 [3.173, 12.500]) |
+| Structural model: 1-cmt oral | `d/dt(depot)`, `d/dt(central)` | Methods 2.2 ("one-compartment model" with CL/F, V/F, Ka) |
+| `CL/F` covariate equation | `74 * (WT/70)^0.75 * (1 - 0.547 * ZOP)` | Results 3.2 Formula (6); Methods 2.2 Formulas (3) and (5) |
+| `V/F` covariate equation | `874 * (WT/70)` | Results 3.2 Formula (7); Methods 2.2 Formula (3) |
+| `Cc` scaling (mg/L to ng/mL) | `1000 * central / vc` | Methods 2.4 (therapeutic window 10-150 ng/mL); Figures 3-6 (ng/mL) |
+
+# Virtual cohort
+
+Original patient-level TDM records are not publicly available. To replicate
+Figures 1H and 3-7 and Table 4 of Chen 2024, we build two virtual simulation
+sets using the paper's exact weight grid (30, 40, 50, 60, 70, 80 kg), daily
+dosage levels (0.5, 1.0, 2.0, 3.0, 4.0, 5.0 mg/kg/day), dosing frequencies
+(once daily, tau = 24 h; twice daily split evenly, tau = 12 h), and zopiclone
+co-administration status (`CONMED_ZOPICLONE = 0` or `1`). Each weight-by-dose-by-regimen
+arm uses 150 virtual subjects (keeping every arm within 200 subjects for fast,
+reproducible rendering).
+
+```{r cohort}
+# set.seed() seeds R's RNG only; rxode2 draws IIV on per-thread streams, so all
+# downstream stochastic assertions use headroom wide enough to hold across
+# solver thread counts.
+set.seed(20241174)
+
+# 1. Deterministic grid for Figure 1H (30 to 80 kg, without and with zopiclone)
+wt_grid <- seq(30, 80, by = 2)
+ev_fig1h <- tidyr::crossing(
+  WT = wt_grid,
+  CONMED_ZOPICLONE = c(0L, 1L)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    time = 0,
+    amt = 50,
+    evid = 1L,
+    cmt = "depot"
+  )
+
+obs_fig1h <- ev_fig1h |>
+  dplyr::mutate(time = 1, amt = NA_real_, evid = 0L, cmt = "central")
+
+events_fig1h <- dplyr::bind_rows(ev_fig1h, obs_fig1h) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# 2. Stochastic steady-state trough cohort across the 4 regimens x 6 weights x 6 doses
+n_per_arm <- 150L
+arm_grid <- tidyr::crossing(
+  CONMED_ZOPICLONE = c(0L, 1L),
+  schedule = c("QD", "BID"),
+  WT = c(30, 40, 50, 60, 70, 80),
+  dose_mg_kg_day = c(0.5, 1.0, 2.0, 3.0, 4.0, 5.0)
+) |>
+  dplyr::mutate(
+    arm_id = dplyr::row_number(),
+    tau = ifelse(schedule == "QD", 24, 12),
+    amt_per_dose = WT * dose_mg_kg_day * (tau / 24),
+    regimen = paste0(
+      ifelse(CONMED_ZOPICLONE == 0L, "Without zopiclone", "With zopiclone"),
+      " - ",
+      ifelse(schedule == "QD", "Once daily", "Twice daily")
+    )
+  )
+
+# Disjoint subject IDs across every arm (150 subjects/arm)
+subj_grid <- arm_grid |>
+  tidyr::crossing(rep = seq_len(n_per_arm)) |>
+  dplyr::mutate(id = (arm_id - 1L) * n_per_arm + rep)
+
+dose_ss <- subj_grid |>
+  dplyr::mutate(
+    time = 0,
+    amt = amt_per_dose,
+    evid = 1L,
+    cmt = "depot",
+    ii = tau,
+    ss = 1L
+  )
+
+# Steady-state trough immediately before the next dose (time = tau)
+obs_ss <- subj_grid |>
+  dplyr::mutate(
+    time = tau,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    ii = 0,
+    ss = 0L
+  )
+
+events_ss <- dplyr::bind_rows(dose_ss, obs_ss) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Deterministic clearance curve (Figure 1H)
+mod_typ <- mod |> rxode2::zeroRe()
+sim_fig1h <- rxode2::rxSolve(
+  mod_typ,
+  events = events_fig1h,
+  keep = c("WT", "CONMED_ZOPICLONE"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 1)
+
+# Stochastic steady-state trough simulations (Figures 3-7 and Table 4)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("WT", "CONMED_ZOPICLONE", "schedule", "dose_mg_kg_day", "regimen", "tau"),
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == tau)
+
+# Verify numerical solver stability and non-negativity
+stopifnot(!anyNA(sim_ss$Cc))
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 1H -- Weight-normalized sertraline clearance with and without zopiclone
+
+Figure 1H of Chen 2024 plots weight-normalized sertraline `CL/F` (L/h/kg) across
+30-80 kg without zopiclone (curve a, ~1.31 to 1.02 L/h/kg) and with zopiclone
+(curve b, ~0.59 to 0.46 L/h/kg).
+
+```{r figure-1h}
+fig1h_df <- sim_fig1h |>
+  dplyr::mutate(
+    cl_per_kg = cl / WT,
+    group = ifelse(CONMED_ZOPICLONE == 0, "Without zopiclone (a)", "With zopiclone (b)")
+  )
+
+# Verify exact 0.453:1 clearance ratio at every weight
+cl_ratio_check <- fig1h_df |>
+  dplyr::select(WT, CONMED_ZOPICLONE, cl) |>
+  tidyr::pivot_wider(names_from = CONMED_ZOPICLONE, values_from = cl, names_prefix = "zop_") |>
+  dplyr::mutate(ratio = zop_1 / zop_0)
+
+stopifnot(max(abs(cl_ratio_check$ratio - 0.453)) < 1e-10)
+
+ggplot(fig1h_df, aes(x = WT, y = cl_per_kg, colour = group)) +
+  geom_line(linewidth = 1.1) +
+  scale_colour_manual(values = c("Without zopiclone (a)" = "#00AEEF", "With zopiclone (b)" = "#E41A1C")) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 1.45)) +
+  labs(
+    x = "Weight (kg)",
+    y = "Weight-normalized CL/F (L/h/kg)",
+    colour = NULL,
+    title = "Figure 1H -- Sertraline clearance with and without zopiclone",
+    caption = "Replicates Figure 1H of Chen 2024 (clearance ratio 0.453:1 at identical body weight)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figures 3-6 -- Simulated steady-state trough concentrations across weight and dosage
+
+Figures 3-6 of Chen 2024 show steady-state trough sertraline concentration
+distributions across dosages of 0.5-5.0 mg/kg/day for 30-80 kg pediatric MDD
+patients under the four dosing/zopiclone scenarios. The plot below shows the
+bounding cohort weights (30 kg and 80 kg) across all four scenarios with the
+10-150 ng/mL therapeutic window marked by dashed red lines.
+
+```{r figures-3-to-6, fig.height = 7}
+sim_ss |>
+  dplyr::filter(WT %in% c(30, 80)) |>
+  dplyr::mutate(
+    wt_label = paste0(WT, " kg"),
+    dose_fac = factor(sprintf("%.1f", dose_mg_kg_day))
+  ) |>
+  ggplot(aes(x = dose_fac, y = Cc, fill = dose_fac)) +
+  geom_boxplot(outlier.size = 0.6, alpha = 0.75) +
+  geom_hline(yintercept = c(10, 150), linetype = "dashed", colour = "red") +
+  facet_grid(regimen ~ wt_label, scales = "free_y") +
+  labs(
+    x = "Daily dosage (mg/kg/day)",
+    y = "Steady-state trough concentration Cc (ng/mL)",
+    fill = "mg/kg/day",
+    title = "Figures 3-6 -- Simulated steady-state sertraline concentrations",
+    caption = "Replicates Figures 3-6 of Chen 2024 at 30 kg and 80 kg (red dashed lines: 10-150 ng/mL window)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 7 and Table 4 -- Probability of achieving the 10-150 ng/mL therapeutic window
+
+```{r figure-7, fig.height = 6}
+pta_df <- sim_ss |>
+  dplyr::group_by(regimen, CONMED_ZOPICLONE, schedule, WT, dose_mg_kg_day) |>
+  dplyr::summarise(
+    pta_pct = 100 * mean(Cc >= 10 & Cc <= 150),
+    med_cc = stats::median(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    dose_label = factor(paste0(sprintf("%.1f", dose_mg_kg_day), " mg/kg/day")),
+    panel = factor(
+      regimen,
+      levels = c(
+        "Without zopiclone - Once daily",
+        "Without zopiclone - Twice daily",
+        "With zopiclone - Once daily",
+        "With zopiclone - Twice daily"
+      ),
+      labels = c(
+        "(A) Without zopiclone, QD",
+        "(B) Without zopiclone, BID",
+        "(C) With zopiclone, QD",
+        "(D) With zopiclone, BID"
+      )
+    )
+  )
+
+vline_df <- tibble::tibble(
+  panel = factor("(A) Without zopiclone, QD", levels = levels(pta_df$panel)),
+  xint = 38.5
+)
+
+ggplot(pta_df, aes(x = WT, y = pta_pct, colour = dose_label, shape = dose_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_vline(data = vline_df, aes(xintercept = xint), linetype = "dashed", colour = "red") +
+  facet_wrap(~panel, ncol = 2) +
+  coord_cartesian(xlim = c(20, 90), ylim = c(0, 100)) +
+  labs(
+    x = "Weight (kg)",
+    y = "Probability to achieve 10-150 ng/mL (%)",
+    colour = "Dosage",
+    shape = "Dosage",
+    title = "Figure 7 -- Probability of target attainment across weight and dosage",
+    caption = "Replicates Figure 7A-D of Chen 2024 (red dashed line in panel A: 38.5 kg cutoff)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r table-4-compare}
+# Compare simulated PTA across the paper's recommended regimens against Table 4.
+rec_summary <- dplyr::bind_rows(
+  pta_df |>
+    dplyr::filter(CONMED_ZOPICLONE == 0L, schedule == "QD", dose_mg_kg_day == 4.0, WT %in% c(30, 40)) |>
+    dplyr::summarise(
+      Regimen = "Without zopiclone, QD (30-38.5 kg)",
+      Dose = "4.0 mg/kg/day",
+      Published_PTA = "84.9-86.3%",
+      Sim_min = min(pta_pct),
+      Sim_max = max(pta_pct)
+    ),
+  pta_df |>
+    dplyr::filter(CONMED_ZOPICLONE == 0L, schedule == "QD", dose_mg_kg_day == 3.0, WT %in% c(40, 50, 60, 70, 80)) |>
+    dplyr::summarise(
+      Regimen = "Without zopiclone, QD (38.5-80 kg)",
+      Dose = "3.0 mg/kg/day",
+      Published_PTA = "86.3-89.7%",
+      Sim_min = min(pta_pct),
+      Sim_max = max(pta_pct)
+    ),
+  pta_df |>
+    dplyr::filter(CONMED_ZOPICLONE == 0L, schedule == "BID", dose_mg_kg_day == 2.0) |>
+    dplyr::summarise(
+      Regimen = "Without zopiclone, BID (30-80 kg)",
+      Dose = "2.0 mg/kg/day",
+      Published_PTA = "97.4-98.2%",
+      Sim_min = min(pta_pct),
+      Sim_max = max(pta_pct)
+    ),
+  pta_df |>
+    dplyr::filter(CONMED_ZOPICLONE == 1L, schedule == "QD", dose_mg_kg_day == 1.0) |>
+    dplyr::summarise(
+      Regimen = "With zopiclone, QD (30-80 kg)",
+      Dose = "1.0 mg/kg/day",
+      Published_PTA = "96.7-98.3%",
+      Sim_min = min(pta_pct),
+      Sim_max = max(pta_pct)
+    ),
+  pta_df |>
+    dplyr::filter(CONMED_ZOPICLONE == 1L, schedule == "BID", dose_mg_kg_day == 0.5) |>
+    dplyr::summarise(
+      Regimen = "With zopiclone, BID (30-80 kg)",
+      Dose = "0.5 mg/kg/day",
+      Published_PTA = "98.5-99.6%",
+      Sim_min = min(pta_pct),
+      Sim_max = max(pta_pct)
+    )
+) |>
+  dplyr::mutate(
+    Simulated_PTA = sprintf("%.1f-%.1f%%", Sim_min, Sim_max)
+  )
+
+# Thread-count-independent sanity checks on simulated PTA (each 150-subject arm
+# has binomial SE <= 3.1 pp; 10 pp headroom around the model's exact asymptotic
+# values of 83.3-99.5% cannot fail by chance and breaks on any parameter or
+# omega-scale error).
+stopifnot(
+  rec_summary$Sim_min[1] > 72,
+  rec_summary$Sim_max[2] > 78,
+  rec_summary$Sim_min[3] > 88,
+  rec_summary$Sim_min[4] > 87,
+  rec_summary$Sim_min[5] > 90
+)
+
+rec_summary |>
+  dplyr::select(Regimen, Dose, Published_PTA, Simulated_PTA) |>
+  dplyr::rename(
+    "Published PTA (Table 4)" = Published_PTA,
+    "Simulated PTA (t = tau)" = Simulated_PTA
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state target attainment (10-150 ng/mL) versus Chen 2024 Table 4."
+  )
+```
+
+# PKNCA validation
+
+To validate full concentration-time profiles and exposure metrics via `PKNCA`,
+we simulate both (1) a single 100 mg oral dose in 50 kg pediatric patients
+without and with concomitant zopiclone (dense sampling to 168 h) and (2)
+steady-state dosing at the four Table 4 recommended regimens for a 50 kg
+patient (near the 52.5 kg cohort median). Each treatment arm uses 100 virtual
+subjects.
+
+```{r pknca-sim}
+set.seed(20241175)
+n_nca <- 100L
+wt_ref <- 50
+
+# Dense single-dose grid for 50 kg without vs with zopiclone (100 mg PO)
+t_sd <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96, 120, 144, 168)
+
+make_sd_cohort <- function(zop, label, id_offset) {
+  ids <- id_offset + seq_len(n_nca)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = 100,
+    evid = 1L,
+    cmt = "depot",
+    WT = wt_ref,
+    CONMED_ZOPICLONE = zop,
+    treatment = label
+  )
+  obs <- tidyr::crossing(id = ids, time = t_sd) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      WT = wt_ref,
+      CONMED_ZOPICLONE = zop,
+      treatment = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_sd <- dplyr::bind_rows(
+  make_sd_cohort(0L, "100 mg SD, no zopiclone (50 kg)", id_offset = 0L),
+  make_sd_cohort(1L, "100 mg SD, with zopiclone (50 kg)", id_offset = n_nca)
+)
+stopifnot(!anyDuplicated(unique(ev_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = ev_sd,
+  keep = c("treatment", "WT", "CONMED_ZOPICLONE"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# Guard against tiny negative numerical undershoot in the terminal tail
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- ev_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+```
+
+```{r pknca-typical-identity}
+# Deterministic (typical-value) PKNCA check against closed-form identities from
+# Formulas (6) and (7) at 50 kg, 100 mg single oral dose.
+ev_sd_typ <- ev_sd |>
+  dplyr::filter(id %in% c(1L, n_nca + 1L))
+
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd_typ,
+  keep = c("treatment", "WT", "CONMED_ZOPICLONE"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd_typ$Cc >= -1e-6 * max(sim_sd_typ$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_typ_nca <- sim_sd_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ_df <- ev_sd_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_typ_df, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals_sd
+  )
+)
+
+# Closed-form analytic expectations at 50 kg for a 100 mg single oral dose
+cl_no_zop <- 74 * (50 / 70)^0.75
+cl_zop <- cl_no_zop * (1 - 0.547)
+v_50 <- 874 * (50 / 70)
+ka_val <- 0.5
+
+expected_1cmt <- function(cl_val, v_val, ka_val, dose_mg = 100) {
+  ke <- cl_val / v_val
+  tmax <- log(ka_val / ke) / (ka_val - ke)
+  cmax <- (dose_mg * 1000 / v_val) * (ka_val / (ka_val - ke)) * (exp(-ke * tmax) - exp(-ka_val * tmax))
+  aucinf <- dose_mg * 1000 / cl_val
+  thalf <- log(2) / ke
+  tibble::tibble(cmax = cmax, tmax = tmax, aucinf.obs = aucinf, half.life = thalf)
+}
+
+analytic_ref <- dplyr::bind_rows(
+  expected_1cmt(cl_no_zop, v_50, ka_val) |>
+    dplyr::mutate(treatment = "100 mg SD, no zopiclone (50 kg)"),
+  expected_1cmt(cl_zop, v_50, ka_val) |>
+    dplyr::mutate(treatment = "100 mg SD, with zopiclone (50 kg)")
+)
+
+# Deterministic PKNCA must match closed-form AUCinf and t1/2 within 1%
+typ_wide <- as.data.frame(nca_typ_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(analytic_ref, by = "treatment", suffix = c("_nca", "_exact"))
+
+stopifnot(
+  max(abs(typ_wide$aucinf.obs_nca / typ_wide$aucinf.obs_exact - 1)) < 0.01,
+  max(abs(typ_wide$half.life_nca / typ_wide$half.life_exact - 1)) < 0.01,
+  max(abs(typ_wide$cmax_nca / typ_wide$cmax_exact - 1)) < 0.02
+)
+```
+
+## Comparison against published NCA and closed-form expectations
+
+Chen 2024 does not publish an observed NCA summary table (the study relied on
+sparse TDM troughs and validated the model by GOF plots, VPC, bootstrap, and
+steady-state target-attainment simulations in Table 4). The table below therefore
+compares the stochastic `PKNCA` medians (n = 100 per arm at 50 kg, 100 mg
+single oral dose) against the closed-form typical-value predictions implied by
+Formulas (6)-(7) using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = analytic_ref,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Stochastic PKNCA medians (n = 100/arm, 50 kg, 100 mg PO) versus closed-form model expectations. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Zopiclone co-administration increases typical `AUC0-inf` by 2.21-fold
+(`1 / 0.453`) and extends the typical terminal half-life at 50 kg from
+`r sprintf("%.2f", log(2) / (cl_no_zop / v_50))` h to
+`r sprintf("%.2f", log(2) / (cl_zop / v_50))` h (at the 70 kg reference weight:
+from 8.19 h to 18.08 h).
+
+# Assumptions and deviations
+
+- **Publication year and citation.** The Frontiers in Pharmacology article
+  belongs to the 2024 volume/collection (`volume 15`, DOI
+  `10.3389/fphar.2024.1470865`) and was published online on 7 January 2025; the
+  model file uses the `Chen_2024_sertraline` stem matching the DOI and journal
+  collection year, with both dates noted in `reference`.
+- **Scale of `omega_CL/F`, `sigma_1`, and `sigma_2`.** Methods 2.2 Formulas (1)
+  and (2) define `eta_i` and `eps_1, eps_2` as having variances `omega^2` and
+  `sigma^2`, and Table 3 prints `omega_CL/F = 0.391`, `sigma_1 = 0.159`, and
+  `sigma_2 = 9.803` without squared symbols. Interpreting `0.391` as the
+  log-scale standard deviation (`etalcl ~ 0.391^2`, CV 40.6%) reproduces all
+  five rows of Table 4 to within ~1-2.5 percentage points, whereas interpreting
+  `0.391` as a variance (SD 0.625) drops target attainment by 10-22 percentage
+  points across every panel of Figure 7. `sigma_1` and `sigma_2` are encoded as
+  standard deviations (`propSd = 0.159`, `addSd = 9.803` ng/mL) on the same
+  convention, consistent with sibling models from the same research group
+  (`Han_2025_clozapine`, `Zhang_2024_olanzapine`, `Zhang_2024_aripiprazole`).
+- **Steady-state trough evaluation time.** Simulations evaluate individual
+  concentrations (`Cc`, without residual error) at the end of the steady-state
+  dosing interval (`time = tau`: 24 h for QD, 12 h for BID). Simulated target
+  attainment at `time = tau` sits 0.1-2.6 percentage points below the exact
+  Table 4 ranges (evaluating 1 h earlier at `tau - 1` matches Table 4 and the
+  Figure 3A medians to within ~0.5 percentage points, suggesting the paper's
+  clinical pre-dose sampling window may have been slightly before `tau`).
+- **Small zopiclone-exposed subgroup.** Only 3 of 111 patients in the source
+  cohort received concomitant zopiclone (Table 2). Although backward
+  elimination confirmed statistical significance (dOFV = +9.84, P < 0.01;
+  Supplementary Table S1) and the bootstrap 95% CI excluded zero
+  (`[-0.727, -0.245]`), the authors explicitly note that this drug-drug
+  interaction estimate warrants prospective confirmation.
+- **Biological matrix.** Methods 2.1 states that sertraline concentrations were
+  obtained from the hospital TDM database without naming plasma versus serum;
+  `compartmentData$central$specimen` is set to `"plasma"` consistent with the
+  Introduction and the cited Poweleit 2023 pediatric reference range.
+- **Virtual cohort size.** Figures 3-7 use 150 virtual subjects per
+  weight-by-dose-by-regimen arm rather than the paper's 1,000 subjects/arm to
+  keep vignette compilation fast while preserving accurate percentile and
+  target-attainment estimates.
+- **Errata check.** No correction notice or erratum was present in the PMC
+  record as of December 2026.
