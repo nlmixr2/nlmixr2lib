@@ -26,6 +26,8 @@ navbar:
       text: Specific drug models
       menu:
       # AUTOGEN:specific_drugs:BEGIN
+      - text: "3hydroxybutyrate (Nishioka 2024)"
+        href: articles/Nishioka_2024_3hydroxybutyrate.html
       - text: "3methoxydaidzein rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "5hydroxysaxagliptin rat (Wang 2024)"
@@ -13772,6 +13774,7 @@ articles:
   - articles/Nikanjam_2019_siltuximab
   - articles/Niloy_2026_MTMSATrp_mouse
   - articles/Niloy_2026b_MTMSATrp_mouse
+  - articles/Nishioka_2024_3hydroxybutyrate
   - articles/Nishiyama_2019_metformin_cimetidine
   - articles/Niu_2017_veliparib
   - articles/Niu_2020_caspofungin
