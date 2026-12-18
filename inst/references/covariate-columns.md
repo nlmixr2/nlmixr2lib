@@ -20415,6 +20415,28 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Shahraz_2026_savolitinib.R` (multiplicative `1 + 0.119 * CONMED_OSIMERTINIB` on savolitinib CL/F, i.e. 11.9% higher apparent clearance with osimertinib; subject-level, 590 of 998 patients).
 - **Notes:** Auto-approved member of the `CONMED_<INN>` family. Osimertinib here is a combination-therapy partner (both drugs dosed continuously), not a single perpetrator dose; record per model whether the indicator is subject-level or time-varying. Distinct from `AUC_OSIMERTINIB` (the osimertinib exposure itself).
 
+### CONMED_NOGAPENDEKIN (**canonical for concomitant nogapendekin alfa inbakicept (N-803) coadministration indicator**)
+- **Description:** 1 = subject received the IL-15 superagonist nogapendekin alfa inbakicept (N-803 / ALT-803) alongside the modelled background therapy, 0 = not administered. Subject-level (time-fixed) indicator in the founding viral-decay model.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no N-803 / nogapendekin alfa inbakicept).
+- **Source aliases:**
+  - `N803` -- Farinre 2025 Monolix project (`PAVE_biphasic_decay_final.mlxtran`) and Eq. 2 indicator `i_N803,j` (single 0.1 mg/kg SC dose at ART initiation).
+- **Example models:** `Farinre_2025_siv_viralDecay_monkey.R` (additive shifts of -0.79 /day on first-phase viral decay rate `b1` and -0.031 /day on second-phase viral decay rate `b2` in SIV-infected infant rhesus macaques initiating ART + SIV Env RhmAbs).
+- **Notes:** Auto-approved member of the `CONMED_<INN>` family, using the WHO INN stem `nogapendekin` (nogapendekin alfa inbakicept) in place of the development code N-803 / ALT-803. Document per model whether the indicator is a subject-level treatment-arm flag or a time-varying dosing indicator.
+
+### CONMED_SIVRHMABS (**canonical for concomitant SIV Env rhesus monoclonal antibody cocktail coadministration indicator**)
+- **Description:** 1 = subject received the four-antibody SIV Envelope-specific rhesus IgG1 monoclonal antibody cocktail (ITS09.01-LS, ITS102.01-LS, ITS103.01-LS, and ITS113.01-LS; 20 mg/kg SC each) at ART initiation, 0 = not administered. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no SIV Env RhmAbs; ART alone).
+- **Source aliases:**
+  - `RhmAbs` -- Farinre 2025 Monolix project (`PAVE_biphasic_decay_final.mlxtran`) and Eq. 2 indicator `i_RhmAbs,j`.
+- **Example models:** `Farinre_2025_siv_viralDecay_monkey.R` (additive shift of +0.65 /day on first-phase viral decay rate `b1`; no significant effect on second-phase decay rate `b2`).
+- **Notes:** Auto-approved member of the `CONMED_<INN>` family with the product class in place of an INN (parallel to `CONMED_ANTIVENOM` and `CONMED_AVD`), because these four preclinical rhesus-derived anti-SIV Env IgG1 antibodies have no INN. Specific scope because the cocktail composition and dose (20 mg/kg SC each of ITS09.01-LS, ITS102.01-LS, ITS103.01-LS, and ITS113.01-LS) are study-specific.
+
 ### MIGRAINE_ORAL_PREVENTIVE_IR (**canonical for failed conventional oral migraine-preventive treatment indicator**)
 - **Description:** 1 = the patient has failed two to four classes of conventional oral migraine preventive treatments; 0 = not. The source does not list the classes or say whether failure means inadequate efficacy, intolerability or both; record the trial's definition in the per-model notes. Time-fixed per subject; usually an enrolment criterion of a dedicated difficult-to-treat migraine study rather than a randomisation stratum.
 - **Units:** (binary)
