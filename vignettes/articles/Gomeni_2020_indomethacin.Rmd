@@ -1,0 +1,519 @@
+---
+title: "Indomethacin antiviral dose selection (Gomeni 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Indomethacin antiviral dose selection (Gomeni 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+mod_dog <- readModelDb("Gomeni_2020_indomethacin_dog")
+mod_ir <- readModelDb("Gomeni_2020_indomethacin_ir")
+mod_sr <- readModelDb("Gomeni_2020_indomethacin_sr")
+mod_rec <- readModelDb("Gomeni_2020_indomethacin_recovery")
+
+# None of the four models has between-subject variability (they were fitted to
+# mean or group-level data), so every solve is a typical-value solve. rxode2
+# warns on each multi-subject solve without omega; muffle that one warning only.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Hours per day at or above a concentration threshold, from a profile on an
+# evenly spaced time grid of step `dt` hours covering `days` days.
+hours_above <- function(conc, threshold, dt, days) {
+  sum(conc >= threshold) * dt / days
+}
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(mod_dog)$reference`
+* Article: <https://doi.org/10.1007/s10928-020-09690-4> (open access, PMC7237801)
+* Dog IR PK model: `r rxode2::rxode(mod_dog)$description`
+* Human IR PK model: `r rxode2::rxode(mod_ir)$description`
+* Human SR PK model: `r rxode2::rxode(mod_sr)$description`
+* Recovery / viral-load model: `r rxode2::rxode(mod_rec)$description`
+
+Gomeni et al. built a multi-stage, model-based argument for repurposing
+indomethacin against SARS-CoV-2. In vitro, indomethacin inhibited a SARS-CoV-2
+pseudovirus with an IC50 of about 1 uM (0.358 mg/L; molecular weight
+357.8 g/mol), and in canine coronavirus (CCoV)-infected dogs 1 mg/kg/day
+reduced faecal viral load and led to complete recovery within 5 days. The
+paper:
+
+1. fitted Weibull time courses to the dog recovery and viral-load data
+   (Equations 1-2, Table 1);
+2. fitted two-compartment PK models to digitised mean concentrations in dogs
+   (immediate release) and in humans (immediate release, IR, and sustained
+   release, SR; Table 2);
+3. computed for each dosing regimen the time per day that the concentration
+   stays above the effective concentration (IC50, 0.358 mg/L, or IC95,
+   1.074 mg/L; Table 3); and
+4. projected the human recovery time course by scaling the dog recovery `td`
+   in inverse proportion to that time (Table 4, Figure 4).
+
+The four stages are packaged as four model files and are exercised in that
+order below.
+
+# Population
+
+* **Dog PK**: beagle dogs weighing 8-10 kg given a single 25 mg oral dose of
+  uncoated indomethacin pellets (Ji et al. 2007); the number of dogs is not
+  stated.
+* **Human IR PK**: single doses of 25, 50 and 75 mg in 8 healthy volunteers,
+  and 100 mg in 4 healthy volunteers and 4 patients with rheumatoid arthritis,
+  sampled up to 7.5 h (Emori et al. 1976).
+* **Human SR PK**: a single 75 mg dose of the SR formulation (25 mg immediate
+  release plus 50 mg delayed release) in 14 subjects, sampled up to 12 h
+  (Yeh 1985).
+* **Dog efficacy**: CCoV-infected dogs given 1 mg/kg/day orally (mean weight
+  8.5 kg). Recovery percentages come from Xu et al. 2020 and faecal viral-load
+  percentages from Amici et al. 2006.
+
+All fits used group-mean data digitised from the source publications, so none
+of the models carries between-subject variability. Methods, "PK in dog and
+human" and "Anti-coronavirus activity in CCoV-infected dog".
+
+# Source trace
+
+| Item | Value | Source location |
+|---|---|---|
+| Two-compartment disposition, `kel`, `k12`, `k21`, `V/F` | -- | Results, "PK in dog and human" |
+| IR input: lag time then zero-order release of duration D1 | -- | Results, "PK in dog and human" |
+| SR input: lag time then first-order absorption `ka` | -- | Results, "PK in dog and human" |
+| Combined additive + proportional residual error | -- | Results, "PK in dog and human"; Table 2 footnote |
+| Dog: D1, V/F, kel, k12, k21, lag, Add, Prop | 1.36 h, 3.79 L, 0.77, 0.21, 0.41 1/h, 0.16 h, 0.02 mg/L, 0.10 | Table 2, Dog |
+| Human IR: D1, V/F, kel, k12, k21, lag, Add, Prop | 0.965 h, 11.90 L, 0.51, 0.35, 0.56 1/h, 0.08 h, 0.03 mg/L, 0.10 | Table 2, Human-IR |
+| Human SR: ka, V/F, kel, k12, k21, lag, Add, Prop | 0.561 1/h, 15.10 L, 0.05, 0.52, 0.01 1/h, 0.29 h, 0 (fixed), 0.10 | Table 2, Human-SR |
+| Recovery(%) = 100 (1 - exp(-(t/td)^g)) | -- | Equation 1 |
+| Viral load(%) = 100 exp(-(t/td)^g) | -- | Equation 2 |
+| Recovery `td`, `g` | 2.30 day, 1.64 | Table 1 |
+| Viral load `td`, `g` | 1.01 day, 1.36 | Table 1 |
+| Dog time above 0.358 mg/L (`tceff_ref`) | 2.5 h/day | Results, "Translational model" |
+| Human `td` = dog `td` x 2.5 / (human time above threshold) | -- | Results, "Translational model"; reproduces Table 4 |
+| Effective concentrations | 0.358 mg/L (IC50), 1.074 mg/L (IC95) | Methods, "Translational model" |
+
+# Dog PK
+
+## Single 25 mg dose (Supplementary Figure 1)
+
+```{r dog-single}
+ev_dog <- et(amt = 25, cmt = "central", rate = -2) |>
+  et(seq(0, 24, by = 0.02))
+sim_dog <- as.data.frame(solve_typical(mod_dog, ev_dog))
+
+ggplot(sim_dog |> filter(time <= 12), aes(time, Cc)) +
+  geom_line(colour = "blue", linewidth = 1) +
+  labs(x = "Time (h)", y = "Indomethacin (mg/L)",
+       title = "Dog, 25 mg single oral dose",
+       caption = "Replicates Supplementary Figure 1 of Gomeni 2020.")
+```
+
+## 1 mg/kg/day for 4 days (Figure 3)
+
+The paper simulated an 8.5 mg daily dose (1 mg/kg in dogs averaging 8.5 kg)
+and reported 2.5 h/day above 0.358 mg/L.
+
+```{r dog-repeat}
+dt <- 0.005
+ev_dog4 <- et(amt = 8.5, ii = 24, addl = 3, cmt = "central", rate = -2) |>
+  et(seq(0, 96 - dt, by = dt))
+sim_dog4 <- as.data.frame(solve_typical(mod_dog, ev_dog4))
+dog_tae <- hours_above(sim_dog4$Cc, 0.358, dt, 4)
+dog_tae
+
+ggplot(sim_dog4 |> filter(Cc >= 1e-4), aes(time, Cc)) +
+  geom_line(colour = "blue", linewidth = 1) +
+  geom_hline(yintercept = 0.358, linetype = "dashed", colour = "red") +
+  scale_y_log10(limits = c(1e-4, 2)) +
+  labs(x = "Time (h)", y = "Indomethacin (mg/L)",
+       title = sprintf("Dog, 8.5 mg once daily: %.2f h/day above 0.358 mg/L", dog_tae),
+       caption = "Replicates Figure 3 (right panel) of Gomeni 2020.")
+```
+
+```{r dog-repeat-check}
+# The packaged model gives slightly more than the published 2.5 h/day; a
+# mis-transcribed rate constant or volume would move this by hours.
+stopifnot(abs(dog_tae - 2.5) < 0.3)
+```
+
+# Human PK, single doses
+
+```{r human-single}
+ev_ir <- et(amt = 50, cmt = "central", rate = -2) |> et(seq(0, 24, by = 0.02))
+ev_sr <- et(amt = 75, cmt = "depot") |> et(seq(0, 24, by = 0.02))
+sim_ir <- as.data.frame(solve_typical(mod_ir, ev_ir))
+sim_sr <- as.data.frame(solve_typical(mod_sr, ev_sr))
+
+bind_rows(
+  sim_ir |> mutate(treatment = "IR 50 mg"),
+  sim_sr |> mutate(treatment = "SR 75 mg")
+) |>
+  filter(time <= 12) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(colour = "blue", linewidth = 1) +
+  facet_wrap(~treatment) +
+  labs(x = "Time (h)", y = "Indomethacin (mg/L)",
+       caption = "Replicates Supplementary Figures 2 (IR, dose-normalised to 50 mg) and 3 (SR 75 mg) of Gomeni 2020.")
+```
+
+# PKNCA validation
+
+Single-dose NCA for the dog (25 mg), human IR (50 mg) and human SR (75 mg)
+profiles. The paper does not tabulate NCA results; the reference Cmax and Tmax
+are the peaks of the model-predicted curves in Supplementary Figures 1-3,
+digitised by the maintainers.
+
+```{r pknca}
+conc <- bind_rows(
+  sim_dog |> mutate(treatment = "Dog IR 25 mg", dose = 25),
+  sim_ir |> mutate(treatment = "Human IR 50 mg", dose = 50),
+  sim_sr |> mutate(treatment = "Human SR 75 mg", dose = 75)
+) |>
+  mutate(id = 1L) |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc, dose)
+dose_df <- conc |> distinct(id, treatment, dose) |> mutate(time = 0)
+
+o_conc <- PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCAdose(dose_df, dose ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 0), end = c(24, 6),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE),
+  auclast = c(FALSE, TRUE)
+)
+nca <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+reference <- data.frame(
+  treatment = c("Dog IR 25 mg", "Human IR 50 mg", "Human SR 75 mg"),
+  cmax = c(3.72, 2.59, 1.85),
+  tmax = c(1.50, 1.04, 2.10)
+)
+tbl <- ncaComparisonTable(
+  nca, reference, by = "treatment", params = c("cmax", "tmax"),
+  units = c(cmax = "mg/L", tmax = "h")
+)
+knitr::kable(tbl, caption = "Simulated vs. Supplementary Figures 1-3 (digitised).")
+```
+
+The paper also reports the fraction of the dose cleared in the first 6 h,
+"estimated as the fraction of the total AUC": 90% in dogs, 84% for human IR
+and 12% for human SR. With linear elimination from the central compartment the
+total AUC is `Dose / (V/F x kel)`.
+
+```{r auc-fraction}
+auc06 <- as.data.frame(nca) |>
+  filter(PPTESTCD == "auclast", end == 6) |>
+  select(treatment, auc06 = PPORRES)
+frac <- data.frame(
+  treatment = c("Dog IR 25 mg", "Human IR 50 mg", "Human SR 75 mg"),
+  aucinf = c(25 / (3.79 * 0.77), 50 / (11.90 * 0.51), 75 / (15.10 * 0.05)),
+  paper_pct = c(90, 84, 12)
+) |>
+  left_join(auc06, by = "treatment") |>
+  mutate(model_pct = 100 * auc06 / aucinf)
+frac |>
+  dplyr::rename(
+    "Treatment" = treatment, "AUC0-inf (mg*h/L)" = aucinf,
+    "Paper (%)" = paper_pct, "AUC0-6 (mg*h/L)" = auc06,
+    "Model (%)" = model_pct
+  ) |>
+  knitr::kable(digits = 2, caption = "Fraction of the total AUC reached by 6 h.")
+
+sim_cmax <- as.data.frame(nca) |>
+  filter(PPTESTCD == "cmax") |>
+  left_join(reference, by = "treatment") |>
+  mutate(pct = 100 * (PPORRES - cmax) / cmax)
+stopifnot(
+  # Dog and SR single-dose peaks match their supplementary figures closely.
+  all(abs(sim_cmax$pct[sim_cmax$treatment != "Human IR 50 mg"]) < 5),
+  # Human IR peak sits above Supplementary Figure 2 (see Assumptions and
+  # deviations), but by far less than a transcription error would cause.
+  abs(sim_cmax$pct[sim_cmax$treatment == "Human IR 50 mg"]) < 20,
+  abs(frac$model_pct[1] - 90) < 3
+)
+```
+
+The dog and SR peaks are reproduced within 2%. The human IR peak is about
+13% above the digitised Supplementary Figure 2 curve, and the IR and SR
+fractions of AUC by 6 h are 3-5 percentage points below the text; see
+Assumptions and deviations.
+
+# Time above the effective concentration (Table 3)
+
+Each regimen is simulated for 6 days, as in the paper, and the hours per day
+at or above each threshold are counted on a 0.005 h grid. Doses are equally
+spaced (every 8 h for three-times-a-day, 6 h for four-times-a-day, 12 h for
+twice-a-day).
+
+```{r tae}
+regimens <- data.frame(
+  regimen = c("IR 25 mg TID", "IR 50 mg TID", "IR 25 mg QID", "SR 75 mg QD", "SR 75 mg BID"),
+  form = c("IR", "IR", "IR", "SR", "SR"),
+  amt = c(25, 50, 25, 75, 75),
+  ii = c(8, 8, 6, 24, 12),
+  paper_ic50 = c(11.10, 18.30, 16.00, 16.47, 22.50),
+  paper_ic95 = c(2.70, 7.80, 4.40, 4.70, 14.03)
+)
+regimen_grid <- seq(0, 144 - dt, by = dt)
+# IR doses enter central (lag, then zero-order D1).
+sims_ir <- lapply(which(regimens$form == "IR"), function(i) {
+  r <- regimens[i, ]
+  ev <- et(et(amt = r$amt, ii = r$ii, addl = 144 / r$ii - 1, cmt = "central", rate = -2), regimen_grid)
+  s <- as.data.frame(solve_typical(mod_ir, ev))
+  s$regimen <- r$regimen
+  s
+})
+# SR doses enter depot (lag, then first-order absorption).
+sims_sr <- lapply(which(regimens$form == "SR"), function(i) {
+  r <- regimens[i, ]
+  ev <- et(et(amt = r$amt, ii = r$ii, addl = 144 / r$ii - 1, cmt = "depot"), regimen_grid)
+  s <- as.data.frame(solve_typical(mod_sr, ev))
+  s$regimen <- r$regimen
+  s
+})
+regimen_sims <- bind_rows(c(sims_ir, sims_sr))
+
+tae <- regimen_sims |>
+  group_by(regimen) |>
+  summarise(
+    model_ic50 = hours_above(Cc, 0.358, dt, 6),
+    model_ic95 = hours_above(Cc, 1.074, dt, 6),
+    .groups = "drop"
+  ) |>
+  left_join(regimens, by = "regimen") |>
+  mutate(
+    pct_ic50 = 100 * (model_ic50 - paper_ic50) / paper_ic50,
+    pct_ic95 = 100 * (model_ic95 - paper_ic95) / paper_ic95
+  )
+tae |>
+  select(regimen, paper_ic50, model_ic50, pct_ic50, paper_ic95, model_ic95, pct_ic95) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "IC50: paper (h/day)" = paper_ic50, "IC50: model (h/day)" = model_ic50, "IC50: % diff" = pct_ic50,
+    "IC95: paper (h/day)" = paper_ic95, "IC95: model (h/day)" = model_ic95, "IC95: % diff" = pct_ic95
+  ) |>
+  knitr::kable(digits = 2, caption = "Replicates Table 3 of Gomeni 2020.")
+```
+
+```{r tae-plot, fig.height = 6}
+ggplot(regimen_sims |> filter(Cc >= 1e-3), aes(time / 24, Cc)) +
+  geom_line(colour = "blue") +
+  geom_hline(yintercept = 0.358, linetype = "dashed", colour = "red") +
+  geom_hline(yintercept = 1.074, linetype = "dashed", colour = "darkred") +
+  scale_y_log10() +
+  facet_wrap(~regimen, ncol = 2) +
+  labs(x = "Time (day)", y = "Indomethacin (mg/L)",
+       caption = "Replicates Supplementary Figures 4-7 of Gomeni 2020 (dashed: IC50 and IC95 targets).")
+```
+
+```{r tae-check}
+# The paper's conclusion holds at both thresholds: SR 75 mg twice a day spends
+# the longest and IR 25 mg three times a day the shortest time above the
+# target. Every published value is matched within 25% (see Assumptions and
+# deviations for why the SR regimens differ most).
+best_worst <- function(x) tae$regimen[c(which.max(x), which.min(x))]
+stopifnot(
+  identical(best_worst(tae$model_ic50), c("SR 75 mg BID", "IR 25 mg TID")),
+  identical(best_worst(tae$model_ic95), c("SR 75 mg BID", "IR 25 mg TID")),
+  all(abs(tae$pct_ic50) < 25),
+  all(abs(tae$pct_ic95) < 25)
+)
+```
+
+The simulated IR times are 5-12% longer than Table 3 and the SR times 2-18%
+shorter. At the IC50 threshold the model ranks IR 25 mg four times a day
+(`r sprintf("%.1f", tae$model_ic50[tae$regimen == "IR 25 mg QID"])` h/day)
+above SR 75 mg once a day
+(`r sprintf("%.1f", tae$model_ic50[tae$regimen == "SR 75 mg QD"])` h/day),
+the reverse of the paper's 16.00 and 16.47 h/day.
+
+# Recovery and viral load in dogs (Table 1, Figure 2a)
+
+For the dog regimen the time above the effective concentration is the
+reference value, `TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN = 2.5`, which leaves `td` at its fitted
+value. The points are the observations digitised by the maintainers from
+Figure 2a.
+
+```{r dog-pd}
+ev_pd <- et(seq(0, 10, by = 0.05)) |>
+  as.data.frame() |>
+  mutate(id = 1L, TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN = 2.5)
+sim_pd <- as.data.frame(solve_typical(mod_rec, ev_pd))
+
+obs_fig2 <- bind_rows(
+  data.frame(endpoint = "Recovery (%)", time = 0:5, value = c(0, 22, 56, 78, 90, 100)),
+  data.frame(endpoint = "Viral load (% of baseline)", time = 0:3, value = c(100, 37.5, 8, 2))
+)
+sim_pd |>
+  select(time, recovery_pct, viral_load_pct) |>
+  pivot_longer(-time, names_to = "endpoint", values_to = "value") |>
+  mutate(endpoint = recode(endpoint,
+    recovery_pct = "Recovery (%)", viral_load_pct = "Viral load (% of baseline)")) |>
+  ggplot(aes(time, value, colour = endpoint)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = obs_fig2, size = 2) +
+  scale_colour_manual(values = c("red", "blue")) +
+  labs(x = "Time since start of treatment (day)", y = "%", colour = NULL,
+       caption = "Replicates Figure 2a of Gomeni 2020.")
+
+# Table 1 'td' is the time to 63% of the response: 1 - exp(-1) = 0.632.
+at <- function(x) sim_pd[which.min(abs(sim_pd$time - x)), ]
+stopifnot(
+  abs(at(2.30)$recovery_pct - 63.2) < 0.1,
+  abs(at(1.00)$viral_load_pct - 100 * exp(-(1 / 1.01)^1.36)) < 0.1
+)
+```
+
+# Human projection (Table 4, Figure 4)
+
+The proportionality rule gives the human `td` as
+`2.30 x 2.5 / T`, `T` being the regimen's hours per day above the effective
+concentration. Supplying the paper's Table 3 values as the covariate
+reproduces Table 4 (whose column header says hours, but whose values are in
+days, the unit of Table 1 and Figure 4).
+
+```{r td}
+table4 <- data.frame(
+  regimen = regimens$regimen,
+  paper_td_ic50 = c(0.52, 0.31, 0.36, 0.35, 0.26),
+  paper_td_ic95 = c(2.13, 0.74, 1.31, 1.22, 0.41)
+)
+td_check <- regimens |>
+  select(regimen, paper_ic50, paper_ic95) |>
+  left_join(tae |> select(regimen, model_ic50, model_ic95), by = "regimen") |>
+  left_join(table4, by = "regimen") |>
+  mutate(
+    td_ic50 = 2.30 * 2.5 / paper_ic50,
+    td_ic95 = 2.30 * 2.5 / paper_ic95,
+    td_ic50_model_tae = 2.30 * 2.5 / model_ic50,
+    td_ic95_model_tae = 2.30 * 2.5 / model_ic95
+  )
+td_check |>
+  select(regimen, paper_td_ic50, td_ic50, td_ic50_model_tae, paper_td_ic95, td_ic95, td_ic95_model_tae) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "IC50: Table 4 td (day)" = paper_td_ic50,
+    "IC50: from Table 3 time" = td_ic50,
+    "IC50: from simulated time" = td_ic50_model_tae,
+    "IC95: Table 4 td (day)" = paper_td_ic95,
+    "IC95: from Table 3 time" = td_ic95,
+    "IC95: from simulated time" = td_ic95_model_tae
+  ) |>
+  knitr::kable(digits = 2, caption = "Replicates Table 4 of Gomeni 2020.")
+
+# Deterministic arithmetic on the paper's own inputs: must match to rounding.
+stopifnot(
+  all(abs(td_check$td_ic50 - td_check$paper_td_ic50) < 0.006),
+  all(abs(td_check$td_ic95 - td_check$paper_td_ic95) < 0.006)
+)
+```
+
+```{r fig4, fig.height = 4}
+proj_in <- bind_rows(
+  data.frame(scenario = "Dog data", target = c("IC50", "IC95"), TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN = 2.5),
+  regimens |>
+    select(scenario = regimen, IC50 = paper_ic50, IC95 = paper_ic95) |>
+    pivot_longer(c(IC50, IC95), names_to = "target", values_to = "TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN")
+) |>
+  mutate(id = seq_len(n()))
+ev_proj <- proj_in |>
+  select(id, TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN) |>
+  tidyr::crossing(time = seq(0, 5, by = 0.02)) |>
+  mutate(evid = 0L, amt = 0)
+sim_proj <- as.data.frame(solve_typical(mod_rec, ev_proj, keep = "TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN")) |>
+  left_join(proj_in |> select(id, scenario, target), by = "id")
+
+ggplot(sim_proj, aes(time, recovery_pct, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~target) +
+  scale_colour_manual(values = c("Dog data" = "red", "IR 25 mg TID" = "blue",
+    "IR 50 mg TID" = "green3", "IR 25 mg QID" = "brown", "SR 75 mg QD" = "orange",
+    "SR 75 mg BID" = "black")) +
+  labs(x = "Time (day)", y = "Simulated recovery (%)", colour = NULL,
+       caption = "Replicates Figure 4 of Gomeni 2020 (time above the target from Table 3).")
+```
+
+```{r fig4-check}
+recovery_day1 <- sim_proj |>
+  filter(abs(time - 1) < 1e-8) |>
+  select(scenario, target, recovery_pct)
+recovery_day1 |>
+  dplyr::rename("Scenario" = scenario, "Target" = target, "Recovery at day 1 (%)" = recovery_pct) |>
+  knitr::kable(digits = 1)
+
+human_day1 <- recovery_day1 |> filter(scenario != "Dog data")
+dog_day1 <- recovery_day1$recovery_pct[recovery_day1$scenario == "Dog data"][1]
+fastest <- human_day1 |> group_by(target) |> slice_max(recovery_pct, n = 1)
+stopifnot(
+  nrow(human_day1) == 10,
+  all(human_day1$recovery_pct > dog_day1),
+  all(fastest$scenario == "SR 75 mg BID")
+)
+```
+
+Every human regimen recovers faster than the dogs because each spends more
+than the dogs' 2.5 h/day above the target, as the paper notes. SR 75 mg twice
+a day is the fastest at both targets.
+
+# Assumptions and deviations
+
+* **No variability.** All four models were fitted to mean or group-level
+  digitised data. The PK models carry only the published residual error; the
+  Weibull fits report no residual error, so the recovery and viral-load
+  outputs carry a placeholder additive error fixed at 0.
+* **Human IR curve.** Table 2 as printed gives a single-dose 50 mg peak of
+  about 2.9 mg/L at 1.04 h and a faster decline between 4 and 6 h than the
+  model curve in Supplementary Figure 2 (peak about 2.6 mg/L, digitised
+  0.78 and 0.49 mg/L at 4 and 6 h against 0.67 and 0.39 mg/L here).
+  Transposing `k12` and `k21` does not reconcile them, so the values were
+  kept as printed. The higher peak makes the simulated IR times above the
+  target in Table 3 5-12% longer than the paper's, and the steady-state IR
+  troughs (0.14, 0.27 and 0.25 mg/L for 25 mg and 50 mg three times a day and
+  25 mg four times a day) are above the 0.12, 0.23 and 0.22 mg/L printed in
+  Supplementary Figure 4.
+* **SR accumulation.** The SR fit has a very slow central-to-peripheral
+  return (`k21` = 0.01 1/h) and slow elimination (`kel` = 0.05 1/h), both
+  printed to one significant figure. Multiple-dose accumulation depends
+  strongly on these two values: the simulated SR troughs build up more slowly
+  than the paper's Supplementary Figure 5, and the SR times above the target
+  in Table 3 are 2-18% shorter. The single-dose SR profile (Supplementary
+  Figure 3) is reproduced.
+* **Dosing times.** The paper does not state clock times; doses are equally
+  spaced over 24 h.
+* **Dog time above target.** The packaged dog model gives
+  `r sprintf("%.2f", dog_tae)` h/day above 0.358 mg/L at 8.5 mg/day against
+  the published 2.5 h/day; the model keeps the published 2.5 h/day as the
+  fixed reference `tceff_ref`, because that is the value the paper's Table 4
+  is built on.
+* **Table 4 units.** Table 4 heads its column "Adjusted td (h)", but the
+  values are in days: they equal `2.30 day x 2.5 / T` exactly, and Figure 4
+  plots them against time in days.
+* **Viral-load naming.** Equation 2 is labelled "viral load inhibition (%)"
+  but runs from 100% at the pre-treatment level to 0% at full inhibition; the
+  output is therefore named for the viral load as a percentage of baseline.
+  The paper projects only recovery to humans, so the viral-load `td` is not
+  scaled by the covariate.
+* **Fraction of AUC by 6 h.** The model gives 81% for human IR and 7% for
+  SR, against 84% and 12% in the text. For SR the total AUC is dominated by
+  the very slow terminal phase implied by `kel` and `k21`, so the percentage
+  is sensitive to their rounding.
+* **No erratum.** A Europe PMC search on 2026-11-27 found no correction to
+  the article.

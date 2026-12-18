@@ -1,0 +1,757 @@
+---
+title: "Teprotumumab population PK and exposure-response (Xin 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Teprotumumab population PK and exposure-response (Xin 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Xin_2021_teprotumumab"))$reference`
+* Article: <https://doi.org/10.1007/s40262-021-01003-3> (open access; the
+  Electronic Supplementary Material holds the goodness-of-fit plots, the
+  prediction-corrected VPC by study and the steady-state exposures by study)
+
+Teprotumumab is a fully human IgG1 monoclonal antibody that blocks the
+insulin-like growth factor-1 receptor (IGF-1R) and is approved for thyroid eye
+disease (TED) at 10 mg/kg IV followed by 20 mg/kg IV every 3 weeks for seven
+further infusions. Xin 2021 reports the registration population PK model and an
+exposure-response analysis of efficacy and safety, and it summarises the
+earlier model that selected the TED dose. The paper contributes three models:
+
+| Model | What it is | Driver |
+|-------|------------|--------|
+| `Xin_2021_teprotumumab` | Two-compartment popPK, linear elimination, female sex on Vc (Table 2) | dose |
+| `Xin_2021_teprotumumab_proptosis` | Logistic regression of week-24 proptosis response on the steady-state trough (Figure 2) | `CTROUGH` |
+| `Xin_2021_teprotumumab_phase1` | Initial dose-selection popPK: two compartments, parallel linear and Michaelis-Menten elimination, phase I oncology data with SP2/0-derived material (Results) | dose |
+
+The exposure-response model carries no PK layer: the steady-state trough is a
+column the user supplies, derived below from the popPK model.
+
+# Population
+
+The final popPK analysis pooled 1060 serum concentrations from 119 subjects:
+36 adults with advanced solid tumours or lymphoma in the phase I dose-escalation
+study (NCT00400361, CHO-derived material, 3-16 mg/kg every week or every 3
+weeks) and 83 adults with active moderate-to-severe TED in the phase II
+(NCT01868997) and phase III (NCT03461211) studies (10 mg/kg then 20 mg/kg every
+3 weeks). Median age was 52 years (range 18-80), median weight 74.8 kg
+(45.8-169); 72 of 119 were female and 103 White, 10 Black, 3 Asian and 3 other
+(Table 1). The exposure-response analysis used the 83 teprotumumab-treated TED
+patients (Table 3).
+
+The initial dose-selection model was fitted to 816 concentrations from 60
+oncology patients in the same phase I study who received SP2/0-derived material
+at 1-16 mg/kg (aged 18-81 years, 21 women, weight 48.5-126.1 kg); covariates
+were not evaluated (Methods and Results, Dose Selection for Thyroid Eye
+Disease).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Xin_2021_teprotumumab"))$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | Two compartments, first-order elimination from the central compartment, IV infusion | Results, Final Population PK Results |
+| `lcl` | CL = 0.334 L/day | Table 2 |
+| `lvc` | Vc = 3.94 L (males) | Table 2 |
+| `lq` | Q = 0.859 L/day | Table 2 |
+| `lvp` | Vp = 4.21 L | Table 2 |
+| `e_sexf_vc` | -0.191, exponential: `Vc = 3.94 * exp(-0.191 * SEXF)` | Table 2; form fixed by the Results' female Vc of 3.25 L |
+| `etalcl`, `etalvc` | 43.0% and 27.7%, covariance 0.0763 | Table 2 |
+| `etalq` | 47.8% | Table 2 |
+| `etalvp` | 25.4% | Table 2 |
+| `expSd` | 18.0% additive on log concentration | Table 2; Methods ('Log-transformed teprotumumab concentration data were used') |
+| `logit_ref_proptosis` | -8.015 | Digitised from Figure 2 |
+| `e_logctrough_proptosis` | 1.880 per e-fold of Cmin,ss (ug/mL) | Digitised from Figure 2 |
+| Phase I structure | Two compartments, parallel linear and Michaelis-Menten elimination from the central compartment | Results, Dose Selection for Thyroid Eye Disease |
+| Phase I `lcl` | Linear CL = 0.34 L/day | Results, Dose Selection for Thyroid Eye Disease |
+| Phase I `lvmax`, `lkm` | Vmax = 3.02 mg/day, Km = 1.5 ug/mL | Results, Dose Selection for Thyroid Eye Disease |
+| Phase I `lvc`, `lvp` | Vc = 3.3 L, Vp = 3.5 L | Results, Dose Selection for Thyroid Eye Disease |
+| Phase I `lq` | Q = 0.70 L/day (printed '0.70 L/h') | Results, Dose Selection for Thyroid Eye Disease; unit discussed under Assumptions |
+| Phase I `etalcl`, `etalvc`, `etalvp` | 38%, 20%, 59% | Results, Dose Selection for Thyroid Eye Disease |
+| Phase I `expSd` | 17% | Results, Dose Selection for Thyroid Eye Disease |
+
+# Virtual cohort and simulation
+
+The cohort follows Table 1: weight log-normal around the 74.8 kg median and
+truncated to the observed 45.8-169 kg range, and 60.5% female (72 of 119). The
+dose in mg is the mg/kg dose times body weight. Each infusion runs for 90
+minutes, the upper end of the 60-90 min stated for the TED studies. Three
+regimens are simulated, the approved one and the two alternatives the paper
+evaluated (10 mg/kg every 3 weeks and 20 mg/kg every 4 weeks), with 200 virtual
+patients per regimen.
+
+```{r cohort}
+set.seed(20210325)
+rxode2::rxSetSeed(20210325)
+
+n_per_arm <- 200
+inf_dur <- 1.5 / 24 # days
+
+make_cohort <- function(n) {
+  data.frame(
+    id = seq_len(n),
+    WT = pmin(pmax(stats::rlnorm(n, log(74.8), 0.22), 45.8), 169),
+    SEXF = stats::rbinom(n, 1, 72 / 119)
+  )
+}
+
+regimens <- tibble::tribble(
+  ~treatment, ~first_mgkg, ~maint_mgkg, ~tau,
+  "Approved: 10 then 20 mg/kg Q3W", 10, 20, 21,
+  "10 mg/kg Q3W", 10, 10, 21,
+  "20 mg/kg Q4W", 20, 20, 28
+)
+
+# Doses for a regimen given n_dose times; the last interval is the
+# steady-state interval when n_dose is large.
+make_doses <- function(cohort, reg, n_dose) {
+  times <- (seq_len(n_dose) - 1) * reg$tau
+  mgkg <- c(reg$first_mgkg, rep(reg$maint_mgkg, n_dose - 1))
+  tidyr::crossing(cohort, data.frame(time = times, mgkg = mgkg)) |>
+    mutate(
+      amt = mgkg * WT, rate = amt / inf_dur, evid = 1L,
+      cmt = "central", treatment = reg$treatment
+    )
+}
+```
+
+## Concentration-time course over the eight approved infusions
+
+```{r course}
+mod <- readModelDb("Xin_2021_teprotumumab")
+cohort <- make_cohort(n_per_arm)
+reg_app <- regimens[1, ]
+dose_course <- make_doses(cohort, reg_app, 8)
+obs_course <- tidyr::crossing(
+  cohort,
+  time = sort(unique(c(seq(0, 168, by = 1), (0:7) * 21 + inf_dur)))
+) |>
+  mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", treatment = reg_app$treatment)
+ev_course <- bind_rows(dose_course, obs_course) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, rate, evid, cmt, WT, SEXF, treatment)
+
+sim_course <- rxode2::rxSolve(
+  mod, ev_course,
+  returnType = "data.frame", keep = c("treatment", "SEXF")
+)
+stopifnot(!anyNA(sim_course$Cc))
+
+course_sum <- sim_course |>
+  group_by(time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(course_sum, aes(time / 7, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 20, linetype = "dashed", colour = "firebrick") +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)", y = "Teprotumumab serum concentration (ug/mL)",
+    title = "Approved regimen, eight infusions",
+    caption = "Median and 90% prediction interval; dashed line: 20 ug/mL target trough (>90% IGF-1R saturation)."
+  ) +
+  theme_bw()
+```
+
+The paper reports a minimum predicted trough of 21.9 ug/mL after the first
+infusion and 65.7 ug/mL at steady state across its TED patients, all above the
+20 ug/mL target. The simulated cohort's corresponding lower percentiles are:
+
+```{r first-trough}
+trough1 <- sim_course |>
+  filter(abs(time - 21) < 1e-8) |>
+  pull(Cc)
+stopifnot(length(trough1) == n_per_arm)
+round(stats::quantile(trough1, c(0.01, 0.05, 0.5)), 1)
+```
+
+The lowest simulated troughs fall below 20 ug/mL because the simulation draws
+from the full between-subject variability of the pooled oncology and TED model,
+which is wider than the spread of the TED patients' own empirical-Bayes
+predictions (see the steady-state comparison below).
+
+## Steady-state exposures
+
+Steady state is taken as the interval after the twentieth infusion (more than
+20 half-lives), and exposures over that interval are computed with PKNCA.
+
+```{r steady-state}
+n_dose_ss <- 20
+ss_sims <- lapply(seq_len(nrow(regimens)), function(i) {
+  reg <- regimens[i, ]
+  last <- (n_dose_ss - 1) * reg$tau
+  doses <- make_doses(cohort, reg, n_dose_ss)
+  obs <- tidyr::crossing(
+    cohort,
+    time = sort(unique(c(last, last + inf_dur, last + seq(0.25, reg$tau, by = 0.25))))
+  ) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", treatment = reg$treatment)
+  ev <- bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, rate, evid, cmt, WT, SEXF, treatment)
+  rxode2::rxSolve(mod, ev, returnType = "data.frame", keep = c("treatment", "SEXF")) |>
+    mutate(last = last, tau = reg$tau)
+})
+sim_ss <- bind_rows(ss_sims)
+stopifnot(!anyNA(sim_ss$Cc))
+
+conc_ss <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc, last, tau)
+dose_ss <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  reg <- regimens[i, ]
+  make_doses(cohort, reg, n_dose_ss)
+})) |>
+  select(id, treatment, time, amt)
+
+intervals_ss <- conc_ss |>
+  distinct(treatment, last, tau) |>
+  transmute(
+    treatment, start = last, end = last + tau,
+    cmax = TRUE, cmin = TRUE, auclast = TRUE
+  )
+
+pk_conc <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id)
+pk_dose <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id)
+pk_data <- PKNCA::PKNCAdata(pk_conc, pk_dose, intervals = intervals_ss)
+nca_res <- PKNCA::pk.nca(pk_data)
+
+nca_wide <- as.data.frame(nca_res) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(auc_mgh_ml = auclast * 24 / 1000) # ug*day/mL -> mg*h/mL
+stopifnot(nrow(nca_wide) == nrow(regimens) * n_per_arm)
+
+nca_wide |>
+  group_by(treatment) |>
+  summarise(
+    across(
+      c(cmax, cmin, auc_mgh_ml),
+      list(mean = mean, sd = sd, median = median)
+    ),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,ss mean" = cmax_mean, "Cmax,ss SD" = cmax_sd, "Cmax,ss median" = cmax_median,
+    "Cmin,ss mean" = cmin_mean, "Cmin,ss SD" = cmin_sd, "Cmin,ss median" = cmin_median,
+    "AUCss mean (mg*h/mL)" = auc_mgh_ml_mean, "AUCss SD" = auc_mgh_ml_sd,
+    "AUCss median" = auc_mgh_ml_median
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated steady-state exposures (concentrations in ug/mL).")
+```
+
+## Comparison against the published steady-state exposures
+
+The paper reports the mean (SD) of the steady-state exposures predicted for its
+TED patients under the approved regimen: AUCss 131 (30.9) mg*h/mL, Cmax,ss 643
+(130) ug/mL and Cmin,ss 157 (50.6) ug/mL (Results). Because the paper reports
+means, the simulated side is aggregated to the mean before the comparison.
+
+```{r nca-compare}
+app <- regimens$treatment[1]
+sim_means <- nca_wide |>
+  filter(treatment == app) |>
+  summarise(cmax = mean(cmax), cmin = mean(cmin), auclast = mean(auc_mgh_ml)) |>
+  mutate(treatment = app)
+published <- data.frame(treatment = app, cmax = 643, cmin = 157, auclast = 131)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_means, published,
+  by = "treatment",
+  params = c("cmax", "cmin", "auclast"),
+  units = c(cmax = "ug/mL", cmin = "ug/mL", auclast = "mg*h/mL")
+)
+knitr::kable(cmp, digits = 1, caption = "Approved regimen, steady state: published mean versus simulated mean.")
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"))
+
+pct <- function(sim, ref) 100 * (sim / ref - 1)
+stopifnot(
+  # Structural: a mis-transcribed CL or Vc, or a dose-unit slip, moves these
+  # by a factor. The mean of 200 log-normal draws with 43% IIV on CL varies
+  # by about +/-8% between random streams, hence the wide envelope.
+  abs(pct(sim_means$auclast, 131)) < 35,
+  abs(pct(sim_means$cmin, 157)) < 35,
+  abs(pct(sim_means$cmax, 643)) < 35
+)
+```
+
+At steady state the AUC over a dosing interval equals the dose divided by the
+individual clearance. That identity uses the same drawn parameters on both
+sides, so it is checked tightly for every simulated patient:
+
+```{r auc-identity}
+cl_i <- sim_ss |>
+  filter(treatment == app) |>
+  distinct(id, cl)
+auc_check <- nca_wide |>
+  filter(treatment == app) |>
+  inner_join(cl_i, by = "id") |>
+  inner_join(distinct(cohort, id, WT), by = "id") |>
+  mutate(ratio = auclast / (20 * WT / cl))
+stopifnot(nrow(auc_check) == n_per_arm, max(abs(auc_check$ratio - 1)) < 0.005)
+summary(auc_check$ratio)
+```
+
+The simulated means are 10-20% below the published ones. The expected AUCss
+mean under the model is 20 mg/kg x E[weight] x E[1/CL], about 119 mg*h/mL for
+this cohort, so most of the gap is the difference between the pooled typical
+clearance and the lower clearance of the TED patients whose exposures the paper
+summarises, plus sampling noise in a 200-patient mean. The simulated standard
+deviations are about twice the published ones. The published values are empirical-Bayes predictions for the 83
+TED patients, whereas the simulation draws from the full between-subject
+variability of the pooled model; that variability also absorbs the roughly 35%
+lower clearance of TED patients versus oncology patients, which the authors
+chose not to model as a covariate (Discussion), and the weight-based dose adds
+the spread of body weight to every exposure because weight does not enter
+clearance.
+
+## Effect of sex at steady state
+
+The paper's sensitivity analysis reports, for female versus male TED patients,
+a similar AUCss, a 14.5% higher Cmax,ss and a 4.91% lower Cmin,ss (Results). A
+typical-value solve at the median weight reproduces those numbers:
+
+```{r sex-effect}
+mod_typ <- rxode2::zeroRe(mod)
+sex_ev <- bind_rows(lapply(0:1, function(s) {
+  coh <- data.frame(id = s + 1, WT = 74.8, SEXF = s)
+  last <- (n_dose_ss - 1) * 21
+  bind_rows(
+    make_doses(coh, reg_app, n_dose_ss),
+    data.frame(
+      id = s + 1, WT = 74.8, SEXF = s,
+      time = c(last, last + inf_dur, last + seq(0.05, 21, by = 0.05)),
+      amt = 0, rate = 0, evid = 0L, cmt = "central"
+    )
+  )
+})) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, rate, evid, cmt, WT, SEXF)
+sim_sex <- rxode2::rxSolve(mod_typ, sex_ev, returnType = "data.frame", keep = "SEXF")
+last_ss <- (n_dose_ss - 1) * 21
+sex_tab <- sim_sex |>
+  filter(time >= last_ss - 1e-9) |>
+  group_by(SEXF) |>
+  summarise(
+    cmax = max(Cc),
+    cmin = Cc[which.min(abs(time - (last_ss + 21)))],
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+sex_diff <- data.frame(
+  Metric = c("AUCss", "Cmax,ss", "Cmin,ss"),
+  Published = c(0, 14.5, -4.91),
+  Simulated = c(
+    pct(sex_tab$auc[2], sex_tab$auc[1]),
+    pct(sex_tab$cmax[2], sex_tab$cmax[1]),
+    pct(sex_tab$cmin[2], sex_tab$cmin[1])
+  )
+)
+sex_diff |>
+  dplyr::rename("Female vs male, published (%)" = Published, "Female vs male, simulated (%)" = Simulated) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # Same drawn parameters on both sides of each ratio: a typical-value solve
+  # with only SEXF changed, so the differences are structural.
+  abs(sex_diff$Simulated[1]) < 1,
+  abs(sex_diff$Simulated[2] - 14.5) < 3,
+  abs(sex_diff$Simulated[3] - (-4.91)) < 2
+)
+```
+
+## Alternative regimens
+
+The paper states that 10 mg/kg every 3 weeks and 20 mg/kg every 4 weeks would
+leave 91% and 72% of patients, respectively, with a Cmin,ss below the first
+quartile of the approved regimen. Figure 2 places that quartile at about
+121 ug/mL. The fractions in the simulated cohort, against that threshold and
+against the simulated approved-regimen first quartile, are:
+
+```{r alt-regimens}
+q1_app_sim <- stats::quantile(nca_wide$cmin[nca_wide$treatment == app], 0.25)
+alt_tab <- nca_wide |>
+  filter(treatment != app) |>
+  group_by(treatment) |>
+  summarise(
+    below_fig2_q1 = 100 * mean(cmin < 121),
+    below_sim_q1 = 100 * mean(cmin < q1_app_sim),
+    .groups = "drop"
+  ) |>
+  mutate(published = c(91, 72)[match(treatment, c("10 mg/kg Q3W", "20 mg/kg Q4W"))])
+alt_tab |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Below 121 ug/mL, simulated (%)" = below_fig2_q1,
+    "Below simulated approved Q1 (%)" = below_sim_q1,
+    "Published (%)" = published
+  ) |>
+  knitr::kable(digits = 0)
+stopifnot(
+  # Ordering is structural: halving the maintenance dose lowers every trough
+  # more than stretching the interval by one week.
+  alt_tab$below_fig2_q1[alt_tab$treatment == "10 mg/kg Q3W"] >
+    alt_tab$below_fig2_q1[alt_tab$treatment == "20 mg/kg Q4W"]
+)
+```
+
+The simulated fractions are lower than the published ones because the
+simulated Cmin,ss distribution is wider than the empirical-Bayes distribution
+of the TED patients (see the steady-state comparison above).
+
+# Exposure-response: week-24 proptosis response
+
+Xin 2021 fits logistic regressions of each efficacy and safety endpoint on
+AUCss, Cmax,ss and Cmin,ss. Only proptosis response on Cmin,ss had a
+significant slope (p = 0.037), and Figure 2 draws that fit. The coefficients
+are not printed; the maintainers digitised the plotted curve (its x axis is
+logarithmic, and a logistic in log Cmin,ss reproduces it to an RMS error of
+about 0.002 on the probability scale, while a logistic in untransformed
+Cmin,ss does not).
+
+## Replicating Figure 2
+
+```{r fig2}
+mod_er <- readModelDb("Xin_2021_teprotumumab_proptosis")
+er_ini <- rxode2::rxode(mod_er)$theta
+p_resp <- function(cmin) {
+  stats::plogis(er_ini[["logit_ref_proptosis"]] + er_ini[["e_logctrough_proptosis"]] * log(cmin))
+}
+
+# Observed quartile points of Figure 2: x positions digitised by the
+# maintainers; responders / total from Table 3 (Cmin,ss row).
+quart <- data.frame(
+  quartile = paste0("Q", 1:4),
+  cmin = c(101.0, 133.2, 162.2, 220.0),
+  resp = c(14, 16, 17, 18),
+  n = c(21, 20, 21, 21)
+) |>
+  mutate(p_obs = resp / n, se = sqrt(p_obs * (1 - p_obs) / n))
+stopifnot(sum(quart$resp) == 65, sum(quart$n) == 83)
+
+curve_df <- data.frame(cmin = exp(seq(log(30), log(320), length.out = 200))) |>
+  mutate(p = p_resp(cmin))
+ggplot(curve_df, aes(cmin, p)) +
+  geom_line(linetype = "dashed", colour = "navy") +
+  geom_pointrange(
+    data = quart,
+    aes(y = p_obs, ymin = p_obs - se, ymax = p_obs + se)
+  ) +
+  geom_vline(xintercept = c(121, 152, 194), linetype = "dotted", colour = "steelblue") +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Cmin,ss (ug/mL)", y = "Probability of proptosis response",
+    caption = "Replicates Figure 2 of Xin 2021: fitted curve, observed quartile response rates +/- SE, and the approved-regimen Cmin,ss quartiles."
+  ) +
+  theme_bw()
+```
+
+## Score-equation check of the digitised intercept
+
+A maximum-likelihood logistic regression with an intercept predicts, summed over
+the analysis set, exactly the observed number of responders. Placing each
+patient at its quartile's plotted exposure, the digitised model predicts:
+
+```{r score-check}
+quart <- quart |> mutate(p_pred = p_resp(cmin))
+quart |>
+  transmute(
+    "Cmin,ss quartile" = quartile, "Cmin,ss (ug/mL)" = cmin,
+    "Observed (%)" = 100 * p_obs, "Predicted (%)" = 100 * p_pred
+  ) |>
+  knitr::kable(digits = 1)
+pred_resp <- sum(quart$n * quart$p_pred)
+c(predicted_responders = round(pred_resp, 2), observed_responders = sum(quart$resp))
+stopifnot(abs(pred_resp - 65) < 1.5)
+```
+
+## Predicted response by regimen
+
+Applying the digitised regression to the simulated Cmin,ss of each regimen (the
+regression was fitted on the approved regimen only, so the other two are
+extrapolations within the plotted exposure range):
+
+```{r er-by-regimen}
+nca_wide |>
+  mutate(p = p_resp(cmin)) |>
+  group_by(treatment) |>
+  summarise(mean_p = 100 * mean(p), .groups = "drop") |>
+  dplyr::rename("Regimen" = treatment, "Mean predicted proptosis response (%)" = mean_p) |>
+  knitr::kable(digits = 1)
+```
+
+For the approved regimen the predicted rate is below the observed 78% (65 of
+83) because the simulated Cmin,ss distribution has more patients in the low
+tail than the TED patients' empirical-Bayes exposures; the regression itself
+reproduces the observed rate when evaluated at the observed exposures (score
+check above).
+
+# Initial dose-selection model (phase I, SP2/0 material)
+
+Before the TED trials the authors fitted the phase I oncology data obtained
+with SP2/0-derived teprotumumab. Two compartments with parallel linear and
+Michaelis-Menten elimination described those data over 1-16 mg/kg, and the
+Michaelis-Menten constant set the target trough used to pick the TED regimen.
+
+## Target trough of 20 ug/mL
+
+The authors chose 20 ug/mL as the trough that keeps the target-mediated
+pathway more than 90% saturated. With Km = 1.5 ug/mL the saturation at a
+concentration C is C / (Km + C):
+
+```{r p1-target}
+mod_p1 <- readModelDb("Xin_2021_teprotumumab_phase1")
+p1_theta <- rxode2::rxode(mod_p1)$theta
+km_p1 <- exp(p1_theta[["lkm"]])
+sat_20 <- 20 / (km_p1 + 20)
+c(km = km_p1, saturation_at_20 = round(sat_20, 3), conc_for_90pct = 9 * km_p1)
+stopifnot(sat_20 > 0.9, 9 * km_p1 < 20)
+```
+
+Saturation is 93% at 20 ug/mL, and 90% is reached at 9 x Km = 13.5 ug/mL, so
+the target sits above the 90% point as the paper states.
+
+## Single doses across the phase I dose range
+
+Single 90-minute infusions of 1, 3, 9 and 16 mg/kg are simulated in 100
+virtual oncology patients per dose level. Body weight is log-normal around
+78 kg (the geometric midpoint of the reported 48.5-126.1 kg range; no median is
+reported) and truncated to that range. Exposures over 84 days are computed with
+PKNCA.
+
+```{r p1-single-dose}
+set.seed(20210326)
+rxode2::rxSetSeed(20210326)
+n_p1 <- 100
+p1_levels <- c(1, 3, 9, 16)
+p1_cohort <- tidyr::crossing(mgkg = p1_levels, idx = seq_len(n_p1)) |>
+  mutate(
+    id = seq_len(n()),
+    WT = pmin(pmax(stats::rlnorm(n(), log(78), 0.2), 48.5), 126.1),
+    treatment = paste(mgkg, "mg/kg")
+  )
+p1_doses <- p1_cohort |>
+  mutate(time = 0, amt = mgkg * WT, rate = amt / inf_dur, evid = 1L, cmt = "central")
+p1_obs <- tidyr::crossing(
+  p1_cohort,
+  time = sort(unique(c(0, inf_dur, seq(0.25, 2, by = 0.25), 3:84)))
+) |>
+  mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+p1_ev <- bind_rows(p1_doses, p1_obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, rate, evid, cmt, treatment)
+p1_sim <- rxode2::rxSolve(mod_p1, p1_ev, returnType = "data.frame", keep = "treatment")
+stopifnot(!anyNA(p1_sim$Cc))
+
+p1_sum <- p1_sim |>
+  group_by(treatment, time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop") |>
+  mutate(treatment = factor(treatment, levels = paste(p1_levels, "mg/kg")))
+ggplot(filter(p1_sum, med > 0.01), aes(time, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = pmax(lo, 0.01), ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = c(1.5, 20), linetype = c("dotted", "dashed")) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the dose (days)", y = "Teprotumumab serum concentration (ug/mL)",
+    colour = "Dose", fill = "Dose",
+    caption = "Median and 90% prediction interval. Dotted line: Km (1.5 ug/mL); dashed line: 20 ug/mL target."
+  ) +
+  theme_bw()
+```
+
+```{r p1-nca}
+p1_conc <- p1_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+p1_dose_nca <- p1_doses |> select(id, treatment, time, amt)
+p1_intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+p1_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(p1_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(p1_dose_nca, amt ~ time | treatment + id),
+  intervals = p1_intervals
+))
+p1_wide <- as.data.frame(p1_nca) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(select(p1_doses, id, amt), by = "id") |>
+  mutate(auc_per_mg = aucinf.obs / amt)
+stopifnot(nrow(p1_wide) == length(p1_levels) * n_p1)
+p1_wide |>
+  mutate(treatment = factor(treatment, levels = paste(p1_levels, "mg/kg"))) |>
+  group_by(treatment) |>
+  summarise(
+    cmax = median(cmax), aucinf = median(aucinf.obs),
+    auc_per_mg = median(auc_per_mg), thalf = median(half.life), .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Dose" = treatment, "Cmax median (ug/mL)" = cmax,
+    "AUCinf median (ug*day/mL)" = aucinf, "AUCinf / dose median (ug*day/mL per mg)" = auc_per_mg,
+    "Terminal t1/2 median (day)" = thalf
+  ) |>
+  knitr::kable(digits = 2, caption = "Single-dose exposures under the initial model (PKNCA).")
+```
+
+The paper prints no NCA for the phase I data, so there is nothing to compare
+these values with directly. They show what the Michaelis-Menten arm implies:
+dose-normalised AUC doubles between 1 and 16 mg/kg and changes by less than 10%
+between 9 and 16 mg/kg. The terminal half-life PKNCA estimates is about 4-5 days
+at every dose because each profile ends below Km, where the saturable pathway
+adds Vmax / Km = 2.0 L/day to the 0.34 L/day linear clearance; while the
+pathway is saturated, the slow disposition phase has a half-life of about 16
+days. A typical-value solve shows the dose dependence without the
+between-subject variability. For a linear model AUCinf = dose / CL, so the fraction of each
+dose cleared by the linear pathway, CL x AUCinf / dose, approaches 1 when the
+Michaelis-Menten pathway is saturated and is smaller when it is not:
+
+```{r p1-linear-fraction}
+mod_p1_typ <- rxode2::zeroRe(mod_p1)
+typ_ev <- bind_rows(lapply(seq_along(p1_levels), function(i) {
+  amt <- p1_levels[i] * 70
+  bind_rows(
+    data.frame(id = i, time = 0, amt = amt, rate = amt / inf_dur, evid = 1L, cmt = "central"),
+    data.frame(id = i, time = c(inf_dur, seq(0.05, 400, by = 0.05)), amt = 0, rate = 0, evid = 0L, cmt = "central")
+  )
+}))
+typ_sim <- rxode2::rxSolve(mod_p1_typ, typ_ev, returnType = "data.frame")
+lin_frac <- typ_sim |>
+  group_by(id) |>
+  summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop") |>
+  mutate(
+    dose_mgkg = p1_levels[id],
+    linear_fraction = exp(p1_theta[["lcl"]]) * auc / (dose_mgkg * 70)
+  )
+lin_frac |>
+  select(dose_mgkg, linear_fraction) |>
+  dplyr::rename("Dose (mg/kg, 70 kg)" = dose_mgkg, "Fraction cleared by the linear pathway" = linear_fraction) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  # Deterministic solve: the fraction must rise with dose and stay below 1.
+  all(diff(lin_frac$linear_fraction) > 0),
+  all(lin_frac$linear_fraction < 1)
+)
+```
+
+## The approved TED regimen under the initial model
+
+The regimen was chosen with this model to keep troughs above 20 ug/mL, with an
+allowance for the roughly 30% lower exposure of CHO-derived material seen in a
+pooled SP2/0 + CHO analysis of the same study (whose estimates are not
+reported). The typical profiles of the initial (SP2/0) and final (CHO) models
+under 10 mg/kg followed by 20 mg/kg every 3 weeks, for a 70 kg patient, are:
+
+```{r p1-vs-final}
+reg_ev <- bind_rows(
+  data.frame(
+    id = 1, time = (0:7) * 21, amt = c(10, rep(20, 7)) * 70, evid = 1L, cmt = "central"
+  ) |> mutate(rate = amt / inf_dur),
+  data.frame(id = 1, time = seq(0, 168, by = 0.25), amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(time, desc(evid))
+reg_p1 <- rxode2::rxSolve(mod_p1_typ, reg_ev, returnType = "data.frame") |>
+  mutate(model = "Initial (SP2/0, phase I)")
+reg_final <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), mutate(reg_ev, SEXF = 0),
+  returnType = "data.frame"
+) |>
+  mutate(model = "Final (CHO, pooled), male")
+reg_both <- bind_rows(reg_p1, reg_final)
+ggplot(reg_both, aes(time / 7, Cc, colour = model)) +
+  geom_line() +
+  geom_hline(yintercept = 20, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)", y = "Teprotumumab serum concentration (ug/mL)", colour = NULL,
+    caption = "Typical-value profiles, 70 kg; dashed line: 20 ug/mL target trough."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+troughs <- reg_both |>
+  filter(abs(time - 21) < 1e-8 | abs(time - 168) < 1e-8) |>
+  select(model, time, Cc) |>
+  tidyr::pivot_wider(names_from = time, values_from = Cc)
+troughs |>
+  dplyr::rename("Model" = model, "Trough after dose 1 (ug/mL)" = `21`, "Trough after dose 8 (ug/mL)" = `168`) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  # Typical-value solves: both models keep the typical trough above the
+  # 20 ug/mL target from the first interval on, which is the basis of the
+  # regimen choice.
+  all(troughs$`21` > 20), all(troughs$`168` > 20)
+)
+```
+
+The typical troughs of the initial model are about 20% below the final
+model's. The paper's comparison of materials (about 30% lower exposure with CHO
+than with SP2/0 material) was made within the phase I oncology study, whereas
+the final model pools the oncology patients with TED patients, whose observed
+clearance the Discussion puts about 35% below that of oncology patients, so
+the two typical profiles are not a like-for-like comparison of materials.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 2 prints IIV as percentages without a definition; they
+  are converted with the log-normal `omega^2 = log(1 + CV^2)`. The CL-Vc
+  covariance (0.0763) is printed on the variance scale and is used as printed.
+* **Residual error.** The analysis modelled log-transformed concentrations, so
+  the 18.0% residual is encoded as an additive error on the log scale
+  (`lnorm(expSd)`, `expSd = 0.18`).
+* **Form of the sex effect.** Table 2 prints only the coefficient (-0.191); the
+  exponential form is chosen because it reproduces the female Vc of 3.25 L
+  stated in the Results (`3.94 * exp(-0.191) = 3.26` L).
+* **Virtual cohort.** Body weight is log-normal around the pooled Table 1
+  median (log-scale SD 0.22, truncated to 45.8-169 kg) and the female fraction is
+  the pooled 60.5%; the TED subset was not reported separately. Infusions last
+  90 minutes.
+* **Steady state.** The paper does not say how its steady-state metrics were
+  computed; here they are taken over the interval after the twentieth infusion.
+* **Disease status.** The typical values describe the pooled oncology and TED
+  population; the authors note about 35% lower observed CL in TED but did not
+  include disease as a covariate, and neither does the model.
+* **Proptosis regression.** Coefficients are digitised from Figure 2, not
+  printed. The intercept is checked against the observed 65 of 83 responders
+  with the score equation above. The other logistic regressions (AUCss and
+  Cmax,ss for proptosis; all exposures for clinical activity score response,
+  diplopia response, hyperglycemia, muscle spasms and hearing impairment) were
+  not significant and are reported only as 'data not shown', so they are not
+  packaged.
+* **Initial model, unit of Q (erratum).** The Results print the
+  intercompartmental clearance of the initial model as '0.70 L/h'. It is
+  encoded as 0.70 L/day: every other rate in the same paragraph is per day
+  (linear CL 0.34 L/day, Vmax 3.02 mg/day), the final model of the same drug
+  has Q = 0.859 L/day, and the US prescribing information gives a mean Q of
+  0.74 L/day. Read literally, 0.70 L/h (16.8 L/day) would give a distribution
+  half-life of about 1.7 hours instead of about 1.5 days.
+* **Initial model, residual error.** The 17% residual is encoded like the final
+  model's, as an additive error on log concentration (`expSd = 0.17`); the
+  Methods state the log transformation for the final analysis only, and a 17%
+  proportional error would behave almost identically.
+* **Initial model, variability and covariates.** Between-subject variability
+  (38%, 20% and 59% on linear CL, Vc and Vp) is converted with
+  `omega^2 = log(1 + CV^2)`; no covariances, no variability on Q, Vmax or Km,
+  and no covariates were reported. The phase I infusion duration is not stated
+  for this analysis; 90 minutes is used. The pooled SP2/0 + CHO analysis of the
+  phase I study that found about 30% lower exposure with CHO material reports no
+  parameter estimates and is not packaged.

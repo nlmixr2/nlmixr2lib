@@ -1,0 +1,559 @@
+---
+title: "Lusutrombopag (Katsube 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lusutrombopag (Katsube 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Katsube_2019_lusutrombopag"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Katsube_2019_lusutrombopag"))$description`
+* Article: <https://doi.org/10.1007/s40262-019-00770-4> (open access,
+  PMC6856258)
+* Supplement: Electronic Supplementary Material 1 (Table S1 study designs,
+  Figures S1-S4), available from the article page.
+
+Katsube and colleagues pooled nine Shionogi studies of lusutrombopag, an
+oral thrombopoietin-receptor agonist. They built a population PK model on
+healthy adults and on thrombocytopenic patients with chronic liver disease
+(CLD), then fitted a platelet PD model to the CLD patients, using each
+patient's empirical Bayes PK parameters (sequential PK/PD, FOCE-I in
+NONMEM 7.3).
+
+* **PK.** Three compartments with first-order absorption and an absorption
+  lag time (Figure 1). Body weight enters CL/F (exponent 0.75, fixed), V2/F
+  and V3/F (exponent 1, fixed), centred on the 64.0 kg population median.
+  Female sex, Japanese ethnicity and being a CLD patient each lower CL/F,
+  and CLD patients have a 1.46-fold larger V2/F. Relative bioavailability
+  depends on the formulation and food condition. The oral solution in the
+  fed state has its own KA and lag time.
+* **PD.** Lusutrombopag stimulates the zero-order production rate of
+  platelet precursors, `KPR (1 + SLOP C)`. Four transit compartments
+  (rate constant KM) feed the circulating-platelet compartment, which is
+  eliminated at the first-order rate KL. The system starts at steady state,
+  with `KPR = PLT0 KL`. SLOP is 1.69-fold higher for a Child-Pugh score of
+  9 or more.
+
+# Population
+
+The PK analysis used 4196 plasma concentrations from 427 subjects. These
+were 78 healthy adults (54 Japanese, 24 non-Japanese) given 1-50 mg single
+doses of the oral solution or 0.25-2 mg once daily for 14 days, and 349
+thrombocytopenic CLD patients (248 Japanese, 101 non-Japanese) given
+0.25-4 mg once daily for up to 7 days as tablets (Table S1). The PD
+analysis used 3526 platelet counts from 347 of these patients. Median age
+was 63 years (range 19-84), median body weight 64.0 kg (34.9-142.0), and
+38.4% were female. Child-Pugh class among the patients was A 207, B 135
+and C 7. Only 20 patients had a Child-Pugh score of 9 or more (Table 1,
+Discussion).
+
+The same information is available programmatically via
+`readModelDb("Katsube_2019_lusutrombopag")()$population`.
+
+# Source trace
+
+Every value is from Table 2 of Katsube 2019 and its footnote equations.
+The in-file comment next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Katsube_2019_lusutrombopag.R` records the
+same location.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F) | 0.874 L/h | Table 2, 'Typical CL/F' |
+| `lvc` (V2/F) | 12.2 L | Table 2, 'Typical V2/F' |
+| `lq` (Q3/F) | 0.872 L/h | Table 2, 'Q3/F' |
+| `lvp` (V3/F) | 9.04 L | Table 2, 'Typical V3/F' |
+| `lq2` (Q4/F) | 0.0265 L/h | Table 2, 'Q4/F' |
+| `lvp2` (V4/F) | 3.48 L | Table 2, 'V4/F' |
+| `lka`, `lka_solfed` (KA) | 0.218, 0.166 /h | Table 2, 'KA' (others; solution fed) |
+| `ltlag`, `ltlag_solfed` (ALAG1) | 0.193, 0.568 h | Table 2, 'Lag time' (others; solution fed) |
+| `lfdepot` (F1, solution fasted) | 1 (fixed) | Table 2; Methods 'Pharmacokinetic Modelling' |
+| `lfdepot_solfed` | 0.884 (fixed) | Table 2 |
+| `lfdepot_tab025` | 0.725 (fixed) | Table 2; Methods (0.820 x 0.884) |
+| `lfdepot_tab1` | 0.973 | Table 2 |
+| `lfdepot_tab2` | 0.857 (fixed) | Table 2; Methods |
+| `lfdepot_tab3` | 0.843 | Table 2 |
+| `lfdepot_mix25`, `lfdepot_mix30` | 0.831, 0.813 (fixed) | Table 2 |
+| `e_wt_cl`, `e_wt_vc`, `e_wt_vp` | 0.75, 1, 1 (fixed) | Table 2; footnote equations (WT/64.0) |
+| `e_sexf_cl` | log(0.874) | Table 2, 'Effect of sex'; footnote (1 = female) |
+| `e_race_japanese_cl` | log(0.868) | Table 2, 'Effect of ethnicity'; footnote (1 = Japanese) |
+| `e_cld_cl`, `e_cld_vc` | log(0.870), log(1.46) | Table 2, 'Effect of subject population'; footnote (1 = CLD patient) |
+| `lktr` (KM) | 0.0320 /h | Table 2 |
+| `lkout` (KL) | 0.00863 /h | Table 2 |
+| `lslope` (SLOP) | 9.08 mL/ug | Table 2 |
+| `e_cps_ge9_slope` | log(1.69) | Table 2, 'Effect of CPS >= 9'; footnote (CPS2) |
+| `lrbase` (PLT0) | 3.92 x 10^4/uL | Table 2 |
+| `etalcl`, `etalvc`, `etalka` | 0.0880, 0.104, 0.169 | Table 2, PK variances |
+| `etalktr`, `etalkout`, `etalslope`, `etalrbase` | 0.109, 0.423, 0.287, 0.0703 | Table 2, PD variances |
+| `propSd` | 0.180 | Table 2, PK proportional SD |
+| `propSd_PLT`, `addSd_PLT` | 0.106, 0.245 x 10^4/uL | Table 2, PD proportional and additive SD |
+| PK ODEs | n/a | Figure 1; Methods 'Pharmacokinetic Modelling' |
+| PD ODEs and initial conditions | n/a | Methods Eqs. 3-8 and the text below Eq. 7 |
+
+# Typical-patient profiles
+
+A typical Japanese and a typical non-Japanese male CLD patient
+(Child-Pugh score below 9) take the marketed 3 mg tablet once daily for 7
+days. Body weights are the median weights of each group in Table 1 (60.2
+and 74.0 kg). The platelet count is the model's individual prediction
+without residual error.
+
+```{r typical}
+mod <- readModelDb("Katsube_2019_lusutrombopag")
+mod_typ <- rxode2::zeroRe(mod)
+
+# One row per subject: the covariates of a CLD patient on the 3 mg tablet.
+cld_covariates <- function(id, wt, sexf, japanese, cps) {
+  data.frame(
+    id = id,
+    WT = wt,
+    SEXF = sexf,
+    RACE_JAPANESE = japanese,
+    DIS_HEALTHY = 0,
+    SCORE_CHILD_PUGH = cps,
+    FORM_LUSUTROMBOPAG_SOLFED = 0,
+    FORM_LUSUTROMBOPAG_TAB025 = 0,
+    FORM_LUSUTROMBOPAG_TAB1 = 0,
+    FORM_LUSUTROMBOPAG_TAB2 = 0,
+    FORM_LUSUTROMBOPAG_TAB3 = 1,
+    FORM_LUSUTROMBOPAG_MIX25 = 0,
+    FORM_LUSUTROMBOPAG_MIX30 = 0
+  )
+}
+
+# Dose and observation records for every subject in `cov`. Doses go into the
+# depot. The model has two endpoints (1 = Cc, 2 = PLT), so observation rows
+# carry a dvid as well as the central state. rxSolve returns both Cc and PLT
+# (individual predictions) on every observation row; the `sim` column adds
+# the residual error of the endpoint named by `dvid`.
+make_events <- function(cov, dose_mg, n_doses, obs_times, dvid = 1L) {
+  doses <- tidyr::expand_grid(id = cov$id, time = 24 * (seq_len(n_doses) - 1)) |>
+    mutate(evid = 1L, amt = dose_mg, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(id = cov$id, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = dvid)
+  bind_rows(doses, obs) |>
+    left_join(cov, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+typ_cov <- bind_rows(
+  cld_covariates(1, 60.2, 0, 1, 6),
+  cld_covariates(2, 74.0, 0, 0, 6)
+)
+typ_ev <- make_events(typ_cov, 3, 7, seq(0, 696, by = 2))
+typ_sim <- rxode2::rxSolve(mod_typ, typ_ev, returnType = "data.frame") |>
+  mutate(group = ifelse(id == 1, "Japanese, 60.2 kg", "non-Japanese, 74.0 kg"))
+stopifnot(!anyNA(typ_sim$Cc), !anyNA(typ_sim$PLT))
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 5}
+typ_sim |>
+  select(time, group, `Lusutrombopag (ng/mL)` = Cc, `Platelets (10^4/uL)` = PLT) |>
+  pivot_longer(-c(time, group)) |>
+  ggplot(aes(time / 24, value, colour = group)) +
+  geom_line() +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL, colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The platelet count starts at PLT0 = 3.92 x 10^4/uL, so the steady-state
+initial conditions hold. It peaks about two weeks after the first dose, then
+returns to baseline over the next two to three weeks, as in the patients
+(Figure 3 of the paper).
+
+```{r typical-baseline}
+stopifnot(
+  # The PD system starts at its steady state: PLT(0) = PLT0.
+  all(abs(typ_sim$PLT[typ_sim$time == 0] - 3.92) < 1e-6)
+)
+```
+
+# Steady-state exposure (PKNCA)
+
+The paper computes each patient's steady-state daily AUC as the daily dose
+divided by CL/F (Methods 'Post Hoc Analyses'), with the 3 mg tablet's
+relative bioavailability folded into CL/F. Here typical subjects take 3 mg
+once daily for 60 days, which is long enough for the slow second peripheral
+compartment to reach steady state. PKNCA then computes the AUC over the last
+dosing interval, and we compare it with `F x dose / CL`. Both sides use the
+same parameters, so they should agree to within numerical error.
+
+```{r ss-sim}
+ss_cov <- bind_rows(
+  cld_covariates(1, 60.2, 0, 1, 6) |> mutate(group = "Japanese CLD, 60.2 kg"),
+  cld_covariates(2, 74.0, 0, 0, 6) |> mutate(group = "non-Japanese CLD, 74.0 kg"),
+  cld_covariates(3, 63.2, 0, 1, 6) |> mutate(group = "Japanese healthy, 63.2 kg", DIS_HEALTHY = 1),
+  cld_covariates(4, 77.4, 0, 0, 6) |> mutate(group = "non-Japanese healthy, 77.4 kg", DIS_HEALTHY = 1)
+)
+n_ss <- 60
+tau_start <- 24 * (n_ss - 1)
+ss_ev <- make_events(
+  select(ss_cov, -group), 3, n_ss,
+  c(0, tau_start + c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24))
+)
+ss_sim <- rxode2::rxSolve(mod_typ, ss_ev, returnType = "data.frame",
+                          atol = 1e-10, rtol = 1e-10) |>
+  left_join(select(ss_cov, id, group), by = "id")
+stopifnot(!anyNA(ss_sim$Cc))
+```
+
+```{r ss-nca}
+conc_df <- ss_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+dose_df <- ss_ev |>
+  filter(evid == 1) |>
+  left_join(select(ss_cov, id, group), by = "id") |>
+  select(id, time, amt, group)
+
+o_conc <- PKNCAconc(conc_df, Cc ~ time | group + id, concu = "ng/mL", timeu = "h")
+o_dose <- PKNCAdose(dose_df, amt ~ time | group + id, doseu = "mg")
+o_data <- PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = tau_start, end = tau_start + 24, auclast = TRUE, cmax = TRUE, cav = TRUE)
+)
+o_nca <- pk.nca(o_data)
+
+nca_wide <- as.data.frame(o_nca$result) |>
+  select(group, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Closed form: AUCtau,ss = F x dose / CL. Dose in mg and CL in L/h give
+# mg*h/L; x 1000 for ng*h/mL.
+typ_cl <- function(wt, sexf, japanese, cld) {
+  0.874 * (wt / 64.0)^0.75 * 0.874^sexf * 0.868^japanese * 0.870^cld
+}
+closed <- ss_cov |>
+  mutate(auc_closed = 1000 * 0.843 * 3 / typ_cl(WT, SEXF, RACE_JAPANESE, 1 - DIS_HEALTHY)) |>
+  select(group, auc_closed)
+
+ss_check <- nca_wide |>
+  left_join(closed, by = "group") |>
+  mutate(pct_diff = 100 * (auclast / auc_closed - 1))
+
+ss_check |>
+  dplyr::rename(
+    Group = group,
+    `AUCtau,ss PKNCA (ng*h/mL)` = auclast,
+    `F x dose / CL (ng*h/mL)` = auc_closed,
+    `Cmax,ss (ng/mL)` = cmax,
+    `Cavg,ss (ng/mL)` = cav,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r ss-assert}
+stopifnot(
+  # Same parameters on both sides; the gap is the trapezoid on a 16-point
+  # grid and the remaining approach to steady state, well under 1%.
+  all(abs(ss_check$pct_diff) < 1)
+)
+jpn_ratio <- with(ss_check, auclast[group == "Japanese CLD, 60.2 kg"] /
+  auclast[group == "non-Japanese CLD, 74.0 kg"])
+jpn_ratio
+```
+
+The paper reports that the steady-state AUC is 1.3-fold higher in Japanese
+than in non-Japanese CLD patients (Results, Figure 4). For typical male
+patients at the median weight of each group, the model gives a ratio of
+`r signif(jpn_ratio, 3)`. That ratio combines the 0.868 ethnicity factor
+on CL/F with the 14 kg difference in median body weight, which the
+Discussion names as the main cause.
+
+```{r jpn-ratio-assert}
+stopifnot(abs(jpn_ratio - 1.3) < 0.1)
+```
+
+# Platelet response by body weight (Figure 7)
+
+Figure 7 of the paper simulates non-Japanese CLD patients with a
+Child-Pugh score below 9 and a 1:1 male-to-female ratio. Body weight is
+drawn uniformly within five groups. All patients take 3 mg once daily for
+7 days with no stopping rule. Platelets are evaluated every 24 h from 0 to
+696 h, and subjects whose simulated PLT0 exceeds 5 x 10^4/uL are excluded
+(Methods 'PK/PD Simulation'). Here each group has 200 virtual patients,
+with between-subject variability on all PK and PD parameters. The simulated
+counts include the platelet residual error, and the PLT0 exclusion uses each
+subject's PLT0 parameter rather than the noisy day-1 count.
+
+The paper's efficacy index is the probability of reaching 5 x 10^4/uL on
+days 9-14. We read this as a count of at least 5 x 10^4/uL at any of the
+daily evaluations on days 9-14, with the first dose on day 1
+(t = 192-312 h). The safety index is the probability of exceeding
+20 x 10^4/uL at any evaluation.
+
+```{r wt-cohort}
+set.seed(20190501)
+rxode2::rxSetSeed(20190501)
+n_per_group <- 200
+wt_groups <- data.frame(
+  wt_group = c("35-<45", "45-<60", "60-<80", "80-<100", "100-130"),
+  lo = c(35, 45, 60, 80, 100),
+  hi = c(45, 60, 80, 100, 130)
+)
+wt_cov <- bind_rows(lapply(seq_len(nrow(wt_groups)), function(i) {
+  ids <- (i - 1) * n_per_group + seq_len(n_per_group)
+  cld_covariates(
+    id = ids,
+    wt = runif(n_per_group, wt_groups$lo[i], wt_groups$hi[i]),
+    sexf = rep(0:1, length.out = n_per_group),
+    japanese = 0,
+    cps = 6
+  ) |>
+    mutate(wt_group = wt_groups$wt_group[i])
+}))
+# dvid = 2: the `sim` column carries the platelet count with residual error.
+wt_ev <- make_events(select(wt_cov, -wt_group), 3, 7, seq(0, 696, by = 24), dvid = 2L)
+wt_sim <- rxode2::rxSolve(mod, wt_ev, returnType = "data.frame") |>
+  left_join(select(wt_cov, id, wt_group), by = "id")
+stopifnot(!anyNA(wt_sim$PLT), !anyNA(wt_sim$sim))
+```
+
+```{r platelet-metrics}
+# Per-subject peak, efficacy and safety indices from the simulated counts
+# (`sim`, with residual error); subjects with PLT0 > 5 excluded. PLT at
+# time 0 is the individual prediction, which equals the PLT0 parameter.
+platelet_metrics <- function(simdata, group_col) {
+  per_subject <- simdata |>
+    group_by(id, group = .data[[group_col]]) |>
+    summarise(
+      plt0 = PLT[time == 0],
+      peak = max(sim),
+      eff = any(sim[time >= 192 & time <= 312] >= 5),
+      over = any(sim > 20),
+      .groups = "drop"
+    ) |>
+    filter(plt0 <= 5)
+  per_subject |>
+    group_by(group) |>
+    summarise(
+      n = n(),
+      peak_p05 = quantile(peak, 0.05),
+      peak_med = median(peak),
+      peak_p95 = quantile(peak, 0.95),
+      p_eff = 100 * mean(eff),
+      p_over = 100 * mean(over),
+      .groups = "drop"
+    )
+}
+
+# Digitised by the maintainers from Figure 7 (error bars are the 5th and
+# 95th percentiles of the peak); the 35-<45 and 100-130 kg probabilities
+# are quoted in the Results text.
+fig7 <- data.frame(
+  group = c("35-<45", "45-<60", "60-<80", "80-<100", "100-130"),
+  pub_peak_p05 = c(4.7, 4.4, 4.2, 4.0, 3.9),
+  pub_peak_med = c(8.0, 7.3, 6.7, 6.3, 5.9),
+  pub_peak_p95 = c(16.5, 14.0, 12.4, 11.4, 10.0),
+  pub_p_eff = c(90.8, 84.7, 81.0, 77.8, 69.5),
+  pub_p_over = c(2.05, 0.73, 0.49, 0.30, 0.12)
+)
+
+wt_metrics <- platelet_metrics(wt_sim, "wt_group") |>
+  left_join(fig7, by = "group") |>
+  mutate(group = factor(group, levels = fig7$group)) |>
+  arrange(group)
+
+wt_metrics |>
+  transmute(
+    `Body weight (kg)` = group,
+    N = n,
+    `Median peak, sim` = peak_med,
+    `Median peak, paper` = pub_peak_med,
+    `P(>= 5), sim (%)` = p_eff,
+    `P(>= 5), paper (%)` = pub_p_eff,
+    `P(> 20), sim (%)` = p_over,
+    `P(> 20), paper (%)` = pub_p_over
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r fig7-plot, fig.width = 7, fig.height = 4}
+# Replicates Figure 7 (left and centre panels) of Katsube 2019.
+fig7_long <- bind_rows(
+  wt_metrics |> transmute(group, source = "Simulated", med = peak_med, lo = peak_p05, hi = peak_p95, p_eff),
+  wt_metrics |> transmute(group, source = "Katsube 2019", med = pub_peak_med, lo = pub_peak_p05, hi = pub_peak_p95, p_eff = pub_p_eff)
+)
+p_peak <- ggplot(fig7_long, aes(group, med, colour = source)) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(width = 0.5)) +
+  labs(x = "Body weight (kg)", y = "Peak platelets (10^4/uL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+p_peak
+ggplot(fig7_long, aes(group, p_eff, colour = source)) +
+  geom_point(position = position_dodge(width = 0.5), size = 2) +
+  coord_cartesian(ylim = c(50, 100)) +
+  labs(x = "Body weight (kg)", y = "P(platelets >= 5 x 10^4/uL), days 9-14 (%)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig7-assert}
+stopifnot(
+  # Median peak per group: about 160 analysed subjects give a sampling SE
+  # near 4%, while a mis-transcribed SLOP, KL, CL or unit (or dropping the
+  # residual error) moves every group by 10% or more.
+  all(abs(100 * (wt_metrics$peak_med / wt_metrics$pub_peak_med - 1)) < 15),
+  # Efficacy probability: the centre across the five groups, plus a wide
+  # per-group envelope (binomial SE about 3.5 points per group).
+  abs(mean(wt_metrics$p_eff - wt_metrics$pub_p_eff)) < 7,
+  all(abs(wt_metrics$p_eff - wt_metrics$pub_p_eff) < 15),
+  # The weight effect: the lightest group responds more than the heaviest
+  # (8.0 vs 5.9 in the paper, far outside the sampling noise).
+  wt_metrics$peak_med[1] > wt_metrics$peak_med[5]
+)
+```
+
+The probability of exceeding 20 x 10^4/uL is 0.1-2% in the paper, so 200
+subjects per group cannot estimate it. It is shown for completeness and
+not asserted.
+
+# Platelet response by ethnicity (Figure 6, no stopping rule)
+
+The paper's Figures 5 and 6 resample covariates from the analysis
+dataset, which is not public. Here the Japanese and non-Japanese CLD
+cohorts (200 each) are built from Table 1. Body weight is drawn from a
+normal distribution with the group's mean and SD, truncated to the
+observed range. The female fraction is 46.0% for Japanese and 42.6% for
+non-Japanese patients. A Child-Pugh score of 9 or more is assigned with
+probability 20/347. All patients take the 3 mg tablet once daily for 7
+days with no stopping rule, which is the 'None' arm of Figure 6.
+
+```{r eth-cohort}
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+n_eth <- 200
+eth_cov <- bind_rows(
+  cld_covariates(
+    id = seq_len(n_eth),
+    wt = rtrunc_norm(n_eth, 60.7, 11.4, 34.9, 96.7),
+    sexf = rbinom(n_eth, 1, 0.460),
+    japanese = 1,
+    cps = ifelse(runif(n_eth) < 20 / 347, 9, 6)
+  ) |> mutate(eth = "Japanese"),
+  cld_covariates(
+    id = n_eth + seq_len(n_eth),
+    wt = rtrunc_norm(n_eth, 77.3, 17.9, 39.0, 142.0),
+    sexf = rbinom(n_eth, 1, 0.426),
+    japanese = 0,
+    cps = ifelse(runif(n_eth) < 20 / 347, 9, 6)
+  ) |> mutate(eth = "non-Japanese")
+)
+eth_ev <- make_events(select(eth_cov, -eth), 3, 7, seq(0, 696, by = 24), dvid = 2L)
+eth_sim <- rxode2::rxSolve(mod, eth_ev, returnType = "data.frame") |>
+  left_join(select(eth_cov, id, eth), by = "id")
+stopifnot(!anyNA(eth_sim$PLT), !anyNA(eth_sim$sim))
+
+# Digitised by the maintainers from Figure 6 ('None'); the probabilities
+# of exceeding 20 x 10^4/uL are quoted in the Results text.
+fig6 <- data.frame(
+  group = c("Japanese", "non-Japanese"),
+  pub_peak_p05 = c(4.5, 4.15),
+  pub_peak_med = c(7.5, 6.7),
+  pub_peak_p95 = c(15.2, 12.4),
+  pub_p_eff = c(87.1, 80.8),
+  pub_p_over = c(1.52, 0.43)
+)
+eth_metrics <- platelet_metrics(eth_sim, "eth") |>
+  left_join(fig6, by = "group")
+
+eth_metrics |>
+  transmute(
+    Population = group,
+    N = n,
+    `Median peak (5th-95th), sim` = sprintf("%.1f (%.1f-%.1f)", peak_med, peak_p05, peak_p95),
+    `Median peak (5th-95th), paper` = sprintf("%.1f (%.1f-%.1f)", pub_peak_med, pub_peak_p05, pub_peak_p95),
+    `P(>= 5), sim (%)` = p_eff,
+    `P(>= 5), paper (%)` = pub_p_eff,
+    `P(> 20), sim (%)` = p_over,
+    `P(> 20), paper (%)` = pub_p_over
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r eth-assert}
+stopifnot(
+  all(abs(100 * (eth_metrics$peak_med / eth_metrics$pub_peak_med - 1)) < 15),
+  all(abs(eth_metrics$p_eff - eth_metrics$pub_p_eff) < 15)
+)
+```
+
+# Assumptions and deviations
+
+* **Subject-population indicator.** The paper codes 'subject population'
+  as 1 = thrombocytopenic CLD patient and 0 = healthy subject. The model
+  uses the package's `DIS_HEALTHY` column (1 = healthy) and computes the
+  paper's indicator as `1 - DIS_HEALTHY`. The pooled cohort contains only
+  these two groups, so the mapping is exact.
+* **Child-Pugh score.** The PD slope effect uses the indicator CPS2 = 1 for
+  a Child-Pugh score of 9 or more. The model takes the numerical score in
+  `SCORE_CHILD_PUGH` and derives the indicator itself, so the cut-point
+  is visible in `model()`. Healthy subjects have no Child-Pugh score. The
+  PD model was fitted to CLD patients only, so any value below 9 gives the
+  reference slope.
+* **PD applies to CLD patients only.** KM, KL, SLOP and PLT0 were
+  estimated from CLD patients. The platelet output for a healthy subject
+  (`DIS_HEALTHY = 1`) is an extrapolation that the paper did not make. The
+  healthy-subject PD model of the earlier phase 1 analysis (reference 9
+  of the paper) had a feedback loop and an Emax drug effect, and is not
+  part of this model.
+* **Formulation indicators.** The paper's seven formulation/food categories
+  are encoded as seven mutually exclusive `FORM_LUSUTROMBOPAG_*`
+  indicators. All zero is the oral solution in the fasted state
+  (F1 = 1). CLD patients took tablets irrespective of meals, and the
+  paper classes these doses as fed. The 2.5 mg and 3.0 mg mixed-tablet
+  regimens of study 1112M0625 have their own fixed F1 values (0.831,
+  0.813).
+* **PK variability.** The Methods test IIV on CL/F, V2/F, V3/F, V4/F,
+  Q3/F, Q4/F and KA. The Results drop it from Q3/F, Q4/F and V4/F, and
+  Table 2 reports variances only for CL/F, V2/F and KA. The model carries
+  those three, with no IIV on V3/F, and no covariances, since none are
+  reported.
+* **KA and lag time for the oral solution fed.** The paper estimates a
+  separate KA and lag time for the solution in the fed state. It does not
+  say whether the KA IIV is shared, so the model applies one KA IIV to both.
+* **Concentration units in the drug effect.** SLOP is in mL/ug, and the
+  model output `Cc` is in ng/mL. The drug effect is
+  `SLOP x Cc / 1000`. With this scaling, the simulated platelet responses
+  in Figures 6 and 7 reproduce the published values.
+* **Simulation settings.** The paper's simulations used 200 replications of
+  69,400 resampled patients (Figures 5 and 6) or 2000 patients per group
+  (Figure 7). Here each arm has 200 virtual patients, without parameter
+  uncertainty. The Figure 6 cohorts are built from the Table 1 summaries
+  rather than resampled from the analysis dataset.
+* **Residual error in the simulated platelet counts.** The paper does not
+  say whether its simulated counts include residual error. The peak is the
+  maximum of 30 daily counts, so the answer matters. Without residual error,
+  the median peak of every Figure 7 group fell 10-15% below the published
+  value, and the efficacy probabilities fell 7-19 points below it. With
+  the Table 2 platelet residual error, all five groups agree with the
+  figure (tables above). The vignette therefore simulates counts with
+  residual error. The PLT0 exclusion uses each subject's PLT0 parameter.
+* **Efficacy window.** 'Days 9 to 14' is taken as the daily evaluations at
+  192-312 h after the first dose, with the first dose on day 1. A count of
+  at least 5 x 10^4/uL at any of these evaluations counts as attaining it.
+* **Errata.** No erratum or correction notice was found for the article
+  (Europe PMC and the publisher page, checked 2026-12-07).

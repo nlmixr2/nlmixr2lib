@@ -319,7 +319,12 @@ Figure 5 simulations, using the C3 capsule (the MONARCH 2 formulation).
 
 PFS event times are drawn from each subject's simulated survival curve
 (event at the first weekly grid time where `surv` falls below a uniform
-draw), with administrative censoring at 130 weeks.
+draw), with administrative censoring at 130 weeks. Now and then the solver
+cannot integrate a subject (about 1 in 2,000): a dosed subject whose
+zero-order input lasts millions of hours, or one that fails where the model
+switches the hazard off at a cumulative hazard of 50 (see the numerical guard
+below), which most subjects that reach it pass without trouble. Such subjects
+are counted, bounded and left out of the tumor-size and PFS summaries.
 
 ```{r cohort-sim}
 horizon <- 130
@@ -357,7 +362,22 @@ simulate_arm <- function(arm, dose, n, seed) {
   }
   ev <- left_join(ev, cov, by = "id") |> arrange(id, time, desc(evid))
   rxode2::rxSetSeed(seed)
-  sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  # 130 weeks of twice-daily dosing: some subjects need more than the default
+  # step budget. Even with 1e6 steps rxode2 now and then cannot solve a
+  # subject: 3 of 6,000 over ten seeds of all four arms (0 or 1 per arm), 1 for
+  # the seeds used here. They have two causes. Two are dosed subjects whose
+  # Box-Cox duration effect gives a zero-order input lasting 5e6 h or more, as
+  # in Chigutsa 2020. The third, a placebo subject, fails where the model
+  # switches the hazard off once the cumulative hazard passes 50; without that
+  # switch liblsoda solves it. Such failures are expected, so the render check
+  # for unsolved subjects is told to accept them; they are counted, bounded
+  # and dropped below.
+  sim <- withr::with_options(
+    list(nlmixr2lib.expectFailedSubjects = TRUE),
+    rxode2::rxSolve(mod, ev, maxsteps = 1e6, returnType = "data.frame")
+  )
+  failed <- unique(sim$id[is.na(sim$tumor_size)])
+  sim <- sim[!sim$id %in% failed, ]
   u <- runif(n)
   ev_time <- vapply(seq_len(n), function(i) {
     si <- sim[sim$id == i, ]
@@ -366,11 +386,16 @@ simulate_arm <- function(arm, dose, n, seed) {
   }, numeric(1))
   list(
     sim = mutate(sim, arm = arm, RECIST_NONMEASURABLE = cov$RECIST_NONMEASURABLE[id]),
-    pfs = data.frame(arm = arm, dose = dose, id = cov$id, pfs_week = ev_time)
+    pfs = data.frame(arm = arm, dose = dose, id = cov$id, pfs_week = ev_time)[!cov$id %in% failed, ],
+    failed = data.frame(arm = rep(arm, length(failed)), id = failed)
   )
 }
 res <- Map(simulate_arm, arms$arm, arms$dose, arms$n, seed = 100 + seq_len(nrow(arms)))
+failed_subjects <- bind_rows(lapply(res, `[[`, "failed"))
+failed_subjects
+stopifnot(nrow(failed_subjects) <= 2L)
 pfs <- bind_rows(lapply(res, `[[`, "pfs"))
+stopifnot(!anyNA(bind_rows(lapply(res, `[[`, "sim"))$tumor_size))
 ```
 
 ## Tumor size over time (cf. Figure 3)

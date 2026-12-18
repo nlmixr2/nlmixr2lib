@@ -1,0 +1,340 @@
+---
+title: "Daunorubicin and daunorubicinol (Drevin 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Daunorubicin and daunorubicinol (Drevin 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Drevin_2022_daunorubicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Drevin_2022_daunorubicin"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics14040792> (open access; the
+  Mlxtran model file is printed in Appendix A)
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics14040792/s1>
+  (Tables S1-S6, Figures S1-S2)
+
+Drevin et al. fitted a joint daunorubicin / daunorubicinol population PK model
+in Monolix 2019R2 (SAEM) to 132 concentrations from 14 adults with acute
+myeloid leukaemia in the PK ancillary study of the BIG-1 trial. Daunorubicin
+was given as a 30-min IV infusion of 90 mg/m^2 and sampled for 24 h after the
+first dose.
+
+The final model has:
+
+* a three-compartment daunorubicin disposition (V1, V2, V3; Q1, Q2) with **no
+  parent elimination other than metabolism** (the estimated elimination rate
+  constant was < 0.001 and unidentifiable);
+* a two-compartment daunorubicinol disposition whose central volume equals the
+  parent central volume (V4 = V1), with peripheral volume V5, intercompartmental
+  clearance Q3 and clearance Clm;
+* two first-order formation routes: kp1m from the parent central compartment
+  into the daunorubicinol central compartment, and kp3m from the parent second
+  (deep) peripheral compartment into the daunorubicinol peripheral compartment;
+* uncentred exponential covariate effects: ln(V5) = ln(79.2) + 0.98 BSA and
+  ln(Clm) = ln(35.8) - 0.027 creatinine + 1.04 BSA (BSA in m^2, creatinine in
+  umol/L);
+* log-normal IIV on V1, V3, Q1, Q2, Q3, kp1m, Clm and V5, with the Q1 and Q2
+  random effects correlated at 1;
+* proportional residual error on both analytes.
+
+# Population
+
+```{r population}
+mod <- readModelDb("Drevin_2022_daunorubicin")
+str(rxode2::rxode(mod)$population)
+```
+
+Fourteen adults (9 male, 5 female; median age 48 years, range 32-60) with newly
+diagnosed AML (non-M3) received daunorubicin 90 mg/m^2/day on days 1-3 with
+cytarabine 200 mg/m^2/day on days 1-7 (Table 1). Median BSA was 1.9 m^2 (range
+1.3-2.5) and median plasma creatinine 70 umol/L (range 56-115). Per-patient
+values are in supplementary Table S3 and are used directly below.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure (3-cmt parent, 2-cmt metabolite, two formation routes, no parent elimination) | -- | Results 3.3; Figure 2; Appendix A (Mlxtran) |
+| V4 = V1 (metabolite central volume = parent central volume) | -- | Results 3.3; Appendix A `compartment(cmt = 4, volume = V1)` |
+| Metabolite elimination and distribution use V1 | kem = Clm/V1, k45 = Q3/V1 | Appendix A |
+| `lvc` (V1) | 22.37 L | Table 2, final model |
+| `lvp` (V2) | 1393 L | Table 2 |
+| `lvp2` (V3) | 330 L | Table 2 |
+| `lq` (Q1) | 75.1 L/h | Table 2 |
+| `lq2` (Q2) | 135 L/h | Table 2 |
+| `lq_dol` (Q3) | 573 L/h | Table 2 |
+| `lvp_dol` (V5 intercept) | 79.2 L | Table 2; Results equation for ln(V5i) |
+| `e_bsa_vp_dol` | 0.98 per m^2 | Table 2; Results equation for ln(V5i) |
+| `lk_dol_form` (kp1m) | 3.9 1/h | Table 2 |
+| `lk_peripheral1_dol_form` (kp3m) | 0.26 1/h | Table 2 |
+| `lcl_dol` (Clm intercept) | 35.8 L/h | Table 2; Results equation for ln(Clmi) |
+| `e_creat_cl_dol` | -0.027 per umol/L | Table 2; Results equation for ln(Clmi) |
+| `e_bsa_cl_dol` | 1.04 per m^2 | Table 2; Results equation for ln(Clmi) |
+| `etalvc` | 0.36^2 | Table 2 omega V1 = 36% |
+| `etalvp2` | 0.53^2 | Table 2 omega V3 = 53% |
+| `etalq` | 0.33^2 | Table 2 omega Q1 = 33% |
+| `q2_eta_scale` (Q2 shares the Q1 random effect) | 0.43 / 0.33 | Table 2 omega Q2 = 43%, Corr. Q2 Q1 = 1 |
+| `etalq_dol` | 0.64^2 | Table 2 omega Q3 = 64% |
+| `etalk_dol_form` | 0.42^2 | Table 2 omega Kp1m = 42% |
+| `etalcl_dol` | 0.30^2 | Table 2 omega Clm = 30% |
+| `etalvp_dol` | 0.21^2 | Table 2 omega V5 = 21% |
+| No IIV on V2 or kp3m | -- | Results 3.3 |
+| `propSd` | 0.16 | Table 2 sigma daunorubicin b1 = 16% |
+| `propSd_dol` | 0.11 | Table 2 sigma daunorubicinol b2 = 11% |
+| Concentration units (dose mg, volumes L, output ng/mL) | x 1000 | Methods 2.3 (ng/mL assay); Figure 1 magnitudes |
+
+# Virtual cohort
+
+Two cohorts are simulated:
+
+* the **14 study patients** with their own BSA and plasma creatinine from Table
+  S3, each dosed 90 mg/m^2 x BSA, to mirror the spaghetti plot of Figure 1;
+* a **200-subject cohort** drawn by resampling the 14 (BSA, creatinine) pairs
+  jointly, for percentile bands and NCA.
+
+```{r cohort}
+# Supplementary Table S3: per-patient BSA (m^2) and plasma creatinine (umol/L).
+patients <- data.frame(
+  id = 1:14,
+  BSA = c(2.27, 1.58, 2.18, 1.33, 1.73, 1.8, 1.86, 1.9, 2.5, 1.5, 1.75, 2.08, 1.86, 2.58),
+  CREAT = c(83, 56, 58, 89, 71, 59, 64, 60, 68, 58, 57, 115, 58, 85)
+)
+summary(patients[, c("BSA", "CREAT")])
+
+rxode2::rxSetSeed(20220415)
+n_sub <- 200
+cohort <- patients[sample(nrow(patients), n_sub, replace = TRUE), c("BSA", "CREAT")]
+cohort$id <- seq_len(n_sub)
+```
+
+The event table doses the parent `central` compartment as a 30-min infusion at
+time 0. Observation rows name the `central` state and carry `dvid = 1`; the
+model has two declared endpoints (`Cc`, `Cc_dol`) and both are returned at
+every observation time. Sampling times are those of Methods 2.2 (5 min, 0.25,
+0.5, 0.75, 1, 2, 4, 6, 12 and 24 h after the end of the infusion), plus a dense
+grid for the curves.
+
+```{r events}
+t_inf <- 0.5
+t_paper <- t_inf + c(5 / 60, 0.25, 0.5, 0.75, 1, 2, 4, 6, 12, 24)
+t_dense <- sort(unique(c(seq(0, 24.5, by = 0.1), t_paper)))
+
+make_events <- function(cov, times) {
+  dose <- cov |>
+    mutate(time = 0, amt = 90 * BSA, rate = amt / t_inf, evid = 1L, cmt = "central", dvid = NA_integer_)
+  obs <- tidyr::crossing(cov, time = times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+
+ev_pat <- make_events(patients, t_dense)
+ev_coh <- make_events(cohort, t_dense)
+```
+
+# Simulation
+
+```{r simulate}
+sim_pat <- as.data.frame(rxode2::rxSolve(mod, ev_pat, returnType = "data.frame", keep = c("BSA", "CREAT")))
+sim_coh <- as.data.frame(rxode2::rxSolve(mod, ev_coh, returnType = "data.frame", keep = c("BSA", "CREAT")))
+stopifnot(!anyNA(sim_coh$Cc), !anyNA(sim_coh$Cc_dol))
+```
+
+## Individual profiles (Figure 1)
+
+```{r fig1, fig.cap = "Simulated individual profiles for the 14 study patients (own BSA and creatinine; IIV drawn, no residual error). Replicates the layout of Figure 1 of Drevin 2022. Dashed line: LLOQ 10 ng/mL."}
+sim_pat |>
+  select(id, time, Daunorubicin = Cc, Daunorubicinol = Cc_dol) |>
+  pivot_longer(c(Daunorubicin, Daunorubicinol), names_to = "analyte", values_to = "conc") |>
+  filter(time > 0) |>
+  ggplot(aes(time, conc, group = id)) +
+  geom_line(alpha = 0.6, colour = "steelblue") +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  scale_y_log10() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time after start of infusion (h)", y = "Concentration (ng/mL)")
+```
+
+Figure 1 of the paper shows daunorubicin peaking near 1000 ng/mL at the end of
+the infusion, falling to roughly 50 ng/mL by 2 h and to 3-8 ng/mL at 24 h
+(below the LLOQ for most patients), and daunorubicinol peaking at the end of
+the infusion, dipping, then rising to a second peak at about 4 h before
+declining to 25-200 ng/mL at 24 h. The simulated profiles reproduce these
+features, including the second daunorubicinol peak that motivated the
+deep-peripheral formation route.
+
+## Percentile bands (Figure 4)
+
+```{r fig4, fig.cap = "10th, 50th and 90th percentiles of simulated concentrations (200 subjects, no residual error). Compare with the prediction-corrected VPC of Figure 4 of Drevin 2022."}
+sim_coh |>
+  select(id, time, Daunorubicin = Cc, Daunorubicinol = Cc_dol) |>
+  pivot_longer(c(Daunorubicin, Daunorubicinol), names_to = "analyte", values_to = "conc") |>
+  filter(time > 0) |>
+  group_by(analyte, time) |>
+  summarise(
+    p10 = quantile(conc, 0.1), p50 = median(conc), p90 = quantile(conc, 0.9),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "steelblue4") +
+  scale_y_log10() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time after start of infusion (h)", y = "Concentration (ng/mL)")
+```
+
+The pcVPC medians in Figure 4 sit near 140 ng/mL (daunorubicin) at the first
+post-infusion bin falling to about 8 ng/mL at 24 h, and near 140-150 ng/mL
+(daunorubicinol) over the first 6 h falling to about 60 ng/mL at 24 h.
+
+# Mass balance
+
+Daunorubicin has no elimination route other than conversion to daunorubicinol,
+so every milligram dosed is eventually cleared as daunorubicinol:
+Dose = Clm x AUC(0-inf) of daunorubicinol. This is a closed-form property of
+the structure in Appendix A and is checked on the typical patient (BSA 1.9
+m^2, creatinine 70 umol/L).
+
+```{r mass-balance}
+typ <- data.frame(id = 1L, BSA = 1.9, CREAT = 70)
+ev_typ <- make_events(typ, c(seq(0.1, 24, by = 0.1), seq(25, 3000, by = 1)))
+sim_typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame"))
+auc_dol_inf <- PKNCA::pk.calc.auc(
+  c(0, sim_typ$Cc_dol), c(0, sim_typ$time),
+  interval = c(0, max(sim_typ$time)), method = "linear"
+)
+cl_dol_typ <- exp(log(35.8) - 0.027 * 70 + 1.04 * 1.9)
+dose_typ <- 90 * 1.9
+recovered <- cl_dol_typ * auc_dol_inf / 1000
+c(dose_mg = dose_typ, cleared_as_daunorubicinol_mg = recovered)
+stopifnot(abs(recovered / dose_typ - 1) < 0.01)
+```
+
+# NCA (PKNCA)
+
+The paper's NCA (Pkanalix) used AUC from 0 to the last sample (24 h after the
+end of the infusion) by the log-linear trapezoidal method, with concentrations
+below the 10 ng/mL LLOQ replaced by LLOQ/2. The simulated concentrations are
+sampled at the paper's times and treated the same way.
+
+```{r nca}
+conc <- sim_coh |>
+  filter(time %in% c(0, t_paper)) |>
+  select(id, time, Daunorubicin = Cc, Daunorubicinol = Cc_dol) |>
+  pivot_longer(c(Daunorubicin, Daunorubicinol), names_to = "analyte", values_to = "Cc") |>
+  mutate(Cc = ifelse(time > 0 & Cc < 10, 5, Cc)) |>
+  filter(!is.na(Cc)) |>
+  arrange(id, analyte, time) |>
+  mutate(treatment = "90 mg/m2")
+
+dose_df <- cohort |>
+  mutate(time = 0, amt = 90 * BSA, treatment = "90 mg/m2") |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id / analyte)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = max(t_paper), auclast = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "lin up/log down")
+))
+
+auc_wide <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, analyte, PPORRES) |>
+  pivot_wider(names_from = analyte, values_from = PPORRES) |>
+  mutate(ratio = Daunorubicin / Daunorubicinol)
+```
+
+```{r nca-compare}
+sim_auc <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(analyte, PPTESTCD, PPORRES)
+ref_auc <- data.frame(analyte = c("Daunorubicin", "Daunorubicinol"), auclast = c(577, 2200))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_auc, ref_auc,
+  by = "analyte",
+  units = c(auclast = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "Simulated median AUC0-tlast (200 subjects) versus supplementary Table S5.")
+```
+
+```{r ratio}
+ratio_summary <- data.frame(
+  Statistic = c("Median", "10th percentile", "90th percentile"),
+  Simulated = signif(quantile(auc_wide$ratio, c(0.5, 0.1, 0.9)), 3)
+)
+knitr::kable(ratio_summary, row.names = FALSE, caption = "Metabolic ratio (daunorubicin AUC0-tlast / daunorubicinol AUC0-tlast); the paper reports median 0.32, range 0.1-0.44 (abstract and Table S5).")
+```
+
+```{r nca-assert}
+med_dnr <- median(auc_wide$Daunorubicin)
+med_dol <- median(auc_wide$Daunorubicinol)
+stopifnot(
+  # A mis-transcribed volume, rate constant or dose unit moves the whole
+  # distribution by tens of percent; the bounds leave room for 14-patient
+  # sampling error in the published summary.
+  abs(med_dnr / 577 - 1) < 0.25,
+  abs(med_dol / 2200 - 1) < 0.40,
+  median(auc_wide$ratio) > 0.15, median(auc_wide$ratio) < 0.40
+)
+```
+
+The simulated median daunorubicin AUC0-tlast is close to the reported 577
+ng*h/mL. Daunorubicinol is predicted somewhat higher than the reported 2200
+ng*h/mL and the median metabolic ratio correspondingly lower than 0.32,
+although the simulated 10th-90th percentile range of the ratio spans the
+reported range of 0.1-0.44. With 14
+patients and an IIV of 30-64% on the metabolite parameters, the published
+summary carries wide sampling error, and the pcVPC (Figure 4B) shows the model
+median tracking the observed median. No parameters were adjusted.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 2 prints omega as a percentage. Monolix reports omega as
+  the standard deviation of the normal random effect, so the variances are
+  (percent / 100)^2.
+* **Q1-Q2 correlation of 1.** Table 2 reports the correlation as 1 (RSE 0.69%).
+  A unit correlation makes the omega block singular, so Q2 uses the Q1 random
+  effect scaled by omega_Q2 / omega_Q1 = 0.43 / 0.33 (`q2_eta_scale`, fixed
+  because it is derived, not separately estimated).
+* **Uncentred covariates.** The covariate equations are printed with
+  uncentred BSA and creatinine (Results 3.3, consistent with the Methods form
+  ln(theta_i) = ln(theta_pop) + beta cov_i). At the cohort medians (BSA 1.9,
+  creatinine 70) they give V5 = 510 L and Clm = 39 L/h, close to the basic-model
+  estimates (536 L and 41.3 L/h), which confirms that the covariates enter
+  uncentred. The intercepts `lvp_dol` and `lcl_dol` are therefore values at
+  BSA = 0 and creatinine = 0, not typical values.
+* **Molar mass.** The Mlxtran `transfer()` macros move amount mass-for-mass, so
+  no molecular-weight correction between daunorubicin and daunorubicinol is
+  applied (it would be about 0.4%).
+* **Units.** Doses in mg and volumes in L give mg/L; the model multiplies by
+  1000 to report ng/mL. The magnitude of Figure 1 (parent peak near 1000
+  ng/mL) confirms this scaling.
+* **Dose.** Dosing is 90 mg/m^2 x BSA. For the smallest patient (BSA 1.33 m^2)
+  this gives 120 mg, below the minimum administered dose of 131 mg reported in
+  Results 3.1; the paper does not explain the difference.
+* **Time origin.** Simulation time is from the start of the 30-min infusion;
+  the paper's sampling times are given from the end of the infusion and are
+  shifted by 0.5 h.
+* **Residual error and censoring.** The percentile bands and NCA use
+  individual predictions without residual error. The NCA mirrors the paper's
+  handling of concentrations below the LLOQ (replaced by 5 ng/mL).
+* **Reported NCA statistic.** Table S5 labels the AUC column "Mean (Range)"
+  while the abstract calls the same numbers medians; the comparison treats
+  them as medians.

@@ -1,0 +1,466 @@
+---
+title: "Isavuconazole in rabbit cryptococcal meningoencephalitis (Kovanda 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isavuconazole in rabbit cryptococcal meningoencephalitis (Kovanda 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod      <- readModelDb("Kovanda_2019_isavuconazole_rabbit")
+mod_meta <- rxode2::rxode(mod)$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (DOI): <https://doi.org/10.1128/aac.00546-19>
+
+Kovanda and colleagues treated rabbits with experimental *Cryptococcus
+neoformans* H99 meningoencephalitis with oral isavuconazonium sulfate (the
+water-soluble prodrug of isavuconazole) and fitted a linked population PK/PD
+model, with Pmetrics' non-parametric adaptive grid (NPAG) algorithm, to plasma
+and CSF isavuconazole concentrations and to the CSF fungal burden (log10 CFU/mL)
+over time.
+
+This package ships the **PK layer** of that model: plasma and CSF isavuconazole
+(Equations 1-4 of the paper, Table 2 rows Ka to Kmc). The linked CSF
+fungal-burden model (Equation 5, Table 2 rows Kgmax to C50k) is **not packaged**:
+its printed mean parameters do not reproduce the paper's own CSF fungal-burden
+data under any reading of the drug concentration that drives it. The section
+[The CSF fungal-burden layer is not packaged](#pd-held) shows this with the
+paper's values; the question has been put to the authors.
+
+# Population
+
+Male New Zealand White rabbits weighing 2-3 kg were immunosuppressed with
+hydrocortisone acetate (5 mg/kg IM daily, day -1 to day 13) and inoculated
+intracisternally with 1e6 cells of *C. neoformans* H99 48 h before treatment
+began (Methods, "Rabbit model of cryptococcal meningitis", "Inoculation"). The
+treated arms received isavuconazonium sulfate 83.8 or 111.8 mg/kg by oral gavage
+once daily for 12 days, delivering 45 or 60 mg/kg of isavuconazole (Methods,
+"Treatment"). Plasma PK was sampled densely on day 8 post-infection; CSF was
+sampled by cisternal tap at 48, 144 and 240 h post-inoculation, and brain tissue
+at sacrifice. The paper does not state how many rabbits entered the PK/PD fit;
+Figure 1a shows end-of-study brain cultures from roughly nine and five treated
+rabbits in the two isavuconazole arms, and not all animals survived to day 14.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lka` (Ka) | 3.196 1/h | Table 2 |
+| `lcl` (CL/F) | 2.639 L/h | Table 2 |
+| `lvc` (Vc/F) | 12.255 L | Table 2 |
+| `lvcsf` (Vb/F) | 165.876 L | Table 2 |
+| `lk12` (Kcp) | 17.942 1/h | Table 2 |
+| `lk21` (Kpc) | 20.135 1/h | Table 2 |
+| `lk_central_csf` (Kcm) | 13.959 1/h | Table 2 |
+| `lk_csf_central` (Kmc) | 16.593 1/h | Table 2 |
+| IIV variances (diagonal) | omega^2 = log(1 + (SD/mean)^2) | Table 2, SD column |
+| Residual error | fixed at 0 (not reported) | Methods, "Pharmacokinetic/pharmacodynamic mathematical modeling" |
+| `d/dt(depot)` | -Ka X1 | Equation 1 |
+| `d/dt(central)` | Ka X1 - (CL/V + Kcp + Kcm) X2 + Kpc X4 + Kmc X3 | Equation 2 |
+| `d/dt(csf)` | Kcm X2 - Kmc X3 | Equation 3 (sign of the return term corrected) |
+| `d/dt(peripheral1)` | Kcp X2 - Kpc X4 | Equation 4 (sign of the return term corrected) |
+| `Cc` | X2 / Vc | Equation 2 text: 'V is the volume of the central compartment' |
+| `Ccsf` | X3 / Vb | Table 2 footnote, 'Vb/F, volume of distribution of the brain compartment' |
+| Dose | 45 or 60 mg/kg isavuconazole q24h x 12 | Methods, "Treatment" |
+
+# Virtual cohort
+
+Doses are given in mg of isavuconazole (the paper's isavuconazole equivalents of
+the prodrug doses), into `depot`. Body weight is not a model covariate; it only
+sets the mg/kg dose, and is drawn uniformly over the 2-3 kg range the paper
+reports. Each arm has 200 rabbits. Day 0 of the simulation is the first dose,
+which is day 2 post-inoculation in the paper's timeline; the twelfth and last
+dose is at 264 h.
+
+```{r cohort}
+n_per_arm  <- 200L
+dose_times <- seq(0, 264, by = 24)
+arms <- tibble::tribble(
+  ~treatment,               ~isav_mg_per_kg,
+  "ISAV 83.8 mg/kg prodrug", 45,
+  "ISAV 111.8 mg/kg prodrug", 60
+)
+
+rxode2::rxSetSeed(20190617)
+set.seed(20190617)
+
+# Observation rows sit on the ODE state `central` with dvid = 1; rxSolve returns
+# both observables (Cc, Ccsf) as columns on every observation row.
+make_arm <- function(treatment, mg_per_kg, n, id_offset, obs_times) {
+  wt <- stats::runif(n, 2, 3)
+  dplyr::bind_rows(lapply(seq_len(n), function(i) {
+    ev <- rxode2::et(amt = mg_per_kg * wt[i], time = dose_times, cmt = "depot")
+    ev <- rxode2::et(ev, obs_times, cmt = "central")
+    one <- as.data.frame(ev)
+    one$id <- id_offset + i
+    one$dvid <- ifelse(one$evid == 0L, 1L, NA_integer_)
+    one$treatment <- treatment
+    one$WT <- wt[i]
+    one
+  }))
+}
+
+obs_grid <- sort(unique(c(seq(0, 288, by = 1), seq(264, 288, by = 0.25))))
+events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(arms$treatment[i], arms$isav_mg_per_kg[i], n_per_arm,
+           (i - 1L) * n_per_arm, obs_grid)
+}))
+events <- events[order(events$id, events$time, -events$evid), ]
+stopifnot(
+  !anyDuplicated(events[, c("id", "time", "evid")]),
+  length(unique(events$id)) == 2L * n_per_arm
+)
+```
+
+# Simulation
+
+The **typical-value** solve (`rxode2::zeroRe()`) carries the Table 2 mean
+parameters with IIV switched off; the deterministic gates below are asserted on
+it. The **cohort** solve carries the diagonal log-normal IIV.
+
+```{r simulate}
+mod_typical <- rxode2::zeroRe(mod)
+
+typ_events <- make_arm(arms$treatment[1], 45, 1L, 0L,
+                       sort(unique(c(seq(0, 288, by = 1),
+                                     seq(264, 288, by = 0.01)))))
+typ_events$amt[typ_events$evid == 1L] <- 45 * 2.5
+typ_events$WT <- 2.5
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical, typ_events, keep = c("treatment", "WT"),
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+sim_cohort <- rxode2::rxSolve(
+  mod, events, keep = c("treatment", "WT"), useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_cohort$Cc), !anyNA(sim_cohort$Ccsf),
+  all(sim_cohort$Cc >= -1e-6 * max(sim_cohort$Cc)),
+  all(sim_cohort$Ccsf >= -1e-6 * max(sim_cohort$Ccsf))
+)
+```
+
+## Plasma and CSF profiles
+
+```{r fig-profiles, fig.height = 6}
+prof <- sim_cohort |>
+  dplyr::select(id, time, treatment, Cc, Ccsf) |>
+  tidyr::pivot_longer(c(Cc, Ccsf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(matrix = ifelse(matrix == "Cc", "Plasma", "CSF")) |>
+  dplyr::group_by(treatment, matrix, time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(conc, 0.05), p50 = stats::median(conc),
+    p95 = stats::quantile(conc, 0.95), .groups = "drop"
+  )
+
+ggplot(prof, aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(matrix ~ treatment, scales = "free_y") +
+  labs(x = "Days after the first dose", y = "Isavuconazole (mg/L)",
+       caption = "Median and 5th-95th percentiles of 200 simulated rabbits per arm.")
+```
+
+Figure 2a and 2b of the paper plot observed against posterior-predicted plasma
+and CSF concentrations: plasma spans about 0-8 mg/L and CSF about 0-0.2 mg/L.
+The simulated 5th-95th percentile bands cover the same ranges.
+
+# Deterministic checks
+
+Two identities follow from the model equations at steady state over a dosing
+interval (day 12, 264-288 h): the plasma AUC0-24 equals dose / (CL/F), and,
+because the CSF compartment's net exchange over an interval is zero, the CSF
+to plasma AUC ratio equals (Kcm / Kmc) x (Vc / Vb). Both are evaluated on the
+typical-value solve with a 0.01 h grid.
+
+```{r gates}
+trap <- function(t, y) sum(diff(t) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+
+typ_win <- sim_typ[sim_typ$time >= 264 & sim_typ$time <= 288, ]
+auc_plasma_typ <- trap(typ_win$time, typ_win$Cc)
+auc_csf_typ    <- trap(typ_win$time, typ_win$Ccsf)
+
+auc_closed   <- 45 * 2.5 / 2.639
+ratio_closed <- (13.959 / 16.593) * (12.255 / 165.876)
+
+cat(sprintf("Typical plasma AUC0-24 at day 12: %.3f mg*h/L (dose/CL = %.3f)\n",
+            auc_plasma_typ, auc_closed))
+cat(sprintf("Typical CSF:plasma AUC ratio: %.4f (closed form %.4f)\n",
+            auc_csf_typ / auc_plasma_typ, ratio_closed))
+
+stopifnot(
+  # A wrong CL, a missing return term or a prodrug-mg dose moves this by >10%.
+  abs(auc_plasma_typ / auc_closed - 1) < 1e-3,
+  # Would be 0.84 if Ccsf were read as X3/Vc, and grows without bound with the
+  # printed '+' signs in Equations 3-4.
+  abs(auc_csf_typ / auc_plasma_typ / ratio_closed - 1) < 1e-3
+)
+```
+
+The predicted steady-state CSF:plasma ratio, 0.062, sits just above the observed
+end-of-study ratios of Table 1 (0.044 and 0.019 for the two doses).
+
+# PKNCA validation
+
+```{r pknca}
+nca_conc <- sim_cohort |>
+  dplyr::filter(time >= 264, time <= 288) |>
+  dplyr::select(id, time, treatment, Cc, Ccsf) |>
+  tidyr::pivot_longer(c(Cc, Ccsf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(matrix = ifelse(matrix == "Cc", "Plasma", "CSF"),
+                conc = pmax(conc, 0)) |>
+  dplyr::filter(!is.na(conc))
+
+nca_dose <- events |>
+  dplyr::filter(evid == 1L, time == 264) |>
+  dplyr::select(id, time, amt, treatment) |>
+  tidyr::crossing(matrix = c("Plasma", "CSF"))
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + matrix + id,
+                   concu = "mg/L", timeu = "hr"),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + matrix + id,
+                   doseu = "mg"),
+  intervals = data.frame(start = 264, end = 288, auclast = TRUE,
+                         cmax = TRUE, tmax = TRUE, cmin = TRUE)
+))
+
+knitr::kable(summary(nca_res),
+             caption = "Simulated day-12 (264-288 h) NCA by arm and matrix.")
+```
+
+# Comparison against published NCA
+
+Table 3 of the paper reports the mean (SD) of plasma and CSF AUC0-24 on the last
+day of dosing, computed from each rabbit's Bayesian posterior profile. The
+simulated values below are the cohort **means**, to match.
+
+```{r nca-compare}
+nca_long <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast")
+
+sim_means <- nca_long |>
+  dplyr::group_by(treatment, matrix, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop")
+
+published <- tibble::tribble(
+  ~treatment,                 ~matrix,  ~auclast,
+  "ISAV 83.8 mg/kg prodrug",  "Plasma", 50.83,
+  "ISAV 111.8 mg/kg prodrug", "Plasma", 99.83,
+  "ISAV 83.8 mg/kg prodrug",  "CSF",    2.87,
+  "ISAV 111.8 mg/kg prodrug", "CSF",    1.35
+)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = sim_means,
+  reference = published,
+  by        = c("treatment", "matrix"),
+  units     = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::rename("Treatment" = treatment, "Matrix" = matrix) |>
+  knitr::kable(
+    digits  = 2,
+    caption = paste(
+      "Simulated cohort mean versus Kovanda 2019 Table 3 mean AUC0-24 on the",
+      "last day of dosing. * differs from the published value by more than 20%."
+    )
+  )
+
+plasma_low <- sim_means$PPORRES[sim_means$matrix == "Plasma" &
+                                  sim_means$treatment == arms$treatment[1]]
+stopifnot(length(plasma_low) == 1L)
+# The cohort mean AUC has a Monte-Carlo SE of about 6% with 200 rabbits (CV of
+# the simulated AUC about 80%); the 30% band is five SEs wide.
+stopifnot(abs(plasma_low / 50.83 - 1) < 0.30)
+```
+
+The 45 mg/kg plasma AUC agrees with Table 3. The other three rows are expected to
+differ, and the reasons are in the data rather than in the transcription:
+
+* The model is linear, so its expected plasma AUC rises in proportion to dose
+  (60/45 = 1.33-fold; the two simulated cohort means also carry about 6%
+  Monte-Carlo error each), while the Table 3 posterior means nearly double
+  (50.83 to 99.83). Plasma PK was sampled on one day in small arms, and the
+  posterior means of a handful of rabbits carry the between-animal spread of
+  CL/F (CV 86% in Table 2).
+* Table 3's CSF AUC *falls* with dose (2.87 to 1.35), which no linear model can
+  produce; the paper itself notes that 'drug exposure in the CSF did not
+  increase'. The typical-value CSF AUC0-24 at 45 mg/kg (`r round(auc_csf_typ, 2)`
+  mg*h/L for a 2.5 kg rabbit) is close to the low-dose Table 3 value. The
+  simulated cohort means run higher than the typical value because the
+  log-normal approximation of the wide Kcm distribution (CV 97%) gives a long
+  right tail.
+
+# The CSF fungal-burden layer is not packaged {#pd-held}
+
+Equation 5 of the paper links CSF isavuconazole to the CSF yeast density X5
+(CFU/mL) by logistic growth, a sigmoid inhibition of growth and a sigmoid kill:
+
+dX5/dt = Kgmax (1 - C^Hg / (C50g^Hg + C^Hg)) X5 (1 - X5 / popmax)
+- kkmax X5 C^Hk / (C50k^Hk + C^Hk),
+
+with the drug term printed as C = X(3)/V and the text defining V as 'the volume
+of the central compartment'. Table 2 gives the means used below. The paper
+states that predictions from these mean parameters were similar to the
+individual Bayesian predictions (Results, 'Pharmacokinetic/pharmacodynamic
+modeling'). The chunk below solves the typical rabbit (45 mg/kg, 2.5 kg) with
+the packaged PK and Equation 5 under three readings of C: CSF amount over the
+central volume (the literal text), CSF concentration X3/Vb, and the CSF amount
+itself (the text calls C50g and C50k 'the amount of drug').
+
+```{r pd-held}
+pd_par <- c(
+  kgmax = 0.027, hg = 13.670, c50g = 1.754, ic = 28870.429,
+  kkmax = 11.168, popmax = 409294.206, hk = 3.697, c50k = 1.928
+)
+
+pd_mod <- rxode2::rxode2({
+  kel <- cl / vc
+  d/dt(depot)       <- -ka * depot
+  d/dt(central)     <-  ka * depot - (kel + k12 + kcm) * central +
+                        k21 * peripheral1 + kmc * csf
+  d/dt(csf)         <-  kcm * central - kmc * csf
+  d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
+  drv <- csf / vdrv
+  eg  <- drv^hg / (c50g^hg + drv^hg)
+  ek  <- drv^hk / (c50k^hk + drv^hk)
+  # Equation 5 divided by X5 and solved for ln(X5): the same model, but the
+  # state cannot undershoot to a negative density when the kill is fast.
+  d/dt(lncfu) <- kgmax * (1 - eg) * (1 - exp(lncfu) / popmax) - kkmax * ek
+  lncfu(0) <- log(ic)
+  log_cfu <- lncfu / log(10)
+})
+
+pk_par <- c(ka = 3.196, cl = 2.639, vc = 12.255, k12 = 17.942, k21 = 20.135,
+            kcm = 13.959, kmc = 16.593)
+readings <- c("X3 / Vc (literal text)" = 12.255,
+              "X3 / Vb (CSF concentration)" = 165.876,
+              "X3 (CSF amount, mg)" = 1)
+
+pd_ev <- rxode2::et(amt = 45 * 2.5, time = dose_times, cmt = "depot") |>
+  rxode2::et(seq(0, 288, by = 1))
+
+pd_sim <- dplyr::bind_rows(lapply(names(readings), function(nm) {
+  out <- as.data.frame(rxode2::rxSolve(
+    pd_mod, pd_ev, params = c(pk_par, pd_par, vdrv = readings[[nm]]),
+    rtol = 1e-10, atol = 1e-12
+  ))
+  out$reading <- nm
+  out
+}))
+
+# Figure 1b, ISAV 83.8 mg/kg arm: mean log10 CFU/mL at days 2, 7, 10 and 14
+# post-inoculation, digitised by the maintainers (day 2 = first dose).
+fig1b <- data.frame(time = c(0, 120, 192, 288),
+                    log_cfu = c(4.45, 4.07, 3.55, 2.62))
+
+pd_tab <- pd_sim |>
+  dplyr::filter(time %in% fig1b$time) |>
+  dplyr::select(reading, time, log_cfu) |>
+  dplyr::mutate(log_cfu = ifelse(log_cfu < -4, "< -4 (sterile)",
+                                 sprintf("%.2f", log_cfu))) |>
+  tidyr::pivot_wider(names_from = reading, values_from = log_cfu) |>
+  dplyr::left_join(dplyr::rename(fig1b, "Figure 1b observed mean" = log_cfu),
+                   by = "time") |>
+  dplyr::mutate(day_post_inoculation = time / 24 + 2) |>
+  dplyr::select(-time) |>
+  dplyr::relocate(day_post_inoculation) |>
+  dplyr::rename("Day post-inoculation" = day_post_inoculation)
+
+knitr::kable(pd_tab, digits = 2, caption = paste(
+  "Typical-rabbit log10 CFU/mL in CSF with the Table 2 mean PD parameters",
+  "under three readings of the Equation 5 drug term, against Figure 1b",
+  "(isavuconazonium sulfate 83.8 mg/kg)."
+))
+
+ggplot(pd_sim, aes(time / 24 + 2, pmax(log_cfu, -4), colour = reading)) +
+  geom_line() +
+  geom_point(data = fig1b, aes(time / 24 + 2, log_cfu), inherit.aes = FALSE,
+             size = 2.5) +
+  labs(x = "Days post-inoculation", y = "CSF log10 CFU/mL (floored at -4)",
+       colour = "Drug term in Equation 5",
+       caption = "Points: Figure 1b observed means, ISAV 83.8 mg/kg arm.") +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+day14 <- pd_sim[pd_sim$time == 288, ]
+stopifnot(nrow(day14) == 3L)
+# Pins the mismatch documented below: no reading lands within 1 log10 of the
+# observed day-14 mean (2.62). A corrected Table 2 value that fixes the
+# PD layer turns this red, which is the signal to package it.
+stopifnot(all(abs(day14$log_cfu - 2.62) > 1))
+```
+
+None of the three readings follows Figure 1b, where the CSF burden falls by
+about 1.8 log10 over 12 days of treatment (Table 3: 1.78 and 1.89 log10 for the
+two doses). With the literal X3/Vc the driver is of the same order as C50g and
+C50k and the large kkmax (11.2 per hour) sterilises the CSF within the first
+day (reading C as the CSF amount does the same); with
+the CSF concentration X3/Vb the driver sits more than ten-fold below both C50s,
+the drug has essentially no effect, and the yeast grows towards popmax as in
+the untreated arm. Because the paper reports that its mean parameter
+predictions were similar to the fitted ones, the printed Table 2 PD values (or
+the printed form of Equation 5) cannot be the ones that produced the fit.
+Packaging them would ship a fungal-burden model that is known not to describe
+its own data, so the PD layer is held until the authors clarify it; the PK
+layer above does not depend on it.
+
+# Assumptions and deviations
+
+* **PD layer held.** The linked CSF fungal-burden model (Equation 5; Table 2
+  rows Kgmax, Hg, C50g, IC, kkmax, popmax, Hk, C50k) is not packaged. Its mean
+  parameters reproduce neither Figure 1b nor Table 3 under any reading of the
+  drug term (previous section). The authors have been asked which volume
+  Equation 5 divides by and whether the Table 2 PD values are those of the final
+  fit; the PD layer can be added when they reply.
+* **Equations 3 and 4 signs.** Both equations print the return term with a plus
+  sign (dX(3)/dt = Kcm X(2) + Kmc X(3); dX(4)/dt = Kcp X(2) + Kpc X(4)).
+  Equation 2 adds those same terms to the central compartment, so mass balance
+  requires them to be subtracted from the CSF and peripheral compartments; the
+  model uses minus signs.
+* **CSF output volume.** The paper prints no output equations. CSF
+  concentration is taken as X3/Vb: Vb ('volume of distribution of the brain
+  compartment') has no other role in Equations 1-5, there is no brain-tissue
+  compartment, and X3/Vb reproduces the observed CSF concentrations and the
+  CSF:plasma ratio, whereas X3/Vc would put CSF at 84% of plasma.
+* **Dose units.** Doses enter as mg of isavuconazole (45 or 60 mg/kg), the
+  isavuconazole equivalents the paper gives for the prodrug doses. With prodrug
+  mg the simulated plasma AUC would be 1.86-fold higher and miss Table 3.
+* **IIV.** The NPAG support-point distributions are approximated by
+  independent log-normals with each Table 2 parameter's mean and SD
+  (omega^2 = log(1 + (SD/mean)^2)). Covariances are not reported.
+* **Residual error.** Pmetrics weighted the data by an assay-error polynomial
+  whose coefficients are not reported; the residual error terms are fixed at 0.
+* **Body weight.** The model has no covariates; the 2-3 kg weight range only
+  sets the mg/kg dose in the virtual cohort (uniform draw).
+* **Table 3 exposures.** The dose-proportionality and CSF-AUC differences
+  against Table 3 are discussed under the comparison table; they reflect the
+  small posterior samples, not a transcription error.
+* No erratum to the article was found (Europe PMC correction links and search,
+  checked 2026-12-07); no supplement or model code was published.

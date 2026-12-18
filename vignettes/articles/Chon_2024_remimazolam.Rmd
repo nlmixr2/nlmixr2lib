@@ -1,0 +1,369 @@
+---
+title: "Remimazolam sedation and emergence probabilities (Chon 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remimazolam sedation and emergence probabilities (Chon 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Chon JY, Seo KH, Lee J, Lee S. (2024). Target-controlled infusion of remimazolam effect-site concentration for total intravenous anesthesia in patients undergoing minimal invasive surgeries. *Frontiers in Medicine* 11:1364357.
+* Article: <https://doi.org/10.3389/fmed.2024.1364357> (open access, PMC11061366)
+
+Chon 2024 gave remimazolam by effect-site target-controlled infusion (TCI)
+and modelled, against the pump-predicted effect-site concentration (Ce), the
+probability of each sedation level during induction and the probability of
+recovery during emergence. The paper fits two separate pharmacodynamic
+models, packaged here as two files:
+
+* `Chon_2024_remimazolam_moaas`: the cumulative probabilities
+  P(MOAA/S <= 4), P(MOAA/S <= 3), P(MOAA/S <= 2) and P(MOAA/S <= 1) of the
+  Modified Observer's Assessment of Alertness/Sedation scale, each a sigmoid
+  in Ce with its own Ce50 and one shared steepness (Table 2).
+* `Chon_2024_remimazolam_emergence`: the probabilities of recovery of
+  responsiveness (ROR; response to verbal stimuli and mild shaking) and of
+  endotracheal extubation as Ce falls, each with its own Ce50 and steepness
+  (Table 3).
+
+Neither model has a PK component. The pump computed Ce with the Schuttler
+2020 remimazolam PK/PD model and the MOAA/S equilibration rate constant
+ke0 = 0.27 /min (Methods 2.2), and Chon 2024 did not measure remimazolam
+concentrations. The effect-site concentration is therefore supplied as the
+time-varying covariate `CEFFECT` (ug/mL). No inter-individual variability was
+estimated (naive pooled fits), and each endpoint was fitted as a Bernoulli
+outcome with `LIKELIHOOD = R * P + (1 - R) * (1 - P)`.
+
+# Population
+
+```{r population}
+ui_moaas <- rxode2::rxode(readModelDb("Chon_2024_remimazolam_moaas"))
+ui_emerg <- rxode2::rxode(readModelDb("Chon_2024_remimazolam_emergence"))
+str(ui_moaas$population)
+```
+
+* 50 ASA I-II adults (23 male, 27 female) at one Korean hospital, scheduled
+  for minimally invasive surgery under 2 h: laparoscopic cholecystectomy
+  (30), hysteroscopy (8), transurethral resection (7), other (5) (Table 1).
+* Age median 50 (22-75) years, weight 64.53 (40.7-95.7) kg, height 165.5
+  (150.7-182) cm, BMI 23.13 (16.3-29.7) kg/m^2 (Table 1).
+* Induction: target Ce started at 0.25 ug/mL and rose by 0.05 ug/mL per step
+  until MOAA/S <= 1; MOAA/S and BIS were scored after each target was
+  reached. Remifentanil was started only after MOAA/S 1, so the sedation
+  model describes remimazolam alone.
+* Maintenance and emergence: Ce titrated to BIS 40-70 with remifentanil
+  0.2-0.5 ug/kg/min; target cut by 20-30% some 5 min before the end of
+  surgery, then both infusions stopped. Ce was recorded at ROR and at
+  extubation.
+
+# Source trace
+
+| Quantity | Value | Source location |
+|---|---|---|
+| `lec50_moaas_le4` | log(0.302 ug/mL) | Table 2, Ce50 MOAAS <= 4 (RSE 3.510%) |
+| `lec50_moaas_le3` | log(0.397 ug/mL) | Table 2, Ce50 MOAAS <= 3 (RSE 3.123%) |
+| `lec50_moaas_le2` | log(0.483 ug/mL) | Table 2, Ce50 MOAAS <= 2 (RSE 2.629%) |
+| `lec50_moaas_le1` | log(0.654 ug/mL) | Table 2, Ce50 MOAAS <= 1 (RSE 3.792%) |
+| `hill` | 7.74 | Table 2, gamma (RSE 10.271%) |
+| `lec50_ror` | log(0.368 ug/mL) | Table 3, Ce50ROR (RSE 3.913%) |
+| `lec50_extubation` | log(0.345 ug/mL) | Table 3, Ce50extubation (RSE 3.623%) |
+| `hill_ror` | 6.47 | Table 3 gamma printed in the extubation row; assigned to ROR as run (see below) |
+| `hill_extubation` | 5.67 | Table 3 gamma printed in the ROR row; assigned to extubation as run (see below) |
+| Sedation equation | P(MOAA/S <= n) = Ce^gamma / (Ce^gamma + Ce50^gamma) | Methods 2.5, first equation |
+| Emergence equation | P = 1 - Ce^gamma / (Ce^gamma + Ce50^gamma) | Methods 2.5, second equation |
+| Likelihood | R * P + (1 - R) * (1 - P), Bernoulli | Methods 2.5, third equation |
+| No IIV | naive pooled | Table 2 and 3 footnotes; Discussion |
+| ke0 of the TCI pump | 0.27 /min (Schuttler 2020) | Methods 2.2 |
+
+# Typical-value curves
+
+Both models are algebraic in `CEFFECT`, so one solve over a grid of
+effect-site concentrations reproduces the paper's figures. Each grid point
+is its own subject, so the `id` column identifies the concentration.
+
+```{r solve-grid}
+ce_grid <- seq(0.01, 1.3, by = 0.005)
+grid_ev <- data.frame(
+  id = seq_along(ce_grid), time = 0, evid = 0, amt = 0,
+  CEFFECT = ce_grid
+)
+sim_moaas <- rxode2::rxSolve(ui_moaas, grid_ev, returnType = "data.frame") |>
+  mutate(ce = ce_grid[id])
+sim_emerg <- rxode2::rxSolve(ui_emerg, grid_ev, returnType = "data.frame") |>
+  mutate(ce = ce_grid[id])
+stopifnot(
+  nrow(sim_moaas) == length(ce_grid),
+  nrow(sim_emerg) == length(ce_grid),
+  !anyNA(sim_moaas$prob_moaas_le1),
+  !anyNA(sim_emerg$prob_ror)
+)
+```
+
+```{r fig3-left, fig.cap = "Replicates Figure 3 (left) of Chon 2024: cumulative probability of reaching each MOAA/S level versus remimazolam Ce."}
+sim_moaas |>
+  select(ce, starts_with("prob_moaas_le")) |>
+  pivot_longer(-ce, names_to = "level", values_to = "p") |>
+  mutate(level = sub("prob_moaas_le", "MOAA/S <= ", level)) |>
+  ggplot(aes(ce, p, colour = level)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.5, linetype = "dotted") +
+  labs(x = "Remimazolam Ce (ug/mL)", y = "P(MOAA/S <= n)", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig3-right, fig.cap = "Replicates Figure 3 (right) of Chon 2024: probability of each MOAA/S level. MOAA/S 0 and 1 are not separated."}
+sim_moaas |>
+  transmute(
+    ce,
+    `MOAA/S = 5` = prob_moaas5, `MOAA/S = 4` = prob_moaas4,
+    `MOAA/S = 3` = prob_moaas3, `MOAA/S = 2` = prob_moaas2,
+    `MOAA/S <= 1` = prob_moaas_le1
+  ) |>
+  pivot_longer(-ce, names_to = "level", values_to = "p") |>
+  ggplot(aes(ce, p, colour = level)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.5, linetype = "dotted") +
+  labs(x = "Remimazolam Ce (ug/mL)", y = "Probability", colour = NULL) +
+  theme_bw()
+```
+
+Read by eye, Figure 3 (right) shows peaks of about 0.52, 0.35 and 0.47 for
+MOAA/S 2, 3 and 4 at about 0.56, 0.44 and 0.35 ug/mL. The figure's y axis is
+too coarsely labelled to digitise, so this comparison is visual only:
+
+```{r fig3-peaks}
+sim_moaas |>
+  select(ce, prob_moaas4, prob_moaas3, prob_moaas2) |>
+  pivot_longer(-ce, names_to = "level", values_to = "p") |>
+  group_by(level) |>
+  slice_max(p, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  mutate(p = signif(p, 3)) |>
+  dplyr::rename("Output" = level, "Ce at peak (ug/mL)" = ce, "Peak probability" = p) |>
+  knitr::kable()
+```
+
+# Emergence model: which steepness belongs to which endpoint
+
+Table 3 prints gamma = 5.67 in the row under Ce50ROR and gamma = 6.47 in the
+row under Ce50extubation. Two other outputs of the same fitted model say the
+reverse:
+
+* The Results and the Figure 4 caption give the Ce at 95% probability as
+  Ce95ROR = 0.232 and Ce95extubation = 0.204 ug/mL. For this model
+  Ce95 = Ce50 * (0.05 / 0.95)^(1 / gamma).
+* The two curves of Figure 4, digitised by the maintainers, refit to
+  gamma = 6.48 (ROR) and 5.67 (extubation) with the printed Ce50 values.
+
+```{r ce95}
+ce95 <- function(ce50, gamma) ce50 * (0.05 / 0.95)^(1 / gamma)
+ce95_tab <- tibble::tibble(
+  Endpoint = c("ROR", "Extubation"),
+  Published = c(0.232, 0.204),
+  `Table 3 row order` = c(ce95(0.368, 5.67), ce95(0.345, 6.47)),
+  `As run (packaged)` = c(
+    ce95(exp(ui_emerg$theta[["lec50_ror"]]), ui_emerg$theta[["hill_ror"]]),
+    ce95(exp(ui_emerg$theta[["lec50_extubation"]]), ui_emerg$theta[["hill_extubation"]])
+  )
+)
+knitr::kable(ce95_tab, digits = 3)
+stopifnot(
+  # The packaged assignment reproduces both published Ce95 values within
+  # 1.5%; the Table 3 row order misses them by 5% and 7%.
+  all(abs(ce95_tab$`As run (packaged)` / ce95_tab$Published - 1) < 0.015),
+  all(abs(ce95_tab$`Table 3 row order` / ce95_tab$Published - 1) > 0.05)
+)
+```
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Chon 2024 (x axis reversed as in the paper). Lines: packaged model. Points: Figure 4 digitised by the maintainers. Dashed lines: the Table 3 row order of the two steepness values."}
+fig4_digitised <- structure(list(ce = c(
+  0.65, 0.6, 0.55, 0.5, 0.45, 0.4, 0.35,
+  0.3, 0.25, 0.2, 0.15
+), ror = c(
+  0.023, 0.039, 0.069, 0.122, 0.211,
+  0.367, 0.579, 0.788, 0.923, 0.981, 0.997
+), extubation = c(
+  NA,
+  NA, NA, 0.111, 0.178, 0.301, 0.481, 0.688, 0.86, 0.955, NA
+)), class = "data.frame", row.names = c(
+  NA,
+  -11L
+))
+p_emerge <- function(ce, ce50, gamma) 1 - ce^gamma / (ce^gamma + ce50^gamma)
+table_order <- tibble::tibble(
+  ce = ce_grid,
+  `prob_ror` = p_emerge(ce_grid, 0.368, 5.67),
+  `prob_extubation` = p_emerge(ce_grid, 0.345, 6.47)
+) |>
+  pivot_longer(-ce, names_to = "endpoint", values_to = "p")
+sim_emerg |>
+  select(ce, prob_ror, prob_extubation) |>
+  pivot_longer(-ce, names_to = "endpoint", values_to = "p") |>
+  filter(ce <= 0.7) |>
+  ggplot(aes(ce, p, colour = endpoint)) +
+  geom_line(linewidth = 1) +
+  geom_line(data = filter(table_order, ce <= 0.7), linetype = "dashed") +
+  geom_point(
+    data = pivot_longer(fig4_digitised, -ce, names_to = "endpoint", values_to = "p") |>
+      mutate(endpoint = paste0("prob_", endpoint)) |>
+      filter(!is.na(p)),
+    size = 2
+  ) +
+  scale_x_reverse() +
+  labs(x = "Remimazolam Ce (ug/mL)", y = "Probability of emergence", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig4-check}
+fig4_check <- fig4_digitised |>
+  pivot_longer(-ce, names_to = "endpoint", values_to = "digitised") |>
+  filter(!is.na(digitised)) |>
+  mutate(
+    packaged = ifelse(
+      endpoint == "ror",
+      p_emerge(ce, exp(ui_emerg$theta[["lec50_ror"]]), ui_emerg$theta[["hill_ror"]]),
+      p_emerge(ce, exp(ui_emerg$theta[["lec50_extubation"]]), ui_emerg$theta[["hill_extubation"]])
+    ),
+    table_order = ifelse(
+      endpoint == "ror", p_emerge(ce, 0.368, 5.67), p_emerge(ce, 0.345, 6.47)
+    )
+  )
+knitr::kable(fig4_check, digits = 3)
+rms <- function(x) sqrt(mean(x^2))
+c(
+  packaged = rms(fig4_check$packaged - fig4_check$digitised),
+  table_order = rms(fig4_check$table_order - fig4_check$digitised)
+)
+stopifnot(
+  # The packaged curves sit within digitising error of Figure 4; the Table 3
+  # row order is more than ten times further off.
+  rms(fig4_check$packaged - fig4_check$digitised) < 0.005,
+  rms(fig4_check$table_order - fig4_check$digitised) >
+    10 * rms(fig4_check$packaged - fig4_check$digitised)
+)
+```
+
+# Comparison against published values
+
+Every Ce50 must give a probability of exactly one half, and the published
+Ce95 values are checked above.
+
+```{r ce50-check}
+p_at <- function(sim, col, ce) {
+  sim[[col]][which.min(abs(sim$ce - ce))]
+}
+ce50_tab <- tibble::tibble(
+  Output = c(
+    "prob_moaas_le4", "prob_moaas_le3", "prob_moaas_le2", "prob_moaas_le1",
+    "prob_ror", "prob_extubation"
+  ),
+  `Published Ce50 (ug/mL)` = c(0.302, 0.397, 0.483, 0.654, 0.368, 0.345)
+)
+ce50_sim <- data.frame(
+  id = seq_len(nrow(ce50_tab)), time = 0, evid = 0, amt = 0,
+  CEFFECT = ce50_tab$`Published Ce50 (ug/mL)`
+)
+s1 <- rxode2::rxSolve(ui_moaas, ce50_sim, returnType = "data.frame")
+s2 <- rxode2::rxSolve(ui_emerg, ce50_sim, returnType = "data.frame")
+ce50_tab$`Simulated probability` <- c(
+  s1$prob_moaas_le4[1], s1$prob_moaas_le3[2], s1$prob_moaas_le2[3],
+  s1$prob_moaas_le1[4], s2$prob_ror[5], s2$prob_extubation[6]
+)
+knitr::kable(ce50_tab, digits = 4)
+stopifnot(all(abs(ce50_tab$`Simulated probability` - 0.5) < 1e-8))
+```
+
+# Illustrative time course
+
+The models need only a Ce trajectory. Below, a protocol-like induction
+staircase (0.25 ug/mL, then +0.05 ug/mL every 2 min to 0.70 ug/mL) is followed
+after 60 min by an emergence phase in which Ce falls exponentially with an
+assumed 8 min half-life. The staircase timing and the decline rate are
+illustrative only; in practice `CEFFECT` comes from a TCI simulation or a
+remimazolam PK model with an effect compartment.
+
+```{r time-course, fig.cap = "Illustrative typical-value probabilities along a stepwise induction and an exponential emergence (assumed Ce trajectory)."}
+tc <- tibble::tibble(time = seq(0, 90, by = 0.25)) |>
+  mutate(
+    CEFFECT = case_when(
+      time < 20 ~ pmin(0.25 + 0.05 * floor(time / 2), 0.70),
+      time < 60 ~ 0.55,
+      TRUE ~ 0.55 * exp(-log(2) / 8 * (time - 60))
+    ),
+    id = 1L, evid = 0, amt = 0
+  )
+tc_m <- rxode2::rxSolve(ui_moaas, tc, returnType = "data.frame")
+tc_e <- rxode2::rxSolve(ui_emerg, tc, returnType = "data.frame")
+stopifnot(nrow(tc_m) == nrow(tc), nrow(tc_e) == nrow(tc))
+bind_rows(
+  tibble::tibble(time = tc$time, value = tc$CEFFECT, panel = "Ce (ug/mL)", output = "CEFFECT"),
+  tibble::tibble(time = tc$time, value = tc_m$prob_moaas_le1, panel = "Probability", output = "prob_moaas_le1"),
+  tibble::tibble(time = tc$time, value = tc_m$prob_moaas_le3, panel = "Probability", output = "prob_moaas_le3"),
+  tibble::tibble(time = tc$time, value = tc_e$prob_ror, panel = "Probability", output = "prob_ror"),
+  tibble::tibble(time = tc$time, value = tc_e$prob_extubation, panel = "Probability", output = "prob_extubation")
+) |>
+  ggplot(aes(time, value, colour = output)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+The sedation probabilities apply to the induction phase and the emergence
+probabilities to the period after the infusions stop; each was fitted only on
+data from its own phase.
+
+# NCA
+
+Not applicable: neither model has a dose or a PK component, and Chon 2024
+reports no concentration measurements or NCA. The checks above (Ce50, Ce95
+and Figure 4) replace the PKNCA comparison.
+
+# Assumptions and deviations
+
+* **Steepness values of the emergence model assigned as run.** Table 3 prints
+  gamma = 5.67 under Ce50ROR and gamma = 6.47 under Ce50extubation. The
+  package assigns 6.47 to ROR and 5.67 to extubation, because the paper's own
+  Ce95ROR = 0.232 and Ce95extubation = 0.204 ug/mL (Results; Figure 4
+  caption) and both curves of Figure 4 follow from that assignment and not
+  from the printed row order (see "Emergence model" above). The relative
+  standard errors and bootstrap intervals in Table 3 travel with their
+  values (12.241% and 5.55-7.62 with 6.47; 12.998% and 4.89-6.93 with 5.67).
+  The Discussion (Ce50ROR higher than Ce50extubation) and the Ce50 values are
+  unaffected.
+* **No PK layer.** The effect-site concentration is a covariate. The
+  Schuttler 2020 PK/PD model that the TCI pump ran (Anesthesiology
+  2020;132:636-651) is not open access and is not yet in the package; the
+  ke0 the pump used (0.27 /min) is recorded in the model metadata.
+* **Ce treated as at steady state.** The sedation model was fitted to the Ce
+  at which each MOAA/S score was taken after the target was reached, which is
+  how it is used here.
+* **MOAA/S 0 and 1 are merged.** The induction stopped at MOAA/S 1, so the
+  deepest modelled level is MOAA/S <= 1; the sedation model outputs
+  `prob_moaas_le1` but no `prob_moaas0` or `prob_moaas1`.
+* **Observation model.** Each cumulative MOAA/S level and each emergence
+  endpoint is a Bernoulli observation (`dbinom(1, p)`) named `moaas_le1` ...
+  `moaas_le4`, `ror` and `extubation`, following the likelihood in Methods
+  2.5. The paper does not say how each MOAA/S assessment was split across
+  the four cumulative levels in the NONMEM data set; scoring every
+  assessment against each of the four levels (R = 1 when the score is at or
+  below the level) is the reading consistent with one shared steepness.
+* **Covariates.** Age correlated with Ce at loss of consciousness and at
+  ROR (Table 4), but no covariate was tested in the pharmacodynamic models
+  (Discussion, limitations), so none is included.
+* **Ce50 for MOAA/S <= 1.** The Results text gives 0.656 ug/mL in one
+  sentence; Table 2, the Abstract and the Conclusion give 0.654 ug/mL, which
+  is used.

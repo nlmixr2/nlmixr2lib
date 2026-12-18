@@ -1,0 +1,510 @@
+---
+title: "Artefenomel (Andrews 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Artefenomel (Andrews 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Andrews_2021_artefenomel"))$reference`
+* Description (2-2-4 cohort model): `r rxode2::rxode(readModelDb("Andrews_2021_artefenomel"))$description`
+* Description (full-study re-estimate): `r rxode2::rxode(readModelDb("Andrews_2021_artefenomel_fullstudy"))$description`
+* Article: <https://doi.org/10.1111/cts.12934> (open access, PMC7993277)
+
+Artefenomel (OZ439) is a synthetic ozonide antimalarial. Andrews 2021
+re-analysed the induced blood-stage malaria (IBSM) study of McCarthy 2016
+(see `modellib("McCarthy_2016_artefenomel")`), in which healthy volunteers
+were inoculated with *Plasmodium falciparum*-infected erythrocytes and given
+a single oral dose of 100, 200 or 500 mg artefenomel 168 h later. To test
+whether one cohort spread over three dose levels could define the
+dose-response relationship, the authors drew a hypothetical "2-2-4" cohort
+(2 subjects on 100 mg, 2 on 200 mg, 4 on 500 mg) from the 24 study subjects,
+built a sequential PK/PD model on it, and then re-estimated the PD
+parameters of that model on the full 24-subject study (Table 3).
+
+The paper's two parameter sets are packaged as two models with the same
+structure:
+
+* `Andrews_2021_artefenomel` -- the final 2-2-4 model (Tables 1 and 2);
+* `Andrews_2021_artefenomel_fullstudy` -- the same model with its PD
+  parameters re-estimated on all 24 subjects (Table 3 'Full study', Table S3).
+
+# Population
+
+The 2-2-4 cohort (Table S1) is eight healthy adults, four men and four
+women (one of each per dose level, two of each at 500 mg), aged 23-28 years
+(mean 25.6) and weighing 55.5-90.7 kg (mean 69.74, SD 12.17; median 68.1).
+The full study had 24 subjects aged 20-34 years and weighing 53.9-97.6 kg
+(McCarthy 2016 Table S1). Each volunteer was inoculated with about 1800
+parasitised erythrocytes and dosed 168 h after inoculation. Parasitaemia was
+measured by qPCR (LLOQ 10 parasites/mL) and artefenomel by LC-MS/MS (LLOQ 0.1
+ng/mL).
+
+The same information is available programmatically via
+`readModelDb("Andrews_2021_artefenomel")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in the two model files; this
+table collects them.
+
+| Equation / parameter | 2-2-4 model | Full study | Source location |
+|----------------------|-------------|------------|-----------------|
+| `lka` (Ka) | 0.271 1/h | same | Table 1 |
+| `lcl` (CL, 70 kg) | 86.9 L/h | same | Table 1 |
+| `e_wt_cl` | 0.75, fixed | same | Table 1 |
+| `lvc` (V2) | 72.8 L | same | Table 1 |
+| `lq` (Q3), `lvp` (V3) | 12.8 L/h, 2530 L | same | Table 1 |
+| `lq2` (Q4), `lvp2` (V4) | 27.6 L/h, 280 L | same | Table 1 |
+| `ld1` (D1) | 3.00 h | same | Table 1 |
+| `e_dose200_fdepot` (F1) | 0.694 | same | Table 1 |
+| `etalcl`, `etalvp2` | 22.9%, 52.0% CV | same | Table 1 |
+| `propSd` | 0.273 (variance 0.0747) | same, fixed | Table 1; Table S3 |
+| `lkgrow` (Kg) | 0.00990 1/h | 0.00920 1/h | Table 2; Table 3 / S3 |
+| `lec50` (EC50) | 8.22 ng/mL | 21.2 ng/mL | Table 2; Table 3 / S3 |
+| `lemax` (Emax) | 0.183 1/h | 0.163 1/h | Table 2; Table 3 / S3 |
+| `hill` (Gamma) | 1, fixed | same | Table 2; Table S3 |
+| `lrbase_parasites` | 1800/5000 parasites/mL, fixed | same | Table 2; Results |
+| `ltsmax_parasites` (alpha) | 1e6 parasites/mL, fixed | same | Supplement text (see Assumptions) |
+| `lgamma_parasites` (phi) | 0.1, fixed | same | Figure 3; Supplement text |
+| `etalrbase_parasites` | 2.65 | 3.29 | Table 3 |
+| `etalec50` | 0.161 | 5.35 | Table 3 |
+| `etalemax` | 0.0278 | 0.0627 | Table 3 |
+| `expSd_parasites` | 0.594 (variance 0.353) | 0.520 (variance 0.271) | Table 2; Table S3 |
+| Three-compartment PK, zero-order input into gut, first-order absorption | -- | -- | Results 'Pharmacokinetic model'; Figure 3 |
+| NETG = Kg/phi P (1 - (P/alpha)^phi) | -- | -- | Figure 3; Supplement text |
+| NETD = Emax C^gamma / (EC50^gamma + C^gamma) P; dP/dt = NETG - NETD | -- | -- | Figure 3 |
+
+The %CV values of the PD random effects are 100 x sqrt(variance) of the
+Table 3 variances (for example sqrt(0.161) = 40.1% against 40.2% in Table 2),
+so the PK %CVs are converted back to variances the same way
+(0.229^2 = 0.0524 for CL, 0.520^2 = 0.2704 for V4).
+
+# Closed-form checks
+
+```{r models}
+mod <- readModelDb("Andrews_2021_artefenomel")
+mod_full <- readModelDb("Andrews_2021_artefenomel_fullstudy")
+ui <- rxode2::rxode(mod)
+p <- setNames(ui$iniDf$est, ui$iniDf$name)
+mod_typ <- rxode2::zeroRe(mod)
+
+t_dose <- 168
+doses <- c(100, 200, 500)
+```
+
+## Untreated parasite growth
+
+Without drug, the growth law of Figure 3 has a closed form: u = (P/alpha)^phi
+satisfies du/dt = Kg u (1 - u), so u(t) = 1 / (1 + (1/u0 - 1) exp(-Kg t)) and
+P(t) = alpha u(t)^(1/phi). The typical untreated subject must follow it to
+numerical precision, which checks the ODE, the ceiling, the shape exponent
+and the starting count together.
+
+```{r growth_closed_form}
+kg <- exp(p[["lkgrow"]])
+alpha <- exp(p[["ltsmax_parasites"]])
+phi <- exp(p[["lgamma_parasites"]])
+p0 <- exp(p[["lrbase_parasites"]])
+gompertz_closed <- function(t, kg, alpha, phi, p0) {
+  u0 <- (p0 / alpha)^phi
+  alpha * (1 / (1 + (1 / u0 - 1) * exp(-kg * t)))^(1 / phi)
+}
+
+grow_times <- seq(0, 600, by = 10)
+ev_grow <- data.frame(
+  id = 1L, time = grow_times, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L,
+  WT = 70, DOSE_ARTEFENOMEL_MG = 100
+)
+grow <- as.data.frame(rxode2::rxSolve(
+  mod_typ, ev_grow,
+  atol = 1e-12, rtol = 1e-12, returnType = "data.frame"
+))
+rel_err <- abs(grow$parasites / gompertz_closed(grow$time, kg, alpha, phi, p0) - 1)
+max(rel_err)
+stopifnot(max(rel_err) < 1e-5)
+```
+
+## Exposure and bioavailability
+
+For the typical 70 kg subject, AUC(0-inf) must equal F x dose / CL, with
+F = 1 at 100 mg and F = 1 + 0.694 at 200 and 500 mg.
+
+```{r mass_balance}
+typ_grid <- sort(unique(c(
+  seq(0, 168, by = 4), t_dose + seq(0, 24, by = 0.05), t_dose + seq(24, 8000, by = 2)
+)))
+make_typ_events <- function(dose) {
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = t_dose, amt = dose, evid = 1L, rate = -2, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = 1L, time = typ_grid, amt = 0, evid = 0L, rate = 0, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::mutate(WT = 70, DOSE_ARTEFENOMEL_MG = dose)
+}
+typ <- dplyr::bind_rows(lapply(doses, function(dose) {
+  as.data.frame(rxode2::rxSolve(mod_typ, make_typ_events(dose), returnType = "data.frame")) |>
+    dplyr::mutate(dose = dose)
+}))
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+cl_typ <- exp(p[["lcl"]])
+typ_chk <- typ |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    auc = trap(time, Cc),
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)] - t_dose,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    fdepot = ifelse(dose >= 200, 1 + p[["e_dose200_fdepot"]], 1),
+    auc_expected = fdepot * dose * 1000 / cl_typ,
+    ratio = auc / auc_expected
+  )
+typ_chk |>
+  dplyr::rename(
+    "Dose (mg)" = dose, "AUC0-inf (h*ng/mL)" = auc, "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax, "F" = fdepot, "F x dose / CL" = auc_expected,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical 70 kg subject.")
+stopifnot(all(abs(typ_chk$ratio - 1) < 0.01))
+```
+
+# Virtual cohort
+
+Each dose arm has 200 virtual subjects. Body weight is drawn from a normal
+distribution with the Table S1 mean and SD (69.74 and 12.17 kg), truncated
+to the observed 55.5-90.7 kg range. Doses are given 168 h after
+inoculation, the parasite count starts at the inoculum (time 0), and the
+grid runs to 480 h, the end of the longest follow-up in Figure 2.
+
+```{r cohort}
+rxode2::rxSetSeed(20210312)
+set.seed(20210312)
+n_per_arm <- 200
+
+obs_times <- sort(unique(c(
+  seq(0, t_dose, by = 4), t_dose + c(0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20),
+  seq(t_dose + 24, 480, by = 4)
+)))
+
+draw_wt <- function(n) {
+  wt <- rnorm(n * 3, 69.74, 12.17)
+  head(wt[wt >= 55.5 & wt <= 90.7], n)
+}
+
+make_arm <- function(dose, arm_index) {
+  ids <- (arm_index - 1) * n_per_arm + seq_len(n_per_arm)
+  covs <- data.frame(id = ids, WT = draw_wt(n_per_arm))
+  dplyr::bind_rows(
+    data.frame(id = ids, time = t_dose, amt = dose, evid = 1L, rate = -2, cmt = "depot", dvid = NA_integer_),
+    tidyr::expand_grid(id = ids, time = obs_times) |>
+      dplyr::mutate(amt = 0, evid = 0L, rate = 0, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::left_join(covs, by = "id") |>
+    dplyr::mutate(DOSE_ARTEFENOMEL_MG = dose, treatment = paste(dose, "mg"))
+}
+
+events <- dplyr::bind_rows(lapply(seq_along(doses), function(i) make_arm(doses[i], i))) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(events[events$evid == 1, "id"]))
+
+sim_one <- function(m, label) {
+  as.data.frame(rxode2::rxSolve(m, events, keep = "treatment", returnType = "data.frame")) |>
+    dplyr::select(id, time, treatment, Cc, parasites) |>
+    dplyr::mutate(model = label)
+}
+sim <- dplyr::bind_rows(
+  sim_one(mod, "2-2-4 cohort model"),
+  sim_one(mod_full, "Full-study re-estimate")
+)
+```
+
+# Replicate published figures
+
+## Figure S1 -- artefenomel concentrations by dose
+
+Replicates Figure S1 of Andrews 2021 (observed concentrations of the 2-2-4
+cohort; peaks of about 150-230, 450-600 and 700-1300 ng/mL at 100, 200 and
+500 mg). The lines are the simulated median and 5th-95th percentiles of the
+2-2-4 model; the PK is the same in both models.
+
+```{r figS1}
+sim |>
+  dplyr::filter(model == "2-2-4 cohort model", time > t_dose) |>
+  dplyr::mutate(tad = time - t_dose) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time since dose (h)", y = "Artefenomel concentration (ng/mL)",
+    colour = "Dose", fill = "Dose",
+    caption = "Replicates Figure S1 of Andrews 2021."
+  ) +
+  theme_bw()
+```
+
+## Figure 2 -- parasite counts by dose
+
+Replicates Figure 2 of Andrews 2021 (parasite counts of the 2-2-4 cohort,
+time since inoculation). In the observed data parasitaemia reached about
+3000-10 000 parasites/mL by the 168 h dose. Rescue medication, given to
+every subject of the 100 mg cohort after 48 h and to all subjects at the end
+of follow-up, is not part of the model, so the simulated curves continue
+without it. The dashed line is the qPCR LLOQ (10 parasites/mL).
+
+```{r fig2, fig.height = 6}
+sim |>
+  dplyr::group_by(model, treatment, time) |>
+  dplyr::summarise(
+    med = median(parasites), lo = quantile(parasites, 0.05), hi = quantile(parasites, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  geom_vline(xintercept = t_dose, linetype = "dotted") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-2, 1e7)) +
+  facet_wrap(~model, ncol = 1) +
+  labs(
+    x = "Time since inoculation (h)", y = "Parasite count (parasites/mL)",
+    colour = "Dose", fill = "Dose",
+    caption = "Replicates Figure 2 of Andrews 2021 (dotted line: dose at 168 h)."
+  ) +
+  theme_bw()
+```
+
+The median simulated parasitaemia at the 168 h dose sits inside the range
+the observed curves of Figure 2 cover at that time. The counts before the
+dose come from the growth law alone, so this checks Kg, alpha, phi and the
+starting count against the data:
+
+```{r p_at_dose}
+p_dose <- sim |>
+  dplyr::filter(time == t_dose) |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(median_at_dose = median(parasites), .groups = "drop")
+p_dose |>
+  dplyr::rename("Model" = model, "Median count at 168 h (parasites/mL)" = median_at_dose) |>
+  knitr::kable(digits = 0)
+stopifnot(all(p_dose$median_at_dose > 1000 & p_dose$median_at_dose < 20000))
+```
+
+## Table 3 -- the two parameter sets
+
+Reproduces Table 3 of Andrews 2021 from the packaged `ini()` blocks. The IIV
+rows are the variances of the random effects.
+
+```{r table3}
+pd_names <- c(
+  "lkgrow", "lec50", "hill", "lemax", "etalrbase_parasites", "etalec50",
+  "etalemax", "expSd_parasites"
+)
+pd_values <- function(m) {
+  d <- rxode2::rxode(m)$iniDf
+  v <- setNames(d$est, d$name)[pd_names]
+  logged <- grepl("^l", names(v))
+  v[logged] <- exp(v[logged])
+  v[["expSd_parasites"]] <- v[["expSd_parasites"]]^2
+  v
+}
+tab3 <- data.frame(
+  parameter = c(
+    "Kg (1/h)", "EC50 (ng/mL)", "Gamma", "Emax (1/h)",
+    "IIV on baseline parasite count", "IIV on EC50", "IIV on Emax",
+    "PD residual variability (variance)"
+  ),
+  full = pd_values(mod_full),
+  cohort = pd_values(mod),
+  pub_full = c(0.0092, 21.2, 1, 0.163, 3.29, 5.35, 0.0627, 0.271),
+  pub_cohort = c(0.0099, 8.22, 1, 0.183, 2.65, 0.161, 0.0278, 0.353)
+)
+tab3 |>
+  dplyr::rename(
+    "Parameter" = parameter, "Full study (model)" = full,
+    "2-2-4 cohort (model)" = cohort, "Full study (Table 3)" = pub_full,
+    "2-2-4 cohort (Table 3)" = pub_cohort
+  ) |>
+  knitr::kable(digits = 4, row.names = FALSE)
+# Table 3 is the paper's own summary, printed to fewer digits than Tables 2 and
+# S3; this checks the transcription to that rounding.
+stopifnot(
+  all(abs(tab3$full / tab3$pub_full - 1) < 0.01),
+  all(abs(tab3$cohort / tab3$pub_cohort - 1) < 0.01)
+)
+```
+
+# PKNCA validation
+
+Andrews 2021 reports no NCA. The 2-2-4 cohort is a subset of the McCarthy
+2016 study, whose Table 1 gives the non-compartmental results for all 24
+subjects; those are used as the reference. The NCA uses the simulated
+concentrations at the McCarthy 2016 sampling times (0-144 h after the dose
+for 100 and 200 mg, to 312 h for 500 mg, the last 500 mg PK sample in
+Figure S1).
+
+```{r pknca}
+pk_tad <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 36, 48, 60, 72, 96, 120, 144)
+schedule <- dplyr::bind_rows(
+  tidyr::expand_grid(treatment = paste(doses, "mg"), tad = pk_tad),
+  data.frame(treatment = "500 mg", tad = c(168, 216, 264, 308))
+)
+
+nca_conc <- sim |>
+  dplyr::filter(model == "2-2-4 cohort model") |>
+  dplyr::mutate(tad = time - t_dose) |>
+  dplyr::inner_join(schedule, by = c("treatment", "tad")) |>
+  dplyr::select(id, tad, Cc, treatment) |>
+  dplyr::filter(!is.na(Cc))
+
+nca_dose <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, tad = 0, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ tad | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA (McCarthy 2016 Table 1)
+
+McCarthy 2016 Table 1 reports geometric means; the simulated column is the
+virtual-cohort median. Dose is in mg and concentration in ng/mL, so PKNCA's
+clearance is multiplied by 1000 to give L/h.
+
+```{r nca_compare}
+nca_res$result <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(PPORRES = ifelse(PPTESTCD == "cl.obs", PPORRES * 1000, PPORRES))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life, ~cl.obs,
+  "100 mg", 164, 4, 1100, 52, 91,
+  "200 mg", 448, 4, 3286, 51, 61,
+  "500 mg", 1263, 4, 13239, 260, 38
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL", tmax = "h", aucinf.obs = "h*ng/mL",
+    half.life = "h", cl.obs = "L/h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated 2-2-4 model (virtual-cohort median) vs. McCarthy 2016 Table 1",
+    "(geometric means of the full study). * differs by >20%."
+  )
+)
+
+sim_auc <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(published |> dplyr::select(treatment, aucinf.obs), by = "treatment")
+# Structural check on the centre of the distribution: reading F1 as F = 0.694
+# instead of 1 + 0.694 would put the 200 and 500 mg AUCs 50-70% low.
+stopifnot(all(abs(sim_auc$med / sim_auc$aucinf.obs - 1) < 0.4))
+```
+
+The model was fitted to eight of the 24 subjects, so it is compared here
+with results from a larger population. The AUC and CL/F at 100 and 200 mg
+agree within about 15%. At 500 mg the AUC is about a quarter lower (and CL/F
+a third higher) than in McCarthy 2016. The 2-2-4 model gives 200 and 500 mg
+the same relative bioavailability, whereas the McCarthy 2016 dose-dependent
+clearance keeps raising exposure per mg up to 500 mg. Cmax is about a
+quarter low at 100 mg and within 15% at 200 and 500 mg. The simulated
+terminal half-lives (about 140-160 h) are dominated by the slow first
+peripheral compartment (V3 = 2530 L, Q3 = 12.8 L/h). The Table 1 values
+(51-52 h at 100 and 200 mg, 260 h at 500 mg) depend on the 144 h sampling
+window of the two lower cohorts and vary widely between subjects (CV
+63-84%), so these rows are not expected to agree.
+
+# Assumptions and deviations
+
+* **Gompertz ceiling alpha.** Figure 3 prints "alpha: asymptote for
+  maximum parasite growth, fixed to 500000000 (parasites/mL)", while the
+  supplement text says alpha "was set to 1x10^6 parasites/mL, which is
+  reasonable given that the maximum parasite count observed in the IBSM
+  study was 1x10^5 parasites/mL". The maintainers use 1x10^6. The pre-dose
+  growth phase depends only on Kg, phi, alpha and the starting count, and
+  with alpha = 1x10^6 the typical subject reaches about 6800 parasites/mL at
+  the 168 h dose, inside the range of Figure 2. With 5x10^8 it reaches about
+  91 000 parasites/mL, an order of magnitude above every observed curve (the
+  sensitivity chunk below shows both).
+* **Relative bioavailability.** Table 1 gives F1 = 0.694 as a "proportional
+  shift in relative bioavailability for 200 and 500 mg" against 100 mg. The
+  maintainers read it as F = 1 + 0.694 for doses of 200 mg and above, the
+  usual meaning of a proportional shift. The paper reports "a lack of dose
+  proportionality", and Figure S2 shows higher dose-normalized
+  concentrations at 200 and 500 mg than at 100 mg. McCarthy 2016 likewise
+  found apparent clearance falling with dose. Reading F as 0.694 would put
+  the 200 and 500 mg AUCs 50-70% below McCarthy 2016 Table 1.
+* **Reference body weight.** The paper does not state the reference weight
+  of the allometric clearance term; 70 kg is assumed (2-2-4 cohort median
+  68.1 kg).
+* **Residual error.** The PK residual variability (variance 0.0747, 27.3%
+  CV) is implemented as proportional error with SD 0.273. The PD log-error
+  model is an additive error on the natural-log scale with SD
+  sqrt(0.353) = 0.594 (0.520 for the full-study re-estimate), as Tables 2
+  and S3 print it. The M5 handling of below-LLOQ parasite counts is an
+  estimation choice and is not part of the simulation model.
+* **Random effects.** The %CV values are 100 x sqrt(variance) (checked
+  against the Table 3 variances), so the PK variances are the squared %CVs.
+  The text says the eta shrinkage was below 36% "for Kg, EC50 and Emax", but
+  Tables 2, 3 and S3 report no IIV on Kg, so none is included. No
+  covariances are reported; all random effects are independent.
+* **Full-study model.** Andrews 2021 re-estimated only the PD parameters on
+  the full study. The PK parameters, the PK residual error (fixed in
+  Table S3), Gamma, the starting parasite count, alpha and phi are those of
+  the 2-2-4 model.
+* **Sequential PK/PD.** The authors fitted the PD model with each subject's
+  empirical Bayes PK estimates. The packaged models join the two, so
+  simulated concentrations drive the parasite model directly, which is
+  equivalent for simulation.
+* **Rescue treatment.** Rescue with artemether/lumefantrine is not part of
+  the model; simulated parasite counts continue without it.
+* **Errata.** A search of Europe PMC on 2026-12-02 found no correction or
+  erratum for this article.
+
+```{r alpha_sensitivity}
+alpha_check <- data.frame(alpha = c(1e6, 5e8))
+alpha_check$p_at_dose <- vapply(alpha_check$alpha, function(a) {
+  gompertz_closed(t_dose, kg, a, phi, p0)
+}, numeric(1))
+knitr::kable(
+  alpha_check |>
+    dplyr::rename("alpha (parasites/mL)" = alpha, "Typical count at 168 h (parasites/mL)" = p_at_dose),
+  digits = 0
+)
+```

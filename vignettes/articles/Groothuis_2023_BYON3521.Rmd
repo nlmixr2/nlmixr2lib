@@ -1,0 +1,508 @@
+---
+title: "BYON3521 (Groothuis 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BYON3521 (Groothuis 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Groothuis_2023_BYON3521_cyno"))$reference`
+* Article: [Mol Cancer Ther 2023;22(6):765-777](https://doi.org/10.1158/1535-7163.MCT-22-0596)
+  (open access, PMC10233350; one supplementary document with Tables S1-S6B
+  and Figures S1-S11)
+
+BYON3521 is a site-specifically conjugated duocarmycin antibody-drug conjugate
+(ADC): a humanized cysteine-engineered IgG1 against MET (SYD2884) carrying the
+cleavable linker-drug vc-seco-DUBA at a drug-to-antibody ratio of about 1.8.
+Groothuis 2023 is mostly a pharmacology and toxicology paper. Its modelling
+part is short: the conjugated-antibody toxicokinetics of a four-cycle GLP
+toxicity study in cynomolgus monkeys were described with a target-mediated
+drug disposition (TMDD) model in the form of Luu 2012, and that model was
+scaled to humans to predict the minimal efficacious dose (Results,
+"Prediction of human PK and minimal efficacious dose"; Supplementary Tables
+S6A and S6B; Supplementary Figure S10).
+
+The paper does not print the model equations; it cites Luu 2012 for the
+structure. In Luu 2012 (J Pharmacol Exp Ther 341:702), the antibody is
+eliminated linearly from the central (plasma) compartment, distributes to a
+peripheral compartment with first-order rate constants, and binds its
+receptor reversibly in the central compartment only; the drug-receptor
+complex is internalized with a first-order rate constant, and free receptor is
+synthesized at a zero-order rate and degraded with first-order kinetics, with
+`ksyn = R0 * kdeg` and no complex present before the first dose. With
+`Cc = central / V1`:
+
+* `d/dt(central) = -kel*central - k12*central + k21*peripheral1 - (kon*Cc*R - koff*RC)*V1`
+* `d/dt(peripheral1) = k12*central - k21*peripheral1`
+* `d/dt(R) = ksyn - kdeg*R - (kon*Cc*R - koff*RC)`
+* `d/dt(RC) = (kon*Cc*R - koff*RC) - kint*RC`
+
+Groothuis 2023 expresses the drug, the target and the complex all in ug/mL,
+with `kon` in 1/(ug/mL)/h (Table S6A), so the receptor is counted in
+antibody-mass equivalents. The two packaged models share this structure:
+
+| Model | Species | What it is | Source |
+|---|---|---|---|
+| `Groothuis_2023_BYON3521_cyno` | cynomolgus monkey | TMDD fitted to GLP toxicokinetics | Tables S6A, S6B (monkey) |
+| `Groothuis_2023_BYON3521_human` | human | allometric projection of the monkey model | Table S6B (human), Figure S10 |
+
+# Population
+
+The monkey model was fitted to conjugated-antibody plasma concentrations from a
+four-cycle GLP toxicity study in drug-naive cynomolgus monkeys (Macaca
+fascicularis), 4-5 animals per sex per group, given 0, 5, 15 or 25 mg/kg
+BYON3521 as a 30-minute intravenous infusion every 3 weeks (Methods, "Safety
+evaluation"). Two animals per sex in the 5 mg/kg group actually received
+7 mg/kg (Table S5A footnote), giving toxicokinetic groups of 3/sex (5 mg/kg),
+2/sex (7 mg/kg) and 5/sex (15 and 25 mg/kg); 30 dosed animals in all. Body
+weights are not reported. The concentrations come from a conjugated-antibody
+ELISA that detects ADC molecules with at least one CDR not bound by soluble
+MET (Methods, "Bioanalytical assays").
+
+There are no human data. The human model is a projection used to choose the
+first-in-human dose range (NCT05323045).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Groothuis_2023_BYON3521_cyno"))$population)
+str(rxode2::rxode(readModelDb("Groothuis_2023_BYON3521_human"))$population)
+```
+
+# Source trace
+
+| Item | Monkey value | Human value | Source |
+|---|---|---|---|
+| Structure (2-compartment, central binding, kint, ksyn/kdeg) | -- | -- | Results "Prediction of human PK"; Luu 2012 Methods "PK Modeling" |
+| `ksyn = R0 * kdeg` | -- | -- | Table S6A |
+| `lvc` (V1) | 38 mL/kg | 38 mL/kg (fixed) | Table S6B |
+| `lkel` (kel) | 0.0070 1/h | 0.0043 1/h (fixed) | Table S6B |
+| `lk12` (k12) | 0.017 1/h | 0.011 1/h (fixed) | Table S6B |
+| `lk21` (k21) | 0.024 1/h | 0.015 1/h (fixed) | Table S6B |
+| `lkon` (kon) | 1.43 1/(ug/mL)/h | 1.43 (fixed) | Tables S6A, S6B |
+| `lkoff` (koff) | 0.1 1/h (fixed) | 0.1 1/h (fixed) | Tables S6A, S6B |
+| `lkint` (kint) | 1.3 1/h (fixed) | 1.3 1/h (fixed) | Table S6A ("Cellular internalization"); Results: 0.021 1/min |
+| `lkdeg` (kdeg) | 0.22 1/h (fixed) | 0.22 1/h (fixed) | Table S6A ("From literature", ALK1 value) |
+| `lrbase_target` (R0) | 0.3 ug/mL (0.75 by manual adjustment) | 0.30 (fixed; 0.75 for doses around 1 mg/kg) | Tables S6A, S6B; Figure S10 |
+| `propSd` (monkey only) | not reported, `fixed(0)` | -- | Methods "Modeling human PK" (proportional error) |
+| Human scaling | V1 exponent 1; kel, k12, k21 exponent -0.15 | -- | Results "Prediction of human PK"; Table S6B |
+
+```{r models}
+mod_cyno <- readModelDb("Groothuis_2023_BYON3521_cyno")
+mod_human <- readModelDb("Groothuis_2023_BYON3521_human")
+ui_cyno <- rxode2::rxode(mod_cyno)
+ui_human <- rxode2::rxode(mod_human)
+# The models are typical-value models without random effects.
+ui_cyno_tv <- suppressWarnings(suppressMessages(rxode2::zeroRe(ui_cyno)))
+stopifnot(is.null(ui_cyno$linCmt), is.null(ui_human$linCmt))
+```
+
+# Structural checks
+
+Before the first dose, free MET must stay at `R0` (because `ksyn = R0 * kdeg`),
+and the equilibrium dissociation constant `koff / kon` must equal the cellular
+EC50 of 0.07 ug/mL that the authors used in place of the measured binding
+rates (Table S6A footnote).
+
+```{r structural}
+ev0 <- rxode2::et(seq(0, 500, by = 50))
+s0 <- as.data.frame(rxode2::rxSolve(ui_cyno_tv, ev0, params = c(WT = 3)))
+kd <- exp(ui_cyno$theta[["lkoff"]]) / exp(ui_cyno$theta[["lkon"]])
+stopifnot(
+  # A solve against its own closed form: pure numerical error.
+  all(abs(s0$target / 0.3 - 1) < 1e-6),
+  all(s0$complex < 1e-10),
+  abs(kd / 0.07 - 1) < 0.01
+)
+kd
+```
+
+# Cynomolgus monkey
+
+## Simulation design
+
+The toxicokinetic sampling times are not tabulated; the samples in Figure 6A lie
+at about 0, 6, 24, 48, 96, 192, 360 and 504 hours after the first infusion. The
+simulation adds the end of the 30-minute infusion and a few early times so that
+Cmax is captured. Each dose group is simulated once per sex (the model has no
+sex effect, so the two rows are identical and are compared with the male and
+female means separately). Because the volume is per kg and the rate constants do
+not depend on weight, any body weight gives the same concentrations; 3 kg is
+used. Each scenario is solved twice: with the fitted baseline MET of 0.3 ug/mL
+and with the 0.75 ug/mL obtained by manual adjustment (Table S6A).
+
+```{r cyno-events}
+wt_cyno <- 3
+obs_times <- sort(unique(c(0, 0.5, 1, 2, 6, 24, 48, 72, 96, 168, 192, 240, 336, 360, 504)))
+cyno_design <- tidyr::expand_grid(
+  dose_mgkg = c(5, 7, 15, 25),
+  sex = c("M", "F"),
+  r0 = c(0.3, 0.75)
+) |>
+  mutate(id = row_number())
+
+make_cyno_events <- function(design, n_doses, tau, times) {
+  dose_rows <- design |>
+    tidyr::expand_grid(dose_no = seq_len(n_doses)) |>
+    mutate(
+      time = (dose_no - 1) * tau,
+      amt = dose_mgkg * wt_cyno,
+      rate = amt / 0.5,
+      evid = 1L,
+      cmt = "central"
+    ) |>
+    select(-dose_no)
+  obs_rows <- design |>
+    tidyr::expand_grid(time = times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(WT = wt_cyno) |>
+    arrange(id, time, desc(evid))
+}
+
+solve_by_r0 <- function(ui, events) {
+  out <- lapply(split(events, events$r0), function(ev) {
+    r0 <- ev$r0[1]
+    m <- suppressWarnings(ui |> rxode2::ini(lrbase_target = log(r0)))
+    s <- rxode2::rxSolve(m, ev, keep = c("dose_mgkg", "sex", "r0"), returnType = "data.frame")
+    s
+  })
+  bind_rows(out)
+}
+
+ev_cyno_sd <- make_cyno_events(cyno_design, n_doses = 1, tau = 504, times = obs_times)
+sim_cyno_sd <- solve_by_r0(ui_cyno_tv, ev_cyno_sd) |>
+  mutate(treatment = sprintf("%g mg/kg %s, R0 %g", dose_mgkg, sex, r0))
+```
+
+## Replicating Figure 6B (four cycles every 3 weeks)
+
+```{r cyno-fig6b, fig.cap = "Replicates Figure 6B of Groothuis 2023: conjugated antibody over four 3-weekly cycles and the recovery period (typical-value simulation; solid R0 = 0.3 ug/mL, dashed R0 = 0.75 ug/mL)."}
+md_times <- sort(unique(c(seq(0, 127 * 24, by = 6), 1512 + c(0.5, 1, 2))))
+ev_cyno_md <- make_cyno_events(
+  cyno_design |> filter(sex == "M", dose_mgkg != 7),
+  n_doses = 4, tau = 504, times = md_times
+)
+sim_cyno_md <- solve_by_r0(ui_cyno_tv, ev_cyno_md)
+ggplot(
+  sim_cyno_md |> filter(Cc > 0.1),
+  aes(time / 24 + 1, Cc, colour = factor(dose_mgkg), linetype = factor(r0))
+) +
+  geom_line() +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  scale_x_continuous(breaks = seq(1, 127, by = 14)) +
+  labs(
+    x = "Time (days; dose 1 on day 1)", y = "Conjugated antibody (ug/mL)",
+    colour = "Dose (mg/kg)", linetype = "R0 (ug/mL)"
+  ) +
+  theme_bw()
+```
+
+The simulated profiles follow Figure 6B: peaks of about 130, 390 and 650 ug/mL
+at 5, 15 and 25 mg/kg (checked against Tables S5A and S5B below) and a faster
+decline at 5 mg/kg, where the target-mediated pathway is less saturated.
+
+## Non-compartmental analysis of the first cycle
+
+```{r cyno-nca}
+conc_cyno <- sim_cyno_sd |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_cyno <- ev_cyno_sd |>
+  filter(evid == 1) |>
+  mutate(treatment = sprintf("%g mg/kg %s, R0 %g", dose_mgkg, sex, r0)) |>
+  select(id, time, amt = dose_mgkg, treatment) |>
+  mutate(dur = 0.5)
+o_conc <- PKNCA::PKNCAconc(conc_cyno, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_cyno, amt ~ time | treatment + id, duration = "dur")
+intervals <- data.frame(
+  start = 0, end = 504,
+  cmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_cyno <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+```
+
+The reference values are the conjugated-antibody means of Table S5A (single
+dose, after the first infusion). The paper does not state the AUClast end time;
+the next infusion was at 504 hours, so the simulated AUClast is AUC(0-504 h).
+
+```{r cyno-nca-compare}
+ref_s5a <- tibble::tribble(
+  ~dose_mgkg, ~sex, ~cmax, ~auclast, ~aucinf.obs, ~half.life,
+  5, "M", 132, 9520, 9670, 60.7,
+  5, "F", 132, 9760, NA, 69.1,
+  7, "M", 169, 18200, 18500, 93.2,
+  7, "F", 190, 19600, 19800, 78.0,
+  15, "M", 371, 43100, 45600, 143,
+  15, "F", 390, 39200, 42100, 125,
+  25, "M", 676, 77300, 89100, 152,
+  25, "F", 659, 78900, 88600, 172
+)
+ref_cyno <- tidyr::expand_grid(ref_s5a, r0 = c(0.3, 0.75)) |>
+  mutate(treatment = sprintf("%g mg/kg %s, R0 %g", dose_mgkg, sex, r0)) |>
+  select(treatment, cmax, auclast, aucinf.obs, half.life)
+cmp_cyno <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cyno, reference = ref_cyno, by = "treatment",
+  params = c("cmax", "auclast", "aucinf.obs", "half.life"),
+  units = c(cmax = "ug/mL", auclast = "h*ug/mL", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_cyno,
+  caption = paste(
+    "Cynomolgus monkey, first infusion: PKNCA on the typical-value simulation vs",
+    "the conjugated-antibody means of Groothuis 2023 Table S5A. * marks rows",
+    "differing by more than 20%."
+  )
+)
+```
+
+The female AUCinf at 5 mg/kg is printed as "1070", a factor of ten below its
+own AUClast of 9760; it is treated as a typesetting error and left out of the
+comparison.
+
+```{r cyno-nca-gate}
+res_cyno <- as.data.frame(nca_cyno$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(ref_cyno, by = "treatment", suffix = c("_sim", "_ref")) |>
+  mutate(
+    dose_mgkg = as.numeric(sub(" mg/kg.*", "", treatment)),
+    r0 = as.numeric(sub(".*R0 ", "", treatment))
+  )
+fitted_r0 <- res_cyno |> filter(r0 == 0.3, dose_mgkg >= 7)
+low_dose_adjusted <- res_cyno |> filter(r0 == 0.75, dose_mgkg == 5)
+stopifnot(
+  # Cmax is set by dose / V1; independent of R0.
+  all(abs(res_cyno$cmax_sim / res_cyno$cmax_ref - 1) < 0.10),
+  # Fitted R0 reproduces AUClast at 7-25 mg/kg ...
+  all(abs(fitted_r0$auclast_sim / fitted_r0$auclast_ref - 1) < 0.20),
+  # ... and the manually adjusted R0 is what reproduces it at 5 mg/kg.
+  all(abs(low_dose_adjusted$auclast_sim / low_dose_adjusted$auclast_ref - 1) < 0.10),
+  # Fitted R0 reproduces the dose-dependent terminal half-life (61 to 156 h).
+  all(abs(res_cyno$half.life_sim / res_cyno$half.life_ref - 1)[res_cyno$r0 == 0.3] < 0.25)
+)
+```
+
+With the fitted baseline MET of 0.3 ug/mL the model reproduces Cmax at every
+dose, AUClast at 7, 15 and 25 mg/kg, and the rise of the terminal half-life
+with dose from about 60 hours at 5 mg/kg to about 155 hours at 25 mg/kg, as
+the target-mediated pathway saturates. At 5 mg/kg it overpredicts AUClast by
+about 40%. The 0.75 ug/mL obtained by manual adjustment (Table S6A) brings the
+5 mg/kg AUClast to within 6% of the observed means and lowers AUClast at the
+higher doses by 5-20%, which is why the authors carry both values. With
+0.75 ug/mL, however, the end of the 504-hour interval falls in the steep
+target-mediated decline, so the PKNCA half-lives become much shorter than
+observed.
+
+## Fourth cycle (Table S5B)
+
+```{r cyno-md-cmax}
+cmax_c4 <- sim_cyno_md |>
+  filter(time >= 1512, time <= 2016) |>
+  group_by(dose_mgkg, r0) |>
+  summarise(cmax_sim = max(Cc), .groups = "drop") |>
+  left_join(
+    tibble::tribble(
+      ~dose_mgkg, ~cmax_m, ~cmax_f,
+      5, 115, 128,
+      15, 467, 445,
+      25, 742, 737
+    ),
+    by = "dose_mgkg"
+  ) |>
+  mutate(pct_diff_vs_sex_mean = round(100 * (cmax_sim / ((cmax_m + cmax_f) / 2) - 1), 1))
+cmax_c4 |>
+  mutate(r0 = format(r0)) |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose_mgkg, "R0 (ug/mL)" = r0, "Simulated Cmax (ug/mL)" = cmax_sim,
+    "Observed male Cmax" = cmax_m, "Observed female Cmax" = cmax_f,
+    "% difference vs mean of sexes" = pct_diff_vs_sex_mean
+  ) |>
+  knitr::kable(digits = 1, caption = "Cmax after the fourth infusion vs Groothuis 2023 Table S5B (conjugated antibody).")
+stopifnot(all(abs(cmax_c4$pct_diff_vs_sex_mean) < 15))
+```
+
+# Human projection
+
+## Replicating Figure S10
+
+The authors simulated single doses of 0.3 to 12 mg/kg in humans with a baseline
+MET of 0.3 ug/mL (Figure S10A) and 0.75 ug/mL (Figure S10B). The infusion
+duration of these simulations is not stated; a 30-minute infusion, as in the
+monkey study, is assumed. A 70 kg body weight is used (concentrations after a
+mg/kg dose do not depend on it).
+
+```{r human-sim}
+human_doses <- c(0.3, 1, 2, 3, 4, 6, 10, 12)
+human_design <- tidyr::expand_grid(dose_mgkg = human_doses, r0 = c(0.3, 0.75)) |>
+  mutate(id = row_number())
+ev_human <- bind_rows(
+  human_design |> mutate(time = 0, amt = dose_mgkg * 70, rate = amt / 0.5, evid = 1L, cmt = "central"),
+  human_design |>
+    tidyr::expand_grid(time = seq(0, 504, by = 0.25)) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(WT = 70) |>
+  arrange(id, time, desc(evid))
+sim_human <- bind_rows(lapply(split(ev_human, ev_human$r0), function(ev) {
+  m <- suppressWarnings(ui_human |> rxode2::ini(lrbase_target = fixed(log(ev$r0[1]))))
+  rxode2::rxSolve(m, ev, keep = c("dose_mgkg", "r0"), returnType = "data.frame")
+}))
+```
+
+```{r human-fig-s10, fig.cap = "Replicates Figure S10 A and B of Groothuis 2023: simulated human conjugated-antibody profiles after a single dose, for a baseline MET of 0.3 and 0.75 ug/mL."}
+ggplot(
+  sim_human |> filter(Cc >= 0.1, dose_mgkg != 4),
+  aes(time, Cc, colour = factor(dose_mgkg))
+) +
+  geom_line() +
+  facet_wrap(~ paste("R0 =", r0, "ug/mL")) +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  scale_x_continuous(breaks = seq(0, 504, by = 168)) +
+  labs(x = "Time (h)", y = "Conjugated antibody (ug/mL)", colour = "Dose (mg/kg)") +
+  theme_bw()
+```
+
+The low-dose curves in Figure S10 bend down to the 0.1 ug/mL axis when the
+target-mediated pathway takes over. The times at which they reach the axis were
+digitized from the figure by the maintainers (pixel resolution about 3 hours)
+and are compared with the simulation below.
+
+```{r human-crossing}
+cross_time <- sim_human |>
+  filter(time > 1) |>
+  group_by(dose_mgkg, r0) |>
+  summarise(t_sim = if (any(Cc < 0.1)) min(time[Cc < 0.1]) else NA_real_, .groups = "drop")
+digitized <- tibble::tribble(
+  ~dose_mgkg, ~r0, ~t_fig,
+  0.3, 0.3, 98,
+  1, 0.3, 279,
+  2, 0.3, 451,
+  0.3, 0.75, 43,
+  1, 0.75, 122,
+  3, 0.75, 309,
+  6, 0.75, 490
+)
+cross_cmp <- digitized |>
+  left_join(cross_time, by = c("dose_mgkg", "r0")) |>
+  mutate(pct_diff = round(100 * (t_sim / t_fig - 1), 1))
+cross_cmp |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose_mgkg, "R0 (ug/mL)" = r0,
+    "Figure S10 (h)" = t_fig, "Simulated (h)" = t_sim, "% difference" = pct_diff
+  ) |>
+  knitr::kable(caption = "Time at which the conjugated antibody falls below 0.1 ug/mL: Figure S10 (digitized) vs simulation.")
+stopifnot(
+  # Each time pins the balance of kel, kint, kdeg and R0; a transcription
+  # error in any of them moves these by far more than the digitization error.
+  all(abs(cross_cmp$pct_diff) < 10)
+)
+```
+
+## Minimal efficacious dose
+
+The authors looked for the human dose whose exposure over 21 days matches the
+exposure at the efficacious dose of 3 mg/kg in the mouse PDX models: AUC 5920 to
+7980 h*ug/mL and an average concentration of 12 to 16 ug/mL (Results), and
+concluded that the minimal efficacious dose in humans is 3 to 4 mg/kg.
+
+```{r human-nca}
+conc_h <- sim_human |>
+  filter(!is.na(Cc), dose_mgkg %in% c(2, 3, 4, 6)) |>
+  mutate(treatment = sprintf("%g mg/kg, R0 %g", dose_mgkg, r0)) |>
+  select(id, time, Cc, treatment)
+dose_h <- ev_human |>
+  filter(evid == 1, dose_mgkg %in% c(2, 3, 4, 6)) |>
+  mutate(treatment = sprintf("%g mg/kg, R0 %g", dose_mgkg, r0)) |>
+  select(id, time, amt = dose_mgkg, treatment) |>
+  mutate(dur = 0.5)
+nca_h <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_h, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_h, amt ~ time | treatment + id, duration = "dur"),
+  intervals = data.frame(start = 0, end = 504, auclast = TRUE, cav = TRUE)
+))
+med_tab <- as.data.frame(nca_h$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(
+    in_auc_range = auclast >= 5920 & auclast <= 7980,
+    in_cav_range = cav >= 12 & cav <= 16
+  )
+med_tab |>
+  dplyr::rename(
+    "Scenario" = treatment, "AUC(0-504 h) (h*ug/mL)" = auclast, "Cavg (ug/mL)" = cav,
+    "Within 5920-7980" = in_auc_range, "Within 12-16" = in_cav_range
+  ) |>
+  knitr::kable(digits = 1, caption = "Predicted 21-day human exposure vs the mouse efficacious exposure range (Groothuis 2023 Results).")
+```
+
+With a baseline MET of 0.75 ug/mL, 3 mg/kg gives an AUC of about 6100 h*ug/mL
+and a Cavg of about 12 ug/mL, at the lower end of the efficacious range, and
+4 mg/kg lies above it. With 0.3 ug/mL the range is reached between 2 and
+3 mg/kg. The paper's minimal efficacious dose of 3 to 4 mg/kg therefore
+corresponds to the higher-target-load scenario.
+
+```{r human-med-gate}
+auc_at <- function(scn) med_tab$auclast[med_tab$treatment == scn]
+r075_3 <- med_tab |> filter(treatment == "3 mg/kg, R0 0.75")
+stopifnot(
+  r075_3$in_auc_range, r075_3$in_cav_range,
+  auc_at("4 mg/kg, R0 0.75") > 7980,
+  auc_at("2 mg/kg, R0 0.3") < 5920, auc_at("3 mg/kg, R0 0.3") > 7980
+)
+```
+
+# Assumptions and deviations
+
+* **Equations.** Groothuis 2023 cites Luu 2012 for the TMDD model and does not
+  print the equations. The structure here (linear kel/k12/k21, binding in the
+  central compartment only, complex internalization, target turnover with
+  `ksyn = R0 * kdeg`, no complex at time zero) follows the Luu 2012 Methods.
+  Groothuis 2023 uses mass units for the target and complex (ug/mL), with `kon`
+  in 1/(ug/mL)/h, and the model keeps them, so the target is in
+  antibody-mass equivalents and no molecular weight is needed. The
+  reproduction of Figure S10 above confirms the structure and units.
+* **Baseline MET (R0).** Table S6A gives "0.3/0.75" for the monkey, with 0.3
+  from fitting and 0.75 from manual adjustment; Table S6B gives 0.30 for humans
+  "or 0.75 for doses around 1 mg/kg". Both models carry 0.3 ug/mL. To use
+  0.75 ug/mL, set
+  `ini(lrbase_target = log(0.75))` (or `fixed(log(0.75))` for the human model).
+  At 5 mg/kg in monkeys, 0.75 ug/mL is what reproduces the observed AUC.
+* **Estimated vs fixed.** In the monkey model `koff` (set), `kint` (measured in
+  MKN-45 cells) and `kdeg` (literature value for the ALK1 receptor) are fixed as
+  Table S6A states. V1, kel, k12, k21, kon and R0 are treated as estimated
+  (Table S6A says kon and R0 were fitted; the linear parameters are the monkey
+  column of Table S6B); no standard errors are reported. All human values are
+  fixed, since the human model is a projection.
+* **No variability.** The Methods mention FOCE-ELS with a proportional residual
+  error, but no variance estimates are reported. The monkey model carries
+  `propSd = fixed(0)`; the human projection has no residual error. Both are
+  typical-value models.
+* **Body weight.** Volumes are per kg (38 mL/kg in both species). Within a
+  species the rate constants do not depend on weight, as in Table S6B; the
+  human rate constants are the values scaled from the monkey to an adult
+  human. Doses are entered in mg (mg/kg times body weight).
+* **Infusion.** Monkey doses are 30-minute infusions (Methods). The infusion
+  duration of the human simulations in Figure S10 is not stated; 30 minutes is
+  assumed.
+* **Observable.** `Cc` is the free conjugated antibody in plasma. The assay
+  measures BYON3521 with at least one CDR not occupied by soluble MET and
+  is sensitive to drug-to-antibody ratio (Methods); the model makes no
+  distinction between DAR species.
+* **Table S5A.** The female 5 mg/kg AUCinf is printed as 1070 h*ug/mL, ten times
+  lower than its AUClast; it is left out of the comparison. The AUClast end
+  time is not stated; the simulation uses 0 to 504 hours (the dosing interval).
+* **Not extracted.** The paper reports mouse PK in PDX-bearing mice
+  (Table S4) and tumor-growth data (Figure 5), but no model was fitted to them.

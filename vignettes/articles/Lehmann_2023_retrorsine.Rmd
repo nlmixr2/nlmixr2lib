@@ -1,0 +1,334 @@
+---
+title: "Retrorsine PBTK in mouse and rat (Lehmann 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Retrorsine PBTK in mouse and rat (Lehmann 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lehmann et al. (2023) developed a physiologically based toxicokinetic (PBTK)
+model of the hepatotoxic pyrrolizidine alkaloid **retrorsine** in mouse and rat.
+The two species share one model structure and one jointly estimated set of
+metabolite-formation and adduct-depletion parameters; they differ only in their
+species-specific physiology (organ volumes, blood flows, cardiac output, GFR)
+and in the in-vitro-derived liver transport and metabolism parameters. The two
+parameterisations are packaged as two model files:
+
+* `Lehmann_2023_retrorsine_mouse_pbtk`
+* `Lehmann_2023_retrorsine_rat_pbtk`
+
+```{r model-source}
+mouse <- readModelDb("Lehmann_2023_retrorsine_mouse_pbtk")
+rat <- readModelDb("Lehmann_2023_retrorsine_rat_pbtk")
+```
+
+* Citation: `r rxode2::rxode2(mouse)$reference`
+* Article: <https://doi.org/10.1007/s00204-023-03453-z> (Arch Toxicol 2023;97(6):1319-1337; PMCID PMC10110657)
+* Supplement (model ODEs Eqs. S1-S15, parameter Table S1): included with the open-access article.
+
+The model is a whole-body generic PBTK with 13 anatomical compartments. The
+liver is described by the **extended clearance model**: it is split into a lumped
+vascular/interstitial space and a cellular space, coupled by active uptake
+(`CLact,in`), passive diffusion (`PSdiff`), active efflux (`CLact,ef`, assumed
+negligible), biliary excretion (`CLbile`) and saturable Michaelis-Menten
+metabolism (`Vmax,liv`, `KM,liv`). Oxidation to the reactive intermediate
+dehydroretrorsine (DHR) is captured as first-order formation of three measurable
+surrogates -- glutathione conjugates (DHR:GSH), protein adducts (DHR:PROT) and
+DNA adducts (DHR:DNA) -- each with its own time-varying depletion. Retrorsine
+can be dosed intraperitoneally (compartment `peritoneum`), orally (`gutlumen`)
+or intravenously (`venous`).
+
+# Population
+
+The model is not a population fit. It was calibrated by maximum-likelihood
+(MCMC, R package `FME`) to pooled in vivo kinetic data from six mouse and rat
+studies (White 1977; Chu and Segall 1991; Yang 2017/2018; Zhu 2017; Li 2022;
+Supplementary Table S2), at acutely toxic doses of 5-70 mg/kg bodyweight.
+Species physiology uses reference values for a 0.0250 kg mouse and a 0.250 kg
+rat (Brown et al. 1997 and related compilations); tissue-to-plasma partition
+coefficients are predicted by the Rodgers and Rowland (2006) method; liver
+transport and metabolism come from in vitro medium-loss and microsomal assays.
+
+The metadata list is available programmatically, e.g.
+`readModelDb("Lehmann_2023_retrorsine_mouse_pbtk")()$population`.
+
+```{r population}
+mouse()$population$species
+rat()$population$species
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its Table S1 row (or
+the equation / assay it was derived from). The structural parameters that drive
+hepatic elimination are collected here.
+
+| Parameter | Mouse | Rat | Unit | Source |
+|-----------|-------|-----|------|--------|
+| `clactin` active uptake clearance | 0.516 | 0.887 | mL/min/g liver | Table S1; medium-loss assay |
+| `psdiff` passive diffusion flow | 0.190 | 0.394 | mL/min/g liver | Table S1; medium-loss assay |
+| `clactef` active efflux clearance | 0 | 0 | mL/min/g liver | Table S1; assumed negligible |
+| `clbile` biliary clearance | 0 | 0.101 | mL/min/g liver | Table S1; rat MLE [0.0878, 0.118] |
+| `vmaxliv` max hepatic velocity | 27.6 | 91.7 | nmol/min/g liver | Table S1; microsomal assay (Eq. S32) |
+| `kmliv` Michaelis constant | 55.4 | 44.3 | uM | Table S1; microsomal assay |
+| `fup` fraction unbound plasma | 0.600 | 0.600 | - | Table S1; Haas 2019 |
+| `fa` fraction absorbed | 0.783 | 0.783 | - | Table S1; Caco-2 assay (Eq. S35) |
+| `ka` (`kagut`) absorption rate | 0.910 | 0.910 | 1/h | Table S1; MLE [0.581, 3.51] |
+| `f_gsh` / `f_prot` / `f_dna` | 5.11e-3 / 2.61e-3 / 1.48e-6 | (same) | - | Table S1; MLE |
+
+## Dimensional note
+
+The ODE states are amounts in nmol and the tissue volumes are in L, so a
+concentration `amount / volume` is in nmol/L. Three Table S1 inputs are reported
+per gram of liver or in uM and are converted to whole-organ, nmol/L-consistent
+units inside `model()` (liver weight in g = total liver volume in L times 1000,
+density 1 g/mL):
+
+* clearances `CL [mL/min/g] -> [L/h]`: multiply by `vliv * 60`;
+* `Vmax [nmol/min/g] -> [nmol/h]`: multiply by `vliv * 60000`;
+* `KM [uM] -> [nmol/L]`: multiply by 1000.
+
+# Structural validation: overall liver clearance (Eq. 2)
+
+The paper reports an overall hepatic clearance `CLliv` of 14.8 (mouse) and 14.6
+(rat) mL/min/kg bodyweight, computed from the extended-clearance relation
+(Eq. 2) at linear (`RET << KM`) conditions. Recomputing it from the **packaged**
+parameters is a known-answer check on the transport/metabolism chain and its
+unit handling.
+
+```{r clliv-check}
+# Pull the fixed parameters straight out of each packaged model.
+par_of <- function(mod) {
+  th <- rxode2::rxode2(mod)$theta
+  as.list(th)
+}
+
+clliv_mlminkg <- function(p, bw_kg) {
+  # Convert per-g-liver inputs; vliv (L) * 1000 = liver weight (g).
+  wliv_g <- p$vliv * 1000
+  qliv_mlming <- p$qliv * 1000 / 60 / wliv_g # L/h -> mL/min/g liver
+  clmet <- p$vmaxliv / p$kmliv # nmol/min/g / (uM = nmol/mL) = mL/min/g
+  num <- qliv_mlming * p$fup * p$clactin * (clmet + p$clbile)
+  den <- qliv_mlming * (p$clactef + clmet + p$clbile) +
+    p$fup * p$clactin * (clmet + p$clbile)
+  (num / den) * wliv_g / bw_kg # mL/min/g liver -> mL/min/kg bw
+}
+
+cl_mouse <- clliv_mlminkg(par_of(mouse), 0.0250)
+cl_rat <- clliv_mlminkg(par_of(rat), 0.250)
+c(mouse = cl_mouse, rat = cl_rat)
+
+# Deterministic model -> exact, reproducible agreement with the paper.
+stopifnot(
+  abs(cl_mouse - 14.8) < 0.3,
+  abs(cl_rat - 14.6) < 0.3
+)
+```
+
+The intrinsic metabolic-clearance ratio `Vmax,liv / KM,liv` likewise reproduces
+the paper's 0.497 (mouse) and 2.07 (rat) mL/min/g liver, i.e. the stated 4-fold
+higher hepatic metabolism in rat.
+
+```{r clmet-ratio}
+mr <- par_of(mouse)
+rr <- par_of(rat)
+round(c(mouse = mr$vmaxliv / mr$kmliv, rat = rr$vmaxliv / rr$kmliv), 3)
+stopifnot(
+  abs(mr$vmaxliv / mr$kmliv - 0.497) < 0.01,
+  abs(rr$vmaxliv / rr$kmliv - 2.07) < 0.02
+)
+```
+
+# Simulation helper
+
+Doses are given in nmol; a mg/kg dose converts with the species bodyweight and
+the retrorsine molar mass (351.4 g/mol).
+
+```{r sim-helper}
+MRET <- 351.4
+to_nmol <- function(dose_mgkg, bw_kg) dose_mgkg * bw_kg / MRET * 1e6
+
+simulate <- function(mod, cmt, dose_mgkg, bw_kg, tmax = 24, n = 400) {
+  ev <- rxode2::et(amt = to_nmol(dose_mgkg, bw_kg), cmt = cmt)
+  ev <- rxode2::et(ev, seq(0, tmax, length.out = n))
+  rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-8, returnType = "data.frame")
+}
+```
+
+# Mass balance
+
+Metabolism is the only untracked sink (urine and bile are tracked states). The
+mass of retrorsine that has been metabolised at any time equals the dose minus
+the retrorsine still in the body minus what has reached urine and bile. That
+quantity must stay in `[0, dose]` and increase monotonically.
+
+```{r mass-balance}
+body_states <- c(
+  "peritoneum", "gutlumen", "venous", "arterial", "lung", "adipose", "bone",
+  "brain", "heart", "muscle", "skin", "spleen", "kidney", "gut",
+  "liver_vi", "liver_c"
+)
+
+s <- simulate(rat, "venous", 40, 0.250, tmax = 48)
+dose_nmol <- to_nmol(40, 0.250)
+in_body <- rowSums(s[, body_states])
+metabolised <- dose_nmol - in_body - s$urine - s$bile
+
+stopifnot(
+  all(metabolised > -1e-6 * dose_nmol), # never negative
+  all(metabolised < dose_nmol * (1 + 1e-6)), # never exceeds dose
+  all(diff(metabolised) > -1e-6 * dose_nmol) # monotonically non-decreasing
+)
+# Fraction of the i.v. dose recovered by each route by 48 h.
+round(c(
+  urine = tail(s$urine, 1) / dose_nmol,
+  bile = tail(s$bile, 1) / dose_nmol,
+  metabolised = tail(metabolised, 1) / dose_nmol
+), 3)
+```
+
+Renal excretion accounts for roughly one fifth of the dose and biliary
+excretion for a few percent, matching the paper's statement that renal
+excretion contributes about 20% of total clearance and biliary excretion is
+minor.
+
+# Replicate published model predictions
+
+The original observed data points (digitised by the authors from the source
+studies) are not redistributed here; the panels below show the packaged model's
+predicted profiles for the dosing scenarios of Table S2, which reproduce the
+model-prediction curves of Figures 3-5.
+
+## Plasma and hepatic retrorsine (mouse, i.p. 70 mg/kg; Yang 2017)
+
+```{r fig-mouse-ret}
+s_ip <- simulate(mouse, "peritoneum", 70, 0.0250, tmax = 12)
+s_ip |>
+  select(time, Plasma = cp, Liver = cliver) |>
+  pivot_longer(-time, names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(time, conc)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Retrorsine concentration (nmol/L)",
+    title = "Predicted retrorsine after i.p. 70 mg/kg in mouse",
+    caption = "Reproduces the retrorsine prediction curves of Lehmann 2023 Fig. 3."
+  )
+```
+
+## Hepatic DHR adducts (mouse, i.p. 70 mg/kg)
+
+```{r fig-mouse-adducts}
+s_ip_long <- simulate(mouse, "peritoneum", 70, 0.0250, tmax = 48)
+s_ip_long |>
+  select(time, `DHR:GSH` = dhr_gsh, `DHR:PROT` = dhr_prot) |>
+  pivot_longer(-time, names_to = "adduct", values_to = "amount") |>
+  ggplot(aes(time, amount)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~adduct, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Hepatic adduct (nmol, relative)",
+    title = "Predicted hepatic DHR:GSH and DHR:PROT after i.p. 70 mg/kg (mouse)",
+    caption = "Reproduces the adduct prediction curves of Lehmann 2023 Fig. 4."
+  )
+```
+
+## Dose-dependent hepatic DNA adducts (mouse, oral 10-60 mg/kg; Zhu 2017)
+
+```{r fig-mouse-dna}
+dna <- bind_rows(lapply(c(10, 20, 40, 60), function(d) {
+  s <- simulate(mouse, "gutlumen", d, 0.0250, tmax = 72)
+  data.frame(time = s$time, dhr_dna = s$dhr_dna, dose = paste0(d, " mg/kg"))
+}))
+dna$dose <- factor(dna$dose, levels = paste0(c(10, 20, 40, 60), " mg/kg"))
+ggplot(dna, aes(time, dhr_dna, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Hepatic DHR:DNA (nmol)", colour = "Oral dose",
+    title = "Predicted hepatic DNA adducts after oral retrorsine (mouse)",
+    caption = "Reproduces the dose-dependent DHR:DNA prediction of Lehmann 2023 Fig. 4."
+  )
+# DNA-adduct formation should scale with dose at the DNA-adduct peak.
+dna_peak <- tapply(dna$dhr_dna, dna$dose, max)
+stopifnot(all(diff(as.numeric(dna_peak)) > 0)) # higher dose -> more adduct
+```
+
+## Cumulative urinary and biliary excretion
+
+```{r fig-excretion}
+u_mouse <- simulate(mouse, "peritoneum", 25, 0.0250, tmax = 48) # Chu & Segall 1991
+u_rat <- simulate(rat, "peritoneum", 25, 0.250, tmax = 48) # Chu & Segall 1991
+b_rat <- simulate(rat, "venous", 40, 0.250, tmax = 48) # White 1977
+
+excr <- bind_rows(
+  data.frame(time = u_mouse$time, pct = 100 * u_mouse$urine / to_nmol(25, 0.0250),
+             route = "Urine (mouse i.p. 25)"),
+  data.frame(time = u_rat$time, pct = 100 * u_rat$urine / to_nmol(25, 0.250),
+             route = "Urine (rat i.p. 25)"),
+  data.frame(time = b_rat$time, pct = 100 * b_rat$bile / to_nmol(40, 0.250),
+             route = "Bile (rat i.v. 40)")
+)
+ggplot(excr, aes(time, pct, colour = route)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Cumulative excretion (% of dose)", colour = NULL,
+    title = "Predicted cumulative urinary and biliary excretion",
+    caption = "Reproduces the excretion prediction curves of Lehmann 2023 Fig. 5."
+  )
+```
+
+# Assumptions and deviations
+
+- **Two files, one model.** Mouse and rat share the Lehmann 2023 structure and
+  the jointly estimated metabolite/absorption parameters; they differ only in
+  species physiology and in-vitro-derived liver parameters. Following the
+  package convention for multi-species PBPK (as for the Campbell 2023 manganese
+  monkey/rat pair) the two parameterisations are separate, self-contained
+  model files with one shared vignette.
+- **Deterministic.** The paper reports posterior modes and 95% credible
+  intervals but no between-subject-variability or residual-error model, so the
+  packaged models carry none; every parameter is `fixed()` at its final value.
+- **Peritoneal absorption term (Eq. S10).** The printed liver inflow term for
+  intraperitoneal dosing is `kper * Vper * RETper`, but no peritoneal volume
+  `Vper` is defined anywhere in Table S1, and mass balance with the peritoneal
+  outflow in Eq. S1 (`-kper * RETper`) requires the inflow to equal
+  `kper * RETper`. The maintainers read the stray `Vper` as a typographical
+  artefact and implement `kper * peritoneum`; the i.p. dose is thereby fully
+  conserved into the liver.
+- **Adduct depletion is a function of time t.** The DHR:GSH and DHR:PROT
+  depletion rates (Eqs. S13, S14) are implemented verbatim as `exp(-lambda * t)`
+  and the DHR:DNA depletion rate (Eq. S15) as
+  `lambda2 + (lambda1 - lambda2) * exp(-k * t)`, with `t` the model time. These
+  rate laws are explicit functions of time since the single administration at
+  `t = 0`, so the packaged models are intended for single-dose simulation.
+- **Parameters folded into the partition coefficients.** The blood-to-plasma
+  ratio (`BP = 1.08`) and the liver-interstitium unbound fraction
+  (`fuint_liv = 0.600`) enter only the Eq. S10 derivations of the liver
+  partition coefficients `kliv_vasvi` (1.05) and `kliv_intuvi` (0.348); the
+  final predicted coefficients are taken directly from Table S1, so `BP` and
+  `fuint_liv` are not separate parameters.
+- **Systemic concentration.** The output `cp` is the venous-compartment
+  amount divided by the venous-blood volume, used here as the retrorsine plasma
+  concentration; serum was treated as plasma in the source studies (Table S2).
+- **Gut absorption.** Eq. S2/S9 fold the fraction absorbed into the absorption
+  rate as `ka * Fa`, implemented verbatim.
+- **Units.** No model code was deposited by the authors; the ODEs (Eqs. S1-S15)
+  and all parameters (Table S1) were transcribed from the supplement, and the
+  in-vitro-to-in-vivo unit conversions are made explicit in `model()`. The
+  overall liver clearance recomputed from the packaged parameters matches the
+  paper's reported `CLliv` (14.8 mouse, 14.6 rat mL/min/kg), confirming the
+  transcription and unit handling.
+- No correction or erratum notice was found for this article as of 2026-12-09.
+```

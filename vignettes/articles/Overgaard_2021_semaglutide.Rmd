@@ -1,0 +1,750 @@
+---
+title: "Oral semaglutide (Overgaard 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oral semaglutide (Overgaard 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Overgaard_2021_semaglutide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Overgaard_2021_semaglutide"))$description`
+* Article: <https://doi.org/10.1007/s40262-021-01025-x> (open access, with the
+  Electronic Supplementary Material that holds the parameter table)
+
+Overgaard 2021 extends the two-compartment subcutaneous/intravenous semaglutide
+model of Overgaard 2019 (packaged as `Overgaard_2019_semaglutide`) to the oral
+tablet, which co-formulates semaglutide with the absorption enhancer SNAC. The
+disposition model and its between-subject variances were held fixed at the
+s.c./i.v. values; the oral data estimated a first-order absorption rate
+constant, the absolute bioavailability, their between-subject variability, a
+dose-to-dose (inter-occasion) variability on bioavailability, and the effects of
+the dosing conditions: the time from the dose to the first food or drink
+("post-dose fasting time"), the volume of water taken with the tablet, and body
+weight.
+
+# Population
+
+The analysis pooled six clinical pharmacology trials with supervised on-site
+dosing (Table 1): 376 subjects with 14,897 concentrations. 290 were male and 86
+female; mean age was 47.1 years (range 19-74), mean body weight 80.7 kg (range
+51.1-122.0) and mean BMI 26.2 kg/m^2. Most were healthy volunteers; 46 had
+renal impairment (end-stage renal disease excluded), 32 hepatic impairment and
+16 type 2 diabetes. Five trials gave oral semaglutide once daily for 10 days
+(5 mg for 5 days then 10 mg for 5 days, or 10 mg throughout in the
+dosing-conditions trial) and one gave a single 10 mg dose. Post-dose fasting
+times of 15, 30, 60, 120, 240 and 300 min and water volumes of 50, 120 and
+240 mL were studied.
+
+The reference subject of the parameter estimates weighs 85 kg, does not have
+type 2 diabetes, and takes the tablet under the recommended conditions: 30 min
+of post-dose fasting and up to 120 mL of water.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: depot -> central <-> peripheral1, first-order absorption and elimination | -- | Section 2.2, Fig. 1 |
+| `lka` (ka at 30 min fasting) | 2.09 1/h | ESM Table 1 |
+| `lka_postdosefast_inf` (ka at long fasting) | 1.35 1/h | ESM Table 1, 'Absorption rate at long-term fasting' |
+| `e_postdosefast_ka` | 0.112 1/min | ESM Table 1, 'Fasting time exponent for ka' |
+| ka equation | `((ka_ref - ka_inf) * exp(-k * (T - 30)) + ka_inf) * exp(eta)` | Eq. 1 |
+| `lfdepot` | 0.795 % | ESM Table 1; Section 3.2.5 |
+| `e_postdosefast_fdepot` | 0.0266 1/min | ESM Table 1, 'Fasting time exponent on bioavailability' |
+| fasting effect on F | `(1 - exp(-k * T)) / (1 - exp(-k * 30))` | Eq. 12 |
+| `e_water240_fdepot` | 0.637 | ESM Table 1; Eq. 11 |
+| `e_wt_fdepot` | 0.741 | ESM Table 1; Eq. 10 |
+| F equation | `F_ref * E_weight * E_water * E_fasting * exp(eta_i + eta_j - omega_IOV^2 / 2)` | Eq. 6, with F_ref the mean over dose occasions (Section 4; see Assumptions and deviations) |
+| `lcl`, `lvc`, `lq`, `lvp` | 0.0348 L/h, 3.59 L, 0.304 L/h, 4.1 L (fixed) | ESM Table 1 |
+| `e_wt_cl` (CL and Q), `e_wt_vc` (Vc and Vp) | 1.01, 0.923 (fixed), reference 85 kg | ESM Table 1; Eq. 2-5, 7, 8 |
+| `e_diab_cl` | 1.09 (fixed) | ESM Table 1; Eq. 9 |
+| `etalcl`, `etalvc` | CV 15.2 %, 15.4 % (fixed); covariance 0.0172 | ESM Table 1; Section 2.4 ('fixed to that of the s.c./i.v. disposition model'); Overgaard 2019 Table 4 footnote |
+| eta_CL on Q, eta_Vc on Vp | shared etas | Eq. 3, 5; Section 2.4 |
+| `etalka` | CV 57.4 % | ESM Table 1 |
+| `etalfdepot` | CV 53.5 % | ESM Table 1 |
+| `etaiov_lfdepot` (per dose) | CV 137.44 % | ESM Table 1; Eq. 6 (eta_F.j) |
+| `expSd` (additive on log concentrations) | 0.124 | ESM Table 1; Section 2.4 |
+
+Between-subject and inter-occasion coefficients of variation are converted to
+log-normal variances as `omega^2 = log(1 + CV^2)`. That convention is pinned by
+the paper itself: with it, the variances reproduce the coefficients of variation
+the paper reports for the derived bioavailability and AUC distributions (Fig. 6;
+see "Variability of bioavailability and exposure" below).
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Overgaard_2021_semaglutide"))
+mod_typ <- rxode2::zeroRe(mod)
+# F_ref (0.795 %) is the bioavailability averaged over dose occasions, so a
+# zero-random-effect solve gives the MEDIAN per-dose bioavailability. The paper's
+# typical-value curves use F_ref itself; mod_ref shifts lfdepot by the
+# occasion-centring term so that it reproduces them.
+iov_var <- 1.060902
+mod_ref <- rxode2::ini(mod_typ, lfdepot = log(0.00795) + iov_var / 2)
+
+# The centring constant hard-coded in model() must equal the IOV variance in ini().
+iov_ini <- mod$iniDf$est[mod$iniDf$name == "etaiov_lfdepot"]
+stopifnot(
+  abs(iov_ini - iov_var) < 1e-12,
+  abs(iov_var - log(1 + 1.3744^2)) < 1e-6
+)
+
+# Doses are entered in nmol: semaglutide 4113.58 g/mol (Introduction), so
+# 1 mg = 1e6 / 4113.58 = 243.1 nmol.
+mw <- 4113.58
+mg_to_nmol <- function(mg) mg * 1e6 / mw
+```
+
+# Event-table helper
+
+Every oral dose is its own occasion, so `OCC` counts the doses. The dosing
+conditions (`DUR_POSTDOSE_FAST`, `WATER_240ML`) and `OCC` are per-dose values;
+each record, observations included, carries the values of the dose that opened
+its interval, and an observation at a dose time carries that dose's values.
+
+```{r helpers}
+# dose_tab: one row per dose with columns time (h), amt (nmol), DUR_POSTDOSE_FAST,
+# WATER_240ML. obs_times: observation times (h). covs: one-row data frame of
+# subject-level covariates (WT, DIS_DIAB).
+subject_events <- function(id, dose_tab, obs_times, covs) {
+  dose_tab <- dose_tab |>
+    arrange(time) |>
+    mutate(OCC = seq_len(n()))
+  doses <- dose_tab |> mutate(evid = 1L, cmt = "depot")
+  idx <- findInterval(obs_times, dose_tab$time)
+  idx[idx == 0L] <- 1L
+  obs <- tibble(
+    time = obs_times, amt = 0, evid = 0L, cmt = "central",
+    DUR_POSTDOSE_FAST = dose_tab$DUR_POSTDOSE_FAST[idx],
+    WATER_240ML = dose_tab$WATER_240ML[idx],
+    OCC = dose_tab$OCC[idx]
+  )
+  # rxode2 draws the occasion effect per subject and occasion only when some
+  # subject has two or more OCC levels; a single-dose table would otherwise fail
+  # (or share one draw per occasion). This trailing evid = 2 record (no dose,
+  # no observation) gives every subject one more level after its last record.
+  pad <- tibble(
+    time = max(c(dose_tab$time, obs_times)) + 1, amt = 0, evid = 2L, cmt = "central",
+    DUR_POSTDOSE_FAST = dose_tab$DUR_POSTDOSE_FAST[nrow(dose_tab)],
+    WATER_240ML = dose_tab$WATER_240ML[nrow(dose_tab)],
+    OCC = nrow(dose_tab) + 1L
+  )
+  bind_rows(doses, obs, pad) |>
+    arrange(time, desc(evid)) |>
+    mutate(id = id, WT = covs$WT, DIS_DIAB = covs$DIS_DIAB)
+}
+
+daily_doses <- function(mg, fasting, water240, start_day = 0) {
+  n <- length(mg)
+  tibble(
+    time = (start_day + seq_len(n) - 1) * 24,
+    amt = mg_to_nmol(mg),
+    DUR_POSTDOSE_FAST = fasting,
+    WATER_240ML = water240
+  ) |>
+    filter(amt > 0)
+}
+```
+
+# Bioavailability and dosing conditions (Figure 4)
+
+The fasting-time and water-volume effects act on each dose's bioavailability.
+For the reference subject, the occasion-averaged bioavailability `fdepot_mean`
+is read from the solved model at a grid of post-dose fasting times (the value
+does not depend on time within a dosing interval). `fdepot`, the bioavailability
+of a single dose, is `fdepot_mean` multiplied by the dose-occasion factor, whose
+median is `exp(-1.060902 / 2) = 0.588`.
+
+```{r fig4}
+fgrid <- tidyr::crossing(
+  DUR_POSTDOSE_FAST = c(1, seq(5, 300, by = 5)),
+  WATER_240ML = c(0, 1)
+) |>
+  mutate(id = row_number())
+ev_f <- fgrid |>
+  rowwise() |>
+  do(subject_events(
+    .$id,
+    tibble(time = 0, amt = mg_to_nmol(14), DUR_POSTDOSE_FAST = .$DUR_POSTDOSE_FAST, WATER_240ML = .$WATER_240ML),
+    obs_times = 1,
+    covs = tibble(WT = 85, DIS_DIAB = 0)
+  )) |>
+  ungroup()
+sim_f <- rxode2::rxSolve(mod_typ, ev_f, returnType = "data.frame", addlKeepsCov = FALSE) |>
+  filter(time == 1) |>
+  select(id, fdepot_mean, fdepot, ka) |>
+  left_join(fgrid, by = "id") |>
+  mutate(water = ifelse(WATER_240ML == 1, "240 mL", "50 or 120 mL"))
+
+ggplot(sim_f, aes(DUR_POSTDOSE_FAST, 100 * fdepot_mean, colour = water)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Post-dose fasting time (min)", y = "Bioavailability (%)", colour = "Water",
+    caption = "Replicates the model lines of Figure 4 of Overgaard 2021 (reference subject)."
+  ) +
+  theme_bw()
+
+f_at <- function(fast, water) {
+  sim_f$fdepot_mean[sim_f$DUR_POSTDOSE_FAST == fast & sim_f$WATER_240ML == water]
+}
+f_tab <- tibble(
+  Condition = c(
+    "30 min fasting, up to 120 mL (reference)", "120 min fasting, up to 120 mL",
+    "300 min fasting, up to 120 mL", "300 min fasting, 240 mL", "15 min fasting, up to 120 mL"
+  ),
+  `Paper` = c("0.795 % (ESM Table 1)", "plateau about 1.4 % (Section 3.2.5)", "about 1.45 % (Fig. 4)", "about 0.93 % (Fig. 4)", "about 0.5 % (Fig. 4)"),
+  `Model F (%)` = 100 * c(f_at(30, 0), f_at(120, 0), f_at(300, 0), f_at(300, 1), f_at(15, 0))
+)
+knitr::kable(f_tab, digits = 3)
+
+stopifnot(
+  # The reference condition returns the reference bioavailability exactly.
+  abs(f_at(30, 0) - 0.00795) < 1e-9,
+  # Section 3.2.5: 'reaching a plateau around 1.4% at 120 min'.
+  abs(100 * f_at(120, 0) - 1.4) < 0.05,
+  # 240 mL multiplies F by 0.637 at every fasting time.
+  abs(f_at(300, 1) / f_at(300, 0) - 0.637) < 1e-9,
+  # The median single-dose F of the reference subject, the peak of the
+  # log-scale per-dose histogram of Figure 6a (about 0.47 %).
+  abs(sim_f$fdepot[sim_f$DUR_POSTDOSE_FAST == 30 & sim_f$WATER_240ML == 0] -
+    0.00795 * exp(-iov_var / 2)) < 1e-9
+)
+```
+
+The data points of Figure 4 are means of individual per-dose bioavailabilities,
+which also average over the between-subject effect: at 30 min that mean is
+`0.795 % x exp(0.251712 / 2) = 0.90 %`, matching the points at about 0.86-0.92 %
+rather than the line.
+
+The absorption rate constant falls from 2.09 1/h at 30 min of fasting towards
+1.35 1/h with longer fasting and rises to about 5.3 1/h at 15 min:
+
+```{r ka-fast}
+ka_tab <- sim_f |>
+  filter(WATER_240ML == 0, DUR_POSTDOSE_FAST %in% c(15, 30, 60, 120, 300)) |>
+  select(`Post-dose fasting (min)` = DUR_POSTDOSE_FAST, `ka (1/h)` = ka)
+knitr::kable(ka_tab, digits = 3)
+stopifnot(abs(sim_f$ka[sim_f$DUR_POSTDOSE_FAST == 30 & sim_f$WATER_240ML == 0] - 2.09) < 1e-9)
+```
+
+# Typical PK parameters (Table 2)
+
+Table 2 gives geometric means of the subjects' typical parameter values for
+those dosed under the recommended conditions (209 healthy subjects; 55 subjects
+with type 2 diabetes from the separate re-estimation). The subset's weights are
+not printed, so the comparison below evaluates the typical values at the mean
+body weights of Table 1 (80.7 kg for the main analysis and 89.3 kg for the
+subjects with type 2 diabetes). The terminal half-life is computed from the
+two-compartment micro-constants.
+
+```{r table2}
+typ_pars <- function(wt, diab) {
+  cl <- 0.0348 * (wt / 85)^1.01 * 1.09^diab
+  q <- 0.304 * (wt / 85)^1.01
+  vc <- 3.59 * (wt / 85)^0.923
+  vp <- 4.1 * (wt / 85)^0.923
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  tibble(
+    CL = cl, Vc = vc, Vp = vp, Vtotal = vc + vp, Q = q,
+    `F (%)` = 0.795 * (wt / 85)^0.741, `t1/2 (h)` = log(2) / beta
+  )
+}
+# The model file must agree with these hand-computed values at the same covariates.
+chk <- rxode2::rxSolve(
+  mod_typ,
+  subject_events(1, daily_doses(10, 30, 0), 1, tibble(WT = 80.7, DIS_DIAB = 0)),
+  returnType = "data.frame"
+)
+stopifnot(
+  abs(chk$cl[1] / typ_pars(80.7, 0)$CL - 1) < 1e-9,
+  abs(100 * chk$fdepot_mean[1] / typ_pars(80.7, 0)$`F (%)` - 1) < 1e-9
+)
+
+t2 <- bind_rows(
+  tibble(Group = "Healthy, paper", CL = 0.033, Vc = 3.4, Vp = 3.9, Vtotal = 7.2, Q = 0.28, `F (%)` = 0.76, `t1/2 (h)` = 158),
+  typ_pars(80.7, 0) |> mutate(Group = "Healthy, model at 80.7 kg"),
+  tibble(Group = "T2D, paper", CL = 0.039, Vc = 3.7, Vp = 4.2, Vtotal = 7.9, Q = 0.31, `F (%)` = 0.69, `t1/2 (h)` = 145),
+  typ_pars(89.3, 1) |> mutate(Group = "T2D, model at 89.3 kg")
+) |>
+  relocate(Group)
+knitr::kable(t2, digits = c(0, 4, 2, 2, 2, 3, 3, 0))
+
+h <- typ_pars(80.7, 0)
+stopifnot(
+  abs(h$CL / 0.033 - 1) < 0.05,
+  abs(h$Vc / 3.4 - 1) < 0.05,
+  abs(h$`F (%)` / 0.76 - 1) < 0.05,
+  abs(h$`t1/2 (h)` / 158 - 1) < 0.05
+)
+```
+
+The healthy-subject values agree with Table 2 to within rounding. For subjects
+with type 2 diabetes, the disposition values agree, but the packaged model gives
+a higher bioavailability (0.83 %) than Table 2 (0.69 %). The Table 2 value comes
+from the separate re-estimation in subjects with type 2 diabetes, which
+estimated a diabetes factor of 0.841 (95 % CI 0.607-1.15) on bioavailability;
+0.83 % x 0.841 = 0.69 %. The paper judged the factor not significant, and the
+re-estimated model is not reported in full, so the packaged model (the main
+analysis) has no diabetes effect on bioavailability.
+
+# Clinical pharmacology trials: troughs and last-dose profile (Figure 2)
+
+A virtual cohort of 200 subjects mirrors the multiple-dose trials of Figure 2.
+157 of the 376 subjects (42 %) were in the dosing-conditions trial (10 mg for
+10 days, post-dose fasting 15, 30, 60 or 120 min, 50 or 120 mL of water); the
+others took 5 mg for 5 days then 10 mg for 5 days under the recommended
+conditions. Body weight is drawn from a normal distribution with the Table 1
+mean and SD, truncated to the observed range by redrawing out-of-range values,
+and 16 / 376 subjects have type 2 diabetes.
+
+```{r fig2-cohort}
+rxode2::rxSetSeed(2021)
+set.seed(2021)
+n_sub <- 200
+draw_wt <- function(n) {
+  wt <- rnorm(n, 80.7, 12.7)
+  out <- wt < 51.1 | wt > 122.0
+  while (any(out)) {
+    wt[out] <- rnorm(sum(out), 80.7, 12.7)
+    out <- wt < 51.1 | wt > 122.0
+  }
+  wt
+}
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = draw_wt(n_sub),
+  DIS_DIAB = rbinom(n_sub, 1, 16 / 376),
+  design = ifelse(runif(n_sub) < 157 / 376, "10 mg for 10 days", "5 mg then 10 mg"),
+  fasting = ifelse(design == "10 mg for 10 days", sample(c(15, 30, 60, 120), n_sub, replace = TRUE), 30)
+)
+obs_fig2 <- sort(unique(c(
+  seq(0, 216, by = 24),
+  216 + c(0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 48, 72, 96),
+  seq(216, 720, by = 12)
+)))
+ev_fig2 <- bind_rows(lapply(seq_len(n_sub), function(i) {
+  s <- cohort[i, ]
+  mg <- if (s$design == "10 mg for 10 days") rep(10, 10) else c(rep(5, 5), rep(10, 5))
+  subject_events(s$id, daily_doses(mg, s$fasting, 0), obs_fig2, s)
+})) |>
+  left_join(cohort |> select(id, design), by = "id")
+
+sim_fig2 <- rxode2::rxSolve(mod, ev_fig2, returnType = "data.frame", addlKeepsCov = FALSE, keep = "design")
+stopifnot(!anyNA(sim_fig2$Cc))
+# One dose-occasion effect per subject and dose, not one per occasion.
+nlmixr2lib:::assertDrawsPerLevel(sim_fig2, eta = "etaiov_lfdepot", by = "OCC", n = n_sub)
+```
+
+```{r fig2-plot}
+gm <- function(x) exp(mean(log(x)))
+fig2a <- sim_fig2 |>
+  filter(time %% 24 == 0) |>
+  group_by(day = time / 24 + 1) |>
+  summarise(gmean = gm(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop")
+ggplot(fig2a, aes(day, gmean)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey85") +
+  geom_line(linewidth = 1, colour = "navy") +
+  scale_y_log10() +
+  labs(
+    x = "Time since first dose (days)", y = "Semaglutide (nmol/L)",
+    caption = "Replicates Figure 2c of Overgaard 2021: geometric mean and 90% range of trough concentrations."
+  ) +
+  theme_bw()
+
+fig2b <- sim_fig2 |>
+  filter(time >= 216, time <= 312) |>
+  group_by(tad = time - 216) |>
+  summarise(gmean = gm(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop")
+ggplot(fig2b, aes(tad, gmean)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey85") +
+  geom_line(linewidth = 1, colour = "navy") +
+  scale_y_log10() +
+  labs(
+    x = "Time since last dose (hours)", y = "Semaglutide (nmol/L)",
+    caption = "Replicates Figure 2d of Overgaard 2021: last-dose profile, geometric mean and 90% range."
+  ) +
+  theme_bw()
+
+gm_at <- function(d, t) d$gmean[abs(d$tad - t) < 1e-9]
+fig2_tab <- tibble(
+  Quantity = c("Pre-dose trough, day 10", "1 h after last dose", "24 h", "48 h", "96 h"),
+  `Paper (approx.)` = c(10, 15, 12, 10, 8),
+  `Simulated geometric mean (nmol/L)` = c(gm_at(fig2b, 0), gm_at(fig2b, 1), gm_at(fig2b, 24), gm_at(fig2b, 48), gm_at(fig2b, 96))
+)
+knitr::kable(fig2_tab, digits = 1)
+stopifnot(
+  # Section 3.2.1: 'increase from a pre-dose value of 10 nmol/L to a maximum of
+  # 15 nmol/L'. Reading Eq. 6 with a median-centred occasion effect would put
+  # both about 1.7-fold higher.
+  abs(log(gm_at(fig2b, 0) / 10)) < 0.25,
+  abs(log(max(fig2b$gmean) / 15)) < 0.25
+)
+```
+
+# NCA of the last dose (PKNCA)
+
+The paper reports, for the trials of Figure 2, a mean concentration of about
+10 nmol/L before the last dose rising to a maximum of about 15 nmol/L
+(Section 3.2.1), and a typical half-life of 158 h in healthy subjects
+(Table 2). PKNCA is run per subject on the last-dose interval (day 10 to
+day 30), and the pre-dose trough is the concentration at the end of the
+interval from the first dose to the last dose.
+
+```{r pknca}
+conc_df <- sim_fig2 |>
+  filter(!is.na(Cc), time <= 720) |>
+  select(id, time, Cc, design) |>
+  rename(treatment = design)
+dose_df <- ev_fig2 |>
+  filter(evid == 1) |>
+  select(id, time, amt, design) |>
+  rename(treatment = design)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 216),
+  end = c(216, 720),
+  ctrough = c(TRUE, FALSE),
+  cmax = c(FALSE, TRUE),
+  tmax = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("ctrough", "cmax", "tmax", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+knitr::kable(nca_summary, digits = 2)
+
+reference <- data.frame(ctrough = 10, cmax = 15, half.life = 158)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference,
+  params = c("ctrough", "cmax", "half.life"),
+  units = c(ctrough = "nmol/L", cmax = "nmol/L", half.life = "h")
+)
+knitr::kable(cmp)
+
+nca_med <- as.data.frame(nca_res$result) |>
+  group_by(PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop")
+med_of <- function(p) nca_med$median[nca_med$PPTESTCD == p]
+stopifnot(
+  # Cohort medians against the paper's means; the cohort is reconstructed, so the
+  # bounds allow for design approximations but catch any unit or F error.
+  abs(med_of("ctrough") / 10 - 1) < 0.35,
+  abs(med_of("cmax") / 15 - 1) < 0.35,
+  abs(med_of("half.life") / 158 - 1) < 0.15
+)
+```
+
+The reference values are approximate means read from the text (Cmax and the
+pre-dose trough are arithmetic means across subjects of all five trials,
+including the arms with shorter or longer post-dose fasting), while the
+simulated values are medians across the virtual cohort, so differences of
+10-20 % are expected.
+
+# Deviations from the recommended dosing conditions (Figure 5)
+
+Figure 5 simulates 14 mg once daily at steady state and changes the dosing at
+day 5. The typical-value profiles below use the reference subject (85 kg,
+without type 2 diabetes) with the occasion-averaged bioavailability (`mod_ref`,
+as in the paper's typical-value lines); a 63-day run-in under the scenario's initial
+conditions precedes the displayed 22 days.
+
+```{r fig5-typical}
+run_in <- 63
+n_days <- run_in + 22
+day5 <- run_in + 5
+scen_doses <- function(scenario) {
+  d <- seq_len(n_days)
+  mg <- rep(14, n_days)
+  fast <- rep(30, n_days)
+  water <- rep(0, n_days)
+  dev <- d == day5 + 1 # the dose at day 5 of steady state (days start at 0)
+  from5 <- d >= day5 + 1
+  switch(scenario,
+    "Recommended" = NULL,
+    "Missed dose at day 5" = {
+      mg[dev] <- 0
+    },
+    "Double dose at day 5" = {
+      mg[dev] <- 28
+    },
+    "Fasting 15 min from day 5" = {
+      fast[from5] <- 15
+    },
+    "Fasting 15 min throughout" = {
+      fast[] <- 15
+    },
+    "Fasting 120 min from day 5" = {
+      fast[from5] <- 120
+    },
+    "Fasting 120 min throughout" = {
+      fast[] <- 120
+    },
+    "240 mL water from day 5" = {
+      water[from5] <- 1
+    },
+    "240 mL water throughout" = {
+      water[] <- 1
+    }
+  )
+  daily_doses(mg, fast, water)
+}
+scenarios <- c(
+  "Recommended", "Missed dose at day 5", "Double dose at day 5",
+  "Fasting 15 min from day 5", "Fasting 15 min throughout",
+  "Fasting 120 min from day 5", "Fasting 120 min throughout",
+  "240 mL water from day 5", "240 mL water throughout"
+)
+obs_ss <- seq(run_in * 24, n_days * 24, by = 1)
+ev_fig5 <- bind_rows(lapply(seq_along(scenarios), function(i) {
+  subject_events(i, scen_doses(scenarios[i]), obs_ss, tibble(WT = 85, DIS_DIAB = 0))
+}))
+sim_fig5 <- rxode2::rxSolve(mod_ref, ev_fig5, returnType = "data.frame", addlKeepsCov = FALSE) |>
+  filter(time <= n_days * 24) |>
+  mutate(scenario = factor(scenarios[id], levels = scenarios), day = time / 24 - run_in)
+
+ggplot(sim_fig5, aes(day, Cc, colour = scenario)) +
+  geom_line() +
+  scale_y_log10(limits = c(5, 200)) +
+  labs(
+    x = "Time in steady state (days)", y = "Semaglutide (nmol/L)", colour = NULL,
+    caption = "Replicates the typical-value lines of Figure 5 of Overgaard 2021 (14 mg once daily)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+At steady state the average concentration over a dosing interval is
+`F * Dose / (CL * 24 h)`, so each "throughout" scenario scales the recommended
+level by its bioavailability factor: 0.598 at 15 min of fasting, 1.74 at
+120 min, and 0.637 with 240 mL of water. Those levels (about 19, 56 and
+21 nmol/L against 32 nmol/L) match the steady-state levels of Figure 5d, f and h.
+
+```{r fig5-check}
+cavg_last <- sim_fig5 |>
+  filter(time >= (n_days - 1) * 24 - 24, time <= (n_days - 1) * 24) |>
+  group_by(scenario) |>
+  summarise(
+    cavg = PKNCA::pk.calc.auc(Cc, time, interval = range(time), auc.type = "AUClast", method = "linear") / 24,
+    .groups = "drop"
+  )
+cavg_ss_ref <- 0.00795 * mg_to_nmol(14) / (0.0348 * 24)
+f15 <- (1 - exp(-0.0266 * 15)) / (1 - exp(-0.0266 * 30))
+f120 <- (1 - exp(-0.0266 * 120)) / (1 - exp(-0.0266 * 30))
+cavg_tab <- cavg_last |>
+  mutate(
+    analytic = cavg_ss_ref * case_when(
+      scenario == "Fasting 15 min throughout" ~ f15,
+      scenario == "Fasting 120 min throughout" ~ f120,
+      scenario == "240 mL water throughout" ~ 0.637,
+      TRUE ~ NA_real_
+    )
+  )
+cavg_tab$analytic[cavg_tab$scenario == "Recommended"] <- cavg_ss_ref
+knitr::kable(
+  cavg_tab |> rename(Scenario = scenario, `Simulated Cavg, last day (nmol/L)` = cavg, `Steady-state F*Dose/(CL*tau) (nmol/L)` = analytic),
+  digits = 2
+)
+thr <- cavg_tab |> filter(!is.na(analytic))
+# Same typical parameters on both sides: the only difference is the residual
+# approach to steady state after the 85-day course and trapezoidal error.
+stopifnot(all(abs(thr$cavg / thr$analytic - 1) < 0.02))
+```
+
+The stochastic band of Figure 5 (90 % prediction interval) comes from 200
+reference subjects dosed 14 mg once daily under the recommended conditions,
+with between-subject and dose-to-dose variability.
+
+```{r fig5-band}
+rxode2::rxSetSeed(5)
+n_ss <- 200
+obs_band <- seq(run_in * 24, n_days * 24, by = 2)
+ev_band <- bind_rows(lapply(seq_len(n_ss), function(i) {
+  subject_events(i, scen_doses("Recommended"), obs_band, tibble(WT = 85, DIS_DIAB = 0))
+}))
+sim_band <- rxode2::rxSolve(mod, ev_band, returnType = "data.frame", addlKeepsCov = FALSE) |>
+  filter(time <= n_days * 24)
+stopifnot(!anyNA(sim_band$Cc))
+nlmixr2lib:::assertDrawsPerLevel(sim_band, eta = "etaiov_lfdepot", by = "OCC", n = n_ss)
+
+band <- sim_band |>
+  mutate(day = time / 24 - run_in) |>
+  group_by(day) |>
+  summarise(
+    lo = quantile(Cc, 0.05), med = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(band, aes(day)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "lightblue", alpha = 0.6) +
+  geom_line(aes(y = med), colour = "navy") +
+  geom_line(
+    data = sim_fig5 |> filter(scenario == "Recommended"), aes(y = Cc),
+    colour = "deepskyblue3", linetype = 2
+  ) +
+  scale_y_log10(limits = c(5, 200)) +
+  labs(
+    x = "Time in steady state (days)", y = "Semaglutide (nmol/L)",
+    caption = "Replicates the recommended-dosing band of Figure 5 of Overgaard 2021 (median, 90% PI; dashed: typical value)."
+  ) +
+  theme_bw()
+```
+
+# Variability of bioavailability and exposure (Figure 6)
+
+For a reference subject the log of a single-dose AUC is
+`log(F * Dose / CL)`, so its variance is the sum of the subject-level F, the
+dose-level F and the CL variances. The coefficients of variation of Figure 6a-b
+follow in closed form from the model variances:
+
+```{r fig6-closed}
+om <- c(
+  f_iiv = log(1 + 0.535^2), f_iov = log(1 + 1.3744^2), cl = log(1 + 0.152^2)
+)
+cv <- function(v) 100 * sqrt(exp(v) - 1)
+fig6ab <- tibble(
+  Quantity = c("F, total", "F, within", "F, between", "AUC single dose, total", "AUC single dose, within", "AUC single dose, between"),
+  `Figure 6 CV (%)` = c(164, 137, 53, 166, 137, 56),
+  `Model CV (%)` = c(
+    cv(om[["f_iiv"]] + om[["f_iov"]]), cv(om[["f_iov"]]), cv(om[["f_iiv"]]),
+    cv(sum(om)), cv(om[["f_iov"]]), cv(om[["f_iiv"]] + om[["cl"]])
+  )
+)
+knitr::kable(fig6ab, digits = 1)
+stopifnot(all(abs(fig6ab$`Model CV (%)` - fig6ab$`Figure 6 CV (%)`) < 1.5))
+```
+
+At steady state the most recent dose contributes only a fraction of the
+exposure, so the dose-to-dose variability averages out. For a subject at steady
+state, the average concentration over dosing interval k is
+`Cavg_k = Dose / (CL * tau) * F_i * sum_m a_m * W_(k-m)`, where `a_m` is the
+fraction of one dose's AUC that falls in the m-th dosing interval after it and
+`W_j = exp(eta_F.j - omega_IOV^2 / 2)` are independent dose-occasion factors
+with mean 1 and CV 137.44 %. The within-subject CV is therefore exactly
+`137.44 % x sqrt(sum_m a_m^2)`, the between-subject CV comes from the
+bioavailability and clearance variances, and the total combines the two as a
+product of independent factors. The `a_m` are read from a single-dose
+typical-value solve. The coefficients of variation do not depend on the dose.
+
+```{r fig6c}
+sd_grid <- sort(unique(c(seq(0, 24, by = 0.1), seq(24, 200 * 24, by = 1))))
+ev_sd <- subject_events(1, daily_doses(10, 30, 0), sd_grid, tibble(WT = 85, DIS_DIAB = 0))
+sim_sd <- rxode2::rxSolve(mod_ref, ev_sd, returnType = "data.frame", addlKeepsCov = FALSE) |>
+  filter(time <= 200 * 24)
+cum_auc <- c(0, cumsum(diff(sim_sd$time) * (head(sim_sd$Cc, -1) + tail(sim_sd$Cc, -1)) / 2))
+bounds <- seq(0, 200 * 24, by = 24)
+auc_m <- diff(cum_auc[match(bounds, sim_sd$time)])
+a_m <- auc_m / sum(auc_m)
+
+cv_w <- 1.3744 * sqrt(sum(a_m^2))
+cv_b <- sqrt(exp(om[["f_iiv"]] + om[["cl"]]) - 1)
+cv_t <- sqrt((1 + cv_w^2) * (1 + cv_b^2) - 1)
+
+# Stochastic cross-check of the total: the steady-state band simulation above
+# (200 reference subjects, last 21 dosing intervals).
+cavg_daily <- sim_band |>
+  filter(time < n_days * 24) |>
+  mutate(day = floor(time / 24)) |>
+  group_by(id, day) |>
+  summarise(cavg = mean(Cc), .groups = "drop")
+cv_t_sim <- sd(cavg_daily$cavg) / mean(cavg_daily$cavg)
+
+fig6c <- tibble(
+  Component = c("Total", "Within individuals", "Between individuals", "Total, stochastic simulation"),
+  `Figure 6c CV (%)` = c(68, 33, 56, 68),
+  `Model CV (%)` = 100 * c(cv_t, cv_w, cv_b, cv_t_sim)
+)
+knitr::kable(fig6c, digits = 1)
+stopifnot(
+  # The single-dose AUC integrates to F * Dose / CL (mass balance of the solve).
+  abs(sum(auc_m) * 0.0348 / (0.00795 * mg_to_nmol(10)) - 1) < 1e-3,
+  # Closed-form decomposition against Figure 6c.
+  abs(100 * cv_w - 33) < 2,
+  abs(100 * cv_b - 56) < 2,
+  abs(100 * cv_t - 68) < 2,
+  # Sample CV over 4,400 subject-days: a centre statistic, wide envelope.
+  abs(100 * cv_t_sim - 68) < 15
+)
+```
+
+# Assumptions and deviations
+
+* **Dose-occasion variability on F is mean-centred.** Printed Eq. 6 multiplies
+  F_ref by `exp(eta_F.i + eta_F.j)`, which would make F_ref the median
+  bioavailability of a single dose. The paper instead describes F_ref as the
+  mean ("mean bioavailability was estimated at approximately 0.8%"), and its
+  results agree only with that reading: the packaged model therefore uses
+  `exp(eta_F.i + eta_F.j - omega_IOV^2 / 2)`, with the IOV variance 1.060902
+  hard-coded in `model()` (the vignette asserts that it equals the `ini()`
+  value). With the printed form, every stochastic exposure runs about 1.7-fold
+  (`exp(1.060902 / 2)`) high: the Figure 2 trough and peak become about 19 and
+  26 nmol/L against 10 and 15 nmol/L, the Figure 6a per-dose histograms peak at
+  0.795 % rather than about 0.47 %, and the Figure 4 data-point means become
+  about 1.5 % rather than about 0.9 %. Typical-value results (Table 2, the
+  Figure 4 lines, the Figure 5 typical lines) use F_ref directly and are the
+  same under both readings. A zero-random-effect solve of this model gives the
+  median single-dose bioavailability (0.468 % for the reference subject);
+  `fdepot_mean` returns the occasion-averaged value.
+* **Disposition model held fixed.** As in the paper, CL, Vc, Q, Vp, the weight
+  exponents, the diabetes factor on CL and the CL/Vc between-subject block are
+  fixed at the s.c./i.v. values. The CL-Vc covariance (0.0172) is not printed in
+  Overgaard 2021; Section 2.4 states that the variance-covariance structure for
+  CL and Vc was fixed to that of the s.c./i.v. model, and the value is taken from
+  the Table 4 footnote of Overgaard 2019.
+* **Diabetes factor on CL is 1.09, not 1.12.** Overgaard 2021 ESM Table 1 lists
+  the fixed diabetes factor on clearance as 1.09, whereas Overgaard 2019
+  Table 4 reports 1.12 (95 % CI 1.09-1.16). The packaged model uses the
+  Overgaard 2021 value; the type 2 diabetes clearance of Table 2 (0.039 L/h)
+  agrees slightly better with 1.09 than with 1.12 at the cohort's weight.
+* **Residual error confidence interval.** ESM Table 1 prints the exponential
+  residual SD as 0.124 with a 95 % CI of 0.0136-0.0174. The interval matches the
+  variance scale (0.124^2 = 0.0154), so 0.124 is taken as the SD.
+* **Oral route only.** The paper's model also covers s.c. and i.v. dosing, but
+  the s.c. absorption parameters are those of Overgaard 2019 and are not
+  reported here; use `Overgaard_2019_semaglutide` for s.c. dosing. An i.v. dose
+  into `central` is supported by this model.
+* **Type 2 diabetes re-estimation not packaged.** The separate re-estimation in
+  55 subjects with type 2 diabetes (with or without upper GI disease) estimated a
+  factor of 0.841 on bioavailability and also included upper-GI-disease and
+  off-site-dosing factors whose values are not reported. Only the main analysis
+  is packaged.
+* **Post-dose fasting time below 30 min.** The ka equation extrapolates
+  upwards for fasting times under 30 min (5.3 1/h at 15 min); the studied range
+  is 15-300 min, and both effects are undefined at 0 min.
+* **Dose units.** Doses are in nmol (semaglutide 4113.58 g/mol, Introduction);
+  1 mg = 243.1 nmol.
+* **Virtual cohort for Figure 2.** The cohort uses the Table 1 weight
+  distribution and the dosing-conditions trial share, but treats the
+  food-effect trial and the renal, hepatic and DDI trials as dosed under the
+  recommended conditions; the food-effect trial's 240 min and 240 mL arms are
+  not reproduced. Concentrations under the lower limit of quantification
+  (0.729 nmol/L) are not censored.
+* **Inter-occasion variability.** Each dose is its own occasion (`OCC` counts
+  the doses); every record carries the `OCC`, `DUR_POSTDOSE_FAST` and
+  `WATER_240ML` of the dose that opened its interval. The model has no
+  absorption lag, so each dose reads its own record.

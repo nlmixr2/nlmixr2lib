@@ -1,0 +1,569 @@
+---
+title: "Iohexol (Taubert 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Iohexol (Taubert 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Taubert_2021_iohexol"))$reference`
+* Description (recommended model):
+  `r rxode2::rxode(readModelDb("Taubert_2021_iohexol"))$description`
+* Article: <https://doi.org/10.1038/s41598-021-01892-1> (open access,
+  PMC8608910)
+* Supplement 2 (Supp. Table 1, the parameter estimates of all three packaged
+  models) and Supplement 1 (Supp. Fig. 2, the visual predictive checks) are
+  available from the article page.
+
+Iohexol is a non-ionic contrast agent eliminated almost entirely by glomerular
+filtration, so its plasma clearance is used as a measured GFR. Taubert et al.
+re-estimated their earlier two- and three-compartment iohexol models
+(`Taubert_2018_iohexol`) in elderly adults of the Berlin Initiative Study (BIS)
+and evaluated them in 104 patients with markedly reduced kidney function who
+also had a sample 1440 min after injection. Models with random effects on all
+parameters overestimated clearance in these patients; limiting the random
+effects to clearance (CL) and central volume (V1) of the three-compartment
+model removed most of the bias, and adding covariates (serum creatinine,
+cystatin C, age, body weight, sex) improved it further. The authors recommend
+this simplified three-compartment model with covariates, used for empirical
+Bayes estimation from two plasma samples (an early one and one at 300 min).
+
+The paper reports parameter estimates for three variants of the simplified
+three-compartment model, and the library packages all three:
+
+| Model | Supp. Table 1 column | Covariates on CL | Covariates on V1 |
+|-------|----------------------|------------------|------------------|
+| `Taubert_2021_iohexol` | With covariates | creatinine, cystatin C, age, weight, sex | weight |
+| `Taubert_2021_iohexol_nocystatinc` | Without cystatin C | creatinine, age, weight, sex | weight |
+| `Taubert_2021_iohexol_nocov` | Without covariates | none | none |
+
+The two- and three-compartment models with random effects on all parameters,
+and the two-compartment model with limited random effects, were also
+re-estimated in the paper, but their estimates are not published, so they are
+not packaged.
+
+# Population
+
+The BIS iohexol sub-study enrolled adults aged 70 years or older with
+thyroid-stimulating hormone > 0.3 mIU/L and no known iodine allergy. Of 570
+BIS participants with an iohexol measurement, 7 with implausible profiles were
+excluded; 17 of the remaining 563 had a 1440 min sample and joined 87 referred
+patients with considerably reduced kidney function (serum creatinine
+>= 1.5 mg/dL) in the 104-patient evaluation group, leaving 546 patients in the
+model development group (Methods; Supp. Fig. 1). Every patient received a
+single intravenous bolus of 3235 mg iohexol, with plasma samples at 30, 60, 90,
+120, 150, 180, 240 and 300 min (and 1440 min in the evaluation group).
+
+Table 1 of the paper (mean (SD) or n (%)):
+
+| Characteristic | Model development group | Evaluation group |
+|----------------|-------------------------|------------------|
+| N | 546 | 104 |
+| Female | 238 (44%) | 34 (33%) |
+| Age (years) | 78.3 (6.03) | 79.2 (6.09) |
+| Body weight (kg) | 77.3 (13.9) | 79.5 (13.9) |
+| Serum creatinine (mg/dL) | 0.962 (0.289) | 1.91 (0.603) |
+| Serum cystatin C (mg/L) | 1.11 (0.309) | 2.13 (0.745) |
+| eGFR BIS2 (mL/min/1.73 m^2) | 54.9 (12.3) | 29.4 (7.86) |
+
+The legend of Supp. Table 1 states that the reported models were fitted to the
+data of previous and additional patients, 667 in total (see Assumptions and
+deviations). The same information is available programmatically via
+`readModelDb("Taubert_2021_iohexol")()$population`.
+
+# Source trace
+
+The three models share the structure; the values differ by column of Supp.
+Table 1 (With covariates / Without cystatin C / Without covariates).
+
+| Equation / parameter | With covariates | Without cystatin C | Without covariates | Source location |
+|----------------------|-----------------|--------------------|--------------------|-----------------|
+| `lcl` (CL, L/h) | log(3.81) | log(3.90) | log(2.97) | Supp. Table 1 'CL [L/h]' |
+| `lvc` (V1, L) | log(7.75) | log(7.72) | log(7.67) | Supp. Table 1 'V1 [L]' |
+| `lq` (Q1, L/h) | log(2.02) | log(2.03) | log(2.04) | Supp. Table 1 'Q1 [L/h]' |
+| `lvp` (V2, L) | log(4.84) | log(4.86) | log(5.03) | Supp. Table 1 'V2 [L]' |
+| `lq2` (Q2, L/h) | log(6.42) | log(6.52) | log(6.70) | Supp. Table 1 'Q2 [L/h]' |
+| `lvp2` (V3, L) | log(2.62) | log(2.65) | log(2.72) | Supp. Table 1 'V3 [L]' |
+| `e_creat_cl` | -0.455 | -1.09 | n/a | Supp. Table 1 'Creatinine'; Eq. 3 theta2 |
+| `e_cysc_cl` | -0.748 | n/a | n/a | Supp. Table 1 'Cystatin C'; Eq. 3 theta3 |
+| `e_age_cl` | -0.664 | -1.06 | n/a | Supp. Table 1 'Age'; Eq. 3 theta4 |
+| `e_wt_cl` | 0.827 | 0.789 | n/a | Supp. Table 1 'Weight (CL)'; Eq. 3 theta5 |
+| `e_sexf_cl` | -0.120 | -0.197 | n/a | Supp. Table 1 'Sex (female)'; Eq. 3 theta6 |
+| `e_wt_vc` | 0.890 | 0.892 | n/a | Supp. Table 1 'Weight (V1)'; Eq. 4 theta8 |
+| `etalcl` variance | 0.0219 | 0.0356 | 0.225 | Supp. Table 1 Omega(1,1) |
+| `etalcl`-`etalvc` covariance | 0.0140 | 0.0144 | 0.0517 | Supp. Table 1 Omega(1,2) |
+| `etalvc` variance | 0.0356 | 0.0358 | 0.0622 | Supp. Table 1 Omega(2,2) |
+| `propSd` | sqrt(1.00e-3) | sqrt(9.70e-4) | sqrt(9.60e-4) | Supp. Table 1 Sigma(1,1), a variance |
+| `addSd` (mg/L) | sqrt(3.05) | sqrt(3.16) | sqrt(3.26) | Supp. Table 1 Sigma(2,2), a variance |
+| CL = theta1 (CR/0.9)^theta2 (CC/1.03)^theta3 (Age/77)^theta4 (Weight/77)^theta5 (1 + theta6 if female) | | | | Eq. 3 |
+| V1 = theta7 (Weight/77)^theta8 | | | | Eq. 4 |
+| Random effects on CL and V1 only, exponential | | | | Methods, part 2; PK_i = PK_pop exp(eta_i) |
+| Three compartments, first-order elimination from central | | | | Methods, part 1 (models of Taubert 2018) |
+| y = IPRED (1 + eps1) + eps2 | | | | Supp. Table 1 legend |
+
+# Typical profiles and the closed-form check
+
+The reference patient of Eqs. 3-4 is a man aged 77 years weighing 77 kg with
+serum creatinine 0.9 mg/dL and cystatin C 1.03 mg/L.
+
+```{r helpers}
+dose <- 3235 # mg, Methods
+model_names <- c(
+  "Taubert_2021_iohexol", "Taubert_2021_iohexol_nocystatinc",
+  "Taubert_2021_iohexol_nocov"
+)
+model_labels <- c(
+  Taubert_2021_iohexol = "With covariates",
+  Taubert_2021_iohexol_nocystatinc = "Without cystatin C",
+  Taubert_2021_iohexol_nocov = "Without covariates"
+)
+ref_cov <- data.frame(CREAT = 0.9, CYSC = 1.03, AGE = 77, WT = 77, SEXF = 0)
+
+# One bolus into central at time 0 plus observations on central at `times`
+# (h) for every row of `cov` (one row per subject, with an `id` column).
+make_events <- function(cov, times) {
+  doses <- data.frame(id = cov$id, time = 0, amt = dose, evid = 1L, cmt = "central")
+  obs <- expand.grid(id = cov$id, time = times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    left_join(cov, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+# Typical-value solve (random effects zeroed). rxode2 warns that a
+# multi-subject simulation has no omega, which is the intent here.
+solve_typical <- function(nm, events, ...) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(rxode2::zeroRe(readModelDb(nm)), events, ...)),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Log-normal draws with the given arithmetic mean and SD.
+rlnorm_ms <- function(n, mean, sd) {
+  sdlog <- sqrt(log(1 + (sd / mean)^2))
+  rlnorm(n, log(mean) - sdlog^2 / 2, sdlog)
+}
+
+# Virtual covariates from the Table 1 means and SDs of one group.
+table1 <- list(
+  development = c(creat = 0.962, creat_sd = 0.289, cysc = 1.11, cysc_sd = 0.309,
+                  age = 78.3, age_sd = 6.03, wt = 77.3, wt_sd = 13.9, female = 0.44),
+  evaluation = c(creat = 1.91, creat_sd = 0.603, cysc = 2.13, cysc_sd = 0.745,
+                 age = 79.2, age_sd = 6.09, wt = 79.5, wt_sd = 13.9, female = 0.33)
+)
+make_cohort <- function(n, group) {
+  p <- table1[[group]]
+  data.frame(
+    CREAT = rlnorm_ms(n, p[["creat"]], p[["creat_sd"]]),
+    CYSC = rlnorm_ms(n, p[["cysc"]], p[["cysc_sd"]]),
+    # Inclusion criterion: 70 years or older.
+    AGE = pmax(70, rnorm(n, p[["age"]], p[["age_sd"]])),
+    WT = rlnorm_ms(n, p[["wt"]], p[["wt_sd"]]),
+    SEXF = rbinom(n, 1, p[["female"]]),
+    group = group
+  )
+}
+```
+
+```{r typical}
+t_grid <- sort(unique(c(seq(0, 1, by = 1 / 60), seq(1, 24, by = 0.25))))
+ev_ref <- make_events(cbind(id = 1L, ref_cov), t_grid)
+
+typ <- bind_rows(lapply(model_names, function(nm) {
+  solve_typical(nm, ev_ref, atol = 1e-10, rtol = 1e-10) |>
+    mutate(model = model_labels[[nm]])
+}))
+
+ggplot(typ, aes(time, Cc, colour = model)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time after injection (h)", y = "Iohexol plasma concentration (mg/L)",
+    colour = NULL,
+    caption = "Typical profiles at the reference covariates of Eqs. 3-4."
+  ) +
+  theme_minimal()
+
+# Closed form for the linear three-compartment system: x(t) = expm(K t) x0.
+closed_form_cc <- function(p, times) {
+  K <- with(as.list(p), matrix(c(
+    -(cl + q + q2) / vc, q / vp, q2 / vp2,
+    q / vc, -q / vp, 0,
+    q2 / vc, 0, -q2 / vp2
+  ), nrow = 3, byrow = TRUE))
+  eg <- eigen(K)
+  Vinv <- solve(eg$vectors)
+  vapply(times, function(t) {
+    x <- Re(eg$vectors %*% diag(exp(eg$values * t)) %*% Vinv %*% c(dose, 0, 0))
+    x[1] / p[["vc"]]
+  }, numeric(1))
+}
+p_cov <- c(cl = 3.81, vc = 7.75, q = 2.02, vp = 4.84, q2 = 6.42, vp2 = 2.62)
+typ_cov <- dplyr::filter(typ, model == "With covariates")
+rel_err <- abs(typ_cov$Cc - closed_form_cc(p_cov, typ_cov$time)) /
+  closed_form_cc(p_cov, typ_cov$time)
+cat("Maximum relative error, ODE vs closed form:", signif(max(rel_err), 3), "\n")
+# Same parameters on both sides: the difference is pure integrator error.
+stopifnot(max(rel_err) < 1e-5)
+```
+
+# Covariate model versus the no-covariate model
+
+The no-covariate model's typical clearance (2.97 L/h) is the geometric mean
+clearance of the population it was fitted to. If the covariate model is
+transcribed correctly, its typical clearances, averaged on the log scale over
+a cohort with that population's covariates, should land close to 2.97 L/h. The
+fitted population mixes BIS participants (development-group covariates) with
+the 87 referred patients (evaluation-group covariates); the cohort below keeps
+that ratio (174 + 26 of 200, i.e. about 580 + 87 of 667).
+
+```{r covariate-consistency}
+set.seed(2021)
+pooled <- bind_rows(make_cohort(174, "development"), make_cohort(26, "evaluation")) |>
+  mutate(id = row_number())
+ev_pooled <- make_events(dplyr::select(pooled, -group), 1)
+
+typ_cl <- bind_rows(lapply(model_names[1:2], function(nm) {
+  solve_typical(nm, ev_pooled) |>
+    dplyr::select(id, cl) |>
+    mutate(model = model_labels[[nm]])
+})) |>
+  left_join(dplyr::select(pooled, id, group), by = "id")
+
+cl_cmp <- typ_cl |>
+  group_by(model) |>
+  summarise(
+    geo_all = exp(mean(log(cl))),
+    geo_dev = exp(mean(log(cl[group == "development"]))),
+    geo_eval = exp(mean(log(cl[group == "evaluation"]))),
+    .groups = "drop"
+  ) |>
+  mutate(pct_vs_nocov = 100 * (geo_all - 2.97) / 2.97)
+
+cl_cmp |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Model" = model,
+    "Pooled cohort (L/h)" = geo_all,
+    "BIS-like part (L/h)" = geo_dev,
+    "Referral-like part (L/h)" = geo_eval,
+    "% vs 2.97 L/h" = pct_vs_nocov
+  ) |>
+  knitr::kable(caption = paste(
+    "Geometric-mean typical clearance of the covariate models over the pooled",
+    "virtual cohort, against the no-covariate typical value."
+  ))
+
+# The covariates come from base R's RNG (stable across platforms) and the
+# solve is deterministic. A wrong exponent or reference value shifts the
+# geometric mean by tens of percent.
+stopifnot(all(abs(cl_cmp$pct_vs_nocov) < 10))
+```
+
+The evaluation-like patients have a typical iohexol clearance of about
+1.6-1.7 L/h (27-28 mL/min), against a mean BIS2 eGFR of 29.4 mL/min/1.73 m^2,
+or about 32 mL/min for the group's mean body surface area of 1.89 m^2
+(Table 1). The two are of the same order, as expected for a model fitted to
+the iohexol data from which the BIS2 equation was derived.
+
+# Replicating Supp. Fig. 2: visual predictive checks
+
+Supp. Fig. 2 shows VPCs of the three models over 0-5 h with the observed
+median (solid line), which was digitised by the maintainers at the full hours.
+The virtual cohort is 200 patients per model with covariates drawn from the
+model development group of Table 1, sampled at the BIS times (10 and 20 min
+plus 30-300 min).
+
+```{r figure-s2}
+set.seed(546)
+vpc_cov <- make_cohort(200, "development") |>
+  mutate(id = row_number()) |>
+  dplyr::select(-group)
+obs_min <- c(10, 20, 30, 60, 90, 120, 150, 180, 240, 300)
+ev_vpc <- make_events(vpc_cov, obs_min / 60)
+
+rxode2::rxSetSeed(2021)
+vpc <- bind_rows(lapply(model_names, function(nm) {
+  as.data.frame(rxode2::rxSolve(readModelDb(nm), ev_vpc, returnType = "data.frame")) |>
+    mutate(model = model_labels[[nm]])
+}))
+
+vpc_sum <- vpc |>
+  group_by(model, time) |>
+  summarise(
+    Q05 = quantile(sim, 0.05), Q50 = quantile(sim, 0.5), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+# Supp. Fig. 2, observed median (solid line), digitised; the observed data
+# are the same in all three panels.
+figS2_obs <- data.frame(
+  time = c(0.5, 1, 2, 3, 4, 5),
+  obs_median = c(214, 164, 119, 90, 73, 59)
+)
+
+ggplot(vpc_sum, aes(time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(aes(y = Q50)) +
+  geom_point(data = figS2_obs, aes(y = obs_median), shape = 4, size = 3) +
+  facet_wrap(~model) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Iohexol plasma concentration (mg/L)",
+    caption = paste(
+      "Replicates Supp. Fig. 2 of Taubert 2021: simulated 5th/50th/95th",
+      "percentiles; crosses are the digitised observed median."
+    )
+  ) +
+  theme_minimal()
+
+vpc_cmp <- vpc_sum |>
+  dplyr::inner_join(figS2_obs, by = "time") |>
+  mutate(pct_diff = 100 * (Q50 - obs_median) / obs_median)
+vpc_cmp |>
+  dplyr::select(model, time, obs_median, Q50, pct_diff) |>
+  mutate(across(c(Q50, pct_diff), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Model" = model, "Time (h)" = time,
+    "Observed median (mg/L)" = obs_median,
+    "Simulated median (mg/L)" = Q50, "% difference" = pct_diff
+  ) |>
+  knitr::kable(caption = "Simulated vs digitised observed median, Supp. Fig. 2.")
+
+# Centre and envelope, not extremes: a mis-transcribed CL or volume moves the
+# whole median curve by tens of percent; digitising and Monte Carlo error are
+# a few percent, more at 0.5 h where the curve is steepest.
+vpc_chk <- vpc_cmp |>
+  group_by(model) |>
+  summarise(
+    centre = median(pct_diff),
+    worst = max(abs(pct_diff)),
+    .groups = "drop"
+  )
+stopifnot(
+  nrow(vpc_chk) == 3,
+  all(abs(vpc_chk$centre) < 10),
+  all(vpc_chk$worst < 25)
+)
+```
+
+# Evaluation-group profiles to 24 h
+
+The evaluation group is where the paper tested the models against
+concentrations 1440 min after injection. The paper reports bias and RMSE of
+predictions based on empirical Bayes estimates, not the observed
+concentrations themselves, so this section shows the population predictions
+of the three models for an evaluation-like cohort without a numerical target.
+The covariate models predict lower clearance and therefore higher 24-h
+concentrations than the no-covariate model in these patients, in line with
+the paper's finding that ignoring kidney-function covariates underpredicts the
+24-h concentrations of patients with low eGFR (Fig. 2).
+
+```{r evaluation}
+set.seed(104)
+eval_cov <- make_cohort(150, "evaluation") |>
+  mutate(id = row_number()) |>
+  dplyr::select(-group)
+ev_eval <- make_events(eval_cov, c(obs_min / 60, 6, 8, 12, 16, 20, 24))
+
+eval_typ <- bind_rows(lapply(model_names, function(nm) {
+  solve_typical(nm, ev_eval) |>
+    mutate(model = model_labels[[nm]])
+}))
+
+eval_typ |>
+  group_by(model, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time after injection (h)", y = "Iohexol plasma concentration (mg/L)",
+    colour = NULL, fill = NULL,
+    caption = paste(
+      "Population predictions (no random effects) for 150 evaluation-like",
+      "patients: median and 90% range of the covariate-driven predictions."
+    )
+  ) +
+  theme_minimal()
+
+eval_typ |>
+  dplyr::filter(time == 24) |>
+  group_by(model) |>
+  summarise(median_c24 = median(Cc), .groups = "drop") |>
+  mutate(median_c24 = signif(median_c24, 3)) |>
+  dplyr::rename("Model" = model, "Median 24-h prediction (mg/L)" = median_c24) |>
+  knitr::kable(caption = "Population-predicted iohexol concentration at 1440 min.")
+```
+
+# PKNCA validation
+
+A 150-patient cohort per model, with development-group covariates and a rich
+sampling grid (0-72 h), checks that the non-compartmental clearance recovers
+each simulated patient's own clearance. The only comparable published NCA-type
+quantity is the typical clearance of the no-covariate model (2.97 L/h), which
+is compared with that model's cohort median.
+
+```{r pknca}
+set.seed(667)
+nca_cov <- make_cohort(150, "development") |>
+  mutate(id = row_number()) |>
+  dplyr::select(-group)
+nca_grid <- c(0, 2, 5, 10, 15, 20, 30, 45) / 60
+nca_grid <- c(nca_grid, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 30, 36, 48, 60, 72)
+ev_nca <- make_events(nca_cov, nca_grid)
+
+rxode2::rxSetSeed(1440)
+sim_nca_raw <- bind_rows(lapply(model_names, function(nm) {
+  as.data.frame(rxode2::rxSolve(
+    readModelDb(nm), ev_nca,
+    returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+  )) |>
+    mutate(treatment = model_labels[[nm]])
+}))
+
+# The time-0 observation is the post-bolus concentration dose / vc, the
+# correct C0 for an intravascular bolus. Cc is the noise-free prediction.
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+stopifnot(all(tapply(sim_nca$time, paste(sim_nca$treatment, sim_nca$id), min) == 0))
+
+dose_df <- sim_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_cl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  dplyr::select(treatment, id, cl_nca = PPORRES) |>
+  dplyr::left_join(
+    sim_nca_raw |> dplyr::distinct(treatment, id, cl),
+    by = c("treatment", "id")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (cl_nca - cl) / cl)
+
+nca_cl |>
+  group_by(treatment) |>
+  summarise(
+    median_cl = median(cl_nca),
+    median_pct = median(pct_diff),
+    q90_abs_pct = quantile(abs(pct_diff), 0.9),
+    .groups = "drop"
+  ) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Model" = treatment, "Median NCA CL (L/h)" = median_cl,
+    "Median % vs own CL" = median_pct, "90th pct of |% diff|" = q90_abs_pct
+  ) |>
+  knitr::kable(caption = "NCA clearance against each simulated patient's model clearance.")
+
+# Each patient's NCA clearance must recover that patient's own clearance;
+# the residual is trapezoidal error on the steep early phase.
+stopifnot(
+  !anyNA(nca_cl$pct_diff),
+  abs(median(nca_cl$pct_diff)) < 2,
+  quantile(abs(nca_cl$pct_diff), 0.9) < 5
+)
+
+nca_nocov <- nca_res
+nca_nocov$result <- dplyr::filter(nca_res$result, treatment == "Without covariates")
+published <- data.frame(treatment = "Without covariates", cl.obs = 2.97)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_nocov,
+  reference = published,
+  by = "treatment",
+  params = "cl.obs",
+  units = c(cl.obs = "L/h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median vs published typical clearance (no-covariate model). * differs by >20%.")
+```
+
+The comparison helper labels clearance `CL/F`; the dose is intravenous, so
+F = 1 and the row is the systemic clearance. The median of a log-normal
+clearance is its typical value, so the cohort median NCA clearance of the
+no-covariate model is expected near 2.97 L/h.
+
+# Not reproduced: optimal sampling times
+
+Part III of the paper (Tables 2-3, Figs. 4-5) identifies optimal sampling
+times by re-estimating each patient's clearance (empirical Bayes estimates)
+from every combination of one to four samples and comparing it with the
+estimate based on all samples. That requires per-patient estimation against
+the observed data, which is not part of a model-library article. The packaged
+models are the population priors those estimates use; with nlmixr2 they can be
+used for the same kind of maximum a posteriori estimation (for example, a
+`posthoc` fit with the parameters held at these values).
+
+# Assumptions and deviations
+
+- **Fitting population.** The Methods state that the fixed effects of the
+  re-estimated models were estimated on the 546-patient model development
+  group, while the Supp. Table 1 legend says the reported models were fitted
+  to previous and additional patients, 667 in total (563 BIS patients with
+  plausible profiles plus the 104 evaluation patients counts the 17 shared
+  patients twice, so the exact composition is not stated). The model metadata
+  record 667 subjects, following the legend of the table the values come from.
+  The covariate-consistency check above, which reproduces the no-covariate
+  clearance from a cohort mixing BIS and referral covariates, supports the
+  legend.
+- **Female percentage.** The Results text says the current population
+  comprised 67% vs 34% female subjects, which matches neither the female nor
+  the male percentages of Table 1 (33% and 44% female). The model metadata use
+  Table 1.
+- **Covariate reference values.** Eq. 3-4 normalise to 0.9 mg/dL creatinine,
+  1.03 mg/L cystatin C, 77 years and 77 kg, described as the medians of the
+  patients; the same values are used for all three models. The paper writes
+  Eq. 3 only for the full covariate set; the without-cystatin C model uses it
+  with the cystatin C term removed.
+- **Assays and units.** Creatinine is in mg/dL and cystatin C in mg/L (Table 1
+  units); the assay methods are not restated in this paper.
+- **Residual error.** Supp. Table 1 gives Sigma(1,1) and Sigma(2,2) as the
+  variances of `y = IPRED (1 + eps1) + eps2` with IPRED in ug/mL; the model uses
+  their square roots as `propSd` and `addSd` (mg/L).
+- **Peripheral compartment labels.** Supp. Table 1 lists Q1/V2 and Q2/V3
+  without saying which is the fast compartment. They are mapped to
+  `peripheral1` and `peripheral2` in the same order as the predecessor model
+  `Taubert_2018_iohexol`; with these estimates V3/Q2 (Q2/V3 about 2.4 1/h) is
+  the faster-equilibrating compartment, as in 2018.
+- **Virtual cohorts.** Covariates are drawn from the Table 1 means and SDs
+  (log-normal creatinine, cystatin C and weight; normal age truncated at 70
+  years; Bernoulli sex), independently of one another. The real covariates are
+  correlated (creatinine and cystatin C strongly so), which widens the spread
+  of simulated clearances somewhat but does not move the centre of any check.
+- **Dose administration.** A 3235 mg intravenous bolus into `central`
+  (Methods: 'intravenous bolus administration').
+- **Digitised values.** The Supp. Fig. 2 observed medians were read from the
+  published figure by the maintainers; their uncertainty is a few percent.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-05).

@@ -1,0 +1,348 @@
+---
+title: "Trastuzumab/T-DM1 binding-site-barrier sphere model (Bordeau 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trastuzumab/T-DM1 binding-site-barrier sphere model (Bordeau 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bordeau_2022_trastuzumabEmtansine_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bordeau_2022_trastuzumabEmtansine_mouse_qsp"))$description`
+* Article: <https://doi.org/10.3389/fphar.2022.837744>
+
+This is a mechanistic (quantitative systems pharmacology) model, so the
+validation below uses structural and mass-balance checks rather than a
+population NCA comparison: a steady-state hold of the HER2 antigen pool, the
+within-tumor binding-site-barrier (BSB) concentration gradient across the five
+sphere layers, the effect of co-administered inhibitor 1HE on outer-layer
+penetration, and the tumor-growth survival times against the published values.
+A light PKNCA characterisation of simulated plasma T-DM1 exposure is included;
+the paper reports no plasma NCA table (systemic PK is a two-compartment fit,
+Supplementary Table 1), so there is nothing to compare it against.
+
+# Population
+
+The model was built for HER2+ human tumor xenografts in mice. Systemic
+two-compartment PK for trastuzumab and for the anti-idiotype single-domain
+antibody 1HE was fit (ADAPT 5) to plasma data from non-tumor-bearing
+Swiss-Webster mice dosed intravenously at 0.1, 1 and 10 mg/kg (Supplementary
+Figures 1-2, Supplementary Table 1), assuming a 25 g body weight. The tumor
+model represents a single tumor blood vessel with a 75 um inter-vessel radius,
+surrounded by five 15 um concentric layers; efficacy was evaluated in NCI-N87
+gastric-carcinoma xenografts (~250 mm^3 at dosing) and the total trastuzumab
+tumor-uptake check against SKOV3 ovarian-carcinoma xenografts (Tables 1-2).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Bordeau_2022_trastuzumabEmtansine_mouse_qsp")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source table; the
+table below collects the structure.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Systemic PK (CP1-CP5, CT1-CT5) | n/a | Section 2.11 |
+| Tumor layer A ODEs (CTA1-CTA14) | n/a | Section 2.12 |
+| Tumor growth ODE (A1) | n/a | Section 2.12, Eq A1 |
+| `cl1`, `vctd`, `vptd`, `cld1` (T-DM1/tras 2-cmt) | 1.0e-5, 2.1e-3, 2.2e-3, 8.4e-5 | Table 2; Supplementary Table 1 |
+| `cl2`, `vcih`, `vpih`, `cld2d` (1HE 2-cmt) | 1.9e-2, 2.3e-3, 6.6e-3, 5.2e-3 | Table 2; Supplementary Table 1 |
+| `cldec` (deconjugation) | 1.5e-5 | Table 2 (Bender 2014; Singh 2016) |
+| `dar` | 3.5 | Table 2 |
+| `konI`, `koffI` (1HE:T-DM1) | 0.89, 0.04 | Table 2 (Bordeau 2021) |
+| `konA`, `koffA` (trastuzumab:HER2) | 2.6, 1.3 | Table 2 (Bostrom 2011) |
+| `konD`, `koffD`, `tub` (DM1:tubulin) | 0.018, 0.55, 14750 | Table 2 (Shah 2012; Goldmacher 2015) |
+| `kloss`, `kint`, `ag0` | 0.14, 0.049, 2075 | Table 2 |
+| `kgex`, `kkillmax`, `km`, `killmin` | 3e-3, 0.014, 800, 120 | Table 2 (Menezes 2020) |
+| `hct`, `vf` | 0.45, 0.24 | Table 2 |
+| layer volumes `vla..vle`, surfaces `saa..sad`, `w`, `vsa` | Table 1 | Table 1 |
+| `dmab`, `dinh`, `p1`, `p2` | 4.7e-4, 5.1e-2, 1.0e-3, 1.7e-3 | Tables 1-2 |
+| `tv0_mm3` (initial tumor volume) | 250 | Methods / Figure 7 |
+
+# Dosing helper
+
+Systemic and tumor states are concentrations (nM), so an IV bolus is entered as
+the central-compartment concentration increment it produces: dose amount divided
+by the central volume. Molecular weights: ~148 kDa for the trastuzumab backbone
+(T-DM1 and naked trastuzumab), ~15 kDa for the single-domain 1HE.
+
+```{r doses}
+mod <- readModelDb("Bordeau_2022_trastuzumabEmtansine_mouse_qsp")
+
+bw <- 0.025 # kg, assumed mouse body weight
+mw_tras <- 148000 # g/mol
+mw_1he <- 15000 # g/mol
+vctd <- 2.1e-3 # L, T-DM1/trastuzumab central volume (Table 2 V1)
+vcih <- 2.3e-3 # L, 1HE central volume (Table 2 V3)
+
+dose_nM <- function(mgkg, mw, vol_L) mgkg * bw * 1e-3 / mw * 1e9 / vol_L
+
+amt_tdm1 <- dose_nM(1.8, mw_tras, vctd) # 1.8 mg/kg T-DM1 -> central nM
+amt_tras <- dose_nM(10, mw_tras, vctd) # 10 mg/kg naked trastuzumab
+# 1HE co-administered in molar excess so T-DM1 is fully complexed at dosing.
+# The on-disk paper states co-administration / pre-formed complex but not the
+# exact 1HE dose; the maintainers use a 5:1 molar excess over T-DM1, which
+# saturates both T-DM1 arms. Results are qualitatively robust above ~2:1.
+nmol_tdm1 <- 1.8 * bw * 1e-3 / mw_tras * 1e9
+amt_1he <- 5 * nmol_tdm1 / vcih
+c(amt_tdm1 = amt_tdm1, amt_tras = amt_tras, amt_1he = amt_1he)
+```
+
+# Simulation scenarios
+
+```{r scenarios}
+tgrid <- seq(0, 1500, by = 1) # hours (0-62.5 days)
+
+solve_scn <- function(doses) {
+  # doses: named list cmt -> amt (nM, IV bolus at t = 0); empty for PBS control
+  ev <- rxode2::et(tgrid)
+  for (cmt in names(doses)) {
+    ev <- ev |> rxode2::et(amt = doses[[cmt]], cmt = cmt, time = 0)
+  }
+  as.data.frame(rxode2::rxSolve(mod, ev, method = "lsoda"))
+}
+
+sim_pbs <- solve_scn(list())
+sim_tras <- solve_scn(list(cp_tras = amt_tras))
+sim_tdm1 <- solve_scn(list(cp_tdm1 = amt_tdm1))
+sim_combo <- solve_scn(list(cp_tdm1 = amt_tdm1, cp_inh = amt_1he))
+
+stopifnot(
+  !anyNA(sim_pbs$tumvol_mm3), !anyNA(sim_tdm1$tumvol_mm3),
+  !anyNA(sim_combo$tdm1bound_e)
+)
+```
+
+# Mechanistic check: HER2 antigen pool holds at baseline
+
+With no drug, free HER2 in every layer must stay at the baseline antigen
+concentration `ag0` (= 2075 nM): synthesis `ksyn = kint * ag0` exactly balances
+internalisation, the steady state that sets the initial condition.
+
+```{r her2-steadystate}
+her2_cols <- c("ta_her2", "tb_her2", "tc_her2", "td_her2", "te_her2")
+her2_range <- range(as.matrix(sim_pbs[, her2_cols]))
+her2_range
+stopifnot(
+  # HER2 pool never drifts from 2075 nM in the untreated tumor.
+  abs(her2_range - 2075) < 1e-3
+)
+```
+
+# Replicate Figure 4: within-tumor binding-site-barrier gradient
+
+T-DM1 bound to HER2 (the sum of T-DM1:HER2, T-DM1:(HER2)2 and T-DM1:1HE-HER2)
+is highest in the perivascular layer A and falls steeply toward the distal
+layer E -- the binding-site barrier. Co-administration of 1HE shifts
+distribution outward, raising the distal-layer (E) exposure.
+
+```{r figure-4}
+bound_cols <- paste0("tdm1bound_", c("a", "b", "c", "d", "e"))
+layer_lab <- c(a = "A (perivascular)", b = "B", c = "C", d = "D", e = "E (distal)")
+
+gather_bound <- function(sim, arm) {
+  sim |>
+    dplyr::select(time, dplyr::all_of(bound_cols)) |>
+    tidyr::pivot_longer(-time, names_to = "layer", values_to = "bound") |>
+    dplyr::mutate(
+      layer = layer_lab[sub("tdm1bound_", "", layer)],
+      arm = arm
+    )
+}
+
+fig4 <- dplyr::bind_rows(
+  gather_bound(sim_tdm1, "T-DM1 alone"),
+  gather_bound(sim_combo, "T-DM1 + 1HE")
+)
+
+ggplot(fig4, aes(time, bound, colour = layer)) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (h)", y = "T-DM1 bound to HER2 (nM)",
+    colour = "Tumor layer",
+    title = "Figure 4 -- within-tumor T-DM1:HER2 by layer",
+    caption = "Replicates Figure 4A/B of Bordeau 2022."
+  )
+
+peak_bound <- fig4 |>
+  dplyr::group_by(arm, layer) |>
+  dplyr::summarise(peak = max(bound), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = arm, values_from = peak)
+peak_bound |>
+  dplyr::rename("Tumor layer" = layer) |>
+  knitr::kable(digits = 1, caption = "Peak T-DM1 bound to HER2 by layer (nM).")
+
+peak_e_alone <- max(sim_tdm1$tdm1bound_e)
+peak_e_combo <- max(sim_combo$tdm1bound_e)
+peak_a_alone <- max(sim_tdm1$tdm1bound_a)
+peak_e_alone
+peak_e_combo
+stopifnot(
+  # Binding-site barrier: perivascular layer A sees far more bound T-DM1 than
+  # the distal layer E when T-DM1 is given alone (steep gradient).
+  peak_a_alone > 5 * peak_e_alone,
+  # 1HE co-administration increases distal-layer (E) T-DM1 penetration.
+  peak_e_combo > peak_e_alone
+)
+```
+
+# Replicate Figure 7: tumor growth and survival time
+
+Survival time is the time for a tumor to reach 1200 mm^3. The untreated (PBS)
+tumor is the cleanest anchor -- its growth has no dose ambiguity -- and should
+reach 1200 mm^3 at ~21-22 days, matching the observed PBS median survival.
+Naked trastuzumab, to which NCI-N87 is insensitive, tracks PBS; T-DM1 delays
+growth; T-DM1 + 1HE delays it further.
+
+```{r figure-7}
+surv_time_d <- function(sim) {
+  idx <- which(sim$tumvol_mm3 >= 1200)
+  if (length(idx) == 0) return(NA_real_)
+  sim$time[idx[1]] / 24
+}
+
+tmax_d <- max(tgrid) / 24
+sim_surv <- c(
+  surv_time_d(sim_pbs), surv_time_d(sim_tras),
+  surv_time_d(sim_tdm1), surv_time_d(sim_combo)
+)
+surv <- tibble::tibble(
+  Arm = c("PBS", "Trastuzumab 10 mg/kg", "T-DM1 1.8 mg/kg", "T-DM1 + 1HE"),
+  # NA = tumor never reached 1200 mm^3 within the simulated window (censored).
+  `Simulated survival (days)` = ifelse(
+    is.na(sim_surv), sprintf("> %.1f (censored)", tmax_d), sprintf("%.1f", sim_surv)
+  ),
+  `Observed median survival (days)` = c("21", NA, "29", "42")
+)
+surv |> knitr::kable(caption = "Time to 1200 mm^3 vs Bordeau 2022.")
+
+growth <- dplyr::bind_rows(
+  dplyr::transmute(sim_pbs, time, tumvol_mm3, arm = "PBS"),
+  dplyr::transmute(sim_tras, time, tumvol_mm3, arm = "Trastuzumab 10 mg/kg"),
+  dplyr::transmute(sim_tdm1, time, tumvol_mm3, arm = "T-DM1 1.8 mg/kg"),
+  dplyr::transmute(sim_combo, time, tumvol_mm3, arm = "T-DM1 + 1HE")
+)
+ggplot(growth, aes(time / 24, tumvol_mm3, colour = arm)) +
+  geom_line() +
+  geom_hline(yintercept = 1200, linetype = "dashed") +
+  labs(
+    x = "Time (days)", y = "Tumor volume (mm^3)", colour = "Arm",
+    title = "Figure 7 -- NCI-N87 xenograft growth by treatment",
+    caption = "Replicates Figure 7 of Bordeau 2022 (median/typical-value trajectories)."
+  )
+
+pbs_surv <- surv_time_d(sim_pbs)
+tras_surv <- surv_time_d(sim_tras)
+tdm1_surv <- surv_time_d(sim_tdm1)
+combo_surv <- surv_time_d(sim_combo)
+stopifnot(
+  # Untreated tumor reaches 1200 mm^3 near the observed PBS median (21-22 d).
+  pbs_surv > 18, pbs_surv < 26,
+  # NCI-N87 is insensitive to naked trastuzumab: tracks PBS (within a few days).
+  abs(tras_surv - pbs_surv) < 5,
+  # T-DM1 extends survival beyond PBS.
+  tdm1_surv > pbs_surv,
+  # Adding 1HE is at least as effective as T-DM1 alone: the combo tumor reaches
+  # 1200 mm^3 later than T-DM1 alone, or not at all within the window (NA).
+  is.na(combo_surv) | combo_surv > tdm1_surv
+)
+```
+
+Co-administered 1HE lengthens survival beyond T-DM1 alone here -- at the assumed
+5:1 molar excess the combo tumor does not reach 1200 mm^3 within the simulated
+window. The *magnitude* of this benefit depends on the assumed 1HE dose/ratio
+(see Assumptions), and the published median-survival gain was modest (29 -> 42
+days, within the ~30% growth variability that required ~300 mice for 80% power),
+so the exact survival day is reported descriptively rather than gated against the
+figure.
+
+
+# PKNCA: simulated plasma T-DM1 exposure
+
+Characterisation only -- the paper reports the systemic PK as a two-compartment
+fit (Supplementary Table 1), not an NCA table, so there is nothing to compare
+against. `Cc` is the central free-T-DM1 concentration.
+
+```{r pknca}
+sim_nca <- sim_tdm1 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Cc, treatment = "T-DM1 1.8 mg/kg")
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- tibble::tibble(id = 1L, time = 0, amt = amt_tdm1, treatment = "T-DM1 1.8 mg/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+as.data.frame(nca_res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Simulated value" = PPORRES) |>
+  knitr::kable(digits = 3, caption = "Simulated plasma free T-DM1 NCA (no published NCA to compare).")
+```
+
+# Assumptions and deviations
+
+- **1HE co-administration dose.** The on-disk paper describes T-DM1 given "in
+  complex with" / "co-administered with" 1HE but does not state the 1HE dose or
+  molar ratio in the full text or Supplementary Table 1. The vignette uses a 5:1
+  molar excess of 1HE over T-DM1, enough to saturate both T-DM1 arms at dosing;
+  the qualitative penetration effect is robust above roughly a 2:1 ratio.
+- **Absolute within-tumor T-DM1 concentrations** depend on the simulated dose
+  and on HER2 saturation, so the layer-by-layer peaks here differ from the
+  specific values plotted in Figure 4 (which used a particular dose and Monte
+  Carlo medians); the binding-site-barrier gradient (A > B > C > D > E) and the
+  direction of the 1HE effect are reproduced. Values are presented as simulated,
+  not tuned to the figure.
+- **Deterministic / typical-value trajectories.** The published figures overlay
+  Monte Carlo quartile bands (variability on vascular permeability, antibody
+  diffusion, tumor blood-volume fraction, HER2 antigens/cell, HER2
+  internalisation rate, tumor growth rate and initial tumor volume). The model
+  is deterministic with all parameters fixed to their literature values, so the
+  vignette plots the central (typical-value) trajectory; the band-generating
+  parameters are ordinary model parameters and can be resampled in `rxSolve`.
+- **Growth-dilution term.** The Methods note that growth-containing simulations
+  added a loss term equal to the growth rate to each tumor-species equation
+  (except HER2) for mass balance. The printed disposition equations (CTA1-CTA14)
+  use fixed single-vessel layer volumes and carry no such term; the packaged
+  model implements the printed disposition equations as written, with the
+  separate five-layer growth model (A1) driven by the disposition layers'
+  tubulin-bound DM1.
+- **Vascular geometry.** The vascular permeability-surface-area products are
+  taken directly from Table 1 (`PSpa = p1 * vsa / 10^3`, `PSpa2 = p2 * vsa /
+  10^3`) using the tabulated vascular surface area, because the intermediate
+  vascular-radius / surface-area chain in Table 1 carries unit inconsistencies
+  (the tabulated `VR` and `VSA` do not follow from the listed formulas by naive
+  substitution). The inter-layer diffusion clearances are derived from the
+  Table 1 formula `CLd = D * SA / (10^3 * W)`, which reproduces the tabulated
+  `CLdAB..CLdDE` and `CLdAB2`; the un-tabulated `CLdBC2..CLdDE2` follow the same
+  formula.
+- **Dosing in concentration units.** Because the systemic states are
+  concentrations, an IV bolus is entered as the resulting central concentration
+  (dose amount / central volume); the helper above performs the mg/kg-to-nM
+  conversion with a 25 g body weight and ~148 kDa (antibody) / ~15 kDa (1HE)
+  molecular weights.
+- No correction or erratum notice was found for this article as of 2026-12-07.

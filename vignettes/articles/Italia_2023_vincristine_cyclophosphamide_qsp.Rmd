@@ -1,0 +1,623 @@
+---
+title: "Vincristine + cyclophosphamide neuroblastoma clonal evolution (Italia 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vincristine + cyclophosphamide neuroblastoma clonal evolution (Italia 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Italia_2023_vincristine_cyclophosphamide_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Italia_2023_vincristine_cyclophosphamide_qsp"))$description`
+* Article: <https://doi.org/10.3390/cancers15071986> (open access; Supplementary Materials at <https://www.mdpi.com/article/10.3390/cancers15071986/s1>)
+* Model code: <https://github.com/kywertheim/OptimiseChemoNeuroblastoma> (`Simulation.m`, `GA.m`)
+
+Italia et al. built a deterministic model of clonal evolution in a high-risk
+neuroblastoma tumour during induction chemotherapy with vincristine (VCR, also
+"O") and cyclophosphamide (CPM, also "C"). Nine clones carry none, mild or
+strong genetic resistance to each drug; they share one logistic carrying
+capacity, mutate to their resistance-level neighbours (paper Figure 1) and are
+killed by each drug at a saturable concentration-dependent rate. Phenotypic
+adaptation slows growth and drug kill after prolonged drug exposure. Each drug
+follows first-order PK. The authors then searched, with a genetic algorithm,
+for the schedule of 2-week cycles that minimises the tumour size two weeks
+after the start of the last cycle, for 36 initial clonal compositions
+(paper Figure 2 and Table 2).
+
+```{r load-model}
+ui <- rxode2::rxode(readModelDb("Italia_2023_vincristine_cyclophosphamide_qsp"))
+```
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+No patient data were fitted. The paper simulates one virtual 3-year-old child
+of 80 cm and 15 kg, the child in whom the two clearances were measured
+(paper Section 2; Supplementary Section S3). Every simulated tumour starts at
+half the carrying capacity, `K / 2 = 5e9` cells (about 5 cm^3), split between
+fully sensitive cells and 0-25% resistant cells.
+
+# Source trace
+
+The authors' published MATLAB code is the source for every value, because the
+cytotoxicity values printed in Table 1 do not reproduce the paper's results in
+the units the paper states (next section). Each value below is also traced to
+its printed counterpart.
+
+| Element | Value in the model | Source |
+|---|---|---|
+| Clone ODE (growth, mutation, kill, adaptation) | `d/dt(cells_v<i>_c<j>)` | Paper Eq. 1 and the G, M, D definitions; Supplementary Eq. S3; code `logistic_growth()` |
+| PK ODE | `d/dt(central_*) = -kel * central`, zero-order input | Paper Eq. 2; code `dot y1`, `dot y2` |
+| Adaptation memory | `d/dt(tau_adapt)`, +-1 day/day | Supplementary S1 and S3.4; code `days under drug stress` |
+| `lp` | log(0.008506304804128) 1/h | Table 1 r0,0 = 8.5e-3; code `r_00` |
+| `fgrow_mild`, `fgrow_strong` | 0.90519, 0.97158 | code `a`, `b`; Table 1 r1,0 / r0,0 = 7.7/8.5, r2,0 / r1,0 = 7.5/7.7; Supplementary S3.1 (r1,1 / r1,0 = r1,0 / r0,0) |
+| `lcarrycap` | log(1e10) cells | Table 1 K; code `K` |
+| `fmut` | 1e-4 | Table 1 mu; Supplementary S3.2; code `mu` |
+| `lslope_vcr_v0/v1/v2` | log(2681.9), log(450), log(400) 1/h per ng/mL | code `m1_00`, `m1_01`, `m1_02`; Table 1 40.4, 6.8, 6 (= code / 66.4) |
+| `lsat_vcr`, `satexp_vcr` | log(1.8686e5), 0.66905 | code `alpha_1`, `beta_1`; Table 1 1.122e4, 0.6704 |
+| `lslope_cpm_c0` | log(7.95477e-4) 1/h per umol/L | code `m2_00`; Table 1 3.1474e-6 (= code / 252.8) |
+| `fslope_cpm_c1`, `fslope_cpm_c2` | 0.5, 0.3 | code `m2_01`, `m2_02`; Supplementary S3.3.2 |
+| `lsat_cpm` | log(0.0074581) L/umol (beta2 = 1) | code `alpha_2`; Table 1 alpha2 = 2.9507e-5, beta2 = 1 |
+| `phi1max`, `phi2max` | 1, 2 | Table 1; Supplementary S3.4; code `phi2_max` |
+| `ltaumax` | log(10) day | Table 1 Tmax = 10 days; code `tau_max` |
+| `cthres` | 0.01 (ng/mL + umol/L) | Supplementary S3.4; code `drug_c_th` |
+| `lcl_vcr`, `lcl_cpm` | log(13.68), log(1.77) L/h/m^2 | Supplementary S3; code `CL_VCR_child`, `CL_CPM_child` |
+| `ltbw` | log(0.58) L/kg | Supplementary S3 (total body water 58% of body weight); code `TBW` |
+| `mw_cpm` | 261.086 g/mol | code `CPM_molar_mass` |
+| BSA | `sqrt(HT * WT / 3600)` | Supplementary S3 (Mosteller); code `BSA` |
+| Infusion durations | VCR 48 h, CPM 96 h per 336-h cycle | code `h_admin_VCR = 2*24`, `h_admin_CPM = 4*24` (the paper text says 56 h for CPM) |
+
+```{r ini-table}
+ui$iniDf |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::mutate(value = signif(ifelse(grepl("^l", name), exp(est), est), 6)) |>
+  dplyr::select("Parameter" = name, "Value (back-transformed)" = value, "Fixed" = fix, "Label" = label) |>
+  knitr::kable()
+```
+
+# Units: Table 1 against the authors' code
+
+The paper states that `c_d` is in mg/m^2 (VCR) and g/m^2 (CPM) and gives the
+cytotoxicity parameters in Table 1 in matching units. The code instead works
+in plasma-like concentrations: a VCR dose of `D` mg/m^2 becomes
+`D * 1e6 / (TBW * 1e3) * BSA` ng/mL and a CPM dose of `D` g/m^2 becomes
+`D * BSA / MW / TBW * 1e6` umol/L. The Table 1 values are the code values
+divided by these conversion factors (66.4 for VCR, about 252.8 for CPM), so
+they correspond to concentrations multiplied, not divided, by the factor.
+
+```{r units}
+wt <- 15
+ht <- 80
+bsa <- sqrt(ht * wt / 3600)
+tbw <- 0.58 * wt
+f_vcr <- 1e6 / (tbw * 1e3) * bsa # ng/mL per mg/m^2
+f_cpm <- bsa / 261.086 / tbw * 1e6 # umol/L per g/m^2
+
+code <- c(
+  m1_00 = 2681.9104898293, m1_01 = 450, m1_02 = 400, alpha_1 = 1.868604957378585e5,
+  m2_00 = 0.000795477343442, alpha_2 = 0.007458099157534
+)
+table1 <- c(
+  m1_00 = 40.4, m1_01 = 6.8, m1_02 = 6, alpha_1 = 1.122e4,
+  m2_00 = 3.1474e-6, alpha_2 = 2.9507e-5
+)
+ratio <- code / table1
+data.frame(
+  parameter = names(code), code = format(signif(code, 6)), table1 = format(table1),
+  ratio = format(signif(ratio, 4)),
+  conversion = format(signif(c(f_vcr, f_vcr, f_vcr, f_vcr^0.6704, f_cpm, f_cpm), 4))
+) |>
+  dplyr::rename(
+    "Parameter" = parameter, "Code value" = code, "Table 1 value" = table1,
+    "Code / Table 1" = ratio, "Conversion factor" = conversion
+  ) |>
+  knitr::kable()
+
+# Elimination rates for this child reproduce Table 1 (z1 = 0.91, z2 = 0.12 1/h).
+z_vcr <- 13.68 * bsa / tbw
+z_cpm <- 1.77 * bsa / tbw
+stopifnot(
+  abs(ratio[["m1_00"]] / f_vcr - 1) < 0.01,
+  abs(ratio[["m1_01"]] / f_vcr - 1) < 0.01,
+  abs(ratio[["m1_02"]] / f_vcr - 1) < 0.01,
+  abs(ratio[["alpha_1"]] / f_vcr^0.6704 - 1) < 0.01,
+  abs(ratio[["m2_00"]] / ratio[["alpha_2"]] - 1) < 0.001,
+  abs(ratio[["m2_00"]] / f_cpm - 1) < 0.01,
+  round(z_vcr, 2) == 0.91,
+  round(z_cpm, 2) == 0.12
+)
+```
+
+At the steady-state concentration of a maximum-tolerated-dose infusion, the
+Table 1 values in the stated units give kill rates far below the 0.0085 1/h
+growth rate of the sensitive clone, so a tumour treated that way would grow to
+its carrying capacity. The code values give a CPM kill rate several times the
+growth rate, consistent with the shrinking tumours of paper Figure 3:
+
+```{r kill-compare}
+css_vcr_m2 <- 2 / 48 / z_vcr # mg/m^2, plateau of a 2 mg/m^2 / 48 h infusion
+css_cpm_m2 <- 2 / 96 / z_cpm # g/m^2, plateau of a 2 g/m^2 / 96 h infusion
+kill_table1 <- c(
+  vcr = 40.4 * css_vcr_m2 / (1 + 1.122e4 * css_vcr_m2^0.6704),
+  cpm = 3.1474e-6 * css_cpm_m2 / (1 + 2.9507e-5 * css_cpm_m2)
+)
+cv <- css_vcr_m2 * f_vcr
+cc <- css_cpm_m2 * f_cpm
+kill_code <- c(
+  vcr = code[["m1_00"]] * cv / (1 + code[["alpha_1"]] * cv^0.6690469279),
+  cpm = code[["m2_00"]] * cc / (1 + code[["alpha_2"]] * cc)
+)
+data.frame(drug = c("VCR", "CPM"), table1 = signif(kill_table1, 3), code = signif(kill_code, 3)) |>
+  dplyr::rename(
+    "Drug" = drug, "Kill rate, Table 1 units (1/h)" = table1,
+    "Kill rate, code units (1/h)" = code
+  ) |>
+  knitr::kable()
+stopifnot(all(kill_table1 < 0.0085 / 5), kill_code[["cpm"]] > 2 * 0.0085)
+```
+
+# Simulation helpers
+
+Doses are absolute amounts in mg: `dose per m^2 x BSA`, with CPM doses
+converted from g to mg. Each cycle lasts 336 h; VCR is infused over its first
+48 h and CPM over its first 96 h. The clones are seeded at time 0 with
+`inits`. Observation rows sit on the `cells_v0_c0` state; every row returns
+all states and the outputs `tumor_cells`, `frac_sens`, `Cc_vcr` and `Cc_cpm`.
+
+```{r helpers}
+make_events <- function(dose_vcr, dose_cpm, wt = 15, ht = 80, by = 6) {
+  stopifnot(length(dose_vcr) == length(dose_cpm))
+  bsa <- sqrt(ht * wt / 3600)
+  n_cyc <- length(dose_vcr)
+  t0 <- 336 * (seq_len(n_cyc) - 1)
+  doses <- rbind(
+    data.frame(time = t0, evid = 1L, cmt = "central_vcr", amt = dose_vcr * bsa, dur = 48),
+    data.frame(time = t0, evid = 1L, cmt = "central_cpm", amt = dose_cpm * 1000 * bsa, dur = 96)
+  )
+  doses <- doses[doses$amt > 0, ]
+  obs <- data.frame(time = seq(0, 336 * n_cyc, by = by), evid = 0L, cmt = "cells_v0_c0", amt = 0, dur = 0)
+  ev <- rbind(doses, obs)
+  ev$id <- 1L
+  ev$WT <- wt
+  ev$HT <- ht
+  ev[order(ev$time, -ev$evid), ]
+}
+
+make_inits <- function(pct, type) {
+  n0 <- 5e9
+  res <- n0 * pct / 100
+  init <- c(cells_v0_c0 = n0 - res)
+  extra <- switch(type,
+    sens = numeric(0),
+    o_mild = c(cells_v1_c0 = res),
+    o_strong = c(cells_v2_c0 = res),
+    c_mild = c(cells_v0_c1 = res),
+    c_strong = c(cells_v0_c2 = res),
+    both_mild = c(cells_v1_c0 = res / 2, cells_v0_c1 = res / 2),
+    both_strong = c(cells_v2_c0 = res / 2, cells_v0_c2 = res / 2),
+    all_clones = c(cells_v1_c0 = res / 3, cells_v0_c1 = res / 3, cells_v2_c0 = res / 6, cells_v0_c2 = res / 6),
+    stop("unknown composition ", type)
+  )
+  c(init, extra)
+}
+
+simulate_schedule <- function(dose_vcr, dose_cpm, pct, type, by = 6) {
+  out <- rxode2::rxSolve(ui, make_events(dose_vcr, dose_cpm, by = by),
+    inits = make_inits(pct, type), returnType = "data.frame"
+  )
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+
+final_size <- function(dose_vcr, dose_cpm, pct, type) {
+  out <- simulate_schedule(dose_vcr, dose_cpm, pct, type, by = 336)
+  out$tumor_cells[nrow(out)]
+}
+```
+
+# Pharmacokinetics (PKNCA)
+
+One cycle at the maximum tolerated doses. The area under the curve of a
+one-compartment linear model is `dose / CL`, in the model's concentration
+units: `dose_mg * 1000 / CL` ng h/mL for VCR and
+`dose_mg / MW * 1000 / CL` umol h/L for CPM, with `CL` the clearance per m^2
+times BSA.
+
+```{r pk}
+pk <- simulate_schedule(2, 2, 0, "sens", by = 1)
+pk <- pk |>
+  dplyr::filter(time <= 336) |>
+  dplyr::select(id, time, Cc_vcr, Cc_cpm) |>
+  tidyr::pivot_longer(c(Cc_vcr, Cc_cpm), names_to = "drug", values_to = "conc") |>
+  dplyr::mutate(drug = ifelse(drug == "Cc_vcr", "vincristine", "cyclophosphamide"))
+# Undershoot below zero is solver noise of the order of atol.
+stopifnot(all(pk$conc >= -1e-6 * max(pk$conc)))
+# Drop the numerically-zero tail after the peak (VCR falls below 1e-6 of its
+# peak within a day of the infusion end) so the half-life fit does not follow
+# integrator noise; the AUC lost there is below 1e-6 of the total.
+pk <- pk |>
+  dplyr::mutate(conc = pmax(conc, 0)) |>
+  dplyr::group_by(drug) |>
+  dplyr::filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc)) |>
+  dplyr::ungroup()
+
+ggplot(pk, aes(time, conc)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (VCR ng/mL; CPM umol/L)", title = "One cycle at the maximum tolerated doses")
+
+dose_df <- data.frame(
+  id = 1L, time = 0,
+  drug = c("vincristine", "cyclophosphamide"),
+  dose = c(2 * bsa, 2 * 1000 * bsa)
+)
+conc_obj <- PKNCA::PKNCAconc(dplyr::filter(pk, !is.na(conc)), conc ~ time | drug + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | drug + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+expected_auc <- c(
+  vincristine = 2 * bsa * 1000 / (13.68 * bsa),
+  cyclophosphamide = 2 * 1000 * bsa / 261.086 * 1000 / (1.77 * bsa)
+)
+expected_thalf <- c(vincristine = log(2) / z_vcr, cyclophosphamide = log(2) / z_cpm)
+auc_tab <- nca_res |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::select(drug, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    auc_expected = expected_auc[drug],
+    thalf_expected = expected_thalf[drug]
+  )
+auc_tab |>
+  dplyr::rename(
+    "Drug" = drug, "AUC0-inf (PKNCA)" = aucinf.obs, "AUC0-inf = dose / CL" = auc_expected,
+    "t1/2 (PKNCA, h)" = half.life, "t1/2 = ln 2 / z (h)" = thalf_expected
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  all(abs(auc_tab$aucinf.obs / auc_tab$auc_expected - 1) < 0.02),
+  all(abs(auc_tab$half.life / auc_tab$thalf_expected - 1) < 0.02)
+)
+```
+
+The paper reports no NCA for these drugs; the check confirms that the PK layer
+eliminates each dose with the stated clearance and the Table 1 rate constants
+z1 = 0.91 and z2 = 0.12 1/h.
+
+# Default schedule on a fully sensitive tumour
+
+The paper's default schedule (VCR and CPM at their maximum tolerated doses for
+eight cycles, like rapid COJEC) leaves "almost one percent" of the initial
+cells, "94.61%" of them still fully sensitive (paper Section 3).
+
+```{r default}
+def <- simulate_schedule(rep(2, 8), rep(2, 8), 0, "sens")
+def_end <- def[nrow(def), ]
+data.frame(
+  quantity = c("Final size (% of initial 5e9 cells)", "Fully sensitive share at the end (%)"),
+  simulated = c(100 * def_end$tumor_cells / 5e9, 100 * def_end$frac_sens),
+  paper = c("almost 1", "94.61")
+) |>
+  dplyr::rename("Quantity" = quantity, "Simulated" = simulated, "Paper" = paper) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  def_end$tumor_cells / 5e9 > 0.003, def_end$tumor_cells / 5e9 < 0.015,
+  def_end$frac_sens > 0.90, def_end$frac_sens < 0.97
+)
+```
+
+# Replicating Table 2
+
+Each row of paper Table 2 gives the final cell count `N` under the optimal
+schedule of paper Figure 2 and the gain `G = (N_MTD - N) / N_MTD x 100` relative
+to the default eight-cycle schedule. The optimal doses below are the values
+printed in the cells of Figure 2 (VCR in mg/m^2, CPM in g/m^2).
+
+```{r schedules}
+mtd <- function(n) rep(2, n)
+sched <- list(
+  o_mild = list(
+    `5` = list(v = c(0, 0, 1.935, 1.995, 2, 2, 2, 2, 2), c = mtd(9)),
+    `10` = list(v = c(0, 0, 1.935, 1.995, 2, 2, 2, 2, 2), c = mtd(9)),
+    `15` = list(v = c(0, 0, 1.935, 1.995, 2, 2, 2, 2, 2), c = mtd(9)),
+    `20` = list(v = c(0, 0, 1.951, 2, 1.939, 1.972, 1.946, 1.976, 1.99), c = mtd(9)),
+    `25` = list(v = c(0, 0, 1.931, 1.69, 1.939, 1.972, 1.946, 1.976, 1.99), c = mtd(9))
+  ),
+  o_strong = list(
+    `5` = list(v = c(0, 0, 1.78, 1.948, 2, 1.982, 2, 1.999, 2, 2, 2, 2), c = mtd(12)),
+    `10` = list(v = c(0, 0, 0, 1.938, 1.997, 1.988, 2, 1.995, 2, 1.996, 2, 2), c = mtd(12)),
+    `15` = list(v = c(0, 0, 0, 2, 1.985, 1.978, 1.996, 1.983, 1.999, 1.984, 1.999, 2), c = mtd(12)),
+    `20` = list(v = c(0, 0, 0, 1.866, 2, 1.925, 2, 1.994, 1.976, 1.994, 1.976, 1.994), c = mtd(12)),
+    `25` = list(v = c(0, 0, 0, 1.87, 2, 1.929, 1.961, 1.937, 1.965, 1.937, 1.965, 1.981), c = mtd(12))
+  ),
+  c_mild = setNames(rep(list(list(v = mtd(6), c = mtd(6))), 5), c(5, 10, 15, 20, 25)),
+  c_strong = list(
+    `5` = list(v = c(2, 1.751, 1.626, 1.622, 1.595, 1.602, 1.71, 2, 2, 2, 2, 2), c = c(rep(0, 7), 0.008, 2, 2, 2, 2)),
+    `10` = list(v = c(2, 1.747, 1.621, 1.616, 1.588, 1.595, 1.702, 1.998, 2, 2, 2, 2), c = c(rep(0, 7), 0.013, 2, 2, 2, 2)),
+    `15` = list(v = c(2, 1.751, 1.626, 1.622, 1.595, 1.602, 1.71, 2, 2, 2, 2, 2), c = c(rep(0, 8), 0.008, 2, 2, 2)),
+    `20` = list(v = c(2, 1.751, 1.626, 1.622, 1.595, 1.602, 1.71, 2, 2, 2, 2, 2), c = c(rep(0, 8), 0.008, 2, 2, 2)),
+    `25` = list(v = c(2, 1.751, 1.626, 1.622, 1.595, 1.602, 1.71, 2, 2, 2, 2, 2), c = c(rep(0, 8), 0.008, 2, 2, 2))
+  ),
+  both_mild = list(
+    `5` = list(v = mtd(7), c = mtd(7)), `10` = list(v = mtd(6), c = mtd(6)), `15` = list(v = mtd(6), c = mtd(6)),
+    `20` = list(v = mtd(6), c = mtd(6)), `25` = list(v = mtd(6), c = mtd(6))
+  ),
+  both_strong = list(
+    `5` = list(v = mtd(4), c = mtd(4)), `10` = list(v = mtd(4), c = mtd(4)),
+    `15` = list(v = mtd(12), c = c(rep(0, 6), mtd(6))), `20` = list(v = mtd(12), c = c(rep(0, 6), mtd(6))),
+    `25` = list(v = mtd(12), c = c(rep(0, 6), mtd(6)))
+  ),
+  all_clones = list(
+    `5` = list(v = mtd(5), c = mtd(5)), `10` = list(v = mtd(4), c = mtd(4)), `15` = list(v = mtd(4), c = mtd(4)),
+    `20` = list(v = mtd(4), c = mtd(4)), `25` = list(v = mtd(12), c = c(rep(0, 5), mtd(7)))
+  )
+)
+
+# Paper Table 2: N (x 1e8) and G (%).
+table2 <- data.frame(
+  type = rep(names(sched), each = 5),
+  pct = rep(c(5, 10, 15, 20, 25), 7),
+  N_paper = c(
+    1.17, 1.80, 2.38, 2.91, 3.42,
+    0.53, 0.85, 1.11, 1.36, 1.60,
+    4.21, 6.70, 8.70, 10.33, 11.69,
+    9.93, 14.00, 16.67, 19.20, 21.60,
+    3.04, 4.92, 6.40, 7.72, 8.81,
+    7.67, 11.38, 12.27, 12.53, 12.68,
+    5.42, 8.14, 10.05, 11.83, 12.12
+  ) * 1e8,
+  G_paper = c(
+    16.09, 21.18, 21.40, 21.07, 19.46,
+    50.48, 50.29, 51.35, 51.00, 50.25,
+    8.40, 10.10, 8.58, 6.65, 4.79,
+    61.40, 55.89, 51.57, 46.59, 41.49,
+    1.31, 4.30, 4.82, 4.01, 2.98,
+    58.60, 55.02, 57.42, 59.58, 60.92,
+    45.06, 47.17, 46.31, 43.90, 46.95
+  )
+)
+```
+
+```{r table2}
+table2$N_sim <- NA_real_
+table2$N_mtd_sim <- NA_real_
+for (k in seq_len(nrow(table2))) {
+  s <- sched[[table2$type[k]]][[as.character(table2$pct[k])]]
+  table2$N_sim[k] <- final_size(s$v, s$c, table2$pct[k], table2$type[k])
+  table2$N_mtd_sim[k] <- final_size(mtd(8), mtd(8), table2$pct[k], table2$type[k])
+}
+table2 <- table2 |>
+  dplyr::mutate(
+    G_sim = 100 * (N_mtd_sim - N_sim) / N_mtd_sim,
+    N_mtd_paper = N_paper / (1 - G_paper / 100),
+    pct_diff_N = 100 * (N_sim / N_paper - 1),
+    pct_diff_N_mtd = 100 * (N_mtd_sim / N_mtd_paper - 1),
+    diff_G = G_sim - G_paper
+  )
+table2 |>
+  dplyr::transmute(
+    type, pct,
+    N_paper = N_paper / 1e8, N_sim = N_sim / 1e8, pct_diff_N,
+    G_paper, G_sim, diff_G
+  ) |>
+  dplyr::rename(
+    "Resistant clones" = type, "Resistant (%)" = pct,
+    "N paper (1e8)" = N_paper, "N simulated (1e8)" = N_sim, "N difference (%)" = pct_diff_N,
+    "G paper (%)" = G_paper, "G simulated (%)" = G_sim, "G difference (points)" = diff_G
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r table2-check}
+summary_tab <- data.frame(
+  quantity = c(
+    "Optimal-schedule N, % difference", "Default-schedule N_MTD, % difference",
+    "Gain G, difference in points"
+  ),
+  median_abs = c(
+    median(abs(table2$pct_diff_N)), median(abs(table2$pct_diff_N_mtd)),
+    median(abs(table2$diff_G))
+  ),
+  max_abs = c(
+    max(abs(table2$pct_diff_N)), max(abs(table2$pct_diff_N_mtd)),
+    max(abs(table2$diff_G))
+  )
+)
+summary_tab |>
+  dplyr::rename("Quantity" = quantity, "Median absolute" = median_abs, "Maximum absolute" = max_abs) |>
+  knitr::kable(digits = 2)
+# A deterministic model with no random draws: the residual differences come
+# from the solver (the authors used MATLAB ode45 at its default tolerances).
+# A mis-transcribed rate or a wrong infusion length moves these by tens of
+# percent.
+stopifnot(
+  median(abs(table2$pct_diff_N)) < 2,
+  max(abs(table2$pct_diff_N)) < 5,
+  median(abs(table2$pct_diff_N_mtd)) < 2,
+  max(abs(table2$pct_diff_N_mtd)) < 5,
+  max(abs(table2$diff_G)) < 3
+)
+```
+
+All 35 optimal-schedule final sizes and all 35 default-schedule final sizes
+match Table 2 to within the tolerances asserted above, as do the gains.
+
+# Replicating Figure 3
+
+Paper Figure 3 shows the clone trajectories for a tumour with 15% resistant
+cells under strategy A (panel a: mildly VCR-resistant cells, Figure 2 row
+O-mild 15%), strategy B (panel b: strongly CPM-resistant cells, row C-strong
+15%; panel d: strongly VCR- and CPM-resistant cells, row both-strong 15%) and
+strategy C (panel c: mildly CPM-resistant cells, row C-mild 15%). The dashed
+line is the total under the default schedule.
+
+```{r figure3, fig.height = 7}
+panels <- data.frame(
+  panel = c("a: strategy A (O-mild 15%)", "b: strategy B (C-strong 15%)", "c: strategy C (C-mild 15%)", "d: strategy B (both strong 15%)"),
+  type = c("o_mild", "c_strong", "c_mild", "both_strong")
+)
+clone_names <- c(
+  cells_v0_c0 = "S", cells_v1_c0 = "O-mild", cells_v2_c0 = "O-strong",
+  cells_v0_c1 = "C-mild", cells_v0_c2 = "C-strong", tumor_cells = "Total"
+)
+traj <- list()
+for (k in seq_len(nrow(panels))) {
+  s <- sched[[panels$type[k]]][["15"]]
+  opt <- simulate_schedule(s$v, s$c, 15, panels$type[k])
+  ref <- simulate_schedule(mtd(8), mtd(8), 15, panels$type[k])
+  traj[[k]] <- rbind(
+    opt |>
+      dplyr::select(time, dplyr::all_of(names(clone_names))) |>
+      tidyr::pivot_longer(-time, names_to = "state", values_to = "cells") |>
+      dplyr::mutate(series = clone_names[state]),
+    ref |> dplyr::transmute(time, state = "mtd", cells = tumor_cells, series = "MTD")
+  ) |>
+    dplyr::mutate(panel = panels$panel[k])
+}
+traj <- dplyr::bind_rows(traj)
+ggplot(traj, aes(time, cells / 1e9, colour = series, linetype = series == "MTD")) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free") +
+  scale_linetype_manual(values = c(`FALSE` = "solid", `TRUE` = "dashed"), guide = "none") +
+  scale_colour_manual(values = c(
+    S = "grey60", `O-mild` = "cyan3", `O-strong` = "blue", `C-mild` = "gold",
+    `C-strong` = "orange", Total = "black", MTD = "black"
+  )) +
+  labs(x = "Time (h)", y = "Clone size (1e9 cells)", colour = NULL, caption = "Replicates Figure 3 of Italia 2023")
+```
+
+The simulated panels reproduce the published shapes: in panel a the total
+falls to about 1.4e9 cells in the first cycle of CPM alone and regrows to about
+3.9e9 by the end of the cycle; in panel b the strongly CPM-resistant clone
+shrinks under VCR alone while the sensitive clone and the total grow; in
+panel d the strongly VCR-resistant clone expands to dominate the tumour before
+CPM is added.
+
+```{r figure3-check}
+pa <- traj |> dplyr::filter(grepl("^a", panel), series == "Total", time <= 336)
+pb <- traj |> dplyr::filter(grepl("^b", panel), time <= 2016)
+pd <- traj |> dplyr::filter(grepl("^d", panel), time == 2016)
+stopifnot(
+  min(pa$cells) > 1.0e9, min(pa$cells) < 1.8e9,
+  pa$cells[pa$time == 336] > 3.4e9, pa$cells[pa$time == 336] < 4.4e9,
+  with(pb[pb$series == "C-strong", ], cells[time == 2016] < cells[time == 0]),
+  with(pd, cells[series == "O-strong"] > 0.5 * cells[series == "Total"])
+)
+```
+
+# The mutation inflow into clone n2,1
+
+In the authors' code the mutation inflow from clone n2,0 (strongly
+VCR-resistant) into clone n2,1 (strongly VCR- and mildly CPM-resistant) enters
+as `r2,0 * n2,1` instead of `r2,0 * n2,0`, so n2,1 is fed only from the tiny
+n1,1 and n2,2 clones. The packaged model keeps the code's form, because that
+is what produced the published results: it reproduces Table 2 above. With the
+form of paper Eq. 1, n2,1 is fed by the large n2,0 clone, is selected by VCR,
+and changes the final tumour size substantially wherever strongly
+VCR-resistant cells are present at the start. Users who want the model of
+Eq. 1 can apply the same `model()` edit as below; its results then differ
+from the paper's Table 2.
+
+```{r mutation-check}
+ui_eq1 <- ui |>
+  rxode2::model(
+    d/dt(cells_v2_c1) <- crowd * (gr_v2_c1 * (1 - 3 * fmut) + fmut * (gr_v2_c0 + gr_v1_c1 + gr_v2_c2)) -
+      (kv2 + kc1) * cells_v2_c1 / rd
+  )
+eq1_cmp <- data.frame(type = c("o_strong", "both_strong", "all_clones", "c_mild"), pct = 15)
+eq1_cmp$N_code <- NA_real_
+eq1_cmp$N_eq1 <- NA_real_
+eq1_cmp$n21_code <- NA_real_
+eq1_cmp$n21_eq1 <- NA_real_
+for (k in seq_len(nrow(eq1_cmp))) {
+  s <- sched[[eq1_cmp$type[k]]][["15"]]
+  ev <- make_events(s$v, s$c, by = 336)
+  init <- make_inits(15, eq1_cmp$type[k])
+  a <- rxode2::rxSolve(ui, ev, inits = init, returnType = "data.frame")
+  b <- rxode2::rxSolve(ui_eq1, ev, inits = init, returnType = "data.frame")
+  eq1_cmp$N_code[k] <- a$tumor_cells[nrow(a)]
+  eq1_cmp$N_eq1[k] <- b$tumor_cells[nrow(b)]
+  eq1_cmp$n21_code[k] <- a$cells_v2_c1[nrow(a)]
+  eq1_cmp$n21_eq1[k] <- b$cells_v2_c1[nrow(b)]
+}
+eq1_cmp <- eq1_cmp |>
+  dplyr::left_join(dplyr::select(table2, type, pct, N_paper), by = c("type", "pct")) |>
+  dplyr::mutate(pct_change = 100 * (N_eq1 / N_code - 1))
+eq1_cmp |>
+  dplyr::transmute(
+    type, pct,
+    N_paper = N_paper / 1e8, N_code = N_code / 1e8, N_eq1 = N_eq1 / 1e8, pct_change,
+    n21_code = signif(n21_code, 3), n21_eq1 = signif(n21_eq1, 3)
+  ) |>
+  dplyr::rename(
+    "Resistant clones" = type, "Resistant (%)" = pct, "N paper (1e8)" = N_paper,
+    "N code form (1e8)" = N_code, "N Eq. 1 form (1e8)" = N_eq1, "Change (%)" = pct_change,
+    "n2,1 code form" = n21_code, "n2,1 Eq. 1 form" = n21_eq1
+  ) |>
+  knitr::kable(digits = 2)
+# The code form matches Table 2; the Eq. 1 form departs from it for a tumour
+# that starts with strongly VCR-resistant cells, and leaves a tumour without
+# them untouched.
+o_strong <- eq1_cmp[eq1_cmp$type == "o_strong", ]
+c_mild <- eq1_cmp[eq1_cmp$type == "c_mild", ]
+stopifnot(
+  abs(o_strong$N_code / o_strong$N_paper - 1) < 0.05,
+  o_strong$N_eq1 / o_strong$N_paper > 1.5,
+  abs(c_mild$pct_change) < 0.1
+)
+```
+
+# Assumptions and deviations
+
+* **Values from the code, not Table 1.** The cytotoxicity parameters come from
+  the authors' `Simulation.m` and `GA.m` (identical model functions), in ng/mL
+  for VCR and umol/L for CPM. Table 1 prints them divided by the conversion
+  factors (66.4 and about 252.8), and in the units the paper states those
+  values give kill rates too small to shrink any tumour (section "Units"). The
+  VCR saturation exponent is 0.66905 in the code and 0.6704 in Table 1; the
+  code value is used. The growth rates are the code's unrounded values.
+* **CPM infusion over 96 h.** The code infuses each CPM dose over the first
+  96 h of the cycle (`h_admin_CPM = 4*24`); the paper text says 56 h. The
+  96-h infusion reproduces Table 2 and the timing of the trough in Figure 3.
+  The infusion lengths are set in the event table, not in the model.
+* **Doses in absolute mg.** The model takes amounts in mg (dose per m^2 times
+  the Mosteller body surface area), distributes each drug in total body water
+  (0.58 L/kg) and scales the per-m^2 clearances by BSA, as the code does. Body
+  weight `WT` and height `HT` are covariates; the paper uses only 15 kg and
+  80 cm, and other body sizes are an extrapolation of the code's formulas.
+* **Adaptation memory at its bounds.** The code stops the memory level with
+  step switches at 0 and Tmax; the packaged model tapers the rate linearly over
+  the last 1e-4 day before each bound so that the stiff solver does not stall
+  at tau = 0. The memory level differs from the code's by at most 1e-4 day.
+* **Mutation inflow into n2,1** kept as in the code, which differs from paper
+  Eq. 1 and matters for tumours that start with strongly VCR-resistant cells
+  (section above). The code form is the one that reproduces Table 2.
+* **Interclonal competition coefficient.** The code carries a coefficient `c`
+  weighting interclonal against intraclonal competition; it is 1, so every
+  clone sees the same crowding `1 - N_total / K`, and the packaged model writes
+  it that way.
+* **Solver.** The authors integrated with MATLAB `ode45` at its default
+  tolerances (relative 1e-3) with non-negative states; the packaged model is
+  solved with rxode2's defaults. The small differences from Table 2 are
+  consistent with that.
+* **Figure 2 doses** were read from the values printed in the heat-map cells;
+  the cell labels give three decimals.
+* **No variability.** The model has no between-patient variability and no
+  residual error; it simulates one virtual patient deterministically.

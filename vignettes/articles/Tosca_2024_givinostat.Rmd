@@ -1,0 +1,707 @@
+---
+title: "Givinostat in polycythemia vera (Tosca 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Givinostat in polycythemia vera (Tosca 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tosca_2024_givinostat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tosca_2024_givinostat"))$description`
+* Article: <https://doi.org/10.1002/psp4.13087>
+
+Tosca et al. built an in silico trial to choose the dose-adjustment step of a
+planned phase III study of givinostat, a histone-deacetylase inhibitor, in
+polycythemia vera (PV). Its engine is a joint population PK/PD model. A
+two-compartment oral givinostat PK model with a body-weight effect on
+clearance drives three Friberg semi-physiologic chains: platelets (PLT),
+white blood cells (WBC) and hematocrit (HCT). In each chain givinostat
+inhibits the proliferation rate linearly (`Slope * Cc`). A phlebotomy
+removes 10% of the circulating hematocrit over 30 minutes. A logistic model
+gives the probability that a clinician orders a phlebotomy at a given
+hematocrit. A MATLAB control algorithm adjusted each virtual patient's daily
+dose every 2 or 4 weeks from the three counts.
+
+The packaged model carries the PK, the three chains, the phlebotomy loss and
+the phlebotomy probability. The control algorithm is a trial-design rule
+rather than part of the model. It is re-implemented below to replicate the
+paper's Table 2 and Figure 5.
+
+# Population
+
+The PK/PD model was fitted to 46 adults with JAK2V617F-positive PV from the
+phase Ib/II study NCT01761968. Givinostat was given for 24 weeks at starting
+doses of 100 mg/day (13 patients), 150 mg/day (3) or 200 mg/day (30)
+(Material S1), with dose reduction for safety and escalation to at most
+200 mg/day for efficacy. Body weight was summarised as normal with mean
+76.6 kg and SD 16 kg. The paper does not report the age or sex distribution.
+Phlebotomy was allowed when hematocrit was at least 45%. 148 hematocrit
+observations of 45% or more were analysed for the phlebotomy model, and 30 of
+them were followed by a phlebotomy. The PK model was developed separately on
+internal data. Its estimates are printed in Material S2 Tables S2.1 and
+S2.2 and were held fixed during the PD fit.
+
+The same information is available programmatically via
+`readModelDb("Tosca_2024_givinostat")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source. The
+table collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment oral PK with absorption lag, `CP = A(17) / Vc` | -- | Material S3 `$PK` / `$DES` |
+| `lka` (KA) | 0.233 1/h | Table S2.1 (unit printed "1/L") |
+| `lcl` (CL/F) | 181 L/h | Table S2.1 |
+| `lvc` (V2/F) | 171 L | Table S2.1 |
+| `lq` (Q/F) | 33.3 L/h | Table S2.1 |
+| `lvp` (V3/F) | 491 L | Table S2.1 |
+| `ltlag` (ALAG) | 0.221 h | Table S2.1 |
+| `e_wt_cl` | 0.402 | Table S2.1 "Cov Weight" |
+| `etalka`, `etalcl`, `etalvc`, `etalvp` | 0.058, 0.083, 0.490, 0.070 | Table S2.1 |
+| `propSd` (PK) | sqrt(0.092) | Table S2.1 "Sigma" |
+| Friberg chains, `ktr = kprol = kcirc = 4 / MTT`, all states start at Circ0 | -- | Material S2, Model formulation; Material S3 `$DES` |
+| Feedback `(Circ0 / Circ)^gamma`, set to 1 when Circ <= 0.0001 | -- | Material S3 `$DES` |
+| `E_drug = Slope * conc_p` | -- | Methods; Material S2 |
+| `lmtt_plt`, `lmtt_wbc`, `lmtt_hct` | 297, 319, 610 h | Table 1 |
+| `lcirc0_plt`, `lcirc0_wbc`, `lcirc0_hct` | 670, 15 x 10^9/L; 46.1% (0.461) | Table 1 |
+| `lgamma_plt`, `lgamma_wbc`, `lgamma_hct` | 0.142, 0.097, 0.21 | Table 1 |
+| `lslope_plt`, `lslope_wbc`, `lslope_hct` | 3.74, 1.94, 0.313 L/mg | Table 1 (unit printed "L/ng") |
+| PD variances and covariances | see model file | Table 1 |
+| `propSd_PLT`, `propSd_WBC`, `propSd_hct` | sqrt(0.088), sqrt(0.062), sqrt(0.004) | Table 1 |
+| Phlebotomy loss `- kout_phlebotomy * PHLEBOTOMY_ACTIVE * hct` | -- | Methods; Material S3 `$DES` |
+| `lkout_phlebotomy` | -log(0.9) / 0.5 = 0.2107 1/h (fixed) | Methods: "lasting 30 min and with a total reduction of 10%" |
+| `prob_phlebotomy` (0 below 45%, logistic at or above) | -- | Equations 1 and 2 |
+| `logit_ref` (b0) | -29.957 | Results, Probabilistic model for phlebotomy events |
+| `e_hct_logit` (b1) | 0.601 per % | Results, Probabilistic model for phlebotomy events |
+
+```{r model}
+mod <- readModelDb("Tosca_2024_givinostat")
+ui <- rxode2::rxode2(mod)
+mod_typ <- rxode2::zeroRe(ui)
+```
+
+# Steady state without drug
+
+Every chain starts at its circulating baseline, so with no drug and no
+phlebotomy all three counts must stay at Circ0 to solver precision.
+
+```{r baseline}
+# Observation rows name an ODE state; dvid = 1 returns every endpoint column.
+ev_bl <- data.frame(
+  id = 1L, time = c(0, 500, 2000, 5000), amt = 0, evid = 0L,
+  cmt = "central", dvid = 1L, WT = 70, PHLEBOTOMY_ACTIVE = 0
+)
+bl <- rxSolve(mod_typ, ev_bl, returnType = "data.frame")
+bl[, c("time", "PLT", "WBC", "hct")]
+stopifnot(
+  max(abs(bl$PLT / 670 - 1)) < 1e-6,
+  max(abs(bl$WBC / 15 - 1)) < 1e-6,
+  max(abs(bl$hct / 0.461 - 1)) < 1e-6
+)
+```
+
+# Givinostat PK
+
+Under twice-daily dosing at steady state, the AUC over one 12-hour interval
+must equal the dose divided by each subject's own apparent clearance. The
+check below draws a cohort of 50 subjects from the PK variability with the
+phase Ib/II weight distribution. It runs PKNCA on the last dosing interval
+after 14 days of 50 mg b.i.d. (100 mg/day, the phase III starting dose). The
+paper reports no NCA, so the comparison is against this closed form only.
+
+```{r pk-nca}
+rxode2::rxSetSeed(20240313)
+set.seed(20240313)
+n_pk <- 50
+wt_pk <- rnorm(n_pk, 76.6, 16)
+tau <- 12
+t_last <- 13 * 24
+obs_t <- sort(unique(c(t_last + c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12))))
+ev_pk <- bind_rows(
+  data.frame(id = seq_len(n_pk), time = 0, amt = 50, evid = 1L, cmt = "depot",
+             addl = 27L, ii = tau, dvid = NA_integer_),
+  expand.grid(id = seq_len(n_pk), time = obs_t) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", addl = 0L, ii = 0, dvid = 1L)
+) |>
+  mutate(WT = wt_pk[id], PHLEBOTOMY_ACTIVE = 0) |>
+  arrange(id, time, desc(evid))
+# Every eta is drawn; only the PK etas affect Cc.
+sim_pk <- rxSolve(ui, ev_pk, returnType = "data.frame", keep = "WT")
+conc <- sim_pk |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = "50 mg b.i.d.", time_rel = time - t_last) |>
+  select(id, time = time_rel, Cc, treatment)
+dose_df <- data.frame(id = seq_len(n_pk), time = 0, amt = 50,
+                      treatment = "50 mg b.i.d.")
+o_conc <- PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCAdose(dose_df, amt ~ time | treatment + id)
+o_data <- PKNCAdata(o_conc, o_dose,
+                    intervals = data.frame(start = 0, end = tau, auclast = TRUE,
+                                           cmax = TRUE, tmax = TRUE))
+nca <- pk.nca(o_data)
+auc <- as.data.frame(nca$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auclast = PPORRES)
+cl_ind <- sim_pk |> distinct(id, cl)
+chk <- left_join(auc, cl_ind, by = "id") |>
+  mutate(expected = 50 / cl, pct_diff = 100 * (auclast / expected - 1))
+summary(chk$pct_diff)
+# Both sides use each subject's own drawn clearance, so the gap is only the
+# linear-trapezoid error of a 13-point interval (about -0.5%).
+stopifnot(
+  abs(median(chk$pct_diff)) < 1,
+  quantile(abs(chk$pct_diff), 0.9) < 1.5
+)
+summary(nca)
+```
+
+# Steady state under constant exposure
+
+Material S2 ("Mathematical analysis") derives the equilibrium of each chain
+for a constant concentration `c`. Setting `d/dt(prol) = 0` gives
+`(1 - Slope * c) * (Circ0 / Circ)^gamma = 1`, that is
+`Circ = Circ0 * (1 - Slope * c)^(1 / gamma)`. The supplement prints Eq. S2 as
+`(Circ0 / Circ)^gamma = 1 - c * Slope`, with the ratio inverted; see
+Assumptions and deviations. With `c = Dose / (CL * 24 h)` (Eq. S3), the daily
+dose that holds a lineage at a target count is
+`Dose = CL * 24 * (1 - (Circ / Circ0)^gamma) / Slope`.
+
+The table gives that dose for the typical 70 kg patient at each upper
+normal limit. The doses sit in the 50-200 mg/day protocol range, which pins
+the Slope unit as L/mg: in L/ng they would be 1000-fold smaller. A
+constant-rate input into `depot` gives exactly that concentration at steady
+state, since first-order absorption only delays it. The
+solve is checked against the closed form at the same infusion rate. Both
+sides use identical parameters, so the tolerance is tight.
+
+```{r ss-dose}
+th <- ui$theta
+cl_typ <- exp(th[["lcl"]])
+pd_typ <- data.frame(
+  lineage = c("PLT", "WBC", "HCT"),
+  circ0 = exp(c(th[["lcirc0_plt"]], th[["lcirc0_wbc"]], th[["lcirc0_hct"]])),
+  gamma = exp(c(th[["lgamma_plt"]], th[["lgamma_wbc"]], th[["lgamma_hct"]])),
+  slope = exp(c(th[["lslope_plt"]], th[["lslope_wbc"]], th[["lslope_hct"]])),
+  target = c(400, 10, 0.45)
+) |>
+  mutate(dose_mg_day = cl_typ * 24 * (1 - (target / circ0)^gamma) / slope)
+pd_typ |>
+  mutate(target = ifelse(lineage == "HCT", "45%", format(target))) |>
+  select(lineage, circ0, gamma, slope, target, dose_mg_day) |>
+  dplyr::rename("Lineage" = lineage, "Circ0" = circ0, "gamma" = gamma,
+                "Slope (L/mg)" = slope, "Upper normal limit" = target,
+                "Daily dose at the limit (mg/day)" = dose_mg_day) |>
+  knitr::kable(digits = 3)
+
+# Constant-rate infusion of 100 mg/day for 2.5 years, long enough for the
+# slowest chain (MTT 610 h, damped by its feedback) to settle.
+rate <- 100 / 24
+ev_inf <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = rate * 22000, rate = rate, evid = 1L,
+             cmt = "depot", dvid = NA_integer_),
+  data.frame(id = 1L, time = 22000, amt = 0, rate = 0, evid = 0L,
+             cmt = "central", dvid = 1L)
+) |>
+  mutate(WT = 70, PHLEBOTOMY_ACTIVE = 0)
+inf <- rxSolve(mod_typ, ev_inf, returnType = "data.frame",
+               atol = 1e-10, rtol = 1e-10)
+c_ss <- rate / cl_typ
+closed <- pd_typ$circ0 * (1 - pd_typ$slope * c_ss)^(1 / pd_typ$gamma)
+ss_cmp <- data.frame(
+  lineage = pd_typ$lineage,
+  simulated = c(inf$PLT, inf$WBC, inf$hct),
+  closed_form = closed
+) |>
+  mutate(pct_diff = 100 * (simulated / closed_form - 1))
+knitr::kable(ss_cmp, digits = 4)
+stopifnot(
+  abs(inf$Cc / c_ss - 1) < 1e-6,
+  max(abs(ss_cmp$pct_diff)) < 0.1
+)
+```
+
+# Phlebotomy
+
+A phlebotomy sets `PHLEBOTOMY_ACTIVE = 1` for 30 minutes. With the fixed
+loss rate `-log(0.9) / 0.5` 1/h, the circulating hematocrit falls by 10% over
+the procedure (Methods). The chain turns over far more slowly (`4 / 610`
+1/h), so the observed drop is 10% to within a fraction of a per cent.
+
+The procedure is short against the step sizes LSODA takes once every state
+is at rest. In a drug-free patient at baseline, the default solve steps over
+the window entirely and returns no drop. Capping the step with `hmax` (any
+value up to about 1 h) restores it. With givinostat on board the states keep
+moving and the default solve already captures the window; the trial below
+passes `hmax = 1` anyway.
+
+```{r phlebotomy}
+ev_ph <- data.frame(
+  id = 1L, time = c(0, 100, 100.5, 101, 300), amt = 0, evid = 0L,
+  cmt = "central", dvid = 1L, WT = 70,
+  PHLEBOTOMY_ACTIVE = c(0, 1, 0, 0, 0)
+)
+ph <- rxSolve(mod_typ, ev_ph, returnType = "data.frame",
+              covsInterpolation = "locf", hmax = 1)
+ph[, c("time", "hct", "PLT", "WBC")]
+drop_pct <- 100 * (1 - ph$hct[ph$time == 100.5] / ph$hct[ph$time == 100])
+drop_pct
+stopifnot(
+  abs(drop_pct - 10) < 0.2,
+  # Platelets and white cells carry no phlebotomy term.
+  abs(ph$PLT[ph$time == 100.5] / 670 - 1) < 1e-6
+)
+```
+
+The phlebotomy decision model is a Bernoulli draw with probability 0 below
+45% and `expit(b0 + b1 * HCT)` at or above it (Equations 1 and 2). The model
+returns that probability as `prob_phlebotomy`. The curve replicates the
+black line of Figure 3c.
+
+```{r phleb-prob, fig.cap = "Replicates the model curve of Figure 3c of Tosca 2024: probability of a phlebotomy as a function of hematocrit."}
+hct_grid <- seq(44, 56, by = 0.1)
+p_grid <- ifelse(hct_grid >= 45, plogis(-29.957 + 0.601 * hct_grid), 0)
+# The packaged model returns the same curve from its own state.
+ev_pg <- data.frame(id = 1L, time = 0, amt = 0, evid = 0L, cmt = "central",
+                    dvid = 1L, WT = 70, PHLEBOTOMY_ACTIVE = 0)
+p_mod <- vapply(c(46, 50, 54), function(h) {
+  m <- ui |> rxode2::ini(lcirc0_hct = log(h / 100)) |> rxode2::zeroRe()
+  rxSolve(m, ev_pg, returnType = "data.frame")$prob_phlebotomy
+}, numeric(1))
+p_mod
+stopifnot(
+  max(abs(p_mod - plogis(-29.957 + 0.601 * c(46, 50, 54)))) < 1e-8,
+  # Equal odds at HCT = -b0 / b1 = 49.85%.
+  abs(-(-29.957) / 0.601 - 49.845) < 0.001
+)
+ggplot(data.frame(HCT = hct_grid, p = p_grid), aes(HCT, p)) +
+  geom_line() +
+  labs(x = "HCT [%]", y = "Probability of phlebotomy") +
+  theme_bw()
+```
+
+# Typical response at the phase Ib/II doses
+
+Typical-patient (70 kg, no random effects) counts over the 24-week phase
+Ib/II treatment at the three starting doses, given twice daily, with no
+phlebotomy.
+
+```{r typical, fig.cap = "Typical PLT, WBC and HCT during 24 weeks of givinostat at 100, 150 and 200 mg/day (b.i.d.)."}
+doses <- c(100, 150, 200)
+t_obs <- seq(0, 24 * 7 * 24, by = 24)
+ev_typ <- bind_rows(lapply(seq_along(doses), function(k) {
+  bind_rows(
+    data.frame(id = k, time = 0, amt = doses[k] / 2, evid = 1L, cmt = "depot",
+               addl = 24L * 7L * 2L - 1L, ii = 12, dvid = NA_integer_),
+    data.frame(id = k, time = t_obs, amt = 0, evid = 0L, cmt = "central",
+               addl = 0L, ii = 0, dvid = 1L)
+  )
+})) |>
+  mutate(WT = 70, PHLEBOTOMY_ACTIVE = 0) |>
+  arrange(id, time, desc(evid))
+typ <- rxSolve(mod_typ, ev_typ, returnType = "data.frame") |>
+  mutate(dose = paste(doses[id], "mg/day"), HCT = 100 * hct, week = time / 168)
+typ |>
+  select(week, dose, PLT, WBC, HCT) |>
+  pivot_longer(c(PLT, WBC, HCT), names_to = "count") |>
+  ggplot(aes(week, value, colour = dose)) +
+  geom_line() +
+  facet_wrap(~count, scales = "free_y") +
+  labs(x = "Week", y = "PLT, WBC (10^9/L); HCT (%)", colour = NULL) +
+  theme_bw()
+end_typ <- typ |> filter(time == max(t_obs)) |> select(dose, PLT, WBC, HCT)
+knitr::kable(end_typ, digits = 1)
+# More drug lowers every count, and all three fall from baseline.
+stopifnot(
+  all(diff(end_typ$PLT) < 0), all(diff(end_typ$WBC) < 0),
+  all(diff(end_typ$HCT) < 0),
+  all(end_typ$PLT < 670), all(end_typ$HCT < 46.1)
+)
+```
+
+# In silico trial: replicating Table 2 and Figure 5
+
+The paper's simulator generates virtual PV patients, then runs NONMEM and a
+MATLAB control algorithm in turns (Methods; Figure 1; Material S3). The
+re-implementation below follows those steps:
+
+1. **Virtual patients.** Body weight is drawn from N(76.6, 16) kg and all
+   random effects from their multivariate normal distribution. Each is
+   truncated at 2 SD. Patients must have a PV profile
+   (Circ0_PLT > 400 x 10^9/L, Circ0_WBC > 10 x 10^9/L or Circ0_HCT >= 45%)
+   and Circ0_HCT < 50%.
+2. **Day 0.** A phlebotomy is performed if Circ0_HCT >= 45%. Treatment
+   starts at 100 mg/day, given as 50 mg b.i.d.
+3. **Each decision.** At the end of every cycle the counts are observed with
+   proportional residual error truncated at 2 SD. PLT and WBC errors are
+   correlated (Table 1 Sigma(2,1) = 0.043). The Figure 1 rules then apply:
+   * Grade II toxicity (PLT <= 75 or WBC < 3) interrupts treatment.
+   * Grade I toxicity (PLT <= 150 or WBC <= 4) lowers the dose by delta-dose,
+     or interrupts it at 50 mg/day.
+   * Inadequate efficacy (PLT > 400, WBC > 10 or HCT >= 45%) raises the
+     dose by delta-dose, to at most 200 mg/day.
+   * Whenever observed HCT >= 45%, a phlebotomy is drawn with probability
+     `prob_phlebotomy`.
+   * Cycles last 4 weeks on treatment and 2 weeks while interrupted.
+   * An interrupted patient restarts as Figure 1 describes, and is
+     discontinued if toxicity persists after 4 weeks of interruption.
+4. **Endpoints at the end of the 8th cycle.**
+   * Complete hematological response (CHR): observed PLT <= 400,
+     WBC <= 10 and HCT < 45%, with no phlebotomy during the last three cycles.
+   * Patients with at least one grade II toxicity event.
+   * The distribution of the daily dose given in cycle 8.
+
+The paper simulates 10 populations of 120 patients, each replicated 500
+times over the residual error. To keep the article fast, this replication
+runs one population of 200 patients, the same patients under both delta-dose
+arms, with one residual-error replicate per arm. Its percentages therefore
+scatter around the paper's means by roughly the spread of the paper's
+per-trial intervals.
+
+```{r trial-helpers}
+# Individual parameters enter as the model's own eta columns: zeroRe() removes
+# the random-effect distributions, and per-subject etas supplied through
+# `params` then fix each virtual patient.
+draw_patients <- function(n, omega) {
+  sd_eta <- sqrt(diag(omega))
+  out <- list()
+  n_have <- 0
+  while (n_have < n) {
+    m <- 4 * n
+    wt <- rnorm(m, 76.6, 16)
+    eta <- rxode2::rxRmvn(m, rep(0, ncol(omega)), omega)
+    colnames(eta) <- colnames(omega)
+    in_2sd <- abs(wt - 76.6) <= 32 &
+      apply(abs(sweep(eta, 2, sd_eta, "/")) <= 2, 1, all)
+    circ0_plt <- 670 * exp(eta[, "etalcirc0_plt"])
+    circ0_wbc <- 15 * exp(eta[, "etalcirc0_wbc"])
+    circ0_hct <- 46.1 * exp(eta[, "etalcirc0_hct"])
+    pv <- (circ0_plt > 400 | circ0_wbc > 10 | circ0_hct >= 45) & circ0_hct < 50
+    keep <- in_2sd & pv
+    out[[length(out) + 1]] <- data.frame(
+      WT = wt[keep], eta[keep, , drop = FALSE], circ0_hct_pct = circ0_hct[keep]
+    )
+    n_have <- n_have + sum(keep)
+  }
+  pts <- do.call(rbind, out)[seq_len(n), ]
+  pts$id <- seq_len(n)
+  rownames(pts) <- NULL
+  pts
+}
+
+# Proportional residual errors, Table 1: PLT and WBC correlated, each
+# truncated at 2 SD as in the Material S3 $ERROR block.
+draw_ruv <- function(n) {
+  sig <- matrix(c(0.088, 0.043, 0.043, 0.062), 2)
+  bound <- 2 * sqrt(c(0.088, 0.062, 0.004))
+  e <- cbind(rxode2::rxRmvn(n, c(0, 0), sig), rnorm(n, 0, sqrt(0.004)))
+  bad <- abs(e[, 1]) > bound[1] | abs(e[, 2]) > bound[2] | abs(e[, 3]) > bound[3]
+  while (any(bad)) {
+    k <- sum(bad)
+    e[bad, ] <- cbind(rxode2::rxRmvn(k, c(0, 0), sig), rnorm(k, 0, sqrt(0.004)))
+    bad <- abs(e[, 1]) > bound[1] | abs(e[, 2]) > bound[2] | abs(e[, 3]) > bound[3]
+  }
+  e
+}
+
+# Event records for every cycle so far. Doses are b.i.d.; a phlebotomy at a
+# cycle start sets PHLEBOTOMY_ACTIVE = 1 on [start, start + 0.5 h), and every
+# record carries the value in force at its own time.
+build_events <- function(hist, pts) {
+  dose_rows <- hist[hist$dose > 0, ]
+  ev_dose <- data.frame(
+    id = dose_rows$id, time = dose_rows$start, amt = dose_rows$dose / 2,
+    evid = 1L, cmt = "depot",
+    addl = as.integer(round((dose_rows$end - dose_rows$start) / 12) - 1),
+    ii = 12, dvid = NA_integer_
+  )
+  ph <- hist[hist$phleb == 1, ]
+  ev_ph <- data.frame(
+    id = rep(ph$id, 2), time = c(ph$start, ph$start + 0.5), amt = 0,
+    evid = 0L, cmt = "central", addl = 0L, ii = 0, dvid = 1L
+  )
+  last <- stats::aggregate(end ~ id, hist, max)
+  ev_obs <- data.frame(id = last$id, time = last$end, amt = 0, evid = 0L,
+                       cmt = "central", addl = 0L, ii = 0, dvid = 1L)
+  ev <- rbind(ev_dose, ev_ph, ev_obs)
+  ev$PHLEBOTOMY_ACTIVE <- 0
+  for (k in seq_len(nrow(ph))) {
+    sel <- ev$id == ph$id[k] & ev$time >= ph$start[k] &
+      ev$time < ph$start[k] + 0.5
+    ev$PHLEBOTOMY_ACTIVE[sel] <- 1
+  }
+  ev$WT <- pts$WT[match(ev$id, pts$id)]
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+# Figure 1 dose-modification rules for one patient at one decision.
+apply_rules <- function(s, plt, wbc, hct, delta) {
+  g2 <- plt <= 75 || wbc < 3
+  g1 <- !g2 && (plt <= 150 || wbc <= 4)
+  ineff <- plt > 400 || wbc > 10 || hct >= 45
+  if (g2) s$tox2 <- TRUE
+  if (s$status == "on") {
+    if (g2) {
+      s$d_prior <- s$dose; s$rule <- "g2"; s$status <- "int"; s$t_int <- 0
+      s$dose <- 0
+    } else if (g1 && s$dose > 50) {
+      s$dose <- max(s$dose - delta, 50)
+    } else if (g1) {
+      s$d_prior <- 50; s$rule <- "g1"; s$status <- "int"; s$t_int <- 0
+      s$dose <- 0
+    } else if (ineff) {
+      s$dose <- min(s$dose + delta, 200)
+    }
+  } else {
+    s$t_int <- s$t_int + 2
+    restart <- if (s$rule == "g1") plt >= 150 && wbc >= 4 else plt > 75 && wbc >= 3
+    if (restart) {
+      s$status <- "on"
+      s$dose <- if (s$rule == "g1") 50 else max(s$d_prior - delta, 50)
+    } else if (s$t_int >= 4) {
+      s$status <- "disc"
+    }
+  }
+  s
+}
+
+run_trial <- function(model, pts, delta, n_cycles) {
+  eta_cols <- grep("^eta", names(pts), value = TRUE)
+  params <- pts[, c("id", eta_cols)]
+  st <- lapply(pts$id, function(i) {
+    list(dose = 100, status = "on", d_prior = NA_real_, rule = NA_character_,
+         t_int = 0, tox2 = FALSE)
+  })
+  hist <- data.frame(id = pts$id, start = 0, end = 4 * 168, dose = 100,
+                     phleb = as.integer(pts$circ0_hct_pct >= 45))
+  rec <- list()
+  for (cyc in seq_len(n_cycles)) {
+    ids <- pts$id[vapply(st, function(s) s$status != "disc", logical(1))]
+    h <- hist[hist$id %in% ids, ]
+    sim <- rxSolve(model, build_events(h, pts),
+                   params = params[params$id %in% ids, ],
+                   returnType = "data.frame", covsInterpolation = "locf",
+                   addlKeepsCov = FALSE, hmax = 1)
+    end_t <- stats::aggregate(end ~ id, h, max)
+    obs <- merge(end_t, sim[, c("id", "time", "PLT", "WBC", "hct")],
+                 by.x = c("id", "end"), by.y = c("id", "time"))
+    obs <- obs[!duplicated(obs$id), ]
+    e <- draw_ruv(nrow(obs))
+    obs$PLT_o <- obs$PLT * (1 + e[, 1])
+    obs$WBC_o <- obs$WBC * (1 + e[, 2])
+    obs$HCT_o <- 100 * obs$hct * (1 + e[, 3])
+    p_ph <- ifelse(obs$HCT_o >= 45, plogis(-29.957 + 0.601 * obs$HCT_o), 0)
+    obs$phleb <- as.integer(runif(nrow(obs)) < p_ph)
+    new_hist <- list()
+    for (k in seq_len(nrow(obs))) {
+      i <- obs$id[k]
+      dose_during <- st[[i]]$dose
+      st[[i]] <- apply_rules(st[[i]], obs$PLT_o[k], obs$WBC_o[k], obs$HCT_o[k],
+                             delta)
+      rec[[length(rec) + 1]] <- data.frame(
+        id = i, cycle = cyc, dose_during = dose_during, PLT = obs$PLT_o[k],
+        WBC = obs$WBC_o[k], HCT = obs$HCT_o[k], phleb = obs$phleb[k],
+        status_next = st[[i]]$status
+      )
+      if (st[[i]]$status != "disc") {
+        len <- if (st[[i]]$status == "on") 4 * 168 else 2 * 168
+        new_hist[[length(new_hist) + 1]] <- data.frame(
+          id = i, start = obs$end[k], end = obs$end[k] + len,
+          dose = st[[i]]$dose, phleb = obs$phleb[k]
+        )
+      }
+    }
+    hist <- rbind(hist, do.call(rbind, new_hist))
+  }
+  list(
+    rec = do.call(rbind, rec),
+    tox2 = vapply(st, function(s) s$tox2, logical(1)),
+    disc = vapply(st, function(s) s$status == "disc", logical(1))
+  )
+}
+
+# CHR at the end of cycle 8: counts in range and no phlebotomy during cycles
+# 6-8, i.e. none ordered at the decisions that ended cycles 5, 6 and 7.
+summarise_trial <- function(res, n) {
+  r <- res$rec
+  c8 <- r[r$cycle == 8, ]
+  late <- stats::aggregate(phleb ~ id, r[r$cycle %in% 5:7, ], max)
+  c8 <- merge(c8, late, by = "id", suffixes = c("", "_late"))
+  chr <- with(c8, PLT <= 400 & WBC <= 10 & HCT < 45 & phleb_late == 0)
+  list(
+    chr = 100 * sum(chr) / n,
+    tox2 = 100 * mean(res$tox2),
+    disc = 100 * mean(res$disc),
+    dose = 100 * table(factor(c8$dose_during,
+                              levels = c(0, 50, 75, 100, 125, 150, 175, 200))) / n
+  )
+}
+```
+
+```{r trial-run}
+rxode2::rxSetSeed(20240201)
+set.seed(20240201)
+pts <- draw_patients(200, ui$omega)
+# rxode2 notes that a multi-subject solve has no omega; the etas come from
+# `params`, so that notice is expected and is the only warning muffled.
+res25 <- withCallingHandlers(
+  run_trial(mod_typ, pts, delta = 25, n_cycles = 8),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+res50 <- withCallingHandlers(
+  run_trial(mod_typ, pts, delta = 50, n_cycles = 8),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+s25 <- summarise_trial(res25, nrow(pts))
+s50 <- summarise_trial(res50, nrow(pts))
+```
+
+```{r trial-table}
+data.frame(
+  endpoint = c("Complete hematological response (%)",
+               "With grade II toxicity (%)", "Discontinued (%)"),
+  sim25 = c(s25$chr, s25$tox2, s25$disc),
+  pub25 = c("40.90 [34, 48.05]", "17 [12, 22]", "0.23"),
+  sim50 = c(s50$chr, s50$tox2, s50$disc),
+  pub50 = c("39.75 [32.58, 47.21]", "24 [18, 29]", "0.53")
+) |>
+  dplyr::rename("Endpoint at the end of cycle 8" = endpoint,
+                "Simulated, delta 25 mg/day" = sim25,
+                "Tosca 2024 Table 2, delta 25 (mean [95% range])" = pub25,
+                "Simulated, delta 50 mg/day" = sim50,
+                "Tosca 2024 Table 2, delta 50 (mean [95% range])" = pub50) |>
+  knitr::kable(digits = 1)
+```
+
+```{r trial-dose, fig.cap = "Replicates Figure 5b of Tosca 2024 (cycle 8): distribution of the givinostat daily dose with delta = 25 mg/day, this simulation against the paper's means (Results)."}
+dose_cmp <- data.frame(
+  dose = c(0, 50, 75, 100, 125, 150, 175, 200),
+  simulated = as.numeric(s25$dose),
+  published = c(1.20, 4.65, 8.83, 11.15, 12.90, 11.89, 13.15, 35.99)
+)
+dose_cmp |>
+  dplyr::rename("Daily dose (mg/day)" = dose, "Simulated (%)" = simulated,
+                "Tosca 2024 (%)" = published) |>
+  knitr::kable(digits = 1)
+dose_cmp |>
+  pivot_longer(c(simulated, published), names_to = "source", values_to = "pct") |>
+  ggplot(aes(factor(dose), pct, fill = source)) +
+  geom_col(position = "dodge") +
+  labs(x = "Daily dose in cycle 8 (mg/day)", y = "Patients (%)", fill = NULL) +
+  theme_bw()
+```
+
+The paper's 95% ranges are across residual-error replicates of one trial of
+120 patients. This single 200-patient replicate also carries the sampling of
+the population, so the checks are envelopes around the published means. A
+mis-transcribed slope, baseline or transit time moves these percentages by
+far more.
+
+```{r trial-checks}
+stopifnot(
+  abs(s25$chr - 40.90) < 15,
+  abs(s50$chr - 39.75) < 15,
+  abs(s25$tox2 - 17) < 12,
+  abs(s50$tox2 - 24) < 12,
+  # The modal cycle-8 dose is the 200 mg/day maximum, held by about a third.
+  abs(s25$dose[["200"]] - 35.99) < 15,
+  sum(s25$dose[c("100", "125", "150", "175", "200")]) > 70
+)
+```
+
+# Assumptions and deviations
+
+* **Slope units.** Table 1 prints the drug-potency unit as "L/ng". The
+  Material S3 simulation code computes the concentration as `A(17) / Vc`
+  from milligram doses, i.e. in mg/L. The steady-state dose arithmetic above
+  gives typical doses of 70-86 mg/day at the upper normal limits, which only
+  fits the 50-200 mg/day protocol range if Slope is in L/mg. The model keeps
+  the printed values with Cc in mg/L. Multiply `Cc` by 1000 for ng/mL, the
+  unit the phase Ib/II data were recorded in.
+* **Eq. S2 as printed.** Material S2 writes the equilibrium as
+  `(Circ0 / Circ)^gamma = 1 - c * Slope`. Setting the proliferation equation
+  to zero gives `(Circ / Circ0)^gamma = 1 - c * Slope`, with the ratio the
+  other way up; the printed form would make every count rise under drug. The
+  model's ODEs follow the printed differential equations and the Material S3
+  code, which agree with each other. The steady-state section above checks
+  the corrected form.
+* **Body-weight effect on CL/F.** Table S2.1 reports "Cov Weight" = 0.402
+  without its functional form or reference weight, and the PK model itself
+  is "internal data, not shown". The model uses the conventional power form
+  `(WT / 70)^0.402`. With a reference at the 76.6 kg cohort mean instead,
+  clearance at a given weight would be 3.7% higher.
+* **PK parameters.** The PK estimates are carried as estimated values (not
+  `fixed()`), since Table S2.1 reports them as the PK model's estimates. They
+  were held fixed only during the sequential PD fit. Table S2.1 prints no
+  random-effect covariances, so the four PK etas are independent. Q and ALAG
+  have no IIV. Table S2.1 prints the KA unit as "1/L"; it is 1/h. Individual
+  values in Table S2.2 (Q = 33.291, ALAG = 0.22089) show that Table S2.1
+  rounds to three significant figures.
+* **Hematocrit as a fraction.** The source models hematocrit in per cent
+  (Circ0 = 46.1%). The library carries hematocrit as a 0-1 fraction, so
+  `lcirc0_hct = log(0.461)`. The proportional error, the feedback exponent
+  and the phlebotomy loss are scale-free. The logistic coefficients stay per
+  percentage point, and the model multiplies `hct` by 100 before applying
+  them. The feedback guard `IF(A(15).GT.0.0001)` is carried as `hct > 1e-6`.
+* **Phlebotomy loss rate.** Material S3 reads the loss rate from a data
+  column (`VOLUMELOSS`) whose value is not printed. The Methods describe a
+  first-order loss "lasting 30 min and with a total reduction of 10%", so the
+  rate is fixed at `-log(0.9) / 0.5` = 0.2107 1/h. A model user sets
+  `PHLEBOTOMY_ACTIVE = 1` for exactly 0.5 h per procedure, and passes
+  `hmax` to `rxSolve()` when a procedure can fall in a drug-free stretch
+  where every state is at rest (see the Phlebotomy section).
+* **gamma_HCT has no random effect.** Table 1 fixes its variance to zero; the
+  model omits the eta rather than carrying a zero-variance one.
+* **Near-singular MTT block.** Table 1 gives the MTT_PLT / MTT_WBC
+  correlation as 1.000. The printed variances and covariance (0.085, 0.017,
+  0.038) form a positive-definite block with determinant 1e-6, so they are
+  used unchanged.
+* **Residual-error correlation.** Table 1 estimates a covariance of 0.043
+  (correlation 0.582) between the PLT and WBC proportional errors. nlmixr2's
+  per-endpoint error model cannot express a cross-endpoint residual
+  correlation, so the packaged model treats the errors as independent. The
+  trial replication above draws them jointly, as the source simulator does.
+* **Truncation at 2 SD.** The source simulator truncates the random-effect,
+  body-weight and residual-error distributions at 2 SD. This is a property of
+  the simulation platform, not of the model. The trial replication applies
+  it; the packaged model's distributions are not truncated.
+* **Phlebotomy probability is a derived output.** The logistic model was
+  fitted to observed hematocrit, so the trial replication evaluates it on
+  hematocrit with residual error. `prob_phlebotomy` in the model evaluates
+  it on the model hematocrit and is not an estimated endpoint.
+* **Control-algorithm details the paper does not fix.**
+  * Every 2- or 4-week decision interval counts as one cycle.
+  * When toxicity and inadequate efficacy occur together, toxicity decides
+    the dose.
+  * A phlebotomy can be ordered at any decision where the observed HCT is
+    at least 45%, including during an interruption.
+  * CHR requires no phlebotomy at the decisions that start cycles 6-8.
+  * The dose distribution reports the dose given during cycle 8.
+* **One population, one replicate.** The paper averages 10 populations x
+  500 residual-error replicates. The replication here runs one population
+  of 200 patients with one replicate per arm, so its percentages differ from
+  the published means by sampling noise. The checks are envelopes, not
+  tolerances.
+* **Covariate screening.** Age and sex were screened on the PD parameters
+  and not retained (Material S2). They are recorded in
+  `covariatesDataExcluded`.
+* **Errata.** A literature search on 2026-12-09 found no erratum or
+  correction to Tosca 2024.

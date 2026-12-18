@@ -1,0 +1,420 @@
+---
+title: "Vancomycin (Hodiamont 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Hodiamont 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hodiamont_2021_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hodiamont_2021_vancomycin"))$description`
+* Article: <https://doi.org/10.1093/jac/dkab278> (open access, PMC8521408)
+
+Hodiamont 2021 is a prospective observational before/after study of a
+weight-based vancomycin loading dose in adult ICU patients at the Amsterdam UMC
+(location Academic Medical Center). Courses started either with a fixed 1000 mg
+first dose (conventional-dose, CD, group) or with a 25 mg/kg loading dose capped
+at 2500 mg (loading-dose, LD, group), followed in both groups by 1000 mg twice
+daily with therapeutic drug monitoring. The authors developed a two-compartment
+population PK model on all 609 concentrations (Table 2) and used its empirical
+Bayes estimates to compute each course's AUC over the first 24 h. With the
+loading dose, the fraction of courses reaching AUC0-24 >= 400 mg\*h/L rose from
+53.8% to 88.0%, and the median AUC0-24 from 401 to 602 mg\*h/L (Figure 4).
+
+# Population
+
+The study enrolled every adult ICU patient who started vancomycin between
+December 2013 and April 2014 and between October and December 2014 and had blood
+samples available: 82 patients contributing 104 courses, 544 doses and 609
+concentrations (Results, first paragraph). Table 1 gives, across all 104
+courses, 56.7% male, age 58.8 +/- 14.0 years, height 172.3 +/- 12.0 cm, total
+body weight 76.2 +/- 16.6 kg, APACHE II 18.7 +/- 7.0, serum creatinine at entry
+138 +/- 120 umol/L and Cockcroft-Gault creatinine clearance at entry 87.6 +/-
+65.7 mL/min; 33.7% of courses had CVVH at some time during treatment. The CD
+group had 39 courses (TBW 73.8 +/- 13.4 kg, CLCR 80.0 +/- 62.4 mL/min) and the
+LD group 50 courses (TBW 78.1 +/- 19.4 kg, CLCR 81.0 +/- 60.4 mL/min); 15 more
+courses received a loading dose other than 25 mg/kg and were used only for the
+model. Concentrations were measured by immunoassay (LLOQ 0.74 mg/L).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Hodiamont_2021_vancomycin")()$population`).
+
+# Source trace
+
+Per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hodiamont_2021_vancomycin.R`. The table
+below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at 70 kg, CLCR 83 mL/min) | 1.86 L/h (RSE 6%) | Table 2, CL |
+| `lvc` (V1 at 70 kg) | 13.4 L (RSE 14%) | Table 2, V1 |
+| `lq` (Q at 70 kg) | 7.57 L/h (RSE 7%) | Table 2, Q |
+| `lvp` (V2 at 70 kg) | 36.9 L (RSE 7%) | Table 2, V2 |
+| `e_wt_cl`, `e_wt_q` | 0.75, fixed | Table 2 footnotes a and c, `(TBW/70)^0.75` |
+| `e_wt_vc_vp` | 1, fixed | Table 2 footnotes b and d, `(TBW/70)` |
+| `e_crcl_cl` | 0.65 (RSE 8%) | Table 2, 'CRGT on CL'; footnote a `(CRGT/83)^0.65` |
+| `etalcl` | log(1 + 0.492^2) = 0.2168 | Table 2, IIV CL 49.2%; footnote e defines CV = sqrt(exp(omega^2) - 1) |
+| `etalvc` | log(1 + 1.289^2) = 0.9789 | Table 2, IIV V1 128.9% |
+| `etalvp` | log(1 + 0.683^2) = 0.3829 | Table 2, IIV V2 68.3% |
+| `etaiov_lvc` (per dose) | log(1 + 0.582^2) = 0.2917 | Table 2, IOV V1 58.2%; Methods, 'each new dose being defined as a new occasion' |
+| `expSd` | 0.209 | Table 2, 'Additive error' (log-scale SD; see Assumptions) |
+| Two-compartment model, first-order elimination | n/a | Results, 'Model' |
+| Error on log-transformed data | n/a | Methods, 'PK analysis' |
+| Missing-CLCR factor 0.99 | not encoded | Table 2 and footnote a; see Assumptions |
+
+```{r ini-check}
+mod <- readModelDb("Hodiamont_2021_vancomycin")
+ini_df <- rxode2::rxode(mod)$iniDf
+eta_var <- setNames(ini_df$est[is.na(ini_df$ntheta)], ini_df$name[is.na(ini_df$ntheta)])
+eta_var
+# The IOV variance is a literal on a '| OCC' line; confirm it is stored as
+# log(1 + CV^2) and not as 1 + CV^2.
+stopifnot(
+  abs(eta_var[["etalcl"]] - log(1 + 0.492^2)) < 1e-5,
+  abs(eta_var[["etalvc"]] - log(1 + 1.289^2)) < 1e-5,
+  abs(eta_var[["etalvp"]] - log(1 + 0.683^2)) < 1e-5,
+  all(abs(eta_var[grepl("etaiov_lvc", names(eta_var))] - log(1 + 0.582^2)) < 1e-5)
+)
+```
+
+# Typical-value check: clearance and mass balance
+
+For a typical 70 kg patient with a Cockcroft-Gault CLCR of 83 mL/min, a single
+1000 mg dose must give `AUC0-inf = Dose / CL = 1000 / 1.86 = 537.6 mg*h/L`, and
+the terminal half-life must equal `log(2) / beta`, with beta the smaller root of
+the two-compartment characteristic equation built from Table 2.
+
+```{r typical}
+infusion_rate <- function(amt) pmin(amt, 600) # mg/h: 10 mg/min, at least 60 min
+
+typ_events <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 1000, rate = infusion_rate(1000), evid = 1L, cmt = "central", OCC = 1L),
+  tibble::tibble(id = 1L, time = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, seq(36, 240, by = 12)), amt = 0, rate = 0, evid = 0L, cmt = "central", OCC = 1L),
+  # A second occasion so rxode2 expands the '| OCC' eta (zeroed here).
+  tibble::tibble(id = 1L, time = 240.5, amt = 0, rate = 0, evid = 2L, cmt = "central", OCC = 2L)
+) |>
+  dplyr::mutate(WT = 70, CRCL = 83) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+mod_typical <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(mod_typical, events = typ_events, atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame()
+
+typ_conc <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "typical 1000 mg") |>
+  dplyr::select(id, treatment, time, Cc)
+typ_dose <- typ_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "typical 1000 mg") |>
+  dplyr::select(id, treatment, time, amt)
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(typ_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE, cmax = TRUE)
+)) |>
+  as.data.frame()
+
+cl <- 1.86
+vc <- 13.4
+q <- 7.57
+vp <- 36.9
+k10 <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+s <- k10 + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+expected <- c(aucinf.obs = 1000 / cl, half.life = log(2) / beta)
+got <- setNames(typ_nca$PPORRES, typ_nca$PPTESTCD)[names(expected)]
+knitr::kable(
+  tibble::tibble(
+    Quantity = c("AUC0-inf (mg*h/L)", "Terminal half-life (h)"),
+    Expected = expected, PKNCA = got,
+    "Difference (%)" = 100 * (got / expected - 1)
+  ),
+  digits = 3
+)
+stopifnot(
+  abs(got[["aucinf.obs"]] / expected[["aucinf.obs"]] - 1) < 0.01,
+  abs(got[["half.life"]] / expected[["half.life"]] - 1) < 0.02
+)
+```
+
+The typical terminal half-life is `r round(expected[["half.life"]], 1)` h.
+
+# Virtual cohort
+
+Two arms of 200 virtual courses each reproduce the CD and LD groups. Total body
+weight and the Cockcroft-Gault CLCR are drawn per course from log-normal
+distributions matching the Table 1 group means and SDs; the 25 mg/kg loading
+dose is capped at 2500 mg as in the protocol. CLCR is held constant over the
+first 24 h.
+
+```{r cohort}
+set.seed(20210802) # covariate draws (stats::rlnorm)
+rxode2::rxSetSeed(20210802) # random effects and residual error
+n_per_arm <- 200
+
+draw_lognormal <- function(n, mean, sd) {
+  sdlog <- sqrt(log(1 + (sd / mean)^2))
+  stats::rlnorm(n, meanlog = log(mean) - sdlog^2 / 2, sdlog = sdlog)
+}
+
+cohort <- dplyr::bind_rows(
+  tibble::tibble(
+    treatment = "Conventional dose (1000 mg)",
+    WT = draw_lognormal(n_per_arm, 73.8, 13.4),
+    CRCL = draw_lognormal(n_per_arm, 80.0, 62.4)
+  ),
+  tibble::tibble(
+    treatment = "Loading dose (25 mg/kg)",
+    WT = draw_lognormal(n_per_arm, 78.1, 19.4),
+    CRCL = draw_lognormal(n_per_arm, 81.0, 60.4)
+  )
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    first_dose = ifelse(treatment == "Conventional dose (1000 mg)", 1000, pmin(25 * WT, 2500))
+  )
+
+cohort |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    WT_mean = mean(WT), WT_sd = stats::sd(WT),
+    CRCL_mean = mean(CRCL), CRCL_sd = stats::sd(CRCL),
+    first_dose_mean = mean(first_dose), first_dose_mgkg = mean(first_dose / WT),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Group" = treatment, "N" = n, "TBW mean (kg)" = WT_mean, "TBW SD" = WT_sd,
+    "CLCR mean (mL/min)" = CRCL_mean, "CLCR SD" = CRCL_sd,
+    "First dose mean (mg)" = first_dose_mean, "First dose (mg/kg)" = first_dose_mgkg
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort against Table 1 (CD: 73.8 kg, 80.0 mL/min, 1000 mg, 14.0 mg/kg; LD: 78.1 kg, 81.0 mL/min, 1889 mg, 24.4 mg/kg).")
+```
+
+Each course receives its first dose at time 0 and the first 1000 mg
+maintenance dose at 12 h. Every dose starts a new occasion (`OCC`), so the
+inter-occasion variability on V1 is redrawn at 12 h.
+
+```{r events}
+obs_times <- c(seq(0, 2, by = 0.25), seq(2.5, 12, by = 0.5), seq(12.25, 14, by = 0.25), seq(14.5, 24, by = 0.5))
+build_events <- function(sc) {
+  doses <- tibble::tibble(
+    id = sc$id, time = c(0, 12), amt = c(sc$first_dose, 1000),
+    evid = 1L, cmt = "central", OCC = c(1L, 2L)
+  ) |>
+    dplyr::mutate(rate = infusion_rate(amt))
+  obs <- tibble::tibble(
+    id = sc$id, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "central",
+    OCC = ifelse(obs_times < 12, 1L, 2L)
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(WT = sc$WT, CRCL = sc$CRCL, treatment = sc$treatment)
+}
+events <- lapply(split(cohort, cohort$id), build_events) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "WT", "CRCL")) |>
+  as.data.frame()
+# Every course carries two occasions, so V1 must have its own IOV draw per
+# course and occasion (rxode2 would share one draw per occasion otherwise).
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_lvc", by = "OCC")
+```
+
+# Concentration-time profiles over the first 24 h
+
+```{r vpc}
+sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc), p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(
+    x = "Time after first dose (h)", y = "Vancomycin concentration (mg/L)",
+    colour = NULL, fill = NULL,
+    caption = "Simulated median and 5th-95th percentiles (200 courses per group, including residual error)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Replicate Figure 4: AUC0-24 with and without the loading dose
+
+AUC0-24 is computed with PKNCA on the individual predictions (`ipredSim`,
+without residual error), the analogue of the paper's empirical-Bayes AUC0-24.
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::filter(!is.na(ipredSim)) |>
+  dplyr::select(id, treatment, time, Cc = ipredSim)
+nca_dose <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, treatment, time, amt)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+))
+auc24 <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, treatment, auc24 = PPORRES)
+stopifnot(nrow(auc24) == 2 * n_per_arm)
+```
+
+```{r fig4}
+ggplot(auc24, aes(treatment, auc24)) +
+  geom_boxplot(coef = Inf) +
+  geom_hline(yintercept = 400, linetype = "dashed") +
+  geom_hline(yintercept = 600, linetype = "dashed", colour = "red") +
+  labs(
+    x = NULL, y = "AUC0-24 (mg*h/L)",
+    caption = "Replicates Figure 4 of Hodiamont 2021 (whiskers: minimum to maximum)."
+  ) +
+  theme_bw()
+```
+
+```{r nca-compare}
+sim_summary <- auc24 |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc24_median = stats::median(auc24),
+    pct_ge400 = 100 * mean(auc24 >= 400),
+    pct_ge600 = 100 * mean(auc24 >= 600),
+    .groups = "drop"
+  )
+published <- tibble::tibble(
+  treatment = c("Conventional dose (1000 mg)", "Loading dose (25 mg/kg)"),
+  # Results 'Analysis of vancomycin AUC0-24' and Figure 4.
+  auc24_median = c(401, 602),
+  pct_ge400 = c(53.8, 88.0),
+  # Discussion: 26/50 LD courses had AUC0-24 > 600; the CD fraction is not
+  # reported by group.
+  pct_ge600 = c(NA, 52.0)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_summary,
+  reference = published,
+  by = "treatment",
+  params = c("auc24_median", "pct_ge400", "pct_ge600"),
+  units = c(auc24_median = "mg*h/L", pct_ge400 = "%", pct_ge600 = "%"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published AUC0-24 summaries by group. * differs from the reference by >20%.")
+```
+
+```{r gate}
+chk <- dplyr::inner_join(sim_summary, published, by = "treatment", suffix = c("_sim", "_pub")) |>
+  dplyr::mutate(d_median = 100 * (auc24_median_sim / auc24_median_pub - 1))
+chk |> dplyr::select(treatment, auc24_median_sim, auc24_median_pub, d_median)
+ratio_sim <- chk$auc24_median_sim[2] / chk$auc24_median_sim[1]
+ratio_pub <- 602 / 401
+c(simulated = ratio_sim, published = ratio_pub)
+# Centres, not extremes. The median of 200 simulated AUCs carries about 5%
+# sampling error, and the published medians (39 and 50 empirical-Bayes AUCs)
+# more; the bounds below sit about three sampling SEs from the measured
+# values. A mis-transcribed clearance, volume, covariate exponent or dose
+# moves the medians or their ratio by far more.
+stopifnot(
+  all(abs(chk$d_median) < 25),
+  abs(ratio_sim / ratio_pub - 1) < 0.20,
+  # The loading dose must raise target attainment, as the paper reports.
+  chk$pct_ge400_sim[2] - chk$pct_ge400_sim[1] > 10
+)
+crcl_median <- stats::median(cohort$CRCL)
+stopifnot(crcl_median < 80) # the prose below relies on it
+```
+
+The simulated median AUC0-24 is
+`r sprintf("%+.0f%%", chk$d_median[1])` (conventional dose) and
+`r sprintf("%+.0f%%", chk$d_median[2])` (loading dose) from the published
+medians, while the ratio of the two medians,
+`r sprintf("%.2f", ratio_sim)`, is close to the published
+`r sprintf("%.2f", ratio_pub)`. An offset shared by both groups points at the
+cohort rather than the dose: the virtual CLCR follows a log-normal distribution
+with the Table 1 mean and SD, whose median
+(`r round(crcl_median)` mL/min here) lies well below the mean and below the
+model's 83 mL/min reference, whereas the paper's per-course CLCR distribution,
+its day-of-sampling (time-varying) CLCR and its maintenance-dose timing are not
+reported, and its empirical-Bayes AUCs shrink towards the typical value. The
+simulated ranges are wider than the published Figure 4 whiskers
+(200-683 and 306-1212 mg\*h/L): the paper's AUCs are empirical-Bayes estimates
+from 39 and 50 courses, which shrink towards the typical value, whereas the
+virtual cohort carries the full between-subject variability of Table 2 over 200
+courses per group.
+
+Rows starred in the comparison table differ from the paper by more than 20%.
+The fraction of loading-dose courses at or above 600 mg\*h/L
+(`r sprintf("%.0f%%", chk$pct_ge600_sim[2])` simulated against 52%) is the
+likely one: 600 mg\*h/L sits at the published loading-dose median, where the
+fraction above a threshold is most sensitive to a shift of the whole
+distribution, so the common upward offset described above moves it most. The
+fractions at or above 400 mg\*h/L sit in the tails of the loading-dose
+distribution and are much less affected.
+
+# Assumptions and deviations
+
+- **Residual error scale.** Table 2 prints the residual variability as
+  'Additive error 0.209' without saying whether it is a variance or an SD. The
+  models were fitted on log-transformed concentrations (Methods), so the error is
+  additive on the log scale, i.e. exponential (`lnorm`) in linear space. The
+  maintainers read 0.209 as the log-scale SD: as a variance it would mean an SD
+  of 0.457, and 95% of observations would then lie within a factor of 2.45 of the
+  individual prediction, whereas the observed-versus-individual-prediction panel
+  of Figure 2 places almost every point within roughly +/-30% of the identity
+  line. The choice does not affect the AUC0-24 comparison above, which uses
+  predictions without residual error.
+- **Missing-CLCR branch not encoded.** The final model multiplies CL by 0.99
+  (RSE 33%) for the 2.5% of samples without a CLCR value (Table 2 footnote a,
+  with `FLG` = 0 when CRGT is missing). As in other library models with a
+  missing-covariate branch, it is not carried as a separate covariate: the
+  factor is within 1% of unity, and simulation users are expected to supply
+  CLCR for every record. The footnote prints the term as
+  `(CRGT/83)^0.65 x FLG x 0.99^(1-FLG)`; the maintainers read the `x FLG` as part
+  of the exponent (`(CRGT/83)^(0.65 x FLG)`), since multiplying CL by `FLG = 0`
+  would make clearance zero for the missing-CLCR records.
+- **Cockcroft-Gault weight.** The paper does not state which weight enters the
+  Cockcroft-Gault equation; total body weight is the only weight it recorded.
+  The model takes CLCR as an input, so the choice only matters when a user
+  derives CRCL.
+- **CLCR not BSA-normalized.** The model's `CRCL` is the raw Cockcroft-Gault
+  value in mL/min, as in the paper.
+- **Infusion duration** is not reported. The vignette infuses every dose at 10
+  mg/min with a 60-min minimum, the usual vancomycin infusion-rate limit
+  (1000 mg over 100 min, 2500 mg over 250 min). AUC0-24 is insensitive to this
+  choice, and the model does not fix it: users set `rate` or `dur` per dose.
+- **Maintenance timing.** Both groups are simulated with the first 1000 mg
+  maintenance dose at 12 h (twice-daily dosing, Methods). Actual courses with
+  impaired renal function may have had the maintenance dose held pending a
+  trough, which the paper does not quantify.
+- **Virtual cohort.** TBW and CLCR are drawn independently from log-normal
+  distributions matched to the Table 1 group means and SDs and held constant
+  over 24 h; CVVH, which did not enter the final model, is not simulated.
+- **Occasions.** Each dose starts a new occasion (Methods), so the IOV on V1 is
+  redrawn at the 12 h maintenance dose. The time-zero observation row carries
+  the first occasion.
+- No correction notice for the article and no supplementary material were found
+  in Europe PMC as of 2026-12-08.

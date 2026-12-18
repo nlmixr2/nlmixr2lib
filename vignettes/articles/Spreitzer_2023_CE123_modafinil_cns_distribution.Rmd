@@ -1,0 +1,321 @@
+---
+title: "CE-123 and modafinil CNS distribution (Spreitzer 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CE-123 and modafinil CNS distribution (Spreitzer 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Spreitzer 2023 compared the central-nervous-system distribution of the novel
+dopamine-transporter inhibitor **S-CE-123** and the reference wake-promoting
+agent **R-modafinil** in male Sprague-Dawley rats, using the Combinatory Mapping
+Approach (CMA). A two-compartment plasma/brain disposition model
+(Supplementary Figure S5) was simulated in Berkeley Madonna from the determined
+CMA parameters (Supplementary Table S4) to produce the unbound plasma and
+unbound brain concentration-time profiles (Supplementary Figure S6). Each
+compound is packaged as its own model file; both are exercised here.
+
+* S-CE-123: `r readModelDb("Spreitzer_2023_sce123_rat")()$description`
+* R-modafinil: `r readModelDb("Spreitzer_2023_rmodafinil_rat")()$description`
+* Citation: `r readModelDb("Spreitzer_2023_sce123_rat")()$reference`
+* Article: <https://doi.org/10.3390/ijms242316956>
+* Supplement: <https://www.mdpi.com/article/10.3390/ijms242316956/s1>
+
+# Population
+
+The parameters were determined in healthy drug-naive male Sprague-Dawley rats
+(250-300 g; n = 3 per compound), each given 20 mg/kg as a 4 h intravenous
+constant infusion (a 10 min loading infusion followed by a constant infusion to
+4 h) in 10% 2-hydroxypropyl-beta-cyclodextrin / 0.9% saline via a femoral vein
+catheter, targeting a steady-state total plasma concentration of ~1000 ng/mL
+(Methods 4.6). Systemic clearance and apparent volume came from a pilot systemic
+PK study; the blood-brain-barrier transport clearances, the unbound fractions
+and the unbound brain volume of distribution came from the in vivo steady-state
+tissue distribution and the in vitro CMA assays (equilibrium dialysis, brain
+slice). Brain weight was taken as 1.8 g and rat weight as 0.3 kg (Table S4).
+
+The population metadata are available programmatically, e.g.
+`readModelDb("Spreitzer_2023_sce123_rat")()$population`.
+
+# Model structure
+
+The disposition model (Figure S5) is a systemic plasma compartment (total drug)
+exchanging with a brain compartment across the blood-brain barrier (BBB):
+
+```
+d/dt(central) = -CL*Cc - CLin*fu*Cc + CLef*Cbrain
+d/dt(brain)   =  CLin*fu*Cc - CLef*Cbrain
+Cc     = central / Vd           (total plasma concentration)
+Cbrain = brain  / Vu,brain      (unbound brain interstitial-fluid concentration)
+```
+
+Only unbound plasma drug (`fu * Cc`) crosses the BBB. The brain state is scaled
+by the unbound volume of distribution in brain (`Vu,brain`), so `Cbrain` is the
+unbound brain interstitial-fluid concentration `Cu,brain,ISF`. At steady state
+the brain term vanishes, giving the paper's key neuroPK relationship
+(Equations 4 and 6):
+
+```
+Kp,uu,brain = Cu,brain,ISF / Cu,plasma = CLin / CLef
+```
+
+## Source trace
+
+| Parameter / equation | S-CE-123 | R-modafinil | Source location |
+|----------------------|----------|-------------|-----------------|
+| `cl` systemic (total) clearance CL | 0.184 L/h | 1.498 L/h | Table S4 'Systemic clearance, CL' |
+| `vc` apparent (total) Vd | 0.232 L | 1.022 L | Table S4 'Apparent volume of distribution, Vd' |
+| `clin` BBB influx clearance CLin | 0.033 L/h | 0.025 L/h | Table S4 'Clin' |
+| `clef` BBB efflux clearance CLef (Clout) | 0.071 L/h | 0.261 L/h | Table S4 'Clout' |
+| `v_brain` unbound brain volume Vu,brain | 0.009378 L | 0.006714 L | Table S4 'Vu,brain' (= 5.21 / 3.73 mL/g x 1.8 g) |
+| `fu` fraction unbound in plasma | 0.252 | 0.797 | Table 2 / Table S4 'fu,plasma' |
+| Kp,uu,brain (= CLin/CLef) | 0.46 | 0.097 | Table 2 'Kp,uu,brain' |
+| fu,brain (vignette only) | 0.035 | 0.23 | Table 2 'fu,brain' |
+| Kp,uu,cell (= Vu,brain[mL/g] x fu,brain) | 0.18 | 0.85 | Table 2 'Kp,uu,cell' |
+| Cu,plasma (steady state) | 839 nM | 2912 nM | Table S3 |
+| Cu,brain,ISF (steady state) | 386 nM | 282 nM | Table S3 |
+| `d/dt(central)`, `d/dt(brain)` | n/a | n/a | Figure S5; Equations 4-6 |
+
+## Units table (dimensional check)
+
+Model time is in hours, dose in mg, and `Cc = central/vc` in mg/L (= ug/mL).
+Molecular weights (Table S4) convert to the paper's molar units:
+S-CE-123 313.1 g/mol, R-modafinil 273.4 g/mol.
+
+| ODE term | Units | = d/dt(amount)? |
+|----------|-------|-----------------|
+| `CL * Cc` | (L/h)(mg/L) = mg/h | yes |
+| `CLin * fu * Cc` | (L/h)(1)(mg/L) = mg/h | yes |
+| `CLef * Cbrain` | (L/h)(mg/L) = mg/h | yes |
+
+All terms are mg/h, matching `d/dt(central)` and `d/dt(brain)` in mg/h.
+
+```{r drug-constants}
+drugs <- tibble::tibble(
+  model = c("Spreitzer_2023_sce123_rat", "Spreitzer_2023_rmodafinil_rat"),
+  compound = c("S-CE-123", "R-modafinil"),
+  mw = c(313.1, 273.4), # g/mol, Table S4
+  fu = c(0.252, 0.797),
+  fu_brain = c(0.035, 0.23), # Table 2
+  vu_brain_mL_g = c(5.21, 3.73), # Table 2 / Table S4
+  cl = c(0.184, 1.498),
+  kpuu_brain_pub = c(0.46, 0.097), # Table 2
+  cu_plasma_pub_nM = c(839, 2912), # Table S3
+  cu_brain_pub_nM = c(386, 282), # Table S3
+  # Target total plasma steady state (ng/mL) = Cu,plasma / fu converted via MW.
+  css_ugml_target = c(839 / 0.252, 2912 / 0.797) * c(313.1, 273.4) / 1e6
+)
+knitr::kable(drugs, digits = 4, caption = "Determined CMA parameters and published steady-state targets.")
+```
+
+# Simulation
+
+Each compound is simulated deterministically (no IIV, no residual error) with a
+4 h constant infusion sized to its targeted steady-state total plasma
+concentration, followed by 3 h of washout (matching the Figure S6 window).
+
+```{r simulate}
+simulate_compound <- function(model, mw, fu, cl, css_ugml) {
+  mod <- rxode2::zeroRe(readModelDb(model))
+  r0 <- cl * css_ugml # mg/h infusion rate giving total-plasma Css = cl*Css
+  tobs <- sort(unique(c(seq(0, 7, by = 0.02), 4)))
+  ev <- dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = 0, amt = r0 * 4, rate = r0, evid = 1L,
+                   cmt = "central", dvid = NA_integer_),
+    tibble::tibble(id = 1L, time = tobs, amt = NA_real_, rate = NA_real_,
+                   evid = 0L, cmt = "central", dvid = 1L)
+  )
+  rxode2::rxSolve(mod, events = ev) |>
+    as.data.frame() |>
+    dplyr::transmute(
+      time,
+      Cc_ugml = Cc,
+      Cu_plasma_nM = fu * Cc / mw * 1e6,
+      Cu_brain_nM = Cbrain / mw * 1e6,
+      kpuu = ifelse(Cc > 0, Cbrain / (fu * Cc), NA_real_)
+    )
+}
+
+sim <- do.call(rbind, lapply(seq_len(nrow(drugs)), function(i) {
+  d <- drugs[i, ]
+  simulate_compound(d$model, d$mw, d$fu, d$cl, d$css_ugml_target) |>
+    dplyr::mutate(compound = d$compound)
+}))
+```
+
+Each compound's plasma unbound conversion uses its own fraction unbound `fu`.
+
+# Steady-state neuroPK validation
+
+At the end of the 4 h infusion the model should reproduce the published
+unbound plasma and unbound brain interstitial-fluid concentrations (Table S3)
+and the unbound brain-to-plasma ratio Kp,uu,brain (Table 2).
+
+```{r ss-validation}
+ss <- sim |>
+  dplyr::group_by(compound) |>
+  dplyr::slice(which.min(abs(time - 4))) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(
+    drugs |> dplyr::select(compound, kpuu_brain_pub, cu_plasma_pub_nM, cu_brain_pub_nM),
+    by = "compound"
+  )
+
+ss_tab <- ss |>
+  dplyr::transmute(
+    compound,
+    `Kp,uu,brain (sim)` = round(kpuu, 3),
+    `Kp,uu,brain (pub)` = kpuu_brain_pub,
+    `Cu,brainISF nM (sim)` = round(Cu_brain_nM),
+    `Cu,brainISF nM (pub)` = cu_brain_pub_nM,
+    `Cu,plasma nM (sim)` = round(Cu_plasma_nM),
+    `Cu,plasma nM (pub)` = cu_plasma_pub_nM
+  )
+knitr::kable(ss_tab, caption = "Simulated vs published steady-state neuroPK quantities (end of 4 h infusion).")
+```
+
+The simulated Kp,uu,brain is the structural ratio `CLin/CLef`, so it reproduces
+the published values to the precision of the tabulated clearances:
+
+```{r kpuu-identity}
+kp_check <- drugs |>
+  dplyr::mutate(
+    clin = c(0.033, 0.025),
+    clef = c(0.071, 0.261),
+    kpuu_structural = clin / clef
+  ) |>
+  dplyr::select(compound, kpuu_structural, kpuu_brain_pub)
+knitr::kable(kp_check, digits = 4, caption = "Kp,uu,brain = CLin / CLef reproduces Table 2.")
+
+# Join by compound (ss and kp_check are in different row orders) before any
+# positional comparison.
+chk <- dplyr::left_join(
+  ss |> dplyr::select(compound, kpuu, Cu_brain_nM, cu_brain_pub_nM,
+                      Cu_plasma_nM, cu_plasma_pub_nM),
+  kp_check, by = "compound"
+)
+
+stopifnot(
+  # Structural identity Kp,uu,brain = CLin/CLef matches the published value.
+  all(abs(kp_check$kpuu_structural - kp_check$kpuu_brain_pub) < 0.01),
+  # Simulated steady-state ratio equals the structural ratio at end of infusion.
+  all(abs(chk$kpuu - chk$kpuu_structural) < 0.01),
+  # Both unbound concentrations within 15% of the published Table S3 values.
+  all(abs(chk$Cu_brain_nM - chk$cu_brain_pub_nM) / chk$cu_brain_pub_nM < 0.15),
+  all(abs(chk$Cu_plasma_nM - chk$cu_plasma_pub_nM) / chk$cu_plasma_pub_nM < 0.15)
+)
+```
+
+## Flux balance at steady state
+
+At steady state the BBB influx and efflux fluxes cancel, so `d/dt(brain) = 0`:
+
+```{r flux-balance}
+flux <- drugs |>
+  dplyr::mutate(clin = c(0.033, 0.025), clef = c(0.071, 0.261)) |>
+  dplyr::left_join(ss |> dplyr::select(compound, Cc_ugml, Cu_brain_nM), by = "compound") |>
+  dplyr::mutate(
+    cu_plasma_ugml = fu * Cc_ugml,
+    cbrain_ugml = Cu_brain_nM * mw / 1e6,
+    influx_mg_h = clin * cu_plasma_ugml,
+    efflux_mg_h = clef * cbrain_ugml,
+    net_mg_h = influx_mg_h - efflux_mg_h
+  ) |>
+  dplyr::select(compound, influx_mg_h, efflux_mg_h, net_mg_h)
+knitr::kable(flux, digits = 5, caption = "BBB influx vs efflux flux at steady state (should net to ~0).")
+
+stopifnot(all(abs(flux$net_mg_h) < 0.02 * flux$influx_mg_h))
+```
+
+# Replicate Figure S6: unbound plasma and unbound brain profiles
+
+Supplementary Figure S6 shows the simulated unbound plasma, unbound brain and
+total plasma concentration-time profiles during the 4 h infusion plus 3 h of
+washout. The unbound profiles are reproduced below.
+
+```{r figure-s6}
+sim |>
+  dplyr::select(time, compound, Cu_plasma_nM, Cu_brain_nM) |>
+  tidyr::pivot_longer(c(Cu_plasma_nM, Cu_brain_nM),
+                      names_to = "matrix", values_to = "conc_nM") |>
+  dplyr::mutate(matrix = dplyr::recode(matrix,
+                                       Cu_plasma_nM = "Unbound plasma",
+                                       Cu_brain_nM = "Unbound brain ISF")) |>
+  ggplot(aes(time, conc_nM, colour = matrix)) +
+  geom_vline(xintercept = 4, linetype = "dotted") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~compound, scales = "free_y") +
+  labs(x = "Time (h)", y = "Unbound concentration (nM)", colour = NULL,
+       title = "Figure S6 - unbound plasma and brain ISF profiles",
+       caption = "Replicates the unbound profiles of Spreitzer 2023 Supplementary Figure S6 (dotted line = end of 4 h infusion).") +
+  theme(legend.position = "bottom")
+```
+
+The unbound brain ISF rises to a fraction of the unbound plasma set by
+Kp,uu,brain: close to half for S-CE-123 (0.46) and roughly one-tenth for
+R-modafinil (0.097), the two compounds' contrasting extents of net active BBB
+efflux.
+
+# Intra-brain cell partitioning (Kp,uu,cell)
+
+The intra-brain cellular partitioning coefficient `Kp,uu,cell` (Equation 5) is
+not part of the plasma-brain disposition model; it is computed from the brain
+slice volume of distribution and the brain unbound fraction:
+
+```{r kpuu-cell}
+cell <- drugs |>
+  dplyr::mutate(kpuu_cell = vu_brain_mL_g * fu_brain) |>
+  dplyr::select(compound, vu_brain_mL_g, fu_brain, kpuu_cell)
+knitr::kable(cell, digits = 3, caption = "Kp,uu,cell = Vu,brain (mL/g) x fu,brain reproduces Table 2 (0.18 and 0.85).")
+
+stopifnot(all(abs(cell$kpuu_cell - c(0.18, 0.85)) < 0.01))
+```
+
+S-CE-123's low Kp,uu,cell (0.18) indicates it resides mainly in the brain
+interstitial space - desirable for a dopamine-transporter inhibitor whose target
+is in the presynaptic plasma membrane - whereas R-modafinil (0.85) distributes
+more evenly across the brain parenchymal cell membrane.
+
+# Assumptions and deviations
+
+- The published model (Supplementary Figure S5, Table S4) is a forward
+  Berkeley Madonna simulation, not a population fit. All parameters are
+  determined inputs, so the maintainers encoded every one with `fixed()` and
+  carried no inter-individual variability or residual error.
+- The model is parameterised on **total** plasma concentration (`Cc = central/Vd`,
+  using the total apparent `Vd` of Table S4), with only unbound plasma drug
+  (`fu * Cc`) crossing the BBB. This is algebraically equivalent to the
+  unbound-plasma-compartment form drawn in Figure S5 (where `V1 = Vd x fu`),
+  and reproduces the same steady-state Kp,uu,brain and unbound concentrations;
+  the total-concentration form was chosen so that `Cc` carries the conventional
+  total-plasma meaning and the directly-measured total CL and Vd are used.
+- `Cbrain = brain / Vu,brain` is the unbound brain interstitial-fluid
+  concentration (`Cu,brain,ISF`), following the definition of the unbound
+  volume of distribution in brain; the brain compartment carries no metabolism
+  or other loss, only BBB exchange, as drawn in Figure S5.
+- The infusion rate `R0` is set in this vignette to reproduce each compound's
+  targeted steady-state total plasma concentration (~1000 ng/mL). Table S4
+  lists illustrative `R0` values for the Berkeley Madonna run, but the paper
+  states the simulation was initialised at the observed steady-state
+  concentration rather than driven to it by `R0`; the maintainers therefore
+  chose `R0 = CL x Css` so the model reaches the reported steady state, which
+  is what the neuroPK validation depends on.
+- `fu,brain` and `Kp,uu,cell` are reported here from Table 2 for completeness;
+  they describe intra-brain cell partitioning and are not part of the
+  plasma-brain disposition ODE.
+- The brain "volume" parameter uses the canonical `v_brain`, set to the unbound
+  volume of distribution in brain (`Vu,brain`, mL/g x 1.8 g brain), which is an
+  apparent distribution volume rather than an anatomical brain volume.
+- No correction or erratum to Spreitzer 2023 was found as of 2026-12-09.

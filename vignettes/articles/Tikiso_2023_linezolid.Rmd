@@ -1,0 +1,534 @@
+---
+title: "Linezolid (Tikiso 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Tikiso 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+This vignette validates `Tikiso_2023_linezolid`, the population PK model for
+intravenous linezolid in critically ill adults on continuous renal replacement
+therapy (RRT), with and without acute-on-chronic liver failure (ACLF), published
+by Tikiso and colleagues
+([doi:10.1186/s13613-023-01184-z](https://doi.org/10.1186/s13613-023-01184-z)).
+
+The analysis uses the integrated dialysis pharmacometric (IDP) model of Broeker
+and colleagues
+([doi:10.1007/s11095-020-02832-w](https://doi.org/10.1007/s11095-020-02832-w)):
+pre-filter serum, post-filter serum and effluent concentrations are fitted
+together, so the RRT clearance is estimated as its own parameter and the
+post-filter and effluent concentrations are algebraic functions of the
+pre-filter concentration and the circuit flows. The headline finding is a 79%
+lower body clearance in ACLF.
+
+# Population
+
+Eighteen critically ill adults in the intensive care units of the University
+Medical Center Hamburg-Eppendorf received linezolid 600 mg every 12 h as a
+30-minute infusion while on continuous RRT; nine had ACLF (CLIF consortium
+definition, all on a background of cirrhosis) and nine had no liver failure
+(NLF). Mean (SD) age was 61 (14) years and weight 87 (13) kg; 12 of 18 were men
+(Table 1). Thirteen patients were on continuous veno-venous hemodialysis (CVVHD;
+8 NLF, 5 ACLF) and five on post-dilution continuous veno-venous hemofiltration
+(CVVH; 1 NLF, 4 ACLF), all with a 1.8 m2 filter. Median blood flow on CVVHD was
+100 (NLF) and 120 (ACLF) mL/min with dialysate 2000 and 2400 mL/h and
+ultrafiltration 150 mL/h; on CVVH blood flow was 200 mL/min with 2000 mL/h
+replacement fluid.
+
+Patients were already on linezolid when monitoring began. Pre-filter,
+post-filter and effluent samples were taken before the first monitored infusion
+(T0), at 1, 2, 4, 6, 8 and 12 h, and before and 30 min after the end of the
+infusions at 24 h and 48 h: 334 serum and 120 effluent concentrations.
+
+```{r model}
+mod <- readModelDb("Tikiso_2023_linezolid")
+ui <- rxode2::rxode(mod)
+```
+
+# Source trace
+
+Every value in `ini()` carries an in-file comment naming its source. The table
+collects them in one place.
+
+| Element | Value | Source |
+|---|---|---|
+| Body clearance `lcl` | 6.17 L/h | Table 2 |
+| Central volume `lvc` | 27.5 L | Table 2 |
+| RRT clearance `lcl_hemodialysis` | 1.65 L/h | Table 2 |
+| Inter-compartmental clearance `lq` | 9.58 L/h | Table 2 |
+| Peripheral volume `lvp` | 43.7 L | Table 2 |
+| ACLF effect on body clearance `e_dis_aclf_cl` | -78.7% | Table 2; Results text "1.32 L/h ... 79% reduction" |
+| BSV CL / Vc / CL_RRT / Vp | 11.6 / 43.0 / 33.8 / 104.9 %CV | Table 2, `omega^2 = log(1 + CV^2)` |
+| BOV CL / Vc / Vp | 60.3 / 6.60 / 112.7 %CV | Table 2, `omega^2 = log(1 + CV^2)` |
+| Proportional error pre-filter / post-filter / effluent | 12.0 / 14.9 / 22.9 % | Table 2 |
+| Red-cell to serum ratio `krbc` | 0 (fixed) | Not in Tikiso 2023; IDP control stream (Broeker 2020, supplementary file 1) |
+| Two-compartment structure, first-order elimination | -- | Results, Structural model |
+| `CL_RRT = Qblood,adj * (Cpre - Cpost,corr) / Cpre` | -- | Methods, equation 1 |
+| `Qblood,adj = Qblood * (1 - Hct + Hct * C_RBC / Cpre)` | -- | Methods, equation 2 |
+| `Cpost,corr = Cpost,meas * (Qblood,adj - QFRR) / Qblood,adj` | -- | Methods, equation 3 |
+| `CL_RRT = Qeffl * Ceffl / Cpre` | -- | Methods, equation 4 |
+| `Qeffl = Qdial + QFRR` | -- | Methods, equation 5 |
+
+The IOV variances are written in `ini()` as literals. The check below confirms
+that every stored variance equals `log(1 + CV^2)` for its Table 2 CV.
+
+```{r ini-check}
+cv <- c(
+  etalcl = 0.116, etalvc = 0.430, etalcl_hemodialysis = 0.338, etalvp = 1.049,
+  etaiov_lcl = 0.603, etaiov_lvc = 0.066, etaiov_lvp = 1.127
+)
+eta_est <- setNames(ui$iniDf$est, ui$iniDf$name)[names(cv)]
+stopifnot(all(abs(eta_est / log(1 + cv^2) - 1) < 1e-3))
+knitr::kable(data.frame(eta = names(cv), cv_pct = 100 * cv, variance = unname(eta_est)))
+```
+
+# Model equations, checked
+
+The ACLF effect on body clearance reproduces the clearance quoted in the
+Results, and the effluent and post-filter observables reproduce equations 1 to 5
+exactly on an arbitrary set of circuit flows.
+
+```{r closed-form}
+cl_aclf <- exp(ui$theta[["lcl"]]) * (1 + ui$theta[["e_dis_aclf_cl"]])
+cl_aclf
+stopifnot(abs(cl_aclf - 1.32) < 0.02)
+
+flows <- data.frame(
+  id = 1L, time = c(0, 1, 4, 12), amt = c(600, 0, 0, 0), rate = c(1200, 0, 0, 0),
+  evid = c(1L, 0L, 0L, 0L), cmt = c("central", NA, NA, NA), dvid = c(NA, 1L, 1L, 1L),
+  OCC = 1L, DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE = 0, BFR = 150, DFR = 2000 / 60,
+  RRT_CRRT_EFFLUENT_FLOW = 2250, HCT = 28
+)
+flows <- rbind(flows, transform(flows[nrow(flows), ], time = 13, evid = 2L, dvid = NA, OCC = 2L))
+eq <- as.data.frame(rxSolve(rxode2::zeroRe(ui), flows))
+q_blood_adj <- 150 * 0.06 * (1 - 0.28)
+q_frr <- 0.25
+q_effl <- 2.25
+cl_rrt <- 1.65
+# Equation 4 solved for the effluent concentration
+stopifnot(all(abs(eq$Ceffluent * q_effl / (cl_rrt * eq$Cc) - 1) < 1e-8))
+# Equations 1 and 3: back-calculate CL_RRT from the predicted post-filter value
+cpost_corr <- eq$Cpostfilter * (q_blood_adj - q_frr) / q_blood_adj
+stopifnot(all(abs(q_blood_adj * (eq$Cc - cpost_corr) / eq$Cc / cl_rrt - 1) < 1e-8))
+```
+
+# Typical-value profiles
+
+Steady-state profiles for 600 mg every 12 h in a typical NLF and a typical ACLF
+patient on CVVHD at the Table 1 median flows, for all three matrices. The shapes
+correspond to the individual fits of Figures 1 and 2.
+
+```{r typical}
+circuit_cvvhd <- function(aclf) {
+  if (aclf == 0) {
+    data.frame(BFR = 100, DFR = 2000 / 60, RRT_CRRT_EFFLUENT_FLOW = 2000 + 150)
+  } else {
+    data.frame(BFR = 120, DFR = 2400 / 60, RRT_CRRT_EFFLUENT_FLOW = 2400 + 150)
+  }
+}
+make_typ <- function(aclf, id) {
+  dose <- data.frame(
+    id = id, time = seq(0, 228, 12), amt = 600, rate = 1200, evid = 1L,
+    cmt = "central", dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = id, time = 216 + c(0, seq(0.25, 12, by = 0.25)), amt = 0, rate = 0,
+    evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  occ2 <- data.frame(
+    id = id, time = 241, amt = 0, rate = 0, evid = 2L, cmt = NA_character_,
+    dvid = NA_integer_
+  )
+  ev <- dplyr::bind_rows(dose, obs, occ2) |> dplyr::arrange(time, dplyr::desc(evid))
+  ev$OCC <- ifelse(ev$time > 240, 2L, 1L)
+  ev$DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE <- aclf
+  ev$HCT <- 30
+  cbind(ev, circuit_cvvhd(aclf))
+}
+ev_typ <- dplyr::bind_rows(make_typ(0, 1L), make_typ(1, 2L))
+typ <- as.data.frame(rxSolve(rxode2::zeroRe(ui), ev_typ, keep = "DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE"))
+typ$group <- ifelse(typ$DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE == 1, "ACLF", "NLF")
+
+typ |>
+  dplyr::mutate(tad = time - 216) |>
+  tidyr::pivot_longer(c(Cc, Cpostfilter, Ceffluent), names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(tad, conc, colour = matrix)) +
+  geom_line() +
+  facet_wrap(~group) +
+  labs(
+    x = "Time after dose (h)", y = "Linezolid (mg/L)", colour = NULL,
+    title = "Typical steady-state profiles, 600 mg q12h on CVVHD"
+  )
+```
+
+## Mass balance by PKNCA
+
+Over a steady-state dosing interval the area under the pre-filter curve times
+the total clearance (body plus RRT) must return the dose. PKNCA computes the
+area; the typical clearances come from the model parameters.
+
+```{r pknca}
+conc <- typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(time = time - 216) |>
+  dplyr::select(id, group, time, Cc)
+doses <- data.frame(id = c(1L, 2L), group = c("NLF", "ACLF"), time = 0, amt = 600)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | group + id)
+o_dose <- PKNCA::PKNCAdose(doses, amt ~ time | group + id)
+intervals <- data.frame(start = 0, end = 12, auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE)
+nca <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals)))
+nca_wide <- nca |>
+  dplyr::select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+cl_total <- c(NLF = 6.17 + 1.65, ACLF = 6.17 * (1 - 0.787) + 1.65)
+nca_wide$cl_total <- cl_total[nca_wide$group]
+nca_wide$recovered_dose <- nca_wide$auclast * nca_wide$cl_total
+nca_wide |>
+  dplyr::rename(
+    Group = group, `AUC0-12 (mg*h/L)` = auclast, `Cmax (mg/L)` = cmax,
+    `Cmin (mg/L)` = cmin, `Tmax (h)` = tmax, `CL total (L/h)` = cl_total,
+    `AUC x CL (mg)` = recovered_dose
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(nca_wide$recovered_dose / 600 - 1) < 0.01))
+```
+
+The paper reports no NCA parameters, so there is no published NCA table to
+compare against.
+
+# Mean concentrations against Table S1
+
+Additional file 1 (Table S1) gives the mean (SD) concentration at each sampling
+time by group and matrix. The patients were already on therapy at T0, so the
+virtual cohort is put at steady state on 600 mg every 12 h before the monitored
+interval starts. Each virtual patient is assigned CVVHD or CVVH in the Table 1
+proportions, at the Table 1 median flows of their group and modality. Hematocrit
+is not reported; 30% is used, as in the IDP framework.
+
+```{r cohort}
+set.seed(2023)
+rxode2::rxSetSeed(2023)
+n_per_group <- 200
+s1_times <- c(0, 1, 2, 4, 6, 8, 12, 24, 25, 48, 49)
+
+make_cohort <- function(aclf, ids) {
+  # Table 1: CVVHD in 8/9 NLF and 5/9 ACLF patients; the rest on CVVH
+  p_cvvhd <- if (aclf == 0) 8 / 9 else 5 / 9
+  cvvhd <- stats::runif(length(ids)) < p_cvvhd
+  circuit <- if (aclf == 0) {
+    data.frame(
+      id = ids,
+      BFR = ifelse(cvvhd, 100, 200),
+      DFR = ifelse(cvvhd, 2000 / 60, 0),
+      RRT_CRRT_EFFLUENT_FLOW = 2000 + 150
+    )
+  } else {
+    data.frame(
+      id = ids,
+      BFR = ifelse(cvvhd, 120, 200),
+      DFR = ifelse(cvvhd, 2400 / 60, 0),
+      RRT_CRRT_EFFLUENT_FLOW = ifelse(cvvhd, 2400 + 150, 2000 + 0)
+    )
+  }
+  # 20 run-in doses, then the monitored doses at 0, 12, 24, 36 and 48 h
+  dose <- expand.grid(id = ids, time = seq(-240, 48, 12))
+  dose$amt <- 600
+  dose$rate <- 1200
+  dose$evid <- 1L
+  dose$dvid <- NA_integer_
+  obs <- expand.grid(id = ids, time = s1_times)
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$evid <- 0L
+  obs$dvid <- 1L
+  ev <- dplyr::bind_rows(dose, obs) |>
+    dplyr::left_join(circuit, by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  # One occasion per day: the run-in, day 1 (T0-T12), day 2 (T24, T25),
+  # day 3 (T48, T49)
+  ev$OCC <- as.integer(cut(ev$time, c(-Inf, -1e-9, 24 - 1e-9, 48 - 1e-9, Inf)))
+  ev$DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE <- aclf
+  ev$HCT <- 30
+  ev$time <- ev$time + 240
+  ev
+}
+ev_s1 <- dplyr::bind_rows(
+  make_cohort(0, seq_len(n_per_group)),
+  make_cohort(1, n_per_group + seq_len(n_per_group))
+)
+sim_s1 <- as.data.frame(rxSolve(ui, ev_s1, keep = "DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE"))
+sim_s1$group <- ifelse(sim_s1$DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE == 1, "ACLF", "NLF")
+sim_s1$time <- sim_s1$time - 240
+stopifnot(all(is.finite(sim_s1$Cc)), all(sim_s1$Cpostfilter > 0), all(sim_s1$Ceffluent > 0))
+# Every subject carries one draw of each between-occasion eta per study day.
+nlmixr2lib:::assertDrawsPerLevel(sim_s1, eta = "etaiov_lcl", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_s1, eta = "etaiov_lvc", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_s1, eta = "etaiov_lvp", by = "OCC")
+```
+
+```{r tableS1}
+table_s1 <- tibble::tribble(
+  ~time, ~NLF_pre, ~NLF_post, ~NLF_effl, ~ACLF_pre, ~ACLF_post, ~ACLF_effl,
+  0, 2.14, 1.65, 1.34, 12.79, 10.84, 6.48,
+  1, 16.21, 12.82, 11.68, 30.00, 25.18, 17.31,
+  2, 11.31, 8.38, 7.46, 21.43, 19.15, 12.69,
+  4, 8.21, 6.19, 6.28, 17.98, 14.97, 9.25,
+  6, 6.40, 4.29, 3.80, 16.89, 14.15, 9.05,
+  8, 4.59, 3.38, 3.04, 15.42, 13.74, 9.40,
+  12, 3.14, 2.23, 2.43, 13.29, 10.97, 7.34,
+  24, 3.18, 2.18, 1.92, 11.59, 10.00, 5.49,
+  25, 15.96, 12.87, 11.38, 27.92, 24.48, 15.28,
+  48, 7.72, 3.89, 4.10, 15.46, 12.06, 6.26,
+  49, 16.65, 11.82, 13.12, 31.91, 25.29, 14.16
+) |>
+  tidyr::pivot_longer(-time, names_to = c("group", "matrix"), names_sep = "_", values_to = "observed")
+
+sim_means <- sim_s1 |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(pre = mean(Cc), post = mean(Cpostfilter), effl = mean(Ceffluent), .groups = "drop") |>
+  tidyr::pivot_longer(c(pre, post, effl), names_to = "matrix", values_to = "simulated")
+
+cmp_s1 <- dplyr::inner_join(table_s1, sim_means, by = c("group", "time", "matrix")) |>
+  dplyr::mutate(ratio = simulated / observed)
+
+cmp_s1 |>
+  dplyr::mutate(matrix = factor(matrix, c("pre", "post", "effl"), c("Pre-filter", "Post-filter", "Effluent"))) |>
+  ggplot(aes(time, observed)) +
+  geom_point() +
+  geom_line(aes(y = simulated)) +
+  facet_grid(matrix ~ group) +
+  labs(
+    x = "Time after start of first monitored infusion (h)", y = "Mean linezolid (mg/L)",
+    title = "Simulated means (line) against Table S1 means (points)"
+  )
+
+med_ratio <- cmp_s1 |>
+  dplyr::group_by(group, matrix) |>
+  dplyr::summarise(r = median(ratio), .groups = "drop")
+med_ratio |>
+  dplyr::rename(Group = group, Matrix = matrix, `Median simulated / observed` = r) |>
+  knitr::kable(digits = 2)
+```
+
+```{r tableS1-assert}
+pre_ratio <- dplyr::filter(med_ratio, matrix == "pre")
+# A mis-transcribed clearance or the ACLF effect moves the whole curve by
+# tens of percent; the band is wide because Table S1 summarises nine
+# patients per group, not the cohort the model describes.
+stopifnot(all(pre_ratio$r > 0.6 & pre_ratio$r < 1.5))
+```
+
+```{r postpre}
+ratios <- cmp_s1 |>
+  dplyr::select(group, time, matrix, observed, simulated) |>
+  tidyr::pivot_wider(names_from = matrix, values_from = c(observed, simulated)) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    observed_post_over_pre = median(observed_post / observed_pre),
+    simulated_post_over_pre = median(simulated_post / simulated_pre),
+    observed_effl_over_pre = median(observed_effl / observed_pre),
+    simulated_effl_over_pre = median(simulated_effl / simulated_pre)
+  )
+mr <- function(g, m) round(med_ratio$r[med_ratio$group == g & med_ratio$matrix == m], 2)
+rr <- function(g, col) round(ratios[[col]][ratios$group == g], 2)
+ratios |>
+  dplyr::rename(
+    Group = group, `Post/pre observed` = observed_post_over_pre,
+    `Post/pre simulated` = simulated_post_over_pre,
+    `Effluent/pre observed` = observed_effl_over_pre,
+    `Effluent/pre simulated` = simulated_effl_over_pre
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The pre-filter means follow Table S1 in both groups (median simulated /
+observed `r mr("NLF", "pre")` for NLF and `r mr("ACLF", "pre")` for ACLF), which
+is the check on body clearance, the ACLF effect and the volumes.
+
+The simulated effluent means are higher than observed (median ratio
+`r mr("NLF", "effl")` for NLF and `r mr("ACLF", "effl")` for ACLF). The
+effluent concentration is the RRT clearance divided by the effluent flow, and
+the flows used here are the Table 1 medians at T0. The observed effluent to
+pre-filter ratio, `r rr("ACLF", "observed_effl_over_pre")` in ACLF, implies an
+effluent flow of about `r round(1.65 / rr("ACLF", "observed_effl_over_pre"), 1)` L/h
+at the typical RRT clearance of 1.65 L/h, above the simulated median flows;
+Table 1 reports dialysate flows of up to 4800 mL/h and replacement fluid of up
+to 4000 mL/h in that group, and the Results note that flows changed within
+patients over the study. Per-patient flows are not published, so the
+comparison cannot be made like for like.
+
+The post- to pre-filter ratio is `r rr("NLF", "simulated_post_over_pre")`
+simulated against `r rr("NLF", "observed_post_over_pre")` observed in NLF
+patients, and `r rr("ACLF", "simulated_post_over_pre")` against
+`r rr("ACLF", "observed_post_over_pre")` in ACLF patients. The NLF gap is in the
+direction expected from fixing the red-cell to serum ratio at 0 (see Assumptions
+and deviations): a larger ratio raises the adjusted blood flow towards the
+whole blood flow and the post-filter concentration with it.
+
+# Target attainment (Figure 4)
+
+The paper simulated 1000 virtual patients per group at 150, 300, 450, 600 and
+900 mg every 12 h, with blood flow 120 mL/min, ultrafiltration 150 mL/h and
+dialysate 2200 mL/h, and classified the day-2 trough against 2 to 7 mg/L. The
+Methods do not say how the virtual patients were dosed before day 2. A fresh
+start does not reproduce the published percentages: under linear PK every arm
+would be a scaled copy of the 600 mg arm, so the 33% of ACLF troughs above
+7 mg/L at 150 mg would need 33% above 28 mg/L at 600 mg, whereas the upper
+quartile of the published 600 mg box lies below 20 mg/L. Starting from steady state on the standard
+600 mg dose and switching to the study dose for two days does reproduce them,
+consistent with the real patients, who were already on 600 mg when monitoring
+began. That regime is used here, with 200 virtual patients per group and dose,
+the trough taken at the end of day 2, and the occasion changing at the switch.
+
+```{r pta}
+rxode2::rxSetSeed(4)
+pta_doses <- c(150, 300, 450, 600, 900)
+make_pta <- function(aclf, dose_mg, ids) {
+  dose <- expand.grid(id = ids, time = seq(0, 276, 12))
+  dose$amt <- ifelse(dose$time < 240, 600, dose_mg)
+  dose$rate <- 2 * dose$amt
+  dose$evid <- 1L
+  dose$dvid <- NA_integer_
+  # 228 h: last trough on 600 mg (occasion 1); 288 h: day-2 trough on the
+  # study dose (occasion 2)
+  obs <- expand.grid(id = ids, time = c(228, 288))
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$evid <- 0L
+  obs$dvid <- 1L
+  ev <- dplyr::bind_rows(dose, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+  ev$OCC <- ifelse(ev$time < 240, 1L, 2L)
+  ev$dose_mg <- dose_mg
+  ev$DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE <- aclf
+  ev
+}
+grid <- expand.grid(dose_mg = pta_doses, aclf = 0:1)
+ev_pta <- dplyr::bind_rows(lapply(seq_len(nrow(grid)), function(i) {
+  make_pta(grid$aclf[i], grid$dose_mg[i], (i - 1) * n_per_group + seq_len(n_per_group))
+}))
+ev_pta$BFR <- 120
+ev_pta$DFR <- 2200 / 60
+ev_pta$RRT_CRRT_EFFLUENT_FLOW <- 2200 + 150
+ev_pta$HCT <- 30
+sim_pta_all <- as.data.frame(rxSolve(ui, ev_pta, keep = c("dose_mg", "DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE")))
+nlmixr2lib:::assertDrawsPerLevel(sim_pta_all, eta = "etaiov_lcl", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_pta_all, eta = "etaiov_lvc", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_pta_all, eta = "etaiov_lvp", by = "OCC")
+sim_pta <- dplyr::filter(sim_pta_all, time == 288)
+stopifnot(nrow(sim_pta) == nrow(grid) * n_per_group)
+sim_pta$group <- factor(ifelse(sim_pta$DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE == 1, "ACLF", "NLF"), c("NLF", "ACLF"))
+
+pta_sim <- sim_pta |>
+  dplyr::group_by(group, dose_mg) |>
+  dplyr::summarise(
+    under = 100 * mean(Cc < 2), target = 100 * mean(Cc >= 2 & Cc <= 7),
+    over = 100 * mean(Cc > 7), median_cmin = median(Cc), .groups = "drop"
+  )
+pta_pub <- data.frame(
+  group = factor(rep(c("NLF", "ACLF"), each = 5), c("NLF", "ACLF")),
+  dose_mg = rep(pta_doses, 2),
+  under_pub = c(83.6, 64.3, 51.4, 41.6, 28.2, 13.6, 7.7, 5.2, 3.3, 1.4),
+  target_pub = c(16.3, 34.5, 44.3, 47.1, 45.8, 53.2, 36.2, 24.9, 20.0, 12.5),
+  over_pub = c(0.1, 1.2, 4.3, 11.3, 26.0, 33.2, 56.1, 69.9, 76.7, 86.1)
+)
+pta_cmp <- dplyr::left_join(pta_sim, pta_pub, by = c("group", "dose_mg"))
+pta_cmp |>
+  dplyr::select(group, dose_mg, under, under_pub, target, target_pub, over, over_pub) |>
+  dplyr::rename(
+    Group = group, `Dose (mg q12h)` = dose_mg,
+    `< 2 sim (%)` = under, `< 2 Fig 4 (%)` = under_pub,
+    `2-7 sim (%)` = target, `2-7 Fig 4 (%)` = target_pub,
+    `> 7 sim (%)` = over, `> 7 Fig 4 (%)` = over_pub
+  ) |>
+  knitr::kable(digits = 1)
+
+ggplot(sim_pta, aes(factor(dose_mg), Cc, fill = factor(dose_mg))) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_hline(yintercept = c(2, 7), linetype = "dashed") +
+  facet_wrap(~group) +
+  scale_fill_grey(start = 0.2, end = 0.9) +
+  labs(
+    x = "Dose (mg q12h)", y = "Day-2 trough linezolid (mg/L)", fill = "Dose (mg)",
+    title = "Replicates Figure 4 of Tikiso 2023"
+  )
+```
+
+```{r pta-assert}
+std <- dplyr::filter(pta_cmp, dose_mg == 600)
+# The paper's headline: at 600 mg about half of NLF patients are in range and
+# about three quarters of ACLF patients are above 7 mg/L.
+stopifnot(
+  abs(std$target[std$group == "NLF"] - 47.1) < 15,
+  abs(std$over[std$group == "ACLF"] - 76.7) < 15,
+  # Across all ten arms the simulated and published fractions agree in the centre.
+  median(abs(c(pta_cmp$under - pta_cmp$under_pub, pta_cmp$over - pta_cmp$over_pub))) < 10
+)
+```
+
+At the standard 600 mg dose the simulated fractions are close to Figure 4: in range
+`r round(std$target[std$group == "NLF"])`% against 47.1% for NLF, above 7 mg/L
+`r round(std$over[std$group == "ACLF"])`% against 76.7% for ACLF. Across all ten
+arms the simulated fractions differ from Figure 4 by a median of
+`r round(median(abs(c(pta_cmp$under - pta_cmp$under_pub, pta_cmp$target - pta_cmp$target_pub, pta_cmp$over - pta_cmp$over_pub))), 1)`
+percentage points and at most
+`r round(max(abs(c(pta_cmp$under - pta_cmp$under_pub, pta_cmp$target - pta_cmp$target_pub, pta_cmp$over - pta_cmp$over_pub))))`.
+The published distributions are wider in several arms, with more troughs above
+7 mg/L than simulated here (for example
+26% against `r round(pta_cmp$over[pta_cmp$group == "NLF" & pta_cmp$dose_mg == 900])`%
+for NLF at 900 mg). The simulation classifies the individual prediction without
+residual error, and the paper does not say whether its simulated troughs
+included residual error, how occasions were assigned, or exactly how the
+virtual patients were dosed before day 2.
+
+# Assumptions and deviations
+
+- **Red-cell to serum ratio.** Equation 2 needs the linezolid red-cell to serum
+  concentration ratio `C_RBC / C_pre`, which the paper does not report. It is
+  carried as `krbc = fixed(0)`, the value in the IDP framework control stream
+  (Broeker 2020, supplementary file 1), which makes the adjusted blood flow the
+  plasma flow. It affects only the post-filter observable. In NLF patients the
+  Table S1 means give a post- to pre-filter ratio of
+  `r rr("NLF", "observed_post_over_pre")` against
+  `r rr("NLF", "simulated_post_over_pre")` simulated, which points to a larger
+  red-cell to serum ratio for linezolid. A user with a measured value can set it
+  with `ini(krbc = <value>)`.
+- **Hematocrit.** Not reported; supplied as the `HCT` covariate and set to 30%
+  in this vignette, the value the IDP framework assumes when unmeasured.
+- **Circuit flows.** The effluent flow is `Qdial + QFRR` (equation 5). For
+  post-dilution CVVH the dialysate flow is 0 and the effluent is everything
+  filtered across the membrane, which is also the fluid-removal term of the
+  post-filter correction (post-filter samples were drawn before replacement
+  fluid was added). The model takes the effluent flow and the dialysate flow
+  and derives `QFRR` as their difference. The dialysate flow column is in
+  mL/min, so the paper's mL/h values are divided by 60.
+- **Occasions.** The paper reports BOV on body clearance, central and
+  peripheral volume without defining the occasion. This vignette uses one
+  occasion per study day for the Table S1 comparison and one occasion before
+  and one after the dose switch for the target-attainment simulation.
+- **Residual error.** The Methods name a combined additive and proportional
+  error model, but Table 2 reports only proportional terms, so only those are
+  encoded; the IDP framework control stream also fixes the additive terms to 0.
+- **Simulation regime for Figure 4.** Not stated in the paper; see the Target
+  attainment section for the steady-state run-in on 600 mg that reproduces the
+  published percentages.
+- **Scope.** RRT clearance is a constant estimated parameter with no flow
+  covariate and no on/off gate, as in the paper; every patient in the analysis
+  was on continuous RRT throughout. The model is not meant for patients off
+  RRT, although the paper's Discussion suggests the ACLF reduction of body
+  clearance is independent of RRT.
+- **Infusion.** Doses are 30-minute infusions, given on the dose records
+  (`rate = 2 * amt`), not modelled.

@@ -26,7 +26,11 @@ Kim_2026_zolpidem_crt <- function() {
     "CPT Pharmacometrics Syst Pharmacol. 2026;15:e70208.",
     "doi:10.1002/psp4.70208.",
     "PK layer fixed from the companion final PK model; see",
-    "modellib('Kim_2026_zolpidem')."
+    "modellib('Kim_2026_zolpidem').",
+    "Also presented as Kim HC, Sunwoo J, Yoon S, Jang IJ, Chung JY. Population",
+    "pharmacokinetic-pharmacodynamic analysis of zolpidem to explore sex",
+    "differences in healthy volunteers. PAGE 33 (2025) Abstr 11505",
+    "[www.page-meeting.org/?abstract=11505]."
   )
   vignette <- "Kim_2026_zolpidem"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")

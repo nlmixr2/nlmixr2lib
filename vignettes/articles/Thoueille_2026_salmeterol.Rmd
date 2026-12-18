@@ -29,6 +29,11 @@ mod <- readModelDb("Thoueille_2026_salmeterol")
 * Article: <https://doi.org/10.1002/psp4.70187>
 * Supplement (Data S1, final NONMEM control stream and data-formatting
   description): <https://doi.org/10.1002/psp4.70187>
+* Conference abstract: Thoueille P, Danion A, Hostrup M, Petrou M, Deventer K,
+  Buclin T, Girardin FR, Mazzoni I, Guidi M. Pharmacometrics-based analysis of
+  salmeterol and its metabolite alpha-hydroxysalmeterol in plasma and urine:
+  practical implications for doping control. PAGE 32 (2024) Abstr 10947.
+  <https://www.page-meeting.org/?abstract=10947>
 
 Salmeterol is a long-acting beta-2 agonist on the World Anti-Doping Agency
 (WADA) Prohibited List, permitted by inhalation up to 200 ug in any 24 h

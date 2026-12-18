@@ -1,0 +1,521 @@
+---
+title: "Fosfomycin (Kane 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fosfomycin (Kane 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kane_2021_fosfomycin"))$reference`
+* Description (neonatal model): `r rxode2::rxode(readModelDb("Kane_2021_fosfomycin"))$description`
+* Description (adult CSF model): `r rxode2::rxode(readModelDb("Kane_2021_fosfomycin_adult"))$description`
+* Article: <https://doi.org/10.1093/jac/dkab083> (open access, PMC8212774)
+
+Kane 2021 reports two fitted models, both packaged here:
+
+* `Kane_2021_fosfomycin` -- the final NeoFosfo population PK model for
+  intravenous and oral fosfomycin in neonates with suspected sepsis (Table 2).
+* `Kane_2021_fosfomycin_adult` -- a typical-value plasma + CSF model the
+  authors fitted to the mean 5 g profiles of Kuhnen 1987 in adults. The
+  neonatal data could not support estimating the central-CSF exchange
+  clearance Q2, so its value was fixed from this adult fit (Discussion;
+  Supplementary Figure S1).
+
+The authors published the NONMEM control streams of both models in the
+Supplementary data. The values there agree with Table 2 and with the
+Figure S1 estimates table to the printed precision, so the full-precision
+control-stream values are used, and the structure follows the code.
+
+# Population
+
+The NeoFosfo trial (NCT03453177) ran from March 2018 to March 2019 at Kilifi
+County Hospital, Kenya. Neonates aged 0-28 days weighing more than 1500 g and
+born after more than 34 weeks of gestation, with at least one sign of clinical
+sepsis, were randomised to standard of care (ampicillin plus gentamicin) with
+or without fosfomycin 100 mg/kg q12h. Fosfomycin was given intravenously as a
+slow push for at least four doses over 48 h and then orally (calcium-salt
+suspension) at the same dose. Sixty of the 61 neonates in the fosfomycin arm
+contributed 238 plasma samples (one randomised early and one randomised late
+sample after the first IV and the first oral dose) and 15 contributed one
+opportunistic CSF sample each. Median gestational age 40.0 weeks (range
+34.4-44.0), postnatal age 1 day (0-23), weight 2805 g (1560-5670),
+postmenstrual age 40.1 weeks (34.5-46.2) and CSF protein 0.94 g/L
+(0.02-2.51) (Table 1). Sex was not reported.
+
+The adult model was fitted to the mean plasma and CSF profiles of 35
+neurosurgical patients with a CSF drain (mean age 47 years, range 18-69) given
+5 g of fosfomycin intravenously (Kuhnen 1987, as summarised in the Discussion).
+
+The same information is available programmatically via each model's
+`population` metadata, e.g. `readModelDb("Kane_2021_fosfomycin")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Kane_2021_fosfomycin.R` and
+`Kane_2021_fosfomycin_adult.R`. The table collects them in one place.
+
+| Parameter / equation | Value | Source location |
+|---|---|---|
+| `lcl` (CL, L/h/70 kg) | log(8.94306) | Control stream THETA(1); Table 2 8.94 |
+| `lvc` (V2, L/70 kg) | log(19.1087) | THETA(2); Table 2 19.1 |
+| `lq` (Q1, L/h/70 kg) | log(8.00673) | THETA(3); Table 2 8.01 |
+| `lvp` (V3, L/70 kg) | log(7.53073) | THETA(4); Table 2 7.53 |
+| `lka` (1/h) | log(0.0987403) | THETA(5); Table 2 0.0987 |
+| `logitfdepot` (F) | logit(0.478167) | THETA(6), BIO1 = DLOG(TVF1/(1-TVF1)); Table 2 0.478 |
+| `cl_pna_famp` (M - 1) | 0.449443 - 1 | THETA(7); Table 2 theta M 0.449 |
+| `lcl_pna_kdes` (N, 1/day) | log(0.116786) | THETA(8); Table 2 theta N 0.117 |
+| `lqcsf` (Q2, L/h/70 kg) | fixed log(0.017) | THETA(9) FIX; Table 2 0.017 (fixed) |
+| `lvcsf` (V4, L/70 kg) | fixed log(0.15) | control stream V4 = 0.15 * WTV; Table 2 0.15 (fixed) |
+| `logitppc` (UPTK) | logit(0.320868) | THETA(10), UPTK1; Table 2 0.321 |
+| `e_csftpro_logitppc` | -0.952217 | THETA(11), UPTK2; Table 2 theta PR -0.952 |
+| `e_wt_cl_q`, `e_wt_vc_vp` | fixed 0.75, 1 | Methods Eqs 1-2; control stream WTCL, WTV |
+| `tmat50`, `hill_mat` | fixed 47.7 weeks, 3.4 | Methods Eq. 3; control stream MAT |
+| `etalcl`, `etalvc`, `etalogitfdepot` | 0.0599312, 0.0202154, 0.269266 | $OMEGA; Table 2 IIV 24.5%, 14.2%, 0.269 |
+| `propSd_iv`, `propSd_oral` | sqrt(0.00592027), sqrt(0.0344364) | $SIGMA; Table 2 7.69%, 18.6% |
+| `addSd_Ccsf` (mg/L) | sqrt(117.851) | $SIGMA; Table 2 10.9 |
+| CL covariate model | `cl = CL (WT/70)^0.75 f_pma f_pna` | Methods Eqs 1, 3, 4; control stream `CL = ... * WTCL * MAT * CLPNA` |
+| CSF:plasma ratio | `expit(logitppc (1 + e (CSF_TPRO - 0.94)))` | Methods Eqs 7-9; control stream UPTK1-UPTK |
+| CSF exchange | `k_central_csf = qcsf ppc / vc`, `k_csf_central = qcsf / vcsf` | Figure S5 legend; control stream K24, K42 |
+| Residual errors | IV / oral proportional, CSF additive | Results; control stream $ERROR |
+| Adult `lcl`, `lvc`, `lq`, `lvp` | log(7.53458), log(12.0166), log(2.45879), log(5.47297) | Adult control stream THETA(1)-(4); Figure S1 table |
+| Adult `lqcsf`, `logitppc` | log(0.0163026), logit(0.194977) | Adult THETA(5)-(6); Figure S1 table 0.0163, 0.19 |
+| Adult `lvcsf` | fixed log(0.15) | Adult control stream V3 = 0.15 |
+| Adult `propSd`, `addSd_Ccsf` | sqrt(0.020363), sqrt(0.717904) | Adult $SIGMA; Figure S1 table 14%, 0.85 mg/L |
+
+# Closed-form checks
+
+## Half-lives of the typical neonate and the 70 kg adult
+
+The Discussion reports the half-life of each phase, calculated from the final
+estimates by the method of Upton, for the median trial neonate (2805 g, PNA 1
+day, PMA 40 weeks) and for a fully mature 70 kg adult. The half-lives are
+`log(2)` over the eigenvalues of the three-state disposition system (central,
+peripheral, CSF); the micro-constants are read from a typical-value solve of
+the packaged model.
+
+```{r half-lives}
+mod <- readModelDb("Kane_2021_fosfomycin")
+mod_typ <- rxode2::zeroRe(mod)
+
+# One observation row per scenario; the micro-constants come back as columns.
+scen <- data.frame(
+  id = 1:2,
+  scenario = c("Neonate (2.805 kg, PNA 1 day, PMA 40 weeks)", "Adult (70 kg, fully mature)"),
+  time = 0, evid = 0, amt = 0, cmt = "central", dvid = 1L,
+  WT = c(2.805, 70),
+  PAGE = c(40, 1e4),
+  PNA = c(1 / 30.4375, 1e4),
+  CSF_TPRO = 0.94, ROUTE_ORAL = 0
+)
+pk <- rxode2::rxSolve(mod_typ, scen, keep = "scenario", returnType = "data.frame")
+
+disposition_half_lives <- function(p) {
+  K <- with(p, matrix(c(
+    -(kel + k12 + k_central_csf), k12, k_central_csf,
+    k21, -k21, 0,
+    k_csf_central, 0, -k_csf_central
+  ), nrow = 3))
+  sort(log(2) / -Re(eigen(K)$values))
+}
+hl <- t(sapply(seq_len(nrow(pk)), function(i) disposition_half_lives(pk[i, ])))
+hl_tab <- data.frame(
+  scenario = pk$scenario,
+  sim = apply(round(hl, 2), 1, paste, collapse = ", "),
+  paper = c("0.2, 5.2, 8.7", "0.4, 2.3, 6.1")
+)
+hl_tab |>
+  dplyr::rename(
+    "Subject" = scenario,
+    "Packaged model t1/2 (h)" = sim,
+    "Kane 2021 Discussion t1/2 (h)" = paper
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # 70 kg adult: all three phases agree with the Discussion to the printed digit.
+  all(round(hl[2, ], 1) == c(0.4, 2.3, 6.1)),
+  # Neonate: the alpha phase and the plasma elimination phase agree.
+  round(hl[1, 1], 1) == 0.2,
+  round(hl[1, 3], 1) == 5.2
+)
+```
+
+The adult half-lives and the neonatal alpha (0.2 h) and plasma-elimination
+(5.2 h) phases reproduce the Discussion. The neonatal model gives its third
+phase at `r round(hl[1, 2], 1)` h where the Discussion prints 8.7 h; see
+Assumptions and deviations.
+
+## Postnatal-age effect on clearance
+
+The Discussion states that, within one neonate, clearance rises by 36% between
+postnatal day 1 and day 5 from the postnatal-age function alone.
+
+```{r pna-effect}
+f_pna <- function(pna_days) {
+  p <- rxode2::rxSolve(mod_typ, data.frame(
+    id = 1, time = 0, evid = 0, amt = 0, cmt = "central", dvid = 1L,
+    WT = 2.805, PAGE = 40, PNA = pna_days / 30.4375, CSF_TPRO = 0.94, ROUTE_ORAL = 0
+  ), returnType = "data.frame")
+  p$cl
+}
+pna_rise <- f_pna(5) / f_pna(1) - 1
+pna_rise
+stopifnot(round(pna_rise, 2) == 0.36)
+```
+
+# NeoFosfo trial simulation
+
+## Virtual cohort
+
+Original observed data are not publicly available. The cohort below draws
+gestational age, weight, postnatal age at enrolment and CSF protein by linear
+interpolation of the Table 1 quantiles (minimum, the printed IQR, median,
+maximum). Weight is linked to gestational age through a Gaussian copula with
+correlation 0.57, the square root of the weight-PMA r-squared of 0.33 in
+Figure S4. Postnatal age increases with time on study, and postmenstrual age
+is gestational age plus postnatal age.
+
+```{r cohort-neofosfo}
+set.seed(2021)
+rxode2::rxSetSeed(2021)
+
+q_interp <- function(p, q) stats::approx(c(0, 0.25, 0.5, 0.75, 1), q, xout = p)$y
+
+make_neofosfo <- function(n, rho = 0.57) {
+  z1 <- stats::rnorm(n)
+  z2 <- stats::rnorm(n)
+  tibble(
+    id = seq_len(n),
+    GA = q_interp(stats::pnorm(z1), c(34.4, 38.4, 40.0, 40.8, 44.0)),
+    WT = q_interp(stats::pnorm(rho * z1 + sqrt(1 - rho^2) * z2), c(1.560, 2.500, 2.805, 3.234, 5.670)),
+    PNA0 = q_interp(stats::runif(n), c(0, 0, 1, 3, 23)),
+    CSF_TPRO = q_interp(stats::runif(n), c(0.02, 0.78, 0.94, 1.16, 2.51))
+  )
+}
+cohort <- make_neofosfo(200)
+
+# IV slow push (1-min infusion, Figure S5 legend 'nominally 6000 mg/kg/h') at
+# 0, 12, 24 and 36 h, then oral suspension at 48 and 60 h.
+doses <- cohort |>
+  tidyr::crossing(time = c(0, 12, 24, 36, 48, 60)) |>
+  mutate(
+    evid = 1, amt = 100 * WT,
+    cmt = ifelse(time < 48, "central", "depot"),
+    rate = ifelse(time < 48, amt * 60, 0),
+    dvid = NA_integer_
+  )
+obs_times <- sort(unique(c(seq(0, 72, by = 0.25), c(0, 48) + 0.08)))
+obs <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0, amt = 0, cmt = "central", rate = 0, dvid = 1L)
+events <- bind_rows(doses, obs) |>
+  mutate(
+    PNA = (PNA0 + time / 24) / 30.4375,
+    PAGE = GA + (PNA0 + time / 24) / 7,
+    ROUTE_ORAL = as.integer(time >= 48)
+  ) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(events[events$evid == 1, c("id", "time")]))
+```
+
+## Simulation and Figure 2
+
+```{r sim-neofosfo}
+sim <- rxode2::rxSolve(mod, events, returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Ccsf))
+```
+
+```{r figure-2, fig.height = 7}
+# Replicates the layout of Figure 2 of Kane 2021: plasma after the first IV
+# dose, plasma after the first oral dose, and CSF. Bands are the 2.5th-97.5th
+# and 50th percentiles of the individual predictions (no residual error).
+vpc <- sim |>
+  mutate(
+    panel = dplyr::case_when(
+      time <= 12 ~ "Plasma, first IV dose",
+      time >= 48 & time <= 60 ~ "Plasma, first oral dose"
+    ),
+    tad = ifelse(time >= 48, time - 48, time)
+  ) |>
+  filter(!is.na(panel))
+vpc_csf <- sim |>
+  filter(time >= 12) |>
+  mutate(panel = "CSF (12-72 h)", tad = time, Cc = Ccsf)
+bind_rows(vpc, vpc_csf) |>
+  group_by(panel, tad) |>
+  summarise(
+    lo = quantile(Cc, 0.025), med = median(Cc), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1, scales = "free") +
+  labs(
+    x = "Time after dose (h); CSF panel: time after the first dose (h)",
+    y = "Fosfomycin (mg/L)",
+    caption = "Replicates the layout of Figure 2 of Kane 2021 (prediction intervals only)."
+  )
+```
+
+## Mean concentration over the sampling design (Figure 1)
+
+Figure 1 reports the mean of all observed concentrations: 201.7 mg/L in
+plasma after IV dosing and 70.1 mg/L after oral dosing. Each neonate was
+randomised to one early (0.08, 0.5 or 1 h) and one late (2, 4 or 8 h) sample
+after the first IV and the first oral dose; the simulation applies the same
+randomisation to every virtual neonate.
+
+```{r figure-1-means}
+design <- cohort |>
+  select(id) |>
+  mutate(
+    early = sample(c(0.08, 0.5, 1), n(), replace = TRUE),
+    late = sample(c(2, 4, 8), n(), replace = TRUE)
+  ) |>
+  tidyr::pivot_longer(c(early, late), values_to = "tad") |>
+  tidyr::crossing(route = c("IV", "Oral")) |>
+  mutate(time = round(tad + ifelse(route == "Oral", 48, 0), 2))
+design_means <- design |>
+  inner_join(sim |> mutate(time = round(time, 2)) |> select(id, time, Cc), by = c("id", "time")) |>
+  group_by(route) |>
+  summarise(sim_mean = mean(Cc), n = n(), .groups = "drop") |>
+  mutate(paper_mean = c(IV = 201.7, Oral = 70.1)[route], pct_diff = 100 * (sim_mean / paper_mean - 1))
+stopifnot(all(design_means$n == 2 * nrow(cohort)))
+design_means |>
+  dplyr::rename(
+    "Route" = route, "Simulated mean (mg/L)" = sim_mean, "Samples" = n,
+    "Figure 1 mean (mg/L)" = paper_mean, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+# IV only: the observed oral mean is not a first-oral-dose-only design (see text).
+stopifnot(abs(design_means$pct_diff[design_means$route == "IV"]) < 20)
+```
+
+The IV mean is reproduced. The simulated oral mean covers only the first oral
+dose given at 48 h, whereas the observed oral concentrations also include the
+optional day-7 samples taken after the last oral dose, near steady state, and
+the switch to oral dosing came once oral fluids were tolerated, after at least
+four IV doses, so the oral observations need not all follow a 48 h switch.
+Both push the observed oral mean above this design's, so the oral row is shown
+for information and not asserted.
+
+# Steady-state exposure in the simulation population (Table S1)
+
+The authors simulated 10,000 neonates whose covariates combined the NeoFosfo
+cohort with the NeoObs observational study, which includes preterm and
+low-birth-weight neonates outside the model-building data (Figure S10), and
+report the 5th, 50th and 95th percentiles of AUC48-72, Cmax and Cmin for each
+regimen (Table S1). The virtual cohort below draws its covariates from the
+Figure S10 summary quantiles; weight is linked to gestational age through a
+Gaussian copula with correlation 0.9, an assumption for a population mixing
+preterm and term neonates in which gestational age dominates weight.
+Covariates are held at their baseline values over the 72 h simulation.
+
+```{r cohort-s10}
+make_s10 <- function(n, rho = 0.9) {
+  z1 <- stats::rnorm(n)
+  z2 <- stats::rnorm(n)
+  tibble(
+    GA = q_interp(stats::pnorm(z1), c(23, 31, 37, 39, 44)),
+    WT = q_interp(stats::pnorm(rho * z1 + sqrt(1 - rho^2) * z2), c(0.400, 1.400, 2.500, 3.166, 5.670)),
+    PNA_days = q_interp(stats::runif(n), c(0, 2, 5, 15, 59))
+  ) |>
+    mutate(PAGE = GA + PNA_days / 7, PNA = PNA_days / 30.4375, CSF_TPRO = 0.94)
+}
+pop <- make_s10(200)
+
+make_regimen <- function(pop, route, id_offset) {
+  d <- pop |> mutate(id = id_offset + row_number(), regimen = paste("100 mg/kg q12h", route))
+  dose <- d |>
+    tidyr::crossing(time = seq(0, 60, by = 12)) |>
+    mutate(
+      evid = 1, amt = 100 * WT,
+      # `route` is a scalar: if () keeps the per-subject rate, where ifelse()
+      # would recycle the first subject's value to every row.
+      cmt = if (route == "IV") "central" else "depot",
+      rate = if (route == "IV") amt * 60 else 0, dvid = NA_integer_
+    )
+  ob <- d |>
+    tidyr::crossing(time = sort(unique(c(seq(0, 48, by = 4), seq(48, 72, by = 0.25), c(48, 60) + 1 / 60)))) |>
+    mutate(evid = 0, amt = 0, cmt = "central", rate = 0, dvid = 1L)
+  bind_rows(dose, ob) |> mutate(ROUTE_ORAL = as.integer(route == "PO"))
+}
+events_ss <- bind_rows(
+  make_regimen(pop, "IV", 0L),
+  make_regimen(pop, "PO", 1000L)
+) |>
+  arrange(id, time, desc(evid))
+sim_ss <- rxode2::rxSolve(mod, events_ss, keep = "regimen", returnType = "data.frame")
+```
+
+```{r pknca-s10}
+sim_nca <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  select(id, regimen, time, Cc)
+dose_df <- events_ss |>
+  filter(evid == 1) |>
+  select(id, regimen, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
+intervals <- data.frame(start = 48, end = 72, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~regimen, ~auclast, ~cmax, ~cmin,
+  "100 mg/kg q12h IV", 3387.2, 425.5, 47.8,
+  "100 mg/kg q12h PO", 1528.8, 70.0, 53.3
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "regimen",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Median simulated vs. Table S1 50th percentile (AUC over 48-72 h).",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+The 5th and 95th percentiles show the spread; Table S1 also gives them.
+
+```{r s10-percentiles}
+pct <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(P5 = quantile(PPORRES, 0.05), P50 = median(PPORRES), P95 = quantile(PPORRES, 0.95), .groups = "drop")
+published_pct <- tibble::tribble(
+  ~regimen, ~PPTESTCD, ~P5_paper, ~P50_paper, ~P95_paper,
+  "100 mg/kg q12h IV", "auclast", 1539.1, 3387.2, 7406.7,
+  "100 mg/kg q12h IV", "cmin", 4.5, 47.8, 195.8,
+  "100 mg/kg q12h IV", "cmax", 327.8, 425.5, 577.1,
+  "100 mg/kg q12h PO", "auclast", 607.8, 1528.8, 3629.5,
+  "100 mg/kg q12h PO", "cmin", 18.7, 53.3, 141.2,
+  "100 mg/kg q12h PO", "cmax", 29.6, 70.0, 160.3
+)
+pct_cmp <- inner_join(pct, published_pct, by = c("regimen", "PPTESTCD"))
+pct_cmp |>
+  dplyr::rename(
+    "Regimen" = regimen, "Parameter" = PPTESTCD,
+    "Sim P5" = P5, "Sim P50" = P50, "Sim P95" = P95,
+    "Table S1 P5" = P5_paper, "Table S1 P50" = P50_paper, "Table S1 P95" = P95_paper
+  ) |>
+  knitr::kable(digits = 1)
+
+# The centre of each exposure distribution: a mis-transcribed clearance,
+# bioavailability or dose unit moves these by far more than 25%.
+centre <- pct_cmp |> filter(PPTESTCD %in% c("auclast", "cmax"))
+stopifnot(all(abs(centre$P50 / centre$P50_paper - 1) < 0.25))
+```
+
+The Results quote the 5th percentile of AUC48-72 as AUC/MIC ratios at an MIC
+of 32 mg/L: 48 after IV and 19 after oral dosing (1539 / 32 and 608 / 32 in
+Table S1). The simulated values are
+`r round(pct_cmp$P5[pct_cmp$PPTESTCD == "auclast" & grepl("IV", pct_cmp$regimen)] / 32)` and
+`r round(pct_cmp$P5[pct_cmp$PPTESTCD == "auclast" & grepl("PO", pct_cmp$regimen)] / 32)`.
+The 5th percentile of a 200-subject cohort drawn from summary quantiles is
+shown for information, not asserted.
+
+# Adult CSF model (Figure S1)
+
+Figure S1 shows the adult model's predicted mean plasma and CSF profiles after
+a single 5 g dose. The infusion duration is not stated in Kane 2021; the
+predicted plasma curve rises to its peak at about 0.33 h, so a 20-minute
+infusion is used. The CSF peak hardly depends on that choice (8.65 mg/L for
+15-30 minute infusions).
+
+```{r figure-s1}
+mod_adult <- readModelDb("Kane_2021_fosfomycin_adult") |> rxode2::zeroRe()
+ev_adult <- bind_rows(
+  data.frame(id = 1, time = 0, evid = 1, amt = 5000, rate = 5000 / (20 / 60), cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1, time = seq(0, 16, by = 0.05), evid = 0, amt = 0, rate = 0, cmt = "central", dvid = 1L)
+)
+sim_adult <- rxode2::rxSolve(mod_adult, ev_adult, returnType = "data.frame")
+
+sim_adult |>
+  select(time, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(-time, names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(time, conc)) +
+  geom_line() +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Fosfomycin (mg/L)",
+    caption = "Replicates the predicted curves of Figure S1 of Kane 2021 (5 g IV, adults)."
+  )
+
+csf_peak <- sim_adult[which.max(sim_adult$Ccsf), c("time", "Ccsf")]
+csf_peak
+# Figure S1: the predicted CSF curve peaks at about 8.6 mg/L between the 3.3 h
+# and 4.2 h observations.
+stopifnot(
+  abs(csf_peak$Ccsf / 8.6 - 1) < 0.05,
+  csf_peak$time > 3, csf_peak$time < 4.5
+)
+```
+
+# Assumptions and deviations
+
+- **Neonatal half-life of the third phase.** For the median trial neonate the
+  packaged model gives half-lives of 0.21, 2.73 and 5.21 h; the Discussion
+  prints 0.2, 5.2 and 8.7 h. The alpha phase and the plasma elimination phase
+  (5.2 h) agree, and all three adult values (0.4, 2.3, 6.1 h) agree, but no
+  phase of the coded model is near 8.7 h. The CSF return rate constant in the
+  control stream is `K42 = Q2 / V4` with Q2 scaled by `(WT/70)^0.75` and V4 by
+  `WT/70`, so in a 2.8 kg neonate it is 2.2-fold faster than in a 70 kg adult
+  and its half-life is about 2.7 h. The maintainers checked several
+  alternative scalings of Q2 and V4; none reproduces both the neonatal 8.7 h
+  and the adult 6.1 h. The model follows the published control stream, with
+  which the estimates were made.
+- **Postnatal age.** The control stream reads postnatal age from a column
+  named `PNASGC`; the paper defines it in days with the first day of life as
+  day 0 (Methods Eq. 4) and treats it as time-varying (Figure 3). The model
+  takes the canonical `PNA` column in months and converts to days inside
+  `model()`.
+- **Weight units.** The NONMEM dataset carried weight in grams (`WT / 70000`);
+  the model takes kilograms.
+- **Missing CSF protein.** CSF protein was measured in 12 of the 15 neonates
+  with a CSF sample; the paper does not say how the other 3 were handled.
+  Set `CSF_TPRO = 0.94` g/L (the median) for a typical neonate. CSF protein
+  affects only the CSF prediction.
+- **Residual-error route.** `ROUTE_ORAL` on an observation record selects the
+  plasma proportional error (IV 7.69%, oral 18.6%) as `ROUTE` does in the
+  control stream. In the simulations here it is 0 before the switch to oral
+  dosing at 48 h and 1 from then on.
+- **IV administration.** The doses were given as a slow push; the simulations
+  use a 1-minute infusion, the nominal 6000 mg/kg/h rate in the Figure S5
+  legend.
+- **Virtual cohorts.** Both cohorts draw independent marginals from published
+  summary quantiles with a Gaussian-copula link between weight and
+  gestational age (correlation 0.57 from Figure S4 for NeoFosfo, 0.9 assumed
+  for the Table S1 simulation population). Covariates are held at baseline in
+  the Table S1 replication; the paper does not say whether its simulations
+  advanced postnatal age over the 72 h.
+- **Adult model.** The adult model is a typical-value fit to one mean profile
+  per matrix, so it has no between-subject variability (all OMEGA fixed to 0
+  in the control stream). Kane 2021 also fitted the 10 g cohort of Kuhnen
+  1987 (n = 5) and averaged the two Q2 estimates to 0.017 L/h, but prints no
+  estimates for that fit, so only the 5 g model is packaged. The Kuhnen 1987
+  infusion duration is not given in Kane 2021; 20 minutes is used, read from
+  the rising limb of the Figure S1 plasma curve.
+- **Errata.** No correction notice for Kane 2021 was found in Europe PMC as of
+  2026-12-02.

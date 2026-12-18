@@ -20,7 +20,12 @@ Nassar_2022_midazolam <- function() {
     "Infusion. Clin Pharmacokinet. 2022;61(11):1595-1607.",
     "doi:10.1007/s40262-022-01175-6. Final estimates from Table 1; model",
     "structure and perpetrator time windows from the NONMEM control stream",
-    "in the Electronic Supplementary Material (ESM 4)."
+    "in the Electronic Supplementary Material (ESM 4).",
+    "Also presented as Nassar Y, Mikus G, Huisinga W, Michelet R, Kloft C.",
+    "Quantifying the dynamics of the modulatory effect of CYP3A perpetrators",
+    "on hepatic CYP3A activity using a nonlinear mixed-effects model of",
+    "microdosed midazolam and its metabolite 1-hydroxymidazolam. PAGE 29",
+    "(2021) Abstr 9619 [www.page-meeting.org/?abstract=9619]."
   )
   vignette <- "Nassar_2022_midazolam"
   units <- list(

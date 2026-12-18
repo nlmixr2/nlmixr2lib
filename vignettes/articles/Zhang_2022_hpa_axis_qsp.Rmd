@@ -1,0 +1,633 @@
+---
+title: "HPA-axis stress response virtual patients QSP (Zhang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HPA-axis stress response virtual patients QSP (Zhang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Zhang_2022_hpa_axis_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1007/s10928-021-09798-1>
+* Open-access full text and supplements: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8837571/>
+
+`r ui$description`
+
+The paper is a methods paper: it builds a small dynamical model of the
+hypothalamic-pituitary-adrenal (HPA) axis, generates thousands of virtual
+patients (VPs) by sampling the model's parameters, and analyses which
+parameters decide each VP's cortisol response to a transient stress (machine
+learning, then bifurcation analysis). The packaged model is the dynamical model.
+There is no drug and no observed data, so PKNCA is not the right validation
+target. The vignette instead checks the stress input against its closed form,
+the pre-stress steady states, the bistability the paper's bifurcation diagrams
+describe, and the five published VPs against Figures 3, 7 and 11.
+
+The model is deterministic, so every check below is a tight check on the
+model's own output; the ones against values read off the paper's figures are
+banded by the reading error.
+
+# Population
+
+No patients were studied. Each virtual patient is one parameter vector drawn
+from independent uniform distributions over the ranges in Supplementary Table 2
+(below). After each VP's cortisol settles at rest (stress 0.1), a transient
+stress pulse is applied and the cortisol level it settles at afterwards is
+compared with the level before: "higher" VPs end above, "lower" VPs below and
+"control" VPs at the same level. The authors kept 1000 VPs of each class (3000
+in total) for the machine-learning analysis, and tabulated five representative
+VPs (VP1 to VP5) whose simulations and bifurcation diagrams fill Figures 3 to
+11. The model file carries VP1; the other four are parameter overrides.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+## Equations
+
+Every network state X_i (CRH, ACTH, cortisol, GR) obeys the same "standard
+form" (Methods Eq. 1-3; Supplementary Table 1):
+
+dX_i/dt = k_i (F(W_i, sigma_i) - X_i), F(W, sigma) = 1 / (1 + exp(-sigma W)),
+W_i = R0_i + sum_j R_j^i X_j
+
+| Equation | Packaged form | Source |
+|---|---|---|
+| W_CRH = R0_CRH + R_CRH^CRH CRH + R_SS^CRH Stress + R_GR^CRH GR | `w_crh` | Supplementary Table 1 |
+| W_ACTH = R0_ACTH + R_CRH^ACTH CRH + R_GR^ACTH GR | `w_acth` | Supplementary Table 1 |
+| W_COR = R0_COR + R_ACTH^COR ACTH | `w_cor` | Supplementary Table 1 |
+| W_GR = R0_GR + R_COR^GR COR + R_GR^GR GR | `w_gr` | Supplementary Table 1 |
+| F(W, sigma), sigma = 2 (CRH, ACTH, cortisol) and 5 (GR) | `expit(sigma * w)` | Methods Eq. 2; Supplementary Table 1 |
+| dX/dt = k (F - X) | `d/dt(crh)`, `d/dt(acth)`, `d/dt(cortisol)`, `d/dt(gr)` | Methods Eq. 1; Supplementary Table 1 |
+| dStress/dt = kStr Stress, Stress(0) = 0.1; kStr = 0 (t < 10), 0.6 (10 to 15), -0.6 (after 15) | `d/dt(stress)` with `kstr` piecewise in `t` | Methods; Supplementary Table 1 |
+| Stress back at 0.1 from t = 20 | `t_stress_off = 20` | Supplementary Figure 1; Results ("Stress = 0.1" before and after) |
+
+## Parameters
+
+```{r param-table}
+vp_tab <- tibble::tribble(
+  ~param,         ~range,        ~VP1,     ~VP2,     ~VP3,     ~VP4,     ~VP5,
+  "r0_crh",       "[-5, 0]",     -4.769,   -4.769,   -1.7246,  -1.7246,  -1.7246,
+  "r0_acth",      "[-5, 0]",     -4.6243,  -4.6243,  -0.5777,  -2.5,     -0.5777,
+  "r0_cor",       "[-5, 0]",     -0.13298, -0.13298, -3.6256,  -3.6256,  -3.6256,
+  "r0_gr",        "[-5, 0]",     -3.934,   -3.934,   -4.1604,  -4.1604,  -4.1604,
+  "r_stress_crh", "[0, 10]",     4.4088,   4.4088,   0.71403,  0.71403,  0.71403,
+  "r_crh_acth",   "[0, 10]",     5.3218,   5.3218,   7.1935,   7.1935,   7.1935,
+  "r_acth_cor",   "[0, 10]",     4.1263,   4.1263,   9.2009,   9.2009,   9.2009,
+  "r_cor_gr",     "[0, 10]",     0.10454,  0.10454,  4.5697,   4.5697,   4.5697,
+  "r_crh_crh",    "[0, 10]",     6.7519,   5,        3.8288,   3.8288,   3.8288,
+  "r_gr_gr",      "[0, 10]",     5.1742,   5.1742,   7.131,    7.131,    0.7,
+  "r_gr_crh",     "[-10, 0]",    -7.0634,  -7.0634,  -1.6143,  -1.6143,  -1.6143,
+  "r_gr_acth",    "[-10, 0]",    -8.1015,  -8.1015,  -8.16,    -8.16,    -8.16,
+  "k_crh",        "[0, 10]",     8.3713,   8.3713,   3.9102,   3.9102,   3.9102,
+  "k_acth",       "[0, 10]",     9.6369,   9.6369,   8.0665,   8.0665,   8.0665,
+  "k_cor",        "[0, 10]",     4.3075,   4.3075,   3.3582,   3.3582,   3.3582,
+  "k_gr",         "[0, 10]",     5.4486,   5.4486,   3.3212,   3.3212,   3.3212
+)
+
+# The VP1 column must be exactly what the model file carries.
+packaged <- ui$theta[vp_tab$param]
+stopifnot(isTRUE(all.equal(unname(packaged), vp_tab$VP1, tolerance = 0)))
+
+vp_tab |>
+  dplyr::rename(
+    "Parameter" = param,
+    "Sampling range" = range
+  ) |>
+  knitr::kable(caption = "Supplementary Table 2 of Zhang 2022, with the packaged parameter names. VP1 is the model file's default.")
+```
+
+The remaining `ini()` values are the same for every VP:
+
+| Parameter | Value | Source |
+|---|---|---|
+| `sigma_crh`, `sigma_acth`, `sigma_cor` | 2 | Supplementary Table 1, F(W, 2) |
+| `sigma_gr` | 5 | Supplementary Table 1, F(W_GR, 5) |
+| `stress0` | 0.1 | Methods; Supplementary Table 1, Stress(0) = 0.1 |
+| `kstress` | 0.6 | Methods; Supplementary Table 1, kStr = +/-0.6 |
+| `t_stress_on`, `t_stress_peak` | 10, 15 | Methods; Supplementary Table 1 |
+| `t_stress_off` | 20 | Supplementary Figure 1; Results |
+
+## Units
+
+Time and every state are dimensionless in the paper (its figures plot "Time"
+with no unit). Each state is a normalised activity between 0 and 1, so in
+dX/dt = k (F - X) both F (a logistic, 0 to 1) and X are unitless and k carries
+1/time. Every W_i is a unitless sum: R0_i is unitless and each R_j^i multiplies
+a unitless activity. The stress ODE dStress/dt = kStr Stress has kStr in
+1/time. The model is dimensionally consistent.
+
+# Simulation helpers
+
+```{r helpers}
+vp_names <- paste0("VP", 1:5)
+vp_class <- c(VP1 = "higher", VP2 = "control", VP3 = "lower", VP4 = "control", VP5 = "control")
+
+# One row of parameter overrides per VP, in the column layout rxSolve(params=)
+# expects (one row per simulated subject).
+vp_params <- function(vps = vp_names) {
+  p <- as.data.frame(t(as.matrix(vp_tab[, vps])))
+  names(p) <- vp_tab$param
+  p$vp <- vps
+  p
+}
+
+# The stress signal switches its growth rate at fixed times, and before
+# t = 10 every state sits at steady state, so a solver with no step cap can
+# step straight over the switch. hmax keeps every step shorter than the
+# 5-unit rise and fall of the pulse.
+solve_vp <- function(params, times, inits = NULL) {
+  s <- rxode2::rxSolve(
+    ui,
+    events = rxode2::et(times),
+    params = params[, setdiff(names(params), "vp"), drop = FALSE],
+    inits = inits,
+    hmax = 0.05, atol = 1e-10, rtol = 1e-8,
+    returnType = "data.frame"
+  )
+  # A one-row params frame solves a single subject and rxSolve then omits
+  # the sim.id column.
+  if (!"sim.id" %in% names(s)) {
+    s$sim.id <- 1L
+  }
+  s$vp <- params$vp[s$sim.id]
+  s
+}
+
+# Read one value per VP at an exact time point; errors if the time is not on
+# the output grid, so a check can never pass on an empty subset.
+at_time <- function(sim, var, tm) {
+  out <- sim |>
+    dplyr::filter(abs(time - tm) < 1e-9) |>
+    dplyr::arrange(sim.id)
+  stopifnot(nrow(out) == length(unique(sim$sim.id)))
+  stats::setNames(out[[var]], out$vp)
+}
+
+times <- seq(0, 60, by = 0.01)
+sim_all <- solve_vp(vp_params(), times)
+```
+
+# Stress input (Supplementary Figure 1)
+
+Stress is 0.1 at rest, grows as 0.1 exp(0.6 (t - 10)) from t = 10 to 15,
+reaching 0.1 e^3 = 2.01 (the "2" of the Methods), then decays at the same rate
+and is back at 0.1 at t = 20.
+
+```{r stress}
+st <- sim_all |> dplyr::filter(vp == "VP1")
+expected_stress <- function(t) {
+  dplyr::case_when(
+    t < 10 ~ 0.1,
+    t < 15 ~ 0.1 * exp(0.6 * (t - 10)),
+    t < 20 ~ 0.1 * exp(0.6 * 5) * exp(-0.6 * (t - 15)),
+    TRUE ~ 0.1
+  )
+}
+# Same drawn trajectory against its own closed form: pure numerical error.
+stopifnot(max(abs(st$stress - expected_stress(st$time))) < 1e-4)
+stopifnot(abs(max(st$stress) - 0.1 * exp(3)) < 1e-4)
+
+ggplot(st, aes(time, stress)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  coord_cartesian(xlim = c(0, 25)) +
+  labs(x = "Time", y = "Stress", title = "Stress signal applied to every VP",
+       caption = "Replicates Supplementary Figure 1 of Zhang 2022.")
+```
+
+# Steady state before the stress
+
+The initial activities are not reported. Every state starts at 0 and settles
+during the ten time units before the stress; by t = 9.9 each state must sit at
+its pseudo-steady state F(W_i).
+
+```{r steady-state}
+pre <- sim_all |>
+  dplyr::filter(abs(time - 9.9) < 1e-9) |>
+  dplyr::left_join(vp_params(), by = "vp", suffix = c("", ".p"))
+expit_ <- function(x) 1 / (1 + exp(-x))
+resid <- with(pre, cbind(
+  crh = expit_(2 * (r0_crh + r_crh_crh * crh + r_stress_crh * stress + r_gr_crh * gr)) - crh,
+  acth = expit_(2 * (r0_acth + r_crh_acth * crh + r_gr_acth * gr)) - acth,
+  cortisol = expit_(2 * (r0_cor + r_acth_cor * acth)) - cortisol,
+  gr = expit_(5 * (r0_gr + r_cor_gr * cortisol + r_gr_gr * gr)) - gr
+))
+stopifnot(max(abs(resid)) < 1e-6)
+
+pre |>
+  dplyr::select(vp, crh, acth, cortisol, gr) |>
+  dplyr::mutate(dplyr::across(-vp, \(x) signif(x, 3))) |>
+  dplyr::rename("VP" = vp, "CRH" = crh, "ACTH" = acth, "Cortisol" = cortisol, "GR" = gr) |>
+  knitr::kable(caption = "Pre-stress steady state (t = 9.9) of each published VP.")
+```
+
+# Classification of the five published VPs
+
+```{r classify}
+cor_before <- at_time(sim_all, "cortisol", 9.9)
+cor_after <- at_time(sim_all, "cortisol", 60)
+classify <- function(before, after, tol = 0.01) {
+  dplyr::case_when(
+    after > before + tol ~ "higher",
+    after < before - tol ~ "lower",
+    TRUE ~ "control"
+  )
+}
+cls <- tibble::tibble(
+  vp = names(cor_before),
+  before = cor_before,
+  after = cor_after[names(cor_before)],
+  simulated = classify(before, after),
+  published = vp_class[vp]
+)
+stopifnot(identical(cls$simulated, unname(cls$published)))
+
+cls |>
+  dplyr::mutate(dplyr::across(c(before, after), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "VP" = vp,
+    "Cortisol before (t = 9.9)" = before,
+    "Cortisol after (t = 60)" = after,
+    "Simulated class" = simulated,
+    "Published class" = published
+  ) |>
+  knitr::kable()
+```
+
+All five VPs fall into the class Supplementary Table 2 assigns them.
+
+# VP1 and VP2: lowering the CRH self-activation (Figures 3 to 5)
+
+VP2 is VP1 with R_CRH^CRH lowered from 6.75 to 5. Figure 3 shows VP1's CRH,
+ACTH and cortisol switching on with the stress and staying on, while VP2's fall
+back once the stress has passed. GR stays inactive in both.
+
+```{r fig3, fig.height = 6}
+long_states <- function(sim) {
+  sim |>
+    dplyr::select(time, vp, CRH = crh, ACTH = acth, COR = cortisol, GR = gr) |>
+    tidyr::pivot_longer(c(CRH, ACTH, COR, GR), names_to = "state", values_to = "value") |>
+    dplyr::mutate(state = factor(state, levels = c("CRH", "ACTH", "COR", "GR")))
+}
+sim_all |>
+  dplyr::filter(vp %in% c("VP1", "VP2")) |>
+  long_states() |>
+  ggplot(aes(time, value, colour = vp, linetype = vp)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~state) +
+  scale_colour_manual(values = c(VP1 = "grey40", VP2 = "red")) +
+  scale_linetype_manual(values = c(VP1 = "solid", VP2 = "dashed")) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time", y = "Activity", colour = NULL, linetype = NULL,
+       caption = "Replicates Figure 3 of Zhang 2022 (see Assumptions for the time axis).")
+```
+
+```{r fig3-check}
+v1_pre <- sapply(c("crh", "acth", "cortisol", "gr"), \(v) at_time(sim_all, v, 9.9)[["VP1"]])
+v1_post <- sapply(c("crh", "acth", "cortisol", "gr"), \(v) at_time(sim_all, v, 60)[["VP1"]])
+v2_post <- sapply(c("crh", "acth", "cortisol", "gr"), \(v) at_time(sim_all, v, 60)[["VP2"]])
+fig3 <- tibble::tribble(
+  ~quantity,                       ~figure, ~simulated,
+  "VP1 cortisol before stress",    0.44,    v1_pre[["cortisol"]],
+  "VP1 CRH after stress",          0.99,    v1_post[["crh"]],
+  "VP1 ACTH after stress",         0.79,    v1_post[["acth"]],
+  "VP1 cortisol after stress",     1.00,    v1_post[["cortisol"]],
+  "VP2 cortisol after stress",     0.44,    v2_post[["cortisol"]]
+)
+# Values read by eye off Figure 3; 0.03 covers the reading error on a 0-1 axis.
+stopifnot(all(abs(fig3$simulated - fig3$figure) < 0.03))
+# GR stays inactive in both VPs throughout (Figure 3D).
+stopifnot(max(sim_all$gr[sim_all$vp %in% c("VP1", "VP2")]) < 0.01)
+
+fig3 |>
+  dplyr::mutate(simulated = signif(simulated, 3)) |>
+  dplyr::rename("Quantity" = quantity, "Read off Figure 3" = figure, "Simulated" = simulated) |>
+  knitr::kable()
+```
+
+## Bistability at rest (Figure 4)
+
+Figure 4A shows VP1's CRH steady state as an S-shaped (bistable) function of a
+constant stress, with a saddle-node at Stress = 0.7: below it the low branch
+exists, above it only the high branch. Forward-time simulation cannot trace the
+unstable middle branch, but it can find both stable branches and the stress at
+which the low one disappears. Holding stress constant is done by setting
+`kstress = 0` and `stress0` to the desired level.
+
+```{r fig4}
+const_stress <- function(vp, stress_level, init = "low", tend = 200) {
+  p <- vp_params(vp)
+  p$kstress <- 0
+  p$stress0 <- stress_level
+  ini_vals <- if (init == "low") {
+    c(crh = 0, acth = 0, cortisol = 0, gr = 0)
+  } else {
+    c(crh = 1, acth = 1, cortisol = 1, gr = 0)
+  }
+  s <- solve_vp(p, c(0, tend - 1, tend), inits = ini_vals)
+  s[s$time == tend, ]
+}
+scan_levels <- seq(0.05, 1, by = 0.01)
+scan_vp1 <- dplyr::bind_rows(
+  lapply(scan_levels, \(x) const_stress("VP1", x, "low") |> dplyr::mutate(stress_level = x, start = "low")),
+  lapply(scan_levels, \(x) const_stress("VP1", x, "high") |> dplyr::mutate(stress_level = x, start = "high"))
+)
+ggplot(scan_vp1, aes(stress_level, crh, colour = start)) +
+  geom_point(size = 1.2) +
+  geom_vline(xintercept = 0.7, linetype = "dotted") +
+  labs(x = "Stress (held constant)", y = "Steady-state CRH",
+       colour = "Initial state",
+       caption = "Stable branches of Figure 4A of Zhang 2022 (dotted line: published saddle-node at 0.7).")
+```
+
+```{r fig4-check}
+low_branch <- scan_vp1 |> dplyr::filter(start == "low")
+jump <- min(low_branch$stress_level[low_branch$crh > 0.5])
+jump
+# The low branch disappears between 0.68 and 0.70 in this model; the paper
+# reports the saddle-node at 0.7 to one decimal.
+stopifnot(abs(jump - 0.7) <= 0.02)
+# At rest (stress 0.1) VP1 has two stable states: the one it starts on and the
+# one it is left on after the stress ('positions 1 and 2' of Figure 4).
+high_at_rest <- const_stress("VP1", 0.1, "high")
+low_at_rest <- const_stress("VP1", 0.1, "low")
+stopifnot(high_at_rest$crh > 0.9, low_at_rest$crh < 0.01)
+# VP2 (Figure 5) is no longer bistable at rest: from the high start it falls
+# back to the low branch.
+stopifnot(const_stress("VP2", 0.1, "high")$crh < 0.01)
+```
+
+# VP3 and VP4: lowering the ACTH basal input (Figures 7 to 9)
+
+VP3 is a "lower" VP: after the stress, GR is switched on and held on by its own
+positive feedback, and through its negative feedback it shuts CRH, ACTH and
+cortisol down. VP4 is VP3 with R0_ACTH lowered from -0.58 to -2.5; it counts as
+"control" only because its cortisol is already near zero before the stress.
+
+```{r fig7, fig.height = 6}
+sim_all |>
+  dplyr::filter(vp %in% c("VP3", "VP4")) |>
+  long_states() |>
+  ggplot(aes(time, value, colour = vp, linetype = vp)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~state) +
+  scale_colour_manual(values = c(VP3 = "grey40", VP4 = "red")) +
+  scale_linetype_manual(values = c(VP3 = "solid", VP4 = "dashed")) +
+  coord_cartesian(xlim = c(0, 25), ylim = c(0, 1)) +
+  labs(x = "Time", y = "Activity", colour = NULL, linetype = NULL,
+       caption = "Replicates Figure 7 of Zhang 2022.")
+```
+
+```{r fig7-check}
+peak <- function(var, vp_) max(sim_all[[var]][sim_all$vp == vp_])
+v3_pre <- sapply(c("crh", "acth", "cortisol", "gr"), \(v) at_time(sim_all, v, 9.9)[["VP3"]])
+v3_post <- sapply(c("crh", "acth", "cortisol", "gr"), \(v) at_time(sim_all, v, 60)[["VP3"]])
+fig7 <- tibble::tribble(
+  ~quantity,                     ~figure, ~simulated,
+  "VP3 CRH before stress",       0.05,    v3_pre[["crh"]],
+  "VP3 ACTH before stress",      0.40,    v3_pre[["acth"]],
+  "VP3 cortisol before stress",  0.51,    v3_pre[["cortisol"]],
+  "VP3 CRH peak",                0.12,    peak("crh", "VP3"),
+  "VP3 GR after stress",         1.00,    v3_post[["gr"]],
+  "VP3 cortisol after stress",   0.00,    v3_post[["cortisol"]],
+  "VP4 cortisol before stress",  0.00,    at_time(sim_all, "cortisol", 9.9)[["VP4"]],
+  "VP4 CRH peak",                0.97,    peak("crh", "VP4"),
+  "VP4 ACTH peak",               0.97,    peak("acth", "VP4"),
+  "VP4 cortisol peak",           0.90,    peak("cortisol", "VP4")
+)
+# Values read by eye off Figure 7; 0.05 covers the reading error on a 0-1
+# axis (the peaks are narrow spikes and the hardest to read).
+stopifnot(all(abs(fig7$simulated - fig7$figure) < 0.05))
+
+fig7 |>
+  dplyr::mutate(simulated = signif(simulated, 3)) |>
+  dplyr::rename("Quantity" = quantity, "Read off Figure 7" = figure, "Simulated" = simulated) |>
+  knitr::kable()
+```
+
+Figures 8 and 9 show that GR is bistable at rest in both VP3 and VP4 (the
+"pathological attractor" labelled 2): with stress held at 0.1, a VP started
+with GR inactive keeps it inactive and one started with GR active keeps it
+active.
+
+```{r fig8-check}
+gr_rest <- function(vp, gr0) {
+  p <- vp_params(vp)
+  p$kstress <- 0
+  s <- solve_vp(p, c(0, 199, 200), inits = c(crh = 0, acth = 0, cortisol = 0, gr = gr0))
+  s$gr[s$time == 200]
+}
+gr_bistable <- tibble::tibble(
+  vp = c("VP3", "VP4"),
+  `GR from inactive start` = c(gr_rest("VP3", 0), gr_rest("VP4", 0)),
+  `GR from active start` = c(gr_rest("VP3", 1), gr_rest("VP4", 1))
+)
+stopifnot(
+  all(gr_bistable$`GR from inactive start` < 0.01),
+  all(gr_bistable$`GR from active start` > 0.99)
+)
+gr_bistable |>
+  dplyr::mutate(dplyr::across(-vp, \(x) signif(x, 3))) |>
+  dplyr::rename("VP" = vp) |>
+  knitr::kable()
+```
+
+# VP5: lowering the GR self-activation (Figures 10 and 11)
+
+VP5 is VP3 with R_GR^GR lowered from 7.13 to 0.7. Figure 10 shows a single
+stable steady state at low stress that loses stability above a stress of about
+0.4, where the axis oscillates; Figure 11 shows the oscillation during the
+stress pulse and the return to the pre-stress level afterwards.
+
+```{r fig11, fig.height = 6}
+sim_all |>
+  dplyr::filter(vp %in% c("VP3", "VP5")) |>
+  long_states() |>
+  ggplot(aes(time, value, colour = vp, linetype = vp)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~state) +
+  scale_colour_manual(values = c(VP3 = "grey40", VP5 = "red")) +
+  scale_linetype_manual(values = c(VP3 = "solid", VP5 = "dashed")) +
+  coord_cartesian(xlim = c(0, 25), ylim = c(0, 1)) +
+  labs(x = "Time", y = "Activity", colour = NULL, linetype = NULL,
+       caption = "Replicates Figure 11 of Zhang 2022.")
+```
+
+```{r fig10-check}
+osc_range <- function(stress_level) {
+  p <- vp_params("VP5")
+  p$kstress <- 0
+  p$stress0 <- stress_level
+  s <- solve_vp(p, seq(0, 300, by = 0.05))
+  tail_s <- s[s$time > 200, ]
+  diff(range(tail_s$cortisol))
+}
+hopf <- tibble::tibble(stress_level = c(0.1, 0.2, 0.3, 0.35, 0.4, 0.45, 0.5, 1.0, 1.5))
+hopf$cortisol_swing <- vapply(hopf$stress_level, osc_range, numeric(1))
+# A steady state at low stress, sustained oscillation above about 0.4.
+stopifnot(
+  all(hopf$cortisol_swing[hopf$stress_level <= 0.35] < 1e-3),
+  all(hopf$cortisol_swing[hopf$stress_level >= 0.4] > 0.1)
+)
+# During the pulse VP5 oscillates; afterwards it returns to its pre-stress
+# level (Figure 11C), which is what makes it a 'control' VP.
+v5 <- sim_all |> dplyr::filter(vp == "VP5")
+stopifnot(abs(at_time(sim_all, "cortisol", 60)[["VP5"]] - at_time(sim_all, "cortisol", 9.9)[["VP5"]]) < 1e-3)
+stopifnot(diff(range(v5$cortisol[v5$time > 15 & v5$time < 20])) > 0.5)
+
+hopf |>
+  dplyr::mutate(cortisol_swing = signif(cortisol_swing, 3)) |>
+  dplyr::rename("Stress (held constant)" = stress_level, "Cortisol peak-to-trough, t > 200" = cortisol_swing) |>
+  knitr::kable(caption = "VP5 loses its stable steady state between stress 0.35 and 0.4 (Figure 10: about 0.4).")
+```
+
+# A small virtual population (Figure 1 and the decision tree of Figure 2B)
+
+The authors generated VPs by drawing every parameter of Supplementary Table 2
+from a uniform distribution over its range. Here 200 VPs are drawn the same
+way (with R's own random number generator, so the draw is the same on every
+machine), each is given 200 time units at rest to reach its steady state, as
+the Methods describe, and each is classified with the same before/after rule.
+The paper reports no
+class proportions (it sampled until it had 1000 VPs per class), so the check
+is qualitative: all three classes occur, and the decision-tree split of
+Figure 2B holds, namely that "higher" VPs are concentrated among VPs with
+R_CRH^CRH of at least 4.5.
+
+```{r vpop}
+set.seed(20220105)
+n_vp <- 200
+bounds <- vp_tab |>
+  dplyr::mutate(
+    lo = as.numeric(sub("^\\[(-?[0-9.]+), .*$", "\\1", range)),
+    hi = as.numeric(sub("^.*, (-?[0-9.]+)\\]$", "\\1", range))
+  )
+pop <- as.data.frame(lapply(seq_len(nrow(bounds)), \(i) stats::runif(n_vp, bounds$lo[i], bounds$hi[i])))
+names(pop) <- bounds$param
+pop$vp <- paste0("rand", seq_len(n_vp))
+# A rate constant drawn near zero from [0, 10] relaxes slowly, so ten time
+# units at rest are not enough for every random VP to reach the steady state
+# the paper classifies from. The pulse is moved to t = 200 for the random
+# population, leaving 200 time units to settle before it and 190 after it.
+pop$t_stress_on <- 200
+pop$t_stress_peak <- 205
+pop$t_stress_off <- 210
+
+sim_pop <- solve_vp(pop, c(0, 199.9, 400))
+pop_cls <- tibble::tibble(
+  vp = pop$vp,
+  r_crh_crh = pop$r_crh_crh,
+  class = classify(at_time(sim_pop, "cortisol", 199.9), at_time(sim_pop, "cortisol", 400))
+)
+counts <- table(factor(pop_cls$class, levels = c("control", "higher", "lower")))
+counts
+stopifnot(all(counts > 0))
+
+split_tab <- pop_cls |>
+  dplyr::mutate(r_crh_crh_ge_4.5 = r_crh_crh >= 4.5) |>
+  dplyr::filter(class %in% c("higher", "control")) |>
+  dplyr::count(r_crh_crh_ge_4.5, class) |>
+  tidyr::pivot_wider(names_from = class, values_from = n, values_fill = 0)
+split_tab
+# Higher VPs are far more common where R_CRH^CRH >= 4.5 (Figure 2B).
+share_higher <- with(split_tab, higher / (higher + control))
+names(share_higher) <- split_tab$r_crh_crh_ge_4.5
+stopifnot(share_higher[["TRUE"]] > 2 * share_higher[["FALSE"]])
+```
+
+```{r vpop-plot}
+pop_traj <- solve_vp(
+  pop[pop$vp %in% unlist(lapply(split(pop_cls$vp, pop_cls$class), head, 5)), ],
+  seq(190, 215, by = 0.02)
+) |>
+  dplyr::left_join(pop_cls |> dplyr::select(vp, class), by = "vp") |>
+  # Shift so the pulse starts at t = 10, as in Figure 1.
+  dplyr::mutate(time = time - 190)
+ggplot(pop_traj, aes(time, cortisol, group = vp, colour = vp)) +
+  geom_line(show.legend = FALSE) +
+  facet_wrap(~class, labeller = labeller(class = c(control = "Control VPs", higher = "Higher VPs", lower = "Lower VPs"))) +
+  labs(x = "Time", y = "Cortisol",
+       caption = "Five randomly drawn VPs per class; compare Figure 1B-D of Zhang 2022.")
+```
+
+# Assumptions and deviations
+
+* **Stress after t = 20.** Supplementary Table 1 writes kStr = -0.6 for every
+  t > 15, which taken literally lets stress keep decaying towards zero after
+  the pulse. Supplementary Figure 1 (the stress applied to every VP) shows it
+  levelling off at 0.1 from t = 20, the Results state that the positions before
+  and after the stress have the same stress level (0.1), and the VP
+  classification compares steady states at the same stress. The model
+  therefore stops the decay at `t_stress_off = 20`, where the symmetric decay
+  is back at 0.1. Figure 11 discriminates between the two readings (table
+  below): VP5's cortisol returns to its pre-stress level of about 0.51 only
+  when stress returns to 0.1. Set `t_stress_off` to a large value for the
+  literal reading. The Methods also print the falling phase as
+  Stress = 2 e^(0.6 (t - 15)), with a positive exponent, while the same
+  sentence says the signal "decreases exponentially at the same rate"; the
+  model uses the decreasing form of Supplementary Table 1 (kStr = -0.6).
+* **Initial conditions.** The paper does not report initial activities; it
+  lets each VP reach steady state before the stress and assumes the VP starts
+  on the low (unstressed) branch ("position 1" of Figures 4 and 8). The model
+  starts every state at 0 and uses the ten time units before the stress to
+  settle, which puts every published VP on that branch; the paper's figures
+  start already at the steady state, so the first time unit of the simulated
+  curves shows a short approach that the figures do not.
+* **Time axis of Figure 3.** In Figure 3 the switches occur near t = 24 and
+  VP2 falls back near t = 30, about ten time units later than in Figures 1, 7
+  and 11 and in the simulation here (switch near 13.5, VP2 back near 18.6).
+  The levels match; the figure appears to have been drawn with the stress
+  pulse starting at about t = 20 rather than the t = 10 of the Methods. The
+  model keeps the Methods timing.
+* **Steepness sigma.** Methods Eq. 2 writes a single sigma; the authors' ODE
+  file (Supplementary Table 1) uses 2 for CRH, ACTH and cortisol and 5 for GR,
+  which the model follows.
+* **Bifurcation diagrams.** The unstable branches of Figures 4, 5, 8, 9 and 10
+  were computed by numerical continuation (Oscill8) and cannot be traced by
+  forward-time simulation; the checks above test the stable branches, the
+  saddle-node at which the low CRH branch of VP1 disappears, the GR
+  bistability of VP3 and VP4, and the onset of oscillation in VP5.
+* **Machine learning.** The Random Forest, decision-tree and support-vector
+  analyses of Figures 2 and 6 are analyses of the VP population, not part of
+  the model; the small virtual population above only checks that the model
+  produces the three classes and the main decision-tree split.
+* **Units.** The paper's time and state variables are dimensionless; the model
+  records time as `time_unit` and the states as unitless activities.
+
+```{r literal-stress}
+literal <- vp_params()
+literal$t_stress_off <- 1e6
+sim_literal <- solve_vp(literal, c(0, 9.9, 60))
+tibble::tibble(
+  vp = vp_names,
+  before = at_time(sim_all, "cortisol", 9.9)[vp_names],
+  after_returns = at_time(sim_all, "cortisol", 60)[vp_names],
+  after_literal = at_time(sim_literal, "cortisol", 60)[vp_names]
+) |>
+  dplyr::mutate(dplyr::across(-vp, \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "VP" = vp,
+    "Cortisol before" = before,
+    "After, stress back at 0.1 (packaged)" = after_returns,
+    "After, stress decaying to 0 (literal table)" = after_literal
+  ) |>
+  knitr::kable()
+```

@@ -1,0 +1,457 @@
+---
+title: "Lidocaine, MEGX and GX in rats (Kim 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lidocaine, MEGX and GX in rats (Kim 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2021_lidocaine_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2021_lidocaine_rat"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13020203> (open access; no
+  supplementary material, and no correction notice as of 2026-12-08)
+
+Kim et al. injected male Sprague-Dawley rats subcutaneously with a hyaluronic
+acid dermal filler (HyaFilia Classic PLUS 1.0, 1 mL) containing 0.3, 1 or 3%
+lidocaine, measured lidocaine and its two active N-dealkylated metabolites
+(monoethylglycylxylidide, MEGX, and glycylxylidide, GX) in plasma, and fitted a
+joint parent-metabolite model in Phoenix NLME (FOCE-ELS). The final model (M202,
+Table 2) is shown in Figure 3 of the paper and its estimates in Table 4.
+
+# Population
+
+Twenty-five male Sprague-Dawley rats (8-12 weeks, 342-370 g) were randomised
+into five groups of five (Section 2.3). Groups 1 and 2 received 0.3% lidocaine
+solution at 4 mg/kg IV or SC and were analysed by NCA only. Groups 3, 4 and 5
+received 1 mL of filler with 0.3, 1 or 3% lidocaine, that is 3, 10 or 30 mg of
+lidocaine, and are the 15 animals the model was fitted to. Blood was sampled at
+0.17, 0.33, 0.5, 0.75, 1, 2, 4, 8 and 12 h. The lower limit of quantitation was
+1 ng/mL for all three analytes.
+
+The same information is available programmatically via
+`readModelDb("Kim_2021_lidocaine_rat")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: depot split (`ffo` first-order, `1 - ffo` transit chain), two-compartment lidocaine, MM elimination, MEGX and GX one-compartment | -- | Figure 3; Table 2 (M202); Section 3.2 |
+| `ktr = (ntr + 1) / mtt` | -- | Section 2.5.1, Eq. 1 |
+| Saturable flux `vmax * Cc / (km + Cc)`, of which `fm_megx` forms MEGX | -- | Figure 3 |
+| GX formation `fm_gx * cl_megx * Cc_megx` | -- | Figure 3 (`CL_MEGX x Fm2`) |
+| Exponential IIV `P = Ptv * exp(eta)` | -- | Section 2.5.1, Eq. 2 |
+| Proportional residual error on each analyte | -- | Section 2.5.1 |
+| `lka` | log(5.92) 1/h | Table 4, Ka1 |
+| `lffo` | log(0.373) | Table 4, Fr |
+| `lmtt` | log(0.64) h | Table 4, MTT |
+| `lntr` | log(4.97) | Table 4, Ntr |
+| `lka_depot2` | log(1.67) 1/h | Table 4, Ka2 |
+| `lvc` | log(2.57) L | Table 4, V1/F |
+| `lvp` | log(0.07) L | Table 4, V2/F |
+| `lq` | log(0.13) L/h | Table 4, CLd/F |
+| `lvmax` | log(423962.94) nmol/h | Table 4, Vmax |
+| `lkm` | log(136808.67) nmol/L | Table 4, Km |
+| `fm_megx` | 0.65 | Table 4, Fm1 |
+| `lcl_megx` | log(14.94) L/h | Table 4, CLm1/F |
+| `fm_gx` | 0.47 | Table 4, Fm2 |
+| `lcl_gx` | log(1.09) L/h | Table 4, CLm2/F |
+| `lvc_megx` | fixed(log(2.57)) L | Not reported; set to V1/F (see Errata) |
+| `lvc_gx` | fixed(log(4.46)) L | Not reported; back-solved from Table 3 (see Errata) |
+| `etalvc`, `etalq`, `etalvmax`, `etalkm`, `etalcl_megx`, `etalcl_gx` | 0.13, 0.19, 0.08, 0.17, 0.38, 0.23 | Table 4, random effects (variances) |
+| `propSd`, `propSd_megx`, `propSd_gx` | 0.49, 0.58, 0.41 | Table 4, epsilon 1-3 |
+
+# Doses and units
+
+The model works in molar units, as the paper did (Vmax in nmol/h, Km in nmol/L,
+Figure 4 axes in nM): doses are in nmol and the three concentrations in nmol/L.
+Table 3 reports NCA results in ng/mL, so concentrations are converted with the
+molecular weights before PKNCA.
+
+```{r doses}
+mw <- c(lidocaine = 234.34, MEGX = 206.28, GX = 178.23) # g/mol
+dose_mg <- c(3, 10, 30)
+arms <- tibble::tibble(
+  treatment = factor(
+    paste0(c("0.3", "1", "3"), "% LHA (", dose_mg, " mg)"),
+    levels = paste0(c("0.3", "1", "3"), "% LHA (", dose_mg, " mg)")
+  ),
+  dose_mg = dose_mg,
+  amt_nmol = dose_mg * 1e6 / mw[["lidocaine"]]
+)
+knitr::kable(arms, digits = 0)
+```
+
+```{r model}
+mod <- readModelDb("Kim_2021_lidocaine_rat")
+mod_typ <- rxode2::zeroRe(mod)
+# A typical-value solve over several ids is intended here; rxode2 warns that a
+# multi-subject simulation has no omega, which this wrapper silences.
+muffle_no_omega <- function(w) {
+  if (grepl("multi-subject simulation without", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+solve_typical <- function(events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events = events, hmax = 0.01, ...),
+    warning = muffle_no_omega
+  )
+}
+```
+
+# Typical-value profiles (Figure 4C-E)
+
+Each arm receives a single SC dose into `depot`; `f(depot)` routes the share
+`ffo` to the first-order path, and the transit input carries the remaining
+`1 - ffo` of the same dose into `depot2`. The grid is fine because the
+analytical transit input is evaluated only at solver steps.
+
+```{r typical}
+obs_times <- sort(unique(c(seq(0, 12, by = 0.02), 0.17, 0.33, 0.75)))
+make_events <- function(amt, id, times = obs_times) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = amt, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = id, time = times, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  )
+}
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_events(arms$amt_nmol[i], i)
+}))
+sim_typ <- solve_typical(ev_typ) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = arms$treatment[id])
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$Cc_megx), !anyNA(sim_typ$Cc_gx))
+
+typ_long <- sim_typ |>
+  dplyr::select(treatment, time, Cc, Cc_megx, Cc_gx) |>
+  tidyr::pivot_longer(c(Cc, Cc_megx, Cc_gx), names_to = "output", values_to = "conc") |>
+  dplyr::mutate(analyte = factor(
+    c(Cc = "lidocaine", Cc_megx = "MEGX", Cc_gx = "GX")[output],
+    levels = c("lidocaine", "MEGX", "GX")
+  ))
+
+ggplot(typ_long[typ_long$time > 0, ], aes(time, conc, linetype = analyte)) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.1, 1e5)) +
+  labs(x = "Time (h)", y = "Plasma concentration (nM)", linetype = NULL,
+       caption = "Typical-value predictions; compare Figure 4C, 4D and 4E of Kim 2021.") +
+  theme_bw()
+```
+
+The metabolite curves have the shapes of Figure 4: MEGX peaks within the first
+hour and follows lidocaine down, and GX peaks at about 3 h and declines more
+slowly. The lidocaine curves fall faster than those drawn in Figure 4C and 4E;
+the next section quantifies this.
+
+## Printed elimination and the lidocaine half-life
+
+At concentrations well below Km (136.8 uM), the printed saturable flux is
+first-order with clearance `vmax / km` = 3.10 L/h. With V/F = 2.57 L that gives
+a lidocaine half-life of about 0.6 h, whereas the NCA half-lives of the fitted
+groups in Table 3 are 1.20, 0.94 and 1.52 h. The model reproduces Figure 3 and
+Table 4 as printed; the check below pins the size of the disagreement so that a
+future correction of the source (or of the model) is noticed.
+
+```{r thalf_check}
+terminal_thalf <- function(time, conc, from = 8, to = 12) {
+  i <- time >= from & time <= to & conc > 0
+  log(2) / -unname(coef(lm(log(conc[i]) ~ time[i]))[2])
+}
+thalf_typ <- sim_typ |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    lidocaine = terminal_thalf(time, Cc),
+    GX = terminal_thalf(time, Cc_gx),
+    GX_tmax = time[which.max(Cc_gx)],
+    .groups = "drop"
+  )
+table3_thalf <- c(1.20, 0.94, 1.52) # Table 3, lidocaine, Groups 3-5
+table3_gx_tmax <- c(3.00, 2.67, 4.00) # Table 3, GX, Groups 3-5
+thalf_tab <- thalf_typ |>
+  dplyr::mutate(
+    table3_lidocaine = table3_thalf,
+    ratio = lidocaine / table3_thalf,
+    table3_GX_tmax = table3_gx_tmax
+  )
+thalf_tab |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Typical lidocaine t1/2 (h)" = lidocaine,
+    "Table 3 lidocaine t1/2 (h)" = table3_lidocaine,
+    "Ratio" = ratio,
+    "Typical GX t1/2 (h)" = GX,
+    "Typical GX tmax (h)" = GX_tmax,
+    "Table 3 GX tmax (h)" = table3_GX_tmax
+  ) |>
+  knitr::kable(digits = 2)
+
+# Deterministic (typical-value) quantities. Low-concentration half-life is
+# log(2) * V / (Vmax / Km) = 0.575 h before the small peripheral compartment
+# returns drug; the printed model gives 0.6 h at every dose. A ratio band of
+# 0.35-0.75 against Table 3 holds for the printed model and goes red for a
+# rate/V reading of the flux (ratios 1.02-1.63) or for a Vmax/Km transcription
+# error of more than about 25%.
+stopifnot(
+  all(thalf_tab$lidocaine > 0.5 & thalf_tab$lidocaine < 0.75),
+  all(thalf_tab$ratio > 0.35 & thalf_tab$ratio < 0.75)
+)
+# V_GX was back-solved so that the GX half-life equals the mean Table 3 value
+# (2.83 h); the GX peak time is then an independent check against Table 3.
+stopifnot(
+  all(abs(thalf_tab$GX - 2.83) < 0.1),
+  all(thalf_tab$GX_tmax > 2.5 & thalf_tab$GX_tmax < 3.6)
+)
+```
+
+# Metabolite mass balance
+
+All lidocaine leaves through the saturable flux, so over a long horizon the
+MEGX exposure is `AUC_MEGX = fm_megx * Dose / cl_megx` and the GX exposure is
+`AUC_GX = fm_gx * fm_megx * Dose / cl_gx`, independent of the unreported
+metabolite volumes and of the absorption split. This checks the formation
+fluxes and that the transit input delivers the whole `1 - ffo` share.
+
+```{r mass_balance}
+long_times <- c(seq(0, 12, by = 0.02), seq(12.5, 96, by = 0.5))
+ev_long <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = arms$amt_nmol[i], evid = 1L, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = i, time = long_times, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  )
+}))
+sim_long <- solve_typical(ev_long, rtol = 1e-10, atol = 1e-10) |>
+  as.data.frame()
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+mb <- sim_long |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    auc_megx = trap(time, Cc_megx),
+    auc_gx = trap(time, Cc_gx),
+    left = central[n()] + peripheral1[n()] + depot[n()] + depot2[n()],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    expected_megx = 0.65 * arms$amt_nmol / 14.94,
+    expected_gx = 0.47 * 0.65 * arms$amt_nmol / 1.09,
+    rel_megx = auc_megx / expected_megx - 1,
+    rel_gx = auc_gx / expected_gx - 1
+  )
+knitr::kable(mb, digits = 4)
+# Trapezoid error on the 0.02-h / 0.5-h grid is below 0.1%; a missing 1 - ffo
+# share of the dose would move both ratios by about 60%.
+stopifnot(
+  all(mb$left < 1e-3 * arms$amt_nmol),
+  all(abs(mb$rel_megx) < 0.01),
+  all(abs(mb$rel_gx) < 0.01)
+)
+```
+
+# NCA against Table 3
+
+A cohort of 100 virtual rats per arm is simulated with between-animal
+variability (no residual error) on the trial's 12-h horizon, converted to ng/mL
+and analysed with PKNCA. Table 3 lists the arithmetic means of the five animals
+per group; the comparison table pools the simulated cohort by its median.
+
+```{r cohort}
+rxode2::rxSetSeed(20210203)
+n_per_arm <- 100
+# The trial sampling times plus a 0.25-h grid keep PKNCA fast; hmax still
+# forces fine solver steps through the transit input.
+nca_times <- sort(unique(c(0, 0.17, 0.33, 0.5, 0.75, seq(0, 12, by = 0.25))))
+ev_pop <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+  dplyr::bind_rows(lapply(ids, function(j) make_events(arms$amt_nmol[i], j, times = nca_times)))
+}))
+sim_pop <- rxode2::rxSolve(mod, events = ev_pop, hmax = 0.01) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = arms$treatment[(id - 1) %/% n_per_arm + 1])
+stopifnot(!anyNA(sim_pop$Cc))
+
+conc_ng <- sim_pop |>
+  dplyr::select(id, treatment, time, Cc, Cc_megx, Cc_gx) |>
+  dplyr::transmute(
+    id, treatment, time,
+    lidocaine = Cc * mw[["lidocaine"]] / 1000,
+    MEGX = Cc_megx * mw[["MEGX"]] / 1000,
+    GX = Cc_gx * mw[["GX"]] / 1000
+  ) |>
+  tidyr::pivot_longer(c(lidocaine, MEGX, GX), names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::mutate(conc = pmax(conc, 0))
+dose_df <- data.frame(
+  id = seq_len(nrow(arms) * n_per_arm),
+  treatment = rep(arms$treatment, each = n_per_arm),
+  time = 0,
+  dose = rep(arms$dose_mg, each = n_per_arm)
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_ng, conc ~ time | treatment + id / analyte)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~analyte, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  levels(arms$treatment)[1], "lidocaine", 1204.21, 0.58, 2588.77, 1.20,
+  levels(arms$treatment)[1], "MEGX", 80.03, 0.81, 197.19, 0.98,
+  levels(arms$treatment)[1], "GX", 44.87, 3.00, 270.83, 2.81,
+  levels(arms$treatment)[2], "lidocaine", 2034.27, 0.54, 3088.04, 0.94,
+  levels(arms$treatment)[2], "MEGX", 132.13, 0.75, 295.73, 0.75,
+  levels(arms$treatment)[2], "GX", 143.95, 2.67, 1442.35, 1.64,
+  levels(arms$treatment)[3], "lidocaine", 6332.16, 1.44, 22470.67, 1.52,
+  levels(arms$treatment)[3], "MEGX", 469.36, 2.25, 1979.03, 1.12,
+  levels(arms$treatment)[3], "GX", 424.31, 4.00, 3811.32, 4.05
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = c("treatment", "analyte"),
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "h*ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (cohort median) vs Table 3 (mean of 5 rats). * differs from Table 3 by more than 20%.")
+```
+
+```{r nca_gate}
+med <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, analyte, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(published, c(cmax, tmax, aucinf.obs, half.life),
+                        names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "analyte", "PPTESTCD")
+  ) |>
+  dplyr::mutate(ratio = sim / ref)
+stopifnot(nrow(med) == 18L)
+get_ratio <- function(arm, an, p) {
+  r <- med$ratio[med$treatment == levels(arms$treatment)[arm] &
+                   med$analyte == an & med$PPTESTCD == p]
+  if (length(r) != 1L) stop("no unique row for arm ", arm, " ", an, " ", p)
+  r
+}
+# Cohort medians of 100 animals per arm. The bands are centred on the
+# typical-value ratios measured for the printed model (lidocaine AUC
+# 0.38 / 1.08 / 0.47; MEGX AUC 0.58 / 1.30 / 0.58) and are wide enough for the
+# cohort-to-cohort spread, while a mis-transcribed Vmax, Km, CLm1/F or Fm1 moves
+# them out.
+stopifnot(
+  get_ratio(1, "lidocaine", "aucinf.obs") > 0.2, get_ratio(1, "lidocaine", "aucinf.obs") < 0.7,
+  get_ratio(3, "lidocaine", "aucinf.obs") > 0.25, get_ratio(3, "lidocaine", "aucinf.obs") < 0.8,
+  get_ratio(2, "MEGX", "aucinf.obs") > 0.8, get_ratio(2, "MEGX", "aucinf.obs") < 2,
+  get_ratio(3, "MEGX", "aucinf.obs") > 0.35, get_ratio(3, "MEGX", "aucinf.obs") < 0.95
+)
+```
+
+The comparison shows the disagreement already described for lidocaine: the
+3 mg and 30 mg AUCs and all three half-lives fall well short of Table 3 while
+the 10 mg AUC is close. The simulated lidocaine Cmax is also 30-70% below the
+Table 3 means and is reached later (about 1.25 h against 0.54-0.58 h in the two
+lower-dose groups): the observed absorption phase has several early peaks
+(Discussion, and the scatter in Figure 4C-E) that a typical transit-chain input
+smooths out, and a faster-eliminated drug peaks lower for the same input. MEGX AUC is roughly 0.6-1.3 times the Table 3 values,
+and GX AUC is 1.5-2.4 times them; both metabolite exposures follow from Fm1,
+Fm2 and the metabolite clearances alone (previous section), so these
+differences are not caused by the assumed metabolite volumes. The Table 3 MEGX
+AUCs have between-animal CVs of 60-111%, so the observed group means are
+themselves imprecise.
+
+# Intravenous solution (Group 1), informational
+
+The paper states that the final model without the absorption part was used to
+predict the IV group. A 4 mg/kg IV bolus to a 356 g rat (the mid-point of the
+weight range) is about 1.42 mg.
+
+```{r iv}
+iv_amt <- 4 * 0.356 * 1e6 / mw[["lidocaine"]]
+ev_iv <- dplyr::bind_rows(
+  data.frame(id = 1, time = 0, amt = iv_amt, evid = 1L, cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1, time = obs_times, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+)
+sim_iv <- rxode2::rxSolve(mod_typ, events = ev_iv, hmax = 0.01) |> as.data.frame()
+stopifnot(!anyNA(sim_iv$Cc), sim_iv$depot2[nrow(sim_iv)] == 0)
+iv_tab <- data.frame(
+  quantity = c("Lidocaine C0 (ng/mL)", "Lidocaine AUC0-12 (h*ng/mL)"),
+  typical = c(sim_iv$Cc[1] * mw[["lidocaine"]] / 1000,
+              trap(sim_iv$time, sim_iv$Cc) * mw[["lidocaine"]] / 1000),
+  table3 = c(6710.62, 1228.75)
+)
+iv_tab |>
+  dplyr::rename("Quantity" = quantity, "Typical value" = typical, "Table 3, Group 1" = table3) |>
+  knitr::kable(digits = 0)
+```
+
+The model, whose volume is an apparent V/F from the SC data, does not reproduce
+the IV back-extrapolated concentration (Figure 4A of the paper starts near
+1e5 nM, which would need a central volume of about 0.06 L), and its IV AUC is
+about 40% of the Table 3 value, in line with the short half-life described
+above. The packaged model
+is meant for the filler (SC) route it was fitted to.
+
+# Assumptions and deviations
+
+* **Metabolite volumes are not reported.** Figure 3 draws `V_MEGX` and `V_GX`
+  but no value is printed anywhere in the paper. The maintainers fixed
+  `vc_megx` to the lidocaine V/F (2.57 L): MEGX clearance is large, so MEGX is
+  formation-rate limited and its profile hardly depends on its volume below
+  about 20 L. `vc_gx` was back-solved from the mean Table 3 GX half-life of the
+  three filler groups (2.81, 1.64 and 4.05 h; mean 2.83 h):
+  `2.83 * 1.09 / log(2)` = 4.46 L. The GX half-life is therefore not an
+  independent check; the GX peak time (typical 3.0-3.1 h against 2.67-4.0 h in
+  Table 3) and the metabolite AUCs, which do not depend on either volume, are.
+* **Lidocaine elimination is encoded as printed, and under-predicts the
+  half-life by about half.** Figure 3 gives the saturable flux as
+  `Vmax * C / (Km + C)` in nmol/h with the Table 4 values. With these, the
+  typical lidocaine half-life is about 0.6 h against 0.94-1.52 h in Table 3,
+  and the 3 mg and 30 mg lidocaine AUCs are about 35-50% of the Table 3 means.
+  Dividing the flux by V (that is, treating `Vmax * C / (Km + C)` as a
+  concentration rate) would fit Table 3 and Figure 4E better, but that form is
+  not printed anywhere, so the maintainers did not adopt it. The checks above
+  pin the current disagreement.
+* **Michaelis-Menten flux is the only lidocaine elimination route.** The
+  abstract mentions "Michaelis-Menten and first-order elimination kinetics",
+  but Figure 3 and Table 4 contain no linear lidocaine clearance; the
+  first-order terms are the metabolite clearances. The share `1 - fm_megx` of
+  the saturable flux leaves the system (Figure 3, unlabelled arrow), as does
+  the share `1 - fm_gx` of the MEGX clearance flux.
+* **Random-effect magnitudes are variances.** Table 4 labels them "omega"; in
+  Phoenix NLME the reported Omega elements are variances of the exponential
+  random effects (Section 2.5.1, Eq. 2), and the wide between-animal CVs of the
+  metabolite AUCs in Table 3 support that reading. Residual errors are
+  proportional standard deviations.
+* **Transit chain.** The Savic analytical input (Eq. 1, `ktr = (ntr + 1) / mtt`)
+  feeds the final transit compartment `depot2`, which drains into central at
+  `ka_depot2`. It uses the last dose only (`podo()`/`tad()`), which suits the
+  single-dose design of the study; overlapping repeat doses would need an
+  explicit chain.
+* **Figure 4 irregularities.** Panel B duplicates panel A, and the markers in
+  the legend are swapped relative to the drawn data (filled triangles track GX
+  and open circles MEGX). The Figure 4 lines are group-specific and were not
+  digitised.
+* **Table 3, Group 1 GX AUC.** The GX AUC of 1786.53 h*ng/mL with Cmax
+  61.78 ng/mL and a 2.58-h half-life is not internally consistent; Group 1 is
+  not used by the model.

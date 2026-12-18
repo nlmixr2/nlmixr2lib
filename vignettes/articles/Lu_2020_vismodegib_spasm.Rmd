@@ -1,0 +1,413 @@
+---
+title: "Vismodegib muscle spasm: proportional-odds, discrete- and continuous-time Markov models (Lu 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vismodegib muscle spasm: proportional-odds, discrete- and continuous-time Markov models (Lu 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lu 2020 compared three pharmacometric models for the same longitudinal
+ordered-categorical adverse event -- the muscle-spasm grade (0, 1 or pooled
+2/3) of vismodegib in a phase II trial in operable basal cell carcinoma. Each
+model is packaged as its own file:
+
+* `Lu_2020_vismodegib_spasm_po` -- proportional odds (PO) with an effect
+  compartment.
+* `Lu_2020_vismodegib_spasm_dtmm` -- discrete-time Markov model (DTMM): the
+  same cumulative-logit form, with baselines that depend on the grade observed
+  one week earlier.
+* `Lu_2020_vismodegib_spasm_ctmm` -- continuous-time Markov model (CTMM):
+  three occupancy-probability states exchanging by first-order transitions.
+
+* Citation: `r rxode2::rxode(readModelDb("Lu_2020_vismodegib_spasm_po"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12487>
+* Supporting information (Model S1 NONMEM code, Table S1, Data S1, Figures
+  S1-S7): <https://doi.org/10.1002/psp4.12487> (Supporting Information tab)
+
+All three models are driven by unbound vismodegib predicted by the Lu 2015
+population PK model (`modellib("Lu_2015_vismodegib")`), held at its typical
+values exactly as in the Lu 2020 control streams: the muscle-spasm study
+collected too little PK to estimate individual PK, so the authors used
+typical-value unbound profiles from each patient's average dose, age and
+weight with alpha-1-acid glycoprotein (AAG) fixed at 30 uM.
+
+```{r load-models}
+mod_po <- readModelDb("Lu_2020_vismodegib_spasm_po")
+mod_dtmm <- readModelDb("Lu_2020_vismodegib_spasm_dtmm")
+mod_ctmm <- readModelDb("Lu_2020_vismodegib_spasm_ctmm")
+```
+
+# Population
+
+The models were fitted to all 74 patients of study SHH4812g (NCT01201915),
+which tested intermittent regimens of vismodegib 150 mg once daily before
+Mohs surgery: 12 weeks on (cohort 1, n = 24), 12 weeks on / 24 weeks off
+(cohort 2, n = 25) and 8 weeks on / 4 weeks off / 8 weeks on (cohort 3,
+n = 25). Patients reported the start and end dates of each muscle-spasm
+episode, graded with NCI CTCAE v4.0; grades 2 and 3 were pooled because only
+3 of 74 patients had grade 3. The incidence was 72-79% across cohorts. The
+analysis used a weekly-spaced data set (day 1 = week 0) derived from the
+episode dates. Lu 2020 does not report the age, weight, sex or race of the
+cohort.
+
+The same information is available programmatically via
+`readModelDb("Lu_2020_vismodegib_spasm_po")()$population`.
+
+# Source trace
+
+Every value is also traced by an in-file comment next to its `ini()` entry.
+Model S1 is the NONMEM code of the Supporting Information; Table 1 holds the
+final estimates for the weekly-spaced data.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| PK layer (all three models): `lcl`, `lvc`, `lkdAAG`, `lka` | log 7.19, 4.06, -2.88, 2.2 (all fixed) | Model S1 THETA(1)-(4), FIXED |
+| `e_healthy_ka`, `e_form_phaseI_f`, `e_healthy_f`, `e_form_phaseI_ka` | 0.671, -1.06, 0.881, -0.602 (fixed) | Model S1 THETA(5)-(8), FIXED |
+| `e_age_cl`, `e_wt_vc` | -0.527, 0.66 (fixed) | Model S1 THETA(9)-(10), FIXED |
+| Saturable AAG binding, elimination of unbound drug | quadratic for `Cu` | Model S1 $DES ('CTOT', 'T1', 'U449') |
+| PO biophase `d/dt(effect) = ke0 (Cu - effect)` | Eq. 1 | Methods Eq. 1; Model S1 'DADT(4)' |
+| PO `lke0` | log(0.034) /day | Table 1 PO keo |
+| PO `b1_ae`, `b2b1_ae` | -4.03, -4.33 | Table 1 PO B1, B2-B1 |
+| PO `lslp_ae`, `etalslp_ae` | log(20.0), 0.789^2 | Table 1 PO Slope, CV% (slope) 78.9 |
+| PO logits and grade probabilities | Eqs. 2-6 | Methods; Model S1 $ERROR |
+| DTMM `b1_g0_ae`, `b2b1_g0_ae` | -5.48, -1.58 | Table 1 DTMM B1,0, B2,0-B1,0 |
+| DTMM `b1_g1_ae`, `b2b1_g1_ae` | 1.35, -9.86 | Table 1 DTMM B1,1, B2,1-B1,1 |
+| DTMM `b1_g2_ae`, `b2b1_g2_ae` | 0.394, -0.0966 (fixed) | Table 1 DTMM B1,2, B2,2-B1,2 (fix) |
+| DTMM `lslp_ae`, `etalslp_ae` | log(18.8), 0.211^2 | Table 1 DTMM Slope, CV% (slope) 21.1 |
+| DTMM previous-grade conditioning (`PREV_AE_SCORE`) | Eq. 7 | Methods; Model S1 'PDV' blocks |
+| CTMM `lslp01_ae`, `lslp10_ae`, `lslp02_ae`, `lslp20_ae` | log 0.053, 32.14, 0.014, 8.94 | Table 1 CTMM Slope01, Slope10, Slope02, Slope20 |
+| CTMM `llambda10` (K10) | log(0.115) /day | Table 1 CTMM K10 |
+| CTMM slope12 = 0.1 x typical slope01; K20 = K10; K21 = 0.01 x K10 | fixed relations | Table 1 CTMM; Model S1 'SLP12=0.1*EXP(MU_1)', 'K20=K10', 'K21=0.01*K10' |
+| CTMM `etalslp01_ae`, `etalslp10_ae`, `etalslp02_ae`, `etalslp20_ae` | 0.860^2, 0.975^2, 1.463^2, 0.804^2 | Table 1 CTMM CV% 86.0, 97.5, 146.3, 80.4 |
+| CTMM transition rates and floors at zero | Eqs. 8-13 | Methods; Model S1 $DES ('IF (KT10.LT.0) KT10=0') |
+
+# Simulation design
+
+All three models are simulated for the paper's clinical trial simulation
+(CTS) scenario: 150 mg once daily for 12 weeks (doses on days 0-83), then
+off treatment, observed weekly to week 40. Observation rows precede the dose
+at the same time, as in Data S1, so the unbound concentration that drives the
+DTMM is the pre-dose trough. Each model gets 200 virtual patients. Lu 2020
+does not report the cohort demographics, so every virtual patient takes the
+PK reference covariates (60 years, 75 kg) with AAG = 30 uM; the only
+between-patient variability is the IIV of the muscle-spasm slopes.
+
+```{r events}
+n_sub <- 200
+obs_times <- seq(0, 280, by = 7)
+
+make_events <- function(n, prev_score = 0) {
+  doses <- expand.grid(id = seq_len(n), time = 0:83)
+  doses$evid <- 1L
+  doses$amt <- 150
+  doses$cmt <- "depot"
+  obs <- expand.grid(id = seq_len(n), time = obs_times)
+  obs$evid <- 0L
+  obs$amt <- 0
+  obs$cmt <- "central"
+  dplyr::bind_rows(obs, doses) |>
+    dplyr::arrange(id, time, evid) |>
+    dplyr::mutate(
+      AGE = 60, WT = 75, AAG = 30, DIS_HEALTHY = 0, FORM_VISMO_PHASEI = 0,
+      PREV_AE_SCORE = prev_score
+    )
+}
+```
+
+# PK layer: unbound and total vismodegib
+
+The PK layer has no random effects, so one subject shows it. Figure S1 of
+Lu 2020 plots the simulated total and unbound profiles: about 23 uM total and
+0.18 uM unbound at the weekly (trough) times during treatment.
+
+```{r pk-layer}
+pk_ev <- make_events(1) |> dplyr::filter(evid == 1 | time <= 140)
+pk_fine <- dplyr::bind_rows(
+  pk_ev,
+  data.frame(id = 1L, time = seq(0, 140, by = 0.25), evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::distinct(id, time, evid, .keep_all = TRUE) |>
+  dplyr::arrange(id, time, evid) |>
+  tidyr::fill(AGE, WT, AAG, DIS_HEALTHY, FORM_VISMO_PHASEI, PREV_AE_SCORE)
+# A one-subject solve returns no id column; restore it for PKNCA.
+sim_pk <- rxode2::rxSolve(rxode2::zeroRe(mod_po, which = "omega"), pk_fine, returnType = "data.frame") |>
+  dplyr::mutate(id = 1L)
+```
+
+```{r pk-figure, fig.cap = "Replicates Figure S1 (top two panels) of Lu 2020: total and unbound vismodegib, 150 mg once daily for 12 weeks."}
+sim_pk |>
+  dplyr::select(time, `Total (uM)` = Cc, `Unbound (uM)` = Cu) |>
+  tidyr::pivot_longer(-time) |>
+  ggplot(aes(time / 7, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Week", y = "Vismodegib concentration (uM)")
+```
+
+The steady-state troughs are compared with the typical-value prediction of
+Lu 2015 (Css,trough 22.8 uM total and 0.172 uM unbound for a 60-year-old,
+75-kg patient with AAG 30 uM) using PKNCA `cmin` over the last dosing week.
+
+```{r pknca}
+pk_conc <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, Cu) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  tidyr::pivot_longer(c(Cc, Cu), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(treatment = "150 mg QD")
+pk_dose <- pk_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt) |>
+  dplyr::mutate(treatment = "150 mg QD")
+
+conc_obj <- PKNCA::PKNCAconc(pk_conc, conc ~ time | treatment + analyte + id)
+dose_obj <- PKNCA::PKNCAdose(pk_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 77, end = 84, cmin = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_nca <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cmin") |>
+  dplyr::select(analyte, PPTESTCD, PPORRES)
+published_nca <- data.frame(analyte = c("Cc", "Cu"), cmin = c(22.8, 0.172))
+
+pk_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = published_nca,
+  by = "analyte",
+  units = c(cmin = "uM"),
+  tolerance_pct = 20
+)
+pk_cmp |>
+  dplyr::rename("Analyte (Cc total, Cu unbound)" = analyte) |>
+  knitr::kable(caption = "Steady-state trough (days 77-84) against Lu 2015.")
+
+stopifnot(
+  abs(sim_nca$PPORRES[sim_nca$analyte == "Cc"] / 22.8 - 1) < 0.05,
+  abs(sim_nca$PPORRES[sim_nca$analyte == "Cu"] / 0.172 - 1) < 0.05
+)
+```
+
+The unbound concentration swings from 0.17 to about 0.37 uM within each
+dosing day because the AAG binding is saturable; the total concentration is
+almost flat.
+
+# Proportional-odds model
+
+The PO model gives each patient's grade probabilities directly; averaging
+them over patients gives the expected proportion of patients at each grade.
+
+```{r sim-po}
+rxode2::rxSetSeed(2020)
+sim_po <- rxode2::rxSolve(mod_po, make_events(n_sub), returnType = "data.frame")
+prop_po <- sim_po |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(any = mean(p1 + p23), g23 = mean(p23), .groups = "drop") |>
+  dplyr::mutate(model = "PO")
+```
+
+# Discrete-time Markov model
+
+The DTMM gives the probability of the current grade conditional on the grade
+one week earlier (`PREV_AE_SCORE`). Solving it once for each previous grade
+with the same per-patient slope gives each patient's weekly 3 x 3 transition
+matrix; multiplying the matrices forward from grade 0 gives the exact
+expected grade distribution at each week (equivalent to the average of many
+stochastic weekly chains).
+
+```{r sim-dtmm}
+set.seed(2020)
+eta_dtmm <- data.frame(
+  id = seq_len(n_sub),
+  etalslp_ae = stats::rnorm(n_sub, 0, sqrt(0.044521))
+)
+trans <- lapply(0:2, function(k) {
+  rxode2::rxSolve(mod_dtmm, make_events(n_sub, prev_score = k), params = eta_dtmm, returnType = "data.frame") |>
+    dplyr::select(id, time, p0, p1, p23) |>
+    dplyr::mutate(prev = k)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, prev)
+
+# trans_arr[id, time, previous grade, current grade]
+n_t <- length(obs_times)
+trans_arr <- array(
+  as.matrix(trans[, c("p0", "p1", "p23")]) |> t() |> as.vector(),
+  dim = c(3, 3, n_t, n_sub)
+)
+trans_arr <- aperm(trans_arr, c(4, 3, 2, 1))
+
+occ <- array(NA_real_, dim = c(n_sub, n_t, 3))
+state <- matrix(c(1, 0, 0), nrow = n_sub, ncol = 3, byrow = TRUE)
+for (j in seq_len(n_t)) {
+  new_state <- matrix(0, nrow = n_sub, ncol = 3)
+  for (k in 1:3) {
+    new_state <- new_state + state[, k] * trans_arr[, j, k, ]
+  }
+  state <- new_state
+  occ[, j, ] <- state
+}
+stopifnot(max(abs(apply(occ, c(1, 2), sum) - 1)) < 1e-8)
+
+prop_dtmm <- data.frame(
+  time = obs_times,
+  any = colMeans(occ[, , 2] + occ[, , 3]),
+  g23 = colMeans(occ[, , 3]),
+  model = "DTMM"
+)
+```
+
+# Continuous-time Markov model
+
+The CTMM states are the occupancy probabilities themselves. Without
+conditioning on observed grades they give each patient's marginal grade
+distribution over time, which is what a population simulation needs.
+
+```{r sim-ctmm}
+rxode2::rxSetSeed(2020)
+sim_ctmm <- rxode2::rxSolve(mod_ctmm, make_events(n_sub), returnType = "data.frame")
+stopifnot(max(abs(sim_ctmm$s_muscle_spasm_g0 + sim_ctmm$s_muscle_spasm_g1 + sim_ctmm$s_muscle_spasm_g23 - 1)) < 1e-6)
+prop_ctmm <- sim_ctmm |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(any = mean(s_muscle_spasm_g1 + s_muscle_spasm_g23), g23 = mean(s_muscle_spasm_g23), .groups = "drop") |>
+  dplyr::mutate(model = "CTMM")
+```
+
+# Clinical trial simulation: Figure S5 and Table 2
+
+```{r cts-figure, fig.height = 3.5, fig.cap = "Replicates Figure S5a of Lu 2020: expected proportion of patients with muscle spasm of grade >= 1 and grade >= 2 after 12 weeks of 150 mg once daily (week 12 and week 20 marked). Lines are means over 200 virtual patients; the paper shows 95% prediction intervals over 500 simulated trials."}
+prop_all <- dplyr::bind_rows(prop_po, prop_dtmm, prop_ctmm) |>
+  dplyr::mutate(model = factor(model, levels = c("PO", "DTMM", "CTMM")))
+prop_all |>
+  tidyr::pivot_longer(c(any, g23), names_to = "grade", values_to = "prop") |>
+  dplyr::mutate(grade = ifelse(grade == "any", "Grade >= 1", "Grade >= 2")) |>
+  ggplot(aes(time / 7, prop, colour = grade)) +
+  geom_line() +
+  geom_vline(xintercept = c(12, 20), linetype = "dashed", colour = "grey50") +
+  facet_wrap(~model) +
+  labs(x = "Week", y = "Proportion of patients", colour = NULL)
+```
+
+Table 2 of Lu 2020 reports the median (95% CI) over 500 simulated trials of
+200 patients each ("Estimation Weekly, Simulation Weekly" rows).
+
+```{r table2}
+published_t2 <- tibble::tribble(
+  ~model, ~week, ~grade, ~published, ~lower, ~upper,
+  "PO", 12, "Any grade", 0.64, 0.52, 0.76,
+  "PO", 20, "Any grade", 0.09, 0.05, 0.18,
+  "PO", 12, "Grade 2/3", 0.29, 0.19, 0.39,
+  "PO", 20, "Grade 2/3", 0.01, 0.00, 0.02,
+  "DTMM", 12, "Any grade", 0.69, 0.59, 0.80,
+  "DTMM", 20, "Any grade", 0.14, 0.07, 0.21,
+  "DTMM", 12, "Grade 2/3", 0.20, 0.10, 0.31,
+  "DTMM", 20, "Grade 2/3", 0.01, 0.00, 0.04,
+  "CTMM", 12, "Any grade", 0.73, 0.62, 0.82,
+  "CTMM", 20, "Any grade", 0.10, 0.04, 0.17,
+  "CTMM", 12, "Grade 2/3", 0.20, 0.12, 0.29,
+  "CTMM", 20, "Grade 2/3", 0.00, 0.00, 0.01
+)
+sim_t2 <- prop_all |>
+  dplyr::filter(time %in% c(84, 140)) |>
+  dplyr::mutate(week = time / 7, model = as.character(model)) |>
+  tidyr::pivot_longer(c(any, g23), names_to = "grade", values_to = "simulated") |>
+  dplyr::mutate(grade = ifelse(grade == "any", "Any grade", "Grade 2/3")) |>
+  dplyr::select(model, week, grade, simulated)
+t2 <- published_t2 |>
+  dplyr::left_join(sim_t2, by = c("model", "week", "grade")) |>
+  dplyr::mutate(in_ci = simulated >= lower - 0.005 & simulated <= upper + 0.005)
+
+t2 |>
+  dplyr::mutate(simulated = round(simulated, 3)) |>
+  dplyr::rename(
+    "Model" = model, "Week" = week, "Grade" = grade,
+    "Published median" = published, "Published 2.5%" = lower,
+    "Published 97.5%" = upper, "Simulated" = simulated,
+    "Within published 95% CI" = in_ci
+  ) |>
+  knitr::kable(caption = "Proportion of patients with muscle spasm at weeks 12 and 20 (Table 2 of Lu 2020).")
+```
+
+The PO model and the DTMM reproduce every Table 2 entry within its published
+95% interval; the PO medians are matched almost exactly. The CTMM matches
+week 12 but predicts a faster resolution after treatment stops (week-20 any
+grade about 0.04-0.05 against a published median of 0.10, near the lower edge of
+the published interval); see the deviations section.
+
+```{r table2-check}
+po_dtmm <- dplyr::filter(t2, model %in% c("PO", "DTMM"))
+ctmm_w12 <- dplyr::filter(t2, model == "CTMM", week == 12)
+stopifnot(
+  # The PO and DTMM centres: a mis-transcribed baseline, slope or PK value
+  # moves these proportions by far more than the published intervals allow.
+  all(po_dtmm$in_ci),
+  abs(t2$simulated[t2$model == "PO" & t2$week == 12 & t2$grade == "Any grade"] - 0.64) < 0.05,
+  # CTMM during treatment.
+  all(ctmm_w12$in_ci),
+  # CTMM after treatment: resolution is at least as complete as published.
+  t2$simulated[t2$model == "CTMM" & t2$week == 20 & t2$grade == "Any grade"] < 0.17
+)
+```
+
+# Assumptions and deviations
+
+* **PK layer at typical values.** Lu 2020 drove the muscle-spasm models with
+  typical-value unbound PK from Lu 2015 (all PK THETAs FIXED in Model S1, no
+  PK random effects), using each patient's average dose from pill counts
+  (mean 136 mg), age, weight and AAG = 30 uM. The packaged models carry the
+  same fixed PK; users supply the dose, `AGE`, `WT` and `AAG` (set
+  `AAG = 30` to reproduce the source), with `DIS_HEALTHY = 0` and
+  `FORM_VISMO_PHASEI = 0` for the patient population on the commercial
+  capsule (Data S1 codes `PTS = 1`, `FRMU = 2`).
+* **Virtual cohort.** Lu 2020 does not report the demographics of the 74
+  patients, which its CTS resampled. The virtual patients here all take the
+  PK reference values (60 years, 75 kg), so only the slope IIV varies.
+* **CV% is the SD of eta.** Table 1 defines every CV% as `sqrt(omega) * 100`,
+  so the variances are the squared fractions (for example 0.789^2 for the PO
+  slope), not `log(CV^2 + 1)`.
+* **CTMM IIV covariances not reported.** Model S1 estimates two OMEGA BLOCK(2)
+  structures, (slope01, slope02) and (slope10, slope20), but Table 1 reports
+  only the four variances. The packaged CTMM carries them as uncorrelated.
+* **CTMM week-20 resolution.** After treatment stops the CTMM proportion falls
+  faster than Table 2 reports (week-20 any grade about 0.04-0.05 against 0.10,
+  95% CI 0.04-0.17). Week-20 occupancy depends almost entirely on the
+  baseline recovery rate K10 and the IIV of slope10, which are among the
+  least precise estimates (bootstrap K10 0.068-0.368 /day; CV% slope10
+  71.7-183.4). The paper's CTS drew parameters from 500 bootstrap
+  replicates and resampled the actual patients' age and weight; this
+  vignette uses the point estimates and a reference patient. Setting K10 to
+  its lower bootstrap bound, or the slope10 CV% to its upper bound, gives a
+  week-20 proportion of about 0.10. The point estimates are kept as
+  published.
+* **What the packaged models compute.**
+  * PO and DTMM: `muscle_spasm_grade ~ c(p0, p1)` is the ordinal likelihood
+    used in the source (rxode2 categories 1-3 = grade 0, 1, 2/3). For the
+    DTMM, `PREV_AE_SCORE` must hold the grade observed at the previous weekly
+    observation (0 at each patient's first observation; grades 2 and 3 both
+    coded 2), as the control stream derives `PDV`.
+  * CTMM: the states give the marginal grade probabilities from treatment
+    start. To estimate the CTMM the source conditions on every observed
+    grade by resetting the three states to the observed grade after each
+    observation (EVID = 3 records with `A_0FLG` in Model S1); that is a
+    data-construction step and is not part of the packaged model.
+* **The DTMM is specific to weekly steps.** Its baselines are per-week
+  transition logits; Lu 2020 shows that it cannot be reused for daily or
+  unevenly spaced observations (Table S1b, Table 2 "Simulation Daily" rows).
+  The CTMM and PO parameters are close across observation frequencies
+  (Table S1).
+* **Daily and uneven fits not packaged.** Table S1 also reports the three
+  models refitted to daily and unevenly spaced data sets, an analysis of the
+  effect of observation frequency. The packaged models are the weekly fits of
+  Table 1, which the paper uses for its evaluations and its CTS.

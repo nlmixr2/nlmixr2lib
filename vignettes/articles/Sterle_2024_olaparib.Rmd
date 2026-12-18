@@ -1,0 +1,544 @@
+---
+title: "Olaparib anaemia and creatinine (Sterle 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olaparib anaemia and creatinine (Sterle 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sterle et al. (2024) modelled oral olaparib pharmacokinetics and two of its
+common laboratory adverse effects, the fall in haemoglobin and the rise in
+serum creatinine, in patients treated in routine care at French cancer centres.
+Olaparib concentrations came from routine therapeutic drug monitoring, and
+haemoglobin and creatinine from the patient files over the first 3 and 6 months
+of treatment.
+
+The paper reports three models, fitted one after the other, and the library
+packages each of them:
+
+* `Sterle_2024_olaparib` -- the population PK model: one compartment, first-order
+  elimination and a separate first-order absorption rate constant for the tablet
+  and the capsule formulation (Figure 1 of the paper draws them as two dosing
+  compartments, here `depot` for tablets and `depot2` for capsules). Apparent
+  clearance falls with age.
+* `Sterle_2024_olaparib_hb` -- a Friberg-type haemoglobin model: a stem-cell
+  pool, three maturation transit compartments and circulating haemoglobin, with
+  a `(HB0 / HB)^gamma` feedback and a linear olaparib effect
+  `1 - slope * Cc` on proliferation.
+* `Sterle_2024_olaparib_creatinine` -- an indirect-response model of serum
+  creatinine in which olaparib inhibits its first-order elimination,
+  `kin - kout * (1 - slope * Cc) * creatinine`, which the authors attribute to
+  OCT2 / MATE inhibition of tubular creatinine secretion.
+
+The PK/PD models were fitted sequentially: each patient's individual popPK
+parameters entered them as regressors. Both PK/PD files therefore carry the PK
+layer with its typical values and random effects fixed, so a simulation draws
+the PK and PD random effects together.
+
+* Citation: `r rxode2::rxode(readModelDb("Sterle_2024_olaparib"))$reference`
+* Article: <https://doi.org/10.1177/17588359241248328> (open access)
+* Supplement: Supplemental Material 1-8 (study variables, assay, model
+  descriptions, popPK development, covariate method, flow chart and diagnostics)
+
+# Population
+
+The popPK analysis used 198 concentrations from 86 patients; 38 of them
+contributed to the haemoglobin model and 37 to the creatinine model (Table 1 and
+Supplemental Material 6). Samples were taken 0.1-13.3 h after the last dose; the
+mean concentration was 3750 ng/mL (SD 2870). Sixty-two patients took tablets and
+24 took capsules.
+
+| Characteristic (Table 1) | popPK (n = 86) | Haemoglobin (n = 38) | Creatinine (n = 37) |
+|---|---|---|---|
+| Female, n (%) | 81 (94.2) | 36 (97.3) | 36 (97.3) |
+| Age, years | 64.5 (28-89) | 64.5 (28-89) | 64.8 (28-89) |
+| Weight, kg | 56 (43-84) | 57.6 (43-84) | 57.6 (43-84) |
+| Haemoglobin, g/dL | 11.2 (8.6-13.6) | 11.3 (7.9-13.6) | 11.3 (7.9-13.6) |
+| Creatinine, umol/L | 64 (38-125.7) | 71 (38-125.7) | 71 (38-125.7) |
+| BRCA1/2 mutation, n (%) | 80 (93) | 35 (92.1) | 34 (91.9) |
+| Ovarian cancer, n (%) | 67 (77.9) | 30 (79) | 31 (83.7) |
+| Bevacizumab co-treatment, n (%) | n/a | 9 (24.4) | 9 (24.4) |
+
+Values are median (range) unless stated. The same information is in the
+`population` element of each model file.
+
+# Source trace
+
+| Element | Value in the model | Source |
+|---|---|---|
+| Structure: 1 compartment, tablet and capsule absorption | `depot`, `depot2`, `central` | Results 'Population PK model'; Figure 1 |
+| `lka` (tablet) | log(1.17) 1/h | Table 2, final model |
+| `lka_depot2` (capsule) | log(0.598) 1/h | Table 2, final model |
+| `lcl` | log(5.95) L/h | Table 2, final model |
+| `lvc` | log(49.8) L | Table 2, final model |
+| `e_age_cl` | -0.957, `(AGE / 64.5)^e_age_cl` | Table 2 'beta Cl-logt(Age)'; Supplemental Material 5 equation; median age, Table 1 |
+| `etalcl`, `etalvc` | log(1 + 0.404^2), log(1 + 0.25^2) | Table 2 (CV%) and footnote |
+| `propSd` | 0.404 | Table 2 |
+| Haemoglobin structure, `ktr = 4 / MTT`, `kprol = ktr = khb` | `prol`, `transit1-3`, `hb` | Figure 1; Supplemental Material 3 |
+| `lrbase` (HB0) | log(11.62) g/dL | Table 3 |
+| `lmtt` | fixed(log(120)) h | Table 3; Results 'Haemoglobin model' |
+| `lkinhib` (SLOPE_HB) | log(0.00056) L/mg | Table 3 |
+| `lgamma` | log(0.027) | Table 3 |
+| `etalrbase`, `etalkinhib` | log(1 + 0.0554^2), log(1 + 1.2426^2) | Table 3 (CV%) and footnote |
+| `expSd_hb` | 0.097 on log haemoglobin | Table 3; Supplemental Material 3 |
+| Transfusion = 2 g/dL bolus into `hb` | `dosing` includes `hb` | Supplemental Material 3 |
+| Creatinine structure, `kin = kout * CREAT0` | `central_creatinine` | Figure 1; Supplemental Material 3 |
+| `lrbase` (CREAT0) | log(71.91) umol/L | Table 4 |
+| `lkout` | log(0.0011) 1/h | Table 4 |
+| `lkinhib` (SLOPE_CREAT) | log(0.041) L/mg | Table 4 |
+| `etalrbase`, `etalkout`, `etalkinhib` | 0.23^2, 1.1^2, 0.48^2 | Table 4 (read as omega; see Assumptions) |
+| `expSd_creatinine` | 0.1 on log creatinine | Table 4; Methods |
+
+# Pharmacokinetics
+
+## Typical steady state
+
+The labelled regimens are 300 mg twice daily for tablets and 400 mg twice daily
+for capsules. The helper below builds a twice-daily event table; every
+observation row is on the `central` state, and `Cc` comes back as a column. At
+the median age of 64.5 years the typical CL/F is 5.95 L/h and the half-life is
+`log(2) * 49.8 / 5.95` = `r round(log(2) * 49.8 / 5.95, 2)` h, so steady state
+is reached within two days.
+
+```{r pk-ss}
+tau <- 12
+make_bid <- function(ids, dose_mg, cmt, days, obs_times, obs_cmt = "central") {
+  do.call(rbind, lapply(ids, function(i) {
+    rbind(
+      data.frame(id = i, time = seq(0, days * 24 - tau, by = tau), amt = dose_mg, evid = 1L, cmt = cmt),
+      data.frame(id = i, time = obs_times, amt = 0, evid = 0L, cmt = obs_cmt)
+    )
+  })) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+mod_pk <- readModelDb("Sterle_2024_olaparib")
+mod_pk_typ <- rxode2::zeroRe(mod_pk)
+
+regimens <- data.frame(
+  id = 1:2,
+  treatment = c("Tablet 300 mg BID", "Capsule 400 mg BID"),
+  dose = c(300, 400),
+  cmt = c("depot", "depot2")
+)
+obs_pk <- sort(unique(c(seq(0, 168, by = 0.25))))
+ev_pk <- rbind(
+  make_bid(1, 300, "depot", 7, obs_pk),
+  make_bid(2, 400, "depot2", 7, obs_pk)
+) |>
+  dplyr::mutate(AGE = 64.5)
+# Tight tolerances so the closed-form check below tests the model, not the
+# solver's default relative tolerance.
+sim_pk <- rxode2::rxSolve(mod_pk_typ, ev_pk, returnType = "data.frame", atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::left_join(regimens[, c("id", "treatment", "dose")], by = "id")
+```
+
+```{r pk-plot, fig.cap = "Typical olaparib concentration over the first week at the median age, by formulation."}
+ggplot(sim_pk, aes(time / 24, Cc, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Olaparib (mg/L)", colour = NULL) +
+  theme_bw()
+```
+
+## Closed-form check
+
+The steady-state one-compartment solution with first-order absorption must
+agree with the solve over the last dosing interval of day 7; the remainder of
+the non-steady-state term after 13 doses is `exp(-kel * 156)`, about 1e-8.
+
+```{r closed-form}
+kel <- 5.95 / 49.8
+css <- function(t, dose, ka) {
+  tp <- t %% tau
+  dose * ka / (49.8 * (ka - kel)) *
+    (exp(-kel * tp) / (1 - exp(-kel * tau)) - exp(-ka * tp) / (1 - exp(-ka * tau)))
+}
+last_int <- sim_pk |>
+  dplyr::filter(time > 156, time < 168) |>
+  dplyr::mutate(ka = ifelse(id == 1, 1.17, 0.598), Cc_cf = css(time, dose, ka))
+rel_err <- max(abs(last_int$Cc / last_int$Cc_cf - 1))
+rel_err
+stopifnot(rel_err < 1e-6)
+```
+
+## NCA over the last dosing interval (PKNCA)
+
+```{r pknca}
+conc_ss <- sim_pk |>
+  dplyr::filter(!is.na(Cc), time >= 156, time <= 168) |>
+  dplyr::mutate(time = time - 156) |>
+  dplyr::select(id, treatment, time, Cc)
+dose_ss <- regimens |>
+  dplyr::transmute(id, treatment, time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = 0, end = 12,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(regimens[, c("treatment", "dose")], by = "treatment") |>
+  dplyr::mutate(auc_closed = dose / 5.95)
+
+nca_wide |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav, auc_closed) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUC0-12,ss (mg*h/L)" = auclast,
+    "Cavg,ss (mg/L)" = cav,
+    "Dose/CL (mg*h/L)" = auc_closed
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value steady-state NCA at the median age of 64.5 years.")
+
+auc_ratio <- nca_wide$auclast / nca_wide$auc_closed
+auc_ratio
+# The trapezoid on a 0.25-h grid differs from the exact Dose/CL by well under 1%;
+# a wrong clearance, dose or unit factor moves it by tens of percent.
+stopifnot(all(abs(auc_ratio - 1) < 0.01))
+```
+
+The paper reports no NCA. Its only exposure summary is the mean of the 198
+monitoring samples, 3750 ng/mL (3.75 mg/L), drawn 0.1-13.3 h after a dose. The
+typical steady-state average on tablets, `r round(nca_wide$cav[nca_wide$treatment == "Tablet 300 mg BID"], 2)` mg/L, is
+of the same size. The pcVPC of Figure 2(a) shows predicted medians near 6 mg/L
+around 2-4 h after a dose and near 1-2 mg/L at 12-15 h, which brackets the
+typical tablet Cmax and Cmin above.
+
+## Age effect
+
+CL/F follows `(AGE / 64.5)^-0.957`. The paper's Results quote a decrease of
+1.08% per year; the power model's local slope at the median age is
+`0.957 / 64.5` = 1.48% per year, and the average decrease from 28 to 89 years is
+`r round(100 * (1 - (89 / 28)^-0.957) / 61, 2)`% per year, close to the quoted
+figure.
+
+```{r age}
+data.frame(AGE = c(28, 45, 64.5, 75, 89)) |>
+  dplyr::mutate(cl = 5.95 * (AGE / 64.5)^-0.957) |>
+  dplyr::rename("Age (years)" = AGE, "Typical CL/F (L/h)" = cl) |>
+  knitr::kable(digits = 2, caption = "Typical CL/F across the observed age range.")
+```
+
+# Pharmacodynamics
+
+## Typical patient on the tablet regimen: comparison with Figure 2
+
+Figure 2(b) and 2(c) are prediction-corrected VPCs of haemoglobin over the
+first 3 months and creatinine over the first 6 months. Prediction correction
+normalises each observation to the typical prediction, so the median of the
+model predictions (the centre of the dark grey band) follows the typical
+patient's time course on the treated regimens. The maintainers digitized that
+centre from the figure (to about 0.1 g/dL and 2 umol/L) and compare it with the
+typical patient at the median age on 300 mg tablets twice daily. The first bin of
+the creatinine panel (about 67 umol/L at time zero) is not compared: it sits
+below both the estimated baseline (71.91 umol/L) and the observed median at
+initiation (71 umol/L, Table 1).
+
+```{r fig2-typical}
+mod_hb <- readModelDb("Sterle_2024_olaparib_hb")
+mod_cr <- readModelDb("Sterle_2024_olaparib_creatinine")
+typ_hb <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_hb),
+  make_bid(1, 300, "depot", 92, seq(0, 2200, by = 50), obs_cmt = "hb") |> dplyr::mutate(AGE = 64.5),
+  returnType = "data.frame"
+) |> as.data.frame()
+typ_cr <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_cr),
+  make_bid(1, 300, "depot", 180, seq(0, 4300, by = 50), obs_cmt = "central_creatinine") |> dplyr::mutate(AGE = 64.5),
+  returnType = "data.frame"
+) |> as.data.frame()
+
+value_at <- function(tab, col, t) {
+  v <- tab[[col]][tab$time == t]
+  stopifnot(length(v) == 1)
+  v
+}
+fig2 <- data.frame(
+  endpoint = c(rep("Haemoglobin (g/dL)", 3), rep("Creatinine (umol/L)", 5)),
+  time = c(0, 1000, 2000, 500, 1000, 2000, 3000, 4000),
+  paper = c(11.65, 11.3, 10.85, 78, 80, 82, 83, 85)
+)
+fig2$model <- mapply(function(e, t) {
+  if (startsWith(e, "Haemoglobin")) value_at(typ_hb, "hb", t) else value_at(typ_cr, "Cc_creatinine", t)
+}, fig2$endpoint, fig2$time)
+fig2 |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Time (h)" = time,
+    "Prediction median, Figure 2" = paper,
+    "Typical patient, model" = model
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical patient on tablets 300 mg BID versus the pcVPC prediction medians digitized from Figure 2(b) and 2(c).")
+err_hb <- abs(fig2$model - fig2$paper)[startsWith(fig2$endpoint, "Haemoglobin")]
+err_cr <- abs(fig2$model - fig2$paper)[startsWith(fig2$endpoint, "Creatinine")]
+stopifnot(
+  # Without the drug effect haemoglobin would stay at 11.62 g/dL (0.77 above the
+  # 2000-h median) and creatinine at 71.91 umol/L (10 below the 2000-h median);
+  # a 1000-fold concentration-unit error gives either that or a collapse.
+  max(err_hb) < 0.35,
+  max(err_cr) < 5
+)
+```
+
+```{r fig2-plot, fig.height = 4, fig.cap = "Typical haemoglobin and creatinine on olaparib tablets 300 mg BID (lines) with the pcVPC prediction medians digitized from Figure 2(b) and 2(c) (points)."}
+typ_long <- rbind(
+  data.frame(endpoint = "Haemoglobin (g/dL)", time = typ_hb$time, value = typ_hb$hb),
+  data.frame(endpoint = "Creatinine (umol/L)", time = typ_cr$time, value = typ_cr$Cc_creatinine)
+)
+ggplot(typ_long, aes(time, value)) +
+  geom_line() +
+  geom_point(data = fig2, aes(time, paper), colour = "red") +
+  facet_wrap(~endpoint, scales = "free") +
+  labs(x = "Time (h)", y = NULL) +
+  theme_bw()
+```
+
+The haemoglobin model predicts a slow decline that is still under way at 3
+months, and the creatinine model a rise of about 20% that is mostly reached
+within the first 2000 h, both in line with the pcVPC medians.
+
+## Stochastic cohort on the tablet regimen
+
+A cohort of 200 virtual patients at the median age, all on 300 mg tablets twice
+daily, with every random effect drawn from the packaged models (PK and PD),
+shows the spread of both endpoints. The observed-data percentiles of Figure 2
+come from patients on varying doses and formulations, with dose changes and
+transfusions, and are not reproduced here.
+
+```{r cohort-sim}
+rxode2::rxSetSeed(2024)
+n_coh <- 200
+ev_hb <- make_bid(seq_len(n_coh), 300, "depot", 92, seq(0, 2200, by = 50), obs_cmt = "hb") |>
+  dplyr::mutate(AGE = 64.5)
+ev_cr <- make_bid(seq_len(n_coh), 300, "depot", 180, seq(0, 4300, by = 100), obs_cmt = "central_creatinine") |>
+  dplyr::mutate(AGE = 64.5)
+sim_hb <- rxode2::rxSolve(mod_hb, ev_hb, returnType = "data.frame") |> as.data.frame()
+sim_cr <- rxode2::rxSolve(mod_cr, ev_cr, returnType = "data.frame") |> as.data.frame()
+stopifnot(!anyNA(sim_hb$sim), !anyNA(sim_cr$sim))
+
+summ_hb <- sim_hb |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95), .groups = "drop")
+summ_cr <- sim_cr |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95), .groups = "drop")
+```
+
+```{r cohort-plot-hb, fig.cap = "Haemoglobin (with residual error) for 200 patients on olaparib tablets 300 mg BID: median and 5th-95th percentiles; dashed line, grade 3 threshold."}
+ggplot(summ_hb, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  geom_hline(yintercept = 8, linetype = "dashed") +
+  labs(x = "Time (h)", y = "Haemoglobin (g/dL)") +
+  theme_bw()
+```
+
+```{r cohort-plot-cr, fig.cap = "Serum creatinine (with residual error) for 200 patients on olaparib tablets 300 mg BID: median and 5th-95th percentiles."}
+ggplot(summ_cr, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  labs(x = "Time (h)", y = "Creatinine (umol/L)") +
+  theme_bw()
+```
+
+## Figure 3: risk of anaemia and of creatinine increase against the trough
+
+Figure 3 shows, for steady-state troughs (`Cmin,ss`) from 1000 to 7000 ng/mL,
+the proportion of 1000 simulated patients whose haemoglobin fell to grade 3 or
+worse (below 8 g/dL in CTCAE v5), to grade 4 or whose creatinine rose by more
+than 20% over 42 days. CTCAE v5 defines grade 4 anaemia clinically
+(life-threatening, urgent intervention) without a haemoglobin cut-off; the
+6.5 g/dL threshold of the WHO scale and earlier CTCAE versions is used here. The paper does not say how a patient was assigned a trough or whether
+residual error entered the outcome. Here each virtual patient takes tablets twice
+daily at the dose that gives the target trough for the typical PK (dose =
+`target / 0.0070` mg, because a 300 mg dose gives a typical trough of 2.10 mg/L);
+the PD random effects are drawn from Tables 3 and 4 and passed to the
+typical-value model as data, and the nadir or peak over 42 days is read without
+residual error. The cohort is 200 patients per trough. The maintainers digitized
+the three curves from the published figure.
+
+```{r fig3-sim}
+# Typical tablet Cmin,ss per mg of dose, from the closed form above.
+trough_per_mg <- css(0, 1, 1.17)
+stopifnot(abs(300 * trough_per_mg - nca_wide$cmin[nca_wide$treatment == "Tablet 300 mg BID"]) < 0.01)
+cmin_grid <- 1:7 # mg/L = 1000-7000 ng/mL
+n_per <- 200
+set.seed(20240424)
+pat <- expand.grid(k = seq_len(n_per), cmin = cmin_grid) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    dose = cmin / trough_per_mg,
+    hb_etalrbase = rnorm(dplyr::n(), 0, sqrt(log(1 + 0.0554^2))),
+    hb_etalkinhib = rnorm(dplyr::n(), 0, sqrt(log(1 + 1.2426^2))),
+    cr_etalrbase = rnorm(dplyr::n(), 0, 0.23),
+    cr_etalkout = rnorm(dplyr::n(), 0, 1.1),
+    cr_etalkinhib = rnorm(dplyr::n(), 0, 0.48)
+  )
+ev_fig3 <- do.call(rbind, lapply(pat$id, function(i) {
+  rbind(
+    data.frame(id = i, time = seq(0, 42 * 24 - tau, by = tau), amt = pat$dose[i], evid = 1L, cmt = "depot"),
+    data.frame(id = i, time = seq(0, 42 * 24, by = 12), amt = 0, evid = 0L, cmt = "central")
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::mutate(AGE = 64.5, etalcl = 0, etalvc = 0)
+sim_f3_hb <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_hb),
+  dplyr::left_join(ev_fig3, dplyr::transmute(pat, id, etalrbase = hb_etalrbase, etalkinhib = hb_etalkinhib), by = "id"),
+  returnType = "data.frame"
+) |> as.data.frame()
+sim_f3_cr <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_cr),
+  dplyr::left_join(ev_fig3, dplyr::transmute(pat, id, etalrbase = cr_etalrbase, etalkout = cr_etalkout, etalkinhib = cr_etalkinhib), by = "id"),
+  returnType = "data.frame"
+) |> as.data.frame()
+
+# Every patient lands on its target trough on day 42 (typical PK).
+trough42 <- sim_f3_hb |>
+  dplyr::filter(time == 42 * 24) |>
+  dplyr::left_join(pat[, c("id", "cmin")], by = "id")
+stopifnot(nrow(trough42) == nrow(pat), max(abs(trough42$Cc / trough42$cmin - 1)) < 0.01)
+
+risk_hb <- sim_f3_hb |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(nadir = min(hb), .groups = "drop") |>
+  dplyr::left_join(pat[, c("id", "cmin")], by = "id") |>
+  dplyr::group_by(cmin) |>
+  dplyr::summarise(g3_model = 100 * mean(nadir < 8), g4_model = 100 * mean(nadir < 6.5), .groups = "drop")
+risk_cr <- sim_f3_cr |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(rise = max(Cc_creatinine) / Cc_creatinine[time == 0], .groups = "drop") |>
+  dplyr::left_join(pat[, c("id", "cmin")], by = "id") |>
+  dplyr::group_by(cmin) |>
+  dplyr::summarise(cr_model = 100 * mean(rise > 1.2), .groups = "drop")
+```
+
+```{r fig3-compare}
+fig3_digitized <- data.frame(
+  cmin = cmin_grid,
+  g3_paper = c(1.5, 7, 12.5, 21, 28, 34, 41),
+  g4_paper = c(0.5, 2.5, 5, 9.5, 16, 18, 24),
+  cr_paper = c(7, 34, 57, 70, 80, 84.5, 89.5)
+)
+fig3_cmp <- risk_hb |>
+  dplyr::inner_join(risk_cr, by = "cmin") |>
+  dplyr::inner_join(fig3_digitized, by = "cmin")
+fig3_cmp |>
+  dplyr::mutate(cmin = 1000 * cmin) |>
+  dplyr::select(cmin, g3_model, g3_paper, g4_model, g4_paper, cr_model, cr_paper) |>
+  dplyr::rename(
+    "Cmin,ss (ng/mL)" = cmin,
+    "Grade >= 3 anaemia, model (%)" = g3_model,
+    "Grade >= 3 anaemia, Figure 3 (%)" = g3_paper,
+    "Grade 4 anaemia, model (%)" = g4_model,
+    "Grade 4 anaemia, Figure 3 (%)" = g4_paper,
+    "Creatinine > +20%, model (%)" = cr_model,
+    "Creatinine > +20%, Figure 3 (%)" = cr_paper
+  ) |>
+  knitr::kable(digits = 1, caption = "Risk over 42 days against the steady-state trough: packaged models (200 patients per row) versus values digitized from Figure 3.")
+```
+
+```{r fig3-plot, fig.cap = "Replicates Figure 3 of Sterle 2024: risk of grade >= 3 or grade 4 anaemia and of a creatinine increase above 20% against the steady-state trough (lines, packaged models; points, digitized from the figure)."}
+fig3_long <- fig3_cmp |>
+  tidyr::pivot_longer(-cmin, names_to = c("endpoint", "source"), names_sep = "_", values_to = "risk") |>
+  dplyr::mutate(endpoint = dplyr::recode(endpoint,
+    g3 = "Grade >= 3 anaemia", g4 = "Grade 4 anaemia", cr = "Creatinine > +20%"
+  ))
+ggplot(fig3_long, aes(1000 * cmin, risk, colour = endpoint)) +
+  geom_line(data = dplyr::filter(fig3_long, source == "model")) +
+  geom_point(data = dplyr::filter(fig3_long, source == "paper")) +
+  labs(x = "Olaparib Cmin,ss (ng/mL)", y = "Patients (%)", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig3-check}
+stopifnot(
+  # Risk rises with the trough for every endpoint (first versus last level).
+  all(fig3_cmp$g3_model[7] > fig3_cmp$g3_model[1], fig3_cmp$cr_model[7] > fig3_cmp$cr_model[1]),
+  # A 1000-fold concentration-unit error gives 0% or 100% everywhere; the
+  # model reaches the same order of magnitude as the figure at the top trough.
+  fig3_cmp$g3_model[7] > 10, fig3_cmp$g3_model[7] < 60,
+  fig3_cmp$cr_model[7] > 50, fig3_cmp$cr_model[7] < 98,
+  fig3_cmp$g3_model[1] < 10
+)
+```
+
+The packaged models reproduce the shape of all three curves but sit below the
+figure: the grade >= 3 and grade 4 anaemia risks are about a third to a half of
+the published values, and the creatinine risk is 8-20 percentage points lower.
+With this protocol the 20% grade >= 3 anaemia risk is reached only near
+7000 ng/mL, rather than at the paper's 3500-4000 ng/mL. The pcVPC comparison above shows that
+the models reproduce the paper's own predictions on the treated regimen, so the
+gap most likely lies in the unstated simulation protocol: how a trough was
+assigned (scaling the dose, as here, or the clearance), whether PK variability
+or residual error entered the nadir, and how often haemoglobin was sampled. The
+parameters were not adjusted to close it.
+
+# Assumptions and deviations
+
+* **Model factoring.** The authors fitted one popPK and two PK/PD models
+  sequentially. The library ships three files; the two PK/PD files carry the
+  popPK typical values and random effects fixed, and drop the PK residual error.
+  To reproduce a single patient, supply that patient's `etalcl` and `etalvc` (or
+  covariates) as data.
+* **Formulations as two dosing compartments.** Figure 1 draws the tablet and
+  capsule as separate inputs with their own `ka`. Tablets dose into `depot`
+  (`lka`) and capsules into `depot2` (`lka_depot2`). No difference in
+  bioavailability was estimated, so CL/F and V/F apply to both.
+* **Age effect.** Table 2 reports the age effect as `beta Cl-logt(Age)`
+  (a Monolix log-transformed covariate). Supplemental Material 5 gives the form
+  `Param_pop * (Cov_i / Cov_median)^beta`; the median is the popPK cohort's
+  64.5 years (Table 1). The Results' '1.08% per year' is consistent with the
+  average decrease over the observed age range (see the age section).
+* **IIV scale.** Tables 2 and 3 give IIV as CV% and the footnote defines
+  `CV = sqrt(exp(omega^2) - 1)`, so `omega^2 = log(1 + CV^2)`. Table 4 repeats
+  the footnote but prints 0.23, 1.1 and 0.48 with no unit and without the
+  '(CV %)' that Tables 2 and 3 carry. They are read as the Monolix omega (SD of
+  the random effect), so the variances are 0.23^2, 1.1^2 and 0.48^2. Read as
+  fractional CVs instead, they would give omegas of 0.227, 0.888 and 0.455; only
+  the kout term differs materially.
+* **Residual error.** Proportional (0.404) for olaparib concentrations. The PD
+  data were log-transformed with an additive error on the log scale
+  (Supplemental Material 3), encoded as `lnorm` with SDs 0.097 (haemoglobin) and
+  0.1 (creatinine).
+* **Concentration units.** Doses are in mg and V/F in L, so `Cc` is in mg/L
+  (Figure 2(a) plots concentrations in mg/L); multiply by 1000 for ng/mL. The
+  PD slopes are in L/mg and multiply `Cc` directly.
+* **Haemoglobin chain.** The supplement states that `ktr = (3 + 1) / MTT` and
+  describes `kprol = ktr = khb` as the usual simplification; the model uses it.
+  MTT is fixed at 120 h. Red-cell transfusions were coded in the analysis data
+  set as a 2 g/dL input into the circulating haemoglobin compartment; supply a
+  dose of 2 into `hb` to reproduce that.
+* **Linear drug effects.** `1 - slope * Cc` is used as published. It would turn
+  negative above 1 / 0.041 = 24 mg/L for creatinine and 1 / 0.00056 = 1786 mg/L
+  for haemoglobin, far above the observed concentrations (up to about 13 mg/L).
+* **Covariates not retained.** Ovarian versus breast and pancreatic cancer
+  lowered the OFV on HB0 by 20.61 points but was not retained as clinically
+  significant, and no estimate is given; it is recorded in
+  `covariatesDataExcluded` of `Sterle_2024_olaparib_hb`. No covariate was found
+  for the creatinine model.
+* **Figure 3 protocol.** See the Figure 3 section: the protocol is not reported,
+  and the packaged models under-predict the published risk curves with the
+  protocol used here.
+* **Literature check.** No erratum or correction was listed for this article on
+  Europe PMC (searched 2026-12-09).

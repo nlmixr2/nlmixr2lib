@@ -23,6 +23,12 @@ Hayato_2022_lecanemab_ptau181 <- function() {
     "CPT Pharmacometrics Syst Pharmacol 11(12):1578-1591.",
     "doi:10.1002/psp4.12862.",
     "PK driver: modellib('Hayato_2022_lecanemab') (same paper).",
+    "Also presented as Hayato S, Takenaka O, Sreerama Reddy SH, Reyderman L,",
+    "Koyama A, Swanson C, Yasuda S, Hussein Z. Population pharmacokinetics and",
+    "exposure-response analyses of amyloid PET SUVr and plasma biomarkers",
+    "Abeta42/40 ratio and p-tau181 for lecanemab in subjects with early",
+    "Alzheimer's disease. PAGE 30 (2022) Abstr 9960",
+    "[www.page-meeting.org/?abstract=9960].",
     sep = " "
   )
   vignette <- "Hayato_2022_lecanemab"

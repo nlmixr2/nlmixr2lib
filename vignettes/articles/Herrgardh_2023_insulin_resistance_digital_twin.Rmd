@@ -1,0 +1,645 @@
+---
+title: "Adiposity-driven insulin resistance digital twin: diet and topiramate (Herrgardh 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adiposity-driven insulin resistance digital twin: diet and topiramate (Herrgardh 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Herrgardh 2023 connects three published human models into one system of
+ordinary differential equations:
+
+* the Hall 2011 whole-body body-composition model (fat, lean, glycogen,
+  extracellular fluid, adaptive thermogenesis; time scale of months);
+* the Dalla Man meal-response model of plasma glucose and insulin (organ and
+  tissue level; minutes);
+* the Brannmark adipocyte insulin-signalling model (cell level; minutes).
+
+A new insulin-resistance layer, driven by the logarithm of the fat mass
+relative to baseline, links them. A phenomenological energy-intake equation
+and a two-compartment topiramate PK model, whose plasma concentration reduces
+energy intake, complete the model.
+
+The paper calibrates the same model twice, so nlmixr2lib ships two files with
+identical `model()` blocks:
+
+* `Herrgardh_2023_insulinResistance_qsp`: the Fast-food study calibration
+  (healthy young men overeating for 4 weeks);
+* `Herrgardh_2023_topiramate_qsp`: the Topiramate study calibration (obese
+  adults on a 600 kcal/day deficit with placebo or topiramate). Baseline body
+  composition is computed from the covariates `WT`, `HT` and `AGE`.
+
+```{r models}
+mod_ff <- readModelDb("Herrgardh_2023_insulinResistance_qsp")
+mod_top <- readModelDb("Herrgardh_2023_topiramate_qsp")
+ui_ff <- rxode2::rxode2(mod_ff)
+ui_top <- rxode2::rxode2(mod_top)
+```
+
+* Citation: `r ui_ff$reference`
+* Article: <https://doi.org/10.1186/s13098-023-01223-6>
+* Supplement (Additional file 1, equations and Tables S1-S12): available from
+  the article page.
+* Authors' code: <https://gitlab.liu.se/ISBgroup/projects/weight-driven_ir>
+  (commit `2f29ddb`). Its IQM model files `multimodel.txt`,
+  `multimodel_pred.txt` and `wholebody_level.txt`, the MATLAB scripts and the
+  `results/*.mat` parameter vectors are the as-run model. Where they differ from
+  the supplement, the packaged model follows the code (see "Assumptions and
+  deviations").
+
+Time is in days. The organ, tissue and cell equations are written per minute
+and multiplied by 1440, and the topiramate PK is written per hour and
+multiplied by 24, as in the authors' code. A meal is a bolus of glucose (mg)
+into `qsto1`, and a topiramate dose (mg) goes into `depot`. Both models are
+deterministic, with no between-subject variability or residual error.
+
+```{r solver}
+# The organ and cell layers are fast and the body-composition layer is slow,
+# so the system is stiff over months; tight tolerances and a large step
+# budget keep the minute-scale meal dynamics accurate inside multi-year runs.
+# A solve that continues from a stored state starts at that state's time:
+# restarting the clock at zero would re-evaluate the parameter-dependent
+# initial conditions (fat(0), lean(0), ...) and discard the stored body
+# composition.
+solve_opts <- list(atol = 1e-8, rtol = 1e-8, maxsteps = 1e6)
+run <- function(ui, events, params = NULL, inits = NULL) {
+  out <- do.call(
+    rxode2::rxSolve,
+    c(list(object = ui, events = events, params = params, inits = inits, returnType = "data.frame"), solve_opts)
+  )
+  if (!"id" %in% names(out)) out$id <- 1L
+  out
+}
+```
+
+# Population
+
+**Fast-food study** (refs 23-25 of the paper). Healthy, normal-weight young
+men were told to eat about 3480 kcal/day more, mainly as fast food, and to
+limit physical activity for 4 weeks. The typical subject is the cohort mean in
+Table S5: 67.6 kg, 175.7 cm, 27 years, with 12.7 kg fat mass and 36.9 kg lean
+mass (Table S10). The model was trained on body weight. It was validated
+against fat and fat-free mass, fasting glucose and insulin, and adipocyte
+IRS1/PKB phosphorylation dose-responses taken before and after the diet.
+
+**Topiramate study** (Bray 2003, ref 22). Obese but otherwise healthy adults
+aged 18-75 years were asked to eat 600 kcal/day less and received placebo or
+topiramate 64, 96 or 192 mg/day for 24 weeks, after a weekly titration from
+16 mg/day (Table S11). The arm means are 101-105.4 kg, 166.1-166.8 cm and
+43.6-45.1 years (Table S5). Body weight was the only measurement used. The
+energy-intake parameters were trained on placebo, the drug-effect parameters
+on the 64 and 192 mg/day arms, and the 96 mg/day arm was the validation.
+
+Herrgardh 2023 does not report the number of participants in either study.
+The same information is in each model's `population` metadata.
+
+# Source trace
+
+Every `ini()` line carries its source in an in-file comment. The table below
+collects the equations and the parameter blocks.
+
+| Component | Source location |
+|-----------|-----------------|
+| Insulin-resistance functions `f_ir_*` (log fat-mass ratio) | Paper Eqs 1-5 and 10-12; Additional file 1 Eqs 114-121 |
+| Portal insulin `d/dt(ipo)` scaled by `f_ir_ins` | Paper Eq 6; Additional file 1 Eq 38 |
+| Endogenous glucose production `egp` | Paper Eq 7; Additional file 1 Eq 53 |
+| Liver and muscle uptake `u_idl`, `u_idm` | Paper Eqs 8-9; Additional file 1 Eqs 71-72 |
+| IR and GLUT4 expression and degradation | Paper Eqs 13-20; Additional file 1 Eqs 145-148 |
+| mTORC1-to-IRS1 feedback `v2c` scaled by `f_ir_diab` | Paper Eq 21 |
+| Fat uptake `u_idf = xf * (v_in - v_out)` | `multimodel.txt` (paper Eq 22 and Additional file 1 Eq 73 print other forms) |
+| Glucose appearance `ra` divided by the dynamic body weight `bw` | Paper Eq 23; Additional file 1 Eq 63 |
+| Energy intake `ei_veh`, topiramate effect `ic_top` | Paper Eqs 24-25; Additional file 1 Eqs 129-131; `multimodel.txt` |
+| Topiramate PK (depot, central, tissue) | Paper Eqs 26-28; Additional file 1 Eqs 48-50; Table S7 |
+| Hall 2011 body composition (`gly`, `fat`, `lean`, `at`, `ee`) | Additional file 1 Eqs 43-47 and 122-144; the fluxes `v1`-`v4` are defined only in `multimodel.txt` |
+| Dalla Man glucose-insulin model and Brannmark signalling model | Additional file 1 Eqs 1-42 and 51-113; `multimodel.txt` |
+| Whole-body constants | Table S6 |
+| Study-specific whole-body inputs and energy-intake fits | Table S5 (`results/bestParamFastfood.mat`, `results/paramsPlacebo.mat`) |
+| Organ/tissue parameters | Table S3 (Fast-food values at full precision from `results/initParam.mat`) and Table S4 |
+| Cell-level parameters | Table S1 and `multimodel.txt` (as-run values), Table S2 |
+| Insulin-resistance coefficients | Table S6 |
+| Initial body composition, Topiramate study | `calcInit.m` (female Jackson fat-mass regression, female Mifflin-St Jeor RMR); reproduces Table S5 and S10 |
+| Initial organ/tissue and cell states | Tables S8 and S9 (steady state at baseline intake) |
+
+Several of the authors' symbols are renamed: `f` is `f_abs`, `b` and `dd` are
+`b_empt` and `d_empt`, `D` is `dmeal`, `K` is `k_sec`, `alpha`, `beta` and
+`gamma` are `alpha_sec`, `beta_sec` and `gamma_po`, the insulin-action rates
+`kI1` and `kI2` (Table S4 `k1`, `k2`) are `k_i1` and `k_i2`, the uptake
+Michaelis-Menten constants `Km` and `Kl` are `k_mm` and `k_ml`, `scale` is
+`scale_ir`, `bdiabetes` is `b_diab`, and the signalling intermediate `X` /
+`Xp` is `xfb` / `xfbp`. The states use lower-case names (`G_p` is `gp`,
+`I_po` is `ipo`, `Y` is `ysec`, `INS_f` is `ins_f`, `INS` is `insx`,
+`IRS1p307` is `irs1p307`, and so on).
+
+# Steady state at baseline (Tables S8 and S9)
+
+The authors start every simulation from a 28-day steady state at baseline
+energy intake. Tables S8 and S9 print it, and both packaged models use those
+values as initial conditions. Holding intake at baseline (`ei_restr = 0`,
+`dei_ss = 0`) should therefore leave the organ, tissue and cell states
+unchanged. This tests nearly every organ- and cell-level parameter and rate
+law at once.
+
+For the Fast-food model the hold uses `i_b = 27.5`, the Table S3 value the
+steady state was computed with; the packaged value is explained under
+"Assumptions and deviations".
+
+```{r steady-state}
+fast_states <- c(
+  "gp", "gt", "il", "ip", "i_1", "i_d", "ipo", "ysec", "insx", "irm", "irp", "irins",
+  "irip", "iri", "irs1", "irs1p", "irs1p307", "irs1307", "xfb", "xfbp", "pkb", "pkb308p",
+  "pkb473p", "pkb308p473p", "mtorc1", "mtorc1a", "mtorc2", "mtorc2a", "as160", "as160p",
+  "glut4m", "glut4", "s6k", "s6kp", "s6", "s6p", "gluin", "g6p"
+)
+hold_ff <- run(ui_ff, rxode2::et(c(0, 1)), params = c(ei_restr = 0, dei_ss = 0, i_b = 27.5))
+ev_hold_top <- data.frame(id = 1L, time = c(0, 1), evid = 0, amt = 0, WT = 101, HT = 166.1, AGE = 44.7)
+hold_top <- run(ui_top, ev_hold_top, params = c(ei_restr = 0, dei_ss = 0))
+drift <- function(s) {
+  max(abs(unlist(s[2, fast_states]) - unlist(s[1, fast_states])) / pmax(abs(unlist(s[1, fast_states])), 1e-3))
+}
+drift_tab <- data.frame(
+  model = c("Fast-food", "Topiramate"),
+  max_relative_change_over_1_day = c(drift(hold_ff), drift(hold_top))
+)
+knitr::kable(drift_tab, digits = 8, caption = "Largest relative change of the 38 organ/tissue and cell states over one day at baseline intake.")
+# A transcription error in any rate law or parameter moves states by orders
+# of magnitude more than this; the measured drift is about 6e-6.
+stopifnot(all(drift_tab$max_relative_change_over_1_day < 1e-4))
+```
+
+# Fast-food study (Figures 3 and 4)
+
+The diet runs for 4 weeks of training data, and the authors continue it to
+12 weeks as a prediction (Fig 4A). Figure 3F and Figure 4D mark the levels
+that total IR and total GLUT4 were tuned to reach after 4 weeks: 74% and 71%.
+
+```{r fastfood}
+ff <- run(ui_ff, rxode2::et(seq(0, 84, by = 0.5)))
+ff_long <- ff |>
+  transmute(
+    week = time / 7,
+    `Body weight (kg)` = bw, `Fat mass (kg)` = fat, `Fat-free mass (kg)` = ffm,
+    `Fasting glucose (mmol/L)` = glucose, `Fasting insulin (pmol/L)` = insulin,
+    `Total IR (%)` = irtot, `Total GLUT4 (%)` = glut4tot
+  ) |>
+  pivot_longer(-week)
+ggplot(ff_long, aes(week, value)) +
+  geom_line(linewidth = 1, colour = "#5b2a86") +
+  geom_vline(xintercept = 4, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~name, scales = "free_y", ncol = 4) +
+  labs(
+    x = "Week", y = NULL,
+    caption = "Replicates Figures 3B-D, 4A and 4D of Herrgardh 2023 (dashed line: end of the 4-week study)."
+  ) +
+  theme_bw()
+```
+
+```{r fastfood-check}
+wk <- ff |>
+  filter(time %in% c(0, 28, 84)) |>
+  select(time, bw, fat, ffm, glucose, insulin, irtot, glut4tot)
+knitr::kable(wk, digits = 2, caption = "Simulated values at baseline, 4 weeks and 12 weeks.")
+w4 <- wk[wk$time == 28, ]
+w12 <- wk[wk$time == 84, ]
+stopifnot(
+  # Figure 3F / 4D: IR and GLUT4 scaled 74% and 71% at 4 weeks.
+  abs(w4$irtot - 74) < 0.5,
+  abs(w4$glut4tot - 71) < 0.5,
+  # Figure 3B best simulation ends near 73.7 kg at 4 weeks; Figure 4A
+  # prediction ends near 80 kg at 12 weeks.
+  abs(w4$bw - 73.7) < 1,
+  abs(w12$bw - 80) < 1.5,
+  # Figure 4A: fasting glucose reaches the 5.6 mmol/L prediabetic line at 12 weeks.
+  abs(w12$glucose - 5.6) < 0.15
+)
+```
+
+The fasting values at 4 weeks (glucose `r round(w4$glucose, 2)` mmol/L,
+insulin `r round(w4$insulin, 1)` pmol/L) and the 12-week prediction follow the
+best-simulation curves in Figures 3D and 4A.
+
+## Meal response before and after 12 weeks (Figure 4B and 4E)
+
+Each meal is 1 g of glucose per kg of current body weight, dosed into `qsto1`.
+The after-diet meal follows the authors' `plotFastfood.m`: it starts from the
+state reached after 12 weeks, with the basal insulin `i_b` reset to that
+state's plasma insulin (`simulateFastfood.m` resets `Ib` to `I_p(0) / V_I` on
+every call). The authors also restart the clock at zero, which moves the
+energy-intake curve back to its first day for the 8 hours of the meal; that has
+no visible effect on the meal and is not repeated here.
+
+```{r ff-meal}
+meal_grid <- seq(0, 500, by = 5) / 1440
+ev_before <- rxode2::et(amt = 67.6 * 1000, cmt = "qsto1", time = 0) |>
+  rxode2::et(meal_grid)
+before <- run(ui_ff, ev_before) |> mutate(when = "Before 12 weeks", minute = time * 1440)
+state_84 <- unlist(ff[ff$time == 84, ui_ff$state])
+ev_after <- rxode2::et(amt = round(w12$bw * 1000), cmt = "qsto1", time = 84) |>
+  rxode2::et(84 + meal_grid)
+after <- run(ui_ff, ev_after, params = c(i_b = w12$insulin), inits = state_84) |>
+  mutate(when = "After 12 weeks", minute = (time - 84) * 1440)
+base_pkb <- before$pkb308_meas[1]
+base_irs <- before$irs1_meas[1]
+meals_ff <- bind_rows(before, after) |>
+  transmute(
+    when, minute,
+    `Plasma insulin (pmol/L)` = insulin, `Plasma glucose (mmol/L)` = glucose,
+    `Muscle glucose uptake (mg/kg/min)` = u_idm, `Fat glucose uptake (mg/kg/min)` = u_idf,
+    `PKB308-p (% of baseline)` = 100 * pkb308_meas / base_pkb,
+    `IRS1-p (% of baseline)` = 100 * irs1_meas / base_irs
+  ) |>
+  pivot_longer(-c(when, minute))
+ggplot(meals_ff, aes(minute, value, colour = when, linetype = when)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~name, scales = "free_y", ncol = 3) +
+  scale_colour_manual(values = c("Before 12 weeks" = "blue", "After 12 weeks" = "red")) +
+  labs(x = "Minutes after the meal", y = NULL, colour = NULL, linetype = NULL,
+       caption = "Replicates Figures 4B and 4E of Herrgardh 2023.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+peaks_ff <- bind_rows(before, after) |>
+  group_by(when) |>
+  summarise(insulin_peak = max(insulin), glucose_peak = max(glucose), muscle_uptake_peak = max(u_idm))
+peaks_ff$published_insulin_peak <- c(220, 205)[match(peaks_ff$when, c("After 12 weeks", "Before 12 weeks"))]
+peaks_ff$published_glucose_peak <- c(8.4, 8.2)[match(peaks_ff$when, c("After 12 weeks", "Before 12 weeks"))]
+peaks_ff$published_muscle_uptake_peak <- c(1.5, 1.9)[match(peaks_ff$when, c("After 12 weeks", "Before 12 weeks"))]
+knitr::kable(peaks_ff, digits = 2, caption = "Meal peaks; the published values are read from Figure 4B.")
+pb <- peaks_ff[peaks_ff$when == "Before 12 weeks", ]
+stopifnot(
+  # Figure 4B, before the diet: insulin peak about 205 pmol/L, glucose peak
+  # about 8.2 mmol/L, muscle uptake peak about 1.9 mg/kg/min.
+  abs(pb$insulin_peak / 205 - 1) < 0.1,
+  abs(pb$glucose_peak / 8.2 - 1) < 0.05,
+  abs(pb$muscle_uptake_peak / 1.9 - 1) < 0.1
+)
+```
+
+The before-diet meal reproduces Figure 4B. The after-diet meal does not: the
+deposited code gives higher insulin and glucose peaks and a higher muscle
+uptake than the published after-diet curves, while the 12-week fasting state it
+starts from matches Figure 4A. A 1 g/kg meal raises muscle uptake here because
+the higher fasting insulin has built up remote insulin action (`insx`), which
+outweighs the insulin-resistance factor on uptake. No change to the meal size,
+`D`, `i_b` or the starting day reproduces the published after-diet curves, so
+the figure was most likely produced with an earlier version of the code than
+the deposited commit. The after-diet meal of the Topiramate scenario (Figure
+5F, below) is reproduced.
+
+# Topiramate study (Figure 5B-D)
+
+The authors' event table puts each week's daily dose into the absorption
+compartment once, at the start of that week. `lmax`, `IC50` and `h2` were
+fitted under that input, so the replication uses the same weekly boluses. The
+observed means below are the digitised Bray 2003 body weights deposited with
+the authors' code (`scripts/data/topiramate*.mat`, `placebo.mat`).
+
+```{r top-data}
+arms <- tibble::tribble(
+  ~arm, ~WT, ~HT, ~AGE,
+  "Placebo", 105.4, 166.5438143710632, 43.6,
+  "64 mg/day", 103.1, 166.25507712620774, 45.1,
+  "192 mg/day", 101, 166.11931981350196, 44.7,
+  "96 mg/day", 104.6, 166.79073396376134, 45
+)
+weekly_dose <- list(
+  "Placebo" = rep(0, 26),
+  "64 mg/day" = c(16, 32, rep(64, 22), 32, 0),
+  "192 mg/day" = c(16, 32, 64, 96, 128, 160, rep(192, 18), 96, 0),
+  "96 mg/day" = c(16, 32, 64, rep(96, 21), 48, 0)
+)
+obs_day <- seq(0, 168, by = 14)
+observed <- tibble::tibble(
+  arm = rep(arms$arm, each = length(obs_day)),
+  time = rep(obs_day, 4),
+  weight = c(
+    105.4, 104.6622, 104.0298, 103.5, 103.1933, 102.9, 103.08, 102.54, 102.34, 102.032, 101.71, 101.6596, 101.61,
+    103.1, 102.028791, 100.659623, 100.115255, 99.430671, 99.210037, 98.6457707, 98.20275, 97.80066, 96.873791, 96.7932699, 97.27485, 96.793373,
+    101.0, 99.4446, 98.18816, 97.4852, 96.1015, 95.6167, 94.9703, 94.1926, 94.031, 93.6169, 93.1523, 92.819, 92.516,
+    104.6, 103.4494, 101.985, 101.462, 100.6252, 100.416, 99.5792, 99.5792, 98.847, 98.5855, 98.324, 97.9579, 97.5918
+  )
+)
+```
+
+```{r top-sim}
+make_arm_events <- function(i) {
+  a <- arms[i, ]
+  doses <- data.frame(id = i, time = seq(0, by = 7, length.out = 26), amt = weekly_dose[[a$arm]], evid = 1, cmt = "depot")
+  obs <- data.frame(id = i, time = seq(0, 168, by = 1), amt = 0, evid = 0, cmt = "depot")
+  out <- rbind(doses[doses$amt > 0, ], obs)
+  out$WT <- a$WT
+  out$HT <- a$HT
+  out$AGE <- a$AGE
+  out$arm <- a$arm
+  out[order(out$time, -out$evid), ]
+}
+ev_top <- bind_rows(lapply(seq_len(nrow(arms)), make_arm_events))
+sim_top <- run(ui_top, ev_top) |>
+  left_join(arms |> mutate(id = row_number()) |> select(id, arm), by = "id")
+init_bc <- sim_top |>
+  filter(time == 0) |>
+  distinct(arm, .keep_all = TRUE) |>
+  select(arm, fat, lean, ecf, bw)
+knitr::kable(init_bc, digits = 2, caption = "Initial body composition from WT, HT and AGE (compare Table S5 and S10).")
+stopifnot(
+  max(abs(init_bc$fat - c(52.12, 50.44, 48.59, 51.49))) < 0.01,
+  max(abs(init_bc$lean - c(29.09, 28.86, 28.95, 29.06))) < 0.01
+)
+```
+
+```{r top-fig, fig.height = 5}
+ggplot(sim_top, aes(time / 28, bw)) +
+  geom_line(linewidth = 1, colour = "#5b2a86") +
+  geom_errorbar(
+    data = observed, aes(x = time / 28, ymin = weight - 1.3, ymax = weight + 1.3),
+    inherit.aes = FALSE, colour = "grey40", width = 0.1
+  ) +
+  geom_point(data = observed, aes(time / 28, weight), inherit.aes = FALSE, colour = "grey20") +
+  facet_wrap(~ factor(arm, levels = arms$arm), nrow = 1) +
+  labs(
+    x = "Month", y = "Body weight (kg)",
+    caption = paste(
+      "Replicates Figures 5B-D of Herrgardh 2023. Points: digitised Bray 2003 means;",
+      "bars: the +/- 1.3 kg uncertainty the authors' cost function uses."
+    )
+  ) +
+  theme_bw()
+```
+
+The authors score fits with a weighted least-squares cost and a fixed
+1.3 kg uncertainty on every point after baseline (`init.m`, `costFunTop.m`),
+against chi-square thresholds of 36.4 (training, 24 points) and 21.0
+(validation, 12 points).
+
+```{r top-cost}
+pred_at_obs <- sim_top |>
+  filter(time %in% obs_day) |>
+  select(arm, time, bw) |>
+  inner_join(observed, by = c("arm", "time")) |>
+  filter(time > 0)
+cost_by_arm <- pred_at_obs |>
+  group_by(arm) |>
+  summarise(cost = sum(((weight - bw) / 1.3)^2), weight_at_24_weeks = bw[time == 168], observed_at_24_weeks = weight[time == 168])
+knitr::kable(cost_by_arm, digits = 2)
+cost_train <- sum(cost_by_arm$cost[cost_by_arm$arm %in% c("64 mg/day", "192 mg/day")])
+cost_val <- cost_by_arm$cost[cost_by_arm$arm == "96 mg/day"]
+stopifnot(
+  cost_train < qchisq(0.95, 24),
+  cost_val < qchisq(0.95, 12),
+  cost_by_arm$cost[cost_by_arm$arm == "Placebo"] < qchisq(0.95, 12)
+)
+```
+
+The training cost is `r round(cost_train, 1)` and the validation cost is
+`r round(cost_val, 1)`; the paper reports 3.0 and 4.8. Both pass their
+chi-square tests, as in the paper. Neither printed cost is reproduced
+exactly, and the "Assumptions and deviations" section compares the
+alternative parameter vector found in the authors' deposit.
+
+# Topiramate PK layer (PKNCA)
+
+The topiramate model (Girgis 2010, Table S7) is linear, so a single 192 mg dose
+has a closed-form AUC to infinity of `Dose / (k10 * V)` and a terminal
+half-life set by the slower eigenvalue of the two-compartment system.
+
+```{r pknca}
+ev_pk <- data.frame(id = 1L, time = c(0, seq(0, 30, by = 0.02)), amt = c(192, rep(0, 1501)),
+                    evid = c(1, rep(0, 1501)), cmt = "depot", WT = 101, HT = 166.1, AGE = 44.7)
+pk <- run(ui_top, ev_pk, params = c(ei_restr = 0, dei_ss = 0)) |>
+  mutate(treatment = "192 mg single dose")
+sim_nca <- pk |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment) |>
+  distinct(id, treatment, time, .keep_all = TRUE)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = 192, treatment = "192 mg single dose"),
+                             amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+k10 <- 0.2625 * 24
+k12 <- 0.577 * 24
+k21 <- 0.0586 * 24
+beta_term <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+reference <- tibble::tibble(
+  treatment = "192 mg single dose",
+  aucinf.obs = 192 / (k10 * 4.61),
+  half.life = log(2) / beta_term
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "day", aucinf.obs = "mg*day/L", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "PKNCA on the packaged topiramate layer vs. the closed-form two-compartment values.")
+nca_df <- as.data.frame(nca_res$result)
+auc_sim <- nca_df$PPORRES[nca_df$PPTESTCD == "aucinf.obs"]
+hl_sim <- nca_df$PPORRES[nca_df$PPTESTCD == "half.life"]
+stopifnot(
+  abs(auc_sim / reference$aucinf.obs - 1) < 0.01,
+  abs(hl_sim / reference$half.life - 1) < 0.02
+)
+```
+
+The Table S7 values give a terminal half-life of
+`r round(reference$half.life * 24, 1)` h. They are used as printed, because
+the drug-effect parameters were fitted on top of this PK.
+
+# Predicted scenarios (Figure 5E-F)
+
+The authors predict a 1200 kcal/day increase in energy intake, with and without
+192 mg/day topiramate, for the 192 mg/day arm's demographics. `plotTop.m`
+simulates 4 years (`t = 4*12*30` days, the x-axis of Figure 5E). In that
+scenario the placebo-fitted adaptation `dEIss` enters with a positive sign, so
+the intake excess decays from +1200 towards +72.8 kcal/day.
+
+```{r scenario, fig.height = 3.5}
+scen_params <- c(ei_restr = 1200, dei_ss = 72.848728668834810)
+t_end <- 4 * 12 * 30
+base_ev <- data.frame(id = 1L, time = seq(0, t_end, by = 5), amt = 0, evid = 0, cmt = "depot",
+                      WT = 101, HT = 166.11931981350196, AGE = 44.7)
+no_drug <- run(ui_top, base_ev, params = scen_params) |> mutate(scenario = "Without medication")
+drug_ev <- bind_rows(
+  data.frame(id = 1L, time = seq(0, t_end - 7, by = 7), amt = 192, evid = 1, cmt = "depot",
+             WT = 101, HT = 166.11931981350196, AGE = 44.7),
+  base_ev
+) |>
+  arrange(time, -evid)
+with_drug <- run(ui_top, drug_ev, params = scen_params) |>
+  mutate(scenario = "With 192 mg/day (weekly bolus)")
+scen <- bind_rows(no_drug, with_drug) |> distinct(scenario, time, .keep_all = TRUE)
+ggplot(scen, aes(time / 360, bw, linetype = scenario)) +
+  geom_line(linewidth = 1, colour = "#5b2a86") +
+  labs(x = "Year", y = "Body weight (kg)", linetype = NULL,
+       caption = "Replicates Figure 5E of Herrgardh 2023 (+1200 kcal/day).") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+end_wt <- scen |>
+  filter(time == max(time)) |>
+  select(scenario, bw)
+knitr::kable(end_wt, digits = 1, caption = "Body weight after 4 years.")
+stopifnot(
+  # Figure 5E: without medication the weight reaches about 119 kg after 4 years.
+  abs(end_wt$bw[end_wt$scenario == "Without medication"] - 119) < 3
+)
+```
+
+Without medication the weight follows Figure 5E. With medication the packaged
+model falls to `r round(end_wt$bw[end_wt$scenario != "Without medication"], 1)` kg
+after 4 years, whereas Figure 5E rises to about 106 kg in the first year and
+ends near 103 kg. The authors drove that prediction with `multimodel_pred.txt`, which has no PK
+states: it reads the topiramate concentration as a step input, set once a week
+to the plasma concentration that the 24-week training simulation had at each
+weekly dose time, and held at its last value afterwards. The packaged model
+keeps the PK states, so it receives the weekly-bolus input that the parameters
+were fitted under.
+
+```{r scenario-meal}
+# plotTop.m: each meal starts from the scenario state; the meal is 1 g glucose
+# per kg of the current body weight.
+meal_from <- function(state, t0, bw0) {
+  ev <- data.frame(id = 1L, time = t0 + c(0, seq(0, 500, by = 5) / 1440), amt = c(round(bw0 * 1000), rep(0, 101)),
+                   evid = c(1, rep(0, 101)), cmt = "qsto1", WT = 101, HT = 166.11931981350196, AGE = 44.7)
+  run(ui_top, ev, params = scen_params, inits = state) |>
+    mutate(minute = (time - t0) * 1440)
+}
+end_state <- function(d) unlist(d[d$time == t_end, ui_top$state][1, ])
+m0 <- meal_from(NULL, 0, 101) |> mutate(when = "Before diet")
+m1 <- meal_from(end_state(no_drug), t_end, end_wt$bw[end_wt$scenario == "Without medication"]) |>
+  mutate(when = "After diet, without medication")
+m2 <- meal_from(end_state(with_drug), t_end, end_wt$bw[end_wt$scenario != "Without medication"]) |>
+  mutate(when = "After diet, with medication")
+meals_top <- bind_rows(m0, m1, m2) |>
+  transmute(when, minute, `Plasma insulin (pmol/L)` = insulin, `Plasma glucose (mmol/L)` = glucose) |>
+  pivot_longer(-c(when, minute))
+ggplot(meals_top, aes(minute, value, colour = when)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Minutes after the meal", y = NULL, colour = NULL,
+       caption = "Replicates Figure 5F of Herrgardh 2023 (1 g/kg glucose meal).") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+peaks_top <- bind_rows(m0, m1, m2) |>
+  group_by(when) |>
+  summarise(insulin_peak = max(insulin), glucose_peak = max(glucose))
+knitr::kable(peaks_top, digits = 1)
+p0 <- peaks_top[peaks_top$when == "Before diet", ]
+p1 <- peaks_top[peaks_top$when == "After diet, without medication", ]
+stopifnot(
+  # Figure 5F before the diet: insulin peak about 320 pmol/L, glucose peak
+  # about 9.5 mmol/L.
+  abs(p0$insulin_peak / 320 - 1) < 0.1,
+  abs(p0$glucose_peak / 9.5 - 1) < 0.05,
+  # Figure 5F after 4 years without medication: insulin peak about 440 pmol/L,
+  # glucose peak about 10.3 mmol/L.
+  abs(p1$insulin_peak / 440 - 1) < 0.1,
+  abs(p1$glucose_peak / 10.3 - 1) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+The authors' code is the as-run model. The packaged files follow it wherever it
+differs from Additional file 1. Each point below was checked against the
+printed steady states (Tables S8 and S9) or the published figures.
+
+* **Insulin-receptor rate constants (Table S1 vs code).** Table S1 prints the
+  Brannmark 2013 values. The code runs `k1a` 0.633, `k1basal` 0.0368, `k1c`
+  0.877, `k1d` 31.0, `k1f` 0.368, `k1g` 1940, `k1r` 0.547, `k7f` 51.0 and
+  `k7b` 2290. The printed steady state rules on this: with Table S8's states,
+  `IRp * k1d` (0.050) equals `IRip * k1f * Xp` only for `k1f = 0.368`, not
+  1839.58. The steady-state hold above reproduces Tables S8 and S9 to about
+  6e-6 with the code values.
+* **Renal glucose excretion.** Additional file 1 Eq 56 sets `E = 0`. The code
+  uses `E = ke1 * (G_p - ke2)` with no threshold, which is negative at normal
+  glucose and slightly adds glucose. The printed steady-state glucose (Table S9)
+  balances only with the code form, so that form is used.
+* **Extracellular fluid** is held constant (`v2 = 0` in the code). The sodium
+  parameters listed in Table S6 (`Na`, `epNa`, `epCI`, `deltaNaDiet`) therefore
+  have no effect and are omitted.
+* **Adipose glucose uptake** is `u_idf = xF * (V_in - V_out)`, from the
+  intracellular glucose-transport model, as in the code. Paper Eq 22 prints a
+  Michaelis-Menten form with `V_fmax` and `K_f`, and Additional file 1 Eq 73
+  prints `xF * p5 * (V_in - V_out)`. None of `V_fmax`, `K_f` or `p5` is given a
+  value anywhere.
+* **Adipose blood-flow term.** The code uses `bfe_f = bf_f`, not Additional
+  file 1 Eq 66. So `bfb`, `INSb` and `pbf` in Table S4 are unused and omitted.
+  `pf = 34` appears only in the code.
+* **Adipose insulin `ins_f`** changes only while a meal is in the stomach (code
+  factor `Q_sto1 / (Q_sto1 + 0.01)`). Between meals it stays at its last value.
+* **Sign of `Y(0)`.** Table S9 prints Y(0) = 0.1879 for the Fast-food study. The
+  steady state is -0.1879, because baseline glucose (84.3 mg/dL) is below
+  `G_b` (86.2 mg/dL); the printed value lost its sign.
+* **`INS(0)` in the Topiramate study.** Table S9 prints 0. The steady state that
+  `plotTop.m` starts from is `k_i1 * (I(0) - I_b) / k_i2 = 7.61`, which is used.
+* **Basal insulin in the Fast-food simulations.** The steady state was computed
+  with `Ib = 27.5` (Table S3). `simulateFastfood.m` then resets `Ib` to
+  `I_p(0) / V_I = 29.12` before every simulation, and the packaged `i_b` is
+  that value. As a result, remote insulin action (`insx`) relaxes from 1.80
+  towards 0.88 over the first hours even at baseline intake, which raises
+  fasting insulin from 29.1 to 29.9 pmol/L.
+* **Meal size `D` in gastric emptying.** Table S3 says `D` equals the 1 g/kg meal
+  (67,600 or 101,000 mg). The code keeps `D = 78000` for every meal, and the
+  packaged models do the same. A user who wants Dalla Man's convention can set
+  `dmeal` to the meal amount.
+* **Energy-intake sign convention.** The packaged form is the code's
+  `multimodel.txt` form, `EI = EI0 + dEI_init - (dEI_init - dEIss) * hill`.
+  The Topiramate fit used `wholebody_level.txt`, which flips both signs. So
+  Table S5's dEIss = 72.85 kcal/day is entered as `dei_ss = -72.85`, with
+  `ei_restr = -600`. Figure 5E's scenario used the multimodel form with
+  dEIss = +72.85, reproduced above with `dei_ss = 72.85`.
+* **Topiramate dosing.** The code assigns each week's daily dose to the
+  absorption compartment once, at the start of that week (IQM events
+  `A = d_k`), and `lmax`, `IC50` and `h2` were fitted under that input. Giving
+  the same dose every day with these parameters produces a much larger drug
+  effect than the paper fitted.
+* **Topiramate drug-effect values.** The packaged values are those printed in
+  Table S5 (lmax 0.1614, IC50 0.1491 mg/L, h2 1). The code deposit (commit
+  dated 2025-04-13, after publication) stores a different vector in
+  `results/bestParamTop.mat` (7.607, 1000, 0.519). With the Table S5 values the
+  costs above are 12.6 for training and 1.8 for validation. With the deposit's
+  vector they are 6.3 and 2.2. The paper reports 3.0 and 4.8. All of these pass
+  the chi-square tests. Table S5 also lists a `k = 0.0102` for the Topiramate
+  study that appears in no equation and no code, so it is omitted.
+* **`delta`.** Table S6 and `multimodel.txt` use 30 J/kg/day. The topiramate
+  weight fit (`wholebody_level.txt`) used 1. Either value is about four orders
+  of magnitude below the daily energy turnover, so the choice does not
+  visibly change any curve.
+* **Topiramate-study body composition** uses the female Jackson fat-mass
+  regression and the female Mifflin-St Jeor equation for every arm, as in
+  `calcInit.m`. The Fast-food RMR (Table S5, 7,102,549 J/day) does not follow
+  from these equations and is used as printed.
+* **Hall 2011 fluxes.** Additional file 1 uses `v1`-`v4` in the body-composition
+  equations without defining them. They are taken from the code: glycogen
+  `CIn - kg * Gly^2`, partition `p`, and adaptive thermogenesis
+  `(bAT * (EI - EI0) - AT) / tAT`.
+* **Steady-state switch.** The code's `ss_x` switch, used only to compute the
+  initial steady state, is not carried over. The packaged models start from
+  the printed steady state (Tables S8 and S9) instead.
+* **Figure 4B after the 12-week diet is not reproduced.** The deposited code
+  and procedure reproduce the 12-week fasting state (Figure 4A), the
+  before-diet meal (Figure 4B) and both Topiramate-scenario meals (Figure 5F).
+  For the after-diet Fast-food meal they give peaks near 360 pmol/L and
+  9.5 mmol/L and a higher muscle uptake, where the figure shows about
+  220 pmol/L, 8.4 mmol/L and a lower muscle uptake. The deposit (commit dated
+  2025-04-13) postdates the 2023 figure. No parameter was changed to close the
+  gap.
+* **Scenario length.** The paper's text describes the Figure 5E scenario as one
+  year, but `plotTop.m` and the figure axis use 4 years, which is what is
+  replicated.
+* **No variability.** The paper estimates fixed parameters to mean data (enhanced
+  scatter search, chi-square tests). There is no between-subject variability
+  or residual-error model, and every `ini()` value is fixed.

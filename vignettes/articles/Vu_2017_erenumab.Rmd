@@ -154,6 +154,13 @@ build <- function(dose, obs, wt = 70) {
 
 pl <- rxode2::rxSolve(mod_typ, build(NULL, obs_rows(seq(0, 200, by = 5))),
                       returnType = "data.frame")
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(pl$total_target)),
+  all(is.finite(pl$cidbf))
+)
 c(max_rtot_drift = max(abs(pl$total_target - p[["ksyn"]] / p[["kdeg"]])),
   max_cidbf_drift = max(abs(pl$cidbf - 398)))
 stopifnot(max(abs(pl$total_target - p[["ksyn"]] / p[["kdeg"]])) < 1e-6,
@@ -184,6 +191,11 @@ typ <- lapply(seq_len(nrow(regimens)), function(i) {
     mod_typ,
     build(dose_rows(unlist(r$times), r$amt, r$cmt), obs_rows(grid)),
     returnType = "data.frame"
+  )
+  # Simulated columns used below are finite.
+  stopifnot(
+    all(is.finite(s$Cc)),
+    all(is.finite(s$cidbf))
   )
   s$regimen <- r$regimen
   s
@@ -310,6 +322,11 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```{r simulate}
 sim <- rxode2::rxSolve(mod, events = events, keep = c("regimen", "WT"),
                        returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$cidbf))
+)
 sim$regimen <- factor(sim$regimen, levels = c(arms$regimen, "280/210 mg SC Q4W"))
 ```
 
@@ -387,6 +404,11 @@ s99 <- rxode2::rxSolve(
   build(dose_rows(0, 1000, "central"), obs_rows(c(0.001, 1, 5, 10, 20, 40, 60))),
   returnType = "data.frame"
 )
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(s99$Cc)),
+  all(is.finite(s99$inh))
+)
 k <- which.min(abs(s99$Cc - 1134))
 stopifnot(abs(s99$inh[k] / 0.893 -
                 s99$Cc[k]^3.08 / (255^3.08 + s99$Cc[k]^3.08)) < 1e-8)
@@ -411,6 +433,11 @@ p2 <- lapply(seq_along(c(7, 21, 70)), function(i) {
 p2 <- p2[order(p2$id, p2$time, -p2$evid), ]
 sim5 <- rxode2::rxSolve(mod, events = p2, keep = "regimen", returnType = "data.frame") |>
   mutate(pct_imax = 100 * inh / 0.893)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim5$Cc)),
+  all(is.finite(sim5$inh))
+)
 
 sum5 <- sim5 |>
   group_by(regimen, time) |>
@@ -461,7 +488,7 @@ single-dose cohorts (unbound erenumab) without a published comparator.
 sad <- c("1 mg SC", "7 mg SC", "21 mg SC", "70 mg SC", "140 mg SC",
          "140 mg IV", "210 mg SC")
 sim_nca <- sim |>
-  filter(regimen %in% sad, !is.na(Cc)) |>
+  filter(regimen %in% sad) |>
   mutate(treatment = as.character(regimen)) |>
   select(id, time, Cc, treatment)
 sim_nca <- dplyr::bind_rows(

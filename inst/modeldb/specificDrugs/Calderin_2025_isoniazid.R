@@ -33,7 +33,13 @@ Calderin_2025_isoniazid <- function() {
     "Population pharmacokinetics of pyrazinamide and isoniazid in plasma and",
     "cerebrospinal fluid from South African adults with tuberculous",
     "meningitis. Antimicrob Agents Chemother 69(8):e00099-25.",
-    "doi:10.1128/aac.00099-25",
+    "doi:10.1128/aac.00099-25.",
+    "Also presented as Calderin JM, Wasserman S, Resendiz-Galvan JE,",
+    "Abdelgawad N, Davis A, Stek C, Wiesner L, Wilkinson RJ, Denti P.",
+    "Population pharmacokinetic analysis of isoniazid in plasma and",
+    "cerebrospinal fluid from adults with HIV-associated tuberculosis",
+    "meningitis. PAGE 32 (2024) Abstr 10946",
+    "[www.page-meeting.org/?abstract=10946].",
     sep = " "
   )
   vignette <- "Calderin_2025_pyrazinamide_isoniazid_tbm"

@@ -24,6 +24,10 @@ Chen_2025_iohexol_creatinine <- function() {
     "Parameter values are taken from Table 3 and from the deposited NONMEM control stream",
     "in the Supporting Information (CPT-118-510-s001.docx), which is the authoritative source",
     "wherever the two disagree; see the validation vignette Errata.",
+    "Also presented as Chen Z, Dong Q, Dokos C, Boland J, Fuhr U, Taubert M. A",
+    "joint pharmacometric model of iohexol and creatinine administered through",
+    "a meat meal to assess GFR and renal OCT2/MATE activity. PAGE 33 (2025)",
+    "Abstr 11370 [www.page-meeting.org/?abstract=11370].",
     sep = " "
   )
   vignette <- "Chen_2025_iohexol_creatinine"

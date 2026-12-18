@@ -31,6 +31,11 @@ Dvorackova_2026_valganciclovir <- function() {
     "Pharmacokinetics and Dose Optimization of Valganciclovir and Ganciclovir",
     "in Lung Transplant Recipients. Med Princ Pract. 2026;35(2):169-180.",
     "doi:10.1159/000548942.",
+    "Also presented as Michalickova D, Dvorackova E, Petrus J, Klapkova E,",
+    "Dutkova A, Kotowski T, Zajacova A, Krekels EHJ, Havlin J, Lischke R,",
+    "Slanar O. Pharmacokinetic optimization of valganciclovir and ganciclovir",
+    "therapy in lung transplant recipients. PAGE 33 (2025) Abstr 11573",
+    "[www.page-meeting.org/?abstract=11573].",
     sep = " "
   )
   vignette <- "Dvorackova_2026_valganciclovir"

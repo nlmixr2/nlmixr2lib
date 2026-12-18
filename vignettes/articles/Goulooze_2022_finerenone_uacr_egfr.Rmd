@@ -222,12 +222,22 @@ makeEvents <- function(dose, stopTime = NA_real_) {
 simTypical <- function(mod, dose, sglt2i, overrides = list(), stopTime = NA_real_) {
   pars <- utils::modifyList(refSubject, overrides)
   pars$CONMED_SGLT2I <- sglt2i
-  as.data.frame(rxode2::rxSolve(
+  sim <- as.data.frame(rxode2::rxSolve(
     mod,
     params     = unlist(pars),
     events     = makeEvents(dose, stopTime),
     returnType = "data.frame"
   ))
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below: `uacrObs` from the UACR model, `egfrObs` from
+  # the eGFR model.
+  endpoint <- intersect(c("uacrObs", "egfrObs"), names(sim))
+  stopifnot(
+    length(endpoint) == 1L,
+    all(is.finite(sim[[endpoint]]))
+  )
+  sim
 }
 ```
 
@@ -595,6 +605,10 @@ held <- as.data.frame(rxode2::rxSolve(
   inits  = c(egfr = pint),
   returnType = "data.frame"
 ))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(held$egfr))
+)
 
 tibble::tibble(
   Quantity = c("Stabilisation point exp(theta_pop,PINT)",

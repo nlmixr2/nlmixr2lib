@@ -1,0 +1,479 @@
+---
+title: "Linezolid and myelosuppression (Wu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid and myelosuppression (Wu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+for (nm in c("Wu_2022_linezolid", "Wu_2022_linezolid_myelosuppression")) {
+  ui <- rxode2::rxode(readModelDb(nm))
+  cat("**", nm, "**\n\n", sep = "")
+  cat("* Citation: ", ui$reference, "\n", sep = "")
+  cat("* Description: ", ui$description, "\n\n", sep = "")
+}
+```
+
+* Article: <https://doi.org/10.3389/fphar.2022.844567>
+* Supplement: <https://www.frontiersin.org/articles/10.3389/fphar.2022.844567/full#supplementary-material>
+
+Wu 2022 fits a one-compartment population PK model to routine therapeutic
+drug monitoring (TDM) samples from 83 critically ill adults given intravenous
+linezolid, finds Cockcroft-Gault creatinine clearance to be the only covariate
+on clearance, and then relates each patient's predicted steady-state trough to
+myelosuppression with a logistic regression. The trough window 2.6-7.8 mg/L
+that results (efficacy floor from an AUC/MIC target, toxicity ceiling from the
+50%-probability point of the logistic curve) drives Monte Carlo dose
+recommendations stratified by renal function.
+
+The paper contributes two models, packaged separately:
+
+* `Wu_2022_linezolid` -- the population PK model.
+* `Wu_2022_linezolid_myelosuppression` -- the trough-driven logistic model.
+
+The supplement deposits the NONMEM control streams (estimation and
+simulation), the modelling dataset and the Monte Carlo dataset template. The
+packaged PK model follows the control streams, which carry the final
+estimates.
+
+# Population
+
+The study is a retrospective analysis of TDM data from hospitalized critically
+ill patients at the First Affiliated Hospital of Wenzhou Medical University,
+China, January 2018 to December 2019. Patients were adults in intensive care
+with confirmed or suspected multiresistant Gram-positive infection who received
+intravenous linezolid for at least 3 days; renal replacement therapy, ECMO and
+low baseline blood counts were exclusions. 127 concentrations (0.25-21.61
+mg/L), mostly steady-state troughs with some peaks, were collected from 83
+patients.
+
+| Characteristic (Table 1) | Value |
+|---|---|
+| Age (years), median [range] | 62 [16, 99] |
+| Male / female | 54 (65.06%) / 29 (34.94%) |
+| Height (cm) | 165 [143, 181] |
+| Total body weight (kg) | 64 [40, 110] |
+| Daily dose (mg/kg/day) | 20.17 [11.33, 33.27] |
+| Treatment duration (days) | 8 [4, 58] |
+| Serum creatinine (umol/L) | 81 [33, 687] |
+| Cockcroft-Gault CrCL (mL/min) | 65.38 [9.99, 195.60] |
+| Myelosuppression | 34 (40.97%) |
+| Thrombocytopenia / anaemia | 30 (36.14%) / 14 (16.87%) |
+
+The same information is available programmatically via the `population`
+metadata of either model.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order elimination | Results; control stream `ADVAN1 TRANS2` |
+| Clearance equation | `CL = 3.66 + 2.18 * CrCL/65.38` L/h | Eq. 1 (printed `/65`); control stream `$PK` `TVCL=THETA(1)+THETA(3)*CRCL/65.38` |
+| `lcl_nonren` | log(3.66) L/h | Table 2 TVCL; Table S2; simulation stream THETA(1) |
+| `lcl_renal` | log(2.18) L/h at CrCL 65.38 mL/min | Table 2 'CrCL on CL'; Table S2; simulation stream THETA(3) |
+| `lvc` | log(54) L | Eq. 2; Table 2 TVV; Table S2; simulation stream THETA(2) |
+| `etalcl` | variance 0.132 | Simulation stream `$OMEGA 0.132`; Table 2 BSV_CL 36.30% = sqrt(0.132) |
+| IIV on V | none | Results: 'The intra-individual variability for V was fixed as 0'; one ETA in the stream |
+| `propSd` | 0.1905 | Table 2 proportional error 19.05%; simulation stream `$SIGMA 0.0363` = 0.1905^2 |
+| Logistic model | `p = 1 / (1 + exp(3.767 - 0.481 * Cmin))` | Results, Linezolid Therapeutic Target Analyses |
+| `logit_ref` | -3.767 | same equation |
+| `e_ctrough_logit` | 0.481 per mg/L | same equation |
+| 50% threshold | 7.8 mg/L | Results; reproduced below as 3.767/0.481 |
+| AUC-Cmin regression | `AUC0-24 = 26.354 * Cmin + 91.607` | Results (used as a validation target below) |
+
+# Typical clearance and renal function
+
+```{r typical-cl}
+mod_pk <- rxode2::rxode(readModelDb("Wu_2022_linezolid"))
+mod_tox <- rxode2::rxode(readModelDb("Wu_2022_linezolid_myelosuppression"))
+
+cl_typ <- function(crcl) 3.66 + 2.18 * crcl / 65.38
+knitr::kable(
+  data.frame(
+    `CrCL (mL/min)` = c(15, 30, 45, 65.38, 90, 120),
+    `Typical CL (L/h)` = cl_typ(c(15, 30, 45, 65.38, 90, 120)),
+    `Typical half-life (h)` = log(2) * 54 / cl_typ(c(15, 30, 45, 65.38, 90, 120)),
+    check.names = FALSE
+  ),
+  digits = 2,
+  caption = "Typical-value clearance and half-life across renal function (V = 54 L)."
+)
+```
+
+The paper reports the mean (SD) empirical Bayes clearance across its patients
+as 6.35 (2.32) L/h. The deposited Monte Carlo template carries one baseline
+CrCL per patient (82 with a value), so the expected mean of the individual
+clearances under the model follows without simulation, using
+`E[exp(eta)] = exp(omega^2 / 2)`:
+
+```{r ebe-mean}
+crcl_template <- c(
+  31.84, 59.05, 73.45, 145.48, 32.66, 67.12, 58.81, 83.13, 106.11, 107.14,
+  82.32, 80.82, 98.81, 105.45, 33.89, 71.75, 40.17, 12.31, 45.75, 50.22,
+  39.16, 66.15, 15.44, 24.45, 87.84, 58.30, 13.76, 24.54, 62.66, 134.20,
+  106.88, 102.73, 45.49, 45.01, 84.81, 25.59, 63.16, 78.75, 46.97, 101.24,
+  100.48, 116.04, 121.52, 32.51, 158.92, 25.58, 120.68, 98.24, 37.65,
+  20.78, 59.84, 58.96, 57.59, 101.70, 151.59, 69.97, 74.69, 41.81, 48.88,
+  17.35, 124.74, 125.92, 100.04, 85.23, 59.12, 42.04, 46.83, 72.83, 195.60,
+  90.25, 64.62, 24.46, 37.54, 86.33, 96.58, 126.38, 56.20, 108.06, 92.42,
+  54.63, 9.99, 22.72
+)
+omega2 <- 0.132
+ecl <- cl_typ(crcl_template) * exp(omega2 / 2)
+ecl2 <- cl_typ(crcl_template)^2 * exp(2 * omega2)
+ebe_mean <- mean(ecl)
+ebe_sd <- sqrt(mean(ecl2) - ebe_mean^2)
+c(model_mean = ebe_mean, model_sd = ebe_sd, paper_mean = 6.35, paper_sd = 2.32)
+
+# A mis-transcribed intercept, slope or CrCL divisor moves the cohort mean by
+# tens of percent. The SD is not gated: the paper's EBEs come from the
+# time-varying CrCL of the fitted records, not from one baseline value.
+stopifnot(abs(ebe_mean / 6.35 - 1) < 0.10)
+```
+
+The `crcl_template` vector is the per-patient CrCL column of the paper's
+Monte Carlo dataset (Supplementary 'data for simulation'), rounded to two
+decimals; one patient with a missing value is omitted.
+
+# Steady-state AUC and trough (PKNCA)
+
+The paper converts its efficacy target AUC0-24/MIC >= 80 (AUC0-24 = 160 mg*h/L
+at MIC 2 mg/L) into a trough of 2.6 mg/L, and the 7.8 mg/L toxicity threshold
+into AUC0-24 = 297.2 mg*h/L, through a linear regression of the MAP-predicted
+AUC0-24 on Cmin across patients, `AUC0-24 = 26.354 * Cmin + 91.607`
+(r^2 = 0.9969). For a one-compartment model with a fixed volume, AUC0-24 and
+the trough are both functions of clearance alone for a given regimen, so this
+regression is a direct check on V = 54 L and on the AUC/trough mapping.
+
+A grid of 100 clearance values spanning the reported individual range
+(2.5-13 L/h) is simulated at 600 mg every 12 h as 1-h infusions (most patients
+received 600 mg every 12 h) to day 10, by supplying `etalcl` per subject.
+
+```{r grid-sim}
+cl_grid <- exp(seq(log(2.5), log(13), length.out = 100))
+cl_ref <- cl_typ(65.38)
+grid_par <- data.frame(id = seq_along(cl_grid), etalcl = log(cl_grid / cl_ref))
+
+dose_times <- seq(0, 228, by = 12)
+obs_times <- c(0, seq(216, 240, by = 0.25))
+ev_one <- dplyr::bind_rows(
+  data.frame(time = dose_times, amt = 600, rate = 600, evid = 1, cmt = "central"),
+  data.frame(time = obs_times, amt = 0, rate = 0, evid = 0, cmt = "central")
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+ev_grid <- tidyr::crossing(id = grid_par$id, ev_one) |>
+  dplyr::mutate(CRCL = 65.38) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_grid <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk, which = "sigma"),
+  events = ev_grid, params = grid_par, returnType = "data.frame"
+)
+stopifnot(nrow(sim_grid) > 0, all(abs(tapply(sim_grid$cl, sim_grid$id, `[`, 1) - cl_grid) < 1e-6))
+```
+
+```{r grid-nca}
+conc_grid <- sim_grid |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "600 mg q12h, 1-h infusion") |>
+  dplyr::select(id, time, Cc, treatment)
+dose_grid <- ev_grid |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "600 mg q12h, 1-h infusion") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_grid, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_grid, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 216, end = 240, cmin = TRUE, auclast = TRUE)
+nca_grid <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_grid$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmin", "auclast"), start == 216) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::arrange(id)
+stopifnot(nrow(nca_wide) == length(cl_grid), !anyNA(nca_wide$cmin), !anyNA(nca_wide$auclast))
+
+# AUC0-24 at the two trough thresholds, read off the model's own curve
+auc_at <- function(cmin_target) {
+  exp(approx(log(nca_wide$cmin), log(nca_wide$auclast), xout = log(cmin_target))$y)
+}
+auc_26 <- auc_at(2.6)
+auc_78 <- auc_at(7.8)
+knitr::kable(
+  data.frame(
+    `Trough (mg/L)` = c(2.6, 7.8),
+    `Model AUC0-24 (mg*h/L)` = c(auc_26, auc_78),
+    `Paper AUC0-24 (mg*h/L)` = c(160, 297.2),
+    check.names = FALSE
+  ),
+  digits = 1,
+  caption = "AUC0-24 at the two trough thresholds: PKNCA on the packaged model vs. the values Wu 2022 derives from its regression."
+)
+
+fit <- lm(auclast ~ cmin, data = nca_wide, subset = cmin >= 1 & cmin <= 12)
+coef(fit)
+
+# Deterministic solves (no random draws), so tight bounds are appropriate. A
+# wrong volume shifts the AUC at a given trough by roughly the same factor.
+stopifnot(
+  abs(auc_26 / 160 - 1) < 0.05,
+  abs(auc_78 / 297.2 - 1) < 0.05
+)
+```
+
+The model's own AUC/trough curve passes within a few percent of both points
+the paper derives from its regression. The paper's regression line was fitted
+to MAP predictions under the patients' actual (mostly every-12-h) regimens, so
+the simulated slope and intercept above are close to, not identical with,
+26.354 and 91.607.
+
+To put the comparison in the package's standard NCA table format, five
+clearance values from the grid are compared with the paper's regression
+evaluated at each simulated trough:
+
+```{r nca-compare}
+pick <- nca_wide$id[vapply(c(3, 4.5, 6, 8, 10), function(x) which.min(abs(cl_grid - x)), 1L)]
+nca_sub <- nca_grid
+nca_sub$result <- nca_sub$result |>
+  dplyr::filter(id %in% pick) |>
+  dplyr::mutate(treatment = sprintf("CL %.1f L/h", cl_grid[id]))
+ref_sub <- nca_wide |>
+  dplyr::filter(id %in% pick) |>
+  dplyr::transmute(
+    treatment = sprintf("CL %.1f L/h", cl_grid[id]),
+    auclast = 26.354 * cmin + 91.607
+  )
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sub,
+  reference = as.data.frame(ref_sub),
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "mg*h/L")
+)
+knitr::kable(
+  nca_cmp,
+  caption = "Steady-state AUC0-24 (216-240 h) from PKNCA vs. the Wu 2022 AUC-Cmin regression at the same simulated trough."
+)
+if (!is.null(attr(nca_cmp, "footnote"))) cat(attr(nca_cmp, "footnote"))
+```
+
+# Typical concentration-time profiles
+
+```{r profiles, fig.cap = "Typical-value linezolid concentrations at 600 mg every 12 h (1-h infusion) by renal function, with the 2.6-7.8 mg/L trough window."}
+prof_ev <- tidyr::crossing(
+  CRCL = c(20, 45, 75, 110),
+  dplyr::bind_rows(
+    data.frame(time = seq(0, 108, by = 12), amt = 600, rate = 600, evid = 1, cmt = "central"),
+    data.frame(time = seq(0, 120, by = 0.5), amt = 0, rate = 0, evid = 0, cmt = "central")
+  )
+) |>
+  dplyr::mutate(id = as.integer(factor(CRCL))) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+prof <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), events = prof_ev, returnType = "data.frame",
+  keep = "CRCL")
+ggplot(prof, aes(time, Cc, colour = factor(CRCL))) +
+  geom_line() +
+  geom_hline(yintercept = c(2.6, 7.8), linetype = "dashed") +
+  labs(x = "Time (h)", y = "Linezolid (mg/L)", colour = "CrCL (mL/min)")
+```
+
+# Myelosuppression model
+
+```{r tox-threshold}
+thr <- 3.767 / 0.481
+p_thr <- rxode2::rxSolve(
+  mod_tox,
+  events = data.frame(id = 1, time = 0, evid = 0, amt = 0, CTROUGH = 7.8),
+  returnType = "data.frame"
+)$prob_myelosuppression
+c(threshold_mg_L = thr, prob_at_7.8 = p_thr)
+
+# Algebraic identities of the printed equation; exact up to rounding of the
+# printed 7.8.
+stopifnot(round(thr, 1) == 7.8, abs(p_thr - 0.5) < 0.01)
+```
+
+```{r tox-curve, fig.cap = "Probability of myelosuppression against steady-state trough (cf. Figure 2 of Wu 2022), with the 2.6-7.8 mg/L window."}
+tox_ev <- data.frame(id = 1:121, time = 0, evid = 0, amt = 0, CTROUGH = seq(0, 24, by = 0.2))
+tox <- rxode2::rxSolve(mod_tox, events = tox_ev, returnType = "data.frame", keep = "CTROUGH")
+ggplot(tox, aes(CTROUGH, prob_myelosuppression)) +
+  geom_line() +
+  geom_vline(xintercept = c(2.6, 7.8), linetype = "dashed") +
+  labs(x = "Steady-state trough Cmin (mg/L)", y = "P(myelosuppression)")
+```
+
+Chaining the two models, the typical patient's steady-state trough at the
+standard 600 mg every 12 h maps to the probabilities below:
+
+```{r chain}
+ss_trough <- prof |>
+  dplyr::filter(time == 108) |>
+  dplyr::select(CRCL, CTROUGH = Cc)
+chain <- rxode2::rxSolve(
+  mod_tox,
+  events = ss_trough |> dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0, amt = 0),
+  returnType = "data.frame", keep = "CRCL"
+)
+knitr::kable(
+  ss_trough |> dplyr::mutate(`P(myelosuppression)` = chain$prob_myelosuppression) |>
+    dplyr::rename(`CrCL (mL/min)` = CRCL, `Typical trough at 108 h (mg/L)` = CTROUGH),
+  digits = 2
+)
+```
+
+# Monte Carlo PTA (Table 3)
+
+The paper's Monte Carlo dataset gives every template patient a first dose at
+12 h, repeated every 8, 12 or 24 h, at a rate of 600 mg/h, with concentrations
+recorded hourly from 73 to 95 h; PTA is the percentage of simulated patients
+with a trough in 2.6-7.8 mg/L. Because V carries no variability and the trough
+falls monotonically with clearance, each patient's PTA is the probability that
+their clearance lies between the two clearances giving troughs of 7.8 and 2.6
+mg/L, which follows from the normal distribution of `etalcl`. Those two
+clearances are read off a grid of 150 deterministic solves per regimen, so no
+random cohort is needed. The trough is the minimum concentration over the
+73-95 h window, without residual error.
+
+```{r pta}
+regimens <- tidyr::crossing(dose = c(600, 450, 300), tau = c(24, 12, 8)) |>
+  dplyr::mutate(regimen = sprintf("%d mg q%dh", dose, tau), addl = ifelse(tau == 8, 18, 14))
+cl_pta <- exp(seq(log(0.3), log(60), length.out = 150))
+pta_par <- data.frame(id = seq_along(cl_pta), etalcl = log(cl_pta / cl_ref))
+
+trough_curve <- function(dose, tau, addl) {
+  ev <- dplyr::bind_rows(
+    data.frame(time = 12 + tau * (0:addl), amt = dose, rate = 600, evid = 1, cmt = "central"),
+    data.frame(time = 73:95, amt = 0, rate = 0, evid = 0, cmt = "central")
+  )
+  ev <- tidyr::crossing(id = pta_par$id, ev) |>
+    dplyr::mutate(CRCL = 65.38) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod_pk, which = "sigma"), events = ev,
+    params = pta_par, returnType = "data.frame")
+  tapply(s$Cc, s$id, min)
+}
+strata <- cut(crcl_template, c(-Inf, 30, 60, 90, Inf), right = FALSE,
+  labels = c("CrCL <30", "CrCL 30-59", "CrCL 60-89", "CrCL >=90"))
+
+pta <- regimens |>
+  dplyr::rowwise() |>
+  dplyr::mutate(res = list({
+    cm <- trough_curve(dose, tau, addl)
+    stopifnot(all(diff(cm) < 0))
+    cl_lo <- exp(approx(log(rev(cm)), log(rev(cl_pta)), xout = log(7.8))$y)
+    cl_hi <- exp(approx(log(rev(cm)), log(rev(cl_pta)), xout = log(2.6))$y)
+    tv <- cl_typ(crcl_template)
+    p <- pnorm(log(cl_hi / tv) / sqrt(omega2)) - pnorm(log(cl_lo / tv) / sqrt(omega2))
+    data.frame(stratum = levels(strata), model = 100 * as.numeric(tapply(p, strata, mean)))
+  })) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(res)
+
+pta_pub <- tibble::tribble(
+  ~regimen, ~`CrCL <30`, ~`CrCL 30-59`, ~`CrCL 60-89`, ~`CrCL >=90`,
+  "600 mg q24h", 76.30, 84.17, 59.47, 48.30,
+  "600 mg q12h", 49.13, 56.90, 81.20, 79.33,
+  "600 mg q8h", 0.33, 1.43, 24.13, 29.8,
+  "450 mg q24h", 88.40, 81.17, 48.30, 32.30,
+  "450 mg q12h", 67.97, 66.57, 71.33, 61.10,
+  "450 mg q8h", 3.13, 10.27, 39.67, 63.43,
+  "300 mg q24h", 76, 56.67, 20.93, 14.4,
+  "300 mg q12h", 81.10, 69.27, 53.33, 38.40,
+  "300 mg q8h", 26.67, 47.50, 65.07, 77.80
+) |>
+  tidyr::pivot_longer(-regimen, names_to = "stratum", values_to = "paper")
+
+pta_cmp <- pta |>
+  dplyr::select(regimen, stratum, model) |>
+  dplyr::left_join(pta_pub, by = c("regimen", "stratum")) |>
+  dplyr::mutate(cell = sprintf("%.1f (%.1f)", model, paper)) |>
+  dplyr::select(regimen, stratum, cell) |>
+  tidyr::pivot_wider(names_from = stratum, values_from = cell) |>
+  dplyr::arrange(match(regimen, unique(pta_pub$regimen))) |>
+  dplyr::rename(`Regimen` = regimen)
+knitr::kable(
+  pta_cmp,
+  caption = "PTA (%) of a 2.6-7.8 mg/L trough: packaged model (Wu 2022 Table 3 in parentheses)."
+)
+```
+
+**The packaged model does not reproduce Wu 2022 Table 3 / Figure 4.** The
+disagreement is largest for once-daily dosing in good renal function: the
+paper gives 48.3% for 600 mg every 24 h at CrCL >= 90 mL/min, while the model
+gives a few percent. That cell is ruled out by the paper's own numbers, not
+only by this re-implementation. At CrCL >= 90 mL/min the typical clearance is
+at least 3.66 + 2.18 x 90/65.38 = 6.66 L/h, so AUC0-24 at steady state is at
+most 600/6.66 = 90 mg*h/L. The paper's regression puts the 2.6 mg/L trough at
+AUC0-24 = 160 mg*h/L. A patient therefore needs a clearance below about
+600/160 = 3.75 L/h, which is at least 1.6 standard deviations of `etalcl`
+below the typical value (log(3.75/6.66)/0.363 = -1.58), i.e. at most about 6%
+of patients at CrCL = 90 mL/min and fewer above it, not 48%.
+
+```{r pta-check}
+# Deterministic: no random draws. This cell is bounded by the paper's own
+# regression (see text), so the packaged model must sit far below 48.3%.
+pta_cell <- pta$model[pta$regimen == "600 mg q24h" & pta$stratum == "CrCL >=90"]
+pta_cell
+stopifnot(pta_cell < 10)
+```
+
+The difference is not a matter of trough definition. The maintainers also
+tried the concentration at the 84-h dose time, each single hourly time
+between 12 and 200 h, the fraction of hourly concentrations in range, and the
+interval-average concentration, each with and without the proportional
+residual error. None reproduces Table 3, and the best single-time reading
+still misses by about 12 percentage points (root mean square). The published
+Monte Carlo results are therefore shown for reference but not used as a
+validation target.
+
+# Assumptions and deviations
+
+* **Clearance divisor.** Eq. 1 prints `CrCL/65`; the deposited control stream
+  uses `CRCL/65.38`, the Table 1 median. The packaged model follows the
+  control stream; the difference is 0.6% on the renal term.
+* **IIV scale.** Table 2's footnote says BSV was computed as
+  `sqrt(exp(omega^2) - 1)`, but the printed 36.30% equals `sqrt(0.132)`, the
+  `$OMEGA` of the deposited simulation stream (the footnote formula would give
+  37.6%). The control-stream variance 0.132 is used.
+* **Residual error.** Proportional, `Y = F + F*EPS(1)`, with `$SIGMA 0.0363`
+  (SD 0.1905). Table 2 gives its RSE as 19% and Supplementary Table S2 as 29%;
+  the point estimate is the same in both.
+* **Dose input during estimation.** The modelling dataset names its rate
+  column `RTE`, which NONMEM does not read as `RATE`, and `$PK` defines no
+  `D1`, so the estimation run treated every dose as an intravenous bolus. The
+  Monte Carlo dataset does carry `RATE` (600 mg/h). The packaged model takes
+  whatever input the user supplies; the simulations here use 600 mg/h
+  infusions as in the paper's Monte Carlo dataset. For a trough-dominated
+  dataset with 0.5-1-h infusions, the two inputs give nearly the same fit.
+* **Time-varying CrCL.** The modelling dataset updates CrCL with each serum
+  creatinine; the simulations here hold it constant per patient, as the
+  paper's Monte Carlo template does.
+* **Supplementary Table S3** lists the present study's retained covariate as
+  'CL: WT', which contradicts the text, Eq. 1, Table 2 and the control
+  stream, all of which use CrCL. CrCL is used.
+* **Myelosuppression model.** The regression is reported as a single
+  equation without standard errors; no between-subject variability or
+  residual error applies to a binary outcome. The `addSd_prob_myelosuppression`
+  placeholder (fixed 0.001) exists only so rxode2 has an error model and is not
+  a published quantity. The model takes the steady-state trough as the
+  `CTROUGH` covariate (mg/L), which in the paper was a maximum a posteriori
+  prediction from the PK model, not a measured value.
+* **Not packaged.** The Kaplan-Meier time to myelosuppression (median 12 days,
+  Figure 3) is non-parametric, and the AUC-Cmin regression is a summary of
+  model predictions; both are used above only as validation targets.
+* **Table 3 / Figure 4** are not reproduced (see the Monte Carlo section).

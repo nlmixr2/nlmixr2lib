@@ -36,7 +36,7 @@ Kim_2025_infliximab_fasanmade_pediatric <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "The source equations are written on per-kilogram CL / V values with reference 42 kg, so the total-parameter exponent is 1 plus the published per-kg exponent. Kim 2025's control stream gives per-kg exponents of -0.34 (CL), -0.171 (Vc) and -0.414 (Vp), i.e. total-parameter exponents of 0.66, 0.829 and 0.586; Q is a constant per-kg value, giving a total-Q exponent of 1.0. Kim 2025 treated body weight as time-invariant (recorded at the last infliximab concentration measurement) and identified this as a probable contributor to the poor predictive performance of the paediatric models.",
+      notes = "The source equations are written on per-kilogram CL / V values with reference 42 kg, so the total-parameter exponent is 1 plus the published per-kg exponent. Kim 2025's control stream gives per-kg exponents of -0.34 (CL), -0.171 (Vc) and -0.414 (Vp), so e_wt_cl = 1 + (-0.34) = 0.66, e_wt_vc = 1 + (-0.171) = 0.829 and e_wt_vp = 1 + (-0.414) = 0.586 are the exponents on the total parameters; Q is a constant per-kg value, giving a total-Q exponent of 1.0. Kim 2025 treated body weight as time-invariant (recorded at the last infliximab concentration measurement) and identified this as a probable contributor to the poor predictive performance of the paediatric models.",
       source_name = "WGT"
     ),
     ALB = list(
@@ -92,12 +92,13 @@ Kim_2025_infliximab_fasanmade_pediatric <- function() {
     lvp <- log(1.2264);  label("Typical peripheral volume for the reference subject (L)")                # Data S1 model #7 $THETA3 = 29.2 mL/kg * 42 kg / 1000; Table S2 "29.2"
     lq  <- log(0.14784); label("Typical inter-compartmental clearance for the reference subject (L/day)") # Data S1 model #7 $THETA4 = 3.52 mL/kg/day * 42 kg / 1000; Table S2 "3.52"
 
-    # Covariate effects. The three e_wt_* values are the exponents on the PER-KG
-    # parameters; model() adds the +1 that converts them to total-parameter
-    # exponents (0.66 on CL, 0.829 on Vc, 0.586 on Vp).
-    e_wt_cl  <- -0.34;  label("Power exponent of body weight on per-kg CL, WT/42 scaling applied as 1 + e_wt_cl (unitless)")  # Data S1 model #7 $THETA6 = -0.34
-    e_wt_vc  <- -0.171; label("Power exponent of body weight on per-kg Vc, WT/42 scaling applied as 1 + e_wt_vc (unitless)")  # Data S1 model #7 $THETA7 = -0.171
-    e_wt_vp  <- -0.414; label("Power exponent of body weight on per-kg Vp, WT/42 scaling applied as 1 + e_wt_vp (unitless)")  # Data S1 model #7 $THETA8 = -0.414
+    # Covariate effects. The source thetas are the body-weight exponents on the
+    # PER-KG parameters; multiplying by WT to obtain the total parameter adds 1,
+    # so each e_wt_* below is written as 1 + (source theta) and is the exponent
+    # on the total parameter (0.66 on CL, 0.829 on Vc, 0.586 on Vp).
+    e_wt_cl  <- 1 + (-0.34);  label("Power exponent of body weight on CL, WT/42 scaling (unitless)")  # Data S1 model #7 $THETA6 = -0.34 (per-kg exponent); 1 + converts it to the exponent on total CL
+    e_wt_vc  <- 1 + (-0.171); label("Power exponent of body weight on Vc, WT/42 scaling (unitless)")  # Data S1 model #7 $THETA7 = -0.171 (per-kg exponent); 1 + converts it to the exponent on total Vc
+    e_wt_vp  <- 1 + (-0.414); label("Power exponent of body weight on Vp, WT/42 scaling (unitless)")  # Data S1 model #7 $THETA8 = -0.414 (per-kg exponent); 1 + converts it to the exponent on total Vp
     e_alb_cl <- -1.22;  label("Power exponent of serum albumin on CL, ALB/3.8 scaling in g/dL (unitless)")                      # Data S1 model #7 $THETA5 = -1.22
 
     # Inter-individual variability; OMEGA = (CV)^2 per Kim 2025's control-stream
@@ -128,8 +129,8 @@ Kim_2025_infliximab_fasanmade_pediatric <- function() {
     #   Vc (mL/kg)     = 54.2 * (WT/42)^-0.171
     #   Vp (mL/kg)     = 29.2 * (WT/42)^-0.414
     #   Q  (mL/kg/day) = 3.52  (constant per-kg)
-    # Multiplying by WT to obtain totals carries an implicit exponent of +1 on
-    # each parameter, which is what the (1 + e_wt_*) terms below express.
+    # Multiplying by WT to obtain totals adds 1 to each weight exponent;
+    # e_wt_cl / e_wt_vc / e_wt_vp in ini() already include it.
     # Inter-occasion variability on CL. The source applies
     # EXP(ETA(1) + FLAG1*ETA(4) + FLAG2*ETA(5)) with FLAG1 = 1 and FLAG2 = 0, so
     # only occasion 1 contributes. Routing it through a named intermediate keeps
@@ -137,10 +138,10 @@ Kim_2025_infliximab_fasanmade_pediatric <- function() {
     iov_cl <- etaiov_cl_1
 
     cl <- exp(lcl + etalcl + iov_cl) *
-      (WT / 42)^(1 + e_wt_cl) *
+      (WT / 42)^e_wt_cl *
       (alb_gdL / 3.8)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 42)^(1 + e_wt_vc)
-    vp <- exp(lvp + etalvp) * (WT / 42)^(1 + e_wt_vp)
+    vc <- exp(lvc + etalvc) * (WT / 42)^e_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 42)^e_wt_vp
     q  <- exp(lq)           * (WT / 42)
 
     kel <- cl / vc

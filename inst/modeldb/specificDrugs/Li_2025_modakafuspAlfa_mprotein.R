@@ -13,6 +13,12 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     "Tumor-dynamics form follows Claret L, Girard P, Hoff PM, et al.",
     "J Clin Oncol. 2009;27(25):4103-4108. Companion model:",
     "modellib('Li_2025_modakafuspAlfa').",
+    "Also presented as Santulli A, Li C, Cook SF, Suryanarayan K, Parot X, Van",
+    "Wart S, Mager DE, Gupta N. Population Pharmacokinetic (PK) and",
+    "Pharmacokinetic-Pharmacodynamic (PK-PD) Modeling of Serum M-Protein in an",
+    "Ongoing Phase 1/2 Study of Modakafusp Alfa in Patients with",
+    "Relapsed/Refractory Multiple Myeloma. PAGE 32 (2024) Abstr 11068",
+    "[www.page-meeting.org/?abstract=11068].",
     sep = " "
   )
   vignette <- "Li_2025_modakafuspAlfa"

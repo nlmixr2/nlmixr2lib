@@ -55,6 +55,11 @@ mod_joint <- readModelDb("Carrot_2025_ovarianCancer_ca125_tgi")
 * Citation: `r rxode2::rxode(mod_ca)$reference`
 * Article: <https://doi.org/10.1002/psp4.70025>
 * Predecessor joint model in this package: `Wilbaux_2014_ovarianCancer_ca125`
+* Conference abstract: Carrot A, Colomban O, Lamuraglia M, Sajous C, Corbaux P,
+  Favre A, You B, Freyer G. A joint K-PD model with the tumor size changes and
+  CA-125 kinetics in patients with advanced ovarian cancer (AOC): analysis of
+  the phase II BOLD study. PAGE 30 (2022) Abstr 10120.
+  <https://www.page-meeting.org/?abstract=10120>
 
 # Population
 

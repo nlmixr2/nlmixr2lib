@@ -263,8 +263,9 @@ set.seed(20080309)
 rxode2::rxSetSeed(20080309)
 
 n_bov <- 300L
-# The two admissions are 100 h apart: a dose record later than about 600 h after
-# time zero can return NA concentrations from the transit chain (see Assumptions).
+# The two admissions are 100 h apart: with rxode2 5.1.8 and earlier, a dose record
+# later than about 600 h after time zero can return NA concentrations from the
+# transit chain (see Assumptions).
 occasion_start <- c(0, 100)  # h; two admissions
 bov_events <- do.call(rbind, lapply(1:2, function(k) {
   base <- data.frame(id = seq_len(n_bov), WT = 20, CHILD = 1L, OCC = k)
@@ -418,7 +419,8 @@ cmp |>
   absorption; it is required because rxode2's `transit()` is
   compartment-aware (it reads `podo()` / `tad()` for the dose-target
   compartment).
-* **A dose record late in the event table can return NA concentrations.** The
+* **With rxode2 5.1.8 and earlier, a dose record late in the event table can
+  return NA concentrations.** The
   transit-chain input of this model failed to solve for part of the simulated
   children when a dose was given later than about 600 h after time zero and the
   first observation followed it by 1 h: 5 of 400 children for a dose at 600 h, 36
@@ -427,8 +429,10 @@ cmp |>
   solver (liblsoda, lsoda and dop853 at default tolerances, liblsoda and dop853
   at 1e-10 and lsoda at 1e-12 all failed), or on the observation time (a dose at 0 h observed at 1000 h solved
   for every child, and so did a dose at 1000 h also observed 12 h later); the
-  simulations above, with the dose at time 0, never reach it. Start the clock
-  at the first dose, as in the cohort above.
+  simulations above, with the dose at time 0, never reach it. With those
+  versions, start the clock at the first dose, as in the cohort above. Later
+  rxode2 (the development version of December 2026) solves a dose at 600 h to
+  5000 h for every one of 400 simulated children.
 * **Between-occasion variability uses the occasion-indicator expansion, with
   two occasions.** Standing 2008 Table 2 (p. 851) reports BOV on CL/F of 20%
   CV (RSE 89.6%) and on Vd/F of 93% CV (RSE 280%); both are poorly estimated.

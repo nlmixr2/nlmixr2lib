@@ -1,0 +1,327 @@
+---
+title: "Morphine and fentanyl illustrative two-compartment models (Shenoy 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Morphine and fentanyl illustrative two-compartment models (Shenoy 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+ui_m <- rxode2::rxode(readModelDb("Shenoy_2024_morphine"))
+ui_f <- rxode2::rxode(readModelDb("Shenoy_2024_fentanyl"))
+```
+
+* Citation: `r ui_m$reference`
+* Description (morphine): `r ui_m$description`
+* Article: <https://doi.org/10.4103/ija.ija_1036_23>
+* Erratum: <https://doi.org/10.4103/ija.ija_1368_26>
+
+**These are illustrative simulation models, not population PK models.** Shenoy
+et al. state that the study "does not involve any animal or human participants".
+No parameter was estimated from data: every rate constant and volume is a
+constant written into the authors' MATLAB scripts (Annexure 1 for morphine,
+Annexure 2 for fentanyl), and the two drugs share every constant except the
+molecular weight, which scales two of the four rate constants. Use the fitted
+morphine and fentanyl models elsewhere in this library for any clinical
+question; these two files reproduce what the paper ran.
+
+The paper also shows two generic illustrations that are not packaged: Figure 1
+(a single exponential decay drawn for several rate constants and several initial
+concentrations, with no drug and no single parameter set) and Figure 2 (a
+three-compartment model, Equations 8-10, whose rate constants are not printed).
+
+# Population
+
+There are no subjects. The scripts simulate one hypothetical adult of 50 kg
+"with a normal physiological state" (Methods) receiving a single intravenous
+bolus: morphine 5 mg (0.1 mg/kg) and fentanyl 0.14 mg. The Methods text gives
+the fentanyl dose as 0.1 mg (2 ug/kg), but the Annexure 2 script
+(`mg_bolus = 0.14`) and the Figure 3 caption both use 0.14 mg, and the Figure 3
+fentanyl curve starts at the 0.14 mg value, so 0.14 mg is used here.
+
+# Source trace
+
+The structure follows the scripts, which are what produced Figures 3 and 4.
+The scripts use closed-form solutions; the ODEs below are the system those
+closed forms solve.
+
+| Equation / parameter | Value (50 kg) | Source |
+|---|---|---|
+| `d/dt(central) = -(kel_nonren + k12 + kel_renal) * central` | -- | Annexures 1-2: `C1 = C1i*exp(-(kl+kt+ke)*t)` |
+| `d/dt(peripheral1) = k12 * central - kel_peripheral1 * peripheral1` | -- | Annexures 1-2: `C2 = (kt*mmol_bolus/V_2)*(exp(-(kl+kt+ke)*t) - exp(-kd*t))/(-kl-kt-ke+kd)` |
+| `vc`, `vp` | 300 L each | Annexures 1-2: `V_per_kg = 6000`, `V_1 = V_2 = V_per_kg*kg_patient`, `kg_patient = 50` (mL) |
+| `kel_renal` | 50 x 2 / 6000 = 0.01667 1/min | Annexures 1-2: `renal_clearance = 2`, `ke = kg_patient*renal_clearance/V_per_kg` |
+| `k12` | 40 / 6000 = 0.006667 1/min | Annexures 1-2: `to_peripheral = 40`, `kt = to_peripheral/V_per_kg` |
+| `kel_nonren` | 1e-6 x MW: morphine 2.853e-4, fentanyl 3.365e-4 1/min | Annexures 1-2: `kl = 1E-6 * mw` |
+| `kel_peripheral1` | 3e-6 x MW: morphine 8.560e-4, fentanyl 1.009e-3 1/min | Annexures 1-2: `kd = 3E-6 * mw` |
+| Molecular weight | morphine 285.34, fentanyl 336.471 g/mol | Methods; Annexures 1-2 |
+| Weight scaling of `vc`, `vp`, `kel_renal` | linear in WT, reference 50 kg | Annexures 1-2 (each multiplies `kg_patient`) |
+| Dose | morphine 5 mg, fentanyl 0.14 mg IV bolus | Annexures 1-2 `mg_bolus`; Figure 3 caption |
+| Time unit | min | Figures 3-4 axes; `t = 0:2:5000` |
+
+```{r ini-table}
+bind_rows(
+  morphine = ui_m$iniDf |> select(name, est, fix),
+  fentanyl = ui_f$iniDf |> select(name, est, fix),
+  .id = "drug"
+) |>
+  mutate(value = signif(exp(est), 4)) |>
+  select(drug, name, value, fix) |>
+  dplyr::rename("Drug" = drug, "Parameter" = name, "Value (exp of ini)" = value, "Fixed" = fix) |>
+  knitr::kable()
+```
+
+# Simulation
+
+One subject per drug, the 50 kg adult of the paper, on the scripts' 2-minute
+grid to 5000 minutes. Observation rows are on the `central` state; `Cc` and `Cp`
+come back as columns.
+
+```{r simulate}
+mw <- c(morphine = 285.34, fentanyl = 336.471)
+dose_mg <- c(morphine = 5, fentanyl = 0.14)
+tgrid <- seq(0, 5000, by = 2)
+
+make_events <- function(dose) {
+  rbind(
+    data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = "central"),
+    data.frame(id = 1L, time = tgrid, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(WT = 50)
+}
+
+sim_one <- function(ui, drug) {
+  rxode2::rxSolve(ui, events = make_events(dose_mg[[drug]]),
+                  rtol = 1e-10, atol = 1e-12, returnType = "data.frame") |>
+    # A one-subject solve returns no id column.
+    dplyr::mutate(id = 1L, drug = drug)
+}
+
+sim <- bind_rows(sim_one(ui_m, "morphine"), sim_one(ui_f, "fentanyl"))
+```
+
+## Check against the scripts' closed forms
+
+The scripts compute concentrations as `mmol / mL` (dose in mg divided by the
+molecular weight, divided by a volume in mL), so the closed forms are written in
+those units here and the model output is converted to them. Both sides use the
+same constants, so the difference is integration error only.
+
+```{r closed-form}
+script_closed_form <- function(drug) {
+  MW <- mw[[drug]]
+  V <- 6000 * 50
+  kl <- 1e-6 * MW
+  kd <- 3e-6 * MW
+  kt <- 40 / 6000
+  ke <- 50 * 2 / 6000
+  mmol_bolus <- dose_mg[[drug]] / MW
+  t <- tgrid
+  data.frame(
+    drug = drug, time = t,
+    C1 = (mmol_bolus / V) * exp(-(kl + kt + ke) * t),
+    C2 = (kt * mmol_bolus / V) * (exp(-(kl + kt + ke) * t) - exp(-kd * t)) /
+      (-kl - kt - ke + kd)
+  )
+}
+cf <- bind_rows(script_closed_form("morphine"), script_closed_form("fentanyl"))
+
+# ng/mL -> mg/mL (x 1e-6) -> mmol/mL (/ MW): the scripts' plotted quantity.
+chk <- sim |>
+  dplyr::mutate(C1_model = Cc * 1e-6 / mw[drug], C2_model = Cp * 1e-6 / mw[drug]) |>
+  dplyr::inner_join(cf, by = c("drug", "time")) |>
+  dplyr::filter(time > 0)
+
+# The central curve falls about 50 decades by 5000 min, below the absolute
+# tolerance, so its relative error is taken over the first six decades only.
+rel_err <- chk |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(
+    max_rel_err_central = max(abs(C1_model / C1 - 1)[C1 >= 1e-6 * max(C1)]),
+    max_rel_err_peripheral = max(abs(C2_model / C2 - 1))
+  )
+knitr::kable(rel_err, digits = 12)
+
+# Same constants on both sides: the gap is LSODA error at rtol = 1e-10
+# (measured ~1e-11 central, ~1e-10 peripheral).
+stopifnot(all(rel_err$max_rel_err_central < 1e-8),
+          all(rel_err$max_rel_err_peripheral < 1e-8))
+```
+
+# Replicate published figures
+
+```{r figure-3, fig.width = 8, fig.height = 4}
+sim |>
+  dplyr::mutate(Central = Cc * 1e-6 / mw[drug], Peripheral = Cp * 1e-6 / mw[drug]) |>
+  tidyr::pivot_longer(c(Central, Peripheral), names_to = "compartment", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  geom_hline(data = data.frame(drug = names(mw), thr = 5e-8 / mw),
+             aes(yintercept = thr), linetype = "dashed") +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_colour_manual(values = c(Central = "red", Peripheral = "blue")) +
+  labs(x = "Time (min)", y = "Concentration as plotted in the paper (mmol/mL; axis labelled 'mM')",
+       colour = NULL,
+       caption = "Replicates Figure 3 of Shenoy 2024. Dashed line: the scripts' C_therapeutic = 5E-8/MW.")
+```
+
+The curves reproduce Figure 3: central concentrations start at 5.84e-8
+(morphine) and 1.39e-9 (fentanyl), and the peripheral curves peak at about
+1.46e-8 and 3.4e-10 at 140-145 minutes. Figure 4 overlays the same four curves
+on two y-axes to 500 minutes; because the two drugs share every constant except
+the molecular weight, the shapes are nearly identical.
+
+```{r figure-4, fig.width = 7, fig.height = 4}
+sim |>
+  dplyr::filter(time <= 500) |>
+  dplyr::group_by(drug) |>
+  dplyr::mutate(central = Cc / max(Cc), peripheral = Cp / max(Cc)) |>
+  dplyr::ungroup() |>
+  tidyr::pivot_longer(c(central, peripheral), names_to = "compartment", values_to = "rel") |>
+  ggplot(aes(time, rel, colour = drug, linetype = compartment)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time (min)", y = "Concentration relative to the central C0",
+       caption = "Replicates Figure 4 of Shenoy 2024 (each drug scaled to its own initial concentration).")
+```
+
+## Time to the therapeutic threshold
+
+The Results report that morphine takes about 220 minutes and fentanyl about 95
+minutes to reach the 50 ng/mL threshold. In the scripts these are typed in as
+`t_therapeutic = 220` and `t_therapeutic = 95` and used only to place the marker;
+the crossing of the central curve with `C_therapeutic` follows from the
+constants.
+
+```{r threshold}
+crossing <- sim |>
+  dplyr::mutate(C1 = Cc * 1e-6 / mw[drug], thr = 5e-8 / mw[drug]) |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(t_cross = stats::approx(log(C1), time, xout = log(thr[1]))$y) |>
+  dplyr::mutate(published = c(fentanyl = 95, morphine = 220)[drug])
+crossing |>
+  dplyr::rename("Drug" = drug, "Simulated crossing (min)" = t_cross,
+                "Published (min)" = published) |>
+  knitr::kable(digits = 1)
+
+# Fentanyl reproduces the published value; morphine crosses at ~246 min,
+# not the 220 min typed into Annexure 1 (see Errata).
+stopifnot(
+  abs(crossing$t_cross[crossing$drug == "fentanyl"] - 95) < 2,
+  abs(crossing$t_cross[crossing$drug == "morphine"] - 245.9) < 1
+)
+```
+
+# PKNCA validation
+
+The paper reports no NCA. PKNCA is run on the central concentration of each drug
+and compared with the closed-form values of the mono-exponential central curve:
+`C0 = 1000 * Dose / vc`, `AUC0-inf = C0 / K` and `t1/2 = ln(2) / K`, with
+`K = kel_nonren + k12 + kel_renal`.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), treatment = drug) |>
+  dplyr::group_by(id, treatment) |>
+  # Drop the numerically-zero tail (central falls ~50 decades by 5000 min) so the
+  # half-life fit does not follow integrator noise; the t = 0 peak is kept.
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+doses <- data.frame(id = 1L, time = 0, amt = unname(dose_mg), treatment = names(dose_mg))
+
+nca_data <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(doses, amt ~ time | treatment + id, route = "intravascular"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+                         half.life = TRUE)
+)
+nca <- as.data.frame(PKNCA::pk.nca(nca_data))
+
+expected <- data.frame(treatment = names(mw)) |>
+  dplyr::mutate(
+    K = 1e-6 * mw[treatment] + 40 / 6000 + 50 * 2 / 6000,
+    cmax = 1000 * dose_mg[treatment] / 300,
+    aucinf.obs = cmax / K,
+    half.life = log(2) / K
+  ) |>
+  dplyr::select(-K) |>
+  tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "expected")
+
+nca_cmp <- nca |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  dplyr::inner_join(expected, by = c("treatment", "PPTESTCD")) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / expected - 1))
+
+nca_cmp |>
+  dplyr::mutate(PPTESTCD = dplyr::recode(PPTESTCD, cmax = "Cmax (ng/mL)",
+                                         aucinf.obs = "AUC0-inf (ng*min/mL)",
+                                         half.life = "t1/2 (min)")) |>
+  dplyr::rename("Drug" = treatment, "NCA parameter" = PPTESTCD,
+                "PKNCA" = PPORRES, "Closed form" = expected, "% difference" = pct_diff) |>
+  knitr::kable(digits = 3)
+
+# Log-linear terminal phase on a 2-min grid; trapezoid error on the AUC is small.
+stopifnot(nrow(nca_cmp) == 6, all(abs(nca_cmp$pct_diff) < 1))
+```
+
+# Assumptions and deviations
+
+* **Not a fitted model.** All values are author-chosen constants from the
+  Annexure scripts; the model files mark every parameter `fixed()` and carry no
+  between-subject or residual variability, because the paper has none.
+* **Script over printed equations.** Equations 6-7 in the Methods describe a
+  blood-tissue model with transfer `kb` to tissue, return `kt` to blood and
+  elimination `ke` from blood. The scripts that generated Figures 3-4 instead
+  have no return flow, an additional central loss `kl`, transfer `kt` to the
+  tissue compartment and an elimination `kd` from it. The packaged models follow
+  the scripts. The script symbol read as `kl` could also be `k1` in the
+  Annexure image; it does not change any value.
+* **Parameter names.** `ke` is derived in the script from a variable named
+  `renal_clearance`, so it is carried as `kel_renal`; `kl` is the other
+  first-order loss from the same compartment and is carried as `kel_nonren`
+  (the paper does not name its mechanism). `kd` is carried as
+  `kel_peripheral1`.
+* **Weight scaling.** The scripts multiply both volumes and `ke` by
+  `kg_patient`; the model reproduces that linear scaling with a 50 kg reference.
+  `ke` divides by the per-kg volume (`V_per_kg`) rather than by `V_1`; the
+  as-run value (0.01667 1/min at 50 kg) is kept.
+* **Units.** The packaged models dose in mg and report `Cc` and `Cp` in ng/mL
+  (volumes in L). The paper's plotted quantity is mmol/mL (axis labelled "mM");
+  the vignette converts to it for the figure replication.
+* **Fentanyl dose.** 0.14 mg as run (Annexure 2, Figure 3 caption) rather than
+  the 0.1 mg stated in the Methods text.
+
+## Errata
+
+* **Erratum (2026).** The Indian Journal of Anaesthesia erratum
+  (doi:10.4103/ija.ija_1368_26) changes "non-linear ordinary differential
+  equations" to "linear" in the Abstract and Conclusion; no equation or value
+  changes. Checked 2026-12-09.
+* **Morphine time to threshold.** The 220 minutes in the Results is a value
+  typed into the script, not computed; the central curve crosses the scripts'
+  threshold at about 246 minutes. The fentanyl value (95 minutes) agrees with
+  the computed crossing (about 94 minutes). The Abstract's "125 minutes earlier"
+  is 220 - 95.
+* **Threshold units.** The scripts' threshold `C_therapeutic = 5E-8/MW` is
+  50 ng/mL expressed as mol/mL, while the plotted concentrations are mmol/mL, a
+  factor of 1000 apart. In consistent units the initial central concentrations
+  (16.7 ng/mL for morphine, 0.47 ng/mL for fentanyl) are below 50 ng/mL, so the
+  crossing times above are properties of the scripts rather than of the drugs.
+* **Time to leave the body.** The Results give 4570 minutes (morphine) and
+  4526 minutes (fentanyl) "to leave the blood and tissues"; the criterion is not
+  stated in the paper or the scripts, so these values are not reproduced.

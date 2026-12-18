@@ -1,0 +1,445 @@
+---
+title: "RBD1016 GalNAc-siRNA in mice and monkeys (Li 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{RBD1016 GalNAc-siRNA in mice and monkeys (Li 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2024_RBD1016_mouse"))$reference`
+* Mouse model: `r rxode2::rxode(readModelDb("Li_2024_RBD1016_mouse"))$description`
+* Monkey model: `r rxode2::rxode(readModelDb("Li_2024_RBD1016_monkey"))$description`
+* Article: <https://doi.org/10.1016/j.heliyon.2024.e31924> (open access)
+
+RBD1016 is a GalNAc-conjugated small interfering RNA against the hepatitis B virus (HBV) X
+gene. Li 2024 built one semi-mechanistic model structure (Fig. 1): first-order subcutaneous
+absorption into plasma, linear plasma clearance, binding of plasma RBD1016 to the
+asialoglycoprotein receptor (ASGPR), internalisation of the receptor-siRNA complex into the
+liver and first-order loss from liver. In HBV transgenic mice, liver RBD1016 then stimulates the
+degradation of liver X-gene mRNA, and the mRNA ratio to baseline raised to the power beta
+drives the synthesis of serum HBsAg. The mouse PK/PD model and the monkey PK model are separate
+fits with separate parameter sets (Table 1), so they are packaged as two models:
+
+| Model | Species | Outputs |
+|---|---|---|
+| `Li_2024_RBD1016_mouse` | HBV transgenic mouse | `Cc` (plasma, nM), `Cliver` (nmol/g), `mrna_liver` (% of control), `hbsag` (IU/mL) |
+| `Li_2024_RBD1016_monkey` | cynomolgus monkey | `Cc` (plasma, nM), `Cliver` (nmol/g) |
+
+# Population
+
+**Mice** (Methods "PK and HBsAg data collection", Table S1): C57B/6N-Tg(1.28HBV)/Vst HBV
+transgenic mice in three studies. A single-dose PK-PD study (21 mice; 3 mg/kg SC or vehicle;
+3 mice sacrificed at each of days 2, 8, 15, 29, 57 and 85 for liver RBD1016, liver X-gene mRNA
+and serum HBsAg), a single-dose PD study (48 mice, 8 per group, half female; vehicle or 0.1,
+0.3, 1, 3 or 9 mg/kg SC; serum HBsAg to day 85) and a plasma PK study (3 mg/kg SC, one mouse per
+time point from 0.25 to 10 h). Because sampling was destructive, the PK and mRNA data were
+fitted naive-pooled to the 3 mg/kg means; HBsAg was fitted for all five dose groups. A separate
+multiple-dose PD study (3 mg/kg SC every 4 or 8 weeks, 3 doses) served as external validation
+(Fig. 7).
+
+**Monkeys**: 12 healthy cynomolgus monkeys (half female), 4 per dose of 1, 3 or 9 mg/kg SC,
+with serial plasma samples to day 168 and liver samples by repeated needle biopsy at days 2,
+14, 28, 56, 84, 112, 140 and 168 (190 concentrations).
+
+Body weights are not reported for either species.
+
+# Source trace
+
+Every value is from Li 2024 Table 1 unless stated otherwise; the in-file comment on each
+`ini()` line repeats the location.
+
+| Parameter | Mouse | Monkey | Source |
+|---|---|---|---|
+| `lka` Ka (1/h) | 2.10 | 0.315 | Table 1 |
+| `lcl` CL (L/h) | 0.09 | 1.89 | Table 1 |
+| `lvc` V (L) | 0.00267 | 2.33 | Table 1 |
+| `lv_liver` Vliver (g) | 0.8 fixed | 63 fixed | Table 1 |
+| `lkon` Kon (1/(nM h)) | 0.53 fixed | 0.004 | Table 1 |
+| `lkoff` Koff (1/h) | 1.32 fixed | 1.56 | Table 1 |
+| `lkdeg` Kdeg (1/h) | 0.044 fixed | 0.044 fixed | Table 1 (Discussion rounds to 0.04) |
+| `lkint` Kint (1/h) | 2.4 fixed | 0.137 | Table 1 |
+| `lrbase_target` R0 (nM) | 647 fixed | 339 fixed | Table 1; Methods below Equation 4 (mouse) |
+| `lkel_liver` Ke_liver (1/h) | 0.00101 | 0.0009 | Table 1; Results liver half-lives 28.9 and 32.1 days |
+| `lkout_mrna` Kout_mRNA (1/h) | 0.0129 | - | Table 1 |
+| `lemax` Smax_mRNA (-) | 65.6 | - | Table 1 |
+| `lec50` SC50_Cliver | 6.62 | - | Table 1 (unit: see below) |
+| `lrbase_mrna` mRNA0 (%) | 100 fixed | - | Table 1 |
+| `lkout_hbsag` Kout_HBsAg (1/h) | 0.0431 | - | Table 1 |
+| `gamma` beta (-) | 2.29 | - | Table 1 |
+| `lrbase_hbsag` HBsAg0 (IU/mL) | 85400 | - | Digitised from Fig. 4 (not tabulated) |
+| Residual errors | 0 fixed | 0 fixed | Not reported (Methods give the combined form only) |
+
+| Equation | Model code | Source |
+|---|---|---|
+| SC absorption | `d/dt(depot) <- -ka * depot` | Equation 1 |
+| Plasma | `d/dt(central) <- ka*depot - cl*Cc - kon*Cc*target + koff*complex` | Equation 2 (x V) |
+| Free ASGPR | `d/dt(target) <- ksyn*vc - kdeg*target - kon*Cc*target + koff*complex`, `ksyn = kdeg*R0` | Equation 3 (x V); Methods text |
+| ASGPR-siRNA complex | `d/dt(complex) <- kon*Cc*target - koff*complex - kint*complex` | Equation 4 (x V) |
+| Liver | `d/dt(liver) <- kint*complex - kel_liver*liver`, `Cliver = liver/v_liver` | Equation 5 (x Vliver) |
+| Liver X-gene mRNA | `kin_mrna - kout_mrna*(1 + emax*Cliver/(Cliver + ec50))*mrna_liver` | Equation 6 |
+| Serum HBsAg | `kin_hbsag*(mrna_liver/rbase_mrna)^gamma - kout_hbsag*hbsag` | Equation 7 |
+
+# Simulation set-up
+
+The models take the dose in nmol. Doses in mg/kg are converted with the molecular weight of
+RBD1016 given in the Methods (15479.38 g/mol) and an assumed body weight of 25 g for a mouse
+and 3 kg for a cynomolgus monkey. Neither model has between-subject variability (see
+"Assumptions and deviations"), so every simulation below is one typical animal per dose
+group.
+
+```{r helpers}
+mw <- 15479.38 # g/mol, Li 2024 Methods 'Bioanalysis methods'
+bw_mouse <- 0.025 # kg, assumed
+bw_monkey <- 3 # kg, assumed
+dose_nmol <- function(mg_per_kg, bw) mg_per_kg * bw / mw * 1e6
+
+mod_mouse <- readModelDb("Li_2024_RBD1016_mouse")
+mod_monkey <- readModelDb("Li_2024_RBD1016_monkey")
+
+# One typical animal; doses go to the SC depot. Observation rows sit on the
+# plasma state with dvid = 1 (both models have several error-model endpoints);
+# rxSolve returns every output (Cc, Cliver, mrna_liver, hbsag) on each row.
+sim_typical <- function(mod, dose, dose_times, obs_times) {
+  ev <- bind_rows(
+    data.frame(id = 1L, time = dose_times, amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = 1L, time = obs_times, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  )
+  as.data.frame(rxSolve(mod, ev, returnType = "data.frame"))
+}
+```
+
+# Steady state without drug
+
+With no dose, the free receptor, liver mRNA and HBsAg must stay at their baselines (R0 x V,
+mRNA0 and HBsAg0).
+
+```{r steady-state}
+ss <- sim_typical(mod_mouse, 0, 0, seq(0, 24 * 84, by = 24))
+stopifnot(
+  isTRUE(all.equal(range(ss$target), rep(647 * 0.00267, 2), tolerance = 1e-8)),
+  isTRUE(all.equal(range(ss$mrna_liver), c(100, 100), tolerance = 1e-8)),
+  isTRUE(all.equal(range(ss$hbsag), c(85400, 85400), tolerance = 1e-8))
+)
+ss_k <- sim_typical(mod_monkey, 0, 0, seq(0, 24 * 84, by = 24))
+stopifnot(isTRUE(all.equal(range(ss_k$target), rep(339 * 2.33, 2), tolerance = 1e-8)))
+```
+
+# Mouse PK: plasma and liver after 3 mg/kg (Fig. 2)
+
+The Results report an observed plasma maximum of 40.1 nmol/L at 0.5 h after 3 mg/kg SC, below
+the LLOQ after 2 h, and liver RBD1016 still detectable at day 85.
+
+```{r mouse-pk}
+d3 <- dose_nmol(3, bw_mouse)
+pk_m <- sim_typical(mod_mouse, d3, 0, sort(unique(c(seq(0, 2.5, by = 0.05), 24 * seq(1, 84, by = 1)))))
+
+cc_05 <- pk_m$Cc[pk_m$time == 0.5]
+cc_05
+# Fig. 2A: the model line passes through about 31, 38, 14 and 1.6 nM at
+# 0.25, 0.5, 1 and 2 h; the Results quote the observed 40.1 nM at 0.5 h.
+stopifnot(abs(cc_05 / 40.1 - 1) < 0.05)
+```
+
+```{r mouse-pk-fig, fig.height = 4}
+p_a <- ggplot(filter(pk_m, time <= 2.5, time > 0), aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma RBD1016 (nmol/L)", title = "A: plasma")
+p_b <- ggplot(filter(pk_m, time >= 24), aes(time / 24, Cliver)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Liver RBD1016 (nmol/g)", title = "B: liver")
+p_a
+p_b
+```
+
+Replicates Figure 2 of Li 2024 (typical value, 3 mg/kg SC). The plasma curve reproduces the
+Fig. 2A line, and the liver concentration of about 2.2 nmol/g at day 1, falling to about
+0.3 nmol/g at day 84, reproduces the Fig. 2B line. The 25 g body weight is an assumption; the
+match of the simulated 0.5 h concentration to the reported 40.1 nM supports it, because at
+3 mg/kg the receptor pool (R0 x V = 1.7 nmol) is saturated within the first hour and the plasma
+peak then scales with dose.
+
+# Mouse PD: liver mRNA (Fig. 3) and HBsAg by dose (Fig. 4)
+
+```{r mouse-pd}
+pd_doses <- c(0.1, 0.3, 1, 3, 9)
+pd_times <- 24 * c(0, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84)
+pd <- bind_rows(lapply(pd_doses, function(dk) {
+  sim_typical(mod_mouse, dose_nmol(dk, bw_mouse), 0, pd_times) |> mutate(dose = dk)
+}))
+```
+
+```{r mouse-mrna-fig, fig.height = 4}
+# Model line of Fig. 3 digitised by the maintainers at the sampling days.
+fig3 <- data.frame(day = c(0, 1, 7, 14, 28, 56, 84), mrna = c(100, 30.5, 6.3, 6.7, 8.4, 14.1, 23.2))
+ggplot(filter(pd, dose == 3), aes(time / 24, mrna_liver)) +
+  geom_line() +
+  geom_point(data = fig3, aes(day, mrna), shape = 1, colour = "red") +
+  labs(x = "Time (day)", y = "Liver X-gene mRNA (% of control)")
+```
+
+Replicates Figure 3 of Li 2024: the black line is the packaged model and the red circles are
+the paper's model line read at the sampling days. From day 7 onwards the two agree to about
+1-3 percentage points (simulated 6.4, 7.2, 9.3, 15.8 and 26.1% at days 7, 14, 28, 56 and 84).
+At day 1 the packaged model is at 6.2% while the paper's line is at about 30%: with the
+published Kout_mRNA, Smax and SC50 and a liver concentration of about 2.2 nmol/g from the second
+hour, the mRNA falls with a half-life of about 3 h, so the paper's day-1 value is not
+reachable from Table 1. The day-1 point has no effect on the HBsAg time course, which matches
+the paper's own simulation closely (Fig. 7 below).
+
+```{r mouse-hbsag-fig, fig.height = 5}
+# Model lines of Fig. 4 digitised by the maintainers.
+fig4 <- tribble(
+  ~dose, ~day, ~hbsag,
+  0.1, 7, 39000, 0.1, 28, 50000, 0.1, 56, 67000,
+  0.3, 14, 16000, 0.3, 28, 23000, 0.3, 56, 39000,
+  1, 42, 2100, 1, 56, 3700, 1, 84, 9100,
+  3, 7, 200, 3, 28, 260, 3, 56, 830, 3, 84, 2700,
+  9, 7, 94, 9, 21, 55, 9, 42, 110, 9, 84, 650
+)
+ggplot(pd, aes(time / 24, hbsag)) +
+  geom_line() +
+  geom_point(data = fig4, aes(day, hbsag), shape = 1, colour = "red") +
+  facet_wrap(~ paste(dose, "mg/kg")) +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Serum HBsAg (IU/mL)")
+
+fig4 |>
+  left_join(mutate(pd, day = time / 24) |> select(dose, day, hbsag), by = c("dose", "day"), suffix = c("_fig4", "_model")) |>
+  mutate(ratio = signif(hbsag_model / hbsag_fig4, 2)) |>
+  rename(
+    "Dose (mg/kg)" = dose, "Day" = day, "Fig. 4 line (IU/mL)" = hbsag_fig4,
+    "Typical-value model (IU/mL)" = hbsag_model, "Model / Fig. 4" = ratio
+  ) |>
+  knitr::kable()
+```
+
+Replicates Figure 4 of Li 2024. At 3 mg/kg the packaged model follows the Fig. 4 line within a
+factor of about 1.4. At the other doses it does not: the typical-value model gives a deeper
+HBsAg response than the Fig. 4 lines at 0.1 and 0.3 mg/kg (HBsAg 2-6 fold lower) and, less
+so, at 1 mg/kg (1.4-1.7 fold lower), and a shallower one at 9 mg/kg (2-6 fold higher). In the model the mouse receptor pool is saturated at 3 mg/kg, so 9 mg/kg
+puts almost the same amount into liver; the Fig. 4 lines instead fall roughly in proportion to
+dose. The Fig. 4 lines are therefore not typical-value predictions of the Table 1 parameters.
+The paper's own Fig. 7 simulation, which uses the same final model and reports the median of
+1000 simulated mice, gives a 3 mg/kg single-dose curve that differs from the 3 mg/kg Fig. 4
+line (log10 change -2.41 against -2.52 at day 27-28) and agrees with the packaged model (next
+section). The paper reports between-subject variability on the HBsAg data (Methods, "Model
+simulation and evaluation") without its values; group lines built from individual
+predictions would explain dose-specific curves.
+
+# Mouse multiple-dose simulation (Fig. 7)
+
+Li 2024 simulated 3 mg/kg SC every 4 weeks (q4w) or every 8 weeks (q8w), three doses, and
+plotted the median log10 change from baseline of HBsAg. The median curves were digitised by the
+maintainers. The baseline cancels in this ratio, so the comparison tests the PK and PD
+parameters of Table 1 independently of the digitised HBsAg0.
+
+```{r fig7}
+fig7 <- bind_rows(
+  data.frame(
+    regimen = "q4w",
+    day = c(7, 21, 27, 35, 42, 49, 55, 63, 70, 84, 98, 112, 120, 126, 140, 154, 168),
+    lg_fig = c(-2.49, -2.53, -2.41, -3.04, -2.95, -2.84, -2.73, -3.16, -3.06, -2.82, -2.59, -2.33, -2.18, -2.07, -1.81, -1.56, -1.33)
+  ),
+  data.frame(
+    regimen = "q8w",
+    day = c(7, 14, 21, 27, 35, 42, 49, 55, 63, 70, 84, 98, 120, 126, 140, 154, 168),
+    lg_fig = c(-2.54, -2.64, -2.54, -2.43, -2.28, -2.16, -2.03, -1.93, -2.92, -2.83, -2.59, -2.34, -2.95, -2.88, -2.62, -2.38, -2.12)
+  )
+)
+grid7 <- 24 * sort(unique(c(seq(0, 168, by = 1), fig7$day)))
+sim7 <- bind_rows(
+  sim_typical(mod_mouse, d3, 24 * c(0, 28, 56), grid7) |> mutate(regimen = "q4w"),
+  sim_typical(mod_mouse, d3, 24 * c(0, 56, 112), grid7) |> mutate(regimen = "q8w")
+) |>
+  mutate(day = time / 24, lg = log10(hbsag / 85400))
+
+chk7 <- fig7 |>
+  left_join(select(sim7, regimen, day, lg), by = c("regimen", "day")) |>
+  mutate(diff = lg - lg_fig)
+summary(chk7$diff)
+# Deterministic typical-value solve against the paper's own simulated median;
+# the residual combines digitisation error (one pixel is about 0.015 log10
+# units) with the gap between a typical-value curve and a simulated median.
+stopifnot(
+  abs(median(chk7$diff)) < 0.1,
+  all(abs(chk7$diff) < 0.15)
+)
+```
+
+```{r fig7-plot, fig.height = 4}
+ggplot(sim7, aes(day, lg)) +
+  geom_line() +
+  geom_point(data = fig7, aes(day, lg_fig), shape = 1, colour = "red") +
+  facet_wrap(~regimen) +
+  labs(x = "Time (day)", y = "HBsAg change from baseline (log10 IU/mL)")
+```
+
+Replicates Figure 7 of Li 2024 (median curves only; the 90% intervals need the unreported
+between-subject variances). The typical-value model reproduces the paper's median for both
+regimens within about 0.1 log10 units at every digitised point.
+
+# Monkey PK (Figs. 5 and 6)
+
+```{r monkey}
+mk_times <- sort(unique(c(seq(0, 24, by = 0.25), 24 * seq(2, 168, by = 2))))
+mk <- bind_rows(lapply(c(1, 3, 9), function(dk) {
+  sim_typical(mod_monkey, dose_nmol(dk, bw_monkey), 0, mk_times) |> mutate(dose = dk)
+}))
+mk |>
+  group_by(dose) |>
+  summarise(
+    cmax = signif(max(Cc), 3), tmax = time[which.max(Cc)],
+    cc_24h = signif(Cc[time == 24], 2),
+    cliver_d2 = signif(Cliver[time == 48], 2), cliver_d168 = signif(Cliver[time == 24 * 168], 2)
+  ) |>
+  rename(
+    "Dose (mg/kg)" = dose, "Cmax (nM)" = cmax, "Tmax (h)" = tmax, "Cc at 24 h (nM)" = cc_24h,
+    "Cliver day 2 (nmol/g)" = cliver_d2, "Cliver day 168 (nmol/g)" = cliver_d168
+  ) |>
+  knitr::kable()
+```
+
+```{r monkey-fig, fig.height = 4}
+q_a <- ggplot(filter(mk, time <= 24, time > 0), aes(time, Cc, colour = factor(dose))) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma RBD1016 (nmol/L)", colour = "mg/kg", title = "Plasma (Fig. 5)")
+q_b <- ggplot(filter(mk, time >= 48), aes(time / 24, Cliver, colour = factor(dose))) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Liver RBD1016 (nmol/g)", colour = "mg/kg", title = "Liver (Fig. 6)")
+q_a
+q_b
+```
+
+Typical-value counterparts of Figures 5 and 6 of Li 2024, which show individual fits. With a
+3 kg body weight the typical plasma peaks (about 13, 40 and 124 nM at 1, 3 and 9 mg/kg, at
+about 2 h) and liver concentrations at day 2 (about 0.34, 1.0 and 2.6 nmol/g) sit inside the spread
+of the individual monkeys in those figures (plasma peaks of roughly 8-13, 20-55 and
+100-160 nM; day-2 liver concentrations of roughly 0.4, 0.8-1.3 and 2.0-2.7 nmol/g).
+
+# NCA
+
+PKNCA on the typical-value profiles. The mouse plasma profile is sampled at the plasma PK
+study's times (0.25-10 h) so that Tmax is comparable with the observed value; liver half-lives
+are compared with the values the Results derive from Ke_liver (0.693/Ke_liver: 28.9 days in
+mice, 32.1 days in monkeys).
+
+```{r nca}
+plasma_m <- sim_typical(mod_mouse, d3, 0, c(0, 0.25, 0.5, 1, 2, 4, 6, 10)) |>
+  mutate(treatment = "Mouse 3 mg/kg, plasma", conc = Cc)
+liver_m <- filter(pk_m, time >= 24) |>
+  bind_rows(filter(pk_m, time == 0)) |>
+  mutate(treatment = "Mouse 3 mg/kg, liver", conc = Cliver)
+liver_k <- filter(mk, time == 0 | time >= 48) |>
+  mutate(treatment = paste0("Monkey ", dose, " mg/kg, liver"), conc = Cliver)
+plasma_k <- filter(mk, time <= 24 * 14) |>
+  mutate(treatment = paste0("Monkey ", dose, " mg/kg, plasma"), conc = Cc)
+nca_conc <- bind_rows(plasma_m, liver_m, liver_k, plasma_k) |>
+  mutate(id = 1L) |>
+  select(id, time, conc, treatment) |>
+  filter(!is.na(conc))
+nca_dose <- distinct(nca_conc, id, treatment) |> mutate(time = 0, amt = 1)
+
+o_conc <- PKNCAconc(nca_conc, conc ~ time | treatment + id)
+o_dose <- PKNCAdose(nca_dose, amt ~ time | treatment + id)
+ivl <- bind_rows(
+  data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, half.life = FALSE),
+  data.frame(start = 0, end = Inf, cmax = FALSE, tmax = FALSE, half.life = TRUE)
+)
+nca_res <- as.data.frame(pk.nca(PKNCAdata(o_conc, o_dose, intervals = ivl)))
+
+ref <- tribble(
+  ~treatment, ~cmax, ~tmax, ~half.life,
+  "Mouse 3 mg/kg, plasma", 40.1, 0.5, NA,
+  "Mouse 3 mg/kg, liver", NA, NA, 28.9 * 24,
+  "Monkey 1 mg/kg, liver", NA, NA, 32.1 * 24,
+  "Monkey 3 mg/kg, liver", NA, NA, 32.1 * 24,
+  "Monkey 9 mg/kg, liver", NA, NA, 32.1 * 24
+)
+sim_nca <- nca_res |>
+  filter(treatment %in% ref$treatment, PPTESTCD %in% c("cmax", "tmax", "half.life")) |>
+  inner_join(
+    pivot_longer(ref, -treatment, names_to = "PPTESTCD", values_to = "ref") |> filter(!is.na(ref)),
+    by = c("treatment", "PPTESTCD")
+  )
+tbl <- ncaComparisonTable(
+  simulated = select(sim_nca, treatment, PPTESTCD, PPORRES),
+  reference = ref,
+  by = "treatment",
+  units = c(cmax = "nM", tmax = "h", half.life = "h")
+)
+knitr::kable(tbl, caption = attr(tbl, "footnote"))
+
+hl <- filter(sim_nca, PPTESTCD == "half.life")
+stopifnot(all(abs(hl$PPORRES / hl$ref - 1) < 0.05))
+```
+
+The plasma Cmax and Tmax match the observed values reported in the Results (the Cmax depends on
+the assumed 25 g body weight). The liver terminal half-lives equal 0.693/Ke_liver. The mouse
+value is 28.6 days against the 28.9 days quoted in the Results, a 1% difference between the
+printed Ke_liver (0.00101 1/h) and the printed half-life, which corresponds to 0.000999 1/h. Monkey plasma NCA by dose is listed below for reference
+(the paper reports only that plasma exposure rose more than dose-proportionally).
+
+```{r nca-monkey}
+nca_res |>
+  filter(grepl("plasma", treatment), grepl("Monkey", treatment), PPTESTCD %in% c("cmax", "tmax")) |>
+  filter(!is.na(PPORRES)) |>
+  distinct(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  rename("Group" = treatment, "Cmax (nM)" = cmax, "Tmax (h)" = tmax) |>
+  knitr::kable(digits = 3)
+```
+
+# Assumptions and deviations
+
+* **Body weight.** Not reported for either species. The vignette converts mg/kg doses to nmol
+  with 25 g for mice and 3 kg for cynomolgus monkeys; the models themselves take the dose in
+  nmol and carry no body-weight covariate (Table 1 gives V and CL as absolute values).
+* **Bioavailability.** Equation 1 includes F but Table 1 gives no value; F = 1 is used. With
+  F = 1 and a 25 g mouse the model reproduces the observed 40.1 nM plasma peak at 0.5 h.
+* **Equations 3 and 4.** As printed, the association term in the receptor and complex equations
+  is `Kon x Cplasma`, without the free receptor `R`, whereas Equation 2 has
+  `Kon x Cplasma x R`. Only `Kon x Cplasma x R` has the units of a rate (Kon is in
+  1/(nM h)) and conserves mass, and only that form reproduces the plasma peak and Fig. 2
+  (the printed form gives a mouse peak of about 3.6 nM instead of 40 nM). The model uses
+  `Kon x Cplasma x R` in all three equations.
+* **Units of SC50.** Table 1 gives SC50_Cliver in nM, but Equation 6 divides it into the liver
+  concentration, which the paper expresses in nmol/g. The model uses the liver concentration in
+  nmol/g directly, which reproduces the depth of the mRNA nadir in Fig. 3 (about 6%) and the
+  HBsAg course in Fig. 7; reading SC50 as 6.62 nmol/L of liver would saturate the effect at all
+  doses.
+* **Receptor and complex volume.** Equations 2-5 express R and RC as concentrations in the
+  plasma volume V (Equation 5 converts internalised complex to liver concentration through
+  V/Vliver), so the model states are amounts equal to concentration x V.
+* **HBsAg baseline.** HBsAg0 is a model parameter (Kin_HBsAg = Kout_HBsAg x HBsAg0) but is not
+  in Table 1. It was digitised from the time-zero value of the model lines in Fig. 4, which lie
+  between 8.3e4 and 8.6e4 IU/mL in all five panels; 85400 IU/mL is their geometric mean.
+* **Between-subject variability and residual error.** The paper uses exponential
+  between-subject variability and a combined residual error (`Cobs = Cpred(1 + eps1) + eps2`)
+  but reports no variances, and in monkeys does not say which parameters carry
+  between-subject variability. The mouse PK and mRNA were fitted naive-pooled. Both models are
+  therefore typical-value only, with the residual-error terms present in the combined form and
+  fixed to zero.
+* **Exponent name.** The paper's beta (power of the mRNA ratio on HBsAg synthesis) is named
+  `gamma` in the model, the library's name for a power on a ratio to baseline.
+* **Figure reproduction.** Fig. 2, Fig. 7 and the late part of Fig. 3 are reproduced; the day-1
+  mRNA point of Fig. 3 and the non-3 mg/kg lines of Fig. 4 are not, for the reasons given in
+  those sections. No parameter was adjusted to improve the match.
+* **Errata.** No erratum or correction for this article is linked to its Europe PMC record
+  (checked 2026-12-09).

@@ -1,0 +1,592 @@
+---
+title: "SCN-HPA light entrainment of the corticosterone rhythm QSP (Li 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SCN-HPA light entrainment of the corticosterone rhythm QSP (Li 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Li_2021_corticosterone_rodent_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1038/s41598-021-97019-7>
+* Authors' MATLAB code: <https://github.com/IPAndroulakis/Light-SCN-HPA>
+  (commit b539ebe4)
+
+`r ui$description`
+
+This is an endogenous, deterministic systems model: there is no drug, no dose
+and no random effect, and the outputs are relative concentrations of clock
+proteins, neuropeptides and hormones. PKNCA is therefore not the validation
+target (the `PKNCA` package is loaded only for consistency with the other
+articles). The checks below are the ones the paper itself uses: periods and
+peak phases under a light/dark cycle, intrinsic periods with the coupling
+switched off, a phase response curve, and the response of virtual individuals
+to jet lag and shift work. Where the authors' code repository ships its own
+computed results for individual virtual animals, the packaged model is
+compared against those numbers directly.
+
+The light schedule is the time-varying covariate `LIGHT` (1 = standard
+daytime light, 0 = dark, 12.5 = the phase-resetting pulse). Every event table
+below carries a record at each lights-on and lights-off time, so the step
+input is integrated exactly.
+
+```{r helpers}
+# One solver setting for all solves; the clock is a limit-cycle oscillator
+# and these tolerances keep peak times stable to well below the 0.1 h grid.
+solve_li <- function(events, params = NULL, inits = NULL) {
+  as.data.frame(rxode2::rxSolve(
+    mod, events,
+    params = params, inits = inits,
+    atol = 1e-8, rtol = 1e-8, maxsteps = 1e6,
+    returnType = "data.frame"
+  ))
+}
+
+# Standard L12/D12: lights on for 0 <= ZT < 12 (Eq. 1).
+light_ld <- function(t) as.numeric((t %% 24) < 12)
+light_inverted <- function(t) 1 - light_ld(t)
+
+# Observation records on a regular grid (multiples of 12 h fall on it), with
+# LIGHT evaluated by a schedule function of absolute time.
+make_events <- function(ids, t_end, light_fun, dt = 0.1, t_offset = 0) {
+  tt <- round(seq(0, t_end, by = dt), 6)
+  do.call(rbind, lapply(ids, function(i) {
+    data.frame(id = i, time = tt, evid = 0, amt = 0, LIGHT = light_fun(tt + t_offset))
+  }))
+}
+
+# Times of strict local maxima.
+peak_times <- function(t, x) t[which(diff(sign(diff(x))) == -2) + 1]
+period_of <- function(t, x) mean(diff(peak_times(t, x)))
+# Time of day (h) of the daily maximum, one value per whole day.
+daily_peak <- function(t, x) {
+  day <- floor(t / 24)
+  d <- data.frame(day = day, tod = t %% 24, x = x)
+  d <- d[d$day < max(d$day), ]
+  d |>
+    group_by(day) |>
+    slice_max(x, n = 1, with_ties = FALSE) |>
+    ungroup() |>
+    select(day, tod)
+}
+state_names <- rxode2::rxModelVars(ui)$state
+```
+
+# Population
+
+`r ui$population$disease_state` The species is a generic nocturnal rodent: the
+paper simulates corticosterone (the rodent glucocorticoid) and compares phase
+order with mouse and rat data, without naming a strain. There is no observed
+cohort. The paper's "in-silico population" is a Sobol sample of the three
+coupling strengths (light sensitivity `vl`, VIP coupling `vc2`, AVP coupling
+`vcoe`), kept when the corticosterone profile stays within +/-20% of the
+nominal one (Figure 6). In the packaged model a virtual individual is a set of
+`ini()` overrides for these three parameters, not a draw of random effects.
+
+# Source trace
+
+## Equations
+
+| Model element | Source |
+|---|---|
+| Light input `vl * LIGHT / (LIGHT + kl)` | Eq. 1-2 |
+| SCN core clock, 7 states | Eqs. 2-8 |
+| VIP release from cytoplasmic PER/CRY (core) | Eq. 9 |
+| SCN shell clock, 7 states, VIP coupling `vc2 * vip^ce` | Eqs. 10-16; per-equation time scales `sc1..sc7` from the authors' `nominal.m` |
+| AVP release from cytoplasmic PER/CRY (shell) | Eq. 17 |
+| CRH, with AVP-enhanced degradation `1 + vcoe * avp^s / (1 + avp^s)` | Eq. 18 |
+| ACTH, corticosterone | Eqs. 19-20 |
+| GR mRNA, GR, cytosolic and nuclear CORT-GR | Eqs. 21-24 (nuclear loss at `kre` per `nominal.m`) |
+| All initial states = 1; 1200-2400 h burn-in | `nominal.m` (`B = ones(1, 23)`) |
+
+## Parameters
+
+| Parameter(s) | Value(s) | Source |
+|---|---|---|
+| `vl`, `kl`, `vc1`, `cm`, `kvs1`, `kdv1` | 0.25, 50, 0.1, 1, 1.5, 1.5 | Table 1 rows 8, 9, 4, 5, 28, 29 |
+| Core clock `v1bm` ... `k7dm` | Becker-Weimann constants x 1.02 | Table 1 rows 1-27 (rounded); exact products from `nominal.m` |
+| `vc2`, `ce` | 1.0126, 3.0919 | Table 1 rows 33-34 (1.01, 3); exact values from `nominal.m` |
+| Shell clock `v1be` ... `k7de` | Becker-Weimann constants x 1.036 | `nominal.m`; Table 1 rows 30-54 print these x about 1.14 |
+| `pe` | 8 | `nominal.m` (Table 1 row 35 prints 9) |
+| `sc1` ... `sc7` | 1.1, 1.1, 1.05, 1.1, 1.1, 1.1, 1.1 | `nominal.m` only |
+| `kvs2`, `kdv2`, `vcoe`, `hill_avp` | 1, 1, 0.85, 3 | Table 1 rows 55, 56, 61, 62 |
+| HPA `ksyn_crh` ... `km_cort` | 0.3819 ... 0.1807 | Table 1 rows 57-69 (rounded); full precision from `nominal.m` vectors `k`, `k2` |
+| `ksyn_grm`, `kdeg_grm`, `ksyn_gr`, `rf`, `kre`, `kdeg_gr`, `kt` | 2.9, 0.1124, 1.1988, 0.49, 0.57, 0.0572, 0.63 | Table 1 rows 70-73, 75-77; full precision from `nominal.m` vector `h` |
+| `ic50_grm` | 26.2 | `nominal.m` `h(12)` only |
+| `kon` | 0.00329 | `nominal.m` `h(17)` (Table 1 row 74 prints 0.03) |
+
+# Figure 2 -- the entrained rhythm under L12/D12
+
+The system starts from all states = 1 and is run for 1200 h (50 days) of
+L12/D12 before the profiles are read, as in the authors' code.
+
+```{r fig2}
+ev_ld <- make_events(1, 1200 + 48, light_ld)
+sim_ld <- solve_li(ev_ld)
+ss <- sim_ld[sim_ld$time >= 1200, ]
+
+out_vars <- c(
+  "Per/Cry mRNA (core)" = "per_cry_mrna_core",
+  "Per/Cry mRNA (shell)" = "per_cry_mrna_shell",
+  "Bmal1 mRNA (core)" = "bmal1_mrna_core",
+  "Bmal1 mRNA (shell)" = "bmal1_mrna_shell",
+  "VIP" = "vip",
+  "AVP" = "avp",
+  "CORT" = "cort"
+)
+fig2 <- ss |>
+  select(time, all_of(out_vars)) |>
+  pivot_longer(-time, names_to = "component", values_to = "value") |>
+  mutate(zt = time - 1200)
+ggplot(fig2, aes(zt, value, colour = component)) +
+  annotate("rect", xmin = c(12, 36), xmax = c(24, 48), ymin = -Inf, ymax = Inf, alpha = 0.15) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(0, 48, 12)) +
+  labs(x = "Zeitgeber time (h)", y = "Relative concentration", colour = NULL,
+       caption = "Replicates Figure 2a of Li 2021. Shaded: dark phase.")
+```
+
+```{r fig2-table}
+last_day <- ss[ss$time >= 1224, ]
+phase_tab <- data.frame(
+  component = names(out_vars),
+  period_h = sapply(out_vars, function(v) period_of(ss$time, ss[[v]])),
+  peak_zt = sapply(out_vars, function(v) last_day$time[which.max(last_day[[v]])] %% 24)
+)
+phase_tab |>
+  rename("Component" = component, "Period (h)" = period_h, "Peak (ZT, h)" = peak_zt) |>
+  knitr::kable(digits = 2, row.names = FALSE)
+
+pk <- setNames(phase_tab$peak_zt, out_vars)
+stopifnot(
+  # Every output entrains to the 24 h Zeitgeber (calibration criterion ii).
+  all(abs(phase_tab$period_h - 24) < 0.01),
+  # Corticosterone peaks at the onset of the dark (active) phase.
+  abs(pk[["cort"]] - 12) <= 1,
+  # VIP peaks in the subjective day, AVP around dusk.
+  pk[["vip"]] > 6, pk[["vip"]] < 12,
+  pk[["avp"]] > 11, pk[["avp"]] < 14.5,
+  # Shell mRNA lags core mRNA by about 3 h.
+  abs((pk[["per_cry_mrna_shell"]] - pk[["per_cry_mrna_core"]]) - 3) <= 1,
+  # Bmal1 is almost anti-phasic to Per/Cry.
+  abs(((pk[["bmal1_mrna_core"]] - pk[["per_cry_mrna_core"]]) %% 24) - 12) <= 4
+)
+```
+
+The phase order matches the paper's description of Figure 2: VIP peaks in the
+subjective day, the shell Per/Cry mRNA lags the core by
+`r round(pk[["per_cry_mrna_shell"]] - pk[["per_cry_mrna_core"]], 1)` h (the
+paper: "about 3 h"; the authors' code comment: 3.6 h), AVP peaks around dusk
+and corticosterone at ZT `r round(pk[["cort"]], 1)`, the onset of the active
+phase of a nocturnal animal.
+
+# Intrinsic and constant-dark periods (calibration criteria i and iii)
+
+With the three couplings switched off (`vl = vc2 = vcoe = 0`) each compartment
+runs at its own intrinsic period; with them on, in constant darkness, all
+three share one free-running period.
+
+```{r periods}
+ev_dd <- make_events(1, 4800, function(t) 0 * t, dt = 0.1)
+sim_unc <- solve_li(ev_dd, params = c(vl = 0, vc2 = 0, vcoe = 0))
+sim_dd <- solve_li(ev_dd)
+late <- function(d) d[d$time >= 3600, ]
+u <- late(sim_unc)
+c_dd <- late(sim_dd)
+per_tab <- data.frame(
+  compartment = c("SCN core (VIP)", "SCN shell (AVP)", "HPA axis (CORT)"),
+  printed = c(23.8, 21.2, 24.2),
+  uncoupled = c(period_of(u$time, u$vip), period_of(u$time, u$avp), period_of(u$time, u$cort)),
+  coupled_dd = c(period_of(c_dd$time, c_dd$vip), period_of(c_dd$time, c_dd$avp), period_of(c_dd$time, c_dd$cort))
+)
+per_tab |>
+  mutate(pct_diff = 100 * (uncoupled - printed) / printed) |>
+  rename(
+    "Compartment" = compartment, "Intrinsic period, paper (h)" = printed,
+    "Intrinsic period, model (h)" = uncoupled, "Difference (%)" = pct_diff,
+    "Coupled, constant dark (h)" = coupled_dd
+  ) |>
+  knitr::kable(digits = 2, row.names = FALSE)
+
+stopifnot(
+  # Within 3% of the printed intrinsic periods, ordering shell < core < HPA.
+  all(abs(per_tab$uncoupled - per_tab$printed) / per_tab$printed < 0.03),
+  per_tab$uncoupled[2] < per_tab$uncoupled[1], per_tab$uncoupled[1] < per_tab$uncoupled[3],
+  # Coupled in constant darkness: one shared period, below 24 h.
+  diff(range(per_tab$coupled_dd)) < 0.05, all(per_tab$coupled_dd < 24)
+)
+```
+
+The model's intrinsic periods are within 2% of the printed values and keep the
+paper's ordering (shell shorter than core, about 8-10%). The small offsets are
+not tuned away (see Assumptions).
+
+# Figure 3 -- phase response curve
+
+Following the authors' `PRC_test.m`: the system is held in constant darkness
+from time zero, a 3-h light pulse at 12.5 times the daytime intensity
+(`LIGHT = 12.5`) starts at 2392 h + CT, and the phase shift is read from the
+40th corticosterone peak after 2400 h against the unperturbed rhythm. The
+circadian-time axis is the authors' pulse offset (0-24 h). The maintainers
+read the published curve off Figure 3 by eye (about +/-0.1 h).
+
+```{r fig3}
+ct <- 0:24
+prc_events <- function(i, c0) {
+  make_events(i, 2400 + 24 * 45, function(t) ifelse(t >= 2392 + c0 & t < 2392 + c0 + 3, 12.5, 0), dt = 0.1)
+}
+ev_prc <- do.call(rbind, lapply(seq_along(ct), function(i) prc_events(i, ct[i])))
+ev_prc <- rbind(ev_prc, make_events(26, 2400 + 24 * 45, function(t) 0 * t, dt = 0.1))
+sim_prc <- solve_li(ev_prc)
+
+ref <- sim_prc[sim_prc$id == 26 & sim_prc$time >= 2400, ]
+ref_pk <- peak_times(ref$time, ref$cort)
+tau_dd <- mean(diff(ref_pk))
+prc <- sapply(seq_along(ct), function(i) {
+  d <- sim_prc[sim_prc$id == i & sim_prc$time >= 2400, ]
+  shift <- (peak_times(d$time, d$cort)[40] %% tau_dd) - (ref_pk[1] %% tau_dd)
+  shift - 24 * round(shift / 24)
+})
+prc_paper <- c(0.97, 1.23, 1.43, 1.41, 1.32, 1.27, 0.96, 0.88, 0.53, 0.19, 0.00,
+               -0.38, -0.47, -0.94, -1.19, -1.55, -1.90, -2.31, -2.38, -2.43, -2.46,
+               -1.92, -0.80, 0.22, 0.92)
+prc_df <- data.frame(ct = ct, model = prc, paper = prc_paper)
+prc_df |>
+  pivot_longer(-ct, names_to = "source", values_to = "shift") |>
+  ggplot(aes(ct, shift, colour = source)) +
+  geom_hline(yintercept = 0, linetype = 2) +
+  geom_line() + geom_point() +
+  labs(x = "Circadian time (h)", y = "Phase shift (h)", colour = NULL,
+       caption = "Replicates Figure 3 of Li 2021 (paper values read off the figure).")
+```
+
+```{r fig3-check}
+stopifnot(
+  # Deterministic solve against the authors' own simulated curve: the shape
+  # (sign changes near CT 10 and CT 23, extremes about +1.4 h and -2.5 h)
+  # must agree point by point to within the figure-reading and grid error.
+  median(abs(prc_df$model - prc_df$paper)) < 0.3,
+  max(abs(prc_df$model - prc_df$paper)) < 0.8
+)
+```
+
+The curve is type I (continuous, small shifts), with delays for pulses in the
+early subjective night and advances in the subjective day, as the paper
+describes. The model's curve agrees with the published one to a median
+`r round(median(abs(prc_df$model - prc_df$paper)), 2)` h.
+
+# Figure 4 -- step-by-step synchronisation
+
+The couplings are restored one at a time, as in the commented branch of
+`nominal.m`: all three are zero for the first 100 days after a 1200 h burn-in,
+then VIP coupling (`vc2`) is restored, then AVP coupling (`vcoe`) at day 200,
+then light sensitivity (`vl`) at day 300. Each stage starts from the final
+state of the previous one.
+
+```{r fig4}
+stage_pars <- list(
+  c(vl = 0, vc2 = 0, vcoe = 0),
+  c(vl = 0, vc2 = 1.0126, vcoe = 0),
+  c(vl = 0, vc2 = 1.0126, vcoe = 0.85),
+  c(vl = 0.25, vc2 = 1.0126, vcoe = 0.85)
+)
+stage_start <- c(0, 1200 + 2400, 1200 + 4800, 1200 + 7200)
+stage_end <- c(stage_start[-1], 1200 + 9600)
+inits <- NULL
+fig4 <- list()
+for (k in seq_along(stage_pars)) {
+  ev <- make_events(1, stage_end[k] - stage_start[k], light_ld, dt = 0.25, t_offset = stage_start[k])
+  s <- solve_li(ev, params = stage_pars[[k]], inits = inits)
+  s$time <- s$time + stage_start[k]
+  inits <- unlist(s[nrow(s), state_names])
+  fig4[[k]] <- s[s$time < stage_end[k] | k == length(stage_pars), ]
+}
+fig4 <- bind_rows(fig4)
+fig4 <- fig4[fig4$time >= 1200, ]
+acto4 <- bind_rows(lapply(c(VIP = "vip", AVP = "avp", CORT = "cort"), function(v) {
+  daily_peak(fig4$time - 1200, fig4[[v]])
+}), .id = "component")
+ggplot(acto4, aes(tod, day, colour = component)) +
+  geom_point(size = 0.6) +
+  scale_y_reverse() +
+  geom_hline(yintercept = c(100, 200, 300), linetype = 3) +
+  labs(x = "Time of daily peak (h)", y = "Day", colour = NULL,
+       caption = "Replicates Figure 4 of Li 2021 (peak-time actogram).")
+
+per_stage <- function(v, d0, d1) {
+  w <- fig4[fig4$time >= 1200 + 24 * d0 & fig4$time < 1200 + 24 * d1, ]
+  period_of(w$time, w[[v]])
+}
+stage_tab <- data.frame(
+  stage = c("uncoupled", "+ VIP coupling", "+ AVP coupling", "+ light"),
+  VIP = c(per_stage("vip", 50, 100), per_stage("vip", 150, 200), per_stage("vip", 250, 300), per_stage("vip", 350, 400)),
+  AVP = c(per_stage("avp", 50, 100), per_stage("avp", 150, 200), per_stage("avp", 250, 300), per_stage("avp", 350, 400)),
+  CORT = c(per_stage("cort", 50, 100), per_stage("cort", 150, 200), per_stage("cort", 250, 300), per_stage("cort", 350, 400))
+)
+stage_tab |>
+  rename("Stage" = stage, "VIP period (h)" = VIP, "AVP period (h)" = AVP, "CORT period (h)" = CORT) |>
+  knitr::kable(digits = 2, row.names = FALSE)
+stopifnot(
+  abs(stage_tab$AVP[2] - stage_tab$VIP[2]) < 0.05, # shell locks to core
+  abs(stage_tab$CORT[3] - stage_tab$VIP[3]) < 0.05, # HPA locks to SCN
+  all(abs(unlist(stage_tab[4, -1]) - 24) < 0.01) # everything entrains to light
+)
+```
+
+# Figure 7 -- 6-h advance jet lag (nominal individual)
+
+At day 200 after a 1200 h burn-in the light schedule is advanced by 6 h
+(`square(t + 6)` in `nominal.m`), simulating eastward travel. A component is
+called resynchronised when its daily peak has moved by more than 5.8 h.
+
+```{r fig7}
+t_jl <- 1200 + 24 * 200
+ev_jl <- make_events(1, 1200 + 24 * 400, function(t) ifelse(t < t_jl, light_ld(t), light_ld(t + 6)), dt = 0.1)
+sim_jl <- solve_li(ev_jl)
+sim_jl <- sim_jl[sim_jl$time >= 1200, ]
+acto7 <- bind_rows(lapply(c(VIP = "vip", AVP = "avp", CORT = "cort"), function(v) {
+  daily_peak(sim_jl$time - 1200, sim_jl[[v]])
+}), .id = "component")
+ggplot(acto7, aes(day, tod, colour = component)) +
+  geom_point(size = 0.8) +
+  labs(x = "Day", y = "Time of daily peak (h)", colour = NULL,
+       caption = "Replicates Figure 7b of Li 2021.")
+
+resync7 <- acto7 |>
+  group_by(component) |>
+  summarise(
+    before = mean(tod[day >= 150 & day < 200]),
+    after = mean(tod[day >= 350]),
+    resync_day = min(day[day >= 200 & ((before - tod) %% 24) > 5.8 & ((before - tod) %% 24) < 12]) - 200
+  )
+resync7 |>
+  rename("Component" = component, "Peak before (h)" = before, "Peak after (h)" = after,
+         "Days to resynchronise" = resync_day) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  # New steady state: every peak advanced by 6 h.
+  all(abs(((resync7$before - resync7$after) %% 24) - 6) < 0.2),
+  # Hierarchy: the core (VIP) re-entrains first, corticosterone last.
+  resync7$resync_day[resync7$component == "VIP"] < resync7$resync_day[resync7$component == "CORT"]
+)
+```
+
+Figure 7b prints peak times of about 8.3 h (VIP), 10.8 h (CORT) and 12 h (AVP)
+before the shift and the same less 6 h after it; the model gives the same order
+and 6 h advance, with each peak about 1 h later (see Assumptions).
+
+# Figures 8-11 -- virtual individuals under jet lag and shift work
+
+The authors' repository ships the results it computed for every selected
+virtual individual (files `select_0215_combineddd.txt` and
+`shifting_time_5comp.txt`). Six individuals are re-simulated here with the
+packaged model, overriding `vl`, `vc2` and `vcoe`, and compared with those
+numbers using the authors' own definitions:
+
+* **12-h jet lag:** permanent 12-h inversion of the light schedule at 2400 h;
+  days until the corticosterone peak has moved by 11.5 h (Figure 9a; the
+  repository's five-component resynchronisation times behind Figure 8 use the
+  same inversion).
+* **Alternating shift work:** 5 days normal / 2 days inverted, repeating;
+  mean corticosterone period minus 24 h over days 100-170 (Figure 11). Group B
+  keeps 24 h (|gap| < 0.05 h); group A free-runs.
+* **Transient shift work:** an 8-day inversion starting at 2400 h; largest
+  difference between perturbed and unperturbed corticosterone peak times
+  over the next 30 cycles (Figure 10).
+
+```{r individuals}
+ind <- data.frame(
+  id = 1:6,
+  vl = c(0.6875, 0.15625, 0.60552978515625, 0.1002197265625, 0.5174560546875, 0.20916748046875),
+  vc2 = c(1.775, 0.9875, 1.2584228515625, 1.023388671875, 1.194189453125, 1.5864013671875),
+  vcoe = c(0.84375, 0.759375, 0.845745849609375, 0.77991943359375, 0.85543212890625, 0.829522705078125),
+  resync12_code = c(28.07, 49.06, 26.06, 62.02, 35.04, 44.06),
+  gap_code = c(0.00245, -0.20802, 0.00055, -0.20516, -0.00158, -0.22119),
+  transient_code = c(23.26, 3.61, 22.48, 3.78, 14.05, 3.71)
+)
+pars <- ind[, c("id", "vl", "vc2", "vcoe")]
+
+# 12-h jet lag
+sim_inv <- solve_li(make_events(ind$id, 4800, function(t) ifelse(t < 2400, light_ld(t), light_inverted(t))), params = pars)
+resync12 <- sapply(ind$id, function(i) {
+  d <- sim_inv[sim_inv$id == i & sim_inv$time > 1200, ]
+  pk <- peak_times(d$time, d$cort)
+  hit <- pk[(pk %% 24) <= (pk[1] %% 24) - 11.5]
+  hit[1] / 24 - 100
+})
+
+# Alternating shift work (5 days normal / 2 days inverted, from time zero)
+alt_fun <- function(t) ifelse(((t / 24) %% 7) <= 5, light_ld(t), light_inverted(t))
+sim_alt <- solve_li(make_events(ind$id, 2400 + 24 * 70, alt_fun), params = pars)
+gap <- sapply(ind$id, function(i) {
+  d <- sim_alt[sim_alt$id == i & sim_alt$time > 2400, ]
+  period_of(d$time, d$cort) - 24
+})
+
+# Transient 8-day inversion vs unperturbed
+tr_fun <- function(t) ifelse(t > 2400 & t < 2400 + 8 * 24, light_inverted(t), light_ld(t))
+sim_tr <- solve_li(make_events(ind$id, 2400 + 24 * 35, tr_fun), params = pars)
+sim_un <- solve_li(make_events(ind$id, 2400 + 24 * 35, light_ld), params = pars)
+transient <- sapply(ind$id, function(i) {
+  a <- sim_un[sim_un$id == i & sim_un$time >= 2400, ]
+  b <- sim_tr[sim_tr$id == i & sim_tr$time >= 2400, ]
+  max(abs(peak_times(a$time, a$cort)[1:30] - peak_times(b$time, b$cort)[1:30])) %% 24
+})
+
+ind_cmp <- ind |>
+  mutate(resync12 = resync12, gap = gap, transient = transient,
+         group_code = ifelse(abs(gap_code) < 0.05, "B", "A"),
+         group = ifelse(abs(gap) < 0.05, "B", "A"))
+ind_cmp |>
+  select(vl, vc2, vcoe, resync12_code, resync12, gap_code, gap, transient_code, transient, group_code, group) |>
+  rename(
+    "vl" = vl, "vc2" = vc2, "vcoe" = vcoe,
+    "12-h jet lag, days (authors)" = resync12_code, "12-h jet lag, days (model)" = resync12,
+    "Shift-work period - 24 h (authors)" = gap_code, "Shift-work period - 24 h (model)" = gap,
+    "Transient max shift, h (authors)" = transient_code, "Transient max shift, h (model)" = transient,
+    "Group (authors)" = group_code, "Group (model)" = group
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Deterministic re-simulation of the authors' own outputs. The authors
+  # detected peaks on MATLAB ode45's adaptive output steps, which moves a
+  # resynchronisation day by a few cycles and a peak time by under an hour;
+  # a wrong coupling or rate constant moves these by tens of days or hours
+  # and flips group membership.
+  all(ind_cmp$group == ind_cmp$group_code),
+  all(abs(ind_cmp$gap - ind_cmp$gap_code) < 0.02),
+  all(abs(ind_cmp$transient - ind_cmp$transient_code) < 1.5),
+  all(abs(ind_cmp$resync12 - ind_cmp$resync12_code) <= 5)
+)
+```
+
+Individuals with high light sensitivity (`vl` above about 0.5) re-entrain to
+a 12-h jet lag in under 40 days and hold a 24 h period under the alternating
+shift schedule (group B), but are pushed furthest off phase by an 8-day
+transient inversion; low-`vl` individuals show the reverse. This is the
+trade-off the paper reports (Figures 9-12).
+
+## Figure 11 -- alternating shift work, group A vs group B
+
+As in `nominal.m`: L12/D12 until week 30, then the 5-day normal / 2-day
+inverted schedule. The actogram starts at week 20. Group A is the nominal
+individual; group B is the code's example (`vl = 0.6875`, `vc2 = 1.775`,
+`vcoe = 0.84375`).
+
+```{r fig11}
+t_shift <- 24 * 7 * 30
+fig11_fun <- function(t) ifelse(t < t_shift, light_ld(t), alt_fun(t))
+ab <- data.frame(id = 1:2, vl = c(0.25, 0.6875), vc2 = c(1.0126, 1.775), vcoe = c(0.85, 0.84375))
+sim11 <- solve_li(make_events(ab$id, 24 * 7 * 20 + 24 * 400, fig11_fun, dt = 0.25), params = ab)
+sim11 <- sim11[sim11$time >= 24 * 7 * 20, ]
+acto11 <- bind_rows(lapply(1:2, function(i) {
+  d <- sim11[sim11$id == i, ]
+  bind_rows(lapply(c(VIP = "vip", AVP = "avp", CORT = "cort"), function(v) {
+    daily_peak(d$time - 24 * 7 * 20, d[[v]])
+  }), .id = "component") |>
+    mutate(group = c("Group A (nominal)", "Group B")[i])
+}))
+ggplot(acto11, aes(tod, day, colour = component)) +
+  geom_point(size = 0.5) +
+  facet_wrap(~group) +
+  scale_y_reverse() +
+  geom_hline(yintercept = 70, linetype = 3) +
+  labs(x = "Time of daily peak (h)", y = "Day", colour = NULL,
+       caption = "Replicates Figure 11a-b of Li 2021.")
+
+per11 <- sapply(1:2, function(i) {
+  d <- sim11[sim11$id == i & sim11$time >= 24 * 7 * 20 + 24 * 200, ]
+  period_of(d$time, d$cort)
+})
+stopifnot(per11[1] < 24 - 0.05, abs(per11[2] - 24) < 0.05)
+```
+
+Under the rotating schedule the nominal individual free-runs with a
+corticosterone period of `r round(per11[1], 2)` h (group A), while the group-B
+individual holds `r round(per11[2], 2)` h, slightly phase-shifted from its
+starting phase, as in Figure 11a-b.
+
+# Assumptions and deviations
+
+The authors' MATLAB code is followed wherever it differs from the printed
+paper, because it is what produced the published figures; the agreement with
+the authors' own per-individual outputs above confirms the choice.
+
+## Errata -- printed values that differ from the authors' code
+
+* **`kon` (Table 1 row 74):** printed 0.03 L/nmol/h; the code uses 0.00329.
+  With 0.03 the HPA axis collapses to a low-amplitude 12.5 h oscillation and
+  corticosterone peaks at ZT 9.5, contradicting Figure 2.
+* **`pe` (Table 1 row 35):** printed 9; the code uses `pe = po = 8`, the same
+  as the core. With 9 the uncoupled shell period moves further from the printed
+  21.2 h.
+* **Eq. 24:** printed loss `rf * kre * DR(N)`; the code removes nuclear
+  CORT-GR at `kre` and returns the fraction `rf` to free GR (Eq. 22), the
+  standard Ramakrishnan receptor model.
+* **`IC50,GRm` (Eq. 21):** not in Table 1; 26.2 from the code.
+* **Shell constants (Table 1 rows 30-54):** the table prints each constant
+  times about 1.14. The code multiplies the Becker-Weimann constants by 1.036
+  and then each shell equation by its own time scale (1.1, 1.1, 1.05, 1.1,
+  1.1, 1.1, 1.1). These are not equivalent: the same `k2te` and `k3te` enter
+  Eqs. 11 and 12 with different factors, and the Michaelis constants sit inside
+  saturable terms. The code form is used, with `sc1..sc7` as parameters.
+* **Light scale:** Eq. 1 uses light = 1 and `Kl = 50`; the code uses an input
+  of 0.04 with `K_l = 2`. These give the same term (0.04 / 2.04 = 1 / 51). The
+  phase-response pulse ("nearly 12 times" the daytime intensity) is 0.5 / 0.04
+  = 12.5 in these units.
+* **Full-precision constants:** the clock products (for example
+  `k1im` = 0.56 x 1.02 = 0.5712, printed 0.57), `vc2` = 1.0126 (printed 1.01),
+  `ce` = 3.0919 (printed 3) and the HPA constants (taken from Rao and
+  Androulakis 2019 to 15 digits) are the code's values.
+* **Table 1 compartment labels:** row 30 (`v1be`) is labelled "Core" and row
+  57 (`kp1`) "Shell"; both are evidently the shell and HPA axis respectively,
+  from the equations they enter.
+
+## Other assumptions
+
+* **Intrinsic periods:** the model gives
+  `r paste(round(per_tab$uncoupled, 2), collapse = " / ")` h for the uncoupled
+  core / shell / HPA axis against the printed 23.8 / 21.2 / 24.2 h. The
+  differences are 0.3-2% and are left as they are; all entrained-state and
+  per-individual comparisons agree closely.
+* **Peak times in Figure 7b:** the figure's peak times are about 1 h earlier
+  than the model's ZT peak times for the same nominal parameters. The figure
+  was drawn from MATLAB `ode45` output at the solver's own (coarse) steps and
+  probably marks peaks by a threshold crossing; the phase order and the 6 h
+  shift agree.
+* **Figure 8 and the 6-h vs 12-h jet lag:** the text describes the Figure 8
+  resynchronisation times as a 6-h advance with a 5.8 h criterion, but the
+  repository script behind them (`five_component_jet_lag.m`) applies a 12-h
+  inversion with an 11.5 h criterion. The 6-h advance is shown above for the
+  nominal individual (Figure 7); the per-individual comparison uses the
+  repository's definitions.
+* **Alternating shift work start:** in the script that computed the
+  per-individual shift-work periods, the alternating schedule applies from time
+  zero; in `nominal.m` (Figure 11) it starts at week 30. Each comparison uses
+  the corresponding schedule.
+* **Units:** Table 1 labels the clock constants nM and the HPA constants uM,
+  and `kon` L/nmol/h, which are not mutually consistent; with all states
+  starting at 1 the model is effectively in normalised units and is reported
+  that way.
+* **Species:** the paper models a generic nocturnal rodent; no strain or body
+  size enters the model.
+* **No erratum** was found for this article (Europe PMC correction links,
+  checked 2026-12-08).

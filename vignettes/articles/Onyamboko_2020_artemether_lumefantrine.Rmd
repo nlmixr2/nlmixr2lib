@@ -1,0 +1,708 @@
+---
+title: "Artemether + lumefantrine in pregnancy (Onyamboko 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Artemether + lumefantrine in pregnancy (Onyamboko 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Onyamboko_2020_artemether"))$reference`
+* Article: <https://doi.org/10.1128/AAC.01140-19> (PMC7038309, open access; the population PK methods, Figure S2 model diagram and Figure S3 visual predictive checks are in supplemental file 1)
+
+Onyamboko 2020 is a randomised trial of the standard 3-day versus an extended
+5-day artemether-lumefantrine regimen in pregnant and nonpregnant Congolese
+women. Its pharmacokinetic analysis reports two NONMEM models, fitted
+separately:
+
+* a **lumefantrine** model, with desbutyl-lumefantrine fitted sequentially on
+  the individual lumefantrine parameters (Table 7, Figure S2):
+  `Onyamboko_2020_lumefantrine`;
+* a joint **artemether + dihydroartemisinin (DHA)** model, the two analytes
+  fitted simultaneously (Table 9, Figure S2): `Onyamboko_2020_artemether`.
+
+The two fits are packaged as two model files, and this vignette covers both.
+
+```{r load-models}
+# rxode2 notes that the per-occasion etas of the artemether model enter as
+# sums of occasion indicators rather than as mu-referenced terms. That is the
+# intended structure for between-occasion variability, so only that message
+# is muffled; any other warning still shows.
+quiet_mu_ref <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("non-mu referenced", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+mod_lf <- rxode2::rxode(readModelDb("Onyamboko_2020_lumefantrine"))
+mod_am <- quiet_mu_ref(rxode2::rxode(readModelDb("Onyamboko_2020_artemether")))
+mod_am_typical <- quiet_mu_ref(rxode2::zeroRe(mod_am))
+```
+
+* Lumefantrine: `r mod_lf$description`
+* Artemether: `r mod_am$description`
+
+# Population
+
+Ninety-six women aged 18-45 years with uncomplicated *P. falciparum* malaria
+were enrolled at the Kingasani Maternity Hospital, Kinshasa, Democratic
+Republic of the Congo, between June 2013 and April 2014: 48 pregnant women
+(24 in the second and 24 in the third trimester, estimated gestational age
+(EGA) at least 14 weeks by ultrasound) and 48 nonpregnant women. Within each
+pregnancy stratum the women were randomised 1:1 to the 3-day regimen (6 doses
+at 0, 8, 24, 36, 48 and 60 h) or the 5-day regimen (10 doses, adding 72, 84,
+96 and 108 h). Each dose was four Coartem 20/120 mg tablets (80 mg artemether
++ 480 mg lumefantrine) taken with 200 mL of milk under direct observation.
+
+Table 1 gives arm mean body weights of 61.7 and 63.5 kg (pregnant, 3- and
+5-day) and 52.0 and 54.5 kg (nonpregnant), and arm mean EGA of 19.2 / 18.7
+weeks (second trimester) and 28.9 / 24.9 weeks (third trimester). The
+analysis used 816 lumefantrine, 712 desbutyl-lumefantrine, 496 artemether
+and 488 DHA plasma samples.
+
+The same information is available programmatically through each model's
+`population` metadata, e.g. `rxode2::rxode(readModelDb("Onyamboko_2020_artemether"))$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them. Parameters are for a typical 57-kg nonpregnant woman (Tables 7
+and 9 footnotes). The paper reports between-subject and between-occasion
+variability as CV% = 100 x sqrt(exp(omega^2) - 1) (Table 9 footnote), so each
+variance is `log(1 + CV^2)`. "RUV" is a variance of an additive error on
+log-transformed concentrations (supplement), encoded as a proportional SD of
+`sqrt(RUV)`. The DHA residual error is the exception; see the assumptions
+below.
+
+## Lumefantrine and desbutyl-lumefantrine (Table 7)
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lfdepot` (F) | 1 fixed | Table 7 'F (%)' |
+| `lmtt` (MTT, h) | 6.33 | Table 7 'MTT (h)'; 4 transit compartments fixed |
+| `lcl` (CL/F, L/h) | 5.22 | Table 7 |
+| `lvc` (Vc/F, L) | 130 | Table 7 |
+| `lq` (Q/F, L/h) | 1.68 | Table 7 |
+| `lvp` (Vp/F, L) | 144 | Table 7 |
+| `lcl_desbutlum` (L/h) | 241 | Table 7 desbutyl-lumefantrine CL/F |
+| `lvc_desbutlum` (L) | 2,570 | Table 7 desbutyl-lumefantrine Vc/F |
+| `lq_desbutlum` (L/h) | 189 | Table 7 Q1/F |
+| `lvp_desbutlum` (L) | 32,500 | Table 7 Vp1/F |
+| `lq2_desbutlum` (L/h) | 4,340 | Table 7 Q2/F |
+| `lvp2_desbutlum` (L) | 12,800 | Table 7 Vp2/F |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 fixed | Supplement PK methods; 57-kg reference from Table 7 footnote |
+| `etalfdepot`, `etalmtt`, `etalvc` | 45.1%, 51.7%, 26.5% CV | Table 7 BSV column |
+| `etalcl_desbutlum`, `etalvc_desbutlum`, `etalq2_desbutlum`, `etalvp2_desbutlum` | 39.5%, 181%, 67.6%, 63.7% CV | Table 7 BSV column |
+| `propSd`, `propSd_desbutlum` | sqrt(0.159), sqrt(0.0398) | Table 7 'RUV' |
+| Structure: dose -> 4 transit -> central (ka = ktr = 5/MTT); 2-cmt lumefantrine; complete molar conversion to 3-cmt desbutyl-lumefantrine | -- | Results; Figure S2; supplement PK methods |
+
+## Artemether and dihydroartemisinin (Table 9)
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lfdepot` (F) | 1 fixed | Table 9 'F (%)' |
+| `lmtt` (MTT, h) | 0.487 | Table 9 'MTT (h)'; 6 transit compartments fixed |
+| `lcl` (CL/F, L/h) | 365 | Table 9 |
+| `lvc` (Vc/F, L) | 1,350 | Table 9 |
+| `lcl_dihydroart` (L/h) | 363 | Table 9 DHA CL/F |
+| `lvc_dihydroart` (L) | 110 | Table 9 DHA Vc/F |
+| `e_ega_fdepot` (1/week) | -0.012 | Results text: 1.2% decrease in F per week of EGA |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 fixed | Supplement PK methods |
+| `etaiov_fdepot_1..10` | 36.5% CV, per dose | Table 9 'IIV/IOV' column, F row |
+| `etaiov_mtt_1..10` | 67.3% CV, per dose | Table 9 'IIV/IOV' column, MTT row |
+| `etalcl`, `etalvc` | 20.5%, 17.5% CV | Table 9 'IIV/IOV' column |
+| `etalcl_dihydroart` | 25.6% CV | Table 9 'IIV/IOV' column |
+| `propSd` | sqrt(0.549) | Table 9 artemether 'RUV' |
+| `propSd_dihydroart` | 0.474 | Table 9 DHA 'RUV' (read as an SD) |
+| Structure: dose -> 6 transit -> central (ka = ktr = 7/MTT); 1-cmt artemether; complete molar conversion to 1-cmt DHA | -- | Results; Figure S2; supplement PK methods |
+
+# Virtual cohort
+
+The observed data are not public. The cohort below has the trial's four arms
+(pregnancy status x regimen), 60 virtual women per arm (the trial had 24). Body weights are
+drawn around the Table 1 arm means (SD about 10.7 kg). Pregnant women are half
+second-trimester (EGA around 19 weeks, 14-27) and half third-trimester (EGA
+around 27 weeks, 20-40), the pooled Table 1 means. Nonpregnant women take
+`EGA = 0`. `OCC` is the dose number, set on each dose and carried on the
+records that follow it.
+
+```{r cohort}
+rxode2::rxSetSeed(2020)
+set.seed(2020)
+
+dose_times <- list(
+  "3 days" = c(0, 8, 24, 36, 48, 60),
+  "5 days" = c(0, 8, 24, 36, 48, 60, 72, 84, 96, 108)
+)
+n_arm <- 60L
+
+arms <- tibble::tribble(
+  ~regimen, ~status, ~wt_mean,
+  "3 days", "Nonpregnant", 52.0,
+  "5 days", "Nonpregnant", 54.5,
+  "3 days", "Pregnant", 61.7,
+  "5 days", "Pregnant", 63.5
+)
+
+draw_subjects <- function(i) {
+  pregnant <- arms$status[i] == "Pregnant"
+  ega <- if (pregnant) {
+    c(
+      pmin(pmax(rnorm(n_arm / 2, 19.0, 3.3), 14), 27),
+      pmin(pmax(rnorm(n_arm / 2, 26.9, 5.2), 20), 40)
+    )
+  } else {
+    rep(0, n_arm)
+  }
+  tibble(
+    id = (i - 1L) * n_arm + seq_len(n_arm),
+    regimen = arms$regimen[i],
+    status = arms$status[i],
+    WT = pmin(pmax(rnorm(n_arm, arms$wt_mean[i], 10.7), 38), 100),
+    EGA = ega
+  )
+}
+subjects <- bind_rows(lapply(seq_len(nrow(arms)), draw_subjects))
+
+# Dose and observation records for one analyte family. Observation rows
+# use the parent's central state with dvid = 1; rxSolve() returns both the
+# parent and the metabolite concentration on every row.
+make_events <- function(amt, obs_times) {
+  doses <- subjects |>
+    rowwise() |>
+    reframe(id, regimen, status, WT, EGA, time = dose_times[[regimen]]) |>
+    mutate(evid = 1L, amt = amt, cmt = "depot", dvid = NA_integer_)
+  obs <- subjects |>
+    rowwise() |>
+    reframe(id, regimen, status, WT, EGA, time = obs_times(regimen)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    group_by(id) |>
+    mutate(OCC = pmax(findInterval(time, dose_times[[regimen[1]]]), 1L)) |>
+    ungroup()
+}
+
+# Lumefantrine: dense over the dosing days, then 6-hourly to day 60
+# (the AUC0-60 day window of Table 8).
+obs_lf <- function(regimen) {
+  sort(unique(c(seq(0, 132, by = 0.5), seq(132, 1440, by = 6))))
+}
+# Artemether: dense after every dose (MTT 0.5 h, half-life 2.6 h), to 30 h
+# after the last dose.
+obs_am <- function(regimen) {
+  dt <- dose_times[[regimen]]
+  after <- c(seq(0, 3, by = 0.1), seq(3.5, 12, by = 0.5))
+  t <- sort(unique(c(outer(after, dt, `+`), seq(0, max(dt) + 30, by = 1))))
+  t[t <= max(dt) + 30]
+}
+
+events_lf <- make_events(480, obs_lf)
+events_am <- make_events(80, obs_am)
+stopifnot(
+  !anyDuplicated(unique(events_lf[, c("id", "time", "evid")])),
+  !anyDuplicated(unique(events_am[, c("id", "time", "evid")])),
+  all(events_am$OCC %in% 1:10)
+)
+```
+
+# Simulation
+
+```{r simulate}
+sim_lf <- rxode2::rxSolve(
+  mod_lf,
+  events = events_lf,
+  keep = c("regimen", "status")
+) |>
+  as.data.frame()
+sim_am <- rxode2::rxSolve(
+  mod_am,
+  events = events_am,
+  keep = c("regimen", "status")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_lf$Cc), !anyNA(sim_lf$Cc_desbutlum),
+  !anyNA(sim_am$Cc), !anyNA(sim_am$Cc_dihydroart)
+)
+```
+
+# Replicate published figures
+
+## Figure S3: visual predictive checks
+
+Figure S3 of the supplement plots the observed and simulated 5th, 50th and
+95th percentiles in nM against time after dose, pooling all arms: up to about
+280 h for lumefantrine and desbutyl-lumefantrine (the last sample, at 336 h,
+less the last 3-day dose at 60 h) and up to 24 h for artemether and DHA. The
+panels below show the simulated percentiles of all four arms in the same
+units, converted with the molecular weights the models use, against time
+after the most recent dose. Samples taken during the dosing days therefore
+pile up in the first 16 h, as in the published panels.
+
+```{r figure-s3, fig.height = 6}
+mw <- c(
+  Lumefantrine = 528.94, "Desbutyl-lumefantrine" = 472.83,
+  Artemether = 298.37, DHA = 284.35
+)
+dose_last <- function(time, regimen) {
+  vapply(seq_along(time), function(i) {
+    dt <- dose_times[[regimen[i]]]
+    max(dt[dt <= time[i]])
+  }, numeric(1))
+}
+
+# The lumefantrine grid is half-hourly to 132 h and 6-hourly after it, so
+# beyond 24 h after the latest dose the arms are binned to 6 h; otherwise the
+# percentiles saw-tooth as arms enter and leave each time point.
+vpc_lf <- sim_lf |>
+  mutate(
+    xtime = round(time - dose_last(time, regimen), 2),
+    xtime = ifelse(xtime < 24, xtime, 6 * round(xtime / 6))
+  ) |>
+  filter(xtime <= 280) |>
+  select(id, xtime, Lumefantrine = Cc, "Desbutyl-lumefantrine" = Cc_desbutlum) |>
+  pivot_longer(-c(id, xtime), names_to = "analyte", values_to = "conc")
+vpc_am <- sim_am |>
+  mutate(xtime = round(time - dose_last(time, regimen), 2)) |>
+  select(id, xtime, Artemether = Cc, DHA = Cc_dihydroart) |>
+  pivot_longer(-c(id, xtime), names_to = "analyte", values_to = "conc") |>
+  filter(xtime <= 12)
+
+vpc <- bind_rows(vpc_lf, vpc_am) |>
+  mutate(
+    nM = conc / mw[analyte] * 1000,
+    analyte = factor(analyte, levels = names(mw))
+  ) |>
+  group_by(analyte, xtime) |>
+  summarise(
+    Q05 = quantile(nM, 0.05),
+    Q50 = quantile(nM, 0.50),
+    Q95 = quantile(nM, 0.95),
+    .groups = "drop"
+  )
+
+vpc |>
+  filter(Q05 >= 1) |>
+  ggplot(aes(xtime, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (nM)",
+    caption = paste(
+      "Simulated 5th/50th/95th percentiles, all arms, against time after the latest dose.",
+      "Layout of Figure S3 of Onyamboko 2020.",
+      sep = "\n"
+    )
+  )
+
+# Median at a given analyte and time; errors unless exactly one row matches.
+q50_at <- function(a, t) {
+  v <- vpc$Q50[vpc$analyte == a & abs(vpc$xtime - t) < 1e-6]
+  if (length(v) != 1L) stop("no unique VPC row for ", a, " at ", t, " h")
+  v
+}
+peak_am <- max(vpc$Q50[vpc$analyte == "Artemether"])
+peak_dha <- max(vpc$Q50[vpc$analyte == "DHA"])
+```
+
+Read against Figure S3, the published observed medians are roughly:
+lumefantrine 1,000-1,200 nM at 100 h and 250-300 nM at 270 h (panel A);
+desbutyl-lumefantrine near 100 nM from about 30 to 60 h, falling to about
+20 nM by 270 h (panel B); artemether and DHA peaking at about 150-170 nM
+within 2 h of a dose and near 8 nM at 12 h (panels C and D). The simulated
+medians are lumefantrine `r signif(q50_at("Lumefantrine", 102), 2)` nM at
+102 h and `r signif(q50_at("Lumefantrine", 270), 2)` nM at 270 h;
+desbutyl-lumefantrine `r signif(q50_at("Desbutyl-lumefantrine", 48), 2)` nM
+at 48 h and `r signif(q50_at("Desbutyl-lumefantrine", 270), 2)` nM at 270 h;
+peaks of `r signif(peak_am, 2)` nM (artemether) and `r signif(peak_dha, 2)`
+nM (DHA), and `r signif(q50_at("Artemether", 12), 2)` and
+`r signif(q50_at("DHA", 12), 2)` nM at 12 h. The figure readings are
+approximate (log axes, no digitisation), so this is a visual check only.
+
+## Gestational age and artemether bioavailability
+
+The paper reports that relative artemether bioavailability falls by 1.2% per
+week of EGA, 48% by week 40. Its categorical sensitivity fits gave a 29.2%
+reduction for pregnant versus nonpregnant women, and 25.2% (second trimester)
+and 32.9% (third trimester). At the Table 1 trimester means of about 19 and 27
+weeks the linear effect gives 23% and 32%, and at the pooled mean of about 23
+weeks 28%. Because the model is linear and DHA is formed by complete
+conversion, typical artemether and DHA exposures fall in exactly the same
+proportion as F.
+
+```{r ega-check}
+typical_auc <- function(ega) {
+  ev <- rxode2::et(amt = 80, cmt = "depot") |>
+    rxode2::et(seq(0, 48, by = 0.01)) |>
+    as.data.frame() |>
+    mutate(WT = 57, EGA = ega, OCC = 1L, dvid = ifelse(evid == 0, 1L, NA_integer_))
+  s <- rxode2::rxSolve(
+    mod_am_typical,
+    events = ev,
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  trap <- function(x) sum(diff(s$time) * (head(x, -1) + tail(x, -1)) / 2)
+  c(am = trap(s$Cc), dha = trap(s$Cc_dihydroart))
+}
+auc_np <- typical_auc(0)
+ega_tab <- tibble(EGA = c(19, 23, 27, 40)) |>
+  rowwise() |>
+  mutate(
+    am_ratio = typical_auc(EGA)[["am"]] / auc_np[["am"]],
+    dha_ratio = typical_auc(EGA)[["dha"]] / auc_np[["dha"]]
+  ) |>
+  ungroup()
+ega_tab |>
+  mutate(across(c(am_ratio, dha_ratio), \(x) round(100 * (1 - x), 1))) |>
+  rename(
+    "EGA (weeks)" = EGA,
+    "Artemether AUC reduction (%)" = am_ratio,
+    "DHA AUC reduction (%)" = dha_ratio
+  ) |>
+  knitr::kable(caption = "Typical exposure reduction versus a nonpregnant woman of the same weight.")
+
+# Deterministic checks: the AUC ratio equals the F ratio 1 - 0.012 * EGA
+# (48% at week 40, the paper's figure). Ratios of trapezoid AUCs on the
+# same grid cancel the integration error.
+stopifnot(
+  abs(ega_tab$am_ratio - (1 - 0.012 * ega_tab$EGA)) < 1e-4,
+  abs(ega_tab$dha_ratio - (1 - 0.012 * ega_tab$EGA)) < 1e-4
+)
+# Units and molar conversion: typical single-dose AUC0-inf is F * dose / CL
+# (80 mg / 365 L/h = 219 ng*h/mL), and DHA is the same moles over CL_DHA.
+stopifnot(
+  abs(auc_np[["am"]] / (80 / 365 * 1000) - 1) < 0.005,
+  abs(auc_np[["dha"]] / (80 * 284.35 / 298.37 / 363 * 1000) - 1) < 0.005
+)
+```
+
+# PKNCA validation
+
+Tables 8 and 10 report each arm's median Tmax, Cmax, AUC from the first dose
+to day 60, and terminal half-life, computed by the authors from the fitted
+model. Two NCA intervals are used per subject:
+
+* the whole course (first dose to day 60 for lumefantrine; for artemether to
+  30 h after the last dose, when it has long been eliminated): `cmax` and
+  `auclast`;
+* the last dosing interval to the end of the record: `tmax` (relative to the
+  last dose) and `half.life`.
+
+DHA is formed much more slowly than it is eliminated (formation-rate-limited
+kinetics), so its NCA terminal slope follows artemether. Table 10's DHA
+half-life of 0.21 h is the elimination half-life `log(2) * Vc / CL` of the
+model, and is compared against the same quantity computed from each virtual
+subject's parameters.
+
+```{r pknca}
+prep_conc <- function(sim, conc_col) {
+  # Floor the numerical undershoot and drop the numerically-zero tail after
+  # the peak so the half-life fit does not follow integrator noise.
+  stopifnot(all(sim[[conc_col]] >= -1e-6 * max(sim[[conc_col]])))
+  sim |>
+    select(id, time, regimen, status, conc = all_of(conc_col)) |>
+    mutate(conc = pmax(conc, 0)) |>
+    group_by(id) |>
+    filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc)) |>
+    ungroup() |>
+    distinct(id, time, .keep_all = TRUE)
+}
+dose_df <- subjects |>
+  rowwise() |>
+  reframe(id, regimen, status, time = dose_times[[regimen]])
+
+run_nca <- function(sim, conc_col, amt, end_course) {
+  conc <- prep_conc(sim, conc_col)
+  intervals <- bind_rows(
+    tibble(
+      regimen = c("3 days", "5 days"), start = 0, end = end_course,
+      cmax = TRUE, auclast = TRUE
+    ),
+    tibble(
+      regimen = c("3 days", "5 days"), start = c(60, 108), end = Inf,
+      tmax = TRUE, half.life = TRUE
+    )
+  ) |>
+    mutate(across(c(cmax, auclast, tmax, half.life), \(x) !is.na(x) & x))
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, conc ~ time | regimen + status + id),
+    PKNCA::PKNCAdose(mutate(dose_df, amt = amt), amt ~ time | regimen + status + id),
+    intervals = as.data.frame(intervals)
+  ))
+  as.data.frame(res) |>
+    # PKNCA reports tmax relative to the interval start, i.e. the last dose.
+    filter(PPTESTCD %in% c("cmax", "auclast", "tmax", "half.life")) |>
+    select(regimen, status, id, PPTESTCD, PPORRES)
+}
+
+# PKNCA's half-life search is slow on a 6-hourly 60-day tail, so the
+# lumefantrine profiles are thinned to hourly over the dosing days and daily
+# afterwards; the lin-up/log-down AUC is unaffected (medians move < 0.2%).
+sim_lf_nca <- sim_lf |>
+  filter((time <= 132 & time %% 1 == 0) | time %% 24 == 0)
+nca_lf <- run_nca(sim_lf_nca, "Cc", 480, 1440)
+nca_dlf <- run_nca(sim_lf_nca, "Cc_desbutlum", 480, 1440)
+nca_am <- run_nca(sim_am, "Cc", 80, Inf)
+nca_dha <- run_nca(sim_am, "Cc_dihydroart", 80, Inf) |>
+  filter(PPTESTCD != "half.life") |>
+  bind_rows(
+    sim_am |>
+      distinct(regimen, status, id, cl_dihydroart, vc_dihydroart) |>
+      transmute(
+        regimen, status, id,
+        PPTESTCD = "half.life",
+        PPORRES = log(2) * vc_dihydroart / cl_dihydroart
+      )
+  )
+stopifnot(
+  !anyNA(nca_lf$PPORRES), !anyNA(nca_dlf$PPORRES),
+  !anyNA(nca_am$PPORRES), !anyNA(nca_dha$PPORRES)
+)
+```
+
+## Comparison against published NCA
+
+Lumefantrine and desbutyl-lumefantrine AUCs are in h x ug/mL and half-lives
+in days in Table 8, so the simulated values are converted to those units.
+
+```{r nca-compare}
+groups <- c("regimen", "status")
+pub_lf <- tibble::tribble(
+  ~regimen, ~status, ~tmax, ~cmax, ~auclast, ~half.life,
+  "3 days", "Nonpregnant", 7.95, 6170, 531, 3.41,
+  "3 days", "Pregnant", 7.86, 6290, 586, 3.52,
+  "5 days", "Nonpregnant", 7.72, 7320, 933, 3.45,
+  "5 days", "Pregnant", 8.66, 6600, 853, 3.57
+)
+pub_dlf <- tibble::tribble(
+  ~regimen, ~status, ~tmax, ~cmax, ~auclast, ~half.life,
+  "3 days", "Nonpregnant", 16.7, 42.7, 8.26, 8.93,
+  "3 days", "Pregnant", 19.8, 51.4, 12.9, 11.2,
+  "5 days", "Nonpregnant", 13.9, 56.2, 14.4, 9.37,
+  "5 days", "Pregnant", 14.6, 75.5, 20.4, 11.2
+)
+pub_am <- tibble::tribble(
+  ~regimen, ~status, ~tmax, ~cmax, ~auclast, ~half.life,
+  "3 days", "Nonpregnant", 0.93, 67.6, 1710, 2.67,
+  "3 days", "Pregnant", 0.89, 42.5, 948, 2.53,
+  "5 days", "Nonpregnant", 0.88, 63.3, 2120, 2.39,
+  "5 days", "Pregnant", 0.88, 42.5, 1610, 2.45
+)
+# Table 10 prints the DHA Cmax and AUC of the pregnant 3-day arm as exactly
+# the artemether values (42.5 ng/mL, 948 h*ng/mL); they are left out.
+pub_dha <- tibble::tribble(
+  ~regimen, ~status, ~tmax, ~cmax, ~auclast, ~half.life,
+  "3 days", "Nonpregnant", 1.38, 57.3, 1600, 0.210,
+  "3 days", "Pregnant", 1.35, NA, NA, 0.210,
+  "5 days", "Nonpregnant", 1.35, 59.8, 2350, 0.220,
+  "5 days", "Pregnant", 1.35, 38.0, 1500, 0.210
+)
+
+to_table8_units <- function(nca) {
+  nca |>
+    mutate(PPORRES = case_when(
+      PPTESTCD == "auclast" ~ PPORRES / 1000,
+      PPTESTCD == "half.life" ~ PPORRES / 24,
+      TRUE ~ PPORRES
+    ))
+}
+
+compare <- function(sim, pub, auc_units, hl_units) {
+  nlmixr2lib::ncaComparisonTable(
+    simulated = sim,
+    reference = pub,
+    by = groups,
+    units = c(tmax = "h", cmax = "ng/mL", auclast = auc_units, half.life = hl_units),
+    tolerance_pct = 20
+  )
+}
+cmp_lf <- compare(to_table8_units(nca_lf), pub_lf, "h*ug/mL, 0-60 d", "day")
+cmp_dlf <- compare(to_table8_units(nca_dlf), pub_dlf, "h*ug/mL, 0-60 d", "day")
+cmp_am <- compare(nca_am, pub_am, "h*ng/mL", "h")
+cmp_dha <- compare(nca_dha, filter(pub_dha, !is.na(cmax)), "h*ng/mL", "h")
+
+knitr::kable(cmp_lf, caption = "Lumefantrine: simulated vs. Table 8. * differs by >20%.")
+knitr::kable(cmp_dlf, caption = "Desbutyl-lumefantrine: simulated vs. Table 8. * differs by >20%.")
+knitr::kable(cmp_am, caption = "Artemether: simulated vs. Table 10. * differs by >20%.")
+knitr::kable(cmp_dha, caption = "DHA: simulated vs. Table 10 (pregnant 3-day arm omitted). * differs by >20%.")
+```
+
+```{r nca-gate}
+# Signed % difference of the simulated arm median from the published median,
+# one value per arm and parameter.
+pct <- function(sim, pub, code) {
+  s <- sim |>
+    filter(PPTESTCD == code) |>
+    group_by(regimen, status) |>
+    summarise(sim = median(PPORRES), .groups = "drop")
+  p <- pub |> select(regimen, status, ref = all_of(code))
+  out <- inner_join(s, p, by = groups) |> filter(!is.na(ref))
+  stopifnot(nrow(out) >= 3L)
+  100 * (out$sim / out$ref - 1)
+}
+lf8 <- to_table8_units(nca_lf)
+dlf8 <- to_table8_units(nca_dlf)
+# Structural gates on the centre across arms (each arm median is from 24
+# women in the paper, so single arms scatter by 10-25%). A mis-transcribed
+# clearance, volume, dose or unit moves every arm by tens of percent.
+# Realised medians over three cohorts (seeds 2020, 7, 99; identical at 2 and
+# 16 threads): lumefantrine AUC 0.7 to 5.5, Cmax -0.2 to 4.9, half-life
+# within 1.1; desbutyl-lumefantrine AUC 2.5 to 10.7 (its arms split by
+# pregnancy status, see below); artemether AUC -2.5 to -0.7, Tmax -9.6 to
+# 7.3, half-life -0.6 to 3.9; DHA AUC -5.9 to 1.1, half-life within 1.4.
+stopifnot(
+  abs(median(pct(lf8, pub_lf, "auclast"))) < 15,
+  abs(median(pct(lf8, pub_lf, "cmax"))) < 15,
+  abs(median(pct(lf8, pub_lf, "half.life"))) < 10,
+  abs(median(pct(dlf8, pub_dlf, "auclast"))) < 25,
+  abs(median(pct(nca_am, pub_am, "auclast"))) < 20,
+  abs(median(pct(nca_am, pub_am, "tmax"))) < 20,
+  abs(median(pct(nca_am, pub_am, "half.life"))) < 15,
+  abs(median(pct(nca_dha, pub_dha, "auclast"))) < 20,
+  abs(median(pct(nca_dha, pub_dha, "half.life"))) < 10
+)
+```
+
+## Day-7 lumefantrine concentration
+
+```{r day7}
+day7 <- sim_lf |>
+  filter(time == 168) |>
+  group_by(regimen, status) |>
+  summarise(Simulated = median(Cc), .groups = "drop") |>
+  left_join(
+    tibble::tribble(
+      ~regimen, ~status, ~Published,
+      "3 days", "Nonpregnant", 541,
+      "3 days", "Pregnant", 665,
+      "5 days", "Nonpregnant", 1900,
+      "5 days", "Pregnant", 1280
+    ),
+    by = groups
+  ) |>
+  mutate(`% diff` = round(100 * (Simulated / Published - 1), 1), Simulated = round(Simulated))
+stopifnot(nrow(day7) == 4L)
+day7 |>
+  rename(Regimen = regimen, Group = status, "Simulated (ng/mL)" = Simulated, "Table 8 (ng/mL)" = Published) |>
+  knitr::kable(caption = "Median day-7 lumefantrine concentration (168 h after the first dose).")
+```
+
+The simulated lumefantrine exposure (Cmax, AUC to day 60, day-7
+concentration, half-life) is within about 20% of every Table 8 arm, and the
+artemether and DHA AUCs, Tmax and half-lives are within about 15% of every
+Table 10 arm. The paper's medians come from 24 women per arm, so single arms
+scatter.
+
+Two sets of rows differ systematically, for reasons that are understood:
+
+* **Artemether and DHA Cmax.** Simulated whole-course Cmax is about 30-50%
+  above Table 10. The model draws a fresh between-occasion eta on F (36.5% CV)
+  and on MTT (67.3% CV) for every dose, so the highest of 6 or 10 peaks sits
+  well above a typical peak. The paper's secondary parameters come from
+  empirical Bayes estimates, which shrink the occasion etas toward zero on
+  the many doses without a sample (49.6% shrinkage on MTT, 25.0% on F).
+  First-dose Cmax, by contrast, falls below Table 10 (table below), so the
+  published median lies between the two definitions.
+* **Desbutyl-lumefantrine by pregnancy status.** Table 8 has higher
+  desbutyl-lumefantrine exposure and a longer half-life in pregnant women.
+  The final model has no pregnancy covariate on the metabolite (only weight
+  was evaluated), so the simulation cannot reproduce that split: simulated
+  AUC and Cmax run above Table 8 in the nonpregnant arms and below it in the
+  pregnant arms. The median over the four arms matches.
+
+```{r cmax-first-dose}
+cmax_def <- sim_am |>
+  group_by(regimen, status, id) |>
+  summarise(
+    am_first = max(Cc[time < 8]),
+    am_course = max(Cc),
+    dha_first = max(Cc_dihydroart[time < 8]),
+    dha_course = max(Cc_dihydroart),
+    .groups = "drop"
+  ) |>
+  group_by(regimen, status) |>
+  summarise(across(c(am_first, am_course, dha_first, dha_course), median), .groups = "drop") |>
+  left_join(select(pub_am, regimen, status, am_pub = cmax), by = groups) |>
+  left_join(select(pub_dha, regimen, status, dha_pub = cmax), by = groups)
+stopifnot(nrow(cmax_def) == 4L)
+cmax_def |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  select(regimen, status, am_first, am_pub, am_course, dha_first, dha_pub, dha_course) |>
+  rename(
+    Regimen = regimen, Group = status,
+    "Artemether, first dose" = am_first,
+    "Artemether, Table 10" = am_pub,
+    "Artemether, whole course" = am_course,
+    "DHA, first dose" = dha_first,
+    "DHA, Table 10" = dha_pub,
+    "DHA, whole course" = dha_course
+  ) |>
+  knitr::kable(caption = "Median Cmax (ng/mL) by definition. Table 10's pregnant 3-day DHA value duplicates the artemether row and is omitted.")
+```
+
+# Assumptions and deviations
+
+* **Gestational-age effect on artemether F (text used over Table 9).**
+  Table 9 prints `EGA on F (%) = -0.175`. The Results state, with a check
+  value, that F falls 1.2% per week of EGA and is 48% lower by week 40, and
+  the Discussion repeats both figures. The text value also reproduces the
+  paper's categorical sensitivity fits (pregnant -29.2%; trimester 2 -25.2%,
+  trimester 3 -32.9%) and the Table 10 pregnant/nonpregnant exposure ratios.
+  No reading of -0.175 (percent per week, fraction per week, or exponential)
+  reproduces 1.2% per week and 48% at week 40, and the same table's `(%)`
+  labels are unreliable (its `F (%)` row reads `1 fixed`). The maintainers
+  therefore encode `F = 1 - 0.012 * EGA`, with `EGA = 0` for nonpregnant
+  women.
+* **Which artemether random effects are between-occasion.** Table 9 has a
+  single `IIV/IOV` column with one CV per parameter. The supplement says
+  between-occasion variability was evaluated on the absorption parameters
+  (F and MTT) and on artemether clearance (to look for auto-induction, which
+  the paper does not report). The maintainers read F and MTT as
+  between-occasion and CL/F and Vc/F as between-subject, as in the
+  same group's Lohy Das 2018 artemether model. Each dose is one occasion;
+  ten occasion slots cover the 5-day regimen.
+* **DHA residual error read as an SD.** Table 9 prints the DHA RUV as 0.474
+  with a bootstrap 95% CI of 0.211-0.315. Read as a variance, the estimate
+  lies outside its own interval; read as an SD (variance 0.225), it lies
+  inside. The maintainers use `propSd_dihydroart = 0.474`. All other RUV
+  rows are read as variances, as labelled. This affects only the residual
+  error draw, not any typical-value prediction.
+* **Molar conversion of parent to metabolite.** The paper assumes complete
+  conversion and does not print molecular weights. Figure S3 plots every
+  analyte in nM, so the analysis was on a molar scale; the models apply the
+  stoichiometric factors 472.83/528.94 (desbutyl-lumefantrine/lumefantrine)
+  and 284.35/298.37 (DHA/artemether) to the eliminated parent mass.
+* **Transit chain.** Figure S2 shows a dose compartment feeding n transit
+  compartments, with ka = ktr. The models use ktr = (n + 1) / MTT (n = 4 for
+  lumefantrine, 6 for artemether), the convention of the group's earlier
+  artemether-lumefantrine models (e.g. Hoglund 2015).
+* **Random effects absent from Table 7.** Lumefantrine CL/F, Q/F and Vp/F,
+  desbutyl-lumefantrine Q1/F and Vp1/F (whose BSV the authors fixed to zero
+  to stabilise the model), and DHA Vc/F have no random effect. Lumefantrine
+  Q/F (1.68 L/h) is printed at the upper edge of its bootstrap interval
+  (1.22-1.72); it is used as printed.
+* **Table 10 duplicate row.** The DHA Cmax and AUC of the pregnant 3-day arm
+  repeat the artemether values exactly and are excluded from the comparison.
+* **Virtual cohort.** Weights and EGA are drawn from normal distributions
+  around the Table 1 means; the paper reports means and SDs only.
+* No erratum or correction notice is linked to this article in Europe PMC,
+  which carries PubMed's correction links (checked 2026-12-07).

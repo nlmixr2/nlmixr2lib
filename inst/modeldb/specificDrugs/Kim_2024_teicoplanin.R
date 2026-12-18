@@ -1,6 +1,6 @@
 Kim_2024_teicoplanin <- function() {
   description <- "Three-compartment population PK model for intravenous teicoplanin in healthy Korean adults with normal renal function, with a power effect of BSA-adjusted CKD-EPI creatinine eGFR on total clearance and a power effect of body weight on the second peripheral volume (Kim 2024)"
-  reference <- "Kim YK, Jo KM, Lee JH, Jang JH, Choe EJ, Kang G, Zang DY, Lee DH. Beyond One-Size-Fits-All: Tailoring Teicoplanin Regimens for Normal Renal Function Patients Using Population Pharmacokinetics and Monte Carlo Simulation. Pharmaceutics. 2024;16(4):499. doi:10.3390/pharmaceutics16040499"
+  reference <- "Kim YK, Jo KM, Lee JH, Jang JH, Choe EJ, Kang G, Zang DY, Lee DH. Beyond One-Size-Fits-All: Tailoring Teicoplanin Regimens for Normal Renal Function Patients Using Population Pharmacokinetics and Monte Carlo Simulation. Pharmaceutics. 2024;16(4):499. doi:10.3390/pharmaceutics16040499. Also presented as Kim YK, Jo KM, Lee JH, Jang JH, Choe EJ, Kang G, Zang DY, Lee DH. Beyond One-Size-Fits-All: Tailoring Teicoplanin Regimens for Normal Renal Function Patients with Population Pharmacokinetics and Monte-Carlo Simulation. PAGE 32 (2024) Abstr 11273 [www.page-meeting.org/?abstract=11273]."
   vignette <- "Kim_2024_teicoplanin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 

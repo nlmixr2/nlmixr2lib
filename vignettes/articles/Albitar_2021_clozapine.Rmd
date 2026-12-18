@@ -1,0 +1,458 @@
+---
+title: "Clozapine (Albitar 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clozapine (Albitar 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Albitar_2021_clozapine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Albitar_2021_clozapine"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13081121> (open access)
+* Supplement (Figures S1-S2, NONMEM control stream, simulated dataset):
+  <https://www.mdpi.com/article/10.3390/pharmaceutics13081121/s1>
+
+Albitar et al. analysed the medical records of patients with schizophrenia
+spectrum disorders who started clozapine at the Penang General Hospital
+psychiatric clinic, and modelled the repeated time to improvement of positive
+symptoms with a parametric (Weibull) hazard. The model is a pure
+exposure-summary time-to-event model: it has no pharmacokinetic layer, and
+clozapine exposure enters only through the cumulative dose received over the
+first six months of treatment.
+
+# Population
+
+116 patients (56.0% female; 63.8% Malaysian Chinese, 21.5% Malay, 14.7%
+Malaysian Indian) with a mean age of 41.4 years (SD 12.2, range 9.2-78.4) and
+a mean body weight of 65.5 kg were followed for a mean of 306 weeks (range
+8-800) after their first clozapine dose (Table 1 and Section 3.1). The mean
+total daily clozapine dose was 254.2 mg (range 6.25-825). 21 patients (18.1%)
+also received a second atypical antipsychotic and 13 (11.2%) a typical
+antipsychotic. Positive symptoms were recorded by the psychiatrist at each of
+3098 follow-up visits; 62 patients (53.4%) improved at least once, for 122
+improvement events in total.
+
+The same information is available programmatically via
+`readModelDb("Albitar_2021_clozapine")()$population`.
+
+# Source trace
+
+The final estimates are taken from the supplement's NONMEM control stream,
+which lists them in `$THETA` / `$OMEGA` for an evaluation-only run
+(`MAXEVAL=0`) at more digits than Table 5; every value rounds to the Table 5
+entry.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Hazard `lam * gam * (lam * (t - TP) + 1e-6)^(gam - 1) * exp(cov)` | -- | Supplement control stream `$DES` and `$ERROR` (`HAZNOW`) |
+| Clock reset at each event (`TP`) | -- | Supplement control stream `$ERROR`: `IF(FLAG.EQ.2) TP = TIME` |
+| Log-linear covariate model, centred continuous covariates | -- | Equations (6)-(7); control stream `$DES` |
+| `llam_haz` (lambda) | log(0.002172) 1/week | Control stream `$THETA(1)`; Table 5 theta1 = 0.0022 |
+| `lgam_haz` (gamma) | log(0.8526) | Control stream `$THETA(2)`; Table 5 theta2 = 0.853 |
+| `e_age_haz` | -0.043833 /year, centred at 40.8 years | Control stream `$THETA(3)` and `$DES`; Table 5 theta3 = -0.0438 (aHR 0.96) |
+| `e_conmed_atypical_antipsychotic_haz` | 1.3865 | Control stream `$THETA(4)`; Table 5 theta4 = 1.39 (aHR 4.01) |
+| `e_dose_clozapine_cum6mo_haz` | 0.018343 /g, centred at 34.15 g | Control stream `$THETA(5)` and `$DES`; Table 5 theta5 = 0.0183 (aHR 1.02) |
+| `etallam_haz` | variance 1.0236 | Control stream `$OMEGA`; Table 5 IIV 101% |
+| `addSd` | 0.001 | Not from the source (placeholder; see Assumptions) |
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Albitar_2021_clozapine"))
+th <- mod$theta
+lam_typ <- exp(th[["llam_haz"]])
+gam_typ <- exp(th[["lgam_haz"]])
+omega <- mod$omega[["etallam_haz", "etallam_haz"]]
+
+# Typical-value model; the random effect is supplied as a data column where
+# needed, so every random number in this article comes from base R.
+mod_typ <- suppressMessages(rxode2::zeroRe(mod))
+
+# rxode2 warns that a multi-subject solve has no omega; that is intended here.
+solve_typ <- function(data, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, data, returnType = "data.frame", ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Hazard ratios (Table 5)
+
+The covariate coefficients enter the log hazard, so each adjusted hazard ratio
+is `exp(theta)`. The packaged model's hazard ratios, computed from the model
+output at matched times, reproduce the aHR column of Table 5.
+
+```{r hr-check}
+ref <- data.frame(
+  AGE = 40.8, CONMED_ATYPICAL_ANTIPSYCHOTIC = 0,
+  DOSE_CLOZAPINE_CUM6MO_G = 34.15, T_PREVEVENT = 0
+)
+hr_scen <- bind_rows(
+  ref,
+  mutate(ref, AGE = 41.8),
+  mutate(ref, CONMED_ATYPICAL_ANTIPSYCHOTIC = 1),
+  mutate(ref, DOSE_CLOZAPINE_CUM6MO_G = 35.15)
+) |>
+  mutate(id = row_number())
+ev_hr <- hr_scen |>
+  tidyr::crossing(time = c(0, 52)) |>
+  mutate(evid = 0, cmt = "cumhaz") |>
+  arrange(id, time)
+hz <- solve_typ(ev_hr) |>
+  filter(time == 52) |>
+  arrange(id)
+hr_tab <- data.frame(
+  Covariate = c("Age (+1 year)", "Concomitant atypical antipsychotic", "Six-month cumulative dose (+1 g)"),
+  `Model aHR` = signif(hz$hazard[2:4] / hz$hazard[1], 4),
+  `Table 5 aHR` = c(0.96, 4.01, 1.02),
+  check.names = FALSE
+)
+knitr::kable(hr_tab)
+stopifnot(all(abs(hr_tab$`Model aHR` - hr_tab$`Table 5 aHR`) < 0.015))
+```
+
+The concomitant-atypical-antipsychotic hazard ratio is `exp(1.3865) = 4.00`;
+Table 5 prints 4.01, the exponential of the rounded estimate 1.39.
+
+# Weibull hazard and the clock reset
+
+For time-constant covariates the cumulative hazard over a gap of length `s`
+since the previous event has the closed form
+`H(s) = ((lam * s + del)^gam - del^gam) * exp(cov)`. The solved cumulative-hazard
+state reproduces it, both before the first event and after an event at week
+200 that restarts the clock. Age is held fixed here so the closed form applies.
+
+```{r closed-form}
+grid <- c(0, 1, 2, 4, 8, 12, 24, 52, 104, 200, 300, 400, 600, 800)
+ev_cf <- bind_rows(
+  data.frame(id = 1, time = grid, T_PREVEVENT = 0),
+  data.frame(id = 2, time = sort(unique(c(grid, 200))), T_PREVEVENT = 0) |>
+    mutate(T_PREVEVENT = ifelse(time >= 200, 200, 0))
+) |>
+  mutate(
+    AGE = 40.8, CONMED_ATYPICAL_ANTIPSYCHOTIC = 0, DOSE_CLOZAPINE_CUM6MO_G = 34.15,
+    evid = 0, cmt = "cumhaz"
+  )
+cf <- solve_typ(ev_cf, atol = 1e-12, rtol = 1e-10)
+del <- 1e-6
+Hcf <- function(s) (lam_typ * s + del)^gam_typ - del^gam_typ
+cf_chk <- cf |>
+  group_by(id) |>
+  mutate(
+    H200 = cumhaz[time == 200][1],
+    expected = ifelse(id == 2 & time >= 200, Hcf(200) + Hcf(time - 200), Hcf(time))
+  ) |>
+  ungroup()
+knitr::kable(
+  cf_chk |>
+    filter(time %in% c(24, 200, 400, 800)) |>
+    select(id, time, cumhaz, expected) |>
+    dplyr::rename("Subject (2 = event at week 200)" = id, "Week" = time,
+                  "Solved cumulative hazard" = cumhaz, "Closed form" = expected),
+  digits = 5
+)
+# Same parameters on both sides: the difference is ODE error only.
+stopifnot(max(abs(cf_chk$cumhaz - cf_chk$expected)) < 1e-6)
+```
+
+The typical patient's hazard falls slowly with time since the previous event
+(gamma = 0.853 < 1), and in the full model it also falls as the patient ages.
+
+```{r fig-hazard, fig.cap = "Typical-value hazard of positive-symptoms improvement over 800 weeks without an event, reference covariates except time-varying age starting at 40.8 years. Compare with Figure 1 of Albitar 2021, which shows the base model (see Assumptions and deviations)."}
+ev_h <- data.frame(id = 1, time = seq(0, 800, by = 2)) |>
+  mutate(
+    AGE = 40.8 + time / 52.1786, CONMED_ATYPICAL_ANTIPSYCHOTIC = 0,
+    DOSE_CLOZAPINE_CUM6MO_G = 34.15, T_PREVEVENT = 0, evid = 0, cmt = "cumhaz"
+  )
+hzt <- solve_typ(ev_h)
+ggplot(filter(hzt, time > 0), aes(time, hazard)) +
+  geom_line() +
+  labs(x = "Weeks after onset of clozapine treatment", y = "Hazard (1/week)") +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The cohort reproduces the Table 1 demographics that enter the model. Baseline
+age is normal with mean 41.4 and SD 12.2 years truncated to the observed 9.2-78.4
+range, and rises with follow-up as in the source dataset. 18.1% of patients
+receive a second atypical antipsychotic. The six-month cumulative clozapine dose
+is log-normal with median 34.15 g (the control-stream centring value) and
+log-scale SD 0.62, the spread of the supplement's simulated dataset (median
+34.7 g, range 2.4-137 g); the paper does not tabulate it. Random numbers come
+from base R so the cohort is identical on every machine.
+
+```{r cohort}
+set.seed(20210816)
+n_sub <- 200
+draw_age <- function(n) {
+  x <- rnorm(n * 3, 41.4, 12.2)
+  x <- x[x >= 9.2 & x <= 78.4]
+  x[seq_len(n)]
+}
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  AGE0 = draw_age(n_sub),
+  CONMED_ATYPICAL_ANTIPSYCHOTIC = rbinom(n_sub, 1, 0.181),
+  DOSE_CLOZAPINE_CUM6MO_G = exp(rnorm(n_sub, log(34.15), 0.62))
+) |>
+  mutate(eta = rnorm(n_sub, 0, sqrt(omega)))
+cohort |>
+  summarise(
+    `Median baseline age (years)` = median(AGE0),
+    `Atypical antipsychotic (%)` = 100 * mean(CONMED_ATYPICAL_ANTIPSYCHOTIC),
+    `Median six-month cumulative dose (g)` = median(DOSE_CLOZAPINE_CUM6MO_G),
+    `Dose >= 50 g (%)` = 100 * mean(DOSE_CLOZAPINE_CUM6MO_G >= 50)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Population survival to the first improvement (Figure 2)
+
+Figure 2 is a Kaplan-Meier visual predictive check of the time to the first
+improvement. The population survival curve is the average of the individual
+survival functions `exp(-H_i(t))` over the cohort's covariates and over the
+random effect. The random effect is integrated with a 25-node equal-weight
+quantile rule, so the curve carries no simulation noise.
+
+```{r pop-survival}
+n_node <- 25
+nodes <- qnorm((seq_len(n_node) - 0.5) / n_node) * sqrt(omega)
+ev_pop <- cohort |>
+  select(-eta) |>
+  tidyr::crossing(node = seq_len(n_node), time = seq(0, 800, by = 4)) |>
+  mutate(
+    etallam_haz = nodes[node],
+    id = (id - 1) * n_node + node,
+    AGE = AGE0 + time / 52.1786,
+    T_PREVEVENT = 0, evid = 0, cmt = "cumhaz"
+  ) |>
+  arrange(id, time)
+pop <- solve_typ(ev_pop, keep = "DOSE_CLOZAPINE_CUM6MO_G")
+pop_all <- pop |>
+  group_by(time) |>
+  summarise(S = mean(sur), .groups = "drop")
+```
+
+The observed Kaplan-Meier curve of Figure 2 was read by the maintainers at the
+weeks below.
+
+```{r fig2-compare}
+fig2 <- data.frame(
+  time = c(52, 104, 208, 400, 800),
+  observed = c(0.64, 0.60, 0.44, 0.37, 0.28)
+)
+fig2_chk <- fig2 |>
+  left_join(pop_all, by = "time") |>
+  mutate(diff = S - observed)
+knitr::kable(
+  fig2_chk |>
+    dplyr::rename("Week" = time, "Figure 2 observed KM" = observed,
+                  "Model population survival" = S, "Difference" = diff),
+  digits = 3
+)
+# The cohort is fixed by set.seed() and the random effect is integrated by
+# quadrature, so these values do not vary between machines; the tolerance
+# reflects the observed curve's own sampling error (116 patients).
+stopifnot(
+  abs(median(fig2_chk$diff)) < 0.08,
+  max(abs(fig2_chk$diff)) < 0.15
+)
+```
+
+```{r fig-km, fig.cap = "Population survival to the first improvement (line) with the digitised observed Kaplan-Meier values of Figure 2 (points). Replicates Figure 2 of Albitar 2021."}
+ggplot(pop_all, aes(time, 100 * S)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_point(data = fig2, aes(time, 100 * observed), inherit.aes = FALSE) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time after initiating clozapine treatment (weeks)",
+       y = "Patients with positive symptoms (%)") +
+  theme_bw()
+```
+
+Figure 3 stratifies the same check by the six-month cumulative dose. Higher
+cumulative doses shorten the time to improvement: the paper notes that every
+patient with at least 50 g improved before 500 weeks.
+
+```{r fig3, fig.cap = "Population survival to the first improvement by six-month cumulative clozapine dose. Replicates Figure 3 of Albitar 2021."}
+pop_dose <- pop |>
+  mutate(dose_group = cut(DOSE_CLOZAPINE_CUM6MO_G, c(-Inf, 35, 50, Inf),
+                          labels = c("< 35 g", "35-49.9 g", ">= 50 g"),
+                          right = FALSE)) |>
+  group_by(dose_group, time) |>
+  summarise(S = mean(sur), .groups = "drop")
+ggplot(pop_dose, aes(time, 100 * S, colour = dose_group)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time after initiating clozapine treatment (weeks)",
+       y = "Patients with positive symptoms (%)", colour = "Cumulative dose") +
+  theme_bw()
+s_dose <- pop_dose |>
+  filter(time == 500) |>
+  arrange(dose_group)
+knitr::kable(s_dose |> dplyr::rename("Dose group" = dose_group, "Week" = time,
+                                     "Population survival" = S), digits = 3)
+stopifnot(all(diff(s_dose$S) < 0))
+```
+
+# Repeated events
+
+To simulate repeated improvements, each patient's next event is drawn by
+inversion: the cumulative hazard accumulated since the previous event must
+exceed an exponential(1) draw, and `T_PREVEVENT` is then stepped to that event
+time so the Weibull clock restarts. The model is re-solved after each round of
+events until no patient has a further event within 800 weeks.
+
+```{r rtte-sim}
+max_events <- 200
+thresholds <- matrix(rexp(n_sub * max_events), nrow = n_sub)
+events <- vector("list", n_sub)
+active <- rep(TRUE, n_sub)
+week_grid <- seq(0, 800, by = 1)
+
+build_events <- function(ids) {
+  bind_rows(lapply(ids, function(i) {
+    ev_t <- events[[i]]
+    tm <- sort(unique(c(week_grid, ev_t)))
+    prev <- vapply(tm, function(x) max(c(0, ev_t[ev_t <= x])), numeric(1))
+    data.frame(
+      id = i, time = tm, T_PREVEVENT = prev,
+      AGE = cohort$AGE0[i] + tm / 52.1786,
+      CONMED_ATYPICAL_ANTIPSYCHOTIC = cohort$CONMED_ATYPICAL_ANTIPSYCHOTIC[i],
+      DOSE_CLOZAPINE_CUM6MO_G = cohort$DOSE_CLOZAPINE_CUM6MO_G[i],
+      etallam_haz = cohort$eta[i], evid = 0, cmt = "cumhaz"
+    )
+  }))
+}
+
+next_event <- function(d, i) {
+  k <- length(events[[i]])
+  t_last <- if (k == 0) 0 else events[[i]][k]
+  d <- d[d$time >= t_last, ]
+  target <- d$cumhaz[1] + thresholds[i, k + 1]
+  j <- which(d$cumhaz >= target)[1]
+  if (is.na(j)) return(NA_real_)
+  approx(d$cumhaz[(j - 1):j], d$time[(j - 1):j], xout = target)$y
+}
+
+n_round <- 0
+while (any(active)) {
+  n_round <- n_round + 1
+  ids <- which(active)
+  # rxSolve keeps the numeric ids of the input data.
+  sol <- solve_typ(build_events(ids))
+  for (i in ids) {
+    t_new <- next_event(sol[sol$id == i, ], i)
+    if (is.na(t_new) || length(events[[i]]) >= max_events - 1) {
+      active[i] <- FALSE
+    } else {
+      events[[i]] <- c(events[[i]], t_new)
+    }
+  }
+}
+n_ev <- lengths(events)
+stopifnot(all(n_ev < max_events - 1))
+first_ev <- vapply(events, function(x) if (length(x)) x[1] else 800, numeric(1))
+```
+
+```{r rtte-summary}
+data.frame(
+  Quantity = c("Patients with at least one improvement by week 800 (%)",
+               "Improvement events per patient over 800 weeks (mean)",
+               "Improvement events per patient over 800 weeks (median)"),
+  Simulation = c(100 * mean(n_ev > 0), mean(n_ev), median(n_ev)),
+  `Population expectation` = c(100 * (1 - pop_all$S[pop_all$time == 800]), NA, NA),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2)
+```
+
+The supplement's simulated dataset, generated by the authors from the same
+model with 800 weeks of follow-up for every patient, has 412 improvement events
+in 116 patients (3.6 per patient) and 79 patients (68%) with at least one. The
+virtual cohort here differs from the authors' (18.1% rather than 9.5% of
+patients receive a second atypical antipsychotic), so the figures are
+comparable in size rather than equal. The mean is dominated by a few patients
+with a large random effect (one patient in the authors' dataset has 66
+events), so it varies widely between replicates: when the maintainers re-ran
+this simulation on the covariates of the supplement's dataset, three
+replicates gave 3.5, 6.3 and 3.5 events per patient (median 2) and 72-78% of
+patients with at least one. The observed study cannot be compared
+directly because most patients were followed for far less than 800 weeks.
+
+```{r fig-km-sim, fig.cap = "Kaplan-Meier curve of the simulated time to the first improvement (step) against the population survival (line)."}
+km <- survival::survfit(survival::Surv(first_ev, n_ev > 0) ~ 1)
+km_df <- data.frame(time = c(0, km$time), S = c(1, km$surv))
+ggplot() +
+  geom_step(data = km_df, aes(time, 100 * S)) +
+  geom_line(data = pop_all, aes(time, 100 * S), colour = "steelblue", linewidth = 1) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time after initiating clozapine treatment (weeks)",
+       y = "Patients with positive symptoms (%)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Model code over printed equation.** Equation (5) and Tables 2 and 4 print
+  the Weibull hazard as `h(t) = theta1 * exp(theta2 * ln t)`, i.e.
+  `theta1 * t^theta2`. With the Table 5 estimates that form gives a hazard of
+  about 0.66 per week at 800 weeks, which would leave almost no patient
+  without an improvement, contradicting Figure 2. The supplement's control
+  stream, which the authors ran with these estimates, uses the standard
+  Weibull form `lam * gam * (lam * t)^(gam - 1)` with the clock reset at each
+  event, and that form reproduces Figure 2. The packaged model follows the
+  control stream.
+* **Centring values.** The control stream centres age at 40.8 years and the
+  six-month cumulative dose at 34.15 g; the paper's text and Table 4 round
+  these to 41 years and 34 g. The control-stream values are used.
+* **Parameter precision.** Values are the control stream's `$THETA` /
+  `$OMEGA` (an evaluation-only run at the final estimates); each rounds to the
+  Table 5 entry.
+* **Figure 1 is the base model.** Figure 1 shows an increasing hazard, near
+  zero at week 0. It is labelled as the Weibull *base* model, whose estimates
+  are not reported. The final model's shape (0.853 < 1) gives a slowly falling
+  hazard, so Figure 1 is not reproduced; the hazard plot above shows the final
+  model instead.
+* **Time-varying age.** The control stream reads age from every record, and the
+  supplement's simulated dataset carries the age at each follow-up, rising over
+  follow-up. The vignette adds the elapsed time (weeks / 52.1786) to a baseline
+  age. Whether Table 1's mean age of 41.4 years is the baseline age or an
+  average over records is not stated; it is used as the baseline mean.
+* **Clock reset as a covariate.** NONMEM's `TP` (time of the previous event,
+  set in `$ERROR`) is supplied as the data column `T_PREVEVENT`, because
+  rxode2 has no record-flag mechanism to update it inside the model. Set it to
+  0 throughout to obtain the time-to-first-event survival function.
+* **Covariate distributions.** The six-month cumulative dose is not tabulated;
+  its spread is taken from the supplement's simulated dataset (log-scale SD
+  0.62) and its median from the control-stream centring value. The second
+  atypical antipsychotic is time-fixed with the Table 1 prevalence.
+* **Screened covariates.** Statins (univariate HR 0.28) failed forward
+  inclusion (Table 4, p = 0.0606). Sex, race, smoking, body mass index, the
+  clozapine total daily dose, once-daily dosing, typical antipsychotics,
+  anticonvulsants, benzhexol and benzodiazepines were not significant in the
+  univariate screen (Table 3). None is in the model.
+* **Residual error.** The source fits the RTTE likelihood directly
+  (`$ESTIMATION ... LIKE`), so there is no observation-error model. `addSd`
+  is a placeholder on `sur` so that nlmixr2 accepts the model; it is not from
+  the source and has no role in simulation.
+* **Visual predictive check.** The paper's 95% prediction intervals come from
+  1000 simulated replicates of the observed design with its censoring. This
+  vignette compares the population survival with the observed Kaplan-Meier
+  curve instead, which needs neither the individual follow-up times nor the
+  covariate records, neither of which is published.
