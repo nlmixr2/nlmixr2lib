@@ -8666,6 +8666,8 @@ navbar:
         href: articles/Cerqueira_2025_resveratrol.html
       - text: "Resveratrol rat oral (Cerqueira 2025)"
         href: articles/Cerqueira_2025_resveratrol.html
+      - text: "Retrorsine rifampicin pbpk (Lehmann 2024)"
+        href: articles/Lehmann_2024_retrorsine_rifampicin_pbpk.html
       - text: "Revefenacin (Lo 2021)"
         href: articles/Lo_2021_revefenacin.html
       - text: "Rezafungin (Roepcke 2023)"
@@ -13266,6 +13268,7 @@ articles:
   - articles/Leegwater_2022_remdesivir
   - articles/Leegwater_2025_cotrimoxazole
   - articles/Leger_2004_topotecan
+  - articles/Lehmann_2024_retrorsine_rifampicin_pbpk
   - articles/Lehr_2010_tesofensine
   - articles/Lei_2017_marbofloxacin
   - articles/Lei_2017b_marbofloxacin
