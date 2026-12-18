@@ -8416,6 +8416,8 @@ navbar:
         href: articles/Yaghini_2021_quantumDot.html
       - text: "Quercetin rabbit (DominguezMore 2024)"
         href: articles/DominguezMore_2024_rutin_physalis.html
+      - text: "Quetiapine (Zheng 2024)"
+        href: articles/Zheng_2024_quetiapine.html
       - text: "Quetiapine rat (Dias 2024)"
         href: articles/Dias_2024_quetiapine_rat.html
       - text: "Quinidine (Fattinger 1991)"
@@ -15170,6 +15172,7 @@ articles:
   - articles/Zheng_2016_sifalimumab
   - articles/Zheng_2018_azithromycin
   - articles/Zheng_2020_CNTO5048_mouse_mpbpk
+  - articles/Zheng_2024_quetiapine
   - articles/Zhi_2018_cefathiamidine
   - articles/Zhong_2026_abatacept
   - articles/Zhou_2010_digoxin
