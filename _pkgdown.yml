@@ -9804,6 +9804,8 @@ navbar:
         href: articles/MohammedAli_2023_tacrolimus.html
       - text: "Tacrolimus (MohammedAli 2025)"
         href: articles/MohammedAli_2025_tacrolimus.html
+      - text: "Tacrolimus (Oku 2025)"
+        href: articles/Oku_2025_tacrolimus.html
       - text: "Tacrolimus (Passey 2011)"
         href: articles/Passey_2011_tacrolimus.html
       - text: "Tacrolimus (Pei 2023)"
@@ -13803,6 +13805,7 @@ articles:
   - articles/Okada_2024_triazolam
   - articles/Okada_2025_rocatinlimab
   - articles/Okamoto_2021_vedolizumab
+  - articles/Oku_2025_tacrolimus
   - articles/Okubo_2021_apremilast
   - articles/Okumura_2025_ergothioneine_pbpk
   - articles/Olafuyi_2025_propyleneGlycol
