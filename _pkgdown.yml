@@ -7946,6 +7946,8 @@ navbar:
         href: articles/Jun_2020_phenytoin.html
       - text: "Phenytoin winterTozer (Jun 2020)"
         href: articles/Jun_2020_phenytoin.html
+      - text: "Phosphatidylethanol (White 2025)"
+        href: articles/White_2025_phosphatidylethanol.html
       - text: "Phosphocreatine (He 2020)"
         href: articles/He_2020_phosphocreatine.html
       - text: "Pibrentasvir (Thakre 2026)"
@@ -14825,6 +14827,7 @@ articles:
   - articles/Westra_2019_vancomycin
   - articles/Westra_2025_osimertinib
   - articles/White_2022_alfaxalone_rat
+  - articles/White_2025_phosphatidylethanol
   - articles/Wi_2017_teicoplanin
   - articles/Wicha_2017_linezolid_meropenem_vancomycin
   - articles/Wicha_2018_rifampicin

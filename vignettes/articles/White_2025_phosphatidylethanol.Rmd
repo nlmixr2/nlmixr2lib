@@ -1,0 +1,426 @@
+---
+title: "Phosphatidylethanol (White 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Phosphatidylethanol (White 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("White_2025_phosphatidylethanol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("White_2025_phosphatidylethanol"))$description`
+* Article: [Drug Alcohol Rev. 2025;44(1):80-89](https://doi.org/10.1111/dar.13947) (PMCID: PMC11743193; PMID: 39285670)
+* Supporting Information: Data S1 (NONMEM 7.5.1 control file and Figures S1-S2, distributed with the open-access article)
+
+# Population
+
+White et al. (2025) recruited 29 healthy adult usual drinkers in Perth, Western Australia (PathWest Laboratory Medicine / Sir Charles Gairdner and Osborne Park Hospital) who agreed to abstain voluntarily from alcohol for 4 weeks, with weekly blood sampling on days 0, 7, 14, 21, and 28 (5 planned collections; 143 total specimens collected). Six participants had at most one specimen above the assay lower limit of quantitation (LLOQ = 8 ug/L of erythrocytes) and were excluded; three post-drinking samples from two participants who logged alcohol consumption on days 18 (~30 g) and 27 (~80 g) and four late samples below the limit of detection (LOD = 4 ug/L) were excluded from model building.
+
+The final population pharmacokinetic dataset comprised 107 quantifiable erythrocyte phosphatidylethanol (PEth) observations from 23 participants (21 fully abstinent over 4 weeks plus pre-drinking observations from the 2 participants who resumed drinking). Baseline demographics (Table 1 of White et al. 2025) were: 15 females (65%) and 8 males (35%); median age 49 years (IQR 34-59, range 19-74); median weight 79 kg (IQR 68-89, range 47-121); median height 173 cm (IQR 163-175, range 153-190); median red blood cell count 4.7 x 10^12/L (IQR 4.5-5.0, range 3.7-5.5); median haematocrit 42% (IQR 40-44, range 36-49); median mean cell volume 89.7 fL (IQR 87.9-92.5, range 82-100); median reticulocyte percentage 1.2% (IQR 1.0-1.4, range 0.5-2.4); and recalled prior 7-day alcohol intake (n = 14) median 48 g/day (IQR 32-73, range 14-139). Forward-inclusion covariate screening (delta OFV > 3.84, p < 0.05) on PEth half-life identified no statistically significant demographic or haematological covariates.
+
+The same population metadata is stored on the model object and accessible via `rxode2::rxode(readModelDb("White_2025_phosphatidylethanol"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in `inst/modeldb/specificDrugs/White_2025_phosphatidylethanol.R`. The table below summarises every parameter and equation alongside its source location and dimensional consistency.
+
+| Equation / parameter | Value (units) | Source location |
+|----------------------|---------------|-----------------|
+| `lrbase` | `log(109)` (ug/L) | Table 3, 'Initial PEth' = 109 ug/L (bootstrap median 108, 95% CI 81.0-144); Data S1 `$THETA(1) = 109` |
+| `lkel` | `log(log(2) / (190 / 24))` = `log(0.08756)` (1/day) | Data S1 `$THETA(2) = 190` h (7.917 days) with Eq. 1 `t1/2 = ln(2)/k`; Table 3 't1/2' = 7.9 days [7.6-8.2], 'k' = 0.088 day^-1 (0.085-0.091) |
+| `etalrbase` | `0.494` (variance) | Data S1 `$OMEGA(1) 'INITIALPPV' = 0.494`; Table 3 IIV initial PEth = 70% CV (`100 * sqrt(0.494) = 70.3%`, bootstrap 68 [52-82], shrinkage 0.4%) |
+| `etalkel` | `0.00626` (variance) | Data S1 `$OMEGA(2) 'T12PPV' = 0.00626`; Table 3 IIV t1/2 = 7.9% CV (`100 * sqrt(0.00626) = 7.91%`, bootstrap 8.0 [6.0-10], shrinkage 16%) |
+| `expSd` | `sqrt(0.00727)` = `0.08526` (unitless) | Data S1 `$SIGMA = 0.00727`, `$ERROR: Y = LOG(F) + ERR(1)*W` (`W = 1`); Table 3 residual variability = 8.5% CV (bootstrap 9.0 [7.0-10], shrinkage 20%) |
+| `rbase <- exp(lrbase + etalrbase)` | ug/L | Section 2.3 and Data S1 `$PK: F1 = THETA(1)*EXP(ETA(1))` with `S1 = 1` |
+| `kel <- exp(lkel + etalkel)` | 1/day | Section 2.3 Eq. 1 and Data S1 `$PK: T12 = THETA(2)*EXP(ETA(2)); K = LOG(2)/T12` |
+| `central(0) <- rbase` | ug/L | Equivalent to Data S1 `ADVAN1 TRANS1` unit bolus at t = 0 scaled by `F1 = rbase` and `S1 = 1` |
+| `d/dt(central) <- -kel * central` | ug/(L*day) | Section 2.3 and Data S1 `ADVAN1 TRANS1` one-compartment first-order elimination |
+| `Cc <- central; Cc ~ lnorm(expSd)` | ug/L | Section 2.3 and Data S1 `$ERROR: Y = LOG(F) + ERR(1)*W` |
+
+Dimensional check: `central` and `rbase` carry units of `ug/L`, `kel` carries `1/day`, so `d/dt(central) = -kel * central` has units `ug/(L*day)`, matching `[central]/[time]`. No covariates enter the final model; the eight screened-and-excluded covariates are recorded in `covariatesDataExcluded`.
+
+# Virtual cohort and simulation
+
+Original individual observations are not publicly available. Below we simulate a 200-subject virtual abstinent cohort over days 0 to 30 (using the maximum recommended cohort size of 200 participants per arm) with no exogenous dosing (`evid = 0`, observing the `central` ODE state directly). We also run a deterministic typical-value solve (`rxode2::zeroRe()`) to verify exact agreement with the analytical first-order washout `C(t) = 109 * exp(-kel * t)`.
+
+```{r simulate}
+mod <- readModelDb("White_2025_phosphatidylethanol")
+ui  <- rxode2::rxode(mod)
+
+# 1. Deterministic typical-value verification against closed-form first-order washout
+ev_typ <- tibble::tibble(
+  id   = 1L,
+  time = seq(0, 30, by = 1),
+  evid = 0L,
+  cmt  = "central"
+)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(ui),
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+
+kel_exact <- log(2) / (190 / 24)
+cc_exact  <- 109 * exp(-kel_exact * sim_typ$time)
+rel_err_typ <- max(abs(sim_typ$Cc / cc_exact - 1))
+# Measured ~1.7e-10 under LSODA with rtol = 1e-10, atol = 1e-12
+stopifnot(rel_err_typ < 1e-8)
+
+# 2. Stochastic virtual cohort (n = 200 abstinent subjects, days 0 to 30)
+set.seed(202501)
+n_sub <- 200L
+events <- tidyr::crossing(
+  id   = seq_len(n_sub),
+  time = seq(0, 30, by = 1)
+) |>
+  dplyr::mutate(
+    evid      = 0L,
+    cmt       = "central",
+    treatment = "Abstinent cohort"
+  )
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(ui, events = events, keep = "treatment") |>
+  as.data.frame()
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+The deterministic typical-value ODE trajectory matches the analytical solution `109 * exp(-kel * t)` to a maximum relative error of `r signif(rel_err_typ, 3)` across days 0-30, with day-0 PEth = `r round(sim_typ$Cc[sim_typ$time == 0], 1)` ug/L and day-28 PEth = `r round(sim_typ$Cc[sim_typ$time == 28], 2)` ug/L (`r round(100 * sim_typ$Cc[sim_typ$time == 28] / sim_typ$Cc[sim_typ$time == 0], 1)`% of baseline).
+
+# Replicate published figures
+
+## Figure 1: Individual and normalised PEth washout trajectories
+
+Figure 1 of White et al. (2025) displays the 23 abstinent participants' weekly log-linear erythrocyte PEth concentrations (panel a) and concentrations normalised to each subject's day-0 value (panel b) over days 0-28. Below we plot the first 23 simulated participants from the virtual cohort sampled weekly (days 0, 7, 14, 21, 28) using simulated observed concentrations (`sim`, including residual error).
+
+```{r figure-1}
+# Replicates Figure 1 of White 2025: 23-subject weekly measured and normalised PEth profiles.
+weekly_23 <- sim |>
+  dplyr::filter(id <= 23L, time %in% c(0, 7, 14, 21, 28)) |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(peth_norm_pct = 100 * sim / sim[time == 0]) |>
+  dplyr::ungroup()
+
+fig1_long <- weekly_23 |>
+  dplyr::select(id, time, Measured = sim, Normalised = peth_norm_pct) |>
+  tidyr::pivot_longer(
+    cols = c(Measured, Normalised),
+    names_to = "panel",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    panel = factor(
+      panel,
+      levels = c("Measured", "Normalised"),
+      labels = c("(a) Erythrocyte PEth (ug/L)", "(b) PEth (% Normalised to Day 0)")
+    )
+  )
+
+ggplot(fig1_long, aes(x = time, y = value, group = id)) +
+  geom_line(alpha = 0.7, linewidth = 0.45) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 7, 14, 21, 28)) +
+  scale_y_log10() +
+  labs(
+    x = "Duration (days)",
+    y = NULL,
+    title = "Figure 1 -- Simulated individual measured and normalised PEth elimination (n = 23)",
+    caption = "Replicates Figure 1a-b of White et al. (2025)."
+  ) +
+  theme_bw()
+```
+
+## Figure 2a: Clinical abstinence nomogram (99.9% prediction interval)
+
+White et al. (2025) simulated 100,000 subjects from the final model to resolve the 99.9th percentile of paired normalised PEth (`C_obs(t) / C_obs(0)` x 100%) over days 0-30. Because `log(C_obs(t) / C_obs(0)) = -kel_i * t + (eps_t - eps_0)` where `kel_i = kel_pop * exp(eta_k)` (`eta_k ~ N(0, 0.00626)`) and `eps_t - eps_0 ~ N(0, 2 * 0.00727)`, we evaluate the exact model-implied 50th and 99.9th percentiles by Gauss-Hermite / fine-grid numerical integration over `eta_k` (deterministic, exact, and instantaneous) and overlay the 23-subject weekly trajectories from `sim`.
+
+```{r figure-2a}
+# Replicates Figure 2a of White 2025: paired-measurement abstinence nomogram (median and 99.9% PI).
+sd_eta_k  <- sqrt(0.00626)
+sd_diff_e <- sqrt(2 * 0.00727)
+
+# Compute exact CDF of R(t) = exp(-kel_pop * exp(eta_k) * t + delta_eps) via numerical quadrature
+# over eta_k in [-7*sd, +7*sd] (exact to >10 digits).
+eta_grid <- seq(-7 * sd_eta_k, 7 * sd_eta_k, length.out = 401)
+d_eta    <- diff(eta_grid[1:2])
+w_eta    <- dnorm(eta_grid, mean = 0, sd = sd_eta_k) * d_eta
+w_eta    <- w_eta / sum(w_eta)
+kel_grid <- kel_exact * exp(eta_grid)
+
+nomogram_q <- function(day, prob) {
+  f_cdf <- function(x) {
+    sum(w_eta * pnorm((x + kel_grid * day) / sd_diff_e)) - prob
+  }
+  exp(uniroot(f_cdf, interval = c(-10, 3), tol = 1e-10)$root) * 100
+}
+
+days_nomo <- seq(0, 30, by = 1)
+nomogram_df <- tibble::tibble(
+  time      = days_nomo,
+  median_pc = vapply(days_nomo, nomogram_q, numeric(1), prob = 0.50),
+  pi999_pc  = vapply(days_nomo, nomogram_q, numeric(1), prob = 0.999)
+)
+
+# Deterministic check of key nomogram landmarks against Figure 2a of White et al. (2025):
+# Day 0: median = 100%, 99.9% PI = exp(qnorm(0.999) * sqrt(2 * 0.00727)) * 100 = 145.2%
+# Day 7: median = 54.2%, 99.9% PI = 81.3%; Day 28: median = 8.6%, 99.9% PI = 16.5%
+stopifnot(abs(nomogram_df$pi999_pc[nomogram_df$time == 0]  - 145.15) < 0.2)
+stopifnot(abs(nomogram_df$pi999_pc[nomogram_df$time == 28] - 16.50)  < 0.5)
+
+ggplot() +
+  geom_line(
+    data = weekly_23,
+    aes(x = time, y = peth_norm_pct, group = id),
+    colour = "grey65",
+    linewidth = 0.4
+  ) +
+  geom_line(
+    data = nomogram_df,
+    aes(x = time, y = median_pc, linetype = "Median (50th percentile)"),
+    colour = "black",
+    linewidth = 0.9
+  ) +
+  geom_line(
+    data = nomogram_df,
+    aes(x = time, y = pi999_pc, linetype = "99.9% prediction interval"),
+    colour = "black",
+    linewidth = 0.9
+  ) +
+  scale_linetype_manual(
+    values = c("Median (50th percentile)" = "solid", "99.9% prediction interval" = "dashed"),
+    name = NULL
+  ) +
+  scale_x_continuous(breaks = c(0, 7, 14, 21, 28)) +
+  scale_y_log10(breaks = c(5, 10, 20, 50, 100, 200), limits = c(4, 220)) +
+  labs(
+    x = "Duration (days)",
+    y = "PEth (% Normalised)",
+    title = "Figure 2a -- Nomogram of PEth elimination with 99.9% prediction interval",
+    caption = "Replicates Figure 2a of White et al. (2025). Grey lines: 23 simulated abstinent individuals."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r nomogram-table}
+nomogram_df |>
+  dplyr::filter(time %in% c(0, 7, 14, 21, 28, 30)) |>
+  dplyr::mutate(
+    median_pc = round(median_pc, 1),
+    pi999_pc  = round(pi999_pc, 1)
+  ) |>
+  dplyr::rename(
+    "Duration (days)"              = time,
+    "Simulated median (% of Day 0)" = median_pc,
+    "99.9% PI upper bound (% of Day 0)" = pi999_pc
+  ) |>
+  knitr::kable(
+    caption = "Model-implied paired-PEth abstinence nomogram thresholds (Figure 2a of White et al. 2025).",
+    align = c("r", "r", "r")
+  )
+```
+
+## Figure S2: Visual predictive check vs. Table 2 observations
+
+Figure S2 in the Supporting Information presents the 10th, 50th, and 90th percentiles of erythrocyte PEth over days 0-28 on a log10 scale. Below we plot the simulated 10th, 50th, and 90th percentiles from the 200-subject virtual cohort together with the published observed medians and interquartile ranges from Table 2 of White et al. (2025).
+
+```{r figure-s2}
+# Replicates Figure S2 of White 2025: VPC of erythrocyte PEth (ug/L) over days 0-28.
+vpc_df <- sim |>
+  dplyr::filter(time <= 28) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q10 = quantile(sim, 0.10, na.rm = TRUE),
+    q50 = quantile(sim, 0.50, na.rm = TRUE),
+    q90 = quantile(sim, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+table2_obs <- tibble::tribble(
+  ~time, ~obs_median, ~obs_q25, ~obs_q75, ~obs_norm_med, ~obs_norm_iqr,
+   0.00, 112,          62,      189,      100,           "100",
+   7.04,  59,          30,       87,       50,           "47-53",
+  14.00,  32,          17,       55,       27,           "25-31",
+  21.01,  19,          19,       57,       16,           "13-19",
+  27.96,  15,          11,       32,        9,           "8-10"
+)
+
+ggplot(vpc_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "grey80", alpha = 0.5) +
+  geom_line(aes(y = q50), colour = "black", linewidth = 0.9) +
+  geom_line(aes(y = q10), colour = "black", linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = q90), colour = "black", linetype = "dashed", linewidth = 0.6) +
+  geom_pointrange(
+    data = table2_obs,
+    aes(x = time, y = obs_median, ymin = obs_q25, ymax = obs_q75),
+    colour = "steelblue4",
+    size = 0.55
+  ) +
+  scale_x_continuous(breaks = c(0, 7, 14, 21, 28)) +
+  scale_y_log10(limits = c(3, 600)) +
+  labs(
+    x = "Duration (days)",
+    y = "Erythrocyte PEth (ug/L)",
+    title = "Figure S2 -- Simulated VPC (10th, 50th, 90th percentiles) vs. Table 2 observations",
+    caption = "Replicates Figure S2 of White et al. (2025). Blue points/bars: published Table 2 medians and IQRs."
+  ) +
+  theme_bw()
+```
+
+```{r table2-comparison}
+sim_weekly <- sim |>
+  dplyr::filter(time %in% c(0, 7, 14, 21, 28)) |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(norm_pct = 100 * sim / sim[time == 0]) |>
+  dplyr::ungroup() |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    sim_med_iqr = sprintf(
+      "%.0f [%.0f-%.0f]",
+      median(sim), quantile(sim, 0.25), quantile(sim, 0.75)
+    ),
+    sim_norm_iqr = sprintf(
+      "%.0f [%.0f-%.0f]",
+      median(norm_pct), quantile(norm_pct, 0.25), quantile(norm_pct, 0.75)
+    ),
+    .groups = "drop"
+  )
+
+table2_cmp <- table2_obs |>
+  dplyr::mutate(
+    day_nom = round(time),
+    pub_med_iqr = sprintf("%.0f [%.0f-%.0f]", obs_median, obs_q25, obs_q75),
+    pub_norm = ifelse(day_nom == 0, "--", sprintf("%.0f [%s]", obs_norm_med, obs_norm_iqr))
+  ) |>
+  dplyr::left_join(sim_weekly, by = c("day_nom" = "time")) |>
+  dplyr::select(day_nom, pub_med_iqr, sim_med_iqr, pub_norm, sim_norm_iqr)
+
+table2_cmp |>
+  dplyr::rename(
+    "Nominal day"                 = day_nom,
+    "Published PEth (ug/L)"       = pub_med_iqr,
+    "Simulated PEth (ug/L)"       = sim_med_iqr,
+    "Published normalised (%)"    = pub_norm,
+    "Simulated normalised (%)"    = sim_norm_iqr
+  ) |>
+  knitr::kable(
+    caption = "Simulated (n = 200) vs. published Table 2 weekly erythrocyte PEth concentrations and day-0 normalised percentages (median [IQR]).",
+    align = c("r", "r", "r", "r", "r")
+  )
+```
+
+# PKNCA validation
+
+Because PEth elimination during abstinence is a mono-exponential washout with no administered dose, we apply PKNCA directly to the concentration-time profiles (`Cc ~ time | treatment + id`, `concu = "ug/L"`, `timeu = "day"`) over days 0-28 to verify initial concentration (`cmax` at day 0), terminal elimination rate constant (`lambda.z`), terminal half-life (`half.life`), `auclast`, and `aucinf.obs`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc), time <= 28) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "day"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = 28,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  lambda.z   = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published estimates
+
+Table 3 of White et al. (2025) reports the population initial PEth concentration (109 ug/L), elimination half-life (7.9 days), and elimination rate constant (`k` = 0.088 1/day). The table below compares the PKNCA-derived values from the 200-subject simulated cohort against those published estimates.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,          ~cmax, ~half.life, ~lambda.z,
+  "Abstinent cohort",  109,   7.9,        0.088
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(cmax = "ug/L", half.life = "day", lambda.z = "1/day"),
+  tolerance_pct = 20
+)
+
+# Deterministic PKNCA check on typical-value trajectory (thread-count independent)
+typ_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc), time <= 28) |>
+  dplyr::mutate(treatment = "Typical subject") |>
+  dplyr::select(id, time, Cc, treatment)
+typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(typ_nca, Cc ~ time | treatment + id, concu = "ug/L", timeu = "day"),
+    intervals = intervals
+  )
+)
+typ_vals <- typ_res$result |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tibble::deframe()
+stopifnot(abs(typ_vals[["cmax"]]      - 109)             / 109             < 1e-4)
+stopifnot(abs(typ_vals[["half.life"]] - 190 / 24)        / (190 / 24)      < 1e-4)
+stopifnot(abs(typ_vals[["lambda.z"]]  - log(2)/(190/24)) / (log(2)/(190/24)) < 1e-4)
+
+# Cohort-level sanity bounds (wide enough to hold across all solver thread counts;
+# typical Monte Carlo SE for n = 200 is ~0.7% on half.life / lambda.z and ~6.2% on Cmax).
+res_df <- as.data.frame(nca_res$result)
+med_hl <- median(res_df$PPORRES[res_df$PPTESTCD == "half.life"], na.rm = TRUE)
+med_lz <- median(res_df$PPORRES[res_df$PPTESTCD == "lambda.z"],  na.rm = TRUE)
+stopifnot(abs(med_hl - 7.9)   / 7.9   < 0.10)
+stopifnot(abs(med_lz - 0.088) / 0.088 < 0.10)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (n = 200, PKNCA) vs. published Table 3 PEth kinetic estimates. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All simulated NCA metrics agree closely with the published population estimates (well within the 20% tolerance threshold), and the deterministic typical-value PKNCA check recovers `Cmax = 109 ug/L`, `t1/2 = 7.92 days` (`190/24` days), and `lambda.z = 0.0876 1/day` to better than 0.01%.
+
+# Assumptions and deviations
+
+- **Initial-state formulation vs. NONMEM `ADVAN1` bioavailability trick:** In Data S1, the authors implemented initial PEth concentration in NONMEM `ADVAN1 TRANS1` by fixing the distribution scale `S1 = 1` and setting `F1 = THETA(1) * EXP(ETA(1))` on a unit bolus at time 0. In `nlmixr2lib`, this is encoded directly as `central(0) <- rbase` with `d/dt(central) <- -kel * central` and `Cc <- central`, which is mathematically identical and allows users to simulate abstinence washout directly without supplying a dummy dose record.
+- **Time unit and parameterisation (`lkel` in `1/day` vs. Data S1 `T12` in hours):** Data S1 reports `$THETA(2) = 190` in hours (`190 / 24 = 7.917` days), whereas the main text, Tables 2-3, and all figures report time in days (`t1/2 = 7.9` days, `k = 0.088` day^-1). The packaged model adopts `time = "day"` and sets `lkel <- log(log(2) / (190 / 24))` (`0.08756` 1/day), matching the 3-significant-figure NONMEM estimate while rounding identically to Table 3's `t1/2 = 7.9` days and `k = 0.088` day^-1. Because `etalkel` is an independent symmetric normal random effect, `exp(+etalkel)` on `kel = ln(2)/t1/2` has the exact same distribution as `exp(ETA(2))` on `T12`.
+- **IIV and residual-error variance reporting:** Table 3 converts diagonal `$OMEGA` and `$SIGMA` variances to `%CV` using the small-variance approximation `100 * sqrt(variance)` (`70%`, `7.9%`, `8.5%`) rather than `100 * sqrt(exp(variance) - 1)`. The packaged model retains the exact Data S1 variances (`0.494`, `0.00626`, and `expSd = sqrt(0.00727) = 0.08526`), which reproduce the published pcVPC (Figure S2) and 99.9% prediction-interval nomogram (Figure 2a).
+- **Residual error structure:** Data S1 `$ERROR` specifies log-transform-both-sides (`Y = LOG(F) + ERR(1)*W` with `W = 1`), implemented directly on the linear concentration scale as `Cc ~ lnorm(expSd)`.
+- **Observed vs. simulated week-3/week-4 medians:** In Table 2, four late observations fell below the assay LOD (4 ug/L) and were omitted from the observed summary statistics (n = 21 at week 3, n = 17 at week 4), slightly upward-biasing the observed week-4 median (15 ug/L) relative to uncensored model simulations (~9.5 ug/L), while day-0 normalised medians (9% [8-10%] vs. ~9% simulated) agree closely.
+- **Screened covariates:** Gender, age, height, weight (baseline), and red blood cell count, haematocrit, mean cell volume, and reticulocyte percentage (time-varying) did not meet forward-inclusion significance (`delta OFV > 3.84`, `p < 0.05`) and are recorded in `covariatesDataExcluded`.
+- **Literature / errata check:** No erratum, corrigendum, or retraction notice was linked in the PMC XML record (`PMC11743193`, last PMC update 2026-06-01).
