@@ -10892,6 +10892,8 @@ navbar:
         href: articles/MarquesMinana_2010_vancomycin.html
       - text: "Vancomycin (Moore 2016)"
         href: articles/Moore_2016_vancomycin.html
+      - text: "Vancomycin (Mulla 2005)"
+        href: articles/Mulla_2005_vancomycin.html
       - text: "Vancomycin (Mulubwa 2020)"
         href: articles/Mulubwa_2020_vancomycin.html
       - text: "Vancomycin (Munir 2021)"
@@ -13682,6 +13684,7 @@ articles:
   - articles/Mulder_2025_ribavirin
   - articles/Mulford_2026_vonoprazan
   - articles/Muliaditan_2025_mab_mpbpk
+  - articles/Mulla_2005_vancomycin
   - articles/Muller_2007_penicillin_G
   - articles/Muller_2008_amoxicillin
   - articles/Muller_2009_amoxicillin
