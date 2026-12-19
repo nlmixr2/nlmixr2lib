@@ -2738,6 +2738,8 @@ navbar:
         href: articles/Lu_2024_desflurane.html
       - text: "Desflurane pig mixedvenous (Lu 2024)"
         href: articles/Lu_2024_desflurane.html
+      - text: "Desipramine (Asiimwe 2024)"
+        href: articles/Asiimwe_2024_desipramine.html
       - text: "Desipramine pbpk (Samant 2017)"
         href: articles/Samant_2017_desipramine_pbpk.html
       - text: "Desmethylsertraline dQTcF (Abbas 2020)"
@@ -11664,6 +11666,7 @@ articles:
   - articles/Asberg_2020_iohexol
   - articles/Ashraf_2018_s_ketamine_ticlopidine
   - articles/Ashraf_2024_codeine
+  - articles/Asiimwe_2024_desipramine
   - articles/Asiimwe_2025_trastuzumab_ADCs_mbma
   - articles/Asimus_2007_artemisinin
   - articles/AsinPrieto_2021_hepatitisB_qsp

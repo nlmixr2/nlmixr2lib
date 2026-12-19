@@ -1,0 +1,502 @@
+---
+title: "Desipramine (Asiimwe 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Desipramine (Asiimwe 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Asiimwe_2024_desipramine")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [The AAPS Journal (2024) 26:63](https://doi.org/10.1208/s12248-024-00934-6)
+* Supplementary Information (MOESM1, Tables S1-S10 and Figs. S1-S6): [12248_2024_934_MOESM1_ESM.docx](https://static-content.springer.com/esm/art%3A10.1208%2Fs12248-024-00934-6/MediaObjects/12248_2024_934_MOESM1_ESM.docx)
+* Supplementary Code (MOESM2, NONMEM `run12.mod`/`run12.lst`/`run12.ext` and R/rxode2 scripts): [12248_2024_934_MOESM2_ESM.zip](https://static-content.springer.com/esm/art%3A10.1208%2Fs12248-024-00934-6/MediaObjects/12248_2024_934_MOESM2_ESM.zip)
+
+# Population
+
+The structural population pharmacokinetic model in Asiimwe et al. (2024) was
+developed from 114 healthy adult volunteers (CYP2D6 normal/extensive
+metabolizers) pooled across the desipramine-only control arms of seven
+drug-drug interaction studies (1,121 plasma desipramine concentration
+observations per MOESM2 `run12.lst`; expanding the 108-subject dataset of
+Gueorguieva et al. 2010). Baseline demographics are summarized in MOESM1
+Table S1:
+
+* Age: mean (SD) 44.0 (12.7) years, median 43.0 years (range 21.0-75.0 years).
+* Body weight: mean (SD) 74.6 (12.0) kg, median 76.4 kg (range 47.2-101 kg).
+* Body mass index: mean (SD) 25.5 (3.39) kg/m^2, median 25.4 kg/m^2 (range 18.5-34.7 kg/m^2).
+* Fat-free mass: mean (SD) 51.7 (10.5) kg, median 52.1 kg (range 32.5-72.5 kg).
+* Sex: 57 female (50.0%) and 57 male (50.0%).
+* Race: 97 Caucasian (85.1%) and 17 Other (14.9%).
+* Lifestyle covariates: 30 smokers (26.3%) and 46 alcohol users (40.4%).
+* Oral desipramine single-dose regimens: 50 mg (69 subjects receiving an unspecified 50-mg tablet and 34 subjects receiving two 25-mg Pertofran tablets; 103 subjects total) or 75 mg (11 subjects receiving a 75-mg Norpramin tablet).
+
+The same metadata are stored programmatically on the model object via
+`rxode2::rxode(readModelDb("Asiimwe_2024_desipramine"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in
+`inst/modeldb/specificDrugs/Asiimwe_2024_desipramine.R`. The table below
+collects all parameters, fixed physiological constants, and structural
+equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lclint` (`CLint`) | `log(482.217)` L/h | Asiimwe 2024 Table I (`482.217`, RSE 6.7%); MOESM2 `run12.ext` `THETA1 = 482.233` |
+| `lktr` (`KTR`) | `log(1.265)` 1/h | Asiimwe 2024 Table I (`1.265`, RSE 3.7%); MOESM2 `run12.ext` `THETA2 = 1.26482` |
+| `lvc` (`Vc`) | `log(891.995)` L | Asiimwe 2024 Table I (`891.995`, RSE 5.2%); MOESM2 `run12.ext` `THETA3 = 892.036` |
+| `lvp` (`Vp`) | `log(368.922)` L | Asiimwe 2024 Table I (`368.922`, RSE 10.9%); MOESM2 `run12.ext` `THETA4 = 368.922` |
+| `lq` (`Q`) | `log(79.034)` L/h | Asiimwe 2024 Table I (`79.034`, RSE 18.6%); MOESM2 `run12.ext` `THETA6 = 79.0330` |
+| `lfdepot` (`BIO`) | `fixed(log(1))` | MOESM2 `run12.mod` `$THETA(5) = (1) FIX ;BIO`, `F1 = BIO` |
+| `lv_liver` (`VH`) | `fixed(log(1))` L | MOESM2 `run12.mod` `$PK VH = 1` (citing PMID 30091858) |
+| `fu` (`FU`) | `fixed(0.2)` | MOESM2 `run12.mod` `$PK FU = 0.2` (plasma unbound fraction) |
+| `bpr` (`BPR`) | `fixed(0.96)` | MOESM2 `run12.mod` `$PK BPR = 0.96` (blood-to-plasma ratio) |
+| `etalclint` variance | `0.626` | Table I `BSV CLint` `0.626` (RSE 13.4%, shrinkage 0.9%); `run12.ext` `0.626067` |
+| `cov(etalclint, etalktr)` | `0.046` | Table I `BSV CLint~BSV KTR` `0.046` (RSE 50.3%); `run12.ext` `0.045666` |
+| `etalktr` variance | `0.104` | Table I `BSV KTR` `0.104` (RSE 15.0%, shrinkage 3.7%); `run12.ext` `0.103612` |
+| `cov(etalclint, etalvc)` | `fixed(0)` | MOESM2 `run12.mod` `$OMEGA BLOCK(3)` row 3 col 1 = `0` (`run12.ext` fixed flag = 1) |
+| `cov(etalktr, etalvc)` | `0.037` | Table I `BSV KTR ~ BSV Vc` `0.037` (RSE 34.5%); `run12.ext` `0.0373929` |
+| `etalvc` variance | `0.109` | Table I `BSV Vc` `0.109` (RSE 18.2%, shrinkage 9.9%); `run12.ext` `0.108720` |
+| `propSd` | `0.1549` | `sqrt(0.024)` from Table I `Proportional error` variance `0.024` (RSE 16.1%, shrinkage 14.6%); `run12.ext` SD `0.1560` |
+| `addSd` | `0.3728` ng/mL | `sqrt(0.139)` from Table I `Additive error (ng/mL)` variance `0.139` (RSE 28.6%, shrinkage 14.6%); `run12.ext` SD `0.3727` |
+| `qhb <- 3.75 * WT^0.75` | Hepatic blood flow (L/h) | MOESM2 `run12.mod` `$PK QHB = 3.75 * WT**0.75` (citing PMIDs 20840444, 30091858) |
+| `qh <- qhb * bpr` | Hepatic plasma flow (L/h) | MOESM2 `run12.mod` `$PK QH = QHB * 0.96`; `0_helper_functions.R` line 41 |
+| `fub <- fu / bpr` | Unbound fraction in blood | MOESM2 `run12.mod` `$PK FUB = FU/BPR` |
+| `eh <- clint * fub / (qh + clint * fub)` | Hepatic extraction ratio | MOESM2 `run12.mod` `$PK`; MOESM1 Fig. S2 |
+| `fh <- 1 - eh`; `clh <- qh * eh` | Hepatic availability & clearance | MOESM2 `run12.mod` `$PK`; MOESM1 Fig. S2 |
+| `k42`, `k40`, `k24`, `k23`, `k32` | Inter-compartment rate constants | MOESM2 `run12.mod` `$PK`; MOESM1 Fig. S2 |
+| `d/dt(depot)` .. `d/dt(peripheral1)` | 7-compartment ODE system | MOESM2 `run12.mod` `$MODEL` (`ADVAN5`) & `0_helper_functions.R`; MOESM1 Fig. S2 |
+| `Cc <- 1000 * central / vc` | Plasma concentration (ng/mL) | Unit conversion from mg/L to ng/mL (equivalent to `run12.mod` `S2 = V2` with doses in ug) |
+
+# Virtual cohort
+
+Original individual clinical data are not publicly available (Data Availability
+statement of Asiimwe 2024). Following the study design in Materials and
+Methods and MOESM1 Table S1, we generate a two-arm virtual cohort (100
+subjects per arm, within the 200-subject-per-arm cap) receiving a single oral
+dose of either 50 mg or 75 mg desipramine. Body weights are sampled from a
+normal distribution matching MOESM1 Table S1 (mean 74.6 kg, SD 12.0 kg)
+truncated to the observed clinical range (47.2-101 kg). Observation times
+include all 15 clinical sampling times reported in Materials and Methods
+(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 96, 120, and 144 h) plus
+intermediate points around the absorption peak (1.5, 2.5, 3.5, 5, 10, 16, and
+36 h) for accurate noncompartmental Cmax and Tmax estimation.
+
+```{r cohort}
+set.seed(20240530)
+
+sample_wt <- function(n, mean_wt = 74.6, sd_wt = 12.0, min_wt = 47.2, max_wt = 101.0) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean_wt, sd = sd_wt)
+    out <- c(out, cand[cand >= min_wt & cand <= max_wt])
+  }
+  out[seq_len(n)]
+}
+
+obs_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 24, 36, 48, 72, 96, 120, 144)
+
+make_cohort <- function(n, dose_mg, treatment_label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_wt(n),
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n = 100L, dose_mg = 50, treatment_label = "50 mg oral", id_offset = 0L),
+  make_cohort(n = 100L, dose_mg = 75, treatment_label = "75 mg oral", id_offset = 100L)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run both a stochastic population simulation (including correlated BSV on
+`CLint`, `KTR`, and `Vc`) and a deterministic typical-value simulation using
+`rxode2::zeroRe()` across representative clinical body weights (minimum
+47.2 kg, median 76.4 kg, and maximum 101 kg from MOESM1 Table S1).
+
+```{r simulate}
+sim_pop <- rxode2::rxSolve(
+  mod_fn,
+  events = events,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_pop$Cc))
+stopifnot(all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc, na.rm = TRUE)))
+
+# Typical-value simulation over 0-500 h across three representative body weights
+# to verify the analytical well-stirred mass-balance identity and body-weight sensitivity.
+wt_grid <- tibble::tibble(
+  id = 1:3,
+  WT = c(47.2, 76.4, 101.0),
+  wt_label = c("47.2 kg (min)", "76.4 kg (median)", "101.0 kg (max)")
+)
+
+typ_times <- seq(0, 500, by = 0.25)
+
+events_typ <- dplyr::bind_rows(
+  wt_grid |> dplyr::mutate(time = 0, amt = 50, evid = 1L, cmt = "depot"),
+  wt_grid |>
+    tidyr::crossing(time = typ_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+mod_typ <- mod_fn |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("WT", "wt_label"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typ$Cc))
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE)))
+```
+
+# Model diagnostics and clinical profile checks
+
+Asiimwe et al. (2024) focuses on machine-learning covariate screening
+(Figures 1-3 and Supplementary Figures S1 and S3-S6) and publishes the
+semi-mechanistic structural model schematic (Figure S2) and final parameter
+estimates (Table I) rather than an observed concentration-time VPC figure.
+Below we visualize the simulated population concentration-time profiles for
+the two clinical dose arms (50 mg and 75 mg, matching the design in Materials
+and Methods and MOESM2 `1_generate_simulations.R`) and verify the mechanistic
+well-stirred liver behavior across the clinical body-weight range.
+
+```{r figure-vpc, fig.width = 7, fig.height = 4.2}
+vpc_df <- sim_pop |>
+  dplyr::filter(!is.na(Cc), time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "#2c7fb8") +
+  geom_line(color = "#08519c", linewidth = 0.9) +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma desipramine concentration (ng/mL)",
+    title = "Simulated population PK profiles of oral desipramine (50 mg vs. 75 mg)",
+    subtitle = "Median (line) and 5th-95th percentile band (shaded) across n = 100 virtual subjects per arm",
+    caption = "Structural model from Asiimwe et al. (2024) Table I and MOESM2 run12.mod."
+  ) +
+  theme_bw()
+```
+
+```{r figure-weight-sensitivity, fig.width = 7, fig.height = 4.2}
+sim_typ |>
+  dplyr::filter(time <= 144) |>
+  ggplot(aes(x = time, y = Cc, color = wt_label)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after 50 mg oral dose (h)",
+    y = "Typical plasma desipramine concentration (ng/mL)",
+    color = "Body weight",
+    title = "Well-stirred liver sensitivity to body weight (50 mg single oral dose)",
+    subtitle = "Higher body weight increases hepatic flow QH, lowering first-pass extraction EH and raising Cmax while oral AUC0-inf stays invariant",
+    caption = "Typical-value (zeroRe) simulations at the min, median, and max weights of MOESM1 Table S1."
+  ) +
+  theme_bw()
+```
+
+In a well-stirred liver model with pre-hepatic bioavailability `F1 = 1` and no
+non-hepatic clearance, the apparent oral clearance is
+`CL/F = CLH / FH = (QH * EH) / (1 - EH) = CLint * FUB`, so the exact
+analytical `AUC0-inf = Dose * 1000 / (CLint * FU / BPR)` depends only on
+`CLint`, `FU`, and `BPR` and is strictly invariant to `WT` (whereas `WT`
+modulates `QH`, `EH`, `FH`, `CLH`, `Cmax`, and terminal half-life). We verify
+this exact mass-balance identity numerically across all three body weights:
+
+```{r verify-mass-balance}
+auc_exact_50mg <- 50 * 1000 / (482.217 * (0.2 / 0.96))
+
+typ_summary <- sim_typ |>
+  dplyr::group_by(wt_label, WT) |>
+  dplyr::summarise(
+    qh = dplyr::first(qh),
+    eh = dplyr::first(eh),
+    fh = dplyr::first(fh),
+    clh = dplyr::first(clh),
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)],
+    auc_0_500 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    auc_exact = auc_exact_50mg,
+    rel_diff_pct = 100 * (auc_0_500 / auc_exact - 1)
+  )
+
+# Numerical ODE integration over 0-500 h agrees with the analytical
+# well-stirred AUC0-inf identity to well within 0.05% across all weights.
+stopifnot(max(abs(typ_summary$rel_diff_pct)) < 0.05)
+
+# Verify expected well-stirred physiology at the 76.4 kg clinical median:
+med_row <- typ_summary |> dplyr::filter(WT == 76.4)
+stopifnot(nrow(med_row) == 1L)
+stopifnot(med_row$tmax >= 2 && med_row$tmax <= 6)
+stopifnot(med_row$fh > 0.35 && med_row$fh < 0.60)
+
+typ_summary |>
+  dplyr::arrange(WT) |>
+  dplyr::select(wt_label, qh, eh, fh, clh, cmax, tmax, auc_0_500, auc_exact, rel_diff_pct) |>
+  dplyr::mutate(
+    dplyr::across(c(qh, clh, cmax, auc_0_500, auc_exact), ~ round(.x, 2)),
+    dplyr::across(c(eh, fh), ~ round(.x, 3)),
+    tmax = round(tmax, 2),
+    rel_diff_pct = round(rel_diff_pct, 4)
+  ) |>
+  dplyr::rename(
+    "Weight stratum" = wt_label,
+    "QH (L/h)" = qh,
+    "EH" = eh,
+    "FH" = fh,
+    "CLH (L/h)" = clh,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-500 (ng*h/mL)" = auc_0_500,
+    "Exact AUC0-inf (ng*h/mL)" = auc_exact,
+    "% diff" = rel_diff_pct
+  ) |>
+  knitr::kable(
+    caption = "Typical-value hepatic physiology and analytical mass-balance check after a 50 mg oral dose."
+  )
+```
+
+# PKNCA validation
+
+Noncompartmental pharmacokinetic parameters (`Cmax`, `Tmax`, `AUC0-144`,
+`AUC0-inf`, terminal half-life, and apparent clearance `CL/F`) are computed
+for both dose arms using `PKNCA` on the simulated individual profiles.
+
+```{r pknca}
+sim_nca <- sim_pop |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (extravascular pre-dose Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+```{r pknca-summary}
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(
+    PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life", "cl.obs"),
+    !is.na(PPORRES)
+  ) |>
+  dplyr::mutate(
+    # PKNCA cl.obs is in mg / (ng*h/mL) = 1000 L/h; convert to L/h for display
+    value = dplyr::if_else(PPTESTCD == "cl.obs", PPORRES * 1000, PPORRES)
+  ) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median = stats::median(value),
+    q05 = stats::quantile(value, 0.05),
+    q95 = stats::quantile(value, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    param_label = dplyr::case_when(
+      PPTESTCD == "cmax" ~ "Cmax (ng/mL)",
+      PPTESTCD == "tmax" ~ "Tmax (h)",
+      PPTESTCD == "auclast" ~ "AUC0-144 (ng*h/mL)",
+      PPTESTCD == "aucinf.obs" ~ "AUC0-inf (ng*h/mL)",
+      PPTESTCD == "half.life" ~ "Half-life (h)",
+      PPTESTCD == "cl.obs" ~ "CL/F (L/h)"
+    ),
+    summary_str = sprintf("%.2f (%.2f - %.2f)", median, q05, q95)
+  )
+
+# Verify cohort-level PK metrics remain well within clinical desipramine
+# expectations across RNG streams / solver thread counts.
+med_50 <- nca_tbl |> dplyr::filter(treatment == "50 mg oral")
+med_75 <- nca_tbl |> dplyr::filter(treatment == "75 mg oral")
+stopifnot(nrow(med_50) == 6L, nrow(med_75) == 6L)
+
+tmax_50 <- med_50$median[med_50$PPTESTCD == "tmax"]
+tmax_75 <- med_75$median[med_75$PPTESTCD == "tmax"]
+stopifnot(tmax_50 >= 2 && tmax_50 <= 7, tmax_75 >= 2 && tmax_75 <= 7)
+
+# Dose linearity check: 75 mg / 50 mg median AUC0-inf ratio should be near 1.5
+# (two independent n = 100 cohorts with high CLint BSV omega^2 = 0.626 have ~11% SE
+# on each log-median, so a wide 1.0 - 2.3 bound holds across all thread counts while
+# still catching any dose-unit or scaling error).
+auc_ratio <- med_75$median[med_75$PPTESTCD == "aucinf.obs"] /
+  med_50$median[med_50$PPTESTCD == "aucinf.obs"]
+stopifnot(auc_ratio > 1.0 && auc_ratio < 2.3)
+
+nca_tbl |>
+  dplyr::select(treatment, param_label, summary_str) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = summary_str) |>
+  dplyr::rename("NCA parameter" = param_label) |>
+  knitr::kable(
+    caption = "Simulated noncompartmental PK summary (median and 5th-95th percentile across n = 100 virtual subjects per arm)."
+  )
+```
+
+## Comparison against published pharmacokinetic ranges
+
+Asiimwe et al. (2024) does not report a noncompartmental summary table for the
+114-subject clinical dataset, because the article's primary aim is to benchmark
+machine-learning covariate screening methods. However, the simulated behavior
+aligns closely with the clinical desipramine properties summarized in the
+Introduction of Asiimwe et al. (2024):
+
+* **Time to peak concentration (`Tmax`)**: Asiimwe et al. (2024) report oral
+  `Tmax` within 2 to 6 h (citing Gueorguieva et al. 2010). The typical-value
+  `Tmax` at the median clinical weight (76.4 kg) is 5.50 h, and the simulated
+  cohort median `Tmax` falls within the 2-6 h window.
+* **Hepatic extraction and oral bioavailability (`FH`)**: Asiimwe et al. (2024)
+  characterize desipramine as a moderate hepatic extraction ratio drug with
+  highly variable bioavailability around 40% (citing Ciraulo et al. 1988). At
+  the median clinical weight (76.4 kg), the well-stirred model yields
+  `EH = 0.519` and `FH = 0.481` (~48%), with wide inter-individual variability
+  driven by `CLint` BSV (`omega^2 = 0.626`, ~93% CV).
+* **Apparent volume of distribution**: Asiimwe et al. (2024) cite an apparent
+  volume of distribution of 10 to 50 L/kg. The packaged structural parameters
+  give `Vss = Vc + Vp = 892.0 + 368.9 = 1260.9 L` (~16.5 L/kg for a 76.4 kg
+  adult), squarely within the reported range.
+* **Protein binding**: `fu = 0.2` (80% bound) sits inside the published 73-92%
+  protein-binding range cited in the Introduction.
+
+# Assumptions and deviations
+
+* **Scope of extracted model**: This file implements the published structural
+  semi-mechanistic popPK model (`run12.mod` / Table I / Fig. S2), which is the
+  only clinical fit with reported parameter estimates in Asiimwe et al. (2024).
+  The paper also references a separate unpublished final clinical covariate
+  model (selecting formulation on `CLint`/`KTR`/`Vc`, fat-free mass on `Vc`,
+  and bilirubin and race on `CLint`) without reporting its parameter estimates,
+  and defines synthetic a priori covariate scenarios on `CLint` strictly for
+  its simulation benchmark. All 14 additional clinical covariates screened in
+  MOESM1 Table S1 are recorded in `covariatesDataExcluded` for provenance.
+* **Dosing and concentration units**: The NONMEM control stream (`run12.mod`)
+  and R simulation script (`1_generate_simulations.R`) supply doses in
+  micrograms (`50000` and `75000` ug for 50 mg and 75 mg) with `S2 = V2` (L) to
+  yield `ug/L = ng/mL`. The packaged model accepts clinical doses in `mg`
+  (`units$dosing = "mg"`) and converts `Cc <- 1000 * central / vc` to `ng/mL`,
+  which is algebraically identical.
+* **Residual error encoding**: Table I reports the NONMEM `$SIGMA` diagonal
+  variances (`0.024` proportional and `0.139` additive, matching MOESM2
+  `run12.ext` `0.0243424` and `0.138933`), whereas nlmixr2's `prop(propSd) +
+  add(addSd)` takes standard deviations. Accordingly, `propSd = 0.1549`
+  (`sqrt(0.024)`) and `addSd = 0.3728` ng/mL (`sqrt(0.139)`) are encoded
+  (corresponding to `run12.ext` SDs `0.1560` and `0.3727` ng/mL). In MOESM2
+  `0_helper_functions.R`, `prop.error` and `add.error` appear inside the
+  deterministic `ode` string rather than as stochastic random draws; the
+  packaged model follows the fitted NONMEM `$ERROR` block
+  (`Y = F + F*ERR(1) + ERR(2)`).
+* **Rounding between Table I and `run12.ext`**: Point estimates in `ini()`
+  follow the printed values in Table I of the published article; the
+  corresponding `run12.ext` values in MOESM2 agree within 0.005% (`CLint`
+  482.217 vs. 482.233 L/h, `Vc` 891.995 vs. 892.036 L, `Q` 79.034 vs.
+  79.033 L/h).
+* **Well-stirred liver flow parameterization**: Per MOESM2 `run12.mod` and
+  `0_helper_functions.R`, hepatic plasma flow is computed as
+  `QH = 3.75 * WT^0.75 * 0.96` and unbound fraction in blood as
+  `FUB = 0.2 / 0.96`, so the blood-to-plasma ratio `0.96` enters both terms.
+  The published code used to obtain the parameter estimates is followed
+  verbatim.
+* **Fixed zero off-diagonal covariance**: In MOESM2 `run12.mod`, the
+  `CLint`-`Vc` off-diagonal element of `$OMEGA BLOCK(3)` is set to `0` (held
+  fixed by NONMEM, confirmed by the fixed-flag row in `run12.ext`), and is
+  encoded as `fixed(0)` inside the correlated `ini()` block.
+* **Virtual cohort body weight**: Body weights for the 100-subject-per-arm
+  virtual cohort were drawn from a truncated normal distribution matching the
+  overall mean (74.6 kg), SD (12.0 kg), and range (47.2-101 kg) of MOESM1
+  Table S1.
+* **Errata check**: PubMed, CrossRef, and the Springer Nature article page
+  were checked on 2026-12-19; no published errata or corrections were found.

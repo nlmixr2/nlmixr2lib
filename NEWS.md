@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Asiimwe 2024 desipramine ([doi:10.1208/s12248-024-00934-6](https://doi.org/10.1208/s12248-024-00934-6)) -- healthy adult CYP2D6 normal/extensive metabolizers.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
