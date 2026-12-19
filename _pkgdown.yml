@@ -10252,6 +10252,8 @@ navbar:
         href: articles/Sun_2026_tilmicosin.html
       - text: "Tilmicosin tmic (Huang 2019)"
         href: articles/Huang_2019_tilmicosin.html
+      - text: "Tiludronate horse (Popot 2018)"
+        href: articles/Popot_2018_tiludronate_horse.html
       - text: "Timolol (Li 2026)"
         href: articles/Li_2026_timolol.html
       - text: "Tipifarnib (PerezRuixo 2006)"
@@ -13955,6 +13957,7 @@ articles:
   - articles/Polaskova_2026_vancomycin
   - articles/Polito_2016_fludrocortisone
   - articles/PonceBobadilla_2023_upadacitinib
+  - articles/Popot_2018_tiludronate_horse
   - articles/Por_2021_imipenem
   - articles/Porchet_1987_nicotine_pbpk
   - articles/Pouzin_2022_tusamitamab
