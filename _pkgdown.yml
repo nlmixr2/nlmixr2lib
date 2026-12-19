@@ -4628,6 +4628,10 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "GoldNanoparticle mouse pbpk (Aborig 2019)"
+        href: articles/Aborig_2019_goldNanoparticle.html
+      - text: "GoldNanoparticle rat pbpk (Aborig 2019)"
+        href: articles/Aborig_2019_goldNanoparticle.html
       - text: "Gprc5dbcmacart 41BB invitro (Su 2025)"
         href: articles/Su_2025_dual_targeted_cart.html
       - text: "Gprc5dbcmacart CD28 invitro (Su 2025)"
@@ -11540,6 +11544,7 @@ articles:
   - articles/Abdulla_2020_ciprofloxacin
   - articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi
   - articles/Abegesah_2025_durvalumab
+  - articles/Aborig_2019_goldNanoparticle
   - articles/AbouAuda_2024_gentamicin
   - articles/Abouelhassan_2024_sulbactam_elf_pneumonia
   - articles/Abouelhassan_2025_sulbactam_durlobactam_crrt

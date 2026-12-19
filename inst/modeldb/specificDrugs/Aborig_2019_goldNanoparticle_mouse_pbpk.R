@@ -1,0 +1,428 @@
+Aborig_2019_goldNanoparticle_mouse_pbpk <- function() {
+  description <- "PBPK (whole-body, 15 organs x 4 sub-compartments, 66 ODE states). Preclinical (mouse, CD-1). Biodistribution of green-synthesized gold nanoparticles (EGCG- and curcumin-capped) after a single intraperitoneal dose. Nanoparticles cross the vascular endothelium by two-pore extravasation and by transcytosis, are taken up into macrophages by saturable (Michaelis-Menten) phagocytosis and into hepatocytes by pinocytosis with biliary excretion, and recirculate from the interstitium through the lymphatic system. Adapted from the Niederalt 2018 large-molecule platform. Four parameters (maximum phagocytosis rate, biliary excretion rate, lymphatic reflection coefficient and IP bioavailability) were optimized to mouse liver and spleen; all other parameters are physiological or physicochemical constants."
+  reference <- "Aborig M, Malik PRV, Nambiar S, Chelle P, Darko J, Mutsaers A, Edginton AN, Fleck A, Osei E, Wettig S. Biodistribution and Physiologically-Based Pharmacokinetic Modeling of Gold Nanoparticles in Mice with Interspecies Extrapolation. Pharmaceutics. 2019;11(4):179. doi:10.3390/pharmaceutics11040179"
+  vignette <- "Aborig_2019_goldNanoparticle"
+  units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
+  dosing <- "aip"
+  paper_specific_compartment_pattern <- c(
+    "^(ap|ae|am|ais|ah)_",
+    "^(aplasma|apm|alymph|alm|aip)$"
+  )
+
+  # Structural equations: Supplementary Materials (pharmaceutics-11-00179-s001.pdf),
+  # equations S1-S25. Physiological constants are mouse Tables S2-S7 (28 g CD-1
+  # mouse). Model states here are AMOUNTS of gold (ug); the supplement writes the
+  # plasma, interstitial, lymph and IP equations as V x dC/dt (so d/dt(amount) is
+  # the supplement's flux numerator verbatim) and the endothelium, macrophage and
+  # hepatocyte equations as dC/dt (multiplied here by the constant sub-compartment
+  # volume to express them as amounts). Every concentration is recovered as
+  # amount / volume. See the vignette source-trace table.
+
+  compartmentData <- list(
+    aip = list(analyte = "gold", units = "ug", specimen = "administration site", verified = TRUE),
+    aplasma = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    apm = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    alymph = list(analyte = "gold", units = "ug", specimen = "lymph", verified = TRUE),
+    alm = list(analyte = "gold", units = "ug", specimen = "lymph", verified = TRUE),
+    ap_heart = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_kidney = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_muscle = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_skin = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_brain = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_adipose = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_gonads = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_liver = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_stomach = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_spleen = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_pancreas = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_small_intestine = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_large_intestine = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_bone = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ap_lung = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),
+    ae_heart = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_kidney = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_muscle = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_skin = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_brain = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_adipose = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_gonads = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_liver = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_stomach = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_spleen = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_pancreas = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_small_intestine = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_large_intestine = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_bone = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ae_lung = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_heart = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_kidney = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_muscle = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_skin = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_brain = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_adipose = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_gonads = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_liver = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_stomach = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_spleen = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_pancreas = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_small_intestine = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_large_intestine = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_bone = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    am_lung = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_heart = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_kidney = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_muscle = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_skin = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_brain = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_adipose = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_gonads = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_liver = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_stomach = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_spleen = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_pancreas = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_small_intestine = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_large_intestine = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_bone = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ais_lung = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE),
+    ah_liver = list(analyte = "gold", units = "ug", specimen = "tissue", verified = TRUE)
+  )
+
+  population <- list(
+    species = "mouse (CD-1)",
+    n_subjects = "64 CD-1 mice dosed (30 EGCG-AuNP, 34 Curc-AuNP) plus 58 saline controls; 6 mice per group per time point",
+    n_studies = "single in-house biodistribution study, University of Waterloo",
+    disease_state = "healthy",
+    dose_range = "10 mg Au/kg, single intraperitoneal injection (average 0.38 mL)",
+    sampling = "organs harvested at 1, 7, 14, 28 and 56 days; gold quantified by ICP-MS in liver, spleen, lung, stomach, kidney and heart",
+    notes = paste(
+      "The two capping agents (EGCG, curcumin) were treated as a single entity",
+      "because their physicochemical characteristics and biodistribution were",
+      "similar. The model is deterministic: the source reports no between-subject",
+      "variability and no residual-error model; fit was assessed by absolute",
+      "average fold error (1.48 across all organs)."
+    )
+  )
+
+  ini({
+    # ---- Optimized parameters (Section 3.4; fitted to mouse liver and spleen) ----
+    # Left un-fixed because the source ESTIMATED them by simulated annealing; no
+    # uncertainty is reported, so they carry point estimates only.
+    lpup <- log(0.995) ; label("Maximum phagocytosis rate per unit macrophage volume (mL/h/mL)")  # Table S7 Pup; Section 3.4 optimized 0.995
+    lkbile <- log(0.0128) ; label("Biliary excretion rate from hepatocytes (1/h)")                 # Table S7 KBile; Section 3.4 optimized 0.0128
+    sigis <- 0.64 ; label("Lymphatic (interstitial) reflection coefficient, all organs (unitless)")  # Table S7 sigma_IS; Section 3.4 optimized 0.64
+    fbio <- 0.76 ; label("Intraperitoneal bioavailability (fraction)")                              # Table S7 F; Section 3.4 optimized 0.76
+
+    # ---- Fixed structural / physicochemical constants (Table S7) ----
+    rnp <- fixed(12) ; label("Nanoparticle hydrodynamic radius (nm)")                               # Model Building PK: median hydrodynamic radius 12 nm (25.00 nm EGCG, 19.62 nm Curc diameters by DLS)
+    kpart <- fixed(0.96) ; label("Interstitial:plasma partition coefficient (unitless)")            # Table S7 K
+    clup <- fixed(0.05) ; label("Pinocytosis/exocytosis rate per unit cell volume (mL/h/mL)")       # Table S7 CLup; Section 2.9.3 set to 0.05 uL/h/uL
+    fup <- fixed(0.5) ; label("Fraction of pinocytic uptake from organ plasma space (fraction)")    # Table S7 F_up
+    frec <- fixed(0.5) ; label("Fraction of exocytosis into organ plasma space (fraction)")         # Table S7 F_rec
+    fmup <- fixed(0.5) ; label("Fraction of liver phagocytic uptake drawn from plasma (fraction)")  # Table S7 F_Mup; Section 2.9.4 set to 0.5
+    fmrec <- fixed(0.5) ; label("Fraction of liver macrophage exocytosis returned to plasma (fraction)")  # Table S7 F_Mrec; Section 2.9.4 set to 0.5
+    km <- fixed(5000) ; label("Michaelis-Menten constant for saturable phagocytosis (ug/mL)")       # Table S7 KM; Alkilany and Murphy maximum NP capacity
+    fportal <- fixed(0.9) ; label("Fraction of IP-absorbed dose entering portal organs (fraction)") # Table S7 F_Portal; remaining 0.1 enters lymph directly
+    kabs <- fixed(0.05) ; label("First-order absorption rate from the intraperitoneal space (1/h)") # Table S7 KAbs
+
+    # Deterministic PBPK fit to mean organ amounts: the source reports no IIV and
+    # no residual-error model (fit judged by absolute average fold error). Per the
+    # standing policy for unreported RUV, residual error is fixed at zero.
+    propSd_Aliver <- fixed(0) ; label("Proportional residual error, liver (fraction)")
+    propSd_Aspleen <- fixed(0) ; label("Proportional residual error, spleen (fraction)")
+    propSd_Alung <- fixed(0) ; label("Proportional residual error, lung (fraction)")
+    propSd_Aheart <- fixed(0) ; label("Proportional residual error, heart (fraction)")
+    propSd_Akidney <- fixed(0) ; label("Proportional residual error, kidney (fraction)")
+    propSd_Astomach <- fixed(0) ; label("Proportional residual error, stomach (fraction)")
+  })
+
+  model({
+    # ---------------- derived from ini() ----------------
+    pup <- exp(lpup)
+    kbile <- exp(lkbile)
+    # Universal physical constants (Table S7), used in the two-pore permeability.
+    rtbody <- 2.58e5 # RT, gas constant times body temperature at 37 C (N*cm/mol)
+    navo <- 6.02e23 # Avogadro constant (1/mol)
+
+    # ---------------- physiological constants ----------------
+    # Physiological constants (mouse). Organ volumes/surface areas Table S3 (mL, cm2),
+    # plasma/lymph flows and fluid fluxes Table S4 (mL/h), pore geometry Table S5.
+    vplasma <- 0.55; vpm <- 0.011; vlymph <- 0.113; vlm <- 0.00452; llymphnode <- 1.122958
+    vh_liver <- 0.9325
+    v_heart <- 0.1266; vp_heart <- 0.018243; ve_heart <- 0.000945; vm_heart <- 0.001597; vis_heart <- 0.01266; sa_heart <- 31.51074; plq_heart <- 12.31365; lf_heart <- 0.018101; jl_heart <- 0.015906; js_heart <- 0.002195; rl_heart <- 25; rs_heart <- 4.5; al_heart <- 0.05; lp_heart <- 0.03096
+    v_kidney <- 0.4531; vp_kidney <- 0.026167; ve_kidney <- 0.001356; vm_kidney <- 0.006271; vis_kidney <- 0.09062; sa_kidney <- 45.196725; plq_kidney <- 57.17012; lf_kidney <- 0.040534; jl_kidney <- 0.028655; js_kidney <- 0.011878; rl_kidney <- 25; rs_kidney <- 4.5; al_kidney <- 0.05; lp_kidney <- 0.27
+    v_muscle <- 13.326; vp_muscle <- 0.190562; ve_muscle <- 0.009875; vm_muscle <- 0.227411; vis_muscle <- 1.59912; sa_muscle <- 329.1522; plq_muscle <- 40.01798; lf_muscle <- 0.080436; jl_muscle <- 0.024298; js_muscle <- 0.056138; rl_muscle <- 25; rs_muscle <- 4.5; al_muscle <- 0.05; lp_muscle <- 0.01944
+    v_skin <- 3.865; vp_skin <- 0.040389; ve_skin <- 0.002093; vm_skin <- 0.052445; vis_skin <- 1.16723; sa_skin <- 69.76325; plq_skin <- 18.03486; lf_skin <- 0.063483; jl_skin <- 0.036987; js_skin <- 0.026496; rl_skin <- 25; rs_skin <- 4.5; al_skin <- 0.05; lp_skin <- 0.04206
+    v_brain <- 0.227; vp_brain <- 0.004619; ve_brain <- 0.000239; vm_brain <- 0.008698; vis_brain <- 0.000908; sa_brain <- 7.97905; plq_brain <- 5.728368; lf_brain <- 0.000416; jl_brain <- 0.000166; js_brain <- 0.00025; rl_brain <- 25; rs_brain <- 4.5; al_brain <- 0.05; lp_brain <- 0.000108
+    v_adipose <- 1.33; vp_adipose <- 0.007315; ve_adipose <- 0.000379; vm_adipose <- 0.045471; vis_adipose <- 0.17955; sa_adipose <- 12.635; plq_adipose <- 1.7556; lf_adipose <- 0.013237; jl_adipose <- 0.004103; js_adipose <- 0.008493; rl_adipose <- 25; rs_adipose <- 4.5; al_adipose <- 0.05; lp_adipose <- 0.01944
+    v_gonads <- 0.333; vp_gonads <- 0.025641; ve_gonads <- 0.001329; vm_gonads <- 0.010483; vis_gonads <- 0.022977; sa_gonads <- 44.289; plq_gonads <- 2.109888; lf_gonads <- 0.02342; jl_gonads <- 0.020583; js_gonads <- 0.002837; rl_gonads <- 25; rs_gonads <- 4.5; al_gonads <- 0.05; lp_gonads <- 0.01944
+    v_liver <- 1.73; vp_liver <- 0.109423; ve_liver <- 0.00567; vm_liver <- 0.124339; vis_liver <- 0.28199; sa_liver <- 189.0025; plq_liver <- 15.36863; lf_liver <- 0.307373; jl_liver <- 0.299552; js_liver <- 0.007821; rl_liver <- 33; rs_liver <- 9; al_liver <- 0.8; lp_liver <- 0.084
+    v_stomach <- 0.1466; vp_stomach <- 0.00258; ve_stomach <- 0.000134; vm_stomach <- 0.005085; vis_stomach <- 0.01466; sa_stomach <- 4.45664; plq_stomach <- 4.8378; lf_stomach <- 0.009676; jl_stomach <- 0.008502; js_stomach <- 0.001173; rl_stomach <- 25; rs_stomach <- 4.5; al_stomach <- 0.05; lp_stomach <- 0.0858
+    v_spleen <- 0.133; vp_spleen <- 0.020628; ve_spleen <- 0.001069; vm_spleen <- 0.022343; vis_spleen <- 0.01995; sa_spleen <- 35.6307; plq_spleen <- 3.9501; lf_spleen <- 0.078607; jl_spleen <- 0.063029; js_spleen <- 0.015578; rl_spleen <- 33; rs_spleen <- 9; al_spleen <- 0.8; lp_spleen <- 0.084
+    v_pancreas <- 0.173; vp_pancreas <- 0.017127; ve_pancreas <- 0.000887; vm_pancreas <- 0.004809; vis_pancreas <- 0.02076; sa_pancreas <- 29.583; plq_pancreas <- 2.2836; lf_pancreas <- 0.069193; jl_pancreas <- 0.004057; js_pancreas <- 0.065136; rl_pancreas <- 25; rs_pancreas <- 4.5; al_pancreas <- 0.05; lp_pancreas <- 0.0696
+    v_small_intestine <- 1.874; vp_small_intestine <- 0.024737; ve_small_intestine <- 0.001282; vm_small_intestine <- 0.066063; vis_small_intestine <- 0.176156; sa_small_intestine <- 42.7272; plq_small_intestine <- 43.98203; lf_small_intestine <- 0.085765; jl_small_intestine <- 0.017541; js_small_intestine <- 0.068224; rl_small_intestine <- 25; rs_small_intestine <- 4.5; al_small_intestine <- 0.05; lp_small_intestine <- 0.3324
+    v_large_intestine <- 0.836; vp_large_intestine <- 0.011035; ve_large_intestine <- 0.000572; vm_large_intestine <- 0.029471; vis_large_intestine <- 0.078584; sa_large_intestine <- 19.0608; plq_large_intestine <- 21.99867; lf_large_intestine <- 0.316781; jl_large_intestine <- 0.064782; js_large_intestine <- 0.251999; rl_large_intestine <- 25; rs_large_intestine <- 4.5; al_large_intestine <- 0.05; lp_large_intestine <- 0.4038
+    v_bone <- 2.11; vp_bone <- 0.047581; ve_bone <- 0.002466; vm_bone <- 0.072401; vis_bone <- 0.211; sa_bone <- 82.1845; plq_bone <- 11.1408; lf_bone <- 0.007375; jl_bone <- 0.006477; js_bone <- 0.000899; rl_bone <- 25; rs_bone <- 4.5; al_bone <- 0.05; lp_bone <- 0.01944
+    v_lung <- 0.133; vp_lung <- 0.045792; ve_lung <- 0.002373; vm_lung <- 0.000895; vis_lung <- 0.025004; sa_lung <- 79.0951; plq_lung <- 240.7; lf_lung <- 0.008562; jl_lung <- 0.000502; js_lung <- 0.00806; rl_lung <- 25; rs_lung <- 4.5; al_lung <- 0.05; lp_lung <- 0.01224
+
+    # Total volume of the portal organs (S25), used for IP dose partitioning.
+    vportal <- v_stomach + v_spleen + v_pancreas + v_small_intestine + v_large_intestine
+
+    # Sub-compartment concentrations (ug/mL) = amount / volume.
+    cplasma <- aplasma / vplasma; cpm <- apm / vpm; clymph <- alymph / vlymph; clm <- alm / vlm
+    cp_heart <- ap_heart / vp_heart; ce_heart <- ae_heart / ve_heart; cm_heart <- am_heart / vm_heart; cis_heart <- ais_heart / vis_heart;
+    cp_kidney <- ap_kidney / vp_kidney; ce_kidney <- ae_kidney / ve_kidney; cm_kidney <- am_kidney / vm_kidney; cis_kidney <- ais_kidney / vis_kidney;
+    cp_muscle <- ap_muscle / vp_muscle; ce_muscle <- ae_muscle / ve_muscle; cm_muscle <- am_muscle / vm_muscle; cis_muscle <- ais_muscle / vis_muscle;
+    cp_skin <- ap_skin / vp_skin; ce_skin <- ae_skin / ve_skin; cm_skin <- am_skin / vm_skin; cis_skin <- ais_skin / vis_skin;
+    cp_brain <- ap_brain / vp_brain; ce_brain <- ae_brain / ve_brain; cm_brain <- am_brain / vm_brain; cis_brain <- ais_brain / vis_brain;
+    cp_adipose <- ap_adipose / vp_adipose; ce_adipose <- ae_adipose / ve_adipose; cm_adipose <- am_adipose / vm_adipose; cis_adipose <- ais_adipose / vis_adipose;
+    cp_gonads <- ap_gonads / vp_gonads; ce_gonads <- ae_gonads / ve_gonads; cm_gonads <- am_gonads / vm_gonads; cis_gonads <- ais_gonads / vis_gonads;
+    cp_liver <- ap_liver / vp_liver; ce_liver <- ae_liver / ve_liver; cm_liver <- am_liver / vm_liver; cis_liver <- ais_liver / vis_liver; ch_liver <- ah_liver / vh_liver;
+    cp_stomach <- ap_stomach / vp_stomach; ce_stomach <- ae_stomach / ve_stomach; cm_stomach <- am_stomach / vm_stomach; cis_stomach <- ais_stomach / vis_stomach;
+    cp_spleen <- ap_spleen / vp_spleen; ce_spleen <- ae_spleen / ve_spleen; cm_spleen <- am_spleen / vm_spleen; cis_spleen <- ais_spleen / vis_spleen;
+    cp_pancreas <- ap_pancreas / vp_pancreas; ce_pancreas <- ae_pancreas / ve_pancreas; cm_pancreas <- am_pancreas / vm_pancreas; cis_pancreas <- ais_pancreas / vis_pancreas;
+    cp_small_intestine <- ap_small_intestine / vp_small_intestine; ce_small_intestine <- ae_small_intestine / ve_small_intestine; cm_small_intestine <- am_small_intestine / vm_small_intestine; cis_small_intestine <- ais_small_intestine / vis_small_intestine;
+    cp_large_intestine <- ap_large_intestine / vp_large_intestine; ce_large_intestine <- ae_large_intestine / ve_large_intestine; cm_large_intestine <- am_large_intestine / vm_large_intestine; cis_large_intestine <- ais_large_intestine / vis_large_intestine;
+    cp_bone <- ap_bone / vp_bone; ce_bone <- ae_bone / ve_bone; cm_bone <- am_bone / vm_bone; cis_bone <- ais_bone / vis_bone;
+    cp_lung <- ap_lung / vp_lung; ce_lung <- ae_lung / ve_lung; cm_lung <- am_lung / vm_lung; cis_lung <- ais_lung / vis_lung;
+    # Michaelis-Menten saturation factor 1 - Cm/(Km + Cm) for each macrophage pool.
+    mm_plasma <- 1 - cpm / (km + cpm); mm_lymph <- 1 - clm / (km + clm)
+    mm_heart <- 1 - cm_heart / (km + cm_heart)
+    mm_kidney <- 1 - cm_kidney / (km + cm_kidney)
+    mm_muscle <- 1 - cm_muscle / (km + cm_muscle)
+    mm_skin <- 1 - cm_skin / (km + cm_skin)
+    mm_brain <- 1 - cm_brain / (km + cm_brain)
+    mm_adipose <- 1 - cm_adipose / (km + cm_adipose)
+    mm_gonads <- 1 - cm_gonads / (km + cm_gonads)
+    mm_liver <- 1 - cm_liver / (km + cm_liver)
+    mm_stomach <- 1 - cm_stomach / (km + cm_stomach)
+    mm_spleen <- 1 - cm_spleen / (km + cm_spleen)
+    mm_pancreas <- 1 - cm_pancreas / (km + cm_pancreas)
+    mm_small_intestine <- 1 - cm_small_intestine / (km + cm_small_intestine)
+    mm_large_intestine <- 1 - cm_large_intestine / (km + cm_large_intestine)
+    mm_bone <- 1 - cm_bone / (km + cm_bone)
+    mm_lung <- 1 - cm_lung / (km + cm_lung)
+
+    # Two-pore extravasation geometry (S15-S18, S22). rnp in nm; convert to cm
+    # (1e-7) inside the permeability formula so P is cm/h. Reflection and
+    # permeability are piecewise in gamma = rnp/rpore (closed pore when gamma>=1).
+    rnpcm <- rnp * 1e-7
+    gammal_heart <- rnp / rl_heart; gammas_heart <- rnp / rs_heart
+    gammal_kidney <- rnp / rl_kidney; gammas_kidney <- rnp / rs_kidney
+    gammal_muscle <- rnp / rl_muscle; gammas_muscle <- rnp / rs_muscle
+    gammal_skin <- rnp / rl_skin; gammas_skin <- rnp / rs_skin
+    gammal_brain <- rnp / rl_brain; gammas_brain <- rnp / rs_brain
+    gammal_adipose <- rnp / rl_adipose; gammas_adipose <- rnp / rs_adipose
+    gammal_gonads <- rnp / rl_gonads; gammas_gonads <- rnp / rs_gonads
+    gammal_liver <- rnp / rl_liver; gammas_liver <- rnp / rs_liver
+    gammal_stomach <- rnp / rl_stomach; gammas_stomach <- rnp / rs_stomach
+    gammal_spleen <- rnp / rl_spleen; gammas_spleen <- rnp / rs_spleen
+    gammal_pancreas <- rnp / rl_pancreas; gammas_pancreas <- rnp / rs_pancreas
+    gammal_small_intestine <- rnp / rl_small_intestine; gammas_small_intestine <- rnp / rs_small_intestine
+    gammal_large_intestine <- rnp / rl_large_intestine; gammas_large_intestine <- rnp / rs_large_intestine
+    gammal_bone <- rnp / rl_bone; gammas_bone <- rnp / rs_bone
+    gammal_lung <- rnp / rl_lung; gammas_lung <- rnp / rs_lung
+    sigl_heart <- ifelse(gammal_heart < 1, 1 - ((1 - gammal_heart)^2 * (2 - (1 - gammal_heart)^2) * (1 - gammal_heart / 3)) / (1 - gammal_heart / 3 + 2 * gammal_heart^2 / 3), 0.999)
+    sigs_heart <- ifelse(gammas_heart < 1, 1 - ((1 - gammas_heart)^2 * (2 - (1 - gammas_heart)^2) * (1 - gammas_heart / 3)) / (1 - gammas_heart / 3 + 2 * gammas_heart^2 / 3), 0.999)
+    pl_heart <- ifelse(gammal_heart < 1, ((1 - gammal_heart)^(9/2) / (1 - 0.3956 * gammal_heart + 1.0616 * gammal_heart^2)) * (rtbody * al_heart * 4 * lp_heart / (3 * pi * navo * rnpcm * (rl_heart * 1e-7)^2)), 1e-21)
+    ps_heart <- ifelse(gammas_heart < 1, ((1 - gammas_heart)^(9/2) / (1 - 0.3956 * gammas_heart + 1.0616 * gammas_heart^2)) * (rtbody * (1 - al_heart) * 4 * lp_heart / (3 * pi * navo * rnpcm * (rs_heart * 1e-7)^2)), 1e-21)
+    pel_heart <- jl_heart * (1 - sigl_heart) / (pl_heart * sa_heart); pes_heart <- js_heart * (1 - sigs_heart) / (ps_heart * sa_heart)
+    sigl_kidney <- ifelse(gammal_kidney < 1, 1 - ((1 - gammal_kidney)^2 * (2 - (1 - gammal_kidney)^2) * (1 - gammal_kidney / 3)) / (1 - gammal_kidney / 3 + 2 * gammal_kidney^2 / 3), 0.999)
+    sigs_kidney <- ifelse(gammas_kidney < 1, 1 - ((1 - gammas_kidney)^2 * (2 - (1 - gammas_kidney)^2) * (1 - gammas_kidney / 3)) / (1 - gammas_kidney / 3 + 2 * gammas_kidney^2 / 3), 0.999)
+    pl_kidney <- ifelse(gammal_kidney < 1, ((1 - gammal_kidney)^(9/2) / (1 - 0.3956 * gammal_kidney + 1.0616 * gammal_kidney^2)) * (rtbody * al_kidney * 4 * lp_kidney / (3 * pi * navo * rnpcm * (rl_kidney * 1e-7)^2)), 1e-21)
+    ps_kidney <- ifelse(gammas_kidney < 1, ((1 - gammas_kidney)^(9/2) / (1 - 0.3956 * gammas_kidney + 1.0616 * gammas_kidney^2)) * (rtbody * (1 - al_kidney) * 4 * lp_kidney / (3 * pi * navo * rnpcm * (rs_kidney * 1e-7)^2)), 1e-21)
+    pel_kidney <- jl_kidney * (1 - sigl_kidney) / (pl_kidney * sa_kidney); pes_kidney <- js_kidney * (1 - sigs_kidney) / (ps_kidney * sa_kidney)
+    sigl_muscle <- ifelse(gammal_muscle < 1, 1 - ((1 - gammal_muscle)^2 * (2 - (1 - gammal_muscle)^2) * (1 - gammal_muscle / 3)) / (1 - gammal_muscle / 3 + 2 * gammal_muscle^2 / 3), 0.999)
+    sigs_muscle <- ifelse(gammas_muscle < 1, 1 - ((1 - gammas_muscle)^2 * (2 - (1 - gammas_muscle)^2) * (1 - gammas_muscle / 3)) / (1 - gammas_muscle / 3 + 2 * gammas_muscle^2 / 3), 0.999)
+    pl_muscle <- ifelse(gammal_muscle < 1, ((1 - gammal_muscle)^(9/2) / (1 - 0.3956 * gammal_muscle + 1.0616 * gammal_muscle^2)) * (rtbody * al_muscle * 4 * lp_muscle / (3 * pi * navo * rnpcm * (rl_muscle * 1e-7)^2)), 1e-21)
+    ps_muscle <- ifelse(gammas_muscle < 1, ((1 - gammas_muscle)^(9/2) / (1 - 0.3956 * gammas_muscle + 1.0616 * gammas_muscle^2)) * (rtbody * (1 - al_muscle) * 4 * lp_muscle / (3 * pi * navo * rnpcm * (rs_muscle * 1e-7)^2)), 1e-21)
+    pel_muscle <- jl_muscle * (1 - sigl_muscle) / (pl_muscle * sa_muscle); pes_muscle <- js_muscle * (1 - sigs_muscle) / (ps_muscle * sa_muscle)
+    sigl_skin <- ifelse(gammal_skin < 1, 1 - ((1 - gammal_skin)^2 * (2 - (1 - gammal_skin)^2) * (1 - gammal_skin / 3)) / (1 - gammal_skin / 3 + 2 * gammal_skin^2 / 3), 0.999)
+    sigs_skin <- ifelse(gammas_skin < 1, 1 - ((1 - gammas_skin)^2 * (2 - (1 - gammas_skin)^2) * (1 - gammas_skin / 3)) / (1 - gammas_skin / 3 + 2 * gammas_skin^2 / 3), 0.999)
+    pl_skin <- ifelse(gammal_skin < 1, ((1 - gammal_skin)^(9/2) / (1 - 0.3956 * gammal_skin + 1.0616 * gammal_skin^2)) * (rtbody * al_skin * 4 * lp_skin / (3 * pi * navo * rnpcm * (rl_skin * 1e-7)^2)), 1e-21)
+    ps_skin <- ifelse(gammas_skin < 1, ((1 - gammas_skin)^(9/2) / (1 - 0.3956 * gammas_skin + 1.0616 * gammas_skin^2)) * (rtbody * (1 - al_skin) * 4 * lp_skin / (3 * pi * navo * rnpcm * (rs_skin * 1e-7)^2)), 1e-21)
+    pel_skin <- jl_skin * (1 - sigl_skin) / (pl_skin * sa_skin); pes_skin <- js_skin * (1 - sigs_skin) / (ps_skin * sa_skin)
+    sigl_brain <- ifelse(gammal_brain < 1, 1 - ((1 - gammal_brain)^2 * (2 - (1 - gammal_brain)^2) * (1 - gammal_brain / 3)) / (1 - gammal_brain / 3 + 2 * gammal_brain^2 / 3), 0.999)
+    sigs_brain <- ifelse(gammas_brain < 1, 1 - ((1 - gammas_brain)^2 * (2 - (1 - gammas_brain)^2) * (1 - gammas_brain / 3)) / (1 - gammas_brain / 3 + 2 * gammas_brain^2 / 3), 0.999)
+    pl_brain <- ifelse(gammal_brain < 1, ((1 - gammal_brain)^(9/2) / (1 - 0.3956 * gammal_brain + 1.0616 * gammal_brain^2)) * (rtbody * al_brain * 4 * lp_brain / (3 * pi * navo * rnpcm * (rl_brain * 1e-7)^2)), 1e-21)
+    ps_brain <- ifelse(gammas_brain < 1, ((1 - gammas_brain)^(9/2) / (1 - 0.3956 * gammas_brain + 1.0616 * gammas_brain^2)) * (rtbody * (1 - al_brain) * 4 * lp_brain / (3 * pi * navo * rnpcm * (rs_brain * 1e-7)^2)), 1e-21)
+    pel_brain <- jl_brain * (1 - sigl_brain) / (pl_brain * sa_brain); pes_brain <- js_brain * (1 - sigs_brain) / (ps_brain * sa_brain)
+    sigl_adipose <- ifelse(gammal_adipose < 1, 1 - ((1 - gammal_adipose)^2 * (2 - (1 - gammal_adipose)^2) * (1 - gammal_adipose / 3)) / (1 - gammal_adipose / 3 + 2 * gammal_adipose^2 / 3), 0.999)
+    sigs_adipose <- ifelse(gammas_adipose < 1, 1 - ((1 - gammas_adipose)^2 * (2 - (1 - gammas_adipose)^2) * (1 - gammas_adipose / 3)) / (1 - gammas_adipose / 3 + 2 * gammas_adipose^2 / 3), 0.999)
+    pl_adipose <- ifelse(gammal_adipose < 1, ((1 - gammal_adipose)^(9/2) / (1 - 0.3956 * gammal_adipose + 1.0616 * gammal_adipose^2)) * (rtbody * al_adipose * 4 * lp_adipose / (3 * pi * navo * rnpcm * (rl_adipose * 1e-7)^2)), 1e-21)
+    ps_adipose <- ifelse(gammas_adipose < 1, ((1 - gammas_adipose)^(9/2) / (1 - 0.3956 * gammas_adipose + 1.0616 * gammas_adipose^2)) * (rtbody * (1 - al_adipose) * 4 * lp_adipose / (3 * pi * navo * rnpcm * (rs_adipose * 1e-7)^2)), 1e-21)
+    pel_adipose <- jl_adipose * (1 - sigl_adipose) / (pl_adipose * sa_adipose); pes_adipose <- js_adipose * (1 - sigs_adipose) / (ps_adipose * sa_adipose)
+    sigl_gonads <- ifelse(gammal_gonads < 1, 1 - ((1 - gammal_gonads)^2 * (2 - (1 - gammal_gonads)^2) * (1 - gammal_gonads / 3)) / (1 - gammal_gonads / 3 + 2 * gammal_gonads^2 / 3), 0.999)
+    sigs_gonads <- ifelse(gammas_gonads < 1, 1 - ((1 - gammas_gonads)^2 * (2 - (1 - gammas_gonads)^2) * (1 - gammas_gonads / 3)) / (1 - gammas_gonads / 3 + 2 * gammas_gonads^2 / 3), 0.999)
+    pl_gonads <- ifelse(gammal_gonads < 1, ((1 - gammal_gonads)^(9/2) / (1 - 0.3956 * gammal_gonads + 1.0616 * gammal_gonads^2)) * (rtbody * al_gonads * 4 * lp_gonads / (3 * pi * navo * rnpcm * (rl_gonads * 1e-7)^2)), 1e-21)
+    ps_gonads <- ifelse(gammas_gonads < 1, ((1 - gammas_gonads)^(9/2) / (1 - 0.3956 * gammas_gonads + 1.0616 * gammas_gonads^2)) * (rtbody * (1 - al_gonads) * 4 * lp_gonads / (3 * pi * navo * rnpcm * (rs_gonads * 1e-7)^2)), 1e-21)
+    pel_gonads <- jl_gonads * (1 - sigl_gonads) / (pl_gonads * sa_gonads); pes_gonads <- js_gonads * (1 - sigs_gonads) / (ps_gonads * sa_gonads)
+    sigl_liver <- ifelse(gammal_liver < 1, 1 - ((1 - gammal_liver)^2 * (2 - (1 - gammal_liver)^2) * (1 - gammal_liver / 3)) / (1 - gammal_liver / 3 + 2 * gammal_liver^2 / 3), 0.999)
+    sigs_liver <- ifelse(gammas_liver < 1, 1 - ((1 - gammas_liver)^2 * (2 - (1 - gammas_liver)^2) * (1 - gammas_liver / 3)) / (1 - gammas_liver / 3 + 2 * gammas_liver^2 / 3), 0.999)
+    pl_liver <- ifelse(gammal_liver < 1, ((1 - gammal_liver)^(9/2) / (1 - 0.3956 * gammal_liver + 1.0616 * gammal_liver^2)) * (rtbody * al_liver * 4 * lp_liver / (3 * pi * navo * rnpcm * (rl_liver * 1e-7)^2)), 1e-21)
+    ps_liver <- ifelse(gammas_liver < 1, ((1 - gammas_liver)^(9/2) / (1 - 0.3956 * gammas_liver + 1.0616 * gammas_liver^2)) * (rtbody * (1 - al_liver) * 4 * lp_liver / (3 * pi * navo * rnpcm * (rs_liver * 1e-7)^2)), 1e-21)
+    pel_liver <- jl_liver * (1 - sigl_liver) / (pl_liver * sa_liver); pes_liver <- js_liver * (1 - sigs_liver) / (ps_liver * sa_liver)
+    sigl_stomach <- ifelse(gammal_stomach < 1, 1 - ((1 - gammal_stomach)^2 * (2 - (1 - gammal_stomach)^2) * (1 - gammal_stomach / 3)) / (1 - gammal_stomach / 3 + 2 * gammal_stomach^2 / 3), 0.999)
+    sigs_stomach <- ifelse(gammas_stomach < 1, 1 - ((1 - gammas_stomach)^2 * (2 - (1 - gammas_stomach)^2) * (1 - gammas_stomach / 3)) / (1 - gammas_stomach / 3 + 2 * gammas_stomach^2 / 3), 0.999)
+    pl_stomach <- ifelse(gammal_stomach < 1, ((1 - gammal_stomach)^(9/2) / (1 - 0.3956 * gammal_stomach + 1.0616 * gammal_stomach^2)) * (rtbody * al_stomach * 4 * lp_stomach / (3 * pi * navo * rnpcm * (rl_stomach * 1e-7)^2)), 1e-21)
+    ps_stomach <- ifelse(gammas_stomach < 1, ((1 - gammas_stomach)^(9/2) / (1 - 0.3956 * gammas_stomach + 1.0616 * gammas_stomach^2)) * (rtbody * (1 - al_stomach) * 4 * lp_stomach / (3 * pi * navo * rnpcm * (rs_stomach * 1e-7)^2)), 1e-21)
+    pel_stomach <- jl_stomach * (1 - sigl_stomach) / (pl_stomach * sa_stomach); pes_stomach <- js_stomach * (1 - sigs_stomach) / (ps_stomach * sa_stomach)
+    sigl_spleen <- ifelse(gammal_spleen < 1, 1 - ((1 - gammal_spleen)^2 * (2 - (1 - gammal_spleen)^2) * (1 - gammal_spleen / 3)) / (1 - gammal_spleen / 3 + 2 * gammal_spleen^2 / 3), 0.999)
+    sigs_spleen <- ifelse(gammas_spleen < 1, 1 - ((1 - gammas_spleen)^2 * (2 - (1 - gammas_spleen)^2) * (1 - gammas_spleen / 3)) / (1 - gammas_spleen / 3 + 2 * gammas_spleen^2 / 3), 0.999)
+    pl_spleen <- ifelse(gammal_spleen < 1, ((1 - gammal_spleen)^(9/2) / (1 - 0.3956 * gammal_spleen + 1.0616 * gammal_spleen^2)) * (rtbody * al_spleen * 4 * lp_spleen / (3 * pi * navo * rnpcm * (rl_spleen * 1e-7)^2)), 1e-21)
+    ps_spleen <- ifelse(gammas_spleen < 1, ((1 - gammas_spleen)^(9/2) / (1 - 0.3956 * gammas_spleen + 1.0616 * gammas_spleen^2)) * (rtbody * (1 - al_spleen) * 4 * lp_spleen / (3 * pi * navo * rnpcm * (rs_spleen * 1e-7)^2)), 1e-21)
+    pel_spleen <- jl_spleen * (1 - sigl_spleen) / (pl_spleen * sa_spleen); pes_spleen <- js_spleen * (1 - sigs_spleen) / (ps_spleen * sa_spleen)
+    sigl_pancreas <- ifelse(gammal_pancreas < 1, 1 - ((1 - gammal_pancreas)^2 * (2 - (1 - gammal_pancreas)^2) * (1 - gammal_pancreas / 3)) / (1 - gammal_pancreas / 3 + 2 * gammal_pancreas^2 / 3), 0.999)
+    sigs_pancreas <- ifelse(gammas_pancreas < 1, 1 - ((1 - gammas_pancreas)^2 * (2 - (1 - gammas_pancreas)^2) * (1 - gammas_pancreas / 3)) / (1 - gammas_pancreas / 3 + 2 * gammas_pancreas^2 / 3), 0.999)
+    pl_pancreas <- ifelse(gammal_pancreas < 1, ((1 - gammal_pancreas)^(9/2) / (1 - 0.3956 * gammal_pancreas + 1.0616 * gammal_pancreas^2)) * (rtbody * al_pancreas * 4 * lp_pancreas / (3 * pi * navo * rnpcm * (rl_pancreas * 1e-7)^2)), 1e-21)
+    ps_pancreas <- ifelse(gammas_pancreas < 1, ((1 - gammas_pancreas)^(9/2) / (1 - 0.3956 * gammas_pancreas + 1.0616 * gammas_pancreas^2)) * (rtbody * (1 - al_pancreas) * 4 * lp_pancreas / (3 * pi * navo * rnpcm * (rs_pancreas * 1e-7)^2)), 1e-21)
+    pel_pancreas <- jl_pancreas * (1 - sigl_pancreas) / (pl_pancreas * sa_pancreas); pes_pancreas <- js_pancreas * (1 - sigs_pancreas) / (ps_pancreas * sa_pancreas)
+    sigl_small_intestine <- ifelse(gammal_small_intestine < 1, 1 - ((1 - gammal_small_intestine)^2 * (2 - (1 - gammal_small_intestine)^2) * (1 - gammal_small_intestine / 3)) / (1 - gammal_small_intestine / 3 + 2 * gammal_small_intestine^2 / 3), 0.999)
+    sigs_small_intestine <- ifelse(gammas_small_intestine < 1, 1 - ((1 - gammas_small_intestine)^2 * (2 - (1 - gammas_small_intestine)^2) * (1 - gammas_small_intestine / 3)) / (1 - gammas_small_intestine / 3 + 2 * gammas_small_intestine^2 / 3), 0.999)
+    pl_small_intestine <- ifelse(gammal_small_intestine < 1, ((1 - gammal_small_intestine)^(9/2) / (1 - 0.3956 * gammal_small_intestine + 1.0616 * gammal_small_intestine^2)) * (rtbody * al_small_intestine * 4 * lp_small_intestine / (3 * pi * navo * rnpcm * (rl_small_intestine * 1e-7)^2)), 1e-21)
+    ps_small_intestine <- ifelse(gammas_small_intestine < 1, ((1 - gammas_small_intestine)^(9/2) / (1 - 0.3956 * gammas_small_intestine + 1.0616 * gammas_small_intestine^2)) * (rtbody * (1 - al_small_intestine) * 4 * lp_small_intestine / (3 * pi * navo * rnpcm * (rs_small_intestine * 1e-7)^2)), 1e-21)
+    pel_small_intestine <- jl_small_intestine * (1 - sigl_small_intestine) / (pl_small_intestine * sa_small_intestine); pes_small_intestine <- js_small_intestine * (1 - sigs_small_intestine) / (ps_small_intestine * sa_small_intestine)
+    sigl_large_intestine <- ifelse(gammal_large_intestine < 1, 1 - ((1 - gammal_large_intestine)^2 * (2 - (1 - gammal_large_intestine)^2) * (1 - gammal_large_intestine / 3)) / (1 - gammal_large_intestine / 3 + 2 * gammal_large_intestine^2 / 3), 0.999)
+    sigs_large_intestine <- ifelse(gammas_large_intestine < 1, 1 - ((1 - gammas_large_intestine)^2 * (2 - (1 - gammas_large_intestine)^2) * (1 - gammas_large_intestine / 3)) / (1 - gammas_large_intestine / 3 + 2 * gammas_large_intestine^2 / 3), 0.999)
+    pl_large_intestine <- ifelse(gammal_large_intestine < 1, ((1 - gammal_large_intestine)^(9/2) / (1 - 0.3956 * gammal_large_intestine + 1.0616 * gammal_large_intestine^2)) * (rtbody * al_large_intestine * 4 * lp_large_intestine / (3 * pi * navo * rnpcm * (rl_large_intestine * 1e-7)^2)), 1e-21)
+    ps_large_intestine <- ifelse(gammas_large_intestine < 1, ((1 - gammas_large_intestine)^(9/2) / (1 - 0.3956 * gammas_large_intestine + 1.0616 * gammas_large_intestine^2)) * (rtbody * (1 - al_large_intestine) * 4 * lp_large_intestine / (3 * pi * navo * rnpcm * (rs_large_intestine * 1e-7)^2)), 1e-21)
+    pel_large_intestine <- jl_large_intestine * (1 - sigl_large_intestine) / (pl_large_intestine * sa_large_intestine); pes_large_intestine <- js_large_intestine * (1 - sigs_large_intestine) / (ps_large_intestine * sa_large_intestine)
+    sigl_bone <- ifelse(gammal_bone < 1, 1 - ((1 - gammal_bone)^2 * (2 - (1 - gammal_bone)^2) * (1 - gammal_bone / 3)) / (1 - gammal_bone / 3 + 2 * gammal_bone^2 / 3), 0.999)
+    sigs_bone <- ifelse(gammas_bone < 1, 1 - ((1 - gammas_bone)^2 * (2 - (1 - gammas_bone)^2) * (1 - gammas_bone / 3)) / (1 - gammas_bone / 3 + 2 * gammas_bone^2 / 3), 0.999)
+    pl_bone <- ifelse(gammal_bone < 1, ((1 - gammal_bone)^(9/2) / (1 - 0.3956 * gammal_bone + 1.0616 * gammal_bone^2)) * (rtbody * al_bone * 4 * lp_bone / (3 * pi * navo * rnpcm * (rl_bone * 1e-7)^2)), 1e-21)
+    ps_bone <- ifelse(gammas_bone < 1, ((1 - gammas_bone)^(9/2) / (1 - 0.3956 * gammas_bone + 1.0616 * gammas_bone^2)) * (rtbody * (1 - al_bone) * 4 * lp_bone / (3 * pi * navo * rnpcm * (rs_bone * 1e-7)^2)), 1e-21)
+    pel_bone <- jl_bone * (1 - sigl_bone) / (pl_bone * sa_bone); pes_bone <- js_bone * (1 - sigs_bone) / (ps_bone * sa_bone)
+    sigl_lung <- ifelse(gammal_lung < 1, 1 - ((1 - gammal_lung)^2 * (2 - (1 - gammal_lung)^2) * (1 - gammal_lung / 3)) / (1 - gammal_lung / 3 + 2 * gammal_lung^2 / 3), 0.999)
+    sigs_lung <- ifelse(gammas_lung < 1, 1 - ((1 - gammas_lung)^2 * (2 - (1 - gammas_lung)^2) * (1 - gammas_lung / 3)) / (1 - gammas_lung / 3 + 2 * gammas_lung^2 / 3), 0.999)
+    pl_lung <- ifelse(gammal_lung < 1, ((1 - gammal_lung)^(9/2) / (1 - 0.3956 * gammal_lung + 1.0616 * gammal_lung^2)) * (rtbody * al_lung * 4 * lp_lung / (3 * pi * navo * rnpcm * (rl_lung * 1e-7)^2)), 1e-21)
+    ps_lung <- ifelse(gammas_lung < 1, ((1 - gammas_lung)^(9/2) / (1 - 0.3956 * gammas_lung + 1.0616 * gammas_lung^2)) * (rtbody * (1 - al_lung) * 4 * lp_lung / (3 * pi * navo * rnpcm * (rs_lung * 1e-7)^2)), 1e-21)
+    pel_lung <- jl_lung * (1 - sigl_lung) / (pl_lung * sa_lung); pes_lung <- js_lung * (1 - sigs_lung) / (ps_lung * sa_lung)
+    # Net plasma->interstitial two-pore solute flux. Algebraic rearrangement of
+    # S5/S7/S12-S14 using Pe = J(1-sigma)/(P*S): P*S*(Cp-Cis/K)*Pe/(exp(Pe)-1) =
+    # J(1-sigma)*(Cp-Cis/K)/(exp(Pe)-1). Avoids exp() overflow when a pore is
+    # closed (Pe->Inf gives finite/Inf = 0); identical to the published form.
+    extrav_heart <- jl_heart * (1 - sigl_heart) * (cp_heart + (cp_heart - cis_heart / kpart) / (exp(pel_heart) - 1)) + js_heart * (1 - sigs_heart) * (cp_heart + (cp_heart - cis_heart / kpart) / (exp(pes_heart) - 1))
+    extrav_kidney <- jl_kidney * (1 - sigl_kidney) * (cp_kidney + (cp_kidney - cis_kidney / kpart) / (exp(pel_kidney) - 1)) + js_kidney * (1 - sigs_kidney) * (cp_kidney + (cp_kidney - cis_kidney / kpart) / (exp(pes_kidney) - 1))
+    extrav_muscle <- jl_muscle * (1 - sigl_muscle) * (cp_muscle + (cp_muscle - cis_muscle / kpart) / (exp(pel_muscle) - 1)) + js_muscle * (1 - sigs_muscle) * (cp_muscle + (cp_muscle - cis_muscle / kpart) / (exp(pes_muscle) - 1))
+    extrav_skin <- jl_skin * (1 - sigl_skin) * (cp_skin + (cp_skin - cis_skin / kpart) / (exp(pel_skin) - 1)) + js_skin * (1 - sigs_skin) * (cp_skin + (cp_skin - cis_skin / kpart) / (exp(pes_skin) - 1))
+    extrav_brain <- jl_brain * (1 - sigl_brain) * (cp_brain + (cp_brain - cis_brain / kpart) / (exp(pel_brain) - 1)) + js_brain * (1 - sigs_brain) * (cp_brain + (cp_brain - cis_brain / kpart) / (exp(pes_brain) - 1))
+    extrav_adipose <- jl_adipose * (1 - sigl_adipose) * (cp_adipose + (cp_adipose - cis_adipose / kpart) / (exp(pel_adipose) - 1)) + js_adipose * (1 - sigs_adipose) * (cp_adipose + (cp_adipose - cis_adipose / kpart) / (exp(pes_adipose) - 1))
+    extrav_gonads <- jl_gonads * (1 - sigl_gonads) * (cp_gonads + (cp_gonads - cis_gonads / kpart) / (exp(pel_gonads) - 1)) + js_gonads * (1 - sigs_gonads) * (cp_gonads + (cp_gonads - cis_gonads / kpart) / (exp(pes_gonads) - 1))
+    extrav_liver <- jl_liver * (1 - sigl_liver) * (cp_liver + (cp_liver - cis_liver / kpart) / (exp(pel_liver) - 1)) + js_liver * (1 - sigs_liver) * (cp_liver + (cp_liver - cis_liver / kpart) / (exp(pes_liver) - 1))
+    extrav_stomach <- jl_stomach * (1 - sigl_stomach) * (cp_stomach + (cp_stomach - cis_stomach / kpart) / (exp(pel_stomach) - 1)) + js_stomach * (1 - sigs_stomach) * (cp_stomach + (cp_stomach - cis_stomach / kpart) / (exp(pes_stomach) - 1))
+    extrav_spleen <- jl_spleen * (1 - sigl_spleen) * (cp_spleen + (cp_spleen - cis_spleen / kpart) / (exp(pel_spleen) - 1)) + js_spleen * (1 - sigs_spleen) * (cp_spleen + (cp_spleen - cis_spleen / kpart) / (exp(pes_spleen) - 1))
+    extrav_pancreas <- jl_pancreas * (1 - sigl_pancreas) * (cp_pancreas + (cp_pancreas - cis_pancreas / kpart) / (exp(pel_pancreas) - 1)) + js_pancreas * (1 - sigs_pancreas) * (cp_pancreas + (cp_pancreas - cis_pancreas / kpart) / (exp(pes_pancreas) - 1))
+    extrav_small_intestine <- jl_small_intestine * (1 - sigl_small_intestine) * (cp_small_intestine + (cp_small_intestine - cis_small_intestine / kpart) / (exp(pel_small_intestine) - 1)) + js_small_intestine * (1 - sigs_small_intestine) * (cp_small_intestine + (cp_small_intestine - cis_small_intestine / kpart) / (exp(pes_small_intestine) - 1))
+    extrav_large_intestine <- jl_large_intestine * (1 - sigl_large_intestine) * (cp_large_intestine + (cp_large_intestine - cis_large_intestine / kpart) / (exp(pel_large_intestine) - 1)) + js_large_intestine * (1 - sigs_large_intestine) * (cp_large_intestine + (cp_large_intestine - cis_large_intestine / kpart) / (exp(pes_large_intestine) - 1))
+    extrav_bone <- jl_bone * (1 - sigl_bone) * (cp_bone + (cp_bone - cis_bone / kpart) / (exp(pel_bone) - 1)) + js_bone * (1 - sigs_bone) * (cp_bone + (cp_bone - cis_bone / kpart) / (exp(pes_bone) - 1))
+    extrav_lung <- jl_lung * (1 - sigl_lung) * (cp_lung + (cp_lung - cis_lung / kpart) / (exp(pel_lung) - 1)) + js_lung * (1 - sigs_lung) * (cp_lung + (cp_lung - cis_lung / kpart) / (exp(pes_lung) - 1))
+
+    # Intraperitoneal depot (S24). Dose enters with bioavailability fbio;
+    # absorbed first-order (kabs) into the portal organs (S13) and lymph (S3).
+    d/dt(aip) <- -kabs * aip
+    f(aip) <- fbio
+
+    # Blood plasma (S1): systemic venous return (splanchnic organs drain via the
+    # liver), lymph return, outflow to lung, and plasma-macrophage phagocytosis.
+    d/dt(aplasma) <- (plq_heart - lf_heart) * cp_heart + (plq_kidney - lf_kidney) * cp_kidney + (plq_muscle - lf_muscle) * cp_muscle + (plq_skin - lf_skin) * cp_skin + (plq_brain - lf_brain) * cp_brain + (plq_adipose - lf_adipose) * cp_adipose + (plq_gonads - lf_gonads) * cp_gonads + (plq_bone - lf_bone) * cp_bone + (plq_liver - lf_liver + plq_stomach - lf_stomach + plq_spleen - lf_spleen + plq_pancreas - lf_pancreas + plq_small_intestine - lf_small_intestine + plq_large_intestine - lf_large_intestine) * cp_liver + llymphnode * clymph - plq_lung * cplasma - pup * vpm * mm_plasma * cplasma + clup * vpm * cpm
+    # Plasma macrophages (S2).
+    d/dt(apm) <- pup * vpm * mm_plasma * cplasma - clup * apm
+
+    # Lymph node (S3): IP-absorbed fraction routed to lymph, interstitial lymph
+    # drainage from every organ, return to blood, and lymph-macrophage phagocytosis.
+    d/dt(alymph) <- kabs * aip * (1 - fportal) + (1 - sigis) * lf_heart * cis_heart + (1 - sigis) * lf_kidney * cis_kidney + (1 - sigis) * lf_muscle * cis_muscle + (1 - sigis) * lf_skin * cis_skin + (1 - sigis) * lf_brain * cis_brain + (1 - sigis) * lf_adipose * cis_adipose + (1 - sigis) * lf_gonads * cis_gonads + (1 - sigis) * lf_liver * cis_liver + (1 - sigis) * lf_stomach * cis_stomach + (1 - sigis) * lf_spleen * cis_spleen + (1 - sigis) * lf_pancreas * cis_pancreas + (1 - sigis) * lf_small_intestine * cis_small_intestine + (1 - sigis) * lf_large_intestine * cis_large_intestine + (1 - sigis) * lf_bone * cis_bone + (1 - sigis) * lf_lung * cis_lung - llymphnode * clymph - pup * vlm * mm_lymph * clymph + clup * vlm * clm
+    # Lymph-node macrophages (S4).
+    d/dt(alm) <- pup * vlm * mm_lymph * clymph - clup * alm
+
+    # Organ plasma spaces. Arterial inflow is lung plasma (S5); the lung draws
+    # from blood plasma (S6); the liver additionally receives portal venous inflow (S7).
+    d/dt(ap_heart) <- plq_heart * cp_lung - (plq_heart - lf_heart) * cp_heart - extrav_heart - clup * ve_heart * cp_heart * fup + clup * ve_heart * ce_heart * frec
+    d/dt(ap_kidney) <- plq_kidney * cp_lung - (plq_kidney - lf_kidney) * cp_kidney - extrav_kidney - clup * ve_kidney * cp_kidney * fup + clup * ve_kidney * ce_kidney * frec
+    d/dt(ap_muscle) <- plq_muscle * cp_lung - (plq_muscle - lf_muscle) * cp_muscle - extrav_muscle - clup * ve_muscle * cp_muscle * fup + clup * ve_muscle * ce_muscle * frec
+    d/dt(ap_skin) <- plq_skin * cp_lung - (plq_skin - lf_skin) * cp_skin - extrav_skin - clup * ve_skin * cp_skin * fup + clup * ve_skin * ce_skin * frec
+    d/dt(ap_brain) <- plq_brain * cp_lung - (plq_brain - lf_brain) * cp_brain - extrav_brain - clup * ve_brain * cp_brain * fup + clup * ve_brain * ce_brain * frec
+    d/dt(ap_adipose) <- plq_adipose * cp_lung - (plq_adipose - lf_adipose) * cp_adipose - extrav_adipose - clup * ve_adipose * cp_adipose * fup + clup * ve_adipose * ce_adipose * frec
+    d/dt(ap_gonads) <- plq_gonads * cp_lung - (plq_gonads - lf_gonads) * cp_gonads - extrav_gonads - clup * ve_gonads * cp_gonads * fup + clup * ve_gonads * ce_gonads * frec
+    d/dt(ap_stomach) <- plq_stomach * cp_lung - (plq_stomach - lf_stomach) * cp_stomach - extrav_stomach - clup * ve_stomach * cp_stomach * fup + clup * ve_stomach * ce_stomach * frec
+    d/dt(ap_spleen) <- plq_spleen * cp_lung - (plq_spleen - lf_spleen) * cp_spleen - extrav_spleen - clup * ve_spleen * cp_spleen * fup + clup * ve_spleen * ce_spleen * frec
+    d/dt(ap_pancreas) <- plq_pancreas * cp_lung - (plq_pancreas - lf_pancreas) * cp_pancreas - extrav_pancreas - clup * ve_pancreas * cp_pancreas * fup + clup * ve_pancreas * ce_pancreas * frec
+    d/dt(ap_small_intestine) <- plq_small_intestine * cp_lung - (plq_small_intestine - lf_small_intestine) * cp_small_intestine - extrav_small_intestine - clup * ve_small_intestine * cp_small_intestine * fup + clup * ve_small_intestine * ce_small_intestine * frec
+    d/dt(ap_large_intestine) <- plq_large_intestine * cp_lung - (plq_large_intestine - lf_large_intestine) * cp_large_intestine - extrav_large_intestine - clup * ve_large_intestine * cp_large_intestine * fup + clup * ve_large_intestine * ce_large_intestine * frec
+    d/dt(ap_bone) <- plq_bone * cp_lung - (plq_bone - lf_bone) * cp_bone - extrav_bone - clup * ve_bone * cp_bone * fup + clup * ve_bone * ce_bone * frec
+    d/dt(ap_lung) <- plq_lung * cplasma - (plq_lung - lf_lung) * cp_lung - extrav_lung - clup * ve_lung * cp_lung * fup + clup * ve_lung * ce_lung * frec
+    d/dt(ap_liver) <- plq_liver * cp_lung + (plq_stomach - lf_stomach) * cp_stomach + (plq_spleen - lf_spleen) * cp_spleen + (plq_pancreas - lf_pancreas) * cp_pancreas + (plq_small_intestine - lf_small_intestine) * cp_small_intestine + (plq_large_intestine - lf_large_intestine) * cp_large_intestine - (plq_liver - lf_liver + plq_stomach - lf_stomach + plq_spleen - lf_spleen + plq_pancreas - lf_pancreas + plq_small_intestine - lf_small_intestine + plq_large_intestine - lf_large_intestine) * cp_liver - extrav_liver - clup * ve_liver * cp_liver * fup + clup * ve_liver * ce_liver * frec - pup * mm_liver * vm_liver * cp_liver * fmup + clup * vm_liver * cm_liver * fmrec
+
+    # Vascular endothelium (S10): pinocytosis from plasma (fup) and interstitium
+    # (1 - fup), exocytosis at clup.
+    d/dt(ae_heart) <- clup * ve_heart * (cp_heart * fup + cis_heart * (1 - fup)) - clup * ae_heart
+    d/dt(ae_kidney) <- clup * ve_kidney * (cp_kidney * fup + cis_kidney * (1 - fup)) - clup * ae_kidney
+    d/dt(ae_muscle) <- clup * ve_muscle * (cp_muscle * fup + cis_muscle * (1 - fup)) - clup * ae_muscle
+    d/dt(ae_skin) <- clup * ve_skin * (cp_skin * fup + cis_skin * (1 - fup)) - clup * ae_skin
+    d/dt(ae_brain) <- clup * ve_brain * (cp_brain * fup + cis_brain * (1 - fup)) - clup * ae_brain
+    d/dt(ae_adipose) <- clup * ve_adipose * (cp_adipose * fup + cis_adipose * (1 - fup)) - clup * ae_adipose
+    d/dt(ae_gonads) <- clup * ve_gonads * (cp_gonads * fup + cis_gonads * (1 - fup)) - clup * ae_gonads
+    d/dt(ae_liver) <- clup * ve_liver * (cp_liver * fup + cis_liver * (1 - fup)) - clup * ae_liver
+    d/dt(ae_stomach) <- clup * ve_stomach * (cp_stomach * fup + cis_stomach * (1 - fup)) - clup * ae_stomach
+    d/dt(ae_spleen) <- clup * ve_spleen * (cp_spleen * fup + cis_spleen * (1 - fup)) - clup * ae_spleen
+    d/dt(ae_pancreas) <- clup * ve_pancreas * (cp_pancreas * fup + cis_pancreas * (1 - fup)) - clup * ae_pancreas
+    d/dt(ae_small_intestine) <- clup * ve_small_intestine * (cp_small_intestine * fup + cis_small_intestine * (1 - fup)) - clup * ae_small_intestine
+    d/dt(ae_large_intestine) <- clup * ve_large_intestine * (cp_large_intestine * fup + cis_large_intestine * (1 - fup)) - clup * ae_large_intestine
+    d/dt(ae_bone) <- clup * ve_bone * (cp_bone * fup + cis_bone * (1 - fup)) - clup * ae_bone
+    d/dt(ae_lung) <- clup * ve_lung * (cp_lung * fup + cis_lung * (1 - fup)) - clup * ae_lung
+
+    # Organ macrophages: saturable phagocytosis from interstitium (S8); Kupffer
+    # cells in liver also phagocytose directly from plasma (fmup) (S9).
+    d/dt(am_heart) <- pup * vm_heart * mm_heart * cis_heart - clup * am_heart
+    d/dt(am_kidney) <- pup * vm_kidney * mm_kidney * cis_kidney - clup * am_kidney
+    d/dt(am_muscle) <- pup * vm_muscle * mm_muscle * cis_muscle - clup * am_muscle
+    d/dt(am_skin) <- pup * vm_skin * mm_skin * cis_skin - clup * am_skin
+    d/dt(am_brain) <- pup * vm_brain * mm_brain * cis_brain - clup * am_brain
+    d/dt(am_adipose) <- pup * vm_adipose * mm_adipose * cis_adipose - clup * am_adipose
+    d/dt(am_gonads) <- pup * vm_gonads * mm_gonads * cis_gonads - clup * am_gonads
+    d/dt(am_stomach) <- pup * vm_stomach * mm_stomach * cis_stomach - clup * am_stomach
+    d/dt(am_spleen) <- pup * vm_spleen * mm_spleen * cis_spleen - clup * am_spleen
+    d/dt(am_pancreas) <- pup * vm_pancreas * mm_pancreas * cis_pancreas - clup * am_pancreas
+    d/dt(am_small_intestine) <- pup * vm_small_intestine * mm_small_intestine * cis_small_intestine - clup * am_small_intestine
+    d/dt(am_large_intestine) <- pup * vm_large_intestine * mm_large_intestine * cis_large_intestine - clup * am_large_intestine
+    d/dt(am_bone) <- pup * vm_bone * mm_bone * cis_bone - clup * am_bone
+    d/dt(am_lung) <- pup * vm_lung * mm_lung * cis_lung - clup * am_lung
+    d/dt(am_liver) <- pup * vm_liver * mm_liver * (cp_liver * fmup + cis_liver * (1 - fmup)) - clup * am_liver
+
+    # Organ interstitial spaces (S12): two-pore influx, lymph drainage,
+    # endothelial and macrophage exchange.
+    d/dt(ais_heart) <- extrav_heart - (1 - sigis) * lf_heart * cis_heart - clup * ve_heart * cis_heart * (1 - fup) + clup * ve_heart * ce_heart * (1 - frec) - pup * mm_heart * vm_heart * cis_heart + clup * vm_heart * cm_heart
+    d/dt(ais_kidney) <- extrav_kidney - (1 - sigis) * lf_kidney * cis_kidney - clup * ve_kidney * cis_kidney * (1 - fup) + clup * ve_kidney * ce_kidney * (1 - frec) - pup * mm_kidney * vm_kidney * cis_kidney + clup * vm_kidney * cm_kidney
+    d/dt(ais_muscle) <- extrav_muscle - (1 - sigis) * lf_muscle * cis_muscle - clup * ve_muscle * cis_muscle * (1 - fup) + clup * ve_muscle * ce_muscle * (1 - frec) - pup * mm_muscle * vm_muscle * cis_muscle + clup * vm_muscle * cm_muscle
+    d/dt(ais_skin) <- extrav_skin - (1 - sigis) * lf_skin * cis_skin - clup * ve_skin * cis_skin * (1 - fup) + clup * ve_skin * ce_skin * (1 - frec) - pup * mm_skin * vm_skin * cis_skin + clup * vm_skin * cm_skin
+    d/dt(ais_brain) <- extrav_brain - (1 - sigis) * lf_brain * cis_brain - clup * ve_brain * cis_brain * (1 - fup) + clup * ve_brain * ce_brain * (1 - frec) - pup * mm_brain * vm_brain * cis_brain + clup * vm_brain * cm_brain
+    d/dt(ais_adipose) <- extrav_adipose - (1 - sigis) * lf_adipose * cis_adipose - clup * ve_adipose * cis_adipose * (1 - fup) + clup * ve_adipose * ce_adipose * (1 - frec) - pup * mm_adipose * vm_adipose * cis_adipose + clup * vm_adipose * cm_adipose
+    d/dt(ais_gonads) <- extrav_gonads - (1 - sigis) * lf_gonads * cis_gonads - clup * ve_gonads * cis_gonads * (1 - fup) + clup * ve_gonads * ce_gonads * (1 - frec) - pup * mm_gonads * vm_gonads * cis_gonads + clup * vm_gonads * cm_gonads
+    d/dt(ais_bone) <- extrav_bone - (1 - sigis) * lf_bone * cis_bone - clup * ve_bone * cis_bone * (1 - fup) + clup * ve_bone * ce_bone * (1 - frec) - pup * mm_bone * vm_bone * cis_bone + clup * vm_bone * cm_bone
+    d/dt(ais_lung) <- extrav_lung - (1 - sigis) * lf_lung * cis_lung - clup * ve_lung * cis_lung * (1 - fup) + clup * ve_lung * ce_lung * (1 - frec) - pup * mm_lung * vm_lung * cis_lung + clup * vm_lung * cm_lung
+    # Portal organs (S13) add the IP-absorbed dose partitioned by organ volume.
+    d/dt(ais_stomach) <- kabs * aip * fportal * (v_stomach / vportal) + extrav_stomach - (1 - sigis) * lf_stomach * cis_stomach - clup * ve_stomach * cis_stomach * (1 - fup) + clup * ve_stomach * ce_stomach * (1 - frec) - pup * mm_stomach * vm_stomach * cis_stomach + clup * vm_stomach * cm_stomach
+    d/dt(ais_spleen) <- kabs * aip * fportal * (v_spleen / vportal) + extrav_spleen - (1 - sigis) * lf_spleen * cis_spleen - clup * ve_spleen * cis_spleen * (1 - fup) + clup * ve_spleen * ce_spleen * (1 - frec) - pup * mm_spleen * vm_spleen * cis_spleen + clup * vm_spleen * cm_spleen
+    d/dt(ais_pancreas) <- kabs * aip * fportal * (v_pancreas / vportal) + extrav_pancreas - (1 - sigis) * lf_pancreas * cis_pancreas - clup * ve_pancreas * cis_pancreas * (1 - fup) + clup * ve_pancreas * ce_pancreas * (1 - frec) - pup * mm_pancreas * vm_pancreas * cis_pancreas + clup * vm_pancreas * cm_pancreas
+    d/dt(ais_small_intestine) <- kabs * aip * fportal * (v_small_intestine / vportal) + extrav_small_intestine - (1 - sigis) * lf_small_intestine * cis_small_intestine - clup * ve_small_intestine * cis_small_intestine * (1 - fup) + clup * ve_small_intestine * ce_small_intestine * (1 - frec) - pup * mm_small_intestine * vm_small_intestine * cis_small_intestine + clup * vm_small_intestine * cm_small_intestine
+    d/dt(ais_large_intestine) <- kabs * aip * fportal * (v_large_intestine / vportal) + extrav_large_intestine - (1 - sigis) * lf_large_intestine * cis_large_intestine - clup * ve_large_intestine * cis_large_intestine * (1 - fup) + clup * ve_large_intestine * ce_large_intestine * (1 - frec) - pup * mm_large_intestine * vm_large_intestine * cis_large_intestine + clup * vm_large_intestine * cm_large_intestine
+    # Liver interstitium (S14) also exchanges with hepatocytes and splits the
+    # macrophage flux (1 - fmup / 1 - fmrec), the fmup share going via plasma (S7/S9).
+    d/dt(ais_liver) <- extrav_liver - (1 - sigis) * lf_liver * cis_liver - clup * ve_liver * cis_liver * (1 - fup) + clup * ve_liver * ce_liver * (1 - frec) - pup * mm_liver * vm_liver * cis_liver * (1 - fmup) + clup * vm_liver * cm_liver * (1 - fmrec) - clup * vh_liver * cis_liver + clup * vh_liver * ch_liver
+    # Liver hepatocytes (S11): pinocytosis from interstitium, exocytosis, biliary excretion.
+    d/dt(ah_liver) <- clup * vh_liver * cis_liver - clup * ah_liver - kbile * ah_liver
+
+    # Total gold per organ (ug) = sum of all sub-compartment amounts, the quantity
+    # ICP-MS measures in a dissected organ (vascular blood included).
+    Aliver <- ap_liver + ae_liver + am_liver + ais_liver + ah_liver
+    Aspleen <- ap_spleen + ae_spleen + am_spleen + ais_spleen
+    Alung <- ap_lung + ae_lung + am_lung + ais_lung
+    Aheart <- ap_heart + ae_heart + am_heart + ais_heart
+    Akidney <- ap_kidney + ae_kidney + am_kidney + ais_kidney
+    Astomach <- ap_stomach + ae_stomach + am_stomach + ais_stomach
+    Aliver ~ prop(propSd_Aliver)
+    Aspleen ~ prop(propSd_Aspleen)
+    Alung ~ prop(propSd_Alung)
+    Aheart ~ prop(propSd_Aheart)
+    Akidney ~ prop(propSd_Akidney)
+    Astomach ~ prop(propSd_Astomach)
+  })
+}
