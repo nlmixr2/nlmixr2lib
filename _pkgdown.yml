@@ -9938,6 +9938,8 @@ navbar:
         href: articles/Li_2015_taspoglutide_mbma.html
       - text: "Taurine rat (CatalanLatorre 2018)"
         href: articles/CatalanLatorre_2018_taurine_rat.html
+      - text: "Tazobactam (Carrie 2024)"
+        href: articles/Carrie_2024_piperacillin_tazobactam.html
       - text: "Tazobactam (Chandorkar 2015)"
         href: articles/Chandorkar_2015_ceftolozane_tazobactam.html
       - text: "Tazobactam (CohenWolkowiez 2014)"
@@ -11943,6 +11945,7 @@ articles:
   - articles/Carral_2023_cap_nonadherence
   - articles/Carreno_2025_linerixibat
   - articles/Carreno_2026_belantamab
+  - articles/Carrie_2024_piperacillin_tazobactam
   - articles/Carrot_2025_ovarianCancer
   - articles/Carrothers_2020_dalbavancin
   - articles/Carrothers_2023_dalbavancin

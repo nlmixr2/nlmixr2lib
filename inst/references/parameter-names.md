@@ -3445,6 +3445,27 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Kurup_2024_DZIF10c.R` (`V_L = 0.0364 L` at WT = 70 kg, estimated; allometrically scaled with a fixed exponent of 1). Bare-form precedent: `Parmar_2023_spectinamide_1599_mouse_pbpk.R` (`v_elf = 1.00e-5 L`, a fixed mouse physiological constant); `Li_2025_polymyxinB.R` (`V3 = 0.896 L`, power age covariate).
 - **Notes:** When a model carries regional `elf_<region>` pools alongside the bare `elf`, a single `v_elf` normally serves all of them and the whole-lung ELF concentration is the summed amount over that one volume; a model that gives each region its own volume should register `lv_elf_<region>` names.
 
+### lv_peritoneum (**canonical log-transformed peritoneal-cavity volume**)
+- **Type:** log-transformed-pk
+- **Role:** Volume of distribution of the peritoneal-cavity fluid compartment (`peritoneum`) in models that resolve peritoneal fluid as a kinetically distinct space (volume). Parallel to `lv_elf`; bare form `v_peritoneum` is used inside `model()`.
+- **Source aliases:** `V2`, `V2pop` -- Carrie 2024 Figure 2, Equation 2, and Table 3 ("peritoneal volume of distribution", 5 L).
+- **Example models:** `Carrie_2024_tazobactam.R`.
+- **Notes:** Distinct from `lvp` / `lvp2`, which name generic peripheral compartments.
+
+### lq_peritoneum (**canonical log-transformed central-to-peritoneum inter-compartmental clearance**)
+- **Type:** log-transformed-pk
+- **Role:** Bidirectional inter-compartmental distribution clearance between `central` and `peritoneum` (volume / time). Member of the `lq_<destination>` family (`lq_milk`, `lq_elf`, `lq_vitreous`); bare form `q_peritoneum` is used inside `model()`, yielding transfer micro-constants `q_peritoneum / vc` (central to peritoneum) and `q_peritoneum / v_peritoneum` (peritoneum to central).
+- **Source aliases:** `Q`, `Qpop` -- Carrie 2024 Figure 2, Equation 2, and Table 3 ("intercompartmental clearance", 20 L/h for tazobactam).
+- **Example models:** `Carrie_2024_tazobactam.R`.
+- **Notes:** Distinct from `lq` / `lq2`, which name exchange with generic peripheral compartments.
+
+### lcl_peritoneum (**canonical log-transformed peritoneal-cavity loss clearance**)
+- **Type:** log-transformed-pk
+- **Role:** First-order non-systemic elimination clearance directly out of the `peritoneum` compartment (volume / time), such as vacuum-assisted wound closure (VAC) drainage loss in open-abdomen patients. Parallel to `lcl_elf`; bare form `cl_peritoneum` is used inside `model()`, with loss micro-constant `cl_peritoneum / v_peritoneum` and IIV `etalcl_peritoneum`.
+- **Source aliases:** `Cl2`, `Cl2pop` -- Carrie 2024 Figure 2 (`Cl2 = V2 * k20`), Equation 2, and Table 3 ("peritoneal compartment clearance", 3.003 L/h for tazobactam).
+- **Example models:** `Carrie_2024_tazobactam.R`.
+- **Notes:** Clearance FROM `peritoneum` rather than an additive arm of central clearance `cl`.
+
 ### lq_vitreous (**canonical log-transformed ocular clearance between the vitreous and the central compartment**)
 - **Type:** log-transformed-pk
 - **Role:** Bidirectional distribution clearance (volume / time) between the vitreous humor of an eye and the central compartment: `d/dt(vitreous) = q_vitreous / vc * central - q_vitreous / v_vitreous * vitreous`, with the mirror term in `central`. A member of the `lq_<destination>` family (`lq_milk`, `lq_elf`), where the destination token is the compartment name. In a two-eye model the same `q_vitreous` serves both `vitreous` and `vitreous_fellow`. The bare form `q_vitreous` is used inside `model`.
