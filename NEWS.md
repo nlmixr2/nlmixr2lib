@@ -2,6 +2,8 @@
 
 # development version
 
+- Update `Tortorici_2017_a1pi` with unrounded four-decimal parameter estimates from the companion ASCPT 2016 poster (Rogers 2016, Poster PI-132; notably `theta2 = 0.0152` vs. `0.02` rounded in [doi:10.1111/bcp.13358](https://doi.org/10.1111/bcp.13358)), restoring agreement with both sources' published exposure and lung-density decline-rate predictions.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
