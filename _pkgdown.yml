@@ -9860,6 +9860,8 @@ navbar:
         href: articles/Xiang_2025_tacrolimus.html
       - text: "Tacrolimus fpg (Xiang 2025)"
         href: articles/Xiang_2025_tacrolimus.html
+      - text: "Tacrolimus hematocrit (Storset 2014)"
+        href: articles/Storset_2014_tacrolimus_hematocrit.html
       - text: "Tacrolimus industry meta (Lu 2019)"
         href: articles/Lu_2019_tacrolimus_industry_meta.html
       - text: "Tacrolimus kidney (Kamp 2026)"
@@ -14394,6 +14396,7 @@ articles:
   - articles/Stodtmann_2021_veliparib
   - articles/Storgaard_2026_tetrahydrocannabinol
   - articles/Storset_2014_tacrolimus
+  - articles/Storset_2014_tacrolimus_hematocrit
   - articles/Storset_2024_risperidone
   - articles/Stoschus_2025_phenobarbital
   - articles/Stott_2018_amphotericinB_deoxycholate

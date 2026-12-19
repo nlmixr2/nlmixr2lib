@@ -22761,6 +22761,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `OHanlon_2024_milrinone.R` (selects the Paradisis HPLC-UV residual error, CV 0 FIX and SD 31.4 ug/L; residual error only).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual error only, so simulations of a new population set it to 0. The study's neonates were assigned relative renal function `RENALFUNC_REL = 1` in the founding model because all were under 2 days old.
 
+### STUDY_AMUNDSEN2009 (**canonical for the Amundsen 2009 tacrolimus sub-study indicator in Storset 2014**)
+- **Description:** 1 = record from the Amundsen et al. 2009 rimonabant interaction study (Transplantation 87:1221-1224; doi:10.1097/TP.0b013e31819f1001), sub-study 2 of the pooled Oslo kidney-transplant tacrolimus analysis of Storset 2014; 0 = any other sub-study of that analysis. Subject- or occasion-level.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Storset 2014 sub-studies 1, 3 and 4).
+- **Source aliases:**
+  - `Study 2` -- Storset 2014 Table 1 and Table 3 ('ka, study 2', 'Lag time study 2', residual 'Study 2' factor).
+- **Example models:** `Storset_2014_tacrolimus_hematocrit.R` (selects ka 0.37 1/h and lag time 0.82 h in place of 1.14 1/h and 0.21 h, and multiplies the proportional residual SD by 0.57).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. The study's concentrations were measured by LC-MS/MS and converted to CMIA equivalents (Storset 2014 Eq. 1). Simulations of a new population set it to 0.
+
+### STUDY_MIDTVEDT2011 (**canonical for the Midtvedt 2011 tacrolimus sub-study indicator in Storset 2014**)
+- **Description:** 1 = record from the Midtvedt et al. 2011 study of conversion to once-daily prolonged-release tacrolimus (Nephrol Dial Transplant 26:3767-3772; doi:10.1093/ndt/gfr153), sub-study 3 of the pooled Oslo kidney-transplant tacrolimus analysis of Storset 2014; 0 = any other sub-study of that analysis. Subject- or occasion-level.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Storset 2014 sub-studies 1, 2 and 4).
+- **Source aliases:**
+  - `Study 3` -- Storset 2014 Table 1 and Table 3 (residual 'Study 3' factor).
+- **Example models:** `Storset_2014_tacrolimus_hematocrit.R` (multiplies the proportional residual SD by 0.73; residual error only).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual error only, so simulations of a new population set it to 0.
+
 ### STUDY_NYMAN2020DEXA (**canonical for the Nyman 2020 dexamethasone experiment-series indicator**)
 - **Description:** 1 = record from the dexamethasone experiment series of Nyman et al. 2020 (rat lung slices pre-treated with dexamethasone, with or without washout, and their no-dexamethasone positive controls; Figure 4c, Figure 6b and Figure S6); 0 = the LPS-only dose-response and time-course series (Figure 4a-b). Per record.
 - **Units:** (binary)
