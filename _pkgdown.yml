@@ -4328,6 +4328,12 @@ navbar:
         href: articles/Kielbasa_2020_galcanezumab.html
       - text: "GalnacSirna 3cmt (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Gamithromycin exudate (Yang 2025)"
+        href: articles/Yang_2025_gamithromycin.html
+      - text: "Gamithromycin serum (Yang 2025)"
+        href: articles/Yang_2025_gamithromycin.html
+      - text: "Gamithromycin transudate (Yang 2025)"
+        href: articles/Yang_2025_gamithromycin.html
       - text: "Ganciclovir (Acosta 2007)"
         href: articles/Yang_2023_ganciclovir_model_repository.html
       - text: "Ganciclovir (Caldes 2009)"
@@ -14979,6 +14985,7 @@ articles:
   - articles/Yang_2024_zastaprazan
   - articles/Yang_2025_afatinib_mouse
   - articles/Yang_2025_axatilimab_exposure_response
+  - articles/Yang_2025_gamithromycin
   - articles/Yang_2025_imatinib_external_evaluation
   - articles/Yang_2025_iruplinalkib
   - articles/Yang_2025_matrine_pig_pbpk

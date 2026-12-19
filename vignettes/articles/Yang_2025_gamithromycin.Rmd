@@ -1,0 +1,336 @@
+---
+title: "Gamithromycin against Pasteurella multocida in a cattle tissue-cage model (Yang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gamithromycin against Pasteurella multocida in a cattle tissue-cage model (Yang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Yang 2025 gave six cattle fitted with subcutaneous tissue cages a single 6
+mg/kg dose of gamithromycin, intravenously and subcutaneously in a two-way
+crossover. Serum, tissue-cage transudate and tissue-cage exudate (from a cage
+inflamed with carrageenan) were collected after dosing and challenged ex vivo
+with the bovine *Pasteurella multocida* isolate NM-5-7. For each fluid the
+authors fitted an inhibitory sigmoid Emax model of the 24 h change in bacterial
+count against the PK/PD index AUC0-24h/MIC, and Table 4 reports the three
+parameter sets side by side. All three are packaged, one file per fit, sharing
+this vignette.
+
+| Model file | Fluid | Source |
+|---|---|---|
+| `Yang_2025_gamithromycin_serum` | serum | Table 4, Serum; Figure 8A |
+| `Yang_2025_gamithromycin_transudate` | tissue-cage transudate | Table 4, Transudate; Figure 8B |
+| `Yang_2025_gamithromycin_exudate` | tissue-cage exudate | Table 4, Exudate; Figure 8C |
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2025_gamithromycin_serum"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0323727> (PMCID: PMC12121915, open access)
+
+```{r stems}
+fits <- tibble::tibble(fluid = c("serum", "transudate", "exudate")) |>
+  mutate(stem = paste0("Yang_2025_gamithromycin_", fluid))
+```
+
+```{r descriptions, results = "asis"}
+cat("**`", fits$stem[1], "`** -- ",
+    rxode2::rxode(readModelDb(fits$stem[1]))$description, "\n\n", sep = "")
+```
+
+The paper has no structural PK model. Concentrations in all three fluids were
+analysed non-compartmentally (WinNonlin), so the PK/PD index enters the models
+as the covariate `AUCMIC_GAMITHROMYCIN` and there is no PKNCA section in this
+vignette: no drug concentration is simulated.
+
+# Population
+
+Six healthy cattle (mean weight 142 +/- 18 kg; breed, sex and age not stated)
+each carried four subcutaneous tissue cages (golf practice balls, 36.1 mL
+internal volume). One cage per animal was injected with 1% carrageenan to give
+an inflammatory exudate; the others gave transudate. The animals received 6
+mg/kg gamithromycin (Zactran) intravenously and subcutaneously, three per
+sequence, with a 28-day washout (Methods, "Animals and experimental design").
+
+The pharmacodynamic "population" is one bovine isolate, *P. multocida* NM-5-7.
+Its gamithromycin MIC was 0.50 ug/mL in Mueller-Hinton broth and 0.03 ug/mL in
+serum, transudate and exudate, with MBCs of 1.00 and 0.06 ug/mL (Results, "In
+vitro susceptibility studies and kill curves"). For the ex vivo time-kill
+assay, 10 uL of a stationary-phase culture was added to 1 mL of each fluid
+sample (about 5 x 10^5 CFU/mL) and counted at 0, 2, 5, 8 and 24 h, with a
+limit of detection of 200 CFU/mL (Methods, "Ex vivo time-kill curves").
+
+# Source trace
+
+| Item | Value(s) serum / transudate / exudate | Source |
+|---|---|---|
+| Inhibitory sigmoid Emax equation, E = Emax - (Emax - E0) * Ce^N / (EC50^N + Ce^N) | -- | Methods, "Integration of PK/PD and modeling" |
+| Ce = AUC0-24h/MIC divided by 24 h | covariate `AUCMIC_GAMITHROMYCIN` / 24 | Results, "PK/PD integration and modeling"; Table 4 title |
+| `e0` (row 'Emax', drug-free control change) | 0.89 / 0.58 / 0.68 | Table 4 and footnote |
+| `emax` (row 'E0', change at maximum activity) | -4.34 / -4.22 / -3.92 | Table 4 and footnote |
+| `lec50` (row 'EC 50') | log(1.30) / log(1.24) / log(1.32) | Table 4 |
+| `lhill` (row 'Slop (N)') | log(2.21) / log(6.17) / log(3.34) | Table 4 |
+| `addSd` | fixed(0) | not reported |
+| Breakpoint rows (bacteriostatic, bactericidal, eradication) | see below | Table 4; Abstract |
+| Serum, transudate and exudate concentrations after the subcutaneous dose | S5 and S6 Tables | Supporting information |
+
+# The equation and its labels
+
+The Methods print `E = Emax - (Emax - E0) * Ce^N / (EC50^N + Ce^N)` and define
+Emax as "the log10 CFU/mL change in the control samples" and E0 as "the maximum
+antibacterial activity"; the Table 4 footnote says the same. The paper's Emax
+is therefore the effect at zero exposure, and its E0 is the effect at
+saturating exposure: the reverse of the canonical roles. The packaged models
+use `e0` = the paper's Emax and `emax` = the paper's E0 and compute
+`E = e0 + (emax - e0) * Ce^N / (Ce^N + EC50^N)`, which is the printed equation
+term for term.
+
+# Simulating the three models
+
+```{r solve-helper}
+# Solve one packaged model at a vector of AUC0-24h/MIC values (h). The models
+# have no ODE state; each observation row returns the sigmoid at that row's
+# covariate.
+solve_index <- function(stem, values) {
+  ev <- data.frame(id = seq_along(values), time = 24, evid = 0, amt = NA_real_,
+                   AUCMIC_GAMITHROMYCIN = values)
+  out <- rxode2::rxSolve(readModelDb(stem), ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  out$Cc
+}
+
+pub <- tibble::tribble(
+  ~fluid,       ~e0,  ~emax, ~ec50, ~hill, ~xmax,
+  "serum",      0.89, -4.34, 1.30,  2.21,  250,
+  "transudate", 0.58, -4.22, 1.24,  6.17,  25,
+  "exudate",    0.68, -3.92, 1.32,  3.34,  60
+) |>
+  left_join(fits, by = "fluid")
+
+curves <- pub |>
+  rowwise() |>
+  reframe(fluid = fluid, aucmic = seq(0, xmax, length.out = 201),
+          effect = solve_index(stem, seq(0, xmax, length.out = 201))) |>
+  ungroup() |>
+  mutate(fluid = factor(fluid, levels = c("serum", "transudate", "exudate")))
+stopifnot(nrow(curves) == 3 * 201)
+```
+
+## Replicating Figure 8
+
+Figure 8 plots the observed 24 h changes and the fitted curve against
+AUC0-24h/MIC itself (not divided by 24), on x-axes of 0-250 h (serum), 0-25 h
+(transudate) and 0-60 h (exudate). The packaged curves below use the same axes.
+
+```{r figure-8, fig.cap = "Typical-value inhibitory sigmoid Emax curves for the three Yang 2025 fits. Replicates the predicted curves of Figure 8A-C of Yang 2025 (change in log10 CFU/mL over 24 h against AUC0-24h/MIC). Dashed lines mark bacteriostasis (0), bactericidal action (-3) and eradication (-4)."}
+ggplot(curves, aes(aucmic, effect)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8, colour = "steelblue") +
+  facet_wrap(~fluid, scales = "free_x") +
+  labs(x = "AUC0-24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h") +
+  theme_bw()
+```
+
+Reading the published figure against the packaged curves: in serum the curve
+falls from about +0.9 to about -3.0 by 50 h and flattens near -4.2 beyond
+150 h; in transudate it stays near +0.6 until about 15 h and reaches about
+-0.6 at 25 h; in exudate it crosses 0 near 19 h and reaches about -3.1 at 50 h.
+Those landmarks are the ones the published Figure 8 shows, and they are pinned
+below.
+
+```{r figure-8-gate}
+landmarks <- tibble::tribble(
+  ~fluid,       ~aucmic, ~figure_value,
+  "serum",      50,      -3.1,
+  "serum",      200,     -4.2,
+  "transudate", 10,      0.58,
+  "transudate", 25,      -0.6,
+  "exudate",    50,      -3.1
+) |>
+  left_join(fits, by = "fluid") |>
+  rowwise() |>
+  mutate(packaged = solve_index(stem, aucmic)) |>
+  ungroup()
+
+landmarks |>
+  select(fluid, aucmic, figure_value, packaged) |>
+  mutate(packaged = round(packaged, 2)) |>
+  rename("Fluid" = fluid, "AUC0-24h/MIC (h)" = aucmic,
+         "Figure 8, read by eye (log10)" = figure_value,
+         "Packaged model (log10)" = packaged) |>
+  knitr::kable()
+
+# GATE 1: the packaged curves pass within 0.3 log10 of the landmarks read from
+# the published Figure 8 curves (reading precision of the figure).
+stopifnot(all(abs(landmarks$packaged - landmarks$figure_value) < 0.3))
+```
+
+## Validation gate: structural behaviour
+
+```{r structure-gate}
+chk <- curves |>
+  group_by(fluid) |>
+  summarise(at_zero = effect[aucmic == 0], lowest = min(effect),
+            monotone = all(diff(effect) <= 1e-12), .groups = "drop") |>
+  mutate(fluid = as.character(fluid)) |>
+  left_join(pub |> select(fluid, e0, emax, ec50, stem), by = "fluid")
+
+# GATE 2: each curve starts exactly at e0, falls monotonically with exposure,
+# and never passes emax.
+stopifnot(all(abs(chk$at_zero - chk$e0) < 1e-9))
+stopifnot(all(chk$monotone), all(chk$lowest >= chk$emax - 1e-9))
+
+# GATE 3: at AUC0-24h/MIC = 24 h x EC50 the effect is exactly halfway between
+# e0 and emax, which confirms the division by 24 h inside the model.
+half <- mapply(function(stem, ec50) solve_index(stem, 24 * ec50), pub$stem, pub$ec50)
+stopifnot(max(abs(half - (pub$e0 + pub$emax) / 2)) < 1e-9)
+```
+
+## The Table 4 breakpoint rows
+
+Table 4 also reports the index (divided by 24 h) for bacteriostatic (E = 0),
+bactericidal (E = -3) and eradication (E = -4) effects. Inverting the fitted
+sigmoid gives `Ce = EC50 * (f / (1 - f))^(1/N)` with
+`f = (E - e0) / (emax - e0)`. The table below compares the published rows
+with that inversion of the packaged models (by root-finding on `rxSolve()`
+output) and with the same expression without the `1/N` root.
+
+```{r breakpoints}
+targets <- tibble::tribble(
+  ~fluid,       ~target, ~published,
+  "serum",      0,       0.27,
+  "serum",      -3,      3.76,
+  "serum",      -4,      18.46,
+  "transudate", 0,       0.17,
+  "exudate",    0,       0.14,
+  "exudate",    -3,      5.31
+) |>
+  left_join(pub, by = "fluid")
+
+invert_model <- function(stem, target) {
+  uniroot(function(x) solve_index(stem, x) - target, c(1e-6, 1e4), tol = 1e-8)$root / 24
+}
+
+bp <- targets |>
+  rowwise() |>
+  mutate(
+    packaged = invert_model(stem, target),
+    f = (target - e0) / (emax - e0),
+    no_root = ec50 * f / (1 - f)
+  ) |>
+  ungroup()
+
+bp |>
+  select(fluid, target, published, packaged, no_root) |>
+  mutate(across(c(packaged, no_root), \(x) round(x, 2))) |>
+  rename("Fluid" = fluid, "Effect E (log10)" = target,
+         "Table 4 (AUC0-24h/MIC / 24 h)" = published,
+         "Packaged model inversion" = packaged,
+         "EC50 * f/(1-f), no 1/N root" = no_root) |>
+  knitr::kable()
+
+# GATE 4: the packaged inversion equals the closed form with the 1/N root (both
+# sides use the same transcribed numbers, so the bound is tight).
+closed <- with(bp, ec50 * (f / (1 - f))^(1 / hill))
+stopifnot(max(abs(bp$packaged - closed)) < 1e-6)
+
+# GATE 5: five of the six published rows are reproduced within 2% by the
+# expression without the 1/N root, and none by the packaged curve. The
+# exception is the exudate bacteriostatic row (see Errata).
+ok <- abs(bp$no_root - bp$published) / bp$published < 0.02
+stopifnot(sum(ok) == 5, !ok[bp$fluid == "exudate" & bp$target == 0])
+stopifnot(all(abs(bp$packaged - bp$published) / bp$published > 0.2))
+```
+
+Five of the six published breakpoints equal `EC50 * f / (1 - f)`: the Hill
+coefficient was left out when the curve was inverted. The packaged models keep
+the four fitted parameters of Table 4 as printed, because those reproduce the
+fitted curves of Figure 8; the breakpoints implied by the packaged curves are
+the "Packaged model inversion" column. For serum these are about 0.63, 2.11
+and 4.34 (AUC0-24h/MIC of about 15, 51 and 104 h), consistent with Figure 8A,
+where the curve crosses -3 near 50 h, not near the 90 h that 3.76 x 24 h would
+imply.
+
+# The index covariate and the reported MIC
+
+The covariate carries AUC0-24h/MIC as an already-formed ratio rather than an
+absolute AUC divided by a model `mic` of 0.03 ug/mL. In the ex vivo assay each
+sample is incubated with the isolate for 24 h, so its index is 24 h times its
+concentration over the MIC. Forming that index from the subcutaneous-phase mean
+concentrations of the S5 and S6 Tables and the printed MIC gives values
+uniformly about 1.41 times larger than the observed points in Figure 8.
+
+```{r mic-check}
+peaks <- tibble::tribble(
+  ~fluid,       ~peak_ng_ml, ~figure8_rightmost_h,
+  "serum",      384.26,      218,
+  "transudate", 44.01,       25.0,
+  "exudate",    88.68,       50.4
+) |>
+  mutate(index_from_mic = 24 * (peak_ng_ml / 1000) / 0.03,
+         ratio = index_from_mic / figure8_rightmost_h)
+
+peaks |>
+  mutate(across(c(index_from_mic, ratio), \(x) round(x, 2))) |>
+  rename("Fluid" = fluid, "Peak SC concentration (ng/mL, S5/S6)" = peak_ng_ml,
+         "Rightmost Figure 8 point (h, read by eye)" = figure8_rightmost_h,
+         "24 h x C / 0.03 (h)" = index_from_mic, "Ratio" = ratio) |>
+  knitr::kable()
+
+# The overshoot is the same in all three fluids, so it is a single unstated
+# factor (free fraction and/or MIC rounding), not reading error in one panel.
+stopifnot(all(abs(peaks$ratio - 1.41) < 0.03))
+```
+
+A free fraction near 0.74, an unrounded MIC of 1/32 = 0.03125 ug/mL, or both
+would explain the factor, but the article states neither. To use a model, form
+the index the way the paper's own figure does; when that is uncertain, the
+ratio between the two readings (1.41) is the size of the ambiguity.
+
+# Assumptions and deviations
+
+* **Typical-value models.** The three fits are to mean ex vivo data from one
+  isolate; no variance components or residual error were reported, so the
+  models have no `eta` terms and `addSd` is fixed at 0.
+* **Division by 24 h inside the model.** Table 4 reports EC50 for AUC0-24h/MIC
+  divided by 24 h, while Figure 8 and the covariate use AUC0-24h/MIC in hours.
+  Each model computes `ce <- AUCMIC_GAMITHROMYCIN / 24`.
+* **Index carried as a ratio.** See "The index covariate and the reported MIC"
+  above.
+* **Samples used.** The serum ex vivo curves are stated to use samples taken
+  after the subcutaneous dose. For transudate and exudate the route is not
+  stated; the Figure 8B and 8C index values follow the subcutaneous-phase S6
+  Table concentrations at the same 1.41 factor, so these are taken to be
+  subcutaneous-phase samples too.
+* **Algebraic output, no bacterial state.** The fitted quantity is the 24 h
+  change in log10 CFU/mL relative to the starting inoculum, so `Cc` is that
+  change; no absolute count is modelled.
+* **Other indices not packaged.** The Methods list %T > MIC and Cmax/MIC as
+  candidate drivers, but only the AUC0-24h/MIC fits are reported with
+  parameters (Table 4), so only those are packaged.
+* **No PK model.** All PK was non-compartmental (Tables 2 and 3), so there is
+  no PK model to package and no PKNCA comparison.
+
+## Errata
+
+* **Table 4 breakpoint rows.** Five of the six rows (and the Abstract and
+  Discussion values 0.27, 0.17, 3.76, 5.31 and 18.46) equal `EC50 * f/(1-f)`,
+  the sigmoid inverted without the `1/N` root. The packaged models keep the
+  fitted Table 4 parameters, which reproduce Figure 8. The exudate
+  bacteriostatic row (0.14) matches neither inversion (0.23 without the root,
+  0.78 with it), and the maintainers could not reproduce it.
+* **Dose prediction not reproduced.** The Discussion's bactericidal
+  subcutaneous dose of 6.04 mg/kg is derived from these breakpoints, but the
+  clearance, free fraction and MIC inputs of that calculation are not printed.
+* **Text typo.** The Results text gives the subcutaneous transudate half-life
+  as 63.10 h; Table 3 gives 64.10 h. This does not affect the packaged models.
+* No published correction to Yang 2025 was found (EuropePMC search,
+  2026-12-19).
