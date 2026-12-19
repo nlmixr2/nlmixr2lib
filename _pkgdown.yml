@@ -4518,12 +4518,22 @@ navbar:
         href: articles/Singley_2026_gepotidacin.html
       - text: "Gepotidacin Ecoli ALL (Singley 2026)"
         href: articles/Singley_2026_gepotidacin.html
+      - text: "Gepotidacin Ecoli ALL (VanScoy 2021)"
+        href: articles/VanScoy_2021_gepotidacin.html
       - text: "Gepotidacin Ecoli ATCC25922 (Singley 2026)"
         href: articles/Singley_2026_gepotidacin.html
+      - text: "Gepotidacin Ecoli ATCC25922 (VanScoy 2021)"
+        href: articles/VanScoy_2021_gepotidacin.html
       - text: "Gepotidacin Ecoli IR5 (Singley 2026)"
         href: articles/Singley_2026_gepotidacin.html
+      - text: "Gepotidacin Ecoli IR5 3257 (VanScoy 2021)"
+        href: articles/VanScoy_2021_gepotidacin.html
       - text: "Gepotidacin Ecoli NCTC13441 (Singley 2026)"
         href: articles/Singley_2026_gepotidacin.html
+      - text: "Gepotidacin Ecoli NCTC13441 (VanScoy 2021)"
+        href: articles/VanScoy_2021_gepotidacin.html
+      - text: "Gepotidacin Ecoli NCTC13441 dosefrac (VanScoy 2021)"
+        href: articles/VanScoy_2021_gepotidacin.html
       - text: "Gepotidacin Ecoli Y6700034261B (Singley 2026)"
         href: articles/Singley_2026_gepotidacin.html
       - text: "Gepotidacin Ecoli Y6700050509B (Singley 2026)"
@@ -4534,6 +4544,8 @@ navbar:
         href: articles/Singley_2026_gepotidacin.html
       - text: "Gepotidacin Ecoli pooled (Singley 2026)"
         href: articles/Singley_2026_gepotidacin.html
+      - text: "Gepotidacin Ecoli pooled (VanScoy 2021)"
+        href: articles/VanScoy_2021_gepotidacin.html
       - text: "Gepotidacin Kpneumoniae 1203214 (Singley 2026)"
         href: articles/Singley_2026_gepotidacin.html
       - text: "Gepotidacin Kpneumoniae 1286210 (Singley 2026)"
@@ -14652,6 +14664,7 @@ articles:
   - articles/Valkenburg_2016_morphine
   - articles/Valkenburg_2020_morphine
   - articles/Valle_2005_exemestane
+  - articles/VanScoy_2021_gepotidacin
   - articles/VanWart_2004_garenoxacin
   - articles/VanWart_2021_mannac
   - articles/VanWart_2025_telavancin
