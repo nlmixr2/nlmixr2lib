@@ -5800,6 +5800,8 @@ navbar:
         href: articles/Wyska_2016_lisofylline_pbpk.html
       - text: "Lithium (Jin 2022)"
         href: articles/Jin_2022_lithium.html
+      - text: "Lithium (Methaneethorn 2019)"
+        href: articles/Methaneethorn_2019_lithium.html
       - text: "Lithium (Yuan 2021)"
         href: articles/Yuan_2021_lithium.html
       - text: "LngIus52mg (Jensen 2023)"
@@ -13583,6 +13585,7 @@ articles:
   - articles/Merchan_2015_azithromycin
   - articles/Mercier_2014_tramadol_tapentadol
   - articles/MerinoBohorquez_2021_piperacillin
+  - articles/Methaneethorn_2019_lithium
   - articles/MethvenJeknic_2026_attrcm
   - articles/Mi_2022_ceftiofur
   - articles/Mi_2023_cefquinome_pbpk
