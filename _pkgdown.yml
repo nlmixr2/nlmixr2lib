@@ -3498,12 +3498,24 @@ navbar:
         href: articles/Xu_2025_enrofloxacin_largemouthBass.html
       - text: "Enrofloxacin largemouthBass oral (Xu 2025)"
         href: articles/Xu_2025_enrofloxacin_largemouthBass.html
+      - text: "Enrofloxacin lung aucmic (Wei 2024)"
+        href: articles/Wei_2024_enrofloxacin.html
+      - text: "Enrofloxacin lung cmaxmic (Wei 2024)"
+        href: articles/Wei_2024_enrofloxacin.html
+      - text: "Enrofloxacin lung tmsw (Wei 2024)"
+        href: articles/Wei_2024_enrofloxacin.html
       - text: "Enrofloxacin pig pbpk (Zhou 2021a)"
         href: articles/Zhou_2021a_enrofloxacin_pig_pbpk.html
       - text: "Enrofloxacin pig pbpk (Zhou 2021b)"
         href: articles/Zhou_2021b_enrofloxacin_pig_pbpk.html
+      - text: "Enrofloxacin plasma aucmic (Wei 2024)"
+        href: articles/Wei_2024_enrofloxacin.html
+      - text: "Enrofloxacin plasma cmaxmic (Wei 2024)"
+        href: articles/Wei_2024_enrofloxacin.html
       - text: "Enrofloxacin plasma dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
+      - text: "Enrofloxacin plasma tmsw (Wei 2024)"
+        href: articles/Wei_2024_enrofloxacin.html
       - text: "Enrofloxacin rainbowTrout pbpk (Yang 2020)"
         href: articles/Yang_2020_enrofloxacin_rainbowTrout_pbpk.html
       - text: "Enrofloxacin totalFluoroquinolone cat (Foster 2023)"
@@ -14810,6 +14822,7 @@ articles:
   - articles/Weber_2015_fluticasone_inhaled
   - articles/Wei_2022_mycophenolic_acid
   - articles/Wei_2022_vancomycin
+  - articles/Wei_2024_enrofloxacin
   - articles/Wei_2025_methotrexate
   - articles/Wei_2026_enrofloxacin_cefquinome
   - articles/Weiss_2023_niclosamide_sheep

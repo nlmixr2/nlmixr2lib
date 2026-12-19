@@ -1,0 +1,622 @@
+---
+title: "Enrofloxacin against Klebsiella pneumoniae in chicks (Wei 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin against Klebsiella pneumoniae in chicks (Wei 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Wei 2024 fitted the same inhibitory sigmoid Emax structure independently against
+three PK/PD indices (`Cmax/MIC`, `AUC72h/MIC`, and `%TMSW`) in each of two
+biological matrices (plasma free drug and lung tissue) and prints all six
+parameter sets side by side in Table 9. All six are packaged, one file per fit,
+sharing this vignette.
+
+| Model file | Matrix | PK/PD index | Exposure covariate | R^2 (Table 9) |
+|---|---|---|---|---|
+| `Wei_2024_enrofloxacin_plasma_cmaxmic` | plasma free drug | Cmax/MIC | `CMAX_ENROFLOXACIN` | **0.990** |
+| `Wei_2024_enrofloxacin_plasma_aucmic`  | plasma free drug | AUC72h/MIC | `AUC_ENROFLOXACIN_72H` | **0.982** |
+| `Wei_2024_enrofloxacin_plasma_tmsw`    | plasma free drug | %TMSW | `FTMSW_ENROFLOXACIN` | 0.880 |
+| `Wei_2024_enrofloxacin_lung_cmaxmic`   | lung | Cmax/MIC | `CMAX_ENROFLOXACIN_LUNG` | 0.929 |
+| `Wei_2024_enrofloxacin_lung_aucmic`    | lung | AUC72h/MIC | `AUC_ENROFLOXACIN_LUNG_72H` | 0.943 |
+| `Wei_2024_enrofloxacin_lung_tmsw`      | lung | %TMSW | `FTMSW_ENROFLOXACIN_LUNG` | 0.694 |
+
+* Citation: `r rxode2::rxode(readModelDb("Wei_2024_enrofloxacin_plasma_aucmic"))$reference`
+* Article: <https://doi.org/10.1016/j.psj.2024.103868> (PMCID: PMC11190714, open access)
+
+Wei 2024 concluded that plasma free drug correlations outperformed lung tissue
+across all three indices, and selected **plasma free drug `AUC72h/MIC`**
+(`R^2 = 0.982`, 3 log10 CFU/mL target `379.691 h`) to derive its recommended
+clinical dosage of 14.16 mg/kg orally once daily for 3 days.
+
+```{r stems}
+stems <- c(
+  plasma_cmaxmic = "Wei_2024_enrofloxacin_plasma_cmaxmic",
+  plasma_aucmic  = "Wei_2024_enrofloxacin_plasma_aucmic",
+  plasma_tmsw    = "Wei_2024_enrofloxacin_plasma_tmsw",
+  lung_cmaxmic   = "Wei_2024_enrofloxacin_lung_cmaxmic",
+  lung_aucmic    = "Wei_2024_enrofloxacin_lung_aucmic",
+  lung_tmsw      = "Wei_2024_enrofloxacin_lung_tmsw"
+)
+
+cov_of <- c(
+  plasma_cmaxmic = "CMAX_ENROFLOXACIN",
+  plasma_aucmic  = "AUC_ENROFLOXACIN_72H",
+  plasma_tmsw    = "FTMSW_ENROFLOXACIN",
+  lung_cmaxmic   = "CMAX_ENROFLOXACIN_LUNG",
+  lung_aucmic    = "AUC_ENROFLOXACIN_LUNG_72H",
+  lung_tmsw      = "FTMSW_ENROFLOXACIN_LUNG"
+)
+```
+
+```{r descriptions, results = "asis"}
+cat("**`", stems[["plasma_aucmic"]], "`** -- ",
+    rxode2::rxode(readModelDb(stems[["plasma_aucmic"]]))$description, "\n\n", sep = "")
+```
+
+# Population
+
+One-day-old *Klebsiella pneumoniae*-free Sanhuang chicks (35-45 g, Guangdong
+Academy of Agricultural Sciences, Guangzhou, China) were housed on clean water
+and antibiotic-free feed and challenged at 7 days old by intratracheal
+injection of 0.4 mL of a 10^8 CFU/mL suspension of *K. pneumoniae* clinical
+isolate ZJ42 (16S rDNA confirmed). The challenge strain had MIC = 0.125 ug/mL
+and mutant prevention concentration (MPC) = 0.750 ug/mL for both enrofloxacin
+(ENR) and its active metabolite ciprofloxacin (CIP); the quality-control strain
+*Escherichia coli* ATCC 25922 had MIC = 0.063 ug/mL for both drugs.
+
+**Pharmacodynamic cohort (the data these models were fitted to).** 288 chicks
+divided into 9 groups of 32 birds (n = 8 euthanised per group at 0, 24, 48, and
+72 h after oral gavage). Six multiple-dose groups (2.5, 5, 7.5, 10, 20, and
+40 mg/kg once daily for 3 days) plus the untreated control group informed the
+PK/PD sigmoid Emax fits; two single-dose groups (20 and 40 mg/kg once only)
+served as PD references. Lungs were homogenised and spread-plated on
+antibiotic-free MacConkey agar (detection limit 50 CFU/mL; Table 7).
+
+**Pharmacokinetic cohort.** A separate 380 chicks divided into 4 single-dose
+oral groups (5, 10, 20, and 40 mg/kg; n = 6 chicks per time point at 0 to 72 h,
+destructive sampling of blood and lung). Plasma protein binding of enrofloxacin
+was 20.18% by equilibrium dialysis (average of 20.53, 21.46, and 18.54% at 0.1,
+1, and 10 ug/mL after 72 h equilibration). Ciprofloxacin concentrations were
+adjusted by molar ratio to enrofloxacin equivalents and summed with
+enrofloxacin; plasma PK (Tables 3 and 5) is reported as **free** drug and lung
+PK (Tables 4 and 6) as **total** tissue concentration.
+
+```{r population}
+p <- rxode2::rxode(readModelDb(stems[["plasma_aucmic"]]))$population
+str(p[c("species", "n_subjects", "age_range", "disease_state", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+line in the six files under `inst/modeldb/specificDrugs/Wei_2024_enrofloxacin_*.R`.
+The table below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `Cc = e0 - (e0 - emax)*ce^N/(ce^N + EC50^N)` | n/a | Materials and Methods, "PK / PD Integration and Modeling", page 3 |
+| `e0` / `emax` / `EC50` / `N`, plasma Cmax/MIC | 0.002 / -4.644 / 7.393 / 0.511 | Table 9, Plasma block, Cmax/MIC column (`R^2 = 0.990`) |
+| `e0` / `emax` / `EC50` / `N`, plasma AUC72h/MIC | 0.000 / -5.998 / 378.995 / 0.363 | Table 9, Plasma block, AUC72h/MIC column (`R^2 = 0.982`) |
+| `e0` / `emax` / `EC50` / `N`, plasma %TMSW | 0.075 / -4.500 / 25.000 / 1.250 | Table 9, Plasma block, %TMSW column (`R^2 = 0.880`) |
+| `e0` / `emax` / `EC50` / `N`, lung Cmax/MIC | 0.001 / -4.998 / 18.347 / 0.359 | Table 9, Lung block, Cmax/MIC column (`R^2 = 0.929`) |
+| `e0` / `emax` / `EC50` / `N`, lung AUC72h/MIC | 0.011 / -5.998 / 518.232 / 0.320 | Table 9, Lung block, AUC72h/MIC column (`R^2 = 0.943`) |
+| `e0` / `emax` / `EC50` / `N`, lung %TMSW | 0.075 / -3.000 / 15.000 / 4.000 | Table 9, Lung block, %TMSW column (`R^2 = 0.694`) |
+| `mic` (the four Cmax/MIC and AUC72h/MIC models) | 0.125 ug/mL (FIXED) | Results, "Susceptibility Testing" (MIC = 0.125 ug/mL for ENR and CIP against ZJ42) |
+| `addSd` (all six models) | 0 (FIXED) | Not reported; Table 9 prints `R^2` only, no residual SD or standard errors |
+| MPC (upper boundary of %TMSW) | 0.750 ug/mL | Results, "Susceptibility Testing" (MPC = 0.750 ug/mL for ENR and CIP against ZJ42) |
+| Plasma protein binding | 20.18% | Results, "Pharmacokinetic Profiling" (equilibrium dialysis, 72 h) |
+| Observed lung CFU counts (0-72 h) | 9 groups x 4 times | Table 7 |
+| PK/PD indices and 72 h effect `E` | 7 arms x 2 matrices | Table 8 |
+| Published 3 log10 CFU/mL targets | 9.479 / 379.691 / 44.395 (plasma); 530.800 (lung AUC) | Table 9, row "3 Log10 CFU/mL reduction"; Abstract |
+| Published `E(TMSW = 20%)` | -1.982 log10 CFU/mL | Table 9, row "E (TMSW=20%)"; Abstract and Dosage Calculation |
+| Non-compartmental PK parameters | 4 doses x 2 matrices | Tables 5 and 6 (concentration-time data in Tables 3 and 4) |
+
+## The inverted Emax / E0 naming
+
+Like the sibling models `Wei_2026_cefquinome_enrofloxacin_*` (from the same
+laboratory) and `Gao_2025_cefquinome_pkpd_index`, Wei 2024 writes the equation
+as `E = Emax - (Emax - E0) * Ce^N / (EC50^N + Ce^N)` and defines its parameters
+opposite to standard pharmacometric usage (Materials and Methods, page 3;
+Table 9 footnote):
+
+> `Emax`: the reduction in Log10 CFU/mL for the **untreated control chicken**;
+> `E0`: the **maximum reduction** after administration that represents the
+> maximum antibacterial effect.
+
+Table 9 confirms this numerically: the zero-exposure intercept sits near zero
+(`0.000` to `0.075`), while the maximal-kill asymptote is negative (`-3.000` to
+`-5.998`). Every model file maps Wei 2024's `Emax` onto canonical `e0` and
+Wei 2024's `E0` onto canonical `emax`, writing the algebraically identical
+`Cc <- e0 - (e0 - emax) * ce^hill / (ce^hill + ec50^hill)`. No numerical value
+is changed.
+
+```{r inverted-gate}
+roles <- lapply(stems, function(s) {
+  ini <- rxode2::rxode(readModelDb(s))$iniDf
+  c(e0 = ini$est[ini$name == "e0"], emax = ini$est[ini$name == "emax"])
+})
+roles <- as.data.frame(do.call(rbind, roles))
+print(round(roles, 3))
+stopifnot(all(roles$e0 >= 0), all(roles$e0 < 0.2))
+stopifnot(all(roles$emax <= -3.0), all(roles$emax > -6.5))
+```
+
+# Part 1 -- Non-compartmental pharmacokinetics (Tables 5 and 6)
+
+Wei 2024 analysed plasma free drug and lung concentration-time profiles
+non-compartmentally in Phoenix 8.4 (Tables 5 and 6) and published no
+compartmental PK model, no volume of distribution, and no absorption rate
+constant. Consequently, none of the six packaged files contains a PK ODE layer
+and no PKNCA validation section is applicable; Part 2 instead verifies the
+arithmetic link between Tables 3-7, `MIC = 0.125 ug/mL`, and the PK/PD indices
+tabulated in Table 8.
+
+```{r tables-5-6}
+t5_plasma <- tibble::tribble(
+  ~dose, ~tmax, ~cmax, ~cmax_raw, ~t_half, ~clf,  ~auc24, ~auc72, ~tmsw,
+   5,    2.00,  0.50,  0.499,    3.82,    1.66,   3.02,   3.02,  31.25,
+  10,    1.00,  1.35,  1.348,    4.45,    1.39,   7.08,   7.19,  29.28,
+  20,    1.00,  3.37,  3.368,    5.50,    1.30,  14.75,  15.36,  45.96,
+  40,    2.00,  7.16,  7.161,    5.36,    0.92,  41.64,  43.70,  51.56
+)
+
+t6_lung <- tibble::tribble(
+  ~dose, ~tmax, ~cmax, ~cmax_raw, ~t_half, ~clf,  ~auc24, ~auc72, ~tmsw,
+   5,    2.00,  1.29,  1.289,    3.23,    0.90,   5.55,   5.55,  23.65,
+  10,    1.00,  2.12,  2.122,    4.52,    1.02,   9.54,   9.79,  30.15,
+  20,    2.00,  4.69,  4.689,    5.51,    0.89,  21.77,  22.56,  56.14,
+  40,    2.00, 11.18, 11.181,    5.84,    0.60,  62.98,  66.65,  26.36
+)
+
+bind_rows(
+  t5_plasma |> mutate(matrix = "Plasma (free)"),
+  t6_lung   |> mutate(matrix = "Lung (total)")
+) |>
+  select(matrix, dose, tmax, cmax, t_half, clf, auc24, auc72, tmsw) |>
+  rename(
+    "Matrix"           = matrix,
+    "Dose (mg/kg)"     = dose,
+    "Tmax (h)"         = tmax,
+    "Cmax (ug/mL)"     = cmax,
+    "T1/2beta (h)"     = t_half,
+    "CL/F (L/h/kg*)"   = clf,
+    "AUC24h (h*ug/mL)" = auc24,
+    "AUC72h (h*ug/mL)" = auc72,
+    "%TMSW"            = tmsw
+  ) |>
+  knitr::kable(caption = paste(
+    "Wei 2024 Tables 5 and 6: single-dose non-compartmental PK parameters of",
+    "ENR + CIP in infected chicks (n = 6 per time point). *Table headers print",
+    "mL/h/kg, but Dose / AUC72h confirms the numerical values are in L/h/kg."
+  ))
+```
+
+# Part 2 -- Reconstructing Table 8 from Tables 3-7 and MIC = 0.125 ug/mL
+
+Unlike `Wei_2026_cefquinome_enrofloxacin_*`, where synergy caused `MIC(combine)`
+to vary across arms, Wei 2024 challenged chicks with a single isolate
+(*K. pneumoniae* ZJ42) having a fixed `MIC = 0.125 ug/mL` for both enrofloxacin
+and ciprofloxacin. Because dividing the measured exposures by `0.125 ug/mL`
+reconstructs Table 8 cleanly, the four `Cmax/MIC` and `AUC72h/MIC` models use
+the split form (`CMAX_ENROFLOXACIN / mic`, `CMAX_ENROFLOXACIN_LUNG / mic`,
+`AUC_ENROFLOXACIN_72H / mic`, `AUC_ENROFLOXACIN_LUNG_72H / mic` with
+`mic <- fixed(0.125)`), allowing users to re-target the models to isolates of
+different susceptibility.
+
+```{r table8-recon}
+mic_zj42 <- 0.125
+
+t7_72h <- tibble::tribble(
+  ~dose, ~cfu_0h, ~cfu_72h,
+   0.0,  6.52,    6.03,
+   2.5,  6.43,    4.53,
+   5.0,  6.42,    4.11,
+   7.5,  6.49,    3.56,
+  10.0,  6.16,    3.40,
+  20.0,  6.19,    2.86,
+  40.0,  6.57,    2.21
+)
+
+t8 <- tibble::tribble(
+  ~dose, ~E,     ~pl_cmaxmic, ~pl_aucmic, ~pl_tmsw, ~lu_cmaxmic, ~lu_aucmic, ~lu_tmsw,
+   0.0,   0.00,   0.00,          0.00,     0.00,     0.00,          0.00,     0.00,
+   2.5,  -1.50,   1.36,          4.56,    18.36,     1.12,          5.28,    16.79,
+   5.0,  -1.92,   3.99,         72.60,    31.25,    10.35,        133.26,    23.65,
+   7.5,  -2.47,   8.72,        130.32,    23.66,    12.64,        194.88,    18.91,
+  10.0,  -2.63,  10.78,        171.68,    29.27,    16.98,        233.27,    30.15,
+  20.0,  -3.17,  26.94,        362.90,    45.96,    37.51,        535.13,    56.14,
+  40.0,  -3.82,  57.29,       1030.46,    51.56,    89.45,       1570.29,    26.36
+)
+
+# 1. Confirm Table 8 E is exactly Table 7 72 h CFU minus untreated control 72 h CFU (6.03).
+e_chk <- t7_72h |>
+  mutate(E_from_t7 = round(cfu_72h - cfu_72h[dose == 0], 2)) |>
+  left_join(t8 |> select(dose, E_t8 = E), by = "dose")
+stopifnot(nrow(e_chk) == 7, max(abs(e_chk$E_from_t7 - e_chk$E_t8)) < 1e-9)
+
+# 2. Confirm Cmax / 0.125 and 3-day superposed AUC72h / 0.125 match Table 8 at all 4 measured doses.
+recon_pl <- t5_plasma |>
+  left_join(t8 |> select(dose, cmaxmic_t8 = pl_cmaxmic, aucmic_t8 = pl_aucmic), by = "dose") |>
+  mutate(
+    matrix = "Plasma (free)",
+    cmaxmic_calc = cmax_raw / mic_zj42,
+    aucmic_calc  = (auc24 + 2 * auc72) / mic_zj42,
+    cmax_rel_err = abs(cmaxmic_calc - cmaxmic_t8) / cmaxmic_t8,
+    auc_rel_err  = abs(aucmic_calc - aucmic_t8) / aucmic_t8
+  )
+
+recon_lu <- t6_lung |>
+  left_join(t8 |> select(dose, cmaxmic_t8 = lu_cmaxmic, aucmic_t8 = lu_aucmic), by = "dose") |>
+  mutate(
+    matrix = "Lung (total)",
+    cmaxmic_calc = cmax_raw / mic_zj42,
+    aucmic_calc  = (auc24 + 2 * auc72) / mic_zj42,
+    cmax_rel_err = abs(cmaxmic_calc - cmaxmic_t8) / cmaxmic_t8,
+    auc_rel_err  = abs(aucmic_calc - aucmic_t8) / aucmic_t8
+  )
+
+recon <- bind_rows(recon_pl, recon_lu)
+stopifnot(nrow(recon) == 8, !anyNA(recon))
+stopifnot(max(recon$cmax_rel_err) < 0.005)  # all 8 within 0.4%
+stopifnot(max(recon$auc_rel_err)  < 0.003)  # all 8 within 0.25%
+
+recon |>
+  select(matrix, dose, cmaxmic_calc, cmaxmic_t8, aucmic_calc, aucmic_t8) |>
+  mutate(across(where(is.numeric) & !matches("^dose$"), \(x) round(x, 2))) |>
+  rename(
+    "Matrix"                        = matrix,
+    "Dose (mg/kg)"                  = dose,
+    "Cmax / 0.125"                  = cmaxmic_calc,
+    "Table 8 Cmax/MIC"              = cmaxmic_t8,
+    "(AUC24h + 2*AUC72h) / 0.125"   = aucmic_calc,
+    "Table 8 AUC72h/MIC (h)"        = aucmic_t8
+  ) |>
+  knitr::kable(caption = paste(
+    "Reconstruction of Table 8 Cmax/MIC and multi-dose AUC72h/MIC from",
+    "Tables 3-6 and MIC = 0.125 ug/mL across the four measured doses."
+  ))
+```
+
+Note two important details established by this check:
+
+1. **Cumulative 72 h AUC**: Tables 5 and 6 print single-dose `AUC24h` and
+   `AUC72h`, whereas Table 8's multi-dose `AUC72h/MIC` uses the cumulative
+   3-day exposure from three once-daily doses (matching `AUC24h + 2 * AUC72h`
+   to within 0.25% at every measured dose). Supplying a single-day 24 h AUC
+   (such as `AUC_ENRO` from `Li_2017_enrofloxacin_chicken_*`) would understate
+   exposure roughly three-fold, which is why the cumulative columns are
+   registered separately as `AUC_ENROFLOXACIN_72H` and `AUC_ENROFLOXACIN_LUNG_72H`.
+2. **Control-referenced effect**: Table 8's `E` equals `Table 7 (72 h) - 6.03`
+   identically for every dose arm, so `E = 0` for the untreated control by
+   construction and `e0` sits near zero.
+
+# Part 3 -- The six inhibitory sigmoid Emax fits (Tables 8 and 9)
+
+```{r solve-helper}
+# Evaluate one packaged model at a vector of covariate values (in the model's
+# native exposure units: ug/mL or ug/g for Cmax, h*ug/mL or ug*h/g for AUC72h,
+# percent 0-100 for %TMSW). Handles both single-value and multi-value inputs.
+uis <- lapply(stems, \(s) rxode2::rxode(readModelDb(s)))
+
+solve_exposure <- function(fit_key, cov_values, keys = seq_along(cov_values)) {
+  ev <- data.frame(id = seq_along(cov_values), time = 72, evid = 0, amt = NA_real_)
+  ev[[cov_of[[fit_key]]]] <- cov_values
+  out <- rxode2::rxSolve(uis[[fit_key]], ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(cov_values), !anyNA(out$Cc))
+  tibble(key = keys, pred = out$Cc)
+}
+
+fits <- tibble::tribble(
+  ~fit,             ~matrix,  ~index,     ~col,          ~uses_mic, ~r2,
+  "plasma_cmaxmic", "plasma", "cmaxmic",  "pl_cmaxmic",  TRUE,      0.990,
+  "plasma_aucmic",  "plasma", "aucmic",   "pl_aucmic",   TRUE,      0.982,
+  "plasma_tmsw",    "plasma", "tmsw",     "pl_tmsw",     FALSE,     0.880,
+  "lung_cmaxmic",   "lung",   "cmaxmic",  "lu_cmaxmic",  TRUE,      0.929,
+  "lung_aucmic",    "lung",   "aucmic",   "lu_aucmic",   TRUE,      0.943,
+  "lung_tmsw",      "lung",   "tmsw",     "lu_tmsw",     FALSE,     0.694
+)
+
+# Convert Table 8 index values to the model's input covariate scale:
+# for Cmax/MIC and AUC72h/MIC, multiply by MIC = 0.125 ug/mL; for %TMSW, pass as-is.
+preds <- lapply(seq_len(nrow(fits)), function(i) {
+  f <- fits[i, ]
+  ce_vals <- t8[[f$col]]
+  cov_vals <- if (f$uses_mic) ce_vals * mic_zj42 else ce_vals
+  solve_exposure(f$fit, cov_vals, t8$dose) |>
+    mutate(fit = f$fit, matrix = f$matrix, index = f$index,
+           ce = ce_vals, cov = cov_vals)
+}) |>
+  bind_rows() |>
+  left_join(t8 |> select(key = dose, obs = E), by = "key")
+stopifnot(nrow(preds) == 6 * nrow(t8), !anyNA(preds))
+```
+
+## Replicating Figure 4
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Wei 2024: inhibitory sigmoid Emax relationships for Cmax/MIC, AUC72h/MIC, and %TMSW in (A) plasma free drug and (B) lung tissue."}
+curves <- lapply(seq_len(nrow(fits)), function(i) {
+  f <- fits[i, ]
+  hi <- max(t8[[f$col]]) * 1.05
+  g_ce <- seq(0, hi, length.out = 120)
+  g_cov <- if (f$uses_mic) g_ce * mic_zj42 else g_ce
+  solve_exposure(f$fit, g_cov, seq_along(g_ce)) |>
+    mutate(fit = f$fit, matrix = f$matrix, index = f$index, ce = g_ce)
+}) |> bind_rows()
+
+idx_lab <- c(cmaxmic = "1. Cmax/MIC",
+             aucmic  = "2. AUC72h/MIC (h)",
+             tmsw    = "3. %TMSW (%)")
+mat_lab <- c(plasma = "A: plasma free drug", lung = "B: lung")
+
+ggplot(curves, aes(ce, pred)) +
+  geom_line(colour = "steelblue", linewidth = 0.7) +
+  geom_point(data = preds, aes(ce, obs), size = 2, colour = "grey20") +
+  geom_hline(yintercept = -3, linetype = "dashed", colour = "firebrick") +
+  facet_wrap(~ factor(mat_lab[matrix], levels = mat_lab) +
+               factor(idx_lab[index], levels = idx_lab),
+             scales = "free_x", ncol = 3) +
+  labs(x = "PK/PD index", y = "E (log10 CFU/mL vs untreated control)",
+       title = "Figure 4 -- inhibitory sigmoid Emax fits",
+       caption = paste("Replicates Figure 4 of Wei 2024. Points: observed E from Table 8.",
+                       "Dashed line: the -3 log10 CFU/mL bactericidal threshold.")) +
+  theme_minimal() +
+  theme(strip.text = element_text(size = 8))
+```
+
+## Validation gate: published 3 log10 CFU/mL targets
+
+Wei 2024 prints the PK/PD index required for a 3 log10 CFU/mL reduction for
+four of the six fits in Table 9 (and in the Abstract). Inverting the packaged
+models directly via root-finding checks every parameter independently of the
+Table 9 parameter rows.
+
+```{r target-gate}
+invert_index <- function(fit_key, uses_mic, target, upper_ce) {
+  f <- function(ce) {
+    cov_v <- if (uses_mic) ce * mic_zj42 else ce
+    solve_exposure(fit_key, cov_v, 1L)$pred - target
+  }
+  uniroot(f, c(1e-9, upper_ce), tol = 1e-10)$root
+}
+
+tgt_pl_cmax <- invert_index("plasma_cmaxmic", TRUE,  -3, 1e4)
+tgt_pl_auc  <- invert_index("plasma_aucmic",  TRUE,  -3, 1e5)
+tgt_pl_tmsw <- invert_index("plasma_tmsw",    FALSE, -3, 1e4)
+tgt_lu_auc  <- invert_index("lung_aucmic",    TRUE,  -3, 1e5)
+e_pl_tmsw20 <- solve_exposure("plasma_tmsw", 20, 1L)$pred
+
+tgt_tbl <- tibble::tribble(
+  ~fit_label,             ~metric,             ~packaged,   ~published, ~note,
+  "Plasma Cmax/MIC",      "Index at E = -3",   tgt_pl_cmax,  9.479,     "Discrepancy (see Errata: 9.479 matches emax = -5.644)",
+  "Plasma AUC72h/MIC",    "Index at E = -3",   tgt_pl_auc,  379.691,    "Exact match (diff 0.001)",
+  "Plasma %TMSW",         "Index at E = -3",   tgt_pl_tmsw,  44.395,    "Exact match (diff 0.001)",
+  "Plasma %TMSW",         "E at %TMSW = 20%",  e_pl_tmsw20,  -1.982,    "Discrepancy (see Errata: -1.981 matches e0 = -0.075)",
+  "Lung AUC72h/MIC",      "Index at E = -3",   tgt_lu_auc,  530.800,    "1.0% diff (E(530.800) = -3.005; see Errata)"
+)
+
+tgt_tbl |>
+  mutate(packaged = round(packaged, 3)) |>
+  rename(
+    "Fit"       = fit_label,
+    "Quantity"  = metric,
+    "Packaged"  = packaged,
+    "Table 9"   = published,
+    "Check"     = note
+  ) |>
+  knitr::kable(caption = "Packaged model inversions vs Table 9 summary targets.")
+
+# The two exact targets (plasma AUC72h/MIC and plasma %TMSW) must match to
+# the printed precision; lung AUC72h/MIC sits within 1.1% (E = -3.005 at 530.800).
+stopifnot(abs(tgt_pl_auc  - 379.691) < 0.01)
+stopifnot(abs(tgt_pl_tmsw -  44.395) < 0.01)
+stopifnot(abs(tgt_lu_auc / 530.800 - 1) < 0.015)
+```
+
+## Validation gate: structural behaviour and MIC re-targeting
+
+```{r structure-gate}
+# 1. Every fit is monotone decreasing in exposure and bounded by [emax, e0].
+chk <- curves |>
+  group_by(fit) |>
+  summarise(monotone = all(diff(pred) <= 1e-9),
+            at_zero  = first(pred),
+            lowest   = min(pred), .groups = "drop") |>
+  left_join(tibble(fit = rownames(roles), e0 = roles$e0, emax = roles$emax), by = "fit")
+stopifnot(all(chk$monotone))
+stopifnot(all(abs(chk$at_zero - chk$e0) < 1e-9))
+stopifnot(all(chk$lowest >= chk$emax - 1e-9))
+print(chk |> mutate(across(where(is.numeric), \(x) round(x, 3))))
+
+# 2. At ce = EC50 the sigmoid reaches the exact midpoint (e0 + emax) / 2.
+half <- vapply(seq_len(nrow(fits)), function(i) {
+  f <- fits[i, ]
+  ini <- rxode2::rxode(readModelDb(stems[[f$fit]]))$iniDf
+  ec50 <- exp(ini$est[ini$name == "lec50"])
+  e0   <- ini$est[ini$name == "e0"]
+  emax <- ini$est[ini$name == "emax"]
+  cov_v <- if (f$uses_mic) ec50 * mic_zj42 else ec50
+  solve_exposure(f$fit, cov_v, 1L)$pred - (e0 + emax) / 2
+}, numeric(1))
+stopifnot(max(abs(half)) < 1e-9)
+cat("Max |E(EC50) - midpoint| across all six fits:", signif(max(abs(half)), 3), "\n")
+
+# 3. MIC-scaling invariance: doubling exposure and mic together in the four
+#    split-index models leaves Cc unchanged.
+mic_invar <- vapply(fits$fit[fits$uses_mic], function(fk) {
+  mod1 <- readModelDb(stems[[fk]])
+  mod2 <- mod1 |> rxode2::ini(mic = fixed(2 * mic_zj42))
+  ev1 <- data.frame(id = 1L, time = 72, evid = 0, amt = NA_real_)
+  ev1[[cov_of[[fk]]]] <- 10 * mic_zj42
+  ev2 <- ev1
+  ev2[[cov_of[[fk]]]] <- 20 * mic_zj42
+  p1 <- rxode2::rxSolve(mod1, ev1, returnType = "data.frame")$Cc
+  p2 <- rxode2::rxSolve(mod2, ev2, returnType = "data.frame")$Cc
+  abs(p1 - p2)
+}, numeric(1))
+stopifnot(max(mic_invar) < 1e-12)
+cat("Max |Cc(2*exp, 2*mic) - Cc(exp, mic)| across split models:", signif(max(mic_invar), 3), "\n")
+```
+
+## Comparison against the published effect data (Table 8)
+
+```{r table8-compare}
+cmp <- preds |>
+  select(fit, matrix, index, dose = key, ce, obs, pred) |>
+  mutate(resid = pred - obs)
+
+cmp |>
+  filter(matrix == "plasma") |>
+  select(dose, index, ce, obs, pred, resid) |>
+  mutate(across(c(ce, obs, pred, resid), \(x) round(x, 2))) |>
+  rename(
+    "Dose (mg/kg)" = dose,
+    "Index"        = index,
+    "Index value"  = ce,
+    "Observed E"   = obs,
+    "Predicted E"  = pred,
+    "Residual"     = resid
+  ) |>
+  knitr::kable(caption = "Plasma fits: predicted vs observed E (Wei 2024 Table 8).")
+
+gof <- cmp |>
+  group_by(fit, matrix, index) |>
+  summarise(
+    rmse          = sqrt(mean(resid^2)),
+    r2_sse        = 1 - sum(resid^2) / sum((obs - mean(obs))^2),
+    r2_cor        = cor(obs, pred)^2,
+    .groups       = "drop"
+  ) |>
+  left_join(fits |> select(fit, r2_published = r2), by = "fit")
+
+gof |>
+  mutate(across(c(rmse, r2_sse, r2_cor), \(x) round(x, 3))) |>
+  select(matrix, index, rmse, r2_sse, r2_cor, r2_published) |>
+  rename(
+    "Matrix"                    = matrix,
+    "Index"                     = index,
+    "RMSE"                      = rmse,
+    "R^2 (1 - SSE/SST)"         = r2_sse,
+    "R^2 (squared corr.)"       = r2_cor,
+    "R^2 published (Table 9)"   = r2_published
+  ) |>
+  knitr::kable(caption = paste(
+    "Goodness of fit of the packaged parameters against the seven Table 8 points,",
+    "compared with the R^2 reported in Table 9."
+  ))
+```
+
+```{r rank-gate}
+# Within both matrices, Cmax/MIC and AUC72h/MIC outperform %TMSW, and plasma
+# outperforms lung on every index -- matching Wei 2024's primary conclusions.
+for (m in c("plasma", "lung")) {
+  g <- gof |> filter(matrix == m)
+  stopifnot(g$index[which.min(g$r2_sse)] == "tmsw")
+  stopifnot(g$index[which.min(g$r2_cor)] == "tmsw")
+}
+pl_better <- gof |>
+  select(matrix, index, r2_sse) |>
+  tidyr::pivot_wider(names_from = matrix, values_from = r2_sse)
+stopifnot(all(pl_better$plasma > pl_better$lung))
+```
+
+# Assumptions and deviations
+
+* **No PK component, and no PKNCA section.** Wei 2024 analysed all plasma and
+  lung concentrations non-compartmentally in Phoenix 8.4 and published no
+  compartmental PK model, so none of the six files contains a PK ODE layer and
+  exposure enters as a supplied covariate. Part 2's arithmetic reconstruction
+  of Table 8 from Tables 3-7 and `MIC = 0.125 ug/mL` substitutes for PKNCA.
+* **Split exposure + fixed `mic` for `Cmax/MIC` and `AUC72h/MIC`, whole
+  duration covariate for `%TMSW`.** Because Wei 2024 challenged chicks with one
+  isolate (`MIC = 0.125 ug/mL` for both ENR and CIP) and dividing Table 3-6
+  exposures by `0.125 ug/mL` reproduces Table 8 to within 0.4%, the four
+  `Cmax/MIC` and `AUC72h/MIC` models take absolute exposure covariates
+  (`CMAX_ENROFLOXACIN`, `CMAX_ENROFLOXACIN_LUNG`, `AUC_ENROFLOXACIN_72H`,
+  `AUC_ENROFLOXACIN_LUNG_72H`) divided by `mic <- fixed(0.125)`, following the
+  library's `AUCMIC_TYLO` split rule so users can re-target to another isolate
+  MIC. `%TMSW` is a duration percentage already bounded by MIC and MPC, so
+  `FTMSW_ENROFLOXACIN` and `FTMSW_ENROFLOXACIN_LUNG` are carried whole on the
+  0-100 percent scale.
+* **Plasma vs lung matrix-split covariates and 72 h cumulative AUC window.**
+  Free plasma and total lung exposures carry separate covariates (bare vs
+  `_LUNG` suffix) because lung concentrations exceed free plasma by 1.5-2.6x.
+  Cumulative 3-day `AUC_ENROFLOXACIN_72H` / `AUC_ENROFLOXACIN_LUNG_72H` are
+  registered separately from `AUC_ENRO` (24 h intestinal-content AUC in
+  `Li_2017_enrofloxacin_chicken_*`) to prevent a silent 3-fold window error.
+* **No variability.** Wei 2024 reports neither between-subject variability nor a
+  residual standard deviation (Table 9 prints point estimates and `R^2` only),
+  so all six models have no eta parameters and `addSd <- fixed(0)` for
+  deterministic typical-value simulation.
+* **Control-referenced 72 h change.** `E` is the signed difference at 72 h
+  relative to the untreated control (`6.03 log10 CFU/mL` in Table 7), so `e0`
+  sits near zero and the models output `Cc` directly in closed form without an
+  artificial bacterial-density ODE.
+* **All six fits are packaged.** Table 9 reports all three indices in both
+  matrices side by side as complete parameter sets, so all six are packaged.
+
+# Errata and unresolved reporting details
+
+* **Plasma `Cmax/MIC` 3 log10 CFU/mL target (`9.479` printed vs `24.020`
+  computed).** Table 9 and the Abstract print `9.479` for the plasma `Cmax/MIC`
+  required to achieve a 3 log10 CFU/mL reduction, whereas inverting the printed
+  parameters (`e0 = 0.002`, `emax = -4.644`, `EC50 = 7.393`, `N = 0.511`) at
+  `E = -3` gives `24.020` (at `Cmax/MIC = 9.479`, `E = -2.468`). Two lines of
+  evidence confirm that `emax = -4.644` is the true fitted parameter and
+  `9.479` is a one-digit slip in the authors' manual inversion: (1) Figure 4A1
+  plots the fitted blue curve crossing `E = -3.0` near `Cmax/MIC = 24` and
+  reaching `E = -3.44` at `Cmax/MIC = 57.29` (matching `emax = -4.644`, which
+  yields `R^2_cor = 0.992` vs `0.990` printed); and (2) replacing `-4.644` with
+  `-5.644` in the inversion yields `9.4786` (`9.479` to four significant
+  figures), whereas `-5.644` predicts `E = -4.18` at `57.29` (far below both
+  Table 8's `-3.82` and Figure 4A1's curve). The packaged model faithfully
+  keeps the fitted `emax = -4.644`.
+* **Plasma `%TMSW` at 20% (`-1.982` printed vs `-1.896` computed).** Evaluating
+  the printed plasma `%TMSW` parameters (`e0 = 0.075`, `emax = -4.500`,
+  `EC50 = 25.000`, `N = 1.250`) at `%TMSW = 20%` returns `E = -1.896`,
+  whereas Table 9 and the Abstract print `-1.982`. Note that inverting those
+  exact parameters at `E = -3` returns `44.396%` against the printed `44.395%`
+  (confirming `e0 = +0.075` in the model), whereas flipping `e0` to `-0.075`
+  would give `E(20%) = -1.981` (while shifting the 3 log10 target to `42.655%`).
+  The packaged model retains the printed `e0 = 0.075`.
+* **Lung `AUC72h/MIC` 3 log10 CFU/mL target (`530.800` printed vs `525.287`
+  computed).** Solving `E = -3` with the Table 9 lung `AUC72h/MIC` parameters
+  returns `525.287 h` (1.0% below `530.800 h`; evaluating the curve at
+  `530.800 h` gives `E = -3.005 log10 CFU/mL`), likely due to rounding in the
+  low Hill exponent (`N = 0.320`, where `1/N = 3.125` amplifies small
+  parameter-rounding differences).
+* **Tables 5 and 6 `CL/F` unit header.** Both tables print `CL/F (mL/h/kg)`
+  with values `0.92-1.66` (plasma) and `0.60-1.02` (lung). Dividing
+  `Dose (mg/kg)` by `AUC72h (ug*h/mL)` gives `5 / 3.02 = 1.66 L/h/kg` and
+  `40 / 43.70 = 0.92 L/h/kg`, so the numerical entries are in `L/h/kg`, not
+  `mL/h/kg`. Because the packaged models have no PK layer, they are unaffected.
+* **Figure 4A2 and 4B2 x-axis labels.** The axis labels in panels A2 and B2
+  read `AUC24h/MIC`, but the axis ranges (`0-1200` and `0-2000`), plotted
+  points, and caption all correspond to `AUC72h/MIC` from Table 8.
+* **Total animal count.** Materials and Methods states `n = 698` 1-day-old
+  chicks supplied, whereas the three described experimental cohorts sum to
+  `60 + 380 + 288 = 728` chicks. The `population$n_subjects = 288L` field
+  records the PD cohort that informed the Table 9 fits.
+* **Published `R^2` vs Table 8 `R^2`.** Recomputed `R^2` on the seven Table 8
+  means tracks Table 9 closely (especially squared correlation: 0.992 vs 0.990
+  for plasma Cmax/MIC, 0.967 vs 0.982 for plasma AUC72h/MIC, 0.897 vs 0.880 for
+  plasma %TMSW) and preserves the paper's conclusions. Minor differences
+  reflect Phoenix 8.4's internal fit on unrounded exposures or replicate-level
+  counts, which are not published.
+* **No supplementary model files or correction notices.** The article's
+  Supplementary Materials section contains only the publisher's generic DOI
+  pointer with no supplementary table or figure referenced in the text; all
+  equations, parameter estimates, and underlying PK/PD tables are present in
+  the main article.
