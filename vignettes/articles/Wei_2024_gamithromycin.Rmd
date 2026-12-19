@@ -1,0 +1,461 @@
+---
+title: "Gamithromycin against Pasteurella multocida in rabbits (Wei 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gamithromycin against Pasteurella multocida in rabbits (Wei 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wei 2024 evaluated the pharmacokinetics, plasma protein binding and ex vivo
+antimicrobial activity of gamithromycin against *Pasteurella multocida* strain
+CVCC 434 in New Zealand rabbits. Plasma collected from rabbits 0 to 96 h after a
+single 6.0 mg/kg subcutaneous dose was inoculated with *P. multocida* and
+incubated for 24 h; the signed 24 h change in log10 CFU/mL was fitted against
+the PK/PD index AUC24h/MIC with a sigmoid Emax model in Phoenix WinNonlin 8.4
+(Table 3 and Figure 5). That single fitted model is packaged as
+`Wei_2024_gamithromycin_pkpd_index`.
+
+* Citation: `r rxode2::rxode(readModelDb("Wei_2024_gamithromycin_pkpd_index"))$reference`
+* Article: <https://doi.org/10.1186/s12917-024-03988-y> (PMCID: PMC11031915, open access)
+
+```{r description, results = "asis"}
+stem <- "Wei_2024_gamithromycin_pkpd_index"
+cat("**`", stem, "`** -- ",
+    rxode2::rxode(readModelDb(stem))$description, "\n\n", sep = "")
+```
+
+Wei 2024 analysed the rabbit intravenous and subcutaneous concentration-time
+profiles non-compartmentally (Table 1) and published no structural PK model.
+Exposure therefore enters `Wei_2024_gamithromycin_pkpd_index` through the
+covariate `AUCMIC_GAMITHROMYCIN` (h), and there is no PKNCA section in this
+article because no concentration-time profile is simulated.
+
+# Population
+
+Eighteen healthy New Zealand rabbits weighing 1.5-2.0 kg (Guangdong Medical
+Laboratory Animal Center, Guangzhou, China; IACUC approval No. 2022E019, South
+China Agricultural University) were randomised into two equal groups (n = 9 per
+route) and given a single 6.0 mg/kg dose of gamithromycin (Zactran 150 mg/mL
+diluted 10-fold to 15 mg/mL in 0.015 mol/L citrate buffer; injection volume
+0.6-0.8 mL) either intravenously via the left marginal ear vein or
+subcutaneously over the neck (Methods, "Animals and experimental design"). Blood
+samples (0.5 mL) were drawn at 0.08, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 72 and
+96 h and assayed by HPLC-MS/MS (linear range 0.001-0.5 mg/L, LLOQ 0.001 mg/L).
+
+The test organism was *Pasteurella multocida* CVCC 434 (type B, serotype 2;
+originally isolated from a piglet in Jiangsu, China; *Streptococcus pneumoniae*
+ATCC 49619 quality-control strain). Gamithromycin MIC and MBC in
+cation-adjusted Mueller-Hinton (CAMH) broth with 5% defibrinated sheep blood
+were 0.125 and 0.25 mg/L, respectively, whereas the MIC in rabbit plasma was
+0.03125 mg/L -- a 4-fold potentiation in plasma (Results, "In vitro
+susceptibility testing and time-killing curves").
+
+For the ex vivo assay, pre-filtered (0.22 um) plasma collected from individual
+rabbits at 0 to 96 h after the 6.0 mg/kg subcutaneous dose was inoculated with
+logarithmic-phase *P. multocida* CVCC 434 at approximately 6 x 10^6 CFU/mL and
+plated at 3, 6, 9 and 24 h (limit of detection 40 CFU/mL). Three independent
+evaluations were conducted and fitted in Phoenix WinNonlin 8.4 (Table 3,
+footnote b).
+
+```{r population}
+pop <- rxode2::rxode(readModelDb(stem))$population
+str(pop[c("species", "n_subjects", "weight_range", "disease_state", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+| Item | Value | Source location in Wei 2024 |
+|---|---|---|
+| Sigmoid Emax equation, `E = E0 + Emax * C^N / (EC50^N + C^N)` | canonical span `e0 + (emax - e0) * ...` | Methods, "Ex vivo antimicrobial activity and PK/PD relationship of gamithromycin against P. multocida" (p. 8) |
+| Driver `C` = `AUC24h/MIC` (h) | covariate `AUCMIC_GAMITHROMYCIN` | Methods (p. 8); Table 3; Figure 5 |
+| `e0` (row `E0`) | 2.42 (+/- 0.38) log10 CFU/mL | Table 3 (p. 5) |
+| `emax` (row `Emax`) | -5.37 (+/- 0.01) log10 CFU/mL | Table 3 (p. 5); Results text ("5.37 log10 cfu/mL bacterial reduction", p. 5) |
+| Printed span row `Emax - E0` | -7.51 (+/- 0.11) log10 CFU/mL | Table 3 (p. 5) -- see Errata (`-5.37 - 2.42 = -7.79`) |
+| `lec50` (row `EC50`) | `log(19.5)` (19.5 +/- 1.59 h) | Table 3 (p. 5) |
+| `lhill` (row `N`) | `log(4.12)` (4.12 +/- 0.67) | Table 3 (p. 5) |
+| `addSd` | `fixed(0)` | Not reported (Results and Figure 5 give `R^2 > 0.99` / `R^2 = 0.99` only) |
+| Bacteriostatic target (`E = 0`) | 15.4 (+/- 1.79) h | Table 3 (p. 5); Abstract; Results; Discussion |
+| Bactericidal target (`E = -3`) | 24.9 (+/- 2.25) h | Table 3 (p. 5); Abstract; Results |
+| Eradication target (`E = -4`) | 27.8 (+/- 0.52) h | Table 3 (p. 5); Abstract; Results |
+| Rabbit IV / SC non-compartmental PK | `AUC0-24h` 3.94 / 3.25 mg*h/L, `Cmax` SC 1.64 mg/L, `F` 86.7% | Table 1 (p. 4) |
+| Rabbit plasma protein binding | 31.9%, 26.6%, 18.5% at 0.1, 1, 10 mg/L (mean 25.7%) | Table 2 (p. 4); Results |
+| Challenge strain MIC | 0.125 mg/L (CAMH broth), 0.03125 mg/L (rabbit plasma) | Results (p. 2, p. 4) |
+
+# The equation and Table 3 parameterisation check
+
+Wei 2024 prints the model in Methods (p. 8) as
+`E = E0 + Emax * C^N / (EC50^N + C^N)` and tabulates three effect rows in
+Table 3: `E0 = 2.42 +/- 0.38`, `Emax = -5.37 +/- 0.01`, and
+`Emax - E0 = -7.51 +/- 0.11` log10 CFU/mL. Four interpretations of those rows
+can be compared directly against Table 3's three independently printed PK/PD
+targets (`E = 0` at 15.4 h, `E = -3` at 24.9 h, `E = -4` at 27.8 h) and against
+the lower plateau of Figure 5 (-5.37 log10 CFU/mL):
+
+1. **Packaged canonical span (`e0 = 2.42`, `emax = -5.37`, span `-7.79`):**
+   `E = e0 + (emax - e0) * ce^N / (ce^N + ec50^N)` using the printed `E0` and
+   `Emax` rows verbatim.
+2. **Lower asymptote fixed at `-5.37` with printed span `-7.51` (implied `e0 = 2.14`):**
+   matches the visual upper (+2.14) and lower (-5.37) plateaus drawn in Figure 5.
+3. **Upper asymptote fixed at `2.42` with printed span `-7.51` (implied `emax = -5.09`):**
+   keeps Table 3's `E0` and `Emax - E0` rows but misses Figure 5's `-5.37`
+   asymptote.
+4. **Literal shorthand `E0 + Emax * f` (`e0 = 2.42`, span `-5.37`, lower asymptote `-2.95`):**
+   saturates above `-3` and can never reach either the bactericidal (`-3`) or
+   eradication (`-4`) target.
+
+```{r sign-check}
+invert_sigmoid <- function(E, e0, span, ec50, hill) {
+  fr <- (E - e0) / span
+  ifelse(fr > 0 & fr < 1, ec50 * (fr / (1 - fr))^(1 / hill), NA_real_)
+}
+
+pub_targets <- tibble::tribble(
+  ~endpoint,        ~target, ~published, ~pub_sd,
+  "Bacteriostatic",  0,      15.4,       1.79,
+  "Bactericidal",   -3,      24.9,       2.25,
+  "Eradication",    -4,      27.8,       0.52
+)
+
+e0_p <- 2.42
+emax_p <- -5.37
+span_p <- -7.51
+ec50_p <- 19.5
+hill_p <- 4.12
+
+readings <- pub_targets |>
+  mutate(
+    packaged_span    = invert_sigmoid(target, e0_p, emax_p - e0_p, ec50_p, hill_p),
+    fig5_e0_2p14     = invert_sigmoid(target, emax_p - span_p, span_p, ec50_p, hill_p),
+    span_row_e0_2p42 = invert_sigmoid(target, e0_p, span_p, ec50_p, hill_p),
+    literal_shorthand = invert_sigmoid(target, e0_p, emax_p, ec50_p, hill_p)
+  )
+
+readings |>
+  mutate(across(c(packaged_span, fig5_e0_2p14, span_row_e0_2p42, literal_shorthand),
+                \(x) round(x, 2))) |>
+  rename(
+    "Endpoint" = endpoint,
+    "Target E (log10)" = target,
+    "Published (h)" = published,
+    "SD (h)" = pub_sd,
+    "Packaged (e0=2.42, emax=-5.37)" = packaged_span,
+    "Span -7.51 (e0=2.14, emax=-5.37)" = fig5_e0_2p14,
+    "Span -7.51 (e0=2.42, emax=-5.09)" = span_row_e0_2p42,
+    "Literal E0 + Emax*f (asymp -2.95)" = literal_shorthand
+  ) |>
+  knitr::kable(caption = paste(
+    "Inversion of four readings of the Wei 2024 sigmoid Emax equation at the",
+    "three Table 3 effect targets."
+  ))
+```
+
+```{r sign-gate}
+# GATE 1: literal E0 + Emax*f saturates at -2.95 and cannot reach E = -3 or -4,
+# ruling that reading out. The packaged canonical span reaches all three targets
+# and sits closer to the published values than the literal form at every target.
+stopifnot(all(is.na(readings$literal_shorthand[readings$target <= -3])))
+stopifnot(!anyNA(readings$packaged_span))
+stopifnot(abs(readings$packaged_span[1] - readings$published[1]) <
+          abs(readings$literal_shorthand[1] - readings$published[1]))
+```
+
+# Simulating the packaged model
+
+```{r solve-helper}
+# Solve the packaged model at a vector of AUC24h/MIC values. The model is
+# purely algebraic (no ODE state); each observation row evaluates the sigmoid
+# at that row's covariate value.
+solve_index <- function(values) {
+  ev <- data.frame(
+    id = seq_along(values),
+    time = 24,
+    evid = 0,
+    amt = NA_real_,
+    AUCMIC_GAMITHROMYCIN = values
+  )
+  out <- suppressWarnings(
+    rxode2::rxSolve(readModelDb(stem), ev, returnType = "data.frame")
+  )
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  if (!is.null(out$id)) {
+    idx <- match(seq_along(values), out$id)
+    stopifnot(!anyNA(idx))
+    return(out$Cc[idx])
+  }
+  out$Cc
+}
+
+grid_log <- 10^seq(-1, 3, length.out = 250)
+curve_df <- tibble::tibble(
+  aucmic = grid_log,
+  effect = solve_index(grid_log)
+)
+```
+
+## Replicating Figure 5
+
+Figure 5 of Wei 2024 plots the 24 h change in *P. multocida* count against
+`AUC24h/MIC` on a log10 horizontal axis from 0.1 to 1000 h with dashed
+reference lines at `E = 0`, `-3` and `-4`. The curve below replicates Figure 5
+from the packaged model, with the three published Table 3 mean (+/- SD) targets
+overlaid for comparison.
+
+```{r figure-5, fig.cap = "Replicates Figure 5 of Wei 2024: ex vivo sigmoid Emax relationship between 24 h change in P. multocida CVCC 434 log10 CFU/mL in rabbit plasma and gamithromycin AUC24h/MIC. Dashed lines mark bacteriostasis (0), bactericidal (-3) and eradication (-4) thresholds; points and horizontal bars mark the Table 3 published mean (+/- SD) targets."}
+ggplot(curve_df, aes(aucmic, effect)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey55") +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  geom_errorbarh(
+    data = pub_targets,
+    aes(xmin = published - pub_sd, xmax = published + pub_sd, y = target),
+    inherit.aes = FALSE, height = 0.25, colour = "steelblue4", linewidth = 0.7
+  ) +
+  geom_point(
+    data = pub_targets,
+    aes(x = published, y = target),
+    inherit.aes = FALSE, size = 2.6, shape = 21, fill = "orange", colour = "black"
+  ) +
+  scale_x_log10(
+    breaks = c(0.1, 1, 10, 100, 1000),
+    labels = c("0.1", "1", "10", "100", "1000")
+  ) +
+  coord_cartesian(xlim = c(0.1, 1000), ylim = c(-6, 3)) +
+  labs(
+    x = "AUC24h/MIC (h)",
+    y = "Change in log10 CFU/mL",
+    title = "Figure 5 -- ex vivo sigmoid Emax PK/PD relationship (Wei 2024)",
+    caption = paste(
+      "Replicates Figure 5 of Wei 2024. Curve: packaged model",
+      "Wei_2024_gamithromycin_pkpd_index. Points +/- bars: Table 3 targets (mean +/- SD)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Validation gate: Table 3 PK/PD targets
+
+We invert the packaged `rxSolve()` model directly by root-finding at `E = 0`,
+`-3` and `-4`, and compare against Table 3's published means and standard
+deviations.
+
+```{r target-gate}
+invert_model <- function(target) {
+  uniroot(function(x) solve_index(x) - target, c(1e-6, 1e4), tol = 1e-10)$root
+}
+
+bp <- pub_targets |>
+  rowwise() |>
+  mutate(
+    simulated = invert_model(target),
+    pred_at_pub = solve_index(published)
+  ) |>
+  ungroup() |>
+  mutate(
+    closed_form = invert_sigmoid(target, e0_p, emax_p - e0_p, ec50_p, hill_p),
+    pct_diff = 100 * (simulated - published) / published,
+    z_vs_sd = (simulated - published) / pub_sd
+  )
+
+bp |>
+  select(endpoint, target, published, pub_sd, simulated, pct_diff, z_vs_sd, pred_at_pub) |>
+  mutate(across(c(simulated, pct_diff, z_vs_sd, pred_at_pub), \(x) round(x, 2))) |>
+  rename(
+    "Endpoint" = endpoint,
+    "Target E (log10)" = target,
+    "Published AUC24h/MIC (h)" = published,
+    "Published SD (h)" = pub_sd,
+    "Packaged model (h)" = simulated,
+    "% diff" = pct_diff,
+    "(Model - Pub) / SD" = z_vs_sd,
+    "Model E at published target" = pred_at_pub
+  ) |>
+  knitr::kable(caption = paste(
+    "Comparison of packaged model inversion against the three Table 3 PK/PD",
+    "targets (means of three independent ex vivo evaluations)."
+  ))
+
+# GATE 2a: packaged rxSolve() inversion matches the closed-form equation to
+# numerical tolerance.
+stopifnot(max(abs(bp$simulated - bp$closed_form)) < 1e-6)
+
+# GATE 2b: all three mean-parameter targets agree with Table 3's replicate means
+# within 5% (measured: +4.3%, -4.3%, +2.0%).
+stopifnot(all(abs(bp$pct_diff) < 5))
+```
+
+## Validation gate: structural behaviour
+
+```{r structure-gate}
+at_zero <- solve_index(0)
+at_ec50 <- solve_index(ec50_p)
+at_high <- solve_index(1e6)
+
+cat(sprintf("E(0)    = %.4f  (expected e0 = %.2f)\n", at_zero, e0_p))
+cat(sprintf("E(EC50) = %.4f  (expected midpoint = %.3f)\n", at_ec50, (e0_p + emax_p) / 2))
+cat(sprintf("E(1e6)  = %.4f  (expected emax = %.2f)\n", at_high, emax_p))
+
+# GATE 3: exact boundary values, monotone decrease with exposure, and exact
+# midpoint at EC50.
+stopifnot(abs(at_zero - e0_p) < 1e-9)
+stopifnot(abs(at_ec50 - (e0_p + emax_p) / 2) < 1e-9)
+stopifnot(all(diff(curve_df$effect) <= 1e-12))
+stopifnot(all(curve_df$effect >= emax_p - 1e-9))
+stopifnot(abs(at_high - emax_p) < 1e-6)
+```
+
+# Non-compartmental PK context and dosing integration
+
+Because Wei 2024 analysed rabbit plasma PK non-compartmentally (Table 1) and
+measured concentration-dependent plasma protein binding by equilibrium dialysis
+(Table 2), the key PK descriptors are transcribed here to illustrate how to
+supply `AUCMIC_GAMITHROMYCIN` from the paper's 6.0 mg/kg subcutaneous regimen.
+
+```{r pk-context}
+tab1 <- tibble::tribble(
+  ~parameter,     ~unit,    ~iv,          ~sc,
+  "lambda_z",     "1/h",    "0.03 +/- 0.01",  "0.02 +/- 0.01",
+  "T1/2_lambda_z","h",      "24.5 +/- 6.23",  "31.5 +/- 5.74",
+  "Cmax",         "mg/L",   "NA",             "1.64 +/- 0.86",
+  "Tmax",         "h",      "NA",             "0.37 +/- 0.26",
+  "AUC0-24h",     "mg*h/L", "3.94 +/- 0.56",  "3.25 +/- 0.37",
+  "AUC0-t",       "mg*h/L", "5.26 +/- 1.05",  "4.37 +/- 0.67",
+  "AUC0-inf",     "mg*h/L", "5.66 +/- 0.98",  "4.91 +/- 0.60",
+  "MRTlast",      "h",      "22.3 +/- 6.18",  "27.2 +/- 7.35",
+  "Vz",           "L/kg",   "38.8 +/- 12.8",  "57.0 +/- 13.2",
+  "Cl",           "L/kg/h", "1.07 +/- 0.15",  "NA",
+  "Cl/F",         "L/kg/h", "NA",             "1.24 +/- 0.15",
+  "F",            "%",      "NA",             "86.7 +/- 10.7"
+)
+
+tab1 |>
+  rename(
+    "PK parameter" = parameter,
+    "Unit" = unit,
+    "IV 6 mg/kg (mean +/- SD, n = 9)" = iv,
+    "SC 6 mg/kg (mean +/- SD, n = 9)" = sc
+  ) |>
+  knitr::kable(caption = "Wei 2024 Table 1, transcribed verbatim: non-compartmental rabbit plasma PK.")
+```
+
+Evaluating `Wei_2024_gamithromycin_pkpd_index` at the mean 6.0 mg/kg subcutaneous
+`AUC0-24h` (3.25 mg*h/L total; 2.415 mg*h/L free at the Table 2 mean protein
+binding of 25.7%) illustrates the difference between the plasma MIC
+(0.03125 mg/L) and the CAMH broth MIC (0.125 mg/L) of *P. multocida* CVCC 434:
+
+```{r pk-integration}
+auc24_total <- 3.25
+fu_mean <- 1 - 0.257
+auc24_free <- auc24_total * fu_mean
+
+scenarios <- tibble::tribble(
+  ~scenario,                                  ~auc24,      ~mic,
+  "SC 6 mg/kg, total AUC / plasma MIC",       auc24_total, 0.03125,
+  "SC 6 mg/kg, free AUC / plasma MIC",        auc24_free,  0.03125,
+  "SC 6 mg/kg, total AUC / CAMH broth MIC",   auc24_total, 0.125,
+  "SC 6 mg/kg, free AUC / CAMH broth MIC",    auc24_free,  0.125
+) |>
+  mutate(
+    aucmic = auc24 / mic,
+    pred_change = solve_index(aucmic)
+  )
+
+scenarios |>
+  mutate(across(c(auc24, aucmic, pred_change), \(x) round(x, 2))) |>
+  rename(
+    "Scenario" = scenario,
+    "AUC0-24h (mg*h/L)" = auc24,
+    "MIC (mg/L)" = mic,
+    "AUC24h/MIC (h)" = aucmic,
+    "Predicted 24 h change (log10 CFU/mL)" = pred_change
+  ) |>
+  knitr::kable(caption = paste(
+    "Illustrative predictions of Wei_2024_gamithromycin_pkpd_index at the",
+    "Table 1 mean 6.0 mg/kg SC exposure."
+  ))
+
+# GATE 4: check the paper's two arithmetic identities (Results p. 5: 15.4 / 24 =
+# 0.64x MIC; Discussion p. 6: 3.25 / 15.4 = 0.211 mg/L) and confirm that SC
+# 6 mg/kg achieves maximal kill against CVCC 434 at its plasma MIC.
+stopifnot(abs(15.4 / 24 - 0.64) < 0.005)
+stopifnot(abs(auc24_total / 15.4 - 0.211) < 0.001)
+stopifnot(all(scenarios$pred_change[1:2] < -5.3))
+```
+
+# Assumptions and deviations
+
+* **Mean parameters across replicates, not a mixed-effects model.** Table 3
+  reports means and standard deviations across three independent ex vivo
+  evaluations, not estimated population variance components. No `eta` terms are
+  included, and `addSd` is fixed at 0 because no residual standard deviation is
+  reported (only `R^2 > 0.99`). The model is intended for typical-value
+  simulation.
+* **Index carried as a ratio (`AUCMIC_GAMITHROMYCIN`).** Although Wei 2024
+  tested a single strain (*P. multocida* CVCC 434), it reports two
+  4-fold-different MICs (0.125 mg/L in CAMH broth and 0.03125 mg/L in rabbit
+  plasma) and does not state consistently whether free or total plasma
+  concentration forms the numerator of `AUC24h/MIC` (see Errata). Carrying the
+  already-formed ratio avoids baking in an unverified numerator or denominator;
+  users can form `AUCMIC_GAMITHROMYCIN` for any isolate and matrix convention.
+* **Algebraic 24 h change rather than a bacterial-density ODE.** The fitted
+  response is the signed 24 h change in log10 CFU/mL, so `Cc` returns that
+  change directly without fabricating a constant-rate intermediate trajectory
+  (Figure 4 shows complete kill by 6-9 h at high concentrations and regrowth
+  between 9 and 24 h at sub-MIC concentrations, not uniform log-linear change).
+* **No PK model and no PKNCA section.** Table 1 reports non-compartmental
+  descriptors only (`Vz = 57.0 L/kg` SC gives `Dose * F / Vz = 0.091 mg/L`,
+  18-fold below the observed SC `Cmax = 1.64 mg/L`, because central volume and
+  distribution/absorption rate constants are unreported).
+* **Supplementary Material 1.** The article's Supplementary Material 1
+  (`12917_2024_3988_MOESM1_ESM.pdf`) is the ARRIVE 2.0 reporting checklist and
+  contains no equations, parameter tables or raw data.
+
+## Errata
+
+* **Table 3 internal inconsistency (`Emax - E0` = -7.51 vs -7.79).** Table 3
+  prints `E0 = 2.42 +/- 0.38`, `Emax = -5.37 +/- 0.01`, and
+  `Emax - E0 = -7.51 +/- 0.11` log10 CFU/mL. By arithmetic,
+  `-5.37 - 2.42 = -7.79`, a 0.28 log10 discrepancy that cannot come from
+  averaging over the three replicates (means are linear) or from rounding.
+  Inspection of Figure 5 shows the fitted red curve beginning near `+2.14`
+  (`-5.37 - (-7.51) = +2.14`) and saturating at `-5.37`, which suggests that
+  Table 3's `E0 = 2.42 +/- 0.38` may be the observed drug-free control change
+  whereas the WinNonlin fit placed the upper plateau near `2.14`. The packaged
+  model transcribes the printed Table 3 estimates `e0 = 2.42` and
+  `emax = -5.37` verbatim.
+* **Table 3 target reproduction.** Inverting the mean-parameter curve gives
+  16.07, 23.84 and 28.37 h versus Table 3's printed means of 15.4 (+/- 1.79),
+  24.9 (+/- 2.25) and 27.8 (+/- 0.52) h (within 4.3%). Back-solving the span
+  coefficient separately from each target at `E0 = 2.42`, `EC50 = 19.5` and
+  `N = 4.12` gives three inconsistent values (-8.82, -7.40 and -7.91), which
+  reflects both nonlinear averaging of per-replicate targets and the `E0` vs
+  `Emax - E0` discrepancy above.
+* **Methods equation shorthand.** Methods (p. 8) prints
+  `E = E0 + Emax * C^N / (EC50^N + C^N)` where `Emax` denotes the span
+  `Emax - E0` rather than the lower plateau `-5.37`; see the sign check above.
+* **Free vs total plasma concentration in `AUC24h/MIC`.** Methods (p. 8) states
+  that plasma concentrations for the ex vivo time-kill curves (Figure 4) were
+  converted to free drug using mean protein binding of 25.7%, and Results (p. 4)
+  compares the 24 h free concentration (0.024 mg/L) against the plasma MIC
+  (0.03125 mg/L). However, the x-coordinates of the points plotted in Figure 5
+  align closely with `24 * C_total / 0.03125` (e.g., 48 h free 0.015 mg/L ->
+  total 0.0202 mg/L -> 15.5 h; 12 h free 0.042 mg/L -> total 0.0565 mg/L ->
+  43.4 h; 0.25 h free 0.806 mg/L -> total 1.085 mg/L -> 833 h), and Discussion
+  (p. 6) divides the Table 1 total SC `AUC0-24h` (3.25 mg*h/L) directly by the
+  15.4 h bacteriostatic target to obtain MIC < 0.211 mg/L without a
+  free-fraction adjustment.
+* **PA-SME range wording.** The lower bound of the in vitro PA-SME range is
+  printed as 6.6-9.1 h in the Abstract, 6.2-9.1 h in Results, and 6.3-9.1 h in
+  Discussion (not used in the model).
+* No published erratum or corrigendum was found for Wei 2024
+  (doi:10.1186/s12917-024-03988-y; Crossref check, 2026-12-19).

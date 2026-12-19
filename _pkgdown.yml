@@ -4328,6 +4328,8 @@ navbar:
         href: articles/Kielbasa_2020_galcanezumab.html
       - text: "GalnacSirna 3cmt (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Gamithromycin pkpd index (Wei 2024)"
+        href: articles/Wei_2024_gamithromycin.html
       - text: "Ganciclovir (Acosta 2007)"
         href: articles/Yang_2023_ganciclovir_model_repository.html
       - text: "Ganciclovir (Caldes 2009)"
@@ -14810,6 +14812,7 @@ articles:
   - articles/Weber_2015_fluticasone_inhaled
   - articles/Wei_2022_mycophenolic_acid
   - articles/Wei_2022_vancomycin
+  - articles/Wei_2024_gamithromycin
   - articles/Wei_2025_methotrexate
   - articles/Wei_2026_enrofloxacin_cefquinome
   - articles/Weiss_2023_niclosamide_sheep

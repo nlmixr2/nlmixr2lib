@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Wei 2024 gamithromycin ex vivo PK/PD-index model ([doi:10.1186/s12917-024-03988-y](https://doi.org/10.1186/s12917-024-03988-y)) -- healthy New Zealand rabbits challenged ex vivo with Pasteurella multocida (registers `AUCMIC_GAMITHROMYCIN`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
