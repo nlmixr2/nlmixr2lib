@@ -1,0 +1,505 @@
+---
+title: "Nifedipine (Niu 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nifedipine (Niu 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Niu_2021_nifedipine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Niu_2021_nifedipine"))$description`
+* Article: <https://doi.org/10.1111/bcp.14684>
+
+Nifedipine is a dihydropyridine calcium-channel blocker metabolized almost
+exclusively by CYP3A4 in the intestine and liver, whereas ritonavir (RTV) is a
+potent mechanism-based (time-dependent) inactivator of CYP3A4 used to boost
+antiviral regimens. Niu et al. (2021) evaluated the clinical drug-drug
+interaction (DDI) between three oral nifedipine formulations -- immediate
+release (IR), sustained release (SR), and controlled release (CR) -- and
+ritonavir 100 mg every 12 hours by linking three components inside Simcyp
+Simulator version 16:
+
+1. a Simcyp v16 minimal-PBPK model of nifedipine (first-order absorption for
+   IR; Advanced Dissolution, Absorption and Metabolism [ADAM] model with in
+   vitro dissolution data for SR and CR; recombinant CYP3A4 and CYP3A5
+   Michaelis-Menten elimination);
+2. the built-in Simcyp v16 minimal-PBPK model of ritonavir with mechanism-based
+   CYP3A4/CYP3A5 inactivation (`Kapp`, `Kinact`) and induction (`Indmax`,
+   `IndC50`);
+3. an **ordinary Emax pharmacodynamic model** (equation 2) relating total
+   nifedipine plasma concentration to the reduction in systolic blood pressure
+   (SBP), re-parameterized from Shimada et al. (1996) to capture both
+   therapeutic blood-pressure lowering and supratherapeutic overdose
+   hypotension.
+
+**Only the third component, the PD layer, is packaged in nlmixr2lib.** As
+detailed in [Assumptions and deviations](#assumptions-and-deviations), the
+Simcyp PBPK/DDI layers depend on unprinted platform physiological parameters
+(enzyme abundances, microsomal protein per gram of liver, liver weight, organ
+blood flows, enzyme turnover rate constants, and SR/CR dissolution profiles)
+and cannot be reconstructed from the publication. The PD layer is fully
+specified by the article and is self-contained once the nifedipine plasma
+concentration is supplied via the `CEFFECT` covariate. For the later
+therapeutic-range nifedipine PD model from the same research group (evaluated
+with apatinib), see the sibling model `Liu_2022_nifedipine`.
+
+```{r model}
+mod <- readModelDb("Niu_2021_nifedipine")
+mod
+```
+
+# Population
+
+No individual-level clinical data were fitted. The PD model was verified
+against published mean SBP reductions after single oral doses in clinical
+studies (Table 5, Table 8, and Figure 6: Hirasawa et al. 1985 for 10 mg IR;
+Meredith and Elliott 2004 for 20 mg SR and 60 mg CR) and then applied in
+Simcyp `Sim-Healthy` virtual populations of 100 subjects (10 trials x 10
+subjects, aged 20-50 years, 50% female) to simulate regular and adjusted
+nifedipine regimens with and without ritonavir 100 mg every 12 hours (Tables 4
+and 7, Figures 8 and 9).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Niu_2021_nifedipine"))$population)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Niu_2021_nifedipine.R`. The table below
+collects every structural equation and parameter in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `dsbp <- -emax * conc / (ec50 + conc)` | n/a | Equation 2, Section 2.4 (p. 2796): `E = Emax * C / (EC50 + C)` |
+| `conc <- CEFFECT` (direct link, no effect compartment) | n/a | Equation 2 uses plasma concentration `C` directly with no biophase delay |
+| `lemax` (`Emax` magnitude) | 50 mmHg (paper: -50 mmHg), fixed | Section 2.4 (p. 2796): increased from -35 mmHg to -50 mmHg based on nifedipine overdose case reports |
+| `lec50` (`EC50`) | 98 nmol/L (paper: 98 nM), fixed | Section 3.4 (p. 2800): "When the EC50 was set to 98 nM, the PD model fitted best" |
+| `addSd` | 0 (fixed) | No residual-error model is reported in Niu 2021 |
+| (no IIV) | n/a | No inter-individual variability is reported for the PD parameters |
+
+## Units
+
+| Symbol | Quantity | Units |
+|--------|----------|-------|
+| `CEFFECT` / `conc` | nifedipine total plasma concentration | nmol/L (equivalent to nM; `1 nmol/L = 0.3463 ng/mL` from Table 1 `MW = 346.3 g/mol`) |
+| `ec50` | half-maximal plasma concentration | nmol/L (`98 nmol/L = 33.94 ng/mL`) |
+| `emax`, `dsbp` | reduction / change in systolic blood pressure | mmHg (Section 2.4, Table 8, Figures 6, 8, and 9) |
+| `time` | time | h (Figures 1-3 and 6) |
+
+`conc / (ec50 + conc)` is a dimensionless concentration ratio, so `dsbp`
+inherits the units of `emax` (mmHg). Because the paper prints `EC50` in nM
+(`98 nM`) while reporting plasma exposure tables in ng/mL, `CEFFECT` is kept
+in the paper's native PD unit (`nmol/L`) and concentrations in ng/mL are
+converted using `MW = 346.3 g/mol` (Table 1): `conc_nM = conc_ngmL * 1000 / 346.3`.
+The model has no ODE state and no dose record; `time` only orders records and
+does not enter any equation.
+
+# Simulation
+
+The model is an algebraic mapping from nifedipine total plasma concentration
+(`CEFFECT`, nmol/L) to change in SBP (`dsbp`, mmHg). A simulation is therefore
+a table of observation records carrying `CEFFECT`. Because the model declares
+no `eta`, do **not** pass `omega = NA` or apply `rxode2::zeroRe()`.
+
+```{r simulate}
+mw_nif <- 346.3 # g/mol, Niu 2021 Table 1
+
+# Log-spaced grid spanning therapeutic through ritonavir-DDI exposures
+conc_ngml <- c(0, 10^seq(-0.5, 3.75, length.out = 400))
+conc_nm <- conc_ngml * 1000 / mw_nif
+
+conc_grid <- data.frame(
+  id = 1L,
+  time = seq_along(conc_nm),
+  CEFFECT = conc_nm,
+  evid = 0L,
+  amt = 0
+)
+
+sim <- rxode2::rxSolve(mod, events = conc_grid) |>
+  as.data.frame() |>
+  mutate(conc_ngml = CEFFECT * mw_nif / 1000)
+
+head(sim[, c("CEFFECT", "conc_ngml", "dsbp")])
+```
+
+## Concentration-effect curve across therapeutic and ritonavir-DDI exposures
+
+The paper does not display the standalone concentration-effect curve, so the
+figure below plots Niu 2021 equation 2 (`Emax = -50 mmHg`, `EC50 = 98 nmol/L`)
+alongside the earlier therapeutic-dose parameterization cited in Section 2.4
+(Shimada et al. 1996: `Emax = -35 mmHg`, `EC50 = 35 nmol/L`) and the sibling
+`Liu_2022_nifedipine` model (`Emax = -30 mmHg`, `EC50 = 12.12 ng/mL = 35.0 nmol/L`).
+The points mark the six steady-state mean `Cmax` values printed in Table 7 of
+Niu 2021 (IR, SR, and CR formulations alone and with ritonavir 100 mg Q12H).
+
+```{r ce-curve, fig.width = 7, fig.height = 4.6}
+table7_cmax <- tibble::tribble(
+  ~arm,                     ~regimen,           ~cmax_ngml,
+  "IR 10 mg Q12H alone",    "Nifedipine alone",   91.00,
+  "SR 30 mg Q12H alone",    "Nifedipine alone",  103.44,
+  "CR 60 mg Q24H alone",    "Nifedipine alone",   61.27,
+  "IR 10 mg Q12H + RTV",    "Nifedipine + RTV", 1684.18,
+  "SR 30 mg Q12H + RTV",    "Nifedipine + RTV", 4818.92,
+  "CR 60 mg Q24H + RTV",    "Nifedipine + RTV", 3030.89
+) |>
+  mutate(
+    CEFFECT = cmax_ngml * 1000 / mw_nif,
+    dsbp = -50 * CEFFECT / (98 + CEFFECT)
+  )
+
+curves <- bind_rows(
+  sim |>
+    filter(conc_ngml > 0) |>
+    transmute(conc_ngml, dsbp, Curve = "Niu 2021 (Emax -50 mmHg, EC50 98 nM)"),
+  sim |>
+    filter(conc_ngml > 0) |>
+    transmute(
+      conc_ngml,
+      dsbp = -35 * CEFFECT / (35 + CEFFECT),
+      Curve = "Shimada 1996 cited in Sec. 2.4 (Emax -35 mmHg, EC50 35 nM)"
+    ),
+  sim |>
+    filter(conc_ngml > 0) |>
+    transmute(
+      conc_ngml,
+      dsbp = -30 * conc_ngml / (12.12 + conc_ngml),
+      Curve = "Liu 2022 sibling (Emax -30 mmHg, EC50 12.12 ng/mL)"
+    )
+)
+
+ggplot(curves, aes(conc_ngml, dsbp, linetype = Curve)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = -40, linetype = "dotted", colour = "grey45") +
+  geom_point(
+    data = table7_cmax,
+    aes(x = cmax_ngml, y = dsbp, colour = regimen),
+    inherit.aes = FALSE,
+    size = 2.8
+  ) +
+  scale_x_log10(breaks = c(1, 10, 30, 100, 300, 1000, 3000)) +
+  labs(
+    x = "Nifedipine total plasma concentration (ng/mL, log scale)",
+    y = "Change in SBP (mmHg)",
+    colour = "Table 7 steady-state Cmax",
+    linetype = NULL,
+    title = "Niu 2021 equation 2: SBP reduction across therapeutic and DDI exposures",
+    caption = paste(
+      "Dotted line: -40 mmHg severe-hypotension benchmark.",
+      "Points: Table 7 mean predicted Cmax for IR, SR, and CR formulations."
+    )
+  ) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+In the therapeutic range (`25-100 ng/mL`, Discussion p. 2803), Niu 2021 tracks
+closely with Shimada 1996 (giving `-21` to `-37 mmHg`), whereas at the
+ritonavir-boosted exposures (`>700 ng/mL`, Table 7) it captures the severe
+overdose hypotension approaching `-50 mmHg` that motivated increasing `Emax`.
+
+# Validation
+
+PKNCA is not applicable to this model because there is no dose, no compartment,
+and no concentration-time profile to integrate. Instead, validation follows the
+mechanistic / algebraic PD pattern: exact definitional identities, monotonicity
+and boundedness, reproduction of the paper's steady-state DDI SBP-drop claims
+from Table 7 exposures, verification of the failed 1/8 dose-reduction scenario,
+and consistency with the Table 8 single-dose verification metrics. Every
+quantity below is deterministic.
+
+## Definitional identities and monotonicity
+
+These hold by algebra and must match to solver precision. Any mis-transcription
+of `EC50` moves the half-maximal response immediately, and any error in `Emax`
+or its sign breaks the second and third identities.
+
+```{r definitional}
+anchor <- rxode2::rxSolve(
+  mod,
+  events = data.frame(
+    id = 1L, time = 1:3, evid = 0L, amt = 0,
+    CEFFECT = c(0, 98, 1e9)
+  )
+) |>
+  as.data.frame()
+
+identities <- tibble::tibble(
+  Property = c(
+    "C = 0 gives no SBP change",
+    "C = EC50 (98 nmol/L) gives Emax / 2",
+    "C -> infinity gives Emax"
+  ),
+  Expected = c(0, -25, -50),
+  Model = anchor$dsbp
+)
+knitr::kable(
+  identities,
+  digits = 6,
+  caption = "Definitional identities of Niu 2021 equation 2."
+)
+
+stopifnot(
+  isTRUE(all.equal(anchor$dsbp[1], 0)),
+  isTRUE(all.equal(anchor$dsbp[2], -25, tolerance = 1e-10)),
+  isTRUE(all.equal(anchor$dsbp[3], -50, tolerance = 1e-6)),
+  all(diff(sim$dsbp) < 0),
+  all(sim$dsbp > -50),
+  all(sim$dsbp <= 0)
+)
+```
+
+## Steady-state DDI SBP reductions from Table 7 exposures (reproducing Figure 8 and Section 3.5)
+
+Table 7 (p. 2799) tabulates steady-state mean and 95% confidence-interval
+`Cmax` values for all three nifedipine formulations alone and co-administered
+with ritonavir 100 mg every 12 hours. Evaluating the model at those printed
+concentrations directly tests the paper's central clinical claims:
+
+1. Without ritonavir, regular-dose IR, SR, and CR nifedipine produce moderate
+   therapeutic peak SBP drops (`-32` to `-38 mmHg`, matching the black curves
+   of Figure 8).
+2. With ritonavir, SBP decreases by **>40 mmHg** (Abstract; "What this study
+   adds"; Section 3.5: dynamic SBP decrease "up to 47 mmHg", red curves of
+   Figure 8) -- not only at the mean `Cmax`, but even at the **lower 95% CI
+   bound** of `Cmax` across all three formulations.
+
+Because `f(C) = -50 * C / (98 + C)` is concave in `C` (convex in magnitude),
+Jensen's inequality guarantees that `f(mean Cmax)` is slightly more negative
+than the population mean of individual `Rmax_i = f(Cmax_i)` (reported as up to
+`-47 mmHg` in Section 3.5 and Figure 8).
+
+```{r table7-ddi}
+t7 <- tibble::tribble(
+  ~formulation, ~regimen, ~cmax_mean, ~cmax_lo, ~cmax_hi,
+  "IR (10 mg Q12H)", "Nifedipine alone",   91.00,  43.41,   162.80,
+  "IR (10 mg Q12H)", "Nifedipine + RTV", 1684.18, 208.59,  4638.07,
+  "SR (30 mg Q12H)", "Nifedipine alone",  103.44,  36.40,   210.04,
+  "SR (30 mg Q12H)", "Nifedipine + RTV", 4818.92, 462.87, 12171.97,
+  "CR (60 mg Q24H)", "Nifedipine alone",   61.27,  20.87,   141.77,
+  "CR (60 mg Q24H)", "Nifedipine + RTV", 3030.89, 237.21,  8340.14
+)
+
+eval_dsbp <- function(ngml) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(ngml),
+    evid = 0L,
+    amt = 0,
+    CEFFECT = ngml * 1000 / mw_nif
+  )
+  rxode2::rxSolve(mod, events = ev)$dsbp
+}
+
+t7_res <- t7 |>
+  mutate(
+    cmax_nm = cmax_mean * 1000 / mw_nif,
+    dsbp_mean = eval_dsbp(cmax_mean),
+    dsbp_lo = eval_dsbp(cmax_lo),
+    dsbp_hi = eval_dsbp(cmax_hi)
+  )
+
+t7_res |>
+  select(formulation, regimen, cmax_mean, cmax_nm, dsbp_mean, dsbp_lo, dsbp_hi) |>
+  rename(
+    "Formulation" = formulation,
+    "Regimen" = regimen,
+    "Mean Cmax (ng/mL)" = cmax_mean,
+    "Mean Cmax (nmol/L)" = cmax_nm,
+    "dsbp at mean Cmax (mmHg)" = dsbp_mean,
+    "dsbp at 95% CI low (mmHg)" = dsbp_lo,
+    "dsbp at 95% CI high (mmHg)" = dsbp_hi
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Model-predicted SBP reduction evaluated at Table 7 steady-state Cmax values."
+  )
+
+alone_rows <- t7_res |> filter(regimen == "Nifedipine alone")
+rtv_rows <- t7_res |> filter(regimen == "Nifedipine + RTV")
+
+stopifnot(
+  nrow(alone_rows) == 3L,
+  nrow(rtv_rows) == 3L,
+  # Nifedipine alone stays above -40 mmHg at mean Cmax
+  all(alone_rows$dsbp_mean > -40 & alone_rows$dsbp_mean < -30),
+  # Nifedipine + RTV exceeds -40 mmHg at mean Cmax and even at the 95% CI lower bound
+  all(rtv_rows$dsbp_mean < -47),
+  all(rtv_rows$dsbp_lo < -40)
+)
+```
+
+## Why 1/8 dose reduction does not prevent hypotension (Section 3.5)
+
+Section 3.5 (p. 2800) reports that even reducing the daily dose of IR
+nifedipine 8-fold (from 20 mg/day to 2.5 mg/day, i.e., 1.25 mg Q12H, or 1.25 mg
+Q24H = 1/16 daily dose) during ritonavir co-administration fails to restore SBP
+to the drug-alone level. Equation 2 explains this quantitatively: because
+`Cmax` with ritonavir (`1684.18 ng/mL`) is nearly 50 times `EC50`
+(`33.94 ng/mL`), even dividing concentration by 8 leaves `Cmax` at
+`210.52 ng/mL` (`607.9 nmol/L`), still 6.2 times `EC50`.
+
+```{r dose-reduction}
+dose_red <- tibble::tibble(
+  Scenario = c(
+    "IR 10 mg Q12H alone (Table 7 mean Cmax)",
+    "IR 10 mg Q12H + RTV (Table 7 mean Cmax)",
+    "1/2 dose (5 mg Q12H) + RTV (linear 0.5x scaling)",
+    "1/8 dose (1.25 mg Q12H) + RTV (linear 0.125x scaling)",
+    "1/16 dose (1.25 mg Q24H) + RTV (linear 0.0625x scaling)"
+  ),
+  cmax_ngml = c(91.00, 1684.18, 1684.18 / 2, 1684.18 / 8, 1684.18 / 16)
+) |>
+  mutate(
+    cmax_nm = cmax_ngml * 1000 / mw_nif,
+    dsbp_mmhg = eval_dsbp(cmax_ngml)
+  )
+
+dose_red |>
+  rename(
+    "Estimated Cmax (ng/mL)" = cmax_ngml,
+    "Estimated Cmax (nmol/L)" = cmax_nm,
+    "Predicted dsbp (mmHg)" = dsbp_mmhg
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Saturation of equation 2 under scaled IR nifedipine dose reductions during RTV co-administration."
+  )
+
+# Even an 8-fold drop in concentration still predicts >40 mmHg SBP reduction
+# and remains deeper than regular-dose IR nifedipine alone (-36.42 mmHg).
+stopifnot(
+  dose_red$dsbp_mmhg[4] < -40,
+  dose_red$dsbp_mmhg[4] < dose_red$dsbp_mmhg[1]
+)
+```
+
+## Consistency with Table 8 single-dose PD verification
+
+Table 8 (p. 2800) reports the paper's predicted and observed single-dose `Rmax`
+for 10 mg IR (`-35.37` vs `-33.2 mmHg`), 20 mg SR (`-26.35` vs `-23.04 mmHg`),
+and 60 mg CR (`-23.61` vs `-23.18 mmHg`), but does not tabulate the numerical
+single-dose `Cmax` values from those simulations. Inverting equation 2 for each
+Table 8 predicted `Rmax` gives the implied effective peak nifedipine
+concentration `C_implied = EC50 * |Rmax| / (|Emax| - |Rmax|)`; passing those
+values back through `rxSolve()` confirms exact round-trip agreement, and the
+implied single-dose peaks (`37.8 ng/mL` for 20 mg SR and `30.4 ng/mL` for 60 mg
+CR) match the Figure 3A and 3B single-dose PK peaks (`~35-40` and `~30-35 ng/mL`)
+while the 10 mg IR single-dose peak (`82.0 ng/mL`) sits just below Table 7's
+steady-state 10 mg Q12H `Cmax` (`91.00 ng/mL`).
+
+```{r table8-consistency}
+t8 <- tibble::tibble(
+  Formulation = c("10 mg IR single dose", "20 mg SR single dose", "60 mg CR single dose"),
+  pred_rmax = c(-35.37, -26.35, -23.61),
+  obs_rmax = c(-33.20, -23.04, -23.18),
+  fold_error = c(1.07, 1.14, 1.02)
+) |>
+  mutate(
+    implied_nm = 98 * abs(pred_rmax) / (50 - abs(pred_rmax)),
+    implied_ngml = implied_nm * mw_nif / 1000,
+    model_dsbp = eval_dsbp(implied_ngml)
+  )
+
+t8 |>
+  rename(
+    "Table 8 Pred Rmax (mmHg)" = pred_rmax,
+    "Table 8 Obs Rmax (mmHg)" = obs_rmax,
+    "Table 8 Fold error" = fold_error,
+    "Implied Cmax (nmol/L)" = implied_nm,
+    "Implied Cmax (ng/mL)" = implied_ngml,
+    "Model dsbp (mmHg)" = model_dsbp
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Round-trip consistency with Table 8 single-dose PD verification."
+  )
+
+stopifnot(
+  isTRUE(all.equal(t8$model_dsbp, t8$pred_rmax, tolerance = 1e-10)),
+  # Implied 10 mg IR single-dose Cmax lies below 10 mg Q12H steady-state Cmax (91.00 ng/mL)
+  t8$implied_ngml[1] < 91.00,
+  t8$implied_ngml[1] > 60.00,
+  # Implied 20 mg SR and 60 mg CR single-dose peaks match Figure 3A/3B visually (~30-45 ng/mL)
+  t8$implied_ngml[2] > 25 && t8$implied_ngml[2] < 50,
+  t8$implied_ngml[3] > 20 && t8$implied_ngml[3] < 45
+)
+```
+
+# Assumptions and deviations
+
+* **PBPK and DDI layers not reproduced.** Both the nifedipine model (Table 1)
+  and the ritonavir model (Table 3) were built in Simcyp Simulator version 16
+  using its minimal-PBPK distribution model and recombinant enzyme kinetics
+  (`rCYP3A4` and `rCYP3A5` `Vmax` in pmol/min/pmol CYP and `Km` in uM for
+  nifedipine; `rCYP2D6`, `rCYP3A4`, `rCYP3A5`, additional HLM clearance,
+  `Kapp`, `Kinact`, `Indmax`, and `IndC50` for ritonavir). Turning those
+  parameters into hepatic and gut-wall clearances and time-dependent CYP3A4
+  abundance trajectories requires Simcyp's virtual-population physiological
+  database (enzyme abundances, `kdeg` in liver and intestine, microsomal
+  protein per gram of liver, intersystem extrapolation factors, liver weight,
+  hepatic and gut blood flows, and enterocyte volumes), none of which is
+  printed in the article, and no in-vivo systemic clearance is given to anchor
+  a compartmental reduction. In addition, the SR and CR formulations use
+  Simcyp's ADAM absorption model with in vitro dissolution profiles that are
+  not printed in the article. The PBPK/DDI layers therefore cannot be
+  reproduced from the publication, and nifedipine plasma concentration is
+  supplied via `CEFFECT`. Table 1 and Table 3 inputs are preserved in the
+  `CEFFECT` metadata notes for provenance.
+* **Supporting Information unavailable.** The article references Supplementary
+  Material S1 (lopinavir + ritonavir CYP3A4 inhibition comparison showing
+  lopinavir was excluded, Section 2.3), S2 (ritonavir PBPK model verification,
+  Section 3.3), S3 / Figure S3 (1/8-dose IR nifedipine PBPK simulation, Section
+  3.5), and S4 (sensitivity analysis of ritonavir misprediction on DDI
+  magnitude, Section 4). The publisher's online Supporting Information was not
+  supplied; because the main text explicitly accounts for the scope of S1-S4
+  and none pertains to the PD model equations or parameters, extraction of the
+  PD layer proceeds cleanly.
+* **Total plasma concentration and molar units.** Equation 2 writes
+  "nifedipine concentration" without stating total or unbound. All reported
+  nifedipine concentrations in Tables 6 and 7 and Figures 1-3, 5, and 7 are
+  total plasma concentrations, and the literature `EC50` values cited in
+  Section 2.4 (`35 nM`, `98 nM`) are total plasma concentrations, so `CEFFECT`
+  represents total plasma nifedipine in `nmol/L` (`nM`), matching the paper's
+  `98 nM` verbatim without rounding. Convert from `ng/mL` via
+  `nmol/L = ng/mL * 1000 / 346.3` (Table 1 `MW = 346.3 g/mol`).
+* **Fixed parameters, no IIV, and zero residual error.** Neither `Emax`
+  (`-50 mmHg`, chosen from nifedipine overdose case reports) nor `EC50`
+  (`98 nM`, selected across the literature range to fit Table 5 clinical
+  profiles) has a reported standard error, and the paper reports neither
+  between-subject variability nor residual error for the PD layer (Figures 6,
+  8, and 9 plot single deterministic mean PD curves with no percentile bands).
+  Accordingly, `lemax`, `lec50`, and `addSd = 0` are wrapped in `fixed()`,
+  making this a deterministic typical-value model.
+* **Sign convention.** The paper's `Emax` is signed (`-50 mmHg`, representing a
+  reduction in SBP). The model stores the positive magnitude on the log scale
+  (`lemax <- fixed(log(50))`) and applies the minus sign in `model()`, so
+  `dsbp = -emax * conc / (ec50 + conc)` matches equation 2 and Figures 6, 8,
+  and 9 identically.
+* **AUE not directly gated.** Area under the effect-time curve (AUE, Table 8:
+  137.22, 196.6, and 428.4 mmHg*h predicted for 10 mg IR, 20 mg SR, and 60 mg
+  CR) requires the full Simcyp PBPK concentration-time profiles and the
+  integration windows, which are not tabulated.
+* **Source cross-reference numbering quirks.** Inspection of the published PDF
+  identified four minor citation/table-numbering typos in the article that do
+  not affect model equations or parameter values: Section 2.4 (p. 2796) cites
+  Ref. 39 (Levine et al. 2003, amlodipine) instead of Ref. 41 (Shimada et al.
+  1996) for the prior `-35 mmHg / 35 nM` nifedipine values; Table 5 (p. 2794)
+  cites Refs. 43 and 44 instead of Refs. 45 (Hirasawa et al. 1985) and 46
+  (Meredith and Elliott 2004); Table 6 (p. 2795) cites Refs. 30-33 instead of
+  Table 2's Refs. 31-34; and Section 3.3 (p. 2800) cites "Table 3" instead of
+  Table 4 for the dosing schedules.
+* **Errata check.** As of 2026-12-19, no erratum or corrigendum accompanied the
+  published article PDF; no online publisher correction check was possible in
+  the offline build environment.

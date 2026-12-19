@@ -7116,6 +7116,8 @@ navbar:
         href: articles/Fu_2022_nifedipine.html
       - text: "Nifedipine (Liu 2022)"
         href: articles/Liu_2022_nifedipine.html
+      - text: "Nifedipine (Niu 2021)"
+        href: articles/Niu_2021_nifedipine.html
       - text: "Nifedipine invitro (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Nifedipine rat (Kiriyama 2024)"
@@ -13775,6 +13777,7 @@ articles:
   - articles/Nishiyama_2019_metformin_cimetidine
   - articles/Niu_2017_veliparib
   - articles/Niu_2020_caspofungin
+  - articles/Niu_2021_nifedipine
   - articles/Noe_1996_factor_viii
   - articles/Nolain_2022_alirocumab
   - articles/Nonoshita_2020_doripenem
