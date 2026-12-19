@@ -10276,6 +10276,8 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "TisotumabVedotin wtmouse tab (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
+      - text: "TitaniumDioxideNanoparticle rat (Elgrabli 2015)"
+        href: articles/Elgrabli_2015_titaniumDioxideNanoparticle_rat.html
       - text: "Tixagevimab (Clegg 2024)"
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
       - text: "Tixagevimab cilgavimab (Clegg 2024)"
@@ -12333,6 +12335,7 @@ articles:
   - articles/Ekobena_2025_bictegravir
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
+  - articles/Elgrabli_2015_titaniumDioxideNanoparticle_rat
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
   - articles/Elias_2025_glimepiride_pbpk
