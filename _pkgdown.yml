@@ -8786,8 +8786,10 @@ navbar:
         href: articles/Liu_2026_riluzole.html
       - text: "Rilzabrutinib qsp (Yan 2026)"
         href: articles/Yan_2026_rilzabrutinib.html
-      - text: "Rimegepant (Comisar 2025)"
-        href: articles/Comisar_2025_rimegepant.html
+      - text: "Rimegepant (Comisar 2025a)"
+        href: articles/Comisar_2025a_rimegepant.html
+      - text: "Rimegepant (Comisar 2025b)"
+        href: articles/Comisar_2025b_rimegepant.html
       - text: "Riociguat (Michalickova 2020)"
         href: articles/Michalickova_2020_riociguat.html
       - text: "Risankizumab (Marcantonio 2022)"
@@ -12147,8 +12149,9 @@ articles:
   - articles/Collins_2025_midazolam
   - articles/Colombo_2006_atazanavir
   - articles/Comin_2025_glibenclamide
-  - articles/Comisar_2025_rimegepant
   - articles/Comisar_2025_zavegepant
+  - articles/Comisar_2025a_rimegepant
+  - articles/Comisar_2025b_rimegepant
   - articles/Conil_2007_ceftazidime
   - articles/Conil_2010_tobramycin
   - articles/Connarn_2023_idecabtageneVicleucel

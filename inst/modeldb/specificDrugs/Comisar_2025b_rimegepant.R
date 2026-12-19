@@ -1,10 +1,15 @@
-Comisar_2025_rimegepant <- function() {
+Comisar_2025b_rimegepant <- function() {
   description <- paste(
     "Two-compartment population PK model for oral rimegepant with four",
     "transit absorption compartments and a terminal first-order (ka) step",
     "into the central compartment, jointly fitted to pooled adult and",
     "pediatric (6 to <12 years) phase 1 data with estimated allometric body",
-    "weight exponents on clearances and volumes."
+    "weight exponents on clearances and volumes.",
+    "This is the combined pediatric-plus-adult model of Comisar 2025 Clin",
+    "Transl Sci (doi:10.1111/cts.70360); its sibling Comisar_2025a_rimegepant",
+    "is the earlier adult-only model (doi:10.1002/psp4.70051), which fixes the",
+    "allometric exponents at 0.75 and 1 and carries a longer",
+    "six-compartment absorption chain."
   )
   reference <- paste(
     "Comisar CM, Hughes JH, Mo G, Bhardwaj R, Jakate A, Lim CN, Liu J.",
@@ -19,9 +24,11 @@ Comisar_2025_rimegepant <- function() {
     "Comisar CM, Hughes JH, Francis J, et al. Population Pharmacokinetic",
     "Modeling of the Oral Calcitonin Gene-Related Peptide Receptor",
     "Antagonist Rimegepant in Adults. CPT Pharmacometrics Syst Pharmacol.",
-    "2025;14(8):1332-1345. doi:10.1002/psp4.70051."
+    "2025;14(8):1332-1345. doi:10.1002/psp4.70051;",
+    "that adult-only model is packaged separately as",
+    "modellib('Comisar_2025a_rimegepant')."
   )
-  vignette <- "Comisar_2025_rimegepant"
+  vignette <- "Comisar_2025b_rimegepant"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(

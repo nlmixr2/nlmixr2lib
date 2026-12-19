@@ -1,8 +1,8 @@
 ---
-title: "Rimegepant (Comisar 2025)"
+title: "Rimegepant in children and adults (Comisar 2025b)"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Rimegepant (Comisar 2025)}
+  %\VignetteIndexEntry{Rimegepant in children and adults (Comisar 2025b)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -22,12 +22,19 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: `r rxode2::rxode(readModelDb("Comisar_2025_rimegepant"))$reference`
-* Description: `r rxode2::rxode(readModelDb("Comisar_2025_rimegepant"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Comisar_2025b_rimegepant"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Comisar_2025b_rimegepant"))$description`
 * Article: <https://doi.org/10.1111/cts.70360>
 * Supplement (Data S1: Tables S1-S3, Figures S1-S2): <https://doi.org/10.1111/cts.70360>
 * Upstream adult-only model (covariate equation forms, structural schematic):
-  <https://doi.org/10.1002/psp4.70051>
+  <https://doi.org/10.1002/psp4.70051>, packaged as `Comisar_2025a_rimegepant`
+
+This article covers the **combined pediatric-plus-adult** rimegepant population
+PK model. Its sibling `Comisar_2025a_rimegepant` is the earlier adult-only model
+(CPT:PSP 14(8):1332-1342) whose covariate equation forms this one reuses; that
+model fixes the allometric exponents at 0.75 and 1 and carries a longer
+six-compartment absorption chain, where this one estimates both exponents. The
+two are separate models, packaged separately.
 
 Rimegepant is a small-molecule calcitonin gene-related peptide (CGRP) receptor
 antagonist approved as a 75 mg orally disintegrating tablet (ODT) for the acute
@@ -62,7 +69,7 @@ recommendation rests entirely on model-based extrapolation, which is the central
 claim this vignette exercises.
 
 The same information is available programmatically via the model's `population`
-metadata (`readModelDb("Comisar_2025_rimegepant")()$population`).
+metadata (`readModelDb("Comisar_2025b_rimegepant")()$population`).
 
 # Model structure
 
@@ -126,7 +133,7 @@ scale: the upstream schematic prints the whole `F1` model as
 # Source trace
 
 Per-parameter origins are recorded as in-file comments next to each `ini()`
-entry in `inst/modeldb/specificDrugs/Comisar_2025_rimegepant.R`. Collected here
+entry in `inst/modeldb/specificDrugs/Comisar_2025b_rimegepant.R`. Collected here
 for review. "Table 2" / "Table 1" refer to Comisar 2025 *Clin Transl Sci*;
 "Table S3" to its Data S1 supplement; "CPT:PSP" to the upstream adult model.
 
@@ -433,7 +440,7 @@ random unexplained variability". `Cc` is the individual prediction and carries
 no residual error, so simulating with IIV and reading `Cc` matches the paper.
 
 ```{r simulate}
-mod <- readModelDb("Comisar_2025_rimegepant")
+mod <- readModelDb("Comisar_2025b_rimegepant")
 
 sim_single <- rxode2::rxSolve(mod, events = single, keep = c("arm", "WT"),
                               addDosing = FALSE, returnType = "data.frame")
