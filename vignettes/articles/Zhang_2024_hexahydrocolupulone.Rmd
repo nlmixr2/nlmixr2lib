@@ -1,0 +1,447 @@
+---
+title: "Hexahydrocolupulone (Zhang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hexahydrocolupulone (Zhang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhang 2024 investigated the antibacterial activity of hexahydrocolupulone (a
+hydrogenated hop beta-acid derivative) against *Clostridium perfringens* and
+its non-compartmental pharmacokinetics in the ileal contents of broiler
+chickens, then integrated the *in vivo* ileal PK and *ex vivo* 24 h time-kill
+data with an inhibitory `Imax` PK/PD-index model driven by `AUC0-24h/MIC`.
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2024_hexahydrocolupulone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zhang_2024_hexahydrocolupulone"))$description`
+* Article: <https://doi.org/10.3389/fvets.2024.1362292> (PMCID: PMC11097972, open access)
+
+There is no structural PK model in Zhang 2024: ileal-content concentrations
+were analysed non-compartmentally in Phoenix WinNonlin 8.4 (Table 3). Exposure
+therefore enters the packaged model as the ratio covariate
+`AUCMIC_HEXAHYDROCOLUPULONE`, and there is no PKNCA section in this vignette
+because no concentration-time profile is simulated.
+
+# Population
+
+Healthy two-week-old Sanhuang broiler chickens weighing 50 +/- 5 g (mean +/- SD)
+were acclimated for 7 days with free access to antibiotic-free food and water,
+then fasted for 12 h before dosing until 4 h after dosing (Section 2.3). A
+total of 144 birds were randomised equally into three single-oral-gavage dose
+groups of 10, 20, and 40 mg/kg (n = 48 per group); four birds per group were
+euthanised at each of 12 time points (0.083, 0.25, 0.5, 0.75, 1, 1.5, 2, 4, 6,
+8, 12, and 24 h) to harvest ileal contents for HPLC-UV assay (Section 2.6).
+
+Susceptibility testing covered 26 *C. perfringens* isolates: standard strain
+ATCC 13124 plus 25 clinical broiler-chicken isolates collected in Guangdong
+Province from 2021 to 2023 (Section 2.2). Across all 26 isolates, the mean +/- SD
+MIC was 4.75 +/- 2.63 mg/L in Mueller-Hinton (MH) broth and 26.46 +/- 16.27 mg/L
+in ileal content, an ileal-content/MH ratio of 5.57 (p < 0.01; Table 2). *Ex vivo*
+time-kill assays used filtered, high-speed-centrifuged ileal contents from the
+20 mg/kg group against three strains (ATCC 13124, GDZ21C61W, and GDZ21C222W)
+incubated anaerobically at 37 C for 24 h with viable counts at 0, 1, 2, 4, 8,
+12, and 24 h (LOD 50 CFU/mL; Section 2.5, Figure 4), pooled into the single
+PK/PD-index curve of Figure 6 and Table 4.
+
+The same metadata is available programmatically from the packaged model:
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Zhang_2024_hexahydrocolupulone"))$population
+str(pop[c("species", "n_subjects", "weight_range", "disease_state", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+Every parameter's origin is recorded as an in-file trailing comment in
+`inst/modeldb/specificDrugs/Zhang_2024_hexahydrocolupulone.R`. The table below
+collects the full provenance in one place.
+
+| Item | Value | Source location |
+|---|---|---|
+| Inhibitory `Imax` equation structure | `Cc = e0 - imax * ce^hill / (ic50^hill + ce^hill)` | Section 2.7 (p. 3) prints the hyperbolic form (`hill = 1`); Figure 6 (p. 6) and Table 4 targets imply a sigmoid curve with `hill ~= 5.22` |
+| `AUCMIC_HEXAHYDROCOLUPULONE` (`ce`) | covariate (`h`) | Section 2.7 (`X = AUC0-24h/MIC`), Table 4, Figure 6 x-axis |
+| `e0` | `2.10` (`log10 CFU/mL`) | Table 4 (p. 5), row `E0` |
+| `limax` | `log(6.97)` (`log10 CFU/mL`) | Table 4 (p. 5), row `Imax` |
+| `lic50` | `log(43.54)` (`h`) | Table 4 (p. 5), row `IC50` |
+| `lhill` | `fixed(log(5.2176))` (`unitless`) | **Not published** (absent from text, Table 4, Figure 6, and supplement); back-solved by the maintainers from the three Table 4 targets below |
+| `addSd` | `fixed(0)` (`log10 CFU/mL`) | Not published (Table 4 and Figure 6 report `R^2 > 0.98` only) |
+| Bacteriostatic target (`E = 0`) | `36.79 h` | Table 4 (p. 5), Results 3.4, Abstract, Discussion |
+| Bactericidal target (`E = -3`) | `52.67 h` | Table 4 (p. 5), Results 3.4, Abstract, Discussion |
+| Bacterial elimination target (`E = -4`) | `62.71 h` | Table 4 (p. 5), Results 3.4, Abstract, Discussion |
+| Non-compartmental ileal PK (10, 20, 40 mg/kg) | `Tmax`, `Cmax`, `AUClast`, `T1/2` | Table 3 (p. 4), Results 3.3 |
+| Ileal-content `Cl/F` and recommended dose | `28.01 +/- 9.06 mL/kg/h`; `32.9 mg/kg` q24h | Section 2.7 dose equation (p. 3); Discussion (p. 6); Abstract |
+
+# Recovering the omitted Hill exponent
+
+Section 2.7 (p. 3) prints the inhibitory `Imax` equation without a Hill
+exponent:
+
+`E = E0 - (Imax * X) / (IC50 + X)`
+
+and Table 4 (p. 5) prints only `E0 = 2.10 log10 CFU/mL`, `Imax = 6.97 log10
+CFU/mL`, and `IC50 = 43.54 h`. However, substituting those three parameters into
+the printed hyperbolic equation (`N = 1`) fails to reproduce Table 4's three
+published `AUC0-24h/MIC` targets (`36.79`, `52.67`, and `62.71 h` for `E = 0`,
+`-3`, and `-4 log10 CFU/mL`), and the discrepancy changes sign across the three
+endpoints -- ruling out a unit or scaling factor. Visually, the red fitted curve
+in Figure 6 (p. 6) is flat near `+2.10` through `X = 10-15`, plunges steeply
+through `(36.8, 0)`, `(52.7, -3)`, and `(62.7, -4)`, and is already near its
+lower asymptote `-4.87` (`2.10 - 6.97`) by `X = 100`.
+
+Allowing a Hill exponent `N` in `E = E0 - Imax * X^N / (IC50^N + X^N)` and
+solving for `N` independently at each of the three published targets gives
+three mutually consistent estimates near `5.2`.
+
+```{r backsolve-hill}
+e0_pub <- 2.10
+imax_pub <- 6.97
+ic50_pub <- 43.54
+
+targets <- tibble::tribble(
+  ~endpoint,        ~E_target, ~X_pub,
+  "Bacteriostatic",  0,        36.79,
+  "Bactericidal",   -3,        52.67,
+  "Elimination",    -4,        62.71
+) |>
+  mutate(
+    # Literal printed hyperbolic equation (N = 1)
+    E_at_Xpub_N1 = e0_pub - imax_pub * X_pub / (ic50_pub + X_pub),
+    X_req_N1     = ic50_pub * (e0_pub - E_target) / (imax_pub - (e0_pub - E_target)),
+    pct_err_N1   = 100 * (X_req_N1 - X_pub) / X_pub,
+    # Exact single-target back-solve for Hill exponent N:
+    # (e0 - E) / (imax - (e0 - E)) = (X / ic50)^N
+    odds         = (e0_pub - E_target) / (imax_pub - (e0_pub - E_target)),
+    N_backsolved = log(odds) / log(X_pub / ic50_pub)
+  )
+
+# Joint nonlinear least-squares estimate of N minimizing sum((E_pred - E_target)^2)
+fit_n <- optimize(
+  function(N) {
+    E_hat <- e0_pub - imax_pub * targets$X_pub^N / (ic50_pub^N + targets$X_pub^N)
+    sum((E_hat - targets$E_target)^2)
+  },
+  interval = c(0.1, 20),
+  tol = 1e-12
+)
+hill_nls <- fit_n$minimum
+cat(sprintf("Back-solved N per target : %s\n",
+            paste(sprintf("%.3f", targets$N_backsolved), collapse = ", ")))
+cat(sprintf("Joint least-squares N    : %.4f (SSE = %.6f log10^2)\n",
+            hill_nls, fit_n$objective))
+
+targets |>
+  select(endpoint, E_target, X_pub, X_req_N1, pct_err_N1, N_backsolved) |>
+  mutate(
+    X_req_N1     = round(X_req_N1, 2),
+    pct_err_N1   = round(pct_err_N1, 1),
+    N_backsolved = round(N_backsolved, 3)
+  ) |>
+  rename(
+    "Endpoint" = endpoint,
+    "Target E (log10 CFU/mL)" = E_target,
+    "Published AUC0-24h/MIC (h)" = X_pub,
+    "Hyperbolic (N = 1) X (h)" = X_req_N1,
+    "N = 1 % error" = pct_err_N1,
+    "Back-solved Hill N" = N_backsolved
+  ) |>
+  knitr::kable(caption = paste(
+    "Comparison of the literally printed hyperbolic equation (N = 1) against",
+    "Zhang 2024 Table 4 targets, and per-target back-solved Hill exponents."
+  ))
+```
+
+```{r hill-gate}
+# GATE 1: all three independent back-solved Hill exponents are mutually
+# consistent near 5.2, and the joint least-squares estimate matches the
+# packaged lhill parameter to four decimal places.
+stopifnot(all(targets$N_backsolved > 4.9 & targets$N_backsolved < 5.4))
+stopifnot(abs(hill_nls - 5.2176) < 1e-4)
+
+# The hyperbolic N = 1 reading misses in opposite directions (too low at E = 0,
+# too high at E = -3 and -4), ruling out any multiplicative rescaling of X.
+stopifnot(targets$pct_err_N1[1] < -40, all(targets$pct_err_N1[2:3] > 100))
+```
+
+The packaged model therefore encodes the sigmoid `Imax` curve with
+`lhill <- fixed(log(5.2176))`, marked inline and below as a non-paper-derived
+back-solved parameter.
+
+# Simulation and replicating Figure 6
+
+```{r solve-helper}
+mod <- readModelDb("Zhang_2024_hexahydrocolupulone")
+
+# Solve the packaged closed-form model at a vector of AUC0-24h/MIC values.
+# Handles both single-subject and multi-subject rxSolve() outputs safely.
+solve_index <- function(values) {
+  ev <- data.frame(
+    id = seq_along(values),
+    time = 24,
+    evid = 0,
+    amt = NA_real_,
+    AUCMIC_HEXAHYDROCOLUPULONE = values
+  )
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  if (is.null(out$id)) {
+    return(out$Cc)
+  }
+  idx <- match(seq_along(values), out$id)
+  stopifnot(!anyNA(idx))
+  out$Cc[idx]
+}
+
+grid_x <- c(0, 10^seq(-1, 4, length.out = 250))
+sim_curve <- tibble::tibble(
+  aucmic = grid_x,
+  effect_sigmoid = solve_index(grid_x),
+  effect_hyperbolic = e0_pub - imax_pub * grid_x / (ic50_pub + grid_x)
+)
+stopifnot(nrow(sim_curve) == length(grid_x), !anyNA(sim_curve))
+```
+
+```{r figure-6, fig.cap = "Replicates Figure 6 of Zhang 2024: packaged inhibitory sigmoid Imax curve (solid red, N = 5.2176) versus the literally printed hyperbolic form (dashed grey, N = 1), overlaid with the three published Table 4 PK/PD targets (open circles) at bacteriostatic (E = 0), bactericidal (E = -3), and bacterial elimination (E = -4) endpoints."}
+plot_df <- sim_curve |> filter(aucmic > 0)
+
+ggplot(plot_df, aes(x = aucmic)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dotted", colour = "grey60") +
+  geom_line(aes(y = effect_hyperbolic, linetype = "Printed hyperbolic (N = 1)"),
+            colour = "grey45", linewidth = 0.7) +
+  geom_line(aes(y = effect_sigmoid, linetype = "Packaged sigmoid (N = 5.2176)"),
+            colour = "firebrick", linewidth = 0.9) +
+  geom_point(data = targets, aes(x = X_pub, y = E_target),
+             shape = 21, fill = "white", colour = "black", size = 3, stroke = 0.9) +
+  scale_x_log10(
+    breaks = c(0.1, 1, 10, 100, 1000, 10000),
+    labels = c("0.1", "1", "10", "100", "1000", "10000")
+  ) +
+  scale_linetype_manual(values = c(
+    "Packaged sigmoid (N = 5.2176)" = "solid",
+    "Printed hyperbolic (N = 1)" = "dashed"
+  )) +
+  coord_cartesian(xlim = c(0.1, 10000), ylim = c(-6, 4)) +
+  labs(
+    x = "AUC0-24h/MIC (h)",
+    y = "Change in log10 CFU/mL",
+    linetype = NULL,
+    title = "Figure 6 -- Ex vivo PK/PD relationship for hexahydrocolupulone",
+    caption = paste(
+      "Replicates Figure 6 of Zhang 2024. Points: Table 4 published targets",
+      "(36.79, 52.67, and 62.71 h at E = 0, -3, and -4 log10 CFU/mL)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Validation gates
+
+## Gate 2: Reproducing Table 4 PK/PD targets
+
+Inverting the packaged model itself via `uniroot()` on `rxSolve()` output
+verifies the compiled file directly against Table 4's three published targets.
+
+```{r target-gate}
+invert_model <- function(target_E) {
+  uniroot(
+    function(x) solve_index(x) - target_E,
+    interval = c(1e-4, 1e5),
+    tol = 1e-10
+  )$root
+}
+
+val_tbl <- targets |>
+  rowwise() |>
+  mutate(
+    X_model = invert_model(E_target),
+    E_at_Xpub_model = solve_index(X_pub)
+  ) |>
+  ungroup() |>
+  mutate(
+    pct_diff_X = 100 * (X_model - X_pub) / X_pub,
+    err_E = E_at_Xpub_model - E_target
+  )
+
+val_tbl |>
+  select(endpoint, E_target, X_pub, X_model, pct_diff_X, E_at_Xpub_model) |>
+  mutate(
+    X_model = round(X_model, 2),
+    pct_diff_X = round(pct_diff_X, 2),
+    E_at_Xpub_model = round(E_at_Xpub_model, 3)
+  ) |>
+  rename(
+    "Endpoint" = endpoint,
+    "Target E (log10 CFU/mL)" = E_target,
+    "Published AUC0-24h/MIC (h)" = X_pub,
+    "Packaged model AUC0-24h/MIC (h)" = X_model,
+    "% difference in X" = pct_diff_X,
+    "Model E at published X" = E_at_Xpub_model
+  ) |>
+  knitr::kable(caption = "Packaged model validation against Zhang 2024 Table 4 targets.")
+
+# GATE 2: all three published targets reproduce within 1% in X and within
+# 0.06 log10 CFU/mL in E.
+stopifnot(all(abs(val_tbl$pct_diff_X) < 1.0))
+stopifnot(all(abs(val_tbl$err_E) < 0.06))
+```
+
+## Gate 3: Structural behaviour
+
+```{r structure-gate}
+e_at_zero <- solve_index(0)
+e_at_ic50 <- solve_index(ic50_pub)
+e_at_high <- solve_index(1e5)
+
+cat(sprintf("E(0)     = %.6f  (expected e0 = %.2f)\n", e_at_zero, e0_pub))
+cat(sprintf("E(IC50)  = %.6f  (expected e0 - imax/2 = %.3f)\n", e_at_ic50, e0_pub - imax_pub / 2))
+cat(sprintf("E(1e5)   = %.6f  (asymptote e0 - imax = %.2f)\n", e_at_high, e0_pub - imax_pub))
+
+# GATE 3: exact boundary and midpoint identities, monotone decreasing with
+# exposure, bounded by [e0 - imax, e0].
+stopifnot(abs(e_at_zero - e0_pub) < 1e-12)
+stopifnot(abs(e_at_ic50 - (e0_pub - imax_pub / 2)) < 1e-12)
+stopifnot(e_at_high >= (e0_pub - imax_pub) - 1e-12,
+          abs(e_at_high - (e0_pub - imax_pub)) < 1e-6)
+stopifnot(all(diff(sim_curve$effect_sigmoid) <= 1e-12))
+```
+
+# Non-compartmental ileal PK and dose-regimen check
+
+Zhang 2024 Table 3 reports non-compartmental ileal-content PK after single oral
+gavage of 10, 20, and 40 mg/kg (n = 4 per time point). Because hexahydrocolupulone
+is poorly absorbed and its ileal kinetics reflect luminal chyme transit, the
+exposures are strongly non-dose-proportional (dose-normalised `Cmax` spans 4-fold
+and `T1/2` rises from 0.97 to 3.45 h across doses), and no compartmental PK
+model was fitted.
+
+```{r nca-and-dose}
+tab3 <- tibble::tribble(
+  ~dose_mgkg, ~tmax_h, ~cmax_ugg, ~cmax_sd, ~auclast_ughg, ~auclast_sd, ~thalf_h,
+  10,         1.38,    291.42,    90.01,    478.99,        149.92,      0.97,
+  20,         1.50,    440.88,    181.09,   779.48,        210.59,      1.57,
+  40,         1.00,    3519.50,   752.01,   3121.41,       895.08,      3.45
+) |>
+  mutate(
+    # Illustration: AUC0-24h/MIC ratio using Table 2 mean ileal MIC (26.46 mg/L)
+    # and Table 1 ATCC 13124 ileal MIC (16 mg/L)
+    aucmic_mean_ileal = auclast_ughg / 26.46,
+    eff_mean_ileal    = solve_index(aucmic_mean_ileal),
+    aucmic_atcc       = auclast_ughg / 16.0,
+    eff_atcc          = solve_index(aucmic_atcc)
+  )
+
+tab3 |>
+  select(dose_mgkg, tmax_h, cmax_ugg, auclast_ughg, thalf_h,
+         aucmic_mean_ileal, eff_mean_ileal) |>
+  mutate(
+    aucmic_mean_ileal = round(aucmic_mean_ileal, 1),
+    eff_mean_ileal    = round(eff_mean_ileal, 2)
+  ) |>
+  rename(
+    "Dose (mg/kg)" = dose_mgkg,
+    "Tmax (h)" = tmax_h,
+    "Cmax (ug/g)" = cmax_ugg,
+    "AUClast (ug*h/g)" = auclast_ughg,
+    "T1/2 (h)" = thalf_h,
+    "AUClast / 26.46 mg/L (h)" = aucmic_mean_ileal,
+    "Predicted 24 h change (log10)" = eff_mean_ileal
+  ) |>
+  knitr::kable(caption = paste(
+    "Zhang 2024 Table 3 non-compartmental ileal PK (mean) and illustrative",
+    "packaged-model predictions at the Table 2 mean ileal MIC (26.46 mg/L)."
+  ))
+
+# Reproduce Section 2.7 / Discussion daily dose formula:
+# Dose = (AUC/MIC)_bactericidal * (MIC_broth * matrix_ratio) * (Cl/F)
+# with fu omitted for intestinal content (Discussion, p. 6).
+mic_broth_cut <- 4.0      # mg/L (MIC <= 4 mg/L target)
+matrix_ratio  <- 5.57     # Table 2 ileal content / MH ratio
+cl_f_l_kg_h   <- 0.02801  # Discussion: 28.01 +/- 9.06 mL/kg/h = 0.02801 L/kg/h
+auc_mic_cidal <- 52.67    # Table 4 bactericidal target (h)
+
+dose_paper_target <- auc_mic_cidal * (mic_broth_cut * matrix_ratio) * cl_f_l_kg_h
+dose_model_target <- val_tbl$X_model[val_tbl$endpoint == "Bactericidal"] *
+  (mic_broth_cut * matrix_ratio) * cl_f_l_kg_h
+
+cat(sprintf("Daily dose from Table 4 target (52.67 h) : %.2f mg/kg (published: 32.9 mg/kg)\n",
+            dose_paper_target))
+cat(sprintf("Daily dose from packaged model (%.2f h) : %.2f mg/kg\n",
+            val_tbl$X_model[val_tbl$endpoint == "Bactericidal"], dose_model_target))
+
+# GATE 4: both the Table 4 target and the packaged model's inverted target
+# reproduce Zhang 2024's headline 32.9 mg/kg q24h dose recommendation within 0.1 mg/kg.
+stopifnot(abs(dose_paper_target - 32.9) < 0.1)
+stopifnot(abs(dose_model_target - 32.9) < 0.1)
+```
+
+# Assumptions and deviations
+
+* **Non-paper-derived parameter (`lhill`).** `lhill <- fixed(log(5.2176))` was
+  back-solved by the maintainers via nonlinear least squares from Table 4's
+  three published PK/PD targets (`36.79`, `52.67`, and `62.71 h`). Neither
+  Section 2.7, Table 4, Figure 6, nor the supplementary material prints a Hill
+  exponent; however, the three targets independently imply `N = 4.993`, `5.270`,
+  and `5.338`, and the back-solved `N = 5.2176` reproduces all three within
+  0.9% while matching the steep sigmoid transition plotted in Figure 6. By
+  contrast, the literally printed hyperbolic form (`N = 1`) misses the targets
+  by -49%, +125%, and +387%. Author confirmation of the exact Phoenix WinNonlin
+  Hill exponent would allow replacing this back-solved constant with the
+  original estimate.
+* **No PK model and no PKNCA validation.** Zhang 2024 analysed ileal-content
+  concentrations non-compartmentally (Table 3) and published no structural PK
+  model, volume of distribution, or absorption rate constant. Exposure enters
+  as the covariate `AUCMIC_HEXAHYDROCOLUPULONE`, and PKNCA is not applicable.
+* **PK/PD index carried as a ratio.** `AUCMIC_HEXAHYDROCOLUPULONE` carries
+  `AUC0-24h/MIC` whole rather than splitting into an absolute AUC covariate
+  divided by a fixed `mic` parameter, because Figure 6 pools three *C.
+  perfringens* strains (`ATCC 13124`, `GDZ21C61W`, and `GDZ21C222W`), two of
+  which have no reported MIC, and `ATCC 13124`'s ileal-content MIC is reported
+  conflictingly in the paper (see Errata below).
+* **Closed-form algebraic output, no bacterial-density ODE.** The model
+  predicts the 24 h signed change in `log10 CFU/mL` (`Cc`) directly rather than
+  integrating a bacterial state over time, matching Zhang 2024's static
+  WinNonlin regression on the 24 h endpoint.
+* **No variability or residual error.** Zhang 2024 reports `R^2 > 0.98` only,
+  with no parameter standard errors, between-strain variance components, or
+  residual SD. There are no `eta` terms and `addSd` is fixed at `0`; the model
+  is intended for deterministic typical-value simulation.
+* **Supplementary material.** Supplementary Figures S1-S4 (available from
+  Frontiers / EuropePMC) contain four HPLC-UV chromatograms only (standard
+  solution, blank ileal content, spiked blank, and a 1.5 h post-dose sample)
+  and add no model equations, parameter tables, or raw time-kill data.
+
+## Errata
+
+* **Omitted Hill exponent in Section 2.7 and Table 4.** Section 2.7 prints the
+  plain hyperbolic equation `E = E0 - (Imax * X) / (IC50 + X)` and Table 4
+  prints only `E0`, `Imax`, and `IC50`, omitting the Hill exponent `N ~= 5.22`
+  that generated Table 4's targets and Figure 6's red curve (quantified above).
+* **Conflicting ATCC 13124 ileal-content MIC.** Table 1 and Results 3.1 report
+  `16 mg/L`, whereas the Discussion (p. 5) reports `32 mg/L`.
+* **Conflicting ileal/broth fold-change in Results 3.1.** Results 3.1 states
+  that the ATCC 13124 ileal MIC and MBC "were sixteen times higher at 16 and
+  64 mg/L" (relative to 4 and 16 mg/L in MH broth, which is a 4-fold increase),
+  and two sentences later correctly states "four times higher".
+* **Conflicting clinical MIC range.** The Abstract and Results 3.1 report a
+  broth MIC range of `2-16 mg/L` across the 26 isolates (matching Figure 2's
+  percentages at 2, 4, 8, and 16 mg/L, which sum to 100%), whereas the
+  Discussion reports `2-32 mg/L`.
+* **Unreproducible `Cl/F` from Table 3.** The Discussion quotes `Cl/F = 28.01 +/-
+  9.06 mL/kg/h`, whereas `Dose / AUClast` computed from Table 3's group means
+  yields `20.88`, `25.66`, and `12.81 mL/kg/h` (mean `19.78 mL/kg/h`). The
+  quoted `28.01 mL/kg/h` does reproduce the paper's `32.9 mg/kg` q24h dose
+  recommendation via the Section 2.7 formula.
+* No published erratum or correction notice for Zhang 2024 was found (EuropePMC
+  search, 2026-12-19).

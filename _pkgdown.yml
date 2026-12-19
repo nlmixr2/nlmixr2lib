@@ -4682,6 +4682,8 @@ navbar:
         href: articles/Chen_2025_hemoporfin.html
       - text: "Heparin (Edrich 2015)"
         href: articles/Edrich_2015_heparin.html
+      - text: "Hexahydrocolupulone (Zhang 2024)"
+        href: articles/Zhang_2024_hexahydrocolupulone.html
       - text: "HexasodiumFytate cac (Perello 2024)"
         href: articles/Perello_2024_hexasodiumFytate.html
       - text: "HexasodiumFytate hydroxyapatite (Perello 2024)"
@@ -15121,6 +15123,7 @@ articles:
   - articles/Zhang_2024_aripiprazole
   - articles/Zhang_2024_clofazimine
   - articles/Zhang_2024_f53b_pbpk
+  - articles/Zhang_2024_hexahydrocolupulone
   - articles/Zhang_2024_nedosiran
   - articles/Zhang_2024_nirmatrelvir
   - articles/Zhang_2024_olanzapine
