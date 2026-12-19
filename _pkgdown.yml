@@ -8892,6 +8892,8 @@ navbar:
         href: articles/Liang_2024_rituximab.html
       - text: "Rivaroxaban (Choi 2016)"
         href: articles/Choi_2016_gcc4401c_rivaroxaban.html
+      - text: "Rivaroxaban (Esmaeili 2022)"
+        href: articles/Esmaeili_2022_rivaroxaban.html
       - text: "Rivaroxaban (Gu 2025)"
         href: articles/Gu_2025_rivaroxaban.html
       - text: "Rivaroxaban (Jia 2026)"
@@ -12343,6 +12345,7 @@ articles:
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
   - articles/Eser_2021_infliximab
+  - articles/Esmaeili_2022_rivaroxaban
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol
   - articles/Eugene_2016b_metoprolol_gender_dose_equivalence
