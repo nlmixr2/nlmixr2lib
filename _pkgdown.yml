@@ -5088,10 +5088,20 @@ navbar:
         href: articles/Garrett_2019_inotuzumab.html
       - text: "Inotuzumab (Wu 2024)"
         href: articles/Wu_2024_inotuzumab.html
+      - text: "InotuzumabOzogamicin crcri er (Chen 2021)"
+        href: articles/Chen_2021_inotuzumabOzogamicin.html
+      - text: "InotuzumabOzogamicin crcri trt (Chen 2021)"
+        href: articles/Chen_2021_inotuzumabOzogamicin.html
+      - text: "InotuzumabOzogamicin mrd er (Chen 2021)"
+        href: articles/Chen_2021_inotuzumabOzogamicin.html
+      - text: "InotuzumabOzogamicin mrd trt (Chen 2021)"
+        href: articles/Chen_2021_inotuzumabOzogamicin.html
       - text: "InotuzumabOzogamicin tg32mouse adc (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "InotuzumabOzogamicin tg32mouse tab (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
+      - text: "InotuzumabOzogamicin vod sos (Chen 2021)"
+        href: articles/Chen_2021_inotuzumabOzogamicin.html
       - text: "InotuzumabOzogamicin wtmouse adc (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "InotuzumabOzogamicin wtmouse tab (Nakagawa 2026)"
@@ -12019,6 +12029,7 @@ articles:
   - articles/Chen_2020a_tacrolimus
   - articles/Chen_2020b_tacrolimus
   - articles/Chen_2021_ganciclovir
+  - articles/Chen_2021_inotuzumabOzogamicin
   - articles/Chen_2021_lorlatinib
   - articles/Chen_2021_lorlatinib_exposure_response
   - articles/Chen_2021_luspatercept

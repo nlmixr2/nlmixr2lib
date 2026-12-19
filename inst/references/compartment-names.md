@@ -6829,6 +6829,27 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `AlHuniti_2017_naloxegol.R` (founding example; linear in the daily naloxegol `DOSE` on the logit with an additive eta on E0, no time trend; fitted jointly with a Weibull dropout model whose output is `sur`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from the `sbm` output of `AlHuniti_2016_naloxegol_sbm.R`, which is the ordinal daily SBM COUNT, not a weekly responder probability. The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
 
+### prob_crcri (**canonical complete-remission / CRi probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that an acute lymphoblastic leukemia (ALL) patient achieves complete remission or complete remission with incomplete hematologic recovery (CR/CRi: `< 5%` bone marrow blasts and absence of peripheral-blood leukemic blasts, with or without full neutrophil/platelet recovery) in a static landmark logistic exposure-response or treatment-response model.
+- **Source aliases:** `P` (CR/CRi Probability) -- Chen 2021 Results, Tables 3-4, Figures 1a and 2.
+- **Example models:** `Chen_2021_inotuzumabOzogamicin_crcri_er.R` (founding example; exposure-response logistic model driven by `log(CAV)` and `BLAST_CD22_PCT`), `Chen_2021_inotuzumabOzogamicin_crcri_trt.R` (treatment-response logistic model driven by `TRT`, `ECOG_GE1`, and `log(BLSTABL * 1e9 + 1)`).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`). Distinct from `prob_cr_central` / `prob_cr_investigator`, which represent strict complete response (without CRi) in solid tumors or lymphomas. The source likelihood is Bernoulli, so each model carries a fixed placeholder additive residual.
+
+### prob_mrd_negative (**canonical minimal-residual-disease-negativity probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a leukemia patient achieves minimal residual disease (MRD) negativity (`< 1e-4` leukemic blasts per mononuclear or nucleated cell by central flow cytometry in bone marrow, among patients achieving CR/CRi) in a static landmark logistic exposure-response or treatment-response model.
+- **Source aliases:** `P` (MRD Probability) -- Chen 2021 Results, Tables 3-4, Figures 1b/1d and 2.
+- **Example models:** `Chen_2021_inotuzumabOzogamicin_mrd_er.R` (founding example; exposure-response logistic model driven by `log(CAV)`, `BLAST_CD22_PCT`, `TUM_CYTOGENETIC_COMPLEX_T411`, and `TUM_CYTOGENETIC_MISSING`), `Chen_2021_inotuzumabOzogamicin_mrd_trt.R` (treatment-response logistic model driven by `TRT`, `ECOG_GE1`, `TUM_CYTOGENETIC_COMPLEX_T411`, `TUM_CYTOGENETIC_MISSING`, `log(BLSTABL * 1e9 + 1)`, and `HCT_PRIOR`).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`). The source likelihood is Bernoulli, so each model carries a fixed placeholder additive residual.
+
+### prob_vod_sos (**canonical hepatic VOD/SOS probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient develops hepatic veno-occlusive disease / sinusoidal obstruction syndrome (VOD/SOS, any severity, adjudicated by the Hepatic Event Adjudication Board in Chen 2021) in a static landmark logistic exposure-safety model.
+- **Source aliases:** `P` (VOD/SOS HEAB-Assessed Probability) -- Chen 2021 Results, Table 3, and Figure 1c.
+- **Example models:** `Chen_2021_inotuzumabOzogamicin_vod_sos.R` (founding example; exposure-safety logistic model driven by `log(AUC_INOTUZUMAB_OZOGAMICIN)`, `ALT`, `TBILI`, and `HCT_POST`).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`). Distinct from continuous liver-function laboratory states (`ALT`, `TBILI`) or composite hepatic AE clusters (`prob_hepatic_imae_grade34`). The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
+
 ## Placebo kinetic-system compartments
 
 A recurring device in placebo-controlled PD modelling is to give the placebo response its own *hypothetical* kinetic system: a dimensionless dummy dose is administered at each dosing time into a depot, transferred at an onset rate constant into a second state, and lost from that state at an offset rate constant. The contents of the second state are the driver of the placebo term of the effect model. The pair below names those two states. They are amounts of a dimensionless dummy dose, not concentrations of anything measurable, so `compartmentData` records them with `specimen = "not applicable"`. Distinct from the MBMA `<endpoint>_placebo` arms above, which are *output* states holding a clinical endpoint in its own units; and distinct from a K-PD `depot_kpd`, which holds an amount of real administered drug.

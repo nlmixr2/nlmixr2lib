@@ -1,0 +1,952 @@
+---
+title: "Inotuzumab ozogamicin exposure-response and treatment-response (Chen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inotuzumab ozogamicin exposure-response and treatment-response (Chen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, error = FALSE
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Models and source
+
+Chen et al. (2021) characterized the exposure-response and treatment-response
+relationships of inotuzumab ozogamicin (InO), an anti-CD22 antibody-drug
+conjugate linked to calicheamicin, in adults with relapsed or refractory (R/R)
+CD22-positive B-cell acute lymphoblastic leukemia (ALL). Pooling data from the
+phase I/II Study 1010 (NCT01363297) and the phase III INO-VATE trial
+(NCT01564784), the authors fitted **five independent static binomial logistic
+regression models** using R `glm(family = "binomial")` (version 3.0.2):
+
+* **Three exposure-response models** (Table 3, InO-treated patients only):
+  complete remission / complete remission with incomplete hematologic recovery
+  (CR/CRi) and minimal residual disease (MRD)-negativity driven by average
+  plasma concentration (`Cavg`), plus Hepatic Event Adjudication Board
+  (HEAB)-assessed veno-occlusive disease / sinusoidal obstruction syndrome
+  (VOD/SOS) driven by cycle-1 cumulative plasma AUC (`cAUCP1`).
+* **Two treatment-response models** (Table 4, pooled InO plus INO-VATE
+  investigator's-choice chemotherapy control): CR/CRi and MRD-negativity
+  quantifying the odds of response for InO relative to control chemotherapy
+  without an InO exposure term.
+
+Following the library's replicate-the-author's-structure policy, each of the
+five independently fitted regressions is packaged as its own model file and
+validated together in this article.
+
+* Article: <https://doi.org/10.1111/cts.12841> (*Clin Transl Sci* 2021;14(1):184-193, open access)
+* Companion upstream population PK model (source of individual `Cavg` and
+  `cAUCP1` exposure metrics): Garrett et al. (2019),
+  <https://doi.org/10.1007/s10928-018-9614-9>, packaged as
+  `Garrett_2019_inotuzumab`
+
+None of the five Chen 2021 models contains an ODE or time dimension: each is a
+static landmark logistic regression taking scalar per-subject exposure or
+treatment-arm inputs plus baseline covariates.
+
+```{r models}
+model_tbl <- tibble::tribble(
+  ~model,                                       ~analysis,            ~endpoint,                ~output,             ~n_subj, ~source_table,
+  "Chen_2021_inotuzumabOzogamicin_crcri_er",    "Exposure-response",  "CR/CRi",                 "prob_crcri",        234L,    "Table 3",
+  "Chen_2021_inotuzumabOzogamicin_mrd_er",      "Exposure-response",  "MRD-negativity",         "prob_mrd_negative", 228L,    "Table 3",
+  "Chen_2021_inotuzumabOzogamicin_vod_sos",     "Exposure-response",  "HEAB-assessed VOD/SOS",  "prob_vod_sos",      234L,    "Table 3",
+  "Chen_2021_inotuzumabOzogamicin_crcri_trt",   "Treatment-response", "CR/CRi (InO vs control)", "prob_crcri",       377L,    "Table 4",
+  "Chen_2021_inotuzumabOzogamicin_mrd_trt",     "Treatment-response", "MRD-negativity (InO vs control)", "prob_mrd_negative", 366L, "Table 4"
+)
+
+mods <- lapply(
+  stats::setNames(model_tbl$model, model_tbl$model),
+  function(m) rxode2::rxode(readModelDb(m))
+)
+
+model_tbl |>
+  dplyr::select(model, analysis, endpoint, output, n_subj, source_table) |>
+  dplyr::rename(
+    "Model file" = model,
+    "Analysis" = analysis,
+    "Endpoint" = endpoint,
+    "Output" = output,
+    "N" = n_subj,
+    "Source" = source_table
+  ) |>
+  knitr::kable(caption = "The five logistic regression models packaged from Chen 2021.")
+```
+
+# Population
+
+Two overlapping analysis sets are summarized in Chen 2021 Tables 1 and 2:
+
+* **Exposure-response set (InO-treated, n = 234 for CR/CRi and VOD/SOS; n = 228
+  for MRD-negativity).** Pooled adults with R/R CD22-positive B-cell ALL who
+  received at least one dose of InO and had individual PK parameters available
+  from Garrett 2019: Study 1010 (`n = 72`, 1.2-1.8 mg/m^2/cycle in phase I
+  escalation or 0.8 + 0.5 + 0.5 mg/m^2 on days 1, 8, 15 of 28-day cycles in
+  expansion/phase II) and INO-VATE InO arm (`n = 162`, 0.8 + 0.5 + 0.5 mg/m^2
+  on days 1, 8, 15 of 21-28-day cycles; 6 patients lacked MRD evaluation).
+  Overall in the InO cohort, 39.7% were female, 70.5% White, 15.8% Asian, 2.6%
+  Black, and 11.1% Other; median age was 45.0 years (range 20-79) in Study 1010
+  and 46.5 years (range 20-78) in INO-VATE; median BSA was 1.9 m^2 (range
+  1.3-2.8); median ALT was 36.0 U/L (Study 1010) and 31.0 U/L (INO-VATE);
+  median total bilirubin was 0.5 mg/dL (range 0.1-2.2); and 101/234 (43.2%)
+  received post-therapy HSCT. Observed CR/CRi was 169/234 (72.2%: 68% in
+  Study 1010, 74% in INO-VATE), and observed MRD-negativity was 138/228
+  (60.5%: 57% in Study 1010, 62% in INO-VATE).
+* **Treatment-response set (N = 377 for CR/CRi; N = 366 for MRD-negativity).**
+  Adds the INO-VATE control chemotherapy arm (`n = 143` treated with
+  investigator's choice of FLAG, mitoxantrone/cytarabine, or high-dose
+  cytarabine; 138 with MRD evaluation). Across all 377 patients (Table 1 Total
+  column), 38.2% were female, 71.6% White, median age 46.0 years (range 18-79),
+  median weight 76.0 kg (range 30.9-192.0), median BSA 1.9 m^2 (range 1.3-3.1),
+  59% salvage 1 and 33% salvage 2, 20% had prior study HSCT (PSCT), 34% had
+  baseline ECOG PS 0 and 66% had ECOG PS >= 1, and 21% had complex (17%) or
+  t(4;11) (4%) cytogenetics. In INO-VATE control, observed CR/CRi was 50/143
+  (35%) and MRD-negativity was 23/138 (17%).
+
+The same cohort information is stored in each model's `population` metadata,
+accessible via `rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+Every parameter value in every model file's `ini()` block is traced inline to
+Chen 2021 Tables 3 and 4. The table below consolidates all 23 estimated
+coefficients, their model equations, and the source locations.
+
+| Model | Parameter | Value | Source location |
+|---|---|---|---|
+| `crcri_er` | `logit_ref` | -11.202 | Table 3 (CR/CRi ER), Intercept; p. 186 display equation |
+| `crcri_er` | `e_blast_cd22_pct_logit` | 0.051 | Table 3 (CR/CRi ER), `Baseline CD22+, %` (OR 1.052, P = 0.0007) |
+| `crcri_er` | `e_cav_logit` | 2.108 | Table 3 (CR/CRi ER), `Log(Cavg), ng/mL` (OR 8.229, P < 0.0001) |
+| `mrd_er` | `logit_ref` | -14.104 | Table 3 (MRD ER), Intercept; p. 186 display equation |
+| `mrd_er` | `e_tum_cytogenetic_complex_t411_logit` | -1.184 | Table 3 (MRD ER), `Baseline cytogenetics` footnote c (OR 0.306, P = 0.0067) |
+| `mrd_er` | `e_tum_cytogenetic_missing_logit` | -0.600 | Table 3 (MRD ER), `Baseline cytogenetics (missing/unknown)` footnote d (OR 0.549, P = 0.2191) |
+| `mrd_er` | `e_cav_logit` | 2.325 | Table 3 (MRD ER), `Log(Cavg), ng/mL` (OR 10.222, P < 0.0001) |
+| `mrd_er` | `e_blast_cd22_pct_logit` | 0.066 | Table 3 (MRD ER), `Baseline CD22+, %` (OR 1.069, P = 0.0001) |
+| `vod_sos` | `logit_ref` | -6.310 | Table 3 (VOD/SOS ER), Intercept; p. 188 display equation |
+| `vod_sos` | `e_alt_logit` | 0.002 | Table 3 (VOD/SOS ER), `Baseline ALT` (OR 1.002, P = 0.8132; p. 188 prose misprints 0.02) |
+| `vod_sos` | `e_tbili_logit` | 0.086 | Table 3 (VOD/SOS ER), `Baseline bilirubin` per mg/dL (OR 1.090, P = 0.9099) |
+| `vod_sos` | `e_hct_post_logit` | 1.974 | Table 3 (VOD/SOS ER), `Post-therapy HSCT` (OR 7.197, P = 0.0026) |
+| `vod_sos` | `e_auc_inotuzumab_ozogamicin_logit` | 1.008 | Table 3 (VOD/SOS ER), `Log(cAUCP1)` in ug*h/mL (OR 2.741, P = 0.0424) |
+| `crcri_trt` | `logit_ref` | 0.573 | Table 4 (CR/CRi TR), Intercept; p. 188 display equation |
+| `crcri_trt` | `e_trt_logit` | 1.964 | Table 4 (CR/CRi TR), `ARM` (OR 7.128, P < 0.0001) |
+| `crcri_trt` | `e_ecog_ge1_logit` | -0.873 | Table 4 (CR/CRi TR), `BECOG> 0` (OR 0.418, P = 0.0011) |
+| `crcri_trt` | `e_blstabl_logit` | -0.063 | Table 4 (CR/CRi TR), `Log(BLSTABL)` (OR 0.939, P < 0.0001) |
+| `mrd_trt` | `logit_ref` | -0.630 | Table 4 (MRD TR), Intercept; p. 188 display equation |
+| `mrd_trt` | `e_trt_logit` | 2.544 | Table 4 (MRD TR), `ARM` (OR 12.735, P < 0.0001) |
+| `mrd_trt` | `e_ecog_ge1_logit` | -0.730 | Table 4 (MRD TR), `BECOG> 0` (OR 0.482, P = 0.0086) |
+| `mrd_trt` | `e_tum_cytogenetic_complex_t411_logit` | -0.958 | Table 4 (MRD TR), `Baseline cytogenetics` footnote b (OR 0.383, P = 0.0040) |
+| `mrd_trt` | `e_tum_cytogenetic_missing_logit` | -0.738 | Table 4 (MRD TR), `Baseline cytogenetics (missing/unknown)` footnote c (OR 0.478, P = 0.0335) |
+| `mrd_trt` | `e_blstabl_logit` | -0.059 | Table 4 (MRD TR), `Log(BLSTABL)` (OR 0.942, P < 0.0001) |
+| `mrd_trt` | `e_hct_prior_logit` | 0.939 | Table 4 (MRD TR), `PSCT` (OR 2.557, P = 0.0029) |
+| All 5 | `addSd_prob_*` | `fixed(0.001)` | Not from source; placeholder residual for rxode2 (Bernoulli likelihood) |
+
+# Structural verification: exact check against Tables 3 and 4
+
+Because all five models are deterministic logistic regressions with no random
+effects, we verify every single intercept and every single published odds ratio
+in Tables 3 and 4 directly through `rxode2::rxSolve()`.
+
+```{r helpers}
+# Helper to evaluate a static logistic model on a covariate data frame.
+# Because these models declare no omega parameters, rxSolve emits a
+# "no omega parameters" notice; suppressWarnings/suppressMessages is limited
+# to that deterministic solve wrapper.
+eval_logistic <- function(mod, cov_df, output_col) {
+  ev <- cov_df
+  ev$id <- seq_len(nrow(ev))
+  ev$time <- 0
+  ev$amt <- 0
+  ev$evid <- 0L
+  out <- suppressMessages(suppressWarnings(as.data.frame(
+    rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  )))
+  if (is.null(out$id)) {
+    stopifnot(nrow(out) == nrow(ev))
+    return(out[[output_col]])
+  }
+  idx <- match(ev$id, out$id)
+  stopifnot(!anyNA(idx))
+  out[[output_col]][idx]
+}
+
+odds <- function(p) p / (1 - p)
+logit_fn <- function(p) log(p / (1 - p))
+```
+
+```{r verify-tables}
+# Check every published odds ratio (18 predictor effects across Tables 3 and 4)
+# plus every intercept (5 intercepts) by evaluating rxSolve() at a baseline
+# point and a +1 unit increment on each predictor's regression scale.
+
+or_checks <- list(
+  # Table 3: CR/CRi exposure-response
+  tibble::tibble(
+    model = "crcri_er",
+    term = c("Baseline CD22+ (+1%)", "Log(Cavg) (+1 ln unit)"),
+    beta_pub = c(0.051, 2.108),
+    or_pub = c(1.052, 8.229),
+    or_sim = c(
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_er,
+                         data.frame(CAV = 50, BLAST_CD22_PCT = 91), "prob_crcri")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_er,
+                           data.frame(CAV = 50, BLAST_CD22_PCT = 90), "prob_crcri")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_er,
+                         data.frame(CAV = 50 * exp(1), BLAST_CD22_PCT = 90), "prob_crcri")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_er,
+                           data.frame(CAV = 50, BLAST_CD22_PCT = 90), "prob_crcri"))
+    )
+  ),
+  # Table 3: MRD exposure-response
+  tibble::tibble(
+    model = "mrd_er",
+    term = c("Cytogenetics complex/t(4;11)", "Cytogenetics missing/<20",
+             "Log(Cavg) (+1 ln unit)", "Baseline CD22+ (+1%)"),
+    beta_pub = c(-1.184, -0.600, 2.325, 0.066),
+    or_pub = c(0.306, 0.549, 10.222, 1.069),
+    or_sim = c(
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                         data.frame(CAV = 50, BLAST_CD22_PCT = 90,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 1,
+                                    TUM_CYTOGENETIC_MISSING = 0), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                           data.frame(CAV = 50, BLAST_CD22_PCT = 90,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0), "prob_mrd_negative")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                         data.frame(CAV = 50, BLAST_CD22_PCT = 90,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                    TUM_CYTOGENETIC_MISSING = 1), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                           data.frame(CAV = 50, BLAST_CD22_PCT = 90,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0), "prob_mrd_negative")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                         data.frame(CAV = 50 * exp(1), BLAST_CD22_PCT = 90,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                    TUM_CYTOGENETIC_MISSING = 0), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                           data.frame(CAV = 50, BLAST_CD22_PCT = 90,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0), "prob_mrd_negative")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                         data.frame(CAV = 50, BLAST_CD22_PCT = 91,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                    TUM_CYTOGENETIC_MISSING = 0), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                           data.frame(CAV = 50, BLAST_CD22_PCT = 90,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0), "prob_mrd_negative"))
+    )
+  ),
+  # Table 3: VOD/SOS exposure-safety
+  # Note: TBILI enters in canonical SI umol/L (1 mg/dL = 17.1 umol/L).
+  tibble::tibble(
+    model = "vod_sos",
+    term = c("Baseline ALT (+1 U/L)", "Baseline bilirubin (+1 mg/dL = +17.1 umol/L)",
+             "Post-therapy HSCT", "Log(cAUCP1) (+1 ln unit)"),
+    beta_pub = c(0.002, 0.086, 1.974, 1.008),
+    or_pub = c(1.002, 1.090, 7.197, 2.741),
+    or_sim = c(
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                         data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 30, ALT = 33,
+                                    TBILI = 0.5 * 17.1, HCT_POST = 0), "prob_vod_sos")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                           data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 30, ALT = 32,
+                                      TBILI = 0.5 * 17.1, HCT_POST = 0), "prob_vod_sos")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                         data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 30, ALT = 32,
+                                    TBILI = 1.5 * 17.1, HCT_POST = 0), "prob_vod_sos")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                           data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 30, ALT = 32,
+                                      TBILI = 0.5 * 17.1, HCT_POST = 0), "prob_vod_sos")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                         data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 30, ALT = 32,
+                                    TBILI = 0.5 * 17.1, HCT_POST = 1), "prob_vod_sos")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                           data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 30, ALT = 32,
+                                      TBILI = 0.5 * 17.1, HCT_POST = 0), "prob_vod_sos")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                         data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 30 * exp(1), ALT = 32,
+                                    TBILI = 0.5 * 17.1, HCT_POST = 0), "prob_vod_sos")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                           data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 30, ALT = 32,
+                                      TBILI = 0.5 * 17.1, HCT_POST = 0), "prob_vod_sos"))
+    )
+  ),
+  # Table 4: CR/CRi treatment-response
+  tibble::tibble(
+    model = "crcri_trt",
+    term = c("ARM (InO vs control)", "BECOG > 0", "Log(BLSTABL) (+1 ln unit)"),
+    beta_pub = c(1.964, -0.873, -0.063),
+    or_pub = c(7.128, 0.418, 0.939),
+    or_sim = c(
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_trt,
+                         data.frame(TRT = 1, ECOG_GE1 = 0, BLSTABL = 0.82), "prob_crcri")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0, BLSTABL = 0.82), "prob_crcri")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_trt,
+                         data.frame(TRT = 0, ECOG_GE1 = 1, BLSTABL = 0.82), "prob_crcri")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0, BLSTABL = 0.82), "prob_crcri")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_trt,
+                         data.frame(TRT = 0, ECOG_GE1 = 0, BLSTABL = 0.82 * exp(1)), "prob_crcri")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0, BLSTABL = 0.82), "prob_crcri"))
+    )
+  ),
+  # Table 4: MRD treatment-response
+  tibble::tibble(
+    model = "mrd_trt",
+    term = c("ARM (InO vs control)", "BECOG > 0",
+             "Cytogenetics complex/t(4;11)", "Cytogenetics missing/<20",
+             "Log(BLSTABL) (+1 ln unit)", "Prior study HSCT (PSCT)"),
+    beta_pub = c(2.544, -0.730, -0.958, -0.738, -0.059, 0.939),
+    or_pub = c(12.735, 0.482, 0.383, 0.478, 0.942, 2.557),
+    or_sim = c(
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                         data.frame(TRT = 1, ECOG_GE1 = 0,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                    TUM_CYTOGENETIC_MISSING = 0,
+                                    BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0,
+                                      BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                         data.frame(TRT = 0, ECOG_GE1 = 1,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                    TUM_CYTOGENETIC_MISSING = 0,
+                                    BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0,
+                                      BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                         data.frame(TRT = 0, ECOG_GE1 = 0,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 1,
+                                    TUM_CYTOGENETIC_MISSING = 0,
+                                    BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0,
+                                      BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                         data.frame(TRT = 0, ECOG_GE1 = 0,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                    TUM_CYTOGENETIC_MISSING = 1,
+                                    BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0,
+                                      BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                         data.frame(TRT = 0, ECOG_GE1 = 0,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                    TUM_CYTOGENETIC_MISSING = 0,
+                                    BLSTABL = 0.82 * exp(1), HCT_PRIOR = 0), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0,
+                                      BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative")),
+      odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                         data.frame(TRT = 0, ECOG_GE1 = 0,
+                                    TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                    TUM_CYTOGENETIC_MISSING = 0,
+                                    BLSTABL = 0.82, HCT_PRIOR = 1), "prob_mrd_negative")) /
+        odds(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0,
+                                      BLSTABL = 0.82, HCT_PRIOR = 0), "prob_mrd_negative"))
+    )
+  )
+) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    beta_sim = log(or_sim),
+    or_rel_diff_pct = 100 * (or_sim - or_pub) / or_pub
+  )
+
+# Also verify all 5 intercepts directly at the zero-predictor anchor.
+int_checks <- tibble::tibble(
+  model = c("crcri_er", "mrd_er", "vod_sos", "crcri_trt", "mrd_trt"),
+  intercept_pub = c(-11.202, -14.104, -6.310, 0.573, -0.630),
+  intercept_sim = c(
+    logit_fn(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_er,
+                           data.frame(CAV = 1, BLAST_CD22_PCT = 0), "prob_crcri")),
+    logit_fn(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+                           data.frame(CAV = 1, BLAST_CD22_PCT = 0,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0), "prob_mrd_negative")),
+    logit_fn(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+                           data.frame(AUC_INOTUZUMAB_OZOGAMICIN = 1, ALT = 0,
+                                      TBILI = 0, HCT_POST = 0), "prob_vod_sos")),
+    logit_fn(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_crcri_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0, BLSTABL = 0), "prob_crcri")),
+    logit_fn(eval_logistic(mods$Chen_2021_inotuzumabOzogamicin_mrd_trt,
+                           data.frame(TRT = 0, ECOG_GE1 = 0,
+                                      TUM_CYTOGENETIC_COMPLEX_T411 = 0,
+                                      TUM_CYTOGENETIC_MISSING = 0,
+                                      BLSTABL = 0, HCT_PRIOR = 0), "prob_mrd_negative"))
+  )
+)
+
+# Deterministic identities: beta_sim reproduces beta_pub to machine precision
+# (or 1e-7 for BLSTABL due to the +1 zero-floor at 8.2e8 cells/L), and or_sim
+# agrees with the 3-decimal printed ORs within 0.25% (pure 3-decimal rounding
+# of the printed log-odds coefficients).
+stopifnot(
+  nrow(or_checks) == 19L,
+  max(abs(or_checks$beta_sim - or_checks$beta_pub)) < 1e-6,
+  max(abs(or_checks$or_rel_diff_pct)) < 0.25,
+  max(abs(int_checks$intercept_sim - int_checks$intercept_pub)) < 1e-10
+)
+
+or_checks |>
+  dplyr::select(model, term, beta_pub, or_pub, or_sim, or_rel_diff_pct) |>
+  dplyr::rename(
+    "Model" = model,
+    "Predictor" = term,
+    "Published beta" = beta_pub,
+    "Published OR" = or_pub,
+    "Simulated OR" = or_sim,
+    "OR diff (%)" = or_rel_diff_pct
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = paste(
+      "Exact verification of all 19 predictor effects and published odds ratios",
+      "across Chen 2021 Tables 3 and 4. Tiny (<0.2%) OR differences reflect",
+      "3-decimal rounding of the printed log-odds coefficients."
+    )
+  )
+```
+
+# Replicate Figure 1 (exposure-response models)
+
+Figure 1 of Chen 2021 displays predicted probability curves across the observed
+exposure range for the three Table 3 models:
+
+* **Panel (a):** CR/CRi probability vs `Cavg` (0-180 ng/mL), stratified by
+  baseline CD22-positive blasts `< 90%` vs `>= 90%`. Because `BLAST_CD22_PCT`
+  is continuous in the model, representative values of 75% (`< 90%`) and 95%
+  (`>= 90%`) are plotted to mirror the two subgroup curves.
+* **Panels (b) and (d):** MRD-negativity probability vs `Cavg`, stratified by
+  `BLAST_CD22_PCT` (`< 90%` vs `>= 90%`) for adverse cytogenetics
+  (`BCYTO = 1`, complex or t(4;11)) and reference cytogenetics (`BCYTO = 0`).
+* **Panel (c):** HEAB-assessed VOD/SOS probability vs cycle-1 cumulative AUC
+  (`cAUCP1`, 0-60 ug*h/mL), stratified by post-therapy HSCT (`Did not receive`
+  vs `Received`), evaluated at cohort median baseline ALT (32 U/L) and total
+  bilirubin (0.5 mg/dL = 8.55 umol/L).
+
+```{r figure-1, fig.height = 6.5}
+cavg_grid <- seq(1, 180, by = 1)
+caucp1_grid <- seq(0.5, 62, by = 0.5)
+
+# Panel (a): CR/CRi vs Cavg
+df_1a <- tidyr::expand_grid(
+  CAV = cavg_grid,
+  cd22_grp = factor(c("< 90% (75%)", ">= 90% (95%)"),
+                    levels = c("< 90% (75%)", ">= 90% (95%)"))
+) |>
+  dplyr::mutate(
+    BLAST_CD22_PCT = ifelse(cd22_grp == "< 90% (75%)", 75, 95)
+  )
+df_1a$prob <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_crcri_er, df_1a, "prob_crcri"
+)
+
+# Panels (b) and (d): MRD vs Cavg by BCYTO and CD22
+df_1bd <- tidyr::expand_grid(
+  CAV = cavg_grid,
+  cd22_grp = factor(c("< 90% (75%)", ">= 90% (95%)"),
+                    levels = c("< 90% (75%)", ">= 90% (95%)")),
+  TUM_CYTOGENETIC_COMPLEX_T411 = c(1L, 0L)
+) |>
+  dplyr::mutate(
+    BLAST_CD22_PCT = ifelse(cd22_grp == "< 90% (75%)", 75, 95),
+    TUM_CYTOGENETIC_MISSING = 0L,
+    panel = ifelse(
+      TUM_CYTOGENETIC_COMPLEX_T411 == 1L,
+      "(b) MRD Probability BCYTO=1",
+      "(d) MRD Probability BCYTO=0"
+    )
+  )
+df_1bd$prob <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_mrd_er, df_1bd, "prob_mrd_negative"
+)
+
+# Panel (c): VOD/SOS vs cAUCP1 by Post-therapy HSCT
+df_1c <- tidyr::expand_grid(
+  AUC_INOTUZUMAB_OZOGAMICIN = caucp1_grid,
+  HCT_POST = c(0L, 1L)
+) |>
+  dplyr::mutate(
+    ALT = 32.2,
+    TBILI = 0.5 * 17.1,
+    hsct_grp = factor(
+      ifelse(HCT_POST == 1L, "Received", "Did not receive"),
+      levels = c("Did not receive", "Received")
+    )
+  )
+df_1c$prob <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_vod_sos, df_1c, "prob_vod_sos"
+)
+
+# Combine panels (a), (b), (d) for Cavg endpoints
+p_eff <- dplyr::bind_rows(
+  df_1a |> dplyr::transmute(
+    panel = "(a) CR/CRi Probability", x = CAV, prob = prob, group = cd22_grp
+  ),
+  df_1bd |> dplyr::transmute(
+    panel = panel, x = CAV, prob = prob, group = cd22_grp
+  )
+) |>
+  ggplot(aes(x, prob, colour = group)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Inotuzumab ozogamicin Cavg (ng/mL)",
+    y = "Predicted probability",
+    colour = "Baseline CD22+ (%)",
+    title = "Figure 1(a, b, d) - Exposure-efficacy relationships",
+    caption = "Replicates Figure 1 panels (a), (b), and (d) of Chen 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p_saf <- ggplot(df_1c, aes(AUC_INOTUZUMAB_OZOGAMICIN, prob, colour = hsct_grp)) +
+  geom_line(linewidth = 1) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Cumulative AUC after Period 1 (ug*h/mL = 10^3 ng*h/mL)",
+    y = "Predicted probability",
+    colour = "Post-therapy HSCT",
+    title = "Figure 1(c) - HEAB-assessed VOD/SOS exposure-safety relationship",
+    caption = "Replicates Figure 1 panel (c) of Chen 2021 at median baseline ALT (32.2 U/L) and bilirubin (0.5 mg/dL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+print(p_eff)
+print(p_saf)
+```
+
+```{r figure-1-checks}
+# Deterministic spot checks against the printed curves of Chen 2021 Figure 1.
+# Panel (a): at Cavg = 50 ng/mL, CD22+ >= 90% (95%) sits near 0.87.
+p1a_50_hi <- df_1a$prob[df_1a$CAV == 50 & df_1a$BLAST_CD22_PCT == 95]
+p1a_50_lo <- df_1a$prob[df_1a$CAV == 50 & df_1a$BLAST_CD22_PCT == 75]
+# Panel (c): at cAUCP1 = 60 ug*h/mL, Received HSCT sits near 0.48 and
+# Did not receive sits near 0.11 (confirming both the ug*h/mL scale and the
+# Table 3 BALT coefficient 0.002 rather than the p. 188 typo 0.02).
+p1c_60_hsct <- df_1c$prob[df_1c$AUC_INOTUZUMAB_OZOGAMICIN == 60 & df_1c$HCT_POST == 1L]
+p1c_60_no   <- df_1c$prob[df_1c$AUC_INOTUZUMAB_OZOGAMICIN == 60 & df_1c$HCT_POST == 0L]
+# Panels (b) vs (d): adverse cytogenetics (BCYTO=1) lowers MRD probability at
+# Cavg = 50 ng/mL, CD22+ 95%.
+p1b_50 <- df_1bd$prob[df_1bd$CAV == 50 & df_1bd$BLAST_CD22_PCT == 95 &
+                        df_1bd$TUM_CYTOGENETIC_COMPLEX_T411 == 1L]
+p1d_50 <- df_1bd$prob[df_1bd$CAV == 50 & df_1bd$BLAST_CD22_PCT == 95 &
+                        df_1bd$TUM_CYTOGENETIC_COMPLEX_T411 == 0L]
+
+stopifnot(
+  abs(p1a_50_hi - 0.869) < 0.01,
+  p1a_50_hi > p1a_50_lo,
+  abs(p1c_60_hsct - 0.475) < 0.01,
+  abs(p1c_60_no - 0.111) < 0.01,
+  p1d_50 > p1b_50 + 0.15
+)
+
+tibble::tibble(
+  panel = c(
+    "Figure 1(a): CR/CRi at Cavg = 50 ng/mL, CD22+ = 95%",
+    "Figure 1(a): CR/CRi at Cavg = 50 ng/mL, CD22+ = 75%",
+    "Figure 1(d): MRD at Cavg = 50 ng/mL, CD22+ = 95%, BCYTO = 0",
+    "Figure 1(b): MRD at Cavg = 50 ng/mL, CD22+ = 95%, BCYTO = 1",
+    "Figure 1(c): VOD/SOS at cAUCP1 = 60 ug*h/mL, Post-therapy HSCT = 1",
+    "Figure 1(c): VOD/SOS at cAUCP1 = 60 ug*h/mL, Post-therapy HSCT = 0"
+  ),
+  predicted_prob = c(p1a_50_hi, p1a_50_lo, p1d_50, p1b_50, p1c_60_hsct, p1c_60_no)
+) |>
+  dplyr::rename("Figure 1 landmark" = panel, "Predicted probability" = predicted_prob) |>
+  knitr::kable(digits = 3, caption = "Deterministic landmark checks matching Chen 2021 Figure 1.")
+```
+
+# Replicate Figure 2 (treatment-response models)
+
+Figure 2 of Chen 2021 plots the predicted probabilities for InO (`TRT = 1`)
+versus control chemotherapy (`TRT = 0`) across `Log(Blast at Baseline)` from 0
+to 30 (where 0 corresponds to zero peripheral-blood blasts and 17-27 spans
+observed non-zero counts in raw cells/L, i.e., `BLSTABL` from ~0.024 to 530
+x 10^9 cells/L), stratified across all combinations of baseline ECOG PS,
+cytogenetics (`BCYTO = 0` vs `BCYTO = 1`), and prior HSCT (`PSCT = 0` vs
+`PSCT = 1`).
+
+```{r figure-2, fig.height = 7.5}
+log_blast_grid <- seq(0, 30, by = 1)
+# Invert log(BLSTABL * 1e9 + 1) = x to supply canonical BLSTABL (10^9 counts/L)
+blstabl_from_log <- function(x) (exp(x) - 1) / 1e9
+
+# MRD treatment-response: 8 panels (BECOG x BCYTO x PSCT)
+df_2_mrd <- tidyr::expand_grid(
+  log_blast = log_blast_grid,
+  TRT = c(0L, 1L),
+  ECOG_GE1 = c(0L, 1L),
+  TUM_CYTOGENETIC_COMPLEX_T411 = c(0L, 1L),
+  HCT_PRIOR = c(0L, 1L)
+) |>
+  dplyr::mutate(
+    TUM_CYTOGENETIC_MISSING = 0L,
+    BLSTABL = blstabl_from_log(log_blast),
+    arm = factor(ifelse(TRT == 1L, "InO", "Control"), levels = c("Control", "InO")),
+    panel = sprintf(
+      "MRD: BECOG%s, BCYTO=%d, PSCT=%d",
+      ifelse(ECOG_GE1 == 0L, "=0", ">0"),
+      TUM_CYTOGENETIC_COMPLEX_T411,
+      HCT_PRIOR
+    )
+  )
+df_2_mrd$prob <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_mrd_trt, df_2_mrd, "prob_mrd_negative"
+)
+
+# CR/CRi treatment-response: 2 panels (BECOG = 0 vs BECOG > 0)
+df_2_cr <- tidyr::expand_grid(
+  log_blast = log_blast_grid,
+  TRT = c(0L, 1L),
+  ECOG_GE1 = c(0L, 1L)
+) |>
+  dplyr::mutate(
+    BLSTABL = blstabl_from_log(log_blast),
+    arm = factor(ifelse(TRT == 1L, "InO", "Control"), levels = c("Control", "InO")),
+    panel = sprintf("CR/CRi: BECOG%s", ifelse(ECOG_GE1 == 0L, "=0", ">0"))
+  )
+df_2_cr$prob <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_crcri_trt, df_2_cr, "prob_crcri"
+)
+
+p_2_mrd <- ggplot(df_2_mrd, aes(log_blast, prob, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 4) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Log (Blast at Baseline, cells/L + 1)",
+    y = "Predicted probability",
+    colour = "Treatment",
+    title = "Figure 2 (top/middle rows) - MRD-negativity treatment-response",
+    caption = "Replicates the 8 MRD-negativity panels of Chen 2021 Figure 2."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p_2_cr <- ggplot(df_2_cr, aes(log_blast, prob, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Log (Blast at Baseline, cells/L + 1)",
+    y = "Predicted probability",
+    colour = "Treatment",
+    title = "Figure 2 (bottom row) - CR/CRi treatment-response",
+    caption = "Replicates the 2 CR/CRi panels of Chen 2021 Figure 2."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+print(p_2_mrd)
+print(p_2_cr)
+```
+
+```{r figure-2-checks}
+# Deterministic spot checks against Chen 2021 Figure 2 endpoints at x = 0 and x = 30.
+cr_ecog0_ino_0   <- df_2_cr$prob[df_2_cr$ECOG_GE1 == 0L & df_2_cr$TRT == 1L & df_2_cr$log_blast == 0]
+cr_ecog0_ctrl_0  <- df_2_cr$prob[df_2_cr$ECOG_GE1 == 0L & df_2_cr$TRT == 0L & df_2_cr$log_blast == 0]
+cr_ecog0_ctrl_30 <- df_2_cr$prob[df_2_cr$ECOG_GE1 == 0L & df_2_cr$TRT == 0L & df_2_cr$log_blast == 30]
+mrd_ref_ino_0    <- df_2_mrd$prob[df_2_mrd$ECOG_GE1 == 0L & df_2_mrd$TUM_CYTOGENETIC_COMPLEX_T411 == 0L &
+                                    df_2_mrd$HCT_PRIOR == 0L & df_2_mrd$TRT == 1L & df_2_mrd$log_blast == 0]
+mrd_ref_ctrl_0   <- df_2_mrd$prob[df_2_mrd$ECOG_GE1 == 0L & df_2_mrd$TUM_CYTOGENETIC_COMPLEX_T411 == 0L &
+                                    df_2_mrd$HCT_PRIOR == 0L & df_2_mrd$TRT == 0L & df_2_mrd$log_blast == 0]
+
+stopifnot(
+  abs(cr_ecog0_ino_0 - 0.927) < 0.005,
+  abs(cr_ecog0_ctrl_0 - 0.639) < 0.005,
+  abs(cr_ecog0_ctrl_30 - 0.211) < 0.005,
+  abs(mrd_ref_ino_0 - 0.871) < 0.005,
+  abs(mrd_ref_ctrl_0 - 0.348) < 0.005,
+  # InO beats control at every blast level and stratum
+  all(df_2_cr$prob[df_2_cr$TRT == 1L] > df_2_cr$prob[df_2_cr$TRT == 0L]),
+  all(df_2_mrd$prob[df_2_mrd$TRT == 1L] > df_2_mrd$prob[df_2_mrd$TRT == 0L])
+)
+```
+
+# PK-to-exposure-response bridge with PKNCA (`Garrett_2019_inotuzumab`)
+
+Because Chen 2021 obtained its individual InO exposure metrics (`Cavg` and
+`cAUCP1`) from the upstream Garrett 2019 population PK model
+(`Garrett_2019_inotuzumab`), we demonstrate the end-to-end workflow here using
+`PKNCA` on typical-value cycle-1 profiles for two adult R/R ALL regimens
+discussed by Chen 2021 (p. 192):
+
+1. **Labeled regimen (1.8 mg/m^2/cycle)**: 0.8 mg/m^2 on day 1 and 0.5 mg/m^2
+   on days 8 and 15 (1-hour IV infusions, 21-day cycle 1).
+2. **Reduced postmarketing regimen (1.2 mg/m^2/cycle, NCT03677596)**: 0.6
+   mg/m^2 on day 1 and 0.3 mg/m^2 on days 8 and 15 (proportional 2/3 dose
+   reduction, 21-day cycle 1).
+
+Both regimens are simulated for a typical adult R/R ALL patient (`BSA_BASE =
+1.86 m^2`, `BLSTPB = 5.25%`, `DIS_BCPALL = 1`, `CONMED_RITUX = 0`), PKNCA
+computes cycle-1 cumulative AUC (`0` to `504 h`), and the derived `cAUCP1`
+(ug*h/mL) and cycle-1 `Cavg` (`cAUCP1 * 1000 / 504`, ng/mL) are passed directly
+to the Chen 2021 exposure-response models.
+
+```{r pknca-bridge}
+mod_pk <- rxode2::zeroRe(rxode2::rxode(readModelDb("Garrett_2019_inotuzumab")))
+bsa_typ <- 1.86 # Garrett 2019 ALL median BSA (m^2)
+
+make_cycle1_ev <- function(id_val, regimen_label, d1, d8, d15) {
+  doses <- tibble::tibble(
+    id = id_val,
+    treatment = regimen_label,
+    time = c(0, 7, 14) * 24,
+    amt = c(d1, d8, d15) * bsa_typ,
+    rate = c(d1, d8, d15) * bsa_typ, # 1-hour IV infusions
+    evid = 1L,
+    cmt = "central",
+    BSA_BASE = bsa_typ,
+    BLSTPB = 5.25,
+    DIS_BCPALL = 1L,
+    CONMED_RITUX = 0L
+  )
+  obs_times <- sort(unique(c(
+    0, 0.5, 1, 2, 4, 8, 12, 24,
+    seq(24, 504, by = 6),
+    7 * 24 + c(0.5, 1, 2, 4),
+    14 * 24 + c(0.5, 1, 2, 4)
+  )))
+  obs <- tibble::tibble(
+    id = id_val,
+    treatment = regimen_label,
+    time = obs_times,
+    amt = NA_real_,
+    rate = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    BSA_BASE = bsa_typ,
+    BLSTPB = 5.25,
+    DIS_BCPALL = 1L,
+    CONMED_RITUX = 0L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_pk <- dplyr::bind_rows(
+  make_cycle1_ev(1L, "1.8 mg/m^2/cycle (labeled)", 0.8, 0.5, 0.5),
+  make_cycle1_ev(2L, "1.2 mg/m^2/cycle (reduced)", 0.6, 0.3, 0.3)
+) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(ev_pk[, c("id", "time", "evid")]))
+
+sim_pk <- as.data.frame(rxode2::rxSolve(
+  mod_pk, events = ev_pk, keep = c("treatment"),
+  rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+))
+
+# PKNCA over cycle 1 (0 to 504 h). Keep time = 0 row explicitly.
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  ev_pk |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+# Compute Day-1 AUCtau (0-168 h) to cross-check against Garrett 2019 Figure 8
+# (3,790 ng*h/mL for median BSA/blasts) and full Cycle-1 cumulative AUC
+# (0-504 h, cAUCP1) to feed into the Chen 2021 exposure-response models.
+nca_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = 168, auclast = TRUE, cmax = TRUE)
+))
+nca_c1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = 504, auclast = TRUE, cmax = TRUE)
+))
+
+pub_d1 <- tibble::tribble(
+  ~treatment,                     ~auclast,
+  "1.8 mg/m^2/cycle (labeled)",   3790
+)
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_d1,
+  reference = pub_d1,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_nca,
+  caption = "Day-1 PKNCA AUCtau (0-168 h) from Garrett 2019 vs Garrett 2019 Figure 8 published median (3,790 ng*h/mL). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Feed PKNCA Cycle-1 cumulative exposures into Chen 2021 exposure-response models
+exp_bridge <- as.data.frame(nca_c1) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::transmute(
+    treatment = as.character(treatment),
+    caucp1_ughml = PPORRES / 1000,
+    cavg_c1_ngml = PPORRES / 504
+  )
+
+exp_bridge$prob_crcri <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_crcri_er,
+  data.frame(CAV = exp_bridge$cavg_c1_ngml, BLAST_CD22_PCT = 95),
+  "prob_crcri"
+)
+exp_bridge$prob_mrd <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_mrd_er,
+  data.frame(
+    CAV = exp_bridge$cavg_c1_ngml,
+    BLAST_CD22_PCT = 95,
+    TUM_CYTOGENETIC_COMPLEX_T411 = 0L,
+    TUM_CYTOGENETIC_MISSING = 0L
+  ),
+  "prob_mrd_negative"
+)
+exp_bridge$prob_vod_hsct <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+  data.frame(
+    AUC_INOTUZUMAB_OZOGAMICIN = exp_bridge$caucp1_ughml,
+    ALT = 32.2,
+    TBILI = 0.5 * 17.1,
+    HCT_POST = 1L
+  ),
+  "prob_vod_sos"
+)
+exp_bridge$prob_vod_nohsct <- eval_logistic(
+  mods$Chen_2021_inotuzumabOzogamicin_vod_sos,
+  data.frame(
+    AUC_INOTUZUMAB_OZOGAMICIN = exp_bridge$caucp1_ughml,
+    ALT = 32.2,
+    TBILI = 0.5 * 17.1,
+    HCT_POST = 0L
+  ),
+  "prob_vod_sos"
+)
+
+# Check that Day-1 AUCtau agrees with Garrett 2019's published 3,790 ng*h/mL
+# within 15%, that typical Cycle-1 cAUCP1 (~16.9 ug*h/mL) sits inside Chen 2021
+# Figure 1c's observed 0-60 ug*h/mL range, and that dose reduction lowers both
+# exposure and VOD/SOS risk monotonically.
+d1_18 <- as.data.frame(nca_d1) |>
+  dplyr::filter(PPTESTCD == "auclast", treatment == "1.8 mg/m^2/cycle (labeled)") |>
+  dplyr::pull(PPORRES)
+auc_18 <- exp_bridge$caucp1_ughml[exp_bridge$treatment == "1.8 mg/m^2/cycle (labeled)"]
+auc_12 <- exp_bridge$caucp1_ughml[exp_bridge$treatment == "1.2 mg/m^2/cycle (reduced)"]
+stopifnot(
+  length(d1_18) == 1L,
+  abs(d1_18 - 3790) / 3790 < 0.15,
+  auc_18 > 10 && auc_18 < 40,
+  auc_12 < auc_18,
+  exp_bridge$prob_vod_hsct[exp_bridge$treatment == "1.2 mg/m^2/cycle (reduced)"] <
+    exp_bridge$prob_vod_hsct[exp_bridge$treatment == "1.8 mg/m^2/cycle (labeled)"]
+)
+
+exp_bridge |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cycle-1 AUC (ug*h/mL)" = caucp1_ughml,
+    "Cycle-1 Cavg (ng/mL)" = cavg_c1_ngml,
+    "P(CR/CRi)" = prob_crcri,
+    "P(MRD-neg)" = prob_mrd,
+    "P(VOD/SOS | HSCT)" = prob_vod_hsct,
+    "P(VOD/SOS | no HSCT)" = prob_vod_nohsct
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = paste(
+      "End-to-end Garrett 2019 PKNCA -> Chen 2021 exposure-response bridge for",
+      "a typical adult R/R ALL patient (BSA 1.86 m^2, CD22+ 95%, reference",
+      "cytogenetics, ALT 32.2 U/L, bilirubin 0.5 mg/dL)."
+    )
+  )
+```
+
+# Assumptions and deviations
+
+* **Publisher typos in Chen 2021 reconciled against Tables 3 and 4 and Figures
+  1 and 2.** No published erratum was found in the on-disk source (downloaded
+  July 2026); however, three clear typographical errors appear in the original
+  typesetting and are documented here:
+  1. *VOD/SOS baseline ALT coefficient (p. 188 vs Table 3):* The displayed
+     equation on p. 188 prints `+ 0.02 * BALT`, whereas Table 3 prints Estimate
+     `= 0.002` (95% CI `-0.0171, 0.0190`, `P = 0.8132`, OR `= 1.002`, 95% CI
+     `0.9831, 1.0192`). Both `exp(0.002) = 1.002` and Figure 1c (predicted
+     VOD/SOS probability ~0.48 at `cAUCP1 = 60 ug*h/mL` with post-therapy HSCT)
+     confirm `0.002` is the fitted coefficient; `0.02` would inflate the curve
+     to ~0.62. The packaged model uses Table 3's `0.002`.
+  2. *Duplicate line in the MRD-negativity equation (p. 186):* The printed
+     equation on p. 186 repeats the line `+2.325 * log(Cavg) + 0.066 * BMCD22h`
+     twice. Table 3 and Figures 1b/1d confirm each term enters once.
+  3. *Missing minus signs on negative upper 95% CI bounds (Tables 3 and 4):*
+     Several negative confidence-interval upper bounds in Tables 3 and 4 omit
+     their minus sign (for example, Table 3 MRD `BCYTOC1` prints `-2.0554,
+     0.3366`, where `exp(-0.3366) = 0.7142` matches the printed OR upper CI of
+     `0.7142`). None of the point estimates is affected.
+* **Units of `cAUCP1` (`AUC_INOTUZUMAB_OZOGAMICIN`).** Figure 1c's x-axis label
+  prints `Cumulative AUC after Period 1 (10^3 ng/mL)` (omitting `*h`). The
+  numeric range 0-60 matches `10^3 ng*h/mL = ug*h/mL` (consistent with Garrett
+  2019's typical Cycle-1 cumulative AUC of ~16.9 ug*h/mL and with Figure 1c's
+  predicted probabilities). Supply `AUC_INOTUZUMAB_OZOGAMICIN` in `ug*h/mL`.
+* **Units and inline scaling of `TBILI`.** Canonical `TBILI` is in SI `umol/L`,
+  whereas Chen 2021 reports baseline bilirubin in `mg/dL` (Table 1) and
+  estimates its VOD/SOS slope per `mg/dL` (Table 3). `Chen_2021_inotuzumabOzogamicin_vod_sos`
+  converts inline via `tbili_mgdL <- TBILI / 17.1` so the published coefficient
+  `0.086` is preserved verbatim.
+* **Units and zero-floor of `BLSTABL`.** Canonical `BLSTABL` is in `10^9
+  counts/L` (shared with `Wu_2024_inotuzumab`, where the adult BCP-ALL median
+  for the same 234 InO patients is `0.82 x 10^9/L`). In Chen 2021 Figure 2, the
+  x-axis `Log (Blast at Baseline)` spans 0 to 30, with zero-blast patients at
+  `0` and non-zero patients spanning `17` to `27` (corresponding to raw
+  `cells/L`, where `log(0.82e9) = 20.52`). Both treatment-response models
+  therefore convert canonical `BLSTABL` inline via `log(BLSTABL * 1e9 + 1)`,
+  which maps `BLSTABL = 0` cleanly to `0` and agrees with `log(BLSTABL * 1e9)`
+  to `< 1e-7` for all positive clinical counts.
+* **Placeholder residual error.** The source models use a Bernoulli likelihood
+  with no random effects and no residual SD. Each model carries `addSd_prob_*
+  <- fixed(0.001)` solely so rxode2 accepts the observation declaration; the
+  deterministic `prob_*` output is unperturbed, and binary outcomes can be
+  sampled downstream via `rbinom(n, 1, prob_*)`.
+* **New canonical entries registered.** Five new covariate columns
+  (`AUC_INOTUZUMAB_OZOGAMICIN`, `BLAST_CD22_PCT`,
+  `TUM_CYTOGENETIC_COMPLEX_T411`, `TUM_CYTOGENETIC_MISSING`, `HCT_POST`) were
+  registered in `inst/references/covariate-columns.md`, and three endpoint
+  probability outputs (`prob_crcri`, `prob_mrd_negative`, `prob_vod_sos`) were
+  documented in `inst/references/compartment-names.md`.
