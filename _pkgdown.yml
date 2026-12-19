@@ -8602,6 +8602,8 @@ navbar:
         href: articles/Chen_2024_remimazolam.html
       - text: "Remimazolam (Chen 2025)"
         href: articles/Chen_2025_remimazolam.html
+      - text: "Remimazolam (Chen 2025b)"
+        href: articles/Chen_2025b_remimazolam.html
       - text: "Remimazolam (Colin 2025)"
         href: articles/Colin_2025_remimazolam.html
       - text: "Remimazolam (Liang 2026)"
@@ -12053,6 +12055,7 @@ articles:
   - articles/Chen_2025_methotrexate_rheumatoid_arthritis
   - articles/Chen_2025_remimazolam
   - articles/Chen_2025_vancomycin
+  - articles/Chen_2025b_remimazolam
   - articles/Chen_2026_danicopan
   - articles/Chen_2026_nsclc_os_mbma
   - articles/Chen_2026_vancomycin
