@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Igler 2021 antimicrobial multi-step resistance evolution QSP models for bactericidal conventional antibiotics (AB) and antimicrobial peptides (AMP) ([doi:10.7554/eLife.64116](https://doi.org/10.7554/eLife.64116)) -- in silico deterministic ODE implementation of six sequential chromosomal mutation subpopulations (M0-M5) across Peak, Ramp, and Constant PK profiles.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
