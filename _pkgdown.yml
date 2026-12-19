@@ -7604,6 +7604,8 @@ navbar:
         href: articles/Wickramasinghe_2025_pamiparib.html
       - text: "Pamrevlumab rat (Brenner 2016)"
         href: articles/Brenner_2016_pamrevlumab_rat.html
+      - text: "Panitumumab (Ma 2009)"
+        href: articles/Ma_2009_panitumumab.html
       - text: "Panitumumab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
       - text: "Panitumumab folfox (Baaz 2023)"
@@ -13471,6 +13473,7 @@ articles:
   - articles/Ly_2023_cabozantinib
   - articles/Lyauk_2016_methylphenidate
   - articles/Lyauk_2021_degarelix_bph_symptom_scales
+  - articles/Ma_2009_panitumumab
   - articles/Ma_2020_atezolizumab_cibisatamab_qsp
   - articles/Ma_2020_sarilumab_anc
   - articles/Ma_2020_sarilumab_das28crp

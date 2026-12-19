@@ -1,0 +1,571 @@
+---
+title: "Panitumumab (Ma 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Panitumumab (Ma 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ma_2009_panitumumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ma_2009_panitumumab"))$description`
+* Article: [J Clin Pharmacol 2009;49(10):1142-1156](https://doi.org/10.1177/0091270009344989) (PubMed PMID: 19723673)
+
+# Population
+
+The population pharmacokinetic (popPK) model of panitumumab (Vectibix) was developed from 1200 patients with advanced solid tumors contributing 8482 serum panitumumab concentrations across 14 Phase I to Phase III clinical studies (Ma 2009 Table I, p. 1144). Study sizes ranged from 9 to 194 patients; 7 studies included intensive PK sampling (384 patients, 4710 samples, including 2 studies conducted exclusively in Japanese patients with 38 patients and 499 samples) and 7 studies collected peak and trough samples (816 patients, 3772 samples).
+
+Key baseline demographics (Ma 2009 Table I):
+
+* **Sex:** 763 male (63.6%) and 437 female (36.4%).
+* **Age:** median 62 years (mean 61, SD 11) in males; median 59 years (mean 59, SD 12) in females.
+* **Body weight:** median 83.6 kg (mean 85.9, SD 18.4) in males and 65.9 kg (mean 69.8, SD 19.0) in females overall; median 62.6 kg (mean 68.2, SD 21.0) in Japanese males and 49.0 kg (mean 50.6, SD 13.3) in Japanese females.
+* **Race:** 84.0% White (n = 1008), 6.6% Black (n = 79), 4.3% Hispanic (n = 51), 3.2% Japanese (n = 38), 1.6% non-Japanese Asian (n = 19), and 0.4% Other (n = 5).
+* **Cancer type:** 57.3% colorectal (n = 688, model reference), 17.7% renal (n = 212), 13.7% non-small cell lung (n = 164), and 11.3% other solid tumors (n = 136).
+* **Dosing regimens:** 1 to 2 h IV infusions from 0.01 to 9 mg/kg QW, Q2W, or Q3W; main regimens were 2.5 mg/kg QW (40.3%, n = 484), 6 mg/kg Q2W (44.9%, n = 539), 9 mg/kg Q3W (4.2%, n = 50), and other multiple-dose regimens (10.6%, n = 127). Monotherapy accounted for 86.0% of patients and concurrent chemotherapy (IFL, FOLFIRI, or paclitaxel/carboplatin) for 14.0%.
+* **Immunogenicity:** 18 of 530 tested patients across 6 studies (3.4%) tested positive for anti-panitumumab antibodies by ELISA or Biacore; exposure was not substantially altered.
+
+The same information is available programmatically via the model's `population` metadata (`rxode2::rxode(readModelDb("Ma_2009_panitumumab"))$population`).
+
+# Source trace
+
+Every parameter estimate and structural equation in `inst/modeldb/specificDrugs/Ma_2009_panitumumab.R` traces directly to Ma 2009 Table III (p. 1148), Figure 1 (p. 1147), and Methods (p. 1145). All parameters were estimated (none were fixed); Table III reports 90% bootstrap confidence intervals from 983 reportable runs out of 1000.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`theta_CL`) | `log(0.273)` L/day | Table III, p. 1148 (90% CI: 0.258, 0.294) |
+| `lvc` (`theta_V1`) | `log(3.95)` L | Table III, p. 1148 (90% CI: 3.83, 4.10) |
+| `lvp` (`theta_V2`) | `log(2.59)` L | Table III, p. 1148 (90% CI: 2.30, 2.87) |
+| `lq` (`theta_Q`) | `log(0.390)` L/day | Table III, p. 1148 (90% CI: 0.323, 0.475) |
+| `lvmax` (`theta_Vmax`) | `log(12.1)` mg/day | Table III, p. 1148 (90% CI: 11.4, 12.7) |
+| `lkm` (`theta_Km`) | `log(0.426)` ug/mL | Table III, p. 1148 (90% CI: 0.364, 0.586) |
+| `e_wt_cl` (`theta_CL,WT`) | `0.411` | Table III, p. 1148 (90% CI: 0.261, 0.572) |
+| `e_sexf_cl` (`theta_CL,SEX`) | `0.769` | Table III, p. 1148 (90% CI: 0.721, 0.818) |
+| `e_tumtp_nsclc_cl` (`theta_CL,LUNG`) | `0.861` | Table III, p. 1148 (90% CI: 0.799, 0.937) |
+| `e_tumtp_rcc_cl` (`theta_CL,RENAL`) | `0.957` | Table III, p. 1148 (90% CI: 0.873, 1.03) |
+| `e_tumtp_other_cl` (`theta_CL,OTHER`) | `0.870` | Table III, p. 1148 (90% CI: 0.792, 0.956) |
+| `e_wt_vc` (`theta_V1,WT`) | `0.526` | Table III, p. 1148 (90% CI: 0.415, 0.632) |
+| `e_sexf_vc` (`theta_V1,SEX`) | `0.831` | Table III, p. 1148 (90% CI: 0.792, 0.871) |
+| `e_wt_vmax` (`theta_Vmax,WT`) | `0.621` | Table III, p. 1148 (90% CI: 0.488, 0.725) |
+| `e_age_vmax` (`theta_Vmax,AGE`) | `-0.495` | Table III, p. 1148 (90% CI: -0.688, -0.297) |
+| `etalcl` variance (`SD(eta_CL)^2`) | `0.277^2 = 0.076729` | Table III, p. 1148 (`SD(eta_CL) = 0.277`, 90% CI: 0.187, 0.373) |
+| `etalvc` variance (`SD(eta_V1)^2`) | `0.338^2 = 0.114244` | Table III, p. 1148 (`SD(eta_V1) = 0.338`, 90% CI: 0.279, 0.394) |
+| `cov(etalcl, etalvc)` | `0.062` (r = 0.662) | Table III, p. 1148 (90% CI: 0.0371, 0.0931) |
+| `etalvmax` variance (`SD(eta_Vmax)^2`) | `0.286^2 = 0.081796` | Table III, p. 1148 (`SD(eta_Vmax) = 0.286`, 90% CI: 0.237, 0.326) |
+| `etalkm` variance (`SD(eta_Km)^2`) | `0.797^2 = 0.635209` | Table III, p. 1148 (`SD(eta_Km) = 0.797`, 90% CI: 0.587, 1.00) |
+| `cov(etalvmax, etalkm)` | `0.105` (r = 0.461) | Table III, p. 1148 (90% CI: 0.0310, 0.170) |
+| `etalvp` variance (`SD(eta_V2)^2`) | `0.383^2 = 0.146689` | Table III, p. 1148 (`SD(eta_V2) = 0.383`, 90% CI: 0.274, 0.491) |
+| `propSd` (`SD(eps1)`) | `0.420` | Table III, p. 1148 (90% CI: 0.363, 0.484) |
+| `addSd` (`SD(eps2)`) | `0.030` ug/mL | Table III, p. 1148 (`30 ng/mL`, 90% CI: 5, 50 ng/mL) |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt parallel linear + MM | Figure 1, p. 1147; Methods, p. 1145 |
+| `Cc ~ add(addSd) + prop(propSd)` | `Y = F(1 + eps1) + eps2` | Table III, p. 1148; Methods, p. 1145 |
+
+# Virtual cohort
+
+Original clinical trial data are not publicly available. Below we generate virtual cohorts whose baseline body weight, age, sex, and tumor-type distributions match Ma 2009 Table I (capped at 150 participants per regimen arm). All doses are administered as 1-hour IV infusions (`dur = 1 / 24` day) into `central` at `dose_mg_kg * WT` mg.
+
+```{r cohort}
+set.seed(20090511)
+
+sample_subjects <- function(n, id_offset = 0L, wt_override = NULL) {
+  sexf <- rbinom(n, size = 1L, prob = 0.364)
+  if (is.null(wt_override)) {
+    wt <- ifelse(
+      sexf == 1L,
+      pmin(pmax(rnorm(n, mean = 69.8, sd = 19.0), 38), 140),
+      pmin(pmax(rnorm(n, mean = 85.9, sd = 18.4), 40), 155)
+    )
+  } else {
+    wt <- wt_override
+  }
+  age <- ifelse(
+    sexf == 1L,
+    pmin(pmax(rnorm(n, mean = 59, sd = 12), 25), 85),
+    pmin(pmax(rnorm(n, mean = 61, sd = 11), 25), 85)
+  )
+  tum <- sample(
+    c("CRC", "RCC", "NSCLC", "OTHER"),
+    size = n,
+    replace = TRUE,
+    prob = c(0.573, 0.177, 0.137, 0.113)
+  )
+  tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    AGE = age,
+    SEXF = as.numeric(sexf),
+    TUMTP_NSCLC = as.numeric(tum == "NSCLC"),
+    TUMTP_RCC = as.numeric(tum == "RCC"),
+    TUMTP_OTHER = as.numeric(tum == "OTHER")
+  )
+}
+
+build_events <- function(subj, dose_mg_kg, dose_times, obs_times, treatment) {
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(
+      amt = dose_mg_kg * WT,
+      dur = 1 / 24,
+      evid = 1L,
+      cmt = "central",
+      treatment = treatment
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment
+    )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# Cohort 1: Figure 2 VPC arms (n = 150 per arm)
+n_vpc <- 150L
+obs_sd <- sort(unique(c(1 / 24, 2 / 24, 5 / 24, 9 / 24, seq(0.5, 30, by = 0.5))))
+obs_md <- sort(unique(c(
+  1 / 24, 14 + 1 / 24, 28 + 1 / 24, 42 + 1 / 24,
+  seq(0.5, 44, by = 0.5)
+)))
+
+ev_vpc <- bind_rows(
+  build_events(sample_subjects(n_vpc, id_offset = 0L),   2.5, 0,             obs_sd, "Nominal dose 2.5 mg/kg"),
+  build_events(sample_subjects(n_vpc, id_offset = 150L), 6.0, 0,             obs_sd, "Nominal dose 6 mg/kg"),
+  build_events(sample_subjects(n_vpc, id_offset = 300L), 9.0, 0,             obs_sd, "Nominal dose 9 mg/kg"),
+  build_events(sample_subjects(n_vpc, id_offset = 450L), 6.0, c(0, 14, 28),  obs_md, "Nominal Dose 6 mg/kg Q2W")
+)
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+# Cohort 2: Steady-state regimens for Figure 4 and PKNCA (n = 150 per arm)
+# Ma 2009 Methods p. 1146 integrates AUC_SS from study day 43 (t = 42 d) over one dosing interval.
+n_ss <- 150L
+obs_qw  <- sort(unique(c(0, 42, 42 + 1 / 24, 42 + 2 / 24, 42 + 6 / 24, seq(42, 49, by = 0.25))))
+obs_q2w <- sort(unique(c(0, 42, 42 + 1 / 24, 42 + 2 / 24, 42 + 6 / 24, seq(42, 56, by = 0.25))))
+obs_q3w <- sort(unique(c(0, 42, 42 + 1 / 24, 42 + 2 / 24, 42 + 6 / 24, seq(42, 63, by = 0.25))))
+
+ev_ss <- bind_rows(
+  build_events(sample_subjects(n_ss, id_offset = 1000L), 2.5, seq(0, 42, by = 7),  obs_qw,  "2.5 mg/kg QW"),
+  build_events(sample_subjects(n_ss, id_offset = 1150L), 6.0, seq(0, 42, by = 14), obs_q2w, "6 mg/kg Q2W"),
+  build_events(sample_subjects(n_ss, id_offset = 1300L), 9.0, seq(0, 42, by = 21), obs_q3w, "9 mg/kg Q3W")
+)
+stopifnot(!anyDuplicated(unique(ev_ss[, c("id", "time", "evid")])))
+
+# Cohort 3: Matched weight distribution for Table V comparison at 6 mg/kg Q2W (n = 150)
+# Table V reports median WT 65.6 kg (IQR 57.7-73.9 kg) for matched Non-Japanese patients.
+wt_matched <- pmin(pmax(rnorm(n_ss, mean = 65.6, sd = 12.0), 40), 105)
+ev_table5 <- build_events(
+  sample_subjects(n_ss, id_offset = 2000L, wt_override = wt_matched),
+  dose_mg_kg = 6.0,
+  dose_times = seq(0, 42, by = 14),
+  obs_times = obs_q2w,
+  treatment = "6 mg/kg Q2W (matched WT ~65.6 kg)"
+)
+stopifnot(!anyDuplicated(unique(ev_table5[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First we run deterministic checks using `rxode2::zeroRe()` to verify the published pharmacokinetic identities from Ma 2009 Results (p. 1148) and Discussion (p. 1153), and then run the stochastic virtual-cohort simulations.
+
+```{r simulate}
+mod <- readModelDb("Ma_2009_panitumumab")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Deterministic verification against Ma 2009 Results (p. 1148) and Discussion (p. 1153)
+ui <- rxode2::rxode(mod)
+th <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+cl_ref   <- exp(th[["lcl"]])
+vmax_ref <- exp(th[["lvmax"]])
+km_ref   <- exp(th[["lkm"]])
+
+cl_nl_max <- vmax_ref / km_ref
+cl_tot_152 <- cl_ref + vmax_ref / (km_ref + 152)
+nl_pct_152 <- 100 * (vmax_ref / (km_ref + 152)) / cl_tot_152
+cl_tot_34  <- cl_ref + vmax_ref / (km_ref + 34)
+nl_pct_34  <- 100 * (vmax_ref / (km_ref + 34)) / cl_tot_34
+
+# Covariate sensitivity identities (Results p. 1148)
+wt50_cl_pct   <- 100 * (1.5^th[["e_wt_cl"]] - 1)
+wt50_vc_pct   <- 100 * (1.5^th[["e_wt_vc"]] - 1)
+wt50_vmax_pct <- 100 * (1.5^th[["e_wt_vmax"]] - 1)
+age50_70_pct  <- 100 * ((70 / 50)^th[["e_age_vmax"]] - 1)
+
+# Typical patient (80 kg, 60 yr, male, CRC) at 6 mg/kg Q2W (t = 42..56 d)
+typ_subj <- tibble(
+  id = 1L, WT = 80, AGE = 60, SEXF = 0,
+  TUMTP_NSCLC = 0, TUMTP_RCC = 0, TUMTP_OTHER = 0
+)
+ev_typ_q2w <- build_events(typ_subj, 6.0, seq(0, 42, by = 14), obs_q2w, "Typical 6 mg/kg Q2W")
+sim_typ_q2w <- rxode2::rxSolve(mod_typ, events = ev_typ_q2w, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+sim_typ_ss <- sim_typ_q2w |> filter(time >= 42, time <= 56)
+typ_cmax <- max(sim_typ_ss$Cc)
+typ_cmin <- sim_typ_ss$Cc[which.max(sim_typ_ss$time)]
+
+# Tight deterministic assertions (exact arithmetic + ODE integration)
+stopifnot(
+  abs(cl_nl_max - 28.4) < 0.05,
+  abs(cl_tot_152 - 0.35) < 0.01,
+  abs(nl_pct_152 - 23) < 1.0,
+  abs(cl_tot_34 - 0.62) < 0.01,
+  abs(nl_pct_34 - 56) < 1.0,
+  abs(wt50_cl_pct - 18.1) < 0.1,
+  abs(wt50_vc_pct - 23.8) < 0.1,
+  abs(wt50_vmax_pct - 28.6) < 0.1,
+  abs(age50_70_pct - (-15.3)) < 0.1,
+  abs(typ_cmax - 152) / 152 < 0.02,
+  abs(typ_cmin - 34) / 34 < 0.05
+)
+
+det_check <- tibble::tribble(
+  ~Metric, ~Paper, ~Model,
+  "Max nonlinear CL (Vmax/Km, L/day)",                "28.4",        sprintf("%.2f", cl_nl_max),
+  "Total CL at C = 152 ug/mL (L/day)",                "0.35 (23% NL)", sprintf("%.2f (%.1f%% NL)", cl_tot_152, nl_pct_152),
+  "Total CL at C = 34 ug/mL (L/day)",                 "0.62 (56% NL)", sprintf("%.2f (%.1f%% NL)", cl_tot_34, nl_pct_34),
+  "CL change for +50% WT (%)",                        "+18.1%",      sprintf("%+.1f%%", wt50_cl_pct),
+  "Vc change for +50% WT (%)",                        "+23.8%",      sprintf("%+.1f%%", wt50_vc_pct),
+  "Vmax change for +50% WT (%)",                      "+28.6%",      sprintf("%+.1f%%", wt50_vmax_pct),
+  "Vmax change for age 50 to 70 yr (%)",              "-15.3%",      sprintf("%+.1f%%", age50_70_pct),
+  "Typical 6 mg/kg Q2W SS Cmax (ug/mL)",              "152",         sprintf("%.1f", typ_cmax),
+  "Typical 6 mg/kg Q2W SS Cmin (ug/mL)",              "34",          sprintf("%.1f", typ_cmin)
+)
+knitr::kable(det_check, caption = "Deterministic verification against published claims in Ma 2009 Results (p. 1148) and Discussion (p. 1153).")
+```
+
+Now we run the stochastic simulations for the VPC cohorts, the three steady-state regimens, and the weight-matched 6 mg/kg Q2W cohort.
+
+```{r simulate-stochastic}
+rxode2::rxSetSeed(20090511)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("treatment", "WT", "AGE", "SEXF"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = ev_ss,
+  keep = c("treatment", "WT", "AGE", "SEXF"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_table5 <- rxode2::rxSolve(
+  mod,
+  events = ev_table5,
+  keep = c("treatment", "WT", "AGE", "SEXF"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Relative non-negativity guard for LSODA integration noise
+stopifnot(
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_table5$Cc >= -1e-6 * max(sim_table5$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+sim_vpc$Cc    <- pmax(sim_vpc$Cc, 0)
+sim_ss$Cc     <- pmax(sim_ss$Cc, 0)
+sim_table5$Cc <- pmax(sim_table5$Cc, 0)
+```
+
+# Replicate published figures
+
+## Figure 2 -- Visual predictive checks
+
+Ma 2009 Figure 2 (p. 1149) displays visual predictive checks (90% prediction interval shaded, simulated median dashed, population typical curve solid, horizontal LLOQ line at 78.125 ng/mL = 0.078125 ug/mL) for first doses of 2.5, 6, and 9 mg/kg and multiple doses of 6 mg/kg Q2W. Consistent with the Figure 2 caption, the solid population curve is evaluated with typical fixed effects at the cohort median body weight and age and the weighted geometric mean of the sex and cancer-type multipliers.
+
+```{r figure-2, fig.height = 6.5}
+# Weighted-geometric-mean typical subject per Figure 2 caption:
+# Using cohort proportions: SEXF = 0.364, NSCLC = 0.137, RCC = 0.177, OTHER = 0.113
+# and median WT ~= 77 kg, median AGE ~= 61 yr.
+pop_typ_subj <- tibble(
+  id = 1L,
+  WT = 77.0,
+  AGE = 61.0,
+  SEXF = 0.364,
+  TUMTP_NSCLC = 0.137,
+  TUMTP_RCC = 0.177,
+  TUMTP_OTHER = 0.113
+)
+
+ev_vpc_pop <- bind_rows(
+  build_events(mutate(pop_typ_subj, id = 1L), 2.5, 0,            obs_sd, "Nominal dose 2.5 mg/kg"),
+  build_events(mutate(pop_typ_subj, id = 2L), 6.0, 0,            obs_sd, "Nominal dose 6 mg/kg"),
+  build_events(mutate(pop_typ_subj, id = 3L), 9.0, 0,            obs_sd, "Nominal dose 9 mg/kg"),
+  build_events(mutate(pop_typ_subj, id = 4L), 6.0, c(0, 14, 28), obs_md, "Nominal Dose 6 mg/kg Q2W")
+)
+sim_vpc_pop <- rxode2::rxSolve(mod_typ, events = ev_vpc_pop, keep = c("treatment")) |>
+  as.data.frame() |>
+  mutate(Cc = pmax(Cc, 0))
+
+vpc_levels <- c(
+  "Nominal dose 2.5 mg/kg",
+  "Nominal dose 6 mg/kg",
+  "Nominal dose 9 mg/kg",
+  "Nominal Dose 6 mg/kg Q2W"
+)
+
+vpc_sum <- sim_vpc |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, levels = vpc_levels))
+
+pop_df <- sim_vpc_pop |>
+  mutate(treatment = factor(treatment, levels = vpc_levels))
+
+ggplot(vpc_sum, aes(x = time)) +
+  geom_ribbon(
+    aes(ymin = pmax(Q05, 0.05), ymax = pmax(Q95, 0.05)),
+    fill = "grey75", alpha = 0.6
+  ) +
+  geom_line(aes(y = pmax(Q50, 0.05), linetype = "Simulated median"), linewidth = 0.7) +
+  geom_line(
+    data = pop_df,
+    aes(y = pmax(Cc, 0.05), linetype = "Population typical curve"),
+    linewidth = 0.7
+  ) +
+  geom_hline(yintercept = 0.078125, linetype = "dotted", color = "grey30") +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10(limits = c(0.05, 1000), breaks = c(0.1, 1, 10, 100, 1000)) +
+  scale_linetype_manual(
+    values = c("Population typical curve" = "solid", "Simulated median" = "dashed"),
+    name = NULL
+  ) +
+  labs(
+    x = "Time (day)",
+    y = "Panitumumab concentration (ug/mL)",
+    title = "Figure 2 -- Visual predictive checks across dose regimens",
+    caption = "Replicates Figure 2 of Ma 2009. Dotted line: LLOQ = 78.125 ng/mL (0.078125 ug/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The simulated 5th-95th prediction intervals and median curves reproduce the nonlinear terminal bend seen in Ma 2009 Figure 2: concentrations drop steeply once serum levels fall into the target-mediated regime near `Km = 0.426 ug/mL`, occurring around day 10-14 after a 2.5 mg/kg single dose, day 21-28 after a 6 mg/kg single dose, and beyond day 28 after a 9 mg/kg single dose, while 6 mg/kg Q2W maintains trough concentrations well above LLOQ across cycles.
+
+# PKNCA validation
+
+Steady-state PK exposure (`AUC0-tau`, `Cmax`, `Cmin`, and `Cavg`) is computed via `PKNCA` over one steady-state dosing interval starting at study day 43 (`t = 42` days) for each of the three main regimens (`2.5 mg/kg QW`: days 42-49; `6 mg/kg Q2W`: days 42-56; `9 mg/kg Q3W`: days 42-63) and for the weight-matched `6 mg/kg Q2W` cohort (Table V comparison).
+
+```{r pknca}
+# Combine steady-state cohorts (disjoint subject IDs verified above)
+sim_nca_all <- bind_rows(sim_ss, sim_table5) |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+# Ensure exact time=0 and interval-start t=42 rows exist per (id, treatment)
+sim_nca_all <- bind_rows(
+  sim_nca_all,
+  sim_nca_all |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_nca_all <- bind_rows(ev_ss, ev_table5) |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca_all,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca_all,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- tibble::tribble(
+  ~treatment,                          ~start, ~end, ~cmax, ~cmin, ~auclast, ~cav,
+  "2.5 mg/kg QW",                        42,    49,  TRUE,  TRUE,     TRUE,  TRUE,
+  "6 mg/kg Q2W",                         42,    56,  TRUE,  TRUE,     TRUE,  TRUE,
+  "9 mg/kg Q3W",                         42,    63,  TRUE,  TRUE,     TRUE,  TRUE,
+  "6 mg/kg Q2W (matched WT ~65.6 kg)",   42,    56,  TRUE,  TRUE,     TRUE,  TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_by_subj <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "cmin", "cav")) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_summary <- nca_by_subj |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    auc_med  = sprintf("%.1f (%.1f, %.1f)", median(auclast), quantile(auclast, 0.25), quantile(auclast, 0.75)),
+    cmax_med = sprintf("%.1f (%.1f, %.1f)", median(cmax),    quantile(cmax, 0.25),    quantile(cmax, 0.75)),
+    cmin_med = sprintf("%.1f (%.1f, %.1f)", median(cmin),    quantile(cmin, 0.25),    quantile(cmin, 0.75)),
+    cav_med  = sprintf("%.1f (%.1f, %.1f)", median(cav),     quantile(cav, 0.25),     quantile(cav, 0.75)),
+    .groups = "drop"
+  )
+
+nca_summary |>
+  rename(
+    "Regimen" = treatment,
+    "N" = n,
+    "AUC0-tau (ug*day/mL)" = auc_med,
+    "Cmax,ss (ug/mL)" = cmax_med,
+    "Cmin,ss (ug/mL)" = cmin_med,
+    "Cavg,ss (ug/mL)" = cav_med
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state PKNCA summary (median and IQR) across dose regimens (interval starting day 43)."
+  )
+```
+
+## Figure 4 -- Steady-state exposure versus body weight and age
+
+Using the per-subject PKNCA steady-state `AUC0-tau` values above, we replicate Ma 2009 Figure 4 (p. 1151) showing the positive weight trend and weak positive age trend (reflecting lower `Vmax` in older patients) across the three main weight-based regimens stratified by sex.
+
+```{r figure-4, fig.height = 6}
+subj_covs <- ev_ss |>
+  distinct(id, treatment, WT, AGE, SEXF) |>
+  mutate(
+    Sex = ifelse(SEXF == 1, "Female", "Male"),
+    treatment = factor(treatment, levels = c("2.5 mg/kg QW", "6 mg/kg Q2W", "9 mg/kg Q3W"))
+  )
+
+fig4_df <- nca_by_subj |>
+  filter(treatment %in% c("2.5 mg/kg QW", "6 mg/kg Q2W", "9 mg/kg Q3W")) |>
+  mutate(treatment = factor(treatment, levels = c("2.5 mg/kg QW", "6 mg/kg Q2W", "9 mg/kg Q3W"))) |>
+  left_join(subj_covs, by = c("id", "treatment")) |>
+  pivot_longer(cols = c(WT, AGE), names_to = "Covariate", values_to = "Value") |>
+  mutate(
+    Covariate = ifelse(Covariate == "WT", "Body weight (kg)", "Age (years)")
+  )
+
+ggplot(fig4_df, aes(x = Value, y = auclast, color = Sex, shape = Sex)) +
+  geom_point(alpha = 0.45, size = 1.4) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 0.8) +
+  facet_grid(Covariate ~ treatment, scales = "free") +
+  labs(
+    x = NULL,
+    y = "Steady-state AUC0-tau (ug*day/mL)",
+    title = "Figure 4 -- Steady-state AUC versus body weight and age by regimen and sex",
+    caption = "Replicates Figure 4 of Ma 2009 using per-subject PKNCA steady-state AUC0-tau."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Target-saturation threshold check (Discussion p. 1153)
+
+Ma 2009 Discussion (p. 1153) notes that 90% saturation of the nonlinear elimination pathway occurs at `9 * Km = 3.83 ug/mL`, and reports that 99% of patients at 2.5 mg/kg QW and 97% of patients at 6 mg/kg Q2W maintain steady-state `Cmin > 3.83 ug/mL`.
+
+```{r saturation-check}
+sat_thresh <- 9 * km_ref
+sat_tbl <- nca_by_subj |>
+  filter(treatment %in% c("2.5 mg/kg QW", "6 mg/kg Q2W")) |>
+  group_by(treatment) |>
+  summarise(
+    pct_above = 100 * mean(cmin > sat_thresh),
+    .groups = "drop"
+  ) |>
+  mutate(
+    paper_pct = ifelse(treatment == "2.5 mg/kg QW", 99, 97)
+  )
+
+# Robust envelope check across RNG streams (n = 150/arm; binomial SE ~1.4-2% around 95-99%)
+stopifnot(
+  all(sat_tbl$pct_above >= 85),
+  all(sat_tbl$pct_above <= 100)
+)
+
+sat_tbl |>
+  mutate(
+    pct_above = sprintf("%.1f%%", pct_above),
+    paper_pct = sprintf("%.0f%%", paper_pct)
+  ) |>
+  rename(
+    "Regimen" = treatment,
+    "Simulated % Cmin,ss > 3.83 ug/mL" = pct_above,
+    "Ma 2009 reported (%)" = paper_pct
+  ) |>
+  knitr::kable(caption = "Proportion of virtual patients with steady-state Cmin above 9*Km (3.83 ug/mL).")
+```
+
+## Comparison against published NCA
+
+Ma 2009 reports model-predicted steady-state exposure at the approved 6 mg/kg Q2W regimen in two places: (1) Discussion (p. 1153) gives the overall median steady-state `Cmax = 152 ug/mL` and `Cmin = 34 ug/mL`, and (2) Table V (p. 1153) gives steady-state `AUC`, `Cmax`, and `Cmin` for weight-matched non-Japanese patients (n = 144, median WT 65.63 kg: median `AUC = 926.1 ug*day/mL`, `Cmax = 145.4 ug/mL`, `Cmin = 30.4 ug/mL`; Caucasian n = 131, median WT 65.0 kg: `920.3`, `145.4`, `30.4`; Japanese n = 22, median WT 59.4 kg: `995.8`, `151.6`, `34.1`).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,                          ~cmax,  ~cmin, ~auclast,
+  "6 mg/kg Q2W",                       152.0,   34.0,  NA_real_,
+  "6 mg/kg Q2W (matched WT ~65.6 kg)", 145.4,   30.4,   926.1
+)
+
+# Restrict to non-NA reference pairs
+published_long <- published |>
+  pivot_longer(cols = c(cmax, cmin, auclast), names_to = "PPTESTCD", values_to = "PPORRES") |>
+  filter(!is.na(PPORRES))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_long,
+  by = "treatment",
+  units = c(cmax = "ug/mL", cmin = "ug/mL", auclast = "ug*day/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published steady-state NCA at 6 mg/kg Q2W (Ma 2009 Discussion p. 1153 and Table V). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify simulated medians agree with published values within 20% tolerance
+# (robust across solver thread counts for n = 150 subjects/arm)
+pct_vals <- as.numeric(gsub("[%*+]", "", cmp$`% diff`))
+stopifnot(
+  length(pct_vals) == 5L,
+  all(!is.na(pct_vals)),
+  all(abs(pct_vals) < 20)
+)
+```
+
+Every steady-state metric (`Cmax`, `Cmin`, and `AUC0-tau`) for both the overall 6 mg/kg Q2W cohort and the weight-matched Table V cohort agrees with Ma 2009 within the 20% tolerance window.
+
+# Assumptions and deviations
+
+* **Virtual cohort demographics:** Individual patient records from the 14 clinical studies are not public. Virtual cohorts were sampled from the Table I sex-stratified means and standard deviations (truncated to the approximate clinical ranges visible in Figure 4) and Table I sex and cancer-type frequencies. For the Table V comparison, weights were sampled around the reported matched non-Japanese median (65.6 kg, IQR 57.7-73.9 kg).
+* **Infusion duration:** Clinical protocols administered panitumumab over 1 to 2 h (Methods p. 1143); all simulations use a nominal 1-hour infusion (`dur = 1 / 24` day).
+* **IIV variance parameterization:** Ma 2009 Table III reports `SD(eta)` directly rather than `CV% = sqrt(exp(omega^2) - 1)`, confirmed by the Base Model text (p. 1147) citing `var(CL) = 0.178` alongside Table II `SD(eta_CL) = 0.422` (`0.422^2 = 0.1781`). Accordingly, `ini()` encodes diagonal omega entries as `SD(eta)^2` alongside the exact published off-diagonal covariances `cov(eta_CL, eta_V1) = 0.062` and `cov(eta_Vmax, eta_Km) = 0.105`.
+* **Residual error representation:** During NONMEM estimation, serum concentrations were logarithmically transformed (Methods p. 1145), whereas Table III specifies the residual error model on the linear concentration scale as `Y = F*(1 + eps1) + eps2` with `SD(eps1) = 0.420` and `SD(eps2) = 30 ng/mL` (`0.030 ug/mL`). The packaged model implements this directly as `Cc ~ add(addSd) + prop(propSd)` with `addSd = 0.030` ug/mL and `propSd = 0.420`.
+* **Retained non-significant cancer-type term:** Table III retains `theta_CL,RENAL = 0.957` (`90% CI: 0.873, 1.03`, footnote b: not significant at the 0.1 level) in the final model; the packaged model retains `e_tumtp_rcc_cl = 0.957` verbatim to match the authors' final model.
+* **Errata check:** CrossRef and PubMed (PMID 19723673) records for `doi:10.1177/0091270009344989` were checked on 2026-12-19; no erratum, corrigendum, or supplementary material was found.
