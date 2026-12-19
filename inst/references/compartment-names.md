@@ -2209,7 +2209,8 @@ Ratified 2026-09-02 (PMC13274749).
 - **Role:** Blood-side volume of an extracorporeal circuit downstream of the drug-contacting device body ([[circuit_plasma]]) and upstream of the return to the patient -- the post-filter (venous return) limb. Receives drug from the device body at the blood flow rate and returns it to the patient's central compartment at the blood flow rate. Carried as a state when the source samples and fits post-filter concentrations against their own estimated volume.
 - **Source aliases:**
   - `Post-filter`, `Apost` -- Adamiszak 2025 Figure 1 and mlxtran (`ddt_Apost = IS_CRRT * (k34*Acrrt - k41*Apost)`, `k34 = Qb/Vcrrt`, `k41 = Qb/Vpost`).
-- **Example models:** `Adamiszak_2025_ceftaroline.R` (founding example; volume `VPost-filter` 1.15 L, observed as `Cpostfilter`).
+  - `Post-CRRT` -- Wang 2021 Figure 1 and Methods (post-filter pipeline compartment of fixed volume `V2 = 0.025 L`, receiving `(1 - SC) * Flow` from plasma and returning `Flow` to plasma).
+- **Example models:** `Adamiszak_2025_ceftaroline.R` (founding example; volume `VPost-filter` 1.15 L, observed as `Cpostfilter`), `Wang_2021_meropenem.R` (fixed volume `vpostfilter = 0.025 L`, observed as `Cpostfilter`).
 - **Notes:** Volume parameter `vpostfilter` (log form `lvpostfilter`). Distinct from the algebraic `Cpostfilter` observable that most CRRT models compute as `Cc * (1 - extraction)` with no state: use this compartment only when the post-filter limb has its own mass balance. Distinct from [[circuit_plasma]] (the device body, from which drug leaves to the dialysate side) and from [[circuit_dialysate]] / [[circuit_effluent]] (the waste side). `Sime_2019b_ceftolozane.R` carries a `postfilter` state as a paper-specific compartment because its fitted ~18 L volume and peripheral exchange make it an empirical compartment rather than a circuit limb.
 
 ### circuit_effluent (**canonical extracorporeal effluent waste compartment**)

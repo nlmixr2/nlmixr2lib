@@ -6314,6 +6314,8 @@ navbar:
         href: articles/Troisi_2024_meropenem.html
       - text: "Meropenem (Ulldemolins 2015)"
         href: articles/Ulldemolins_2015_meropenem.html
+      - text: "Meropenem (Wang 2021)"
+        href: articles/Wang_2021_meropenem.html
       - text: "Meropenem (Wittau 2015)"
         href: articles/Wittau_2015_meropenem.html
       - text: "Meropenem (Wu 2022)"
@@ -14748,6 +14750,7 @@ articles:
   - articles/Wang_2021_atezolizumab_nabpaclitaxel_qsp
   - articles/Wang_2021_icatibant
   - articles/Wang_2021_kukoamineB
+  - articles/Wang_2021_meropenem
   - articles/Wang_2021_mycophenolic_acid
   - articles/Wang_2021_pertuzumab
   - articles/Wang_2021_polymyxinB

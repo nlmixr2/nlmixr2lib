@@ -5404,6 +5404,20 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Example models:** `Eloot_2016_urea.R` and its five protein-bound-solute siblings (founding examples; not printed in the paper, set to the weekly ultrafiltrate of the 3 x 4 h schedule spread over the 156 interdialytic hours, 0.41 L/h x 12 h / 156 h, so the weekly fluid balance is zero).
 - **Notes:** Schedule-dependent: when a simulation changes the session length or frequency, set `qgain` so that `qgain x interdialytic time = qpfr x dialysis time` per week, otherwise the volumes drift across weeks. Distinct from a fluid-intake covariate such as `FLUID_IN_24H`, which is a daily volume supplied as data rather than a structural rate. Ratified by the maintainers 2026-11-25 with the Eloot 2016 extraction.
 
+### qeff_wt (**canonical weight-normalised CRRT effluent flow rate**)
+- **Type:** paper-named-param
+- **Role:** Weight-normalised total CRRT effluent flow rate (sum of replacement and filtration/dialysate flows per kg body weight, e.g. L/h/kg), multiplied by `WT` (and gated by `RRT_CRRT_STATUS` or `RRT_CRRT_ACTIVE`) inside `model()` to yield the absolute effluent flow `qeff`. Exposed as a fixed `ini()` parameter when the source fixes a per-kg CRRT prescription rather than carrying per-subject measured effluent flow as a covariate.
+- **Source aliases:** `Q (L/h/kg)`, `Flow` -- Wang 2021 Methods ('45 ml/kg/h') and Table 4 ('0.045 * bodyweight fixed').
+- **Example models:** `Wang_2021_meropenem.R` (founding example; `0.045 L/h/kg` fixed, multiplied by `WT` and `RRT_CRRT_STATUS`).
+- **Notes:** Distinct from the `RRT_CRRT_EFFLUENT_FLOW` covariate (subject-supplied absolute effluent flow in mL/h, used when a paper varies or records per-patient effluent flows as data) and from the unnormalised machine dial flows `qdia` / `qrep` / `qpfr`. Ratified by the maintainers 2026-12-19 with the Wang 2021 meropenem extraction.
+
+### sieving (**canonical extracorporeal hemofilter sieving coefficient**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless fraction (0 to 1) of unbound/plasma drug cleared across a hemofilter or dialyser membrane during continuous renal replacement therapy, so that extracorporeal clearance is `sieving * qeff` and the fraction `(1 - sieving)` continues into the post-filter return limb.
+- **Source aliases:** `SC` -- Wang 2021 Methods Equation 2, Figure 1, and Table 4 ('SC (%)' = 25.7, encoded as the fraction `0.257`).
+- **Example models:** `Wang_2021_meropenem.R` (founding example; estimated `0.257`, CVVHDF with AN69 membrane).
+- **Notes:** Bare `sc` is reserved as the subcutaneous route stratum level, so the hemofilter sieving coefficient uses `sieving`. Stored as a unitless fraction (0-1) even when a source table prints a percentage. Ratified by the maintainers 2026-12-19 with the Wang 2021 meropenem extraction.
+
 ### vreservoir (**canonical ex vivo blood reservoir volume**)
 - **Type:** paper-named-param
 - **Role:** Volume of the closed-loop blood reservoir of an ex vivo bench circuit; splits on the haematocrit into the `reservoir_plasma` and `reservoir_rbc` volumes.
@@ -5426,8 +5440,8 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 ### vpostfilter (**canonical circuit post-filter return-limb volume**)
 - **Type:** paper-named-param
 - **Role:** Volume of the `circuit_postfilter` state -- the blood-side return limb between the device body and the patient. Sets the post-filter-to-patient return rate constant `qbfr / vpostfilter` and the post-filter concentration `circuit_postfilter / vpostfilter`.
-- **Source aliases:** `VPost-filter`, `Vpost` -- Adamiszak 2025 Table 2 and mlxtran.
-- **Example models:** `Adamiszak_2025_ceftaroline.R` (founding example; estimated, log form `lvpostfilter = log(1.15)`)
+- **Source aliases:** `VPost-filter`, `Vpost` -- Adamiszak 2025 Table 2 and mlxtran; `V2` -- Wang 2021 Methods and Table 4 ('0.025 fixed', volume of the post-CRRT pipeline).
+- **Example models:** `Adamiszak_2025_ceftaroline.R` (founding example; estimated, log form `lvpostfilter = log(1.15)`), `Wang_2021_meropenem.R` (fixed device constant `vpostfilter = fixed(0.025)` L)
 - **Notes:** Written bare as a device constant and as `lvpostfilter` when estimated, like `vfilter` / `lvfilter`. `Sime_2019b_ceftolozane.R` also uses the name `lvpostfilter`, for the volume of its paper-specific empirical `postfilter` compartment (~18 L, exchanging with the peripheral compartment); that is a fitted body-side volume, not a circuit limb.
 
 ### safilter (**canonical hemofilter membrane surface area**)
