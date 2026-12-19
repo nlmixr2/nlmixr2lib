@@ -10502,6 +10502,8 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "TrastuzumabDeruxtecan wtmouse tab (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
+      - text: "TrastuzumabEmtansine (Gupta 2012)"
+        href: articles/Gupta_2012_trastuzumabEmtansine.html
       - text: "TrastuzumabEmtansine bt474 mouse tgi (Betts 2020)"
         href: articles/Betts_2020_her2_adc_translation.html
       - text: "TrastuzumabEmtansine hcc1954 mouse tgi (Betts 2020)"
@@ -12592,6 +12594,7 @@ articles:
   - articles/Guo_2025_glp1ReceptorAgonists_mbma
   - articles/Guo_2025_mucus_spatial_pkpd
   - articles/Gupta_2006_peginterferon_alfa_2b
+  - articles/Gupta_2012_trastuzumabEmtansine
   - articles/Gupta_2015_ixazomib
   - articles/Gupta_2016_amatuximab
   - articles/Gupta_2016_lenvatinib

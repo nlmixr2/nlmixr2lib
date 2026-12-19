@@ -1,0 +1,648 @@
+---
+title: "Trastuzumab emtansine (Gupta 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trastuzumab emtansine (Gupta 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gupta_2012_trastuzumabEmtansine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gupta_2012_trastuzumabEmtansine"))$description`
+* Article: [J Clin Pharmacol 2012;52(5):691-703](https://doi.org/10.1177/0091270011403742)
+
+# Population
+
+The population pharmacokinetic analysis pooled serum trastuzumab emtansine (T-DM1)
+conjugate concentration-time data from three monotherapy clinical trials in
+heavily pretreated adult patients with HER2-positive locally advanced or
+metastatic breast cancer (Gupta 2012 Table I):
+
+- **TDM3569g** (phase I, n = 53 enrolled, 52 with PK samples): multiple-dose IV
+  infusions across every-3-week (q3w; 0.3, 0.6, 1.2, 2.4, 3.6, and 4.8 mg/kg)
+  and weekly (q1w; 1.2, 1.6, 2.0, 2.4, and 2.9 mg/kg) schedules.
+- **TDM4258g** (phase II, n = 112 enrolled, 111 with PK samples): 3.6 mg/kg IV
+  infusion over 90 minutes q3w.
+- **TDM4374g** (phase II, n = 110 enrolled, 110 with PK samples): 3.6 mg/kg IV
+  infusion over 90 minutes q3w.
+
+In total, 273 patients contributed 5337 serum T-DM1 observations to the final
+analysis (from 5587 original records), including 237 patients treated at the
+clinical regimen of 3.6 mg/kg q3w. Baseline demographic and pathophysiological
+characteristics across the n = 275 enrolled patients (Gupta 2012 Table II) were
+mean (+/- SD) age 54 +/- 10 years, body weight 72.1 +/- 17.7 kg (5th-95th
+percentile 48-103 kg in Figure 4), height 163 +/- 7 cm, BMI 27.1 +/- 6.2 kg/m^2,
+serum albumin 39 +/- 5 g/L (5th-95th percentile 31-46 g/L), AST 39 +/- 28 U/L
+(5th-95th percentile 17-73 U/L), baseline tumor burden (sum of longest
+diameters of target lesions) 9.3 +/- 7.2 cm (93 +/- 72 mm; 5th-95th percentile
+1.9-20.6 cm = 19-206 mm), creatinine clearance 96 +/- 34 mL/min, ALT 31 +/- 21
+U/L, total bilirubin 8.1 +/- 5.3 umol/L, serum HER2 extracellular domain (ECD)
+84.4 +/- 125.8 ng/mL, and baseline trastuzumab 10.7 +/- 19.7 ug/mL. Sex
+distribution was not tabulated numerically in Table II.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Gupta_2012_trastuzumabEmtansine")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Gupta_2012_trastuzumabEmtansine.R`. The
+table below collects every parameter and structural equation in one place for
+review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`) | `log(0.70)` L/day (1.7% RSE; 95% CI 0.67-0.72) | Gupta 2012 Table III (p. 696); Results (p. 697) |
+| `lvc` (`Vc`) | `log(3.33)` L (1.1% RSE; 95% CI 3.26-3.40) | Gupta 2012 Table III (p. 696); Results (p. 697) |
+| `lvp` (`Vp`) | `log(0.89)` L (6.9% RSE; 95% CI 0.77-1.01) | Gupta 2012 Table III (p. 696) |
+| `lq` (`Q`) | `log(0.78)` L/day (13.5% RSE; 95% CI 0.58-0.98) | Gupta 2012 Table III (p. 696) |
+| `e_wt_cl` | `0.44` (14.6% RSE; 95% CI 0.32-0.57) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
+| `e_alb_cl` | `-0.46` (23.3% RSE; 95% CI -0.67 to -0.25) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
+| `e_tum_sld_cl` | `0.06` (26.5% RSE; 95% CI 0.03-0.09) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
+| `e_ast_cl` | `0.10` (26.7% RSE; 95% CI 0.05-0.15) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
+| `e_wt_vc` | `0.54` (7.6% RSE; 95% CI 0.46-0.62) | Gupta 2012 Table III (p. 696); Vc equation (p. 697) |
+| `etalcl` | `0.043155` (21.0% CV; 12.8% RSE; `log(0.210^2 + 1)`) | Gupta 2012 Table III (p. 696); Methods (p. 695) |
+| `etalvc` | `0.017274` (13.2% CV; 13.6% RSE; `log(0.132^2 + 1)`) | Gupta 2012 Table III (p. 696); Methods (p. 695) |
+| `etalvp` | `0.22635` (50.4% CV; 29.3% RSE; `log(0.504^2 + 1)`) | Gupta 2012 Table III (p. 696); Methods (p. 695) |
+| IIV on `Q` | None (`NA` in Table III) | Gupta 2012 Table III (p. 696) |
+| `propSd` | `0.227` (22.70%; 6.4% RSE; 95% CI 20.7%-24.7%) | Gupta 2012 Table III (p. 696) |
+| `addSd` | `0.51` ug/mL (14.3% RSE; 95% CI 0.37-0.65) | Gupta 2012 Table III (p. 696) |
+| `cl <- exp(lcl + etalcl) * (WT/70)^e_wt_cl * (ALB/40)^e_alb_cl * (TUM_SLD/80)^e_tum_sld_cl * (AST/31)^e_ast_cl` | Reference: 70 kg, 40 g/L, 80 mm (8 cm), 31 U/L | Gupta 2012 Results equation (p. 697); Methods (p. 695) |
+| `vc <- exp(lvc + etalvc) * (WT/70)^e_wt_vc` | Reference: 70 kg | Gupta 2012 Results equation (p. 697); Methods (p. 695) |
+| `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment IV infusion model (`K10 = CL/Vc`, `K12 = Q/Vc`, `K21 = Q/Vp`) | Gupta 2012 Figure 1C (p. 692); Results (p. 696) |
+| `Cc <- central / vc` | mg / L = ug/mL; `prop(propSd) + add(addSd)` | Gupta 2012 Figure 1C (p. 692); Table III (p. 696) |
+
+# Virtual cohort
+
+Original observed patient data are not publicly available. Below we build three
+self-contained simulation cohorts (each with disjoint subject IDs and at most
+200 virtual patients per arm):
+
+1. **Multi-cycle VPC cohort** (`n = 200`): virtual patients dosed at 3.6 mg/kg
+   IV over 90 minutes (0.0625 day) every 3 weeks (q3w) for 4 cycles (days 0,
+   21, 42, 63; sampled through day 84), matching Figure 2B and supplying Cycle 4
+   steady-state NCA. Covariates are sampled from marginal distributions
+   calibrated to Table II means/SDs and Figure 4 5th-95th percentiles.
+2. **Single-dose terminal-phase cohort** (`n = 200`): the same covariate
+   distribution receiving a single 3.6 mg/kg IV 90-minute infusion followed
+   densely through day 42 to characterize distribution and terminal half-lives
+   and `AUC0-inf` via PKNCA.
+3. **Deterministic sensitivity cohort** (`n = 9`): the typical reference
+   patient (70 kg, 40 g/L albumin, 31 U/L AST, 80 mm = 8 cm tumor burden) plus
+   each of the eight single-covariate 5th and 95th percentile combinations
+   shown in Gupta 2012 Figure 4.
+
+```{r cohort}
+set.seed(201205)
+
+# Helper to draw n virtual patients matching Gupta 2012 Table II / Figure 4
+# marginal distributions (WT: ref 70 kg, p05-p95 48-103 kg; ALB: mean 39 +/- 5,
+# p05-p95 31-46 g/L; AST: ref 31 U/L, p05-p95 17-73 U/L; TUM_SLD: ref 80 mm,
+# p05-p95 19-206 mm).
+sample_patients <- function(n, id_offset = 0L) {
+  tibble::tibble(
+    id      = id_offset + seq_len(n),
+    WT      = pmin(pmax(rlnorm(n, meanlog = log(70.3), sdlog = 0.232), 40), 140),
+    ALB     = pmin(pmax(rnorm(n, mean = 39.0, sd = 4.6), 24), 50),
+    AST     = pmin(pmax(rlnorm(n, meanlog = log(34.5), sdlog = 0.445), 10), 220),
+    TUM_SLD = pmin(pmax(rlnorm(n, meanlog = log(75.0), sdlog = 0.725), 10), 500)
+  )
+}
+
+inf_dur_day <- 90 / 1440  # 90-minute IV infusion in days (Methods p. 693)
+
+# Helper to build an event table for one treatment arm with disjoint IDs.
+make_cohort <- function(subj, dose_times, obs_times, treatment_label) {
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      evid      = 1L,
+      amt       = 3.6 * WT,
+      rate      = (3.6 * WT) / inf_dur_day,
+      cmt       = "central",
+      treatment = treatment_label
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid      = 0L,
+      amt       = NA_real_,
+      rate      = NA_real_,
+      cmt       = "central",
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Observation grids: include pre-dose time = 0, end of infusion (90 min =
+# 0.0625 day), early distribution points, and daily/sub-daily points across
+# each 21-day cycle.
+cycle_grid <- sort(unique(c(
+  0, 0.03125, inf_dur_day, 0.125, 0.25, 0.5, 1, 2, 3, 4, 5, 7, 10, 14, 18, 21
+)))
+obs_q3w_4cyc <- sort(unique(c(
+  cycle_grid,
+  21 + cycle_grid,
+  42 + cycle_grid,
+  63 + cycle_grid
+)))
+obs_single <- sort(unique(c(
+  0, 0.03125, inf_dur_day, 0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5,
+  7, 10, 14, 18, 21, 28, 35, 42
+)))
+
+subj_q3w    <- sample_patients(200L, id_offset = 0L)
+subj_single <- sample_patients(200L, id_offset = 200L)
+
+events_q3w <- make_cohort(
+  subj            = subj_q3w,
+  dose_times      = c(0, 21, 42, 63),
+  obs_times       = obs_q3w_4cyc,
+  treatment_label = "3.6 mg/kg q3w (Cycle 4, steady state)"
+)
+events_single <- make_cohort(
+  subj            = subj_single,
+  dose_times      = 0,
+  obs_times       = obs_single,
+  treatment_label = "3.6 mg/kg q3w (Single dose)"
+)
+
+events <- dplyr::bind_rows(events_q3w, events_single)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+# Deterministic 9-subject sensitivity cohort matching Gupta 2012 Figure 4
+sens_scenarios <- tibble::tribble(
+  ~scenario,   ~covariate,     ~level,          ~WT,  ~ALB, ~AST, ~TUM_SLD,
+  "Typical",   "Reference",    "Typical",        70,    40,   31,       80,
+  "WT_48",     "Body Weight",  "48 kg",          48,    40,   31,       80,
+  "WT_103",    "Body Weight",  "103 kg",        103,    40,   31,       80,
+  "ALB_31",    "Albumin",      "31 g/L",         70,    31,   31,       80,
+  "ALB_46",    "Albumin",      "46 g/L",         70,    46,   31,       80,
+  "AST_73",    "AST",          "73 U/L",         70,    40,   73,       80,
+  "AST_17",    "AST",          "17 U/L",         70,    40,   17,       80,
+  "TUM_206mm", "Tumor Burden", "20.6 cm",        70,    40,   31,      206,
+  "TUM_19mm",  "Tumor Burden", "1.9 cm",         70,    40,   31,       19
+) |>
+  dplyr::mutate(id = seq_len(dplyr::n()))
+
+obs_c5 <- sort(unique(c(
+  84, 84 + inf_dur_day / 2, 84 + inf_dur_day,
+  seq(84 + inf_dur_day, 85, by = 0.05),
+  seq(85, 105, by = 0.25)
+)))
+events_sens <- make_cohort(
+  subj            = sens_scenarios,
+  dose_times      = seq(0, 84, by = 21),
+  obs_times       = obs_c5,
+  treatment_label = "Figure 4 sensitivity (Cycle 5)"
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Gupta_2012_trastuzumabEmtansine")
+
+# Stochastic simulation with IIV for VPC, covariate plots, and PKNCA
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "WT", "ALB", "AST", "TUM_SLD")
+) |>
+  as.data.frame()
+
+# Guard against tiny LSODA numerical undershoot before downstream log plots/NCA
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Deterministic typical-value simulation (zeroRe) for Figure 4 sensitivity
+mod_typical <- rxode2::rxode(mod) |> rxode2::zeroRe()
+sim_sens <- rxode2::rxSolve(
+  mod_typical,
+  events = events_sens,
+  keep   = c("scenario", "covariate", "level", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2B -- Visual predictive check (Cycles 1-4, 3.6 mg/kg q3w)
+
+```{r figure-2b}
+# Replicates Figure 2B of Gupta 2012: mean prediction and 5th-95th percentile
+# prediction interval for 3.6 mg/kg IV q3w over Cycles 1-4 (days 0-84).
+vpc_df <- sim |>
+  dplyr::filter(
+    treatment == "3.6 mg/kg q3w (Cycle 4, steady state)",
+    !is.na(Cc),
+    Cc > 0
+  ) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Mean = mean(Cc, na.rm = TRUE),
+    Q05  = quantile(Cc, 0.05, na.rm = TRUE),
+    Q95  = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#3b73b9", alpha = 0.35) +
+  geom_line(aes(y = Mean), color = "#c0392b", linewidth = 0.9) +
+  scale_y_log10(
+    limits = c(0.01, 1000),
+    breaks = c(0.01, 0.1, 1, 10, 100, 1000),
+    labels = c("0.01", "0.1", "1", "10", "100", "1000")
+  ) +
+  scale_x_continuous(breaks = seq(0, 84, by = 7)) +
+  labs(
+    x = "Time After First Dose (day)",
+    y = "Serum Concentration of T-DM1 (ug/mL)",
+    title = "Figure 2B -- Predicted T-DM1 profiles (3.6 mg/kg q3w, Cycles 1-4)",
+    caption = paste(
+      "Replicates Figure 2B of Gupta 2012.",
+      "Red line: simulated mean; shaded ribbon: 5th-95th percentile (n = 200)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 3 -- Covariate relationships on CL and Vc
+
+```{r figure-3, fig.height = 6.5}
+# Replicates Figure 3A and 3B of Gupta 2012: individual simulated CL and Vc vs
+# significant baseline covariates overlaid with the typical-value curve.
+ind_pk <- sim |>
+  dplyr::filter(treatment == "3.6 mg/kg q3w (Cycle 4, steady state)") |>
+  dplyr::group_by(id) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(TUM_CM = TUM_SLD / 10)
+
+cov_long <- dplyr::bind_rows(
+  tibble::tibble(
+    panel = "CL vs Body Weight (kg)",
+    x     = ind_pk$WT,
+    y     = ind_pk$cl,
+    ypred = 0.70 * (ind_pk$WT / 70)^0.44
+  ),
+  tibble::tibble(
+    panel = "CL vs Albumin (g/L)",
+    x     = ind_pk$ALB,
+    y     = ind_pk$cl,
+    ypred = 0.70 * (ind_pk$ALB / 40)^(-0.46)
+  ),
+  tibble::tibble(
+    panel = "CL vs AST (U/L)",
+    x     = ind_pk$AST,
+    y     = ind_pk$cl,
+    ypred = 0.70 * (ind_pk$AST / 31)^0.10
+  ),
+  tibble::tibble(
+    panel = "CL vs Tumor Burden (cm)",
+    x     = ind_pk$TUM_CM,
+    y     = ind_pk$cl,
+    ypred = 0.70 * (ind_pk$TUM_CM / 8)^0.06
+  ),
+  tibble::tibble(
+    panel = "Vc vs Body Weight (kg)",
+    x     = ind_pk$WT,
+    y     = ind_pk$vc,
+    ypred = 3.33 * (ind_pk$WT / 70)^0.54
+  )
+)
+
+ggplot(cov_long, aes(x = x, y = y)) +
+  geom_point(alpha = 0.45, shape = 1, size = 1.6) +
+  geom_line(aes(y = ypred), color = "#1f618d", linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free", ncol = 2) +
+  labs(
+    x = "Baseline Covariate Value",
+    y = "Individual PK Parameter (L/day or L)",
+    title = "Figure 3A-B -- Covariate relationships for T-DM1 CL and Vc",
+    caption = paste(
+      "Replicates Figure 3A-B of Gupta 2012.",
+      "Points: simulated individual parameters (n = 200); blue line: typical-value curve."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Sensitivity analysis of steady-state AUC and Cmax
+
+```{r figure-4, fig.height = 6}
+# Replicates Figure 4A and 4B of Gupta 2012: impact of 5th and 95th percentile
+# covariate values on steady-state AUC and Cmax at 3.6 mg/kg q3w.
+sens_conc <- sim_sens |>
+  dplyr::filter(time >= 84, !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, scenario)
+
+sens_dose <- events_sens |>
+  dplyr::filter(evid == 1L, time == 84) |>
+  dplyr::select(id, time, amt, scenario)
+
+sens_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sens_conc, Cc ~ time | scenario + id,
+                     concu = "ug/mL", timeu = "day"),
+    PKNCA::PKNCAdose(sens_dose, amt ~ time | scenario + id,
+                     doseu = "mg"),
+    intervals = data.frame(start = 84, end = 105, cmax = TRUE, auclast = TRUE)
+  )
+)
+
+sens_wide <- as.data.frame(sens_nca$result) |>
+  dplyr::select(scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(sens_scenarios, by = "scenario")
+
+base_auc  <- sens_wide$auclast[sens_wide$scenario == "Typical"]
+base_cmax <- sens_wide$cmax[sens_wide$scenario == "Typical"]
+
+sens_wide <- sens_wide |>
+  dplyr::mutate(
+    auc_pct  = 100 * (auclast / base_auc - 1),
+    cmax_pct = 100 * (cmax / base_cmax - 1)
+  )
+
+# Deterministic assertions against Gupta 2012 Figure 4 typical-value metrics:
+# Published Base AUC = 362.1 ug*day/mL (simulated 360.0 from rounded CL = 0.70),
+# Published Base Cmax = 77.4 ug/mL (simulated 76.6 for 90-min infusion),
+# Published WT 48/103 kg AUC change = -19% / +24.1%, Cmax change = -16.1% / +19.7%.
+stopifnot(
+  abs(base_auc / 362.1 - 1) < 0.02,
+  abs(base_cmax / 77.4 - 1) < 0.02,
+  abs(sens_wide$auc_pct[sens_wide$scenario == "WT_48"] - (-19.0)) < 0.5,
+  abs(sens_wide$auc_pct[sens_wide$scenario == "WT_103"] - 24.1) < 0.5,
+  abs(sens_wide$cmax_pct[sens_wide$scenario == "WT_48"] - (-16.1)) < 0.5,
+  abs(sens_wide$cmax_pct[sens_wide$scenario == "WT_103"] - 19.7) < 0.5
+)
+
+tornado_df <- sens_wide |>
+  dplyr::filter(covariate != "Reference") |>
+  dplyr::group_by(covariate) |>
+  dplyr::summarise(
+    auc_lo  = min(auclast),
+    auc_hi  = max(auclast),
+    cmax_lo = min(cmax),
+    cmax_hi = max(cmax),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    covariate = factor(
+      covariate,
+      levels = c("Tumor Burden", "AST", "Albumin", "Body Weight")
+    )
+  )
+
+tornado_long <- dplyr::bind_rows(
+  tornado_df |>
+    dplyr::transmute(
+      metric    = "A. Steady-State AUC (ug*day/mL)",
+      covariate = covariate,
+      lo        = auc_lo,
+      hi        = auc_hi,
+      ref       = base_auc
+    ),
+  tornado_df |>
+    dplyr::transmute(
+      metric    = "B. Steady-State Cmax (ug/mL)",
+      covariate = covariate,
+      lo        = cmax_lo,
+      hi        = cmax_hi,
+      ref       = base_cmax
+    )
+)
+
+ggplot(tornado_long) +
+  geom_segment(
+    aes(x = lo, xend = hi, y = covariate, yend = covariate),
+    color = "#3b73b9",
+    linewidth = 7,
+    alpha = 0.75
+  ) +
+  geom_vline(aes(xintercept = ref), linewidth = 0.8, color = "#1b2631") +
+  facet_wrap(~metric, scales = "free_x", ncol = 1) +
+  labs(
+    x = "Steady-State Exposure",
+    y = NULL,
+    title = "Figure 4 -- Covariate sensitivity of steady-state T-DM1 exposure",
+    caption = paste(
+      "Replicates Figure 4 of Gupta 2012 (5th-95th percentile covariate ranges at 3.6 mg/kg q3w).",
+      sprintf("Vertical line: typical patient (AUC = %.1f ug*day/mL; Cmax = %.1f ug/mL).",
+              base_auc, base_cmax)
+    )
+  ) +
+  theme_bw()
+```
+
+```{r figure-4-table}
+sens_wide |>
+  dplyr::filter(covariate != "Reference") |>
+  dplyr::select(covariate, level, auclast, auc_pct, cmax, cmax_pct) |>
+  dplyr::mutate(
+    auclast  = round(auclast, 1),
+    auc_pct  = round(auc_pct, 1),
+    cmax     = round(cmax, 1),
+    cmax_pct = round(cmax_pct, 1)
+  ) |>
+  dplyr::rename(
+    "Covariate"           = covariate,
+    "5th / 95th Value"    = level,
+    "AUCss (ug*day/mL)"   = auclast,
+    "AUC % Change"        = auc_pct,
+    "Cmax,ss (ug/mL)"     = cmax,
+    "Cmax % Change"       = cmax_pct
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated steady-state exposure sensitivity across 5th-95th percentile",
+      "covariate values (typical reference: AUCss =", round(base_auc, 1),
+      "ug*day/mL, Cmax,ss =", round(base_cmax, 1), "ug/mL)."
+    ),
+    align = c("l", "l", "r", "r", "r", "r")
+  )
+```
+
+# PKNCA validation
+
+We run PKNCA across both treatment arms (`3.6 mg/kg q3w (Single dose)` over
+days 0 to `Inf` for `Cmax`, `Tmax`, `AUC0-inf`, and terminal half-life; and
+`3.6 mg/kg q3w (Cycle 4, steady state)` over days 63 to 84 for steady-state
+`Cmax`, `AUC0-tau`, and `Cmin`).
+
+```{r pknca}
+# Keep only non-missing concentrations; floor tiny negative LSODA tail noise
+# while retaining time = 0 (pre-infusion Cc = 0).
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) for single-dose intervals.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- tibble::tribble(
+  ~treatment,                              ~start, ~end, ~cmax, ~tmax, ~cmin, ~auclast, ~aucinf.obs, ~half.life,
+  "3.6 mg/kg q3w (Single dose)",                0,  Inf,  TRUE,  TRUE, FALSE,    FALSE,        TRUE,       TRUE,
+  "3.6 mg/kg q3w (Cycle 4, steady state)",     63,   84,  TRUE, FALSE,  TRUE,     TRUE,       FALSE,      FALSE
+) |>
+  as.data.frame()
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Gupta 2012 reports a median terminal half-life of **4.5 days** (range 2.4-7.3
+days; Results p. 697) and typical steady-state 3.6 mg/kg q3w exposure of
+**AUC = 362.1 ug\*day/mL** (5th-95th percentile range 230-539 ug\*day/mL) and
+**Cmax = 77.4 ug/mL** (5th-95th percentile range 58.9-97.6 ug/mL) in Figure 4.
+In a linear two-compartment model, steady-state `AUC0-tau` equals single-dose
+`AUC0-inf`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                              ~cmax, ~auclast, ~aucinf.obs, ~half.life,
+  "3.6 mg/kg q3w (Single dose)",              NA,       NA,       362.1,        4.5,
+  "3.6 mg/kg q3w (Cycle 4, steady state)",  77.4,    362.1,          NA,         NA
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ug/mL",
+    auclast    = "ug*day/mL",
+    aucinf.obs = "ug*day/mL",
+    half.life  = "day"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (n = 200 per arm) vs. published Gupta 2012 PK exposure metrics. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-summary-checks}
+# Check cohort-level simulated metrics against Gupta 2012 targets with ample
+# Monte Carlo headroom across solver thread counts (typical-value assertions
+# are checked tightly in the Figure 4 chunk above).
+nca_tbl <- as.data.frame(nca_res$result)
+med_hl   <- median(nca_tbl$PPORRES[nca_tbl$PPTESTCD == "half.life"], na.rm = TRUE)
+med_auc  <- median(nca_tbl$PPORRES[nca_tbl$PPTESTCD == "auclast"], na.rm = TRUE)
+med_cmax <- median(nca_tbl$PPORRES[nca_tbl$PPTESTCD == "cmax" &
+                                   nca_tbl$treatment == "3.6 mg/kg q3w (Cycle 4, steady state)"],
+                   na.rm = TRUE)
+
+# Expected medians sit near 4.4 days, 360 ug*day/mL, and 77 ug/mL; +/-15%
+# headroom covers cohort-sampling variation across thread counts while still
+# catching any unit, dose, or structural mis-specification.
+stopifnot(
+  abs(med_hl / 4.5 - 1) < 0.15,
+  abs(med_auc / 362.1 - 1) < 0.15,
+  abs(med_cmax / 77.4 - 1) < 0.15
+)
+
+# Typical analytical distribution and terminal half-lives vs Gupta 2012 p. 697
+# (reported median t1/2,dist = 13.9 h, t1/2,term = 4.5 days).
+kel_typ <- 0.70 / 3.33
+k12_typ <- 0.78 / 3.33
+k21_typ <- 0.78 / 0.89
+b_typ   <- kel_typ + k12_typ + k21_typ
+c_typ   <- kel_typ * k21_typ
+alpha_typ <- (b_typ + sqrt(b_typ^2 - 4 * c_typ)) / 2
+beta_typ  <- (b_typ - sqrt(b_typ^2 - 4 * c_typ)) / 2
+t12_dist_h <- log(2) / alpha_typ * 24
+t12_term_d <- log(2) / beta_typ
+stopifnot(
+  abs(t12_dist_h / 13.9 - 1) < 0.05,
+  abs(t12_term_d / 4.5 - 1) < 0.05
+)
+```
+
+For the typical reference patient (70 kg, 40 g/L albumin, 31 U/L AST, 80 mm
+tumor burden), the model yields a distribution half-life of
+`r sprintf("%.1f", t12_dist_h)` hours (reported median 13.9 hours, range
+8.3-26.7 hours) and a terminal half-life of `r sprintf("%.2f", t12_term_d)`
+days (reported median 4.5 days, range 2.4-7.3 days). All PKNCA cohort
+comparisons fall well within the 20% tolerance of the published values.
+
+# Assumptions and deviations
+
+- **Unreported off-diagonal OMEGA covariance:** Gupta 2012 Methods (p. 695) and
+  Results (p. 696) state that a nondiagonal OMEGA matrix was implemented using
+  the NONMEM `BLOCK` option to estimate correlation between random effects.
+  However, Table III reports only the three diagonal %CV estimates (`CL` 21.0%,
+  `Vc` 13.2%, `Vp` 50.4%; `Q` marked `NA`) and does not report any off-diagonal
+  covariance or correlation value, nor which subset of random effects entered
+  the block. The packaged model therefore encodes diagonal log-normal variances
+  `omega^2 = log(CV^2 + 1)` without inventing unreported off-diagonal terms.
+- **Tumor burden units (`TUM_SLD`):** Gupta 2012 reports baseline tumor burden
+  (sum of longest diameters of target lesions) in cm with reference 8 cm. To
+  match the canonical `TUM_SLD` unit (mm), the model normalizes by `80` mm
+  (`(TUM_SLD / 80)^0.06`), which is algebraically identical when input tumor
+  burden is converted via `TUM_SLD_mm = tumor_burden_cm * 10`.
+- **Infusion duration:** Gupta 2012 Methods (p. 693) specifies 90-minute IV
+  infusions in both phase II trials (TDM4258g and TDM4374g); simulations use a
+  90-minute (0.0625 day) infusion across all cycles.
+- **Rounding of Table III CL estimate:** Table III reports `CL = 0.70 L/d` to
+  two decimal places, giving a typical steady-state AUC of
+  `252 / 0.70 = 360.0 ug*day/mL` versus `362.1 ug*day/mL` annotated in Figure 4
+  (a 0.6% difference consistent with an unrounded `CL` near `0.696 L/day`).
+- **Virtual cohort covariates:** Individual-level trial covariates and their
+  joint correlation structure are not published; virtual cohorts draw
+  independent marginal distributions calibrated to Table II means/SDs and
+  Figure 4 5th-95th percentiles. Sex percentage is not tabulated in Table II.
+- **Errata and supplement check:** CrossRef and EuropePMC records for DOI
+  `10.1177/0091270011403742` (PMID 21953571) were checked on 2026-12-19; no
+  errata, corrigenda, or supplementary files were identified.
