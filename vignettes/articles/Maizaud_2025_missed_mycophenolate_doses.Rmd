@@ -775,9 +775,60 @@ stopifnot(nrow(half_dose) >= 3L, all(half_dose$rel_pct > 0), all(half_dose$rel_p
   value at `ACMPAG_CC = 1` and a unit AUC ratio. At the S1 covariate defaults the
   realised typical CL/F is
   `2.87 * 0.54^-0.09 * (588.8/53)^0.68 = 15.60 L/h`, which is what reproduces
-  Table 2 (`750 / 15.60 = 48.1` vs. the published 47.6). A *centered* reading
-  would give 2.87 L/h and an AUC of about 261 mg*h/L at 750 mg -- wrong by 5.5x --
-  so the uncentered reading is independently confirmed by the paper's own numbers.
+  Table 2 (`750 / 15.60 = 48.1` vs. the published 47.6, and Table 2's three Rong
+  steady-state AUCs are exactly linear in dose at `1 / 15.75 L/h`). A *centered*
+  reading would give 2.87 L/h and an AUC of about 261 mg*h/L at 750 mg -- wrong
+  by 5.5x. **The Rong 2019 abstract settles this in favour of the uncentered
+  reading**, which is the one point of the four vanHest defect classes that the
+  abstract does resolve. It reports apparent oral clearance as **16.5 L/h in the
+  base model** and **2.87 L/h (RSE 42.3%) in the final model**, and states that
+  the two covariates "reduced mycophenolic acid apparent oral clearance from 16.5
+  (base model) to 2.87 L/h". A covariate term centred on a cohort reference value
+  equals 1 at that reference, so it cannot move a typical value from 16.5 to
+  2.87; an uncentered power term can, because it re-anchors the intercept to
+  `ACMPAG_CC = 1` and a unit ratio. The realised 15.60 L/h matches the base
+  model's 16.5 L/h to 6% and sits inside the 11.9-26.3 L/h the abstract cites for
+  comparable corticosteroid-based patients. Read instead as a clearance, 2.87 L/h
+  would put this cohort's own 1.4 g/day of MMF at an AUC(0-12h) near
+  240 mg*h/L, several times the 30-60 mg*h/L therapeutic band -- yet the abstract
+  does present 2.87 L/h as a population mean and rests its dose-reduction
+  conclusion on it being below the literature range.
+- **Rong 2019 swept for the four defect classes found in van Hest.** Correcting
+  `vanHest_2005_mycophenolic_acid` against its primary turned up four classes of
+  transcription defect, none of which the S1-versus-Table-1 cross-check could
+  see. `Rong_2019_mycophenolic_acid` rests on the same two Maizaud sources, so
+  each class was re-checked against everything obtainable -- the S1 `mrgsolve`
+  code, Maizaud 2025 Table 1 and Table 2, and the Rong 2019 abstract. Two are
+  settled and two are not:
+    - *Inverted or mis-anchored covariate indicator* -- **correct**. Rong's model
+      has no binary or categorical covariate, so there is no indicator to invert,
+      and the anchoring of the two continuous power terms is confirmed uncentered
+      by the abstract's base-to-final clearance shift (bullet above).
+    - *Residual error on the wrong scale* -- **correct**. The S1 `[TABLE]` block
+      computes `DV = (CENT/VC) * (1 + EPS(1)) + EPS(2)`, a proportional term on
+      the prediction plus an additive term in mg/L, both on the untransformed
+      concentration scale. A proportional term of that form cannot sit on
+      log-transformed data, which is exactly what went wrong for van Hest, and
+      Table 1's footnote defines its `sigma` and `omega` entries as SDs. The
+      magnitudes 0.32 and 0.08 mg/L nonetheless have only one source, Table 1,
+      because the S1 `[SIGMA]` block carries Maizaud's decreased 0.0001 variances.
+    - *Missing dose or unit conversion factor* -- **not verifiable without the
+      full text**, and the highest remaining risk, since this is the class that
+      cost van Hest a factor of 0.739. The S1 doses `amt = 1000` straight into its
+      `GUT` compartment with no conversion, and the abstract gives the cohort's
+      dose "as mycophenolate mofetil" (1.4 +/- 0.5 g/day), which against the
+      realised CL/F of 15.60 L/h implies an AUC(0-12h) of 44.9 mg*h/L -- inside the
+      therapeutic band, so consistent with nominal MMF dosing. But no available
+      source says whether Rong converted MMF doses to their MPA content before
+      estimating, as van Hest did; if it did, this model needs
+      `f(depot) <- 0.739`.
+    - *Variability taken from the wrong model column* -- **not verifiable without
+      the full text**. The abstract confirms Rong 2019 reports a base model and a
+      final model, so it has the same two-column layout that put van Hest's
+      *structural*-model inter-occasion variances into this package. Both of the
+      available sources for the six IIV variances are Maizaud's and agree with
+      each other on scale, which fixes nothing about provenance. Tlag and V2/F
+      also carry the identical variance 1.16 in both.
 - **The MPAG:MPA AUC ratio is formed inside `model()`.** Rong 2019 prints one
   covariate (the dose-normalised MPAG:MPA AUC ratio). It is registered here as the
   two component canonicals `AUC_MPAG` and `AUC_MPA` -- joining the existing 17-member

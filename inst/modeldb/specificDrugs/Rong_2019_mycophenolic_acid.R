@@ -1,5 +1,5 @@
 Rong_2019_mycophenolic_acid <- function() {
-  description <- "Two-compartment population PK model with first-order absorption and an absorption lag time for mycophenolic acid (MPA, the active moiety of mycophenolate mofetil MMF) in stable adult kidney transplant recipients co-treated with immediate-release tacrolimus and free of corticosteroids (Rong 2019). Apparent clearance CL/F carries two metabolite-exposure covariates: a power effect of the acyl mycophenolic acid glucuronide trough concentration (ACMPAG_CC, exponent -0.09) and a power effect of the dose-normalised MPAG-to-MPA AUC ratio (formed inside model() as AUC_MPAG / AUC_MPA, exponent 0.68). Inter-individual variability is log-normal on all six structural parameters. Transcribed from the executable mrgsolve source distributed as S1 File of Maizaud 2025, which re-implements the Rong 2019 model; the Rong 2019 primary publication was not available at extraction time (see vignette Errata)."
+  description <- "Two-compartment population PK model with first-order absorption and an absorption lag time for mycophenolic acid (MPA, the active moiety of mycophenolate mofetil MMF) in stable adult kidney transplant recipients co-treated with immediate-release tacrolimus and free of corticosteroids (Rong 2019). Apparent clearance CL/F carries two metabolite-exposure covariates: a power effect of the acyl mycophenolic acid glucuronide trough concentration (ACMPAG_CC, exponent -0.09) and a power effect of the dose-normalised MPAG-to-MPA AUC ratio (formed inside model() as AUC_MPAG / AUC_MPA, exponent 0.68). Inter-individual variability is log-normal on all six structural parameters. Transcribed from the executable mrgsolve source distributed as S1 File of Maizaud 2025, which re-implements the Rong 2019 model. The Rong 2019 full text is still unobtained; its abstract has been read and corroborates the uncentered covariate form, confirms the structural model and the estimation software, and supplies the cohort demographics, but it does not settle whether mycophenolate mofetil doses were converted to mycophenolic acid equivalents before estimation, nor which model column the variability terms come from (see vignette Errata)."
   reference <- paste(
     "Rong Y, Mayo P, Ensom MHH, Kiang TKL. Population pharmacokinetics of",
     "mycophenolic acid co-administered with tacrolimus in corticosteroid-free",
@@ -48,12 +48,25 @@ Rong_2019_mycophenolic_acid <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters CL/F as an uncentered power term ACMPAG_CC^(-0.09), so the typical",
-        "value lka/lcl parameter lcl = log(2.87) is an INTERCEPT rather than a typical",
+        "Enters CL/F as an uncentered power term ACMPAG_CC^(-0.09), so lcl =",
+        "log(2.87) is an INTERCEPT rather than a typical",
         "clearance: with the source default covariates the realised CL/F is",
         "2.87 * 0.54^(-0.09) * (588.8/53)^0.68 = 15.60 L/h, which reproduces the",
         "steady-state AUC0-12h values of Maizaud 2025 Table 2 to within 1-3% across",
-        "all three Rong dose arms. The default value 0.54 mg/L is the mrgsolve",
+        "all three Rong dose arms. The Rong 2019 abstract corroborates the",
+        "uncentered reading: it reports apparent oral clearance as 16.5 L/h in the",
+        "BASE model and 2.87 L/h (RSE 42.3%) in the FINAL model, and says the two",
+        "covariates 'reduced mycophenolic acid apparent oral clearance from 16.5",
+        "(base model) to 2.87 L/h'. A covariate term centred on a cohort reference",
+        "value is 1 at that reference and so cannot move a typical value from 16.5",
+        "to 2.87; an uncentered power term can, because it re-anchors the intercept",
+        "to ACMPAG_CC = 1 and a unit AUC ratio. The realised 15.60 L/h also matches",
+        "the base model's 16.5 L/h to 6% and falls inside the 11.9-26.3 L/h the",
+        "abstract cites for comparable corticosteroid-based patients, whereas 2.87",
+        "L/h taken as a clearance would put a 1.4 g/day MMF cohort at an AUC0-12h",
+        "near 240 mg*h/L, several times the 30-60 mg*h/L therapeutic band. The",
+        "abstract nonetheless presents 2.87 L/h as a population-mean clearance and",
+        "builds its dose-reduction conclusion on it. The default value 0.54 mg/L is the mrgsolve",
         "'@covariates' default in Maizaud 2025 S1 File; its provenance (presumably a",
         "Rong 2019 cohort median trough) is not stated in any available source. The S1",
         "annotation text reads 'Mycophenolic acid glucuronide C0' while both the",
@@ -111,17 +124,25 @@ Rong_2019_mycophenolic_acid <- function() {
     species = "human",
     n_subjects = 27L,
     n_studies = 1L,
+    sex_female_pct = 59,
+    age_range = "47 +/- 13 y (mean +/- SD)",
+    weight_median = "70 +/- 16 kg (mean +/- SD)",
     disease_state = "stable adult kidney transplant recipients, corticosteroid-free",
-    co_medication = "immediate-release tacrolimus as the concomitant calcineurin inhibitor",
-    dose_range = "500-1000 mg MMF BID in the Maizaud 2025 simulations",
+    co_medication = "immediate-release tacrolimus as the concomitant calcineurin inhibitor, 5 +/- 3 mg/day",
+    renal_function = "estimated glomerular filtration rate 61 +/- 16 mL/min/1.73 m2; serum creatinine 102 +/- 27 umol/L (mean +/- SD)",
+    dose_range = "1.4 +/- 0.5 g/day of mycophenolate mofetil in the Rong 2019 cohort; 500-1000 mg MMF BID in the Maizaud 2025 simulations",
     notes = paste(
-      "Population described in Maizaud 2025 Methods 2.1: 'The first model, published",
-      "by Rong et al. [27], was developed from 27 stable adult kidney transplant",
-      "recipients co-treated with immediate-release tacrolimus.' The",
-      "corticosteroid-free status comes from the Rong 2019 title as reproduced in the",
-      "Maizaud 2025 S1 File section heading. Detailed baseline demographics",
-      "(age, weight, sex, race) are in the Rong 2019 primary publication, which was",
-      "not available at extraction time."
+      "Demographics are the Rong 2019 abstract's own figures, all as mean +/- SD:",
+      "27 subjects of whom 16 were female (the 59% here), age 47 +/- 13 y,",
+      "weight 70 +/- 16 kg, height 165 +/- 9 cm, albumin 43 +/- 4 g/L, serum",
+      "creatinine 102 +/- 27 umol/L, eGFR 61 +/- 16 mL/min/1.73 m2, mycophenolic",
+      "acid dosage 1.4 +/- 0.5 g/day 'as mycophenolate mofetil', and",
+      "immediate-release tacrolimus 5 +/- 3 mg/day. The estimation software was",
+      "MonolixSuite-2018R1 (Rong 2019 Methods; Maizaud 2025 Table 1 agrees).",
+      "Race is not reported in the abstract. The Rong 2019 FULL TEXT remains",
+      "unobtained, so the parameter values below are still a Maizaud 2025 S1",
+      "transcription; see vignette Errata for what the abstract does and does not",
+      "settle."
     )
   )
 
@@ -141,9 +162,17 @@ Rong_2019_mycophenolic_acid <- function() {
     e_auc_mpag_mpa_cl  <-  0.68; label("Power exponent of the MPAG:MPA AUC ratio on CL/F (unitless)")   # S1 'B2 : 0.68 : covariate parameter estimate'
 
     # IIV. S1 '[OMEGA] @annotated' entries are VARIANCES; Maizaud 2025 Table 1
-    # reports the same quantities as SDs (omega). All six cross-check: Table 1
+    # reports the same quantities as SDs, as its own footnote states ("omega:
+    # inter-individual variability (SD)"). All six cross-check: Table 1
     # omega^2 = 0.99^2 = 0.980, 0.18^2 = 0.032, 1.08^2 = 1.166, 0.23^2 = 0.053,
     # 0.27^2 = 0.073, 1.08^2 = 1.166 against S1 0.98 / 0.03 / 1.16 / 0.05 / 0.07 / 1.16.
+    # Both sources are Maizaud's, so they fix the SCALE but not which column of
+    # Rong 2019 the values came from. The abstract reports a base model and a
+    # final model (apparent oral clearance 16.5 and 2.87 L/h), so Rong 2019 has
+    # the same two-column layout that put the structural-model inter-occasion
+    # variances into vanHest_2005_mycophenolic_acid; whether these six are the
+    # final model's cannot be checked without the full text. Note also that Tlag
+    # and V2/F carry the identical variance 1.16 in both sources.
     etaltlag ~ 1.16  # S1 'ETATlag : 1.16 : IIV on Tlag'; Table 1 'omega Tlag=1.08'
     etalka   ~ 0.98  # S1 'ETAKA : 0.98 : IIV on Ka absorbance'; Table 1 'omega Ka=0.99'
     etalcl   ~ 0.05  # S1 'ETACL : 0.05 : IIV on apparent clearance'; Table 1 'omega CL/F=0.23'
@@ -156,6 +185,14 @@ Rong_2019_mycophenolic_acid <- function() {
     # substituted for its own simulations (Methods 2.1: 'residual variability was
     # fixed at a minimal value (sigma = 0.001) to isolate the influence of
     # inter-individual variability and covariates on exposure').
+    # The error is on the UNTRANSFORMED concentration scale: the S1 '[TABLE]' block
+    # computes DV = (CENT/VC) * (1 + EPS(1)) + EPS(2), a proportional term times the
+    # prediction plus an additive term in mg/L. A proportional term of that form
+    # cannot sit on log-transformed data, which is what distinguishes this from the
+    # log-scale sigma that vanHest_2005_mycophenolic_acid had to be corrected for.
+    # The MAGNITUDES, however, appear only in Maizaud 2025 Table 1 -- the S1
+    # '[SIGMA]' block carries Maizaud's decreased 0.0001 variances instead -- so they
+    # have no second source.
     propSd <- 0.32; label("Proportional residual error (fraction)") # Table 1 'Original proportional error sigma =0.32'
     addSd  <- 0.08; label("Additive residual error (mg/L)")         # Table 1 'Original additive error sigma =0.08 mg/L'
   })
@@ -183,8 +220,16 @@ Rong_2019_mycophenolic_acid <- function() {
     k21 <- q / vp
 
     # ODE system. MMF is dosed into the depot; MPA appears in the central
-    # compartment. The MMF-to-MPA molar conversion is absorbed into the apparent
-    # parameters CL/F and V/F, so dose amounts stay in mg of MMF.
+    # compartment. Dose amounts are nominal milligrams of MMF and carry no
+    # f(depot): the S1 File doses amt = 1000 straight into its GUT compartment,
+    # and the Rong 2019 abstract gives the cohort's dose "as mycophenolate
+    # mofetil" (1.4 +/- 0.5 g/day), which against the realised CL/F of 15.60 L/h
+    # puts the cohort at an AUC0-12h of 700 / 15.60 = 44.9 mg*h/L, inside the
+    # 30-60 mg*h/L therapeutic band. What no available source states is whether
+    # Rong 2019 converted MMF doses to their MPA content before estimating, as
+    # van Hest 2005 did with a factor of 0.739. If it did, CL/F and V/F are
+    # referenced to the MPA amount and this model needs f(depot) <- 0.739; the
+    # sentence that would settle it is in the unobtained full text.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
