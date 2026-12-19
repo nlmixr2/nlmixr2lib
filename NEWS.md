@@ -2,6 +2,8 @@
 
 # development version
 
+- Re-extract Widmer 2006 imatinib ([doi:10.1111/j.1365-2125.2006.02719.x](https://doi.org/10.1111/j.1365-2125.2006.02719.x)) with its 2010 erratum ([doi:10.1111/j.1365-2125.2010.03738.x](https://doi.org/10.1111/j.1365-2125.2010.03738.x)) from the primary paper: `Widmer_2006_imatinib` now implements the final saturable alpha-1 acid glycoprotein binding model (n = 51, Table 2, Eqs. 10-11, Appendix IV), `Widmer_2006_imatinib_agp_renal` adds the Appendix IV n = 47 Cockcroft-Gault creatinine clearance effects on CLu and Vd, `Widmer_2006_imatinib_demographic` implements the n = 59 demographic covariates model (WT, AGE, SEXF, TUMTP_GIST), and the Yang 2025 covariate-free base model moves to `Widmer_2006_imatinib_base` (with `Yang_2025_imatinib_external_evaluation.Rmd` updated accordingly).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

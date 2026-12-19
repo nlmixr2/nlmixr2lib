@@ -1,0 +1,799 @@
+---
+title: "Imatinib and alpha-1 acid glycoprotein (Widmer 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imatinib and alpha-1 acid glycoprotein (Widmer 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Widmer et al. (2006) developed two primary one-compartment oral population
+pharmacokinetic (PK) models for imatinib in adult oncology patients, together
+with a subpopulation renal-function analysis in Appendix IV:
+
+1. **`Widmer_2006_imatinib`** (canonical primary model, `n = 51`): final
+   mechanistic saturable alpha-1 acid glycoprotein (AGP) plasma protein binding
+   model (Table 2, Equations 10-11, Appendix IV, and the 2010 erratum
+   PMC2911563). Only unbound imatinib (`Cu`, in mg/L per the 2010 erratum) is
+   eliminated via apparent unbound clearance `CLu/F`, with linear body-weight
+   (`WT`) and diagnosis (`TUMTP_GIST`) covariates on `CLu/F`.
+2. **`Widmer_2006_imatinib_agp_renal`** (Appendix IV renal subpopulation model,
+   `n = 47`): extends `Widmer_2006_imatinib` by encoding the printed Appendix IV
+   linear Cockcroft-Gault creatinine clearance (`CRCL`, raw mL/min, Equation 5,
+   centered at 75 mL/min) effects on `CLu/F` (`+336 L/h`, `Delta OF = -5.7`) and
+   `Vd/F` (`+168 L`, `Delta OF = -7.0`).
+3. **`Widmer_2006_imatinib_demographic`** (Demographic covariates model,
+   `n = 59`): one-compartment total-concentration model (Table 2, Equations 1-4,
+   and Appendix I) with additive linear body-weight (`WT`), sex (`SEXF` via
+   `q = 1 - SEXF`), age (`AGE`), and diagnosis (`TUMTP_GIST`) effects on
+   apparent oral clearance `CL/F`.
+
+A fourth file, **`Widmer_2006_imatinib_base`**, preserves the covariate-free
+base model transcribed from Table 1 of Yang et al. (2025) so that
+`Yang_2025_imatinib_external_evaluation.Rmd` continues to reproduce the exact
+model evaluated in that secondary review.
+
+* Citation: `r rxode2::rxode(readModelDb("Widmer_2006_imatinib"))$reference`
+* Primary article: [Br J Clin Pharmacol. 2006;62(1):97-112](https://doi.org/10.1111/j.1365-2125.2006.02719.x)
+* Published erratum: [Br J Clin Pharmacol. 2010;70(2):316 (PMC2911563)](https://doi.org/10.1111/j.1365-2125.2010.03738.x)
+
+# Population
+
+The study enrolled 59 adult outpatients at University Hospital, Lausanne,
+Switzerland, providing 321 steady-state plasma imatinib samples (median 4
+samples per patient, range 1-14; observed total concentrations 67 to 11221
+ng/mL, measured by validated reversed-phase HPLC with LLOQ 50 ng/mL). Five
+patients also underwent intensive sampling (9 blood draws over 0-8 h plus 4
+PBMC intracellular samples). Baseline characteristics from Table 1 (p. 99):
+
+* **Diagnosis**: 38 gastrointestinal stromal tumor (GIST), 20 chronic myeloid
+  leukemia (CML), 1 acute lymphoblastic leukemia (ALL).
+* **Sex**: 33 men, 26 women (44.1% female).
+* **Age**: median 55 years (range 20-79 years); population centering mean 50
+  years (Methods p. 100).
+* **Body weight**: median 71 kg (range 44-110 kg); population centering mean 70
+  kg (Methods p. 100).
+* **Height**: median 172 cm (range 152-189 cm).
+* **Dosing**: oral imatinib 150-800 mg total daily dose under steady-state
+  conditions (unchanged dosage for at least 1 month).
+* **Plasma AGP (`AAG`)**: measured in 51 patients (278 samples; immunoturbidimetric
+  COBAS INTEGRA 400 assay, LLOQ 0.16 g/L), median 0.9 g/L (range 0.4-3.2 g/L;
+  population centering mean 0.95 g/L, Methods p. 100).
+* **Renal function (`CRCL`)**: Cockcroft-Gault creatinine clearance available
+  alongside AGP in 47 patients (271 samples), population centering mean 75
+  mL/min (Methods p. 101; range not tabulated).
+* **Other biological covariates screened**: `MDR1` 3435C>T genotype (`n = 36`,
+  245 samples: 5 CC, 22 CT, 9 TT) and urinary 6beta-hydroxycortisol/cortisol
+  ratio for CYP3A4 activity (`n = 39`, 154 samples; median 3.6, range 0.7-38.5);
+  neither reached statistical significance (Appendix IV).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Widmer_2006_imatinib"))$population`.
+
+# Source trace
+
+Every `ini()` line in the model files carries an inline trailing comment naming
+its source location. The table below consolidates the provenance for all three
+primary models.
+
+| Model(s) | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Demographic | `lcl` (`CL/F`) | `log(14.3)` (14.3 L/h, SE 7.1%) | Table 2, p. 103 (Appendix I final row: 12.8 L/h) |
+| Demographic | `lvc` (`Vd/F`) | `log(347)` (347 L, SE 17.9%) | Table 2, p. 103 (Appendix I final row: 258 L) |
+| Demographic | `lka` (`ka`) | `log(0.61)` (0.61 1/h, SE 30.0%) | Table 2, p. 103 (Appendix I final row: 0.437 1/h) |
+| Demographic | `e_wt_cl` (`theta_1`) | `12.7` L/h per `(WT - 70)/70` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `e_sexf_cl` (`theta_2`) | `0.8` L/h (`q = 1 - SEXF`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `e_age_cl` (`theta_3`) | `-2.1` L/h per `(AGE - 50)/50` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `e_tumtp_gist_cl` (`theta_4`) | `-1.0` L/h (`p = TUMTP_GIST`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `etalcl`, `etalvc` | `0.12186` (36% CV), `0.33426` (63% CV) | Table 2 (p. 103), Eq. 14 (`log(CV^2 + 1)`) |
+| Demographic | `propSd` (`sigma`) | `0.31` (31% CV, SE 20.3%) | Table 2 (p. 103), Eq. 15 (p. 101) |
+| AGP & AGP-renal | `lcl` (`CLu/F`) | `log(1310)` (1310 L/h, SE 13.1%) | Table 2, p. 103 (Appendix IV `n = 51` BW+diag: 1180 L/h) |
+| AGP & AGP-renal | `lvc` (`Vd/F`) | `log(301)` (301 L, SE 7.8%) | Table 2, p. 103 (Appendix IV `n = 51` BW+diag: 324 L) |
+| AGP & AGP-renal | `lka` (`ka`) | `log(0.61)` (0.61 1/h, SE 18.9%) | Table 2, p. 103 |
+| AGP & AGP-renal | `lkd` (`Kd`) | `log(0.0897)` (0.0897 mg/L; Table 2: 0.090, SE 14.3%) | Results p. 105 (`8.97e-2 mg/L`), Table 2 p. 103 |
+| AGP & AGP-renal | `l_agp` (`L`) | `11.7` mg/L per g/L AGP | Methods pp. 100-101 (`1000 * 493.6 / 42000`), 2010 Erratum PMC2911563 |
+| AGP & AGP-renal | `e_wt_cl` (`theta_1`) | `1000` L/h per `(WT - 70)/70` | Appendix IV `n = 51` BW row (p. 109) |
+| AGP & AGP-renal | `e_tumtp_gist_cl` (`theta_2`) | `-120` L/h (`p = TUMTP_GIST`) | Appendix IV `n = 51` BW+diagnosis row (p. 109) |
+| AGP & AGP-renal | `etalcl`, `etalvc` | `0.028490` (17% CV), `0.36158` (66% CV) | Table 2 (p. 103), Eq. 14 (`log(CV^2 + 1)`) |
+| AGP & AGP-renal | `propSd` (`sigma`) | `0.23` (23% CV, SE 20.3%) | Table 2 (p. 103), Eq. 15 (p. 101) |
+| AGP & AGP-renal | `d/dt(central)` & `Cu` | `ka*depot - CLu*Cu`, Eq. 11 in mg/L | Eqs. 1, 10, 11 (p. 100), Appendix II (p. 108), 2010 Erratum PMC2911563 |
+| AGP-renal only | `e_crcl_cl` (`theta_3`) | `336` L/h per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -5.7`) |
+| AGP-renal only | `e_crcl_vc` (`theta_4`) | `168` L per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -7.0`) |
+
+# Reference-covariate equivalence
+
+Before adding stochastic variability, we verify two deterministic equivalence
+properties at steady state (imatinib 400 mg once daily, 30-day run-in):
+
+1. `Widmer_2006_imatinib_demographic` reproduces `Widmer_2006_imatinib_base`
+   identically at the algebraic covariate center (`WT = 70 kg`, `AGE = 50 yr`,
+   `SEXF = 0.5`, `TUMTP_GIST = 0.5`, where every additive term in Equation 3
+   vanishes), and shifts cleanly across the four discrete sex x diagnosis strata
+   (`CL/F` = 12.5 to 16.1 L/h, mean 14.3 L/h).
+2. `Widmer_2006_imatinib_agp_renal` reproduces `Widmer_2006_imatinib`
+   identically at the Cockcroft-Gault reference value `CRCL = 75 mL/min`.
+
+```{r ref-equivalence}
+m_base  <- rxode2::rxode(readModelDb("Widmer_2006_imatinib_base"))
+m_demo  <- rxode2::rxode(readModelDb("Widmer_2006_imatinib_demographic"))
+m_agp   <- rxode2::rxode(readModelDb("Widmer_2006_imatinib"))
+m_renal <- rxode2::rxode(readModelDb("Widmer_2006_imatinib_agp_renal"))
+
+dose_mg <- 400
+tau <- 24
+n_days <- 30
+t_start_ss <- tau * (n_days - 1)
+obs_times_ss <- seq(t_start_ss, tau * n_days, by = 0.25)
+
+ev_ss_one <- rxode2::et(amt = dose_mg, cmt = "depot", ii = tau, until = t_start_ss) |>
+  rxode2::et(obs_times_ss)
+
+s_base <- rxode2::rxSolve(
+  m_base, ev_ss_one, omega = NA, rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+s_demo_center <- rxode2::rxSolve(
+  m_demo, ev_ss_one,
+  params = c(WT = 70, AGE = 50, SEXF = 0.5, TUMTP_GIST = 0.5),
+  omega = NA, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+
+max_diff_demo <- max(abs(s_base$Cc - s_demo_center$Cc))
+stopifnot(max_diff_demo < 1e-6)
+
+s_agp_ref <- rxode2::rxSolve(
+  m_agp, ev_ss_one,
+  params = c(AAG = 0.95, WT = 70, TUMTP_GIST = 0.5),
+  omega = NA, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+s_renal_ref <- rxode2::rxSolve(
+  m_renal, ev_ss_one,
+  params = c(AAG = 0.95, WT = 70, TUMTP_GIST = 0.5, CRCL = 75),
+  omega = NA, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+
+max_diff_renal <- max(abs(s_agp_ref$Cc - s_renal_ref$Cc))
+max_diff_renal_u <- max(abs(s_agp_ref$CcUnbound - s_renal_ref$CcUnbound))
+stopifnot(max_diff_renal < 1e-6, max_diff_renal_u < 1e-8)
+
+strata_demo <- tidyr::crossing(SEXF = c(0, 1), TUMTP_GIST = c(0, 1)) |>
+  dplyr::mutate(
+    Stratum = paste0(
+      ifelse(SEXF == 0, "Male", "Female"), ", ",
+      ifelse(TUMTP_GIST == 1, "GIST", "CML")
+    )
+  )
+
+strata_tbl <- lapply(seq_len(nrow(strata_demo)), function(i) {
+  row <- strata_demo[i, ]
+  s <- rxode2::rxSolve(
+    m_demo, ev_ss_one,
+    params = c(WT = 70, AGE = 50, SEXF = row$SEXF, TUMTP_GIST = row$TUMTP_GIST),
+    omega = NA, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+  )
+  tibble::tibble(
+    Stratum = row$Stratum,
+    cl_lh = round(s$cl[1], 2),
+    cmax = round(max(s$Cc), 1),
+    ctrough = round(tail(s$Cc, 1), 1)
+  )
+}) |>
+  dplyr::bind_rows()
+
+strata_tbl |>
+  dplyr::rename(
+    "Clinical stratum (WT = 70 kg, AGE = 50 yr)" = Stratum,
+    "CL/F (L/h)" = cl_lh,
+    "Steady-state Cmax (ng/mL)" = cmax,
+    "Steady-state Ctrough (ng/mL)" = ctrough
+  ) |>
+  knitr::kable(
+    caption = "Typical steady-state exposure (400 mg q.d.) across the four discrete sex x diagnosis strata of Widmer_2006_imatinib_demographic. The cross-stratum mean CL/F is 14.30 L/h, matching Widmer_2006_imatinib_base."
+  )
+
+cat(sprintf(
+  "Max abs difference at reference covariates: demographic vs base = %.2e ng/mL; AGP-renal (CRCL = 75) vs AGP = %.2e ng/mL.\n",
+  max_diff_demo, max_diff_renal
+))
+```
+
+# Virtual cohort and simulation
+
+Original observed patient data are not publicly available. To replicate Figure 1
+of Widmer 2006 (once-daily 400 mg q.d. and twice-daily 200 mg b.i.d. regimens,
+400 mg total daily dose), we simulate a 200-subject virtual cohort per arm with
+covariates drawn from the Table 1 population summary (weight 44-110 kg, age
+20-79 years, 44.1% female, 64.4% GIST) and typical AGP = 0.95 g/L (as stated in
+the Figure 1 caption: *"AGP model curves generated assuming mean values of AGP
+level and fu"*).
+
+```{r cohort-sim}
+set.seed(20060701)
+n_sub <- 200L
+
+make_regimen_events <- function(n, dose, ii, n_days_run, regimen_label, id_offset = 0L) {
+  t_ss <- 24 * (n_days_run - 1)
+  t_obs <- seq(t_ss, t_ss + 24, by = 0.5)
+  dose_times <- seq(0, t_ss + 24 - ii, by = ii)
+
+  covs <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = pmin(pmax(rnorm(n, mean = 70, sd = 13), 44), 110),
+    AGE = pmin(pmax(rnorm(n, mean = 55, sd = 12), 20), 79),
+    SEXF = rbinom(n, 1, 26 / 59),
+    TUMTP_GIST = rbinom(n, 1, 38 / 59),
+    AAG = 0.95,
+    regimen = regimen_label
+  )
+
+  doses <- tidyr::crossing(covs, time = dose_times) |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = "depot")
+
+  obs <- tidyr::crossing(covs, time = t_obs) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_fig1 <- dplyr::bind_rows(
+  make_regimen_events(n_sub, dose = 400, ii = 24, n_days_run = 30,
+                      regimen_label = "400 mg q.d.", id_offset = 0L),
+  make_regimen_events(n_sub, dose = 200, ii = 12, n_days_run = 30,
+                      regimen_label = "200 mg b.i.d.", id_offset = n_sub)
+)
+stopifnot(!anyDuplicated(unique(ev_fig1[, c("id", "time", "evid")])))
+
+sim_demo_vpc <- rxode2::rxSolve(
+  m_demo, events = ev_fig1, keep = c("regimen", "WT", "TUMTP_GIST"),
+  rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+) |>
+  dplyr::mutate(time_rel = time - 24 * 29)
+
+sim_agp_vpc <- rxode2::rxSolve(
+  m_agp, events = ev_fig1, keep = c("regimen", "WT", "TUMTP_GIST", "AAG"),
+  rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+) |>
+  dplyr::mutate(time_rel = time - 24 * 29)
+
+stopifnot(
+  all(sim_demo_vpc$Cc >= -1e-6 * max(sim_demo_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_agp_vpc$Cc >= -1e-6 * max(sim_agp_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_agp_vpc$CcUnbound >= -1e-6 * max(sim_agp_vpc$CcUnbound, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 1: Total (demographic model) vs. free (AGP model) concentration-time profiles
+
+Widmer 2006 Figure 1 (p. 102) displays population predictions and 90% prediction
+intervals for 400 mg q.d. (top) and 200 mg b.i.d. (bottom), comparing total
+imatinib from the demographic model (left) against unbound imatinib from the
+AGP model (right, at mean AGP = 0.95 g/L). The paper notes (Discussion p. 105)
+that the 90% prediction interval narrows from roughly 5-fold (up to 6-fold at
+Cmax) in the demographic model to roughly 3-fold in the AGP model.
+
+```{r figure-1, fig.height = 6, fig.cap = "Replicates Figure 1 of Widmer 2006: simulated median (solid line) and 90% prediction interval including residual error (shaded ribbon, 5th-95th percentiles, 200 virtual subjects per arm) for 400 mg q.d. and 200 mg b.i.d. Left: total imatinib from Widmer_2006_imatinib_demographic. Right: unbound imatinib from Widmer_2006_imatinib at mean AGP = 0.95 g/L."}
+# Add proportional residual error (Table 2: 31% Demographic, 23% AGP) to match
+# Figure 1's 90% prediction interval around observed data.
+set.seed(20060702)
+fig1_demo <- sim_demo_vpc |>
+  dplyr::mutate(
+    conc_obs = pmax(Cc * (1 + rnorm(dplyr::n(), 0, 0.31)), 1),
+    panel = "Demographic model: Total imatinib (ng/mL)"
+  ) |>
+  dplyr::group_by(regimen, panel, time_rel) |>
+  dplyr::summarise(
+    p05 = quantile(conc_obs, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(conc_obs, 0.95),
+    .groups = "drop"
+  )
+
+fig1_agp <- sim_agp_vpc |>
+  dplyr::mutate(
+    conc_obs = pmax(CcUnbound * (1 + rnorm(dplyr::n(), 0, 0.23)), 0.1),
+    panel = "AGP model: Unbound imatinib (ng/mL)"
+  ) |>
+  dplyr::group_by(regimen, panel, time_rel) |>
+  dplyr::summarise(
+    p05 = quantile(conc_obs, 0.05),
+    p50 = median(CcUnbound),
+    p95 = quantile(conc_obs, 0.95),
+    .groups = "drop"
+  )
+
+fig1_df <- dplyr::bind_rows(fig1_demo, fig1_agp) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c("400 mg q.d.", "200 mg b.i.d.")),
+    panel = factor(panel, levels = c(
+      "Demographic model: Total imatinib (ng/mL)",
+      "AGP model: Unbound imatinib (ng/mL)"
+    ))
+  )
+
+ggplot(fig1_df, aes(x = time_rel)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "navy", linewidth = 0.8) +
+  facet_grid(regimen ~ panel, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Plasma imatinib concentration (ng/mL, log10 scale)",
+    title = "Replication of Widmer 2006 Figure 1",
+    caption = "Solid line: median prediction; ribbon: 5th-95th percentile prediction interval (200 virtual subjects/arm)."
+  ) +
+  theme_bw()
+
+# Verify that the AGP model's 90% PI ratio (p95/p05) is narrower than the
+# demographic model's on 400 mg q.d., matching Discussion p. 105 (~5-fold vs ~3-fold).
+pi_width <- fig1_df |>
+  dplyr::filter(regimen == "400 mg q.d.") |>
+  dplyr::group_by(panel) |>
+  dplyr::summarise(
+    median_ratio = round(median(p95 / p05), 2),
+    .groups = "drop"
+  )
+stopifnot(pi_width$median_ratio[2] < pi_width$median_ratio[1])
+pi_width |>
+  dplyr::rename(
+    "Model panel (400 mg q.d.)" = panel,
+    "Median 90% PI width (p95 / p05)" = median_ratio
+  ) |>
+  knitr::kable(caption = "Simulated 90% prediction interval width ratio on 400 mg q.d. Widmer 2006 Discussion (p. 105) reports ~5-fold for the demographic model and ~3-fold for the AGP model.")
+```
+
+## Saturable AGP binding and invariance of unbound exposure (Figure 2 & Discussion)
+
+Widmer 2006 reports a median in vivo free fraction `fu` of 1.1% (range 0.3-2.3%)
+across the observed AGP range of 0.4-3.2 g/L (Results p. 105), and explains
+(Discussion p. 106) that because imatinib is a low-extraction drug cleared via
+`CLu`, changes in AGP markedly shift total imatinib concentration while leaving
+steady-state unbound exposure (`AUC0-24,u = Dose / CLu`) invariant.
+
+```{r agp-sensitivity, fig.cap = "Effect of plasma AGP (0.4, 0.95, and 3.2 g/L -- the Table 1 cohort min, mean, and max) on steady-state total (left) and unbound (right) imatinib concentrations after 400 mg q.d. in Widmer_2006_imatinib (typical subject: WT = 70 kg, TUMTP_GIST = 0.5)."}
+agp_levels <- c(0.4, 0.95, 3.2)
+
+sim_agp_sens <- lapply(agp_levels, function(aag) {
+  rxode2::rxSolve(
+    m_agp, ev_ss_one,
+    params = c(AAG = aag, WT = 70, TUMTP_GIST = 0.5),
+    omega = NA, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+  ) |>
+    dplyr::mutate(
+      time_rel = time - t_start_ss,
+      AAG_label = sprintf("AGP = %.2f g/L", aag),
+      AAG_val = aag
+    )
+}) |>
+  dplyr::bind_rows()
+
+agp_plot_df <- sim_agp_sens |>
+  dplyr::select(time_rel, AAG_label, `Total imatinib (ng/mL)` = Cc, `Unbound imatinib (ng/mL)` = CcUnbound) |>
+  tidyr::pivot_longer(
+    c(`Total imatinib (ng/mL)`, `Unbound imatinib (ng/mL)`),
+    names_to = "Analyte", values_to = "conc"
+  )
+
+ggplot(agp_plot_df, aes(x = time_rel, y = conc, colour = AAG_label)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Analyte, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Concentration (ng/mL)",
+    colour = "Plasma AGP",
+    title = "Saturable AGP binding: total vs. unbound imatinib (400 mg q.d.)"
+  ) +
+  theme_bw()
+
+agp_summary <- sim_agp_sens |>
+  dplyr::group_by(AAG_val) |>
+  dplyr::summarise(
+    ctot_trough = round(tail(Cc, 1), 0),
+    ctot_peak = round(max(Cc), 0),
+    cu_trough = round(tail(CcUnbound, 1), 1),
+    cu_peak = round(max(CcUnbound), 1),
+    fu_min_pct = round(100 * min(fu), 2),
+    fu_max_pct = round(100 * max(fu), 2),
+    .groups = "drop"
+  )
+
+# Confirm free fraction spans the published 0.3%-2.3% range across AGP 0.4-3.2 g/L.
+stopifnot(min(agp_summary$fu_min_pct) < 0.35, max(agp_summary$fu_max_pct) > 2.2)
+
+agp_summary |>
+  dplyr::rename(
+    "Plasma AGP (g/L)" = AAG_val,
+    "Total Ctrough (ng/mL)" = ctot_trough,
+    "Total Cmax (ng/mL)" = ctot_peak,
+    "Unbound Ctrough (ng/mL)" = cu_trough,
+    "Unbound Cmax (ng/mL)" = cu_peak,
+    "Min fu (%)" = fu_min_pct,
+    "Max fu (%)" = fu_max_pct
+  ) |>
+  knitr::kable(caption = "Predicted steady-state total concentration, unbound concentration, and free fraction across the observed AGP range (0.4-3.2 g/L). Widmer 2006 Results (p. 105) reports a median fu of 1.1% (range 0.3-2.3%).")
+```
+
+## Creatinine clearance sensitivity in `Widmer_2006_imatinib_agp_renal` (Appendix IV, `n = 47`)
+
+In the `n = 47` subpopulation (271 samples), Widmer 2006 reported statistically
+significant linear effects (Equation 5, centered at `CLCRTmean = 75 mL/min`) of
+Cockcroft-Gault creatinine clearance on both `CLu` (`+336 L/h`, `Delta OF = -5.7`,
+`+29.0%` per doubling relative to `theta_a = 1160 L/h`) and `Vd` (`+168 L`,
+`Delta OF = -7.0`, `+53.2%` per doubling relative to `theta_b = 316 L`). We
+exercise `Widmer_2006_imatinib_agp_renal` across `CRCL = 30, 50, 75, 112.5, and
+150 mL/min`.
+
+```{r crcl-sensitivity, fig.cap = "Effect of Cockcroft-Gault creatinine clearance (CRCL = 30 to 150 mL/min) on steady-state total and unbound imatinib profiles after 400 mg q.d. in Widmer_2006_imatinib_agp_renal (AGP = 0.95 g/L, WT = 70 kg, TUMTP_GIST = 0.5)."}
+crcl_levels <- c(30, 50, 75, 112.5, 150)
+
+sim_renal_sens <- lapply(crcl_levels, function(cr) {
+  rxode2::rxSolve(
+    m_renal, ev_ss_one,
+    params = c(AAG = 0.95, WT = 70, TUMTP_GIST = 0.5, CRCL = cr),
+    omega = NA, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+  ) |>
+    dplyr::mutate(
+      time_rel = time - t_start_ss,
+      CRCL_val = cr,
+      CRCL_label = sprintf("CRCL = %g mL/min", cr)
+    )
+}) |>
+  dplyr::bind_rows()
+
+renal_plot_df <- sim_renal_sens |>
+  dplyr::select(time_rel, CRCL_label, CRCL_val,
+                `Total imatinib (ng/mL)` = Cc,
+                `Unbound imatinib (ng/mL)` = CcUnbound) |>
+  tidyr::pivot_longer(
+    c(`Total imatinib (ng/mL)`, `Unbound imatinib (ng/mL)`),
+    names_to = "Analyte", values_to = "conc"
+  ) |>
+  dplyr::mutate(CRCL_label = factor(CRCL_label, levels = sprintf("CRCL = %g mL/min", crcl_levels)))
+
+ggplot(renal_plot_df, aes(x = time_rel, y = conc, colour = CRCL_label)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Analyte, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Concentration (ng/mL)",
+    colour = "Cockcroft-Gault CRCL",
+    title = "Renal-function sensitivity in Widmer_2006_imatinib_agp_renal (400 mg q.d.)"
+  ) +
+  theme_bw()
+
+renal_tbl <- sim_renal_sens |>
+  dplyr::group_by(CRCL_val) |>
+  dplyr::summarise(
+    clu = round(cl[1], 1),
+    vd = round(vc[1], 1),
+    ctot_cmax = round(max(Cc), 0),
+    ctot_ctrough = round(tail(Cc, 1), 0),
+    cu_cmax = round(max(CcUnbound), 2),
+    cu_ctrough = round(tail(CcUnbound, 1), 2),
+    .groups = "drop"
+  )
+
+# Exact algebraic check on the encoded linear slopes from 75 -> 150 mL/min.
+stopifnot(
+  abs((renal_tbl$clu[renal_tbl$CRCL_val == 150] - renal_tbl$clu[renal_tbl$CRCL_val == 75]) - 336) < 1e-6,
+  abs((renal_tbl$vd[renal_tbl$CRCL_val == 150] - renal_tbl$vd[renal_tbl$CRCL_val == 75]) - 168) < 1e-6
+)
+
+renal_tbl |>
+  dplyr::rename(
+    "CRCL (mL/min)" = CRCL_val,
+    "CLu/F (L/h)" = clu,
+    "Vd/F (L)" = vd,
+    "Total Cmax (ng/mL)" = ctot_cmax,
+    "Total Ctrough (ng/mL)" = ctot_ctrough,
+    "Unbound Cmax (ng/mL)" = cu_cmax,
+    "Unbound Ctrough (ng/mL)" = cu_ctrough
+  ) |>
+  knitr::kable(caption = "Steady-state parameters and concentrations across Cockcroft-Gault CRCL in Widmer_2006_imatinib_agp_renal (400 mg q.d., AGP = 0.95 g/L, WT = 70 kg, TUMTP_GIST = 0.5). Doubling CRCL from 75 to 150 mL/min increases CLu/F by +336 L/h and Vd/F by +168 L as printed in Appendix IV.")
+```
+
+# PKNCA validation
+
+We run PKNCA on two sets of deterministic typical-value simulations:
+
+1. **Steady-state mass-balance validation** (`400 mg q.d.` over a 24 h interval)
+   verifying `AUC0-24 x CL = Dose` for `Widmer_2006_imatinib_demographic` and
+   `Widmer_2006_imatinib_base`, and the exact unbound mass-balance identity
+   `AUC0-24,unbound x CLu = Dose` for `Widmer_2006_imatinib` (across AGP levels)
+   and `Widmer_2006_imatinib_agp_renal` (across CRCL levels).
+2. **Single-dose terminal half-life comparison** (`400 mg` single dose, 0-120 h)
+   comparing `PKNCA` `half.life` from `Widmer_2006_imatinib_demographic` against
+   the elimination half-life of 17 h reported in Results (p. 103) using
+   `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-steady-state}
+# 1. Total-concentration steady-state PKNCA (Demographic strata + Base)
+demo_ss_df <- dplyr::bind_rows(
+  s_base |>
+    dplyr::mutate(treatment = "Base (Yang 2025)", id = 1L, cl_val = cl[1]),
+  lapply(seq_len(nrow(strata_demo)), function(i) {
+    row <- strata_demo[i, ]
+    rxode2::rxSolve(
+      m_demo, ev_ss_one,
+      params = c(WT = 70, AGE = 50, SEXF = row$SEXF, TUMTP_GIST = row$TUMTP_GIST),
+      omega = NA, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+    ) |>
+      dplyr::mutate(treatment = paste("Demographic:", row$Stratum), id = i + 1L, cl_val = cl[1])
+  }) |>
+    dplyr::bind_rows()
+) |>
+  dplyr::mutate(time_rel = time - t_start_ss) |>
+  dplyr::filter(!is.na(Cc))
+
+conc_demo <- PKNCA::PKNCAconc(
+  demo_ss_df |> dplyr::select(id, treatment, time = time_rel, Cc),
+  Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_demo <- PKNCA::PKNCAdose(
+  demo_ss_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, amt = dose_mg),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_ss <- data.frame(start = 0, end = tau, cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_demo <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_demo, dose_demo, intervals = int_ss))
+
+demo_mb <- as.data.frame(nca_demo) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(demo_ss_df |> dplyr::distinct(id, treatment, cl_val), by = c("id", "treatment")) |>
+  dplyr::mutate(
+    recovered_mg = auclast * cl_val / 1000,
+    pct_err = 100 * (recovered_mg - dose_mg) / dose_mg
+  )
+stopifnot(max(abs(demo_mb$pct_err)) < 0.5)
+
+# 2. Unbound-concentration steady-state PKNCA (AGP across AAG; AGP-renal across CRCL)
+agp_ss_df <- dplyr::bind_rows(
+  sim_agp_sens |>
+    dplyr::mutate(
+      treatment = paste0("AGP (n=51): ", AAG_label),
+      id = match(AAG_val, agp_levels)
+    ),
+  sim_renal_sens |>
+    dplyr::filter(CRCL_val %in% c(30, 75, 150)) |>
+    dplyr::mutate(
+      treatment = paste0("AGP-renal (n=47): ", CRCL_label),
+      id = 10L + match(CRCL_val, c(30, 75, 150))
+    )
+) |>
+  dplyr::filter(!is.na(CcUnbound))
+
+conc_agp_u <- PKNCA::PKNCAconc(
+  agp_ss_df |> dplyr::select(id, treatment, time = time_rel, Cc = CcUnbound),
+  Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_agp_u <- PKNCA::PKNCAdose(
+  agp_ss_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, amt = dose_mg),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_agp_u <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_agp_u, dose_agp_u, intervals = int_ss))
+
+agp_mb <- as.data.frame(nca_agp_u) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    agp_ss_df |> dplyr::group_by(id, treatment) |> dplyr::summarise(clu = cl[1], .groups = "drop"),
+    by = c("id", "treatment")
+  ) |>
+  dplyr::mutate(
+    recovered_mg = auclast * clu / 1000,
+    pct_err = 100 * (recovered_mg - dose_mg) / dose_mg
+  )
+stopifnot(max(abs(agp_mb$pct_err)) < 0.5)
+
+dplyr::bind_rows(
+  demo_mb |> dplyr::transmute(
+    Scenario = treatment,
+    Analyte = "Total (Cc)",
+    cl_used = round(cl_val, 2),
+    auclast = round(auclast, 0),
+    cmax = round(cmax, 1),
+    cmin = round(cmin, 1),
+    pct_err = round(pct_err, 3)
+  ),
+  agp_mb |> dplyr::transmute(
+    Scenario = treatment,
+    Analyte = "Unbound (CcUnbound)",
+    cl_used = round(clu, 1),
+    auclast = round(auclast, 1),
+    cmax = round(cmax, 2),
+    cmin = round(cmin, 2),
+    pct_err = round(pct_err, 3)
+  )
+) |>
+  dplyr::rename(
+    "Clearance (L/h)" = cl_used,
+    "AUC0-24 (ng*h/mL)" = auclast,
+    "Cmax (ng/mL)" = cmax,
+    "Cmin (ng/mL)" = cmin,
+    "Mass-balance error (%)" = pct_err
+  ) |>
+  knitr::kable(
+    caption = "Steady-state PKNCA mass-balance verification (400 mg q.d.): AUC0-24 x CL = Dose for total-clearance models and AUC0-24,u x CLu = Dose for saturable AGP-binding models. Unbound AUC0-24 stays constant across an 8-fold AGP change (0.4-3.2 g/L) and shifts inversely with CLu across CRCL (30-150 mL/min)."
+  )
+```
+
+## Comparison against published NCA (elimination half-life)
+
+Widmer 2006 does not report a full NCA summary table of `Cmax` or `AUC`, but
+Results (p. 103) reports the derived elimination half-life `t1/2 = 17 h`
+(`ln(2) * 347 / 14.3 = 16.82 h`) and absorption half-life `t1/2a = 1.1 h`
+(`ln(2) / 0.61 = 1.14 h`) for the demographic model.
+
+```{r pknca-halflife}
+ev_sd <- rxode2::et(amt = dose_mg, cmt = "depot", time = 0) |>
+  rxode2::et(c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96, 120))
+
+s_sd <- rxode2::rxSolve(
+  m_demo, ev_sd,
+  params = c(WT = 70, AGE = 50, SEXF = 0.5, TUMTP_GIST = 0.5),
+  omega = NA, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |>
+  dplyr::mutate(id = 1L, treatment = "Demographic typical (400 mg SD)")
+
+stopifnot(all(s_sd$Cc >= -1e-6 * max(s_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sd_nca_in <- s_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, treatment, time, Cc)
+
+conc_sd <- PKNCA::PKNCAconc(sd_nca_in, Cc ~ time | treatment + id,
+                            concu = "ng/mL", timeu = "h")
+dose_sd <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, treatment = "Demographic typical (400 mg SD)", time = 0, amt = dose_mg),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_sd, dose_sd,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+
+published_ref <- tibble::tibble(
+  treatment = "Demographic typical (400 mg SD)",
+  half.life = 17.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_ref,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published elimination half-life for Widmer_2006_imatinib_demographic (typical subject, 400 mg single dose). * differs from reference by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+hl_sim <- as.data.frame(nca_sd) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+stopifnot(abs(hl_sim - 17.0) / 17.0 < 0.02)
+```
+
+# Assumptions and deviations
+
+1. **Published 2010 erratum applied (`Br J Clin Pharmacol. 2010;70(2):316`,
+   `doi:10.1111/j.1365-2125.2010.03738.x`, `PMC2911563`)**: The original 2006
+   text (bottom of p. 100) stated that `L = 11.7` converts `AGPtot` (`g/L`) to
+   match `Ctot` in `ug/L`. Dimensionally, `1000 * 493.6 / 42000 = 11.75`
+   converts `g/L` of AGP to `mg/L` of imatinib binding equivalents (matching
+   `Kd = 0.0897 mg/L` and yielding the published median `fu = 1.1%`). The 2010
+   erratum formally corrected the unit of `Ctot` on p. 100 from `ug/L` to
+   `mg/L` for Equation 11 (and corrected Figure 4's upper-left label from
+   `L*AGP_b` to `L*AGP_u`). Both `Widmer_2006_imatinib.R` and
+   `Widmer_2006_imatinib_agp_renal.R` evaluate Equation 11 in `mg/L` per the
+   erratum and convert `Cc` and `CcUnbound` to `ng/mL` (`ug/L`) on output.
+2. **Creatinine clearance (`CRCL`) split across `Widmer_2006_imatinib.R` and
+   `Widmer_2006_imatinib_agp_renal.R`**: Widmer 2006 reports statistically
+   significant linear effects of Cockcroft-Gault `CLCRT` (Equation 5, centered
+   at `75 mL/min`) on `CLu` (`+336 L/h`, `Delta OF = -5.7`, `+29.0%` per
+   doubling) and `Vd` (`+168 L`, `Delta OF = -7.0`, `+53.2%` per doubling) in
+   the `n = 47` subpopulation (271 samples, Results p. 105 and Appendix IV
+   p. 109), and notes that findings in the demographic model were similar
+   (*"data not shown"*). Because Table 2 prints structural means without
+   covariate slopes and Appendix IV places `CLCRT` in the subpopulation
+   screening block alongside `MDR1` (`n = 36`) and `CYP3A4` (`n = 39`) as two
+   separate univariate rows (never fitted jointly on `CLu` and `Vd` or within
+   `n = 51`), the maintainers excluded `CRCL` from the `n = 51` final AGP model
+   (`Widmer_2006_imatinib.R`, recorded in `covariatesDataExcluded`) and encoded
+   both printed `n = 47` `CRCL` slopes in `Widmer_2006_imatinib_agp_renal.R`.
+   Demographic-model `CRCL` slopes were not printed and remain unencoded in
+   `Widmer_2006_imatinib_demographic.R`.
+3. **Table 2 vs. Appendices I and IV structural mean discrepancy and unprinted
+   multivariable slopes**:
+   * *Demographic model (`n = 59`)*: Table 2 (p. 103) reports `CL = 14.3 L/h`,
+     `Vd = 347 L`, `ka = 0.61 1/h` (matching the published half-lives `t1/2 =
+     17 h` and `t1/2a = 1.1 h`) with SEs, IIV, and `sigma`, but omits all
+     covariate slopes. Appendix I (p. 107) final row prints `theta_a = 12.8
+     L/h`, `theta_b = 258 L`, `theta_c = 0.437 1/h` together with `CL` slopes
+     `theta_1 = 12.7` (WT), `theta_2 = 0.8` (sex), `theta_3 = -2.1` (age), and
+     `theta_4 = -1.0` (diagnosis) -- which match the Results p. 103 relative
+     percentages (`12.7/12.8 = +99%`, `0.8/12.8 = 6%`, `-2.1/12.8 = -16%`,
+     `-1.0/12.8 = -8%`) -- while omitting the `theta_5` column (sex on `Vd`,
+     Equation 4, `Delta OF = -5.1`) altogether despite naming `theta_5` in the
+     model formula and footnote. `Widmer_2006_imatinib_demographic.R` pairs
+     Table 2 structural means, IIV, and `sigma` with the printed Appendix I `CL`
+     slopes; `theta_5` on `Vd` remains unencoded.
+   * *AGP models (`n = 51` and `n = 47`)*: Table 2 reports `CLu = 1310 L/h`,
+     `Vd = 301 L`, `ka = 0.61 1/h`, `Kd = 0.090 mg/L` (`8.97e-2 mg/L` in Results
+     p. 105), IIV 17%/66%, and `sigma = 23%` with no covariate slopes. Appendix
+     IV (p. 109) omits the linear AGP-on-`Vd` slope (`Vd = f(eq. 5)`, `Delta OF
+     = -11.7`) across all rows; prints `-120` (pathology diagnosis,
+     `-120/1180 = -10.2%`) in the `theta_1` column of the `BW + pathology
+     diagnosis` row (`theta_a = 1180`, `theta_b = 324`, `theta_c = 0.698`)
+     while omitting the simultaneous `BW` slope (the preceding `BW`-only row
+     prints `theta_1 = 1000` with `theta_a = 1100` and a misplaced `theta_2 =
+     61`, apparently shifted up from the `BW + sex` row); and prints `11240`
+     (apparent misprint for `1240`) in the `MDR1` `Vd` row. Both AGP model
+     files pair Table 2 structural means, `Kd`, IIV, and `sigma` with the
+     printed Appendix IV slopes (`WT +1000`, `TUMTP_GIST -120`, and in
+     `Widmer_2006_imatinib_agp_renal.R` `CRCL +336` on `CLu` and `+168` on `Vd`);
+     the unprinted AGP-on-`Vd` slope remains unencoded.
+4. **Unprinted `CL-Vd` covariance, IIV scale, sex/diagnosis coding, and Eq. 11
+   footnote**:
+   * Results (p. 103) notes a significant covariance between `CL` and `Vd`
+     (`Delta OF = -18.4`), but neither Table 2 nor Appendices I/IV print its
+     estimate; `etalcl` and `etalvc` are therefore encoded as independent
+     diagonal variances.
+   * Primary model files convert Table 2 log-normal `CV%` (Equation 14,
+     `theta * exp(eta)`) using the exact log-normal variance `omega^2 =
+     log(CV^2 + 1)` (`Widmer_2006_imatinib_base.R` retains `(CV/100)^2` per
+     Yang 2025).
+   * Source Equation 3 codes `q = 0` female / `1` male; canonical `SEXF` is `1`
+     female / `0` male, so `q_male <- 1 - SEXF` is used in
+     `Widmer_2006_imatinib_demographic.R`, keeping `theta_2 = +0.8 L/h` verbatim.
+     Coding of the single ALL patient in `p` (`0 = CML`, `1 = GIST`) is not
+     specified in the paper; canonical `TUMTP_GIST` uses `1 = GIST`, `0 =
+     CML/other`.
+   * The Appendix IV footnote (p. 109) states that `C_tot` in Equation 11 was
+     set equal to `DV`, whereas Methods (pp. 100-101) specifies predicted
+     `C_tot` for Equation 11 and observed concentrations only for Equation 12
+     (`Vd`). Forward simulation uses model-predicted `C_tot = central / vc`.
+5. **Preservation of `Widmer_2006_imatinib_base.R`**: The secondary-source base
+   model from Yang 2025 Table 1 was moved from `Widmer_2006_imatinib.R` to
+   `Widmer_2006_imatinib_base.R` so that the canonical stem holds Widmer 2006's
+   final saturable AGP model while `Yang_2025_imatinib_external_evaluation.Rmd`
+   remains reproducible.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```
