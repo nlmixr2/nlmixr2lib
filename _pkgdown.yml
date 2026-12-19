@@ -4146,6 +4146,8 @@ navbar:
         href: articles/VarelaGonzalezAller_2025_fludarabine.html
       - text: "Fludrocortisone (Polito 2016)"
         href: articles/Polito_2016_fludrocortisone.html
+      - text: "Flumazenil (vanRij 2005)"
+        href: articles/vanRij_2005_flumazenil.html
       - text: "Flumazenil pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Flunixin cattle pbpk (Chou 2022)"
@@ -15277,6 +15279,7 @@ articles:
   - articles/vanLieshout_2026_bedaquiline
   - articles/vanMaanen_2025_amyloid
   - articles/vanOs_2024_temocillin
+  - articles/vanRij_2005_flumazenil
   - articles/vanRongen_2015_midazolam
   - articles/vanRongen_2015_midazolam_circadian
   - articles/vanRongen_2016_acetaminophen
