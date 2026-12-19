@@ -16483,12 +16483,12 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Description:** 1 = subject takes two Alzheimer's-symptomatic medications concomitantly (an acetylcholinesterase inhibitor and memantine), 0 = takes at most one. Sibling binary to [[CONMED_AD]] for comedication-count covariate models: the two binaries together encode the three-level count none (0, 0) / one (1, 0) / two (1, 1). Time-fixed baseline value in the founding model.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** general
+- **Scope:** specific
 - **Reference category:** 0 (zero or one AD comedication). With `CONMED_AD = 1` the reference is one AD comedication; with `CONMED_AD = 0` it is no AD comedication.
 - **Source aliases:**
   - `Comed` (0 / 1 / 2 AD concomitant medications) -- Samtani 2015 Table 3 footnote (`Comed_R0i`, `Comed_alpha_i`); derive `CONMED_AD_GE2 = as.integer(Comed == 2)`.
 - **Example models:** `Samtani_2015_bapineuzumab_adascog.R` (factor 1.19 on the baseline ADAS-cog/11 score and 1.11 on the progression rate for patients taking both an acetylcholinesterase inhibitor and memantine).
-- **Notes:** Follows the `CONMED_AED` / `CONMED_AED_GE2` tier pattern. Use it only with `CONMED_AD`, since `CONMED_AD_GE2 = 1` implies `CONMED_AD = 1`. A paper that distinguishes the individual drugs (acetylcholinesterase inhibitor alone vs memantine alone) needs drug-level indicators instead.
+- **Notes:** Follows the `CONMED_AED` / `CONMED_AED_GE2` tier pattern. Use it only with `CONMED_AD`, since `CONMED_AD_GE2 = 1` implies `CONMED_AD = 1`. A paper that distinguishes the individual drugs (acetylcholinesterase inhibitor alone vs memantine alone) needs drug-level indicators instead. Specific scope, as for its parent `CONMED_AD` and the sibling `CONMED_AED_GE2`; promote to general when a second comedication-count model ratifies the name.
 
 ### CONMED_AED (**canonical for any concomitant antiepileptic drug coadministration**)
 - **Description:** 1 = subject is on at least one concomitant antiepileptic drug (AED) other than the modelled AED at the PK observation, 0 = on the modelled AED as monotherapy. Time-varying when concurrent AEDs cycle on / off across study occasions, time-fixed when the source paper analyses chronic-maintenance cohorts whose concurrent therapy is unchanged across the analysis window.
