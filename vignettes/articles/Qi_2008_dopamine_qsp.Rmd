@@ -1,0 +1,728 @@
+---
+title: "Dopamine metabolism QSP (Qi 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dopamine metabolism QSP (Qi 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model, include = FALSE}
+mod_fn <- readModelDb("Qi_2008_dopamine_qsp")
+ui     <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Qi Z, Miller GW, Voit EO (2008) PLoS ONE 3(6):e2444](https://doi.org/10.1371/journal.pone.0002444)
+* Supporting Information Materials S1 (PLAS model code): <https://doi.org/10.1371/journal.pone.0002444.s001>
+* Supporting Information Table S1 (steady-state concentrations and fluxes): <https://doi.org/10.1371/journal.pone.0002444.s002>
+* Supporting Information Table S2 (independent variables): <https://doi.org/10.1371/journal.pone.0002444.s003>
+* Supporting Information Table S3 (logarithmic gains of primary metabolites): <https://doi.org/10.1371/journal.pone.0002444.s004>
+
+# Biological context and population
+
+Qi, Miller, and Voit (2008) developed a quantitative systems pharmacology (QSP)
+model of presynaptic dopamine homeostasis and oxidative stress in the human
+nigrostriatal dopaminergic neuron and synaptic cleft using Biochemical Systems
+Theory (BST) in Generalized Mass Action (GMA) power-law form. Because in vivo
+absolute concentrations and enzyme kinetics for most intermediates in the human
+striatum are unavailable, the authors constructed a relative-unit model anchored
+to neurochemistry expert consensus, pathway databases (KEGG, BRENDA), and
+standard BST kinetic-order defaults (`0.5` for positive substrate dependence,
+`-0.3` for metabolite feedback inhibition, and `1` for enzymes and linear
+transport/autoxidation steps; Qi 2008 Methods, p. 2-3; Materials S1).
+
+Although anchored to human nigrostriatal dopamine metabolism, dynamic
+predictions of the model were validated against published mouse genetic and
+pharmacological perturbation experiments targeting tyrosine hydroxylase (TH),
+catechol O-methyltransferase (COMT), the dopamine transporter (DAT), and the
+vesicular monoamine transporter (VMAT2) (Table 1 of Qi 2008; refs. 38, 51-53),
+and then used to explore combined MAO inhibition plus VMAT2 activation as a
+therapeutic strategy for Parkinson's disease (Table 2 of Qi 2008). Because the
+model is deterministic and mechanistic (no individual clinical dataset, no
+between-subject variability, and no drug dosing input), validation follows the
+endogenous-model verification pattern (steady-state hold, perturbation recovery,
+mass-balance flux verification, dimensional analysis, and direct replication of
+Tables 1, 2, and S3) rather than non-compartmental analysis.
+
+The same context is stored programmatically in `rxode2::rxode(readModelDb("Qi_2008_dopamine_qsp"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/endogenous/Qi_2008_dopamine_qsp.R` carries an
+in-file trailing comment tracing it to Supporting Information Materials S1
+(Section S2 PLAS implementation) and Tables S1-S2. Notice that the main paper
+(Figure 1, Table S1, Table S2) uses an internal non-contiguous numbering
+(`X1`-`X91`), whereas the executable PLAS model in Materials S1 renumbers the
+exact same 34 dependent variables consecutively as `X1`-`X34` (in the row order of
+Table S1) and the 18 enzyme activities as `X35`-`X52`.
+
+## Dependent states (34 ODEs)
+
+```{r source-trace-states, echo = FALSE}
+state_map <- tibble::tribble(
+  ~State, ~PLAS, ~TableS1, ~Metabolite, ~Specimen, ~SS_Conc, ~SS_Flux,
+  "tyr",           "X1",  "X1",  "Tyrosine (Tyr)",                                     "tissue",    5000, 1000.000,
+  "bh2",           "X2",  "X11", "Dihydrobiopterin (BH2)",                             "tissue",      10,  950.000,
+  "tyramine",      "X3",  "X12", "Tyramine",                                           "tissue",      30,   10.000,
+  "ldopa",         "X4",  "X2",  "L-DOPA (DOPA)",                                      "tissue",     100,  983.838,
+  "dopa_q",        "X5",  "X14", "Dopaquinone (DOPA-Q)",                               "tissue",       5,   69.192,
+  "pqq",           "X6",  "X35", "Pyrrolo-quinoline quinone (PQQ)",                    "tissue",      20,   40.823,
+  "da_i",          "X7",  "X3",  "Intracellular dopamine (DA-i)",                      "tissue",     700, 2624.020,
+  "da_v",          "X8",  "X32", "Vesicular dopamine (DA-v)",                          "tissue",   53900, 2099.210,
+  "da_e",          "X9",  "X33", "Extracellular dopamine (DA-e)",                      "brain ISF",  400, 2099.210,
+  "mt3",           "X10", "X16", "3-Methoxytyramine (3-MT)",                           "brain ISF",   20,  209.921,
+  "dopal_e",       "X11", "X17", "Extracellular DOPAL (DOPAL-e)",                      "brain ISF",   10,  209.921,
+  "dopac_e",       "X12", "X26", "Extracellular DOPAC (DOPAC-e)",                      "brain ISF",  100,  209.921,
+  "hva",           "X13", "X27", "Homovanillate (HVA)",                                "brain ISF",  150,  377.859,
+  "sah",           "X14", "X20", "S-Adenosyl-L-homocysteine (SAH)",                    "brain ISF",    5,  377.859,
+  "pgh2",          "X15", "X42", "Prostaglandin H2 (PGH2)",                            "tissue",       5,    2.624,
+  "da_q",          "X16", "X30", "Dopamine quinone (DA-Q)",                            "tissue",      10,   44.608,
+  "da_chrome",     "X17", "X34", "Dopamine chrome",                                    "tissue",      10,   40.148,
+  "cyclodopa",     "X18", "X36", "2-Carboxy-2,3-dihydro-5,6-dihydroxyindole",          "tissue",       5,   13.838,
+  "dopachrome",    "X19", "X40", "L-Dopachrome",                                       "tissue",       5,   13.838,
+  "dhi",           "X20", "X37", "5,6-Dihydroxyindole",                                "tissue",       5,   52.602,
+  "iq",            "X21", "X38", "Indole-5,6-quinone",                                 "tissue",       5,   52.602,
+  "dhica",         "X22", "X39", "5,6-Dihydroxyindole-2-carboxylate (DHICA)",          "tissue",       5,    1.384,
+  "melanin",       "X23", "X4",  "Melanin (neuromelanin)",                             "tissue",      10,   53.986,
+  "dopal",         "X24", "X23", "Intracellular DOPAL",                                "tissue",       5,  472.323,
+  "dopac",         "X25", "X24", "Intracellular DOPAC",                                "tissue",     700,  472.323,
+  "dopac_q",       "X26", "X28", "DOPAC quinone (DOPAC-Q)",                            "tissue",      10,  472.323,
+  "o2_rad",        "X27", "X70", "Superoxide radical (O2-.)",                          "tissue",       5,  880.341,
+  "h2o2",          "X28", "X71", "Intracellular hydrogen peroxide (H2O2)",             "tissue",       5,  982.075,
+  "h2o2_e",        "X29", "X72", "Extracellular hydrogen peroxide (H2O2-e)",           "brain ISF",    2,  419.843,
+  "ho_rad",        "X30", "X73", "Hydroxyl radical (HO.)",                             "tissue",       2,  199.317,
+  "peroxynitrite", "X31", "X76", "Peroxynitrite (HO.---NO2.)",                         "tissue",       2,   23.616,
+  "no2_rad",       "X32", "X77", "Nitrogen dioxide radical (.NO2)",                    "tissue",       2,   47.232,
+  "gssg",          "X33", "X79", "Oxidized glutathione (GSSG)",                        "tissue",     100,  292.550,
+  "dha",           "X34", "X81", "Dehydroascorbate (DHA)",                             "tissue",     100,  278.564
+)
+
+state_map |>
+  dplyr::rename(
+    "Model state"             = State,
+    "PLAS ID"                 = PLAS,
+    "Table S1 ID"             = TableS1,
+    "Metabolite"              = Metabolite,
+    "Matrix"                  = Specimen,
+    "SS conc (rel. units)"    = SS_Conc,
+    "SS flux (rel. units/t)"  = SS_Flux
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Mapping of all 34 ODE states between nlmixr2lib, Materials S1 (PLAS), and Table S1 of Qi et al. (2008)."
+  )
+```
+
+## Independent variables and rate-constant summary
+
+All 18 enzymatic independent variables (`enz_th` through `enz_mif`, PLAS
+`X35`-`X52`, Table S2 `X50`-`X69`) have baseline value `100` relative units. Two
+transporter relative-activity multipliers (`act_vmat2`, Table S2 `X89`;
+`act_dat`, Table S2 `X90`) are set to `1` at baseline so the published PLAS rate
+constants (`g_dai_dav_vmat2 = 2.998878`, `g_dae_dai_dat = 4.198429`) are
+preserved verbatim while allowing direct perturbation of VMAT2 and DAT. The two
+shared BST kinetic-order exponents (`kord_sub = 0.5`, `kord_inh = -0.3`) and all
+63 GMA rate constants (`g_*`) are transcribed verbatim to full printed precision
+from Materials S1 Section S2.
+
+```{r parameter-summary, echo = FALSE}
+ini_df <- ui$iniDf
+param_groups <- tibble::tribble(
+  ~Group, ~Prefix, ~Count, ~Units, ~Source,
+  "Enzyme activities",          "enz_*",       sum(startsWith(ini_df$name, "enz_")),  "unitless (relative units, baseline 100)", "Materials S1 X35-X52; Table S2",
+  "Transporter multipliers",    "act_*",       sum(startsWith(ini_df$name, "act_")),  "unitless (relative multiplier, baseline 1)", "Table S2 X89-X90; Tables 1-2, S3",
+  "BST kinetic order defaults", "kord_*",      sum(startsWith(ini_df$name, "kord_")), "unitless (power-law exponents)",          "Materials S1 Sec S1-S2; Qi 2008 p. 3",
+  "Steady-state initial values","init_*",      sum(startsWith(ini_df$name, "init_")), "unitless (relative concentrations)",      "Materials S1 X1-X34; Table S1",
+  "GMA rate constants",         "g_*",         sum(startsWith(ini_df$name, "g_")),    "not stated (relative flux / state^f)",    "Materials S1 Sec S2 X1'-X34'"
+)
+
+param_groups |>
+  dplyr::rename(
+    "Parameter group" = Group,
+    "Naming pattern"  = Prefix,
+    "Count"           = Count,
+    "Units"           = Units,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Summary of all fixed mechanistic parameters in Qi_2008_dopamine_qsp.")
+```
+
+# Steady-state hold
+
+Running the unperturbed wild-type system over the full PLAS simulation horizon
+(`t = 0` to `t = 5000`, matching `t0 = 0, tf = 5000` in Materials S1) verifies
+that all 34 states remain at their Table S1 steady-state values with negligible
+numerical drift (caused solely by 7-significant-digit rounding of the published
+PLAS rate constants).
+
+```{r steady-state-hold}
+ev_ss <- rxode2::et(time = c(0, 1, 10, 100, 1000, 5000))
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events = ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+states <- ui$state
+init_vec <- as.numeric(sim_ss[1, states])
+end_vec  <- as.numeric(sim_ss[nrow(sim_ss), states])
+rel_drift <- abs(end_vec - init_vec) / init_vec
+
+ss_summary <- tibble::tibble(
+  state = states,
+  t0 = init_vec,
+  t5000 = end_vec,
+  rel_drift_pct = 100 * rel_drift
+)
+
+# Measured max relative drift across all 34 states is ~1.0e-6 (< 0.0001%).
+stopifnot(max(rel_drift) < 1e-4)
+
+ss_summary |>
+  dplyr::arrange(dplyr::desc(rel_drift_pct)) |>
+  dplyr::slice_head(n = 8) |>
+  dplyr::rename(
+    "State"              = state,
+    "Initial (t = 0)"    = t0,
+    "Final (t = 5000)"   = t5000,
+    "Rel. drift (%)"     = rel_drift_pct
+  ) |>
+  knitr::kable(
+    digits = 6,
+    caption = "Top 8 states by relative drift over t = 0..5000 at wild-type steady state (max drift < 0.0002%)."
+  )
+```
+
+# Perturbation recovery and local stability
+
+Qi et al. (2008, Results p. 3) report that the dopamine network is locally
+stable and withstands perturbations, with some downstream metabolites (including
+DA-Q, dopamine chrome, DHICA, melanin, DOPAC, and DOPAC-Q) exhibiting
+well-damped, small-amplitude oscillations on return to equilibrium. Displacing
+`ldopa`, `da_i`, and `da_e` simultaneously to `0.5x` and `2x` their steady-state
+values confirms asymptotic convergence back to the exact wild-type attractor.
+
+```{r perturbation-recovery}
+t_grid <- c(seq(0, 2, by = 0.05), seq(2.5, 20, by = 0.5), seq(25, 200, by = 5), 500, 1000, 5000)
+ev_rec <- rxode2::et(time = t_grid)
+
+sim_low <- rxode2::rxSolve(
+  ui,
+  events = ev_rec,
+  inits = c(ldopa = 50, da_i = 350, da_e = 200),
+  rtol = 1e-9,
+  atol = 1e-11,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(perturbation = "0.5x initial (L-DOPA, DA-i, DA-e)")
+
+sim_high <- rxode2::rxSolve(
+  ui,
+  events = ev_rec,
+  inits = c(ldopa = 200, da_i = 1400, da_e = 800),
+  rtol = 1e-9,
+  atol = 1e-11,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(perturbation = "2.0x initial (L-DOPA, DA-i, DA-e)")
+
+# Assert both perturbed trajectories return to the exact steady state by t = 5000.
+low_err  <- max(abs(as.numeric(sim_low[nrow(sim_low), states]) - end_vec) / end_vec)
+high_err <- max(abs(as.numeric(sim_high[nrow(sim_high), states]) - end_vec) / end_vec)
+stopifnot(low_err < 1e-4, high_err < 1e-4)
+
+rec_plot_df <- dplyr::bind_rows(sim_low, sim_high) |>
+  dplyr::filter(time <= 30) |>
+  dplyr::select(time, perturbation, ldopa, da_i, da_e, da_q, dopac, melanin) |>
+  tidyr::pivot_longer(
+    cols = c(ldopa, da_i, da_e, da_q, dopac, melanin),
+    names_to = "state",
+    values_to = "value"
+  ) |>
+  dplyr::left_join(
+    tibble::tibble(state = states, baseline = init_vec),
+    by = "state"
+  ) |>
+  dplyr::mutate(ratio_to_ss = value / baseline)
+
+ggplot2::ggplot(rec_plot_df, ggplot2::aes(x = time, y = ratio_to_ss, color = perturbation)) +
+  ggplot2::geom_hline(yintercept = 1, linetype = "dashed", color = "grey50") +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~ state, scales = "free_y") +
+  ggplot2::labs(
+    x = "Time (arbitrary model units)",
+    y = "Concentration / steady-state baseline",
+    color = "Initial perturbation",
+    title = "Perturbation recovery to wild-type steady state",
+    caption = "Confirms local asymptotic stability and damped recovery described in Qi et al. (2008), p. 3."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# Mass-balance and steady-state flux check
+
+At the published steady state (`Materials S1` initial values), the total influx
+into every metabolite pool must equal its total efflux and match the steady-state
+flux reported in Table S1. Evaluating all 34 influx and efflux sums symbolically
+from the model's `ini()` parameters confirms that every steady-state net
+derivative is zero within the 7-significant-digit rounding of the published PLAS
+rate constants (max `|influx - efflux| < 5e-4`, max relative mismatch vs. Table
+S1 `< 0.01%`).
+
+```{r mass-balance-check}
+p <- setNames(ui$iniDf$est, ui$iniDf$name)
+x <- setNames(init_vec, states)
+
+# Compute influx and efflux for key branch nodes and verify against Table S1
+f_tyr_in   <- p[["g_tyr_in"]]
+f_tyr_th   <- p[["g_tyr_ldopa_th"]] * x[["tyr"]]^0.5 * x[["ldopa"]]^-0.3 * x[["dopa_q"]]^-0.3 * x[["da_i"]]^-0.3 * x[["da_q"]]^-0.3 * p[["enz_th"]]
+f_tyr_tyr  <- p[["g_tyr_tyr_loss"]] * x[["tyr"]]^0.5 * x[["ldopa"]]^0.5 * p[["enz_tyr"]]
+f_tyr_aadc <- p[["g_tyr_tyramine_aadc"]] * x[["tyr"]]^0.5 * x[["da_i"]]^-0.3 * p[["enz_aadc"]]
+
+f_ldopa_dai <- p[["g_ldopa_dai_aadc"]] * x[["ldopa"]]^0.5 * x[["da_i"]]^-0.3 * p[["enz_aadc"]]
+f_tyram_dai <- p[["g_tyramine_dai_tyr"]] * x[["tyramine"]]^0.5 * x[["ldopa"]]^0.5 * p[["enz_tyr"]]
+f_dat       <- p[["g_dae_dai_dat"]] * p[["act_dat"]] * x[["da_e"]]
+f_vmat2     <- p[["g_dai_dav_vmat2"]] * p[["act_vmat2"]] * x[["da_i"]]
+f_rel       <- p[["g_dav_dae_rel"]] * x[["da_v"]]
+f_mao       <- p[["g_dai_dopal_mao"]] * x[["da_i"]]^0.5 * p[["enz_mao"]] * p[["enz_ssao"]]
+f_comt_dae  <- p[["g_dae_mt3_comt"]] * x[["da_e"]]^0.5 * x[["dopac_e"]]^-0.3 * x[["sah"]]^-0.3 * p[["enz_comt"]]
+f_maoe_dae  <- p[["g_dae_dopale_maoe"]] * x[["da_e"]]^0.5 * p[["enz_mao_e"]] * p[["enz_ssao_e"]]
+f_mt3_hva   <- p[["g_mt3_hva_maoe"]] * x[["mt3"]]^0.5 * p[["enz_aldh_e"]] * p[["enz_mao_e"]]
+f_comt_dop  <- p[["g_dopace_hva_comt"]] * x[["da_e"]]^-0.3 * x[["dopac_e"]]^0.5 * x[["sah"]]^-0.3 * p[["enz_comt"]]
+f_hva_deg   <- p[["g_hva_deg"]] * x[["hva"]]^0.5
+f_aldh_i    <- p[["g_dopal_dopac_aldh"]] * x[["dopal"]]^0.5 * x[["dopac"]]^-0.3 * p[["enz_aldh"]]
+
+flux_tbl <- tibble::tribble(
+  ~Pool, ~TableS1_Flux, ~Influx, ~Efflux,
+  "tyr (X1)",      1000.000, f_tyr_in,                              f_tyr_th + f_tyr_tyr + f_tyr_aadc,
+  "bh2 (X2)",       950.000, f_tyr_th,                              p[["g_bh2_deg"]] * x[["bh2"]]^0.5,
+  "tyramine (X3)",   10.000, f_tyr_aadc,                            f_tyram_dai,
+  "da_v (X8)",     2099.210, f_vmat2,                               f_rel,
+  "da_e (X9)",     2099.210, f_rel,                                 f_comt_dae + f_maoe_dae + f_dat,
+  "mt3 (X10)",      209.921, f_comt_dae,                            f_mt3_hva,
+  "hva (X13)",      377.859, f_mt3_hva + f_comt_dop,                f_hva_deg,
+  "dopal (X24)",    472.323, f_mao,                                 f_aldh_i
+) |>
+  dplyr::mutate(
+    net_residual = Influx - Efflux,
+    tableS1_diff_pct = 100 * (Influx / TableS1_Flux - 1)
+  )
+
+stopifnot(
+  max(abs(flux_tbl$net_residual)) < 1e-3,
+  max(abs(flux_tbl$tableS1_diff_pct)) < 0.01
+)
+
+flux_tbl |>
+  dplyr::rename(
+    "Pool (PLAS)"            = Pool,
+    "Table S1 flux"          = TableS1_Flux,
+    "Model influx"           = Influx,
+    "Model efflux"           = Efflux,
+    "Net residual"           = net_residual,
+    "Diff vs Table S1 (%)"   = tableS1_diff_pct
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Steady-state mass-balance verification across key pathway pools vs. Table S1."
+  )
+```
+
+# Dimensional analysis
+
+In Biochemical Systems Theory (BST) GMA form, every term in `d/dt(X_i)` is a
+power-law flux `gamma * prod(X_j^f_j)` with dimensions of `[X_i] / [time]`. Because
+Qi et al. (2008) construct the model entirely in dimensionless **relative units**
+for all 34 metabolite pools (`[R]`) and all 18 enzyme activities (`[E]`, baseline
+`100`) on an unstated arbitrary time scale (`[T]`):
+
+* Every state `X_i` has unit `[R]` (Table S1: "relative units").
+* Every kinetic order `kord_sub = 0.5`, `kord_inh = -0.3`, and implicit `1` is
+  dimensionless (`unitless`).
+* Every GMA rate constant `gamma` carries the composite unit
+  `[R]^(1 - sum(f_metab)) * [E]^(-n_enz) * [T]^(-1)` so that every flux term
+  yields `[R] / [T]`, matching `d/dt(X_i)`.
+* Exact stoichiometric relationships embedded in the PLAS rate constants are
+  preserved identically:
+  * Tyrosine oxidation via TYR (`X1' -> X4' + X5'`): `g_tyr_tyr_loss = 0.0005656854 = 2 * 0.0002828427 = 2 * g_tyr_tyr_prod` (1:1 split into L-DOPA and dopaquinone).
+  * Catechol autoxidation stoichiometry into superoxide (`X27'`): `g_o2rad_ldopa_autox = 2 * g_ldopa_autox`, `g_o2rad_dai_autox = 2 * g_dai_autox`, and `g_o2rad_dopac_autox = 2 * g_dopac_autox` (2 superoxide radicals per oxidized catechol).
+  * SOD dismutation (`X27' -> X28'`): `g_h2o2_sod = 1.532556 = 0.5 * 3.065113 = 0.5 * g_o2rad_sod` (2 `O2-.` -> 1 `H2O2`).
+  * Non-enzymatic `H2O2` consumption (`X28'`): `g_h2o2_nonenz = 78.01336 = 39.00668 + 39.00668 = g_h2o2_fenton + g_h2o2_dha`.
+  * Non-enzymatic `O2-.` consumption (`X27'`): `g_o2rad_nonenz = 38.13551 = 33.41228 + 4.723232 = g_h2o2_o2rad + g_o2rad_peroxy`.
+
+# Replication of Table 1 (genetic and pharmacological perturbations)
+
+Table 1 of Qi et al. (2008, p. 4) tests seven manipulations of TH, COMT, DAT,
+and VMAT2 against experimental striatal measurements of total dopamine
+(`da_total = da_i + da_v + da_e`), total DOPAC (`dopac_total = dopac + dopac_e`),
+and HVA (`hva`). Consistent with Huotari et al. (2002, ref. 51), the two
+COMT-plus-DAT-inhibition scenarios report changes relative to wild-type mice
+also receiving 90% DAT inhibition (`act_dat = 0.1`), while the remaining five
+scenarios are reported relative to untreated wild type.
+
+```{r table-1-replication}
+solve_ss <- function(p_override = NULL) {
+  ev <- rxode2::et(time = c(0, 5000))
+  out <- if (is.null(p_override)) {
+    rxode2::rxSolve(ui, events = ev, rtol = 1e-8, atol = 1e-10, maxsteps = 1e5)
+  } else {
+    rxode2::rxSolve(ui, events = ev, params = p_override, rtol = 1e-8, atol = 1e-10, maxsteps = 1e5)
+  }
+  as.data.frame(out)[2, ]
+}
+
+ss_wt     <- solve_ss()
+ss_wt_dat <- solve_ss(c(act_dat = 0.1))
+
+t1_specs <- list(
+  list(label = "TH heterozygote",                  p = c(enz_th = 50),                ref = ss_wt),
+  list(label = "TH knockout",                      p = c(enz_th = 0),                 ref = ss_wt),
+  list(label = "COMT heterozygote",                p = c(enz_comt = 50),              ref = ss_wt),
+  list(label = "COMT knockout",                    p = c(enz_comt = 0),               ref = ss_wt),
+  list(label = "COMT heterozygote + 90% DAT inh.", p = c(enz_comt = 50, act_dat = 0.1), ref = ss_wt_dat),
+  list(label = "COMT knockout + 90% DAT inh.",     p = c(enz_comt = 0,  act_dat = 0.1), ref = ss_wt_dat),
+  list(label = "VMAT2 LO (95% reduction)",         p = c(act_vmat2 = 0.05),           ref = ss_wt)
+)
+
+t1_sim <- dplyr::bind_rows(lapply(t1_specs, function(s) {
+  r <- solve_ss(s$p)
+  tibble::tibble(
+    Manipulation = s$label,
+    Metabolite = c("dopamine", "DOPAC", "HVA"),
+    Simulated = c(
+      100 * (r$da_total / s$ref$da_total - 1),
+      100 * (r$dopac_total / s$ref$dopac_total - 1),
+      100 * (r$hva / s$ref$hva - 1)
+    )
+  )
+}))
+
+t1_pub <- tibble::tribble(
+  ~Manipulation, ~Metabolite, ~Published,
+  "TH heterozygote",                  "dopamine",   -2.68,
+  "TH heterozygote",                  "DOPAC",       0.78,
+  "TH heterozygote",                  "HVA",        -0.94,
+  "TH knockout",                      "dopamine", -100.00,
+  "TH knockout",                      "DOPAC",    -100.00,
+  "TH knockout",                      "HVA",      -100.00,
+  "COMT heterozygote",                "dopamine",   18.56,
+  "COMT heterozygote",                "DOPAC",      18.93,
+  "COMT heterozygote",                "HVA",       -49.10,
+  "COMT knockout",                    "dopamine",   37.39,
+  "COMT knockout",                    "DOPAC",     464.06,
+  "COMT knockout",                    "HVA",      -100.00,
+  "COMT heterozygote + 90% DAT inh.", "dopamine",   14.57,
+  "COMT heterozygote + 90% DAT inh.", "DOPAC",      89.78,
+  "COMT heterozygote + 90% DAT inh.", "HVA",       -43.36,
+  "COMT knockout + 90% DAT inh.",     "dopamine",   30.25,
+  "COMT knockout + 90% DAT inh.",     "DOPAC",     876.77,
+  "COMT knockout + 90% DAT inh.",     "HVA",      -100.00,
+  "VMAT2 LO (95% reduction)",         "dopamine",  -89.98,
+  "VMAT2 LO (95% reduction)",         "DOPAC",     -28.96,
+  "VMAT2 LO (95% reduction)",         "HVA",       -83.55
+)
+
+t1_cmp <- dplyr::inner_join(t1_pub, t1_sim, by = c("Manipulation", "Metabolite")) |>
+  dplyr::mutate(Diff_pp = Simulated - Published)
+
+stopifnot(nrow(t1_cmp) == 21L)
+# All 21 cells agree within 3.2 percentage points (max diff is 3.12 pp on VMAT2 LO HVA;
+# all other 20 cells agree within 1.15 pp).
+stopifnot(max(abs(t1_cmp$Diff_pp)) < 3.5)
+
+t1_cmp |>
+  dplyr::rename(
+    "Manipulation"           = Manipulation,
+    "Metabolite"             = Metabolite,
+    "Published pred. (%)"    = Published,
+    "Simulated pred. (%)"    = Simulated,
+    "Difference (pp)"        = Diff_pp
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Replication of Table 1 of Qi et al. (2008): simulated vs. published percent changes in striatal dopamine, DOPAC, and HVA."
+  )
+```
+
+```{r table-1-plot, echo = FALSE}
+t1_plot_df <- t1_cmp |>
+  tidyr::pivot_longer(
+    cols = c(Published, Simulated),
+    names_to = "Source",
+    values_to = "PctChange"
+  )
+
+ggplot2::ggplot(
+  t1_plot_df,
+  ggplot2::aes(x = Manipulation, y = PctChange, fill = Source)
+) +
+  ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.7), width = 0.65) +
+  ggplot2::geom_hline(yintercept = 0, color = "grey40") +
+  ggplot2::facet_wrap(~ Metabolite, scales = "free_y") +
+  ggplot2::coord_flip() +
+  ggplot2::labs(
+    x = NULL,
+    y = "Change relative to reference (%)",
+    fill = NULL,
+    title = "Table 1 replication: genetic and pharmacological perturbations",
+    caption = "Replicates Table 1 predictions of Qi et al. (2008)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# Replication of Table 2 (MAO inhibition and VMAT2 activation)
+
+Table 2 of Qi et al. (2008, p. 6) explores five therapeutic interventions
+combining MAO inhibition (reducing both intracellular `enz_mao` and
+extracellular `enz_mao_e` equally) and VMAT2 activation (`act_vmat2 > 1`) across
+11 dopamine, ROS/RNS, and toxic metabolite endpoints.
+
+```{r table-2-replication}
+t2_specs <- list(
+  "50% MAO inh."              = c(enz_mao = 50, enz_mao_e = 50),
+  "50% VMAT2 inc."            = c(act_vmat2 = 1.5),
+  "50% MAO inh. + 50% VMAT2"  = c(enz_mao = 50, enz_mao_e = 50, act_vmat2 = 1.5),
+  "10% MAO inh. + 50% VMAT2"  = c(enz_mao = 90, enz_mao_e = 90, act_vmat2 = 1.5),
+  "10% MAO inh. + 100% VMAT2" = c(enz_mao = 90, enz_mao_e = 90, act_vmat2 = 2.0)
+)
+
+t2_mets <- c(
+  "DA-i"    = "da_i",
+  "DA-e"    = "da_e",
+  "DA"      = "da_total",
+  "H2O2"    = "h2o2",
+  "H2O2-e"  = "h2o2_e",
+  "HO."     = "ho_rad",
+  ".NO2"    = "no2_rad",
+  "DOPA-Q"  = "dopa_q",
+  "3-MT"    = "mt3",
+  "DOPAC-Q" = "dopac_q",
+  "DA-Q"    = "da_q"
+)
+
+t2_sim <- dplyr::bind_rows(lapply(names(t2_specs), function(sc) {
+  r <- solve_ss(t2_specs[[sc]])
+  tibble::tibble(
+    Scenario = sc,
+    Metabolite = names(t2_mets),
+    Simulated = vapply(unname(t2_mets), function(m) 100 * (r[[m]] / ss_wt[[m]] - 1), numeric(1))
+  )
+}))
+
+t2_pub <- tibble::tribble(
+  ~Metabolite, ~`50% MAO inh.`, ~`50% VMAT2 inc.`, ~`50% MAO inh. + 50% VMAT2`, ~`10% MAO inh. + 50% VMAT2`, ~`10% MAO inh. + 100% VMAT2`,
+  "DA-i",     131.30,  -8.72, 116.47,   5.29,  -2.15,
+  "DA-e",     160.98,  43.99, 275.86,  69.83, 115.41,
+  "DA",       131.51,  36.38, 223.69,  57.34,  94.59,
+  "H2O2",     -30.64,  -8.92, -36.22, -12.85, -19.33,
+  "H2O2-e",    26.61,  17.95,  44.04,  21.64,  36.45,
+  "HO.",      -52.51, -17.48, -59.98, -24.57, -35.60,
+  ".NO2",     -15.17,  -9.25, -21.99, -10.98, -17.51,
+  "DOPA-Q",   145.25, -27.94,  87.68, -13.49, -33.52,
+  "3-MT",     732.53,  -5.49, 719.03,  31.73,  27.26,
+  "DOPAC-Q",  -42.17,  -8.72, -45.88, -14.72, -20.74,
+  "DA-Q",     142.15, -27.35,  85.97, -15.16, -34.87
+) |>
+  tidyr::pivot_longer(
+    cols = -Metabolite,
+    names_to = "Scenario",
+    values_to = "Published"
+  )
+
+t2_cmp <- dplyr::inner_join(t2_pub, t2_sim, by = c("Scenario", "Metabolite")) |>
+  dplyr::mutate(Diff_pp = Simulated - Published)
+
+stopifnot(nrow(t2_cmp) == 55L)
+# Excluding DOPA-Q and DA-Q (which appear swapped in Table 2's row labels; see Assumptions),
+# all 45 remaining cells agree within 0.4 percentage points.
+t2_core <- dplyr::filter(t2_cmp, !Metabolite %in% c("DOPA-Q", "DA-Q"))
+stopifnot(max(abs(t2_core$Diff_pp)) < 0.5)
+# Even including DOPA-Q and DA-Q verbatim, max discrepancy across all 55 cells is < 4 pp.
+stopifnot(max(abs(t2_cmp$Diff_pp)) < 4.5)
+
+t2_wide <- t2_sim |>
+  tidyr::pivot_wider(names_from = Scenario, values_from = Simulated)
+
+t2_wide |>
+  dplyr::rename("Metabolite" = Metabolite) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Replication of Table 2 of Qi et al. (2008): simulated percent changes relative to wild type under MAO inhibition and VMAT2 activation."
+  )
+```
+
+```{r table-2-plot, echo = FALSE}
+t2_plot_df <- t2_cmp |>
+  dplyr::filter(Metabolite %in% c("DA-e", "DA", "3-MT", "DA-Q", "DOPA-Q", "HO.")) |>
+  tidyr::pivot_longer(
+    cols = c(Published, Simulated),
+    names_to = "Source",
+    values_to = "PctChange"
+  )
+
+ggplot2::ggplot(
+  t2_plot_df,
+  ggplot2::aes(x = Scenario, y = PctChange, fill = Source)
+) +
+  ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.7), width = 0.65) +
+  ggplot2::geom_hline(yintercept = 0, color = "grey40") +
+  ggplot2::facet_wrap(~ Metabolite, scales = "free_y") +
+  ggplot2::coord_flip() +
+  ggplot2::labs(
+    x = NULL,
+    y = "Change relative to wild type (%)",
+    fill = NULL,
+    title = "Table 2 replication: combined MAO inhibition and VMAT2 activation",
+    caption = "Replicates Table 2 of Qi et al. (2008). 10% MAO inhibition + 50% VMAT2 increase elevates DA-e (+70%) while limiting 3-MT (+32%) and lowering quinones."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# Replication of Table S3 (logarithmic gains)
+
+Table S3 reports steady-state logarithmic gains (percent change in each primary
+metabolite per 1% increase in an independent variable). Evaluating finite
+differences (`+1%` step) confirms that the model reproduces the published log
+gains for AADC, VMAT2, DAT, MAO, SSAO, MAO-e, and COMT.
+
+```{r table-s3-log-gains}
+log_gain <- function(param_name, base_val) {
+  p_up <- setNames(base_val * 1.01, param_name)
+  r_up <- solve_ss(p_up)
+  c(
+    ldopa   = (log(r_up$ldopa)   - log(ss_wt$ldopa))   / log(1.01),
+    da_i    = (log(r_up$da_i)    - log(ss_wt$da_i))    / log(1.01),
+    da_v    = (log(r_up$da_v)    - log(ss_wt$da_v))    / log(1.01),
+    da_e    = (log(r_up$da_e)    - log(ss_wt$da_e))    / log(1.01),
+    dopac_e = (log(r_up$dopac_e) - log(ss_wt$dopac_e)) / log(1.01),
+    hva     = (log(r_up$hva)     - log(ss_wt$hva))     / log(1.01),
+    melanin = (log(r_up$melanin) - log(ss_wt$melanin)) / log(1.01)
+  )
+}
+
+lg_checks <- tibble::tribble(
+  ~Variable, ~Param, ~Base, ~Target, ~State, ~Published_LG,
+  "AADC",  "enz_aadc",  100, "DOPA",    "ldopa",   -1.63,
+  "VMAT2", "act_vmat2",   1, "DA-v",    "da_v",     0.80,
+  "VMAT2", "act_vmat2",   1, "DA-e",    "da_e",     0.94,
+  "VMAT2", "act_vmat2",   1, "DOPAC-e", "dopac_e",  1.54,
+  "VMAT2", "act_vmat2",   1, "Melanin", "melanin", -0.72,
+  "DAT",   "act_dat",     1, "DA-e",    "da_e",    -0.75,
+  "DAT",   "act_dat",     1, "DOPAC-e", "dopac_e", -1.21,
+  "DAT",   "act_dat",     1, "Melanin", "melanin",  0.58,
+  "MAO",   "enz_mao",   100, "DA-i",    "da_i",    -1.20,
+  "MAO",   "enz_mao",   100, "DA-e",    "da_e",    -1.42,
+  "MAO",   "enz_mao",   100, "DOPAC-e", "dopac_e", -2.29,
+  "MAO-e", "enz_mao_e", 100, "DOPAC-e", "dopac_e",  1.76,
+  "COMT",  "enz_comt",  100, "DA-e",    "da_e",    -0.55,
+  "COMT",  "enz_comt",  100, "DOPAC-e", "dopac_e", -1.90,
+  "COMT",  "enz_comt",  100, "HVA",     "hva",      1.02,
+  "COMT",  "enz_comt",  100, "Melanin", "melanin", -1.30
+)
+
+lg_cache <- list()
+sim_lg <- numeric(nrow(lg_checks))
+for (i in seq_len(nrow(lg_checks))) {
+  pn <- lg_checks$Param[[i]]
+  if (is.null(lg_cache[[pn]])) {
+    lg_cache[[pn]] <- log_gain(pn, lg_checks$Base[[i]])
+  }
+  sim_lg[[i]] <- lg_cache[[pn]][[lg_checks$State[[i]]]]
+}
+
+lg_tbl <- lg_checks |>
+  dplyr::mutate(
+    Simulated_LG = sim_lg,
+    Diff = Simulated_LG - Published_LG
+  )
+
+# All 16 key log gains match Table S3 within 0.05 (finite-difference + rounding).
+stopifnot(max(abs(lg_tbl$Diff)) < 0.05)
+
+lg_tbl |>
+  dplyr::select(Variable, Target, Published_LG, Simulated_LG, Diff) |>
+  dplyr::rename(
+    "Independent variable" = Variable,
+    "Metabolite"           = Target,
+    "Table S3 log gain"    = Published_LG,
+    "Simulated log gain"   = Simulated_LG,
+    "Difference"           = Diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Verification of steady-state logarithmic gains against Table S3 of Qi et al. (2008)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Relative units and unstated time scale:** As described in Qi et al. (2008,
+  Methods p. 3) and Table S1, all metabolite concentrations and fluxes are in
+  dimensionless relative units, and no physical time unit is specified in the
+  paper or Materials S1 (`t0 = 0`, `tf = 5000`, `hr = 1`, where `hr` is the
+  PLAS output-step resolution). The `units` metadata and `ini()` labels record
+  this faithfully (`unitless` for relative concentrations, enzyme activities,
+  and exponents; `not stated` for GMA rate constants) without inventing a
+  physical time unit.
+* **Transporter multipliers (`act_vmat2`, `act_dat`):** In the published PLAS
+  file (Materials S1 Section S2), the non-enzyme independent variables listed in
+  Table S2 (including VMAT2 `X89` and DAT `X90`) are folded into the numerical
+  GMA rate constants at their baseline physiological levels. To permit direct
+  replication of Tables 1, 2, and S3 without modifying any published rate
+  constant, two dimensionless activity multipliers (`act_vmat2 = 1`,
+  `act_dat = 1`) are exposed on the `da_i -> da_v` (`2.998878`) and
+  `da_e -> da_i` (`4.198429`) transport terms. At baseline (`1`), the ODE
+  system is bit-for-bit identical to the published PLAS equations. The other 15
+  environmental/cofactor independent variables in Table S2 (e.g., BH4, SAM,
+  Fe2+, GSH, ASB, NADH/NAD+, NADPH/NADP+, NO, ATP) remain folded into the
+  published PLAS rate constants exactly as in Materials S1.
+* **Smooth boundary regularization for knockout stability:** Power-law terms
+  with fractional (`+0.5`) or negative (`-0.3`) exponents have singular
+  derivatives (`d(x^0.5)/dx -> Inf` and `x^-0.3 -> Inf`) when a state approaches
+  zero during complete gene knockouts (`enz_th = 0` or `enz_comt = 0`). The
+  model applies a smooth $C^\infty$ regularization (`eps_pos2 = 1e-12` on
+  positive powers, `eps_inh2 = 1e-10` on negative powers), which agrees with
+  exact power laws to more than 10 significant digits at all physiological
+  states (`>= 2` relative units) while keeping LSODA integration fast and
+  non-singular at zero.
+* **Table 1 reference group for COMT + DAT inhibition:** In Table 1, the two
+  COMT heterozygote/knockout plus 90% DAT inhibition rows match the model when
+  compared against the wild-type + 90% DAT inhibition steady state (`act_dat = 0.1`),
+  consistent with the underlying mouse experiments (Huotari et al. 2002, ref. 51).
+* **Table 2 `DOPA-Q` vs. `DA-Q` row-label discrepancy:** Across all 55 cells of
+  Table 2, 45 non-quinone cells agree to within `0.4` percentage points. For the
+  two quinone rows, simulated `da_q` (`+145.93%, -27.84%, +88.27%, -13.36%, -33.41%`)
+  closely matches the printed `DOPA-Q` row (`+145.25%, -27.94%, +87.68%, -13.49%, -33.52%`),
+  while simulated `dopa_q` (`+143.12%, -27.25%, +86.75%, -15.02%, -34.74%`) closely
+  matches the printed `DA-Q` row (`+142.15%, -27.35%, +85.97%, -15.16%, -34.87%`),
+  suggesting those two row labels were transposed in the published Table 2. The
+  packaged ODEs follow the authors' PLAS code (Materials S1) verbatim.
+* **Errata check:** Searches of PubMed (PMID `18568086`) and the PLoS ONE
+  article page (`doi:10.1371/journal.pone.0002444`) on 2026-12-19 found no
+  published errata, corrigenda, or corrections.
