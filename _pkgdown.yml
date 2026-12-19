@@ -6358,6 +6358,8 @@ navbar:
         href: articles/Choi_2018_metformin.html
       - text: "Metformin (Dissanayake 2018)"
         href: articles/Dissanayake_2018_metformin.html
+      - text: "Metformin (Hong 2008)"
+        href: articles/Hong_2008_metformin.html
       - text: "Metformin (Li 2020)"
         href: articles/Li_2020_metformin.html
       - text: "Metformin (Yoon 2013)"
@@ -12742,6 +12744,7 @@ articles:
   - articles/Honda_2005_carvedilol
   - articles/Honda_2006_mizoribine
   - articles/Hong_2006_amphotericinB_liposomal
+  - articles/Hong_2008_metformin
   - articles/Hong_2011_atazanavir
   - articles/Hong_2013_glucose_insulin
   - articles/Hong_2015_moxifloxacin

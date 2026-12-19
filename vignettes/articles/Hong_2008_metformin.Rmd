@@ -1,0 +1,727 @@
+---
+title: "Metformin (Hong 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin (Hong 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hong_2008_metformin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hong_2008_metformin"))$description`
+* Article: [J Clin Pharmacol 2008;48(6):696-707](https://doi.org/10.1177/0091270008316884)
+
+# Population
+
+The model was developed from a single-center, open-label clinical study conducted
+at the Diabetes & Glandular Disease Clinic (San Antonio, Texas, USA) in 12 adult
+patients with type 2 diabetes mellitus (T2DM; 3 men and 9 women; 2 Caucasian and
+10 Hispanic; Hong et al. 2008, Table I). Patients were either naive to
+antihyperglycemic therapy or washed out from sulfonylureas, insulin
+secretagogues, or metformin for 7 to 14 days before entry; patients with type 1
+diabetes or insulin-requiring T2DM were excluded. Baseline demographics (mean [SD],
+median, range) were: age 56 (5) years (median 57, range 45-63 years), body
+weight 89 (16) kg (median 83, range 70-127 kg), height 1.6 (0.1) m (range
+1.5-1.8 m), BMI 33.0 (3.6) kg/m^2 (median 32.1, range 26.8-39.2 kg/m^2), and
+Cockcroft-Gault creatinine clearance corrected by lean body weight (CLCR) 83 (23)
+mL/min (median 78, range 52-135 mL/min). Baseline glycemic and lactate markers
+were FPG 244 (34) mg/dL (median 250, range 197-290 mg/dL), HbA1c 9.5 (1.6)%
+(median 9.2, range 7.4-12.9%), and fasting lactic acid (FLA) 1.4 (0.5) mM
+(median 1.4, range 0.8-2.1 mM).
+
+Subjects received oral metformin 500 mg twice daily (at 7 AM and 10 PM) on days
+1 to 5, escalated to 850 mg twice daily (7 AM and 10 PM) on days 6 to 10. A
+total of 480 observations informed the analysis: 216 metformin plasma
+concentrations (morning troughs on days 7 to 9 plus 15 rich samples at 0, 0.5,
+1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, and 15 h after the morning dose on
+day 10), 132 daily morning predose FPG concentrations (days 0 to 10), and 132
+daily morning predose FLA concentrations (days 0 to 10).
+
+The same metadata is available programmatically via
+`readModelDb("Hong_2008_metformin")()$population`.
+
+# Source trace
+
+Every parameter value and equation is traced inline in
+`inst/modeldb/specificDrugs/Hong_2008_metformin.R` and summarized below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`ka`) | `log(2.15)` (2.15 1/h, RSE 20.8%) | Table III, p. 701 |
+| `lcl` (`CL/F` at `CRCL = 80 mL/min`) | `log(79.0)` (79.0 L/h, RSE 6.8%) | Table III, p. 701; Abstract, p. 696 |
+| `lvc` (`V/F`) | `log(648)` (648 L, RSE 13.8%) | Table III, p. 701; Abstract, p. 696 |
+| `e_crcl_cl` (`POW`) | `0.822` (RSE 21.4%) | Table III, p. 701; Table II Model 3, p. 700 |
+| `lrbase_fpg` (`FPG0`) | `log(241)` (241 mg/dL, RSE 4.6%) | Table III, p. 701 |
+| `lkout` (`kout`) | `fixed(log(0.8))` (0.8 1/h, literature value) | Table III footnote b, p. 701; Methods, p. 698 (citing Bergman 1979) |
+| `lic50` (`IC50`) | `log(4230)` (4230 ng/mL, RSE 31.0%) | Table III, p. 701 (Abstract: 4.23 mg/L) |
+| `lslope` (`r`) | `log(0.0005)` (0.0005 mM*mL/ng, RSE 38.1%) | Table IV, p. 703; Abstract, p. 696 |
+| `lrbase_lactate` (`FLA0`) | `log(1.3)` (1.3 mM, RSE 7.8%) | Table IV, p. 703 |
+| `etalka` | `log(1 + 0.576^2)` (57.6% CV, RSE 50.3%) | Table III, p. 701 |
+| `etalcl` | `log(1 + 0.230^2)` (23.0% CV, RSE 60.3%) | Table III, p. 701 |
+| `etalvc` | `log(1 + 0.427^2)` (42.7% CV, RSE 46.9%) | Table III, p. 701 |
+| `etalrbase_fpg` | `log(1 + 0.169^2)` (16.9% CV, RSE 18.8%) | Table III, p. 701 |
+| `etalic50` | `log(1 + 0.694^2)` (69.4% CV, RSE 89.0%) | Table III, p. 701 |
+| `etalslope` | `log(1 + 0.447^2)` (44.7% CV, RSE 128%) | Table IV, p. 703 |
+| `etalrbase_lactate` | `log(1 + 0.242^2)` (24.2% CV, RSE 50.9%) | Table IV, p. 703 |
+| `addSd` (PK additive RUV) | `209` ng/mL (RSE 16.3%) | Table III, p. 701 |
+| `propSd_fpg` (FPG proportional RUV) | `0.0612` (6.12%, RSE 15.4%) | Table III, p. 701 |
+| `propSd_lactate` (FLA proportional RUV) | `0.247` (24.7%, RSE 24.1%) | Table IV, p. 703 |
+| `CL/F = 79.0 * (CRCL / 80)^0.822` | Structural covariate model | Abstract, p. 696; Table II Model 3, p. 700 |
+| `d/dt(depot) = -ka * depot`, `d/dt(central) = ka * depot - kel * central`, `Cc = 1000 * central / vc` | 1-cmt oral PK (ng/mL) | Methods, p. 698; Figure 1, p. 698; Table II, p. 700 |
+| `d/dt(fpg) = kin * (1 - Cc / (ic50 + Cc)) - kout * fpg`, `kin = kout * FPG0`, `fpg(0) = FPG0` | Indirect response (Type I) | Equation (1) & Methods, p. 698; Figure 1, p. 698 |
+| `lactate = r * Cc + FLA0` | Linear direct-effect PD | Equation (2) & Methods, p. 698; Figure 1, p. 698 |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Virtual cohorts are
+generated by sampling `CRCL` from a normal distribution matching Table I (mean
+83 mL/min, SD 23 mL/min) truncated to the observed study range (52 to 135
+mL/min). Cohort size is set to 200 subjects per arm.
+
+In the study design (Hong et al. 2008, p. 697), day 0 (`t = 0 h`) and day 1
+predose (`t = 24 h`) establish the drug-free baseline before the first dose at
+7 AM on day 1 (`t = 24 h`). Doses are administered at 7 AM and 10 PM (15 h
+daytime and 9 h overnight intervals): 500 mg BID on days 1 to 5 (`t = 24` to
+`135 h`) and 850 mg BID on days 6 to 10 (`t = 144` to `240 h`), followed by
+rich PK sampling for 15 h after the day 10 morning dose (`t = 240` to `255 h`).
+
+```{r cohort}
+set.seed(200806)
+
+sample_crcl <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2L, mean = 83, sd = 23)
+    out <- c(out, cand[cand >= 52 & cand <= 135])
+  }
+  out[seq_len(n)]
+}
+
+make_study_cohort <- function(n, id_offset = 0L, crcl_values = NULL) {
+  ids <- id_offset + seq_len(n)
+  crcl <- if (is.null(crcl_values)) sample_crcl(n) else crcl_values
+  subj <- tibble::tibble(id = ids, CRCL = crcl, treatment = "500->850 mg BID")
+
+  dose_times_500 <- c(24, 39, 48, 63, 72, 87, 96, 111, 120, 135)
+  dose_times_850 <- c(144, 159, 168, 183, 192, 207, 216, 231, 240)
+
+  doses <- tidyr::crossing(
+    subj,
+    tibble::tibble(
+      time = c(dose_times_500, dose_times_850),
+      amt  = c(rep(500, length(dose_times_500)), rep(850, length(dose_times_850)))
+    )
+  ) |>
+    dplyr::mutate(evid = 1L, cmt = "depot")
+
+  # Predose daily sampling (days 0-10) shifted by -1e-4 h on dosing days so each
+  # trough is evaluated strictly prior to the co-timed 7 AM dose; rich Day 10
+  # sampling from 0.5 to 15 h post-dose.
+  daily_times <- c(0, seq(24, 240, by = 24) - 1e-4)
+  day10_rich  <- 240 + c(0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 15)
+  obs_times   <- sort(unique(c(daily_times, day10_rich)))
+
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "fpg")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_vpc <- 200L
+events_study <- make_study_cohort(n = n_vpc, id_offset = 0L)
+stopifnot(!anyDuplicated(unique(events_study[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Hong_2008_metformin"))
+
+# Stochastic study-regimen VPC (IIV enabled, without residual error for clean
+# structural quantiles matching Figures 3 and 4; residual error is checked
+# separately below).
+sim_study <- rxode2::rxSolve(
+  mod,
+  events = events_study,
+  sigma  = NA,
+  keep   = c("CRCL", "treatment"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+# Typical-value verification at reference CRCL = 80 mL/min
+events_typ <- make_study_cohort(n = 1L, id_offset = 0L, crcl_values = 80)
+sim_typ <- rxode2::rxSolve(
+  mod,
+  events = events_typ,
+  omega  = NA,
+  sigma  = NA,
+  keep   = c("CRCL", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+# Deterministic stationary-baseline and numerical non-negativity checks
+t0_row <- sim_typ |> dplyr::filter(time == 0)
+t24_row <- sim_typ |> dplyr::filter(abs(time - 24) < 1e-3)
+stopifnot(
+  abs(t0_row$fpg - 241) < 1e-6,
+  abs(t24_row$fpg - 241) < 1e-6,
+  abs(t0_row$lactate - 1.3) < 1e-6,
+  abs(t24_row$lactate - 1.3) < 1e-6,
+  all(sim_study$Cc >= -1e-6 * max(sim_study$Cc, na.rm = TRUE)),
+  all(sim_study$fpg > 0),
+  all(sim_study$lactate > 0)
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Metformin PK (Day 10) and Fasting Plasma Glucose (Days 0-10)
+
+```{r figure-3-pk}
+# Replicates Figure 3 (upper panel) of Hong et al. (2008):
+# Day 10 metformin plasma concentration-time profile (240-255 h).
+pk_day10 <- sim_study |>
+  dplyr::filter(time >= 239.99) |>
+  dplyr::mutate(time_plot = ifelse(time < 240, 240, time)) |>
+  dplyr::group_by(time_plot) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(pk_day10, aes(x = time_plot)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey75", alpha = 0.5) +
+  geom_line(aes(y = Q50), colour = "black", linewidth = 0.9) +
+  scale_y_log10(limits = c(10, 10000), breaks = c(10, 100, 1000, 10000)) +
+  scale_x_continuous(limits = c(240, 256), breaks = seq(240, 256, by = 2)) +
+  labs(
+    x = "Time (h)",
+    y = "Metformin plasma concentration (ng/mL)",
+    title = "Day 10 metformin plasma concentration (median and 10th-90th percentiles)",
+    caption = "Replicates Figure 3 (upper panel) of Hong et al. (2008); n = 200 virtual subjects."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3-fpg}
+# Replicates Figure 3 (lower panel) of Hong et al. (2008):
+# Daily morning predose fasting plasma glucose (0-240 h).
+fpg_daily <- sim_study |>
+  dplyr::filter(time <= 240.01) |>
+  dplyr::mutate(time_plot = round(time)) |>
+  dplyr::group_by(time_plot) |>
+  dplyr::summarise(
+    Q10  = stats::quantile(fpg, 0.10, na.rm = TRUE),
+    Q50  = stats::quantile(fpg, 0.50, na.rm = TRUE),
+    Q90  = stats::quantile(fpg, 0.90, na.rm = TRUE),
+    Mean = mean(fpg, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fpg_daily, aes(x = time_plot)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey75", alpha = 0.5) +
+  geom_line(aes(y = Q50), colour = "black", linewidth = 0.9) +
+  geom_line(aes(y = Mean), colour = "black", linetype = "dotted", linewidth = 0.8) +
+  scale_y_continuous(limits = c(120, 360), breaks = seq(120, 360, by = 60)) +
+  scale_x_continuous(limits = c(0, 250), breaks = seq(0, 250, by = 50)) +
+  labs(
+    x = "Time (h)",
+    y = "Fasting plasma glucose (mg/dL)",
+    title = "Fasting plasma glucose time course (median, mean dotted, 10th-90th percentiles)",
+    caption = "Replicates Figure 3 (lower panel) of Hong et al. (2008); 500 mg BID days 1-5, 850 mg BID days 6-10."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Fasting Lactic Acid Time Course (Days 0-10)
+
+```{r figure-4-fla}
+# Replicates Figure 4 of Hong et al. (2008):
+# Daily morning predose fasting lactic acid (0-240 h).
+fla_daily <- sim_study |>
+  dplyr::filter(time <= 240.01) |>
+  dplyr::mutate(time_plot = round(time)) |>
+  dplyr::group_by(time_plot) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(lactate, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(lactate, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(lactate, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fla_daily, aes(x = time_plot)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey75", alpha = 0.5) +
+  geom_line(aes(y = Q50), colour = "black", linewidth = 0.9) +
+  scale_y_continuous(limits = c(0, 4.2), breaks = seq(0, 4, by = 1)) +
+  scale_x_continuous(limits = c(0, 250), breaks = seq(0, 250, by = 50)) +
+  labs(
+    x = "Time (h)",
+    y = "Fasting lactic acid concentration (mM)",
+    title = "Fasting lactic acid time course (median and 10th-90th percentiles)",
+    caption = "Replicates Figure 4 of Hong et al. (2008); 500 mg BID days 1-5, 850 mg BID days 6-10."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 -- Steady-State Clinical Utility Across BID Doses
+
+Hong et al. (2008, Discussion p. 704 and Figure 6, p. 705) evaluated steady-state
+FPG and FLA following 100, 200, 500, and 850 mg BID. Here 200 virtual subjects
+per dose arm are simulated on the study's 7 AM / 10 PM BID schedule for 10 days
+(with disjoint subject IDs across arms).
+
+```{r figure-6-utility}
+make_ss_arm <- function(dose_mg, n = 200L, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  subj <- tibble::tibble(
+    id        = ids,
+    CRCL      = sample_crcl(n),
+    treatment = paste0(dose_mg, " mg BID"),
+    dose_mg   = dose_mg
+  )
+  dose_times <- sort(c(seq(24, 240, by = 24), seq(39, 255, by = 24)))
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot")
+  obs <- tidyr::crossing(subj, time = c(0, 264 - 1e-4)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "fpg")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+set.seed(200807)
+dose_levels <- c(100, 200, 500, 850)
+events_fig6 <- dplyr::bind_rows(
+  lapply(seq_along(dose_levels), function(i) {
+    make_ss_arm(dose_levels[i], n = 200L, id_offset = (i - 1L) * 200L)
+  })
+)
+stopifnot(!anyDuplicated(unique(events_fig6[, c("id", "time", "evid")])))
+
+sim_fig6 <- rxode2::rxSolve(
+  mod,
+  events = events_fig6,
+  sigma  = NA,
+  keep   = c("treatment", "dose_mg", "CRCL"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+base_fig6 <- sim_fig6 |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(id, fpg0 = fpg, fla0 = lactate)
+
+ss_fig6 <- sim_fig6 |>
+  dplyr::filter(time >= 260) |>
+  dplyr::left_join(base_fig6, by = "id") |>
+  dplyr::mutate(
+    dfpg       = fpg0 - fpg,
+    fpg_drop30 = dfpg > 30,
+    fla_gt_2x  = lactate > 2 * fla0,
+    treatment  = factor(treatment, levels = paste0(dose_levels, " mg BID"))
+  )
+
+pub_fig6 <- tibble::tibble(
+  treatment          = factor(paste0(dose_levels, " mg BID"),
+                              levels = paste0(dose_levels, " mg BID")),
+  pub_pct_fpg_drop30 = c(0.3, 3.4, 26.2, 44.2),
+  pub_pct_fla_gt_2x  = c(0.0, 0.0, 0.0, 0.3)
+)
+
+fig6_summary <- ss_fig6 |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    fpg_mean           = mean(fpg),
+    fpg_sd             = stats::sd(fpg),
+    fla_mean           = mean(lactate),
+    fla_sd             = stats::sd(lactate),
+    sim_pct_fpg_drop30 = 100 * mean(fpg_drop30),
+    sim_pct_fla_gt_2x  = 100 * mean(fla_gt_2x),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(pub_fig6, by = "treatment")
+
+# Trend sanity check across dose range (100 mg -> 850 mg BID)
+stopifnot(
+  fig6_summary$fpg_mean[4] < fig6_summary$fpg_mean[1],
+  fig6_summary$fla_mean[4] > fig6_summary$fla_mean[1],
+  fig6_summary$sim_pct_fpg_drop30[4] > fig6_summary$sim_pct_fpg_drop30[1]
+)
+
+fig6_summary |>
+  dplyr::mutate(
+    fpg_str = sprintf("%.1f (%.1f)", fpg_mean, fpg_sd),
+    fla_str = sprintf("%.2f (%.2f)", fla_mean, fla_sd),
+    sim_fpg = sprintf("%.1f%%", sim_pct_fpg_drop30),
+    pub_fpg = sprintf("%.1f%%", pub_pct_fpg_drop30),
+    sim_fla = sprintf("%.1f%%", sim_pct_fla_gt_2x),
+    pub_fla = sprintf("%.1f%%", pub_pct_fla_gt_2x)
+  ) |>
+  dplyr::select(treatment, fpg_str, fla_str, sim_fpg, pub_fpg, sim_fla, pub_fla) |>
+  dplyr::rename(
+    "Regimen"                   = treatment,
+    "Sim FPG mean (SD) mg/dL"   = fpg_str,
+    "Sim FLA mean (SD) mM"      = fla_str,
+    "Sim FPG drop >30 mg/dL"    = sim_fpg,
+    "Pub FPG drop >30 mg/dL"    = pub_fpg,
+    "Sim FLA >2x baseline"      = sim_fla,
+    "Pub FLA >2x baseline"      = pub_fla
+  ) |>
+  knitr::kable(
+    caption = "Simulated (n = 200/arm) vs. published (Hong 2008 p. 704, n = 1000/arm) steady-state clinical utility metrics across BID metformin doses."
+  )
+
+fig6_plot <- dplyr::bind_rows(
+  fig6_summary |>
+    dplyr::transmute(
+      treatment,
+      biomarker = "Fasting plasma glucose (mg/dL)",
+      mean_val  = fpg_mean,
+      sd_val    = fpg_sd,
+      baseline  = 241
+    ),
+  fig6_summary |>
+    dplyr::transmute(
+      treatment,
+      biomarker = "Fasting lactic acid (mM)",
+      mean_val  = fla_mean,
+      sd_val    = fla_sd,
+      baseline  = 1.3
+    )
+)
+
+ggplot(fig6_plot, aes(x = treatment, y = mean_val)) +
+  geom_col(fill = "steelblue", alpha = 0.75, width = 0.55) +
+  geom_errorbar(aes(ymin = mean_val, ymax = mean_val + sd_val), width = 0.2) +
+  geom_hline(aes(yintercept = baseline), linetype = "dashed", colour = "black") +
+  facet_wrap(~biomarker, scales = "free_y") +
+  labs(
+    x = "Dose (BID)",
+    y = "Steady-state concentration (mean + SD)",
+    title = "Steady-state FPG and FLA across metformin BID doses",
+    caption = "Replicates Figure 6 of Hong et al. (2008); dashed lines show typical baseline FPG (241 mg/dL) and FLA (1.3 mM)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Hong et al. (2008) did not tabulate observed non-compartmental PK parameters
+(Cmax, Tmax, AUC, or half-life), reporting only the maximum observed plasma
+concentration (3230 ng/mL, Discussion p. 703) alongside the Day 10 VPC
+(Figure 3). To validate the packaged model's PK exposure and unit scaling with
+PKNCA, we perform two checks:
+
+1. **Single-dose PKNCA** at both study dose levels (500 mg and 850 mg, 200
+   virtual subjects per arm, dense sampling 0 to 48 h) plus a deterministic
+   typical-subject (`CRCL = 80 mL/min`) check against the analytical 1-compartment
+   oral PK identities (`CL/F = 79.0 L/h`, `V/F = 648 L`, `ka = 2.15 1/h`,
+   `t1/2 = log(2) * 648 / 79.0 = 5.685 h`, `AUC0-inf = Dose * 1000 / CL/F`).
+2. **Steady-state Day 10 PKNCA** over the 15 h daytime sampling interval
+   (240 to 255 h) from the main study-regimen VPC (`sim_study`).
+
+```{r pknca-single-dose}
+make_sd_arm <- function(dose_mg, n = 200L, id_offset = 0L, crcl_values = NULL) {
+  ids <- id_offset + seq_len(n)
+  crcl <- if (is.null(crcl_values)) sample_crcl(n) else crcl_values
+  subj <- tibble::tibble(
+    id        = ids,
+    CRCL      = crcl,
+    treatment = paste0(dose_mg, " mg SD")
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot")
+  t_grid <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 16, 24, 36, 48)
+  obs <- tidyr::crossing(subj, time = t_grid) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "fpg")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+set.seed(200808)
+events_sd <- dplyr::bind_rows(
+  make_sd_arm(500, n = 200L, id_offset =   0L),
+  make_sd_arm(850, n = 200L, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  sigma  = NA,
+  keep   = c("treatment"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (extravascular Cc = 0 pre-dose)
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# Analytical typical-subject reference at CRCL = 80 mL/min
+ka_ref  <- 2.15
+cl_ref  <- 79.0
+vc_ref  <- 648
+kel_ref <- cl_ref / vc_ref
+tmax_ref <- log(ka_ref / kel_ref) / (ka_ref - kel_ref)
+thalf_ref <- log(2) / kel_ref
+
+analytical_ref <- tibble::tibble(
+  treatment  = c("500 mg SD", "850 mg SD"),
+  cmax       = c(500, 850) * 1000 / vc_ref * exp(-kel_ref * tmax_ref),
+  tmax       = rep(tmax_ref, 2L),
+  aucinf.obs = c(500, 850) * 1000 / cl_ref,
+  half.life  = rep(thalf_ref, 2L)
+)
+
+# Deterministic typical-subject PKNCA verification
+events_sd_typ <- dplyr::bind_rows(
+  make_sd_arm(500, n = 1L, id_offset = 0L, crcl_values = 80),
+  make_sd_arm(850, n = 1L, id_offset = 1L, crcl_values = 80)
+)
+sim_sd_typ <- rxode2::rxSolve(
+  mod,
+  events = events_sd_typ,
+  omega  = NA,
+  sigma  = NA,
+  keep   = c("treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_typ <- dplyr::bind_rows(
+  sim_sd_typ,
+  sim_sd_typ |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_typ <- events_sd_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_sd_typ, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_sd_typ, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals_sd
+  )
+)
+
+typ_wide <- as.data.frame(nca_typ_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(analytical_ref, by = "treatment", suffix = c("_sim", "_ref"))
+
+# Numeric-path grid tolerance (discrete 0.25 h peak grid gives < 2% error on Cmax/AUC/t1/2)
+stopifnot(
+  max(abs(typ_wide$aucinf.obs_sim / typ_wide$aucinf.obs_ref - 1)) < 0.02,
+  max(abs(typ_wide$cmax_sim / typ_wide$cmax_ref - 1)) < 0.02,
+  max(abs(typ_wide$half.life_sim / typ_wide$half.life_ref - 1)) < 0.01
+)
+```
+
+## Comparison against analytical typical-value reference
+
+Because Hong et al. (2008) did not publish an observed NCA table, the table
+below compares stochastic single-dose PKNCA medians (n = 200 per dose arm)
+against the exact 1-compartment analytical reference for a typical subject
+(`CRCL = 80 mL/min`).
+
+```{r nca-compare}
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_sd_res,
+  reference     = analytical_ref,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ng/mL",
+    aucinf.obs = "ng*h/mL",
+    tmax       = "h",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Stochastic single-dose PKNCA medians (n = 200/arm) vs. analytical typical-subject reference (CRCL = 80 mL/min). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+## Day 10 steady-state PKNCA (850 mg BID, 15 h daytime interval)
+
+```{r pknca-day10-ss}
+sim_nca_d10 <- sim_study |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    time = ifelse(abs(time - 240) < 1e-3, 240, time),
+    Cc   = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_d10 <- events_study |>
+  dplyr::filter(evid == 1L, time == 240) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_d10_obj <- PKNCA::PKNCAconc(
+  sim_nca_d10,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_d10_obj <- PKNCA::PKNCAdose(
+  dose_d10,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_d10 <- data.frame(
+  start   = 240,
+  end     = 255,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_d10_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_d10_obj, dose_d10_obj, intervals = intervals_d10)
+)
+
+as.data.frame(nca_d10_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median = stats::median(PPORRES, na.rm = TRUE),
+    q10    = stats::quantile(PPORRES, 0.10, na.rm = TRUE),
+    q90    = stats::quantile(PPORRES, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary_str = sprintf("%.1f (%.1f - %.1f)", median, q10, q90)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary_str) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(treatment, cmax, cmin, tmax, auclast, cav) |>
+  dplyr::rename(
+    "Regimen"              = treatment,
+    "Cmax (ng/mL)"         = cmax,
+    "Cmin (ng/mL)"         = cmin,
+    "Tmax (h)"             = tmax,
+    "AUC240-255 (ng*h/mL)" = auclast,
+    "Cavg (ng/mL)"         = cav
+  ) |>
+  knitr::kable(
+    caption = "Day 10 steady-state metformin PKNCA summary over the 15 h daytime interval (240-255 h; median and 10th-90th percentiles, n = 200). Tmax is time after the Day 10 morning dose (t = 240 h)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Unified model file**: Following the paper's schematic (Figure 1) and
+  joint clinical-utility simulations (Figure 6), the simultaneous PK/FPG model
+  (Table III) and the linear FLA response model (Table IV) are packaged as one
+  multi-output model sharing the same metformin PK core (`Cc`, `fpg`, `lactate`).
+- **Simultaneous vs. PK-only estimates**: The Discussion (p. 701) cites `V/F =
+  643 L` from the preliminary PK-only fit (Model 3, p. 699: `CL/F = 79.1 L/h`,
+  `V/F = 643 L`), whereas the Abstract and Table III report the final
+  simultaneous PK/FPG estimates (`CL/F = 79.0 L/h`, `V/F = 648 L`). The
+  packaged model uses the final simultaneous Table III estimates.
+- **IIV scale conversion**: Inter-individual variability reported as %CV in
+  Tables III and IV is converted to log-normal variance via
+  `omega^2 = log(1 + CV^2)` with a diagonal OMEGA matrix (no off-diagonal
+  covariances were reported).
+- **Online appendix**: Hong et al. (2008, p. 696 and p. 701) cite an online
+  appendix at `http://jcp.sagepub.com/supplemental/` containing individual
+  predicted versus observed diagnostic plots for FPG and FLA. That appendix was
+  not available, but the paper states it contains only diagnostic plots; all
+  structural equations and final parameter estimates are printed in the main
+  article.
+- **Errata check**: No published erratum or corrigendum for Hong et al. (2008)
+  was identified as of 2026-12-19.
+- **Output units**: `units$concentration` specifies `"ng/mL"` for metformin
+  (`Cc`); `fpg` is modeled in `mg/dL` and `lactate` in `mmol/L` (`mM`),
+  consistent with Tables I, III, and IV.
+- **Virtual cohort assumptions**: `CRCL` is simulated from a truncated normal
+  distribution matching Table I (mean 83, SD 23, range 52-135 mL/min). Cohort
+  size is capped at 200 subjects per arm (versus 1200 in Figures 3-4 and
+  1000/dose in Figure 6 of the paper). For Figure 6, the paper does not specify
+  whether steady-state BID doses were spaced every 12 h or at the study's
+  7 AM / 10 PM times; the vignette uses the study's 7 AM / 10 PM schedule,
+  which matches the Figure 6 mean FPG bar heights (~207 mg/dL at 850 mg BID and
+  ~219 mg/dL at 500 mg BID) closely while producing a slightly higher proportion
+  of subjects with FPG drop > 30 mg/dL at 850 mg BID than a symmetric 12 h
+  interval.
