@@ -5752,6 +5752,13 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Example models:** `Ternant_2017_ctni.R` (serum cTnI after ST-elevation myocardial infarction; the algebraic observation `troponin_i <- central`).
 - **Notes:** Kept distinct from cardiac troponin T (`troponin_t` in `deVriesSchultink_2018_anthracycline_troponinT.R`), a different protein measured by a different assay.
 
+### hbdh (**canonical alpha-hydroxybutyrate dehydrogenase PD output**)
+- **Type:** compartment
+- **Role:** Plasma or serum alpha-hydroxybutyrate dehydrogenase (HBDH) enzyme activity biomarker, a cardiac-enriched lactate dehydrogenase (LDH1/LDH2) isoenzyme marker used to monitor myocardial injury.
+- **Source aliases:** `HBDH` -- Jia 2024 Tables 6-7 and Figures 1 and 5.
+- **Example models:** `Jia_2024_salidroside_hbdh_rat.R`, `Jia_2024_rhodiosin_hbdh_rat.R`, `Jia_2024_tyrosol_hbdh_rat.R`, `Jia_2024_gallicAcid_hbdh_rat.R`, `Jia_2024_kaempferol_hbdh_rat.R`.
+- **Notes:** Keeps the clinical enzyme-activity abbreviation alongside its four already-registered myocardial/injury enzyme siblings (`ast`, `cpk`, `ldh`, `sod`). Distinct from total `ldh`, which Jia 2024 measures and fits separately.
+
 ### csf1 (**canonical colony-stimulating factor 1 PD output**)
 - **Type:** compartment
 - **Role:** Colony-stimulating factor 1 biomarker PD output.

@@ -10420,6 +10420,61 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Abbas_2020_desmethylsertraline_dQTcF.R` (PD-only concentration-DeltaQTcF model in healthy adults).
 - **Notes:** Specific scope; plasma matrix. Named by the metabolite's own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`): the parent-qualified form exists because M-codes are drug-local identifiers, whereas "desmethylsertraline" already names the parent and cannot collide with another drug's metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population PK model exists in the registry, so a user must supply the trajectory.
 
+### CP_SALIDROSIDE_NGML (**canonical for instantaneous salidroside plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of salidroside (a phenylethanoid glycoside constituent of *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_SALIDROSIDE_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 1010 +/- 84.17 ug/L (sham, SDG) and 1348.87 +/- 133.39 ug/L (myocardial ischemia, MDG), assay LOQ 1 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
+- **Source aliases:**
+  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
+- **Example models:** `Jia_2024_salidroside_ast_rat.R`, `Jia_2024_salidroside_ck_rat.R`, `Jia_2024_salidroside_hbdh_rat.R`, `Jia_2024_salidroside_ldh_rat.R`, `Jia_2024_salidroside_sod_rat.R`.
+- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
+
+### CP_RHODIOSIN_NGML (**canonical for instantaneous rhodiosin plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of rhodiosin (a flavonol glycoside constituent of *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_RHODIOSIN_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 259.08 +/- 30.04 ug/L (sham, SDG) and 336.63 +/- 22.81 ug/L (myocardial ischemia, MDG), assay LOQ 2 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
+- **Source aliases:**
+  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
+- **Example models:** `Jia_2024_rhodiosin_ast_rat.R`, `Jia_2024_rhodiosin_ck_rat.R`, `Jia_2024_rhodiosin_hbdh_rat.R`, `Jia_2024_rhodiosin_ldh_rat.R`, `Jia_2024_rhodiosin_sod_rat.R`.
+- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
+
+### CP_TYROSOL_NGML (**canonical for instantaneous tyrosol plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of tyrosol (a phenylethanoid constituent and aglycone metabolite of salidroside in *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_TYROSOL_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 132.17 +/- 12.64 ug/L (sham, SDG) and 143.38 +/- 1.41 ug/L (myocardial ischemia, MDG), assay LOQ 2 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
+- **Source aliases:**
+  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
+- **Example models:** `Jia_2024_tyrosol_ast_rat.R`, `Jia_2024_tyrosol_ck_rat.R`, `Jia_2024_tyrosol_hbdh_rat.R`, `Jia_2024_tyrosol_ldh_rat.R`, `Jia_2024_tyrosol_sod_rat.R`.
+- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
+
+### CP_GALLIC_ACID_NGML (**canonical for instantaneous gallic acid plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of gallic acid (a phenolic acid constituent of *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_GALLIC_ACID_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 102.79 +/- 16.22 ug/L (sham, SDG) and 129.74 +/- 19.93 ug/L (myocardial ischemia, MDG), assay LOQ 0.5 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
+- **Source aliases:**
+  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
+- **Example models:** `Jia_2024_gallicAcid_ast_rat.R`, `Jia_2024_gallicAcid_ck_rat.R`, `Jia_2024_gallicAcid_hbdh_rat.R`, `Jia_2024_gallicAcid_ldh_rat.R`, `Jia_2024_gallicAcid_sod_rat.R`.
+- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
+
+### CP_KAEMPFEROL_NGML (**canonical for instantaneous kaempferol plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of kaempferol (a flavonol constituent of *Rhodiola crenulata*), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the effect-compartment equilibration ODE `d/dt(effect) = ke0 * (CP_KAEMPFEROL_NGML - effect)` in the myocardial-ischemia biomarker sigmoid-Emax models of Jia 2024.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- supplied in ng/mL (= ug/L) matching Figure 4 and Table 5, and divided by 1000 inside `model()` to ug/mL (= mg/L) to match the concentration scale of Jia 2024 Table 7 ED50. Set to 0 before dosing. Reference values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola crenulata* ethanol extract: mean Cmax 31.23 +/- 1.53 ug/L (sham, SDG) and 38.40 +/- 4.92 ug/L (myocardial ischemia, MDG), assay LOQ 1 ng/mL (Jia 2024 Tables 1 and 5, Figure 4).
+- **Source aliases:**
+  - `C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`; Table 5 `Cmax` in ug/L).
+- **Example models:** `Jia_2024_kaempferol_ast_rat.R`, `Jia_2024_kaempferol_ck_rat.R`, `Jia_2024_kaempferol_hbdh_rat.R`, `Jia_2024_kaempferol_ldh_rat.R`, `Jia_2024_kaempferol_sod_rat.R`.
+- **Notes:** Specific scope; plasma matrix. Follows the `CP_<DRUG>_<UNITS>` family with full generic constituent name. Jia 2024 reports non-compartmental PK summaries only (Table 5) and no compartmental PK parameters, so users supply the plasma concentration trajectory externally.
+
 ### CAV_DACLATASVIR (**canonical for daclatasvir average plasma concentration in a model that also carries another drug's average concentration**)
 - **Description:** Individual average steady-state plasma concentration of daclatasvir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family, used when a single model carries the average concentrations of two or more drugs. Units: document per-model via `covariateData[[CAV_DACLATASVIR]]$units`.
 - **Units:** ng/mL

@@ -4326,6 +4326,16 @@ navbar:
         href: articles/Scotcher_2021_gadoxetate_rat_pbpk.html
       - text: "Galcanezumab (Kielbasa 2020)"
         href: articles/Kielbasa_2020_galcanezumab.html
+      - text: "GallicAcid ast rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "GallicAcid ck rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "GallicAcid hbdh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "GallicAcid ldh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "GallicAcid sod rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
       - text: "GalnacSirna 3cmt (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
       - text: "Ganciclovir (Acosta 2007)"
@@ -5366,6 +5376,16 @@ navbar:
         href: articles/Xu_2020_jnj54175446.html
       - text: "KSQmAb qsp (Spinosa 2021)"
         href: articles/Spinosa_2021_anti_nkg2a_qsp.html
+      - text: "Kaempferol ast rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Kaempferol ck rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Kaempferol hbdh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Kaempferol ldh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Kaempferol sod rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
       - text: "Kaempferol3OGlucoside rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
       - text: "Kaempferol3ORutinoside rat (Chen 2024)"
@@ -8678,6 +8698,16 @@ navbar:
         href: articles/Dodds_2005_rfxiii_cyno.html
       - text: "Rg7652 (Budha 2015)"
         href: articles/Budha_2015_rg7652.html
+      - text: "Rhodiosin ast rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Rhodiosin ck rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Rhodiosin hbdh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Rhodiosin ldh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Rhodiosin sod rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
       - text: "Ribavirin (Mensing 2017)"
         href: articles/Mensing_2017_3D_HCV_regimen.html
       - text: "Ribavirin (Mulder 2025)"
@@ -9174,6 +9204,16 @@ navbar:
         href: articles/Wen_2026_salbutamol_pbpk.html
       - text: "Salbutamol rat pbpk (Wen 2025)"
         href: articles/Wen_2025_pulmonary_pbpk.html
+      - text: "Salidroside ast rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Salidroside ck rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Salidroside hbdh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Salidroside ldh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Salidroside sod rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
       - text: "Salmeterol (Rosenborg 2025)"
         href: articles/Rosenborg_2025_fluticasone_salmeterol.html
       - text: "Salmeterol (Thoueille 2026)"
@@ -10622,6 +10662,16 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "Tylosin Pmultocida infected (Lee 2023)"
         href: articles/Lee_2023_tylosin.html
+      - text: "Tyrosol ast rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Tyrosol ck rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Tyrosol hbdh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Tyrosol ldh rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Tyrosol sod rat (Jia 2024)"
+        href: articles/Jia_2024_rhodiola_crenulata.html
       - text: "UDCA (Zuo 2016)"
         href: articles/Zuo_2016_UDCA.html
       - text: "Udenafil (Kim 2016)"
@@ -12895,6 +12945,7 @@ articles:
   - articles/Ji_2025_TDI01
   - articles/Ji_2025_eravacycline
   - articles/Jia_2015_unfractionatedHeparin
+  - articles/Jia_2024_rhodiola_crenulata
   - articles/Jia_2025_tak_071
   - articles/Jia_2026_rivaroxaban
   - articles/Jian_2025_peginterferon_alfa_2b
