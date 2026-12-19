@@ -10838,6 +10838,8 @@ navbar:
         href: articles/Bae_2019_vancomycin.html
       - text: "Vancomycin (Buelga 2005)"
         href: articles/Buelga_2005_vancomycin.html
+      - text: "Vancomycin (Bury 2019)"
+        href: articles/Bury_2019_vancomycin.html
       - text: "Vancomycin (Chen 2023)"
         href: articles/Chen_2023_vancomycin.html
       - text: "Vancomycin (Chen 2025)"
@@ -11886,6 +11888,7 @@ articles:
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir
   - articles/Bursi_2017_lidocaine
+  - articles/Bury_2019_vancomycin
   - articles/Busse_2021_levofloxacin
   - articles/Busso_2017_exerciseTraining
   - articles/Bustinduy_2016_praziquantel
