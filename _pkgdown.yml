@@ -6286,6 +6286,8 @@ navbar:
         href: articles/Liu_2026_meropenem.html
       - text: "Meropenem (Lu 2016)"
         href: articles/Lu_2016_meropenem.html
+      - text: "Meropenem (Muro 2011)"
+        href: articles/Muro_2011_meropenem.html
       - text: "Meropenem (Onichimowski 2020)"
         href: articles/Onichimowski_2020_meropenem.html
       - text: "Meropenem (Padari 2012)"
@@ -13693,6 +13695,7 @@ articles:
   - articles/Munn_2024_carprofen_moxidectin_internal_standard
   - articles/Muntau_2017_sapropterin
   - articles/Murinova_2022_oxacillin
+  - articles/Muro_2011_meropenem
   - articles/Muthukrishnan_2025_clazakizumab
   - articles/Muto_2015_voriconazole
   - articles/NA_NA_lidocaine
