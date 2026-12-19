@@ -1,5 +1,5 @@
 vanHest_2005_mycophenolic_acid <- function() {
-  description <- "Two-compartment population PK model with time-lagged first-order absorption for mycophenolic acid (MPA, the active moiety of mycophenolate mofetil MMF) in adult renal transplant recipients co-treated with ciclosporin (van Hest 2005). Apparent clearance CL/F carries four covariates (creatinine clearance, serum albumin, ciclosporin daily dose, and sex) and apparent central volume V1/F carries two (creatinine clearance and serum albumin), all as centered power terms except sex, which is a multiplicative factor of 1.11 for MEN: equation 7 prints 1.11^gender with gender = 1 in males, so CL/F = 32.5 L/h is the reference WOMAN's clearance. Doses are milligrams of MMF and f(depot) applies the 0.739 MMF-to-MPA conversion the authors applied before estimation, so CL/F and V/F are referenced to the MPA amount. Log-normal inter-individual variability on Ka, CL/F, V1/F and V2/F, plus inter-occasion variability on Ka, CL/F and V1/F; the concentration-time data were log-transformed, so the residual error is additive on the natural-log scale. Built from the executable mrgsolve source distributed as S1 File of Maizaud 2025, which re-implements the van Hest 2005 model, and corrected against the primary in the sex direction, the dose conversion and the residual-error scale (see vignette Errata)."
+  description <- "Two-compartment population PK model with time-lagged first-order absorption for mycophenolic acid (MPA, the active moiety of mycophenolate mofetil MMF) in adult renal transplant recipients co-treated with ciclosporin (van Hest 2005). Apparent clearance CL/F carries four covariates (creatinine clearance, serum albumin, ciclosporin daily dose, and sex) and apparent central volume V1/F carries two (creatinine clearance and serum albumin), all as centered power terms except sex, which is a multiplicative factor of 1.11 for MEN: equation 7 prints 1.11^gender with gender = 1 in males, so CL/F = 32.5 L/h is the reference WOMAN's clearance. Doses are milligrams of MMF and f(depot) applies the 0.739 MMF-to-MPA conversion the authors applied before estimation, so CL/F and V/F are referenced to the MPA amount. Log-normal inter-individual variability on Ka, CL/F, V1/F and V2/F, plus inter-occasion variability on Ka, CL/F and V1/F over the paper's nine sampling occasions; the concentration-time data were log-transformed, so the residual error is additive on the natural-log scale. Built from the executable mrgsolve source distributed as S1 File of Maizaud 2025, which re-implements the van Hest 2005 model, and corrected against the primary in the sex direction, the dose conversion, the residual-error scale and the inter-occasion variances, which the re-implementation took from Table II's structural-model column instead of its final-model column (see vignette Errata)."
   reference <- paste(
     "van Hest RM, van Gelder T, Vulto AG, Mathot RAA. Population pharmacokinetics",
     "of mycophenolic acid in renal transplant recipients.",
@@ -139,18 +139,19 @@ vanHest_2005_mycophenolic_acid <- function() {
       reference_category = NULL,
       notes = paste(
         "van Hest 2005 reports inter-occasion variability (the paper's kappa terms,",
-        "equation 2) on Ka, V1/F and CL/F. The original analysis has NINE",
-        "occasions -- profiles were taken on days 3, 7, 11, 21, 28, 56, 84, 112",
-        "and 140 after transplantation (Sampling Procedure) -- while this model",
-        "declares the minimal two-occasion expansion following",
-        "the Chen_2023_nemonoxacin.R / Jonsson_2011_ethambutol.R precedent, with the",
-        "occasion-2 variances fix()ed equal to occasion 1 per the NONMEM",
-        "'$OMEGA BLOCK(1) SAME' convention every shipped IOV model uses. Decomposed",
-        "inside model() into binary indicators oc1 / oc2. For single-occasion",
-        "simulation pass OCC = 1, which reproduces the Maizaud 2025 S1 File behaviour",
-        "exactly (S1 adds one extra subject-level draw per IOV parameter inside the",
-        "same exp(), i.e. it does not vary them by occasion). Users with genuine",
-        "multi-occasion data should extend the pattern to their occasion count. See",
+        "equation 2) on Ka, V1/F and CL/F over NINE occasions: profiles were taken",
+        "on days 3, 7, 11, 21, 28, 56, 84, 112 and 140 after transplantation",
+        "(Sampling Procedure), with full 12-hour profiles on the first three and a",
+        "limited sampling strategy thereafter. All nine are declared here, occasion 1",
+        "carrying the estimated variance and occasions 2-9 fixed equal to it per",
+        "the NONMEM '$OMEGA BLOCK(1) SAME' convention every shipped IOV model uses,",
+        "following the nine-occasion Koopman_2023_factorix.R precedent. Decomposed",
+        "inside model() into binary indicators oc1 ... oc9. Records with OCC outside",
+        "1-9 carry no IOV, and OCC is required in every event table, also for",
+        "zeroRe() runs. For single-occasion simulation pass OCC = 1, which draws one",
+        "IOV term per subject per parameter and so reproduces the Maizaud 2025 S1",
+        "File behaviour (S1 adds one extra subject-level draw per IOV parameter",
+        "inside the same exp(), i.e. it does not vary them by occasion). See",
         "vignette Errata."
       ),
       source_name = "(no column name is printed; see notes)"
@@ -212,17 +213,47 @@ vanHest_2005_mycophenolic_acid <- function() {
     etalvc ~ 0.602 # S1 'ETAVC : 0.602 : IIV on VC'; Table 1 'omega V1/F=0.77'
     etalvp ~ 0.712 # S1 'ETAVP : 0.712 : IIV on VP'; Table 1 'omega V2/F=0.84'
 
-    # IOV (the paper's kappa terms, printed as the 'x' rows of Table 1). Table 1
-    # cross-check: 0.93^2 = 0.865 vs 0.86, 0.62^2 = 0.384 vs 0.384,
-    # 0.29^2 = 0.084 vs 0.084. Occasion 2 is fix()ed equal to occasion 1 per the
-    # NONMEM '$OMEGA BLOCK(1) SAME' convention; the original analysis has nine
-    # occasions (see the OCC covariateData notes).
-    etaiov_ka_1 ~ 0.86      # S1 'ETA_KA : 0.86 : IPV on Ka'; Table 1 'x Ka=0.93'
-    etaiov_ka_2 ~ fix(0.86) # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_vc_1 ~ 0.384      # S1 'ETA_VC : 0.384 : IPV on VC'; Table 1 'x V1/F=0.62'
-    etaiov_vc_2 ~ fix(0.384) # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_cl_1 ~ 0.084      # S1 'ETA_CL : 0.084 : IPV on CL'; Table 1 'x CL/F=0.29'
-    etaiov_cl_2 ~ fix(0.084) # SAME-equivalent: equal to the occasion-1 IOV variance
+    # IOV (the paper's kappa terms, equation 2, whose random effect has
+    # variance pi^2). Table II prints kappa as a CV% for the structural and the
+    # final model in separate columns; the FINAL model is the model of record,
+    # and it prints kappa ka 116% (11), V1/F 53% (17) and CL/F 20% (11). The
+    # paper's CV convention is sqrt(exp(variance) - 1), which reproduces all
+    # four of its printed final-model interpatient CVs from the IIV variances
+    # above (0.802 -> 110.9% vs 111, 0.602 -> 90.9% vs 91, 0.712 -> 101.9% vs
+    # 102, 0.091 -> 30.9% vs 31); a sqrt(variance) reading misses them (89.6,
+    # 77.6, 84.4, 30.2). Under the same convention the S1 File's 0.86, 0.384 and
+    # 0.084 return 117%, 68% and 30%, which is Table II's STRUCTURAL column
+    # (117, 69, 30) and not its final one, so the variances here are derived
+    # from the printed final-model percentages instead. See vignette Errata.
+    # Occasions 2-9 are fixed equal to occasion 1 per the NONMEM
+    # '$OMEGA BLOCK(1) SAME' convention; nine is the paper's own occasion count.
+    etaiov_ka_1 ~ log(1 + 1.16^2)        # Table II final model 'kappa ka = 116 (11)'
+    etaiov_ka_2 ~ fixed(log(1 + 1.16^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_ka_3 ~ fixed(log(1 + 1.16^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_ka_4 ~ fixed(log(1 + 1.16^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_ka_5 ~ fixed(log(1 + 1.16^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_ka_6 ~ fixed(log(1 + 1.16^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_ka_7 ~ fixed(log(1 + 1.16^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_ka_8 ~ fixed(log(1 + 1.16^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_ka_9 ~ fixed(log(1 + 1.16^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_1 ~ log(1 + 0.53^2)        # Table II final model 'kappa V1 = 53 (17)'
+    etaiov_vc_2 ~ fixed(log(1 + 0.53^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_3 ~ fixed(log(1 + 0.53^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_4 ~ fixed(log(1 + 0.53^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_5 ~ fixed(log(1 + 0.53^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_6 ~ fixed(log(1 + 0.53^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_7 ~ fixed(log(1 + 0.53^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_8 ~ fixed(log(1 + 0.53^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_9 ~ fixed(log(1 + 0.53^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_1 ~ log(1 + 0.20^2)        # Table II final model 'kappa CL = 20 (11)'
+    etaiov_cl_2 ~ fixed(log(1 + 0.20^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_3 ~ fixed(log(1 + 0.20^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_4 ~ fixed(log(1 + 0.20^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_5 ~ fixed(log(1 + 0.20^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_6 ~ fixed(log(1 + 0.20^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_7 ~ fixed(log(1 + 0.20^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_8 ~ fixed(log(1 + 0.20^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_9 ~ fixed(log(1 + 0.20^2)) # SAME-equivalent: equal to the occasion-1 IOV variance
 
     # Residual error. The concentration-time data were log-transformed before
     # estimation, so equation 3 is ln(Cobs) = ln(Cpred) + eps with var(eps) =
@@ -238,9 +269,22 @@ vanHest_2005_mycophenolic_acid <- function() {
     # IOV etas. Pass OCC = 1 for single-occasion simulation.
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
-    iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
-    iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
-    iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
+    oc3 <- (OCC == 3)
+    oc4 <- (OCC == 4)
+    oc5 <- (OCC == 5)
+    oc6 <- (OCC == 6)
+    oc7 <- (OCC == 7)
+    oc8 <- (OCC == 8)
+    oc9 <- (OCC == 9)
+    iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2 + oc3 * etaiov_ka_3 +
+      oc4 * etaiov_ka_4 + oc5 * etaiov_ka_5 + oc6 * etaiov_ka_6 +
+      oc7 * etaiov_ka_7 + oc8 * etaiov_ka_8 + oc9 * etaiov_ka_9
+    iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2 + oc3 * etaiov_vc_3 +
+      oc4 * etaiov_vc_4 + oc5 * etaiov_vc_5 + oc6 * etaiov_vc_6 +
+      oc7 * etaiov_vc_7 + oc8 * etaiov_vc_8 + oc9 * etaiov_vc_9
+    iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
+      oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5 + oc6 * etaiov_cl_6 +
+      oc7 * etaiov_cl_7 + oc8 * etaiov_cl_8 + oc9 * etaiov_cl_9
 
     # Individual parameters. van Hest 2005 equations 6 and 7 give the typical
     # values:
