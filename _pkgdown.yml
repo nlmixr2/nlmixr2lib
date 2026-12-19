@@ -10724,6 +10724,12 @@ navbar:
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Utreloxastat (Hu 2026)"
         href: articles/Hu_2026_utreloxastat.html
+      - text: "Uv4b eidd1931 beta (Franco 2023)"
+        href: articles/Franco_2023_uv4b_eidd1931.html
+      - text: "Uv4b eidd1931 delta (Franco 2023)"
+        href: articles/Franco_2023_uv4b_eidd1931.html
+      - text: "Uv4b eidd1931 omicron (Franco 2023)"
+        href: articles/Franco_2023_uv4b_eidd1931.html
       - text: "V937 (ParraGuillen 2025)"
         href: articles/ParraGuillen_2025_v937.html
       - text: "VRC07523LS (Huynh 2026)"
@@ -12424,6 +12430,7 @@ articles:
   - articles/Francis_2020_lumefantrine
   - articles/Franck_2021_amoxicillin_mpla_pneumonia
   - articles/Francke_2025_tacrolimus
+  - articles/Franco_2023_uv4b_eidd1931
   - articles/Franke_2015_oxycodone_acetaminophen
   - articles/Franken_2015_morphine
   - articles/Franken_2017_haloperidol

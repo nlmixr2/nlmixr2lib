@@ -10251,3 +10251,17 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Role:** Insulin lispro protamine suspension (the intermediate-acting component of the lispro premixes), as an absorption depot feeding `central_lis`: `depot_ilps`, `lka_ilps`.
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
+
+### uv4b (**canonical UV-4B sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** UV-4B (N-(9'-methoxynonyl)-1-deoxynojirimycin hydrochloride, an iminosugar alpha-glucosidase I/II inhibitor) drug-name suffix for multi-drug combination models in which neither co-administered agent is a metabolite of the other, scoping drug-specific PD parameters (`lec50_uv4b`, `hill_uv4b`) and any future PK states (`central_uv4b`, `Cc_uv4b`).
+- **Source aliases:** `D1`, `1` (`EC50, D1`, `m1`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.
+- **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples).
+- **Notes:** Ratified by the maintainers 2026-12-19 (PMC10224493). Paired with `eidd1931` and matches the covariate token in `CONC_UV4B_MGL`. A standalone single-drug model of UV-4B keeps bare canonical parameter names.
+
+### eidd1931 (**canonical EIDD-1931 sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** EIDD-1931 (beta-D-N4-hydroxycytidine / NHC, the active circulating nucleoside-analogue metabolite of molnupiravir) drug-name suffix for multi-drug combination models (and joint molnupiravir + EIDD-1931 models), scoping drug-specific PD parameters (`lec50_eidd1931`, `hill_eidd1931`) and any future PK states (`central_eidd1931`, `Cc_eidd1931`).
+- **Source aliases:** `D2`, `2` (`EC50, D2`, `m2`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.
+- **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples).
+- **Notes:** Ratified by the maintainers 2026-12-19 (PMC10224493). Paired with `uv4b` and matches the covariate token in `CONC_EIDD1931_MGL`. Uses the full compound designation `eidd1931` rather than the abbreviation `nhc`.
