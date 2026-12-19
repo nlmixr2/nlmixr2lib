@@ -1,0 +1,510 @@
+---
+title: "Dolutegravir with rifampicin (Kawuma 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dolutegravir with rifampicin (Kawuma 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kawuma_2022_dolutegravir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kawuma_2022_dolutegravir"))$description`
+* Article: <https://doi.org/10.1128/aac.00215-22>
+* Successor model: `Kawuma_2023_dolutegravir` (doi:10.1111/bcp.15604) refits
+  the same structure with the rifabutin-period concentrations that this
+  analysis excluded, and adds a rifabutin effect on the central volume.
+
+Dolutegravir is the WHO-recommended anchor of first- and second-line
+antiretroviral therapy, and tuberculosis is the commonest opportunistic
+infection among people living with HIV. Rifampicin induces UGT1A1 and CYP3A4
+(the enzymes that clear dolutegravir) and P-glycoprotein and BCRP, so
+co-treated patients are given dolutegravir 50 mg twice daily. This paper builds
+a population PK model from two healthy-volunteer studies, quantifies the
+rifampicin interaction (+144% on clearance) and simulates alternative regimens,
+concluding that 100 mg once daily may give adequate trough concentrations with
+rifampicin.
+
+The two papers share one structure (two compartments, lagged first-order
+absorption, allometric weight scaling, a male-sex effect on `ka`, a
+fed-versus-fasted lag time, between-occasion variability on the three absorption
+parameters). This file uses the same parameter and covariate names as
+`Kawuma_2023_dolutegravir`, so the two can be compared term by term; the values
+differ because the 2023 fit includes 90 more concentrations. The residual error
+differs in form: here a single estimated additive SD is added to 20% of each
+study's assay LLOQ, as in the authors' control stream, where the 2023 paper
+prints the two study totals.
+
+# Population
+
+The model was fit to 817 dolutegravir plasma concentrations from 41 healthy
+HIV-negative volunteers (68% male) in two studies (Results). Median
+(interquartile range) weight was 81.5 (69.5-88.6) kg and age 43 (31-50) years.
+No sample was below the lower limit of quantification. Per-study demographics
+are in Table 1 of the paper.
+
+* **RADIO** (n = 16; London) gave dolutegravir 50 mg once daily, 100 mg once
+  daily, rifampicin 600 mg alone for 14 days, then dolutegravir 50 mg and 100 mg
+  once daily with rifampicin, 7 days each. Doses were taken after a standard
+  breakfast; samples predose and 2, 4, 8, 12 and 24 h postdose on day 7 of each
+  regimen.
+* **NCT01231542** (n = 25; Baltimore) arm A gave dolutegravir 50 mg once daily,
+  50 mg twice daily, then 50 mg twice daily with rifampicin 600 mg once daily;
+  arm B gave 50 mg once daily then 50 mg once daily with rifabutin (the rifabutin
+  period was excluded). Doses were taken after an overnight fast; samples
+  predose and 1-12 h (and 24 h for once-daily) postdose.
+
+The 63 INSPIRING participants with HIV-associated tuberculosis were used only
+for external validation (Figure 2 of the paper).
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Kawuma_2022_dolutegravir"))$population
+str(pop)
+```
+
+# Source trace
+
+"Table 2" is the paper's final-estimates table; "control stream" is the NONMEM
+control file in Supplemental File 1. The control stream lists initial
+estimates, so every value below comes from Table 2; the control stream fixes
+the structure.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | `log(1.03)` | Table 2, `CL (L/h)` = 1.03 (0.922, 1.15); THETA(1) |
+| `lvc` | `log(12.7)` | Table 2, `Vc (L)` = 12.7 (10.6, 14.4); THETA(2) |
+| `lq` | `log(0.883)` | Table 2, `Q (L/h)` = 0.883 (0.467, 1.64); THETA(9) |
+| `lvp` | `log(3.85)` | Table 2, `Vp (L)` = 3.85 (2.89, 5.72); THETA(8) |
+| `lka` | `log(1.61)` | Table 2, `ka (h-1)` = 1.61 (1.04, 2.87); THETA(3), female reference |
+| `lfdepot` | `fixed(log(1))` | Table 2, `Relative bioavailability` = 1 fixed; `$THETA 1 FIX` |
+| `ltlag` | `log(0.185)` | Table 2, `Absorption lag time in NCT01231542 study (h)` = 0.185 (0.00185, 0.406); THETA(7) |
+| `e_fed_tlag` | `log(0.984 / 0.185)` | Table 2, `Absorption lag time in RADIO study (h)` = 0.984 (0.579, 1.44); THETA(11) |
+| `e_wt_cl` | `fixed(0.75)` | Methods, "allometric exponents for clearance and volume parameters were fixed at 0.75 and 1"; Table 2 footnote b |
+| `e_wt_vc` | `fixed(1)` | as above |
+| `e_rifampicin_cl` | `1.44` | Table 2, `Rifampicin coadministration on CL (%)` = +144 (+126, +161); THETA(10) multiplies CL |
+| `e_sexf_ka` | `-0.43` | Table 2, `Male sex on ka (%)` = -43.0 (-23.5, -60.1); THETA(12) multiplies KA when SEX = 1 |
+| `etalcl` | `0.063504` | Table 2, CL BSV = 25.2% CV; footnote c, %CV = sqrt(omega^2) x 100, so 0.252^2 |
+| `etaiov_fdepot_1`, `_2` | `0.186624` | Table 2, bioavailability BOV = 43.2% CV; 0.432^2 |
+| `etaiov_tlag_1`, `_2` | `0.209764` | Table 2, lag-time BOV = 45.8% CV; 0.458^2 |
+| `etaiov_ka_1`, `_2` | `0.303601` | Table 2, ka BOV = 55.1% CV; 0.551^2 |
+| `propSd` | `0.0883` | Table 2, `Proportional error (%)` = 8.83 (7.43, 9.91); THETA(5) |
+| `addSd` | `0.0318` | Table 2, `Additive error (mg/L)` = 0.0318 + 20% LLOQ; THETA(6) |
+| `addSd + 0.2 * lloq`, LLOQ 0.02 / 0.05 mg/L | n/a | control stream `$ERROR`, `ADD = THETA(6) + (LLOQ*0.2)`; Table 2 footnote d |
+| `sqrt(add^2 + prop^2)` | n/a | control stream `W = SQRT(ADD**2+PROP**2)` (nlmixr2 `combined2`) |
+| Two compartments, first-order absorption and elimination | n/a | control stream `ADVAN4 TRANS1`; Results |
+| Two BOV occasions, common variance | n/a | control stream `IF (OCC==1)` / `IF (OCC==2)` with `$OMEGA BLOCK(1) SAME` |
+| Allometric scaling on CL, Q, Vc, Vp (70 kg) | n/a | Results; Table 2 footnote b; Methods |
+
+```{r model-load}
+mod <- readModelDb("Kawuma_2022_dolutegravir")
+ui <- rxode2::rxode(mod)
+mod_typical <- rxode2::zeroRe(ui)
+```
+
+# Deterministic checks
+
+The paper's simulations (Table 3, Figure 3) are at steady state, fasted, with
+the NCT01231542 lag time. The run-in is 10 days of dosing; the terminal
+half-life of the typical individual without rifampicin is about 13 h.
+
+```{r helpers}
+runin_days <- 10
+obs_grid <- c(seq(0, 6, by = 0.1), seq(6.5, 24, by = 0.5))
+
+# One steady-state dosing interval. Doses at 0, ii, ..., t0; observations over
+# [t0, t0 + ii]; returned time is relative to the last dose.
+ss_events <- function(dose, ii, ids) {
+  t0 <- runin_days * 24
+  rxode2::et(amt = dose, ii = ii, addl = t0 / ii, cmt = "depot") |>
+    rxode2::et(t0 + obs_grid[obs_grid <= ii]) |>
+    rxode2::et(id = ids) |>
+    as.data.frame()
+}
+
+typical_profile <- function(dose, ii, rif = 0, wt = 70, sexf = 0) {
+  d <- ss_events(dose, ii, 1L)
+  d$WT <- wt
+  d$SEXF <- sexf
+  d$FED <- 0
+  d$STUDY_RADIO <- 0
+  d$OCC <- 1
+  d$CONMED_RIFAMPICIN <- rif
+  rxode2::rxSolve(mod_typical, d, returnType = "data.frame",
+                  addlKeepsCov = FALSE, atol = 1e-10, rtol = 1e-8) |>
+    dplyr::filter(time >= runin_days * 24) |>
+    dplyr::mutate(time = time - runin_days * 24)
+}
+
+auc_tau <- function(df, tau) {
+  d <- df |> dplyr::filter(time <= tau) |> dplyr::arrange(time)
+  sum(diff(d$time) * (utils::head(d$Cc, -1) + utils::tail(d$Cc, -1)) / 2)
+}
+```
+
+At steady state the AUC over one dosing interval is `F * Dose / CL` whatever
+the absorption and distribution kinetics, so it pins the clearance, the
+rifampicin multiplier and the allometric exponent independently of the ODE
+solve.
+
+```{r closed-form}
+cases <- tibble::tribble(
+  ~case,                         ~dose, ~ii, ~rif, ~wt,
+  "50 mg OD, 70 kg",                50,  24,    0,  70,
+  "50 mg OD + rifampicin, 70 kg",   50,  24,    1,  70,
+  "50 mg BD + rifampicin, 70 kg",   50,  12,    1,  70,
+  "50 mg OD, 50 kg",                50,  24,    0,  50
+)
+cases$auc_sim <- vapply(seq_len(nrow(cases)), function(i) {
+  r <- cases[i, ]
+  auc_tau(typical_profile(r$dose, r$ii, r$rif, r$wt), r$ii)
+}, numeric(1))
+# CL/F = 1.03 L/h x (WT/70)^0.75 x (1 + 1.44 x rifampicin), F = 1 (Table 2).
+cases <- cases |>
+  dplyr::mutate(
+    cl = 1.03 * (wt / 70)^0.75 * (1 + 1.44 * rif),
+    auc_closed = dose / cl,
+    pct = 100 * (auc_sim / auc_closed - 1)
+  )
+cases |>
+  dplyr::select(Case = case, `CL/F (L/h)` = cl, `Solved AUCtau` = auc_sim,
+                `Dose / CL` = auc_closed, `Difference (%)` = pct) |>
+  knitr::kable(digits = c(0, 3, 3, 3, 3),
+               caption = "Typical-value steady-state AUC over one dosing interval against its closed form.")
+
+stopifnot(
+  # Deterministic: the residual is trapezoidal error on the 0.1 h grid.
+  all(abs(cases$pct) < 0.5)
+)
+```
+
+# Virtual cohort
+
+Table 3 and Figure 3 of the paper simulate 1000 individuals at each of 50, 70
+and 90 kg under four regimens, fasted, with between-subject and between-occasion
+variability. The cohort here has 200 subjects per regimen and weight (the
+library's cap). Sex is drawn at the studies' 68% male / 32% female split, one
+draw per subject; the paper does not state the sex mix of its simulated cohort.
+All doses use `OCC = 1`, so each subject has one draw of the between-occasion
+deviations for the whole simulation.
+
+```{r cohort}
+n_subj <- 200
+regimens <- tibble::tribble(
+  ~regimen,                      ~dose, ~ii, ~rif,
+  "50 mg OD",                       50,  24,    0,
+  "50 mg OD with rifampicin",       50,  24,    1,
+  "50 mg BD with rifampicin",       50,  12,    1,
+  "100 mg OD with rifampicin",     100,  24,    1
+)
+arms <- tidyr::expand_grid(regimens, wt = c(90, 70, 50)) |>
+  dplyr::mutate(arm = dplyr::row_number(),
+                id_offset = (arm - 1L) * n_subj)
+
+# set.seed() drives only the sex draw; rxSetSeed() drives the etas. Neither fixes
+# the draw across rxode2 builds, so the gates below use central tendencies.
+set.seed(20221)
+sex_draw <- stats::rbinom(n_subj, 1, 0.32)
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  d <- ss_events(a$dose, a$ii, a$id_offset + seq_len(n_subj))
+  d$WT <- a$wt
+  d$SEXF <- sex_draw[d$id - a$id_offset]
+  d$FED <- 0
+  d$STUDY_RADIO <- 0
+  d$OCC <- 1
+  d$CONMED_RIFAMPICIN <- a$rif
+  d$regimen <- a$regimen
+  d$wt_group <- paste(a$wt, "kg")
+  d$tau <- a$ii
+  d
+}))
+stopifnot(length(unique(events$id)) == nrow(arms) * n_subj)
+
+rxode2::rxSetSeed(20220523)
+sim <- rxode2::rxSolve(ui, events, keep = c("regimen", "wt_group", "tau"),
+                       returnType = "data.frame", addlKeepsCov = FALSE) |>
+  dplyr::filter(time >= runin_days * 24) |>
+  dplyr::mutate(time = time - runin_days * 24,
+                regimen = factor(regimen, levels = regimens$regimen),
+                wt_group = factor(wt_group, levels = c("90 kg", "70 kg", "50 kg")))
+stopifnot(nrow(sim) > 0, all(is.finite(sim$Cc)), all(sim$Cc >= 0))
+```
+
+# Replicate published results
+
+## Table 3: trough concentrations and target attainment
+
+The trough is the concentration at the end of the dosing interval (C24, or C12
+for twice-daily dosing). The paper reports the geometric mean of the individual
+predicted troughs (without residual error, as here) and the percentage of the
+population above 0.064 mg/L, the protein-adjusted IC90.
+
+```{r table-3}
+troughs <- sim |>
+  dplyr::filter(abs(time - tau) < 1e-8) |>
+  dplyr::select(id, regimen, wt_group, Cc)
+stopifnot(nrow(troughs) == nrow(arms) * n_subj)
+
+published_t3 <- tibble::tribble(
+  ~regimen,                     ~wt_group, ~gm_pub, ~pct_pub,
+  "50 mg OD",                   "90 kg",    0.765,   99,
+  "50 mg OD",                   "70 kg",    0.878,   99,
+  "50 mg OD",                   "50 kg",    1.05,    99,
+  "50 mg OD with rifampicin",   "90 kg",    0.098,   69.6,
+  "50 mg OD with rifampicin",   "70 kg",    0.104,   71.7,
+  "50 mg OD with rifampicin",   "50 kg",    0.113,   73.6,
+  "50 mg BD with rifampicin",   "90 kg",    0.532,   99,
+  "50 mg BD with rifampicin",   "70 kg",    0.608,   99,
+  "50 mg BD with rifampicin",   "50 kg",    0.723,   99,
+  "100 mg OD with rifampicin",  "90 kg",    0.205,   91.0,
+  "100 mg OD with rifampicin",  "70 kg",    0.220,   91.5,
+  "100 mg OD with rifampicin",  "50 kg",    0.239,   92.2
+)
+
+t3 <- troughs |>
+  dplyr::group_by(regimen, wt_group) |>
+  dplyr::summarise(gm_sim = exp(mean(log(Cc))),
+                   pct_sim = 100 * mean(Cc > 0.064), .groups = "drop") |>
+  dplyr::mutate(regimen = as.character(regimen),
+                wt_group = as.character(wt_group)) |>
+  dplyr::left_join(published_t3, by = c("regimen", "wt_group")) |>
+  dplyr::mutate(gm_pct_diff = 100 * (gm_sim / gm_pub - 1))
+stopifnot(nrow(t3) == 12, !anyNA(t3$gm_pub))
+
+t3 |>
+  dplyr::select(Regimen = regimen, Weight = wt_group,
+                `GM trough, paper (mg/L)` = gm_pub,
+                `GM trough, simulated (mg/L)` = gm_sim,
+                `Difference (%)` = gm_pct_diff,
+                `% > 0.064 mg/L, paper` = pct_pub,
+                `% > 0.064 mg/L, simulated` = pct_sim) |>
+  knitr::kable(digits = c(0, 0, 3, 3, 1, 1, 1),
+               caption = "Replicates Table 3 of Kawuma 2022. The paper prints '>99.0' for the regimens with essentially complete attainment; 99 is shown.")
+```
+
+```{r table-3-gates}
+stopifnot(
+  # Structural: a wrong clearance, rifampicin multiplier or dose moves every
+  # rifampicin arm by a factor of 2 or more. Typical-value agreement is within
+  # 11% in every arm and the cohort geometric mean within ~15%.
+  abs(median(t3$gm_pct_diff)) < 15,
+  all(abs(t3$gm_pct_diff) < 30)
+)
+
+```
+
+The weight dependence is checked on typical-value troughs, which carry no
+Monte-Carlo noise (the cohort arms above draw different subjects at each
+weight, so their ratios are noisy). The weight effect comes only from the
+allometric terms, which the supplementary control stream does not contain.
+
+```{r weight-ratio}
+typical_trough <- function(dose, ii, rif, wt) {
+  p <- typical_profile(dose, ii, rif, wt, sexf = 0)
+  p$Cc[abs(p$time - ii) < 1e-8]
+}
+wt_ratio <- regimens |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    c90 = typical_trough(dose, ii, rif, 90),
+    c70 = typical_trough(dose, ii, rif, 70),
+    c50 = typical_trough(dose, ii, rif, 50)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(
+    published_t3 |>
+      dplyr::select(regimen, wt_group, gm_pub) |>
+      tidyr::pivot_wider(names_from = wt_group, values_from = gm_pub),
+    by = "regimen"
+  ) |>
+  dplyr::mutate(sim_90 = c90 / c70, pub_90 = `90 kg` / `70 kg`,
+                sim_50 = c50 / c70, pub_50 = `50 kg` / `70 kg`)
+
+wt_ratio |>
+  dplyr::select(Regimen = regimen,
+                `90/70 kg, model` = sim_90, `90/70 kg, Table 3` = pub_90,
+                `50/70 kg, model` = sim_50, `50/70 kg, Table 3` = pub_50) |>
+  knitr::kable(digits = 3,
+               caption = "Typical-value trough at 90 kg and 50 kg relative to 70 kg, against the geometric-mean ratios of Table 3.")
+
+stopifnot(
+  # Deterministic. Without allometric scaling every model ratio would be 1;
+  # Table 3's ratios run 0.87-0.94 (90 kg) and 1.09-1.20 (50 kg).
+  all(abs(wt_ratio$sim_90 / wt_ratio$pub_90 - 1) < 0.05),
+  all(abs(wt_ratio$sim_50 / wt_ratio$pub_50 - 1) < 0.05)
+)
+```
+
+The simulated geometric-mean troughs sit close to Table 3 across all twelve
+arms. For a 70 kg individual without variability the model's troughs are
+within about -1% to +11% of the 70 kg column, depending on sex (men absorb more
+slowly), so the remaining scatter reflects the simulation set-up (sex mix,
+handling of between-occasion variability across repeated doses, 200 rather
+than 1000 subjects per arm), not a parameter. The weight ratios match the
+paper's closely, which confirms the allometric scaling.
+
+## Figure 3: simulated troughs
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Kawuma 2022: simulated steady-state troughs (C24; C12 for twice-daily dosing) by regimen and weight. Boxes are the 25th-75th percentiles, whiskers the 5th-95th. Dashed lines: 0.064 mg/L (PA-IC90) and 0.3 mg/L (EC90)."}
+box_stats <- troughs |>
+  dplyr::group_by(regimen, wt_group) |>
+  dplyr::summarise(
+    ymin = stats::quantile(Cc, 0.05), lower = stats::quantile(Cc, 0.25),
+    middle = stats::median(Cc), upper = stats::quantile(Cc, 0.75),
+    ymax = stats::quantile(Cc, 0.95), .groups = "drop"
+  )
+ggplot(box_stats, aes(x = regimen, fill = wt_group)) +
+  geom_boxplot(aes(ymin = ymin, lower = lower, middle = middle,
+                   upper = upper, ymax = ymax),
+               stat = "identity", position = position_dodge(0.8), width = 0.7) +
+  geom_hline(yintercept = c(0.064, 0.3), linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = NULL, y = "Trough dolutegravir concentration (mg/L)",
+       fill = "Weight") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 15, hjust = 1))
+```
+
+## Steady-state profiles
+
+```{r profiles, fig.cap = "Simulated steady-state concentration-time profiles over one dosing interval at 70 kg (median and 5th-95th percentiles)."}
+sim |>
+  dplyr::filter(wt_group == "70 kg") |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(Q05 = stats::quantile(Cc, 0.05), Q50 = stats::median(Cc),
+                   Q95 = stats::quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 0.064, linetype = "dashed") +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Dolutegravir (mg/L)") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state NCA over one dosing interval for the 70 kg arms. The paper
+reports no NCA table, so the PKNCA trough is compared against the Table 3
+geometric means, aggregated geometrically before the comparison
+(`ncaComparisonTable()` otherwise aggregates by median).
+
+```{r pknca}
+nca_in <- sim |>
+  dplyr::filter(wt_group == "70 kg", !is.na(Cc)) |>
+  dplyr::mutate(treatment = as.character(regimen)) |>
+  dplyr::select(id, time, Cc, treatment, tau)
+stopifnot(all(tapply(nca_in$time, nca_in$id, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id)
+dose_df <- nca_in |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::left_join(regimens |> dplyr::select(treatment = regimen, amt = dose),
+                   by = "treatment") |>
+  dplyr::mutate(time = 0)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- nca_in |>
+  dplyr::distinct(treatment, tau) |>
+  dplyr::mutate(start = 0, end = tau, cmax = TRUE, tmax = TRUE,
+                auclast = TRUE, ctrough = TRUE) |>
+  dplyr::select(-tau)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+nca_long <- as.data.frame(nca_res)
+stopifnot(!anyNA(nca_long$PPORRES[nca_long$PPTESTCD == "ctrough"]))
+
+nca_long |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = stats::median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::select(Regimen = treatment, `Cmax (mg/L)` = cmax, `Tmax (h)` = tmax,
+                `AUCtau (mg*h/L)` = auclast, `Ctrough (mg/L)` = ctrough) |>
+  knitr::kable(digits = 3, caption = "Median simulated steady-state NCA, 70 kg.")
+```
+
+```{r nca-compare}
+sim_gm <- nca_long |>
+  dplyr::filter(PPTESTCD == "ctrough") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(ctrough = exp(mean(log(PPORRES))), .groups = "drop") |>
+  as.data.frame()
+ref_gm <- published_t3 |>
+  dplyr::filter(wt_group == "70 kg") |>
+  dplyr::select(treatment = regimen, ctrough = gm_pub) |>
+  as.data.frame()
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_gm, reference = ref_gm, by = "treatment",
+  params = "ctrough", units = c(ctrough = "mg/L"), tolerance_pct = 20
+)
+knitr::kable(cmp, digits = 3,
+             caption = "Geometric-mean steady-state trough at 70 kg, PKNCA on the simulated cohort against Kawuma 2022 Table 3. * marks a difference above 20%.")
+
+# Median AUCtau against Dose / CL for the 70 kg typical individual: BSV on CL
+# and BOV on F are log-symmetric, so the cohort median sits near the closed form.
+auc_check <- nca_long |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(auc = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(regimens |> dplyr::select(treatment = regimen, dose, rif),
+                   by = "treatment") |>
+  dplyr::mutate(closed = dose / (1.03 * (1 + 1.44 * rif)),
+                pct = 100 * (auc / closed - 1))
+stopifnot(abs(median(auc_check$pct)) < 10)
+```
+
+# Assumptions and deviations
+
+* **Allometric scaling is not in the supplementary control stream.** The
+  control stream in Supplemental File 1 has no weight terms, yet the Results
+  ("Allometric scaling with total body weight applied to all clearance and
+  volume parameters improved the model"), Table 2 footnote b and the Methods
+  (exponents fixed at 0.75 and 1, reference 70 kg) all describe them, and
+  Table 3 reports weight-dependent troughs that a weight-free model cannot
+  produce. The packaged model includes the scaling; the weight ratios above
+  match Table 3. The control stream's `$THETA` values are initial estimates
+  and differ from Table 2 (for example CL 1.11 against 1.03 L/h); the packaged
+  values are those of Table 2.
+* **The `%CV` convention is the paper's own.** Table 2 footnote c defines
+  `%CV = sqrt(omega^2) x 100`, so the variances are `(CV% / 100)^2`, not
+  `log(1 + CV^2)`. The control stream's initial `$OMEGA` values (0.0637,
+  0.304, 0.21, 0.187) agree with this reading.
+* **Two occasions, as in the control stream.** Between-occasion variability is
+  carried by `OCC = 1` and `OCC = 2`, with a common variance per parameter.
+  Records with any other `OCC` get no between-occasion deviation, which is also
+  what the control stream does. The successor model `Kawuma_2023_dolutegravir`
+  encodes four occasion slots.
+* **Study and prandial state are split across two covariates.** The control
+  stream selects both the lag time and the LLOQ by `STUDY`. The lag time is
+  carried here by `FED` (RADIO dosed after breakfast, NCT01231542 fasted; the
+  authors attribute the difference to food and simulate fasted dosing with the
+  NCT01231542 lag time), and the LLOQ floor of the additive error by
+  `STUDY_RADIO`. For a RADIO record set both to 1; for NCT01231542 both to 0.
+* **The sex effect keeps the paper's female reference.** The control stream
+  multiplies `ka` by THETA(12) when `SEX = 1`, and Table 2 labels the effect
+  "Male sex on ka", so the printed `ka` of 1.61 /h is the value for women and
+  the coefficient is applied to `(1 - SEXF)`.
+* **Simulated cohort composition.** The paper does not state the sex mix of its
+  simulated cohort or how between-occasion variability was assigned across
+  repeated doses. Here sex is drawn at the studies' 68% male split and every
+  dose uses one occasion. Cohorts are 200 per arm against the paper's 1000.
+* **The INSPIRING patient cohort is not represented.** The model is the
+  healthy-volunteer model. The authors found it slightly under-predicts troughs
+  in patients with HIV-associated tuberculosis and could not identify a single
+  explanation, so they did not co-model the patient data.
+* **No erratum.** A Europe PMC and PubMed search on 2026-12-19 found no erratum
+  or correction for doi:10.1128/aac.00215-22.

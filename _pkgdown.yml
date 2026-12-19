@@ -2956,6 +2956,8 @@ navbar:
         href: articles/Dickinson_2021_dolutegravir.html
       - text: "Dolutegravir (Dickinson 2026)"
         href: articles/Dickinson_2026_dolutegravir.html
+      - text: "Dolutegravir (Kawuma 2022)"
+        href: articles/Kawuma_2022_dolutegravir.html
       - text: "Dolutegravir (Kawuma 2023)"
         href: articles/Kawuma_2023_dolutegravir.html
       - text: "Dolutegravir (Punyawudho 2025)"
@@ -13003,6 +13005,7 @@ articles:
   - articles/Kawamura_2018_eribulin
   - articles/Kawata_2019_gefitinib
   - articles/Kawata_2024_propofol
+  - articles/Kawuma_2022_dolutegravir
   - articles/Kawuma_2023_dolutegravir
   - articles/Kawuma_2023_tenofovir
   - articles/Kay_2018_dapivirine
