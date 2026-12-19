@@ -10,9 +10,10 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     "except body weight and renal function: total clearance is the sum of a",
     "non-renal arm scaled by (WT / 75)^0.75 and a renal arm scaled by",
     "(CLcr / 90)^theta with NO weight term, so in a child the renal arm keeps",
-    "its adult size; Vc and Vp scale with weight at 1.0 and Q at 0.75. For",
-    "sulbactam the panel also prints an outer (WT / 75)^1.03 on total",
-    "clearance, encoded as printed (see the vignette Errata). The",
+    "its adult size; Vc and Vp scale with weight at 1.0 and Q at 0.75. The",
+    "sulbactam panel also prints an outer (WT / 75)^1.03 on total",
+    "clearance; it is left out, because the poster's own Figure 3[B] is",
+    "reproduced without it and not with it (see the vignette Errata). The",
     "infection-type and East Asian region shifts and the severe-renal-",
     "impairment shift are dropped. Values are those of the refitted adult",
     "model (fraction excreted renally 0.660 / 0.648). This approach predicted",
@@ -93,9 +94,13 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
         "where it multiplies the sum of the two arms), (WTKG/75)^1.00 on Vc",
         "and Vp, and (WTKG/75)^0.75 on Q, for both drugs. The sulbactam panel",
         "additionally prints (WTKG/75)^1.03 on total clearance (in black);",
-        "the durlobactam panel has no such term. Reference weight 75 kg, as",
-        "printed. Baseline (time-fixed) per subject. Pediatric applicability",
-        "range: birth (28 weeks of gestation) to < 18 years of age."
+        "the durlobactam panel has no such term. That factor is NOT encoded:",
+        "with it the model over-predicts the poster's Figure 3[B] sulbactam",
+        "exposures many-fold in infants, without it the figure is reproduced",
+        "(operator decision 2026-12-19; vignette Errata; author query).",
+        "Reference weight 75 kg, as printed. Baseline (time-fixed) per",
+        "subject. Pediatric applicability range: birth (28 weeks of",
+        "gestation) to < 18 years of age."
       ),
       source_name = "WTKG"
     ),
@@ -315,7 +320,8 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     #
     #   CL_NR_SUL  = (1 - 0.648) x 13.6 x [WTKG / 75]^0.75
     #   CL_R_SUL   = 0.648 x 13.6 x [CLcr / 90]^0.932
-    #   CLtot_SUL  = (CL_NR_SUL + CL_R_SUL) x [WTKG / 75]^1.03
+    #   CLtot_SUL  = (CL_NR_SUL + CL_R_SUL) x [WTKG / 75]^1.03   (outer
+    #                factor printed but NOT encoded; see below)
     #   Vc_SUL     = 12.1 x [WTKG / 75]^1.00
     #   Q_SUL      = 7.82 x [WTKG / 75]^0.75
     #   Vp_SUL     = 6.98 x [WTKG / 75]^1.00
@@ -332,11 +338,14 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     e_wt_cl_nonren_sbt <- fixed(0.75); label("Sulbactam allometric exponent on non-renal CL (unitless)") # Poster P-444 sulbactam panel: CL_NR_SUL = (1 - 0.648) x 13.6 x [WTKG/75]^0.75
     # The panel also prints an outer (WTKG/75)^1.03 on total sulbactam
     # clearance, in black (not one of the poster's red pediatric changes),
-    # with no counterpart in the durlobactam panel. Encoded as printed; it
-    # may be the refitted adult CL-weight exponent carried over (Cammarata
-    # 2024 Table 1 prints 1.01 pre-refit). See the vignette Errata and
-    # author_queries/Larson_2026_sulbactam_durlobactam_pediatric.yaml.
-    e_wt_cl_sbt <- 1.03; label("Sulbactam body-weight exponent on total CL (unitless)")              # Poster P-444 sulbactam panel: CLtot_SUL = (CL_NR_SUL + CL_R_SUL) x [WTKG/75]^1.03
+    # with no counterpart in the durlobactam panel. It is not encoded: the
+    # poster's Figure 3[B] is reproduced without it and over-predicted
+    # many-fold with it, so it reads as the refitted adult CL-weight exponent
+    # carried over from the adult equation (Cammarata 2024 Table 1 prints
+    # 1.01 pre-refit). Operator decision 2026-12-19 (sidecar request-001);
+    # the vignette Errata reproduces both simulations, and
+    # author_queries/Larson_2026_sulbactam_durlobactam_pediatric.yaml holds
+    # the query.
     e_wt_vc_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vc (unitless)")             # Poster P-444 sulbactam panel: Vc_SUL = 12.1 x [WTKG/75]^1.00
     e_wt_q_sbt  <- fixed(0.75); label("Sulbactam allometric exponent on Q (unitless)")              # Poster P-444 sulbactam panel: Q_SUL = 7.82 x [WTKG/75]^0.75
     e_wt_vp_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vp (unitless)")             # Poster P-444 sulbactam panel: Vp_SUL = 6.98 x [WTKG/75]^1.00
@@ -403,12 +412,12 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
 
     # ------------------------------------------------------------------
     # 2. Sulbactam individual PK parameters (poster sulbactam panel,
-    #    including the outer (WT / 75)^1.03 on total clearance).
+    #    without the printed outer (WT / 75)^1.03 on total clearance).
     # ------------------------------------------------------------------
     cl_renal_sbt  <- exp(lcl_sbt) * f_renal_sbt * (CRCL / 90)^e_crcl_cl_renal_sbt
     cl_nonren_sbt <- exp(lcl_sbt) * (1 - f_renal_sbt) * (WT / 75)^e_wt_cl_nonren_sbt
 
-    cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) * (WT / 75)^e_wt_cl_sbt * exp(etalcl_sbt)
+    cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) * exp(etalcl_sbt)
     vc_sbt <- exp(lvc_sbt + etalvc_sbt) * (WT / 75)^e_wt_vc_sbt
     q_sbt  <- exp(lq_sbt)               * (WT / 75)^e_wt_q_sbt
     vp_sbt <- exp(lvp_sbt + etalvp_sbt) * (WT / 75)^e_wt_vp_sbt
