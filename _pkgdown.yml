@@ -6360,6 +6360,8 @@ navbar:
         href: articles/Dissanayake_2018_metformin.html
       - text: "Metformin (Li 2020)"
         href: articles/Li_2020_metformin.html
+      - text: "Metformin (Sam 2017)"
+        href: articles/Sam_2017_metformin.html
       - text: "Metformin (Yoon 2013)"
         href: articles/Yoon_2013_metformin.html
       - text: "Metformin (vanRongen 2018)"
@@ -14121,6 +14123,7 @@ articles:
   - articles/Salgado_2022_antibody_tumor_lymph_node_pbpk
   - articles/Salinger_2013_magnesiumSulfate
   - articles/Salinger_2019_pretomanid
+  - articles/Sam_2017_metformin
   - articles/Samant_2017_desipramine_pbpk
   - articles/Samant_2018_ribociclib
   - articles/Samb_2022_gentamicin

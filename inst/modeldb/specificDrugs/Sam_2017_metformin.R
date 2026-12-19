@@ -98,8 +98,14 @@ Sam_2017_metformin <- function() {
     etalka ~ 0.103 # Table 3: omega2 ka1 = 0.103 (CV 32.1%)
     etalka_depot2 ~ 0.324 # Table 3: omega2 ka2 = 0.324 (CV 56.9%)
 
-    # Residual error: additive on natural-log concentrations (Methods)
-    expSd <- 1.58; label("Additive residual SD on log-transformed concentrations (log mg/L)") # Table 3: Residual error 'Standard deviation (mg/L)' = 1.58 (RSE 16.9%)
+    # Residual error: additive on natural-log concentrations (Methods).
+    # Table 3 prints 'Standard deviation (mg/L)' = 1.58 (RSE 16.9%), bootstrap
+    # median 1.14 (95% CI 1.09-1.24). Taken literally (or as a variance, SD
+    # 1.26) the 95% band is ~3x wider than the Figure 3 VPC. Both printed
+    # numbers read as 10 x a variance fall inside the VPC band: sqrt(0.158) =
+    # 0.397 (estimate) and sqrt(0.114) = 0.338 (bootstrap). The estimate's
+    # reading is encoded; see the vignette's Assumptions and deviations.
+    expSd <- sqrt(0.158); label("Additive residual SD on natural-log concentrations (unitless)") # Table 3: 1.58 read as misprinted variance 0.158 -> SD 0.397
   })
   model({
     cl <- exp(lcl + etalcl) * (WT / 77.6)^e_wt_cl * (CRCL / 116)^e_crcl_cl
