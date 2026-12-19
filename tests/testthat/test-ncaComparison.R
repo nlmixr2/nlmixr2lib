@@ -17,6 +17,14 @@ test_that("ncaParamLabel maps the IV-infusion MRT and Vss codes", {
   expect_no_warning(ncaParamLabel("vss.iv.obs"))
 })
 
+test_that("ncaParamLabel maps steady-state clearance codes cl.last and cl.all", {
+  expect_equal(
+    ncaParamLabel(c("cl.last", "cl.all")),
+    c("CL/F (last)", "CL/F (all)")
+  )
+  expect_no_warning(ncaParamLabel(c("cl.last", "cl.all")))
+})
+
 test_that("ncaParamLabel appends units when supplied", {
   expect_equal(
     ncaParamLabel(c("cmax", "auclast"), units = c(cmax = "ng/mL", auclast = "ng*h/mL")),
