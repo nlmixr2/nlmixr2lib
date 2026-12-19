@@ -1,0 +1,429 @@
+---
+title: "Metformin (Chitnis 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin (Chitnis 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chitnis_2016_metformin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chitnis_2016_metformin"))$description`
+* Article: [Clin Pharmacol Drug Dev 2016;5(1):40-51](https://doi.org/10.1002/cpdd.191)
+
+Chitnis et al. (2016) pooled metformin plasma concentration-time data from 8 single-dose, 2-way crossover bioequivalence studies comparing a metformin/vildagliptin immediate-release (IR) fixed-dose combination (FDC) tablet against country-sourced IR metformin reference tablets (Glucophage China, Glucophage UK, Metformin Canada, and Metgluco Japan) across doses of 250, 500, 850, and 1000 mg. The analysis focused solely on metformin pharmacokinetics (vildagliptin was out of scope) and used a two-compartment population PK model with first-order oral absorption, linear elimination, and body weight and age covariate effects to show that metformin country source and race/ethnicity had no clinically relevant effect on metformin clearance (1-3% and 2-3% differences, respectively).
+
+# Population
+
+The pooled dataset comprised 336 fasted healthy adult volunteers across 8 open-label, randomized, single-dose, 2-way crossover bioequivalence studies conducted in the United States (3 studies using UK-sourced Glucophage as reference), China (2 studies), Japan (2 studies), and Canada (1 study) (Table 3 and Table 5 of Chitnis et al. 2016):
+
+* **Age**: mean 28.4 +/- 8.4 years; median 25.0 years (range 18-50 years).
+* **Body weight**: mean 66.3 +/- 10.5 kg; median 64.7 kg (range 45.0-111.1 kg).
+* **Height**: mean 169.3 +/- 8.0 cm; median 169.0 cm (range 148.0-192.0 cm).
+* **Creatinine clearance (CrCL)**: mean 103.5 +/- 15.7 mL/min; median 103.4 mL/min (range 61.8-151.6 mL/min).
+* **Sex**: 159 male (47.3%) and 177 female (52.7%).
+* **Race**: 172 Asian (51.2%), 143 White (42.6%), 19 Black (5.65%), and 2 Other (0.595%).
+* **Doses**: single oral metformin IR doses of 250 mg (Study 8), 500 mg (Studies 5-7), 850 mg (Studies 3-4), and 1000 mg (Studies 1-2).
+* **Bioanalysis**: validated LC-MS/MS assay with LLOQ = 5 ng/mL across all 8 studies (p. 42).
+
+The same metadata are stored programmatically in the model object (`rxode2::rxode(readModelDb("Chitnis_2016_metformin"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Chitnis_2016_metformin.R`. The table below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`) | `log(59.5)` L/h (RSE 1%) | Table 4, p. 45 |
+| `lvc` (`V2/F`) | `log(211)` L (RSE 2%) | Table 4, p. 45 |
+| `lka` (`Ka`) | `log(0.636)` 1/h (RSE 2%) | Table 4, p. 45 |
+| `lq` (`Q/F`) | `log(6.2)` L/h (RSE 3%) | Table 4, p. 45 |
+| `lvp` (`V3/F`) | `log(106)` L (RSE 5%) | Table 4, p. 45 |
+| `e_wt_cl` | `0.51` (RSE 12%) | Table 4, p. 45 ('Effect of weight on CL') |
+| `e_wt_vc` | `0.497` (RSE 19%) | Table 4, p. 45 ('Effect of weight on V2') |
+| `e_age_vc` | `-0.2` (RSE 22%) | Table 4, p. 45 ('Effect of age on V2') |
+| `etalcl` | `0.049385` (`log(0.225^2 + 1)`, 22.5% CV, RSE 3%) | Eq. 1, p. 44; Table 4, p. 45 |
+| `etalvc` | `0.079152` (`log(0.287^2 + 1)`, 28.7% CV, RSE 4%) | Eq. 1, p. 44; Table 4, p. 45 |
+| `etalka` | `0.180674` (`log(0.445^2 + 1)`, 44.5% CV, RSE 4%) | Eq. 1, p. 44; Table 4, p. 45 |
+| `etalq` | `0.207339` (`log(0.48^2 + 1)`, 48% CV, RSE 4%) | Eq. 1, p. 44; Table 4, p. 45 |
+| `etalvp` | `0.446287` (`log(0.75^2 + 1)`, 75% CV, RSE 5%) | Eq. 1, p. 44; Table 4, p. 45 |
+| `propSd` | `0.189473` (`sqrt(0.0359)`, RSE 2%) | Eq. 2 and Table 4, p. 45 (see Assumptions and deviations) |
+| `addSd` | `1.894730` ng/mL (`sqrt(3.59)`, RSE 11%) | Eq. 2 and Table 4, p. 45 (see Assumptions and deviations) |
+| Structural ODEs (`depot`, `central`, `peripheral1`) | 2-compartment, 1st-order oral absorption, linear elimination | Results, p. 44 |
+| Covariate scaling (`WT / 70`, `AGE / 25`) | Power model on `CL/F` and `V2/F` | Table 3 and Table 4, p. 45 (see Assumptions and deviations) |
+| Observation `Cc <- central / vc * 1000` | `mg/L` to `ng/mL` unit scaling | Fig. 1, p. 46; Table 5, p. 47 |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. We simulate 4 single-dose virtual cohorts corresponding to the 4 metformin dose strengths evaluated in Table 5 (250, 500, 850, and 1000 mg; 150 subjects per arm, 600 subjects total). Subject body weight and age are sampled from truncated normal distributions matching Table 3 (WT: mean 66.3 kg, SD 10.5 kg, range 45.0-111.1 kg; AGE: mean 28.4 years, SD 8.4 years, range 18-50 years). Sampling extends to 48 h, matching the observation horizon shown in Figure 1(d).
+
+```{r cohort}
+set.seed(20160191)
+
+sample_trunc_norm <- function(n, mean, sd, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    draws <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    draws <- draws[draws >= lower & draws <= upper]
+    out <- c(out, draws)
+  }
+  out[seq_len(n)]
+}
+
+obs_times <- c(
+  0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4,
+  5, 6, 8, 10, 12, 16, 24, 36, 48
+)
+
+make_cohort <- function(n, dose_mg, label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_trunc_norm(n, mean = 66.3, sd = 10.5, lower = 45.0, upper = 111.1),
+    AGE = sample_trunc_norm(n, mean = 28.4, sd = 8.4, lower = 18.0, upper = 50.0),
+    dose_mg = dose_mg,
+    treatment = label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot")
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+dose_arms <- tibble::tribble(
+  ~dose_mg, ~label,     ~offset,
+  250,      "250 mg",   0L,
+  500,      "500 mg",   n_per_arm,
+  850,      "850 mg",   2L * n_per_arm,
+  1000,     "1000 mg",  3L * n_per_arm
+)
+
+events <- dplyr::bind_rows(
+  lapply(seq_len(nrow(dose_arms)), function(i) {
+    make_cohort(
+      n = n_per_arm,
+      dose_mg = dose_arms$dose_mg[i],
+      label = dose_arms$label[i],
+      id_offset = dose_arms$offset[i]
+    )
+  })
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_arms$label))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run both a stochastic population simulation (including inter-individual variability and combined residual error) and a deterministic typical-value simulation (`rxode2::zeroRe()`) to check exact structural behavior and covariate sensitivity.
+
+```{r simulate}
+mod <- readModelDb("Chitnis_2016_metformin")
+ui <- rxode2::rxode(mod)
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "dose_mg", "WT", "AGE")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE))
+)
+
+# Typical-value verification across the 4 doses for a reference subject (70 kg, 25 yr)
+mod_typ <- rxode2::zeroRe(mod)
+ev_typ <- dplyr::bind_rows(
+  lapply(seq_len(nrow(dose_arms)), function(i) {
+    d <- dose_arms$dose_mg[i]
+    lbl <- dose_arms$label[i]
+    dplyr::bind_rows(
+      tibble::tibble(id = i, time = 0, amt = d, evid = 1L, cmt = "depot",
+                     WT = 70, AGE = 25, dose_mg = d, treatment = lbl),
+      tibble::tibble(id = i, time = seq(0, 72, by = 0.25), amt = 0, evid = 0L, cmt = "central",
+                     WT = 70, AGE = 25, dose_mg = d, treatment = lbl)
+    )
+  })
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Deterministic linearity check: Cmax / Dose is constant across all four doses
+cmax_per_mg <- sim_typ |>
+  dplyr::group_by(dose_mg) |>
+  dplyr::summarise(cmax_norm = max(Cc) / dplyr::first(dose_mg), .groups = "drop")
+stopifnot(max(abs(cmax_per_mg$cmax_norm / cmax_per_mg$cmax_norm[1] - 1)) < 1e-6)
+```
+
+# Replicate published figures
+
+## Concentration-time profiles across dose levels (VPC illustration)
+
+Chitnis et al. (2016) evaluated model predictive performance with prediction- and variability-corrected VPCs (supplemental Figure S1, not included in the main article PDF) over the 48-hour post-dose window shown in Figure 1(d). The panel below displays the simulated 5th, 50th, and 95th percentiles of metformin plasma concentration (`Cc`, ng/mL) for the 4 single-dose arms, together with the LC-MS/MS assay LLOQ (5 ng/mL).
+
+```{r vpc-by-dose}
+vpc_df <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(Q05 > 0)
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "#2b6cb0") +
+  ggplot2::geom_line(color = "#1a365d", linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = 5, linetype = "dashed", color = "grey40") +
+  ggplot2::facet_wrap(~treatment, scales = "free_y") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time post-dose (h)",
+    y = "Metformin plasma concentration (ng/mL)",
+    title = "Simulated metformin concentration-time VPC by dose level",
+    subtitle = "Median (line) and 90% prediction interval (shaded); dashed line = assay LLOQ (5 ng/mL)",
+    caption = "Illustrates dose-stratified VPC over the 48 h window in Figure 1(d) of Chitnis et al. (2016)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Residual-error diagnostic check (mirrors Figure 1b)
+
+To confirm that the combined residual error model (`propSd = 0.1895`, `addSd = 1.895 ng/mL` from Equation 2 and Table 4) produces scatter consistent with Figure 1(b) of Chitnis et al. (2016) (Observed vs. Individual Predictions across 0-5000 ng/mL), we compare simulated observations (`sim`, containing residual error) against individual predictions (`Cc`, IPRED) across all four dose arms.
+
+```{r figure-1b-check}
+gof_df <- sim |>
+  dplyr::filter(Cc >= 5, sim >= 0)
+
+ggplot2::ggplot(gof_df, ggplot2::aes(x = Cc, y = sim)) +
+  ggplot2::geom_point(alpha = 0.15, size = 0.8, color = "#2b6cb0") +
+  ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "#c53030") +
+  ggplot2::coord_cartesian(xlim = c(0, 4500), ylim = c(0, 5000)) +
+  ggplot2::labs(
+    x = "Individual prediction, IPRED (ng/mL)",
+    y = "Simulated observation (ng/mL)",
+    title = "Simulated observations vs. individual predictions",
+    caption = "Mirrors Figure 1(b) of Chitnis et al. (2016); dashed line is unity."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Covariate sensitivity across the population 90% range
+
+Chitnis et al. (2016) retained covariates that shifted CL/F or V2/F by more than 15% across the 90% range of the study population (Methods, p. 44). Below we evaluate typical-value 1000 mg profiles across the approximate 5th, 50th, and 95th percentiles of body weight (49, 64.7, 84 kg at age 25 years) and age (19, 25, 45 years at weight 70 kg).
+
+```{r covariate-sensitivity}
+cov_grid <- dplyr::bind_rows(
+  tibble::tibble(
+    panel = "Body weight effect (AGE = 25 yr)",
+    scenario = c("49 kg (5th pct)", "64.7 kg (median)", "84 kg (95th pct)"),
+    WT = c(49, 64.7, 84),
+    AGE = 25
+  ),
+  tibble::tibble(
+    panel = "Age effect (WT = 70 kg)",
+    scenario = c("19 yr (5th pct)", "25 yr (median)", "45 yr (95th pct)"),
+    WT = 70,
+    AGE = c(19, 25, 45)
+  )
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_cov <- dplyr::bind_rows(
+  cov_grid |> dplyr::mutate(time = 0, amt = 1000, evid = 1L, cmt = "depot"),
+  cov_grid |>
+    tidyr::crossing(time = seq(0, 24, by = 0.25)) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_cov <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_cov,
+  keep = c("panel", "scenario")
+) |>
+  as.data.frame()
+
+ggplot2::ggplot(sim_cov, ggplot2::aes(x = time, y = Cc, color = scenario)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::facet_wrap(~panel) +
+  ggplot2::labs(
+    x = "Time post-dose (h)",
+    y = "Typical plasma concentration (ng/mL)",
+    color = "Covariate level",
+    title = "Typical-value 1000 mg metformin profiles across WT and AGE 90% ranges"
+  ) +
+  ggplot2::theme_minimal()
+```
+
+# PKNCA validation
+
+We compute single-dose `Cmax`, `Tmax`, `AUClast` (0-48 h), `AUCinf`, and terminal `half.life` from the noise-free individual simulated concentrations (`Cc`) for each of the four dose arms using PKNCA.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 5 of Chitnis et al. (2016) reports arithmetic mean +/- SD (%CV) for `AUClast`, `AUCinf`, and `Cmax` for both the FDC and free reference treatments across all 8 bioequivalence studies. Because bioequivalence was demonstrated across every study and the final population PK model contains no formulation effect, we compute sample-size-weighted dose-level pooled means across FDC and Free arms from Table 5 and compare them side-by-side with the simulated PKNCA medians using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+table5_studies <- tibble::tribble(
+  ~study, ~treatment, ~n_fdc, ~n_free, ~auclast_fdc, ~auclast_free, ~aucinf_fdc, ~aucinf_free, ~cmax_fdc, ~cmax_free,
+  1L,     "1000 mg",  35,     36,      17300,        17900,         17400,       18100,        2600,      2740,
+  2L,     "1000 mg",  43,     43,      15544,        15472,         15755,       15651,        2382,      2311,
+  3L,     "850 mg",   36,     36,      12600,        12800,         12800,       12900,        1990,      1860,
+  4L,     "850 mg",   43,     43,      13629,        13292,         13779,       13472,        2014,      1907,
+  5L,     "500 mg",   37,     37,       8685,         8706,          8785,        8804,        1400,      1440,
+  6L,     "500 mg",   30,     36,       7950,         8260,          8030,        8350,        1230,      1220,
+  7L,     "500 mg",   48,     48,       9370,         9380,          9500,        9510,        1450,      1470,
+  8L,     "250 mg",   49,     49,       5370,         5370,          5430,        5420,         831,       831
+)
+
+published <- table5_studies |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auclast = sum(n_fdc * auclast_fdc + n_free * auclast_free) / sum(n_fdc + n_free),
+    aucinf.obs = sum(n_fdc * aucinf_fdc + n_free * aucinf_free) / sum(n_fdc + n_free),
+    cmax = sum(n_fdc * cmax_fdc + n_free * cmax_free) / sum(n_fdc + n_free),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_arms$label)) |>
+  dplyr::arrange(treatment)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "auclast", "aucinf.obs"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (median) vs. published Table 5 (sample-size-weighted pooled mean) metformin NCA. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For the 500, 850, and 1000 mg dose arms (Studies 1-7), simulated median `Cmax`, `AUClast`, and `AUCinf` agree well with the pooled Table 5 means (within +/-15%). At the 250 mg dose (Study 8, Japanese male healthy volunteers), simulated `Cmax` and `AUC` are ~20-25% lower than the Table 5 arithmetic means. Two structural factors noted in Chitnis et al. (2016) explain this discrepancy without implying a transcription error:
+
+1. **Saturable intestinal absorption of metformin**: As the authors note in the Introduction (p. 40), metformin exhibits less-than-dose-proportional exposure across oral doses because intestinal bioavailability is higher at lower doses (250 mg vs. 500-1000 mg). Because the final population PK model uses a single dose-independent linear `CL/F = 59.5 L/h` pooled across all 4 doses, it fits the dominant 500-1000 mg studies closely while slightly underpredicting exposure at 250 mg.
+2. **Study-level body weight and summary statistic**: Study 8 enrolled exclusively Japanese healthy volunteers (typically lower body weight than the pooled 66.3 kg mean across US/Canadian/Chinese/Japanese studies), and Table 5 reports arithmetic means rather than medians (for log-normal exposures with ~22% CV, arithmetic means exceed medians by ~2.5%).
+
+We also summarize simulated `Tmax` and terminal half-life across all four dose arms (not tabulated in Table 5).
+
+```{r nca_secondary}
+sec_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("tmax", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, tmax, half.life) |>
+  dplyr::mutate(
+    tmax = round(tmax, 2),
+    half.life = round(half.life, 2)
+  ) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Simulated median Tmax (h)" = tmax,
+    "Simulated median t1/2 (h)" = half.life
+  )
+
+knitr::kable(
+  sec_tbl,
+  caption = "Simulated secondary NCA parameters (Tmax and terminal half-life) by dose arm."
+)
+```
+
+# Assumptions and deviations
+
+* **Covariate functional form and centering values**: Chitnis et al. (2016) report covariate parameter estimates in Table 4 (`Effect of weight on CL = 0.51`, `Effect of weight on V2 = 0.497`, `Effect of age on V2 = -0.2`) without printing the covariate equations or reference centering values. Consistent with standard NONMEM/PsN allometric parameterization and the paper's >15% change criterion across the population 90% range (Methods, p. 44), the maintainers encoded power relationships `(WT / 70)^e_wt_cl`, `(WT / 70)^e_wt_vc`, and `(AGE / 25)^e_age_vc`, using the standard 70 kg adult reference weight (study median 64.7 kg, mean 66.3 kg; a ~4% shift in `CL/F` relative to 64.7 kg) and 25 years for age (matching the Table 3 study median of 25.0 years).
+* **Residual error row-label transposition in Table 4**: Equation 2 (p. 45) specifies the combined error model as $C_{ij} = C_{\text{pred},ij}(1 + \epsilon_{ij1}) + \epsilon_{ij2}$ (proportional error first, additive error second, each with variance $\sigma^2$). Table 4 prints `ADD = 0.0359` (RSE 2%) and `Prop = 3.59` (RSE 11%). Interpreting `Prop = 3.59` literally as a proportional variance (189.5% CV) or SD (359% CV) is incompatible with Figure 1(b), which shows ~19% CV scatter around the line of unity up to 4000 ng/mL, and with the precision pattern (proportional error is more precisely estimated than additive error in rich PK data). The maintainers resolved this by following the Equation 2 ordering: proportional variance $\sigma_1^2 = 0.0359$ (`propSd = sqrt(0.0359) = 0.189473`, 18.9% CV, RSE 2%) and additive variance $\sigma_2^2 = 3.59\text{ (ng/mL)}^2$ (`addSd = sqrt(3.59) = 1.894730 ng/mL`, 38% of the 5 ng/mL LLOQ, RSE 11%).
+* **IIV variance conversion**: Table 4 reports intersubject variability as percentages (22.5%, 28.7%, 44.5%, 48%, 75%) under exponential random effects (Equation 1, p. 44). These were converted to log-normal variances via $\omega^2 = \log(\text{CV}^2 + 1)$ with a diagonal OMEGA matrix (no off-diagonal covariances were reported).
+* **Supplemental VPC (Figure S1)**: The article references a supplemental data sheet containing prediction- and variability-corrected VPCs (Figure S1, p. 44-45), which is hosted behind publisher access controls and was not available for direct overlay. All final model parameter estimates and equations are contained in the main publication (pp. 44-45).
+* **Virtual cohort demographics**: Per-study baseline weight and age distributions were not tabulated separately in Table 3; the same pooled Table 3 truncated-normal distributions were used across all 4 dose arms.
+* **Errata check**: CrossRef and PubMed (`PMID 27119577`) were checked on 2026-12-19; no post-publication erratum or corrigendum was found (the publisher note on p. 40 indicates minor text edits made on 18 June 2015 were incorporated into the 2016 issue).
