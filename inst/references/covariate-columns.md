@@ -25616,6 +25616,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Goeyvaerts_2026_canagliflozin.R` (selects the baseline HbA1c stratum together with `CONMED_INSULIN`: 7.82 % / 7.22 % canagliflozin versus 8.50 % / 7.91 % placebo, with and without background insulin; it captures the baseline imbalance between the randomised arms of the paediatric phase 3 study and does not gate the drug effect, which is concentration-driven).
 - **Notes:** Specific scope. Follows the `TRT_<INN>` convention (see `TRT_BENRALIZUMAB`). Here the indicator is needed even though the drug effect is an exposure-response function, because the source estimated a separate baseline per randomised arm.
 
+### TRT_BETAMETHASONE (**canonical for betamethasone treatment-period indicator**)
+- **Description:** Binary treatment-period indicator: 1 = the subject received betamethasone (betamethasone phosphate IM/PO or 1:1 betamethasone phosphate/acetate IM suspension), 0 = the subject received dexamethasone (dexamethasone phosphate IM/PO). Constant within a treatment period.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (dexamethasone).
+- **Source aliases:**
+  - `BET` -- Krzyzanski 2021 `MOESM1_ESM.txt` and `MOESM3_ESM.txt` `$INPUT` column (`IC50 = IC50_BET * BET + IC50_DEX * (1 - BET)`).
+- **Example models:** `Krzyzanski_2021_corticosteroids_cortisol.R`, `Krzyzanski_2021_corticosteroids_basophils.R`, `Krzyzanski_2021_corticosteroids_neutrophils.R`, `Krzyzanski_2021_corticosteroids_thelper.R`, `Krzyzanski_2021_corticosteroids_tcytotoxic.R`, `Krzyzanski_2021_corticosteroids_glucose.R` (selects the betamethasone vs dexamethasone PK parameter set and drug-specific PD potency `IC50`/`SC50`, plus drug-specific `Smax` in the neutrophil model).
+- **Notes:** Specific scope. Follows the `TRT_<INN>` convention (see `TRT_EPHEDRINE`, `TRT_TOZINAMERAN`, `TRT_BENRALIZUMAB`): use `TRT_<INN>` when the drug is the study treatment under investigation, as opposed to `CONMED_<INN>` for concomitant medication. Needed here because both corticosteroids share one joint PD model per biomarker with drug-specific potency parameters and fixed drug-specific PK from the companion PK paper.
+
 ### TRT_EPHEDRINE (**canonical for ephedrine treatment-arm indicator**)
 - **Description:** Binary treatment-arm indicator: 1 = the subject received ephedrine, 0 = the subject did not. Unlike the `NAPROXEN` / `TRAMADOL` / `TAPENTADOL` MBMA arm indicators, this is a property of an **individual patient** in a two-armed observational study, not of a trial arm in a meta-analysis.
 - **Units:** (binary)

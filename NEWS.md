@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Krzyzanski 2021 dexamethasone and betamethasone six-biomarker population PD models -- cortisol, basophils, neutrophils, CD4+ T-helper lymphocytes, CD8+ T-cytotoxic lymphocytes, and glucose ([doi:10.1007/s10928-021-09755-y](https://doi.org/10.1007/s10928-021-09755-y)) -- healthy nonpregnant Indian women (registers `TRT_BETAMETHASONE` and the PD outputs `blood_basophils`, `blood_cd4_tcells`, `blood_cd8_tcells`, and `cortisol`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

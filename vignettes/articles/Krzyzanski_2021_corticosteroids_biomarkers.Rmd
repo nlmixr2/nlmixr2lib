@@ -1,0 +1,716 @@
+---
+title: "Dexamethasone and betamethasone six-biomarker pharmacodynamics (Krzyzanski 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexamethasone and betamethasone six-biomarker pharmacodynamics (Krzyzanski 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Krzyzanski et al. (2021) fitted six independent population pharmacodynamic (PD)
+models -- one per biomarker -- simultaneously across intramuscular (IM) and oral
+(PO) dexamethasone phosphate (DEX-P), betamethasone phosphate (BET-P), and 1:1
+betamethasone phosphate/acetate IM suspension (BET-PA, Celestone). Because each
+biomarker was estimated independently, the paper contributes six model files
+that share this validation article:
+
+* `Krzyzanski_2021_corticosteroids_cortisol`: `r rxode2::rxode(readModelDb("Krzyzanski_2021_corticosteroids_cortisol"))$description`
+* `Krzyzanski_2021_corticosteroids_basophils`: `r rxode2::rxode(readModelDb("Krzyzanski_2021_corticosteroids_basophils"))$description`
+* `Krzyzanski_2021_corticosteroids_neutrophils`: `r rxode2::rxode(readModelDb("Krzyzanski_2021_corticosteroids_neutrophils"))$description`
+* `Krzyzanski_2021_corticosteroids_thelper`: `r rxode2::rxode(readModelDb("Krzyzanski_2021_corticosteroids_thelper"))$description`
+* `Krzyzanski_2021_corticosteroids_tcytotoxic`: `r rxode2::rxode(readModelDb("Krzyzanski_2021_corticosteroids_tcytotoxic"))$description`
+* `Krzyzanski_2021_corticosteroids_glucose`: `r rxode2::rxode(readModelDb("Krzyzanski_2021_corticosteroids_glucose"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Krzyzanski_2021_corticosteroids_cortisol"))$reference`
+* Article (open access): <https://doi.org/10.1007/s10928-021-09755-y>
+* Companion PK article (open access): <https://doi.org/10.1007/s10928-020-09730-z> (`Krzyzanski_2021_dexamethasone` and `Krzyzanski_2021_betamethasone`)
+* Supplements: Electronic Supplementary Material 1 (`MOESM1_ESM.txt`, cortisol
+  NONMEM control stream), Material 2 (`MOESM2_ESM.pdf`, diagnostic and
+  individual plots S1-S25), and Material 3 (`MOESM3_ESM.txt`, T-helper NONMEM
+  control stream).
+
+# Population
+
+Forty-eight healthy, nonpregnant Indian women (ages 22-39 years, weight
+47.0-68.7 kg, BMI 20.6-25.0 kg/m^2, height 144-167 cm) took part in an
+open-label, randomized, two-period partial crossover study in Bangalore, India
+(NCT03668860; Krzyzanski 2021 Methods). Three women dropped out after Period I;
+33 received both dexamethasone and betamethasone across the two periods
+separated by a 10-day washout. Each period began with an overnight fast followed
+by 24 h of baseline sampling starting at 7:00 AM (`t = -24 h`), drug
+administration at 7:00 AM (`t = 0 h`), and blood sampling through 96 h.
+Standardized lunch (11:00 AM), snack (3:00 PM), and dinner (7:00 PM) were served
+at fixed clock times (`-20, -16, -12 h` during the baseline day; `4, 8, 12 h` on
+the dosing day; and breakfast/lunch/snack/dinner on subsequent days).
+
+| Treatment | Drug | Route | Formulation (6 mg free-alcohol equivalent) | n |
+|-----------|------|-------|--------------------------------------------|---|
+| A (DEX-P IM) | DEX | IM | Dexamethasone phosphate solution | 12 |
+| B (BET-P IM) | BET | IM | Betamethasone phosphate solution | 12 |
+| C (BET-PA IM) | BET | IM | 3 mg betamethasone phosphate + 3 mg acetate suspension | 24 |
+| D (DEX-P PO) | DEX | PO | Dexamethasone phosphate 0.5 mg tablets | 24 |
+| E (BET-P PO) | BET | PO | Betamethasone phosphate 0.5 mg tablets | 24 |
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Krzyzanski_2021_corticosteroids_cortisol"))$population`.
+
+# Source trace
+
+All six models share the embedded fixed typical two-compartment PK parameters
+from the companion PK paper (Krzyzanski 2021a Tables 3-4;
+`modellib("Krzyzanski_2021_dexamethasone")` and
+`modellib("Krzyzanski_2021_betamethasone")`), switched by `TRT_BETAMETHASONE`
+(`0 = DEX`, `1 = BET`, matching `BET` in `MOESM1_ESM.txt` and `MOESM3_ESM.txt`).
+T-helper and T-cytotoxic models additionally embed the fixed typical cortisol
+model from Table 1 (matching `MOESM3_ESM.txt`).
+
+## Embedded PK parameters (Krzyzanski 2021a Tables 3-4)
+
+| Parameter | DEX (`TRT_BETAMETHASONE = 0`) | BET (`TRT_BETAMETHASONE = 1`) | Units | Source |
+|-----------|-------------------------------|-------------------------------|-------|--------|
+| `CL/FIM` | 9.29 | 5.95 | L/h | Krzyzanski 2021a Tables 3 & 4 |
+| `Vp/FIM` | 51.3 | 67.5 | L | Krzyzanski 2021a Tables 3 & 4 |
+| `CLD/FIM` | 0.538 | 0.173 | L/h | Krzyzanski 2021a Tables 3 & 4 |
+| `VT/FIM` | 5.06 | 4.94 | L | Krzyzanski 2021a Tables 3 & 4 |
+| `kaIM` | 0.460 | 0.971 | 1/h | Krzyzanski 2021a Tables 3 & 4 |
+| `kaPO` | 0.936 | 1.21 | 1/h | Krzyzanski 2021a Tables 3 & 4 |
+| `kaIMa` | -- | 0.00638 | 1/h | Krzyzanski 2021a Table 4 |
+| `Fr = FPO/FIM` | 1.04 | 0.935 | fraction | Krzyzanski 2021a Tables 3 & 4 |
+| `Fra = FIMa/FIM` | -- | 0.819 | fraction | Krzyzanski 2021a Table 4 |
+
+## PD parameters (Krzyzanski 2021b Tables 1-6)
+
+| Biomarker | Parameter | Typical value | IIV omega^2 (BOV) | Residual error | Source location |
+|-----------|-----------|---------------|-------------------|----------------|-----------------|
+| Cortisol | `aa0` (`A0`) | 0 (fixed) | -- | `expSd_cortisol = sqrt(0.142)` | Table 1, Eqs. 1-7, `MOESM1_ESM.txt` |
+| Cortisol | `la1`, `lb1` | 23.6, 1.70 ng/mL | 0.0686, 1.03 | | Table 1 |
+| Cortisol | `a2`, `b2` | -2.51, -7.30 ng/mL | 0 (omitted), 0.329 | | Table 1 |
+| Cortisol | `lkout` | 0.378 1/h | 0 (omitted) | | Table 1 |
+| Cortisol | `lic50_dex`, `lic50_bet` | 0.0549, 0.153 ng/mL | 0.892, 0.297 | | Table 1 (units ng/mL per Table 7 & `MOESM1`) |
+| Cortisol | `imax`, `lcort0` | 1 (fixed), 3.93 ng/mL | --, 0.0616 | | Results p. 415, Table 1 |
+| Basophils | `lrbase` (`BASO0`) | 31.4 cells/uL | 0.148 | `addSd_blood_basophils = sqrt(71.9)` | Table 2, Eqs. 8-12 |
+| Basophils | `lkpout` (`kp`), `lkout` | 0.0463, 0.137 1/h | 0, 0 (omitted) | | Table 2 |
+| Basophils | `lic50_dex`, `lic50_bet` | 4.34, 6.66 ng/mL | 0.820, 0.373 | | Table 2 (units ng/mL per Table 7) |
+| Basophils | `imax` | 1 (fixed) | -- | | Table 2 (`ImaxBASODEX`, `ICmaxBASOBET`) |
+| Neutrophils | `la0` (`a0ANC`) | 4900 cells/uL | 0.0277 (BOV 0.134) | `expSd_anc = sqrt(0.0271)` | Table 3, Eqs. 13-18 |
+| Neutrophils | `la1`, `lb1` | 112, 178 cells/uL | 0.581, 0 (BOV 0.539) | | Table 3 |
+| Neutrophils | `a2`, `b2` | -237, -59.7 cells/uL | 0.135, 1.12 | | Table 3 |
+| Neutrophils | `lkout` (`koutANC`) | 0.0924 1/h | 0.0316 | | Table 3 |
+| Neutrophils | `lsc50_dex`, `lsc50_bet` | 4.92, 13.5 ng/mL | 0.156, 0.114 | | Table 3 (units ng/mL per Table 7) |
+| Neutrophils | `lsmax_dex`, `lsmax_bet` | 2.44, 2.91 | 0.0454, 0.0439 | | Table 3 |
+| T-helper | `lkin` (`kinTH`), `lkout` (`kbe`) | 797 cells/uL/h, 0.448 1/h | 0.0736, 0.0198 | `expSd_blood_cd4_tcells = sqrt(0.0418)` | Table 4, Eqs. 19-21, `MOESM3_ESM.txt` |
+| T-helper | `lic50_dex`, `lic50_bet`, `lic50_cort` | 4.23, 5.24, 78.4 ng/mL | 0.106, 0.0504, 0.0562 | | Table 4, `MOESM3_ESM.txt` |
+| T-cytotoxic | `lkin` (`kinTC`), `lkout` (`kbeTC`) | 326 cells/uL/h, 0.356 1/h | 0.0410, 0.0254 | `expSd_blood_cd8_tcells = sqrt(0.0325)` | Table 5, Eqs. 22-24 |
+| T-cytotoxic | `lic50_dex`, `lic50_bet`, `lic50_cort` | 15.2, 15.1, 131 ng/mL | 0.184, 0.133, 0.203 | | Table 5 |
+| Glucose | `lrbase` (`GLUCbas`), `lgluc0` | 67.6, 27.8 mg/dL | 0.0078, 0 (omitted) | `expSd_glucose = sqrt(0.013)` | Table 6, Eqs. 25-29 |
+| Glucose | `lkout` (`koutG`), `lsmax` (`SmaxG`) | 0.198 1/h, 1.58 | 0.0119, 0.0348 | | Table 6 |
+| Glucose | `lsc50_dex`, `lsc50_bet` | 17.9, 22.8 ng/mL | 0, 0 (omitted) | | Table 6 |
+| Glucose | `lka_lunch`, `lka_dinner` | 5.44, 2.41 1/h | 0, 0 (omitted) | | Table 6 |
+| Glucose | `lv_lunch`, `lv_dinner` | 1020, 1340 dL | 0.104, 0.106 | | Table 6 |
+
+## Dimensional analysis and dosing conventions
+
+| Model / term | Formula | Units |
+|--------------|---------|-------|
+| Drug PK (`Cc`) | `1000 * central / vc` | `1000 * mg / L = ng/mL` |
+| Cortisol (`d/dt(cortisol_adrenal)`) | `kin_cort * (1 - Imax*Cc/(IC50+Cc)) - kout * cortisol_adrenal` | `(ng/mL/h) - (1/h)*(ng/mL) = ng/mL/h` |
+| Basophils (`d/dt(blood_basophils)`) | `kpout * (1 - Imax*Cc/(IC50+Cc)) * precursor - kout * blood_basophils` | `(1/h)*(cells/uL) = cells/uL/h` |
+| Neutrophils (`d/dt(anc)`) | `kin_anc * (1 + Smax*Cc/(SC50+Cc)) - kout * anc` | `(cells/uL/h) - (1/h)*(cells/uL) = cells/uL/h` |
+| T-helper / T-cytotoxic (`d/dt(th1)`) | `kin * it_joint - kout * blood_cd4_tcells` | `(cells/uL/h) - (1/h)*(cells/uL) = cells/uL/h` |
+| Glucose (`d/dt(glucose)`) | `ka_i * (gut_i / v_i) + kin_gluc * (1 + Smax*Cc/(SC50+Cc)) - kout * glucose` | `(1/h)*(mg/dL) + (mg/dL/h) = mg/dL/h` (75 g meal = 75,000 mg) |
+
+# Typical-value replication of Figures 4, 7, 10, 13, 16, and 19
+
+With random effects zeroed (`rxode2::zeroRe()`), the packaged models are solved
+for all five treatments (6 mg DEX-P IM/PO, 6 mg BET-P IM/PO, and 3 mg + 3 mg
+BET-PA IM) to reproduce the published expected-response curves and baseline
+properties.
+
+```{r typical-helpers}
+mod_cort <- readModelDb("Krzyzanski_2021_corticosteroids_cortisol")
+mod_baso <- readModelDb("Krzyzanski_2021_corticosteroids_basophils")
+mod_anc  <- readModelDb("Krzyzanski_2021_corticosteroids_neutrophils")
+mod_th   <- readModelDb("Krzyzanski_2021_corticosteroids_thelper")
+mod_tc   <- readModelDb("Krzyzanski_2021_corticosteroids_tcytotoxic")
+mod_gluc <- readModelDb("Krzyzanski_2021_corticosteroids_glucose")
+
+# Five single-dose 6 mg regimens (IM and PO).
+regimen_defs <- tibble::tribble(
+  ~id, ~treatment,  ~drug, ~route, ~TRT_BETAMETHASONE, ~cmts,                   ~amts,
+  1L,  "DEX-P IM",  "DEX-P",  "IM",  0L,               list("depot1"),           list(6),
+  2L,  "DEX-P PO",  "DEX-P",  "PO",  0L,               list("depot2"),           list(6),
+  3L,  "BET-P IM",  "BET-P",  "IM",  1L,               list("depot1"),           list(6),
+  4L,  "BET-P PO",  "BET-P",  "PO",  1L,               list("depot2"),           list(6),
+  5L,  "BET-PA IM", "BET-PA", "IM",  1L,               list(c("depot1", "depot3")), list(c(3, 3))
+)
+
+build_typical_events <- function(t_start = -24, t_end = 96, dt = 0.25,
+                                 add_occ = FALSE, add_meals = FALSE) {
+  obs_times <- seq(t_start, t_end, by = dt)
+  lunch_times  <- c(-20, 4, 28, 52, 76)
+  dinner_times <- c(-12, 12, 36, 60, 84)
+  rows <- lapply(seq_len(nrow(regimen_defs)), function(i) {
+    r <- regimen_defs[i, ]
+    d_drug <- tibble::tibble(
+      id = r$id,
+      time = 0,
+      evid = 1L,
+      cmt = unlist(r$cmts),
+      amt = unlist(r$amts),
+      TRT_BETAMETHASONE = r$TRT_BETAMETHASONE,
+      treatment = r$treatment,
+      drug = r$drug,
+      route = r$route
+    )
+    obs <- tibble::tibble(
+      id = r$id,
+      time = obs_times,
+      evid = 0L,
+      cmt = "central",
+      amt = 0,
+      TRT_BETAMETHASONE = r$TRT_BETAMETHASONE,
+      treatment = r$treatment,
+      drug = r$drug,
+      route = r$route
+    )
+    out <- dplyr::bind_rows(d_drug, obs)
+    if (add_meals) {
+      d_lunch <- tibble::tibble(
+        id = r$id, time = lunch_times, evid = 1L, cmt = "gut_lunch",
+        amt = 75000, TRT_BETAMETHASONE = r$TRT_BETAMETHASONE,
+        treatment = r$treatment, drug = r$drug, route = r$route
+      )
+      d_dinner <- tibble::tibble(
+        id = r$id, time = dinner_times, evid = 1L, cmt = "gut_dinner",
+        amt = 75000, TRT_BETAMETHASONE = r$TRT_BETAMETHASONE,
+        treatment = r$treatment, drug = r$drug, route = r$route
+      )
+      out <- dplyr::bind_rows(out, d_lunch, d_dinner)
+    }
+    if (add_occ) {
+      out <- out |> dplyr::mutate(OCC = ifelse(time < 0, 1L, 2L))
+    }
+    out
+  })
+  ev <- dplyr::bind_rows(rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid", "cmt")])))
+  ev
+}
+
+ev_24   <- build_typical_events(t_start = -24, t_end = 96, dt = 0.25)
+ev_anc  <- build_typical_events(t_start = -24, t_end = 168, dt = 0.25, add_occ = TRUE)
+ev_48   <- build_typical_events(t_start = -48, t_end = 96, dt = 0.25)
+ev_gluc <- build_typical_events(t_start = -24, t_end = 96, dt = 0.1, add_meals = TRUE)
+
+keep_cols <- c("treatment", "drug", "route")
+typ_cort <- rxode2::rxSolve(rxode2::zeroRe(mod_cort), ev_24,   keep = keep_cols) |> as.data.frame()
+typ_baso <- rxode2::rxSolve(rxode2::zeroRe(mod_baso), ev_24,   keep = keep_cols) |> as.data.frame()
+typ_anc  <- rxode2::rxSolve(rxode2::zeroRe(mod_anc),  ev_anc,  keep = keep_cols) |> as.data.frame()
+typ_th   <- rxode2::rxSolve(rxode2::zeroRe(mod_th),   ev_48,   keep = keep_cols) |> as.data.frame()
+typ_tc   <- rxode2::rxSolve(rxode2::zeroRe(mod_tc),   ev_48,   keep = keep_cols) |> as.data.frame()
+typ_gluc <- rxode2::rxSolve(rxode2::zeroRe(mod_gluc), ev_gluc, keep = keep_cols) |> as.data.frame()
+
+# Verify finite trajectories on every model.
+stopifnot(
+  all(is.finite(typ_cort$cortisol)),
+  all(is.finite(typ_baso$blood_basophils)),
+  all(is.finite(typ_anc$anc)),
+  all(is.finite(typ_th$blood_cd4_tcells)),
+  all(is.finite(typ_tc$blood_cd8_tcells)),
+  all(is.finite(typ_gluc$glucose))
+)
+```
+
+## Baseline periodicity, non-negativity, and steady-state checks
+
+```{r endogenous-checks}
+# 1. Cortisol: 24-h baseline periodicity and Appendix 1 non-negativity (kin_cort >= 0)
+c_bl <- typ_cort |> dplyr::filter(treatment == "DEX-P IM", time >= -24, time <= 0)
+stopifnot(
+  all(c_bl$kin_cort >= -1e-9),
+  abs(c_bl$cortisol[c_bl$time == -24] - c_bl$cortisol[c_bl$time == 0]) < 1e-4
+)
+
+# 2. Basophils: exact steady-state hold without drug (pre-dose [-24, 0] h)
+b_bl <- typ_baso |> dplyr::filter(treatment == "DEX-P IM", time >= -24, time < 0)
+stopifnot(
+  max(abs(b_bl$blood_basophils - 31.4)) < 1e-5,
+  max(abs(b_bl$precursor - (0.137 / 0.0463) * 31.4)) < 1e-4
+)
+
+# 3. Neutrophils: 24-h baseline periodicity and non-negative circadian production
+a_bl <- typ_anc |> dplyr::filter(treatment == "DEX-P IM", time >= -24, time <= 0)
+stopifnot(
+  all(a_bl$kin_anc >= 0),
+  abs(a_bl$anc[a_bl$time == -24] - a_bl$anc[a_bl$time == 0]) < 1e-3
+)
+
+# 4. T-helper and T-cytotoxic: Appendix 2 periodicity TH(-24) == TH(0), TC(-24) == TC(0)
+th_bl <- typ_th |> dplyr::filter(treatment == "DEX-P IM", time >= -24, time <= 0)
+tc_bl <- typ_tc |> dplyr::filter(treatment == "DEX-P IM", time >= -24, time <= 0)
+stopifnot(
+  abs(th_bl$blood_cd4_tcells[th_bl$time == -24] - th_bl$blood_cd4_tcells[th_bl$time == 0]) /
+    th_bl$blood_cd4_tcells[th_bl$time == -24] < 1e-4,
+  abs(tc_bl$blood_cd8_tcells[tc_bl$time == -24] - tc_bl$blood_cd8_tcells[tc_bl$time == 0]) /
+    tc_bl$blood_cd8_tcells[tc_bl$time == -24] < 1e-4
+)
+```
+
+## Quantitative comparison against published expected-response metrics
+
+```{r deterministic-benchmarks}
+im_summary <- function(df, col, stat = c("min", "max"), t_min = 0, t_max = 96) {
+  stat <- match.arg(stat)
+  df |>
+    dplyr::filter(route == "IM", time >= t_min, time <= t_max) |>
+    dplyr::group_by(treatment) |>
+    dplyr::summarise(
+      val = if (stat == "min") min(.data[[col]]) else max(.data[[col]]),
+      t_val = time[if (stat == "min") which.min(.data[[col]]) else which.max(.data[[col]])],
+      .groups = "drop"
+    )
+}
+
+s_cort_ad <- im_summary(typ_cort, "cortisol_adrenal", "min")
+s_cort    <- im_summary(typ_cort, "cortisol", "min")
+s_baso_lo <- im_summary(typ_baso, "blood_basophils", "min")
+s_baso_hi <- im_summary(typ_baso, "blood_basophils", "max")
+s_anc_hi  <- im_summary(typ_anc,  "anc", "max")
+s_th_lo   <- im_summary(typ_th,   "blood_cd4_tcells", "min")
+s_tc_lo   <- im_summary(typ_tc,   "blood_cd8_tcells", "min")
+s_gluc_hi <- im_summary(typ_gluc, "glucose", "max")
+
+pick <- function(tab, trt, field = "val") {
+  v <- tab[[field]][tab$treatment == trt]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+bench <- tibble::tribble(
+  ~biomarker, ~metric, ~treatment, ~published, ~simulated,
+  "Cortisol (adrenal pool A6)", "Nadir (ng/mL)", "DEX-P IM",  0.25,  pick(s_cort_ad, "DEX-P IM"),
+  "Cortisol (adrenal pool A6)", "Nadir (ng/mL)", "BET-P IM",  0.28,  pick(s_cort_ad, "BET-P IM"),
+  "Cortisol (adrenal pool A6)", "Nadir (ng/mL)", "BET-PA IM", 0.36,  pick(s_cort_ad, "BET-PA IM"),
+  "Basophils", "Rebound peak (cells/uL)", "DEX-P IM",  41.0,  pick(s_baso_hi, "DEX-P IM"),
+  "Basophils", "Rebound peak (cells/uL)", "BET-P IM",  42.0,  pick(s_baso_hi, "BET-P IM"),
+  "Basophils", "Rebound peak (cells/uL)", "BET-PA IM", 36.0,  pick(s_baso_hi, "BET-PA IM"),
+  "Neutrophils (ANC)", "Baseline peak (cells/uL)",  "Baseline", 5315, max(a_bl$anc),
+  "Neutrophils (ANC)", "Baseline nadir (cells/uL)", "Baseline", 4511, min(a_bl$anc),
+  "Neutrophils (ANC)", "Peak (cells/uL)", "DEX-P IM",  12677, pick(s_anc_hi, "DEX-P IM"),
+  "Neutrophils (ANC)", "Peak (cells/uL)", "BET-P IM",  13343, pick(s_anc_hi, "BET-P IM"),
+  "Neutrophils (ANC)", "Peak (cells/uL)", "BET-PA IM", 11771, pick(s_anc_hi, "BET-PA IM"),
+  "T-helper (CD4+)", "Baseline peak (cells/uL)",  "Baseline", 1404, max(th_bl$blood_cd4_tcells),
+  "T-helper (CD4+)", "Baseline nadir (cells/uL)", "Baseline", 975,  min(th_bl$blood_cd4_tcells),
+  "T-helper (CD4+)", "Nadir (cells/uL)", "DEX-P IM",  167, pick(s_th_lo, "DEX-P IM"),
+  "T-helper (CD4+)", "Nadir (cells/uL)", "BET-P IM",  177, pick(s_th_lo, "BET-P IM"),
+  "T-helper (CD4+)", "Nadir (cells/uL)", "BET-PA IM", 289, pick(s_th_lo, "BET-PA IM"),
+  "T-cytotoxic (CD8+)", "Baseline peak (cells/uL)",  "Baseline", 778, max(tc_bl$blood_cd8_tcells),
+  "T-cytotoxic (CD8+)", "Baseline nadir (cells/uL)", "Baseline", 618, min(tc_bl$blood_cd8_tcells),
+  "T-cytotoxic (CD8+)", "Nadir (cells/uL)", "DEX-P IM",  237, pick(s_tc_lo, "DEX-P IM"),
+  "T-cytotoxic (CD8+)", "Nadir (cells/uL)", "BET-P IM",  218, pick(s_tc_lo, "BET-P IM"),
+  "T-cytotoxic (CD8+)", "Nadir (cells/uL)", "BET-PA IM", 320, pick(s_tc_lo, "BET-PA IM"),
+  "Glucose", "Peak (mg/dL)", "DEX-P IM",  187.2, pick(s_gluc_hi, "DEX-P IM"),
+  "Glucose", "Peak (mg/dL)", "BET-P IM",  189.2, pick(s_gluc_hi, "BET-P IM"),
+  "Glucose", "Peak (mg/dL)", "BET-PA IM", 174.4, pick(s_gluc_hi, "BET-PA IM")
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+
+bench |>
+  dplyr::rename(
+    "Biomarker" = biomarker,
+    "Metric" = metric,
+    "Treatment" = treatment,
+    "Published (Krzyzanski 2021)" = published,
+    "Simulated (typical)" = simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Deterministic typical-value verification against Krzyzanski 2021 Figures 4, 7, 10, 13, 16, and 19.")
+
+# Every deterministic benchmark reproduces the paper within 3%.
+stopifnot(all(abs(bench$pct_diff) < 3.0))
+```
+
+```{r figure-4, fig.width = 7, fig.height = 4}
+# Replicates Figure 4 of Krzyzanski 2021: expected plasma cortisol vs. time.
+ggplot(typ_cort, aes(time, cortisol, colour = drug, linetype = route)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(-24, 96, by = 24)) +
+  labs(
+    x = "Time (h)", y = "Plasma cortisol (ng/mL)",
+    colour = "Drug", linetype = "Route",
+    title = "Figure 4 -- Expected plasma cortisol following 6 mg DEX-P, BET-P, or BET-PA",
+    caption = "Replicates Figure 4 of Krzyzanski 2021 (solid = IM, dashed = PO)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-7, fig.width = 7, fig.height = 4}
+# Replicates Figure 7 of Krzyzanski 2021: expected blood basophil counts vs. time.
+ggplot(typ_baso, aes(time, blood_basophils, colour = drug, linetype = route)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(-24, 96, by = 24)) +
+  labs(
+    x = "Time (h)", y = "Blood basophils (cells/uL)",
+    colour = "Drug", linetype = "Route",
+    title = "Figure 7 -- Expected blood basophils following 6 mg DEX-P, BET-P, or BET-PA",
+    caption = "Replicates Figure 7 of Krzyzanski 2021 (solid = IM, dashed = PO)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-10, fig.width = 7, fig.height = 4}
+# Replicates Figure 10 of Krzyzanski 2021: expected ANC vs. time.
+ggplot(typ_anc, aes(time, anc, colour = drug, linetype = route)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(-24, 168, by = 24)) +
+  labs(
+    x = "Time (h)", y = "Absolute neutrophil count (cells/uL)",
+    colour = "Drug", linetype = "Route",
+    title = "Figure 10 -- Expected neutrophils (ANC) following 6 mg DEX-P, BET-P, or BET-PA",
+    caption = "Replicates Figure 10 of Krzyzanski 2021 (solid = IM, dashed = PO)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-13, fig.width = 7, fig.height = 4}
+# Replicates Figure 13 of Krzyzanski 2021: expected CD4+ T-helper counts vs. time.
+typ_th |>
+  dplyr::filter(time >= -24) |>
+  ggplot(aes(time, blood_cd4_tcells, colour = drug, linetype = route)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(-24, 96, by = 24)) +
+  labs(
+    x = "Time (h)", y = "CD4+ T-helper cells (cells/uL)",
+    colour = "Drug", linetype = "Route",
+    title = "Figure 13 -- Expected CD4+ T-helper lymphocytes following 6 mg DEX-P, BET-P, or BET-PA",
+    caption = "Replicates Figure 13 of Krzyzanski 2021 (solid = IM, dashed = PO)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-16, fig.width = 7, fig.height = 4}
+# Replicates Figure 16 of Krzyzanski 2021: expected CD8+ T-cytotoxic counts vs. time.
+typ_tc |>
+  dplyr::filter(time >= -24) |>
+  ggplot(aes(time, blood_cd8_tcells, colour = drug, linetype = route)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(-24, 96, by = 24)) +
+  labs(
+    x = "Time (h)", y = "CD8+ T-cytotoxic cells (cells/uL)",
+    colour = "Drug", linetype = "Route",
+    title = "Figure 16 -- Expected CD8+ T-cytotoxic lymphocytes following 6 mg DEX-P, BET-P, or BET-PA",
+    caption = "Replicates Figure 16 of Krzyzanski 2021 (solid = IM, dashed = PO)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-19, fig.width = 7, fig.height = 4}
+# Replicates Figure 19 of Krzyzanski 2021: expected plasma glucose vs. time.
+ggplot(typ_gluc, aes(time, glucose, colour = drug, linetype = route)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(-24, 96, by = 24)) +
+  labs(
+    x = "Time (h)", y = "Plasma glucose (mg/dL)",
+    colour = "Drug", linetype = "Route",
+    title = "Figure 19 -- Expected plasma glucose following 6 mg DEX-P, BET-P, or BET-PA",
+    caption = "Replicates Figure 19 of Krzyzanski 2021 (solid = IM, dashed = PO; lunch 11:00 AM, dinner 7:00 PM)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Sensitivity comparison across biomarkers (Table 7)
+
+Table 7 of Krzyzanski 2021 compares individual post-hoc geometric mean
+`IC50`/`SC50` ratios (`BET / DEX`) across the 33 subjects who received both
+drugs. Comparing the packaged population ratios reproduces the rank order of
+potency (cortisol < T-helper < basophils < neutrophils < T-cytotoxic < glucose
+for DEX) and the BET/DEX ratios:
+
+```{r table-7-check}
+get_est <- function(mod, nm) {
+  df <- rxode2::rxode(mod)$iniDf
+  exp(df$est[df$name == nm])
+}
+
+sens_tbl <- tibble::tribble(
+  ~biomarker,          ~param, ~dex_pop,                           ~bet_pop,                           ~pub_ratio,
+  "Cortisol",          "IC50", get_est(mod_cort, "lic50_dex"),     get_est(mod_cort, "lic50_bet"),     2.86,
+  "Basophils",         "IC50", get_est(mod_baso, "lic50_dex"),     get_est(mod_baso, "lic50_bet"),     1.72,
+  "Neutrophils",       "SC50", get_est(mod_anc,  "lsc50_dex"),     get_est(mod_anc,  "lsc50_bet"),     2.69,
+  "T-Helper Cells",    "IC50", get_est(mod_th,   "lic50_dex"),     get_est(mod_th,   "lic50_bet"),     1.27,
+  "T-Cytotoxic Cells", "IC50", get_est(mod_tc,   "lic50_dex"),     get_est(mod_tc,   "lic50_bet"),     1.06,
+  "Glucose",           "SC50", get_est(mod_gluc, "lsc50_dex"),     get_est(mod_gluc, "lsc50_bet"),     1.27
+) |>
+  dplyr::mutate(pop_ratio = bet_pop / dex_pop)
+
+sens_tbl |>
+  dplyr::rename(
+    "Biomarker" = biomarker,
+    "Parameter" = param,
+    "DEX typical (ng/mL)" = dex_pop,
+    "BET typical (ng/mL)" = bet_pop,
+    "Population BET/DEX ratio" = pop_ratio,
+    "Table 7 geometric mean ratio" = pub_ratio
+  ) |>
+  knitr::kable(digits = 3, caption = "Population BET/DEX sensitivity ratios vs. Table 7 geometric means (n = 33 crossover subjects).")
+
+stopifnot(all(abs(sens_tbl$pop_ratio - sens_tbl$pub_ratio) / sens_tbl$pub_ratio < 0.12))
+```
+
+# Virtual cohort and stochastic VPCs (Figures 2, 5, 8, 11, 14, and 17)
+
+To verify between-subject variability (and between-occasion variability for
+neutrophils) across the six models, we simulate 100 virtual women per IM
+treatment arm (300 total subjects per biomarker, disjoint subject IDs across
+arms) and display the median and 5th-95th prediction intervals.
+
+```{r vpc-simulate}
+set.seed(20210505)
+n_arm <- 100L
+
+make_vpc_events <- function(t_start = -24, t_end = 96, dt = 1,
+                            add_occ = FALSE, add_meals = FALSE) {
+  obs_times <- seq(t_start, t_end, by = dt)
+  lunch_times  <- c(-20, 4, 28, 52, 76)
+  dinner_times <- c(-12, 12, 36, 60, 84)
+  arms <- regimen_defs |> dplyr::filter(route == "IM")
+  parts <- lapply(seq_len(nrow(arms)), function(i) {
+    r <- arms[i, ]
+    ids <- (i - 1L) * n_arm + seq_len(n_arm)
+    cmts_i <- unlist(r$cmts)
+    amts_i <- unlist(r$amts)
+    d_drug <- tidyr::expand_grid(id = ids, k = seq_along(cmts_i)) |>
+      dplyr::mutate(
+        time = 0, evid = 1L,
+        cmt = cmts_i[k], amt = amts_i[k],
+        TRT_BETAMETHASONE = r$TRT_BETAMETHASONE,
+        treatment = r$treatment
+      ) |>
+      dplyr::select(-k)
+    obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+      dplyr::mutate(
+        evid = 0L, cmt = "central", amt = 0,
+        TRT_BETAMETHASONE = r$TRT_BETAMETHASONE,
+        treatment = r$treatment
+      )
+    out <- dplyr::bind_rows(d_drug, obs)
+    if (add_meals) {
+      d_l <- tidyr::expand_grid(id = ids, time = lunch_times) |>
+        dplyr::mutate(
+          evid = 1L, cmt = "gut_lunch", amt = 75000,
+          TRT_BETAMETHASONE = r$TRT_BETAMETHASONE, treatment = r$treatment
+        )
+      d_d <- tidyr::expand_grid(id = ids, time = dinner_times) |>
+        dplyr::mutate(
+          evid = 1L, cmt = "gut_dinner", amt = 75000,
+          TRT_BETAMETHASONE = r$TRT_BETAMETHASONE, treatment = r$treatment
+        )
+      out <- dplyr::bind_rows(out, d_l, d_d)
+    }
+    if (add_occ) {
+      out <- out |> dplyr::mutate(OCC = ifelse(time < 0, 1L, 2L))
+    }
+    out
+  })
+  ev <- dplyr::bind_rows(parts) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid", "cmt")])))
+  ev
+}
+
+vpc_ev_24   <- make_vpc_events(-24, 96, dt = 1)
+vpc_ev_anc  <- make_vpc_events(-24, 96, dt = 1, add_occ = TRUE)
+vpc_ev_48   <- make_vpc_events(-48, 96, dt = 1)
+vpc_ev_gluc <- make_vpc_events(-24, 96, dt = 0.5, add_meals = TRUE)
+
+sim_cort <- rxode2::rxSolve(mod_cort, vpc_ev_24,   keep = "treatment") |> as.data.frame()
+sim_baso <- rxode2::rxSolve(mod_baso, vpc_ev_24,   keep = "treatment") |> as.data.frame()
+sim_anc  <- rxode2::rxSolve(mod_anc,  vpc_ev_anc,  keep = "treatment") |> as.data.frame()
+sim_th   <- rxode2::rxSolve(mod_th,   vpc_ev_48,   keep = "treatment") |> as.data.frame()
+sim_tc   <- rxode2::rxSolve(mod_tc,   vpc_ev_48,   keep = "treatment") |> as.data.frame()
+sim_gluc <- rxode2::rxSolve(mod_gluc, vpc_ev_gluc, keep = "treatment") |> as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_cort$cortisol)),
+  all(is.finite(sim_baso$blood_basophils)),
+  all(is.finite(sim_anc$anc)),
+  all(is.finite(sim_th$blood_cd4_tcells)),
+  all(is.finite(sim_tc$blood_cd8_tcells)),
+  all(is.finite(sim_gluc$glucose)),
+  all(sim_cort$cortisol > 0),
+  all(sim_anc$anc > 0),
+  all(sim_gluc$glucose > 0)
+)
+```
+
+```{r vpc-panel, fig.width = 8, fig.height = 8}
+# Replicates the prediction-interval structure of Figures 2, 5, 8, 11, 14, and 17.
+summarise_vpc <- function(df, col, label, t_min = -24) {
+  df |>
+    dplyr::filter(time >= t_min) |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::summarise(
+      Q05 = quantile(.data[[col]], 0.05, na.rm = TRUE),
+      Q50 = quantile(.data[[col]], 0.50, na.rm = TRUE),
+      Q95 = quantile(.data[[col]], 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(biomarker = label)
+}
+
+vpc_all <- dplyr::bind_rows(
+  summarise_vpc(sim_cort, "cortisol",         "Cortisol (ng/mL)"),
+  summarise_vpc(sim_baso, "blood_basophils",  "Basophils (cells/uL)"),
+  summarise_vpc(sim_anc,  "anc",              "Neutrophils (cells/uL)"),
+  summarise_vpc(sim_th,   "blood_cd4_tcells", "CD4+ T-helper (cells/uL)"),
+  summarise_vpc(sim_tc,   "blood_cd8_tcells", "CD8+ T-cytotoxic (cells/uL)"),
+  summarise_vpc(sim_gluc, "glucose",          "Glucose (mg/dL)")
+)
+
+ggplot(vpc_all, aes(time, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~biomarker, scales = "free_y", ncol = 2) +
+  scale_x_continuous(breaks = seq(-24, 96, by = 24)) +
+  labs(
+    x = "Time relative to 6 mg IM dose (h)",
+    y = "Predicted biomarker value",
+    colour = "Treatment", fill = "Treatment",
+    title = "Simulated VPC bands (median and 5th-95th percentiles, n = 100/arm)",
+    caption = "Compare Figures 2, 5, 8, 11, 14, and 17 of Krzyzanski 2021."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA verification of the embedded PK layer
+
+To confirm that the embedded fixed typical PK layer reproduces the companion PK
+publication (Krzyzanski 2021a Table S1), we compute Cmax and tmax on the
+post-dose plasma drug concentration (`Cc`) returned by
+`Krzyzanski_2021_corticosteroids_cortisol` using `PKNCA`.
+
+```{r pknca}
+sim_pk <- typ_cort |>
+  dplyr::filter(!is.na(Cc), time >= 0) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time-zero row per (id, treatment) for PKNCA.
+sim_pk <- dplyr::bind_rows(
+  sim_pk,
+  sim_pk |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_pk <- ev_24 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::group_by(id, time, treatment) |>
+  dplyr::summarise(amt = sum(amt), .groups = "drop")
+
+conc_obj <- PKNCA::PKNCAconc(sim_pk, Cc ~ time | treatment + id,
+                             concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_pk, amt ~ time | treatment + id,
+                             doseu = "mg")
+intervals <- data.frame(start = 0, end = 96, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_pk <- tibble::tribble(
+  ~treatment,  ~cmax, ~tmax,
+  "DEX-P IM",   62.5,  3.3,
+  "DEX-P PO",   78.9,  2.2,
+  "BET-P IM",   66.9,  2.8,
+  "BET-P PO",   65.9,  2.6,
+  "BET-PA IM",  35.8,  2.9
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Embedded PK layer (typical-value PKNCA) vs. Krzyzanski 2021a Table S1. * differs by >20%."
+)
+
+# Typical-value Cmax agrees within 10% across all five treatments.
+cmax_chk <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::inner_join(published_pk, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - cmax) / cmax)
+stopifnot(all(abs(cmax_chk$pct_diff) < 10))
+```
+
+# Assumptions and deviations
+
+- **Six model files, one article.** Following the authors' design, each
+  biomarker was fitted as a separate population PD model sharing the same
+  48-woman cohort and corticosteroid regimens; all six files share this
+  validation article.
+- **Embedded fixed typical PK and cortisol layers.** In the source NONMEM runs
+  (`MOESM1_ESM.txt` and `MOESM3_ESM.txt`), individual post-hoc PK parameters
+  from Krzyzanski 2021a (and individual cortisol parameters for T-helper and
+  T-cytotoxic cells) were supplied as data columns. Here, each model embeds the
+  fixed population-typical PK parameters from `Krzyzanski_2021_dexamethasone`
+  and `Krzyzanski_2021_betamethasone` (and fixed population-typical cortisol PD
+  parameters from Table 1 in the T-helper and T-cytotoxic models) so that every
+  model is self-contained for direct 6 mg dosing simulation. Stochastic VPCs
+  therefore reflect PD between-subject (and, for neutrophils, between-occasion)
+  variability around typical PK profiles.
+- **Units typographical errors in Tables 1, 2, and 3.** Tables 1, 2, and 3 print
+  `ng/L` for cortisol parameters and for basophil/neutrophil `IC50`/`SC50`.
+  `MOESM1_ESM.txt` (6000 ug dose divided by 61.5 L gives `CP` in ug/L = ng/mL,
+  and log-transformed cortisol observations around `log(75 ng/mL)`), Table 7
+  (`ng/mL` for all six biomarkers), and exact numerical replication of Figures
+  4, 7, and 10 confirm that the true units are `ng/mL`.
+- **Table 2 typo.** `ICmaxBASOBET = 1.0*` in Table 2 is a typographical error
+  for `ImaxBASOBET = 1.0*`, as confirmed by Eq. (8)-(9) and the Results prose.
+- **Cortisol Figure 4 prose nadirs.** The Results text on page 417 reports
+  expected cortisol nadirs of 0.25 (DEX-P), 0.28 (BET-P), and 0.36 ng/mL
+  (BET-PA) at 15-16 h. Those values match the suppressible adrenal compartment
+  `cortisol_adrenal` (`A(6)`: 0.243, 0.281, and 0.361 ng/mL at 15.25-16.0 h),
+  whereas total plasma cortisol `cort0 + cortisol_adrenal` reaches 4.17, 4.21,
+  and 4.29 ng/mL because of the non-suppressible floor `Cort0 = 3.93 ng/mL`.
+- **Negative harmonic coefficients with log-normal IIV.** In the cortisol
+  (`a2 = -2.51`, `b2 = -7.30`) and neutrophil (`a2 = -237`, `b2 = -59.7`)
+  models, negative harmonic coefficients are kept on the linear scale and
+  multiplied by `exp(eta)` in `model()`, reproducing `MOESM1_ESM.txt`
+  (`B2 = THETA(5)*EXP(ETA(5))`) without taking the log of a negative number.
+- **Zero-variance fixed random effects omitted.** Variances fixed to `0*` in
+  Tables 1, 2, 3, and 6 (cortisol `a2`, `kout`; basophils `kp`, `kout`;
+  neutrophils IIV `b1ANC` and BOV `a1ANC`, `a2ANC`, `b2ANC`; glucose `GLUC0`,
+  `SC50GDEX`, `SC50GBET`, `kaGLL`, `kaGLD`) are omitted rather than encoded as
+  `~ fixed(0)` so OMEGA remains positive definite for `rxSolve()`.
+- **Neutrophil occasion coding (`OCC`).** Source `PER` (`0` pre-treatment, `1`
+  Period I, `2` Period II; Eqs. 17-18) is mapped to canonical 1-based
+  `OCC = PER + 1` (`1, 2, 3`). Because all three occasion etas share the same
+  variance (`OMEGA BLOCK(1) SAME`), this relabelling is mathematically
+  invariant.
+- **Glucose baseline production and meal dosing.** Eq. (29) writes
+  `kinG = koutG * GLUCbaseline`, referring to the fasting food-free baseline
+  `GLUCbas = 67.6 mg/dL` (Table 6), while the initial condition at `t = -24 h`
+  is `GLUCbas + GLUC0 = 95.4 mg/dL` (Eq. 28). Standardized lunch and dinner
+  meals (75 g glucose) are dosed as `75,000 mg` into `gut_lunch` and
+  `gut_dinner` so all doses use `mg` and `gut_i / v_i` yields `mg/dL` directly.
+- **Simulation start times.** Model time `t = 0 h` is 7:00 AM on the Period I
+  dosing day. Start simulations at `t = -24 h` for cortisol, basophils,
+  neutrophils, and glucose, and at `t = -48 h` for T-helper and T-cytotoxic
+  lymphocytes so the Appendix 2 `th0`/`tc0` state integrates one full 24-h
+  period before switching at `t = -24 h`.
+- **Errata check.** No correction notice or erratum was present in the source
+  metadata or supplements on disk as of 2026-12-19.

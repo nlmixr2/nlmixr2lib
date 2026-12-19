@@ -2354,6 +2354,18 @@ navbar:
         href: articles/Hu_2019_coptisine_rat.html
       - text: "Corifollitropin alfa (Zandvliet 2016)"
         href: articles/Zandvliet_2016_corifollitropin_alfa.html
+      - text: "Corticosteroids basophils (Krzyzanski 2021)"
+        href: articles/Krzyzanski_2021_corticosteroids_biomarkers.html
+      - text: "Corticosteroids cortisol (Krzyzanski 2021)"
+        href: articles/Krzyzanski_2021_corticosteroids_biomarkers.html
+      - text: "Corticosteroids glucose (Krzyzanski 2021)"
+        href: articles/Krzyzanski_2021_corticosteroids_biomarkers.html
+      - text: "Corticosteroids neutrophils (Krzyzanski 2021)"
+        href: articles/Krzyzanski_2021_corticosteroids_biomarkers.html
+      - text: "Corticosteroids tcytotoxic (Krzyzanski 2021)"
+        href: articles/Krzyzanski_2021_corticosteroids_biomarkers.html
+      - text: "Corticosteroids thelper (Krzyzanski 2021)"
+        href: articles/Krzyzanski_2021_corticosteroids_biomarkers.html
       - text: "Cotadutide (Yu 2024)"
         href: articles/Yu_2024_cotadutide.html
       - text: "Cotadutide qsp (Bosch 2024)"
@@ -13156,6 +13168,7 @@ articles:
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
   - articles/Kruizinga_2022_clonazepam
   - articles/Krzyzanski_2021_corticosteroids
+  - articles/Krzyzanski_2021_corticosteroids_biomarkers
   - articles/Krzyzanski_2026_dexamethasone
   - articles/Ku_2018_diazepam
   - articles/Kuan_2023_flipflop
