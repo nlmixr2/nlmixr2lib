@@ -8712,6 +8712,8 @@ navbar:
         href: articles/Clewe_2015_rifampicin.html
       - text: "Rifampicin (Gafar 2026)"
         href: articles/Gafar_2026_rifampicin.html
+      - text: "Rifampicin (Hoa 2024)"
+        href: articles/Hoa_2024_rifampicin.html
       - text: "Rifampicin (Horita 2018)"
         href: articles/Horita_2018_rifampicin.html
       - text: "Rifampicin (Keutzer 2020)"
@@ -12725,6 +12727,7 @@ articles:
   - articles/Hirunsomboon_2026_vancomycin
   - articles/Hishe_2023_oxypurinol
   - articles/Ho_2025_betalactam_pbp78_CRAB
+  - articles/Hoa_2024_rifampicin
   - articles/Hoch_2014_etirinotecanPegol
   - articles/Hodiamont_2017_gentamicin
   - articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse
