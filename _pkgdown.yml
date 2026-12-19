@@ -7304,6 +7304,10 @@ navbar:
         href: articles/Sten_2023_galnacSirna.html
       - text: "Olprinone (Kunisawa 2014)"
         href: articles/Kunisawa_2014_olprinone.html
+      - text: "Omadacycline elf mouse (Lepak 2017)"
+        href: articles/Lepak_2017_omadacycline.html
+      - text: "Omadacycline plasma mouse (Lepak 2017)"
+        href: articles/Lepak_2017_omadacycline.html
       - text: "Omalizumab (Brekkan 2018)"
         href: articles/Brekkan_2018_omalizumab.html
       - text: "Omalizumab (Hayashi 2007)"
@@ -13274,6 +13278,7 @@ articles:
   - articles/Lei_2026_meropenem
   - articles/Leil_2014_4betaHydroxycholesterol
   - articles/Leil_2021_rheumatoidArthritis_das28_mbma
+  - articles/Lepak_2017_omadacycline
   - articles/Leroux_2016_cefotaxime
   - articles/Leroux_2018_fluconazole_micafungin
   - articles/Leroux_2021_vancomycin
