@@ -10838,6 +10838,8 @@ navbar:
         href: articles/Bae_2019_vancomycin.html
       - text: "Vancomycin (Buelga 2005)"
         href: articles/Buelga_2005_vancomycin.html
+      - text: "Vancomycin (Capparelli 2001)"
+        href: articles/Capparelli_2001_vancomycin.html
       - text: "Vancomycin (Chen 2023)"
         href: articles/Chen_2023_vancomycin.html
       - text: "Vancomycin (Chen 2025)"
@@ -11933,6 +11935,7 @@ articles:
   - articles/Cao_2025_ferricCarboxymaltose
   - articles/Cao_2026_lecanemab
   - articles/Cao_2026_tacrolimus
+  - articles/Capparelli_2001_vancomycin
   - articles/Capparelli_2005_cefepime
   - articles/Cardilin_2018_radiation_radiosensitizer_mouse
   - articles/Cardilin_2019_radiation_radiosensitizer_mouse
