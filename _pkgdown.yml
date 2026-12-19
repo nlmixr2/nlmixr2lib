@@ -5712,6 +5712,8 @@ navbar:
         href: articles/Carreno_2025_linerixibat.html
       - text: "Linezolid (Abdelgawad 2024)"
         href: articles/Abdelgawad_2024_linezolid.html
+      - text: "Linezolid (Abe 2009)"
+        href: articles/Abe_2009_linezolid.html
       - text: "Linezolid (Boak 2014)"
         href: articles/Boak_2014_linezolid.html
       - text: "Linezolid (Duan 2024)"
@@ -11539,6 +11541,7 @@ articles:
   - articles/Abduljalil_2009_clarithromycin
   - articles/Abdulla_2020_ciprofloxacin
   - articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi
+  - articles/Abe_2009_linezolid
   - articles/Abegesah_2025_durvalumab
   - articles/AbouAuda_2024_gentamicin
   - articles/Abouelhassan_2024_sulbactam_elf_pneumonia
