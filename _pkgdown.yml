@@ -1480,6 +1480,8 @@ navbar:
         href: articles/Neroutsos_2022_busulfan.html
       - text: "Busulfan (Protzenko 2025)"
         href: articles/Protzenko_2025_busulfan.html
+      - text: "Busulfan (Salinger 2010)"
+        href: articles/Salinger_2010_busulfan.html
       - text: "Busulfan (Schreib 2024)"
         href: articles/Schreib_2024_busulfan.html
       - text: "Busulfan (Shukla 2020)"
@@ -14119,6 +14121,7 @@ articles:
   - articles/Salem_2023_CART_subsets_immunophenotypes
   - articles/Salem_2023_paclitaxel
   - articles/Salgado_2022_antibody_tumor_lymph_node_pbpk
+  - articles/Salinger_2010_busulfan
   - articles/Salinger_2013_magnesiumSulfate
   - articles/Salinger_2019_pretomanid
   - articles/Samant_2017_desipramine_pbpk

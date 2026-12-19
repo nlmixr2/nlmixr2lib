@@ -1,0 +1,315 @@
+---
+title: "Busulfan (Salinger 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Salinger 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Salinger_2010_busulfan")
+cat(rxode2::rxode(mod)$reference)
+```
+
+* Article: <https://doi.org/10.1177/0091270009357430>
+
+Salinger et al. (2010) developed a population PK model of once-daily
+intravenous busulfan (3-h infusion) in 37 adult hematopoietic cell transplant
+(HCT) recipients, and used it as the Bayesian prior for choosing a 6-hour
+outpatient limited-sampling schedule. The final model is a one-compartment
+model with first-order elimination and AIBW-normalized dosing: clearance and
+volume are estimated per kg of adjusted ideal body weight (AIBW), with
+correlated lognormal between-subject variability and a combined additive and
+proportional residual error.
+
+# Population
+
+Thirty-seven adults (21 male, 16 female) with hematologic diseases or
+malignancies received targeted once-daily IV busulfan as part of myeloablative
+HCT conditioning at the Fred Hutchinson Cancer Research Center (Seattle): 35
+with fludarabine and thymoglobulin, one with cyclophosphamide and one with
+melphalan. Mean age was 47 years (SD 12, range 19-66), actual body weight 86 kg
+(SD 25, range 45-171) and AIBW 72 kg (SD 12, range 45-104) (Salinger 2010
+Results, Patient Population). The first dose was 3.2 mg/kg (n = 25) or
+4.0 mg/kg (n = 12) of AIBW given over 3 h; doses 2 to 4 were targeted by
+therapeutic drug monitoring to a physician-specified Css. Plasma was sampled
+after doses 1, 2 and 3 at 3, 3.25, 4.5, 6, 8, 11 and 24 h after the start of
+the infusion (21 samples per patient).
+
+```{r population-metadata}
+str(mod()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structural model: one compartment, first-order elimination, 3-h IV infusion | - | Salinger 2010 Results, Population Pharmacokinetic Modeling |
+| AIBW-normalized dosing: CL and V per kg AIBW, so `cl = CL_kg * ABW`, `vc = V_kg * ABW` | - | Salinger 2010 Results, Population Pharmacokinetic Modeling; Table I units |
+| AIBW = IBW + 0.25 (actual - IBW) if actual > IBW, else actual weight | - | Salinger 2010 Methods, Patient Population |
+| `lcl` | log(0.179) L/h/kg | Table I (CL 0.179 L/h/kg) |
+| `lvc` | log(0.723) L/kg | Table I (Vd 0.723 L/kg) |
+| `etalcl` variance | 0.038075 = log(1 + 0.197^2) | Table I (BSV CL 19.7%) |
+| `etalvc` variance | 0.024045 = log(1 + 0.156^2) | Table I (BSV Vd 15.6%) |
+| `etalcl`-`etalvc` covariance | 0.023601 = 0.78 sqrt(0.038075 x 0.024045) | Table I (correlation of Vd and CL 0.78) |
+| `propSd` | 0.086 | Table I (proportional error 8.6%) |
+| `addSd` | 0.014064 mg/L = 0.0571 umol/L x 0.2463 mg/umol | Table I (additive error 0.0571 umol/L) |
+| Residual model: additive + proportional | - | Salinger 2010 Methods, Determination of a Population Pharmacokinetic Model |
+
+# Virtual cohort
+
+AIBW is drawn from a normal distribution with the published mean and SD
+(72 +/- 12 kg), truncated to the published range (45-104 kg). Two arms receive
+the two published first-dose levels, 3.2 and 4.0 mg/kg AIBW, as a 3-h infusion
+once daily for three days, with the paper's sampling times after each dose.
+
+```{r cohort}
+set.seed(2010)
+rxode2::rxSetSeed(2010)
+
+n_per_arm <- 150
+arms <- data.frame(arm = c("3.2 mg/kg", "4.0 mg/kg"), dose_mgkg = c(3.2, 4.0))
+
+draw_aibw <- function(n) {
+  x <- rnorm(n * 3, mean = 72, sd = 12)
+  x <- x[x >= 45 & x <= 104]
+  x[seq_len(n)]
+}
+
+cohort <- data.frame(
+  id = seq_len(2 * n_per_arm),
+  arm = rep(arms$arm, each = n_per_arm),
+  dose_mgkg = rep(arms$dose_mgkg, each = n_per_arm),
+  ABW = draw_aibw(2 * n_per_arm)
+)
+
+cohort |>
+  group_by(arm) |>
+  summarise(n = n(), mean_ABW = mean(ABW), sd_ABW = sd(ABW),
+            min_ABW = min(ABW), max_ABW = max(ABW), .groups = "drop") |>
+  knitr::kable(digits = 1, caption = "Virtual cohort AIBW (target 72 +/- 12 kg, range 45-104 kg).")
+```
+
+```{r events}
+dose_times <- c(0, 24, 48)
+# Paper sampling times after the start of each infusion, plus a dense grid
+# for plotting and NCA.
+obs_rel <- sort(unique(c(0, 3, 3.25, 4.5, 6, 8, 11, seq(0.5, 23.5, by = 0.5))))
+obs_times <- sort(unique(c(as.vector(outer(obs_rel, dose_times, "+")), 72)))
+
+doses <- cohort |>
+  tidyr::crossing(time = dose_times) |>
+  mutate(amt = dose_mgkg * ABW, dur = 3, evid = 1L, cmt = "central")
+obs <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = c("arm", "ABW", "dose_mgkg")) |>
+  as.data.frame()
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events,
+                           keep = c("arm", "ABW", "dose_mgkg")) |>
+  as.data.frame()
+```
+
+# Replicate Figure 2: concentration-time profiles over three daily doses
+
+Salinger 2010 Figure 2 shows individual observed and modelled profiles over
+three daily doses, with end-of-infusion concentrations of about 2.5 to 5 mg/L
+and troughs near zero by 24 h. The individual doses in the figure were
+TDM-adjusted and are not printed, so the figure is reproduced as the simulated
+5th-50th-95th percentile band for three unadjusted 3.2 mg/kg doses, with the
+paper's sampling times marked.
+
+```{r figure-2}
+band <- sim |>
+  filter(arm == "3.2 mg/kg") |>
+  group_by(time) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+            .groups = "drop")
+paper_times <- as.vector(outer(c(3, 3.25, 4.5, 6, 8, 11, 24), dose_times, "+"))
+
+ggplot(band, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_point(data = filter(band, time %in% paper_times), shape = 1) +
+  labs(x = "Time after the start of the first infusion (h)",
+       y = "Busulfan plasma concentration (mg/L)",
+       caption = "Replicates Figure 2 of Salinger 2010 (3.2 mg/kg AIBW daily; points = paper sampling times).")
+```
+
+# Typical-value check against the closed-form solution
+
+With the random effects set to zero, the model is a one-compartment infusion
+with `k = 0.179 / 0.723 = 0.2476 /h`. Its concentration during and after a
+3-h infusion has a closed form, which the solver must reproduce.
+
+```{r closed-form}
+k <- 0.179 / 0.723
+closed_form <- function(t, dose, abw, tinf = 3) {
+  cl <- 0.179 * abw
+  rate <- dose / tinf
+  c_end <- rate / cl * (1 - exp(-k * tinf))
+  ifelse(t <= tinf, rate / cl * (1 - exp(-k * t)), c_end * exp(-k * (t - tinf)))
+}
+chk <- sim_typ |>
+  filter(time > 0, time < 24) |>
+  mutate(Cc_cf = closed_form(time, dose_mgkg * ABW, ABW),
+         rel_err = abs(Cc - Cc_cf) / Cc_cf)
+stopifnot(max(chk$rel_err) < 1e-4)
+c(max_relative_error = max(chk$rel_err))
+```
+
+For a 72-kg AIBW patient this gives CL = 12.9 L/h, V = 52.1 L and a
+half-life of `log(2) * 0.723 / 0.179 = 2.80 h`, inside the "usual half-life of
+BU of 2 to 3 hours" cited in Salinger 2010 Methods.
+
+# PKNCA validation (first dose)
+
+```{r pknca}
+# The 0-24 h interval below restricts the NCA to the first dose.
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+dose_df <- events |>
+  filter(evid == 1, time == 0) |>
+  select(id, time, amt, dur, arm)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | arm + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id, doseu = "mg",
+                             route = "intravascular", duration = "dur")
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+
+nca_summary <- nca_tbl |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+            p95 = quantile(PPORRES, 0.95), .groups = "drop")
+nca_summary |>
+  rename("Arm" = arm, "NCA parameter" = PPTESTCD, "Median" = median,
+         "5th percentile" = p05, "95th percentile" = p95) |>
+  knitr::kable(digits = 2, caption = "Simulated first-dose NCA (0-24 h) by arm.")
+```
+
+The paper does not tabulate NCA results, so the simulated values are compared
+with the model's own typical values and with the 2-3 h half-life the paper
+cites. The median half-life sits at the typical 2.80 h, and the median
+first-dose AUC0-24 at the typical `dose / CL = 3.2 / 0.179 = 17.9 mg*h/L`
+for the 3.2 mg/kg arm (22.3 mg*h/L for 4.0 mg/kg).
+
+```{r nca-check}
+med <- nca_summary |> select(arm, PPTESTCD, median) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+expected_auc <- c("3.2 mg/kg" = 3.2 / 0.179, "4.0 mg/kg" = 4.0 / 0.179)
+med$auc_expected <- expected_auc[med$arm]
+med |>
+  rename("Arm" = arm, "Median AUC0-24 (mg*h/L)" = auclast,
+         "Typical dose/CL (mg*h/L)" = auc_expected,
+         "Median half-life (h)" = half.life) |>
+  select(Arm, `Median AUC0-24 (mg*h/L)`, `Typical dose/CL (mg*h/L)`, `Median half-life (h)`) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  all(abs(med$half.life - log(2) / k) / (log(2) / k) < 0.1),
+  # AUC0-24 misses about 1% of AUC0-inf after 21 h of elimination at k = 0.25 /h
+  all(abs(med$auclast - med$auc_expected) / med$auc_expected < 0.1)
+)
+```
+
+# Dosing arithmetic from the Methods
+
+The paper states that a Css of 900 ng/mL corresponds to a daily AUC of
+5260 uM*min. At the typical CL of 0.179 L/h/kg this Css needs a daily dose of
+`0.9 mg/L x 24 h x 0.179 L/h/kg = 3.87 mg/kg`, between the two first-dose
+levels (3.2 and 4.0 mg/kg) used in the study.
+
+```{r css}
+dose_for_css <- 0.9 * 24 * 0.179
+auc_umol_min <- 0.9 * 24 * 60 / 246.30 * 1000
+c(dose_mgkg_for_900ngmL = dose_for_css, AUC_uM_min = auc_umol_min)
+stopifnot(abs(auc_umol_min - 5260) / 5260 < 0.01)
+```
+
+# Between-subject variability check
+
+The simulated per-kg clearance and volume should show the published 19.7% and
+15.6% CV and a correlation near 0.78.
+
+```{r iiv}
+indiv <- sim |>
+  distinct(id, ABW, cl, vc) |>
+  mutate(cl_kg = cl / ABW, vc_kg = vc / ABW)
+iiv <- data.frame(
+  quantity = c("CV of CL per kg (%)", "CV of V per kg (%)", "Correlation of log CL and log V"),
+  published = c(19.7, 15.6, 0.78),
+  simulated = c(100 * sd(indiv$cl_kg) / mean(indiv$cl_kg),
+                100 * sd(indiv$vc_kg) / mean(indiv$vc_kg),
+                cor(log(indiv$cl_kg), log(indiv$vc_kg)))
+)
+knitr::kable(iiv, digits = 2)
+stopifnot(abs(iiv$simulated[1:2] - iiv$published[1:2]) < 5,
+          abs(iiv$simulated[3] - 0.78) < 0.1)
+```
+
+# Assumptions and deviations
+
+- **AIBW-normalized dosing as a covariate.** The paper's final model divided
+  each dose by AIBW and estimated CL and V per kg. This is encoded as CL and V
+  directly proportional to AIBW (`ABW` column), which gives identical
+  concentrations for the same mg dose. Users must supply `ABW` computed the
+  paper's way: IBW + 0.25 x (actual - IBW) when actual weight exceeds IBW,
+  otherwise actual weight (IBW = 50 kg for men, 45.5 kg for women, + 2.3 kg per
+  inch over 5 feet). The register's general description of `ABW` uses a 0.4
+  factor; this model needs the 0.25 factor.
+- **BSV conversion.** Table I gives BSV as percentages for lognormal
+  parameters. They are taken as CV% and converted with
+  `omega^2 = log(CV^2 + 1)`; the "0.78 (Pearson r)" correlation is taken as
+  the correlation of the two random effects in the estimated full covariance
+  matrix.
+- **Additive residual error units.** Table I labels the additive error
+  0.0571 umol/L, while the paper's figures are in mg/L. The table label is
+  followed and converted with a molecular weight of 246.30 g/mol (the paper's
+  own Css-to-AUC conversion implies 246.4 g/mol), giving 0.0141 mg/L. If the
+  label were a misprint for mg/L the additive SD would be about four times
+  larger; this affects only the residual spread of trough concentrations near
+  the assay floor (25 ng/mL), not the typical profile or the exposure.
+- **Residual error form.** The combined additive + proportional error is
+  encoded as nlmixr2's `add() + prop()` with the variances summed.
+- **No covariates beyond AIBW.** The authors did not perform a covariate
+  analysis because of the small sample (Salinger 2010 Discussion).
+- **Doses in the virtual cohort.** The study's doses 2 to 4 were TDM-targeted;
+  the vignette repeats the first-dose level for all three doses, so its
+  later-dose profiles are not the paper's observed doses.
+- **Published figures not reproduced.** Figure 1 (observed versus predicted)
+  needs the observed data, and the doses behind Figure 2's four patients are
+  not printed; Figure 2 is reproduced as a simulated band. The paper's
+  sampling-schedule optimization (Tables II and III) is a design analysis that
+  uses this model as a prior and is not part of the model.
+- **Earlier conference version.** An earlier version of this analysis
+  (PAGE 17 (2008) Abstract 1413) used 42 patients and a model without
+  AIBW-normalized dosing (CL 12.2 L/h, Vd 49.3 L); the values here are the
+  final ones from the 2010 article. No erratum to the article was found
+  (literature check 2026-12-19).
