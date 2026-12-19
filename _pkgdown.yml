@@ -644,6 +644,8 @@ navbar:
         href: articles/Rohatagi_2008_apricoxib.html
       - text: "Apx3330 (Silva 2024)"
         href: articles/Silva_2024_apx3330.html
+      - text: "Argatroban (Cox 2004)"
+        href: articles/Cox_2004_argatroban.html
       - text: "Arginine (Brussee 2016)"
         href: articles/Brussee_2016_arginine.html
       - text: "Aripiprazole (Kim 2008)"
@@ -12168,6 +12170,7 @@ articles:
   - articles/Courlet_2022_salbutamol_mbma
   - articles/Courlet_2023_cabamiquine
   - articles/Courlet_2023_melanoma_ici_tgi
+  - articles/Cox_2004_argatroban
   - articles/Crass_2024_pegcetacoplan
   - articles/Crass_2025_pegcetacoplan_geographic_atrophy
   - articles/Crass_2025_pegcetacoplan_intravitreal
