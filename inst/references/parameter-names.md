@@ -5880,6 +5880,13 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Example models:** `Eloot_2016_urea.R` and its five protein-bound-solute siblings (founding examples; not printed in the paper, set to the weekly ultrafiltrate of the 3 x 4 h schedule spread over the 156 interdialytic hours, 0.41 L/h x 12 h / 156 h, so the weekly fluid balance is zero).
 - **Notes:** Schedule-dependent: when a simulation changes the session length or frequency, set `qgain` so that `qgain x interdialytic time = qpfr x dialysis time` per week, otherwise the volumes drift across weeks. Distinct from a fluid-intake covariate such as `FLUID_IN_24H`, which is a daily volume supplied as data rather than a structural rate. Ratified by the maintainers 2026-11-25 with the Eloot 2016 extraction.
 
+### vslope_hemodial (**canonical rate of change of the central volume during a hemodialysis session**)
+- **Type:** paper-named-param
+- **Role:** Linear rate (volume / time) at which a drug's central volume of distribution changes while an intermittent-hemodialysis session runs, driving a time-varying central-volume state through the `RRT_HEMODIAL_ACTIVE` gate. Negative when the volume shrinks. Kept with the sign the paper prints.
+- **Source aliases:** `VSLOPE` -- Plock 2014 Table 4 and Eq. 5.
+- **Example models:** `Plock_2014_ferumoxytol.R` (founding example; `vslope_hemodial <- -0.198` L/h, a 0.59 L fall in ferumoxytol V1 over a 3-h session. It drives `d/dt(fluid_balance)` with `vc <- vc0 + fluid_balance`; the recovery slope after the session, Plock's `VSLOPEUP`, is not estimated and is derived in `model()` as `vslopeup_hemodial` so the volume is regained over the 3-h `RRT_HEMODIAL_RECOVERY` window).
+- **Notes:** Distinct from `qpfr`, the net ultrafiltration rate removed from the whole patient: the plasma-volume fall is a fraction of the fluid removed (Plock 2014 study C lost a mean 2.8 kg over 3 h, about 0.93 L/h, against a V1 slope of 0.198 L/h), because the interstitium refills the plasma during the session. Ratified by the maintainers 2026-12-18 with the Plock 2014 haemodialysis update.
+
 ### vreservoir (**canonical ex vivo blood reservoir volume**)
 - **Type:** paper-named-param
 - **Role:** Volume of the closed-loop blood reservoir of an ex vivo bench circuit; splits on the haematocrit into the `reservoir_plasma` and `reservoir_rbc` volumes.

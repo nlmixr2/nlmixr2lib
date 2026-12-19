@@ -2,7 +2,7 @@
 
 # development version
 
-- Correct `Larson_2026_sulbactam_durlobactam_pediatric_allometry` and `Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl` to the parameter set printed in the equation panels of IDWeek 2025 poster P-444: the refitted adult values (fraction excreted renally 0.660 / 0.648, total clearance 9.36 / 13.6 L/h, CLcr reference 90 mL/min/1.73 m^2 with exponents 0.694 / 0.932, CLcr < 30 shifts -0.508 / -0.560, and the printed volumes, Q and East Asian shifts) replace the pre-refit Cammarata 2024 Table 1 values; the hemodialysis term, absent from the poster's pediatric equations, is removed; and in the 'Allometry + CLcr' model body weight now scales the non-renal clearance arm only, as printed, which makes that model's lower durlobactam exposure follow from the model. The printed outer (WTKG/75)^1.03 on sulbactam clearance in that model is not encoded; the article's Errata shows why.
+- `Plock_2014_ferumoxytol` now encodes the paper's haemodialysis effects on the central volume (the V1 fall during a session, its 3-h recovery, and the intradialytic weight-loss effect on initial V1), driven by the new covariates `RRT_HEMODIAL_RECOVERY` and `RRT_HEMODIAL_WEIGHT_LOSS` with `RRT_HEMODIAL_ACTIVE`; the article adds a dialysis session ([doi:10.1007/s40262-014-0203-9](https://doi.org/10.1007/s40262-014-0203-9)).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
