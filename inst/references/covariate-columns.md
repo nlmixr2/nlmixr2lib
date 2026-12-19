@@ -16984,6 +16984,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Dong_2024_adefovir.R` (adefovir dipivoxil 10 mg as the fifth cocktail component; log-scale shifts on F, `log(0.736 / 0.590)`, and on ka, `log(2.29 / 5.18)`).
 - **Notes:** A composite co-medication indicator named by its spelled-out INNs joined alphabetically, the same rule as the `TRT_<INN>_<INN>` chemotherapy backbones, so that a cocktail with a different drug set (for example the Geneva or Basel phenotyping cocktails) gets its own name. Used instead of a single-drug `CONMED_<INN>` such as `CONMED_METFORMIN` because the source attributes the effect to the co-administered drugs as a whole, not to any one of them. Ratified by the maintainers 2026-11-06.
 
+### CONMED_DOPAMINE (**canonical for concomitant dopamine use indicator**)
+- **Description:** 1 = subject is receiving concomitant dopamine (typically low-dose intravenous infusion in neonatal or critical-care settings); 0 = no concomitant dopamine exposure.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no concomitant dopamine exposure).
+- **Source aliases:**
+  - `z1` (Results p. 171 one-compartment equation; Table IV footnote transposed `z1` and `z2`, resolved against Abstract and Table VI) -- `Seay_1994_vancomycin_2cmt.R`, `Seay_1994_vancomycin_1cmt.R`.
+- **Example models:** `Seay_1994_vancomycin_2cmt.R` (multiplicative factor 0.460 on neonatal vancomycin CL when `CONMED_DOPAMINE == 1`), `Seay_1994_vancomycin_1cmt.R` (multiplicative factor 0.455 on CL). Also documented as screened-and-excluded in `Hallik_2020_dobutamine.R`, `Frymoyer_2013_gentamicin.R`, and `DAgate_2024_aciclovir.R`.
+- **Notes:** Well-formed member of the `CONMED_<INN>` concomitant-medication family. General scope because dopamine is a widely used vasopressor/inotrope across neonatal and ICU popPK studies. In Seay 1994 (Discussion p. 174), low-dose dopamine (5-10 ug/kg/min) was noted to likely act as a marker of underlying hemodynamic instability and low renal perfusion rather than a direct pharmacological inhibitor of vancomycin clearance.
+
 ### CONMED_DOXORUBICIN (**canonical for concomitant doxorubicin (anthracycline) chemotherapy backbone indicator**)
 - **Description:** 1 = subject is receiving (or has received during the relevant observation window) doxorubicin as the anthracycline component of an adjuvant or neoadjuvant chemotherapy regimen; 0 = subject is receiving a different anthracycline (or no anthracycline at all). Used in cardiac-biomarker PD models to differentiate doxorubicin-driven myocardial damage from epirubicin-driven damage (doxorubicin has approximately twice the per-mg cardiotoxic effect of epirubicin at clinically equivalent oncologic exposures).
 - **Units:** (binary)

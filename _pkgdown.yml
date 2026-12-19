@@ -10962,6 +10962,10 @@ navbar:
         href: articles/Zhou_2019_vancomycin.html
       - text: "Vancomycin (Zylbersztajn 2021)"
         href: articles/Zylbersztajn_2021_vancomycin_meropenem.html
+      - text: "Vancomycin 1cmt (Seay 1994)"
+        href: articles/Seay_1994_vancomycin.html
+      - text: "Vancomycin 2cmt (Seay 1994)"
+        href: articles/Seay_1994_vancomycin.html
       - text: "Vancomycin all (Li 2021)"
         href: articles/Li_2021_vancomycin_renal_function.html
       - text: "Vancomycin arc (Li 2021)"
@@ -14206,6 +14210,7 @@ articles:
   - articles/Schutte_2018_desmopressin
   - articles/Scotcher_2020_creatinine
   - articles/Scotcher_2021_gadoxetate_rat_pbpk
+  - articles/Seay_1994_vancomycin
   - articles/Selig_2022_piperacillin_tazobactam
   - articles/Selvaggio_2021_mRNA_vaccine_QSP
   - articles/SemereGebreyesus_2024_rifabutin
