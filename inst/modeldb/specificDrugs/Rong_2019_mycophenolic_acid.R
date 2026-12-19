@@ -138,7 +138,7 @@ Rong_2019_mycophenolic_acid <- function() {
       "creatinine 102 +/- 27 umol/L, eGFR 61 +/- 16 mL/min/1.73 m2, mycophenolic",
       "acid dosage 1.4 +/- 0.5 g/day 'as mycophenolate mofetil', and",
       "immediate-release tacrolimus 5 +/- 3 mg/day. The estimation software was",
-      "MonolixSuite-2018R1 (Rong 2019 Methods; Maizaud 2025 Table 1 agrees).",
+      "MonolixSuite-2018R1 (the abstract's Methods; Maizaud 2025 Table 1 agrees).",
       "Race is not reported in the abstract. The Rong 2019 FULL TEXT remains",
       "unobtained, so the parameter values below are still a Maizaud 2025 S1",
       "transcription; see vignette Errata for what the abstract does and does not",
