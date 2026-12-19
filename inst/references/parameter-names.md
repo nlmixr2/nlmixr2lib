@@ -4947,6 +4947,22 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
 
+### gauss_center (**canonical peak location of a Gaussian exposure-response curve**)
+- **Type:** paper-named-param
+- **Role:** Peak location (`x0`) of a three-parameter Gaussian exposure-response curve `Y = a * exp(-0.5 * ((x - x0) / b)^2)`, where `a` is encoded with the ratified `lemax` (`emax`), `x0` is `gauss_center`, and `b` is `lgauss_sd` (`gauss_sd`). In the founding models, `x = log10(DOSE/MIC)` and `Y` is the 0-120 h area under the resistant-mutant curve (`AUBCM`, `auc_log_cfu`). Kept on the bare, untransformed scale because `x0` is signed (negative when the peak occurs at `DOSE/MIC < 1`, e.g. `-1.175` and `-0.955` in Strukova 2023). Units match the predictor `x` (`unitless` when `x` is a log-transformed ratio).
+- **Source aliases:**
+  - `x0` -- Strukova 2023 Section 4.5 Equation (1) and Figure 4(c)-(d) caption ("x0 is log (DOSE/MIC) that corresponds to the maximal value of Y").
+- **Example models:** `Strukova_2023_doripenem_relebactam_mic1.R` (`gauss_center = -1.175`), `Strukova_2023_doripenem_relebactam_mic2.R` (`gauss_center = -0.955`).
+- **Notes:** Ratified by the maintainers 2026-12-19 under the `gauss_` model-family prefix (parallel to `gomp_*`), paired with `lgauss_sd` / `gauss_sd` and reusing `lemax` for the peak amplitude `a`. Spelled-out `center` was chosen over plot-symbol notation (`gauss_x0`), matching the word-based style of `lph_ka_opt` / `lph_ka_width`.
+
+### lgauss_sd, gauss_sd (**canonical log-transformed standard deviation of a Gaussian exposure-response curve**)
+- **Type:** paper-named-param
+- **Role:** Standard deviation (`b`) of a three-parameter Gaussian exposure-response curve `Y = a * exp(-0.5 * ((x - x0) / b)^2)`, where `a` is encoded with `lemax` (`emax`), `x0` is `gauss_center`, and `b` is `lgauss_sd` (`gauss_sd`). In the founding models, `x = log10(DOSE/MIC)` and `Y` is the 0-120 h area under the resistant-mutant curve (`AUBCM`, `auc_log_cfu`). Strictly positive, so `lgauss_sd` is used in `ini()` and exponentiated to `gauss_sd <- exp(lgauss_sd)` inside `model()`. Units match the predictor `x` (`unitless` when `x` is a log-transformed ratio).
+- **Source aliases:**
+  - `b` -- Strukova 2023 Section 4.5 Equation (1) and Figure 4(c)-(d) caption.
+- **Example models:** `Strukova_2023_doripenem_relebactam_mic1.R` (`lgauss_sd = log(0.266)`), `Strukova_2023_doripenem_relebactam_mic2.R` (`lgauss_sd = log(0.451)`).
+- **Notes:** Ratified by the maintainers 2026-12-19 under the `gauss_` model-family prefix alongside `gauss_center`. Named `_sd` rather than `_width` because the curve uses `exp(-0.5 * ((x - x0) / b)^2)`, so `b` is literally the Gaussian standard deviation -- distinguishing it from `lph_ka_width`, which uses `exp(-(x - x0)^2 / width^2)` (where `width = sqrt(2) * sd`).
+
 ## Nested (multi-level) random effects
 
 model in this library to carry a second hierarchical level of random effects.

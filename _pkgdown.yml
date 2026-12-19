@@ -3024,6 +3024,10 @@ navbar:
         href: articles/Nonoshita_2020_doripenem.html
       - text: "Doripenem qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Doripenem relebactam mic1 (Strukova 2023)"
+        href: articles/Strukova_2023_doripenem_relebactam.html
+      - text: "Doripenem relebactam mic2 (Strukova 2023)"
+        href: articles/Strukova_2023_doripenem_relebactam.html
       - text: "Dorzagliatin (Jin 2025)"
         href: articles/Jin_2025_dorzagliatin_pi3ki_hyperglycemia.html
       - text: "Dorzagliatin (Wang 2023)"
@@ -14410,6 +14414,7 @@ articles:
   - articles/Stroh_2019_probody_cd166_qsp
   - articles/Struemper_2017_belimumab
   - articles/Struemper_2025_tumorsize_OS_nsclc
+  - articles/Strukova_2023_doripenem_relebactam
   - articles/Sturm_2017_sembragiline
   - articles/Su_2016_dexmedetomidine
   - articles/Su_2024_tigecycline

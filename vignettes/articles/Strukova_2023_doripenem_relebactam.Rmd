@@ -1,0 +1,436 @@
+---
+title: "Doripenem and relebactam emergence of resistance (Strukova 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doripenem and relebactam emergence of resistance (Strukova 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Strukova 2023 simulated 5-day treatments of doripenem alone and in combination
+with the beta-lactamase inhibitor relebactam in an in vitro hollow-fiber
+infection model (HFIM) against two KPC-producing *Klebsiella pneumoniae*
+clinical isolates at high starting inoculum (~10^8 CFU/mL). To quantify the
+emergence of doripenem-resistant subpopulations (colonies growing on agar
+containing 4x MIC of doripenem), the authors computed the 0-120 h area under
+the resistant-mutant log10 CFU/mL curve (AUBCM) for each experiment and related
+pooled monotherapy and combination AUBCM values to `x = log10(DOSE/MIC)` with a
+three-parameter Gaussian function:
+
+```
+Y = a * exp(-0.5 * ((x - x0) / b)^2)
+```
+
+where `Y` is AUBCM in `log10 CFU/mL*h`, `a` is the peak AUBCM (encoded via
+`lemax`), `x0` is the peak location on the `log10(DOSE/MIC)` scale
+(`gauss_center`), and `b` is the Gaussian standard deviation (`lgauss_sd`).
+Figure 4 reports two independent high-inoculum fits differing in how the
+doripenem/relebactam combination MIC was determined; both fits are packaged as
+separate model files sharing this vignette.
+
+```{r fits}
+fits <- tibble::tribble(
+  ~fit,   ~stem,                                      ~method,                                      ~panel, ~a,  ~x0,    ~b,    ~r2,
+  "mic1", "Strukova_2023_doripenem_relebactam_mic1",  "Method 1 (fixed 4 mg/L relebactam, MIC1)",   "4(c)", 900, -1.175, 0.266, 0.60,
+  "mic2", "Strukova_2023_doripenem_relebactam_mic2",  "Method 2 (PK-based AUC24 ratio, MIC2)",      "4(d)", 900, -0.955, 0.451, 0.84
+)
+
+fits |>
+  transmute(
+    model_file = paste0("`", stem, "`"),
+    method = method,
+    panel = panel,
+    a = a,
+    x0 = x0,
+    b = b,
+    r2 = r2
+  ) |>
+  rename(
+    `Model file` = model_file,
+    `Combination MIC method (HI)` = method,
+    `Figure 4 panel` = panel,
+    `a (log10 CFU/mL*h)` = a,
+    `x0 (log10 DOSE/MIC)` = x0,
+    `b (log10 DOSE/MIC)` = b,
+    `r^2` = r2
+  ) |>
+  knitr::kable()
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Strukova_2023_doripenem_relebactam_mic1"))$reference`
+* Article: <https://doi.org/10.3390/antibiotics12121705> (PMCID: PMC10741200, open access)
+* Supplement: <https://www.mdpi.com/article/10.3390/antibiotics12121705/s1> (Figure S1, methods flowchart only; no equations or parameters)
+
+The PK-based Method 2 fit (`Strukova_2023_doripenem_relebactam_mic2`,
+`r^2 = 0.84`) is the stronger relationship highlighted by Strukova 2023
+compared with traditional fixed-inhibitor Method 1 (`r^2 = 0.60`).
+
+```{r descriptions, results = "asis"}
+for (s in fits$stem) {
+  cat("**`", s, "`** -- ", rxode2::rxode(readModelDb(s))$description, "\n\n", sep = "")
+}
+```
+
+## How exposure enters
+
+Neither model has a PK component: Strukova 2023 programmed the HFIM pumps to
+target monoexponential human-like profiles (`t1/2 = 1.2 h`, q8h 0.5-h
+infusions), and observed doripenem concentrations in monotherapy fell well
+below target because of bacterial carbapenemase hydrolysis without a fitted PK
+model. Exposure therefore enters as the already-formed linear ratio covariate
+`DOSEMIC_DORIPENEM` (strictly positive), and `model()` computes
+`log10(DOSEMIC_DORIPENEM)` inline. The index is carried as a ratio rather than
+split into separate dose and MIC columns because Strukova 2023 never prints the
+numerical values or units of `DOSE` and because the combination MIC changes
+across regimens and susceptibility methods.
+
+Both models are purely algebraic with no ODE states: the output `auc_log_cfu`
+is the predicted 0-120 h AUBCM directly.
+
+# Population
+
+The models describe in vitro HFIM experiments (Fresenius AV400S dialyzer
+bioreactor in cation-supplemented Mueller-Hinton broth at 37 C over 120 h) with
+two `blaKPC`-positive clinical *Klebsiella pneumoniae* isolates: strain 19
+(more doripenem-susceptible) and strain 28 (more doripenem-resistant);
+*K. pneumoniae* ATCC 700603 served as a carbapenemase-negative control.
+Five-day pharmacodynamic resistance experiments were run at high starting
+inoculum (HI, ~10^8 CFU/mL; susceptibility HI = 5 x 10^7 CFU/mL), with each
+condition performed at least in duplicate. Three doripenem monotherapy regimens
+(target AUC24 of 60, 120 and 240 mg*h/L, designated `60D`, `120D` and `240D`;
+therapeutic `120D` mimics 500 mg q8h as a 0.5-h infusion) and three
+doripenem/relebactam combination regimens (`120D/80R` at a 1.5/1 AUC24 ratio,
+`240D/40R` at 6/1, and `60D/160R` at 1/2.7 rounded to 1/3; therapeutic `80R`
+mimics 250 mg relebactam q8h) yielded 12 pooled isolate-by-regimen points per
+panel in Figure 4.
+
+```{r table1}
+# Strukova 2023 Table 1: modal MICs (mg/L) at standard (SI) and high (HI)
+# inocula, and fold increases (HI/SI).
+table1 <- tibble::tribble(
+  ~isolate, ~regimen_mic,                      ~si_mic, ~hi_mic, ~fold_inc, ~ie_flag,
+  "28",     "Doripenem alone",                 16,      256,     16,        "*",
+  "28",     "Method 1 (fixed 4 mg/L REL)",      0.25,    16,     64,        "*",
+  "28",     "Method 2 (1.5/1 DOR/REL)",         2,        8,      4,        "",
+  "28",     "Method 2 (6/1 DOR/REL)",           8,       16,      2,        "",
+  "28",     "Method 2 (1/3 DOR/REL)",           0.5,      4,      8,        "*",
+  "19",     "Doripenem alone",                  4,      128,     32,        "*",
+  "19",     "Method 1 (fixed 4 mg/L REL)",      0.125,    8,     64,        "*",
+  "19",     "Method 2 (1.5/1 DOR/REL)",         0.5,      4,      8,        "*",
+  "19",     "Method 2 (6/1 DOR/REL)",           1,       16,     16,        "*",
+  "19",     "Method 2 (1/3 DOR/REL)",           0.25,     4,     16,        "*"
+)
+
+table1 |>
+  mutate(fold_label = paste0(fold_inc, ie_flag)) |>
+  select(isolate, regimen_mic, si_mic, hi_mic, fold_label) |>
+  rename(
+    `K. pneumoniae isolate` = isolate,
+    `Susceptibility condition` = regimen_mic,
+    `SI MIC (mg/L)` = si_mic,
+    `HI MIC (mg/L)` = hi_mic,
+    `HI/SI fold (* = IE)` = fold_label
+  ) |>
+  knitr::kable(caption = "Modal doripenem MICs at standard (SI) and high (HI) inocula (Strukova 2023 Table 1). Asterisk denotes inoculum effect (>=8-fold MIC increase).")
+```
+
+The structured population metadata is stored on each model object:
+
+```{r population}
+p <- rxode2::rxode(readModelDb("Strukova_2023_doripenem_relebactam_mic2"))$population
+str(p[c("species", "organism", "starting_inoculum", "dose_range")], max.level = 1, width = 78)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Strukova_2023_doripenem_relebactam_mic1.R` and
+`inst/modeldb/specificDrugs/Strukova_2023_doripenem_relebactam_mic2.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `auc_log_cfu = emax * exp(-0.5 * ((log10_dosemic - gauss_center) / gauss_sd)^2)` | n/a | Section 4.5 Eq. (1) and Figure 4(c)-(d) plotted curves (printed Eq. 1 omits the minus sign and the square on `b`; see Errata) |
+| `lemax` (both models) | `fixed(log(900))` | Figure 4(c)-(d) caption (`a = 900` in both panels; fixed at 900, see Assumptions) |
+| `gauss_center` (`mic1`) | `-1.175` | Figure 4(c) caption, `x0 = -1.175` (HI, Method 1 MIC1, `r^2 = 0.60`) |
+| `lgauss_sd` (`mic1`) | `log(0.266)` | Figure 4(c) caption, `b = 0.266` (HI, Method 1 MIC1, `r^2 = 0.60`) |
+| `gauss_center` (`mic2`) | `-0.955` | Figure 4(d) caption, `x0 = -0.955` (HI, Method 2 MIC2, `r^2 = 0.84`) |
+| `lgauss_sd` (`mic2`) | `log(0.451)` | Figure 4(d) caption, `b = 0.451` (HI, Method 2 MIC2, `r^2 = 0.84`) |
+| `addSd` (both models) | `fixed(0)` | Not reported; Figure 4 gives `r^2` only |
+| `DOSEMIC_DORIPENEM` | covariate | Section 2.5, Section 4.5, Figure 4 (`x = log10(DOSE/MIC)`) |
+| Modal MICs (SI and HI) | Table 1 | Table 1 (isolates 19 and 28, monotherapy and Methods 1 and 2) |
+
+# Replicating Figure 4(c) and 4(d)
+
+```{r solve-helper}
+models <- setNames(lapply(fits$stem, readModelDb), fits$fit)
+
+# Models carry no between-experiment random effects, so rxode2's
+# "multi-subject simulation without 'omega'" warning is expected; muffle only it.
+rx_solve <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+solve_log10_dosemic <- function(fit, x_log10) {
+  ev <- data.frame(
+    id = seq_along(x_log10),
+    time = 120,
+    evid = 0,
+    amt = 0,
+    DOSEMIC_DORIPENEM = 10^x_log10
+  )
+  out <- rx_solve(models[[fit]], ev)
+  if (!"id" %in% names(out)) out$id <- 1L
+  idx <- match(seq_along(x_log10), out$id)
+  stopifnot(!anyNA(idx))
+  y <- out$auc_log_cfu[idx]
+  stopifnot(length(y) == length(x_log10), !anyNA(y))
+  y
+}
+```
+
+```{r figure-4, fig.cap = "Replicates Figure 4(c)-(d) of Strukova 2023: Gaussian fits of 0-120 h resistant-mutant AUBCM against log10(DOSE/MIC) at high inoculum using Method 1 (MIC1, panel c) and Method 2 (MIC2, panel d) combination MICs."}
+x_grid <- seq(-2.5, 0.5, length.out = 151)
+
+panel_lab <- c(
+  mic1 = "(c) HI, Method 1 (MIC1, r^2 = 0.60)",
+  mic2 = "(d) HI, Method 2 (MIC2, r^2 = 0.84)"
+)
+
+curves <- bind_rows(
+  tibble(fit = "mic1", x = x_grid, aubcm = solve_log10_dosemic("mic1", x_grid)),
+  tibble(fit = "mic2", x = x_grid, aubcm = solve_log10_dosemic("mic2", x_grid))
+) |>
+  mutate(panel = factor(panel_lab[fit], levels = panel_lab))
+
+ggplot(curves, aes(x, aubcm)) +
+  geom_line(colour = "black", linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 2) +
+  coord_cartesian(xlim = c(-3, 1), ylim = c(0, 1000)) +
+  labs(
+    x = "log10(DOSE/MIC)",
+    y = "AUBCM, (log10 CFU/mL)*h",
+    caption = "Replicates Figure 4(c)-(d) of Strukova 2023 (fitted Gaussian curves; observed points are not tabulated)."
+  ) +
+  theme_minimal()
+```
+
+Both curves reproduce the plotted panels of Figure 4(c) and 4(d): each peaks at
+`900 log10 CFU/mL*h` (at `x0 = -1.175` for Method 1 and `x0 = -0.955` for
+Method 2), passes through half-height (`450 log10 CFU/mL*h`) at `-1.49` and
+`-0.86` in panel (c) and at `-1.49` and `-0.42` in panel (d), and decays to
+near zero by `x = -2.3` on the left and `x = -0.1` (panel c) or `x = +0.5`
+(panel d) on the right.
+
+## Validation gate: analytic Gaussian properties
+
+```{r validation-gate}
+gate <- lapply(seq_len(nrow(fits)), function(i) {
+  f <- fits[i, ]
+  # Key points: peak (x0), +/- 1 SD (x0 +/- b), half-maximum (x0 +/- b*sqrt(2*ln 2)),
+  # and far tails (x0 +/- 3.3*b).
+  hwhm <- f$b * sqrt(2 * log(2))
+  pts <- c(
+    peak = f$x0,
+    minus_sd = f$x0 - f$b,
+    plus_sd = f$x0 + f$b,
+    minus_hwhm = f$x0 - hwhm,
+    plus_hwhm = f$x0 + hwhm,
+    left_tail = f$x0 - 3.3 * f$b,
+    right_tail = f$x0 + 3.3 * f$b
+  )
+  y <- setNames(solve_log10_dosemic(f$fit, unname(pts)), names(pts))
+
+  # Deterministic closed-form checks (tight 1e-6 tolerance on algebraic model).
+  stopifnot(
+    abs(y[["peak"]] - f$a) < 1e-6,
+    abs(y[["minus_sd"]] - f$a * exp(-0.5)) < 1e-6,
+    abs(y[["plus_sd"]] - f$a * exp(-0.5)) < 1e-6,
+    abs(y[["minus_sd"]] - y[["plus_sd"]]) < 1e-9,
+    abs(y[["minus_hwhm"]] - f$a / 2) < 1e-6,
+    abs(y[["plus_hwhm"]] - f$a / 2) < 1e-6,
+    y[["left_tail"]] > 0 && y[["left_tail"]] < 5,
+    y[["right_tail"]] > 0 && y[["right_tail"]] < 5
+  )
+
+  # Unimodality on the plotted grid: rising left of x0, falling right of x0.
+  sub <- curves |> filter(fit == f$fit)
+  left <- sub$aubcm[sub$x <= f$x0]
+  right <- sub$aubcm[sub$x >= f$x0]
+  stopifnot(all(diff(left) > 0), all(diff(right) < 0))
+
+  tibble(
+    fit = f$fit,
+    peak_x = f$x0,
+    peak_y = round(y[["peak"]], 2),
+    fwhm_log10 = round(2 * hwhm, 3),
+    half_left = round(pts[["minus_hwhm"]], 3),
+    half_right = round(pts[["plus_hwhm"]], 3)
+  )
+}) |> bind_rows()
+
+# Method 2 has a wider bell curve and a right-shifted peak relative to Method 1.
+stopifnot(
+  gate$fwhm_log10[gate$fit == "mic2"] > gate$fwhm_log10[gate$fit == "mic1"],
+  gate$peak_x[gate$fit == "mic2"] > gate$peak_x[gate$fit == "mic1"]
+)
+
+gate |>
+  rename(
+    Fit = fit,
+    `Peak x0 (log10 DOSE/MIC)` = peak_x,
+    `Peak AUBCM (log10 CFU/mL*h)` = peak_y,
+    `FWHM (log10 units)` = fwhm_log10,
+    `Lower half-max x` = half_left,
+    `Upper half-max x` = half_right
+  ) |>
+  knitr::kable(caption = "Analytic verification of both packaged Gaussian models.")
+```
+
+## Illustrative regimen predictions
+
+Strukova 2023 does not print the numerical values or units of `DOSE` used to
+form `DOSE/MIC`, so the packaged models take `DOSEMIC_DORIPENEM` directly.
+Comparing the horizontal positions of the 12 high-inoculum points in Figure
+4(c)-(d) against the Table 1 HI MICs implies `DOSE` values near `3.13`, `6.27`
+and `12.56` for the `60D`, `120D` and `240D` regimens (1x, 2x and 4x steps,
+consistent with 250, 500 and 1000 mg divided by ~80 kg). Evaluating both
+packaged models at those implied `DOSE/MIC` values illustrates the qualitative
+finding reported in Strukova 2023 Section 3: the `240D` monotherapy regimen
+sits near the crest of the Method 2 bell curve, whereas adding relebactam
+shifts `log10(DOSE/MIC)` past the peak onto the falling right tail where
+resistant-mutant amplification is suppressed.
+
+```{r regimen-illustration}
+# Approximate DOSE index values back-calculated from Figure 4 against Table 1 HI MICs;
+# illustrative only (not printed in Strukova 2023 and not embedded in the model files).
+regimens <- tibble::tribble(
+  ~isolate, ~regimen,   ~dose_idx, ~mic1_hi, ~mic2_hi,
+  "19",     "60D",       3.13,     128,      128,
+  "19",     "120D",      6.27,     128,      128,
+  "19",     "240D",     12.56,     128,      128,
+  "19",     "120D/80R",  6.27,       8,        4,
+  "19",     "240D/40R", 12.56,       8,       16,
+  "19",     "60D/160R",  3.13,       8,        4,
+  "28",     "60D",       3.13,     256,      256,
+  "28",     "120D",      6.27,     256,      256,
+  "28",     "240D",     12.56,     256,      256,
+  "28",     "120D/80R",  6.27,      16,        8,
+  "28",     "240D/40R", 12.56,      16,       16,
+  "28",     "60D/160R",  3.13,      16,        4
+) |>
+  mutate(
+    log10_dm1 = log10(dose_idx / mic1_hi),
+    log10_dm2 = log10(dose_idx / mic2_hi),
+    aubcm_mic1 = solve_log10_dosemic("mic1", log10_dm1),
+    aubcm_mic2 = solve_log10_dosemic("mic2", log10_dm2)
+  )
+
+# Section 3 Discussion: 240D regimens sit near the top of the Figure 4(d) bell curve,
+# while relebactam combinations shift exposures to the right and suppress AUBCM.
+aubcm_19_240d_m2 <- regimens$aubcm_mic2[regimens$isolate == "19" & regimens$regimen == "240D"]
+aubcm_19_comb_m2 <- regimens$aubcm_mic2[regimens$isolate == "19" & grepl("/", regimens$regimen)]
+stopifnot(
+  aubcm_19_240d_m2 > 880,
+  all(aubcm_19_comb_m2 < aubcm_19_240d_m2)
+)
+
+regimens |>
+  transmute(
+    isolate = isolate,
+    regimen = regimen,
+    log10_dm1 = round(log10_dm1, 2),
+    aubcm_mic1 = round(aubcm_mic1, 1),
+    log10_dm2 = round(log10_dm2, 2),
+    aubcm_mic2 = round(aubcm_mic2, 1)
+  ) |>
+  rename(
+    Isolate = isolate,
+    Regimen = regimen,
+    `log10(DOSE/MIC1)` = log10_dm1,
+    `Predicted AUBCM, MIC1` = aubcm_mic1,
+    `log10(DOSE/MIC2)` = log10_dm2,
+    `Predicted AUBCM, MIC2` = aubcm_mic2
+  ) |>
+  knitr::kable(caption = "Illustrative predicted 0-120 h AUBCM ((log10 CFU/mL)*h) across the 12 HI conditions using back-calculated DOSE values and Table 1 HI MICs.")
+```
+
+# PKNCA
+
+There is no PKNCA section. Strukova 2023 did not publish a structural PK model
+of the hollow-fiber apparatus (Section 4.3 specifies only target monoexponential
+profiles with `t1/2 = 1.2 h`, and measured doripenem monotherapy concentrations
+fell far below target due to carbapenemase hydrolysis without a fitted PK
+model). Neither packaged file simulates a concentration time course; exposure
+enters as the covariate `DOSEMIC_DORIPENEM`.
+
+# Assumptions and deviations
+
+* **Linear ratio covariate `DOSEMIC_DORIPENEM` with unstated units.** The
+  maintainers registered `DOSEMIC_DORIPENEM` on the linear ratio scale so
+  `model()` performs `log10(DOSEMIC_DORIPENEM)` inline, matching the convention
+  of the `AUCMIC_<DRUG>` and `CMAXMIC_<DRUG>` families. Carrying the ratio as a
+  single covariate avoids baking in an inferred numerator (`DOSE` is never
+  stated numerically or given units in Strukova 2023) and accommodates the
+  method- and regimen-dependent combination MICs. Covariate units are therefore
+  recorded as `(not stated)`.
+* **Peak amplitude `a = 900` encoded as `fixed(log(900))`.** Neither the text
+  nor the Figure 4 caption explicitly states that `a` was fixed, and no
+  standard errors are reported. However, both independent fits print the
+  identical round integer `a = 900` while `x0` and `b` carry three decimal
+  places, and nonlinear least-squares refits against points digitised from
+  Figure 4(c)-(d) recover the printed `x0` and `b` to three significant figures
+  only when `a` is held at 900 (free estimation yields `a ~ 759` in panel c and
+  `a ~ 781` in panel d with shifted `x0` and `b`). The maintainers therefore
+  encoded `lemax <- fixed(log(900))` and flagged an author query to confirm.
+* **Standard-inoculum panels excluded.** Figure 4(a)-(b) (using SI MICs) gave
+  `r^2 <= 0.31`, and Strukova 2023 did not fit or report Gaussian parameters
+  for them; only the two high-inoculum fits (panels c and d) are packaged.
+* **No variability or residual error.** Figure 4 reports `r^2` only (0.60 and
+  0.84) with no parameter SEs, between-experiment variability, or residual SD.
+  Both files hold `addSd <- fixed(0)` for deterministic typical-value
+  prediction.
+* **Illustrative regimen table.** The `DOSE` values (`3.13`, `6.27`, `12.56`)
+  used in the regimen illustration chunk above are back-calculated from Figure 4
+  against Table 1 HI MICs and are not built into either model file.
+
+## Errata in the source
+
+* **Two typographical errors in printed Equation (1).** Section 4.5 prints
+  `Y = a exp [0.5 (x - x0)^2/b]`. Checking the plotted curves in Figure 4(c)
+  and 4(d) confirms two typesetting errors relative to SigmaPlot's standard
+  three-parameter Gaussian function actually fitted and plotted: (1) a missing
+  minus sign before `0.5` (without which `Y` grows unboundedly away from `x0`
+  instead of forming a bell curve), and (2) `b` is squared in the denominator,
+  i.e. `Y = a * exp(-0.5 * ((x - x0) / b)^2)` (without squaring `b`, the curve
+  is roughly twice as wide as plotted in Figure 4c-d). Both packaged models
+  implement the plotted form `Y = a * exp(-0.5 * ((x - x0) / b)^2)`.
+* **Unstated logarithm base in Equation (1).** Section 4.5 writes
+  `log (DOSE/MIC)` without a subscript. The `0.301 = log10(2)` spacing across
+  2-fold dose steps and `1.204 = log10(16)` / `1.505 = log10(32)` shifts
+  between SI and HI monotherapy points in Figure 4 confirm base-10 logarithm
+  (`log10`).
+* **Unstated `DOSE` definition and units.** Strukova 2023 never states the
+  numerical values or units of `DOSE` used in `DOSE/MIC`.
+* **Typo in Section 4.2 (Method 2, 1/3 ratio).** Section 4.2 writes "60 mg x
+  h/L of doripenem to 180 mg x h/L of relebactam, 60/160 = 1/2.7 was rounded up
+  to 1/3", where "180" is a typographical error for the simulated `160 mg*h/L`
+  relebactam AUC24 (`60D/160R`).
+* **No published erratum.** No correction or erratum notice was present in the
+  article's PMC record (PMC10741200) as of 2026-12-19.
