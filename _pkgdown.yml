@@ -8236,6 +8236,20 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Pp13 rabbit (Drobnjak 2018)"
         href: articles/Drobnjak_2018_pp13_rabbit.html
+      - text: "Pralurbactam meropenem auc (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_meropenem.html
+      - text: "Pralurbactam meropenem aucmic (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_meropenem.html
+      - text: "Pralurbactam meropenem cmaxmic (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_meropenem.html
+      - text: "Pralurbactam meropenem ftmic (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_meropenem.html
+      - text: "Pralurbactam meropenem fttre0p25 (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_meropenem.html
+      - text: "Pralurbactam meropenem fttre1 (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_meropenem.html
+      - text: "Pralurbactam meropenem fttre4 (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_meropenem.html
       - text: "Pramlintide (Fang 2013)"
         href: articles/Fang_2013_pramlintide.html
       - text: "Pravastatin (Ide 2009)"
@@ -12781,6 +12795,7 @@ articles:
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2021_cholecalciferol_pbpk
   - articles/Huang_2022_tacrolimus
+  - articles/Huang_2024_pralurbactam_meropenem
   - articles/Huang_2025_colistinSulfate
   - articles/Huang_2025_dexmedetomidine
   - articles/Huang_2026_busulfan

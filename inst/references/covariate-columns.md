@@ -10442,6 +10442,83 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (linear and uncentred, `0.0069` per ng/mL on the logit of SVR12, plus the product term with `CAV_DACLATASVIR`; values from `modellib('Osawa_2018_asunaprevir')`, analysis-set medians 163.7 ng/mL on the 100 mg twice-daily softgel capsule, 268.4 and 590.2 ng/mL on the 200 and 600 mg twice-daily tablets).
 - **Notes:** Member of the self-extending `CAV_<full INN>` family; see `CAV_ERVOGASTAT`. The formulation matters: the softgel capsule gives roughly twice the exposure of the same tablet dose, so state the formulation with the dose when deriving the column.
 
+### FTTRE_0P25MGL_PRALURBACTAM (**canonical for the pralurbactam percentage-of-interval-above-0.25-mg/L PK/PD index**)
+- **Description:** Percentage of the dosing interval during which the free (unbound) pralurbactam (FL058) concentration exceeds the fixed threshold concentration CT = 0.25 mg/L (%fT > 0.25 mg/L), supplied as a static exposure-index covariate to an in vitro PK/PD-index model that has no structural PK component. Member of the `FTTRE_<threshold>MGL_<DRUG>` family (threshold-concentration extension of `FTTRE_<DRUG>`, with decimal points written `P` and the drug spelled out by its full generic INN). Like `FTMIC_<DRUG>`, it is a duration statistic already expressed relative to the threshold and is carried whole on the percent scale (0-100). Units: percent (0-100). Document per-model via `covariateData[[FTTRE_0P25MGL_PRALURBACTAM]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to `e0`.
+- **Source aliases:**
+  - `%fT > 0.25 mg/L` / `%f T > 0.25 mg/L` -- Huang 2024 Methods ('PK and PK/PD analyses'), Table 3 and Figure 4A x-axis (FL058 combined with meropenem q8h by 2-h infusion in an in vitro dynamic infection model; treated points cluster at about 70, 86 and 100%).
+- **Example models:** `Huang_2024_pralurbactam_meropenem_fttre0p25.R` (Huang 2024 sigmoid Emax fit of 24 h change in log10 CFU/mL against FL058 %fT > 0.25 mg/L in combination with meropenem against KPC-2- and OXA-48-producing Enterobacterales; EC50 92.88%, R = 0.894).
+- **Notes:** Specific scope -- pralurbactam-specific and tied to the 0.25 mg/L threshold concentration. Founding member of the threshold-qualified `FTTRE_<threshold>MGL_<DRUG>` family alongside `FTTRE_1MGL_PRALURBACTAM` and `FTTRE_4MGL_PRALURBACTAM` (siblings of `FTTRE_CIPARGAMIN`). Supply in percent (0-100), not as a 0-1 fraction.
+
+### FTTRE_1MGL_PRALURBACTAM (**canonical for the pralurbactam percentage-of-interval-above-1-mg/L PK/PD index**)
+- **Description:** Percentage of the dosing interval during which the free (unbound) pralurbactam (FL058) concentration exceeds the fixed threshold concentration CT = 1 mg/L (%fT > 1 mg/L), supplied as a static exposure-index covariate to an in vitro PK/PD-index model that has no structural PK component. Member of the `FTTRE_<threshold>MGL_<DRUG>` family (full generic INN `PRALURBACTAM`). Carried whole on the percent scale (0-100). Units: percent (0-100). Document per-model via `covariateData[[FTTRE_1MGL_PRALURBACTAM]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to `e0`.
+- **Source aliases:**
+  - `%fT > 1 mg/L` / `%f T > 1 mg/L` -- Huang 2024 Abstract, Methods ('PK and PK/PD analyses'), Results, Table 3, Table 4 and Figure 4B x-axis (selected best PK/PD index for FL058 combined with meropenem; pooled targets 40%, 48% and 64% for stasis, 1-log10 kill and 2-log10 kill).
+- **Example models:** `Huang_2024_pralurbactam_meropenem_fttre1.R` (Huang 2024 sigmoid Emax fit of 24 h change in log10 CFU/mL against FL058 %fT > 1 mg/L in combination with meropenem; EC50 37.52%, R = 0.896).
+- **Notes:** Specific scope -- pralurbactam-specific and tied to the 1 mg/L threshold concentration. Sibling of `FTTRE_0P25MGL_PRALURBACTAM` and `FTTRE_4MGL_PRALURBACTAM`. Supply in percent (0-100), not as a 0-1 fraction.
+
+### FTTRE_4MGL_PRALURBACTAM (**canonical for the pralurbactam percentage-of-interval-above-4-mg/L PK/PD index**)
+- **Description:** Percentage of the dosing interval during which the free (unbound) pralurbactam (FL058) concentration exceeds the fixed threshold concentration CT = 4 mg/L (%fT > 4 mg/L), supplied as a static exposure-index covariate to an in vitro PK/PD-index model that has no structural PK component. Member of the `FTTRE_<threshold>MGL_<DRUG>` family (full generic INN `PRALURBACTAM`). Carried whole on the percent scale (0-100). Units: percent (0-100). Document per-model via `covariateData[[FTTRE_4MGL_PRALURBACTAM]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to `e0`.
+- **Source aliases:**
+  - `%fT > 4 mg/L` / `%f T > 4 mg/L` -- Huang 2024 Methods ('PK and PK/PD analyses'), Table 3 and Figure 4C x-axis (treated points span about 17 to 70%).
+- **Example models:** `Huang_2024_pralurbactam_meropenem_fttre4.R` (Huang 2024 sigmoid Emax fit of 24 h change in log10 CFU/mL against FL058 %fT > 4 mg/L in combination with meropenem; EC50 15.11%, R = 0.896).
+- **Notes:** Specific scope -- pralurbactam-specific and tied to the 4 mg/L threshold concentration. Sibling of `FTTRE_0P25MGL_PRALURBACTAM` and `FTTRE_1MGL_PRALURBACTAM`. Supply in percent (0-100), not as a 0-1 fraction.
+
+### AUC_PRALURBACTAM (**canonical for 0-24 h free pralurbactam AUC as a PK/PD-index driver**)
+- **Description:** Free (unbound) pralurbactam (FL058) area under the concentration-time curve from 0 to 24 h (fAUC24), supplied as a static exposure covariate to an antibacterial PK/PD-index model that has no structural PK component. Member of the `AUC_<DRUG>` family (full generic INN `PRALURBACTAM`; do not mint an `FAUC_` prefix). In Huang 2024, concentrations were measured in protein-free broth in the central compartment of an in vitro dynamic infection model simulating human free plasma PK, and fAUC24 was computed non-compartmentally in Phoenix WinNonlin. Units: mg*h/L (equivalently h*ug/mL). Document per-model via `covariateData[[AUC_PRALURBACTAM]]$units` if a different exposure unit or matrix is used.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to `e0`.
+- **Source aliases:**
+  - `fAUC` / `fAUC24` -- Huang 2024 Methods ('PK and PK/PD analyses'), Table 3 and Figure 4D x-axis (treated exposures about 37.5, 75, 150, 300 and 600 mg*h/L across FL058 0.125-2 g q8h by 2-h infusion).
+- **Example models:** `Huang_2024_pralurbactam_meropenem_auc.R` (Huang 2024 sigmoid Emax fit of 24 h change in log10 CFU/mL against FL058 fAUC in combination with meropenem; EC50 27.99 mg*h/L, R = 0.896).
+- **Notes:** Specific scope -- pralurbactam-specific and tied to the 0-24 h window. Uses `AUC_PRALURBACTAM` rather than a separate `FAUC_` prefix per the `AUC_<DRUG>` family convention; the free-drug basis is documented in each model's `covariateData`.
+
+### FTMIC_MEROPENEM (**canonical for the meropenem percentage-of-interval-above-MIC PK/PD index**)
+- **Description:** Percentage of the dosing interval during which the free (unbound) meropenem concentration exceeds the MIC of the challenge bacterial isolate (%fT > MIC), supplied as a static exposure-index covariate to an antibacterial PK/PD-index model with no structural PK component. Member of the `FTMIC_<DRUG>` family with the full generic INN `MEROPENEM` (matching `CONC_MEROPENEM_MGL` and `MIC_MEROPENEM`). Because it is a duration statistic already expressed relative to the MIC, it is carried whole on the percent scale (0-100). Units: percent (0-100). Document per-model via `covariateData[[FTMIC_MEROPENEM]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to `e0`.
+- **Source aliases:**
+  - `%fT > MIC` / `f%T > MIC` / `%f T > MIC` -- Huang 2024 Abstract, Methods ('PK and PK/PD analyses'), Results, Table 3, Table 4 and Figure 5C x-axis (evaluated against the meropenem MIC measured in the presence of 4 mg/L FL058; pooled targets 74%, 83% and 99% for stasis, 1-log10 kill and 2-log10 kill).
+- **Example models:** `Huang_2024_pralurbactam_meropenem_ftmic.R` (Huang 2024 sigmoid Emax fit of 24 h change in log10 CFU/mL against meropenem %fT > MIC in a 2:1 meropenem:FL058 combination; EC50 71.70%, R = 0.931).
+- **Notes:** Specific scope -- meropenem-specific. Member of the `FTMIC_<DRUG>` family (`FTMIC_NEMONOXACIN`, `FTMIC_AMIKACIN`, `FTMIC_LINEZOLID`) on the percent (0-100) scale. In the founding model the MIC threshold is the meropenem MIC in the presence of fixed 4 mg/L pralurbactam (FL058); specify the MIC assay basis per model in `covariateData[[FTMIC_MEROPENEM]]$notes`.
+
+### AUC_MEROPENEM (**canonical for 0-24 h free meropenem AUC as the numerator of a fAUC/MIC PK/PD index**)
+- **Description:** Free (unbound) meropenem area under the concentration-time curve from 0 to 24 h (fAUC24), supplied as a static exposure covariate to an antibacterial PK/PD-index model that divides it by `MIC` inside `model()` to form the fAUC24/MIC index. Member of the `AUC_<DRUG>` family with the full generic INN `MEROPENEM` (matching `CONC_MEROPENEM_MGL` and `MIC_MEROPENEM`). In Huang 2024, concentrations were measured in protein-free broth in an in vitro dynamic infection model simulating human free plasma PK, and fAUC24 was computed non-compartmentally in Phoenix WinNonlin. Units: mg*h/L (equivalently h*ug/mL). Document per-model via `covariateData[[AUC_MEROPENEM]]$units` if a different exposure unit or matrix is used.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to `e0`.
+- **Source aliases:**
+  - `fAUC24` / `fAUC` (numerator of `fAUC/MIC`) -- Huang 2024 Methods ('PK and PK/PD analyses'), Table 3 and Figure 5A x-axis (meropenem daily doses 3 g and 6 g q8h/q12h/q24h by 2-h infusion correspond to fAUC24 about 162 and 324 mg*h/L, reproducing Figure 5A x-coordinates up to ~5400 when divided by the Table 2 MICs of 0.06-1 mg/L).
+- **Example models:** `Huang_2024_pralurbactam_meropenem_aucmic.R` (Huang 2024 sigmoid Emax fit of 24 h change in log10 CFU/mL against meropenem fAUC/MIC in a 2:1 meropenem:FL058 combination; EC50 1835.39 h, R = 0.671).
+- **Notes:** Specific scope -- meropenem-specific and tied to the 0-24 h window. Split (absolute exposure `AUC_MEROPENEM` divided by bare `MIC` inside `model()`) rather than an already-formed `AUCMIC_MEROPENEM` ratio, following the `AUCMIC_TYLO` split rule and `AUCMIC_TILM` reconstruction test: Huang 2024 Table 2 reports every isolate's meropenem MIC in the presence of fixed 4 mg/L FL058 (0.06, 0.25, 0.5, 1 mg/L), and dividing the simulated daily meropenem fAUC24 by those MICs reproduces every x-coordinate cluster in Figure 5A.
+
+### CMAX_MEROPENEM (**canonical for free meropenem peak concentration as the numerator of a fCmax/MIC PK/PD index**)
+- **Description:** Free (unbound) meropenem maximum concentration (fCmax), supplied as a static exposure covariate to an antibacterial PK/PD-index model that divides it by `MIC` inside `model()` to form the fCmax/MIC index. Member of the `CMAX_<DRUG>` family with the full generic INN `MEROPENEM` (matching `CONC_MEROPENEM_MGL` and `MIC_MEROPENEM`). In Huang 2024, concentrations were measured in protein-free broth in an in vitro dynamic infection model simulating human free plasma PK (target Cmax 23.0 mg/L per 1 g over a 2-h infusion), and fCmax was determined non-compartmentally in Phoenix WinNonlin. Units: mg/L (equivalently ug/mL). Document per-model via `covariateData[[CMAX_MEROPENEM]]$units` if a different concentration unit or matrix is used.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to `e0`.
+- **Source aliases:**
+  - `fCmax` (numerator of `fCmax/MIC`) -- Huang 2024 Methods ('In vitro PK simulation', 'PK and PK/PD analyses'), Table 3 and Figure 5B x-axis (23.0 mg/L per 1 g over 2 h gives fCmax 23, 34.5, 46, 69 and 138 mg/L for 1, 1.5, 2, 3 and 6 g infusions; dividing by Table 2 MICs of 0.06-1 mg/L reproduces Figure 5B x-coordinates up to 2300).
+- **Example models:** `Huang_2024_pralurbactam_meropenem_cmaxmic.R` (Huang 2024 sigmoid Emax fit of 24 h change in log10 CFU/mL against meropenem fCmax/MIC in a 2:1 meropenem:FL058 combination; EC50 996.22, R = 0.671).
+- **Notes:** Specific scope -- meropenem-specific. Split (`CMAX_MEROPENEM / MIC`) following the `AUCMIC_TYLO` split rule and `AUCMIC_TILM` reconstruction test: dividing the Table 1 target Cmax values (23.0 mg/L per gram) by the Table 2 isolate MICs with 4 mg/L FL058 reproduces every x-coordinate in Figure 5B (e.g., 138 / 0.06 = 2300, 69 / 0.06 = 1150, 46 / 0.06 = 767, 34.5 / 0.06 = 575).
+
 ## Count / Markov-feedback PD covariates
 
 These columns are specific to count / Markov / time-to-event PD models that

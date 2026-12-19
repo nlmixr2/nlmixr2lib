@@ -1,0 +1,600 @@
+---
+title: "Pralurbactam (FL058) + meropenem against carbapenemase-producing Enterobacterales (Huang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pralurbactam (FL058) + meropenem against carbapenemase-producing Enterobacterales (Huang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Huang 2024 evaluated the novel diazabicyclooctane beta-lactamase inhibitor
+pralurbactam (development code FL058) combined with meropenem against
+carbapenemase-producing Enterobacterales in a one-compartment dynamic in vitro
+PK/PD model simulating human biphasic plasma concentration-time profiles after
+2-h intravenous infusions. The bacterial response -- the signed change from
+baseline in viable colony count at 24 h (Delta log10 CFU/mL) -- was related to
+four pralurbactam PK/PD indices and three meropenem PK/PD indices using the
+sigmoid Emax model in the Phoenix WinNonlin 8.1 PD module:
+
+E = E0 - Emax * X^gamma / (X^gamma + EC50^gamma)
+
+where X is the scalar PK/PD index, E0 is the 24 h growth in drug-free controls,
+Emax is the maximum drug-effect span, EC50 is the index giving half-maximal
+effect, and gamma is the Hill coefficient. Table 3 prints all seven independent
+fits; all seven are packaged, one file per fit, sharing this vignette.
+
+```{r fits}
+fits <- tibble::tribble(
+  ~drug,          ~key,        ~index_label,         ~covariates,                        ~R,    ~ec50_tbl, ~ec50_unit,
+  "Pralurbactam", "fttre0p25", "%fT > 0.25 mg/L",    "`FTTRE_0P25MGL_PRALURBACTAM`",     0.894,   92.88,   "%",
+  "Pralurbactam", "fttre1",    "%fT > 1 mg/L",       "`FTTRE_1MGL_PRALURBACTAM`",        0.896,   37.52,   "%",
+  "Pralurbactam", "fttre4",    "%fT > 4 mg/L",       "`FTTRE_4MGL_PRALURBACTAM`",        0.896,   15.11,   "%",
+  "Pralurbactam", "auc",       "fAUC (0-24 h)",      "`AUC_PRALURBACTAM`",               0.896,   27.99,   "mg*h/L",
+  "Meropenem",    "ftmic",     "%fT > MIC",          "`FTMIC_MEROPENEM`",                0.931,   71.70,   "%",
+  "Meropenem",    "aucmic",    "fAUC/MIC",           "`AUC_MEROPENEM`, `MIC`",           0.671, 1835.39,   "h",
+  "Meropenem",    "cmaxmic",   "fCmax/MIC",          "`CMAX_MEROPENEM`, `MIC`",          0.671,  996.22,   "unitless"
+) |>
+  mutate(stem = paste0("Huang_2024_pralurbactam_meropenem_", key))
+
+fits |>
+  transmute(
+    model_file = paste0("`", stem, "`"),
+    drug = drug,
+    pkpd_index = index_label,
+    covariates = covariates,
+    R = R,
+    ec50 = paste0(ec50_tbl, " ", ec50_unit)
+  ) |>
+  rename(
+    "Model file" = model_file,
+    "Drug" = drug,
+    "PK/PD index" = pkpd_index,
+    "Covariates" = covariates,
+    "R (Table 3)" = R,
+    "EC50" = ec50
+  ) |>
+  knitr::kable()
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Huang_2024_pralurbactam_meropenem_fttre1"))$reference`
+* Article: <https://doi.org/10.3389/fphar.2024.1282480> (PMCID: PMC11043595, open access)
+
+The paper's two selected best-fitting indices are **`%fT > 1 mg/L` for
+pralurbactam** (`R = 0.896`, smallest EC50 CV% at 12.7%) and **`%fT > MIC` for
+meropenem** (`R = 0.931`, where MIC is the meropenem MIC measured with 4 mg/L
+FL058).
+
+```{r descriptions, results = "asis"}
+for (k in c("fttre1", "ftmic")) {
+  st <- fits$stem[fits$key == k]
+  cat("**`", st, "`** -- ", rxode2::rxode(readModelDb(st))$description, "\n\n", sep = "")
+}
+```
+
+## How exposure enters
+
+None of the seven models includes a PK ODE: Huang 2024 programmed the in vitro
+peristaltic pump to mimic published biphasic human plasma half-lives and Cmax
+without publishing compartmental clearance, volume or exponential coefficients,
+and derived every PK/PD index non-compartmentally in Phoenix WinNonlin 8.1.
+Exposure therefore enters through registered covariates:
+
+| Model key | PK/PD index | Covariates (units) | Formed in `model()` as |
+|---|---|---|---|
+| `fttre0p25` | Pralurbactam `%fT > 0.25 mg/L` | `FTTRE_0P25MGL_PRALURBACTAM` (percent, 0-100) | used directly |
+| `fttre1` | Pralurbactam `%fT > 1 mg/L` | `FTTRE_1MGL_PRALURBACTAM` (percent, 0-100) | used directly |
+| `fttre4` | Pralurbactam `%fT > 4 mg/L` | `FTTRE_4MGL_PRALURBACTAM` (percent, 0-100) | used directly |
+| `auc` | Pralurbactam `fAUC24` | `AUC_PRALURBACTAM` (mg*h/L) | used directly |
+| `ftmic` | Meropenem `%fT > MIC` | `FTMIC_MEROPENEM` (percent, 0-100) | used directly |
+| `aucmic` | Meropenem `fAUC24/MIC` | `AUC_MEROPENEM` (mg*h/L), `MIC` (mg/L) | `AUC_MEROPENEM / MIC` |
+| `cmaxmic` | Meropenem `fCmax/MIC` | `CMAX_MEROPENEM` (mg/L), `MIC` (mg/L) | `CMAX_MEROPENEM / MIC` |
+
+Every file is purely algebraic: `dlog10cfu` is the signed 24 h change from
+baseline (Delta log10 CFU/mL) directly from the sigmoid Emax equation, and the
+canonical observation `log_cfu` adds `dlog10cfu` to the nominal starting
+bacterial density `log10_cfu0 = 6` (`10^6` CFU/mL).
+
+# Population
+
+The experiments were conducted in vitro at Huashan Hospital, Fudan University
+(Shanghai, China). The central compartment (180 mL) was inoculated with 1.8 mL
+of a ~0.5 McFarland (~10^8 CFU/mL) bacterial suspension (nominal starting
+density ~10^6 CFU/mL), precultured for 1 h, and perfused with drug-containing
+or blank broth under WinLIN 3.2 segmented peristaltic-pump control to simulate
+human plasma PK after 2-h intravenous infusions (meropenem target
+`t1/2,alpha = 0.37 h`, `t1/2,beta = 1.3 h`, `Cmax = 23.0 mg/L` per 1 g;
+pralurbactam same biphasic shape with `Cmax = 42.7 mg/L` per 1 g). Medium
+samples were assayed by LC-MS/MS (linear range 0.05-50.0 mg/L; calibration
+slopes 0.988 for meropenem and 1.13 for FL058, weighted R = 0.994 and 0.996,
+Figure 1) and plated for viable counts over 0-24 h (lower limit 100 CFU/mL).
+
+Nine carbapenemase-producing Enterobacterales isolates are tabulated in Table 2
+(all meropenem-resistant with monotherapy MIC >= 8 mg/L). Because FL058 does
+not inhibit class B metallo-beta-lactamases, the three NDM-1-producing isolates
+were excluded from PK/PD fitting, leaving the KPC-2- and OXA-48-producing
+strains (six Table 2 strains for meropenem; Table 4 and Supplementary Table S1
+additionally list a seventh strain `18-W1-29` at two low q8h doses in the FL058
+pooled analysis).
+
+```{r isolates}
+# Huang 2024 Table 2: susceptibility testing results (mg/L).
+isolates <- tibble::tribble(
+  ~species,        ~isolate,        ~beta_lactamase,     ~mic_mero, ~mic_fl058, ~mic_1to1, ~mic_2to1, ~mic_4to1, ~mic_4mgl, ~in_pkpd,
+  "K. pneumoniae", "ATCC BAA-1705", "KPC-2",             "16",      "4",        0.5,       0.5,       1,         "<=0.06",  "Yes",
+  "K. pneumoniae", "17-R1-16",      "KPC-2, CTX-M-14",   ">64",     ">64",      2,         4,         4,         "0.25",    "Yes",
+  "K. pneumoniae", "17-R1-38",      "KPC-2, CTX-M-14",   "64",      ">64",      2,         2,         4,         "0.5",     "Yes",
+  "K. pneumoniae", "18-W45-56",     "KPC-2, CTX-M-14",   ">64",     "64",       4,         8,         8,         "0.5",     "Yes",
+  "K. pneumoniae", "20-W2-70",      "OXA-48",            "32",      "8",        4,         8,         8,         "1",       "Yes",
+  "K. pneumoniae", "17-R1-95",      "NDM-1",             "64",      "32",       4,         4,         8,         "4",       "No (NDM-1)",
+  "K. pneumoniae", "17-R2-27",      "NDM-1",             "64",      "64",       8,         8,         8,         "8",       "No (NDM-1)",
+  "E. coli",       "ATCC BAA-2452", "NDM-1",             "32",      "4",        2,         4,         8,         "<=0.06",  "No (NDM-1)",
+  "E. coli",       "20-W2-18",      "KPC-2",             ">64",     "32",       1,         2,         2,         "0.25",    "Yes"
+)
+
+isolates |>
+  rename(
+    "Species" = species,
+    "Isolate" = isolate,
+    "Beta-lactamase" = beta_lactamase,
+    "Meropenem MIC" = mic_mero,
+    "FL058 MIC" = mic_fl058,
+    "1:1" = mic_1to1,
+    "2:1" = mic_2to1,
+    "4:1" = mic_4to1,
+    "Meropenem + 4 mg/L FL058" = mic_4mgl,
+    "In PK/PD fit" = in_pkpd
+  ) |>
+  knitr::kable(caption = "Susceptibility results in mg/L (Huang 2024 Table 2).")
+```
+
+The same metadata is available programmatically from each model's `population`
+list:
+
+```{r population}
+p <- readModelDb("Huang_2024_pralurbactam_meropenem_fttre1")()$population
+str(p[c("species", "disease_state", "dose_range", "regions")], max.level = 1, width = 78)
+```
+
+# Source trace
+
+Every `ini()` parameter in the seven model files carries an inline source-trace
+comment. The table below consolidates all equations and parameter estimates
+(Table 3 parenthetical values are Phoenix WinNonlin parameter estimation CV%,
+i.e. relative standard errors, not random-effects variances).
+
+| Equation / parameter | Value (Table 3 CV%) | Source location |
+|---|---|---|
+| `dlog10cfu = e0 - emax * X^hill / (X^hill + ec50^hill)` | n/a | Methods, 'PK and PK/PD analyses': Phoenix WinNonlin 8.1 PD-module sigmoid Emax model |
+| `fttre0p25`: `le0`, `lemax`, `lec50`, `lhill` | `log(3.53)` (11.6%), `log(11.04)` (289.2%), `log(92.88)` (257.8%), `log(2.28)` (246.5%) | Table 3, FL058 `%fT > 0.25 mg/L` row (`R = 0.894`); Figure 4A |
+| `fttre1`: `le0`, `lemax`, `lec50`, `lhill` | `log(3.53)` (11.5%), `log(6.38)` (12.7%), `log(37.52)` (12.7%), `log(3.55)` (68.2%) | Table 3, FL058 `%fT > 1 mg/L` row (`R = 0.896`); Table 4; Figure 4B |
+| `fttre4`: `le0`, `lemax`, `lec50`, `lhill` | `log(3.53)` (11.5%), `log(6.99)` (28.6%), `log(15.11)` (33.1%), `log(1.42)` (84.7%) | Table 3, FL058 `%fT > 4 mg/L` row (`R = 0.896`); Figure 4C |
+| `auc`: `le0`, `lemax`, `lec50`, `lhill` | `log(3.53)` (11.5%), `log(6.26)` (10.2%), `log(27.99)` (34.6%), `log(1.43)` (60.5%) | Table 3, FL058 `fAUC` row (`R = 0.896`); Figure 4D |
+| `ftmic`: `le0`, `lemax`, `lec50`, `lhill` | `log(3.34)` (10.3%), `log(6.07)` (20.1%), `log(71.70)` (8.5%), `log(6.18)` (43.5%) | Table 3, Meropenem `%fT > MIC` row (`R = 0.931`); Table 4; Figure 5C |
+| `aucmic`: `le0`, `lemax`, `lec50`, `lhill` | `log(3.45)` (20.8%), `log(7.82)` (>1,000%), `log(1835.39)` (1.3%), `log(0.004)` (>1,000%) | Table 3, Meropenem `fAUC/MIC` row (`R = 0.671`); Figure 5A |
+| `cmaxmic`: `le0`, `lemax`, `lec50`, `lhill` | `log(3.45)` (20.9%), `log(7.81)` (1.3%), `log(996.22)` (6.3%), `log(0.00407)` [printed `4.07` (1.3%)] | Table 3, Meropenem `fCmax/MIC` row (`R = 0.671`); Figure 5B; see Errata for `0.00407` vs printed `4.07` |
+| `log10_cfu0` (all seven) | `6` (fixed) | Methods, 'Antibacterial effects': 1.8 mL of ca. 10^8 CFU/mL into 180 mL central compartment (~10^6 CFU/mL) |
+| `addSd` (all seven) | `0` (fixed) | Not reported; Table 3 prints `R` and parameter estimation CV% only |
+| Dosing regimens and PK/PD matrix | Table 1 & Table S1 | Table 1 (12 meropenem/FL058 2-h infusion regimens) and Supplementary Table S1 |
+| Isolate MICs | Table 2 | Table 2, column 'Meropenem: 4 ug/mL FL058' (`<=0.06` to `1` mg/L for non-NDM strains) |
+| Pooled PK/PD targets | Table 4 | Table 4: FL058 `%fT > 1 mg/L` (40, 48, 64%) and Meropenem `%fT > MIC` (74, 83, 99%) |
+
+# The seven sigmoid Emax fits
+
+```{r solve-helper}
+models <- setNames(lapply(fits$stem, readModelDb), fits$key)
+
+# The models carry no random effects by design, so rxode2's
+# "multi-subject simulation without 'omega'" warning is expected; muffle only it.
+rx_solve <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Solve one packaged model at a vector of PK/PD index values x.
+# For split-ratio indices (aucmic, cmaxmic), MIC is set to 1 mg/L so the
+# exposure covariate equals the index; arbitrary (exposure, MIC) pairs are
+# tested separately below.
+solve_index <- function(key, x) {
+  ev <- data.frame(id = seq_along(x), time = 24, evid = 0, amt = NA_real_)
+  covs <- switch(key,
+    fttre0p25 = list(FTTRE_0P25MGL_PRALURBACTAM = x),
+    fttre1    = list(FTTRE_1MGL_PRALURBACTAM = x),
+    fttre4    = list(FTTRE_4MGL_PRALURBACTAM = x),
+    auc       = list(AUC_PRALURBACTAM = x),
+    ftmic     = list(FTMIC_MEROPENEM = x),
+    aucmic    = list(AUC_MEROPENEM = x, MIC = rep(1, length(x))),
+    cmaxmic   = list(CMAX_MEROPENEM = x, MIC = rep(1, length(x)))
+  )
+  for (nm in names(covs)) ev[[nm]] <- covs[[nm]]
+  out <- rx_solve(models[[key]], ev)
+  if (is.null(out$id)) {
+    stopifnot(nrow(out) == length(x))
+    return(tibble(x = x, dlog10cfu = out$dlog10cfu, log_cfu = out$log_cfu))
+  }
+  idx <- match(seq_along(x), out$id)
+  stopifnot(!anyNA(idx), !anyNA(out$dlog10cfu), !anyNA(out$log_cfu))
+  tibble(x = x, dlog10cfu = out$dlog10cfu[idx], log_cfu = out$log_cfu[idx])
+}
+```
+
+## Replicating Figure 4 (pralurbactam indices)
+
+```{r figure-4, fig.height = 6.5, fig.cap = "Replicates Figure 4 of Huang 2024: sigmoid Emax fits of 24 h Delta log10 CFU/mL against the four pralurbactam (FL058) PK/PD indices."}
+fig4_spec <- tibble::tribble(
+  ~key,        ~panel,                     ~xmax,
+  "fttre0p25", "A: %fT > 0.25 mg/L (%)",   100,
+  "fttre1",    "B: %fT > 1 mg/L (%)",      100,
+  "fttre4",    "C: %fT > 4 mg/L (%)",       70,
+  "auc",       "D: fAUC (mg*h/L)",         700
+)
+
+fig4_df <- lapply(seq_len(nrow(fig4_spec)), function(i) {
+  sp <- fig4_spec[i, ]
+  g <- seq(0, sp$xmax, length.out = 201)
+  solve_index(sp$key, g) |>
+    mutate(key = sp$key, panel = sp$panel)
+}) |>
+  bind_rows() |>
+  mutate(panel = factor(panel, levels = fig4_spec$panel))
+
+ggplot(fig4_df, aes(x, dlog10cfu)) +
+  geom_hline(yintercept = c(0, -1, -2), linetype = "dashed", colour = "grey60", linewidth = 0.4) +
+  geom_line(colour = "royalblue3", linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_x", ncol = 2) +
+  coord_cartesian(ylim = c(-8, 8)) +
+  labs(
+    x = "Pralurbactam (FL058) PK/PD index",
+    y = "Delta log10 CFU/mL at 24 h",
+    title = "Figure 4 -- Pralurbactam (FL058) sigmoid Emax predictions",
+    caption = "Replicates Figure 4 of Huang 2024 (curves only; per-experiment observations are not tabulated)."
+  ) +
+  theme_minimal()
+```
+
+All four curves match the blue prediction lines in Figure 4 of Huang 2024:
+starting at `+3.53` log10 CFU/mL at zero exposure and reaching `-2.45` at 100%
+(`%fT > 0.25 mg/L`), `-2.66` at 100% (`%fT > 1 mg/L`), `-2.75` at 70%
+(`%fT > 4 mg/L`), and `-2.67` at 700 mg*h/L (`fAUC`).
+
+## Replicating Figure 5 (meropenem indices)
+
+```{r figure-5, fig.height = 6.0, fig.cap = "Replicates Figure 5 of Huang 2024: sigmoid Emax fits of 24 h Delta log10 CFU/mL against the three meropenem PK/PD indices (2:1 meropenem:FL058)."}
+fig5_spec <- tibble::tribble(
+  ~key,      ~panel,                  ~xmax,
+  "aucmic",  "A: fAUC/MIC (h)",       6000,
+  "cmaxmic", "B: fCmax/MIC",          2500,
+  "ftmic",   "C: %fT > MIC (%)",       100
+)
+
+fig5_df <- lapply(seq_len(nrow(fig5_spec)), function(i) {
+  sp <- fig5_spec[i, ]
+  # Include x = 0 and a dense grid starting just above 0 to resolve the
+  # near-step transition at x = 0 in panels A and B.
+  g <- c(0, 1, seq(sp$xmax / 200, sp$xmax, length.out = 200))
+  solve_index(sp$key, g) |>
+    mutate(key = sp$key, panel = sp$panel)
+}) |>
+  bind_rows() |>
+  mutate(panel = factor(panel, levels = fig5_spec$panel))
+
+ggplot(fig5_df, aes(x, dlog10cfu)) +
+  geom_hline(yintercept = c(0, -1, -2), linetype = "dashed", colour = "grey60", linewidth = 0.4) +
+  geom_line(colour = "royalblue3", linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_x", ncol = 2) +
+  coord_cartesian(ylim = c(-4, 6)) +
+  labs(
+    x = "Meropenem PK/PD index (MIC with 4 mg/L FL058)",
+    y = "Delta log10 CFU/mL at 24 h",
+    title = "Figure 5 -- Meropenem sigmoid Emax predictions",
+    caption = paste(
+      "Replicates Figure 5 of Huang 2024 (curves only).",
+      "Panel B uses gamma = 0.00407 (see Errata vs Table 3 printed 4.07)."
+    )
+  ) +
+  theme_minimal()
+```
+
+Panel C (`%fT > MIC`) falls smoothly from `+3.34` at 0% to `-2.04` at 100%,
+matching Figure 5C of Huang 2024. Panels A (`fAUC/MIC`) and B (`fCmax/MIC`)
+drop immediately from `+3.45` at `x = 0` to a flat plateau near `-0.45` across
+all positive exposures, matching the flat blue lines in Figures 5A and 5B and
+their identical correlation coefficient `R = 0.671`.
+
+# Validation gates
+
+## Gate 1: Reproducing the Table 4 PK/PD targets
+
+Table 4 independently prints the pooled index targets for stasis (0), 1-log10
+kill (-1), and 2-log10 kill (-2) for both selected indices. Inverting the
+packaged models directly via `uniroot()` must reproduce all six numbers.
+
+```{r target-gate}
+invert_model <- function(key, target, upper = 100) {
+  uniroot(
+    function(x) solve_index(key, x)$dlog10cfu - target,
+    interval = c(1e-6, upper),
+    tol = 1e-8
+  )$root
+}
+
+targets <- tibble::tribble(
+  ~key,     ~index_name,              ~effect_label,       ~level, ~published,
+  "fttre1", "FL058 %fT > 1 mg/L",     "Static effect",      0,     40,
+  "fttre1", "FL058 %fT > 1 mg/L",     "1-log10 kill",      -1,     48,
+  "fttre1", "FL058 %fT > 1 mg/L",     "2-log10 kill",      -2,     64,
+  "ftmic",  "Meropenem %fT > MIC",    "Static effect",      0,     74,
+  "ftmic",  "Meropenem %fT > MIC",    "1-log10 kill",      -1,     83,
+  "ftmic",  "Meropenem %fT > MIC",    "2-log10 kill",      -2,     99
+)
+
+targets$model <- vapply(seq_len(nrow(targets)), function(i) {
+  invert_model(targets$key[i], targets$level[i], upper = 100)
+}, numeric(1))
+
+targets <- targets |>
+  mutate(diff_pts = model - published)
+
+targets |>
+  transmute(
+    index_name = index_name,
+    effect_label = effect_label,
+    published = published,
+    model = round(model, 2),
+    diff_pts = round(diff_pts, 2)
+  ) |>
+  rename(
+    "PK/PD index" = index_name,
+    "Endpoint" = effect_label,
+    "Published target (Table 4, %)" = published,
+    "Packaged model (%)" = model,
+    "Difference (percentage points)" = diff_pts
+  ) |>
+  knitr::kable(caption = "Inversion of the packaged sigmoid Emax models vs Huang 2024 Table 4 pooled targets.")
+
+# Every Table 4 integer target matches the rounded model inversion exactly
+# (maximum discrepancy 0.41 percentage points, strictly under 0.5).
+stopifnot(nrow(targets) == 6L)
+stopifnot(all(abs(targets$diff_pts) < 0.5))
+stopifnot(all(round(targets$model) == targets$published))
+```
+
+All six pooled Table 4 targets round exactly to the paper's published integers
+(39.85 -> 40, 48.29 -> 48, 63.59 -> 64 for FL058 `%fT > 1 mg/L`; 74.08 -> 74,
+83.21 -> 83, 98.94 -> 99 for meropenem `%fT > MIC`). Furthermore, Huang 2024
+Discussion notes that the lowest effective dose of FL058 (0.5 g q8h by 2-h
+infusion) achieves `%fT > 1 mg/L = 70%`, exceeding the 64% target for a
+2-log10 kill; evaluating `Huang_2024_pralurbactam_meropenem_fttre1` at 70%
+predicts `dlog10cfu =` `r round(solve_index("fttre1", 70)$dlog10cfu, 2)`
+log10 CFU/mL (exceeding 2-log10 kill).
+
+## Gate 2: Structural properties across all seven models
+
+```{r structure-gate}
+all_curves <- bind_rows(
+  fig4_df |> select(key, x, dlog10cfu, log_cfu),
+  fig5_df |> select(key, x, dlog10cfu, log_cfu)
+)
+
+struct_chk <- lapply(fits$key, function(k) {
+  ui <- rxode2::rxode(models[[k]])
+  th <- ui$theta
+  e0 <- exp(th[["le0"]])
+  emax <- exp(th[["lemax"]])
+  ec50 <- exp(th[["lec50"]])
+  sub <- all_curves |> filter(key == k)
+  at_ec50 <- solve_index(k, ec50)$dlog10cfu
+  tibble(
+    key = k,
+    at_zero = sub$dlog10cfu[1],
+    e0 = e0,
+    monotone = all(diff(sub$dlog10cfu) <= 1e-9),
+    ec50_err = at_ec50 - (e0 - emax / 2),
+    offset_err = max(abs((sub$log_cfu - sub$dlog10cfu) - 6))
+  )
+}) |> bind_rows()
+
+struct_chk |>
+  mutate(
+    at_zero = round(at_zero, 2),
+    e0 = round(e0, 2),
+    ec50_err = signif(ec50_err, 3),
+    offset_err = signif(offset_err, 3)
+  ) |>
+  rename(
+    "Model key" = key,
+    "E(0)" = at_zero,
+    "Table 3 E0" = e0,
+    "Monotone" = monotone,
+    "E(EC50) - (E0 - Emax/2)" = ec50_err,
+    "Max |(log_cfu - dlog10cfu) - 6|" = offset_err
+  ) |>
+  knitr::kable()
+
+stopifnot(nrow(struct_chk) == 7L)
+stopifnot(all(struct_chk$monotone))
+stopifnot(all(abs(struct_chk$at_zero - struct_chk$e0) < 1e-9))
+stopifnot(all(abs(struct_chk$ec50_err) < 1e-9))
+stopifnot(all(struct_chk$offset_err < 1e-9))
+
+# Confirm the two flat meropenem fits sit near -0.45 across all positive
+# exposures plotted in Figures 5A and 5B, matching the figures visually.
+flat_auc <- solve_index("aucmic", c(1, 100, 1000, 1835.39, 6000))$dlog10cfu
+flat_cmax <- solve_index("cmaxmic", c(1, 100, 500, 996.22, 2500))$dlog10cfu
+stopifnot(all(flat_auc > -0.50 & flat_auc < -0.35))
+stopifnot(all(flat_cmax > -0.50 & flat_cmax < -0.35))
+
+# Contrast: Table 3's printed gamma = 4.07 for fCmax/MIC would give +3.45 at
+# x = 100 and -4.18 at x = 2500, contradicting Figure 5B's flat line at -0.45.
+printed_cmax_2500 <- 3.45 - 7.81 * 2500^4.07 / (2500^4.07 + 996.22^4.07)
+cat(sprintf("fCmax/MIC at x = 2500: packaged (gamma = 0.00407) = %.3f vs printed (gamma = 4.07) = %.3f\n",
+            tail(flat_cmax, 1), printed_cmax_2500))
+stopifnot(abs(printed_cmax_2500 - (-4.18)) < 0.05)
+```
+
+## Gate 3: Exposure-axis reconstruction and split-index verification
+
+Huang 2024 does not tabulate per-experiment `fAUC` or `fCmax`, but Materials
+and Methods states the target peak concentration of meropenem (`23.0 mg/L` per
+1 g over a 2-h infusion), Table 1 lists every simulated dose, and Table 2 lists
+every isolate's meropenem MIC in the presence of 4 mg/L FL058. Dividing the
+target `fCmax` values by the Table 2 MICs reproduces the observed x-coordinates
+in Figure 5B, verifying the split encoding (`CMAX_MEROPENEM / MIC` and
+`AUC_MEROPENEM / MIC`).
+
+```{r exposure-recon}
+# Meropenem doses in the 2:1 PK/PD analysis (Supplementary Table S1):
+# 1, 1.5, 2, 3 and 6 g per infusion -> target fCmax = 23 * dose_g (mg/L).
+# Against ATCC BAA-1705 (Table 2 MIC <= 0.06 mg/L, evaluated at 0.06 mg/L):
+mero_doses_g <- c(1, 1.5, 2, 3, 6)
+cmax_target <- 23.0 * mero_doses_g
+cmax_mic_baa1705 <- cmax_target / 0.06
+
+recon_tbl <- tibble(
+  dose_g = mero_doses_g,
+  fcmax = cmax_target,
+  mic = 0.06,
+  fcmax_mic = round(cmax_mic_baa1705, 1)
+)
+
+# Exercise the packaged CMAX_MEROPENEM / MIC model directly with non-unit MIC.
+ev_split <- data.frame(
+  id = seq_along(mero_doses_g),
+  time = 24,
+  evid = 0,
+  amt = NA_real_,
+  CMAX_MEROPENEM = cmax_target,
+  MIC = rep(0.06, length(mero_doses_g))
+)
+out_split <- rx_solve(models[["cmaxmic"]], ev_split)
+recon_tbl$pred_dlog10cfu <- round(out_split$dlog10cfu, 3)
+
+recon_tbl |>
+  rename(
+    "Meropenem dose per infusion (g)" = dose_g,
+    "Target fCmax (mg/L)" = fcmax,
+    "ATCC BAA-1705 MIC (mg/L)" = mic,
+    "Implied fCmax/MIC" = fcmax_mic,
+    "Predicted Delta log10 CFU/mL" = pred_dlog10cfu
+  ) |>
+  knitr::kable(caption = "Reconstruction of Figure 5B meropenem fCmax/MIC x-coordinates for ATCC BAA-1705 (MIC = 0.06 mg/L) from Methods target Cmax = 23.0 mg/L per 1 g.")
+
+# The rightmost Figure 5B point (6 g q24h, ATCC BAA-1705) sits at 2300.
+stopifnot(abs(max(cmax_mic_baa1705) - 2300) < 1e-6)
+# Dividing CMAX_MEROPENEM by MIC inside model() equals supplying the ratio with MIC = 1.
+ref_split <- solve_index("cmaxmic", cmax_mic_baa1705)$dlog10cfu
+stopifnot(max(abs(out_split$dlog10cfu - ref_split)) < 1e-9)
+
+# Same proportionality check for AUC_MEROPENEM / MIC: Figure 5A's rightmost
+# cluster at ~5400 corresponds to 6 g/day (~324 mg*h/L, ~54 mg*h/L per g)
+# divided by 0.06 mg/L.
+ev_auc_split <- data.frame(
+  id = 1:2, time = 24, evid = 0, amt = NA_real_,
+  AUC_MEROPENEM = c(162, 324), MIC = c(0.06, 0.06)
+)
+out_auc_split <- rx_solve(models[["aucmic"]], ev_auc_split)
+ref_auc_split <- solve_index("aucmic", c(162, 324) / 0.06)$dlog10cfu
+stopifnot(max(abs(out_auc_split$dlog10cfu - ref_auc_split)) < 1e-9)
+```
+
+Similarly, the five treated x-coordinate columns in Figure 4D (`FL058 fAUC`)
+sit at approximately 37.5, 75, 150, 300 and 600 mg*h/L for the five q8h FL058
+daily totals (0.375, 0.75, 1.5, 3 and 6 g/day), matching ~100 mg*h/L per gram
+of FL058 (consistent with the Cmax ratio `42.7 / 23.0 * 54 ~= 100 mg*h/L` per
+gram).
+
+# PKNCA
+
+There is no PKNCA section. Huang 2024 programmed the in vitro apparatus to a
+target biphasic human profile without publishing a compartmental PK model (no
+clearance, volume or A/B coefficients are reported), so none of the seven
+packaged files simulates a concentration-time trajectory. Exposure enters as
+static covariates, and the exposure-axis reconstruction in Gate 3 serves as the
+substitute check on the PK side.
+
+# Assumptions and deviations
+
+* **Purely algebraic exposure-response encoding.** Huang 2024 modelled the
+  24 h change from baseline (`Delta log10 CFU/mL`) directly against scalar
+  PK/PD indices without fitting a dynamic bacterial-growth ODE. Each packaged
+  file implements that algebraic sigmoid Emax relation (`dlog10cfu`) and
+  exports the canonical `log_cfu = log10_cfu0 + dlog10cfu` observation with
+  `log10_cfu0 = 6` (fixed from the Methods inoculum calculation: 1.8 mL of
+  ~10^8 CFU/mL into 180 mL = ~10^6 CFU/mL). No artificial bacterial-count ODE
+  or 1 CFU/mL floor is added, so `dlog10cfu` is exact across the entire index
+  range (including extreme extrapolations of `%fT > 0.25 mg/L` where
+  `E0 - Emax = -7.51`).
+* **Split covariates for meropenem ratio indices.** `AUC_MEROPENEM` and
+  `CMAX_MEROPENEM` are divided by bare `MIC` inside `model()` rather than
+  carried as already-formed ratios, because Table 2 reports every isolate's
+  meropenem MIC in the presence of fixed 4 mg/L FL058 and Gate 3 confirms
+  those MICs reproduce the x-coordinates of Figures 5A and 5B. Duration-above-
+  threshold indices (`FTTRE_0P25MGL_PRALURBACTAM`, `FTTRE_1MGL_PRALURBACTAM`,
+  `FTTRE_4MGL_PRALURBACTAM`, `FTMIC_MEROPENEM`) are carried whole on the
+  percent (0-100) scale.
+* **No random effects and zero residual SD.** Huang 2024 fitted each curve by
+  naive pooling in the Phoenix WinNonlin 8.1 PD module and reported `R` and
+  parameter estimation CV% (RSE%) only, with no between-isolate variances and
+  no residual SD. Every model therefore has no `eta` parameters and `addSd`
+  held fixed at 0 for deterministic typical-value simulation.
+* **All seven Table 3 fits are packaged.** Both well-identified indices and the
+  weaker / flat meropenem `fAUC/MIC` and `fCmax/MIC` fits are retained so the
+  library reproduces Huang 2024 Table 3 in full.
+
+## Errata in the source
+
+* **Table 3 vs Figure 5B for meropenem `fCmax/MIC` (`gamma = 4.07` printed vs
+  `0.00407` encoded).** Table 3 prints `Gamma = 4.07 (1.3)` alongside
+  `R = 0.671`, `E0 = 3.45 (20.9)`, `Emax = 7.81 (1.3)` and
+  `EC50 = 996.22 (6.3)`. Evaluating the sigmoid Emax equation with
+  `gamma = 4.07` yields a steep curve dropping from `+3.45` at `x = 100` to
+  `-4.18` at `x = 2500`, which contradicts both Figure 5B (a flat blue
+  prediction line near `-0.45` across `(0, 2500]`, identical in shape to
+  Figure 5A) and Table 3's own `R = 0.671` (identical to `fAUC/MIC`, whose
+  `Gamma` is `0.004`). Treating `4.07` as a typographical omission of the
+  Phoenix `E-03` exponent and encoding `lhill <- log(0.00407)` reconciles
+  Table 3 with both `R = 0.671` and Figure 5B (`-0.40` to `-0.46` across
+  `[1, 2500]`). The maintainers encoded `0.00407` under this reconciliation;
+  direct confirmation from the corresponding authors is warranted.
+* **Isolate counts and strain identifiers.** Materials and Methods ('Strains')
+  states "eight strains ... (six strains of *K. pneumoniae* and two strains of
+  *E. coli*)", whereas Table 2 lists nine isolates (seven *K. pneumoniae* and
+  two *E. coli*). After excluding the three NDM-1 strains, six Table 2 strains
+  remain (matching Table 4's "Pooled analysis of six strains" for meropenem
+  `%fT > MIC`), while Table 4 states "Pooled analysis of seven strains" for
+  FL058 `%fT > 1 mg/L` and Supplementary Table S1 includes an additional strain
+  `18-W1-29` (1 g/0.125 g and 1 g/0.25 g q8h) whose MIC is not tabulated in
+  Table 2. Minor identifier variants also appear across tables: `17-R1-16`
+  (Table 2, Figure 2B) vs `17-R1-016` (Table 4, Table S1); `17-R1-38` (Table 2,
+  Figure 2C, Table S1 meropenem block) vs `18-R1-38` (Table 4, Table S1 FL058
+  block); and `20-W2-18` (Table 2, Figure S1b) vs `18-W2-18` (Table S1).
+* **Infusion duration in the Abstract.** The Abstract Methods mentions "q8h by
+  3-h infusion", whereas Materials and Methods, Table 1, Figures 2-3,
+  Supplementary Table S1 and Discussion all specify a 2-h infusion.
+* **Phase I trial citation year.** Methods ('In vitro PK simulation') cites the
+  FL058 Phase I study as "(Huang et al., 2003)", a typo for "(Huang et al.,
+  2023)" as cited in the Introduction.
+* **Censored MIC for ATCC BAA-1705.** Table 2 lists `<=0.06` mg/L for meropenem
+  with 4 mg/L FL058; Figures 5A and 5B evaluate the exposure ratios at the
+  0.06 mg/L censoring bound (`138 / 0.06 = 2300`).
+* **Goodness-of-fit metric label.** Methods refers to `R^2`, whereas Table 3
+  tabulates the correlation coefficient `R` (0.894-0.931 and 0.671).
+* **Published errata check (2026-12-19).** No published correction notice or
+  corrigendum to Huang 2024 (`doi:10.3389/fphar.2024.1282480`) was present in
+  the on-disk acquisition bundle; live publisher query was not available in
+  this environment.
