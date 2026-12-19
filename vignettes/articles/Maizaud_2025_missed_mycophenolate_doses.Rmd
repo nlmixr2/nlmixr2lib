@@ -46,11 +46,16 @@ ui_vanhest <- rxode2::rxode(mod_vanhest)
 
 **Provenance note.** Neither primary publication (Rong 2019, Clin Pharmacokinet
 58(11):1483-1495; van Hest 2005, Clin Pharmacokinet 44(10):1083-1096) is open
-access, and neither could be obtained at extraction time. Every parameter below
-is transcribed from the **executable `mrgsolve` model code in the Maizaud 2025 S1
-File**, cross-checked against Maizaud 2025 Table 1. See
-[Assumptions and deviations](#assumptions-and-deviations) for what this does and
-does not guarantee.
+access, and both models were first built from the **executable `mrgsolve` model
+code in the Maizaud 2025 S1 File**, cross-checked against Maizaud 2025 Table 1.
+
+**van Hest 2005 has since been read.** Its equations 3, 6 and 7 and its Table II
+are now the source of record for `vanHest_2005_mycophenolic_acid`, and they
+contradict the S1 re-implementation on three points, each corrected in the model
+file: the direction of the sex effect, the MMF-to-MPA dose conversion, and the
+scale of the residual error. [Errata](#errata) gives the quotations, the
+corrections and what each one moves. **Rong 2019 is still unobtained**, so that
+model remains an S1 transcription.
 
 # Population
 
@@ -71,7 +76,9 @@ str(ui_vanhest$population)
 ```
 
 Maizaud 2025 simulated six virtual groups of n = 1000: three dose levels per model
-(500 / 750 / 1000 mg BID for Rong, 750 / 1000 / 1250 mg BID for van Hest). The
+(500 / 750 / 1000 mg BID for Rong, 750 / 1000 / 1250 mg BID for van Hest; the van
+Hest figures are MPA amounts, not MMF tablet strengths -- see
+[Dose units for van Hest](#simulation)). The
 therapeutic target for MPA AUC(0-12h) is **30-60 mg*h/L** (Maizaud 2025
 Introduction).
 
@@ -103,20 +110,22 @@ the corresponding `mrgsolve` blocks of the Maizaud 2025 S1 File.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `ltlag` | log(0.21) h | S1 `[PARAM]` `TVTlag`; Table 1 `Tlag=0.21 h` |
-| `lka` | log(4.1) 1/h | S1 `[PARAM]` `TVKA`; Table 1 `Ka=4.1 h-1` |
-| `lcl` | log(32.5) L/h | S1 `[PARAM]` `TVCL` (Table 1 rounds to 33 L/h) |
-| `lvc` | log(91) L | S1 `[PARAM]` `TVVC`; Table 1 `V1/F=91 L` |
-| `lq` | log(35) L/h | S1 `[PARAM]` `TVQ`; Table 1 `Q/F=35 L/h` |
-| `lvp` | log(237) L | S1 `[PARAM]` `TVVP`; Table 1 `V2/F=237 L` |
-| `e_crcl_cl` / `e_alb_cl` | -0.12 / -1.07 | S1 `[PARAM]` `thetaCLcR`, `thetaALBCL` |
-| `e_conmed_csa_dose_cl` / `e_sexf_cl` | 0.31 / 1.11 | S1 `[PARAM]` `thetaCIC`, `thetaGender` |
-| `e_crcl_vc` / `e_alb_vc` | -0.62 / -1.13 | S1 `[PARAM]` `thetaCLCR`, `thetaALB` |
+| `ltlag` | log(0.21) h | van Hest Table II final model `tlag 0.21 (1.3)`; S1 `[PARAM]` `TVTlag` |
+| `lka` | log(4.1) 1/h | van Hest Table II `ka 4.1 (6.8)`; S1 `[PARAM]` `TVKA` |
+| `lcl` | log(32.5) L/h | van Hest **equation 7** `CL = 32.5 * ...`, the reference **woman**'s CL/F (Table II rounds to 33 L/h); S1 `[PARAM]` `TVCL` |
+| `lvc` | log(91) L | van Hest **equation 6** `V1 = 91 * ...`; Table II `V1 91 (7.2)` |
+| `lq` | log(35) L/h | van Hest Table II `Q 35 (5.3)`; S1 `[PARAM]` `TVQ` |
+| `lvp` | log(237) L | van Hest Table II `V2 237 (10)`; S1 `[PARAM]` `TVVP` |
+| `e_crcl_cl` / `e_alb_cl` | -0.12 / -1.07 | van Hest Table II `CL theta CLCR`, `CL theta Alb`; equation 7 |
+| `e_conmed_csa_dose_cl` | 0.31 | van Hest Table II `CL theta ciclosporin dose`; equation 7 |
+| `e_sexf_cl` | 1.11, applied as `^(1 - SEXF)` | van Hest Table II `CL theta gender`; equation 7's `1.11^gender` with **gender = 1 in males** (equation 4) |
+| `e_crcl_vc` / `e_alb_vc` | -0.62 / -1.13 | van Hest Table II `V1 theta CLCR`, `V1 theta Alb`; equation 6 |
 | `etalka` / `etalcl` / `etalvc` / `etalvp` | 0.802 / 0.091 / 0.602 / 0.712 | S1 `[OMEGA]` (variances); Table 1 omega 0.89 / 0.30 / 0.77 / 0.84 (SDs) |
 | `etaiov_ka_*` / `etaiov_vc_*` / `etaiov_cl_*` | 0.86 / 0.384 / 0.084 | S1 `[OMEGA]` (variances); Table 1 kappa 0.93 / 0.62 / 0.29 (SDs) |
-| `addSd` | 0.45 mg/L | Table 1 `Original additive error` |
-| `cl <- ... (CRCL/48)^. (ALB/30)^. (CIC/450)^. * 1.11^SEXF` | n/a | S1 `[MAIN]` |
-| `vc <- ... (CRCL/48)^. (ALB/30)^.` | n/a | S1 `[MAIN]` |
+| `expSd` | 0.45 (log scale) | van Hest Table II `Additive error (sigma) 0.45 (2.3)` on the **log-transformed** data of equation 3 |
+| `f(depot) <- 0.739` | 0.739 | van Hest Methods: MMF doses "converted to the equivalent MPA content by multiplying the mycophenolate mofetil dose by 0.739" |
+| `cl <- ... (CRCL/48)^. (ALB/30)^. (CsA/450)^. * 1.11^(1 - SEXF)` | n/a | van Hest equation 7 |
+| `vc <- ... (CRCL/48)^. (ALB/30)^.` | n/a | van Hest equation 6 |
 
 **Random-effect scale cross-check.** Maizaud 2025 Table 1 reports the random
 effects as SDs (`omega`, `kappa`); the S1 `[OMEGA]` blocks report them as
@@ -163,7 +172,11 @@ within subject.
 
 Covariates are set to the `mrgsolve` `@covariates` defaults of the S1 File, which
 are the only per-subject covariate values any available source supplies. Sex for the
-van Hest cohort is drawn 50/50, matching `rbinom(1000, 1, 0.50)` in S1.
+van Hest cohort is drawn 50/50, matching `rbinom(1000, 1, 0.50)` in S1. Under the
+corrected sex direction that split now gives the **men** the 11% higher clearance,
+so the cohort's mean exposures are unchanged to within the imbalance of a
+100-subject draw while every individual prediction moves (see
+[Errata](#errata)).
 
 ```{r cohort}
 set.seed(20250828)
@@ -207,6 +220,16 @@ compensated dose** (Maizaud 2025 Methods 2.3):
 Doses scheduled after a window closes cannot influence the AUC inside it, so each
 arm only needs to carry doses up to the one that opens its window.
 
+**Dose units for van Hest.** The S1 re-implementation omits the 0.739 MMF-to-MPA
+conversion van Hest 2005 applied before estimating, so its nominal
+750 / 1000 / 1250 mg are MPA amounts, not MMF tablet strengths. The model file
+converts internally (`f(depot) <- 0.739`), so to deliver the amount of MPA the
+paper's own simulations delivered, the van Hest arms below are dosed
+`nominal / 0.739` mg of MMF. The comparisons against Maizaud 2025 Table 2 and
+Table 3 are therefore on the paper's footing. The MMF regimens they represent are
+1015, 1353 and 1692 mg twice daily, so read the paper's "750 / 1000 / 1250 mg BID"
+as prescribable MMF doses and its exposures come out about 35% too high.
+
 An explicit q12h burn-in was tried first and **rejected as inaccurate**: Rong's
 peripheral volume carries an IIV variance of 1.16, so a minority of subjects have
 terminal half-lives long enough that even 240 h of dosing is far from steady state.
@@ -216,6 +239,13 @@ Burn-ins of 240 / 720 / 1440 h converge monotonically onto the `ss = 1` answer
 
 ```{r sim-helpers}
 SIM_SEED <- 4242L
+
+# MMF-to-MPA conversion carried by the van Hest model's f(depot). Milligrams of
+# MMF that deliver `mg` milligrams of MPA, which is what the paper's nominal
+# van Hest doses are. Rong's apparent parameters absorb the conversion, so its
+# doses stay nominal.
+MMF_TO_MPA <- 0.739
+arm_amt <- function(model, mg) mg / ifelse(model == "Rong", 1, MMF_TO_MPA)
 
 # Build one arm's event data.frame: an ss = 1 / ii = 12 dose at t = 0, plus the
 # scenario's own later doses, plus a 0.1 h observation grid on `cmt = "central"`
@@ -334,7 +364,8 @@ sim_one <- function(r) {
     extra_t <- numeric(0);     extra_a <- numeric(0)
   }
 
-  ev <- make_arm(r$dose, extra_t, extra_a, r$win_start, r$win_end, covs)
+  ev <- make_arm(arm_amt(r$model, r$dose), extra_t, arm_amt(r$model, extra_a),
+                 r$win_start, r$win_end, covs)
   solve_arm(mod, ev, keepc) |>
     dplyr::transmute(arm = r$arm, id = .data$id, time = .data$time, Cc = .data$Cc)
 }
@@ -391,9 +422,10 @@ model, expressed relative to the subject's own steady-state AUC.
 # 24 h and continues q12h. AUC is tracked over each subsequent 12 h interval.
 recov_ev <- function(model, dose, covs, mod) {
   resume <- seq(24, 132, by = 12)
-  ev <- make_arm(dose,
+  amt <- arm_amt(model, dose)
+  ev <- make_arm(amt,
                  extra_times = resume,
-                 extra_amts  = rep(dose, length(resume)),
+                 extra_amts  = rep(amt, length(resume)),
                  win_start = 0, win_end = 144, covs = covs, obs_by = 0.25)
   solve_arm(mod, ev, character(0)) |>
     dplyr::transmute(model = model, id = .data$id, time = .data$time, Cc = .data$Cc)
@@ -449,9 +481,9 @@ sim_nca <- sim |>
   dplyr::select(id, time, Cc, arm)
 
 dose_nca <- arms |>
-  dplyr::select(arm, dose) |>
+  dplyr::select(arm, model, dose) |>
   tidyr::expand_grid(id = seq_len(N_ARM)) |>
-  dplyr::mutate(time = 0, amt = dose) |>
+  dplyr::mutate(time = 0, amt = arm_amt(model, dose)) |>
   dplyr::select(id, time, amt, arm) |>
   as.data.frame()
 
@@ -741,22 +773,148 @@ half_dose <- auc_by_arm |>
 stopifnot(nrow(half_dose) >= 3L, all(half_dose$rel_pct > 0), all(half_dose$rel_pct < 30))
 ```
 
+# Errata {#errata}
+
+`vanHest_2005_mycophenolic_acid` was built from the Maizaud 2025 S1 File before
+the primary was in hand. van Hest 2005 contradicts that re-implementation on
+three points, and the model file follows the primary on all three. Nothing
+about the renal, albumin or ciclosporin terms changed: equations 6 and 7 print
+`(CLCR/48)^-0.62` and `(Alb/30)^-1.13` on V1 and `(CLCR/48)^-0.12`,
+`(Alb/30)^-1.07`, `(CsA/450)^0.31` on CL, exactly as packaged, and equation 7's
+`CL = 32.5` confirms the S1 value over Table II's rounded 33 L/h.
+
+**1. The sex effect is on MALE sex.** Equation 4 defines the indicator as "the
+fractional change in clearance in males (in females gender = 0 and in males
+gender = 1)", equation 7 prints `1.11^gender`, and the Results read: "Based on
+equation 7, it appears that males have an 11% higher MPA clearance than
+females." Table II's `CL theta gender` is 1.11 (CV 4.3%). The S1 File codes its
+column the other way round ("Gender: 0 = male, 1 = female") and applies
+`pow(thetaGender, Gender)`, which gave the 11% to women. The model now applies
+`e_sexf_cl^(1 - SEXF)`, so `lcl = log(32.5)` is the reference **woman**'s CL/F
+and men clear 11% faster.
+
+**2. MMF doses are converted to MPA before they enter the model.** "Because
+NONMEM estimated pharmacokinetic parameters for MPA, mycophenolate mofetil
+doses were converted to the equivalent MPA content by multiplying the
+mycophenolate mofetil dose by 0.739" (Pharmacokinetic Analysis). CL/F and V/F
+are therefore referenced to the MPA amount, and the model carries the
+conversion as `f(depot) <- 0.739` with doses in milligrams of MMF. The S1 File
+has no such term, so its nominal milligrams are MPA amounts. The paper's own
+arithmetic settles it. The trial titrated each AUC-target group to its target,
+and the low group's day-140 median dose was 450 mg MMF twice daily against a
+16.1 mg*h/L target. With the conversion that implies CL/F = 0.739 * 450 / 16.1 =
+20.7 L/h, and equation 7 at the day-140 median covariates (CLCR 60 mL/min,
+albumin 40 g/L, ciclosporin 300 mg/day; Table I) gives 20.5 L/h for a woman and
+22.8 L/h for a man. Without the conversion the implied clearance would be
+450 / 16.1 = 28 L/h, which equation 7 cannot produce at those covariates for
+either sex.
+
+**3. The residual error is on the log scale.** The data were log-transformed
+before estimation ("A logarithmic transformation (natural logarithm) of the
+concentration-time data was performed because random effects were not
+sufficiently distributed around zero without the transformation"), and
+equation 3 is `ln Cobs = ln Cpred + eps` with `var(eps) = sigma^2`. Table II's
+"Additive error (sigma)" of 0.45 is therefore a log-scale SD, about 47%
+coefficient of variation, not 0.45 mg/L. The model carries
+`Cc ~ lnorm(expSd)` with `expSd = 0.45`. This moves no prediction in this
+vignette, which reports `Cc`, the individual prediction; it changes the spread
+of a simulated observation, from a flat 0.45 mg/L (7% at a typical peak, 68% at
+a typical trough) to a constant 47%.
+
+```{r errata-gates}
+# The corrected model against the printed equations. A typical subject with
+# etas and IOV zeroed, at the covariate values equations 6 and 7 centre on.
+mod_typ <- suppressMessages(rxode2::zeroRe(mod_vanhest))
+
+typ_cl <- function(sexf) {
+  ev <- data.frame(
+    id = 1L, time = 0, amt = 1000, evid = 1L, cmt = "depot", ii = 12, ss = 1L,
+    CRCL = 48, ALB = 30, CONMED_CSA_DOSE = 450, SEXF = sexf, OCC = 1L
+  )
+  s <- suppressMessages(
+    rxode2::rxSolve(mod_typ, ev, returnType = "data.frame", maxsteps = 1e6)
+  )
+  c(cl = s$cl[1], vc = s$vc[1])
+}
+cl_f <- typ_cl(1L)
+cl_m <- typ_cl(0L)
+
+knitr::kable(
+  tibble::tibble(
+    Quantity = c("CL/F, reference woman (L/h)", "CL/F, otherwise identical man (L/h)",
+                 "Male / female ratio", "V1/F, both (L)"),
+    Printed = c("32.5 (equation 7)", "36.1 (32.5 x 1.11)", "1.11 (Table II)", "91 (equation 6)"),
+    Simulated = c(round(cl_f[["cl"]], 2), round(cl_m[["cl"]], 2),
+                  round(cl_m[["cl"]] / cl_f[["cl"]], 4), round(cl_f[["vc"]], 2))
+  ),
+  caption = "The corrected sex direction against van Hest 2005 equations 6 and 7, at CLCR 48 mL/min, albumin 30 g/L, ciclosporin 450 mg/day."
+)
+
+# Equation 7 verbatim: 32.5 L/h at gender = 0 (female), 11% higher in men.
+stopifnot(abs(cl_f[["cl"]] - 32.5) < 1e-8)
+stopifnot(abs(cl_m[["cl"]] / cl_f[["cl"]] - 1.11) < 1e-8)
+# Equation 6 verbatim: V1 = 91 L, and no sex term on it.
+stopifnot(abs(cl_f[["vc"]] - 91) < 1e-8, abs(cl_m[["vc"]] - 91) < 1e-8)
+```
+
+```{r errata-dose-gate}
+# The dose conversion: a nominal MMF dose delivers 0.739 of its milligrams as
+# MPA, so exposure from `d` mg of MMF is 0.739 times the exposure the
+# unconverted re-implementation reports for the same number.
+dose_auc <- function(dose_mg) {
+  obs <- seq(0, 12, by = 0.05)
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, obs),
+    amt  = c(dose_mg, rep(NA_real_, length(obs))),
+    evid = c(1L, rep(0L, length(obs))),
+    cmt  = c("depot", rep("central", length(obs))),
+    ii   = c(12, rep(0, length(obs))),
+    ss   = c(1L, rep(0L, length(obs))),
+    CRCL = 48, ALB = 30, CONMED_CSA_DOSE = 450, SEXF = 1L, OCC = 1L
+  )
+  s <- suppressMessages(
+    rxode2::rxSolve(mod_typ, ev, returnType = "data.frame", maxsteps = 1e6)
+  )
+  s <- s[!is.na(s$Cc), ]
+  trapz(s$time, s$Cc)
+}
+
+auc_1000 <- dose_auc(1000)                 # 1000 mg MMF as prescribed
+auc_equiv <- dose_auc(1000 / MMF_TO_MPA)   # the amount the S1 File delivers for "1000 mg"
+cat(sprintf(
+  "AUC(0-12) at steady state, reference woman: %.2f mg*h/L from 1000 mg MMF, %.2f mg*h/L from %.0f mg MMF (the S1 File's nominal 1000 mg of MPA); ratio %.4f\n",
+  auc_1000, auc_equiv, 1000 / MMF_TO_MPA, auc_1000 / auc_equiv
+))
+stopifnot(abs(auc_1000 / auc_equiv - MMF_TO_MPA) < 1e-6)
+```
+
 # Assumptions and deviations {#assumptions-and-deviations}
 
-**Provenance -- the primaries were not obtainable.**
+**Provenance -- one primary read, one still outstanding.**
 
 - Neither **Rong 2019** (doi:10.1007/s40262-019-00771-3, PMID 31055791) nor
   **van Hest 2005** (doi:10.2165/00003088-200544100-00006, PMID 16176120) is open
-  access, and neither was available when this model was built.
-- Every parameter value therefore comes from the **Maizaud 2025 S1 File**
+  access, and neither was available when these models were built.
+- Every parameter value therefore came from the **Maizaud 2025 S1 File**
   `mrgsolve` source plus Maizaud 2025 Table 1. The two are independent
   transcriptions of the same models and cross-check on all 13 random-effect
   entries (table above) and on all 12 structural parameters, and both models
   reproduce Maizaud 2025's own Table 2 steady-state AUCs. What this **cannot**
   rule out is that either transcription is a *reduction* of its primary -- for
   example, if Rong 2019 also reported a joint MPA/MPAG/AcMPAG parent-metabolite
-  model that Maizaud reduced to MPA-only-with-metabolite-covariates. Both models
-  should be re-verified against the primaries when those are obtained.
+  model that Maizaud reduced to MPA-only-with-metabolite-covariates.
+- **van Hest 2005 has since been obtained and read.** It is the source of record
+  for `vanHest_2005_mycophenolic_acid`, and it corrected three values the S1
+  re-implementation had wrong -- see [Errata](#errata). The cross-check between
+  the S1 code and Maizaud 2025 Table 1 did not catch any of the three: the sex
+  direction and the dose conversion are not quantities Table 1 states, and
+  Table 1's own label for the residual error ("Original additive error", in
+  mg/L) carries the same misreading as the S1 `[SIGMA]` block. Two
+  transcriptions agreeing is weaker evidence than it looks when one was made
+  from the other.
+- **Rong 2019 is still unobtained**, so that model remains an S1 transcription
+  and should be re-verified against the primary when it is acquired.
 
 **Model-encoding choices.**
 
@@ -764,10 +922,11 @@ stopifnot(nrow(half_dose) >= 3L, all(half_dose$rel_pct > 0), all(half_dose$rel_p
   2025 Methods 2.1 deliberately set the residual error to a minimal
   `sigma = 0.001` "to isolate the influence of inter-individual variability and
   covariates on exposure", and the S1 `[SIGMA]` blocks carry that reduced value.
-  The model files instead carry the **original** residual error from Table 1
-  (Rong: proportional 0.32 + additive 0.08 mg/L; van Hest: additive 0.45 mg/L),
-  because a packaged model should describe the published model rather than one
-  paper's simulation settings. The simulations in this vignette use `Cc`
+  The model files instead carry the **original** residual error (Rong:
+  proportional 0.32 + additive 0.08 mg/L, Maizaud 2025 Table 1; van Hest: a
+  log-scale SD of 0.45, van Hest 2005 Table II and equation 3), because a
+  packaged model should describe the published model rather than one paper's
+  simulation settings. The simulations in this vignette use `Cc`
   (the individual prediction), which carries no residual error, so they match the
   paper's intent.
 - **Rong's `lcl` is an intercept, not a typical clearance.** Both of Rong's
@@ -786,8 +945,9 @@ stopifnot(nrow(half_dose) >= 3L, all(half_dose$rel_pct > 0), all(half_dose$rel_p
   normalisation cancels and the computed ratio (11.11) equals the paper's covariate
   exactly.
 - **van Hest's inter-occasion variability is declared with two occasions.** The
-  paper reports IOV (its `kappa` terms) on Ka, V1/F and CL/F, but the **number of
-  occasions in the original analysis is not stated in any available source**. The
+  paper reports IOV (its `kappa` terms, equation 2) on Ka, V1/F and CL/F over
+  **nine** sampling occasions -- days 3, 7, 11, 21, 28, 56, 84, 112 and 140 after
+  transplantation. The
   model declares the minimal two-occasion expansion, with occasion 2 fixed equal to
   occasion 1 (the NONMEM `$OMEGA BLOCK(1) SAME` convention every shipped
   nlmixr2lib IOV model uses), decomposed inside `model()` via an `OCC` column.
@@ -796,7 +956,10 @@ stopifnot(nrow(half_dose) >= 3L, all(half_dose$rel_pct > 0), all(half_dose$rel_p
   `kappa` draws inside the same `exp()` as the IIV and does not vary them by
   occasion.
 - **`Q/F` and `Tlag` carry no random effects in van Hest**, and `Q/F` is not
-  covariate-dependent; both follow the S1 `[MAIN]` block exactly.
+  covariate-dependent; equations 6 and 7 carry neither, and van Hest 2005
+  Results report interpatient variability on `ka`, `V1`, `V2` and `CL` only
+  ("Introduction of interpatient variability on lag time did not improve the
+  model").
 
 **Non-paper-derived values and unresolved discrepancies.**
 
@@ -804,15 +967,20 @@ stopifnot(nrow(half_dose) >= 3L, all(half_dose$rel_pct > 0), all(half_dose$rel_p
   values.** `ACMPAG_CC = 0.54 mg/L`, `AUC_MPAG = 588.8` and `AUC_MPA = 53
   mg*h/L/g` appear **only** as `@covariates` defaults in the S1 File. Their
   provenance -- presumably Rong 2019 cohort medians -- is not stated in any available
-  source. The same applies to van Hest's `CRCL = 60`, `ALB = 40` and
-  `CONMED_CSA_DOSE = 300`, and to the centering constants 48 mL/min, 30 g/L and
-  450 mg/day.
+  source. The same applies to van Hest's simulation defaults `CRCL = 60`,
+  `ALB = 40` and `CONMED_CSA_DOSE = 300`, which are the day-140 cohort medians
+  of van Hest 2005 Table I but appear in the S1 File without that attribution.
+  The **centering** constants are not in this class: van Hest 2005 equations 6
+  and 7 print `(CLCR/48)`, `(Alb/30)` and `(CsA/450)` directly.
 - **AcMPAG vs. MPAG naming conflict in S1.** The S1 annotation for the `AcMPAG`
   column reads "Mycophenolic acid glucuronide C0" (i.e. MPAG, the 7-O-glucuronide)
   while both the parameter name and Maizaud 2025 Table 1 identify the **acyl**
   glucuronide AcMPAG. The parameter name and Table 1 are followed here.
-- **van Hest CL/F is 32.5 L/h, not 33.** Table 1 rounds to 33; the S1 code has
-  32.5. 32.5 is used because it is the value that reproduces Table 2.
+- **van Hest CL/F is 32.5 L/h, not 33.** van Hest 2005 Table II rounds it to 33;
+  equation 7 prints `CL = 32.5`, and so does the S1 code. 32.5 was used because
+  it is the value that reproduces Maizaud 2025 Table 2, and the primary now
+  confirms it. It is the **reference woman**'s CL/F; equation 7's worked
+  examples are computed at `gender = 0`.
 - **The S1 dosing-event blocks contain visible driver bugs** irrelevant to the
   model specifications -- e.g. a block commented `# Groups for 750 mg` that uses
   `amt = 1000`, and a `# 1250 mg group` that uses `amt = 1000`. These affect the
