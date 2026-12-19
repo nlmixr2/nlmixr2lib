@@ -3464,6 +3464,28 @@ navbar:
         href: articles/Choules_2024_vedotin_ddi.html
       - text: "Enfortumab (Chudasama 2026)"
         href: articles/Chudasama_2026_enfortumab.html
+      - text: "Enfortumab (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab dose adjustment adc (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab dose adjustment mmae (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab hyperglycemia grade3 adc (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab hyperglycemia grade3 mmae (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab pn grade2 adc (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab pn grade2 mmae (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab rash grade3 adc (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab rash grade3 mmae (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab trae grade3 adc (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
+      - text: "Enfortumab trae grade3 mmae (Zuo 2024)"
+        href: articles/Zuo_2024_enfortumab.html
       - text: "Enoxacin (Qin 2026)"
         href: articles/Qin_2026_acid_reducing_agent_ddi.html
       - text: "Enoxaparin (Barras 2009)"
@@ -15231,6 +15253,7 @@ articles:
   - articles/Zuo_2016_UDCA
   - articles/Zuo_2020_zanamivir
   - articles/Zuo_2024_apatinib
+  - articles/Zuo_2024_enfortumab
   - articles/Zurawska_2026_piperacillin
   - articles/Zurlinden_2016_paracetamol
   - articles/Zurlinden_2018_chlorpyrifos

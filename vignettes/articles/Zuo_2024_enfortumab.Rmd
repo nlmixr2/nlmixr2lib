@@ -1,0 +1,516 @@
+---
+title: "Enfortumab vedotin and free MMAE population PK and exposure-safety (Zuo 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enfortumab vedotin and free MMAE population PK and exposure-safety (Zuo 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zuo P, Bonate P, Garg A, Matsangou M, Tang M. Population Pharmacokinetic
+Modeling and Exposure-Response Analysis for the Antibody-Drug Conjugate
+Enfortumab Vedotin in Locally Advanced or Metastatic Urothelial Carcinoma.
+*Clin Pharmacol Ther* 2024;116(5):1278-1288.
+[doi:10.1002/cpt.3383](https://doi.org/10.1002/cpt.3383).
+
+The paper contributes eleven model files:
+
+* `Zuo_2024_enfortumab` -- the population PK model of the conjugated
+  antibody-drug conjugate (ADC, `Cc`, ug/mL) and of its released payload,
+  unconjugated monomethyl auristatin E (MMAE, `Cc_mmae`, ng/mL). The authors fitted
+  the two analytes sequentially and then integrated them into one combined
+  model for simulation (Supplemental Methods), which is what is packaged.
+* Ten binomial logistic exposure-safety models, one per safety endpoint and
+  analyte, named `Zuo_2024_enfortumab_<endpoint>_<adc|mmae>`. Each was fitted
+  separately with only the average concentration (Cavg) of one analyte as a
+  predictor (Table 3; Supplementary Figure S3).
+
+```{r models}
+mod_pk <- readModelDb("Zuo_2024_enfortumab")
+er_endpoints <- c(
+  trae_grade3 = "Drug-related grade >= 3 TEAE",
+  dose_adjustment = "TEAE leading to dose adjustment",
+  rash_grade3 = "Grade >= 3 rash / severe cutaneous AE",
+  pn_grade2 = "Grade >= 2 peripheral neuropathy",
+  hyperglycemia_grade3 = "Grade >= 3 hyperglycemia"
+)
+er_outputs <- c(
+  trae_grade3 = "prob_trae_grade3",
+  dose_adjustment = "prob_dose_adjustment",
+  rash_grade3 = "prob_rash_grade3",
+  pn_grade2 = "prob_peripheral_neuropathy_grade2",
+  hyperglycemia_grade3 = "prob_hyperglycemia_grade3"
+)
+```
+
+# Population
+
+The PK analysis pooled 748 patients from five studies: the phase 1 studies
+AGS-22M6E-11-1, EV-101 and EV-102, the phase 2 study EV-201 (cohorts 1 and 2)
+and the enfortumab vedotin arm of the phase 3 study EV-301 (Table S1). 739
+patients received 0.50-1.25 mg/kg on days 1, 8 and 15 of a 28-day cycle (679 at
+1.25 mg/kg) and 9 received 0.6-1.2 mg/kg every 3 weeks. Median age was 68 years
+(24-90), median body weight 75 kg (37-158), 27% were female, 69% White and 21%
+Asian; 93% had locally advanced or metastatic urothelial carcinoma, 37% had an
+ECOG performance status of 0 and 32% had liver metastases (Table S4). The
+analysis used 10,355 ADC and 10,779 MMAE concentrations. The exposure-safety
+analyses used the same 748 patients at all dose levels.
+
+The same information is available programmatically via
+`readModelDb("Zuo_2024_enfortumab")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The tables
+collect them in one place.
+
+## Population PK model
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| ADC structure: linear 3-compartment, first-order elimination | n/a | Results; Figure S1 |
+| `lcl` (CLA) | log(0.110) L/h | Table 1, final model |
+| `lvc` (V1) | log(3.63) L | Table 1 |
+| `lq` (Q2), `lvp` (V2) | log(0.00446) L/h, log(5.79) L | Table 1 |
+| `lq2` (Q3), `lvp2` (V3) | log(0.0397) L/h, log(3.42) L | Table 1 |
+| `e_wt_cl` (WT on CLA, Q2, Q3), `e_wt_vc` (WT on V1, V2, V3) | 0.572, 0.607 | Table 1 |
+| `e_age_cl`, `e_alb_cl`, `e_tumsz_cl` | -0.325, -0.507, 0.0555 | Table 1 |
+| `e_form_processa_cl`, `e_sexf_cl` | -0.110, -0.138 | Table 1 |
+| `e_hgb_vc`, `e_sexf_vc` | -0.380, -0.148 | Table 1 |
+| `e_assay_intertek_vp2`, `e_sexf_vp2` | -0.355, -0.139 | Table 1 |
+| `etalcl`, `etalvc`, `etalvp2` | 20.3, 21.3, 37.4 CV% | Table 1; omega^2 = log(1 + CV^2) |
+| `propSd`, `addSd` (ADC) | 0.204, 0.0459 ug/mL | Table 1 |
+| MMAE structure: 2-compartment, first-order elimination | n/a | Results; Figure S1 |
+| MMAE input `DAR * CLA / V1 * ADC amount` | n/a | Figure S1 |
+| `DAR(t) = 3.8 * exp(-BETA * TAD)` | n/a | Figure S1 (sign: see Assumptions) |
+| `mdar` (DAR0) | 3.8 fixed | Table 2 |
+| `lkdar` (BETA) | log(0.00115) 1/h | Table 2 |
+| `lcl_mmae` (CLM), `lvc_mmae` (VM) | log(2.1) L/h, log(125) L | Table 2 |
+| `lq_mmae` (QM), `lvp_mmae` (VMP) | log(14.5) L/h, log(58.5) L | Table 2 |
+| `e_wt_cl_mmae`, `e_wt_vc_mmae` | 0.75 fixed, 1 fixed | Table 2 |
+| `e_alb_cl_mmae`, `e_hgb_cl_mmae`, `e_tbili_cl_mmae` | 1.42, 1.14, -0.233 | Table 2 |
+| `e_ecog0_cl_mmae`, `e_form_processa_cl_mmae` | 0.218, 0.231 | Table 2 |
+| `e_alb_vc_mmae`, `e_form_processa_vc_mmae`, `e_tumsz_vc_mmae` | 1.26, -0.255, -0.161 | Table 2 |
+| `e_alb_vp_mmae`, `e_ecog0_vp_mmae`, `e_hgb_vp_mmae` | 1.38, 0.321, 1.61 | Table 2 |
+| `e_form_processa_vp_mmae`, `e_sexf_vp_mmae` | 1.04, 0.563 | Table 2 |
+| `etalcl_mmae`, `etalvc_mmae`, `etalvp_mmae` | 43.4, 55.0, 62.8 CV% | Table 2 |
+| `propSd_mmae` | 0.322 | Table 2 |
+| `mw` (ADC), `mw_mmae` | 146,664.1 Da, 717.98 Da | Choules 2024 Tables 1 and 2 (not in Zuo 2024) |
+| Covariate reference values (75 kg, 68 y, ALB 39 g/L, HGB 112 g/L, bilirubin 0.4 mg/dL, SOD 65 mm, male, ECOG PS >= 1) | n/a | Figure 2 legend; Methods (power model on the median) |
+| Categoric effects as `(1 + theta * x)` | n/a | Methods ("proportional change model"); Results percentages |
+
+## Exposure-safety models
+
+| Endpoint | Analyte | Slope: log(OR) per unit Cavg | Intercept | Source |
+|---|---|---|---|---|
+| Drug-related grade >= 3 TEAE | ADC / MMAE | log(2.59) / log(1.32) | -3.606 / -0.843 | Table 3; Figure S3A |
+| TEAE leading to dose adjustment | ADC / MMAE | log(2.57) / log(1.16) | -2.547 / 0.677 | Table 3; Figure S3B |
+| Grade >= 3 rash / severe cutaneous AE | ADC / MMAE | log(3.586) / log(1.16) | -7.033 / -2.389 | Table 3 (ADC: CI midpoint); Figure S3C |
+| Grade >= 2 peripheral neuropathy | ADC / MMAE | log(1.62) / log(0.89) | -2.325 / -0.400 | Table 3; Figure S3D |
+| Grade >= 3 hyperglycemia | ADC / MMAE | log(2.53) / log(1.09) | -5.937 / -2.657 | Table 3; Figure S3E |
+
+Cavg is in ug/mL for the ADC and ng/mL for MMAE. No intercept is printed; all
+ten were digitised from the fitted curves of Figure S3 with the slope held at
+the tabulated value.
+
+# Virtual cohort
+
+The observed data are not public. The cohort below approximates the Table S4 /
+Figure 2 covariate distributions (medians and 5th / 95th percentiles). The
+bioanalytical-laboratory indicator is 0 for every virtual patient (it is an
+assay effect, not a patient property). The paper does not report how many
+patients received drug product from manufacturing process A, so every
+simulation is run twice: once with all patients on the reference ("other")
+process and once with all on process A.
+
+```{r cohort}
+set.seed(20240718)
+n_sub <- 200L
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(75 * exp(rnorm(n_sub, 0, 0.22)), 37), 158),
+  AGE = pmin(pmax(rnorm(n_sub, 67, 10), 24), 90),
+  SEXF = rbinom(n_sub, 1, 0.27),
+  ALB = pmin(pmax(rnorm(n_sub, 38.5, 4.3), 20), 52),
+  HGB = pmin(pmax(rnorm(n_sub, 113, 15), 70), 175),
+  TBILI = 17.1 * pmin(0.4 * exp(rnorm(n_sub, 0, 0.45)), 3),
+  TUMSZ = pmin(pmax(65 * exp(rnorm(n_sub, 0, 0.7)), 10), 400),
+  ECOG_GE1 = rbinom(n_sub, 1, 0.63),
+  ASSAY_LAB_INTERTEK = 0L
+) |>
+  mutate(wt_q = cut(WT, c(0, 64, 75, 87, Inf),
+    labels = c("Q1 (37-64)", "Q2 (64-75)", "Q3 (75-87)", "Q4 (87-160)")
+  ))
+
+# One 28-day cycle: 30-minute infusions on days 1, 8 and 15; observations
+# every 2 h through the cycle 2 day 1 predose time (672 h). `dose_fun` maps a
+# body weight to a dose in mg.
+make_events <- function(cohort, dose_fun, process_a, regimen) {
+  doses <- cohort |>
+    tidyr::crossing(time = c(0, 168, 336)) |>
+    mutate(amt = dose_fun(WT), rate = amt / 0.5, evid = 1L, cmt = "central", dvid = NA_integer_)
+  obs <- cohort |>
+    tidyr::crossing(time = seq(0, 672, by = 2)) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |>
+    mutate(FORM_ENFORTUMAB_PROCESSA = process_a, regimen = regimen) |>
+    arrange(id, time, desc(evid))
+}
+wt_based <- function(wt) pmin(1.25 * wt, 125)
+fixed_95 <- function(wt) rep(95, length(wt))
+
+scen <- tidyr::expand_grid(
+  regimen = c("1.25 mg/kg (max 125 mg)", "95 mg fixed"),
+  process = c("Other process", "Process A")
+)
+```
+
+# Simulation
+
+```{r simulate}
+solve_scen <- function(regimen, process) {
+  dose_fun <- if (regimen == "95 mg fixed") fixed_95 else wt_based
+  ev <- make_events(cohort, dose_fun, as.integer(process == "Process A"), regimen)
+  rxode2::rxSolve(mod_pk, events = ev, keep = c("wt_q", "regimen"), returnType = "data.frame") |>
+    mutate(process = process)
+}
+sim <- bind_rows(lapply(seq_len(nrow(scen)), function(i) solve_scen(scen$regimen[i], scen$process[i])))
+```
+
+## Deterministic structural check
+
+The ADC part and, with BETA set to zero, the whole five-state system are
+linear, so a single bolus has a closed-form solution through the matrix
+exponential. The packaged model must reproduce it to solver precision; this
+checks the compartment wiring, the DAR-scaled MMAE input and the
+molecular-weight conversion, using the same parameter values on both sides.
+
+```{r closed-form}
+typ <- rxode2::zeroRe(mod_pk)
+p <- with(as.list(typ$theta), list(
+  cl = exp(lcl), vc = exp(lvc), q = exp(lq), vp = exp(lvp), q2 = exp(lq2), vp2 = exp(lvp2),
+  clm = exp(lcl_mmae), vm = exp(lvc_mmae), qm = exp(lq_mmae), vmp = exp(lvp_mmae),
+  dar = mdar, mwr = mw_mmae / mw
+))
+kel <- p$cl / p$vc
+K <- matrix(0, 5, 5)
+K[1, ] <- c(-(kel + p$q / p$vc + p$q2 / p$vc), p$q / p$vp, p$q2 / p$vp2, 0, 0)
+K[2, ] <- c(p$q / p$vc, -p$q / p$vp, 0, 0, 0)
+K[3, ] <- c(p$q2 / p$vc, 0, -p$q2 / p$vp2, 0, 0)
+K[4, ] <- c(p$dar * kel * p$mwr, 0, 0, -(p$clm + p$qm) / p$vm, p$qm / p$vmp)
+K[5, ] <- c(0, 0, 0, p$qm / p$vm, -p$qm / p$vmp)
+eg <- eigen(K)
+expm_t <- function(t) Re(eg$vectors %*% diag(exp(eg$values * t)) %*% solve(eg$vectors))
+tt <- c(1, 6, 24, 72, 168, 336, 672)
+cf <- t(sapply(tt, function(t) expm_t(t) %*% c(100, 0, 0, 0, 0)))
+ref_cf <- data.frame(time = tt, Cc = cf[, 1] / p$vc, Cc_mmae = 1000 * cf[, 4] / p$vm)
+
+ref_covs <- data.frame(
+  WT = 75, AGE = 68, SEXF = 0L, ALB = 39, HGB = 112, TBILI = 0.4 * 17.1, TUMSZ = 65,
+  ECOG_GE1 = 1L, FORM_ENFORTUMAB_PROCESSA = 0L, ASSAY_LAB_INTERTEK = 0L
+)
+ev_bolus <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = 100, evid = 1L, cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1L, time = tt, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |> cbind(ref_covs)
+sol_cf <- rxode2::rxSolve(typ, events = ev_bolus, params = c(lkdar = log(1e-12)),
+  returnType = "data.frame", atol = 1e-12, rtol = 1e-10
+) |>
+  distinct(time, .keep_all = TRUE) |>
+  filter(time %in% tt)
+cmp_cf <- data.frame(
+  time = tt,
+  adc_rel_err = sol_cf$Cc / ref_cf$Cc - 1,
+  mmae_rel_err = sol_cf$Cc_mmae / ref_cf$Cc_mmae - 1
+)
+knitr::kable(cmp_cf, digits = 8)
+stopifnot(max(abs(cmp_cf$adc_rel_err)) < 1e-5, max(abs(cmp_cf$mmae_rel_err)) < 1e-5)
+```
+
+The DAR resets at each dose and declines as `3.8 * exp(-BETA * TAD)`:
+
+```{r dar-reset}
+dar_chk <- sim |>
+  filter(id == 1, regimen == "1.25 mg/kg (max 125 mg)", process == "Other process", time %in% c(166, 170, 334, 338)) |>
+  distinct(time, dar)
+dar_chk$expected <- 3.8 * exp(-0.00115 * (dar_chk$time %% 168))
+knitr::kable(dar_chk, digits = 4)
+stopifnot(max(abs(dar_chk$dar / dar_chk$expected - 1)) < 1e-8)
+```
+
+## Typical concentration-time profiles
+
+```{r typical-profile}
+ev_typ <- make_events(mutate(ref_covs, id = 1L), wt_based, 0L, "1.25 mg/kg")
+sim_typ <- rxode2::rxSolve(typ, events = ev_typ, returnType = "data.frame") |>
+  distinct(time, .keep_all = TRUE)
+sim_typ |>
+  select(time, `ADC (ug/mL)` = Cc, `Free MMAE (ng/mL)` = Cc_mmae) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time / 24, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Concentration",
+    title = "Typical patient (reference covariates), 1.25 mg/kg on days 1, 8, 15",
+    caption = "Reference patient of Zuo 2024 Figure 2: 75 kg male, other manufacturing process."
+  )
+```
+
+# Replicate published figures
+
+## Figure 3: cycle 1 AUC0-28d by body-weight quartile
+
+Figure 3 of Zuo 2024 compares model-predicted cycle 1 AUC0-28d across observed
+body-weight quartiles for weight-based dosing (1.25 mg/kg, capped at 125 mg) and
+for a hypothetical 95 mg fixed dose. The individual AUCs are computed with
+PKNCA below, and the medians are compared against the box-plot medians digitised
+from Figure 3.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  distinct(id, time, regimen, process, .keep_all = TRUE) |>
+  mutate(treatment = paste(regimen, process, sep = ", ")) |>
+  select(id, time, Cc, Cc_mmae, treatment, wt_q)
+
+# rxSolve() output carries no dose rows, so the dose table is rebuilt from the
+# cohort and the scenario grid.
+dose_nca <- tidyr::crossing(scen, cohort |> select(id, WT, wt_q), time = c(0, 168, 336)) |>
+  mutate(
+    amt = ifelse(regimen == "95 mg fixed", 95, wt_based(WT)),
+    treatment = paste(regimen, process, sep = ", ")
+  ) |>
+  select(id, time, amt, treatment, wt_q)
+
+auc28 <- function(conc_col) {
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca |> rename(conc = all_of(conc_col)),
+    conc ~ time | treatment + wt_q + id
+  )
+  dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + wt_q + id)
+  intervals <- data.frame(start = 0, end = 672, aucint.last = TRUE, cmax = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result) |>
+    mutate(PPORRES = ifelse(PPTESTCD == "aucint.last", PPORRES / 24, PPORRES))
+}
+nca_adc <- auc28("Cc")
+nca_mmae <- auc28("Cc_mmae")
+
+# Box-plot medians digitised from Zuo 2024 Figure 3 (d*ug/mL for the ADC,
+# d*ng/mL for MMAE).
+fig3 <- data.frame(
+  wt_q = rep(levels(cohort$wt_q), 2),
+  regimen = rep(c("1.25 mg/kg (max 125 mg)", "95 mg fixed"), each = 4),
+  adc = c(99.9, 107.7, 109.2, 116.5, 137.3, 118.7, 106.3, 97.0),
+  mmae = c(64.7, 68.3, 75.1, 75.1, 87.6, 75.2, 72.1, 57.6)
+)
+ref_for <- function(analyte) {
+  tidyr::crossing(fig3, process = c("Other process", "Process A")) |>
+    transmute(
+      treatment = paste(regimen, process, sep = ", "), wt_q,
+      aucint.last = .data[[analyte]]
+    )
+}
+tab_adc <- ncaComparisonTable(
+  nca_adc |> filter(PPTESTCD == "aucint.last"), ref_for("adc"),
+  by = c("treatment", "wt_q"), units = c(aucint.last = "d*ug/mL")
+)
+tab_mmae <- ncaComparisonTable(
+  nca_mmae |> filter(PPTESTCD == "aucint.last"), ref_for("mmae"),
+  by = c("treatment", "wt_q"), units = c(aucint.last = "d*ng/mL")
+)
+```
+
+ADC (median AUC0-28d, d*ug/mL):
+
+```{r tab-adc}
+knitr::kable(tab_adc, digits = 1)
+```
+
+Free MMAE (median AUC0-28d, d*ng/mL):
+
+```{r tab-mmae}
+knitr::kable(tab_mmae, digits = 1)
+```
+
+```{r figure-3, fig.height = 6}
+bind_rows(
+  nca_adc |> filter(PPTESTCD == "aucint.last") |> mutate(analyte = "ADC (d*ug/mL)"),
+  nca_mmae |> filter(PPTESTCD == "aucint.last") |> mutate(analyte = "Free MMAE (d*ng/mL)")
+) |>
+  ggplot(aes(wt_q, PPORRES, fill = treatment)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Body weight quartile (kg)", y = "Cycle 1 AUC0-28d", fill = NULL,
+    caption = "Replicates Figure 3 of Zuo 2024 (both manufacturing-process scenarios)."
+  ) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1)) +
+  guides(fill = guide_legend(ncol = 2))
+```
+
+```{r figure-3-checks}
+med_auc <- function(nca, regimen) {
+  nca |>
+    filter(PPTESTCD == "aucint.last", grepl(regimen, treatment, fixed = TRUE)) |>
+    group_by(treatment, wt_q) |>
+    summarise(m = median(PPORRES), .groups = "drop") |>
+    group_by(treatment) |>
+    summarise(trend = last(m) / first(m), .groups = "drop")
+}
+trend_wb <- med_auc(nca_adc, "mg/kg")
+trend_fx <- med_auc(nca_adc, "fixed")
+trend_wb
+trend_fx
+stopifnot(
+  # Weight-based dosing: the ADC AUC rises only modestly from Q1 to Q4
+  # (Figure 3a: 99.9 to 116.5, ratio 1.17).
+  all(trend_wb$trend > 1.0 & trend_wb$trend < 1.45),
+  # Fixed dosing: the ADC AUC falls with weight (Figure 3c: 137.3 to 97.0, ratio 0.71).
+  all(trend_fx$trend > 0.55 & trend_fx$trend < 0.9)
+)
+```
+
+Both regimens reproduce the direction and size of the weight trend of
+Figure 3. With every patient on process A, the simulated ADC and MMAE medians
+fall within about 15% of the published medians in every quartile. With every
+patient on the reference process, the ADC medians run 5-17% low and the MMAE
+medians 10-35% high, because process A lowers ADC clearance by 11% and raises
+MMAE clearance by 23%. The published medians therefore look like those of a
+population in which most patients received process-A material. The paper does
+not report the split, so no single scenario is asserted, and the per-quartile
+differences also carry the sampling noise of a 200-patient virtual cohort split
+four ways.
+
+## Exposure-safety models (Figure S3)
+
+The ten logistic models are evaluated over the plotted Cavg range. The points
+are the per-quartile observed event fractions printed in Figure S3 (events /
+patients), placed at the quartile's median Cavg as plotted.
+
+```{r er-curves, fig.height = 8}
+solve_er <- function(model, cav) {
+  ev <- data.frame(id = seq_along(cav), time = 0, amt = 0, evid = 0L, CAV = cav)
+  as.data.frame(suppressWarnings(rxode2::rxSolve(model, events = ev, returnType = "data.frame")))
+}
+er_grid <- bind_rows(lapply(names(er_endpoints), function(ep) {
+  bind_rows(lapply(c("adc", "mmae"), function(an) {
+    cav <- seq(0.2, 12, length.out = 120)
+    s <- solve_er(readModelDb(sprintf("Zuo_2024_enfortumab_%s_%s", ep, an)), cav)
+    data.frame(endpoint = er_endpoints[[ep]], analyte = an, CAV = cav, p = s[[er_outputs[[ep]]]])
+  }))
+}))
+ggplot(er_grid, aes(CAV, p)) +
+  geom_line(colour = "red") +
+  facet_grid(endpoint ~ analyte,
+    scales = "free_x",
+    labeller = labeller(analyte = c(adc = "ADC Cavg (ug/mL)", mmae = "Free MMAE Cavg (ng/mL)"), endpoint = label_wrap_gen(18))
+  ) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Cavg", y = "Probability", caption = "Replicates the fitted curves of Zuo 2024 Supplementary Figure S3.")
+```
+
+The intercepts were recovered from the plotted curves, so the check that
+matters is whether they reproduce the observed event counts. For a logistic
+regression fitted by maximum likelihood the predicted probabilities summed over
+the analysed patients equal the number of events. The individual Cavg values
+are not public; Table S5 prints the geometric mean and CV of Cavg for each
+endpoint, so the sum is approximated by integrating the model over a log-normal
+Cavg distribution with those moments.
+
+```{r er-score}
+s5 <- data.frame(
+  endpoint = rep(names(er_endpoints), each = 2),
+  analyte = rep(c("adc", "mmae"), 5),
+  gm = c(3.5, 2.3, 4.0, 2.5, 3.1, 2.1, 3.1, 2.2, 3.0, 2.1),
+  cv = c(44, 63, 40, 59, 40, 62, 36, 61, 37, 63),
+  observed = rep(c(354, 554, 87, 238, 53), each = 2)
+)
+z <- qnorm(ppoints(2000))
+s5$expected <- sapply(seq_len(nrow(s5)), function(i) {
+  cav <- s5$gm[i] * exp(sqrt(log(1 + (s5$cv[i] / 100)^2)) * z)
+  mod <- readModelDb(sprintf("Zuo_2024_enfortumab_%s_%s", s5$endpoint[i], s5$analyte[i]))
+  748 * mean(solve_er(mod, cav)[[er_outputs[[s5$endpoint[i]]]]])
+})
+s5$ratio <- s5$expected / s5$observed
+s5 |>
+  mutate(endpoint = er_endpoints[endpoint]) |>
+  rename(
+    Endpoint = endpoint, Analyte = analyte, `Cavg GM` = gm, `Cavg CV%` = cv,
+    `Observed events (Table S6)` = observed, `Model-expected events` = expected,
+    `Expected / observed` = ratio
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(s5$ratio > 0.85 & s5$ratio < 1.2))
+```
+
+All ten intercepts reproduce the observed totals to within about 15%; the
+residual difference reflects the log-normal approximation to the Cavg
+distributions, not the digitisation.
+
+# Assumptions and deviations
+
+* **Molecular weights.** The MMAE input `DAR * CLA / V1 * ADC amount` is a
+  molar flux, and Zuo 2024 does not print the molecular weights that convert it
+  from mg of ADC to mg of MMAE. The values are taken from Choules 2024
+  (doi:10.1007/s10928-023-09877-5; enfortumab vedotin 146,664.1 Da, MMAE
+  717.98 Da), a paper by the same sponsor and several of the same authors.
+* **Sign of the DAR exponent.** Supplementary Figure S1 prints
+  `DAR(t)=3.8*e^(.BETA.TAD)` with the operator before BETA rendered as a dot.
+  The packaged model uses `exp(-BETA * TAD)`: Table 2 defines BETA as the
+  "conversion rate of free MMAE from conjugated ADC", a positive BETA
+  (0.00115 1/h) must reduce the drug load of circulating conjugate, and the
+  resulting MMAE exposures are closer to Figure 3. The choice changes MMAE
+  exposure by roughly 10% over a dosing week.
+* **TAD.** TAD is the time after the most recent enfortumab vedotin dose
+  (the start of the 30-minute infusion), so DAR returns to 3.8 at every dose.
+* **Rash odds ratio.** Table 3 prints the ADC odds ratio for grade >= 3 rash /
+  severe cutaneous AE as 4.54 (95% CI 2.82-4.56). The point estimate sits at
+  the upper confidence limit, which a Wald interval cannot produce, and a
+  two-parameter fit to the plotted curve of Figure S3C gives 3.52. The
+  geometric midpoint of the printed interval, 3.586, is used; every other row
+  of Table 3 has its estimate at the geometric midpoint of its interval to
+  within 1%.
+* **Logistic intercepts.** Not printed anywhere. Each was recovered from the
+  red fitted curve of Figure S3 by least squares with the slope fixed at the
+  Table 3 value. A free two-parameter fit to the same digitised curves
+  reproduces the printed odds ratios to within 3% (rash: see above).
+* **Residual error on the probability outputs.** The source likelihood is
+  binomial; the `addSd_prob_*` values are fixed placeholders required by the
+  nlmixr2 model syntax and carry no meaning.
+* **Not packaged: efficacy models.** The Cox proportional-hazards model of
+  overall survival in EV-301 (HR per unit Cavg) prints no baseline hazard, and
+  the logistic model of best overall response in EV-201 cohort 2 prints no
+  intercept and has no plotted curve, so neither can be reconstructed.
+* **Manufacturing process.** The reference category is the non-A process
+  (Figure 2 shows process A as the alternative). The share of patients on each
+  process is not reported; see the Figure 3 comparison above.
+* **Covariate reference values.** The Methods state that continuous covariates
+  were normalised to their medians; the values are those of the Figure 2
+  legend. That legend prints albumin as "39 g/mL", a unit slip for g/L.
+  Bilirubin is entered in the canonical umol/L and converted to mg/dL inside
+  the model.
+* **ECOG.** The paper's indicator is ECOG PS 0; the canonical column is
+  `ECOG_GE1`, so the model uses `1 - ECOG_GE1` with the published
+  coefficients.
+* **Discussion values.** The Discussion quotes body-weight exponents of 0.686
+  and 0.702 for ADC clearance and V1; those are the base-model values of
+  Table 1. The final-model values 0.572 and 0.607 are used.
+* **Proportional residual error.** Table 1 and Table 2 give the proportional
+  errors as CV%; they are used directly as proportional SDs (0.204, 0.322).
+* **Virtual cohort.** Covariate distributions are approximations of the
+  published medians and percentiles; they are not the trial data.

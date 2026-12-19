@@ -3507,7 +3507,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences a CTCAE grade >= 2 peripheral neuropathy adverse event (investigator-reported terms such as peripheral sensory or motor neuropathy, paresthesia, hypoesthesia, polyneuropathy, muscular weakness and demyelinating polyneuropathy), in a static landmark exposure-safety logistic model.
 - **Source aliases:** none.
-- **Example models:** `Suri_2019_brentuximab_pn.R` (binomial logistic exposure-safety model for brentuximab vedotin + AVD; the time-averaged antibody-drug-conjugate AUC enters linearly with a log-odds of 0.0235 per ug*day/mL, coefficients digitised from the source figure; the payload MMAE AUC was not a significant predictor). `Biesdorf_2026_cofetuzumabPelidotin_neuropathy_grade2.R` (cofetuzumab pelidotin; logistic on log(conjugate Cavg + 1) up to the event, -10.1 + 2.96 * log(Cavg + 1), n = 197).
+- **Example models:** `Suri_2019_brentuximab_pn.R` (binomial logistic exposure-safety model for brentuximab vedotin + AVD; the time-averaged antibody-drug-conjugate AUC enters linearly with a log-odds of 0.0235 per ug*day/mL, coefficients digitised from the source figure; the payload MMAE AUC was not a significant predictor). `Biesdorf_2026_cofetuzumabPelidotin_neuropathy_grade2.R` (cofetuzumab pelidotin; logistic on log(conjugate Cavg + 1) up to the event, -10.1 + 2.96 * log(Cavg + 1), n = 197) `Zuo_2024_enfortumab_pn_grade2_adc.R` and `Zuo_2024_enfortumab_pn_grade2_mmae.R` (enfortumab vedotin; two separately fitted logistic models on the linear, uncentred average conjugated-ADC concentration (odds ratio 1.62 per ug/mL) and average free-MMAE concentration (odds ratio 0.89 per ng/mL) up to the event; 238 of 748 patients).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The wider sibling of `prob_peripheral_neuropathy_grade3`, anticipated by name in that entry: the grade threshold is part of the endpoint definition and the grade >= 2 endpoint sits at a materially higher event rate, so the two must not share a name. Subset of `prob_teae_grade3` only for the grade >= 3 events it contains.
 
 ### prob_febrile_neutropenia (**canonical febrile-neutropenia probability output**)
@@ -3544,6 +3544,27 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Liu_2024_saf189s_hyperglycemia_grade2.R` (binomial logistic exposure-safety model on log steady-state daily AUC, odds ratio 7.662 per e-fold; observed incidence 82 of 296 patients, 27.70%), `Gupta_2022_brigatinib_hyperglycemia_grade2.R` (brigatinib; time-averaged daily AUC to the event enters linearly; 2 events in 123 patients, P = 0.192).
 - **Notes:** A probability output in `[0, 1]`. Kept as its own canonical rather than folded into `prob_hyperglycemia` for the same reason `prob_teae_grade3` is distinct from an any-grade TEAE endpoint: the grade threshold is a different endpoint fit as a separate model, and in the founding paper the exposure slope on the logit is roughly twice as steep for the graded endpoint (2.036 versus 1.259 per natural-log unit of AUC). The `_grade2` suffix means "grade 2 or worse", matching the source convention "grade >= 2"; use `_grade3` for a grade-3-or-worse threshold, as `prob_teae_grade3` does.
+
+### prob_trae_grade3 (**canonical severe drug-related adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient experiences a CTCAE grade >= 3 treatment-emergent adverse event that the investigator judged related to the study drug (a treatment-related adverse event, TRAE), in a static landmark exposure-safety logistic model.
+- **Source aliases:** `Drug-related grade >= 3 TEAE`, `grade 3 or higher TRAEs` -- Zuo 2024 Table 3 and Results.
+- **Example models:** `Zuo_2024_enfortumab_trae_grade3_adc.R` and `Zuo_2024_enfortumab_trae_grade3_mmae.R` (enfortumab vedotin; separately fitted logistic models on the average conjugated-ADC concentration, odds ratio 2.59 per ug/mL, and on the average free-MMAE concentration, odds ratio 1.32 per ng/mL, up to the event; 354 of 748 patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The drug-relatedness attribution makes it a SUBSET of `prob_teae_grade3` (any severe TEAE regardless of attribution), so a source that reports only "grade >= 3 TEAE" without the relatedness qualifier uses `prob_teae_grade3`, not this name.
+
+### prob_dose_adjustment (**canonical adverse-event-driven dose-adjustment probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient experiences a treatment-emergent adverse event leading to ANY dose adjustment -- dose reduction, dose interruption or early treatment discontinuation, pooled into one endpoint -- in a static landmark exposure-safety logistic model.
+- **Source aliases:** `TEAE leading to dose adjustment` -- Zuo 2024 Table 3 (footnote: 'Dose reduction, dose interruption, and early discontinuation').
+- **Example models:** `Zuo_2024_enfortumab_dose_adjustment_adc.R` and `Zuo_2024_enfortumab_dose_adjustment_mmae.R` (enfortumab vedotin; odds ratio 2.57 per ug/mL of average conjugated-ADC concentration and 1.16 per ng/mL of average free-MMAE concentration up to the event; 554 of 748 patients).
+- **Notes:** A probability output in `[0, 1]`. The union of `prob_dose_reduction`, `prob_dose_interruption` and `prob_treatment_discontinuation`; use those narrower names when the source fits the components separately.
+
+### prob_hyperglycemia_grade3 (**canonical severe hyperglycemia probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient experiences a hyperglycemia adverse event of CTCAE grade 3 or worse, in a static landmark exposure-safety logistic model. The grade-3 sibling of `prob_hyperglycemia_grade2`.
+- **Source aliases:** `Grade >= 3 hyperglycemia` -- Zuo 2024 Table 3 (footnote: hyperglycemia, glucose tolerance impairment and blood glucose increase).
+- **Example models:** `Zuo_2024_enfortumab_hyperglycemia_grade3_adc.R` and `Zuo_2024_enfortumab_hyperglycemia_grade3_mmae.R` (enfortumab vedotin; odds ratio 2.53 per ug/mL of average conjugated-ADC concentration, and a non-significant 1.09 per ng/mL of average free-MMAE concentration, up to the event; 53 of 748 patients).
+- **Notes:** A probability output in `[0, 1]`. The `_grade3` suffix means "grade 3 or worse", following `prob_hyperglycemia_grade2` and `prob_teae_grade3`.
 
 ### prob_proteinuria (**canonical proteinuria adverse-event probability output**)
 - **Type:** compartment
@@ -4613,7 +4634,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences a rash adverse event of grade 3 or worse, in a static landmark exposure-safety logistic model. The grade >= 3 sibling of `prob_rash_grade2`.
 - **Source aliases:** none.
-- **Example models:** `Zhu_2019_ipatasertib_rash_grade3.R` (binomial logistic regression on the ipatasertib steady-state daily AUC from the average actual dose up to the event, `logit = -6.04 + 0.00118 * AUC_IPAT_EVT`, men with metastatic castration-resistant prostate cancer on abiraterone, n = 253 -- founding example), `Zhu_2019_ipatasertib_rash_grade3_nominal.R` (same endpoint on the nominal-dose AUC, `-6.47 + 0.00119 * AUC_IPAT_SS`).
+- **Example models:** `Zhu_2019_ipatasertib_rash_grade3.R` (binomial logistic regression on the ipatasertib steady-state daily AUC from the average actual dose up to the event, `logit = -6.04 + 0.00118 * AUC_IPAT_EVT`, men with metastatic castration-resistant prostate cancer on abiraterone, n = 253 -- founding example), `Zhu_2019_ipatasertib_rash_grade3_nominal.R` (same endpoint on the nominal-dose AUC, `-6.47 + 0.00119 * AUC_IPAT_SS`), `Zuo_2024_enfortumab_rash_grade3_adc.R` and `Zuo_2024_enfortumab_rash_grade3_mmae.R` (enfortumab vedotin; the source endpoint is the composite 'grade >= 3 rash or severe cutaneous AE', logistic in the average conjugated-ADC concentration, odds ratio about 3.6 per ug/mL, or in the average free-MMAE concentration, 1.16 per ng/mL, up to the event; 87 of 748 patients).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade3` suffix means grade 3 or worse. Kept apart from `prob_rash_grade2` because the grade threshold defines a separate endpoint fitted as its own model at a lower event rate. In the founding paper rash is described as a class toxicity of PI3K/AKT pathway inhibitors, and its exposure slope is the steepest of the four safety endpoints.
 
 ### prob_ast_increase_grade2 (**canonical grade >= 2 aspartate-aminotransferase-increase probability output**)
