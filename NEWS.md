@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hosseini 2020 mosunetuzumab and blinatumomab QSP models of B- and CD8+ T-cell dynamics, IL-6 release and antitumor response (`Hosseini_2020_mosunetuzumab_cyno_qsp`, `Hosseini_2020_mosunetuzumab_human_qsp`; [doi:10.1038/s41540-020-00145-7](https://doi.org/10.1038/s41540-020-00145-7)) -- cynomolgus monkey calibration and human DLBCL / NHL translation (also validated in human MRD+ ALL).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -6770,8 +6770,12 @@ navbar:
         href: articles/Ferl_2018_mosunetuzumab.html
       - text: "Mosunetuzumab cyno mpbpk (Spinosa 2026)"
         href: articles/Spinosa_2026_bispecific_mpbpk.html
+      - text: "Mosunetuzumab cyno qsp (Hosseini 2020)"
+        href: articles/Hosseini_2020_mosunetuzumab_qsp.html
       - text: "Mosunetuzumab human (Ferl 2018)"
         href: articles/Ferl_2018_mosunetuzumab.html
+      - text: "Mosunetuzumab human qsp (Hosseini 2020)"
+        href: articles/Hosseini_2020_mosunetuzumab_qsp.html
       - text: "Mosunetuzumab orr (Li 2025)"
         href: articles/Li_2025_mosunetuzumab.html
       - text: "Motesanib (Gosselin 2015)"
@@ -12762,6 +12766,7 @@ articles:
   - articles/Hosawi_2026_hydroxyurea
   - articles/Hosey_2022_t2dm_growth
   - articles/Hosoi_2026_fluoroquinolones_elf_mouse
+  - articles/Hosseini_2020_mosunetuzumab_qsp
   - articles/Hosseini_2024_flt3lfc
   - articles/HourcadePotelleret_2014_trastuzumab
   - articles/Howden_2025_antisecretory_mbma
