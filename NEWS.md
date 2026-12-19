@@ -2,7 +2,7 @@
 
 # development version
 
-- `Plock_2014_ferumoxytol` now encodes the paper's haemodialysis effects on the central volume (the V1 fall during a session, its 3-h recovery, and the intradialytic weight-loss effect on initial V1), driven by the new covariates `RRT_HEMODIAL_RECOVERY` and `RRT_HEMODIAL_WEIGHT_LOSS` with `RRT_HEMODIAL_ACTIVE`; the article adds a dialysis session ([doi:10.1007/s40262-014-0203-9](https://doi.org/10.1007/s40262-014-0203-9)).
+- Encode baseline creatinine clearance (`CRCL`) power-model effects on `CL/F` in `Mensing_2017_dasabuvir`, `Mensing_2017_ritonavir`, and `Mensing_2017_ribavirin` using exponents back-solved from Mensing 2017 Figure 2 (`0.2354`, `0.3467`, and `0.2287`, with vignette verification and Errata provenance).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
