@@ -2405,8 +2405,16 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `lKTR`, `lktr1`, `lktr2` -- equivalent paper notation; `Ktr1` / `Ktr2` in Dings 2026 Table A1 map to `lktr_slow` / `lktr_fast` respectively (the paper numbers them by equation order, not by speed, so translate by the reported transit time rather than by the digit).
   - `ktransit`, `K13` / `K34` -- Bertin 2026 Table 2 / Sect. 3.2 notation and the corresponding control-stream micro-constants, for a metabolite-formation delay chain rather than an absorption chain.
-- **Example models:** `Dings_2026_cafedrine_theodrenaline_ephedrine.R` (`ktr_slow` = 0.107/min over three stages, mean transit time 28.0 min; `ktr_fast` = 1.76/min over four stages, mean transit time 2.27 min), `Bertin_2026_levosimendan.R` (`ktr` = 0.0127 1/h over a single `transit1` stage, delaying the appearance of the levosimendan metabolite OR-1855; the source sets the entry and exit rate constants equal, so one parameter governs both legs), `Lee_2020_leuprolide_lucrin_rat.R` and its OL1-OL5 siblings (`ktr_fast` = ktr-d of the diffusive-release section and `ktr_slow` = ktr-e of the erosive-release section of a PLGA microsphere depot, each chain emptying into the release compartment `depot`; Lee 2020 Table 2, e.g. 0.080 and 0.008 1/h for Lucrin depot).
+- **Example models:** `Dings_2026_cafedrine_theodrenaline_ephedrine.R` (`ktr_slow` = 0.107/min over three stages, mean transit time 28.0 min; `ktr_fast` = 1.76/min over four stages, mean transit time 2.27 min), `Bertin_2026_levosimendan.R` (`ktr` = 0.0127 1/h over a single `transit1` stage, delaying the appearance of the levosimendan metabolite OR-1855; the source sets the entry and exit rate constants equal, so one parameter governs both legs), `Lee_2020_leuprolide_lucrin_rat.R` and its OL1-OL5 siblings (`ktr_fast` = ktr-d of the diffusive-release section and `ktr_slow` = ktr-e of the erosive-release section of a PLGA microsphere depot, each chain emptying into the release compartment `depot`; Lee 2020 Table 2, e.g. 0.080 and 0.008 1/h for Lucrin depot), `Chen_2023_posaconazole.R` (`ktr` = 2.21 1/h for the 4-stage oral suspension absorption transit chain).
 - **Notes:** `lktr` documented and the `_slow` / `_fast` qualified pair registered 2026-09-01 alongside the Dings 2026 extraction. Prefer the qualified names over numeric suffixes whenever the two chains differ in *role* (onset vs persistence), because a paper's numbering of its chains carries no guarantee of speed ordering -- in the founding paper `Ktr1` is the slower constant. The mean-transit-time relation is `n / ktr`, **not** `(n + 1) / ktr`; the latter applies only to rxode2's `transit()` closed form, where the dosing depot counts as a stage. Pairs with `lmtt` when a source parameterises by mean transit time instead.
+
+### lktr_depot2, ktr_depot2 (**canonical transit rate constant of a second parallel depot**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) governing the absorption transit chain originating from a second parallel depot compartment `depot2` (distinct from `depot`, which uses `lktr` / `ktr`), when a multi-formulation model assigns separate absorption transit chains to two independent dosing compartments. Log-transformed in `ini()` as `lktr_depot2`, bare inside `model()` as `ktr_depot2`. Exact parallel to `lka_depot2` / `ka_depot2`.
+- **Source aliases:**
+  - `ktr,tab`, `KTR-tab` -- Chen 2023 Table 2 and mmc1.docx NONMEM control stream (`THETA(2)`).
+- **Example models:** `Chen_2023_posaconazole.R` (founding example; `ktr_depot2` = 2.52 1/h across the 8-stage delayed-release tablet transit chain `depot2 -> transit4..10 -> central`, parallel to `ktr` = 2.21 1/h across the 4-stage oral suspension transit chain `depot -> transit1..3 -> central`).
+- **Notes:** Ratified 2026-12-19 alongside `Chen_2023_posaconazole.R`. Distinct from `lktr_slow` / `lktr_fast`, which name speed-ordered parallel release fractions of a single formulation rather than two distinct dosing compartments (`depot` and `depot2`).
 
 ### lkdel (**canonical log-transformed rate constant of a procedure- or intervention-onset effect**)
 - **Type:** paper-named-param
@@ -3690,6 +3698,14 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Source aliases:** `F1` (estimated as `THETA` with `F1 = EXP(PHI)/(1+EXP(PHI))`) -- Kurup 2024 Table 1 and supplement eqs. (8)-(9), (13).
 - **Example models:** `Kurup_2024_DZIF10c.R` (inhaled lung deposition, human `F1h = 29.6%`; the species-specific sibling is `logitfdepot_macaque` at `F1m = 1.00%`).
 - **Notes:** Follows the `logit`-transform-prefix family (`logitffo`, `logitemax`, `logitfm`) applied to the existing `fdepot` root. Prefer `logitfdepot` over `lfdepot` when the source paper's control stream estimates the fraction on the logit scale, for the reason given in the `logitfm` entry: a log-scale encoding of a bounded quantity can leak above 1 under moderate eta or covariate values. Species-specific and stratum-specific values take the usual suffix (`logitfdepot_macaque`, per the `lfdepot_macaque` precedent in `Nagy_2017_obiltoxaximab.R`), with the reference species keeping the bare name.
+
+### logitfdepot_depot2 (**canonical logit-transformed bioavailability of a second parallel depot**)
+- **Type:** log-transformed-pk
+- **Role:** Logit-scale encoding of the bioavailability fraction of a second parallel depot compartment `depot2` (bounded in (0, 1) with additive logit-scale IIV `etalogitfdepot_depot2`), parallel to `logitfdepot` for `depot` and `lka_depot2` / `lktr_depot2` for rates out of `depot2`.
+- **Source aliases:**
+  - `Ftab`, `F2`, `TVF2` -- Chen 2023 Table 2 (`Ftab = 0.588 (fixed)`, logit IIV variance `0.553`) and mmc1.docx NONMEM control stream (`THETA(8)`).
+- **Example models:** `Chen_2023_posaconazole.R` (founding example; `logitfdepot_depot2 = fixed(log(0.588 / (1 - 0.588)))` with `etalogitfdepot_depot2 ~ 0.553` for the posaconazole delayed-release tablet entering `depot2`).
+- **Notes:** Ratified 2026-12-19 alongside `Chen_2023_posaconazole.R`. Named for the compartment it scales (`depot2`), matching `lka_depot2` and `lktr_depot2`.
 
 ### logitifdepot50 (**canonical logit-transformed fractional depot-bioavailability reduction at a 50-unit anchor dose**)
 - **Type:** log-transformed-pk
@@ -5537,6 +5553,15 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
   - `Dose50`, `Dosemax` -- Lanke 2019 Equation 4 and Table 3. The paper's gloss ("the dose at which F1 is 50%", "the highest dose at which F1 is lowest") does not describe the fitted function: it decreases monotonically with no minimum, and with the published values it reaches 0.5 at 198 mg, not at `Dose50`.
 - **Example models:** `Lanke_2019_tolvaptan.R` (founding example -- `fdepot_dose50 = 166 mg`, `fdepot_dosemax = 182 mg`, each with exponential IIV; relative bioavailability 1.006 at 15 mg, 0.636 at 120 mg).
 - **Notes:** The name follows the `<param>_dose50` grammar of the dose-dependent clearance family `lcl_dosemin` / `lcl_dosespan` / `lcl_dose50` above, on the `lfdepot` base, so the two dose-axis families read alike. The `fdepot` base keeps `dose50` from being read as a PD potency (`led50`) and binds both constants to bioavailability even when, as in the founding model, the dose enters `central` directly by zero-order input and there is no `depot` state. The dose is the amount of the current administration, carried in a `DOSE_<DRUG>_<UNITS>` covariate column, not `podo()`.
+
+### lfdepot_max, fdepot_max (**canonical maximum oral bioavailability fraction in saturable dose-dependent absorption**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless maximum (zero-dose asymptotic) oral bioavailability fraction in a saturable dose-dependent bioavailability relationship of the form `F = fdepot_max * (1 - DOSE / (DOSE + fdepot_dose50))`. Log-transformed in `ini()` as `lfdepot_max` (optionally stratified with registered population levels such as `lfdepot_max_patient` and `lfdepot_max_hv`), bare inside `model()` as `fdepot_max`. Pairs with `lfdepot_dose50` / `fdepot_dose50`.
+- **Source aliases:**
+  - `Fsus,max`, `FMAXHVFED`, `FMAXPAT` -- Chen 2023 Table 2 (`Fsus,max = 0.429` in patients) and mmc1.docx NONMEM control stream (`THETA(7) = 0.633 FIX` in fed HV, `THETA(11)` in patients).
+  - `Bmax` -- Kim 2020 Table 2 (`Bmax = 1.6`, relative bioavailability extrapolated to zero dose).
+- **Example models:** `Kim_2020_CKD_519.R` (`lfdepot_max = log(1.6)` for CKD-519 saturable relative bioavailability), `Chen_2023_posaconazole.R` (`lfdepot_max_patient = log(0.429)` and `lfdepot_max_hv = fixed(log(0.633))` paired with `lfdepot_dose50 = fixed(log(1390))` mg).
+- **Notes:** Ratified 2026-12-19 alongside `Chen_2023_posaconazole.R`. Distinct from `lfdepot_dosemax`, which carries dose units (mg) in the Lanke 2019 `Dosemax / (Dose50 + DOSE)` formulation rather than being a dimensionless maximum bioavailability fraction.
 
 ### lkpc_cell, lkcp_cell, kpc_cell, kcp_cell (**canonical reversible precursor-pool to circulating-cell transfer rate constants**)
 - **Type:** paper-named-param

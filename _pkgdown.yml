@@ -8210,6 +8210,8 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Ponezumab (Nicholas 2009)"
         href: articles/Nicholas_2009_ponezumab.html
+      - text: "Posaconazole (Chen 2023)"
+        href: articles/Chen_2023_posaconazole.html
       - text: "Posaconazole (Dvorackova 2023)"
         href: articles/Dvorackova_2023_posaconazole.html
       - text: "Posaconazole (Kohl 2010)"
@@ -12031,6 +12033,7 @@ articles:
   - articles/Chen_2022_tacrolimus
   - articles/Chen_2022b_tacrolimus
   - articles/Chen_2023_nemonoxacin
+  - articles/Chen_2023_posaconazole
   - articles/Chen_2023_tacrolimus
   - articles/Chen_2023_teicoplanin
   - articles/Chen_2023_tilmicosin
