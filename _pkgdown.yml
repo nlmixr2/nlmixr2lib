@@ -1180,6 +1180,8 @@ navbar:
         href: articles/Krzyzanski_2021_corticosteroids.html
       - text: "Betamethasone (Schoenmakers 2025)"
         href: articles/Schoenmakers_2025_betamethasone.html
+      - text: "Bevacizumab (Basu 2020)"
+        href: articles/Basu_2020_bevacizumab.html
       - text: "Bevacizumab (Han 2015)"
         href: articles/Han_2015_bevacizumab.html
       - text: "Bevacizumab (Han 2016)"
@@ -11721,6 +11723,7 @@ articles:
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
+  - articles/Basu_2020_bevacizumab
   - articles/Bauer_2023_vonWillebrandFactor
   - articles/Bausch_2024_cefazolin
   - articles/Baverel_2015_tralokinumab

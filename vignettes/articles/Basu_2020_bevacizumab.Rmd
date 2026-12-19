@@ -1,0 +1,488 @@
+---
+title: "Bevacizumab (Basu 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab (Basu 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Basu_2020_bevacizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Basu_2020_bevacizumab"))$description`
+* Article: <https://doi.org/10.3389/fphar.2020.00868>
+* Supplement: <https://doi.org/10.3389/fphar.2020.00868.s001>
+
+Basu et al. (2020) evaluated pediatric predictions from generic whole-body
+physiologically based pharmacokinetic (PBPK) models built in PK-Sim v8.0 / MoBi
+v8.0 for palivizumab and bevacizumab. To benchmark the pediatric PBPK
+predictions for bevacizumab, the authors also fitted a classical two-compartment
+intravenous model to published adult plasma concentration-time profiles and
+scaled it to children aged 0-20 years using fixed-exponent allometry on body
+weight (Supplementary Information Section 6, Table S2, Figures S7-S9, Table S4).
+
+This package entry encodes that two-compartment allometric model for
+bevacizumab. The PK-Sim whole-body PBPK models for palivizumab and bevacizumab
+are not included because their organ volumes, blood flows, two-pore vascular
+endothelial parameters, FcRn system constants, and dynamic pediatric growth
+curves live in the PK-Sim software database and are not printed in the article
+or supplement. The two previously published population PK models cited as
+additional comparators in the main text are already available separately in
+`nlmixr2lib` as `Robbie_2012_palivizumab` and `Han_2016_bevacizumab`.
+
+# Population
+
+The two-compartment adult parameters were fitted to digitized mean plasma
+concentration-time profiles from Gordon et al. (2001), a Phase I study in 25
+adult cancer patients across five intravenous dose groups (0.1, 0.3, 1, 3, and
+10 mg/kg; main-text Table 1). Because the sub-therapeutic 0.1 and 0.3 mg/kg
+doses displayed nonlinear target-mediated drug disposition (TMDD), Basu et al.
+used the three linear therapeutic dose groups (1, 3, and 10 mg/kg; administered
+on days 0, 28, 35, and 42) to identify the two-compartment model for a 70 kg
+reference adult (Supplementary Information Section 6.1, Figure S7, Table S2).
+
+Pediatric allometric predictions were scaled across 0-20 years using WHO (0-2
+years) and CDC (3-20 years) growth charts and evaluated against Glade Bender et
+al. (2008), a Phase I study in 20 pediatric patients with refractory solid
+tumors (8 with PK data, age range 1-21 years, median age 13 years; single IV
+doses of 5 and 15 mg/kg; main-text Table 1, Supplementary Figure S8, Table S4).
+
+The same information is available programmatically via
+`readModelDb("Basu_2020_bevacizumab")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Basu_2020_bevacizumab.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | `log(9.18 / 1000)` L/h | Supplement (`DataSheet_1.pdf`) Table S2, Clearance = 9.18 mL/h (70 kg adult) |
+| `lvc` | `log(2649 / 1000)` L | Supplement Table S2, Volume central = 2649 mL (70 kg adult) |
+| `lq` | `log(17.8 / 1000)` L/h | Supplement Table S2, Intercompartmental-clearance = 17.8 mL/h (70 kg adult) |
+| `lvp` | `log(1612 / 1000)` L | Supplement Table S2, Volume peripheral = 1612 mL (70 kg adult) |
+| `e_wt_cl_q` | `0.75` (fixed) | Supplement Section 6.1: exponent 0.75 on CL and Q |
+| `e_wt_vc_vp` | `1` (fixed) | Supplement Section 6.1: exponent 1 on Vc and Vp |
+| Reference body weight | `70` kg | Supplement Table S2 caption ('adults (body weight 70 kg)') |
+| `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment linear IV model | Supplement Section 6.1 ('2-compartment model') |
+
+# Virtual cohort
+
+Original individual-level observed data are not publicly available, and the
+model carries typical values only (no inter-individual or residual variability).
+Deterministic reference cohorts are constructed below for:
+
+1. **Adult multi-dose cohort (Figure S7):** 70 kg reference adult dosed at 1, 3,
+   and 10 mg/kg IV (90-min infusion) on days 0, 28, 35, and 42 (Gordon et al.,
+   2001).
+2. **Pediatric 13-year-old cohort (Figure S8 and Table S4):** 46.5 kg reference
+   13-year-old ICRP male receiving a single 5 or 15 mg/kg IV dose (90-min
+   infusion).
+3. **Adult single-dose cohort (closed-form NCA verification):** 70 kg reference
+   adult receiving a single 1, 3, or 10 mg/kg IV dose (90-min infusion).
+
+```{r cohort}
+make_cohort <- function(arms_df, wt_kg, dose_days, obs_days, tinf_h = 1.5, id_offset = 0L) {
+  bind_rows(lapply(seq_len(nrow(arms_df)), function(i) {
+    a <- arms_df[i, ]
+    subj_id <- id_offset + i
+    dose_mg <- a$dose_mg_kg * wt_kg
+    doses <- tibble::tibble(
+      id = subj_id,
+      time = dose_days * 24,
+      evid = 1L,
+      amt = dose_mg,
+      rate = dose_mg / tinf_h,
+      cmt = "central",
+      WT = wt_kg,
+      treatment = a$treatment,
+      cohort = a$cohort
+    )
+    obs <- tibble::tibble(
+      id = subj_id,
+      time = obs_days * 24,
+      evid = 0L,
+      amt = 0,
+      rate = 0,
+      cmt = "central",
+      WT = wt_kg,
+      treatment = a$treatment,
+      cohort = a$cohort
+    )
+    bind_rows(doses, obs)
+  }))
+}
+
+adult_arms <- tibble::tibble(
+  dose_mg_kg = c(1, 3, 10),
+  treatment = c("1 mg/kg", "3 mg/kg", "10 mg/kg"),
+  cohort = "Adult multi-dose (Figure S7)"
+)
+
+ped_arms <- tibble::tibble(
+  dose_mg_kg = c(5, 15),
+  treatment = c("5 mg/kg", "15 mg/kg"),
+  cohort = "Pediatric 13y male (Figure S8 / Table S4)"
+)
+
+adult_sd_arms <- tibble::tibble(
+  dose_mg_kg = c(1, 3, 10),
+  treatment = c("1 mg/kg", "3 mg/kg", "10 mg/kg"),
+  cohort = "Adult single-dose (closed-form NCA)"
+)
+
+obs_fig_s7 <- sort(unique(c(
+  0, 1.5 / 24, 0.25, 0.5, 1, 2, 4, 7, 10, 14, 21, 28,
+  28 + 1.5 / 24, 29, 31, 35,
+  35 + 1.5 / 24, 36, 38, 42,
+  42 + 1.5 / 24, 43, 45, 49, 56, 63, 70, 77,
+  seq(0, 77, by = 0.5)
+)))
+
+obs_single_dose <- sort(unique(c(
+  0, 1.5 / 24, 0.25, 0.5, 1, 2, 4, 7, 10, 14, 15,
+  seq(16, 120, by = 2)
+)))
+
+events <- bind_rows(
+  make_cohort(adult_arms, wt_kg = 70, dose_days = c(0, 28, 35, 42),
+              obs_days = obs_fig_s7, id_offset = 0L),
+  make_cohort(ped_arms, wt_kg = 46.5, dose_days = 0,
+              obs_days = obs_single_dose, id_offset = 10L),
+  make_cohort(adult_sd_arms, wt_kg = 70, dose_days = 0,
+              obs_days = obs_single_dose, id_offset = 20L)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Basu_2020_bevacizumab"))
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  rtol = 1e-10,
+  atol = 1e-12,
+  keep = c("treatment", "cohort", "WT"),
+  returnType = "data.frame"
+)
+
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+```{r figure-s7}
+sim_s7 <- sim |>
+  filter(cohort == "Adult multi-dose (Figure S7)", time > 0) |>
+  mutate(
+    time_day = time / 24,
+    treatment = factor(treatment, levels = c("1 mg/kg", "3 mg/kg", "10 mg/kg"))
+  )
+
+ggplot(sim_s7, aes(time_day, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1, 1000)) +
+  coord_cartesian(xlim = c(0, 80)) +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (ug/mL)",
+    colour = "Dose",
+    title = "Supplementary Figure S7 -- Adult multi-dose bevacizumab profiles",
+    caption = "Replicates Supplementary Figure S7 of Basu et al. (2020) (Gordon et al. 2001 schedule: days 0, 28, 35, 42)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-s8}
+sim_s8 <- sim |>
+  filter(cohort == "Pediatric 13y male (Figure S8 / Table S4)", time > 0, time <= 15 * 24) |>
+  mutate(
+    time_day = time / 24,
+    treatment = factor(treatment, levels = c("5 mg/kg", "15 mg/kg"))
+  )
+
+ggplot(sim_s8, aes(time_day, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8, linetype = "dashed") +
+  scale_y_log10(limits = c(10, 1000)) +
+  coord_cartesian(xlim = c(0, 15)) +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (ug/mL)",
+    colour = "Dose",
+    title = "Supplementary Figure S8 -- Pediatric 13-year-old allometric predictions",
+    caption = "Replicates the allometric-scaling curves in Supplementary Figure S8 of Basu et al. (2020) (Glade Bender et al. 2008 doses)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-s9}
+# Reference WHO (0-2 y) and CDC (3-20 y) median weights (kg) by age and sex
+growth_ref <- tibble::tribble(
+  ~age_y, ~wt_male, ~wt_female,
+  0.0,    3.3,      3.2,
+  0.5,    7.9,      7.3,
+  1.0,    9.6,      8.9,
+  2.0,    12.2,     11.5,
+  3.0,    14.3,     13.9,
+  5.0,    18.4,     17.9,
+  8.0,    25.6,     25.6,
+  10.0,   32.0,     33.0,
+  12.0,   40.6,     41.5,
+  13.0,   46.5,     46.1,
+  15.0,   56.3,     52.1,
+  18.0,   67.3,     56.2,
+  20.0,   70.6,     58.2
+)
+
+p <- as.list(mod$theta)
+age_grid <- growth_ref |>
+  pivot_longer(c(wt_male, wt_female), names_to = "sex", values_to = "WT") |>
+  mutate(
+    sex = ifelse(sex == "wt_male", "Male", "Female"),
+    `CL (mL/h)` = 1000 * exp(p$lcl) * (WT / 70)^p$e_wt_cl_q,
+    `Vc (mL)` = 1000 * exp(p$lvc) * (WT / 70)^p$e_wt_vc_vp,
+    `Q (mL/h)` = 1000 * exp(p$lq) * (WT / 70)^p$e_wt_cl_q,
+    `Vp (mL)` = 1000 * exp(p$lvp) * (WT / 70)^p$e_wt_vc_vp
+  ) |>
+  pivot_longer(c(`CL (mL/h)`, `Vc (mL)`, `Q (mL/h)`, `Vp (mL)`),
+               names_to = "parameter", values_to = "value") |>
+  mutate(parameter = factor(parameter, levels = c("CL (mL/h)", "Vc (mL)", "Q (mL/h)", "Vp (mL)")))
+
+ggplot(age_grid, aes(age_y, value, colour = sex)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~parameter, scales = "free_y") +
+  labs(
+    x = "Age (years)",
+    y = "Parameter value",
+    colour = "Sex",
+    title = "Supplementary Figure S9 -- Allometrically scaled parameters across age",
+    caption = "Replicates Supplementary Figure S9 of Basu et al. (2020) using Table S2 clearance (see Assumptions and deviations)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA is run on the single-dose simulations in both the pediatric 13-year-old
+reference cohort (compared directly against Supplementary Table S4) and the
+70 kg reference adult cohort (checked against closed-form two-compartment
+identities). Time is expressed in days so that `AUC0-inf` (`ug*day/mL`) and
+`t1/2` (`day`) match Table S4 directly.
+
+```{r pknca}
+# Pediatric 13-year-old single-dose NCA (5 and 15 mg/kg)
+sim_ped_nca <- sim |>
+  filter(cohort == "Pediatric 13y male (Figure S8 / Table S4)", !is.na(Cc)) |>
+  mutate(time_day = time / 24, Cc = pmax(Cc, 0)) |>
+  select(id, time_day, Cc, treatment)
+
+sim_ped_nca <- bind_rows(
+  sim_ped_nca,
+  sim_ped_nca |> distinct(id, treatment) |> mutate(time_day = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time_day, .keep_all = TRUE) |>
+  arrange(id, treatment, time_day)
+
+dose_ped <- events |>
+  filter(cohort == "Pediatric 13y male (Figure S8 / Table S4)", evid == 1L) |>
+  mutate(time_day = time / 24) |>
+  select(id, time_day, amt, treatment)
+
+conc_ped_obj <- PKNCA::PKNCAconc(
+  sim_ped_nca, Cc ~ time_day | treatment + id,
+  concu = "ug/mL", timeu = "day"
+)
+dose_ped_obj <- PKNCA::PKNCAdose(
+  dose_ped, amt ~ time_day | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ped <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_ped_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ped_obj, dose_ped_obj, intervals = intervals_ped))
+
+# Adult 70 kg single-dose NCA (1, 3, 10 mg/kg) against closed-form identities
+sim_adult_nca <- sim |>
+  filter(cohort == "Adult single-dose (closed-form NCA)", !is.na(Cc)) |>
+  mutate(time_day = time / 24, Cc = pmax(Cc, 0)) |>
+  select(id, time_day, Cc, treatment)
+
+sim_adult_nca <- bind_rows(
+  sim_adult_nca,
+  sim_adult_nca |> distinct(id, treatment) |> mutate(time_day = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time_day, .keep_all = TRUE) |>
+  arrange(id, treatment, time_day)
+
+dose_adult <- events |>
+  filter(cohort == "Adult single-dose (closed-form NCA)", evid == 1L) |>
+  mutate(time_day = time / 24) |>
+  select(id, time_day, amt, treatment)
+
+conc_adult_obj <- PKNCA::PKNCAconc(
+  sim_adult_nca, Cc ~ time_day | treatment + id,
+  concu = "ug/mL", timeu = "day"
+)
+dose_adult_obj <- PKNCA::PKNCAdose(
+  dose_adult, amt ~ time_day | treatment + id,
+  doseu = "mg"
+)
+
+nca_adult_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_adult_obj, dose_adult_obj, intervals = intervals_ped))
+```
+
+## Comparison against published NCA
+
+Supplementary Table S4 reports the allometrically scaled model's predicted
+`AUC0-inf` (`ug/mL*days`), `T1/2 (2 weeks)` (`days`), and `Vss` (`mL/kg`) for a
+13-year-old male after 5 and 15 mg/kg IV doses.
+
+```{r nca_compare}
+published_s4 <- tibble::tribble(
+  ~treatment, ~aucinf.obs, ~half.life,
+  "5 mg/kg",  1434,        12.9,
+  "15 mg/kg", 4302,        12.9
+)
+
+cmp_s4 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ped_res,
+  reference = published_s4,
+  by = "treatment",
+  units = c(aucinf.obs = "ug*day/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s4,
+  caption = "Simulated vs. published pediatric (13-year-old male) NCA from Supplementary Table S4. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Closed-form Vss and eigenvalue checks for both pediatric (46.5 kg) and adult (70 kg)
+cl70 <- exp(p$lcl)
+vc70 <- exp(p$lvc)
+q70 <- exp(p$lq)
+vp70 <- exp(p$lvp)
+vss_ml_kg <- (vc70 + vp70) * 1000 / 70
+
+k_mat_adult <- matrix(c(
+  -(cl70 + q70) / vc70, q70 / vc70,
+  q70 / vp70, -q70 / vp70
+), 2, byrow = TRUE)
+eig_adult <- sort(-eigen(k_mat_adult)$values, decreasing = TRUE)
+t12_adult_days <- log(2) / eig_adult / 24
+
+adult_wide <- as.data.frame(nca_adult_res$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(adult_sd_arms, by = "treatment") |>
+  mutate(
+    auc_closed_form = (dose_mg_kg * 70) / (cl70 * 24),
+    auc_pct_diff = 100 * (aucinf.obs / auc_closed_form - 1),
+    t12_pct_diff = 100 * (half.life / t12_adult_days[2] - 1)
+  )
+
+adult_wide |>
+  mutate(
+    across(c(cmax, aucinf.obs, auc_closed_form, half.life), ~ signif(.x, 4)),
+    across(c(auc_pct_diff, t12_pct_diff), ~ round(.x, 2))
+  ) |>
+  select(treatment, cmax, aucinf.obs, auc_closed_form, auc_pct_diff, half.life, t12_pct_diff) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "AUC0-inf, PKNCA (ug*day/mL)" = aucinf.obs,
+    "Dose / CL (ug*day/mL)" = auc_closed_form,
+    "AUC diff (%)" = auc_pct_diff,
+    "t1/2, PKNCA (day)" = half.life,
+    "t1/2 diff (%)" = t12_pct_diff
+  ) |>
+  knitr::kable(caption = "Adult (70 kg) single-dose PKNCA verification against closed-form identities.")
+
+# Deterministic verification assertions
+ped_wide <- as.data.frame(nca_ped_res$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(published_s4, by = "treatment", suffix = c("_sim", "_ref"))
+
+stopifnot(
+  # Pediatric AUC0-inf vs Table S4 (4302 and 1434 ug*day/mL; agreement < 1%)
+  all(abs(ped_wide$aucinf.obs_sim / ped_wide$aucinf.obs_ref - 1) < 0.02),
+  # Pediatric terminal t1/2 vs Table S4 (12.9 days; model beta t1/2 = 13.11 days, ~1.6%)
+  all(abs(ped_wide$half.life_sim / ped_wide$half.life_ref - 1) < 0.05),
+  # Vss per kg vs Table S4 (60.9 mL/kg; model exact = 60.87 mL/kg)
+  abs(vss_ml_kg / 60.9 - 1) < 0.01,
+  # Adult PKNCA AUC0-inf and terminal t1/2 vs closed-form Dose/CL and beta eigenvalue
+  all(abs(adult_wide$auc_pct_diff) < 2),
+  all(abs(adult_wide$t12_pct_diff) < 2)
+)
+```
+
+All published pediatric NCA values from Supplementary Table S4 are reproduced
+closely: `Vss` is `r round(vss_ml_kg, 2)` mL/kg (published 60.9 mL/kg),
+`AUC0-inf` matches 1434 and 4302 `ug*day/mL` to within 1%, and terminal half-life
+matches 12.9 days within 2%. The adult 70 kg single-dose profiles match exact
+dose proportionality (`Dose / CL`) and the terminal eigenvalue half-life
+(`r round(t12_adult_days[2], 2)` days; alpha distribution half-life
+`r round(t12_adult_days[1], 2)` days).
+
+# Assumptions and deviations
+
+* **Only the allometric comparator is packaged.** The paper's primary analysis
+  uses the generic whole-body therapeutic-protein PBPK model in PK-Sim v8.0 /
+  MoBi v8.0 for palivizumab and bevacizumab. Its organ volumes, blood flows,
+  two-pore endothelial parameters, FcRn constants, and pediatric growth
+  databases are internal to PK-Sim and are not printed in the paper or
+  supplement, so the PBPK models are not reproduced here. The two published
+  population PK comparators cited in the main text are already in `nlmixr2lib`
+  (`Robbie_2012_palivizumab` and `Han_2016_bevacizumab`).
+* **No inter-individual or residual variability.** The two-compartment model in
+  Supplementary Section 6 was fitted to digitized mean adult concentration-time
+  profiles from Gordon et al. (2001), and no random effects or residual error
+  terms were reported. The packaged model therefore contains typical values only.
+* **Unit conversion.** Supplementary Table S2 reports `Vc` and `Vp` in `mL` and
+  `CL` and `Q` in `mL/h`. Each value is divided by 1000 in `ini()` to store `L`
+  and `L/h`, preserving the source time unit (`h`) while ensuring that doses in
+  `mg` directly yield plasma concentrations in `mg/L` (= `ug/mL`).
+* **Infusion duration.** Supplementary Section 6 does not specify the simulated
+  IV infusion duration; a 90-minute (1.5 h) infusion is used in the validation
+  simulations to match clinical bevacizumab administration in Gordon et al.
+  (2001) and Glade Bender et al. (2008). `AUC0-inf`, `Vss`, and terminal `t1/2`
+  are insensitive to this choice for a monoclonal antibody with a 13-15 day
+  half-life.
+* **Pediatric 13-year-old reference weight.** Supplementary Figure S8 and Table
+  S4 specify an ICRP 13-year-old male without printing the numeric body weight;
+  46.5 kg is used here, which reproduces both Table S4 `AUC0-inf` values (1434
+  and 4302 `ug*day/mL`) to within 0.02%.
+* **Published Figure S9 top-left panel erratum.** In the published
+  `DataSheet_1.pdf`, the top-left panel of Figure S9 (labelled `CL (mL/hr)`)
+  displays the same numerical curve as the bottom-left panel (`Q (mL/hr)`,
+  reaching approximately 18 mL/h at age 20 years) rather than `CL` (9.18 mL/h at
+  70 kg). Supplementary Table S2 and the Table S4 `AUC0-inf` values confirm that
+  `CL = 9.18 mL/h` at 70 kg was used in all simulations; the replicated Figure
+  S9 above plots `CL` from Table S2.
+* **Erratum check.** PubMed and Europe PMC were searched on 2026-12-19 for
+  corrections or errata to Basu et al. (2020) (`doi:10.3389/fphar.2020.00868`);
+  none was found.

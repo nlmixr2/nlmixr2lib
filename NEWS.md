@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Basu 2020 bevacizumab two-compartment allometric comparator ([doi:10.3389/fphar.2020.00868](https://doi.org/10.3389/fphar.2020.00868)) -- adults with cancer (Gordon 2001) scaled by fixed-exponent body-weight allometry to pediatric cancer patients (0-20 years; Supplementary Information Section 6, Table S2; the paper's PK-Sim whole-body PBPK models are not included).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
