@@ -8802,6 +8802,8 @@ navbar:
         href: articles/Cleary_2023_risdiplam.html
       - text: "Risperidone (Feng 2008)"
         href: articles/Feng_2008_risperidone.html
+      - text: "Risperidone (Laffont 2015)"
+        href: articles/Laffont_2015_risperidone.html
       - text: "Risperidone (Sherwin 2012)"
         href: articles/Sherwin_2012_risperidone.html
       - text: "Risperidone (Storset 2024)"
@@ -13184,6 +13186,7 @@ articles:
   - articles/Lacroix_2025_polymyxinB_mucin
   - articles/Lacy_2018_cabozantinib
   - articles/Lacy_2018_cabozantinib_exposure_response
+  - articles/Laffont_2015_risperidone
   - articles/Laffont_2024_nalmefene
   - articles/Laffont_2024_naloxone
   - articles/Laffont_2025_opioid_overdose_reversal_simulation
