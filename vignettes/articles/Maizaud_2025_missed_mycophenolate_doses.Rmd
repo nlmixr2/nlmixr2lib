@@ -51,9 +51,11 @@ code in the Maizaud 2025 S1 File**, cross-checked against Maizaud 2025 Table 1.
 
 **van Hest 2005 has since been read.** Its equations 3, 6 and 7 and its Table II
 are now the source of record for `vanHest_2005_mycophenolic_acid`, and they
-contradict the S1 re-implementation on three points, each corrected in the model
-file: the direction of the sex effect, the MMF-to-MPA dose conversion, and the
-scale of the residual error. [Errata](#errata) gives the quotations, the
+contradict the S1 re-implementation on four points, each corrected in the model
+file: the direction of the sex effect, the MMF-to-MPA dose conversion, the
+scale of the residual error, and the inter-occasion variances, which the S1
+re-implementation took from Table II's **structural**-model column rather than
+its **final**-model column. [Errata](#errata) gives the quotations, the
 corrections and what each one moves. **Rong 2019 is still unobtained**, so that
 model remains an S1 transcription.
 
@@ -159,6 +161,56 @@ tibble::tribble(
 .x <- c(0.99, 0.18, 1.08, 0.23, 0.27, 1.08, 0.89, 0.77, 0.84, 0.30, 0.93, 0.62, 0.29)^2
 .y <- c(0.98, 0.03, 1.16, 0.05, 0.07, 1.16, 0.802, 0.602, 0.712, 0.091, 0.86, 0.384, 0.084)
 stopifnot(length(.x) == 13L, all(abs(.x - .y) < 0.02))
+```
+
+**What the cross-check cannot see: which column of van Hest Table II a value came
+from.** Table II prints every random effect as a CV% twice over, once for the
+structural model (OFV 378.1) and once for the final model (OFV -338.8), and the
+**final** model is the model of record. The paper states no CV formula, so the
+convention has to be recovered from the numbers: `sqrt(exp(variance) - 1)`
+reproduces all four printed final-model interpatient CVs from the S1 variances,
+while `sqrt(variance)` misses them by 20 points or more on the three large terms.
+Applying that convention to the S1 `kappa` variances returns the **structural**
+column, not the final one, so the three `kappa` rows above are the only entries in
+the table that both sources get from the wrong column -- they agree with each
+other precisely because Table 1 was made from the same S1 code.
+
+```{r kappa-column}
+kappa_cv <- function(v) 100 * sqrt(exp(v) - 1)
+kappa_var <- function(pct) log(1 + (pct / 100)^2)
+
+knitr::kable(
+  tibble::tibble(
+    Parameter = c(rep("IIV (eta)", 4), rep("IOV (kappa)", 3)),
+    Term = c("ka", "V1/F", "V2/F", "CL/F", "ka", "V1/F", "CL/F"),
+    `S1 variance` = c(0.802, 0.602, 0.712, 0.091, 0.86, 0.384, 0.084),
+    `-> CV%` = round(kappa_cv(c(0.802, 0.602, 0.712, 0.091, 0.86, 0.384, 0.084)), 1),
+    `Table II structural` = c(136, 126, 114, 35, 117, 69, 30),
+    `Table II final` = c(111, 91, 102, 31, 116, 53, 20),
+    `S1 column` = c(rep("final", 4), rep("STRUCTURAL", 3))
+  ),
+  caption = "The S1 File takes the four interpatient variances from van Hest Table II's final-model column and the three inter-occasion variances from its structural-model column."
+)
+```
+
+```{r kappa-column-gate, include = FALSE}
+# The convention: sqrt(exp(v) - 1) must recover all four printed final-model IIV
+# CVs from the S1 variances, to the paper's own rounding.
+stopifnot(all(abs(round(kappa_cv(c(0.802, 0.602, 0.712, 0.091))) - c(111, 91, 102, 31)) < 1))
+# The S1 kappa variances land on the structural column, not the final one.
+stopifnot(all(abs(round(kappa_cv(c(0.86, 0.384, 0.084))) - c(117, 69, 30)) <= 1))
+stopifnot(all(abs(round(kappa_cv(c(0.86, 0.384, 0.084))) - c(116, 53, 20)) >= 1))
+# The model file carries the final-model column, derived from the printed CV%.
+.iov <- ui_vanhest$iniDf
+.got <- vapply(c("etaiov_ka_1", "etaiov_vc_1", "etaiov_cl_1"),
+               function(n) .iov$est[.iov$name == n], numeric(1))
+stopifnot(all(abs(.got - kappa_var(c(116, 53, 20))) < 1e-12))
+# and all nine occasions of each parameter share that variance.
+for (p in c("ka", "vc", "cl")) {
+  .nm <- paste0("etaiov_", p, "_", 1:9)
+  stopifnot(all(.nm %in% .iov$name),
+            length(unique(.iov$est[match(.nm, .iov$name)])) == 1L)
+}
 ```
 
 # Virtual cohort
@@ -777,7 +829,7 @@ stopifnot(nrow(half_dose) >= 3L, all(half_dose$rel_pct > 0), all(half_dose$rel_p
 
 `vanHest_2005_mycophenolic_acid` was built from the Maizaud 2025 S1 File before
 the primary was in hand. van Hest 2005 contradicts that re-implementation on
-three points, and the model file follows the primary on all three. Nothing
+four points, and the model file follows the primary on all four. Nothing
 about the renal, albumin or ciclosporin terms changed: equations 6 and 7 print
 `(CLCR/48)^-0.62` and `(Alb/30)^-1.13` on V1 and `(CLCR/48)^-0.12`,
 `(Alb/30)^-1.07`, `(CsA/450)^0.31` on CL, exactly as packaged, and equation 7's
@@ -820,6 +872,36 @@ coefficient of variation, not 0.45 mg/L. The model carries
 vignette, which reports `Cc`, the individual prediction; it changes the spread
 of a simulated observation, from a flat 0.45 mg/L (7% at a typical peak, 68% at
 a typical trough) to a constant 47%.
+
+**4. The inter-occasion variances are the structural model's, not the final
+model's.** Table II prints each random effect twice, for the structural model
+(OFV 378.1) and for the final model (OFV -338.8); the final model is the one the
+paper reports, and the one every other value in this file comes from. Its
+`kappa` row reads ka **116%** (CV 11), V1 **53%** (17) and CL **20%** (11)
+against the structural model's 117%, 69% and 30%. The S1 File's 0.86, 0.384 and
+0.084 return 117%, 68% and 30% under the paper's own CV convention -- the
+structural column. The model now derives the variances from the printed
+final-model percentages instead, `log(1 + CV^2)`:
+`log(1 + 1.16^2) = 0.8525`, `log(1 + 0.53^2) = 0.2476` and
+`log(1 + 0.20^2) = 0.0392`. Because these are variances, no individual or
+typical prediction moves at all; what changes is simulated spread. The
+occasion-to-occasion CV itself falls from 117% to 116% on `ka`, from 68% to 53%
+on `V1/F` and from 30% to 20% on `CL/F`. With a single occasion the `kappa`
+terms instead act as extra between-subject variability, and the total CV falls
+from 207% to 206% on `ka`, from 130% to 116% on `V1/F` and from 44% to 37% on
+`CL/F`; since a mean AUC scales with `exp(var/2)` of the log-clearance, the mean
+simulated AUC of a one-occasion cohort drops by about 2.2%, which is inside this
+vignette's Monte Carlo noise.
+
+**The expansion is to the paper's own nine occasions.** van Hest 2005 sampled on
+days 3, 7, 11, 21, 28, 56, 84, 112 and 140 after transplantation (Sampling
+Procedure), and the model declares all nine, occasion 1 carrying the estimated
+variance and occasions 2-9 fixed equal to it per the NONMEM
+`$OMEGA BLOCK(1) SAME` convention. No free parameter is added -- there are still
+exactly three estimated IOV variances, one per parameter -- so nothing about
+identifiability changes; what changes is that an event table with a genuine
+`OCC` of 2 through 9 now draws a distinct IOV term for each, instead of
+collapsing every occasion past the second onto no IOV at all.
 
 ```{r errata-gates}
 # The corrected model against the printed equations. A typical subject with
@@ -905,14 +987,15 @@ stopifnot(abs(auc_1000 / auc_equiv - MMF_TO_MPA) < 1e-6)
   example, if Rong 2019 also reported a joint MPA/MPAG/AcMPAG parent-metabolite
   model that Maizaud reduced to MPA-only-with-metabolite-covariates.
 - **van Hest 2005 has since been obtained and read.** It is the source of record
-  for `vanHest_2005_mycophenolic_acid`, and it corrected three values the S1
+  for `vanHest_2005_mycophenolic_acid`, and it corrected four values the S1
   re-implementation had wrong -- see [Errata](#errata). The cross-check between
-  the S1 code and Maizaud 2025 Table 1 did not catch any of the three: the sex
-  direction and the dose conversion are not quantities Table 1 states, and
+  the S1 code and Maizaud 2025 Table 1 did not catch any of the four: the sex
+  direction and the dose conversion are not quantities Table 1 states,
   Table 1's own label for the residual error ("Original additive error", in
-  mg/L) carries the same misreading as the S1 `[SIGMA]` block. Two
-  transcriptions agreeing is weaker evidence than it looks when one was made
-  from the other.
+  mg/L) carries the same misreading as the S1 `[SIGMA]` block, and Table 1's
+  `kappa` entries are the same structural-model column the S1 `[OMEGA]` block
+  took them from. Two transcriptions agreeing is weaker evidence than it looks
+  when one was made from the other.
 - **Rong 2019 is still unobtained**, so that model remains an S1 transcription
   and should be re-verified against the primary when it is acquired.
 
@@ -944,13 +1027,14 @@ stopifnot(abs(auc_1000 / auc_equiv - MMF_TO_MPA) < 1e-6)
   ratio formed in `model()`. Both AUCs are normalised by the same MMF dose, so the
   normalisation cancels and the computed ratio (11.11) equals the paper's covariate
   exactly.
-- **van Hest's inter-occasion variability is declared with two occasions.** The
-  paper reports IOV (its `kappa` terms, equation 2) on Ka, V1/F and CL/F over
+- **van Hest's inter-occasion variability is declared with all nine occasions.**
+  The paper reports IOV (its `kappa` terms, equation 2) on Ka, V1/F and CL/F over
   **nine** sampling occasions -- days 3, 7, 11, 21, 28, 56, 84, 112 and 140 after
-  transplantation. The
-  model declares the minimal two-occasion expansion, with occasion 2 fixed equal to
-  occasion 1 (the NONMEM `$OMEGA BLOCK(1) SAME` convention every shipped
-  nlmixr2lib IOV model uses), decomposed inside `model()` via an `OCC` column.
+  transplantation -- and the model declares all nine, occasion 1 carrying the
+  estimated variance and occasions 2-9 fixed equal to it (the NONMEM
+  `$OMEGA BLOCK(1) SAME` convention every shipped nlmixr2lib IOV model uses),
+  decomposed inside `model()` via an `OCC` column, following the nine-occasion
+  `Koopman_2023_factorix` precedent. Records with `OCC` outside 1-9 carry no IOV.
   This vignette passes `OCC = 1` throughout, which draws exactly one IOV term per
   subject and so reproduces the S1 File's behaviour precisely -- S1 adds the
   `kappa` draws inside the same `exp()` as the IIV and does not vary them by
