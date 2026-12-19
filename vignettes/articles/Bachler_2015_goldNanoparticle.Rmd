@@ -1,0 +1,710 @@
+---
+title: "Gold nanoparticles PBPK (Bachler 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gold nanoparticles PBPK (Bachler 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui_rat <- rxode2::rxode(readModelDb("Bachler_2015_goldNanoparticle_rat_pbpk"))
+ui_mouse <- rxode2::rxode(readModelDb("Bachler_2015_goldNanoparticle_mouse_pbpk"))
+```
+
+* Citation: `r ui_rat$reference`
+* Rat model (`Bachler_2015_goldNanoparticle_rat_pbpk`): `r ui_rat$description`
+* Mouse model (`Bachler_2015_goldNanoparticle_mouse_pbpk`): `r ui_mouse$description`
+* Article: [Particle and Fibre Toxicology (2015) 12:18](https://doi.org/10.1186/s12989-015-0090-8)
+* Supplement (Additional file 1): [Supplementary Material PDF](https://static-content.springer.com/esm/art%3A10.1186%2Fs12989-015-0090-8/MediaObjects/12989_2015_90_MOESM1_ESM.pdf)
+
+# Population
+
+Bachler et al. (2015) adapted their whole-body capillary-permeability-limited
+nanoparticle PBPK framework (originally developed for titanium dioxide
+nanoparticles) to simulate the pulmonary absorption and organ biodistribution
+of gold nanoparticles (AuNP) in two rodent species, paired with two published
+in vivo studies summarized in Additional file 1 Table S1 and Table S3:
+
+* **Rat (`Bachler_2015_goldNanoparticle_rat_pbpk`):** Female Wistar-Kyoto rats
+  (reference body weight 0.250 kg; cardiac output 0.110 L/min; blood mass
+  0.016 kg; n = 4 rats per size/time point) exposed by 1-minute intratracheal
+  instillation to radiolabelled AuNPs of diameters 1.4 nm (0.65 +/- 0.10 ng/cm^2),
+  2.8 nm (0.20 +/- 0.03 ng/cm^2), 5 nm (8.63 +/- 0.50 ng/cm^2), 18 nm
+  (0.63 +/- 0.05 ng/cm^2), and 80 nm (4.40 +/- 0.15 ng/cm^2) over a 4000 cm^2
+  lung surface area, plus an exploratory 200 nm cohort (Kreyling et al. 2014).
+  The 18 nm dataset calibrated the organ-to-blood return rate, lung deposition
+  storage rate, and 18 nm pulmonary translocation rate; the remaining sizes
+  used the same size-independent distribution and excretion constants with
+  size-specific pulmonary translocation rates.
+* **Mouse (`Bachler_2015_goldNanoparticle_mouse_pbpk`):** Female C57BL/6 mice
+  (reference body weight 0.020 kg; cardiac output 0.0140 L/min; blood mass
+  0.0018 kg; n = 4 mice) exposed by 2-hour inhalation to spark-generated 20 nm
+  AuNPs at a pulmonary deposition rate of 13.5 ng/min (1620 ng; reported in
+  Table S8 footnote c as 1.7 ug or 3.31 ng/cm^2; Schleh et al. 2013).
+
+The same metadata are stored programmatically in each model's `population`
+list (`rxode2::rxode(readModelDb("<model>"))$population`).
+
+# Source trace
+
+Every parameter value and differential equation is traced in-file in
+`inst/modeldb/specificDrugs/Bachler_2015_goldNanoparticle_rat_pbpk.R` and
+`inst/modeldb/specificDrugs/Bachler_2015_goldNanoparticle_mouse_pbpk.R`.
+The tables below summarize the complete provenance from Additional file 1
+Chapter 4 (Tables S3-S8 and Equation S1).
+
+| Parameter / equation | Rat value (SD) | Mouse value (SD) | Units | Source location |
+|---|---|---|---|---|
+| `bw` | 0.250 (fixed) | 0.020 (fixed) | kg | Table S3 (Davies & Morris 1993) |
+| `qc` | 0.110 (0.016) | 0.0140 (0.0029) | L/min | Table S3 (Brown et al. 1997) |
+| `v_blood` | 0.016 (0.001) | 0.0018 (0.0001) | L (kg at 1 kg/L) | Table S3 (Lee & Blaufox 1985; Riches et al. 1973) |
+| `fv_liver` | 0.0366 (0.0065) | 0.0549 (0.0132) | fraction | Table S3 (Weight [%]/100) |
+| `fv_kidney` | 0.0073 (0.0011) | 0.0167 (0.0017) | fraction | Table S3 (Weight [%]/100) |
+| `fv_spleen` | 0.0020 (0.0005) | 0.0035 (0.0016) | fraction | Table S3 (Weight [%]/100) |
+| `fv_heart` | 0.0033 (0.0004) | 0.0050 (0.0007) | fraction | Table S3 (Weight [%]/100) |
+| `fv_brain` | 0.0057 (0.0014) | 0.0165 (0.0026) | fraction | Table S3 (Weight [%]/100) |
+| `fv_lung` | 0.0050 (0.0009) | 0.0073 (0.0008) | fraction | Table S3 (Weight [%]/100) |
+| `fv_remainder` | 0.9401 (0.0068) | 0.8961 (0.0137) | fraction | Table S3 (Weight [%]/100) |
+| `fq_liver` | 0.1830 (0.0250) | 0.1610 (0.0020) | fraction | Table S3 (Blood Flow [%]/100) |
+| `fq_kidney` | 0.1410 (0.0190) | 0.0910 (0.0290) | fraction | Table S3 (Blood Flow [%]/100) |
+| `fq_spleen` | 0.0085 (0.0026) | 0.0113 (0.0034) | fraction | Table S3 (Davies & Morris 1993) |
+| `fq_heart` | 0.0510 (0.0010) | 0.0660 (0.0090) | fraction | Table S3 (Blood Flow [%]/100) |
+| `fq_brain` | 0.0200 (0.0030) | 0.0330 (0.0030) | fraction | Table S3 (Blood Flow [%]/100) |
+| `fq_lung` | 0.0210 (0.0040) | 0.0192 (0.0087) | fraction | Table S3 (rat: Brown; mouse: Stott et al. 1983) |
+| `fq_remainder` | 0.7285 (0.0319) | 0.7596 (0.0320) | fraction | Table S3 (Blood Flow [%]/100) |
+| `b_trans_ct1` (brain, heart, lung) | 0.622e-4 (0.194e-4) | 0.622e-4 (0.194e-4) | unitless | Table S5 (TiO2 PBPK, CT1) |
+| `b_trans_ct2` (kidneys) | 4.97e-4 (2.31e-4) | 4.97e-4 (2.31e-4) | unitless | Table S5 (TiO2 PBPK, CT2) |
+| `b_trans_ct3` (liver, spleen) | 9.95e-4 (2.74e-4) | 9.95e-4 (2.74e-4) | unitless | Table S5 (TiO2 PBPK, CT3) |
+| `b_trans_ct4` (remainder) | 34.2e-4 (4.09e-4) | 34.2e-4 (4.09e-4) | unitless | Table S5 (TiO2 PBPK, CT4) |
+| `b_trans_bile` (biliary excretion) | 61.3e-4 (3.28e-4) | 61.3e-4 (3.28e-4) | unitless | Table S5 (TiO2 PBPK) |
+| `b_trans_urine` (urinary excretion) | 1.55e-4 (0.0830e-4) | 1.55e-4 (0.0830e-4) | unitless | Table S5 (TiO2 PBPK) |
+| `k_organ_blood` | 33.0e-4 (11.3e-4) | 33.0e-4 (11.3e-4) | 1/min | Table S5 (calibrated on rat 18 nm) |
+| `f_bbb` | 0.1 (fixed) | 0.1 (fixed) | unitless | Table S5 footnote c (brain return / 10) |
+| `k_storage_lung` | 300e-4 (120e-4) | 300e-4 (120e-4) | 1/min | Table S6 (calibrated on rat 18 nm) |
+| `k_lung_blood` (default) | 1.30e-4 (0.125e-4) [18 nm] | 5.93e-4 (0.570e-4) [20 nm] | 1/min | Table S6 (Kreyling 18 nm; Schleh 20 nm) |
+| `k_lung_blood` (other rat sizes) | 1.4 nm: 76.7e-4 (7.38e-4); 2.8 nm: 36.4e-4 (3.50e-4); 5 nm: 2.29e-4 (0.220e-4); 80 nm: 0.631e-4 (0.0606e-4); 200 nm: 0.568e-4 (0.0546e-4) | n/a | 1/min | Table S6 (Kreyling et al. 2014) |
+| `k_blood_<organ> = b_trans * Q_organ / V_blood` | n/a | n/a | 1/min | Equation S1 and Table S8 |
+| 12 mass-balance ODEs (`depot_lung`, `depot_lung_deep`, `a_blood`, 7 organs, `a_bile`, `a_urine`) | n/a | n/a | ng/min | Table S8 and Figure 2 |
+
+# Simulation
+
+Because the PBPK equations are linear in gold mass, dosing 100 ng into
+`depot_lung` over 1 minute (intratracheal instillation, Table S8 footnote c)
+yields organ concentrations in `ng/g` that are numerically identical to
+`% dose/g organ` and cumulative amounts in `ng` that equal `% dose`. For the
+mouse 2-hour inhalation scenario of Schleh et al. (2013), `depot_lung`
+receives 1620 ng at a constant rate of 13.5 ng/min over 120 minutes.
+
+In addition to deterministic typical-value solves, we perform a 200-iteration
+log-normal Monte Carlo parameter propagation matching Bachler et al.'s
+uncertainty analysis (Methods; Tables S3, S5, and S6) to reproduce the
+uncertainty intervals shown in Figures 5c, S8, S9, and S13.
+
+```{r simulate}
+mod_rat <- readModelDb("Bachler_2015_goldNanoparticle_rat_pbpk")
+mod_mouse <- readModelDb("Bachler_2015_goldNanoparticle_mouse_pbpk")
+
+# Dense observation grid from 0 to 72 h (in minutes), including exact
+# benchmark times (1, 2, 3, 8, 24, 48, 72 h).
+obs_min <- sort(unique(c(
+  0, 1, 2, 5, 10, 15, 30, 45,
+  seq(60, 180, by = 15),
+  seq(240, 1440, by = 60),
+  seq(1800, 4320, by = 180)
+)))
+
+make_events <- function(amt, dur, obs_times, treatment, id = 1L) {
+  doses <- tibble::tibble(
+    id = id,
+    time = 0,
+    amt = amt,
+    dur = dur,
+    evid = 1L,
+    cmt = "depot_lung",
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "a_blood",
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Deterministic rat solves across all Kreyling sizes (100 ng = 100% dose)
+rat_sizes <- tibble::tribble(
+  ~size_nm, ~treatment,          ~k_lung_blood, ~is_200nm,
+  1.4,      "Rat 1.4 nm (100 ng)",  76.7e-4,    FALSE,
+  2.8,      "Rat 2.8 nm (100 ng)",  36.4e-4,    FALSE,
+  5.0,      "Rat 5 nm (100 ng)",    2.29e-4,    FALSE,
+  18.0,     "Rat 18 nm (100 ng)",   1.30e-4,    FALSE,
+  80.0,     "Rat 80 nm (100 ng)",   0.631e-4,   FALSE,
+  200.0,    "Rat 200 nm (100 ng)",  0.568e-4,   TRUE
+)
+
+solve_rat_size <- function(k_lb, trt, is_200nm = FALSE, id_val = 1L) {
+  m <- mod_rat
+  if (is_200nm) {
+    # Table S5 footnote b: exploratory 200 nm model replaces liver CT3 with CT2
+    # and biliary excretion constant with urinary excretion constant.
+    m <- m |> rxode2::ini(
+      k_lung_blood = k_lb,
+      b_trans_ct3 = 4.97e-4,
+      b_trans_bile = 1.55e-4
+    )
+  } else {
+    m <- m |> rxode2::ini(k_lung_blood = k_lb)
+  }
+  ev <- make_events(amt = 100, dur = 1, obs_times = obs_min, treatment = trt, id = id_val)
+  out <- rxode2::rxSolve(
+    m, events = ev, keep = "treatment",
+    rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+  )
+  if (is.null(out$id)) out$id <- id_val
+  out
+}
+
+sim_rat_list <- lapply(seq_len(nrow(rat_sizes)), function(i) {
+  df <- solve_rat_size(
+    k_lb = rat_sizes$k_lung_blood[i],
+    trt = rat_sizes$treatment[i],
+    is_200nm = rat_sizes$is_200nm[i],
+    id_val = i
+  )
+  df$size_nm <- rat_sizes$size_nm[i]
+  df
+})
+sim_rat_all <- dplyr::bind_rows(sim_rat_list)
+
+# 2. Deterministic mouse 20 nm solve (Schleh et al. 2013: 13.5 ng/min x 120 min)
+dose_mouse_ng <- 13.5 * 120
+ev_mouse <- make_events(
+  amt = dose_mouse_ng,
+  dur = 120,
+  obs_times = obs_min,
+  treatment = "Mouse 20 nm (1620 ng, 2 h inh)",
+  id = 10L
+)
+sim_mouse <- rxode2::rxSolve(
+  mod_mouse, events = ev_mouse, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+if (is.null(sim_mouse$id)) sim_mouse$id <- 10L
+
+# Verify strict mass conservation and non-negativity across all solves
+check_mass_balance <- function(df, dose_expected) {
+  tot <- df$depot_lung + df$depot_lung_deep + df$a_blood +
+    df$a_liver + df$a_kidney + df$a_spleen + df$a_heart +
+    df$a_brain + df$a_lung + df$a_remainder + df$a_bile + df$a_urine
+  post <- df$time >= 120
+  rel_err <- max(abs(tot[post] - dose_expected) / dose_expected)
+  stopifnot(rel_err < 1e-6)
+  stopifnot(all(df$Cc >= -1e-6 * max(df$Cc, na.rm = TRUE)))
+  rel_err
+}
+
+mb_rat <- check_mass_balance(dplyr::filter(sim_rat_all, size_nm == 18), 100)
+mb_mouse <- check_mass_balance(sim_mouse, dose_mouse_ng)
+```
+
+```{r monte-carlo}
+# Log-normal Monte Carlo uncertainty propagation (n = 200 draws per species,
+# matching the <= 200 cohort budget) using the published mean +/- SD values
+# from Additional file 1 Tables S3, S5, and S6.
+set.seed(20150627)
+
+rlnorm_ms <- function(n, mean, sd) {
+  sigma2 <- log(1 + (sd / mean)^2)
+  mu <- log(mean) - 0.5 * sigma2
+  rlnorm(n, meanlog = mu, sdlog = sqrt(sigma2))
+}
+
+n_mc <- 200L
+mc_obs_min <- c(0, 15, 30, 60, 120, 180, 360, 480, 960, 1440, 2880, 4320)
+
+sample_shared_mc <- function(n) {
+  tibble::tibble(
+    b_trans_ct1 = rlnorm_ms(n, 0.622e-4, 0.194e-4),
+    b_trans_ct2 = rlnorm_ms(n, 4.97e-4, 2.31e-4),
+    b_trans_ct3 = rlnorm_ms(n, 9.95e-4, 2.74e-4),
+    b_trans_ct4 = rlnorm_ms(n, 34.2e-4, 4.09e-4),
+    b_trans_bile = rlnorm_ms(n, 61.3e-4, 3.28e-4),
+    b_trans_urine = rlnorm_ms(n, 1.55e-4, 0.0830e-4),
+    k_organ_blood = rlnorm_ms(n, 33.0e-4, 11.3e-4),
+    f_bbb = 0.1,
+    k_storage_lung = rlnorm_ms(n, 300e-4, 120e-4)
+  )
+}
+
+params_rat_mc <- dplyr::bind_cols(
+  tibble::tibble(
+    bw = 0.250,
+    qc = rlnorm_ms(n_mc, 0.110, 0.016),
+    v_blood = rlnorm_ms(n_mc, 0.016, 0.001),
+    fv_liver = rlnorm_ms(n_mc, 0.0366, 0.0065),
+    fv_kidney = rlnorm_ms(n_mc, 0.0073, 0.0011),
+    fv_spleen = rlnorm_ms(n_mc, 0.0020, 0.0005),
+    fv_heart = rlnorm_ms(n_mc, 0.0033, 0.0004),
+    fv_brain = rlnorm_ms(n_mc, 0.0057, 0.0014),
+    fv_lung = rlnorm_ms(n_mc, 0.0050, 0.0009),
+    fv_remainder = rlnorm_ms(n_mc, 0.9401, 0.0068),
+    fq_liver = rlnorm_ms(n_mc, 0.1830, 0.0250),
+    fq_kidney = rlnorm_ms(n_mc, 0.1410, 0.0190),
+    fq_spleen = rlnorm_ms(n_mc, 0.0085, 0.0026),
+    fq_heart = rlnorm_ms(n_mc, 0.0510, 0.0010),
+    fq_brain = rlnorm_ms(n_mc, 0.0200, 0.0030),
+    fq_lung = rlnorm_ms(n_mc, 0.0210, 0.0040),
+    fq_remainder = rlnorm_ms(n_mc, 0.7285, 0.0319),
+    k_lung_blood = rlnorm_ms(n_mc, 1.30e-4, 0.125e-4)
+  ),
+  sample_shared_mc(n_mc)
+)
+
+params_mouse_mc <- dplyr::bind_cols(
+  tibble::tibble(
+    bw = 0.020,
+    qc = rlnorm_ms(n_mc, 0.0140, 0.0029),
+    v_blood = rlnorm_ms(n_mc, 0.0018, 0.0001),
+    fv_liver = rlnorm_ms(n_mc, 0.0549, 0.0132),
+    fv_kidney = rlnorm_ms(n_mc, 0.0167, 0.0017),
+    fv_spleen = rlnorm_ms(n_mc, 0.0035, 0.0016),
+    fv_heart = rlnorm_ms(n_mc, 0.0050, 0.0007),
+    fv_brain = rlnorm_ms(n_mc, 0.0165, 0.0026),
+    fv_lung = rlnorm_ms(n_mc, 0.0073, 0.0008),
+    fv_remainder = rlnorm_ms(n_mc, 0.8961, 0.0137),
+    fq_liver = rlnorm_ms(n_mc, 0.1610, 0.0020),
+    fq_kidney = rlnorm_ms(n_mc, 0.0910, 0.0290),
+    fq_spleen = rlnorm_ms(n_mc, 0.0113, 0.0034),
+    fq_heart = rlnorm_ms(n_mc, 0.0660, 0.0090),
+    fq_brain = rlnorm_ms(n_mc, 0.0330, 0.0030),
+    fq_lung = rlnorm_ms(n_mc, 0.0192, 0.0087),
+    fq_remainder = rlnorm_ms(n_mc, 0.7596, 0.0320),
+    k_lung_blood = rlnorm_ms(n_mc, 5.93e-4, 0.570e-4)
+  ),
+  sample_shared_mc(n_mc)
+)
+
+ev_rat_mc <- make_events(amt = 100, dur = 1, obs_times = mc_obs_min, treatment = "Rat 18 nm MC")
+ev_mouse_mc <- make_events(amt = dose_mouse_ng, dur = 120, obs_times = mc_obs_min, treatment = "Mouse 20 nm MC")
+
+sim_rat_mc <- rxode2::rxSolve(
+  mod_rat, params = params_rat_mc, events = ev_rat_mc,
+  rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+)
+sim_mouse_mc <- rxode2::rxSolve(
+  mod_mouse, params = params_mouse_mc, events = ev_mouse_mc,
+  rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+)
+```
+
+# Replicate published figures
+
+## Figure 5c and Figure S9: Pulmonary translocation kinetics (0-72 h)
+
+In Kreyling et al. (2014), biliary-excreted AuNPs in the GI tract and feces
+could not be separated from mucociliary-cleared AuNPs, so the raw in vivo
+translocation fraction (sum of blood, secondary organs, and urine) declined
+between 1 h and 24 h. Including the PBPK biliary compartment (`a_bile`) recovers
+the total translocated fraction (`Atranslocated / dose`), which reaches steady
+state within ~3 hours after exposure.
+
+```{r figure-5c-s9, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 5c and Figure S9 of Bachler et al. (2015)
+rat_mc_sum <- sim_rat_mc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    total_mean = mean(Atranslocated),
+    total_sd = sd(Atranslocated),
+    unadj_mean = mean(Asecondary),
+    unadj_sd = sd(Asecondary),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(time_h = time / 60)
+
+mouse_mc_sum <- sim_mouse_mc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    total_mean = mean(Atranslocated / dose_mouse_ng * 100),
+    total_sd = sd(Atranslocated / dose_mouse_ng * 100),
+    unadj_mean = mean(Asecondary / dose_mouse_ng * 100),
+    unadj_sd = sd(Asecondary / dose_mouse_ng * 100),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(time_h = time / 60)
+
+plot_trans <- dplyr::bind_rows(
+  rat_mc_sum |> dplyr::transmute(
+    time_h,
+    mean_pct = total_mean,
+    ymin = pmax(0, total_mean - total_sd),
+    ymax = total_mean + total_sd,
+    series = "Rat 18 nm (total, PBPK-adjusted)"
+  ),
+  rat_mc_sum |> dplyr::transmute(
+    time_h,
+    mean_pct = unadj_mean,
+    ymin = pmax(0, unadj_mean - unadj_sd),
+    ymax = unadj_mean + unadj_sd,
+    series = "Rat 18 nm (excluding biliary excretion)"
+  ),
+  mouse_mc_sum |> dplyr::transmute(
+    time_h,
+    mean_pct = total_mean,
+    ymin = pmax(0, total_mean - total_sd),
+    ymax = total_mean + total_sd,
+    series = "Mouse 20 nm (2 h inhalation, total)"
+  )
+)
+
+ggplot(plot_trans, aes(x = time_h, y = mean_pct, color = series, fill = series)) +
+  geom_ribbon(aes(ymin = ymin, ymax = ymax), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time post-exposure start (h)",
+    y = "Translocation fraction (% of deposited dose)",
+    color = NULL,
+    fill = NULL,
+    title = "Pulmonary translocation kinetics (mean +/- SD, 200 MC iterations)",
+    caption = "Replicates Figures 5c and S9 of Bachler et al. (2015)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5b and Figure S11: Size-dependent translocation in rats at 24 h
+
+```{r figure-5b-s11, fig.width = 7, fig.height = 4.2}
+# Replicates Figure 5b and Figure S11 of Bachler et al. (2015)
+rat_24h <- sim_rat_all |>
+  dplyr::filter(time == 1440) |>
+  dplyr::transmute(
+    size_nm,
+    total_pct = Atranslocated,
+    unadj_pct = Asecondary,
+    lung_pct_per_g = Clung
+  )
+
+rat_24h_long <- rat_24h |>
+  tidyr::pivot_longer(
+    cols = c(total_pct, unadj_pct),
+    names_to = "metric",
+    values_to = "translocation_pct"
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      metric,
+      total_pct = "Total translocated (PBPK-adjusted)",
+      unadj_pct = "Excluding biliary excretion"
+    )
+  )
+
+ggplot(rat_24h_long, aes(x = size_nm, y = translocation_pct, color = metric)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.4) +
+  scale_y_log10() +
+  labs(
+    x = "AuNP diameter (nm)",
+    y = "Translocation fraction at 24 h (% dose)",
+    color = NULL,
+    title = "Size-dependent 24 h pulmonary translocation in rats (1.4-200 nm)",
+    caption = "Replicates Figures 5b and S11 of Bachler et al. (2015). 200 nm uses the exploratory reduced-biliary scenario (Table S5 footnote b)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure S8 and Figure S10: Rat 18 nm organ biodistribution (1, 3, and 24 h)
+
+```{r figure-s8, fig.width = 7, fig.height = 4.5}
+# Replicates organ level trajectories of Figures S8 and S10 (Bachler et al. 2015)
+rat18_bench <- sim_rat_all |>
+  dplyr::filter(size_nm == 18, time %in% c(60, 180, 1440)) |>
+  dplyr::mutate(time_h = factor(paste0(time / 60, " h"), levels = c("1 h", "3 h", "24 h"))) |>
+  dplyr::select(time_h, Cc, Cliver, Ckidney, Cspleen, Cheart, Cbrain, Cremainder, a_urine) |>
+  tidyr::pivot_longer(
+    cols = -time_h,
+    names_to = "organ",
+    values_to = "level"
+  ) |>
+  dplyr::mutate(
+    organ = dplyr::recode(
+      organ,
+      Cc = "Blood",
+      Cliver = "Liver",
+      Ckidney = "Kidneys",
+      Cspleen = "Spleen",
+      Cheart = "Heart",
+      Cbrain = "Brain",
+      Cremainder = "Remainder",
+      a_urine = "Urine (% dose)"
+    )
+  )
+
+ggplot(rat18_bench, aes(x = organ, y = level, fill = time_h)) +
+  geom_col(position = "dodge") +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Predicted Au level (% dose/g organ; urine: % dose)",
+    fill = "Time post-instillation",
+    title = "Rat 18 nm AuNP organ biodistribution at 1, 3, and 24 h",
+    caption = "Replicates modelled organ values in Figure S8 of Bachler et al. (2015)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+## Figure S13: Mouse 20 nm organ biodistribution after 2-hour inhalation
+
+```{r figure-s13, fig.width = 7, fig.height = 4.5}
+# Replicates Figure S13 of Bachler et al. (2015): 20 nm AuNP in mice immediately
+# after 2 h inhalation (13.5 ng/min, total 1620 ng).
+mouse_2h_mc <- sim_mouse_mc |>
+  dplyr::filter(time == 120) |>
+  dplyr::select(Clung, Cc, Cspleen, Cremainder, Cliver, Ckidney, Cheart, Cbrain, a_bile, a_urine) |>
+  tidyr::pivot_longer(cols = dplyr::everything(), names_to = "compartment", values_to = "value") |>
+  dplyr::group_by(compartment) |>
+  dplyr::summarise(
+    mean_val = mean(value),
+    sd_val = sd(value),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    label = dplyr::recode(
+      compartment,
+      Clung = "Lung",
+      Cc = "Blood",
+      Cspleen = "Spleen",
+      Cremainder = "Remainder",
+      Cliver = "Liver",
+      Ckidney = "Kidneys",
+      Cheart = "Heart",
+      Cbrain = "Brain",
+      a_bile = "Feces [ng]",
+      a_urine = "Urine [ng]"
+    ),
+    label = factor(label, levels = c(
+      "Lung", "Blood", "Spleen", "Remainder", "Liver",
+      "Kidneys", "Heart", "Brain", "Feces [ng]", "Urine [ng]"
+    ))
+  )
+
+ggplot(mouse_2h_mc, aes(x = label, y = mean_val)) +
+  geom_col(fill = "grey55") +
+  geom_errorbar(
+    aes(ymin = pmax(1e-3, mean_val - sd_val), ymax = mean_val + sd_val),
+    width = 0.25
+  ) +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Predicted Au level (ng/g organ; excreta in ng)",
+    title = "Mouse 20 nm AuNP biodistribution immediately after 2 h inhalation",
+    caption = "Replicates Figure S13 of Bachler et al. (2015) (mean +/- SD, 200 MC iterations)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+# Quantitative comparison against published benchmarks
+
+Bachler et al. (2015) reports organ biodistribution levels and pulmonary
+translocation fractions rather than plasma NCA tables. The table below checks
+the deterministic typical-value model against the quantitative benchmarks
+stated in the main text and Additional file 1 (Section 4.1.5, Figure S9,
+Figure S10, and Figure S13).
+
+```{r benchmark-check}
+r18_1h <- dplyr::filter(sim_rat_all, size_nm == 18, time == 60)
+r18_24h <- dplyr::filter(sim_rat_all, size_nm == 18, time == 1440)
+m20_2h <- dplyr::filter(sim_mouse, time == 120)
+
+mouse_2h_adj_pct <- m20_2h$Atranslocated / dose_mouse_ng * 100
+mouse_2h_unadj_pct <- m20_2h$Asecondary / dose_mouse_ng * 100
+rat_24h_ratio <- r18_24h$Atranslocated / r18_24h$Asecondary
+
+# Deterministic quantitative assertions with documented tolerance for the
+# small Jensen-inequality shift between typical-value solves and MC means.
+stopifnot(abs(r18_24h$Clung - 80) < 2)             # Published: 80 +/- 14 % dose/g (realised: 79.66)
+stopifnot(abs(mouse_2h_adj_pct - 1.42) < 0.05)     # Published Fig S13: 1.42% (realised: 1.424%)
+stopifnot(abs(mouse_2h_unadj_pct - 1.2) < 0.05)    # Published Fig S13: 1.2% (realised: 1.168%)
+stopifnot(abs(r18_1h$Asecondary - 0.32) < 0.04)    # Published Sec 4.1.5: 0.32% (realised: 0.296% det)
+stopifnot(abs(rat_24h_ratio - 3.9) < 0.6)          # Published: 3.9x MC mean (realised: 4.31x det)
+
+bench_tbl <- tibble::tribble(
+  ~Benchmark, ~Published, ~Simulated_typical, ~Source,
+  "Rat 18 nm lung level at 24 h (% dose/g)",       "80 +/- 14",  sprintf("%.2f", r18_24h$Clung),       "Section 4.1.5, Fig S10",
+  "Rat 18 nm translocation at 1 h, excl. bile (%)", "0.32 +/- 0.083", sprintf("%.3f", r18_1h$Asecondary), "Section 4.1.5, Fig S9",
+  "Rat 18 nm total translocation at 24 h (%)",     "~0.47 (MC)", sprintf("%.3f", r18_24h$Atranslocated), "Fig S9",
+  "Rat 18 nm 24 h biliary adjustment ratio",       "3.9x (MC)",  sprintf("%.2fx", rat_24h_ratio),      "Results (PBPK modeling)",
+  "Mouse 20 nm translocation at 2 h, excl. bile (%)", "1.2",     sprintf("%.2f", mouse_2h_unadj_pct),  "Fig S13 caption",
+  "Mouse 20 nm translocation at 2 h, adjusted (%)", "1.42",      sprintf("%.2f", mouse_2h_adj_pct),    "Fig S13 caption"
+)
+
+bench_tbl |>
+  dplyr::rename(
+    "Published value" = Published,
+    "Simulated (typical)" = Simulated_typical,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Deterministic PBPK outputs vs. published numerical benchmarks in Bachler et al. (2015).")
+```
+
+# PKNCA validation
+
+Blood gold concentration (`Cc`, in `ng/mL`) over the 0-72 h (0-4320 min)
+simulation window is summarized with `PKNCA` across the five in-domain rat
+particle sizes (1.4-80 nm at 100 ng reference instillation) and the mouse
+20 nm 2-hour inhalation scenario (1620 ng).
+
+```{r pknca}
+sim_pknca_all <- dplyr::bind_rows(
+  sim_rat_all |>
+    dplyr::filter(size_nm <= 80) |>
+    dplyr::select(id, time, Cc, treatment),
+  sim_mouse |>
+    dplyr::select(id, time, Cc, treatment)
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Guarantee a time = 0, Cc = 0 record per (id, treatment)
+sim_pknca_all <- dplyr::bind_rows(
+  sim_pknca_all,
+  sim_pknca_all |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_pknca <- dplyr::bind_rows(
+  rat_sizes |>
+    dplyr::filter(size_nm <= 80) |>
+    dplyr::mutate(id = seq_len(dplyr::n()), time = 0, amt = 100) |>
+    dplyr::select(id, time, amt, treatment),
+  tibble::tibble(
+    id = 10L,
+    time = 0,
+    amt = dose_mouse_ng,
+    treatment = "Mouse 20 nm (1620 ng, 2 h inh)"
+  )
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_pknca_all,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_pknca,
+  amt ~ time | treatment + id,
+  doseu = "ng"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 4320,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_wide |>
+  dplyr::mutate(
+    cmax = signif(cmax, 4),
+    tmax = round(tmax, 1),
+    auclast = signif(auclast, 4),
+    aucinf.obs = signif(aucinf.obs, 4),
+    half.life = round(half.life, 1)
+  ) |>
+  dplyr::rename(
+    "Scenario" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUC0-72h (ng*min/mL)" = auclast,
+    "AUC0-inf (ng*min/mL)" = aucinf.obs,
+    "t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA blood AuNP exposure summary (typical-value PBPK predictions over 0-72 h)."
+  )
+```
+
+Because Bachler et al. (2015) does not report classical plasma NCA metrics
+(`Cmax`, `AUC`, `t1/2`), no side-by-side NCA comparison table is applicable;
+note that across the five in-domain rat sizes (1.4-80 nm), blood `t1/2` is
+identical (~1345 min = 22.4 h) because disposition and elimination are
+size-independent, while `Cmax` and `AUC` scale strictly with the pulmonary
+translocation fraction `k_lung_blood / (k_lung_blood + k_storage_lung)`.
+
+# Assumptions and deviations
+
+* **Blood and tissue density:** Table S3 reports blood mass in kg (`0.016 kg`
+  rat, `0.0018 kg` mouse) while Equation S1 uses blood volume `V_blood` in L
+  and Figures S8-S13 express organ levels per gram of tissue. Following the
+  source's unit convention, blood and tissue density are taken as 1 kg/L
+  (1 g/mL), so `ng/g` blood equals `ng/mL` blood.
+* **Organ blood flow fractions:** The Table S3 blood flow percentages sum to
+  115.30% (rat) and 114.11% (mouse) because hepatic blood flow includes portal
+  venous return. Each organ's blood flow is calculated directly as
+  `qc * fq_organ` per Equation S1 without renormalization, matching Figures S8,
+  S10, and S13.
+* **Excretion blood flows:** Per Table S8 and Figure 2, biliary and urinary
+  excretion leave `a_blood` directly with translocation rates computed from
+  Equation S1 using liver blood flow (`q_liver`) for biliary excretion and
+  kidney blood flow (`q_kidney`) for urinary excretion.
+* **Typical-value vs. Monte Carlo mean:** The packaged models are deterministic
+  typical-value PBPK models with no individual-level IIV or residual error.
+  Because `k_storage_lung` has a large log-normal SD (`300 +/- 120 x 10^-4 /min`,
+  CV = 40%) and enters the denominator of total translocation
+  `k_lung_blood / (k_lung_blood + k_storage_lung)`, Jensen's inequality causes
+  the paper's 1000-iteration log-normal Monte Carlo mean translocation
+  (e.g., 0.47% at 24 h and 3.9x biliary adjustment factor for 18 nm rat AuNP)
+  to sit ~10% above the deterministic typical-value prediction (0.43% and
+  4.31x). Both deterministic and Monte Carlo predictions are shown above.
+* **Mouse 20 nm inhalation dose:** Table S8 footnote c specifies deposition at
+  `13.5 ng/min` for 2 hours (`13.5 x 120 = 1620 ng = 1.62 ug`, rounded to
+  `1.7 ug` in the footnote text). The exact rate-times-duration total
+  (`1620 ng`) is used in the simulation, reproducing Figure S13's organ levels
+  and translocation fractions (1.42% adjusted, 1.17% unadjusted vs. published
+  1.42% and 1.2%).
+* **Domain of applicability:** Per the authors (Discussion and Section 4.2),
+  the model applies to low internal doses below the mononuclear phagocyte
+  system (MPS) uptake threshold, short-term simulations up to 72 hours (no
+  slow release from `depot_lung_deep`), and particle diameters between ~5 nm
+  and 150 nm (renal uptake/excretion is underestimated below 5 nm, and liver
+  uptake/biliary excretion is reduced above 150 nm). The 200 nm rat scenario
+  is shown in the vignette only as an exploratory sensitivity check per Table
+  S5 footnote b.
+* **Errata check:** No published errata or corrigenda were found for
+  `doi:10.1186/s12989-015-0090-8` (PMID 26116549) in PubMed or CrossRef as of
+  2026-12-19.

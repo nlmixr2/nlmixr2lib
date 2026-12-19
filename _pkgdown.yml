@@ -4628,6 +4628,10 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "GoldNanoparticle mouse pbpk (Bachler 2015)"
+        href: articles/Bachler_2015_goldNanoparticle.html
+      - text: "GoldNanoparticle rat pbpk (Bachler 2015)"
+        href: articles/Bachler_2015_goldNanoparticle.html
       - text: "Gprc5dbcmacart 41BB invitro (Su 2025)"
         href: articles/Su_2025_dual_targeted_cart.html
       - text: "Gprc5dbcmacart CD28 invitro (Su 2025)"
@@ -11687,6 +11691,7 @@ articles:
   - articles/Azechi_2024_tamibarotene_pediatric
   - articles/Baaz_2023_panitumumab_folfox
   - articles/Babel_2026_telisotuzumab
+  - articles/Bachler_2015_goldNanoparticle
   - articles/Back_2018_fenofibrate
   - articles/Back_2019_pediatric_size_maturation
   - articles/Badhan_2017_liposomal_vaccine

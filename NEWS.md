@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bachler 2015 gold nanoparticle PBPK models for rat and mouse ([doi:10.1186/s12989-015-0090-8](https://doi.org/10.1186/s12989-015-0090-8)) -- female Wistar-Kyoto rats after intratracheal instillation (1.4-80 nm) and female C57BL/6 mice after 2-hour inhalation (20 nm).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
