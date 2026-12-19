@@ -16373,6 +16373,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Moein_2025_etrolizumab.R` (exponential effect on CL, `exp(0.00656 * (SCORE_SESCD - 12))`, roughly 0.7% higher clearance per score point; UC subjects are scored at the reference 12 so the term cancels for them), `Moein_2025_etrolizumab_induction_endorem.R`, `Moein_2025_etrolizumab_maintenance_endorem.R` (log-odds shift on the endoscopic-remission logit, centred at the same reference 12).
 - **Notes:** The endoscopic counterpart of the symptom-based `SCORE_CDAI`, and the CD analogue of the UC endoscopic instrument `SCORE_MAYO_E`; a paper reporting both SES-CD and CDAI is reporting two genuinely different constructs (objective mucosal damage versus patient-reported activity) and both belong in the model that retained them. Mutually exclusive with `SCORE_MAYO_E` in pooled UC+CD populations: each patient has exactly one endoscopic score. Gate via the `IBD_CD` indicator when pooling, or -- as Moein 2025 does -- assign UC subjects the reference value so a centred effect cancels identically. Where a model's covariate-effect percentiles are computed over CD patients only (Moein 2025 Figure 1), record that in the per-model `covariateData[[SCORE_SESCD]]$notes`, because the covariate's distribution is not the pooled one. Ratified canonically by the maintainers on 2026-09-11 alongside the Moein 2025 etrolizumab extraction as a well-formed member of the already-populated `SCORE_<instrument>` family.
 
+### SCORE_HBI (**canonical for Harvey-Bradshaw Index**)
+- **Description:** Harvey-Bradshaw Index (HBI) clinical disease-activity score for Crohn's disease (Harvey and Bradshaw, Lancet 1980; 1:514), summing five clinical items: general well-being (0-4), abdominal pain (0-3), number of liquid stools per day (1 point per stool), abdominal mass (0-3), and complications (1 point per complication). Higher values indicate more active disease (<5 remission, 5-7 mild, 8-16 moderate, >16 severe). Usually recorded at baseline (time-fixed per subject) unless a model specifies time-varying HBI; document the timing and any imputation of missing values (for example, assigning the cohort median to ulcerative colitis patients in a pooled IBD analysis) in `covariateData[[SCORE_HBI]]$notes`.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- continuous regressor; centring and functional form are model-specific (reference 6, the cohort baseline median, in Buurman 2015).
+- **Source aliases:**
+  - `HBI` -- Buurman 2015 Table 1a, Table 3, and Equation 2.
+- **Example models:** `Buurman_2015_infliximab.R` (founding example; baseline HBI median 6, range 3-24, on infliximab central volume of distribution as `0.964^(SCORE_HBI - 6)`, i.e. -3.6% per HBI point).
+- **Notes:** Member of the `SCORE_<instrument>` clinical disease-activity score family alongside the other IBD instruments (`SCORE_CDAI`, `SCORE_SESCD`, `SCORE_PMAYO`, `SCORE_MAYO`, `SCORE_AMAYO`, `SCORE_MAYO_E`). A simpler clinical alternative to `SCORE_CDAI` that does not require a 7-day patient diary or haematocrit. Ratified by the maintainers alongside the Buurman 2015 infliximab extraction.
+
 ### SCORE_PMAYO (**canonical for partial Mayo score**)
 <!-- AUDIT 2026-06-19: renamed from `PMAYO` to `SCORE_PMAYO`. The prior name `PMAYO` is preserved as a source_alias for one release cycle so existing covariate-data CSVs continue to load. -->
 - **Description:** Partial Mayo score for ulcerative colitis (sum of stool-frequency, rectal-bleeding, and physician-global subscores, range 0-9). Higher values indicate more active disease. Defined only for patients with a UC diagnosis; gate via the `IBD_CD` indicator when pooling UC+CD. Units: 0-9.
@@ -20480,6 +20491,17 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Reference category:** 0, with all other `TRTPH_` indicators 0 = protocol 1A induction.
 - **Source aliases:** `M` -- Kloos 2021 Table 2 / Table 3 treatment-phase row label.
 - **Example models:** `Kloos_2021_pegasparaginase.R` (multiplicative on CL: 0.87, RSE 5.2 percent, bootstrap 95 percent CI 0.80-0.95).
+
+### TRTPH_MAINTENANCE (**canonical for maintenance treatment-phase indicator**)
+- **Description:** 1 = the record falls within the maintenance phase of the treatment protocol; 0 = induction (or other non-maintenance reference phase). Time-varying per record. Member of the `TRTPH_<phase>` family described above; each model must document its protocol's exact induction-versus-maintenance boundary in `covariateData[[TRTPH_MAINTENANCE]]$notes` (for the founding infliximab IBD model, induction is weeks 0-6 and maintenance is weeks 14, 22, and 54).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (induction phase, with all other `TRTPH_` indicators 0).
+- **Source aliases:**
+  - `PERIOD` (`PERIOD == 1` = maintenance phase, `0` = induction phase) -- Buurman 2015 Equation 1, Table 3 (`theta_period`), and Results text (p. 530, 533-534).
+- **Example models:** `Buurman_2015_infliximab.R` (founding example; multiplicative factor `1.40^TRTPH_MAINTENANCE`, i.e. +40% higher infliximab clearance in the maintenance phase relative to the induction phase).
+- **Notes:** Bare (unqualified), spelled-out phase word per the `TRTPH_<phase>` family preamble and the spelled-out canonical-name convention, parallel to `TRTPH_INDUCTION`, `TRTPH_CONSOLIDATION`, and `TRTPH_CONTINUATION`. Distinct from `TRTPH_MR_MAINT`, which is the DCOG ALL-11 medium-risk-group maintenance block. A future protocol whose maintenance phase conflicts with the generic induction-versus-maintenance meaning should qualify its member with the protocol name rather than overloading this entry. Ratified by the maintainers alongside the Buurman 2015 infliximab extraction.
 
 ### TRTPH_MR_INTENS (**canonical for DCOG ALL-11 medium-risk-group intensification treatment-phase indicator**)
 - **Description:** 1 = the record falls within the medium-risk-group intensification phase of the DCOG ALL-11 protocol (dexamethasone, vincristine, 6-mercaptopurine, plus doxorubicin in TEL/AML1-negative patients or methotrexate in TEL/AML1-positive patients); 0 = any other phase. Member of the `TRTPH_<phase>` family described above.
