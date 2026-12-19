@@ -4,20 +4,23 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     "sulbactam-durlobactam population PK model, the second of the two",
     "approaches explored to select dosing regimens for the Phase 1b pediatric",
     "trial NCT06801223 (Larson 2026 / Cammarata IDWeek 2025 poster P-444).",
-    "Starting from the sibling 'Adult with Allometry' model, every covariate",
-    "relationship is removed except body weight on all four disposition",
-    "parameters of both drugs (fixed allometric exponents 0.75 on CL and Q,",
-    "1.0 on Vc and Vp) and renal function on the renal clearance arm only.",
-    "The infection-type and East Asian region proportional shifts, the",
-    "severe-renal-impairment shift on total clearance, and the hemodialysis",
-    "gate are all dropped; the four-compartment structure, the renal /",
-    "non-renal clearance split, the inter-individual variability, the",
-    "residual-error model, and the epithelial lining fluid ratios are",
-    "retained. This approach predicted lower exposures than the sibling model",
-    "and would have supported higher doses, so the sibling was chosen as the",
-    "more conservative basis for initial dose selection. Durlobactam uses the",
-    "unsuffixed canonical compartment / parameter set; sulbactam carries the",
-    "sibling-drug suffix _sbt throughout. See",
+    "The structure and values are those printed in the poster's 'Adult",
+    "Allometry + CLCR Population PK Model' equation panels. Every covariate",
+    "relationship of the sibling 'Adult with Allometry' model is removed",
+    "except body weight and renal function: total clearance is the sum of a",
+    "non-renal arm scaled by (WT / 75)^0.75 and a renal arm scaled by",
+    "(CLcr / 90)^theta with NO weight term, so in a child the renal arm keeps",
+    "its adult size; Vc and Vp scale with weight at 1.0 and Q at 0.75. For",
+    "sulbactam the panel also prints an outer (WT / 75)^1.03 on total",
+    "clearance, encoded as printed (see the vignette Errata). The",
+    "infection-type and East Asian region shifts and the severe-renal-",
+    "impairment shift are dropped. Values are those of the refitted adult",
+    "model (fraction excreted renally 0.660 / 0.648). This approach predicted",
+    "lower exposures than the sibling model and would have supported higher",
+    "doses, so the sibling was chosen as the more conservative basis for",
+    "initial dose selection. Durlobactam uses the unsuffixed canonical",
+    "compartment / parameter set; sulbactam carries the sibling-drug suffix",
+    "_sbt throughout. See",
     "modellib('Larson_2026_sulbactam_durlobactam_pediatric_allometry') and",
     "modellib('Cammarata_2024_sulbactam_durlobactam')."
   )
@@ -35,17 +38,20 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     "pharmacokinetics analysis of sulbactam-durlobactam to support the dose",
     "selection for evaluation in a clinical trial in pediatric patients with",
     "Acinetobacter baumannii-calcoaceticus complex infections.' Poster P-444,",
-    "IDWeek 2025, Atlanta, GA. The defining sentence for this model is the",
-    "poster Methods bullet: 'The second approach removed all covariate",
-    "relationships from the Adult Allometry model except for body weight (on",
-    "all parameters) and renal function (on renal clearance only)'.",
-    "All retained structural, IIV and residual-error values are inherited",
-    "unchanged from the adult parent model: Cammarata AP, Safir MC, Trang M,",
-    "Larson KB, O'Donnell JP, Bhavnani SM, Rubino CM. Population",
-    "pharmacokinetic analyses for sulbactam-durlobactam using Phase 1, 2, and",
-    "3 data. Antimicrob Agents Chemother. 2025;69(1):e00485-24.",
-    "doi:10.1128/aac.00485-24; see",
-    "modellib('Cammarata_2024_sulbactam_durlobactam').",
+    "IDWeek 2025, Atlanta, GA. Typical values, reference values and the",
+    "covariate structure are read from the poster's 'Adult Allometry + CLCR",
+    "Population PK Model' equation panels (durlobactam and sulbactam); the",
+    "defining sentence is the poster Methods bullet: 'The second approach",
+    "removed all covariate relationships from the Adult Allometry model",
+    "except for body weight (on all parameters) and renal function (on renal",
+    "clearance only)'. Values the poster does not print - the",
+    "inter-individual variability, the residual error and the epithelial",
+    "lining fluid ratios - are taken from the adult parent publication:",
+    "Cammarata AP, Safir MC, Trang M, Larson KB, O'Donnell JP, Bhavnani SM,",
+    "Rubino CM. Population pharmacokinetic analyses for sulbactam-durlobactam",
+    "using Phase 1, 2, and 3 data. Antimicrob Agents Chemother.",
+    "2025;69(1):e00485-24. doi:10.1128/aac.00485-24 (Table 1 and Table S6);",
+    "see modellib('Cammarata_2024_sulbactam_durlobactam').",
     sep = " "
   )
   vignette <- "Larson_2026_sulbactam_durlobactam_pediatric"
@@ -53,10 +59,9 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
   dosing <- c("central", "central_sbt")
 
   # Durlobactam plasma residual variability is stratified by study phase in the
-  # adult parent model. The poster's second approach removed covariate
-  # relationships on the PK PARAMETERS; it reports no re-estimation of the
-  # residual-error model, so the adult phase-stratified residual structure is
-  # carried over unchanged, exactly as in the sibling model.
+  # adult parent model. The poster prints no residual-error model, so the
+  # adult phase-stratified structure and the Cammarata 2024 Table 1
+  # magnitudes are carried over, exactly as in the sibling model.
   paper_specific_residual_sds <- c(
     "propSd_Cc_phase1",
     "propSd_Cc_phase2",
@@ -81,19 +86,16 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
         "One of the only two covariates this model retains. Poster P-444",
         "Methods: 'The second approach removed all covariate relationships",
         "from the Adult Allometry model except for body weight (on all",
-        "parameters) and renal function (on renal clearance only).' Weight",
-        "therefore enters ALL FOUR disposition parameters of BOTH drugs with",
-        "the fixed allometric exponents of the Adult Allometry model - CL and",
-        "Q at 0.75, Vc and Vp at 1.0 - per the poster Methods ('allometric",
-        "scaling with fixed exponents of 0.75 for clearance and 1.0 for volume",
-        "of distribution') and the Figure 1 note ('WTKG effects added to Q and",
-        "Vp for both drugs to account for likely changes in these parameters",
-        "in children'). Reference weight 75 kg is inherited from the adult",
-        "parent model, whose reference subject is defined in Cammarata 2024",
-        "Results as having 'a body weight of 75 kg'; neither the poster nor",
-        "the abstract restates it. Baseline (time-fixed) per subject.",
-        "Pediatric applicability range: birth (28 weeks of gestation) to",
-        "< 18 years of age."
+        "parameters) and renal function (on renal clearance only).' The",
+        "poster's 'Adult Allometry + CLCR Population PK Model' equation panels",
+        "print where weight enters: (WTKG/75)^0.75 on the NON-RENAL clearance",
+        "arm only (in red, i.e. moved relative to the Adult Allometry model,",
+        "where it multiplies the sum of the two arms), (WTKG/75)^1.00 on Vc",
+        "and Vp, and (WTKG/75)^0.75 on Q, for both drugs. The sulbactam panel",
+        "additionally prints (WTKG/75)^1.03 on total clearance (in black);",
+        "the durlobactam panel has no such term. Reference weight 75 kg, as",
+        "printed. Baseline (time-fixed) per subject. Pediatric applicability",
+        "range: birth (28 weeks of gestation) to < 18 years of age."
       ),
       source_name = "WTKG"
     ),
@@ -106,20 +108,20 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
       reference_category = NULL,
       notes = paste(
         "The other retained covariate, and the one this model is named for.",
-        "Poster P-444 Methods keeps 'renal function (on renal clearance",
-        "only)', so the CLcr power function on the RENAL clearance arm is",
-        "retained with the adult exponents while the severe-renal-impairment",
-        "proportional shift on TOTAL clearance - which is a renal-function",
-        "effect but NOT on renal clearance - is dropped. Poster P-444",
-        "Figure 1 notes give the units: 'CLCR represents GFR normalized to BSA",
-        "in units of mL/min/1.73m2'. Reference value 100 mL/min/1.73 m^2, from",
-        "Cammarata 2024 Results ('normal renal function (CLcr of 100",
-        "mL/min/1.73 m^2)'). The Larson 2026 abstract states that renal",
-        "function for the simulated pediatric cohort was estimated using the",
-        "Rhodin formula from fat-free mass; that formula's constants are not",
-        "reported in either source, so the covariate VALUES are a",
-        "simulation input rather than part of this model - see the vignette",
-        "Errata."
+        "Poster P-444 Methods keep 'renal function (on renal clearance",
+        "only)', and the equation panels print CL_R = FE x CL x",
+        "(CLcr / 90)^0.694 (durlobactam) and (CLcr / 90)^0.932 (sulbactam):",
+        "reference 90 mL/min/1.73 m^2. The severe-renal-impairment",
+        "proportional shift on TOTAL clearance is not in the panels. Figure 1",
+        "notes give the units: 'CLCR represents GFR normalized to BSA in",
+        "units of mL/min/1.73m2'. Because the renal arm carries no weight",
+        "term, a child with a given BSA-normalized CLcr has the renal",
+        "clearance of an adult with the same CLcr. The Larson 2026 abstract",
+        "states that renal function for the simulated pediatric cohort was",
+        "estimated using the Rhodin formula from fat-free mass; that formula's",
+        "constants are not reported in either source, so the covariate VALUES",
+        "are a simulation input rather than part of this model - see the",
+        "vignette Errata."
       ),
       source_name = "CLcr"
     ),
@@ -130,10 +132,9 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
       reference_category = "0 (Phase 1 studies, when STUDY_SULDUR_PHASE3 is also 0)",
       notes = paste(
         "Selects the durlobactam Phase 2 proportional residual magnitude,",
-        "carried over unchanged from the adult parent model. The poster's",
-        "second approach removed covariate relationships on the PK",
-        "PARAMETERS; it reports no change to the residual-error model, so the",
-        "adult phase-stratified residual structure is retained. Paired with",
+        "carried over from the adult parent model (Cammarata 2024 Table 1).",
+        "The poster prints no residual-error model, so the adult",
+        "phase-stratified residual structure is retained. Paired with",
         "STUDY_SULDUR_PHASE3; both 0 selects Phase 1."
       ),
       source_name = "study phase"
@@ -172,8 +173,9 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
       notes = paste(
         "Removed here. It is a renal-function covariate, but it acts as a",
         "proportional shift on TOTAL clearance, whereas poster P-444 retains",
-        "renal function 'on renal clearance only'. The continuous CRCL power",
-        "function on the renal arm is what survives."
+        "renal function 'on renal clearance only', and the 'Adult Allometry +",
+        "CLCR' equation panels print no BCLCRNLT30 term. The continuous CRCL",
+        "power function on the renal arm is what survives."
       )
     ),
     RRT_HEMODIAL_ACTIVE = list(
@@ -181,10 +183,10 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
       units = "(binary)",
       type = "binary",
       notes = paste(
-        "Removed here along with the other non-retained covariate",
-        "relationships. The simulated pediatric cohort had normal renal",
-        "function and no dialysis, so the term would have been inert in any",
-        "case."
+        "Not part of this model: the adult hemodialysis sub-model",
+        "(Cammarata 2024 Table S4) is absent from both of poster P-444's",
+        "pediatric models. The simulated pediatric cohort had normal renal",
+        "function and no dialysis."
       )
     ),
     DIS_HABP = list(
@@ -211,10 +213,10 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
       type = "binary",
       notes = paste(
         "Infection-type shift removed per poster P-444 Methods, second",
-        "approach. Note that the sibling Adult with Allometry model was",
-        "simulated with infection type set to bacteremia, whose large",
-        "durlobactam Vc shift (+3.32) and sulbactam CL shift (-0.444) are",
-        "absent here - the main reason this model predicts lower exposures."
+        "approach. The sibling Adult with Allometry model was simulated with",
+        "infection type set to bacteremia, whose sulbactam CL shift (-0.444)",
+        "is absent here; together with the weight-independent renal arm this",
+        "is why this model predicts lower exposures."
       )
     ),
     DIS_AP = list(
@@ -235,10 +237,13 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
       "Simulated pediatric patients with Acinetobacter",
       "baumannii-calcoaceticus complex infection. This is a SIMULATION",
       "population, not an estimation data set: no pediatric clinical trial",
-      "data existed when the analysis was done. The retained parameter values",
-      "were estimated in 373 adults contributing 5,188 plasma concentrations",
-      "pooled from six Phase 1, one Phase 2, and one Phase 3 study",
-      "(Cammarata 2024). Because every infection-type covariate is removed,",
+      "data existed when the analysis was done. The parameter values are",
+      "those of the refitted adult model (fraction excreted renally revised",
+      "to 0.660 / 0.648; Cammarata 2024 Results), estimated in 373 adults",
+      "contributing 5,188 plasma concentrations pooled from six Phase 1, one",
+      "Phase 2, and one Phase 3 study (432 subjects and 8,100 concentrations",
+      "before exclusions, the counts the poster quotes). Because every",
+      "infection-type covariate is removed,",
       "this model predicts the exposure of a body-size- and",
       "renal-function-matched subject with no infection-related shift."
     ),
@@ -276,60 +281,81 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
 
   ini({
     # =====================================================================
-    # DURLOBACTAM structural parameters, inherited verbatim from the adult
-    # parent model (Cammarata 2024 Table 1, Durlobactam block). Values refer
-    # to the reference subject: CRCL = 100 mL/min/1.73 m^2, WT = 75 kg.
-    # With every infection-type, region and severe-renal-impairment shift
-    # removed, those are the only two covariate conditions that remain.
+    # DURLOBACTAM, as printed in poster P-444's 'Adult Allometry + CLCR
+    # Population PK Model' durlobactam equation panel (refitted adult
+    # model, FE = 0.660). Values refer to CRCL = 90 mL/min/1.73 m^2 and
+    # WT = 75 kg, the only two covariate conditions that remain.
+    #
+    #   CL_NR_DUR  = (1 - 0.660) x 9.36 x [WTKG / 75]^0.75
+    #   CL_R_DUR   = 0.660 x 9.36 x [CLcr / 90]^0.694
+    #   CLtot_DUR  = (CL_NR_DUR + CL_R_DUR)
+    #   Vc_DUR     = 12.5 x [WTKG / 75]^1.00
+    #   Q_DUR      = 4.42 x [WTKG / 75]^0.75
+    #   Vp_DUR     = 5.83 x [WTKG / 75]^1.00
     # =====================================================================
-    lcl <- log(9.33); label("Durlobactam total CL at CRCL = 100 mL/min/1.73 m^2, WT = 75 kg (L/h)") # Cammarata 2024 Table 1 Durlobactam: CL = 9.33 L/h (%SEM 3.24)
-    lvc <- log(12.5); label("Durlobactam central volume Vc at WT = 75 kg (L)")                      # Cammarata 2024 Table 1 Durlobactam: Vc = 12.5 L (%SEM 2.93)
-    lq  <- log(4.43); label("Durlobactam inter-compartmental clearance Q at WT = 75 kg (L/h)")      # Cammarata 2024 Table 1 Durlobactam: Q = 4.43 L/h (%SEM 3.77)
-    lvp <- log(5.83); label("Durlobactam peripheral volume Vp at WT = 75 kg (L)")                   # Cammarata 2024 Table 1 Durlobactam: Vp = 5.83 L (%SEM 3.44)
+    lcl <- log(9.36); label("Durlobactam total CL at CRCL = 90 mL/min/1.73 m^2, WT = 75 kg (L/h)") # Poster P-444 durlobactam panel: CL_NR_DUR = (1 - 0.660) x 9.36 x ...; CL_R_DUR = 0.660 x 9.36 x ...
+    lvc <- log(12.5); label("Durlobactam central volume Vc at WT = 75 kg (L)")                     # Poster P-444 durlobactam panel: Vc_DUR = 12.5 x [WTKG/75]^1.00
+    lq  <- log(4.42); label("Durlobactam inter-compartmental clearance Q at WT = 75 kg (L/h)")     # Poster P-444 durlobactam panel: Q_DUR = 4.42 x [WTKG/75]^0.75
+    lvp <- log(5.83); label("Durlobactam peripheral volume Vp at WT = 75 kg (L)")                  # Poster P-444 durlobactam panel: Vp_DUR = 5.83 x [WTKG/75]^1.00
 
-    f_renal <- fixed(0.479); label("Durlobactam fraction of total CL excreted renally (unitless)")
-    # Cammarata 2024 Table 1 Durlobactam: FE (%) = 0.479, shaded 'fixed or not estimated'.
+    f_renal <- fixed(0.660); label("Durlobactam fraction of total CL excreted renally (unitless)") # Poster P-444 durlobactam panel: FE = 0.660 in CL_NR_DUR and CL_R_DUR; fixed per Cammarata 2024 Results
 
-    e_crcl_cl_renal <- 0.875; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Cammarata 2024 Table 1 Durlobactam: 'CL R, CLcr power' = 0.875 (%SEM 12); RETAINED per poster P-444 'renal function (on renal clearance only)'
+    e_crcl_cl_renal <- 0.694; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 durlobactam panel: CL_R_DUR = 0.660 x 9.36 x [CLcr/90]^0.694
 
-    e_wt_cl <- fixed(0.75); label("Durlobactam allometric exponent on total CL (unitless)") # Poster P-444 Methods: fixed exponent 0.75 for clearance
-    e_wt_vc <- fixed(1.0);  label("Durlobactam allometric exponent on Vc (unitless)")       # Poster P-444 Methods: fixed exponent 1.0 for volume of distribution
-    e_wt_q  <- fixed(0.75); label("Durlobactam allometric exponent on Q (unitless)")        # Poster P-444 Methods (0.75 for clearance) with the Figure 1 note 'WTKG effects added to Q and Vp for both drugs'; poster Methods 'body weight (on all parameters)'
-    e_wt_vp <- fixed(1.0);  label("Durlobactam allometric exponent on Vp (unitless)")       # Poster P-444 Methods (1.0 for volume) with the Figure 1 note 'WTKG effects added to Q and Vp for both drugs'; poster Methods 'body weight (on all parameters)'
-
-    # =====================================================================
-    # SULBACTAM structural parameters (Cammarata 2024 Table 1, Sulbactam
-    # block), same reference subject.
-    # =====================================================================
-    lcl_sbt <- log(13.5); label("Sulbactam total CL at CRCL = 100 mL/min/1.73 m^2, WT = 75 kg (L/h)") # Cammarata 2024 Table 1 Sulbactam: CL = 13.5 L/h (%SEM 14.0)
-    lvc_sbt <- log(12.0); label("Sulbactam central volume Vc at WT = 75 kg (L)")                      # Cammarata 2024 Table 1 Sulbactam: Vc = 12 L (%SEM 8.90)
-    lq_sbt  <- log(7.88); label("Sulbactam inter-compartmental clearance Q at WT = 75 kg (L/h)")      # Cammarata 2024 Table 1 Sulbactam: Q = 7.88 L/h (%SEM 18.9)
-    lvp_sbt <- log(6.99); label("Sulbactam peripheral volume Vp at WT = 75 kg (L)")                   # Cammarata 2024 Table 1 Sulbactam: Vp = 6.99 L (%SEM 9.29)
-
-    f_renal_sbt <- fixed(0.479); label("Sulbactam fraction of total CL excreted renally (unitless)")
-    # Cammarata 2024 Table 1 Sulbactam: FE (%) = 0.479, shaded 'fixed or not estimated'.
-
-    e_crcl_cl_renal_sbt <- 1.14; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Cammarata 2024 Table 1 Sulbactam: 'CL R, CLcr power' = 1.14 (%SEM 20.8); RETAINED per poster P-444 'renal function (on renal clearance only)'
-
-    e_wt_cl_sbt <- fixed(0.75); label("Sulbactam allometric exponent on total CL (unitless)") # Poster P-444 Methods: fixed exponent 0.75 for clearance
-    e_wt_vc_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vc (unitless)")       # Poster P-444 Methods: fixed exponent 1.0 for volume of distribution
-    e_wt_q_sbt  <- fixed(0.75); label("Sulbactam allometric exponent on Q (unitless)")        # Poster P-444 Methods (0.75 for clearance) with the Figure 1 note 'WTKG effects added to Q and Vp for both drugs'
-    e_wt_vp_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vp (unitless)")       # Poster P-444 Methods (1.0 for volume) with the Figure 1 note 'WTKG effects added to Q and Vp for both drugs'
+    # Weight on the NON-RENAL arm only (printed in red in the panel): the
+    # renal arm is scaled by BSA-normalized CLcr and carries no weight term.
+    e_wt_cl_nonren <- fixed(0.75); label("Durlobactam allometric exponent on non-renal CL (unitless)") # Poster P-444 durlobactam panel: CL_NR_DUR = (1 - 0.660) x 9.36 x [WTKG/75]^0.75
+    e_wt_vc <- fixed(1.0);  label("Durlobactam allometric exponent on Vc (unitless)")                  # Poster P-444 durlobactam panel: Vc_DUR = 12.5 x [WTKG/75]^1.00
+    e_wt_q  <- fixed(0.75); label("Durlobactam allometric exponent on Q (unitless)")                   # Poster P-444 durlobactam panel: Q_DUR = 4.42 x [WTKG/75]^0.75
+    e_wt_vp <- fixed(1.0);  label("Durlobactam allometric exponent on Vp (unitless)")                  # Poster P-444 durlobactam panel: Vp_DUR = 5.83 x [WTKG/75]^1.00
 
     # =====================================================================
-    # EPITHELIAL LINING FLUID SUB-MODEL (Cammarata 2024 Table S6). Retained:
-    # poster P-444 Figure 3[C] presents 'total-drug ELF' exposures for this
-    # model as well. An ELF-to-plasma ratio is not a covariate relationship,
-    # so it is unaffected by the covariate removal.
+    # SULBACTAM, as printed in the poster's 'Adult Allometry + CLCR'
+    # sulbactam equation panel (refitted adult model, FE = 0.648).
+    #
+    #   CL_NR_SUL  = (1 - 0.648) x 13.6 x [WTKG / 75]^0.75
+    #   CL_R_SUL   = 0.648 x 13.6 x [CLcr / 90]^0.932
+    #   CLtot_SUL  = (CL_NR_SUL + CL_R_SUL) x [WTKG / 75]^1.03
+    #   Vc_SUL     = 12.1 x [WTKG / 75]^1.00
+    #   Q_SUL      = 7.82 x [WTKG / 75]^0.75
+    #   Vp_SUL     = 6.98 x [WTKG / 75]^1.00
+    # =====================================================================
+    lcl_sbt <- log(13.6); label("Sulbactam total CL at CRCL = 90 mL/min/1.73 m^2, WT = 75 kg (L/h)") # Poster P-444 sulbactam panel: CL_NR_SUL = (1 - 0.648) x 13.6 x ...; CL_R_SUL = 0.648 x 13.6 x ...
+    lvc_sbt <- log(12.1); label("Sulbactam central volume Vc at WT = 75 kg (L)")                     # Poster P-444 sulbactam panel: Vc_SUL = 12.1 x [WTKG/75]^1.00
+    lq_sbt  <- log(7.82); label("Sulbactam inter-compartmental clearance Q at WT = 75 kg (L/h)")     # Poster P-444 sulbactam panel: Q_SUL = 7.82 x [WTKG/75]^0.75
+    lvp_sbt <- log(6.98); label("Sulbactam peripheral volume Vp at WT = 75 kg (L)")                  # Poster P-444 sulbactam panel: Vp_SUL = 6.98 x [WTKG/75]^1.00
+
+    f_renal_sbt <- fixed(0.648); label("Sulbactam fraction of total CL excreted renally (unitless)") # Poster P-444 sulbactam panel: FE = 0.648 in CL_NR_SUL and CL_R_SUL; fixed per Cammarata 2024 Results
+
+    e_crcl_cl_renal_sbt <- 0.932; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 sulbactam panel: CL_R_SUL = 0.648 x 13.6 x [CLcr/90]^0.932
+
+    e_wt_cl_nonren_sbt <- fixed(0.75); label("Sulbactam allometric exponent on non-renal CL (unitless)") # Poster P-444 sulbactam panel: CL_NR_SUL = (1 - 0.648) x 13.6 x [WTKG/75]^0.75
+    # The panel also prints an outer (WTKG/75)^1.03 on total sulbactam
+    # clearance, in black (not one of the poster's red pediatric changes),
+    # with no counterpart in the durlobactam panel. Encoded as printed; it
+    # may be the refitted adult CL-weight exponent carried over (Cammarata
+    # 2024 Table 1 prints 1.01 pre-refit). See the vignette Errata and
+    # author_queries/Larson_2026_sulbactam_durlobactam_pediatric.yaml.
+    e_wt_cl_sbt <- 1.03; label("Sulbactam body-weight exponent on total CL (unitless)")              # Poster P-444 sulbactam panel: CLtot_SUL = (CL_NR_SUL + CL_R_SUL) x [WTKG/75]^1.03
+    e_wt_vc_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vc (unitless)")             # Poster P-444 sulbactam panel: Vc_SUL = 12.1 x [WTKG/75]^1.00
+    e_wt_q_sbt  <- fixed(0.75); label("Sulbactam allometric exponent on Q (unitless)")              # Poster P-444 sulbactam panel: Q_SUL = 7.82 x [WTKG/75]^0.75
+    e_wt_vp_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vp (unitless)")             # Poster P-444 sulbactam panel: Vp_SUL = 6.98 x [WTKG/75]^1.00
+
+    # =====================================================================
+    # EPITHELIAL LINING FLUID SUB-MODEL (Cammarata 2024 Table S6). Not in
+    # the poster's equation panels, but poster P-444 Figure 3[C] presents
+    # 'total-drug ELF' exposures for this model. An ELF-to-plasma ratio is
+    # not a covariate relationship, so it is unaffected by the covariate
+    # removal.
     # =====================================================================
     lrelf     <- log(0.372); label("Durlobactam ELF / total-drug plasma concentration ratio (unitless)") # Cammarata 2024 Table S6: PLASMA-ELF ratio (durlobactam) = 0.372 (%SEM 3.6)
     lrelf_sbt <- log(0.533); label("Sulbactam ELF / total-drug plasma concentration ratio (unitless)")   # Cammarata 2024 Table S6: PLASMA-ELF ratio (sulbactam) = 0.533 (%SEM 5.41)
 
     # =====================================================================
-    # Inter-individual variability, inherited verbatim from the adult parent
-    # model. The paper reports omega^2 directly (the parenthetical %CV is
-    # sqrt(omega^2) x 100). The hemodialysis etas are absent because the
-    # hemodialysis term is not part of this model.
+    # Inter-individual variability. The poster prints typical-value equations
+    # only, so the variances are Cammarata 2024 Table 1's; that paper reports
+    # that in the refit the IIV 'either remained consistent (for the volume
+    # parameters) or decreased slightly'. Table 1 reports omega^2 directly.
     # =====================================================================
     etalcl + etalvc ~ c(0.0778,
                         0.0494, 0.0757)
@@ -346,7 +372,8 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     # Cammarata 2024 Table 1 Sulbactam: omega^2 Vp = 0.196 (44.3 %CV)
 
     # =====================================================================
-    # Residual variability, inherited verbatim from the adult parent model.
+    # Residual variability, from Cammarata 2024 (the poster prints none; the
+    # paper reports the refit changed these by less than 2%).
     # =====================================================================
     propSd_Cc_phase1 <- sqrt(0.019);   label("Durlobactam proportional residual SD, Phase 1 plasma (fraction)")   # Cammarata 2024 Table 1 Durlobactam: sigma^2 plasma, Proportional Phase 1 = 0.019 (13.8 %CV)
     addSd_Cc_phase1  <- sqrt(0.00136); label("Durlobactam additive residual SD, Phase 1 plasma (mg/L)")           # Cammarata 2024 Table 1 Durlobactam: sigma^2 plasma, Additive Phase 1 = 0.00136 (0.0369 mg/L)
@@ -362,26 +389,24 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
 
   model({
     # ------------------------------------------------------------------
-    # 1. Durlobactam individual PK parameters. Only body weight and the
-    #    renal-arm CLcr power function survive the covariate removal:
-    #
-    #      CL_R  = CL * FE       * (CLcr / 100)^theta_CLcr
-    #      CL_NR = CL * (1 - FE)
-    #      CL_T  = (CL_R + CL_NR) * (WT / 75)^0.75 * exp(eta_CL)
+    # 1. Durlobactam individual PK parameters (poster durlobactam panel).
+    #    Weight scales the non-renal arm only; the renal arm follows
+    #    BSA-normalized CLcr alone.
     # ------------------------------------------------------------------
-    cl_renal  <- exp(lcl) * f_renal * (CRCL / 100)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl) * (1 - f_renal)
+    cl_renal  <- exp(lcl) * f_renal * (CRCL / 90)^e_crcl_cl_renal
+    cl_nonren <- exp(lcl) * (1 - f_renal) * (WT / 75)^e_wt_cl_nonren
 
-    cl <- (cl_renal + cl_nonren) * (WT / 75)^e_wt_cl * exp(etalcl)
+    cl <- (cl_renal + cl_nonren) * exp(etalcl)
     vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
     q  <- exp(lq)           * (WT / 75)^e_wt_q
     vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
 
     # ------------------------------------------------------------------
-    # 2. Sulbactam individual PK parameters (same construction).
+    # 2. Sulbactam individual PK parameters (poster sulbactam panel,
+    #    including the outer (WT / 75)^1.03 on total clearance).
     # ------------------------------------------------------------------
-    cl_renal_sbt  <- exp(lcl_sbt) * f_renal_sbt * (CRCL / 100)^e_crcl_cl_renal_sbt
-    cl_nonren_sbt <- exp(lcl_sbt) * (1 - f_renal_sbt)
+    cl_renal_sbt  <- exp(lcl_sbt) * f_renal_sbt * (CRCL / 90)^e_crcl_cl_renal_sbt
+    cl_nonren_sbt <- exp(lcl_sbt) * (1 - f_renal_sbt) * (WT / 75)^e_wt_cl_nonren_sbt
 
     cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) * (WT / 75)^e_wt_cl_sbt * exp(etalcl_sbt)
     vc_sbt <- exp(lvc_sbt + etalvc_sbt) * (WT / 75)^e_wt_vc_sbt
