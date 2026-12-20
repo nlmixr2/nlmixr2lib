@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Seay 1994 vancomycin two- and one-compartment models ([doi:10.1038/clpt.1994.120](https://doi.org/10.1038/clpt.1994.120)) -- NICU neonates (registers `CONMED_DOPAMINE`).
+- Add Song 2014 edoxaban PK/iFXa dynamic binding and bleeding-risk logistic regression ([doi:10.1002/jcph.306](https://doi.org/10.1002/jcph.306)) -- adults in phase 1/2 studies and patients with nonvalvular atrial fibrillation (PRT018).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
