@@ -4267,10 +4267,18 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 
 ### fu (**canonical fraction unbound in plasma**)
 - **Type:** paper-named-param
-- **Role:** Fraction unbound in plasma; fixed unitless multiplier (in [0, 1]) used in cerebral-microdialysis-style CNS-distribution models where only free drug crosses the BBB.
+- **Role:** Fraction unbound in plasma; fixed unitless multiplier (in [0, 1]) used in cerebral-microdialysis-style CNS-distribution models where only free drug crosses the BBB, and in mechanistic renal-filtration models where glomerular filtration clearance is `fu * GFR`.
 - **Source aliases:** none.
-- **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`.
+- **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`, `Chu_2024_paromomycin.R`.
 - **Notes:** Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged in urine, a whole-body mass-balance fraction). When the source reports fu as a *function of concentration* rather than a single number, use the saturable family `fumin` / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity is still named `fu`.
+
+### freab (**canonical fraction of filtered drug undergoing renal tubular reabsorption**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless fraction (in [0, 1]) of glomerularly filtered drug (`fu * GFR`) diverted into renal tubular reabsorption rather than irreversible urinary excretion (`1 - freab`).
+- **Source aliases:**
+  - `FR` -- Chu 2024 Eqs. 3-4 and Table 4 (`Fraction tubular reabsorption (FR)` = 0.30).
+- **Example models:** `Chu_2024_paromomycin.R` (splits filtered paromomycin clearance into irreversible renal excretion `fu * eGFR_adjusted * (1 - freab)` and saturable megalin-mediated tubular uptake `fu * eGFR_adjusted * freab * (1 - renal_cortex / bmax)`).
+- **Notes:** Distinct from `fr`, which is registered as the fraction of mean absorption time allocated to the transit-delay component (`Svensson_2016_bedaquiline.R`). Joins the bare `f<process>` fraction family (`fu`, `fe`, `fa`, `fm`, `frel`, `fbal`) and pairs with the `_reab` renal-tubular stem (`lvmax_reab`, `lkm_reab`, `lkreab`).
 
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param
