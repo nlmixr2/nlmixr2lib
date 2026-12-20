@@ -2,7 +2,7 @@
 
 # development version
 
-- `covariateReferences()` reads the reference of every continuous covariate effect from a model's equations (the 70 in `(WT / 70)^e_wt_cl`, in the covariate's input units, one row per effect) instead of storing it as metadata, and `checkModelConventions()` now reports an error for an effect whose reference cannot be read unless the covariate's entry says why it has none (`no_reference`, for PBPK physiology inputs, inputs to an in-model fat-free mass or creatinine clearance, and clock times). Dilution-titre covariates (`ADA_TITER`, `ADA_TITER_BASE`, marked `Titre: yes` in the covariate register) declare the value an antibody-negative record carries as `covariateData[[...]]$negative_value`, and each titre effect must be neutral at it. A `covariateData` entry now holds only known fields: a simulation default moves from `reference_value` to `default_value`, a reference the equation already gives is dropped, and the free text of `reference` and of a continuous `reference_category` moves into `notes`.
+- Re-tune the Monte Carlo checks of the Lallemand 2023 benzylpenicillin and Zhao 2025 methotrexate articles from a 40-seed sweep, so they no longer pass only at the article's own seed: the Duplocilline cutoff is asserted as a Q90% within 25% of the PDT (the paper's own margin is 5%), the 24-h infusion claim at MIC 0.25 mg/L allows the same 1 h as the published-Q90% comparison, the bleomycin exposure check is a covariate-adjusted regression, and the cohort-median and Q90%/CV% bands cover the measured spread.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
