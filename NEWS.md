@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bing 2025 methotrexate and 7-hydroxymethotrexate ([doi:10.1002/cam4.70516](https://doi.org/10.1002/cam4.70516)) -- pediatric patients with non-Hodgkin lymphoma.
+- Add White 2025 phosphatidylethanol ([doi:10.1111/dar.13947](https://doi.org/10.1111/dar.13947)) -- healthy adult drinkers voluntarily abstaining from alcohol.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
