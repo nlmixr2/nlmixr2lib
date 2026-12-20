@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bindellini 2024 hydrocortisone and HPA-axis ACTH/cortisol ([doi:10.1007/s10928-024-09934-7](https://doi.org/10.1007/s10928-024-09934-7)) -- healthy adult male volunteers.
+- Add Abd-Rahman 2024 artefenomel + piperaquine ([doi:10.1186/s12916-024-03787-0](https://doi.org/10.1186/s12916-024-03787-0)) -- healthy adults with induced blood-stage *Plasmodium falciparum* malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
