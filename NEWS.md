@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Passot 2016 infliximab ([doi:10.1080/19420862.2016.1216741](https://doi.org/10.1080/19420862.2016.1216741)) -- adults and children with ankylosing spondylitis, psoriatic arthritis, rheumatoid arthritis, Crohn's disease or ulcerative colitis.
+- Add Pfeifer 2013 99mTc-mebrofenin semi-PBPK with ritonavir ([doi:10.1038/psp.2012.21](https://doi.org/10.1038/psp.2012.21)) -- healthy adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

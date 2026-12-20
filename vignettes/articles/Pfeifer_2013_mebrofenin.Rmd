@@ -1,0 +1,607 @@
+---
+title: "99mTc-mebrofenin semi-PBPK with ritonavir (Pfeifer 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{99mTc-mebrofenin semi-PBPK with ritonavir (Pfeifer 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Pfeifer ND, Goss SL, Swift B, Ghibellini G, Ivanovic M, Heizer WD,
+  Gangarosa LM, Brouwer KLR. Effect of ritonavir on 99mtechnetium-mebrofenin
+  disposition in humans: a semi-PBPK modeling and in vitro approach to predict
+  transporter-mediated DDIs. CPT Pharmacometrics Syst Pharmacol. 2013;2:e20.
+* Article: <https://doi.org/10.1038/psp.2012.21> (open access, PMC3600725)
+* Supplementary material used here: Table S1 (demographics), Table S2
+  (physiological parameters), Table S5 (individual blood, liver and bile data),
+  the Supplementary Material text (differential equations, unbound fraction)
+  and the Supplementary Material online (the Phoenix WinNonlin model code).
+
+99mTc-mebrofenin is a hepatobiliary imaging agent taken up into hepatocytes by
+OATP1B1/1B3 and excreted unchanged into bile by MRP2. Pfeifer 2013 gave 2.5 mCi
+intravenously to healthy adults alone or after oral ritonavir and built a
+semi-physiologically based model of blood, liver and bile: a blood compartment,
+a five-unit "dispersion" liver whose units each have a vascular (inlet) space
+and a tissue space, an extrahepatic tissue with its own vascular space, and
+bile. Every blood-to-tissue, tissue-to-blood and liver-to-bile step is a
+transporter-mediated clearance acting on the unbound concentration (unbound
+fraction 0.03 in blood, assumed the same in tissue). The extrahepatic
+compartment was needed to explain why ritonavir doubled blood exposure without
+changing liver exposure or biliary recovery.
+
+The authors fitted the model three times (Table 2): to subject 8 (control) and
+subject 17 (2 x 300 mg ritonavir), the two subjects with attenuation-corrected
+liver scintigraphy, and to the mean control-group data. The packaged model
+carries the mean-control estimates as its typical values, because those are the
+values the paper's sensitivity analysis and DDI simulations start from. The two
+individual fits are applied below by overriding `ini()`.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Pfeifer_2013_mebrofenin"))
+mod$state
+```
+
+# Population
+
+Eighteen healthy volunteers aged 19-29 years and within 20% of ideal body weight
+(50.6-90.9 kg; 14 men, 4 women) were studied at the University of North
+Carolina (Supplementary Table S1): 8 received 99mTc-mebrofenin alone, 7 received
+it 2 h after a single 200 mg oral ritonavir dose, and 3 received it after
+300 mg oral ritonavir at 14 and 2 h before. Blood was sampled to 180 min, bile
+was aspirated continuously through an oroenteric tube (recovery corrected for
+gallbladder ejection fraction), and the liver was imaged at 1-min intervals.
+Self-identified race / ethnicity: 9 Caucasian, 3 Black, 2 Asian, 1 Latino,
+3 other.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure (blood, 5 liver vascular + 5 liver tissue units, extrahepatic vascular + tissue, bile) | -- | Figure 2a; Supplementary Material differential equations; Phoenix code |
+| `d/dt(central)` | `qh*clb5 + qo*cob - cb*(qh + qo)` | Supplementary Material eq. for dXb/dt; code `deriv(AB = ...)` |
+| `d/dt(liver_vascular<n>)` | inflow from previous unit (blood for n = 1), efflux in, uptake out, outflow | Supplementary Material eqs. dXi1/dt, dXi,n/dt; code `deriv(ALB<n> = ...)` |
+| `d/dt(liver_tissue<n>)` | uptake in, efflux and biliary excretion out | Supplementary Material eq. dXh,n/dt; code `deriv(AL<n> = ...)` |
+| `d/dt(other_vascular)`, `d/dt(other)` | perfusion plus uptake / efflux | Supplementary Material eqs. dXb,o/dt, dXo/dt; code `deriv(AOB)`, `deriv(AO)` |
+| `d/dt(a_bile)` | sum of the five biliary fluxes | Supplementary Material eq. dXbile,n/dt; code `deriv(Abile<n>)` |
+| `Cc`, `Aliver`, `bile_pct` | blood conc.; whole liver / 1000; 100 x bile / total | code `F1`, `F2`, `F3` |
+| `v_blood` | 75 mL/kg | Table S2; code `VB = BW*75` |
+| `v_liver` | 26 mL/kg | Table S2; code `VL = BW*26` |
+| `v_other` | 400 mL/kg | Table S2; code `VO = BW*400` |
+| `v_liver_vascular` | 7 mL/kg | Table S2; code `VLB = BW*7` |
+| `v_other_vascular` | 0.75 mL/kg | Table S2; code `VOB = BW*0.75` |
+| `q_liver` | 20 mL/min/kg | Table S2; code `Qh = BW*20` |
+| `q_other` | 55 mL/min/kg | Table S2 (remaining cardiac output); code `Qo = BW*55` |
+| `fu` | 0.03 | Supplementary Material ('fb of 0.03'); code `fu = 0.03` |
+| `lps_inf_liver` | log(88 L/min) | Table 2, CL uptake,h, mean control |
+| `lps_eff_liver` | log(1.7 L/min) | Table 2, CL efflux,h, mean control |
+| `lcl_bile` | log(2.2 L/min) | Table 2, CL biliary, mean control |
+| `lps_inf_other` | log(15 L/min) | Table 2, CL uptake,o, mean control |
+| `lps_eff_other` | log(2.3 L/min) | Table 2, CL efflux,o, mean control |
+| Subject 8 set | 91, 1.2, 3.3, 9.4, 6.7 L/min | Table 2, subject 8 (control) |
+| Subject 17 set | 49, 7.4, 2.5, 7.0, 3.0 L/min | Table 2, subject 17 (2 x 300 mg ritonavir) |
+| Doses, weights | 2719 uCi / 81.9 kg (8); 2543 uCi / 76.9 kg (17); 2400 uCi mean control | Table 1; Table S1; Table S5 |
+
+# Simulation set-up
+
+Doses are decay-corrected activity in nCi (1 uCi = 1000 nCi), so `Cc` is in
+nCi/mL as in Table 1. Each fit is solved for one subject; the model has no
+between-subject variability.
+
+```{r helpers}
+fit_sets <- tibble::tribble(
+  ~fit, ~WT, ~dose_uCi, ~ps_inf_liver, ~ps_eff_liver, ~cl_bile, ~ps_inf_other, ~ps_eff_other,
+  "Subject 8 (control)", 81.9, 2719, 91, 1.2, 3.3, 9.4, 6.7,
+  "Subject 17 (2 x 300 mg ritonavir)", 76.9, 2543, 49, 7.4, 2.5, 7.0, 3.0,
+  "Mean control data", 79.4, 2400, 88, 1.7, 2.2, 15, 2.3
+)
+
+solve_set <- function(set, times) {
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, times),
+    amt = c(set$dose_uCi * 1000, rep(0, length(times))),
+    evid = c(1L, rep(0L, length(times))),
+    cmt = "central",
+    WT = set$WT
+  )
+  pars <- c(
+    lps_inf_liver = log(set$ps_inf_liver),
+    lps_eff_liver = log(set$ps_eff_liver),
+    lcl_bile = log(set$cl_bile),
+    lps_inf_other = log(set$ps_inf_other),
+    lps_eff_other = log(set$ps_eff_other)
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame"))
+  out$fit <- set$fit
+  out$WT <- set$WT
+  out$dose_uCi <- set$dose_uCi
+  out
+}
+
+grid <- sort(unique(c(seq(0.5, 180, by = 0.5), 2.5, 7.5)))
+sims <- bind_rows(lapply(seq_len(nrow(fit_sets)), function(i) solve_set(fit_sets[i, ], grid)))
+```
+
+# Observed data (Supplementary Table S5)
+
+Blood concentrations of subjects 8 and 17 and the mean of the eight control
+subjects, transcribed from Table S5 (times at which fewer than seven control
+subjects were sampled are omitted from the mean).
+
+```{r observed}
+obs_blood <- bind_rows(
+  data.frame(
+    fit = "Subject 8 (control)",
+    time = c(2.5, 5, 7.5, 10, 20, 40, 60, 80, 100, 120, 140, 160, 180),
+    Cc = c(219.53, 133.55, 75.53, 45.16, 11.11, 4.180, 2.794, 2.058, 1.703, 1.378, 1.280, 1.193, 1.121)
+  ),
+  data.frame(
+    fit = "Subject 17 (2 x 300 mg ritonavir)",
+    time = c(2.5, 5, 7.5, 10, 20, 40, 60, 80, 100, 120, 140, 165, 170),
+    Cc = c(358.68, 298.29, 210.33, 146.83, 58.47, 20.14, 12.42, 10.79, 8.817, 7.469, 6.748, 6.007, 4.785)
+  ),
+  data.frame(
+    fit = "Mean control data",
+    time = c(2.5, 5, 7.5, 10, 20, 40, 60, 80, 105, 130, 150, 170, 180),
+    Cc = c(158.70, 98.79, 60.09, 38.40, 12.42, 4.444, 2.581, 1.852, 1.311, 1.239, 1.097, 1.037, 1.048)
+  )
+)
+
+# Ejection-fraction-corrected biliary recovery at 180 min (% dose), Table S5.
+obs_bile <- data.frame(
+  fit = c("Subject 8 (control)", "Subject 17 (2 x 300 mg ritonavir)", "Mean control data"),
+  bile_obs = c(90.9, 69.5, 74.6)
+)
+```
+
+# Replicate Figure 2: blood, liver and bile
+
+```{r fig2, fig.height = 6}
+sims_long <- sims |>
+  select(fit, time, Cc, Aliver, bile_pct) |>
+  pivot_longer(c(Cc, Aliver, bile_pct), names_to = "output", values_to = "value") |>
+  mutate(output = factor(
+    output,
+    levels = c("Cc", "Aliver", "bile_pct"),
+    labels = c("Blood (nCi/mL)", "Liver (uCi)", "Bile (% dose)")
+  ))
+obs_plot <- bind_rows(
+  obs_blood |> mutate(output = "Blood (nCi/mL)", value = Cc),
+  obs_bile |> mutate(time = 180, output = "Bile (% dose)", value = bile_obs)
+) |>
+  mutate(output = factor(output, levels = levels(sims_long$output)))
+
+ggplot(sims_long, aes(time, value, colour = output)) +
+  geom_line() +
+  geom_point(data = obs_plot, aes(time, value, colour = output)) +
+  scale_y_log10() +
+  facet_wrap(~fit, ncol = 1) +
+  labs(
+    x = "Time (min)", y = NULL, colour = NULL,
+    caption = "Replicates Figure 2b-c of Pfeifer 2013 (lines: model; points: Table S5)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The subject 8 and mean-control blood profiles follow the data closely. The
+subject 17 fit runs above the observed blood concentrations between 40 and
+60 min and below them in the first 7.5 min; Figure 2c of the paper shows the same
+misfit, so this is a property of the published estimates rather than of the
+implementation.
+
+```{r blood-check}
+blood_cmp <- obs_blood |>
+  inner_join(sims |> select(fit, time, Cc_sim = Cc), by = c("fit", "time")) |>
+  mutate(pct_diff = 100 * (Cc_sim - Cc) / Cc)
+
+blood_cmp |>
+  group_by(fit) |>
+  summarise(
+    `Median % diff` = round(median(pct_diff), 1),
+    `Median abs % diff` = round(median(abs(pct_diff)), 1),
+    .groups = "drop"
+  ) |>
+  knitr::kable(caption = "Simulated vs observed blood concentrations at the sampling times.")
+
+bile_cmp <- sims |>
+  filter(time == 180) |>
+  select(fit, bile_sim = bile_pct) |>
+  inner_join(obs_bile, by = "fit")
+bile_cmp |>
+  mutate(bile_sim = round(bile_sim, 1)) |>
+  rename(
+    Fit = fit,
+    `Simulated bile at 180 min (% dose)` = bile_sim,
+    `Observed (% dose)` = bile_obs
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Subject 8 and mean control: the published fits track the data.
+  all(abs(blood_cmp$pct_diff[blood_cmp$fit != "Subject 17 (2 x 300 mg ritonavir)"]) < 30),
+  median(abs(blood_cmp$pct_diff[blood_cmp$fit == "Subject 8 (control)"])) < 5,
+  # Biliary recovery at 180 min within 2 percentage points for every fit.
+  all(abs(bile_cmp$bile_sim - bile_cmp$bile_obs) < 2)
+)
+```
+
+## Liver time course
+
+The scintigraphy data are count rates; the model's liver output is activity.
+Table S5 gives attenuation-corrected count rates for subjects 8 and 17, and
+uncorrected count rates for the other subjects, which the mean-control fit
+scaled by the estimated attenuation correction factor (ACF, 10.6, Table 2). The
+factor converting corrected counts per second to activity is not published, so
+the liver comparison here uses scale-free quantities: the curve normalised to
+its peak, the time of the liver peak and the 30-60 min half-life of Table 1.
+
+```{r liver}
+obs_liver <- bind_rows(
+  data.frame(
+    fit = "Subject 8 (control)",
+    time = c(2, 5, 10, 15, 20, 30, 40, 60, 90, 120, 150, 175),
+    counts = c(7624, 18730, 22820, 21190, 17600, 11880, 5337, 2738, 1151, 1078, 506.4, 385.5)
+  ),
+  data.frame(
+    fit = "Subject 17 (2 x 300 mg ritonavir)",
+    time = c(2, 5, 10, 15, 20, 30, 40, 60, 90, 120, 150, 175),
+    counts = c(9869, 15070, 17580, 17620, 13860, 9723, 5760, 3231, 1453, 855.1, 646.9, 382)
+  ),
+  # Mean of the eight control subjects' uncorrected count rates times ACF 10.6.
+  data.frame(
+    fit = "Mean control data",
+    time = c(2, 5, 10, 15, 20, 30, 40, 60, 90, 120, 150, 175),
+    counts = 10.6 * c(901.6, 1603, 1902, 1759, 1583, 1092, 707.2, 351.5, 177.7, 123.2, 52.09, 40.18)
+  )
+)
+
+liver_cmp <- obs_liver |>
+  inner_join(sims |> select(fit, time, Aliver), by = c("fit", "time")) |>
+  group_by(fit) |>
+  mutate(obs_norm = counts / max(counts), sim_norm = Aliver / max(sims$Aliver[sims$fit == first(fit)])) |>
+  ungroup()
+
+ggplot(liver_cmp, aes(time)) +
+  geom_line(data = sims |> group_by(fit) |> mutate(sim_norm = Aliver / max(Aliver)), aes(time, sim_norm)) +
+  geom_point(aes(y = obs_norm)) +
+  facet_wrap(~fit, ncol = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "Liver activity / peak",
+    caption = "Lines: model Aliver normalised to its peak; points: Table S5 count rates normalised to the peak."
+  )
+
+# Count rate per uCi of modelled liver activity at the liver peak, per fit.
+calib <- liver_cmp |>
+  filter(time == 10) |>
+  transmute(fit, counts_per_uCi = counts / Aliver)
+knitr::kable(calib, digits = 1, caption = "Corrected count rate (counts/s) per uCi of modelled liver activity at 10 min.")
+stopifnot(diff(range(calib$counts_per_uCi)) / mean(calib$counts_per_uCi) < 0.1)
+```
+
+The ratio of corrected count rate to modelled liver activity is the same in all
+three fits (about 15 counts/s per uCi), as expected if the authors fitted the
+liver data through one fixed calibration; the shapes agree to within the noise of
+the scintigraphy.
+
+```{r liver-table1}
+liver_metrics <- sims |>
+  group_by(fit) |>
+  summarise(
+    tmax_sim = time[which.max(Aliver)],
+    thalf_sim = 30 * log(2) / log(Aliver[time == 30] / Aliver[time == 60]),
+    .groups = "drop"
+  ) |>
+  left_join(
+    data.frame(
+      fit = c("Subject 8 (control)", "Subject 17 (2 x 300 mg ritonavir)", "Mean control data"),
+      tmax_obs = c(9, 11, 11),
+      thalf_obs = c(16, 20, 19)
+    ),
+    by = "fit"
+  )
+liver_metrics |>
+  mutate(across(c(tmax_sim, thalf_sim), ~ round(.x, 1))) |>
+  rename(
+    Fit = fit,
+    `Liver tmax, model (min)` = tmax_sim,
+    `Liver tmax, Table 1 (min)` = tmax_obs,
+    `Liver t1/2 30-60 min, model (min)` = thalf_sim,
+    `Liver t1/2 30-60 min, Table 1 (min)` = thalf_obs
+  ) |>
+  knitr::kable()
+stopifnot(
+  all(abs(liver_metrics$tmax_sim - liver_metrics$tmax_obs) <= 3),
+  all(abs(liver_metrics$thalf_sim - liver_metrics$thalf_obs) / liver_metrics$thalf_obs < 0.25)
+)
+```
+
+The Table 1 values for the mean control row are group means (11 +/- 3 min and
+19 +/- 5 min). The modelled liver peak comes 0.5-2.5 min earlier than the observed
+one, within the 3-min SD of the control group.
+
+# NCA of blood concentrations (Table 1)
+
+Table 1 reports linear-trapezoidal AUC0-180, AUC0-inf (extrapolated from the
+last 3-6 points) and total clearance per kg. The first blood sample was at
+2.5 min, and the Table 1 AUCs include the area before it: recomputing subject 8's
+AUC0-180 from the Table S5 concentrations gives 2274 nCi*min/mL with a
+log-linear back-extrapolated concentration at time zero,
+C0 = C(2.5)^2 / C(5), and 1823 with C0 = 0, against 2190 in Table 1. The
+simulated profiles are therefore sampled at the study's blood sampling times and
+given the same back-extrapolated C0 before the NCA.
+
+```{r nca}
+nca_times <- c(2.5, 5, 7.5, 10, 20, 40, 60, 80, 100, 120, 140, 160, 180)
+nca_obs <- sims |>
+  filter(time %in% nca_times)
+# IV-bolus convention: log-linear back-extrapolation of the first two samples.
+nca_c0 <- nca_obs |>
+  group_by(fit) |>
+  summarise(Cc = Cc[time == 2.5]^2 / Cc[time == 5], .groups = "drop") |>
+  mutate(time = 0)
+nca_conc <- bind_rows(nca_obs, nca_c0) |>
+  filter(!is.na(Cc)) |>
+  mutate(id = 1L, treatment = fit) |>
+  arrange(treatment, time)
+nca_dose <- fit_sets |>
+  transmute(id = 1L, treatment = fit, time = 0, dose = dose_uCi * 1000)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(
+  start = 0, end = Inf, auclast = TRUE, aucinf.obs = TRUE, cl.obs = TRUE
+)
+nca_res <- suppressMessages(PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals, options = list(auc.method = "linear"))
+))
+
+sim_nca <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("auclast", "aucinf.obs", "cl.obs")) |>
+  left_join(fit_sets |> select(treatment = fit, WT), by = "treatment") |>
+  # Table 1 reports CL per kg (mL/min/kg); PKNCA's cl.obs is mL/min here.
+  mutate(PPORRES = ifelse(PPTESTCD == "cl.obs", PPORRES / WT, PPORRES)) |>
+  select(treatment, PPTESTCD, PPORRES)
+
+ref_nca <- data.frame(
+  treatment = c("Subject 8 (control)", "Subject 17 (2 x 300 mg ritonavir)", "Mean control data"),
+  auclast = c(2190, 5844, 1788),
+  aucinf.obs = c(2356, 6483, 1970),
+  cl.obs = c(14.1, 5.10, 15.9)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = ref_nca,
+  by = "treatment",
+  units = c(auclast = "nCi*min/mL", aucinf.obs = "nCi*min/mL", cl.obs = "mL/min/kg")
+)
+knitr::kable(cmp, caption = "Simulated vs Table 1 NCA (mean control: arithmetic mean of the 8 control subjects).")
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"))
+```
+
+All three fits reproduce Table 1 within 20%. Subjects 8 and 17 agree within
+about 10%. The mean-control fit gives AUCs about 16-17% above the Table 1 mean
+and a clearance about 18% below it. Nearly all of that comes from the area before
+10 min: the fit puts the 2.5-min mean concentration at 204 nCi/mL against an
+observed 159, and the back-extrapolated C0 magnifies the difference. Without the
+C0 term the simulated mean-control AUC0-180 is 11% below Table 1, so Table 1's
+own extrapolation rule sits between the two.
+
+```{r nca-check}
+sim_wide <- sim_nca |> pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+chk <- inner_join(sim_wide, ref_nca, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  all(abs(chk$auclast_sim / chk$auclast_ref - 1) < 0.2),
+  all(abs(chk$aucinf.obs_sim / chk$aucinf.obs_ref - 1) < 0.2),
+  all(abs(chk$cl.obs_sim / chk$cl.obs_ref - 1) < 0.2),
+  # Ritonavir subject: about twofold higher blood exposure than control.
+  chk$auclast_sim[chk$treatment == "Subject 17 (2 x 300 mg ritonavir)"] /
+    chk$auclast_sim[chk$treatment == "Subject 8 (control)"] > 1.8
+)
+```
+
+# Extrahepatic distribution
+
+The Discussion places about 10-40% of the dose in extrahepatic tissue at
+180 min. The mean-control and subject 17 fits fall in that range; subject 8, the
+control subject with the highest biliary recovery, is just below it.
+
+```{r extrahepatic}
+sims |>
+  filter(time == 180) |>
+  transmute(
+    Fit = fit,
+    `Extrahepatic at 180 min (% dose)` = round(100 * (other + other_vascular) / (dose_uCi * 1000), 1),
+    `Liver at 180 min (% dose)` = round(100 * Aliver * 1000 / (dose_uCi * 1000), 1),
+    `Bile at 180 min (% dose)` = round(bile_pct, 1)
+  ) |>
+  knitr::kable()
+```
+
+# Replicate Figure 4: ritonavir scenarios
+
+Figure 4 starts from the mean-control parameters and changes the transport
+clearances alone and in combination.
+
+```{r fig4, fig.height = 7}
+base <- fit_sets[fit_sets$fit == "Mean control data", ]
+scen <- list(
+  "Mean control" = base,
+  "1/3 CLuptake,h + 3x CLefflux,h" = mutate(base, ps_inf_liver = ps_inf_liver / 3, ps_eff_liver = ps_eff_liver * 3),
+  "1/2 CLuptake,h,o + 2x CLefflux,h,o" = mutate(
+    base,
+    ps_inf_liver = ps_inf_liver / 2, ps_inf_other = ps_inf_other / 2,
+    ps_eff_liver = ps_eff_liver * 2, ps_eff_other = ps_eff_other * 2
+  ),
+  "1/2 CLbiliary" = mutate(base, cl_bile = cl_bile / 2),
+  # No extrahepatic uptake: the tissue is unreachable.
+  "No extrahepatic compartment" = mutate(base, ps_inf_other = 1e-9)
+)
+scen_sims <- bind_rows(lapply(names(scen), function(nm) {
+  s <- scen[[nm]]
+  s$fit <- nm
+  solve_set(s, grid)
+})) |>
+  mutate(fit = factor(fit, levels = names(scen)))
+
+scen_sims |>
+  select(fit, time, Cc, Aliver, bile_pct) |>
+  pivot_longer(c(Cc, Aliver, bile_pct), names_to = "output", values_to = "value") |>
+  mutate(output = factor(
+    output,
+    levels = c("Cc", "Aliver", "bile_pct"),
+    labels = c("(a) Blood (nCi/mL)", "(b) Liver (uCi)", "(c) Cumulative bile (% dose)")
+  )) |>
+  ggplot(aes(time, value, colour = fit)) +
+  geom_line() +
+  facet_wrap(~output, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL, colour = NULL, caption = "Replicates Figure 4 of Pfeifer 2013.") +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+
+auc_trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+scen_summary <- scen_sims |>
+  group_by(fit) |>
+  summarise(
+    blood_auc = auc_trap(time, Cc),
+    liver_auc = auc_trap(time, Aliver),
+    bile_180 = bile_pct[time == 180],
+    .groups = "drop"
+  ) |>
+  mutate(
+    blood_ratio = blood_auc / blood_auc[fit == "Mean control"],
+    liver_ratio = liver_auc / liver_auc[fit == "Mean control"]
+  )
+scen_summary |>
+  transmute(
+    Scenario = fit,
+    `Blood AUC0-180 ratio` = round(blood_ratio, 2),
+    `Liver AUC0-180 ratio` = round(liver_ratio, 2),
+    `Bile at 180 min (% dose)` = round(bile_180, 1)
+  ) |>
+  knitr::kable()
+
+s <- split(scen_summary, scen_summary$fit)
+stopifnot(
+  # Paper: hepatic-only uptake inhibition + efflux increase predicts lower bile.
+  s[["1/3 CLuptake,h + 3x CLefflux,h"]]$bile_180 < s[["Mean control"]]$bile_180 - 10,
+  # Paper: hepatic + extrahepatic change raises blood exposure with little
+  # change in liver exposure or bile.
+  s[["1/2 CLuptake,h,o + 2x CLefflux,h,o"]]$blood_ratio > 1.4,
+  abs(s[["1/2 CLuptake,h,o + 2x CLefflux,h,o"]]$liver_ratio - 1) < 0.2,
+  abs(s[["1/2 CLuptake,h,o + 2x CLefflux,h,o"]]$bile_180 - s[["Mean control"]]$bile_180) < 6,
+  # Liver exposure is most sensitive to biliary clearance.
+  s[["1/2 CLbiliary"]]$liver_ratio > 1.5
+)
+```
+
+The scenarios behave as the Results describe: lowering hepatic uptake and raising
+hepatic efflux reproduces the higher blood exposure but cuts biliary recovery,
+which was not observed; changing uptake and efflux at both hepatic and
+extrahepatic sites raises blood exposure with little change in liver exposure or
+bile; and halving biliary clearance raises liver exposure markedly.
+
+# Replicate Figure 3: sensitivity analysis
+
+Each transport clearance is changed 10-fold in each direction from the
+mean-control value, and the fold change in blood AUC0-180, liver AUC0-180 and
+180-min biliary recovery is reported.
+
+```{r fig3}
+pars <- c("ps_inf_liver", "ps_eff_liver", "cl_bile", "ps_inf_other", "ps_eff_other")
+base_out <- scen_summary[scen_summary$fit == "Mean control", ]
+sens <- bind_rows(lapply(pars, function(p) {
+  bind_rows(lapply(c(0.1, 10), function(fold) {
+    s <- base
+    s[[p]] <- s[[p]] * fold
+    s$fit <- paste(p, fold)
+    o <- solve_set(s, grid)
+    data.frame(
+      parameter = p,
+      fold = fold,
+      blood = auc_trap(o$time, o$Cc) / base_out$blood_auc,
+      liver = auc_trap(o$time, o$Aliver) / base_out$liver_auc,
+      bile = o$bile_pct[o$time == 180] / base_out$bile_180
+    )
+  }))
+}))
+sens |>
+  mutate(across(c(blood, liver, bile), ~ round(.x, 2))) |>
+  rename(
+    Parameter = parameter,
+    `Parameter fold change` = fold,
+    `Blood AUC fold change` = blood,
+    `Liver AUC fold change` = liver,
+    `Bile fold change` = bile
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Blood exposure is most sensitive to hepatic uptake.
+  sens$blood[sens$parameter == "ps_inf_liver" & sens$fold == 0.1] ==
+    max(sens$blood[sens$fold == 0.1]),
+  # Liver exposure is most sensitive to biliary clearance.
+  sens$liver[sens$parameter == "cl_bile" & sens$fold == 0.1] ==
+    max(sens$liver[sens$fold == 0.1])
+)
+```
+
+The magnitudes match Figure 3 as plotted. Examples: a 10-fold fall in
+biliary clearance raises liver AUC about 3.6-fold; a 10-fold fall in hepatic
+uptake raises blood AUC about 2.5-3-fold and cuts biliary recovery to about 30%
+of the dose; a 10-fold rise in hepatic efflux about doubles blood AUC. Blood
+exposure is most sensitive to hepatic uptake and liver exposure to biliary
+clearance, as the Results state.
+
+# Assumptions and deviations
+
+* **Structure follows the authors' Phoenix code.** Two of the printed
+  Supplementary Material equations contain typographical slips that the code
+  does not: the liver vascular unit 1 equation divides by `Vi` instead of
+  `Vi/5`, and the general unit-n equation reads `Xh,1` where `Xh,n` is meant.
+  The packaged model uses the code (`ALB<n> / (VLB/5)`, efflux from unit n).
+* **Bile units summed.** The five bile sinks of Figure 2a receive no return
+  flow, so they are carried as one cumulative state `a_bile`; this changes no
+  prediction.
+* **Units.** The Table 2 clearances are in L/min, and the code works in mL and
+  mL/min (initial estimates of order 1e5 for `PSinfh`); the model multiplies the
+  Table 2 values by 1000. Reading Table 2 as L/min reproduces the observed
+  blood curves and the hepatic extraction ratio of about 0.8 quoted in the
+  Discussion.
+* **Liver output.** `Aliver` is whole-liver activity (vascular plus tissue) in
+  uCi, the code's `F2`. The paper's liver data are count rates, and Figure 2
+  labels the axis nCi/g liver; the calibration from corrected counts per second
+  to activity is not published. The model's liver curves agree in shape with
+  Table S5 and with the Table 1 peak time and half-life, and the count-rate-to-
+  activity ratio is the same in all three fits.
+* **Biliary percentage.** `bile_pct` is cumulative bile activity as a
+  percentage of total activity in the system, the code's `F3`; because the
+  data are decay-corrected and the model has no other elimination route, the
+  total equals the dose.
+* **Body weight for the mean-control fit.** Not stated; the vignette uses the
+  mean weight of the eight control subjects (79.4 kg, Table S1) and the mean
+  control dose (2400 uCi, Table 1).
+* **Residual error.** The Phoenix code fitted proportional residual errors to
+  blood, liver and bile, but their estimates are not reported. The fits were to
+  one subject or to mean data, so there is no between-subject variability; the
+  packaged model is deterministic.
+* **"No extrahepatic compartment" scenario** of Figure 4 is simulated by setting
+  extrahepatic uptake to effectively zero.
+* **In vitro results** (ritonavir IC50 3.46 umol/L in sandwich-cultured
+  hepatocytes, MRP2 vesicle inhibition, hepatocyte binding) are not part of the
+  model; the paper uses them qualitatively to support the simulated mechanism.
+* **Errata.** Europe PMC and PubMed list no erratum or correction for this
+  article (checked 2026-12-11).

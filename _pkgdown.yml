@@ -6790,10 +6790,8 @@ navbar:
         href: articles/ReigLopez_2020_mbq167.html
       - text: "Mbq167 tnbc mouse tgi (ReigLopez 2020)"
         href: articles/ReigLopez_2020_mbq167.html
-      - text: "Mdtcs mouse (Kwak 2024)"
-        href: articles/Kwak_2024_adamts13_mdtcs.html
-      - text: "MdtcsFc mouse (Kwak 2024)"
-        href: articles/Kwak_2024_adamts13_mdtcs.html
+      - text: "Mebrofenin (Pfeifer 2013)"
+        href: articles/Pfeifer_2013_mebrofenin.html
       - text: "Mecillinam (Koumaki 2023)"
         href: articles/Koumaki_2023_mecillinam.html
       - text: "Medi7836 (Hood 2021)"
@@ -15230,7 +15228,7 @@ articles:
   - articles/Petrov_2024_romiplostim
   - articles/Pettersen_2009_pantoprazole
   - articles/Pfaffendorf_2026_fosmidomycin_clindamycin
-  - articles/Phan_2024_bamlanivimab_resistance
+  - articles/Pfeifer_2013_mebrofenin
   - articles/Phee_2019_colistin_fusidicAcid
   - articles/Philippe_2015_cyclosporine
   - articles/PichardoAlmarza_2017_simvastatin_qsp
