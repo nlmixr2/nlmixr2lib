@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Krzyzanski 2023 serum creatinine ([doi:10.1208/s12248-023-00851-0](https://doi.org/10.1208/s12248-023-00851-0)) -- (near)term neonates with hypoxic-ischemic encephalopathy during and after therapeutic hypothermia.
-
-- `checkModelConventions()` reads a crossed stratum level, one cell of two stratifiers estimated jointly (`lksyn_gfrbirth_nrf_surv`), and the renal-status (`arf` / `nrf`) and survival (`died` / `surv`) stratum levels are registered.
+- Add Matsota 2024 ropivacaine, arterial and venous plasma ([doi:10.4103/joacp.joacp_353_22](https://doi.org/10.4103/joacp.joacp_353_22)) -- adults receiving a continuous thoracic paravertebral block for open thoracotomy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
