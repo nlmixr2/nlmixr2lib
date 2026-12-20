@@ -179,7 +179,7 @@ Level vocabulary per stratifier:
 | time window after dose | `early`, `late` | entry below |
 | intervention period | `before`, `after` | entry below (the period indicator, e.g. `CONMED_ALBUMIN` = 0 / 1) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
-| treatment arm | `drug`, `placebo` | entry below (`PLACEBO` = 0 / 1) |
+| hyaluronidase co-administration | `hyaluronidase`, `nohyaluronidase` | entry below (`CONMED_HYALURONIDASE` = 1 / 0) |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
@@ -258,12 +258,12 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### drug, placebo (**treatment-arm stratum levels**)
-- **Type:** stratum-level (treatment arm)
-- **Role:** Subgroup of a parameter estimated separately in the active-drug arm (`drug`, `PLACEBO` = 0) and the placebo or control arm (`placebo`, `PLACEBO` = 1) of a randomized trial, when the fit carries no exposure term and the arm itself is the treatment input. In an add-on design (drug or placebo on top of a common background therapy) the levels name the add-on: `placebo` is placebo plus the background therapy.
-- **Source aliases:** `Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` / `placebo`.
-- **Example models:** `Sheng_2024_sugemalimab_tgi_wang.R` (`lkse_drug` / `lkse_placebo`, `lslope_grow_drug` / `lslope_grow_placebo`), `Sheng_2024_sugemalimab_tgi_stein.R` (`lkse_drug` / `lkse_placebo`, `lkge_drug` / `lkge_placebo`), `Sheng_2024_sugemalimab_tgi_claret.R` (`lp_drug` / `lp_placebo`, `lkkill_drug` / `lkkill_placebo`, `lres_drug` / `lres_placebo`).
-- **Notes:** Ratified by the maintainers 2026-12-10. The spelling matches the registered `slope_placebo` / `slope_drug` and `lwlambda_placebo` / `lwlambda_drug` pairs, which are names of their own rather than stratified forms. Not for a comparison of several active drugs or doses: those name the drug (`lkkill_docetaxel`) or are covariate effects.
+### hyaluronidase, nohyaluronidase (**hyaluronidase co-administration stratum levels**)
+- **Type:** stratum-level (hyaluronidase co-administration)
+- **Role:** Subgroup of a subcutaneous absorption parameter (absorption rate constant, bioavailability) estimated separately for SC doses given with recombinant human hyaluronidase PH20 (`hyaluronidase`, `CONMED_HYALURONIDASE` = 1) and without it (`nohyaluronidase`, `CONMED_HYALURONIDASE` = 0).
+- **Source aliases:** `kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP` / `no EDP`.
+- **Example models:** `Nolan_2024_crenezumab.R`, `Nolan_2024_tocilizumab.R`, `Nolan_2024_bococizumab.R`, `Nolan_2024_adalimumab.R`, `Nolan_2024_amivantamab.R` (`lka_nohyaluronidase` / `lka_hyaluronidase`, `lfdepot_nohyaluronidase` / `lfdepot_hyaluronidase`; Nolan 2024 Table 1 prints ka, kaPH20, F and FPH20 as separate values).
+- **Notes:** Ratified 2026-12-10. `hyaluronidase` is the lower-cased remainder of the selecting indicator `CONMED_HYALURONIDASE`, and `nohyaluronidase` its complement. Use the levels only when the source prints a value per subgroup; a source that estimates a factor on the no-hyaluronidase value keeps the reference parameter and a covariate effect on it (`e_edp_fdepot`, `e_edp_cl` in `Mahomed_2025_CAP256V2LS.R`). Not a route level: the covariate records the adjuvant, and the route is carried by the dosing compartment. Only this co-medication is ratified as a stratifier; another `CONMED_<X>` split needs its own ruling rather than reading `CONMED_<X>` as a family. A model whose only SC formulation includes hyaluronidase keeps the bare `lka` / `lfdepot` (the five other Nolan 2024 antibodies).
 
 ---
 
