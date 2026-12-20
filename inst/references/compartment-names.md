@@ -1614,21 +1614,13 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 - **Source aliases:** none.
 - **Example models:** `Han_2015_sibutramine.R`, `Thorsted_2016_somatropin_rat.R`.
 
-### bwcfb (**canonical percent change from baseline in body weight**)
+### bw_pctcfb (**canonical percentage change from baseline in body weight output**)
 - **Type:** compartment
-- **Role:** Percent change in body weight from the subject's own baseline, `100 * (BW(t) - BW(0)) / BW(0)`. **Sign convention: NEGATIVE for weight loss.** An ODE state in the founding models, integrating a Hall-type energy balance `d/dt(bwcfb) = (energyintakecfb - eps_ee * bwcfb) / rho_bw`.
+- **Role:** Percentage change in body weight from the pre-treatment value, `100 * (BW(t) - BW(0)) / BW(0)`, used as the observation variable of models that fit the relative weight change directly rather than the absolute weight. **Sign convention: NEGATIVE for weight loss.** Algebraic output in the founding models (no ODE state).
 - **Source aliases:**
-  - `Delta W`, `deltaW(t)` -- Zheng 2023 Methods Eq. 4-6 and Figures 4c, 5c, 6.
-- **Example models:** `Zheng_2023_compoundh_cyno.R` (founding example; vehicle-subtracted), `Zheng_2023_dulaglutide_cyno.R`, `Zheng_2023_compoundh_human.R`.
-- **Notes:** Ratified 2026-12-10 with the Zheng 2023 extraction; follows the library-wide `<state>cfb` change-from-baseline form (see `bcvacfb`). Distinct from `bw` / `weight` (body weight itself, kg or g) and from `bwloss` (percent loss signed POSITIVE for loss): compare `bwcfb` with `-bwloss`.
-
-### energyintakecfb (**canonical percent change from baseline in energy (food) intake**)
-- **Type:** compartment
-- **Role:** Percent change in energy intake from baseline. **Sign convention: NEGATIVE for reduced intake.** Algebraic output in the founding models: the drug effect on intake minus the compensatory appetite term, `energyintakecfb = effect - kcomp_ei * bwcfb`.
-- **Source aliases:**
-  - `Delta EI`, `deltaEI(t)`, `FI` (food intake) -- Zheng 2023 Methods Eq. 6, Table 1 and Figures 4b, 5b, 6.
-- **Example models:** `Zheng_2023_compoundh_cyno.R` (founding example; vehicle-subtracted), `Zheng_2023_dulaglutide_cyno.R`, `Zheng_2023_compoundh_human.R`.
-- **Notes:** Ratified 2026-12-10 with the Zheng 2023 extraction. Food intake measured as kcal per day; a model of intake in absolute units (kcal/day, g/day) should register a sibling rather than overload this name.
+  - `E` / `Ec,i,j` -- Han 2024 Equations I-III and XI-XIV, the "body weight change rate from baseline" (%).
+- **Example models:** `Han_2024_dapagliflozin_2p5mg_mbma.R` (founding example), `Han_2024_dapagliflozin_5mg_mbma.R`, `Han_2024_dapagliflozin_10mg_mbma.R`, `Han_2024_dapagliflozin_20mg_mbma.R` (study-arm-level Emax-in-time models, `bw_pctcfb = Emax * t / (ET50 + t)`, with additive between-study random effects on Emax and ET50).
+- **Notes:** Named by the library-wide `<state>cfb` change-from-baseline convention (see `bcvacfb`) on the registered `bw` state, with the `pct` infix of `cd123_pctcfb` (Choi 2024) marking a PERCENT change. Both this model and van der Aart-van der Beek 2021 (an absolute change in kg) proposed `bwcfb`; because the bare `<state>cfb` form is used for absolute changes (`egfrcfb`, `uprocfb`) and for percentage changes (`crcfb`, `hdlcfb`) alike, neither keeps it, and the absolute sibling is `bw_absolutecfb`. In the founding models the value is also PLACEBO-corrected (drug-arm change minus the concurrent control-arm change), which `fvcppcfb` and `dbpcfb` establish as still taking the `cfb` suffix; each model's `units` entry states the reference. Distinct from `bw`, the absolute body weight (kg), and from `bw_absolutecfb`, the absolute change in kg.
 
 ### igf1 (**canonical IGF-1 plasma biomarker**)
 - **Type:** compartment
