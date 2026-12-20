@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Neve 2024 ziritaxestat mRSS disease-progression model ([doi:10.1002/acr2.11678](https://doi.org/10.1002/acr2.11678)) -- adults with diffuse cutaneous systemic sclerosis.
+- Add de Bruijn 2024 cyclosporine bile-acid cholestasis PBK ([doi:10.1007/s00204-024-03775-6](https://doi.org/10.1007/s00204-024-03775-6)) -- deterministic whole-body drug + bile-acid PBK for drug-induced cholestasis risk in adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
