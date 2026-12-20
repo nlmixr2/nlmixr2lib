@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Strukova 2023 doripenem + relebactam resistant-mutant AUBCM exposure-response models, Method 1 and Method 2 ([doi:10.3390/antibiotics12121705](https://doi.org/10.3390/antibiotics12121705)) -- in vitro hollow-fiber infection model with high-inoculum KPC-producing *Klebsiella pneumoniae* isolates (registers `DOSEMIC_DORIPENEM`, `gauss_center`, and `lgauss_sd` / `gauss_sd`).
+- Add Huang 2024 pralurbactam (FL058) + meropenem PK/PD-index models ([doi:10.3389/fphar.2024.1282480](https://doi.org/10.3389/fphar.2024.1282480)) -- in vitro dynamic infection model against KPC-2- and OXA-48-producing Enterobacterales (registers `FTTRE_0P25MGL_PRALURBACTAM`, `FTTRE_1MGL_PRALURBACTAM`, `FTTRE_4MGL_PRALURBACTAM`, `AUC_PRALURBACTAM`, `FTMIC_MEROPENEM`, `AUC_MEROPENEM` and `CMAX_MEROPENEM`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
