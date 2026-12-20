@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chandra Deb 2024 enrofloxacin within-host resistance QSP ([doi:10.1038/s41598-024-70741-8](https://doi.org/10.1038/s41598-024-70741-8)) -- cattle (bovine respiratory disease / commensal gut E. coli).
+- Add Cui 2024 envafolimab ([doi:10.1093/oncolo/oyae102](https://doi.org/10.1093/oncolo/oyae102)) -- adults with advanced solid tumours in China, the USA and Japan.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
