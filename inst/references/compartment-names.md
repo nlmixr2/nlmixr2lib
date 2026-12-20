@@ -5056,6 +5056,38 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
 
+### t1tc (**canonical train-of-four first-twitch-to-control-twitch ratio PD output**)
+- **Type:** compartment
+- **Role:** Ratio of the first evoked electromyographic twitch response to train-of-four (TOF) peripheral nerve stimulation (`T1`) to the pre-neuromuscular-blocker control twitch height (`Tc`), expressed as a dimensionless fraction (`0` = complete neuromuscular blockade, `1` = full recovery / no blockade). Algebraic PD output driven by effect-site neuromuscular-blocker concentration via an inhibitory sigmoid Emax curve (`t1tc = 1 / (1 + (effect / ec50_t1tc)^hill_t1tc)`).
+- **Source aliases:**
+  - `T1/Tc` -- Chae 2024 Methods, Table 2 and Supplement Eq. S4.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; rocuronium effect-site concentration driving T1/Tc alongside four muscle MEP amplitudes in 100 adults undergoing brain-tumour surgery).
+- **Notes:** Ratified by the maintainers 2026-12-19. A fraction in `[0, 1]`, distinct from the T4/T1 train-of-four ratio (`NMB` on the x100 scale in `Kleijn_2011_sugammadex_rocuronium.R`). Paired with `lec50_t1tc` and `hill_t1tc` in `parameter-names.md`.
+
+### mep_deltoid, mep_abductor_pollicis_brevis, mep_tibialis_anterior, mep_abductor_hallucis (**canonical muscle-specific motor-evoked potential amplitude PD outputs**)
+- **Type:** compartment
+- **Role:** Peak-to-peak intraoperative transcranial electrical motor-evoked potential (MEP) amplitude (uV) recorded from subdermal electrode pairs in the named skeletal muscle (`deltoid`, `abductor_pollicis_brevis`, `tibialis_anterior`, `abductor_hallucis`). Algebraic PD outputs driven by effect-site neuromuscular-blocker concentration through muscle-specific inhibitory sigmoid Emax curves (`mep_<muscle> = e0_mep_<muscle> / (1 + (effect / ec50_mep_<muscle>)^hill_mep_<muscle>)`).
+- **Source aliases:**
+  - `mu_Del` / `Del`, `mu_APB` / `APB`, `mu_TA` / `TA`, `mu_AH` / `AH` -- Chae 2024 Table 2 and Supplement Eq. S5.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; bilateral monitoring of all four muscles during brain-tumour surgery under propofol/remifentanil TIVA after intubating rocuronium 0.6 mg/kg).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Paired with `le0_mep_<muscle>`, `lec50_mep_<muscle>`, `hill_mep_<muscle>` in `parameter-names.md` and `MEP_CHANNEL` in `covariate-columns.md`.
+
+### sd_mep_deltoid, sd_mep_abductor_pollicis_brevis, sd_mep_tibialis_anterior, sd_mep_abductor_hallucis (**canonical muscle-specific within-subject MEP standard deviation PD outputs**)
+- **Type:** compartment
+- **Role:** Within-subject standard deviation (`sigma`, uV) of replicate intraoperative MEP amplitudes in the named skeletal muscle, modelled as a bi-exponential function of the mean MEP amplitude (`MEP_MEAN`) times `MEP_MEAN`: `sd_mep_<muscle> = cv_mep_<muscle> * MEP_MEAN`.
+- **Source aliases:**
+  - `sigma` (`sigma_Del`, `sigma_APB`, `sigma_TA`, `sigma_AH`) -- Chae 2024 Section 3.4, Figure 3B and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; nonlinear mixed-effects bi-exponential regression of replicate MEP SD on mean MEP amplitude).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Fitted dependent variable in Chae 2024 Figure 3B; paired with the derived `cv_mep_<muscle>` outputs and the `lcvamp_*` / `lamp50_*` parameters.
+
+### cv_mep_deltoid, cv_mep_abductor_pollicis_brevis, cv_mep_tibialis_anterior, cv_mep_abductor_hallucis (**canonical muscle-specific within-subject MEP coefficient of variation PD outputs**)
+- **Type:** compartment
+- **Role:** Within-subject coefficient of variation (`CV = sigma / mu`, fraction) of replicate intraoperative MEP amplitudes in the named skeletal muscle, expressed as a bi-exponentially declining function of the mean MEP amplitude (`MEP_MEAN`).
+- **Source aliases:**
+  - `CV`, `sigma/mu` -- Chae 2024 Section 3.4, Table 3, Figure 3A and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; derived alongside `sd_mep_<muscle>` as `cvamp_fast * exp(-MEP_MEAN / amp50_fast) + cvamp_slow * exp(-MEP_MEAN / amp50_slow)`).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Expressed as a dimensionless fraction (e.g., 0.25 for 25% CV).
+
 ## Adaptive-resistance bacterial states
 
 ### aron (**canonical adaptive-resistance on state**)

@@ -4947,6 +4947,70 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
 
+### lec50_t1tc, hill_t1tc (**canonical T1/Tc inhibitory sigmoid Emax potency and Hill exponent**)
+- **Type:** paper-named-param
+- **Role:** Log half-maximal inhibitory effect-site concentration (`lec50_t1tc`, back-transformed concentration units) and bare Hill exponent (`hill_t1tc`, unitless) governing suppression of the train-of-four first-twitch ratio `t1tc` by a neuromuscular blocking agent (`t1tc = 1 / (1 + (effect / ec50_t1tc)^hill_t1tc)`). Individual Hill exponents carry log-normal IIV (`hill_t1tc_i <- hill_t1tc * exp(etahill_t1tc)`).
+- **Source aliases:**
+  - `EC50,T1/Tc`, `gamma_T1/Tc` -- Chae 2024 Table 2 and Supplement Eq. S4.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; `EC50 = 2.69 uM`, `Hill = 2.23`).
+- **Notes:** Ratified by the maintainers 2026-12-19. Output-suffixed forms of registered `lec50` and `hill` for multi-output PKPD models in which T1/Tc and muscle MEP amplitudes are co-modelled.
+
+### le0_mep_deltoid, le0_mep_abductor_pollicis_brevis, le0_mep_tibialis_anterior, le0_mep_abductor_hallucis (**canonical log baseline MEP amplitudes by muscle**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed typical baseline (unblocked, `effect = 0`) peak-to-peak intraoperative motor-evoked potential amplitude (`mu0`, uV) for each of the four monitored muscles (`deltoid`, `abductor_pollicis_brevis`, `tibialis_anterior`, `abductor_hallucis`).
+- **Source aliases:**
+  - `Baseline, mu` / `mu0` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 366 uV, APB 1520 uV, TA 738 uV, AH 737 uV; each with BSV `etale0_mep_<muscle>` and per-channel WSV `etaiov_le0_mep_<muscle>` nested in `MEP_CHANNEL`).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Output-suffixed forms of registered `le0`.
+
+### lec50_mep_deltoid, lec50_mep_abductor_pollicis_brevis, lec50_mep_tibialis_anterior, lec50_mep_abductor_hallucis (**canonical log inhibitory EC50 for muscle MEP amplitudes**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed effect-site neuromuscular-blocker concentration producing 50% suppression of the peak-to-peak MEP amplitude (concentration units, e.g., uM) in each of the four named muscles.
+- **Source aliases:**
+  - `EC50,MEP` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 3.05 uM, APB 2.64 uM, TA 2.46 uM, AH 1.83 uM).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Output-suffixed forms of registered `lec50`.
+
+### hill_mep_deltoid, hill_mep_abductor_pollicis_brevis, hill_mep_tibialis_anterior, hill_mep_abductor_hallucis (**canonical Hill exponents for muscle MEP suppression**)
+- **Type:** paper-named-param
+- **Role:** Bare Hill sigmoidicity exponent (unitless) of the inhibitory Emax curve relating effect-site neuromuscular-blocker concentration to peak-to-peak MEP amplitude in each of the four named muscles. Individual values carry log-normal IIV (`hill_mep_<muscle>_i <- hill_mep_<muscle> * exp(etahill_mep_<muscle>)`).
+- **Source aliases:**
+  - `gamma_MEP`, `Hill Coefficient` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 2.67, APB 2.03, TA 2.43, AH 1.59).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Kept bare per the 2026-12-01 Hill naming ruling.
+
+### lcvamp_fast_mep_deltoid, lcvamp_fast_mep_abductor_pollicis_brevis, lcvamp_fast_mep_tibialis_anterior, lcvamp_fast_mep_abductor_hallucis (**canonical log fast-component asymptotic CV amplitudes for MEP variability**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed zero-amplitude intercept (`alpha1`, fraction) of the rapid-decay exponential component in a bi-exponential model of within-subject MEP coefficient of variation versus mean MEP amplitude (`cv_mep_<muscle> = cvamp_fast * exp(-MEP_MEAN / amp50_fast) + cvamp_slow * exp(-MEP_MEAN / amp50_slow)`).
+- **Source aliases:**
+  - `alpha1` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 0.211, APB 0.281, TA 0.300, AH 0.272).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. The sum `cvamp_fast + cvamp_slow` is the asymptotic maximum CV as `MEP_MEAN` approaches zero.
+
+### lcvamp_slow_mep_deltoid, lcvamp_slow_mep_abductor_pollicis_brevis, lcvamp_slow_mep_tibialis_anterior, lcvamp_slow_mep_abductor_hallucis (**canonical log slow-component asymptotic CV amplitudes for MEP variability**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed zero-amplitude intercept (`alpha2`, fraction) of the slow-decay exponential component in a bi-exponential model of within-subject MEP coefficient of variation versus mean MEP amplitude.
+- **Source aliases:**
+  - `alpha2` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 0.195, APB 0.197, TA 0.213, AH 0.275).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Paired with `lcvamp_fast_mep_<muscle>`.
+
+### lamp50_fast_mep_deltoid, lamp50_fast_mep_abductor_pollicis_brevis, lamp50_fast_mep_tibialis_anterior, lamp50_fast_mep_abductor_hallucis (**canonical log fast-component characteristic MEP decay amplitudes**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed characteristic mean MEP amplitude (`mu50,1`, uV) governing decay of the rapid-decline exponential component in a bi-exponential model of within-subject MEP CV versus mean MEP amplitude.
+- **Source aliases:**
+  - `mu50,1` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 290 uV, APB 596 uV, TA 410 uV, AH 122 uV; enters as `exp(-MEP_MEAN / amp50_fast)` per Supplement Eq. S9 and Figure 3A verification).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out.
+
+### lamp50_slow_mep_deltoid, lamp50_slow_mep_abductor_pollicis_brevis, lamp50_slow_mep_tibialis_anterior, lamp50_slow_mep_abductor_hallucis (**canonical log slow-component characteristic MEP decay amplitudes**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed characteristic mean MEP amplitude (`mu50,2`, uV) governing decay of the slow-decline exponential component in a bi-exponential model of within-subject MEP CV versus mean MEP amplitude.
+- **Source aliases:**
+  - `mu50,2` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 4588 uV, APB 94800 uV, TA 15200 uV, AH 13300 uV; enters as `exp(-MEP_MEAN / amp50_slow)` per Supplement Eq. S9 and Figure 3A verification).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out.
+
 ## Nested (multi-level) random effects
 
 model in this library to carry a second hierarchical level of random effects.

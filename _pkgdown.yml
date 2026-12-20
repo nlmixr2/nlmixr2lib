@@ -8942,6 +8942,10 @@ navbar:
         href: articles/Wilbaux_2022_roblitinib.html
       - text: "Rocatinlimab (Okada 2025)"
         href: articles/Okada_2025_rocatinlimab.html
+      - text: "Rocuronium (Chae 2024)"
+        href: articles/Chae_2024_rocuronium.html
+      - text: "Rocuronium mepcv (Chae 2024)"
+        href: articles/Chae_2024_rocuronium.html
       - text: "Roflumilast (Facius 2018)"
         href: articles/Facius_2018_roflumilast.html
       - text: "Roflumilast (Lahu 2010)"
@@ -11959,6 +11963,7 @@ articles:
   - articles/Cerqueira_2025_resveratrol
   - articles/Cha_2024_zolpidem
   - articles/Chae_2012_metformin
+  - articles/Chae_2024_rocuronium
   - articles/Chae_2025_beeVenomPLA2
   - articles/Chae_2026_teicoplanin
   - articles/Chai_2026_metoprolol

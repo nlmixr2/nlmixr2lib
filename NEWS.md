@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chae 2024 rocuronium PKPD model of train-of-four T1/Tc and four-muscle intraoperative motor-evoked potential amplitudes (`Chae_2024_rocuronium`) plus companion bi-exponential within-subject MEP CV regression (`Chae_2024_rocuronium_mepcv`) ([doi:10.3390/jcm13154281](https://doi.org/10.3390/jcm13154281)) -- adults undergoing brain tumor removal surgery under propofol/remifentanil anesthesia (registers `t1tc`, `mep_*`, `sd_mep_*`, `cv_mep_*`, `lec50_t1tc`, `hill_t1tc`, `le0_mep_*`, `lec50_mep_*`, `hill_mep_*`, `lcvamp_*`, `lamp50_*`, `MEP_CHANNEL`, and `MEP_MEAN`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

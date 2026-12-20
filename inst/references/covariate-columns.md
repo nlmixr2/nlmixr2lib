@@ -16325,6 +16325,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Rachedi_2025_avalglucosidaseAlfa_gmfm88.R`, `Rachedi_2025_avalglucosidaseAlfa_qmft.R` (drives the exponential-asymptote motor-function improvement `max * (1 - exp(-rate * (-URINARY_HEXOSE_TETRASACCHARIDE_REL)))`).
 - **Notes:** A fraction, not a percentage, following `DBP_REL`. Paired with the time-fixed `URINARY_HEXOSE_TETRASACCHARIDE_BASE`.
 
+### MEP_MEAN (**canonical for mean intraoperative motor-evoked potential amplitude input**)
+- **Description:** Mean peak-to-peak intraoperative motor-evoked potential (MEP) amplitude (`mu`, uV) supplied as a continuous covariate driving a within-subject MEP variability (SD / CV) regression model. Time-varying across intraoperative monitoring points (or evaluated over a grid of mean MEP amplitudes).
+- **Units:** uV
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous (positive amplitude in uV).
+- **Source aliases:**
+  - `mu` (`mu_Del`, `mu_APB`, `mu_TA`, `mu_AH`) -- Chae 2024 Section 3.4, Table 3, Figure 3A and Supplement Eqs. S7-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (drives the bi-exponential CV and SD outputs `cv_mep_<muscle>` and `sd_mep_<muscle>`).
+- **Notes:** Ratified by the maintainers 2026-12-19. Distinct from the model-predicted MEP amplitude outputs `mep_<muscle>` in `compartment-names.md`, which are outputs of the rocuronium PKPD model rather than input covariates.
+
 ## Inflammatory-bowel-disease disease-activity covariates
 
 ### SCORE_CALPRO (**canonical for fecal calprotectin**)
@@ -28868,6 +28879,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `j` -- the lesion subscript of Mistry 2018 (`L_ijk`, patient i, lesion j, time k).
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (piecewise-linear longest diameter of each target lesion in BRAF-mutant metastatic melanoma; between-patient (BP) and within-patient (WP) random effects on the log baseline diameter and on the shrinkage and regrowth slopes); `Krishnan_2021_docetaxel.R` (Claret tumor growth inhibition model of each target lesion; inter-lesion eta on the log baseline diameter only, with a larger variance for 'other sites', and the organ in the `LESION_SITE_*` indicators).
 - **Notes:** Same nesting role as `MD_CATHETER` (simultaneous within-subject units), and distinct from `OCC`, whose levels are successive occasions. Distinct from `NTARGET`, the count of target lesions a patient has. The lesion numbering is positional; it does not identify an anatomical site.
+
+### MEP_CHANNEL (**canonical for the intraoperative MEP recording-channel identifier within a subject**)
+- **Description:** Integer identifier (`1`, `2`, ...) of the subdermal recording electrode / channel within a patient when multiple simultaneous intraoperative motor-evoked potential (MEP) recordings are acquired per muscle. Constant within a channel; records of different channels interleave in time across the intraoperative monitoring period.
+- **Units:** (count)
+- **Type:** categorical
+- **Scope:** general
+- **Reference category:** n/a -- used as a random-effect nesting level in `ini()` (`etaiov_le0_mep_<muscle> ~ var | MEP_CHANNEL`), giving each recording channel its own log-normal within-subject deviation on the baseline MEP amplitude (`mu0`) on top of the subject-level BSV (`etale0_mep_<muscle>`). Not referenced in `model()`. As with `MD_CATHETER`, rxode2 draws one eta per (subject, channel) pair only when at least one subject carries two or more `MEP_CHANNEL` levels; assert draws with `assertDrawsPerLevel()`.
+- **Source aliases:**
+  - `recording electrode` / `sensor` -- Chae 2024 Figure 2B-C captions and Table 2 'SD of WSV'.
+- **Example models:** `Chae_2024_rocuronium.R` (per-channel WSV on baseline MEP amplitude for deltoid, abductor pollicis brevis, tibialis anterior, and abductor hallucis: SDs 0.0436, 0.0549, 0.0915, 0.124).
+- **Notes:** Ratified by the maintainers 2026-12-19. Same simultaneous within-subject nesting role as `MD_CATHETER` and `LESION`; distinct from `OCC` (successive occasions).
 
 ### MONTH1 (**canonical for first-month-of-treatment landmark indicator**)
 - **Description:** Binary within-subject landmark indicator: 1 = the observation falls within the first 30 days after treatment initiation, 0 = subsequent months. Time-varying within subject -- gates a transient step change in typical-value CL that the source paper attributes to higher Erwinia asparaginase clearance in the first month of pediatric ALL therapy.
