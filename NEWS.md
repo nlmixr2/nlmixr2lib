@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ma 2009 panitumumab ([doi:10.1177/0091270009344989](https://doi.org/10.1177/0091270009344989)) -- adults with advanced solid tumors.
+- Add Manchandani 2018 polymyxin B ([doi:10.1002/cpt.981](https://doi.org/10.1002/cpt.981)) -- adults with Gram-negative bacterial infections.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
