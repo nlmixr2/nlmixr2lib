@@ -24643,8 +24643,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** specific
 - **Reference category:** 0 (100 mg dispersible tablet; bioavailability fixed to 1).
 - **Source aliases:**
-  - formulation (dispersible / non-dispersible) -- van der Laan 2023 Table 2 row 'Effect of crushed non-dispersible tablet on bioavailability (%)'.
-- **Example models:** `vanderLaan_2023_levofloxacin.R` (founding example; `fbio <- ... * (1 + (-0.215) * FORM_LEVOFLOXACIN_NONDISPERSIBLE)`, a 21.5% lower bioavailability for the crushed adult tablet in a randomised crossover in children under 6 years, with no formulation effect on ka or MTT).
+  - formulation (dispersible / non-dispersible) -- van der Laan 2023 Table 2 row 'Effect of crushed non-dispersible tablet on bioavailability (%)'; White 2024 Table 3 row 'Nondispersible tablet formulation on F (%)'.
+- **Example models:** `vanderLaan_2023_levofloxacin.R` (founding example; `fbio <- ... * (1 + (-0.215) * FORM_LEVOFLOXACIN_NONDISPERSIBLE)`, a 21.5% lower bioavailability for the crushed adult tablet in a randomised crossover in children under 6 years, with no formulation effect on ka or MTT); `White_2024_levofloxacin.R` (pooled pediatric IPD-MA across 5 studies including van der Laan 2023; `fbio <- ... * (1 + (-0.287) * FORM_LEVOFLOXACIN_NONDISPERSIBLE)`, a 28.7% lower bioavailability for whole or crushed 250/500 mg nondispersible adult tablets versus 100 mg dispersible tablets).
 - **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` family. The reference is the dispersible tablet, so the indicator flags the non-dispersible one, which keeps the source's sign. Both arms used Macleods products prepared the same way (tablet mixed in 2.5-5 mL water plus an equal rinse), so the contrast is the formulation, not the vehicle. Distinct from `FORM_CRUSHED_TABLET`, which is a crushed tablet swallowed dry, and from `ROUTE_NGT` (Denti 2018 levofloxacin), which is a route of administration.
 
 ### FORM_PRETOMANID_DT (**canonical for the pretomanid pediatric dispersible-tablet formulation indicator**)
