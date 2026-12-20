@@ -7146,6 +7146,8 @@ navbar:
         href: articles/Chen_2024_nirmatrelvir_ritonavir.html
       - text: "Nirmatrelvir (Zhang 2024)"
         href: articles/Zhang_2024_nirmatrelvir.html
+      - text: "Nirogacestat (Shearer 2024)"
+        href: articles/Shearer_2024_nirogacestat.html
       - text: "Nirsevimab (Clegg 2024)"
         href: articles/Clegg_2024_nirsevimab.html
       - text: "Nisin amikacin (Landersdorfer 2013)"
@@ -14234,6 +14236,7 @@ articles:
   - articles/Sharma_2018_naltrexone_bupropion
   - articles/Sharma_2023_nitrofurantoin
   - articles/Shchelokov_2023_nivolumab_qsp
+  - articles/Shearer_2024_nirogacestat
   - articles/SheikhGhadzi_2017_T2DM_IGI_OGTT
   - articles/Sheiner_1979_tubocurarine
   - articles/Shekar_2014_meropenem

@@ -5418,6 +5418,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Ooi_2023_bevurogant.R` (dose slopes on logit F of -0.00618 / mg fasted healthy, -0.00514 / mg fed healthy and -0.00517 / mg patients).
 - **Notes:** Member of the `DOSE_<drug>_<units>` family. The IV microtracer (100 ug) of study 1407-0033 is not a dose of this column; for a twice-daily regimen use the per-administration dose (200 mg for 200 mg BID).
 
+### DOSE_NIROGACESTAT_MG (**canonical for the nirogacestat amount per oral administration in milligrams**)
+- **Description:** Nirogacestat amount given at each oral administration, in mg. Per-dose-record covariate; equals the `amt` of the administration it accompanies.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a saturable bioavailability, `F = F1 + Fmax * DOSE / (D50 + DOSE)`, which equals F1 only at zero dose.
+- **Source aliases:**
+  - `Dose` -- Shearer 2024 Supplementary Table S2 (the dose axis of `D50, mg`).
+- **Example models:** `Shearer_2024_nirogacestat.R` (F1 = 0.171, Fmax = 2 and D50 = 150 mg, all fixed; F = 0.67 at 50 mg, 0.97 at 100 mg, 1.17 at 150 mg, 1.50 at 300 mg).
+- **Notes:** Member of the auto-approved `DOSE_<drug>_<units>` family. For the twice-daily regimen use the per-administration dose (100 mg for 100 mg every 12 h), not the daily total.
+
 ### DOSE_DRUGS_UNITS (**canonical for the per-administration dose of the anonymised Servier 'drug S', in the source's undisclosed dose units**)
 - **Description:** Amount of drug S per oral administration, carried as a covariate because both the bioavailability and the split of the dose between a zero-order and a first-order absorption route are functions of the dose. Set it to the `amt` of the administration's two dose records; per record in dose-escalation designs. Units: Tessier 2016 reports every dose in an undisclosed 'units'; the drug and its unit are anonymised.
 - **Units:** units
