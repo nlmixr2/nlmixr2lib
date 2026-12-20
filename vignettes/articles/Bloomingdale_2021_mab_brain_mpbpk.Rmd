@@ -1,0 +1,689 @@
+---
+title: "Minimal brain PBPK model for CNS monoclonal antibodies (Bloomingdale 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Minimal brain PBPK model for CNS monoclonal antibodies (Bloomingdale 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bloomingdale_2021_mab_brain_mpbpk_human"))$reference`
+* Description (human): `r rxode2::rxode(readModelDb("Bloomingdale_2021_mab_brain_mpbpk_human"))$description`
+* Article: [J Pharmacokinet Pharmacodyn (2021) 48:861-871](https://doi.org/10.1007/s10928-021-09776-7)
+* Open-access mirror: [PMC8604880](https://pmc.ncbi.nlm.nih.gov/articles/PMC8604880/)
+* Supplementary MATLAB / SimBiology model code: [MOESM1](https://static-content.springer.com/esm/art%3A10.1007%2Fs10928-021-09776-7/MediaObjects/10928_2021_9776_MOESM1_ESM.zip) and [MOESM2](https://static-content.springer.com/esm/art%3A10.1007%2Fs10928-021-09776-7/MediaObjects/10928_2021_9776_MOESM2_ESM.zip)
+
+Bloomingdale et al. (2021) reduced the 100-ODE multi-species platform brain
+PBPK model of Chang et al. (2019) to a 16-ODE minimal brain PBPK (mPBPK)
+model by lumping all 14 non-brain tissues into a single three-subcompartment
+tissue (vascular, endosomal, interstitial) and lumping the four CSF spaces
+(lateral ventricle, third-fourth ventricle, cisterna magna, subarachnoid
+space) into a single CSF compartment while preserving detailed blood-brain
+barrier (BBB) and blood-CSF barrier (BCSFB) vascular, endosomal FcRn
+recycling, interstitial fluid (ISF), CSF, and glymphatic/lymphatic
+physiology.
+
+The package provides four self-contained species models mirroring the four
+published parameter scripts (`parameters_<species>_mPBPKv2.m`) and
+SimBiology species variants:
+
+* `Bloomingdale_2021_mab_brain_mpbpk_mouse` (0.028 kg mouse)
+* `Bloomingdale_2021_mab_brain_mpbpk_rat` (0.28 kg rat)
+* `Bloomingdale_2021_mab_brain_mpbpk_monkey` (6.2 kg cynomolgus monkey / NHP)
+* `Bloomingdale_2021_mab_brain_mpbpk_human` (70 kg reference adult human)
+
+# Population
+
+This is a mechanistic, deterministic platform PBPK model rather than a
+clinical population-PK fit, so no patient cohort or inter-individual
+variability was estimated. Physiological volumes, plasma/lymph/ECF/CSF flows,
+vascular reflection coefficients, and species-specific FcRn binding constants
+were aggregated from the Chang et al. (2019) platform brain PBPK model for
+four reference body weights: 0.028 kg (mouse), 0.28 kg (rat), 6.2 kg
+(cynomolgus monkey / NHP), and 70 kg (human), as summarized in Table 1 and
+encoded in the published MATLAB scripts (`Run_Compare_mPBPKv2.m` and
+`parameters_<species>_mPBPKv2.m`). Single ascending IV bolus doses of 1, 3,
+10, 30, and 100 mg/kg of a generic 150 kDa IgG monoclonal antibody were
+simulated over 1000 h in each species.
+
+The same metadata is available programmatically via each model's `population`
+list, e.g., `rxode2::rxode(readModelDb("Bloomingdale_2021_mab_brain_mpbpk_human"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as inline comments in each model
+file under `inst/modeldb/pharmacokinetics/`. The tables below consolidate
+the structural equations and species parameters against the main text
+(Table 1, Eqs. 1-12, Fig. 2) and the authors' published MATLAB code
+(MOESM1 `mPBPKv2.m` and `parameters_<species>_mPBPKv2.m`).
+
+## Equations
+
+| Equation / state | Description | Source location |
+|------------------|-------------|-----------------|
+| `lt = 0.002 * qt` | Tissue lymphatic flow (`LT`) | Eq. 4, p. 864; `parameters_*_mPBPKv2.m` |
+| `lb = qb_ecf + qb_csf` | Brain lymphatic flow (`LB`) | Eq. 12, p. 864; `parameters_*_mPBPKv2.m` |
+| `clup_t = kclup_t * v_tissue_e` | Tissue pinocytosis uptake clearance (`CLUPT`) | Eq. 6, p. 864; `mPBPKv2.m` |
+| `clup_b = kclup_b * v_brain_e` | Total brain pinocytosis uptake clearance (`CLUPB`) | Eq. 7, p. 864; `mPBPKv2.m` |
+| `clup_bbb = clup_b * f_bbb`, `clup_bcsfb = clup_b * (1 - f_bbb)` | BBB and BCSFB uptake clearances | Eqs. 8-11, p. 864; `mPBPKv2.m` |
+| `v_bbb_e = v_brain_e * f_bbb`, `v_bcsfb_e = v_brain_e * (1 - f_bbb)` | BBB and BCSFB endosomal volumes | Methods text p. 864; `parameters_*_mPBPKv2.m` |
+| `d/dt(central)` | Plasma mAb mass balance (Eq. 1) | Fig. 2 Eq. 1, p. 867; `mPBPKv2.m` `dC_Pdt` |
+| `d/dt(tissue_vasc)` | Lumped tissue vascular mAb (Eq. 2) | Fig. 2 Eq. 2, p. 867; `mPBPKv2.m` `dC_T_Vdt` |
+| `d/dt(tissue_endo_u)`, `d/dt(tissue_endo_b)` | Tissue endosomal unbound and FcRn-bound mAb (Eqs. 3-4) | Fig. 2 Eqs. 3-4, p. 867; `mPBPKv2.m` `dC_T_E_Udt`, `dC_T_E_Bdt` |
+| `d/dt(tissue_isf)` | Lumped tissue interstitial mAb (Eq. 5) | Fig. 2 Eq. 5, p. 867; `mPBPKv2.m` `dC_T_Idt` |
+| `d/dt(brain_vascular)` | Brain vascular mAb (Eq. 6) | Fig. 2 Eq. 6, p. 867; `mPBPKv2.m` `dC_B_Vdt` |
+| `d/dt(bbb_endo_u)`, `d/dt(bbb_endo_b)` | BBB endosomal unbound and FcRn-bound mAb (Eqs. 7-8) | Fig. 2 Eqs. 7-8, p. 867; `mPBPKv2.m` `dC_B_EBBB_Udt`, `dC_B_EBBB_Bdt` |
+| `d/dt(brain_isf)` | Brain interstitial fluid mAb (Eq. 9) | Fig. 2 Eq. 9, p. 867; `mPBPKv2.m` `dC_B_Idt` |
+| `d/dt(bcsfb_endo_u)`, `d/dt(bcsfb_endo_b)` | BCSFB endosomal unbound and FcRn-bound mAb (Eqs. 10-11) | Fig. 2 Eqs. 10-11, p. 867; `mPBPKv2.m` `dC_B_EBCSFB_Udt`, `dC_B_EBCSFB_Bdt` |
+| `d/dt(csf)` | Brain CSF mAb (Eq. 12) | Fig. 2 Eq. 12, p. 867; `mPBPKv2.m` `dC_B_CSFdt` |
+| `d/dt(lymph)` | Lymph compartment mAb (Eq. 13) | Fig. 2 Eq. 13, p. 867; `mPBPKv2.m` `dC_Ldt` |
+| `d/dt(tissue_fcrn)`, `d/dt(bbb_fcrn)`, `d/dt(bcsfb_fcrn)` | Free endosomal FcRn pools (Eqs. 14-16) | Fig. 2 Eqs. 14-16, p. 867; `mPBPKv2.m` `y(14:16)` |
+| `Cc`, `Cisf`, `Ccsf`, `Cbrain` | Plasma, brain ISF, CSF, and whole-brain homogenate outputs (nM) | `mPBPKv2.m` `Conc` struct |
+
+## Parameters across species
+
+| Parameter | Units | Mouse | Rat | Monkey | Human | Source |
+|-----------|-------|-------|-----|--------|-------|--------|
+| `lfcrn` (linear) | mol/L | `4.982e-5` | `4.982e-5` | `4.982e-5` | `4.982e-5` | MOESM1 `p.FcRn_Conc` (Table 1: `4.98e-5`) |
+| `lkdeg` (linear) | 1/h | `26.6` | `26.6` | `26.6` | `26.6` | Table 1; MOESM1 `p.Kdeg_IgG` |
+| `fr_tissue`, `fr_brain` | fraction | `0.715` | `0.715` | `0.715` | `0.715` | Table 1; MOESM1 `p.FR`, `p.BR_FR` |
+| `lkon_fcrn` (linear) | 1/(M*h) | `8.06e7` | `8.00e8` | `7.92e8` | `5.59e8` | Table 1; MOESM1 `p.FcRn_Kon` |
+| `lkoff_fcrn` (linear) | 1/h | `6.55` | `144` | `46.8` | `23.85` | MOESM1 `p.FcRn_Koff` (Table 1 human: `23.9`) |
+| `lkclup_t` (linear) | 1/h | `0.55` | `0.55` | `0.55` | `0.55` | Table 1; MOESM1 `p.kCLUP` |
+| `lkclup_b` (linear) | 1/h | `0.03047` | `0.03047` | `0.03047` | `0.03047` | MOESM1 `p.BR_kCLUP` (Table 1 prints `0.0195`; see Errata) |
+| `f_bbb` | fraction | `0.861111` | `0.0155/0.018` | `0.9091` | `17/18.7` | MOESM1 `p.BR_BBB_BCSFB_FR` (Table 1: `0.861`, `0.909`) |
+| `sigma_bbb` | unitless | `1` | `1` | `1` | `1` | Table 1; MOESM1 `p.BR_BBB_RC` |
+| `sigma_bcsfb` | unitless | `0.9974` | `0.9974` | `0.9974` | `0.9974` | MOESM1 `p.BR_BCSFB_RC` & Results p. 865 (Table 1: `0.9973`) |
+| `sigma_tv` | unitless | `0.9171632954` | `0.9211720935` | `0.9238692728` | `0.9233374942` | MOESM1 `p.tissue_RC_vascular` (Table 1: 4 s.f.) |
+| `sigma_tl`, `sigma_isf`, `sigma_csf` | unitless | `0.2` | `0.2` | `0.2` | `0.2` | Table 1; MOESM1 `p.tissue_RC_lymph`, `p.BR_ISF_RC`, `p.BR_SAS_RC` |
+| `v_plasma` | L | `0.00094435` | `0.00906015` | `0.186813` | `3.1258535` | MOESM1 `p.plasma_volume` (Table 1: 3 s.f.) |
+| `v_tissue_v` | L | `0.000806291476` | `0.0078874021` | `0.151241237` | `1.681410584` | MOESM1 `p.tissue_volume_vascular` (Table 1: 3 s.f.) |
+| `v_tissue_e` | L | `0.0001284511275` | `0.00131988003` | `0.028619835` | `0.335243725` | MOESM1 `p.tissue_volume_endosomal` (Table 1: 3 s.f.) |
+| `v_tissue_i` | L | `0.004818207254` | `0.048295082` | `0.97556766` | `11.09880841` | MOESM1 `p.tissue_volume_interstitial` (Table 1: 3 s.f.) |
+| `v_brain_v` | L | `1.067e-5` | `5.016e-5` | `0.00206844` | `0.03189736` | MOESM1 `p.brain_volume_vascular` (Table 1: 3 s.f.) |
+| `v_brain_e` | L | `2.425e-6` | `1.14e-5` | `0.0004701` | `0.0072494` | MOESM1 `p.brain_volume_endosomal` (= `VBE_BBB + VBE_BCSFB`) |
+| `v_brain_i` | L | `8.73e-5` | `0.0004104` | `0.0169236` | `0.2609784` | MOESM1 `p.brain_volume_interstitial` (Table 1: 3 s.f.) |
+| `v_csf` | L | `1.925e-5` | `0.000297` | `0.009264` | `0.1425` | MOESM1 `p.CSF_volume_total` (Table 1: 3 s.f.) |
+| `v_lymph` | L | `0.000113` | `0.001152` | `0.02506` | `0.27427` | MOESM1 `p.lymph_volume` (Table 1: 3 s.f.) |
+| `v_brain_whole` | L | `0.000485` | `0.00228` | `0.09402` | `1.44988` | MOESM1 `p.brain_volume_whole` |
+| `v_csf_lv` | L | `4e-6` | `5e-5` | `0.001463` | `0.0225` | MOESM1 `p.CSF_volume_Lventricle` |
+| `v_csf_tfv` | L | `2.45e-6` | `5e-5` | `0.001463` | `0.0225` | MOESM1 `p.CSF_volume_TFventricle` |
+| `qt` | L/h | `0.36135` | `2.88466` | `20.9253` | `160.4592` | MOESM1 `p.tissue_flow_plasma` (Table 1: 3-4 s.f.) |
+| `qb` | L/h | `0.011781` | `0.06534` | `1.5081` | `21.4533` | MOESM1 `p.brain_flow_plasma` (Table 1: 3 s.f.) |
+| `qb_ecf` | L/h | `1.8e-6` | `3e-5` | `0.00123` | `0.0105` | Table 1; MOESM1 `p.ECF_flow_total` |
+| `qb_csf` | L/h | `1.98e-5` | `0.000132` | `0.00246` | `0.024` | Table 1; MOESM1 `p.CSF_flow_total` |
+
+# Virtual cohort and simulation
+
+Because the model is deterministic (no between-subject variability), each
+species x dose arm is represented by a single reference individual matching
+the authors' `Run_Compare_mPBPKv2.m` setup: single IV bolus doses of 1, 3,
+10, 30, and 100 mg/kg of a 150 kDa IgG (`dose_nmol = bw_kg * dose_mg_kg / 150 * 1000`)
+simulated over 0 to 1000 h. Dense early sampling (0.05 h spacing over the
+first 2 h, 0.25 h to 12 h, 0.5 h to 100 h, and 1 h to 1000 h) resolves both
+the rapid vascular distribution phase and the brain ISF/CSF peaks.
+
+```{r simulate}
+species_specs <- tibble::tribble(
+  ~species, ~model_name,                                ~bw_kg, ~id_offset,
+  "Mouse",  "Bloomingdale_2021_mab_brain_mpbpk_mouse",  0.028,   0L,
+  "Rat",    "Bloomingdale_2021_mab_brain_mpbpk_rat",    0.28,   10L,
+  "NHP",    "Bloomingdale_2021_mab_brain_mpbpk_monkey", 6.2,    20L,
+  "Human",  "Bloomingdale_2021_mab_brain_mpbpk_human",  70.0,   30L
+)
+
+doses_mg_kg <- c(1, 3, 10, 30, 100)
+mw_kda <- 150
+obs_times <- c(
+  seq(0, 2, by = 0.05),
+  seq(2.25, 12, by = 0.25),
+  seq(12.5, 100, by = 0.5),
+  seq(101, 1000, by = 1)
+)
+
+make_species_events <- function(species, bw_kg, id_offset) {
+  subj <- tibble::tibble(
+    id         = id_offset + seq_along(doses_mg_kg),
+    species    = species,
+    dose_mg_kg = doses_mg_kg,
+    dose_label = paste0(doses_mg_kg, " mg/kg"),
+    treatment  = paste0(species, " ", doses_mg_kg, " mg/kg"),
+    amt_nmol   = bw_kg * doses_mg_kg / mw_kda * 1000
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = amt_nmol,
+      evid = 1L,
+      cmt  = "central"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(id, time, amt, evid, cmt, species, dose_mg_kg, dose_label, treatment) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+sim_list <- vector("list", nrow(species_specs))
+ev_list  <- vector("list", nrow(species_specs))
+
+for (i in seq_len(nrow(species_specs))) {
+  sp <- species_specs$species[i]
+  ui <- rxode2::rxode(readModelDb(species_specs$model_name[i]))
+  ev <- make_species_events(sp, species_specs$bw_kg[i], species_specs$id_offset[i])
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+
+  out <- rxode2::rxSolve(
+    ui,
+    events = ev,
+    keep   = c("species", "dose_mg_kg", "dose_label", "treatment"),
+    method = "lsoda",
+    rtol   = 1e-10,
+    atol   = 1e-12
+  ) |>
+    as.data.frame()
+
+  ev_list[[i]]  <- ev
+  sim_list[[i]] <- out
+}
+
+events_all <- dplyr::bind_rows(ev_list)
+sim_all <- dplyr::bind_rows(sim_list) |>
+  dplyr::mutate(
+    species    = factor(species, levels = c("Mouse", "Rat", "NHP", "Human")),
+    dose_label = factor(dose_label, levels = paste0(doses_mg_kg, " mg/kg"))
+  )
+
+stopifnot(!anyDuplicated(events_all[, c("id", "time", "evid")]))
+stopifnot(
+  all(is.finite(sim_all$Cc)),
+  all(is.finite(sim_all$Cisf)),
+  all(is.finite(sim_all$Ccsf)),
+  all(is.finite(sim_all$Cbrain)),
+  all(sim_all$Cc   >= -1e-6 * max(sim_all$Cc)),
+  all(sim_all$Cisf >= -1e-6 * max(sim_all$Cisf)),
+  all(sim_all$Ccsf >= -1e-6 * max(sim_all$Ccsf))
+)
+```
+
+## Mass conservation check (endosomal FcRn pools)
+
+In Eqs. 4, 8, 11, and 14-16, total endosomal FcRn (`free FcRn + mAb-FcRn complex`)
+is strictly conserved within each of the three endosomal spaces (lumped
+tissue, BBB, and BCSFB). We verify this algebraic invariant numerically
+across all four species and doses.
+
+```{r conservation-check}
+fcrn_check <- sim_all |>
+  dplyr::mutate(
+    tot_tissue = tissue_fcrn + tissue_endo_b,
+    tot_bbb    = bbb_fcrn + bbb_endo_b,
+    tot_bcsfb  = bcsfb_fcrn + bcsfb_endo_b
+  ) |>
+  dplyr::group_by(species, dose_label) |>
+  dplyr::summarise(
+    rel_err_tissue = max(abs(tot_tissue / tot_tissue[1] - 1)),
+    rel_err_bbb    = max(abs(tot_bbb / tot_bbb[1] - 1)),
+    rel_err_bcsfb  = max(abs(tot_bcsfb / tot_bcsfb[1] - 1)),
+    .groups = "drop"
+  )
+
+stopifnot(
+  max(fcrn_check$rel_err_tissue) < 1e-8,
+  max(fcrn_check$rel_err_bbb)    < 1e-8,
+  max(fcrn_check$rel_err_bcsfb)  < 1e-8
+)
+
+fcrn_check |>
+  dplyr::summarise(
+    max_rel_err_tissue = max(rel_err_tissue),
+    max_rel_err_bbb    = max(rel_err_bbb),
+    max_rel_err_bcsfb  = max(rel_err_bcsfb)
+  ) |>
+  dplyr::rename(
+    "Max rel. error (tissue FcRn)" = max_rel_err_tissue,
+    "Max rel. error (BBB FcRn)"    = max_rel_err_bbb,
+    "Max rel. error (BCSFB FcRn)"  = max_rel_err_bcsfb
+  ) |>
+  knitr::kable(digits = 12, caption = "Endosomal total-FcRn conservation check across all 4 species and 5 doses.")
+```
+
+# Replicate published figures
+
+## Figure 3: Human serum, brain ISF, and brain CSF PK
+
+```{r figure-3}
+# Replicates Figure 3 of Bloomingdale et al. (2021): predicted human serum (a),
+# brain ISF (b), and brain CSF (c-d) concentration-time profiles for single IV
+# doses of 1, 3, 10, 30, and 100 mg/kg over 1000 h.
+human_long <- sim_all |>
+  dplyr::filter(species == "Human") |>
+  dplyr::select(time, dose_label, Cc, Cisf, Ccsf) |>
+  tidyr::pivot_longer(
+    cols      = c(Cc, Cisf, Ccsf),
+    names_to  = "compartment",
+    values_to = "conc_nM"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "Cisf", "Ccsf"),
+      labels = c("(a) Human Serum", "(b) Human Brain ISF", "(c-d) Human Brain CSF")
+    )
+  ) |>
+  dplyr::filter(conc_nM > 1e-3)
+
+ggplot2::ggplot(human_long, ggplot2::aes(x = time, y = conc_nM, colour = dose_label)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~compartment, scales = "free_y", ncol = 3) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x       = "Time (h)",
+    y       = "Antibody concentration (nM)",
+    colour  = "IV dose",
+    title   = "Figure 3 -- Predicted human serum, brain ISF, and brain CSF PK",
+    caption = "Replicates Figure 3 of Bloomingdale et al. (2021) for 1, 3, 10, 30, and 100 mg/kg IV (70 kg, 150 kDa IgG)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Supplementary Figures S1-S3: Preclinical species (mouse, rat, and NHP)
+
+```{r figure-s1-s3, fig.height = 7}
+# Replicates Supplementary Figures S1 (mouse), S2 (rat), and S3 (NHP) of
+# Bloomingdale et al. (2021) across 1, 3, 10, 30, and 100 mg/kg IV over 1000 h.
+preclin_long <- sim_all |>
+  dplyr::filter(species != "Human") |>
+  dplyr::select(species, time, dose_label, Cc, Cisf, Ccsf) |>
+  tidyr::pivot_longer(
+    cols      = c(Cc, Cisf, Ccsf),
+    names_to  = "compartment",
+    values_to = "conc_nM"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "Cisf", "Ccsf"),
+      labels = c("Serum", "Brain ISF", "Brain CSF")
+    )
+  ) |>
+  dplyr::filter(conc_nM > 1e-3)
+
+ggplot2::ggplot(preclin_long, ggplot2::aes(x = time, y = conc_nM, colour = dose_label)) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::facet_grid(species ~ compartment, scales = "free_y") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x       = "Time (h)",
+    y       = "Antibody concentration (nM)",
+    colour  = "IV dose",
+    title   = "Supplementary Figures S1-S3 -- Mouse, rat, and NHP plasma and CNS PK",
+    caption = "Replicates Supplementary Figures S1 (mouse), S2 (rat), and S3 (NHP) of Bloomingdale et al. (2021)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Figure 5: Local parameter sensitivity analysis (human 10 mg/kg IV)
+
+Bloomingdale et al. (2021) evaluated one-at-a-time sensitivity of 1000-h
+plasma, brain ISF, and brain CSF AUCs in a 70 kg human dosed at 10 mg/kg IV
+by multiplying each parameter by log-normal perturbations (`mu = 0, sigma = 0.25`,
+with reflection coefficients and recycling fractions capped at `1.0`, as in
+MOESM2 `Run_SA_mPBPKv2.m`). Below we perform a deterministic +/- 1 SD
+(`exp(-0.25)` and `exp(+0.25)`, capped at `1.0` for reflection coefficients
+and recycling fractions) sensitivity sweep across the key physiological and
+FcRn parameters to confirm that the packaged model reproduces the rank-order
+sensitivity pattern of Figure 5: `VTe`, `sigma_Tv`, `FR`, and FcRn kinetics
+govern plasma exposure, while `sigma_BBB` and `sigma_BCSFB` dominate brain
+ISF and CSF exposures.
+
+```{r figure-5, fig.height = 5}
+ui_human <- rxode2::rxode(readModelDb("Bloomingdale_2021_mab_brain_mpbpk_human"))
+sa_times <- seq(0, 1000, by = 1)
+dose_10_nmol <- 70 * 10 / 150 * 1000
+ev_sa <- rxode2::et(amt = dose_10_nmol, cmt = "central") |>
+  rxode2::et(sa_times)
+
+solve_auc <- function(ui_mod) {
+  s <- rxode2::rxSolve(ui_mod, ev_sa, method = "lsoda", rtol = 1e-9, atol = 1e-11)
+  dt <- diff(s$time)
+  c(
+    Plasma = sum(0.5 * (head(s$Cc, -1)   + tail(s$Cc, -1))   * dt),
+    ISF    = sum(0.5 * (head(s$Cisf, -1) + tail(s$Cisf, -1)) * dt),
+    CSF    = sum(0.5 * (head(s$Ccsf, -1) + tail(s$Ccsf, -1)) * dt)
+  )
+}
+
+base_auc <- solve_auc(ui_human)
+theta_base <- ui_human$theta
+
+sa_params <- tibble::tribble(
+  ~param,       ~label,          ~is_log, ~cap1,
+  "v_tissue_e", "VTe",           FALSE,   FALSE,
+  "sigma_tv",   "sigma_Tv",      FALSE,   TRUE,
+  "fr_tissue",  "FR",            FALSE,   TRUE,
+  "lkon_fcrn",  "kon_FcRn",      TRUE,    FALSE,
+  "lkdeg",      "kdeg",          TRUE,    FALSE,
+  "lkoff_fcrn", "koff_FcRn",     TRUE,    FALSE,
+  "v_plasma",   "VP",            FALSE,   FALSE,
+  "lkclup_t",   "kCLUPT",        TRUE,    FALSE,
+  "fr_brain",   "FRB",           FALSE,   TRUE,
+  "lkclup_b",   "kCLUPB",        TRUE,    FALSE,
+  "qb_ecf",     "QB_ECF",        FALSE,   FALSE,
+  "qb_csf",     "QB_CSF",        FALSE,   FALSE,
+  "sigma_bcsfb","sigma_BCSFB",   FALSE,   TRUE,
+  "sigma_bbb",  "sigma_BBB",     FALSE,   TRUE
+)
+
+sa_rows <- vector("list", nrow(sa_params))
+for (k in seq_len(nrow(sa_params))) {
+  pnm <- sa_params$param[k]
+  val0 <- unname(theta_base[pnm])
+  vals <- if (sa_params$is_log[k]) {
+    c(val0 - 0.25, val0 + 0.25)
+  } else if (sa_params$cap1[k]) {
+    pmin(1.0, c(val0 * exp(-0.25), val0 * exp(0.25)))
+  } else {
+    c(val0 * exp(-0.25), val0 * exp(0.25))
+  }
+
+  pct_mat <- vapply(vals, function(v) {
+    ui_p <- ui_human
+    args_ini <- stats::setNames(list(v), pnm)
+    ui_p <- do.call(rxode2::ini, c(list(ui_p), args_ini))
+    abs(solve_auc(ui_p) / base_auc - 1) * 100
+  }, numeric(3))
+
+  sa_rows[[k]] <- tibble::tibble(
+    Parameter   = sa_params$label[k],
+    Compartment = c("Plasma", "Brain ISF", "Brain CSF"),
+    Max_Pct_Chg = apply(pct_mat, 1, max)
+  )
+}
+
+sa_df <- dplyr::bind_rows(sa_rows) |>
+  dplyr::mutate(
+    Compartment = factor(Compartment, levels = c("Plasma", "Brain ISF", "Brain CSF"))
+  )
+
+# Confirm key qualitative sensitivity findings of Bloomingdale 2021 Fig. 5:
+# VTe is a top driver of plasma AUC (>10% change for +-0.25 log perturbation),
+# sigma_BBB drop dominates ISF AUC, and sigma_BCSFB dominates CSF AUC.
+stopifnot(
+  sa_df$Max_Pct_Chg[sa_df$Parameter == "VTe" & sa_df$Compartment == "Plasma"] > 10,
+  sa_df$Max_Pct_Chg[sa_df$Parameter == "sigma_BBB" & sa_df$Compartment == "Brain ISF"] > 100,
+  sa_df$Max_Pct_Chg[sa_df$Parameter == "sigma_BCSFB" & sa_df$Compartment == "Brain CSF"] > 10
+)
+
+ggplot2::ggplot(
+  sa_df,
+  ggplot2::aes(x = stats::reorder(Parameter, Max_Pct_Chg), y = pmax(Max_Pct_Chg, 1e-3))
+) +
+  ggplot2::geom_col(fill = "#4c72b0") +
+  ggplot2::coord_flip() +
+  ggplot2::facet_wrap(~Compartment, scales = "free_x") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x       = "Parameter",
+    y       = "Max |% change in AUC0-1000| (+/- 0.25 log SD)",
+    title   = "Figure 5 -- One-at-a-time sensitivity of human plasma, ISF, and CSF exposure",
+    caption = "Replicates qualitative sensitivity rankings of Figure 5 of Bloomingdale et al. (2021) (70 kg human, 10 mg/kg IV)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the simulated 0-1000 h profiles across all four species
+and doses for plasma (`Cc`), brain ISF (`Cisf`), and brain CSF (`Ccsf`).
+Because the observation grid includes `time = 0` for every subject and
+compartment, no time-zero imputation is required for `Cc` (which starts at
+`Dose / VP`); we still include a defensive time-zero guard for `Cisf` and
+`Ccsf` (which start at 0 nM) and keep `!is.na(...)` as the only concentration
+filter so time-zero rows are never dropped.
+
+```{r pknca}
+dose_df <- events_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_1000 <- data.frame(
+  start   = 0,
+  end     = 1000,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+run_pknca_endpoint <- function(sim_df, col_name, t0_fill) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(.data[[col_name]])) |>
+    dplyr::transmute(
+      id        = id,
+      time      = time,
+      Cc        = pmax(.data[[col_name]], 0),
+      treatment = treatment
+    )
+
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = t0_fill)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "nmol/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "nmol"
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_1000))
+}
+
+nca_plasma <- run_pknca_endpoint(sim_all, "Cc",   t0_fill = 0)
+nca_isf    <- run_pknca_endpoint(sim_all, "Cisf", t0_fill = 0)
+nca_csf    <- run_pknca_endpoint(sim_all, "Ccsf", t0_fill = 0)
+```
+
+## Comparison against published NCA (authors' MATLAB ESM simulations)
+
+The main paper tabulates minimal-versus-full AUC ratios in Table 2 (ranging
+from 0.94 to 1.22 across species and compartments), while the exact minimal
+PBPK simulation trajectories for all four species and five doses are
+distributed in MOESM2 (`MinimalPBPKSimMouse.mat`, `MinimalPBPKSimRat.mat`,
+`MinimalPBPKSimNHP.mat`, and `MinimalPBPKSimHuman.mat`, solved at 0.01 h
+resolution over 0-1000 h). Below we compare the `PKNCA` `Cmax`, `Tmax`, and
+`AUC0-1000` (`auclast`) from our `nlmixr2lib` implementation side-by-side
+against the authors' published MATLAB reference values at 1, 10, and
+100 mg/kg across all four species using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+ref_plasma <- tibble::tribble(
+  ~treatment,       ~cmax,     ~auclast,
+  "Mouse 1 mg/kg",   197.667,    27181.80,
+  "Mouse 10 mg/kg", 1976.668,   270223.39,
+  "Mouse 100 mg/kg",19766.683, 2542257.14,
+  "Rat 1 mg/kg",     206.030,    15186.99,
+  "Rat 10 mg/kg",   2060.304,   151020.95,
+  "Rat 100 mg/kg", 20603.044,  1426398.05,
+  "NHP 1 mg/kg",     221.255,    34590.52,
+  "NHP 10 mg/kg",   2212.551,   343777.84,
+  "NHP 100 mg/kg", 22125.512,  3220880.41,
+  "Human 1 mg/kg",   149.293,    36486.57,
+  "Human 10 mg/kg", 1492.926,   363263.03,
+  "Human 100 mg/kg",14929.256, 3466246.51
+)
+
+ref_isf <- tibble::tribble(
+  ~treatment,       ~cmax,   ~tmax, ~auclast,
+  "Mouse 1 mg/kg",  0.2491,  89.8,    111.29,
+  "Mouse 10 mg/kg", 2.4831,  89.4,   1105.26,
+  "Mouse 100 mg/kg",24.0037, 86.2,  10301.03,
+  "Rat 1 mg/kg",    0.1376,  28.5,     31.03,
+  "Rat 10 mg/kg",   1.3745,  28.4,    308.49,
+  "Rat 100 mg/kg",  13.5664, 27.5,   2906.06,
+  "NHP 1 mg/kg",    0.1809,  42.8,     85.54,
+  "NHP 10 mg/kg",   1.8063,  42.6,    849.47,
+  "NHP 100 mg/kg",  17.7471, 40.7,   7896.02,
+  "Human 1 mg/kg",  0.2145,  73.5,    130.90,
+  "Human 10 mg/kg", 2.1402,  73.2,   1301.92,
+  "Human 100 mg/kg",20.9422, 70.6,  12299.85
+)
+
+ref_csf <- tibble::tribble(
+  ~treatment,       ~cmax,   ~tmax, ~auclast,
+  "Mouse 1 mg/kg",  0.2607,   3.7,     92.61,
+  "Mouse 10 mg/kg", 2.6065,   3.7,    920.50,
+  "Mouse 100 mg/kg",26.0605,  3.7,   8647.44,
+  "Rat 1 mg/kg",    0.2276,   7.8,     45.75,
+  "Rat 10 mg/kg",   2.2759,   7.8,    454.92,
+  "Rat 100 mg/kg",  22.7182,  7.7,   4294.66,
+  "NHP 1 mg/kg",    0.2281,  20.6,    104.08,
+  "NHP 10 mg/kg",   2.2803,  20.5,   1034.07,
+  "NHP 100 mg/kg",  22.6862, 19.4,   9661.27,
+  "Human 1 mg/kg",  0.2067,  53.0,    126.66,
+  "Human 10 mg/kg", 2.0651,  52.7,   1260.51,
+  "Human 100 mg/kg",20.4321, 49.6,  11979.15
+)
+
+cmp_plasma <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_plasma,
+  reference     = ref_plasma,
+  by            = "treatment",
+  units         = c(cmax = "nmol/L", auclast = "nmol*h/L"),
+  tolerance_pct = 5
+)
+
+cmp_isf <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_isf,
+  reference     = ref_isf,
+  by            = "treatment",
+  units         = c(cmax = "nmol/L", tmax = "h", auclast = "nmol*h/L"),
+  tolerance_pct = 5
+)
+
+cmp_csf <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_csf,
+  reference     = ref_csf,
+  by            = "treatment",
+  units         = c(cmax = "nmol/L", tmax = "h", auclast = "nmol*h/L"),
+  tolerance_pct = 5
+)
+
+# Deterministic agreement gate: every simulated Plasma, Brain ISF, and Brain CSF
+# Cmax, Tmax, and AUC0-1000 matches the authors' MATLAB MOESM2 simulations within 2%.
+parse_pct <- function(x) as.numeric(gsub("[^0-9.-]", "", x))
+stopifnot(
+  nrow(cmp_plasma) == 24L,
+  nrow(cmp_isf)    == 36L,
+  nrow(cmp_csf)    == 36L,
+  max(abs(parse_pct(cmp_plasma$`% diff`))) < 2,
+  max(abs(parse_pct(cmp_isf$`% diff`)))    < 2,
+  max(abs(parse_pct(cmp_csf$`% diff`)))    < 2
+)
+
+knitr::kable(
+  cmp_plasma,
+  caption = "Plasma (Cc): simulated PKNCA vs. authors' published MATLAB MOESM2 reference (* >5% diff).",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+knitr::kable(
+  cmp_isf,
+  caption = "Brain ISF (Cisf): simulated PKNCA vs. authors' published MATLAB MOESM2 reference (* >5% diff).",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+knitr::kable(
+  cmp_csf,
+  caption = "Brain CSF (Ccsf): simulated PKNCA vs. authors' published MATLAB MOESM2 reference (* >5% diff).",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every simulated `Cmax`, `Tmax`, and `AUC0-1000` across all four species
+(mouse, rat, NHP, human), all three endpoints (plasma, brain ISF, brain CSF),
+and three orders of magnitude in dose (1, 10, 100 mg/kg) agrees with the
+authors' published MATLAB simulations within 2% (and within < 0.2% for all
+`Cmax` and `AUC0-1000` values; slight `Tmax` rounding of <= 0.5 h reflects
+the 0.5 h sampling grid around the broad ISF/CSF peaks compared to the 0.01 h
+MATLAB grid). Note also the mild dose-dependent nonlinearity at 100 mg/kg
+(e.g. human plasma AUC0-1000 is 95.0x the 1 mg/kg AUC rather than 100x),
+reflecting partial FcRn saturation at high endosomal antibody concentrations.
+
+# Assumptions and deviations
+
+* **Published MATLAB code vs. printed Table 1 (`kCLUPB` / `BR_kCLUP`)**:
+  Table 1 (p. 863) prints `kCLUPB = 0.0195 1/h` (and tabulates derived
+  `CLUPB`, `CLUPBBB`, and `CLUPBCSFB` computed from `0.0195 1/h`). However,
+  all four species parameter scripts in the authors' published MATLAB code
+  (MOESM1 and MOESM2 `parameters_{mouse,rat,monkey,human}_mPBPKv2.m`), which
+  generated Figure 3, Supplementary Figures S1-S3, Figure 5, and Table 2, set
+  `p.BR_kCLUP = 0.03047 1/h`. The packaged models follow the authors'
+  published code (`0.03047 1/h`), which reproduces the published MOESM2
+  simulations to within < 0.2% on AUC and Cmax across all species.
+* **Published MATLAB code and Results text vs. printed Table 1 (`sigma_BCSFB`)**:
+  Table 1 prints `sigma_BCSFB = 0.9973`, whereas the Results text (p. 865:
+  "an estimated value of 0.9974 for sigma_BCSFB [17]") and all four published
+  MATLAB parameter files (`p.BR_BCSFB_RC = 0.9974`) use `0.9974`. The
+  packaged models use `0.9974`.
+* **Numerical precision of physiological parameters**: Table 1 rounds volumes,
+  flows, `FcRn` (`4.98e-5`), human `koffFcRn` (`23.9`), `fBBB`, and `sigmaTv`
+  to 3-4 significant figures. The packaged models use the full precision
+  encoded in MOESM1 `parameters_<species>_mPBPKv2.m` (e.g., `FcRn = 4.982e-5 M`,
+  human `koffFcRn = 23.85 1/h`, human `VP = 3.1258535 L`), ensuring exact
+  consistency with the published MATLAB simulations.
+* **Figure 2 caption numbering**: The caption of Figure 2 (p. 867) contains a
+  numbering typo referring to the three FcRn equations as `(5)`, `(10)`, and
+  `(14)`, whereas the displayed equations in Figure 2 are numbered `1`
+  through `16` with FcRn at equations `14`, `15`, and `16`, matching
+  `mPBPKv2.m` states `y(14:16)`. The ODEs follow the displayed equations and
+  `mPBPKv2.m`.
+* **Amount-based state formulation (`nmol`)**: Whereas `mPBPKv2.m` integrates
+  all 16 states as molar concentrations (`M`) and initializes plasma with
+  `yIV = DoseIV / Vp / 1e9`, the packaged models integrate all 16 states as
+  amounts (`nmol`) and scale `kon_fcrn` by `1e-9` and `fcrn` by `1e9` inside
+  `model()`. This transformation is algebraically identical, avoids tiny
+  `1e-12 M` state magnitudes during LSODA integration, and allows native IV
+  bolus, infusion, or multiple dosing in `nmol` directly into `central`.
+* **Deterministic formulation**: The source paper presents a deterministic
+  typical-value PBPK simulator without between-subject variability or
+  residual error; accordingly, no etas or residual error terms were added.
+* **Errata check**: A literature check of PubMed (PMID `34378151`) and Europe
+  PMC (`PMC8604880`) as of 2026-12-19 found no published erratum or
+  corrigendum to Bloomingdale et al. (2021).
