@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lamsfus Calle 2024 malaria HRP2 clearance ([doi:10.1128/spectrum.00994-24](https://doi.org/10.1128/spectrum.00994-24)) -- Gabonese children and young adults treated with artesunate/amodiaquine for uncomplicated falciparum malaria.
+- Add Zheng 2024 methylglyoxal PBPK ([doi:10.1038/s41538-024-00322-6](https://doi.org/10.1038/s41538-024-00322-6)) -- whole-body oral toxicokinetic models in mouse (in vivo kinetic fit) and human (reverse-dosimetry projection).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -1,0 +1,365 @@
+Zheng_2024_methylglyoxal_human <- function() {
+  description <- paste(
+    "PBPK (whole-body, flow-limited) toxicokinetic model for the dietary and",
+    "endogenously formed dicarbonyl methylglyoxal (MGO) in the adult human,",
+    "scaled from a mouse PBPK model. A stomach compartment empties",
+    "(first-order) into a seven-compartment small-intestinal lumen transit",
+    "chain; MGO is absorbed from each lumen sub-compartment directly into the",
+    "liver (rate constant from a Caco-2 apparent permeability scaled to the",
+    "human), and lumen contents not absorbed pass to colon and feces. Four",
+    "flow-limited tissue groups (liver, fat, rapidly perfused, slowly",
+    "perfused) plus blood complete the body. Elimination is by the ubiquitous",
+    "glyoxalase system, so each tissue (and blood) clears MGO first-order with",
+    "a clearance equal to the whole-body apparent clearance times that",
+    "tissue's volume fraction. Blood MGO is the model output (blood-to-plasma",
+    "ratio taken as 1). Deterministic: the publication reports no IIV and no",
+    "residual error. Used for reverse dosimetry translating in vitro",
+    "neurotoxicity/genotoxicity to oral MGO doses; the absorption lag is",
+    "omitted (it does not affect the predicted Cmax).",
+    sep = " "
+  )
+  reference <- paste(
+    "Zheng L, Rietjens IMCM, et al. Use of physiologically based kinetic",
+    "modeling to predict neurotoxicity and genotoxicity of methylglyoxal in",
+    "humans. NPJ Sci Food. 2024;8(1):73. doi:10.1038/s41538-024-00322-6.",
+    "PMCID: PMC11455947. Physiological/anatomical parameters and partition",
+    "coefficients: Supplementary Table S1; the complete Berkeley Madonna ODE",
+    "listing (human model code) is in the Supporting Information and on",
+    "Figshare (doi:10.6084/m9.figshare.27160080.v1). Caco-2-to-in-vivo",
+    "permeability scaling: Eq. 1.",
+    sep = " "
+  )
+  vignette <- "Zheng_2024_methylglyoxal"
+  units <- list(
+    time = "h",
+    dosing = paste(
+      "umol (MGO, into the stomach; an oral dose of D mg/kg bw is",
+      "amt = D * BW * 1000 / 72.06 umol, e.g. 50 mg/kg at BW = 70 kg",
+      "is 48569 umol)"
+    ),
+    concentration = "umol/L (= uM; blood-to-plasma ratio taken as 1)"
+  )
+
+  # MGO enters the stomach as an oral dose (the deposited code sets
+  # Init ASt = ODOSEumol). All other states start at zero.
+  dosing <- c(
+    "stomach" # oral MGO into the stomach lumen
+  )
+
+  # Every ODE state is in amount units (umol) unless noted. `a_feces` and
+  # `a_metabolized` are cumulative-amount integrators (no volume, no
+  # concentration) that exist so the mass balance closes; `auc` integrates
+  # the blood CONCENTRATION.
+  compartmentData <- list(
+    stomach = list(
+      analyte = "MGO remaining in the stomach (unabsorbed)",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    intestine1 = list(
+      analyte = "MGO in small-intestine lumen sub-compartment 1",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    intestine2 = list(
+      analyte = "MGO in small-intestine lumen sub-compartment 2",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    intestine3 = list(
+      analyte = "MGO in small-intestine lumen sub-compartment 3",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    intestine4 = list(
+      analyte = "MGO in small-intestine lumen sub-compartment 4",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    intestine5 = list(
+      analyte = "MGO in small-intestine lumen sub-compartment 5",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    intestine6 = list(
+      analyte = "MGO in small-intestine lumen sub-compartment 6",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    intestine7 = list(
+      analyte = "MGO in small-intestine lumen sub-compartment 7",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    colon = list(
+      analyte = "MGO in colon lumen",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    a_feces = list(
+      analyte = "MGO excreted in feces (cumulative)",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    liver = list(
+      analyte = "MGO in liver tissue",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    fat = list(
+      analyte = "MGO in fat tissue",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    rapid = list(
+      analyte = "MGO in rapidly perfused tissue (brain, lung, heart, kidney)",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    slow = list(
+      analyte = "MGO in slowly perfused tissue (muscle, skin, bone)",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    blood = list(
+      analyte = "MGO in blood",
+      units = "umol",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    a_metabolized = list(
+      analyte = "MGO cleared by the glyoxalase system across all tissues and blood (cumulative)",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    auc = list(
+      analyte = "Time integral of blood MGO concentration (umol*h/L)",
+      units = "umol*h/L",
+      specimen = "not applicable",
+      verified = TRUE
+    )
+  )
+
+  # All ODE states are paper-mechanistic PBPK compartments; `liver` is
+  # canonical, the rest are declared here.
+  paper_specific_compartments <- c(
+    "stomach",
+    "intestine1",
+    "intestine2",
+    "intestine3",
+    "intestine4",
+    "intestine5",
+    "intestine6",
+    "intestine7",
+    "colon",
+    "a_feces",
+    "fat",
+    "rapid",
+    "slow",
+    "blood",
+    "a_metabolized",
+    "auc"
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = NA_integer_,
+    disease_state = "healthy adults (reference individual)",
+    weight_median = "70 kg (reference body weight)",
+    dose_range = paste(
+      "Oral MGO; reverse dosimetry over the dose range needed to reach the",
+      "in vitro effective concentrations (doses above 200 mg/kg use fa = 0.45)"
+    ),
+    notes = paste(
+      "NOT a population fit -- a deterministic whole-body PBPK scaled from the",
+      "mouse model. Physiological parameters are human reference values",
+      "(Supplementary Table S1; Brown et al.). Tissue/blood partition",
+      "coefficients were computed with the Rodgers and Rowland method via the",
+      "online QIVIVE tool. The whole-body apparent clearance CLapp = 7.69",
+      "L/h/kg is assumed identical to the mouse value, since glyoxalase-system",
+      "detoxification of dicarbonyls is universal basal mammalian physiology.",
+      "The absorption lag is omitted (it does not affect the predicted Cmax",
+      "and is irrelevant for QIVIVE). The fraction absorbed fa defaults to 1;",
+      "the paper sets fa = 0.45 for oral doses above 200 mg/kg."
+    )
+  )
+
+  ini({
+    # =====================================================================
+    # Physiological parameters -- Supplementary Table S1 / human model code
+    # (human reference values; Brown et al.)
+    # =====================================================================
+    BW <- fixed(70)
+    label("Body weight (kg)") # Table S1, human BW = 70
+
+    # ---- tissue volume fractions (unitless) -----------------------------
+    VFc <- fixed(0.214)
+    label("Fat tissue volume as fraction of body weight (unitless)") # Table S1, human VFc
+    VLc <- fixed(0.026)
+    label("Liver tissue volume as fraction of body weight (unitless)") # Table S1, human VLc
+    VBc <- fixed(0.079)
+    label("Blood volume as fraction of body weight (unitless)") # Table S1, human VBc
+    VRc <- fixed(0.068)
+    label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # Table S1, human VRc
+    VSc <- fixed(0.613)
+    label("Slowly perfused tissue volume as fraction of body weight (unitless)") # Table S1, human VSc
+
+    # ---- cardiac output and blood-flow fractions ------------------------
+    QCc <- fixed(15)
+    label("Cardiac output allometric coefficient; QC = QCc * BW^0.74 (L/h)") # Table S1, human QC = 15*BW^0.74
+    QFc <- fixed(0.052)
+    label("Fraction of cardiac output to fat (unitless)") # Table S1, human QFc
+    QLc <- fixed(0.227)
+    label("Fraction of cardiac output to liver (unitless)") # Table S1, human QLc
+    QRc <- fixed(0.370)
+    label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # Table S1, human QRc
+    QSc <- fixed(0.351)
+    label("Fraction of cardiac output to slowly perfused tissue (unitless)") # Table S1, human QSc
+
+    # =====================================================================
+    # Tissue/blood partition coefficients -- Supplementary Table S1
+    # (Rodgers and Rowland method via the QIVIVE tool)
+    # =====================================================================
+    PF <- fixed(0.17)
+    label("Fat/blood partition coefficient (unitless)") # Table S1, PF
+    PL <- fixed(0.54)
+    label("Liver/blood partition coefficient (unitless)") # Table S1, PL
+    PR <- fixed(0.53)
+    label("Rapidly perfused tissue/blood partition coefficient (unitless)") # Table S1, PR
+    PS <- fixed(0.48)
+    label("Slowly perfused tissue/blood partition coefficient (unitless)") # Table S1, PS
+
+    # =====================================================================
+    # Gastrointestinal transport and absorption -- human model code
+    # =====================================================================
+    ksto <- fixed(2.8)
+    label("Stomach emptying rate (1/h)") # human code, ksto = 2.8
+    PappCaco2 <- fixed(-5.96)
+    label("Log10 apparent permeability from the Caco-2 model (log10 cm/s)") # human code, PappCaco2 = -5.96 (Papp,Caco-2 = 1.09e-6 cm/s)
+    Vin <- fixed(1.29)
+    label("Volume of each small-intestine lumen sub-compartment (L)") # human code, Vin = 1.29
+    SAin <- fixed(10.3)
+    label("Surface area of each small-intestine lumen sub-compartment (dm^2)") # human code, SAin = 10.3
+    kin <- fixed(2.19)
+    label("Transfer rate between small-intestine lumen sub-compartments (1/h)") # human code, kin = 2.19
+    fa <- fixed(1)
+    label("Fraction absorbed (fraction)") # human code, fa = 1; set to 0.45 for oral doses above 200 mg/kg
+    kfe <- fixed(0.27)
+    label("Transfer rate from colon to feces (1/h)") # human code, kfe = 0.27
+
+    # =====================================================================
+    # Metabolism / clearance and constants
+    # =====================================================================
+    CLapp <- fixed(7.69)
+    label("Whole-body apparent clearance of MGO (L/h/kg)") # human code, CLapp = 7.69 (assumed equal to mouse)
+  })
+
+  model({
+    # =====================================================================
+    # Scaling calculations (human model code)
+    # =====================================================================
+    # ---- tissue volumes (L) ---------------------------------------------
+    VF <- VFc * BW
+    VL <- VLc * BW
+    VB <- VBc * BW
+    VR <- VRc * BW
+    VS <- VSc * BW
+    # ---- cardiac output and blood flows (L/h) ---------------------------
+    QC <- QCc * BW^0.74 # human QC = 15 * BW^0.74
+    QF <- QFc * QC
+    QL <- QLc * QC
+    QR <- QRc * QC
+    QS <- QSc * QC
+
+    # ---- Caco-2 apparent permeability scaled to in vivo (Eq. 1) ---------
+    # Eq. 1: Log(Papp,human) = 0.6836*Log(Papp,Caco-2) - 0.5579; the
+    # *3600/10 converts cm/s to dm/h. No mouse interspecies factor here.
+    PappHuman <- 10^(0.6836 * PappCaco2 - 0.5579) * 3600 / 10
+    # Absorption-rate constant from each lumen sub-compartment (L/h).
+    kabin <- PappHuman * SAin * fa
+
+    # ---- tissue clearances (L/h); whole-body CLapp split by volume ------
+    CLhep <- CLapp * VL
+    CLfat <- CLapp * VF
+    CLrpt <- CLapp * VR
+    CLspt <- CLapp * VS
+    CLblood <- CLapp * VB
+
+    # =====================================================================
+    # Concentrations (umol/L). CV* are venous-equilibrium concentrations
+    # leaving each tissue (tissue concentration / partition coefficient).
+    # =====================================================================
+    Cin1 <- intestine1 / Vin
+    Cin2 <- intestine2 / Vin
+    Cin3 <- intestine3 / Vin
+    Cin4 <- intestine4 / Vin
+    Cin5 <- intestine5 / Vin
+    Cin6 <- intestine6 / Vin
+    Cin7 <- intestine7 / Vin
+    Cliver <- liver / VL
+    CVliver <- Cliver / PL
+    Cfat <- fat / VF
+    CVfat <- Cfat / PF
+    Crapid <- rapid / VR
+    CVrapid <- Crapid / PR
+    Cslow <- slow / VS
+    CVslow <- Cslow / PS
+    Cblood <- blood / VB
+
+    # =====================================================================
+    # ODEs (human model code)
+    # =====================================================================
+    # ---- stomach and seven-compartment intestinal lumen transit --------
+    d/dt(stomach) <- -ksto * stomach
+    d/dt(intestine1) <- ksto * stomach - kin * intestine1 - kabin * Cin1
+    d/dt(intestine2) <- kin * intestine1 - kin * intestine2 - kabin * Cin2
+    d/dt(intestine3) <- kin * intestine2 - kin * intestine3 - kabin * Cin3
+    d/dt(intestine4) <- kin * intestine3 - kin * intestine4 - kabin * Cin4
+    d/dt(intestine5) <- kin * intestine4 - kin * intestine5 - kabin * Cin5
+    d/dt(intestine6) <- kin * intestine5 - kin * intestine6 - kabin * Cin6
+    d/dt(intestine7) <- kin * intestine6 - kin * intestine7 - kabin * Cin7
+    d/dt(colon) <- kin * intestine7 - kfe * colon
+    d/dt(a_feces) <- kfe * colon
+
+    # ---- tissue compartments; absorbed MGO enters the liver directly ----
+    d/dt(liver) <-
+      kabin * Cin1 + kabin * Cin2 + kabin * Cin3 + kabin * Cin4 +
+      kabin * Cin5 + kabin * Cin6 + kabin * Cin7 +
+      QL * (Cblood - CVliver) - CLhep * CVliver
+    d/dt(fat) <- QF * (Cblood - CVfat) - CLfat * CVfat
+    d/dt(rapid) <- QR * (Cblood - CVrapid) - CLrpt * CVrapid
+    d/dt(slow) <- QS * (Cblood - CVslow) - CLspt * CVslow
+    d/dt(blood) <-
+      QF * CVfat + QL * CVliver + QS * CVslow + QR * CVrapid -
+      QC * Cblood - CLblood * Cblood
+
+    # ---- cumulative metabolized amount (mass-balance accumulator) -------
+    d/dt(a_metabolized) <-
+      CLhep * CVliver + CLfat * CVfat + CLrpt * CVrapid +
+      CLspt * CVslow + CLblood * Cblood
+
+    # ---- blood-concentration AUC ----------------------------------------
+    d/dt(auc) <- Cblood
+
+    # =====================================================================
+    # Observation. Blood-to-plasma ratio taken as 1, so blood == plasma.
+    # No residual-error or IIV model: Zheng 2024 is a deterministic PBPK.
+    # =====================================================================
+    Cc <- Cblood
+  })
+}
