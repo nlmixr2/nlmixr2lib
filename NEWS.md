@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Djebli 2024 interleukin-6 driven hepatic CYP1A2, CYP2C9, CYP3A4, and CYP3A5 suppression model following glofitamab step-up dosing ([doi:10.1002/psp4.13091](https://doi.org/10.1002/psp4.13091)) -- adults with relapsed/refractory non-Hodgkin lymphoma (study NP30179).
+- Add White 2024 levofloxacin ([doi:10.1093/cid/ciae024](https://doi.org/10.1093/cid/ciae024)) -- children receiving rifampicin- or multidrug-resistant tuberculosis treatment or preventive therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
