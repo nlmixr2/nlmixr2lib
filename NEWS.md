@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hosseini 2020 mosunetuzumab and blinatumomab QSP models of B- and CD8+ T-cell dynamics, IL-6 release and antitumor response (`Hosseini_2020_mosunetuzumab_cyno_qsp`, `Hosseini_2020_mosunetuzumab_human_qsp`; [doi:10.1038/s41540-020-00145-7](https://doi.org/10.1038/s41540-020-00145-7)) -- cynomolgus monkey calibration and human DLBCL / NHL translation (also validated in human MRD+ ALL).
+- Add Igler 2021 antimicrobial multi-step resistance evolution QSP models for bactericidal conventional antibiotics (AB) and antimicrobial peptides (AMP) ([doi:10.7554/eLife.64116](https://doi.org/10.7554/eLife.64116)) -- in silico deterministic ODE implementation of six sequential chromosomal mutation subpopulations (M0-M5) across Peak, Ramp, and Constant PK profiles.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
