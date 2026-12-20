@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2024 quetiapine ([doi:10.3389/fphar.2024.1496043](https://doi.org/10.3389/fphar.2024.1496043)) -- Chinese adult patients with schizophrenia (registers `CONMED_DULOXETINE`).
+- Add Xu 2024 pyrazinamide population PK, TB-related unfavorable outcome TTE, and grade >= 3 adverse event logistic models ([doi:10.1164/rccm.202401-0165OC](https://doi.org/10.1164/rccm.202401-0165OC)) -- adolescents and adults with drug-susceptible pulmonary tuberculosis (TBTC Study 31 / ACTG A5349; registers `AUC_PYRAZINAMIDE` and `XPERT_CYCLE_THRESHOLD_BL`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
