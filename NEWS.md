@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nardotto 2024 rifampicin and 25-O-desacetyl-rifampicin ([doi:10.3390/pharmaceutics16080970](https://doi.org/10.3390/pharmaceutics16080970)) -- Brazilian adults with pulmonary tuberculosis with and without HIV co-infection receiving daily four-drug fixed-dose combination tablets.
+- Add Oostenbrink 2024 anti-T-lymphocyte globulin (ATLG, Grafalon) ([doi:10.3324/haematol.2023.284632](https://doi.org/10.3324/haematol.2023.284632)) -- pediatric acute lymphoblastic leukemia patients undergoing allogeneic hematopoietic stem cell transplantation (FORUM trial; registers `lvmax_peripheral1` and `lkm_peripheral1` for saturable central-to-peripheral distribution).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
