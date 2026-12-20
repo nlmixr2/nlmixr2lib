@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Carrie 2024 tazobactam ([doi:10.3390/pharmaceutics16091191](https://doi.org/10.3390/pharmaceutics16091191)) -- critically ill surgical and trauma ICU adults with open abdomen and vacuum-assisted wound closure (registers `peritoneum`, `lv_peritoneum`, `lq_peritoneum`, `lcl_peritoneum`; companion piperacillin model held pending author query).
+- Add Chang 2019 translational platform brain PBPK models for monoclonal antibody disposition in rat, mouse, monkey, and human ([doi:10.1007/s10928-019-09641-8](https://doi.org/10.1007/s10928-019-09641-8)) -- 100-state whole-body + BBB/BCSFB + 4-compartment CSF PBPK platform.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
