@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Al Arashi 2025 von Willebrand factor activity (VWF:Act) and factor VIII activity (FVIII:C) population PK models after Haemate P administration ([doi:10.1002/hem3.70061](https://doi.org/10.1002/hem3.70061)) -- pregnant women with von Willebrand disease during delivery and the postpartum period.
+- Add Bing 2025 methotrexate and 7-hydroxymethotrexate ([doi:10.1002/cam4.70516](https://doi.org/10.1002/cam4.70516)) -- pediatric patients with non-Hodgkin lymphoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
