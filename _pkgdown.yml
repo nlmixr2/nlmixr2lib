@@ -10214,8 +10214,12 @@ navbar:
         href: articles/Spreitzer_2023_CE123_modafinil_cns_distribution.html
       - text: "SchisandrinA cyp3a (He 2021)"
         href: articles/He_2021_tacrolimus_wuzhi_cyp3a.html
+      - text: "SchisandrinA cyp3a (Zhang 2018)"
+        href: articles/Zhang_2018_tacrolimus_wuzhi_cyp3a.html
       - text: "SchisantherinA cyp3a (He 2021)"
         href: articles/He_2021_tacrolimus_wuzhi_cyp3a.html
+      - text: "SchisantherinA cyp3a (Zhang 2018)"
+        href: articles/Zhang_2018_tacrolimus_wuzhi_cyp3a.html
       - text: "SchizandrolA cyp3a (He 2022)"
         href: articles/He_2022_tacrolimus_wuzhi_schizandrol_cyp3a.html
       - text: "SchizandrolB cyp3a (He 2022)"
@@ -16671,6 +16675,7 @@ articles:
   - articles/Zhang_2017_danofloxacin_chicken
   - articles/Zhang_2018_flurbiprofen
   - articles/Zhang_2018_sunitinib
+  - articles/Zhang_2018_tacrolimus_wuzhi_cyp3a
   - articles/Zhang_2019_cinobufotalin
   - articles/Zhang_2019_doxycycline
   - articles/Zhang_2019_goldNanoprobes
