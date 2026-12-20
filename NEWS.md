@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Muro 2011 meropenem ([doi:10.1111/j.1365-2710.2010.01171.x](https://doi.org/10.1111/j.1365-2710.2010.01171.x)) -- Japanese adult inpatients.
+- Add Niu 2021 nifedipine systolic blood pressure direct Emax PD model ([doi:10.1111/bcp.14684](https://doi.org/10.1111/bcp.14684)) -- PD layer of the nifedipine-ritonavir Simcyp PBPK/PD DDI analysis in adults (`CEFFECT` plasma concentration in nmol/L driving `dsbp` in mmHg).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
