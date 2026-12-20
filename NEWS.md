@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Simeoli 2024 oral viscous budesonide ([doi:10.3390/pharmaceutics16070872](https://doi.org/10.3390/pharmaceutics16070872)) -- children with eosinophilic oesophagitis after repaired oesophageal atresia (registers the covariate `MIX_ZERO_ORDER_ABS`).
+- Add Notario 2024 trimethoprim and sulfamethoxazole urinary excretion ([doi:10.5599/admet.2358](https://doi.org/10.5599/admet.2358)) -- healthy young Indonesian men given single-dose co-trimoxazole with and without a lactoferrin supplement.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

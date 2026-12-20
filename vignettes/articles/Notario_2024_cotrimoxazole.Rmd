@@ -1,0 +1,413 @@
+---
+title: "Co-trimoxazole urinary excretion: trimethoprim and sulfamethoxazole (Notario 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Co-trimoxazole urinary excretion: trimethoprim and sulfamethoxazole (Notario 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Notario 2024 fitted **two independent models**, one per component of the
+fixed-dose co-trimoxazole tablet, to the cumulative amount of unchanged drug
+excreted in urine. The paper therefore contributes two model files and this
+single article.
+
+```{r meta, echo = FALSE}
+ui_tmp <- rxode2::rxode(readModelDb("Notario_2024_trimethoprim"))
+ui_smx <- rxode2::rxode(readModelDb("Notario_2024_sulfamethoxazole"))
+```
+
+* Citation: `r ui_tmp$reference`
+* Article: <https://doi.org/10.5599/admet.2358> (PMC11289514, open access)
+
+**Trimethoprim** -- `r ui_tmp$description`
+
+**Sulfamethoxazole** -- `r ui_smx$description`
+
+Both models share the structure drawn in Figure 1 of the paper:
+
+```
+dA1/dt = -ka * A1                     (gut, the dosing compartment)
+dA2/dt = F * ka * A1 - kel * A2       (central compartment)
+dA3/dt = (kel - knr) * A2             (cumulative urine; kr = kel - knr)
+```
+
+The paper estimates the total elimination rate constant `kel` and the
+non-renal rate constant `knr`; the renal rate constant `kr` is their
+difference. Plasma was not sampled, so no volume is estimated and every
+quantity is an amount (mg).
+
+# Population
+
+Five healthy young Indonesian men (Table 1: age 21.33 +/- 1.10 years, height
+171.33 +/- 3.96 cm, weight 85.67 +/- 17.16 kg, eGFR 120.56 +/- 14.74
+mL/min/1.73 m^2) took a single oral co-trimoxazole tablet (80 mg trimethoprim
++ 400 mg sulfamethoxazole) after a 10-hour fast, alone and together with a
+lactoferrin-containing supplement, in a two-period crossover separated by 7
+days. Urine was collected over 0-0.5, 0.5-1, 1-1.5, 1.5-2, 2-4, 4-6, 6-8, 8-12
+and 12-24 h and assayed by HPLC. The models were fitted in nlmixr2 (FOCEi for
+trimethoprim, SAEM for sulfamethoxazole). The cumulative excreted amount was
+the dependent variable, with the midpoint of each collection interval as the
+time. The supplement was screened as a covariate on `ka`, `kel` and `knr`
+(Table 2) and was not retained in either final model.
+
+The same information is available programmatically via
+`readModelDb("Notario_2024_trimethoprim")()$population`.
+
+# Source trace
+
+| Equation / parameter | Trimethoprim | Sulfamethoxazole | Source location |
+|----------------------|--------------|------------------|-----------------|
+| Structure (gut -> central -> urine; renal + non-renal split) | -- | -- | Figure 1 |
+| `kel_renal <- kel - kel_nonren` | -- | -- | Figure 1, `kr = kel - knr` |
+| `lka` | log(17.1) 1/h | log(4.95) 1/h | Table 3, `ka / h-1` |
+| `lkel` | log(0.113) 1/h | log(0.298) 1/h | Table 3, `ke / h-1` |
+| `lkel_nonren` | log(3.13e-4) 1/h | log(0.252) 1/h | Table 3, `knr` (trimethoprim reported in units of 10^-4 1/h) |
+| `lfdepot` | fixed(log(1)) | fixed(log(1)) | Figure 1 shows F; Table 3 reports no F, so F = 1 |
+| `etalka` | 1.4104 (176%) | 0.80294 (111.0%) | Table 3, BSV % |
+| `etalkel` | 0.66115 (96.8%) | 0.0029118 (5.40%) | Table 3, BSV % |
+| `etalkel_nonren` | 0.55267 (85.9%) | 0.0015276 (3.91%) | Table 3, BSV % |
+| `propSd` | 0.294 | 0.417 | Table 3, `Residual error`; proportional per the Abstract and Results |
+
+Each variance is `omega^2 = log(1 + CV^2)`, which inverts the
+`sqrt(exp(omega^2) - 1)` coefficient of variation that nlmixr2 reports for a
+log-normal random effect.
+
+# Closed-form check of the structure
+
+For one oral dose `D` with `ka != kel`, the cumulative amount excreted is
+
+`Ae(t) = F * D * (kr / kel) * [1 - (ka * exp(-kel * t) - kel * exp(-ka * t)) / (ka - kel)]`.
+
+The typical-value ODE solve must reproduce it to integration error.
+
+```{r closed-form}
+ae_closed <- function(t, dose, ka, kel, kr, f = 1) {
+  f * dose * (kr / kel) * (1 - (ka * exp(-kel * t) - kel * exp(-ka * t)) / (ka - kel))
+}
+typ <- tibble::tribble(
+  ~drug,              ~model,                          ~dose, ~ka,  ~kel,  ~knr,
+  "trimethoprim",     "Notario_2024_trimethoprim",     80,    17.1, 0.113, 3.13e-4,
+  "sulfamethoxazole", "Notario_2024_sulfamethoxazole", 400,   4.95, 0.298, 0.252
+) |>
+  mutate(kr = kel - knr)
+
+grid <- c(0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3, 4, 5, 6, 7, 8, 10, 12, 18, 24)
+typ_ev <- function(dose) {
+  bind_rows(
+    data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = "depot"),
+    data.frame(id = 1L, time = grid, amt = 0, evid = 0L, cmt = "urine")
+  )
+}
+typ_sim <- bind_rows(lapply(seq_len(nrow(typ)), function(i) {
+  m <- rxode2::zeroRe(readModelDb(typ$model[i]))
+  s <- as.data.frame(rxode2::rxSolve(m, events = typ_ev(typ$dose[i]), rtol = 1e-10, atol = 1e-12))
+  s |>
+    filter(time > 0) |>
+    transmute(
+      drug = typ$drug[i], time, ode = urine,
+      closed = ae_closed(time, typ$dose[i], typ$ka[i], typ$kel[i], typ$kr[i])
+    )
+}))
+# Same parameters on both sides, so the difference is integration error only
+# (measured ~1e-9 relative with these tolerances).
+stopifnot(nrow(typ_sim) == 2 * length(grid), max(abs(typ_sim$ode / typ_sim$closed - 1)) < 1e-6)
+
+typ_sim |>
+  filter(time %in% c(1, 3, 5, 10, 24)) |>
+  pivot_wider(id_cols = time, names_from = drug, values_from = ode) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Trimethoprim Ae (mg)" = trimethoprim,
+    "Sulfamethoxazole Ae (mg)" = sulfamethoxazole
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical cumulative urinary excretion of unchanged drug.")
+```
+
+The typical subject excretes `r round(100 * typ$kr[1] / typ$kel[1], 1)`% of the
+absorbed trimethoprim and `r round(100 * typ$kr[2] / typ$kel[2], 1)`% of the
+absorbed sulfamethoxazole unchanged in urine.
+
+# Virtual cohort and simulation
+
+The supplement had no effect in the final models, so one arm per drug is
+simulated: 200 virtual subjects given the single tablet. Observations are
+placed on the `urine` state at the midpoints of the study's collection
+intervals (the time convention of the fit), plus hourly to 24 h for the
+excretion-rate analysis below.
+
+```{r cohort}
+n_sub <- 200L
+mid <- c(0.25, 0.75, 1.25, 1.75, 3, 5, 7, 10, 18)
+obs_times <- sort(unique(c(mid, 0:24)))
+make_cohort <- function(drug, dose, id_offset) {
+  ids <- id_offset + seq_len(n_sub)
+  bind_rows(
+    data.frame(id = ids, time = 0, amt = dose, evid = 1L, cmt = "depot"),
+    expand.grid(id = ids, time = obs_times, amt = 0, evid = 0L, cmt = "urine",
+                stringsAsFactors = FALSE)
+  ) |>
+    mutate(treatment = drug) |>
+    arrange(id, time, desc(evid))
+}
+ev_tmp <- make_cohort("trimethoprim", 80, 0L)
+ev_smx <- make_cohort("sulfamethoxazole", 400, n_sub)
+stopifnot(!any(ev_tmp$id %in% ev_smx$id))
+```
+
+```{r simulate}
+rxode2::rxSetSeed(20240802)
+sim_tmp <- rxode2::rxSolve(readModelDb("Notario_2024_trimethoprim"), events = ev_tmp,
+                           keep = "treatment", rtol = 1e-10, atol = 1e-12)
+sim_smx <- rxode2::rxSolve(readModelDb("Notario_2024_sulfamethoxazole"), events = ev_smx,
+                           keep = "treatment", rtol = 1e-10, atol = 1e-12)
+sim <- bind_rows(as.data.frame(sim_tmp), as.data.frame(sim_smx))
+stopifnot(!anyNA(sim$urine), !anyNA(sim$sim))
+```
+
+`urine` is the individual prediction (the state); `sim` adds the proportional
+residual error.
+
+Because `kel` and `knr` carry independent random effects, a subject whose
+non-renal rate exceeds its total rate gets a negative renal rate and a
+negative cumulative excretion. For sulfamethoxazole, the typical renal rate
+(0.046 1/h) is about 2.4 standard deviations of `kel - knr` above zero, so
+roughly 1% of draws are affected. In this cohort
+`r sum(sim_smx$kel_renal[!duplicated(sim_smx$id)] < 0)` of `r n_sub`
+sulfamethoxazole subjects have a negative renal rate. The published model has
+no constraint against it, and it is kept as published.
+
+# Replicate Figure 2 (visual predictive check)
+
+Figure 2 of the paper plots the observed median cumulative amount (bold line)
+with the simulated 95% confidence band of that median and of the 5th and 95th
+percentiles. The points below were digitised by the maintainers from the
+observed median line of Figure 2 at the collection midpoints (log axis, about
++/-10% reading precision). They are shown for comparison only and are not used
+in any check.
+
+```{r figure-2, fig.height = 4.5}
+digitised <- tibble::tribble(
+  ~treatment,         ~time, ~obs_median,
+  "trimethoprim",     1.25,  9.6,
+  "trimethoprim",     3,     18.4,
+  "trimethoprim",     5,     28.1,
+  "trimethoprim",     7,     38.8,
+  "trimethoprim",     10,    46.2,
+  "sulfamethoxazole", 0.75,  5.0,
+  "sulfamethoxazole", 1.25,  10.5,
+  "sulfamethoxazole", 1.75,  12.8,
+  "sulfamethoxazole", 3,     22.3,
+  "sulfamethoxazole", 5,     35,
+  "sulfamethoxazole", 10,    49.6
+)
+vpc <- sim |>
+  filter(time %in% mid) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(sim, 0.05), Q50 = median(sim), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-3), ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line() +
+  geom_point(data = digitised, aes(time, obs_median), shape = 21, fill = "white") +
+  facet_wrap(~ factor(treatment, c("trimethoprim", "sulfamethoxazole")), scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h, collection-interval midpoint)", y = "Amount excreted in urine (mg)",
+    caption = paste(
+      "Line and band: simulated median and 5th-95th percentiles (n = 200 per drug).",
+      "Points: observed median digitised from Figure 2 of Notario 2024."
+    )
+  )
+```
+
+For trimethoprim, the simulated median follows the digitised observed median
+to within about 10%. For sulfamethoxazole, the simulated median is 20-70%
+above it, with the largest gap before 2 h. The sulfamethoxazole asymptote,
+`F * D * kr / kel`, depends on the small difference `kel - knr` (0.046 1/h).
+Within the Table 3 bootstrap intervals (`kel` 0.257-0.345, `knr` 0.211-0.303
+1/h), that difference ranges from near zero to more than twice its point
+value. The early gap likewise lies inside the `ka` interval (1.58-15.5 1/h).
+The data set is small (five subjects, ten profiles). The parameters are
+transcribed unchanged; see "Assumptions and deviations".
+
+```{r figure-2-table}
+vpc |>
+  inner_join(digitised, by = c("treatment", "time")) |>
+  mutate(ratio = Q50 / obs_median) |>
+  select(treatment, time, Q50, obs_median, ratio) |>
+  dplyr::rename(
+    "Drug" = treatment, "Time (h)" = time, "Simulated median (mg)" = Q50,
+    "Digitised observed median (mg)" = obs_median, "Simulated / observed" = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated median versus the digitised observed median of Figure 2.")
+```
+
+# PKNCA validation
+
+The paper reports no NCA, so PKNCA is used to check the model against its own
+closed-form properties. Hourly urine collections are built from the individual
+predictions: the amount collected in each 1-hour interval is the difference of
+the cumulative state. PKNCA then computes the amount excreted (`ae`), the
+fraction of the dose excreted (`fe`) over 0-24 h, and the half-life from the
+log-linear decline of the excretion rate. With equal-width collections, the
+terminal slope of the rate is the slower of `kel` and `ka`.
+
+```{r pknca}
+urine_int <- sim |>
+  filter(time %in% 0:24) |>
+  group_by(treatment, id) |>
+  arrange(time, .by_group = TRUE) |>
+  mutate(amount = lead(urine) - urine, duration = 1, rate = amount / duration) |>
+  filter(!is.na(amount)) |>
+  ungroup() |>
+  select(treatment, id, time, duration, rate)
+# Subjects with a negative renal rate excrete a negative amount; they are
+# outside what a urinary NCA can describe and are left out of the NCA.
+neg_ids <- sim |>
+  filter(kel_renal <= 0) |>
+  distinct(id) |>
+  pull(id)
+urine_int <- filter(urine_int, !(id %in% neg_ids))
+
+conc_obj <- PKNCA::PKNCAconc(urine_int, rate ~ time | treatment + id,
+                             volume = "duration", duration = "duration")
+dose_df <- bind_rows(ev_tmp, ev_smx) |>
+  filter(evid == 1L, !(id %in% neg_ids)) |>
+  select(treatment, id, time, amt)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, ae = TRUE, fe = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("ae", "fe", "half.life")) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+Each subject's NCA is compared with its own closed form, computed from that
+subject's drawn `ka`, `kel` and `kel_renal`.
+
+```{r pknca-check}
+indiv <- sim |>
+  distinct(treatment, id, ka, kel, kel_renal) |>
+  mutate(
+    dose = ifelse(treatment == "trimethoprim", 80, 400),
+    ae_cf = ae_closed(24, dose, ka, kel, kel_renal),
+    hl_cf = log(2) / pmin(ka, kel)
+  )
+chk <- inner_join(nca_wide, indiv, by = c("treatment", "id")) |>
+  mutate(ae_err = ae / ae_cf - 1, hl_pct = 100 * (half.life / hl_cf - 1))
+stopifnot(nrow(chk) == 2 * n_sub - length(neg_ids))
+# ae is the sum of the collected amounts, i.e. the cumulative state at 24 h:
+# the same drawn parameters on both sides, so only integration error remains.
+stopifnot(max(abs(chk$ae_err)) < 1e-6)
+# The rate half-life departs from log(2)/min(ka, kel) only when ka and kel
+# are close (the absorption tail has not died out by the fitted window).
+stopifnot(
+  abs(median(chk$hl_pct, na.rm = TRUE)) < 2,
+  quantile(abs(chk$hl_pct), 0.9, na.rm = TRUE) < 10
+)
+chk |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    `max |ae relative error|` = formatC(max(abs(ae_err)), format = "e", digits = 1),
+    `median half-life diff (%)` = round(median(hl_pct, na.rm = TRUE), 2),
+    `90th pct |half-life diff| (%)` = round(quantile(abs(hl_pct), 0.9, na.rm = TRUE), 2),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Drug" = treatment) |>
+  knitr::kable(caption = "PKNCA urinary NCA versus each subject's closed form.")
+```
+
+## Comparison against the typical-value properties
+
+The paper reports no NCA. The reference values below are derived from the
+Table 3 typical estimates: `fe` over 0-24 h from the closed form, and the
+half-life as `log(2) / kel` (absorption is much faster than elimination for
+both typical subjects).
+
+```{r nca-compare}
+reference <- typ |>
+  transmute(
+    treatment = drug,
+    ae = ae_closed(24, dose, ka, kel, kr),
+    fe = ae / dose,
+    half.life = log(2) / kel
+  )
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(ae = "mg", fe = "fraction", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated (median over subjects) vs. typical-value NCA properties.",
+  "* differs from reference by >20%."
+))
+```
+
+The rate half-life is a monotone function of `kel`, which is log-normal, so
+the cohort median half-life estimates the typical `log(2) / kel`. For
+trimethoprim, its 96.8% CV on `kel` gives a 200-subject median a Monte Carlo
+standard error of about 7%, so differences of that order are sampling noise.
+No assertion is placed on these medians.
+
+# Assumptions and deviations
+
+- **Bioavailability.** Figure 1 draws `F` on the absorption arrow, but Table 3
+  reports no estimate. The models hold `F = 1` (`lfdepot = fixed(log(1))`).
+  The near-complete urinary recovery of trimethoprim in the model is
+  consistent with that choice.
+- **Residual error.** Table 3 labels the residual error `mg`. The Abstract and
+  the Results both state that the selected residual model is proportional, so
+  0.294 and 0.417 are encoded as proportional SDs (fractions) on the cumulative
+  amount.
+- **Variance scale.** Table 3 reports between-subject variability as a
+  percentage. It is read as the log-normal CV that nlmixr2 prints,
+  `sqrt(exp(omega^2) - 1)`, and inverted to `omega^2 = log(1 + CV^2)`.
+- **Trimethoprim `knr` units.** The Table 3 row header reads `knr / 10-4 h-1`,
+  so the printed 3.13 is 3.13e-4 1/h. The Discussion's description of the
+  trimethoprim non-renal rate as "minimal and potentially clinically
+  insignificant" supports this reading.
+- **Time convention of the fit.** The authors placed each cumulative amount at
+  the midpoint of its collection interval, not at the end of the interval when
+  that amount had been collected. The parameters carry that convention. The
+  model's prediction at time `t` therefore corresponds to what the fit
+  attributed to the collection whose midpoint is `t`.
+- **Negative renal rate.** `kel` and `knr` carry independent random effects,
+  so a sulfamethoxazole draw can have `knr > kel`, giving a negative renal
+  rate. The model is kept as published. Such subjects (about 1% of draws) are
+  left out of the urinary NCA above.
+- **Sulfamethoxazole covariate screen.** In Table 2, the three
+  sulfamethoxazole models with a supplement effect (S1-S3) have a *lower* BIC
+  than the base model S0, by 8.4-18.3. They also raise the shrinkage of the
+  `kel` random effect from 21.7% to 80-90%. The authors selected S0 (Table 2
+  footnote), and the package follows that choice.
+- **Crossover periods.** The paper does not say whether each subject's two
+  periods were fitted as one individual or as two. The model has no
+  between-occasion variability, and the simulation uses one profile per
+  virtual subject.
+- **Observed versus simulated medians.** Trimethoprim's simulated median
+  matches the observed median digitised from Figure 2. Sulfamethoxazole's is
+  20-70% higher. The parameters are transcribed exactly from Table 3 and were
+  not adjusted. The gap lies within what the Table 3 bootstrap intervals of
+  `ka`, `kel` and `knr` allow, because the renal rate is the small difference
+  of two estimated rates.
+- **Errata.** No correction notice was found on Europe PMC for this article
+  (checked 2026-12-09).
