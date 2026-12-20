@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vaccari 2024 PFOS PBTK (modified Loccisano) ([doi:10.1016/j.heliyon.2024.e35288](https://doi.org/10.1016/j.heliyon.2024.e35288)) -- adults chronically exposed to PFAS-contaminated drinking water in Veneto, Italy.
+- Add Strydom 2024 TBI-223 and linezolid translational tuberculosis PK-PD, lesion-penetration, and interspecies allometric PK models (6 files; [doi:10.1038/s41467-024-50781-4](https://doi.org/10.1038/s41467-024-50781-4)) -- healthy adult Phase 1 TBI-223 PK (IR and SR formulations), Imperial 2022 linezolid typical-value PK, mouse-derived monotherapy and BPa-combination bactericidal PD, rabbit-derived lung/cellular/caseum lesion compartments, and mouse/rat/dog allometric PK models (registers `depot_ir`, `depot_sr`, `lesion_outer`, `lesion_inner`, `caseum_outer`, `caseum_inner`, `lrate_*`, lesion `lkp_*`, formulation/species/dose-level stratum levels, and `DOSE_TBI223_MGKG`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
