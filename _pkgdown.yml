@@ -8880,12 +8880,8 @@ navbar:
         href: articles/Zhu_2023_pfas_route_specific_pbtk.html
       - text: "Pfos human prepregnant pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
-      - text: "Pfos mouse dermal pbpk (Zhu 2023)"
-        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
-      - text: "Pfos mouse nasal pbpk (Zhu 2023)"
-        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
-      - text: "Pfos mouse oral pbpk (Zhu 2023)"
-        href: articles/Zhu_2023_pfas_route_specific_pbtk.html
+      - text: "Pfos pbpk (Vaccari 2024)"
+        href: articles/Vaccari_2024_pfas_italy.html
       - text: "Pfos pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
       - text: "Pfos rat gestational pbpk (Chou 2021)"
@@ -16429,6 +16425,7 @@ articles:
   - articles/Urien_2013_anakinra
   - articles/Usansky_2026_brensocatib
   - articles/Usman_2022_valproic_acid
+  - articles/Vaccari_2024_pfas_italy
   - articles/Vaddady_2020_doravirine
   - articles/Vaddady_2024_quizartinib
   - articles/Valade_2014_emtricitabine
