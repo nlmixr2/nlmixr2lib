@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2021 targeted covalent inhibitor PK/PD framework ([doi:10.1002/bdd.2263](https://doi.org/10.1002/bdd.2263)) -- theoretical 70 kg reference human adult.
+- Add Yim 2005 etanercept population PK ([doi:10.1177/0091270004271945](https://doi.org/10.1177/0091270004271945)) -- pediatric patients (aged 4-17 years) with polyarticular juvenile rheumatoid arthritis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
