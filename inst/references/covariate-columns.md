@@ -34848,16 +34848,27 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
-### FORM_UBROGEPANT_HME (**canonical for the ubrogepant low-compression hot-melt extrusion tablet indicator**)
-- **Description:** 1 = the ubrogepant dose was the low-compression hot-melt extrusion (HME) tablet (the phase III formulation, 'HME_Low' in Li 2020 Figures 2 and S7); 0 = the spray-dried oral compressed tablet (SD-OCT) of the phase IIb trials. Per-dose-record indicator.
+### FORM_VALSARTAN_LOW (**canonical for the valsartan/hydrochlorothiazide generic candidate 'VALS_BE/HCTZ_Low' tablet indicator**)
+- **Description:** 1 = the dose was the generic candidate 320 mg valsartan / 25 mg hydrochlorothiazide immediate-release tablet that Gonzalez-Alvarez 2024 labels VALS_BE/HCTZ_Low (contains SLS and 37 mg sorbitol); 0 = any other valsartan product. Per-dose-record indicator.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (SD-OCT).
+- **Reference category:** 0 (Co-Diovan Forte reference tablet when `FORM_VALSARTAN_LOW = FORM_VALSARTAN_SUPRA = 0`).
 - **Source aliases:**
-  - `FORM` -- Li 2020 supplementary NONMEM code (1 = SD-OCT, 4 = low-compression HME tablet; other codes are formulations not used in the E-R model); derive `FORM_UBROGEPANT_HME = as.integer(FORM == 4)`.
-- **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R` (founding examples; switches ka 0.967 -> 7.70 1/h, relative bioavailability, and absorption lag 0.120 -> 0.218 h).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. In the founding models the SD-OCT branch carries the migraine-attack reduction of bioavailability and the HME branch has none, as written in the authors' code; all exposure-response data came from SD-OCT and the HME branch is used only for the phase III dose projections.
+  - `VALS_BE/HCTZ_Low` -- Gonzalez-Alvarez 2024 product label (Tables 1, 3, 4, 6-8).
+- **Example models:** `GonzalezAlvarez_2024_valsartan.R` (selects the Table 7 permeability, gastric emptying half-life, absorption-window time tcut, stomach precipitation and the three dissolution coefficients; founding example), `GonzalezAlvarez_2024_valsartan_gis.R` (selects the Table 4 in vitro precipitation and dissolution coefficients).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family, with sibling `FORM_VALSARTAN_SUPRA`; the two are mutually exclusive. The products are unmarketed generic candidates from two bioequivalence studies, named by the paper for their outcome (valsartan bioequivalent, hydrochlorothiazide Cmax low).
+
+### FORM_VALSARTAN_SUPRA (**canonical for the valsartan/hydrochlorothiazide generic candidate 'VALS_Supra/HCTZ_BE' tablet indicator**)
+- **Description:** 1 = the dose was the generic candidate 320 mg valsartan / 25 mg hydrochlorothiazide immediate-release tablet that Gonzalez-Alvarez 2024 labels VALS_Supra/HCTZ_BE (contains SLS and 18.5 mg sorbitol); 0 = any other valsartan product. Per-dose-record indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Co-Diovan Forte reference tablet when `FORM_VALSARTAN_LOW = FORM_VALSARTAN_SUPRA = 0`).
+- **Source aliases:**
+  - `VALS_Supra/HCTZ_BE` -- Gonzalez-Alvarez 2024 product label (Tables 1, 3, 4, 6-8).
+- **Example models:** `GonzalezAlvarez_2024_valsartan.R` (founding example), `GonzalezAlvarez_2024_valsartan_gis.R`.
+- **Notes:** Sibling of `FORM_VALSARTAN_LOW`, whose Notes apply here. Named for its outcome: valsartan supra-bioavailable (Cmax and AUC 90% CIs above the acceptance range), hydrochlorothiazide bioequivalent.
 
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).

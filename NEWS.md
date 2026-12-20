@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhou 2024 cetuximab ADCC phenotypic switching ([doi:10.1016/j.isci.2024.109450](https://doi.org/10.1016/j.isci.2024.109450)) -- in vitro, LIM1215 colorectal cancer cells with NK-CD16 effector cells.
+- Add Gonzalez-Alvarez 2024 valsartan PBBM and GIS dissolution model ([doi:10.3390/pharmaceutics16030390](https://doi.org/10.3390/pharmaceutics16030390)) -- fasted healthy adults (valsartan/hydrochlorothiazide 320/25 mg tablets) and in vitro gastrointestinal simulator; encoded as printed, which under-predicts the paper's own exposures (see the article).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
