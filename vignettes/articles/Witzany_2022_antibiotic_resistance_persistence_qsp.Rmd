@@ -1,0 +1,755 @@
+---
+title: "Antibiotic resistance, persistence and hyper-mutation (Witzany 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antibiotic resistance, persistence and hyper-mutation (Witzany 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two quantitative systems pharmacology
+(QSP) models extracted from Witzany, Regoes, and Igler (2022), which investigate
+the relative importance of genetic antibiotic resistance, phenotypic
+persistence (including high-persister mutants), and hyper-mutation for acute
+antibiotic treatment failure and post-treatment chronic relapse:
+
+1. **`Witzany_2022_antibiotic_bactericidal_qsp`** -- Primary 12-bacterial-state
+   bactericidal antibiotic model (Supplementary Text S3, Eqs. S1--S12; main
+   text Figures 2--5 and Supplementary Figures S1--S5, S7--S13). Also supports
+   antimicrobial peptide (AMP) pharmacodynamics via parameter override
+   (`psi_min = -50`, `hill = 5`; Supplementary Figure S13).
+2. **`Witzany_2022_antibiotic_bacteriostatic_qsp`** -- 12-bacterial-state
+   bacteriostatic antibiotic model in which drug exposure arrests replication
+   (and growth-coupled mutation) while host immune clearance (`k_immune = 0.1
+   1/h`) removes non-persister cells (Supplementary Text S4, Table S2,
+   Figure S6).
+
+```{r model-metadata}
+ui_cid <- rxode2::rxode(readModelDb("Witzany_2022_antibiotic_bactericidal_qsp"))
+ui_sta <- rxode2::rxode(readModelDb("Witzany_2022_antibiotic_bacteriostatic_qsp"))
+```
+
+* Citation: `r ui_cid$reference`
+* Bactericidal description: `r ui_cid$description`
+* Bacteriostatic description: `r ui_sta$description`
+* Article: [Proc R Soc B 2022;289(1986):20221300](https://doi.org/10.1098/rspb.2022.1300)
+* Electronic supplementary material: [Figshare (Text S1--S9, Tables S1--S5, Figures S1--S13)](https://doi.org/10.6084/m9.figshare.21398034.v1)
+* Authors' R code: [GitHub (ChrisWitzany/mutator-persister-evolution)](https://github.com/ChrisWitzany/mutator-persister-evolution)
+
+# Population and biological context
+
+Witzany et al. (2022) did not fit clinical trial or experimental time-kill
+data; instead, they assembled a literature-parameterized in-silico bacterial
+population motivated by *Pseudomonas aeruginosa* (chronic cystic fibrosis lung
+infections) and *Escherichia coli* (urinary tract infections) to disentangle
+mechanisms that are difficult to separate experimentally. Each simulation
+starts with a total wildtype inoculum of `B0 = 10^9 CFU` split between growing
+wildtype cells (`N`) and non-growing, antibiotic-refractory persister cells
+(`Np`, ~571 CFU at switching equilibrium), bounded by carrying capacity
+`K = 10^12 CFU`.
+
+Eight genotypes are tracked across 12 bacterial ODE states (Supplementary Table
+S1):
+
+* **Wildtype (`N`, `Np`, `NR`)**: baseline mutation rates (`muR = 10^-6`,
+  `muP = muM = 10^-5`) and baseline switching (`sF = 1.2e-6 1/h`,
+  `sB = 0.1 1/h`).
+* **High-persister (`P`, `Pp`, `PR`)**: `833.3333`-fold faster forward
+  switching (`hF * sF = 10^-3 1/h`) and `1000`-fold slower back-switching
+  (`hB * sB = 10^-4 1/h`).
+* **Hyper-mutator (`M`, `Mp`, `MR`)**: `230`-fold higher mutation rates
+  (`h_mu = 230`) at a fractional maximal-growth-rate cost `cM = 0.02869152`.
+* **Mutator-persister (`U`, `Up`, `UR`)**: combines hyper-mutation and
+  high-persistence traits.
+* **Resistant variants (`NR`, `PR`, `MR`, `UR`)**: 10-fold elevated MIC
+  (`MICR = 10 x MIC`), fractional growth-rate cost `cR = 0.1` (multiplicative
+  with `cM` in `MR` and `UR`), and no persister switching (`Rp = 0`).
+
+Acute bactericidal treatment delivers daily doses (`tau = 24 h`) for 8 days
+(`tmax = 192 h`) across peak antibiotic concentrations `Amax = 0` to `50 x MIC`;
+bacteriostatic treatment runs for 12 days (`tmax = 288 h`) with immune clearance
+`beta = 0.1 1/h`; relapse simulations continue after acute treatment ends with
+no further antibiotic dosing (leftover drug decays at `kel = 0.1 1/h`). The
+same population metadata are stored in `ui_cid$population` and
+`ui_sta$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter carries an inline comment tracing its source in
+`inst/modeldb/pharmacodynamics/Witzany_2022_antibiotic_bactericidal_qsp.R` and
+`inst/modeldb/pharmacodynamics/Witzany_2022_antibiotic_bacteriostatic_qsp.R`.
+The table below summarizes all parameters and equations alongside their units.
+
+| Symbol (model) | Paper symbol | Value | Units | Applies to | Source location |
+|---|---|---|---|---|---|
+| `lkel` (`kel`) | `k` | `log(0.1)` (`0.1`) | `1/h` | Both | Table S2 (`k = 0.1 h^-1`); `main.R` line 29 |
+| `mic_s` | `MIC` | `1` | `unitless` (`xMIC`) | Both | Table S2 (`MIC = 1`); `main.R` line 34 |
+| `mic_r` | `MICR` | `10` | `unitless` (`xMIC`) | Both | Table S2 (`MICR = 10`); `main.R` line 186 |
+| `lbmax` (`bmax`) | `K` | `log(1e12)` (`1e12`) | `CFU` | Both | Table S2 (`K = 10^12 CFU`); `main.R` line 35 |
+| `b0` | `B0` | `1e9` | `CFU` | Both | Main text p. 3 (`1 x 10^9 CFU`); `main.R` line 42 |
+| `psi_max` | `psi_max` | `1` | `1/h` | Both | Table S2 (`1 h^-1`); `main.R` line 37 |
+| `psi_min` | `psi_min` | `-5` / `-0.01` (`-50` AMP) | `1/h` | Bactericidal / Bacteriostatic | Table S2; `main.R` lines 36, 714 |
+| `hill` | `kappa` | `1.5` (`5` AMP) | `unitless` | Both | Table S2; `main.R` line 38 |
+| `c_res` | `cR` | `0.1` | `fraction` | Both | Table S2 (`0.1`); `main.R` line 39 |
+| `c_mut` | `cM` | `0.02869152` | `fraction` | Both | `main.R` line 40 (Table S2 rounded `0.029`; Text S2) |
+| `kdeath` | `d` | `0.01` | `1/h` | Both | Table S2 (`0.01 h^-1`); `main.R` line 41 |
+| `k_immune` | `beta` | `0.1` | `1/h` | Bacteriostatic | Table S2 (`0.1 h^-1`); Text S4; `main.R` line 45 |
+| `mu_res` | `muR` | `1e-6` | `unitless` | Both | Table S2 (`10^-6`); `main.R` line 48 |
+| `mu_hp` | `muP` | `1e-5` | `unitless` | Both | Table S2 (`10 * muR`); `main.R` line 52 |
+| `mu_hm` | `muM` | `1e-5` | `unitless` | Both | Table S2 (`10 * muR`); `main.R` line 51 |
+| `h_mut` | `h_mu` | `230` | `unitless` | Both | Table S2 (`230`); `main.R` line 50 |
+| `s_f` | `sF` | `1.2e-6` | `1/h` | Both | Table S2 (`1.2 x 10^-6 h^-1`); `main.R` line 57 |
+| `s_b` | `sB` | `0.1` | `1/h` | Both | Table S2 (`0.1 h^-1`); `main.R` line 58 |
+| `h_f` | `hF` | `833.3333` | `unitless` | Both | `main.R` line 59 (Table S2 rounded `833.3`) |
+| `h_b` | `hB` | `1e-3` | `unitless` | Both | Table S2 (`10^-3`); `main.R` line 60 |
+| `d/dt(central)` | Eq. 2.1 | `-kel * central` | `xMIC/h` | Both | Main text Eq. 2.1, p. 4 |
+| `e_n`, `e_r`, `e_m`, `e_mr` | Eq. 2.3 | Hill PD functions | `1/h` | Both | Main text Eqs. 2.2--2.3, p. 4; Text S4, S6 |
+| `d/dt(bact_*)` (12 states) | Eqs. S1--S12 | Growth, mutation, kill/clearance, switching | `CFU/h` | Both | Supplementary Text S3 Eqs. S1--S12; Text S4; `main.R` |
+
+### Dimensional consistency check
+
+Every term on the right-hand side of the ODE system has consistent dimensions:
+
+* **Antibiotic compartment `central`**: `kel` (`1/h`) `* central` (`xMIC`) =
+  `xMIC/h`, matching `d/dt(central)`.
+* **Dimensionless ratios**: `cc_pos / mic_s` and `cc_pos / mic_r` are
+  `xMIC / xMIC = unitless`; raising to `hill` (`unitless`) is dimensionless;
+  `psi_min / psi_max_x` is `(1/h) / (1/h) = unitless`; `cap_frac = cfu_total /
+  bmax` is `CFU / CFU = unitless`; mutation fractions `mu_*` and costs `c_*`
+  are dimensionless.
+* **Pharmacodynamic rate `e_x`**: `(psi_max_x - psi_min)` (`1/h`) multiplied by
+  a dimensionless ratio yields `1/h`.
+* **Bacterial compartments `bact_*`**: every coefficient multiplying a state
+  (`CFU`) -- replication `psi_max_x`, natural death `kdeath`, kill `e_x`,
+  immune clearance `k_immune`, carrying-capacity loss `psi_max_x * cap_frac`,
+  mutation inflows `mu * psi_max_x`, and persister switching `s_f`, `s_b` --
+  has units `1/h`, so every RHS term has units `CFU/h`, matching `d/dt(bact_*)`.
+
+# Pharmacokinetic verification (PKNCA)
+
+Although Witzany et al. (2022) do not report clinical NCA tables, the model
+embeds a one-compartment first-order antibiotic PK state (`d/dt(central) = -kel
+* central`, `kel = 0.1 1/h`, theoretical half-life `ln(2)/0.1 = 6.9315 h`,
+single-dose `AUC0-inf = Amax / kel`). We verify the PK compartment with PKNCA
+across three single-dose peak concentrations (`10`, `25`, and `40 x MIC`).
+
+```{r pknca-check}
+ev_pk <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, treatment = "10 x MIC", amt = 10),
+  tibble::tibble(id = 2L, treatment = "25 x MIC", amt = 25),
+  tibble::tibble(id = 3L, treatment = "40 x MIC", amt = 40)
+) |>
+  dplyr::rowwise() |>
+  dplyr::do({
+    row <- .
+    doses <- tibble::tibble(
+      id = row$id, time = 0, amt = row$amt, evid = 1L, cmt = "central",
+      treatment = row$treatment
+    )
+    obs <- tibble::tibble(
+      id = row$id, time = seq(0, 72, by = 0.5), amt = NA_real_, evid = 0L,
+      cmt = "central", treatment = row$treatment
+    )
+    dplyr::bind_rows(doses, obs)
+  }) |>
+  dplyr::ungroup()
+
+stopifnot(!anyDuplicated(unique(ev_pk[, c("id", "time", "evid")])))
+
+sim_pk <- rxode2::rxSolve(
+  ui_cid,
+  events = ev_pk,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  ev_pk |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+theoretical_pk <- tibble::tribble(
+  ~treatment,  ~cmax, ~aucinf.obs, ~half.life,
+  "10 x MIC",   10.0,       100.0, log(2) / 0.1,
+  "25 x MIC",   25.0,       250.0, log(2) / 0.1,
+  "40 x MIC",   40.0,       400.0, log(2) / 0.1
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = theoretical_pk,
+  by = "treatment",
+  units = c(cmax = "xMIC", aucinf.obs = "xMIC*h", half.life = "h"),
+  tolerance_pct = 1
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated vs. exact analytical single-dose PK metrics (kel = 0.1 1/h).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Confirm every PK metric matches exact theory within 0.5%
+nca_df <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(theoretical_pk, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  max(abs(nca_df$cmax_sim / nca_df$cmax_ref - 1)) < 1e-4,
+  max(abs(nca_df$aucinf.obs_sim / nca_df$aucinf.obs_ref - 1)) < 5e-3,
+  max(abs(nca_df$half.life_sim / nca_df$half.life_ref - 1)) < 1e-4
+)
+```
+
+# Mechanistic validation checks
+
+Following the validation workflow for mechanistic QSP models, we verify (1) the
+drug-free logistic carrying-capacity steady state and perturbation recovery,
+(2) exact zero net growth at the genotype MIC, and (3) agreement between the
+ODE persister decay slope and the closed-form analytical fitness calculations
+of Supplementary Texts S5--S6.
+
+```{r mechanistic-checks}
+# 1. Drug-free steady state and perturbation recovery (Amax = 0)
+# Without drug, wildtype grows to K * (1 - d / psi_max) = 0.99 * 10^12 CFU
+# (perturbed slightly only by tiny mutation/switching fluxes).
+ev_zero <- rxode2::et(amt = 0, cmt = "central", time = 0) |>
+  rxode2::et(seq(0, 120, by = 2))
+
+s_low <- rxode2::rxSolve(ui_cid, events = ev_zero, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+ui_cid_high <- ui_cid |> rxode2::ini(b0 = 2e12)
+s_high <- rxode2::rxSolve(ui_cid_high, events = ev_zero, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+expected_ss <- 1e12 * (1 - 0.01 / 1)
+ss_low_end <- tail(s_low$cfu_total, 1)
+ss_high_end <- tail(s_high$cfu_total, 1)
+
+# 2. Exact MIC property: at A = MIC (1) susceptible kill e_n == psi_max (1),
+# at A = MICR (10) resistant kill e_r == psi_max * (1 - c_res) (0.9).
+ev_mic1 <- rxode2::et(amt = 1, cmt = "central", time = 0) |> rxode2::et(0)
+ev_mic10 <- rxode2::et(amt = 10, cmt = "central", time = 0) |> rxode2::et(0)
+s_mic1 <- rxode2::rxSolve(ui_cid, events = ev_mic1) |> as.data.frame()
+s_mic10 <- rxode2::rxSolve(ui_cid, events = ev_mic10) |> as.data.frame()
+
+# 3. Initial switching equilibrium matches Main text p. 5 (~5 x 10^2 CFU)
+np0_actual <- s_low$bact_wt_persister[1]
+n0_actual <- s_low$bact_wt[1]
+
+mech_tbl <- tibble::tibble(
+  check = c(
+    "Initial wildtype growing N(0) (CFU)",
+    "Initial wildtype persister Np(0) (CFU)",
+    "Drug-free equilibrium from B0 = 1e9 (CFU)",
+    "Drug-free recovery from B0 = 2e12 (CFU)",
+    "Kill rate e_n at A = MIC (1/h)",
+    "Kill rate e_m at A = MIC (1/h)",
+    "Kill rate e_r at A = MICR (1/h)",
+    "Kill rate e_mr at A = MICR (1/h)"
+  ),
+  simulated = c(
+    n0_actual,
+    np0_actual,
+    ss_low_end,
+    ss_high_end,
+    s_mic1$e_n[1],
+    s_mic1$e_m[1],
+    s_mic10$e_r[1],
+    s_mic10$e_mr[1]
+  ),
+  expected = c(
+    1e9 - 571.4288,
+    571.4288,
+    expected_ss,
+    expected_ss,
+    1.0,
+    1.0 * (1 - 0.02869152),
+    1.0 * (1 - 0.1),
+    1.0 * (1 - 0.1) * (1 - 0.02869152)
+  )
+)
+
+mech_tbl |>
+  dplyr::mutate(
+    rel_diff_pct = 100 * (simulated - expected) / expected
+  ) |>
+  dplyr::rename(
+    "Mechanistic check" = check,
+    "Simulated" = simulated,
+    "Expected" = expected,
+    "Difference (%)" = rel_diff_pct
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Mechanistic verification of initial equilibrium, drug-free carrying capacity, and exact MIC boundary."
+  )
+
+stopifnot(
+  abs(np0_actual - 571.4288) / 571.4288 < 1e-4,
+  abs(ss_low_end / expected_ss - 1) < 1e-3,
+  abs(ss_high_end / expected_ss - 1) < 1e-3,
+  abs(s_mic1$e_n[1] - 1.0) < 1e-10,
+  abs(s_mic1$e_m[1] - (1 - 0.02869152)) < 1e-10,
+  abs(s_mic10$e_r[1] - 0.9) < 1e-10,
+  abs(s_mic10$e_mr[1] - 0.9 * (1 - 0.02869152)) < 1e-10
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Sub-models and full model at 10 x MIC (daily bactericidal treatment)
+
+Figure 3 of Witzany et al. (2022) simulates 8 days of daily bactericidal
+antibiotic dosing at `Amax = 10 x MIC` (`= MICR`, `tau = 24 h`) across four
+nested model configurations: (a) wildtype + resistance only (`N`, `Np`, `NR`),
+(b) adding high-persisters (`N + P`), (c) adding hyper-mutators (`N + M`), and
+(d) the full 8-genotype model (`N + P + M + U`). Here we simulate the
+deterministic ODE trajectories for all four panels by disabling the omitted
+mutation pathways via `ini()`.
+
+```{r figure-3, fig.height = 6.5}
+# Helper: build 8-day daily dosing event table (Eq. 2.1 superposition)
+make_daily_ev <- function(amax, n_days = 8L, by = 1) {
+  ev <- rxode2::et(amt = amax, cmt = "central", time = 0, ii = 24, addl = n_days - 1L) |>
+    rxode2::et(seq(0, 24 * n_days, by = by))
+  ev
+}
+
+ev_10 <- make_daily_ev(10, n_days = 8L, by = 1)
+
+submodels <- list(
+  "a) N" = ui_cid |> rxode2::ini(mu_hp = 0, mu_hm = 0),
+  "b) N + P" = ui_cid |> rxode2::ini(mu_hm = 0),
+  "c) N + M" = ui_cid |> rxode2::ini(mu_hp = 0),
+  "d) N + P + M + U" = ui_cid
+)
+
+sim_fig3 <- dplyr::bind_rows(lapply(names(submodels), function(panel) {
+  out <- rxode2::rxSolve(submodels[[panel]], events = ev_10, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  out$panel <- panel
+  out
+}))
+
+state_map <- c(
+  bact_wt = "N", bact_wt_persister = "Np", bact_wt_res = "NR",
+  bact_hp = "P", bact_hp_persister = "Pp", bact_hp_res = "PR",
+  bact_hm = "M", bact_hm_persister = "Mp", bact_hm_res = "MR",
+  bact_mp = "U", bact_mp_persister = "Up", bact_mp_res = "UR"
+)
+
+fig3_long <- sim_fig3 |>
+  dplyr::select(panel, time, dplyr::all_of(names(state_map))) |>
+  tidyr::pivot_longer(
+    cols = dplyr::all_of(names(state_map)),
+    names_to = "state",
+    values_to = "cfu"
+  ) |>
+  dplyr::mutate(
+    label = unname(state_map[state]),
+    phenotype = ifelse(grepl("_persister$", state), "Persister", "Growing"),
+    day = time / 24
+  ) |>
+  dplyr::filter(cfu >= 0.1)
+
+ggplot2::ggplot(fig3_long, ggplot2::aes(x = day, y = cfu, colour = label, linetype = phenotype)) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::facet_wrap(~panel, ncol = 2) +
+  ggplot2::scale_y_log10(
+    limits = c(0.1, 2e12),
+    breaks = 10^c(0, 3, 6, 9, 12)
+  ) +
+  ggplot2::scale_linetype_manual(values = c(Growing = "solid", Persister = "dashed")) +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "Cell number (CFU)",
+    colour = "Subpopulation",
+    linetype = "State",
+    title = "Figure 3 -- Sub-models and full model at 10 x MIC (daily q24h, 8 days)",
+    caption = "Replicates Figure 3a-d of Witzany et al. (2022) (deterministic ODE trajectories)."
+  ) +
+  ggplot2::theme_bw()
+
+# Verify key quantitative milestones reported in Results p. 5:
+# - NR reaches carrying capacity (~10^12 CFU) by day 2 (t = 48 h)
+# - N and Np fall below 1 CFU by day 4 (t = 96 h)
+# - Pp persists through day 8 (t = 192 h) at ~0.57 CFU
+# - MR remains lower than NR due to hyper-mutator fitness cost c_mut
+full_d <- sim_fig3 |> dplyr::filter(panel == "d) N + P + M + U")
+stopifnot(
+  full_d$bact_wt_res[full_d$time == 48] > 5e11,
+  full_d$bact_wt[full_d$time == 96] < 1,
+  full_d$bact_wt_persister[full_d$time == 96] < 1,
+  full_d$bact_hp_persister[full_d$time == 192] > 0.3,
+  full_d$bact_hm_res[full_d$time == 192] < full_d$bact_wt_res[full_d$time == 192]
+)
+```
+
+## Figure 4 -- Concentration-dependent shift from resistance to persistence and deterministic fitness
+
+Figure 4 of Witzany et al. (2022) sweeps peak bactericidal antibiotic
+concentrations from `0` to `50 x MIC` (`tau = 24 h`, 8 days) and compares end-of-treatment
+genotypes (Figures 4a--b) with analytical long-term deterministic fitness
+measures derived in Supplementary Texts S5--S6 (Figure 4c). For resistant
+genotypes, fitness is the time-averaged net growth rate over one dosing period
+`tau`; for susceptible growing/persister pairs, fitness is the dominant
+eigenvalue `lambda_plus` of the Balaban two-state switching matrix evaluated at
+the period-averaged net growth rate.
+
+```{r figure-4, fig.height = 5}
+# Closed-form period-averaged net growth rate (Supplementary Text S6)
+avg_psi <- function(amax, psi_max_g, mic_g, psi_min = -5, kappa = 1.5,
+                    k = 0.1, tau = 24, d = 0.01) {
+  if (amax <= 0) return(psi_max_g - d)
+  term1 <- (psi_max_g - d) * tau
+  c_peak <- (amax / mic_g)^kappa
+  c_trough <- (amax * exp(-k * tau) / mic_g)^kappa
+  num <- log(psi_max_g * c_peak - psi_min) - log(psi_max_g * c_trough - psi_min)
+  (term1 + (psi_min - psi_max_g) / (k * kappa) * num) / tau
+}
+
+# Dominant eigenvalue of growing/persister pair (Supplementary Text S5)
+persister_fitness <- function(psi_bar, sf, sb) {
+  0.5 * (psi_bar - sf - sb + sqrt((-psi_bar + sf + sb)^2 + 4 * sb * psi_bar))
+}
+
+concs_fit <- seq(0, 50, by = 0.5)
+c_r <- 0.1
+c_m <- 0.02869152
+sf <- 1.2e-6
+sb <- 0.1
+hf <- 833.3333
+hb <- 1e-3
+
+fit_df <- dplyr::bind_rows(lapply(concs_fit, function(a) {
+  p_n <- avg_psi(a, 1, 1)
+  p_nr <- avg_psi(a, 1 - c_r, 10)
+  p_m <- avg_psi(a, 1 - c_m, 1)
+  p_mr <- avg_psi(a, (1 - c_r) * (1 - c_m), 10)
+  tibble::tibble(
+    Amax = a,
+    N = persister_fitness(p_n, sf, sb),
+    P = persister_fitness(p_n, hf * sf, hb * sb),
+    M = persister_fitness(p_m, sf, sb),
+    U = persister_fitness(p_m, hf * sf, hb * sb),
+    NR = p_nr,
+    PR = p_nr,
+    MR = p_mr,
+    UR = p_mr
+  )
+})) |>
+  tidyr::pivot_longer(cols = -Amax, names_to = "genotype", values_to = "fitness")
+
+p_fit <- ggplot2::ggplot(
+  fit_df |> dplyr::filter(genotype %in% c("N", "P", "NR", "MR")),
+  ggplot2::aes(x = Amax, y = fitness, colour = genotype)
+) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(yintercept = 0, linetype = "dotted") +
+  ggplot2::geom_vline(xintercept = c(10, 25), linetype = "dashed", colour = "grey40") +
+  ggplot2::coord_cartesian(ylim = c(-1.0, 1.0)) +
+  ggplot2::labs(
+    x = "AB concentration (x MIC)",
+    y = "Deterministic fitness (1/h)",
+    colour = "Genotype",
+    title = "Figure 4c -- Analytical genotype fitness vs. antibiotic concentration",
+    caption = "Replicates Figure 4c of Witzany et al. (2022) using Text S5-S6 closed integrals (NR=PR, MR=UR, P~=U, N~=M)."
+  ) +
+  ggplot2::theme_bw()
+
+print(p_fit)
+
+# Verify the paper's key crossover claim (Results p. 7):
+# Above 2.5 x MICR (= 25 x MIC), P and U have higher fitness (-hB*sB = -1e-4 /h)
+# than resistant genotypes NR and PR.
+fit_wide <- fit_df |> tidyr::pivot_wider(names_from = genotype, values_from = fitness)
+cross_a <- min(fit_wide$Amax[fit_wide$P > fit_wide$NR & fit_wide$Amax > 10])
+stopifnot(
+  cross_a >= 23 && cross_a <= 27,
+  abs(fit_wide$P[fit_wide$Amax == 50] - (-hb * sb)) < 1e-5
+)
+
+# Deterministic ODE concentration sweep (0 to 50 x MIC) at end of 8-day treatment
+concs_ode <- c(0, 0.5, 1, 2, 5, 10, 15, 20, 25, 30, 40, 50)
+sweep_cid <- dplyr::bind_rows(lapply(concs_ode, function(a) {
+  ev <- make_daily_ev(a, n_days = 8L, by = 24)
+  out <- rxode2::rxSolve(ui_cid, events = ev, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame() |>
+    dplyr::filter(time == 192)
+  tibble::tibble(
+    Amax = a,
+    N = out$cfu_wt,
+    P = out$cfu_hp,
+    M = out$cfu_hm,
+    U = out$cfu_mp,
+    NR = out$bact_wt_res,
+    PR = out$bact_hp_res,
+    MR = out$bact_hm_res,
+    UR = out$bact_mp_res
+  )
+}))
+
+sweep_long <- sweep_cid |>
+  tidyr::pivot_longer(cols = -Amax, names_to = "genotype", values_to = "cfu") |>
+  dplyr::filter(cfu >= 1e-4)
+
+ggplot2::ggplot(sweep_long, ggplot2::aes(x = Amax, y = cfu, colour = genotype)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::geom_vline(xintercept = c(10, 25), linetype = "dashed", colour = "grey40") +
+  ggplot2::scale_y_log10(breaks = 10^c(-3, 0, 3, 6, 9, 12)) +
+  ggplot2::labs(
+    x = "AB concentration (x MIC)",
+    y = "Day-8 cell number (CFU)",
+    colour = "Genotype",
+    title = "Figure 4b -- Day-8 surviving genotype loads across antibiotic concentrations",
+    caption = "Replicates Figure 4b of Witzany et al. (2022) (deterministic ODE model, 8-day q24h bactericidal treatment)."
+  ) +
+  ggplot2::theme_bw()
+
+# Verify ODE matches analytical high-persister decay rate (-hB * sB = -1e-4 /h) at 40 x MIC
+s40_ode <- rxode2::rxSolve(ui_cid, events = make_daily_ev(40, n_days = 8L, by = 24),
+                           rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+slope_pp <- (log(s40_ode$bact_hp_persister[s40_ode$time == 192]) -
+             log(s40_ode$bact_hp_persister[s40_ode$time == 48])) / (192 - 48)
+stopifnot(
+  abs(slope_pp / (-hb * sb) - 1) < 0.02,
+  sweep_cid$NR[sweep_cid$Amax == 10] > 1e11,
+  sweep_cid$P[sweep_cid$Amax == 40] > sweep_cid$NR[sweep_cid$Amax == 40] * 1e6
+)
+```
+
+## Figure 5 -- Post-treatment relapse after high-concentration bactericidal therapy
+
+In Witzany et al. (2022), surviving bacterial populations below the acute
+detection limit (`10^5 CFU`) at day 8 (`t = 192 h`) are followed without further
+antibiotic administration while leftover drug decays at `kel = 0.1 1/h`. At
+`Amax = 40 x MIC`, only high-persister states (`Pp` and a smaller `Up` pool)
+survive day 8 at non-negligible levels; once antibiotic clears, back-switching
+into `P` drives regrowth past the `10^6 CFU` relapse threshold and spawns
+secondary `PR` and `U` populations.
+
+```{r figure-5}
+ev_relapse <- rxode2::et(amt = 40, cmt = "central", time = 0, ii = 24, addl = 7L) |>
+  rxode2::et(seq(0, 480, by = 4))
+
+sim_relapse <- rxode2::rxSolve(ui_cid, events = ev_relapse, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+rel_long <- sim_relapse |>
+  dplyr::select(time, bact_hp, bact_hp_persister, bact_hp_res, bact_mp, bact_mp_persister, cfu_total) |>
+  tidyr::pivot_longer(cols = -time, names_to = "state", values_to = "cfu") |>
+  dplyr::mutate(
+    day = time / 24,
+    label = dplyr::recode(
+      state,
+      bact_hp = "P (growing)",
+      bact_hp_persister = "Pp (persister)",
+      bact_hp_res = "PR (resistant)",
+      bact_mp = "U (growing)",
+      bact_mp_persister = "Up (persister)",
+      cfu_total = "Total CFU"
+    )
+  ) |>
+  dplyr::filter(cfu >= 1e-4)
+
+ggplot2::ggplot(rel_long, ggplot2::aes(x = day, y = cfu, colour = label)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_vline(xintercept = 8, linetype = "dashed", colour = "grey40") +
+  ggplot2::geom_hline(yintercept = 1e6, linetype = "dotted", colour = "grey40") +
+  ggplot2::scale_y_log10(breaks = 10^c(-3, 0, 3, 6, 9, 12)) +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "Cell number (CFU)",
+    colour = "Population",
+    title = "Figure 5 -- Post-treatment relapse after 8 days of 40 x MIC treatment",
+    caption = "Illustrates Figure 5 of Witzany et al. (2022): treatment stops at day 8 (dashed line); dotted line = 10^6 CFU relapse threshold."
+  ) +
+  ggplot2::theme_bw()
+
+stopifnot(
+  sim_relapse$cfu_total[sim_relapse$time == 192] < 1e5,
+  sim_relapse$cfu_total[sim_relapse$time == 360] > 1e6
+)
+```
+
+## Supplementary Figures S6 and S13 -- Bacteriostatic antibiotics and antimicrobial peptides (AMPs)
+
+Witzany et al. (2022) compare the primary bactericidal model against two
+alternative antimicrobial mechanisms:
+
+1. **Bacteriostatic antibiotics** (`Witzany_2022_antibiotic_bacteriostatic_qsp`,
+   Supplementary Text S4 and Figure S6): antibiotic arrests growth and
+   growth-coupled mutation (`psi_min = -0.01 1/h`) while immune clearance
+   (`k_immune = 0.1 1/h`) removes non-persister cells over 12 days (`tmax = 288 h`).
+2. **Antimicrobial peptides (AMPs)** (Supplementary Table S2 and Figure S13):
+   same bactericidal ODEs with faster maximal killing (`psi_min = -50 1/h`) and
+   a steeper Hill slope (`hill = 5`), narrowing the resistance window and
+   reducing high-persister emergence ~100-fold.
+
+```{r figure-s6-s13}
+ui_amp <- ui_cid |> rxode2::ini(psi_min = -50, hill = 5)
+
+concs_cmp <- c(1, 2, 5, 10, 15, 20, 25, 30, 40)
+
+run_sweep <- function(ui, n_days, label) {
+  dplyr::bind_rows(lapply(concs_cmp, function(a) {
+    ev <- make_daily_ev(a, n_days = n_days, by = 24)
+    out <- rxode2::rxSolve(ui, events = ev, rtol = 1e-10, atol = 1e-12) |>
+      as.data.frame() |>
+      dplyr::filter(time == 24 * n_days)
+    tibble::tibble(
+      regimen = label,
+      Amax = a,
+      NR = out$bact_wt_res,
+      P_total = out$cfu_hp
+    )
+  }))
+}
+
+cmp_raw <- dplyr::bind_rows(
+  run_sweep(ui_cid, 8L, "Bactericidal AB (8 d)"),
+  run_sweep(ui_sta, 12L, "Bacteriostatic AB + immune (12 d)"),
+  run_sweep(ui_amp, 8L, "AMP (psi_min=-50, hill=5; 8 d)")
+)
+
+cmp_modes <- cmp_raw |>
+  tidyr::pivot_longer(cols = c(NR, P_total), names_to = "population", values_to = "cfu") |>
+  dplyr::mutate(
+    population = ifelse(population == "NR", "Resistant wildtype (NR)", "High-persister (P + Pp)")
+  ) |>
+  dplyr::filter(cfu >= 1e-4)
+
+ggplot2::ggplot(cmp_modes, ggplot2::aes(x = Amax, y = cfu, colour = regimen)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::facet_wrap(~population, ncol = 2) +
+  ggplot2::scale_y_log10(breaks = 10^c(-3, 0, 3, 6, 9, 12)) +
+  ggplot2::labs(
+    x = "AB concentration (x MIC)",
+    y = "End-of-treatment cell number (CFU)",
+    colour = "Treatment mode",
+    title = "Supplementary Figures S6 and S13 -- Bactericidal vs. bacteriostatic AB and AMP",
+    caption = "Compares end-of-treatment resistant (NR) and high-persister (P + Pp) loads across treatment modes."
+  ) +
+  ggplot2::theme_bw()
+
+# Verify both alternative modes shrink the resistant-survival concentration window
+# relative to bactericidal AB (Discussion p. 8; Figure S6; Figure S13), and AMPs
+# suppress high-persister emergence by ~100-fold.
+nr_10_cid <- cmp_raw$NR[cmp_raw$regimen == "Bactericidal AB (8 d)" & cmp_raw$Amax == 10]
+nr_10_sta <- cmp_raw$NR[cmp_raw$regimen == "Bacteriostatic AB + immune (12 d)" & cmp_raw$Amax == 10]
+nr_20_cid <- cmp_raw$NR[cmp_raw$regimen == "Bactericidal AB (8 d)" & cmp_raw$Amax == 20]
+nr_20_amp <- cmp_raw$NR[cmp_raw$regimen == "AMP (psi_min=-50, hill=5; 8 d)" & cmp_raw$Amax == 20]
+pp_20_cid <- cmp_raw$P_total[cmp_raw$regimen == "Bactericidal AB (8 d)" & cmp_raw$Amax == 20]
+pp_20_amp <- cmp_raw$P_total[cmp_raw$regimen == "AMP (psi_min=-50, hill=5; 8 d)" & cmp_raw$Amax == 20]
+
+stopifnot(
+  length(nr_10_sta) == 1L,
+  nr_10_sta < 1,
+  nr_10_cid > 1e11,
+  nr_20_cid > 1e11,
+  nr_20_amp < 1,
+  pp_20_amp < pp_20_cid * 0.02
+)
+```
+
+# Assumptions and deviations
+
+* **Deterministic ODE system vs. stochastic Gillespie simulations**: Witzany et
+  al. (2022) ran stochastic tau-leaping simulations (`adaptivetau`) of the
+  12-state transition network (Figures 3, 4a--b, and 5) alongside the
+  corresponding deterministic ODEs (Supplementary Text S3, Eqs. S1--S12) and
+  deterministic fitness calculations (Figure 4c). The packaged `nlmixr2lib`
+  models encode the deterministic 12-ODE systems. Because ODE states are
+  continuous, very small populations (`< 1 CFU`) persist as fractional densities
+  rather than undergoing discrete integer extinction (for example, `Pp` decays
+  deterministically around `~0.57 CFU` at `10 x MIC`, corresponding to survival
+  in roughly half of stochastic replicates in Figure 3b). Similarly, in relapse
+  simulations the continuous `Pp` density produces deterministic regrowth after
+  washout rather than a stochastic waiting-time distribution.
+* **Dosing interval (`tau = 24 h` vs. Table S2 typo `12 h`)**: Supplementary
+  Table S2 lists `tau = 12 h`, whereas the main text (Methods p. 4: `tmax = 192
+  h, tau = 24 h`), Figure 3 caption ("every 24 h"), and the authors' published
+  R script (`mutator_persister_evolution_main.R`, `tau = 24`) all use `24 h`.
+  The dosing interval is supplied through the event table; this validation
+  article uses `24 h` to match the main text and authors' code.
+* **PK superposition (Eq. 2.1) vs. periodic reset in the authors' R script**:
+  Main text Eq. (2.1) defines `A(t)` as a sum of exponentially decaying boluses
+  (`~9.07%` carryover after `24 h` since `exp(-0.1 * 24) = 0.0907`), whereas
+  `mutator_persister_evolution_main.R` evaluates `A = A_max * exp(-k * (t - (t
+  %/% tau) * tau))`, resetting concentration to exactly `A_max` at each dose
+  without carryover. With `d/dt(central) = -kel * central`, standard bolus
+  dosing (`evid = 1`, `amt = Amax`) implements Eq. (2.1) directly, while state
+  replacement (`evid = 5`, `amt = Amax`) reproduces the script's non-accumulating
+  profile. Both produce the same concentration regimes and high-persister
+  crossover near `2.5 x MICR`.
+* **Parameter precision (`c_mut` and `h_f`)**: Supplementary Table S2 prints
+  rounded values (`cM = 0.029`, `hF = 833.3`), whereas the authors' R script
+  uses `c_M = 0.02869152` (exact mean of the two *P. aeruginosa* mutator strains
+  in Text S2) and `h_F = 833.3333` (`1e-3 / 1.2e-6`). The packaged models use
+  the higher-precision values from the authors' code.
+* **Initial persister equilibrium (`calculate_y()`)**: In
+  `mutator_persister_evolution_main.R`, `calculate_y()` omits the factor `1/2`
+  in `lambda_plus = psi_max - s_f - s_b + sqrt(...)`, yielding `Np(0) ~= 571.4
+  CFU` (rounded up to `572 CFU`) instead of `1091 CFU` from the exact dominant
+  eigenvalue of the Balaban two-state matrix. Main text p. 5 reports the
+  resulting value ("approximately `5 x 10^2 CFU`"). The packaged models follow
+  the authors' published `calculate_y()` formula so initial conditions reproduce
+  the published simulations.
+* **Denominator parentheses in `eM` in the authors' R script**: In
+  `mutator_persister_evolution_main.R`, `eM` writes `psimin / psimax * (1 - c_M)`
+  without parentheses around `psimax * (1 - c_M)` (and omits `- d` in the
+  bacteriostatic denominator), unlike `eR` and `eM_R` in the same script and
+  unlike Main Text Eq. (2.3) and Supplementary Text S6. The packaged models use
+  the mathematically consistent denominator `psi_min / (psi_max * (1 - c_mut))`
+  (and `psi_min / (psi_max * (1 - c_mut) - kdeath)` in the bacteriostatic model)
+  so that `psi(A = MIC) = 0` holds identically for all genotypes as stated on
+  main text p. 4.
+* **Typographical `+` in Supplementary Eq. S12**: Supplementary Text S3 Eq. S12
+  prints `psi_max + (1 - c_R)(1 - c_M)` in place of `psi_max * (1 - c_R)(1 -
+  c_M)`. The packaged models follow the multiplicative form in Main Text p. 3
+  and `mutator_persister_evolution_main.R`.
+* **Non-negative concentration guard**: Both models compute `cc_pos <- max(Cc,
+  0)` before evaluating `(cc_pos / mic)^hill` to prevent `NaN` from tiny
+  negative ODE solver undershoots (`~1e-16`) during extended washout and relapse
+  simulations when `hill = 1.5` is non-integer.
+* **Literature correction check**: CrossRef and PubMed (PMID 36350213) were
+  checked on 2026-12-20; no errata or corrigenda have been published for this
+  article.
