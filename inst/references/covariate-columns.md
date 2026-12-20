@@ -14850,12 +14850,13 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Description:** Study-arm-level overall response rate: the percentage (0-100) of the arm's evaluable patients whose best overall response was a partial response or better under the disease's response criteria (in multiple myeloma, CR + VGPR + PR). One value per trial arm, used as a predictor of an arm-level outcome in a model-based meta-analysis. Continuous and scaled in percent, not as a fraction.
 - **Units:** %
 - **Type:** continuous
-- **Scope:** specific
+- **Scope:** general
 - **Reference category:** n/a -- continuous. Consuming models usually quote their intercept at 0% (an extrapolation far outside any observed arm), so the value at a central ORR is the meaningful anchor; record the source's supported ORR range in the model's `covariateData` notes.
 - **Source aliases:**
   - `ORR` / `ORR (%)` / `overall response rate` -- Teng 2018 Table 1 column header and Results regression `PFS (months) = -23.46 + 0.56*ORR`; maps directly, percent scale.
   - `ORRc` -- Teng 2018 Bayesian section, the mean-centred form `ORR - mean(ORR)`; the centring is done inside `model()`, never in the column.
-- **Example models:** `Teng_2018_rrmm_pfs_orr_mbma.R` (linear predictor of study-arm median progression-free survival in relapsed/refractory multiple myeloma, slope 0.56 months per percentage point; the same column also sets the binomial sampling standard error of a phase II arm's ORR, `sqrt(p (1 - p) / N_ARM)` with `p = RESP_ORR_PCT / 100`).
+  - `ORR Percentage` -- Turner 2023 Table 1 OS block (`-0.0231 * ORR Percentage * chemotherapy alone - 0.0123 * ORR Percentage * any IO`).
+- **Example models:** `Teng_2018_rrmm_pfs_orr_mbma.R` (linear predictor of study-arm median progression-free survival in relapsed/refractory multiple myeloma, slope 0.56 months per percentage point; the same column also sets the binomial sampling standard error of a phase II arm's ORR, `sqrt(p (1 - p) / N_ARM)` with `p = RESP_ORR_PCT / 100`), `Turner_2023_nsclc_os_mbma.R` (study-arm RECIST 1.1 ORR percentage driving overall-survival log hazard ratio in metastatic NSCLC with treatment-class slopes -0.0231 per % for chemotherapy alone and -0.0123 per % for PD-1 inhibitors).
 - **Notes:** The aggregate counterpart of the per-patient binary `RESP_RESPONDER` (a CR-or-PR flag), named by crossing the `RESP_` family with the arm-prevalence `<CONCEPT>_PCT` family (`TUMTP_SQUAM_PCT`, `PS_ECOG_0_PCT`, `RACE_ASIAN_PCT`). The `_PCT` suffix is what separates it from the per-patient `RESP_*` indicators: a row carrying `RESP_ORR_PCT` is a trial arm, not a patient. **The percent-versus-fraction scale is load-bearing**: the founding coefficient is per percentage point, so supplying 0.66 where 66 is expected moves the prediction by about 37 months. The response criteria differ between diseases and can differ between trials of one disease (Teng 2018 pools IMWG and the older EBMT myeloma criteria), so the column inherits each source trial's definition. Distinct from a model's internally predicted ORR (`Franzese_2026_pdl1_nsclc_mbma.R` predicts ORR as an output and consumes no ORR column). Sibling: `RESP_VGPR_PCT`.
 
 ### RESP_VGPR_PCT (**canonical for study-arm very-good-partial-response-or-better rate as a percentage**)
@@ -25858,10 +25859,10 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Description:** Study-arm-level percentage (0-100) of the enrolled cohort whose tumor histology is squamous (versus non-squamous). Continuous covariate scaled in percent (not fraction). In non-small cell lung cancer (NSCLC) MBMA papers the arm's squamous fraction interacts with the chemotherapy treatment class (chemotherapy tends to be more effective on squamous NSCLC than on non-squamous NSCLC).
 - **Units:** %
 - **Type:** continuous
-- **Scope:** specific
+- **Scope:** general
 - **Reference category:** 0% (all-non-squamous arm).
-- **Source aliases:** `%squamous histology` (Franzese 2026 Table 1 / Table S1 covariate label).
-- **Example models:** `Franzese_2026_pdl1_nsclc_mbma.R` (linear coefficients on ORR chemotherapy intercept (+0.282), OS chemotherapy hazard (+0.213), and PFS chemotherapy hazard (+0.186) in a mNSCLC MBMA of PD-(L)1 immunotherapy).
+- **Source aliases:** `%squamous histology` (Franzese 2026 Table 1 / Table S1 covariate label); `% squamous histology` / `Sq` (Turner 2023 Table 1 / Table S2).
+- **Example models:** `Franzese_2026_pdl1_nsclc_mbma.R` (linear coefficients on ORR chemotherapy intercept (+0.282), OS chemotherapy hazard (+0.213), and PFS chemotherapy hazard (+0.186) in a mNSCLC MBMA of PD-(L)1 immunotherapy), `Turner_2023_nsclc_orr_mbma.R` (additive logit shift +0.154 per 100% squamous histology on study-arm ORR across PD-1 inhibitor and chemotherapy arms in mNSCLC), `Turner_2023_nsclc_os_mbma.R` (linear shift +0.00426 per percentage point squamous histology on OS log hazard ratio in mNSCLC).
 - **Notes:** MBMA study-arm-level covariate. Family precedent: `DIS_CHD_PERCENT` (Vargo 2014). Distinct from a per-subject binary squamous-histology indicator; here the arm's squamous fraction is a continuous proportion of participants.
 
 ### TUMTP_FL_PCT (**canonical for follicular-lymphoma cohort prevalence percentage**)
@@ -28304,12 +28305,13 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Description:** Binary indicator: 1 = the regimen includes an anti-PD-1 monoclonal antibody (nivolumab, pembrolizumab), as monotherapy or combined with another agent; 0 = it does not.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** specific
+- **Scope:** general
 - **Reference category:** 0 (no anti-PD-1 antibody in the regimen).
 - **Source aliases:**
   - `FactorPD1` / `factor-PD-1` -- Shulgin 2020 Methods ('set to 1 if a PD-1 inhibitor drug was given as monotherapy or in combination, and to 0 otherwise') and Supplemental Tables 1-3.
   - `Factor_PD-1` / `FactorPD1` -- Zhang 2022 Equations 3 and 5 and its supplementary dataset (same definition).
-- **Example models:** `Zhang_2022_ici_irae_grade3_mbma.R` (study-arm level in a non-small cell lung cancer irAE MBMA; enters only as the product with potency-normalized anti-CTLA-4 exposure, adding 0.0176 per unit to the grade >= 3 irAE logit slope), `Shulgin_2020_ici_trae34_mbma.R`, `Shulgin_2020_ici_gi_imae34_mbma.R`, `Shulgin_2020_ici_hepatic_imae34_mbma.R` (study-arm level; enters only as the product with potency-normalized anti-CTLA-4 exposure, steepening the exposure slope of grade 3/4 adverse-event rates four- to eight-fold), `Shulgin_2020_ici_trae34_covariate_mbma.R` (additionally gates the chemotherapy effect: chemotherapy raises the logit only when an anti-PD-1 antibody is present).
+  - `PD[L]-1 inhibitor` / `any IO` / `ANYIO` -- Turner 2023 Table 1 and Tables S3-S5 (pooling pembrolizumab and nivolumab arms, monotherapy or combination, against chemotherapy alone).
+- **Example models:** `Zhang_2022_ici_irae_grade3_mbma.R` (study-arm level in a non-small cell lung cancer irAE MBMA; enters only as the product with potency-normalized anti-CTLA-4 exposure, adding 0.0176 per unit to the grade >= 3 irAE logit slope), `Shulgin_2020_ici_trae34_mbma.R`, `Shulgin_2020_ici_gi_imae34_mbma.R`, `Shulgin_2020_ici_hepatic_imae34_mbma.R` (study-arm level; enters only as the product with potency-normalized anti-CTLA-4 exposure, steepening the exposure slope of grade 3/4 adverse-event rates four- to eight-fold), `Shulgin_2020_ici_trae34_covariate_mbma.R` (additionally gates the chemotherapy effect: chemotherapy raises the logit only when an anti-PD-1 antibody is present), `Turner_2023_nsclc_orr_mbma.R` (main effect -0.596 at 0% PD-L1 and gates PD-L1 TPS slope +1.813 and combination shift +1.036 on study-arm ORR in mNSCLC), `Turner_2023_nsclc_os_mbma.R` (selects the -0.0123 per % ORR slope on OS log hazard ratio and gates the monotherapy -0.410 and combination -0.33128 durability shifts in mNSCLC).
 - **Notes:** Class-level member of the `TRT_` family (compare the modality indicator `TRT_ANTIPCSK9_SIRNA`), used because the source pools two anti-PD-1 antibodies under one indicator. Unlike `CONMED_IPI_ANY` / `COMBO_NIVO`, which flag a SECOND agent added to a backbone drug, this flag is 1 for anti-PD-1 MONOTHERAPY as well, so the anti-PD-1 + anti-CTLA-4 combination is identified by `TRT_ANTIPD1 = 1` together with a positive anti-CTLA-4 exposure, not by this column alone. Register a drug-specific `TRT_<INN>` instead when a source distinguishes nivolumab from pembrolizumab.
 
 ### TRT_ANTIPDL1 (**canonical for anti-PD-L1 antibody in the regimen indicator**)
