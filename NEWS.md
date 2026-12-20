@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dahmane 2013 tamoxifen, N-desmethyltamoxifen, 4-hydroxytamoxifen and endoxifen ([doi:10.13097/archive-ouverte/unige:33429](https://doi.org/10.13097/archive-ouverte/unige:33429)) -- adult women with hormone-sensitive breast cancer on 20 mg once or twice daily.
+- Add Delavenne 2013 dabigatran PK/ECT with clarithromycin ([doi:10.1111/bcp.12055](https://doi.org/10.1111/bcp.12055)) -- healthy male volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
