@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Diez 2024 menbutone IV and IM ([doi:10.3390/ani14172540](https://doi.org/10.3390/ani14172540)) -- healthy 4-month-old Holstein calves.
+- Add Morfini 2024 efmoroctocog alfa and standard half-life rFVIII ([doi:10.3390/jcm13174986](https://doi.org/10.3390/jcm13174986)) -- Italian patients with severe or moderately severe haemophilia A.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
