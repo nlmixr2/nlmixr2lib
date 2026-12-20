@@ -74,17 +74,17 @@ Turner_2023_nsclc_orr_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of enrolled patients with squamous NSCLC histology.",
       units = "%",
       type = "continuous",
-      reference_category = "0% (all non-squamous histology)",
+      reference_category = NULL,
       source_name = "% squamous histology (Turner 2023 Table 1); Sq (Table S2)",
-      notes = "MBMA study-arm-level covariate scaled in percent (0-100); divided by 100 inside model() to match Table 1 (+0.154 * % squamous histology / 100). A 10-percentage-point increase gives OR = exp(0.0154) = 1.0155 (reported as 1.02). Included a priori based on clinical judgment."
+      notes = "Reference value: 0% (all non-squamous histology). MBMA study-arm-level covariate scaled in percent (0-100); divided by 100 inside model() to match Table 1 (+0.154 * % squamous histology / 100). A 10-percentage-point increase gives OR = exp(0.0154) = 1.0155 (reported as 1.02). Included a priori based on clinical judgment."
     ),
     PDL1_TUM = list(
       description = "Study-arm-level continuous PD-L1 tumor proportion score (TPS, 0-100%), measured by 22C3 assay or equivalent.",
       units = "%",
       type = "continuous",
-      reference_category = "0% (PD-L1 negative, <1% TPS)",
+      reference_category = NULL,
       source_name = "continuous PD-L1 TPS value (Turner 2023 Table 1); PD-L1 expression (Table S2, Appendix S1)",
-      notes = "MBMA study-arm-level covariate scaled in percent (0-100); divided by 100 and gated by TRT_ANTIPD1 inside model() to match Table 1 (+1.813 * (PDL1_TUM / 100) * TRT_ANTIPD1). A 10-percentage-point increase on PD-1 arms gives OR = exp(0.1813) = 1.199 (reported as 1.20). CheckMate 5% cutoffs were converted to KEYNOTE 1% cutoffs in the logit domain using CheckMate 012 (Appendix S1). For Figure 3 scenarios, the paper maps PD-L1 categories to 0% (negative), 25% (weak), 70% (high), and 95% (superhigh); Appendix S1 assigns 75% to 'high' when computing arm-level weighted midpoints."
+      notes = "Reference value: 0% (PD-L1 negative, <1% TPS). MBMA study-arm-level covariate scaled in percent (0-100); divided by 100 and gated by TRT_ANTIPD1 inside model() to match Table 1 (+1.813 * (PDL1_TUM / 100) * TRT_ANTIPD1). A 10-percentage-point increase on PD-1 arms gives OR = exp(0.1813) = 1.199 (reported as 1.20). CheckMate 5% cutoffs were converted to KEYNOTE 1% cutoffs in the logit domain using CheckMate 012 (Appendix S1). For Figure 3 scenarios, the paper maps PD-L1 categories to 0% (negative), 25% (weak), 70% (high), and 95% (superhigh); Appendix S1 assigns 75% to 'high' when computing arm-level weighted midpoints."
     )
   )
 

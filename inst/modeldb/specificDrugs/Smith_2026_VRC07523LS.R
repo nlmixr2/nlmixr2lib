@@ -103,7 +103,7 @@ Smith_2026_VRC07523LS <- function() {
     # reports volumes in mL and clearances in mL/day; they are carried here
     # in L and L/day so that mg / L gives mg/L.
     lka <- log(log(2) / 2.02); label("First-order SC absorption rate constant ka = ln(2) / Tabs (1/day)")          # Table 1 'T abs' = 2.02 day (first-order absorption half-life)
-    logitfdepot <- logit(0.486); label("SC bioavailability F (fraction; logit scale)")                             # Table 1 'F bio' = 0.486
+    logitfdepot <- logit(0.486); label("SC bioavailability F, logit scale (fraction)")                             # Table 1 'F bio' = 0.486
     lcl <- log(99.3 / 1000); label("Clearance without viral load CL_TV (L/day)")                                    # Table 1 'CL' = 99.3 mL/day
     lvc <- log(2080 / 1000); label("Central volume V1 (L)")                                                         # Table 1 'V1' = 2080 mL
     lvp <- log(2760 / 1000); label("Peripheral volume V2 (L)")                                                      # Table 1 'V2' = 2760 mL

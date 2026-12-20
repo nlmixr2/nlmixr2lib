@@ -951,12 +951,14 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
 
 ### cortisol (**canonical total plasma / serum cortisol observation output**)
 - **Type:** compartment
-- **Role:** Total (bound plus unbound) endogenous cortisol concentration in plasma or serum, exposed as a named observation output with its own residual (`cortisol ~ prop(propSd_cortisol)`, `cortisol ~ add(addSd_cortisol)`). It is the biomarker output of HPA-axis challenge tests and of glucocorticoid-suppression models. The output can be algebraic (a circadian baseline plus a direct drug effect) or the sum of a circadian baseline and an indirect-response deviation state. Units follow the source, usually ng/mL; 1 ng/mL equals 2.759 nmol/L at a molar mass of 362.46 g/mol.
+- **Role:** Total (bound plus unbound) endogenous cortisol concentration in plasma or serum, exposed as a named observation output with its own residual (`cortisol ~ lnorm(expSd)`, `cortisol ~ prop(propSd_cortisol)`, `cortisol ~ add(addSd_cortisol)`). It is the biomarker output of HPA-axis challenge tests and glucocorticoid-suppression models. The output can be algebraic (a circadian baseline plus a direct drug effect), the sum of a circadian baseline and an indirect-response deviation state, or the sum of a circadian adrenal pool (`cortisol_adrenal`) and a constant non-suppressible floor (`cort0`). Units follow the source, usually ng/mL; 1 ng/mL equals 2.759 nmol/L at a molar mass of 362.46 g/mol.
 - **Source aliases:**
   - `E` -- Guan 2020 Equation 9, total serum cortisol.
+  - `Cort` / `CORT` -- Krzyzanski 2021 Eqs. 1-7 and `MOESM1_ESM.txt` (`LOG(CORT0 + A(6))`), total plasma cortisol in ng/mL.
   - `CTS` -- Yu 2026 Table III subscript for plasma cortisol (`kout_CTS`).
-- **Example models:** `Guan_2020_oxitriptan.R` (algebraic: the Equation 8 cosine-plus-trend baseline plus a linear 5-HTP effect, ng/mL), `Yu_2026_dexamethasone_horse_poppkpd.R` and `Yu_2026_dexamethasone_horse_mpbpk.R` (circadian baseline plus the `cortisol_dev` indirect-response state, ng/mL).
+- **Example models:** `Guan_2020_oxitriptan.R` (algebraic: the Equation 8 cosine-plus-trend baseline plus a linear 5-HTP effect, ng/mL), `Yu_2026_dexamethasone_horse_poppkpd.R` and `Yu_2026_dexamethasone_horse_mpbpk.R` (circadian baseline plus the `cortisol_dev` indirect-response state, ng/mL), `Krzyzanski_2021_corticosteroids_cortisol.R` (circadian adrenal pool `cortisol_adrenal` plus constant non-suppressible floor `cort0`, ng/mL).
 - **Notes:** Named for the analyte, like the other biomarker outputs, and not `Cc`, which stays the dosed drug's concentration in a model that carries both. When the drug administered IS cortisol (hydrocortisone replacement), the plasma concentration is the ordinary `Cc`. The unbound fraction is the separate output [[Cfree_cortisol]].
+
 
 ### Cfree_cortisol (**canonical unbound plasma / serum cortisol output**)
 - **Type:** compartment
@@ -2543,14 +2545,6 @@ These are internationally standardised clinical abbreviations registered as cano
   - `BEC`, `blood eosinophil count` -- common figure-axis names.
 - **Example models:** `Zecchin_2026_depemokimab.R` (indirect-response state, GI/L; founding example), `Zecchin_2026_depemokimab_dose_time.R` (algebraic output, GI/L), `Thorsted_2026_depemokimab.R` (indirect-response state in cells/uL; the paper models the count as a ratio of the placebo count, so the state integrates the product of that ratio and a linearly drifting placebo baseline).
 
-### cortisol (**canonical total plasma / serum cortisol observation output**)
-- **Type:** compartment
-- **Role:** Total (bound plus unbound) endogenous cortisol concentration in plasma or serum, exposed as a named observation output with its own residual (`cortisol ~ lnorm(expSd)`, `cortisol ~ prop(propSd_cortisol)`, `cortisol ~ add(addSd_cortisol)`). It is the biomarker output of HPA-axis challenge tests and glucocorticoid-suppression models. The output can be algebraic, the sum of a circadian baseline and an indirect-response deviation state, or the sum of a circadian adrenal pool (`cortisol_adrenal`) and a constant non-suppressible floor (`cort0`). Units follow the source, usually ng/mL; 1 ng/mL equals 2.759 nmol/L at a molar mass of 362.46 g/mol.
-- **Source aliases:**
-  - `Cort` / `CORT` -- Krzyzanski 2021 Eqs. 1-7 and `MOESM1_ESM.txt` (`LOG(CORT0 + A(6))`), total plasma cortisol in ng/mL.
-  - `CTS` -- Yu 2026 Table III subscript for plasma cortisol (`kout_CTS`).
-- **Example models:** `Yu_2026_dexamethasone_horse_poppkpd.R` and `Yu_2026_dexamethasone_horse_mpbpk.R` (circadian baseline plus the `cortisol_dev` indirect-response state, ng/mL), `Krzyzanski_2021_corticosteroids_cortisol.R` (circadian adrenal pool `cortisol_adrenal` plus constant non-suppressible floor `cort0`, ng/mL).
-- **Notes:** Named for the analyte, like the other biomarker outputs, and not `Cc`, which stays the dosed drug's concentration in a model that carries both. When the drug administered IS cortisol (hydrocortisone replacement), the plasma concentration is the ordinary `Cc`.
 
 ### blood_basophils (**canonical blood basophil count PD state / output**)
 - **Type:** compartment

@@ -118,8 +118,8 @@ Busse_2022_meropenem <- function() {
 
     # Microdialysis relative recovery, logit scale (Methods: logit-normal
     # variability; Supplementary Table S2 last row)
-    logitrr_md <- logit(0.553); label("Logit of the catheter relative recovery RR, nonobese patients (logit of fraction)") # Table 2 'RRNOBE' = 55.3% (RSE 9.90%)
-    logitrr_md_obese <- logit(0.310); label("Logit of the catheter relative recovery RR, obese patients (logit of fraction)") # Table 2 'RROBE' = 31.0% (RSE 10.1%)
+    logitrr_md <- logit(0.553); label("Logit of the catheter relative recovery RR, nonobese patients, logit of fraction (unitless)") # Table 2 'RRNOBE' = 55.3% (RSE 9.90%)
+    logitrr_md_obese <- logit(0.310); label("Logit of the catheter relative recovery RR, obese patients, logit of fraction (unitless)") # Table 2 'RROBE' = 31.0% (RSE 10.1%)
 
     # Inter-individual variability. Table 2 reports %CV for the log-normal
     # PK parameters, converted with omega^2 = log(CV^2 + 1); the RR

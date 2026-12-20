@@ -163,13 +163,13 @@ Hofmann_2022_moxidectin_cmax <- function() {
     lka <- log(3.38)
     label("First-order absorption rate constant Ka (1/h)") # Smit 2022 Table 2: Ka = 3.38 /h (RSE 11%)
     lcl <- log(4.47)
-    label("Apparent clearance CL/F (L/h) at 70 kg") # Smit 2022 Table 2: CL/F = 4.47 L/h (RSE 7.6%)
+    label("Apparent clearance CL/F at 70 kg (L/h)") # Smit 2022 Table 2: CL/F = 4.47 L/h (RSE 7.6%)
     lvc <- log(136)
-    label("Apparent central volume V1/F (L) at 70 kg and 44.25 years") # Smit 2022 Table 2: V1/F = 136 L (RSE 3.4%)
+    label("Apparent central volume V1/F at 70 kg and 44.25 years (L)") # Smit 2022 Table 2: V1/F = 136 L (RSE 3.4%)
     lq <- log(10.0)
-    label("Apparent intercompartmental clearance Q/F (L/h) at 70 kg") # Smit 2022 Table 2: Q/F = 10.0 L/h (RSE 4.5%)
+    label("Apparent intercompartmental clearance Q/F at 70 kg (L/h)") # Smit 2022 Table 2: Q/F = 10.0 L/h (RSE 4.5%)
     lvp <- log(1172)
-    label("Apparent peripheral volume V2/F (L) at 70 kg") # Smit 2022 Table 2: V2/F = 1172 L (RSE 11%)
+    label("Apparent peripheral volume V2/F at 70 kg (L)") # Smit 2022 Table 2: V2/F = 1172 L (RSE 11%)
 
     e_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Smit 2022 Table 2: WT on CL/F = 0.75 FIX
@@ -185,13 +185,13 @@ Hofmann_2022_moxidectin_cmax <- function() {
     # ---- Exposure-efficacy layer: Hofmann 2022 Table S4 (alternative final
     # model), logit(Pcured) = BL + Emax * Cmax / (E50 + Cmax) - INT.
     logit_ref <- -0.72
-    label("Logit of the probability of cure at day 28 with no moxidectin exposure, light infection (unitless logit)") # Hofmann 2022 Table S4: BL logit(Pcured) = -0.72 (RSE 48%); bootstrap printed 0.74 (-1.56 to 0.01), minus sign lost
+    label("Logit of the probability of cure at day 28 with no moxidectin exposure, light infection, logit scale (unitless)") # Hofmann 2022 Table S4: BL logit(Pcured) = -0.72 (RSE 48%); bootstrap printed 0.74 (-1.56 to 0.01), minus sign lost
     lemax <- log(4.54)
-    label("Maximal increase in the logit of cure produced by moxidectin exposure, Emax (unitless logit)") # Hofmann 2022 Table S4: Emax = 4.54 (RSE 7.4%); bootstrap 4.61 (3.98-5.29)
+    label("Maximal increase in the logit of cure produced by moxidectin exposure, Emax, logit scale (unitless)") # Hofmann 2022 Table S4: Emax = 4.54 (RSE 7.4%); bootstrap 4.61 (3.98-5.29)
     lec50 <- log(7.09)
     label("Peak whole-blood concentration producing half of Emax on the logit of cure, E50 (ng/mL)") # Hofmann 2022 Table S4: E50 = 7.09 (RSE 30%); bootstrap 7.19 (3.42-12.5)
     e_strongyloides_larvae_per_gram_gt1_logit <- 1.39
-    label("Decrease in the logit of cure for moderate-to-high baseline infection intensity, INT (unitless logit)") # Hofmann 2022 Table S4: INT = 1.39 (RSE 24%); bootstrap 1.41 (0.72-2.21); subtracted
+    label("Decrease in the logit of cure for moderate-to-high baseline infection intensity, INT, logit scale (unitless)") # Hofmann 2022 Table S4: INT = 1.39 (RSE 24%); bootstrap 1.41 (0.72-2.21); subtracted
 
     # ---- IIV of the PK layer (Smit 2022 Table 2, Monolix omega SDs squared).
     # The exposure-efficacy model has no random effect of its own.
@@ -208,7 +208,7 @@ Hofmann_2022_moxidectin_cmax <- function() {
     # The cure likelihood is Bernoulli; this placeholder only lets rxode2
     # emit the probability as an observation.
     addSd_prob_parasitological_cure <- fixed(0.001)
-    label("Placeholder additive residual SD on the cure probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the cure probability, the source likelihood is Bernoulli and reports no residual (unitless)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

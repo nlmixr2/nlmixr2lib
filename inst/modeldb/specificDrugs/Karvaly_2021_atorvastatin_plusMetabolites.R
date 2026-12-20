@@ -84,7 +84,7 @@ Karvaly_2021_atorvastatin_plusMetabolites <- function() {
     label("Elimination rate constant Ke (1/h)")
     # Table 2, ATR+MET column, 'Median Ke (range, 1/h)' = 0.110 (0.063-0.357).
     lvc <- log(27.5)
-    label("Volume of distribution V (L); apparent V/F = V / 0.125")
+    label("Volume of distribution V, apparent V/F = V / 0.125 (L)")
     # Table 2, ATR+MET column, 'Median V/F (range, L)' = 220 (57.3-589);
     # V = 220 * 0.125 = 27.5 L, since Methods state 'The apparent volume of
     # distribution was calculated as V/F, equal to V/0.125' and the fitted

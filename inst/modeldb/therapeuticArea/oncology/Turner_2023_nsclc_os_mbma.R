@@ -63,9 +63,9 @@ Turner_2023_nsclc_os_mbma <- function() {
       description = "Study-arm overall response rate (RECIST 1.1 CR + PR), on the 0-100 percent scale.",
       units = "%",
       type = "continuous",
-      reference_category = "0% (hypothetical baseline reference curve S0(t))",
+      reference_category = NULL,
       source_name = "ORR Percentage (Turner 2023 Table 1); ORR (Tables S3-S5)",
-      notes = "MBMA study-arm-level covariate scaled in PERCENT (0-100), not as a fraction: the slopes are -0.0231 per percentage point for chemotherapy alone and -0.0123 per percentage point for any PD-1 inhibitor arm. Can be supplied either from Stage 1 predictions (100 * prob_orr from Turner_2023_nsclc_orr_mbma, as in Figure 5) or as an observed phase I/II ORR (as in Table 2, Figure 6, and Figure S5)."
+      notes = "Reference value: 0% (hypothetical baseline reference curve S0(t)). MBMA study-arm-level covariate scaled in PERCENT (0-100), not as a fraction: the slopes are -0.0231 per percentage point for chemotherapy alone and -0.0123 per percentage point for any PD-1 inhibitor arm. Can be supplied either from Stage 1 predictions (100 * prob_orr from Turner_2023_nsclc_orr_mbma, as in Figure 5) or as an observed phase I/II ORR (as in Table 2, Figure 6, and Figure S5)."
     ),
     TRT_ANTIPD1 = list(
       description = "Study-arm indicator for any anti-PD-1 inhibitor regimen (pembrolizumab or nivolumab, alone or combined with chemotherapy).",
@@ -95,9 +95,9 @@ Turner_2023_nsclc_os_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of enrolled patients with squamous NSCLC histology.",
       units = "%",
       type = "continuous",
-      reference_category = "0% (all non-squamous histology)",
+      reference_category = NULL,
       source_name = "% Squamous histology (Turner 2023 Table 1); squamous factor (Table S5)",
-      notes = "MBMA study-arm-level covariate scaled in PERCENT (0-100), not divided by 100: Table 1 and Table S5 report +0.00426 per percentage point (~4.35% higher hazard per 10-percentage-point increase, exp(0.0426) = 1.0435, reported in text as '~4%')."
+      notes = "Reference value: 0% (all non-squamous histology). MBMA study-arm-level covariate scaled in PERCENT (0-100), not divided by 100: Table 1 and Table S5 report +0.00426 per percentage point (~4.35% higher hazard per 10-percentage-point increase, exp(0.0426) = 1.0435, reported in text as '~4%')."
     )
   )
 

@@ -29,8 +29,8 @@ Passot_2016_infliximab <- function() {
       description = "Age",
       units = "years",
       type = "continuous",
-      reference_category = "age >= 15 years (multiplier 1)",
-      notes = "Enters only through the paediatric dichotomy AGE < 15 years (Methods 'Covariates') on V. All ten patients in the fitted paediatric group had Crohn's disease; the single paediatric ankylosing-spondylitis patient was assigned to the adult group during the fit.",
+      reference_category = NULL,
+      notes = "Reference value: age >= 15 years (multiplier 1). Enters only through the paediatric dichotomy AGE < 15 years (Methods 'Covariates') on V. All ten patients in the fitted paediatric group had Crohn's disease; the single paediatric ankylosing-spondylitis patient was assigned to the adult group during the fit.",
       source_name = "AGE"
     ),
     DIS_CD = list(
