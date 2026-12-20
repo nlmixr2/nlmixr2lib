@@ -12076,6 +12076,8 @@ navbar:
         href: articles/Song_2017_vancomycin.html
       - text: "Vancomycin (Staatz 2005)"
         href: articles/Staatz_2005_gentamicin_vancomycin.html
+      - text: "Vancomycin (Stockmann 2013)"
+        href: articles/Stockmann_2013_vancomycin.html
       - text: "Vancomycin (Stockmann 2015)"
         href: articles/Stockmann_2015_vancomycin.html
       - text: "Vancomycin (Takada 2025)"
@@ -15883,6 +15885,7 @@ articles:
   - articles/Stites_2018_kras_g12c_covalent_inhibitors
   - articles/Stitt_2026_tranexamicAcid
   - articles/Stocker_2012_oxypurinol
+  - articles/Stockmann_2013_vancomycin
   - articles/Stockmann_2015_vancomycin
   - articles/Stoddard_2023_mrna1273
   - articles/Stodtmann_2021_elagolix
