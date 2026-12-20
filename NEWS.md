@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hoa 2024 rifampicin ([doi:10.1016/j.ijantimicag.2023.107034](https://doi.org/10.1016/j.ijantimicag.2023.107034)) -- Korean adults with tuberculosis.
+- Add Hong 2008 metformin ([doi:10.1177/0091270008316884](https://doi.org/10.1177/0091270008316884)) -- adults with type 2 diabetes mellitus.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
