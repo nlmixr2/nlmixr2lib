@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Linninger 2023 intrathecal antisense oligonucleotide distributed mechanistic PK ([doi:10.3389/fphys.2023.1130925](https://doi.org/10.3389/fphys.2023.1130925)) -- cynomolgus monkeys.
+- Add Kvitne 2023 midazolam ([doi:10.1007/s40262-023-01257-z](https://doi.org/10.1007/s40262-023-01257-z)) -- healthy adults without obesity given semi-simultaneous oral and intravenous midazolam (registers the catenary rate constants `lk_p1_p2` / `lk_p2_p1`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
