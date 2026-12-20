@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yanagi 2021 neopetasitenine and petasitenine simplified PBPK ([doi:10.2131/jts.46.391](https://doi.org/10.2131/jts.46.391)) -- rat fit and allometrically scaled human forward-dosimetry models for the Petasites japonicus pyrrolizidine alkaloid and its carcinogenic deacetylated metabolite.
+- Add Zhang 2019 RGD gold nanosphere and nanorod mouse PBPK ([doi:10.7150/thno.30523](https://doi.org/10.7150/thno.30523)) -- H1299 tumour-bearing nude mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
