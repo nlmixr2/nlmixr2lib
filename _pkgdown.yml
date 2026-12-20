@@ -8392,6 +8392,8 @@ navbar:
         href: articles/Rao_2021_antituberculosis_critical_illness.html
       - text: "Pyrazinamide (Wijk 2024)"
         href: articles/Wijk_2024_first_line_tb_drugs.html
+      - text: "Pyrazinamide (Xu 2024)"
+        href: articles/Xu_2024_pyrazinamide.html
       - text: "Pyrazinamide human fromMouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Pyrazinamide mouse pbpk (Karakitsios 2024)"
@@ -8400,6 +8402,12 @@ navbar:
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Pyrazinamide pbpk (Ramachandran 2023)"
         href: articles/Ramachandran_2023_tuberculosis_eptb_pbpk.html
+      - text: "Pyrazinamide tbOutcome (Xu 2024)"
+        href: articles/Xu_2024_pyrazinamide.html
+      - text: "Pyrazinamide teae grade3 control (Xu 2024)"
+        href: articles/Xu_2024_pyrazinamide.html
+      - text: "Pyrazinamide teae grade3 rifapentineMoxifloxacin (Xu 2024)"
+        href: articles/Xu_2024_pyrazinamide.html
       - text: "Pyrethroids pbpk (Mallick 2020)"
         href: articles/Mallick_2020_pyrethroids.html
       - text: "Pyrimethamine (Karunajeewa 2009)"
@@ -14932,6 +14940,7 @@ articles:
   - articles/Xu_2023_busulfan
   - articles/Xu_2024_linezolid
   - articles/Xu_2024_polymyxinB
+  - articles/Xu_2024_pyrazinamide
   - articles/Xu_2025_aficamten
   - articles/Xu_2025_enrofloxacin_largemouthBass
   - articles/Xu_2026_caspofungin

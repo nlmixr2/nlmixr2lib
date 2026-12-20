@@ -10442,6 +10442,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (linear and uncentred, `0.0069` per ng/mL on the logit of SVR12, plus the product term with `CAV_DACLATASVIR`; values from `modellib('Osawa_2018_asunaprevir')`, analysis-set medians 163.7 ng/mL on the 100 mg twice-daily softgel capsule, 268.4 and 590.2 ng/mL on the 200 and 600 mg twice-daily tablets).
 - **Notes:** Member of the self-extending `CAV_<full INN>` family; see `CAV_ERVOGASTAT`. The formulation matters: the softgel capsule gives roughly twice the exposure of the same tablet dose, so state the formulation with the dose when deriving the column.
 
+### AUC_PYRAZINAMIDE (**canonical for steady-state dosing-interval AUC of pyrazinamide**)
+- **Description:** Per-subject (time-fixed) steady-state pyrazinamide plasma area under the concentration-time curve over the 0-24 h once-daily dosing interval (AUCss), derived from the population PK model as `F * DOSE / CL` and supplied as a static exposure column to sequentially fitted exposure-response models that carry no PK compartments. Units: Document per-model via `covariateData[[AUC_PYRAZINAMIDE]]$units`.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous exposure regressor. Reference values observed in TBTC Study 31 / ACTG A5349 (Xu 2024 Table E4): 6-month control arm median 323 mg*h/L (range 165-1053), 4-month rifapentine-moxifloxacin arm median 327 mg*h/L (range 165-951); therapeutic-window upper anchors 355 and 349 mg*h/L.
+- **Source aliases:**
+  - `Pyrazinamide AUCss` -- Xu 2024 Tables E2-E8 and Figures 3-6.
+- **Example models:** `Xu_2024_pyrazinamide_tbOutcome.R` (power effect `(AUC_PYRAZINAMIDE / 323)^(-0.87)` on the Weibull scale), `Xu_2024_pyrazinamide_teae_grade3_control.R` (linear effect on the logit, OR 1.39 per 100 mg*h/L, anchored at 355 mg*h/L), `Xu_2024_pyrazinamide_teae_grade3_rifapentineMoxifloxacin.R` (linear effect on the logit, OR 1.22 per 100 mg*h/L, anchored at 349 mg*h/L).
+- **Notes:** Specific scope; member of the `AUC_<DRUG>` family (full INN, steady state stated in the definition without an `_SS` token). Computed from `modellib('Xu_2024_pyrazinamide')` as individual `fdepot * DOSE / cl` (with `DOSE` in mg and `cl` in L/h, giving mg*h/L).
+
 ## Count / Markov-feedback PD covariates
 
 These columns are specific to count / Markov / time-to-event PD models that
@@ -14231,6 +14242,17 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
   - `MICSHU` -- Qi 2026 Methods (MIC determination in CAMHB and SHU) and Table 2 (indices `Cmax/MICSHU`, `AUC0-24h/MICSHU`, `%T > MICSHU`); the value used is the pH 6.5 column of Table S3 (0.5-512 mg/L for nemonoxacin), the pH of the PK/PD model medium.
 - **Example models:** `Qi_2026_nemonoxacin_shu_cmaxmicshu_dlogcfu.R`, `Qi_2026_nemonoxacin_shu_cmaxmicshu_aubkc.R`, `Qi_2026_nemonoxacin_shu_aucmicshu_aubkc.R`.
 - **Notes:** Distinct from `MIC`, which is the standardised broth-microdilution MIC; never overload `MIC` with a urine-matrix value. The urine MIC depends on pH (Qi 2026 reports nemonoxacin MICs 5 +/- 2, 4 +/- 2 and 2 +/- 1 log2 dilutions above CAMHB at pH 5.6, 6.0 and 6.5); record the pH in each model's `covariateData` notes. Name ratified by the maintainers alongside the Qi 2026 extraction.
+
+### XPERT_CYCLE_THRESHOLD_BL (**canonical for baseline sputum Xpert MTB/RIF cycle threshold**)
+- **Description:** Baseline (pre-treatment) sputum cycle threshold from the Cepheid Xpert MTB/RIF real-time PCR assay for *Mycobacterium tuberculosis*. Time-fixed per subject. **The scale is inverse to bacillary burden**: the cycle threshold counts the PCR amplification cycles needed to cross the detection threshold, so a LOWER cycle threshold means more starting template, i.e. a HIGHER sputum bacillary load, and a HIGHER cycle threshold means a LOWER bacillary load.
+- **Units:** cycles
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous covariate centred at the population median in the founding model. Reference value observed: 17.1 cycles (Xu 2024 Table E4, 6-month control arm median; 25th-75th percentiles 14.9-19.6 cycles in Table E3).
+- **Source aliases:**
+  - `Xpert MTB/RIF cycle threshold` -- Xu 2024 Results and data supplement Tables E2, E3 and E4.
+- **Example models:** `Xu_2024_pyrazinamide_tbOutcome.R` (exponential effect `exp(-0.083 * (XPERT_CYCLE_THRESHOLD_BL - 17.1))` on the Weibull hazard scale for TB-related unfavorable outcome in the 6-month control arm of TBTC Study 31 / ACTG A5349).
+- **Notes:** Because the cycle-threshold scale is inverted relative to bacillary count, the sign of any coefficient on this canonical reads opposite to the corresponding coefficient on a burden-scaled canonical: a NEGATIVE `XPERT_CYCLE_THRESHOLD_BL` coefficient on a hazard or unfavorable-outcome logit means that patients with a HIGHER bacillary load (lower Ct) have a HIGHER hazard or event probability. Always state the direction explicitly in `covariateData[[XPERT_CYCLE_THRESHOLD_BL]]$notes`; it is the single easiest sign error to make with this column. Specific scope; parallel in spirit to `CT_TCRUZI_BASE` (pathogen-specific baseline qPCR cycle threshold) and `TTP_MGIT_BASE` (inverse-scaled baseline MGIT time to positivity in days, a distinct liquid-culture assay). Uses the spelled-out name with `_BL` suffix (not `CT_` or `_BASE`) to avoid colliding with the computed-tomography `CT_` prefix and because no paired time-varying column exists.
 
 ## Vaccine immunogenicity (placebo-corrected `_RATIO` family)
 
