@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2015 etelcalcetide (AMG 416) ([doi:10.1002/jcph.460](https://doi.org/10.1002/jcph.460)) -- adults with chronic kidney disease and secondary hyperparathyroidism receiving thrice-weekly hemodialysis.
+- Add Chen 2023 posaconazole ([doi:10.1016/j.ijantimicag.2023.106995](https://doi.org/10.1016/j.ijantimicag.2023.106995)) -- predominantly Caucasian haematology patients and healthy volunteers across oral suspension, delayed-release tablet, and IV infusion (registers `lktr_depot2`/`ktr_depot2`, `lfdepot_max`/`fdepot_max`, `logitfdepot_depot2`, and `CONMED_METOCLOPRAMIDE`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
