@@ -176,7 +176,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Log fold-change in the pBtk turnover rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kout,pBtk = 1.76' (95% CI 0.631-4.90); enters as exp(lkout_pbtk + e_rr_kout_pbtk) in R/R
     imax_pbtk    <- fixed(1)
     label("Maximum inhibition of pBtk production by ibrutinib (unitless)")  # Table 1 'IMAX = 1 FIX'
-    liauc50_pbtk <- log(28.4)
+    lauc50_pbtk <- log(28.4)
     label("Log daily AUC(0-24) giving 50% of maximum pBtk-production inhibition (h*ng/mL)")  # Table 1 IAUC50,pBtk = 28.4 (95% CI 20.4-39.5)
 
     # --- CLL cell and biomarker baselines -------------------------------
@@ -288,7 +288,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     etalogit_f2         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2) = 1.09463
     etalkp              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2) = 0.75308
     etalkh              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2) = 3.72440
-    etaliauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2) = 2.99621
+    etalauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2) = 2.99621
     etalkd_tiss         ~ 1.64131    # Table 1 kd,tiss CV% = 204 -> ln(1 + 2.04^2) = 1.64131
     etallambda_dec      ~ 1.20639    # Table 1 lambda_dec CV% = 153 -> ln(1 + 1.53^2) = 1.20639
 
@@ -369,7 +369,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # parentheses resolve it without changing the arithmetic.
     kout_pbtk_tn   <- exp(lkout_pbtk + etalkout_pbtk)
     kout_pbtk_rr   <- exp((lkout_pbtk + e_rr_kout_pbtk) + etalkout_pbtk)
-    iauc50_pbtk    <- exp(liauc50_pbtk + etaliauc50_pbtk)
+    iauc50_pbtk    <- exp(lauc50_pbtk + etalauc50_pbtk)
     lambda_dec     <- exp(llambda_dec + etallambda_dec)
 
     # kd,bld reuses the CLLtiss,baseline random effect, scaled, which is how

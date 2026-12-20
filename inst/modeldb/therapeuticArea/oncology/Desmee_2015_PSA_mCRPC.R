@@ -107,7 +107,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # (beta = 0.02, lambda = 2150, k = 1.5). The vignette swaps in the
     # other three scenarios for the multi-scenario figure replication.
     # ---------------------------------------------------------------
-    llam_haz  <- log(2150) ; label("Weibull baseline-hazard scale parameter lambda; 'High link' scenario (day)")  # Table II: lambda = 2150 ('High link')
+    lte_haz  <- log(2150) ; label("Weibull baseline-hazard scale parameter lambda; 'High link' scenario (day)")  # Table II: lambda = 2150 ('High link')
     lk_haz    <- log(1.5)  ; label("Weibull baseline-hazard shape parameter k (unitless)")                          # Table II: k = 1.5 (all scenarios)
     e_psa_haz <- 0.02      ; label("Hazard log-linear coefficient on current PSA, beta - 'High link' scenario (1/(ng/mL))")  # Table II: beta = 0.02 ('High link')
 
@@ -171,11 +171,11 @@ Desmee_2015_PSA_mCRPC <- function() {
     #    A tiny offset del_t keeps the (t / lambda)^(k - 1) factor
     #    well-defined at t = 0 (here k > 1 so h0(0) = 0 in any case;
     #    the offset is a numerical safety net).
-    lam_haz  <- exp(llam_haz)
+    te_haz  <- exp(lte_haz)
     k_haz    <- exp(lk_haz)
     del_t    <- 1e-6
-    hazard   <- (k_haz / lam_haz) *
-                ((t + del_t) / lam_haz)^(k_haz - 1) *
+    hazard   <- (k_haz / te_haz) *
+                ((t + del_t) / te_haz)^(k_haz - 1) *
                 exp(e_psa_haz * psa)
     d/dt(cumhaz) <- hazard
     cumhaz(0)    <- 0

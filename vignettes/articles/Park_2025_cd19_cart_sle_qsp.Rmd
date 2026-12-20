@@ -229,12 +229,12 @@ nt0     <- lin("lrbase_nt")
 flux <- tibble::tribble(
   ~State, ~`d/dt at baseline`, ~`Steady state?`,
   "cd4t",
-  (lin("lk0_cd4pre") / p[["kprol_cd4pre"]]) * p[["kprol_cd4pre"]] -
-    (lin("lk0_cd4pre") / lin("lkout_cd4")) * lin("lkout_cd4"),
+  (lin("lkin_cd4t_pre") / p[["kprol_cd4pre"]]) * p[["kprol_cd4pre"]] -
+    (lin("lkin_cd4t_pre") / lin("lkout_cd4")) * lin("lkout_cd4"),
   "yes, by construction (Appendix S1 eq 29, 31-32)",
   "cd8t",
-  (lin("lk0_cd8pre") / p[["kprol_cd8pre"]]) * p[["kprol_cd8pre"]] -
-    (lin("lk0_cd8pre") / lin("lkout_cd8")) * lin("lkout_cd8"),
+  (lin("lkin_cd8t_pre") / p[["kprol_cd8pre"]]) * p[["kprol_cd8pre"]] -
+    (lin("lkin_cd8t_pre") / lin("lkout_cd8")) * lin("lkout_cd8"),
   "yes, by construction (Appendix S1 eq 30, 33-34)",
   "ifna",
   p[["n_pdc"]] * (ifna0 * lin("lkdeg_ifna") / p[["n_pdc"]]) - ifna0 * lin("lkdeg_ifna"),
@@ -285,16 +285,16 @@ tibble::tibble(
   State = names(drift),
   `Baseline` = signif(c(hold$cd4t[1], hold$cd8t[1], hold$nt[1]), 6),
   `Expected (K0/Kout, Circ0)` = signif(
-    c(lin("lk0_cd4pre") / lin("lkout_cd4"),
-      lin("lk0_cd8pre") / lin("lkout_cd8"),
+    c(lin("lkin_cd4t_pre") / lin("lkout_cd4"),
+      lin("lkin_cd8t_pre") / lin("lkout_cd8"),
       nt0), 6),
   `Max relative drift over 730 days` = signif(drift, 3)
 ) |>
   knitr::kable()
 
 stopifnot(drift < 1e-9)
-stopifnot(abs(hold$cd4t[1] / (lin("lk0_cd4pre") / lin("lkout_cd4")) - 1) < 1e-10)
-stopifnot(abs(hold$cd8t[1] / (lin("lk0_cd8pre") / lin("lkout_cd8")) - 1) < 1e-10)
+stopifnot(abs(hold$cd4t[1] / (lin("lkin_cd4t_pre") / lin("lkout_cd4")) - 1) < 1e-10)
+stopifnot(abs(hold$cd8t[1] / (lin("lkin_cd8t_pre") / lin("lkout_cd8")) - 1) < 1e-10)
 stopifnot(abs(hold$nt[1] / nt0 - 1) < 1e-10)
 ```
 

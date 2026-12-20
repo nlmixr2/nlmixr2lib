@@ -285,14 +285,14 @@ Naik_2013_fasiglifam <- function() {
     # Indirect response with Emax stimulation of Kout.
     # Reference typical subject: BFPG = 163.5 mg/dL, AST = 21 U/L.
     # ================================================================
-    lbl_fpg <- log(164)          ; label("Model-predicted baseline FPG BL for the typical subject (mg/dL)")   # Table 2 BL = 164 mg/dL (1.5 pct RSE); s06 TH1
+    lrbase_fpg <- log(164)          ; label("Model-predicted baseline FPG BL for the typical subject (mg/dL)")   # Table 2 BL = 164 mg/dL (1.5 pct RSE); s06 TH1
     lkout_fpg <- log(0.00542)    ; label("First-order rate constant for FPG elimination Kout (1/h)")           # Table 2 Kout = 0.00542 1/h (12.5 pct RSE); s06 TH2
     lemax_fpg <- log(0.366)      ; label("Maximum fractional stimulation of Kout by fasiglifam Emax for typical subject (fraction)")  # Table 2 Emax = 0.366 (16.2 pct RSE); s06 TH3
     lec50_fpg <- log(3.16)       ; label("Fasiglifam plasma concentration producing half-maximal Emax EC50 (mg/L)")  # Table 2 EC50 = 3.16 ug/mL (32.3 pct RSE); s06 TH4
     e_bfpg_emax <- 0.00746       ; label("Exponential coefficient of (FPG - 163.5) on Emax (1/(mg/dL))")        # Table 2 'BFPG on Emax' = 0.00746 (13.1 pct RSE); s06 TH5
     e_ast_emax <- 0.00731        ; label("Exponential coefficient of (AST - 21) on Emax (1/(U/L))")            # Table 2 'AST on Emax' = 0.00731 (44.2 pct RSE); s06 TH6 -- exponential per supplement control stream s06, despite paper text 'increased linearly with AST' (see vignette Errata)
 
-    etalbl_fpg ~ 0.0610          # Table 2 omega^2 on BL = 0.0610 (9.3 pct RSE); s06 OMEGA1 EXP
+    etalrbase_fpg ~ 0.0610          # Table 2 omega^2 on BL = 0.0610 (9.3 pct RSE); s06 OMEGA1 EXP
     etalemax_fpg ~ 0.0854        # Table 2 omega^2 on Emax = 0.0854 (53.9 pct RSE); s06 OMEGA2 EXP
     propSd_glucose <- sqrt(0.0187) ; label("Proportional residual SD for FPG; additive on log scale per Methods = proportional in linear space (fraction)")  # Table 2 sigma^2 (additive on log-transformed scale) = 0.0187 (1.39 pct RSE); s06 SIGMA1
 
@@ -370,8 +370,8 @@ Naik_2013_fasiglifam <- function() {
     # covariate `FPG`, per-subject observed BFPG) enters both here
     # and in the HbA1c KIG steady-state anchor below.
     # ================================================================
-    bl_fpg_typ <- exp(lbl_fpg)
-    bl_fpg_i   <- bl_fpg_typ * exp(etalbl_fpg)
+    bl_fpg_typ <- exp(lrbase_fpg)
+    bl_fpg_i   <- bl_fpg_typ * exp(etalrbase_fpg)
 
     kout_fpg <- exp(lkout_fpg)
     kin_fpg  <- kout_fpg * bl_fpg_i

@@ -64,7 +64,7 @@ rxode2::rxode(readModelDb("Li_2016_citrate"))$population
 | `lvc` (Vd) | log(259) | mL/kg | Table 1 |
 | `lka` (kabs) | log(0.02) | 1/min | Table 1 |
 | `lfdepot` (F) | log(0.37) | fraction | Table 1 |
-| `lbl_citrate` (Cp(0)) | log(0.13) | mmol/L | Table 1 |
+| `lrbase_citrate` (Cp(0)) | log(0.13) | mmol/L | Table 1 |
 | `qh` (Qh) | 20 (fixed) | mL/min/kg | Methods, text under Eq. 4 (ref 22) |
 | `f_plasma` (fp) | 0.55 (fixed) | fraction | Methods, text under Eq. 4 |
 | `fa` (fraction absorbed) | 0.97 (fixed) | fraction | Methods, text under Eq. 4 (ref 15) |
@@ -103,7 +103,7 @@ in the Results and Discussion.
 ui <- rxode2::rxode(mod)
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 cl <- exp(th[["lcl"]]); vc <- exp(th[["lvc"]]); fdepot <- exp(th[["lfdepot"]])
-bl <- exp(th[["lbl_citrate"]])
+bl <- exp(th[["lrbase_citrate"]])
 clh <- th[["qh"]] * th[["f_plasma"]] * (th[["fa"]] - fdepot)
 mw <- 192.12 # g/mol citric acid
 wt <- 70     # kg

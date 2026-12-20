@@ -178,18 +178,18 @@ Gevertz_2025_teclistamab_qsp <- function() {
     # start their 50-day drug-free pre-equilibration from.
     bl_cd3_thymus <- fixed(0.001); label("Initial free CD3 in thymus CD3th(0) (nM)") # Table S1 CD3th(0) = 0.001 nM
     bl_cd3_central <- fixed(0.01); label("Initial free CD3 in plasma CD3p(0) (nM)") # Table S1 CD3p(0) = 0.01 nM
-    lbl_cd3_bm <- fixed(log(0.1)); label("Initial free CD3 in bone marrow CD3bm(0) (nM)") # Table S1 CD3bm(0) = 0.1 nM
+    lrbase_target_cd3_bonemarrow <- fixed(log(0.1)); label("Initial free CD3 in bone marrow CD3bm(0) (nM)") # Table S1 CD3bm(0) = 0.1 nM
     bl_sbcma <- fixed(20); label("Initial free soluble BCMA in plasma sBp(0) (nM)") # Table S1 sBp(0) = 20 nM
-    lbl_mbcma_bm <- fixed(log(50)); label("Initial membrane-bound BCMA in bone marrow mBbm(0) (nM)") # Table S1 mBbm(0) = 50 nM
+    lrbase_target_bcma_bonemarrow <- fixed(log(50)); label("Initial membrane-bound BCMA in bone marrow mBbm(0) (nM)") # Table S1 mBbm(0) = 50 nM
     bl_sbcma_bm <- fixed(3); label("Initial soluble BCMA in bone marrow sBbm(0) (nM)") # Table S1 sBbm(0) = 3 nM
 
     # Virtual-patient variability -- Figure S2 lognormal mean mu and SD sigma,
     # converted to a log-scale variance log(1 + (sigma/mu)^2).
     etalcl_exp_inf ~ fixed(0.518232) # Figure S2A Cl1 mu = 6.0676, sigma = 5 (mL/kg/day): log(1 + (5/6.0676)^2)
     etalkshed ~ fixed(1.085189) # Figure S2B kshed mu = 0.05, sigma = 0.07: log(1 + (0.07/0.05)^2)
-    etalbl_mbcma_bm ~ fixed(0.148420) # Figure S2C mBbm0 mu = 50, sigma = 20: log(1 + (20/50)^2)
+    etalrbase_target_bcma_bonemarrow ~ fixed(0.148420) # Figure S2C mBbm0 mu = 50, sigma = 20: log(1 + (20/50)^2)
     etalktr_ab_c_bm ~ fixed(0.039221) # Figure S2D k1bm mu = 0.1, sigma = 0.02: log(1 + (0.02/0.1)^2)
-    etalbl_cd3_bm ~ fixed(0.009950) # Figure S2E CD3bm0 mu = 0.1, sigma = 0.01: log(1 + (0.01/0.1)^2)
+    etalrbase_target_cd3_bonemarrow ~ fixed(0.009950) # Figure S2E CD3bm0 mu = 0.1, sigma = 0.01: log(1 + (0.01/0.1)^2)
 
     # The paper's simulations are deterministic; no residual error is reported.
     propSd <- fixed(0); label("Proportional residual error; not reported in source (fraction)")
@@ -206,8 +206,8 @@ Gevertz_2025_teclistamab_qsp <- function() {
     cl_exp_kdes <- exp(lcl_exp_kdes)
     ktr_ab_c_bm <- exp(lktr_ab_c_bm + etalktr_ab_c_bm)
     kshed <- exp(lkshed + etalkshed)
-    bl_cd3_bm <- exp(lbl_cd3_bm + etalbl_cd3_bm)
-    bl_mbcma_bm <- exp(lbl_mbcma_bm + etalbl_mbcma_bm)
+    bl_cd3_bm <- exp(lrbase_target_cd3_bonemarrow + etalrbase_target_cd3_bonemarrow)
+    bl_mbcma_bm <- exp(lrbase_target_bcma_bonemarrow + etalrbase_target_bcma_bonemarrow)
 
     # Table S1 Cl1: clearance decays from the first dose, Cl1 + Clvar * exp(-delta * t).
     # max(0, tafd()) is 0 before the first dose, when every drug state is zero.

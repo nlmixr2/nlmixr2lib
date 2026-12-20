@@ -56,7 +56,7 @@ Four survival scenarios were considered (Table II of the source paper):
 (r = 0.05, PSA0 = 80, eps = 0.3, Tesc = 140). The packaged model in
 `inst/modeldb/therapeuticArea/oncology/Desmee_2015_PSA_mCRPC.R` ships the
 **High link** scenario as its default; the vignette below replicates all four
-by overriding `llam_haz` and `e_psa_haz` at simulation time.
+by overriding `lte_haz` and `e_psa_haz` at simulation time.
 
 The same population metadata is available programmatically via `mod$population`:
 
@@ -144,7 +144,7 @@ trajectories <- scenarios |>
     sc <- .
     s <- rxode2::rxSolve(
       mod_typical, ev,
-      params = c(llam_haz = log(sc$lambda),
+      params = c(lte_haz = log(sc$lambda),
                  e_psa_haz = sc$beta),
       returnType = "data.frame"
     )
@@ -238,7 +238,7 @@ vpc_all <- withr::with_options(
   bind_rows(lapply(seq_len(nrow(scenarios)), function(k) {
     s <- rxode2::rxSolve(
       mod, draw_cohort(n_sub),
-      params = c(llam_haz = log(scenarios$lambda[k]),
+      params = c(lte_haz = log(scenarios$lambda[k]),
                  e_psa_haz = scenarios$beta[k]),
       omega = NA,
       returnType = "data.frame"

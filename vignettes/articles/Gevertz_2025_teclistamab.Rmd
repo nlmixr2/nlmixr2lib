@@ -90,13 +90,13 @@ information line by line.
 | `kdeg_sbcma` (k10,sB) | 0.04 1/day | Table S1 |
 | `ktr_sbcma_bm_c`, `ktr_sbcma_c_bm` (kB,bm1, kB,1bm) | 0.1, 0.1 1/day | Table S1 |
 | `kel_complex_bm` (kout) | 0.01 1/day | Table S1 |
-| `bl_cd3_thymus`, `bl_cd3_central`, `lbl_cd3_bm` | 0.001, 0.01, 0.1 nM | Table S1 nonzero initial conditions |
-| `bl_sbcma`, `lbl_mbcma_bm`, `bl_sbcma_bm` | 20, 50, 3 nM | Table S1 nonzero initial conditions |
+| `bl_cd3_thymus`, `bl_cd3_central`, `lrbase_target_cd3_bonemarrow` | 0.001, 0.01, 0.1 nM | Table S1 nonzero initial conditions |
+| `bl_sbcma`, `lrbase_target_bcma_bonemarrow`, `bl_sbcma_bm` | 20, 50, 3 nM | Table S1 nonzero initial conditions |
 | `etalcl_exp_inf` | 0.518 | Figure S2A, mean 6.0676, SD 5 (mL/kg/day) |
 | `etalkshed` | 1.085 | Figure S2B, mean 0.05, SD 0.07 |
-| `etalbl_mbcma_bm` | 0.148 | Figure S2C, mean 50, SD 20 |
+| `etalrbase_target_bcma_bonemarrow` | 0.148 | Figure S2C, mean 50, SD 20 |
 | `etalktr_ab_c_bm` | 0.0392 | Figure S2D, mean 0.1, SD 0.02 |
-| `etalbl_cd3_bm` | 0.00995 | Figure S2E, mean 0.1, SD 0.01 |
+| `etalrbase_target_cd3_bonemarrow` | 0.00995 | Figure S2E, mean 0.1, SD 0.01 |
 
 Each variance is `log(1 + (SD / mean)^2)`, the log-scale variance of a
 lognormal distribution with that arithmetic mean and SD.
@@ -296,8 +296,8 @@ the code configuration uses.
 ```{r vp}
 n_vp <- 100
 omega <- c(
-  etalcl_exp_inf = 0.518232, etalkshed = 1.085189, etalbl_mbcma_bm = 0.148420,
-  etalktr_ab_c_bm = 0.039221, etalbl_cd3_bm = 0.009950
+  etalcl_exp_inf = 0.518232, etalkshed = 1.085189, etalrbase_target_bcma_bonemarrow = 0.148420,
+  etalktr_ab_c_bm = 0.039221, etalrbase_target_cd3_bonemarrow = 0.009950
 )
 set.seed(20251)
 vp_eta <- as.data.frame(lapply(omega, function(w) rnorm(n_vp, -w / 2, sqrt(w))))
@@ -312,9 +312,9 @@ vp_check <- data.frame(
 vp_values <- cbind(
   0.449 * 1000 / ref_wt * exp(vp_eta$etalcl_exp_inf),
   0.05 * exp(vp_eta$etalkshed),
-  50 * exp(vp_eta$etalbl_mbcma_bm),
+  50 * exp(vp_eta$etalrbase_target_bcma_bonemarrow),
   0.1 * exp(vp_eta$etalktr_ab_c_bm),
-  0.1 * exp(vp_eta$etalbl_cd3_bm)
+  0.1 * exp(vp_eta$etalrbase_target_cd3_bonemarrow)
 )
 vp_check$sample_mean <- colMeans(vp_values)
 vp_check$sample_sd <- apply(vp_values, 2, sd)

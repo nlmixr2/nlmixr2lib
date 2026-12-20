@@ -195,9 +195,9 @@ Pandey_2023_hydroxyurea <- function() {
     # Baselines. The source sets the initial conditions from each
     # participant's own pre-treatment data; the typical values are the
     # HUSTLE cohort baseline means.
-    lbl_rbc <- log(2.777); label("Baseline red blood cell count Ne(0) (10^12 cells/L)") # Pandey 2022 Table 1: RBC at baseline 2.777 x 10^6 cells/uL
-    lbl_mcv <- log(85.34); label("Baseline mean cell volume Vm0 (fL)") # Pandey 2022 Table 1: MCV at baseline 85.34 fL
-    lbl_fm <- log(8.004 / 100 * 29.76); label("Baseline mean cell fetal hemoglobin Fm(0) (pg)") # Pandey 2022 Table 1 baseline HbF 8.004% x MCH 29.76 pg via Pandey 2023 Eq. S.1
+    lrbase_rbc <- log(2.777); label("Baseline red blood cell count Ne(0) (10^12 cells/L)") # Pandey 2022 Table 1: RBC at baseline 2.777 x 10^6 cells/uL
+    lrbase_mcv <- log(85.34); label("Baseline mean cell volume Vm0 (fL)") # Pandey 2022 Table 1: MCV at baseline 85.34 fL
+    lrbase_fm <- log(8.004 / 100 * 29.76); label("Baseline mean cell fetal hemoglobin Fm(0) (pg)") # Pandey 2022 Table 1 baseline HbF 8.004% x MCH 29.76 pg via Pandey 2023 Eq. S.1
   })
 
   model({
@@ -224,9 +224,9 @@ Pandey_2023_hydroxyurea <- function() {
     hill_hbf <- exp(lhill_hbf)
     kdf <- exp(lkdf)
 
-    bl_rbc <- exp(lbl_rbc)
-    bl_mcv <- exp(lbl_mcv)
-    bl_fm <- exp(lbl_fm)
+    bl_rbc <- exp(lrbase_rbc)
+    bl_mcv <- exp(lrbase_mcv)
+    bl_fm <- exp(lrbase_fm)
 
     # Plasma volume (Text S2 Eqs. S.4-S.6); Nadler height term in metres.
     vb <- (1 - SEXF) * (0.3669 * (HT / 100)^3 + 0.03219 * WT + 0.6041) +

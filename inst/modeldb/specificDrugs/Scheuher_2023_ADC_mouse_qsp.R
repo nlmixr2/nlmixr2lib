@@ -152,7 +152,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     lVtumor_max <- fixed(log(5e-3)); label("Maximum tumor volume V_tumor_max (L)")     # Table S2c: 5e-3 L (assumed)
     lVtumor_i <- log(2e-4); label("Initial tumor volume V_tumor_i (L)")                # 200 mm^3 typical mouse xenograft start (2e-4 L = 200 mm^3)
 
-    lkkillmax <- log(0.31 / 24); label("Maximum tumor kill rate kkill_max; N87+T-DM1 (1/h)")  # Table S2c N87+T-DM1: 0.31 /day = 0.01292 /h
+    lkkill_max <- log(0.31 / 24); label("Maximum tumor kill rate kkill_max; N87+T-DM1 (1/h)")  # Table S2c N87+T-DM1: 0.31 /day = 0.01292 /h
     ltau      <- log(0.25 * 24); label("Kill transduction delay tau; N87+T-DM1 (h)")           # Table S2c: 0.25 day = 6 hour
     lkc50     <- log(485); label("Kill half-max concentration kc50; N87+T-DM1 (nM)")               # Table S2c: 485 nM
     lnHill    <- fixed(log(1)); label("Hill coefficient n_Hill - N87+T-DM1 (unitless)")                        # Table S2c: 1
@@ -213,7 +213,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     Vtumor_max <- exp(lVtumor_max)
     Vtumor_i   <- exp(lVtumor_i)
 
-    kkillmax <- exp(lkkillmax)
+    kkill_max <- exp(lkkill_max)
     tau_kill <- exp(ltau)
     kc50     <- exp(lkc50)
     nHill    <- exp(lnHill)
@@ -355,7 +355,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     Cpl_intra <- (pl_cyto_tumor + tpl_cyto_tumor) / Vint_tumor
 
     # Hill kill rate on proliferating N1 cells
-    kkill <- kkillmax * Cpl_intra^nHill / (kc50^nHill + Cpl_intra^nHill)
+    kkill <- kkill_max * Cpl_intra^nHill / (kc50^nHill + Cpl_intra^nHill)
 
     # Simeoni-style growth rate: exp for small tumors, transitioning to linear
     Nmax <- (1 - eps_pl) * Vtumor_max / Vcell

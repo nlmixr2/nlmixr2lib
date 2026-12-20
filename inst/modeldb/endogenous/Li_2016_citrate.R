@@ -24,7 +24,7 @@ Li_2016_citrate <- function() {
     lvc <- log(259); label("Central distribution volume Vd (mL/kg)") # Table 1 'Vd' = 259 mL/kg [242-281]
     lka <- log(0.02); label("First-order oral absorption rate constant kabs (1/min)") # Table 1 'kabs' = 0.02 per min [0.01-0.04]
     lfdepot <- log(0.37); label("Oral citrate bioavailability F (fraction)") # Table 1 'F' = 0.37 [0.20-0.64]
-    lbl_citrate <- log(0.13); label("Baseline plasma citrate Cp(0) (mmol/L)") # Table 1 'Cp(0)' = 0.13 mM [0.11-0.14]
+    lrbase_citrate <- log(0.13); label("Baseline plasma citrate Cp(0) (mmol/L)") # Table 1 'Cp(0)' = 0.13 mM [0.11-0.14]
 
     qh <- fixed(20); label("Hepatic blood flow Qh (mL/min/kg)") # Methods, Eq. 4 text: 'Qh ... is 20 mL/min/kg' (ref 22)
     f_plasma <- fixed(0.55); label("Volume fraction of plasma in whole blood fp (fraction)") # Methods, Eq. 4 text: 'fp is 55%'
@@ -38,7 +38,7 @@ Li_2016_citrate <- function() {
     vc <- exp(lvc)
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
-    bl_citrate <- exp(lbl_citrate)
+    bl_citrate <- exp(lrbase_citrate)
 
     # Eq. 4: hepatic clearance of plasma citrate, CLh = Qh * fp * (0.97 - F)
     # (6.60 mL/min/kg, ~85% of CLelim, at the typical values).

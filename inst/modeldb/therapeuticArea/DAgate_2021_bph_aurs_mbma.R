@@ -185,7 +185,7 @@ DAgate_2021_bph_aurs_mbma <- function() {
     # 100 000 subjects) [day-1]' = 7.78, i.e. 7.78e-5 events per subject per
     # day; 7.78e-5 * 365.25 = 2.84 percent per year, the incidence Results 3.3
     # quotes for the baseline hazard.
-    llam_haz <- log(7.78e-5); label("Baseline hazard of first AUR/S for a placebo patient at the median covariates (1/day)") # Table 3: 7.78 per 100 000 subjects per day (RSE 6%, 95% CI 6.86-8.70)
+    lhaz_base <- log(7.78e-5); label("Baseline hazard of first AUR/S for a placebo patient at the median covariates (1/day)") # Table 3: 7.78 per 100 000 subjects per day (RSE 6%, 95% CI 6.86-8.70)
 
     # Covariate and treatment effects, entered as log hazard ratios. Table 3
     # prints the hazard ratios; Methods 2.3 Equation 2 defines HR = exp(beta)
@@ -227,7 +227,7 @@ DAgate_2021_bph_aurs_mbma <- function() {
 
     # Exponential (time-constant) hazard, Methods 2.3 density lambda *
     # exp(-lambda * t), and the survival function S(t) = exp(-H(t)).
-    hazard <- exp(llam_haz + lp_cov + lp_trt)
+    hazard <- exp(lhaz_base + lp_cov + lp_trt)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)
