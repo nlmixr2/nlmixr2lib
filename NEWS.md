@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Campagne 2018 tacrolimus ([doi:10.1002/jcph.1118](https://doi.org/10.1002/jcph.1118)) -- stable adult Black and White kidney transplant recipients (CYP3A5*3/*6/*7 metabolic composite on CL/F).
+- Add Cheng 2020 gold nanoparticle PBPK models, healthy and tumor-bearing ([doi:10.1021/acsnano.9b08142](https://doi.org/10.1021/acsnano.9b08142)) -- healthy BALB/c mice (13 nm PEG-AuNP) and tumor-bearing mice (31 nm PPAA-cetuximab AuNP).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
