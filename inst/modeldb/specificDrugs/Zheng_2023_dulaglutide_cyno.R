@@ -47,7 +47,7 @@ Zheng_2023_dulaglutide_cyno <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    bwcfb = list(
+    bw_pctcfb = list(
       analyte = "body weight, percent change from baseline",
       units = "%",
       specimen = "not applicable",
@@ -101,7 +101,7 @@ Zheng_2023_dulaglutide_cyno <- function() {
     # Compound H model), so each SD is the square root of the printed value.
     addSd <- 14.2; label("Additive residual error, dulaglutide concentration (ng/mL)") # Table 1 'Additive (for PK)' 201 (RSE 34%) = variance; sqrt(201) = 14.2
     addSd_energyintakecfb <- 9.50; label("Additive residual error, percent change in energy intake (%)") # Table 1 'Additive (for FI)' 90.2 (RSE 14%) = variance; sqrt(90.2) = 9.50
-    addSd_bwcfb <- 0.608; label("Additive residual error, percent change in body weight (%)") # Table 1 'Additive (for BW)' 0.37 (RSE 28%) = variance; sqrt(0.37) = 0.608
+    addSd_bw_pctcfb <- 0.608; label("Additive residual error, percent change in body weight (%)") # Table 1 'Additive (for BW)' 0.37 (RSE 28%) = variance; sqrt(0.37) = 0.608
   })
 
   model({
@@ -127,12 +127,12 @@ Zheng_2023_dulaglutide_cyno <- function() {
 
     # Equations 4-6: dW = percent change in body weight; dEE = eps * dW;
     # dEI = E - kcomp * dW; rho * d(dW)/dt = dEI - dEE
-    eecfb <- eps_ee * bwcfb
-    energyintakecfb <- effect - kcomp_ei * bwcfb
-    d/dt(bwcfb) <- (energyintakecfb - eecfb) / rho_bw
+    eecfb <- eps_ee * bw_pctcfb
+    energyintakecfb <- effect - kcomp_ei * bw_pctcfb
+    d/dt(bw_pctcfb) <- (energyintakecfb - eecfb) / rho_bw
 
     Cc ~ add(addSd)
     energyintakecfb ~ add(addSd_energyintakecfb)
-    bwcfb ~ add(addSd_bwcfb)
+    bw_pctcfb ~ add(addSd_bw_pctcfb)
   })
 }

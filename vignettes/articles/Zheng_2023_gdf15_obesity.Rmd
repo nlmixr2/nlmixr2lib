@@ -44,18 +44,18 @@ All three models share the same equations (Methods, Equations 1-7), in days:
 * Drug effect (Eq. 3 / Eq. 7): `d/dt(effect) = (E_target(Cc) - effect) / tau`,
   with `E_target = Emax * Cc / (Cc + EC50)` for CpdH (`Emax` fixed at -100%,
   Hill coefficient fixed at 1) and `E_target = E_dula * Cc` for dulaglutide.
-* Energy balance (Eq. 4-6), with `bwcfb` the percent change in BW and
+* Energy balance (Eq. 4-6), with `bw_pctcfb` the percent change in BW and
   `energyintakecfb` the percent change in EI:
-  `energyintakecfb = effect - kcomp_ei * bwcfb`,
-  energy expenditure change `eecfb = eps_ee * bwcfb`, and
-  `rho_bw * d/dt(bwcfb) = energyintakecfb - eecfb`.
+  `energyintakecfb = effect - kcomp_ei * bw_pctcfb`,
+  energy expenditure change `eecfb = eps_ee * bw_pctcfb`, and
+  `rho_bw * d/dt(bw_pctcfb) = energyintakecfb - eecfb`.
   The paper's rho, epsilon and kcomp are packaged as `rho_bw`, `eps_ee` and
   `kcomp_ei`; the qualifiers keep them apart from other models' uses of a bare
   `rho` or `eps`.
 
-Weight loss (`bwcfb < 0`) lowers energy expenditure and raises appetite, both
+Weight loss (`bw_pctcfb < 0`) lowers energy expenditure and raises appetite, both
 of which slow the loss; at steady state
-`bwcfb = E / (eps_ee + kcomp_ei)` and `energyintakecfb = eps_ee * bwcfb`.
+`bw_pctcfb = E / (eps_ee + kcomp_ei)` and `energyintakecfb = eps_ee * bw_pctcfb`.
 
 # Population
 
@@ -93,7 +93,7 @@ str(readModelDb("Zheng_2023_compoundh_cyno")()$population)
 | `lkcomp_ei` (kcomp) | log(2.8) | fixed(log(2.8)) | Table 1 ('fixed based on CpdH') |
 | `addSd` (PK) | sqrt(28.2) = 5.31 ug/mL | sqrt(201) = 14.2 ng/mL | Table 1 (printed as variances) |
 | `addSd_energyintakecfb` (%) | sqrt(267) = 16.3 | sqrt(90.2) = 9.50 | Table 1 (printed as variances) |
-| `addSd_bwcfb` (%) | sqrt(2.5) = 1.58 | sqrt(0.37) = 0.608 | Table 1 (printed as variances) |
+| `addSd_bw_pctcfb` (%) | sqrt(2.5) = 1.58 | sqrt(0.37) = 0.608 | Table 1 (printed as variances) |
 
 The human CpdH projection uses the monkey CpdH values above with
 `lcl = log(4.4 * (90 / 9)^(0.75 - 1)) = log(2.474)` and `lvc = log(16.7)`
@@ -109,7 +109,7 @@ group reproduces the published mean model fits. Residual error is removed with
 dose_days <- seq(0, by = 7, length.out = 12)
 obs_grid <- seq(0, 112, by = 0.25)
 
-# The monkey models declare three endpoints (Cc, energyintakecfb, bwcfb), so
+# The monkey models declare three endpoints (Cc, energyintakecfb, bw_pctcfb), so
 # rxode2 needs a `dvid` on the observation rows; with `dvid = 1L` on the
 # ODE-state `central` every endpoint is returned as a column of each row.
 make_events <- function(id, dose, treatment, doses = dose_days, grid = obs_grid) {
@@ -150,8 +150,8 @@ sim_cpdh$treatment <- factor(
   levels = c("0.048 mg/kg CpdH", "0.16 mg/kg CpdH", "1.6 mg/kg CpdH")
 )
 stopifnot(
-  !anyNA(sim_cpdh[, c("Cc", "energyintakecfb", "bwcfb")]),
-  !anyNA(sim_dula[, c("Cc", "energyintakecfb", "bwcfb")])
+  !anyNA(sim_cpdh[, c("Cc", "energyintakecfb", "bw_pctcfb")]),
+  !anyNA(sim_dula[, c("Cc", "energyintakecfb", "bw_pctcfb")])
 )
 ```
 
@@ -175,10 +175,10 @@ sim_cpdh |>
 ```{r figure-4bc, fig.width = 7, fig.height = 6}
 # Replicates Figures 4b and 4c of Zheng 2023.
 sim_cpdh |>
-  dplyr::select(time, treatment, energyintakecfb, bwcfb) |>
-  tidyr::pivot_longer(c(energyintakecfb, bwcfb)) |>
+  dplyr::select(time, treatment, energyintakecfb, bw_pctcfb) |>
+  tidyr::pivot_longer(c(energyintakecfb, bw_pctcfb)) |>
   dplyr::mutate(name = factor(
-    name, levels = c("energyintakecfb", "bwcfb"),
+    name, levels = c("energyintakecfb", "bw_pctcfb"),
     labels = c("(b) Energy intake, % change from baseline",
                "(c) Body weight, % change from baseline")
   )) |>
@@ -202,10 +202,10 @@ baseline during washout while weight is still below baseline.
 ```{r figure-5, fig.width = 7, fig.height = 7}
 # Replicates Figures 5a-c of Zheng 2023.
 sim_dula |>
-  dplyr::select(time, Cc, energyintakecfb, bwcfb) |>
+  dplyr::select(time, Cc, energyintakecfb, bw_pctcfb) |>
   tidyr::pivot_longer(-time) |>
   dplyr::mutate(name = factor(
-    name, levels = c("Cc", "energyintakecfb", "bwcfb"),
+    name, levels = c("Cc", "energyintakecfb", "bw_pctcfb"),
     labels = c("(a) Serum dulaglutide (ng/mL)",
                "(b) Energy intake, % change from baseline",
                "(c) Body weight, % change from baseline")
@@ -230,13 +230,13 @@ ev_hum <- make_events(
 sim_hum <- rxode2::rxSolve(
   mod_hum, events = ev_hum, keep = "treatment", atol = 1e-10, rtol = 1e-10
 ) |> as.data.frame()
-stopifnot(!anyNA(sim_hum[, c("Cc", "energyintakecfb", "bwcfb")]))
+stopifnot(!anyNA(sim_hum[, c("Cc", "energyintakecfb", "bw_pctcfb")]))
 
 sim_hum |>
-  dplyr::select(time, energyintakecfb, bwcfb) |>
+  dplyr::select(time, energyintakecfb, bw_pctcfb) |>
   tidyr::pivot_longer(-time) |>
   dplyr::mutate(name = dplyr::recode(
-    name, energyintakecfb = "Energy intake", bwcfb = "Body weight"
+    name, energyintakecfb = "Energy intake", bw_pctcfb = "Body weight"
   )) |>
   ggplot(aes(time / 7, value, colour = name)) +
   geom_hline(yintercept = 0, linetype = "dotted") +
@@ -290,7 +290,7 @@ stopifnot(max(abs(dn[[2]] / dn[[4]] - 1)) < 1e-6,
 Once the response has reached its periodic steady state, the time average of
 every derivative over a dosing interval is zero, so Equations 3-6 give two
 exact identities on interval averages: `mean(energyintakecfb) = epsilon *
-mean(bwcfb)` and `mean(E_target) = (epsilon + kcomp) * mean(bwcfb)`. This is
+mean(bw_pctcfb)` and `mean(E_target) = (epsilon + kcomp) * mean(bw_pctcfb)`. This is
 the relation the Discussion uses ("steady-state reduction in BW ... equal to
 the initial percentage reductions in EI divided by (epsilon + kcomp)"). The
 52-week human projection is long enough to test it.
@@ -298,7 +298,7 @@ the initial percentage reductions in EI divided by (epsilon + kcomp)"). The
 ```{r steady-state-identities}
 last_wk <- sim_hum |> dplyr::filter(time >= 357, time < 364)
 m_ei <- mean(last_wk$energyintakecfb)
-m_bw <- mean(last_wk$bwcfb)
+m_bw <- mean(last_wk$bw_pctcfb)
 m_et <- mean(last_wk$e_target)
 c(mean_EI = m_ei, mean_BW = m_bw, mean_Etarget = m_et,
   EI_over_eps_BW = m_ei / (3.1 * m_bw),
@@ -332,9 +332,9 @@ hum_last <- sim_hum |> dplyr::filter(time >= 357, time < 364)
 checks <- tibble::tribble(
   ~Quantity, ~Source, ~Published, ~Simulated, ~Tolerance,
   "CpdH 1.6 mg/kg: BW day 84 (%)", "Fig 4c curve", -15,
-    at(sim_cpdh, 84, cyno_16)$bwcfb, 1.5,
+    at(sim_cpdh, 84, cyno_16)$bw_pctcfb, 1.5,
   "CpdH 0.16 mg/kg: BW day 84 (%)", "Fig 4c curve", -8,
-    at(sim_cpdh, 84, cyno_016)$bwcfb, 1.5,
+    at(sim_cpdh, 84, cyno_016)$bw_pctcfb, 1.5,
   "CpdH 1.6 mg/kg: EI day 84 (%)", "Fig 4b curve", -48,
     at(sim_cpdh, 84, cyno_16)$energyintakecfb, 5,
   "CpdH 0.16 mg/kg: EI day 84 (%)", "Fig 4b curve", -25,
@@ -349,9 +349,9 @@ checks <- tibble::tribble(
   "Dulaglutide: steady-state peak (ng/mL)", "Fig 5a curve", 178,
     max(dula_ss$Cc), 18,
   "Dulaglutide: BW day 84 (%)", "Fig 5c curve", -3.6,
-    at(sim_dula, 84)$bwcfb, 0.6,
+    at(sim_dula, 84)$bw_pctcfb, 0.6,
   "Human CpdH 0.15 mg/kg: BW week 52 (%)", "Results text '~10% BW loss'", -10,
-    mean(hum_last$bwcfb), 1,
+    mean(hum_last$bw_pctcfb), 1,
   "Human CpdH 0.15 mg/kg: EI week 52 (%)", "Results text '~30% EI reduction'", -30,
     mean(hum_last$energyintakecfb), 3,
   "Human CpdH 0.15 mg/kg: EI nadir (%)", "Fig 6d curve", -44,
@@ -374,7 +374,7 @@ reproduced here. Its headline result can still be checked from the
 steady-state identity above: with the observed human steady-state
 concentration band of 73-114 ng/mL (Figure 6a dashed lines, digitised by the
 maintainers), a steady concentration in that band gives
-`bwcfb = E_dula * C / (epsilon + kcomp)`:
+`bw_pctcfb = E_dula * C / (epsilon + kcomp)`:
 
 ```{r dula-human-steady-state}
 c_band <- c(Cmin_ss = 73, Cmax_ss = 114)

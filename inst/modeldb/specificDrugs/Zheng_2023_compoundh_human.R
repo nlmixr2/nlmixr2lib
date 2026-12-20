@@ -45,7 +45,7 @@ Zheng_2023_compoundh_human <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    bwcfb = list(
+    bw_pctcfb = list(
       analyte = "body weight, percent change from baseline",
       units = "%",
       specimen = "not applicable",
@@ -106,8 +106,8 @@ Zheng_2023_compoundh_human <- function() {
     e_target <- emax * Cc^hill / (Cc^hill + ec50^hill)
     d/dt(effect) <- (e_target - effect) / mtt
 
-    eecfb <- eps_ee * bwcfb
-    energyintakecfb <- effect - kcomp_ei * bwcfb
-    d/dt(bwcfb) <- (energyintakecfb - eecfb) / rho_bw
+    eecfb <- eps_ee * bw_pctcfb
+    energyintakecfb <- effect - kcomp_ei * bw_pctcfb
+    d/dt(bw_pctcfb) <- (energyintakecfb - eecfb) / rho_bw
   })
 }

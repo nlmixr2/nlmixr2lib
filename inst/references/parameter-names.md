@@ -201,25 +201,44 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs`, `rco`, `gpib` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
+| diabetes | `diab`, `nodiab` | entry below (`DIS_DIAB` = 1 / 0) |
+| absorption shape | `splitpeak` | entry below (`ABS_SPLITPEAK` = 1) |
+| CAH subtype | `salt_wasting` | entry below (`DIS_CAH_SALT_WASTING` = 1) |
+| feeding state | `fasted`, `fed` | entry below (`FED` = 0 / 1) |
 | renal status | `arf`, `nrf` | entry below (`DIS_ARF` = 1 / 0) |
 | survival | `died`, `surv` | entry below (`DEATH_NEONATAL` or another `DEATH_` indicator = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
-| formulation | `odt`, `tablet`, and every `FORM_<X>` covariate as `<x>` | entry below plus covariate-columns.md |
+| formulation | `odt`, `tablet`, `capsule`, `ir`, `sr`, and every `FORM_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
+| RECIST measurability | `measurable`, `nonmeasurable` | entry below (`RECIST_NONMEASURABLE` = 0 / 1) |
+| TB outcome risk | `risk_low`, `risk_moderate`, `risk_high` | entry below (`TB_OUTCOME_RISK_LOW` / `TB_OUTCOME_RISK_HIGH`; moderate = both 0) |
+| intervention period | `before`, `after` | entry below (the period indicator, e.g. `CONMED_ALBUMIN` = 0 / 1) |
+| treatment arm | `drug`, `placebo` | entry below (`PLACEBO` = 0 / 1) |
+| hyaluronidase co-administration | `hyaluronidase`, `nohyaluronidase` | entry below (`CONMED_HYALURONIDASE` = 1 / 0) |
+| age band | `neonate`, `infant`, `child`, `adult` | entry below (patient age band, or the age band an extracorporeal device is sized for; e.g. `CIRCUIT_SIZE_*`) |
+| circuit coating | `pmea`, `nopmea` | entry below (`CIRCUIT_COATING_PMEA` = 1 / 0) |
+| species | `human`, `mouse` | entry below |
+| dose level | `dose<N><unit>`, a fitted dose level carrying its unit token (`lfdepot_dose10mgkg` / `lfdepot_dose15mgkg` / `lfdepot_dose20mgkg` / `lfdepot_dose40mgkg` in `Ernest_2023_rifampicin_mouse.R`, `lfdepot_dose3mgkg` in `Ernest_2023_delamanid_mouse.R`; the unit token is required so a 50-unit dose level cannot collide with the dose-axis constant `<param>_dose50`, and a decimal dose uses `p` as in `dose2p5mgkg`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
 read together (`lcl_hcc` with `TUMTP_HCC`, `lfdepot_micp220` with
-`STUDY_MICP220`, `lka_odt` with `FORM_ODT`). Ratifying a new tumour type, route,
-study or formulation covariate therefore also ratifies its level. A level for
-the complement of an indicator (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or
-for a stratifier with no covariate family takes a `stratum-level` entry here.
-The population, assay, sampling-design, time-window and mixture-class
-stratifiers were ratified 2026-12-02; the formulation stratifier was ratified
-2026-12-19. A level that names a further assay of the same kind (another
-immunoassay or chromatographic method) joins the assay entry. A new
-**stratifier** -- age band, centre, sampling site (venous vs capillary),
-feeding state -- is a new family and needs a maintainers' ruling before use;
-`checkModelConventions()` will not read a level it does not know.
+`STUDY_MICP220`, `lka_odt` with `FORM_ODT`). Ratifying a new tumour type,
+route, study or formulation covariate therefore also ratifies its level. A
+level for the complement of an indicator (`male`, `ada_neg`,
+`nsclc_nonsquam`, `im`, `adult`, `nopmea`) or for a stratifier with no
+covariate family takes a `stratum-level` entry here. The population, assay,
+sampling-design, time-window and mixture-class stratifiers were ratified
+2026-12-02; the diabetes and feeding-state stratifiers 2026-12-07. A level that names a
+further assay of the same kind (another immunoassay or chromatographic method)
+joins the assay entry. A new **stratifier** -- age band, centre, formulation,
+sampling site (venous vs capillary) -- is a new family and needs a maintainers' ruling
+before use; `checkModelConventions()` will not read a level it does not know.
+Treatment arm, hyaluronidase co-administration, RECIST measurability, TB
+outcome risk, intervention period, renal status and survival were ratified
+2026-12-10, and formulation, age band, circuit coating, species and the
+dose-level stratifier (`dose<N><unit>`, selected by the corresponding
+`DOSE_<DRUG>_<UNITS>` covariate) 2026-12-19, so those are registered families
+rather than names awaiting a ruling.
 `plasma` cannot be a level: it is already a registered output suffix
 (`Cc_plasma`), so a plasma-vs-blood split names its outputs instead.
 
@@ -284,12 +303,47 @@ feeding state -- is a new family and needs a maintainers' ruling before use;
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### odt, tablet (**formulation stratum levels**)
+### diab, nodiab (**diabetes stratum levels**)
+- **Type:** stratum-level (diabetes)
+- **Role:** Subgroup of a parameter estimated separately in patients with (`diab`, `DIS_DIAB` = 1) and without (`nodiab`, `DIS_DIAB` = 0) diabetes mellitus.
+- **Source aliases:** `DM(+)` / `DM(-)` -- Park 2021 Table 3.
+- **Example models:** `Park_2021_acute_ischemic_stroke_mrs.R` (`emax_nodiab` / `emax_diab`, the typical disease-progression Emax of the modified Rankin Scale without and with diabetes, 0.445 and 0.322, each paired with the shared additive infarct-growth and NIHSS effects).
+- **Notes:** `diab` is the lower-cased remainder of the selecting indicator `DIS_DIAB`, and `nodiab` its complement. Only the diabetes split is ratified; another comorbidity used as a stratifier needs its own ruling rather than reading `DIS_<X>` as a family.
+
+---
+
+### splitpeak (**absorption-shape stratum level**)
+- **Type:** stratum-level (absorption shape)
+- **Role:** Subgroup of an absorption parameter estimated separately in subjects whose observed profile has the split-peak shape (`ABS_SPLITPEAK` = 1).
+- **Source aliases:** `KA S`, `KTR S` (Jaber 2021 control-stream THETA labels).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (`lka_splitpeak` = log(7.6) 1/h beside the first-order-shape `lka` = log(3.3); `lktr_splitpeak` = log(5.2) 1/h beside the Erlang-shape `lktr` = log(8.2)).
+- **Notes:** The maintainers ratified the authors' parameterisation for the founding model, in which the reference shape keeps the bare name, rather than the symmetric form used by the other stratifiers: the bare `lka` belongs to the first-order shape and the bare `lktr` to the Erlang shape, so no single level names the complement.
+
+### salt_wasting (**CAH-subtype stratum level**)
+- **Type:** stratum-level (CAH subtype)
+- **Role:** Subgroup of a parameter estimated separately in salt-wasting congenital adrenal hyperplasia (`DIS_CAH_SALT_WASTING` = 1); the simple-virilizing subtype keeps the bare name.
+- **Source aliases:** `SW`, `CORT SW` (Jaber 2021 control-stream THETA label).
+- **Example models:** `Jaber_2021_hydrocortisone.R` (`lkin_salt_wasting` = log(1.15) beside the simple-virilizing `lkin` = log(3.26)).
+- **Notes:** Ratified by the maintainers with the Jaber 2021 hydrocortisone extraction, keeping the authors' parameterisation (reference subtype on the bare name).
+
+---
+
+### fasted, fed (**feeding-state stratum levels**)
+- **Type:** stratum-level (feeding)
+- **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time or lag time.
+- **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4).
+- **Example models:** `Chan_2021_gdc0334.R` (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`), `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`).
+- **Notes:** Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat) pooled into one fed level take `fed`; a model that estimates them separately needs a further ruling.
+
+---
+
+### capsule, odt, tablet (**formulation stratum levels**)
 - **Type:** stratum-level (formulation)
-- **Role:** Subgroup of a parameter (typically absorption rate `lka` or bioavailability `lfdepot`) or residual error estimated separately for an orodispersible tablet (`odt`, `FORM_ODT` = 1) or conventional tablet (`tablet`, `FORM_TABLET` = 1, or the reference tablet comparator when `FORM_ODT` = 0). Every other `FORM_<X>` covariate in covariate-columns.md supplies the level `<x>` once `formulation = "FORM_"` is wired into `R/conventions.R::stratumCovariateFamilies`.
+- **Role:** Subgroup of a parameter (typically absorption rate `lka` or bioavailability `lfdepot`) or residual error estimated separately for an orodispersible tablet (`odt`, `FORM_ODT` = 1), conventional tablet (`tablet`, `FORM_TABLET` = 1, or the reference tablet comparator when `FORM_ODT` = 0) or capsule (`capsule`, `FORM_CAPSULE` = 1), typically on `ltlag`, `lka`, `lmtt` or `lfdepot`. Every other `FORM_<X>` covariate in covariate-columns.md supplies the level `<x>` once `formulation = "FORM_"` is wired into `R/conventions.R::stratumCovariateFamilies`.
 - **Source aliases:** `CHILD-IVITAB` / `STROMECTOL` (`ka0` / `ka1`, `F1` / `relF1`) -- Golhen 2024 Table 2 and Supplementary S10 Monolix code; `tablet` -- Knebel 2011 Table IV and Eq. 6.
+  - `tablet` / `capsule`.
 - **Example models:** `Golhen_2024_ivermectin.R` (`lka_odt` / `lka_tablet`, `etalka_odt` / `etalka_tablet`, `lfdepot_odt` / `lfdepot_tablet`, `etalfdepot_odt`, selected by `FORM_ODT`), `Knebel_2011_pantoprazole.R` (`lka_tablet`, `lfdepot_tablet`, selected by `FORM_TABLET`), `Romanski_2024_ritlecitinib.R` (`ltlag_tablet` / `ltlag_capsule`, `lka_tablet` / `lka_capsule`, selected by `FORM_CAPSULE`).
-- **Notes:** Ratified 2026-12-19 (`formulation` stratifier with levels derived from lower-cased `FORM_<X>` remainders). Listing `tablet` explicitly here also marks `tablet` as a formulation level ahead of the niraparib trial indicator `STUDY_TABLET` (`Gaffney_2026_niraparib.R`), which does not use a `_tablet` stratum suffix.
+- **Notes:** Ratified 2026-12-19 (`formulation` stratifier with levels derived from lower-cased `FORM_<X>` remainders). Listing `tablet` explicitly here also marks `tablet` as a formulation level ahead of the niraparib trial indicator `STUDY_TABLET` (`Gaffney_2026_niraparib.R`), which does not use a `_tablet` stratum suffix. `tab` is not a valid level: it is the registered total-antibody metabolite suffix, and levels stay disjoint from `registeredMetabolites`.
 
 ---
 
@@ -1205,14 +1259,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Li_2023_ornidazole.R` (founding example; `lcmpr = log(0.58)`, RSE 8.63%, IIV variance 0.327, power effect of time postpartum with exponent 1.37 centred on a back-solved median postpartum sampling time of 54 h).
 - **Notes:** Distinct from the `lkp_<tissue>` partition-coefficient family (including `lkp_milk`) in that `cmpr` is an **estimated popPK parameter** fitted to paired maternal plasma and milk observations, whereas a `kp` is a physicochemically predicted or literature-fixed partition constant used inside a mechanistic distribution model. Use `cmpr` when the paper estimates a concentration ratio as a model parameter; use `kp_milk` when the paper supplies a milk:plasma partition coefficient as a mechanistic input to a milk compartment. Use an AUC-based ratio name only if the paper actually parameterises the model on an exposure ratio -- Li 2023 reports `MPRauc` as a derived simulation **output**, not a model parameter, and it is deliberately not encoded. Pair with the `Cmilk` observable and the `propSd_Cmilk` residual.
 
-### lkp_adipose, lkp_brain, lkp_caseum_inner, lkp_caseum_outer, lkp_fat, lkp_heart, lkp_intestine, lkp_kidney, lkp_lesion, lkp_lesion_inner, lkp_lesion_outer, lkp_liver, lkp_lung, lkp_milk, lkp_muscle, lkp_other, lkp_rapidly_perfused, lkp_red_marrow, lkp_reproductive_organ, lkp_rest, lkp_skin, lkp_slowly_perfused, lkp_spleen, lkp_trachea, lkp_yellow_marrow (**canonical log-transformed tissue-to-plasma partition coefficients**)
+### lkp_adipose, lkp_alveolar, lkp_brain, lkp_bronchi, lkp_fat, lkp_heart, lkp_intestine, lkp_kidney, lkp_liver, lkp_lung, lkp_milk, lkp_monolayer, lkp_muscle, lkp_other, lkp_rapidly_perfused, lkp_red_marrow, lkp_reproductive_organ, lkp_rest, lkp_skin, lkp_slowly_perfused, lkp_spleen, lkp_trachea, lkp_yellow_marrow, lkp_caseum_inner, lkp_caseum_outer, lkp_lesion, lkp_lesion_inner, lkp_lesion_outer (**canonical log-transformed tissue-to-plasma partition coefficients**)
 - **Type:** log-transformed-pk
 - **Role:** Log of the tissue-to-plasma (or tissue-to-blood) partition coefficient Kp for one named anatomical tissue, i.e. the equilibrium ratio of tissue concentration to plasma (or blood) concentration. Unitless. The family shape is `lkp_<tissue>`, where `<tissue>` is the same lowercase anatomical token used for the corresponding PBPK compartment name, so `lkp_liver` is the partition coefficient of the `liver` compartment. Each drives the perfusion- or permeability-limited distribution term for its tissue (e.g. `d/dt(liver) <- q_liver * (Cc - liver / vliver / kp_liver) -...`). The bare counterparts inside `model()` are `kp_<tissue>`, registered below. Usually fixed from the source paper's physicochemical predictions (Rodgers-Rowland, Poulin-Theil) or measured tissue:plasma ratios, but may be estimated when the paper fits them.
 - **Source aliases:**
   - `Kp` -- near-universal PBPK notation, subscripted by tissue in the source tables.
   - `Kt` / `Ptp` -- tissue:plasma partition notation used by some perfusion-limited PBPK papers.
 - **Example models:** `Levitt_2005_propofol_pbpk.R` (`lkp_adipose`, `lkp_brain`, `lkp_liver`, `lkp_intestine`, `lkp_rest`), `Mi_2023_cefquinome_pbpk.R` (`lkp_liver`, `lkp_kidney`, `lkp_lung`, `lkp_muscle`, `lkp_other`), `Kang_2023_artesunate_hamster_pbpk.R` and `Kang_2023_pyronaridine_hamster_pbpk.R` (`lkp_lung`, `lkp_trachea`, `lkp_other`, plus metabolite-suffixed `lkp_lung_dihydroart` etc.), `Tan_2021_cefadroxil_mouse_pbpk.R` and its rat / human siblings (thirteen tissues including `lkp_reproductive_organ`, `lkp_red_marrow` and `lkp_yellow_marrow`, the GastroPlus default tissues), `Amice_2021_nicotine_pbpk.R` (`lkp_fat`, `lkp_slowly_perfused`, `lkp_rapidly_perfused` for the `a_fat` / `a_slowly_perfused` / `a_rapidly_perfused` compartments, plus cotinine-suffixed `lkp_fat_cot` etc.), `TarnokiZach_2023_tb501_invitro.R` (`lkp_monolayer`, the cell-membrane partition coefficient of the `monolayer_slab<n>` chain, `Kcell` = 250), `Himstedt_2020_lung_retention_rat.R` (drug-suffixed `lkp_trachea_<drug>`, `lkp_bronchi_<drug>`, `lkp_alveolar_<drug>`, estimated per drug and tissue).
-- **Notes:** This entry formally registers a family that had been de-facto in use across the PBPK model files listed above since before the register existed; the members enumerated in the heading are those currently used, and a new anatomical tissue may be added to the heading without a fresh naming ruling so long as `<tissue>` matches the canonical compartment name in `compartment-names.md`. `lkp_milk` is the lactation member: the milk:plasma partition coefficient for mechanistic milk-compartment models. Distinct from `lkpu<n>`, which is a *cluster*-indexed unbound partition coefficient shared by several tissues rather than one named organ, and from `sf<n>`, which scales a predicted Kpu rather than replacing it. Distinct from `lcmpr` above, which is an estimated popPK milk:plasma **concentration ratio** rather than a mechanistic partition constant. Two existing names collide on prefix but are NOT members of this family and must not be read as partition coefficients: `lkp_f` and `lkp_hb` in `Li_2015_taspoglutide_mbma.R` are placebo-response rate constants for fasting plasma glucose and HbA1c, and `lkpin` / `lkpout` are precursor-pool turnover rate constants. Family registered 2026-08-05 alongside the Li 2023 ornidazole extraction; extended 2026-12-19 to tuberculosis lung-lesion penetration ratios (`lkp_lesion`, `lkp_lesion_outer`, `lkp_lesion_inner`, `lkp_caseum_outer`, `lkp_caseum_inner` alongside `lkp_lung` in `Strydom_2024_tbi223_combination.R` and `Strydom_2024_linezolid_combination.R`).
+- **Notes:** This entry formally registers a family that had been de-facto in use across the PBPK model files listed above since before the register existed; the members enumerated in the heading are those currently used, and a new anatomical tissue may be added to the heading without a fresh naming ruling so long as `<tissue>` matches the canonical compartment name in `compartment-names.md`. `lkp_milk` is the lactation member: the milk:plasma partition coefficient for mechanistic milk-compartment models. `lkp_monolayer` is the in-vitro member: its reference phase is the culture medium, not plasma -- it is the equilibrium ratio of drug concentration in the apical membrane of a cell monolayer to that in the adjacent `apical` medium (Tarnoki-Zach 2023 Equation 19, `Kcell`), and `<tissue>` is the stem of the `monolayer_slab<n>` chain. Distinct from `lkpu<n>`, which is a *cluster*-indexed unbound partition coefficient shared by several tissues rather than one named organ, and from `sf<n>`, which scales a predicted Kpu rather than replacing it. Distinct from `lcmpr` above, which is an estimated popPK milk:plasma **concentration ratio** rather than a mechanistic partition constant. Two existing names collide on prefix but are NOT members of this family and must not be read as partition coefficients: `lkp_f` and `lkp_hb` in `Li_2015_taspoglutide_mbma.R` are placebo-response rate constants for fasting plasma glucose and HbA1c, and `lkpin` / `lkpout` are precursor-pool turnover rate constants. Family registered 2026-08-05 alongside the Li 2023 ornidazole extraction; extended 2026-12-19 to tuberculosis lung-lesion penetration ratios (`lkp_lesion`, `lkp_lesion_outer`, `lkp_lesion_inner`, `lkp_caseum_outer`, `lkp_caseum_inner` alongside `lkp_lung` in `Strydom_2024_tbi223_combination.R` and `Strydom_2024_linezolid_combination.R`).
 
 ### lrate_lung, lrate_lesion, lrate_lesion_outer, lrate_lesion_inner, lrate_caseum, lrate_caseum_outer, lrate_caseum_inner (**canonical log-transformed plasma-to-site penetration rate constants**)
 - **Type:** log-transformed-pk
@@ -2505,7 +2559,7 @@ The form is valid only over the time span the source studied.
 - **Example models:** `Li_2023_ornidazole.R` (founding example).
 - **Notes:** See `lcmpr` above for the distinction from the `kp_<tissue>` partition-coefficient family and for why an AUC-based ratio is not encoded as a model parameter.
 
-### kp_adipose, kp_bone, kp_brain, kp_caseum_inner, kp_caseum_outer, kp_cerebellum, kp_choroid_plexus, kp_cortex, kp_csf, kp_fat, kp_gut, kp_heart, kp_hippocampus, kp_intestine, kp_kidney, kp_lesion, kp_lesion_inner, kp_lesion_outer, kp_liver, kp_lnode, kp_lung, kp_milk, kp_muscle, kp_other, kp_rapidly_perfused, kp_red_marrow, kp_reproductive_organ, kp_rest, kp_skin, kp_slowly_perfused, kp_spleen, kp_striatum, kp_testes, kp_trachea, kp_yellow_marrow (**canonical bare tissue-to-plasma partition coefficients**)
+### kp_adipose, kp_alveolar, kp_bone, kp_brain, kp_bronchi, kp_cerebellum, kp_choroid_plexus, kp_cortex, kp_csf, kp_fat, kp_gut, kp_heart, kp_hippocampus, kp_intestine, kp_kidney, kp_liver, kp_lnode, kp_lung, kp_milk, kp_monolayer, kp_muscle, kp_other, kp_rapidly_perfused, kp_red_marrow, kp_reproductive_organ, kp_rest, kp_skin, kp_slowly_perfused, kp_spleen, kp_striatum, kp_testes, kp_trachea, kp_yellow_marrow, kp_caseum_inner, kp_caseum_outer, kp_lesion, kp_lesion_inner, kp_lesion_outer (**canonical bare tissue-to-plasma partition coefficients**)
 - **Type:** bare-pk
 - **Role:** Bare counterparts of the `lkp_<tissue>` family. Unitless equilibrium ratio of concentration in one named anatomical tissue to concentration in plasma (or blood), used inside `model` either as the exponentiated form of an `ini` entry (`kp_liver <- exp(lkp_liver)`) or as a value computed in place from the source paper's physicochemical prediction equations.
 - **Source aliases:**
@@ -3050,6 +3104,22 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Bienert_2010_heartRate.R` (founding example; `rbase_circ_famp = 0.048`), `Bienert_2010_bodyTemperature.R` (`rbase_circ_famp = 0.00326`).
 - **Notes:** The single-harmonic member, on a baseline level, of the `<param>_circ_famp` family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the `cl_circ_famp_day` entry names the biomarker-baseline generalisation. Linear because the amplitude is a signed fraction estimated on the natural scale. Distinct from `lamp`, which carries an ABSOLUTE amplitude in the state's own units.
 
+### e0_circ_famp (**canonical fractional amplitude of a cosine rhythm on a non-turnover PD baseline**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless signed fractional amplitude of a single-harmonic cosine rhythm that multiplies an algebraic (non-turnover) PD baseline `e0`: `bsl = e0 * (1 + e0_circ_famp * cos(2 * pi * (TCLOCK - tacro) / P))`, where the period `P` is a structural constant chosen by the source paper. Pairs with the acrophase `ltacro` / `tacro` and the baseline `le0` / `e0`.
+- **Source aliases:**
+  - `AMP` -- Guan 2020 Equations 5 and 8 ('Amplitude' in Table 2).
+- **Example models:** `Guan_2020_oxitriptan.R` (founding example; `e0_circ_famp = -0.23` on the serum-cortisol baseline with an 8-h period; the negative sign puts the cosine trough at `tacro`; the eta is multiplicative, `famp <- e0_circ_famp * exp(etae0_circ_famp)`, as the source's Equation 3 applies to every parameter).
+- **Notes:** The `e0` member of the `<param>_circ_famp` family of [[cl_circ_famp_day]], [[kin_circ_famp1]] and [[rbase_circ_famp]]. Use `rbase_circ_famp` when the rhythm sits on the steady-state level `rbase` of a turnover model, and `e0_circ_famp` when it sits on an algebraic baseline `e0` (see `le0`). Linear, never log-transformed, because the amplitude is signed.
+
+### lslope_e0_time, slope_e0_time (**canonical absolute linear time trend of a PD baseline**)
+- **Type:** paper-named-param
+- **Role:** Absolute rate (baseline units per unit time) of a linear trend in an algebraic PD baseline over clock time, `bsl = (e0 - slope_e0_time * (TCLOCK - tacro)) * (<rhythm factor>)`. In the founding model it describes the gradual decline of serum cortisol over the day. Inside `model()` the bare name is `slope_e0_time`. `lslope_e0_time` is used in `ini()` when the source estimates a positive rate with log-normal IIV, and the sign of the trend then sits in the equation.
+- **Source aliases:**
+  - `Trend` -- Guan 2020 Equation 8 and Table 2 ('Trend (ng/mL.h)').
+- **Example models:** `Guan_2020_oxitriptan.R` (founding example; `lslope_e0_time = log(4.16)` ng/mL/h, subtracted from the cortisol baseline `e0` and centred on `tacro`, so the trend also scales the 8-h cosine).
+- **Notes:** The slope token comes first, so that the name is not read as a member of the `cl_time_slope` family, which is a FRACTIONAL (1/time) linear-in-time change on a bare scale. Here the slope is ABSOLUTE, in the units of the baseline per hour. It is not meant to be extrapolated beyond the sampled clock-time window: a linear trend on a circadian quantity drifts without bound. The maintainers ratified the name on 2026-12-07 with the Guan 2020 extraction.
+
 ### cl_circ_famp (**canonical fractional amplitude of a 24-hour cosine rhythm on clearance**)
 - **Type:** paper-named-param
 - **Role:** Dimensionless fractional amplitude of a single-harmonic 24-hour rhythm that multiplies a clearance: `cl(t) = cl * (1 + cl_circ_famp * cos(2 * pi / 24 * (tod - tacro)))`, with `tod` the wall-clock hour of day and the acrophase `ltacro` / `tacro` the hour of maximal clearance. Clearance swings between `cl * (1 - cl_circ_famp)` and `cl * (1 + cl_circ_famp)`.
@@ -3310,6 +3380,30 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Zhang_2016_burosumab.R`.
 - **Notes:** Distinct from [[hill]], which is the sigmoidicity exponent on CONCENTRATION in a
   sigmoid Emax / Imax term. A model may carry both. Sibling of [[cl_time_hill]].
+
+### delta_time_max (**canonical maximum fold increase of a sigmoidal-in-time infected-cell death rate**)
+- **Type:** paper-named-param
+- **Role:** Maximum fold increment of the infected-cell death rate `delta` reached as `t >> delta_t50` in the time-dependent immune form `delta_eff <- (1 + delta_time_max * t^delta_time_hill / (delta_t50^delta_time_hill + t^delta_time_hill)) * delta`. Unitless. Carried bare in `ini()` (the rule of [[cl_time_max]]); a source that estimated its logarithm would use `ldelta_time_emax`.
+- **Source aliases:**
+  - `Imax` -- Cao 2021 Table 1 'Max immune induced cell death rate', printed in day-1 although it multiplies `delta` (SI Results: '175-fold'); `IMAX` in the authors' Monolix file `model_22.txt`.
+- **Example models:** `Cao_2021_covid19_ivdm.R` (founding example; 175, no IIV).
+- **Notes:** Maintainers' ruling 2026-12-07. Member of the sigmoidal-in-time `<param>_time_max` / `<param>_t50` / `<param>_time_hill` family ([[cl_time_max]], [[ec50_time_max]]), applied to the viral-dynamics death rate `delta`. Distinct from `smax_delta` (Dodds 2021), a drug-driven step stimulation of `delta` switched on at an intervention time.
+
+### delta_t50 (**canonical half-time of a sigmoidal-in-time rise of the infected-cell death rate**)
+- **Type:** bare-pk
+- **Role:** Time at which half of [[delta_time_max]] has been reached. Log form `ldelta_t50`, IIV `etaldelta_t50`. Units are the model's time unit.
+- **Source aliases:**
+  - `T50` -- Cao 2021 Table 1 'Time of half immune activation' (days since symptom onset); `T50` in `model_22.txt`.
+- **Example models:** `Cao_2021_covid19_ivdm.R` (founding example; `ldelta_t50 = log(32.6)` days, omega 0.686).
+- **Notes:** Named without a `time` infix because `t50` already denotes a time, matching [[cl_t50]] and [[kin_t50]].
+
+### delta_time_hill (**canonical Hill coefficient of a sigmoidal-in-time rise of the infected-cell death rate**)
+- **Type:** paper-named-param
+- **Role:** Sigmoid steepness exponent on TIME in the [[delta_time_max]] form. Bare in `ini()` by default; `ldelta_time_hill` only where the source estimated its logarithm (the rule of [[cl_time_hill]]).
+- **Source aliases:**
+  - `n` -- Cao 2021 Table 1 'Hill exponent for time-dependent immune suppression'; `N` in `model_22.txt`.
+- **Example models:** `Cao_2021_covid19_ivdm.R` (founding example; 8.18, no IIV).
+- **Notes:** Distinct from [[hill]], the sigmoidicity exponent on concentration. Sibling of [[cl_time_hill]] and [[ec50_time_hill]].
 
 ### q_time_max (**canonical maximum relative increase of a sigmoidal-in-time intercompartmental or transit clearance change**)
 - **Type:** paper-named-param
@@ -3719,6 +3813,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Constitutive, drug-independent first-order death / loss rate of a cell or bacterial population (1 / time): a tumour state, an immune-cell pool, or bacteria dying naturally in a pathogen-kill model. Covariate effects on it are ordinary `e_<cov>_kdeath` terms, as the adjuvant `e_conmed_mpla_kdeath_lung` in `Franck_2021_amoxicillin_mpla_mouse.R`. Founding use: the `- kd * V` loss term of the von Bertalanffy growth law `dV/dt = p * V^(2/3) - kdeath * V`, which is what makes an untreated tumor plateau at the finite carrying volume `(p / kdeath)^3`. Inside `model` the bare name is `kdeath`; the log-transformed `lkdeath` form is used in `ini` because the rate is strictly positive.
 - **Source aliases:**
   - `kd` -- Yates 2023 notation for the von Bertalanffy natural cell-death rate.
+  - `kk` -- Cardilin 2022 notation for the natural kill rate, when no drug or radiation term modulates it.
 - **Example models:** `Yates_2023_tgi_bertalanffy.R` (founding example; `kdeath = 0.004` 1/day, giving an untreated plateau volume of `(0.005 / 0.004)^3 = 1.95` L), `tgi_sat_VonBertalanffy.R`, `tgi_sat_genVonBertalanffy.R` (both templates, retrofitted from `lkd` 2026-08-06), the `Ernest_2023_*_mouse.R` family (bacterial natural death rate `Kd` = 0.41 1/day in a bacterial-infection model; maintainers' ruling 2026-12-10 extends the entry from tumour cells to a bacterial pool), `Nielsen_2007_semimechanistic_antibiotic_pd.R` and the `Nielsen_2011_*` models (`lkdeath`, bacterial natural death), `Franck_2021_amoxicillin_mpla_mouse.R` (`lkdeath_lung`, Franck's "treatment-unrelated killing and natural death rate constant" of lung bacteria), `Cardilin_2022_radiation_radiosensitizer_mouse.R` (`kdeath = 0.34` 1/day; the same rate also moves cells through the three damage compartments, and radiation acts by a separate linear-quadratic transfer, so `kk` here is unmodulated).
 - **Notes:** **Deliberately not named `kd`, and deliberately not merged into `kk`.** The bare `kd` is already this register's canonical for the mechanistic *dissociation* rate constant and is in live use with that meaning (`Kleijn_2011_sugammadex_rocuronium.R`, `Hayashi_2007_omalizumab.R`, `Lowe_2009_omalizumab.R`, `Anbari_2023`); overloading it would give one canonical two incompatible roles. The templates `tgi_sat_VonBertalanffy.R` and `tgi_sat_genVonBertalanffy.R` originally used `lkd` for this concept -- they predated the register and were the collision, not the precedent; both were retrofitted to `lkdeath` / `kdeath` on 2026-08-06, so no model in the library now uses `kd` for a cell-death rate. Note that `lkd` is still correct, and widely used, for the *dissociation* constant (~18 models). Distinct also from Cardilin 2018's `kk`, which is a *drug- or radiation-modulated* kill rate rather than the constitutive loss term encoded here, and from `kdeg` (first-order degradation of a turnover pool, a synthesis/degradation-balance concept rather than a growth-law loss term). Paired with `p`.
 
@@ -3890,7 +3985,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Koh_2025_aspirin.R` (doi:10.2147/DDDT.S533428; k24 = 0.57 1/h, fixed from Dings & Lehr per Koh 2025 reference 14 to aid convergence); `Santiago_2020_buprenorphine.R` (`k_presystemic_central_bupg`, doi:10.3390/pharmaceutics12121226; K14 = 1.29 1/h, glucuronidation of sublingual buprenorphine in the buccal compartment before it reaches the circulation).
 - **Notes:** Distinct from `kmet`, which is SYSTEMIC parent-to-metabolite conversion out of `central`; a model carrying both is precisely how the pre-systemic and systemic contributions are separated.
 
-### k_5fu_form, k_bupg_form, k_dfcr_form, k_dfur_form, k_endox_form, k_gx_form, k_megx_form, k_ndmtam_form, k_norbup_form, k_norbupg_form, k_oatv_form, k_ohtam_form, k_precursor_5fu_form, k_xyl_form (**canonical formation rate constant, named for its destination**)
+### k_5fu_form, k_bupg_form, k_dfcr_form, k_dfur_form, k_dol_form, k_fbal_form, k_gx_form, k_megx_form, k_norbup_form, k_norbupg_form, k_oatv_form, k_peripheral1_dol_form, k_precursor_5fu_form, k_xyl_form, k_endox_form, k_ndmtam_form, k_ohtam_form (**canonical formation rate constant, named for its destination**)
 - **Type:** paper-named-param
 - **Role:** First-order rate constant for formation of a downstream species, named for what it FORMS rather than for the pool it drains. The family shape is `k_<destination>_form`, where `<destination>` is the registered metabolite suffix (or metabolite-suffixed compartment stem) of the species on the receiving side of the flux; the log-transformed primary form is `lk_<destination>_form`. Reached for when a source parameterises a metabolic step as a rate constant on an AMOUNT rather than as a clearance -- typically because the donating pool has no identifiable volume -- and when a cascade carries two or more sequential or parallel formation steps that can only be told apart by their products. Stratum suffixes attach after the family shape (`lk_precursor_5fu_form_ctl` / `lk_precursor_5fu_form_sdt`).
 - **Source aliases:**
@@ -3898,6 +3993,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `K12`, `K14`, `K23` -- the lidocaine DDMoRe control stream's transfer notation (`k_megx_form`, `k_xyl_form`, `k_gx_form`).
   - `Ka,Met` -- Kim 2017 Table 2 and equations 1 and 4, the pre-systemic formation rate constant of the 5-FU precursor out of the gut compartment (`lk_precursor_5fu_form`).
   - `KConv` -- Kim 2017 Table 2 and equation 5, the conversion rate constant of the 5-FU precursor to 5-FU (`lk_5fu_form`, the same quantity Urien 2005 calls `K34`).
+  - `k dFUR>5-FU`, `k 5-FU>FBAL` -- Jacobs 2019 Table 3, the elimination rate constants of the flip-flop metabolites 5'-DFUR and 5-FU, each of which wholly forms the next species (`lk_5fu_form`, `lk_fbal_form`).
 - **Example models:** `Urien_2005_capecitabine.R` (`k_dfcr_form` derived as `cl_dfcr / vc`, then `k_dfur_form` and `k_5fu_form` along the capecitabine -> 5'-DFCR -> 5'-DFUR -> 5-FU cascade), `NA_NA_lidocaine.R` (`k_megx_form` and `k_xyl_form` as the two parallel routes out of lidocaine central, `k_gx_form` as the onward MEGX -> GX step; the apparent parent elimination is their sum), `Kim_2017_tegafur_rat.R` (`k_precursor_5fu_form`, the pre-systemic first-pass route out of `depot` into `precursor_5fu`, estimated separately per treatment arm, and `k_5fu_form`, the shared conversion of that pool into `central_5fu`); `Santiago_2020_buprenorphine.R` (`k_bupg_form` and `k_norbup_form`, the paper's K24 and K23, as the two parallel routes out of buprenorphine central; Nor-BUP-g is formed from two pools, so its constants carry the donor as a metabolite suffix in the `<canonical>_<metabolite-suffix>` form: `k_norbupg_form_norbup` (K35, Nor-BUP -> Nor-BUP-g) and `k_norbupg_form_bupg` (K45, BUP-g -> Nor-BUP-g)), `Courlet_2020_atorvastatin.R` (`k_oatv_form`, the estimated systemic atorvastatin -> o-hydroxyatorvastatin rate constant `k23`; it is a share of the total parent elimination `cl / vc`, the remainder leaving as `k20 = cl / vc - k_oatv_form`, and is kept as a rate constant because the source estimated it as one), `Dahmane_2013_tamoxifen.R` (`k_ndmtam_form` and `k_ohtam_form`, the thesis's k23 and k24, out of tamoxifen central; endoxifen is formed from two pools, so `k_endox_form_ndmtam` (k35) and `k_endox_form_ohtam` (k45) carry the donor suffix as in Santiago 2020; every analyte shares one apparent volume and leaves at its own total apparent clearance), `Drevin_2022_daunorubicin.R` (`k_dol_form` = the paper's `kp1m`, daunorubicin `central` to `central_dol`, and `k_peripheral1_dol_form` = `kp3m`, daunorubicin `peripheral2` to `peripheral1_dol`: two parallel routes into the same metabolite told apart by the receiving compartment stem; kept as rate constants rather than `lcl_form_dol` because the source estimated them, and the IIV on `kp1m`, on the rate-constant scale), `Jacobs_2019_capecitabine.R` (`k_5fu_form` and `k_fbal_form` along 5'-DFUR -> 5-FU -> FBAL, both acting on 1 L amount-only pools because the volumes of the flip-flop metabolites were not estimable; `k_fbal_form` carries the DPYD*2A effect).
 - **Notes:** The pattern predates this register (in use since the Urien 2005 and DDMoRe lidocaine extractions); formalised on 2026-09-23 alongside the Kim 2017 tegafur extraction, under the maintainers' ruling of 2026-09-21 (PMC6151713). A new member may be added to the heading without a fresh naming ruling so long as `<destination>` is the registered metabolite suffix or compartment stem of the species formed. Distinct from `lcl_form_<metab>`, which is the same concept expressed as a CLEARANCE and is the preferred spelling whenever the donating compartment has a volume, so the flux can be written `cl_form_<metab> * central / vc`. Distinct from `kmet`, which names the rate constant for the pool it drains out of (`central`) and so cannot separate two parallel formation routes. Distinct from `k_presystemic_central_<metab>`, whose source is the `presystemic` compartment holding already-absorbed drug and whose destination is a metabolite `central_<metab>`; `k_precursor_5fu_form` instead drains the dosing `depot` itself as one branch of a competing-route absorption step and lands in an amount-only `precursor_<metab>` pool. Naming the constant for its destination -- rather than by the source paper's `K12` / `K23` digits -- is what keeps the name stable when a state is inserted into the cascade, the same reasoning recorded under `k_presystemic_central`.
 
@@ -3909,7 +4005,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Notes:** Distinct from `kmet` (formation rate constant): `fm` is unitless and bounded; `kmet` has rate units. **In a parent-plus-metabolite model fit to plasma observations of both species, `fm` and the metabolite's central volume are not simultaneously identifiable** -- an increase in the volume can be compensated by a decrease in `fm` at unchanged total parent clearance, so only one of the pair may be estimated. A source paper resolves this in one of two ways, and which way it chose determines whether the metabolite's compartment holds a true or an `fm`-scaled amount: either it FIXES `fm` from external information and estimates the volume freely (Hadigol 2026 fixes `fm` to 0.634 from a published enzalutamide PBPK model, having found this fit better than the alternative of assuming equal central volumes for parent and metabolite, so `central_ndmenz` holds a true amount), or it estimates apparent metabolite parameters `CLm/fm` and `Vm/fm` and never names `fm` at all (`Petain_2008_imatinib.R`, `MenonAndersen_2009_imatinib.R`, `Tuo_2025_clobazam.R`, whose metabolite compartments hold `fm`-scaled amounts but still predict the true concentration, because the same `fm` divides clearance and volume). Record which resolution the source used, because the two are not interchangeable when a downstream user changes `fm`.
 
 
-### fm_125d3, fm_1ohm, fm_25d3, fm_9oh, fm_aca, fm_acmpag, fm_afhpa, fm_ap32914, fm_ap32960, fm_az5104, fm_cervix, fm_cyp1a2, fm_cyp2b6, fm_cyp2c8, fm_cyp2c9, fm_cyp3a4, fm_cyp3a5, fm_cysmer, fm_deconjugation, fm_desacetylrif, fm_fenbendazole, fm_gluc, fm_gx, fm_h4, fm_ko516_frac, fm_m1, fm_m2, fm_m27, fm_m3, fm_m3034, fm_m3g, fm_m5, fm_m6, fm_m6g, fm_megx, fm_mmae, fm_morphine, fm_morphine_raw, fm_mpag, fm_norbup, fm_norflox, fm_noxpeflox, fm_oatv, fm_odv, fm_other, fm_oxfsfn, fm_proteolysis, fm_rectum, fm_shnk, fm_sn38, fm_snk, fm_su12662, fm_sulf, fm_tam, fm_tfv, fm_ugt, fm_ugt1a1, fm_vagina (**canonical fraction metabolised by a named pathway**)
+### fm_125d3, fm_1ohm, fm_25d3, fm_9oh, fm_aca, fm_acmpag, fm_afhpa, fm_ap32914, fm_ap32960, fm_az5104, fm_cervix, fm_cyp1a2, fm_cyp2b6, fm_cyp2c8, fm_cyp2c9, fm_cyp3a4, fm_cyp3a5, fm_cysmer, fm_deconjugation, fm_desacetylrif, fm_fenbendazole, fm_gluc, fm_gx, fm_h4, fm_ko516_frac, fm_luaa34443, fm_m1, fm_m2, fm_m27, fm_m3, fm_m3034, fm_m3g, fm_m5, fm_m6, fm_m6g, fm_megx, fm_mmae, fm_morphine, fm_morphine_raw, fm_mpag, fm_norbup, fm_norflox, fm_noxpeflox, fm_oatv, fm_odv, fm_other, fm_oxfsfn, fm_proteolysis, fm_rectum, fm_shnk, fm_sn38, fm_snk, fm_su12662, fm_sulf, fm_tam, fm_tfv, fm_ugt, fm_ugt1a1, fm_vagina (**canonical fraction metabolised by a named pathway**)
 - **Type:** paper-named-param
 - **Role:** Fraction of a parent drug's clearance routed to one named elimination pathway, used when a paper splits the metabolic flux across two or more identified routes instead of estimating the single `fm` above. Unitless, bounded in (0, 1]; the members of one model's split are expected to sum to 1, either explicitly or with the residual route written inline as `1 - fm_a - fm_b`. The family shape is `fm_<pathway>`, where `<pathway>` is a lowercase token naming the route -- an enzyme (`fm_cyp3a4`, `fm_cyp3a5`) or the metabolite that route forms, reusing the metabolite suffix registered in `compartment-names.md` (`fm_h4`, `fm_m3g`, `fm_m6g`).
 - **Source aliases:**
@@ -5140,6 +5236,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `scale-factor` / `Scale-factor` -- Xu 2023 Table 3 and Figure 1 (saliva).
   - `bone:serum ratio` -- Landersdorfer 2009 Table 1 (cortical and cancellous bone).
   - `Ratio` -- Ji 2025 Table 1 and supplement eq. 12 (ELF distribution ratio, `C_free,ELF / C_free,central`).
+  - `ARU` (urine accumulation ratio) -- Else 2024 Supplementary Table S2 (spot-urine:plasma ratio).
   - `Rss` (steady-state urine-to-plasma ratio) -- Kuroda 2022 flunixin Tables 2 and 3 (urine).
 - **Example models:** `Landersdorfer_2009_moxifloxacin.R` (founding example: `lfcortical` = log(0.803) and `lfcancellous` = log(0.775), the cortical- and cancellous-bone:serum equilibrium concentration ratios, each with estimated IIV), `Xu_2023_busulfan.R` (`lfsaliva` = log(0.88), the saliva:plasma ratio; no IIV, the authors' estimate shrank 100% and was dropped), `Ji_2025_eravacycline.R` (`lfelf` = log(8.26), the ELF:plasma ratio of UNBOUND concentrations, so the scaled quantity is the unbound plasma concentration `Cu` rather than `Cc`: `Celf <- felf * Cu`; no IIV), `Kuroda_2022_flunixin_horse.R` (`lfurine` = log(36.8), the steady-state urine:plasma ratio of flunixin in horses, fitted only to urine collected from 24 h after a dose; IIV 55.5% CV), `Else_2024_tenofovir.R`, `Else_2024_dolutegravir.R` (`lfurine` = log(244) and log(0.0862), the spot-urine:plasma ratios of tenofovir and dolutegravir, each with IIV `etalfurine`; output `Curine <- furine * Cc`. Distinct from the `urine` compartment of cumulative-excretion models and from `Curine <- urine / URINE_VOL_INTERVAL`, which carry real excretion kinetics).
 - **Notes:** Distinct from `sf<n>` (which corrects a bottom-up *predicted* PBPK partition coefficient and is cluster-indexed, not matrix-named) and from `kpu<n>` / `kp_<tissue>` (unbound tissue:plasma partition coefficients inside a mechanistic distribution model, which carry real tissue kinetics). Also distinct from `cal_slope_<assay>` / `cal_int_<assay>`: those recalibrate two *assays* measuring the same physical state onto a common scale and describe the measurement process, whereas `f<matrix>` is a biological distribution ratio between two genuinely different matrices and takes no intercept. `f<matrix>` deliberately implies **no** kinetics: the ratio is time-invariant, so the matrix profile is the plasma profile rescaled and the two are parallel on a log scale. Do not use it when the paper retains a separate compartment for the matrix with its own transfer and elimination rate constants -- that is an ordinary compartment plus a penetration ratio (see `csf`, `lesion`, `ecf` in `compartment-names.md`). Documented alongside the Xu 2023 busulfan saliva extraction; the pattern itself dates to the Landersdorfer 2009 moxifloxacin extraction.
@@ -5455,7 +5552,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 
 ### lkkill, kkill (**canonical log-transformed maximal drug-induced kill rate of a tumour or cell state**)
 - **Type:** paper-named-param
-- **Role:** Log-transformed maximal first-order rate constant (1/time) at which a drug kills a tumour, tumour-activity or target-cell state, scaled by a dimensionless drug-effect function: `d/dt(tumor) <- p * tumor - kkill * E(drug) * tumor` with `E` in [0, 1] (Emax, linear or K-PD). Inside `model()` the bare name is `kkill`; drug-suffixed forms `lkkill_<drug>` name the kill rate of each agent in a combination.
+- **Role:** Log-transformed maximal first-order rate constant (1/time) at which a drug kills a tumour, tumour-activity or target-cell state, scaled by a dimensionless drug-effect function: `d/dt(tumor) <- p * tumor - kkill * E(drug) * tumor` with `E` in [0, 1] (Emax, linear or K-PD). Inside `model()` the bare name is `kkill`; drug-suffixed forms `lkkill_<drug>` name the kill rate of each agent in a combination. The units follow the kill law and the `label()` must state them: 1 / time when `kkill` multiplies a dimensionless drug effect, a first-order decay or a resistance term (`kkill * exp(-res * t)`, `Tan_2025_pazopanib_tumor_mrcc.R`); 1 / (concentration * time) when it multiplies a concentration or exposure directly (`Clements_2026_belantamab.R`, `Li_2026_PF06804103.R`, `Ojara_2023_paclitaxel_tgi.R`); 1 / (cells * time) for an effector-cell second-order law (`McLaughlin_2026_axicabtagene_brexucabtagene.R`); 1 / (activity * time) for a radiopharmaceutical (`Barbolosi_2017_radioiodine.R`).
 - **Source aliases:**
   - `kkill_max` -- Irurzun-Arana 2020 Eq. 15 and Table 3.
   - `KD` -- Tan 2025 Table 4 ('Decay rate KD (day-1)').
@@ -5463,17 +5560,17 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - Claret-family decay / shrinkage notation: `KD`, `KS`, `beta02` (Tan 2025, Chudasama 2026, Ojara 2023); not the dissociation constant `kd`.
   - Viral-dynamics notation for the virion death rate: `c` (Wang 2026).
 - **Example models:** `IrurzunArana_2020_interferon_alfa_2b_ldh_os.R`, `IrurzunArana_2020_interferon_alfa_2b_mia.R`, `IrurzunArana_2020_interferon_alfa_2b_s100b.R` (Emax kill of a latent tumour activity by the K-PD interferon signal), `Tan_2025_pazopanib_tumor_mrcc.R`, `Tan_2025_pazopanib_tumor_sts.R`, `Tsai_2022_cart_pleural_tumor_mouse.R`, `Chigutsa_2026_abemaciclib.R`, `Chudasama_2026_enfortumab.R` (`kkill` = 0.0327 1/day, maximum of an Emax drug effect, with `kill_floor`), `Clements_2026_belantamab.R`, `Li_2026_PF06804103.R`, `Glazar_2025_glioma_tgi.R`, `Courlet_2023_melanoma_ici_tgi.R`, `Bilous_2019_nsclc_bm_dormancy_patient1.R`, `McLaughlin_2026_axicabtagene_brexucabtagene.R`, `Wang_2026_oseltamivir.R`, `Barbolosi_2017_radioiodine.R`.
-- **Notes:** Distinct from `lemax`, a maximal increment of a generic drug effect, and from the tumour-growth rate `lp` / `lkgrow`. `Ojara_2023_paclitaxel_tgi.R` uses the same name for a second-order constant multiplied by an exposure (units 1/(umol*h/L)/h); in that use the exposure units must be in the `label()`.
+- **Notes:** Distinct from `lemax`, a maximal increment of a generic drug effect, and from the tumour-growth rate `lp` / `lkgrow`. `Ojara_2023_paclitaxel_tgi.R` uses the same name for a second-order constant multiplied by an exposure (units 1/(umol*h/L)/h); in that use the exposure units must be in the `label()`. Members take a suffix naming what distinguishes them: the drug (`lkkill_docetaxel`, `lkkill_capecitabine` in `Bruno_2012_capecitabine_docetaxel_tgi.R`; `lkkill_cetuximab`, `lkkill_soc` in `Seurat_2020_cetuximab_drugM_tgi.R`), the lesion site (`lkkill_lung`, `lkkill_liver`, `lkkill_lymph_node` in `Krishnan_2021_docetaxel.R`), the carrier (`lkkill_msc` in `Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R`), the maximum of a saturable kill function (`lkkill_max` in the `Salem_2023_*`, `Singh_2020_*` / `Singh_2021_*` CAR-T models, `Park_2025_cd19_cart_sle_qsp.R`, `Li_2025_modakafuspAlfa_mprotein.R`, `Scheuher_2023_ADC_human_qsp.R`, `Scheuher_2023_ADC_mouse_qsp.R` and `Thai_2023_isatuximab.R`), its concentration slope (`lkkill_slope`, `Chigutsa_2026_abemaciclib.R`) or an in vitro to in vivo scaling factor (`lkkill_scale`, `Braniff_2025_lorlatinib_qsp.R`). The saturable maximum is `lkkill_max`, never `lkkillmax`. A treatment-unrelated death rate is `kdeath` even when the source calls it killing (`lkdeath_lung` in `Franck_2021_amoxicillin_mpla_mouse.R`). Distinct from `kdeath` (constitutive, drug-independent loss), from `kill_floor` (the residual multiple of `kkill` left once resistance has developed) and from Cardilin 2018's `kk`.
 
 ### lhaz_base, haz_base (**canonical log-transformed baseline hazard of a time-to-event model**)
 - **Type:** paper-named-param
-- **Role:** Log-transformed baseline hazard (1/time) of a parametric time-to-event sub-model: the hazard at the reference covariates and in the absence of drug, multiplied by `exp(...)` predictor terms. For a constant (exponential) baseline it is the whole time dependence; Weibull or Gompertz shapes add their own shape parameter. Inside `model()` the bare name is `haz_base`. An event suffix (`lhaz_base_os`, `lhaz_base_pfs`, `lhaz_base_hold`) names which event the hazard belongs to, and a period suffix (`lhaz_base_p1`) names one piece of a piecewise-constant baseline.
+- **Role:** Log-transformed baseline hazard (1/time) of a parametric time-to-event sub-model: the hazard at the reference covariates and in the absence of drug, multiplied by `exp(...)` predictor terms. For a constant (exponential) baseline it is the whole time dependence; Weibull or Gompertz shapes add their own shape parameter. Inside `model()` the bare name is `haz_base`. An event suffix (`lhaz_base_os`, `lhaz_base_pfs`, `lhaz_base_hold`) names which event the hazard belongs to, and a period suffix (`lhaz_base_p1`) names one piece of a piecewise-constant baseline. A Weibull scale parameter is `llam_haz`, not this.
 - **Source aliases:**
   - `lambda`, `lambda0`, `BaseHazard`, `theta_base` -- e.g. Irurzun-Arana 2020 Eq. 17 and Table 3 (OS 'lambda'); Jones 2019 Table 2 'BaseHazard'.
   - `BaseHazard`, `BHZ`, `h0`, `lambda0`, `BL` -- source notation for a constant baseline hazard.
   - `theta_base` -- a baseline hazard printed on the log scale (`Lacy_2018_cabozantinib_dose_modification.R`, `Wang_2022_aripiprazole_relapse.R`, whose `ini()` value is the printed log value).
 - **Example models:** `Jones_2019_olaratumab_os_cmin1.R`, `Jones_2019_olaratumab_pfs_cavg.R`, `Hong_2026_datopotamab_os.R`, `Hong_2026_datopotamab_pfs.R`, `Sheng_2026_sugemalimab_os.R`, `Sheng_2026_sugemalimab_pfs_bicr.R` (piecewise `lhaz_base_p1`, `_p2`), `Lacy_2018_cabozantinib_dose_modification.R` (`lhaz_base_hold`), `Wang_2022_aripiprazole_relapse.R`, `IrurzunArana_2020_interferon_alfa_2b_ldh_os.R` (`lhaz_base_os`, constant OS hazard multiplied by `exp(beta * relative change in LDH)`), `Jones_2019_olaratumab_os_cavg.R` (founding example of the family; 0.00203 1/day), `Jones_2019_olaratumab_pfs_cmin1.R`, `Garcia_2025_garadacimab_hae_attack.R`, `Netterberg_2019_atezolizumab_il18_tgi.R`, `Tarning_2014b_piperaquine.R`, `Wallender_2021_piperaquine_malaria.R`, `Lin_2020_glasdegib_decitabine.R`, `Lin_2020_glasdegib_exposure.R`, `Lin_2020_glasdegib_treatment.R`, `Ojara_2023_paclitaxel_tgi.R` (dropout), `DAgate_2021_bph_aurs_mbma.R`, `Tan_2025_pazopanib_livertox.R` (Gompertz), `Chigutsa_2026_abemaciclib.R` (`lhaz_base_measurable` / `lhaz_base_nonmeasurable`).
-- **Notes:** Preferred over `llambda0_<event>`, because `llambda0` already has a non-hazard meaning in shipped models. The cumulative hazard it feeds is the `cumhaz` state.
+- **Notes:** Preferred over `llambda0_<event>`, because `llambda0` already has a non-hazard meaning in shipped models. The cumulative hazard it feeds is the `cumhaz` state. A model with more than one event type suffixes the event (`lhaz_base_os`, `lhaz_base_pfs`, `lhaz_base_dropout`); a model with one event keeps the bare name. A baseline hazard estimated once per subgroup takes a registered stratum level, symmetrically (`lhaz_base_measurable` / `lhaz_base_nonmeasurable`). Two other suffixes are in use: a hazard that depends on the subject's state (`lhaz_base_hold` for the dose-hold state, `Lacy_2018_cabozantinib_dose_modification.R`) and a piecewise-constant hazard over consecutive time windows (`lhaz_base_p1`, `lhaz_base_p2`, `lhaz_base_p3`, `Sheng_2026_sugemalimab_pfs_bicr.R`, `Sheng_2026_sugemalimab_pfs_inv.R`). Not `llambda0_`, which `Fan_2026` uses for a zero-order thymic output.
 
 ### lkadair1, kadair1, lkadair2, kadair2 (**canonical constants of the Adair biphasic effect function**)
 - **Type:** paper-named-param
@@ -5905,6 +6002,46 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
 
+### width_proliferating (**canonical annulus width of the initially proliferating wound rim**)
+- **Type:** paper-named-param
+- **Role:** Width (cm) of the annulus of proliferating cells at the edge of a circular wound that seeds healing; it sets the rim area `area_proliferating = 2 * width_proliferating * sqrt(pi * rbase) + pi * width_proliferating^2` for a wound of initial area `rbase`. Log form `lwidth_proliferating`.
+- **Source aliases:**
+  - `DeltaP` -- Almquist 2020 notation (Table 2 'Initial proliferating region width').
+- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; 0.086 cm).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292), spelled out per the standing preference. A geometric length, not a fraction: the rim area it implies was 30-33% of the initial wound in the founding example.
+
+### width_recoil (**canonical annulus width of the wound recoil rim**)
+- **Type:** paper-named-param
+- **Role:** Width (cm) of the annulus by which a fresh circular wound expands through skin recoil; the recoil area is `area_recoil = 2 * width_recoil * sqrt(pi * rbase) + pi * width_recoil^2`. Log form `lwidth_recoil`.
+- **Source aliases:**
+  - `DeltaR` -- Almquist 2020 notation (Table 2 'Wound recoil region width').
+- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; 0.032 cm, about a 13% recoil-induced increase in wound area).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Paired with `krecoil`, the rate at which this recoil develops.
+
+### krecoil (**canonical wound recoil rate constant**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1/time) at which the recoil area of a fresh wound develops, `area_recoil * (1 - exp(-krecoil * t))`. Log form `lkrecoil`.
+- **Source aliases:**
+  - `kR` -- Almquist 2020 notation (fixed to 24 day-1 because the hour-scale transient could not be estimated from the imaging schedule).
+- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; `lkrecoil = fixed(log(24))` 1/day).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Distinct from the healing rate `p` and from any elimination rate constant.
+
+### lpulse_width_growth_hormone, lamp_growth_hormone (**canonical log-transformed width and amplitude of a Gaussian hormone secretion pulse**)
+- **Type:** log-transformed-pk
+- **Role:** Shape of the Gaussian secretion pulses of a pulsatile endocrine model, `secretion <- sum_k amp_k * exp(-0.5 * ((t - T_k) / pulse_width)^2)`: `lpulse_width_<hormone>` is the log of the pulse standard deviation (time) and `lamp_<hormone>` the log of the peak secretion rate of one pulse (state units per time). Pulse-to-pulse amplitude variability is carried by one eta per pulse slot, `etalamp_<hormone>_t<k>`, matching the pulse-time covariate `<HORMONE>_PULSE_T<k>`.
+- **Source aliases:**
+  - `SW` / 'Secretion width', `AMP` / 'Amplitude' -- van Esdonk 2020 Online Resource 6 GH code and Table 1 (0.184 h and 1.69).
+- **Example models:** `vanEsdonk_2020_bim23b065_gh.R` (founding example; growth hormone, with between-occasion variability on the width).
+- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction, with the spelled-out `pulse_width` token preferred to the source's `SW`. Distinct from the absolute circadian amplitude `lamp` of a cosine rhythm (`GonzalezSales_2015_testosterone.R`), which has no hormone suffix and no pulse index.
+
+### slope_tol_prl (**canonical slope of a cumulative-exposure inhibition of prolactin synthesis**)
+- **Type:** paper-named-param
+- **Role:** Slope of the saturating cumulative-exposure function that inhibits the zero-order PRL synthesis into the lactotroph pool, `I = slope_tol_prl * AUC / (1 + slope_tol_prl * AUC)` with `AUC` the cumulative plasma drug exposure (`auc_central`); the synthesis becomes `ksyn_prl * (1 - I)`. Units are the reciprocal of the exposure units.
+- **Source aliases:**
+  - `Theta_Slope` -- van Esdonk 2020 Eq. 2 and Table 2 (2.73, exposure in mg*h/L); `SF` -- Online Resource 6 PRL code.
+- **Example models:** `vanEsdonk_2020_bim23b065_prl.R` (founding example; multiple-ascending-dose part only).
+- **Notes:** Ratified by the maintainers with the van Esdonk 2020 extraction. Carried on the linear scale as estimated. Distinct from a time-based tolerance (`emax_exp_famp` / `lemax_exp_kdes`), which waits on time rather than on exposure.
+
 ### gauss_center (**canonical peak location of a Gaussian exposure-response curve**)
 - **Type:** paper-named-param
 - **Role:** Peak location (`x0`) of a three-parameter Gaussian exposure-response curve `Y = a * exp(-0.5 * ((x - x0) / b)^2)`, where `a` is encoded with the ratified `lemax` (`emax`), `x0` is `gauss_center`, and `b` is `lgauss_sd` (`gauss_sd`). In the founding models, `x = log10(DOSE/MIC)` and `Y` is the 0-120 h area under the resistant-mutant curve (`AUBCM`, `auc_log_cfu`). Kept on the bare, untransformed scale because `x0` is signed (negative when the peak occurs at `DOSE/MIC < 1`, e.g. `-1.175` and `-0.955` in Strukova 2023). Units match the predictor `x` (`unitless` when `x` is a log-transformed ratio).
@@ -6183,9 +6320,10 @@ between-subject variability, which an arm-level MBMA does not estimate.
 
 ### rr_md, lrr_md, logitrr_md (**canonical microdialysis-probe relative recovery**)
 - **Type:** paper-named-param
-- **Role:** Fraction (0-1) of the interstitial-fluid concentration recovered in the microdialysate, `Cmd <- rr_md * Cisf`; also determines the retrodialysis loss, `C_RD / C_RP = 1 - rr_md`, so that one parameter links the microdialysis and retrodialysis observations. `lrr_md` is its log, used when the source reports an exponential typical value with log-normal variability (`etalrr_md`); `logitrr_md` is its logit, used when the source makes the variability logit-normal so that the recovery stays inside (0, 1) (`etalogitrr_md`, `etaiov_logitrr_md`); a cohort-specific typical value takes a qualifier suffix (`lrr_md_obese`), and a per-catheter random effect is declared with the `MD_CATHETER` nesting column (`etaiov_lrr_md ~ var | MD_CATHETER`).
+- **Role:** Fraction (0-1) of the interstitial-fluid concentration recovered in the microdialysate, `Cmd <- rr_md * Cisf`; also determines the retrodialysis loss, `C_RD / C_RP = 1 - rr_md`, so that one parameter links the microdialysis and retrodialysis observations. `lrr_md` is its log, used when the source reports an exponential typical value with log-normal variability (`etalrr_md`); `logitrr_md` is its logit, used when the variability is logit-normal so that the recovery stays inside (0, 1) (`etalogitrr_md`, `etaiov_logitrr_md`, and a per-sample intracatheter effect `etaiov_logitrr_md_sample ~ var | MD_SAMPLE`); a cohort- or tissue-specific typical value takes a qualifier suffix (`lrr_md_obese`, `lrr_md_adipose`, `lrr_md_muscle`), and a per-catheter random effect is declared with the `MD_CATHETER` nesting column (`etaiov_lrr_md ~ var | MD_CATHETER`).
 - **Source aliases:**
   - `RR` -- Bindellini 2025 Table 2 and Figure 1 (RRnonobese, RRobese).
+  - `RRadi`, `RRmus` -- Busse 2021 Supplementary Table AII and Figure 2 (adipose-tissue and muscle catheters).
 - **Example models:** `Bindellini_2025_cefazolin.R` (founding example; `lrr_md` = log(0.411) nonobese, `lrr_md_obese` = log(0.233) obese, IIV 43.3% CV, intercatheter variability 58.6% CV); `Busse_2022_meropenem.R` (logit form: `logitrr_md` = logit(0.553) nonobese, `logitrr_md_obese` = logit(0.310) obese, logit-scale inter-individual variance 0.388 correlated with the tissue factor, intercatheter variance 0.157), `Busse_2021_levofloxacin_integral.R` (tissue-qualified pair `lrr_md_adipose` = log(0.193) and `lrr_md_muscle` = log(0.269), one catheter type per tissue, each with its own IIV and its own microdialysate (`Cmd_<tissue>`) and retrodialysis-ratio (`Crd_ratio_<tissue>`) outputs), `Busse_2021_piperacillin.R` (logit form: `logitrr_md` = logit(0.599) nonobese, `logitrr_md_obese` = logit(0.291) obese; logit-scale variances 0.417 between patients, 0.400 between catheters (`MD_CATHETER`) and 0.837 between samples (`MD_SAMPLE`)).
 - **Notes:** Ratified by the maintainers 2026-11-06 (PMC11947583). A probe property, not a drug property: it depends on the catheter, the membrane, the flow rate and the tissue, so a model that observes recovery-corrected tissue concentrations (most microdialysis models in this library) does not carry it. The `_md` suffix keeps it clear of other recovery or response-rate meanings of `rr`.
 
@@ -6496,6 +6634,13 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Example models:** `Eloot_2016_urea.R` and its five protein-bound-solute siblings (founding examples; not printed in the paper, set to the weekly ultrafiltrate of the 3 x 4 h schedule spread over the 156 interdialytic hours, 0.41 L/h x 12 h / 156 h, so the weekly fluid balance is zero).
 - **Notes:** Schedule-dependent: when a simulation changes the session length or frequency, set `qgain` so that `qgain x interdialytic time = qpfr x dialysis time` per week, otherwise the volumes drift across weeks. Distinct from a fluid-intake covariate such as `FLUID_IN_24H`, which is a daily volume supplied as data rather than a structural rate. Ratified by the maintainers 2026-11-25 with the Eloot 2016 extraction.
 
+### vslope_hemodial (**canonical rate of change of the central volume during a hemodialysis session**)
+- **Type:** paper-named-param
+- **Role:** Linear rate (volume / time) at which a drug's central volume of distribution changes while an intermittent-hemodialysis session runs, driving a time-varying central-volume state through the `RRT_HEMODIAL_ACTIVE` gate. Negative when the volume shrinks. Kept with the sign the paper prints.
+- **Source aliases:** `VSLOPE` -- Plock 2014 Table 4 and Eq. 5.
+- **Example models:** `Plock_2014_ferumoxytol.R` (founding example; `vslope_hemodial <- -0.198` L/h, a 0.59 L fall in ferumoxytol V1 over a 3-h session. It drives `d/dt(fluid_balance)` with `vc <- vc0 + fluid_balance`; the recovery slope after the session, Plock's `VSLOPEUP`, is not estimated and is derived in `model()` as `vslopeup_hemodial` so the volume is regained over the 3-h `RRT_HEMODIAL_RECOVERY` window).
+- **Notes:** Distinct from `qpfr`, the net ultrafiltration rate removed from the whole patient: the plasma-volume fall is a fraction of the fluid removed (Plock 2014 study C lost a mean 2.8 kg over 3 h, about 0.93 L/h, against a V1 slope of 0.198 L/h), because the interstitium refills the plasma during the session. Ratified by the maintainers 2026-12-18 with the Plock 2014 haemodialysis update.
+
 ### qeff_wt (**canonical weight-normalised CRRT effluent flow rate**)
 - **Type:** paper-named-param
 - **Role:** Weight-normalised total CRRT effluent flow rate (sum of replacement and filtration/dialysate flows per kg body weight, e.g. L/h/kg), multiplied by `WT` (and gated by `RRT_CRRT_STATUS` or `RRT_CRRT_ACTIVE`) inside `model()` to yield the absolute effluent flow `qeff`. Exposed as a fixed `ini()` parameter when the source fixes a per-kg CRRT prescription rather than carrying per-subject measured effluent flow as a covariate.
@@ -6686,6 +6831,14 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
   - `Dose50`, `Dosemax` -- Lanke 2019 Equation 4 and Table 3. The paper's gloss ("the dose at which F1 is 50%", "the highest dose at which F1 is lowest") does not describe the fitted function: it decreases monotonically with no minimum, and with the published values it reaches 0.5 at 198 mg, not at `Dose50`.
 - **Example models:** `Lanke_2019_tolvaptan.R` (founding example -- `fdepot_dose50 = 166 mg`, `fdepot_dosemax = 182 mg`, each with exponential IIV; relative bioavailability 1.006 at 15 mg, 0.636 at 120 mg), `Shearer_2024_nirogacestat.R` (`fdepot_dose50` = 150 mg fixed, the half-effect dose of the rising saturable form of [[fdepot_dosespan]]), `Ernest_2023_pyrazinamide_mouse.R`, `Ernest_2023_pretomanid_mouse.R` (`fdepot_dose50` as the half-reduction dose excess of the saturable form of [[fdepot_dosespan]], in mg/kg).
 - **Notes:** The name follows the `<param>_dose50` grammar of the dose-dependent clearance family `lcl_dosemin` / `lcl_dosespan` / `lcl_dose50` above, on the `lfdepot` base, so the two dose-axis families read alike. The `fdepot` base keeps `dose50` from being read as a PD potency (`led50`) and binds both constants to bioavailability even when, as in the founding model, the dose enters `central` directly by zero-order input and there is no `depot` state. The dose is the amount of the current administration, carried in a `DOSE_<DRUG>_<UNITS>` covariate column, not `podo()`.
+
+### fdepot_int, e_logdose_fdepot (**canonical intercept and slope of a relative bioavailability that is linear in the natural log of the dose**)
+- **Type:** paper-named-param
+- **Role:** The two constants of an empirical relative bioavailability that falls linearly with the natural log of the amount administered, `f(<cmt>) <- fdepot_int + e_logdose_fdepot * log(DOSE_<DRUG>_<UNITS>)`. Both are dimensionless; `fdepot_int` is the relative bioavailability at a dose of 1 in the covariate's units and `e_logdose_fdepot` the change in relative bioavailability per unit of ln(dose) (negative for a bioavailability that falls with dose). Both stay on the natural scale in `ini()` (no `l` prefix): the line crosses zero, so neither constant is a positive quantity to be log-transformed, and the paper estimated them as printed. The values are tied to the dose unit of the covariate, which must be stated in `covariateData`.
+- **Source aliases:**
+  - `F = -0.229 x ln(DOSE) + 3.02` -- Jayachandran 2021 Table 1 footnote, with DOSE in ug.
+- **Example models:** `Jayachandran_2021_selenite.R` (founding example -- `fdepot_int = 3.02`, `e_logdose_fdepot = -0.229` with the dose in ug; relative bioavailability 1.05, 0.89, 0.80, 0.64 and 0.54 at 5.5, 11, 16.5, 33 and 49.5 mg).
+- **Notes:** Distinct from the saturating `fdepot_dose50` / `fdepot_dosemax` family above (a hyperbola in the dose) and from the power form `(DOSE / ref)^e_dose_fdepot` used by e.g. `Lo_2021_revefenacin.R` (linear in ln F, not in F). The line is empirical and unbounded: it exceeds 1 below the lowest dose it was fitted to and becomes negative at very high doses, so a model using it should state the supported dose range. Ratified 2026-12-07 (sidecar oasweep_PMC8206290, item q1): the slope is a covariate effect of ln(dose) on F, so it takes the `e_<cov>_<param>` grammar with `logdose` as the covariate token (as in `e_logalt_cl`, `e_logldh_cl`), which keeps it distinct from the power-form `e_dose_fdepot`; the intercept takes the `<param>_int` grammar for a signed additive intercept that `l<param>` cannot express. The drafted names `fdepot_ldose_int` / `fdepot_ldose_slope` were not adopted.
 
 ### lfdepot_max, fdepot_max (**canonical maximum oral bioavailability fraction in saturable dose-dependent absorption**)
 - **Type:** paper-named-param
