@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yim 2005 etanercept population PK ([doi:10.1177/0091270004271945](https://doi.org/10.1177/0091270004271945)) -- pediatric patients (aged 4-17 years) with polyarticular juvenile rheumatoid arthritis.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -3726,6 +3726,8 @@ navbar:
         href: articles/Fang_2010_etanercept.html
       - text: "Etanercept (Ling 2024)"
         href: articles/Ling_2024_tnfi_biosimilars.html
+      - text: "Etanercept (Yim 2005)"
+        href: articles/Yim_2005_etanercept.html
       - text: "Eteplirsen (Patel 2025)"
         href: articles/Patel_2025_eteplirsen.html
       - text: "Ethambutol (BeraldiMagalhaes 2021)"
@@ -15011,6 +15013,7 @@ articles:
   - articles/Ye_2025_mycophenolic_acid
   - articles/Yellepeddi_2025_sotalol
   - articles/Yeung_2025_indomethacin
+  - articles/Yim_2005_etanercept
   - articles/Yin_2020_pexidartinib
   - articles/Yin_2021_mitotane
   - articles/Yin_2021_pexidartinib
