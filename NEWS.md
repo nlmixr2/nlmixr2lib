@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Solans 2023 Nix-TB BPaL time to stable culture conversion and MGIT time to positivity ([doi:10.1093/cid/ciad051](https://doi.org/10.1093/cid/ciad051)) -- adults with MDR- or XDR-pulmonary tuberculosis.
+- Add Linninger 2023 intrathecal antisense oligonucleotide distributed mechanistic PK ([doi:10.3389/fphys.2023.1130925](https://doi.org/10.3389/fphys.2023.1130925)) -- cynomolgus monkeys.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

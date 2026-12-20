@@ -1,0 +1,569 @@
+---
+title: "Intrathecal antisense oligonucleotide distributed mechanistic PK in cynomolgus monkey (Linninger 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intrathecal antisense oligonucleotide distributed mechanistic PK in cynomolgus monkey (Linninger 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Linninger_2023_aso_monkey")()$reference`
+* Description: `r readModelDb("Linninger_2023_aso_monkey")()$description`
+* Article: <https://doi.org/10.3389/fphys.2023.1130925> (open access; PMC10272745)
+* Supplement: Supplementary Table S1 (all parameter values) at
+  <https://www.frontiersin.org/articles/10.3389/fphys.2023.1130925/full#supplementary-material>
+
+Linninger et al. describe intrathecal (IT) delivery of an antisense
+oligonucleotide (ASO) with a *distributed* mechanistic PK (DMPK) model. The
+spinal CSF is a one-dimensional flow channel 20 cm long, closed at the sacral
+end and open to the cranial CSF at the cervical end. Drug moves along it by
+the bulk flow that the infusion itself induces (advection) and by an
+effective dispersion caused by CSF pulsation (D). Alongside it lies the
+spinal cord, a rod of the same length that exchanges with the adjacent CSF but
+has no axial transport of its own. Both are discretised into N = 100 finite
+volumes, as in the paper, giving `brain_csf_sas_spinal_slab1`..`_slab100` and
+`spinal_cord_slab1`..`_slab100`, numbered from the sacral end (position 0) to
+the cervical end (position 20 cm). Four lumped compartments complete the
+model: cranial CSF (`brain_csf`, C3), brain (`brain`, C4), blood (`central`,
+C5) and a peripheral compartment (`peripheral1`, C6). The brain concentration
+is split into pons, hippocampus, cerebellum and cortex by volumetric
+partition coefficients (Eq. 8).
+
+**How to dose.** An IT infusion is two dosing records with the same start
+time and duration:
+
+* the ASO amount in mg into `depot` (with `rate` or `dur`), and
+* the infused fluid volume in mL into `infusate_volume` (same duration).
+
+Both depots empty into the spinal CSF at the injection site, spread over a
+raised-cosine point-spread function, at a fast fixed rate (`ka` = 100/min). The
+fluid volume sets the bulk-flow velocity, so infusion volume and duration
+change the spinal and cranial distribution even at a fixed drug dose. A
+drug-free flush is a volume-only dose into `infusate_volume`. Time is in
+minutes and concentrations are reported in ng/mL.
+
+The model has no between-animal variability and no residual error: the
+authors calibrated it by hand ("simulation-based trial-and-error
+calibration") to digitised group data.
+
+# Population
+
+The calibration data are from Monine et al. 2021, digitised by the authors:
+plasma and lumbar CSF after a single 12 mg IT dose (1 mL over 1 min) and after
+three 12 mg doses two weeks apart, spinal tissue in the lumbar, thoracic and
+cervical regions, and four brain regions (pons, hippocampus, cerebellum and
+cortex), all in cynomolgus monkeys given a 2'-MOE phosphorothioate gapmer ASO.
+The paper does not name the ASO or report the number of animals. The anatomy
+(Supplementary Table S1) is that of a typical adult monkey: spinal CSF 8 mL,
+spinal cord 8 mL, cranial CSF 3 mL, brain 65 mL, blood 180 mL.
+
+The same information is available programmatically via
+`readModelDb("Linninger_2023_aso_monkey")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Linninger_2023_aso_monkey.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lv_brain_csf_sas_spinal` (V1) | log(8) mL, fixed | Table S1 |
+| `lv_spinal_cord` (V2) | log(8) mL, fixed | Table S1 |
+| `lv_brain_csf` (V3) | log(3) mL, fixed | Table S1 |
+| `lv_brain` (V4) | log(65) mL, fixed | Table S1 |
+| `lvc` (V5) | log(180) mL, fixed | Table S1 |
+| `lvp` (V6) | log(73) mL | Table S1 (calibrated) |
+| `lv_brain_pons`, `lv_brain_hippocampus`, `lv_brain_cerebellum` | log(1.5), log(1.5), log(8) mL | Table S1; Vcort = V4 minus the three (Eq. 8 text) |
+| `L` | 20 cm | Table S1 |
+| `k1`..`k6` | 1e-9, 8e-6, 1e-9, 1.3e-5, 1.5e-2, 1e-9 /min | Table S1 |
+| `U12`, `U13`, `U15`, `U25` | 1e-5, 1, 8e-4, 1e-9 cm/min | Table S1 |
+| `U34`, `U45`, `U56` | 0.01, 1e-5, 0.5 cm/min (areas lumped, A = 1 cm^2) | Table S1 and footnote g |
+| `beta12`, `beta25`, `beta45`, `beta56` | 0.004, 1e-9, 1, 2e-3 | Table S1 |
+| `beta15`, `beta34` | 1, 0 (fixed) | Not reported; set by the maintainers (see Assumptions) |
+| `phi_pons`, `phi_hipp`, `phi_cerb` | 0.008, 0.01, 0.123 | Table S1; phi_cort = 1 minus their sum (0.859) |
+| `D` | 0.1 cm^2/min | Table S1 and Results |
+| `x_inj`, `hw_psf` | 5 cm, 1 cm (fixed) | Not reported numerically; set by the maintainers (see Assumptions) |
+| `lka` | log(100) /min (fixed) | Numerical device of this implementation, not a model parameter |
+| A = V1 / L, A12 = A25 = 2 sqrt(pi L V2), A15 = 2 sqrt(pi L V1), A13 = A | -- | Table S1 |
+| Spinal CSF transport (advection, dispersion, k1, m12, m15) | -- | Eq. 1 |
+| Infusion-induced velocity u(x, t) = (1/A) integral of f(t, x') from 0 to x | -- | Eq. 2 |
+| m12 = U12 (C1 - beta12 C2); m15 = U15 (C1 - beta15 C5) | -- | Model equations, section a |
+| Spinal tissue dC2/dt = -k2 C2 + m12 - m25 | -- | Eq. 3 |
+| Cranial CSF, m13 = U13 (C1(L) - C3), m34 = U34 (C3 - beta34 C4) | -- | Eq. 4 |
+| Brain, m45 = U45 (beta45 C4 - C5) | -- | Eq. 5 |
+| Blood, m56 = U56 (C5 - beta56 C6) | -- | Eq. 6 |
+| Peripheral | -- | Eq. 7 |
+| Brain sub-regions C_i = phi_i V4 C4 / V_i | -- | Eq. 8 |
+| N = 100 cells | -- | Methods, Simulation and software |
+
+# Simulation helpers
+
+```{r helpers}
+mod <- rxode2::rxode2(readModelDb("Linninger_2023_aso_monkey"))
+
+# One IT administration = drug into `depot` + fluid into `infusate_volume`
+# with the same start and duration, then (optionally) a drug-free flush of
+# 0.25 mL over 1 min (the Monine 2021 protocol the paper follows).
+it_events <- function(id, vol = 1, dur = 1, dose = 12, flush = 0.25,
+                      dose_times = 0, obs_times) {
+  doses <- lapply(dose_times, function(t0) {
+    d <- data.frame(
+      id = id, time = t0, amt = c(dose, vol), rate = c(dose, vol) / dur,
+      cmt = c("depot", "infusate_volume"), evid = 1L
+    )
+    if (flush > 0) {
+      d <- rbind(d, data.frame(
+        id = id, time = t0 + dur, amt = flush, rate = flush,
+        cmt = "infusate_volume", evid = 1L
+      ))
+    }
+    d
+  })
+  obs <- data.frame(
+    id = id, time = obs_times, amt = 0, rate = 0, cmt = "central", evid = 0L
+  )
+  dplyr::arrange(rbind(do.call(rbind, doses), obs), id, time, dplyr::desc(evid))
+}
+
+solve_it <- function(events, ...) {
+  out <- as.data.frame(rxode2::rxSolve(
+    mod, events = events, atol = 1e-10, rtol = 1e-8, maxsteps = 1e6,
+    returnType = "data.frame", ...
+  ))
+  # rxSolve omits the id column for a single-subject event table
+  if (!"id" %in% names(out)) out$id <- events$id[1]
+  out
+}
+
+# Cell centres (cm from the sacral end) and per-cell volumes (mL)
+ncell <- 100
+xc <- (seq_len(ncell) - 0.5) * 20 / ncell
+vcell <- 8 / ncell
+
+# Spatial profile of the spinal chains at each output time (ng/mL)
+spatial <- function(sim, prefix) {
+  sim |>
+    dplyr::select(dplyr::any_of(c("id", "time")), dplyr::starts_with(prefix)) |>
+    tidyr::pivot_longer(dplyr::starts_with(prefix), names_to = "cell", values_to = "amount") |>
+    dplyr::mutate(
+      cell = as.integer(sub(prefix, "", cell, fixed = TRUE)),
+      position = xc[cell],
+      conc = 1e6 * amount / vcell
+    )
+}
+day <- 1440
+```
+
+# Replicate published figures
+
+## Figure 2: plasma and lumbar CSF
+
+The single-dose panels (A, B) run to 7 days; the repeated-dose panels (C, D)
+give three 12 mg doses two weeks apart and run to 150 days. Lumbar CSF is the
+mean over the caudal third of the channel (0-6.6 cm), which contains the
+injection site.
+
+```{r fig2}
+t_single <- sort(unique(c(seq(0, 7 * day, by = 30), 0.1 * day)))
+s_single <- solve_it(it_events(1, obs_times = t_single))
+t_rep <- sort(unique(c(seq(0, 150 * day, by = 120), (c(0, 14, 28) * day) + 30)))
+s_rep <- solve_it(it_events(1, dose_times = c(0, 14, 28) * day, obs_times = t_rep))
+
+bind_rows(
+  s_single |> mutate(panel = "Single dose, 0-7 days"),
+  s_rep |> mutate(panel = "Three doses q2w, 0-150 days")
+) |>
+  select(time, panel, Plasma = Cc, `Lumbar CSF` = Ccsf_lumbar) |>
+  pivot_longer(c(Plasma, `Lumbar CSF`), names_to = "matrix", values_to = "conc") |>
+  filter(time > 0) |>
+  ggplot(aes(time / day, conc)) +
+  geom_line() +
+  facet_grid(matrix ~ panel, scales = "free_x") +
+  scale_y_log10(limits = c(0.1, 1e7)) +
+  labs(
+    x = "Time (day)", y = "Concentration (ng/mL)",
+    caption = "Replicates Figure 2 of Linninger 2023 (model curves only)."
+  )
+```
+
+```{r fig2-check}
+at <- function(sim, t, col) sim[[col]][which.min(abs(sim$time - t))]
+fig2 <- data.frame(
+  quantity = c(
+    "Plasma, 0.1 day", "Plasma, day 7", "Lumbar CSF, day 7",
+    "Plasma, day 150 (3 doses)", "Lumbar CSF, day 150 (3 doses)"
+  ),
+  simulated = c(
+    at(s_single, 0.1 * day, "Cc"), at(s_single, 7 * day, "Cc"),
+    at(s_single, 7 * day, "Ccsf_lumbar"), at(s_rep, 150 * day, "Cc"),
+    at(s_rep, 150 * day, "Ccsf_lumbar")
+  ),
+  # Read from the model curves of Figure 2 (log axes; about 10% reading precision)
+  figure = c(1e4, 7, 8, 2.5, 3)
+)
+fig2$ratio <- fig2$simulated / fig2$figure
+knitr::kable(fig2, digits = 3)
+stopifnot(all(fig2$ratio > 0.67 & fig2$ratio < 1.5))
+```
+
+## Figure 3: spinal tissue
+
+```{r fig3}
+s_rep |>
+  select(time, Lumbar = Cspinal_cord_lumbar, Thoracic = Cspinal_cord_thoracic,
+         Cervical = Cspinal_cord_cervical) |>
+  pivot_longer(-time, names_to = "region", values_to = "conc") |>
+  mutate(region = factor(region, c("Lumbar", "Thoracic", "Cervical"))) |>
+  filter(time > 0) |>
+  ggplot(aes(time / day, conc)) +
+  geom_line() +
+  facet_wrap(~region) +
+  scale_y_log10(limits = c(1, 1e6)) +
+  labs(
+    x = "Time (day)", y = "Spinal tissue concentration (ng/mL)",
+    caption = "Replicates Figure 3 of Linninger 2023: three 12 mg doses two weeks apart."
+  )
+```
+
+The regional values are means over equal thirds of the cord, because the paper
+does not give the sampling positions. Against the model curves of Figure 3
+they run about 1.3-1.7 times higher in the lumbar and thoracic regions and
+close to the figure in the cervical region; the single-dose spinal profile of
+Figure 6A, which needs no sampling position, agrees within about 12% (below).
+
+```{r fig3-table}
+fig3 <- data.frame(
+  day = rep(c(7, 42, 150), each = 3),
+  region = rep(c("Lumbar", "Thoracic", "Cervical"), 3)
+)
+fig3$simulated <- mapply(function(d, r) {
+  at(s_rep, d * day, paste0("Cspinal_cord_", tolower(r)))
+}, fig3$day, fig3$region)
+# Model curves of Figure 3 read by the maintainers (log axes)
+fig3$figure <- c(1.8e4, 1.5e4, 6e3, 4e4, 3.5e4, 1e4, 1e4, 8e3, 3e3)
+fig3$ratio <- fig3$simulated / fig3$figure
+knitr::kable(fig3, digits = c(0, 0, 0, 0, 2))
+stopifnot(all(fig3$ratio > 0.5 & fig3$ratio < 2))
+```
+
+## Figure 4: brain regions
+
+```{r fig4}
+s_rep |>
+  select(time, Pons = Cbrain_pons, Hippocampus = Cbrain_hippocampus,
+         Cerebellum = Cbrain_cerebellum, Cortex = Cbrain_cortex) |>
+  pivot_longer(-time, names_to = "region", values_to = "conc") |>
+  filter(time > 0) |>
+  ggplot(aes(time / day, conc)) +
+  geom_line() +
+  facet_wrap(~region) +
+  scale_y_log10(limits = c(1, 1e5)) +
+  labs(
+    x = "Time (day)", y = "Concentration (ng/mL)",
+    caption = "Replicates Figure 4 of Linninger 2023: three 12 mg doses two weeks apart."
+  )
+```
+
+```{r fig4-check}
+fig4 <- data.frame(
+  region = c("Pons", "Hippocampus", "Cerebellum", "Cortex"),
+  simulated_day30 = c(
+    at(s_rep, 30 * day, "Cbrain_pons"), at(s_rep, 30 * day, "Cbrain_hippocampus"),
+    at(s_rep, 30 * day, "Cbrain_cerebellum"), at(s_rep, 30 * day, "Cbrain_cortex")
+  ),
+  simulated_day150 = c(
+    at(s_rep, 150 * day, "Cbrain_pons"), at(s_rep, 150 * day, "Cbrain_hippocampus"),
+    at(s_rep, 150 * day, "Cbrain_cerebellum"), at(s_rep, 150 * day, "Cbrain_cortex")
+  ),
+  # Model curves of Figure 4 read at day 30 and day 150
+  figure_day30 = c(6e3, 8e3, 2e4, 2e4),
+  figure_day150 = c(6e2, 8e2, 1.6e3, 1.7e3)
+)
+knitr::kable(fig4, digits = 0)
+stopifnot(
+  all(fig4$simulated_day30 / fig4$figure_day30 > 0.5),
+  all(fig4$simulated_day30 / fig4$figure_day30 < 2),
+  all(fig4$simulated_day150 / fig4$figure_day150 > 0.5),
+  all(fig4$simulated_day150 / fig4$figure_day150 < 2)
+)
+```
+
+## Figure 5: space-time distribution for 1, 2 and 4 mL
+
+```{r fig5, fig.height = 6}
+t_grid <- seq(0, 1 * day, by = 15)
+s_vol <- bind_rows(lapply(seq_along(c(1, 2, 4)), function(i) {
+  v <- c(1, 2, 4)[i]
+  solve_it(it_events(i, vol = v, obs_times = t_grid)) |> mutate(vol = paste(v, "mL"))
+}))
+bind_rows(
+  spatial(s_vol, "brain_csf_sas_spinal_slab") |> mutate(matrix = "Spinal CSF"),
+  spatial(s_vol, "spinal_cord_slab") |> mutate(matrix = "Spinal tissue")
+) |>
+  left_join(distinct(s_vol, id, vol), by = "id") |>
+  filter(time > 0) |>
+  group_by(matrix) |>
+  mutate(rel = conc / max(conc)) |>
+  ungroup() |>
+  ggplot(aes(position, time / day, fill = rel)) +
+  geom_raster() +
+  facet_grid(matrix ~ vol) +
+  scale_fill_viridis_c(name = "Relative\nconcentration") +
+  labs(
+    x = "Position from the sacral end (cm)", y = "Time (day)",
+    caption = "Replicates Figure 5 of Linninger 2023 (as heat maps; 12 mg over 1 min, 0.25 mL flush)."
+  )
+```
+
+## Figure 6: effect of infusion volume
+
+```{r fig6}
+t6 <- sort(unique(c(seq(0, 7 * day, by = 30))))
+s6 <- bind_rows(lapply(seq_along(c(1, 2, 4)), function(i) {
+  v <- c(1, 2, 4)[i]
+  solve_it(it_events(i, vol = v, obs_times = t6)) |> mutate(vol = paste(v, "mL"))
+}))
+prof6 <- spatial(filter(s6, time == 7 * day), "spinal_cord_slab") |>
+  left_join(distinct(s6, id, vol), by = "id")
+ggplot(prof6, aes(position, conc, linetype = vol)) +
+  geom_line() +
+  labs(
+    x = "Position from the sacral end (cm)", y = "Spinal tissue at day 7 (ng/mL)",
+    linetype = "Infusion volume",
+    caption = "Replicates Figure 6A of Linninger 2023."
+  )
+ggplot(s6, aes(time / day, Cbrain, linetype = vol)) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "Cranial tissue (ng/mL)", linetype = "Infusion volume",
+    caption = "Replicates Figure 6B of Linninger 2023."
+  )
+```
+
+```{r fig6-check}
+fig6 <- prof6 |>
+  group_by(vol) |>
+  summarise(
+    sacral = conc[cell == 1], peak = max(conc), peak_position = position[which.max(conc)],
+    cervical = conc[cell == ncell], .groups = "drop"
+  ) |>
+  left_join(
+    s6 |> filter(time == 7 * day) |> select(vol, brain_day7 = Cbrain),
+    by = "vol"
+  ) |>
+  mutate(
+    # Figure 6 values read by the maintainers (linear axes)
+    fig_sacral = c(1.77e4, 1.48e4, 1.24e4), fig_peak = c(3.18e4, 2.82e4, 2.5e4),
+    fig_peak_position = c(6.8, 7.8, 8.8), fig_cervical = c(2.5e3, 3.1e3, 4.1e3),
+    fig_brain_day7 = c(6.4e3, 8.2e3, 1.5e4)
+  )
+knitr::kable(fig6, digits = c(0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0))
+stopifnot(
+  all(abs(fig6$peak / fig6$fig_peak - 1) < 0.2),
+  all(abs(fig6$sacral / fig6$fig_sacral - 1) < 0.25),
+  all(abs(fig6$peak_position - fig6$fig_peak_position) < 1.5),
+  all(abs(fig6$brain_day7 / fig6$fig_brain_day7 - 1) < 0.25),
+  # more volume moves the profile rostrally and raises brain delivery
+  all(diff(fig6$peak_position) > 0), all(diff(fig6$brain_day7) > 0)
+)
+```
+
+## Figure 7: effect of infusion duration
+
+```{r fig7}
+grid7 <- expand.grid(vol = c(1, 4), dur = c(1, 10, 100))
+s7 <- bind_rows(lapply(seq_len(nrow(grid7)), function(i) {
+  solve_it(it_events(i, vol = grid7$vol[i], dur = grid7$dur[i], obs_times = t6)) |>
+    mutate(vol = paste(grid7$vol[i], "mL"), dur = paste(grid7$dur[i], "min"))
+}))
+spatial(filter(s7, time == 7 * day), "spinal_cord_slab") |>
+  left_join(distinct(s7, id, vol, dur), by = "id") |>
+  ggplot(aes(position, conc, linetype = dur)) +
+  geom_line() +
+  facet_wrap(~vol, scales = "free_y") +
+  labs(
+    x = "Position from the sacral end (cm)", y = "Spinal tissue at day 7 (ng/mL)",
+    linetype = "Infusion time", caption = "Replicates Figure 7A-B of Linninger 2023."
+  )
+ggplot(s7, aes(time / day, Cbrain, linetype = dur)) +
+  geom_line() +
+  facet_wrap(~vol, scales = "free_y") +
+  labs(
+    x = "Time (day)", y = "Cranial tissue (ng/mL)", linetype = "Infusion time",
+    caption = "Replicates Figure 7C-D of Linninger 2023."
+  )
+```
+
+The direction of each effect matches Figure 7, but the magnitudes do not:
+Figure 7D shows the brain concentration after a 4 mL infusion falling from
+about 2.7e4 to 1.5e4 ng/mL as the infusion time grows from 1 to 100 min, and
+Figure 7B puts the 1-min spinal peak near 12.5 cm, whereas Figure 6 shows
+1.5e4 ng/mL and a peak near 9 cm for the same 4 mL, 1-min infusion. This
+implementation reproduces Figure 6 (see Assumptions and deviations).
+
+```{r fig7-check}
+b7 <- s7 |>
+  filter(time == 7 * day) |>
+  select(vol, dur, Cbrain)
+knitr::kable(b7, digits = 0)
+b4 <- b7$Cbrain[b7$vol == "4 mL"]
+b1 <- b7$Cbrain[b7$vol == "1 mL"]
+stopifnot(
+  # 4 mL: shorter infusions deliver more to the brain (Figure 7D)
+  b4[1] > b4[2], b4[2] > b4[3],
+  # 1 mL: infusion time has a marginal effect (Figure 7C)
+  max(b1) / min(b1) < 1.3
+)
+```
+
+## Figure 8: infusion volume and time
+
+The paper sampled 8,000 random combinations per panel. A coarse grid shows the
+same pattern: thoracic spinal-tissue and brain concentrations rise with
+infusion volume and fall with infusion time.
+
+```{r fig8, fig.height = 5}
+grid8 <- expand.grid(vol = 1:5, dur = c(1, 25, 50, 75, 100))
+ev8 <- bind_rows(lapply(seq_len(nrow(grid8)), function(i) {
+  it_events(i, vol = grid8$vol[i], dur = grid8$dur[i], obs_times = c(100, 1 * day))
+}))
+s8 <- solve_it(ev8) |>
+  left_join(mutate(grid8, id = seq_len(nrow(grid8))), by = "id") |>
+  mutate(when = ifelse(time == 100, "100 min", "1 day"))
+s8 |>
+  select(vol, dur, when, `Spine (thoracic)` = Cspinal_cord_thoracic, `Cranial tissue` = Cbrain) |>
+  pivot_longer(c(`Spine (thoracic)`, `Cranial tissue`), names_to = "site", values_to = "conc") |>
+  group_by(site, when) |>
+  mutate(rel = conc / max(conc)) |>
+  ungroup() |>
+  ggplot(aes(dur, vol, fill = rel)) +
+  geom_tile() +
+  facet_grid(when ~ site) +
+  scale_fill_viridis_c(name = "Relative\nconcentration") +
+  labs(
+    x = "Infusion time (min)", y = "Infusion volume (mL)",
+    caption = "Replicates Figure 8 of Linninger 2023 on a 5 x 5 grid."
+  )
+```
+
+# Mass balance
+
+With every first-order loss set to zero the model must conserve the dose,
+because all exchange terms are written as fluxes that leave one compartment
+and enter another.
+
+```{r mass-balance}
+mod0 <- mod |> rxode2::ini(k1 = 0, k2 = 0, k3 = 0, k4 = 0, k5 = 0, k6 = 0)
+s0 <- as.data.frame(rxode2::rxSolve(
+  mod0, events = it_events(1, vol = 4, obs_times = c(1, 30, day, 30 * day)),
+  atol = 1e-10, rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame"
+))
+total <- s0$depot + rowSums(s0[, grep("_slab[0-9]+$", names(s0))]) +
+  s0$brain_csf + s0$brain + s0$central + s0$peripheral1
+data.frame(time_min = s0$time, total_mg = total)
+stopifnot(all(abs(total - 12) < 1e-5))
+```
+
+# PKNCA
+
+The paper reports no NCA values, so the table below records the simulated
+plasma and lumbar-CSF exposure after a single 12 mg dose for the three
+infusion volumes, for reference.
+
+```{r pknca}
+nca_in <- s6 |>
+  select(id, time, vol, Plasma = Cc, CSF = Ccsf_lumbar) |>
+  pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "conc") |>
+  filter(!is.na(conc)) |>
+  mutate(time_day = time / day)
+conc_obj <- PKNCA::PKNCAconc(nca_in, conc ~ time_day | matrix + vol + id)
+dose_obj <- PKNCA::PKNCAdose(
+  distinct(nca_in, matrix, vol, id) |> mutate(time_day = 0, dose = 12),
+  dose ~ time_day | matrix + vol + id
+)
+intervals <- data.frame(start = 0, end = 7, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+as.data.frame(nca$result) |>
+  select(matrix, vol, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    Matrix = matrix, `Infusion volume` = vol, `Cmax (ng/mL)` = cmax,
+    `Tmax (day)` = tmax, `AUC0-7d (day*ng/mL)` = auclast
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Assumptions and deviations
+
+* **beta15 and beta34 are not reported.** Both appear in the printed fluxes
+  (m15 = U15 (C1 - beta15 C5); m34 = U34 (C3 - beta34 C4)) but not in Table
+  S1. The maintainers set `beta15 = 1`: with `beta15 = 0` the lumbar-CSF
+  plateau after the first day falls to about 1 ng/mL, against about 8 ng/mL in
+  Figure 2B, whereas with 1 it tracks plasma as the figure shows. They set
+  `beta34 = 0` (no back-transfer from brain to cranial CSF): `beta34 = 1`
+  drains the brain to about 0.3 ng/mL by day 150, far below the 1e3 ng/mL of
+  Figure 4, and values between 0 and 0.004 differ by less than 10%.
+* **Injection site and point-spread function.** The paper gives only "the
+  lumbar region" and "a truncated, Fourier type, spatial point spread
+  function" over "a small region (2cm)". The maintainers centre the injection
+  5 cm from the sacral end (`x_inj`) and use a raised cosine,
+  0.5 (1 + cos(pi (x - x_inj) / hw_psf)), with half-width `hw_psf` = 1 cm, so
+  the infusate is spread over 2 cm. The text's "within a small (2 cm)
+  distance from the position of injection" could also be read as a 2-cm
+  half-width. Both are user-settable in `ini()`; the Figure 6A peak positions
+  and sacral concentrations constrain them.
+* **Discretisation scheme.** N = 100 cells as in the paper. Advection uses a
+  first-order upwind scheme and dispersion a central difference; the paper
+  does not state its scheme (MATLAB `ode45`). The bulk flow leaving the
+  cervical cell carries drug into cranial CSF in addition to the diffusive
+  exchange m13. A prototype of the same model at N = 40 gave the same
+  agreement with Figures 2, 4 and 6.
+* **Concentration-form equations.** Eqs. 3-7 are printed as dC/dt = ... + m;
+  the fluxes U A (C_a - beta C_b) have units of mass per time, so this
+  implementation applies each flux to the amounts on both sides, which
+  conserves mass (see the mass-balance check). Per spinal cell the exchange
+  areas A12, A15 and A25 are divided by N.
+* **m25.** Its form is not printed. It follows the pattern of m12, m15, m34
+  and m56, with beta on the receiving side: m25 = U25 (C2 - beta25 C5). With
+  U25 = beta25 = 1e-9 the flux is negligible either way.
+* **Infusion mechanics.** The drug and the infusate volume are dosed into two
+  depots that empty at `ka` = 100/min (time constant 0.01 min, against the
+  shortest 1-min infusion), so the drug and the bulk flow enter the spinal CSF
+  with the infusion profile. `ka` is a numerical device of this
+  implementation. The cranial CSF is rigid, as in the paper (deformation
+  switched off), so the infused volume does not accumulate there.
+* **Flush.** All simulations here follow each dose with the 0.25 mL, 1-min
+  drug-free flush of the Monine 2021 protocol, which the paper states for the
+  Figure 5 simulations.
+* **Regional outputs.** The lumbar, thoracic and cervical sampling positions
+  of Figures 2 and 3 are not reported. `Ccsf_<region>` and
+  `Cspinal_cord_<region>` are means over equal thirds of the neuraxis
+  (cells 1-33, 34-67 and 68-100). Against Figure 3 these means run 1.3-1.7 times
+  higher in the lumbar and thoracic regions; no parameter was adjusted.
+* **Errata in the source.** Eq. 8's text says the cortex volume is obtained by
+  subtracting the other three volumes "from V5"; it is V4 (65 - 1.5 - 1.5 - 8
+  = 54 mL, Table S1). Table S1's phi_cort formula includes phi_cort on its own
+  right-hand side; phi_cort = 1 - (phi_pons + phi_hipp + phi_cerb) = 0.859.
+* **Figures 6 and 7 disagree in the source.** Figure 7C-D (1-min infusion of 1
+  and 4 mL) shows brain concentrations at day 7 of about 7.2e3 and 2.5e4
+  ng/mL, whereas Figure 6B shows about 6.4e3 and 1.5e4 for the same
+  conditions, and Figure 7B puts the 4 mL, 1-min spinal peak near 12.5 cm
+  against about 9 cm in Figure 6A. This implementation agrees with Figure 6;
+  for Figure 7 it reproduces the direction of the duration effects, with a
+  smaller effect on brain delivery at 4 mL (about 12% from 1 to 100 min,
+  against about 45% in Figure 7D).
+* **Calibration, not estimation.** The authors calibrated the parameters by
+  trial and error, so no standard errors exist. Anatomical values taken from
+  the literature are `fixed()` in `ini()`; the calibrated ones are not.
