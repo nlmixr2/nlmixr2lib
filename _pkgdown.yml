@@ -670,6 +670,8 @@ navbar:
         href: articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder.html
       - text: "Artefenomel (McCarthy 2016)"
         href: articles/McCarthy_2016_artefenomel.html
+      - text: "Artefenomel piperaquine (AbdRahman 2024)"
+        href: articles/AbdRahman_2024_artefenomel_piperaquine.html
       - text: "Artemether (Ding 2026)"
         href: articles/Ding_2026_artemether_lumefantrine_amodiaquine.html
       - text: "Artemether (Hietala 2010)"
@@ -11529,6 +11531,7 @@ articles:
   - articles/Abbiati_2021_avadomide
   - articles/Abboud_2009_epinephrine
   - articles/AbdRahman_2020_chloroquine
+  - articles/AbdRahman_2024_artefenomel_piperaquine
   - articles/Abdallah_2017_tocilizumab
   - articles/AbdelJalil_2013_tacrolimus
   - articles/Abdelgawad_2024_linezolid
