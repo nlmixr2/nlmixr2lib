@@ -171,7 +171,7 @@ git checkout -b <firstauthor>-<year>-<drug> origin/main
 
 `<firstauthor>` here is the **normalised** surname stem from Phase 1 Step 3b (CamelCase across hyphens/spaces/apostrophes, accents transliterated, lowercase particles preserved per the published form). Use the same stem the model file and vignette use, just in the lowercase form typical for branch names (e.g. `lohydas-2018-mefloquine`, `vanrongen-2017-midazolam`).
 
-Local `main` may be stale. The regenerated `data/modeldb.rda` / `inst/modeldb.qs2` must reflect current origin/main or they will clobber models added upstream. Never push directly to `main`; always open a PR.
+Local `main` may be stale. The regenerated `data/modeldb.rda` / `inst/modeldb.qs2` must reflect current origin/main or they will clobber models added upstream. Never push directly to `main`; always work on a branch and leave the PR to the operator (step 9).
 
 (When this skill runs as a task under `claude_runner`, the runner's preamble
 will note that a fresh worktree has already been set up — verify with
@@ -492,7 +492,22 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
    anything else that lives in the model file's metadata or vignette. A
    reviewer who wants those details clicks through to the model file.
 8. Commit the model file, the vignette under `vignettes/articles/`, the regenerated `modeldb.rda` / `modeldb.qs2` / `modeldb.Rd`, the `NEWS.md` entry, and any updates to `inst/references/covariate-columns.md` (if a new covariate was registered) together on the feature branch.
-9. Push the branch and open a PR against `main`. Use `gh pr create` with a title like `Add <Author> <Year> <drug> model`. **Before pushing, confirm steps 2 (vignette render) and 5 (non-ASCII check) were both run on the final state of the model and vignette files and both exited clean.** If either file was edited after the last gate run — even for a typo fix or a cosmetic comment change — re-run both gates; do not push on the strength of an earlier check against an older copy.
+9. Push the branch, then write the PR text out for the operator to open. **Do not run `gh pr create`** — or any other `gh` / `glab` subcommand that writes (`pr edit`, `pr merge`, `issue comment`, a non-GET `api`). The operator's tokens are read-only by policy, so the call fails; treating that failure as "the PR exists" is how a branch ends up pushed with nobody aware it needs review.
+
+   Instead write one markdown file per branch at
+   `/home/bill/gitlab/nlmixr2lib_ingestion/reports/pr-ready/nlmixr2lib-<branch>.md`, holding:
+
+   - the link that opens it: `https://github.com/nlmixr2/nlmixr2lib/pull/new/<branch>`;
+   - a status block, marked as not part of the PR body, carrying the tip SHA **as read back
+     from `origin`** (step 10), which gates ran, and any PR that must merge first;
+   - the title (`Add <Author> <Year> <drug> model`) and the body.
+
+   Most model branches are never opened on their own: `runner-merge-claude-branches` folds
+   them into a consolidation PR. The file serves either path — the operator opens this branch
+   individually, or lifts its body into the consolidation's description — so write it either
+   way, and do not assume a PR for this branch will exist.
+
+   **Before pushing, confirm steps 2 (vignette render) and 5 (non-ASCII check) were both run on the final state of the model and vignette files and both exited clean.** If either file was edited after the last gate run — even for a typo fix or a cosmetic comment change — re-run both gates; do not push on the strength of an earlier check against an older copy.
 
    The PR body MUST include the verbatim `RENDER_GATE stem=... exit=0 html_bytes=...` line printed by step 2 (and a matching line for any re-runs after edits). Reviewers use this line to confirm the gate actually ran on the file contents in the PR head — a missing or fabricated line is grounds for the reviewer to request a fresh render before merge.
 10. **Confirm every change is pushed, and only then clean up.** The order is not cosmetic: cleanup deletes things, and once a file that should have been committed is gone it is indistinguishable from scratch. Verify first.
@@ -612,4 +627,4 @@ A refusal is operator-actionable signal, not a fatal error. Treat it the same as
 - Never invent parameter values; if it's not in the source, ask.
 - Never tune parameters to make a validation output match a target.
 - This skill **only adds** new models. Retrofitting existing vignettes to use PKNCA, or renaming covariates in existing files, is a future separate skill.
-- Never push directly to `main`. Open a PR.
+- Never push directly to `main`. Push a branch and write the PR text for the operator (step 9); never run a `gh` / `glab` command that writes.
