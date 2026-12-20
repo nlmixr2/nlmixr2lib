@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tarnoki-Zach 2023 TB501 transwell barrier diffusion ([doi:10.3390/pharmaceutics15112646](https://doi.org/10.3390/pharmaceutics15112646)) -- in vitro VERO E6 cell monolayer on a transwell insert.
+- Add Turner 2023 PD-1 inhibitor (pembrolizumab, nivolumab) and chemotherapy sequential ORR and overall-survival model-based meta-analysis in metastatic NSCLC ([doi:10.1002/psp4.12917](https://doi.org/10.1002/psp4.12917)) -- study-arm/subgroup MBMA across 15 published trials (6,645 patients for ORR; 13 trials / 6,255 patients for OS; promotes `RESP_ORR_PCT`, `TUMTP_SQUAM_PCT`, and `TRT_ANTIPD1` to general scope).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
