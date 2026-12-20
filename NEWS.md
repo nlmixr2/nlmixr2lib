@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dogra 2024 anti-miR-155 + cisplatin + atezolizumab / pembrolizumab QSP, mouse calibration and human projection ([doi:10.1186/s12943-024-02060-5](https://doi.org/10.1186/s12943-024-02060-5)) -- mice with NSCLC xenografts and an average adult with stage IA NSCLC.
+- Add Roshan N.S. 2024 vancomycin continuous vs intermittent infusion ([doi:10.5812/ijpr-145933](https://doi.org/10.5812/ijpr-145933)) -- critically ill children aged 2 months to 15 years in paediatric intensive care.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
