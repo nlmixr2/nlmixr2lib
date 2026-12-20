@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2019 gamithromycin ([doi:10.3389/fphar.2019.01090](https://doi.org/10.3389/fphar.2019.01090)) -- neutropenic female ICR mice with Pasteurella multocida lung infection (registers `AUC_GAMITHROMYCIN`).
+- Add VanScoy 2021 gepotidacin *in vitro* one-compartment PK/PD-index models against *Escherichia coli* -- six Hill-type free-drug AUC/MIC fits (dose-fractionation on NCTC 13441 plus four per-isolate and one pooled dose-ranging fits; [doi:10.1128/AAC.00122-21](https://doi.org/10.1128/AAC.00122-21), registers `AUC_GEPOTIDACIN`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
