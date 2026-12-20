@@ -1,0 +1,450 @@
+---
+title: "ART-648 (Tanaka 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ART-648 (Tanaka 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tanaka_2024_ART648"))$reference`
+* Article: <https://doi.org/10.1111/cts.70024>
+* Supplement: None published with the article.
+
+ART-648 (also known as TAK-648; see the companion preclinical mouse model
+`Plock_2017_TAK648_mouse`) is an orally available, selective phosphodiesterase 4
+(PDE4) inhibitor repurposed for autoimmune inflammatory diseases after an earlier
+discontinued type 2 diabetes program that tested doses below 1 mg. Tanaka 2024
+evaluated single rising doses (1-8 mg) and titrated multiple rising doses
+(2-6 mg BID) of ART-648 in healthy Japanese adults (UMIN000034454) to establish
+target engagement and clinical tolerability margins.
+
+This paper contributes **one** extractable model: the direct sigmoidal $I_{\max}$
+exposure-response relationship between plasma ART-648 concentration and
+placebo-adjusted percent inhibition of ex vivo lipopolysaccharide (LPS)-induced
+TNF-alpha production in human whole blood (Methods "PK/PD analysis" and Figure 4b).
+
+```{r description}
+cat(rxode2::rxode(readModelDb("Tanaka_2024_ART648"))$description)
+```
+
+## Why there is no packaged ART-648 PK model or in vitro PD model
+
+* **Clinical PK (current study, Parts I-III):** Tanaka 2024 analysed plasma
+  ART-648 pharmacokinetics in Parts I, II, and III exclusively by standard
+  non-compartmental analysis (NCA) in R 3.4.1 (Table 2). No compartmental PK
+  model was fitted to the current study's data.
+* **Pre-study PK simulation (Figure 2b):** In Methods ("PK simulation"), the
+  authors note that individual plasma concentration and body-weight data from an
+  earlier Phase I study (`NCT02684396`, doses up to 0.85 mg) were fitted to a
+  two-compartment model in NONMEM VI and used in Berkeley Madonna to project
+  1-8 mg single-dose profiles for dose selection. However, none of the
+  two-compartment PK parameters (clearances, volumes, absorption rate, weight
+  exponent, or variance components) are reported anywhere in the article,
+  figures, or tables, and no supplement was published. Reconstructing a
+  compartmental PK model from the Table 2 NCA summaries would invent structure
+  and parameters not reported by the authors. Accordingly, this file packages
+  only the clinical PD model, and users supply their own plasma ART-648
+  concentration trajectory in `CEFFECT` (following the precedent of
+  `Siemers_2025_sabirnetug` and `Warren_2025_orismilast`).
+* **In vitro whole-blood assay (Figure 2a):** Prior to the clinical trial,
+  whole blood from three healthy donors was spiked with ART-648 or apremilast
+  (0-10 uM) and stimulated with LPS. Only the `IC50` values are reported
+  (`30.4 nM` / `11.6 ng/mL`, 95% CI `5.66-23.9 ng/mL` for ART-648; `395 nM` /
+  `181.9 ng/mL` for apremilast). Neither the upper asymptote (`Imax`, visually
+  around 55-60% in Figure 2a rather than 100%) nor the Hill coefficient is
+  reported, so the in vitro curve is not extractable as a standalone model; its
+  `IC50` is used below as a translational comparator against the clinical ex
+  vivo `IC50` (`8.33 ng/mL`).
+
+# Population
+
+A total of 45 healthy Japanese adults (29 males, 16 females; 64.4% male) aged
+20-45 years with BMI 18.5-30.0 kg/m^2 and body weight >= 40 kg were enrolled
+across three study parts at Oita University Hospital and OPHAC Hospital (Osaka,
+Japan; baseline demographics in Tanaka 2024 Table 1):
+
+* **Part I (SRD, ex vivo PD cohort; n = 17):** Two alternating panels (Groups A
+  and B) received single fasted oral doses of 1, 2, 4, and 8 mg ART-648 or
+  placebo (6 active : 2 placebo per step at 1-4 mg; 1 active : 1 placebo
+  sentinel at 8 mg, where the follower group was not dosed after a severe
+  drug-related adverse event of abnormal feeling). One subject withdrew after
+  Step 1 for an unrelated adverse event and was replaced, giving n = 17 total
+  (8 females, 47.1%; median age 33 years, range 20-44; median weight 64.5 kg,
+  range 44.3-91.0; median height 165.9 cm, range 153.8-182.4; median BMI
+  22.0 kg/m^2, range 18.7-28.7). Blood for the ex vivo LPS-stimulated
+  whole-blood TNF-alpha assay was collected at pre-dose, 3 h, and 8 h post-dose,
+  and all active-group paired plasma concentration and placebo-adjusted PD
+  measurements informed the sigmoidal `Imax` model.
+* **Part II (MRD; n = 16, PK and safety only):** Groups C (2 mg BID for 7 days)
+  and D (titrated 2 -> 3 -> 4 mg BID over 7 days), randomized 6 active : 2
+  placebo per group (8 females, 50.0%; median age 29 years, range 20-45; median
+  weight 59.7 kg, range 55.1-82.3).
+* **Part III (MRD; n = 12, PK and safety only):** Group E (titrated 2 -> 3 ->
+  4 -> 5 -> 6 mg BID over 13 days, 9 active : 3 placebo; all male, 0% female;
+  median age 27 years, range 21-37; median weight 65.6 kg, range 57.1-78.9).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Tanaka_2024_ART648"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment on every `ini()`
+line in `inst/modeldb/specificDrugs/Tanaka_2024_ART648.R`. The table below
+collects every model equation, parameter, and reference anchor in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `tnfaInhibition = e0 + imax * CEFFECT^hill / (ic50^hill + CEFFECT^hill)` | n/a | Tanaka 2024 Methods "PK/PD analysis", equation `Dose response = I_0 + (I_max * C^gamma) / (IC_50^gamma + C^gamma)`, fitted via `rstanemax` v0.1.3 |
+| `e0` (`I_0`) | `fixed(0)` % | Tanaka 2024 Methods "PK/PD analysis": "In this study, I_0 was fixed to zero." |
+| `limax` (`I_max`) | `log(99.05)` % | Tanaka 2024 Figure 4b embedded parameter table: `I_max = 99.05` (SE `31.50`, posterior 5th-95th percentile `62.00-159.82`). Printed in the Figure 4b table only |
+| `lic50` (`IC_50`) | `log(8.33)` ng/mL | Tanaka 2024 Figure 4b embedded parameter table: `IC_50 = 8.33` (SE `5.83`, posterior 5th-95th percentile `3.16-19.18`); independently corroborated in Results ("Relationship between ART-648 exposure and inhibition of TNF-alpha production") and Figure 4c caption (`8.33 (3.16, 19.18) ng/mL`) |
+| `hill` (`gamma`) | `3.18` (unitless) | Tanaka 2024 Figure 4b embedded parameter table: `gamma = 3.18` (SE `2.65`, posterior 5th-95th percentile `0.69-8.66`). Printed in the Figure 4b table only |
+| `CEFFECT` (driver) | covariate, ng/mL | Tanaka 2024 Methods "PK/PD analysis" (`C`, plasma ART-648 concentration) and Figure 4b x-axis ("Plasma ART-648 conc. (ng/mL)") |
+| Observed SRD & MRD `Cmax`, `AUC`, `Tmax`, `t1/2` | Table 2 | Tanaka 2024 Table 2 (used below as concentration anchors) |
+| Observed Part I 3 h & 8 h ex vivo TNF-alpha inhibition | Results prose & Figure 4a | Tanaka 2024 Results ("Inhibition of LPS-induced TNF-alpha production") |
+| In vitro whole-blood `IC50` (comparator) | `11.6` ng/mL (95% CI `5.66-23.9`) | Tanaka 2024 Results ("Estimation of the clinical dose from the in vitro whole-blood assay") and Figure 2 caption |
+
+**Note on where `I_max` and `gamma` appear.** All three estimated parameters
+(`I_max = 99.05`, `gamma = 3.18`, `IC_50 = 8.33`) are *printed* numbers in the
+formatted results table embedded directly inside Figure 4b
+(`CTS-17-e70024-g002.jpg`), not digitised from the plotted curve. Only `IC_50`
+is repeated in the main body prose and Figure 4c caption.
+
+# Validation
+
+The packaged model is deterministic and typical-value only (neither
+inter-individual variability nor residual-error SD is reported in Tanaka 2024),
+so there is no stochastic draw anywhere in this vignette and every numerical
+gate below is exact.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Tanaka_2024_ART648"))
+
+e0_pub <- 0          # %, Methods 'PK/PD analysis' (fixed to zero)
+imax_pub <- 99.05    # %, Figure 4b embedded table
+ic50_pub <- 8.33     # ng/mL, Figure 4b embedded table & Results prose
+hill_pub <- 3.18     # unitless, Figure 4b embedded table
+ic50_ci <- c(3.16, 19.18) # ng/mL, posterior 5th-95th percentile (Figure 4b & 4c)
+```
+
+## Gate 1: exact match to the published closed-form equation
+
+Solve the packaged model over a dense concentration grid spanning `0` to
+`60 ng/mL` (covering the full Figure 4b x-axis) and verify exact agreement with
+the published equation, including clean evaluation at `CEFFECT = 0`.
+
+```{r gate-closed-form}
+conc_grid <- sort(unique(c(0, seq(0.25, 60, by = 0.25), ic50_pub)))
+grid <- data.frame(
+  id = 1L,
+  time = seq_along(conc_grid) - 1L,
+  evid = 0L,
+  CEFFECT = conc_grid
+)
+
+sim <- rxode2::rxSolve(mod, grid, returnType = "data.frame")
+sim$closed_form <- e0_pub +
+  imax_pub * sim$CEFFECT^hill_pub / (ic50_pub^hill_pub + sim$CEFFECT^hill_pub)
+
+max_abs_err <- max(abs(sim$tnfaInhibition - sim$closed_form))
+zero_val <- sim$tnfaInhibition[sim$CEFFECT == 0]
+
+c(max_abs_err = max_abs_err, zero_conc_inhibition = zero_val)
+
+stopifnot(
+  length(zero_val) == 1L,
+  abs(zero_val - 0) < 1e-12,
+  max_abs_err < 1e-10
+)
+```
+
+## Gate 2: definitional potency and Hill steepness anchors
+
+At `CEFFECT = IC50` (`8.33 ng/mL`), the model must return `Imax / 2 = 49.525%`.
+Because the fitted Hill coefficient is steep (`gamma = 3.18`), the transition
+from 10% to 90% of `Imax` (`IC10` to `IC90`) spans a narrow concentration ratio
+of `81^(1 / 3.18) = 3.98`-fold (`4.18` to `16.62 ng/mL`).
+
+```{r gate-potency}
+ic10_pub <- ic50_pub * (1 / 9)^(1 / hill_pub)
+ic90_pub <- ic50_pub * 9^(1 / hill_pub)
+
+anchors_ev <- data.frame(
+  id = 1:3,
+  time = 0,
+  evid = 0L,
+  CEFFECT = c(ic10_pub, ic50_pub, ic90_pub)
+)
+
+anchors_sim <- rxode2::rxSolve(mod, anchors_ev, returnType = "data.frame") |>
+  dplyr::mutate(
+    anchor = c("IC10 (10% of Imax)", "IC50 (50% of Imax)", "IC90 (90% of Imax)"),
+    expected_pct = imax_pub * c(0.10, 0.50, 0.90),
+    abs_err = abs(tnfaInhibition - expected_pct)
+  )
+
+anchors_sim |>
+  dplyr::select(anchor, CEFFECT, tnfaInhibition, expected_pct, abs_err) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) signif(x, 4))) |>
+  dplyr::rename(
+    "Potency anchor" = anchor,
+    "Plasma ART-648 (ng/mL)" = CEFFECT,
+    "Predicted inhibition (%)" = tnfaInhibition,
+    "Expected (%)" = expected_pct,
+    "Abs. error (%)" = abs_err
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  nrow(anchors_sim) == 3L,
+  all(anchors_sim$abs_err < 1e-10)
+)
+```
+
+## Gate 3: replicate Figure 4b with published Part I SRD exposure anchors
+
+Tanaka 2024 Figure 4b plots placebo-adjusted inhibition of ex vivo LPS-induced
+TNF-alpha production against plasma ART-648 concentration with an inverted
+y-axis (so greater inhibition appears lower on the plot, approaching `~99%`
+above `20 ng/mL`). Below, the packaged model curve is plotted in the same
+orientation and overlaid with the published Part I SRD mean `Cmax` for 1, 2, 4,
+and 8 mg (Table 2).
+
+```{r srd-anchors}
+srd_pk <- tibble::tibble(
+  dose = c("1 mg SRD", "2 mg SRD", "4 mg SRD", "8 mg SRD (n=1)"),
+  dose_mg = c(1, 2, 4, 8),
+  cmax_mean = c(10.7, 22.4, 44.9, 57.2),
+  cmax_sd = c(2.5, 6.7, 14.3, NA_real_),
+  obs_3h_raw = c(24.8, 43.8, 62.8, 91.6),
+  obs_8h_raw = c(-76.3, -33.1, -28.6, 20.3)
+) |>
+  dplyr::mutate(
+    # Published placebo means: -18.8% at 3 h, -95.7% at 8 h (Results prose)
+    obs_3h_pbo_adj = obs_3h_raw - (-18.8),
+    obs_8h_pbo_adj = obs_8h_raw - (-95.7),
+    id = dplyr::row_number(),
+    time = 0,
+    evid = 0L,
+    CEFFECT = cmax_mean
+  )
+
+srd_pred <- rxode2::rxSolve(
+  mod,
+  as.data.frame(srd_pk[, c("id", "time", "evid", "CEFFECT")]),
+  returnType = "data.frame"
+) |>
+  dplyr::left_join(
+    srd_pk[, c("id", "dose", "dose_mg", "cmax_mean", "obs_3h_pbo_adj", "obs_8h_pbo_adj")],
+    by = "id"
+  ) |>
+  dplyr::mutate(pct_of_imax = 100 * tnfaInhibition / imax_pub)
+```
+
+```{r fig4b, fig.cap = "Replicates Figure 4b of Tanaka 2024: fitted sigmoidal Imax exposure-response curve for placebo-adjusted ex vivo LPS-induced TNF-alpha inhibition vs. plasma ART-648 concentration (y-axis inverted to match the published figure). Shaded band marks the published IC50 posterior 5th-95th percentile (3.16-19.18 ng/mL); points mark the model evaluated at each Part I SRD mean Cmax (Table 2)."}
+ggplot2::ggplot() +
+  ggplot2::annotate(
+    "rect",
+    xmin = ic50_ci[1], xmax = ic50_ci[2],
+    ymin = -Inf, ymax = Inf,
+    fill = "grey85", alpha = 0.6
+  ) +
+  ggplot2::geom_vline(
+    xintercept = ic50_pub, linetype = "dashed", colour = "firebrick"
+  ) +
+  ggplot2::geom_hline(
+    yintercept = imax_pub, linetype = "dotted", colour = "grey40"
+  ) +
+  ggplot2::geom_line(
+    data = sim,
+    ggplot2::aes(x = CEFFECT, y = tnfaInhibition),
+    linewidth = 0.8
+  ) +
+  ggplot2::geom_point(
+    data = srd_pred,
+    ggplot2::aes(x = CEFFECT, y = tnfaInhibition, colour = dose),
+    size = 3
+  ) +
+  ggplot2::annotate(
+    "text",
+    x = 30, y = 25, hjust = 0,
+    label = sprintf(
+      "Imax = %.2f%%\nIC50 = %.2f ng/mL (95%% CI %.2f-%.2f)\nHill = %.2f",
+      imax_pub, ic50_pub, ic50_ci[1], ic50_ci[2], hill_pub
+    )
+  ) +
+  ggplot2::scale_y_reverse(limits = c(120, -20)) +
+  ggplot2::scale_x_continuous(limits = c(0, 60)) +
+  ggplot2::labs(
+    x = "Plasma ART-648 conc. (ng/mL)",
+    y = "Placebo-adjusted inhibition of TNF-alpha production (%)",
+    colour = "Part I SRD mean Cmax"
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r gate-srd}
+srd_pred |>
+  dplyr::select(
+    dose, cmax_mean, tnfaInhibition, pct_of_imax, obs_3h_pbo_adj, obs_8h_pbo_adj
+  ) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Part I cohort" = dose,
+    "Mean Cmax (ng/mL)" = cmax_mean,
+    "Predicted at Cmax (%)" = tnfaInhibition,
+    "% of Imax at Cmax" = pct_of_imax,
+    "Observed 3 h pbo-adj (%)" = obs_3h_pbo_adj,
+    "Observed 8 h pbo-adj (%)" = obs_8h_pbo_adj
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Monotonic dose-response across Part I mean Cmax values (1 -> 2 -> 4 -> 8 mg)
+  !is.unsorted(srd_pred$tnfaInhibition),
+  # 1 mg Cmax (10.7 ng/mL) sits just above IC50 (8.33 ng/mL) -> moderate target engagement
+  srd_pred$pct_of_imax[srd_pred$dose_mg == 1] > 60,
+  srd_pred$pct_of_imax[srd_pred$dose_mg == 1] < 80,
+  # 2-8 mg Cmax values (22.4-57.2 ng/mL) achieve robust (>90% of Imax) peak target engagement
+  all(srd_pred$pct_of_imax[srd_pred$dose_mg >= 2] > 90)
+)
+```
+
+This matches Tanaka 2024's Abstract and Results conclusions: single doses of
+2-8 mg achieve robust target engagement (peak concentrations well above the
+`8.33 ng/mL` `IC50`, exceeding `95%` of `Imax` at `Cmax`), whereas 1 mg reaches
+only `10.7 ng/mL` at `Cmax` (`68.5%` of `Imax`) and falls below `IC50` rapidly
+thereafter. Note that the observed 3 h placebo-adjusted inhibitions are slightly
+lower than the model's `Cmax` predictions for 1-4 mg because `Tmax` occurred at
+`1.0-1.25 h` (Table 2), so plasma concentrations at the 3 h PD sampling time
+were already below `Cmax` (Figure 3a).
+
+## Gate 4: steady-state MRD exposures (Figure 4c) and in vitro translation
+
+Tanaka 2024 overlaid the clinical ex vivo `IC50` (`8.33 ng/mL`, 95% CI
+`3.16-19.18 ng/mL`) onto the Part II 4 mg BID steady-state PK profile
+(Figure 4c) and concluded that `4 mg BID` maintains plasma concentrations above
+`IC50` for approximately 23 h per day (`TAI50 ~= 23 h`), supporting `~4 mg BID`
+for future patient trials. Evaluating the model at the published MRD
+steady-state mean `Cmax` values (Table 2: `34.2`, `49.5`, and `95.6 ng/mL` at
+2, 4, and 6 mg BID) confirms near-complete peak TNF-alpha inhibition across all
+three MRD regimens, and the clinical ex vivo `IC50` (`8.33 ng/mL`) falls inside
+the 95% CI of the pre-study in vitro whole-blood `IC50` (`11.6 ng/mL`, 95% CI
+`5.66-23.9 ng/mL`), confirming the Discussion's translational conclusion.
+
+```{r gate-mrd-invitro}
+mrd_ss <- tibble::tibble(
+  regimen = c("2 mg BID (Day 7)", "4 mg BID (Day 7)", "6 mg BID (Day 13)"),
+  cmax_ss = c(34.2, 49.5, 95.6),
+  id = 1:3,
+  time = 0,
+  evid = 0L,
+  CEFFECT = cmax_ss
+)
+
+mrd_pred <- rxode2::rxSolve(
+  mod,
+  as.data.frame(mrd_ss[, c("id", "time", "evid", "CEFFECT")]),
+  returnType = "data.frame"
+) |>
+  dplyr::left_join(mrd_ss[, c("id", "regimen", "cmax_ss")], by = "id") |>
+  dplyr::mutate(pct_of_imax = 100 * tnfaInhibition / imax_pub)
+
+mrd_pred |>
+  dplyr::select(regimen, cmax_ss, tnfaInhibition, pct_of_imax) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "MRD steady-state regimen" = regimen,
+    "Mean steady-state Cmax (ng/mL)" = cmax_ss,
+    "Predicted inhibition at Cmax (%)" = tnfaInhibition,
+    "% of Imax" = pct_of_imax
+  ) |>
+  knitr::kable()
+
+invitro_ic50 <- 11.6
+invitro_ci <- c(5.66, 23.9)
+
+stopifnot(
+  # All three MRD steady-state Cmax levels saturate the ex vivo TNF-alpha curve (>98% of Imax)
+  all(mrd_pred$pct_of_imax > 98),
+  # Clinical ex vivo IC50 (8.33 ng/mL) sits inside the in vitro whole-blood 95% CI (5.66-23.9 ng/mL)
+  ic50_pub >= invitro_ci[1] && ic50_pub <= invitro_ci[2],
+  # Conversely, the in vitro IC50 (11.6 ng/mL) sits inside the clinical ex vivo 95% CI (3.16-19.18 ng/mL)
+  invitro_ic50 >= ic50_ci[1] && invitro_ic50 <= ic50_ci[2]
+)
+```
+
+## No NCA comparison
+
+There is no PKNCA section in this vignette by design. NCA requires a
+concentration-time profile, whereas `Tanaka_2024_ART648` is a static
+concentration-effect PD model with no PK layer and no time dependence. The
+paper's published NCA parameters (Table 2) characterise ART-648 plasma PK and
+are used above as concentration anchors rather than as outputs predicted by the
+packaged model.
+
+# Assumptions and deviations
+
+* **Parameters read from the Figure 4b embedded table.** `I_max = 99.05%`,
+  `gamma = 3.18`, and `IC_50 = 8.33 ng/mL` are printed values read directly from
+  the parameter table embedded beneath Figure 4b (`CTS-17-e70024-g002.jpg`); no
+  curve digitisation was involved. `IC_50` is corroborated verbatim in the
+  Results text and Figure 4c caption (`8.33 (3.16, 19.18) ng/mL`), whereas
+  `I_max` and `gamma` appear only in that figure table.
+* **No PK layer is packaged.** Tanaka 2024 analysed the current study's PK
+  non-compartmentally (Table 2) and did not report the parameter values of the
+  two-compartment NONMEM VI model fitted to the earlier Phase I study
+  (`NCT02684396`) for Figure 2b dose-selection simulations. Users must supply
+  their own plasma ART-648 concentration trajectory in `CEFFECT`.
+* **In vitro whole-blood assay not packaged.** Figure 2a reports only `IC50`
+  values (`11.6 ng/mL` for ART-648, `181.9 ng/mL` for apremilast) without
+  reporting `I_max` or Hill exponent, so it cannot be faithfully reconstructed
+  as a standalone model.
+* **Typical-value only (no IIV and no residual error).** The authors fitted a
+  non-hierarchical Bayesian sigmoidal `Emax` model in `rstanemax` v0.1.3 and
+  did not report the residual error standard deviation (`sigma`) or any
+  between-subject random effects. Per package policy, no variance components
+  were invented; the model returns deterministic typical-value predictions.
+* **Placebo-adjusted PD scale.** In Tanaka 2024 Methods ("PK/PD analysis"), the
+  fitted PD endpoint is the change from the mean of each time point in the
+  placebo group rather than change from within-subject pre-dose baseline. In
+  Part I, LPS-induced TNF-alpha production in the placebo group rose markedly
+  at 3 h (`-18.8%` inhibition) and 8 h (`-95.7%` inhibition), which causes
+  individual placebo-adjusted inhibition values at high ART-648 concentrations
+  to exceed 100% (e.g., `110.4%` at 3 h and `116.0%` at 8 h for the 8 mg
+  sentinel subject) and explains why the posterior 95th percentile of `I_max`
+  reaches `159.82%`. The model preserves the authors' exact percentage scale
+  (`tnfaInhibition` in `%`, with `e0 = 0%` and `imax = 99.05%`).
+* **Sign convention vs. Figure 4b.** Positive `tnfaInhibition` values represent
+  greater inhibition of TNF-alpha production (`0%` at `CEFFECT = 0`, approaching
+  `99.05%` at high concentration). Tanaka 2024 Figure 4a and 4b invert the
+  y-axis visually so that greater inhibition plots downward; the equation itself
+  is strictly positive for `C > 0`.
+* **Nominal `units$time`.** The model has no time dependence; `units$time = "h"`
+  is recorded to match the hours used across Tanaka 2024's PK/PD reporting and
+  to satisfy registry unit conventions.
+* **No covariate effects.** No demographic or clinical covariates were included
+  in the `rstanemax` PK/PD fit.
+
+# Errata
+
+No supplementary files were published with Tanaka 2024, and no erratum or
+corrigendum is recorded in the PMC article metadata (checked 2026-12-20). Note
+two minor reference-numbering mismatches in the published prose that do not
+affect any model equation or parameter: the Introduction cites Reference 3 (FDA
+apremilast Clinical Pharmacology Review) beside the prior ART-648/TAK-648
+trials (`NCT02684396` / `NCT02430870`), and the Results cite Reference 5
+(`Plock 2017`, the preclinical db/db mouse study) beside the previous human
+Phase I SRD study.

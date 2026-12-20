@@ -54,6 +54,8 @@ navbar:
         href: articles/Yang_2026_APTM.html
       - text: "APTM timekill (Yang 2026)"
         href: articles/Yang_2026_APTM.html
+      - text: "ART648 (Tanaka 2024)"
+        href: articles/Tanaka_2024_ART648.html
       - text: "ASP8232 (Snelder 2020)"
         href: articles/Snelder_2020_ASP8232.html
       - text: "AT9283 (Duong 2017)"
@@ -14490,6 +14492,7 @@ articles:
   - articles/Tan_2025_piperacillin
   - articles/Tan_2026_fluorouracil
   - articles/Tanaka_2012_phenytoin
+  - articles/Tanaka_2024_ART648
   - articles/Tanaka_2026_vancomycin
   - articles/Taneja_2019_glpg1690
   - articles/Tang_2019_amoxicillin
