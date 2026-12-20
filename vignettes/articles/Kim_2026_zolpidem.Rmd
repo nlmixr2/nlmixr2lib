@@ -342,6 +342,7 @@ ggplot(pk_band, aes(time)) +
 ## PKNCA validation
 
 ```{r pknca}
+stopifnot(all(is.finite(pk_sim$Cc)))
 nca_conc <- pk_sim |>
   transmute(id, time, Cc, treatment = "Zolpidem 10 mg single oral dose")
 
