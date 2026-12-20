@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Levitt 2023 unconjugated and conjugated bilirubin ([doi:10.2147/CEG.S438140](https://doi.org/10.2147/CEG.S438140)) -- normal adults and hyperbilirubinemic pathologies (Gilbert's, hemolysis, Dubin-Johnson, Rotor, biliary atresia, alcoholic cirrhosis).
+- Add O'Donnell 2024 sulbactam (monotherapy and combination) and durlobactam ([doi:10.1128/aac.00800-23](https://doi.org/10.1128/aac.00800-23)) -- neutropenic CD-1 mice with Acinetobacter baumannii infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
