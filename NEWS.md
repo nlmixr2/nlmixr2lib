@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Glass 2022 ICAM-1-targeted nanoparticle multiphysics PBPK models A, B and branched ([doi:10.3389/fmedt.2022.934015](https://doi.org/10.3389/fmedt.2022.934015)) -- mouse.
+- Add Hopkins 2015 leflunomide and teriflunomide semi-physiological PBPK ([doi:10.1002/psp4.46](https://doi.org/10.1002/psp4.46)) -- adults with rheumatoid arthritis, pooled with literature mean data in healthy volunteers and multiple-sclerosis patients (registers the metabolite suffix `teriflunomide` and the covariate `CONMED_COLESTYRAMINE`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
