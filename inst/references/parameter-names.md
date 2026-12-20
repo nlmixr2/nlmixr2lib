@@ -204,19 +204,20 @@ Level vocabulary per stratifier:
 | renal status | `arf`, `nrf` | entry below (`DIS_ARF` = 1 / 0) |
 | survival | `died`, `surv` | entry below (`DEATH_NEONATAL` or another `DEATH_` indicator = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
-| hyaluronidase co-administration | `hyaluronidase`, `nohyaluronidase` | entry below (`CONMED_HYALURONIDASE` = 1 / 0) |
+| age band | `neonate`, `infant`, `child`, `adult` | entry below (patient age band, or the age band an extracorporeal device is sized for; e.g. `CIRCUIT_SIZE_*`) |
+| circuit coating | `pmea`, `nopmea` | entry below (`CIRCUIT_COATING_PMEA` = 1 / 0) |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
 read together (`lcl_hcc` with `TUMTP_HCC`, `lfdepot_micp220` with
 `STUDY_MICP220`). Ratifying a new tumour type, route or study covariate
 therefore also ratifies its level. A level for the complement of an indicator
-(`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
+(`male`, `ada_neg`, `nsclc_nonsquam`, `im`, `adult`, `nopmea`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02; renal status and survival 2026-12-10. A level that names a further assay of the same kind (another
+2026-12-02; age band and circuit coating were ratified 2026-12-19. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
-**stratifier** -- age band, centre, formulation, sampling site (venous vs
+**stratifier** -- centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
 before use; `checkModelConventions()` will not read a level it does not know.
 `plasma` cannot be a level: it is already a registered output suffix
@@ -283,19 +284,19 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### arf, nrf (**renal-status stratum levels**)
-- **Type:** stratum-level (renal status)
-- **Role:** Subgroup of a parameter estimated separately in subjects with acute renal failure / acute kidney injury (`arf`, `DIS_ARF` = 1) and with normal renal function (`nrf`, `DIS_ARF` = 0).
-- **Source aliases:** `ARF` / `NRF`; `AKI = 1` / `AKI = 0`.
-- **Example models:** `Zhang_2025_fluconazole.R` (`lcl_arf` / `lcl_nrf`), `Krzyzanski_2023_creatinine.R` (`lpna50_arf` / `lpna50_nrf`, `hill_arf` / `hill_nrf`, and crossed with survival in `lksyn_gfrbirth_<renal>_<survival>`).
-- **Notes:** Ratified 2026-12-10. `nrf` rather than `noarf`, keeping the spelling `Zhang_2025_fluconazole.R` already shipped. Chronic-impairment bands (`RENALIMP_*`) are not this stratifier.
+### neonate, infant, child, adult (**age-band stratum levels**)
+- **Type:** stratum-level (age band)
+- **Role:** Subgroup of a parameter estimated separately by age band -- either the patient age band or the age band an extracorporeal device is sized for (selected by `CIRCUIT_SIZE_NEONATE`, `CIRCUIT_SIZE_INFANT`, `CIRCUIT_SIZE_CHILD`, with all zero indicating `adult`).
+- **Source aliases:** `NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`lbmax_neonate` / `lbmax_infant` / `lbmax_child` / `lbmax_adult` and `lbmax_van_neonate` / `lbmax_van_child` / `lbmax_van_adult`, selected by `CIRCUIT_SIZE_*`).
+- **Notes:** Ratified by the maintainers 2026-12-19 as a single general age-band stratifier rather than a device-only stratifier so future patient age-band stratified fits share the same level tokens.
 
-### died, surv (**survival stratum levels**)
-- **Type:** stratum-level (survival)
-- **Role:** Subgroup of a parameter estimated separately in subjects who died within an outcome window (`died`) and in those who survived it (`surv`), selected by a `DEATH_` indicator such as `DEATH_NEONATAL`. The window belongs to the indicator, not to the level.
-- **Source aliases:** `DEATH = 1` / `DEATH = 0`; `non-survivors` / `survivors`.
-- **Example models:** `Krzyzanski_2023_creatinine.R` (`lksyn_gfrbirth_nrf_surv`, `lksyn_gfrbirth_arf_surv`, `lksyn_gfrbirth_nrf_died`, `lksyn_gfrbirth_arf_died`, crossed with renal status).
-- **Notes:** Ratified 2026-12-10. An outcome-defined stratum; a model using it describes the subgroup, not a predictor available at dosing.
+### pmea, nopmea (**circuit-coating stratum levels**)
+- **Type:** stratum-level (circuit coating)
+- **Role:** Subgroup of an extracorporeal circuit binding parameter estimated separately for poly-2-methoxyethyl acrylate (PMEA; e.g., Terumo Xcoating) polymer coatings (`CIRCUIT_COATING_PMEA` = 1) versus non-PMEA coatings such as heparin (Rheoparin) or phosphorylcholine (PH.I.S.I.O) (`CIRCUIT_COATING_PMEA` = 0).
+- **Source aliases:** `X` / `PR` / `P` suffixes in O'Hanlon 2024 Data S1 (`Xcoating` versus `PH.I.S.I.O/Rheoparin`).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`lkd_pmea` / `lkd_nopmea`, `lthalf_off_pmea` / `lthalf_off_nopmea`, `lkd_van_pmea` / `lkd_van_nopmea`, `lthalf_off_van_pmea` / `lthalf_off_van_nopmea`).
+- **Notes:** Ratified by the maintainers 2026-12-19. Complement uses `no` (`nopmea`, matching `nodiab` and `nohyaluronidase`), not `nonpmea`.
 
 ---
 
@@ -542,8 +543,24 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** Log-scale maximum binding capacity of a saturable binding site or tissue -- the ceiling on bound drug (or bound radioligand), expressed in the units of the state it saturates (amount or concentration). Distinct from `lvmax`, which is a maximum *rate*: `lbmax` is a maximum *amount*.
 - **Source aliases:**
   - `BMAX` / `Bmax` -- upper-case source-paper forms; the canonical bare name is `bmax`.
-- **Example models:** `Siebinga_2023_lu177psma617.R` (Bmax 40.4 MBq for saturable [177Lu]Lu-PSMA-617 binding in the salivary glands, Table 2), plus the wider `lbmax` / `bmax` population in `inst/modeldb/` (`GonzalezSales_2024_imetelstat.R`, `Nielsen_2011_*.R`, `Svensson_2016_rifampicin.R`, `Sikma_2020_tacrolimus_unbound_plasma.R`, `deWinter_2009_mycophenolic_acid.R`, ...), `Raths_2023_thiacloprid.R` (Bmax 25.0 umol/kg membrane protein; nAChR binding capacity of an amphipod), `Raths_2023_thiacloprid_dead.R` (28.1 umol/kg membrane protein).
-- **Notes:** Analyte- or site-suffixed variants (`lbmax_c`, `lbmax_p`, `lbmax_rbc`) are permitted on the standard suffix pattern when a model carries more than one binding pool.
+- **Example models:** `Siebinga_2023_lu177psma617.R` (Bmax 40.4 MBq for saturable [177Lu]Lu-PSMA-617 binding in the salivary glands, Table 2), plus the wider `lbmax` / `bmax` population in `inst/modeldb/` (`GonzalezSales_2024_imetelstat.R`, `Nielsen_2011_*.R`, `Svensson_2016_rifampicin.R`, `Sikma_2020_tacrolimus_unbound_plasma.R`, `deWinter_2009_mycophenolic_acid.R`, ...).
+- **Notes:** Analyte- or site-suffixed variants (`lbmax_c`, `lbmax_p`, `lbmax_rbc`, `lbmax_albumin`) are permitted on the standard suffix pattern when a model carries more than one binding pool.
+
+### lthalf_off (**canonical log-transformed dissociation half-time**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale dissociation half-time (`T2off`) of a reversible binding process, related to the first-order dissociation rate constant by `koff = log(2) / thalf_off` (and to the association rate constant via `kon = koff / kd`). Bare form [[thalf_off]]. Use when the source paper estimates or tabulates the dissociation half-time rather than the rate constant `k2` / `koff`.
+- **Source aliases:**
+  - `T2off` -- O'Hanlon 2024 Equations 1-2, Table 3, Table 6, Data S1 (`POP_T2OFF_*`).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`lthalf_off_pmea`, `lthalf_off_nopmea`, `lthalf_off_albumin`, `lthalf_off_van_pmea`, `lthalf_off_van_nopmea`).
+- **Notes:** Ratified by the maintainers 2026-12-19. Keeps estimated parameters on the scale reported by the source; `model()` derives the rate constants (`koff = log(2) / thalf_off`, `kon = koff / kd`) as in the published equations.
+
+### lthalf_abs (**canonical log-transformed first-order absorption half-time**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale half-time (`Tabs`) of a first-order absorption or depot-to-central input process, related to the first-order absorption rate constant by `ka = log(2) / thalf_abs`. Bare form [[thalf_abs]]. Use when the source paper estimates and reports an absorption half-time directly rather than `ka`.
+- **Source aliases:**
+  - `Tabs` -- O'Hanlon 2024 Table 6 (printed 'Tables' in row header, defined 'Tabs, absorption half-time' in footnote) and Data S1 (`TABS_11`).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`lthalf_abs_van` = log(1.15 h) for the gravity/hand-administered depot input in run APRV).
+- **Notes:** Ratified by the maintainers 2026-12-19. Distinct from [[lka]] (rate constant, 1/time) and `lmtt` (mean transit time of a transit chain).
 
 ### ltmax_abs (**canonical log-transformed saturable absorption Vmax**)
 - **Type:** log-transformed-pk
@@ -1772,7 +1789,23 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Role:** Maximum binding capacity of a saturable binding site or tissue, in the units of the saturating state (amount or concentration). See `lbmax` for the log-transformed primary form.
 - **Source aliases:**
   - `BMAX` / `Bmax` -- upper-case source-paper forms.
-- **Example models:** `Siebinga_2023_lu177psma617.R`, `GonzalezSales_2024_imetelstat.R`, `Nielsen_2011_cefuroxime.R`, `Svensson_2016_rifampicin.R`.
+- **Example models:** `Siebinga_2023_lu177psma617.R`, `GonzalezSales_2024_imetelstat.R`, `Nielsen_2011_cefuroxime.R`, `Svensson_2016_rifampicin.R`, `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R`.
+
+### thalf_off (**canonical bare dissociation half-time**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of [[lthalf_off]]. Dissociation half-time (`T2off`) of a reversible binding process, in time units (`koff = log(2) / thalf_off`).
+- **Source aliases:**
+  - `T2off` -- O'Hanlon 2024 Equations 1-2, Tables 3 and 6, Data S1.
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19.
+
+### thalf_abs (**canonical bare first-order absorption half-time**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of [[lthalf_abs]]. Half-time (`Tabs`) of a first-order absorption or depot-to-central input process, in time units (`ka = log(2) / thalf_abs`).
+- **Source aliases:**
+  - `Tabs` -- O'Hanlon 2024 Table 6 and Data S1 (`TABS_11`).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19.
 
 ### tmax_abs (**canonical bare saturable absorption Vmax**)
 - **Type:** bare-pk
@@ -6311,8 +6344,16 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Type:** paper-named-param
 - **Role:** Equilibrium ratio of the drug concentration in red blood cells to that in plasma; the target of the permeability-limited plasma / red-cell exchange, `flux = PS * (C_plasma - C_rbc / krbc)`. Related to the blood-to-plasma ratio by `B:P = krbc * hct + 1 - hct`.
 - **Source aliases:** `K_rbc`, `Partition coefficient (blood cells/plasma)`
-- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `Tikiso_2023_linezolid.R` (enters the IDP adjusted blood flow `Qblood * (1 - Hct + Hct * krbc)` of the post-filter observable, not a red-cell exchange; fixed to 0 from the IDP framework control stream because the paper prints no value)
+- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`krbc <- fixed(0.08)` for cefazolin, `krbc_van <- fixed(0.333)` for vancomycin)
 - **Notes:** PK-Sim and similar platforms compute this internally from lipophilicity and the red-cell composition rather than exposing it as an input; when extracting from such a paper, evaluate the platform's own stored formula rather than substituting a literature blood-to-plasma ratio, and check the implied B:P against the published value.
+
+### thalf_eq_rbc (**canonical red-cell partitioning equilibration half-time**)
+- **Type:** paper-named-param
+- **Role:** Equilibration half-time of drug partitioning between plasma water (non-cellular fluid) and erythrocytes, in time units (`keq_rbc = log(2) / thalf_eq_rbc`). Pairs with [[krbc]] (erythrocyte-to-plasma partition coefficient).
+- **Source aliases:**
+  - `TEQ_RBC_CEF` -- O'Hanlon 2024 Methods ('equilibration half-time of cefazolin/red blood cell partitioning was assumed to be 5 min') and Data S1 (`TEQ_RBC_CEF = 5/60 ; H`).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`thalf_eq_rbc <- fixed(5)` min).
+- **Notes:** Ratified by the maintainers 2026-12-19. Distinct from [[lthalf_off]] (dissociation from a saturable binding site) and [[lthalf_abs]] (depot absorption).
 
 ### permrbc (**canonical plasma to red-cell membrane permeability**)
 - **Type:** paper-named-param
