@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ying 2024 dioxin PBTK ([doi:10.1021/envhealth.4c00017](https://doi.org/10.1021/envhealth.4c00017)) -- Chinese residents and pregnant women evaluated for gestational diabetes mellitus.
+- Add Connon 2024 azithromycin ([doi:10.1186/s12916-024-03712-5](https://doi.org/10.1186/s12916-024-03712-5)) -- Ugandan children aged 6 months to 12 years with severe malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

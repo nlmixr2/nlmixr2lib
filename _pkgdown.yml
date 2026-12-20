@@ -1092,10 +1092,8 @@ navbar:
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
       - text: "Azd7648 olaparib xenograft mouse (DeJongh 2025)"
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
-      - text: "Azd8601 vegfa mouse (Almquist 2020)"
-        href: articles/Almquist_2020_azd8601_wound_healing.html
-      - text: "Azd8601 wound mouse (Almquist 2020)"
-        href: articles/Almquist_2020_azd8601_wound_healing.html
+      - text: "Azithromycin (Connon 2024)"
+        href: articles/Connon_2024_azithromycin.html
       - text: "Azithromycin (Merchan 2015)"
         href: articles/Merchan_2015_azithromycin.html
       - text: "Azithromycin (Sampson 2014)"
@@ -13758,6 +13756,7 @@ articles:
   - articles/Conil_2007_ceftazidime
   - articles/Conil_2010_tobramycin
   - articles/Connarn_2023_idecabtageneVicleucel
+  - articles/Connon_2024_azithromycin
   - articles/Conrado_2014_alzheimer
   - articles/Cook_2016_paracetamol
   - articles/Cooper_2015_sertraline
