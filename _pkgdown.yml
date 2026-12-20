@@ -9054,6 +9054,22 @@ navbar:
         href: articles/Tachet_2026_ruxolitinib.html
       - text: "Ruxolitinib ae ctrough (Tachet 2026)"
         href: articles/Tachet_2026_ruxolitinib.html
+      - text: "Ruzotolimod fls auc (Jiang 2024)"
+        href: articles/Jiang_2024_ruzotolimod_exposure_response.html
+      - text: "Ruzotolimod fls cxcl10 (Jiang 2024)"
+        href: articles/Jiang_2024_ruzotolimod_exposure_response.html
+      - text: "Ruzotolimod fls grade2 auc (Jiang 2024)"
+        href: articles/Jiang_2024_ruzotolimod_exposure_response.html
+      - text: "Ruzotolimod fls grade2 cxcl10 (Jiang 2024)"
+        href: articles/Jiang_2024_ruzotolimod_exposure_response.html
+      - text: "Ruzotolimod fls grade2 ifna (Jiang 2024)"
+        href: articles/Jiang_2024_ruzotolimod_exposure_response.html
+      - text: "Ruzotolimod fls grade2 isg15 (Jiang 2024)"
+        href: articles/Jiang_2024_ruzotolimod_exposure_response.html
+      - text: "Ruzotolimod fls ifna (Jiang 2024)"
+        href: articles/Jiang_2024_ruzotolimod_exposure_response.html
+      - text: "Ruzotolimod fls isg15 (Jiang 2024)"
+        href: articles/Jiang_2024_ruzotolimod_exposure_response.html
       - text: "Rwj416457 (Schmidt 2009)"
         href: articles/Schmidt_2009_oxazolidinones.html
       - text: "S ketamine (Flint 2017)"
@@ -12906,6 +12922,7 @@ articles:
   - articles/Jiang_2022_voriconazole
   - articles/Jiang_2023_imatinib
   - articles/Jiang_2024_empagliflozin
+  - articles/Jiang_2024_ruzotolimod_exposure_response
   - articles/Jiang_2025_fanastomig
   - articles/Jiang_2025_filgrastim
   - articles/Jiao_2008_mycophenolic_acid

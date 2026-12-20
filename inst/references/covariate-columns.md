@@ -4087,6 +4087,41 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Almquist_2022_anifrolumab.R` (binary high-IFN indicator on CL); `Volkova_2025_SLE_ifn_qsp.R` (cut-off 2.75 on baseline 21-gene IFNGS from the bimodal MUSE distribution; the IFNGS synthesis rate constant is multiplied by `exp(-1.57 * (1 - BGENE21_HIGH))`, i.e. 4.8-fold lower in IFNGS-low patients).
 - **Notes:** Pair with continuous `BGENE21` when the paper reports both. The high/low cut-off is paper-specific (commonly the population median) and must be documented in `covariateData[[BGENE21_HIGH]]$notes` for every model that uses this covariate. The maintainers chose `BGENE21_HIGH` (not `IFNGS_HIGH`) so the link to the existing `BGENE21` register entry is explicit while the binary nature stays visible in the column name.
 
+### IFNA_MAX (**canonical for per-subject maximum serum interferon-alpha concentration**)
+- **Description:** Per-subject maximum (peak) observed serum interferon-alpha (IFN-alpha) concentration over the treatment period, supplied as a static per-subject pharmacodynamic biomarker covariate to landmark exposure-safety models.
+- **Units:** pg/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly and uncentred on the logit scale in `Jiang_2024_ruzotolimod_fls_ifna.R` and `Jiang_2024_ruzotolimod_fls_grade2_ifna.R`.
+- **Source aliases:**
+  - `INFA (ng/L)` -- Jiang 2024 Figures 2b, 3b, 4b, 4e (author typo for IFN-alpha; 1 ng/L = 1 pg/mL identically).
+  - `maximum IFNa (pg/mL)` -- Jiang 2024 Table 2 and Results text.
+- **Example models:** `Jiang_2024_ruzotolimod_fls_ifna.R` (any-intensity flu-like symptoms; slope 0.04074 per pg/mL), `Jiang_2024_ruzotolimod_fls_grade2_ifna.R` (moderate-or-severe flu-like symptoms; slope 0.007029 per pg/mL).
+- **Notes:** Follows the serum-cytokine naming siblings `IL6` / `TNFA` / `IFNG` (all in pg/mL) with the `_MAX` per-subject peak suffix established by `TROPONIN_T_MAX`. Measured by Simoa IFN-alpha Advantage Kit (Quanterix) in Jiang 2024; geometric mean (SD) 42.08 (4.69) pg/mL in participants with flu-like symptoms vs 1.03 (7.26) pg/mL without (Table 2; plotted range roughly 0.03 to 511 pg/mL). Note 1 pg/mL = 1 ng/L numerically.
+
+### CXCL10_FOLD_CHANGE_MAX (**canonical for per-subject maximum fold change from baseline in serum CXCL10 / IP-10**)
+- **Description:** Per-subject maximum (peak) observed fold change from baseline (ratio of post-dose peak concentration to pre-dose baseline concentration) in serum C-X-C motif chemokine ligand 10 (CXCL10, also known as interferon gamma-induced protein 10, IP-10) over the treatment period, supplied as a static per-subject pharmacodynamic biomarker covariate to landmark exposure-safety models.
+- **Units:** (ratio)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- fold change = 1 represents no change from baseline; enters linearly and uncentred on the logit scale in `Jiang_2024_ruzotolimod_fls_cxcl10.R` and `Jiang_2024_ruzotolimod_fls_grade2_cxcl10.R`.
+- **Source aliases:**
+  - `CXCL10 (IP-10) (Fold Change from Baseline)` -- Jiang 2024 Figures 2a, 3a, 4a, 4d.
+  - `maximum fold change from baseline of IP10` -- Jiang 2024 Table 2 and Results text.
+- **Example models:** `Jiang_2024_ruzotolimod_fls_cxcl10.R` (any-intensity flu-like symptoms; slope 0.5437 per unit fold change), `Jiang_2024_ruzotolimod_fls_grade2_cxcl10.R` (moderate-or-severe flu-like symptoms; slope 0.1182 per unit fold change).
+- **Notes:** Uses the official HGNC gene symbol `CXCL10` (with `IP-10` as source alias), `_FOLD_CHANGE` spelled out (rather than `_FC`, which collides semantically with `CONMED_FC` and `FORM_FVIII_FC`, and distinct from `_REL`, which denotes a fractional change rather than a fold ratio), and `_MAX` for the per-subject peak. Measured by Luminex X-MAP Cytokine/Chemokine Magnetic Beads (Millipore) in Jiang 2024; geometric mean (SD) 27.12 (1.78) in participants with flu-like symptoms vs 3.00 (2.14) without (Table 2; plotted range roughly 0.8 to 90 fold).
+
+### ISG15_FOLD_CHANGE_MAX (**canonical for per-subject maximum fold change from baseline in whole-blood ISG15 mRNA expression**)
+- **Description:** Per-subject maximum (peak) observed fold change from baseline in whole-blood interferon-stimulated gene 15 (ISG15) mRNA transcriptional expression over the treatment period, supplied as a static per-subject pharmacodynamic biomarker covariate to landmark exposure-safety models.
+- **Units:** (ratio)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- fold change = 1 represents no change from baseline; enters linearly and uncentred on the logit scale in `Jiang_2024_ruzotolimod_fls_isg15.R` and `Jiang_2024_ruzotolimod_fls_grade2_isg15.R`.
+- **Source aliases:**
+  - `ISG15 (Fold Change from Baseline)` -- Jiang 2024 Figures 2c, 3c, 4c, 4f.
+- **Example models:** `Jiang_2024_ruzotolimod_fls_isg15.R` (any-intensity flu-like symptoms; slope 0.01590 per unit fold change), `Jiang_2024_ruzotolimod_fls_grade2_isg15.R` (moderate-or-severe flu-like symptoms; slope 0.02272 per unit fold change).
+- **Notes:** Follows the same `<ANALYTE>_FOLD_CHANGE_MAX` convention as `CXCL10_FOLD_CHANGE_MAX` (`_FOLD_CHANGE` spelled out). In Jiang 2024, whole-blood ISG15 mRNA was measured via Fluidigm targeted gene expression TaqMan assay (Hs01921425_s1) normalized to PPIB (Hs00168719_m1) and GUSB (Hs00939627_m1); plotted range spans roughly 1 to 300 fold.
+
 ## MicroRNA / gene-expression biomarkers
 
 Single-analyte microRNA or messenger-RNA expression levels measured by qPCR or sequencing. Name an entry `<ANALYTE>_<MATRIX>` (analyte first, then the specimen it was measured in), because expression of the same microRNA in urine, plasma and tissue is not interchangeable. Composite multi-gene signature scores belong in the Interferon / biomarker panels section above (for example [[BGENE21]]), not here.
@@ -10026,6 +10061,18 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `AUCss` (AZ5104) -- Johnson 2024 Methods and Tables S7 / S11.
 - **Example models:** `Johnson_2024_osimertinib_ild_az5104.R`, `Johnson_2024_osimertinib_lvef_az5104.R`.
 - **Notes:** Member of the `AUC_<DRUG>` family; the development code is used because AZ5104 has no INN. The fm = 0.25 conversion fraction is an identifiability anchor of the PK model, so an AZ5104 AUC is only meaningful together with the PK model that produced it.
+
+### AUC_RO7011785 (**canonical for single-dose AUCinf of RO7011785, the active metabolite of ruzotolimod**)
+- **Description:** Per-subject area under the plasma concentration-time curve from time zero to infinity (AUCinf) of RO7011785, the main active metabolite of the double prodrug TLR7 agonist ruzotolimod (RG7854), derived as empirical Bayes estimates (EBEs) from the source population PK model and supplied as a static exposure column to exposure-safety models that carry no PK layer.
+- **Units:** ng*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly and uncentred on the logit scale in `Jiang_2024_ruzotolimod_fls_auc.R` and `Jiang_2024_ruzotolimod_fls_grade2_auc.R`.
+- **Source aliases:**
+  - `Est AUC (hr*ng/mL)` -- Jiang 2024 Figures 2, 3, 5a, 5b (EBEs from the simultaneous parent/metabolite popPK model).
+  - `AUCinf (h*ng/mL)` -- Jiang 2024 Figure 1b and Results text.
+- **Example models:** `Jiang_2024_ruzotolimod_fls_auc.R` (any-intensity flu-like symptoms; slope 0.001365 per ng*h/mL), `Jiang_2024_ruzotolimod_fls_grade2_auc.R` (moderate-or-severe flu-like symptoms; slope 0.001186 per ng*h/mL).
+- **Notes:** Member of the `AUC_<DRUG>` family named for the measured analyte; the company code `RO7011785` is used because the active metabolite has no INN (following `AUC_GFT1007` and `AUC_AZ5104`). Represents the single-dose AUCinf EBE (= AUCtau,ss under the source model's linear PK) of RO7011785. In Jiang 2024, RO7011785 AUCinf increases linearly with ruzotolimod dose from 3 to 170 mg; the simulated medians in Figure 5 are roughly 1650, 2070, and 2475 ng*h/mL at 100, 125, and 150 mg QOD, with observed EBEs spanning roughly 500 to 5500 ng*h/mL (monkey LOAEL 2625 ng*h/mL).
 
 ### CP_AFABICIN_DESPHOSPHONO_MGL (**canonical for instantaneous total afabicin desphosphono plasma concentration as a time-varying antibacterial PD driver**)
 - **Description:** Instantaneous total plasma concentration of afabicin desphosphono, the active moiety of the FabI-inhibitor prodrug afabicin, supplied as a time-varying covariate column rather than computed from a coupled PK model. Drives the in vivo arm of a bacterial time-kill PD model after conversion to the unbound concentration inside the model.

@@ -1,0 +1,481 @@
+---
+title: "Ruzotolimod flu-like symptoms exposure-response (Jiang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ruzotolimod flu-like symptoms exposure-response (Jiang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jiang 2024 reports exploratory pharmacokinetic/pharmacodynamic (PK/PD) and
+exposure-safety analyses of the oral toll-like receptor 7 (TLR7) agonist
+double prodrug ruzotolimod (RG7854) and its active metabolite RO7011785 in
+healthy volunteers and nucleos(t)ide-analogue (NUC)-suppressed patients with
+chronic hepatitis B (CHB). The paper fits **eight univariate binomial logistic
+regression models** predicting the probability of study-drug-related flu-like
+symptoms (FLS) -- either of **any intensity** (mild, moderate, or severe) or
+of **moderate-or-severe intensity (grade >= 2)** -- as functions of RO7011785
+plasma exposure (`AUC_RO7011785`, Figure 5) and three peak immune PD
+biomarkers (`CXCL10_FOLD_CHANGE_MAX`, `IFNA_MAX`, and
+`ISG15_FOLD_CHANGE_MAX`, Figure 4). All eight regressions are packaged as
+separate model files mirroring the authors' univariate design; this vignette
+walks the paper as a unit.
+
+```{r models}
+erModels <- tibble::tribble(
+  ~Model,                                     ~Endpoint,                 ~Predictor,                        ~Output,                        ~Figure,
+  "Jiang_2024_ruzotolimod_fls_auc",           "Any-intensity FLS",       "RO7011785 AUCinf (ng*h/mL)",      "prob_flu_like_symptoms",        "Figure 5a",
+  "Jiang_2024_ruzotolimod_fls_grade2_auc",    "Moderate-or-severe FLS",  "RO7011785 AUCinf (ng*h/mL)",      "prob_flu_like_symptoms_grade2", "Figure 5b",
+  "Jiang_2024_ruzotolimod_fls_cxcl10",        "Any-intensity FLS",       "CXCL10 max fold change (ratio)",  "prob_flu_like_symptoms",        "Figure 4a",
+  "Jiang_2024_ruzotolimod_fls_grade2_cxcl10", "Moderate-or-severe FLS",  "CXCL10 max fold change (ratio)",  "prob_flu_like_symptoms_grade2", "Figure 4d",
+  "Jiang_2024_ruzotolimod_fls_ifna",          "Any-intensity FLS",       "Max serum IFN-alpha (pg/mL)",     "prob_flu_like_symptoms",        "Figure 4b",
+  "Jiang_2024_ruzotolimod_fls_grade2_ifna",   "Moderate-or-severe FLS",  "Max serum IFN-alpha (pg/mL)",     "prob_flu_like_symptoms_grade2", "Figure 4e",
+  "Jiang_2024_ruzotolimod_fls_isg15",         "Any-intensity FLS",       "ISG15 max fold change (ratio)",   "prob_flu_like_symptoms",        "Figure 4c",
+  "Jiang_2024_ruzotolimod_fls_grade2_isg15",  "Moderate-or-severe FLS",  "ISG15 max fold change (ratio)",   "prob_flu_like_symptoms_grade2", "Figure 4f"
+)
+knitr::kable(erModels, caption = "The eight packaged Jiang 2024 ruzotolimod logistic models.")
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Jiang_2024_ruzotolimod_fls_auc"))$reference`
+* Description (AUC any-FLS model): `r rxode2::rxode(readModelDb("Jiang_2024_ruzotolimod_fls_auc"))$description`
+* Article: [Clin Transl Sci. 2024;17(8):e13896](https://doi.org/10.1111/cts.13896) (open access, PMC11310849)
+
+Jiang 2024 also describes a simultaneous two-compartment population PK model
+for ruzotolimod and RO7011785 with transit absorption and unidirectional
+parent-to-metabolite conversion (schematic in Supporting Information Data S1),
+used to generate empirical Bayes estimates (EBEs) of RO7011785 `AUCinf` and
+virtual dose-level AUC distributions. No parameter estimates for that
+population PK model are printed anywhere in the paper, tables, or supplement,
+so the PK layer cannot be packaged. None of the eight packaged models carries
+an ODE or dosing events: each predictor enters as a static per-subject
+covariate column.
+
+# Population
+
+Data were pooled from two randomized, placebo-controlled Phase I studies of
+oral ruzotolimod (Jiang 2024 Methods, "Studies included for analysis" and
+"Analysis population"):
+
+* **NP39305 (NCT02956850, Global -- 18 sites in 8 countries across EU, Hong
+  Kong, and New Zealand):** 155 enrolled participants (110 healthy volunteers,
+  30 NUC-treated CHB patients, 15 treatment-naive CHB patients), aged 18-65
+  years, BMI 18-32 kg/m2, single ascending doses (SAD) and multiple ascending
+  doses (MAD, every other day [QOD] for 2 weeks in healthy volunteers and
+  6 weeks in CHB patients) from 3 to 170 mg.
+* **YP39553 (NCT03530917, Hong Kong SAR, China):** 70 healthy Chinese
+  participants, aged 18-60 years, BMI 19-28 kg/m2, SAD and MAD (QOD for
+  2 weeks) from 40 to 170 mg.
+
+The broader PK/PD relationship dataset comprised 168 ruzotolimod-treated
+participants (144 healthy volunteers in SAD 3-170 mg and MAD 100-170 mg QOD,
+plus 24 NUC-suppressed CHB patients at 150-170 mg QOD; treatment-naive CHB
+patients in NP39305 Part 2 Cohort 4 were excluded due to different PD sampling
+schedules). The **exploratory FLS-prediction population** used to fit Figures
+4 and 5 consisted of **n = 72** multiple-dose participants: 48 healthy
+volunteers in MAD (100-170 mg QOD, 2 weeks) and 24 NUC-suppressed CHB patients
+(150 and 170 mg QOD, 6 weeks).
+
+```{r population_tables}
+tab1 <- tibble::tribble(
+  ~Study,             ~Cohort,                              ~N,  ~`FLS events (intensity)`,      ~`AE discontinuations`,
+  "NP39305 (Global)", "MAD HVs 140 mg QOD",                 8L,  "1 mild",                       "0",
+  "NP39305 (Global)", "MAD HVs 170 mg QOD",                 8L,  "2 mild",                       "1 withdrew",
+  "NP39305 (Global)", "NUC-treated CHB 150 mg QOD",         16L, "4 mild, 1 moderate",           "1 withdrew",
+  "NP39305 (Global)", "NUC-treated CHB 170 mg QOD",         8L,  "1 mild, 1 severe",             "1 withdrew",
+  "YP39553 (China)",  "MAD HVs 150 mg QOD",                 16L, "3 mild, 5 moderate",           "7 discontinued (lymphopenia), 1 withdrew",
+  "YP39553 (China)",  "SAD HVs 170 mg (excluded from n=72)", 8L, "1 mild",                       "0"
+)
+knitr::kable(tab1, caption = "Summary of flu-like symptoms by cohort (Jiang 2024 Table 1). MAD HVs at 100 mg QOD had 0 FLS events.")
+
+tab2 <- tibble::tribble(
+  ~Group,                              ~N,  ~`Max IFN-alpha GM (SD), pg/mL`, ~`Max IP-10 fold change GM (SD)`,
+  "Participants with FLS",             18L, "42.08 (4.69)",                  "27.12 (1.78)",
+  "Participants without FLS",          54L, "1.03 (7.26)",                   "3.00 (2.14)"
+)
+knitr::kable(tab2, caption = "Biomarker geometric mean (SD) in the n = 72 MAD + CHB analysis population (Jiang 2024 Table 2).")
+```
+
+The same cohort description is stored programmatically in each model's
+`population` metadata (for example,
+`readModelDb("Jiang_2024_ruzotolimod_fls_auc")()$population`).
+
+# Source trace
+
+Jiang 2024 fitted the eight logistic regressions in R (version 4.1.2, `ggplot2`
+version 3.4.0) and presented the fitted probability curves and subject rug
+ticks in Figures 4a-f and 5a-b without printing a coefficient table. The
+maintainers digitised every curve from the 400-ppi published figures and fitted
+`p = expit(logit_ref + slope * x)` by nonlinear least squares over
+`0.01 < p < 0.99`. In every panel, a linear-in-`x` logistic form fits the
+plotted curve with residual SD 0.0010 to 0.0038 on the probability scale
+(versus 0.0143 to 0.0704 for a log-`x` predictor), confirming that Figure 4's
+logarithmic x-axes are display transformations of linear-predictor GLMs. Every
+curve was additionally cross-checked against a binomial GLM refit to the
+digitised individual rug ticks.
+
+```{r source_trace}
+traceTbl <- tibble::tribble(
+  ~Model,                                     ~Parameter,                            ~Value,      ~`Curve RSD`, ~`Source location`,
+  "All 8 models",                             "logit = logit_ref + slope * x",       "n/a",       "n/a",        "Methods (Exploratory analysis, R GLM binomial family)",
+  "All 8 models",                             "prob = expit(logit)",                 "n/a",       "n/a",        "Methods (Exploratory analysis); Figures 4 and 5",
+  "Jiang_2024_ruzotolimod_fls_auc",           "logit_ref / e_auc_logit",             "-4.773 / 0.001365",   "0.0010", "Figure 5a fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_grade2_auc",    "logit_ref / e_auc_logit",             "-5.251 / 0.001186",   "0.0011", "Figure 5b fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_cxcl10",        "logit_ref / e_cxcl10_logit",          "-7.915 / 0.5437",     "0.0035", "Figure 4a fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_grade2_cxcl10", "logit_ref / e_cxcl10_logit",          "-4.122 / 0.1182",     "0.0020", "Figure 4d fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_ifna",          "logit_ref / e_ifna_logit",            "-2.075 / 0.04074",    "0.0038", "Figure 4b fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_grade2_ifna",   "logit_ref / e_ifna_logit",            "-2.306 / 0.007029",   "0.0019", "Figure 4e fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_isg15",         "logit_ref / e_isg15_logit",           "-2.129 / 0.01590",    "0.0017", "Figure 4c fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_grade2_isg15",  "logit_ref / e_isg15_logit",           "-4.092 / 0.02272",    "0.0017", "Figure 4f fitted curve, digitised by maintainers",
+  "All 8 models",                             "addSd_prob_* (placeholder)",          "fixed(0.001)",        "n/a",    "Not from source; Bernoulli likelihood requires no residual SD"
+)
+knitr::kable(traceTbl, caption = "Source trace for all eight Jiang 2024 ruzotolimod models.")
+```
+
+# Deterministic verification and virtual dose cohort
+
+Because the models are algebraic (no ODE, no dose events, no time dimension),
+each model is evaluated by sweeping its predictor column across a grid along a
+dummy `time` axis for a single subject.
+
+```{r solve_helper}
+solveStatic <- function(modelName, covs) {
+  n <- max(vapply(covs, length, integer(1)))
+  ev <- data.frame(id = 1L, time = seq_len(n), amt = 0, evid = 0L)
+  for (nm in names(covs)) ev[[nm]] <- rep_len(covs[[nm]], n)
+  out <- as.data.frame(rxode2::rxSolve(
+    rxode2::rxode(readModelDb(modelName)),
+    events = ev,
+    returnType = "data.frame"
+  ))
+  stopifnot(nrow(out) == n)
+  out
+}
+```
+
+## Landmark checks against Table 2 and Figure 5
+
+First, we evaluate the packaged models at the published geometric means of
+Table 2 (biomarkers in participants with vs without FLS) and at the dose-level
+simulated AUC medians read from the Figure 5 boxplots (100 mg: 1648, 125 mg:
+2067, 150 mg: 2475 ng*h/mL; monkey LOAEL: 2625 ng*h/mL) and verify exact
+agreement with the digitised logistic equations, strict monotonicity, and the
+severity ordering `P(moderate or severe FLS) <= P(any FLS)`.
+
+```{r landmark_checks}
+aucLandmarks <- c(
+  "100 mg QOD median (Fig 5)" = 1648,
+  "125 mg QOD median (Fig 5)" = 2067,
+  "150 mg QOD median (Fig 5)" = 2475,
+  "Monkey LOAEL (Discussion)" = 2625,
+  "High exposure (4000)"      = 4000
+)
+
+pAucAny <- solveStatic("Jiang_2024_ruzotolimod_fls_auc", list(AUC_RO7011785 = unname(aucLandmarks)))$prob_flu_like_symptoms
+pAucG2  <- solveStatic("Jiang_2024_ruzotolimod_fls_grade2_auc", list(AUC_RO7011785 = unname(aucLandmarks)))$prob_flu_like_symptoms_grade2
+
+aucTbl <- tibble::tibble(
+  Landmark = names(aucLandmarks),
+  `RO7011785 AUCinf (ng*h/mL)` = unname(aucLandmarks),
+  `P(Any FLS)` = pAucAny,
+  `P(Moderate or severe FLS)` = pAucG2
+)
+knitr::kable(aucTbl, digits = 3,
+             caption = "Predicted flu-like symptom probabilities at Figure 5 dose-level AUC medians and Discussion LOAEL.")
+
+# Biomarker predictions at Table 2 geometric means (with vs without FLS)
+cxcl10Gm <- c("Without FLS (Table 2 GM)" = 3.00, "With FLS (Table 2 GM)" = 27.12)
+ifnaGm   <- c("Without FLS (Table 2 GM)" = 1.03, "With FLS (Table 2 GM)" = 42.08)
+
+bioTbl <- tibble::tibble(
+  Biomarker = c("CXCL10 fold change", "CXCL10 fold change", "Max IFN-alpha (pg/mL)", "Max IFN-alpha (pg/mL)"),
+  Group     = c(names(cxcl10Gm), names(ifnaGm)),
+  Value     = c(unname(cxcl10Gm), unname(ifnaGm)),
+  `P(Any FLS)` = c(
+    solveStatic("Jiang_2024_ruzotolimod_fls_cxcl10", list(CXCL10_FOLD_CHANGE_MAX = unname(cxcl10Gm)))$prob_flu_like_symptoms,
+    solveStatic("Jiang_2024_ruzotolimod_fls_ifna", list(IFNA_MAX = unname(ifnaGm)))$prob_flu_like_symptoms
+  ),
+  `P(Moderate or severe FLS)` = c(
+    solveStatic("Jiang_2024_ruzotolimod_fls_grade2_cxcl10", list(CXCL10_FOLD_CHANGE_MAX = unname(cxcl10Gm)))$prob_flu_like_symptoms_grade2,
+    solveStatic("Jiang_2024_ruzotolimod_fls_grade2_ifna", list(IFNA_MAX = unname(ifnaGm)))$prob_flu_like_symptoms_grade2
+  )
+)
+knitr::kable(bioTbl, digits = 3,
+             caption = "Predicted flu-like symptom probabilities at the Jiang 2024 Table 2 biomarker geometric means.")
+```
+
+```{r landmark_assertions}
+# Exact deterministic checks against analytic plogis(b0 + b1 * x)
+stopifnot(
+  max(abs(pAucAny - plogis(-4.773 + 0.001365 * unname(aucLandmarks)))) < 1e-6,
+  max(abs(pAucG2  - plogis(-5.251 + 0.001186 * unname(aucLandmarks)))) < 1e-6,
+  all(diff(pAucAny) > 0),
+  all(diff(pAucG2) > 0),
+  all(pAucG2 < pAucAny)
+)
+# Paper's core clinical finding: dose reduction from 150 mg to 100 mg lowers
+# both any-intensity and moderate-or-severe FLS probabilities substantially.
+stopifnot(
+  pAucAny[1] < 0.10, pAucAny[3] > 0.18,
+  pAucG2[1]  < 0.05, pAucG2[3]  > 0.08
+)
+# Table 2 separation: participants with FLS sit at much higher predicted risk
+stopifnot(
+  bioTbl$`P(Any FLS)`[2] > 0.90, bioTbl$`P(Any FLS)`[1] < 0.01,
+  bioTbl$`P(Any FLS)`[4] > 0.35, bioTbl$`P(Any FLS)`[3] < 0.15
+)
+```
+
+## Virtual cohort across 100, 125, and 150 mg QOD
+
+To illustrate the cohort-level effect of ruzotolimod dose reduction described in
+Jiang 2024 Results and Figure 5, we simulate 200 virtual participants per dose
+level (100, 125, and 150 mg QOD) from log-normal RO7011785 AUC distributions
+matched to the medians and interquartile ranges of the Figure 5 simulated
+boxplots (100 mg: median 1648, IQR 1383-1915; 125 mg: median 2067, IQR
+1729-2397; 150 mg: median 2475, IQR 2087-2877 ng*h/mL), keeping disjoint IDs
+across dose arms.
+
+```{r virtual_cohort}
+set.seed(20240809)
+nPerArm <- 200L
+
+makeDoseArm <- function(doseLabel, med, q25, q75, idOffset) {
+  sdLog <- (log(q75) - log(q25)) / (2 * qnorm(0.75))
+  tibble::tibble(
+    id = idOffset + seq_len(nPerArm),
+    treatment = doseLabel,
+    AUC_RO7011785 = exp(rnorm(nPerArm, mean = log(med), sd = sdLog))
+  )
+}
+
+virtualCohort <- bind_rows(
+  makeDoseArm("100 mg QOD", 1648, 1383, 1915, idOffset = 0L),
+  makeDoseArm("125 mg QOD", 2067, 1729, 2397, idOffset = 200L),
+  makeDoseArm("150 mg QOD", 2475, 2087, 2877, idOffset = 400L)
+)
+stopifnot(!anyDuplicated(virtualCohort$id))
+
+evCohort <- virtualCohort |>
+  mutate(time = 1, amt = 0, evid = 0L)
+
+simAny <- as.data.frame(rxode2::rxSolve(
+  rxode2::rxode(readModelDb("Jiang_2024_ruzotolimod_fls_auc")),
+  events = evCohort,
+  keep = c("treatment", "AUC_RO7011785"),
+  returnType = "data.frame"
+))
+simG2 <- as.data.frame(rxode2::rxSolve(
+  rxode2::rxode(readModelDb("Jiang_2024_ruzotolimod_fls_grade2_auc")),
+  events = evCohort,
+  keep = c("treatment", "AUC_RO7011785"),
+  returnType = "data.frame"
+))
+
+cohortSummary <- simAny |>
+  select(id, treatment, AUC_RO7011785, prob_any = prob_flu_like_symptoms) |>
+  left_join(
+    simG2 |> select(id, prob_grade2 = prob_flu_like_symptoms_grade2),
+    by = "id"
+  ) |>
+  group_by(treatment) |>
+  summarise(
+    N = n(),
+    `Median AUCinf (ng*h/mL)` = median(AUC_RO7011785),
+    `Mean P(Any FLS) (%)` = 100 * mean(prob_any),
+    `Mean P(Moderate or severe FLS) (%)` = 100 * mean(prob_grade2),
+    .groups = "drop"
+  )
+knitr::kable(cohortSummary, digits = 1,
+             caption = "Virtual-cohort mean predicted flu-like symptom probabilities across ruzotolimod QOD doses (n = 200 per arm).")
+```
+
+# Replicate published figures
+
+## Figure 4: Biomarker PD response versus probability of flu-like symptoms
+
+```{r figure-4, fig.width = 8.5, fig.height = 5.8}
+# Replicates Figure 4 of Jiang 2024: probability of any-intensity (top row,
+# panels a-c) and moderate-or-severe (bottom row, panels d-f) flu-like
+# symptoms versus CXCL10 (IP-10), IFN-alpha, and ISG15.
+cxcl10Grid <- exp(seq(log(0.8), log(120), length.out = 200))
+ifnaGrid   <- exp(seq(log(0.05), log(500), length.out = 200))
+isg15Grid  <- exp(seq(log(1), log(300), length.out = 200))
+
+fig4Data <- bind_rows(
+  tibble::tibble(
+    panel = "(a) CXCL10 (IP-10) - Any FLS",
+    biomarker = "CXCL10 (IP-10) (Fold Change)",
+    severity = "Any-intensity FLS",
+    x = cxcl10Grid,
+    prob = solveStatic("Jiang_2024_ruzotolimod_fls_cxcl10", list(CXCL10_FOLD_CHANGE_MAX = cxcl10Grid))$prob_flu_like_symptoms
+  ),
+  tibble::tibble(
+    panel = "(b) IFN-alpha - Any FLS",
+    biomarker = "IFN-alpha (pg/mL)",
+    severity = "Any-intensity FLS",
+    x = ifnaGrid,
+    prob = solveStatic("Jiang_2024_ruzotolimod_fls_ifna", list(IFNA_MAX = ifnaGrid))$prob_flu_like_symptoms
+  ),
+  tibble::tibble(
+    panel = "(c) ISG15 - Any FLS",
+    biomarker = "ISG15 (Fold Change)",
+    severity = "Any-intensity FLS",
+    x = isg15Grid,
+    prob = solveStatic("Jiang_2024_ruzotolimod_fls_isg15", list(ISG15_FOLD_CHANGE_MAX = isg15Grid))$prob_flu_like_symptoms
+  ),
+  tibble::tibble(
+    panel = "(d) CXCL10 (IP-10) - Moderate/Severe FLS",
+    biomarker = "CXCL10 (IP-10) (Fold Change)",
+    severity = "Moderate-or-severe FLS",
+    x = cxcl10Grid,
+    prob = solveStatic("Jiang_2024_ruzotolimod_fls_grade2_cxcl10", list(CXCL10_FOLD_CHANGE_MAX = cxcl10Grid))$prob_flu_like_symptoms_grade2
+  ),
+  tibble::tibble(
+    panel = "(e) IFN-alpha - Moderate/Severe FLS",
+    biomarker = "IFN-alpha (pg/mL)",
+    severity = "Moderate-or-severe FLS",
+    x = ifnaGrid,
+    prob = solveStatic("Jiang_2024_ruzotolimod_fls_grade2_ifna", list(IFNA_MAX = ifnaGrid))$prob_flu_like_symptoms_grade2
+  ),
+  tibble::tibble(
+    panel = "(f) ISG15 - Moderate/Severe FLS",
+    biomarker = "ISG15 (Fold Change)",
+    severity = "Moderate-or-severe FLS",
+    x = isg15Grid,
+    prob = solveStatic("Jiang_2024_ruzotolimod_fls_grade2_isg15", list(ISG15_FOLD_CHANGE_MAX = isg15Grid))$prob_flu_like_symptoms_grade2
+  )
+) |>
+  mutate(
+    panel = factor(panel, levels = c(
+      "(a) CXCL10 (IP-10) - Any FLS",
+      "(b) IFN-alpha - Any FLS",
+      "(c) ISG15 - Any FLS",
+      "(d) CXCL10 (IP-10) - Moderate/Severe FLS",
+      "(e) IFN-alpha - Moderate/Severe FLS",
+      "(f) ISG15 - Moderate/Severe FLS"
+    ))
+  )
+
+ggplot(fig4Data, aes(x = x, y = prob)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_x", ncol = 3) +
+  scale_x_log10() +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.25)) +
+  labs(
+    x = "Biomarker peak response (log display scale; linear predictor in GLM)",
+    y = "Probability of flu-like symptoms",
+    title = "Figure 4 -- Biomarker response versus probability of flu-like symptoms",
+    caption = "Replicates Figure 4 of Jiang 2024."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: RO7011785 AUCinf versus probability of flu-like symptoms
+
+```{r figure-5, fig.width = 8, fig.height = 4.2}
+# Replicates Figure 5 of Jiang 2024: probability of any-intensity (a) and
+# moderate-or-severe (b) flu-like symptoms versus RO7011785 AUCinf, with
+# vertical markers at the simulated dose-level AUC medians (100, 125, 150 mg).
+aucGrid <- seq(500, 5500, length.out = 200)
+
+fig5Data <- bind_rows(
+  tibble::tibble(
+    panel = "(a) Any-intensity FLS",
+    AUC_RO7011785 = aucGrid,
+    prob = solveStatic("Jiang_2024_ruzotolimod_fls_auc", list(AUC_RO7011785 = aucGrid))$prob_flu_like_symptoms
+  ),
+  tibble::tibble(
+    panel = "(b) Moderate-or-severe FLS",
+    AUC_RO7011785 = aucGrid,
+    prob = solveStatic("Jiang_2024_ruzotolimod_fls_grade2_auc", list(AUC_RO7011785 = aucGrid))$prob_flu_like_symptoms_grade2
+  )
+)
+
+doseLines <- tibble::tribble(
+  ~Dose,        ~auc,
+  "100 mg QOD", 1648,
+  "125 mg QOD", 2067,
+  "150 mg QOD", 2475
+)
+
+ggplot(fig5Data, aes(x = AUC_RO7011785, y = prob)) +
+  geom_line(linewidth = 0.85) +
+  geom_vline(data = doseLines, aes(xintercept = auc, colour = Dose), linetype = "dashed") +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.25)) +
+  labs(
+    x = "RO7011785 AUCinf (ng*h/mL)",
+    y = "Probability of flu-like symptoms",
+    colour = "Simulated median",
+    title = "Figure 5 -- RO7011785 AUCinf versus probability of flu-like symptoms",
+    caption = "Replicates Figure 5 of Jiang 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Validation scope (PKNCA)
+
+PKNCA non-compartmental analysis (Cmax, Tmax, AUCinf, half-life) is not
+applicable to these eight packaged models because all eight are static landmark
+binomial logistic regressions with no ODE compartment and no concentration-time
+profile. The source paper's population PK model for ruzotolimod and RO7011785
+has no published parameter values, so concentrations cannot be simulated from
+this paper alone. Instead, validation above confirms exact reproduction of the
+eight fitted curves in Figures 4 and 5, concordance with the Table 2 biomarker
+geometric means, and the clinical dose-reduction effect from 150 to 100 mg QOD.
+
+# Assumptions and deviations
+
+* **Unpublished population PK model.** Jiang 2024 describes a simultaneous
+  two-compartment popPK model with transit absorption for ruzotolimod and
+  RO7011785 (NONMEM v7.4.1, ADVAN6; schematic in Supporting Information
+  Data S1), but publishes no parameter table anywhere in the article or
+  supplement. Consequently, the PK model is not packaged, and RO7011785 AUCinf
+  enters `Jiang_2024_ruzotolimod_fls_auc` and
+  `Jiang_2024_ruzotolimod_fls_grade2_auc` as a static covariate column
+  (`AUC_RO7011785`).
+* **Figure-derived regression coefficients.** Jiang 2024 does not print
+  regression intercepts or slopes for Figures 4 and 5. All sixteen parameters
+  (`logit_ref` and `e_*_logit` across the eight models) were digitised by the
+  maintainers from the 400-ppi published figure panels and rounded to four
+  significant figures. Curve-fit residual SDs are 0.0010 to 0.0038 on the
+  probability scale, and binomial GLM refits to the digitised subject rug ticks
+  confirm both intercept and slope in every panel.
+* **Linear predictor scale on log-scaled figure axes.** Figure 4 plots
+  CXCL10 (IP-10) and ISG15 on log2 axes and IFN-alpha on a log10 axis. Fitting
+  the digitised curves directly shows that a linear-in-`x` logistic predictor
+  matches every panel to 0.0017-0.0038 residual SD, whereas a log-`x` predictor
+  misses the non-zero left asymptotes and curvature with 4- to 40-fold larger
+  residuals (0.0143-0.0704). Accordingly, all eight models use linear,
+  uncentred predictors.
+* **IFN-alpha axis label and unit equivalence.** Figures 2b, 3b, 4b, and 4e
+  print `INFA (ng/L)` (a typographical inversion of IFN-alpha), whereas Table 2
+  and the Results text report `IFN-alpha` in `pg/mL`. Because `1 ng/L = 1 pg/mL`
+  identically, `IFNA_MAX` is registered in `pg/mL` without numerical conversion.
+* **Moderate-or-severe FLS event count.** The Results text ("participants with
+  moderate or severe flu-like symptoms (n = 8)"), the star markers of Figure 3,
+  and the top rug ticks of Figures 4d-f and 5b all show 8 moderate-or-severe
+  events in the n = 72 cohort, whereas Table 1 enumerates 6 moderate and 1
+  severe event (7 total) across the listed cohorts. The packaged models
+  reproduce the published curves of Figures 4d-f and 5b (consistent with n = 8).
+* **No residual error or between-subject variability.** Each source model is a
+  frequentist binomial logistic regression fitted in R with no random effects
+  and a Bernoulli likelihood. The fixed placeholder `addSd_prob_* = fixed(0.001)`
+  exists only because rxode2 requires an observation declaration; simulate
+  binary FLS events with `rbinom()` from the predicted probabilities rather
+  than from the placeholder residual term.
+* **Errata check.** A CrossRef metadata check on `doi:10.1111/cts.13896` found
+  no published erratum, corrigendum, or correction notice as of 2026-12-20.

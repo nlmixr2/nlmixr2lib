@@ -5048,6 +5048,22 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Biesdorf_2026_cofetuzumabPelidotin_clinical_benefit_6mo.R` (logistic regression linear in the cofetuzumab pelidotin conjugate Cavg up to best overall response; coefficients back-solved from the Table 3 predicted probabilities; observed 24/60).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Wider than `prob_orr` because stable disease counts, and narrower than a plain clinical-benefit or disease-control rate because of the 6-month duration requirement: in Biesdorf 2026 the plain clinical-benefit rate had no significant exposure relationship while CBR6 did, so the duration is part of the endpoint and a future plain-CBR or disease-control model takes a different name. Distinct from the multistate occupancy probability `prob_stable_disease`, which is a time-resolved state probability rather than a landmark endpoint.
 
+### prob_flu_like_symptoms (**canonical any-intensity flu-like symptoms probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a participant experiences study-drug-related flu-like symptoms (including influenza-like illness or pyrexia) of any intensity (mild, moderate, or severe) during treatment, in a static landmark exposure-safety or biomarker-safety logistic regression model.
+- **Source aliases:**
+  - `Probability of Flu-like Symptom (%)` -- Jiang 2024 Figures 4a-c and 5a (plotted on the 0-1 scale despite the `%` parenthetical in the axis title).
+- **Example models:** `Jiang_2024_ruzotolimod_fls_auc.R`, `Jiang_2024_ruzotolimod_fls_cxcl10.R`, `Jiang_2024_ruzotolimod_fls_ifna.R`, `Jiang_2024_ruzotolimod_fls_isg15.R` (four univariate binomial logistic regressions in healthy volunteers and NUC-suppressed chronic hepatitis B patients receiving multiple QOD doses of ruzotolimod, n = 72, 18 with any-intensity flu-like symptoms).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Any-intensity sibling of `prob_flu_like_symptoms_grade2`: includes mild (grade 1) events as well as moderate-or-severe (grade >= 2) events. The two endpoints overlap cumulatively and must not share a name or be treated as competing risks.
+
+### prob_flu_like_symptoms_grade2 (**canonical moderate-or-severe flu-like symptoms probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a participant experiences study-drug-related flu-like symptoms of moderate or severe intensity (grade >= 2) during treatment, in a static landmark exposure-safety or biomarker-safety logistic regression model.
+- **Source aliases:**
+  - `Probability of Moderate Flu-like Symptom (%)` -- Jiang 2024 Figures 4d-f and 5b (caption specifies "participants with moderate or severe FLS were defined as 100% probability of FLS"; plotted on the 0-1 scale).
+- **Example models:** `Jiang_2024_ruzotolimod_fls_grade2_auc.R`, `Jiang_2024_ruzotolimod_fls_grade2_cxcl10.R`, `Jiang_2024_ruzotolimod_fls_grade2_ifna.R`, `Jiang_2024_ruzotolimod_fls_grade2_isg15.R` (four univariate binomial logistic regressions in the same n = 72 ruzotolimod cohort, 8 with moderate or severe flu-like symptoms per Results text and Figure 3/4/5 markers; Table 1 lists 6 moderate and 1 severe across cohorts).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape with the `_grade2` suffix denoting moderate-or-worse (grade >= 2), matching `prob_teae_grade2`, `prob_stomatitis_grade2`, and `prob_rash_grade2`. Severity-restricted cumulative subset of `prob_flu_like_symptoms`.
+
 ### body_temperature (**canonical body-temperature PD output**)
 - **Type:** compartment
 - **Role:** Core body temperature (degC) PD output. In the founding example it is an algebraic 24-hour cosinor about an individual mesor, `body_temperature = rbase * (1 + rbase_circ_famp * cos(2 * pi / 24 * (TCLOCK - tacro)))`, with no drug term.

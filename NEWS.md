@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jiang 2024 ruzotolimod (RG7854) flu-like symptoms exposure-response and biomarker-safety logistic models ([doi:10.1111/cts.13896](https://doi.org/10.1111/cts.13896)) -- healthy volunteers and NUC-suppressed chronic hepatitis B patients across Phase I studies NP39305 and YP39553 (eight univariate regressions for any-intensity and moderate-or-severe flu-like symptoms versus RO7011785 AUCinf, CXCL10/IP-10 fold change, IFN-alpha, and ISG15 fold change; registers `AUC_RO7011785`, `IFNA_MAX`, `CXCL10_FOLD_CHANGE_MAX`, `ISG15_FOLD_CHANGE_MAX`, and outputs `prob_flu_like_symptoms`, `prob_flu_like_symptoms_grade2`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
