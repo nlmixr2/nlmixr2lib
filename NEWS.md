@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2024 sertraline ([doi:10.3389/fphar.2024.1470865](https://doi.org/10.3389/fphar.2024.1470865)) -- Chinese pediatric patients with major depressive disorder (promotes `CONMED_ZOPICLONE` to general scope).
+- Add Farinre 2025 SIV viral decay on ART with SIV Env RhmAbs and N-803 ([doi:10.1371/journal.ppat.1012863](https://doi.org/10.1371/journal.ppat.1012863)) -- SIVmac251-infected infant rhesus macaques.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
