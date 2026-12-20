@@ -2,7 +2,7 @@
 
 # development version
 
-- Update `Tortorici_2017_a1pi` with unrounded four-decimal parameter estimates from the companion ASCPT 2016 poster (Rogers 2016, Poster PI-132; notably `theta2 = 0.0152` vs. `0.02` rounded in [doi:10.1111/bcp.13358](https://doi.org/10.1111/bcp.13358)), restoring agreement with both sources' published exposure and lung-density decline-rate predictions.
+- Add Chen 2021 inotuzumab ozogamicin exposure-response (CR/CRi, MRD-negativity, HEAB-assessed VOD/SOS) and treatment-response (CR/CRi, MRD-negativity) logistic models ([doi:10.1111/cts.12841](https://doi.org/10.1111/cts.12841)) -- adults with relapsed or refractory CD22-positive B-cell ALL pooled from Study 1010 and INO-VATE (registers the covariates `AUC_INOTUZUMAB_OZOGAMICIN`, `BLAST_CD22_PCT`, `TUM_CYTOGENETIC_COMPLEX_T411`, `TUM_CYTOGENETIC_MISSING`, and `HCT_POST`, and documents the outputs `prob_crcri`, `prob_mrd_negative`, and `prob_vod_sos`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
