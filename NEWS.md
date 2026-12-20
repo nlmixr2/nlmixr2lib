@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Michels 2019 quinine plasma PK for free and nanoencapsulated quinine ([doi:10.2147/IJN.S227914](https://doi.org/10.2147/IJN.S227914)) -- Plasmodium berghei-infected rats.
+- Add Nakayama 2006 teicoplanin, Ccr and Ccr/albumin clearance models ([doi:10.11250/chemotherapy1995.54.1](https://doi.org/10.11250/chemotherapy1995.54.1)) -- Japanese adult inpatients with MRSA infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
