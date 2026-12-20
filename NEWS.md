@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kolanczyk 2024 phenol hepatic microsomal biotransformation ([doi:10.3390/fishes9070284](https://doi.org/10.3390/fishes9070284)) -- in vitro Michaelis-Menten enzyme kinetics (hydroquinone, catechol and phenylglucuronide formation) in rainbow, brook and lake trout liver microsomes.
+- Add Keller 2024 BI 836880 PK and free/total Ang-2 binding ([doi:10.1186/s12967-024-05612-x](https://doi.org/10.1186/s12967-024-05612-x)) -- adults with advanced solid tumours.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

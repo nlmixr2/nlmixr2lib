@@ -24879,16 +24879,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Jamois_2025_tocilizumab_ra.R` and `Jamois_2025_tocilizumab_crs.R` (multiplies the SC absorption rate ka by exp(theta16) = 0.807; inherited fixed in the CRS model, where it is always 0).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; one indicator covers two studies because the model gives them a single shared effect, as `STUDY_DORZA_EARLY` does.
 
-### STUDY_TIMMINS2005 (**canonical for the Timmins 2005 metformin extended-release steady-state bioavailability study indicator**)
-- **Description:** 1 = subject belongs to study I of Turk 2023, the Timmins et al. 2005 steady-state bioavailability study of a once-daily metformin extended-release tablet (16 healthy volunteers, fed, ER 500-2000 mg once daily and IR 1000 mg twice daily); 0 = the Boehringer Ingelheim phase I studies II-V pooled in the same analysis. Subject-level (time-fixed).
+### STUDY_1336_6 (**canonical for the BI 836880 once-weekly phase I study 1336.6 indicator**)
+- **Description:** 1 = record from Boehringer Ingelheim study 1336.6 (NCT02689505; BI 836880 IV once weekly); 0 = study 1336.1 (NCT02674152; BI 836880 IV every 3 weeks). Subject-level (time-fixed).
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (phase I studies II-V).
+- **Reference category:** 0 (study 1336.1).
 - **Source aliases:**
-  - `study I` / `bioequivalence study` -- Turk 2023 ESM Table 1 and ESM Table 7 (`D1_bioequivalence`, 'PRV ... bioequivalence study').
-- **Example models:** `Turk_2023_metformin.R` (selects the extended-release zero-order release duration, 5.12 h for study I versus 1.18 h fasted for the fixed-dose-combination studies IV and V, and the plasma proportional residual error, 30.1 versus 31.6 percent).
-- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. The study has no protocol number in the source, so the id names the publication (Timmins P et al., Clin Pharmacokinet 2005), following `STUDY_BAUER2018RIF`. Its stratum level is `timmins2005` (`ld1_timmins2005`, `propSd_Cc_timmins2005`); the complementary studies use the pooled-phase level `phase1`, the paper's own label for them.
+  - `study .6` / `study .1` -- Keller 2024 Supplement Table S2 row labels of the study-specific additive residual SDs.
+- **Example models:** `Keller_2024_BI836880.R` (selects the additive residual SD of the BI 836880 concentration, `addSd_Cc_study1` 2.27 mg/L or `addSd_Cc_study6` 0.803 mg/L; no structural effect).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; the dot of the Boehringer Ingelheim trial number is written as an underscore.
 
 ### STUDY_BAUER2018RIF (**canonical for the Bauer 2018 [11C]erlotinib + rifampicin PET study cohort indicator**)
 - **Description:** 1 = subject belongs to the [11C]erlotinib + rifampicin PET study (Bauer et al. 2018, Mol Pharm 15:4589; six healthy volunteers, baseline scan and a scan after 600 mg i.v. rifampicin); 0 = the [11C]erlotinib + erlotinib PET study (Bauer et al. 2018, Clin Pharmacol Ther 104:139; six other healthy volunteers). Subject-level (time-fixed).
