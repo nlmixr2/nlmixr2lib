@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Elgrabli 2015 titanium dioxide (TiO2) nanoparticle biodistribution and clearance ([doi:10.1371/journal.pone.0124490](https://doi.org/10.1371/journal.pone.0124490)) -- healthy male Sprague-Dawley rats after single IV bolus.
+- Add Esmaeili 2022 rivaroxaban PK/PD ([doi:10.1111/jcpt.13673](https://doi.org/10.1111/jcpt.13673)) -- Iranian adults with NVAF, PE, or DVT (registers the covariate `SCORE_CTP`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
