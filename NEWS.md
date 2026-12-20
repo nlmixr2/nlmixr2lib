@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rodier 2022 osimertinib PK and osimertinib / erlotinib OS and PFS exposure-response ([doi:10.3390/pharmaceutics14091844](https://doi.org/10.3390/pharmaceutics14091844)) -- real-world adults with advanced EGFR-mutant NSCLC.
+- Add Sam 2017 metformin ([doi:10.1002/jcph.796](https://doi.org/10.1002/jcph.796)) -- severely obese, insulin-resistant children aged 7-13 years.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
