@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Abe 2009 linezolid ([doi:10.1177/0091270009337947](https://doi.org/10.1177/0091270009337947)) -- Japanese and US/EU adults with Gram-positive infections.
+- Add Aborig 2019 gold nanoparticle whole-body biodistribution PBPK, mouse and rat ([doi:10.3390/pharmaceutics11040179](https://doi.org/10.3390/pharmaceutics11040179)) -- preclinical mice dosed intraperitoneally, with interspecies extrapolation to intravenously dosed rats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

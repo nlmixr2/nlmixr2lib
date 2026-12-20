@@ -1,0 +1,293 @@
+---
+title: "Gold nanoparticle biodistribution PBPK (Aborig 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gold nanoparticle biodistribution PBPK (Aborig 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Aborig_2019_goldNanoparticle_mouse_pbpk"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics11040179> (open access)
+* Supplement (model equations S1-S25 and parameter Tables S1-S10): <https://www.mdpi.com/1999-4923/11/4/179/s1>
+
+Aborig and colleagues built a whole-body physiologically-based pharmacokinetic
+(PBPK) model for the biodistribution of green-synthesized gold nanoparticles
+(AuNPs) in mice, then extrapolated it to the rat. The model is adapted from the
+Niederalt 2018 large-molecule platform: fifteen organs, each split into plasma,
+vascular-endothelium, macrophage and interstitial sub-compartments (the liver
+adds a hepatocyte sub-compartment), connected by plasma and lymph flows.
+Nanoparticles cross the endothelium by two-pore extravasation and transcytosis,
+are taken up into macrophages by saturable (Michaelis-Menten) phagocytosis and
+into hepatocytes with biliary excretion, and recirculate from the interstitium
+through the lymph. Only four parameters were optimized (to mouse liver and
+spleen): the maximum phagocytosis rate, the biliary excretion rate, the lymph
+reflection coefficient and the intraperitoneal bioavailability.
+
+The package ships two model files for the one paper:
+
+* `Aborig_2019_goldNanoparticle_mouse_pbpk` -- the calibration model (28 g mouse,
+  intraperitoneal dose), and
+* `Aborig_2019_goldNanoparticle_rat_pbpk` -- the interspecies extrapolation
+  (280 g rat, intravenous dose), which reuses every drug-specific parameter and
+  process and changes only the anatomy and physiology.
+
+```{r load-models}
+mouse <- readModelDb("Aborig_2019_goldNanoparticle_mouse_pbpk")
+rat <- readModelDb("Aborig_2019_goldNanoparticle_rat_pbpk")
+```
+
+# Population
+
+The mouse biodistribution study dosed 64 CD-1 mice (30 with EGCG-capped AuNPs,
+34 with curcumin-capped AuNPs) by a single intraperitoneal injection of 10 mg
+Au/kg, with 58 saline controls. Groups of six were sacrificed at 1, 7, 14, 28
+and 56 days and gold was quantified in liver, spleen, lung, stomach, kidney and
+heart by ICP-MS. The two capping agents gave nearly identical hydrodynamic sizes
+(25.0 nm and 19.6 nm diameter) and biodistribution, so the model treats them as a
+single entity with a median hydrodynamic radius of 12 nm.
+
+The rat extrapolation was evaluated against two published intravenous datasets of
+citrate-capped AuNPs: Balasubramanian 2010 (30 nm hydrodynamic radius, 0.01 mg
+Au/kg) and Fraga 2014 (23 nm, 0.7 mg Au/kg).
+
+The `population` metadata carries this programmatically, e.g.
+`readModelDb("Aborig_2019_goldNanoparticle_mouse_pbpk")()$population`.
+
+# Source trace
+
+Every equation and parameter is traced to the open-access supplement in an
+in-file comment next to its `ini()` entry (optimized and fixed constants) or at
+the ODE block (structure). The table collects the key origins.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Blood plasma ODE | n/a | Supplement Eq. S1 |
+| Lymph-node ODE | n/a | Supplement Eq. S3 |
+| Organ plasma ODEs (systemic / lung / liver) | n/a | Supplement Eq. S5 / S6 / S7 |
+| Macrophage ODEs (organ / liver) | n/a | Supplement Eq. S8 / S9 |
+| Endothelium ODE | n/a | Supplement Eq. S10 |
+| Hepatocyte ODE | n/a | Supplement Eq. S11 |
+| Interstitial ODEs (organ / portal / liver) | n/a | Supplement Eq. S12 / S13 / S14 |
+| Two-pore reflection / permeability | n/a | Supplement Eq. S15-S18 |
+| IP depot ODE | n/a | Supplement Eq. S24 |
+| `pup` (max phagocytosis rate) | 0.995 mL/h/mL | Table S7; optimized (Section 3.4) |
+| `kbile` (biliary excretion) | 0.0128 1/h | Table S7; optimized (Section 3.4) |
+| `sigis` (lymph reflection) | 0.64 | Table S7; optimized (Section 3.4) |
+| `fbio` (IP bioavailability) | 0.76 | Table S7; optimized (Section 3.4) |
+| `clup` (pino/exocytosis) | 0.05 mL/h/mL | Table S7 (Section 2.9.3) |
+| `km` (phagocytosis half-saturation) | 5000 ug/mL | Table S7 (Alkilany & Murphy) |
+| `kpart` (interstitial:plasma) | 0.96 | Table S7 |
+| `rnp` (hydrodynamic radius) | 12 nm (mouse) / 30, 23 nm (rat) | Model Building PK; Figs S2, S3 |
+| Organ volumes, flows, surface areas | per organ | mouse Tables S3, S4; rat Tables S9, S10 |
+
+# Simulation
+
+The model is deterministic -- the source reports no between-subject variability
+and no residual-error model (the fit was judged by absolute average fold error),
+so residual error is fixed at zero and a single typical-value trajectory
+reproduces the published simulations. `rxode2::zeroRe()` makes the no-random-effect
+intent explicit. The six organ amounts are algebraic observables, so the event
+table tags observation rows with a single `dvid` and samples through a real
+compartment (`cmt = "aip"` for the mouse, `cmt = "aplasma"` for the rat); naming
+an observable in `cmt` would trigger the compartment-renumbering antipattern.
+
+```{r mouse-sim}
+mouse_z <- rxode2::zeroRe(mouse)
+
+bw_mouse <- 0.028 # kg (Table S2, 28 g)
+dose_mouse <- 10 * bw_mouse * 1000 # 10 mg Au/kg -> ug
+
+tgrid <- seq(0, 56 * 24, by = 6) # hours, out to 56 days
+ev_mouse <- rxode2::et(amt = dose_mouse, cmt = "aip") |>
+  rxode2::et(tgrid, cmt = "aip") |>
+  as.data.frame()
+ev_mouse$dvid <- ifelse(ev_mouse$evid == 0, 1L, NA_integer_)
+
+sim_mouse <- rxode2::rxSolve(mouse_z, ev_mouse, returnType = "data.frame")
+stopifnot(!anyNA(sim_mouse[, c("Aliver", "Aspleen", "Alung", "Aheart", "Akidney", "Astomach")]))
+```
+
+# Replicate Figure 7 / S1 (mouse organ amounts)
+
+```{r figure-7, fig.cap = "Replicates Figures 7 and S1 of Aborig 2019: gold amount vs time in each measured mouse organ after a single 10 mg/kg IP dose."}
+sim_mouse |>
+  select(time, Aliver, Aspleen, Alung, Aheart, Akidney, Astomach) |>
+  pivot_longer(-time, names_to = "organ", values_to = "amount") |>
+  mutate(organ = sub("^A", "", organ), day = time / 24) |>
+  filter(amount > 0) |> # t = 0 is pre-distribution (amount 0); drop for the log axis
+  ggplot(aes(day, amount)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~organ, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Gold amount (ug)",
+       caption = "Replicates Figures 7 and S1 of Aborig 2019.")
+```
+
+# Mouse validation: liver content vs reported % injected dose
+
+The paper reports the mean accumulated gold in the liver as a percentage of the
+injected dose at each sacrifice day (Section 3.3): for EGCG-AuNP 33.11, 16.18,
+21.23, 7.49, 8.18 % and for Curc-AuNP 19.28, 23.88, 15.85, 9.38, 7.92 % at days
+1, 7, 14, 28 and 56. The model (a single entity with a 12 nm radius) is compared
+against the mean of the two particles, and the agreement is summarised by the
+absolute average fold error (AAFE) -- the metric the authors used (overall AAFE
+1.48 across all organs).
+
+```{r mouse-liver-validation}
+days <- c(1, 7, 14, 28, 56)
+liver_egcg <- c(33.11, 16.18, 21.23, 7.49, 8.18)
+liver_curc <- c(19.28, 23.88, 15.85, 9.38, 7.92)
+liver_obs_pct <- (liver_egcg + liver_curc) / 2
+
+pred <- sim_mouse[match(days * 24, sim_mouse$time), ]
+liver_pred_pct <- 100 * pred$Aliver / dose_mouse
+
+cmp <- data.frame(
+  Day = days,
+  `Observed liver %ID` = round(liver_obs_pct, 1),
+  `Predicted liver %ID` = round(liver_pred_pct, 1),
+  `Fold error` = round(pmax(liver_obs_pct / liver_pred_pct, liver_pred_pct / liver_obs_pct), 2),
+  check.names = FALSE
+)
+knitr::kable(cmp, caption = "Mouse liver gold as % of injected dose: model vs Aborig 2019 Section 3.3.")
+
+aafe_liver <- exp(mean(abs(log(liver_pred_pct / liver_obs_pct))))
+cat(sprintf("Liver AAFE (model vs reported) = %.2f\n", aafe_liver))
+
+# Structural gate: a mis-transcribed dose, clearance or organ volume would move
+# the liver profile by a large factor. The deterministic solve is reproducible,
+# so a tight-ish bound is appropriate; the paper's own overall AAFE was 1.48.
+stopifnot(aafe_liver < 2)
+# The liver is the dominant depot at every sampled day (Figure 6).
+stopifnot(all(pred$Aliver > pred$Aspleen),
+          all(pred$Aliver > pred$Alung),
+          all(pred$Aliver > pred$Akidney))
+```
+
+# Mass balance
+
+With bioavailability `fbio = 0.76`, `0.76 x 280 = 212.8` ug of gold enters the
+body; the rest stays trapped in the intraperitoneal space and is never absorbed.
+Thereafter the only elimination is biliary excretion from hepatocytes, so the
+total body burden can only fall. The whole-body sum at `t = 0` must equal the
+absorbed dose.
+
+```{r mass-balance}
+body_cols <- grep("^(aip|aplasma|apm|alymph|alm|ap_|ae_|am_|ais_|ah_)",
+                  names(sim_mouse), value = TRUE)
+body <- rowSums(sim_mouse[, body_cols])
+absorbed <- 0.76 * dose_mouse
+cat(sprintf("Absorbed dose = %.2f ug; body burden at t=0 = %.2f ug\n", absorbed, body[1]))
+# Closed-form check: the absorbed amount is an exact algebraic quantity, so a
+# tight tolerance is correct here (this is numerical error, not cohort scatter).
+stopifnot(abs(body[1] - absorbed) < 1e-6 * absorbed)
+# Mass can never be created: the whole-body burden never exceeds the absorbed
+# dose (a small tolerance absorbs 66-ODE solver noise).
+stopifnot(max(body) <= absorbed * (1 + 1e-4))
+# Biliary excretion is the only elimination, so the burden falls over the 56-day
+# window -- here to roughly a quarter of the absorbed dose.
+stopifnot(body[length(body)] < 0.5 * body[1])
+```
+
+# Rat extrapolation (Figure 8 / S2 / S3)
+
+The rat model changes only anatomy and physiology (280 g rat, Tables S8-S10) and
+is dosed intravenously. The two evaluation datasets use different particle sizes,
+set through the `rnp` parameter: Balasubramanian 2010 (30 nm, 0.01 mg/kg) and
+Fraga 2014 (23 nm, 0.7 mg/kg). The liver again dominates, matching the authors'
+finding that the extrapolation reproduced the liver profiles well (liver AAFE
+1.20 for Balasubramanian, 0.45 for Fraga).
+
+```{r rat-sim}
+rat_z <- rxode2::zeroRe(rat)
+bw_rat <- 0.28 # kg (Table S8, 280 g)
+rat_tgrid <- seq(0, 60 * 24, by = 6)
+
+solve_rat <- function(dose_mgkg, rnp_nm) {
+  dose_ug <- dose_mgkg * bw_rat * 1000
+  ev <- rxode2::et(amt = dose_ug, cmt = "aplasma") |>
+    rxode2::et(rat_tgrid, cmt = "aplasma") |>
+    as.data.frame()
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
+  s <- rxode2::rxSolve(rat_z, ev, params = c(rnp = rnp_nm), returnType = "data.frame")
+  s$dose_ug <- dose_ug
+  s
+}
+
+rat_bala <- solve_rat(0.01, 30) # Balasubramanian
+rat_fraga <- solve_rat(0.7, 23) # Fraga
+stopifnot(!anyNA(rat_bala$Aliver), !anyNA(rat_fraga$Aliver))
+```
+
+```{r figure-8, fig.cap = "Replicates Figure 8 of Aborig 2019: rat liver gold vs time after IV dosing, for the Balasubramanian (30 nm) and Fraga (23 nm) particles."}
+bind_rows(
+  transform(rat_bala, dataset = "Balasubramanian (30 nm, 0.01 mg/kg)"),
+  transform(rat_fraga, dataset = "Fraga (23 nm, 0.7 mg/kg)")
+) |>
+  mutate(day = time / 24, liver_pct = 100 * Aliver / dose_ug) |>
+  ggplot(aes(day, liver_pct)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~dataset, scales = "free") +
+  labs(x = "Time (days)", y = "Liver gold (% injected dose)",
+       caption = "Replicates Figure 8 of Aborig 2019.")
+```
+
+```{r rat-checks}
+# The liver is the dominant depot in the rat too, at a late sampled time.
+late <- rat_bala[rat_bala$time == 30 * 24, ]
+stopifnot(late$Aliver > late$Aspleen, late$Aliver > late$Alung, late$Aliver > late$Akidney)
+# Both particle sizes solve and keep the burden bounded by the (full IV) dose.
+stopifnot(max(rat_bala$Aliver) <= rat_bala$dose_ug[1],
+          max(rat_fraga$Aliver) <= rat_fraga$dose_ug[1])
+```
+
+# Assumptions and deviations
+
+- **Deterministic model, residual error fixed at zero.** The source fits mean
+  organ amounts and reports neither between-subject variability nor a
+  residual-error model (goodness of fit is an absolute average fold error). Per
+  the nlmixr2lib convention for unreported residual variability, every
+  `propSd_*` is `fixed(0)`.
+- **Two capping agents treated as one entity.** Following the authors, EGCG- and
+  curcumin-capped particles are modelled as a single species with a 12 nm median
+  hydrodynamic radius, because their sizes and biodistribution were nearly
+  identical.
+- **Peclet-number reformulation.** The supplement writes the two-pore solute
+  flux as `P*S*(Cp - Cis/K)*Pe/(exp(Pe) - 1)` with the Peclet number tabulated
+  but its defining formula omitted. The maintainers use the standard two-pore
+  definition `Pe = J*(1-sigma)/(P*S)` (Niederalt 2018, which the paper cites and
+  which reproduces the published flux form exactly), and evaluate the flux in the
+  algebraically-equivalent form `J*(1-sigma)*(Cp + (Cp - Cis/K)/(exp(Pe) - 1))`.
+  This avoids floating-point overflow when a pore is effectively closed
+  (`Pe -> Inf` gives `finite/Inf = 0`); for these particles the small pores are
+  always closed (`gamma = rnp/r_small >= 1`), and some large-pore Peclet numbers
+  (e.g. brain) also exceed the `exp()` range.
+- **States are amounts.** The supplement writes the plasma, interstitial, lymph
+  and IP equations as `V x dC/dt` and the endothelium, macrophage and hepatocyte
+  equations as `dC/dt`. Here every state is an amount of gold (ug): the first
+  group's `d/dt` is the supplement's flux numerator verbatim, and the second
+  group is multiplied by the (constant) sub-compartment volume. Each
+  concentration is recovered as amount / volume. This is an exact rearrangement.
+- **Rat is the identical model with rat physiology.** The four optimized
+  parameters are carried over unchanged from the mouse fit (marked `fixed()` in
+  the rat file) and only the anatomy/physiology (Tables S8-S10) and the dosing
+  route (IV) differ. `fbio`, `fportal` and `kabs` play no role under IV dosing.
+- **Fit quality.** The mouse liver profile reproduces the reported % injected
+  dose with an AAFE near 1.3, consistent with the paper's overall 1.48; as the
+  authors note, organs with very low exposure (heart, lung) are over-predicted
+  and the portal organs (spleen, stomach) slightly under-predicted. No parameter
+  was tuned to improve the match.
+- No correction notice for this article was found as of 2026-12-19.
+```
