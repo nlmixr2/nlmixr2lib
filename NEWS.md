@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhao 2022 rivaroxaban PK, prothrombin time and anti-factor Xa ([doi:10.3389/fphar.2022.814724](https://doi.org/10.3389/fphar.2022.814724)) -- healthy Chinese adults and Chinese adults with non-valvular atrial fibrillation.
+- Add Zuo 2024 enfortumab vedotin and free MMAE population PK, with exposure-safety logistic models ([doi:10.1002/cpt.3383](https://doi.org/10.1002/cpt.3383)) -- adults with locally advanced or metastatic urothelial carcinoma and other solid tumours.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
