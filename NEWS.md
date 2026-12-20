@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Notario 2024 trimethoprim and sulfamethoxazole urinary excretion ([doi:10.5599/admet.2358](https://doi.org/10.5599/admet.2358)) -- healthy young Indonesian men given single-dose co-trimoxazole with and without a lactoferrin supplement.
+- Add Yagishita 2024 atezolizumab AESI and overall-survival exposure-response ([doi:10.1016/j.jtocrr.2024.100683](https://doi.org/10.1016/j.jtocrr.2024.100683)) -- Japanese real-world patients with previously treated advanced NSCLC (J-TAIL).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
