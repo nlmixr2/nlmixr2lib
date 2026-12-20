@@ -2,7 +2,9 @@
 
 # development version
 
-- Add van Rij 2005 11C-flumazenil ([doi:10.1111/j.1365-2125.2005.02487.x](https://doi.org/10.1111/j.1365-2125.2005.02487.x)) -- adolescents and adults with epilepsy or depression undergoing PET.
+- Add Wang 2021 meropenem ([doi:10.3389/fphar.2021.699191](https://doi.org/10.3389/fphar.2021.699191)) -- septic children receiving extracorporeal life support (VA-ECMO and/or CVVHDF); registers `sieving` and `qeff_wt` in `parameter-names.md`.
+
+- Add `cl.last` and `cl.all` labels to `ncaParamLabel()`.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
