@@ -13685,6 +13685,39 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Lin_2024_casirivimab.R` (multiplicative fractional change on CL), `dePillis_2025_covid19Vaccine.R` (additive logit-scale shifts on the four NAb rate constants and on the initial NAb level), `dePillis_2025_covid19Vaccine_lme.R` (intercept and quadratic-term shifts of logit NAb decay).
 - **Notes:** SARS-CoV-2-specific. The exact assay (anti-spike vs anti-nucleocapsid; vendor) varies by study; document per-model in `covariateData[[SARS_SEROPOS]]$notes`. In de Pillis 2025 the indicator is convalesced status from the subject's COVID-19 history rather than an assay result; because all subjects were vaccine-naive at baseline and nucleocapsid-seropositive subjects without a known infection were excluded, 1 there means seropositive from prior infection and 0 means nucleocapsid-seronegative.
 
+### SARS_VACCINE_GE1DOSE (**canonical for SARS-CoV-2 vaccination indicator, >= 1 dose**)
+- **Description:** 1 = subject received at least one SARS-CoV-2 vaccine dose before infection (partially or fully vaccinated), 0 = unvaccinated.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (unvaccinated).
+- **Source aliases:**
+  - `Fully or partially vaccinated` (Beaulieu 2024 Table 1 and Results text; abbreviated `Fully vaccinated` vs `Unvaccinated` in Supplementary Table S1 row labels) -- used in `Beaulieu_2024_tixagevimab_cilgavimab.R`.
+- **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R` (multiplicative shift on the endogenous maximal serum neutralization activity `ED50_bar` in the sigmoid Gompertz model: 6272 for `SARS_VACCINE_GE1DOSE = 1` vs 1501 for `SARS_VACCINE_GE1DOSE = 0`, a 4.18-fold increase).
+- **Notes:** Sibling of `SARS_VACCINE_GE2DOSES` (which uses a >= 2-dose primary-series threshold); `SARS_VACCINE_GE1DOSE` uses the >= 1-dose threshold (pooling partially and fully vaccinated subjects against unvaccinated subjects). Distinct from `SARS_SEROPOS`, which records baseline assay seropositivity (arising from either prior infection or vaccination, tabulated separately from vaccination history in Beaulieu 2024 Table 1 at 63-66% seropositive vs 45-49% vaccinated).
+
+### SARS_VARIANT_OMICRON_BA1 (**canonical for SARS-CoV-2 Omicron BA.1 infecting-variant indicator**)
+- **Description:** 1 = patient infected with SARS-CoV-2 Omicron sublineage BA.1 (B.1.1.529 / BA.1), 0 = infected with another SARS-CoV-2 lineage (Pre-Omicron reference or Omicron BA.2/5 when paired with `SARS_VARIANT_OMICRON_BA2`).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (non-BA.1; Pre-Omicron when paired with `SARS_VARIANT_OMICRON_BA2 = 0`).
+- **Source aliases:**
+  - `Omicron BA.1` (Beaulieu 2024 Table 1, Results, and Supplementary Table S1 row `D{Omicron BA.1}`) -- used in `Beaulieu_2024_tixagevimab_cilgavimab.R`.
+- **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R` (shifts the Evusheld serum neutralization increment `D` from the Pre-Omicron reference 5956 down to 263, a 0.0442-fold factor).
+- **Notes:** Sublineage member of the `SARS_VARIANT_<lineage>` family alongside the broader `SARS_VARIANT_OMICRON` (any Omicron sublineage). Mutually exclusive with `SARS_VARIANT_OMICRON_BA2` (at most one of the two indicators may equal 1 for a given subject; `(0, 0)` denotes Pre-Omicron). Separate sublineage indicators are required when a therapy's neutralization activity differs markedly across Omicron sublineages (tixagevimab/cilgavimab retains potent activity against BA.2/5 while losing most activity against BA.1).
+
+### SARS_VARIANT_OMICRON_BA2 (**canonical for SARS-CoV-2 Omicron BA.2/5 infecting-variant indicator**)
+- **Description:** 1 = patient infected with SARS-CoV-2 Omicron sublineage BA.2 (pooling BA.5 in Beaulieu 2024 based on equivalent in vitro neutralization), 0 = infected with another SARS-CoV-2 lineage (Pre-Omicron reference or Omicron BA.1 when paired with `SARS_VARIANT_OMICRON_BA1`).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (non-BA.2; Pre-Omicron when paired with `SARS_VARIANT_OMICRON_BA1 = 0`).
+- **Source aliases:**
+  - `Omicron BA.2` / `Omicron BA.2/5` (Beaulieu 2024 Table 1 "Omicron BA.2/5" with footnote "Including one patient infected with Omicron BA.5"; Supplementary Table S1 row `D{Omicron BA.2}`) -- used in `Beaulieu_2024_tixagevimab_cilgavimab.R`.
+- **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R` (shifts the Evusheld serum neutralization increment `D` from the Pre-Omicron reference 5956 to 4325, a 0.726-fold factor).
+- **Notes:** Sublineage member of the `SARS_VARIANT_<lineage>` family alongside the broader `SARS_VARIANT_OMICRON` (any Omicron sublineage). Mutually exclusive with `SARS_VARIANT_OMICRON_BA1` (at most one of the two indicators may equal 1 for a given subject; `(0, 0)` denotes Pre-Omicron). In Beaulieu 2024 this stratum pools 21 Omicron BA.2 patients and 1 Omicron BA.5 patient because in vitro studies showed similar Evusheld neutralization against BA.2 and BA.5.
+
 ### OXYSUP_LOW (**canonical for low-flow supplemental oxygen indicator**)
 - **Description:** 1 = subject is receiving low-flow supplemental oxygen at baseline (e.g., nasal cannula, simple face mask), 0 = no supplemental oxygen at baseline.
 - **Units:** (binary)

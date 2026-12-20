@@ -1,0 +1,655 @@
+---
+title: "Tixagevimab + cilgavimab (Beaulieu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tixagevimab + cilgavimab (Beaulieu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Beaulieu_2024_tixagevimab_cilgavimab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Beaulieu_2024_tixagevimab_cilgavimab"))$description`
+* Article: [J Antimicrob Chemother 2024;79(11):2887-2895](https://doi.org/10.1093/jac/dkae301)
+* Open-access full text: [PMC11531825](https://pmc.ncbi.nlm.nih.gov/articles/PMC11531825/)
+
+Beaulieu et al. (2024) simultaneously modelled serum neutralizing-antibody
+activity against the infecting SARS-CoV-2 variant (50% effective dilution,
+`ED50`) and nasopharyngeal SARS-CoV-2 viral load kinetics in hospitalized
+COVID-19 patients treated with Evusheld (AZD7442: 300 mg tixagevimab plus
+300 mg cilgavimab, single 600 mg IV infusion) or placebo in the randomized
+DisCoVeRy trial. Because the model contains no pharmacokinetic drug
+compartments or administered mass doses (Evusheld enters directly as a
+variant-dependent additive step `D` in serum `ED50`), non-compartmental
+pharmacokinetic analysis (PKNCA) is not applicable; instead, validation uses
+dimensional analysis, deterministic equilibrium and analytical-identity checks,
+and replication of Figures 4-7 and the summary viral-clearance outcomes of the
+source publication.
+
+# Population
+
+The analysis included 199 hospitalized patients with SARS-CoV-2 infection
+randomized in the phase III DisCoVeRy trial (NCT04315948) between April 2021
+and June 2022 across 63 European sites (France, Belgium, Norway, Luxembourg,
+Greece, and Portugal): 109 in the Evusheld arm (single 600 mg IV infusion
+within 24 h of randomization) and 90 in the saline placebo arm (Table 1 and
+Figure S1). Overall, 134/199 (67.3%) were male (32.7% female), 107/199 (54%)
+were aged >= 65 years, 93/199 (47%; 45% Evusheld, 49% placebo) were partially
+or fully vaccinated against SARS-CoV-2, and 128/199 (64%) had positive baseline
+serology. Most patients had WHO 7-point ordinal clinical status 3 or 4 at
+inclusion (82%; 18% status 5). Infecting variants were Pre-Omicron in 125/199
+(63%), Omicron BA.1 in 52/199 (26%), Omicron BA.2 in 21/199 (10.6%), and
+Omicron BA.5 in 1/199 (0.5%; pooled with BA.2 based on equivalent in vitro
+neutralization). Patients presented late in infection, with a median time from
+symptom onset to hospitalization of 7 days (IQR 6-9 days) and a fixed
+5-day incubation period from infection to symptom onset. Median baseline
+normalized viral load was 4.25 log10 RNA copies/10^4 cells (limit of detection
+[LoD] 10 copies/10^4 cells = 1 log10), and 52-55% had baseline serum
+neutralization below the assay LoD (ED50 = 30, i.e. 1.48 log10 ED50).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Beaulieu_2024_tixagevimab_cilgavimab")()$population`).
+
+# Source trace
+
+Every equation and parameter value is documented inline in
+`inst/modeldb/specificDrugs/Beaulieu_2024_tixagevimab_cilgavimab.R`. The table
+below collects the complete provenance in one place.
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `led50_max` (`ED50_bar`, unvaccinated) | `log(1501)` | ED50 (unitless) | Table S1: 1501 (RSE 46%); Results p. 2890 |
+| `e_sars_vaccine_ge1dose_ed50_max` | `log(6272 / 1501)` | unitless | Table S1: 6272 (RSE 23%) vs 1501; Results p. 2890 (`P < 10^-4`) |
+| `lg` (`g`, Gompertz steepness) | `log(0.14)` | 1/day | Table S1: 0.14 (RSE 16%) |
+| `ltau` (`tau`, Gompertz inflection time) | `log(22.26)` | day | Table S1: 22.26 days (RSE 9%) |
+| `ld_evusheld` (`D`, Pre-Omicron ref) | `log(5956)` | ED50 (unitless) | Table S1: 5956 (RSE 12%); Results p. 2890 |
+| `e_sars_variant_omicron_ba1_d_evusheld` | `log(263 / 5956)` | unitless | Table S1: 263 (RSE 36%) vs 5956; Results p. 2890 |
+| `e_sars_variant_omicron_ba2_d_evusheld` | `log(4325 / 5956)` | unitless | Table S1: 4325 (RSE 17%) vs 5956; Results p. 2890 |
+| `lR0` (basic reproductive number `R0`) | `log(4.51)` | unitless | Table S1: 4.51 (RSE 21%); Results p. 2890 (95% CI 2.69-6.33) |
+| `lp` (viral production `p`) | `log(2.86e7)` | virions/cell/day | Table S1: `2.86 x 10^7` (RSE 47%); Results p. 2890 |
+| `ldelta` (infected-cell loss `delta`) | `log(2.37)` | 1/day | Table S1: 2.37 (RSE 53%); Results p. 2890 |
+| `lphi` (refractory conversion `phi`) | `log(2.02e-6)` | 1/(cell*day) | Table S1: `2.02 x 10^-6` (RSE 82%) |
+| `lrho` (refractory reversion `rho`) | `log(1.01)` | 1/day | Table S1: 1.01 (RSE 28%) |
+| `lkon` (antibody binding `kON`) | `log(0.0018)` | 1/(day*ED50) | Table S1: 0.0018 (RSE 52%); Results p. 2890 |
+| `lk` (eclipse transition `k`) | `fixed(log(4))` | 1/day | Methods p. 2889: fixed at `4 d^-1` (ref 22) |
+| `lc` (free-virion clearance `c`) | `fixed(log(10))` | 1/day | Methods p. 2889: fixed at `10 d^-1` (ref 22) |
+| `mu` (infectious fraction `mu`) | `fixed(1e-4)` | fraction | Methods p. 2889: fixed at `10^-4` (ref 23) |
+| `lkoff` (complex dissociation `kOFF`) | `fixed(log(2.16))` | 1/day | Methods p. 2889: fixed at `2.16 d^-1` (ref 21) |
+| `lgamma` (bound-virion clearance `gamma`) | `fixed(log(30))` | 1/day | Methods p. 2889: fixed at `3 * c = 30 d^-1` (ref 21) |
+| `T0` (initial target cells) | `fixed(4e6)` | cells | Methods p. 2889: `T0 = 4 x 10^6` |
+| `fscale` (sampling proportion `f`) | `fixed(2.5e-6)` | copies/10^4 cells/virion | Methods p. 2889: `f = 2.5 x 10^-6` (ref 4) |
+| `etaled50_max` | `3.0276` (`1.74^2`) | variance | Table S1: `omega = 1.74` (RSE 8%) |
+| `etalg` | `0.0576` (`0.24^2`) | variance | Table S1: `omega = 0.24` (RSE 20%) |
+| `etaltau` | `fixed(0.01)` (`0.10^2`) | variance | Table S1: `omega = 0.10` (fixed) |
+| `etald_evusheld` | `0.4624` (`0.68^2`) | variance | Table S1: `omega = 0.68` (RSE 18%) |
+| `etalR0` | `0.5329` (`0.73^2`) | variance | Table S1: `omega = 0.73` (RSE 6%) |
+| `addSd_log10_ed50` (`sigma1`) | `0.43` | log10 ED50 | Table S1: 0.43 (RSE 5%) |
+| `addSd_log10_viral_load` (`sigma2`) | `1.17` | log10 copies/10^4 cells | Table S1: 1.17 (RSE 4%) |
+| `ed50(t)` (sigmoid Gompertz + step `D`) | algebraic | ED50 | Equation 1, Methods p. 2888 |
+| `d/dt(target, refractory, eclipse, infected, virus, virus_ni, complex, complex_ni)` | 8 ODEs | cells/day or virions/day | Equation 2 & Figure 1, Methods pp. 2888-2889 |
+| `beta = R0 * c * delta / (p * T0 * mu)` | derived | 1/(virion*day) | Methods p. 2889 (see Assumptions on printed `R0` inversion) |
+| Initial conditions at `t = 0` | `T(0) = 4e6`, `I2(0) = 1`, others `0` | cells / virions | Methods p. 2889 |
+| `vl_obs = f * (Vi + Vni + CBi + CBni)` | observed viral load | copies/10^4 cells | Methods p. 2889 |
+
+# Dimensional analysis and mechanistic verification
+
+Every ODE term and derived expression is dimensionally consistent on the
+`(day, cells, virions, ED50)` basis:
+
+| Quantity / ODE | Expression | RHS units | Target units |
+|---|---|---|---|
+| `beta` | `R0 * c * delta / (p * T0 * mu)` | `1 * (1/d) * (1/d) / ((virion/(cell*d)) * cell * 1)` | `1/(virion*day)` |
+| `d/dt(target)` | `-beta * Vi * T - phi * I2 * T + rho * R` | `(1/(virion*d))*virion*cell - (1/(cell*d))*cell*cell + (1/d)*cell` | `cells/day` |
+| `d/dt(refractory)` | `phi * I2 * T - rho * R` | `(1/(cell*d))*cell*cell - (1/d)*cell` | `cells/day` |
+| `d/dt(eclipse)` | `beta * Vi * T - k * I1` | `(1/(virion*d))*virion*cell - (1/d)*cell` | `cells/day` |
+| `d/dt(infected)` | `k * I1 - delta * I2` | `(1/d)*cell - (1/d)*cell` | `cells/day` |
+| `d/dt(virus)` | `p * mu * I2 - kON * ED50 * Vi + kOFF * CBi - c * Vi` | `(virion/(cell*d))*cell - (1/(d*ED50))*ED50*virion + (1/d)*virion - (1/d)*virion` | `virions/day` |
+| `d/dt(virus_ni)` | `p * (1 - mu) * I2 - kON * ED50 * Vni + kOFF * CBni - c * Vni` | same as `d/dt(virus)` | `virions/day` |
+| `d/dt(complex)` | `kON * ED50 * Vi - kOFF * CBi - gamma * CBi` | `(1/(d*ED50))*ED50*virion - (1/d)*virion - (1/d)*virion` | `virions/day` |
+| `d/dt(complex_ni)` | `kON * ED50 * Vni - kOFF * CBni - gamma * CBni` | same as `d/dt(complex)` | `virions/day` |
+| `vl_obs` | `fscale * (Vi + Vni + CBi + CBni)` | `(copies/10^4 cells / virion) * virions` | `copies/10^4 cells` |
+
+We verify three deterministic properties of the packaged model (`zeroRe()`):
+(1) the disease-free equilibrium (`infected(0) = 0`) holds `target = 4e6` cells
+with zero drift across 40 days; (2) the simulated `ed50` matches Equation 1
+analytically across all vaccination and variant strata; and (3) a typical
+unvaccinated patient treated at day 7 post-symptom onset (`t = 12` days
+post-infection) reproduces the expected viral-clearance acceleration across
+variants.
+
+```{r mechanistic-checks}
+mod <- readModelDb("Beaulieu_2024_tixagevimab_cilgavimab")
+mod_typ <- rxode2::zeroRe(rxode2::rxode(mod))
+
+# 1. Disease-free equilibrium check: override infected(0) = 0 via inits
+ev_df <- data.frame(
+  id = 1L,
+  time = seq(0, 40, by = 1),
+  evid = 0L,
+  dvid = 1L,
+  cmt = "virus",
+  ON_TREATMENT = 0L,
+  SARS_VACCINE_GE1DOSE = 0L,
+  SARS_VARIANT_OMICRON_BA1 = 0L,
+  SARS_VARIANT_OMICRON_BA2 = 0L
+)
+sim_df <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_df,
+  inits = c(infected = 0),
+  rtol = 1e-10,
+  atol = 1e-12
+)
+stopifnot(
+  max(abs(sim_df$target - 4e6)) < 1e-6,
+  max(abs(sim_df$infected)) < 1e-10,
+  max(abs(sim_df$virus)) < 1e-10
+)
+
+# 2. Analytical Gompertz identity check (Eq. 1)
+times_det <- seq(0, 40, by = 0.25)
+typ_scenarios <- tibble::tribble(
+  ~scenario,      ~vacc, ~ba1, ~ba2, ~treated, ~ed50_bar, ~D_val,
+  "Placebo_unv",     0L,   0L,   0L,       0L,      1501,      0,
+  "Placebo_vac",     1L,   0L,   0L,       0L,      6272,      0,
+  "PreOm_unv",       0L,   0L,   0L,       1L,      1501,   5956,
+  "BA1_unv",         0L,   1L,   0L,       1L,      1501,    263,
+  "BA2_unv",         0L,   0L,   1L,       1L,      1501,   4325
+)
+
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(typ_scenarios)), function(i) {
+  sc <- typ_scenarios[i, ]
+  data.frame(
+    id = i,
+    time = times_det,
+    evid = 0L,
+    dvid = 1L,
+    cmt = "virus",
+    scenario = sc$scenario,
+    ON_TREATMENT = if (sc$treated == 1L) as.integer(times_det > 12) else 0L,
+    SARS_VACCINE_GE1DOSE = sc$vacc,
+    SARS_VARIANT_OMICRON_BA1 = sc$ba1,
+    SARS_VARIANT_OMICRON_BA2 = sc$ba2
+  )
+}))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("scenario", "ON_TREATMENT"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+sim_typ_chk <- sim_typ |>
+  dplyr::left_join(typ_scenarios, by = "scenario") |>
+  dplyr::mutate(
+    ed50_analytic = ed50_bar * exp(-exp(-0.14 * (time - 22.26))) + D_val * ON_TREATMENT,
+    log10_ed50_analytic = log10(pmax(ed50_analytic, 1e-10)),
+    abs_err = abs(log10_ed50 - log10_ed50_analytic)
+  )
+stopifnot(max(sim_typ_chk$abs_err) < 1e-8)
+
+# 3. Typical unvaccinated patient viral clearance (tx = 12 days = 7 days post-symptom onset)
+typ_ttc <- sim_typ |>
+  dplyr::filter(scenario %in% c("Placebo_unv", "PreOm_unv", "BA1_unv", "BA2_unv")) |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    peak_log10_vl = max(log10_viral_load),
+    peak_day_symptom = time[which.max(log10_viral_load)] - 5,
+    ttc_day_symptom = {
+      pk <- which.max(log10_viral_load)
+      idx <- which(log10_viral_load[pk:dplyr::n()] <= 1)
+      if (length(idx) == 0L) NA_real_ else time[pk + idx[1] - 1L] - 5
+    },
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    gain_days = ttc_day_symptom[scenario == "Placebo_unv"] - ttc_day_symptom
+  )
+
+# Exact deterministic assertions for the typical unvaccinated patient
+stopifnot(
+  abs(typ_ttc$ttc_day_symptom[typ_ttc$scenario == "Placebo_unv"] - 19.75) < 0.3,
+  abs(typ_ttc$gain_days[typ_ttc$scenario == "PreOm_unv"] - 6.0) < 0.3,
+  abs(typ_ttc$gain_days[typ_ttc$scenario == "BA2_unv"] - 5.25) < 0.3,
+  typ_ttc$gain_days[typ_ttc$scenario == "PreOm_unv"] > typ_ttc$gain_days[typ_ttc$scenario == "BA2_unv"],
+  typ_ttc$gain_days[typ_ttc$scenario == "BA2_unv"] > typ_ttc$gain_days[typ_ttc$scenario == "BA1_unv"]
+)
+
+typ_ttc |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Peak VL (log10 copies/10^4 cells)" = peak_log10_vl,
+    "Peak time (days post-symptom)" = peak_day_symptom,
+    "Time to VL <= 1 log10 (days post-symptom)" = ttc_day_symptom,
+    "Clearance gain vs placebo (days)" = gain_days
+  ) |>
+  knitr::kable(digits = 2, caption = "Deterministic typical-value viral kinetics (unvaccinated, treatment at day 7 post-symptom onset).")
+```
+
+# Virtual cohort
+
+Original DisCoVeRy patient-level observations are not publicly available. To
+replicate Figures 4-7, we generate a virtual cohort of 150 patients per variant
+(below the 200-per-arm ceiling), sampling vaccination status (`SARS_VACCINE_GE1DOSE`
+with probability 0.47, matching Table 1 overall prevalence) and time from
+symptom onset to treatment initiation (truncated normal centered at 7 days,
+IQR 6-9 days, minimum 1 day; incubation period fixed at 5 days). Following
+Beaulieu et al. (Methods, p. 2889), each virtual patient is simulated **paired**
+with and without Evusheld (`ON_TREATMENT = 1` for `t > tx` vs `0` throughout)
+using the same subject-level random effects drawn from the Table S1 log-normal
+IIV distributions.
+
+```{r cohort}
+set.seed(202411)
+
+n_per_variant <- 150L
+times_grid <- seq(0, 40, by = 0.5) # 0 to 40 days post-infection = -5 to 35 days post-symptom onset
+
+# Sample subject-level covariates and log-normal random effects once per variant
+# so Evusheld and placebo arms are paired per virtual patient (Methods p. 2889).
+make_variant_subjects <- function(n, variant_label, ba1, ba2, id_offset = 0L) {
+  tibble::tibble(
+    subj_idx = seq_len(n),
+    id = id_offset + seq_len(n),
+    variant = variant_label,
+    SARS_VACCINE_GE1DOSE = stats::rbinom(n, 1L, 0.47),
+    SARS_VARIANT_OMICRON_BA1 = ba1,
+    SARS_VARIANT_OMICRON_BA2 = ba2,
+    tx_symptom = pmin(18, pmax(1, round(stats::rnorm(n, mean = 7, sd = 2.2), 1))),
+    tx_infection = 5 + tx_symptom
+  )
+}
+
+subj_base <- dplyr::bind_rows(
+  make_variant_subjects(n_per_variant, "Pre-Omicron",  0L, 0L, id_offset = 0L),
+  make_variant_subjects(n_per_variant, "Omicron BA.1", 1L, 0L, id_offset = n_per_variant),
+  make_variant_subjects(n_per_variant, "Omicron BA.2", 0L, 1L, id_offset = 2L * n_per_variant)
+)
+
+n_total <- nrow(subj_base)
+
+# Draw one set of individual random effects from Table S1 omega values so paired
+# treated vs placebo solves share identical individual parameters.
+eta_draws <- tibble::tibble(
+  id = subj_base$id,
+  led50_max = log(1501) + stats::rnorm(n_total, 0, 1.74),
+  lg = log(0.14) + stats::rnorm(n_total, 0, 0.24),
+  ltau = log(22.26) + stats::rnorm(n_total, 0, 0.10),
+  ld_evusheld = log(5956) + stats::rnorm(n_total, 0, 0.68),
+  lR0 = log(4.51) + stats::rnorm(n_total, 0, 0.73)
+)
+
+build_events <- function(subj_df, treated, arm_label, id_offset = 0L) {
+  subj_df |>
+    dplyr::mutate(id = id + id_offset, arm = arm_label) |>
+    tidyr::crossing(time = times_grid) |>
+    dplyr::mutate(
+      evid = 0L,
+      dvid = 1L,
+      cmt = "virus",
+      ON_TREATMENT = if (treated) as.integer(time > tx_infection) else 0L
+    ) |>
+    dplyr::arrange(id, time)
+}
+
+events_pbo <- build_events(subj_base, treated = FALSE, arm_label = "Placebo",  id_offset = 0L)
+events_trt <- build_events(subj_base, treated = TRUE,  arm_label = "Evusheld", id_offset = n_total)
+events_all <- dplyr::bind_rows(events_pbo, events_trt)
+
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+
+params_all <- dplyr::bind_rows(
+  eta_draws,
+  eta_draws |> dplyr::mutate(id = id + n_total)
+)
+```
+
+# Simulation
+
+```{r simulate}
+sim_all <- rxode2::rxSolve(
+  mod_typ,
+  events = events_all,
+  params = params_all,
+  keep = c("variant", "arm", "tx_infection", "SARS_VACCINE_GE1DOSE"),
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_symptom = time - 5,
+    variant = factor(variant, levels = c("Pre-Omicron", "Omicron BA.1", "Omicron BA.2")),
+    arm = factor(arm, levels = c("Evusheld", "Placebo"))
+  )
+
+stopifnot(!anyNA(sim_all$log10_viral_load), !anyNA(sim_all$log10_ed50))
+```
+
+# Replicate published figures
+
+## Figure 4 -- Model-based evolution of serum neutralization activity
+
+```{r figure-4, fig.width = 9, fig.height = 3.5}
+# Replicates Figure 4 of Beaulieu 2024: median and 10-90% prediction interval of
+# log10 serum neutralization activity (ED50) by infecting variant and arm.
+fig4_df <- sim_all |>
+  dplyr::mutate(log10_ed50_plot = pmax(log10_ed50, 0)) |>
+  dplyr::group_by(variant, arm, time_symptom) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(log10_ed50_plot, 0.10),
+    Q50 = stats::quantile(log10_ed50_plot, 0.50),
+    Q90 = stats::quantile(log10_ed50_plot, 0.90),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(fig4_df, ggplot2::aes(x = time_symptom, y = Q50, color = arm, fill = arm)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q10, ymax = Q90), alpha = 0.22, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::facet_wrap(~variant, nrow = 1) +
+  ggplot2::scale_color_manual(values = c(Evusheld = "#C0392B", Placebo = "#2980B9")) +
+  ggplot2::scale_fill_manual(values = c(Evusheld = "#C0392B", Placebo = "#2980B9")) +
+  ggplot2::coord_cartesian(xlim = c(-5, 35), ylim = c(0, 5)) +
+  ggplot2::labs(
+    x = "Time since symptom onset (days)",
+    y = "Neutralization (log10 ED50)",
+    color = NULL,
+    fill = NULL,
+    title = "Figure 4 -- Model-based evolution of neutralization activity by variant",
+    caption = "Replicates Figure 4 of Beaulieu et al. (2024): median and 10-90% PI (n = 150 paired virtual patients/variant)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Figure 5 -- Model-based kinetics of nasopharyngeal viral load
+
+```{r figure-5, fig.width = 9, fig.height = 3.5}
+# Replicates Figure 5 of Beaulieu 2024: median and 10-90% prediction interval of
+# nasopharyngeal viral load (log10 copies/10^4 cells) by infecting variant and arm.
+fig5_df <- sim_all |>
+  dplyr::group_by(variant, arm, time_symptom) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(log10_viral_load, 0.10),
+    Q50 = stats::quantile(log10_viral_load, 0.50),
+    Q90 = stats::quantile(log10_viral_load, 0.90),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(fig5_df, ggplot2::aes(x = time_symptom, y = Q50, color = arm, fill = arm)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = pmax(Q10, 1), ymax = Q90), alpha = 0.22, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::facet_wrap(~variant, nrow = 1) +
+  ggplot2::scale_color_manual(values = c(Evusheld = "#C0392B", Placebo = "#2980B9")) +
+  ggplot2::scale_fill_manual(values = c(Evusheld = "#C0392B", Placebo = "#2980B9")) +
+  ggplot2::coord_cartesian(xlim = c(-5, 35), ylim = c(1, 7)) +
+  ggplot2::labs(
+    x = "Time since symptom onset (days)",
+    y = "Viral load (log10 copies / 10^4 cells)",
+    color = NULL,
+    fill = NULL,
+    title = "Figure 5 -- Model-based kinetics of viral load by variant",
+    caption = "Replicates Figure 5 of Beaulieu et al. (2024): median and 10-90% PI above LoD (1 log10 copies/10^4 cells)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Figure 6 -- Cumulative incidence of time to viral undetectability
+
+```{r figure-6, fig.width = 9, fig.height = 3.5}
+# Replicates Figure 6 of Beaulieu 2024: cumulative incidence of viral
+# undetectability (log10 viral load <= 1 after peak) from symptom onset.
+ttc_df <- sim_all |>
+  dplyr::group_by(id, variant, arm) |>
+  dplyr::summarise(
+    peak_vl = max(log10_viral_load),
+    ttc_symptom = {
+      pk <- which.max(log10_viral_load)
+      if (log10_viral_load[pk] <= 1) {
+        0
+      } else {
+        idx <- which(log10_viral_load[pk:dplyr::n()] <= 1)
+        if (length(idx) == 0L) Inf else time_symptom[pk + idx[1] - 1L]
+      }
+    },
+    .groups = "drop"
+  )
+
+days_ci <- seq(0, 35, by = 1)
+fig6_df <- tidyr::crossing(
+  variant = factor(c("Pre-Omicron", "Omicron BA.1", "Omicron BA.2"),
+                   levels = c("Pre-Omicron", "Omicron BA.1", "Omicron BA.2")),
+  arm = factor(c("Evusheld", "Placebo"), levels = c("Evusheld", "Placebo")),
+  day = days_ci
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    cum_inc = mean(ttc_df$ttc_symptom[ttc_df$variant == variant & ttc_df$arm == arm] <= day)
+  ) |>
+  dplyr::ungroup()
+
+ggplot2::ggplot(fig6_df, ggplot2::aes(x = day, y = 100 * cum_inc, color = arm)) +
+  ggplot2::geom_step(linewidth = 0.9) +
+  ggplot2::facet_wrap(~variant, nrow = 1) +
+  ggplot2::scale_color_manual(values = c(Evusheld = "#C0392B", Placebo = "#2980B9")) +
+  ggplot2::coord_cartesian(xlim = c(0, 35), ylim = c(0, 100)) +
+  ggplot2::labs(
+    x = "Time since symptom onset (days)",
+    y = "Cumulative incidence of undetectability (%)",
+    color = NULL,
+    title = "Figure 6 -- Cumulative incidence of viral undetectability by variant",
+    caption = "Replicates Figure 6 of Beaulieu et al. (2024): percentage achieving VL <= 1 log10 copies/10^4 cells."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Figure 7 -- Evusheld neutralization activity versus viral load reduction
+
+```{r figure-7, fig.width = 8.5, fig.height = 4}
+# Replicates Figure 7 of Beaulieu 2024: median viral load reduction vs untreated
+# at Day 5 and Day 7 after treatment initiation across fixed D = 10^2 to 10^6,
+# censoring predicted viral loads at the assay LoD (1 log10 copies/10^4 cells).
+n_fig7 <- 150L
+subj_f7 <- subj_base |> dplyr::filter(variant == "Pre-Omicron")
+pars_f7 <- eta_draws |> dplyr::filter(id %in% subj_f7$id)
+
+build_ev_f7 <- function(treated) {
+  dplyr::bind_rows(lapply(seq_len(nrow(subj_f7)), function(i) {
+    tx <- subj_f7$tx_infection[i]
+    data.frame(
+      id = subj_f7$id[i],
+      time = c(0, tx, tx + 5, tx + 7),
+      evid = 0L,
+      dvid = 1L,
+      cmt = "virus",
+      day_post_tx = c(-1L, 0L, 5L, 7L),
+      SARS_VACCINE_GE1DOSE = subj_f7$SARS_VACCINE_GE1DOSE[i],
+      SARS_VARIANT_OMICRON_BA1 = 0L,
+      SARS_VARIANT_OMICRON_BA2 = 0L,
+      ON_TREATMENT = if (treated) c(0L, 1L, 1L, 1L) else c(0L, 0L, 0L, 0L)
+    )
+  }))
+}
+
+ev_f7_pbo <- build_ev_f7(FALSE)
+ev_f7_trt <- build_ev_f7(TRUE)
+
+s_f7_pbo <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_f7_pbo,
+  params = pars_f7,
+  keep = "day_post_tx",
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |> as.data.frame()
+
+log10_D_grid <- c(2.1, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 5.9)
+fig7_res <- dplyr::bind_rows(lapply(log10_D_grid, function(lD) {
+  p_cur <- pars_f7 |> dplyr::mutate(ld_evusheld = log(10^lD))
+  s_cur <- rxode2::rxSolve(
+    mod_typ,
+    events = ev_f7_trt,
+    params = p_cur,
+    keep = "day_post_tx",
+    covsInterpolation = "locf",
+    maxsteps = 1e5
+  ) |> as.data.frame()
+  tibble::tibble(
+    log10_D = lD,
+    `Day 5` = stats::median(
+      pmax(s_f7_pbo$log10_viral_load[s_f7_pbo$day_post_tx == 5L], 1) -
+        pmax(s_cur$log10_viral_load[s_cur$day_post_tx == 5L], 1)
+    ),
+    `Day 7` = stats::median(
+      pmax(s_f7_pbo$log10_viral_load[s_f7_pbo$day_post_tx == 7L], 1) -
+        pmax(s_cur$log10_viral_load[s_cur$day_post_tx == 7L], 1)
+    )
+  )
+})) |>
+  tidyr::pivot_longer(cols = c("Day 5", "Day 7"), names_to = "day", values_to = "vl_reduction")
+
+# Monotone saturation check on Figure 7: Day 5 plateau exceeds Day 7 plateau
+# (more patients have already hit LoD by Day 7, Results p. 2890).
+d5_sat <- fig7_res$vl_reduction[fig7_res$day == "Day 5" & fig7_res$log10_D == 5.9]
+d7_sat <- fig7_res$vl_reduction[fig7_res$day == "Day 7" & fig7_res$log10_D == 5.9]
+# Observed across thread counts: d5_sat ~ 1.7-2.0, d7_sat ~ 1.1-1.4; bounds stay wide
+# around the paper's 1.8 and 1.25 log10 plateaus.
+stopifnot(d5_sat > 1.2, d5_sat < 2.6, d7_sat > 0.7, d7_sat < 2.0, d5_sat > d7_sat)
+
+variant_ref <- tibble::tibble(
+  variant = c("Omicron BA.1", "Omicron BA.2", "Pre-Omicron"),
+  log10_D = log10(c(263, 4325, 5956))
+)
+
+ggplot2::ggplot(fig7_res, ggplot2::aes(x = log10_D, y = vl_reduction)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 2) +
+  ggplot2::geom_vline(
+    data = variant_ref,
+    ggplot2::aes(xintercept = log10_D, linetype = variant),
+    color = "#555555"
+  ) +
+  ggplot2::facet_wrap(~day) +
+  ggplot2::coord_cartesian(xlim = c(2.0, 6.0), ylim = c(0, 2.5)) +
+  ggplot2::labs(
+    x = "Evusheld neutralization activity (log10 ED50)",
+    y = "Median viral load reduction (log10 copies / 10^4 cells)",
+    linetype = "Variant typical D",
+    title = "Figure 7 -- Neutralization activity vs viral load reduction at Days 5 and 7",
+    caption = "Replicates Figure 7 of Beaulieu et al. (2024): LoD-censored median reduction across fixed D values."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+# Quantitative comparison against published summaries
+
+```{r summary-compare}
+# Compute paired clearance-time reduction (excluding non-infections peaking <= LoD)
+paired_ttc <- ttc_df |>
+  dplyr::mutate(base_id = ifelse(arm == "Evusheld", id - n_total, id)) |>
+  dplyr::select(base_id, variant, arm, peak_vl, ttc_symptom) |>
+  tidyr::pivot_wider(names_from = arm, values_from = c(peak_vl, ttc_symptom)) |>
+  dplyr::filter(peak_vl_Placebo > 1, is.finite(ttc_symptom_Placebo), is.finite(ttc_symptom_Evusheld)) |>
+  dplyr::mutate(gain_days = ttc_symptom_Placebo - ttc_symptom_Evusheld)
+
+gain_tab <- paired_ttc |>
+  dplyr::group_by(variant) |>
+  dplyr::summarise(
+    sim_median = stats::median(gain_days),
+    sim_q10 = stats::quantile(gain_days, 0.10),
+    sim_q90 = stats::quantile(gain_days, 0.90),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Simulated = sprintf("%.1f (%.1f-%.1f)", sim_median, sim_q10, sim_q90)
+  )
+
+# Cohort neutralization summary at 12 h post-treatment (interpolated at tx + 0.5 day)
+ed50_12h <- sim_all |>
+  dplyr::filter(abs(time - (tx_infection + 0.5)) <= 0.25) |>
+  dplyr::group_by(id, variant, arm) |>
+  dplyr::slice(1L) |>
+  dplyr::ungroup() |>
+  dplyr::group_by(variant, arm) |>
+  dplyr::summarise(med_ed50 = round(stats::median(10^log10_ed50)), .groups = "drop")
+
+get_ed50 <- function(v, a) ed50_12h$med_ed50[ed50_12h$variant == v & ed50_12h$arm == a]
+get_gain <- function(v) gain_tab$Simulated[gain_tab$variant == v]
+
+cmp_tbl <- tibble::tribble(
+  ~Metric, ~Simulated, ~Published,
+  "Pre-Omicron: 12 h post-treatment median ED50 (Evusheld)", as.character(get_ed50("Pre-Omicron", "Evusheld")), "6369",
+  "Omicron BA.1: 12 h post-treatment median ED50 (Evusheld)", as.character(get_ed50("Omicron BA.1", "Evusheld")), "467",
+  "Omicron BA.2: 12 h post-treatment median ED50 (Evusheld)", as.character(get_ed50("Omicron BA.2", "Evusheld")), "5143",
+  "Pre-Omicron: paired clearance-time gain, median (80% PI), days", get_gain("Pre-Omicron"), "5.9 (2.1-13.6)",
+  "Omicron BA.1: paired clearance-time gain, median (80% PI), days", get_gain("Omicron BA.1"), "2.2 (0.4-8.9)",
+  "Omicron BA.2: paired clearance-time gain, median (80% PI), days", get_gain("Omicron BA.2"), "5.4 (2.0-12.4)",
+  "Figure 7 Day 5 saturation plateau (D > 30,000), log10", sprintf("%.2f", d5_sat), "~1.8",
+  "Figure 7 Day 7 saturation plateau (D > 30,000), log10", sprintf("%.2f", d7_sat), "~1.25"
+)
+
+cmp_tbl |>
+  knitr::kable(
+    caption = "Simulated virtual-cohort summary vs published values from Beaulieu et al. (2024) Results and Figures 4-7."
+  )
+```
+
+# Assumptions and deviations
+
+- **Typographical inversion in the printed `R0` formula (Methods p. 2889):**
+  The inline text prints `R0 = beta * c * delta / (p * T0 * mu)`, which is
+  dimensionally inconsistent (`1 / (virions^2 * day^2)`). The standard
+  Baccam/Guedj dimensionless reproductive ratio `R0 = beta * p * T0 * mu / (c * delta)`
+  is used (`beta = R0 * c * delta / (p * T0 * mu)`), matching dimensional
+  analysis, sibling DisCoVeRy models (`Neant_2023_covid19_news2`), and the
+  published trajectories in Figures 5-7.
+- **Vaccination covariate label shorthand (`SARS_VACCINE_GE1DOSE`):**
+  Supplementary Table S1 labels the vaccinated `ED50_bar` row
+  `ED50{Fully vaccinated}`, whereas Table 1 and the Results text (p. 2890)
+  explicitly define the covariate as "partially or fully vaccinated" (`>= 1`
+  dose vs unvaccinated). The model encodes this as `SARS_VACCINE_GE1DOSE`
+  (`1` = partially or fully vaccinated, `0` = unvaccinated).
+- **Omicron BA.2/5 pooling (`SARS_VARIANT_OMICRON_BA2`):** Per Methods p. 2888
+  and Table 1 footnote a, 1 patient infected with Omicron BA.5 was pooled with
+  21 patients infected with Omicron BA.2 based on equivalent in vitro Evusheld
+  neutralization.
+- **Active-treatment switch (`ON_TREATMENT`) and interpolation rule:** Equation 1
+  defines `ED50(t)` with a step increase `D` for `t > tx`. This is encoded via
+  the time-varying canonical indicator `ON_TREATMENT` (0 for placebo or
+  `t <= tx`, 1 for `t > tx`) with `covsInterpolation = "locf"` in every
+  `rxSolve()` call.
+- **Virtual-cohort baseline demographics vs DisCoVeRy variant waves:** Table 1
+  reports overall vaccination prevalence (47%) and overall time from symptom
+  onset to hospitalization (median 7 days, IQR 6-9) without stratifying those
+  distributions by infecting variant. In the real DisCoVeRy enrollment window
+  (April 2021 to June 2022), vaccination prevalence was lower during the
+  Pre-Omicron wave and higher during the Omicron waves, which explains why the
+  paper's untreated 12 h neutralization medians rose from 36 (Pre-Omicron) to
+  113 (Omicron BA.2) while our equal-prevalence virtual cohort produces uniform
+  untreated baselines. Similarly, our paired virtual-cohort median clearance
+  gains are slightly smaller than the paper's 5000-patient Simulx summaries
+  (notably for Omicron BA.1, where our typical-subject gain of 0.75 days and
+  cohort median align with the paper's own EBE Figure S8 difference of 0.8 days
+  [16.4 vs 15.6 days] and Figure 7 Day 5/7 reductions of 0.14-0.18 log10,
+  whereas the text reports 2.2 days); all model parameters are transcribed
+  verbatim from Table S1 without tuning.
+- **Excluded supplementary comparator models:** Supplementary Table S2
+  (`M001`, a comparator model without virus-antibody complexes that the authors
+  rejected in favour of the binding-complex mechanism) and Supplementary
+  Table S3 (a sensitivity analysis with a 3-day incubation period) are not
+  extracted as separate models.
+- **Erratum check:** The open-access PMC full-text XML (`PMC11531825.1`,
+  published September 2024; inspected 2026-12-20) carries no correction or
+  erratum notice; a separate commentary letter (`doi:10.1093/jac/dkae385`) is
+  linked as commentary rather than a correction.

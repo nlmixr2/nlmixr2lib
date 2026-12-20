@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Beaulieu 2024 tixagevimab + cilgavimab (Evusheld) SARS-CoV-2 viral dynamics and serum neutralization activity model ([doi:10.1093/jac/dkae301](https://doi.org/10.1093/jac/dkae301)) -- hospitalized COVID-19 patients infected with pre-Omicron or Omicron BA.1 / BA.2/5 variants in the DisCoVeRy trial (registers `SARS_VACCINE_GE1DOSE`, `SARS_VARIANT_OMICRON_BA1`, and `SARS_VARIANT_OMICRON_BA2`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

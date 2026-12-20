@@ -10278,6 +10278,8 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "Tixagevimab (Clegg 2024)"
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
+      - text: "Tixagevimab cilgavimab (Beaulieu 2024)"
+        href: articles/Beaulieu_2024_tixagevimab_cilgavimab.html
       - text: "Tixagevimab cilgavimab (Clegg 2024)"
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
       - text: "Tld 1 (McLaughlin 2024)"
@@ -11727,6 +11729,7 @@ articles:
   - articles/Baverel_2019_tremelimumab
   - articles/Bayoumy_2025_thioguanine
   - articles/Beal_2001_iv1cmt_bql
+  - articles/Beaulieu_2024_tixagevimab_cilgavimab
   - articles/Beck_2022_elagolix
   - articles/Beguin_2024_carboplatin_dog
   - articles/Beijer_2026_cloxacillin
