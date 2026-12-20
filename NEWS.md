@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Maiga 2024 cabamiquine + pyronaridine in vitro time-kill PD model ([doi:10.1038/s41467-024-51994-3](https://doi.org/10.1038/s41467-024-51994-3)) -- immediate ex vivo Plasmodium falciparum field isolates from Malian patients.
+- Add Ding 2024 adalimumab population PK model with fat-free mass and anti-drug antibody signal-to-negative-control ratio covariates ([doi:10.3389/fimmu.2024.1429544](https://doi.org/10.3389/fimmu.2024.1429544)) -- Chinese adults with ankylosing spondylitis (registers the canonical covariate `ADA_SIGNAL_TO_NOISE`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
