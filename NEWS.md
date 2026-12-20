@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Popot 2018 tiludronate ([doi:10.1111/evj.12789](https://doi.org/10.1111/evj.12789)) -- client-owned race and sport horses with bone conditions under field conditions.
+- Add Qi 2008 dopamine metabolism QSP ([doi:10.1371/journal.pone.0002444](https://doi.org/10.1371/journal.pone.0002444)) -- human nigrostriatal presynaptic neuron and synaptic cleft.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
