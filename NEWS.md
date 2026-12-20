@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Reed 2024 fentanyl ([doi:10.3389/fpain.2024.1373759](https://doi.org/10.3389/fpain.2024.1373759)) -- healthy adult horses (IV bolus).
+- Add Xu 2024 two-way pharmacodynamic models of sertraline + bepridil, sertraline + toremifene, nitazoxanide + remdesivir and nitazoxanide + umifenovir ([doi:10.1128/aac.01015-23](https://doi.org/10.1128/aac.01015-23)) -- in vitro Ebola (Huh7) and SARS-CoV-2 (Vero E6) infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
