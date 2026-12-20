@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dong 2025 iohexol ([doi:10.1111/cts.70141](https://doi.org/10.1111/cts.70141)) -- healthy adult volunteers.
+- Add Oku 2025 tacrolimus continuous intravenous infusion PK ([doi:10.1016/j.curtheres.2024.100775](https://doi.org/10.1016/j.curtheres.2024.100775)) -- Japanese patients undergoing allogeneic hematopoietic stem cell transplantation (CBT, BMT, and PBSCT; hemoglobin and total-body weight effects on Vd).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
