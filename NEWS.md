@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Manchandani 2018 polymyxin B ([doi:10.1002/cpt.981](https://doi.org/10.1002/cpt.981)) -- adults with Gram-negative bacterial infections.
+- Add Methaneethorn 2019 lithium ([doi:10.1002/hup.2697](https://doi.org/10.1002/hup.2697)) -- Thai patients with bipolar disorder and acute mania.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
