@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Karvaly 2021 atorvastatin + atorvastatin lactone and atorvastatin + hydroxy metabolites ([doi:10.1002/prp2.856](https://doi.org/10.1002/prp2.856)) -- Hungarian cardiology outpatients with hyperlipidaemia (adherence monitoring).
+- Add Darlow 2022 flomoxef ([doi:10.1093/jac/dkab468](https://doi.org/10.1093/jac/dkab468)) -- Japanese neonates and young infants.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
