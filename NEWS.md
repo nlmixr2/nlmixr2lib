@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sheng 2024 sugemalimab tumor growth inhibition and overall survival ([doi:10.1002/psp4.13094](https://doi.org/10.1002/psp4.13094)) -- adults with metastatic NSCLC on first-line chemotherapy (GEMSTONE-302).
+- Add Djebli 2024 interleukin-6 driven hepatic CYP1A2, CYP2C9, CYP3A4, and CYP3A5 suppression model following glofitamab step-up dosing ([doi:10.1002/psp4.13091](https://doi.org/10.1002/psp4.13091)) -- adults with relapsed/refractory non-Hodgkin lymphoma (study NP30179).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
