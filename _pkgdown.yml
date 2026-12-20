@@ -8416,6 +8416,8 @@ navbar:
         href: articles/Yaghini_2021_quantumDot.html
       - text: "Quercetin rabbit (DominguezMore 2024)"
         href: articles/DominguezMore_2024_rutin_physalis.html
+      - text: "Quetiapine (Chen 2024)"
+        href: articles/Chen_2024_quetiapine.html
       - text: "Quetiapine rat (Dias 2024)"
         href: articles/Dias_2024_quetiapine_rat.html
       - text: "Quinidine (Fattinger 1991)"
@@ -12044,6 +12046,7 @@ articles:
   - articles/Chen_2024_nadroparin
   - articles/Chen_2024_nirmatrelvir_ritonavir
   - articles/Chen_2024_noscapine
+  - articles/Chen_2024_quetiapine
   - articles/Chen_2024_remimazolam
   - articles/Chen_2024_rituximab
   - articles/Chen_2025_ceftazidime_avibactam
