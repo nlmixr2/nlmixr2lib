@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xu 2024 pyrazinamide population PK, TB-related unfavorable outcome TTE, and grade >= 3 adverse event logistic models ([doi:10.1164/rccm.202401-0165OC](https://doi.org/10.1164/rccm.202401-0165OC)) -- adolescents and adults with drug-susceptible pulmonary tuberculosis (TBTC Study 31 / ACTG A5349; registers `AUC_PYRAZINAMIDE` and `XPERT_CYCLE_THRESHOLD_BL`).
+- Add Badawi 2024 venetoclax PK and exposure-response with carfilzomib and dexamethasone ([doi:10.1007/s10637-024-01471-x](https://doi.org/10.1007/s10637-024-01471-x)) -- adults with relapsed/refractory (t(11;14)-positive for exposure-response) multiple myeloma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
