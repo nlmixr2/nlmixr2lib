@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2025b remimazolam ([doi:10.2147/DDDT.S495604](https://doi.org/10.2147/DDDT.S495604)) -- Chinese adults undergoing thoracic surgery under general anesthesia.
+- Add Chitnis 2016 metformin ([doi:10.1002/cpdd.191](https://doi.org/10.1002/cpdd.191)) -- healthy adults across bioequivalence studies.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
