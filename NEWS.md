@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yim 2005 etanercept population PK ([doi:10.1177/0091270004271945](https://doi.org/10.1177/0091270004271945)) -- pediatric patients (aged 4-17 years) with polyarticular juvenile rheumatoid arthritis.
+- Add Yu 2021 polymyxin B ([doi:10.1111/bcp.14576](https://doi.org/10.1111/bcp.14576)) -- adults with various renal functions.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
