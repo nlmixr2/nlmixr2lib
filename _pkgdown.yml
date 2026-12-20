@@ -11062,6 +11062,8 @@ navbar:
         href: articles/Hu_2025_vatiquinone.html
       - text: "Vedolizumab (Hanzel 2022)"
         href: articles/Hanzel_2022_vedolizumab.html
+      - text: "Vedolizumab (Markovic 2024)"
+        href: articles/Markovic_2024_vedolizumab.html
       - text: "Vedolizumab (Okamoto 2021)"
         href: articles/Okamoto_2021_vedolizumab.html
       - text: "Vedolizumab (Rosario 2015)"
@@ -13520,6 +13522,7 @@ articles:
   - articles/Marier_2014_dutogliptin
   - articles/Marier_2021_teduglutide
   - articles/Maringwa_2025_venlafaxine_fluoxetine_mbma
+  - articles/Markovic_2024_vedolizumab
   - articles/Marouille_2021_palbociclib
   - articles/MarquesMinana_2010_vancomycin
   - articles/Marques_2024_salbutamol
