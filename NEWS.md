@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lu 2014 lipoprotein metabolism and reverse cholesterol transport QSP model ([doi:10.1371/journal.pcbi.1003509](https://doi.org/10.1371/journal.pcbi.1003509); erratum [doi:10.1371/journal.pcbi.1004001](https://doi.org/10.1371/journal.pcbi.1004001)) -- nominal 70 kg adult human calibrated to pooled normal and CETP-deficient cohorts, with CETP, ABCA1 and ApoA-I target-modulation multipliers.
+- Add Ma 2009 panitumumab ([doi:10.1177/0091270009344989](https://doi.org/10.1177/0091270009344989)) -- adults with advanced solid tumors.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
