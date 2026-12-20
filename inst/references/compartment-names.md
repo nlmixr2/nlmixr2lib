@@ -1496,13 +1496,34 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `Saito_2019_ipragliflozin_uge.R` (direct Emax of the ipragliflozin 24 h AUC, `ugecfb = Emax * AUC_IPRA / (EC50 + AUC_IPRA)`, with Emax a power function of fasting plasma glucose and absolute GFR up to a filtered-glucose threshold `FPG x GFR = 18000`; combined additive 0.352 g/24 h and proportional 19.8% residual).
 - **Notes:** The `cfb` suffix follows the `ppsvcfb` / `crcfb` / `das28cfb` precedent. A model of the ABSOLUTE 24 h urinary glucose excretion (baseline plus drug effect, as in `Riggs_2014_empagliflozin.R`, whose output is `uge`) should use a sibling `uge` rather than overload this name. Units are g/24 h; papers that report mg or mmol per 24 h must be converted (glucose 180.16 g/mol).
 
-### ucgmpcrcfb (**canonical post-dose increase in creatinine-normalised urine cGMP output**)
+
+### uacrcfb (**canonical percentage change from baseline in urine albumin-to-creatinine ratio output**)
 - **Type:** compartment
-- **Role:** Increase in urine cyclic guanosine monophosphate (cGMP) normalised to urine creatinine over the same visit's pre-dose value, in pmol cGMP per mg creatinine, a biomarker of the pharmacological activity of natriuretic-peptide-receptor agonists (cGMP is the second messenger of NPR-A and NPR-B). **Sign convention: POSITIVE for drug effect.** Algebraic output in the founding models (no ODE state). Where the source takes the MAXIMUM over several post-dose samples, as in the founding models, a visit whose pre-dose value was the highest gives a negative value.
-- **Source aliases:**
-  - `Delta cGMP`, `maximum postdose increase in urine cGMP/Cr`, `max change from predose cGMP normalized to creatinine` -- Chan 2022 Equation 4, Tables 5 and 6, and Figure 7.
-- **Example models:** `Chan_2022_vosoritide_cgmp_cmax_phase2.R`, `Chan_2022_vosoritide_cgmp_auclast_phase2.R`, `Chan_2022_vosoritide_cgmp_cmax_phase3.R`, `Chan_2022_vosoritide_cgmp_auc60_phase3.R` (sigmoid Emax / Emax models of the maximum increase over 1, 2 and 4 h after a daily subcutaneous vosoritide dose, driven by the visit-matched observed Cmax, AUC0-t or AUC0-60min; children with achondroplasia).
-- **Notes:** Named under the `<state>cfb` change-from-baseline convention, with the `u` prefix of `ugecfb` marking urine and `cr` the creatinine normalisation. Distinct from a plasma cGMP concentration and from an un-normalised urine cGMP amount; a model of either should register a sibling rather than overload this name. The reference point is the pre-dose sample of the SAME visit, not a pre-treatment baseline.
+- **Role:** Percentage change in the urine albumin-to-creatinine ratio from the patient's own pre-treatment value, `100 * (UACR(t) / UACR(0) - 1)`, used as an albuminuria endpoint by exposure-response models of kidney-protective drugs. Signed: a NEGATIVE value is a fall in albuminuria, i.e. treatment benefit. Algebraic output in the founding model (no ODE state).
+- **Source aliases:** `UACR (%)`, `change in UACR` -- van der Aart-van der Beek 2021 Table 3 and Figure 3.
+- **Example models:** `vanderAartvanderBeek_2021_dapagliflozin_uacr.R` (founding example; linear mixed-effects model on the log of the week-6 / baseline ratio, intercept plus a slope on the individual dapagliflozin AUC, back-transformed to a percentage).
+- **Notes:** Formed by the library-wide `<state>cfb` convention on the registered `uacr` state, and a PERCENT change like `crcfb`, because albuminuria changes are analysed on the log-ratio scale. A model of an absolute (mg/g) change should register a sibling rather than overload this name. Distinct from the `uacr` state (the modelled level) and from the `UACR` baseline covariate.
+
+### mgfrcfb (**canonical change in measured glomerular filtration rate output**)
+- **Type:** compartment
+- **Role:** Absolute change in the glomerular filtration rate MEASURED by the plasma clearance of an exogenous filtration marker (iohexol, iothalamate, inulin, 51Cr-EDTA, 99mTc-DTPA), in mL/min/1.73 m^2. Signed: a NEGATIVE value is a fall in filtration (for SGLT2 inhibitors, the expected acute haemodynamic dip). Algebraic output in the founding model (no ODE state).
+- **Source aliases:** `mGFR`, `Measured GFR (ml/min/1.73 m2)` -- van der Aart-van der Beek 2021 Table 3 and Figure 3.
+- **Example models:** `vanderAartvanderBeek_2021_dapagliflozin_mgfr.R` (founding example; linear mixed-effects model of the week-6 change from baseline, intercept plus a slope on the individual dapagliflozin AUC).
+- **Notes:** Sibling of `egfrcfb`, kept separate because a tracer-measured GFR and a creatinine-based estimate respond differently to drugs that alter creatinine secretion or muscle mass, and the founding paper analysed both and chose the measured one. As a covariate the two share `CRCL`; as an output they are not interchangeable.
+
+### bw_absolutecfb (**canonical absolute change from baseline in body weight output**)
+- **Type:** compartment
+- **Role:** Absolute change in body weight from the patient's own pre-treatment value, in kg. Signed: a NEGATIVE value is weight loss. Algebraic output in the founding model (no ODE state).
+- **Source aliases:** `Body weight (kg)` change -- van der Aart-van der Beek 2021 Table 3 and Figure 3.
+- **Example models:** `vanderAartvanderBeek_2021_dapagliflozin_bw.R` (founding example; linear mixed-effects model of the week-6 change from baseline, intercept plus a slope on the individual dapagliflozin AUC).
+- **Notes:** Formed by the library-wide `<state>cfb` convention on the registered `bw` state, with the qualifier `absolute` where `cd123_pctcfb` (Choi 2024) carries its `pct` infix. Both this model and Han 2024 (a percentage change) proposed `bwcfb`; because the bare `<state>cfb` form is used for absolute changes (`egfrcfb`, `uprocfb`) and for percentage changes (`crcfb`, `uacrcfb`) alike, neither keeps it, and the percentage sibling is `bw_pctcfb`. Distinct from `bw_pctcfb` and from `bwloss`, a PERCENT body-weight loss state with the opposite sign.
+
+### upropctcfb (**canonical percentage change from baseline in daily urinary protein excretion output**)
+- **Type:** compartment
+- **Role:** Percentage change in 24-hour urinary protein excretion from the patient's own pre-treatment value, `100 * (UPRO(t) / UPRO(0) - 1)`. Signed: a NEGATIVE value is a fall in proteinuria, i.e. treatment benefit. Algebraic output in the founding model (no ODE state).
+- **Source aliases:** `Proteinuria (%)` -- van der Aart-van der Beek 2021 Table 3.
+- **Example models:** `vanderAartvanderBeek_2021_dapagliflozin_proteinuria.R` (founding example; linear mixed-effects model on the log of the week-6 / baseline ratio with a null exposure slope).
+- **Notes:** The percentage sibling of `uprocfb`, which holds the ABSOLUTE change in g/day; the two are not interchangeable. The `pct` infix keeps `uprocfb` unchanged.
 
 ### lnalt (**canonical natural-logarithm serum alanine aminotransferase output**)
 - **Type:** compartment
@@ -3338,7 +3359,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Change in systolic blood pressure in mmHg, a signed quantity, used as the observation variable when the model's structural equation targets the drug-induced change rather than the absolute pressure. Change-score sibling of `sbp`, named by the library-wide `<state>cfb` convention.
 - **Source aliases:** `systolic blood pressure increase` (Dolder 2017 Table 2), `deltaSBP` -- translate to `sbpcfb`.
-- **Example models:** `Dolder_2017_lysergide_sbp.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline)., `Chan_2023_amodiaquine_sbp_supine.R`, `Chan_2023_amodiaquine_sbp_erect.R` (linear concentration-effect regressions of the supine and the erect systolic change from baseline on total amodiaquine + desethylamodiaquine; position in each file's `units`)
+- **Example models:** `Dolder_2017_lysergide_sbp.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline), `vanderAartvanderBeek_2021_dapagliflozin_sbp.R` (baseline-corrected week-6 change, linear in the individual dapagliflozin AUC with a placebo-response intercept), `Chan_2023_amodiaquine_sbp_supine.R`, `Chan_2023_amodiaquine_sbp_erect.R` (linear concentration-effect regressions of the supine and the erect systolic change from baseline on total amodiaquine + desethylamodiaquine; position in each file's `units`)
 - **Notes:** The Dolder 2017 effect is PLACEBO-corrected rather than baseline-corrected: the value after the drug minus the value in the same subject at the same clock time in a placebo session of the crossover, which removes circadian and placebo effects. It is a change score all the same and takes the `<state>cfb` suffix, as `fvcppcfb` does for a placebo-corrected change; note the reference in each model's `units` entry.
 
 ### sbp_postural_dropcfb, dbp_postural_dropcfb (**canonical change in postural blood-pressure drop output**)
