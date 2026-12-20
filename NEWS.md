@@ -2,8 +2,7 @@
 
 # development version
 
-- Add Huang 2024 pralurbactam (FL058) + meropenem PK/PD-index models ([doi:10.3389/fphar.2024.1282480](https://doi.org/10.3389/fphar.2024.1282480)) -- in vitro dynamic infection model against KPC-2- and OXA-48-producing Enterobacterales (registers `FTTRE_0P25MGL_PRALURBACTAM`, `FTTRE_1MGL_PRALURBACTAM`, `FTTRE_4MGL_PRALURBACTAM`, `AUC_PRALURBACTAM`, `FTMIC_MEROPENEM`, `AUC_MEROPENEM` and `CMAX_MEROPENEM`).
-
+- Add Yang 2025 gamithromycin ex vivo AUC0-24h/MIC sigmoid Emax models in serum, transudate and exudate ([doi:10.1371/journal.pone.0323727](https://doi.org/10.1371/journal.pone.0323727)) -- cattle tissue-cage model, *Pasteurella multocida*.
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
