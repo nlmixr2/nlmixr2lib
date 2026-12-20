@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chitnis 2016 metformin ([doi:10.1002/cpdd.191](https://doi.org/10.1002/cpdd.191)) -- healthy adults across bioequivalence studies.
+- Add Cho 2021 isoniazid population PK model with lean body weight allometric scaling and trimodal NAT2 acetylator phenotype ([doi:10.1002/jcph.1931](https://doi.org/10.1002/jcph.1931)) -- Korean adults with tuberculosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
