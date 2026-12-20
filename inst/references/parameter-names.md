@@ -3185,6 +3185,22 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Hien_2017_cipargamin.R`.
 - **Notes:** See `fsen` for the full role description and the caveat on the log-transform-on-a-bounded-fraction encoding choice.
 
+### fres (**canonical initial drug-resistant cell fraction**)
+- **Type:** paper-named-param
+- **Role:** Fraction of a two-population tumor or biomarker pool that is drug-resistant at baseline (`t = 0`), bounded in `(0, 1)`; the drug-sensitive complement is `1 - fres`. Inside `model()` the bare name is `fres`; in `ini()`, the logit-transformed `logitfres` form is used when the source specifies a logit-normal distribution (`fres_i = 1 / (1 + exp(-(logitfres + cov_shift + etalogitfres)))`).
+- **Source aliases:**
+  - `p`, `fr` -- Otani 2024 paper notation (`p`, Table 2) and Monolix parameter name (`fr`, `fr_pop`, `omega_fr`, `corr_kgr_fr`). Do NOT map `fr` to the Bergstrand-Karlsson MAT transit fraction `fr`.
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (founding example; `fr_pop = 1.22e-3` for CR reference, logit-normal with `omega = 1.98` correlated `r = -0.494` with `kge`, and logit-scale covariate shifts for IMWG first response VGPR, PR, and SD; seeds `resistant_cells(0) = fres * rbase` and `cycling_cells(0) = (1 - fres) * rbase`).
+- **Notes:** Parallel to `fsen` / `lfsen` (drug-sensitive fraction) and distinct from `rp` (negative-log resistant fraction `R = exp(-rp)` in `Zou_2020_leuprorelin.R`, which computes `fres <- exp(-rp)` locally) and `fr` (fraction of mean absorption time in a transit-delay chain).
+
+### logitfres (**canonical logit-transformed initial drug-resistant cell fraction**)
+- **Type:** paper-named-param
+- **Role:** Logit-transformed counterpart of `fres` for use in `ini()`, with IIV `etalogitfres` and covariate effects `e_<cov>_fres` acting additively on the logit scale before inverse-logit back-transformation (`fres = 1 / (1 + exp(-logit_fres_i))`), guaranteeing individual fractions strictly in `(0, 1)`.
+- **Source aliases:**
+  - `logit(p)`, `fr` (Monolix `distribution=logitNormal, typical=fr_pop`) -- Otani 2024.
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (`logitfres <- log(1.22e-3 / (1 - 1.22e-3))`).
+- **Notes:** See `fres` for full role description and cross-references.
+
 ### lkgrow (**canonical log-transformed growth-rate parameter**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed counterpart of `kgrow` for use in `ini`.

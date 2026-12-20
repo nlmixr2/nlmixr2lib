@@ -14800,17 +14800,40 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Terranova_2022_TGD_OS_gastric.R` (linear-additive effect on log-median OS: `log_median_OS += -0.181 * PERIT_CARC`; peritoneal carcinomatosis shortens median OS by ~16.6% relative to patients without it, one of the covariates flagged as meaningful in the paper's +/-15% posterior-median threshold).
 - **Notes:** Specific scope because peritoneal carcinomatosis is a gastrointestinal-cancer-associated metastasis pattern (colon, gastric, ovarian, appendiceal); future GI-oncology or ovarian-cancer popPK models retaining this covariate should extend the Example-models list rather than register a sibling. Sibling to `LMET` (liver metastasis) and `MET_GE3` / `MET_GE4` (aggregate metastatic-site count binarised at different thresholds); all four indicators can coexist for a patient with widespread advanced disease.
 
-### RESP_SD (**canonical for RECIST re-baseline response = stable disease indicator**)
-- **Description:** Binary indicator, 1 = the patient's RECIST 1.1 best response at re-baseline (typically the end of induction chemotherapy or the pre-maintenance assessment) is stable disease (SD); 0 = any other response category (CR, PR, PD, NED, NE, or non-CR/non-PD). Time-fixed at the re-baseline assessment. Used as one leaf of a decomposed RECIST-response categorical covariate under the count-covariate-decomposed-to-binary policy.
+### RESP_SD (**canonical for RECIST / IMWG response = stable disease indicator**)
+- **Description:** Binary indicator, 1 = the patient's response at the landmark assessment (RECIST 1.1 best response at re-baseline, e.g. end of induction chemotherapy, or IMWG first response after two treatment cycles in multiple myeloma) is stable disease (SD); 0 = any other response category (CR, VGPR, PR, PD, NED, NE, or non-CR/non-PD). Time-fixed at the landmark assessment. Used as one leaf of a decomposed categorical response covariate under the count-covariate-decomposed-to-binary policy.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
-- **Reference category:** 0 (RECIST response is anything other than SD -- typically responder [CR/PR], non-CR/non-PD, PD, or NE).
+- **Reference category:** 0 (response is anything other than SD -- typically responder [CR/PR], non-CR/non-PD, PD, or NE under RECIST 1.1; or CR when paired with `RESP_VGPR` and `RESP_PR` under IMWG criteria).
 - **Source aliases:**
   - `Re-baseline stable disease vs other` -- used in `Terranova_2022_TGD_OS_gastric.R` (Terranova 2022 Table S2 categorical covariate; also enters TGD BASE equation).
   - `RESSD` -- source NONMEM column name derived from the RECIST assessment.
-- **Example models:** `Terranova_2022_TGD_OS_gastric.R` (multiplicative effect on Gompertzian baseline tumor size `BASE = ... * (1 + 0.644 * RESP_SD)` -- SD patients have +64% larger baseline tumor size than the responder+PD+NE reference at re-baseline; and additive linear effect on log-median OS: `log_median_OS += -0.0919 * RESP_SD`).
-- **Notes:** One of three parallel RECIST-response indicators (`RESP_SD`, `RESP_NONPDCR`, `RESP_RESPONDER`) that decompose the RECIST 1.1 response categorical into binary flags per the count-covariate-decomposed-to-binary policy. The three flags share the same source RECIST-response column and different subsets are used by different sub-models within the same paper (Terranova 2022 TGD uses `RESP_SD` + `RESP_NONPDCR` with implicit reference = responder/PD/NE; Terranova 2022 OS TTE uses `RESP_SD` + `RESP_RESPONDER` with implicit reference = non-responder-non-SD).
+  - `FSTRESP == "SD"` -- used in `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (IMWG first response after two VRd cycles in CoMMpass IA16; Monolix categorical covariate `FSTRESP` with reference level `CR`).
+- **Example models:** `Terranova_2022_TGD_OS_gastric.R` (multiplicative effect on Gompertzian baseline tumor size `BASE = ... * (1 + 0.644 * RESP_SD)` -- SD patients have +64% larger baseline tumor size than the responder+PD+NE reference at re-baseline; and additive linear effect on log-median OS: `log_median_OS += -0.0919 * RESP_SD`), `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (additive shift `+5.049 * RESP_SD` on the logit of the initial resistant cell fraction `logitfres`, alongside `RESP_VGPR` and `RESP_PR` with reference = CR when all three = 0).
+- **Notes:** One of three parallel RECIST-response indicators (`RESP_SD`, `RESP_NONPDCR`, `RESP_RESPONDER`) that decompose the RECIST 1.1 response categorical into binary flags per the count-covariate-decomposed-to-binary policy, and also paired with `RESP_VGPR` and `RESP_PR` to decompose the four-level IMWG myeloma response categorical (CR / VGPR / PR / SD; reference = CR when all three = 0). The flags share the same source response column and different subsets are used by different sub-models within the same paper (Terranova 2022 TGD uses `RESP_SD` + `RESP_NONPDCR` with implicit reference = responder/PD/NE; Terranova 2022 OS TTE uses `RESP_SD` + `RESP_RESPONDER` with implicit reference = non-responder-non-SD; Otani 2024 uses `RESP_VGPR` + `RESP_PR` + `RESP_SD` with reference = CR).
+
+### RESP_VGPR (**canonical for IMWG response = very good partial response indicator**)
+- **Description:** Binary indicator, 1 = the patient's International Myeloma Working Group (IMWG) response at the landmark assessment (e.g. first response after two treatment cycles) is very good partial response (VGPR); 0 = any other response category (CR, PR, SD, or PD). Time-fixed at the landmark assessment. Used alongside `RESP_PR` and `RESP_SD` as mutually exclusive level indicators decomposing the IMWG categorical response (reference = complete response [CR] when all three = 0).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (response is not VGPR; reference level is CR when `RESP_VGPR` = 0, `RESP_PR` = 0, and `RESP_SD` = 0).
+- **Source aliases:**
+  - `FSTRESP == "VGPR"` -- used in `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (CoMMpass IA16 Monolix categorical covariate `FSTRESP` with levels CR, VGPR, PR, SD).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (additive shift `+3.13 * RESP_VGPR` on the logit of the initial resistant cell fraction `logitfres`, increasing the typical resistant fraction from 0.122% in CR to 2.72% in VGPR).
+- **Notes:** Mutually exclusive with `RESP_PR` and `RESP_SD`. Distinct from `RESP_VGPR_PCT` (arm-level percentage of patients achieving VGPR or better in a trial-level MBMA). Specific scope because VGPR is an IMWG haematologic-malignancy response category (multiple myeloma / Waldenstrom macroglobulinaemia).
+
+### RESP_PR (**canonical for response = partial response indicator**)
+- **Description:** Binary indicator, 1 = the patient's response at the landmark assessment (IMWG first response after two treatment cycles in multiple myeloma, or RECIST 1.1 partial response) is partial response (PR); 0 = any other response category (CR, VGPR, SD, or PD). Time-fixed at the landmark assessment. Used alongside `RESP_VGPR` and `RESP_SD` as mutually exclusive level indicators decomposing the IMWG categorical response (reference = CR when all three = 0).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (response is not PR; reference level is CR when `RESP_VGPR` = 0, `RESP_PR` = 0, and `RESP_SD` = 0).
+- **Source aliases:**
+  - `FSTRESP == "PR"` -- used in `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (CoMMpass IA16 Monolix categorical covariate `FSTRESP` with levels CR, VGPR, PR, SD).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (additive shift `+4.11 * RESP_PR` on the logit of the initial resistant cell fraction `logitfres`, increasing the typical resistant fraction from 0.122% in CR to 6.93% in PR).
+- **Notes:** Mutually exclusive with `RESP_VGPR` and `RESP_SD`. General scope because partial response is a standard category across both IMWG and RECIST 1.1 response criteria; paired with `RESP_SD` (also general scope) and `RESP_VGPR` (IMWG-specific).
 
 ### RESP_NONPDCR (**canonical for RECIST re-baseline response = neither CR nor PR indicator**)
 - **Description:** Binary indicator, 1 = the patient's RECIST 1.1 best response at re-baseline is NOT complete response (CR) and NOT partial response (PR) -- i.e., the patient is a non-responder by RECIST criteria (any of stable disease [SD], non-CR/non-PD, no evidence of disease [NED], progressive disease [PD], or not evaluable [NE]); 0 = responder (CR or PR). Time-fixed at the re-baseline assessment. Complement of `RESP_RESPONDER` from a different reference-category framing; both are needed because different sub-models within the same analysis use different reference categories.
@@ -15962,6 +15985,28 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Miao_2023_teclistamab.R` (multiplicative factor 1.67 on the time-independent clearance component `cl_exp_inf`, encoded as `1.67^ISS_III` per Miao 2023 Table 2 footnote a), `Gong_2025_talquetamab.R` (shares the pooled ISS II-or-III proportional effect +0.318 on CL0 with `ISS_II`).
 - **Notes:** Mutually exclusive with `ISS_II` -- see the `ISS_II` notes for why this family uses level indicators rather than the cumulative `>=` encoding used by `ECOG_GE1` / `ECOG_GE2`. Worse ISS stage is associated with higher teclistamab clearance and therefore lower exposure (Miao 2023), the opposite direction from the usual disease-burden intuition for a T-cell engager; Miao 2023 attributes the association to disease status rather than target binding.
 
+### RISS_II (**canonical for Revised International Staging System stage II indicator in multiple myeloma**)
+- **Description:** 1 = baseline Revised International Staging System (R-ISS) stage II multiple myeloma, 0 = otherwise (R-ISS stage I or stage III). Time-fixed per subject. The R-ISS (Palumbo et al., J Clin Oncol 2015) extends the original ISS (`ISS_II` / `ISS_III`, derived from serum beta-2-microglobulin and albumin alone) by incorporating high-risk chromosomal abnormalities [del(17p), t(4;14), t(14;16)] and serum lactate dehydrogenase (LDH): stage I = ISS I with standard-risk cytogenetics and normal LDH; stage III = ISS III with high-risk cytogenetics or high LDH; stage II = neither stage I nor stage III. Paired with `RISS_III` as mutually exclusive level indicators (R-ISS stage I is the reference level when both = 0).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0; family reference level is R-ISS stage I (`RISS_II` = 0 and `RISS_III` = 0).
+- **Source aliases:**
+  - `STAGE == 2` -- used in `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (CoMMpass IA16 Monolix categorical covariate `STAGE` with levels 1, 2, 3 representing R-ISS I, II, III).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (exponential effect `exp(0.472 * RISS_II)` on baseline serum M-protein `rbase`, raising typical baseline M-protein from 2.34 g/dL in R-ISS I to 3.75 g/dL in R-ISS II).
+- **Notes:** Mutually exclusive level indicator paired with `RISS_III`, paralleling the `ISS_II` / `ISS_III` family. Distinct from `ISS_II` because R-ISS incorporates cytogenetics and LDH in addition to serum beta-2-microglobulin and albumin, reclassifying a substantial fraction of ISS I and III patients into R-ISS II; do not alias R-ISS onto `ISS_II` / `ISS_III`. Scope: specific to multiple myeloma.
+
+### RISS_III (**canonical for Revised International Staging System stage III indicator in multiple myeloma**)
+- **Description:** 1 = baseline Revised International Staging System (R-ISS) stage III multiple myeloma (ISS stage III with high-risk cytogenetics [del(17p), t(4;14), or t(14;16)] or elevated serum LDH), 0 = otherwise (R-ISS stage I or stage II). Time-fixed per subject. Paired with `RISS_II`; see that entry for the full R-ISS staging definition and family encoding.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0; family reference level is R-ISS stage I (`RISS_II` = 0 and `RISS_III` = 0).
+- **Source aliases:**
+  - `STAGE == 3` -- used in `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (CoMMpass IA16 Monolix categorical covariate `STAGE` with levels 1, 2, 3 representing R-ISS I, II, III).
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (exponential effect `exp(0.371 * RISS_III)` on baseline serum M-protein `rbase`, raising typical baseline M-protein from 2.34 g/dL in R-ISS I to 3.39 g/dL in R-ISS III).
+- **Notes:** Mutually exclusive with `RISS_II`; distinct from `ISS_III` (see `RISS_II` notes). Scope: specific to multiple myeloma.
+
 ### TUM_EGFR_MUT (**canonical for tumour EGFR mutation indicator**)
 - **Description:** Binary indicator of tumour-cell EGFR (epidermal growth factor receptor) mutational status as assessed in the source paper. 1 = EGFR-mutant tumour (a sensitising kinase-domain mutation such as exon 19 deletion or L858R, detected by sequencing or an approved companion diagnostic); 0 = EGFR wild-type tumour. Time-fixed per subject -- a somatic tumour-genotype call made at diagnosis, not a germline genotype. In non-small-cell lung cancer, EGFR-mutant tumours are a distinct clinical entity treated first-line with tyrosine-kinase inhibitors, and they respond markedly less well to PD-1 / PD-L1 checkpoint blockade than EGFR wild-type tumours.
 - **Units:** (binary)
@@ -16118,6 +16163,18 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `del(17p)` / "deletion (17p)" (Ibrahim 2023 paper text and Table 2 footnote f).
 - **Example models:** `Ibrahim_2023_ibrutinib_competing_risk.R` (multiplicative effect on the alive-to-death transition rate of the competing-risk multistate model: `exp(1.42 * TUM_17P_DEL)`, a hazard ratio of 4.14).
 - **Notes:** Specific scope; a somatic chromosomal deletion, so it belongs to the `TUM_<MARKER>` family alongside `TUM_1P19Q_CODEL` (the other registered chromosomal-alteration indicator) and NOT to the germline `SNP_<GENE>_RS<rsid>` family. Distinct from `TUM_TP53_MUT`: `TUM_TP53_MUT` records a point mutation / IHC-overexpression call at the TP53 locus, whereas `TUM_17P_DEL` records loss of the whole chromosome arm carrying it. The two are frequently but not always concordant (del(17p) and TP53 mutation can occur independently, and papers that assay both usually report them as separate columns), so do not alias one onto the other -- register a paper's del(17p) column here and its TP53 sequencing / IHC column under `TUM_TP53_MUT`. Ibrahim 2023 also screened deletion(11q) and deletion(13q) as candidate covariates but retained neither in any final model, so no canonicals are registered for them.
+
+### TUM_T4_14 (**canonical for t(4;14) chromosomal translocation indicator**)
+- **Description:** Binary indicator of the t(4;14)(p16;q32) chromosomal translocation between the immunoglobulin heavy-chain (IGH) locus on chromosome 14 and the FGFR3/NSD2(MMSET) region on chromosome 4 in a multiple myeloma plasma-cell clone. 1 = t(4;14) translocation present, 0 = absent. May be time-fixed (baseline FISH/sequencing call) or time-varying (re-assayed on serial bone-marrow samples at diagnosis and progression, as in CoMMpass IA16).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (t(4;14) translocation absent).
+- **Source aliases:**
+  - `T4_14_REG` -- used in `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (time-varying Monolix regressor in `601-y0-gsgr-covariate+regressor.txt`, coded 0/1; baseline-only column in the same dataset is `T4_14`).
+  - `t(4;14)` / `t(4;14) mutation` -- Otani 2024 paper text, Table 1, Table 2, and Figure 2.
+- **Example models:** `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R` (time-varying multiplicative effect `(1 + 0.42 * TUM_T4_14)` on the resistant-cell growth rate `kge`, increasing resistant tumor growth rate by 42% when t(4;14) is present).
+- **Notes:** Specific scope; a somatic chromosomal translocation belonging to the `TUM_<MARKER>` family alongside `TUM_17P_DEL` and `TUM_1P19Q_CODEL`. Distinct from `TUM_CYTOGENETIC_HIGH_RISK`, which is a composite flag pooling del(17p), t(4;14), and t(14;16) into one indicator. In Otani 2024, `TUM_T4_14` is supplied as a time-varying covariate (regressor `T4_14_REG`) reflecting serial bone-marrow molecular profiling at diagnosis and relapse.
 
 ### TUM_CYTOGENETIC_HIGH_RISK (**canonical for multiple-myeloma high-risk cytogenetics indicator**)
 - **Description:** Binary indicator of high-risk cytogenetics in the plasma-cell clone of multiple myeloma at baseline. 1 = high risk, 0 = standard risk or cytogenetic risk not available. The TOURMALINE-MM1 trial publication (Moreau 2016, N Engl J Med 374:1621) defined high risk as del(17p), t(4;14) or t(14;16); Srimani 2022 itself prints only the high / standard / not-available categories (Table 1).

@@ -1290,6 +1290,8 @@ navbar:
         href: articles/Kim_2024_borofalan.html
       - text: "Bortezomib (Hanley 2017)"
         href: articles/Hanley_2017_bortezomib.html
+      - text: "Bortezomib lenalidomide dexamethasone mprotein (Otani 2024)"
+        href: articles/Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.html
       - text: "Bortezomib mm1s (Ramakrishnan 2019)"
         href: articles/Ramakrishnan_2019_bortezomib_myeloma.html
       - text: "Bortezomib ncih929 (Ramakrishnan 2019)"
@@ -13826,6 +13828,7 @@ articles:
   - articles/OrtizZacarias_2018_fosfomycin
   - articles/Osawa_2018_daclatasvir_asunaprevir
   - articles/Osborne_2025_lidocaine
+  - articles/Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein
   - articles/Otani_2025_mirikizumab
   - articles/Othman_2007_carvedilol
   - articles/Othman_2013_ABT_102
