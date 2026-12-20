@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rower 2023 tacrolimus ([doi:10.1002/phar.2836](https://doi.org/10.1002/phar.2836)) -- pediatric heart transplant recipients aged 6 months to 18 years (multicenter external assessment and refinement of Rower 2017).
+- Add Healy 2023 gabapentin and tramadol ([doi:10.1002/prp2.1138](https://doi.org/10.1002/prp2.1138)) -- children aged 3 months to <18 years with chronic pain.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
