@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nakayama 2006 teicoplanin, Ccr and Ccr/albumin clearance models ([doi:10.11250/chemotherapy1995.54.1](https://doi.org/10.11250/chemotherapy1995.54.1)) -- Japanese adult inpatients with MRSA infection.
+- Add Passot 2016 infliximab ([doi:10.1080/19420862.2016.1216741](https://doi.org/10.1080/19420862.2016.1216741)) -- adults and children with ankylosing spondylitis, psoriatic arthritis, rheumatoid arthritis, Crohn's disease or ulcerative colitis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
