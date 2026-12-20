@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2024 olanzapine ([doi:10.3389/fphar.2024.1444169](https://doi.org/10.3389/fphar.2024.1444169)) -- Chinese patients with bipolar disorder, with and without concomitant quetiapine.
+- Add Maiga 2024 cabamiquine + pyronaridine in vitro time-kill PD model ([doi:10.1038/s41467-024-51994-3](https://doi.org/10.1038/s41467-024-51994-3)) -- immediate ex vivo Plasmodium falciparum field isolates from Malian patients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
