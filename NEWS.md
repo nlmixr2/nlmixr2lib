@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bloomingdale 2021 minimal brain PBPK models for CNS monoclonal antibodies across mouse, rat, cynomolgus monkey and human ([doi:10.1007/s10928-021-09776-7](https://doi.org/10.1007/s10928-021-09776-7)) -- reference preclinical and adult human physiologies.
+- Add Bousquet-Melou 2021 marbofloxacin population PK ([doi:10.1111/evj.13385](https://doi.org/10.1111/evj.13385)) -- horses (n = 131, five-site VetCAST meta-analysis; 2 and 10 mg/kg IV).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
