@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Aborig 2019 gold nanoparticle whole-body biodistribution PBPK, mouse and rat ([doi:10.3390/pharmaceutics11040179](https://doi.org/10.3390/pharmaceutics11040179)) -- preclinical mice dosed intraperitoneally, with interspecies extrapolation to intravenously dosed rats.
+- Add Asiimwe 2024 desipramine ([doi:10.1208/s12248-024-00934-6](https://doi.org/10.1208/s12248-024-00934-6)) -- healthy adult CYP2D6 normal/extensive metabolizers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
