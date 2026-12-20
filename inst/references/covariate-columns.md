@@ -30585,8 +30585,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** specific
 - **Reference category:** n/a -- enters either a reversible-inhibition factor `1/(1 + CP_STA_UM/ki)` or an inactivation-rate term `kinact * CP_STA_UM / (KI + CP_STA_UM)`. Set to 0 for the vehicle-control condition, at which the reversible factor is 1 and, in the inactivation model, the relative-activity state stays at 1 for all time. Reference values: 0, 0.125, 0.25, 0.5 uM (reversible assay) and 0, 0.25, 0.5, 1, 2 uM (inactivation assay) (He 2021 Methods 4.3, 4.4).
 - **Source aliases:**
-  - `I` (He 2021, the inhibitor concentration in the Dixon-plot and double-reciprocal-plot analyses).
-- **Example models:** `He_2021_schisantherinA_cyp3a.R` (reversible inhibition of CYP3A4 ki 0.15 uM and CYP3A5 ki 0.11 uM, plus time-dependent inactivation of CYP3A4 kinact 0.11 /min, KI 2.45 uM).
+  - `I` (He 2021, the inhibitor concentration in the Dixon-plot and double-reciprocal-plot analyses; Zhang 2018, Materials and Method p. 332 Eq. 1 and Dixon/double-reciprocal analyses).
+- **Example models:** `He_2021_schisantherinA_cyp3a.R` (reversible inhibition of CYP3A4 ki 0.15 uM and CYP3A5 ki 0.11 uM, plus time-dependent inactivation of CYP3A4 kinact 0.11 /min, KI 2.45 uM); `Zhang_2018_schisantherinA_cyp3a.R` (pooled-HLM CYP3A4/5 reversible inhibition ki 0.25 uM and mechanism-based inactivation kinact 0.238 /min, KI 7.299 uM).
 - **Notes:** Specific scope; schisantherin-A-specific. Follows the established `CP_<drug>_<units>` family (`CP_RIF_UM`, `CP_BMS911543_UM`, `CP_CARBAMAZEPINE_UM`) and the same reuse-for-a-non-plasma-matrix pattern that `CP_RIF_UM` established for a culture medium and `CP_BMS911543_UM` for a microsomal incubation buffer. The token is the INN-less lignan common name (STA); no INN exists for a single plant-extract constituent. Distinct from the concomitant-medication indicator [[CONMED_WUZHI]], which is a 0/1 flag for whole-capsule coadministration in a clinical popPK model rather than a numeric single-constituent incubation concentration.
 
 ### CP_SIA_UM (**canonical for the schisandrin A concentration in an in-vitro CYP inhibition incubation**)
@@ -30596,8 +30596,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** specific
 - **Reference category:** n/a -- enters either a reversible-inhibition factor `1/(1 + CP_SIA_UM/ki)` or an inactivation-rate term `kinact * CP_SIA_UM / (KI + CP_SIA_UM)`. Set to 0 for the vehicle-control condition, at which the reversible factor is 1 and, in the inactivation model, the relative-activity states stay at 1 for all time. Reference values: 0, 2.4, 7.2, 12 uM (reversible assay) and 0, 2, 4, 8, 16 uM (inactivation assay) (He 2021 Methods 4.3, 4.4).
 - **Source aliases:**
-  - `I` (He 2021, the inhibitor concentration in the Dixon-plot and double-reciprocal-plot analyses).
-- **Example models:** `He_2021_schisandrinA_cyp3a.R` (reversible inhibition of CYP3A5 ki 8.74 uM, plus time-dependent inactivation of CYP3A4 kinact 0.019 /min, KI 2.54 uM and CYP3A5 kinact 0.014 /min, KI 2.07 uM).
+  - `I` (He 2021, the inhibitor concentration in the Dixon-plot and double-reciprocal-plot analyses; Zhang 2018, Materials and Method p. 332 Eq. 1 and Dixon/double-reciprocal analyses).
+- **Example models:** `He_2021_schisandrinA_cyp3a.R` (reversible inhibition of CYP3A5 ki 8.74 uM, plus time-dependent inactivation of CYP3A4 kinact 0.019 /min, KI 2.54 uM and CYP3A5 kinact 0.014 /min, KI 2.07 uM); `Zhang_2018_schisandrinA_cyp3a.R` (pooled-HLM CYP3A4/5 reversible inhibition ki 1.51 uM and mechanism-based inactivation kinact 0.024 /min, KI 1.37 uM).
 - **Notes:** Specific scope; schisandrin-A-specific. Same `CP_<drug>_<units>` family and non-plasma-matrix reuse pattern as [[CP_STA_UM]], with which it is the sibling column from the same paper (schisandrin A is the weaker of the two Wuzhi lignans). The token is the INN-less lignan common name (SIA). Distinct from the concomitant-medication indicator [[CONMED_WUZHI]], which is a 0/1 whole-capsule flag rather than a numeric single-constituent incubation concentration.
 
 ### CP_SZA_UM (**canonical for the schizandrol A concentration in an in-vitro CYP inhibition incubation**)
