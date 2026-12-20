@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tayi 2010 retrovirus-mediated gene transfer QSP model ([doi:10.1002/bit.22515](https://doi.org/10.1002/bit.22515)) -- in vitro human K562 cells transduced with MSCV-GALV env retroviral vectors under static gravity and centrifugation (20-slab Patankar exponential method-of-lines convection-diffusion PDE coupled to intracellular trafficking and modified-Poisson copy-number ODEs).
+- Add Tsuji 2013 linezolid ([doi:10.1002/jcph.133](https://doi.org/10.1002/jcph.133)) -- Japanese low body weight adults with MRSA infection and renal dysfunction.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
