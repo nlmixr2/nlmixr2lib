@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Igler 2021 antimicrobial multi-step resistance evolution QSP models for bactericidal conventional antibiotics (AB) and antimicrobial peptides (AMP) ([doi:10.7554/eLife.64116](https://doi.org/10.7554/eLife.64116)) -- in silico deterministic ODE implementation of six sequential chromosomal mutation subpopulations (M0-M5) across Peak, Ramp, and Constant PK profiles.
+- Add Laffont 2015 risperidone ([doi:10.1002/jcph.366](https://doi.org/10.1002/jcph.366)) -- clinically stable adults with schizophrenia treated with subcutaneous RBP-7000.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
