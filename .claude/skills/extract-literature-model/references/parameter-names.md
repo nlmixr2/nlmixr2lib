@@ -823,6 +823,9 @@ Rules:
   accepts are listed in `inst/references/parameter-names.md`.
   Keep it lower-case and readable; a reader must be able to tell which subgroup
   the number belongs to without opening the paper.
+  A randomized-arm split with no exposure term uses the treatment-arm levels
+  `_drug` / `_placebo`, selected by `PLACEBO` (`lkse_drug` / `lkse_placebo` in
+  `Sheng_2024_sugemalimab_tgi_stein.R`).
 - **Only suffix what is actually stratum-specific.** Anything the joint fit
   shares (in the founding example: the volume, the CLcr exponent, the IIV)
   keeps its bare canonical name. Suffixing a shared parameter falsely implies

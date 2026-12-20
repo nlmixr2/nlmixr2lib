@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Han 2024 dapagliflozin body-weight model-based meta-analysis ([doi:10.3892/etm.2024.12461](https://doi.org/10.3892/etm.2024.12461)) -- adults with type 2 diabetes mellitus.
+- Add Sheng 2024 sugemalimab tumor growth inhibition and overall survival ([doi:10.1002/psp4.13094](https://doi.org/10.1002/psp4.13094)) -- adults with metastatic NSCLC on first-line chemotherapy (GEMSTONE-302).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

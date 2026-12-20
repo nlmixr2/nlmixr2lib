@@ -179,7 +179,7 @@ Level vocabulary per stratifier:
 | time window after dose | `early`, `late` | entry below |
 | intervention period | `before`, `after` | entry below (the period indicator, e.g. `CONMED_ALBUMIN` = 0 / 1) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
-| dose level | `dose<N><unit>`, a fitted dose level carrying its unit token (`lfdepot_dose10mgkg` / `lfdepot_dose15mgkg` / `lfdepot_dose20mgkg` / `lfdepot_dose40mgkg` in `Ernest_2023_rifampicin_mouse.R`, `lfdepot_dose3mgkg` in `Ernest_2023_delamanid_mouse.R`; the unit token is required so a 50-unit dose level cannot collide with the dose-axis constant `<param>_dose50`, and a decimal dose uses `p` as in `dose2p5mgkg`) | `R/conventions.R::stratumLevelPatterns` |
+| treatment arm | `drug`, `placebo` | entry below (`PLACEBO` = 0 / 1) |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
@@ -258,12 +258,12 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### before, after (**intervention-period stratum levels**)
-- **Type:** stratum-level (intervention period)
-- **Role:** Subgroup of a parameter, its random effect or a residual error estimated separately within the same subjects before and after an intervention (a co-medication started, a supplementation given, surgery, an extracorporeal device connected). The intervention is named in each parameter's `label()` and by the time-varying indicator that switches between the periods (`CONMED_ALBUMIN` = 0 / 1), not by the level.
-- **Source aliases:** `pre-<x>` / `<x>` (`CL pre-alb` / `CL alb`), `before` / `after`, `baseline period` / `treatment period`.
-- **Example models:** `Wulkersdorfer_2024_piperacillin.R` and `Wulkersdorfer_2024_tazobactam.R` (`lcl_before` / `lcl_after`, `etalcl_before` / `etalcl_after`, `lfu_ultrafiltrate_before` / `lfu_ultrafiltrate_after`, `lfu_microdialysis_before` / `lfu_microdialysis_after` and their etas, before and after albumin supplementation).
-- **Notes:** Ratified 2026-12-10. Spelled out because `pre` already means "precursor" in shipped names (`lmtt_pre` in `Boak_2014_linezolid.R`, `lfini_pre` in `Rognas_2025_bitopertin.R`) and `prealbumin` is a protein (transthyretin). Not for a continuous change over time (`lcl_time_*`) or a clearance step at an estimated breakpoint (`ltclchange` / `lcl_late`), and not for the complement of a covariate effect, where the bare name plus `e_<cov>_<param>` applies.
+### drug, placebo (**treatment-arm stratum levels**)
+- **Type:** stratum-level (treatment arm)
+- **Role:** Subgroup of a parameter estimated separately in the active-drug arm (`drug`, `PLACEBO` = 0) and the placebo or control arm (`placebo`, `PLACEBO` = 1) of a randomized trial, when the fit carries no exposure term and the arm itself is the treatment input. In an add-on design (drug or placebo on top of a common background therapy) the levels name the add-on: `placebo` is placebo plus the background therapy.
+- **Source aliases:** `Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` / `placebo`.
+- **Example models:** `Sheng_2024_sugemalimab_tgi_wang.R` (`lkse_drug` / `lkse_placebo`, `lslope_grow_drug` / `lslope_grow_placebo`), `Sheng_2024_sugemalimab_tgi_stein.R` (`lkse_drug` / `lkse_placebo`, `lkge_drug` / `lkge_placebo`), `Sheng_2024_sugemalimab_tgi_claret.R` (`lp_drug` / `lp_placebo`, `lkkill_drug` / `lkkill_placebo`, `lres_drug` / `lres_placebo`).
+- **Notes:** Ratified by the maintainers 2026-12-10. The spelling matches the registered `slope_placebo` / `slope_drug` and `lwlambda_placebo` / `lwlambda_drug` pairs, which are names of their own rather than stratified forms. Not for a comparison of several active drugs or doses: those name the drug (`lkkill_docetaxel`) or are covariate effects.
 
 ---
 
@@ -5573,30 +5573,13 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
 
-### fold_kin (**canonical fold multiplier on an endogenous production rate**)
+### slope_grow, lslope_grow (**canonical linear tumour-progression slope acting from the start of treatment**)
 - **Type:** paper-named-param
-- **Role:** Unitless factor multiplying the zero-order production rate `kin` of an endogenous species to represent a pathological increase in production (1 = normal).
+- **Role:** Zero-order (linear-in-time) tumour-growth rate of the Wang (2009) tumour-size model `TS(t) = TS0 * exp(-kse * t) + slope_grow * t`, in tumour-size units per time (mm/week). The term acts from `t = 0` alongside the exponential shrinkage of the baseline tumour. Inside `model()` the bare name is `slope_grow`; `lslope_grow` is used in `ini()` when the source estimates the rate with log-normal IIV.
 - **Source aliases:**
-  - `Fraction Increase in M` -- Levitt 2023 Table 5 (hemolytic anemia; 2.7 reproduces the clinical UB of 1.46 mg/dL).
-- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `fixed(1)` in `ini()`, overridden to simulate hemolysis).
-- **Notes:** A scenario input held at 1, not an estimate. Ratified 2026-12-10 with the Levitt 2023 extraction.
-
-### frac_cl_<component> (**canonical fraction of a normal clearance arm remaining in a disease state**)
-- **Type:** paper-named-param
-- **Role:** Fraction (0-1) of the normal value of the clearance arm `cl_<component>` that remains in a pathology, applied as `cl_<component> <- exp(lcl_<component>) * frac_cl_<component>` (1 = normal). `<component>` is a registered clearance-component token.
-- **Source aliases:**
-  - `Fractional Decrease in RBile` -- Levitt 2023 Table 3 (`frac_cl_bile`; Dubin-Johnson 0.046, biliary atresia 0.02).
-  - `Fraction Decrease in RGlu` -- Levitt 2023 Table 4 (`frac_cl_ugt`; Gilbert's 0.072, Crigler-Najjar 0.014).
-- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `frac_cl_bile` and `frac_cl_ugt`, both `fixed(1)`).
-- **Notes:** The source tables call these a "fractional decrease" but tabulate the fraction REMAINING (0.1 = one tenth of normal); the canonical name follows the arithmetic. Ratified 2026-12-10 with the Levitt 2023 extraction.
-
-### fr_liver (**canonical hepatic functional-impairment fraction**)
-- **Type:** paper-named-param
-- **Role:** Global fraction (0-1) of normal hepatocellular function in chronic liver disease, which scales several hepatic rate parameters at once by paper-specific functions of it (1 = normal).
-- **Source aliases:**
-  - `FR` -- Levitt 2023 eqs. 15-16 and Table 6 ('functional impairment parameter'; VM and RBile scale by FR, P, RGlu and RMRP by `kappa * FR` with `kappa = 8 / (1 + 7 * FR)`).
-- **Example models:** `Levitt_2023_bilirubin.R` (founding example; alcoholic cirrhosis, `fixed(1)`).
-- **Notes:** The mapping from `fr_liver` to each rate is defined in the model body, not by the name; read the model. Not a Child-Pugh or MELD score and not a covariate column. Ratified 2026-12-10 with the Levitt 2023 extraction.
+  - `PR` ("linear tumor progression rate") -- Wang 2009 Equation 1; Sheng 2024 Equation 1 and Table 2.
+- **Example models:** `Sheng_2024_sugemalimab_tgi_wang.R` (`lslope_grow_drug` = log(0.687), `lslope_grow_placebo` = log(1.14) mm/week).
+- **Notes:** Distinct from `slope_regrow`, the regrowth arm of a piecewise-linear model that starts only after the switch time `tregrow`; `slope_grow` has no switch time. Distinct also from the first-order rate constants `kge` and `p` (1/time). `MilenkovicGrisic_2024_pembrolizumab_nsclc.R` encodes the same linear term as `lp`, which predates this entry. Ratified by the maintainers 2026-12-10.
 
 ## Nested (multi-level) random effects
 
