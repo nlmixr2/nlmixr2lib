@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Methaneethorn 2019 lithium ([doi:10.1002/hup.2697](https://doi.org/10.1002/hup.2697)) -- Thai patients with bipolar disorder and acute mania.
+- Add Miyazawa 2024 LNP-encapsulated human UGT1A1 mRNA minimal PBPK-QSP ([doi:10.3389/fnano.2024.1330406](https://doi.org/10.3389/fnano.2024.1330406)) -- juvenile and adult Gunn rats with Crigler-Najjar syndrome.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

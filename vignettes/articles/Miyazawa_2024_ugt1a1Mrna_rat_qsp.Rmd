@@ -1,0 +1,752 @@
+---
+title: "LNP-mRNA UGT1A1 minimal PBPK-QSP in Crigler-Najjar rats (Miyazawa 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{LNP-mRNA UGT1A1 minimal PBPK-QSP in Crigler-Najjar rats (Miyazawa 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Miyazawa_2024_ugt1a1Mrna_rat_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Miyazawa_2024_ugt1a1Mrna_rat_qsp"))$description`
+* Article: [Front. Nanotechnol. 6:1330406 (2024)](https://doi.org/10.3389/fnano.2024.1330406)
+* Supplement 1 (Tables S1-S6, Figs. S1-S10): [DataSheet1.docx](https://doi.org/10.3389/fnano.2024.1330406.s001)
+* Supplement 2 (MATLAB SimBiology ODEs, reactions, rules, parameters): [DataSheet2.xlsx](https://doi.org/10.3389/fnano.2024.1330406.s002)
+
+# Population
+
+Miyazawa et al. (2024) developed a minimal PBPK-QSP platform model for
+intravenously administered lipid nanoparticle (LNP)-encapsulated mRNA
+therapeutics in the rat and calibrated it against published juvenile and adult
+Gunn rat datasets for Crigler-Najjar syndrome type 1 (Apgar et al., 2018,
+doi:10.1002/psp4.12301). Reference rat organ plasma, interstitial, and cellular
+volumes and plasma/lymphatic flows were anchored to a 280 g reference rat
+(Shah and Betts, 2012; Kumar et al., 2023; Tables S1-S4) and scaled to the
+simulated animal's body weight `WT` (supplied in canonical `kg` and converted to
+grams inside `model()` as `SF = WT * 1000 / 280`, with volumes scaling linearly
+and flows scaling as `SF^0.75`).
+
+Three rat cohorts appear across the published calibration and validation panels:
+
+* **Juvenile Gunn rats (84 g, `WT = 0.084 kg`)**: single IV bolus of 0.3 mg/kg
+  human UGT1A1 LNP-mRNA over 72 h (Figure 3A-F; baseline total bilirubin
+  ~310 nmol, split 85% indirect / 15% direct).
+* **Adult Gunn rats (139 g, `WT = 0.139 kg`)**: single IV bolus of 0.5 mg/kg
+  (32-day bilirubin calibration, Figure S5C), luciferase control (bilirubin
+  synthesis calibration, Figure S2C), Q2W and Q4W multiple dosing at 0.1, 0.2,
+  and 0.5 mg/kg (Figure 3G-I, Figure S4), and all sensitivity, recycling, and
+  virtual-population analyses (Figures 4-8; baseline total bilirubin 500 nmol).
+* **Adult Gunn rat validation cohort (195 g, `WT = 0.195 kg`)**: single IV bolus
+  of 0.3 mg/kg with baseline total bilirubin 647 nmol (Figure S3).
+
+The same metadata are stored programmatically on the model object:
+
+```{r population}
+mod <- readModelDb("Miyazawa_2024_ugt1a1Mrna_rat_qsp")
+ui  <- rxode2::rxode(mod)
+ui$population
+```
+
+# Source trace and dimensional analysis
+
+Every parameter in `ini()` carries a trailing source-location comment in
+`inst/modeldb/specificDrugs/Miyazawa_2024_ugt1a1Mrna_rat_qsp.R`. The table below
+summarizes the provenance of the kinetic, bilirubin-pathway, recycling, and
+physiological scaling parameters, together with the published ODE equations.
+
+| Parameter / equation | Value | Units | Source location |
+|---|---|---|---|
+| `jin` | 0.0017 | L/h | Table 1, Table S5, Table S6 (SE 0.00032), DataSheet2.xlsx `Jin` |
+| `kup` | 0.9063 | 1/h | Table S5, Table S6 (SE 0.1), DataSheet2.xlsx `kup` (Table 1: 0.91) |
+| `kescape` | 0.0056 | 1/h | Table 1, Table S5, Table S6 (SE 0.012), DataSheet2.xlsx `kescape` |
+| `kdeg_endo` | 1.6486 | 1/h | Table S5, Table S6 (SE 0.82), DataSheet2.xlsx `kdeg_Endo` (Table 1: 1.65) |
+| `kdeg_mrna_hep` | 0.1232 | 1/h | Table S5, Table S6 (SE 0.433), DataSheet2.xlsx `kdeg_mRNA_Hep` / `Venous` (Table 1: 0.12) |
+| `kdeg_mrna_other` | 0.0385 (fixed) | 1/h | DataSheet2.xlsx `kdeg_mRNA_Lung/Arterial/PO/OO/Kupffer/LN` |
+| `ktranslate` | 61540 | 1/h | Table 1, Table S5, Table S6 (SE 8321), DataSheet2.xlsx `ktranslate` |
+| `kdeg_ugt` | 0.0189 | 1/h | Table S5, Table S6 (SE 0.005), DataSheet2.xlsx `kdeg_UGT` (Table 1: 0.019) |
+| `ksyn_bil` | 6.4912 | nmol/h | DataSheet2.xlsx `ksyn` (Table S6: 6.4884, SE 0.2669; Table 1/S5: 6.49) |
+| `kdeg_bil_fast` | 0.31 | 1/h | Table 1, Table S6 (SE 0.04), DataSheet2.xlsx `kdeg_Bil_fast` (Table S5 typo: 0.2483) |
+| `sigma_i` | 0.2 (fixed) | unitless | Table S5 `Sigma_i`, DataSheet2.xlsx `sigma_i` (Shah and Betts 2012) |
+| `kdeg_endop` | 1.6486 (fixed) | 1/h | DataSheet2.xlsx `kdeg_Endop` |
+| `kdeg_lnpp_sys` | 0 (fixed) | 1/h | DataSheet2.xlsx `kdeg_LNPp_sys` |
+| `kon_bil`, `koff_bil`, `kcat_bil` | 3.6, 932, 3.96 (fixed) | 1/(nM*h), 1/h, 1/h | Table S5, DataSheet2.xlsx `kon`, `koff`, `kcat` |
+| `kdeg_bil_slow` | 0.0126 (fixed) | 1/h | Table S5 `Kdeg_Bil_slow`, DataSheet2.xlsx `kdeg_Bil_slow` |
+| `bil_ic`, `f_ibil0` | 500, 0.85 (fixed) | nmol, fraction | DataSheet2.xlsx `Bil_IC`, Methods p. 4, Rules R46/R77 |
+| `krecycle_base`, `f_p` | 5, 0.05 (fixed) | 1/h, unitless | DataSheet2.xlsx `krecycle_base`, `f_p`; Figs. 7C and 8 (0 in Figs. 3-6) |
+| `bw_ref`, `e_wt_vol`, `e_wt_flow`, `liver_mass_ref` | 280, 1, 0.75, 15.7 (fixed) | g, unitless, unitless, g | Methods p. 4, DataSheet2.xlsx Rules R29, R47-R75 |
+| 19 reference volumes `v_*_ref` | 2.84e-5 to 4.38e-2 (fixed) | L | DataSheet2.xlsx Parameters R52-R70 (280 g rat; Tables S1-S4) |
+| 9 reference flows `q_*_ref`, `l_*_ref` | 4.22e-5 to 2.945 (fixed) | L/h | DataSheet2.xlsx Parameters R72-R80 (280 g rat; Tables S1-S3) |
+| 67 physiological ODEs + 2 AUC ODEs | n/a | nmol/h (AUC: nmol) | Methods Eqs. 1-4 (pp. 4-5), DataSheet2.xlsx Sheets `Equations` and `Reactions` |
+
+## Dimensional analysis
+
+All 67 physiological compartments store molar amounts in `nmol`, all scaled
+sub-compartment volumes are in `L`, and all derived concentrations `c_*` are in
+`nmol/L` (`nM`). Every flux term on the right-hand side of `d/dt(state)`
+evaluates to `nmol/h`:
+
+| Mechanism | Representative expression | Factor units | Resulting flux unit |
+|---|---|---|---|
+| Convective plasma / lymph flow | `q_lung * c_lnp_venous`, `l_liver * (1 - sigma_i) * c_lnp_liver_isf` | `(L/h) * (nmol/L)` | `nmol/h` |
+| Transvascular infiltration | `jin * c_lnp_liver_vas` | `(L/h) * (nmol/L)` | `nmol/h` |
+| Cellular uptake | `kup * v_liver_hep * c_lnp_liver_isf` | `(1/h) * L * (nmol/L)` | `nmol/h` |
+| First-order escape / recycling / degradation / translation | `kescape * lnp_liver_hep`, `ktranslate * mrna_hep` | `(1/h) * nmol` | `nmol/h` |
+| UGT1A1-bilirubin binding | `kon_bil * c_bil * c_ugt_hep * v_liver_hep - koff_bil * ugt_bil` | `(1/(nM*h)) * nM * nM * L - (1/h) * nmol` | `nmol/h` |
+| Bilirubin synthesis | `ksyn_bil` | `nmol/h` | `nmol/h` |
+| Liver mRNA readout | `totalLiverMrna = (...) / (liver_mass_ref * sf)` | `nmol / g` | `nmol/g` |
+| Venous plasma concentration | `Cc = (lnp_venous + lnpp_venous) / v_venous` | `nmol / L` | `nmol/L` |
+
+# Mechanistic baseline and mass-balance verification
+
+Before dosing simulations, we verify two structural invariants of the ODE system:
+
+1. **Untreated bilirubin steady state and perturbation recovery**: with zero
+   LNP-mRNA dose (`ugt_hep = 0`), unconjugated bilirubin obeys
+   `d/dt(bil) = ksyn_bil - kdeg_bil_slow * bil`, whose unique steady state is
+   `bil_ss = ksyn_bil / kdeg_bil_slow = 6.4912 / 0.0126 = 515.17 nmol`, while
+   any initial conjugated bilirubin (`bil_mg(0) = 0.15 * bil_ic`) clears
+   exponentially at `kdeg_bil_fast = 0.31 1/h`. Displacing `bil_ic` to half
+   (250 nmol) or double (1000 nmol) converges to `515.17 nmol`.
+2. **Closed-system LNP mass conservation**: setting all sink rate constants
+   (`kdeg_endo`, `kescape`, `kdeg_endop`, `kdeg_lnpp_sys`) to zero and
+   administering a 1 nmol bolus into `lnp_venous` conserves total LNP + LNPp
+   mass across all 38 intact, recycled, and endosomal-recycling compartments to
+   within numerical solver tolerance (`< 1e-6`).
+
+```{r mechanistic-checks}
+# Helper: convert mg/kg dose to nmol using UGT1A1 mRNA molar mass (580 kDa;
+# see Assumptions and deviations).
+mrna_mw_kda <- 580
+dose_mgkg_to_nmol <- function(dose_mgkg, wt_kg) {
+  dose_mgkg * wt_kg * 1000 / mrna_mw_kda
+}
+
+# 1. Untreated bilirubin steady-state & perturbation recovery (0.5x, 1x, 2x)
+bil_ss_analytic <- 6.4912 / 0.0126
+ev_nodose <- data.frame(
+  id = 1L,
+  time = seq(0, 1200, by = 12),
+  amt = 0,
+  evid = 0L,
+  cmt = "lnp_venous",
+  WT = 0.139
+)
+
+ss_check <- lapply(c(250, 500, 1000), function(b0) {
+  m_b0 <- mod |> ini(bil_ic = b0, krecycle_base = 0)
+  s <- rxode2::rxSolve(m_b0, events = ev_nodose, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  data.frame(
+    bil_ic = b0,
+    time = s$time,
+    totalBil = s$totalBil,
+    bil = s$bil,
+    bil_mg = s$bil_mg
+  )
+}) |>
+  dplyr::bind_rows()
+
+ss_end <- ss_check |>
+  dplyr::filter(time == max(time))
+stopifnot(max(abs(ss_end$totalBil / bil_ss_analytic - 1)) < 1e-4)
+
+# 2. Closed-system LNP mass conservation (sinks set to 0, recycling active)
+m_cons <- mod |>
+  ini(kdeg_endo = 0, kescape = 0, kdeg_endop = 0, kdeg_lnpp_sys = 0, krecycle_base = 5)
+ev_cons <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 1.0, evid = 1L, cmt = "lnp_venous", WT = 0.139),
+  data.frame(id = 1L, time = seq(0, 72, by = 1), amt = NA_real_, evid = 0L, cmt = "lnp_venous", WT = 0.139)
+)
+s_cons <- rxode2::rxSolve(m_cons, events = ev_cons, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+lnp_cols <- grep("^(lnp_|lnpp_)", names(s_cons), value = TRUE)
+mass_total <- rowSums(s_cons[, lnp_cols])
+max_mass_err <- max(abs(mass_total - 1.0))
+stopifnot(max_mass_err < 1e-6)
+
+tibble::tibble(
+  Check = c(
+    "Untreated bilirubin asymptote (bil_ic = 250 / 500 / 1000 nmol)",
+    "Closed-system LNP + LNPp mass conservation (1 nmol bolus, 0-72 h)"
+  ),
+  Target = c(
+    sprintf("%.2f nmol (ksyn_bil / kdeg_bil_slow)", bil_ss_analytic),
+    "1.000000 nmol"
+  ),
+  Observed = c(
+    paste(sprintf("%.2f", ss_end$totalBil), collapse = " / "),
+    sprintf("max |total - 1| = %.2e nmol", max_mass_err)
+  )
+) |>
+  knitr::kable(caption = "Mechanistic steady-state and mass-conservation checks.")
+```
+
+# Replicate published figures
+
+## Figure 3A-F: Juvenile rat single-bolus calibration (0.3 mg/kg, 84 g)
+
+Replicates panels A-F of Figure 3 in Miyazawa et al. (2024): juvenile Gunn rats
+(`WT = 0.084 kg`, `bil_ic = 310 nmol`, recycling disabled `krecycle_base = 0`)
+administered a single IV bolus of 0.3 mg/kg UGT1A1 LNP-mRNA over 3 days (72 h).
+
+```{r figure-3af, fig.height = 6}
+mod_norec <- mod |> ini(krecycle_base = 0)
+
+dose_juv <- dose_mgkg_to_nmol(0.3, 0.084)
+ev_juv <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_juv, evid = 1L, cmt = "lnp_venous", WT = 0.084),
+  data.frame(id = 1L, time = seq(0, 72, by = 0.5), amt = NA_real_, evid = 0L, cmt = "lnp_venous", WT = 0.084)
+)
+sim_juv <- rxode2::rxSolve(mod_norec |> ini(bil_ic = 310), events = ev_juv) |>
+  as.data.frame() |>
+  dplyr::mutate(day = time / 24)
+
+# Deterministic benchmark checks against Figure 3A-F
+stopifnot(
+  max(sim_juv$totalUgt) > 25 && max(sim_juv$totalUgt) < 40,
+  sim_juv$totalBil[sim_juv$time == 24] < 60,
+  sim_juv$totalBil[sim_juv$time == 72] < 50
+)
+
+fig3af_df <- sim_juv |>
+  dplyr::select(day, plasmaMrna, totalLiverMrna, totalUgt, totalBil, totalIbil, totalDbil) |>
+  tidyr::pivot_longer(-day, names_to = "panel", values_to = "value") |>
+  dplyr::mutate(
+    panel = factor(
+      panel,
+      levels = c("plasmaMrna", "totalLiverMrna", "totalUgt", "totalBil", "totalIbil", "totalDbil"),
+      labels = c(
+        "A: Plasma mRNA (nmol)",
+        "B: Liver mRNA (nmol/g)",
+        "C: Total UGT protein (nmol)",
+        "D: Total bilirubin (nmol)",
+        "E: Indirect bilirubin (nmol)",
+        "F: Direct bilirubin (nmol)"
+      )
+    )
+  )
+
+ggplot(fig3af_df, aes(day, value)) +
+  geom_line(color = "#1f77b4", linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Time (days)",
+    y = "Simulated level",
+    title = "Figure 3A-F -- Juvenile rat 0.3 mg/kg single IV bolus (WT = 84 g)",
+    caption = "Replicates Figure 3A-F of Miyazawa et al. (2024), recycling disabled (krecycle_base = 0)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 3G-I: Adult rat Q2W validation (0.1, 0.2, 0.5 mg/kg, 139 g)
+
+Replicates panels G-I of Figure 3: adult Gunn rats (`WT = 0.139 kg`,
+`bil_ic = 500 nmol`, `krecycle_base = 0`) receiving five biweekly (Q2W, every
+14 days = 336 h) IV bolus doses of 0.1, 0.2, or 0.5 mg/kg over 84 days.
+
+```{r figure-3gi, fig.height = 3.8}
+q2w_doses_mgkg <- c(0.1, 0.2, 0.5)
+ev_q2w <- lapply(seq_along(q2w_doses_mgkg), function(i) {
+  d_mgkg <- q2w_doses_mgkg[[i]]
+  amt_nmol <- dose_mgkg_to_nmol(d_mgkg, 0.139)
+  lbl <- sprintf("Q2W %.1f mg/kg", d_mgkg)
+  dplyr::bind_rows(
+    data.frame(
+      id = as.integer(i),
+      time = c(0, 14, 28, 42, 56) * 24,
+      amt = amt_nmol,
+      evid = 1L,
+      cmt = "lnp_venous",
+      WT = 0.139,
+      regimen = lbl
+    ),
+    data.frame(
+      id = as.integer(i),
+      time = seq(0, 84 * 24, by = 6),
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "lnp_venous",
+      WT = 0.139,
+      regimen = lbl
+    )
+  )
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(!anyDuplicated(unique(ev_q2w[, c("id", "time", "evid")])))
+
+sim_q2w <- rxode2::rxSolve(mod_norec, events = ev_q2w, keep = "regimen") |>
+  as.data.frame() |>
+  dplyr::mutate(day = time / 24)
+
+ggplot(sim_q2w, aes(day, totalBil)) +
+  geom_line(color = "#1f77b4", linewidth = 0.85) +
+  facet_wrap(~regimen, ncol = 3) +
+  coord_cartesian(ylim = c(0, 700)) +
+  labs(
+    x = "Time (days)",
+    y = "Total bilirubin (nmol)",
+    title = "Figure 3G-I -- Adult rat Q2W dosing validation (WT = 139 g)",
+    caption = "Replicates Figure 3G-I of Miyazawa et al. (2024), 5 doses every 14 days, recycling disabled."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 4 and Table 2: Local sensitivity analysis of hepatocyte UGT AUC
+
+Replicates Figure 4 and Table 2 of Miyazawa et al. (2024): each of the six
+LNP/mRNA design parameters (`jin`, `kup`, `kdeg_endo`, `kescape`,
+`kdeg_mrna_hep`, `ktranslate`) is perturbed by +50% and -50% around baseline
+(`WT = 0.139 kg`, single IV bolus `0.5 mg/kg`, `krecycle_base = 0`), and the
+percentage change in cumulative hepatocyte UGT1A1 AUC (`ugt_auc` at 500 h) is
+compared with the paper's published Table 2 values.
+
+```{r figure-4}
+dose_05 <- dose_mgkg_to_nmol(0.5, 0.139)
+ev_sens <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_05, evid = 1L, cmt = "lnp_venous", WT = 0.139),
+  data.frame(id = 1L, time = c(0, 500), amt = NA_real_, evid = 0L, cmt = "lnp_venous", WT = 0.139)
+)
+
+solve_ugt_auc <- function(m_obj) {
+  s <- rxode2::rxSolve(m_obj, events = ev_sens, rtol = 1e-9, atol = 1e-11) |>
+    as.data.frame()
+  tail(s$ugt_auc, 1)
+}
+
+base_auc <- solve_ugt_auc(mod_norec)
+
+sens_spec <- tibble::tribble(
+  ~param,           ~label,         ~base_val, ~paper_pos_pct, ~paper_neg_pct,
+  "jin",            "Jin",          0.0017,     5,              -11,
+  "kup",            "kup",          0.9063,    27,              -11,
+  "kdeg_endo",      "kdeg_Endo",    1.6486,   100,              -33,
+  "kescape",        "kescape",      0.0056,    50,              -50,
+  "kdeg_mrna_hep",  "kdeg_mRNA",    0.1232,   100,              -33,
+  "ktranslate",     "ktranslate",   61540,     50,              -50
+)
+
+sens_res <- lapply(seq_len(nrow(sens_spec)), function(i) {
+  p <- sens_spec$param[[i]]
+  v <- sens_spec$base_val[[i]]
+  hi_args <- stats::setNames(list(v * 1.5), p)
+  lo_args <- stats::setNames(list(v * 0.5), p)
+  auc_hi <- solve_ugt_auc(do.call(ini, c(list(mod_norec), hi_args)))
+  auc_lo <- solve_ugt_auc(do.call(ini, c(list(mod_norec), lo_args)))
+  pct_hi <- 100 * (auc_hi / base_auc - 1)
+  pct_lo <- 100 * (auc_lo / base_auc - 1)
+  tibble::tibble(
+    Parameter = sens_spec$label[[i]],
+    `Sim +50% (%)` = round(pct_hi, 1),
+    `Sim -50% (%)` = round(pct_lo, 1),
+    `Sim Max Pos (%)` = round(max(pct_hi, pct_lo), 1),
+    `Paper Table 2 Pos (%)` = sens_spec$paper_pos_pct[[i]],
+    `Sim Max Neg (%)` = round(min(pct_hi, pct_lo), 1),
+    `Paper Table 2 Neg (%)` = sens_spec$paper_neg_pct[[i]]
+  )
+}) |>
+  dplyr::bind_rows()
+
+# Deterministic agreement checks for the four analytical-scaling parameters
+stopifnot(
+  abs(sens_res$`Sim -50% (%)`[sens_res$Parameter == "kdeg_mRNA"] - 100) < 0.5,
+  abs(sens_res$`Sim -50% (%)`[sens_res$Parameter == "kdeg_Endo"] - 99.3) < 1.0,
+  abs(sens_res$`Sim +50% (%)`[sens_res$Parameter == "ktranslate"] - 50) < 0.5,
+  abs(sens_res$`Sim +50% (%)`[sens_res$Parameter == "kescape"] - 49.7) < 0.5
+)
+
+knitr::kable(
+  sens_res,
+  caption = "Local sensitivity of hepatocyte UGT1A1 AUC (+/-50% parameter perturbation) vs. Table 2 of Miyazawa et al. (2024)."
+)
+
+sens_plot_df <- sens_res |>
+  dplyr::select(Parameter, `+50%` = `Sim +50% (%)`, `-50%` = `Sim -50% (%)`) |>
+  tidyr::pivot_longer(-Parameter, names_to = "Perturbation", values_to = "PctChange") |>
+  dplyr::mutate(Parameter = factor(Parameter, levels = sens_spec$label))
+
+ggplot(sens_plot_df, aes(Parameter, PctChange, color = Perturbation, shape = Perturbation)) +
+  geom_hline(yintercept = 0, linewidth = 0.6) +
+  geom_point(size = 3.5) +
+  scale_color_manual(values = c("+50%" = "#1f77b4", "-50%" = "#d62728")) +
+  scale_shape_manual(values = c("+50%" = 17, "-50%" = 6)) +
+  labs(
+    x = NULL,
+    y = "Percentage change in hepatocyte UGT AUC (%)",
+    title = "Figure 4 -- Local sensitivity analysis (0.5 mg/kg, WT = 139 g)",
+    caption = "Replicates Figure 4 of Miyazawa et al. (2024); recycling disabled."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figures 5B and 6B: Interplay of mRNA/protein stability and endosomal escape
+
+Replicates the five highlighted time-course trajectories in Figure 5B (varying
+`kdeg_mrna_hep` and `kdeg_ugt` by 0.4x and 2.5x) and Figure 6B (varying
+`kdeg_endo` and `kescape` by 0.4x and 2.5x) at 0.5 mg/kg in a 139 g adult rat
+with recycling disabled.
+
+```{r figure-5b-6b, fig.height = 4.2}
+ev_200 <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_05, evid = 1L, cmt = "lnp_venous", WT = 0.139),
+  data.frame(id = 1L, time = seq(0, 200, by = 1), amt = NA_real_, evid = 0L, cmt = "lnp_venous", WT = 0.139)
+)
+
+run_case <- function(label, panel, m_obj) {
+  s <- rxode2::rxSolve(m_obj, events = ev_200) |> as.data.frame()
+  data.frame(panel = panel, case = label, time = s$time, totalHepUgt = s$totalHepUgt)
+}
+
+fig56_df <- dplyr::bind_rows(
+  run_case("Baseline", "Figure 5B: mRNA vs. protein degradation", mod_norec),
+  run_case("0.4x kdeg_ugt", "Figure 5B: mRNA vs. protein degradation", mod_norec |> ini(kdeg_ugt = 0.0189 * 0.4)),
+  run_case("0.4x kdeg_mRNA", "Figure 5B: mRNA vs. protein degradation", mod_norec |> ini(kdeg_mrna_hep = 0.1232 * 0.4)),
+  run_case("2.5x kdeg_mRNA", "Figure 5B: mRNA vs. protein degradation", mod_norec |> ini(kdeg_mrna_hep = 0.1232 * 2.5)),
+  run_case("2.5x kdeg_ugt", "Figure 5B: mRNA vs. protein degradation", mod_norec |> ini(kdeg_ugt = 0.0189 * 2.5)),
+  run_case("Baseline", "Figure 6B: Endosomal degradation vs. escape", mod_norec),
+  run_case("0.4x kdeg_Endo", "Figure 6B: Endosomal degradation vs. escape", mod_norec |> ini(kdeg_endo = 1.6486 * 0.4)),
+  run_case("2.5x kescape", "Figure 6B: Endosomal degradation vs. escape", mod_norec |> ini(kescape = 0.0056 * 2.5)),
+  run_case("2.5x kdeg_Endo", "Figure 6B: Endosomal degradation vs. escape", mod_norec |> ini(kdeg_endo = 1.6486 * 2.5)),
+  run_case("0.4x kescape", "Figure 6B: Endosomal degradation vs. escape", mod_norec |> ini(kescape = 0.0056 * 0.4))
+)
+
+ggplot(fig56_df, aes(time, totalHepUgt, color = case)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Hepatocyte UGT1A1 protein (nmol)",
+    color = "Perturbation",
+    title = "Figures 5B and 6B -- Hepatocyte UGT1A1 production time-courses",
+    caption = "Replicates Figures 5B and 6B of Miyazawa et al. (2024); 0.5 mg/kg, WT = 139 g, recycling disabled."
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+## Figures 7C and 7E: Effect of LNP recycling on plasma mRNA second peak and UGT AUC
+
+Replicates Figure 7C (plasma mRNA second peak with `krecycle_base = 5 1/h` and
+`f_p = 0.05`, the package default) and Figure 7E (hepatocyte UGT1A1 AUC vs.
+`krecycle_base` from 0 to 5 1/h at `f_p = 0.05` versus `f_p = 0.0025`).
+
+```{r figure-7ce, fig.height = 4}
+# Figure 7C: plasma mRNA time-course (0-100 h) with default recycling (krecycle_base = 5, f_p = 0.05)
+ev_7c <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_05, evid = 1L, cmt = "lnp_venous", WT = 0.139),
+  data.frame(id = 1L, time = seq(0, 100, by = 0.5), amt = NA_real_, evid = 0L, cmt = "lnp_venous", WT = 0.139)
+)
+sim_7c <- rxode2::rxSolve(mod, events = ev_7c) |> as.data.frame()
+
+# Verify robust second peak in plasma mRNA between 10 and 60 h
+trough_1_10 <- min(sim_7c$plasmaMrna[sim_7c$time >= 1 & sim_7c$time <= 10])
+post_idx <- which(sim_7c$time >= 10 & sim_7c$time <= 60)
+pk2_val <- max(sim_7c$plasmaMrna[post_idx])
+pk2_time <- sim_7c$time[post_idx[which.max(sim_7c$plasmaMrna[post_idx])]]
+stopifnot(pk2_val > trough_1_10 * 1.1, pk2_time >= 15 && pk2_time <= 40)
+
+p7c <- ggplot(sim_7c, aes(time, plasmaMrna)) +
+  geom_line(color = "#1f77b4", linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Plasma mRNA (nmol)",
+    title = "Figure 7C -- Plasma mRNA second peak (krecycle = 5, f_p = 0.05)",
+    caption = sprintf("Second peak = %.4f nmol at t = %.1f h (trough = %.4f nmol).", pk2_val, pk2_time, trough_1_10)
+  ) +
+  theme_bw(base_size = 10)
+print(p7c)
+
+# Figure 7E: hepatocyte UGT AUC vs krecycle_base at f_p = 0.05 vs f_p = 0.0025
+ev_7e <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_05, evid = 1L, cmt = "lnp_venous", WT = 0.139),
+  data.frame(id = 1L, time = c(0, 1000), amt = NA_real_, evid = 0L, cmt = "lnp_venous", WT = 0.139)
+)
+krec_grid <- seq(0, 5, by = 0.5)
+fig7e_df <- tidyr::crossing(krecycle_base = krec_grid, f_p = c(0.0025, 0.05)) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    ugt_auc = {
+      m_tmp <- mod |> ini(krecycle_base = krecycle_base, f_p = f_p)
+      tail(rxode2::rxSolve(m_tmp, events = ev_7e)$ugt_auc, 1)
+    }
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(fp_label = sprintf("f_p = %g", f_p))
+
+# Verify opposite monotonicity of UGT AUC with krecycle_base (Fig. 7E)
+auc_hi_0 <- fig7e_df$ugt_auc[fig7e_df$f_p == 0.05 & fig7e_df$krecycle_base == 0]
+auc_hi_5 <- fig7e_df$ugt_auc[fig7e_df$f_p == 0.05 & fig7e_df$krecycle_base == 5]
+auc_lo_5 <- fig7e_df$ugt_auc[fig7e_df$f_p == 0.0025 & fig7e_df$krecycle_base == 5]
+stopifnot(auc_hi_5 > auc_hi_0 * 1.4, auc_lo_5 < auc_hi_0 * 0.85)
+
+ggplot(fig7e_df, aes(krecycle_base, ugt_auc, color = fp_label, linetype = fp_label)) +
+  geom_line(linewidth = 0.95) +
+  scale_color_manual(values = c("f_p = 0.0025" = "#d62728", "f_p = 0.05" = "#1f77b4")) +
+  labs(
+    x = "Recycling rate krecycle_base (1/h)",
+    y = "Hepatocyte UGT1A1 AUC (nmol*h)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 7E -- Opposite impact of LNP recycling on UGT1A1 AUC",
+    caption = "Replicates Figure 7E of Miyazawa et al. (2024); 0.5 mg/kg, WT = 139 g."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 8A: Virtual cohort dosing-schedule efficacy (Q1W, Q2W, Q4W)
+
+Replicates Figure 8A of Miyazawa et al. (2024) with a virtual cohort of
+`N = 60` adult rats (varying the nine parameters `jin`, `kup`, `kdeg_mrna_hep`,
+`kescape`, `krecycle_base`, `ktranslate`, `WT`, `bil_ic`, and `f_p` with 30% CV
+log-normal variability, `krecycle_base = 5 1/h` and `f_p = 0.05` mean). Five
+doses are given under Q1W (every 7 d), Q2W (every 14 d), or Q4W (every 28 d);
+efficacy is the percentage of virtual animals maintaining `totalBil < 100 nmol`
+for more than 80% of the five-dose treatment period.
+
+```{r figure-8a}
+set.seed(20240131)
+n_vpop <- 60L
+sd_log <- sqrt(log(1 + 0.30^2))
+rln30 <- function(n, mean_val) mean_val * exp(stats::rnorm(n, mean = 0, sd = sd_log))
+
+vpop_pars <- tibble::tibble(
+  id = seq_len(n_vpop),
+  jin = rln30(n_vpop, 0.0017),
+  kup = rln30(n_vpop, 0.9063),
+  kdeg_mrna_hep = rln30(n_vpop, 0.1232),
+  kescape = rln30(n_vpop, 0.0056),
+  krecycle_base = rln30(n_vpop, 5),
+  ktranslate = rln30(n_vpop, 61540),
+  bil_ic = rln30(n_vpop, 500),
+  f_p = rln30(n_vpop, 0.05)
+)
+vpop_wt <- rln30(n_vpop, 0.139)
+
+eval_schedule <- function(schedule_label, tau_days, doses_mgkg) {
+  tau_h <- tau_days * 24
+  t_end <- 5 * tau_h
+  obs_times <- seq(0, t_end, by = 12)
+  dose_times <- (0:4) * tau_h
+
+  lapply(doses_mgkg, function(d_mgkg) {
+    ev <- lapply(seq_len(n_vpop), function(i) {
+      wt_i <- vpop_wt[[i]]
+      amt_i <- dose_mgkg_to_nmol(d_mgkg, wt_i)
+      dplyr::bind_rows(
+        data.frame(id = i, time = dose_times, amt = amt_i, evid = 1L, cmt = "lnp_venous", WT = wt_i),
+        data.frame(id = i, time = obs_times, amt = NA_real_, evid = 0L, cmt = "lnp_venous", WT = wt_i)
+      )
+    }) |>
+      dplyr::bind_rows()
+
+    sim_v <- rxode2::rxSolve(mod, events = ev, params = vpop_pars, maxsteps = 2e5) |>
+      as.data.frame()
+    eff <- sim_v |>
+      dplyr::group_by(id) |>
+      dplyr::summarise(frac_below = mean(totalBil < 100), .groups = "drop") |>
+      dplyr::summarise(pct_eff = 100 * mean(frac_below > 0.80)) |>
+      dplyr::pull(pct_eff)
+
+    tibble::tibble(schedule = schedule_label, dose_mgkg = d_mgkg, pct_efficacy = eff)
+  }) |>
+    dplyr::bind_rows()
+}
+
+dose_grid_8a <- c(0.05, 0.1, 0.2, 0.4, 0.6, 1.0)
+fig8a_df <- dplyr::bind_rows(
+  eval_schedule("Q1W", 7, dose_grid_8a),
+  eval_schedule("Q2W", 14, dose_grid_8a),
+  eval_schedule("Q4W", 28, dose_grid_8a)
+)
+
+# Robust cross-seed efficacy ordering at 0.2 and 0.6 mg/kg
+eff_q1w_02 <- fig8a_df$pct_efficacy[fig8a_df$schedule == "Q1W" & fig8a_df$dose_mgkg == 0.2]
+eff_q4w_06 <- fig8a_df$pct_efficacy[fig8a_df$schedule == "Q4W" & fig8a_df$dose_mgkg == 0.6]
+stopifnot(eff_q1w_02 > 75, eff_q4w_06 < 50)
+
+ggplot(fig8a_df, aes(dose_mgkg, pct_efficacy, color = schedule)) +
+  geom_hline(yintercept = 95, linetype = "dashed", color = "#d62728") +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_color_manual(values = c("Q1W" = "#1f77b4", "Q2W" = "#ff7f0e", "Q4W" = "#2ca02c")) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Dose (mg/kg)",
+    y = "Virtual animals achieving efficacy (%)",
+    color = "Schedule",
+    title = "Figure 8A -- Virtual cohort efficacy across Q1W, Q2W, and Q4W schedules",
+    caption = "Replicates Figure 8A of Miyazawa et al. (2024); N = 60 virtual rats per arm, 30% CV log-normal parameter sweep."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+# PKNCA validation
+
+Although Miyazawa et al. (2024) do not publish an NCA summary table of plasma
+LNP-mRNA concentrations, we run `PKNCA` on simulated venous plasma LNP-mRNA
+concentration (`Cc`, `nmol/L`) across single adult-rat IV bolus doses of 0.1,
+0.2, and 0.5 mg/kg under both recycling OFF (`krecycle_base = 0`) and recycling
+ON (`krecycle_base = 5`, `f_p = 0.05`) to verify exact dose proportionality and
+quantify the plasma exposure increase induced by LNP recycling.
+
+```{r pknca}
+nca_doses <- c(0.1, 0.2, 0.5)
+obs_nca <- sort(unique(c(0, seq(0.05, 2, by = 0.05), seq(2.5, 24, by = 0.5), seq(26, 120, by = 2))))
+
+make_nca_events <- function(recycling_flag, id_offset) {
+  lapply(seq_along(nca_doses), function(i) {
+    d_mgkg <- nca_doses[[i]]
+    amt_nmol <- dose_mgkg_to_nmol(d_mgkg, 0.139)
+    trt <- sprintf("%.1f mg/kg (%s)", d_mgkg, recycling_flag)
+    dplyr::bind_rows(
+      data.frame(
+        id = as.integer(id_offset + i),
+        time = 0,
+        amt = amt_nmol,
+        evid = 1L,
+        cmt = "lnp_venous",
+        WT = 0.139,
+        treatment = trt
+      ),
+      data.frame(
+        id = as.integer(id_offset + i),
+        time = obs_nca,
+        amt = NA_real_,
+        evid = 0L,
+        cmt = "lnp_venous",
+        WT = 0.139,
+        treatment = trt
+      )
+    )
+  }) |>
+    dplyr::bind_rows()
+}
+
+ev_nca_off <- make_nca_events("no recycling", 0L)
+ev_nca_on  <- make_nca_events("recycling on", 10L)
+ev_nca_all <- dplyr::bind_rows(ev_nca_off, ev_nca_on)
+stopifnot(!anyDuplicated(unique(ev_nca_all[, c("id", "time", "evid")])))
+
+sim_nca_off <- rxode2::rxSolve(mod_norec, events = ev_nca_off, keep = "treatment") |> as.data.frame()
+sim_nca_on  <- rxode2::rxSolve(mod,       events = ev_nca_on,  keep = "treatment") |> as.data.frame()
+sim_nca_all <- dplyr::bind_rows(sim_nca_off, sim_nca_on)
+
+# Non-negativity guard against numerical tail undershoot
+stopifnot(all(sim_nca_all$Cc >= -1e-6 * max(sim_nca_all$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_df <- sim_nca_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee per (id, treatment)
+conc_df <- dplyr::bind_rows(
+  conc_df,
+  conc_df |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_nca_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = 120,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast)
+
+# Exact dose proportionality check (0.5 vs 0.1 mg/kg = 5.0x)
+auc_05_off <- nca_tbl$auclast[nca_tbl$treatment == "0.5 mg/kg (no recycling)"]
+auc_01_off <- nca_tbl$auclast[nca_tbl$treatment == "0.1 mg/kg (no recycling)"]
+auc_05_on  <- nca_tbl$auclast[nca_tbl$treatment == "0.5 mg/kg (recycling on)"]
+stopifnot(
+  abs(auc_05_off / auc_01_off - 5.0) < 1e-4,
+  auc_05_on > auc_05_off * 1.5
+)
+
+nca_tbl |>
+  dplyr::mutate(
+    cmax = round(cmax, 2),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 2)
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (nmol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-120 (nmol*h/L)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of simulated venous plasma LNP-mRNA concentration (Cc) in a 139 g adult rat."
+  )
+```
+
+# Assumptions and deviations
+
+* **Dose conversion (`mg/kg` to `nmol`)**: The SimBiology model export
+  (`DataSheet2.xlsx`) tracks all states in `nmol` and applies doses directly in
+  `nmol` to `lnp_venous`, without a molecular-weight parameter inside the ODEs.
+  The published figures report doses in `mg/kg` without stating the molar mass
+  of the human UGT1A1 mRNA construct. The vignette converts `mg/kg` to `nmol`
+  using `MW = 580 kDa`, which simultaneously reproduces Figure 3A-C (initial
+  plasma mRNA ~0.043 nmol, peak liver UGT ~33 nmol), Figure 5B (baseline
+  hepatocyte UGT peak ~60.5 nmol), Figure 7C (initial plasma mRNA ~0.12 nmol),
+  and Figure 7E (no-recycling hepatocyte UGT AUC ~4778 nmol*h).
+* **Table S5 typo for `kdeg_bil_fast`**: Table S5 of `DataSheet1.docx` prints
+  `Kdeg_Bil_fast = 0.2483 1/hr`, whereas main-text Table 1, Table S6
+  (calibration summary), and `DataSheet2.xlsx` all give `0.31 1/h`. The
+  packaged model uses `0.31 1/h`.
+* **Cell-type-specific mRNA degradation in the published code**: Main-text
+  Table 1 reports only the fitted `kdeg_mRNA = 0.12 1/h`, whereas the published
+  SimBiology export (`DataSheet2.xlsx`) assigns `0.1232 1/h` to hepatocytes and
+  venous macrophages (`kdeg_mRNA_Hep`, `kdeg_mRNA_Venous`) and `0.0385 1/h` to
+  all other organ macrophages and Kupffer cells (`kdeg_mrna_other`). The
+  packaged model follows `DataSheet2.xlsx`.
+* **Lymph-node outflow parameter `l_ln_ref`**: Table S1 of `DataSheet1.docx`
+  prints `6.78 mL/h` for lymph-node flow at juvenile weight, whereas
+  `DataSheet2.xlsx` sets `L_LN_base = 1.15e-3 L/h` (scaled by `SF^0.75`). The
+  packaged model follows `DataSheet2.xlsx`.
+* **Default recycling toggle**: `DataSheet2.xlsx` exports `krecycle_base = 5`
+  `1/h` and `f_p = 0.05` (the recycling-enabled platform used for Figures 7C
+  and 8). To reproduce the no-recycling calibration and validation figures
+  (Figures 3-6), override `krecycle_base = 0` via `ini(krecycle_base = 0)`.
+* **Body-weight covariate units**: The SimBiology export takes `BW` in grams;
+  the packaged model uses canonical `WT` in `kg` and multiplies by `1000`
+  inside `model()` before dividing by `bw_ref = 280 g`.
+* **Deterministic parameterization**: Miyazawa et al. (2024) estimated the nine
+  kinetic parameters deterministically via MATLAB `fminunc` without fitted
+  random effects or a residual error model; the virtual population in Figure 8
+  is an exploratory 30% CV log-normal parameter sweep rather than a fitted
+  population model. Accordingly, no inter-individual variability or residual
+  error is encoded in `ini()`.
+* **Errata check**: No published erratum or corrigendum was found for
+  doi:10.3389/fnano.2024.1330406 as of 2026-12-19.
