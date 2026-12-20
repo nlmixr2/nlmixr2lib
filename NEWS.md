@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mulla 2005 vancomycin ([doi:10.1111/j.1365-2125.2005.02432.x](https://doi.org/10.1111/j.1365-2125.2005.02432.x)) -- term/near-term neonates, children and adults receiving extracorporeal membrane oxygenation (ECMO).
+- Add Muro 2011 meropenem ([doi:10.1111/j.1365-2710.2010.01171.x](https://doi.org/10.1111/j.1365-2710.2010.01171.x)) -- Japanese adult inpatients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
