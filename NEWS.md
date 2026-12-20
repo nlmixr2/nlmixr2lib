@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zheng 2024 methylglyoxal PBPK ([doi:10.1038/s41538-024-00322-6](https://doi.org/10.1038/s41538-024-00322-6)) -- whole-body oral toxicokinetic models in mouse (in vivo kinetic fit) and human (reverse-dosimetry projection).
+- Add Kolanczyk 2024 phenol hepatic microsomal biotransformation ([doi:10.3390/fishes9070284](https://doi.org/10.3390/fishes9070284)) -- in vitro Michaelis-Menten enzyme kinetics (hydroquinone, catechol and phenylglucuronide formation) in rainbow, brook and lake trout liver microsomes.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
