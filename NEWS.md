@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cox 2004 argatroban PK and ACT PD ([doi:10.1177/0091270004267651](https://doi.org/10.1177/0091270004267651)) -- adults with coronary artery disease undergoing percutaneous coronary intervention with a platelet GPIIb/IIIa receptor antagonist.
+- Add Csajka 2003 efavirenz ([doi:10.1067/mcp.2003.22](https://doi.org/10.1067/mcp.2003.22)) -- HIV-positive adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
