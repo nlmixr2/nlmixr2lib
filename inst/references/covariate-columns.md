@@ -5389,6 +5389,50 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Maccecchini_2024_posiphen.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`). A dedicated column is required because the model's `amt` is in mg (fixed capsule doses) while the covariate effects are calibrated per kilogram; it must equal `amt / WT` for the dose record. Because relative bioavailability depends on it and the dose has an absorption lag, give every record of a dosing interval the value of the dose that opened it.
 
+### DOSE_DELAMANID_MGKG (**canonical for the oral delamanid dose of the treatment group, in mg/kg**)
+- **Description:** The oral delamanid dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- only the value 3 changes the model, selecting the relative bioavailability of the 3 mg/kg dataset (Ernest 2023 Table 1 'F3mg/kg' = 0.758); every other dose has F = 1.
+- **Source aliases:**
+  - `Dose (mg/kg)` -- Ernest 2023 Table S1 dose columns. Same orientation and units, no value transformation.
+- **Example models:** `Ernest_2023_delamanid_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). A dedicated column because the model's `amt` is the per-mouse amount in mg, from which the per-kg dose level cannot be recovered without the body weight. Distinct from the human `DOSE_DELAMANID_MG` (mg per administration).
+
+### DOSE_PRETOMANID_MGKG (**canonical for the oral pretomanid dose of the treatment group, in mg/kg**)
+- **Description:** The oral pretomanid dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the saturable bioavailability of Ernest 2023 supplement Eq. S12 through its excess over 6 mg/kg (the lowest PK dose; the paper does not print the pretomanid reference dose).
+- **Source aliases:**
+  - `Dose (mg/kg)` -- Ernest 2023 Table S1 dose columns. Same orientation and units, no value transformation.
+- **Example models:** `Ernest_2023_pretomanid_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). A dedicated column because the model's `amt` is the per-mouse amount in mg, from which the per-kg dose level cannot be recovered without the body weight. Distinct from the human `DOSE_PRETOMANID_MG` (mg per administration).
+
+### DOSE_PYRAZINAMIDE_MGKG (**canonical for the oral pyrazinamide dose of the treatment group, in mg/kg**)
+- **Description:** The oral pyrazinamide dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the saturable bioavailability of Ernest 2023 supplement Eq. S12 through its excess over the 7 mg/kg reference dose (Table 1 'F7mg/kg (fixed)').
+- **Source aliases:**
+  - `Dose (mg/kg)` -- Ernest 2023 Table S1 dose columns. Same orientation and units, no value transformation.
+- **Example models:** `Ernest_2023_pyrazinamide_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). A dedicated column because the model's `amt` is the per-mouse amount in mg, from which the per-kg dose level cannot be recovered without the body weight. Distinct from the human `DOSE_PYRAZINAMIDE_MG` (mg per administration).
+
+### DOSE_RIFAMPICIN_MGKG (**canonical for the oral rifampicin dose of the treatment group, in mg/kg**)
+- **Description:** The oral rifampicin dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 10 mg/kg -- selects the relative bioavailability estimated per PK dose level (Ernest 2023 Table 1 'F10mg/kg (fixed)', 'F15mg/kg' 0.743, 'F20mg/kg' 0.845, 'F40mg/kg' 0.493); a dose takes the estimate of the highest level not above it, and doses below 15 mg/kg the reference.
+- **Source aliases:**
+  - `Dose (mg/kg)` -- Ernest 2023 Table S1 dose columns. Same orientation and units, no value transformation.
+- **Example models:** `Ernest_2023_rifampicin_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). A dedicated column because the model's `amt` is the per-mouse amount in mg, from which the per-kg dose level cannot be recovered without the body weight. Distinct from the human `DOSE_RIFAMPICIN_MG` (mg per administration).
+
 ## Cardiometabolic / target biomarkers
 
 ### HDLC (**canonical for high-density lipoprotein cholesterol**)
@@ -11813,6 +11857,138 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Huang_2024_pralurbactam_meropenem_cmaxmic.R` (Huang 2024 sigmoid Emax fit of 24 h change in log10 CFU/mL against meropenem fCmax/MIC in a 2:1 meropenem:FL058 combination; EC50 996.22, R = 0.671).
 - **Notes:** Specific scope -- meropenem-specific. Split (`CMAX_MEROPENEM / MIC`) following the `AUCMIC_TYLO` split rule and `AUCMIC_TILM` reconstruction test: dividing the Table 1 target Cmax values (23.0 mg/L per gram) by the Table 2 isolate MICs with 4 mg/L FL058 reproduces every x-coordinate in Figure 5B (e.g., 138 / 0.06 = 2300, 69 / 0.06 = 1150, 46 / 0.06 = 767, 34.5 / 0.06 = 575).
 
+### AUC_OMADACYCLINE (**canonical for 24-h total plasma AUC of omadacycline**)
+- **Description:** Per-subject (time-fixed) total (bound plus unbound) plasma area under the concentration-time curve of omadacycline (PTK 0796) over a 24 h treatment period, used as the numerator of the plasma 24-h AUC/MIC index driving a pharmacodynamic exposure-response model that carries no PK ODE. Lepak 2017 measured mouse plasma concentrations by LC-MS/MS after single subcutaneous doses of 0.5, 2, 8 and 32 mg/kg, derived AUC0-inf non-compartmentally (0.58 to 23.12 mg*h/L, linear across doses, Figure 1), interpolated/extrapolated linearly to the q12h efficacy doses (0.1 to 25.6 mg/kg q12h), and used total drug concentrations because omadacycline plasma protein binding is very low. The model divides `AUC_OMADACYCLINE` by the isolate `MIC` covariate to form the 24-h plasma AUC/MIC index. Units: Document per-model via `covariateData[[AUC_OMADACYCLINE]]$units`.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated controls so the Hill term vanishes (`effect = 0`) and the predicted 24-h change from start of therapy reduces to the untreated-control growth `e0`.
+- **Source aliases:**
+  - `plasma 24-h AUC` / `AUC0-inf` (plasma) -- Lepak 2017 Abstract, Results (Pharmacokinetics, Figure 1) and Materials and Methods (Drug pharmacokinetics); numerator of `Plasma AUC/MIC` in Figure 4 and Table 2.
+- **Example models:** `Lepak_2017_omadacycline_plasma_mouse.R` (pooled 4-strain *Streptococcus pneumoniae* neutropenic murine pneumonia 3-parameter Hill fit; Emax = 4.85 log10 CFU/lung, ED50 = 15.60 h, N = 0.66).
+- **Notes:** Member of the `AUC_<DRUG>` family (`AUC_CEFEPIME`, `AUC_NEMONOXACIN`, `AUC_AMIKACIN`), where the bare drug name denotes plasma exposure and non-plasma matrices carry a compartment-derived suffix rather than minting an `_PLASMA` suffix. The companion epithelial-lining-fluid exposure is the separate canonical [[AUC_OMADACYCLINE_ELF]]. Plasma and ELF exposures of the same drug represent distinct anatomical matrices and are not interchangeable (even when average penetration is near unity, as in mice at 72-102% across 0.5-32 mg/kg in Lepak 2017); carrying both as distinct columns prevents matrix mix-ups when plasma and ELF data appear in the same dataset.
+
+### AUC_OMADACYCLINE_ELF (**canonical for 24-h epithelial-lining-fluid AUC of omadacycline**)
+- **Description:** Per-subject (time-fixed) epithelial-lining-fluid (ELF) area under the concentration-time curve of omadacycline (PTK 0796) over a 24 h treatment period, used as the numerator of the ELF 24-h AUC/MIC index driving a pulmonary pharmacodynamic exposure-response model that carries no PK ODE. Lepak 2017 obtained mouse ELF concentrations from bronchoalveolar lavage (BAL) fluid by urea dilution correction (`[drug]_ELF = [drug]_BAL * ([urea]_plasma / [urea]_BAL)`) after single subcutaneous doses of 0.5, 2, 8 and 32 mg/kg, derived ELF AUC0-inf non-compartmentally (0.47 to 16.76 mg*h/L, linear across doses, Figure 2), and interpolated/extrapolated linearly to the q12h efficacy doses. The model divides `AUC_OMADACYCLINE_ELF` by the isolate `MIC` covariate to form the 24-h ELF AUC/MIC index. Units: Document per-model via `covariateData[[AUC_OMADACYCLINE_ELF]]$units`.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated controls so the Hill term vanishes (`effect = 0`) and the predicted 24-h change from start of therapy reduces to the untreated-control growth `e0`.
+- **Source aliases:**
+  - `ELF 24-h AUC` / `AUC0-inf` (ELF) -- Lepak 2017 Abstract, Results (Pharmacokinetics, Figure 2) and Materials and Methods (Drug pharmacokinetics); numerator of `ELF AUC/MIC` in Figure 5 and Table 2.
+- **Example models:** `Lepak_2017_omadacycline_elf_mouse.R` (pooled 4-strain *Streptococcus pneumoniae* neutropenic murine pneumonia 3-parameter Hill fit; Emax = 4.91 log10 CFU/lung, ED50 = 15.11 h, N = 0.62).
+- **Notes:** Tissue-matrix member of the `AUC_<DRUG>` family; the `_ELF` suffix upper-cases the ratified compartment canonical `elf` (parallel to `AUC_CEFEPIME_BRAIN_CORTEX` and `AUC_CEFEPIME_BRAIN_HIPPOCAMPUS` following the `brain_<region>` compartment namespace) and establishes the spelling for the `*_ELF` covariate family. Distinct from the bare plasma exposure [[AUC_OMADACYCLINE]]: plasma and ELF exposures of the same drug measure different biological matrices (total plasma vs urea-corrected BAL/ELF) and are not interchangeable, so the matrix belongs in the column name rather than a model-level note.
+
+### T_IFXA_LE15 (**canonical for hours per 24-hour steady-state dosing period with intrinsic factor X activity at or below 15% of normal human plasma**)
+- **Description:** Cumulative duration (h, bounded in [0, 24]) during a 24-hour steady-state dosing period for which model-predicted intrinsic factor X activity (iFXa, % of normal human plasma) remains at or below the 15% activity threshold (i.e., >= 85% inhibition of endogenous FXa). Supplied as a per-subject scalar exposure-response covariate derived from an individual PK/PD simulation (e.g., `modellib('Song_2014_edoxaban')`).
+- **Units:** h
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linear logistic regression uncentred (`logit(p) = logit_ref + e_t_ifxa_le15_logit * T_IFXA_LE15`).
+- **Source aliases:**
+  - `T(iFXa <= 15%)`, `T[iFXa <= 15%]` -- Song 2014 Methods, Results, Discussion, Table 3, and Figure 2.
+- **Example models:** `Song_2014_edoxaban_bleeding.R` (best univariate predictor of all bleeding events in the phase 2 NVAF study PRT018, slope 0.0674 /h, SE 0.0188, p = 0.000126; mean durations across regimens: 9.2 h for 30 mg QD, 13.7 h for 60 mg QD, 18.8 h for 30 mg BID, 21.6 h for 60 mg BID).
+- **Notes:** Member of the auto-approved `T_<event>` family. Specific to the 2-stage chromogenic Russell's viper venom intrinsic FXa assay used in PRT018; Song 2014 cautions that the 15% activity threshold cannot be extrapolated to other anticoagulation assays without recalibration.
+
+### AUC_PYRAZINAMIDE (**canonical for steady-state dosing-interval AUC of pyrazinamide**)
+- **Description:** Per-subject (time-fixed) steady-state pyrazinamide plasma area under the concentration-time curve over the 0-24 h once-daily dosing interval (AUCss), derived from the population PK model as `F * DOSE / CL` and supplied as a static exposure column to sequentially fitted exposure-response models that carry no PK compartments. Units: Document per-model via `covariateData[[AUC_PYRAZINAMIDE]]$units`.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous exposure regressor. Reference values observed in TBTC Study 31 / ACTG A5349 (Xu 2024 Table E4): 6-month control arm median 323 mg*h/L (range 165-1053), 4-month rifapentine-moxifloxacin arm median 327 mg*h/L (range 165-951); therapeutic-window upper anchors 355 and 349 mg*h/L.
+- **Source aliases:**
+  - `Pyrazinamide AUCss` -- Xu 2024 Tables E2-E8 and Figures 3-6.
+- **Example models:** `Xu_2024_pyrazinamide_tbOutcome.R` (power effect `(AUC_PYRAZINAMIDE / 323)^(-0.87)` on the Weibull scale), `Xu_2024_pyrazinamide_teae_grade3_control.R` (linear effect on the logit, OR 1.39 per 100 mg*h/L, anchored at 355 mg*h/L), `Xu_2024_pyrazinamide_teae_grade3_rifapentineMoxifloxacin.R` (linear effect on the logit, OR 1.22 per 100 mg*h/L, anchored at 349 mg*h/L).
+- **Notes:** Specific scope; member of the `AUC_<DRUG>` family (full INN, steady state stated in the definition without an `_SS` token). Computed from `modellib('Xu_2024_pyrazinamide')` as individual `fdepot * DOSE / cl` (with `DOSE` in mg and `cl` in L/h, giving mg*h/L).
+
+### AUCMIC_HEXAHYDROCOLUPULONE (**canonical for the hexahydrocolupulone AUC0-24h/MIC PK/PD index, carried as a ratio**)
+- **Description:** Hexahydrocolupulone PK/PD index formed as the area under the concentration-time curve over 0-24 h in broiler chicken ileal content divided by the ileal-content MIC of the test *Clostridium perfringens* isolate (`AUC0-24h/MIC`), supplied to an antibacterial inhibitory sigmoid Imax PK/PD-index model as an ALREADY-FORMED RATIO. Member of the `AUCMIC_<DRUG>` family (siblings `AUCMIC_TYLO`, `AUCMIC_TILM`, `AUCMIC_CEFQ`, `AUCMIC_FLOR`); see the `AUCMIC_TYLO` entry for the family definition and the ratio-versus-split rule, with the full generic drug name spelled out per canonical naming policy. Units: `h` (equivalently `ug*h/g` divided by `ug/g`, or `mg*h/L` divided by `mg/L`, treating ileal-content density as ~1 g/mL as in Zhang 2024). Document per-model via `covariateData[[AUCMIC_HEXAHYDROCOLUPULONE]]$units` if a different exposure or susceptibility unit is reported.
+- **Units:** h
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free control samples so the inhibitory sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the control growth value `e0`.
+- **Source aliases:**
+  - `AUC0-24h/MIC` / `X` -- printed names in Zhang 2024 Section 2.7 (the inhibitory Imax predictor `X`, 'ratio of area under the concentration-time curve from 0 h to 24 h to MIC (AUC0-24h/MIC)'), Table 4 (rows `IC50` = 43.54 h, `AUC0-24h/MIC for bacteriostatic action` = 36.79 h, `AUC0-24h/MIC for bactericidal action` = 52.67 h, `AUC0-24h/MIC for bacterial elimination` = 62.71 h) and Figure 6 (x-axis `AUC0-24h/MIC`, spanning 0.1 to 10000 h).
+- **Example models:** `Zhang_2024_hexahydrocolupulone.R` (Zhang 2024 ex vivo inhibitory sigmoid Imax PK/PD-index model for hexahydrocolupulone against *Clostridium perfringens* in Sanhuang broiler chicken ileal content; `AUCMIC_HEXAHYDROCOLUPULONE` drives the signed 24 h change in log10 CFU/mL).
+- **Notes:** Specific scope -- hexahydrocolupulone-specific, and tied to a 24 h ileal-content AUC convention. The ratio-carrying form is required under the `AUCMIC_TYLO` ratio-versus-split rule because Zhang 2024 Figure 6 pools ex vivo time-kill data across three *C. perfringens* strains (ATCC 13124, GDZ21C61W, and GDZ21C222W): the individual ileal-content MICs of GDZ21C61W and GDZ21C222W are never reported, and ATCC 13124's ileal-content MIC is internally contradictory (16 mg/L in Table 1 and Results 3.1 versus 32 mg/L in Discussion). No single sourceable strain MIC exists to split the ratio into an absolute AUC covariate and a fixed `mic` parameter. Distinct from the `CONC_<DRUG>_<UNITS>` family, which carries an instantaneous concentration time course into a mechanism-based kill-rate model.
+
+### CMAX_ENROFLOXACIN (**canonical for free plasma peak concentration of enrofloxacin plus active ciprofloxacin metabolite**)
+- **Description:** Peak concentration (Cmax) of unbound enrofloxacin plus its active metabolite ciprofloxacin (converted to enrofloxacin molar equivalents) in plasma after oral enrofloxacin administration, used as the numerator of the Cmax/MIC PK/PD index that drives an inhibitory sigmoid Emax model with no PK compartment. Wei 2024 measured plasma concentrations by HPLC in *Klebsiella pneumoniae*-infected young chicks, adjusted for 20.18% plasma protein binding determined by equilibrium dialysis, and derived Cmax non-compartmentally in Phoenix 8.4; the consuming model divides CMAX_ENROFLOXACIN by its fixed `mic` parameter (0.125 ug/mL for strain ZJ42). Units: equivalently `mg/L`. Document per-model via `covariateData[[CMAX_ENROFLOXACIN]]$units` if a different concentration unit is reported.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated blank-control records so the sigmoid term vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model exposures (Wei 2024 Table 3 / Table 5 free plasma peaks): 0.499, 1.348, 3.368 and 7.161 ug/mL measured at 5, 10, 20 and 40 mg/kg (and 0.170 and 1.090 ug/mL implied by Table 8 Cmax/MIC x 0.125 ug/mL for the interpolated 2.5 and 7.5 mg/kg doses).
+- **Source aliases:**
+  - `Cmax` -- Wei 2024 Table 5 (free plasma PK) and Materials and Methods, 'PK / PD Integration and Modeling' (numerator of `Cmax/MIC`).
+- **Example models:** `Wei_2024_enrofloxacin_plasma_cmaxmic.R` (Wei 2024 inhibitory sigmoid Emax PK/PD integration for oral enrofloxacin against *K. pneumoniae* ZJ42 in young chicks; `CMAX_ENROFLOXACIN / mic` drives the control-referenced 72 h change in lung log10 CFU/mL).
+- **Notes:** Member of the `CMAX_<DRUG>` family (`CMAX_AMIKACIN`, `CMAX_DOXYCYCLINE`, `CMAX_NEMONOXACIN`, `CMAX_APTM`), with the drug spelled out in full. Split form with a model `mic` parameter per the `AUCMIC_TYLO` rule because Wei 2024 reports a single challenge-strain MIC (0.125 ug/mL for both enrofloxacin and ciprofloxacin) and dividing Table 3/5 Cmax by 0.125 ug/mL reproduces every measured plasma Cmax/MIC row of Table 8 (3.99, 10.78, 26.94 and 57.29). Plasma-matrix member of the matrix-split pair; the lung-tissue counterpart is `CMAX_ENROFLOXACIN_LUNG`.
+
+### CMAX_ENROFLOXACIN_LUNG (**canonical for lung-tissue peak concentration of enrofloxacin plus active ciprofloxacin metabolite**)
+- **Description:** Peak total concentration (Cmax) of enrofloxacin plus its active metabolite ciprofloxacin (converted to enrofloxacin molar equivalents) in lung tissue after oral enrofloxacin administration, used as the numerator of the lung Cmax/MIC PK/PD index that drives an inhibitory sigmoid Emax model with no PK compartment. Wei 2024 measured lung homogenate concentrations by HPLC (Table 4, ug/g) in *Klebsiella pneumoniae*-infected young chicks and derived Cmax non-compartmentally in Phoenix 8.4 (Table 6, printed as ug/mL, treating 1 g lung tissue as 1 mL); the consuming model divides CMAX_ENROFLOXACIN_LUNG by its fixed `mic` parameter (0.125 ug/mL for strain ZJ42). Units: ug/g (treated as ug/mL by Wei 2024 when dividing by MIC in ug/mL). Document per-model via `covariateData[[CMAX_ENROFLOXACIN_LUNG]]$units`.
+- **Units:** ug/g
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated blank-control records so the sigmoid term vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model exposures (Wei 2024 Table 4 / Table 6 lung peaks): 1.289, 2.122, 4.689 and 11.181 ug/g measured at 5, 10, 20 and 40 mg/kg (and 0.140 and 1.580 ug/g implied by Table 8 Cmax/MIC x 0.125 ug/mL for the interpolated 2.5 and 7.5 mg/kg doses).
+- **Source aliases:**
+  - `Cmax` -- Wei 2024 Table 6 (lung PK) and Materials and Methods, 'PK / PD Integration and Modeling' (numerator of lung `Cmax/MIC`).
+- **Example models:** `Wei_2024_enrofloxacin_lung_cmaxmic.R` (Wei 2024 inhibitory sigmoid Emax PK/PD integration for oral enrofloxacin against *K. pneumoniae* ZJ42 in young chicks; `CMAX_ENROFLOXACIN_LUNG / mic` drives the control-referenced 72 h change in lung log10 CFU/mL).
+- **Notes:** Lung-matrix sibling of `CMAX_ENROFLOXACIN` in the `CMAX_<DRUG>` family, parallel to the `AUC_DANOFLOXACIN_SERUM` / `AUC_DANOFLOXACIN_LUNG` matrix split. Split form with a model `mic` parameter per the `AUCMIC_TYLO` rule: dividing Table 4/6 lung Cmax by 0.125 ug/mL reproduces Table 8 lung Cmax/MIC at 5, 10, 20 and 40 mg/kg (10.35, 16.98, 37.51 and 89.45). Do not supply plasma free Cmax here: chick lung concentrations are roughly 1.5-2.6 times free plasma concentrations across the studied doses.
+
+### AUC_ENROFLOXACIN_72H (**canonical for cumulative 72 h free plasma AUC of enrofloxacin plus active ciprofloxacin metabolite**)
+- **Description:** Cumulative area under the unbound plasma concentration-time curve over a 72 h (3-day once-daily) treatment course (`AUC72h`) of enrofloxacin plus its active metabolite ciprofloxacin (in enrofloxacin molar equivalents), used as the numerator of the `AUC72h/MIC` PK/PD index that drives an inhibitory sigmoid Emax model with no PK compartment. Wei 2024 measured single-dose free plasma profiles (adjusted for 20.18% protein binding) in *Klebsiella pneumoniae*-infected young chicks, derived single-dose AUC24h and AUC72h non-compartmentally in Phoenix 8.4 (Table 5), and superposed three daily doses to obtain cumulative 72 h exposure; the consuming model divides AUC_ENROFLOXACIN_72H by its fixed `mic` parameter (0.125 ug/mL for strain ZJ42). Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_ENROFLOXACIN_72H]]$units`.
+- **Units:** h*ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated blank-control records so the sigmoid term vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model cumulative 72 h free plasma exposures (Table 8 `AUC72h/MIC` x 0.125 ug/mL): 0.570, 9.075, 16.290, 21.460, 45.363 and 128.808 h*ug/mL for 2.5, 5, 7.5, 10, 20 and 40 mg/kg once daily for 3 days (matching `(AUC24h + 2 * AUC72h)` from single-dose Table 5 within 0.2%).
+- **Source aliases:**
+  - `AUC72h` -- Wei 2024 Materials and Methods, 'PK / PD Integration and Modeling', and Table 8 (numerator of plasma `AUC72h/MIC`). Note that Table 5 reports SINGLE-DOSE `AUC72h` (3.02-43.70 ug*h/mL), whereas Table 8's multi-dose `AUC72h/MIC` uses the 3-day cumulative multiple-dose AUC (approximately 3x the single-dose AUC).
+- **Example models:** `Wei_2024_enrofloxacin_plasma_aucmic.R` (Wei 2024 inhibitory sigmoid Emax PK/PD integration for oral enrofloxacin against *K. pneumoniae* ZJ42 in young chicks; `AUC_ENROFLOXACIN_72H / mic` drives the control-referenced 72 h change in lung log10 CFU/mL).
+- **Notes:** Member of the `AUC_<DRUG>` family with a `_72H` window suffix (parallel to `AUC_MPA_SS12`, `AUC_MBV_SS24`) and full INN spelling. Distinct from `AUC_ENRO` (24 h intestinal-content AUC in Li 2017) on both window length (72 h cumulative vs 24 h; reusing a 24 h column would silently mis-scale the index 3-fold) and biological matrix (free plasma vs intestinal contents). Split form with a model `mic` parameter per the `AUCMIC_TYLO` rule because the challenge-strain MIC (0.125 ug/mL) splits Table 8 cleanly. Lung-tissue sibling: `AUC_ENROFLOXACIN_LUNG_72H`.
+
+### AUC_ENROFLOXACIN_LUNG_72H (**canonical for cumulative 72 h lung-tissue AUC of enrofloxacin plus active ciprofloxacin metabolite**)
+- **Description:** Cumulative area under the total lung-tissue concentration-time curve over a 72 h (3-day once-daily) treatment course (`AUC72h`) of enrofloxacin plus its active metabolite ciprofloxacin (in enrofloxacin molar equivalents), used as the numerator of the lung `AUC72h/MIC` PK/PD index that drives an inhibitory sigmoid Emax model with no PK compartment. Wei 2024 measured lung homogenate concentrations by HPLC (Table 4, ug/g) in *Klebsiella pneumoniae*-infected young chicks, derived single-dose AUC24h and AUC72h non-compartmentally in Phoenix 8.4 (Table 6, printed as ug*h/mL, treating 1 g lung tissue as 1 mL), and superposed three daily doses to obtain cumulative 72 h exposure; the consuming model divides AUC_ENROFLOXACIN_LUNG_72H by its fixed `mic` parameter (0.125 ug/mL for strain ZJ42). Units: ug*h/g (treated as ug*h/mL by Wei 2024 when dividing by MIC in ug/mL to yield h). Document per-model via `covariateData[[AUC_ENROFLOXACIN_LUNG_72H]]$units`.
+- **Units:** ug*h/g
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated blank-control records so the sigmoid term vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model cumulative 72 h lung exposures (Table 8 `AUC72h/MIC` x 0.125 ug/mL): 0.660, 16.658, 24.360, 29.159, 66.891 and 196.286 ug*h/g for 2.5, 5, 7.5, 10, 20 and 40 mg/kg once daily for 3 days (matching `(AUC24h + 2 * AUC72h)` from single-dose Table 6 within 0.2%).
+- **Source aliases:**
+  - `AUC72h` -- Wei 2024 Materials and Methods, 'PK / PD Integration and Modeling', and Table 8 (numerator of lung `AUC72h/MIC`). As in plasma, Table 6 prints single-dose `AUC72h` (5.55-66.65 ug*h/mL) while Table 8 uses the 3-day cumulative multiple-dose AUC.
+- **Example models:** `Wei_2024_enrofloxacin_lung_aucmic.R` (Wei 2024 inhibitory sigmoid Emax PK/PD integration for oral enrofloxacin against *K. pneumoniae* ZJ42 in young chicks; `AUC_ENROFLOXACIN_LUNG_72H / mic` drives the control-referenced 72 h change in lung log10 CFU/mL).
+- **Notes:** Lung-matrix sibling of `AUC_ENROFLOXACIN_72H` in the `AUC_<DRUG>` family, parallel to `AUC_DANOFLOXACIN_LUNG` and `AUC_DANOFLOXACIN_SERUM`. Distinct from `AUC_ENRO` (24 h intestinal-content AUC in Li 2017) in both window and matrix. Split form with a model `mic` parameter per the `AUCMIC_TYLO` rule.
+
+### FTMSW_ENROFLOXACIN (**canonical for the enrofloxacin free plasma percentage-of-interval-within-mutant-selection-window PK/PD index**)
+- **Description:** Percentage of a 24 h dosing interval during which the unbound plasma concentration of enrofloxacin (plus active metabolite ciprofloxacin in enrofloxacin molar equivalents) lies inside the mutant selection window (`MIC < C < MPC`, where MIC = 0.125 ug/mL and MPC = 0.750 ug/mL for *Klebsiella pneumoniae* ZJ42 in Wei 2024), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model. Founding member of the `FTMSW_<DRUG>` family, parallel to `FTMIC_<DRUG>` (percent of interval above MIC) and `FTTRE_<DRUG>` (percent of interval above a general efficacy threshold). Like `FTMIC_<DRUG>` and `FTTRE_<DRUG>`, this is a duration statistic already expressed relative to the strain's MIC and MPC boundaries, so it is carried whole with no `mic` or `mpc` divisor. Units: percent (0-100), not a 0-1 fraction -- the fitted EC50 (25.000%) is on the percent scale, so a fraction-scaled column would silently mis-scale the sigmoid. Document per-model via `covariateData[[FTMSW_ENROFLOXACIN]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated blank-control records so the sigmoid term vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model exposures (Wei 2024 Table 8 plasma `%TMSW`): 0, 18.36, 31.25, 23.66, 29.27, 45.96 and 51.56% across control and 2.5-40 mg/kg once daily for 3 days.
+- **Source aliases:**
+  - `%TMSW`, `%T_MSW`, `TMSW` -- Wei 2024 Table 5 footnote ("the percentage of time during which the drug is present within the mutant selection window (between MIC and MPC) within 24 h"), Table 8, Table 9 and Figure 4A3.
+- **Example models:** `Wei_2024_enrofloxacin_plasma_tmsw.R` (Wei 2024 inhibitory sigmoid Emax PK/PD integration for oral enrofloxacin against *K. pneumoniae* ZJ42 in young chicks; `FTMSW_ENROFLOXACIN` drives the control-referenced 72 h change in lung log10 CFU/mL).
+- **Notes:** Founding member of the `FTMSW_<DRUG>` family alongside `FTMIC_<DRUG>` and `FTTRE_<DRUG>`, with the leading `F` marking a percent-of-interval duration statistic and the full drug INN spelled out. Plasma-matrix member of the matrix-split pair; the lung-tissue counterpart is `FTMSW_ENROFLOXACIN_LUNG`. Note that `%TMSW` is non-monotone in dose once peak concentrations exceed MPC (0.750 ug/mL), because concentrations above MPC leave the upper edge of the mutant selection window.
+
+### FTMSW_ENROFLOXACIN_LUNG (**canonical for the enrofloxacin lung-tissue percentage-of-interval-within-mutant-selection-window PK/PD index**)
+- **Description:** Percentage of a 24 h dosing interval during which the total lung-tissue concentration of enrofloxacin (plus active metabolite ciprofloxacin in enrofloxacin molar equivalents) lies inside the mutant selection window (`MIC < C < MPC`, where MIC = 0.125 ug/mL and MPC = 0.750 ug/mL for *Klebsiella pneumoniae* ZJ42 in Wei 2024), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model. Lung-matrix sibling of `FTMSW_ENROFLOXACIN` in the `FTMSW_<DRUG>` family. Carried whole on the 0-100 percent scale (not a 0-1 fraction) because the fitted EC50 (15.000%) is on the percent scale. Document per-model via `covariateData[[FTMSW_ENROFLOXACIN_LUNG]]$units`.
+- **Units:** percent
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated blank-control records so the sigmoid term vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model exposures (Wei 2024 Table 8 lung `%TMSW`): 0, 16.79, 23.65, 18.91, 30.15, 56.14 and 26.36% across control and 2.5-40 mg/kg once daily for 3 days (peaking at 20 mg/kg and dropping at 40 mg/kg as lung concentrations spend more time above MPC = 0.750 ug/mL).
+- **Source aliases:**
+  - `%TMSW`, `%T_MSW`, `TMSW` -- Wei 2024 Table 6, Table 8 (Lung block), Table 9 and Figure 4B3.
+- **Example models:** `Wei_2024_enrofloxacin_lung_tmsw.R` (Wei 2024 inhibitory sigmoid Emax PK/PD integration for oral enrofloxacin against *K. pneumoniae* ZJ42 in young chicks; `FTMSW_ENROFLOXACIN_LUNG` drives the control-referenced 72 h change in lung log10 CFU/mL).
+- **Notes:** Lung-matrix sibling of `FTMSW_ENROFLOXACIN` in the `FTMSW_<DRUG>` family, parallel to the plasma/lung split in `CMAX_ENROFLOXACIN` / `CMAX_ENROFLOXACIN_LUNG` and `AUC_ENROFLOXACIN_72H` / `AUC_ENROFLOXACIN_LUNG_72H`. Because lung concentrations exceed free plasma concentrations by roughly 1.5-2.6x, the 40 mg/kg lung profile spends substantial time above MPC (0.750 ug/mL), pulling lung `%TMSW` down to 26.36% (vs 56.14% at 20 mg/kg) and explaining the lower R^2 (0.694) of the lung `%TMSW` fit.
+
+### AUC_GAMITHROMYCIN (**canonical for 0-24 h gamithromycin plasma AUC as the numerator of an fAUC0-24/MIC PK/PD index**)
+- **Description:** Gamithromycin total plasma area under the concentration-time curve over 0-24 h of the daily regimen (`AUC0-24`), used as the numerator of the unbound `fAUC0-24/MIC` PK/PD index in a closed-form antibacterial exposure-response model without a structural PK layer. Yang 2019 measured plasma protein binding in mouse plasma by ultrafiltration (27.2 +/- 1.8%, Table 2; `fu = 0.728`), analysed unbound plasma concentrations non-compartmentally in WinNonlin 5.2.1 (Table 3: `fAUC0-24` = 0.86, 2.37, 6.33 and 8.42 ug*h/mL after single subcutaneous doses of 1, 3, 6 and 9 mg/kg, corresponding to total `AUC0-24` of 1.18, 3.26, 8.70 and 11.57 ug*h/mL), and fitted an inhibitory Imax model relating 24 h change in lung *Pasteurella multocida* burden to `fAUC0-24/MIC`. The model multiplies `AUC_GAMITHROMYCIN` by `fu = 0.728` and divides by `MIC` to form the free index. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_GAMITHROMYCIN]]$units` if a different exposure unit is reported.
+- **Units:** ug*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for untreated control records so the inhibitory term `Imax * X / (IC50 + X)` vanishes and the predicted 24 h change reduces to `E0`.
+- **Source aliases:**
+  - `f AUC0-24` -- Yang 2019 Table 3 and Methods (Pharmacokinetics); Table 3 reports the unbound `fAUC0-24 = fu * AUC0-24` using `fu = 0.728` (Table 2), so total plasma `AUC_GAMITHROMYCIN = fAUC0-24 / 0.728`.
+- **Example models:** `Yang_2019_gamithromycin_mouse.R` (Yang 2019 neutropenic murine *Pasteurella multocida* NM-5-7 lung infection model; `fu * AUC_GAMITHROMYCIN / MIC` drives the signed 24 h change in log10 CFU per lung).
+- **Notes:** Specific scope -- gamithromycin-specific and tied to the 0-24 h interval. Member of the registered `AUC_<DRUG>` family with the full generic name spelled out (matching `AUC_NEMONOXACIN` and `AUC_TILDIPIROSIN`). Split (absolute total plasma AUC plus `fu` and a separate `MIC` covariate) rather than the ratio form `AUCMIC_GAMITHROMYCIN`, because Yang 2019 reports both the mouse plasma protein binding (27.2%, Table 2) and the challenge strain's mouse-serum MIC (0.15 ug/mL, Table 1, alongside six clinical isolates NU01-NU06 at 0.075-0.15 ug/mL), and dividing the Table 3 single-dose `fAUC0-24` values by 0.15 ug/mL (5.73, 15.8, 42.2 and 56.1 h) reproduces the four q24h points on Figure 3.
+
 ## Count / Markov-feedback PD covariates
 
 These columns are specific to count / Markov / time-to-event PD models that
@@ -16086,6 +16262,39 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
   - `Xpert MTB/RIF cycle threshold` -- Xu 2024 Results and data supplement Tables E2, E3 and E4.
 - **Example models:** `Xu_2024_pyrazinamide_tbOutcome.R` (exponential effect `exp(-0.083 * (XPERT_CYCLE_THRESHOLD_BL - 17.1))` on the Weibull hazard scale for TB-related unfavorable outcome in the 6-month control arm of TBTC Study 31 / ACTG A5349).
 - **Notes:** Because the cycle-threshold scale is inverted relative to bacillary count, the sign of any coefficient on this canonical reads opposite to the corresponding coefficient on a burden-scaled canonical: a NEGATIVE `XPERT_CYCLE_THRESHOLD_BL` coefficient on a hazard or unfavorable-outcome logit means that patients with a HIGHER bacillary load (lower Ct) have a HIGHER hazard or event probability. Always state the direction explicitly in `covariateData[[XPERT_CYCLE_THRESHOLD_BL]]$notes`; it is the single easiest sign error to make with this column. Specific scope; parallel in spirit to `CT_TCRUZI_BASE` (pathogen-specific baseline qPCR cycle threshold) and `TTP_MGIT_BASE` (inverse-scaled baseline MGIT time to positivity in days, a distinct liquid-culture assay). Uses the spelled-out name with `_BL` suffix (not `CT_` or `_BASE`) to avoid colliding with the computed-tomography `CT_` prefix and because no paired time-varying column exists.
+
+### SARS_VARIANT_OMICRON (**canonical for infecting SARS-CoV-2 Omicron lineage indicator**)
+- **Description:** 1 = the infecting SARS-CoV-2 lineage is Omicron (any sublineage), 0 = another lineage or lineage not determined. Time-fixed per infection, set by sequencing or a variant-specific PCR. One of a set of mutually exclusive `SARS_VARIANT_<lineage>` indicators decomposed from a single lineage column; a model registers only the lineages whose effect it estimates, and the remaining lineages form the reference group.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0. In the founding model the reference group pools pre-variant-of-concern, Alpha and Delta infections (`SARS_VARIANT_OMICRON = SARS_VARIANT_UNKNOWN = 0`).
+- **Source aliases:**
+  - `tCat_LineageBroad == 'G_Omicron'` (reference level `G_Delta_Other`) -- Monolix covariate in `Owens_2024_covid19_treiv.R` (authors' deposited `populationParameters.txt`).
+- **Example models:** `Owens_2024_covid19_treiv.R` (additive shifts of +0.324 on log10 phi, the conversion rate of susceptible cells to a refractory state, and -0.364 on log tau, the onset of acquired immunity).
+- **Notes:** SARS-CoV-2-specific; parallel to the `DENV_SEROTYPE<n>` decomposition. Record the lineages that make up the reference group in `covariateData[[SARS_VARIANT_OMICRON]]$reference_category`, because it differs between papers. Register a `SARS_VARIANT_DELTA` (etc.) sibling when a paper estimates that lineage separately.
+
+### SARS_VARIANT_UNKNOWN (**canonical for undetermined infecting SARS-CoV-2 lineage indicator**)
+- **Description:** 1 = the lineage of the infecting SARS-CoV-2 was not determined (no sequencing or variant typing result), 0 = lineage known. Time-fixed per infection. Sibling of [[SARS_VARIANT_OMICRON]]; at most one `SARS_VARIANT_<lineage>` indicator is 1.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (lineage known and in the model's reference lineage group).
+- **Source aliases:**
+  - `tCat_LineageBroad == 'G_None'` -- Monolix covariate in `Owens_2024_covid19_treiv.R`.
+- **Example models:** `Owens_2024_covid19_treiv.R` (+1.53 on log10 phi and -0.422 on log tau; 101 of 1,510 infections).
+- **Notes:** A missing-category indicator, kept as its own level because the founding model estimated separate effects for it rather than imputing a lineage. In the founding cohort most undetermined infections occurred in the Omicron period.
+
+### SARS_VACCINE_GE2DOSES (**canonical for at-least-two-dose SARS-CoV-2 vaccination indicator**)
+- **Description:** 1 = at least two recorded SARS-CoV-2 vaccine doses before the infection (a completed primary series or a booster), 0 = unvaccinated, a single recorded dose, or no vaccination record. Time-fixed per infection (status at infection).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (unvaccinated, one dose, or no record).
+- **Source aliases:**
+  - `tCat_VaccStatus == 'G_Boosted_Second dose'` (reference level `G_First dose_No record_Unvaccinated`) -- Monolix covariate in `Owens_2024_covid19_treiv.R`.
+- **Example models:** `Owens_2024_covid19_treiv.R` (additive shift of -0.141 on log tau, the onset of acquired immunity relative to detection).
+- **Notes:** The founding paper's text describes the grouping as unvaccinated or no record versus at least one dose, but its deposited Monolix output places single-dose infections (5 of 1,510) in the reference group; the canonical follows the as-run grouping. Distinct from [[SARS_SEROPOS]] (serostatus from an antibody assay or prior infection) and from `TRT_TOZINAMERAN` (the vaccine product given in a vaccine trial).
 
 ## Vaccine immunogenicity (placebo-corrected `_RATIO` family)
 
@@ -31731,6 +31940,39 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; exponential covariate on urinary elimination rate constant `kel * exp(-1.2740473 * FORM_CRYSTALLOID_SALINE)` adjusting the slower elimination of 0.9% saline relative to Ringer's solution).
 - **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
 
+### TRT_ALECTINIB (**canonical for alectinib treatment-arm indicator**)
+- **Description:** Binary randomized treatment-arm indicator: 1 = alectinib arm (300 mg twice daily in J-ALEX, 600 mg twice daily in ALEX and ALESIA), 0 = crizotinib 250 mg twice daily comparator arm. A per-subject property of the randomization, independent of the alectinib dose actually taken.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (crizotinib 250 mg twice daily).
+- **Source aliases:**
+  - treatment arm (alectinib vs. crizotinib) -- Hsu 2021 Supplement 3 Table S3 rows 'Low alectinib exposure vs. crizotinib' and 'High alectinib exposure vs. crizotinib'.
+- **Example models:** `Hsu_2021_alectinib_pfs.R` (gates the exposure-category term: both coefficients are contrasts against crizotinib, so `CAV_ALECTINIB_M4_6WK` is ignored when `TRT_ALECTINIB = 0`).
+- **Notes:** Well-formed member of the `TRT_<INN>` family with the active = 1 orientation (same active-vs-comparator TKI pattern as `TRT_GEFITINIB`).
+
+### STUDY_PRT018 (**canonical for the PRT018 phase 2 edoxaban nonvalvular atrial fibrillation study indicator**)
+- **Description:** 1 = subject enrolled in the phase 2 dose-ranging safety trial PRT018 (Weitz et al. 2010, Thromb Haemost 104:633-641; edoxaban 30 or 60 mg QD or BID vs warfarin over 3 months in patients with nonvalvular atrial fibrillation); 0 = subject from another study in the pooled analysis (phase 1 healthy-volunteer studies or other phase 2 patient studies J03, J05, C-J225, C-J226). Subject-level (study-fixed) binary indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (non-PRT018 studies; paired with `DIS_HEALTHY` in `Song_2014_edoxaban.R` to separate the three residual-error strata).
+- **Source aliases:**
+  - `I2`, `patient study (018)` -- Song 2014 Methods (p. 911-912) and Table 2 footnote.
+- **Example models:** `Song_2014_edoxaban.R` (selects the PRT018 plasma edoxaban exponential residual SD `expSd_Cc_prt018`, 37.3% CV, vs 20.6% CV in healthy-volunteer studies and 33.9% CV in the remaining patient studies).
+- **Notes:** Member of the auto-approved `STUDY_<id>` family. Supplies the `prt018` study stratum level for `expSd_Cc_prt018`.
+
+### STUDY_TIMMINS2005 (**canonical for the Timmins 2005 metformin extended-release steady-state bioavailability study indicator**)
+- **Description:** 1 = subject belongs to study I of Turk 2023, the Timmins et al. 2005 steady-state bioavailability study of a once-daily metformin extended-release tablet (16 healthy volunteers, fed, ER 500-2000 mg once daily and IR 1000 mg twice daily); 0 = the Boehringer Ingelheim phase I studies II-V pooled in the same analysis. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (phase I studies II-V).
+- **Source aliases:**
+  - `study I` / `bioequivalence study` -- Turk 2023 ESM Table 1 and ESM Table 7 (`D1_bioequivalence`, 'PRV ... bioequivalence study').
+- **Example models:** `Turk_2023_metformin.R` (selects the extended-release zero-order release duration, 5.12 h for study I versus 1.18 h fasted for the fixed-dose-combination studies IV and V, and the plasma proportional residual error, 30.1 versus 31.6 percent).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. The study has no protocol number in the source, so the id names the publication (Timmins P et al., Clin Pharmacokinet 2005), following `STUDY_BAUER2018RIF`. Its stratum level is `timmins2005` (`ld1_timmins2005`, `propSd_Cc_timmins2005`); the complementary studies use the pooled-phase level `phase1`, the paper's own label for them.
+
 ## Occasion / period (IOV)
 
 ### OCC (**canonical for the integer-valued occasion / period column**)
@@ -35749,3 +35991,36 @@ is the experimental condition itself, held constant for the whole solve.
 - **Source aliases:** `D2`, `[EIDD-1931]` -- Franco 2023 Section 2.4 Eq. 1, Table 2 and Figure 1.
 - **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples; static EIDD-1931 concentration in ACE2-A549 cell culture driving the Greco URSA antiviral response surface alongside `CONC_UV4B_MGL`).
 - **Notes:** Specific scope because the value is bound to EIDD-1931 and to the static in-vitro cell-culture assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Uses the full compound designation `EIDD1931` rather than the abbreviation `NHC` or the prodrug `MOLNUPIRAVIR` because Franco 2023 explicitly tested EIDD-1931 rather than the prodrug molnupiravir. Must not be conflated with `CP_EIDD_NGML` (plasma matrix, ng/mL). Ratified by the maintainers 2026-12-19 with the Franco 2023 extraction (PMC10224493).
+
+### STUDY_PLATCOV (**canonical for the PLATCOV antiviral platform trial cohort indicator**)
+- **Description:** 1 = subject is a participant of the PLATCOV antiviral platform trial in low-risk symptomatic COVID-19 (either the control or the nirmatrelvir/ritonavir arm); 0 = subject from the other pooled cohort. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (in the founding model, the symptomatic Omicron infections of the National Basketball Association (NBA) cohort).
+- **Source aliases:**
+  - `cat_Cohort` / `tCat_Cohort` (group `G_PLATCOV_PLATCOV_trtmnt` vs `G_NBA`) -- Esmaeili 2024 Supplementary Table S5 and the authors' deposited Monolix output.
+- **Example models:** `Esmaeili_2024_nirmatrelvir_covid19_platcov.R` (shifts log tau, the onset of acquired immunity, by -0.831 and logit tzero, the infection time before the first swab, by +1.05).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Supplementary Table S5 prints both shifts as the deviation 'for NBA'; the deposited individual estimates put NBA subjects at the reference values, so the shifts are encoded on the PLATCOV side. Time zero differs between the cohorts (PLATCOV baseline swab vs NBA first detection), which the tzero shift absorbs.
+
+### STUDY_CHEN2021 (**canonical for the Chen 2021 atezolizumab NSCLC xenograft dataset indicator**)
+- **Description:** 1 = the simulated experiment is the atezolizumab dataset of Chen et al. 2021 (Theranostics 11:3392; NSCLC xenograft-bearing mice given 10 mg/kg atezolizumab intraperitoneally every 4 days), 'study 2' of Dogra 2024 Supplementary Table S1; 0 = otherwise. Experiment-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (the Van Roosbroeck 2017 anti-miR-155 / cisplatin dataset, 'study 1', unless `STUDY_WANG2018 = 1`).
+- **Source aliases:**
+  - `study 2` -- Dogra 2024 Supplementary Table S1 footnote ('Study 1, study 2, and study 3 denote in vivo datasets for anti-miR-155, atezolizumab, and pembrolizumab, respectively').
+- **Example models:** `Dogra_2024_antimir155_mouse_qsp.R` (selects the study-2 tumor growth rate `kgrow_chen2021 = 0.21`/week and TAM recruitment rate `gamma0_tam_chen2021 = 0.086` cm^3/week).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the dataset is a digitized published growth curve with no protocol number. Mutually exclusive with `STUDY_WANG2018`.
+
+### STUDY_WANG2018 (**canonical for the Wang 2018 pembrolizumab humanized-mouse NSCLC dataset indicator**)
+- **Description:** 1 = the simulated experiment is the pembrolizumab dataset of Wang et al. 2018 (FASEB J 32:1537; humanized mice bearing NSCLC xenografts given 5 mg/kg pembrolizumab intraperitoneally every 5 days), 'study 3' of Dogra 2024 Supplementary Table S1; 0 = otherwise. Experiment-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (the Van Roosbroeck 2017 anti-miR-155 / cisplatin dataset, 'study 1', unless `STUDY_CHEN2021 = 1`).
+- **Source aliases:**
+  - `study 3` -- Dogra 2024 Supplementary Table S1 footnote.
+- **Example models:** `Dogra_2024_antimir155_mouse_qsp.R` (selects the study-3 tumor growth rate `kgrow_wang2018 = 0.1`/week and TAM recruitment rate `gamma0_tam_wang2018 = 0.062` cm^3/week).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Mutually exclusive with `STUDY_CHEN2021`.
