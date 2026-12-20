@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bury 2019 vancomycin ([doi:10.1007/s00228-019-02657-6](https://doi.org/10.1007/s00228-019-02657-6)) -- hospitalized adults with hematological malignancy, solid tumor, or non-cancer illness with and without neutropenia (registers `DIS_NEUTROPENIA`).
+- Add Buurman 2015 infliximab ([doi:10.1111/apt.13299](https://doi.org/10.1111/apt.13299)) -- adults with inflammatory bowel disease (Crohn's disease and ulcerative colitis), with induction vs. maintenance clearance, anti-infliximab antibodies, sex, and baseline Harvey-Bradshaw Index (registers the `SCORE_HBI` and `TRTPH_MAINTENANCE` covariates).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
