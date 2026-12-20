@@ -1,0 +1,305 @@
+---
+title: "Meropenem during CVVHDF (Robatel 2003)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem during CVVHDF (Robatel 2003)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Robatel_2003_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Robatel_2003_meropenem"))$description`
+* Article: [J Clin Pharmacol 2003;43:1329-1340](https://doi.org/10.1177/0091270003260286)
+
+Robatel and colleagues studied meropenem over one dosing interval in 15
+critically ill adults receiving continuous venovenous hemodiafiltration
+(CVVHDF). Besides a noncompartmental analysis they built a mechanistic
+four-compartment model (Figure 1 of the paper): a two-compartment patient
+disposition model joined to the two compartments of the extracorporeal filter
+(a blood-side compartment and a filtrate-dialysate-side compartment). The
+circuit rate constants are not free parameters -- they are the hemodiafiltration
+flows divided by the fixed filter volumes and a sieving coefficient, so the
+fitted model can predict how changing the device settings or the dose moves the
+plasma profile. The authors used it to derive two equivalent dose adaptations
+for CVVHDF, 750 mg three times daily or 1500 mg twice daily.
+
+# Population
+
+Fifteen intensive-care adults (33% female, age 48-76 years, weight 45-100 kg)
+with acute renal failure on CVVHDF, treated with meropenem for severe infection
+(septic or cardiogenic shock, multiple organ failure, ARDS); 13 of 15 were
+mechanically ventilated (Table I). Doses were 500 or 1000 mg every 8-12 h as a
+25-minute intravenous infusion, with the actually-infused amount assayed from
+the infusate (509-1118 mg). Mean hemodiafiltration settings were blood flow
+7.1 L/h, predilution 0.5 L/h, countercurrent dialysate 1.2 L/h and pure
+ultrafiltration 0.13 L/h (Table I, abstract). Patients 3 and 9 were studied on
+two occasions, giving fifteen analysed patient-occasions.
+
+The model was fitted individually per patient in Kinetica (a two-stage
+analysis); Table III reports the across-patient central tendencies that are
+packaged here. No interindividual-variability or residual-error model was
+reported, so the packaged model is typical-value only.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Robatel_2003_meropenem")()$population`).
+
+# Source trace
+
+Every value is traced to its source in the in-file comments beside each `ini()`
+entry of `inst/modeldb/specificDrugs/Robatel_2003_meropenem.R`. Collected here:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lk12` (k12)         | 6.11 /h | Table III, mean of k12 |
+| `lk21` (k21)         | 2.38 /h | Table III, mean of k21 |
+| `lkel` (k10)         | 0.57 /h | Table III, mean of k10; CL_RNR = k10 * V |
+| `lvc` (V)            | 7.6 L   | Table III, geometric mean of V |
+| `sc_crrt` (SC)       | 0.89    | Table III, geometric mean of SC |
+| `vfilter` (Vf)       | 0.066 L | Methods: inner filter blood volume |
+| `vdialysate` (Vc)    | 0.095 L | Methods: outer filtrate-dialysate cartridge |
+| `qbfr` (QBlood)      | 7.1 L/h | Abstract / Table I mean blood flow |
+| `qpfr` (QUF)         | 0.13 L/h | Table I mean pure ultrafiltration |
+| `qpbp` (QPredilution) | 0.5 L/h | Table I mean predilution flow |
+| `qdia` (QD)          | 1.2 L/h | Table I mean dialysate flow |
+| `HCT` (Ht)           | 29 %    | Table I mean hematocrit |
+| k13 = QPlasma / V | n/a | Methods, Compartmental Modeling |
+| k31 = (QPlasma - QUF) / Vf | n/a | Methods, Compartmental Modeling |
+| k34 = SC * (QD + QUF + QPredilution) / Vf | n/a | Methods, Compartmental Modeling |
+| k40 = (QD + QUF + QPredilution) / Vc | n/a | Methods, Compartmental Modeling |
+| QPlasma = QBlood * (1 - Ht) | n/a | Methods, Compartmental Modeling |
+
+# Simulation
+
+The model is deterministic (typical-value), so each regimen is a single solve of
+the typical-value model. The CVVHDF flows are held at the cohort means recorded
+in the model file; they can be overridden per solve to reproduce the paper's
+flow-sensitivity and dose predictions.
+
+```{r helpers}
+mod <- rxode2::zeroRe(readModelDb("Robatel_2003_meropenem"))
+
+# 25-minute infusion into the central compartment; run to steady state and
+# return a dense grid over the last dosing interval. Dose rows go into `central`;
+# observation rows carry dvid = 1 and no compartment, so all three outputs (Cc
+# arterial plasma, Cv post-filter venous plasma, Cfd filtrate-dialysate) are
+# returned at every observation time (the multi-endpoint pattern used by the
+# sibling Adamiszak 2025 CRRT vignette). `flows` overrides the ini() flow
+# parameters (qbfr/qpfr/qpbp/qdia) or the hematocrit for a scenario.
+inf_dur <- 25 / 60 # h
+solve_regimen <- function(dose, tau, label, flows = NULL, nrep = 40L) {
+  doses <- data.frame(
+    time = (seq_len(nrep + 1L) - 1L) * tau, amt = dose, rate = dose / inf_dur,
+    evid = 1L, cmt = "central", dvid = NA_integer_
+  )
+  obs <- data.frame(
+    time = seq(nrep * tau, (nrep + 1) * tau, length.out = 193),
+    amt = NA_real_, rate = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  ev <- rbind(doses, obs)
+  ev <- ev[order(ev$time, -ev$evid), ]
+  params <- c(HCT = 29)
+  if (!is.null(flows)) params <- c(params, flows)
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, params = params,
+                       covsInterpolation = "locf", returnType = "data.frame"))
+  s <- s[s$time >= nrep * tau, ]
+  s$time_in_interval <- s$time - nrep * tau
+  s$regimen <- label
+  s
+}
+```
+
+# Replicate published figures
+
+## Figure 2 -- observed study regimens (500 and 1000 mg q12h)
+
+The study doses were 500 and 1000 mg every 12 h. The average observed peak and
+trough concentrations were 34.7 and 4.1 mg/L for 500 mg and 59.4 and 7.6 mg/L
+for 1000 mg (Results). The typical-value model reproduces the steady-state
+profile shape and the MIC-coverage message of Figure 2.
+
+```{r figure-2}
+mic <- 4 # mg/L, susceptible strains (Figure 2)
+fig2 <- dplyr::bind_rows(
+  solve_regimen(500, 12, "500 mg q12h"),
+  solve_regimen(1000, 12, "1000 mg q12h")
+)
+ggplot(fig2, aes(time_in_interval, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = mic, linetype = "dotted") +
+  labs(x = "Time since dose (h)", y = "Arterial plasma meropenem (mg/L)",
+       colour = NULL, title = "Figure 2 -- steady-state arterial plasma profiles",
+       caption = "Replicates Figure 2 of Robatel 2003; dotted line = MIC 4 mg/L.")
+```
+
+## Figure 3 -- arterial, venous and filtrate-dialysate concentrations
+
+The filter blood-side (venous, Cv) and filtrate-dialysate (Cfd) concentrations
+sit below the arterial plasma concentration, with the sieving coefficient
+(SC = 0.89) relating the dialysate to the venous side.
+
+```{r figure-3}
+fig3 <- solve_regimen(1000, 12, "1000 mg q12h") |>
+  dplyr::select(time_in_interval, Cc, Cv, Cfd) |>
+  tidyr::pivot_longer(c(Cc, Cv, Cfd), names_to = "matrix", values_to = "conc")
+ggplot(fig3, aes(time_in_interval, conc, colour = matrix)) +
+  geom_line() +
+  labs(x = "Time since dose (h)", y = "Meropenem (mg/L)", colour = NULL,
+       title = "Arterial (Cc), post-filter venous (Cv) and filtrate-dialysate (Cfd)")
+```
+
+## Figure 4 / Table IV -- dose-adaptation predictions
+
+The paper's optimised regimens are 750 mg q8h and 1500 mg q12h. Table IV gives
+the predicted steady-state Cmax and Cmin for the mean individual parameters.
+
+```{r table-4}
+tab4 <- dplyr::bind_rows(
+  solve_regimen(750, 8, "750 mg q8h"),
+  solve_regimen(1500, 12, "1500 mg q12h")
+) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(Cmax = max(Cc), Cmin = min(Cc), .groups = "drop")
+
+published_tab4 <- tibble::tribble(
+  ~regimen,        ~Cmax_pub, ~Cmin_pub,
+  "750 mg q8h",    51.9,      7.1,
+  "1500 mg q12h",  96.2,      5.8
+)
+
+# Join by regimen (not by row position: summarise() sorts the regimens).
+tab4_cmp <- dplyr::left_join(tab4, published_tab4, by = "regimen") |>
+  dplyr::mutate(
+    Cmax_pct = 100 * (Cmax - Cmax_pub) / Cmax_pub,
+    Cmin_pct = 100 * (Cmin - Cmin_pub) / Cmin_pub
+  )
+
+tab4_cmp |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Cmax sim (mg/L)" = Cmax, "Cmin sim (mg/L)" = Cmin,
+    "Cmax Table IV" = Cmax_pub, "Cmin Table IV" = Cmin_pub,
+    "Cmax %diff" = Cmax_pct, "Cmin %diff" = Cmin_pct
+  ) |>
+  knitr::kable(digits = 1,
+    caption = "Simulated vs. Table IV predicted Cmax / Cmin (mean individual parameters).")
+```
+
+# PKNCA validation
+
+PKNCA is used on the steady-state arterial profiles to recover the total
+clearance (`CL = Dose / AUC_tau`), Cmax and the terminal half-life, compared
+against the compartmental summary of Table III (CL_TOT 5.5 L/h, MRT 4.4 h) and
+the noncompartmental summary of Table II (t1/2 5.1 h).
+
+```{r pknca}
+nca_src <- dplyr::bind_rows(
+  solve_regimen(500, 12, "500 mg q12h"),
+  solve_regimen(1000, 12, "1000 mg q12h")
+)
+# One subject per regimen; interval is the steady-state dosing interval.
+sim_nca <- nca_src |>
+  dplyr::transmute(id = regimen, time = time_in_interval, Cc = Cc,
+                   treatment = regimen) |>
+  dplyr::filter(!is.na(Cc))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- tibble::tribble(
+  ~treatment,       ~id,              ~time, ~amt,
+  "500 mg q12h",    "500 mg q12h",    0,     500,
+  "1000 mg q12h",   "1000 mg q12h",   0,     1000
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(start = 0, end = 12,
+                        cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose = c(500, 1000)[match(treatment, c("500 mg q12h", "1000 mg q12h"))],
+    CL = dose / auclast
+  )
+
+nca_wide |>
+  dplyr::select(treatment, cmax, tmax, auclast, half.life, CL) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-tau (mg*h/L)" = auclast, "t1/2 (h)" = half.life,
+    "CL = Dose/AUC (L/h)" = CL
+  ) |>
+  knitr::kable(digits = 2,
+    caption = "Steady-state NCA from the typical-value model (compare Table II / III).")
+```
+
+```{r gates}
+# Gates. These compare the deterministic typical-value model against the paper's
+# own published predictions and summaries. The targets carry two-stage
+# reconstruction error (the paper averages per-patient fits, which does not equal
+# a solve of the mean parameters), so the bounds are absolute magnitudes stated
+# by the paper rather than tight numerical tolerances.
+
+# Table IV Cmax within 15%, trough within 12% (the trough drives the clinical
+# time-above-MIC conclusion and reproduces most tightly). Use the joined frame
+# so the model and published values are paired by regimen, not by row position.
+stopifnot(
+  all(abs(tab4_cmp$Cmax_pct) < 15),
+  all(abs(tab4_cmp$Cmin_pct) < 12)
+)
+
+# Structural sanity: Cfd < Cv < Cc at the peak (sieving + dialysis reduce the
+# concentration stepwise through the circuit).
+pk <- solve_regimen(1000, 12, "chk")
+peak <- pk[which.max(pk$Cc), ]
+stopifnot(peak$Cfd < peak$Cv, peak$Cv < peak$Cc)
+
+# Total clearance recovered by NCA brackets the paper's noncompartmental (4.5)
+# and compartmental (5.5) CL_TOT; terminal half-life near the Table II 5.1 h.
+stopifnot(all(nca_wide$CL > 3.5 & nca_wide$CL < 7.0))
+stopifnot(all(nca_wide$half.life > 3 & nca_wide$half.life < 8))
+
+# Clinical message of the optimised regimens: steady-state trough stays above
+# the MIC of 4 mg/L for both the 750 q8h and 1500 q12h mean-parameter curves.
+stopifnot(all(tab4$Cmin > mic))
+```
+
+# Assumptions and deviations
+
+- The model was fitted per patient in Kinetica (a two-stage analysis); the paper
+  reports only across-patient summary statistics, with no population IIV or
+  residual-error model. The packaged model is therefore typical-value only, with
+  the residual error set to `fixed(0)`.
+- For the structural rate constants k12, k21 and k10 the paper reports only
+  arithmetic means (Table III), which are used here. For the central volume V and
+  the sieving coefficient SC the paper reports geometric means, which are used.
+  Because this is a two-stage analysis, a solve of these central tendencies is
+  not identical to the paper's "mean individual parameters" prediction; the
+  Table IV Cmax reproduces to within about 11% and the trough to within about
+  5%.
+- The hemodiafiltration flows (blood, ultrafiltration, predilution, dialysate)
+  and the hematocrit are structural inputs that vary per patient. They are held
+  at the cohort means (Table I) and can be overridden to reproduce the paper's
+  flow-sensitivity simulations. The plasma flow presented to the filter is
+  derived from the blood flow and hematocrit as QPlasma = QBlood * (1 - Ht), as
+  the paper defines it.
+- The filter blood-side volume (Vf = 0.066 L) and filtrate-dialysate cartridge
+  volume (Vc = 0.095 L) are the fixed device constants named in the Methods.
+- The alternative model with an extra filter-catalytic elimination constant
+  (k30), tested in the paper, is not packaged: the authors found by the Akaike
+  criterion that the basic model was preferable and that k30 did not improve the
+  fit, so the basic four-compartment model is the one carried here.
+- No correction notice or erratum for this article was found as of 2026-12-19.
