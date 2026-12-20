@@ -1,0 +1,756 @@
+---
+title: "Undiseased human cardiac ventricular action potential (O'Hara 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Undiseased human cardiac ventricular action potential (O'Hara 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fun <- readModelDb("OHara_2011_ventricularAP_qsp")
+ui <- rxode2::rxode(mod_fun)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [PLoS Comput Biol 7(5):e1002061 (2011)](https://doi.org/10.1371/journal.pcbi.1002061)
+* Supplement (Text S1): [10.1371/journal.pcbi.1002061.s001](https://journals.plos.org/ploscompbiol/article/file?type=supplementary&id=10.1371/journal.pcbi.1002061.s001)
+* Author model code: [Rudy Lab Code Downloads (MATLAB and C++)](https://rudylab.wustl.edu/code-downloads/)
+
+# Population and biological context
+
+The O'Hara-Rudy dynamic (ORd) model describes the electrophysiology and
+intracellular calcium cycling of an undiseased human cardiac ventricular
+myocyte at 37 degC (310 K). The experimental dataset that informed model
+formulation and validation was collected from **140 undiseased human donor
+hearts** at the University of Szeged, Hungary (Methods, "Characteristics of
+Human Tissue", p. 26-27):
+
+* Sex distribution: 78 male donors (55.7%) and 62 female donors (44.3%).
+* Age: mean 41 +/- 12 years.
+* Electrophysiology datasets: whole-cell patch-clamp kinetics for L-type
+  Ca2+ current (`ICaL`, CDI vs. VDI), transient outward K+ current (`Ito`),
+  rapid delayed rectifier K+ current (`IKr`), Na+/Ca2+ exchange (`INaCa`), and
+  inward rectifier K+ current (`IK1`) in isolated myocytes (N = 8-10 cells
+  from 5-7 hearts per current); microelectrode action potential recordings
+  in ventricular endocardial tissue preparations for quiescent single-beat
+  parameters (N = 32 hearts), steady-state APD rate dependence (N = 140
+  hearts), S1-S2 restitution (N = 50 hearts), and channel-blocker responses
+  (N = 4-5 hearts per drug).
+* Transmural heterogeneity: mRNA and protein expression ratios across
+  endocardial (`celltype = 0`), epicardial (`celltype = 1`), and
+  mid-myocardial M (`celltype = 2`) layers from undiseased human ventricles,
+  together with functional transmural `Ito` measurements.
+
+Because the model is a deterministic biophysical QSP system calibrated to
+mean channel kinetics and transmural expression ratios, it contains no
+inter-individual variability or residual error model. The same population
+metadata is stored programmatically in `readModelDb("OHara_2011_ventricularAP_qsp")()$population`:
+
+```{r population-meta}
+pop <- ui$population
+tibble::tibble(
+  Field = c("Species", "Donor hearts (N)", "Age (mean +/- SD)", "Female (%)", "Disease state", "Region"),
+  Value = c(
+    pop$species,
+    as.character(pop$n_subjects),
+    pop$age_mean,
+    sprintf("%.1f%%", pop$sex_female_pct),
+    pop$disease_state,
+    pop$regions
+  )
+) |>
+  knitr::kable(caption = "Study population metadata from O'Hara et al. (2011), Methods p. 26-27.")
+```
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter in `inst/modeldb/endogenous/OHara_2011_ventricularAP_qsp.R`
+carries an inline provenance comment pointing to the authors' official MATLAB
+(`model.m`), C++ (`main.cpp`), and Supplement Text S1. The table below
+summarises the major parameter groups and ODE blocks.
+
+```{r source-trace-table}
+source_trace <- tibble::tribble(
+  ~Component, ~Parameters_or_States, ~Published_Values_and_Units, ~Source_Location,
+  "Stimulus & protocol", "celltype, stim_amp, stim_dur, stim_start, stim_cl",
+    "celltype = 0 (endo), -80 uA/uF (= mV/ms), 0.5 ms, start = 0 ms, CL = 1000 ms",
+    "Text S1 p. 5; model.m L3, L448-454; main.cpp L65-75",
+  "External ions & constants", "nao, cao, ko, r_gas, temp_k, faraday",
+    "140, 1.8, 5.4 mM; R = 8314 mJ/(mol*K), T = 310 K, F = 96485 C/mol",
+    "Text S1 p. 5; model.m L6-13; main.cpp L121-145",
+  "Cell geometry", "cell_len, cell_rad, pi_ord, rcg, f_vmyo, f_vnsr, f_vjsr, f_vss",
+    "L = 0.01 cm, r = 0.0011 cm, pi = 3.14, RCG = 2; fractions 0.68, 0.0552, 0.0048, 0.02",
+    "Text S1 p. 6; model.m L16-24; main.cpp L148-157",
+  "Fast & late INa", "gna, gnal; states m, hf, hs, j, hsp, jp, mL, hL, hLp",
+    "GNa = 75 mS/uF, GNaL = 0.0075 mS/uF (epi x 0.6)",
+    "Text S1 p. 6-8, 19; model.m L99-139; main.cpp L398-442",
+  "Transient outward Ito", "gto; states a, iF, iS, ap, iFp, iSp",
+    "Gto = 0.02 mS/uF (epi & M x 4.0; epi delta_epi inactivation speedup)",
+    "Text S1 p. 8-9, 19; model.m L141-176; main.cpp L444-485",
+  "L-type Ca2+ (ICaL/Na/K)", "pca; states d, ff, fs, fcaf, fcas, jca, nca, ffp, fcafp",
+    "PCa = 0.0001 cm/s (epi x 1.2, M x 2.5); PCap = 1.1*PCa; GHK fluxes",
+    "Text S1 p. 9-11, 19; model.m L178-229; main.cpp L487-540",
+  "IKr, IKs, IK1", "gkr, gks, gk1, pkna; states xrf, xrs, xs1, xs2, xk1",
+    "GKr = 0.046 (epi x 1.3, M x 0.8), GKs = 0.0034 (epi x 1.4), GK1 = 0.1908 (epi x 1.2, M x 1.3) mS/uF",
+    "Text S1 p. 11-12, 19; model.m L231-273; main.cpp L542-589",
+  "INaCa (80% myo, 20% ss)", "gncx, kna1..3, kasymm, wna, wca, wnaca, kcaon, kcaoff, qna, qca, km_ca_act",
+    "Gncx = 0.0008 uC/uF (epi x 1.1, M x 1.4); KmCaAct = 150e-6 mM",
+    "Text S1 p. 12-14, 19 + 2011-09-14 Publisher Note; model.m L275-371",
+  "INaK (Na+/K+ ATPase)", "pnak, k1p..k4m_nak, knai0, knao0, delta_nak, kki/kko, mgadp, mgatp, ...",
+    "Pnak = 30 uA/uF (epi x 0.9, M x 0.7); 4-state Post-Albers cycle",
+    "Text S1 p. 14-15, 19; model.m L373-423; main.cpp L690-744",
+  "Background & IpCa", "gkb, pnab, pcab, gpca, km_pca",
+    "GKb = 0.003 mS/uF (epi x 0.6), PNab = 3.75e-10 cm/s, PCab = 2.5e-8 cm/s, GpCa = 0.0005 uA/uF",
+    "Text S1 p. 15-16, 19; model.m L425-443; main.cpp L746-761",
+  "CaMKII signaling", "km_camk, a_camk, b_camk, camko, km_cam; state CaMKt",
+    "KmCaMK = 0.15, aCaMK = 0.05/ms, bCaMK = 0.00068/ms, CaMKo = 0.05, KmCaM = 0.0015 mM",
+    "Text S1 p. 16; model.m L74-83; main.cpp L136-140, 396-397",
+  "Diffusion, RyR, SERCA, Jtr", "tau_diff_*, bt_rel, a_rel_factor, jup_max, km_jup, dkm_plb, djup_camk, jleak_max, nsr_bar, tau_tr; states Jrelnp, Jrelp",
+    "tau_diff Na/K/Ca = 2/2/0.2 ms; bt = 4.75 ms (M Jrel x 1.7); Jup_max = 0.004375 mM/ms (epi x 1.3); tau_tr = 100 ms",
+    "Text S1 p. 16-19; model.m L464-510; main.cpp L770-812",
+  "Ca2+ buffers & ion ODEs", "cmdnmax, trpnmax, bsrmax, bslmax, csqnmax + Kms; states nai, nass, ki, kss, cai, cass, cansr, cajsr",
+    "CMDN = 0.05 mM (epi x 1.3), TRPN = 0.07, BSR = 0.047, BSL = 1.124, CSQN = 10.0 mM",
+    "Text S1 p. 18-19 + 2011-09-14 Publisher Note; model.m L515-545",
+  "Default initial conditions", "init_Vm .. init_CaMKt (41 states)",
+    "Single endocardial cell at 1 Hz steady-state diastole (Vm = -87.84 mV, Nai = 7.23 mM, Ki = 143.79 mM, Cai = 85.4 nM)",
+    "Text S1 p. 5"
+)
+
+source_trace |>
+  dplyr::rename(
+    "Model component" = Component,
+    "Parameters / states" = Parameters_or_States,
+    "Published values and units" = Published_Values_and_Units,
+    "Source location" = Source_Location
+  ) |>
+  knitr::kable(caption = "Source-trace summary of the ORd (2011) model components.")
+```
+
+## Dimensional analysis of the ODE system
+
+Every ODE right-hand side is verified below against the declared state and
+time (`ms`) units. Using membrane specific capacitance `Cm = 1 uF/cm^2`,
+`Acap` in `cm^2` equals total cell capacitance in `uF`, and `vcell = 1000 * pi * r^2 * L`
+converts `cm^3` (= `mL`) into `uL` (`10^-6 L`).
+
+```{r dimensional-analysis}
+dim_tbl <- tibble::tribble(
+  ~ODE, ~State_Units, ~RHS_Dimensional_Reduction, ~Resulting_Units,
+  "d/dt(Vm) = -Itot", "mV",
+    "I in uA/uF = (10^-6 C/s) / (10^-6 C/V) = V/s = mV/ms",
+    "mV/ms",
+  "Ohmic currents: G * (Vm - E)", "uA/uF",
+    "(mS/uF) * mV = (10^-3 A/V / 10^-6 F) * 10^-3 V = A/F = uA/uF = mV/ms",
+    "uA/uF (= mV/ms)",
+  "GHK currents: P * Phi", "uA/uF",
+    "(cm/s) * (C/mol) * mM = (10^-2 m/s)*(C/mol)*(mol/m^3) = 10^-2 A/m^2 = uA/cm^2 = uA/uF",
+    "uA/uF (= mV/ms)",
+  "d/dt(nai), d/dt(ki), d/dt(nass), d/dt(kss)", "mM",
+    "I * Acap / (F * v) = (uA/uF * uF) / (C/mol * uL) = (10^-6 C/s) / (C/mol * 10^-6 L) = mol/(L*s) = mM/ms; Jdiff = mM / ms",
+    "mM/ms",
+  "d/dt(cai), d/dt(cass)", "mM",
+    "Buffer factor B is unitless; divalent flux I*Acap/(2*F*v) gives mM/ms; Jup*(vnsr/vmyo), Jrel*(vjsr/vss), Jdiff give mM/ms",
+    "mM/ms",
+  "d/dt(cansr), d/dt(cajsr)", "mM",
+    "Jup, Jtr, Jrel in mM/ms; volume ratio vjsr/vnsr and Bcajsr are unitless",
+    "mM/ms",
+  "d/dt(gate) = (gate_inf - gate) / tau", "fraction",
+    "fraction / ms",
+    "1/ms",
+  "d/dt(nca) = anca * k2n - nca * km2n", "fraction",
+    "k2n = 1000 /ms (unitless anca), km2n = jca * 1 /ms",
+    "1/ms",
+  "d/dt(Jrelnp), d/dt(Jrelp)", "mM/ms",
+    "Jrel_inf in mM/ms divided by tau_rel in ms",
+    "mM/ms^2",
+  "d/dt(CaMKt)", "fraction",
+    "a_camk (1/ms) * fraction^2 - b_camk (1/ms) * fraction",
+    "1/ms"
+)
+
+dim_tbl |>
+  dplyr::rename(
+    "ODE / expression" = ODE,
+    "State unit" = State_Units,
+    "Dimensional reduction of RHS" = RHS_Dimensional_Reduction,
+    "RHS unit" = Resulting_Units
+  ) |>
+  knitr::kable(caption = "Term-by-term dimensional analysis of the 41-state ORd ODE system.")
+```
+
+# Simulation helpers
+
+Because the rectangular pacing pulse `Istim` lasts only `0.5 ms` out of each
+`300-4000 ms` cycle, an adaptive ODE solver (`liblsoda`) can take multi-millisecond
+steps during diastole and skip over a `0.5 ms` pulse unless it is informed of
+the pulse edges. Placing `evid = 2` (solver reset without changing states) at
+every stimulus start `k * CL` and end `k * CL + 0.5` guarantees exact pulse
+integration while preserving fast adaptive stepping during diastole.
+
+```{r helpers}
+# Override a subset of parameters on the compiled ui theta vector
+with_params <- function(...) {
+  p <- ui$theta
+  ov <- c(...)
+  if (length(ov) > 0) p[names(ov)] <- ov
+  p
+}
+
+# Build a multi-beat pacing event table with evid = 2 at every pulse boundary
+make_pace_ev <- function(cl, n_beats, save_last_n = 1L, stim_dur = 0.5) {
+  starts <- seq(0, (n_beats - 1L) * cl, by = cl)
+  resets <- data.frame(
+    time = sort(c(starts, starts + stim_dur)),
+    amt = 0,
+    evid = 2L,
+    cmt = 1L
+  )
+  t_last0 <- (n_beats - save_last_n) * cl
+  obs_times <- sort(unique(c(
+    seq(t_last0, n_beats * cl, by = 1.0),
+    unlist(lapply(seq(n_beats - save_last_n, n_beats - 1L), function(k) seq(k * cl, k * cl + 5, by = 0.05))),
+    unlist(lapply(seq(n_beats - save_last_n, n_beats - 1L), function(k) seq(k * cl + 5, k * cl + 50, by = 0.5)))
+  )))
+  obs <- data.frame(time = obs_times, amt = NA_real_, evid = 0L, cmt = 1L)
+  ev <- rbind(resets, obs)
+  ev[order(ev$time, -ev$evid), ]
+}
+
+# Compute action potential biomarkers following O'Hara et al. (2011) Methods p. 27
+# and main.cpp L874: t_start = time of max dVm/dt; APD90_ord crosses 0.9 * Vrest;
+# APD30/50/70/90_repol cross X% of complete repolarization from Vmax to Vrest.
+calc_ap_metrics <- function(df) {
+  vrest <- df$Vm[1]
+  vmax <- max(df$Vm)
+  dvdt <- diff(df$Vm) / diff(df$time)
+  idx_up <- which.max(dvdt)
+  dvdt_max <- dvdt[idx_up]
+  t_up <- df$time[idx_up]
+  t_pk <- df$time[which.max(df$Vm)]
+  after <- df[df$time > t_pk, ]
+
+  cross_time <- function(v_th) {
+    ix <- which(after$Vm <= v_th)[1]
+    if (is.na(ix)) return(NA_real_)
+    if (ix == 1L) return(after$time[1] - t_up)
+    t1 <- after$time[ix - 1L]
+    t2 <- after$time[ix]
+    v1 <- after$Vm[ix - 1L]
+    v2 <- after$Vm[ix]
+    t1 + (v_th - v1) * (t2 - t1) / (v2 - v1) - t_up
+  }
+
+  tibble::tibble(
+    Vrest_mV = vrest,
+    Vmax_mV = vmax,
+    dVdt_max_Vs = dvdt_max,
+    APD30_ms = cross_time(vrest + 0.70 * (vmax - vrest)),
+    APD50_ms = cross_time(vrest + 0.50 * (vmax - vrest)),
+    APD70_ms = cross_time(vrest + 0.30 * (vmax - vrest)),
+    APD90_repol_ms = cross_time(vrest + 0.10 * (vmax - vrest)),
+    APD90_ord_ms = cross_time(0.90 * vrest),
+    Cai_diast_nM = min(df$cai) * 1e6,
+    Cai_peak_nM = max(df$cai) * 1e6,
+    Nai_mM = tail(df$nai, 1)
+  )
+}
+```
+
+# Steady-state, perturbation-recovery, and charge-conservation checks
+
+## 1. Quiescent resting stability and 1 Hz periodic steady-state hold
+
+Without external stimulation (`stim_amp = 0`), the endocardial myocyte must
+hold its resting membrane potential stably near `-87.8 mV` with no spontaneous
+depolarization. Under 1 Hz pacing (`stim_cl = 1000 ms`) starting from the
+Text S1 p. 5 diastolic initial conditions, one complete action potential must
+return every intracellular ion concentration and resting voltage back to the
+initial state.
+
+```{r steady-state-check}
+# A. Quiescent hold for 10,000 ms (10 s) with stim_amp = 0
+ev_q <- rxode2::et(time = seq(0, 10000, by = 50))
+sim_q <- as.data.frame(rxode2::rxSolve(
+  ui, ev_q, params = with_params(stim_amp = 0),
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+))
+
+# B. Single 1 Hz beat from Text S1 p. 5 steady-state diastolic initial conditions
+ev_1b <- make_pace_ev(cl = 1000, n_beats = 1L, save_last_n = 1L)
+sim_1b <- as.data.frame(rxode2::rxSolve(
+  ui, ev_1b,
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+))
+
+ss_tbl <- tibble::tibble(
+  State = c("Vm (mV)", "nai (mM)", "ki (mM)", "cai (nM)", "cass (nM)", "cansr (mM)", "cajsr (mM)", "CaMKt (fraction)"),
+  Text_S1_t0 = c(-87.84, 7.23, 143.79, 85.4, 84.3, 1.61, 1.56, 0.0124065),
+  End_of_1Hz_Beat = c(
+    tail(sim_1b$Vm, 1), tail(sim_1b$nai, 1), tail(sim_1b$ki, 1),
+    tail(sim_1b$cai, 1) * 1e6, tail(sim_1b$cass, 1) * 1e6,
+    tail(sim_1b$cansr, 1), tail(sim_1b$cajsr, 1), tail(sim_1b$CaMKt, 1)
+  )
+) |>
+  dplyr::mutate(Pct_Diff = 100 * (End_of_1Hz_Beat - Text_S1_t0) / abs(Text_S1_t0))
+
+# Deterministic validation assertions
+stopifnot(
+  all(sim_q$Vm > -89 & sim_q$Vm < -86),
+  abs(tail(sim_q$Vm, 1) - sim_q$Vm[1]) < 0.1,
+  abs(tail(sim_1b$Vm, 1) - (-87.84)) < 0.05,
+  abs(tail(sim_1b$nai, 1) - 7.23) < 0.01,
+  abs(tail(sim_1b$ki, 1) - 143.79) < 0.01,
+  max(abs(ss_tbl$Pct_Diff)) < 0.5
+)
+
+ss_tbl |>
+  dplyr::rename(
+    "State variable" = State,
+    "Text S1 p. 5 (t = 0)" = Text_S1_t0,
+    "End of 1 Hz beat (t = 1000 ms)" = End_of_1Hz_Beat,
+    "Difference (%)" = Pct_Diff
+  ) |>
+  knitr::kable(digits = 4, caption = "1 Hz periodic steady-state preservation from Text S1 p. 5 diastolic initial conditions.")
+```
+
+## 2. Perturbation-recovery check
+
+Displacing resting membrane potential by `-10 mV` (`-97.84 mV`) or `+10 mV`
+(`-77.84 mV`, subthreshold) under quiescence confirms that the resting
+potential is an asymptotically stable attractor: both trajectories relax back
+to `-87.84 mV` within 200 ms.
+
+```{r perturbation-recovery}
+ev_pert <- rxode2::et(time = seq(0, 200, by = 1))
+pert_df <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_Vm = -97.84), rtol = 1e-8, atol = 1e-10)) |>
+    dplyr::mutate(Perturbation = "Hyperpolarized (-97.84 mV)"),
+  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_Vm = -87.84), rtol = 1e-8, atol = 1e-10)) |>
+    dplyr::mutate(Perturbation = "Baseline (-87.84 mV)"),
+  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_Vm = -77.84), rtol = 1e-8, atol = 1e-10)) |>
+    dplyr::mutate(Perturbation = "Depolarized (-77.84 mV)")
+)
+
+end_pert <- pert_df |>
+  dplyr::filter(time == 200)
+stopifnot(max(abs(end_pert$Vm - (-87.84))) < 0.05)
+
+ggplot(pert_df, aes(x = time, y = Vm, colour = Perturbation)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (ms)",
+    y = "Membrane voltage Vm (mV)",
+    title = "Quiescent resting-potential perturbation recovery",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## 3. Charge-conservation invariant (Hund-Rudy conservation law)
+
+Because the stimulus current is carried by `K+` ions (Text S1 p. 5, following
+Hund et al.), every ionic current entering `d/dt(Vm)` has an exact
+stoichiometric counterpart in the intracellular ion mass balances (`nai`,
+`nass`, `ki`, `kss`, buffered `cai`, buffered `cass`, `cansr`, and buffered
+`cajsr`). Total intracellular charge per unit capacitance plus transmembrane
+voltage is therefore an exact algebraic invariant of the 41-ODE system:
+
+$$Q_{\text{tot}}(t) = V_m(t) - \frac{F}{A_{\text{cap}}} \Bigl[
+  v_{\text{myo}}([\text{Na}^+]_i + [\text{K}^+]_i + 2[\text{Ca}^{2+}]_{i,\text{tot}})
+  + v_{\text{ss}}([\text{Na}^+]_{\text{ss}} + [\text{K}^+]_{\text{ss}} + 2[\text{Ca}^{2+}]_{\text{ss,tot}})
+  + 2 v_{\text{nsr}}[\text{Ca}^{2+}]_{\text{nsr}}
+  + 2 v_{\text{jsr}}[\text{Ca}^{2+}]_{\text{jsr,tot}}
+\Bigr]$$
+
+where total (free + bound) Ca2+ in each buffered pool is
+`[Ca]_tot = [Ca] + sum_k (Bmax_k * [Ca] / (Km_k + [Ca]))`. Checking that
+`Q_tot(t)` stays constant across a full action potential (including the
+`-80 uA/uF` stimulus pulse and `+128 mV` upstroke) simultaneously verifies
+every current sign, valence factor, exchanger/pump stoichiometry, buffer
+derivative, and compartment volume ratio.
+
+```{r charge-conservation}
+th <- ui$theta
+vcell <- 1000 * th["pi_ord"] * th["cell_rad"]^2 * th["cell_len"]
+Ageo <- 2 * th["pi_ord"] * th["cell_rad"]^2 + 2 * th["pi_ord"] * th["cell_rad"] * th["cell_len"]
+Acap <- th["rcg"] * Ageo
+vmyo <- th["f_vmyo"] * vcell
+vnsr <- th["f_vnsr"] * vcell
+vjsr <- th["f_vjsr"] * vcell
+vss <- th["f_vss"] * vcell
+F_const <- th["faraday"]
+
+cai_tot <- sim_1b$cai +
+  th["cmdnmax"] * sim_1b$cai / (th["km_cmdn"] + sim_1b$cai) +
+  th["trpnmax"] * sim_1b$cai / (th["km_trpn"] + sim_1b$cai)
+cass_tot <- sim_1b$cass +
+  th["bsrmax"] * sim_1b$cass / (th["km_bsr"] + sim_1b$cass) +
+  th["bslmax"] * sim_1b$cass / (th["km_bsl"] + sim_1b$cass)
+cajsr_tot <- sim_1b$cajsr +
+  th["csqnmax"] * sim_1b$cajsr / (th["km_csqn"] + sim_1b$cajsr)
+
+Q_ion_mV <- (F_const / Acap) * (
+  vmyo * (sim_1b$nai + sim_1b$ki + 2 * cai_tot) +
+    vss * (sim_1b$nass + sim_1b$kss + 2 * cass_tot) +
+    2 * vnsr * sim_1b$cansr +
+    2 * vjsr * cajsr_tot
+)
+Q_drift_mV <- (sim_1b$Vm - Q_ion_mV) - (sim_1b$Vm[1] - Q_ion_mV[1])
+max_charge_drift_mV <- max(abs(Q_drift_mV))
+
+stopifnot(max_charge_drift_mV < 1e-4)
+cat(sprintf("Max charge-conservation drift across 1000 ms AP (128 mV swing): %.3e mV\n", max_charge_drift_mV))
+```
+
+# Replication of published figures and benchmarks
+
+## 1. Transmural heterogeneity and official C++ steady-state comparison (Figure 10E-F)
+
+O'Hara et al. (2011) derived epicardial (`celltype = 1`) and mid-myocardial M
+(`celltype = 2`) cell models from the endocardial (`celltype = 0`) base model
+using transmural mRNA/protein scaling factors (Text S1 p. 19). Below we pace
+each cell type from the official `main.cpp` cold-start initial conditions for
+500 beats at 1 Hz (`CL = 1000 ms`) and compare our `rxode2` solution directly
+against the authors' published C++ code (`main.cpp`, 1000 beats at 1 Hz).
+
+```{r figure-10-transmural}
+cold_ic <- c(
+  init_Vm = -87.5, init_nai = 7, init_nass = 7, init_ki = 145, init_kss = 145,
+  init_cai = 1e-4, init_cass = 1e-4, init_cansr = 1.2, init_cajsr = 1.2,
+  init_m = 0, init_hf = 1, init_hs = 1, init_j = 1, init_hsp = 1, init_jp = 1,
+  init_mL = 0, init_hL = 1, init_hLp = 1,
+  init_a = 0, init_iF = 1, init_iS = 1, init_ap = 0, init_iFp = 1, init_iSp = 1,
+  init_d = 0, init_ff = 1, init_fs = 1, init_fcaf = 1, init_fcas = 1,
+  init_jca = 1, init_nca = 0, init_ffp = 1, init_fcafp = 1,
+  init_xrf = 0, init_xrs = 0, init_xs1 = 0, init_xs2 = 0, init_xk1 = 1,
+  init_Jrelnp = 0, init_Jrelp = 0, init_CaMKt = 0
+)
+
+ev_tm <- make_pace_ev(cl = 1000, n_beats = 300L, save_last_n = 1L)
+tm_labels <- c("Endocardial (celltype = 0)", "Epicardial (celltype = 1)", "M cell (celltype = 2)")
+
+tm_sims <- lapply(0:2, function(ct) {
+  p <- ui$theta
+  p[names(cold_ic)] <- cold_ic
+  p["celltype"] <- ct
+  s <- as.data.frame(rxode2::rxSolve(ui, ev_tm, params = p, rtol = 1e-7, atol = 1e-9, maxsteps = 5e6))
+  last <- s[s$time >= 299000, ]
+  last$time <- last$time - 299000
+  last$CellType <- tm_labels[ct + 1L]
+  last
+})
+tm_df <- dplyr::bind_rows(tm_sims)
+
+tm_metrics <- dplyr::bind_rows(lapply(tm_sims, function(d) {
+  calc_ap_metrics(d) |>
+    dplyr::mutate(CellType = d$CellType[1], .before = 1)
+})) |>
+  dplyr::mutate(
+    # Official authors' C++ code (main.cpp, 1000 beats at CL = 1000 ms)
+    Cpp_Ref_APD90_ms = c(272.10, 231.33, 333.53),
+    Diff_pct = 100 * (APD90_ord_ms - Cpp_Ref_APD90_ms) / Cpp_Ref_APD90_ms
+  )
+
+# Transmural ordering: Epi < Endo < M; agreement with official C++ reference < 2%
+stopifnot(
+  tm_metrics$APD90_ord_ms[2] < tm_metrics$APD90_ord_ms[1],
+  tm_metrics$APD90_ord_ms[1] < tm_metrics$APD90_ord_ms[3],
+  max(abs(tm_metrics$Diff_pct)) < 2.0
+)
+
+tm_metrics |>
+  dplyr::select(CellType, Vrest_mV, Vmax_mV, dVdt_max_Vs, APD50_ms, APD90_ord_ms, Cpp_Ref_APD90_ms, Diff_pct, Cai_peak_nM, Nai_mM) |>
+  dplyr::rename(
+    "Cell type" = CellType,
+    "Vrest (mV)" = Vrest_mV,
+    "Vmax (mV)" = Vmax_mV,
+    "Max dV/dt (V/s)" = dVdt_max_Vs,
+    "APD50 (ms)" = APD50_ms,
+    "APD90 rxode2 (ms)" = APD90_ord_ms,
+    "APD90 C++ ref (ms)" = Cpp_Ref_APD90_ms,
+    "Diff (%)" = Diff_pct,
+    "Peak [Ca2+]i (nM)" = Cai_peak_nM,
+    "[Na+]i (mM)" = Nai_mM
+  ) |>
+  knitr::kable(digits = 2, caption = "1 Hz transmural action potential biomarkers compared against the authors' official C++ code (main.cpp).")
+```
+
+```{r figure-10-plot, fig.cap = "Replicates Figure 10F of O'Hara et al. (2011): transmural human ventricular action potentials and intracellular Ca2+ transients at 1 Hz (CL = 1000 ms). Epicardial cells exhibit the characteristic phase-1 Ito notch and shortest APD90; M cells have the longest APD90."}
+p_tm_ap <- ggplot(dplyr::filter(tm_df, time <= 500), aes(x = time, y = Vm, colour = CellType)) +
+  geom_line(linewidth = 0.85) +
+  labs(x = "Time (ms)", y = "Vm (mV)", title = "Transmural action potentials (1 Hz)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p_tm_ca <- ggplot(dplyr::filter(tm_df, time <= 600), aes(x = time, y = cai * 1e6, colour = CellType)) +
+  geom_line(linewidth = 0.85) +
+  labs(x = "Time (ms)", y = "[Ca2+]i (nM)", title = "Intracellular Ca2+ transients (1 Hz)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p_tm_ap
+p_tm_ca
+```
+
+## 2. Rate dependence of endocardial AP morphology and APD (Figures 6A and 7A)
+
+Endocardial myocytes are paced across physiological cycle lengths
+`CL = 300, 500, 1000, and 2000 ms` (50 beats each from the 1 Hz steady state)
+to demonstrate steady-state APD shortening at faster rates and the gradual
+repolarization trajectory from APD30 to APD90 (Figures 6A and 7A-C).
+
+```{r figure-6-7-rate}
+cls <- c(300, 500, 1000, 2000)
+rate_sims <- lapply(cls, function(cl) {
+  ev_r <- make_pace_ev(cl = cl, n_beats = 50L, save_last_n = 1L)
+  s <- as.data.frame(rxode2::rxSolve(
+    ui, ev_r, params = with_params(stim_cl = cl),
+    rtol = 1e-7, atol = 1e-9, maxsteps = 2e6
+  ))
+  last <- s[s$time >= 49 * cl, ]
+  last$time <- last$time - 49 * cl
+  last$CL_ms <- cl
+  last$CL_label <- paste0("CL = ", cl, " ms")
+  last
+})
+rate_df <- dplyr::bind_rows(rate_sims)
+
+rate_metrics <- dplyr::bind_rows(lapply(rate_sims, function(d) {
+  calc_ap_metrics(d) |>
+    dplyr::mutate(CL_ms = d$CL_ms[1], .before = 1)
+}))
+
+# APD90 shortens monotonically as CL decreases from 2000 to 300 ms
+stopifnot(all(diff(rate_metrics$APD90_ord_ms) > 0))
+
+rate_metrics |>
+  dplyr::select(CL_ms, APD30_ms, APD50_ms, APD70_ms, APD90_ord_ms, Cai_peak_nM, Nai_mM) |>
+  dplyr::rename(
+    "Cycle length (ms)" = CL_ms,
+    "APD30 (ms)" = APD30_ms,
+    "APD50 (ms)" = APD50_ms,
+    "APD70 (ms)" = APD70_ms,
+    "APD90 (ms)" = APD90_ord_ms,
+    "Peak [Ca2+]i (nM)" = Cai_peak_nM,
+    "[Na+]i (mM)" = Nai_mM
+  ) |>
+  knitr::kable(digits = 1, caption = "Rate dependence of endocardial APD30-90, peak [Ca2+]i, and [Na+]i (50 beats per CL).")
+```
+
+```{r figure-6-7-plot, fig.cap = "Replicates Figures 6A and 7A of O'Hara et al. (2011): endocardial action potential waveforms (top) and APD30-90 rate dependence across pacing cycle lengths (bottom)."}
+ggplot(dplyr::filter(rate_df, time <= 350), aes(x = time, y = Vm, colour = factor(CL_label, levels = paste0("CL = ", cls, " ms")))) +
+  geom_line(linewidth = 0.85) +
+  labs(
+    x = "Time (ms)",
+    y = "Membrane voltage Vm (mV)",
+    title = "Endocardial action potential rate dependence (Figure 6A)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+rate_long <- rate_metrics |>
+  dplyr::select(CL_ms, APD30_ms, APD50_ms, APD70_ms, APD90_ord_ms) |>
+  tidyr::pivot_longer(-CL_ms, names_to = "Metric", values_to = "APD_ms") |>
+  dplyr::mutate(Metric = factor(
+    Metric,
+    levels = c("APD90_ord_ms", "APD70_ms", "APD50_ms", "APD30_ms"),
+    labels = c("APD90", "APD70", "APD50", "APD30")
+  ))
+
+ggplot(rate_long, aes(x = CL_ms, y = APD_ms, colour = Metric)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(size = 2) +
+  labs(
+    x = "Pacing cycle length CL (ms)",
+    y = "Action potential duration (ms)",
+    title = "Endocardial APD30-90 rate dependence (Figure 7A)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## 3. Channel-specific pharmacological blockers (Figure 8A)
+
+Following Methods p. 27 and Figure 8A of O'Hara et al. (2011), we simulate
+the six selective channel-block experiments in endocardial cells at 1 Hz:
+E-4031 (`70% IKr` block), HMR-1556 (`90% IKs` block), nisoldipine (`90% ICaL`
+block), BaCl2 (`90% IK1` block), ryanodine (`90% RyR` block), and mexiletine
+(`90% late INa` block).
+
+```{r figure-8-blockers}
+ev_blk <- make_pace_ev(cl = 1000, n_beats = 20L, save_last_n = 1L)
+blk_defs <- list(
+  "Control" = numeric(0),
+  "E-4031 (70% IKr block)" = c(gkr = 0.3 * 0.046),
+  "HMR-1556 (90% IKs block)" = c(gks = 0.1 * 0.0034),
+  "Nisoldipine (90% ICaL block)" = c(pca = 0.1 * 0.0001),
+  "BaCl2 (90% IK1 block)" = c(gk1 = 0.1 * 0.1908),
+  "Ryanodine (90% RyR block)" = c(a_rel_factor = 0.1 * 0.5),
+  "Mexiletine (90% late INa block)" = c(gnal = 0.1 * 0.0075)
+)
+
+blk_sims <- lapply(names(blk_defs), function(nm) {
+  p <- do.call(with_params, as.list(blk_defs[[nm]]))
+  s <- as.data.frame(rxode2::rxSolve(ui, ev_blk, params = p, rtol = 1e-7, atol = 1e-9, maxsteps = 1e6))
+  last <- s[s$time >= 19000, ]
+  last$time <- last$time - 19000
+  last$Condition <- nm
+  last
+})
+blk_df <- dplyr::bind_rows(blk_sims)
+
+blk_metrics <- dplyr::bind_rows(lapply(blk_sims, function(d) {
+  calc_ap_metrics(d) |>
+    dplyr::mutate(Condition = d$Condition[1], .before = 1)
+}))
+ctrl_apd90 <- blk_metrics$APD90_ord_ms[blk_metrics$Condition == "Control"]
+blk_metrics <- blk_metrics |>
+  dplyr::mutate(Delta_APD90_ms = APD90_ord_ms - ctrl_apd90)
+
+# Assert qualitative pharmacological directions matching Figure 8A
+get_d <- function(cond) blk_metrics$Delta_APD90_ms[blk_metrics$Condition == cond]
+stopifnot(
+  get_d("E-4031 (70% IKr block)") > 150,
+  get_d("HMR-1556 (90% IKs block)") > 5,
+  get_d("Nisoldipine (90% ICaL block)") < -50,
+  get_d("BaCl2 (90% IK1 block)") > 30,
+  get_d("Ryanodine (90% RyR block)") < -5,
+  get_d("Mexiletine (90% late INa block)") < -10
+)
+
+blk_metrics |>
+  dplyr::select(Condition, APD50_ms, APD90_ord_ms, Delta_APD90_ms, Cai_peak_nM) |>
+  dplyr::rename(
+    "Pharmacological condition" = Condition,
+    "APD50 (ms)" = APD50_ms,
+    "APD90 (ms)" = APD90_ord_ms,
+    "Delta APD90 vs. Control (ms)" = Delta_APD90_ms,
+    "Peak [Ca2+]i (nM)" = Cai_peak_nM
+  ) |>
+  knitr::kable(digits = 1, caption = "Endocardial 1 Hz APD and Ca2+ response to selective channel blockers (Figure 8A).")
+```
+
+```{r figure-8-plot, fig.cap = "Replicates Figure 8A of O'Hara et al. (2011): endocardial action potentials at CL = 1000 ms under selective block of IKr, IKs, ICaL, IK1, RyR, and late INa."}
+ggplot(dplyr::filter(blk_df, time <= 600), aes(x = time, y = Vm, colour = Condition)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (ms)",
+    y = "Membrane voltage Vm (mV)",
+    title = "Effects of selective ion-channel blockers on 1 Hz endocardial AP (Figure 8A)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## 4. Early afterdepolarizations under slow pacing and IKr block (Figure 11A)
+
+A signature validation of the ORd model is its ability to reproduce the
+human myocyte early afterdepolarization (EAD) experiments of Guo et al.
+(Figure 11A): slow pacing (`CL = 4000 ms`) combined with `85% IKr` block
+(corresponding to 0.1 uM dofetilide) produces a prominent EAD driven by
+`ICaL` reactivation during the prolonged plateau, whereas slow pacing alone
+does not.
+
+```{r figure-11-ead, fig.cap = "Replicates Figure 11A-B of O'Hara et al. (2011): slow pacing (CL = 4000 ms) with 85% IKr block (0.1 uM dofetilide) induces a large early afterdepolarization (EAD), whereas slow pacing alone repolarizes smoothly."}
+ev_ead <- make_pace_ev(cl = 4000, n_beats = 150L, save_last_n = 1L)
+
+sim_ead_ctrl <- as.data.frame(rxode2::rxSolve(
+  ui, ev_ead, params = with_params(stim_cl = 4000),
+  rtol = 1e-7, atol = 1e-9, maxsteps = 2e6
+))
+last_ctrl <- sim_ead_ctrl[sim_ead_ctrl$time >= 149 * 4000, ]
+last_ctrl$time <- last_ctrl$time - 149 * 4000
+last_ctrl$Regimen <- "Control (CL = 4000 ms)"
+
+sim_ead_dof <- as.data.frame(rxode2::rxSolve(
+  ui, ev_ead, params = with_params(stim_cl = 4000, gkr = 0.15 * 0.046),
+  rtol = 1e-7, atol = 1e-9, maxsteps = 2e6
+))
+last_dof <- sim_ead_dof[sim_ead_dof$time >= 149 * 4000, ]
+last_dof$time <- last_dof$time - 149 * 4000
+last_dof$Regimen <- "85% IKr block (dofetilide 0.1 uM, CL = 4000 ms)"
+
+# Detect EAD: positive secondary upstroke (dVm/dt > 0.05 V/s) after t > 100 ms while Vm > -60 mV
+max_late_dvdt <- function(d) {
+  dv <- diff(d$Vm) / diff(d$time)
+  tm <- d$time[-1]
+  vm <- d$Vm[-1]
+  max(dv[tm > 100 & vm > -60])
+}
+dv_ctrl <- max_late_dvdt(last_ctrl)
+dv_dof <- max_late_dvdt(last_dof)
+stopifnot(dv_ctrl < 0, dv_dof > 0.2)
+
+ead_df <- dplyr::bind_rows(last_ctrl, last_dof)
+ggplot(dplyr::filter(ead_df, time <= 1600), aes(x = time, y = Vm, colour = Regimen)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (ms)",
+    y = "Membrane voltage Vm (mV)",
+    title = "Early afterdepolarization (EAD) with 85% IKr block at CL = 4000 ms (Figure 11A)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Author published code vs. Text S1 text.** Following package policy that
+  the authors' published simulation code outranks printed equations where minor
+  rounding or typographical discrepancies exist, this implementation matches the
+  official Rudy Lab MATLAB (`model.m`) and C++ (`main.cpp`) files verbatim:
+  1. `tau_h,slow` uses `0.009794` (`model.m` L105, `main.cpp` L405; Text S1 p. 6 prints `0.009764`).
+  2. `tau_a` uses `18.4099` and `29.3814` (`model.m` L143, `main.cpp` L445; Text S1 p. 8 rounds to `18.41` and `29.38`).
+  3. `tau_i,slow` uses `1.780e-8` (`model.m` L152, `main.cpp` L458; Text S1 p. 8 prints `1.7808e-8`).
+  4. Cylindrical cell geometry (`vcell`, `Ageo`) uses literal `pi_ord = 3.14` (`model.m` L18-19, `main.cpp` L150-151).
+* **Errata and publisher notices (checked 2026-12-19).**
+  1. PLOS Publisher's Note (2011-09-14) corrected three Text S1 typos: `IKur` replaced by `IKb` in `d[K+]i/dt`, `INa + INaL` meaning `INa,fast + INa,late` in `d[Na+]i/dt`, and `GNaCa` units corrected to `uC/uF`. All three were already correct in the official code and are used here.
+  2. PLOS Publisher's Note (2012-11-28) confirmed that the final model uses fixed `Aff = 0.6` (matching Text S1 and official code); only one subplot of Figure 1C had plotted an earlier formulation.
+  3. PLOS Publisher's Note (2013-09-09) corrected the ordering of ten Tusscher-Panfilov (TP) comparison curves in Figure 18A; ORd model equations were unaffected.
+  4. Reader comment by Michael Clerx (2024-03-07) noted two minor issues in the published `INaK` algebra (`b2` vs. `b1` in the second term of `x1`, and `[H+] = 1e-7 mM` corresponding to pH 10 rather than `1e-4 mM` for pH 7), neither of which materially alters baseline behaviour. Both are preserved exactly as in O'Hara et al. (2011) `model.m`/`main.cpp` so that published simulations are reproduced faithfully.
+* **Removable GHK singularity at `Vm = 0`.** The five Goldman-Hodgkin-Katz
+  expressions (`PhiCaL`, `PhiCaNa`, `PhiCaK`, `INab`, `ICab`) contain
+  `vfrt / (exp(vfrt) - 1)`, which is `0/0` at exact `Vm = 0`. For
+  `|vfrt| < 1e-5` (within `~0.00027 mV` of zero), the model evaluates the
+  second-order Taylor series `1 - vfrt/2 + vfrt^2/12` (relative error
+  `< 1e-16`), ensuring smooth adaptive integration across `Vm = 0`.
+* **Stimulus pulse integration.** Periodic rectangular stimulation (`-80 uA/uF`
+  for `0.5 ms` every `stim_cl` ms) is evaluated inside `model()` so that `Istim`
+  enters both `d/dt(Vm)` and `d/dt(ki)` with exact K+ charge conservation. For
+  multi-beat simulations with adaptive solvers (`liblsoda`), supply `evid = 2`
+  event rows at each pulse boundary (`k * CL` and `k * CL + 0.5`), or set
+  `hmax <= 0.25`, so the solver never steps over a `0.5 ms` pulse.
+* **SI unit equivalents in `ini()` labels.** Package unit-slot validation uses
+  SI base symbols (`V`, `s`, `m`, `mol`, `J`, `K`, `Hz`, `M`), so
+  electrophysiology units are written in exact SI equivalents inside the
+  trailing unit slot while retaining the paper's original notation in the
+  description (`1 uA/uF = 1 mV/ms`, `1 mS/uF = 1/ms`, `1 uC/uF = 1 V`,
+  `1 C/mol = 1 J/(V*mol)`).
+* **Deterministic QSP model (no PKNCA).** The model has no systemic drug
+  dosing, no between-subject variability, and no residual error; validation
+  uses steady-state hold, perturbation recovery, charge conservation,
+  official C++ reference comparison, transmural heterogeneity, channel-block
+  pharmacology, and EAD induction rather than PKNCA.
