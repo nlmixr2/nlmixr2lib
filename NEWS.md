@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Devasia 2021 177Lu-DOTATATE kidney time-activity ([doi:10.2967/jnumed.120.256255](https://doi.org/10.2967/jnumed.120.256255)) -- adults with neuroendocrine tumors imaged by SPECT/CT after peptide receptor radionuclide therapy (registers the parameter `ltiainv_kidney`).
+- Add Dreesen 2019 infliximab PK and endoscopic-improvement exposure-response ([doi:10.1111/bcp.13859](https://doi.org/10.1111/bcp.13859)) -- adults with ulcerative colitis during induction therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
