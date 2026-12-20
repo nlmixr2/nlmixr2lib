@@ -8920,6 +8920,8 @@ navbar:
         href: articles/Willmann_2021_rivaroxaban.html
       - text: "Rivaroxaban (Willmann 2022)"
         href: articles/Willmann_2022_rivaroxaban.html
+      - text: "Rivaroxaban (Zhang 2023)"
+        href: articles/Zhang_2023_rivaroxaban.html
       - text: "Rivaroxaban human (Ngo 2023)"
         href: articles/Ngo_2023_rivaroxaban.html
       - text: "Rivaroxaban rat (Ngo 2023)"
@@ -15116,6 +15118,7 @@ articles:
   - articles/Zhang_2023_aztreonam_amoxicillin_clavulanate
   - articles/Zhang_2023_brazikumab
   - articles/Zhang_2023_covid19_viral_dynamics
+  - articles/Zhang_2023_rivaroxaban
   - articles/Zhang_2023_valproic_acid_protein_binding
   - articles/Zhang_2024_XZP5610
   - articles/Zhang_2024_aripiprazole
