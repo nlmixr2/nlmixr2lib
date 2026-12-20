@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Wang 2009 NSCLC tumor size and overall survival models ([doi:10.1038/clpt.2009.64](https://doi.org/10.1038/clpt.2009.64)) -- nine treatment-specific dynamic tumor-size models (including two-subpopulation shrinkage mixtures for placebo and erlotinib) and six parametric log-normal AFT overall-survival models (first-line, second-line treatment, and second-line placebo; included and excluded populations) across four FDA NSCLC registration trials.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
