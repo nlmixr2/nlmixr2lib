@@ -1,0 +1,688 @@
+---
+title: "Vancomycin (Wang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Wang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2020_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2020_vancomycin"))$description`
+* Article: [Pharmacotherapy 2020;40(12):1201-1209](https://doi.org/10.1002/phar.2473)
+
+# Population
+
+Wang et al. (2020) conducted a retrospective therapeutic drug monitoring (TDM)
+population pharmacokinetic study of intravenous vancomycin in 92 Chinese
+pediatric patients with hematological malignancies treated between February 2017
+and December 2018 at the Children's Hospital, Zhejiang University School of
+Medicine (Hangzhou, Zhejiang, China; Table 1). Eligible children were younger
+than 18 years (excluding neonates aged 28 days or younger), had suspected or
+documented Gram-positive bacterial infections, had at least one steady-state
+vancomycin trough concentration, were not receiving renal replacement therapy,
+and received vancomycin for at least 24 hours.
+
+Across the 92 patients (51 male [55.4%], 41 female [44.6%]; 73 [79.3%] with
+acute leukemia), age had a mean (SD) of 7.5 (3.8) years and median (range) of
+7.0 (0.4-17.1) years; actual body weight had a mean (SD) of 26.4 (12.6) kg and
+median (range) of 24.3 (7.0-70.0) kg; and Schwartz-formula estimated glomerular
+filtration rate (eGFR) had a mean (SD) of 144.9 (35.8) mL/min/1.73 m^2 and
+median (range) of 139.0 (58.9-247.3) mL/min/1.73 m^2. Vancomycin was infused
+intravenously over 60 minutes at an initial dose of 40-60 mg/kg/day divided
+2-4 times daily (observed daily dose mean 53.5 [SD 13.5] mg/kg/day, median 52.1
+[range 24.4-95.1] mg/kg/day). A total of 144 serum concentrations (141 troughs
+at 8.6 +/- 1.5 h post-dose, mean 7.5 +/- 5.8 mg/L, median 5.9 [range 3.0-49.1]
+mg/L; 3 peaks at 1.5 +/- 0.6 h post-dose: 27.8, 32.9, and 18.87 mg/L) were
+measured by chemiluminescent microparticle immunoassay (ARCHITECT i2000SR,
+Abbott; linear range 3-100 mg/L; observations below 3.0 mg/L were excluded).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Wang_2020_vancomycin"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Wang_2020_vancomycin.R`. The table below
+collects every structural equation and `ini()` parameter in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CLp`) | `log(4.18)` L/h (RSE 7%; bootstrap median 4.21, 95% CI 2.61-4.92) | Wang 2020 Table 2 (p. 1206), Eq. 13 (p. 1205), Abstract (p. 1201) |
+| `lvc` (`Vp`) | `log(22.3)` L (RSE 13.60%; bootstrap median 22.57, 95% CI 9.48-30.42) | Wang 2020 Table 2 (p. 1206), Results (p. 1205), Abstract (p. 1201) |
+| `e_crcl_cl` | `0.741` (RSE 16.10%; bootstrap median 0.73, 95% CI 0.41-0.95) | Wang 2020 Table 2 (p. 1206), Eq. 13 (p. 1205) |
+| `hill_cl` (`gamma`) | `-0.856` (RSE 65.30%; bootstrap median -0.88, 95% CI -125.1 to -0.21) | Wang 2020 Table 2 (p. 1206), Eq. 11 (p. 1204), Eq. 13 (p. 1205) |
+| `k50_cl` (`k50`) | `6.53` kg (RSE 104%; bootstrap median 6.34, 95% CI 0.04-19.49) | Wang 2020 Table 2 (p. 1206), Eq. 11 (p. 1204), Eq. 13 (p. 1205) |
+| `etalcl` | `log(1 + 0.257^2)` = `0.06396` (25.7% CV, RSE 18%; bootstrap median 24.29%, 95% CI 10.92-34.01%) | Wang 2020 Table 2 (p. 1206), Eq. 2 (p. 1203) |
+| `expSd` | `0.2696` (26.96%, RSE 24.2%; bootstrap median 27.00%, 95% CI 19.52-35.44%) | Wang 2020 Table 2 (p. 1206), Eq. 4 (p. 1203), Results (p. 1205) |
+| `k_cl <- WT^hill_cl / (WT^hill_cl + k50_cl^hill_cl)` | n/a | Wang 2020 Eq. 11 (p. 1204), Eq. 13 (p. 1205) |
+| `cl <- exp(lcl + etalcl) * (CRCL / 145)^e_crcl_cl * (WT / 25)^k_cl` | Reference `CRCL = 145` mL/min/1.73 m^2, `WT = 25` kg | Wang 2020 Eq. 2 (p. 1203), Eq. 13 (p. 1205), Table 2 footnote (p. 1206) |
+| `d/dt(central) <- -kel * central` | One-compartment IV infusion (60 min) with first-order elimination | Wang 2020 Methods (p. 1202-1203) |
+| `Cc <- central / vc; Cc ~ lnorm(expSd)` | Exponential residual error `Y = IPRED * exp(eps)` | Wang 2020 Eq. 4 (p. 1203), Results (p. 1205) |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Below we construct
+two virtual validation designs:
+
+1. **Deterministic Table 3 reference grid** covering all 24 combinations of
+   body weight (`10, 20, 30, 40 kg`), Schwartz eGFR (`50, 100, 150 mL/min/1.73 m^2`),
+   and target concentration (`10, 15 mg/L`) reported in Wang 2020 Table 3.
+2. **Stochastic virtual pediatric cohorts** (`n = 100` subjects per regimen,
+   below the 200-per-arm cap) whose body-weight and eGFR distributions match
+   Wang 2020 Table 1 (actual body weight median ~24.3 kg, range 7.0-70.0 kg;
+   eGFR mean ~144.9 mL/min/1.73 m^2, SD ~35.8, range 58.9-247.3 mL/min/1.73 m^2),
+   plus a 4-weight-stratum single-dose cohort (`n = 100` per weight stratum) for
+   single-dose PKNCA verification.
+
+```{r cohort}
+set.seed(20201201L)
+
+# Helper to draw virtual pediatric subjects matching Wang 2020 Table 1
+# WT: log-normal centered at median 24.3 kg, truncated to [7.0, 70.0] kg
+# CRCL (Schwartz eGFR): normal(mean = 144.9, sd = 35.8), truncated to [58.9, 247.3]
+draw_pediatric_subjects <- function(n, id_offset = 0L) {
+  wt <- pmin(pmax(rlnorm(n, meanlog = log(24.3), sdlog = 0.45), 7.0), 70.0)
+  crcl <- pmin(pmax(rnorm(n, mean = 144.9, sd = 35.8), 58.9), 247.3)
+  tibble::tibble(
+    id   = id_offset + seq_len(n),
+    WT   = wt,
+    CRCL = crcl
+  )
+}
+
+# Build multi-dose steady-state event table (1-h IV infusion into `central`)
+make_ss_regimen_cohort <- function(n, daily_mg_per_kg, tau, treatment_label,
+                                   id_offset = 0L, n_days = 4L) {
+  subj <- draw_pediatric_subjects(n, id_offset = id_offset) |>
+    dplyr::mutate(
+      treatment = treatment_label,
+      dose_amt  = daily_mg_per_kg * WT * (tau / 24)
+    )
+
+  n_doses <- as.integer(round(n_days * 24 / tau))
+  dose_times <- seq(0, by = tau, length.out = n_doses)
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      cmt  = "central",
+      amt  = dose_amt,
+      dur  = 1.0
+    )
+
+  # Dense grid on the final dosing interval (last day) for VPC and steady-state checks
+  t_start <- (n_days - 1L) * 24
+  obs_times <- sort(unique(c(
+    0,
+    seq(t_start, t_start + tau, by = 0.25),
+    t_start + 1.0,
+    t_start + 1.5,
+    t_start + tau - 0.5,
+    t_start + tau
+  )))
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt  = "central",
+      amt  = NA_real_,
+      dur  = NA_real_
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(id, time, evid, cmt, amt, dur, WT, CRCL, treatment) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Three clinical regimens spanning Wang 2020 Methods (40-60 mg/kg/day) and
+# Table 1 cohort mean (53.5 mg/kg/day; mean trough sampling time 8.6 h -> q8h).
+events_vpc <- dplyr::bind_rows(
+  make_ss_regimen_cohort(100L, 40.0, 6, "40 mg/kg/day q6h",   id_offset =   0L),
+  make_ss_regimen_cohort(100L, 53.5, 8, "53.5 mg/kg/day q8h", id_offset = 100L),
+  make_ss_regimen_cohort(100L, 60.0, 6, "60 mg/kg/day q6h",   id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+# Single-dose dense event table across the four Table 3 body weights (10, 20, 30, 40 kg)
+# at reference eGFR = 145 mL/min/1.73 m^2, given a 15 mg/kg 1-h IV infusion (n = 100/arm).
+make_sd_weight_cohort <- function(n, wt_kg, crcl_val = 145, id_offset = 0L) {
+  label <- sprintf("WT %d kg (15 mg/kg IV)", wt_kg)
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = wt_kg,
+    CRCL      = crcl_val,
+    treatment = label,
+    dose_amt  = 15 * wt_kg
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, cmt = "central", amt = dose_amt, dur = 1.0)
+  obs_times <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24, 30, 36, 48)
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_, dur = NA_real_)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(id, time, evid, cmt, amt, dur, WT, CRCL, treatment) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_weight_cohort(100L, 10L, id_offset =   0L),
+  make_sd_weight_cohort(100L, 20L, id_offset = 100L),
+  make_sd_weight_cohort(100L, 30L, id_offset = 200L),
+  make_sd_weight_cohort(100L, 40L, id_offset = 300L)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Wang_2020_vancomycin")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# 1. Stochastic steady-state VPC simulation across three clinical regimens
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep   = c("WT", "CRCL", "treatment")
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_vpc$Cc)))
+stopifnot(all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE)))
+
+# 2. Stochastic single-dose simulation across four weight strata for PKNCA
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep   = c("WT", "CRCL", "treatment")
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_sd$Cc)))
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE)))
+```
+
+# Replicate published figures
+
+Wang 2020 reports goodness-of-fit plots (Figure 1), NPDE diagnostics (Figure 2),
+and an online-only VPC (Appendix S1) on individual observed TDM data that are not
+publicly available, together with the body-weight-dependent allometric exponent
+behaviour described in the Discussion (p. 1207) and the 24-cell simulated dosing
+table (Table 3, p. 1208). Below we reproduce:
+
+1. The body-weight-dependent allometric exponent `K(WT)` and typical clearance
+   curves across `WT = 7-70 kg` and `eGFR = 50, 100, 145, 200 mL/min/1.73 m^2`
+   (verifying the Discussion claims on p. 1207).
+2. The complete Table 3 initial reference daily dose nomogram (24 combinations).
+3. A steady-state concentration-time VPC across clinical dosing regimens overlaid
+   with the published observed trough and peak concentration summaries (Table 1
+   and Results, p. 1204-1205).
+
+```{r bde-clearance-curve}
+# Deterministic check of Eq. 13 and Discussion (p. 1207) claims using the packaged model
+wt_grid <- seq(7, 70, by = 1)
+egfr_levels <- c(50, 100, 145, 200)
+
+grid_df <- tidyr::crossing(WT = wt_grid, CRCL = egfr_levels) |>
+  dplyr::mutate(
+    id   = dplyr::row_number(),
+    time = 0,
+    evid = 0L,
+    cmt  = "central",
+    amt  = NA_real_
+  )
+
+sim_cl_grid <- rxode2::rxSolve(
+  mod_typical,
+  events = grid_df,
+  keep   = c("WT", "CRCL"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+# Verify Discussion (p. 1207) quantitative claims:
+# - Scale exponent K changes from ~0.49 in infants (7 kg) to ~0.12 in adolescents (70 kg)
+# - Typical CL/kg at reference (25 kg, eGFR 145) = 4.18 / 25 = 0.1672 ~= 0.17 L/h/kg
+k_7kg  <- sim_cl_grid$k_cl[sim_cl_grid$WT == 7  & sim_cl_grid$CRCL == 145]
+k_70kg <- sim_cl_grid$k_cl[sim_cl_grid$WT == 70 & sim_cl_grid$CRCL == 145]
+cl_ref <- sim_cl_grid$cl[sim_cl_grid$WT == 25   & sim_cl_grid$CRCL == 145]
+
+stopifnot(abs(k_7kg  - 0.49) < 0.01)
+stopifnot(abs(k_70kg - 0.12) < 0.01)
+stopifnot(abs(cl_ref / 25 - 0.17) < 0.005)
+
+ggplot(
+  sim_cl_grid |> dplyr::mutate(eGFR = factor(CRCL, labels = paste0(egfr_levels, " mL/min/1.73 m^2"))),
+  aes(x = WT, y = cl, colour = eGFR)
+) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 25, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Actual body weight (kg)",
+    y = "Typical vancomycin clearance (L/h)",
+    colour = "Schwartz eGFR",
+    title = "Typical clearance vs. body weight and Schwartz eGFR (Wang 2020 Eq. 13)",
+    caption = sprintf(
+      "BDE exponent K declines from %.2f at 7 kg to %.2f at 70 kg; typical CL at 25 kg, eGFR 145 is %.2f L/h (%.2f L/h/kg).",
+      k_7kg, k_70kg, cl_ref, cl_ref / 25
+    )
+  ) +
+  theme_bw()
+```
+
+```{r table-3-nomogram}
+# Replicate Wang 2020 Table 3 (p. 1208): Simulated Initial Reference Daily Dose (mg/day)
+table3_pub <- tibble::tribble(
+  ~WT, ~target_conc, ~CRCL, ~pub_daily_dose,
+   10,           10,    50,             313,
+   10,           10,   100,             523,
+   10,           10,   150,             707,
+   10,           15,    50,             470,
+   10,           15,   100,             785,
+   10,           15,   150,            1060,
+   20,           10,    50,             428,
+   20,           10,   100,             716,
+   20,           10,   150,             967,
+   20,           15,    50,             643,
+   20,           15,   100,            1074,
+   20,           15,   150,            1451,
+   30,           10,    50,             474,
+   30,           10,   100,             792,
+   30,           10,   150,            1070,
+   30,           15,    50,             711,
+   30,           15,   100,            1188,
+   30,           15,   150,            1604,
+   40,           10,    50,             495,
+   40,           10,   100,             827,
+   40,           10,   150,            1117,
+   40,           15,    50,             742,
+   40,           15,   100,            1241,
+   40,           15,   150,            1675
+)
+
+# Evaluate typical CL from the packaged model for all 24 Table 3 cells
+t3_ev <- table3_pub |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0L, cmt = "central", amt = NA_real_)
+
+t3_solved <- rxode2::rxSolve(
+  mod_typical,
+  events = t3_ev,
+  keep   = c("WT", "CRCL", "target_conc", "pub_daily_dose"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    model_daily_dose = round(target_conc * 24 * cl),
+    diff_mg          = model_daily_dose - pub_daily_dose
+  )
+
+# Every single cell of Wang 2020 Table 3 matches round(Target * 24 * CL) to 0 mg
+stopifnot(max(abs(t3_solved$diff_mg)) == 0)
+
+t3_solved |>
+  dplyr::select(WT, target_conc, CRCL, cl, pub_daily_dose, model_daily_dose, diff_mg) |>
+  dplyr::mutate(cl = round(cl, 3)) |>
+  dplyr::rename(
+    "BW (kg)"                   = WT,
+    "Target conc (mg/L)"        = target_conc,
+    "eGFR (mL/min/1.73 m^2)"    = CRCL,
+    "Model CL (L/h)"            = cl,
+    "Published dose (mg/day)"   = pub_daily_dose,
+    "Model dose (mg/day)"       = model_daily_dose,
+    "Difference (mg/day)"       = diff_mg
+  ) |>
+  knitr::kable(
+    caption = "Exact replication of Wang 2020 Table 3 simulated initial reference daily doses across all 24 body-weight, eGFR, and target-concentration scenarios.",
+    align = c("r", "r", "r", "r", "r", "r", "r")
+  )
+```
+
+```{r figure-table3-nomogram}
+# Visual comparison of continuous model curves against Wang 2020 Table 3 points
+nomo_curves <- tidyr::crossing(
+  WT = seq(10, 40, by = 0.5),
+  CRCL = c(50, 100, 150),
+  target_conc = c(10, 15)
+) |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0L, cmt = "central", amt = NA_real_)
+
+nomo_sim <- rxode2::rxSolve(
+  mod_typical,
+  events = nomo_curves,
+  keep   = c("WT", "CRCL", "target_conc"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    daily_dose = target_conc * 24 * cl,
+    target_lab = sprintf("Target = %d mg/L", target_conc),
+    egfr_lab   = factor(CRCL, levels = c(50, 100, 150),
+                        labels = c("eGFR 50", "eGFR 100", "eGFR 150"))
+  )
+
+t3_pts <- table3_pub |>
+  dplyr::mutate(
+    target_lab = sprintf("Target = %d mg/L", target_conc),
+    egfr_lab   = factor(CRCL, levels = c(50, 100, 150),
+                        labels = c("eGFR 50", "eGFR 100", "eGFR 150"))
+  )
+
+ggplot(nomo_sim, aes(x = WT, y = daily_dose, colour = egfr_lab)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = t3_pts, aes(y = pub_daily_dose), size = 2.6) +
+  facet_wrap(~target_lab) +
+  labs(
+    x = "Actual body weight (kg)",
+    y = "Initial reference daily dose (mg/day)",
+    colour = "Schwartz eGFR\n(mL/min/1.73 m^2)",
+    title = "Replication of Wang 2020 Table 3 dosing recommendations",
+    caption = "Lines: packaged model (Target x 24 x CL). Points: published Table 3 values (all 24 match within 0 mg/day)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-vpc}
+# Steady-state concentration-time VPC over the final dosing interval (day 4)
+# comparing against Wang 2020 Table 1 observed trough (median 5.9, mean 7.5 mg/L)
+# and Results observed peak concentrations (18.87, 27.8, 32.9 mg/L).
+vpc_day4 <- sim_vpc |>
+  dplyr::filter(time >= 72) |>
+  dplyr::mutate(tad = time - 72) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_day4, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  geom_hline(yintercept = c(10, 15), linetype = "dashed", colour = "firebrick") +
+  geom_hline(yintercept = 5.9, linetype = "dotted", colour = "grey30") +
+  facet_wrap(~treatment, scales = "free_x") +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Vancomycin serum concentration (mg/L)",
+    title = "Simulated steady-state vancomycin VPC across clinical pediatric regimens",
+    caption = "Shaded band: 5th-95th percentiles (n = 100/arm). Dotted line: observed cohort median trough (5.9 mg/L, Table 1); dashed lines: 10-15 mg/L target range."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Single-dose NCA across body-weight strata
+
+We run PKNCA on the 4-weight-stratum single-dose 1-hour IV infusion simulation
+(`15 mg/kg` at `eGFR = 145 mL/min/1.73 m^2`, `n = 100` virtual children per
+weight stratum) to verify `Cmax`, `Tmax`, `AUC0-inf`, and terminal half-life
+against the analytical one-compartment expectations (`AUC0-inf = Dose / CL` and
+`t1/2 = log(2) * V / CL`).
+
+```{r pknca-single-dose}
+# Guard against tiny numerical undershoot and drop near-zero numerical tail
+# after the peak before half-life estimation (pattern 13).
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row per (id, treatment) with pre-infusion Cc = 0
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+nca_sd_summary <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = round(median(PPORRES, na.rm = TRUE), 2),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+nca_sd_summary |>
+  dplyr::rename(
+    "Weight stratum (dose)" = treatment,
+    "Cmax (mg/L)"           = cmax,
+    "Tmax (h)"              = tmax,
+    "AUC0-inf (mg*h/L)"     = aucinf.obs,
+    "Half-life (h)"         = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated median single-dose vancomycin NCA parameters (15 mg/kg 1-h IV infusion, Schwartz eGFR = 145 mL/min/1.73 m^2, n = 100/stratum).",
+    align = c("l", "r", "r", "r", "r")
+  )
+```
+
+## Comparison against published NCA
+
+Wang 2020 does not publish a classical single-dose NCA table (`Cmax`, `AUC0-inf`,
+`t1/2`), but Table 3 (p. 1208) publishes exact target steady-state exposure
+relationships across 12 covariate strata (4 body weights x 3 eGFR levels) for
+the 10 mg/L target (`Cavg,ss = 10 mg/L`, corresponding to `AUC0-24,ss = 240 mg*h/L`).
+Below we simulate a 1-hour IV infusion q6h regimen delivering the exact published
+Table 3 daily dose for all 12 strata (`Target = 10 mg/L`, typical-value model),
+compute steady-state `cav` and `auclast` over the 24-hour steady-state window
+(`72-96 h`) via PKNCA, and compare against the published Table 3 targets using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+t3_10 <- table3_pub |>
+  dplyr::filter(target_conc == 10) |>
+  dplyr::mutate(
+    id        = dplyr::row_number(),
+    treatment = sprintf("WT %d kg, eGFR %d", WT, CRCL),
+    dose_q6h  = pub_daily_dose / 4
+  )
+
+# 5-day q6h 1-h IV infusion so all strata (including WT 10 kg, eGFR 50 with t1/2 ~11.9 h)
+# are well into steady state by day 4-5 (96-120 h: > 8 half-lives for every stratum).
+dose_times_t3 <- seq(0, 114, by = 6)
+obs_times_t3  <- sort(unique(c(
+  0,
+  seq(96, 120, by = 0.25)
+)))
+
+doses_t3 <- t3_10 |>
+  tidyr::crossing(time = dose_times_t3) |>
+  dplyr::mutate(evid = 1L, cmt = "central", amt = dose_q6h, dur = 1.0)
+
+obs_t3 <- t3_10 |>
+  tidyr::crossing(time = obs_times_t3) |>
+  dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_, dur = NA_real_)
+
+events_t3 <- dplyr::bind_rows(doses_t3, obs_t3) |>
+  dplyr::select(id, time, evid, cmt, amt, dur, WT, CRCL, treatment) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_t3 <- rxode2::rxSolve(
+  mod_typical,
+  events = events_t3,
+  keep   = c("WT", "CRCL", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+sim_t3_nca <- sim_t3 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row per (id, treatment)
+sim_t3_nca <- dplyr::bind_rows(
+  sim_t3_nca,
+  sim_t3_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_t3_df <- events_t3 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_t3_obj <- PKNCA::PKNCAconc(
+  sim_t3_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_t3_obj <- PKNCA::PKNCAdose(
+  dose_t3_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_t3 <- data.frame(
+  start   = 96,
+  end     = 120,
+  cav     = TRUE,
+  auclast = TRUE,
+  cmax    = TRUE,
+  cmin    = TRUE
+)
+
+nca_t3_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_t3_obj, dose_t3_obj, intervals = intervals_t3)
+)
+
+published_t3_ref <- t3_10 |>
+  dplyr::transmute(
+    treatment = treatment,
+    cav       = 10.0,
+    auclast   = 240.0
+  )
+
+cmp_t3 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_t3_res,
+  reference     = published_t3_ref,
+  by            = "treatment",
+  params        = c("cav", "auclast"),
+  units         = c(cav = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+# Deterministic verification: every stratum reproduces Table 3 Cavg and AUC0-24 within 2%
+res_t3_check <- as.data.frame(nca_t3_res$result) |>
+  dplyr::filter(PPTESTCD == "cav")
+stopifnot(nrow(res_t3_check) == 12L)
+stopifnot(max(abs(res_t3_check$PPORRES - 10.0) / 10.0) < 0.02)
+
+knitr::kable(
+  cmp_t3,
+  caption = "Simulated steady-state vancomycin exposure (96-120 h, q6h 1-h IV infusion of Wang 2020 Table 3 daily doses) vs. Table 3 reference targets. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All 12 covariate strata agree with the Wang 2020 Table 3 targets within 2%
+(zero starred rows).
+
+# Assumptions and deviations
+
+- **Route of administration prose slip (p. 1205).** Methods (p. 1202-1203),
+  Abstract (p. 1201), and Table 2 (p. 1206) all specify a one-compartment
+  intravenous infusion model (60-min intermittent IV infusion, first-order
+  elimination, no `ka`). A single sentence in Results (p. 1205) writes "A
+  one-compartment model with first-order absorption and elimination was employed
+  to describe the PK of vancomycin", which is a copy-edit slip; vancomycin was
+  administered exclusively intravenously into `central`.
+- **Residual error specification (Eq. 4 vs. Table 2).** Methods Equation (4)
+  (p. 1203) defines the selected "proportional" residual model explicitly as
+  `Y = IPRED * exp(eps)` (exponential / log-normal residual error), and Table 2
+  reports `26.96%` (RSE 24.2%). Following Eq. (4), the model encodes
+  `Cc ~ lnorm(expSd)` with `expSd = 0.2696`, matching NONMEM's FOCE-I
+  linearization (`SD(eps) = 0.2696`). Treating `26.96%` as an exact log-normal
+  CV (`sqrt(log(1 + 0.2696^2)) = 0.2649`) differs by 1.8%.
+- **Interpretation of Table 3 dosing recommendations.** Although Wang 2020
+  labels Table 3 as "Target Cmin (mg/L)", exact algebraic verification across
+  all 24 cells shows that every reported daily dose equals
+  `round(Target * 24 * CL)` with 0 mg/day discrepancy (e.g., for 20 kg and
+  eGFR 150 mL/min/1.73 m^2, `CL = 4.029 L/h`, giving `10 * 24 * 4.029 = 967 mg/day`
+  and `15 * 24 * 4.029 = 1451 mg/day`). Thus Table 3 targets steady-state
+  *average* concentration `Cavg,ss` (equivalently `AUC0-24,ss = 240` or
+  `360 mg*h/L`, or continuous-infusion plateau) rather than an intermittent-infusion
+  trough `Cmin,ss`. Under intermittent q6h 1-hour IV infusion of those same daily
+  doses, steady-state `Cavg,ss` reproduces 10.0 mg/L across all strata while the
+  pre-dose trough `Cmin,ss` sits below `Cavg,ss` according to `kel * tau`.
+- **No between-subject variability on `V`.** Table 2 omits IIV on volume of
+  distribution (`Vp = 22.3 L`) because 141 of 144 samples were trough
+  concentrations (only 3 peaks), so `vc` is implemented without an `eta` term.
+- **Supporting Information Appendix S1.** The article lists a single
+  supplementary item, Appendix S1 ("Visual predictive check of the final model"),
+  which contains only a VPC plot and no parameter values, equations, or model
+  code; it was not available on disk during model packaging.
+- **Virtual cohort covariate simulation.** Actual body weight and Schwartz eGFR
+  were simulated independently from truncated log-normal and normal distributions
+  matching Table 1 medians, means, SDs, and ranges; observed joint correlations
+  between age, weight, height, and eGFR were not published.
+- **Erratum check.** No correction notice or erratum for Wang et al. (2020) was
+  identified in the packaged source materials; automated online erratum lookup
+  was unavailable in the offline build environment.
