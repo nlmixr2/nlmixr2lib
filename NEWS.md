@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cadot 2024 ibrutinib CLL B- and T-cell dynamics ([doi:10.1371/journal.pmed.1004430](https://doi.org/10.1371/journal.pmed.1004430)) -- adults with chronic lymphocytic leukemia on ibrutinib.
+- Add Simeoli 2024 oral viscous budesonide ([doi:10.3390/pharmaceutics16070872](https://doi.org/10.3390/pharmaceutics16070872)) -- children with eosinophilic oesophagitis after repaired oesophageal atresia (registers the covariate `MIX_ZERO_ORDER_ABS`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
