@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Samtani 2015 ADAS-cog/11 disease progression and dropout from the bapineuzumab phase-3 trials ([doi:10.1016/j.trci.2015.09.001](https://doi.org/10.1016/j.trci.2015.09.001)) -- adults with mild-to-moderate Alzheimer's disease.
+- Add Ternant 2015 adalimumab ([doi:10.1007/s00228-015-1892-1](https://doi.org/10.1007/s00228-015-1892-1)) -- adults with Crohn's disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
