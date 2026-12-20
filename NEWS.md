@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hopkins 2015 leflunomide and teriflunomide semi-physiological PBPK ([doi:10.1002/psp4.46](https://doi.org/10.1002/psp4.46)) -- adults with rheumatoid arthritis, pooled with literature mean data in healthy volunteers and multiple-sclerosis patients (registers the metabolite suffix `teriflunomide` and the covariate `CONMED_COLESTYRAMINE`).
+- Add Hsu 2021 alectinib and M4 population PK with the landmark PFS exposure-response model ([doi:10.1002/psp4.12702](https://doi.org/10.1002/psp4.12702)) -- adults with ALK-positive NSCLC after crizotinib (PK) and ALK-inhibitor-naive patients of J-ALEX, ALEX and ALESIA (PFS).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
