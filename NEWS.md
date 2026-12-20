@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Moein 2023 ulcerative colitis modified Mayo score disease model ([doi:10.1111/cts.13632](https://doi.org/10.1111/cts.13632)) -- adults with moderately-to-severely active ulcerative colitis on placebo or etrolizumab.
+- Add Nassar 2023 paclitaxel tumor dynamics-CRP model with CRP-based PFS / OS ([doi:10.3390/cancers15225429](https://doi.org/10.3390/cancers15225429)) -- adults with advanced NSCLC on first-line paclitaxel/platinum.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
