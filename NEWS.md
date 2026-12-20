@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jia 2024 *Rhodiola crenulata* (salidroside, rhodiosin, tyrosol, gallic acid, kaempferol) effect-compartment sigmoid Emax biomarker models for AST, CK, HBDH, LDH and SOD (25 fits; [doi:10.3390/ph17050595](https://doi.org/10.3390/ph17050595)) -- male Sprague-Dawley rats with pituitrin-induced myocardial ischemia (registers the covariates `CP_SALIDROSIDE_NGML`, `CP_RHODIOSIN_NGML`, `CP_TYROSOL_NGML`, `CP_GALLIC_ACID_NGML`, `CP_KAEMPFEROL_NGML` and the PD output `hbdh`).
+- Add Wei 2024 enrofloxacin PK/PD-index models (`Cmax/MIC`, `AUC72h/MIC` and `%TMSW` in plasma free drug and lung, six models) ([doi:10.1016/j.psj.2024.103868](https://doi.org/10.1016/j.psj.2024.103868)) -- Sanhuang chicks infected with *Klebsiella pneumoniae* ZJ42 (registers the covariates `CMAX_ENROFLOXACIN`, `CMAX_ENROFLOXACIN_LUNG`, `AUC_ENROFLOXACIN_72H`, `AUC_ENROFLOXACIN_LUNG_72H`, `FTMSW_ENROFLOXACIN` and `FTMSW_ENROFLOXACIN_LUNG`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
