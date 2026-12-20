@@ -5628,52 +5628,37 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
 
-### prob_mmr (**canonical major-molecular-response probability output**)
+### t1tc (**canonical train-of-four first-twitch-to-control-twitch ratio PD output**)
 - **Type:** compartment
-- **Role:** Probability (0..1) that a patient with chronic myeloid leukaemia achieves a MAJOR MOLECULAR RESPONSE (BCR-ABL1 transcripts <= 0.1% on the International Scale) at any time on treatment (cumulative response), in a static landmark exposure-efficacy logistic model.
-- **Source aliases:** `MMR`, `cumulative MMR`, `major molecular response`.
-- **Example models:** `Garrett_2023_bosutinib_mmr.R` (founding example; binomial logistic regression on the natural log of the predicted bosutinib trough prior to the initial response, `logit = -4.5 + 1.3 * log(CTROUGH)`, n = 573).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE (best-ever) response, not a response at a fixed visit such as "MMR at 12 months"; a landmark-visit endpoint is a different event rate and should carry the visit in its name. Deeper molecular responses (MR4, MR4.5) are separate endpoints. Distinct from `prob_ccyr` (cytogenetic, a shallower response) and `prob_chr` (haematologic).
-
-### prob_ccyr (**canonical complete-cytogenetic-response probability output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient with Philadelphia chromosome-positive chronic myeloid leukaemia achieves a COMPLETE CYTOGENETIC RESPONSE (no Ph-positive metaphases) at any time on treatment (cumulative response), in a static landmark exposure-efficacy logistic model.
-- **Source aliases:** `CCyR`, `cumulative CCyR`, `complete cytogenetic response`.
-- **Example models:** `Garrett_2023_bosutinib_ccyr.R` (founding example; binomial logistic regression on the natural log of the predicted bosutinib average concentration up to the initial response, `logit = -10.5 + 2.7 * log(CAV)`, Ph-positive patients only, n = 554).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE (best-ever) response, as for `prob_mmr`; a response at a fixed visit is a different endpoint. Defined only for Ph-positive patients, so the analysis population is narrower than that of `prob_mmr` from the same trials.
-
-### FVC (**canonical absolute forced vital capacity**)
-- **Type:** compartment
-- **Role:** Absolute forced vital capacity, a spirometric lung volume -- the absolute-volume sibling of `fvcpp`, and the endpoint of the fibrosing interstitial-lung-disease trials when it is analysed in litres or millilitres rather than as percent of predicted.
-- **Source aliases:** `FVC`.
-- **Example models:** `Tang_2020_nintedanib_fvc.R` (single `FVC` output in L; ODE state starting at an individual baseline that scales with height, age and sex and declining at a constant dose-level-specific annual rate).
-- **Notes:** Registered with the uppercase spelling, following `FEV1`. Holds a volume in whichever unit the source reports; the per-model `units` field fixes the scale. Not interconvertible with `fvcpp` without the reference equation. Distinct from the covariate `FVC_DECLINE_WEEK52`, which is a one-number summary of this trajectory.
-
-## Wound-healing states
-
-### area_healed (**canonical healed (re-epithelialised) wound-area state**)
-- **Type:** compartment
-- **Role:** Area of a cutaneous wound that has healed since wounding (cm^2), growing from 0 under a logistic law seeded by a rim of initially proliferating cells: `d/dt(area_healed) <- (p + stim) * (area_healed + area_proliferating) * (1 - area_healed / (rbase + area_recoil))`. The observed open wound area is the initial area plus recoil minus this state (see `wound_area`).
+- **Role:** Ratio of the first evoked electromyographic twitch response to train-of-four (TOF) peripheral nerve stimulation (`T1`) to the pre-neuromuscular-blocker control twitch height (`Tc`), expressed as a dimensionless fraction (`0` = complete neuromuscular blockade, `1` = full recovery / no blockade). Algebraic PD output driven by effect-site neuromuscular-blocker concentration via an inhibitory sigmoid Emax curve (`t1tc = 1 / (1 + (effect / ec50_t1tc)^hill_t1tc)`).
 - **Source aliases:**
-  - `AH` -- Almquist 2020 notation (Methods, 'Wound healing model for vehicle-treated mice').
-- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; diabetic db/db mice, AZD8601 VEGF-A mRNA stimulation of the healing rate).
-- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). A healed-area state, not the measured wound size: the wound closes when `area_healed` reaches `rbase + area_recoil`. Reusable for any wound / ulcer / lesion healing model that tracks the closed area rather than the open one.
+  - `T1/Tc` -- Chae 2024 Methods, Table 2 and Supplement Eq. S4.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; rocuronium effect-site concentration driving T1/Tc alongside four muscle MEP amplitudes in 100 adults undergoing brain-tumour surgery).
+- **Notes:** Ratified by the maintainers 2026-12-19. A fraction in `[0, 1]`, distinct from the T4/T1 train-of-four ratio (`NMB` on the x100 scale in `Kleijn_2011_sugammadex_rocuronium.R`). Paired with `lec50_t1tc` and `hill_t1tc` in `parameter-names.md`.
 
-### wound_area (**canonical open wound-area output**)
+### mep_deltoid, mep_abductor_pollicis_brevis, mep_tibialis_anterior, mep_abductor_hallucis (**canonical muscle-specific motor-evoked potential amplitude PD outputs**)
 - **Type:** compartment
-- **Role:** Measured open (not yet re-epithelialised) wound area (cm^2), the observed PD output of a wound-healing model. In the founding example it is algebraic, `wound_area <- rbase + area_recoil * (1 - exp(-krecoil * t)) - area_healed`, with an additive residual error.
+- **Role:** Peak-to-peak intraoperative transcranial electrical motor-evoked potential (MEP) amplitude (uV) recorded from subdermal electrode pairs in the named skeletal muscle (`deltoid`, `abductor_pollicis_brevis`, `tibialis_anterior`, `abductor_hallucis`). Algebraic PD outputs driven by effect-site neuromuscular-blocker concentration through muscle-specific inhibitory sigmoid Emax curves (`mep_<muscle> = e0_mep_<muscle> / (1 + (effect / ec50_mep_<muscle>)^hill_mep_<muscle>)`).
 - **Source aliases:**
-  - `AW` -- Almquist 2020 notation (open wound area, traced in ImageJ as the region lacking an epithelial layer).
-- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example).
-- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Spelled out per the output-naming rule. Holds an area, not a drug concentration; residual error follows the standard per-output rule (`addSd` in a single-output model, `addSd_wound_area` when multi-output).
+  - `mu_Del` / `Del`, `mu_APB` / `APB`, `mu_TA` / `TA`, `mu_AH` / `AH` -- Chae 2024 Table 2 and Supplement Eq. S5.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; bilateral monitoring of all four muscles during brain-tumour surgery under propofol/remifentanil TIVA after intubating rocuronium 0.6 mg/kg).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Paired with `le0_mep_<muscle>`, `lec50_mep_<muscle>`, `hill_mep_<muscle>` in `parameter-names.md` and `MEP_CHANNEL` in `covariate-columns.md`.
 
-### dose_cum (**canonical accumulated administered-dose state**)
+### sd_mep_deltoid, sd_mep_abductor_pollicis_brevis, sd_mep_tibialis_anterior, sd_mep_abductor_hallucis (**canonical muscle-specific within-subject MEP standard deviation PD outputs**)
 - **Type:** compartment
-- **Role:** Bookkeeping state that accumulates the drug dose administered so far (dose units, e.g. ug). Each dosing occasion is a bolus into it and it has no outflow (`d/dt(dose_cum) <- 0`), so it holds the running total `sum(D_i * H(t - t_i))` and drives a PD effect that depends on the dose history rather than on a concentration.
+- **Role:** Within-subject standard deviation (`sigma`, uV) of replicate intraoperative MEP amplitudes in the named skeletal muscle, modelled as a bi-exponential function of the mean MEP amplitude (`MEP_MEAN`) times `MEP_MEAN`: `sd_mep_<muscle> = cv_mep_<muscle> * MEP_MEAN`.
 - **Source aliases:**
-  - `DOSE(t)` -- Almquist 2020 'accumulated dose model' (`DOSE(t) = D0 * H(t) + D3 * H(t - 3)`).
-- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; sigmoid Emax stimulation of the wound-healing rate, ED50 = 91.8 ug).
-- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Dose it with `cmt = "dose_cum"` and list it in the model's `dosing` metadata. Same accumulate-and-never-decay pattern as `rad_dose_cum` (an external radiation dose), but for the drug dose itself. Distinct from `auc_central`, which integrates a concentration, and from the K-PD `depot_kpd`, which eliminates.
+  - `sigma` (`sigma_Del`, `sigma_APB`, `sigma_TA`, `sigma_AH`) -- Chae 2024 Section 3.4, Figure 3B and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; nonlinear mixed-effects bi-exponential regression of replicate MEP SD on mean MEP amplitude).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Fitted dependent variable in Chae 2024 Figure 3B; paired with the derived `cv_mep_<muscle>` outputs and the `lcvamp_*` / `lamp50_*` parameters.
+
+### cv_mep_deltoid, cv_mep_abductor_pollicis_brevis, cv_mep_tibialis_anterior, cv_mep_abductor_hallucis (**canonical muscle-specific within-subject MEP coefficient of variation PD outputs**)
+- **Type:** compartment
+- **Role:** Within-subject coefficient of variation (`CV = sigma / mu`, fraction) of replicate intraoperative MEP amplitudes in the named skeletal muscle, expressed as a bi-exponentially declining function of the mean MEP amplitude (`MEP_MEAN`).
+- **Source aliases:**
+  - `CV`, `sigma/mu` -- Chae 2024 Section 3.4, Table 3, Figure 3A and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; derived alongside `sd_mep_<muscle>` as `cvamp_fast * exp(-MEP_MEAN / amp50_fast) + cvamp_slow * exp(-MEP_MEAN / amp50_slow)`).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Expressed as a dimensionless fraction (e.g., 0.25 for 25% CV).
 
 ## Adaptive-resistance bacterial states
 
