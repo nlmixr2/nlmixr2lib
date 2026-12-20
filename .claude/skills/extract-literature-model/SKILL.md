@@ -458,11 +458,15 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
 6. Run `devtools::check()`. Vignettes must build cleanly. Capture the output and read the **filtered** view — a full check log is ~1,000–5,000 lines and gets re-read every turn:
 
    ```bash
-   Rscript --vanilla -e 'devtools::check(args = "--no-build-vignettes", error_on = "never")' 2>&1 | tee /tmp/check.log
-   Rscript --vanilla .claude/skills/extract-literature-model/scripts/filter-r-log.R /tmp/check.log
+   Rscript --vanilla -e 'devtools::check(args = "--no-build-vignettes", error_on = "never")' 2>&1 | tee "/tmp/check-${STEM}.log"
+   Rscript --vanilla .claude/skills/extract-literature-model/scripts/filter-r-log.R "/tmp/check-${STEM}.log"
    ```
 
-   Read the filtered errors/warnings/NOTEs; open `/tmp/check.log` only if the summary is insufficient.
+   Read the filtered errors/warnings/NOTEs; open `/tmp/check-${STEM}.log` only if the summary is insufficient.
+   The log name carries `${STEM}` because several extractions run at once: a shared
+   `/tmp/check.log` is overwritten by whichever task finishes a check next, so a task
+   can read another task's findings as its own, and step 10's cleanup cannot tell whose
+   file it is deleting.
 
    A C-level segfault (`*** caught segfault ***`) during `check()` or vignette rendering is a red flag — it indicates a broken R / rxode2 / nlmixr2 install in the environment, not a model-file problem. Stop, sidecar-ask the operator to investigate and fix the environment, and do not work around it with `--no-build-vignettes` or similar flags.
 7. Add a short, single-line `NEWS.md` entry under the current development
@@ -491,6 +495,76 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
 9. Push the branch and open a PR against `main`. Use `gh pr create` with a title like `Add <Author> <Year> <drug> model`. **Before pushing, confirm steps 2 (vignette render) and 5 (non-ASCII check) were both run on the final state of the model and vignette files and both exited clean.** If either file was edited after the last gate run — even for a typo fix or a cosmetic comment change — re-run both gates; do not push on the strength of an earlier check against an older copy.
 
    The PR body MUST include the verbatim `RENDER_GATE stem=... exit=0 html_bytes=...` line printed by step 2 (and a matching line for any re-runs after edits). Reviewers use this line to confirm the gate actually ran on the file contents in the PR head — a missing or fabricated line is grounds for the reviewer to request a fresh render before merge.
+10. **Confirm every change is pushed, and only then clean up.** The order is not cosmetic: cleanup deletes things, and once a file that should have been committed is gone it is indistinguishable from scratch. Verify first.
+
+    ```bash
+    BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+    test "$BRANCH" != HEAD || { echo "detached HEAD: no branch to verify"; exit 1; }
+    git status --porcelain                       # must print NOTHING
+    git log --oneline "origin/${BRANCH}..HEAD"   # must print NOTHING
+    git ls-remote origin "refs/heads/${BRANCH}"  # the tip as origin actually holds it
+    git rev-parse HEAD                           # must equal the SHA printed above
+    ```
+
+    Set `BRANCH` from `git` rather than retyping it. An empty or mistyped value turns
+    `origin/${BRANCH}..HEAD` into a range git reads differently, and a range that matches
+    nothing prints nothing — which is precisely what this gate treats as success. A gate
+    that cannot go red is worse than no gate. If `ls-remote` prints no line at all, the
+    branch does not exist on `origin`: that is an unpushed branch, not a clean one.
+
+    Read the tip back from `origin` with `ls-remote`, not from the local `origin/${BRANCH}`
+    ref. That ref is only as fresh as the last fetch, so it will agree with a push that
+    never landed and report success for a branch the remote has never seen.
+
+    `git status --porcelain` printing nothing is a real gate here, because `.gitignore`
+    already covers the render artifacts (`vignettes/articles/*.html`, `*.knit.md`).
+    Anything it does print is therefore either a file you forgot to `git add` or a file
+    that does not belong in the repository at all. Classify every line before deleting
+    anything:
+
+    - a model file, vignette, register entry, `NEWS.md` edit or regenerated `modeldb`
+      artifact → it belongs in step 8's commit. Commit it, push, and re-run the gate.
+    - a scratch `.R`/`.Rmd` you wrote to try something out → it is safe to delete, but
+      say in the hand-back that you deleted it and why, rather than removing it silently.
+    - anything you cannot classify → leave it where it is and report it. An unexplained
+      untracked file is a finding, not litter; deleting it destroys the only evidence of
+      whatever produced it.
+
+    With both gates clean, remove this task's own temporary files, by their exact paths.
+    Never sweep `/tmp` with a wildcard — other extractions are running concurrently and
+    their files look exactly like yours:
+
+    ```bash
+    rm -f "/tmp/vignette-render-${STEM}.log" "/tmp/check-${STEM}.log"
+    rm -f "vignettes/articles/${STEM}.html" "vignettes/articles/${STEM}.knit.md"
+    ```
+
+    Leave `/tmp/acquire-log.json` alone. Its name carries no stem, so another task may be
+    writing it right now; it is overwritten rather than accumulated, so it costs one inode
+    and nothing is gained by racing for it.
+
+    **The R session temp directory is the one that actually matters.** `/tmp` is a tmpfs
+    with a fixed inode count, and each `rxode2` model build leaves roughly 13,000 files in
+    a `/tmp/Rtmp*` folder. A few hundred abandoned folders exhaust the inodes and every
+    other session's tests then fail with `No space left on device` while `df -h` still
+    reports free space — the byte count is never the limit, the file count is. So print the
+    directory from the R process that did the rendering, while it is still alive, and
+    remove that exact path:
+
+    ```r
+    cat("RTMPDIR", tempdir(), "\n")   # in the rendering R session, before it exits
+    ```
+
+    If that session has already exited, leave `/tmp/Rtmp*` alone: you cannot tell which
+    folder was yours, and a live folder belonging to another session is indistinguishable
+    from a dead one. The queue's `_scripts/clean_tmp_rtmp.py` is the tool for that case —
+    it keeps any folder a running process still refers to, it only ever considers the
+    invoking user's own folders, and it is a dry run unless `--apply` is given.
+
+    **Never delete** the paper or its supplements, anything under `papers/` or
+    `refharvest/`, `needs_acquisition.jsonl`, the sidecar request and response files, or
+    any report named in the task's `deliverable_paths`. Those are inputs and deliverables,
+    not temporary files, and several of them are the only record that the task ran at all.
 
 ## Policy self-check — apply standing operator policies BEFORE filing any sidecar
 
