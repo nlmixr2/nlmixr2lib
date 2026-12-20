@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Germovsek 2019 vancomycin ([doi:10.1093/jac/dky525](https://doi.org/10.1093/jac/dky525)) -- neonates and young infants with late-onset sepsis on intermittent or continuous infusion.
+- Add Glass 2022 ICAM-1-targeted nanoparticle multiphysics PBPK models A, B and branched ([doi:10.3389/fmedt.2022.934015](https://doi.org/10.3389/fmedt.2022.934015)) -- mouse.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

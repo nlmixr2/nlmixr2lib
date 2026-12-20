@@ -895,6 +895,34 @@ test_that("every blessed chain prefix accepts numbered members and the register 
   }
 })
 
+test_that("vessel-branching generation pools are accepted and bounded", {
+  # `<organ>_vas_gen<n>` / `<organ>_ec_gen<n>` index the generations of a
+  # bifurcating vascular tree (Glass 2022 branched model). The `gen` token
+  # and one of the two pool suffixes are both required, so a bare numbered
+  # organ pool still fails.
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_true(nlmixr2lib:::.matchesCompartment("lung_vas_gen1", conv))
+  expect_true(nlmixr2lib:::.matchesCompartment("liver_ec_gen32", conv))
+  expect_true(nlmixr2lib:::.matchesCompartment("small_intestine_vas_gen7", conv))
+  expect_false(nlmixr2lib:::.matchesCompartment("lung_vas1", conv))
+  expect_false(nlmixr2lib:::.matchesCompartment("lung_ec1", conv))
+  expect_false(nlmixr2lib:::.matchesCompartment("lung_gen1", conv))
+  expect_false(nlmixr2lib:::.matchesCompartment("lung_vas_gen", conv))
+  # The single-pool `ec` suffix composes with a bare organ like `vas` does.
+  expect_true(nlmixr2lib:::.matchesCompartment("lung_ec", conv))
+
+  md <- readLines(nlmixr2lib:::.compartmentNamesPath(), warn = FALSE)
+  bullet <- grep("^- `vascularGenerationRegex = ", md, value = TRUE)
+  expect_length(bullet, 1L)
+  documented <- sub(
+    "^- `vascularGenerationRegex = \"(.*?)\"`.*$",
+    "\\1",
+    bullet,
+    perl = TRUE
+  )
+  expect_equal(documented, conv$vascularGenerationRegex)
+})
+
 test_that("the caseum<n> TB granuloma chain is accepted", {
   # Ratified 2026-08-24 with Karakitsios_2025_bedaquiline_mouse_pbpk.R; before
   # ratification the mouse and human models needed the
