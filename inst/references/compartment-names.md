@@ -1709,6 +1709,14 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 
 ---
 
+### energyintakecfb (**canonical percent change from baseline in energy (food) intake**)
+- **Type:** compartment
+- **Role:** Percent change in energy intake from baseline. **Sign convention: NEGATIVE for reduced intake.** Algebraic output in the founding models: the drug effect on intake minus the compensatory appetite term, `energyintakecfb = effect - kcomp_ei * bwcfb`.
+- **Source aliases:**
+  - `Delta EI`, `deltaEI(t)`, `FI` (food intake) -- Zheng 2023 Methods Eq. 6, Table 1 and Figures 4b, 5b, 6.
+- **Example models:** `Zheng_2023_compoundh_cyno.R` (founding example; vehicle-subtracted), `Zheng_2023_dulaglutide_cyno.R`, `Zheng_2023_compoundh_human.R`.
+- **Notes:** Ratified 2026-12-10 with the Zheng 2023 extraction. Food intake measured as kcal per day; a model of intake in absolute units (kcal/day, g/day) should register a sibling rather than overload this name.
+
 ## Exercise-training performance
 
 ### perf (**canonical physical-performance PD output of a training-load model**)
@@ -3078,6 +3086,22 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Source aliases:** `RCMOAA`, `RCMOAAS` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure 1 and Figure S1 (`DV`).
 - **Example models:** `Zhou_2021_remimazolam_moaas.R` (founding example; remimazolam and fentanyl effect-site concentrations under a Minto response surface drive one Emax on the downward and one on the upward transition logits).
 - **Notes:** **The rxode2 category index is not the RCMOAA code**: categories 1-4 are RCMOAA 1-4 and the unlisted fifth category, rescue, is RCMOAA 6, so a dataset coding rescue as 6 must recode it to 5 before fitting. Rescue is absorbing. Distinct from `moaas`, the unrecoded six-level score of proportional-odds models: the recoding pools MOAA/S 3 with 2 and 1 with 0 and adds the rescue state, and the probabilities are conditional on the previous state rather than marginal.
+
+### nadir_log_cfu_change (**canonical nadir of the control-matched change in log CFU**)
+- **Type:** compartment
+- **Role:** Per-experiment scalar endpoint: the most negative value, over the sampling days of an experiment, of the treated-arm log10 CFU/mL minus the log10 CFU/mL of the untreated control sampled at the same time (`nadir_log_cfu_change = min_t [log10 CFU_treated(t) - log10 CFU_control(t)]`), a signed quantity in log10 CFU/mL. Used as the observation of a PK/PD-index model with one value per hollow-fiber or flask experiment, so the output is algebraic rather than an ODE state.
+- **Source aliases:**
+  - `DeltaCFUmax` -- Gibson 2024 Results, Table 1 and Figure 3 ('the maximum decrease in CFU compared to control samples obtained at the same timepoint').
+- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dcfumax.R`, `Gibson_2024_amikacin_hfim_aucmic_dcfumax.R`.
+- **Notes:** Follows the `nadir_hr_change` form: the `nadir_` prefix names the summary statistic and the rest names the time-matched change. Distinct from `log_cfu` (a burden, or a time course of it) and from a change from the inoculum over a fixed window, which is a change in `log_cfu` with no control subtraction. Ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206), as a member of the `nadir_` summary family beside the `log_cfu` / `auc_log_cfu` CFU outputs.
+
+### growth_recovery_day (**canonical day of bacterial growth recovery**)
+- **Type:** compartment
+- **Role:** Per-experiment scalar endpoint: the day after inoculation on which the treated-arm count has rebounded by a stated amount (1 log10 CFU/mL in the founding paper) above its minimum, linearly interpolated between sampling days. A marker of the emergence of resistance in hollow-fiber monotherapy experiments; it rises as exposure delays regrowth. Units: day. Algebraic output, one value per experiment.
+- **Source aliases:**
+  - `DGR`, `day of growth recovery` -- Gibson 2024 Methods, Table 1 and Figure 3.
+- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dgr.R`, `Gibson_2024_amikacin_hfim_aucmic_dgr.R`.
+- **Notes:** State the rebound threshold per model. Not a time-to-event output: there is no hazard and no censoring, and every arm in the founding data regrew within 14 days. The spelled-out name was ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206) over the paper's abbreviation `dgr`; it founds the per-experiment day-of-event summary, which no earlier output family covered.
 
 ## Steady-state dose-prediction outputs
 
@@ -7664,6 +7688,41 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Source aliases:** `P` (VOD/SOS HEAB-Assessed Probability) -- Chen 2021 Results, Table 3, and Figure 1c.
 - **Example models:** `Chen_2021_inotuzumabOzogamicin_vod_sos.R` (founding example; exposure-safety logistic model driven by `log(AUC_INOTUZUMAB_OZOGAMICIN)`, `ALT`, `TBILI`, and `HCT_POST`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`). Distinct from continuous liver-function laboratory states (`ALT`, `TBILI`) or composite hepatic AE clusters (`prob_hepatic_imae_grade34`). The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
+
+### prob_bleeding (**canonical all-bleeding adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that an anticoagulated patient experiences any bleeding event (major, clinically relevant nonmajor, or minor bleeding combined) over the trial follow-up period, in a static landmark exposure-safety logistic regression model.
+- **Source aliases:** `p`, `Observed bleeding risk`, `bleeding risk` -- Song 2014 Methods (p. 912: `logit(p) = int + slp * beta`), Results, Table 3, and Figure 2.
+- **Example models:** `Song_2014_edoxaban_bleeding.R` (founding example; univariate logistic regression on `T_IFXA_LE15`, the hours per 24-hour steady-state dosing period with intrinsic FXa activity <= 15%, in 585 NVAF patients treated for 3 months in phase 2 study PRT018; intercept -3.24, slope 0.0674 /h, p = 0.000126).
+- **Notes:** A probability output in `[0, 1]`; follows the regex-validated `prob_<endpoint>` output shape. Distinct from hemophilia repeated-time-to-bleed hazard models (`Bukkems_2023_lonoctocogAlfa_bleed.R`, `Wong_2025_efanesoctocog_bleed_*.R`) and from bleed-severity conditional probabilities (`prob_bleedsev_*` in `Abrantes_2020_octocogAlfa.R`): here the endpoint is the landmark incidence of any bleeding adverse event induced by anticoagulant therapy, not a conditional severity grade or a time-to-event hazard. The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual (`addSd_prob_bleeding`).
+
+### prob_q8w_w48 (**canonical probability of Q8W dosing regimen at week 48 output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with neovascular age-related macular degeneration (nAMD) on a disease-activity-guided faricimab dosing algorithm remains on an every-8-week (Q8W) dosing interval at Week 48 rather than extending to Q12W or Q16W, in a static landmark exposure-durability logistic regression.
+- **Source aliases:** `Probability of Q8W Dosing` -- Diack 2024 Figure 4 and Supplementary Table S2.
+- **Example models:** `Diack_2024_faricimab_namd_q8w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL`, and `ADA_POS` in phase 3 TENAYA/LUCERNE nAMD patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Source likelihood is Bernoulli; the model carries a fixed placeholder additive residual.
+
+### prob_q4w_w52 (**canonical probability of Q4W dosing regimen at week 52 output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires every-4-week (Q4W) dosing at Week 52, in a static landmark exposure-durability logistic regression.
+- **Source aliases:** `Q4W at W52` -- Diack 2024 Supplementary Table S3.
+- **Example models:** `Diack_2024_faricimab_dme_q4w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS` and `CENTRAL_SUBFIELD_THICKNESS_BL` in phase 3 YOSEMITE/RHINE DME patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. First of three cumulative dosing-interval thresholds in Diack 2024 Table S3 (sibling to `prob_q4w_q8w_w52` and `prob_q4w_q8w_q12w_w52`).
+
+### prob_q4w_q8w_w52 (**canonical probability of Q4W or Q8W dosing regimen at week 52 output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires every-4-week or every-8-week (Q4W or Q8W) dosing at Week 52 rather than extending to Q12W or Q16W, in a static landmark exposure-durability logistic regression.
+- **Source aliases:** `Q4W, Q8W at W52` -- Diack 2024 Figure 5 and Supplementary Table S3.
+- **Example models:** `Diack_2024_faricimab_dme_q4w_q8w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `CENTRAL_SUBFIELD_THICKNESS_BL`, and `TREATMENT_NAIVE` in phase 3 YOSEMITE/RHINE DME patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Second of three cumulative dosing-interval thresholds in Diack 2024 Table S3.
+
+### prob_q4w_q8w_q12w_w52 (**canonical probability of Q4W, Q8W, or Q12W dosing regimen at week 52 output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires Q4W, Q8W, or Q12W dosing at Week 52 rather than extending to Q16W, in a static landmark exposure-durability logistic regression.
+- **Source aliases:** `Q4W, Q8W, or Q12W at W52` -- Diack 2024 Supplementary Table S3.
+- **Example models:** `Diack_2024_faricimab_dme_q4w_q8w_q12w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `CENTRAL_SUBFIELD_THICKNESS_BL`, and `PRIOR_CATARACT_SURGERY` in phase 3 YOSEMITE/RHINE DME patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Third of three cumulative dosing-interval thresholds in Diack 2024 Table S3.
 
 ## Placebo kinetic-system compartments
 
