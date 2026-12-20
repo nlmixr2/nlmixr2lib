@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Anbari 2024 tebentafusp QSP ([doi:10.1038/s41540-024-00434-5](https://doi.org/10.1038/s41540-024-00434-5)) -- virtual patients with metastatic uveal melanoma.
+- Add Knych 2024 morphine ([doi:10.3389/fvets.2024.1461648](https://doi.org/10.3389/fvets.2024.1461648)) -- adult Thoroughbred horses (veterinary; joint IV + oral 3-compartment popPK).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
