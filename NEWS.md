@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Darlow 2022 flomoxef ([doi:10.1093/jac/dkab468](https://doi.org/10.1093/jac/dkab468)) -- Japanese neonates and young infants.
+- Add Hofmann 2022 moxidectin cure-rate exposure-response, AUC0-24h and Cmax variants ([doi:10.1111/cts.13189](https://doi.org/10.1111/cts.13189)) -- adults with Strongyloides stercoralis infection in Laos.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
