@@ -6576,6 +6576,10 @@ navbar:
         href: articles/Kim_2026_midazolam.html
       - text: "Midazolam hlm (Hyland 2009)"
         href: articles/Hyland_2009_midazolam_glucuronidation.html
+      - text: "Midazolam hlm cyp3a5 13 (Yamazaki 2010)"
+        href: articles/Yamazaki_2010_midazolam_triazoles_cyp3a5.html
+      - text: "Midazolam hlm cyp3a5 33 (Yamazaki 2010)"
+        href: articles/Yamazaki_2010_midazolam_triazoles_cyp3a5.html
       - text: "Midazolam infants adults (Cella 2012)"
         href: articles/Cella_2012_midazolam_paediatric_scaling.html
       - text: "Midazolam ketoconazole ddi pbpk (Quinney 2013)"
@@ -6596,6 +6600,10 @@ navbar:
         href: articles/Sato_2025_midazolam_rat.html
       - text: "Midazolam rat pbpk (Yau 2023)"
         href: articles/Yau_2023_middle_out_pbpk_translation.html
+      - text: "Midazolam rcyp3a4 (Yamazaki 2010)"
+        href: articles/Yamazaki_2010_midazolam_triazoles_cyp3a5.html
+      - text: "Midazolam rcyp3a5 (Yamazaki 2010)"
+        href: articles/Yamazaki_2010_midazolam_triazoles_cyp3a5.html
       - text: "Midazolam rugt1a4 (Hyland 2009)"
         href: articles/Hyland_2009_midazolam_glucuronidation.html
       - text: "Midomafetamine (Huestis 2025)"
@@ -14950,6 +14958,7 @@ articles:
   - articles/Yamamoto_2017b_cns_distribution
   - articles/Yamamoto_2023_tominersen
   - articles/Yamazaki_2008_crizotinib_mouse
+  - articles/Yamazaki_2010_midazolam_triazoles_cyp3a5
   - articles/Yan_2017_cyadox
   - articles/Yan_2019_benralizumab
   - articles/Yan_2022_inebilizumab

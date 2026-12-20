@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yamazaki 2010 midazolam 1'-hydroxylation and triazole (itraconazole, fluconazole, voriconazole) competitive inhibition models across recombinant CYP3A4, recombinant CYP3A5, and CYP3A5*3/*3 and CYP3A5*1/*3 human liver microsomes ([doi:10.1111/j.1365-2125.2010.03656.x](https://doi.org/10.1111/j.1365-2125.2010.03656.x)) -- in vitro recombinant membranes and genotyped human liver microsomes.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
