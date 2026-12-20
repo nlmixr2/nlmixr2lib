@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Connon 2024 azithromycin ([doi:10.1186/s12916-024-03712-5](https://doi.org/10.1186/s12916-024-03712-5)) -- Ugandan children aged 6 months to 12 years with severe malaria.
+- Add Thomas 2024 glomerular fibrosis in diabetic kidney disease QSP model ([doi:10.3389/fphar.2024.1481768](https://doi.org/10.3389/fphar.2024.1481768)) -- db/db mouse and rodent mesangial cell culture mechanistic ODE model of AGE-driven glomerular fibrosis and therapeutic reversal scenarios.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
