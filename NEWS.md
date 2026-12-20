@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kvitne 2023 midazolam ([doi:10.1007/s40262-023-01257-z](https://doi.org/10.1007/s40262-023-01257-z)) -- healthy adults without obesity given semi-simultaneous oral and intravenous midazolam (registers the catenary rate constants `lk_p1_p2` / `lk_p2_p1`).
+- Add Zheng 2023 Compound H (HSA-GDF15) and dulaglutide energy-balance PK/PD ([doi:10.1111/cts.13543](https://doi.org/10.1111/cts.13543)) -- spontaneously obese male cynomolgus monkeys, with the authors' allometric human projection of Compound H.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
