@@ -177,22 +177,25 @@ Level vocabulary per stratifier:
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
+| formulation | `tablet`, `capsule`, and every `FORM_<X>` covariate as `<x>` (`odt`, `solution`, ...) | entry below plus covariate-columns.md |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
 read together (`lcl_hcc` with `TUMTP_HCC`, `lfdepot_micp220` with
-`STUDY_MICP220`). Ratifying a new tumour type, route or study covariate
-therefore also ratifies its level. A level for the complement of an indicator
-(`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
-covariate family takes a `stratum-level` entry here. The population, assay,
-sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
-immunoassay or chromatographic method) joins the assay entry. A new
-**stratifier** -- age band, centre, formulation, sampling site (venous vs
-capillary), feeding state -- is a new family and needs a maintainers' ruling
-before use; `checkModelConventions()` will not read a level it does not know.
-`plasma` cannot be a level: it is already a registered output suffix
-(`Cc_plasma`), so a plasma-vs-blood split names its outputs instead.
+`STUDY_MICP220`, `ltlag_capsule` with `FORM_CAPSULE`). Ratifying a new tumour
+type, route, study or formulation covariate therefore also ratifies its level.
+A level for the complement of an indicator (`male`, `ada_neg`,
+`nsclc_nonsquam`, `im`) or for a stratifier with no covariate family takes a
+`stratum-level` entry here. The population, assay, sampling-design,
+time-window and mixture-class stratifiers were ratified 2026-12-02; the
+formulation stratifier was ratified 2026-12-19. A level that names a further
+assay of the same kind (another immunoassay or chromatographic method) joins
+the assay entry. A new **stratifier** -- age band, centre, sampling site
+(venous vs capillary), feeding state -- is a new family and needs a
+maintainers' ruling before use; `checkModelConventions()` will not read a
+level it does not know. `plasma` cannot be a level: it is already a registered
+output suffix (`Cc_plasma`), so a plasma-vs-blood split names its outputs
+instead.
 
 ### female, male (**sex stratum levels**)
 - **Type:** stratum-level (sex)
@@ -253,6 +256,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### tablet, capsule (**formulation stratum levels**)
+- **Type:** stratum-level (formulation)
+- **Role:** Subgroup of a parameter (typically absorption `ltlag`, `lka`, `lmtt`, `lfdepot`) or residual error estimated separately for an oral tablet and a capsule formulation, usually selected by `FORM_CAPSULE` or `FORM_TABLET`. Every other `FORM_<X>` covariate in covariate-columns.md supplies the level `<x>` (such as `odt`, `solution`, `crushed_tablet`) without an entry here.
+- **Source aliases:** `tablet` / `capsule`.
+- **Example models:** `Romanski_2024_ritlecitinib.R` (`ltlag_tablet` / `ltlag_capsule`, `lka_tablet` / `lka_capsule`, selected by `FORM_CAPSULE`).
+- **Notes:** Ratified 2026-12-19. `tab` is not a valid level because `tab` is the registered total-antibody metabolite suffix (levels must stay disjoint from `registeredMetabolites`). Explicit registration gives `tablet` precedence as a `formulation` level over the derived `STUDY_TABLET` trial name.
 
 ---
 

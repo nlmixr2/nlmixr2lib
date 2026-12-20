@@ -365,6 +365,16 @@ test_that(".parseStratifiedName reads every stratifier's levels", {
   expect_equal(f("addSd_Cc_late")[["stratifier"]], "time window")
   expect_equal(f("expSd_Cc_mix1")[c("level", "stratifier")], c(level = "mix1", stratifier = "mixture"))
   expect_equal(f("lcl_mix2")[c("stem", "level", "stratifier")], c(stem = "lcl", level = "mix2", stratifier = "mixture"))
+  # formulation: register entry (tablet, capsule) and covariate family (FORM_ODT -> odt)
+  expect_equal(
+    f("ltlag_tablet")[c("stem", "level", "stratifier")],
+    c(stem = "ltlag", level = "tablet", stratifier = "formulation")
+  )
+  expect_equal(
+    f("lka_capsule")[c("stem", "level", "stratifier")],
+    c(stem = "lka", level = "capsule", stratifier = "formulation")
+  )
+  expect_equal(f("lka_odt")[c("level", "stratifier")], c(level = "odt", stratifier = "formulation"))
 })
 
 test_that(".parseStratifiedName rejects unregistered levels and registered names", {
@@ -389,6 +399,7 @@ test_that(".parseStratifiedName rejects unregistered levels and registered names
   expect_null(f("propSd_Cc_venous")) # sampling site is not ratified
   expect_null(f("propSd_Cc_adult")) # age band is not ratified
   expect_null(f("propSd_Cc_plasma")) # `plasma` is an output suffix, not a level
+  expect_null(f("lka_tab")) # `tab` is a metabolite suffix, not a formulation level
   # Registered names built on a level-like token are not stratified.
   expect_null(f("lvc_wtslope"))
   expect_null(f("thalf_age_cl"))
@@ -429,7 +440,9 @@ test_that("stratum levels are disjoint from metabolite suffixes and CL component
       "intensive",
       "sparse",
       "early",
-      "late"
+      "late",
+      "tablet",
+      "capsule"
     )]),
     c(
       "sex",
@@ -449,7 +462,9 @@ test_that("stratum levels are disjoint from metabolite suffixes and CL component
       "sampling design",
       "sampling design",
       "time window",
-      "time window"
+      "time window",
+      "formulation",
+      "formulation"
     )
   )
   # A level and a mixture-class pattern never overlap a registered level.
