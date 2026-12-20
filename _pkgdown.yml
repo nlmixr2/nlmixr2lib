@@ -9778,6 +9778,14 @@ navbar:
         href: articles/Zhou_2021_remimazolam_moaas.html
       - text: "Remimazolam pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
+      - text: "Remimazolam swine baseline bis (Kurita 2022)"
+        href: articles/Kurita_2022_remimazolam_swine.html
+      - text: "Remimazolam swine baseline sef95 (Kurita 2022)"
+        href: articles/Kurita_2022_remimazolam_swine.html
+      - text: "Remimazolam swine hemorrhagicShock bis (Kurita 2022)"
+        href: articles/Kurita_2022_remimazolam_swine.html
+      - text: "Remimazolam swine hemorrhagicShock sef95 (Kurita 2022)"
+        href: articles/Kurita_2022_remimazolam_swine.html
       - text: "Remimazolam tol (Vellinga 2025)"
         href: articles/Vellinga_2025_remimazolam.html
       - text: "Remimazolam tots (Vellinga 2025)"
@@ -14954,7 +14962,7 @@ articles:
   - articles/Kunarajah_2017_doxorubicin
   - articles/Kunisawa_2014_olprinone
   - articles/Kunisawa_2015_landiolol
-  - articles/Kuroda_2022_flunixin_horse
+  - articles/Kurita_2022_remimazolam_swine
   - articles/Kuroda_2023_cephalothin
   - articles/Kuroda_2024_fosfomycin_horse
   - articles/Kuroda_2024_quinidine_horse

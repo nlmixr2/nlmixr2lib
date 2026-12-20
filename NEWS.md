@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lefevre 2024 CD3 T-cell engager cytokine release QSP (IL-6 and TNF-alpha) and IL-6 precursor-pool models ([doi:10.3389/fimmu.2024.1463915](https://doi.org/10.3389/fimmu.2024.1463915)) -- HER2-positive mammary tumor-bearing mice.
+- Add Kurita 2022 remimazolam three-compartment PK and effect-site BIS / SEF95 PD models at baseline and during haemorrhagic shock ([doi:10.1097/EA9.0000000000000007](https://doi.org/10.1097/EA9.0000000000000007)) -- normovolaemic and unresuscitated haemorrhagic-shock swine.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
