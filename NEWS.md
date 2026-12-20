@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Grafeneder 2024 clopidogrel and its active metabolite ([doi:10.1016/j.ekir.2024.07.029](https://doi.org/10.1016/j.ekir.2024.07.029)) -- chronic hemodialysis patients and healthy volunteers.
+- Add Sanchez 2024 FAP-4-1BBL bispecific target-engagement QSP ([doi:10.3389/fphar.2024.1472662](https://doi.org/10.3389/fphar.2024.1472662)) -- virtual oncology patients (colon-cancer reference indication); plasma PK, tumor distribution and trimeric-complex formation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

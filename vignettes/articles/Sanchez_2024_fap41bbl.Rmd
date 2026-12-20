@@ -1,0 +1,332 @@
+---
+title: "FAP-4-1BBL bispecific target engagement (Sanchez 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{FAP-4-1BBL bispecific target engagement (Sanchez 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sanchez_2024_fap41bbl_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sanchez_2024_fap41bbl_qsp"))$description`
+* Article: <https://doi.org/10.3389/fphar.2024.1472662>
+
+FAP-4-1BBL (RO7122290) is a bispecific costimulatory antibody that binds
+fibroblast activation protein (FAP) on cancer-associated fibroblasts and 4-1BB
+(CD137) on activated T cells. Its pharmacology is driven by the **trimeric
+complex** -- the antibody bound simultaneously to both receptors -- whose
+abundance per T cell follows a bell-shaped curve in antibody concentration and
+depends on the two binding affinities and on target expression.
+
+This article documents a quantitative systems pharmacology (QSP) model that
+combines a two-compartment plasma PK (with parallel linear and Michaelis-Menten
+elimination), a first-order tumor-distribution tracer, and a sequential-binding
+target-engagement submodel in the tumor. It is the authors' `rxode2` model
+(`Model_constant_41BB`, constant 4-1BB expression) from the Supplementary
+Material, with plasma PK inherited from Micallef 2020 and binding / effect /
+tumor-geometry parameters fixed as reported in Supplementary Table S1.
+
+Because this is a simulation model (no clinical data were fit, and no parameter
+uncertainty was considered), the validations below are **mechanistic**:
+receptor mass balance, the bell-shaped target-engagement curve, the affinity
+scaling the paper reports, the plasma-to-tumor distribution ratio, and the
+clinical time course -- rather than a non-compartmental PK analysis.
+
+# Population
+
+No individuals were studied directly. The model was built from in vitro
+tumor-cell-killing co-culture experiments (tumor cells, FAP-expressing
+fibroblasts and peripheral-blood mononuclear cells), and the plasma PK
+parameters come from the first-in-human study of FAP-4-1BBL (Micallef 2020).
+Virtual patients differ in plasma PK (log-normal inter-individual variability on
+`Vc`, `CL`, `Vp`, `Vmax` and `Km`) and in tumor FAP expression. Colon cancer
+(intermediate FAP expression; median FAP H-Score 20, ~2,960 FAP receptors per
+fibroblast) is the reference indication.
+
+The population metadata are available programmatically via
+`readModelDb("Sanchez_2024_fap41bbl_qsp")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The table
+collects them for review. "S1 code" = the authors' `rxode2` model code in the
+Supplementary Material; "Table S1" = Supplementary Table S1.
+
+| Equation / parameter | Value | Source |
+|---|---|---|
+| `lvc` (central volume) | 3770 mL | Table S1 (Micallef 2020) |
+| `lvp` (peripheral volume) | 830 mL | Table S1 (Micallef 2020) |
+| `lcl` (linear clearance) | 15.4 mL/h | Table S1 (Micallef 2020) |
+| `lq` (inter-comp. clearance) | 21.9 mL/h | Table S1 (Micallef 2020) |
+| `lvmax` (MM max rate) | 0.455 ug/h | Table S1 (Micallef 2020) |
+| `lkm` (MM constant) | 5.18 ug/mL | Table S1 (Micallef 2020) |
+| IIV (Vc,CL),(Vmax,Km),Vp | see `ini()` | S1 code (virtual-patient `mvrnorm`) |
+| `kain` / `kout` (tumor uptake) | 0.06 / 0.137 /h | Table S1 (2.2:1 plasma:tumor) |
+| `koff_fap` / `kon_fap` | 0.1 /h / (0.1/0.7) /(nM*h) | Table S1 (KD,FAP = 0.7 nM) |
+| `koff_41bb` / `kon_41bb` | 0.1 /h / 0.5 /(nM*h) | Table S1 (KD,4-1BB = 0.2 nM) |
+| `four1bb_per_tcell` | 150 receptors/cell | Table S1 |
+| `ec50_syn` / `hill_eff` | 0.003812303 / 1.164655 | S1 code (Emax relationship) |
+| `emax_eff` / `emin_eff` | 100 / 0 % | Table S1 / S1 code |
+| tumor geometry (`tumor_volume_l`, `et_ratio`, `prop_fibroblasts`) | see `ini()` | S1 code |
+| FAP expression (`fap_per_fibroblast`, `fap_pos_area`) | 2960 / 100 | main text Sim 3 / default |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt + MM | S1 code |
+| binding submodel ODEs | sequential binding | S1 code |
+| `Max_benefit` (Emax on synapses) | Eq. 1 | main text Eq. 1 / S1 code |
+
+```{r model}
+mod <- readModelDb("Sanchez_2024_fap41bbl_qsp")
+mod_typ <- rxode2::zeroRe(mod) # typical-value (no between-subject variability)
+```
+
+# Validation 1 -- receptor mass balance
+
+FAP and 4-1BB receptors are only bound and released, never synthesised or
+degraded, so the total of each receptor (free + both relevant complexes) must be
+conserved at its initial amount throughout a simulation. This is a parameter-
+and dose-independent invariant and catches any sign error or missing term in the
+binding ODEs.
+
+```{r mass-balance}
+ev_mb <- et() |>
+  et(amt = 28, time = 0, cmt = "central") |>
+  et(seq(0, 24 * 21, by = 2))
+s_mb <- rxode2::rxSolve(mod_typ, ev_mb, atol = 1e-12, rtol = 1e-10)
+
+total_fap <- s_mb$fap + s_mb$bisp_fap + s_mb$trimer
+total_41bb <- s_mb$r41bb + s_mb$bisp_41bb + s_mb$trimer
+
+fap_rel_drift <- max(abs(total_fap - total_fap[1]) / total_fap[1])
+r41bb_rel_drift <- max(abs(total_41bb - total_41bb[1]) / total_41bb[1])
+
+cat(sprintf("Total FAP relative drift:   %.2e\n", fap_rel_drift))
+cat(sprintf("Total 4-1BB relative drift: %.2e\n", r41bb_rel_drift))
+
+# Deterministic invariant: both receptor totals are conserved to solver tolerance.
+stopifnot(
+  fap_rel_drift < 1e-4,
+  r41bb_rel_drift < 1e-4,
+  !anyNA(s_mb$trimer)
+)
+```
+
+# Validation 2 -- bell-shaped target engagement and affinity scaling (Figures 3, 5; Simulation 3)
+
+The paper's central result is that trimeric-complex formation per T cell is a
+**bell-shaped** function of bispecific concentration, and that a 10-fold
+increase in FAP-binding affinity (KD from 0.7 to 0.07 nM, i.e. `kon_fap` x 10)
+both shifts the peak to lower concentrations and raises its height. At the
+concentration maximising trimeric complex for each molecule, the paper reports
+(Simulation 3, colon-cancer FAP expression) **0.005** trimerics per T cell for
+the reference molecule and **0.016** for the enhanced-affinity molecule -- a
+**3.2-fold** increase.
+
+The absolute trimeric-per-T-cell level depends on the tumor's FAP coverage
+(here the fully-FAP-positive reference, `fap_pos_area = 100`), but the *ratio*
+between the two molecules is a property of their binding affinities and is
+reproduced below.
+
+```{r bell-curve}
+# Hold a near-constant plasma concentration by infusing over the 120 h window
+# and reading the (approximately steady) endpoint. Sweep the infused amount to
+# trace the curve; do this for the reference molecule and a 10x-FAP-affinity
+# molecule (kon_fap x 10).
+dur_h <- 120
+doses <- 10^seq(-1, 3, length.out = 22) # mg infused over dur_h
+
+peak_synapse <- function(kon_fap) {
+  vapply(doses, function(d) {
+    ev <- et() |>
+      et(amt = d, rate = d / dur_h, time = 0, cmt = "central") |>
+      et(seq(0, dur_h, by = 1))
+    s <- rxode2::rxSolve(mod_typ, ev,
+      params = c(kon_fap = kon_fap),
+      atol = 1e-12, rtol = 1e-10
+    )
+    utils::tail(s$synapses_41bb, 1)
+  }, numeric(1))
+}
+
+kon_ref <- 0.1 / 0.7
+kon_enh <- 0.1 / 0.07 # 10x affinity (KD 0.07 nM)
+syn_ref <- peak_synapse(kon_ref)
+syn_enh <- peak_synapse(kon_enh)
+
+bell <- bind_rows(
+  tibble(dose_mg = doses, synapses = syn_ref, molecule = "Reference (KD 0.7 nM)"),
+  tibble(dose_mg = doses, synapses = syn_enh, molecule = "Enhanced (KD 0.07 nM)")
+)
+
+ggplot(bell, aes(dose_mg, synapses, colour = molecule)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1) +
+  scale_x_log10() +
+  labs(
+    x = "Bispecific amount infused over 120 h (mg, log scale)",
+    y = "Trimeric complexes per T cell (synapses)",
+    colour = NULL,
+    title = "Bell-shaped target engagement vs. exposure and FAP affinity",
+    caption = "Reproduces the shape of Figure 3 of Sanchez 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+```{r bell-checks}
+peak_ratio <- max(syn_enh) / max(syn_ref)
+cat(sprintf("Enhanced/reference peak-synapse ratio: %.2f (paper Sim 3: 3.2)\n", peak_ratio))
+
+# The curve is genuinely bell-shaped: its peak is interior, not at either end.
+ref_peak_interior <- which.max(syn_ref) > 1 && which.max(syn_ref) < length(syn_ref)
+enh_peak_interior <- which.max(syn_enh) > 1 && which.max(syn_enh) < length(syn_enh)
+
+stopifnot(
+  # Affinity scaling: the 3.2-fold increase the paper reports (deterministic).
+  abs(peak_ratio - 3.2) < 0.3,
+  # Bell shape, both molecules.
+  ref_peak_interior,
+  enh_peak_interior,
+  # Enhanced molecule peaks at a LOWER exposure than the reference.
+  doses[which.max(syn_enh)] < doses[which.max(syn_ref)]
+)
+```
+
+# Validation 3 -- clinical time course and plasma:tumor ratio (Figure 7; Simulation 5)
+
+The clinical simulation doses the bispecific IV and links tumor trimeric-complex
+formation to the percentage of the maximum pharmacological benefit (Equation 1).
+The tumor distribution is tuned to an approximately **2.2:1 plasma:tumor**
+concentration ratio. Below, a 28 mg every-3-weeks regimen (the reference
+molecule's benefit-maximising q3w dose, Table 3) is simulated for a typical
+patient and for a 200-subject cohort carrying the Micallef 2020 PK variability.
+
+```{r plasma-tumor}
+ev_clin <- et() |>
+  et(amt = 28, time = 0, ii = 3 * 7 * 24, addl = 1, cmt = "central") |>
+  et(seq(0, 42 * 24, by = 3))
+s_typ <- rxode2::rxSolve(mod_typ, ev_clin, atol = 1e-10, rtol = 1e-8)
+
+# Plasma:tumor ratio over the second half of the window (near distribution SS).
+late <- s_typ$time > 24 * 14
+pt_ratio <- median(s_typ$Cc[late] / (s_typ$Ctumor_nM[late] * 0.177))
+cat(sprintf("Median plasma:tumor concentration ratio: %.2f (target ~2.2)\n", pt_ratio))
+
+stopifnot(
+  abs(pt_ratio - 2.2) < 0.4,
+  # Trimeric complexes per T cell stay below one, as the paper describes.
+  max(s_typ$synapses_41bb) < 1,
+  !anyNA(s_typ$effect_pct)
+)
+```
+
+```{r cohort-vpc}
+# rxSetSeed fixes rxode2's RNG per solver thread (not across thread counts), so
+# this cohort is reproducible on one machine but may differ on another; the
+# summaries below assert nothing tight on it -- it is for display.
+rxode2::rxSetSeed(1234)
+n_sub <- 200 # per-arm cap
+sim_cohort <- rxode2::rxSolve(mod, ev_clin, nSub = n_sub, atol = 1e-10, rtol = 1e-8)
+
+vpc <- as.data.frame(sim_cohort) |>
+  group_by(time) |>
+  summarise(
+    Cc_med = median(Cc),
+    Cc_lo = quantile(Cc, 0.05), Cc_hi = quantile(Cc, 0.95),
+    eff_med = median(effect_pct),
+    eff_lo = quantile(effect_pct, 0.05), eff_hi = quantile(effect_pct, 0.95),
+    .groups = "drop"
+  )
+
+p_pk <- ggplot(vpc, aes(time / 24)) +
+  geom_ribbon(aes(ymin = Cc_lo, ymax = Cc_hi), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = Cc_med), linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Plasma concentration (mg/L)", title = "Plasma PK") +
+  theme_bw()
+
+p_eff <- ggplot(vpc, aes(time / 24)) +
+  geom_ribbon(aes(ymin = eff_lo, ymax = eff_hi), fill = "darkorange", alpha = 0.3) +
+  geom_line(aes(y = eff_med), linewidth = 1) +
+  labs(
+    x = "Time (days)", y = "Max pharmacological effect (%)",
+    title = "Pharmacological benefit",
+    caption = "Shapes reproduce Figure 7 of Sanchez 2024 (reference molecule, 28 mg q3w, colon)."
+  ) +
+  theme_bw()
+
+p_pk
+p_eff
+```
+
+# Validation 4 -- effect increases monotonically with FAP affinity
+
+Across the clinical regimen, increasing the FAP-binding affinity 10-fold raises
+the trimeric-complex formation and therefore the pharmacological benefit at
+every time point -- the qualitative conclusion the paper draws across Figures
+4, 6 and 7.
+
+```{r affinity-effect}
+s_ref <- rxode2::rxSolve(mod_typ, ev_clin, params = c(kon_fap = kon_ref), atol = 1e-10, rtol = 1e-8)
+s_enh <- rxode2::rxSolve(mod_typ, ev_clin, params = c(kon_fap = kon_enh), atol = 1e-10, rtol = 1e-8)
+
+mean_eff_ref <- mean(s_ref$effect_pct)
+mean_eff_enh <- mean(s_enh$effect_pct)
+cat(sprintf("Mean benefit over 42 d: reference %.1f%%, enhanced %.1f%%\n", mean_eff_ref, mean_eff_enh))
+
+stopifnot(mean_eff_enh >= mean_eff_ref)
+```
+
+# Assumptions and deviations
+
+- **FAP expression default.** The model fixes `fap_per_fibroblast = 2960`
+  (the colon-cancer median average FAP per fibroblast, main text Simulation 3)
+  and `fap_pos_area = 100` (whole tumor FAP-positive). The paper instead draws
+  per-patient FAP expression from digitised FAP H-Score distributions
+  (Zboralski 2022). Those digitised distributions are not reproduced here, so
+  the **absolute** trimeric-complexes-per-T-cell level, and the population
+  percentages in the paper's Tables 2 and 3, are not reproduced. The
+  **affinity scaling** (3.2-fold peak increase, Simulation 3) and the bell
+  shape are reproduced because they do not depend on the absolute FAP level.
+  A user can set `fap_per_fibroblast` and `fap_pos_area` per indication through
+  the `params` argument of `rxSolve()`, exactly as the authors' code does.
+
+- **Effect EC50 and Hill.** The model uses the authors' published code values
+  `ec50_syn = 0.003812303` trimerics per T cell and `hill_eff = 1.164655`.
+  The main text (section 2.3) states a TC50 of 3.9 x 10^-2; Supplementary
+  Table S1 and the published code agree on ~3.9 x 10^-3, so the main-text value
+  is a typographical error and the code value is used (published code outranks
+  the text).
+
+- **Constant 4-1BB expression.** The packaged model is the authors'
+  `Model_constant_41BB`, which assumes a constant 4-1BB receptor count per T
+  cell (150 receptors/cell). The dynamic cibisatamab-driven 4-1BB-expression
+  submodel (Model 1; parameters in Table S1 under "Change in 4-1BB receptor
+  expression over time") is a separate sub-model for which no code was
+  published; it is not packaged here.
+
+- **Plasma PK inherited.** `Vc`, `Vp`, `CL`, `Q`, `Vmax` and `Km`, and their
+  inter-individual-variability variances, are taken from Micallef 2020 and held
+  fixed (re-used without re-fitting). The IIV variances are read from the
+  supplement's virtual-patient generation code.
+
+- **Units follow the code.** Plasma amounts are in mg, volumes in mL, and the
+  plasma concentration `Cc` is `central / (Vc / 1000)` in mg/L, converted to nM
+  with the FAP-4-1BBL molecular weight of ~177 kDa (1 nM = 0.177 mg/L), exactly
+  as in the authors' code. No unit conversions were altered.
+
+- **No NCA.** This is a mechanistic target-engagement model and the paper
+  reports no non-compartmental PK parameters, so PKNCA is not applicable; the
+  validations above are mechanistic (mass balance, bell-shaped engagement,
+  affinity scaling, distribution ratio, time course).
+
+- No erratum or correction notice was found for this article as of 2026-12-17.
