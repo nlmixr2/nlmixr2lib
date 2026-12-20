@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wei 2024 gamithromycin ex vivo PK/PD-index model ([doi:10.1186/s12917-024-03988-y](https://doi.org/10.1186/s12917-024-03988-y)) -- healthy New Zealand rabbits challenged ex vivo with Pasteurella multocida (registers `AUCMIC_GAMITHROMYCIN`).
+- Add Zhang 2024 hexahydrocolupulone ex vivo inhibitory sigmoid Imax PK/PD-index model ([doi:10.3389/fvets.2024.1362292](https://doi.org/10.3389/fvets.2024.1362292)) -- healthy Sanhuang broiler chickens (*Clostridium perfringens* in ileal content; registers `AUCMIC_HEXAHYDROCOLUPULONE`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
