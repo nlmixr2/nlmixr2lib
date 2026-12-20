@@ -76,11 +76,11 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
       description = "Body surface area",
       units = "m^2",
       type = "continuous",
-      reference_category = NA,
       notes = paste(
         "Vmax, the central volume and the tECF volume and Vmax are linear in",
         "BSA (Supplementary Table 1 per-m^2 values times BSA). With dosing in",
-        "mg/m^2 x BSA every concentration is independent of BSA."
+        "mg/m^2 x BSA every concentration is independent of BSA.",
+        "Reference: NA."
       ),
       source_name = "BSA"
     ),

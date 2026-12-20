@@ -15,7 +15,8 @@ Huang_2026_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Combined with FFM to build the parameter-specific normal fat mass, NFM = FFM + Ffat * (WT - FFM) (Supplementary Equation S2). The standard subject is a 70 kg, 176 cm adult male (Table 1 footnote).",
-      source_name = "WT"
+      source_name = "WT",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass (Janmahasatian 2005 semi-mechanistic equation, derived from body weight, height and sex)",
@@ -23,7 +24,8 @@ Huang_2026_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Supplementary Equation S1: FFM = WHSmax * HT^2 * WT / (WHS50 * HT^2 + WT), HT in metres, with WHSmax = 42.92 and WHS50 = 30.93 kg/m^2 for males and 37.99 and 35.98 kg/m^2 for females. The adult equation is applied to children without a paediatric correction. FFMSTD = 56.1 kg is the male equation at 70 kg and 1.76 m (Table 1 footnote).",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     AGE = list(
       description = "Postnatal age",

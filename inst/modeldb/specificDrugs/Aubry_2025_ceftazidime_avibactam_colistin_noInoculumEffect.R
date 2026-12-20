@@ -47,16 +47,14 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube, always in the presence of a fixed 4 mg/L avibactam. Drives the sigmoidal Emax kill by ceftazidime/avibactam and switches on adaptive resistance to it.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.5-8 mg/L (Methods; MIC 2 mg/L)",
-      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam; avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(1).GT.0) ADAPT_CZA=KON_CZA). This no-inoculum-effect model was fitted to the 5e5 CFU/mL experiments only.",
+      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam; avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(1).GT.0) ADAPT_CZA=KON_CZA). This no-inoculum-effect model was fitted to the 5e5 CFU/mL experiments only. Reference: n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.5-8 mg/L (Methods; MIC 2 mg/L).",
       source_name = "CAZ_CONC"
     ),
     CONC_COLISTIN_MGL = list(
       description = "Static (time-invariant) colistin concentration in the time-kill tube. Drives the sigmoidal Emax kill by colistin, switches on adaptive resistance to it, and as the GPDI perpetrator lowers the ceftazidime/avibactam Emax.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.06-8 mg/L (Methods; MIC 0.25 mg/L)",
-      notes = "Colistin (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(2).GT.0) ADAPT_CST=KON_CST).",
+      notes = "Colistin (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(2).GT.0) ADAPT_CST=KON_CST). Reference: n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.06-8 mg/L (Methods; MIC 0.25 mg/L).",
       source_name = "CST_CONC"
     )
   )

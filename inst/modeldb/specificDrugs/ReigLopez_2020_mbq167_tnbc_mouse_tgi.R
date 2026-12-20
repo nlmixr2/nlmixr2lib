@@ -69,7 +69,6 @@ ReigLopez_2020_mbq167_tnbc_mouse_tgi <- function() {
       units = "ng/mL",
       type = "continuous",
       source_name = "Cp(t)",
-      reference_category = NA_character_,
       notes = paste(
         "Time-varying. Converted inside the model to umol/L with the Table 1",
         "molecular weight (338.414 g/mol) because IC50 is reported in uM. The",
@@ -77,7 +76,8 @@ ReigLopez_2020_mbq167_tnbc_mouse_tgi <- function() {
         "maximum for most of every dosing interval at both 1 and 10 mg/kg and",
         "responds mainly to how long the low-concentration tail persists; the",
         "trajectory should be supplied on a fine time grid and with linear",
-        "covariate interpolation."
+        "covariate interpolation.",
+        "Reference: NA."
       )
     )
   )

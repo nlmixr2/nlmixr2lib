@@ -242,7 +242,6 @@ Goteti_2024_SLE_mbma <- function() {
       ),
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 (placebo + standard of care)",
       notes = paste(
         "MBMA study-arm-level covariate documenting the arm's",
         "discrete-effect xi value. The paper fit per-regimen additive",
@@ -282,7 +281,8 @@ Goteti_2024_SLE_mbma <- function() {
         "",
         "Placebo + SoC arms and continuous-Emax arms pass",
         "CONMED_XI_DISCRETE = 0.",
-        "Units: latent-scale relative delta multiplier."
+        "Units: latent-scale relative delta multiplier.",
+        "Reference: 0 (placebo + standard of care)."
       ),
       source_name = "xi_delta_d (Goteti 2024 Table 4 discrete-effect column)"
     )

@@ -73,7 +73,7 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 300,
+      default_value = 300,
       notes = paste(
         "Every flow and volume is a fraction of body weight and the metabolic,",
         "enterohepatic, biliary and urinary terms are per-kg constants scaled",

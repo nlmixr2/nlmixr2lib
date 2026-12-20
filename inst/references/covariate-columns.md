@@ -42,12 +42,19 @@ To add an exception, add the name as a nested bullet here **and** say why in the
   type: continuous | binary | categorical | count
   scope: general | specific
   reference_category: <the 0 group for binary/categorical, or NULL>
+  titre: yes            # only for dilution-titre columns; see below
   source_aliases:
     - <ALIAS_NAME> (<transformation if any>) -- used in <model.R>
 example_models:
     - <model.R>
 notes: <free text>
 ```
+
+**Continuous references are read from the equations, not stored.** The reference of a continuous covariate (the 70 in `(WT / 70)^e_wt_cl`) is returned by `covariateReferences(<model>)` in the covariate's input units, one row per effect; do not copy it into `covariateData` (`reference_category` stays `NULL` on a continuous or count entry). A model's `notes` may still state the reference with its source ("Reference 70 kg, Table 2 footnote") -- it must agree with the equation.
+
+`checkModelConventions()` reports an error for an effect whose form it cannot read, unless the entry says why the covariate has no reference: `no_reference = "<why>"` (a physiological input to PBPK organ volumes, an input to an in-model fat-free mass or creatinine clearance, a clock time for a circadian rhythm). A `no_reference` on an entry whose effects are all readable is also an error. A value to use when simulating without the covariate (a PBPK species body weight, an individual lag of 0) goes in `default_value`, a number in the entry's `units`. A `covariateData` entry may carry only `description`, `units`, `type`, `source_name`, `source_alias`, `notes`, `reference_category`, `negative_value`, `no_reference` and `default_value`.
+
+**Titre columns** (`Titre: yes`) carry one extra field in each model's `covariateData` entry: `negative_value`, the number an antibody-negative record carries in that model's units. The encodings differ between papers (0, 0.5, 1, a reference titre), and `checkModelConventions()` reports an error when a titre effect is not neutral at the declared value.
 
 ## Units
 
@@ -4025,7 +4032,7 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Units:** (score)
 - **Type:** continuous (ordinal integer)
 - **Scope:** general
-- **Reference category:** n/a -- ordinal; each model states its own reference grouping in `covariateData[[SCORE_GBS_DISABILITY]]$reference_category`. Baseline-versus-time-varying status is recorded per model in `covariateData[[SCORE_GBS_DISABILITY]]$notes`, following the `SCORE_NIHSS` convention of not carrying a `_BL` suffix on the canonical name.
+- **Reference category:** n/a -- ordinal; each model's reference grouping is read from its equation by `covariateReferences()`; state it with its source in `covariateData[[SCORE_GBS_DISABILITY]]$notes`. Baseline-versus-time-varying status is recorded per model in `covariateData[[SCORE_GBS_DISABILITY]]$notes`, following the `SCORE_NIHSS` convention of not carrying a `_BL` suffix on the canonical name.
 - **Source aliases:**
   - `GBS` -- the NONMEM `$INPUT` column in the Fokkink 2022 ESM control stream (integer 0-5; CIDP patients coded -99).
   - `GBS-DS` / `GBSDS` -- the abbreviation used throughout the GBS literature.
@@ -21930,12 +21937,13 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Type:** continuous
 - **Scope:** general
 - **Reference category:** n/a -- ADA-negative encoded per-model (see zero-encoding note).
+- **Titre:** yes -- every model using this column states the value an ADA-negative record carries as `covariateData[[ADA_TITER]]$negative_value` (a number in the model's `units`), and `checkModelConventions()` requires each titre effect to be neutral at it.
 - **Source aliases:**
   - `ADA_TITRE` -- British spelling (reciprocal-dilution convention; `1` for negative).
   - `ADA titre` -- British spelling long form.
   - `ADAT` -- used in `Moein_2022_etrolizumab.R` (American linear-titer convention; `0` for negative).
 - **Example models:** `Jackson_2022_ixekizumab.R` (reciprocal-dilution reference convention with `ADA_TITER = 1` for negatives and `(1 + coef * log_e(ADA_TITER))` on CL), `Moein_2022_etrolizumab.R` (linear-titer convention with `ADA_TITER = 0` for negatives and `exp(theta * ADA_TITER)` on CL, per-unit-titer theta = 0.0365), `Robbie_2012_palivizumab.R` (reciprocal-dilution values 0/10/20/40/>=80 with category-specific multiplicative effects per titer bin; 0 = ADA negative reference), `Sheng_2026_sugemalimab.R` (time-varying titre with LOCF and a THIRD zero-encoding: ADA-negative records carry `0.5`, half the lowest dilution factor, so `(1 + 0.092 * (log(ADA_TITER) - log(0.5)))` on the time-dependent clearance component equals 1 for negatives; supplying 0 makes the log undefined), `Eser_2021_infliximab.R` (linear-titer convention, `ADA_TITER = 0` for negatives; power `(1 + ADA_TITER)^0.304` on infliximab clearance, functional form not printed by the source).
-- **Notes:** The prior separate `ADA_TITRE` (British, `1` = negative) and `ADA_TITER` (American, `0` = negative) canonicals were merged on 2026-04-20 into a single general-scope `ADA_TITER`. The zero-encoding convention is the load-bearing semantic and must be documented per-model. Distinct from `ADA_POS` (binary presence/absence); when the paper reports both, the final model usually keeps only one. **Distinct from [[CONC_ADA_NGML]]**, a calibrated ADA MASS concentration in ng/mL from a drug-tolerant assay: that column has no zero-encoding at all (ADA-negatives carry real positive concentrations) and is dimensioned, whereas `ADA_TITER` is a dimensionless dilution factor or arbitrary assay unit. Do not use `ADA_TITER` for a ng/mL quantity -- the zero-encoding semantic above would be false and the unit would be misstated. Imputation rules (LOCF / NOCB / baseline-as-negative) should be documented per-model.
+- **Notes:** The prior separate `ADA_TITRE` (British, `1` = negative) and `ADA_TITER` (American, `0` = negative) canonicals were merged on 2026-04-20 into a single general-scope `ADA_TITER`. The zero-encoding convention is the load-bearing semantic and is recorded per model in `negative_value`; the conventions in use are 0 (linear titre, thresholds, `exp(theta * ADA_TITER)`), 1 (`log(ADA_TITER)`, `Jackson_2022_ixekizumab.R`), 0.5 (`log(ADA_TITER) - log(0.5)`, `Sheng_2026_sugemalimab.R`), 0 on a log3 scale (`Li_2025_modakafuspAlfa.R`) and the reference titre 16 under an `ADA_POS` gate (`Kang_2020_adalimumab_phase1.R`). Distinct from `ADA_POS` (binary presence/absence); when the paper reports both, the final model usually keeps only one. **Distinct from [[CONC_ADA_NGML]]**, a calibrated ADA MASS concentration in ng/mL from a drug-tolerant assay: that column has no zero-encoding at all (ADA-negatives carry real positive concentrations) and is dimensioned, whereas `ADA_TITER` is a dimensionless dilution factor or arbitrary assay unit. Do not use `ADA_TITER` for a ng/mL quantity -- the zero-encoding semantic above would be false and the unit would be misstated. Imputation rules (LOCF / NOCB / baseline-as-negative) should be documented per-model.
 
 ### ADA_TITER_BASE (**canonical for per-subject pre-existing (baseline) antidrug-antibody titer**)
 - **Description:** Per-subject antidrug-antibody (or anti-virus neutralising-antibody) titer measured before the first dose, as a reciprocal dilution. Time-fixed: one value per subject. The time-fixed baseline companion of the time-varying [[ADA_TITER]], following the `<X>_BASE` pattern used for a baseline paired with a time-varying column of the same analyte (`CRCL_BASE` / `CRCL`, `WT_BASE` / `WT`). Units: dilution factor, e.g. 16, 32, 64; document per-model in `covariateData[[ADA_TITER_BASE]]$units`.
@@ -21943,6 +21951,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Type:** continuous
 - **Scope:** general
 - **Reference category:** n/a -- encode ADA-naive / below-detection subjects per-model (the founding model uses `0` and ignores any value below the assay detection limit).
+- **Titre:** yes -- each model states the value an ADA-naive subject carries as `covariateData[[ADA_TITER_BASE]]$negative_value`; see [[ADA_TITER]].
 - **Source aliases:**
   - `NAB0` -- Parra-Guillen 2025 NONMEM column (observed baseline neutralising anti-V937 titer); `ADA0` in the paper's text.
 - **Example models:** `ParraGuillen_2025_v937.R` (founding example; the observed baseline titer is added to the predicted ADA on the ADA observation when `ADA_TITER_BASE >= 16`, the 1:16 detection limit, and contributes nothing below it).
@@ -27904,7 +27913,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Units:** %
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** paper-specific and **frequently 100%, not 0%**. Li 2017 defines its reference population as an all-treatment-naive cohort, so the reference for that model is `LINE_1L_PCT = 100`. Record the model's own reference level in `covariateData[[LINE_1L_PCT]]$reference_category`.
+- **Reference category:** paper-specific and **frequently 100%, not 0%**. Li 2017 defines its reference population as an all-treatment-naive cohort, so the reference for that model is `LINE_1L_PCT = 100`. The model's own reference level is read from its equation by `covariateReferences()`; state it with its source in `covariateData[[LINE_1L_PCT]]$notes`.
 - **Source aliases:**
   - `Percentage of patients with different numbers of prior treatments (naive, 1, 2+)` -- Li 2017 Methods.
   - `% experienced patients` -- Li 2017 Table S1 coefficient row. **Opposite polarity**: the source coefficient multiplies the treatment-EXPERIENCED fraction, so a consuming model forms `(100 - LINE_1L_PCT) / 100`. Do not register a reverse-coded `LINE_2L_PLUS_PCT` companion; the two would have to sum to 100 and could silently disagree.
@@ -27916,7 +27925,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Units:** %
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** paper-specific; record it in `covariateData[[LINE_2L_PCT]]$reference_category`. In `Shah_2026_rrmm_orr_mbma.R` the reference is 0% (every patient had two or more prior lines), where the Emax term vanishes.
+- **Reference category:** paper-specific; `covariateReferences()` reads it from the equation, and `covariateData[[LINE_2L_PCT]]$notes` states it with its source. In `Shah_2026_rrmm_orr_mbma.R` the reference is 0% (every patient had two or more prior lines), where the Emax term vanishes.
 - **Source aliases:**
   - `Prior.therapy.1`, `ptherapy1`, `Ptherapy1%` -- Shah 2026 Tables S5-S6, Monolix regressor and Figure 4 caption ("percent of a trial's patients who had received 1 prior line of therapy"). **Off-by-one**: one prior line is the second line, per the `N prior regimens -> line N + 1` rule documented under `LINE_3L`.
 - **Example models:** `Shah_2026_rrmm_orr_mbma.R` (Emax function on the logit of the arm overall response rate in relapsed/refractory multiple myeloma, `1.85 * LINE_2L_PCT / (40.54 + LINE_2L_PCT)`; analysis-set median 12%, mean 29.2%, range 0-100; screened and not retained in the companion `Shah_2026_rrmm_neutropenia_mbma.R`).
@@ -33160,7 +33169,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Units:** nM
 - **Type:** continuous
 - **Scope:** general
-- **Reference category:** paper-specific; state the reference level in `covariateData[[IC50_NEURAMINIDASE]]$reference_category`. In the founding models the reference is 0.18 nM (influenza A/Texas/36/91 (H1N1)) and the single comparison level is 16.76 nM (influenza B/Yamagata/16/88).
+- **Reference category:** paper-specific; `covariateReferences()` reads it from the equation, and `covariateData[[IC50_NEURAMINIDASE]]$notes` states it with its source. In the founding models the reference is 0.18 nM (influenza A/Texas/36/91 (H1N1)) and the single comparison level is 16.76 nM (influenza B/Yamagata/16/88).
 - **Source aliases:**
   - `IC50` -- the printed variable name in Rayner 2013 Tables 2, 5 and 6 (written `IC50 (nM)` as a table row label); same orientation, no value transformation.
 - **Example models:** `Rayner_2013_oseltamivir_symptomscore.R`, `Rayner_2013_oseltamivir_symptomalleviation.R`, `Rayner_2013_oseltamivir_shedding.R` (oseltamivir carboxylate against influenza A/Texas/36/91 (H1N1), 0.18 +/- 0.11 nM, and influenza B/Yamagata/16/88, 16.76 +/- 4.10 nM; founding examples).

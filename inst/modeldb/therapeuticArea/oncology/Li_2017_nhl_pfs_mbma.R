@@ -146,7 +146,6 @@ Li_2017_nhl_pfs_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the cohort whose NHL histology is follicular lymphoma (FL).",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no FL patients); the model's reference histology is 100% mantle cell lymphoma, i.e. all three of TUMTP_FL_PCT, TUMTP_DLBCL_PCT and TUMTP_OTHER_NHL_PCT at 0",
       notes = paste(
         "MBMA study-arm-level covariate; the aggregate counterpart of the",
         "individual-level binary TUMTP_FL. Li 2017 screened 'percentage of",
@@ -166,7 +165,8 @@ Li_2017_nhl_pfs_mbma <- function() {
         "precedent in Franzese_2026_pdl1_nsclc_mbma. Supplying a fraction",
         "in this column instead of a percent shrinks every histology",
         "effect to a 100th of its size and is invisible in any summary",
-        "statistic of the column itself."
+        "statistic of the column itself.",
+        "Reference: 0% (no FL patients); the model's reference histology is 100% mantle cell lymphoma, i.e. all three of TUMTP_FL_PCT, TUMTP_DLBCL_PCT and TUMTP_OTHER_NHL_PCT at 0."
       ),
       source_name = "Percentage of patients with follicular lymphoma (Li 2017 Methods; Table 1 'NHL subtype'; Table S1 'Follicular lymphoma on lambda')"
     ),
@@ -174,7 +174,6 @@ Li_2017_nhl_pfs_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the cohort whose NHL histology is diffuse large B-cell lymphoma (DLBCL).",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no DLBCL patients); the reference histology is 100% MCL",
       notes = paste(
         "MBMA study-arm-level covariate; the aggregate counterpart of the",
         "individual-level binary TUMTP_DLBCL. The largest histology",
@@ -184,7 +183,8 @@ Li_2017_nhl_pfs_mbma <- function() {
         "consistent with DLBCL being the aggressive high-grade subtype.",
         "Scale is percent (0-100) and model() divides by 100 -- see the",
         "TUMTP_FL_PCT notes for why the fraction-versus-percent reading",
-        "is settled by Figure 3B rather than assumed."
+        "is settled by Figure 3B rather than assumed.",
+        "Reference: 0% (no DLBCL patients); the reference histology is 100% MCL."
       ),
       source_name = "Percentage of patients with DLBCL (Li 2017 Methods; Table 1 'NHL subtype'; Table S1 'DLBCL on lambda')"
     ),
@@ -192,7 +192,6 @@ Li_2017_nhl_pfs_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the cohort whose NHL histology is neither follicular lymphoma, nor DLBCL, nor mantle cell lymphoma (e.g. peripheral T-cell lymphoma, marginal zone lymphoma).",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no other-NHL patients); the reference histology is 100% MCL",
       notes = paste(
         "MBMA study-arm-level covariate; the aggregate counterpart of the",
         "individual-level binary TUMTP_OTHER_NHL, but with a narrower",
@@ -209,7 +208,8 @@ Li_2017_nhl_pfs_mbma <- function() {
         "the tumor-subtype block. Treat exp(-0.17) = 0.84 as",
         "indistinguishable from 1, matching the paper's own statement",
         "that other subtypes were 'similar to the MCL patient",
-        "population'. Scale is percent (0-100); model() divides by 100."
+        "population'. Scale is percent (0-100); model() divides by 100.",
+        "Reference: 0% (no other-NHL patients); the reference histology is 100% MCL."
       ),
       source_name = "Percentage of patients with other NHL subtypes (Li 2017 Methods; Table 1 'NHL subtype' 'Other'; Table S1 'Other lymphomas on lambda')"
     ),
@@ -217,7 +217,6 @@ Li_2017_nhl_pfs_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the cohort that is treatment-naive, i.e. receiving the trial regimen as first-line therapy with no prior anticancer treatment for NHL.",
       units = "%",
       type = "continuous",
-      reference_category = "100% (an all-treatment-naive cohort) -- this is the model's reference level, NOT 0%",
       notes = paste(
         "MBMA study-arm-level covariate; the aggregate counterpart of the",
         "individual-level binary LINE_1L, whose 1 = first-line /",
@@ -242,7 +241,8 @@ Li_2017_nhl_pfs_mbma <- function() {
         "cohorts had under a tenth the median PFS time; so this linear",
         "column approximates what is really a threshold at two prior",
         "lines, and the approximation is the source model's, not this",
-        "extraction's. Scale is percent (0-100)."
+        "extraction's. Scale is percent (0-100).",
+        "Reference: 100% (an all-treatment-naive cohort) -- this is the model's reference level, NOT 0%."
       ),
       source_name = "Percentage of patients with different numbers of prior treatments (naive, 1, 2+) (Li 2017 Methods); '% experienced patients on lambda' (Table S1 coefficient row)"
     )

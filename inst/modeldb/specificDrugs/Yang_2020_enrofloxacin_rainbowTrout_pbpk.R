@@ -86,7 +86,7 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 0.05,
+      default_value = 0.05,
       notes = paste(
         "Every tissue volume is a fixed fraction of body weight, cardiac",
         "output and both renal clearances are per-kg, and oral and IV doses",
@@ -105,7 +105,7 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
       units = "degC",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 10,
+      default_value = 10,
       notes = paste(
         "Yang 2020 uses the rearing-water temperature `Temp`. Rainbow trout",
         "are heterothermic, so their body temperature is the water",

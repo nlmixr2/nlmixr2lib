@@ -17,7 +17,6 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
       description = "Individual average steady-state ervogastat plasma concentration",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "0 (no ervogastat; placebo or clesacostat monotherapy)",
       notes = paste(
         "Source CAVSS1, the individual predicted average steady-state",
         "ervogastat concentration from the companion population PK model",
@@ -25,7 +24,8 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
         "tau)). Enters only as an on/off switch, CAVSS1 > 0, because the",
         "ervogastat EC50 was not identifiable and the Emax model was reduced",
         "to a treatment effect (Results; Table S6 run 9). Constant within a",
-        "subject's treatment; 0 for placebo and clesacostat-alone arms."
+        "subject's treatment; 0 for placebo and clesacostat-alone arms.",
+        "Reference: 0 (no ervogastat; placebo or clesacostat monotherapy)."
       ),
       source_name = "CAVSS1"
     ),
@@ -33,7 +33,6 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
       description = "Individual average steady-state clesacostat plasma concentration",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "0 (no clesacostat; placebo or ervogastat monotherapy)",
       notes = paste(
         "Source CAVSS2, the individual predicted average steady-state",
         "clesacostat concentration from the companion population PK model",
@@ -41,7 +40,8 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
         "term, Emax * CAV / (CAV + EC50) with EC50 = 389.306 ng/mL, and as an",
         "on/off switch (CAVSS2 > 0) the 73.5% inhibition of the ervogastat",
         "treatment effect (Code S3 DEFF2, DINT2). 0 for placebo and",
-        "ervogastat-alone arms."
+        "ervogastat-alone arms.",
+        "Reference: 0 (no clesacostat; placebo or ervogastat monotherapy)."
       ),
       source_name = "CAVSS2"
     ),

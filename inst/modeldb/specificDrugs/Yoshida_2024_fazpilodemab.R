@@ -27,14 +27,14 @@ Yoshida_2024_fazpilodemab <- function() {
       description = "Previous-day gastrointestinal AE (GIAE) grade",
       units = "(score)",
       type = "count",
-      reference_category = "0 (no GIAE)",
       notes = paste(
         "Time-varying (updated each day from the previous day's sampled grade). Used to condition the DTMM transition logits (B1, B2) and the discontinuation logit (B_dc) on the previous Markov state.",
         "Fazpilodemab pools grades 2 and 3 into a single category (PREV_AE_SCORE = 2) because of low event counts at grade 3 (Methods page 545).",
         "When constructing a simulation event table, set PREV_AE_SCORE = 0 at the first observation of every subject and update each subsequent observation to the previous observation's sampled grade -- matching the mrgsolve [TABLE] block carry-forward in supplement S2.3.1 (GR variable).",
         "Source column PDV in NONMEM control stream S2.2 (carried forward via IF (EVID.EQ.0.AND.TYPE.EQ.1) PDV=DV).",
         sep = " ",
-        "Units: ordinal score 0..2; 0 = no GIAE, 1 = grade 1, 2 = combined grade 2/3."
+        "Units: ordinal score 0..2; 0 = no GIAE, 1 = grade 1, 2 = combined grade 2/3.",
+        "Reference: 0 (no GIAE)."
       ),
       source_name = "PDV"
     ),

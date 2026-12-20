@@ -46,7 +46,8 @@ Yoon_2023_vancomycin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Enters as the denominator of the creatinine-clearance model CLCr = RCr / Cr * exp(-ktox * t) (Yoon 2023 Eq. 6). Measured by a rate-blanked compensated kinetic Jaffe method (Methods section 2.2). Cohort median 0.7 mg/dL (range 0.2-12.9), Table 1. The mg/dL unit is fixed by the paper's own arithmetic: RCr is a creatinine production rate in mg/h, so RCr/Cr has units of dL/h, and 64.2/1.0 = 64.2 dL/h = 107 mL/min is the expected creatinine clearance of a healthy 30-year-old.",
-      source_name = "Cr"
+      source_name = "Cr",
+      no_reference = "Input to the creatinine clearance computed inside model(), RCr / CREAT * exp(-ktox * t); the reference belongs to the creatinine-clearance effect."
     ),
     BUN = list(
       description = "Blood urea nitrogen",

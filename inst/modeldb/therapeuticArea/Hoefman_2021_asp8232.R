@@ -52,12 +52,12 @@ Hoefman_2021_asp8232 <- function() {
       description = "Body surface area (m^2).",
       units = "m^2",
       type = "continuous",
-      reference_category = "2.034 (median in the ALBUM DKD cohort)",
       notes = paste0(
         "Enters the eGFR-to-AER filtration link (Eq. 4) and modifies typical ",
         "baseline urine volume and uCr (theta_29 and theta_30 in Table 1). ",
         "Reference value 2.034 m^2 is stated in Methods as the median value ",
-        "for individuals in the dataset."
+        "for individuals in the dataset.",
+        " Reference: 2.034 (median in the ALBUM DKD cohort)."
       ),
       source_name = "BSA"
     ),
@@ -78,12 +78,12 @@ Hoefman_2021_asp8232 <- function() {
       description = "Age (years).",
       units = "years",
       type = "continuous",
-      reference_category = "70 (rounded typical value; the paper does not report a centring value; typical simulated subject is 69 years old)",
       notes = paste0(
         "theta_26 = -0.595 (age effect on sCr). Encoded as ",
         "TVsCr_i = TVsCr * (AGE / 70)^theta_26 (power form; the paper does ",
         "not print an explicit reference age). The negative exponent gives ",
-        "the paper-stated 'sCr decreases with age' direction."
+        "the paper-stated 'sCr decreases with age' direction.",
+        " Reference: 70 (rounded typical value; the paper does not report a centring value; typical simulated subject is 69 years old)."
       ),
       source_name = "AGE"
     ),
@@ -91,13 +91,13 @@ Hoefman_2021_asp8232 <- function() {
       description = "Baseline serum albumin (g/L).",
       units = "g/L",
       type = "continuous",
-      reference_category = "42 (typical simulated subject baseline; Methods Simulations)",
       notes = paste0(
         "theta_27 = -3.86 (baseline albumin effect on AER). Encoded as ",
         "TVAER_i = TVAER * (ALB / 42)^theta_27 (power form; the paper does ",
         "not print an explicit reference albumin). The negative exponent ",
         "gives the paper-stated 'AER decreases with increasing baseline ",
-        "serum albumin' direction."
+        "serum albumin' direction.",
+        " Reference: 42 (typical simulated subject baseline; Methods Simulations)."
       ),
       source_name = "ALB"
     ),
@@ -133,7 +133,6 @@ Hoefman_2021_asp8232 <- function() {
       ),
       units = "nM",
       type = "continuous",
-      reference_category = "0 (no drug); 125.58 nM steady-state value for 40 mg qd oral ASP8232 in a typical DKD subject (Methods Simulations)",
       notes = paste0(
         "Time-varying per record. Enters three drug-effect terms: ",
         "(a) acute eGFR decline as h4 * Cu additive on eGFR CysC ",
@@ -144,7 +143,8 @@ Hoefman_2021_asp8232 <- function() {
         "(c) proportional Emax creatinine-transporter-inhibition effect on ",
         "sCr, Cu / (theta_31 + Cu) with theta_31 = 52.9 nM [FIXED from a ",
         "separate multi-trial PopPK model, data on file per Discussion]. ",
-        "For placebo subjects set CU_ASP8232 = 0 at every record."
+        "For placebo subjects set CU_ASP8232 = 0 at every record.",
+        " Reference: 0 (no drug); 125.58 nM steady-state value for 40 mg qd oral ASP8232 in a typical DKD subject (Methods Simulations)."
       ),
       source_name = "Cu"
     ),
@@ -156,7 +156,6 @@ Hoefman_2021_asp8232 <- function() {
       ),
       units = "hour",
       type = "continuous",
-      reference_category = "n/a (enters via a 24-hour periodic cosine function)",
       notes = paste0(
         "Circadian factor: (1 + theta_32 * cos(2*pi * (TCLOCK + 24 - ",
         "theta_33) / 24)) with theta_32 = 0.0783 (amplitude) and ",
@@ -167,9 +166,11 @@ Hoefman_2021_asp8232 <- function() {
         "10.5 (matches theta_33; sets circadian factor to (1 + theta_32) = ",
         "1.0783 = peak of the circadian wave). Setting TCLOCK = 10.5 - 12 ",
         "= -1.5 (or +22.5) selects the trough.",
-        " Units: hour of day."
+        " Units: hour of day.",
+        " Reference: n/a (enters via a 24-hour periodic cosine function)."
       ),
-      source_name = "TCLOCK"
+      source_name = "TCLOCK",
+      no_reference = "Clock time for a 24-hour cosine rhythm; the rhythm has an acrophase, not a reference value."
     )
   )
 

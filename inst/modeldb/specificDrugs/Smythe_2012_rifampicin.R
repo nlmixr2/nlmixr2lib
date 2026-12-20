@@ -31,7 +31,8 @@ Smythe_2012_rifampicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Used together with FFM in the Anderson-Holford normal-fat-mass (NFM) scaling: NFM_param = FFM + Ffat_param * (WT - FFM); then CL/F is proportional to (NFM_CL / 70)^0.75 and V/F to (NFM_V / 70)^1.0. Cohort median 55 kg (interquartile range 50-61 kg across the four study sites; Smythe 2012 Table 1). Reference 70 kg for the allometric standardization. Range 38-80 kg (Methods 'Patients' paragraph 1).",
-      source_name = "WT"
+      source_name = "WT",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass derived from body weight, height, and sex via the Janmahasatian / Anderson-Holford WHSmax / WHS50 formula (Smythe 2012 Eqs. 8-10).",
@@ -39,7 +40,8 @@ Smythe_2012_rifampicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Sex-specific FFM formula (Smythe 2012 Methods 'Covariate analysis' Eq. 8): men WHSmax = 42.92 kg/m^2 and WHS50 = 30.93 kg/m^2; women WHSmax = 37.99 kg/m^2 and WHS50 = 35.98 kg/m^2; FFM = WHSmax * HT^2 * WT / (WHS50 * HT^2 + WT) with HT in meters and WT in kg. Used together with WT in the Anderson-Holford NFM scaling (paper Eqs. 9-10 give the NFM expressions for CL/F and V/F respectively). Cohort median FFM 45 kg (range 37-50 kg across sites; Smythe 2012 Table 1). The user data set should supply FFM directly as a covariate column; the vignette includes a chunk demonstrating the FFM derivation.",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     HIV_POS = list(
       description = "HIV-1 antibody positive comorbidity indicator at study entry (1 = HIV-positive, 0 = HIV-negative). Time-fixed per subject; all HIV-positive subjects in the Smythe 2012 cohort were antiretroviral naive.",

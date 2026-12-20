@@ -59,7 +59,6 @@ DAgate_2021_bph_aurs_mbma <- function() {
       description = "Observed International Prostate Symptom Score at the baseline visit (last day of the placebo run-in).",
       units = "(score)",
       type = "continuous",
-      reference_category = "16 points (pooled-population median, Table 2)",
       notes = paste(
         "Log-linear effect on the hazard, exp(log(1.04) * (IPSS_BL - 16)):",
         "each extra point raises the instantaneous risk of AUR/S by 4",
@@ -67,7 +66,8 @@ DAgate_2021_bph_aurs_mbma <- function() {
         "Results 3.3 ('starting from the median value of the covariate",
         "factor'); the median is Table 2. Missing baseline values were",
         "imputed with the study-population median (Methods 2.2).",
-        "Units: IPSS points (0-35)."
+        "Units: IPSS points (0-35).",
+        "Reference: 16 points (pooled-population median, Table 2)."
       ),
       source_name = "B_VAR"
     ),
@@ -75,12 +75,12 @@ DAgate_2021_bph_aurs_mbma <- function() {
       description = "Baseline serum prostate-specific antigen concentration.",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "3.4 ng/mL (pooled-population median, Table 2)",
       notes = paste(
         "Log-linear effect on the hazard, exp(log(1.08) * (PSA_BL - 3.4)):",
         "+8 percent instantaneous risk per ng/mL (Table 3). Measured,",
         "unadjusted PSA; dutasteride roughly halves PSA on treatment, but",
-        "the model uses the pre-treatment value only."
+        "the model uses the pre-treatment value only.",
+        "Reference: 3.4 ng/mL (pooled-population median, Table 2)."
       ),
       source_name = "B_PSA"
     ),
@@ -88,14 +88,14 @@ DAgate_2021_bph_aurs_mbma <- function() {
       description = "Baseline prostate volume (transrectal ultrasound).",
       units = "mL",
       type = "continuous",
-      reference_category = "48.5 mL (pooled-population median, Table 2)",
       notes = paste(
         "Log-linear effect on the hazard,",
         "exp(log(1.01) * (PROSTATE_VOL_BL - 48.5)): +1 percent per mL",
         "(Table 3). The published Figures 4-6 imply an unrounded hazard",
         "ratio near 1.0094 per mL, inside the Table 3 95 percent CI",
         "1.007-1.012; the printed 1.01 is used (see the vignette). Missing",
-        "values (< 4 percent) were imputed with the study median."
+        "values (< 4 percent) were imputed with the study median.",
+        "Reference: 48.5 mL (pooled-population median, Table 2)."
       ),
       source_name = "B_PV"
     ),
@@ -103,12 +103,12 @@ DAgate_2021_bph_aurs_mbma <- function() {
       description = "Baseline maximum urinary flow rate (Qmax) from uroflowmetry.",
       units = "mL/s",
       type = "continuous",
-      reference_category = "10.2 mL/s (pooled-population median, Table 2)",
       notes = paste(
         "Log-linear effect on the hazard, exp(log(0.91) * (QMAX_BL - 10.2)):",
         "-9 percent instantaneous risk per mL/s (Table 3). 10.5 percent of",
         "baseline Qmax values were missing and imputed with the study median",
-        "(Methods 2.2)."
+        "(Methods 2.2).",
+        "Reference: 10.2 mL/s (pooled-population median, Table 2)."
       ),
       source_name = "Qmax"
     ),

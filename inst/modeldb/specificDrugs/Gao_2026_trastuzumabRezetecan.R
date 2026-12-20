@@ -111,8 +111,7 @@ Gao_2026_trastuzumabRezetecan <- function() {
       description = "Treatment cycle number (1 = first 21-day cycle, 2 = second, ...; integer count, time-varying across the treatment course)",
       units = "(count)",
       type = "count",
-      reference_category = "n/a -- used as the piecewise indicator CYCLE == 1 versus CYCLE >= 2",
-      notes = "Required for the released-payload sub-model only. Gao 2026 Section 3.3: 'Krel = RAT during Cycle 1 and Krel = RAT * ALPHA after Cycle 1' with ALPHA = 0.693, i.e. the release rate drops to 69.3% of its Cycle-1 value from Cycle 2 onward. Cycle length is 21 days (Gao 2026 Section 2.1), so CYCLE increments every 21 days on the Q3W regimen. Does not affect intact-ADC disposition or payload elimination. Gao 2026 states that a release rate varying continuously with time or cycle was evaluated and did NOT improve the fit, so the step change is the paper's selected form.",
+      notes = "Required for the released-payload sub-model only. Gao 2026 Section 3.3: 'Krel = RAT during Cycle 1 and Krel = RAT * ALPHA after Cycle 1' with ALPHA = 0.693, i.e. the release rate drops to 69.3% of its Cycle-1 value from Cycle 2 onward. Cycle length is 21 days (Gao 2026 Section 2.1), so CYCLE increments every 21 days on the Q3W regimen. Does not affect intact-ADC disposition or payload elimination. Gao 2026 states that a release rate varying continuously with time or cycle was evaluated and did NOT improve the fit, so the step change is the paper's selected form. Reference: n/a -- used as the piecewise indicator CYCLE == 1 versus CYCLE >= 2.",
       source_name = "CYCLE"
     )
   )

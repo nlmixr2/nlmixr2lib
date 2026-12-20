@@ -82,6 +82,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkParameterUnits(ui, conv),
     .checkUnitSpellings(ui, conv),
     .checkCovariates(ui, conv, model_name),
+    .checkCovariateReferences(ui, conv),
     .checkTemplateUndeclaredSymbols(ui, conv, model_name),
     .checkCompartments(ui, conv),
     .checkObservation(ui, conv),
@@ -3806,6 +3807,223 @@ checkModelConventions <- function(model, verbose = TRUE) {
         suggestion
       )
     )
+  }
+  issues
+}
+
+# Fields a covariateData entry may carry. `source_alias` records a working
+# column name from before a canonical rename.
+.covariateDataFields <- c(
+  "description",
+  "units",
+  "type",
+  "source_name",
+  "source_alias",
+  "notes",
+  "reference_category",
+  "negative_value",
+  "no_reference",
+  "default_value"
+)
+
+# The canonical register name of a covariate column (itself, or the canonical
+# it is an alias of), NA when it is neither.
+.covCanonicalName <- function(nm, conv, alias_map) {
+  if (nm %in% names(conv$canonicalCovariates)) {
+    nm
+  } else if (nm %in% names(alias_map)) {
+    alias_map[[nm]]
+  } else {
+    NA_character_
+  }
+}
+
+.covIssue <- function(nm, message, suggestion) {
+  .issue("covariate-reference", "error", nm, message, suggestion)
+}
+
+# The shape of each covariateData entry: known fields only, no stored
+# continuous reference, a numeric default_value, and negative_value /
+# no_reference only where they apply.
+.checkCovariateDataFields <- function(covData, conv) {
+  issues <- .emptyIssues()
+  alias_map <- .nlmixr2libCovariateAliasMap()
+  for (nm in names(covData)) {
+    entry <- covData[[nm]]
+    if (!is.list(entry)) {
+      next
+    }
+    type <- paste(entry$type %||% "", collapse = "")
+    continuous <- type %in% c("continuous", "count")
+    for (f in setdiff(names(entry), .covariateDataFields)) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf("covariateData[['%s']] has an unknown field `%s`.", nm, f),
+          switch(
+            f,
+            reference_value = paste(
+              "A continuous reference is read from the equation (covariateReferences()); keep a",
+              "simulation default as `default_value`, move anything else into `notes`."
+            ),
+            reference = paste(
+              "Use `reference_category` for a binary or categorical reference; for a continuous",
+              "covariate the reference is read from the equation, so move the text into `notes`."
+            ),
+            sprintf("Allowed fields: %s.", paste(.covariateDataFields, collapse = ", "))
+          )
+        )
+      )
+    }
+    if (continuous && !is.null(entry$reference_category)) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf("covariateData[['%s']] is %s but has a `reference_category`.", nm, type),
+          paste(
+            "The reference of a continuous covariate is read from the equation (covariateReferences());",
+            "move the text into `notes` and set `reference_category = NULL`."
+          )
+        )
+      )
+    }
+    dv <- entry$default_value
+    if (!is.null(dv) && (!is.numeric(dv) || length(dv) != 1L || !is.finite(dv))) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf("covariateData[['%s']]$default_value must be one finite number.", nm),
+          "Give the simulation default as a number in the covariate's units; put explanation in `notes`."
+        )
+      )
+    }
+    nr <- entry$no_reference
+    if (!is.null(nr) && (!continuous || !is.character(nr) || length(nr) != 1L || !nzchar(trimws(nr)))) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf(
+            "covariateData[['%s']]$no_reference must be a non-empty reason string on a continuous covariate.",
+            nm
+          ),
+          "Say why the covariate has no reference, e.g. \"PBPK input: scales organ volumes and cardiac output\"."
+        )
+      )
+    }
+    if (!is.null(entry$negative_value)) {
+      canon <- .covCanonicalName(nm, conv, alias_map)
+      if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
+        issues <- rbind(
+          issues,
+          .covIssue(
+            nm,
+            sprintf("covariateData[['%s']] has `negative_value` but '%s' is not a titre covariate.", nm, nm),
+            "`negative_value` belongs only to covariates marked `Titre: yes` in inst/references/covariate-columns.md."
+          )
+        )
+      }
+    }
+  }
+  issues
+}
+
+# Every continuous covariate effect must have a reference that
+# covariateReferences() can read from the equations, or its entry must say why
+# it has none (`no_reference`); a titre covariate must also declare the value an
+# antibody-negative record carries (`negative_value`), and each of its effects
+# must be neutral at it.
+.checkCovariateReferences <- function(ui, conv) {
+  covData <- as.list(ui$meta)$covariateData %||% list()
+  issues <- .checkCovariateDataFields(covData, conv)
+  used <- ui$covariates %||% character()
+  types <- vapply(covData, function(x) if (is.list(x)) paste(x$type %||% "", collapse = "") else "", "")
+  covs <- intersect(names(covData)[types %in% c("continuous", "count")], used)
+  if (!length(covs)) {
+    return(issues)
+  }
+  refs <- .covRefFromUi(ui, covs)
+  for (nm in covs) {
+    bad <- refs[refs$covariate == nm & refs$kind == "unrecognised", , drop = FALSE]
+    declared <- !is.null(covData[[nm]]$no_reference)
+    if (nrow(bad) && !declared) {
+      for (i in seq_len(nrow(bad))) {
+        issues <- rbind(
+          issues,
+          .covIssue(
+            nm,
+            sprintf(
+              "The reference of covariate '%s' in `%s` cannot be read from the equation (stopped at `%s`).",
+              nm,
+              bad$variable[i],
+              bad$expression[i]
+            ),
+            paste(
+              "Write the effect in a standard form (power, linear or exponential on a centred covariate,",
+              "Emax, threshold), or, if the covariate has no reference (a physiological input), say why",
+              "in `no_reference`; see ?covariateReferences."
+            )
+          )
+        )
+      }
+    }
+    if (!nrow(bad) && declared) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf(
+            "covariateData[['%s']] declares `no_reference`, but every effect of '%s' has a readable reference.",
+            nm,
+            nm
+          ),
+          "Remove `no_reference`; covariateReferences() reads the reference from the equation."
+        )
+      )
+    }
+  }
+  alias_map <- .nlmixr2libCovariateAliasMap()
+  for (nm in covs) {
+    canon <- .covCanonicalName(nm, conv, alias_map)
+    if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
+      next
+    }
+    nv <- covData[[nm]]$negative_value
+    if (!is.numeric(nv) || length(nv) != 1L || !is.finite(nv)) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf("Titre covariate '%s' has no numeric `negative_value` in covariateData.", nm),
+          "Add `negative_value = <the value an antibody-negative record carries in this model>`."
+        )
+      )
+      next
+    }
+    rows <- refs[refs$covariate == nm & refs$kind != "unrecognised", , drop = FALSE]
+    ok <- .covRefNeutralAtUi(ui, rows, nm, nv)
+    for (i in which(!ok | is.na(ok))) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf(
+            "The effect of titre covariate '%s' in `%s` (`%s`) is not neutral at its negative_value %s.",
+            nm,
+            rows$variable[i],
+            rows$expression[i],
+            format(nv)
+          ),
+          paste(
+            "Check `negative_value` against the equation: an antibody-negative record must leave the",
+            "parameter at its typical value."
+          )
+        )
+      )
+    }
   }
   issues
 }

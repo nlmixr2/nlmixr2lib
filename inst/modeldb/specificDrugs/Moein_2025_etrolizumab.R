@@ -147,6 +147,7 @@ Moein_2025_etrolizumab <- function() {
       description = "Time-varying antidrug antibody titer, cumulative maximum carried forward",
       units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
       notes = paste0(
         "Exponential effect on CL: exp(theta * ADA_TITER), i.e. centered ",

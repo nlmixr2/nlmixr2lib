@@ -46,11 +46,11 @@ Daryani_2016_fluorouracil <- function() {
       description = "Body surface area",
       units = "m^2",
       type = "continuous",
-      reference_category = NA,
       notes = paste(
         "Every clearance and volume is linear in BSA (exponent 1, no",
         "centring): the authors fitted doses normalised to BSA, so the Table 2",
-        "values are per m^2. The BSA formula is not stated."
+        "values are per m^2. The BSA formula is not stated.",
+        "Reference: NA."
       ),
       source_name = "BSA"
     ),

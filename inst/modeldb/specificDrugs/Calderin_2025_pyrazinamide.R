@@ -72,7 +72,6 @@ Calderin_2025_pyrazinamide <- function() {
       units = "kg",
       type = "continuous",
       source_name = "FFM",
-      reference_value = 45,
       notes = paste(
         "Cohort median FFM 45 kg (range 30-59), Table 1. The S9 control",
         "stream hardcodes TVFFM = 45 and forms ALLMCL_FFM = (FFM/45)^0.75",

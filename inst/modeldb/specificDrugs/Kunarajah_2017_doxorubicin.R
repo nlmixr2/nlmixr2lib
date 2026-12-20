@@ -44,24 +44,21 @@ Kunarajah_2017_doxorubicin <- function() {
       description = "Body surface area at the analysed dose. Enters as a linear factor `1 + (BSA - 1.8) * 0.465` applied identically to every clearance and volume parameter (CL, V1, Q2, V2, Q3, V3, CLm, V4, Qm) in the doxorubicin-doxorubicinol popPK model.",
       units = "m^2",
       type = "continuous",
-      reference_category = "n/a -- linearised around BSA = 1.8 m^2 (the typical-adult reference used by the source NM-TRAN .ctl). The paper does not specify a BSA computation formula; in the validation vignette the Mosteller formula is used.",
-      notes = "Time-fixed per subject in the source dataset. Children in the cohort had BSA well below 1.8 m^2, so the linear factor evaluates to less than 1 across the population (paediatric typical CL / V are smaller than the adult-reference parameter values).",
+      notes = "Time-fixed per subject in the source dataset. Children in the cohort had BSA well below 1.8 m^2, so the linear factor evaluates to less than 1 across the population (paediatric typical CL / V are smaller than the adult-reference parameter values). Reference: n/a -- linearised around BSA = 1.8 m^2 (the typical-adult reference used by the source NM-TRAN .ctl). The paper does not specify a BSA computation formula; in the validation vignette the Mosteller formula is used.",
       source_name = "BSA"
     ),
     AGE = list(
       description = "Subject age at the analysed dose. Enters as an additional power factor `1 + (AGE/8.4)^0.736` on doxorubicin total clearance (CL only); does not modify any volume or doxorubicinol parameter.",
       units = "years",
       type = "continuous",
-      reference_category = "n/a -- normalised by AGE / 8.4 (years).",
-      notes = "The 8.4-year reference and the 0.736 exponent were carried over from the Kontny 2013 / Voller 2015 doxorubicin maturation literature (FIXED in the Kunarajah 2017 fit, .ctl THETA(9) FIX) rather than estimated from the Kunarajah 2017 cohort.",
+      notes = "The 8.4-year reference and the 0.736 exponent were carried over from the Kontny 2013 / Voller 2015 doxorubicin maturation literature (FIXED in the Kunarajah 2017 fit, .ctl THETA(9) FIX) rather than estimated from the Kunarajah 2017 cohort. Reference: n/a -- normalised by AGE / 8.4 (years).",
       source_name = "AGE"
     ),
     PRIOR_ANTHRACYCLINE_DOSE = list(
       description = "Cumulative prior anthracycline dose received before the first dose analysed in the current cycle, expressed in doxorubicin-equivalent body-surface-area-normalised mg/m^2. Enters as a linear shift `1 + 0.00308 * (PRIOR_ANTHRACYCLINE_DOSE - 90)` on the typical baseline cardiac troponin I (cTnI) before the next dose; does not modify any PK parameter.",
       units = "mg/m^2",
       type = "continuous",
-      reference_category = "n/a -- linearised around the cohort median 90 mg/m^2.",
-      notes = "Time-fixed per subject for the modelled cycle (the running cumulative anthracycline dose at the first observed dose; further doses received during the modelled window are accounted for through the PK and the Emax stimulation, not through this baseline shift). Cohort range 0-225 mg/m^2 (six anthracycline-naive patients with PRIOR_ANTHRACYCLINE_DOSE = 0; eleven previously-exposed patients with median prior dose 100 mg/m^2). See `inst/references/covariate-columns.md` for the canonical entry.",
+      notes = "Time-fixed per subject for the modelled cycle (the running cumulative anthracycline dose at the first observed dose; further doses received during the modelled window are accounted for through the PK and the Emax stimulation, not through this baseline shift). Cohort range 0-225 mg/m^2 (six anthracycline-naive patients with PRIOR_ANTHRACYCLINE_DOSE = 0; eleven previously-exposed patients with median prior dose 100 mg/m^2). See `inst/references/covariate-columns.md` for the canonical entry. Reference: n/a -- linearised around the cohort median 90 mg/m^2.",
       source_name = "PCAMT"
     )
   )

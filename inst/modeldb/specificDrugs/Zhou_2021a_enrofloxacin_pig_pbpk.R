@@ -78,7 +78,7 @@ Zhou_2021a_enrofloxacin_pig_pbpk <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 55,
+      default_value = 55,
       notes = paste(
         "Every tissue volume and blood flow is a fixed fraction of body",
         "weight and the urinary clearance is per kg, which alone would make",

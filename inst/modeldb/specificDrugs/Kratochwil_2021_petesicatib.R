@@ -41,7 +41,6 @@ Kratochwil_2021_petesicatib <- function() {
       description = "Administered petesicatib dose level for the current dose record",
       units = "mg",
       type = "continuous",
-      reference_category = "10 mg (fasted proximal bioavailability fixed to 1 at 10 mg)",
       notes = paste(
         "Per-record dose in mg (source column DOSE). Drives the fasted",
         "bioavailability: 1 mg and 3 mg each have an estimated proximal",
@@ -54,7 +53,8 @@ Kratochwil_2021_petesicatib <- function() {
         "10-600 mg were studied fasted; the stream defines the low-dose",
         "branch only at exactly 1 and 3 mg, so doses between 3 and 10 mg",
         "are outside the model (here DOSE < 2 takes the 1 mg value and",
-        "2 <= DOSE < 10 the 3 mg value). Supply DOSE on the dose rows."
+        "2 <= DOSE < 10 the 3 mg value). Supply DOSE on the dose rows.",
+        "Reference: 10 mg (fasted proximal bioavailability fixed to 1 at 10 mg)."
       ),
       source_name = "DOSE"
     )

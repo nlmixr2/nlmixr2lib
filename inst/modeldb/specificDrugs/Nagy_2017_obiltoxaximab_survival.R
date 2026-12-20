@@ -72,7 +72,8 @@ Nagy_2017_obiltoxaximab_survival <- function() {
         "describes ~5 log10 CFU/mL as a 'point of no return' beyond which survival",
         "probability is near zero regardless of dose."
       ),
-      source_name = "PTT"
+      source_name = "PTT",
+      no_reference = "Enters the logit of survival through the penalty exp((theta1 * X)^theta2), which never vanishes; it has no reference value."
     )
   )
 

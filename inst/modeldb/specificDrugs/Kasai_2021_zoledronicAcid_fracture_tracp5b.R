@@ -85,24 +85,21 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
       description = "Baseline (pre-dose) serum TRACP-5b. Sets the marker steady state (Kin = TRACP5B_BL * Kout, effect(0) = TRACP5B_BL) and enters EKD50, Slope, T50 and (active arm) Scale as a power covariate centred on 400 mU/dL.",
       units = "mU/dL",
       type = "continuous",
-      reference_category = "n/a -- power-model standardisation to 400 mU/dL",
-      notes = "Kasai 2021 Table 1: 419.1 +/- 154.1 mU/dL (range 143-1240), N = 656; the median baseline is 394.5 mU/dL (Table 2 footnote).",
+      notes = "Kasai 2021 Table 1: 419.1 +/- 154.1 mU/dL (range 143-1240), N = 656; the median baseline is 394.5 mU/dL (Table 2 footnote). Reference: n/a -- power-model standardisation to 400 mU/dL.",
       source_name = "Baseline TRACP-5b (Kasai 2021 Table 1)"
     ),
     BMD_BL = list(
       description = "Baseline lumbar-spine (L2-L4) bone mineral density by DXA. Initial condition and deviation reference of the BMD effect-compartment ODE. BMD does not enter this file's hazard; it is carried so the BMD output is available.",
       units = "g/cm^2",
       type = "continuous",
-      reference_category = "n/a -- per-subject anchor, no covariate effect",
-      notes = "Kasai 2021 Table 1: 0.677 +/- 0.094 g/cm^2 (range 0.36-0.98), measured in 306 of the 656 patients.",
+      notes = "Kasai 2021 Table 1: 0.677 +/- 0.094 g/cm^2 (range 0.36-0.98), measured in 306 of the 656 patients. Reference: n/a -- per-subject anchor, no covariate effect.",
       source_name = "Baseline lumbar spine BMD (Kasai 2021 Table 1)"
     ),
     VERTEBRAL_FRACTURE_COUNT_BL = list(
       description = "Number of prevalent vertebral fractures at baseline (integer count). Enters the log Weibull scale linearly.",
       units = "(count)",
       type = "count",
-      reference_category = "0 (no prevalent vertebral fracture); the log-hazard term is theta3 * count with no centring",
-      notes = "Kasai 2021 Table 1, counts 0/1/2/3/4/5/6 = 64/325/170/69/23/4/1 (N = 656).",
+      notes = "Kasai 2021 Table 1, counts 0/1/2/3/4/5/6 = 64/325/170/69/23/4/1 (N = 656). Reference: 0 (no prevalent vertebral fracture); the log-hazard term is theta3 * count with no centring.",
       source_name = "NUMVFB"
     )
   )

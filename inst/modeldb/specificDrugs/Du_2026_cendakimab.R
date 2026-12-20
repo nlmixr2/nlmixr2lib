@@ -86,7 +86,7 @@ Du_2026_cendakimab <- function() {
       units = "h",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 0,
+      default_value = 0,
       notes = paste(
         "NONMEM data column 'ALAG1i' (applied as ALAG1 on the depot). Same upstream",
         "source and simulation guidance as CL_INDIV. The authors' typical lag is",
@@ -129,7 +129,7 @@ Du_2026_cendakimab <- function() {
         "Data'). Set to 14 for simulation. Baseline records (t <= 0) are",
         "conditioned on DD >= 4 and need NDAYS >= 4."
       ),
-      reference_value = 14,
+      default_value = 14,
       source_name = "NDAYS"
     )
   )

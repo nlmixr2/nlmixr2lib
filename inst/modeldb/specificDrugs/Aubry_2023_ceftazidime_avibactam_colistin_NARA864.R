@@ -47,16 +47,14 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA864 <- function() {
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube, always in the presence of a fixed 4 mg/L avibactam. Drives the sigmoidal Emax kill by ceftazidime/avibactam and switches on adaptive resistance to it.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the NARA864 time-kill grid spanned 0.25-16 mg/L (Fig. S3; MIC 2 mg/L, Table 1)",
-      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam (Discussion); avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S2, the NARA1295 control stream; the paper uses the same structure for all four isolates: IF(A(1).GT.0) ADAPT_CZA=KON_CZA).",
+      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam (Discussion); avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S2, the NARA1295 control stream; the paper uses the same structure for all four isolates: IF(A(1).GT.0) ADAPT_CZA=KON_CZA). Reference: n/a -- 0 mg/L is the drug-free growth control; the NARA864 time-kill grid spanned 0.25-16 mg/L (Fig. S3; MIC 2 mg/L, Table 1).",
       source_name = "CAZ_CONC"
     ),
     CONC_COLISTIN_MGL = list(
       description = "Static (time-invariant) colistin concentration in the time-kill tube. Drives the sigmoidal Emax kill by colistin, switches on adaptive resistance to it, and as the GPDI perpetrator lowers the ceftazidime/avibactam Emax.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the NARA864 time-kill grid spanned 0.03-8 mg/L (Fig. S3; MIC 0.25 mg/L, Table 1)",
-      notes = "Colistin sulfate (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S2: IF(A(2).GT.0) ADAPT_CST=KON_CST).",
+      notes = "Colistin sulfate (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S2: IF(A(2).GT.0) ADAPT_CST=KON_CST). Reference: n/a -- 0 mg/L is the drug-free growth control; the NARA864 time-kill grid spanned 0.03-8 mg/L (Fig. S3; MIC 0.25 mg/L, Table 1).",
       source_name = "CST_CONC"
     )
   )

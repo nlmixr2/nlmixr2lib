@@ -88,7 +88,7 @@ Navid_2016_theophylline_pbpk <- function() {
       source_name = "sex",
       units = "(binary)",
       type = "binary",
-      reference = "0 (male)"
+      reference_category = "0 (male)"
     ),
     HEPFUNC_REL = list(
       description = paste(
@@ -101,7 +101,7 @@ Navid_2016_theophylline_pbpk <- function() {
       source_name = "Delta_met",
       units = "(unitless)",
       type = "continuous",
-      reference = "1 (reference group)"
+      notes = "Reference: 1 (reference group)."
     ),
     RENALFUNC_REL = list(
       description = paste(
@@ -114,7 +114,7 @@ Navid_2016_theophylline_pbpk <- function() {
       source_name = "Delta_ren",
       units = "(unitless)",
       type = "continuous",
-      reference = "1 (reference group)"
+      notes = "Reference: 1 (reference group)."
     ),
     BODYFAT_PCT = list(
       description = paste(
@@ -128,9 +128,8 @@ Navid_2016_theophylline_pbpk <- function() {
       ),
       source_name = "Phi",
       units = "%",
-      notes = "Units: percent.",
-      type = "continuous",
-      reference = "24.932 (men) / 37.5 (women)"
+      notes = "Units: percent. Reference: 24.932 (men) / 37.5 (women).",
+      type = "continuous"
     )
   )
 

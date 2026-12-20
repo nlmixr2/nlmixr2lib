@@ -99,7 +99,8 @@ Han_2025_sufentanil_pbpk <- function() {
         "sources, the physiology is NOT continuous across the 18-year and",
         "60-year boundaries; see the vignette's Errata section."
       ),
-      source_name = "Age (year)"
+      source_name = "Age (year)",
+      no_reference = "Physiological input to the model's organ-volume, blood-flow and body-composition equations; it has no reference value."
     ),
     SEXF = list(
       description = "Biological sex indicator, 1 = female, 0 = male.",

@@ -42,48 +42,42 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
       description = "Meropenem concentration in the time-kill medium. Drives the meropenem Emax kill and switches on its attenuation while above zero.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L for growth controls and colistin/polymyxin B monotherapy",
-      notes = "Static in the static time-kill experiments (0 to 125 x MIC across the pooled studies, Table S1) and time-varying in the hollow-fibre experiments. In the paper's clinical simulations it is the predicted unbound epithelial-lining-fluid meropenem concentration (plasma x 0.625 unbound x 0.25 lung penetration).",
+      notes = "Static in the static time-kill experiments (0 to 125 x MIC across the pooled studies, Table S1) and time-varying in the hollow-fibre experiments. In the paper's clinical simulations it is the predicted unbound epithelial-lining-fluid meropenem concentration (plasma x 0.625 unbound x 0.25 lung penetration). Reference: n/a -- 0 mg/L for growth controls and colistin/polymyxin B monotherapy.",
       source_name = "C_MERO"
     ),
     CONC_COLISTIN_MGL = list(
       description = "Colistin concentration in the time-kill medium. Colistin and polymyxin B share one set of parameters; the model uses CONC_COLISTIN_MGL + CONC_POLYMYXINB_MGL as the polymyxin concentration (C_COLPMB), so supply 0 for whichever drug was not used.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L when colistin was not used",
-      notes = "The fit found no difference between colistin and polymyxin B potency (Table S2, model P7 vs P6), so the paper pools them as C_COLPMB. Switches on the colistin/polymyxin B attenuation while the pooled concentration is above zero.",
+      notes = "The fit found no difference between colistin and polymyxin B potency (Table S2, model P7 vs P6), so the paper pools them as C_COLPMB. Switches on the colistin/polymyxin B attenuation while the pooled concentration is above zero. Reference: n/a -- 0 mg/L when colistin was not used.",
       source_name = "C_COLPMB"
     ),
     CONC_POLYMYXINB_MGL = list(
       description = "Polymyxin B concentration in the time-kill medium. Summed with CONC_COLISTIN_MGL into the pooled colistin/polymyxin B concentration (C_COLPMB); supply 0 when polymyxin B was not used.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L when polymyxin B was not used",
-      notes = "Total concentration as reported by the source time-kill studies; see CONC_COLISTIN_MGL.",
+      notes = "Total concentration as reported by the source time-kill studies; see CONC_COLISTIN_MGL. Reference: n/a -- 0 mg/L when polymyxin B was not used.",
       source_name = "C_COLPMB"
     ),
     MIC_MEROPENEM = list(
       description = "Meropenem MIC of the isolate. The meropenem EC50 is EC50_MERO x MIC_MEROPENEM (EC50_MERO fixed to 1).",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- continuous; EC50 scales linearly with the MIC",
-      notes = "Reported by each source study (broth microdilution in 15 of 21 studies). 57 of the 60 isolates were meropenem-resistant (EUCAST MIC > 8 mg/L; Fig 1A).",
+      notes = "Reported by each source study (broth microdilution in 15 of 21 studies). 57 of the 60 isolates were meropenem-resistant (EUCAST MIC > 8 mg/L; Fig 1A). Reference: n/a -- continuous; EC50 scales linearly with the MIC.",
       source_name = "MIC_MERO"
     ),
     MIC_COLISTIN = list(
       description = "Colistin MIC of the isolate. Used as MIC_COLPMB (scaling the colistin/polymyxin B EC50 and the interaction potency) when the polymyxin in use is colistin, i.e. when CONC_POLYMYXINB_MGL is 0.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- continuous; EC50 scales linearly with the MIC",
-      notes = "14 of the 60 isolates were colistin/polymyxin B-resistant (EUCAST MIC > 2 mg/L; Fig 1A). The paper does not distinguish colistin and polymyxin B MICs.",
+      notes = "14 of the 60 isolates were colistin/polymyxin B-resistant (EUCAST MIC > 2 mg/L; Fig 1A). The paper does not distinguish colistin and polymyxin B MICs. Reference: n/a -- continuous; EC50 scales linearly with the MIC.",
       source_name = "MIC_COLPMB"
     ),
     MIC_POLYMYXINB = list(
       description = "Polymyxin B MIC of the isolate. Used as MIC_COLPMB when the polymyxin in use is polymyxin B, i.e. when CONC_POLYMYXINB_MGL is above 0.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- continuous; EC50 scales linearly with the MIC",
-      notes = "See MIC_COLISTIN.",
+      notes = "See MIC_COLISTIN. Reference: n/a -- continuous; EC50 scales linearly with the MIC.",
       source_name = "MIC_COLPMB"
     ),
     CARBAPENEMASE_POS = list(
@@ -98,8 +92,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
       description = "Starting inoculum of the time-kill experiment, log10 CFU/mL. Sets the initial bacterial count (10^INOC_LOG10CFU), scales the meropenem Emax as (INOC_LOG10CFU/6)^e_inoc_emax_mero, and at 8 log10 CFU/mL multiplies the colistin/polymyxin B Emax by e_inoc8_emax_col.",
       units = "log10 CFU/mL",
       type = "continuous",
-      reference_category = "6 log10 CFU/mL (meropenem Emax reference inoculum, Eq 7)",
-      notes = "The intended inocula of the pooled studies were 4, 5, 6, 7 and 8 log10 CFU/mL and served as the typical inoculum (Methods). The 8-log10 indicator I(INOC = 8) of Eq 8 is coded as INOC_LOG10CFU >= 7.5 so that it switches on at the nominal 8 log10 inoculum. The paper's clinical simulations drew the inoculum from a normal distribution with mean 6 and SD 0.25 log10 CFU/mL.",
+      notes = "The intended inocula of the pooled studies were 4, 5, 6, 7 and 8 log10 CFU/mL and served as the typical inoculum (Methods). The 8-log10 indicator I(INOC = 8) of Eq 8 is coded as INOC_LOG10CFU >= 7.5 so that it switches on at the nominal 8 log10 inoculum. The paper's clinical simulations drew the inoculum from a normal distribution with mean 6 and SD 0.25 log10 CFU/mL. Reference: 6 log10 CFU/mL (meropenem Emax reference inoculum, Eq 7).",
       source_name = "INOC"
     )
   )

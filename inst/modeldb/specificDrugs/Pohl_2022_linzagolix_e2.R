@@ -134,7 +134,6 @@ Pohl_2022_linzagolix_e2 <- function() {
       description = "Time elapsed on hormonal add-back therapy",
       units = "weeks",
       type = "continuous",
-      reference_category = "0 (no add-back therapy -- the EDELWEISS phase 2b population and the entire dose-selection analysis)",
       notes = paste(
         "Weeks since the start of oestrogen/progestogen add-back therapy; 0 for",
         "subjects never receiving it, which zeroes the term. Add-back therapy",
@@ -145,7 +144,8 @@ Pohl_2022_linzagolix_e2 <- function() {
         "anywhere in the source -- the Supporting Information equation omits it",
         "entirely. It is encoded here as an additive linear-in-time increment,",
         "the only reading consistent with the published pg/mL/wk unit. See the",
-        "vignette Assumptions and deviations section."
+        "vignette Assumptions and deviations section.",
+        "Reference: 0 (no add-back therapy -- the EDELWEISS phase 2b population and the entire dose-selection analysis)."
       ),
       source_name = "add-back therapy"
     )

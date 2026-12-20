@@ -50,8 +50,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       description = "Static (time-invariant) avibactam concentration in the time-kill flask. Drives the avibactam sigmoidal Emax kill of P1, the bi-exponential decrease of the aztreonam EC50 (enhancement) on both subpopulations, and the fractional inhibition of aztreonam degradation.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the avibactam-free arm (growth control and aztreonam alone); the time-kill grid spanned 0.004-64 mg/L (Methods, Static time-kill studies)",
-      notes = "Held constant over the 27-h experiment: no relevant avibactam degradation was observed (Results), and the NONMEM dataset carries avibactam as the data item AVI rather than as a compartment.",
+      notes = "Held constant over the 27-h experiment: no relevant avibactam degradation was observed (Results), and the NONMEM dataset carries avibactam as the data item AVI rather than as a compartment. Reference: n/a -- 0 mg/L is the avibactam-free arm (growth control and aztreonam alone); the time-kill grid spanned 0.004-64 mg/L (Methods, Static time-kill studies).",
       source_name = "AVI"
     )
   )

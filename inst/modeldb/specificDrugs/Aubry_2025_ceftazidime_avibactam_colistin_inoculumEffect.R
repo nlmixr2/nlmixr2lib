@@ -47,24 +47,21 @@ Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect <- function() {
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube, always in the presence of a fixed 4 mg/L avibactam. Drives the sigmoidal Emax kill by ceftazidime/avibactam and switches on adaptive resistance to it.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.5-8 mg/L (Methods; MIC 2 mg/L)",
-      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam; avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(1).GT.0) ADAPT_CZA=KON_CZA). In the clinical-concentration simulation (Fig 7) this covariate is driven time-varying by the free ceftazidime PK profile.",
+      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam; avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(1).GT.0) ADAPT_CZA=KON_CZA). In the clinical-concentration simulation (Fig 7) this covariate is driven time-varying by the free ceftazidime PK profile. Reference: n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.5-8 mg/L (Methods; MIC 2 mg/L).",
       source_name = "CAZ_CONC"
     ),
     CONC_COLISTIN_MGL = list(
       description = "Static (time-invariant) colistin concentration in the time-kill tube. Drives the sigmoidal Emax kill by colistin, switches on adaptive resistance to it, and as the GPDI perpetrator lowers the ceftazidime/avibactam Emax.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.06-8 mg/L (Methods; MIC 0.25 mg/L)",
-      notes = "Colistin (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(2).GT.0) ADAPT_CST=KON_CST). In the clinical-concentration simulation (Fig 7) this covariate is driven time-varying by the free colistin PK profile.",
+      notes = "Colistin (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(2).GT.0) ADAPT_CST=KON_CST). In the clinical-concentration simulation (Fig 7) this covariate is driven time-varying by the free colistin PK profile. Reference: n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.06-8 mg/L (Methods; MIC 0.25 mg/L).",
       source_name = "CST_CONC"
     ),
     INOC_LOG10CFU = list(
       description = "Starting (time-zero) inoculum size of the in-vitro time-kill experiment, on the log10 CFU/mL scale. Sets the initial bacterial state (10^INOC_LOG10CFU CFU/mL) and drives the inoculum effect: it reduces the ceftazidime/avibactam Emax and increases the colistin EC50 through power functions of INOC_LOG10CFU / log10(5e5).",
       units = "log10 CFU/mL",
       type = "continuous",
-      reference_category = "n/a -- the standard inoculum is log10(5e5) = 5.699 log10 CFU/mL, where the inoculum-effect power functions equal 1 (no effect)",
-      notes = "Estimated per experiment from the measured time-zero CFU counts. The fit used four nominal inocula with estimated sizes 3.86, 5.54, 6.65 and 7.76 log10 CFU/mL (Table S2, INOC*; nominal 10^4, 5e5, 10^7 and 10^8 CFU/mL). Inter-experimental variability around the inoculum is carried by the fixed random effect etainoc (IEV_INOC = 4.30% CV, Code S1 $OMEGA 0.00188 FIX).",
+      notes = "Estimated per experiment from the measured time-zero CFU counts. The fit used four nominal inocula with estimated sizes 3.86, 5.54, 6.65 and 7.76 log10 CFU/mL (Table S2, INOC*; nominal 10^4, 5e5, 10^7 and 10^8 CFU/mL). Inter-experimental variability around the inoculum is carried by the fixed random effect etainoc (IEV_INOC = 4.30% CV, Code S1 $OMEGA 0.00188 FIX). Reference: n/a -- the standard inoculum is log10(5e5) = 5.699 log10 CFU/mL, where the inoculum-effect power functions equal 1 (no effect).",
       source_name = "INOC"
     )
   )

@@ -34,7 +34,8 @@ Cao_2025_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Supplementary Text S1 Eqs. 2-3 give FFM(male) = 9270 * WT / (6680 + 216 * BMI) and FFM(female) = 9270 * WT / (8780 + 244 * BMI), with BMI in kg/m^2. The control stream hardcodes the adult reference FFM as 56.1 kg, which is exactly the male formula evaluated at WT = 70 kg and HT = 1.76 m; that identity is what fixes the reference and the sex-specific formula used for the standard subject.",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     AGE = list(
       description = "Postnatal age",

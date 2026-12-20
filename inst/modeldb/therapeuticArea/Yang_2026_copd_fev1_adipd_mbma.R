@@ -60,8 +60,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
       description = "Reported FEV1 value used by the source's post-bronchodilator baseline reconciliation term, in litres. 0 for every record to which the reconciliation does not apply -- which is every record outside six specific aggregated-data studies, and every record used for simulation.",
       units = "L",
       type = "continuous",
-      reference_category = "0 (no reconciliation; the correction term vanishes).",
-      notes = "This column exists to reproduce an ESTIMATION-TIME data-reconciliation term and MUST BE SET TO 0 FOR ALL SIMULATION. In the source control stream the term is written 'IF(REF.EQ.93.AND.POSTBD.EQ.0) POSTBDCORR = FEV1 * (1-THETA(53))' and repeated for REF 127, 169, 319, 399 and 438: six aggregated-data studies whose absolute FEV1 was reconstructed as (post-SABD baseline + change from baseline) while the model's own baseline is pre-bronchodilator. The source multiplies the record's OWN OBSERVED value by (1 - postbd_recon) and adds it to the prediction. Using the dependent variable inside the prediction cannot be expressed in rxode2 (the observation is unknown while solving) and is not meaningful for forward simulation, so the observed value is exposed here as an explicit input column instead. Setting it to 0 -- the default and the only sensible simulation choice -- reproduces the published model exactly for every record outside those six studies. The behaviour is recorded in the vignette's Assumptions and deviations section.",
+      notes = "This column exists to reproduce an ESTIMATION-TIME data-reconciliation term and MUST BE SET TO 0 FOR ALL SIMULATION. In the source control stream the term is written 'IF(REF.EQ.93.AND.POSTBD.EQ.0) POSTBDCORR = FEV1 * (1-THETA(53))' and repeated for REF 127, 169, 319, 399 and 438: six aggregated-data studies whose absolute FEV1 was reconstructed as (post-SABD baseline + change from baseline) while the model's own baseline is pre-bronchodilator. The source multiplies the record's OWN OBSERVED value by (1 - postbd_recon) and adds it to the prediction. Using the dependent variable inside the prediction cannot be expressed in rxode2 (the observation is unknown while solving) and is not meaningful for forward simulation, so the observed value is exposed here as an explicit input column instead. Setting it to 0 -- the default and the only sensible simulation choice -- reproduces the published model exactly for every record outside those six studies. The behaviour is recorded in the vignette's Assumptions and deviations section. Reference: 0 (no reconciliation; the correction term vanishes).",
       source_name = "FEV1 (the DV itself, for REF in {93, 127, 169, 319, 399, 438} with POSTBD = 0)"
     ),
     OCS_NONRESPONDER = list(
@@ -136,48 +135,42 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
       description = "Percentage of the arm receiving background inhaled corticosteroid during the run-in period, before randomized treatment begins.",
       units = "%",
       type = "continuous",
-      reference_category = "0 (no background inhaled corticosteroid).",
-      notes = "Source column ICSpRUNIN. Determines the FEV1 already present at time 0 from background therapy, and also the starting point of the corticosteroid effect-onset time course (control stream 'ICSTC = ICSR/100 + (1-ICSR/100)*(1-EXP(-DSCS*TIME))'), so that an arm already on inhaled corticosteroids starts part-way up the onset curve. The background contribution is valued at the fluticasone propionate b.i.d. Emax (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'). Sentinel 9999 means completely unknown and is treated as 0; sentinel 7777 means the class was used but the fraction was not reported and activates the source's fixed-coefficient logistic imputation. Units: % of patients in the arm (0-100).",
+      notes = "Source column ICSpRUNIN. Determines the FEV1 already present at time 0 from background therapy, and also the starting point of the corticosteroid effect-onset time course (control stream 'ICSTC = ICSR/100 + (1-ICSR/100)*(1-EXP(-DSCS*TIME))'), so that an arm already on inhaled corticosteroids starts part-way up the onset curve. The background contribution is valued at the fluticasone propionate b.i.d. Emax (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'). Sentinel 9999 means completely unknown and is treated as 0; sentinel 7777 means the class was used but the fraction was not reported and activates the source's fixed-coefficient logistic imputation. Units: % of patients in the arm (0-100). Reference: 0 (no background inhaled corticosteroid).",
       source_name = "ICSpRUNIN"
     ),
     BGTHER_LABA_RUNIN_PCT = list(
       description = "Percentage of the arm receiving a background long-acting beta-2 agonist during the run-in period.",
       units = "%",
       type = "continuous",
-      reference_category = "0 (no background LABA).",
-      notes = "Source column LABApRUNIN. Valued at the salmeterol effect (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol') and sets the starting point of the once-daily beta-agonist onset curve. Sentinels 9999 (unknown, treated as 0) and 7777 (imputed) as for BGTHER_ICS_RUNIN_PCT. Units: % of patients in the arm (0-100).",
+      notes = "Source column LABApRUNIN. Valued at the salmeterol effect (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol') and sets the starting point of the once-daily beta-agonist onset curve. Sentinels 9999 (unknown, treated as 0) and 7777 (imputed) as for BGTHER_ICS_RUNIN_PCT. Units: % of patients in the arm (0-100). Reference: 0 (no background LABA).",
       source_name = "LABApRUNIN"
     ),
     BGTHER_LAAC_RUNIN_PCT = list(
       description = "Percentage of the arm receiving a background long-acting anticholinergic during the run-in period.",
       units = "%",
       type = "continuous",
-      reference_category = "0 (no background LAAC).",
-      notes = "Source column LAACpRUNIN. Valued at the tiotropium HandiHaler effect at its 18 ug/day reference dose (control stream 'LAAC = DE20CD*LAACR/100 ;based on tiotropium HandiHaler', where DE20CD carries no onset time course) and sets the starting point of the once-daily anticholinergic onset curve. Sentinels 9999 and 7777 as above. Units: % of patients in the arm (0-100).",
+      notes = "Source column LAACpRUNIN. Valued at the tiotropium HandiHaler effect at its 18 ug/day reference dose (control stream 'LAAC = DE20CD*LAACR/100 ;based on tiotropium HandiHaler', where DE20CD carries no onset time course) and sets the starting point of the once-daily anticholinergic onset curve. Sentinels 9999 and 7777 as above. Units: % of patients in the arm (0-100). Reference: 0 (no background LAAC).",
       source_name = "LAACpRUNIN"
     ),
     BGTHER_ICS_MAINT_PCT = list(
       description = "Percentage of the arm receiving background inhaled corticosteroid during the randomized maintenance period.",
       units = "%",
       type = "continuous",
-      reference_category = "0 (no background inhaled corticosteroid).",
-      notes = "Source column ICSpMAINT. Replaces the run-in fraction for every record after time 0 (control stream: the run-in contributions are carried at TIME = 0 and the maintenance contributions at TIME > 0). Sentinels 9999 and 7777 as for the run-in columns; the imputation uses the same regression and the same random effect, so an arm whose run-in and maintenance fractions are both missing receives the same imputed value for both. Units: % of patients in the arm (0-100).",
+      notes = "Source column ICSpMAINT. Replaces the run-in fraction for every record after time 0 (control stream: the run-in contributions are carried at TIME = 0 and the maintenance contributions at TIME > 0). Sentinels 9999 and 7777 as for the run-in columns; the imputation uses the same regression and the same random effect, so an arm whose run-in and maintenance fractions are both missing receives the same imputed value for both. Units: % of patients in the arm (0-100). Reference: 0 (no background inhaled corticosteroid).",
       source_name = "ICSpMAINT"
     ),
     BGTHER_LABA_MAINT_PCT = list(
       description = "Percentage of the arm receiving a background long-acting beta-2 agonist during the randomized maintenance period.",
       units = "%",
       type = "continuous",
-      reference_category = "0 (no background LABA).",
-      notes = "Source column LABApMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100).",
+      notes = "Source column LABApMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100). Reference: 0 (no background LABA).",
       source_name = "LABApMAINT"
     ),
     BGTHER_LAAC_MAINT_PCT = list(
       description = "Percentage of the arm receiving a background long-acting anticholinergic during the randomized maintenance period.",
       units = "%",
       type = "continuous",
-      reference_category = "0 (no background LAAC).",
-      notes = "Source column LAACpMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100).",
+      notes = "Source column LAACpMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100). Reference: 0 (no background LAAC).",
       source_name = "LAACpMAINT"
     ),
 
@@ -190,184 +183,161 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
       description = "Per-arm total daily aclidinium dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no aclidinium).",
-      notes = "Reference doses: 200 ug/day for the once-daily regimen and 800 ug/day (400 ug b.i.d.) for the twice-daily regimen, which carry SEPARATE reference efficacies and SEPARATE ED50s selected by FORM_ACLIDINIUM_BID. The control stream comments that the q.d. regimen is 'not used clinically, but present in dataset'.",
+      notes = "Reference doses: 200 ug/day for the once-daily regimen and 800 ug/day (400 ug b.i.d.) for the twice-daily regimen, which carry SEPARATE reference efficacies and SEPARATE ED50s selected by FORM_ACLIDINIUM_BID. The control stream comments that the q.d. regimen is 'not used clinically, but present in dataset'. Reference: 0 (no aclidinium).",
       source_name = "avdostot (drgNo = 2)"
     ),
     CONMED_ARFORMOTEROL_DOSE = list(
       description = "Per-arm total daily arformoterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no arformoterol).",
-      notes = "Reference dose 50 ug/day. Arformoterol carries NO parameters of its own: the source assumes its Emax equals formoterol's and its ED50 is exactly half of formoterol's, because arformoterol is the single active enantiomer of racemic formoterol (control stream 'ED504 = ED5010/2 ;Arformoterol ED50 = 1/2 formoterol ED50' and 'TVDMX4 = TVDMX10 ;Emax drug 4 (Arformoterol) assume equivalent to formoterol').",
+      notes = "Reference dose 50 ug/day. Arformoterol carries NO parameters of its own: the source assumes its Emax equals formoterol's and its ED50 is exactly half of formoterol's, because arformoterol is the single active enantiomer of racemic formoterol (control stream 'ED504 = ED5010/2 ;Arformoterol ED50 = 1/2 formoterol ED50' and 'TVDMX4 = TVDMX10 ;Emax drug 4 (Arformoterol) assume equivalent to formoterol'). Reference: 0 (no arformoterol).",
       source_name = "avdostot (drgNo = 4)"
     ),
     CONMED_BECLOMETHASONE_DOSE = list(
       description = "Per-arm total daily beclomethasone dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no beclomethasone).",
-      notes = "NO dose-response was estimated: the source fits a single constant effect and the model keys it on this column being non-zero, following the idiom already recorded for CONMED_MTX_DOSE in Mandema_2011_biologicDMARDs_mbma. The column still carries the dose so the arm is self-describing; do NOT read dose-proportionality into it.",
+      notes = "NO dose-response was estimated: the source fits a single constant effect and the model keys it on this column being non-zero, following the idiom already recorded for CONMED_MTX_DOSE in Mandema_2011_biologicDMARDs_mbma. The column still carries the dose so the arm is self-describing; do NOT read dose-proportionality into it. Reference: 0 (no beclomethasone).",
       source_name = "avdostot (drgNo = 5)"
     ),
     CONMED_BUDESONIDE_DOSE = list(
       description = "Per-arm total daily budesonide dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no budesonide).",
-      notes = "Reference dose 320 ug/day, i.e. the 160 ug b.i.d. regimen against which Table S3 quotes the reference efficacy.",
+      notes = "Reference dose 320 ug/day, i.e. the 160 ug b.i.d. regimen against which Table S3 quotes the reference efficacy. Reference: 0 (no budesonide).",
       source_name = "avdostot (drgNo = 6)"
     ),
     CONMED_CILOMILAST_DOSE = list(
       description = "Per-arm total daily cilomilast dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no cilomilast).",
-      notes = "Constant effect, no dose-response; keyed on the column being non-zero. Table S3 labels the estimate 'Drug7.cil.15mcg.Eff.BID', i.e. the 15 mg b.i.d. regimen. A PDE4 inhibitor, so it follows the PDE4 effect-onset time course and is NOT affected by the OCS-non-responder flag.",
+      notes = "Constant effect, no dose-response; keyed on the column being non-zero. Table S3 labels the estimate 'Drug7.cil.15mcg.Eff.BID', i.e. the 15 mg b.i.d. regimen. A PDE4 inhibitor, so it follows the PDE4 effect-onset time course and is NOT affected by the OCS-non-responder flag. Reference: 0 (no cilomilast).",
       source_name = "avdostot (drgNo = 7)"
     ),
     CONMED_FLUTICASONEPROPIONATE_DOSE = list(
       description = "Per-arm total daily fluticasone propionate dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no fluticasone propionate).",
-      notes = "Constant effect for the twice-daily regimen, no dose-response; keyed on the column being non-zero. This compound is ALSO the reference against which background inhaled-corticosteroid therapy is valued (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'), so its Emax is load-bearing far beyond its own arms. Distinct from fluticasone FUROATE (CONMED_FLUTICASONEFUROATE_DOSE), a different molecule with its own dose-response.",
+      notes = "Constant effect for the twice-daily regimen, no dose-response; keyed on the column being non-zero. This compound is ALSO the reference against which background inhaled-corticosteroid therapy is valued (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'), so its Emax is load-bearing far beyond its own arms. Distinct from fluticasone FUROATE (CONMED_FLUTICASONEFUROATE_DOSE), a different molecule with its own dose-response. Reference: 0 (no fluticasone propionate).",
       source_name = "avdostot (drgNo = 9)"
     ),
     CONMED_FORMOTEROL_DOSE = list(
       description = "Per-arm total daily formoterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no formoterol).",
-      notes = "Reference dose 18 ug/day, i.e. the 9 ug b.i.d. regimen against which Table S3 quotes the reference efficacy. Formoterol's Emax and ED50 also determine arformoterol's (see CONMED_ARFORMOTEROL_DOSE).",
+      notes = "Reference dose 18 ug/day, i.e. the 9 ug b.i.d. regimen against which Table S3 quotes the reference efficacy. Formoterol's Emax and ED50 also determine arformoterol's (see CONMED_ARFORMOTEROL_DOSE). Reference: 0 (no formoterol).",
       source_name = "avdostot (drgNo = 10)"
     ),
     CONMED_INDACATEROL_DOSE = list(
       description = "Per-arm total daily indacaterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no indacaterol).",
-      notes = "Reference dose 75 ug/day. Indacaterol is the ONLY beta-agonist that carries the once-daily beta-agonist effect-onset time course in the final model.",
+      notes = "Reference dose 75 ug/day. Indacaterol is the ONLY beta-agonist that carries the once-daily beta-agonist effect-onset time course in the final model. Reference: 0 (no indacaterol).",
       source_name = "avdostot (drgNo = 11)"
     ),
     CONMED_MOMETASONE_DOSE = list(
       description = "Per-arm total daily mometasone dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no mometasone).",
-      notes = "Constant effect, no dose-response; keyed on the column being non-zero. The twice-daily regimen's effect is the once-daily effect multiplied by rel_mometasone_bid = 0.784, selected by FORM_MOMETASONE_BID.",
+      notes = "Constant effect, no dose-response; keyed on the column being non-zero. The twice-daily regimen's effect is the once-daily effect multiplied by rel_mometasone_bid = 0.784, selected by FORM_MOMETASONE_BID. Reference: 0 (no mometasone).",
       source_name = "avdostot (drgNo = 13)"
     ),
     CONMED_GLYCOPYRRONIUM_DOSE = list(
       description = "Per-arm total daily glycopyrronium dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no glycopyrronium).",
-      notes = "Reference dose 100 ug/day. Carries the once-daily anticholinergic effect-onset time course.",
+      notes = "Reference dose 100 ug/day. Carries the once-daily anticholinergic effect-onset time course. Reference: 0 (no glycopyrronium).",
       source_name = "avdostot (drgNo = 14)"
     ),
     CONMED_ROFLUMILAST_DOSE = list(
       description = "Per-arm total daily roflumilast dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no roflumilast).",
-      notes = "Reference dose 500 ug/day. A PDE4 inhibitor: it follows the PDE4 effect-onset time course and, being a non-steroid anti-inflammatory, is NOT zeroed by the OCS-non-responder flag.",
+      notes = "Reference dose 500 ug/day. A PDE4 inhibitor: it follows the PDE4 effect-onset time course and, being a non-steroid anti-inflammatory, is NOT zeroed by the OCS-non-responder flag. Reference: 0 (no roflumilast).",
       source_name = "avdostot (drgNo = 16)"
     ),
     CONMED_SALMETEROL_DOSE = list(
       description = "Per-arm total daily salmeterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no salmeterol).",
-      notes = "Constant effect for the twice-daily regimen, no dose-response; keyed on the column being non-zero. Salmeterol is ALSO the reference against which background LABA therapy is valued (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol'), so its effect is load-bearing beyond its own arms.",
+      notes = "Constant effect for the twice-daily regimen, no dose-response; keyed on the column being non-zero. Salmeterol is ALSO the reference against which background LABA therapy is valued (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol'), so its effect is load-bearing beyond its own arms. Reference: 0 (no salmeterol).",
       source_name = "avdostot (drgNo = 18)"
     ),
     CONMED_TIOTROPIUM_DOSE = list(
       description = "Per-arm total daily tiotropium dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no tiotropium).",
-      notes = "Reference dose 18 ug/day for the Spiriva HandiHaler dry-powder inhaler and 5 ug/day for the Respimat soft-mist inhaler, selected by FORM_TIOTROPIUM_SMI. The two devices carry separate reference efficacies; the Respimat ED50 is DERIVED from the HandiHaler Emax and the Respimat reference efficacy rather than estimated (control stream 'ED50120 = REFDSMI*(TVDMX20/THETA(14)-1)'). Open-label administration scales the effect by rel_tiotropium_ol = 0.918, selected by FORM_TIOTROPIUM_OPENLABEL. Tiotropium at its 18 ug/day reference dose is also the reference for background LAAC therapy.",
+      notes = "Reference dose 18 ug/day for the Spiriva HandiHaler dry-powder inhaler and 5 ug/day for the Respimat soft-mist inhaler, selected by FORM_TIOTROPIUM_SMI. The two devices carry separate reference efficacies; the Respimat ED50 is DERIVED from the HandiHaler Emax and the Respimat reference efficacy rather than estimated (control stream 'ED50120 = REFDSMI*(TVDMX20/THETA(14)-1)'). Open-label administration scales the effect by rel_tiotropium_ol = 0.918, selected by FORM_TIOTROPIUM_OPENLABEL. Tiotropium at its 18 ug/day reference dose is also the reference for background LAAC therapy. Reference: 0 (no tiotropium).",
       source_name = "avdostot (drgNo = 20)"
     ),
     CONMED_UMECLIDINIUM_DOSE = list(
       description = "Per-arm total daily umeclidinium dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no umeclidinium).",
-      notes = "Constant effect, no dose-response; keyed on the column being non-zero. The source assigns the SAME effect to the once-daily and twice-daily regimens (control stream 'TVDMX22BID = TVDMX22'), so no regimen flag is needed.",
+      notes = "Constant effect, no dose-response; keyed on the column being non-zero. The source assigns the SAME effect to the once-daily and twice-daily regimens (control stream 'TVDMX22BID = TVDMX22'), so no regimen flag is needed. Reference: 0 (no umeclidinium).",
       source_name = "avdostot (drgNo = 22)"
     ),
     CONMED_AZD9668_DOSE = list(
       description = "Per-arm total daily AZD9668 dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no AZD9668).",
-      notes = "An investigational neutrophil-elastase inhibitor identified only by its development code in the source. Constant effect, no dose-response, no effect-onset time course; keyed on the column being non-zero. The estimate is very imprecise (RSE 108.5%).",
+      notes = "An investigational neutrophil-elastase inhibitor identified only by its development code in the source. Constant effect, no dose-response, no effect-onset time course; keyed on the column being non-zero. The estimate is very imprecise (RSE 108.5%). Reference: 0 (no AZD9668).",
       source_name = "avdostot (drgNo = 23)"
     ),
     CONMED_GSK233705_DOSE = list(
       description = "Per-arm total daily GSK233705 dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no GSK233705).",
-      notes = "An investigational long-acting anticholinergic identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero.",
+      notes = "An investigational long-acting anticholinergic identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero. Reference: 0 (no GSK233705).",
       source_name = "avdostot (drgNo = 24)"
     ),
     CONMED_VILANTEROL_DOSE = list(
       description = "Per-arm total daily vilanterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no vilanterol).",
-      notes = "Reference dose 25 ug/day. This is one of the two compounds present in the individual-patient data, and is the only drug effect that carries a between-subject random effect -- which the source applies on individual records only (control stream 'IF(DTYPE.EQ.2) TVDMX25 = (THETA(41)+ETA(26))/...'). That eta's variance was estimated to zero in the combined model.",
+      notes = "Reference dose 25 ug/day. This is one of the two compounds present in the individual-patient data, and is the only drug effect that carries a between-subject random effect -- which the source applies on individual records only (control stream 'IF(DTYPE.EQ.2) TVDMX25 = (THETA(41)+ETA(26))/...'). That eta's variance was estimated to zero in the combined model. Reference: 0 (no vilanterol).",
       source_name = "avdostot (drgNo = 25)"
     ),
     CONMED_BEA2180_DOSE = list(
       description = "Per-arm total daily BEA2180 dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no BEA2180).",
-      notes = "An investigational long-acting anticholinergic identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero.",
+      notes = "An investigational long-acting anticholinergic identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero. Reference: 0 (no BEA2180).",
       source_name = "avdostot (drgNo = 26)"
     ),
     CONMED_PH797804_DOSE = list(
       description = "Per-arm total daily PH797804 dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no PH797804).",
-      notes = "An investigational p38 MAP-kinase inhibitor identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero. Grouped with the non-steroid anti-inflammatory agents, so it is NOT zeroed by the OCS-non-responder flag.",
+      notes = "An investigational p38 MAP-kinase inhibitor identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero. Grouped with the non-steroid anti-inflammatory agents, so it is NOT zeroed by the OCS-non-responder flag. Reference: 0 (no PH797804).",
       source_name = "avdostot (drgNo = 27)"
     ),
     CONMED_REVEFENACIN_DOSE = list(
       description = "Per-arm total daily revefenacin dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no revefenacin).",
-      notes = "Reference dose 175 ug/day. A long-acting anticholinergic, but the source applies NO effect-onset time course to it.",
+      notes = "Reference dose 175 ug/day. A long-acting anticholinergic, but the source applies NO effect-onset time course to it. Reference: 0 (no revefenacin).",
       source_name = "avdostot (drgNo = 29)"
     ),
     CONMED_OLODATEROL_DOSE = list(
       description = "Per-arm total daily olodaterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no olodaterol).",
-      notes = "Reference dose 5 ug/day for the once-daily regimen, which carries an Emax dose-response. The twice-daily regimen instead carries a CONSTANT effect with no dose-response, selected by FORM_OLODATEROL_BID.",
+      notes = "Reference dose 5 ug/day for the once-daily regimen, which carries an Emax dose-response. The twice-daily regimen instead carries a CONSTANT effect with no dose-response, selected by FORM_OLODATEROL_BID. Reference: 0 (no olodaterol).",
       source_name = "avdostot (drgNo = 30)"
     ),
     CONMED_BATEFENTEROL_DOSE = list(
       description = "Per-arm total daily batefenterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no batefenterol).",
-      notes = "Reference dose 400 ug/day for the once-daily regimen, which carries an Emax dose-response; the twice-daily regimen carries a constant effect, selected by FORM_BATEFENTEROL_BID. Batefenterol is a dual-pharmacology muscarinic-antagonist / beta-2-agonist (MABA) and is the sole member of its own class in the bronchodilator interaction term.",
+      notes = "Reference dose 400 ug/day for the once-daily regimen, which carries an Emax dose-response; the twice-daily regimen carries a constant effect, selected by FORM_BATEFENTEROL_BID. Batefenterol is a dual-pharmacology muscarinic-antagonist / beta-2-agonist (MABA) and is the sole member of its own class in the bronchodilator interaction term. Reference: 0 (no batefenterol).",
       source_name = "avdostot (drgNo = 31)"
     ),
     CONMED_FLUTICASONEFUROATE_DOSE = list(
       description = "Per-arm total daily fluticasone furoate dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no fluticasone furoate).",
-      notes = "Reference dose 100 ug/day. The second of the two compounds present in the individual-patient data. Unlike the other inhaled corticosteroids it carries NO effect-onset time course in the source control stream.",
+      notes = "Reference dose 100 ug/day. The second of the two compounds present in the individual-patient data. Unlike the other inhaled corticosteroids it carries NO effect-onset time course in the source control stream. Reference: 0 (no fluticasone furoate).",
       source_name = "avdostot (drgNo = 32)"
     ),
 

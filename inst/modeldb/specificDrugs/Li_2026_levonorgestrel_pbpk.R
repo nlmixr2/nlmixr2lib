@@ -75,11 +75,11 @@ Li_2026_levonorgestrel_pbpk <- function() {
       ),
       units = "kg",
       type = "continuous",
-      reference_category = "58 kg (reference woman, Supplemental Table S1)",
       notes = paste(
         "Linear (not allometric) scaling of volumes only. Supplemental Table",
         "S7 samples WT from a normal distribution with mean 58 kg and SD",
-        "8.6 kg truncated to 35-100 kg for the population predictions."
+        "8.6 kg truncated to 35-100 kg for the population predictions.",
+        "Reference: 58 kg (reference woman, Supplemental Table S1)."
       ),
       source_name = "weight"
     )

@@ -59,7 +59,6 @@ Mori_2018_zoledronicAcid <- function() {
       description = "Baseline (pre-dose) serum tartrate-resistant acid phosphatase 5b (TRACP-5b) concentration measured by the Osteolinks fragment-absorbed immunocapture enzymatic assay. Time-fixed per subject. Drives (a) the steady-state TRACP-5b pool through Kin = TRACP5B_BL * Kout and the marker initial condition `effect(0) <- TRACP5B_BL`, and (b) a power-model covariate effect on EKD50, Slope, T50 (both arms) and Scale (active-arm only, gated by ON_TREATMENT) centred on the cohort reference 400 mU / dL.",
       units = "mU/dL",
       type = "continuous",
-      reference_category = "n/a -- power-model standardisation to 400 mU/dL (cohort mean baseline = 401.1 mU/dL; the paper states standardisation to the cohort median but the numeric median is not published)",
       notes = paste(
         "Mori 2018 Table 1 reports baseline TRACP-5b mean 401.1 +/- 147.9 mU / dL,",
         "range [157, 1240] mU/dL across N = 306 patients. The cohort median is not",
@@ -67,7 +66,8 @@ Mori_2018_zoledronicAcid <- function() {
         "reference (rounded cohort mean) and notes the assumption in the vignette",
         "Assumptions and deviations. Distinct from a time-varying TRACP-5b output",
         "(which is the modelled state in `effect`, with its observation channel",
-        "TRACP5b)."
+        "TRACP5b).",
+        "Reference: n/a -- power-model standardisation to 400 mU/dL (cohort mean baseline = 401.1 mU/dL; the paper states standardisation to the cohort median but the numeric median is not published)."
       ),
       source_name = "Baseline TRACP-5b (Mori 2018 Table 1, Table 2 covariate rows)"
     ),
@@ -75,12 +75,12 @@ Mori_2018_zoledronicAcid <- function() {
       description = "Baseline (pre-dose) lumbar-spine (L2-L4) bone mineral density measured by dual-energy X-ray absorptiometry (DXA, Hologic). Time-fixed per subject. Used as the BMD compartment initial condition `bmd(0) <- BMD_BL` and as the deviation reference inside the BMD effect-compartment ODE.",
       units = "g/cm^2",
       type = "continuous",
-      reference_category = "n/a -- used as a per-subject anchor; no power-form covariate effect.",
       notes = paste(
         "Mori 2018 Table 1 reports baseline lumbar-spine BMD mean 0.677 +/- 0.094",
         "g / cm^2, range [0.36, 0.98] across N = 306 patients. The standard DXA",
         "areal-density unit g / cm^2 is preserved (the corresponding T-score range",
-        "of -5.51 to -0.25 is reported in Table 1 but not used in the model)."
+        "of -5.51 to -0.25 is reported in Table 1 but not used in the model).",
+        "Reference: n/a -- used as a per-subject anchor; no power-form covariate effect."
       ),
       source_name = "Baseline lumbar BMD (Mori 2018 Table 1)"
     )

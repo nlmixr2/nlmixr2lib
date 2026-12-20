@@ -75,8 +75,7 @@ LopezArguello_2023_carbenicillin_qsp <- function() {
       description = "Static extracellular carbenicillin concentration applied in the PBP-binding assay. Scales the rate of net influx and PBP access (Eq 1: Rate_Influx/access = Rate_Influx/access,scaled x C_drug).",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- studied at 96 mg/L (2x the MIC of 48 mg/L)",
-      notes = "Table 1, column 'Studied extracellular drug conc. in PBP binding assays'. Held static for the 60-min assay (no dosing events).",
+      notes = "Table 1, column 'Studied extracellular drug conc. in PBP binding assays'. Held static for the 60-min assay (no dosing events). Reference: n/a -- studied at 96 mg/L (2x the MIC of 48 mg/L).",
       source_name = "C_drug"
     )
   )

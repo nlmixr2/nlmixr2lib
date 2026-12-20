@@ -60,7 +60,8 @@ Henin_2012_diclofenac <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Per-subject covariate. In the Henin 2012 diclofenac fit the stomach residence variability was estimated from the diclofenac plasma data (paper Results reports 19% shrinkage on the stomach-residence random effect). The published population MRT was 2 h; the vignette shows an example of sampling IP_APSI from a log-normal (MRT_stomach = 2 h, sigma corresponding to ~ 100% CV per Table II combined stomach entry).",
-      source_name = "IP_APSI"
+      source_name = "IP_APSI",
+      no_reference = "Individual time of a logistic switch in time (stomach residence); it has no reference value."
     ),
     IP_PSI_DSI = list(
       description = "Individual inflection-point time (h) for tablet transition from proximal to distal small intestine (STEP value 0.5). Sampled as MRT_psi * exp(eta) with MRT_psi = 1.17 h and eta ~ N(0, VRT_psi) with VRT_psi = 1.37 h^2 per Table II (fasted / fixed from Bergstrand 2009 upstream Markov fit).",
