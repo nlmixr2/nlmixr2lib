@@ -8514,6 +8514,8 @@ navbar:
         href: articles/Cardilin_2019_radiation_radiosensitizer_mouse.html
       - text: "Radioiodine (Barbolosi 2017)"
         href: articles/Barbolosi_2017_radioiodine.html
+      - text: "Radioiodine (Taprogge 2021)"
+        href: articles/Taprogge_2021_radioiodine.html
       - text: "Radiotherapy antipdl1 olaparib azd0156 mouse (Hodson 2023)"
         href: articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse.html
       - text: "Radotinib (Kang 2025)"
@@ -14505,6 +14507,7 @@ articles:
   - articles/Tao_2025_meropenem
   - articles/Tao_2026_levofloxacin
   - articles/Tapani_2014_nicotinicAcid_rat
+  - articles/Taprogge_2021_radioiodine
   - articles/Tarning_2008_piperaquine
   - articles/Tarning_2012_artemether
   - articles/Tarning_2012_dihydroartemisinin_piperaquine
