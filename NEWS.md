@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kletting 2009 anti-CD45 antibody (YAML568) radioimmunotherapy preload PBPK ([doi:10.2967/jnumed.108.054189](https://doi.org/10.2967/jnumed.108.054189)) -- adults with acute myeloid leukaemia before stem-cell transplantation.
+- Add Kletting 2019 [177Lu]Lu-PSMA I&T PBPK/PD tumour-response model ([doi:10.2967/jnumed.118.210377](https://doi.org/10.2967/jnumed.118.210377)) -- men with metastatic castration-resistant prostate cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
