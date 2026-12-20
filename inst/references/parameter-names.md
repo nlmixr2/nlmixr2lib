@@ -4134,6 +4134,25 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Liu_2020_hydroxychloroquine_monkey.R` (`Acl50` = 0.498 mg; founding example).
 - **Notes:** In the founding example this is an AMOUNT in the central compartment (mg), not a concentration. Most `km_<process>` entries are concentrations, so state the unit in the `label()`.
 
+### lvmax_peripheral1, vmax_peripheral1 (**canonical maximum rate of saturable central-to-peripheral1 distribution**)
+- **Type:** log-transformed-pk
+- **Role:** Maximum rate (amount / time) of saturable Michaelis-Menten distribution from the central compartment into the canonical `peripheral1` compartment: `(vmax_peripheral1 * Cc) / (km_peripheral1 + Cc)`. Paired with `lkm_peripheral1`; both are meaningless alone.
+- **Source aliases:**
+  - `Tmax` -- Oostenbrink 2024 Table 1 and Online Supplementary Appendix p. 33 (`$DES`: `(TMAX*C1)/(TM+C1)`, "maximum transport rate of distribution towards peripheral compartment"); Ibrahim 2026 (`Tmax`).
+  - `VMTR` -- Chen 2014 and Salem 2023 (`lvmtr` in pre-existing paclitaxel models).
+- **Example models:** `Oostenbrink_2024_atlg.R` (`Tmax` = 1,790 mg/day, printed as AU/day in Table 1; founding example).
+- **Notes:** Destination-compartment member of the `vmax_<process>` / `km_<process>` disambiguation family (`vmax_reab` / `km_reab`, `vmax_rbc` / `km_rbc`, `vmax_saliva` / `km_saliva`, `vmax_lung` / `km_lung`), naming the destination `peripheral1` so a three-compartment model with saturable distribution into a second peripheral compartment extends cleanly to `lvmax_peripheral2` / `lkm_peripheral2`. Distinct from bare `lvmax` (Michaelis-Menten elimination from central) and `ltmax_abs` (saturable absorption from depot).
+
+### lkm_peripheral1, km_peripheral1 (**canonical half-saturation constant for saturable central-to-peripheral1 distribution**)
+- **Type:** log-transformed-pk
+- **Role:** Michaelis-Menten half-saturation concentration (or amount) in the central compartment at which saturable distribution into `peripheral1` reaches half of `vmax_peripheral1`. Paired with `lvmax_peripheral1`; both are meaningless alone.
+- **Source aliases:**
+  - `Tm` -- Oostenbrink 2024 Table 1 and Online Supplementary Appendix p. 33 (`$DES`: `(TMAX*C1)/(TM+C1)`, "Michaelis-Menten constant saturable distribution towards peripheral compartment").
+  - `KMTR` -- Chen 2014 and Salem 2023 (`lkmtr` in pre-existing paclitaxel models).
+  - `Kmt` -- Ibrahim 2026 (`lkmt` in pre-existing paclitaxel model).
+- **Example models:** `Oostenbrink_2024_atlg.R` (`Tm` = 3,540 AU/mL, printed as AU/L in Table 1, with IIV `etalkm_peripheral1`; founding example).
+- **Notes:** Paired with `lvmax_peripheral1`. Distinct from bare `lkm` (Michaelis-Menten elimination from central) and `lkt_abs` (saturable absorption from depot). Because `Tm` can lie well above typical peak concentrations when saturation is weak, check parameter RSE and bootstrap stability.
+
 ### lvsaliva, vsaliva (**canonical apparent saliva compartment volume**)
 - **Type:** log-transformed-pk
 - **Role:** Apparent volume of the canonical `saliva` compartment, used to convert the salivary drug amount to the observed salivary concentration, `Csaliva <- saliva / vsaliva` (volume). Member of the `lv<compartment>` family that names a volume after the canonical compartment it scales, alongside `lvcsf` and `lvelf`.

@@ -832,6 +832,8 @@ navbar:
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
       - text: "Atezolizumab sae (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
+      - text: "Atlg (Oostenbrink 2024)"
+        href: articles/Oostenbrink_2024_atlg.html
       - text: "Atogepant (Schlachter 2026)"
         href: articles/Schlachter_2026_atogepant.html
       - text: "Atogepant (Schlachter 2026b)"
@@ -13823,6 +13825,7 @@ articles:
   - articles/Ooi_2026_elafibranor
   - articles/Oosten_2016_fentanyl
   - articles/Oosten_2017_morphine
+  - articles/Oostenbrink_2024_atlg
   - articles/OrtizZacarias_2018_fosfomycin
   - articles/Osawa_2018_daclatasvir_asunaprevir
   - articles/Osborne_2025_lidocaine
