@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Goetz 2024 belvarafenib population PK, clinical tumour-size model, and BRAF V600E / NRAS Q61 MARM2 MAPK-signalling QSP models with belvarafenib and cobimetinib ([doi:10.3390/cancers16162914](https://doi.org/10.3390/cancers16162914)) -- adults with advanced solid tumours and melanoma (PK, tumour size); melanoma cells in vitro (signalling).
+- Add Nardotto 2024 rifampicin and 25-O-desacetyl-rifampicin ([doi:10.3390/pharmaceutics16080970](https://doi.org/10.3390/pharmaceutics16080970)) -- Brazilian adults with pulmonary tuberculosis with and without HIV co-infection receiving daily four-drug fixed-dose combination tablets.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
