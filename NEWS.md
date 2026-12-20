@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stott 2024 fluconazole and amphotericin B deoxycholate ([doi:10.1128/mbio.01592-24](https://doi.org/10.1128/mbio.01592-24)) -- Malawian adults with HIV-associated cryptococcal meningitis (AMBITION-cm sub-study).
+- Add Grafeneder 2024 clopidogrel and its active metabolite ([doi:10.1016/j.ekir.2024.07.029](https://doi.org/10.1016/j.ekir.2024.07.029)) -- chronic hemodialysis patients and healthy volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
