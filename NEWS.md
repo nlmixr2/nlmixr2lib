@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nassar 2023 paclitaxel tumor dynamics-CRP model with CRP-based PFS / OS ([doi:10.3390/cancers15225429](https://doi.org/10.3390/cancers15225429)) -- adults with advanced NSCLC on first-line paclitaxel/platinum.
+- Add Tarnoki-Zach 2023 TB501 transwell barrier diffusion ([doi:10.3390/pharmaceutics15112646](https://doi.org/10.3390/pharmaceutics15112646)) -- in vitro VERO E6 cell monolayer on a transwell insert.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -11034,10 +11034,8 @@ navbar:
         href: articles/Xiao_2016_ceftolozane_tazobactam.html
       - text: "Tazobactam qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
-      - text: "Tb31f (Challenger 2023)"
-        href: articles/Challenger_2023_tb31f.html
-      - text: "Tb31f oocyst (Challenger 2023)"
-        href: articles/Challenger_2023_tb31f.html
+      - text: "Tb501 invitro (TarnokiZach 2023)"
+        href: articles/TarnokiZach_2023_tb501.html
       - text: "Tbaj587 (Leding 2026)"
         href: articles/Leding_2026_tbaj587.html
       - text: "Tbm mortality (Panjasawatwong 2020)"
@@ -16086,6 +16084,7 @@ articles:
   - articles/Tarning_2012_dihydroartemisinin_piperaquine
   - articles/Tarning_2014_piperaquine
   - articles/Tarning_2014b_piperaquine
+  - articles/TarnokiZach_2023_tb501
   - articles/Tate_2018_abemaciclib
   - articles/Tatipalli_2021_spironolactone
   - articles/Taubel_2015_E52862
