@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tanaka 2024 ART-648 ex vivo TNF-alpha inhibition exposure-response ([doi:10.1111/cts.70024](https://doi.org/10.1111/cts.70024)) -- healthy Japanese adults.
+- Add Lamsfus Calle 2024 malaria HRP2 clearance ([doi:10.1128/spectrum.00994-24](https://doi.org/10.1128/spectrum.00994-24)) -- Gabonese children and young adults treated with artesunate/amodiaquine for uncomplicated falciparum malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
