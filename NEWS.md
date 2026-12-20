@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Saleh 2021 LeiCNS-PK3.0 brain ECF and CSF PBPK for acetaminophen, atenolol, methotrexate, morphine, paliperidone, phenytoin, quinidine, raclopride, remoxipride, risperidone (rat), and acetaminophen, indomethacin, morphine, oxycodone (human) ([doi:10.1007/s10928-021-09768-7](https://doi.org/10.1007/s10928-021-09768-7)) -- healthy rats and adult patients without CNS-altering disease.
+- Add Karvaly 2021 atorvastatin + atorvastatin lactone and atorvastatin + hydroxy metabolites ([doi:10.1002/prp2.856](https://doi.org/10.1002/prp2.856)) -- Hungarian cardiology outpatients with hyperlipidaemia (adherence monitoring).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
