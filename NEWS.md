@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yamazaki 2010 midazolam 1'-hydroxylation and triazole (itraconazole, fluconazole, voriconazole) competitive inhibition models across recombinant CYP3A4, recombinant CYP3A5, and CYP3A5*3/*3 and CYP3A5*1/*3 human liver microsomes ([doi:10.1111/j.1365-2125.2010.03656.x](https://doi.org/10.1111/j.1365-2125.2010.03656.x)) -- in vitro recombinant membranes and genotyped human liver microsomes.
+- Add Yang 2021 targeted covalent inhibitor PK/PD framework ([doi:10.1002/bdd.2263](https://doi.org/10.1002/bdd.2263)) -- theoretical 70 kg reference human adult.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
