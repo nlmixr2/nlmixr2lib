@@ -10626,6 +10626,8 @@ navbar:
         href: articles/Zuo_2016_UDCA.html
       - text: "Udenafil (Kim 2016)"
         href: articles/Kim_2016_udenafil.html
+      - text: "Ugt1a1Mrna rat qsp (Miyazawa 2024)"
+        href: articles/Miyazawa_2024_ugt1a1Mrna_rat_qsp.html
       - text: "Ulotaront (Galluppi 2021)"
         href: articles/Galluppi_2021_ulotaront.html
       - text: "Umeclidinium (Mehta 2018)"
@@ -13615,6 +13617,7 @@ articles:
   - articles/Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny
   - articles/Miyano_2022_atopicDermatitis_qsp
   - articles/Miyazaki_2020_insulin_rat
+  - articles/Miyazawa_2024_ugt1a1Mrna_rat_qsp
   - articles/Mizaki_2023_mycophenolic_acid
   - articles/Mo_2014_lifespan_tgi
   - articles/Mo_2018_olaratumab
