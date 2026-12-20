@@ -4972,12 +4972,8 @@ navbar:
         href: articles/Jia_2024_rhodiola_crenulata.html
       - text: "GalnacSirna 3cmt (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
-      - text: "Gamithromycin exudate (Yang 2025)"
-        href: articles/Yang_2025_gamithromycin.html
-      - text: "Gamithromycin serum (Yang 2025)"
-        href: articles/Yang_2025_gamithromycin.html
-      - text: "Gamithromycin transudate (Yang 2025)"
-        href: articles/Yang_2025_gamithromycin.html
+      - text: "Gamithromycin mouse (Yang 2019)"
+        href: articles/Yang_2019_gamithromycin_mouse.html
       - text: "Ganciclovir (Acosta 2007)"
         href: articles/Yang_2023_ganciclovir_model_repository.html
       - text: "Ganciclovir (Caldes 2009)"
@@ -17085,6 +17081,7 @@ articles:
   - articles/Yang_2016_methylphenidate_pbpk
   - articles/Yang_2017_buagafuran
   - articles/Yang_2017_remifentanil
+  - articles/Yang_2019_gamithromycin_mouse
   - articles/Yang_2020_enrofloxacin_rainbowTrout_pbpk
   - articles/Yang_2021_cemiplimab
   - articles/Yang_2021_covalent_inhibitor
