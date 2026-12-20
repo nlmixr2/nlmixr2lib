@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Esmaeili 2024 nirmatrelvir SARS-CoV-2 viral-dynamic PK/PD models ([doi:10.1038/s41467-024-49458-9](https://doi.org/10.1038/s41467-024-49458-9)) -- untreated NBA-cohort infections, healthy volunteers (PK) and PLATCOV trial adults with symptomatic Omicron infection.
+- Add Katz 2024 inhaled argon PBPK ([doi:10.4103/mgr.mgr_20_23](https://doi.org/10.4103/mgr.mgr_20_23)) -- juvenile pigs and reference adult men and women.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
