@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cai 2020 tacrolimus ([doi:10.1016/j.ejps.2020.105448](https://doi.org/10.1016/j.ejps.2020.105448)) -- Chinese adult lung transplant recipients.
+- Add Campagne 2018 tacrolimus ([doi:10.1002/jcph.1118](https://doi.org/10.1002/jcph.1118)) -- stable adult Black and White kidney transplant recipients (CYP3A5*3/*6/*7 metabolic composite on CL/F).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
