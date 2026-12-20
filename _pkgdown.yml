@@ -1776,6 +1776,8 @@ navbar:
         href: articles/vanHasselt_2014_cefazolin.html
       - text: "Cefazolin semiphysiological (vanHasselt 2014)"
         href: articles/vanHasselt_2014_cefazolin.html
+      - text: "Cefazolin vancomycin cpbdevice (OHanlon 2024)"
+        href: articles/OHanlon_2024_cefazolin_vancomycin_cpbdevice.html
       - text: "Cefepime (Alvarez 2021)"
         href: articles/Alvarez_2021_cefepime.html
       - text: "Cefepime (Capparelli 2005)"
@@ -13782,6 +13784,7 @@ articles:
   - articles/Nyangwa_2026_pretomanid
   - articles/Nyman_2020_dexamethasone
   - articles/OBrien_2017_ramucirumab
+  - articles/OHanlon_2024_cefazolin_vancomycin_cpbdevice
   - articles/OHanlon_2024_milrinone
   - articles/Obert_2026_fentanyl_rat
   - articles/ObrinkHansen_2015_piperacillin

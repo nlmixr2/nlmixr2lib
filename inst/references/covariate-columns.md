@@ -3004,8 +3004,8 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Scope:** general
 - **Reference category:** n/a -- used with power scaling `(HCT / ref)^exponent`. Reference values observed: 45 % (Nestorov 2014, study-population median for severe hemophilia A adults).
 - **Source aliases:** none; `HCT` is the universal NONMEM / clinical-PK abbreviation. Note that source papers report hematocrit on either the percent scale (45) or the volume-fraction scale (0.45); the canonical column is **percent**, so a paper reporting fractions must have both its per-subject values and its reference value multiplied by 100 before they are recorded against this column (`Zhou_2025_tacrolimus.R` does exactly this: paper median 0.265 -> canonical reference 26.5 %).
-- **Example models:** `Nestorov_2014_factorviii.R` (reference 45 %, exponent -0.419 on V1), `Zhou_2025_tacrolimus.R` (reference 26.5 % = the Zhou 2025 cohort median of 0.265 rescaled to percent, exponent -0.71 on tacrolimus CL/F; a *negative* exponent on clearance rather than on volume -- see Notes), `Wojciechowski_2022_abrocitinib_platelets.R` (baseline only; reference 43 %; power exponent -0.203 on the baseline platelet count of a Friberg platelet model, a third use alongside the volume and clearance mechanisms in Notes), `Koomen_2023_tacrolimus.R` (time-varying; reference 39 %; power exponent +0.49 on apparent PLASMA tacrolimus CL and -0.43 on the erythrocyte binding capacity Bmax, and used as the fraction `HCT / 100` weighting plasma against red-cell-bound drug in the whole-blood concentration -- the positive sign on clearance is because the observation is plasma, not whole blood), `Standing_2018_metronidazole.R` (hepatic plasma flow `QHP = QH * (1 - 0.91 * HCT/100)` in a well-stirred-liver parent-metabolite model; the source stream carries HCT as a volume fraction, so model() divides the canonical percent by 100).
-- **Notes:** Higher HCT (more red-cell volume) leaves a smaller plasma fraction within total body volume; for plasma-restricted distribution (e.g., factor VIII activity, which circulates in plasma) the central volume of distribution decreases as HCT rises, so the exponent is negative. Document baseline-vs-time-varying status in `covariateData[[HCT]]$notes`. Distinct from `HGB` (mass concentration of hemoglobin); the two correlate but enter different mechanistic relationships. **Two distinct mechanisms put HCT on different parameters with the same negative sign.** (a) On *volume*, via the plasma-fraction argument above (Nestorov 2014 factor VIII). (b) On *apparent clearance of an erythrocyte-partitioned drug*: tacrolimus is extensively bound to red blood cells, so whole-blood clearance falls as HCT rises because a larger share of the measured whole-blood drug is sequestered in erythrocytes and unavailable to hepatic metabolism. Because the assay measures whole blood, the negative exponent on CL/F is an artefact-free consequence of the partitioning, not a change in intrinsic clearance (Zhou 2025 Discussion: 'Recipients with low levels of HCT have more free tacrolimus in the plasma, resulting in a corresponding increase in clearance'). The exponent magnitude is reproducible across independent lung-transplant cohorts: -0.71 (Zhou 2025) versus -0.868 (Cai et al., cited in Zhou 2025 Discussion). Because the effect enters as a *ratio* `(HCT / ref)^exponent`, a model that mistakenly mixes the percent and fraction scales between the column and the reference is off by a factor of `100^exponent` -- a 24-fold error at exponent -0.71 -- so the scale of both must be checked together, not separately.
+- **Example models:** `Nestorov_2014_factorviii.R` (reference 45 %, exponent -0.419 on V1), `Zhou_2025_tacrolimus.R` (reference 26.5 % = the Zhou 2025 cohort median of 0.265 rescaled to percent, exponent -0.71 on tacrolimus CL/F; a *negative* exponent on clearance rather than on volume -- see Notes), `Wojciechowski_2022_abrocitinib_platelets.R` (baseline only; reference 43 %; power exponent -0.203 on the baseline platelet count of a Friberg platelet model, a third use alongside the volume and clearance mechanisms in Notes), `Koomen_2023_tacrolimus.R` (time-varying; reference 39 %; power exponent +0.49 on apparent PLASMA tacrolimus CL and -0.43 on the erythrocyte binding capacity Bmax, and used as the fraction `HCT / 100` weighting plasma against red-cell-bound drug in the whole-blood concentration -- the positive sign on clearance is because the observation is plasma, not whole blood), `Standing_2018_metronidazole.R` (hepatic plasma flow `QHP = QH * (1 - 0.91 * HCT/100)` in a well-stirred-liver parent-metabolite model; the source stream carries HCT as a volume fraction, so model() divides the canonical percent by 100), `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (ex vivo cardiopulmonary bypass prime blood-product hematocrit before mixing with Plasmalyte; source stream `HCT` is a volume fraction, so `model()` divides canonical percent by 100 to compute non-cellular fluid volume and circuit hematocrit).
+- **Notes:** Higher HCT (more red-cell volume) leaves a smaller plasma fraction within total body volume; for plasma-restricted distribution (e.g., factor VIII activity, which circulates in plasma) the central volume of distribution decreases as HCT rises, so the exponent is negative. Document baseline-vs-time-varying status in `covariateData[[HCT]]$notes`. In ex vivo extracorporeal circuit models primed with blood products (`OHanlon_2024_cefazolin_vancomycin_cpbdevice.R`), `HCT` carries the hematocrit (%) of the whole blood or washed red blood cells added to the prime before dilution with crystalloid, and `model()` divides by 100 to obtain the volume fraction. Distinct from `HGB` (mass concentration of hemoglobin); the two correlate but enter different mechanistic relationships. **Two distinct mechanisms put HCT on different parameters with the same negative sign.** (a) On *volume*, via the plasma-fraction argument above (Nestorov 2014 factor VIII). (b) On *apparent clearance of an erythrocyte-partitioned drug*: tacrolimus is extensively bound to red blood cells, so whole-blood clearance falls as HCT rises because a larger share of the measured whole-blood drug is sequestered in erythrocytes and unavailable to hepatic metabolism. Because the assay measures whole blood, the negative exponent on CL/F is an artefact-free consequence of the partitioning, not a change in intrinsic clearance (Zhou 2025 Discussion: 'Recipients with low levels of HCT have more free tacrolimus in the plasma, resulting in a corresponding increase in clearance'). The exponent magnitude is reproducible across independent lung-transplant cohorts: -0.71 (Zhou 2025) versus -0.868 (Cai et al., cited in Zhou 2025 Discussion). Because the effect enters as a *ratio* `(HCT / ref)^exponent`, a model that mistakenly mixes the percent and fraction scales between the column and the reference is off by a factor of `100^exponent` -- a 24-fold error at exponent -0.71 -- so the scale of both must be checked together, not separately.
 
 ### HAPTOGLOBIN (**canonical for serum haptoglobin concentration**)
 - **Description:** Serum (or plasma) haptoglobin concentration, the acute-phase glycoprotein that binds free haemoglobin. Per-record patient-level covariate; time-varying when measured at each visit.
@@ -11900,6 +11900,116 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
   - `VCPB0` -- used in `Gebreyesus_2024_cefazolin.R` (Gebreyesus 2024 Supplementary Material S3 control stream `V3 = VCPB0*THETA(8)`; Supplementary Material S1 'Volume of the CPB compartment (V CPB) was fixed to the CPB priming volume for each patient'; Table 2 'Priming fluid volume (L)' median 0.40, range 0.25-0.55).
 - **Example models:** `Gebreyesus_2024_cefazolin.R` (circuit compartment volume `CIRCUIT_PRIME_VOL * fcircuit`, with `fcircuit` = 0.679; the paper's simulations used 0.4 L under 10 kg, 0.6 L for 10-20 kg and 0.8 L for 20-30 kg).
 - **Notes:** Ratified by the maintainers 2026-11-06 (PMC11881764). Modality-neutral like the `circuit_*` compartment namespace and the extracorporeal-circuit parameters in `parameter-names.md`, so an ECMO or CRRT paper with a per-patient prime volume reuses it rather than adding a modality sibling. A per-subject data column, distinct from the `vfilter` parameter (a fixed device blood-side volume set in `ini()`). Distinct from `T_CPB` (bypass duration) and from the `CPB_ON` / `CPB_REWARM` phase windows, which say when the circuit is connected. Record the modality and the weight bands used in `covariateData[[CIRCUIT_PRIME_VOL]]$notes`.
+
+### CIRCUIT_SIZE_NEONATE (**canonical for neonatal extracorporeal circuit size indicator**)
+- **Description:** Binary indicator that the extracorporeal circuit (cardiopulmonary bypass, ECMO or CRRT) is sized for a neonate (e.g., Terumo RX05 oxygenator, 0.5 m^2 surface area). 1 = neonatal circuit size; 0 = other circuit size. Mutually exclusive with `CIRCUIT_SIZE_INFANT` and `CIRCUIT_SIZE_CHILD`; setting all three to 0 selects the adult circuit size reference. Time-fixed per circuit run.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (non-neonatal circuit; adult circuit when `CIRCUIT_SIZE_NEONATE`, `CIRCUIT_SIZE_INFANT` and `CIRCUIT_SIZE_CHILD` are all 0).
+- **Source aliases:**
+  - `SIZE == 1` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT SIZE ; device size 1=neonate, 2=paediatric, 3=child, 4=adult`; Table 1 Neonate Terumo RX05).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (selects `lbmax_neonate` = log(27.4 mg) for cefazolin and `lbmax_van_neonate` = log(5.20 mg) for vancomycin).
+- **Notes:** Ratified by the maintainers 2026-12-19 under the modality-neutral `CIRCUIT_` prefix shared with [[CIRCUIT_PRIME_VOL]]. Selects the `neonate` age-band stratum level in `parameter-names.md`.
+
+### CIRCUIT_SIZE_INFANT (**canonical for infant/paediatric extracorporeal circuit size indicator**)
+- **Description:** Binary indicator that the extracorporeal circuit (cardiopulmonary bypass, ECMO or CRRT) is sized for an infant (also termed "paediatric" in O'Hanlon 2024 Table 1, e.g., Medos 2800 hilite oxygenator, 0.8 m^2 surface area). 1 = infant circuit size; 0 = other circuit size. Mutually exclusive with `CIRCUIT_SIZE_NEONATE` and `CIRCUIT_SIZE_CHILD`; setting all three to 0 selects the adult circuit size reference. Time-fixed per circuit run.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (non-infant circuit; adult circuit when `CIRCUIT_SIZE_NEONATE`, `CIRCUIT_SIZE_INFANT` and `CIRCUIT_SIZE_CHILD` are all 0).
+- **Source aliases:**
+  - `SIZE == 2` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT SIZE ; 2=paediatric`; Table 1 'Infant (also known as "pediatric")').
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (selects `lbmax_infant` = log(48.7 mg) for cefazolin).
+- **Notes:** Ratified by the maintainers 2026-12-19 under the modality-neutral `CIRCUIT_` prefix. Selects the `infant` age-band stratum level in `parameter-names.md`.
+
+### CIRCUIT_SIZE_CHILD (**canonical for child extracorporeal circuit size indicator**)
+- **Description:** Binary indicator that the extracorporeal circuit (cardiopulmonary bypass, ECMO or CRRT) is sized for a child (e.g., Terumo RX15 oxygenator, 1.5 m^2 surface area). 1 = child circuit size; 0 = other circuit size. Mutually exclusive with `CIRCUIT_SIZE_NEONATE` and `CIRCUIT_SIZE_INFANT`; setting all three to 0 selects the adult circuit size reference. Time-fixed per circuit run.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (non-child circuit; adult circuit when `CIRCUIT_SIZE_NEONATE`, `CIRCUIT_SIZE_INFANT` and `CIRCUIT_SIZE_CHILD` are all 0).
+- **Source aliases:**
+  - `SIZE == 3` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT SIZE ; 3=child`; Table 1 Child Terumo RX15).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (selects `lbmax_child` = log(70.1 mg) for cefazolin and `lbmax_van_child` = log(13.4 mg) for vancomycin).
+- **Notes:** Ratified by the maintainers 2026-12-19 under the modality-neutral `CIRCUIT_` prefix. Selects the `child` age-band stratum level in `parameter-names.md`.
+
+### CIRCUIT_COATING_PMEA (**canonical for poly-2-methoxyethyl acrylate extracorporeal circuit coating indicator**)
+- **Description:** Binary indicator that the extracorporeal circuit's internal polymer surfaces carry a poly-2-methoxyethyl acrylate (PMEA; e.g., Terumo Xcoating) biocompatible coating. 1 = PMEA coating; 0 = non-PMEA coating (e.g., heparin-based Rheoparin or phosphorylcholine PH.I.S.I.O). Time-fixed per circuit run.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (non-PMEA coating, e.g., Rheoparin or PH.I.S.I.O).
+- **Source aliases:**
+  - `COAT == 1` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT COAT ; Tubing coating 1=Xcoating (neonate & child), 2=Rheoparin (paediatric), 3=PH.I.S.I.O (adult)`; the model branches only on `COAT == 1` versus `COAT != 1`).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (selects the `pmea` versus `nopmea` stratum levels for `lkd` and `lthalf_off` of both cefazolin and vancomycin).
+- **Notes:** Ratified by the maintainers 2026-12-19 (spelling `COATING`, not `COAT`). Selects between the `pmea` and `nopmea` circuit-coating stratum levels in `parameter-names.md`.
+
+### CIRCUIT_PRIME_CRYSTALLOID_VOL (**canonical for crystalloid priming volume of an extracorporeal circuit**)
+- **Description:** Volume of non-protein, cell-free crystalloid solution (e.g., Plasmalyte, normal saline, or mannitol/other crystalloid additives) used to prime an extracorporeal circuit before recirculation. Contributes directly to the circuit's non-cellular fluid volume. Time-fixed per circuit run.
+- **Units:** L
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters directly into the non-cellular fluid volume balance of the circuit.
+- **Source aliases:**
+  - `PLYT + OTHV` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT PLYT ; Plasmalyte vol L` and `OTHV ; Volume of other solutions L e.g. mannitol`, which enter every volume expression identically as their sum).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (contributes 1:1 to `ncf_vol_dev` and total initial prime volume).
+- **Notes:** Ratified by the maintainers 2026-12-19 (ending in `_VOL` to match [[CIRCUIT_PRIME_VOL]] and [[CIRCUIT_CARDIOPLEGIA_VOL]]). Component-level sibling of [[CIRCUIT_PRIME_VOL]] for models that resolve priming composition into crystalloid, whole blood, packed/washed RBCs, and albumin fractions.
+
+### CIRCUIT_PRIME_WHOLEBLOOD_VOL (**canonical for whole-blood priming volume of an extracorporeal circuit**)
+- **Description:** Volume of donor whole blood added to prime an extracorporeal circuit before recirculation. Splits on the blood product's hematocrit (`HCT` / 100) into red-cell volume and plasma (non-cellular) volume, and supplies plasma albumin when albumin binding is modeled. Time-fixed per circuit run.
+- **Units:** L
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- 0 L when no whole blood is added to the prime.
+- **Source aliases:**
+  - `WHBL` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT WHBL ; whole blood vol L`; Table 2 runs NWBC, IWBC, CWBV).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (splits into `(1 - HCT/100)` non-cellular fluid and `(HCT/100)` cellular volume, and contributes 40 g/L albumin stock to `alb_conc`).
+- **Notes:** Ratified by the maintainers 2026-12-19 (ending in `_VOL`). Pair with [[HCT]] for the hematocrit of the priming blood product before mixing with crystalloid.
+
+### CIRCUIT_PRIME_RBC_VOL (**canonical for washed/packed red blood cell priming volume of an extracorporeal circuit**)
+- **Description:** Volume of washed or packed red blood cells added to prime an extracorporeal circuit before recirculation. Splits on the blood product's hematocrit (`HCT` / 100) into cellular and non-cellular fluid volumes without supplying plasma albumin. Time-fixed per circuit run.
+- **Units:** L
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- 0 L when no packed/washed RBCs are added to the prime.
+- **Source aliases:**
+  - `WRBC` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT WRBC ; Washed red blood cells L`; Table 2 runs CPRC, NPRV, APRV).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (splits into `(1 - HCT/100)` non-cellular fluid and `(HCT/100)` cellular volume; unlike whole blood, does not contribute albumin).
+- **Notes:** Ratified by the maintainers 2026-12-19 (ending in `_VOL`). Pair with [[HCT]] for the hematocrit of the RBC product before mixing with crystalloid.
+
+### CIRCUIT_PRIME_ALBUMIN_VOL (**canonical for albumin solution priming volume of an extracorporeal circuit**)
+- **Description:** Volume of exogenous albumin solution (e.g., 4% Albumex, 40 g/L) added to prime an extracorporeal circuit before recirculation. Contributes 1:1 to the non-cellular fluid volume and supplies binding-site albumin for protein-bound drugs. Time-fixed per circuit run.
+- **Units:** L
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- 0 L when no exogenous albumin solution is added to the prime.
+- **Source aliases:**
+  - `ALB` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT ALB ; Albumin volume L at 40 g/L`; Table 2 run CAC).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (adds to `ncf_vol_dev` and contributes 40 g/L albumin stock to `alb_conc`).
+- **Notes:** Ratified by the maintainers 2026-12-19 (ending in `_VOL`). Distinct from patient serum albumin concentration [[ALB]] (g/L or g/dL): this column is the *volume* (L) of albumin stock solution added to an extracorporeal prime.
+
+### CIRCUIT_CARDIOPLEGIA_VOL (**canonical for cumulative cardioplegia solution volume added to an extracorporeal circuit**)
+- **Description:** Cumulative volume of cardioplegia solution (e.g., Buckberg solution) added to an extracorporeal cardiopulmonary bypass circuit during recirculation. Increases the circuit's non-cellular distribution volume and dilutes circuit drug and albumin concentrations. Time-varying within a circuit run (0 L prior to cardioplegia addition, stepping up when cardioplegia is added).
+- **Units:** L
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- 0 L when no cardioplegia solution has been added.
+- **Source aliases:**
+  - `CDPLG` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$INPUT CDPLG ; L cardioplegia volume`; Table 2 cardioplegia volumes 0.1-0.2 L added at ~20 min).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (added to `ncf_vol_dev - vol_removed` to obtain `vol_device` and dilutes `alb_conc`).
+- **Notes:** Ratified by the maintainers 2026-12-19 (ending in `_VOL` to match [[CIRCUIT_PRIME_VOL]]). Build event tables for `covsInterpolation = "locf"` so the volume step takes effect at the cardioplegia administration time and persists thereafter.
+
+### CIRCUIT_SAMPLING_ACTIVE (**canonical for active experimental sampling window indicator on an extracorporeal circuit**)
+- **Description:** Time-varying binary gate equal to 1 while a finite-duration fluid sample is actively being withdrawn from a closed ex vivo extracorporeal circuit (e.g., during each 20-second withdrawal window of a 2 mL sample) and 0 between samples. Drives continuous ODE integration of drug and fluid volume removed by experimental sampling.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (between samples; no sampling withdrawal in progress).
+- **Source aliases:**
+  - `ISSAMPLE_C`, `ISSAMPLE_V` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O'Hanlon 2024 Data S1 `$PK`: set to 1 on observation records `DVID == 1/2 & MDV == 0` so NONMEM integrates sampling loss over the preceding 20 s interval under NOCB).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (gates unbound, albumin-bound, and RBC-partitioned drug removal fluxes and non-cellular fluid volume removal `d/dt(vol_removed)`).
+- **Notes:** Ratified by the maintainers 2026-12-19. Set to 0 throughout when simulating a circuit without experimental sampling losses (such as Table 4 adsorption predictions). Under rxode2's default `covsInterpolation = "locf"`, set to 1 at `t_sample - 20/3600` h and back to 0 at `t_sample` to replicate a 20-second sample withdrawal ending at `t_sample`.
 
 ### ICSHUNT_R2L (**canonical for right-to-left intracardiac shunt indicator**)
 - **Description:** Binary indicator that the patient's cardiac anatomy produces a right-to-left intracardiac shunt with pulmonary blood flow to systemic blood flow ratio Qp:Qs < 1. 1 = right-to-left shunt present (e.g., single-ventricle physiology after stage 2 palliation -- Glenn or hemi-Fontan); 0 = no right-to-left shunt (Qp:Qs >= 1). Time-fixed per subject.

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add O'Hanlon 2024 ex vivo cardiopulmonary bypass (CPB) circuit adsorption model for cefazolin and vancomycin ([doi:10.1002/psp4.13180](https://doi.org/10.1002/psp4.13180)) -- closed ex vivo circuits across four device sizes (neonate, infant, child, adult) and three polymer coatings (Xcoating PMEA, Rheoparin, PH.I.S.I.O) (registers the `CIRCUIT_SIZE_*`, `CIRCUIT_COATING_PMEA`, `CIRCUIT_PRIME_*_VOL`, `CIRCUIT_CARDIOPLEGIA_VOL`, and `CIRCUIT_SAMPLING_ACTIVE` covariates, the `age band` and `circuit coating` stratum levels, and the `thalf_off`, `thalf_abs`, and `thalf_eq_rbc` half-time stems).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -387,7 +387,7 @@ test_that(".parseStratifiedName rejects unregistered levels and registered names
   expect_null(f("expSd_Cc_mix")) # a mixture level carries its class index
   expect_null(f("expSd_Cc_p1"))
   expect_null(f("propSd_Cc_venous")) # sampling site is not ratified
-  expect_null(f("propSd_Cc_adult")) # age band is not ratified
+  expect_null(f("propSd_Cc_fed")) # feeding state is not ratified
   expect_null(f("propSd_Cc_plasma")) # `plasma` is an output suffix, not a level
   # Registered names built on a level-like token are not stratified.
   expect_null(f("lvc_wtslope"))
