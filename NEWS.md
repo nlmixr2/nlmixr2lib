@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chuphan 2022 vancomycin ([doi:10.5863/1551-6776-27.5.419](https://doi.org/10.5863/1551-6776-27.5.419)) -- Thai children aged 1 month to 18 years with eGFR 15-359 mL/min/1.73 m^2.
+- Add Colin 2019 vancomycin ([doi:10.1007/s40262-018-0727-5](https://doi.org/10.1007/s40262-018-0727-5)) -- pooled lifespan population from preterm neonates to very elderly, critically ill and obese adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
