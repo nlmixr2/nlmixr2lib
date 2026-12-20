@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Klopp-Schulze 2020 tamoxifen and endoxifen ([doi:10.3389/fphar.2020.00283](https://doi.org/10.3389/fphar.2020.00283)) -- adult women with breast cancer on oral tamoxifen, pooled from six clinical studies.
+- Add Krzyzanski 2021 dexamethasone and betamethasone six-biomarker population PD models -- cortisol, basophils, neutrophils, CD4+ T-helper lymphocytes, CD8+ T-cytotoxic lymphocytes, and glucose ([doi:10.1007/s10928-021-09755-y](https://doi.org/10.1007/s10928-021-09755-y)) -- healthy nonpregnant Indian women (registers `TRT_BETAMETHASONE` and the PD outputs `blood_basophils`, `blood_cd4_tcells`, `blood_cd8_tcells`, and `cortisol`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
