@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gupta 2012 trastuzumab emtansine ([doi:10.1177/0091270011403742](https://doi.org/10.1177/0091270011403742)) -- adults with HER2-positive locally advanced or metastatic breast cancer.
+- Add Hoa 2024 rifampicin ([doi:10.1016/j.ijantimicag.2023.107034](https://doi.org/10.1016/j.ijantimicag.2023.107034)) -- Korean adults with tuberculosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
