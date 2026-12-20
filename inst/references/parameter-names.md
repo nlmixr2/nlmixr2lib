@@ -293,6 +293,106 @@ feeding state -- is a new family and needs a maintainers' ruling before use;
 
 ---
 
+### measurable, nonmeasurable (**RECIST measurability stratum levels**)
+- **Type:** stratum-level (measurability)
+- **Role:** Subgroup of a parameter estimated separately in patients with RECIST-measurable disease (`measurable`, `RECIST_NONMEASURABLE` = 0) and with non-measurable disease (`nonmeasurable`, `RECIST_NONMEASURABLE` = 1).
+- **Source aliases:** `measurable disease` / `non-measurable disease`; `MD` / `NMD`.
+- **Example models:** `Chigutsa_2026_abemaciclib.R` (`lhaz_base_measurable` / `lhaz_base_nonmeasurable`, the baseline PFS hazard of each measurability subgroup).
+- **Notes:** Ratified 2026-12-10 (maintenance sidecar on unregistered parameter names). `nonmeasurable` without a hyphen or underscore, matching the remainder of `RECIST_NONMEASURABLE`.
+
+---
+
+### risk_low, risk_moderate, risk_high (**TB-outcome risk-group stratum levels**)
+- **Type:** stratum-level (TB outcome risk)
+- **Role:** Subgroup of a parameter estimated separately in the low-, moderate- and high-risk groups of a baseline risk score for unfavourable tuberculosis outcomes, selected by `TB_OUTCOME_RISK_LOW` and `TB_OUTCOME_RISK_HIGH` (moderate = both 0).
+- **Source aliases:** `low risk` / `moderate risk` / `high risk` (Solans 2023 Table 2).
+- **Example models:** `Solans_2023_TB_ttp.R` (`lrbase_ttp_risk_low` / `_risk_moderate` / `_risk_high`, `lttp_slope_risk_low` / `_risk_moderate` / `_risk_high`).
+- **Notes:** Ratified 2026-12-10. Every group carries its level, the moderate one included (the symmetric rule). The `risk_` prefix keeps the levels from reading as the bare words `low` / `high`, which are not levels; a risk score for another disease is a different stratifier and needs its own ruling.
+
+---
+
+### before, after (**intervention-period stratum levels**)
+- **Type:** stratum-level (intervention period)
+- **Role:** Subgroup of a parameter, its random effect or a residual error estimated separately within the same subjects before and after an intervention (a co-medication started, a supplementation given, surgery, an extracorporeal device connected). The intervention is named in each parameter's `label()` and by the time-varying indicator that switches between the periods (`CONMED_ALBUMIN` = 0 / 1), not by the level.
+- **Source aliases:** `pre-<x>` / `<x>` (`CL pre-alb` / `CL alb`), `before` / `after`, `baseline period` / `treatment period`.
+- **Example models:** `Wulkersdorfer_2024_piperacillin.R` and `Wulkersdorfer_2024_tazobactam.R` (`lcl_before` / `lcl_after`, `etalcl_before` / `etalcl_after`, `lfu_ultrafiltrate_before` / `lfu_ultrafiltrate_after`, `lfu_microdialysis_before` / `lfu_microdialysis_after` and their etas, before and after albumin supplementation).
+- **Notes:** Ratified 2026-12-10. Spelled out because `pre` already means "precursor" in shipped names (`lmtt_pre` in `Boak_2014_linezolid.R`, `lfini_pre` in `Rognas_2025_bitopertin.R`) and `prealbumin` is a protein (transthyretin). Not for a continuous change over time (`lcl_time_*`) or a clearance step at an estimated breakpoint (`ltclchange` / `lcl_late`), and not for the complement of a covariate effect, where the bare name plus `e_<cov>_<param>` applies.
+
+---
+
+### drug, placebo (**treatment-arm stratum levels**)
+- **Type:** stratum-level (treatment arm)
+- **Role:** Subgroup of a parameter estimated separately in the active-drug arm (`drug`, `PLACEBO` = 0) and the placebo or control arm (`placebo`, `PLACEBO` = 1) of a randomized trial, when the fit carries no exposure term and the arm itself is the treatment input. In an add-on design (drug or placebo on top of a common background therapy) the levels name the add-on: `placebo` is placebo plus the background therapy.
+- **Source aliases:** `Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` / `placebo`.
+- **Example models:** `Sheng_2024_sugemalimab_tgi_wang.R` (`lkse_drug` / `lkse_placebo`, `lslope_grow_drug` / `lslope_grow_placebo`), `Sheng_2024_sugemalimab_tgi_stein.R` (`lkse_drug` / `lkse_placebo`, `lkge_drug` / `lkge_placebo`), `Sheng_2024_sugemalimab_tgi_claret.R` (`lp_drug` / `lp_placebo`, `lkkill_drug` / `lkkill_placebo`, `lres_drug` / `lres_placebo`).
+- **Notes:** Ratified by the maintainers 2026-12-10. The spelling matches the registered `slope_placebo` / `slope_drug` and `lwlambda_placebo` / `lwlambda_drug` pairs, which are names of their own rather than stratified forms. Not for a comparison of several active drugs or doses: those name the drug (`lkkill_docetaxel`) or are covariate effects.
+
+---
+
+### hyaluronidase, nohyaluronidase (**hyaluronidase co-administration stratum levels**)
+- **Type:** stratum-level (hyaluronidase co-administration)
+- **Role:** Subgroup of a subcutaneous absorption parameter (absorption rate constant, bioavailability) estimated separately for SC doses given with recombinant human hyaluronidase PH20 (`hyaluronidase`, `CONMED_HYALURONIDASE` = 1) and without it (`nohyaluronidase`, `CONMED_HYALURONIDASE` = 0).
+- **Source aliases:** `kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP` / `no EDP`.
+- **Example models:** `Nolan_2024_crenezumab.R`, `Nolan_2024_tocilizumab.R`, `Nolan_2024_bococizumab.R`, `Nolan_2024_adalimumab.R`, `Nolan_2024_amivantamab.R` (`lka_nohyaluronidase` / `lka_hyaluronidase`, `lfdepot_nohyaluronidase` / `lfdepot_hyaluronidase`; Nolan 2024 Table 1 prints ka, kaPH20, F and FPH20 as separate values).
+- **Notes:** Ratified 2026-12-10. `hyaluronidase` is the lower-cased remainder of the selecting indicator `CONMED_HYALURONIDASE`, and `nohyaluronidase` its complement. Use the levels only when the source prints a value per subgroup; a source that estimates a factor on the no-hyaluronidase value keeps the reference parameter and a covariate effect on it (`e_edp_fdepot`, `e_edp_cl` in `Mahomed_2025_CAP256V2LS.R`). Not a route level: the covariate records the adjuvant, and the route is carried by the dosing compartment. Only this co-medication is ratified as a stratifier; another `CONMED_<X>` split needs its own ruling rather than reading `CONMED_<X>` as a family. A model whose only SC formulation includes hyaluronidase keeps the bare `lka` / `lfdepot` (the five other Nolan 2024 antibodies).
+
+---
+
+### arf, nrf (**renal-status stratum levels**)
+- **Type:** stratum-level (renal status)
+- **Role:** Subgroup of a parameter estimated separately in subjects with acute renal failure / acute kidney injury (`arf`, `DIS_ARF` = 1) and with normal renal function (`nrf`, `DIS_ARF` = 0).
+- **Source aliases:** `ARF` / `NRF`; `AKI = 1` / `AKI = 0`.
+- **Example models:** `Zhang_2025_fluconazole.R` (`lcl_arf` / `lcl_nrf`), `Krzyzanski_2023_creatinine.R` (`lpna50_arf` / `lpna50_nrf`, `hill_arf` / `hill_nrf`, and crossed with survival in `lksyn_gfrbirth_<renal>_<survival>`).
+- **Notes:** Ratified 2026-12-10. `nrf` rather than `noarf`, keeping the spelling `Zhang_2025_fluconazole.R` already shipped. Chronic-impairment bands (`RENALIMP_*`) are not this stratifier.
+
+### died, surv (**survival stratum levels**)
+- **Type:** stratum-level (survival)
+- **Role:** Subgroup of a parameter estimated separately in subjects who died within an outcome window (`died`) and in those who survived it (`surv`), selected by a `DEATH_` indicator such as `DEATH_NEONATAL`. The window belongs to the indicator, not to the level.
+- **Source aliases:** `DEATH = 1` / `DEATH = 0`; `non-survivors` / `survivors`.
+- **Example models:** `Krzyzanski_2023_creatinine.R` (`lksyn_gfrbirth_nrf_surv`, `lksyn_gfrbirth_arf_surv`, `lksyn_gfrbirth_nrf_died`, `lksyn_gfrbirth_arf_died`, crossed with renal status).
+- **Notes:** Ratified 2026-12-10. An outcome-defined stratum; a model using it describes the subgroup, not a predictor available at dosing.
+
+---
+
+### neonate, infant, child, adult (**age-band stratum levels**)
+- **Type:** stratum-level (age band)
+- **Role:** Subgroup of a parameter estimated separately by age band -- either the patient age band or the age band an extracorporeal device is sized for (selected by `CIRCUIT_SIZE_NEONATE`, `CIRCUIT_SIZE_INFANT`, `CIRCUIT_SIZE_CHILD`, with all zero indicating `adult`).
+- **Source aliases:** `NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`lbmax_neonate` / `lbmax_infant` / `lbmax_child` / `lbmax_adult` and `lbmax_van_neonate` / `lbmax_van_child` / `lbmax_van_adult`, selected by `CIRCUIT_SIZE_*`).
+- **Notes:** Ratified by the maintainers 2026-12-19 as a single general age-band stratifier rather than a device-only stratifier so future patient age-band stratified fits share the same level tokens.
+
+### pmea, nopmea (**circuit-coating stratum levels**)
+- **Type:** stratum-level (circuit coating)
+- **Role:** Subgroup of an extracorporeal circuit binding parameter estimated separately for poly-2-methoxyethyl acrylate (PMEA; e.g., Terumo Xcoating) polymer coatings (`CIRCUIT_COATING_PMEA` = 1) versus non-PMEA coatings such as heparin (Rheoparin) or phosphorylcholine (PH.I.S.I.O) (`CIRCUIT_COATING_PMEA` = 0).
+- **Source aliases:** `X` / `PR` / `P` suffixes in O'Hanlon 2024 Data S1 (`Xcoating` versus `PH.I.S.I.O/Rheoparin`).
+- **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`lkd_pmea` / `lkd_nopmea`, `lthalf_off_pmea` / `lthalf_off_nopmea`, `lkd_van_pmea` / `lkd_van_nopmea`, `lthalf_off_van_pmea` / `lthalf_off_van_nopmea`).
+- **Notes:** Ratified by the maintainers 2026-12-19. Complement uses `no` (`nopmea`, matching `nodiab` and `nohyaluronidase`), not `nonpmea`.
+
+---
+
+### ir, sr (**formulation stratum levels**)
+- **Type:** stratum-level (formulation)
+- **Role:** Subgroup of an absorption or transit parameter estimated separately for immediate-release (`ir`) and sustained-release (`sr`) oral formulations inside one model.
+- **Source aliases:** `IR`, `SR`.
+- **Example models:** `Strydom_2024_tbi223_combination.R`, `Strydom_2024_tbi223_monotherapy.R` (`lmtt_ir` / `lmtt_sr`, `lktr_ir` / `lktr_sr`, `lka_ir` / `lka_sr`, paired with `depot_ir` and `depot_sr`).
+- **Notes:** Ratified 2026-12-19. Every formulation level carries its suffix symmetrically.
+
+### human, mouse (**species stratum levels**)
+- **Type:** stratum-level (species)
+- **Role:** Subgroup of a parameter supplied or estimated separately by species inside one translational or cross-species model (for example, `fu_human` and `fu_mouse` used to rescale a mouse-estimated EC50 to human total plasma concentration under the equal-unbound-concentration assumption).
+- **Source aliases:** `fuhuman`, `fumouse`.
+- **Example models:** `Strydom_2024_tbi223_combination.R`, `Strydom_2024_tbi223_monotherapy.R`, `Strydom_2024_linezolid_combination.R`, `Strydom_2024_linezolid_monotherapy.R` (`fu_human` / `fu_mouse`).
+- **Notes:** Ratified 2026-12-19. By the symmetric rule, both species carry their level suffix (`fu_human` beside `fu_mouse`, rather than a bare `fu`).
+
+### dose25mgkg, dose100mgkg, dose250mgkg, dose500mgkg (**dose-level stratum levels**)
+- **Type:** stratum-level (dose level)
+- **Role:** Subgroup of a parameter (such as oral bioavailability `lfdepot`) estimated categorically at specific administered dose levels, with the dose unit carried in the level token (`dose<N><unit>`) so it cannot collide with continuous dose-axis constants such as `lfdepot_dose50` (FD50).
+- **Source aliases:** `F25 mg/kg`, `F100 mg/kg`, `F250 mg/kg`, `F500 mg/kg`.
+- **Example models:** `Strydom_2024_tbi223_mouse_dog.R` (`lfdepot_dose25mgkg`, `lfdepot_dose100mgkg`, `lfdepot_dose250mgkg`, `lfdepot_dose500mgkg`, selected by `DOSE_TBI223_MGKG`).
+- **Notes:** Ratified 2026-12-19. The unit token is required in the level name.
+
+---
+
 ## Log-transformed structural PK parameters
 
 The `l<base>` convention denotes a population mean estimated on the log scale (`ini` carries `l<base> <- log(typical_value)`; `model` declares `<base> <- exp(l<base> + eta_<base>)`). Use the log-transformed form whenever the parameter is strictly positive and the source paper reports an exponential typical-value form.
@@ -1416,6 +1516,22 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; `k_peripheral1_peripheral2 = 0.01705 1/min`, `k_peripheral2_peripheral1 = 0.007256 1/min`), `Hahn_2024_crystalloid_2000_2700mL.R`, `Hahn_2024_crystalloid_fast.R`, `Hahn_2024_crystalloid_anaesthesia.R`, `Hahn_2024_crystalloid_haemorrhage.R`, `Hahn_2024_crystalloid_inflammation.R`.
 - **Notes:** Ratified 2026-12-19 (PMC11387178). Follows the registered `k_<from>_<to>` directional-transfer family using full canonical compartment names (`peripheral1`, `peripheral2`). Distinct from `lk13` / `lk31` (mamillary `central <-> peripheral2`) and from `lk23` / `lk32` (whose numeric indices collide with legacy non-catenary compartment numbering). Bare counterparts: `k_peripheral1_peripheral2` and `k_peripheral2_peripheral1`.
 
+### ldmonolayer (**canonical log-transformed drug diffusivity within a cell monolayer**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the diffusion coefficient (area / time) of the drug inside a cell monolayer whose thickness is resolved by a method-of-lines `monolayer_slab<n>` chain. Sets the inter-node exchange rate `dmonolayer / dx^2` of Fick's second law and, with the insert area `sainsert`, the diffusive conductance `dmonolayer * sainsert / dx`. The bare counterpart inside `model()` is `dmonolayer`.
+- **Source aliases:**
+  - `D` -- Tarnoki-Zach 2023 Table 3 and Equation 20 (um^2/min).
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 1.8 um^2/min, fitted).
+- **Notes:** The barrier-tissue sibling of the device-membrane `dfilter`: the `d<site>` / `th<site>` / `sa<site>` / `perm<site>` shapes are shared, with `<site>` the slab-chain stem (`monolayer`) for the cell layer and the device token (`filter`, `insert`) for an artificial membrane.
+
+### lmetflux (**canonical log-transformed zero-order metabolic loss per unit barrier area**)
+- **Type:** log-transformed-pk
+- **Role:** Log of a zero-order rate of drug metabolism by a cell layer expressed per unit barrier area (amount / time / area), i.e. a loss flux independent of drug concentration. Multiplied by the barrier area it gives a constant amount-per-time loss from the compartment the paper debits (the apical medium in Tarnoki-Zach 2023). The bare counterpart inside `model()` is `metflux`.
+- **Source aliases:**
+  - `M` -- Tarnoki-Zach 2023 Table 3 and Equations 22-23 (nmol/h/cm^2); `w` (apical loss, uM/min) in the deposited `cell-sim-4` notebook.
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; as-run 0.2442 nmol/h/cm^2, debited from the apical medium).
+- **Notes:** A zero-order loss does not stop when the debited compartment empties; a model using it should be simulated only while that compartment stays well above zero, or state why it does. Distinct from first-order or saturable metabolism (`cl*`, `vmax` / `km`), which are concentration-dependent.
+
 ## Bare structural PK parameters
 
 The bare counterparts of the log-transformed parameters above. Used when the source paper estimates the parameter directly on the linear scale, or when the parameter appears in the `model` block as the exponentiated form `<base> <- exp(l<base> + eta_<base>)`.
@@ -2524,6 +2640,13 @@ The form is valid only over the time span the source studied.
   - `k23`, `k32` -- Hahn 2024 Figure 1 and Supplementary Material.
 - **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example), `Hahn_2024_crystalloid_2000_2700mL.R`, `Hahn_2024_crystalloid_fast.R`, `Hahn_2024_crystalloid_anaesthesia.R`, `Hahn_2024_crystalloid_haemorrhage.R`, `Hahn_2024_crystalloid_inflammation.R`.
 - **Notes:** Ratified 2026-12-19 (PMC11387178). See `lk_peripheral1_peripheral2, lk_peripheral2_peripheral1`.
+
+### dmonolayer, metflux (**canonical bare cell-monolayer diffusivity and zero-order metabolic loss per unit area**)
+- **Type:** bare-pk
+- **Role:** Bare counterparts of `ldmonolayer` (diffusivity within a cell monolayer, area / time) and `lmetflux` (zero-order metabolic loss per unit barrier area, amount / time / area), used inside `model()` as `dmonolayer <- exp(ldmonolayer)` and `metflux <- exp(lmetflux)`.
+- **Source aliases:**
+  - `D`, `M` -- Tarnoki-Zach 2023 Table 3.
+- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example).
 
 ## Paper-named mechanistic parameters
 
@@ -5797,6 +5920,111 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `b` -- Strukova 2023 Section 4.5 Equation (1) and Figure 4(c)-(d) caption.
 - **Example models:** `Strukova_2023_doripenem_relebactam_mic1.R` (`lgauss_sd = log(0.266)`), `Strukova_2023_doripenem_relebactam_mic2.R` (`lgauss_sd = log(0.451)`).
 - **Notes:** Ratified by the maintainers 2026-12-19 under the `gauss_` model-family prefix alongside `gauss_center`. Named `_sd` rather than `_width` because the curve uses `exp(-0.5 * ((x - x0) / b)^2)`, so `b` is literally the Gaussian standard deviation -- distinguishing it from `lph_ka_width`, which uses `exp(-(x - x0)^2 / width^2)` (where `width = sqrt(2) * sd`).
+
+### fold_kin (**canonical fold multiplier on an endogenous production rate**)
+- **Type:** paper-named-param
+- **Role:** Unitless factor multiplying the zero-order production rate `kin` of an endogenous species to represent a pathological increase in production (1 = normal).
+- **Source aliases:**
+  - `Fraction Increase in M` -- Levitt 2023 Table 5 (hemolytic anemia; 2.7 reproduces the clinical UB of 1.46 mg/dL).
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `fixed(1)` in `ini()`, overridden to simulate hemolysis).
+- **Notes:** A scenario input held at 1, not an estimate. Ratified 2026-12-10 with the Levitt 2023 extraction.
+
+### frac_cl_<component> (**canonical fraction of a normal clearance arm remaining in a disease state**)
+- **Type:** paper-named-param
+- **Role:** Fraction (0-1) of the normal value of the clearance arm `cl_<component>` that remains in a pathology, applied as `cl_<component> <- exp(lcl_<component>) * frac_cl_<component>` (1 = normal). `<component>` is a registered clearance-component token.
+- **Source aliases:**
+  - `Fractional Decrease in RBile` -- Levitt 2023 Table 3 (`frac_cl_bile`; Dubin-Johnson 0.046, biliary atresia 0.02).
+  - `Fraction Decrease in RGlu` -- Levitt 2023 Table 4 (`frac_cl_ugt`; Gilbert's 0.072, Crigler-Najjar 0.014).
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; `frac_cl_bile` and `frac_cl_ugt`, both `fixed(1)`).
+- **Notes:** The source tables call these a "fractional decrease" but tabulate the fraction REMAINING (0.1 = one tenth of normal); the canonical name follows the arithmetic. Ratified 2026-12-10 with the Levitt 2023 extraction.
+
+### fr_liver (**canonical hepatic functional-impairment fraction**)
+- **Type:** paper-named-param
+- **Role:** Global fraction (0-1) of normal hepatocellular function in chronic liver disease, which scales several hepatic rate parameters at once by paper-specific functions of it (1 = normal).
+- **Source aliases:**
+  - `FR` -- Levitt 2023 eqs. 15-16 and Table 6 ('functional impairment parameter'; VM and RBile scale by FR, P, RGlu and RMRP by `kappa * FR` with `kappa = 8 / (1 + 7 * FR)`).
+- **Example models:** `Levitt_2023_bilirubin.R` (founding example; alcoholic cirrhosis, `fixed(1)`).
+- **Notes:** The mapping from `fr_liver` to each rate is defined in the model body, not by the name; read the model. Not a Child-Pugh or MELD score and not a covariate column. Ratified 2026-12-10 with the Levitt 2023 extraction.
+
+### slope_grow, lslope_grow (**canonical linear tumour-progression slope acting from the start of treatment**)
+- **Type:** paper-named-param
+- **Role:** Zero-order (linear-in-time) tumour-growth rate of the Wang (2009) tumour-size model `TS(t) = TS0 * exp(-kse * t) + slope_grow * t`, in tumour-size units per time (mm/week). The term acts from `t = 0` alongside the exponential shrinkage of the baseline tumour. Inside `model()` the bare name is `slope_grow`; `lslope_grow` is used in `ini()` when the source estimates the rate with log-normal IIV.
+- **Source aliases:**
+  - `PR` ("linear tumor progression rate") -- Wang 2009 Equation 1; Sheng 2024 Equation 1 and Table 2.
+- **Example models:** `Sheng_2024_sugemalimab_tgi_wang.R` (`lslope_grow_drug` = log(0.687), `lslope_grow_placebo` = log(1.14) mm/week).
+- **Notes:** Distinct from `slope_regrow`, the regrowth arm of a piecewise-linear model that starts only after the switch time `tregrow`; `slope_grow` has no switch time. Distinct also from the first-order rate constants `kge` and `p` (1/time). `MilenkovicGrisic_2024_pembrolizumab_nsclc.R` encodes the same linear term as `lp`, which predates this entry. Ratified by the maintainers 2026-12-10.
+
+### lec50_t1tc, hill_t1tc (**canonical T1/Tc inhibitory sigmoid Emax potency and Hill exponent**)
+- **Type:** paper-named-param
+- **Role:** Log half-maximal inhibitory effect-site concentration (`lec50_t1tc`, back-transformed concentration units) and bare Hill exponent (`hill_t1tc`, unitless) governing suppression of the train-of-four first-twitch ratio `t1tc` by a neuromuscular blocking agent (`t1tc = 1 / (1 + (effect / ec50_t1tc)^hill_t1tc)`). Individual Hill exponents carry log-normal IIV (`hill_t1tc_i <- hill_t1tc * exp(etahill_t1tc)`).
+- **Source aliases:**
+  - `EC50,T1/Tc`, `gamma_T1/Tc` -- Chae 2024 Table 2 and Supplement Eq. S4.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; `EC50 = 2.69 uM`, `Hill = 2.23`).
+- **Notes:** Ratified by the maintainers 2026-12-19. Output-suffixed forms of registered `lec50` and `hill` for multi-output PKPD models in which T1/Tc and muscle MEP amplitudes are co-modelled.
+
+### le0_mep_deltoid, le0_mep_abductor_pollicis_brevis, le0_mep_tibialis_anterior, le0_mep_abductor_hallucis (**canonical log baseline MEP amplitudes by muscle**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed typical baseline (unblocked, `effect = 0`) peak-to-peak intraoperative motor-evoked potential amplitude (`mu0`, uV) for each of the four monitored muscles (`deltoid`, `abductor_pollicis_brevis`, `tibialis_anterior`, `abductor_hallucis`).
+- **Source aliases:**
+  - `Baseline, mu` / `mu0` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 366 uV, APB 1520 uV, TA 738 uV, AH 737 uV; each with BSV `etale0_mep_<muscle>` and per-channel WSV `etaiov_le0_mep_<muscle>` nested in `MEP_CHANNEL`).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Output-suffixed forms of registered `le0`.
+
+### lec50_mep_deltoid, lec50_mep_abductor_pollicis_brevis, lec50_mep_tibialis_anterior, lec50_mep_abductor_hallucis (**canonical log inhibitory EC50 for muscle MEP amplitudes**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed effect-site neuromuscular-blocker concentration producing 50% suppression of the peak-to-peak MEP amplitude (concentration units, e.g., uM) in each of the four named muscles.
+- **Source aliases:**
+  - `EC50,MEP` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 3.05 uM, APB 2.64 uM, TA 2.46 uM, AH 1.83 uM).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Output-suffixed forms of registered `lec50`.
+
+### hill_mep_deltoid, hill_mep_abductor_pollicis_brevis, hill_mep_tibialis_anterior, hill_mep_abductor_hallucis (**canonical Hill exponents for muscle MEP suppression**)
+- **Type:** paper-named-param
+- **Role:** Bare Hill sigmoidicity exponent (unitless) of the inhibitory Emax curve relating effect-site neuromuscular-blocker concentration to peak-to-peak MEP amplitude in each of the four named muscles. Individual values carry log-normal IIV (`hill_mep_<muscle>_i <- hill_mep_<muscle> * exp(etahill_mep_<muscle>)`).
+- **Source aliases:**
+  - `gamma_MEP`, `Hill Coefficient` (Del, APB, TA, AH) -- Chae 2024 Table 2 and Supplement Eq. S5.
+- **Example models:** `Chae_2024_rocuronium.R` (founding example; Del 2.67, APB 2.03, TA 2.43, AH 1.59).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Kept bare per the 2026-12-01 Hill naming ruling.
+
+### lcvamp_fast_mep_deltoid, lcvamp_fast_mep_abductor_pollicis_brevis, lcvamp_fast_mep_tibialis_anterior, lcvamp_fast_mep_abductor_hallucis (**canonical log fast-component asymptotic CV amplitudes for MEP variability**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed zero-amplitude intercept (`alpha1`, fraction) of the rapid-decay exponential component in a bi-exponential model of within-subject MEP coefficient of variation versus mean MEP amplitude (`cv_mep_<muscle> = cvamp_fast * exp(-MEP_MEAN / amp50_fast) + cvamp_slow * exp(-MEP_MEAN / amp50_slow)`).
+- **Source aliases:**
+  - `alpha1` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 0.211, APB 0.281, TA 0.300, AH 0.272).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. The sum `cvamp_fast + cvamp_slow` is the asymptotic maximum CV as `MEP_MEAN` approaches zero.
+
+### lcvamp_slow_mep_deltoid, lcvamp_slow_mep_abductor_pollicis_brevis, lcvamp_slow_mep_tibialis_anterior, lcvamp_slow_mep_abductor_hallucis (**canonical log slow-component asymptotic CV amplitudes for MEP variability**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed zero-amplitude intercept (`alpha2`, fraction) of the slow-decay exponential component in a bi-exponential model of within-subject MEP coefficient of variation versus mean MEP amplitude.
+- **Source aliases:**
+  - `alpha2` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 0.195, APB 0.197, TA 0.213, AH 0.275).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out. Paired with `lcvamp_fast_mep_<muscle>`.
+
+### lamp50_fast_mep_deltoid, lamp50_fast_mep_abductor_pollicis_brevis, lamp50_fast_mep_tibialis_anterior, lamp50_fast_mep_abductor_hallucis (**canonical log fast-component characteristic MEP decay amplitudes**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed characteristic mean MEP amplitude (`mu50,1`, uV) governing decay of the rapid-decline exponential component in a bi-exponential model of within-subject MEP CV versus mean MEP amplitude.
+- **Source aliases:**
+  - `mu50,1` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 290 uV, APB 596 uV, TA 410 uV, AH 122 uV; enters as `exp(-MEP_MEAN / amp50_fast)` per Supplement Eq. S9 and Figure 3A verification).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out.
+
+### lamp50_slow_mep_deltoid, lamp50_slow_mep_abductor_pollicis_brevis, lamp50_slow_mep_tibialis_anterior, lamp50_slow_mep_abductor_hallucis (**canonical log slow-component characteristic MEP decay amplitudes**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed characteristic mean MEP amplitude (`mu50,2`, uV) governing decay of the slow-decline exponential component in a bi-exponential model of within-subject MEP CV versus mean MEP amplitude.
+- **Source aliases:**
+  - `mu50,2` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.
+- **Example models:** `Chae_2024_rocuronium_mepcv.R` (founding example; Del 4588 uV, APB 94800 uV, TA 15200 uV, AH 13300 uV; enters as `exp(-MEP_MEAN / amp50_slow)` per Supplement Eq. S9 and Figure 3A verification).
+- **Notes:** Ratified by the maintainers 2026-12-19 with muscle names spelled out.
+
+### e_infusion_k12, e_infusion_k21, e_infusion_k_peripheral1_peripheral2, e_infusion_0to15_k_peripheral1_peripheral2, e_infusion_15to20_k_peripheral1_peripheral2, e_infusion_20toend_k_peripheral1_peripheral2, e_infusion_15toend_k_peripheral1_peripheral2, e_postinfusion_0to20_k_peripheral1_peripheral2 (**canonical infusion-window exponential covariate effects on rate constants**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless log-scale (exponential) shifts multiplying a rate constant (`k12`, `k21`, or `k_peripheral1_peripheral2`) during a time window defined relative to the start and end of an intravenous infusion (`tad(central)` versus `TINF * 60` when time is in minutes): `e_infusion_<param>` applies throughout the ongoing infusion (`tad(central) < TINF * 60`); boundary-labelled `e_infusion_0to15_<param>`, `e_infusion_15to20_<param>`, `e_infusion_20toend_<param>`, and `e_infusion_15toend_<param>` apply over the named sub-windows in minutes from infusion start; `e_postinfusion_0to20_<param>` applies for 0-20 min after the end of the infusion (`TINF * 60 <= tad(central) < TINF * 60 + 20`).
+- **Source aliases:**
+  - `dK21dTimecov1` (`e_infusion_k21`), `dk23dTimeCov3` (`e_infusion_0to15_k_peripheral1_peripheral2`, `e_infusion_15to20_k_peripheral1_peripheral2`, `e_infusion_20toend_k_peripheral1_peripheral2`, `e_postinfusion_0to20_k_peripheral1_peripheral2`), `dk23dCov11` (`e_infusion_k_peripheral1_peripheral2`), `dk23dCov31` (`e_infusion_0to15_k_peripheral1_peripheral2`), `dk23dCov32` (`e_infusion_15toend_k_peripheral1_peripheral2`), `dK12dUnderefte` (`e_infusion_k12`) -- Hahn 2024 Supplementary Material Sections 7, 9, 10, 13, 14, and 15.
+- **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example), `Hahn_2024_crystalloid_2000_2700mL.R`, `Hahn_2024_crystalloid_fast.R`, `Hahn_2024_crystalloid_anaesthesia.R`, `Hahn_2024_crystalloid_haemorrhage.R`, `Hahn_2024_crystalloid_inflammation.R`.
+- **Notes:** Ratified 2026-12-19 (PMC11387178). `infusion` and `postinfusion` are spelled out (avoiding `_inf`, which denotes an asymptote in `lka_postdosefast_inf` and `fdepot_exp_inf`). Window boundaries are evaluated as literals in `model()` against `tad(central)` and `TINF`; no separate binary `INFUSING` dataset column is required.
 
 ## Nested (multi-level) random effects
 
