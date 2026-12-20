@@ -1,0 +1,525 @@
+---
+title: "Bulevirtide with or without Peg-IFN in chronic hepatitis D (El Messaoudi 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bulevirtide with or without Peg-IFN in chronic hepatitis D (El Messaoudi 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("ElMessaoudi_2024_bulevirtide"))$reference`
+* Article: [JHEP Rep 2024;6(8):101070](https://doi.org/10.1016/j.jhepr.2024.101070)
+  (open access, PMC11295569). The supplementary material gives the Monolix
+  model code, the treatment-discontinuation analysis and the
+  intention-to-treat projections.
+
+El Messaoudi et al. analysed HDV RNA and ALT during the first 48 weeks of
+bulevirtide (BLV) 2 mg once daily, alone or combined with weekly pegylated
+interferon alfa (Peg-IFN), in two French observational cohorts. HDV RNA follows
+a target-cell-limited model in which the HBV-infected target cells stay at their
+pre-treatment steady state `T0 = c * delta / (beta * p)`:
+
+* `dI/dt = beta * (1 - eta_BLV) * T0 * V - delta * I` (Eq. 1)
+* `dV/dt = p * (1 - eps_PEG) * I - c * V` (Eq. 2 with the Peg-IFN effect of
+  the supplementary code)
+
+Bulevirtide blocks de novo infection with effectiveness `eta_BLV`, Peg-IFN
+blocks virion production with effectiveness `eps_PEG`; forward selection found
+no further Peg-IFN effect on infection or on the loss rate of infected cells
+(Table S2). Both effects are 0 whenever the drug is interrupted, and the
+Peg-IFN effect starts 8.5 days after each Peg-IFN start. ALT follows the
+closed-form decline of Eq. 4 from the baseline value `A0` towards the
+infection-free value `Ainf`, which is higher in patients aged 42 years or more
+and lower in women. An exponential model gives the hazards of definitive
+discontinuation of each drug, used for the paper's intention-to-treat
+projections.
+
+In the packaged model the drugs enter through two time-varying on-treatment
+indicators, `TRT_BULEVIRTIDE` and `TRT_PEGINTERFERON_ALFA`; there is no PK and
+no dosing record. The Peg-IFN indicator is supplied with the 8.5-day delay
+already applied (it switches to 1 8.5 days after Peg-IFN is started).
+
+# Population
+
+The analysis set is 183 adults with chronic hepatitis D and compensated liver
+disease from the French early-access programme (cATU) and the ANRS HD EP01
+BuleDelta cohort: 114 received bulevirtide alone and 69 bulevirtide plus
+Peg-IFN (45-180 ug weekly at the physician's choice). Median age was 42 years,
+33% were women, 73-75% had cirrhosis, 12-19% had HIV co-infection and 74-85%
+were on nucleos(t)ide analogues. Median baseline HDV RNA was 6.5-6.7 log10
+IU/mL and median ALT 78-84 IU/L (Table 1). HDV RNA, HBV DNA, ALT and HBsAg
+were measured at weeks 0, 4, 8, 12, 24, 36 and 48; data after week 48 or after a
+switch to bulevirtide 10 mg were excluded.
+
+The same information is available programmatically via
+`readModelDb("ElMessaoudi_2024_bulevirtide")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(infected)`, `d/dt(virus)` | Eqs. 1-2 | Methods 'Model of HDV and ALT dynamics'; supplementary Monolix code (`ddt_IC`, `ddt_VL`) |
+| `infected(0)`, `virus(0)` | `c * V0 / p`, `V0` | Supplementary Monolix code (`IC_0`, `VL_0`) |
+| `alt` | Eq. 4 | Eq. 4; supplementary Monolix code (`ALT = An*(...)`) |
+| `ldelta` | log(3.04e-2 1/day) | Table 2 |
+| `lrbase` (V0) | log(10^5.93 IU/mL) | Table 2 |
+| `lc` | fixed log(0.24 1/day) | Methods |
+| `lp` | fixed log(10 IU/cell/day) | Methods |
+| `beta` | 1e-7 mL/(IU*day), cancels | Methods (see Assumptions) |
+| `lkout_alt` (ca) | log(1.56 1/day) | Table 2 |
+| `lrbase_alt` (A0) | log(102 U/L) | Table 2 |
+| `lrmin_alt` (Ainf, young male) | log(43.4 U/L) | Table 2 |
+| `e_sexf_rmin_alt` | log(33.1/43.4) | Table 2 (Ainf-Females); Results '0.76-fold decrease' |
+| `e_age_rmin_alt` | log(58.2/43.4) | Table 2 (Ainf-elderly); Results '1.3-fold increase' |
+| `logiteps_blv` | logit(0.903) | Table 2 |
+| `logiteps_pegifn` | logit(0.924) | Table 2 |
+| 8.5-day Peg-IFN delay | applied to `TRT_PEGINTERFERON_ALFA` | Methods 'Estimating effects of Peg-IFN'; Monolix `tlag` |
+| `lhaz_drop_blv` | log(0.00075 1/day) | Table 2 |
+| `lhaz_drop_pegifn` | log(0.00152 1/day) | Table 2 |
+| `etaldelta`, `etalkout_alt`, `etalrbase_alt`, `etalrmin_alt` | SD 0.718, 0.288, 0.725, 0.542 | Table 2 |
+| `etalrbase` | SD 1.39 log10 IU/mL | Table 2 |
+| `etalogiteps_blv`, `etalogiteps_pegifn` | SD 5.48, 4.46 (logit scale) | Table 2 |
+| `addSd_log10_viral_load` | 0.807 log10 IU/mL | Table 2 |
+| `propSd_alt` | 0.304 | Table 2 |
+
+# Structural checks
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("ElMessaoudi_2024_bulevirtide"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+Off treatment the model must sit at its pre-treatment steady state, and the
+infected-cell initial condition `c * V0 / p` must hold it there. On
+bulevirtide alone the final-phase slope is the slow eigenvalue of the
+two-state system, close to `-eta_BLV * delta` (the monophasic decline driven
+by `delta` that the paper describes).
+
+```{r steady-state}
+grid <- data.frame(
+  id = 1L, time = c(0, 28, 168, 336), evid = 0L, cmt = "virus", dvid = 1L,
+  SEXF = 0, AGE = 35, TRT_PEGINTERFERON_ALFA = 0
+)
+off <- rxode2::rxSolve(mod_typ, dplyr::mutate(grid, TRT_BULEVIRTIDE = 0),
+  returnType = "data.frame"
+)
+on <- rxode2::rxSolve(mod_typ, dplyr::mutate(grid, TRT_BULEVIRTIDE = 1),
+  returnType = "data.frame"
+)
+knitr::kable(
+  data.frame(
+    day = off$time,
+    off_treatment = round(off$log10_viral_load, 4),
+    bulevirtide = round(on$log10_viral_load, 3)
+  ) |>
+    dplyr::rename(
+      "Day" = day, "Off treatment (log10 IU/mL)" = off_treatment,
+      "Bulevirtide (log10 IU/mL)" = bulevirtide
+    )
+)
+slope <- (on$log10_viral_load[4] - on$log10_viral_load[3]) / (336 - 168) * log(10)
+# Slow eigenvalue of the linear system, lambda^2 + (delta + c) * lambda +
+# eta_BLV * c * delta = 0; the fast mode has decayed by day 168.
+b <- 3.04e-2 + 0.24
+expected <- (-b + sqrt(b^2 - 4 * 0.903 * 0.24 * 3.04e-2)) / 2
+stopifnot(
+  # The untreated state is a steady state at V0 = 5.93 log10 IU/mL.
+  all(abs(off$log10_viral_load - 5.93) < 1e-6),
+  # Same drawn parameters on both sides: a tight relative bound is correct.
+  abs(slope / expected - 1) < 0.01
+)
+```
+
+The ALT closed form is checked against the published Eq. 4 at the typical
+values of a man younger than 42 years.
+
+```{r alt-closed-form}
+a0 <- 102
+ainf <- 43.4
+ca <- 1.56
+dl <- 3.04e-2
+tt <- off$time
+eq4 <- ainf * (1 - (a0 - ainf) / (ainf * (ca - dl)) * (dl * exp(-ca * tt) - exp(-dl * tt)))
+stopifnot(all(abs(off$alt - eq4) < 1e-8))
+```
+
+The two discontinuation hazards give the fractions still treated at week 48
+quoted in the Results (about 77% on bulevirtide and 60% on Peg-IFN):
+
+```{r survival}
+s48 <- rxode2::rxSolve(mod_typ, dplyr::mutate(grid, TRT_BULEVIRTIDE = 1),
+  returnType = "data.frame"
+) |>
+  dplyr::filter(time == 336)
+round(c(bulevirtide = s48$sur_drop_blv, peginterferon = s48$sur_drop_pegifn), 3)
+stopifnot(
+  abs(s48$sur_drop_blv - 0.77) < 0.01,
+  abs(s48$sur_drop_pegifn - 0.60) < 0.01
+)
+```
+
+# Virtual cohort
+
+The individual data are not public. Each arm below is a virtual cohort of 200
+patients whose sex (33% female) and age (median 42 years) match Table 1. Age
+enters only through the `AGE >= 42` split of the infection-free ALT level.
+
+```{r cohort}
+set.seed(20240324)
+n_per_arm <- 200L
+obs_days <- sort(unique(c(0, 3.5, 8.5, seq(7, 1008, by = 7))))
+arms <- c(
+  "BLV" = "BLV",
+  "BLV + Peg-IFN" = "BLV + Peg-IFN",
+  "BLV + Peg-IFN 48 wk, then BLV" = "Intermediate"
+)
+
+make_cohort <- function(n, id_offset) {
+  data.frame(
+    id = id_offset + seq_len(n),
+    SEXF = rbinom(n, 1, 0.33),
+    AGE = pmin(pmax(round(rnorm(n, 43, 12)), 18), 80)
+  )
+}
+
+# Per-protocol records: bulevirtide throughout; Peg-IFN acts from day 8.5
+# (start at day 0 plus the 8.5-day delay) until day 1008, or until day 336 in
+# the intermediate strategy.
+make_events <- function(cohort, arm) {
+  ev <- tidyr::expand_grid(cohort, time = obs_days)
+  ev$TRT_BULEVIRTIDE <- 1
+  peg_end <- switch(arm,
+    "BLV" = -Inf,
+    "BLV + Peg-IFN" = Inf,
+    "Intermediate" = 336
+  )
+  ev$TRT_PEGINTERFERON_ALFA <- as.numeric(ev$time >= 8.5 & ev$time < peg_end)
+  ev$arm <- arm
+  ev$evid <- 0L
+  ev$cmt <- "virus"
+  ev$dvid <- 1L
+  ev
+}
+
+cohorts <- lapply(seq_along(arms), function(i) make_cohort(n_per_arm, (i - 1L) * n_per_arm))
+events_pp <- dplyr::bind_rows(lapply(seq_along(arms), function(i) {
+  make_events(cohorts[[i]], arms[[i]])
+}))
+stopifnot(!anyDuplicated(events_pp[, c("id", "time")]))
+```
+
+# Simulation
+
+```{r simulate-pp}
+rxode2::rxSetSeed(20240324)
+sim_pp <- rxode2::rxSolve(mod, events_pp,
+  keep = c("arm"), returnType = "data.frame",
+  covsInterpolation = "locf"
+)
+stopifnot(!anyNA(sim_pp$log10_viral_load), !anyNA(sim_pp$alt))
+```
+
+The figures below use the individual predictions (`log10_viral_load`, `alt`),
+as the paper's projections do; `sim` and `alt` with residual error are also in
+the solve output.
+
+# Replicate published figures
+
+Replicates Figure 4 of El Messaoudi 2024: median and 95% prediction interval of
+HDV RNA and ALT over 144 weeks.
+
+```{r figure-4, fig.width = 8, fig.height = 4}
+fig4 <- sim_pp |>
+  tidyr::pivot_longer(c(log10_viral_load, alt), names_to = "output", values_to = "value") |>
+  dplyr::group_by(arm, output, week = time / 7) |>
+  dplyr::summarise(
+    median = median(value), lo = quantile(value, 0.025), hi = quantile(value, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(output = factor(output,
+    levels = c("log10_viral_load", "alt"),
+    labels = c("HDV RNA (log10 IU/mL)", "ALT (IU/L)")
+  ))
+ggplot(fig4, aes(week, median, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(
+    data = data.frame(output = factor("HDV RNA (log10 IU/mL)", levels = levels(fig4$output)), y = c(2, -4.22)),
+    aes(yintercept = y), linetype = "dashed"
+  ) +
+  facet_wrap(~output, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 144, 24)) +
+  labs(x = "Time since treatment onset (weeks)", y = NULL, colour = NULL, fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The medians were digitised by the maintainers from Figure 4 of the paper. The
+intermediate strategy is identical to the combination until week 48.
+
+```{r figure-4-compare}
+fig4_digitised <- data.frame(
+  arm = c(rep("BLV", 3), rep("BLV + Peg-IFN", 4)),
+  week = c(12, 24, 48, 12, 24, 48, 96),
+  published = c(5.11, 4.48, 3.30, 3.43, 2.30, 0.25, -3.52)
+)
+fig4_cmp <- fig4 |>
+  dplyr::filter(output == "HDV RNA (log10 IU/mL)") |>
+  dplyr::inner_join(fig4_digitised, by = c("arm", "week")) |>
+  dplyr::mutate(difference = median - published)
+fig4_cmp |>
+  dplyr::select(arm, week, published, median, difference) |>
+  dplyr::mutate(dplyr::across(c(published, median, difference), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Arm" = arm, "Week" = week, "Figure 4 median" = published,
+    "Simulated median" = median, "Difference (log10)" = difference
+  ) |>
+  knitr::kable()
+stopifnot(
+  # A wrong clearance, efficacy transform or V0 scale moves the median by more
+  # than a log; 200 subjects per arm give a median SE of about 0.2 log.
+  abs(median(fig4_cmp$difference)) < 0.3,
+  max(abs(fig4_cmp$difference)) < 0.8
+)
+```
+
+Past week 120 the published combination median levels off near -6 log10
+IU/mL while the simulated median keeps falling (about -7.5 at week 144). This
+lies far below the cure boundary and does not affect any reported rate.
+
+The ALT median of Figure 4 starts at about 81 IU/L a few days after treatment
+onset, well below the median `A0` of 102 IU/L. The comparison below evaluates,
+for the same simulated patients, the ALT formula of the supplementary code
+(which is the packaged one) and the exact solution of Eq. 3 under the paper's
+assumption of an exponential decline of infected cells,
+`Ainf + (A0 - Ainf) * (ca * exp(-delta * t) - delta * exp(-ca * t)) / (ca - delta)`.
+
+```{r alt-figure-compare}
+alt_digitised <- data.frame(day = c(3.5, 35, 70, 147), published = c(80.9, 62.9, 55.3, 49.7))
+alt_cmp <- sim_pp |>
+  dplyr::filter(arm == "BLV", time %in% alt_digitised$day) |>
+  dplyr::mutate(alt_exact = rmin_alt + (rbase_alt - rmin_alt) *
+    (kout_alt * exp(-delta * time) - delta * exp(-kout_alt * time)) / (kout_alt - delta)) |>
+  dplyr::group_by(day = time) |>
+  dplyr::summarise(packaged = median(alt), exact = median(alt_exact), .groups = "drop") |>
+  dplyr::left_join(alt_digitised, by = "day")
+alt_cmp |>
+  dplyr::mutate(dplyr::across(-day, ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Day" = day, "Packaged (code form) median" = packaged,
+    "Exact-solution median" = exact, "Figure 4 median" = published
+  ) |>
+  knitr::kable()
+early <- alt_cmp[alt_cmp$day == 3.5, ]
+stopifnot(
+  # Paired on the same patients: the code form tracks the figure, the exact
+  # solution sits about 15 IU/L above it on day 3.5.
+  abs(early$packaged - early$published) < abs(early$exact - early$published)
+)
+```
+
+# Response rates (Figure 5)
+
+Virological response is a decline of more than 2 log10 from baseline or HDV RNA
+below 2 log10 IU/mL; undetectable means below 2 log10 IU/mL; biochemical
+response is ALT below 40 IU/L; the combined response requires both; viral cure
+is HDV RNA below the cure boundary of 10^-4.22 IU/mL.
+
+```{r response-helper}
+response_rates <- function(sim) {
+  base <- sim |>
+    dplyr::filter(time == 0) |>
+    dplyr::select(id, base = log10_viral_load)
+  sim |>
+    dplyr::filter(time %in% (7 * c(48, 96, 144))) |>
+    dplyr::left_join(base, by = "id") |>
+    dplyr::mutate(
+      virological = (base - log10_viral_load > 2) | log10_viral_load < 2,
+      undetectable = log10_viral_load < 2,
+      combined = virological & alt < 40,
+      cure = log10_viral_load < -4.22
+    ) |>
+    dplyr::group_by(arm, week = time / 7) |>
+    dplyr::summarise(
+      dplyr::across(c(virological, undetectable, combined, cure), ~ 100 * mean(.x)),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_longer(c(virological, undetectable, combined, cure),
+      names_to = "endpoint", values_to = "simulated"
+    )
+}
+```
+
+Per-protocol scenario (Figure 5A and Results text):
+
+```{r figure-5a}
+published_pp <- tibble::tribble(
+  ~arm, ~week, ~endpoint, ~published,
+  "BLV", 48, "virological", 56.1,
+  "BLV + Peg-IFN", 48, "virological", 86.9,
+  "BLV", 144, "virological", 75.4,
+  "BLV + Peg-IFN", 144, "virological", 95.6,
+  "Intermediate", 144, "virological", 89.8,
+  "BLV", 48, "undetectable", 36.0,
+  "BLV + Peg-IFN", 48, "undetectable", 66.7,
+  "BLV", 144, "undetectable", 67.5,
+  "BLV + Peg-IFN", 144, "undetectable", 91.3,
+  "Intermediate", 144, "undetectable", 78.3,
+  "BLV", 48, "combined", 21.9,
+  "BLV + Peg-IFN", 48, "combined", 34.8,
+  "BLV", 144, "combined", 29.8,
+  "BLV + Peg-IFN", 144, "combined", 37.7,
+  "Intermediate", 144, "combined", 36.2,
+  "BLV", 48, "cure", 8.8,
+  "BLV + Peg-IFN", 48, "cure", 18.8,
+  "BLV", 96, "cure", 28.1,
+  "BLV + Peg-IFN", 96, "cure", 49.3,
+  "Intermediate", 96, "cure", 33.3,
+  "BLV", 144, "cure", 42.1,
+  "BLV + Peg-IFN", 144, "cure", 66.7,
+  "Intermediate", 144, "cure", 47.8
+)
+pp_cmp <- response_rates(sim_pp) |>
+  dplyr::inner_join(published_pp, by = c("arm", "week", "endpoint")) |>
+  dplyr::mutate(difference = simulated - published)
+pp_cmp |>
+  dplyr::mutate(dplyr::across(c(simulated, difference), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Arm" = arm, "Week" = week, "Endpoint" = endpoint,
+    "Simulated (%)" = simulated, "Published (%)" = published,
+    "Difference (points)" = difference
+  ) |>
+  knitr::kable()
+stopifnot(
+  # A rate from 200 patients has a Monte-Carlo SE of up to 3.5 points; a
+  # structural error (efficacy transform, V0 variance scale, cure boundary)
+  # moves these rates by 15-30 points.
+  abs(median(pp_cmp$difference)) < 5,
+  quantile(abs(pp_cmp$difference), 0.9) < 10
+)
+```
+
+Intention-to-treat scenario (Figure 5B and supplementary text): each patient
+stops bulevirtide and Peg-IFN at independent exponential times with the
+Table 2 hazards, after which the drug's effect is 0.
+
+```{r figure-5b}
+set.seed(20240325)
+haz_blv <- 0.00075
+haz_peg <- 0.00152
+stops <- dplyr::bind_rows(cohorts) |>
+  dplyr::mutate(stop_blv = rexp(dplyr::n(), haz_blv), stop_peg = rexp(dplyr::n(), haz_peg))
+events_itt <- events_pp |>
+  dplyr::select(-TRT_BULEVIRTIDE, -TRT_PEGINTERFERON_ALFA) |>
+  dplyr::left_join(dplyr::select(stops, id, stop_blv, stop_peg), by = "id") |>
+  dplyr::mutate(
+    peg_end = dplyr::case_when(
+      arm == "BLV" ~ -Inf,
+      arm == "Intermediate" ~ pmin(336, stop_peg),
+      TRUE ~ stop_peg
+    ),
+    TRT_BULEVIRTIDE = as.numeric(time < stop_blv),
+    TRT_PEGINTERFERON_ALFA = as.numeric(time >= 8.5 & time < peg_end)
+  ) |>
+  dplyr::select(-stop_blv, -stop_peg, -peg_end)
+rxode2::rxSetSeed(20240324)
+sim_itt <- rxode2::rxSolve(mod, events_itt,
+  keep = c("arm"), returnType = "data.frame",
+  covsInterpolation = "locf"
+)
+published_itt <- tibble::tribble(
+  ~arm, ~week, ~endpoint, ~published,
+  "BLV", 48, "virological", 48.2,
+  "BLV + Peg-IFN", 48, "virological", 78.3,
+  "BLV", 144, "virological", 60.5,
+  "BLV + Peg-IFN", 144, "virological", 85.5,
+  "Intermediate", 144, "virological", 79.7,
+  "BLV", 48, "undetectable", 30.7,
+  "BLV + Peg-IFN", 48, "undetectable", 55.8,
+  "BLV", 144, "undetectable", 50.0,
+  "BLV + Peg-IFN", 144, "undetectable", 73.9,
+  "Intermediate", 144, "undetectable", 62.3,
+  "BLV", 48, "combined", 19.3,
+  "BLV + Peg-IFN", 48, "combined", 30.4,
+  "BLV", 48, "cure", 7.0,
+  "BLV + Peg-IFN", 48, "cure", 15.9,
+  "BLV", 96, "cure", 19.7,
+  "BLV + Peg-IFN", 96, "cure", 36.2,
+  "Intermediate", 96, "cure", 23.2
+)
+itt_cmp <- response_rates(sim_itt) |>
+  dplyr::inner_join(published_itt, by = c("arm", "week", "endpoint")) |>
+  dplyr::mutate(difference = simulated - published)
+itt_cmp |>
+  dplyr::mutate(dplyr::across(c(simulated, difference), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Arm" = arm, "Week" = week, "Endpoint" = endpoint,
+    "Simulated (%)" = simulated, "Published (%)" = published,
+    "Difference (points)" = difference
+  ) |>
+  knitr::kable()
+stopifnot(
+  abs(median(itt_cmp$difference)) < 5,
+  quantile(abs(itt_cmp$difference), 0.9) < 12
+)
+```
+
+# PKNCA validation
+
+Not applicable. The model has no drug concentrations: bulevirtide and Peg-IFN
+act through on-treatment indicators, so there is nothing for a
+non-compartmental analysis to summarise. The steady-state, closed-form and
+published-figure checks above take its place.
+
+# Assumptions and deviations
+
+* **ALT formula follows the supplementary code.** Eq. 4 and the Monolix code
+  both write the ALT decline as
+  `Ainf * (1 - (A0 - Ainf) / (Ainf * (ca - delta)) * (delta * exp(-ca * t) - exp(-delta * t)))`.
+  This is not the exact solution of Eq. 3 (which has `ca * exp(-delta * t)` in
+  place of `exp(-delta * t)`): at `t = 0` it gives
+  `Ainf + (A0 - Ainf) * (1 - delta) / (ca - delta)`, about 0.63 of the way from
+  `Ainf` to `A0`, so `A0` is not the model's ALT at treatment start. The code
+  form is what was fitted, and the ALT median of Figure 4 follows it (see the
+  comparison above), so it is packaged as written. ALT therefore does not
+  depend on treatment, as the paper reports.
+* **Infectivity cancels.** The paper fixes `beta = 1e-7 mL/(IU*day)` and sets
+  `T0 = c * delta / (beta * p)`; `beta` enters only as `beta * T0 = c * delta / p`,
+  so it is not a parameter of the packaged model.
+* **Baseline HDV RNA variability.** `V0` was estimated on the log10 scale with
+  a normally distributed random effect of SD 1.39 log10 IU/mL (a log-normal
+  effect of that size on a value of 5.93 would be implausible against the
+  observed baseline range of Figure 3). The packaged model carries the
+  equivalent log-normal `V0` with SD `1.39 * log(10)` on the natural-log scale.
+* **Peg-IFN delay in the data.** The 8.5-day pharmacological delay applies to
+  each Peg-IFN start and restart, and the effect stops immediately at
+  interruption. The packaged model expects `TRT_PEGINTERFERON_ALFA` with this
+  delay applied. Peg-IFN dose was not a covariate in the final model; the
+  dose-adjusted sensitivity analysis on 46 patients (Table S3) is not packaged.
+* **Covariates on Ainf.** Table 2 reports Ainf for young males, elderly males
+  and young females; the age and sex effects are encoded as the log-ratios of
+  those values, combined multiplicatively for older women (as Monolix does for
+  categorical covariates on a log-normal parameter). Age is dichotomised at 42
+  years, the cohort median.
+* **Virtual cohort.** Ages are drawn from a normal distribution with mean 43
+  and SD 12 years (truncated to 18-80) to match the Table 1 median and IQR;
+  33% are women. Each arm has 200 patients rather than the paper's 114 and 69
+  per group, and rates come from one simulated data set rather than the median
+  of 500. The response rates use individual predictions without residual
+  error.
+* **Discontinuation.** In the intention-to-treat scenario the two drugs stop
+  at independent exponential times, matching the separate exponential models
+  of the supplement; temporary interruptions are not simulated.
+* No erratum or correction was found for this article (checked 2026-12-09).

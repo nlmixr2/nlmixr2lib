@@ -1634,8 +1634,8 @@ navbar:
         href: articles/Back_2020_budesonide_formoterol.html
       - text: "Budigalimab (Powderly 2021)"
         href: articles/Powderly_2021_budigalimab.html
-      - text: "Bulevirtide (Shekhtman 2024)"
-        href: articles/Shekhtman_2024_bulevirtide.html
+      - text: "Bulevirtide (ElMessaoudi 2024)"
+        href: articles/ElMessaoudi_2024_bulevirtide.html
       - text: "Bumetanide pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
       - text: "Buprenorphine (Bjornsson 2023)"
@@ -13829,6 +13829,7 @@ articles:
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
   - articles/ElKhateeb_2023_tacrolimus
+  - articles/ElMessaoudi_2024_bulevirtide
   - articles/ElassaissSchaap_2017_pembrolizumab
   - articles/Elgrabli_2015_titaniumDioxideNanoparticle_rat
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
