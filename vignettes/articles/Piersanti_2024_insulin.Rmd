@@ -1,0 +1,496 @@
+---
+title: "Endogenous and inhaled exogenous insulin (Piersanti 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Endogenous and inhaled exogenous insulin (Piersanti 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+## The paper
+
+Piersanti *et al.* (2024), *Sci Rep* **14**:10936,
+[doi:10.1038/s41598-024-61293-y](https://doi.org/10.1038/s41598-024-61293-y),
+separates the endogenous and exogenous contributions to plasma insulin after a
+dose of inhaled Technosphere insulin (regular human insulin, which an
+immunoassay cannot tell apart from secreted insulin). The approach has three
+steps (paper Fig. 2):
+
+1. **Deconvolution.** Plasma C-peptide is deconvolved with the two-compartment
+   C-peptide model of Eaton *et al.*, using rate constants from the Van Cauter
+   1992 method, to give the C-peptide secretion rate `CPSR(t)` as a piecewise
+   linear function with break points at the sampling times. Insulin and
+   C-peptide are co-secreted equimolarly, so `CPSR(t)` is also the insulin
+   secretion rate.
+2. **Insulin kinetics.** A one-compartment insulin model driven by `CPSR(t)`
+   (paper Eq. 3) is fitted to the meal test *without* inhaled insulin, giving
+   each subject's insulin volume `V_I` and elimination rate constant `n`. The
+   same subject-specific model, driven by the secretion rate of the meal test
+   *with* inhaled insulin, predicts the endogenous insulin in that test.
+3. **Subtraction.** Exogenous insulin is the measured total minus the
+   predicted endogenous insulin (Eq. 4). Its area, divided by the area an
+   intravenous dose would give, `Dose / (V_I * n)`, is the absolute
+   bioavailability `%exo` (Eqs. 12-13).
+
+The packaged model `Piersanti_2024_insulin` holds the forward form of steps 1
+and 2: a secretion-rate input `INSULIN_SECRETION_RATE` drives the C-peptide
+compartments and the endogenous insulin compartment, and exogenous insulin
+dosed into `central` follows the intravenous-equivalent disposition of step 3.
+The model does not describe pulmonary absorption; the paper bypasses it.
+
+## Population
+
+Twenty-one healthy adults (10 male, 11 female; age 28.5 +/- 8.6 years; body
+weight 76.8 +/- 13.5 kg; BMI 26.5 +/- 3.0 kg/m^2; 14 Caucasian, 3 Asian, 2
+African American, 1 Hispanic, 1 American Indian) in a phase 1, single-centre,
+randomized crossover study (MKC-TI-141, paper Table 1). Each subject had two
+standardized ~600 kcal meal tests on separate days, one preceded by inhalation
+of 20 or 22 U of Technosphere insulin, with plasma glucose, insulin and
+C-peptide sampled at 0, 7, 15, 30, 60, 120, 240, 300 and 360 min. Fasting
+values: glucose 89.0 +/- 6.7 mg/dL, insulin 7.9 +/- 4.8 uU/mL, C-peptide
+1.3 +/- 0.6 ng/mL.
+
+## Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lvc` (insulin volume `V_I`) | log(15.680) L | Table 2, Step 2a: 15.680 +/- 5.740 L |
+| `lkel` (insulin elimination `n`) | log(0.120) 1/min | Table 2, Step 2a: 0.120 +/- 0.050 min^-1 |
+| `lvc_cpeptide` (`V_CP1`) | fixed(log(4.223)) L | Table 2, Step 1: 4.223 +/- 0.350 L |
+| `lk12_cpeptide` (central to peripheral; paper `k21`) | fixed(log(0.052)) 1/min | Table 2, Step 1: k21 = 0.052 +/- 0.001 min^-1 |
+| `lk21_cpeptide` (peripheral to central; paper `k12`) | fixed(log(0.050)) 1/min | Table 2, Step 1: k12 = 0.050 +/- 0.001 min^-1 |
+| `lkel_cpeptide` (paper `k01`) | fixed(log(0.059)) 1/min | Table 2, Step 1: k01 = 0.059 +/- 0.001 min^-1 |
+| `propSd_Cinsulin`, `propSd_cpeptide` | fixed(0) | Not reported |
+| Endogenous insulin ODE and initial condition | `d/dt(insulin) = -n * insulin + CPSR`, `insulin(0) = CPSR(0) / n` | Eq. 3 |
+| `Cendo = insulin / V_I` | -- | Second step, text after Eq. 3 |
+| C-peptide two-compartment ODEs | Eaton / Van Cauter form | First step (refs. 21-22); written out in `Larizza_2018_insulinMinimalModel` |
+| C-peptide basal initial conditions | steady state at `CPSR(0)` | Assumed, by analogy with Eq. 3 |
+| Exogenous insulin `central`, shared `V_I` and `n` | `AUC_IV = Dose / (V_I * n)` | Eqs. 12-13 and the bioavailability paragraph of the Discussion |
+| Piecewise linear secretion input | `linear(INSULIN_SECRETION_RATE)` | Model implementation section |
+
+## C-peptide rate constants: index convention
+
+The paper prints the C-peptide constants but not the C-peptide equations. In
+the Eaton / Van Cauter (Cobelli) notation, `k_ij` is the transfer *from*
+compartment `j` *to* compartment `i`, which is the reverse of nlmixr2lib's
+`k12` = central to peripheral. The mapping in the model file follows from
+re-deriving the constants with the Van Cauter population regression already in
+nlmixr2lib (`Larizza_2018_cpeptideKinetics_M0`) at the cohort's mean
+demographics: the conversion of the macro constants gives the
+peripheral-to-central rate as `ln2 * (F / t_long + (1 - F) / t_short)`, and
+that is the smaller of the two transfer constants, as the paper's `k12` is.
+
+```{r vancauter}
+m0 <- rxode2::rxode2(readModelDb("Larizza_2018_cpeptideKinetics_M0"))
+th <- m0$theta
+age <- 28.5
+height_m <- sqrt(76.8 / 26.5) # height implied by the mean weight and BMI
+bsa <- 0.20247 * height_m^0.725 * 76.8^0.425
+ts <- th[["thalfShort_normal"]]
+fa <- th[["famp_normal"]]
+tl <- th[["thalfLong_intercept"]] + th[["e_age_thalfLong"]] * age
+vcp_male <- th[["vc_intercept_male"]] + th[["e_bsa_vc_male"]] * bsa
+vcp_female <- th[["vc_intercept_female"]] + th[["e_bsa_vc_female"]] * bsa
+k_return <- log(2) * (fa / tl + (1 - fa) / ts) # paper k12
+k_elim <- (log(2) / ts) * (log(2) / tl) / k_return # paper k01
+k_out <- log(2) / ts + log(2) / tl - k_return - k_elim # paper k21
+
+pkg <- rxode2::rxode2(readModelDb("Piersanti_2024_insulin"))$theta
+vc_check <- tibble::tibble(
+  quantity = c(
+    "V_CP1 (L)",
+    "central -> peripheral, paper k21 (1/min)",
+    "peripheral -> central, paper k12 (1/min)",
+    "elimination, paper k01 (1/min)"
+  ),
+  van_cauter = c((10 * vcp_male + 11 * vcp_female) / 21, k_out, k_return, k_elim),
+  packaged = exp(c(
+    pkg[["lvc_cpeptide"]], pkg[["lk12_cpeptide"]],
+    pkg[["lk21_cpeptide"]], pkg[["lkel_cpeptide"]]
+  ))
+) |>
+  mutate(pct_diff = 100 * (packaged / van_cauter - 1))
+knitr::kable(vc_check, digits = 4)
+
+# The Van Cauter constants at the mean demographics land within a few percent of
+# the cohort means in Table 2, and the central -> peripheral constant is the
+# larger of the two transfer constants in both, which fixes the index mapping.
+stopifnot(
+  all(abs(vc_check$pct_diff) < 6),
+  k_out > k_return,
+  exp(pkg[["lk12_cpeptide"]]) > exp(pkg[["lk21_cpeptide"]])
+)
+```
+
+## Basal steady state
+
+At fasting, secretion balances elimination for both peptides, so the model
+links the two fasting concentrations of Table 1 through
+`Ib = Cpb * k01 * V_CP1 / (n * V_I)`. With the C-peptide molar mass
+(3020.3 g/mol) and the usual 6 pmol/L per uU/mL for insulin, the typical
+values predict a fasting insulin of about 9.5 uU/mL from the fasting
+C-peptide, against 7.9 uU/mL measured. This is a cross-check of the units and
+of the C-peptide-to-insulin chain; it is not exact because `V_I` and `n` are
+means of individual estimates and the ratio is nonlinear in them.
+
+```{r basal}
+cpb_pmol <- 1.3e-6 / 3020.3 * 1e12 # 1.3 ng/mL in pmol/L
+isr0 <- cpb_pmol * exp(pkg[["lkel_cpeptide"]]) * exp(pkg[["lvc_cpeptide"]])
+basal <- data.frame(
+  id = 1, time = c(0, 60), evid = 0, dvid = 1,
+  INSULIN_SECRETION_RATE = isr0
+)
+s0 <- rxode2::rxSolve(readModelDb("Piersanti_2024_insulin"), basal, returnType = "data.frame")
+ib_pred_uU <- s0$Cendo[1] / 6
+c(
+  isr0_pmol_min = isr0, cpeptide_pred = s0$Cc_cpeptide[1],
+  insulin_pred_pmolL = s0$Cendo[1], insulin_pred_uUmL = ib_pred_uU
+)
+stopifnot(
+  # steady state holds over the hour and returns the input C-peptide
+  abs(s0$Cc_cpeptide[2] / cpb_pmol - 1) < 1e-6,
+  abs(s0$Cendo[2] / s0$Cendo[1] - 1) < 1e-6,
+  # within 25% of the measured 7.9 uU/mL
+  abs(ib_pred_uU / 7.9 - 1) < 0.25
+)
+```
+
+## Replicating the three-step method on the mean profiles
+
+The paper applies the method subject by subject and reports means. The
+individual data are not published, so this section applies the packaged model
+to the **mean** profiles of Fig. 3, digitized by the maintainers, using the
+typical values of `V_I` and `n`. A mean-curve analysis is not the same as the
+mean of individual analyses, so agreement is expected to be approximate.
+
+```{r digitized}
+times <- c(0, 7, 15, 30, 60, 120, 240, 300, 360)
+# Fig. 3, mean measured profiles (pmol/L): grey = meal test (MT), black = meal
+# test with inhaled insulin (MT+I). Grey markers hidden behind black ones at
+# CP 15/240/300 min and insulin 0/60/120-360 min were read from the visible
+# edge of the marker or line.
+fig3 <- tibble::tibble(
+  time = times,
+  cp_mt = c(440, 504, 760, 1686, 2018, 1580, 780, 610, 677),
+  cp_mti = c(611, 690, 810, 1513, 1487, 1301, 770, 637, 544),
+  ins_mt = c(65, 81, 174, 470, 380, 225, 95, 80, 76),
+  ins_mti = c(87, 707, 771, 794, 365, 209, 87, 75, 64)
+)
+# Fig. 5a (predicted endogenous insulin) and Fig. 5b (exogenous insulin), means.
+fig5 <- tibble::tibble(
+  time = times,
+  iendo_mt = c(64, 91, 165, 373, 385, 233, 98, 93, 79),
+  iendo_mti = c(98, 113, 159, 337, 233, 204, 98, 93, 79),
+  iexo = c(-8, 597, 613, 458, 129, 8, -8, -18, -15)
+)
+# Internal consistency of the digitization: Fig. 5a black + Fig. 5b = Fig. 3 black.
+stopifnot(max(abs(fig5$iendo_mti + fig5$iexo - fig3$ins_mti)) < 12)
+```
+
+### Step 1: deconvolution of C-peptide
+
+The model is linear in the secretion rate, so with a piecewise linear input
+whose break points are the sampling times, the C-peptide concentration at the
+sampling times is a linear combination of the nine node values. The columns of
+that 9 x 9 matrix are the model's responses to unit "hat" functions, and
+solving the system gives the secretion rate that reproduces the measured
+C-peptide exactly, as the paper's maximum-likelihood fit of the slopes does
+when there are as many segments as samples.
+
+```{r deconvolution}
+mod <- readModelDb("Piersanti_2024_insulin")
+grid <- sort(unique(c(seq(0, 360, by = 1), times)))
+
+solve_isr <- function(isr_nodes) {
+  ev <- data.frame(
+    id = 1, time = grid, evid = 0, dvid = 1,
+    INSULIN_SECRETION_RATE = approx(times, isr_nodes, grid)$y
+  )
+  rxode2::rxSolve(mod, ev, returnType = "data.frame")
+}
+
+basis <- sapply(seq_along(times), function(j) {
+  s <- solve_isr(as.numeric(seq_along(times) == j))
+  s$Cc_cpeptide[match(times, s$time)]
+})
+isr_mt <- solve(basis, fig3$cp_mt)
+isr_mti <- solve(basis, fig3$cp_mti)
+isr_tab <- tibble::tibble(time = times, isr_mt = isr_mt, isr_mti = isr_mti)
+knitr::kable(
+  isr_tab |> dplyr::rename(
+    "Time (min)" = time,
+    "Secretion rate, MT (pmol/min)" = isr_mt,
+    "Secretion rate, MT+I (pmol/min)" = isr_mti
+  ),
+  digits = 0
+)
+
+sim_mt <- solve_isr(isr_mt)
+sim_mti <- solve_isr(isr_mti)
+# The deconvolved input reproduces the measured C-peptide at every sample, to
+# the ODE solver's tolerance (both sides use the same model, so the bound is tight).
+stopifnot(
+  max(abs(sim_mt$Cc_cpeptide[match(times, sim_mt$time)] / fig3$cp_mt - 1)) < 1e-4,
+  max(abs(sim_mti$Cc_cpeptide[match(times, sim_mti$time)] / fig3$cp_mti - 1)) < 1e-4
+)
+```
+
+### Step 2: endogenous insulin
+
+```{r endogenous, fig.cap = "Predicted endogenous insulin from the mean C-peptide profiles (lines) against the paper's mean predictions (Fig. 5a, points). Replicates Figure 5a of Piersanti 2024."}
+endo <- bind_rows(
+  sim_mt |> transmute(time, Cendo, test = "Meal test"),
+  sim_mti |> transmute(time, Cendo, test = "Meal test + inhaled insulin")
+)
+fig5_long <- fig5 |>
+  select(time, "Meal test" = iendo_mt, "Meal test + inhaled insulin" = iendo_mti) |>
+  pivot_longer(-time, names_to = "test", values_to = "Cendo")
+ggplot(endo, aes(time, Cendo, colour = test)) +
+  geom_line() +
+  geom_point(data = fig5_long) +
+  scale_colour_manual(values = c("grey50", "black")) +
+  labs(x = "Time (min)", y = "Endogenous insulin (pmol/L)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The replicated endogenous insulin runs below the paper's Fig. 5a mean at every
+sample but one, by a broadly constant factor, including the basal value. The
+exception is the last meal-test sample, where the mean C-peptide of Fig. 3
+rises again at 360 min and the deconvolution turns that into a late burst of
+secretion. That is the
+expected direction for a typical-value analysis: endogenous insulin scales with
+`1 / (V_I * n)`, and the mean of a reciprocal over subjects exceeds the
+reciprocal of the means (Jensen's inequality). With the Table 2 spreads
+(`V_I` CV 37 %, `n` CV 42 %) and independent log-normal estimates, that factor
+would be about 1.3; the observed factors (paper over replicated) are
+1.06-1.28 with a median near 1.2, a little smaller, which suggests the two are
+negatively correlated across subjects, as volume and rate constant usually are.
+
+```{r endo-ratio}
+endo_ratio <- tibble::tibble(
+  time = times,
+  mt = sim_mt$Cendo[match(times, sim_mt$time)] / fig5$iendo_mt,
+  mti = sim_mti$Cendo[match(times, sim_mti$time)] / fig5$iendo_mti
+)
+knitr::kable(
+  endo_ratio |> dplyr::rename(
+    "Time (min)" = time,
+    "Replicated / Fig. 5a, MT" = mt,
+    "Replicated / Fig. 5a, MT+I" = mti
+  ),
+  digits = 2
+)
+```
+
+Supra-basal area under the endogenous insulin curve (area above the time-zero
+value), against the paper's means of the individual areas:
+
+```{r sauc}
+sauc <- function(s) {
+  y <- s$Cendo - s$Cendo[1]
+  sum(diff(s$time) * (head(y, -1) + tail(y, -1)) / 2)
+}
+sauc_tab <- tibble::tibble(
+  test = c("Meal test", "Meal test + inhaled insulin"),
+  replicated = c(sauc(sim_mt), sauc(sim_mti)),
+  published = c(4.2e4, 2.1e4)
+) |>
+  mutate(pct_diff = 100 * (replicated / published - 1))
+knitr::kable(
+  sauc_tab |> dplyr::rename(
+    "Test" = test,
+    "Replicated sAUC (pmol*min/L)" = replicated,
+    "Published mean sAUC (pmol*min/L)" = published,
+    "Difference (%)" = pct_diff
+  ),
+  digits = 0
+)
+```
+
+### Step 3: exogenous insulin and bioavailability
+
+```{r exogenous, fig.cap = "Exogenous insulin, measured total minus replicated endogenous (line), against the paper's mean (Fig. 5b, points). Replicates Figure 5b of Piersanti 2024."}
+iexo_rep <- tibble::tibble(
+  time = times,
+  iexo = fig3$ins_mti - sim_mti$Cendo[match(times, sim_mti$time)]
+)
+ggplot(iexo_rep, aes(time, iexo)) +
+  geom_line() +
+  geom_point(data = fig5, shape = 1, size = 2.5) +
+  labs(x = "Time (min)", y = "Exogenous insulin (pmol/L)") +
+  theme_bw()
+
+auc_trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc_exo_rep <- auc_trap(iexo_rep$time, iexo_rep$iexo)
+auc_exo_fig <- auc_trap(fig5$time, fig5$iexo)
+early <- times <= 30
+auc_exo_rep_early <- auc_trap(times[early], iexo_rep$iexo[early])
+auc_exo_fig_early <- auc_trap(times[early], fig5$iexo[early])
+
+v_i <- exp(pkg[["lvc"]])
+n_el <- exp(pkg[["lkel"]])
+pmol_per_U <- 6000 # 1 U human insulin = 6 nmol
+pct_exo <- sapply(c(20, 22), function(u) 100 * auc_exo_rep / (u * pmol_per_U / (v_i * n_el)))
+c(
+  auc_exo_replicated = auc_exo_rep, auc_exo_fig5b = auc_exo_fig,
+  auc_0_30_replicated = auc_exo_rep_early, auc_0_30_fig5b = auc_exo_fig_early,
+  pct_exo_20U = pct_exo[1], pct_exo_22U = pct_exo[2]
+)
+```
+
+Over the first 30 min, where the exogenous insulin is several times the
+endogenous, the replicated profile matches the paper's Fig. 5b closely. After
+that the exogenous component is a small difference of two similar curves, and
+the 13-17 pmol/L by which the typical-value endogenous curve sits below the
+paper's mean after 240 min (above) carries straight into it: the paper's mean goes slightly
+negative after 240 min while the replication stays near zero, and over 360 min
+that adds roughly a third to the total area. The implied bioavailability is
+still inside the paper's 42 +/- 21 % (range 11-77 %) for either dose.
+
+```{r replication-gates}
+stopifnot(
+  # typical-value endogenous insulin sits below the mean of individual
+  # predictions (Jensen direction), by a bounded factor, at every sample
+  median(endo_ratio$mt) < 1, median(endo_ratio$mt) > 0.75,
+  median(endo_ratio$mti) < 1, median(endo_ratio$mti) > 0.75,
+  all(endo_ratio$mti < 1),
+  # endogenous insulin areas within 25% of the published means
+  all(abs(sauc_tab$pct_diff) < 25),
+  # inhaled insulin roughly halves the endogenous area, as in the paper
+  sauc(sim_mti) < 0.75 * sauc(sim_mt),
+  # early exogenous area (0-30 min) matches Fig. 5b within 10%
+  abs(auc_exo_rep_early / auc_exo_fig_early - 1) < 0.10,
+  # bioavailability within the paper's mean +/- 1 SD (21-63 %)
+  all(pct_exo > 21 & pct_exo < 63)
+)
+```
+
+## Intravenous-equivalent exogenous insulin (PKNCA)
+
+Step 3 compares the exogenous area with the area of an intravenous dose,
+`Dose / (V_I * n)`. Dosing `F * Dose` into `central`, with `F` the paper's mean
+bioavailability of 42 %, gives that profile for the typical subject. PKNCA
+recovers the closed-form area and half-life (`ln 2 / n` = 5.8 min) for the two
+doses used in the study.
+
+```{r iv-equivalent}
+f_exo <- 0.42
+doses_U <- c(20, 22)
+ev_iv <- bind_rows(lapply(seq_along(doses_U), function(i) {
+  bind_rows(
+    data.frame(
+      id = i, time = 0, evid = 1, cmt = "central",
+      amt = f_exo * doses_U[i] * pmol_per_U, dvid = NA
+    ),
+    data.frame(id = i, time = c(0, 1, 2, 4, 7, 10, 15, 20, 30, 45, 60, 90, 120), evid = 0, cmt = NA, amt = 0, dvid = 1)
+  ) |>
+    mutate(treatment = paste(doses_U[i], "U"))
+})) |>
+  mutate(INSULIN_SECRETION_RATE = 0)
+sim_iv <- rxode2::rxSolve(mod, ev_iv, returnType = "data.frame", keep = "treatment")
+
+conc <- sim_iv |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- ev_iv |>
+  dplyr::filter(evid == 1) |>
+  select(id, time, amt, treatment)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE, cmax = TRUE)
+)
+nca_res <- PKNCA::pk.nca(o_data)
+
+reference <- tibble::tibble(
+  treatment = paste(doses_U, "U"),
+  aucinf.obs = f_exo * doses_U * pmol_per_U / (v_i * n_el),
+  half.life = log(2) / n_el
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(aucinf.obs = "pmol*min/L", half.life = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "PKNCA on the intravenous-equivalent exogenous profile vs. the closed form",
+    "of Eq. 13 at the paper's mean bioavailability. * differs by >20%."
+  )
+)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(reference, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  nrow(nca_wide) == 2,
+  all(abs(nca_wide$aucinf.obs_sim / nca_wide$aucinf.obs_ref - 1) < 0.01),
+  all(abs(nca_wide$half.life_sim / nca_wide$half.life_ref - 1) < 0.01)
+)
+```
+
+## Assumptions and deviations
+
+- **Typical values are means of individual estimates.** The paper fits each
+  subject separately (ADAPT 5, maximum likelihood) and reports the mean +/- SD
+  of the 21 estimates of `V_I` and `n`. Those SDs describe the spread of
+  individual estimates, not a population variance, so the model carries no
+  interindividual variability.
+- **C-peptide constants are fixed.** They are calculated per subject from body
+  surface area, age and sex by the Van Cauter method, not estimated, and the
+  model carries their cohort means.
+- **C-peptide index convention.** The paper uses the Eaton / Van Cauter
+  convention (`k_ij` from `j` to `i`), so its `k21` is the canonical
+  `k12_cpeptide` and its `k12` the canonical `k21_cpeptide`; the check above
+  pins the mapping.
+- **C-peptide initial conditions.** The paper states the basal steady-state
+  initial condition only for insulin (Eq. 3). The C-peptide compartments are
+  started at the corresponding steady state, which the deconvolution requires
+  for a subject at rest before the meal.
+- **Residual error.** Not reported; fixed to zero. The assay CVs in the
+  Experimental protocol (insulin 4-5 %, C-peptide 8-9 %) are natural starting
+  values for a refit.
+- **No absorption model.** Pulmonary absorption of the inhaled insulin is not
+  modelled in the paper. Exogenous insulin dosed into `central` represents the
+  intravenous-equivalent disposition of Eq. 13; it reproduces the paper's
+  bioavailability arithmetic but not the shape of the absorption phase.
+- **Eq. 13 as printed is inverted.** The paper prints
+  `AUC_IV = V_I * n / Dose`; the dimensionally correct form, and the one this
+  article uses, is `AUC_IV = Dose / (V_I * n)`.
+- **Insulin units.** The paper does not state the conversion between units of
+  insulin and moles; this article uses 1 U = 6 nmol (6 pmol/L per uU/mL). The
+  split of subjects between the 20 U and 22 U doses is not reported, so the
+  bioavailability is shown for both.
+- **Mean-curve replication.** The replication section deconvolves the mean
+  C-peptide profiles of Fig. 3 rather than individual profiles, and the paper's
+  figures were digitized by the maintainers. It is a check of the structure and
+  units of the packaged model, not a reproduction of the per-subject analysis.
+- **Comparison methods.** The baseline-correction (Owens) and linear
+  mixed-effects (Marino) C-peptide correction methods that the paper compares
+  against are algebraic, not ODE models, and are not packaged.
