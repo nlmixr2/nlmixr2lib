@@ -5230,6 +5230,8 @@ navbar:
         href: articles/Brillac_2025_isatuximab.html
       - text: "Isatuximab (Fau 2020)"
         href: articles/Fau_2020_isatuximab.html
+      - text: "Isatuximab (Pitoy 2024)"
+        href: articles/Pitoy_2024_isatuximab.html
       - text: "Isatuximab (Thai 2023)"
         href: articles/Thai_2023_isatuximab.html
       - text: "Isavuconazole (Arrieta 2021)"
@@ -13942,6 +13944,7 @@ articles:
   - articles/Pin_2026_intestinal_organoid_gi_toxicity
   - articles/PiresdeMello_2018_zika_FAV_HFIM
   - articles/PiresdeMello_2018_zika_FAV_IFN_RBV
+  - articles/Pitoy_2024_isatuximab
   - articles/Pitsiu_2023_atacicept
   - articles/Plachouras_2009_colistin
   - articles/Plan_2012_bmd_fracture

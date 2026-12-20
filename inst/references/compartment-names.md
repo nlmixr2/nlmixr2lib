@@ -8744,6 +8744,31 @@ Sibling-drug suffixes for the Hill-McManus 2017 dual-urate-lowering-therapy PKPD
 
 ---
 
+## Corticosteroid sibling-drug suffixes
+
+Sibling-drug suffixes for models that fit dexamethasone alongside another corticosteroid (such as betamethasone) or carry dexamethasone as a co-administered K-PD agent alongside a primary oncology drug, so dexamethasone cannot claim the bare canonical names. Full INN name (lowercase), following the `dapagliflozin` / `empagliflozin` / `canagliflozin` precedent. A standalone model of dexamethasone keeps the bare names.
+
+### dexamethasone (**canonical dexamethasone sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Dexamethasone drug-name suffix covering its PK compartments (`depot_oral_dexamethasone`, `depot_im_dexamethasone`, `central_dexamethasone`, `peripheral1_dexamethasone`, `peripheral2_dexamethasone`, plus paper-specific maternal-fetal states), K-PD virtual depot (`depot_kpd_dexamethasone`), parameters (`lcl_dexamethasone`, `lcl_placenta_dexamethasone`, `lka_oral_dexamethasone`, `lka_im_dexamethasone`, `lfdepot_oral_dexamethasone`, `lkel_dexamethasone`, `lslope_dexamethasone`), outputs (`Cc_dexamethasone`, `Cfetal_dexamethasone`) and their residual SDs (`expSd_dexamethasone`, `expSd_Cfetal_dexamethasone`).
+- **Source aliases:**
+  - `DEX`, `DEX-P` -- Krzyzanski 2023 subscripts (`CL^m_DEX`, `C^m_pDEX`) and regimen labels.
+  - `Dex`, `KDEd`, `KD_dex`, `kDex` -- Pitoy 2024 dexamethasone K-PD notation (`Ad`, `Cd`, `CdM`).
+- **Example models:** `Krzyzanski_2023_corticosteroids_mpbpk.R` (founding example; hybrid maternal-placental-fetal mPBPK model fitted jointly to dexamethasone and betamethasone literature data), `Pitoy_2024_isatuximab.R` (dexamethasone K-PD arm `depot_kpd_dexamethasone` / `lkel_dexamethasone` / `lslope_dexamethasone` co-administered with isatuximab and pomalidomide in RRMM).
+
+## Immunomodulatory sibling-drug suffixes
+
+Sibling-drug suffix for models that carry an immunomodulatory imide drug (IMiD) such as pomalidomide as a co-administered PK or K-PD arm alongside a primary therapeutic antibody, so neither co-medication collides with the unsuffixed primary drug or with another co-administered K-PD agent. Full INN name (lowercase). A standalone model of pomalidomide keeps the bare names.
+
+### pomalidomide (**canonical pomalidomide drug-name suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Pomalidomide drug-name suffix covering its K-PD or PK compartments (`depot_kpd_pomalidomide`, `depot_pomalidomide`, `central_pomalidomide`), parameters (`lkel_pomalidomide`, `lslope_pomalidomide`), and outputs when co-administered alongside a primary agent such as isatuximab.
+- **Source aliases:**
+  - `Pom`, `KDEp`, `KD_pom`, `kPom` -- Pitoy 2024 pomalidomide K-PD notation (`Ap`, `Cp`, `CpM`).
+- **Example models:** `Pitoy_2024_isatuximab.R` (founding example; pomalidomide K-PD arm `depot_kpd_pomalidomide` / `lkel_pomalidomide` / `lslope_pomalidomide` co-administered with isatuximab and dexamethasone in RRMM).
+
+---
+
 ## Neuromuscular-blocking-agent / reversal-agent sibling-drug suffixes
 
 Sibling-drug suffix for the Kleijn 2011 sugammadex-mediated reversal of rocuronium-induced neuromuscular blockade PK-PD model, where sugammadex (the reversal agent, mentioned first in the paper title) is the unsuffixed parent and rocuronium (the substrate aminosteroid NMBA) carries the `roc` suffix throughout. The model also uses the existing `complex` registered suffix for the sugammadex-rocuronium inclusion complex compartments (with PK set equal to free sugammadex), so all three species coexist as separate compartment chains.

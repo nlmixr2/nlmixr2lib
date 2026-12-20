@@ -1,0 +1,660 @@
+---
+title: "Isatuximab, dexamethasone, and pomalidomide: M-protein and PFS (Pitoy 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isatuximab, dexamethasone, and pomalidomide: M-protein and PFS (Pitoy 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Pitoy 2024 developed a nonlinear joint model of serum M-protein kinetics and
+progression-free survival (PFS) for intravenous isatuximab alone, with
+dexamethasone, or in triple combination with pomalidomide and dexamethasone in
+patients with relapsed and/or refractory multiple myeloma (RRMM). Built on
+phase I/II trial data, the model was used to compare isatuximab 10 versus
+20 mg/kg weekly for 4 weeks then biweekly (qw-q2w) with pomalidomide and
+dexamethasone and to validate predictions externally against the phase III
+ICARIA-MM trial.
+
+* Citation: `r rxode2::rxode(readModelDb("Pitoy_2024_isatuximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Pitoy_2024_isatuximab"))$description`
+* Article: <https://doi.org/10.1002/psp4.13206> (open access; Supporting
+  Information Data S1 holds the Monolix `mlxtran` model code, Tables S1-S2, and
+  Figures S1-S11).
+
+The model combines five layers in a single joint system matching the authors'
+Monolix implementation:
+
+1. **Isatuximab PK.** The Fau 2020 two-compartment population PK model with
+   parallel time-varying linear and Michaelis-Menten elimination (also
+   available standalone via `modellib("Fau_2020_isatuximab")`). During joint
+   fitting Pitoy 2024 supplied individual post-hoc PK parameters from Fau 2020
+   as regressors; here the Fau 2020 population parameters, covariates, and
+   between-subject variability are embedded as fixed values converted from
+   hours to days.
+2. **Dexamethasone K-PD.** Dexamethasone concentrations were not measured, so
+   doses enter a virtual compartment (`depot_kpd_dexamethasone`) with a fixed
+   elimination rate constant `KDEd = 7.7 / 76.3 * 24` (~2.42 /day) and virtual
+   volume 76.3 L.
+3. **Pomalidomide K-PD.** Pomalidomide doses enter a second virtual compartment
+   (`depot_kpd_pomalidomide`) with a fixed elimination rate constant
+   `KDEp = 8.52 / 58.3 * 24` (~3.51 /day) and virtual volume `58.3 * 0.73` L
+   (42.559 L), reproducing Supplement IV verbatim.
+4. **Serum M-protein.** A Claret tumor-growth-inhibition model with additive
+   drug effects on tumor shrinkage:
+
+   $$\frac{dM}{dt} = k_g M - k_s e^{-R t}\left(\frac{C_{iM}}{EC_{50} + C_{iM}} + k_{\mathrm{Dex}}\,C_{dM} + k_{\mathrm{Pom}}\,C_{pM}\right) M, \quad M(0) = M_0$$
+
+   capped at `dM/dt = 0` when $M \ge 150\ \mathrm{g/L}$ (Supplement IV
+   `mlxtran`), where $C_{iM}$, $C_{dM}$, and $C_{pM}$ are molar concentrations
+   in umol/L (molecular weights 150000, 392.46, and 273.24 g/mol).
+5. **PFS.** A log-logistic baseline hazard multiplied by baseline covariates
+   (baseline beta-2-microglobulin and dexamethasone co-administration) and by
+   the instantaneous M-protein slope $dM/dt$:
+
+   $$h(t) = \frac{\alpha}{\lambda}\frac{(t/\lambda)^{\alpha-1}}{1 + (t/\lambda)^{\alpha}}\exp\left(\beta_{\mathrm{B2MBL}}\ln\left(\frac{\mathrm{B2M}}{4.38}\right) + \beta_{\mathrm{DEX}}\,\mathrm{DEX} + \beta_M \frac{dM}{dt}\right)$$
+
+# Population
+
+The joint model was fitted to 203 evaluable RRMM patients with measurable serum
+M-protein (>= 2 measurements including baseline) across two clinical trials
+(Pitoy 2024 Tables 1-2): phase I/II TED10893 (NCT01084252, n = 173 across
+cohorts I-P2S1 n = 64, I-P2S2 n = 71, and Id-P2S2 n = 38) and phase Ib
+TCD14079 (NCT02283775, n = 30 in cohort IPd-P1). The dataset comprised 1879
+serum M-protein measurements (median 8 per patient, IQR 4-14) and 114 (56%)
+PFS events with 89 (44%) censored patients (median observed PFS 33 weeks,
+95% CI 27-45).
+
+Median age was 65.0 years (range 37.0-84.0), median body weight was 72.4 kg
+(39.9-152.5), and 46.8% were female. Race was 84.7% White, 6.9% Black, 0.5%
+Asian, and 7.9% Other. At baseline, median serum M-protein was 27.10 g/L
+(5.00-84.00; 16.50 g/L in IPd-P1), beta-2-microglobulin 4.38 mg/L (1.32-19.50),
+bone marrow plasma cells 30.0% (0-100), eGFR 72.12 mL/min/1.73 m2
+(18.65-186.45), and median prior therapy lines 4 (1-12). Overall, 68.5% had
+IgG myeloma, 22.2% had high-risk cytogenetics, 13.8% had plasmacytomas, 33.5%
+received dexamethasone, and 14.8% received pomalidomide plus dexamethasone.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Pitoy_2024_isatuximab"))$population)
+```
+
+# Source trace
+
+The per-parameter provenance is also recorded as in-file comments in
+`inst/modeldb/specificDrugs/Pitoy_2024_isatuximab.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| M-protein Claret ODE (`dM/dt`, `M < 150` cap) | -- | Methods; Eq. 1 image (linear Pom on `ks`); Supplement IV `mlxtran` |
+| PFS log-logistic hazard with `dM/dt` link | -- | Methods; Results 'Time-to-event model'; Supplement IV `mlxtran` |
+| Molar conversions (`MW_ISA = 150000`, `MW_DEX = 392.46`, `MW_POM = 273.24`) | -- | Supplement IV `mlxtran` (`CiM`, `CdM`, `CpM`) |
+| Isatuximab PK (`lcl` ... `etalkm`) | fixed | Fau 2020 Table S3, as in `Fau_2020_isatuximab`; Supplement IV `mlxtran` |
+| `lkel_dexamethasone` (`KDEd`), virtual volume 76.3 L | `7.7/76.3*24` /day (fixed) | Supplement IV `mlxtran`; Methods (0.10 /h, Spoorenberg 2014) |
+| `lkel_pomalidomide` (`KDEp`), virtual volume `58.3*0.73` L | `8.52/58.3*24` /day (fixed) | Supplement IV `mlxtran`; Methods (0.15 /h, Li 2015) |
+| `lrbase` (`M0`) | 25.6 g/L (RSE 4%) | Table 3 |
+| `e_alb_rbase` (`beta_M0,ALBN`) | -1.8 (RSE 10%) | Table 3; centered on 35 g/L (overlapping Thai 2023 Table 2) |
+| `e_alpr_rbase` (`beta_M0,ALKN`) | -0.28 (RSE 27%) | Table 3; centered on ULN (1.0) |
+| `e_astr_rbase` (`beta_M0,ASTN`) | 0.16 (RSE 41%) | Table 3; centered on ULN (1.0) |
+| `e_bmpc_rbase` (`beta_M0,BMPC`) | 0.045 (RSE 45%) | Table 3; Table 2 median 30.0% |
+| `e_lines_rbase` (`beta_M0,LINE`) | 0.21 (RSE 33%) | Table 3; Table 2 median 4 |
+| `e_nigg_rbase` (`beta_M0,IGGTYPE_nonIgG`) | -0.26 (RSE 25%) | Table 3; Figure S5H |
+| `e_study_ted10893_rbase` (`beta_M0,STUD_TED10893`) | -0.36 (RSE 25%) | Table 3; Figure S5G |
+| `lp` (`kg`) | 0.003 /day (RSE 12%) | Table 3 |
+| `e_nigg_p` (`beta_kg,IGGTYPE_nonIgG`) | 0.58 (RSE 33%) | Table 3 |
+| `lkkillmax` (`ks`) | 0.017 /day (RSE 11%) | Table 3 |
+| `e_nigg_kkillmax` (`beta_ks,IGGTYPE_nonIgG`) | 0.634 (RSE 29%) | Table 3 |
+| `llambda` (`R`) | 0.015 /day (RSE 12%) | Table 3 |
+| `e_cyto_high_risk_lambda` (`beta_R,CYTO_HighRisk`) | 1.23 (RSE 24%) | Table 3; Figure S5I |
+| `lec50` (`EC50`) | 0.516 umol/L (RSE 41%) | Table 3; Supplement IV `mlxtran` (`CiM` in umol/L) |
+| `lslope_dexamethasone` (`kDex`) | 9.35 L/umol (RSE 14%) | Table 3 |
+| `lslope_pomalidomide` (`kPom`) | 5.52 L/umol (RSE 23%) | Table 3 |
+| `etalrbase`, `etalp`, `etalkkillmax`, `etallambda`, `etalec50` | omega 0.4, 1.11, 0.92, 1.12, 2.77 | Table 3 (Monolix log-scale SDs; variance = omega^2) |
+| `addSd`, `propSd` | 0.46 g/L, 0.08 | Table 3 |
+| `lgamma_pfs` (`alpha`) | 1.86 (RSE 10%) | Table 3 |
+| `llambda_pfs` (`lambda`) | 293.3 days (RSE 27%) | Table 3 |
+| `e_mprotein_slope_pfs` (`beta_M`) | 14 day*L/g (RSE 9%) | Table 3 |
+| `e_b2m_pfs` (`beta_B2MBL`) | 0.52 (RSE 20%) | Table 3; Table 2 median 4.38 mg/L |
+| `e_dexamethasone_pfs` (`beta_DEX`) | -0.59 (RSE 20%) | Table 3; Figure S5J |
+
+# Simulation set-up
+
+Isatuximab is dosed as a 3-hour IV infusion (`rate = dose / 0.125` mg/day) into
+`central` on days 0, 7, 14, and 21, then every 14 days (qw-q2w) or every 14
+days throughout (q2w). Dexamethasone is given into `depot_kpd_dexamethasone` at
+40 mg (20 mg if age >= 75 years) on days 1, 8, 15, and 22 of each 28-day cycle
+(days 0, 7, 14, 21, ...). Pomalidomide is given into `depot_kpd_pomalidomide`
+at 4 mg daily on days 1-21 of each 28-day cycle (days 0-20, 28-48, ...).
+
+```{r helpers}
+mod <- rxode2::rxode(readModelDb("Pitoy_2024_isatuximab"))
+
+make_regimen_events <- function(id, wt, age, mgkg, schedule = "qw_q2w",
+                                dex = FALSE, pom = FALSE, tmax = 560,
+                                conmed_dex = as.integer(dex)) {
+  isa_days <- if (schedule == "qw_q2w") {
+    c(0, 7, 14, 21, seq(28, tmax, by = 14))
+  } else {
+    seq(0, tmax, by = 14)
+  }
+  isa_days <- isa_days[isa_days <= tmax]
+  obs_days <- seq(0, tmax, by = 7)
+
+  isa <- data.frame(
+    id = id, time = isa_days, amt = mgkg * wt,
+    cmt = "central", evid = 1L, rate = mgkg * wt / 0.125
+  )
+  obs <- data.frame(
+    id = id, time = obs_days, amt = NA_real_,
+    cmt = "mprotein", evid = 0L, rate = NA_real_
+  )
+  out <- rbind(isa, obs)
+
+  if (dex) {
+    dex_days <- seq(0, tmax - 1, by = 7)
+    dex_amt <- if (age >= 75) 20 else 40
+    out <- rbind(out, data.frame(
+      id = id, time = dex_days, amt = dex_amt,
+      cmt = "depot_kpd_dexamethasone", evid = 1L, rate = 0
+    ))
+  }
+  if (pom) {
+    cyc_starts <- seq(0, tmax - 1, by = 28)
+    pom_days <- unlist(lapply(cyc_starts, function(s) s + 0:20))
+    pom_days <- pom_days[pom_days <= tmax]
+    out <- rbind(out, data.frame(
+      id = id, time = pom_days, amt = 4,
+      cmt = "depot_kpd_pomalidomide", evid = 1L, rate = 0
+    ))
+  }
+  out$CONMED_DEXAMETHASONE <- as.integer(conmed_dex)
+  out[order(out$time, -out$evid), ]
+}
+```
+
+# Typical-patient covariate effects (Figure S5)
+
+Figure S5 of Pitoy 2024 illustrates the impact of each retained baseline
+covariate on serum M-protein kinetics and PFS probability in a typical patient
+over ~98 weeks. Below we simulate deterministic (`zeroRe()`) profiles on
+isatuximab 20 mg/kg qw-q2w plus dexamethasone (with reference PFS covariate
+`CONMED_DEXAMETHASONE = 0` for the reference curve, and toggled to 1 in the
+"Dex PFS effect" scenario to mirror Figure S5J).
+
+```{r figure-s5}
+typ_cov <- data.frame(
+  WT = 72.4, B2M = 4.38, MM_NIGG = 0, ALB = 35, ALPR = 1, ASTR = 1,
+  BONE_MARROW_PLASMA_CELL_PCT = 30.0, N_PRIOR_LINES = 4,
+  STUDY_TED10893 = 0, TUM_CYTOGENETIC_HIGH_RISK = 0,
+  FORM_ISA_P2F2 = 1, RACE_ASIAN = 0, SEXF = 0
+)
+
+scenarios <- list(
+  "Typical (reference)"          = list(conmed_dex = 0L),
+  "Non-IgG MM (Fig S5H)"         = list(MM_NIGG = 1, conmed_dex = 0L),
+  "Low albumin 25 g/L (Fig S5A)" = list(ALB = 25, conmed_dex = 0L),
+  "Study TED10893 (Fig S5G)"     = list(STUDY_TED10893 = 1, conmed_dex = 0L),
+  "High-risk CYTO (Fig S5I)"     = list(TUM_CYTOGENETIC_HIGH_RISK = 1, conmed_dex = 0L),
+  "High B2M 12 mg/L (Fig S5F)"   = list(B2M = 12, conmed_dex = 0L),
+  "Dex PFS covariate (Fig S5J)"  = list(conmed_dex = 1L)
+)
+
+typ_ev <- bind_rows(lapply(seq_along(scenarios), function(idx) {
+  nm <- names(scenarios)[idx]
+  sc <- scenarios[[nm]]
+  cv <- typ_cov
+  for (v in setdiff(names(sc), "conmed_dex")) cv[[v]] <- sc[[v]]
+  ev <- make_regimen_events(
+    id = idx, wt = cv$WT, age = 65, mgkg = 20, schedule = "qw_q2w",
+    dex = TRUE, pom = FALSE, tmax = 686, conmed_dex = sc$conmed_dex
+  )
+  ev <- cbind(ev, cv[rep(1, nrow(ev)), ])
+  ev$scenario <- nm
+  ev
+}))
+stopifnot(!anyDuplicated(unique(typ_ev[, c("id", "time", "evid")])))
+
+typ_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), typ_ev,
+  keep = c("scenario"), maxsteps = 1e6, returnType = "data.frame"
+) |>
+  distinct(scenario, time, .keep_all = TRUE)
+
+ggplot(typ_sim, aes(time / 7, mprotein, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (weeks)", y = "Serum M-protein (g/L)", colour = NULL,
+    title = "Typical-patient covariate effects on serum M-protein",
+    caption = "Replicates the M-protein covariate sensitivity panels of Figure S5 of Pitoy 2024."
+  )
+
+ggplot(typ_sim, aes(time / 7, surv_pfs, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (weeks)", y = "PFS probability", colour = NULL,
+    title = "Typical-patient covariate effects on PFS probability",
+    caption = "Replicates the PFS covariate sensitivity panels of Figure S5 of Pitoy 2024."
+  )
+```
+
+```{r figure-s5-check}
+typ_sum <- typ_sim |>
+  group_by(scenario) |>
+  summarise(
+    m0 = mprotein[time == 0],
+    nadir = min(mprotein),
+    m_98wk = mprotein[time == 686],
+    median_pfs_wk = time[which(surv_pfs <= 0.5)[1]] / 7,
+    .groups = "drop"
+  )
+
+typ_sum |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Baseline M0 (g/L)" = m0,
+    "Nadir M-protein (g/L)" = nadir,
+    "M-protein at 98 weeks (g/L)" = m_98wk,
+    "Median PFS (weeks)" = median_pfs_wk
+  ) |>
+  knitr::kable(digits = 1)
+
+val_of <- function(col, nm) {
+  v <- typ_sum[[col]][typ_sum$scenario == nm]
+  if (length(v) != 1L) stop("No unique row for ", nm)
+  v
+}
+
+# Deterministic checks against Table 3 footnotes and Figure S5 panels:
+# - Reference M0 = 25.6 g/L; Study TED10893 = 25.6 * exp(-0.36) = 17.86 g/L
+#   (Table 3 footnote: 17.8); Non-IgG = 25.6 * exp(-0.26) = 19.74 g/L
+#   (Table 3 footnote: 19.7).
+# - High-risk cytogenetics speeds resistance (R = 0.051 vs 0.015 /day),
+#   raising week-98 M-protein above 90 g/L and cutting median PFS > 10 weeks
+#   (Figure S5I).
+# - High B2M (12 mg/L) shortens median PFS (Figure S5F) and Dex PFS covariate
+#   prolongs median PFS by ~14 weeks (Figure S5J).
+stopifnot(
+  abs(val_of("m0", "Typical (reference)") - 25.6) < 0.05,
+  abs(val_of("m0", "Study TED10893 (Fig S5G)") - 17.86) < 0.1,
+  abs(val_of("m0", "Non-IgG MM (Fig S5H)") - 19.74) < 0.1,
+  val_of("m_98wk", "High-risk CYTO (Fig S5I)") > 90,
+  val_of("median_pfs_wk", "Typical (reference)") - val_of("median_pfs_wk", "High-risk CYTO (Fig S5I)") > 10,
+  val_of("median_pfs_wk", "High B2M 12 mg/L (Fig S5F)") < val_of("median_pfs_wk", "Typical (reference)"),
+  val_of("median_pfs_wk", "Dex PFS covariate (Fig S5J)") - val_of("median_pfs_wk", "Typical (reference)") > 10
+)
+```
+
+The deterministic covariate shifts match Table 3 and Figure S5 closely:
+non-IgG myeloma lowers M0 to 19.7 g/L and deepens the nadir through higher
+`ks` and lower isatuximab clearance; study TED10893 shifts M0 from 25.6 to
+17.9 g/L; high-risk cytogenetics accelerates resistance appearance (`R`
+increases 3.4-fold) and shortens median PFS from ~41 to ~25 weeks; elevated
+baseline B2M shortens PFS; and dexamethasone co-administration lengthens PFS
+from ~41 to ~56 weeks.
+
+# Virtual cohort and regimen simulations (Figure 2 and Model predictions)
+
+Original patient-level data are not public. We draw a virtual cohort of 200
+RRMM patients matching Pitoy 2024 Table 2 and simulate:
+
+1. Four phase I/II regimens corresponding to the four panels of Figure 2:
+   `I-P2S1 (Isa 10 mg/kg q2w)`, `I-P2S2 (Isa 20 mg/kg qw-q2w)`,
+   `Id-P2S2 (Isa 20 mg/kg qw-q2w + Dex)`, and
+   `IPd-P1 (Isa 10 mg/kg qw-q2w + Pom + Dex)`.
+2. The phase III dose-selection comparison from Results 'Model predictions':
+   `Isa 10 mg/kg qw-q2w + Pom + Dex` versus `Isa 20 mg/kg qw-q2w + Pom + Dex`
+   over 80 weeks (with weight and age set to the Table 2 population medians of
+   72.4 kg and 65 years, as in Pitoy 2024 Methods).
+
+```{r cohort-sim}
+set.seed(2024)
+n_sub <- 200L
+rtrunc_lnorm <- function(n, med, sdlog, lo, hi) {
+  pmin(pmax(exp(rnorm(n, log(med), sdlog)), lo), hi)
+}
+
+base_cohort <- data.frame(
+  subj = seq_len(n_sub),
+  WT = rtrunc_lnorm(n_sub, 72.4, 0.22, 39.9, 152.5),
+  AGE = pmin(pmax(rnorm(n_sub, 65, 9), 37), 84),
+  B2M = rtrunc_lnorm(n_sub, 4.38, 0.55, 1.32, 19.5),
+  MM_NIGG = rbinom(n_sub, 1, 64 / 203),
+  ALB = pmin(pmax(rnorm(n_sub, 35, 5), 18), 48),
+  ALPR = rtrunc_lnorm(n_sub, 1, 0.35, 0.2, 5),
+  ASTR = rtrunc_lnorm(n_sub, 1, 0.35, 0.2, 5),
+  BONE_MARROW_PLASMA_CELL_PCT = pmin(pmax(rtrunc_lnorm(n_sub, 30, 0.7, 1, 100), 1), 100),
+  N_PRIOR_LINES = pmin(pmax(round(rtrunc_lnorm(n_sub, 4, 0.45, 1, 12)), 1), 12),
+  STUDY_TED10893 = rbinom(n_sub, 1, 173 / 203),
+  TUM_CYTOGENETIC_HIGH_RISK = rbinom(n_sub, 1, 45 / 203),
+  FORM_ISA_P2F2 = 1L,
+  RACE_ASIAN = rbinom(n_sub, 1, 1 / 203),
+  SEXF = rbinom(n_sub, 1, 95 / 203)
+)
+
+# 1) Four cohorts replicating Figure 2 (disjoint subject IDs across arms).
+fig2_arms <- tibble::tribble(
+  ~arm,                           ~mgkg, ~schedule, ~dex,  ~pom,  ~study_ted, ~id_offset,
+  "I-P2S1 (Isa 10 q2w)",          10,    "q2w",     FALSE, FALSE, 1L,         0L,
+  "I-P2S2 (Isa 20 qw-q2w)",       20,    "qw_q2w",  FALSE, FALSE, 1L,         200L,
+  "Id-P2S2 (Isa 20 + Dex)",       20,    "qw_q2w",  TRUE,  FALSE, 1L,         400L,
+  "IPd-P1 (Isa 10 + Pom + Dex)",  10,    "qw_q2w",  TRUE,  TRUE,  0L,         600L
+)
+
+fig2_events <- bind_rows(lapply(seq_len(nrow(fig2_arms)), function(k) {
+  a <- fig2_arms[k, ]
+  coh <- base_cohort
+  coh$id <- a$id_offset + coh$subj
+  coh$STUDY_TED10893 <- a$study_ted
+  ev <- bind_rows(lapply(seq_len(n_sub), function(i) {
+    make_regimen_events(
+      id = coh$id[i], wt = coh$WT[i], age = coh$AGE[i],
+      mgkg = a$mgkg, schedule = a$schedule,
+      dex = a$dex, pom = a$pom, tmax = 560
+    )
+  }))
+  ev <- left_join(ev, select(coh, -subj, -AGE), by = "id")
+  ev$arm <- a$arm
+  ev
+}))
+stopifnot(!anyDuplicated(unique(fig2_events[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20241)
+fig2_sim <- rxode2::rxSolve(
+  mod, fig2_events,
+  keep = c("arm"), maxsteps = 1e6, returnType = "data.frame"
+) |>
+  distinct(arm, id, time, .keep_all = TRUE) |>
+  mutate(arm = factor(arm, levels = fig2_arms$arm))
+```
+
+## Cohort M-protein and PFS profiles (Figure 2)
+
+```{r figure-2}
+mprot_vpc <- fig2_sim |>
+  group_by(arm, time) |>
+  summarise(
+    Q05 = quantile(mprotein, 0.05, na.rm = TRUE),
+    Q50 = quantile(mprotein, 0.50, na.rm = TRUE),
+    Q95 = quantile(mprotein, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(mprot_vpc, aes(time / 7, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  facet_wrap(~arm, nrow = 1) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (weeks)", y = "Serum M-protein (g/L)",
+    title = "Simulated serum M-protein 5th-95th percentiles by cohort",
+    caption = "Replicates Figure 2 (top panels) of Pitoy 2024 (median red line, 5th-95th percentile ribbon)."
+  )
+
+pfs_vpc <- fig2_sim |>
+  group_by(arm, time) |>
+  summarise(surv = mean(surv_pfs, na.rm = TRUE), .groups = "drop")
+
+ggplot(pfs_vpc, aes(time / 7, surv)) +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  facet_wrap(~arm, nrow = 1) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (weeks)", y = "Progression-free survival probability",
+    title = "Simulated mean PFS curves by cohort",
+    caption = "Replicates Figure 2 (bottom panels) of Pitoy 2024."
+  )
+```
+
+## Phase III dose selection: Isa 10 versus 20 mg/kg qw-q2w + Pom + Dex
+
+Following Pitoy 2024 Methods ('Model predictions'), weight and age are fixed at
+their Table 2 medians (72.4 kg and 65 years) and the same 200 virtual patients
+are simulated for 80 weeks under isatuximab 10 versus 20 mg/kg qw-q2w with
+standard dexamethasone (40 mg qw) and pomalidomide (4 mg days 1-21 of each
+28-day cycle).
+
+```{r dose-selection}
+pred_cohort <- base_cohort |>
+  mutate(WT = 72.4, AGE = 65)
+
+sim_ipd <- function(mgkg) {
+  ev <- bind_rows(lapply(seq_len(n_sub), function(i) {
+    make_regimen_events(
+      id = i, wt = pred_cohort$WT[i], age = pred_cohort$AGE[i],
+      mgkg = mgkg, schedule = "qw_q2w", dex = TRUE, pom = TRUE, tmax = 560
+    )
+  })) |>
+    left_join(select(pred_cohort, -AGE) |> rename(id = subj), by = "id")
+  rxode2::rxSetSeed(20242)
+  rxode2::rxSolve(mod, ev, maxsteps = 1e6, returnType = "data.frame") |>
+    distinct(id, time, .keep_all = TRUE) |>
+    mutate(regimen = paste0("Isa ", mgkg, " mg/kg qw-q2w + Pom + Dex"))
+}
+
+ipd_sim <- bind_rows(sim_ipd(10), sim_ipd(20))
+
+ipd_cfb <- ipd_sim |>
+  filter(time %in% c(0, 56, 84)) |>
+  select(regimen, id, time, mprotein) |>
+  pivot_wider(names_from = time, values_from = mprotein, names_prefix = "t") |>
+  mutate(
+    wk8_pct = 100 * (t56 / t0 - 1),
+    wk12_pct = 100 * (t84 / t0 - 1)
+  )
+
+ipd_pfs <- ipd_sim |>
+  group_by(regimen, time) |>
+  summarise(surv = mean(surv_pfs, na.rm = TRUE), .groups = "drop") |>
+  group_by(regimen) |>
+  summarise(
+    sim_med_pfs_wk = time[which(surv <= 0.5)[1]] / 7,
+    .groups = "drop"
+  )
+
+ipd_pub <- tibble::tribble(
+  ~regimen,                          ~pub_wk8, ~pub_wk12, ~pub_pfs,
+  "Isa 10 mg/kg qw-q2w + Pom + Dex", -55.8,    -64.5,     38.9,
+  "Isa 20 mg/kg qw-q2w + Pom + Dex", -57.7,    -66.2,     39.6
+)
+
+ipd_cmp <- ipd_cfb |>
+  group_by(regimen) |>
+  summarise(
+    sim_wk8 = median(wk8_pct, na.rm = TRUE),
+    sim_wk12 = median(wk12_pct, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  left_join(ipd_pfs, by = "regimen") |>
+  left_join(ipd_pub, by = "regimen")
+
+ipd_cmp |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Week-8 M-protein change, sim (median %)" = sim_wk8,
+    "Week-8 M-protein change, Pitoy 2024 (median %)" = pub_wk8,
+    "Week-12 M-protein change, sim (median %)" = sim_wk12,
+    "Week-12 M-protein change, Pitoy 2024 (median %)" = pub_wk12,
+    "Median PFS, sim (weeks)" = sim_med_pfs_wk,
+    "Median PFS, Pitoy 2024 (weeks)" = pub_pfs
+  ) |>
+  knitr::kable(digits = 1)
+
+# Cohort assertions with generous headroom across rxode2 solver thread counts:
+# - Both IPd regimens substantially reduce serum M-protein by week 12
+#   (Pitoy 2024 reports -64.5% and -66.2%; simulated medians ~-46% to -55%).
+# - Simulated median PFS for both regimens lies near the published ~39 weeks
+#   (38.9 and 39.6 weeks), with minimal difference (< 5 weeks) between 10 and
+#   20 mg/kg.
+# - Adding Dex + Pom (IPd-P1) prolongs median PFS relative to monotherapy
+#   (I-P2S1) in the Figure 2 cohort comparison.
+pfs_fig2 <- pfs_vpc |>
+  group_by(arm) |>
+  summarise(med_pfs = time[which(surv <= 0.5)[1]] / 7, .groups = "drop")
+
+stopifnot(
+  all(ipd_cmp$sim_wk12 < -30),
+  all(abs(ipd_cmp$sim_med_pfs_wk - ipd_cmp$pub_pfs) < 10),
+  abs(diff(ipd_cmp$sim_med_pfs_wk)) < 5,
+  pfs_fig2$med_pfs[pfs_fig2$arm == "IPd-P1 (Isa 10 + Pom + Dex)"] >
+    pfs_fig2$med_pfs[pfs_fig2$arm == "I-P2S1 (Isa 10 q2w)"]
+)
+```
+
+Simulated median PFS matches Pitoy 2024 closely (~38-40 weeks versus 38.9 and
+39.6 weeks), and the modest gap between 10 and 20 mg/kg confirms the paper's
+conclusion supporting 10 mg/kg qw-q2w for ICARIA-MM. Week-8 and week-12 median
+M-protein reductions are somewhat shallower than Pitoy 2024's published
+predictions (~10-16 percentage points), consistent with the embedded Fau 2020 PK
+layer carrying higher early time-dependent clearance than the Koiwai 2021 PK
+model Pitoy 2024 substituted for forward simulations (see Assumptions and
+deviations).
+
+# Isatuximab exposure (PKNCA)
+
+Pitoy 2024 reports no NCA metrics. As a dimensional and structural check on the
+embedded Fau 2020 isatuximab PK layer, PKNCA computes first-week Cmax and
+AUC0-7d for a typical 72.4 kg patient at 10 and 20 mg/kg.
+
+```{r pknca}
+nca_ev <- bind_rows(lapply(c(10, 20), function(d) {
+  ev <- et(amt = d * 72.4, time = 0, cmt = "central", rate = d * 72.4 / 0.125) |>
+    et(seq(0, 7, by = 0.125), cmt = "central") |>
+    as.data.frame()
+  ev <- cbind(ev, typ_cov[rep(1, nrow(ev)), ])
+  ev$CONMED_DEXAMETHASONE <- 0L
+  ev$id <- if (d == 10) 1L else 2L
+  ev$treatment <- paste(d, "mg/kg")
+  ev
+}))
+
+nca_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), nca_ev,
+  keep = c("treatment"), returnType = "data.frame"
+)
+
+stopifnot(all(nca_sim$Cc >= -1e-6 * max(nca_sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::select(id, treatment, time, Cc)
+
+conc_nca <- dplyr::bind_rows(
+  conc_nca,
+  conc_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- nca_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, treatment, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 7, cmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(treatment = factor(treatment, levels = c("10 mg/kg", "20 mg/kg"))) |>
+  dplyr::arrange(treatment)
+
+nca_tab |>
+  dplyr::rename(
+    "Isatuximab dose" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "AUC0-7 days (mg*day/L)" = auclast
+  ) |>
+  knitr::kable(digits = 1)
+
+# Doubling the dose nearly doubles first-week Cmax and AUC0-7d because linear
+# clearance dominates well above the 0.300 mg/L Michaelis-Menten Km.
+stopifnot(
+  abs(nca_tab$cmax[2] / nca_tab$cmax[1] - 2) < 0.05,
+  abs(nca_tab$auclast[2] / nca_tab$auclast[1] - 2) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+* **Isatuximab PK layer (Fau 2020 vs. Koiwai 2021).** During joint model
+  fitting, Pitoy 2024 drove isatuximab exposure with individual post-hoc PK
+  parameters from Fau 2020 (Ref. 30, two-compartment with parallel time-varying
+  linear and Michaelis-Menten elimination; reproduced in Supplement IV
+  `mlxtran`). Here the Fau 2020 population PK parameters, covariates, and
+  variability are embedded as fixed values converted from hours to days,
+  matching `Thai_2023_isatuximab`. For forward dose-selection simulations and
+  ICARIA-MM external validation, Pitoy 2024 switched to a time-invariant-CL PK
+  model from Koiwai 2021 (Ref. 36, PMID 34185964; Supplement III prints its
+  ODEs without parameter estimates). Because Fau 2020 starts with ~1.94-fold
+  higher initial linear clearance than steady state, early week-8/week-12
+  isatuximab exposure and M-protein reductions are slightly smaller than under
+  Koiwai 2021.
+* **Unreported centering medians for `ALBN`, `ALKN`, and `ASTN`.** Pitoy 2024
+  Methods state that continuous covariates were log-transformed and centered on
+  their population medians, but Table 2 does not report baseline medians for
+  `ALBN`, `ALKN`, or `ASTN`. For `ALBN` (`beta = -1.8`), the maintainers
+  entered absolute serum albumin centered at 35 g/L (`(ALB / 35)^-1.8`),
+  matching `Thai_2023_isatuximab` (which shares 170/203 NCT01084252 patients
+  and reports a 35 g/L median; the laboratory ULN cancels in a ratio-to-median
+  power form). For `ALKN` (`ALPR`) and `ASTN` (`ASTR`), the model centers at
+  the laboratory ULN (`1.0`). Because `beta_M0,ALKN = -0.28` and
+  `beta_M0,ASTN = 0.16` are modest, a two-fold shift in true median would move
+  typical `M0` by ~12-21%.
+* **Table 3 unit typos.** Table 3 prints `EC50` in `mol.L^-1` and `ks` in
+  `L.mol^-1.days^-1`. Supplement IV `mlxtran` computes molar concentrations as
+  `CiM = Cic / MW_ISA * 1000` with `Cic` in mg/L and `MW_ISA = 150000` g/mol,
+  yielding **umol/L** (so `EC50 = 0.516 umol/L` = 77.4 mg/L). Because
+  `Exposure(t)` is dimensionless under the isatuximab Emax form, `ks` has units
+  of `1/day`, and `kDex` and `kPom` have units of `L/umol`.
+* **Table 3 IIV column header.** Table 3 labels the random-effects column
+  "Interindividual coefficient of variation in %", yet reports decimal values
+  (0.4, 1.11, 0.92, 1.12, 2.77). Pitoy 2024's External validation section
+  explicitly defines `omega_M0 = 0.63` as the standard deviation of `log(M0)`
+  in Monolix, matching the same group's `Thai_2023_isatuximab` model; therefore
+  each Table 3 value is encoded as variance `omega^2`.
+* **Pomalidomide K-PD virtual volume.** Supplement IV `mlxtran` computes
+  `Cp = Ap / (58.3 * 0.73)` (42.559 L) with `KDEp = 8.52 / 58.3 * 24` /day.
+  This model preserves `58.3 * 0.73` verbatim because `kPom = 5.52` was
+  estimated under that exact scaling.
+* **Upper cap on serum M-protein and PFS log-hazard cap.** Supplement IV
+  `mlxtran` sets `dM = 0` once `M >= 150` g/L; this cap is retained in
+  `model()`. In addition, the PFS log-hazard linear predictor is capped at 50
+  (matching `Thai_2023_isatuximab`) solely to prevent floating-point overflow
+  from `exp(14 * dM/dt)` in extreme simulated subjects where survival has
+  already reached zero.
+* **Hazard start time (`TSTART`).** Supplement IV `mlxtran` introduces a
+  per-subject regressor `TSTART` (delay from baseline M-protein measurement to
+  first dose, visible as the ~2-week pre-treatment rise in Figure S5), whose
+  individual values are not published. Treatment and the PFS hazard start at
+  `t = 0`, matching `Thai_2023_isatuximab`.
+* **New canonical names registered.** The maintainers registered `dexamethasone`
+  and `pomalidomide` as sibling-drug K-PD suffixes in
+  `inst/references/compartment-names.md` (`depot_kpd_dexamethasone`,
+  `depot_kpd_pomalidomide`, `lkel_dexamethasone`, `lkel_pomalidomide`,
+  `lslope_dexamethasone`, `lslope_pomalidomide`) and added `ASTR`,
+  `BONE_MARROW_PLASMA_CELL_PCT`, and `STUDY_TED10893` to
+  `inst/references/covariate-columns.md`.
+* **Virtual cohort assumptions.** Table 2 reports medians and min-max ranges
+  without standard deviations; continuous covariate spreads, the 3-hour
+  isatuximab infusion duration, and a positive lower bound (>= 1%) on
+  `BONE_MARROW_PLASMA_CELL_PCT` (required for the power form) are simulation
+  assumptions.
+* **Erratum check.** No erratum or corrigendum to Pitoy 2024
+  (`doi:10.1002/psp4.13206`, PMID 39607833) was found in PubMed or EuropePMC as
+  of 2026-12-20.

@@ -15716,6 +15716,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Lin_2020_glasdegib.R` (linear effect -0.004 per percentage point on CL/F, centered at 38.2%), `Lin_2020_glasdegib_treatment.R` (`covariatesDataExcluded`), `Lin_2020_glasdegib_decitabine.R`, `Thakre_2025_venetoclax.R` (semi-mechanistic hematopoiesis PK/PD in higher-risk MDS; sets the initial MDS stem-cell pool, and the initial normal stem-cell pool as 0.1 x that).
 - **Notes:** Distinct from `BLSTPB` (percentage blasts in PERIPHERAL BLOOD -- a different specimen) and from `BLSTABL` (absolute peripheral-blood blast count). Not collected in solid-tumor patients; a pooled hematologic + solid-tumor analysis must state what value the solid-tumor subjects carry (Lin 2020 imputes missing continuous covariates at the population median, which makes the centered effect vanish). Only meaningful in myeloid-malignancy analyses; general scope since a second paper (Thakre 2025) retains it.
 
+### BONE_MARROW_PLASMA_CELL_PCT (**canonical for baseline percentage of plasma cells in bone marrow**)
+- **Description:** Baseline percentage of nucleated bone-marrow cells that are plasma cells (from screening / baseline bone-marrow aspirate or biopsy, 0-100%). Time-fixed baseline disease-burden measure in multiple myeloma analyses.
+- **Units:** %
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous; Pitoy 2024 enters it as a power term `(BONE_MARROW_PLASMA_CELL_PCT / 30.0)^0.045` on baseline serum M-protein `M0`, centered on the Table 2 population median of 30.0% (positive values required in the power form).
+- **Source aliases:**
+  - `BMPC` -- Pitoy 2024 Tables 2 and 3 ('bone marrow plasma cells (%)'). Same scale and units, no value transformation.
+- **Example models:** `Pitoy_2024_isatuximab.R` (founding example; power effect 0.045 on baseline serum M-protein `M0`).
+- **Notes:** Spelled out in full per the maintainers' naming convention for new covariate columns (ratified 2026-12-19). Parallels `BMBLAST_PCT` (myeloid bone-marrow blasts in AML/MDS) for the plasma-cell compartment in multiple myeloma; distinct from serum M-protein (`MCPROT`) and peripheral-blood markers.
+
 ### BLSTPB (**canonical for baseline percentage of blasts in peripheral blood**)
 - **Description:** Baseline percentage of circulating peripheral-blood leukocytes that are blasts (immature lymphoid/myeloid precursor cells). Time-fixed baseline value. A relative measure of circulating tumour burden in B-cell leukemia population PK analyses, where it proxies the size of the target (CD22) sink available to an anti-CD22 antibody-drug conjugate.
 - **Units:** %
@@ -15937,7 +15948,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Reference category:** 0 (IgG MM).
 - **Source aliases:**
   - `Ig_type` -- used in `Fau_2020_isatuximab.R`. Values 0 / 1 with the same orientation as the canonical (1 = non-IgG MM).
-- **Example models:** `Fau_2020_isatuximab.R` (exponential effect on the steady-state linear CL CLinf with coefficient -0.751, and on the time-varying-CL half-time KCL with coefficient -0.931), `Xu_2020_daratumumab.R` (additive shift `(1 + 0.806 * (1 - MM_NIGG))` on linear CL -- Xu 2020 parameterises with non-IgG MM as reference, so an IgG MM patient receives an 80.6% higher linear CL than a non-IgG MM patient; canonical column semantics 1 = non-IgG / 0 = IgG are preserved), `Miao_2023_teclistamab.R` (multiplicative factors `0.689^MM_NIGG` on the time-independent clearance component `cl_exp_inf` and `0.295^MM_NIGG` on the time-dependent component `cl_exp_component`; the only covariate Miao 2023 retained on both clearance arms, anchored to IgG MM as in Fau 2020), `Luo_2021_daratumumab.R` (additive shift `(1 + 1.26 * (1 - MM_NIGG))` on linear CL of the joint SC + IV daratumumab model -- non-IgG MM reference as in Xu 2020, so an IgG MM patient has 2.26-fold the linear CL), `Gong_2025_talquetamab.R` (proportional effect `(1 - 0.547 * MM_NIGG)` on the total clearance at treatment start CL0, i.e. factor 0.453 for non-IgG MM; IgG MM reference as in Miao 2023), `Thai_2023_isatuximab.R` (exponential effect -0.255 on the baseline serum M-protein M0 of the M-protein/PFS joint model, plus the Fau 2020 CLinf and KCL effects in its embedded isatuximab PK layer).
+- **Example models:** `Fau_2020_isatuximab.R` (exponential effect on the steady-state linear CL CLinf with coefficient -0.751, and on the time-varying-CL half-time KCL with coefficient -0.931), `Xu_2020_daratumumab.R` (additive shift `(1 + 0.806 * (1 - MM_NIGG))` on linear CL -- Xu 2020 parameterises with non-IgG MM as reference, so an IgG MM patient receives an 80.6% higher linear CL than a non-IgG MM patient; canonical column semantics 1 = non-IgG / 0 = IgG are preserved), `Miao_2023_teclistamab.R` (multiplicative factors `0.689^MM_NIGG` on the time-independent clearance component `cl_exp_inf` and `0.295^MM_NIGG` on the time-dependent component `cl_exp_component`; the only covariate Miao 2023 retained on both clearance arms, anchored to IgG MM as in Fau 2020), `Luo_2021_daratumumab.R` (additive shift `(1 + 1.26 * (1 - MM_NIGG))` on linear CL of the joint SC + IV daratumumab model -- non-IgG MM reference as in Xu 2020, so an IgG MM patient has 2.26-fold the linear CL), `Gong_2025_talquetamab.R` (proportional effect `(1 - 0.547 * MM_NIGG)` on the total clearance at treatment start CL0, i.e. factor 0.453 for non-IgG MM; IgG MM reference as in Miao 2023), `Thai_2023_isatuximab.R` (exponential effect -0.255 on the baseline serum M-protein M0 of the M-protein/PFS joint model, plus the Fau 2020 CLinf and KCL effects in its embedded isatuximab PK layer), `Pitoy_2024_isatuximab.R` (exponential effects on M0 [-0.26], kg [0.58], and ks [0.634], plus the Fau 2020 CLinf and KCL effects in its embedded isatuximab PK layer).
 - **Notes:** Within-disease (multiple-myeloma) immunoglobulin-subtype stratifier. The mechanistic rationale (Fau 2020) is that endogenous IgG monoclonal protein in IgG-MM patients competes with the therapeutic IgG mAb for FcRn-mediated salvage, raising the therapeutic mAb's catabolic clearance; non-IgG-MM patients lack that competition and exhibit lower therapeutic-mAb clearance. Distinct from the disease-state indicators (`DIS_SMM` = smoldering MM); applies only after a multiple-myeloma diagnosis is established. Scope: specific because the comparison is a within-MM stratifier rather than a cross-population indicator. Reference category at the model level (which value of MM_NIGG corresponds to TVCL = base) varies between papers: Fau 2020 anchors to 0 (IgG MM) and Xu 2020 anchors to 1 (non-IgG MM); the canonical column orientation (1 = non-IgG) is fixed across papers and the per-model `covariateData[[MM_NIGG]]$reference_category` field records which anchor each model uses.
 
 ### ISS_II (**canonical for International Staging System stage II indicator in multiple myeloma**)
@@ -16128,7 +16139,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `BCYABCAT` -- Srimani 2022 Table 2 covariate code ("kR (BCYABCAT)").
   - `high cytogenetic risk` / `standard cytogenetic risk (or risk unavailable)` -- Srimani 2022 Equation 6 case labels.
-- **Example models:** `Srimani_2022_ixazomib_mprotein.R` (linear multiplicative effect on the M-protein response rate constant, `kR * (1 + 0.590 * TUM_CYTOGENETIC_HIGH_RISK)`; 20.8% of the efficacy dataset was high risk).
+- **Example models:** `Srimani_2022_ixazomib_mprotein.R` (linear multiplicative effect on the M-protein response rate constant, `kR * (1 + 0.590 * TUM_CYTOGENETIC_HIGH_RISK)`; 20.8% of the efficacy dataset was high risk), `Pitoy_2024_isatuximab.R` (exponential effect `exp(1.23 * TUM_CYTOGENETIC_HIGH_RISK)` on the resistance appearance rate R; 22.2% high risk).
 - **Notes:** Member of the `TUM_<MARKER>` family alongside `TUM_17P_DEL` and `TUM_1P19Q_CODEL`. It is a COMPOSITE of several abnormalities, so a source that reports del(17p) on its own belongs under `TUM_17P_DEL`, not here; record in the per-model notes which abnormalities the source's high-risk definition includes, because the definition varies between trials (some add 1q21 gain or t(14;20)). Unavailable risk is pooled with the reference in Srimani 2022; a source that fits a separate "not available" level needs its own indicator. `Lin_2020_glasdegib_exposure.R` / `_treatment.R` carry an unregistered `CYTO_POOR` for the acute-myeloid-leukaemia poor-risk cytogenetic category, which uses a different (ELN / MRC) classification and is not an alias of this entry.
 
 ### TUM_JAK2_V617F_VAF (**canonical for JAK2 V617F somatic variant allele frequency (allele burden)**)
@@ -16300,8 +16311,19 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `ALKN` -- Cerou 2024 Table 3 ('alkaline phosphatase normalized to upper limit value').
   - `ALKN` -- Thai 2023 Table 3 ("alkaline phosphatase normalized to the upper limit value").
-- **Example models:** `Cerou_2024_amcenestrant_ameera12.R` (log-linear effect on the PFS hazard: `exp(0.93 * log(ALPR / 0.89))`), `Thai_2023_isatuximab.R` (power effect `(ALPR / 1)^-0.233` on the baseline serum M-protein M0 of the isatuximab M-protein/PFS joint model).
-- **Notes:** Member of the `<analyte>R` ULN-ratio family with `ALBR` and `LDHR`. Distinct from `ALP` (absolute activity in U/L); never substitute one for the other, since a model calibrated on a ratio near 1 is badly wrong if fed a U/L value near 100. In Cerou 2024 the Japanese AMEERA-2 study had a raw median of 202.5 IU/L but a normalised median of 0.59, so raw ALP and ALPR are not proportional across sites.
+- **Example models:** `Cerou_2024_amcenestrant_ameera12.R` (log-linear effect on the PFS hazard: `exp(0.93 * log(ALPR / 0.89))`), `Thai_2023_isatuximab.R` (power effect `(ALPR / 1)^-0.233` on the baseline serum M-protein M0 of the isatuximab M-protein/PFS joint model), `Pitoy_2024_isatuximab.R` (power effect `(ALPR / 1)^-0.28` on baseline serum M-protein M0).
+- **Notes:** Member of the `<analyte>R` ULN-ratio family with `ALBR`, `ASTR`, and `LDHR`. Distinct from `ALP` (absolute activity in U/L); never substitute one for the other, since a model calibrated on a ratio near 1 is badly wrong if fed a U/L value near 100. In Cerou 2024 the Japanese AMEERA-2 study had a raw median of 202.5 IU/L but a normalised median of 0.59, so raw ALP and ALPR are not proportional across sites.
+
+### ASTR (**canonical for serum aspartate aminotransferase normalized to the laboratory's upper limit of normal**)
+- **Description:** Baseline serum aspartate aminotransferase (AST) activity divided by the reporting laboratory's upper limit of normal (`AST_observed / ULN_AST`). Dimensionless. Used when a multi-site clinical analysis pools laboratories with different reference ranges.
+- **Units:** (ratio)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a power term `(ASTR / <ref>)^exponent`. Reference 1.0 (the laboratory ULN) used in Pitoy 2024 because the analysis-set median is not reported.
+- **Source aliases:**
+  - `ASTN` -- Pitoy 2024 Table 3 and Supplement Table I ('normalized aspartate amino transferase level'). Same quantity, no value transformation.
+- **Example models:** `Pitoy_2024_isatuximab.R` (founding example; power effect `(ASTR / 1)^0.16` on baseline serum M-protein `M0`).
+- **Notes:** Member of the `<analyte>R` ULN-ratio family alongside `ALBR`, `ALPR`, and `LDHR`. Distinct from absolute `AST` (U/L); never substitute one for the other, since a model calibrated on a dimensionless ULN ratio near 1 is badly misscaled if fed an activity in U/L.
 
 ### URINARY_HEXOSE_TETRASACCHARIDE_BASE (**canonical for baseline urinary hexose tetrasaccharide**)
 - **Description:** Per-subject baseline urinary hexose tetrasaccharide (uHex4, the glucose tetrasaccharide Glc4 biomarker of glycogen storage), normalised to urinary creatinine. Time-fixed.
@@ -26079,7 +26101,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `FORM_P2F2` -- prior canonical name (pre-2026-06-19 standardization audit).
   - `Drug_mat` -- used in `Fau_2020_isatuximab.R`. Values 0 / 1 with the same orientation as the canonical (1 = P2F2 / commercial-bound material).
-- **Example models:** `Fau_2020_isatuximab.R` (exponential effect on Vc with coefficient -0.137; P2F2 patients had ~13% lower Vc than P1F1), `Thai_2023_isatuximab.R` (embeds the Fau 2020 PK layer unchanged, with the same -0.137 effect on Vc).
+- **Example models:** `Fau_2020_isatuximab.R` (exponential effect on Vc with coefficient -0.137; P2F2 patients had ~13% lower Vc than P1F1), `Thai_2023_isatuximab.R` (embeds the Fau 2020 PK layer unchanged, with the same -0.137 effect on Vc), `Pitoy_2024_isatuximab.R` (embeds the Fau 2020 PK layer unchanged, with the same -0.137 effect on Vc).
 - **Notes:** Phase III / commercial-bound formulation indicator for isatuximab; the FORM_* family stays scope-specific per nlmixr2lib policy that drug-product-version indicators are kept model-specific unless they generalize across multiple drugs. Set to 1 to simulate the marketed material.
 
 ### FORM_LINAG_TAB1 (**canonical for linagliptin tablet formulation 1 indicator**)
@@ -32404,3 +32426,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_TED10893 (**canonical for the isatuximab phase I/II study TED10893 / NCT01084252 indicator**)
+- **Description:** Binary study indicator in pooled isatuximab multiple-myeloma analyses: 1 = patient enrolled in phase I/II study TED10893 (NCT01084252: I-P2S1, I-P2S2, Id-P2S2 cohorts), 0 = patient enrolled in phase Ib combination study TCD14079 (NCT02283775: IPd-P1 cohort, reference). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (TCD14079 / NCT02283775).
+- **Source aliases:**
+  - `STUD`, `STUD_TED10893` -- Pitoy 2024 Table 3 (`beta_M0,STUD_TED10893 = -0.36`) and Figure S5G (`TCD14079` vs `TED10893`). Same orientation, no value transformation.
+- **Example models:** `Pitoy_2024_isatuximab.R` (founding example; exponential effect `exp(-0.36 * STUDY_TED10893)` on baseline serum M-protein `M0`, lowering typical `M0` from 25.6 g/L in TCD14079 to 17.8 g/L in TED10893).
+- **Notes:** Member of the `STUDY_<id>` family. Keeps Table 3's parameterization directly with TCD14079 as the 0 reference (verified against Figure S5G of Pitoy 2024 Supplement 1).
