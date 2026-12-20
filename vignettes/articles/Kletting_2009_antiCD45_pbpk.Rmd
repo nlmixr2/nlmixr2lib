@@ -1,0 +1,528 @@
+---
+title: "Anti-CD45 radioimmunotherapy preload PBPK (Kletting 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-CD45 radioimmunotherapy preload PBPK (Kletting 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("Kletting_2009_antiCD45_pbpk")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.2967/jnumed.108.054189>\n")
+cat("* Supplemental Data (equations and parameters): <https://jnm.snmjournals.org/content/50/2/296/suppl/DC1>\n")
+cat("* ODE states: ", length(ui$state), "\n", sep = "")
+```
+
+Radioimmunotherapy with the anti-CD45 antibody YAML568 delivers radiation to
+the haematopoietic marrow of patients with acute myeloid leukaemia before
+stem-cell transplantation. CD45 is expressed on almost every leukocyte, so the
+liver and spleen (with their resident and marginating leukocytes), the lymph
+nodes and the circulating blood cells all compete with the red marrow for the
+labelled antibody. Giving a *preload* of unlabelled antibody first occupies part
+of that antigen, and the question the paper answers is how large the preload
+should be: too little leaves the liver and spleen as antibody sinks, too much
+saturates the marrow as well.
+
+Kletting and co-workers build a PBPK model with two parallel circulations, one
+for unlabelled and one for `111In`-labelled antibody, that compete for a fixed
+number of CD45 antigens in plasma, liver, spleen, red marrow and lymph nodes.
+Antibody reaches each organ's vascular space by plasma flow and binds antigen
+directly from it, because these organs have discontinuous (sinusoidal)
+capillaries; there is no interstitial space. Physical decay of `111In` moves a
+labelled molecule into the unlabelled circulation where it is. Bound antibody is
+degraded at one rate in every organ and unbound antibody in the main plasma
+compartment, and the degradation products follow the empirical submodel of Eger
+et al. (1987) and Houston et al. (1979). The paper compared this model (A) with
+one without degradation of unbound antibody (B); model A had an Akaike weight of
+100 % and is the model shipped here.
+
+Ten parameters were fitted per patient -- the antigen number in each of the five
+organs, the red-marrow and splenic plasma flows, the effective dissociation
+constant `K_D`, the degradation rate of bound antibody `lambda_db` and the total
+plasma volume -- and the association rate `k_on` was fitted jointly to all
+patients. The model file ships the means of Table 3 as typical values; this
+vignette runs each patient with their own Table 3 estimates.
+
+The successor of this model, with immunoreactivity and bivalent binding, is
+`Kletting_2015_antiCD66_pbpk_model1` / `_model2`.
+
+# Population
+
+```{r population}
+str(mod()$population)
+```
+
+Five patients with acute myeloid leukaemia (four male, aged 44-58 years; Table
+1) received 0.5 mg/kg of unlabelled YAML568 (200-313 nmol) 16-34 minutes before
+121 +/- 21 MBq of `111In`-labelled YAML568. Blood was sampled from 5 minutes to 6
+days and planar whole-body scintigraphy was performed from 2 hours to 6 days.
+Body weight is not reported. The model was fitted to each patient individually,
+so there is no population model and no between-subject variability to encode;
+the between-patient SDs of Table 3 are recorded in `population$notes`.
+
+# Source trace
+
+Every value in `ini()` and every equation in `model()`, with its location in the
+source. "Supplemental" is the online Supplemental Data, "Equations and
+Parameters", whose Table A defines every symbol.
+
+```{r source_trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Quantity, ~Source, ~Value,
+  "Ag_P, Ag_RM, Ag_L, Ag_S, Ag_Ly -- accessible antigen numbers", "Table 3, Mean row", "0.9, 97, 49, 34, 38 nmol",
+  "F_rm, F_spleen -- red-marrow and splenic plasma flow", "Table 3, Mean row", "3.6 %, 2.7 % of F",
+  "K_D -- effective dissociation constant", "Table 3, Mean row", "0.10 nmol/L",
+  "lambda_db -- degradation of bound antibody", "Table 3, Mean row", "5.3e-5 /min",
+  "V_total -- total plasma volume", "Table 3, Mean row", "3.32 L",
+  "k_on -- association rate (global fit)", "Results, 2nd paragraph", "1.62e7 L/mol/min = 0.0162 L/nmol/min",
+  "k_off = k_on K_D", "Supplemental Table A", "derived",
+  "lambda_phy (111In)", "Supplemental Table A; Table 2", "1.72e-4 /min",
+  "lambda_du, lambda_clex", "Supplemental Table A (Eger 1987)", "3.9e-4, 3.9e-5 /min",
+  "lambda_Metaex1..4, lambda_cl", "Supplemental Table A (Houston 1979)", "0.39, 0.17, 0.018, 0.013, 0.047 /min",
+  "V_L, V_S, V_GI, V_RM, V_Ly as fractions of V", "Supplemental Table A; Table 2", "0.1, 0.014, 0.076, 0.04, 0.002",
+  "V_P = V (1 - 0.232)", "Supplemental Table A", "remainder of plasma",
+  "F = 1.23 V", "Supplemental Table A footnote", "6500 mL/min at 5300 mL",
+  "F_L, F_GI, F_Ly as fractions of F", "Supplemental Table A; Table 2", "0.065, 0.16, 0.017",
+  "k_nonl,i = k_on (Ag_i - AgAb*_i - AgAb_i) / V_i", "Supplemental equations; Figure 2 legend", "knonl* in model()",
+  "d/dt AgAb_i, AgAb*_i", "Supplemental equations", "agab_*",
+  "d/dt Ab_i, Ab*_i (spleen, red marrow, lymph nodes, GI)", "Supplemental equations", "ab_spleen/marrow/lymph/gi_*",
+  "d/dt Ab_L, Ab*_L", "Supplemental equations", "ab_liver_*",
+  "d/dt Ab_P, Ab*_P", "Supplemental equations; Figure 1", "ab_plasma_* (binding added, see Assumptions)",
+  "d/dt Ex, MetaP, Meta_ex1, Meta_ex2 (and starred)", "Supplemental equations (Eger submodel)", "ex_*, metap_*, metaex1_*, metaex2_*",
+  "Radiochemical purity as two injections", "Methods, Model Development", "dose split ab_plasma_lab / metap_lab",
+  "Preload (nmol) and injection delay per patient", "Table 1", "vignette event table",
+  "Per-patient fitted parameters", "Table 3", "vignette `params`"
+)
+knitr::kable(trace)
+```
+
+# Virtual patients and dosing
+
+Each of the five patients is simulated with their own Table 3 estimates, their
+Table 1 preload and their Table 1 delay between the unlabelled and the labelled
+injection.
+
+```{r patients}
+patients <- tibble::tibble(
+  id = 1:5,
+  fFlowMarrow = c(1.6, 4.1, 2.4, 2.3, 7.8) / 100,
+  fFlowSpleen = c(1.5, 3.0, 3.0, 2.2, 3.7) / 100,
+  ag0Plasma = c(1.2, 0.3, 0.9, 1.0, 1.2),
+  ag0Marrow = c(91.1, 83.2, 122.5, 52.2, 136.5),
+  ag0Liver = c(53.4, 16.0, 36.7, 60.2, 79.6),
+  ag0Spleen = c(56.8, 12.3, 21.1, 37.9, 41.2),
+  ag0Lymph = c(80.1, 0.0, 54.8, 36.8, 20.0),
+  kd = c(0.03, 0.31, 0.04, 0.02, 0.02),
+  lambdaDb = c(6.7, 6.6, 5.7, 4.7, 2.8) * 1e-5,
+  vSerum = c(3.10, 3.62, 2.76, 3.19, 3.95)
+)
+table1 <- tibble::tibble(
+  id = 1:5,
+  preload_nmol = c(313, 283, 287, 200, 300),
+  delay_min = c(30, 22, 30, 34, 16)
+)
+dplyr::left_join(table1, patients, by = "id") |>
+  dplyr::mutate(lambdaDb = lambdaDb * 1e5) |>
+  dplyr::rename("lambdaDb (1e-5 /min)" = lambdaDb) |>
+  knitr::kable(digits = 3)
+```
+
+The labelled injection is 1 mg of `111In`-labelled YAML568 (6.7 nmol; Glatting
+et al. 2006, the source study of these patients), of which 95 % is
+antibody-bound `111In` -- the radiochemical purity reported for the preparation
+-- and 5 % is free `111In`, injected into the degradation-product compartment
+`metap_lab` as the paper describes. Model outputs divided by the 6.7 nmol give
+the fraction of administered activity, not decay corrected, which is what
+Figure 3 plots.
+
+```{r events}
+labDose <- 6.7
+purity <- 0.95
+obsGrid <- c(seq(0, 600, by = 5), seq(660, 60 * 24 * 60, by = 60))
+
+makeEvents <- function(id, preload, delay) {
+  dose <- tibble::tibble(
+    id = id,
+    time = c(0, delay, delay),
+    amt = c(preload, purity * labDose, (1 - purity) * labDose),
+    cmt = c("ab_plasma_unlab", "ab_plasma_lab", "metap_lab"),
+    evid = 1L
+  )
+  dose <- dose[dose$amt > 0, ]
+  obs <- tibble::tibble(id = id, time = delay + obsGrid, amt = 0, cmt = "ab_plasma_lab", evid = 0L)
+  dplyr::bind_rows(dose, obs)
+}
+
+evActual <- dplyr::bind_rows(lapply(seq_len(nrow(table1)), function(i) {
+  makeEvents(table1$id[i], table1$preload_nmol[i], table1$delay_min[i])
+}))
+
+simActual <- rxode2::rxSolve(
+  mod, evActual,
+  params = as.data.frame(patients),
+  returnType = "data.frame",
+  atol = 1e-10, rtol = 1e-8
+) |>
+  dplyr::left_join(table1, by = "id") |>
+  dplyr::mutate(tad_h = (time - delay_min) / 60)
+```
+
+# Simulation
+
+## Figure 3 -- time-activity curves
+
+```{r figure3, fig.height = 6}
+fig3 <- simActual |>
+  dplyr::filter(tad_h <= 150) |>
+  dplyr::transmute(
+    id, tad_h,
+    `red marrow` = 100 * abMarrow / labDose,
+    liver = 100 * abLiver / labDose,
+    spleen = 100 * abSpleen / labDose,
+    total = 100 * abWholeBody / labDose
+  ) |>
+  tidyr::pivot_longer(-c(id, tad_h), names_to = "organ", values_to = "pct")
+
+ggplot(fig3, aes(tad_h, pct, colour = organ)) +
+  geom_line() +
+  facet_wrap(~ paste("Patient", id)) +
+  labs(
+    x = "Time after labelled injection (h)", y = "% administered activity",
+    caption = "Replicates Figure 3 A-E of Kletting 2009 (simulated curves only)."
+  )
+```
+
+```{r figure3_blood}
+simActual |>
+  dplyr::filter(tad_h <= 150) |>
+  dplyr::mutate(pct_per_mL = 100 * Cc / labDose / 1000) |>
+  ggplot(aes(tad_h, pct_per_mL, colour = factor(id))) +
+  geom_line() +
+  labs(
+    x = "Time after labelled injection (h)", y = "% administered activity / mL",
+    colour = "Patient",
+    caption = "Replicates Figure 3 F of Kletting 2009."
+  )
+```
+
+The simulated curves follow the fitted curves of Figure 3. The red-marrow peaks
+of about 35, 26, 39, 28 and 48 % for patients 1-5 match the figure's (read off
+by the maintainers as about 36, 27, 40, 28 and 48 %), and so do the liver peaks
+(about 10, 10, 10, 17 and 14 % against about 11, 11, 11, 18 and 15 %). The
+whole-body curve falls to 10-20 % by 6 days (the
+`111In` half-life is 2.8 days and the data are not decay corrected), and a
+blood curve that starts near 0.03 % per mL and is cleared within about a day in
+most patients but stays higher in patients 2 and 3, as the Discussion
+describes.
+
+```{r figure3_numbers}
+simActual |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    rm_peak_pct = max(100 * abMarrow / labDose),
+    rm_tpeak_h = tad_h[which.max(abMarrow)],
+    liver_peak_pct = max(100 * abLiver / labDose),
+    total_6d_pct = 100 * abWholeBody[which.min(abs(tad_h - 144))] / labDose
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Validation
+
+## 1. Mass balance
+
+The only route out of the body is `lambda_cl`; the `cleared_*` bookkeeping
+states make the total antibody-derived amount exactly conserved.
+
+```{r mass_balance}
+injected <- table1$preload_nmol + labDose
+massDev <- simActual |>
+  dplyr::left_join(tibble::tibble(id = table1$id, injected = injected), by = "id") |>
+  dplyr::filter(tad_h > 0) |>
+  dplyr::summarise(dev = max(abs(abMassBalance / injected - 1))) |>
+  dplyr::pull(dev)
+cat("Maximum relative mass-balance deviation:", signif(massDev, 3), "\n")
+# Both sides use the same solved states, so this is pure integration error.
+stopifnot(massDev < 1e-6)
+```
+
+## 2. Residence-time ratio at the administered preload (Table 4)
+
+The paper measures the quality of a preload by the ratio of red-marrow to liver
+residence times, `tau_rm / tau_liver` -- the ratio of the areas under the two
+organs' (decaying) activity curves. PKNCA computes each organ's area; the
+simulation runs 60 days, by which point less than 0.1 % of the `111In` is left.
+
+```{r pknca_actual}
+ncaInput <- simActual |>
+  dplyr::filter(tad_h >= 0) |>
+  dplyr::select(id, tad_h, abMarrow, abLiver) |>
+  tidyr::pivot_longer(c(abMarrow, abLiver), names_to = "organ", values_to = "amount") |>
+  dplyr::mutate(treatment = "administered preload", frac = amount / labDose) |>
+  dplyr::filter(!is.na(frac))
+
+residenceTimes <- function(nca_input) {
+  conc <- PKNCA::PKNCAconc(
+    as.data.frame(nca_input), frac ~ tad_h | treatment + organ + id
+  )
+  intervals <- data.frame(start = 0, end = Inf, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, intervals = intervals))
+  as.data.frame(res) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::select(treatment, organ, id, tau_h = PPORRES)
+}
+
+tauActual <- residenceTimes(ncaInput) |>
+  tidyr::pivot_wider(names_from = organ, values_from = tau_h) |>
+  dplyr::mutate(ratio = abMarrow / abLiver)
+
+table4 <- tibble::tibble(
+  id = 1:5,
+  administered_mg = c(47, 42.5, 43, 30, 45),
+  optimal_mg = c(25, 10, 25, 25, 40),
+  actual_ratio = c(2.4, 2.1, 3.3, 1.2, 2.5),
+  optimal_ratio = c(4.3, 5.1, 7.7, 2.2, 4.1)
+)
+
+cmpActual <- tauActual |>
+  dplyr::left_join(table4, by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (ratio / actual_ratio - 1))
+
+cmpActual |>
+  dplyr::select(id, abMarrow, abLiver, ratio, actual_ratio, pct_diff) |>
+  dplyr::rename(
+    Patient = id,
+    "tau_rm (h)" = abMarrow,
+    "tau_liver (h)" = abLiver,
+    "Simulated tau_rm / tau_liver" = ratio,
+    "Table 4 actual ratio" = actual_ratio,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Patients 1, 3, 4 and 5 reproduce Table 4 to within about 10 %. Patient 2 does
+not: the model gives a ratio near 3.8 where the paper reports 2.1. See the
+Figure 4 section and Assumptions and deviations.
+
+```{r assert_actual}
+ok <- cmpActual |> dplyr::filter(id != 2)
+# A deterministic model run with the paper's own per-patient estimates: a
+# mis-transcribed flow, volume, antigen number or binding constant moves the
+# ratio by far more than 15 %.
+stopifnot(all(abs(ok$pct_diff) < 15))
+```
+
+## 3. Optimising the preload (Figure 4 and Table 4)
+
+The paper simulates 14 preloads from 0 to 80 mg (0-534 nmol) for each patient
+with the patient's own delay and reads off the preload that maximises
+`tau_rm / tau_liver`.
+
+```{r preload_scan}
+preloadMg <- c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80)
+scan <- tidyr::expand_grid(patient = 1:5, preload_mg = preloadMg) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+evScan <- dplyr::bind_rows(lapply(seq_len(nrow(scan)), function(i) {
+  makeEvents(scan$id[i], 6.7 * scan$preload_mg[i], table1$delay_min[scan$patient[i]])
+}))
+paramsScan <- patients[scan$patient, ] |>
+  dplyr::mutate(id = scan$id)
+
+simScan <- rxode2::rxSolve(
+  mod, evScan,
+  params = as.data.frame(paramsScan),
+  returnType = "data.frame",
+  atol = 1e-10, rtol = 1e-8
+) |>
+  dplyr::left_join(scan, by = "id") |>
+  dplyr::mutate(tad_h = (time - table1$delay_min[patient]) / 60)
+
+tauScan <- simScan |>
+  dplyr::filter(tad_h >= 0) |>
+  dplyr::select(id, tad_h, abMarrow, abLiver) |>
+  tidyr::pivot_longer(c(abMarrow, abLiver), names_to = "organ", values_to = "amount") |>
+  dplyr::mutate(treatment = "preload scan", frac = amount / labDose) |>
+  residenceTimes() |>
+  tidyr::pivot_wider(names_from = organ, values_from = tau_h) |>
+  dplyr::mutate(ratio = abMarrow / abLiver) |>
+  dplyr::left_join(scan, by = "id")
+
+ggplot(tauScan, aes(preload_mg, ratio, colour = factor(patient))) +
+  geom_line() +
+  geom_point() +
+  geom_point(
+    data = table4, aes(administered_mg, actual_ratio, colour = factor(id)),
+    shape = 17, size = 3, inherit.aes = FALSE
+  ) +
+  labs(
+    x = "Unlabelled antibody (mg)", y = "tau_rm / tau_liver", colour = "Patient",
+    caption = paste(
+      "Replicates Figure 4 of Kletting 2009. Triangles: Table 4 ratio at the",
+      "administered preload."
+    )
+  )
+```
+
+```{r optimum}
+optimum <- tauScan |>
+  dplyr::group_by(patient) |>
+  dplyr::slice_max(ratio, n = 1) |>
+  dplyr::ungroup() |>
+  dplyr::select(id = patient, sim_optimal_mg = preload_mg, sim_optimal_ratio = ratio) |>
+  dplyr::left_join(table4, by = "id")
+
+optimum |>
+  dplyr::select(id, sim_optimal_mg, optimal_mg, sim_optimal_ratio, optimal_ratio) |>
+  dplyr::rename(
+    Patient = id,
+    "Simulated optimal preload (mg)" = sim_optimal_mg,
+    "Table 4 optimal preload (mg)" = optimal_mg,
+    "Simulated optimal ratio" = sim_optimal_ratio,
+    "Table 4 optimal ratio" = optimal_ratio
+  ) |>
+  knitr::kable(digits = 2)
+
+# The optimum lies within one 5 mg grid step of the published one for every
+# patient (patients 3 and 5 have near-flat peaks spanning two grid points).
+stopifnot(all(abs(optimum$sim_optimal_mg - optimum$optimal_mg) <= 5))
+```
+
+On the rising, antigen-excess side of every curve and at the peak the model
+reproduces Figure 4 closely: patient 2 starts near 4 at no preload and peaks
+near 5 at 10 mg, patient 4 peaks near 2.2 at 25 mg and collapses to about 1.2
+at its administered 30 mg, patients 1, 3 and 5 rise from below 1 to their
+peaks. Beyond the optimum, where the preload oversaturates the antigen, the
+simulated ratios fall more slowly than the published curves: at 80 mg the model
+gives roughly 1.5 / 2.8 / 2.5 / 0.7 / 1.5 against the figure's roughly 0.95 /
+1.2 / 1.4 / 0.45 / 0.95. Patient 2, whose administered preload was 2.5 times
+its total antigen (Discussion), sits on that oversaturated side at its actual
+preload, which is why it alone misses Table 4.
+
+## 4. Why the oversaturated side differs: the liver readout
+
+For patient 2 the simulated red-marrow, whole-body and blood curves follow
+Figure 3 B and F, but the liver does not: the paper's fitted liver curve stays
+near 8-10 % of the administered activity for three days, while the model's
+falls to about 5 % by 45 hours. With 16 nmol of liver antigen and 290 nmol of
+antibody on board, bound plus vascular antibody cannot hold more than about
+5.5 % of the labelled dose in the liver, whatever the binding constants. What
+does grow in this patient is the extravascular pool of degraded antibody `Ex`:
+unbound antibody is degraded from plasma, and when the preload saturates the
+antigen, much more of it stays unbound.
+
+The paper does not print how the liver region of interest relates to the model
+states. In the 2015 successor model (`Kletting_2015_antiCD66_pbpk_model1`) the
+liver region also counts a fitted fraction `exL` of `Ex`. The table below shows,
+as a diagnostic only, the Table 4 ratios with the liver readout increased by
+`0.235 Ex`, the 2015 cohort mean of `exL`; the 2009 paper gives no value, so
+the shipped readout does not include it.
+
+```{r readout_diagnostic}
+trapz <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+exLiver2015 <- 0.235
+exDiag <- simActual |>
+  dplyr::filter(tad_h >= 0) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    ex_45h_pct = 100 * ex_lab[which.min(abs(tad_h - 45))] / labDose,
+    shipped = trapz(tad_h, abMarrow) / trapz(tad_h, abLiver),
+    with_ex = trapz(tad_h, abMarrow) / trapz(tad_h, abLiver + exLiver2015 * ex_lab)
+  ) |>
+  dplyr::left_join(table4, by = "id")
+
+exDiag |>
+  dplyr::select(id, ex_45h_pct, shipped, with_ex, actual_ratio) |>
+  dplyr::rename(
+    Patient = id,
+    "Ex at 45 h (% of dose)" = ex_45h_pct,
+    "Ratio, shipped readout" = shipped,
+    "Ratio, liver + 0.235 Ex" = with_ex,
+    "Table 4 actual ratio" = actual_ratio
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Patient 2 carries about five times as much of its dose in `Ex` as the others,
+and counting a liver share of it brings that patient's ratio from about 3.8 to
+about 1.9, close to the published 2.1, while moving the others by at most about
+0.6. The likeliest explanation of the patient 2 and oversaturated-preload
+differences is therefore an unpublished liver-readout term, not the model's
+structure or parameters.
+
+# Assumptions and deviations
+
+* **Binding in the main plasma compartment.** The printed equation for
+  `d/dt Ab_P` has no association or dissociation term, but Figure 1 draws
+  "AgAb main plasma" exchanging with "Ab main plasma", and Table 3 estimates
+  the plasma antigen number with a standard error (0.3-1.2 nmol), which only a
+  binding term can inform; the Results also compare it with the antigen number
+  calculated from the leukocyte count. The binding pair is encoded as for every
+  other organ, with `V_P` as the volume in `k_nonl`. The supplement's phrase
+  "Index i refers to all organs except for liver (L) and plasma (P)" is read as
+  applying to the free-antibody equations, which have their own L and P forms;
+  the bound-antibody equation applies to all five antigen sites.
+* **Decay terms in the liver equations.** The printed `d/dt Ab_L` and
+  `d/dt Ab*_L` carry `lambda_phy Ab*_i`; the liver's own labelled state
+  `Ab*_L` is encoded.
+* **Degradation-product inflow from bound antibody** sums `lambda_db AgAb_i` over
+  all five antigen sites, including plasma and liver, which keeps mass
+  conserved.
+* **Organ readouts.** The paper does not print how model states map to the
+  gamma-camera regions of interest or the blood samples. Each organ's activity
+  is taken as its bound plus vascular free labelled antibody; whole-body
+  activity is every labelled state not yet excreted; `Cc` is free plus
+  leukocyte-bound labelled antibody plus labelled degradation product in the
+  main plasma compartment, over `V_P`. These reproduce the fitted curves of
+  Figure 3 at the administered preloads (section 4 has the one exception).
+* **Oversaturated preloads and patient 2.** With the published per-patient
+  estimates, the residence-time ratio is reproduced at and below the optimal
+  preload for every patient and at the administered preload for patients 1, 3,
+  4 and 5, but is higher than Figure 4 once the preload exceeds the antigen, and
+  1.8-fold higher than Table 4 for patient 2. Section 4 traces this to the
+  liver readout: when the antigen is saturated, more antibody is degraded into
+  the extravascular pool `Ex`, and the paper's liver curve behaves as if it
+  counts part of that pool, as the 2015 successor model's liver readout does
+  with a fitted fraction. The 2009 paper reports no such fraction, so none is
+  shipped, and no parameter was adjusted.
+* **Labelled injection.** The antibody mass of the labelled injection is not in
+  this paper; 1 mg (6.7 nmol) is from Glatting et al. 2006 (J Nucl Med
+  47:1335-41), which reports the same patients. Because the labelled and
+  unlabelled circulations are identical apart from decay, the fraction of
+  administered activity in every organ does not depend on how much of that 1 mg
+  carries `111In`.
+* **Radiochemical purity.** The paper models the measured purity as a split of
+  the labelled injection between the free-antibody and the MetaP compartments
+  but does not report the values; the vignette uses 95 %, the purity reported
+  for the preparation by Glatting et al. 2006 (">95 %"). The model file does not
+  carry the purity: dose both compartments, as here.
+* **Typical values.** The `ini()` values are the Table 3 means of five
+  individual fits, not a population estimate. `k_on` is the single value fitted
+  to all patients.
+* **No variability.** The individual fits used relative weighting with a
+  fractional SD of 0.1; there is no population model, so no IIV or residual
+  error is encoded.
+* **Units.** Supplemental Table A gives volumes in mL and flows in mL/min; the
+  model uses L and L/min, which leaves every flow/volume ratio unchanged and
+  matches `k_on` in L/nmol/min. Table 2 prints `lambda_phy` as
+  "1.72 x 10^4"; Supplemental Table A's 1.72e-4 /min (the `111In` half-life of
+  2.8 days) is used.
+* **90Y therapy.** The model was fitted to `111In` data. For the `90Y` therapy
+  the physical decay constant is about 1.80e-4 /min
+  (`rxode2::ini(mod, lambdaPhy = 1.80e-4)`).

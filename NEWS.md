@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Klapproth 2020 superparamagnetic iron oxide nanoparticles (Perimag-COOH intratumoral and intravenous, ferucarbotran intravenous) ([doi:10.2147/IJN.S254745](https://doi.org/10.2147/IJN.S254745)) -- C57Bl/6 mice with and without subcutaneous GL261 glioblastoma.
+- Add Kletting 2009 anti-CD45 antibody (YAML568) radioimmunotherapy preload PBPK ([doi:10.2967/jnumed.108.054189](https://doi.org/10.2967/jnumed.108.054189)) -- adults with acute myeloid leukaemia before stem-cell transplantation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
