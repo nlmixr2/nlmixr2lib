@@ -8666,6 +8666,8 @@ navbar:
         href: articles/Cerqueira_2025_resveratrol.html
       - text: "Resveratrol rat oral (Cerqueira 2025)"
         href: articles/Cerqueira_2025_resveratrol.html
+      - text: "Retrovirus qsp (Tayi 2010)"
+        href: articles/Tayi_2010_retrovirus_qsp.html
       - text: "Revefenacin (Lo 2021)"
         href: articles/Lo_2021_revefenacin.html
       - text: "Rezafungin (Roepcke 2023)"
@@ -14515,6 +14517,7 @@ articles:
   - articles/Taubert_2016_linezolid
   - articles/Taubert_2018_finafloxacin
   - articles/Taubert_2018_iohexol
+  - articles/Tayi_2010_retrovirus_qsp
   - articles/Taylor_2020_methotrexate
   - articles/Taylor_2026_methotrexate
   - articles/Tchaparian_2016_lumefantrine
