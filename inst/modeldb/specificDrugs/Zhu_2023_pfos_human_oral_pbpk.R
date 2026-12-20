@@ -1,0 +1,184 @@
+Zhu_2023_pfos_human_oral_pbpk <- function() {
+  description <- paste(
+    "PBTK (whole-body, route-specific; original implementation in mrgsolve).",
+    "Perfluorooctane sulfonate (PFOS) in humans via ORAL intake, from the Zhu",
+    "et al. 2023 mouse-to-human extrapolation of their route-specific PBTK",
+    "model. The mouse oral PFOS structure and most chemical parameters are",
+    "retained; the free fraction (Free), biliary elimination (KbileC) and",
+    "rest-of-body partition (PRest) were recalibrated to serial human serum",
+    "PFOS data (Norway 1977-2006) and are much smaller than in mouse, which",
+    "reproduces the far longer human half-life. Driven by a continuous daily",
+    "oral estimated-daily-intake (EDI) dose into the stomach; blood PFOS is",
+    "predicted over years to decades. Flow-limited perfusion model: stomach +",
+    "small intestine GI input to liver, liver, kidney, a glomerular-filtrate",
+    "compartment with saturable renal reabsorption, lung and skin storage",
+    "compartments and a lumped rest-of-body. The plasma state holds the FREE",
+    "amount. Deterministic typical-value model (no IIV, no residual error).",
+    "Model time is HOURS."
+  )
+  reference <- paste(
+    "Zhu Y, Pan Y, Yang L, Zhang W, Ji C, Zhu L, Dai J, Sheng N. (2023).",
+    "Exploring Route-Specific Pharmacokinetics of PFAS in Mice by Coupling",
+    "in Vivo Tests and Physiologically Based Toxicokinetic Models.",
+    "Environ Health Perspect 131(12):127004. doi:10.1289/EHP11969.",
+    "PMCID PMC10718298. Structural equations from the article (Eqs. 1-9);",
+    "human-recalibrated chemical parameters (Free, KbileC, PRest) from",
+    "Table S10, the remaining PFOS chemical parameters from the mouse oral",
+    "set (Table S7), and human physiological parameters from Table S9.",
+    "Human calibration data from Haug et al. (2009) Environ Sci Technol",
+    "43(6):2131-2136."
+  )
+  vignette <- "Zhu_2023_pfas_route_specific_pbtk"
+
+  units <- list(
+    time = "h",
+    dosing = "ng",
+    concentration = "ng/mL",
+    amount = "ng"
+  )
+
+  dosing <- "stomach"
+
+  paper_specific_compartments <- c(
+    "plasma",
+    "lung",
+    "rest",
+    "stomach",
+    "intestine",
+    "filtrate"
+  )
+
+  compartmentData <- list(
+    plasma = list(analyte = "PFOS", units = "ng", specimen = "plasma", verified = TRUE),
+    liver = list(analyte = "PFOS", units = "ng", specimen = "tissue", verified = TRUE),
+    kidney = list(analyte = "PFOS", units = "ng", specimen = "tissue", verified = TRUE),
+    filtrate = list(analyte = "PFOS", units = "ng", specimen = "urine", verified = TRUE),
+    lung = list(analyte = "PFOS", units = "ng", specimen = "tissue", verified = TRUE),
+    skin = list(analyte = "PFOS", units = "ng", specimen = "tissue", verified = TRUE),
+    rest = list(analyte = "PFOS", units = "ng", specimen = "tissue", verified = TRUE),
+    stomach = list(analyte = "PFOS", units = "ng", specimen = "administration site", verified = TRUE),
+    intestine = list(analyte = "PFOS", units = "ng", specimen = "administration site", verified = TRUE),
+    urine = list(analyte = "PFOS", units = "ng", specimen = "urine", verified = TRUE)
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = 0L,
+    n_studies = 1L,
+    weight_range = "82.3 kg (ICRP reference adult)",
+    disease_state = "general population (environmental exposure)",
+    dose_range = paste(
+      "No single dose: chronic oral estimated daily intake (EDI) of PFOS.",
+      "Calibrated against serial Norwegian serum PFOS (1977-2006) assuming all",
+      "EDI enters the body orally, and validated against United States, Canada",
+      "and Australia population levels."
+    ),
+    regions = "Norway (calibration); USA, Canada, Australia (validation)",
+    notes = paste(
+      "Mouse-to-human extrapolation. No individuals were fitted (n_subjects 0):",
+      "a deterministic model driven by population estimated daily intake. The",
+      "human half-life of PFOS is years (3.3-27 y reported), reproduced here by",
+      "the much lower human Free, KbileC and PRest (Table S10)."
+    )
+  )
+
+  ini({
+    # Deterministic PBTK; all fixed(). Partition coefficients on the log
+    # scale. Free, KbileC and PRest are the human-recalibrated values
+    # (Table S10); the remaining PFOS chemical parameters are the mouse oral
+    # set (Table S7); physiology is the human set (Table S9).
+    lPL    <- fixed(log(5.31))    ; label("Liver:plasma partition coefficient (unitless)")   # Table S7 PFOS mouse oral 5.31 (retained)
+    lPK    <- fixed(log(8.70e-2)) ; label("Kidney:plasma partition coefficient (unitless)")   # Table S7 PFOS mouse oral 8.70E-2 (retained)
+    lPLung <- fixed(log(0.74))    ; label("Lung:plasma partition coefficient (unitless)")     # Table S7 PFOS mouse oral 0.74 (retained)
+    lPDer  <- fixed(log(0.27))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS mouse oral 0.27 (retained)
+    lPRest <- fixed(log(0.00814)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S10 human PRest 0.00814
+
+    Free    <- fixed(1.46e-5) ; label("Free fraction of PFOS in plasma (unitless)")           # Table S10 human Free 1.46E-5
+    KbileC  <- fixed(2.74e-4) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S10 human KbileC 2.74E-4
+    KurineC <- fixed(10.59)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS mouse oral 10.59 (retained)
+    Tmc     <- fixed(1.20e5)  ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS mouse oral 1.20E+05 (retained)
+    Kt      <- fixed(1.67e4)  ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS mouse oral 1.67E+04 (retained)
+    K0C     <- fixed(0.10)    ; label("Gastric uptake rate constant into liver (1/h/g^-0.25)")   # Table S7 PFOS mouse oral 0.10 (retained)
+    KabsC   <- fixed(5.34)    ; label("Intestinal absorption rate constant into liver (1/h/g^-0.25)")  # Table S7 PFOS mouse oral 5.34 (retained)
+    KunabsC <- fixed(7.05e-5) ; label("Unabsorbed (fecal) rate constant (1/h/g^-0.25)")       # Table S7 PFOS mouse oral 7.05E-5 (retained)
+
+    BW     <- fixed(82300)  ; label("Body weight (g)")                              # Table S9 BW = 82300 (ICRP)
+    QCC    <- fixed(12.5)   ; label("Cardiac output (mL/h/g^0.75)")                 # Table S9 QCC (ICRP)
+    QLC    <- fixed(0.25)   ; label("Fractional blood flow to liver (fraction)")    # Table S9 QLC (ICRP)
+    QKC    <- fixed(0.175)  ; label("Fractional blood flow to kidney (fraction)")   # Table S9 QKC (ICRP)
+    QLungC <- fixed(0.025)  ; label("Fractional blood flow to lung (fraction)")     # Table S9 QLungC
+    QSkinC <- fixed(0.058)  ; label("Fractional blood flow to skin (fraction)")     # Table S9 QSkinC
+    QFilC  <- fixed(0.035)  ; label("Fractional plasma flow to filtrate (fraction)")  # Table S9 QFilC = 50% of QKC
+    Htc    <- fixed(0.44)   ; label("Hematocrit (unitless)")                        # Table S9 Htc (ICRP)
+    VplasC <- fixed(0.0428) ; label("Fractional volume of plasma (mL/g)")           # Table S9 VplasC
+    VLC    <- fixed(0.026)  ; label("Fractional volume of liver (fraction)")        # Table S9 VLC (ICRP)
+    VKC    <- fixed(0.004)  ; label("Fractional volume of kidney (fraction)")       # Table S9 VKC (ICRP)
+    VFilC  <- fixed(0.0004) ; label("Fractional volume of filtrate (mL/g)")         # Table S9 VFilC = 10% of VKC
+    VLungC <- fixed(0.0076) ; label("Fractional volume of lung (fraction)")         # Table S9 VLungC
+    VSkinC <- fixed(0.0371) ; label("Fractional volume of skin (fraction)")         # Table S9 VSkinC
+    VSTC   <- fixed(0.0021) ; label("Fractional volume of stomach (fraction)")      # Table S9 VSTC
+    VSIC   <- fixed(0.144)  ; label("Fractional volume of small intestine (fraction)")  # Table S9 VSIC
+    GEC    <- fixed(3.51)   ; label("Gastric emptying rate constant (1/h/g^-0.25)")  # Table S9 GEC = 3.51
+    perfused_frac <- fixed(0.91) ; label("Perfused-tissue fraction of body weight (fraction)")  # Brown et al. standard; rest-of-body volume = 0.91*BW minus modelled tissues
+  })
+
+  model({
+    QCP   <- QCC * BW^0.75 * (1 - Htc)
+    QL    <- QLC * QCP
+    QK    <- QKC * QCP
+    QLung <- QLungC * QCP
+    QSkin <- QSkinC * QCP
+    QFil  <- QFilC * QCP
+    QRest <- (1 - (QLC + QKC + QLungC + QSkinC)) * QCP
+    VPlas <- VplasC * BW
+    VL    <- VLC * BW
+    VK    <- VKC * BW
+    VFil  <- VFilC * BW
+    VLung <- VLungC * BW
+    VSkin <- VSkinC * BW
+    VRest <- (perfused_frac - (VplasC + VLC + VKC + VLungC + VSkinC + VSTC + VSIC)) * BW
+    K0     <- K0C * BW^(-0.25)
+    Kabs   <- KabsC * BW^(-0.25)
+    Kunabs <- KunabsC * BW^(-0.25)
+    GE     <- GEC * BW^(-0.25)
+    Kbile  <- KbileC * BW^(-0.25)
+    Kurine <- KurineC * BW^(-0.25)
+    Tm     <- Tmc * BW^0.75
+    PL    <- exp(lPL)
+    PK    <- exp(lPK)
+    PLung <- exp(lPLung)
+    PDer  <- exp(lPDer)
+    PRest <- exp(lPRest)
+
+    CA     <- plasma / (VPlas * Free)
+    Cliver <- liver / VL
+    Ckidn  <- kidney / VK
+    Clung  <- lung / VLung
+    Cskin  <- skin / VSkin
+    Crest  <- rest / VRest
+
+    d/dt(stomach)   <- -K0 * stomach - GE * stomach
+    d/dt(intestine) <- GE * stomach - Kabs * intestine - Kunabs * intestine
+    d/dt(liver)     <- QL * (CA * Free - Cliver * Free / PL) - Kbile * liver +
+                       Kabs * intestine + K0 * stomach
+    d/dt(kidney)    <- QK * (CA * Free - Ckidn * Free / PK) +
+                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+    d/dt(filtrate)  <- QFil * CA * Free - filtrate * Kurine -
+                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+    d/dt(lung)      <- QLung * (CA * Free - Clung * Free / PLung)
+    d/dt(skin)      <- QSkin * (CA * Free - Cskin * Free / PDer)
+    d/dt(rest)      <- QRest * (CA * Free - Crest * Free / PRest)
+    d/dt(plasma)    <- QL * Cliver * Free / PL + QK * Ckidn * Free / PK +
+                       QLung * Clung * Free / PLung + QSkin * Cskin * Free / PDer +
+                       QRest * Crest * Free / PRest -
+                       (QL + QK + QLung + QSkin + QRest) * CA * Free -
+                       QFil * CA * Free
+    d/dt(urine)     <- filtrate * Kurine
+
+    Cc      <- CA
+    Cliver_ <- Cliver
+    Ckidney <- Ckidn
+    Clung_  <- Clung
+    Cskin_  <- Cskin
+  })
+}
