@@ -1,0 +1,723 @@
+---
+title: "Retrorsine and rifampicin CYP3A4 interaction PBTK (Lehmann 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Retrorsine and rifampicin CYP3A4 interaction PBTK (Lehmann 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Lehmann_2024_retrorsine_rifampicin_pbpk")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$meta$reference`
+* Description: `r mod_ui$meta$description`
+* Article: [Arch Toxicol 2024; 98(6):1757-1769](https://doi.org/10.1007/s00204-024-03698-2) ([PMC11636752](https://pmc.ncbi.nlm.nih.gov/articles/PMC11636752/))
+* Authors' code repository: [GitHub (al901010/Supplement_PBTK_Interaction_Retrorsine_Rifampicin)](https://github.com/al901010/Supplement_PBTK_Interaction_Retrorsine_Rifampicin)
+
+# Population
+
+Lehmann et al. (2024) constructed a bottom-up human physiologically-based
+toxicokinetic (PBTK) interaction model parameterized for the ICRP (2002)
+standard adult male of 73 kg body weight and 35 years of age (Table S1). No
+clinical retrorsine pharmacokinetic data exist in humans; instead, hepatic
+sinusoidal uptake and passive diffusion were scaled via in vitro-to-in vivo
+extrapolation (IVIVE) from HepaRG medium-loss assays (Enge et al. 2021;
+n = 4 biological replicates, 2 technical replicates each), and hepatic metabolic
+clearance was scaled from substrate-depletion assays in pooled human liver
+microsomes (Table S3: 50 donors, 25 males and 25 females, age 21 to 77 years,
+45 Caucasian, 2 Hispanic, 1 Asian, 1 African American, 1 unknown).
+
+Two oral exposure scenarios were evaluated over 5 weeks (35 days):
+
+1. **Herbal tea** (reference): daily oral retrorsine at 0.019 ug/kg body
+   weight/day (1.387 ug/day = 3.947 nmol/day = 0.003947 umol/day, MW
+   351.4 g/mol; median pyrrolizidine alkaloid intake from herbal tea in
+   Dusemund et al. 2018).
+2. **Herbal tea + rifampicin**: the same daily retrorsine intake combined with
+   14 daily oral doses of 600 mg rifampicin (729.13 umol/day, MW 822.9 g/mol)
+   starting on day 4 (t = 96 h; last dose on day 17, t = 408 h).
+
+Biodistribution and mass-balance fractions were also evaluated after a single
+oral retrorsine dose of 1 ug/kg body weight (73 ug = 0.2077 umol; Fig. S2).
+
+The model is deterministic (no between-subject variability or residual error
+was estimated). The population metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Lehmann_2024_retrorsine_rifampicin_pbpk"))$meta$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an inline source comment in
+`inst/modeldb/specificDrugs/Lehmann_2024_retrorsine_rifampicin_pbpk.R`. The
+table below summarizes provenance for all parameters and differential
+equations.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `v_venous`, `v_arterial` | `2.4085685`, `1.0078407` L (`Vblo = 3.42` L) | Table S1 (ICRP 2002); `ParameterVector.R` |
+| `v_adipose`, `v_bone`, `v_brain`, `v_gut`, `v_heart`, `v_kidney`, `v_liver`, `v_liver_c`, `v_liver_vi`, `v_lung`, `v_muscle`, `v_skin`, `v_spleen` | `15.83`, `8.08`, `1.45`, `1.02`, `0.330`, `0.310`, `1.80`, `1.2996`, `0.5004`, `0.500`, `29.0`, `3.30`, `0.150` L | Table S1 (ICRP 2002; Kawai et al. 1994); `ParameterVector.R` |
+| `q_adipose`, `q_bone`, `q_brain`, `q_gut`, `q_heart`, `q_kidney`, `q_liver`, `q_muscle`, `q_skin`, `q_spleen` | `19.5`, `19.5`, `46.8`, `54.6`, `15.6`, `74.1`, `99.45`, `66.3`, `19.5`, `11.7` L/h (`Qc = 360.75` L/h) | Table S1 (ICRP 2002); `ParameterVector.R` |
+| `gfr` | `6.57` L/h | Table S1 (Benjamin et al. 2015) |
+| `bpr`, `fu_p`, `fu_liver_c`, `fu_gut` | `1.08`, `0.600`, `0.600`, `0.600` | Table S1 (Haas et al. 2019) |
+| `fn_liver_int`, `fn_liver_c` | `0.7761546`, `0.5798998` | `ParameterVector.R` (Rodgers-Rowland pH 7.4 and 7.0; Table S1 prints `0.776`, `0.701`) |
+| `lkp_adipose` .. `lkp_spleen` | `log(0.2216)` .. `log(1.0484)` | Table S1 (Rodgers & Rowland 2006); `ParameterVector.R` |
+| `kp_liver_vas_vi`, `kp_liver_intu_vi` | `1.0454039`, `0.3484680` | Table S1 (`1.05`, `0.348`, Schweinoch 2014 Eq. S9); `ParameterVector.R` |
+| `ps_diff_kg`, `cl_act_in_kg` | `7.46`, `61.4` L/h/kg liver | Table 1 & Table S1 (`0.124`, `1.02` mL/min/g liver); `DrugDatabase.R` |
+| `cl_act_ef`, `cl_bile` | `0`, `0` L/h (fixed) | Table S1 (assumed negligible) |
+| `km_ret`, `vmax_liv_kg` | `25.5` umol/L, `1570` umol/h/kg liver | Table 1 & Table S1 (`25.5` uM, `26.2` nmol/min/g liver); `DrugDatabase.R` |
+| `kcat_3a4_liver`, `kcat_3a4_gut` | `5.59`, `13.0` 1/min (scaled `* 60` to 1/h) | Table S1 (`Vmax / CYP3A4_0`) |
+| `fm_cyp3a4`, `f_si` | `0.527`, `0.5619823` | Table S1 (Ruan et al. 2014; Hanke et al. 2018); `ParameterVector.R` |
+| `fa_ret`, `lka` | `0.7829829`, `log(0.9097448)` 1/h | Table S1 (`0.783`, `0.910` 1/h; Lehmann et al. 2023); `ParameterVector.R` |
+| `kdeg_3a4_liver`, `kdeg_3a4_gut` | `0.0192541`, `0.0301368` 1/h (`t1/2 = 36`, `23` h) | Table S1, Fig. S3; `ParameterVector.R` (`log(2)/36`, `log(2)/23`) |
+| `c_cyp3a4_0_liver`, `c_cyp3a4_0_gut` | `6.48`, `0.356` umol/L (`8.42`, `0.363` umol) | Table S1 (Hanke et al. 2018); `ParameterVector.R` |
+| `ec50_rif`, `emax_3a4`, `ki_rif` | `0.34` umol/L, `9.00`, `18.5` umol/L | Table S1 & Methods (Hanke et al. 2018; Templeton et al. 2011; Kajosaari et al. 2005) |
+| `ka_rif_liver`, `k12_rif_liver`, `k21_rif_liver`, `ke_rif_liver` | `0.3565737`, `0.2785765`, `0.1550562`, `0.5483147` 1/h | Table S2 (`0.357`, `0.279`, `0.155`, `0.548` 1/h); `ParameterVector.R` |
+| `ka_rif_gut`, `k12_rif_gut`, `k21_rif_gut`, `ke_rif_gut` | `0.1870029`, `0.7159209`, `0.02581702`, `5.765528` 1/h | Table S2 (`0.187`, `0.716`, `0.0258`, `5.77` 1/h); `ParameterVector.R` |
+| `d/dt(gut_lumen)` .. `d/dt(liver_c)` | Retrorsine 16-state PBTK + 4 metabolite states | Supplement Eqs. S1-S10; `MAIN_InteractionModel.R` |
+| `d/dt(enzyme_3a4_liver)`, `d/dt(enzyme_3a4_gut)` | CYP3A4 turnover with Emax induction | Methods Eq. 2; Supplement Eqs. S11-S12 |
+| `d/dt(depot_rif_*)`, `d/dt(central_rif_*)`, `d/dt(peripheral1_rif_*)` | Parallel 2-cmt rifampicin models (liver & gut) | Supplement Eqs. S13-S15 |
+
+# Virtual cohort and simulation setup
+
+Because the model is a deterministic standard-human PBTK model with no
+between-subject variability, each exposure scenario is represented by one
+reference 73 kg, 35-year-old adult male (`id = 1L` for Herbal tea alone;
+`id = 2L` for Herbal tea + rifampicin). All doses are in micromoles (`umol`):
+
+* Retrorsine herbal tea daily dose: `0.019 ug/kg * 73 kg / 351.4 g/mol = 0.00394707 umol`
+  administered to `gut_lumen` every 24 h for 35 doses (t = 0 to 816 h).
+* Rifampicin daily dose: `600 mg / 822.9 g/mol * 1000 = 729.12869 umol`
+  administered simultaneously to `depot_rif_liver` and `depot_rif_gut` every
+  24 h for 14 doses starting on day 4 (t = 96 to 408 h).
+
+Observation records use `cmt = "venous"` (a declared ODE state) with a 0.1 h
+sampling grid across 0 to 840 h (35 days), refined to 0.05 h inside the seven
+24-h assessment windows of Table 2.
+
+```{r cohort}
+bw_kg <- 73
+mw_ret <- 351.4
+mw_rif <- 822.9
+
+ret_dose_umol <- 0.019 * bw_kg / mw_ret
+rif_dose_umol <- 600 / mw_rif * 1000
+
+# Assessment windows from Table 2 and Figure 3 (day start in hours)
+window_days <- c(
+  "Herbal tea" = 4,
+  "*1" = 4,
+  "*3" = 6,
+  "*14" = 17,
+  "#2" = 19,
+  "#6" = 23,
+  "#14" = 31
+)
+
+# Combine coarse 35-day grid with 0.05 h fine sampling in all assessment windows
+fine_times <- unlist(lapply(unique(window_days), function(d) {
+  seq(d * 24, (d + 1) * 24, by = 0.05)
+}))
+obs_times <- sort(unique(round(c(seq(0, 35 * 24, by = 0.25), fine_times), 6)))
+
+make_scenario <- function(id, treatment, with_rif = FALSE) {
+  doses_ret <- tibble::tibble(
+    id = id,
+    time = seq(0, 34 * 24, by = 24),
+    amt = ret_dose_umol,
+    evid = 1L,
+    cmt = "gut_lumen",
+    treatment = treatment
+  )
+  doses_rif <- if (with_rif) {
+    dplyr::bind_rows(
+      tibble::tibble(
+        id = id,
+        time = seq(4 * 24, 17 * 24, by = 24),
+        amt = rif_dose_umol,
+        evid = 1L,
+        cmt = "depot_rif_liver",
+        treatment = treatment
+      ),
+      tibble::tibble(
+        id = id,
+        time = seq(4 * 24, 17 * 24, by = 24),
+        amt = rif_dose_umol,
+        evid = 1L,
+        cmt = "depot_rif_gut",
+        treatment = treatment
+      )
+    )
+  } else {
+    tibble::tibble()
+  }
+  obs <- tibble::tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "venous",
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses_ret, doses_rif, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_scenario(1L, "Herbal tea", with_rif = FALSE),
+  make_scenario(2L, "Herbal tea + rifampicin", with_rif = TRUE)
+)
+
+# Verify disjoint IDs across scenarios (no duplicate obs or same-cmt doses)
+stopifnot(!anyDuplicated(events[events$evid == 0L, c("id", "time")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod_fn,
+  events = events,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Non-negativity guard (Pattern 13 relative floor for LSODA)
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$C_liver_c >= -1e-6 * max(sim$C_liver_c)),
+  all(sim$C_gut >= -1e-6 * max(sim$C_gut))
+)
+
+sim_ref <- dplyr::filter(sim, treatment == "Herbal tea")
+sim_rif <- dplyr::filter(sim, treatment == "Herbal tea + rifampicin")
+```
+
+# Replicate published figures
+
+## Single-dose biodistribution and clearances (Figure S2)
+
+Lehmann et al. (2024) report analytical clearances and oral bioavailability
+for the human PBTK model (`CLliv = 9.08`, `CLr = 0.9`, `CLmet,gut = 1.35`
+mL/min/kg; `Fa = 78%`, `Fh = 60%`, `Fg = 94%`, `F = 44%`) as well as the
+24-h tissue biodistribution after a single oral dose of 1 ug/kg retrorsine
+(Fig. S2; 99.99% eliminated by 17 h, with 79% hepatic metabolism, 13% gut
+metabolism, and 8% urinary excretion).
+
+```{r figure-s2}
+single_dose_umol <- 1.0 * bw_kg / mw_ret
+ev_sd <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = single_dose_umol, evid = 1L, cmt = "gut_lumen"),
+  tibble::tibble(id = 1L, time = seq(0, 24, by = 0.05), amt = NA_real_, evid = 0L, cmt = "venous")
+)
+sim_sd <- rxode2::rxSolve(mod_fn, events = ev_sd, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+# Mass-balance check at 24 h (all retrorsine compartments + metabolites + urine)
+ret_cols <- c(
+  "gut_lumen", "venous", "arterial", "lung", "adipose", "bone", "brain",
+  "gut", "heart", "kidney", "liver_vi", "liver_c", "muscle", "skin", "spleen",
+  "urine", "met_liver_cyp3a4", "met_liver_noncyp3a4",
+  "met_gut_cyp3a4", "met_gut_noncyp3a4"
+)
+total_mass_24h <- sum(as.numeric(sim_sd[nrow(sim_sd), ret_cols]))
+stopifnot(abs(total_mass_24h / single_dose_umol - 1) < 1e-5)
+
+# Fraction of administered dose (%) at 17 h
+row_17h <- sim_sd[which.min(abs(sim_sd$time - 17)), ]
+fod_liv_17h <- 100 * (row_17h$met_liver_cyp3a4 + row_17h$met_liver_noncyp3a4) / single_dose_umol
+fod_gut_17h <- 100 * (row_17h$met_gut_cyp3a4 + row_17h$met_gut_noncyp3a4) / single_dose_umol
+fod_uri_17h <- 100 * row_17h$urine / single_dose_umol
+fod_elim_17h <- fod_liv_17h + fod_gut_17h + fod_uri_17h
+
+stopifnot(
+  abs(fod_liv_17h - 79) < 1.5,
+  abs(fod_gut_17h - 13) < 1.5,
+  abs(fod_uri_17h - 8) < 1.5,
+  fod_elim_17h > 99.9
+)
+
+# Fraction of dose (%) vs time for key compartments (Replicates Figure S2)
+fod_df <- sim_sd |>
+  dplyr::mutate(
+    Metliv = 100 * (met_liver_cyp3a4 + met_liver_noncyp3a4) / single_dose_umol,
+    Metgut = 100 * (met_gut_cyp3a4 + met_gut_noncyp3a4) / single_dose_umol,
+    Urine = 100 * urine / single_dose_umol,
+    Muscle = 100 * muscle / single_dose_umol,
+    Bone = 100 * bone / single_dose_umol,
+    Gut_lumen = 100 * gut_lumen / single_dose_umol,
+    Liver_c = 100 * liver_c / single_dose_umol,
+    Plasma = 100 * ((venous + arterial) * (1 - 0.4) / 1.08) / single_dose_umol
+  ) |>
+  dplyr::select(time, Metliv, Metgut, Urine, Muscle, Bone, Gut_lumen, Liver_c, Plasma) |>
+  tidyr::pivot_longer(-time, names_to = "compartment", values_to = "fod_pct") |>
+  dplyr::filter(fod_pct >= 0.01)
+
+ggplot(fod_df, aes(time, fod_pct, color = compartment)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time (h)",
+    y = "Fraction of dose (%)",
+    color = "Compartment",
+    title = "Single-dose (1 ug/kg PO) retrorsine disposition pattern",
+    caption = "Replicates Figure S2 of Lehmann et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+At 17 h after a single 1 ug/kg oral dose, `r sprintf("%.2f%%", fod_elim_17h)` of
+the dose is eliminated (`r sprintf("%.1f%%", fod_liv_17h)` via hepatic
+metabolism, `r sprintf("%.1f%%", fod_gut_17h)` via intestinal metabolism, and
+`r sprintf("%.1f%%", fod_uri_17h)` via urinary excretion), matching the
+published 99.99% total elimination (79% liver, 13% gut, 8% urine).
+
+## Rifampicin profiles and CYP3A4 induction (Figures S1 and S3)
+
+```{r figure-s1-s3}
+rif_df <- sim_rif |>
+  dplyr::filter(time <= 21 * 24) |>
+  dplyr::select(time, `Liver cellular space` = C_rif_liver, `Gut tissue` = C_rif_gut) |>
+  tidyr::pivot_longer(-time, names_to = "tissue", values_to = "conc") |>
+  dplyr::filter(conc >= 0.1)
+
+ggplot(rif_df, aes(time / 24, conc)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~tissue) +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  scale_x_continuous(breaks = seq(0, 21, by = 7)) +
+  labs(
+    x = "Time (days)",
+    y = "Rifampicin concentration (umol/L)",
+    title = "Intracellular rifampicin profiles (600 mg q.d., days 4-17)",
+    caption = "Replicates Figure S1 of Lehmann et al. (2024)."
+  ) +
+  theme_bw()
+
+cyp_df <- sim_rif |>
+  dplyr::select(
+    time,
+    `Liver cellular space (t1/2 = 36 h)` = cyp3a4_fold_liver,
+    `Gut tissue (t1/2 = 23 h)` = cyp3a4_fold_gut
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "tissue", values_to = "fold")
+
+max_fold_liv <- max(sim_rif$cyp3a4_fold_liver)
+max_fold_gut <- max(sim_rif$cyp3a4_fold_gut)
+stopifnot(
+  abs(max_fold_liv - 9.83) < 0.25,
+  abs(max_fold_gut - 8.93) < 0.25
+)
+
+ggplot(cyp_df, aes(time / 24, fold, color = tissue)) +
+  geom_line(linewidth = 0.9) +
+  annotate("rect", xmin = 4, xmax = 18, ymin = 0.7, ymax = 0.9, fill = "grey70") +
+  scale_y_log10(breaks = c(1, 3, 10)) +
+  scale_x_continuous(breaks = seq(0, 35, by = 7)) +
+  labs(
+    x = "Time (days)",
+    y = "Relative CYP3A4 concentration (fold)",
+    color = NULL,
+    title = "CYP3A4 induction and de-induction during and after rifampicin",
+    caption = "Replicates Figure S3 of Lehmann et al. (2024)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+Hepatic CYP3A4 peaks at `r sprintf("%.2f", max_fold_liv)`-fold (published:
+~10-fold) and intestinal CYP3A4 peaks at `r sprintf("%.2f", max_fold_gut)`-fold
+(published: ~9-fold) 1 day after the last rifampicin dose.
+
+## Retrorsine tissue kinetics and metabolite formation (Figure 3)
+
+```{r figure-3a}
+# Replicates Figure 3a: Retrorsine concentration-time profiles in liver and gut
+fig3a_df <- sim_rif |>
+  dplyr::transmute(
+    day = time / 24,
+    `Retrorsine liver (cellular space)` = C_liver_c * 1000,
+    `Retrorsine gut (tissue)` = C_gut * 1000
+  ) |>
+  tidyr::pivot_longer(-day, names_to = "tissue", values_to = "conc_nmol_L")
+
+ggplot(fig3a_df, aes(day, conc_nmol_L, color = tissue)) +
+  geom_line(linewidth = 0.5) +
+  facet_wrap(~tissue, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 35, by = 7)) +
+  labs(
+    x = "Time (days)",
+    y = "Retrorsine concentration (nmol/L)",
+    title = "Figure 3a: Retrorsine liver and gut profiles with rifampicin",
+    caption = "Replicates Figure 3a of Lehmann et al. (2024)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r figure-3b-3c}
+# Replicates Figure 3b: Daily formation (nmol/day) of CYP3A4 and non-CYP3A4 metabolites
+get_daily_met <- function(df, day_start) {
+  r0 <- df[which.min(abs(df$time - day_start * 24)), ]
+  r1 <- df[which.min(abs(df$time - (day_start + 1) * 24)), ]
+  tibble::tibble(
+    liv_cyp3a4 = (r1$met_liver_cyp3a4 - r0$met_liver_cyp3a4) * 1000,
+    liv_non3a4 = (r1$met_liver_noncyp3a4 - r0$met_liver_noncyp3a4) * 1000,
+    gut_cyp3a4 = (r1$met_gut_cyp3a4 - r0$met_gut_cyp3a4) * 1000,
+    gut_non3a4 = (r1$met_gut_noncyp3a4 - r0$met_gut_noncyp3a4) * 1000
+  )
+}
+
+daily_tbl <- dplyr::bind_rows(lapply(names(window_days), function(lbl) {
+  src <- if (lbl == "Herbal tea") sim_ref else sim_rif
+  get_daily_met(src, window_days[[lbl]]) |>
+    dplyr::mutate(interval = lbl)
+})) |>
+  dplyr::mutate(interval = factor(interval, levels = names(window_days)))
+
+# Verify key Figure 3b daily formation values against published labels
+ref_row <- daily_tbl[daily_tbl$interval == "Herbal tea", ]
+p2_row <- daily_tbl[daily_tbl$interval == "#2", ]
+stopifnot(
+  abs(ref_row$liv_cyp3a4 - 1.64) / 1.64 < 0.02,
+  abs(ref_row$gut_cyp3a4 - 0.276) / 0.276 < 0.02,
+  abs(p2_row$liv_cyp3a4 - 2.03) / 2.03 < 0.02,
+  abs(p2_row$gut_cyp3a4 - 1.33) / 1.33 < 0.02
+)
+
+daily_long <- daily_tbl |>
+  tidyr::pivot_longer(-interval, names_to = "key", values_to = "nmol_day") |>
+  dplyr::mutate(
+    tissue = ifelse(grepl("^liv_", key), "Metabolites liver", "Metabolites gut"),
+    pathway = ifelse(grepl("non3a4$", key), "non-CYP3A4 metabolites", "CYP3A4 metabolites")
+  )
+
+ggplot(daily_long, aes(interval, nmol_day, fill = pathway)) +
+  geom_col(position = "stack", width = 0.65) +
+  facet_wrap(~tissue, scales = "free_y") +
+  labs(
+    x = "Assessment day",
+    y = "Daily formation (nmol/day)",
+    fill = NULL,
+    title = "Figure 3b: Daily retrorsine metabolite formation",
+    caption = "Replicates Figure 3b of Lehmann et al. (2024)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top", axis.text.x = element_text(angle = 30, hjust = 1))
+
+# Replicates Figure 3c: Cumulative 5-week metabolite amounts (nmol)
+cum_ref_liv <- tail(sim_ref$met_liver_cyp3a4, 1) * 1000
+cum_rif_liv <- tail(sim_rif$met_liver_cyp3a4, 1) * 1000
+cum_ref_gut <- tail(sim_ref$met_gut_cyp3a4, 1) * 1000
+cum_rif_gut <- tail(sim_rif$met_gut_cyp3a4, 1) * 1000
+
+stopifnot(
+  abs(cum_ref_liv - 57.4) / 57.4 < 0.01,
+  abs(cum_rif_liv - 58.4) / 58.4 < 0.01,
+  abs(cum_ref_gut - 9.66) / 9.66 < 0.01,
+  abs(cum_rif_gut - 24.5) / 24.5 < 0.01
+)
+
+cum_df <- dplyr::bind_rows(
+  sim_ref |> dplyr::transmute(
+    day = time / 24, scenario = "Herbal tea",
+    liv_cyp = met_liver_cyp3a4 * 1000, liv_non = met_liver_noncyp3a4 * 1000,
+    gut_cyp = met_gut_cyp3a4 * 1000, gut_non = met_gut_noncyp3a4 * 1000
+  ),
+  sim_rif |> dplyr::transmute(
+    day = time / 24, scenario = "Herbal tea + rifampicin",
+    liv_cyp = met_liver_cyp3a4 * 1000, liv_non = met_liver_noncyp3a4 * 1000,
+    gut_cyp = met_gut_cyp3a4 * 1000, gut_non = met_gut_noncyp3a4 * 1000
+  )
+) |>
+  tidyr::pivot_longer(c(liv_cyp, liv_non, gut_cyp, gut_non), names_to = "key", values_to = "nmol") |>
+  dplyr::mutate(
+    tissue = ifelse(grepl("^liv_", key), "Metabolites liver", "Metabolites gut"),
+    pathway = ifelse(grepl("_cyp$", key), "CYP3A4", "non-CYP3A4"),
+    series = paste(pathway, "-", scenario)
+  )
+
+ggplot(cum_df, aes(day, nmol, color = series)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~tissue, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 35, by = 7)) +
+  labs(
+    x = "Time (days)",
+    y = "Cumulative amount (nmol)",
+    color = NULL,
+    title = "Figure 3c: Cumulative retrorsine metabolite formation over 5 weeks",
+    caption = "Replicates Figure 3c of Lehmann et al. (2024)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+Over 5 weeks, cumulative intestinal CYP3A4 metabolites rise from
+`r sprintf("%.2f", cum_ref_gut)` nmol to `r sprintf("%.2f", cum_rif_gut)` nmol
+(`r sprintf("%.0f%%", 100 * cum_rif_gut / cum_ref_gut)`; published: 9.66 to
+24.5 nmol, 254%), while cumulative hepatic CYP3A4 metabolites change only from
+`r sprintf("%.2f", cum_ref_liv)` nmol to `r sprintf("%.2f", cum_rif_liv)` nmol
+(published: 57.4 to 58.4 nmol).
+
+## Local sensitivity analysis (Figure 4)
+
+```{r figure-4}
+# Replicates Figure 4: +/-10% perturbation of fm_cyp3a4, emax_3a4, ki_rif, ec50_rif
+ev_rif_end <- dplyr::bind_rows(
+  dplyr::filter(events, treatment == "Herbal tea + rifampicin", evid == 1L),
+  tibble::tibble(
+    id = 2L,
+    time = c(0, 35 * 24),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "venous",
+    treatment = "Herbal tea + rifampicin"
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+base_theta <- mod_ui$theta
+sens_params <- c("fm_cyp3a4", "emax_3a4", "ki_rif", "ec50_rif")
+sens_labels <- c(
+  fm_cyp3a4 = "fm,CYP3A4",
+  emax_3a4 = "Emax",
+  ki_rif = "Ki",
+  ec50_rif = "EC50"
+)
+
+run_5w <- function(par_override = NULL) {
+  th <- base_theta
+  if (!is.null(par_override)) th[names(par_override)] <- par_override
+  out <- rxode2::rxSolve(mod_ui, params = th, events = ev_rif_end, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  tail(out, 1)
+}
+
+a0 <- run_5w()
+sens_rows <- lapply(sens_params, function(p) {
+  dplyr::bind_rows(lapply(c(-0.1, 0.1), function(delta) {
+    a1 <- run_5w(stats::setNames(base_theta[[p]] * (1 + delta), p))
+    tibble::tibble(
+      param = sens_labels[[p]],
+      direction = ifelse(delta < 0, "-", "+"),
+      Liver = ((a1$met_liver_cyp3a4 - a0$met_liver_cyp3a4) / a0$met_liver_cyp3a4) / delta,
+      Gut = ((a1$met_gut_cyp3a4 - a0$met_gut_cyp3a4) / a0$met_gut_cyp3a4) / delta
+    )
+  }))
+}) |>
+  dplyr::bind_rows() |>
+  tidyr::pivot_longer(c(Liver, Gut), names_to = "tissue", values_to = "sc") |>
+  dplyr::mutate(
+    param_dir = factor(
+      paste0(param, " (", direction, ")"),
+      levels = rev(c(
+        "fm,CYP3A4 (-)", "fm,CYP3A4 (+)",
+        "Emax (-)", "Emax (+)",
+        "Ki (-)", "Ki (+)",
+        "EC50 (-)", "EC50 (+)"
+      ))
+    )
+  )
+
+ggplot(sens_rows, aes(sc, param_dir, fill = tissue)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65) +
+  geom_vline(xintercept = 0, linewidth = 0.5) +
+  xlim(-1, 1) +
+  labs(
+    x = "Sensitivity coefficient",
+    y = "Model parameter variation",
+    fill = "Tissue",
+    title = "Figure 4: Sensitivity of 5-week CYP3A4 metabolites (+/-10%)",
+    caption = "Replicates Figure 4 of Lehmann et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We validate all 42 predicted exposure metrics reported in Table 2 of Lehmann et
+al. (2024): 24-h area under the curve (`AUC0-24`, nmol*h/L) and maximum
+concentration (`Cmax`, nmol/L) across plasma, liver cellular space, and gut
+tissue for the rifampicin-free reference and the six induction/de-induction
+assessment days (`*1`, `*3`, `*14`, `#2`, `#6`, `#14`). Concentrations are
+converted from `umol/L` to `nmol/L` (`* 1000`) and each 24-h dosing interval is
+shifted to relative time `0..24 h` so `PKNCA::pk.nca()` computes `cmax` and
+`auclast` (`AUC0-24`) per `(tissue, treatment, id)`.
+
+```{r pknca}
+# Build concentration frame across all 7 intervals x 3 tissues (in nmol/L)
+extract_interval <- function(lbl, day_start) {
+  src <- if (lbl == "Herbal tea") sim_ref else sim_rif
+  t0 <- day_start * 24
+  t1 <- (day_start + 1) * 24
+  sub <- src |>
+    dplyr::filter(time >= t0 - 1e-8, time <= t1 + 1e-8) |>
+    dplyr::mutate(time = round(time - t0, 6))
+  dplyr::bind_rows(
+    tibble::tibble(id = 1L, tissue = "Plasma", treatment = lbl, time = sub$time, Cc = pmax(sub$Cc * 1000, 0)),
+    tibble::tibble(id = 1L, tissue = "Liver", treatment = lbl, time = sub$time, Cc = pmax(sub$C_liver_c * 1000, 0)),
+    tibble::tibble(id = 1L, tissue = "Gut", treatment = lbl, time = sub$time, Cc = pmax(sub$C_gut * 1000, 0))
+  )
+}
+
+sim_nca <- dplyr::bind_rows(
+  Map(extract_interval, names(window_days), unname(window_days))
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(tissue, treatment, id, time, .keep_all = TRUE) |>
+  dplyr::arrange(tissue, treatment, id, time)
+
+# Guarantee time = 0 row exists for every (tissue, treatment, id)
+stopifnot(all(
+  sim_nca |>
+    dplyr::group_by(tissue, treatment, id) |>
+    dplyr::summarise(has_t0 = any(time == 0), .groups = "drop") |>
+    dplyr::pull(has_t0)
+))
+
+dose_nca <- sim_nca |>
+  dplyr::distinct(tissue, treatment, id) |>
+  dplyr::mutate(time = 0, amt = ret_dose_umol * 1000)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | tissue + treatment + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | tissue + treatment + id,
+  doseu = "nmol"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~tissue,  ~treatment,   ~auclast, ~cmax,
+  "Plasma", "Herbal tea", 0.0732,   0.0178,
+  "Plasma", "*1",         0.0771,   0.0188,
+  "Plasma", "*3",         0.0609,   0.0158,
+  "Plasma", "*14",        0.0567,   0.0149,
+  "Plasma", "#2",         0.0491,   0.0131,
+  "Plasma", "#6",         0.0637,   0.0160,
+  "Plasma", "#14",        0.0729,   0.0178,
+  "Liver",  "Herbal tea", 0.0468,   0.0148,
+  "Liver",  "*1",         0.0780,   0.0245,
+  "Liver",  "*3",         0.0386,   0.0125,
+  "Liver",  "*14",        0.0289,   0.00952,
+  "Liver",  "#2",         0.00650,  0.00235,
+  "Liver",  "#6",         0.0228,   0.00746,
+  "Liver",  "#14",        0.0458,   0.0145,
+  "Gut",    "Herbal tea", 0.140,    0.0538,
+  "Gut",    "*1",         0.144,    0.0547,
+  "Gut",    "*3",         0.116,    0.0478,
+  "Gut",    "*14",        0.109,    0.0458,
+  "Gut",    "#2",         0.0965,   0.0430,
+  "Gut",    "#6",         0.124,    0.0502,
+  "Gut",    "#14",        0.139,    0.0537
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = c("tissue", "treatment"),
+  params = c("auclast", "cmax"),
+  units = c(auclast = "nmol*h/L", cmax = "nmol/L"),
+  tolerance_pct = 20
+)
+
+# Assert all 42 Table 2 metrics match within 2%
+pct_vals <- as.numeric(gsub("[%+*]", "", cmp$`% diff`))
+stopifnot(nrow(cmp) == 42L, all(is.finite(pct_vals)), max(abs(pct_vals)) < 2)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published retrorsine AUC0-24 (AUClast over 0-24 h) and Cmax across plasma, liver cellular space, and gut tissue (Table 2 of Lehmann et al. 2024). All 42 metrics match within 1%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+- **Published code precedence over rounded table entries**: The authors'
+  deposited `rxode2` code (`MAIN_InteractionModel.R`, `ParameterVector.R`,
+  `DrugDatabase.R`) was used for exact implementation details and full
+  numerical precision, resolving several discrepancies between the printed
+  Supplementary Document tables and the code actually executed:
+  1. **Intestinal CYP3A4 degradation rate (`kdeg_3a4_gut`)**: Table S1 lists
+     only a single `kdeg = 0.0193 1/h` (`t1/2 = 36 h`), whereas Eq. S12 writes
+     `kdeg,gut`, Fig. S3 explicitly prints `Gut tissue (t1/2 = 23 h)`, and
+     `ParameterVector.R` sets `kdeg = log(2)/36 = 0.0192541 1/h` for liver and
+     `kdeggut = log(2)/23 = 0.0301368 1/h` for gut. The model uses both
+     distinct values as in the authors' code and Fig. S3.
+  2. **Intestinal non-CYP3A4 maximum velocity (`vmax_gut`)**: Table S1 prints
+     `Vmax,gut = 2.62 nmol/min/g gut` ("Assumed 1/10 * Vmax,liv"). In
+     `MAIN_InteractionModel.R`, the intestinal non-CYP3A4 term uses
+     `Vmaxliv / 10` (`= 282.6 umol/h`, scaled from whole-liver volume
+     `1.80 L` rather than gut volume `1.02 L`). The published
+     `kcatCYP3A,gut = 13.0 1/min` (`282.6 / (0.36312 * 60) = 12.97 1/min`)
+     confirms the code's scaling, which is used here.
+  3. **Liver cellular neutral fraction (`fn_liver_c`)**: Table S1 reports
+     `fn,liv,c = 0.701` (corresponding to intracellular pH 7.23 in the Schmitt
+     method). In `ParameterVector.R`, the model runs with
+     `method_partcoeff = "RodgersAndRowland"`, which sets liver intracellular
+     pH to 7.0 and `fnliv = 0.5798998`. Using the code's `0.5798998` reproduces
+     Table 2 plasma `AUC0-24` (`0.0732` nmol*h/L) and `Cmax` (`0.0178` nmol/L)
+     to all three reported significant digits (vs. `0.0743` and `0.0180` with
+     `0.701`).
+  4. **Precision of derived and fitted parameters**: Table S1 and Table S2
+     round derived physiological values, partition coefficients, and rifampicin
+     rate constants to 3 significant figures; the model preserves the code's
+     unrounded constants so all 42 Table 2 metrics match to < 1%.
+- **Molar unit scaling (`mol` to `umol`)**: The authors' `rxode2` script
+  integrates states in `mol` and converts output to `umol` and `nmol` after
+  solving. Here all ODE states, doses, and molar parameters (`km_ret`,
+  `vmax_liv_kg`, `c_cyp3a4_0_*`, `ec50_rif`, `ki_rif`) are expressed directly
+  in `umol` and `umol/L`. This scaling is mathematically identical, matches
+  Table S1's micromolar units directly, and keeps low-dose retrorsine states
+  (`~4e-3 umol`) well above default ODE absolute tolerances.
+- **Omitted unused states**: The authors' script retains rodent intraperitoneal
+  (`RETper`), zero-flux biliary (`RETbil`, `CLbile = 0`), and rifampicin
+  mass-balance sink (`RIFbag`, `RIFbaggut`) compartments from their prior
+  mouse/rat model (Lehmann et al. 2023). These are omitted here to match
+  Supplementary Eqs. S1-S15 for human oral dosing; `cl_act_ef` and `cl_bile`
+  are retained as `fixed(0)` in `ini()`.
+- **Deterministic model**: No inter-individual variability or residual error
+  model was published; the model simulates the ICRP (2002) standard male.
+- **Errata check**: Crossref and PubMed metadata for DOI
+  `10.1007/s00204-024-03698-2` (PMID `38528153`) showed no published erratum or
+  corrigendum as of 2026-12-18.

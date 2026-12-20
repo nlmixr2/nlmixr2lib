@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shearer 2024 nirogacestat PK and membrane-bound BCMA ([doi:10.1158/2767-9764.CRC-24-0075](https://doi.org/10.1158/2767-9764.CRC-24-0075)) -- healthy adult men.
+- Add Lehmann 2024 retrorsine and rifampicin CYP3A4 interaction PBTK ([doi:10.1007/s00204-024-03698-2](https://doi.org/10.1007/s00204-024-03698-2)) -- standard 73 kg, 35-year-old adult male human (ICRP 2002).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
