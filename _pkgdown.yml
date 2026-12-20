@@ -4628,6 +4628,8 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "Golimumab (Xu 2009)"
+        href: articles/Xu_2009_golimumab.html
       - text: "Gprc5dbcmacart 41BB invitro (Su 2025)"
         href: articles/Su_2025_dual_targeted_cart.html
       - text: "Gprc5dbcmacart CD28 invitro (Su 2025)"
@@ -14921,6 +14923,7 @@ articles:
   - articles/Xie_2025_midazolam
   - articles/Xiong_2021_tepotinib
   - articles/Xiong_2022_tepotinib
+  - articles/Xu_2009_golimumab
   - articles/Xu_2011_sirukumab
   - articles/Xu_2013_ranibizumab
   - articles/Xu_2017_daptomycin
