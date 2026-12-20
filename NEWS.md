@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Marstrand-Joergensen 2024 levetiracetam brain SV2A occupancy by [11C]UCB-J PET ([doi:10.1007/s00259-024-06759-x](https://doi.org/10.1007/s00259-024-06759-x)) -- healthy adults.
+- Add Chen 2024 olanzapine ([doi:10.3389/fphar.2024.1444169](https://doi.org/10.3389/fphar.2024.1444169)) -- Chinese patients with bipolar disorder, with and without concomitant quetiapine.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
