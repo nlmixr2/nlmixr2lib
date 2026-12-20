@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Storset 2014 tacrolimus, hematocrit-standardised ([doi:10.1007/s00228-013-1584-7](https://doi.org/10.1007/s00228-013-1584-7)) -- adult kidney-transplant recipients.
+- Add Bartelink 2022 erlotinib, afatinib and osimertinib steady-state tissue-distribution PBPK ([doi:10.3390/ph15070796](https://doi.org/10.3390/ph15070796)) -- adults with advanced-stage EGFR-mutated NSCLC imaged with radiolabelled TKI PET microdoses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

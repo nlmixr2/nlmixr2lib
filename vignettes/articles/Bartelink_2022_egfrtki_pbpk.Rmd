@@ -1,0 +1,409 @@
+---
+title: "Erlotinib, afatinib and osimertinib PET tissue distribution PBPK (Bartelink 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Erlotinib, afatinib and osimertinib PET tissue distribution PBPK (Bartelink 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+drugs <- c("erlotinib", "afatinib", "osimertinib")
+model_names <- paste0("Bartelink_2022_", drugs, "_pbpk")
+ui_erl <- rxode2::rxode(readModelDb(model_names[1]))
+cat("* Citation: ", ui_erl$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.3390/ph15070796>\n")
+cat("* Supplement: <https://www.mdpi.com/article/10.3390/ph15070796/s1>\n")
+cat("* Models: `", paste(model_names, collapse = "`, `"), "`\n", sep = "")
+```
+
+Bartelink 2022 asks why three radiolabelled EGFR tyrosine kinase inhibitors
+give such different PET image quality in non-small cell lung cancer:
+[11C]erlotinib shows the tumor well against the surrounding lung, while
+[11C]osimertinib shows it *darker* than the lung. The authors predict each
+tracer's steady-state tissue-to-blood ratio (pTBR) from its physicochemical
+properties with the Rodgers and Rowland tissue-composition equations and add
+four extensions: intracellular EGFR binding, lysosomal sequestration,
+immune deprivation of the tumor and an acidified tumor extracellular water.
+The tumor-to-lung contrast is then `pTBR tumor / pTBR lung`.
+
+There are no differential equations. The model is a set of algebraic
+partition-coefficient equations evaluated once per drug, with two variants:
+
+* **Model 1** (weak bases; erlotinib, pKa 5.5): water, lipid and albumin binding.
+* **Model 2** (moderate-to-strong bases; afatinib pKa 8.2, osimertinib pKa
+  9.0): water, lipid and acidic-phospholipid binding plus lysosomal
+  sequestration resolved per lung cell type.
+
+Each drug is an independent prediction from its own inputs, so each is
+packaged as its own model. All three share this article.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm))$population)
+data.frame(
+  Tracer = c("[11C]erlotinib", "[18F]afatinib", "[11C]osimertinib"),
+  Patients = vapply(pop, `[[`, integer(1), "n_subjects"),
+  `Age` = vapply(pop, `[[`, character(1), "age_range"),
+  `Female (%)` = vapply(pop, `[[`, numeric(1), "sex_female_pct"),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+The PET data come from 19 patients with advanced-stage EGFR-mutated NSCLC
+who had not been treated with the drug they were scanned with (Supplemental
+Materials S-VI; main-text section 4.2). Each received one intravenous
+microdose and a static whole-body PET/CT 40-60 min later. Regions of interest
+were spleen, kidney, tumor, contralateral lung and vertebra (bone), plus brain
+for afatinib and osimertinib. The models were **not fitted** to these data.
+The observed ratios serve only as an external check (main-text Table 2),
+which this article reproduces below. The same information is available
+programmatically, for example `readModelDb("Bartelink_2022_afatinib_pbpk")()$population`.
+
+# Source trace
+
+Every value has an in-file comment in
+`inst/modeldb/specificDrugs/Bartelink_2022_<drug>_pbpk.R`. "S-" refers to the
+Supplemental Materials.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `logp` (erlotinib / afatinib / osimertinib) | 3.3 / 3.6 / 3.2 | Table 3, compound-specific parameters |
+| `pka` | 5.5 / 8.2 / 9.0 | Table 3 |
+| `bp` (blood:plasma) | 0.95 / 1.27 / 0.79 | Table 3 |
+| `kd` (wild-type EGFR, nM) | 2164 / 2 / 155 | Table 3 |
+| `fu` | 0.088 / 0.095 / 0.017 | Table 3 |
+| `hct` | 0.45 | Table 3 footnote 4 |
+| `ph_plasma`, `ph_iw`, `ph_lys` | 7.4, 7.0, 5.3 | Table 3 footnote 3 |
+| `ph_bc` (red-cell water) | 7.22 | Table 3 footnote 3 (printed "Lung pHew"; see Assumptions) |
+| `ph_ew_tumor` | 6.7 | Table 3 tumor-specific row; Methods 4.7 |
+| `fperf_tumor` | 1 | Table 3 footnote (Fperf 1; Fvasc 0.36 is a sensitivity case) |
+| Tissue `fnl`, `fnp`, `few`, `fiw`, `flys`, `ap`, albumin ratio, `egfr` | per tissue | Table 3, tissue-specific input parameters |
+| Red-cell `fnl`, `fnp`, `fiw`, `ap` | 0.0017, 0.0029, 0.60, 0.50 | Table 3, "Blood cells" row |
+| Lung cell types (Fcell, Flys, pH lysosome) | macrophages 0.041, 0.078, 4.75; type II 0.083, 0.03, 5.1; residual 0.88, 0.01, 5.1 | Table 3, lung-specific parameters |
+| Tumor cell type | residual cells only: 1, 0.01, 5.1 | Table 3, tumor-specific parameters; S-III note 9 |
+| Ionisation, IW, EW, lipid terms | `(1 + 10^(pKa - pHiw)) / (1 + 10^(pKa - pHp)) * fiw`, ... | S-I a-e |
+| Kpu, model 1 | IW + EW + lipids + Ka,albumin x albumin ratio | S-II Eq 1 |
+| Ka,albumin | `1/fu - 1` (plasma lipid term omitted) | S-II Eq 3 |
+| EGFR binding | `[EGFR] / Kd * xiw * fiw` | S-II Eq 2, S-III Eq 6, S-V Vb |
+| Kpu, model 2 | IW + EW + acidic phospholipids + lipids | S-III Eq 5 |
+| Kpu,lys | pH trapping + lysosomal-membrane AP- + lipids | S-III Eq 7 |
+| Ka,AP- and Kpu,bc | from blood:plasma ratio, haematocrit, fu | S-III Eq 8-9 |
+| pTBR | `Fperf * (Kpu + EGFR + xiw * sum(Kpu,lys * Flys * Fcell)) * fu / B:P` | S-II Eq 4, S-III Eq 10 |
+| Tumor extracellular pH | EW term (and, model 1, albumin term) x `(1 + 10^(pKa - 6.7)) / (1 + 10^(pKa - 7.4))` | S-V Eq 3-8 |
+
+# Checks against the paper
+
+```{r helpers}
+tissues <- c("brain", "lung", "spleen", "kidney", "bone", "tumor")
+solve_drug <- function(drug, params = NULL) {
+  mod <- readModelDb(paste0("Bartelink_2022_", drug, "_pbpk"))
+  ev <- data.frame(id = 1, time = 0, evid = 0)
+  as.data.frame(rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame"))
+}
+pred_tbr <- function(drug, params = NULL) {
+  s <- solve_drug(drug, params)
+  data.frame(drug = drug, tissue = tissues, pred = unlist(s[1, paste0("kp_", tissues)]))
+}
+final <- lapply(drugs, solve_drug)
+names(final) <- drugs
+```
+
+## Tissue-to-blood ratios (Table 2 and Figure 2D)
+
+Main-text Table 2 prints the predicted and the PET-observed ratio for every
+tissue. Erlotinib brain is predicted but was outside the PET field of view.
+
+```{r table2}
+table2 <- tribble(
+  ~drug, ~tissue, ~paper, ~obs, ~obs_sd,
+  "erlotinib", "brain", 0.13, NA, NA,
+  "erlotinib", "lung", 0.28, 0.51, 0.2,
+  "erlotinib", "spleen", 0.17, 1.46, 0.4,
+  "erlotinib", "kidney", 0.21, 1.69, 0.6,
+  "erlotinib", "bone", 0.14, 1.23, 0.2,
+  "erlotinib", "tumor", 0.30, 1.42, 0.5,
+  "afatinib", "brain", 2.85, 0.08, 0.03,
+  "afatinib", "lung", 6.89, 2.54, 1.2,
+  "afatinib", "spleen", 48.72, 13.23, 2.3,
+  "afatinib", "kidney", 26.20, 6.93, 1.8,
+  "afatinib", "bone", 2.72, 4.81, 2.0,
+  "afatinib", "tumor", 15.36, 3.60, 2.4,
+  "osimertinib", "brain", 1.52, 0.79, 0.5,
+  "osimertinib", "lung", 3.11, 7.01, 1.6,
+  "osimertinib", "spleen", 25.33, 18.09, 7.7,
+  "osimertinib", "kidney", 10.48, 5.61, 2.0,
+  "osimertinib", "bone", 1.48, 4.24, 0.7,
+  "osimertinib", "tumor", 2.33, 5.60, 2.0
+)
+cmp <- bind_rows(lapply(drugs, pred_tbr)) |>
+  inner_join(table2, by = c("drug", "tissue")) |>
+  mutate(pct_diff = 100 * (pred - paper) / paper)
+cmp |>
+  transmute(
+    Drug = drug, Tissue = tissue,
+    `Packaged model` = signif(pred, 3), `Paper predicted` = paper,
+    `Difference (%)` = round(pct_diff, 1), `PET observed (SD)` = ifelse(
+      is.na(obs), "n.a.", sprintf("%.2f (%.2g)", obs, obs_sd)
+    )
+  ) |>
+  knitr::kable()
+```
+
+The model is deterministic, so the only differences from the printed values
+are the paper's two-decimal rounding and the kidney. Every tissue except
+kidney reproduces to within the rounding of the printed value (at most 2%).
+Kidney is 3.6% low for afatinib and 5.4% low for osimertinib. Both
+strong bases miss by the same mechanism: the lysosomal term would need a
+kidney lysosomal fraction of about 0.019 instead of the 0.017 in Table 3.
+That value is not tuned here (see Assumptions and deviations).
+
+```{r table2-assert}
+non_kidney <- filter(cmp, tissue != "kidney")
+kidney <- filter(cmp, tissue == "kidney", drug != "erlotinib")
+stopifnot(
+  # Rounding of the printed two-decimal values: half a unit in the last place.
+  all(abs(non_kidney$pred - non_kidney$paper) <= 0.005 + 0.02 * non_kidney$paper),
+  abs(filter(cmp, drug == "erlotinib", tissue == "kidney")$pred - 0.21) <= 0.005,
+  all(kidney$pct_diff < 0 & kidney$pct_diff > -6)
+)
+```
+
+```{r figure2, fig.width = 7, fig.height = 4.5, fig.cap = "Predicted (packaged model) and PET-observed tissue-to-blood ratios, log scale. Replicates Figure 2C-D of Bartelink 2022."}
+cmp |>
+  select(drug, tissue, `Packaged model` = pred, `PET observed` = obs) |>
+  pivot_longer(c(`Packaged model`, `PET observed`), names_to = "source", values_to = "tbr") |>
+  filter(!is.na(tbr)) |>
+  mutate(drug = factor(drug, levels = drugs), tissue = factor(tissue, levels = tissues)) |>
+  ggplot(aes(tissue, tbr, fill = source)) +
+  geom_col(position = position_dodge()) +
+  facet_wrap(~drug) +
+  scale_y_log10() +
+  labs(x = NULL, y = "Tissue-to-blood ratio", fill = NULL) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "bottom")
+```
+
+## Tumor-to-lung contrast (the image-quality endpoint)
+
+Supplementary Table S1 gives the final model's tumor-to-lung ratios.
+
+```{r contrast}
+contrast <- data.frame(
+  drug = drugs,
+  model = vapply(final, function(s) s$kp_tumor / s$kp_lung, numeric(1)),
+  paper = c(1.06, 2.23, 0.75),
+  pet = c(2.78, 1.42, 0.80)
+)
+knitr::kable(dplyr::rename(contrast,
+  Drug = drug, `Packaged model` = model,
+  `Paper predicted (Table S1)` = paper, `PET observed (Table S1)` = pet
+), digits = 3)
+stopifnot(
+  all(abs(contrast$model - contrast$paper) <= 0.005 + 0.01 * contrast$paper),
+  # The qualitative finding: contrast > 1 for erlotinib and afatinib, < 1 for osimertinib.
+  contrast$model[1] > 1, contrast$model[2] > 1, contrast$model[3] < 1
+)
+```
+
+## Contributions to lung and tumor uptake (Table 1)
+
+Table 1 splits each lung and tumor partition coefficient into its binding
+components. The packaged models write lung and tumor term by term, so the
+shares come straight from the solved output.
+
+```{r table1}
+shares <- bind_rows(lapply(drugs, function(d) {
+  s <- final[[d]]
+  bind_rows(lapply(c("lung", "tumor"), function(t) {
+    cols <- grep(paste0("^kpu_(iw|ew|ap|lip|alb|egfr|lys)_", t, "$"), names(s), value = TRUE)
+    x <- unlist(s[1, cols])
+    data.frame(drug = d, tissue = t, component = sub("^kpu_([a-z]+)_.*", "\\1", cols), pct = 100 * x / sum(x))
+  }))
+}))
+table1 <- tribble(
+  ~drug, ~tissue, ~component, ~paper,
+  "erlotinib", "lung", "egfr", 0.21, "erlotinib", "lung", "lip", 1.12,
+  "erlotinib", "lung", "alb", 73.01, "erlotinib", "lung", "iw", 14.54,
+  "erlotinib", "lung", "ew", 0.36,
+  "erlotinib", "tumor", "egfr", 1.89, "erlotinib", "tumor", "lip", 1.05,
+  "erlotinib", "tumor", "alb", 72.32, "erlotinib", "tumor", "iw", 13.71,
+  "erlotinib", "tumor", "ew", 11.02,
+  "afatinib", "lung", "egfr", 16.73, "afatinib", "lung", "lys", 49.19,
+  "afatinib", "lung", "lip", 0.01, "afatinib", "lung", "ap", 32.63,
+  "afatinib", "lung", "iw", 1.08, "afatinib", "lung", "ew", 0.36,
+  "afatinib", "tumor", "egfr", 72.17, "afatinib", "tumor", "lys", 11.99,
+  "afatinib", "tumor", "lip", 0.00, "afatinib", "tumor", "ap", 14.63,
+  "afatinib", "tumor", "iw", 0.48, "afatinib", "tumor", "ew", 0.73,
+  "osimertinib", "lung", "egfr", 0.14, "osimertinib", "lung", "lys", 59.16,
+  "osimertinib", "lung", "lip", 0.00, "osimertinib", "lung", "ap", 39.74,
+  "osimertinib", "lung", "iw", 0.72, "osimertinib", "lung", "ew", 0.23,
+  "osimertinib", "tumor", "egfr", 1.85, "osimertinib", "tumor", "lys", 42.79,
+  "osimertinib", "tumor", "lip", 0.00, "osimertinib", "tumor", "ap", 52.91,
+  "osimertinib", "tumor", "iw", 0.96, "osimertinib", "tumor", "ew", 1.49
+)
+t1 <- inner_join(shares, table1, by = c("drug", "tissue", "component")) |>
+  mutate(diff = pct - paper)
+t1 |>
+  transmute(
+    Drug = drug, Tissue = tissue, Component = component,
+    `Packaged model (%)` = round(pct, 2), `Table 1 (%)` = paper, `Difference (points)` = round(diff, 2)
+  ) |>
+  knitr::kable()
+```
+
+All shares agree within 0.4 percentage points except the erlotinib lung
+extracellular-water share. Table 1 prints 0.36% there, which leaves the
+erlotinib lung column summing to 89%; the reproduced 11.35% closes it to
+100% and matches the 11.02% printed for the tumor, which has the same water
+content. The printed 0.36% repeats the afatinib lung value in the next column
+and is treated as a misprint.
+
+```{r table1-assert}
+t1_ok <- filter(t1, !(drug == "erlotinib" & tissue == "lung" & component == "ew"))
+stopifnot(
+  all(abs(t1_ok$diff) < 0.5),
+  abs(sum(filter(table1, drug == "erlotinib", tissue == "lung")$paper) - 89.24) < 0.01
+)
+```
+
+## Sensitivity analyses (Table S1)
+
+Three of the five Table S1 sensitivity analyses change only inputs, so they
+can be run on the packaged models by overriding parameters: (2) no EGFR
+binding (`kd` set very large), (4) the tumor vascularization coefficient
+`Fvasc = 0.36` in place of `Fperf = 1`, and (5) no tumor acidification
+(`ph_ew_tumor = 7.4`).
+
+```{r tableS1}
+scen <- list(
+  "2) no EGFR binding" = c(kd = 1e12),
+  "4) tumor vascularization" = c(fperf_tumor = 0.36),
+  "5) no acidic tumor EW" = c(ph_ew_tumor = 7.4)
+)
+s1 <- bind_rows(lapply(names(scen), function(sc) {
+  bind_rows(lapply(drugs, function(d) {
+    s <- solve_drug(d, scen[[sc]])
+    data.frame(scenario = sc, drug = d, lung = s$kp_lung, tumor = s$kp_tumor)
+  }))
+}))
+s1_paper <- tribble(
+  ~scenario, ~drug, ~lung_paper, ~tumor_paper,
+  "2) no EGFR binding", "erlotinib", 0.28, 0.29,
+  "2) no EGFR binding", "afatinib", 5.74, 4.28,
+  "2) no EGFR binding", "osimertinib", 3.10, 2.29,
+  "4) tumor vascularization", "erlotinib", 0.28, 0.106,
+  "4) tumor vascularization", "afatinib", 6.89, 5.53,
+  "4) tumor vascularization", "osimertinib", 3.11, 0.84,
+  "5) no acidic tumor EW", "erlotinib", NA, 0.28,
+  "5) no acidic tumor EW", "afatinib", NA, 15.28,
+  "5) no acidic tumor EW", "osimertinib", NA, 2.31
+)
+s1c <- inner_join(s1, s1_paper, by = c("scenario", "drug"))
+s1c |>
+  transmute(
+    Scenario = scenario, Drug = drug,
+    `Lung (model)` = signif(lung, 3), `Lung (Table S1)` = lung_paper,
+    `Tumor (model)` = signif(tumor, 3), `Tumor (Table S1)` = tumor_paper
+  ) |>
+  knitr::kable()
+stopifnot(
+  all(abs(s1c$tumor - s1c$tumor_paper) <= 0.005 + 0.02 * s1c$tumor_paper),
+  all(abs(s1c$lung - s1c$lung_paper) <= 0.005 + 0.02 * s1c$lung_paper, na.rm = TRUE)
+)
+```
+
+Sensitivity analyses (1) (lysosomal pH trapping without the lysosomal
+membrane) and (3) (lung cell mix in the tumor) change the structure of the
+equations rather than an input and are not reproduced here.
+
+## Why the log10 partition coefficient enters the lipid terms
+
+Supplement S-II/S-III define `P` in the lipid terms as the octanol:water
+partition coefficient, which is `10^logP`. Evaluated that way, the equations
+do not reproduce a single erlotinib prediction in Table 2:
+
+```{r logp-check}
+p_as_printed <- bind_rows(lapply(drugs, function(d) {
+  pred_tbr(d, c(logp = 10^c(erlotinib = 3.3, afatinib = 3.6, osimertinib = 3.2)[[d]]))
+})) |>
+  rename(pred_10logp = pred) |>
+  inner_join(select(cmp, drug, tissue, pred, paper), by = c("drug", "tissue"))
+p_as_printed |>
+  transmute(
+    Drug = drug, Tissue = tissue, `Paper predicted` = paper,
+    `logP in lipid terms (packaged)` = signif(pred, 3),
+    `10^logP in lipid terms` = signif(pred_10logp, 3)
+  ) |>
+  knitr::kable()
+stopifnot(all(filter(p_as_printed, drug == "erlotinib")$pred_10logp > 6 * filter(p_as_printed, drug == "erlotinib")$paper))
+```
+
+The Table 1 shares point the same way: with `P = 10^3.6` the lipid share of
+afatinib lung uptake would be about 6%, not the printed 0.01%. The packaged
+models therefore use the logP value, as the authors' calculations evidently
+did. That reproduces the published model; a user who wants the equations as
+printed can override `logp` with `10^logP` as above.
+
+# PKNCA
+
+Not applicable. The model has no time course: it returns steady-state
+partition coefficients, and the paper reports no concentration-time data or
+NCA parameters.
+
+# Assumptions and deviations
+
+* **logP in place of P.** The lipid terms use the logP value where the
+  supplement prints the octanol:water partition coefficient `P` (see the
+  check above). This is the only way the published predictions are
+  reproduced, so it is taken to be how the authors implemented the model.
+* **Red-cell pH 7.22.** Table 3 footnote 3 prints "Lung pHew: 7.22", but the
+  lung-specific rows give a lung extracellular pH of 7.4. Equation S8 needs the
+  red-cell water pH, and 7.22 is the Rodgers and Rowland red-cell value. Using
+  7.4 instead raises the afatinib and osimertinib ratios by 14-53%; 7.22
+  reproduces them.
+* **Swapped Table 3 footnotes.** Footnote 2 ("only used in model 1") marks the
+  lysosomal fraction and acidic phospholipids, and footnote 3 ("only used in
+  model 2") marks the albumin ratio. The equations show the reverse, and the
+  models follow the equations.
+* **Plasma lipid fractions.** Equation S3 (albumin affinity, model 1) subtracts
+  a plasma lipid term, but Table 3 lists plasma composition as "n.a.". The
+  term is omitted. With the logP convention it would be below 0.1% of
+  `1/fu - 1`.
+* **Lung and tumor composition.** Lung and tumor share the Table 3 tissue row
+  (`Fiw` 0.43, `Fnl` 0.0088). The lung- and tumor-specific rows list `Fiw` 0.45
+  and a tumor `Fnl` of 0.008. `Fiw` 0.45 makes the reproduction worse (afatinib
+  tumor +3.6%), and the `Fnl` choice changes nothing visible. Those rows are
+  used only for the cell-type lysosomal parameters and the tumor pH.
+* **Bone lysosomes.** Table 3 gives the bone lysosomal fraction as "n.d."; it
+  is taken as zero, which reproduces the bone ratios.
+* **Equation typos.** Equation S7 prints `fiw` twice in the pH-trapping term;
+  it enters once. Supplement S-V Equations 10 and 12 print the tumor
+  extracellular pH in the lysosomal prefactor, but the text states that
+  lysosomal uptake is unaffected by it. The prefactor here is the
+  intracellular-water term (`xiw`), which reproduces the tumor values; the
+  printed form would raise the osimertinib tumor ratio by about 40%.
+* **Fraction unbound.** Table 3 footnote 6 describes `F unbound` as the
+  "unprotonated fraction", but every equation uses it as the fraction unbound
+  in plasma, and that is how it is encoded.
+* **Kidney.** Kidney is 4-5% below the printed afatinib and osimertinib
+  predictions (see Table 2 above). The inputs were not adjusted to close the
+  gap.
+* **Tumor perfusion.** The final model uses `Fperf = 1` for the tumor and no
+  coefficient for the other tissues. `fperf_tumor` can be set to 0.36 to
+  apply the vascularization coefficient of sensitivity analysis (4).
+* **No variability.** The paper predicts typical values only, so there are no
+  random effects or residual error.
