@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Murray 2025 cefazolin ([doi:10.1093/jac/dkae397](https://doi.org/10.1093/jac/dkae397)) -- non-critically ill adult male inpatients receiving intravenous and subcutaneous cefazolin.
+- Add Dong 2025 iohexol ([doi:10.1111/cts.70141](https://doi.org/10.1111/cts.70141)) -- healthy adult volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
