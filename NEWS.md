@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2007 adalimumab PK/CDAI and longitudinal CDAI models ([BLA 125057/S-0089 review](https://www.accessdata.fda.gov/drugsatfda_docs/bla/2007/125057_S0089.pdf)) -- adults with moderately to severely active Crohn's disease.
+- Add Frederiksen 2021 vortioxetine + Lu AA34443 ([doi:10.1002/cpt.1972](https://doi.org/10.1002/cpt.1972)) -- healthy subjects pooled from 29 clinical pharmacology studies.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
