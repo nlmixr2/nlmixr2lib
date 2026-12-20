@@ -9814,6 +9814,8 @@ navbar:
         href: articles/Quintairos_2021_tacrolimus_mycophenolic_acid.html
       - text: "Tacrolimus (Rower 2017)"
         href: articles/Rower_2017_tacrolimus.html
+      - text: "Tacrolimus (Rower 2023)"
+        href: articles/Rower_2023_tacrolimus.html
       - text: "Tacrolimus (Saqr 2024)"
         href: articles/Saqr_2024_tacrolimus.html
       - text: "Tacrolimus (Storset 2014)"
@@ -14080,6 +14082,7 @@ articles:
   - articles/RoubaudBaudron_2025_ceftriaxone
   - articles/Rovei_1982_theophylline
   - articles/Rower_2017_tacrolimus
+  - articles/Rower_2023_tacrolimus
   - articles/Roy_2023_erythropoiesis_qsp
   - articles/Royer_2010_HuHMFG1
   - articles/Royer_2011_cisplatin
