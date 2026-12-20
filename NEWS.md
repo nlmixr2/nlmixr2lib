@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Asiimwe 2024 desipramine ([doi:10.1208/s12248-024-00934-6](https://doi.org/10.1208/s12248-024-00934-6)) -- healthy adult CYP2D6 normal/extensive metabolizers.
+- Add Bachler 2015 gold nanoparticle PBPK models for rat and mouse ([doi:10.1186/s12989-015-0090-8](https://doi.org/10.1186/s12989-015-0090-8)) -- female Wistar-Kyoto rats after intratracheal instillation (1.4-80 nm) and female C57BL/6 mice after 2-hour inhalation (20 nm).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
