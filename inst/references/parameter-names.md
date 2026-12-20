@@ -4723,6 +4723,30 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Jin_2024_parkinson_progression.R` (founding example; effects of female sex, LRRK2 G2019S and LRRK2 rs76904798).
 - **Notes:** Ratified by the maintainers 2026-11-06. Distinct from a disease-time offset: SReFT also aligns each subject on the disease-time axis by an offset that it solves by an inverse-Gompertz average rather than estimating as a random effect, so the library's SReFT models take disease time as the model time and do not carry the offset.
 
+### ltsmax_updrs_part1, ltsmax_updrs_part2, ltsmax_updrs_part3 (**canonical log-transformed logistic carrying capacity of MDS-UPDRS part I, II and III scores**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed natural-history carrying capacity (logistic saturation plateau `theta`, in score points) for the MDS-UPDRS Part I, Part II, and Part III (OFF) disease-progression states. Inside `model()` the bare names are `tsmax_updrs_part1`, `tsmax_updrs_part2`, and `tsmax_updrs_part3`. Part of the `ltsmax_<state>` carrying-capacity family (ceiling of a logistic growth curve, not limited to tumour volumes).
+- **Source aliases:**
+  - `theta` ('plateau' / 'saturation threshold') -- Ribba 2024 Eq. 1 and Table 1.
+- **Example models:** `Ribba_2024_parkinson_updrs1.R`, `Ribba_2024_parkinson_updrs2.R`, `Ribba_2024_parkinson_updrs3.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. Distinct from `lrmax_<output>`, which denotes the attainable plateau under maximal drug effect rather than an untreated natural-history carrying capacity.
+
+### ltprog (**canonical log-transformed logistic disease-progression scale parameter**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed progression scale parameter `Tprog` of a logistic disease-progression ODE `d/dt(S) = (log(2) / tprog) * S * (tsmax - S)`, where `tprog = exp(ltprog)` carries units of `score * time` (`points * year` in the founding models). The linearized progression half-time in Ribba 2024 Supplement is `tprog / (rbase + 0.5 * (tsmax - rbase))`.
+- **Source aliases:**
+  - `Tprog` -- Ribba 2024 Eq. 1 and Table 1.
+- **Example models:** `Ribba_2024_parkinson_updrs1.R`, `Ribba_2024_parkinson_updrs2.R`, `Ribba_2024_parkinson_updrs3.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. Distinct from a plain half-life (`lthalf`, `lt50max`), whose units are time alone: `tprog` carries `score * time` so that `log(2) / tprog` has units `1 / (score * time)`.
+
+### dose_levodopa_equivalent_ref (**canonical reference levodopa-equivalent daily dose for normalisation**)
+- **Type:** paper-named-param
+- **Role:** Fixed reference levodopa-equivalent daily dose (mg/day) dividing `DOSE_LEVODOPA_EQUIVALENT_MGD` to form the dimensionless normalised symptomatic-therapy input `D(t) = DOSE_LEVODOPA_EQUIVALENT_MGD / dose_levodopa_equivalent_ref`.
+- **Source aliases:**
+  - 'median LEDD across the population is approximately 200 mg' -- Ribba 2024 Results p. 1229.
+- **Example models:** `Ribba_2024_parkinson_updrs1.R`, `Ribba_2024_parkinson_updrs2.R`, `Ribba_2024_parkinson_updrs3.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. Paired with the `DOSE_LEVODOPA_EQUIVALENT_MGD` covariate and the `e_dose_levodopa_equivalent_<output>` symptomatic-effect parameter.
+
 ### lv_spinal_cord, v_spinal_cord (**canonical log-transformed spinal-cord compartment volume**)
 - **Type:** log-transformed-pk
 - **Role:** Volume of the bare whole-tissue `spinal_cord` compartment (volume); the spinal-cord concentration is `spinal_cord / v_spinal_cord`. The bare form `v_spinal_cord` is used inside `model()`.

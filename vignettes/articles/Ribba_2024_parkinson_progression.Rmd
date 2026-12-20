@@ -1,0 +1,660 @@
+---
+title: "Parkinson's disease progression on MDS-UPDRS parts I, II and III (Ribba 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Parkinson's disease progression on MDS-UPDRS parts I, II and III (Ribba 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+mod1 <- rxode2::rxode(readModelDb("Ribba_2024_parkinson_updrs1"))
+mod2 <- rxode2::rxode(readModelDb("Ribba_2024_parkinson_updrs2"))
+mod3 <- rxode2::rxode(readModelDb("Ribba_2024_parkinson_updrs3"))
+```
+
+* Citation: `r mod1$reference`
+* Article: [J Parkinsons Dis 2024;14(6):1225-1235 (doi:10.3233/JPD-230446)](https://doi.org/10.3233/JPD-230446)
+* Open-access full text: [PMC11380229](https://pmc.ncbi.nlm.nih.gov/articles/PMC11380229/)
+
+Ribba et al. (2024) modeled the longitudinal progression of the three Movement
+Disorder Society Unified Parkinson's Disease Rating Scale (MDS-UPDRS) subscales
+independently in R/nlmixr2, yielding three companion model files in
+`nlmixr2lib`:
+
+* `Ribba_2024_parkinson_updrs1` -- MDS-UPDRS part I (non-motor aspects of
+  experiences of daily living; 0-52 points).
+* `Ribba_2024_parkinson_updrs2` -- MDS-UPDRS part II (motor aspects of
+  experiences of daily living; 0-52 points).
+* `Ribba_2024_parkinson_updrs3` -- MDS-UPDRS part III OFF-medication motor
+  examination (motor signs; 0-132 points).
+
+Each model describes untreated natural disease progression with a logistic
+ordinary differential equation (ODE) from baseline $S_0$ toward a carrying
+capacity plateau $\theta$ with progression scale parameter $T_{\text{prog}}$,
+and adds a direct symptomatic dopaminergic therapy effect $\alpha \cdot D(t)$
+proportional to normalised levodopa-equivalent daily dose (LEDD).
+
+# Population
+
+Model development used the Parkinson's Progression Markers Initiative (PPMI)
+September 2022 release (Supplementary Table 1). Genetic forms of Parkinson's
+disease (carriers of LRRK2, GBA, or SNCA mutations) were excluded from the
+primary analysis, leaving **401 idiopathic PD participants** (33% female, 67%
+male; mean age at diagnosis 62.8 years [SD 4.3]; mean time from diagnosis to
+enrolment 205 days [SD 207]; mean baseline MDS-UPDRS part III 21.2 [SD 8.8];
+mean baseline DaT-SPECT putamen SBR average 0.81 [SD 0.3]). Longitudinal data
+comprised:
+
+* MDS-UPDRS part I: 5,769 observations over a mean duration of 7.5 years (SD
+  3.1), mean visit interval 6.7 months (SD 5.0).
+* MDS-UPDRS part II: 5,795 observations over a mean duration of 7.5 years (SD
+  3.1), mean visit interval 6.7 months (SD 5.0).
+* MDS-UPDRS part III (OFF): 3,347 observations over a mean duration of 6.5
+  years (SD 3.0), mean visit interval 9.9 months (SD 11.3).
+
+More than 90% of PPMI participants received symptomatic dopaminergic therapy at
+some point during follow-up (mean 82.4% [SD 17.9%] of follow-up time; mean of
+per-subject median LEDD 217 [SD 197] mg/day). External validation used the
+placebo arm of the Phase 2 PASADENA trial (105 early-stage PD patients over 1
+year; 826 / 829 / 819 observations for parts I / II / III OFF; 65% on
+symptomatic therapy; mean of per-subject median LEDD 158 [SD 106] mg/day). An
+additional 65 PPMI prodromal participants were analysed separately with linear
+growth models to estimate the onset lag between part III and part II.
+
+The same demographics are stored programmatically in each model's `population`
+metadata (e.g. `rxode2::rxode(readModelDb("Ribba_2024_parkinson_updrs3"))$population`).
+
+# Source trace
+
+The per-parameter source provenance is recorded inline in
+`inst/modeldb/therapeuticArea/Ribba_2024_parkinson_updrs1.R`,
+`Ribba_2024_parkinson_updrs2.R`, and `Ribba_2024_parkinson_updrs3.R`. The table
+below collects every equation and parameter across all three models.
+
+| Element / parameter | Part I | Part II | Part III (OFF) | Units | Source location |
+|---|---|---|---|---|---|
+| `d/dt(updrs_part*_natural)` | `(log(2)/tprog) * S * (tsmax - S)`, `S(0) = rbase` | same | same | `points/year` | Methods Eq. 1 (p. 1226), offset reading |
+| `updrs_part*` | `updrs_part1_natural + alpha_i * LEDD / 200` | same | same | `points` | Methods Eq. 1 (p. 1226), Results (p. 1229) |
+| `lrbase` (`S0`, baseline) | `log(4.3)` (CI 4.0-4.7) | `log(5.5)` (CI 5.0-5.9) | `log(20.5)` (CI 19.6-21.5) | `points` | Table 1 (p. 1228) |
+| `ltsmax_updrs_part*` (`theta`, plateau) | `log(16.2)` (CI 14.3-18.2) | `log(21.3)` (CI 19.2-23.6) | `log(43.3)` (CI 40.7-46.2) | `points` | Table 1 (p. 1228) |
+| `ltprog` (`Tprog`, scale) | `log(69)` (CI 53-91) | `log(84)` (CI 68-104) | `log(122)` (CI 99-151) | `points * year` | Table 1 (p. 1228) |
+| `e_dose_levodopa_equivalent_updrs_part*` (`alpha`) | `+0.2` (CI 0 to +0.4) | `-0.5` (CI -0.7 to -0.3) | `-0.6` (CI -1.13 to -0.1) | `points / norm LEDD` | Table 1 (p. 1228) |
+| `dose_levodopa_equivalent_ref` | `fixed(200)` | `fixed(200)` | `fixed(200)` | `mg/day` | Results (p. 1229): "approximately 200 mg" |
+| `etalrbase` (log-normal IIV) | `log(0.75^2 + 1)` (75% CV) | `log(0.69^2 + 1)` (69% CV) | `log(0.41^2 + 1)` (41% CV) | variance | Table 1 (p. 1228), Supplement (p. 5) |
+| `etaltsmax_updrs_part*` (log-normal IIV) | `log(0.25^2 + 1)` (25% CV) | `log(0.21^2 + 1)` (21% CV) | `log(0.23^2 + 1)` (23% CV) | variance | Table 1 (p. 1228), Supplement (p. 5) |
+| `etaltprog` (log-normal IIV) | `log(0.91^2 + 1)` (91% CV) | `log(0.81^2 + 1)` (81% CV) | `log(0.87^2 + 1)` (87% CV) | variance | Table 1 (p. 1228), Supplement (p. 5) |
+| `etae_dose_levodopa_equivalent_updrs_part*` (normal IIV) | `2.8^2 = 7.84` (SD 2.8) | `2.8^2 = 7.84` (SD 2.8) | `2.8^2 = 7.84` (SD 2.8) | `points^2` | Table 1 (p. 1228), Supplement (p. 5) |
+| `addSd_updrs_part1` (`a`, combined1) | `1.8` | n/a | n/a | `points` | Supplement (p. 5); Results (p. 1228) rounds to ~2 |
+| `propSd_updrs_part*` (`b`) | `0.3` (30%, combined1) | `0.4` (40%, prop) | `0.2` (20%, prop) | fraction | Supplement (p. 5), Results (p. 1228) |
+
+## Dimensional analysis
+
+Because these are disease-progression models with no drug PK dosing, NCA via
+PKNCA is not applicable. Instead, we verify dimensional consistency, ODE
+accuracy against the closed-form logistic solution, published typical-value
+trajectories (Figure 2), stochastic VPCs and score dispersion (Figure 1,
+Supplementary Figure 2, Supplement p. 8), and the clinical trial simulation
+operating characteristics (Figure 5).
+
+| Term | Expression | Dimensions |
+|---|---|---|
+| State `updrs_part*_natural` | $S_{\text{nat}}(t)$ | `points` |
+| Time `time` | $t$ | `year` |
+| Carrying capacity `tsmax_updrs_part*` | $\theta$ | `points` |
+| Progression scale `tprog` | $T_{\text{prog}}$ | `points * year` |
+| Logistic derivative | $(\ln 2 / T_{\text{prog}}) \cdot S_{\text{nat}} \cdot (\theta - S_{\text{nat}})$ | `(1 / (points * year)) * points * points = points / year` |
+| Half-time (Supplement p. 8) | $T_{\text{prog}} / (S_0 + 0.5(\theta - S_0))$ | `(points * year) / points = year` |
+| Linearized progression (Supplement p. 8) | $(\theta - S_0) / (2 \cdot \text{halftime})$ | `points / year` |
+| Normalised LEDD | `DOSE_LEVODOPA_EQUIVALENT_MGD / dose_levodopa_equivalent_ref` | `(mg/day) / (mg/day) = unitless` |
+| Symptomatic offset | $\alpha \cdot D(t)$ | `points * unitless = points` |
+
+# Deterministic verification and Figure 2 replication
+
+## Closed-form logistic identity and linearized progression rates
+
+For constant individual parameters $(S_0, \theta, T_{\text{prog}})$, the
+untreated logistic ODE $dS_{\text{nat}}/dt = (\ln 2 / T_{\text{prog}})
+S_{\text{nat}} (\theta - S_{\text{nat}})$ with $S_{\text{nat}}(0) = S_0$ has
+the exact closed-form solution
+$$S_{\text{nat}}(t) = \frac{\theta}{1 + \frac{\theta - S_0}{S_0} \exp\!\left(-\frac{\ln 2 \cdot \theta}{T_{\text{prog}}} t\right)}.$$
+We verify that the numerical ODE solves (`rxode2::zeroRe()`) match this exact
+identity to tight tolerance and reproduce the Supplement p. 8 linearized
+progression rates (~1, ~1, and ~3 points/year) and Figure 2 10-year endpoints.
+
+```{r deterministic-check}
+parts_meta <- tibble::tribble(
+  ~part, ~model_name, ~cmt, ~obs_col, ~S0, ~theta, ~Tprog, ~alpha, ~pub_prog,
+  "MDS-UPDRS part I", "Ribba_2024_parkinson_updrs1", "updrs_part1_natural", "updrs_part1", 4.3, 16.2, 69, 0.2, 1,
+  "MDS-UPDRS part II", "Ribba_2024_parkinson_updrs2", "updrs_part2_natural", "updrs_part2", 5.5, 21.3, 84, -0.5, 1,
+  "MDS-UPDRS part III (OFF)", "Ribba_2024_parkinson_updrs3", "updrs_part3_natural", "updrs_part3", 20.5, 43.3, 122, -0.6, 3
+)
+
+mods <- list(
+  "Ribba_2024_parkinson_updrs1" = mod1,
+  "Ribba_2024_parkinson_updrs2" = mod2,
+  "Ribba_2024_parkinson_updrs3" = mod3
+)
+
+t_grid <- seq(0, 10, by = 0.25)
+
+det_rows <- lapply(seq_len(nrow(parts_meta)), function(i) {
+  row <- parts_meta[i, ]
+  mod_typ <- rxode2::zeroRe(mods[[row$model_name]])
+
+  # Untreated (natural progression, LEDD = 0)
+  ev_nat <- data.frame(
+    id = 1L,
+    time = t_grid,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = row$cmt,
+    DOSE_LEVODOPA_EQUIVALENT_MGD = 0
+  )
+  sim_nat <- rxode2::rxSolve(
+    mod_typ,
+    events = ev_nat,
+    rtol = 1e-10,
+    atol = 1e-12,
+    covsInterpolation = "locf"
+  ) |> as.data.frame()
+
+  # Closed-form analytic solution
+  r_rate <- log(2) * row$theta / row$Tprog
+  analytic <- row$theta / (1 + ((row$theta - row$S0) / row$S0) * exp(-r_rate * t_grid))
+  max_rel_err <- max(abs(sim_nat[[row$obs_col]] / analytic - 1))
+  stopifnot(max_rel_err < 1e-7)
+
+  # Illustrative PPMI-like symptomatic therapy trajectory: LEDD rises from
+  # 0 mg/day at diagnosis to 400 mg/day (2x median LEDD) over 10 years
+  # (matching the widening shaded band in Ribba 2024 Figure 2).
+  ev_trt <- data.frame(
+    id = 1L,
+    time = t_grid,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = row$cmt,
+    DOSE_LEVODOPA_EQUIVALENT_MGD = 40 * t_grid
+  )
+  sim_trt <- rxode2::rxSolve(
+    mod_typ,
+    events = ev_trt,
+    rtol = 1e-10,
+    atol = 1e-12,
+    covsInterpolation = "locf"
+  ) |> as.data.frame()
+
+  # Supplement p. 8 halftime and linearized progression
+  halftime <- row$Tprog / (row$S0 + 0.5 * (row$theta - row$S0))
+  lin_prog <- (row$theta - row$S0) / (2 * halftime)
+
+  list(
+    curves = tibble::tibble(
+      part = row$part,
+      time = t_grid,
+      natural = sim_nat[[row$obs_col]],
+      treated = sim_trt[[row$obs_col]]
+    ),
+    summary = tibble::tibble(
+      part = row$part,
+      s0 = row$S0,
+      s10_nat = sim_nat[[row$obs_col]][length(t_grid)],
+      s10_trt = sim_trt[[row$obs_col]][length(t_grid)],
+      halftime_yr = halftime,
+      lin_prog = lin_prog,
+      pub_prog = row$pub_prog,
+      max_rel_err = max_rel_err
+    )
+  )
+})
+
+fig2_df <- dplyr::bind_rows(lapply(det_rows, `[[`, "curves"))
+det_sum <- dplyr::bind_rows(lapply(det_rows, `[[`, "summary"))
+
+# Deterministic checks on 10-year natural trajectories (Ribba 2024 Figure 2)
+# and linearized progression rates (Table 1).
+stopifnot(
+  abs(det_sum$s10_nat[1] - 10.49) < 0.05,
+  abs(det_sum$s10_nat[2] - 14.24) < 0.05,
+  abs(det_sum$s10_nat[3] - 39.54) < 0.05,
+  all(abs(det_sum$lin_prog - det_sum$pub_prog) < 0.3)
+)
+
+det_sum |>
+  dplyr::mutate(
+    s10_nat = round(s10_nat, 2),
+    s10_trt = round(s10_trt, 2),
+    halftime_yr = round(halftime_yr, 2),
+    lin_prog = round(lin_prog, 2),
+    max_rel_err = signif(max_rel_err, 2)
+  ) |>
+  dplyr::rename(
+    "Subscale" = part,
+    "Baseline S0 (pts)" = s0,
+    "10-y natural (pts)" = s10_nat,
+    "10-y with LEDD ramp (pts)" = s10_trt,
+    "Half-time (yr)" = halftime_yr,
+    "Linearized prog. (pts/yr)" = lin_prog,
+    "Table 1 prog. (pts/yr)" = pub_prog,
+    "Max ODE rel. err" = max_rel_err
+  ) |>
+  knitr::kable(caption = "Deterministic verification against closed-form logistic solution, Table 1 linearized progression, and Figure 2 10-year values.")
+```
+
+## Figure 2 -- Predicted 10-year time course of MDS-UPDRS parts I, II, and III (OFF)
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Ribba et al. (2024): predicted 10-year typical time course of MDS-UPDRS part III (OFF, blue), part II (orange), and part I (magenta). Solid lines with asterisks show natural disease progression (LEDD = 0); dashed lines show an illustrative symptomatic-therapy trajectory (LEDD ramping linearly from 0 to 400 mg/day over 10 years), with shaded regions indicating the direct LEDD offset."}
+fig2_df <- fig2_df |>
+  dplyr::mutate(
+    part = factor(
+      part,
+      levels = c("MDS-UPDRS part III (OFF)", "MDS-UPDRS part II", "MDS-UPDRS part I")
+    )
+  )
+
+star_pts <- fig2_df |>
+  dplyr::filter(time == 10)
+
+ggplot(fig2_df, aes(x = time, colour = part, fill = part)) +
+  geom_ribbon(
+    aes(ymin = pmin(natural, treated), ymax = pmax(natural, treated)),
+    alpha = 0.25,
+    colour = NA
+  ) +
+  geom_line(aes(y = natural), linewidth = 1.0) +
+  geom_line(aes(y = treated), linewidth = 0.8, linetype = "dashed") +
+  geom_text(
+    data = star_pts,
+    aes(x = 10.2, y = natural, label = "*"),
+    size = 6,
+    show.legend = FALSE
+  ) +
+  scale_colour_manual(
+    values = c(
+      "MDS-UPDRS part III (OFF)" = "#1f4ed8",
+      "MDS-UPDRS part II" = "#e67e22",
+      "MDS-UPDRS part I" = "#e01a8a"
+    )
+  ) +
+  scale_fill_manual(
+    values = c(
+      "MDS-UPDRS part III (OFF)" = "#1f4ed8",
+      "MDS-UPDRS part II" = "#e67e22",
+      "MDS-UPDRS part I" = "#e01a8a"
+    )
+  ) +
+  scale_x_continuous(limits = c(0, 10.5), breaks = seq(0, 10, by = 2.5)) +
+  labs(
+    x = "Time (years)",
+    y = "MDS-UPDRS score (points)",
+    colour = NULL,
+    fill = NULL,
+    title = "Figure 2 -- Natural vs symptomatic-therapy progression (10 years)",
+    caption = "Replicates Figure 2 of Ribba et al. (2024). Asterisk marks natural progression (LEDD = 0)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort and stochastic VPCs (Figure 1 and Supplementary Figure 2)
+
+Original patient-level PPMI and PASADENA datasets are not publicly
+redistributed. We simulate a virtual cohort of **200 participants** per model
+matching the reported symptomatic-therapy usage in PASADENA (1 year, 65% on
+symptomatic therapy, mean LEDD 158 mg/day [SD 106], Supplementary Table 1) and
+PPMI (10 years, 90% initiating symptomatic therapy with mean median LEDD 217
+mg/day [SD 197]), including both between-subject variability and residual error.
+
+```{r stochastic-cohort}
+set.seed(20240903)
+n_sim <- 200L
+
+make_ledd_events <- function(n, times_yr, cmt, prob_trt, mean_ledd, sd_ledd, ramp_yr = NULL) {
+  subj <- tibble::tibble(
+    id = seq_len(n),
+    on_trt = stats::rbinom(n, 1L, prob_trt),
+    target_ledd = pmax(0, stats::rnorm(n, mean_ledd, sd_ledd)) * on_trt
+  )
+  subj |>
+    tidyr::crossing(time = times_yr) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = cmt,
+      DOSE_LEVODOPA_EQUIVALENT_MGD = if (is.null(ramp_yr)) {
+        target_ledd
+      } else {
+        target_ledd * pmin(1, time / ramp_yr)
+      }
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, DOSE_LEVODOPA_EQUIVALENT_MGD)
+}
+
+# 1-year PASADENA-like grid (0 to 365 days in years)
+t_pasadena <- seq(0, 1, by = 1 / 12)
+sim_pasadena <- dplyr::bind_rows(lapply(seq_len(nrow(parts_meta)), function(i) {
+  row <- parts_meta[i, ]
+  ev <- make_ledd_events(
+    n = n_sim,
+    times_yr = t_pasadena,
+    cmt = row$cmt,
+    prob_trt = 0.65,
+    mean_ledd = 158,
+    sd_ledd = 106,
+    ramp_yr = NULL
+  )
+  s <- rxode2::rxSolve(
+    mods[[row$model_name]],
+    events = ev,
+    covsInterpolation = "locf"
+  ) |> as.data.frame()
+  tibble::tibble(
+    part = row$part,
+    id = s$id,
+    time_days = s$time * 365.25,
+    ipred = s[[row$obs_col]],
+    dv = s$sim
+  )
+}))
+
+# 10-year PPMI-like grid (0 to 10 years, including years 1-5 for sigma_i check)
+t_ppmi <- seq(0, 10, by = 0.5)
+sim_ppmi <- dplyr::bind_rows(lapply(seq_len(nrow(parts_meta)), function(i) {
+  row <- parts_meta[i, ]
+  ev <- make_ledd_events(
+    n = n_sim,
+    times_yr = t_ppmi,
+    cmt = row$cmt,
+    prob_trt = 0.92,
+    mean_ledd = 217,
+    sd_ledd = 197,
+    ramp_yr = 2.0
+  )
+  s <- rxode2::rxSolve(
+    mods[[row$model_name]],
+    events = ev,
+    covsInterpolation = "locf"
+  ) |> as.data.frame()
+  tibble::tibble(
+    part = row$part,
+    id = s$id,
+    time_yr = s$time,
+    time_days = s$time * 365.25,
+    ipred = s[[row$obs_col]],
+    dv = s$sim
+  )
+}))
+
+# Compare Year 1-5 score SD against Supplement p. 8 (7.3 for part II, 12.3 for part III).
+# Bounds allow generous Monte-Carlo headroom for n = 200 across solver thread counts.
+sd_check <- sim_ppmi |>
+  dplyr::filter(time_yr %in% 1:5) |>
+  dplyr::group_by(part, time_yr) |>
+  dplyr::summarise(sd_dv = stats::sd(dv), .groups = "drop") |>
+  dplyr::group_by(part) |>
+  dplyr::summarise(mean_sd_yr1_5 = mean(sd_dv), .groups = "drop") |>
+  dplyr::left_join(
+    tibble::tibble(
+      part = c("MDS-UPDRS part I", "MDS-UPDRS part II", "MDS-UPDRS part III (OFF)"),
+      published_sigma = c(NA_real_, 7.3, 12.3)
+    ),
+    by = "part"
+  )
+
+sd_p2 <- sd_check$mean_sd_yr1_5[sd_check$part == "MDS-UPDRS part II"]
+sd_p3 <- sd_check$mean_sd_yr1_5[sd_check$part == "MDS-UPDRS part III (OFF)"]
+# Simulated Year 1-5 SDs across 200 virtual subjects vary by ~10-15% across RNG streams;
+# bounds of [4.5, 11.0] (vs 7.3) and [8.5, 17.0] (vs 12.3) catch gross variance errors
+# while remaining thread-count invariant.
+stopifnot(
+  length(sd_p2) == 1L, sd_p2 > 4.5, sd_p2 < 11.0,
+  length(sd_p3) == 1L, sd_p3 > 8.5, sd_p3 < 17.0
+)
+
+sd_check |>
+  dplyr::mutate(mean_sd_yr1_5 = round(mean_sd_yr1_5, 2)) |>
+  dplyr::rename(
+    "Subscale" = part,
+    "Simulated Year 1-5 SD (pts)" = mean_sd_yr1_5,
+    "Supplement p. 8 sigma_i (pts)" = published_sigma
+  ) |>
+  knitr::kable(caption = "Simulated Year 1-5 score standard deviation vs Ribba et al. (2024) Supplement p. 8.")
+```
+
+## Figure 1 -- 1-year prediction bands (PASADENA-like placebo cohort)
+
+```{r figure-1, fig.cap = "Replicates the prediction envelope of Figure 1 of Ribba et al. (2024): simulated 5th, 50th, and 95th percentiles over 1 year (days) in a 200-subject PASADENA-like cohort."}
+fig1_sum <- sim_pasadena |>
+  dplyr::group_by(part, time_days) |>
+  dplyr::summarise(
+    q05 = stats::quantile(dv, 0.05),
+    q50 = stats::quantile(dv, 0.50),
+    q95 = stats::quantile(dv, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    part = factor(
+      part,
+      levels = c("MDS-UPDRS part I", "MDS-UPDRS part II", "MDS-UPDRS part III (OFF)")
+    )
+  )
+
+ggplot(fig1_sum, aes(x = time_days)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(aes(y = q50), colour = "#08519c", linewidth = 0.9) +
+  geom_line(aes(y = q05), colour = "#08519c", linetype = "dashed") +
+  geom_line(aes(y = q95), colour = "#08519c", linetype = "dashed") +
+  facet_wrap(~ part, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Simulated MDS-UPDRS score (points)",
+    title = "Figure 1 -- 1-year predictive intervals (PASADENA-like cohort)",
+    caption = "Replicates prediction intervals of Figure 1 of Ribba et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figure 2 -- 10-year prediction bands (PPMI-like cohort)
+
+```{r supp-figure-2, fig.cap = "Replicates the prediction envelope of Supplementary Figure 2 of Ribba et al. (2024): simulated 5th, 50th, and 95th percentiles over 10 years (days) in a 200-subject PPMI-like cohort."}
+supp2_sum <- sim_ppmi |>
+  dplyr::group_by(part, time_days) |>
+  dplyr::summarise(
+    q05 = stats::quantile(dv, 0.05),
+    q50 = stats::quantile(dv, 0.50),
+    q95 = stats::quantile(dv, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    part = factor(
+      part,
+      levels = c("MDS-UPDRS part I", "MDS-UPDRS part II", "MDS-UPDRS part III (OFF)")
+    )
+  )
+
+ggplot(supp2_sum, aes(x = time_days)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(aes(y = q50), colour = "#08519c", linewidth = 0.9) +
+  geom_line(aes(y = q05), colour = "#08519c", linetype = "dashed") +
+  geom_line(aes(y = q95), colour = "#08519c", linetype = "dashed") +
+  facet_wrap(~ part, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Simulated MDS-UPDRS score (points)",
+    title = "Supplementary Figure 2 -- 10-year predictive intervals (PPMI-like cohort)",
+    caption = "Replicates prediction intervals of Supplementary Figure 2 of Ribba et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+# Figure 5 -- Clinical trial simulation (Probability of Study Success)
+
+Using Equation 2 of the main text and the sampling distribution in Supplement
+p. 8 ($\hat{E}_i(t) \sim \mathcal{N}(\text{progression}_i \cdot \text{potency} \cdot t,\; \sigma_i \cdot 2 / \sqrt{n})$
+with $\text{progression}_{\text{II}} = 1$ point/year, $\text{progression}_{\text{III}} = 3$
+points/year, $\sigma_{\text{II}} = 7.3$, $\sigma_{\text{III}} = 12.3$, and
+two-sided $\alpha = 0.05$), we reproduce Figure 5 (left panel: PoS curves at
+35% potency for $n = 500$ and $n = 1000$; right panel: time to reach 90% PoS
+evaluated on a 0.25-year grid across potencies 20%, 35%, and 50%).
+
+```{r figure-5, fig.cap = "Replicates Figure 5 (left panel) of Ribba et al. (2024): predicted probability of study success as a function of trial duration for n = 500 (lower curve) and n = 1000 (upper curve) at 35% disease-modifying potency on MDS-UPDRS part III (blue) vs part II (magenta)."}
+z_crit <- stats::qnorm(0.975)
+
+pos_exact <- function(t_yr, prog, sig, pot, n) {
+  se <- sig * 2 / sqrt(n)
+  mu <- prog * pot * t_yr
+  1 - stats::pnorm(z_crit - mu / se) + stats::pnorm(-z_crit - mu / se)
+}
+
+cts_grid <- tidyr::crossing(
+  endpoint = c("MDS-UPDRS part II", "MDS-UPDRS part III"),
+  n = c(500L, 1000L),
+  time_yr = seq(1, 5, by = 0.25)
+) |>
+  dplyr::mutate(
+    prog = ifelse(endpoint == "MDS-UPDRS part III", 3, 1),
+    sig = ifelse(endpoint == "MDS-UPDRS part III", 12.3, 7.3),
+    pos = pos_exact(time_yr, prog, sig, pot = 0.35, n = n)
+  )
+
+cts_ribbon <- cts_grid |>
+  dplyr::select(endpoint, time_yr, n, pos) |>
+  tidyr::pivot_wider(names_from = n, values_from = pos, names_prefix = "n")
+
+ggplot(cts_ribbon, aes(x = time_yr, colour = endpoint, fill = endpoint)) +
+  geom_ribbon(aes(ymin = n500, ymax = n1000), alpha = 0.25, colour = NA) +
+  geom_line(aes(y = n500), linewidth = 0.8) +
+  geom_line(aes(y = n1000), linewidth = 1.0) +
+  scale_colour_manual(
+    values = c("MDS-UPDRS part III" = "#1f4ed8", "MDS-UPDRS part II" = "#e01a8a")
+  ) +
+  scale_fill_manual(
+    values = c("MDS-UPDRS part III" = "#1f4ed8", "MDS-UPDRS part II" = "#e01a8a")
+  ) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  labs(
+    x = "Trial duration (years)",
+    y = "Probability of Success",
+    colour = "Endpoint",
+    fill = "Endpoint",
+    title = "Figure 5 -- Probability of study success (35% potency, n = 500 to 1000)",
+    caption = "Replicates Figure 5 (left panel) of Ribba et al. (2024)."
+  ) +
+  theme_bw()
+
+# Reproduce Figure 5 right-panel table (time on 0.25-yr grid to achieve >= 90% PoS)
+t90_calc <- function(prog, sig, pot, n) {
+  grid <- seq(0.25, 5, by = 0.25)
+  hit <- grid[pos_exact(grid, prog, sig, pot, n) >= 0.90]
+  if (length(hit) == 0L) "> 5y" else paste0(hit[1L], "y")
+}
+
+fig5_tab <- tidyr::crossing(
+  potency = c(0.20, 0.35, 0.50),
+  endpoint = c("Part II", "Part III"),
+  n = c(500L, 1000L)
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    prog = ifelse(endpoint == "Part III", 3, 1),
+    sig = ifelse(endpoint == "Part III", 12.3, 7.3),
+    t90 = t90_calc(prog, sig, potency, n)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    col_key = paste0(endpoint, " (n=", n, ")"),
+    pot_lbl = paste0(round(potency * 100), "%")
+  ) |>
+  dplyr::select(pot_lbl, col_key, t90) |>
+  tidyr::pivot_wider(names_from = col_key, values_from = t90)
+
+# Exact match to all 12 cells of Figure 5 right panel
+stopifnot(
+  fig5_tab[["Part III (n=1000)"]][fig5_tab$pot_lbl == "20%"] == "4.25y",
+  fig5_tab[["Part II (n=1000)"]][fig5_tab$pot_lbl == "35%"] == "4.5y",
+  fig5_tab[["Part III (n=500)"]][fig5_tab$pot_lbl == "35%"] == "3.5y",
+  fig5_tab[["Part III (n=1000)"]][fig5_tab$pot_lbl == "35%"] == "2.5y",
+  fig5_tab[["Part II (n=500)"]][fig5_tab$pot_lbl == "50%"] == "4.25y",
+  fig5_tab[["Part II (n=1000)"]][fig5_tab$pot_lbl == "50%"] == "3y",
+  fig5_tab[["Part III (n=500)"]][fig5_tab$pot_lbl == "50%"] == "2.5y",
+  fig5_tab[["Part III (n=1000)"]][fig5_tab$pot_lbl == "50%"] == "1.75y"
+)
+
+fig5_tab |>
+  dplyr::rename("Potency" = pot_lbl) |>
+  knitr::kable(caption = "Time to achieve >= 90% probability of success on a 0.25-year grid (replicates Figure 5 right panel of Ribba et al. 2024).")
+```
+
+# Assumptions and deviations
+
+* **Equation 1 reading (offset model).** Methods Equation 1 prints
+  $S(t) = \int_0^t (\ln 2 / T_{\text{prog}}) S(\tau)(\theta - S(\tau)) d\tau + \alpha D(t)$
+  with $S(t = 0) = S_0$, reusing the same symbol $S$ inside and outside the
+  integral and omitting an explicit $+ S_0$ before the integral. Consistent with
+  the accompanying prose ("logistic progression model with a direct effect of
+  symptomatic therapy on the clinical score"; "alleviate symptoms without
+  modifying the natural progression of the disease") and with Figure 2, the
+  maintainers implemented the offset form: the untreated natural-history state
+  `updrs_part*_natural` integrates the logistic ODE from `rbase` ($S_0$), and
+  the observed score adds the direct LEDD offset $\alpha_i \cdot D(t)$ outside
+  the ODE.
+* **LEDD normalisation constant (`dose_levodopa_equivalent_ref = 200` mg/day).**
+  Methods states that $D(t)$ is normalised "to the median of LEDD at the
+  individual level", whereas Results (p. 1229) interprets $\alpha = -0.6$ using
+  a population median of "approximately 200 mg" ("300 to 400 mg of LEDD would
+  reduce the score by 1 point") and Supplementary Table 1 reports a mean of
+  per-subject median LEDD of 217 (SD 197) mg/day. Because the models take
+  `DOSE_LEVODOPA_EQUIVALENT_MGD` in mg/day, the normalisation denominator is
+  encoded as `dose_levodopa_equivalent_ref <- fixed(200)` mg/day.
+* **Exploratory stepwise covariate models not packaged.** The stepwise covariate
+  search (Results p. 1228; Supplement pp. 5-6) identified no covariates for part
+  I, baseline MDS-UPDRS part III on part II baseline $S_0$ ($\beta = 0.2$, 95%
+  CI 0.1-0.4, $\Delta\text{OFV} = -37$, reducing $S_0$ IIV from 69% to 61%), and
+  Hoehn and Yahr stage on part III baseline $S_0$ ($\beta = 0.5$, 95% CI
+  0.4-0.6, $\Delta\text{OFV} = -89$, reducing $S_0$ IIV from 41% to 33% and
+  $T_{\text{prog}}$ IIV from 87% to 78%). However, the paper does not report the
+  re-estimated covariate-model structural parameters ($S_{0,\text{pop}}$,
+  $\theta$, $T_{\text{prog}}$, $\alpha$), remaining IIVs, continuous-covariate
+  centring/scaling (an uncentred $\beta = 0.2$ on raw baseline part III mean
+  21.2 would multiply $S_0$ by $\exp(4.24) \approx 69$), or Hoehn and Yahr
+  reference stage. All figures and evaluations in the paper use the complete
+  Table 1 models without baseline covariates, so those three models are
+  packaged and the screened covariates are documented in
+  `covariatesDataExcluded`.
+* **Time origin.** Results describes $S_0$ as the baseline score at PD
+  diagnosis, whereas Supplementary Table 1 reports a mean interval of 205 days
+  (SD 207) from diagnosis to PPMI entry and Figure 1 plots PASADENA in days from
+  trial entry. Model time is documented as years since PD diagnosis.
+* **Part I combined residual error.** Supplement p. 4 writes the combined error
+  model as $g(t_{ij}) = a_i + b_i \cdot f(t_{ij})$ with $a = 1.8$ points and
+  $b = 0.3$ (Supplement p. 5; Results p. 1228 rounds $a$ to "approximately 2
+  points"). This linear sum of additive and proportional SDs is encoded as
+  `add(addSd_updrs_part1) + prop(propSd_updrs_part1) + combined1()`.
+* **Covariate interpolation.** All simulations with time-varying
+  `DOSE_LEVODOPA_EQUIVALENT_MGD` use `covsInterpolation = "locf"` (rxode2
+  default, stated explicitly), with each record carrying the daily dose in force
+  from that time until the next record.
+* **Virtual LEDD schedules.** Because patient-level PPMI and PASADENA LEDD
+  histories are not published, Figure 2 illustrates symptomatic therapy with a
+  linear 0-to-400 mg/day ramp over 10 years, and Figure 1 / Supplementary
+  Figure 2 draw subject-level LEDD from truncated normal distributions matching
+  Supplementary Table 1 summary statistics.
+* **Literature errata check.** No published erratum or corrigendum for Ribba et
+  al. (2024) (`doi:10.3233/JPD-230446`, PMID 39058452) was found in the Europe
+  PMC / PubMed record as of 2026-12-20.

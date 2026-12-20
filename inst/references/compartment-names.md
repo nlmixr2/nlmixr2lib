@@ -5017,6 +5017,54 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Jin_2024_parkinson_progression.R`.
 - **Notes:** Ratified by the maintainers 2026-11-06. An algebraic typical/individual prediction with no residual error of its own; the residual lives on `updrs_z`. Distinct from `d_updrs` (change from baseline).
 
+### updrs_part1 (**canonical MDS-UPDRS Part I score output**)
+- **Type:** compartment
+- **Role:** Observed Movement Disorder Society Unified Parkinson's Disease Rating Scale Part I (non-motor aspects of experiences of daily living) score, in points (0-52; higher is worse). Formed in the founding model as the natural-history logistic state `updrs_part1_natural` plus a direct additive symptomatic dopaminergic therapy term.
+- **Source aliases:**
+  - 'MDS-UPDRS part I', `S(t)` -- Ribba 2024 Eq. 1 and Table 1.
+- **Example models:** `Ribba_2024_parkinson_updrs1.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. Companion subscale outputs: `updrs_part2` and `updrs_part3`. Distinct from `updrs` (Parts I-III total) and `d_updrs` (change from baseline in total UPDRS).
+
+### updrs_part2 (**canonical MDS-UPDRS Part II score output**)
+- **Type:** compartment
+- **Role:** Observed Movement Disorder Society Unified Parkinson's Disease Rating Scale Part II (motor aspects of experiences of daily living) score, in points (0-52; higher is worse). Formed in the founding model as the natural-history logistic state `updrs_part2_natural` plus a direct additive symptomatic dopaminergic therapy term.
+- **Source aliases:**
+  - 'MDS-UPDRS part II', `S(t)` -- Ribba 2024 Eq. 1 and Table 1.
+- **Example models:** `Ribba_2024_parkinson_updrs2.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. Companion subscale outputs: `updrs_part1` and `updrs_part3`.
+
+### updrs_part3 (**canonical MDS-UPDRS Part III motor examination score output**)
+- **Type:** compartment
+- **Role:** Observed Movement Disorder Society Unified Parkinson's Disease Rating Scale Part III (motor signs) examination score, in points (0-132; higher is worse). In the founding model (`Ribba_2024_parkinson_updrs3.R`), this represents the OFF-medication examination score, formed as `updrs_part3_natural` plus a direct additive symptomatic dopaminergic therapy term.
+- **Source aliases:**
+  - 'MDS-UPDRS part III (off)', `S(t)` -- Ribba 2024 Eq. 1 and Table 1.
+- **Example models:** `Ribba_2024_parkinson_updrs3.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. The founding model uses the OFF-state motor examination. Companion subscale outputs: `updrs_part1` and `updrs_part2`.
+
+### updrs_part1_natural (**canonical natural-history MDS-UPDRS Part I ODE state**)
+- **Type:** compartment
+- **Role:** Untreated natural-history disease-progression ODE state for MDS-UPDRS Part I (points), growing logistically from baseline `rbase` toward carrying capacity `tsmax_updrs_part1` at rate `(log(2) / tprog) * updrs_part1_natural * (tsmax_updrs_part1 - updrs_part1_natural)`.
+- **Source aliases:**
+  - natural-history logistic integral term of `S(t)` -- Ribba 2024 Eq. 1 and Figure 2.
+- **Example models:** `Ribba_2024_parkinson_updrs1.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. Observed score `updrs_part1` adds the direct symptomatic LEDD offset to this state.
+
+### updrs_part2_natural (**canonical natural-history MDS-UPDRS Part II ODE state**)
+- **Type:** compartment
+- **Role:** Untreated natural-history disease-progression ODE state for MDS-UPDRS Part II (points), growing logistically from baseline `rbase` toward carrying capacity `tsmax_updrs_part2` at rate `(log(2) / tprog) * updrs_part2_natural * (tsmax_updrs_part2 - updrs_part2_natural)`.
+- **Source aliases:**
+  - natural-history logistic integral term of `S(t)` -- Ribba 2024 Eq. 1 and Figure 2.
+- **Example models:** `Ribba_2024_parkinson_updrs2.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. Observed score `updrs_part2` adds the direct symptomatic LEDD offset to this state.
+
+### updrs_part3_natural (**canonical natural-history MDS-UPDRS Part III ODE state**)
+- **Type:** compartment
+- **Role:** Untreated natural-history disease-progression ODE state for MDS-UPDRS Part III (OFF-medication examination in the founding model; points), growing logistically from baseline `rbase` toward carrying capacity `tsmax_updrs_part3` at rate `(log(2) / tprog) * updrs_part3_natural * (tsmax_updrs_part3 - updrs_part3_natural)`.
+- **Source aliases:**
+  - natural-history logistic integral term of `S(t)` -- Ribba 2024 Eq. 1 and Figure 2.
+- **Example models:** `Ribba_2024_parkinson_updrs3.R`.
+- **Notes:** Ratified by the maintainers 2026-12-19. Observed score `updrs_part3` adds the direct symptomatic LEDD offset to this state.
+
 ### scopaaut (**canonical SCOPA-AUT score output**)
 - **Type:** compartment
 - **Role:** Scales for Outcomes in Parkinson's Disease -- Autonomic dysfunction total, in points (0-69; higher is worse), back-transformed from `scopaaut_z` as for `updrs`.

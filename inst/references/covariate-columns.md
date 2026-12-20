@@ -6454,6 +6454,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Zahr_2021_hydroxychloroquine.R` (dose rate of the algebraic mean steady-state whole-blood concentration model in childhood-onset SLE; the paper's own Figure 4 plateau is reproduced only with the labelled sulfate milligrams).
 - **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, spelled out per the naming ruling for new covariates. The salt is part of the definition: hydroxychloroquine sulfate 200 mg contains about 155 mg of hydroxychloroquine base, so a model fitted to base-equivalent doses must say so in its own notes rather than reuse this column unchanged. Because the founding model has no time dimension, the column replaces dosing events: a consumer puts the dose level on observation rows instead of supplying `amt`.
 
+### DOSE_LEVODOPA_EQUIVALENT_MGD (**canonical for total daily levodopa-equivalent dose of dopaminergic symptomatic therapy**)
+- **Description:** Patient's total daily levodopa-equivalent dose (LEDD) summed across all concomitant dopaminergic symptomatic therapies for Parkinson's disease (Tomlinson-style conversion factors across levodopa, dopamine agonists, MAO-B inhibitors, COMT inhibitors, and amantadine), in mg/day. Continuous, time-varying per-record covariate; `0` denotes no symptomatic dopaminergic therapy (untreated / natural-history trajectory).
+- **Units:** mg/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- `0` = untreated; normalised by `dose_levodopa_equivalent_ref` (200 mg/day) in the founding models.
+- **Source aliases:**
+  - `LEDD` -- Ribba 2024 Methods Eq. 1 and Supplementary Table 1 ("levodopa equivalent daily dose").
+- **Example models:** `Ribba_2024_parkinson_updrs1.R`, `Ribba_2024_parkinson_updrs2.R`, `Ribba_2024_parkinson_updrs3.R`.
+- **Notes:** Member of the `DOSE_<DRUG>_<UNITS>` family using the `_MGD` daily-dose unit token (`DOSE_HYDROXYCHLOROQUINE_MGD`, `DOSE_PB_MGD`). Because LEDD is a composite equivalent dose summing across multiple dopaminergic drug classes rather than a single INN, it does not use `CONMED_<INN>_DOSE`. Ratified by the maintainers 2026-12-19.
+
 ### DOSE_PB_MGD (**canonical for total daily phenobarbital dose**)
 - **Description:** Patient's own total daily dose of phenobarbital (mg), summed across the day's administrations and NOT normalised by body weight. Per-record covariate; constant while the regimen is stable and updated when the prescriber alters the daily dose.
 - **Units:** mg/day
