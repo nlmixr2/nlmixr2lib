@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Morfini 2024 efmoroctocog alfa and standard half-life rFVIII ([doi:10.3390/jcm13174986](https://doi.org/10.3390/jcm13174986)) -- Italian patients with severe or moderately severe haemophilia A.
+- Add Boulanger 2024 trimethoprim + sulfadiazine / sulfamethoxazole ([doi:10.1016/j.psj.2024.104200](https://doi.org/10.1016/j.psj.2024.104200)) -- healthy broiler chickens.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
