@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dam 2024 peg-asparaginase ([doi:10.1038/s41375-024-02153-6](https://doi.org/10.1038/s41375-024-02153-6)) -- children and young adults (1-45 years) with acute lymphoblastic leukemia.
+- Add Ho 2024 nicotine ([doi:10.3389/fphar.2024.1275467](https://doi.org/10.3389/fphar.2024.1275467)) -- ex vivo human term placenta single-cotyledon perfusion.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
