@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kuroda 2022 flunixin ([doi:10.1111/evj.13532](https://doi.org/10.1111/evj.13532)) -- healthy female Thoroughbred horses (plasma and urine).
+- Add Lepak 2017 omadacycline plasma and ELF 24-h AUC/MIC sigmoid Emax PK/PD models ([doi:10.1128/AAC.02368-16](https://doi.org/10.1128/AAC.02368-16)) -- neutropenic female ICR/Swiss mice with *Streptococcus pneumoniae* pneumonia (registers the covariates `AUC_OMADACYCLINE` and `AUC_OMADACYCLINE_ELF`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
