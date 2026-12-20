@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Katz 2024 inhaled argon PBPK ([doi:10.4103/mgr.mgr_20_23](https://doi.org/10.4103/mgr.mgr_20_23)) -- juvenile pigs and reference adult men and women.
+- Add Cadot 2024 ibrutinib CLL B- and T-cell dynamics ([doi:10.1371/journal.pmed.1004430](https://doi.org/10.1371/journal.pmed.1004430)) -- adults with chronic lymphocytic leukemia on ibrutinib.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
