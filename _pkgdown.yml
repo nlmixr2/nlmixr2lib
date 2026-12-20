@@ -3870,6 +3870,8 @@ navbar:
         href: articles/Smart_2020_emactuzumab.html
       - text: "Emapalumab (Brossard 2025)"
         href: articles/Brossard_2025_emapalumab.html
+      - text: "Emestedastat (Rolan 2025)"
+        href: articles/Rolan_2025_emestedastat.html
       - text: "Emfilermin (Goggin 2004)"
         href: articles/Goggin_2004_emfilermin.html
       - text: "Emicizumab (Jonsson 2021)"
@@ -15958,6 +15960,7 @@ articles:
   - articles/Rohatagi_2008_apricoxib
   - articles/Rohleff_2025_theophylline_neonatalWeight
   - articles/Roiko_2012_ghb_brain_uptake
+  - articles/Rolan_2025_emestedastat
   - articles/Rolsma_2025_betalactams_cysticfibrosis
   - articles/Rolsma_2026_cefepime
   - articles/RomanoAguilar_2022_meropenem
