@@ -10420,6 +10420,19 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Abbas_2020_desmethylsertraline_dQTcF.R` (PD-only concentration-DeltaQTcF model in healthy adults).
 - **Notes:** Specific scope; plasma matrix. Named by the metabolite's own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`): the parent-qualified form exists because M-codes are drug-local identifiers, whereas "desmethylsertraline" already names the parent and cannot collide with another drug's metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population PK model exists in the registry, so a user must supply the trajectory.
 
+### CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM (**canonical for instantaneous endothelin receptor antagonist plasma concentration as a competitive ETA/ETB inhibition driver**)
+- **Description:** Instantaneous plasma concentration of a competitive endothelin receptor antagonist (selective ETA antagonist such as BQ123, ambrisentan, atrasentan, sitaxentan, zibotentan; non-selective antagonist such as bosentan or avosentan; or selective ETB antagonist such as BQ788), supplied directly as a time-varying or constant covariate column rather than computed from a coupled antagonist PK model. Enters the quasi-equilibrium competitive binding terms `[I]/Kia` and `[I]/Kib` (and drives the optional tissue-equilibration state `era_t` for delayed tissue ETB blockade).
+- **Units:** nmol/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 0 (no antagonist present; endogenous baseline steady state).
+- **Source aliases:**
+  - `ERA` -- endothelin receptor antagonist class name.
+  - `I` -- antagonist concentration variable in the authors' published RxODE scripts (https://github.com/hallowkm/endothelin-kinetics).
+  - `[I]` -- Hallow 2024 Section 2.4 Equations 19-23 and Supplement 1 Equations A2-A16.
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (endogenous Big ET-1 / ET-1 QSP model; time-varying BQ123 and BQ788 profiles for Bohm 2003 validation in Figure 3 and steady-state concentration sweeps across 0.001x to 100,000x Ki in Figures 4-6).
+- **Notes:** Specific scope; class spelled out in full (following `CP_NAV17_INHIBITOR_UM` for an unnamed drug class) rather than abbreviated to `CP_ERA_NM`. Antagonist receptor selectivity is controlled by pairing this concentration column with the drug-specific `kia` and `kib` dissociation constants (nmol/L) in `ini()`. Set to 0 when simulating unantagonized Big ET-1 or ET-1 infusion studies (Parker 1999, Hunter 2017, Kaasjager 1997, Bohm 2003 placebo arm).
+
 ### CAV_DACLATASVIR (**canonical for daclatasvir average plasma concentration in a model that also carries another drug's average concentration**)
 - **Description:** Individual average steady-state plasma concentration of daclatasvir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family, used when a single model carries the average concentrations of two or more drugs. Units: document per-model via `covariateData[[CAV_DACLATASVIR]]$units`.
 - **Units:** ng/mL
@@ -32404,3 +32417,25 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_PARKER1999 (**canonical for the Parker 1999 radiolabeled ET-1 bolus study indicator**)
+- **Description:** 1 = simulate the Parker et al. (1999) radiolabeled ET-1 bolus clearance study (5 healthy subjects, 5-min venous infusion of tracer radiolabeled ET-1) in the Hallow 2024 endothelin-1 QSP model; 0 = Hunter et al. (2017) Big ET-1 infusion reference study (the default). Subject-level (time-fixed). Mutually exclusive with `STUDY_KAASJAGER1997`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Hunter 2017, `[ECE] = 98 nmol/L`).
+- **Source aliases:**
+  - `Parker` -- Hallow 2024 Table 1 row `[ECE]` (`Parker: 162.6 (2.5%) nmol/L`).
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (switches tissue endothelin converting enzyme concentration `[ECE]` from the Hunter 2017 default 98 nmol/L to 162.6 nmol/L, which propagates through the steady-state constraints to `prod_biget` and `rtot_t`).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Hallow 2024 Section 3.1 notes that simultaneously fitting all three calibration studies required allowing `[ECE]` to vary by study while sharing all other structural parameters. Sibling of `STUDY_KAASJAGER1997` in the same paper.
+
+### STUDY_KAASJAGER1997 (**canonical for the Kaasjager 1997 graded ET-1 infusion study indicator**)
+- **Description:** 1 = simulate the Kaasjager et al. (1997) ascending-rate ET-1 infusion study (6 healthy subjects, 0.5, 1.0, and 2.0 ng/kg/min for 60 min each) in the Hallow 2024 endothelin-1 QSP model; 0 = Hunter et al. (2017) Big ET-1 infusion reference study (the default). Subject-level (time-fixed). Mutually exclusive with `STUDY_PARKER1999`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Hunter 2017, `[ECE] = 98 nmol/L`).
+- **Source aliases:**
+  - `Kaasjager` -- Hallow 2024 Table 1 row `[ECE]` (`Kaasjager: 27 (10.7%) nmol/L`).
+- **Example models:** `Hallow_2024_endothelin1_qsp.R` (switches tissue endothelin converting enzyme concentration `[ECE]` from the Hunter 2017 default 98 nmol/L to 27 nmol/L, which propagates through the steady-state constraints to `prod_biget` and `rtot_t`).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_PARKER1999` in the same paper.
