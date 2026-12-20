@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chauzy 2022 polymyxin B inoculum-effect PK/PD ([doi:10.3389/fphar.2022.842921](https://doi.org/10.3389/fphar.2022.842921)) -- neutropenic mice with *Acinetobacter baumannii* thigh infection (registers `INOC_LOG10CFU_THIGH` and `INOC_NOMINAL_LOG10CFU_THIGH`).
+- Add Lill 2022 hypothetical two-drug antimalarial combination PK/PD model, the malaria example of the confidence-level response-surface method ([doi:10.1002/psp4.12779](https://doi.org/10.1002/psp4.12779)) -- virtual children aged 1-6 years with malaria (methodology reference, obfuscated values; registers the `drugx1` / `drugx2` suffixes, the `log_parasites` state and the `DOSE_DRUGX1_MG` covariate).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

@@ -3020,12 +3020,12 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Khan_2015_ciprofloxacin.R`, `Mohamed_2016_colistin_meropenem.R`, `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`, `Svensson_2016_rifampicin.R`, `Wicha_2018_rifampicin.R`, `Thorsted_2020_cefuroxime_endotoxin.R` (in-vitro E. coli time-kill; log10 of S + R + F), `AranzanaCliment_2024_colistin_meropenem.R` (log10 of the model-averaged A. baumannii density predicted in patients).
 - **Notes:** Transform base (ln vs log10) is paper-dependent and documented in each source file.
 
-### log_total_bacteria (**canonical log total-bacterial-number PD output**)
+### log_parasites (**canonical log parasite-burden state and PD output**)
 - **Type:** compartment
-- **Role:** Log-transformed TOTAL bacterial number, as counted by the most-probable-number (MPN) assay after resuscitation of non-culturable bacteria (for example with Rpf-containing culture supernatant). In a multistate TB (MTP) model it observes the fast- + slow-multiplying + non-multiplying states, `log(F + S + N)`, where the companion `log_cfu` observes only the culturable `log(F + S)`.
-- **Source aliases:** `PREDMPN` / `MPN` (Clewe 2020 Eq. 4 and NMcode `ASSAY.EQ.2`).
-- **Example models:** `Clewe_2020_TB_MTP_invitro.R`, `Clewe_2020_TB_MTP_rifampicin_invitro.R`, `Clewe_2020_TB_MTP_mouse.R`.
-- **Notes:** Named for the quantity measured rather than for the assay, per the spelled-out policy for new canonicals; the token `mpn` is also a source alias of a nucleoside-monophosphate state (Gallo 2021), so it is not used as an output name. Transform base (ln vs log10) is paper-dependent and documented in each source file; residual `addSd_log_total_bacteria`. A model that observes total bacteria by another method (e.g. a molecular count) reuses this name when the quantity is the same F + S + N total.
+- **Role:** Logarithm of a protozoan-parasite burden carried as the ODE state itself, for models whose source integrates the log burden directly, `d/dt(log_parasites) = kgrow - kkill`, instead of the count, `d/dt(parasites) = (kgrow - kkill) * parasites`. The two are mathematically the same model, but the log state stays numerically well conditioned when a strong kill drives the burden many orders of magnitude below the cure threshold and regrowth from that depth decides cure or recrudescence; integrating the count there amplifies solver error at values below the absolute tolerance. Also the observed output when the read-out is the log burden.
+- **Source aliases:** `PL` -- Lill 2022 (natural-log parasitaemia, parasites/mL).
+- **Example models:** `Lill_2022_oral2cmt_malariaBliss.R` (founding example; natural-log blood-stage parasitaemia in parasites/mL, seeded at `log(PARA * 1000)`, cure when below `log(10)` at day 28).
+- **Notes:** The log-state sibling of `parasites`, named for the `log_cfu` / `log_car` family shape (`log_<entity>`). The transform base is paper-dependent and documented per model in `compartmentData$log_parasites$units`.
 
 ### ttp (**canonical mycobacterial time-to-positivity PD output**)
 - **Type:** compartment
@@ -8080,26 +8080,19 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Example models:** `Terranova_2013_drugC5_irinotecan_mouse.R`.
 - **Notes:** Coded compound with no disclosed INN; see `drugc1`.
 
-### compounda1 (**canonical Cardilin 2022 coded radiosensitizer compound A1 suffix**)
+### drugx1 (**canonical Lill 2022 hypothetical compound 1 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A1, used for its one-compartment PK and its radiation-enhancement parameter in a radiation + radiosensitizer tumor model (`central_compounda1`, `lkel_compounda1`, `lvc_compounda1`, `lbRad_compounda1`, `Cc_compounda1`, `propSd_compounda1`).
-- **Source aliases:** `A1`, `compound A1` -- Cardilin 2022 notation (`C1`, `a1` for its concentration and potency).
-- **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
-- **Notes:** Coded compound with no disclosed INN; the suffix is the source's own code, lowercased, per the `drugc1` rule. The word `compound` is kept because the bare code `a1` would collide with existing `_a1` names (`p_a1`, `k_a1` in `Mo_2014_paclitaxel_mouse.R` and `Landersdorfer_2012_vildagliptin_qsp.R`) that the checker would then misread as sibling-drug parameters. `compounda2` and `compounda3` are its siblings from the same paper. Replace with the INN if the compound is identified.
+- **Role:** Drug-name suffix for the hypothetical compound 1 of the Lill 2022 malaria combination example, whose parameter values the authors obfuscated so that they are associated with no real drug (`depot_drugx1`, `central_drugx1`, `peripheral1_drugx1`, `lka_drugx1`, `ltlag_drugx1`, `lcl_drugx1`, `lvc_drugx1`, `lq_drugx1`, `lvp_drugx1`, `lemax_drugx1`, `lec50_drugx1`, `lhill_drugx1`, `Cc_drugx1`).
+- **Source aliases:** `x1` -- the Lill 2022 symbol suffix (`kax1`, `CLx1`, `EC50x1`); `Drug1` / `compound one` in the parameter descriptions and text.
+- **Example models:** `Lill_2022_oral2cmt_malariaBliss.R` (founding example).
+- **Notes:** Built from the source's own code with a `drug` prefix, as `drugc1` is from Terranova's 'Drug C1', because the bare `x1` is too short to identify a compound. There is no molecule to replace it with: the values were deliberately made unrecognisable. `drugx2` is its sibling.
 
-### compounda2 (**canonical Cardilin 2022 coded radiosensitizer compound A2 suffix**)
+### drugx2 (**canonical Lill 2022 hypothetical compound 2 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A2 (`central_compounda2`, `lkel_compounda2`, `lvc_compounda2`, `lbRad_compounda2`, `Cc_compounda2`, `propSd_compounda2`).
-- **Source aliases:** `A2`, `compound A2` -- Cardilin 2022 notation.
-- **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
-- **Notes:** Coded compound with no disclosed INN; see `compounda1`.
-
-### compounda3 (**canonical Cardilin 2022 coded radiosensitizer compound A3 suffix**)
-- **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A3 (`central_compounda3`, `lkel_compounda3`, `lvc_compounda3`, `lbRad_compounda3`, `Cc_compounda3`, `propSd_compounda3`).
-- **Source aliases:** `A3`, `compound A3` -- Cardilin 2022 notation.
-- **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
-- **Notes:** Coded compound with no disclosed INN; see `compounda1`.
+- **Role:** Drug-name suffix for the hypothetical compound 2 of the Lill 2022 malaria combination example (`depot_drugx2`, `central_drugx2`, `peripheral1_drugx2`, `lka_drugx2`, `ltlag_drugx2`, `lcl_drugx2`, `lvc_drugx2`, `lq_drugx2`, `lvp_drugx2`, `lemax_drugx2`, `lec50_drugx2`, `lhill_drugx2`, `Cc_drugx2`).
+- **Source aliases:** `x2` -- the Lill 2022 symbol suffix; `Drug2` / `compound two` in the parameter descriptions and text.
+- **Example models:** `Lill_2022_oral2cmt_malariaBliss.R` (founding example).
+- **Notes:** Hypothetical compound with obfuscated values; see `drugx1`.
 
 ### amphotericinb (**canonical amphotericin B K-PD drug-name suffix**)
 - **Type:** metabolite-suffix
