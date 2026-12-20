@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2020 vancomycin ([doi:10.1002/phar.2473](https://doi.org/10.1002/phar.2473)) -- Chinese pediatric patients with hematological malignancies.
+- Add Wang 2022 ustekinumab population PK, fecal calprotectin indirect-response PD, and week-24 endoscopic response/remission outcome models ([doi:10.1111/bcp.14971](https://doi.org/10.1111/bcp.14971)) -- adults with moderate-to-severe Crohn's disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
