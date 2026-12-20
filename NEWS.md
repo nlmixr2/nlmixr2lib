@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ribba 2024 Parkinson's disease MDS-UPDRS parts I, II and III (OFF) progression models ([doi:10.3233/JPD-230446](https://doi.org/10.3233/JPD-230446)) -- adults with early-stage idiopathic Parkinson's disease.
+- Add Hahn 2024 crystalloid fluid volume kinetics across nine subgroups ([doi:10.3389/fphys.2024.1439035](https://doi.org/10.3389/fphys.2024.1439035)) -- awake healthy human volunteers and patients undergoing general anaesthesia, experimental haemorrhage, or acute inflammation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
