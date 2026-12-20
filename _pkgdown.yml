@@ -4094,6 +4094,10 @@ navbar:
         href: articles/Dorey_2017_florfenicol.html
       - text: "Florfenicol cattle pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "Florfenicol duck aucmic (Zhang 2025)"
+        href: articles/Zhang_2025_florfenicol_duck.html
+      - text: "Florfenicol duck cmaxmic (Zhang 2025)"
+        href: articles/Zhang_2025_florfenicol_duck.html
       - text: "Florfenicol pkpd index (Lei 2018)"
         href: articles/Lei_2018_florfenicol.html
       - text: "Florfenicol swine pbpk (Chou 2022)"
@@ -15134,6 +15138,7 @@ articles:
   - articles/Zhang_2025_drugA
   - articles/Zhang_2025_dupilumab_fev1
   - articles/Zhang_2025_erythroferrone
+  - articles/Zhang_2025_florfenicol_duck
   - articles/Zhang_2025_fluconazole
   - articles/Zhang_2025_imipenem_model_review
   - articles/Zhang_2025_nedosiran
