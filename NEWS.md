@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Oostenbrink 2024 anti-T-lymphocyte globulin (ATLG, Grafalon) ([doi:10.3324/haematol.2023.284632](https://doi.org/10.3324/haematol.2023.284632)) -- pediatric acute lymphoblastic leukemia patients undergoing allogeneic hematopoietic stem cell transplantation (FORUM trial; registers `lvmax_peripheral1` and `lkm_peripheral1` for saturable central-to-peripheral distribution).
+- Add Marstrand-Joergensen 2024 levetiracetam brain SV2A occupancy by [11C]UCB-J PET ([doi:10.1007/s00259-024-06759-x](https://doi.org/10.1007/s00259-024-06759-x)) -- healthy adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
