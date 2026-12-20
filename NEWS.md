@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kuan 2021 metformin ([doi:10.1371/journal.pone.0246247](https://doi.org/10.1371/journal.pone.0246247)) -- adults with creatinine clearance 9.5-167 mL/min, including type 2 diabetes with stage 4 CKD.
+- Add Kuroda 2022 flunixin ([doi:10.1111/evj.13532](https://doi.org/10.1111/evj.13532)) -- healthy female Thoroughbred horses (plasma and urine).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
