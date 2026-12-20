@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stockmann 2013 vancomycin ([doi:10.1002/phar.1320](https://doi.org/10.1002/phar.1320)) -- children with cystic fibrosis.
+- Add Taprogge 2021 radioiodine ([doi:10.1088/1361-6498/ac149a](https://doi.org/10.1088/1361-6498/ac149a)) -- thyroid cancer patients after near-total or complete thyroidectomy under thyroid hormone withdrawal.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
