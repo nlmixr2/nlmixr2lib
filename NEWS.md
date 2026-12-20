@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bartelink 2022 erlotinib, afatinib and osimertinib steady-state tissue-distribution PBPK ([doi:10.3390/ph15070796](https://doi.org/10.3390/ph15070796)) -- adults with advanced-stage EGFR-mutated NSCLC imaged with radiolabelled TKI PET microdoses.
+- Add Bauman 2020 infliximab ([doi:10.1093/ibd/izz143](https://doi.org/10.1093/ibd/izz143)) -- children and adolescents with inflammatory bowel disease on maintenance therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
