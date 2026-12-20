@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Igarashi 2023 aztreonam and nacubactam ([doi:10.1093/jac/dkad033](https://doi.org/10.1093/jac/dkad033)) -- neutropenic male ICR mice (murine thigh infection model).
+- Add Hellinga 2023 tapentadol ([doi:10.1016/j.isci.2023.106520](https://doi.org/10.1016/j.isci.2023.106520)) -- healthy adult volunteers (plasma PK layer only).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
