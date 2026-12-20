@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2019 RGD gold nanosphere and nanorod mouse PBPK ([doi:10.7150/thno.30523](https://doi.org/10.7150/thno.30523)) -- H1299 tumour-bearing nude mice.
+- Add Zhao 2022 rivaroxaban PK, prothrombin time and anti-factor Xa ([doi:10.3389/fphar.2022.814724](https://doi.org/10.3389/fphar.2022.814724)) -- healthy Chinese adults and Chinese adults with non-valvular atrial fibrillation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
