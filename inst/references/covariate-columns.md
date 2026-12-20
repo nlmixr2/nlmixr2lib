@@ -4888,16 +4888,49 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Khera_2024_dyp688_mouse_tgi.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`). Carried in mg/kg because the model's `amt` is in nmol of antibody, so the categorical level cannot be recovered from the dose records. The 3 mg/kg Q2W and Q4W groups share one level; the categorical effect is a per-dose-level fit and is not an exposure-response, so the authors used the reference (smallest) kkill for every simulation outside the fitted groups.
 
-### DOSE_CKD519_MGKG (**canonical for the CKD519 dose per administration per kilogram of body weight**)
-- **Description:** The CKD519 dose of the current administration divided by the subject's body weight, in mg/kg. Per-dose covariate; must be supplied on observation records as well as dose records because it is read inside `model()`.
+### DOSE_DELAMANID_MGKG (**canonical for the oral delamanid dose of the treatment group, in mg/kg**)
+- **Description:** The oral delamanid dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
 - **Units:** mg/kg
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- enters the dose-dependent oral bioavailability `F = Fmax * (1 - DOSE / (F50 + DOSE))` (Choi 2019 Equation 3), with `F50` in mg/kg, so the bioavailability is half of `Fmax` at `DOSE = F50`. Has no effect on intravenous doses.
+- **Reference category:** n/a -- only the value 3 changes the model, selecting the relative bioavailability of the 3 mg/kg dataset (Ernest 2023 Table 1 'F3mg/kg' = 0.758); every other dose has F = 1.
 - **Source aliases:**
-  - `dose` -- Choi 2019 Equation 3 and Tables 3, 5 and 6. The paper writes "dose" without units; mg/kg is identified by the animal dose levels (3-45 mg/kg), by the dose-normalised AUC falling as the mg/kg F50 predicts in each species, and by Table 7, where the observed human bioavailability is "less than one-fifth" of the prediction only when the 25-400 mg doses are divided by the 60 kg projected weight.
-- **Example models:** `Choi_2019_CKD519_hamster.R`, `Choi_2019_CKD519_rat.R`, `Choi_2019_CKD519_monkey.R`, `Choi_2019_CKD519_interspecies_simple.R`, `Choi_2019_CKD519_interspecies_brw.R`, `Choi_2019_CKD519_human_simple.R`, `Choi_2019_CKD519_human_brw.R` (founding examples).
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`). Distinct from the mg-scale `DOSE` used by the clinical CKD-519 model `Kim_2020_CKD_519.R`, which has the same functional form with a mg-scale `BA50`.
+  - `Dose (mg/kg)` -- Ernest 2023 Table S1 dose columns. Same orientation and units, no value transformation.
+- **Example models:** `Ernest_2023_delamanid_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). A dedicated column because the model's `amt` is the per-mouse amount in mg, from which the per-kg dose level cannot be recovered without the body weight. Distinct from the human `DOSE_DELAMANID_MG` (mg per administration).
+
+### DOSE_PRETOMANID_MGKG (**canonical for the oral pretomanid dose of the treatment group, in mg/kg**)
+- **Description:** The oral pretomanid dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the saturable bioavailability of Ernest 2023 supplement Eq. S12 through its excess over 6 mg/kg (the lowest PK dose; the paper does not print the pretomanid reference dose).
+- **Source aliases:**
+  - `Dose (mg/kg)` -- Ernest 2023 Table S1 dose columns. Same orientation and units, no value transformation.
+- **Example models:** `Ernest_2023_pretomanid_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). A dedicated column because the model's `amt` is the per-mouse amount in mg, from which the per-kg dose level cannot be recovered without the body weight. Distinct from the human `DOSE_PRETOMANID_MG` (mg per administration).
+
+### DOSE_PYRAZINAMIDE_MGKG (**canonical for the oral pyrazinamide dose of the treatment group, in mg/kg**)
+- **Description:** The oral pyrazinamide dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the saturable bioavailability of Ernest 2023 supplement Eq. S12 through its excess over the 7 mg/kg reference dose (Table 1 'F7mg/kg (fixed)').
+- **Source aliases:**
+  - `Dose (mg/kg)` -- Ernest 2023 Table S1 dose columns. Same orientation and units, no value transformation.
+- **Example models:** `Ernest_2023_pyrazinamide_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). A dedicated column because the model's `amt` is the per-mouse amount in mg, from which the per-kg dose level cannot be recovered without the body weight. Distinct from the human `DOSE_PYRAZINAMIDE_MG` (mg per administration).
+
+### DOSE_RIFAMPICIN_MGKG (**canonical for the oral rifampicin dose of the treatment group, in mg/kg**)
+- **Description:** The oral rifampicin dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 10 mg/kg -- selects the relative bioavailability estimated per PK dose level (Ernest 2023 Table 1 'F10mg/kg (fixed)', 'F15mg/kg' 0.743, 'F20mg/kg' 0.845, 'F40mg/kg' 0.493); a dose takes the estimate of the highest level not above it, and doses below 15 mg/kg the reference.
+- **Source aliases:**
+  - `Dose (mg/kg)` -- Ernest 2023 Table S1 dose columns. Same orientation and units, no value transformation.
+- **Example models:** `Ernest_2023_rifampicin_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). A dedicated column because the model's `amt` is the per-mouse amount in mg, from which the per-kg dose level cannot be recovered without the body weight. Distinct from the human `DOSE_RIFAMPICIN_MG` (mg per administration).
 
 ### DOSE_FAT_G (**canonical for grams of fat in an ingested test meal or drink**)
 - **Description:** Amount of fat in the test meal or test drink given at the dose record, in grams. Per-occasion covariate: a subject in a crossover meal-challenge study receives a different meal on each occasion.

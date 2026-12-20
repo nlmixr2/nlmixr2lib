@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zheng 2023 Compound H (HSA-GDF15) and dulaglutide energy-balance PK/PD ([doi:10.1111/cts.13543](https://doi.org/10.1111/cts.13543)) -- spontaneously obese male cynomolgus monkeys, with the authors' allometric human projection of Compound H.
+- Add Ernest 2023 mouse PK-PD for bedaquiline, delamanid, ethambutol, isoniazid, linezolid, moxifloxacin, pretomanid, pyrazinamide, rifampicin and rifapentine, with translation to clinical early bactericidal activity ([doi:10.1183/13993003.00165-2023](https://doi.org/10.1183/13993003.00165-2023)) -- aerosol-infected BALB/c mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

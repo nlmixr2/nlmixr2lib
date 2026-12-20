@@ -365,6 +365,14 @@ test_that(".parseStratifiedName reads every stratifier's levels", {
   expect_equal(f("addSd_Cc_late")[["stratifier"]], "time window")
   expect_equal(f("expSd_Cc_mix1")[c("level", "stratifier")], c(level = "mix1", stratifier = "mixture"))
   expect_equal(f("lcl_mix2")[c("stem", "level", "stratifier")], c(stem = "lcl", level = "mix2", stratifier = "mixture"))
+  # dose level (pattern, carrying its unit token)
+  expect_equal(
+    f("lfdepot_dose10mgkg"),
+    c(kind = "parameter", stem = "lfdepot", output = NA_character_, level = "dose10mgkg", stratifier = "dose")
+  )
+  expect_equal(f("lfdepot_dose3mgkg")[c("stem", "level", "stratifier")], c(stem = "lfdepot", level = "dose3mgkg", stratifier = "dose"))
+  expect_equal(f("lcl_dose2p5mgkg")[c("level", "stratifier")], c(level = "dose2p5mgkg", stratifier = "dose"))
+  expect_equal(f("lfdepot_dose50mgm2")[c("level", "stratifier")], c(level = "dose50mgm2", stratifier = "dose"))
 })
 
 test_that(".parseStratifiedName rejects unregistered levels and registered names", {
@@ -392,6 +400,10 @@ test_that(".parseStratifiedName rejects unregistered levels and registered names
   # Registered names built on a level-like token are not stratified.
   expect_null(f("lvc_wtslope"))
   expect_null(f("thalf_age_cl"))
+  # A dose level requires its unit token (bare `dose<N>` collides with `dose50`).
+  expect_null(f("lfdepot_dose40"))
+  expect_null(f("lfdepot_dose50"))
+  expect_null(f("lfdepot_dose10p5"))
 })
 
 test_that("stratum levels are disjoint from metabolite suffixes and CL components", {
@@ -452,8 +464,9 @@ test_that("stratum levels are disjoint from metabolite suffixes and CL component
       "time window"
     )
   )
-  # A level and a mixture-class pattern never overlap a registered level.
+  # A level and a pattern-based stratifier never overlap a registered level.
   expect_false(any(grepl(conv$stratumLevelPatterns[["mixture"]], names(conv$stratumLevels))))
+  expect_false(any(grepl(conv$stratumLevelPatterns[["dose"]], names(conv$stratumLevels))))
 })
 
 test_that(".classifyCovEffect classifies a stratum-suffixed effect", {
