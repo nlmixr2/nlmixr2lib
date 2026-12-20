@@ -5714,6 +5714,8 @@ navbar:
         href: articles/Abdelgawad_2024_linezolid.html
       - text: "Linezolid (Boak 2014)"
         href: articles/Boak_2014_linezolid.html
+      - text: "Linezolid (Brooks 2024)"
+        href: articles/Brooks_2024_linezolid_anemia.html
       - text: "Linezolid (Duan 2024)"
         href: articles/Duan_2024_linezolid.html
       - text: "Linezolid (GallegoHernandez 2026)"
@@ -5752,6 +5754,8 @@ navbar:
         href: articles/Zhang_2022_linezolid.html
       - text: "Linezolid (Zhang 2026)"
         href: articles/Zhang_2026_linezolid.html
+      - text: "Linezolid anemia (Brooks 2024)"
+        href: articles/Brooks_2024_linezolid_anemia.html
       - text: "Linezolid cns pbpk (Litjens 2023)"
         href: articles/Litjens_2023_linezolid_tuberculous_meningitis.html
       - text: "Linezolid continuous (Hui 2024)"
@@ -11855,6 +11859,7 @@ articles:
   - articles/Brochot_2015_darunavir
   - articles/Broeker_2018_tigecycline
   - articles/Brooks_2021_tacrolimus
+  - articles/Brooks_2024_linezolid_anemia
   - articles/Brooks_2026_thiotepa
   - articles/Brossard_2025_emapalumab
   - articles/Brown_2017_osimertinib

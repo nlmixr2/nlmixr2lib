@@ -2976,6 +2976,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Hansson_2013_sunitinib_hfs.R`, `Schmulenson_2020_capecitabine_hfs.R` (patient-reported CTCAE-based grade 0-3 under capecitabine as an ordinal rxode2 endpoint, `hfs_grade ~ c(p_hfs0, p_hfs1, p_hfs2)`: category 1 = grade 0 through 4 = grade 3, likelihood the minimal-CTMM state probability `s_hfs<k>` of the observed grade).
 - **Notes:** Sibling endpoint to `fatigue_grade` (Hansson 2013c sunitinib), which shares the same Markov + proportional-odds structure. Hansson 2013 outputs the expected grade as a continuous value; Schmulenson 2020 outputs the observed grade as a categorical endpoint.
 
+### anemia_grade (**canonical DAIDS ordinal anemia grade**)
+- **Type:** compartment
+- **Role:** Division of AIDS (DAIDS) ordinal anemia severity grade (0 = none, 1 = mild, 2 = moderate, 3 = severe, 4 = potentially life-threatening) PD output in a proportional-odds (cumulative-logit) ordered-categorical model, encoded via rxode2 ordinal syntax `anemia_grade ~ c(p0, p1, p2, p3)` where simulated category `k` in 1-5 corresponds to grade `k - 1` in 0-4.
+- **Source aliases:** none.
+- **Example models:** `Brooks_2024_linezolid_anemia.R` (founding example; 5-level proportional-odds ordinal logistic regression of DAIDS anemia grade in children with rifampicin-resistant tuberculosis on baseline hemoglobin `HGB_BL` and total plasma steady-state daily linezolid AUC0-24 `AUC_LINEZOLID_TOTAL`).
+- **Notes:** Joins the registered `<event>_grade` ordinal outputs (`fatigue_grade`, `hfs_grade`). Distinct from the registered binary probability outputs `prob_anemia` (laboratory CTCAE grade >= 3 anemia), `prob_anemia_ae` (ungraded investigator-reported anemia adverse-event term), and `prob_anemia_anygrade` (any-grade anemia), and from continuous hemoglobin concentration ODE states (`hb_state`, `hb`).
+
 ### dbp (**canonical diastolic blood pressure PD state**)
 - **Type:** compartment
 - **Role:** Diastolic blood pressure (mmHg) indirect-response turnover state and PD output. In Hansson 2013 sunitinib, `dbp` turns over via a stimulated zero-order production `kin` and first-order loss `kout`, with sunitinib AUC linearly stimulating `kin`; the state both carries the ODE and is the single observation variable.
