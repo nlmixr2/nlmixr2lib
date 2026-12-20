@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bauman 2020 infliximab ([doi:10.1093/ibd/izz143](https://doi.org/10.1093/ibd/izz143)) -- children and adolescents with inflammatory bowel disease on maintenance therapy.
+- Add Berends 2018 adalimumab ([doi:10.1097/FTD.0000000000000494](https://doi.org/10.1097/FTD.0000000000000494)) -- adults with Crohn's disease on therapeutic drug monitoring (the Netherlands).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
