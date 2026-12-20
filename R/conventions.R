@@ -1811,9 +1811,16 @@
   stems$concepts[[exact[[1L]]]]
 }
 
-# What a model declares its own mechanism contributes, from `localParameters` in
-# the model's meta: parameter names, `<placeholder>` patterns in the grammar the
-# register's own headings use, or both. NULL when the model declares nothing.
+# What a model declares its own mechanism contributes, from its meta. The two
+# declaration forms are the ones `paper_specific_compartments` already uses for
+# compartment names, which 1,238 models are written against, so parameters take
+# the same idiom rather than a second one beside it:
+#
+#   paper_specific_parameters <- c("name1", "name2", ...)
+#     a literal vector of parameter names
+#
+#   paper_specific_parameter_pattern <- "^g_"
+#     one or more regexes matched against the name
 #
 # A mechanistic model carries constants specific to one publication -- 128
 # ion-channel conductances and gating constants in the O'Hara-Rudy ventricular
@@ -1821,31 +1828,35 @@
 # canonical library vocabulary fills the register with names nobody searches.
 # Declaring them puts the claim in the model's own file, where a reviewer sees
 # it, instead of in an allowlist regenerated at merge time.
-.localParameterMatcher <- function(ui) {
-  decl <- tryCatch(ui$meta$localParameters, error = function(e) NULL)
-  if (is.null(decl) || !is.character(decl)) {
+#
+# A loose regex here cannot admit a synonym of a registered concept, because
+# .parameterNearMiss() is checked first and a declaration never lowers it. That
+# independence is what makes the regex form safe to offer.
+.paperSpecificParameterMatcher <- function(ui) {
+  meta <- tryCatch(as.list(ui$meta), error = function(e) list())
+  names_decl <- meta$paper_specific_parameters %||% character()
+  re_decl <- meta$paper_specific_parameter_pattern %||% character()
+  if (!is.character(names_decl)) names_decl <- character()
+  if (!is.character(re_decl)) re_decl <- character()
+  names_decl <- names_decl[nzchar(names_decl)]
+  re_decl <- re_decl[nzchar(re_decl)]
+  if (!length(names_decl) && !length(re_decl)) {
     return(NULL)
   }
-  decl <- decl[nzchar(decl)]
-  if (!length(decl)) {
-    return(NULL)
-  }
-  pats <- vapply(decl, .parameterPlaceholderPattern, character(1), USE.NAMES = FALSE)
-  list(names = decl[is.na(pats)], patterns = pats[!is.na(pats)])
+  list(names = names_decl, patterns = re_decl)
 }
 
-# TRUE when the model declared this name, by name or through a placeholder.
-.isLocalParameter <- function(name, matcher) {
+# TRUE when the model declared this name, by name or by pattern.
+.isPaperSpecificParameter <- function(name, matcher) {
   if (is.null(matcher)) {
     return(FALSE)
   }
-  if (name %in% matcher$names) {
+  if (length(matcher$names) && name %in% matcher$names) {
     return(TRUE)
   }
-  for (p in matcher$patterns) {
-    if (grepl(p, name, perl = TRUE)) {
-      return(TRUE)
-    }
+  if (length(matcher$patterns) &&
+      any(vapply(matcher$patterns, function(p) grepl(p, name), logical(1)))) {
+    return(TRUE)
   }
   FALSE
 }

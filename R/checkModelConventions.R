@@ -2500,7 +2500,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   thetas <- setdiff(thetas, names(conv$renamedParameters))
   stems <- .registeredParameterStems()
   known <- .loadUnregisteredParameterNames()
-  local <- .localParameterMatcher(ui)
+  paperSpecific <- .paperSpecificParameterMatcher(ui)
   for (nm in thetas) {
     if (.isRegisteredParameterName(nm, conv, stems)) {
       next
@@ -2513,7 +2513,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     }
     # A name that collides with a registered concept -- the same spelling once
     # case, a transform prefix and `_` are set aside -- is the drift the
-    # register exists to prevent, so a `localParameters` declaration never
+    # register exists to prevent, so a paper-specific declaration never
     # lowers it: the declaration is for names that are genuinely NEW.
     #
     # The signal is .parameterNearMiss() alone, NOT the alias lookup that
@@ -2547,7 +2547,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
             paste(
               "Use '%s' if it is the same concept. If it is genuinely a different one,",
               "give it a name that does not read as a variant of '%s' and register that;",
-              "a `localParameters` declaration does not cover a collision."
+              "a `paper_specific_parameters` declaration does not cover a collision."
             ),
             collision, collision
           )
@@ -2556,7 +2556,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       next
     }
     # The model declared this name as one its own mechanism contributes.
-    if (.isLocalParameter(nm, local)) {
+    if (.isPaperSpecificParameter(nm, paperSpecific)) {
       issues <- rbind(
         issues,
         .issue(
@@ -2566,14 +2566,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
           sprintf(
             paste(
               "Parameter '%s' has no entry in parameter-names.md; the model declares it",
-              "in `localParameters` as specific to its own mechanism."
+              "in `paper_specific_parameters` as specific to its own mechanism."
             ),
             nm
           ),
           paste(
             "Nothing to do unless the concept recurs in another paper, in which case",
             "register the stem in inst/references/parameter-names.md and drop it from",
-            "the model's `localParameters`."
+            "the model's `paper_specific_parameters`."
           )
         )
       )
