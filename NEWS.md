@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rolan 2025 emestedastat ([doi:10.1002/cpdd.1496](https://doi.org/10.1002/cpdd.1496)) -- healthy volunteers, cognitively normal older volunteers, and patients with mild Alzheimer disease.
+- Add Chykharivska 2025 levetiracetam ([doi:10.1111/fcp.13059](https://doi.org/10.1111/fcp.13059)) -- hospitalized adults with seizures.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
