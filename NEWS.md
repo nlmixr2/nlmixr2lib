@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Abd-Rahman 2024 artefenomel + piperaquine ([doi:10.1186/s12916-024-03787-0](https://doi.org/10.1186/s12916-024-03787-0)) -- healthy adults with induced blood-stage *Plasmodium falciparum* malaria.
+- Add Chen 2024 quetiapine ([doi:10.3389/fphar.2024.1496043](https://doi.org/10.3389/fphar.2024.1496043)) -- Chinese adult patients with schizophrenia (registers `CONMED_DULOXETINE`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
