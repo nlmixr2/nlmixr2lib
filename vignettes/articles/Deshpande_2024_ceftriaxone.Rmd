@@ -1,0 +1,750 @@
+---
+title: "Ceftriaxone against Mycobacterium avium complex in the hollow fiber system (Deshpande 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftriaxone against Mycobacterium avium complex in the hollow fiber system (Deshpande 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Deshpande D, Magombedze G, Boorgula GD, Chapagain M, Srivastava S,
+  Gumbo T. Ceftriaxone efficacy for *Mycobacterium avium* complex lung disease
+  in the hollow fiber and translation to sustained sputum culture conversion in
+  patients. J Infect Dis. 2024;230(2):e230-e240.
+* Article: <https://doi.org/10.1093/infdis/jiad545> (open access,
+  PMC11326821)
+
+Deshpande 2024 tested once-daily ceftriaxone in the hollow fiber system model
+of intracellular *Mycobacterium avium* complex (HFS-MAC) and translated the
+result to patients. The paper contributes four model files:
+
+* `Deshpande_2024_ceftriaxone_hfs`: the bacterial growth-and-kill equation
+  (Eq. 1) fitted to five clinical MAC strains treated with ceftriaxone or with
+  the azithromycin-ethambutol-rifabutin standard of care (SOC):
+
+  $$\frac{dB}{dt} = r B \left(1 - \frac{B}{K_{max}}\right) - \gamma B$$
+
+  with state `cfu` = $B$ (CFU/mL) and output `log_cfu` = $\log_{10} B$.
+  Defaults are the all-strains ceftriaxone fit (Table 1).
+* `Deshpande_2024_ceftriaxone_hfs_tmic`: the day-7 inhibitory sigmoid Emax
+  model of the bacterial burden against ceftriaxone %T>MIC (covariate
+  `FTMIC_CEFTRIAXONE`, 0-100), whose EC80 (100%) is the dosing target.
+* `Deshpande_2024_ceftriaxone_hfs_pk`: the one-compartment model of the
+  ceftriaxone concentrations in the hollow fiber central compartment.
+* `Deshpande_2024_ceftriaxone`: the human Monte Carlo model used for dose
+  selection: a one-compartment prior (Fraschini 1986) with a 30-minute
+  infusion and an epithelial lining fluid (ELF) concentration 12.18 times the
+  serum concentration.
+
+```{r models}
+mod_hfs <- rxode2::rxode(readModelDb("Deshpande_2024_ceftriaxone_hfs"))
+mod_tmic <- rxode2::rxode(readModelDb("Deshpande_2024_ceftriaxone_hfs_tmic"))
+mod_hfspk <- rxode2::rxode(readModelDb("Deshpande_2024_ceftriaxone_hfs_pk"))
+mod_hum <- rxode2::rxode(readModelDb("Deshpande_2024_ceftriaxone"))
+```
+
+# Population
+
+Three of the models describe an in vitro system rather than patients. The
+exposure-effect study infected THP-1 monocytes with *M. avium* subsp.
+*hominissuis* ATCC 700898 (ceftriaxone MIC 4 mg/L) and gave ceftriaxone once
+daily for 28 days at exposures from %T>MIC 0% to 100%, with and without
+avibactam 15 mg/L. The second study treated five clinical isolates (2 *M.
+avium*, 3 *M. intracellulare*; ceftriaxone MICs 0.5-4 mg/L, Supplementary
+Table S2) in duplicate units with ceftriaxone at the human 2 g/day lung
+exposure (%T>MIC 100% in every unit) or with the SOC at lung-like exposures.
+The human model is a simulation model: 10,000 virtual adults with MAC lung
+disease per dose, with no covariates.
+
+Each model's `population` metadata holds the same information, for example
+`mod_hfs$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Eq. 1, logistic growth with first-order kill | -- | Introduction, equation 1 |
+| Rates first-order on the linear CFU/mL scale | -- | Figure 4 and Supplementary Figure S3 (see Assumptions) |
+| `lkgrow` (hfs) | log(0.30), fixed | Table 1, 'All', Growth Rate; fixed in the kill fits (Methods, Model Parameter Estimation) |
+| `log10cfumax` (hfs) | 8.5, fixed | digitised from the plateau of Supplementary Figure S3F |
+| `lkkill` (hfs) | log(0.49) | Table 1, 'All', Ceftriaxone gamma |
+| `log10cfu0` (hfs) | 5.51 | Table 1, 'All', Baseline Inoculum |
+| Per-strain and SOC sets (hfs) | below | Table 1; Kmax from Supplementary Figure S3A-E |
+| Inhibitory sigmoid Emax (tmic) | -- | Results, equation after 'On day 7, the relationship ...' |
+| `le0`, `lemax`, `lec50`, `hill` (tmic) | log(7.38), log(3.23), log(41.86), 1.55 | Results, same paragraph |
+| EC80 %T>MIC (tmic) | 100% | Results, 'This translates to an EC80 %TMIC of 100%' |
+| One-compartment HFS model (hfs_pk) | -- | Methods, PK Analyses (1- vs 2-compartment by AIC) |
+| `lcl`, `lvc` (hfs_pk) | log(0.03), log(0.293) | Results, 'clearance of 0.03 (SD, 0.005) L/hour, volume of 0.293 (SD, 0.026) L' |
+| `etalcl`, `etalvc` (hfs_pk) | 0.0274, 0.00784 | the same SDs, as log-normal variances |
+| Second-experiment set (hfs_pk) | CL 0.014 L/h, V 0.178 L | Results, 'Ceftriaxone Versus SOC Against 5 Strains' |
+| One-compartment prior, 30-min infusion (human) | -- | Supplementary Methods, Ceftriaxone clinical dose selection |
+| `lcl`, `lvc` (human) | log(1.29), log(12.91) | Supplementary Methods, 'total clearance 1.29 L/hr (9%) and volume of 12.91 L (17.43%)' |
+| `etalcl`, `etalvc` (human) | 0.00807, 0.0300 | the same CVs, as log(1 + CV^2) |
+| `lrelf` (human) | log(12.18), fixed | Methods, 'assuming an ELF-to-plasma ratio of 12.18' |
+| Residual errors (all four) | 0, fixed | not reported |
+
+# Bacterial growth and kill in the HFS-MAC (Table 1)
+
+Each strain has its own inoculum `B0` and growth rate `r`; each strain and arm
+has its own kill rate `gamma`. Table 1 does not print the carrying capacity,
+which the authors estimated with `r` from the non-treated controls; the
+maintainers read it from the plateau of each strain's growth curve in
+Supplementary Figure S3: 8.9 log10 CFU/mL for strain 1 and 8.5 for the other
+strains and for all strains together.
+
+```{r hfs-sets}
+hfs_sets <- tibble::tribble(
+  ~strain, ~b0, ~r, ~gamma_soc, ~gamma_ctx, ~kmax,
+  "Strain 1", 5.58, 0.26, 0.37, 0.30, 8.9,
+  "Strain 2", 5.30, 0.35, 0.49, 0.46, 8.5,
+  "Strain 3", 5.53, 0.30, 0.53, 0.54, 8.5,
+  "Strain 4", 6.04, 0.22, 0.24, 0.52, 8.5,
+  "Strain 5", 5.71, 0.25, 0.14, 0.48, 8.5,
+  "All strains", 5.51, 0.30, 0.38, 0.49, 8.5
+)
+hfs_sets |>
+  dplyr::rename(
+    "Strain" = strain,
+    "B0 (log10 CFU/mL)" = b0,
+    "r (1/day)" = r,
+    "gamma SOC (1/day)" = gamma_soc,
+    "gamma ceftriaxone (1/day)" = gamma_ctx,
+    "Kmax (log10 CFU/mL, digitised)" = kmax
+  ) |>
+  knitr::kable()
+
+ini_hfs <- mod_hfs$iniDf
+stopifnot(
+  isTRUE(all.equal(exp(ini_hfs$est[ini_hfs$name == "lkgrow"]), 0.30)),
+  isTRUE(all.equal(exp(ini_hfs$est[ini_hfs$name == "lkkill"]), 0.49)),
+  isTRUE(all.equal(ini_hfs$est[ini_hfs$name == "log10cfu0"], 5.51)),
+  isTRUE(all.equal(ini_hfs$est[ini_hfs$name == "log10cfumax"], 8.5))
+)
+```
+
+Every strain and arm is solved over the 60 days of Figure 4, by passing its
+parameter set through `rxSolve(params = )`. A kill rate of 0 gives the
+non-treated control of Supplementary Figure S3.
+
+```{r hfs-solve}
+hfs_times <- seq(0, 60, by = 0.25)
+hfs_ev <- rxode2::et(hfs_times, cmt = "cfu")
+
+arms <- tidyr::pivot_longer(
+  hfs_sets,
+  c(gamma_soc, gamma_ctx),
+  names_to = "arm",
+  values_to = "gamma"
+) |>
+  dplyr::mutate(arm = ifelse(arm == "gamma_soc", "SOC", "Ceftriaxone"))
+arms <- dplyr::bind_rows(
+  arms,
+  dplyr::mutate(hfs_sets, arm = "Non-treated", gamma = 0) |>
+    dplyr::select(-gamma_soc, -gamma_ctx)
+)
+
+solve_arm <- function(s) {
+  # gamma = 0 for the control: the log kill rate is then -Inf, so use a tiny rate.
+  p <- data.frame(
+    lkgrow = log(s$r),
+    log10cfumax = s$kmax,
+    lkkill = log(max(s$gamma, 1e-12)),
+    log10cfu0 = s$b0
+  )
+  out <- rxode2::rxSolve(mod_hfs, hfs_ev, params = p, returnType = "data.frame")
+  out$strain <- s$strain
+  out$arm <- s$arm
+  out$r <- s$r
+  out$gamma <- s$gamma
+  out$b0 <- s$b0
+  out$kmax <- s$kmax
+  out
+}
+hfs_sim <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) solve_arm(arms[i, ])))
+stopifnot(!anyNA(hfs_sim$log_cfu), nrow(hfs_sim) == nrow(arms) * length(hfs_times))
+```
+
+## The solve against the closed form
+
+Eq. 1 has a closed-form solution, $B(t) = a B_0 e^{at} / (a + r B_0 (e^{at} - 1) / K_{max})$
+with $a = r - \gamma$. The solve and the closed form use the same parameters, so
+they must agree to integrator precision.
+
+```{r hfs-closed-form}
+closed_form <- function(t, b0, r, gamma, kmax) {
+  a <- r - gamma
+  B0 <- 10^b0
+  K <- 10^kmax
+  log10(a * B0 * exp(a * t) / (a + r * B0 / K * (exp(a * t) - 1)))
+}
+cf <- hfs_sim |>
+  dplyr::filter(arm != "Non-treated") |>
+  dplyr::mutate(cf = closed_form(time, b0, r, gamma, kmax))
+stopifnot(max(abs(cf$log_cfu - cf$cf)) < 1e-3)
+```
+
+## Replicates Figure 4
+
+```{r fig4, fig.height = 6}
+hfs_sim |>
+  dplyr::filter(arm != "Non-treated") |>
+  ggplot(aes(time, pmax(log_cfu, 0), colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~strain, ncol = 3) +
+  scale_colour_manual(values = c(SOC = "firebrick", Ceftriaxone = "black")) +
+  labs(
+    x = "Time in days", y = "MAC log10 CFU/mL", colour = NULL,
+    caption = "Replicates Figure 4 of Deshpande 2024 (curves floored at 0, as plotted)."
+  ) +
+  theme_bw()
+```
+
+Figure 4 draws the posterior trajectories, not the Table 1 inoculum: several
+curves start up to 0.6 log10 CFU/mL below the Table 1 `B0` (strain 4 starts
+near 5.4-5.6 rather than 6.04). The kill and growth rates are what Table 1
+pins, so the comparison uses the fall in burden from day 0 to day 30,
+digitised by the maintainers from each curve of Figure 4, against the same fall
+in the solve. The model is deterministic; the tolerance covers digitisation of
+a 400-pixel-high figure.
+
+```{r fig4-drop}
+fig4_drop <- tibble::tribble(
+  ~strain, ~arm, ~drop_fig4,
+  "Strain 1", "SOC", 1.4, "Strain 1", "Ceftriaxone", 0.6,
+  "Strain 2", "SOC", 1.9, "Strain 2", "Ceftriaxone", 1.7,
+  "Strain 3", "SOC", 3.0, "Strain 3", "Ceftriaxone", 3.45,
+  "Strain 4", "SOC", 0.3, "Strain 4", "Ceftriaxone", 4.0,
+  "Strain 5", "SOC", -1.2, "Strain 5", "Ceftriaxone", 2.9,
+  "All strains", "SOC", 1.1, "All strains", "Ceftriaxone", 2.45
+)
+drop_sim <- hfs_sim |>
+  dplyr::filter(time %in% c(0, 30), arm != "Non-treated") |>
+  dplyr::group_by(strain, arm) |>
+  dplyr::summarise(
+    drop_model = log_cfu[time == 0] - log_cfu[time == 30],
+    .groups = "drop"
+  )
+drop_cmp <- dplyr::left_join(fig4_drop, drop_sim, by = c("strain", "arm")) |>
+  dplyr::mutate(diff = drop_model - drop_fig4)
+drop_cmp |>
+  dplyr::mutate(dplyr::across(c(drop_model, diff), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Strain" = strain, "Arm" = arm,
+    "Fall day 0-30, Figure 4 (log10)" = drop_fig4,
+    "Fall day 0-30, model (log10)" = drop_model,
+    "Difference" = diff
+  ) |>
+  knitr::kable()
+stopifnot(
+  median(abs(drop_cmp$diff)) < 0.15,
+  max(abs(drop_cmp$diff)) < 0.4
+)
+```
+
+## Growth controls against Supplementary Figure S3
+
+With no kill the burden reaches the carrying capacity within the 60 days, as
+in Supplementary Figure S3. The plateau is the digitised `Kmax` by
+construction; the check that carries information is the timing, about 30 to
+40 days to the plateau, which depends only on the printed `r`.
+
+```{r s3}
+s3 <- hfs_sim |>
+  dplyr::filter(arm == "Non-treated", time %in% c(0, 14, 28, 60)) |>
+  dplyr::select(strain, time, log_cfu) |>
+  tidyr::pivot_wider(names_from = time, values_from = log_cfu, names_prefix = "day_")
+s3 |>
+  dplyr::mutate(dplyr::across(dplyr::starts_with("day_"), ~ round(.x, 2))) |>
+  dplyr::rename("Strain" = strain, "Day 0" = day_0, "Day 14" = day_14, "Day 28" = day_28, "Day 60" = day_60) |>
+  knitr::kable()
+# Supplementary Figure S3: about 7.3-7.7 on day 14 and 8.2-8.8 on day 28.
+stopifnot(
+  all(s3$day_14 > 6.9 & s3$day_14 < 8.0),
+  all(s3$day_28 > 8.0 & s3$day_28 < 9.0)
+)
+```
+
+## Time to extinction against Figure 5
+
+Figure 5 reports a median time to extinction in the HFS-MAC of 139 days on the
+SOC and 61 days on ceftriaxone, the medians over the posterior distributions of
+the all-strains parameters. The typical-value solve reaches 1 CFU/mL at:
+
+```{r fig5}
+t_ext <- function(b0, r, gamma, kmax, threshold) {
+  stats::uniroot(
+    function(t) closed_form(t, b0, r, gamma, kmax) - log10(threshold),
+    c(1, 2000)
+  )$root
+}
+all_row <- hfs_sets[hfs_sets$strain == "All strains", ]
+ext <- tibble::tibble(
+  arm = c("SOC", "Ceftriaxone"),
+  paper_days = c(139, 61),
+  model_1cfu = c(
+    t_ext(all_row$b0, all_row$r, all_row$gamma_soc, all_row$kmax, 1),
+    t_ext(all_row$b0, all_row$r, all_row$gamma_ctx, all_row$kmax, 1)
+  ),
+  model_0.01cfu = c(
+    t_ext(all_row$b0, all_row$r, all_row$gamma_soc, all_row$kmax, 0.01),
+    t_ext(all_row$b0, all_row$r, all_row$gamma_ctx, all_row$kmax, 0.01)
+  )
+)
+ext |>
+  dplyr::mutate(dplyr::across(dplyr::starts_with("model"), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Arm" = arm, "Figure 5 median (days)" = paper_days,
+    "Model, 1 CFU/mL (days)" = model_1cfu, "Model, 0.01 CFU/mL (days)" = model_0.01cfu
+  ) |>
+  knitr::kable()
+stopifnot(all(abs(ext$model_1cfu / ext$paper_days - 1) < 0.2))
+# The ratio SOC / ceftriaxone, 2.28 in Figure 5, does not depend on the threshold choice much.
+stopifnot(abs((ext$model_1cfu[1] / ext$model_1cfu[2]) / (139 / 61) - 1) < 0.1)
+```
+
+The paper does not state the extinction threshold in the HFS-MAC; 1 CFU/mL
+gives times 9-14% above the posterior medians, and 0.01 CFU/mL (the threshold
+the paper quotes for patients) gives times about 50% above them. The
+SOC-to-ceftriaxone ratio matches either way.
+
+# Day-7 exposure-response (Figure 3C)
+
+```{r tmic}
+tmic_grid <- seq(0, 100, by = 1)
+ev_tmic <- data.frame(id = seq_along(tmic_grid), time = 0, evid = 0, amt = NA_real_, FTMIC_CEFTRIAXONE = tmic_grid)
+# Typical-value solve: the model has no between-subject variability.
+tmic_sim <- suppressWarnings(suppressMessages(rxode2::rxSolve(mod_tmic, ev_tmic, returnType = "data.frame")))
+stopifnot(nrow(tmic_sim) == length(tmic_grid), !anyNA(tmic_sim$log_cfu))
+tmic_sim$tmic <- tmic_grid
+
+ggplot(tmic_sim, aes(tmic, log_cfu)) +
+  geom_line(colour = "olivedrab", linewidth = 0.9) +
+  geom_hline(yintercept = 7.38 - 0.8 * 3.23, linetype = 2) +
+  labs(
+    x = "% of dosing interval concentration persists above MIC",
+    y = "MAC burden log10 CFU/mL (day 7)",
+    caption = "Replicates the day-7 curve of Figure 3C of Deshpande 2024; dashed line = 80% of Emax."
+  ) +
+  theme_bw()
+```
+
+The EC80 follows from the printed EC50 and Hill coefficient,
+$EC_{80} = EC_{50} \cdot 4^{1/H}$, and is compared with the stated EC80 of
+100%, the target of the Monte Carlo dose selection. The solved model at
+%T>MIC 100% must give the fraction of Emax that the closed form gives there.
+
+```{r tmic-ec80}
+ini_tmic <- mod_tmic$iniDf
+ec50 <- exp(ini_tmic$est[ini_tmic$name == "lec50"])
+hill <- ini_tmic$est[ini_tmic$name == "hill"]
+e0 <- exp(ini_tmic$est[ini_tmic$name == "le0"])
+emax <- exp(ini_tmic$est[ini_tmic$name == "lemax"])
+ec80_closed <- ec50 * 4^(1 / hill)
+frac_at_100 <- (e0 - tmic_sim$log_cfu[tmic_sim$tmic == 100]) / emax
+c(ec80_closed = ec80_closed, fraction_of_emax_at_100 = frac_at_100)
+stopifnot(
+  abs(ec80_closed - 102.4) < 0.1,
+  abs(frac_at_100 - 100^hill / (ec50^hill + 100^hill)) < 1e-8,
+  abs(frac_at_100 - 0.8) < 0.01,
+  abs(tmic_sim$log_cfu[1] - 7.38) < 1e-8
+)
+```
+
+The EC80 is 102.4% before rounding, slightly beyond the 100% maximum of the
+index, so the paper's "EC80 of 100%" means that the whole dosing interval must
+be above the MIC. Supplementary Table S1 prints three of the four parameters
+(read as Econ, Emax and EC50; the columns are unlabelled) of the day-7 fits for
+ceftriaxone alone (7.38, 3.56, 38.92) and with avibactam (7.41, 3.14, 44.65),
+without Hill coefficients; the pooled fit packaged here sits between them.
+
+# Ceftriaxone PK in the hollow fiber system
+
+The paper does not print the dose amounts of the seven regimens, so the
+regimens below are illustrative: once-daily doses chosen to span %T>MIC 0-100%
+against the ATCC 700898 MIC of 4 mg/L, infused over 1 h (the profiles in Figure
+2A peak at the first sample, 1 h after the dose). Ten units per dose carry the
+between-unit variability.
+
+```{r hfspk}
+rxode2::rxSetSeed(2024)
+hfs_doses <- c(R1 = 2, R2 = 4, R3 = 10, R4 = 15, R5 = 35, R6 = 70)
+hfs_pk_times <- sort(unique(c(seq(0, 167.9, by = 0.1), 168)))
+make_hfs <- function(dose, label, id_offset) {
+  ev <- rxode2::et(amt = dose, dur = 1, ii = 24, addl = 6, cmt = "central") |>
+    rxode2::et(hfs_pk_times, cmt = "central") |>
+    rxode2::et(id = seq_len(10) + id_offset) |>
+    as.data.frame()
+  ev$regimen <- label
+  ev
+}
+hfs_ev_pk <- dplyr::bind_rows(lapply(seq_along(hfs_doses), function(i) {
+  make_hfs(hfs_doses[[i]], names(hfs_doses)[i], (i - 1) * 10L)
+}))
+hfs_pk <- rxode2::rxSolve(mod_hfspk, hfs_ev_pk, keep = "regimen", returnType = "data.frame")
+stopifnot(!anyNA(hfs_pk$Cc))
+
+hfs_tmic <- hfs_pk |>
+  dplyr::filter(time >= 144, time < 168) |>
+  dplyr::group_by(regimen, id) |>
+  dplyr::summarise(ftmic = 100 * mean(Cc >= 4), .groups = "drop") |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(dose_mg = hfs_doses[[regimen[1]]], median_ftmic = median(ftmic), .groups = "drop")
+hfs_tmic |>
+  dplyr::rename("Regimen" = regimen, "Dose (mg, illustrative)" = dose_mg, "Median %T>MIC (MIC 4 mg/L)" = median_ftmic) |>
+  knitr::kable()
+
+hfs_pk |>
+  dplyr::filter(time >= 144) |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(Cc = median(Cc), .groups = "drop") |>
+  ggplot(aes(time - 144, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 4, linetype = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time in hours", y = "Ceftriaxone concentration in mg/L", colour = NULL,
+    caption = "Illustrative day-7 profiles in the style of Figure 2A (dashed line = MIC)."
+  ) +
+  theme_bw()
+```
+
+The typical clearance and volume imply a half-life of
+0.693 x 0.293 / 0.03 = `r round(log(2) * 0.293 / 0.03, 2)` h. The paper reports
+7.66 (SD 1.55) h, the mean of the unit-level half-lives; with log-normal
+between-unit variability that mean is above the half-life of the typical
+parameters. The second experiment's typical values (0.014 L/h, 0.178 L) give
+`r round(log(2) * 0.178 / 0.014, 2)` h against the reported 8.73 h.
+
+## PKNCA
+
+Steady-state NCA over the seventh dosing interval (144-168 h). At steady state
+the AUC over one interval equals dose / CL for each unit, so the median AUC must
+match dose / 0.03 to within the between-unit variability.
+
+```{r hfspk-nca}
+conc_hfs <- hfs_pk |>
+  dplyr::filter(!is.na(Cc), time >= 144) |>
+  dplyr::select(id, time, Cc, regimen)
+dose_hfs <- hfs_ev_pk |>
+  dplyr::filter(!is.na(amt), amt > 0) |>
+  dplyr::distinct(id, regimen, amt) |>
+  dplyr::mutate(time = 144)
+o_conc <- PKNCA::PKNCAconc(conc_hfs, Cc ~ time | regimen + id)
+o_dose <- PKNCA::PKNCAdose(dose_hfs, amt ~ time | regimen + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 144, end = 168, cmax = TRUE, cmin = TRUE, auclast = TRUE, half.life = TRUE)
+)
+nca_hfs <- PKNCA::pk.nca(o_data)
+hfs_res <- as.data.frame(nca_hfs$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "half.life")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::mutate(auc_expected = hfs_doses[regimen] / 0.03)
+hfs_res |>
+  dplyr::mutate(dplyr::across(c(auclast, half.life, auc_expected), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Regimen" = regimen, "AUC144-168 (mg*h/L)" = auclast,
+    "Half-life (h)" = half.life, "Dose / CL (mg*h/L)" = auc_expected
+  ) |>
+  knitr::kable()
+stopifnot(
+  abs(median(hfs_res$auclast / hfs_res$auc_expected) - 1) < 0.1,
+  abs(median(hfs_res$half.life) / (log(2) * 0.293 / 0.03) - 1) < 0.1
+)
+```
+
+# Human Monte Carlo model (Figure 6)
+
+## Serum and ELF profiles (Figure 6A and 6B)
+
+200 virtual patients per dose receive 0.5, 1, 2 or 3 g once daily as a
+30-minute infusion for 7 days.
+
+```{r human-sim}
+rxode2::rxSetSeed(2024)
+hum_doses <- c(500, 1000, 2000, 3000)
+hum_times <- sort(unique(c(seq(0, 168, by = 0.5), 144.5)))
+make_cohort <- function(dose, id_offset, n = 200L) {
+  ev <- rxode2::et(amt = dose, dur = 0.5, ii = 24, addl = 6, cmt = "central") |>
+    rxode2::et(hum_times, cmt = "central") |>
+    rxode2::et(id = seq_len(n) + id_offset) |>
+    as.data.frame()
+  # Two endpoints (Cc, Celf): observation rows on the central state carry dvid = 1.
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
+  ev$dose_g <- dose / 1000
+  ev
+}
+hum_ev <- dplyr::bind_rows(lapply(seq_along(hum_doses), function(i) make_cohort(hum_doses[i], (i - 1) * 200L)))
+stopifnot(!anyDuplicated(unique(hum_ev[, c("id", "time", "evid")])))
+hum <- rxode2::rxSolve(mod_hum, hum_ev, keep = "dose_g", returnType = "data.frame")
+stopifnot(!anyNA(hum$Cc), !anyNA(hum$Celf))
+
+hum |>
+  dplyr::filter(dose_g == 2) |>
+  tidyr::pivot_longer(c(Cc, Celf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(matrix = ifelse(matrix == "Cc", "A: serum", "B: ELF")) |>
+  dplyr::group_by(matrix, time) |>
+  dplyr::summarise(
+    med = median(conc), lo = quantile(conc, 0.05), hi = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "royalblue", alpha = 0.35) +
+  geom_line(colour = "navy") +
+  facet_wrap(~matrix, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  labs(
+    x = "Time in hours", y = "Ceftriaxone concentration (mg/L)",
+    caption = "Replicates Figure 6A and 6B of Deshpande 2024 (2 g once daily; median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+Each patient's trough after the seventh dose has a closed form in that
+patient's clearance and volume; the solve must reproduce it.
+
+```{r human-closed-form}
+trough_closed <- function(cl, v, dose, n_doses, tinf = 0.5, tau = 24) {
+  k <- cl / v
+  c_end <- dose / tinf / cl * (1 - exp(-k * tinf))
+  c_end * exp(-k * (tau - tinf)) * (1 - exp(-k * tau * n_doses)) / (1 - exp(-k * tau))
+}
+tr <- hum |>
+  dplyr::filter(time == 168) |>
+  dplyr::mutate(closed = trough_closed(cl, vc, dose_g * 1000, 7))
+stopifnot(max(abs(tr$Cc / tr$closed - 1)) < 1e-3)
+```
+
+## PKNCA
+
+Steady-state NCA over the seventh dosing interval, 144-168 h.
+
+```{r human-nca}
+conc_hum <- hum |>
+  dplyr::filter(!is.na(Cc), time >= 144) |>
+  dplyr::mutate(treatment = paste(dose_g, "g")) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_hum <- hum_ev |>
+  dplyr::filter(!is.na(amt), amt > 0) |>
+  dplyr::distinct(id, dose_g, amt) |>
+  dplyr::mutate(time = 144, treatment = paste(dose_g, "g"))
+o_conc_h <- PKNCA::PKNCAconc(conc_hum, Cc ~ time | treatment + id)
+o_dose_h <- PKNCA::PKNCAdose(dose_hum, amt ~ time | treatment + id)
+o_data_h <- PKNCA::PKNCAdata(
+  o_conc_h, o_dose_h,
+  intervals = data.frame(start = 144, end = 168, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+)
+nca_hum <- PKNCA::pk.nca(o_data_h)
+
+auc_check <- as.data.frame(nca_hum$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(auc = median(PPORRES), .groups = "drop") |>
+  dplyr::mutate(expected = as.numeric(sub(" g", "", treatment)) * 1000 / 1.29)
+stopifnot(abs(median(auc_check$auc / auc_check$expected) - 1) < 0.05)
+```
+
+The paper prints no NCA values. Figure 6A marks the mean steady-state peak and
+trough of the 2 g regimen at about 172 and 20 mg/L (digitised by the
+maintainers).
+
+```{r human-nca-compare}
+fig6a <- data.frame(treatment = "2 g", cmax = 172, cmin = 20)
+nca_2g <- dplyr::filter(as.data.frame(nca_hum$result), treatment == "2 g")
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_2g,
+  reference = fig6a,
+  by = "treatment",
+  params = c("cmax", "cmin"),
+  units = c(cmax = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median) vs. Figure 6A (digitised) steady-state peak and trough, 2 g once daily. * differs from reference by >20%.")
+```
+
+The peak agrees. The digitised trough is about 20-25% above the simulated
+median trough (about 16 mg/L); the marker sits near the bottom of a
+0-200 mg/L axis where one pixel is about 1 mg/L, and Figure 6A plots means,
+which lie above the median for a log-normal trough.
+
+## Probability of target attainment (Figure 6C) and CFR (Figure 6D)
+
+The target is an ELF concentration above the MIC for the whole dosing interval
+(%T>MIC 100%), that is, an ELF trough at or above the MIC. The probability is
+computed exactly from the two log-normal random effects by quadrature on a
+fine grid, at steady state; no random draws are involved.
+
+```{r pta}
+om_cl <- log(1 + 0.09^2)
+om_v <- log(1 + 0.1743^2)
+z <- seq(-6, 6, length.out = 401)
+w <- stats::dnorm(z)
+w <- w / sum(w)
+grid <- expand.grid(i = seq_along(z), j = seq_along(z))
+grid$w <- w[grid$i] * w[grid$j]
+grid$cl <- 1.29 * exp(z[grid$i] * sqrt(om_cl))
+grid$v <- 12.91 * exp(z[grid$j] * sqrt(om_v))
+mics <- c(0.5, 1, 2, 4, 8, 16, 32, 64, 128)
+pta <- expand.grid(dose_g = c(0.5, 1, 2, 3), mic = mics)
+pta$pta_model <- mapply(function(d, m) {
+  elf_trough <- 12.18 * trough_closed(grid$cl, grid$v, d * 1000, n_doses = 1000)
+  sum(grid$w[elf_trough >= m])
+}, pta$dose_g, pta$mic)
+
+# Figure 6C, digitised by the maintainers.
+pta_fig <- tibble::tribble(
+  ~mic, ~`0.5`, ~`1`, ~`2`, ~`3`,
+  0.5, 1, 1, 1, 1,
+  1, 1, 1, 1, 1,
+  2, 1, 1, 1, 1,
+  4, 1, 1, 1, 1,
+  8, 0.975, 1, 1, 1,
+  16, 0.915, 0.98, 0.995, 1,
+  32, 0.735, 0.915, 0.98, 0.99,
+  64, 0.385, 0.735, 0.915, 0.965,
+  128, 0.075, 0.385, 0.735, 0.865
+) |>
+  tidyr::pivot_longer(-mic, names_to = "dose_g", values_to = "pta_fig6c") |>
+  dplyr::mutate(dose_g = as.numeric(dose_g))
+pta <- dplyr::left_join(pta, pta_fig, by = c("dose_g", "mic"))
+
+ggplot(pta, aes(mic, pta_model, colour = factor(dose_g))) +
+  geom_line() +
+  geom_point(aes(y = pta_fig6c), shape = 1, size = 2) +
+  geom_hline(yintercept = 0.9, linetype = 2) +
+  scale_x_continuous(trans = "log2", breaks = mics) +
+  labs(
+    x = "Ceftriaxone MIC (mg/L)", y = "Probability of target attainment", colour = "Dose (g)",
+    caption = "Lines: packaged model. Circles: Figure 6C of Deshpande 2024 (digitised)."
+  ) +
+  theme_bw()
+```
+
+```{r pta-table}
+pta |>
+  dplyr::filter(mic >= 16) |>
+  dplyr::mutate(pta_model = round(pta_model, 3)) |>
+  dplyr::arrange(dose_g, mic) |>
+  dplyr::rename("Dose (g)" = dose_g, "MIC (mg/L)" = mic, "PTA, model" = pta_model, "PTA, Figure 6C" = pta_fig6c) |>
+  knitr::kable()
+```
+
+The packaged model puts the median ELF trough within 10% of the paper's but
+gives a narrower spread. The paper's curves for 0.5 g cross 50% between MIC 32 and
+64 mg/L; the MIC at which the model's 0.5 g PTA is 50% is the median ELF
+trough:
+
+```{r pta-median}
+pta_half <- function(p, m) exp(stats::approx(p, log(m), xout = 0.5)$y)
+p05 <- dplyr::filter(pta, dose_g == 0.5)
+med_paper <- pta_half(p05$pta_fig6c, p05$mic)
+med_model <- pta_half(p05$pta_model, p05$mic)
+c(paper = med_paper, model = med_model)
+stopifnot(abs(med_model / med_paper - 1) < 0.15)
+```
+
+The 2 g regimen keeps the PTA at or above 90% up to MIC 64 mg/L in both the
+paper and the model (the paper's PK/PD breakpoint), but at 128 mg/L the model
+gives a higher PTA than the paper. Figure 6C's caption says the PTA reflects
+"pharmacokinetic variability and penetration into lung lesions"; the curves
+imply a log-scale spread of the ELF trough of about 0.8, against about 0.4 from
+the clearance and volume variability alone, so the authors also varied the
+ELF-to-plasma ratio. That variability is not reported, and the packaged model
+holds the ratio fixed at 12.18.
+
+```{r cfr}
+# MIC distribution of the 59 isolates, Figure 6C (digitised proportions x 59).
+mic_n <- c(`0.5` = 5, `1` = 0, `2` = 2, `4` = 2, `8` = 1, `16` = 4, `32` = 27, `64` = 7, `128` = 11)
+stopifnot(sum(mic_n) == 59)
+cfr <- pta |>
+  dplyr::mutate(n = mic_n[as.character(mic)]) |>
+  dplyr::group_by(dose_g) |>
+  dplyr::summarise(
+    cfr_model = sum(pta_model * n) / 59,
+    cfr_from_fig6c = sum(pta_fig6c * n) / 59,
+    .groups = "drop"
+  )
+cfr |>
+  dplyr::mutate(dplyr::across(dplyr::starts_with("cfr"), ~ round(100 * .x, 1))) |>
+  dplyr::rename("Dose (g)" = dose_g, "CFR, model (%)" = cfr_model, "CFR from Figure 6C PTA (%)" = cfr_from_fig6c) |>
+  knitr::kable()
+# The digitised Figure 6C PTA and MIC distribution reproduce the stated 93.07% for 2 g.
+stopifnot(abs(cfr$cfr_from_fig6c[cfr$dose_g == 2] - 0.9307) < 0.01)
+# The model reaches the paper's conclusion: 2 g is the lowest dose with CFR > 90%.
+stopifnot(cfr$cfr_model[cfr$dose_g == 1] < 0.9, cfr$cfr_model[cfr$dose_g == 2] > 0.9)
+```
+
+The narrower spread raises the model's CFR by 1-4 percentage points over the
+values implied by Figure 6C, most at 2 g (97.0% against 93.1%), where the
+11 isolates with MIC 128 mg/L carry the difference. In both, 2 g once daily
+is the lowest dose with a CFR above 90%.
+
+# Assumptions and deviations
+
+* **Scale of Eq. 1.** The Introduction defines $B$ in log10 CFU/mL and Table 1
+  labels the rates "log10 CFU/mL/d". Taken literally, those rates would clear
+  the burden in days. The trajectories of Figure 4 and the growth curves of
+  Supplementary Figure S3 are reproduced when the equation acts on the linear
+  CFU/mL scale with the rates in 1/day, so the model is encoded that way and
+  reports `log_cfu` = log10 of the state.
+* **Carrying capacity.** Estimated by the authors but not tabulated. Read by
+  the maintainers from the plateaus of Supplementary Figure S3: 8.9 log10
+  CFU/mL for strain 1, 8.5 for strains 2-5 and the pooled fit. The default
+  (pooled) value is fixed at 8.5.
+* **Inoculum.** Table 1's `B0` is the default and is used for every
+  trajectory. The curves in Figure 4 start up to 0.6 log10 CFU/mL lower for
+  some strains (strain 4 near 5.5 rather than 6.04), and the strain 1 growth
+  curve in Supplementary Figure S3 starts near 6.1 rather than 5.58, so the
+  figures were drawn from arm-specific posterior values that are not printed.
+* **Standard-of-care arm.** The SOC kill rates are part of the same fit and are
+  supplied through `params`; the SOC drugs' concentrations are not model
+  inputs.
+* **Extinction threshold.** Not stated for the HFS-MAC; 1 CFU/mL is used for
+  the Figure 5 comparison.
+* **Translation to patients.** The paper maps the HFS-MAC time to extinction to
+  time to sustained sputum culture conversion with nonlinear translation
+  factors from earlier work (Chapagain 2022; Magombedze 2018). Those factors
+  are not printed in this paper, so the translation (Figure 5, the 39.3% SSCC
+  at 6 months and the 2.35-fold shortening) is not part of the packaged
+  models.
+* **Other exposure-response fits not packaged.** The pooled sigmoid Emax fits
+  for days 14, 21 and 28 (Figure 3C) are drawn but not printed; the per-arm fits
+  of Supplementary Table S1 print three parameters without a Hill coefficient
+  or column headings; the static concentration-response fits of Figure 1B and
+  1C print EC50 and Emax only; and the resistant-subpopulation regressions of
+  Figure 3D ("antibiotic resistance arrow of time") print no coefficients.
+  None of these is packaged.
+* **The printed day-7 equation** omits the brackets around the Emax term; the
+  standard inhibitory sigmoid Emax form is encoded, and it reproduces the
+  stated EC80.
+* **HFS PK.** Between-unit variability is encoded as log-normal from the
+  printed SDs of the unit-level estimates (the SDs are not stated to be
+  population variances). The infusion duration and dose amounts of the
+  regimens are not printed; the vignette uses illustrative doses and a 1 h
+  infusion. The second experiment's "0.014 +/- 0.0 L/h" and "0.178 +/- 0.09 L"
+  are quoted as printed; that volume SD is inconsistent with the half-life SD
+  of 0.68 h.
+* **Human PK.** The IIV percentages are read as log-normal CVs; this reproduces
+  the band of Figure 6A. The ELF concentration is the total serum
+  concentration times 12.18 and is treated as unbound, as the paper argues
+  from the low ELF protein content. The variability in lung penetration that
+  the paper's PTA includes is not reported and is not modelled. The Methods
+  say 10,000 virtual patients and the Figure 6 legend 100,000; Figure 6D's
+  axis says 10,000. The Supplementary Methods list 1, 2 and 3 g; Figure 6C also
+  shows 0.5 g.
+* **Residual error.** No model reports residual variability; every residual
+  SD is fixed at 0.
