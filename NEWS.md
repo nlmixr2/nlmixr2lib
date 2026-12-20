@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Hsin 2023 selatogrel switching to oral P2Y12 antagonists ([doi:10.3390/biom13091365](https://doi.org/10.3390/biom13091365)) -- simulated reference patient with acute myocardial infarction symptoms and no background P2Y12 therapy.
-
-- Add Henrich 2021 selatogrel with clopidogrel, prasugrel and ticagrelor receptor interactions ([doi:10.1002/psp4.12641](https://doi.org/10.1002/psp4.12641)) -- healthy adults and patients with coronary artery disease or acute myocardial infarction.
+- Add Rower 2023 tacrolimus ([doi:10.1002/phar.2836](https://doi.org/10.1002/phar.2836)) -- pediatric heart transplant recipients aged 6 months to 18 years (multicenter external assessment and refinement of Rower 2017).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
