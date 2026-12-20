@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2024 hexahydrocolupulone ex vivo inhibitory sigmoid Imax PK/PD-index model ([doi:10.3389/fvets.2024.1362292](https://doi.org/10.3389/fvets.2024.1362292)) -- healthy Sanhuang broiler chickens (*Clostridium perfringens* in ileal content; registers `AUCMIC_HEXAHYDROCOLUPULONE`).
+- Add Jia 2024 *Rhodiola crenulata* (salidroside, rhodiosin, tyrosol, gallic acid, kaempferol) effect-compartment sigmoid Emax biomarker models for AST, CK, HBDH, LDH and SOD (25 fits; [doi:10.3390/ph17050595](https://doi.org/10.3390/ph17050595)) -- male Sprague-Dawley rats with pituitrin-induced myocardial ischemia (registers the covariates `CP_SALIDROSIDE_NGML`, `CP_RHODIOSIN_NGML`, `CP_TYROSOL_NGML`, `CP_GALLIC_ACID_NGML`, `CP_KAEMPFEROL_NGML` and the PD output `hbdh`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
