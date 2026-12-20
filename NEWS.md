@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Frederiksen 2021 vortioxetine + Lu AA34443 ([doi:10.1002/cpt.1972](https://doi.org/10.1002/cpt.1972)) -- healthy subjects pooled from 29 clinical pharmacology studies.
+- Add Gausi 2021 isoniazid and efavirenz ([doi:10.1002/cpt.2044](https://doi.org/10.1002/cpt.2044)) -- pregnant and postpartum women living with HIV on isoniazid preventive therapy and efavirenz-based ART.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
