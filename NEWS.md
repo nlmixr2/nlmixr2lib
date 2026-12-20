@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pfeifer 2013 99mTc-mebrofenin semi-PBPK with ritonavir ([doi:10.1038/psp.2012.21](https://doi.org/10.1038/psp.2012.21)) -- healthy adults.
+- Add Pitsiu 2004 cetirizine ([doi:10.1046/j.1365-2125.2003.02017.x](https://doi.org/10.1046/j.1365-2125.2003.02017.x)) -- children aged 6 months to 12 years.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
