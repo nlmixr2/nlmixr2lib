@@ -974,6 +974,8 @@ navbar:
         href: articles/Chauzy_2019_aztreonam_avibactam.html
       - text: "Aztreonam avibactam (Xie 2025)"
         href: articles/Xie_2025_aztreonam_avibactam.html
+      - text: "Aztreonam mouse (Igarashi 2023)"
+        href: articles/Igarashi_2023_aztreonam_nacubactam_mouse.html
       - text: "Aztreonam qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "BAY81 8973 (Garmann 2017)"
@@ -6886,6 +6888,8 @@ navbar:
         href: articles/Chen_2024_guhongInjection.html
       - text: "Nab paclitaxel (Chen 2014)"
         href: articles/Chen_2014_nab_paclitaxel.html
+      - text: "Nacubactam mouse (Igarashi 2023)"
+        href: articles/Igarashi_2023_aztreonam_nacubactam_mouse.html
       - text: "Nadroparin (Chen 2024)"
         href: articles/Chen_2024_nadroparin.html
       - text: "Nadroparin (Romano 2023)"
@@ -12823,6 +12827,7 @@ articles:
   - articles/Ide_2022_elotuzumab
   - articles/Ideno_2026_scout
   - articles/Idkaidek_2011_ibuprofen
+  - articles/Igarashi_2023_aztreonam_nacubactam_mouse
   - articles/Iida_2008_nicorandil
   - articles/Innes_2018_stavudine
   - articles/Inoue_2025_valemetostat_ptcl
