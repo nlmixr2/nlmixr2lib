@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bukkems 2021 VWF activity and factor VIII after Humate P / Haemate P ([doi:10.1182/bloodadvances.2020003891](https://doi.org/10.1182/bloodadvances.2020003891)) -- children and adults with von Willebrand disease undergoing surgery.
+- Add Bury 2019 vancomycin ([doi:10.1007/s00228-019-02657-6](https://doi.org/10.1007/s00228-019-02657-6)) -- hospitalized adults with hematological malignancy, solid tumor, or non-cancer illness with and without neutropenia (registers `DIS_NEUTROPENIA`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
