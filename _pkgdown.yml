@@ -2386,6 +2386,24 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Crovalimab (Cosson 2025)"
         href: articles/Cosson_2025_crovalimab.html
+      - text: "Crystalloid 1000 2000mL (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
+      - text: "Crystalloid 2000 2700mL (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
+      - text: "Crystalloid 250 500mL (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
+      - text: "Crystalloid 500 1000mL (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
+      - text: "Crystalloid anaesthesia (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
+      - text: "Crystalloid extended (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
+      - text: "Crystalloid fast (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
+      - text: "Crystalloid haemorrhage (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
+      - text: "Crystalloid inflammation (Hahn 2024)"
+        href: articles/Hahn_2024_crystalloid.html
       - text: "CyaaE7 (ParraGuillen 2013)"
         href: articles/ParraGuillen_2013_tumor_immunotherapy.html
       - text: "Cyadox pkpd index (Yan 2017)"
@@ -12607,6 +12625,7 @@ articles:
   - articles/Hadigol_2026_talazoparib_enzalutamide
   - articles/Hahn_2019_sufentanil
   - articles/Hahn_2021_piperacillin_tazobactam
+  - articles/Hahn_2024_crystalloid
   - articles/Hajjar_2018_DMD_6MWT
   - articles/Hajjar_2018_pompe_disease
   - articles/Hall_2017_dapsone

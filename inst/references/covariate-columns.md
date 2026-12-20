@@ -3201,6 +3201,17 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Sun_2025_maribavir_neutropenia.R` (all three indicators carry negative coefficients on the neutropenia logit, i.e. every stratum above the leukopenic reference has lower treatment-emergent neutropenia risk, monotonically decreasing with baseline count).
 - **Notes:** Registered as a decomposed indicator set rather than derived inside `model()` from the continuous general canonical `WBC`, for one reason that is not a matter of taste: the `Not reported` stratum is a FITTED level with its own coefficient (14 of 238 patients in Sun 2025) and cannot be expressed as a threshold on a numeric `WBC` column. Once one level must be supplied as data the whole set is supplied as data, so that the reference stratum is unambiguous. A downstream user holding a continuous baseline `WBC` derives `WBC_CAT_MID = as.integer(WBC >= 2.7 & WBC < 7)` and `WBC_CAT_HI = as.integer(WBC >= 7)` with `WBC` in `10^9 cells/L`, and sets `WBC_CAT_NR = 1` only where the count is genuinely absent. **Distinct from `WBC`** (general scope, continuous, the underlying measurement) -- a model needing a smooth exposure-response in leukocyte count should use `WBC`, not this set. Scope: specific; the `2.7` and `7 x 10^9/L` cut-points are this analysis's immune-function definition, not a general clinical convention.
 
+### HGB_ALB_DILUTION_DIFFERENCE (**canonical for the blood haemoglobin minus plasma albumin fractional plasma dilution difference**)
+- **Description:** Difference between the fractional plasma dilution derived from blood haemoglobin concentration and the fractional plasma dilution derived from plasma albumin concentration measured in the same blood sample, used as a time-varying covariate in perioperative volume-kinetic models to adjust for interstitial albumin washdown. Continuous, unitless, time-varying (typical range approximately -0.15 to +0.20).
+- **Units:** (unitless)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** none (continuous; centred on the anaesthetised cohort mean of 0.024 in `Hahn_2024_crystalloid_anaesthesia.R`).
+- **Source aliases:**
+  - `HbAlbdiff` -- Hahn 2024 Supplementary Material Section 13 (`dK21dHbAlbdiff`, `dVdHbAlbdiff`, `dK12dHbAlbdiff`).
+- **Example models:** `Hahn_2024_crystalloid_anaesthesia.R` (founding example; linear covariate model `tv * (1 + e * (HGB_ALB_DILUTION_DIFFERENCE - 0.024))` on `vc`, `k12`, and `k21`).
+- **Notes:** Ratified 2026-12-19 (PMC11387178). Uses the registered `HGB` haemoglobin token and spells out `DILUTION` and `DIFFERENCE`.
+
 ## Coagulation / hemostasis biomarkers
 
 ### AT_BL_UDL (**canonical for per-subject baseline plasma antithrombin activity**)
@@ -28814,6 +28825,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `OPER = 3` -- Rantanen 2026 four-level operation-group covariate (Table 2 footnote); `STUDY_2008_007413_76_GLENN = as.integer(OPER == 3)`.
 - **Example models:** `Rantanen_2026_methylprednisolone.R` (log-additive effect on V, `exp(-0.884 * STUDY_2008_007413_76_GLENN)`, and the cohort's proportional residual error 0.140).)
 - **Notes:** Member of the auto-approved `STUDY_<id>` family. All four Helsinki trials pooled by Rantanen 2026 were registered under the single EudraCT number 2008-007413-76 (sponsor protocol code 'steroiditutkimus'), so the id is that number with the cohort label as the suffix; the three `STUDY_2008_007413_76_*` indicators are mutually exclusive. Each cohort is defined by its operation, but because each is also one trial, the fitted effects are cohort descriptors rather than procedure effects (Rantanen 2026 Discussion); do not reuse these indicators as procedure-type covariates.
+
+### FORM_CRYSTALLOID_SALINE (**canonical for the 0.9% isotonic saline versus Ringer's crystalloid solution indicator**)
+- **Description:** 1 = 0.9% isotonic saline (NaCl) infused, 0 = buffered Ringer's crystalloid solution (Ringer's acetate or Ringer's lactate, which share identical volume kinetics). Subject-level (infusion-fixed) binary indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Ringer's acetate or Ringer's lactate).
+- **Source aliases:**
+  - `NacL11` -- Hahn 2024 Supplementary Material Section 7 (`dKedNacL11 = -1.2740473` on `k10`).
+- **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; exponential covariate on urinary elimination rate constant `kel * exp(-1.2740473 * FORM_CRYSTALLOID_SALINE)` adjusting the slower elimination of 0.9% saline relative to Ringer's solution).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
 
 ## Occasion / period (IOV)
 
