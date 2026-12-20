@@ -5738,6 +5738,8 @@ navbar:
         href: articles/Taubert_2016_linezolid.html
       - text: "Linezolid (Tian 2025)"
         href: articles/Tian_2025_linezolid.html
+      - text: "Linezolid (Tsuji 2013)"
+        href: articles/Tsuji_2013_linezolid.html
       - text: "Linezolid (Tsuji 2017)"
         href: articles/Tsuji_2017_linezolid.html
       - text: "Linezolid (Wang 2019)"
@@ -14617,6 +14619,7 @@ articles:
   - articles/Tsuchitani_2026_apixaban_pbpk
   - articles/Tsuchiwata_2026_tofacitinib
   - articles/Tsuda_2010_tamsulosin
+  - articles/Tsuji_2013_linezolid
   - articles/Tsuji_2017_linezolid
   - articles/Tsyplakova_2025_mycophenolate
   - articles/Tuey_2024_cholecalciferol
