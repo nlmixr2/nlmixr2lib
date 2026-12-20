@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Salinger 2010 busulfan ([doi:10.1177/0091270009357430](https://doi.org/10.1177/0091270009357430)) -- adults receiving once-daily IV busulfan conditioning before hematopoietic cell transplantation.
+- Add Seay 1994 vancomycin two- and one-compartment models ([doi:10.1038/clpt.1994.120](https://doi.org/10.1038/clpt.1994.120)) -- NICU neonates (registers `CONMED_DOPAMINE`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
