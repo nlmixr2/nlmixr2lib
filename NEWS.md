@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Matsota 2024 ropivacaine, arterial and venous plasma ([doi:10.4103/joacp.joacp_353_22](https://doi.org/10.4103/joacp.joacp_353_22)) -- adults receiving a continuous thoracic paravertebral block for open thoracotomy.
+- Add Esmaeili 2024 nirmatrelvir SARS-CoV-2 viral-dynamic PK/PD models ([doi:10.1038/s41467-024-49458-9](https://doi.org/10.1038/s41467-024-49458-9)) -- untreated NBA-cohort infections, healthy volunteers (PK) and PLATCOV trial adults with symptomatic Omicron infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

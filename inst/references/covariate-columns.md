@@ -14973,7 +14973,8 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Reference category:** 0. In the founding model the reference group pools pre-variant-of-concern, Alpha and Delta infections (`SARS_VARIANT_OMICRON = SARS_VARIANT_UNKNOWN = 0`).
 - **Source aliases:**
   - `tCat_LineageBroad == 'G_Omicron'` (reference level `G_Delta_Other`) -- Monolix covariate in `Owens_2024_covid19_treiv.R` (authors' deposited `populationParameters.txt`).
-- **Example models:** `Owens_2024_covid19_treiv.R` (additive shifts of +0.324 on log10 phi, the conversion rate of susceptible cells to a refractory state, and -0.364 on log tau, the onset of acquired immunity).
+  - `cat_LineageBroad` (group `G_Omicron`) -- the same NBA-cohort Monolix fit as re-used by Esmaeili 2024 (deposited `populationParameters.txt`; Supplementary Table S1 prints the row as the deviation for 'delta/other').
+- **Example models:** `Owens_2024_covid19_treiv.R` (additive shifts of +0.324 on log10 phi, the conversion rate of susceptible cells to a refractory state, and -0.364 on log tau, the onset of acquired immunity), `Esmaeili_2024_nirmatrelvir_covid19.R` (the same shifts, in the viral-dynamic layer combined with nirmatrelvir PK/PD).
 - **Notes:** SARS-CoV-2-specific; parallel to the `DENV_SEROTYPE<n>` decomposition. Record the lineages that make up the reference group in `covariateData[[SARS_VARIANT_OMICRON]]$reference_category`, because it differs between papers. Register a `SARS_VARIANT_DELTA` (etc.) sibling when a paper estimates that lineage separately.
 
 ### SARS_VARIANT_UNKNOWN (**canonical for undetermined infecting SARS-CoV-2 lineage indicator**)
@@ -14984,7 +14985,8 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Reference category:** 0 (lineage known and in the model's reference lineage group).
 - **Source aliases:**
   - `tCat_LineageBroad == 'G_None'` -- Monolix covariate in `Owens_2024_covid19_treiv.R`.
-- **Example models:** `Owens_2024_covid19_treiv.R` (+1.53 on log10 phi and -0.422 on log tau; 101 of 1,510 infections).
+  - `cat_LineageBroad` (group `G_None`) -- Esmaeili 2024 deposited `populationParameters.txt` (not printed in Supplementary Table S1).
+- **Example models:** `Owens_2024_covid19_treiv.R` (+1.53 on log10 phi and -0.422 on log tau; 101 of 1,510 infections), `Esmaeili_2024_nirmatrelvir_covid19.R` (the same shifts).
 - **Notes:** A missing-category indicator, kept as its own level because the founding model estimated separate effects for it rather than imputing a lineage. In the founding cohort most undetermined infections occurred in the Omicron period.
 
 ### SARS_VACCINE_GE2DOSES (**canonical for at-least-two-dose SARS-CoV-2 vaccination indicator**)
@@ -14995,7 +14997,8 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Reference category:** 0 (unvaccinated, one dose, or no record).
 - **Source aliases:**
   - `tCat_VaccStatus == 'G_Boosted_Second dose'` (reference level `G_First dose_No record_Unvaccinated`) -- Monolix covariate in `Owens_2024_covid19_treiv.R`.
-- **Example models:** `Owens_2024_covid19_treiv.R` (additive shift of -0.141 on log tau, the onset of acquired immunity relative to detection).
+  - `cat_VaccStatus` (group `G_Boosted_Five dose_Fourth dose_Second dose` vs `G_First dose_No record_Unvaccinated`) -- Esmaeili 2024 joint PLATCOV + NBA Omicron fit (Supplementary Table S5), whose estimated shift sits on the unvaccinated side, so the model applies it to `1 - SARS_VACCINE_GE2DOSES`.
+- **Example models:** `Owens_2024_covid19_treiv.R` (additive shift of -0.141 on log tau, the onset of acquired immunity relative to detection), `Esmaeili_2024_nirmatrelvir_covid19.R` (the same shift), `Esmaeili_2024_nirmatrelvir_covid19_platcov.R` (-0.057 on log tau applied to `1 - SARS_VACCINE_GE2DOSES`).
 - **Notes:** The founding paper's text describes the grouping as unvaccinated or no record versus at least one dose, but its deposited Monolix output places single-dose infections (5 of 1,510) in the reference group; the canonical follows the as-run grouping. Distinct from [[SARS_SEROPOS]] (serostatus from an antibody assay or prior infection) and from `TRT_TOZINAMERAN` (the vaccine product given in a vaccine trial).
 
 ### OXYSUP_LOW (**canonical for low-flow supplemental oxygen indicator**)
@@ -35098,101 +35101,14 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
 
-### STUDY_RGHMD03 (**canonical for the RGH-MD-03 cariprazine phase II schizophrenia study indicator**)
-- **Description:** 1 = the patient was enrolled in study RGH-MD-03, the US-only phase II placebo-controlled cariprazine study in acute schizophrenia (placebo and two dose-range arms, Periclou 2020 Table S1), whose primary efficacy result did not reach statistical significance; 0 = studies RGH-MD-04, RGH-MD-05 or RGH-MD-16 of the same pooled analysis. Subject-level (time-fixed).
+### STUDY_PLATCOV (**canonical for the PLATCOV antiviral platform trial cohort indicator**)
+- **Description:** 1 = subject is a participant of the PLATCOV antiviral platform trial in low-risk symptomatic COVID-19 (either the control or the nirmatrelvir/ritonavir arm); 0 = subject from the other pooled cohort. Subject-level (time-fixed).
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (RGH-MD-04, RGH-MD-05 or RGH-MD-16).
+- **Reference category:** 0 (in the founding model, the symptomatic Omicron infections of the National Basketball Association (NBA) cohort).
 - **Source aliases:**
-  - `ST3` -- Periclou 2020 Table 2 and Table S2 ('indicator variable for enrollment in study RGH-MD-03') and the control-stream covariate.
-- **Example models:** `Periclou_2020_cariprazine_panss.R` (founding example; additive shifts -1.47 on the baseline, -0.392 on the Weibull shape and -0.087 on Emax), `Periclou_2020_cariprazine_panss_pos.R`, `Periclou_2020_cariprazine_panss_neg.R`.
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. The id is the sponsor protocol number with the hyphens dropped.
+  - `cat_Cohort` / `tCat_Cohort` (group `G_PLATCOV_PLATCOV_trtmnt` vs `G_NBA`) -- Esmaeili 2024 Supplementary Table S5 and the authors' deposited Monolix output.
+- **Example models:** `Esmaeili_2024_nirmatrelvir_covid19_platcov.R` (shifts log tau, the onset of acquired immunity, by -0.831 and logit tzero, the infection time before the first swab, by +1.05).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Supplementary Table S5 prints both shifts as the deviation 'for NBA'; the deposited individual estimates put NBA subjects at the reference values, so the shifts are encoded on the PLATCOV side. Time zero differs between the cohorts (PLATCOV baseline swab vs NBA first detection), which the tzero shift absorbs.
 
-### FORM_LEVODOPA_ENTERIC_CR (**canonical for the levodopa enteric-coated controlled-release tablet indicator**)
-- **Description:** 1 = the levodopa dose was the single-unit enteric-coated controlled-release (ECCR) tablet of the Flashner-Barak et al. patent applications, which starts releasing about 1 h after leaving the stomach; 0 = Sinemet CR (levodopa/carbidopa controlled-release matrix tablet). Per-dose-record.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (Sinemet CR).
-- **Source aliases:**
-  - `ECCR` -- Arav 2023 formulation label (Methods 'Release from CRF', Eq. 16; Table 1 'Enteric coated CR').
-- **Example models:** `Arav_2023_levodopa.R` (delays the start of first-order tablet release to 2 h after ingestion; the ECCR has no burst, so its whole dose goes into `tablet`).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family; the formulation token is spelled out (`ENTERIC_CR`) rather than the source abbreviation `ECCR`.
-
-### FORM_LUSUTROMBOPAG_SOLFED (**canonical for the lusutrombopag oral solution taken fed indicator**)
-- **Description:** 1 = the lusutrombopag dose was the oral solution taken in the fed state, 0 = any other formulation/food condition. One of seven mutually exclusive `FORM_LUSUTROMBOPAG_*` indicators; all seven 0 = the oral solution in the fasted state, the relative-bioavailability reference (F1 = 1).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `Solution in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.884, fixed; its own KA 0.166 /h and lag time 0.568 h, against 0.218 /h and 0.193 h for every other condition).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The seven Katsube 2019 categories combine formulation and food condition, so food is part of the indicator rather than a separate `FED` column. Used in healthy-subject study 0806M0613 (0.25 and 0.5 mg).
-
-### FORM_LUSUTROMBOPAG_TAB025 (**canonical for the lusutrombopag 0.25 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 0.25 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `0.25 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.725, fixed as 0.820 x the solution-fed F1).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Katsube 2019 classes tablets taken irrespective of meals in the CLD-patient studies as fed.
-
-### FORM_LUSUTROMBOPAG_TAB1 (**canonical for the lusutrombopag 1 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 1 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `1 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.973, estimated).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_TAB2 (**canonical for the lusutrombopag 2 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was given as 2 mg tablet(s), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `2 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.857, fixed from the relative bioavailability/food-effect studies).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_TAB3 (**canonical for the lusutrombopag 3 mg tablet indicator**)
-- **Description:** 1 = the lusutrombopag dose was the 3 mg tablet (the marketed strength), fed (or irrespective of meals in CLD patients), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `3 mg tablet in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.843, estimated; the formulation of the phase 3 studies and of the approved 3 mg once-daily regimen).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
-
-### FORM_LUSUTROMBOPAG_MIX25 (**canonical for the lusutrombopag 2.5 mg mixed-tablet dose indicator**)
-- **Description:** 1 = a 2.5 mg lusutrombopag dose given as 2 x 0.25 mg tablets plus 1 x 2 mg tablet, fed (or irrespective of meals), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `2.5 mg (2 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.831, fixed; the dose-weighted mean of the 0.25 mg and 2 mg tablet values).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in CLD-patient study 1112M0625.
-
-### FORM_LUSUTROMBOPAG_MIX30 (**canonical for the lusutrombopag 3.0 mg mixed-tablet dose indicator**)
-- **Description:** 1 = a 3.0 mg lusutrombopag dose given as 4 x 0.25 mg tablets plus 1 x 2 mg tablet, fed (or irrespective of meals), 0 = otherwise. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*` indicators are 0).
-- **Source aliases:**
-  - `3.0 mg (4 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state` -- Katsube 2019 Table 2 row label.
-- **Example models:** `Katsube_2019_lusutrombopag.R` (relative F1 0.813, fixed; the dose-weighted mean of the 0.25 mg and 2 mg tablet values).
-- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in CLD-patient study 1112M0625. Distinct from `FORM_LUSUTROMBOPAG_TAB3`, the single 3 mg tablet, which has its own estimated F1.
