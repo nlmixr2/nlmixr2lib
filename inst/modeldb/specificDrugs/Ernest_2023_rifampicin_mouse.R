@@ -55,10 +55,10 @@ Ernest_2023_rifampicin_mouse <- function() {
     lvc <- log(0.00339); label("Central volume (L)") # Table 1 RIF 'V1 3.39 (12%) mL'
     lq <- log(0.000725); label("Intercompartmental clearance (L/h)") # Table 1 RIF 'Q 0.725 (6%) mL/h'
     lvp <- log(0.0274); label("Peripheral volume (L)") # Table 1 RIF 'V2 27.4 (39%) mL'
-    lfdepot_dose10 <- fixed(log(1)); label("Relative bioavailability at 10 mg/kg, reference (fraction)") # Table 1 RIF 'F10mg/kg (fixed)'
-    lfdepot_dose15 <- log(0.743); label("Relative bioavailability at 15 mg/kg (fraction)") # Table 1 RIF 'F15mg/kg 0.743 (0%)'
-    lfdepot_dose20 <- log(0.845); label("Relative bioavailability at 20 mg/kg (fraction)") # Table 1 RIF 'F20mg/kg 0.845 (1%)'
-    lfdepot_dose40 <- log(0.493); label("Relative bioavailability at 40 mg/kg (fraction)") # Table 1 RIF 'F40mg/kg 0.493 (2%)'
+    lfdepot_dose10mgkg <- fixed(log(1)); label("Relative bioavailability at 10 mg/kg, reference (fraction)") # Table 1 RIF 'F10mg/kg (fixed)'
+    lfdepot_dose15mgkg <- log(0.743); label("Relative bioavailability at 15 mg/kg (fraction)") # Table 1 RIF 'F15mg/kg 0.743 (0%)'
+    lfdepot_dose20mgkg <- log(0.845); label("Relative bioavailability at 20 mg/kg (fraction)") # Table 1 RIF 'F20mg/kg 0.845 (1%)'
+    lfdepot_dose40mgkg <- log(0.493); label("Relative bioavailability at 40 mg/kg (fraction)") # Table 1 RIF 'F40mg/kg 0.493 (2%)'
 
     lemax <- log(0.678); label("Maximal kill rate (1/day)") # Table 2 RIF 'Emax 0.678 (16%) per day'
     lec50 <- log(1.92); label("Effect-compartment concentration giving half-maximal kill (mg/L)") # Table 2 RIF 'EC50 1.92 (39%) mg/L'
@@ -92,10 +92,10 @@ Ernest_2023_rifampicin_mouse <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - vmax * Cc / (km + Cc) - q * Cc + q * peripheral1 / vp
     d/dt(peripheral1) <- q * Cc - q * peripheral1 / vp
-    fdepot <- exp(lfdepot_dose10)
-    if (DOSE_RIFAMPICIN_MGKG >= 15) fdepot <- exp(lfdepot_dose15)
-    if (DOSE_RIFAMPICIN_MGKG >= 20) fdepot <- exp(lfdepot_dose20)
-    if (DOSE_RIFAMPICIN_MGKG >= 40) fdepot <- exp(lfdepot_dose40)
+    fdepot <- exp(lfdepot_dose10mgkg)
+    if (DOSE_RIFAMPICIN_MGKG >= 15) fdepot <- exp(lfdepot_dose15mgkg)
+    if (DOSE_RIFAMPICIN_MGKG >= 20) fdepot <- exp(lfdepot_dose20mgkg)
+    if (DOSE_RIFAMPICIN_MGKG >= 40) fdepot <- exp(lfdepot_dose40mgkg)
     f(depot) <- fdepot
 
     emax <- exp(lemax)

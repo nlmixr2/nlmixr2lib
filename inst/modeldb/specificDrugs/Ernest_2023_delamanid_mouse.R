@@ -51,7 +51,7 @@ Ernest_2023_delamanid_mouse <- function() {
     lka <- log(0.446); label("Absorption rate constant (1/h)") # Table 1 DLM 'Ka 0.446 (25%) per hour'
     lcl <- log(0.0092); label("Clearance (L/h)") # Table 1 DLM 'CL 0.0092 (8%) L/h'
     lvc <- log(0.0747); label("Central volume (L)") # Table 1 DLM 'Vc 0.0747 (1%) L'
-    lfdepot_dose3 <- log(0.758); label("Relative bioavailability of the 3 mg/kg dose (fraction)") # Table 1 DLM 'F3mg/kg 0.758 (5%)'
+    lfdepot_dose3mgkg <- log(0.758); label("Relative bioavailability of the 3 mg/kg dose (fraction)") # Table 1 DLM 'F3mg/kg 0.758 (5%)'
 
     lemax <- log(0.248); label("Maximal kill rate (1/day)") # Table 2 DLM 'Emax 0.248 (23%) per day'
     lec50 <- log(1.02); label("Effect-compartment concentration giving half-maximal kill (mg/L)") # Table 2 DLM 'EC50 1.02 (63%) mg/L'
@@ -82,7 +82,7 @@ Ernest_2023_delamanid_mouse <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - cl * Cc
     fdepot <- 1
-    if (DOSE_DELAMANID_MGKG == 3) fdepot <- exp(lfdepot_dose3)
+    if (DOSE_DELAMANID_MGKG == 3) fdepot <- exp(lfdepot_dose3mgkg)
     f(depot) <- fdepot
 
     emax <- exp(lemax)

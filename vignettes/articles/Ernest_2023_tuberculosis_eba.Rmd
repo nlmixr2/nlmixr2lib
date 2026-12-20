@@ -356,13 +356,14 @@ CFU per lung in the model (negative log10). In the figure those lines sit at the
 axis floor, so the comparison is not meaningful there. Two drugs do not
 reproduce:
 
-* **MXF** kills about 4 log10 more over 28 days than Figure S2 shows (the figure
-  has almost no net kill at 25 to 100 mg/kg). With the printed Table 2 values,
-  EC50 = 0.0000586 mg/L and Kdelay = 0.0000708 per day, the delayed
-  concentration exceeds the EC50 within the first days of dosing, so every dose
-  gets the full Emax of 0.553 per day. No single unit reading of EC50, Kdelay or
-  Ka gives the Figure S2 dose ordering. The values are packaged as printed and
-  this gap is recorded in the assumptions below.
+* **MXF (do not use to predict mouse CFU)** kills about 4 log10 more over 28
+  days than Figure S2 shows (the figure has almost no net kill at 25 to
+  100 mg/kg: day-28 medians 7.5, 6.7 and 6.6 log10 CFU against the model's 3.8,
+  3.1 and 2.6). With the printed Table 2 values, EC50 = 0.0000586 mg/L and
+  Kdelay = 0.0000708 per day, the delayed concentration exceeds the EC50 within
+  the first days of dosing, so every dose gets the full Emax of 0.553 per day.
+  No single unit reading of EC50, Kdelay or Ka repairs Figure S2; see the
+  comparison table in Assumptions and deviations below.
 * **LZD** kills more than Figure S2 shows at 300 and 1000 mg/kg, which follows
   from its PK over-prediction at high doses (above).
 
@@ -506,11 +507,26 @@ Only 9 mg in a fast eliminator falls clearly below it.
   reproduces the Figure S1 peaks (see the MXF section). No erratum is published.
   The maintainers ratified the per-minute reading and are raising the unit with
   the authors.
-* **Moxifloxacin PD.** The Table 2 MXF values (EC50 0.0000586 mg/L, Kdelay
-  0.0000708 per day) are packaged as printed. They predict near-maximal kill at
-  every mouse dose and about 4 log10 more decline than Figure S2 shows. They are
-  consistent with the human MXF predictions of Figure 3, which sit at the Emax
-  ceiling (about 0.24 log10/day).
+* **Moxifloxacin PD (WARNING: do not use to predict mouse CFU).** The Table 2
+  MXF values (EC50 0.0000586 mg/L, Kdelay 0.0000708 per day) are packaged
+  verbatim without tuning, because they reproduce the human MXF panel of
+  Figure 3 (near the Emax ceiling of about 0.24 log10/day) and no single unit
+  reading repairs Figure S2. However, **the mouse MXF model severely
+  over-predicts bacterial kill (by roughly 4 log10 over 28 days) and is not to
+  be used to predict mouse lung CFU**. The table below compares the Figure S2
+  day-28 simulated-median read-offs against the packaged model and the
+  candidate unit readings that were tested and rejected (the Ka per-hour vs
+  per-minute reading leaves AUC unchanged; EC50 x 100 removes nearly all kill;
+  Kdelay / 24 still misses the Figure S2 medians). This discrepancy has been
+  logged for follow-up with the authors.
+
+  | Reading | 25 mg/kg (day 28) | 50 mg/kg (day 28) | 100 mg/kg (day 28) | Outcome |
+  |---|---:|---:|---:|---|
+  | Figure S2 median (read-off) | 7.5 | 6.7 | 6.6 | Reference (log10 CFU/lung) |
+  | Packaged model (Table 2 verbatim; Ka per min) | 3.82 | 3.13 | 2.63 | Packaged; ~4 log10 over-kill |
+  | Printed Ka = 0.0723 per hour (rejected) | 3.89 | 3.20 | 2.69 | Rejected; AUC unchanged, misses Fig. S1 & S2 |
+  | EC50 x 100 = 0.00586 mg/L (rejected) | 7.07 | 6.96 | 6.77 | Rejected; removes almost all kill |
+  | Kdelay / 24 = 2.95e-6 per day (rejected) | 6.75 | 6.42 | 5.89 | Rejected; still misses Fig. S2 medians |
 * **Rifapentine Vmax (erratum).** Table 1 prints 'Vmax 0.0333 (24%) ug/h'. With V
   in L and Km in mg/L, that rate would leave the drug accumulating without
   bound over 16 days of dosing (concentrations above 100 mg/L, against 15 to
@@ -524,11 +540,14 @@ Only 9 mg in a fast eliminator falls clearly below it.
   7 mg/kg ('F7mg/kg (fixed)'). The PMD reference dose is not printed; the
   lowest PMD PK dose, 6 mg/kg, is used. The PMD Hill exponent is fixed at 1, so
   the form is the hyperbolic one of Eq. S12.
-* **Dose-level bioavailability.** RIF dose levels between the PK levels take the
-  estimate of the highest level not above the dose (2.5 and 5 mg/kg take the
-  10 mg/kg reference, 80 to 640 mg/kg take the 40 mg/kg value). DLM 'F3mg/kg'
-  applies to the 3 mg/kg dose. Those data were digitised from a published study,
-  and every other dose has F = 1.
+* **Dose-level bioavailability.** RIF dose levels (`lfdepot_dose10mgkg`,
+  `lfdepot_dose15mgkg`, `lfdepot_dose20mgkg`, `lfdepot_dose40mgkg`, selected by
+  `DOSE_RIFAMPICIN_MGKG`) between the PK levels take the estimate of the
+  highest level not above the dose (2.5 and 5 mg/kg take the 10 mg/kg
+  reference, 80 to 640 mg/kg take the 40 mg/kg value). DLM 'F3mg/kg'
+  (`lfdepot_dose3mgkg`, selected by `DOSE_DELAMANID_MGKG`) applies to the
+  3 mg/kg dose. Those data were digitised from a published study, and every
+  other dose has F = 1.
 * **PZA AUC driver.** The cumulative plasma AUC from the first dose is
   accumulated in `auc_central` (mg*h/L), converted to mg*day/L, and delayed
   through the Kdelay compartment before the Emax function, matching the
