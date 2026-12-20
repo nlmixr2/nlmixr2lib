@@ -14964,27 +14964,38 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Lin_2024_casirivimab.R` (multiplicative fractional change on CL), `dePillis_2025_covid19Vaccine.R` (additive logit-scale shifts on the four NAb rate constants and on the initial NAb level), `dePillis_2025_covid19Vaccine_lme.R` (intercept and quadratic-term shifts of logit NAb decay).
 - **Notes:** SARS-CoV-2-specific. The exact assay (anti-spike vs anti-nucleocapsid; vendor) varies by study; document per-model in `covariateData[[SARS_SEROPOS]]$notes`. In de Pillis 2025 the indicator is convalesced status from the subject's COVID-19 history rather than an assay result; because all subjects were vaccine-naive at baseline and nucleocapsid-seropositive subjects without a known infection were excluded, 1 there means seropositive from prior infection and 0 means nucleocapsid-seronegative.
 
-### SARS_NEUTRALIZING_TITER_BL (**canonical for SARS-CoV-2 neutralizing-antibody titer at the model's time zero**)
-- **Description:** Per-subject SARS-CoV-2 serum neutralizing-antibody titer (50% inhibitory dilution, ID50, in a pseudovirus neutralization assay) at the anchor time of a vaccine-response kinetic model, typically the day of the last priming dose. Used as the initial condition of an antibody-titer state (`antibody(0) <- SARS_NEUTRALIZING_TITER_BL`).
-- **Units:** (reciprocal dilution)
-- **Type:** continuous
+### SARS_VARIANT_OMICRON (**canonical for infecting SARS-CoV-2 Omicron lineage indicator**)
+- **Description:** 1 = the infecting SARS-CoV-2 lineage is Omicron (any sublineage), 0 = another lineage or lineage not determined. Time-fixed per infection, set by sequencing or a variant-specific PCR. One of a set of mutually exclusive `SARS_VARIANT_<lineage>` indicators decomposed from a single lineage column; a model registers only the lineages whose effect it estimates, and the remaining lineages form the reference group.
+- **Units:** (binary)
+- **Type:** binary
 - **Scope:** specific
-- **Reference category:** n/a -- subject-level anchor value supplied as a covariate column. Must be strictly positive when the model takes the logarithm of the titer.
+- **Reference category:** 0. In the founding model the reference group pools pre-variant-of-concern, Alpha and Delta infections (`SARS_VARIANT_OMICRON = SARS_VARIANT_UNKNOWN = 0`).
 - **Source aliases:**
-  - `initial condition` / nAb titer at day 0 -- Stoddard 2023 Section 2.1 and Figure S1A (day 0 is the second mRNA-1273 dose).
-- **Example models:** `Stoddard_2023_mrna1273_nab.R` (initial condition of the `antibody` state; screened as a covariate on the kinetic parameters and not retained).
-- **Notes:** Member of the `<ANALYTE>_BL` anchor-value family (`HGB_BL`, `ANTIDSDNA_BL`) with the `SARS_` prefix of the SARS-CoV-2 covariates. "Baseline" here is the model's time zero, not a pre-vaccination value: after a priming dose the titer is already above the assay floor. Neutralization titers from different assays (pseudovirus vs live virus, ID50 vs ID80, vendor) are not interchangeable; record the assay per model. Distinct from `SARS_SEROPOS`, a binary serostatus, and from `SARS_IGG_TITER_BL`, a binding (not neutralizing) titer.
+  - `tCat_LineageBroad == 'G_Omicron'` (reference level `G_Delta_Other`) -- Monolix covariate in `Owens_2024_covid19_treiv.R` (authors' deposited `populationParameters.txt`).
+- **Example models:** `Owens_2024_covid19_treiv.R` (additive shifts of +0.324 on log10 phi, the conversion rate of susceptible cells to a refractory state, and -0.364 on log tau, the onset of acquired immunity).
+- **Notes:** SARS-CoV-2-specific; parallel to the `DENV_SEROTYPE<n>` decomposition. Record the lineages that make up the reference group in `covariateData[[SARS_VARIANT_OMICRON]]$reference_category`, because it differs between papers. Register a `SARS_VARIANT_DELTA` (etc.) sibling when a paper estimates that lineage separately.
 
-### SARS_IGG_TITER_BL (**canonical for SARS-CoV-2 binding IgG titer at the model's time zero**)
-- **Description:** Per-subject anti-SARS-CoV-2 (spike or receptor-binding-domain) binding IgG titer at the anchor time of a vaccine-response kinetic model, typically the day of the last priming dose. Used as the initial condition of an IgG-titer state and, where the source estimated it, as a continuous covariate on the kinetic parameters.
-- **Units:** (reciprocal dilution)
-- **Type:** continuous
+### SARS_VARIANT_UNKNOWN (**canonical for undetermined infecting SARS-CoV-2 lineage indicator**)
+- **Description:** 1 = the lineage of the infecting SARS-CoV-2 was not determined (no sequencing or variant typing result), 0 = lineage known. Time-fixed per infection. Sibling of [[SARS_VARIANT_OMICRON]]; at most one `SARS_VARIANT_<lineage>` indicator is 1.
+- **Units:** (binary)
+- **Type:** binary
 - **Scope:** specific
-- **Reference category:** n/a -- subject-level anchor value supplied as a covariate column. Effects estimated on the raw titer (uncentred) depend on the assay scale, so supply the titer on the scale the source fitted.
+- **Reference category:** 0 (lineage known and in the model's reference lineage group).
 - **Source aliases:**
-  - `initial` -- Stoddard 2023 Supplementary Table S1 rows 'beta kel, initial' and 'beta Tin, initial'.
-- **Example models:** `Stoddard_2023_mrna1273_igg.R` (initial condition of the `antibody` state and uncentred log-scale effects on the elimination rate and the production duration; ELISA end-point titer scale, of order 1e5 at the second dose).
-- **Notes:** Member of the `<ANALYTE>_BL` anchor-value family with the `SARS_` prefix. Binding titers are reported as ELISA end-point dilution titers, electrochemiluminescence (ECLIA) units or WHO binding antibody units (BAU/mL) depending on the assay; the scales differ by orders of magnitude, so record the assay and scale per model. Distinct from `SARS_NEUTRALIZING_TITER_BL` (functional neutralization) and from `SARS_SEROPOS` (binary serostatus).
+  - `tCat_LineageBroad == 'G_None'` -- Monolix covariate in `Owens_2024_covid19_treiv.R`.
+- **Example models:** `Owens_2024_covid19_treiv.R` (+1.53 on log10 phi and -0.422 on log tau; 101 of 1,510 infections).
+- **Notes:** A missing-category indicator, kept as its own level because the founding model estimated separate effects for it rather than imputing a lineage. In the founding cohort most undetermined infections occurred in the Omicron period.
+
+### SARS_VACCINE_GE2DOSES (**canonical for at-least-two-dose SARS-CoV-2 vaccination indicator**)
+- **Description:** 1 = at least two recorded SARS-CoV-2 vaccine doses before the infection (a completed primary series or a booster), 0 = unvaccinated, a single recorded dose, or no vaccination record. Time-fixed per infection (status at infection).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (unvaccinated, one dose, or no record).
+- **Source aliases:**
+  - `tCat_VaccStatus == 'G_Boosted_Second dose'` (reference level `G_First dose_No record_Unvaccinated`) -- Monolix covariate in `Owens_2024_covid19_treiv.R`.
+- **Example models:** `Owens_2024_covid19_treiv.R` (additive shift of -0.141 on log tau, the onset of acquired immunity relative to detection).
+- **Notes:** The founding paper's text describes the grouping as unvaccinated or no record versus at least one dose, but its deposited Monolix output places single-dose infections (5 of 1,510) in the reference group; the canonical follows the as-run grouping. Distinct from [[SARS_SEROPOS]] (serostatus from an antibody assay or prior infection) and from `TRT_TOZINAMERAN` (the vaccine product given in a vaccine trial).
 
 ### OXYSUP_LOW (**canonical for low-flow supplemental oxygen indicator**)
 - **Description:** 1 = subject is receiving low-flow supplemental oxygen at baseline (e.g., nasal cannula, simple face mask), 0 = no supplemental oxygen at baseline.

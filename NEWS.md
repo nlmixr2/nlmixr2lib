@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Maccecchini 2024 posiphen (buntanetap) ([doi:10.3390/biom14050582](https://doi.org/10.3390/biom14050582)) -- healthy adults and patients with early Alzheimer's or Parkinson's disease.
+- Add Owens 2024 SARS-CoV-2 viral kinetics with refractory cells and delayed acquired immunity ([doi:10.1172/jci.insight.176286](https://doi.org/10.1172/jci.insight.176286)) -- untreated infections in the NBA occupational cohort (pre-VOC to Omicron).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

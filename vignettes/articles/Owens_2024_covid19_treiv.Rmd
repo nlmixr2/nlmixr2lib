@@ -1,0 +1,494 @@
+---
+title: "SARS-CoV-2 viral kinetics with refractory cells and acquired immunity (Owens 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 viral kinetics with refractory cells and acquired immunity (Owens 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Owens_2024_covid19_treiv"))$reference`
+* Article: [JCI Insight 2024;9(9):e176286](https://doi.org/10.1172/jci.insight.176286)
+  (open access, PMC11141931).
+* Supplement: Supplemental Tables S1-S4 (model selection, covariates,
+  correlations and final population parameters).
+* Authors' repository: <https://github.com/lacyk3/SARS-CoV-2Kinetics> (commit
+  7bd6567 cited in the article), which holds the Monolix population output
+  `EstimatedParameters/populationParameters.txt`, the per-infection estimates
+  and the Python code used to simulate the model for the figures.
+
+Owens et al. clustered nasal-swab viral loads from the National Basketball
+Association (NBA) cohort into six shedding patterns and then fitted a
+mechanistic within-host model to 1,510 infections with Monolix SAEM. Among nine
+candidate structures (Supplemental Table S1), the selected model (M7, "TREIV
+with time-dependent clearance of infected cells") has susceptible target cells
+that become refractory to infection in proportion to the number of productively
+infected cells (an innate response), an eclipse phase, and an acquired cytolytic
+response that adds a clearance rate `m` once the time since detection passes
+`tau`. Infecting lineage and vaccination enter as covariates on `phi` and `tau`.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Owens_2024_covid19_treiv"))
+```
+
+The model's time axis is days since infection. Detection happens `tdet` days
+later (the paper's `t0`, a per-infection random parameter), and the output
+`time_detect = t - tdet` is the clock on which the paper plots its data and on
+which `tau` is measured.
+
+# Population
+
+The NBA cohort (Hay et al., eLife 2022) documented 2,875 SARS-CoV-2 infections
+in 2,678 players, staff and vendors by frequent RT-qPCR screening between June
+2020 and January 2022. Infections with at least four positive quantitative
+samples (1,510 infections in 1,442 people) were fitted. The cohort is adult and
+young: 46% of infections were in people under 30, 42% in people aged 30-50 and
+12% in people over 50 (Figure 1F). Sex was not recorded; the authors expect
+males to be over-represented. The per-infection covariate table deposited by
+the authors classifies 386 infections as pre-VOC, Alpha or Delta (the reference
+lineage group), 1,023 as Omicron and 101 as lineage undetermined; 938 had a
+second vaccine dose or a booster before infection.
+
+# Source trace
+
+| Item | Value | Source |
+|------|-------|--------|
+| Structure (ODEs for S, R, IE, IP, V) | M7 | Methods eq. 1a-1f with h = 0; Supplemental Table S1 eq. S7a-S7e; `deriv()` in the authors' Python notebooks |
+| Production switched off when IP < 1 | -- | Methods ("viral production was zero when IP was less than 1"); `deriv()` |
+| `m` acts once time since detection > `tau` | -- | Table S4 ("onset of acquired immunity relative to detection"); `Simulate()` / `deriv()` integrate from `-tzero` and test `t > tau` |
+| `lbeta` | log10 beta = -7.31 | Table S4; `log10beta_pop` |
+| `lp` | log10 pi = 2.74 | Table S4; `log10pi_pop` |
+| `lrho` | log10 rho = -1.62 | Table S4; `log10rho_pop` |
+| `lphi` | log10 phi = -5.29 | Table S4; `log10phi_pop` |
+| `ldelta` | delta = 1.38 /day | Table S4; `delta_pop` |
+| `lm` | m = 16.4 /day | Table S4; `m_pop` |
+| `ltau` | tau = 15.9 day | Table S4; `tau_pop` |
+| `logittdet` | t0 = 2.08 day, logit on [0, 20] | Table S4; `tzero_pop`; Methods (0-20 day bounds) |
+| `e_omicron_lphi`, `e_variant_unknown_lphi` | 0.324, 1.53 (log10 scale) | Table S4; `beta_log10phi_tCat_LineageBroad_G_Omicron` / `_G_None` |
+| `e_omicron_ltau`, `e_variant_unknown_ltau` | -0.364, -0.422 (log scale) | Table S4; `beta_tau_tCat_LineageBroad_G_Omicron` / `_G_None` |
+| `e_vaccine_ge2doses_ltau` | -0.141 (log scale) | Table S4; `beta_tau_tCat_VaccStatus_G_Boosted_Second_dose` |
+| `lk`, `lc` | k = 4 /day, gamma = 15 /day (fixed) | Methods; Table S4 Source column |
+| `lV0`, `lT0` | V0 = 97 copies/mL, S0 = 1e7 cells (fixed) | Methods; Table S4 caption |
+| IIV SDs | 0.0469, 0.316, 0.972, 1.20 (log10); 0.565, 0.461, 0.502 (log); 0.463 (logit) | Table S4; `omega_*` |
+| IIV correlations | (pi, phi) 0.185, (pi, delta) 0.327, (phi, delta) -0.244, (tau, rho) -0.538 | `corr_*` in `populationParameters.txt` (Table S3 names the groups) |
+| `addSd` | 0.4 log10 copies/mL (fixed) | Methods; Table S4 caption |
+
+The `ini()` block of the model file carries the same trace line by line.
+
+```{r ini-table}
+mod$iniDf |>
+  dplyr::filter(is.na(neta1)) |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::mutate(est = signif(est, 6)) |>
+  knitr::kable()
+```
+
+# Known-answer check against the authors' code
+
+The authors' Python notebooks simulate each infection from its individual
+(mode) estimates with `scipy.integrate.odeint`. The maintainers ran that code
+unchanged for the 15 infections shown in Figure 3B and tabulated log10 viral
+load at fixed days after detection together with the peak. Solving this model
+with the same individual parameters (all covariates 0, so each typical value
+equals the individual value) must give the same numbers up to solver error.
+
+```{r known-answer-data}
+ka_ref <- tibble::tribble(
+  ~id, ~log10beta, ~log10pi, ~log10rho, ~log10phi, ~delta, ~m, ~tau, ~tzero, ~lv0, ~lv2, ~lv4, ~lv7, ~lv10, ~lv14, ~lv21, ~peak, ~tpeak,
+  "668_1", -7.30122, 2.6763, -2.31884, -4.73498, 0.945953, 15.8679, 28.0498, 1.34388, 3.7652, 7.0385, 6.4486, 5.3302, 4.4380, 3.6581, 3.2842, 7.0573, 2.162,
+  "1050_1", -7.31001, 2.58294, -2.35461, -5.80967, 1.59916, 16.6377, 19.2991, 2.41709, 4.8815, 7.5532, 6.7212, 4.7828, 3.0209, -5.1675, -50.7603, 7.5998, 2.248,
+  "543_1", -7.30758, 2.72893, -2.17244, -4.1939, 0.941701, 17.9173, 19.8919, 1.35896, 3.9826, 6.6060, 5.8746, 4.8526, 4.1710, 3.8191, 1.8218, 6.6376, 1.748,
+  "2756_2", -7.30269, 2.89788, -1.28094, -3.5314, 1.81073, 24.0265, 5.99684, 1.43755, 4.6993, 5.7548, 4.9685, 2.7295, -13.4637, -39.5180, -85.1130, 6.2033, 1.001,
+  "240_1", -7.3012, 2.77473, -1.63338, -6.38158, 1.3731, 16.3927, 11.3532, 1.65672, 4.7431, 8.1775, 7.2018, 5.6429, 4.4550, -10.2765, -55.8616, 8.1776, 1.990,
+  "1753_2", -7.32205, 2.18701, -1.63033, -4.79458, 1.03178, 19.1345, 5.93128, 2.61586, 3.1235, 4.7613, 5.9447, 2.3913, -13.5825, -39.6317, -85.2138, 5.9847, 4.413,
+  "2301_1", -7.28931, 2.96447, -1.19492, -2.63576, 4.26836, 16.6225, 9.29313, 1.57299, 4.6374, 4.0747, 3.3432, 4.0491, 2.8580, -18.6537, -64.2495, 5.2052, 0.560,
+  "1982_1", -7.32851, 1.77118, -1.63974, -4.59216, 0.858146, 16.5014, 14.1768, 5.27841, 2.3146, 2.8850, 3.4460, 4.2062, 4.6006, 4.2890, -34.0553, 4.6067, 10.418,
+  "2164_2", -7.30885, 2.77661, -0.258501, -5.48456, 1.37444, 16.081, 3.06902, 1.1109, 3.5053, 7.6187, 5.5582, 2.9708, -3.9897, -30.0473, -50.0874, 7.8579, 2.516,
+  "432_1", -7.30593, 2.70282, -1.71067, -4.24803, 1.30215, 17.4582, 6.79256, 2.03938, 5.1260, 6.3285, 5.3932, 3.8712, -10.5189, -36.5692, -82.1513, 6.5771, 1.217,
+  "1741_2", -7.3149, 2.38367, -1.74434, -5.02015, 1.41197, 16.9202, 9.20871, 2.1983, 3.5094, 5.7354, 6.4647, 5.0757, 1.9199, -22.3870, -67.9691, 6.5761, 3.410,
+  "2822_1", -7.3053, 2.91423, -1.70939, -5.72251, 1.96802, 15.3384, 9.94615, 1.77217, 5.5866, 7.7868, 6.3012, 4.7785, 3.9909, -17.3992, -62.9819, 8.0765, 1.357,
+  "2551_1", -7.29905, 3.05727, -2.26582, -5.61384, 1.53985, 16.1031, 17.1701, 1.1635, 4.7943, 8.1128, 6.8540, 5.1581, 3.9032, 2.8089, -22.3159, 8.3021, 1.464,
+  "1225_1", -7.29891, 2.74519, -1.99884, -5.70366, 1.3705, 16.9052, 27.0168, 1.63099, 4.5473, 7.8787, 6.9355, 5.4249, 4.3431, 3.4890, 3.2497, 7.8791, 2.021,
+  "1340_1", -7.32043, 2.11604, -2.06433, -5.73055, 2.28221, 14.3634, 16.5625, 1.21749, 1.4568, 2.2500, 3.0431, 4.2296, 5.3692, 5.9915, -12.1038, 6.0416, 13.186
+)
+ka_days <- c(0, 2, 4, 7, 10, 14, 21)
+```
+
+```{r known-answer-solve}
+mod_typ <- rxode2::zeroRe(mod)
+ka_params <- ka_ref |>
+  dplyr::transmute(
+    id = seq_len(dplyr::n()),
+    lbeta = log10beta * log(10), lp = log10pi * log(10),
+    lrho = log10rho * log(10), lphi = log10phi * log(10),
+    ldelta = log(delta), lm = log(m), ltau = log(tau),
+    logittdet = log(tzero / (20 - tzero))
+  )
+ka_events <- ka_ref |>
+  dplyr::mutate(id = seq_len(dplyr::n())) |>
+  dplyr::select(id, tzero) |>
+  dplyr::reframe(
+    time = sort(unique(c(tzero + ka_days, seq(tzero, tzero + 30, by = 0.01)))),
+    .by = c(id, tzero)
+  ) |>
+  dplyr::mutate(
+    evid = 0, amt = 0, cmt = "virus",
+    SARS_VARIANT_OMICRON = 0, SARS_VARIANT_UNKNOWN = 0, SARS_VACCINE_GE2DOSES = 0
+  )
+ka_sim <- rxode2::rxSolve(
+  mod_typ, ka_events,
+  params = ka_params, atol = 1e-10, rtol = 1e-10, maxsteps = 1e6,
+  returnType = "data.frame"
+)
+ka_sim$id <- as.integer(as.character(ka_sim$id))
+ka_long <- ka_ref |>
+  dplyr::mutate(id = seq_len(dplyr::n())) |>
+  tidyr::pivot_longer(dplyr::starts_with("lv"), names_to = "day", values_to = "ref") |>
+  dplyr::mutate(day = as.numeric(sub("lv", "", day)))
+ka_cmp <- ka_long |>
+  dplyr::left_join(
+    ka_sim |>
+      dplyr::mutate(day = round(time_detect, 6)) |>
+      dplyr::select(id, day, sim = log10_viral_load),
+    by = c("id", "day")
+  ) |>
+  dplyr::filter(ref > 2)
+ka_peak <- ka_sim |>
+  dplyr::group_by(id) |>
+  dplyr::slice_max(log10_viral_load, n = 1, with_ties = FALSE) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, peak_sim = log10_viral_load, tpeak_sim = time_detect) |>
+  dplyr::left_join(
+    ka_ref |>
+      dplyr::mutate(id = seq_len(dplyr::n())) |>
+      dplyr::select(id, peak, tpeak),
+    by = "id"
+  )
+stopifnot(
+  nrow(ka_cmp) == 77,
+  # Same parameters on both sides, so only solver error separates them
+  # (measured below 1e-4 log10 copies/mL).
+  max(abs(ka_cmp$sim - ka_cmp$ref)) < 0.01,
+  max(abs(ka_peak$peak_sim - ka_peak$peak)) < 0.01,
+  max(abs(ka_peak$tpeak_sim - ka_peak$tpeak)) < 0.02
+)
+ka_peak |>
+  dplyr::mutate(infection = ka_ref$id[id]) |>
+  dplyr::select(infection, peak, peak_sim, tpeak, tpeak_sim) |>
+  dplyr::mutate(dplyr::across(c(peak, peak_sim), \(x) round(x, 3)),
+                dplyr::across(c(tpeak, tpeak_sim), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Infection" = infection,
+    "Peak log10 VL (authors' code)" = peak, "Peak log10 VL (model)" = peak_sim,
+    "Peak day (authors' code)" = tpeak, "Peak day (model)" = tpeak_sim
+  ) |>
+  knitr::kable()
+```
+
+## Individual fits (Figure 3B)
+
+Replicates the model curves of Figure 3B of Owens 2024: the 15 example
+infections simulated from their individual estimates. Values below 280 copies/mL
+are drawn at that floor, as in the figure.
+
+```{r figure-3b, fig.width = 8, fig.height = 9}
+ka_sim |>
+  dplyr::mutate(infection = factor(ka_ref$id[id], levels = ka_ref$id)) |>
+  dplyr::filter(time_detect >= -5, time_detect <= 30) |>
+  ggplot(aes(time_detect, pmax(log10_viral_load, log10(280)))) +
+  geom_line() +
+  facet_wrap(~infection, ncol = 3) +
+  coord_cartesian(ylim = c(1, 9.5)) +
+  labs(x = "Days relative to detection", y = "log10 viral load (RNA copies/mL)")
+```
+
+# Typical trajectories by covariate group
+
+Typical-value trajectories (all random effects at zero) for the six
+combinations of lineage group and vaccination. Omicron raises `phi` (faster
+conversion to refractory cells) and brings `tau` forward; vaccination with two
+or more doses brings `tau` forward by 13% (`exp(-0.141)`).
+
+```{r typical}
+typ_cov <- tidyr::expand_grid(
+  lineage = c("pre-VOC/Alpha/Delta", "Omicron", "undetermined"),
+  SARS_VACCINE_GE2DOSES = c(0, 1)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    SARS_VARIANT_OMICRON = as.integer(lineage == "Omicron"),
+    SARS_VARIANT_UNKNOWN = as.integer(lineage == "undetermined")
+  )
+typ_events <- typ_cov |>
+  dplyr::reframe(time = seq(0, 40, by = 0.05), .by = dplyr::everything()) |>
+  dplyr::mutate(evid = 0, amt = 0, cmt = "virus")
+typ_sim <- rxode2::rxSolve(
+  mod_typ, typ_events,
+  keep = c("lineage", "SARS_VACCINE_GE2DOSES"), returnType = "data.frame"
+)
+typ_sim |>
+  dplyr::mutate(vaccination = ifelse(SARS_VACCINE_GE2DOSES == 1,
+    ">= 2 doses", "0-1 dose or no record"
+  )) |>
+  dplyr::select(time_detect, lineage, vaccination,
+    `log10 viral load` = log10_viral_load,
+    `susceptible cells` = target, `refractory cells` = refractory,
+    `infected cells` = infected
+  ) |>
+  tidyr::pivot_longer(-c(time_detect, lineage, vaccination)) |>
+  dplyr::mutate(value = ifelse(name == "log10 viral load", pmax(value, 2), value)) |>
+  ggplot(aes(time_detect, value, colour = lineage, linetype = vaccination)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Days relative to detection", y = NULL)
+```
+
+```{r typical-check}
+typ_summary <- typ_sim |>
+  dplyr::group_by(lineage, SARS_VACCINE_GE2DOSES) |>
+  dplyr::summarise(
+    tdet = dplyr::first(tdet),
+    tau = dplyr::first(tau),
+    peak = max(log10_viral_load),
+    peak_day = time_detect[which.max(log10_viral_load)],
+    clear_day = max(time_detect[log10_viral_load > log10(454)]),
+    .groups = "drop"
+  )
+typ_summary |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Lineage" = lineage, ">= 2 vaccine doses" = SARS_VACCINE_GE2DOSES,
+    "Detection delay (day)" = tdet, "tau (day after detection)" = tau,
+    "Peak log10 VL" = peak, "Peak day" = peak_day,
+    "Last day above 454 copies/mL" = clear_day
+  ) |>
+  knitr::kable()
+ref_row <- typ_summary$lineage == "pre-VOC/Alpha/Delta" & typ_summary$SARS_VACCINE_GE2DOSES == 0
+stopifnot(
+  abs(typ_summary$tdet[ref_row] - 2.0753) < 1e-3,
+  abs(typ_summary$tau[ref_row] - 15.949) < 1e-2,
+  # Deterministic typical-value solve: the Omicron typical peak is lower than
+  # the reference lineage's (higher phi), as the paper reports for Omicron.
+  typ_summary$peak[typ_summary$lineage == "Omicron" & typ_summary$SARS_VACCINE_GE2DOSES == 0] <
+    typ_summary$peak[ref_row]
+)
+```
+
+# Simulated cohorts against the observed data (Figure 1)
+
+Replicates Figure 1A-D in summary form: 200 simulated infections per lineage
+group are compared with the median and interquartile range of the observed log10
+viral loads by day after detection. The observed values below were computed by
+the maintainers from the authors' deposited data file
+`NBA_1510infections_FinalFitting.csv` (values below the limit of quantification
+are recorded there at 2.66 log10 copies/mL, and simulated values are floored at
+the same level). The share of infections with two or more vaccine doses in each
+group is taken from the deposited covariate table (112/386 and 767/1,023).
+
+```{r observed}
+obs <- tibble::tribble(
+  ~group, ~day, ~n, ~median, ~q25, ~q75,
+  "pre-VOC/Alpha/Delta", 0, 337, 4.76, 4.06, 6.09,
+  "pre-VOC/Alpha/Delta", 1, 296, 5.91, 4.74, 7.03,
+  "pre-VOC/Alpha/Delta", 2, 232, 6.80, 5.31, 7.58,
+  "pre-VOC/Alpha/Delta", 3, 200, 6.63, 5.45, 7.57,
+  "pre-VOC/Alpha/Delta", 4, 185, 6.36, 5.13, 7.35,
+  "pre-VOC/Alpha/Delta", 5, 183, 5.89, 4.91, 6.98,
+  "pre-VOC/Alpha/Delta", 6, 198, 5.25, 4.50, 6.62,
+  "pre-VOC/Alpha/Delta", 7, 220, 4.95, 4.22, 5.98,
+  "pre-VOC/Alpha/Delta", 8, 222, 4.67, 3.98, 5.60,
+  "pre-VOC/Alpha/Delta", 9, 237, 4.54, 3.65, 5.37,
+  "pre-VOC/Alpha/Delta", 10, 259, 4.27, 2.97, 4.83,
+  "pre-VOC/Alpha/Delta", 11, 239, 3.96, 2.66, 4.70,
+  "pre-VOC/Alpha/Delta", 12, 214, 3.95, 2.66, 4.56,
+  "pre-VOC/Alpha/Delta", 13, 203, 3.03, 2.66, 4.26,
+  "pre-VOC/Alpha/Delta", 14, 204, 2.66, 2.66, 3.86,
+  "pre-VOC/Alpha/Delta", 15, 196, 2.66, 2.66, 3.79,
+  "pre-VOC/Alpha/Delta", 16, 191, 2.66, 2.66, 3.05,
+  "pre-VOC/Alpha/Delta", 17, 201, 2.66, 2.66, 3.00,
+  "pre-VOC/Alpha/Delta", 18, 197, 2.66, 2.66, 2.66,
+  "pre-VOC/Alpha/Delta", 19, 196, 2.66, 2.66, 2.66,
+  "pre-VOC/Alpha/Delta", 20, 198, 2.66, 2.66, 2.66,
+  "Omicron", 0, 937, 5.27, 4.35, 6.44,
+  "Omicron", 1, 766, 6.00, 4.87, 7.07,
+  "Omicron", 2, 747, 6.32, 5.32, 7.26,
+  "Omicron", 3, 788, 6.23, 5.32, 7.21,
+  "Omicron", 4, 839, 5.98, 5.09, 6.99,
+  "Omicron", 5, 853, 5.58, 4.78, 6.56,
+  "Omicron", 6, 843, 5.28, 4.51, 6.21,
+  "Omicron", 7, 836, 5.01, 4.14, 5.94,
+  "Omicron", 8, 802, 4.60, 3.05, 5.58,
+  "Omicron", 9, 750, 4.32, 2.66, 5.16,
+  "Omicron", 10, 717, 3.30, 2.66, 4.80,
+  "Omicron", 11, 542, 2.66, 2.66, 4.33,
+  "Omicron", 12, 471, 2.66, 2.66, 2.66,
+  "Omicron", 13, 441, 2.66, 2.66, 2.66,
+  "Omicron", 14, 423, 2.66, 2.66, 2.66,
+  "Omicron", 15, 423, 2.66, 2.66, 2.66,
+  "Omicron", 16, 431, 2.66, 2.66, 2.66,
+  "Omicron", 17, 430, 2.66, 2.66, 2.66,
+  "Omicron", 18, 431, 2.66, 2.66, 2.66,
+  "Omicron", 19, 438, 2.66, 2.66, 2.66,
+  "Omicron", 20, 439, 2.66, 2.66, 2.66
+)
+```
+
+Random effects are drawn in R from the model's omega matrix, so each subject's
+detection delay is known before solving and its observation times can be placed
+at whole days after detection.
+
+```{r vpc-sim}
+set.seed(20240509)
+omega <- mod$omega
+lloq_log10 <- 2.6576
+draw_cohort <- function(n, omicron, p_vacc, id0, group) {
+  eta <- matrix(stats::rnorm(n * ncol(omega)), n) %*% chol(omega)
+  colnames(eta) <- colnames(omega)
+  cohort <- as.data.frame(eta)
+  cohort$id <- id0 + seq_len(n)
+  cohort$group <- group
+  cohort$SARS_VARIANT_OMICRON <- omicron
+  cohort$SARS_VARIANT_UNKNOWN <- 0
+  cohort$SARS_VACCINE_GE2DOSES <- stats::rbinom(n, 1, p_vacc)
+  cohort$tdet_i <- 20 * stats::plogis(-2.156065658 + cohort$etalogittdet)
+  cohort
+}
+cohort <- dplyr::bind_rows(
+  draw_cohort(200, 0, 112 / 386, 0, "pre-VOC/Alpha/Delta"),
+  draw_cohort(200, 1, 767 / 1023, 200, "Omicron")
+)
+vpc_events <- cohort |>
+  dplyr::reframe(day = 0:20, .by = dplyr::everything()) |>
+  dplyr::mutate(time = tdet_i + day, evid = 0, amt = 0, cmt = "virus")
+vpc_sim <- rxode2::rxSolve(
+  mod_typ, vpc_events,
+  keep = c("group", "day"), returnType = "data.frame"
+)
+stopifnot(
+  all(is.finite(vpc_sim$log10_viral_load)),
+  max(abs(vpc_sim$time_detect - vpc_sim$day)) < 1e-6
+)
+vpc_summary <- vpc_sim |>
+  dplyr::mutate(lv = pmax(log10_viral_load, lloq_log10)) |>
+  dplyr::group_by(group, day) |>
+  dplyr::summarise(
+    sim_median = stats::median(lv),
+    sim_q25 = stats::quantile(lv, 0.25),
+    sim_q75 = stats::quantile(lv, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(obs, by = c("group", "day"))
+```
+
+```{r vpc-plot, fig.width = 8, fig.height = 4}
+ggplot(vpc_summary, aes(day)) +
+  geom_ribbon(aes(ymin = sim_q25, ymax = sim_q75), alpha = 0.25) +
+  geom_line(aes(y = sim_median)) +
+  geom_point(aes(y = median), colour = "firebrick") +
+  geom_errorbar(aes(ymin = q25, ymax = q75), colour = "firebrick", width = 0.3) +
+  facet_wrap(~group) +
+  labs(
+    x = "Days after detection", y = "log10 viral load (RNA copies/mL)",
+    caption = "Line and band: simulated median and IQR. Points: observed median and IQR."
+  )
+```
+
+```{r vpc-check}
+vpc_window <- vpc_summary |> dplyr::filter(day <= 12)
+vpc_window |>
+  dplyr::mutate(diff = sim_median - median) |>
+  dplyr::select(group, day, median, sim_median, diff) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Lineage group" = group, "Day" = day, "Observed median" = median,
+    "Simulated median" = sim_median, "Difference" = diff
+  ) |>
+  knitr::kable()
+stopifnot(
+  # A transcription slip in pi, phi or the covariate shifts moves the whole
+  # profile by about a log10 unit; the centre and a robust envelope are
+  # asserted rather than any single day.
+  abs(stats::median(vpc_window$sim_median - vpc_window$median)) < 0.4,
+  stats::quantile(abs(vpc_window$sim_median - vpc_window$median), 0.9) < 1.0
+)
+```
+
+The simulated median follows the observed median in both lineage groups,
+typically within about 0.4 log10 copies/mL. The larger gaps on single days, up
+to about 1 log10 copies/mL, fall on the day of detection and in the clearance
+phase (days 9-12), where the median moves fastest. The data are also a selected
+sample: each day holds only those infections tested that day, whereas every
+simulated infection contributes on every day.
+
+# NCA
+
+Not applicable: this is an untreated infection model with no drug input, so no
+PKNCA analysis is performed. The paper's own exposure-like summaries (peak viral
+load, time to peak and the log10 viral-load AUC) are computed from the
+individual simulations, for which the known-answer check above is the
+validation.
+
+# Assumptions and deviations
+
+* **Time origin.** rxode2 starts every subject's states at time 0, so the model
+  runs on days since infection and reports `time_detect = t - tdet`. The authors'
+  code instead integrates on a detection-relative clock from `-tzero`. The two
+  are the same model; to place observations at a given day after detection, as
+  in the cohort simulation above, compute each subject's `tdet` from its
+  `etalogittdet` before solving.
+* **Final estimates from the deposited Monolix output.** The parameter values are
+  taken at full precision from `populationParameters.txt` in the authors'
+  repository (commit 7bd6567, the commit cited in the article), which agrees
+  with Supplemental Table S4 to the printed digits with one exception:
+  * **IIV of t0.** Table S4 prints a random-effect SD of 0.900 for t0, but the
+    Monolix output gives `omega_tzero = 0.463` (CV 41%). The maintainers use
+    0.463. The individual estimates support it: the per-infection logit(t0/20)
+    estimates in the deposited file have SD 0.33 (mode) and 0.36 (conditional
+    draws). That ratio of about 0.7-0.8 matches the other parameters (for
+    example 0.68/0.97 for log10 rho). With an SD of 0.900 the ratio would be an
+    implausible 0.4.
+* **Vaccination covariate grouping.** The Methods text and the Table S4 row label
+  ("Deviation from tau for unvaccinated/no record") describe a split between
+  unvaccinated or no-record and at least one dose. The deposited Monolix output
+  instead estimates the shift for `G_Boosted_Second dose` against a reference
+  of `G_First dose_No record_Unvaccinated`, and the per-infection covariate table
+  places the 5 single-dose infections in the reference group. The model follows
+  the as-run grouping: `SARS_VACCINE_GE2DOSES = 1` for a second dose or booster.
+  The effect is negative (earlier acquired immunity with vaccination), which is
+  consistent with the paper's conclusions.
+* **Lineage covariate.** The reference group pools pre-VOC, Alpha and Delta
+  (`G_Delta_Other`). Infections whose lineage was not determined (`G_None`, 101
+  infections) have their own shifts on phi and tau. The Methods count of 1,124
+  Omicron infections includes these 101.
+* **Correlations.** Table S3 names the correlated groups as (pi, phi, delta) and
+  (tau, rho); the main text says beta, pi and delta. The deposited output has
+  correlations among log10 pi, log10 phi and delta and between tau and log10 rho,
+  and those are used.
+* **log10-scale parameters.** beta, pi, rho and phi were estimated as normal
+  random variables on the log10 scale. They are carried on the natural-log scale
+  (value and SD multiplied by `log(10)`), which leaves the distribution
+  unchanged.
+* **Numerical guards.** After clearance, solver round-off drives `virus` slightly
+  negative (about -1e-10 copies/mL). The infection terms use `max(virus, 0)`, and
+  the `log10_viral_load` output is floored at 1e-12 copies/mL (-12 log10). Neither
+  changes any value above the limit of quantification; the known-answer check
+  passes with the guards in place.
+* **Residual error and censoring.** The additive SD of 0.4 log10 copies/mL was
+  fixed by the authors. The authors treated values below the limit of
+  quantification as left-censored in Monolix; for estimation, supply `CENS` and
+  `LIMIT` columns.
+* **Density-dependent clearance.** The general model has a term `delta * IP^h`.
+  The selected model has `h = 0`, so infected-cell clearance is first-order in
+  `delta`.
