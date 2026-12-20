@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zheng 2024 quetiapine ([doi:10.3389/fpsyt.2024.1497119](https://doi.org/10.3389/fpsyt.2024.1497119)) -- patients with bipolar affective disorder.
+- Add Al Arashi 2025 von Willebrand factor activity (VWF:Act) and factor VIII activity (FVIII:C) population PK models after Haemate P administration ([doi:10.1002/hem3.70061](https://doi.org/10.1002/hem3.70061)) -- pregnant women with von Willebrand disease during delivery and the postpartum period.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
