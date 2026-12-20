@@ -3007,13 +3007,21 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R` and the other eight Qi 2026 `_aubkc` files.
 - **Notes:** The area under the `log_cfu` curve, not under the linear CFU curve, and not baseline-subtracted: Qi 2026 drug-free controls sit near 200 log10 CFU/mL*h over 24 h, a mean of about 8.6 log10 CFU/mL. Document the integration window per model.
 
-### area_between_log_cfu_curves_fraction (**canonical normalised cumulative area between the growth-control and the treated log CFU curves**)
+### nadir_log_cfu_change (**canonical nadir of the control-matched change in log CFU**)
 - **Type:** compartment
-- **Role:** Dimensionless antibacterial effect of a time-kill experiment as a function of time: the cumulative area between the growth-control log10 CFU/mL curve and the treated (killing and regrowth) log10 CFU/mL curve from time zero, divided by the cumulative area under the growth-control curve over the same time. 0 = growth as in the control (no effect), 1 = eradication. An algebraic output, not an ODE state.
+- **Role:** Per-experiment scalar endpoint: the most negative value, over the sampling days of an experiment, of the treated-arm log10 CFU/mL minus the log10 CFU/mL of the untreated control sampled at the same time (`nadir_log_cfu_change = min_t [log10 CFU_treated(t) - log10 CFU_control(t)]`), a signed quantity in log10 CFU/mL. Used as the observation of a PK/PD-index model with one value per hollow-fiber or flask experiment, so the output is algebraic rather than an ODE state.
 - **Source aliases:**
-  - `cumABBC(t)/cumAUGC(t)`, 'normalised cumABBC(t)' -- Seeger 2021 Results 2.3-2.4 and Methods 4.3 (ABBC after Firsov et al.).
-- **Example models:** `Seeger_2021_levofloxacin_ecoli_st58.R` and its eleven siblings (founding examples; a sigmoidal Emax model with a regrowth inhibition term in the cumulative levofloxacin AUC, `auc_central`, with proportional residual error).
-- **Notes:** Sits next to `auc_log_cfu`, which is the area under the treated log CFU curve itself over a fixed window, in log10 CFU/mL*h and not baseline-normalised; the two are not interchangeable. Because the normaliser is the growth-control area at the same time point, the value depends on the control's growth curve in the same experiment.
+  - `DeltaCFUmax` -- Gibson 2024 Results, Table 1 and Figure 3 ('the maximum decrease in CFU compared to control samples obtained at the same timepoint').
+- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dcfumax.R`, `Gibson_2024_amikacin_hfim_aucmic_dcfumax.R`.
+- **Notes:** Follows the `nadir_hr_change` form: the `nadir_` prefix names the summary statistic and the rest names the time-matched change. Distinct from `log_cfu` (a burden, or a time course of it) and from a change from the inoculum over a fixed window, which is a change in `log_cfu` with no control subtraction. Ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206), as a member of the `nadir_` summary family beside the `log_cfu` / `auc_log_cfu` CFU outputs.
+
+### growth_recovery_day (**canonical day of bacterial growth recovery**)
+- **Type:** compartment
+- **Role:** Per-experiment scalar endpoint: the day after inoculation on which the treated-arm count has rebounded by a stated amount (1 log10 CFU/mL in the founding paper) above its minimum, linearly interpolated between sampling days. A marker of the emergence of resistance in hollow-fiber monotherapy experiments; it rises as exposure delays regrowth. Units: day. Algebraic output, one value per experiment.
+- **Source aliases:**
+  - `DGR`, `day of growth recovery` -- Gibson 2024 Methods, Table 1 and Figure 3.
+- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dgr.R`, `Gibson_2024_amikacin_hfim_aucmic_dgr.R`.
+- **Notes:** State the rebound threshold per model. Not a time-to-event output: there is no hazard and no censoring, and every arm in the founding data regrew within 14 days. The spelled-out name was ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206) over the paper's abbreviation `dgr`; it founds the per-experiment day-of-event summary, which no earlier output family covered.
 
 ### steady_state_lymphocyte_count (**canonical steady-state absolute lymphocyte count**)
 - **Type:** compartment

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wulkersdorfer 2024 piperacillin and tazobactam ([doi:10.1093/jac/dkad368](https://doi.org/10.1093/jac/dkad368)) -- burn ICU adults before and after albumin supplementation.
+- Add Gibson 2024 amikacin hollow-fiber exposure-response ([doi:10.1128/spectrum.03222-23](https://doi.org/10.1128/spectrum.03222-23)) -- *Mycobacterium abscessus* ATCC 19977 in a hollow fiber infection model (registers the outputs `nadir_log_cfu_change` and `growth_recovery_day`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
