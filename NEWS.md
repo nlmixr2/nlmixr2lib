@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ternant 2015 adalimumab ([doi:10.1007/s00228-015-1892-1](https://doi.org/10.1007/s00228-015-1892-1)) -- adults with Crohn's disease.
+- Add van Rij 2005 11C-flumazenil ([doi:10.1111/j.1365-2125.2005.02487.x](https://doi.org/10.1111/j.1365-2125.2005.02487.x)) -- adolescents and adults with epilepsy or depression undergoing PET.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
