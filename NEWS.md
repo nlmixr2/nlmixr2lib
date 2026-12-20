@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kletting 2019 [177Lu]Lu-PSMA I&T PBPK/PD tumour-response model ([doi:10.2967/jnumed.118.210377](https://doi.org/10.2967/jnumed.118.210377)) -- men with metastatic castration-resistant prostate cancer.
+- Add Klopp-Schulze 2020 tamoxifen and endoxifen ([doi:10.3389/fphar.2020.00283](https://doi.org/10.3389/fphar.2020.00283)) -- adult women with breast cancer on oral tamoxifen, pooled from six clinical studies.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
