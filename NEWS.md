@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Golhen 2024 ivermectin CHILD-IVITAB vs STROMECTOL ([doi:10.3390/pharmaceutics16091186](https://doi.org/10.3390/pharmaceutics16091186)) -- healthy adults.
+- Add Hofmann 2024 gadoquatrane population PK and concentration-QTc ([doi:10.1097/RLI.0000000000001043](https://doi.org/10.1097/RLI.0000000000001043)) -- healthy adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
