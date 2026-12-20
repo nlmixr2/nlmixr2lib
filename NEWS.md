@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Capparelli 2001 vancomycin ([doi:10.1177/00912700122010898](https://doi.org/10.1177/00912700122010898)) -- hospitalized newborns and infants under 2 years of age.
+- Add Carrie 2024 tazobactam ([doi:10.3390/pharmaceutics16091191](https://doi.org/10.3390/pharmaceutics16091191)) -- critically ill surgical and trauma ICU adults with open abdomen and vacuum-assisted wound closure (registers `peritoneum`, `lv_peritoneum`, `lq_peritoneum`, `lcl_peritoneum`; companion piperacillin model held pending author query).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
