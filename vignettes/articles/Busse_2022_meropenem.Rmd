@@ -1,0 +1,641 @@
+---
+title: "Meropenem (Busse 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Busse 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Busse_2022_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Busse_2022_meropenem"))$description`
+* Article (open access): <https://doi.org/10.1007/s40262-021-01070-6>
+
+```{r load-model}
+mod <- readModelDb("Busse_2022_meropenem")
+ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(ui)
+```
+
+# Population
+
+Busse 2022 analysed a prospective, parallel-group, open-label, controlled
+single-centre trial at Leipzig University (EudraCT 2012-004383-22), the same
+trial that supplied the cefazolin data of `Bindellini_2025_cefazolin`. Fifteen
+obese patients (2 with class II and 13 with class III obesity; BMI 38.1-81.5
+kg/m^2) scheduled for bariatric surgery and 15 age- and sex-matched nonobese
+patients (BMI 20.5-27.1 kg/m^2) undergoing elective abdominal surgery, mostly
+gynaecological tumour resection, each received a single 1000 mg meropenem dose
+as a 30-minute intravenous infusion after induction of anaesthesia, 60-30 min
+before incision (Methods; Results, Database). The cohort was 86.7% female, aged
+30-65 years (median 51.5). Adjusted body weight (ABW, Erstad) had a median of
+70.5 kg (range 51.4-128) and Cockcroft-Gault creatinine clearance on ABW
+(CLCRCG_ABW) a median of 87.9 mL/min (range 51.3-188); these two medians are
+the reference values of the covariate model. Mean arterial pressure was lower
+during anaesthesia (per-patient median 72.7 mmHg) than after it (85.0 mmHg)
+(Table 1).
+
+Plasma was sampled pre-dose and at 0.5, 1, 2, 3, 4, 5, 6 and 8 h.
+Microdialysate was collected from two catheters, one in the subcutaneous
+adipose tissue of each upper arm, over ten intervals from 0-0.5 h to 7-8 h,
+with retrodialysis calibration of the relative recovery; 915 of 932 planned
+samples were available.
+
+The same information is available programmatically via
+`readModelDb("Busse_2022_meropenem")()$population`.
+
+# Model structure
+
+The final model (Figure 2) is a **serial** three-compartment model: the
+central compartment V1 exchanges with a shallow peripheral compartment V2
+through Q1, and a deep compartment V3 exchanges only with V2, through Q2.
+Every volume scales with (ABW / 70.5) and every flow with (ABW / 70.5)^0.75.
+Clearance is the sum of a renally filtered part and a non-filtered part
+(Results equation):
+
+    CL = 5.48 * CLCRCG_ABW / 87.9 + 4.99 * (ABW / 70.5)^0.75 * (1 + 0.00618 * (MAP - 75))
+
+Meropenem plasma protein binding is about 2%, so plasma concentrations are
+treated as unbound. The concentration in the interstitial space fluid (ISF) of
+the subcutaneous adipose tissue is a tissue factor times the V2 concentration,
+`Cisf = TF * C2`, with TF = 37.2% during anaesthesia and 19% larger afterwards.
+Microdialysate concentrations are `RR * Cisf`, and retrodialysis measures the
+loss `C_RD / C_RP = 1 - RR`. The relative recovery RR is logit-normally
+distributed, with typical values 55.3% (nonobese) and 31.0% (obese) and with
+inter-individual and inter-catheter variability.
+
+Renally filtered clearance is 52.3% of the typical clearance and the
+non-filtered part 47.7%, the share the Discussion quotes:
+
+```{r cl-split}
+cl_renal <- exp(ui$theta[["lcl_renal"]])
+cl_nonren <- exp(ui$theta[["lcl_nonren"]])
+frac_nonren <- cl_nonren / (cl_renal + cl_nonren)
+frac_nonren
+stopifnot(abs(100 * frac_nonren - 47.7) < 0.05)
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: serial 3-cmt, ISF on CMT2 | -- | Figure 2; Results; Table 2 footnote (Q1/Q2 'from CMT1/CMT2 to CMT2/CMT3'); Supplementary Table S2 (selected 3-CMT serial model) |
+| CL split, linear CLCRCG_ABW, allometric ABW | -- | Results equation for V, Q and CL; Table 2 footnotes c, d |
+| `lcl_renal` | log(5.48) L/h | Table 2 'CLRfilt scaled via CLCRCG_ABW' |
+| `lcl_nonren` | log(4.99) L/h | Table 2 'CLnonfilt scaled via ABW' |
+| `e_map_cl_nonren` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
+| `lvc` | log(7.24) L | Table 2 'V1 scaled via ABW' |
+| `lq` | log(31.3) L/h | Table 2 'Q1 scaled via ABW' |
+| `lvp` | log(9.39) L | Table 2 'V2 scaled via ABW' |
+| `lq2` | log(3.06) L/h | Table 2 'Q2 scaled via ABW' |
+| `lvp2` | log(2.14) L | Table 2 'V3 scaled via ABW' |
+| `e_abw_vc_vp_vp2`, `e_abw_cl_q_q2` | 1, 0.75 (fixed) | Table 2 footnote d; Results |
+| `lratio_isf_peripheral1` | log(0.372) | Table 2 'TF' 37.2% |
+| `e_intra_anesthesia_ratio_isf_peripheral1` | 0.19 | Table 2 'ANAE_TF' 19.0%, footnote f; Results ('post anesthesia, the tissue factor was 19.0% ... larger') |
+| `logitrr_md`, `logitrr_md_obese` | logit(0.553), logit(0.310) | Table 2 'RRNOBE', 'RROBE'; Methods (logit-normal) |
+| `etalcl`, `etalvc` | 20.8%, 34.1% CV | Table 2 IIV |
+| Block `etalq`, `etalvp`, `etalratio_isf_peripheral1`, `etalogitrr_md` | 43.1%, 32.2%, 46.2% CV; 0.388; r = 0.630, 0.281, -0.764 | Table 2 IIV, 'sigma2 Interindividual RR' and coefficients of correlation |
+| `etaiov_logitrr_md` | 0.157 | Table 2 'sigma2 Intercatheter RR' |
+| `addSd`, `propSd` | 0.0600 mg/L, 8.43% | Table 2 plasma residual variability |
+| `propSd_Cmd` | 18.3% | Table 2 microdialysis residual variability |
+| `propSd_Crd_ratio` | 2.3% (fixed) | Table 2 retrodialysis residual variability, footnote g |
+| Not encoded: intracatheter RR variance | 0.515 | Table 2 'sigma2 Intracatheter RR' (see Assumptions and deviations) |
+
+# Typical-patient profiles (Figure 3)
+
+Figure 3 of the paper simulates the typical patient over 8 h after a 1000 mg
+30-minute infusion, a 1000 mg 3-hour infusion and a 3000 mg/24 h continuous
+infusion after a 1000 mg 30-minute loading dose, for ABW 60 and 120 kg (A) and
+CLCRCG_ABW 60 and 200 mL/min (C). The paper's simulations leave out the
+anaesthesia effect, which in this encoding is `INTRA_ANESTHESIA = 1`
+(TF = 37.2%; see the steady-state check below), and they do not state a mean
+arterial pressure, so MAP is set to its 75 mmHg reference. The CLCRCG_ABW of
+panel A and the ABW of panel C are not stated for the figure; the Methods use
+CLCRCG_ABW = 100 mL/min for the ABW sweep and ABW = 60 kg for the
+creatinine-clearance sweep, and those are used here.
+
+```{r regimen-helpers}
+# Dose records of the paper's regimens (Supplementary Table S1). `tmax` is the
+# simulated horizon; the continuous infusion runs from the end of the loading
+# dose to `tmax`.
+regimen_doses <- function(regimen, tmax) {
+  switch(regimen,
+    "1000 mg 0.5-h q8h" = tibble(time = c(0, 8, 16), amt = 1000, dur = 0.5),
+    "2000 mg 0.5-h q8h" = tibble(time = c(0, 8, 16), amt = 2000, dur = 0.5),
+    "1000 mg 3-h q8h" = tibble(time = c(0, 8, 16), amt = 1000, dur = 3),
+    "2000 mg 3-h q8h" = tibble(time = c(0, 8, 16), amt = 2000, dur = 3),
+    "3000 mg/24 h CI + LD" = tibble(
+      time = c(0, 0.5), amt = c(1000, 3000 * (tmax - 0.5) / 24), dur = c(0.5, tmax - 0.5)
+    )
+  ) |>
+    filter(time < tmax)
+}
+
+# One subject's event records: doses into the central compartment and plasma
+# observations (dvid 1 = Cc). Covariates are constant within each subject.
+subject_events <- function(id, regimen, ABW, CRCL, obs_times) {
+  doses <- regimen_doses(regimen, max(obs_times)) |>
+    mutate(rate = amt / dur, evid = 1L, dvid = NA_integer_) |>
+    select(-dur)
+  obs <- tibble(time = obs_times, amt = 0, rate = 0, evid = 0L, dvid = 1L)
+  bind_rows(doses, obs) |>
+    mutate(
+      id = id, cmt = "central", ABW = ABW, CRCL = CRCL, MAP = 75,
+      INTRA_ANESTHESIA = 1L, DIS_OBESE = 0L, MD_CATHETER = 1L
+    ) |>
+    arrange(time, desc(evid))
+}
+
+# rxode2 draws the intercatheter effect per subject and catheter only when some
+# subject has two or more MD_CATHETER levels; a single level in the whole table
+# stops rxSolve(). This evid = 2 record (no dose, no observation), placed after
+# the last observation, gives the first subject a second catheter level.
+add_second_catheter <- function(ev) {
+  extra <- ev |>
+    filter(id == min(id), evid == 0L) |>
+    slice_tail(n = 1) |>
+    mutate(evid = 2L, time = time + 1, dvid = NA_integer_, MD_CATHETER = 2L)
+  bind_rows(ev, extra) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+```{r figure-3}
+fig3_design <- bind_rows(
+  tidyr::crossing(
+    panel = "A: ABW (CLCRCG_ABW 100 mL/min)", ABW = c(60, 120), CRCL = 100
+  ),
+  tidyr::crossing(
+    panel = "C: CLCRCG_ABW (ABW 60 kg)", ABW = 60, CRCL = c(60, 200)
+  )
+) |>
+  tidyr::crossing(regimen = c("1000 mg 0.5-h q8h", "1000 mg 3-h q8h", "3000 mg/24 h CI + LD")) |>
+  mutate(
+    id = row_number(),
+    level = ifelse(grepl("^A", panel), paste(ABW, "kg"), paste(CRCL, "mL/min"))
+  )
+
+ev_fig3 <- fig3_design |>
+  rowwise() |>
+  reframe(subject_events(id, regimen, ABW, CRCL, seq(0, 8, by = 0.02))) |>
+  add_second_catheter()
+
+sim_fig3 <- rxode2::rxSolve(mod_typ, ev_fig3, returnType = "data.frame") |>
+  filter(time <= 8) |>
+  left_join(fig3_design |> select(id, panel, regimen, level), by = "id")
+
+sim_fig3 |>
+  select(time, panel, regimen, level, Plasma = Cc, ISF = Cisf) |>
+  tidyr::pivot_longer(c(Plasma, ISF), names_to = "matrix", values_to = "conc") |>
+  filter(conc > 0) |>
+  ggplot(aes(time, conc, colour = level, linetype = matrix)) +
+  geom_line() +
+  geom_hline(yintercept = c(0.25, 2, 8), linetype = "dotted", colour = "grey50") +
+  scale_y_log10() +
+  facet_grid(panel ~ regimen) +
+  labs(
+    x = "Time (h)", y = "Meropenem (mg/L)", colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 3A and 3C of Busse 2022 (typical patient). Dotted lines: MIC 0.25, 2 and 8 mg/L."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Steady-state plasma:ISF ratio
+
+No elimination leaves V2 or V3, so at steady state of a continuous infusion
+the V2 concentration equals the plasma concentration, and the plasma:ISF ratio
+is exactly 1 / TF. The paper reports this ratio as 2.68 (95% CI 2.11-3.37)
+over the whole ABW range (Results), which is 1 / 0.372: the paper's simulations
+use TF = 37.2%, the during-anaesthesia value of this encoding.
+
+```{r ss-ratio}
+ev_ss <- bind_rows(
+  subject_events(1, "3000 mg/24 h CI + LD", 60, 100, c(0, 96)),
+  subject_events(2, "3000 mg/24 h CI + LD", 120, 100, c(0, 96))
+) |>
+  add_second_catheter()
+sim_ss <- rxode2::rxSolve(mod_typ, ev_ss, returnType = "data.frame") |>
+  filter(time == 96) |>
+  mutate(ratio = Cc / Cisf)
+
+sim_ss |>
+  select(id, ABW, Cc, Cisf, ratio) |>
+  dplyr::rename(
+    "ABW (kg)" = ABW, "Plasma Css (mg/L)" = Cc, "ISF Css (mg/L)" = Cisf,
+    "Plasma:ISF ratio" = ratio
+  ) |>
+  knitr::kable(digits = 3)
+
+# Deterministic: the ratio is 1 / TF up to the residual approach to steady
+# state after 96 h of infusion.
+stopifnot(all(abs(sim_ss$ratio / 2.68 - 1) < 0.01))
+```
+
+## Penetration index
+
+The paper also reports the ISF:plasma ratio of fAUC0-8h (the "penetration
+index") as 30.2% (95% CI 24.7-37.2) at ABW 60 kg and 30.7% (25.0-37.8) at 120
+kg. The packaged model gives about 37% for the typical patient, the tissue
+factor times a distribution lag of about 1%:
+
+```{r penetration-index}
+pen_idx <- sim_fig3 |>
+  filter(grepl("^A", panel)) |>
+  group_by(regimen, level) |>
+  summarise(
+    auc_plasma = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    auc_isf = sum(diff(time) * (head(Cisf, -1) + tail(Cisf, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(pen_index_pct = 100 * auc_isf / auc_plasma)
+
+pen_idx |>
+  dplyr::rename(
+    Regimen = regimen, ABW = level, "Plasma fAUC0-8h (mg*h/L)" = auc_plasma,
+    "ISF fAUC0-8h (mg*h/L)" = auc_isf, "Penetration index (%)" = pen_index_pct
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The 30% printed in the paper cannot be reached with TF = 37.2%, the value that
+reproduces the paper's own steady-state ratio of 2.68 and its Table 4
+target-attainment values (below). Inter-individual variability does not
+explain it (the median simulated ratio stays near 37%), nor does computing the
+AUCs by the trapezoidal rule on the study's plasma and microdialysis sampling
+grids (about 36%). The difference is left unresolved and is listed under
+Assumptions and deviations; no parameter was changed to match it.
+
+# Probability of target attainment (Table 4)
+
+Table 4 of the paper gives the plasma PTA on treatment day 1 from 1000 Monte
+Carlo patients per covariate combination, simulated with inter-individual
+variability and without the anaesthesia effect. Nine ABW x CLCRCG_ABW
+combinations are replicated here for three regimens and their stricter
+targets: 1000 mg 30-min infusions q8h and 2000 mg 3-h infusions q8h at
+fT>MIC = 95% for MIC 2 mg/L, and the 3000 mg/24 h continuous infusion after a
+1000 mg loading dose at fT>4xMIC = 95% for MIC 2 mg/L (threshold 8 mg/L).
+Each cell uses 200 virtual patients, so its Monte Carlo standard error is up
+to about 3.5 percentage points.
+
+```{r pta}
+pta_design <- tidyr::crossing(
+  regimen = c("1000 mg 0.5-h q8h", "2000 mg 3-h q8h", "3000 mg/24 h CI + LD"),
+  CRCL = c(60, 100, 140),
+  ABW = c(60, 90, 120)
+) |>
+  mutate(
+    cell = row_number(),
+    threshold = ifelse(regimen == "3000 mg/24 h CI + LD", 4 * 2, 2)
+  )
+n_pta <- 200
+
+pta_subjects <- pta_design |>
+  tidyr::crossing(rep = seq_len(n_pta)) |>
+  mutate(id = row_number())
+
+ev_pta <- pta_subjects |>
+  rowwise() |>
+  reframe(subject_events(id, regimen, ABW, CRCL, seq(0, 24, by = 0.1))) |>
+  add_second_catheter()
+
+rxode2::rxSetSeed(20220501)
+sim_pta <- rxode2::rxSolve(mod, ev_pta, returnType = "data.frame")
+nlmixr2lib:::assertDrawsPerLevel(sim_pta, eta = "etaiov_logitrr_md", by = "MD_CATHETER")
+
+# fT>threshold over the first 24 h, on the 0.1-h grid (time 24 excluded so the
+# grid tiles [0, 24) evenly).
+pta_sim <- sim_pta |>
+  filter(time < 24) |>
+  left_join(pta_subjects |> select(id, cell, threshold), by = "id") |>
+  group_by(cell, id) |>
+  summarise(ft = mean(Cc > first(threshold)), .groups = "drop") |>
+  group_by(cell) |>
+  summarise(simulated = 100 * mean(ft >= 0.95), .groups = "drop")
+
+pta_ref <- tibble(
+  regimen = rep(c("1000 mg 0.5-h q8h", "2000 mg 3-h q8h", "3000 mg/24 h CI + LD"), each = 9),
+  CRCL = rep(rep(c(60, 100, 140), each = 3), 3),
+  ABW = rep(c(60, 90, 120), 9),
+  published = c(
+    50.3, 62.6, 68.6, 12.4, 25.7, 36.2, 2.5, 9.6, 16.1,
+    95.8, 98.9, 98.9, 77.4, 89.5, 93.3, 45.3, 71.1, 82.9,
+    99.9, 99.1, 94.6, 97.1, 87.8, 73.4, 79.0, 62.3, 44.9
+  )
+)
+
+pta_cmp <- pta_design |>
+  left_join(pta_sim, by = "cell") |>
+  left_join(pta_ref, by = c("regimen", "CRCL", "ABW")) |>
+  mutate(diff = simulated - published)
+
+pta_cmp |>
+  select(regimen, CRCL, ABW, published, simulated, diff) |>
+  dplyr::rename(
+    Regimen = regimen, "CLCRCG_ABW (mL/min)" = CRCL, "ABW (kg)" = ABW,
+    "Table 4 PTA (%)" = published, "Simulated PTA (%)" = simulated,
+    "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+
+# A mis-transcribed clearance arm, covariate reference or volume shifts whole
+# rows of this table by tens of points; Monte Carlo noise moves single cells by
+# a few. Gate on the centre and on a robust envelope, not on the worst cell.
+stopifnot(
+  median(abs(pta_cmp$diff)) < 6,
+  quantile(abs(pta_cmp$diff), 0.9) < 15
+)
+```
+
+```{r pta-plot}
+pta_cmp |>
+  tidyr::pivot_longer(c(published, simulated), names_to = "source", values_to = "PTA") |>
+  ggplot(aes(ABW, PTA, colour = factor(CRCL), linetype = source, shape = source)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 90, linetype = "dotted") +
+  facet_wrap(~regimen) +
+  labs(
+    x = "Adjusted body weight (kg)", y = "PTA (%)", colour = "CLCRCG_ABW (mL/min)",
+    linetype = NULL, shape = NULL,
+    caption = "Replicates part of Table 4 of Busse 2022 (MIC 2 mg/L; fT>MIC = 95%, or fT>4xMIC = 95% for the continuous infusion)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual obese and nonobese cohorts: NCA with PKNCA (Table 3)
+
+Table 3 reports the median exposure after the study dose (1000 mg over
+30 min) from 1000 Monte Carlo simulations of the obese and nonobese
+subpopulations. The individual covariates of the study patients are not
+published, so each cohort here is 200 virtual patients whose ABW and
+CLCRCG_ABW are drawn log-normally around the Table 1 group medians and
+redrawn when they fall outside the observed group range.
+
+```{r cohort}
+# Log-normal draws around a median, redrawn until inside [lo, hi]; the log-SD
+# puts the observed range near +/- 2 SD.
+draw_in_range <- function(n, median, lo, hi) {
+  sdlog <- log(hi / lo) / 4
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(median), sdlog))
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+set.seed(20220502)
+n_arm <- 200
+cohort <- bind_rows(
+  tibble(
+    group = "Obese",
+    ABW = draw_in_range(n_arm, 81.6, 66.0, 128),
+    CRCL = draw_in_range(n_arm, 99.4, 51.3, 188)
+  ),
+  tibble(
+    group = "Nonobese",
+    ABW = draw_in_range(n_arm, 60.3, 51.4, 72.8),
+    CRCL = draw_in_range(n_arm, 76.0, 53.6, 136)
+  )
+) |>
+  mutate(id = row_number(), DIS_OBESE = as.integer(group == "Obese"))
+
+obs_times_nca <- sort(unique(c(seq(0, 1, by = 0.05), seq(1.1, 8, by = 0.1))))
+ev_nca <- cohort |>
+  rowwise() |>
+  reframe(subject_events(id, "1000 mg 0.5-h q8h", ABW, CRCL, obs_times_nca)) |>
+  left_join(cohort |> select(id, group), by = "id") |>
+  add_second_catheter()
+
+rxode2::rxSetSeed(20220503)
+sim_nca <- rxode2::rxSolve(mod, ev_nca, keep = "group", returnType = "data.frame") |>
+  filter(time <= 8)
+
+sim_nca |>
+  select(id, time, group, Plasma = Cc, ISF = Cisf) |>
+  tidyr::pivot_longer(c(Plasma, ISF), names_to = "matrix", values_to = "conc") |>
+  group_by(group, matrix, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~matrix) +
+  labs(
+    x = "Time (h)", y = "Meropenem (mg/L)", colour = NULL, fill = NULL,
+    caption = "Virtual cohorts after 1000 mg over 30 min: median and 5th-95th percentiles."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The concentration at 8 h is the paper's Cmin (end of the 8-h dosing
+interval), reported here as PKNCA's `clast.obs`.
+
+```{r pknca}
+dose_nca <- cohort |>
+  transmute(id, group, time = 0, amt = 1000)
+intervals_nca <- data.frame(start = 0, end = 8, cmax = TRUE, clast.obs = TRUE)
+
+run_nca <- function(conc_col) {
+  conc_df <- sim_nca |>
+    filter(!is.na(.data[[conc_col]])) |>
+    transmute(id, group, time, conc = .data[[conc_col]])
+  conc_obj <- PKNCA::PKNCAconc(as.data.frame(conc_df), conc ~ time | group + id)
+  dose_obj <- PKNCA::PKNCAdose(as.data.frame(dose_nca), amt ~ time | group + id)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_nca))$result
+}
+nca_plasma <- run_nca("Cc") |> mutate(matrix = "Plasma")
+nca_isf <- run_nca("Cisf") |> mutate(matrix = "ISF")
+
+published_t3 <- tibble::tribble(
+  ~group, ~matrix, ~cmax, ~clast.obs,
+  "Obese", "Plasma", 48.6, 0.930,
+  "Nonobese", "Plasma", 63.0, 1.01,
+  "Obese", "ISF", 10.9, 0.619,
+  "Nonobese", "ISF", 14.6, 0.641
+)
+
+t3_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = as.data.frame(bind_rows(nca_plasma, nca_isf)),
+  reference = as.data.frame(published_t3),
+  by = c("group", "matrix"),
+  params = c("cmax", "clast.obs"),
+  units = c(cmax = "mg/L", clast.obs = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(t3_cmp)
+if (!is.null(attr(t3_cmp, "footnote"))) cat(attr(t3_cmp, "footnote"), "\n")
+```
+
+The simulated medians use invented covariate distributions rather than the
+study patients, so this table is a plausibility check rather than a gate. The
+plasma peaks and 8-hour plasma concentrations land within about 12% of Table 3,
+and the peaks keep the published obese < nonobese ordering in both matrices.
+The ISF profile is steeper than the paper's: its simulated peaks are about 20%
+higher and its 8-hour values 20-32% lower than Table 3. The paper does not say
+whether its ISF exposure is a concentration at an instant or a mean over a
+microdialysis collection interval (which would flatten the peak and raise the
+8-hour value); the 8-hour values also depend on the unknown joint
+distribution of ABW and CLCRCG_ABW and on the mean arterial pressure (75 mmHg
+here).
+
+## Closed-form check: AUC0-inf x CL = dose
+
+For a linear model the area under the plasma curve after a single dose equals
+dose / CL. The typical patients of Figure 3A are solved to 72 h after 1000 mg
+over 30 min and compared with the clearance computed from the covariate
+equation.
+
+```{r auc-check}
+ev_auc <- bind_rows(
+  subject_events(1, "1000 mg 0.5-h q8h", 60, 100, seq(0, 72, by = 0.05)) |> filter(evid == 0L | time == 0),
+  subject_events(2, "1000 mg 0.5-h q8h", 120, 100, seq(0, 72, by = 0.05)) |> filter(evid == 0L | time == 0)
+) |>
+  add_second_catheter()
+sim_auc <- rxode2::rxSolve(mod_typ, ev_auc, returnType = "data.frame") |>
+  filter(!is.na(Cc))
+
+conc_auc <- PKNCA::PKNCAconc(as.data.frame(sim_auc |> mutate(treatment = paste(ABW, "kg"))), Cc ~ time | treatment + id)
+dose_auc <- PKNCA::PKNCAdose(
+  data.frame(id = 1:2, treatment = c("60 kg", "120 kg"), time = 0, amt = 1000),
+  amt ~ time | treatment + id
+)
+nca_auc <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_auc, dose_auc,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))$result |>
+  filter(PPTESTCD == "aucinf.obs")
+
+cl_typ <- function(abw, crcl) 5.48 * crcl / 87.9 + 4.99 * (abw / 70.5)^0.75
+auc_chk <- nca_auc |>
+  mutate(
+    ABW = ifelse(treatment == "60 kg", 60, 120),
+    expected = 1000 / cl_typ(ABW, 100),
+    pct_diff = 100 * (PPORRES / expected - 1)
+  )
+auc_chk |>
+  select(treatment, PPORRES, expected, pct_diff) |>
+  dplyr::rename(
+    ABW = treatment, "PKNCA AUC0-inf (mg*h/L)" = PPORRES,
+    "Dose / CL (mg*h/L)" = expected, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(auc_chk$pct_diff) < 1))
+```
+
+# Microdialysis measurement layer
+
+Each patient carried two catheters. The block below simulates the study design
+for 10 virtual nonobese patients: plasma at the study times, microdialysate at
+the midpoint of each collection interval from both catheters, and two
+retrodialysis samples per catheter after the 8-hour period. Records follow the
+order of the residual-error lines in `model()`: dvid 1 Cc, 2 Cmd, 3 Crd_ratio.
+Anaesthesia ends at 4 h in this illustration (the study median was 4.22 h).
+
+```{r microdialysis}
+md_mid <- c(0.25, 0.75, 1.25, 1.75, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5)
+md_ids <- 1:10
+md_events <- bind_rows(
+  tibble(id = md_ids, time = 0, amt = 1000, rate = 2000, evid = 1L, dvid = NA_integer_, MD_CATHETER = 1L),
+  tidyr::crossing(id = md_ids, time = c(0.5, 1, 2, 3, 4, 5, 6, 8)) |>
+    mutate(dvid = 1L, MD_CATHETER = 1L),
+  tidyr::crossing(id = md_ids, time = md_mid, MD_CATHETER = 1:2) |> mutate(dvid = 2L),
+  tidyr::crossing(id = md_ids, time = c(8.25, 8.75), MD_CATHETER = 1:2) |> mutate(dvid = 3L)
+) |>
+  mutate(
+    amt = ifelse(is.na(amt), 0, amt), rate = ifelse(is.na(rate), 0, rate),
+    evid = ifelse(is.na(evid), 0L, evid), cmt = "central",
+    ABW = 60.3, CRCL = 76.0, MAP = ifelse(time < 4, 72.7, 85.0),
+    INTRA_ANESTHESIA = as.integer(time < 4), DIS_OBESE = 0L
+  ) |>
+  arrange(id, time, desc(evid), dvid, MD_CATHETER)
+
+rxode2::rxSetSeed(20220504)
+sim_md <- rxode2::rxSolve(mod, md_events, returnType = "data.frame")
+nlmixr2lib:::assertDrawsPerLevel(sim_md, eta = "etaiov_logitrr_md", by = "MD_CATHETER")
+
+# Relative recovery stays inside (0, 1) on the logit scale, so retrodialysis
+# never predicts a negative concentration.
+stopifnot(all(sim_md$rr_md > 0 & sim_md$rr_md < 1))
+
+sim_md |>
+  filter(time <= 8) |>
+  mutate(catheter = paste("Catheter", MD_CATHETER)) |>
+  ggplot(aes(time, Cmd, group = interaction(id, catheter), colour = catheter)) +
+  geom_line(alpha = 0.6) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h, collection-interval midpoint)", y = "Microdialysate meropenem (mg/L)",
+    colour = NULL,
+    caption = "Typical-structure microdialysate profiles of 10 virtual nonobese patients, two catheters each (cf. Supplementary Figure S1)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 2 reports inter-individual variability of the log-normal
+  PK parameters as %CV; it is converted with omega^2 = log(CV^2 + 1), the
+  convention of the same group's `Bindellini_2025_cefazolin`. The RR terms are
+  reported as variances and are used as such, on the logit scale the Methods
+  and Supplementary Table S2 name.
+* **Correlations.** Table 2 reports three correlations (V2-Q1, Q1-TF, TF-RR).
+  They are encoded in one block over Q1, V2, TF and the inter-individual RR
+  effect, with the three unreported pairs set to 0; the resulting matrix is
+  positive definite.
+* **IIV on CL** is applied to the total clearance (renally filtered plus
+  non-filtered); Table 2 lists a single "CL" variability.
+* **Anaesthesia effect on TF.** Table 2 footnote f ("Change of TF after
+  anesthesia") and the Results ("post anesthesia, the tissue factor was 19.0%
+  larger than during anesthesia") give TF * (1 + 0.19) after anaesthesia, with
+  TF = 37.2% during it. The paper does not define the anaesthesia window beyond
+  its intra- and post-anaesthetic MAP summaries, so `INTRA_ANESTHESIA` is the
+  user's record-level flag. The paper's simulations exclude the anaesthesia
+  effect; its steady-state ratio of 2.68 = 1 / 0.372 shows that this
+  corresponds to `INTRA_ANESTHESIA = 1` here, and the simulations above use it.
+* **Mean arterial pressure** is time-varying in the data but not stated for the
+  paper's simulations; MAP = 75 mmHg (the reference, where the term vanishes)
+  is used for them.
+* **Intracatheter variability** of the relative recovery (logit-scale variance
+  0.515, Table 2) varies from one dialysate sample to the next within a
+  catheter. rxode2 has no per-record random effect, so it is not encoded. It
+  adds sample-to-sample scatter to microdialysate and retrodialysate records
+  only and does not change plasma or ISF concentrations.
+* **Integrated dialysate approach.** The paper relates each microdialysate
+  sample to RR times the mean ISF concentration over its collection interval.
+  The packaged model evaluates `Cmd = RR * Cisf` at the observation time; place
+  microdialysate records at their collection-interval midpoints.
+* **Plasma protein binding** (about 2%) is neglected, as in the paper, so `Cc`
+  is both total and unbound.
+* **Penetration index and ISF exposure.** The paper's fAUC0-8h ISF:plasma
+  ratio of about 30% is not reproduced (about 37% here), and the Table 3 ISF
+  peaks are about 20% lower than simulated, whereas the paper's steady-state
+  plasma:ISF ratio of 2.68 and its Table 4 plasma target attainment are
+  reproduced. No parameter was adjusted.
+* **Figure 3 covariates.** The CLCRCG_ABW of Figure 3A and the ABW of Figure
+  3C are not stated; the values from the Methods' penetration-index analysis
+  (100 mL/min and 60 kg) are used.
+* **Virtual cohorts for Table 3** use log-normal ABW and CLCRCG_ABW draws
+  around the group medians, truncated to the observed ranges by redrawing; the
+  study's individual covariates are not published.
+* **Errata.** No erratum or correction to Busse 2022 was found in Europe PMC
+  (checked 2026-12-07).

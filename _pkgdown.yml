@@ -7086,6 +7086,8 @@ navbar:
         href: articles/Braune_2018_meropenem.html
       - text: "Meropenem (Briquet 2026)"
         href: articles/Briquet_2026_meropenem.html
+      - text: "Meropenem (Busse 2022)"
+        href: articles/Busse_2022_meropenem.html
       - text: "Meropenem (ButraguenoLaiseca 2024)"
         href: articles/ButraguenoLaiseca_2024_meropenem.html
       - text: "Meropenem (Cojutti 2020)"
@@ -13533,9 +13535,7 @@ articles:
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir
   - articles/Bursi_2017_lidocaine
-  - articles/Bury_2019_vancomycin
-  - articles/Busse_2021_levofloxacin
-  - articles/Busse_2021_piperacillin
+  - articles/Busse_2022_meropenem
   - articles/Busso_2017_exerciseTraining
   - articles/Bustinduy_2016_praziquantel
   - articles/Bustinduy_2020_praziquantel

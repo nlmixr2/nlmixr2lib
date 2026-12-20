@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lill 2022 hypothetical two-drug antimalarial combination PK/PD model, the malaria example of the confidence-level response-surface method ([doi:10.1002/psp4.12779](https://doi.org/10.1002/psp4.12779)) -- virtual children aged 1-6 years with malaria (methodology reference, obfuscated values; registers the `drugx1` / `drugx2` suffixes, the `log_parasites` state and the `DOSE_DRUGX1_MG` covariate).
+- Add Busse 2022 meropenem ([doi:10.1007/s40262-021-01070-6](https://doi.org/10.1007/s40262-021-01070-6)) -- obese and nonobese adults undergoing abdominal surgery, with subcutaneous adipose-tissue microdialysis.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
