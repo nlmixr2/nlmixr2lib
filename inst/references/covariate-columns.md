@@ -35719,24 +35719,22 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
 
-### STUDY_CHEN2021 (**canonical for the Chen 2021 atezolizumab NSCLC xenograft dataset indicator**)
-- **Description:** 1 = the simulated experiment is the atezolizumab dataset of Chen et al. 2021 (Theranostics 11:3392; NSCLC xenograft-bearing mice given 10 mg/kg atezolizumab intraperitoneally every 4 days), 'study 2' of Dogra 2024 Supplementary Table S1; 0 = otherwise. Experiment-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
+### CONC_UV4B_MGL (**canonical for static in-vitro UV-4B concentration driving an antiviral PD model**)
+- **Description:** Static (time-invariant) UV-4B (N-(9'-methoxynonyl)-1-deoxynojirimycin hydrochloride, a host-targeting endoplasmic reticulum alpha-glucosidase I/II inhibitor) concentration applied to the culture medium of an in-vitro antiviral experiment, supplied as an exogenous covariate driving viral suppression. Numerically identical in mg/L and ug/mL (1 mg/L = 1 ug/mL). Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` in-vivo plasma-PD-driver family.
+- **Units:** mg/L
+- **Type:** continuous
 - **Scope:** specific
-- **Reference category:** 0 (the Van Roosbroeck 2017 anti-miR-155 / cisplatin dataset, 'study 1', unless `STUDY_WANG2018 = 1`).
-- **Source aliases:**
-  - `study 2` -- Dogra 2024 Supplementary Table S1 footnote ('Study 1, study 2, and study 3 denote in vivo datasets for anti-miR-155, atezolizumab, and pembrolizumab, respectively').
-- **Example models:** `Dogra_2024_antimir155_mouse_qsp.R` (selects the study-2 tumor growth rate `kgrow_chen2021 = 0.21`/week and TAM recruitment rate `gamma0_tam_chen2021 = 0.086` cm^3/week).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the dataset is a digitized published growth curve with no protocol number. Mutually exclusive with `STUDY_WANG2018`.
+- **Reference category:** n/a -- 0 mg/L is the UV-4B-free arm (no-treatment control when paired with `CONC_EIDD1931_MGL = 0`, or EIDD-1931 monotherapy when paired with positive `CONC_EIDD1931_MGL`). Franco 2023 evaluated 0 to 9 ug/mL against SARS-CoV-2 beta and omicron BA.2 and 0 to 27 ug/mL against delta in ACE2-A549 cells.
+- **Source aliases:** `D1`, `[UV-4B]` -- Franco 2023 Section 2.4 Eq. 1, Table 2 and Figure 1.
+- **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples; static UV-4B concentration in ACE2-A549 cell culture driving the Greco URSA antiviral response surface alongside `CONC_EIDD1931_MGL`).
+- **Notes:** Specific scope because the value is bound to UV-4B and to the static in-vitro cell-culture assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_DORIPENEM_MGL`, `CONC_MEROPENEM_MGL`, `CONC_COLISTIN_MGL`, `CONC_POLYMYXINB_MGL`, `CONC_EIDD1931_MGL`). UV-4B has no INN; `UV4B` is its full non-hyphenated compound designation. Ratified by the maintainers 2026-12-19 with the Franco 2023 extraction (PMC10224493).
 
-### STUDY_WANG2018 (**canonical for the Wang 2018 pembrolizumab humanized-mouse NSCLC dataset indicator**)
-- **Description:** 1 = the simulated experiment is the pembrolizumab dataset of Wang et al. 2018 (FASEB J 32:1537; humanized mice bearing NSCLC xenografts given 5 mg/kg pembrolizumab intraperitoneally every 5 days), 'study 3' of Dogra 2024 Supplementary Table S1; 0 = otherwise. Experiment-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
+### CONC_EIDD1931_MGL (**canonical for static in-vitro EIDD-1931 concentration driving an antiviral PD model**)
+- **Description:** Static (time-invariant) EIDD-1931 (beta-D-N4-hydroxycytidine / NHC, the main circulating active nucleoside-analogue metabolite of the prodrug molnupiravir) concentration applied to the culture medium of an in-vitro antiviral experiment, supplied as an exogenous covariate driving viral suppression. Numerically identical in mg/L and ug/mL (1 mg/L = 1 ug/mL). Distinct from `CP_EIDD_NGML`, which is bound to instantaneous in-vivo *plasma* EIDD-1931 concentrations in ng/mL (`Rao_2023_covid19_qsp.R`).
+- **Units:** mg/L
+- **Type:** continuous
 - **Scope:** specific
-- **Reference category:** 0 (the Van Roosbroeck 2017 anti-miR-155 / cisplatin dataset, 'study 1', unless `STUDY_CHEN2021 = 1`).
-- **Source aliases:**
-  - `study 3` -- Dogra 2024 Supplementary Table S1 footnote.
-- **Example models:** `Dogra_2024_antimir155_mouse_qsp.R` (selects the study-3 tumor growth rate `kgrow_wang2018 = 0.1`/week and TAM recruitment rate `gamma0_tam_wang2018 = 0.062` cm^3/week).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Mutually exclusive with `STUDY_CHEN2021`.
+- **Reference category:** n/a -- 0 mg/L is the EIDD-1931-free arm (no-treatment control when paired with `CONC_UV4B_MGL = 0`, or UV-4B monotherapy when paired with positive `CONC_UV4B_MGL`). Franco 2023 evaluated 0 to 0.5 ug/mL against SARS-CoV-2 beta and omicron BA.2 and 0 to 1 ug/mL against delta in ACE2-A549 cells.
+- **Source aliases:** `D2`, `[EIDD-1931]` -- Franco 2023 Section 2.4 Eq. 1, Table 2 and Figure 1.
+- **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples; static EIDD-1931 concentration in ACE2-A549 cell culture driving the Greco URSA antiviral response surface alongside `CONC_UV4B_MGL`).
+- **Notes:** Specific scope because the value is bound to EIDD-1931 and to the static in-vitro cell-culture assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Uses the full compound designation `EIDD1931` rather than the abbreviation `NHC` or the prodrug `MOLNUPIRAVIR` because Franco 2023 explicitly tested EIDD-1931 rather than the prodrug molnupiravir. Must not be conflated with `CP_EIDD_NGML` (plasma matrix, ng/mL). Ratified by the maintainers 2026-12-19 with the Franco 2023 extraction (PMC10224493).

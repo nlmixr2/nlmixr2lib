@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wei 2024 enrofloxacin PK/PD-index models (`Cmax/MIC`, `AUC72h/MIC` and `%TMSW` in plasma free drug and lung, six models) ([doi:10.1016/j.psj.2024.103868](https://doi.org/10.1016/j.psj.2024.103868)) -- Sanhuang chicks infected with *Klebsiella pneumoniae* ZJ42 (registers the covariates `CMAX_ENROFLOXACIN`, `CMAX_ENROFLOXACIN_LUNG`, `AUC_ENROFLOXACIN_72H`, `AUC_ENROFLOXACIN_LUNG_72H`, `FTMSW_ENROFLOXACIN` and `FTMSW_ENROFLOXACIN_LUNG`).
+- Add Franco 2023 UV-4B + EIDD-1931 (molnupiravir active metabolite) Greco URSA combination response-surface models against SARS-CoV-2 beta, omicron BA.2 and delta ([doi:10.3390/v15051175](https://doi.org/10.3390/v15051175)) -- in vitro ACE2-A549 human lung cells (registers the static in-vitro covariates `CONC_UV4B_MGL` and `CONC_EIDD1931_MGL`, the Greco interaction parameter `greco_alpha`, and the sibling-drug suffixes `uv4b` and `eidd1931`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

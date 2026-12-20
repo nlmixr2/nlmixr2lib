@@ -11333,46 +11333,16 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
 
----
-
-## Hypothalamic releasing-hormone suffixes
-
-Analyte suffixes for hypothalamic releasing hormones that a model carries alongside the pituitary hormone they stimulate. The pituitary hormone keeps the unsuffixed states when it is the dosed or observed parent (`central`, `pituitary`); the releasing hormone takes the suffix (`central_ghrh`, `pituitary_ghrh`).
-
-### ghrh (**canonical growth hormone-releasing hormone analyte suffix**)
+### uv4b (**canonical UV-4B sibling-drug suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Growth hormone-releasing hormone (GHRH; the endogenous peptide and its exogenous forms, e.g. GHRH(1-44)-NH2 somatorelin, GHRH(1-29)-NH2 sermorelin, tesamorelin) as a second analyte beside growth hormone: `central_ghrh`, `ecf_ghrh`, `pituitary_ghrh`, `median_eminence_ghrh`.
-- **Source aliases:** `GHRH`, `GHRHPIT`, `GHRHSAC`, `MEDGHRH` -- van Esdonk 2020 Supporting Information 1 control stream.
-- **Example models:** `vanEsdonk_2020_growthHormone.R` (founding example).
-- **Notes:** Growth hormone itself stays the unsuffixed parent in that model because recombinant GH is dosed into, and GH observed from, `central`.
+- **Role:** UV-4B (N-(9'-methoxynonyl)-1-deoxynojirimycin hydrochloride, an iminosugar alpha-glucosidase I/II inhibitor) drug-name suffix for multi-drug combination models in which neither co-administered agent is a metabolite of the other, scoping drug-specific PD parameters (`lec50_uv4b`, `hill_uv4b`) and any future PK states (`central_uv4b`, `Cc_uv4b`).
+- **Source aliases:** `D1`, `1` (`EC50, D1`, `m1`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.
+- **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples).
+- **Notes:** Ratified by the maintainers 2026-12-19 (PMC10224493). Paired with `eidd1931` and matches the covariate token in `CONC_UV4B_MGL`. A standalone single-drug model of UV-4B keeps bare canonical parameter names.
 
----
-
-## Ex vivo cytokine-stimulated phospho-STAT readouts (JAK inhibition)
-
-Whole-blood flow-cytometry readouts in which blood drawn from a dosed subject is stimulated ex vivo with a cytokine and the phosphorylated STAT protein is stained and measured. The stimulus selects the JAK pair being read out, so the output name carries both the phospho-protein and the cytokine: `phospho_<stat>_<cytokine>`. Values are in arbitrary fluorescence units (AU) and are not comparable across assays or laboratories.
-
-### phospho_stat3_il6 (**canonical ex vivo IL-6-induced STAT3 phosphorylation output**)
-- **Type:** compartment
-- **Role:** IL-6-induced STAT3 phosphorylation (pSTAT3) in whole blood, a measure of JAK1 activity, in arbitrary fluorescence units. Falls under JAK inhibition. Algebraic output in the founding model (no ODE state): an intercept plus a direct Emax drug effect whose Emax is the negative of the intercept.
-- **Source aliases:** `IL-6-induced pSTAT3` -- Mohamed 2020 Table 2.
-- **Example models:** `Mohamed_2020_upadacitinib_pstat3.R`.
-- **Notes:** The observed pre-dose value of this output is the covariate `PHOSPHO_STAT3_IL6_BASE`. Spelled out (`phospho_`) following the spelled-out naming of new PD outputs; STAT3 and IL-6 have no sensible longer form.
-
-### phospho_stat5_il7 (**canonical ex vivo IL-7-induced STAT5 phosphorylation output**)
-- **Type:** compartment
-- **Role:** IL-7-induced STAT5 phosphorylation (pSTAT5) in whole blood, a measure of JAK1/JAK3 activity, in arbitrary fluorescence units. Algebraic output in the founding model: an intercept with a linear placebo drift plus a sigmoid Emax drug effect.
-- **Source aliases:** `IL-7-induced pSTAT5` -- Mohamed 2020 Table 2.
-- **Example models:** `Mohamed_2020_upadacitinib_pstat5.R`.
-- **Notes:** Read alongside `phospho_stat3_il6`: the ratio of a JAK inhibitor's EC50s on the two readouts is its JAK1-over-JAK3 selectivity in humans.
-
----
-
-## JAK-inhibitor comparator sibling-drug suffixes
-
-### tofacitinib (**canonical tofacitinib sibling-drug suffix**)
+### eidd1931 (**canonical EIDD-1931 sibling-drug suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Tofacitinib as the comparator drug inside a model named for another JAK inhibitor, with its own PK subsystem and potency: `depot_tofacitinib`, `central_tofacitinib`, `lka_tofacitinib`, `lcl_tofacitinib`, `lvc_tofacitinib`, `lec50_tofacitinib`, `Cc_tofacitinib`.
-- **Source aliases:** none.
-- **Example models:** `Mohamed_2020_upadacitinib_pstat3.R`, `Mohamed_2020_upadacitinib_pstat5.R`.
-- **Notes:** Full INN rather than an abbreviation (`tofa`), matching the recent sibling-drug entries. The drug a model is named for keeps the bare names. A model of tofacitinib alone uses the bare names, never this suffix.
+- **Role:** EIDD-1931 (beta-D-N4-hydroxycytidine / NHC, the active circulating nucleoside-analogue metabolite of molnupiravir) drug-name suffix for multi-drug combination models (and joint molnupiravir + EIDD-1931 models), scoping drug-specific PD parameters (`lec50_eidd1931`, `hill_eidd1931`) and any future PK states (`central_eidd1931`, `Cc_eidd1931`).
+- **Source aliases:** `D2`, `2` (`EC50, D2`, `m2`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.
+- **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`, `Franco_2023_uv4b_eidd1931_delta.R` (founding examples).
+- **Notes:** Ratified by the maintainers 2026-12-19 (PMC10224493). Paired with `uv4b` and matches the covariate token in `CONC_EIDD1931_MGL`. Uses the full compound designation `eidd1931` rather than the abbreviation `nhc`.
