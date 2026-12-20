@@ -3029,21 +3029,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R` and the other eight Qi 2026 `_aubkc` files.
 - **Notes:** The area under the `log_cfu` curve, not under the linear CFU curve, and not baseline-subtracted: Qi 2026 drug-free controls sit near 200 log10 CFU/mL*h over 24 h, a mean of about 8.6 log10 CFU/mL. Document the integration window per model.
 
-### nadir_log_cfu_change (**canonical nadir of the control-matched change in log CFU**)
+### kill_rate (**canonical bacterial kill-rate exposure-response output**)
 - **Type:** compartment
-- **Role:** Per-experiment scalar endpoint: the most negative value, over the sampling days of an experiment, of the treated-arm log10 CFU/mL minus the log10 CFU/mL of the untreated control sampled at the same time (`nadir_log_cfu_change = min_t [log10 CFU_treated(t) - log10 CFU_control(t)]`), a signed quantity in log10 CFU/mL. Used as the observation of a PK/PD-index model with one value per hollow-fiber or flask experiment, so the output is algebraic rather than an ODE state.
+- **Role:** First-order rate at which a drug kills the susceptible bacterial population, as the observation of an exposure-response regression over per-experiment kill rates (one value per experiment, each estimated with a bacterial-dynamics ODE model), so the output is algebraic rather than an ODE state. Units 1/time, documented per model.
 - **Source aliases:**
-  - `DeltaCFUmax` -- Gibson 2024 Results, Table 1 and Figure 3 ('the maximum decrease in CFU compared to control samples obtained at the same timepoint').
-- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dcfumax.R`, `Gibson_2024_amikacin_hfim_aucmic_dcfumax.R`.
-- **Notes:** Follows the `nadir_hr_change` form: the `nadir_` prefix names the summary statistic and the rest names the time-matched change. Distinct from `log_cfu` (a burden, or a time course of it) and from a change from the inoculum over a fixed window, which is a change in `log_cfu` with no control subtraction. Ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206), as a member of the `nadir_` summary family beside the `log_cfu` / `auc_log_cfu` CFU outputs.
-
-### growth_recovery_day (**canonical day of bacterial growth recovery**)
-- **Type:** compartment
-- **Role:** Per-experiment scalar endpoint: the day after inoculation on which the treated-arm count has rebounded by a stated amount (1 log10 CFU/mL in the founding paper) above its minimum, linearly interpolated between sampling days. A marker of the emergence of resistance in hollow-fiber monotherapy experiments; it rises as exposure delays regrowth. Units: day. Algebraic output, one value per experiment.
-- **Source aliases:**
-  - `DGR`, `day of growth recovery` -- Gibson 2024 Methods, Table 1 and Figure 3.
-- **Example models:** `Gibson_2024_amikacin_hfim_tmic_dgr.R`, `Gibson_2024_amikacin_hfim_aucmic_dgr.R`.
-- **Notes:** State the rebound threshold per model. Not a time-to-event output: there is no hazard and no censoring, and every arm in the founding data regrew within 14 days. The spelled-out name was ratified by the maintainers 2026-12-10 with the Gibson 2024 extraction (PMC10846206) over the paper's abbreviation `dgr`; it founds the per-experiment day-of-event summary, which no earlier output family covered.
+  - `gamma`, `gamma_s` (kill slope) -- Deshpande 2024 Figure 3 y-axis, labelled 'log10 CFU/mL/day'.
+- **Example models:** `Deshpande_2024_benzylpenicillin_hfs_tmic.R`.
+- **Notes:** The same quantity as the parameter `kkill` inside a bacterial-dynamics ODE; the output keeps a distinct name so that one name never means both an ODE parameter and an observation. Papers from the Gumbo laboratory label the kill slope 'log10 CFU/mL/day' although it enters the ODE as a first-order rate on the linear CFU/mL scale; record the paper's label in the model's `units` field.
 
 ### steady_state_lymphocyte_count (**canonical steady-state absolute lymphocyte count**)
 - **Type:** compartment

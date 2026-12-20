@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Roshan N.S. 2024 vancomycin continuous vs intermittent infusion ([doi:10.5812/ijpr-145933](https://doi.org/10.5812/ijpr-145933)) -- critically ill children aged 2 months to 15 years in paediatric intensive care.
+- Add Deshpande 2024 benzylpenicillin, azithromycin and azithromycin + ethambutol ([doi:10.5588/ijtldopen.24.0238](https://doi.org/10.5588/ijtldopen.24.0238)) -- Mycobacterium avium complex in the intracellular hollow fiber system model (in vitro).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
