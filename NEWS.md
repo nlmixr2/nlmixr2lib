@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Subramanian 2023 lenacapavir long-acting SC suspension ([doi:10.1021/acs.molpharmaceut.3c00626](https://doi.org/10.1021/acs.molpharmaceut.3c00626)) -- male Wistar Han rats, male beagle dogs and healthy adults.
+- Add Fan 2023 rHuEPO + romiplostim carboplatin-induced anemia and thrombocytopenia QSP model ([doi:10.1021/acsptsci.3c00194](https://doi.org/10.1021/acsptsci.3c00194)) -- tumor-bearing female Sprague-Dawley rats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
