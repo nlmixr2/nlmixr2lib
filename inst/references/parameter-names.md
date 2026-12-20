@@ -204,25 +204,25 @@ Level vocabulary per stratifier:
 | renal status | `arf`, `nrf` | entry below (`DIS_ARF` = 1 / 0) |
 | survival | `died`, `surv` | entry below (`DEATH_NEONATAL` or another `DEATH_` indicator = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
-| formulation | `ir`, `sr` | entry below |
-| species | `human`, `mouse` | entry below |
-| dose level | `dose25mgkg`, `dose100mgkg`, `dose250mgkg`, `dose500mgkg` | entry below (unit-bearing dose level) |
+| formulation | `tablet`, `capsule`, and every `FORM_<X>` covariate as `<x>` (`odt`, `solution`, ...) | entry below plus covariate-columns.md |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
 read together (`lcl_hcc` with `TUMTP_HCC`, `lfdepot_micp220` with
-`STUDY_MICP220`). Ratifying a new tumour type, route or study covariate
-therefore also ratifies its level. A level for the complement of an indicator
-(`male`, `ada_neg`, `nsclc_nonsquam`, `im`, `adult`, `nopmea`) or for a stratifier with no
-covariate family takes a `stratum-level` entry here. The population, assay,
-sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02; age band and circuit coating were ratified 2026-12-19. A level that names a further assay of the same kind (another
-immunoassay or chromatographic method) joins the assay entry. A new
-**stratifier** -- centre, formulation, sampling site (venous vs
-capillary), feeding state -- is a new family and needs a maintainers' ruling
-before use; `checkModelConventions()` will not read a level it does not know.
-`plasma` cannot be a level: it is already a registered output suffix
-(`Cc_plasma`), so a plasma-vs-blood split names its outputs instead.
+`STUDY_MICP220`, `ltlag_capsule` with `FORM_CAPSULE`). Ratifying a new tumour
+type, route, study or formulation covariate therefore also ratifies its level.
+A level for the complement of an indicator (`male`, `ada_neg`,
+`nsclc_nonsquam`, `im`) or for a stratifier with no covariate family takes a
+`stratum-level` entry here. The population, assay, sampling-design,
+time-window and mixture-class stratifiers were ratified 2026-12-02; the
+formulation stratifier was ratified 2026-12-19. A level that names a further
+assay of the same kind (another immunoassay or chromatographic method) joins
+the assay entry. A new **stratifier** -- age band, centre, sampling site
+(venous vs capillary), feeding state -- is a new family and needs a
+maintainers' ruling before use; `checkModelConventions()` will not read a
+level it does not know. `plasma` cannot be a level: it is already a registered
+output suffix (`Cc_plasma`), so a plasma-vs-blood split names its outputs
+instead.
 
 ### female, male (**sex stratum levels**)
 - **Type:** stratum-level (sex)
@@ -285,26 +285,12 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### ir, sr (**formulation stratum levels**)
+### tablet, capsule (**formulation stratum levels**)
 - **Type:** stratum-level (formulation)
-- **Role:** Subgroup of an absorption or transit parameter estimated separately for immediate-release (`ir`) and sustained-release (`sr`) oral formulations inside one model.
-- **Source aliases:** `IR`, `SR`.
-- **Example models:** `Strydom_2024_tbi223_combination.R`, `Strydom_2024_tbi223_monotherapy.R` (`lmtt_ir` / `lmtt_sr`, `lktr_ir` / `lktr_sr`, `lka_ir` / `lka_sr`, paired with `depot_ir` and `depot_sr`).
-- **Notes:** Ratified 2026-12-19. Every formulation level carries its suffix symmetrically.
-
-### human, mouse (**species stratum levels**)
-- **Type:** stratum-level (species)
-- **Role:** Subgroup of a parameter supplied or estimated separately by species inside one translational or cross-species model (for example, `fu_human` and `fu_mouse` used to rescale a mouse-estimated EC50 to human total plasma concentration under the equal-unbound-concentration assumption).
-- **Source aliases:** `fuhuman`, `fumouse`.
-- **Example models:** `Strydom_2024_tbi223_combination.R`, `Strydom_2024_tbi223_monotherapy.R`, `Strydom_2024_linezolid_combination.R`, `Strydom_2024_linezolid_monotherapy.R` (`fu_human` / `fu_mouse`).
-- **Notes:** Ratified 2026-12-19. By the symmetric rule, both species carry their level suffix (`fu_human` beside `fu_mouse`, rather than a bare `fu`).
-
-### dose25mgkg, dose100mgkg, dose250mgkg, dose500mgkg (**dose-level stratum levels**)
-- **Type:** stratum-level (dose level)
-- **Role:** Subgroup of a parameter (such as oral bioavailability `lfdepot`) estimated categorically at specific administered dose levels, with the dose unit carried in the level token (`dose<N><unit>`) so it cannot collide with continuous dose-axis constants such as `lfdepot_dose50` (FD50).
-- **Source aliases:** `F25 mg/kg`, `F100 mg/kg`, `F250 mg/kg`, `F500 mg/kg`.
-- **Example models:** `Strydom_2024_tbi223_mouse_dog.R` (`lfdepot_dose25mgkg`, `lfdepot_dose100mgkg`, `lfdepot_dose250mgkg`, `lfdepot_dose500mgkg`, selected by `DOSE_TBI223_MGKG`).
-- **Notes:** Ratified 2026-12-19. The unit token is required in the level name.
+- **Role:** Subgroup of a parameter (typically absorption `ltlag`, `lka`, `lmtt`, `lfdepot`) or residual error estimated separately for an oral tablet and a capsule formulation, usually selected by `FORM_CAPSULE` or `FORM_TABLET`. Every other `FORM_<X>` covariate in covariate-columns.md supplies the level `<x>` (such as `odt`, `solution`, `crushed_tablet`) without an entry here.
+- **Source aliases:** `tablet` / `capsule`.
+- **Example models:** `Romanski_2024_ritlecitinib.R` (`ltlag_tablet` / `ltlag_capsule`, `lka_tablet` / `lka_capsule`, selected by `FORM_CAPSULE`).
+- **Notes:** Ratified 2026-12-19. `tab` is not a valid level because `tab` is the registered total-antibody metabolite suffix (levels must stay disjoint from `registeredMetabolites`). Explicit registration gives `tablet` precedence as a `formulation` level over the derived `STUDY_TABLET` trial name.
 
 ---
 
