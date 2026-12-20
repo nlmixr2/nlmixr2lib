@@ -1,0 +1,763 @@
+---
+title: "Mosunetuzumab and blinatumomab QSP model of CRS and B-cell depletion (Hosseini 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mosunetuzumab and blinatumomab QSP model of CRS and B-cell depletion (Hosseini 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: <https://doi.org/10.1038/s41540-020-00145-7> (*npj Systems Biology and Applications* 2020;6:28, PMCID PMC7455723)
+* Supplements: Supplementary Methods and Figures (`41540_2020_145_MOESM1_ESM.pdf`), Supplementary Table 2 parameter workbook (`41540_2020_145_MOESM2_ESM.xlsx`), and the authors' MATLAB/SimBiology project `TDBr26_6_paper.sbproj` (`41540_2020_145_MOESM3_ESM.zip`).
+
+Hosseini and colleagues developed an ordinary-differential-equation (ODE)
+quantitative systems pharmacology (QSP) model describing the in vivo dynamics
+of B cells, CD8+ T cells, and serum interleukin-6 (IL-6) in response to two
+B-cell-directed T-cell-engaging bispecific antibodies: the CD20/CD3 full-length
+antibody **mosunetuzumab** and the CD19/CD3 BiTE **blinatumomab**. The model
+was built to explain the first-dose cytokine release syndrome (CRS) phenomenon
+and to support Cycle 1 step-fractionated dosing of mosunetuzumab in a Phase I
+trial in relapsed/refractory non-Hodgkin lymphoma (NHL).
+
+Two self-contained model files are packaged in `nlmixr2lib`, matching the
+preclinical calibration and clinical translation structure of the publication:
+
+```{r models}
+cyno_fn  <- readModelDb("Hosseini_2020_mosunetuzumab_cyno_qsp")
+human_fn <- readModelDb("Hosseini_2020_mosunetuzumab_human_qsp")
+
+mod_cyno  <- rxode2::rxode2(cyno_fn)
+mod_human <- rxode2::rxode2(human_fn)
+```
+
+* **`Hosseini_2020_mosunetuzumab_cyno_qsp`** -- the 26-state preclinical
+  cynomolgus monkey calibration (`MOESM2_ESM.xlsx`, *Cyno* column), tracking
+  mosunetuzumab linear two-compartment PK, blinatumomab linear one-compartment
+  PK, transient injection/drug margination signals, resting/activated/post-activated
+  CD8+ T cells, CD19+CD20+ B cells (plus CD19+CD20- pro-B cells in bone marrow),
+  and local/systemic IL-6 across peripheral blood (PB), spleen, lymph nodes
+  (LN), and bone marrow (BM).
+* **`Hosseini_2020_mosunetuzumab_human_qsp`** -- the 31-state human DLBCL / NHL
+  translation (`MOESM2_ESM.xlsx`, *DLBCL* column), adding the 5-state NHL
+  lymph-node tumor compartment (`tumor_on = 1` by default) and clinical human
+  physiology, clearance scaling, and IL-6 production scaling. Setting
+  `tumor_on = 0` with ALL baseline densities (`tr_pb_ref = 2e5`,
+  `b_pb_ref = 7e4`) reproduces the human MRD+ ALL validation scenario.
+
+# Population
+
+The model integrates preclinical cynomolgus monkey studies and clinical
+blinatumomab and mosunetuzumab cohorts (Supplementary Table 1):
+
+* **Preclinical cynomolgus monkeys (calibration and validation).** Preclinical
+  study 1 (n = 27) administered vehicle control (n = 8) or weekly IV doses of
+  anti-CD20/CD3 TDB / mosunetuzumab for 4 weeks at 0.01 (n = 4), 0.1 (n = 4),
+  or 1 mg/kg (n = 11) and calibrated the reference virtual cynomolgus monkey.
+  Preclinical studies 2 and 3 evaluated single IV doses over 0.001-1.0 mg/kg
+  for external validation.
+* **Clinical ALL and NHL/DLBCL cohorts (blinatumomab validation and
+  mosunetuzumab projection).** Clinical study 1 (Klinger 2012) treated n = 20
+  MRD+ ALL patients with continuous IV blinatumomab at 15 ug/m^2/day for 4
+  weeks. Clinical study 2 (Hijazi 2018) evaluated continuous IV blinatumomab in
+  NHL using either 5/15/60 ug/m^2/day step-up (n = 21) or 60 ug/m^2/day
+  constant dosing (n = 9) for IL-6 calibration and validation. Clinical study 3
+  (Viardot 2016) evaluated 8-week step-up blinatumomab (9/28/112 ug/day) in
+  n = 18 evaluable r/r DLBCL patients for antitumor efficacy. Prospective
+  first-dose IL-6 predictions were compared against n = 97 patients across
+  0.05-2.8 mg C1D1 in the Phase I mosunetuzumab trial (NCT02500407).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("Hosseini_2020_mosunetuzumab_cyno_qsp"))$population`
+and `rxode2::rxode(readModelDb("Hosseini_2020_mosunetuzumab_human_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` entry carries an inline comment naming its Supplementary Table 2
+(`MOESM2_ESM.xlsx`) row or `TDBr26_6_paper.sbproj` variant. The table below
+summarises the equations, parameter values, units, and provenance across both
+species models.
+
+| Quantity / parameter | Cyno value | Human DLBCL value | Units | Source location |
+|---|---|---|---|---|
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt linear PK | 2-cmt linear PK | ug/kg/day | Supp Method 1; `TDBr26_6_paper.sbproj` R331, R333 (V26/V27 `Vm_tdb = 0`) |
+| `d/dt(central_blin)` | 1-cmt linear PK | 1-cmt linear PK | ug/m^2/day | Supp Method 1; `TDBr26_6_paper.sbproj` R429 |
+| `d/dt(injection_effect)`, `d/dt(drug_effect)` | 1st-order decay | 1st-order decay | 1/day | Supp Method 1 p. 4-5; `TDBr26_6_paper.sbproj` R375, R403 |
+| `d/dt(rest_t_*)`, `d/dt(act_t_*)`, `d/dt(postact_t_*)` | PB, spleen, LN, BM | + tumor | cells/day | Supp Method 1 p. 2-7; `TDBr26_6_paper.sbproj` |
+| `d/dt(b_*)`, `d/dt(b1920_bm)`, `d/dt(b19no20_bm)` | PB, spleen, LN, BM | + tumor | cells/day | Supp Method 1 p. 7-10; `TDBr26_6_paper.sbproj` |
+| `d/dt(il6_*)` and `IL6_serum` | PB, spleen, LN, BM | + tumor | pg/mL/day | Supp Method 1 p. 12-13; `TDBr26_6_paper.sbproj` R483-R501, rule 4 |
+| `lcl` (`Cl_tdb`), `lq` (`Cld_tdb`) | log(8.5), log(24.17) | log(5.4), log(24.17) | mL/kg/day | Table S2 rows 12-13 |
+| `lvc` (`Vc_tdb`), `lvp` (`Vp_tdb`) | log(36.78), log(173.47) | log(36.78), log(173.47) | mL/kg | Table S2 rows 14-15 |
+| `cl_blin`, `vz_blin` | 22300, 1610 | 22300, 1610 | mL/m^2/day, mL/m^2 | Table S2 rows 22-23 |
+| `vm_t`, `f_tact`, `km_bt_act`, `n_drug_act_t`, `s_bt_act`, `k_drug_act_t` | 0.9, 0.25, 0.716, 0.8, 1.4, 130.083 | same | unitless / ng/mL | Table S2 rows 1-6 |
+| `vm_b`, `km_tb_kill`, `f_km_tb_kill`, `n_kill`, `k_drug_b` | 0.95, 0.75, 10, 1.027, 1.302 | same | unitless / ng/mL | Table S2 rows 7-11 |
+| `km_bt_act_blin`, `n_drug_act_t_blin`, `k_drug_act_t_blin` | 0.716, 1, 0.1 | same | unitless / ng/mL | Table S2 rows 16-18 |
+| `km_tb_kill_blin`, `n_kill_blin`, `k_drug_b_blin` | 0.75, 1.027, 0.15 | same | unitless / ng/mL | Table S2 rows 19-21 |
+| `k_b_apop`, `k_b_kill`, `f_b_kill`, `k_b_prolif` | 0.02, 275.189, 0.1, 0.05 | same | 1/day, unitless | Table S2 rows 24-27 |
+| `f_b_exit`, `k_b_bm_exit`, `k_tgen`, `t_inj_half` | 0.333, 0.041, 1, 1 | same | unitless, 1/day, 1/day, day | `TDBr26_6_paper.sbproj` V24, V14, V9, base (omitted from Table S2) |
+| `k_t_prolif`, `k_ta_exit`, `k_t_act`, `f_ta_deact`, `f_tap` | 0.7, 0.123, 9.828, 0.005, 3.773 | same | unitless / 1/day | Table S2 rows 28-32 |
+| `k_ta_apop`, `f_ta_prolif`, `f_tr_apop`, `k_tr_exit` | 0.061, 2.106, 0.2, 0.045 | same | 1/day / unitless | Table S2 rows 33-36 |
+| `f_drug`, `f_a0`, `f_aicd`, `f_ta0_deact`, `f_ta0_apop`, `f_inj` | 6.3839, 0.002, 1.497, 0.001, 2.019, 1 | same | unitless / 1/day | Table S2 rows 37-42 |
+| `tr_pb_ref`, `b_pb_ref`, `v_pb` | 2e6, 1e6, 380 | 5e5, 5e5, 5000 | cells/mL, mL | Table S2 rows 43-45 |
+| `v_spleen`, `ktrp_spl`, `kbp_spl`, `kp_drug_spl` | 7, 500, 900, 0.14 | 210, 200, 333, 0.14 | mL, unitless | Table S2 rows 48-51 |
+| `v_ln`, `ktrp_ln`, `kbp_ln`, `kp_drug_ln` | 25, 500, 600, 0.07 | 400, 190, 190, 0.07 | mL, unitless | Table S2 rows 54-57 |
+| `v_bm`, `ktrp_bm`, `kbp_bm`, `kp_drug_bm` | 50, 50, 60, 0.07 | 500, 60, 80, 0.07 | mL, unitless | Table S2 rows 62-65 |
+| `k_bmat_ratio`, `b19no20_ratio` | 0.25, 0.25 | 0.25, 0.25 | unitless | Table S2 rows 66-67 |
+| `tumor_on`, `v_tumor`, `ktrp_tumor`, `kbp_tumor`, `kp_drug_tumor`, `k_b_tum_prolif` | n/a | 1, 49.6, 125, 6500, 0.05, 0.025 | unitless, mL, 1/day | Table S2 rows 68-75 |
+| `k_il6_prod`, `f_il6_tiss`, `t_half_il6` | 4, 0.003, 20 | 14, 0.0004, 20 | pg/day, unitless, min | Table S2 rows 76-78 |
+
+## Dimensional check of key ODE terms
+
+* **Mosunetuzumab PK:** `central` and `peripheral1` are in `ug/kg`, `vc` and
+  `vp` are in `mL/kg`, and `cl` and `q` are in `mL/kg/day`. Thus
+  `Cc = central / vc` has units `(ug/kg) / (mL/kg) = ug/mL`, `Cc * 1000` is in
+  `ng/mL` (matching `k_drug_act_t` and `k_drug_b`), and `(cl / vc) * central`
+  has units `ug/kg/day`.
+* **Blinatumomab PK:** `central_blin` is in `ug/m^2`, `vz_blin` in `mL/m^2`,
+  and `cl_blin` in `mL/m^2/day`. Thus `Cc_blin = central_blin / vz_blin * 1000`
+  has units `(ug/m^2) / (mL/m^2) * 1000 = ng/mL` (matching `k_drug_act_t_blin`
+  and `k_drug_b_blin`).
+* **Cell trafficking and turnover:** All cell states (`rest_t_*`, `act_t_*`,
+  `postact_t_*`, `b_*`) are total cell counts (`cell`). Trafficking terms
+  multiply `k_exit [1/day] * v_pb [mL] * (count / vol [cell/mL]) = cell/day`.
+* **Cytokine (IL-6):** `il6_*` states are concentrations (`pg/mL`) and
+  `k_il6_deg = log(2) / (t_half_il6 / 60 / 24)` is in `1/day` (`49.91 /day` for
+  a 20-min half-life). Following the authors' SimBiology formulation,
+  `k_il6_prod` acts as an effective rate scaling constant converting
+  `(act_t / vol) [cell/mL]` times dimensionless target- and drug-signal terms
+  into `pg/mL/day` (Table S2 captions its unit as `pg/day`, an effective
+  per-cell-density scaling factor).
+
+# Steady-state hold and mass-balance check
+
+In the absence of drug (and with `tumor_on = 0` in the human model), every
+compartment is initialized at homeostatic equilibrium: bone marrow pro-B
+generation `b19_bm_ref * (k_b_apop + k_b_mat)` exactly balances pro-B
+maturation plus apoptosis, pro-B maturation `k_b_mat * b19no20_bm` (`4 * k_b_apop * 0.25 * b20_bm_ref = k_b_apop * b20_bm_ref`)
+exactly balances mature BM B-cell apoptosis, and all intercompartmental cell
+concentration gradients vanish.
+
+```{r steady-state}
+ev_ss <- rxode2::et(seq(0, 60, by = 1))
+
+sim_cyno_ss <- rxode2::rxSolve(
+  mod_cyno, ev_ss,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+sim_hum_ss <- rxode2::rxSolve(
+  mod_human, ev_ss,
+  params = c(tumor_on = 0),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+
+ss_tbl <- tibble::tibble(
+  model = c("Cynomolgus monkey", "Human (tumor_on = 0)"),
+  max_abs_drift_Bpb = c(
+    max(abs(sim_cyno_ss$Bpb_per_uL - 1000)),
+    max(abs(sim_hum_ss$Bpb_per_uL - 500))
+  ),
+  max_abs_drift_Tpb = c(
+    max(abs(sim_cyno_ss$Tpb_per_uL - 2000)),
+    max(abs(sim_hum_ss$Tpb_per_uL - 500))
+  ),
+  max_IL6 = c(max(abs(sim_cyno_ss$IL6_serum)), max(abs(sim_hum_ss$IL6_serum)))
+)
+
+ss_tbl |>
+  dplyr::rename(
+    "Model" = model,
+    "Max |Bpb drift| (/uL)" = max_abs_drift_Bpb,
+    "Max |Tpb drift| (/uL)" = max_abs_drift_Tpb,
+    "Max |IL-6| (pg/mL)" = max_IL6
+  ) |>
+  knitr::kable(digits = 10, caption = "Drug-free steady-state hold over 60 days.")
+
+stopifnot(
+  all(ss_tbl$max_abs_drift_Bpb < 1e-6),
+  all(ss_tbl$max_abs_drift_Tpb < 1e-6),
+  all(ss_tbl$max_IL6 < 1e-10)
+)
+```
+
+# PKNCA verification of mosunetuzumab and blinatumomab PK
+
+Both models embed linear PK backbones whose analytical exposure metrics
+(`AUC0-inf = Dose / CL` for mosunetuzumab; steady-state infusion concentration
+`Css = Rate / Cl_blin * 1000` for blinatumomab) provide exact checks on the
+implemented PK ODEs and unit scaling.
+
+```{r pknca}
+pk_grid <- sort(unique(c(
+  seq(0, 1, by = 0.02),
+  seq(1, 7, by = 0.25),
+  seq(7, 120, by = 1)
+)))
+
+# 1 mg/kg = 1000 ug/kg IV bolus in cyno; 20 mg / 70 kg = 285.714 ug/kg 4-h IV infusion in human
+dose_cyno_ugkg <- 1000
+dose_hum_ugkg  <- 20 * 1000 / 70
+
+ev_pk_cyno <- rxode2::et(time = 0, amt = dose_cyno_ugkg, cmt = "central") |>
+  rxode2::et(pk_grid)
+ev_pk_hum <- rxode2::et(time = 0, amt = dose_hum_ugkg, rate = dose_hum_ugkg * 6, cmt = "central") |>
+  rxode2::et(pk_grid)
+
+sim_pk_cyno <- rxode2::rxSolve(
+  mod_cyno, ev_pk_cyno,
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  dplyr::mutate(id = 1L, treatment = "Cyno 1 mg/kg IV bolus")
+
+sim_pk_hum <- rxode2::rxSolve(
+  mod_human, ev_pk_hum,
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  dplyr::mutate(id = 2L, treatment = "Human 20 mg (285.7 ug/kg) 4-h IV")
+
+pk_all <- dplyr::bind_rows(sim_pk_cyno, sim_pk_hum)
+stopifnot(all(pk_all$Cc >= -1e-6 * max(pk_all$Cc)))
+
+sim_nca <- pk_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- tibble::tibble(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c(dose_cyno_ugkg, dose_hum_ugkg),
+  treatment = c("Cyno 1 mg/kg IV bolus", "Human 20 mg (285.7 ug/kg) 4-h IV")
+)
+
+nca_obj <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+)
+nca_res <- PKNCA::pk.nca(nca_obj, verbose = FALSE)
+
+# Exact analytical AUC0-inf = Dose (ug/kg) / CL (mL/kg/day) [ug*day/mL]
+ref_pk <- tibble::tibble(
+  treatment  = c("Cyno 1 mg/kg IV bolus", "Human 20 mg (285.7 ug/kg) 4-h IV"),
+  aucinf.obs = c(dose_cyno_ugkg / 8.5, dose_hum_ugkg / 5.4)
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_pk,
+  by = "treatment",
+  params = "aucinf.obs",
+  units = c(aucinf.obs = "ug*day/mL"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_pk,
+  digits = 2,
+  caption = "PKNCA verification of mosunetuzumab linear two-compartment PK against exact analytical Dose/CL."
+)
+
+# Verify numerical accuracy of simulated AUC0-inf against exact Dose/CL
+sim_auc <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(ref_pk, by = "treatment")
+stopifnot(all(abs(sim_auc$PPORRES / sim_auc$aucinf.obs - 1) < 0.02))
+```
+
+# Cynomolgus monkey calibration: Figure 3 and Supplementary Figure 4
+
+Weekly IV administration of mosunetuzumab (0.01, 0.1, or 1.0 mg/kg qwx4) or
+vehicle control reproduces the core preclinical observations in Figure 3 and
+Supplementary Figures 2-4: rapid transient T-cell margination immediately after
+injection, dose-dependent CD69+ T-cell activation peaking after Dose 1,
+complete peripheral B-cell depletion across all active dose levels, and a
+dose-dependent first-dose serum IL-6 spike at 3-11 h that collapses by more
+than two orders of magnitude by Dose 4 (Day 21) once circulating B cells are
+depleted.
+
+```{r cyno-fig3, fig.height = 7, fig.cap = "Replicates Figure 3 and Supplementary Figure 2 of Hosseini 2020: simulated peripheral blood CD8+ T cells, CD69+ activated T-cell percentage, and B cells in cynomolgus monkeys under weekly IV dosing (linear PK backbone)."}
+solve_cyno_qwx4 <- function(dose_mgkg) {
+  times <- c(0, 7, 14, 21)
+  ev <- rxode2::et(time = times, amt = rep(1, 4), cmt = "injection_effect")
+  if (dose_mgkg > 0) {
+    ev <- ev |>
+      rxode2::et(time = times, amt = rep(dose_mgkg * 1000, 4), cmt = "central") |>
+      rxode2::et(time = times, amt = rep(1, 4), cmt = "drug_effect")
+  }
+  grid <- sort(unique(c(
+    seq(0, 2, by = 0.02),
+    seq(2, 28, by = 0.2),
+    seq(28, 35, by = 0.5)
+  )))
+  ev <- ev |> rxode2::et(grid)
+  rxode2::rxSolve(
+    mod_cyno, ev,
+    rtol = 1e-8, atol = 1e-10, maxsteps = 1e6, returnType = "data.frame"
+  ) |>
+    dplyr::mutate(
+      dose_mgkg = dose_mgkg,
+      treatment = ifelse(
+        dose_mgkg == 0,
+        "Vehicle control",
+        paste0(dose_mgkg, " mg/kg qwx4")
+      )
+    )
+}
+
+cyno_sim <- dplyr::bind_rows(lapply(c(0, 0.01, 0.1, 1.0), solve_cyno_qwx4)) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Vehicle control", "0.01 mg/kg qwx4", "0.1 mg/kg qwx4", "1 mg/kg qwx4")
+    )
+  )
+
+cyno_long <- cyno_sim |>
+  dplyr::select(time, treatment, Tpb_per_uL, Ta_pct_pb, Bpb_per_uL) |>
+  tidyr::pivot_longer(
+    c(Tpb_per_uL, Ta_pct_pb, Bpb_per_uL),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = dplyr::recode(
+      endpoint,
+      Tpb_per_uL = "CD8+ T cells (/uL)",
+      Ta_pct_pb  = "CD69+ CD8+ T cells (%)",
+      Bpb_per_uL = "B cells (/uL)"
+    )
+  )
+
+ggplot(cyno_long, aes(time, value, colour = treatment)) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(endpoint ~ treatment, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL, colour = "Regimen") +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r cyno-il6-summary}
+cyno_summary <- cyno_sim |>
+  dplyr::group_by(dose_mgkg, treatment) |>
+  dplyr::summarise(
+    peak_Ta_d1  = max(Ta_pct_pb[time <= 7]),
+    min_Bpb     = min(Bpb_per_uL),
+    peak_IL6_d1 = max(IL6_serum[time <= 7]),
+    tmax_IL6_h  = time[time <= 7][which.max(IL6_serum[time <= 7])] * 24,
+    peak_IL6_d4 = max(IL6_serum[time >= 21 & time <= 28]),
+    spl_BT_d28  = BT_ratio_spl[which.min(abs(time - 28))],
+    .groups = "drop"
+  )
+
+cyno_summary |>
+  dplyr::select(-dose_mgkg) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Dose 1 peak CD69+ (%)" = peak_Ta_d1,
+    "Min PB B cells (/uL)" = min_Bpb,
+    "Dose 1 peak IL-6 (pg/mL)" = peak_IL6_d1,
+    "Dose 1 IL-6 Tmax (h)" = tmax_IL6_h,
+    "Dose 4 peak IL-6 (pg/mL)" = peak_IL6_d4,
+    "Day 28 spleen B:T" = spl_BT_d28
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated cynomolgus monkey PD and IL-6 summary across dose levels (cf. Figure 3 and Supplementary Figures 2-4)."
+  )
+
+active_cyno <- cyno_summary |> dplyr::filter(dose_mgkg > 0)
+stopifnot(
+  # Vehicle produces zero T-cell activation and zero IL-6
+  cyno_summary$peak_Ta_d1[cyno_summary$dose_mgkg == 0] < 1e-6,
+  cyno_summary$peak_IL6_d1[cyno_summary$dose_mgkg == 0] < 1e-6,
+  # Dose-dependent first-dose T-cell activation and IL-6 peaks
+  all(diff(active_cyno$peak_Ta_d1) > 0),
+  all(diff(active_cyno$peak_IL6_d1) > 0),
+  # Complete peripheral B-cell depletion (< 1 cell/uL) at all active doses
+  all(active_cyno$min_Bpb < 1),
+  # First-dose attenuation: Dose 4 IL-6 peak is >50-fold lower than Dose 1
+  all(active_cyno$peak_IL6_d4 < active_cyno$peak_IL6_d1 / 50)
+)
+```
+
+# Human ALL translational validation: Supplementary Figure 7
+
+Translating physiological volumes and cell densities to human MRD+ ALL
+(`tumor_on = 0`, `tr_pb_ref = 2e5`, `b_pb_ref = 7e4`) under continuous IV
+blinatumomab at 15 ug/m^2/day for 28 days reproduces the clinical blood
+pharmacodynamics reported by Klinger et al. (2012) and Supplementary Figure 7:
+steady-state blinatumomab concentration of 0.673 ng/mL, rapid and complete
+peripheral B-cell depletion, initial T-cell margination nadir within hours,
+and subsequent T-cell expansion above baseline by Day 28.
+
+```{r human-all, fig.cap = "Replicates Supplementary Figure 7 of Hosseini 2020: simulated human MRD+ ALL peripheral blood response to 4-week continuous infusion of blinatumomab (15 ug/m^2/day)."}
+ev_all <- rxode2::et(time = 0, amt = 420, rate = 15, cmt = "central_blin") |>
+  rxode2::et(time = 0, amt = 1, cmt = "injection_effect") |>
+  rxode2::et(time = 0, amt = 1, cmt = "drug_effect") |>
+  rxode2::et(sort(unique(c(seq(0, 2, by = 0.05), seq(2, 28, by = 0.25)))))
+
+sim_all <- rxode2::rxSolve(
+  mod_human, ev_all,
+  params = c(tumor_on = 0, tr_pb_ref = 200000, b_pb_ref = 70000),
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6, returnType = "data.frame"
+)
+
+sim_all |>
+  dplyr::select(time, Tpb_per_uL, Ta_pct_pb, Bpb_per_uL) |>
+  tidyr::pivot_longer(
+    c(Tpb_per_uL, Ta_pct_pb, Bpb_per_uL),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = dplyr::recode(
+      endpoint,
+      Tpb_per_uL = "CD8+ T cells (/uL)",
+      Ta_pct_pb  = "CD69+ CD8+ T cells (%)",
+      Bpb_per_uL = "B cells (/uL)"
+    )
+  ) |>
+  ggplot(aes(time, value)) +
+  geom_line(linewidth = 0.8, colour = "#2b6cb0") +
+  facet_wrap(~endpoint, scales = "free_y", ncol = 1) +
+  labs(x = "Time (days)", y = NULL) +
+  theme_bw()
+
+# Exact blinatumomab steady-state concentration: 15 / 22300 * 1000 = 0.6726 ng/mL
+blin_css_exact <- 15 / 22300 * 1000
+stopifnot(
+  abs(max(sim_all$Cc_blin) / blin_css_exact - 1) < 0.01,
+  min(sim_all$Bpb_per_uL) < 0.1,
+  min(sim_all$Tpb_per_uL) < 50,
+  sim_all$Tpb_per_uL[nrow(sim_all)] > 200
+)
+```
+
+# Human DLBCL: Blinatumomab cytokine profiles (Figure 4c-d)
+
+In the human DLBCL configuration (`tumor_on = 1`), comparing step-up continuous
+infusion of blinatumomab (5 ug/m^2/day week 1, 15 ug/m^2/day week 2, 60
+ug/m^2/day week 3) against constant infusion (60 ug/m^2/day) reproduces the
+key clinical finding of Figure 4c-d: step-up dosing lowers the initial IL-6 peak
+by ~1.8-fold relative to constant dosing (matching the published virtual-population
+median ratio of 640 / 370 = 1.73), and subsequent dose escalations on Days 7
+and 14 produce IL-6 peaks roughly an order of magnitude lower than Day 1.
+
+```{r human-fig4, fig.cap = "Replicates Figure 4c-d of Hosseini 2020: simulated serum IL-6 time profiles in the reference DLBCL patient under step-up (5/15/60 ug/m^2/day) vs constant (60 ug/m^2/day) blinatumomab infusion."}
+blin_grid <- sort(unique(c(
+  seq(0, 2, by = 0.02),
+  seq(2, 6.9, by = 0.1),
+  seq(7, 9, by = 0.05),
+  seq(9, 13.9, by = 0.1),
+  seq(14, 16, by = 0.05),
+  seq(16, 21, by = 0.2)
+)))
+
+ev_blin_step <- rxode2::et(
+  time = c(0, 7, 14), amt = c(35, 105, 420), rate = c(5, 15, 60),
+  cmt = "central_blin"
+) |>
+  rxode2::et(time = 0, amt = 1, cmt = "injection_effect") |>
+  rxode2::et(time = 0, amt = 1, cmt = "drug_effect") |>
+  rxode2::et(blin_grid)
+
+ev_blin_const <- rxode2::et(
+  time = 0, amt = 1260, rate = 60, cmt = "central_blin"
+) |>
+  rxode2::et(time = 0, amt = 1, cmt = "injection_effect") |>
+  rxode2::et(time = 0, amt = 1, cmt = "drug_effect") |>
+  rxode2::et(blin_grid)
+
+sim_blin_dlbcl <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_human, ev_blin_step, rtol = 1e-8, atol = 1e-10,
+                  maxsteps = 1e6, returnType = "data.frame") |>
+    dplyr::mutate(regimen = "Step-up 5/15/60 ug/m^2/day"),
+  rxode2::rxSolve(mod_human, ev_blin_const, rtol = 1e-8, atol = 1e-10,
+                  maxsteps = 1e6, returnType = "data.frame") |>
+    dplyr::mutate(regimen = "Constant 60 ug/m^2/day")
+)
+
+ggplot(sim_blin_dlbcl, aes(time, pmax(IL6_serum, 1), colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)",
+    y = "Serum IL-6 (pg/mL, floored at 1)",
+    colour = "Blinatumomab regimen"
+  ) +
+  theme_bw()
+
+blin_peaks <- sim_blin_dlbcl |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    peak_w1 = max(IL6_serum[time <= 7]),
+    peak_w2 = max(IL6_serum[time >= 7 & time <= 14]),
+    peak_w3 = max(IL6_serum[time >= 14]),
+    .groups = "drop"
+  )
+
+blin_peaks |>
+  dplyr::rename(
+    "Blinatumomab regimen" = regimen,
+    "Week 1 IL-6 peak (pg/mL)" = peak_w1,
+    "Week 2 IL-6 peak (pg/mL)" = peak_w2,
+    "Week 3 IL-6 peak (pg/mL)" = peak_w3
+  ) |>
+  knitr::kable(digits = 1, caption = "Reference DLBCL patient IL-6 peaks under step-up vs constant blinatumomab (cf. Figure 4c-d).")
+
+p_step  <- blin_peaks$peak_w1[grepl("Step-up", blin_peaks$regimen)]
+p_const <- blin_peaks$peak_w1[grepl("Constant", blin_peaks$regimen)]
+stopifnot(
+  # Both lie well within Figure 4c-d 5-95th percentile bands (6-4330 and 13-7180 pg/mL)
+  p_step > 6 && p_step < 4330,
+  p_const > 13 && p_const < 7180,
+  # Ratio matches published median ratio (640 / 370 = 1.73) within 15%
+  abs((p_const / p_step) / (640 / 370) - 1) < 0.15,
+  # Subsequent step-up peaks are roughly an order of magnitude lower than Week 1
+  blin_peaks$peak_w2[grepl("Step-up", blin_peaks$regimen)] < p_step / 10
+)
+```
+
+# Human DLBCL: Mosunetuzumab step-fractionation (Figure 5) and C1D1 dose-response (Figure 6)
+
+Figure 5 compares four 4-cycle (q3w) mosunetuzumab dosing regimens given as
+4-hour IV infusions (70 kg nominal weight): (1) 20 mg non-fractionated on C1D1;
+(2) 6.7/6.7/6.7 mg flat-fractionated on C1D1/D8/D15; (3) 1.6/10/10 mg
+double-step fractionated on C1D1/D8/D15; and (4) 1.6/20 mg single-step
+fractionated on C1D1/D8 (all followed by 20 mg q3w on Days 21, 42, and 63).
+
+```{r human-fig5, fig.height = 6.5, fig.cap = "Replicates Figure 5a-h of Hosseini 2020: simulated serum IL-6 and activated CD69+ CD8+ T-cell time profiles across the four Cycle 1 mosunetuzumab dosing regimens in the reference DLBCL patient."}
+mosu_grid <- sort(unique(c(
+  seq(0, 2, by = 0.02),
+  seq(2, 6.9, by = 0.2),
+  seq(7, 9, by = 0.04),
+  seq(9, 13.9, by = 0.2),
+  seq(14, 16, by = 0.04),
+  seq(16, 20.9, by = 0.2),
+  seq(21, 23, by = 0.04),
+  seq(23, 42, by = 0.25),
+  seq(42, 84, by = 0.5)
+)))
+
+solve_mosu_regimen <- function(label, times, doses_mg) {
+  amts <- doses_mg * 1000 / 70
+  ev <- rxode2::et(time = times, amt = amts, rate = amts * 6, cmt = "central") |>
+    rxode2::et(time = times, amt = rep(1, length(times)), cmt = "injection_effect") |>
+    rxode2::et(time = times, amt = rep(1, length(times)), cmt = "drug_effect") |>
+    rxode2::et(mosu_grid)
+  rxode2::rxSolve(
+    mod_human, ev,
+    rtol = 1e-8, atol = 1e-10, maxsteps = 1e6, returnType = "data.frame"
+  ) |>
+    dplyr::mutate(regimen = label)
+}
+
+sim_fig5 <- dplyr::bind_rows(
+  solve_mosu_regimen("20 mg q3w (non-frac)",     c(0, 21, 42, 63),         c(20, 20, 20, 20)),
+  solve_mosu_regimen("6.7/6.7/6.7 + 20 (flat)",  c(0, 7, 14, 21, 42, 63),  c(6.7, 6.7, 6.7, 20, 20, 20)),
+  solve_mosu_regimen("1.6/10/10 + 20 (2-step)",  c(0, 7, 14, 21, 42, 63),  c(1.6, 10, 10, 20, 20, 20)),
+  solve_mosu_regimen("1.6/20 + 20 (1-step)",     c(0, 7, 21, 42, 63),      c(1.6, 20, 20, 20, 20))
+) |>
+  dplyr::mutate(
+    regimen = factor(
+      regimen,
+      levels = c(
+        "20 mg q3w (non-frac)",
+        "6.7/6.7/6.7 + 20 (flat)",
+        "1.6/10/10 + 20 (2-step)",
+        "1.6/20 + 20 (1-step)"
+      )
+    )
+  )
+
+sim_fig5 |>
+  dplyr::filter(time <= 42) |>
+  dplyr::select(time, regimen, IL6_serum, Ta_pct_pb) |>
+  tidyr::pivot_longer(c(IL6_serum, Ta_pct_pb), names_to = "metric", values_to = "value") |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      metric,
+      IL6_serum = "Serum IL-6 (pg/mL)",
+      Ta_pct_pb = "CD69+ CD8+ T cells (%)"
+    )
+  ) |>
+  ggplot(aes(time, value, colour = regimen)) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(metric ~ regimen, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r human-fig5-table}
+fig5_tbl <- sim_fig5 |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    il6_pk1    = max(IL6_serum[time <= 7]),
+    il6_d21    = max(IL6_serum[time >= 21 & time <= 25]),
+    ta_pk1     = max(Ta_pct_pb[time <= 7]),
+    tum_d84    = tumor_change_pct[which.min(abs(time - 84))],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    il6_ratio_vs_20mg = il6_pk1 / il6_pk1[1],
+    pub_ratio_vs_20mg = c(1.00, 477 / 570, 304 / 570, 304 / 570)
+  )
+
+fig5_tbl |>
+  dplyr::rename(
+    "Cycle 1 regimen" = regimen,
+    "C1D1 IL-6 peak (pg/mL)" = il6_pk1,
+    "C2D1 IL-6 peak (pg/mL)" = il6_d21,
+    "C1D1 CD69+ peak (%)" = ta_pk1,
+    "Day 84 tumor change (%)" = tum_d84,
+    "Sim IL-6 ratio vs 20 mg" = il6_ratio_vs_20mg,
+    "Published Fig 5 median ratio" = pub_ratio_vs_20mg
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 1, 1, 1, 3, 3),
+    caption = "Reference DLBCL patient comparison across the four Figure 5 mosunetuzumab regimens."
+  )
+
+stopifnot(
+  # Strict ordering of first-dose IL-6 and T-cell activation: non-frac > flat > step-frac
+  fig5_tbl$il6_pk1[1] > fig5_tbl$il6_pk1[2],
+  fig5_tbl$il6_pk1[2] > fig5_tbl$il6_pk1[3],
+  # Single- and double-step have identical C1D1 dose (1.6 mg) and peak IL-6
+  abs(fig5_tbl$il6_pk1[3] - fig5_tbl$il6_pk1[4]) < 1e-3,
+  # Relative IL-6 reductions match published Figure 5 median ratios within 10%
+  all(abs(fig5_tbl$il6_ratio_vs_20mg - fig5_tbl$pub_ratio_vs_20mg) < 0.05),
+  # C2D1 IL-6 peak is >20-fold lower than C1D1 across all regimens
+  all(fig5_tbl$il6_d21 < fig5_tbl$il6_pk1 / 20),
+  # All four regimens achieve complete tumor eradication in the typical patient by Day 84
+  all(fig5_tbl$tum_d84 < -99)
+)
+```
+
+```{r human-fig6, fig.cap = "Replicates Figure 6 of Hosseini 2020: projected first-dose serum IL-6 peak across clinically tested Cycle 1 Day 1 mosunetuzumab doses (0.05-2.8 mg) in the reference DLBCL patient."}
+c1d1_doses <- c(0.05, 0.2, 0.4, 0.8, 1.0, 1.2, 1.6, 2.0, 2.8)
+fig6_df <- dplyr::bind_rows(lapply(c1d1_doses, function(d_mg) {
+  amt_ugkg <- d_mg * 1000 / 70
+  ev <- rxode2::et(time = 0, amt = amt_ugkg, rate = amt_ugkg * 6, cmt = "central") |>
+    rxode2::et(time = 0, amt = 1, cmt = "injection_effect") |>
+    rxode2::et(time = 0, amt = 1, cmt = "drug_effect") |>
+    rxode2::et(seq(0, 3, by = 0.02))
+  s <- rxode2::rxSolve(
+    mod_human, ev,
+    rtol = 1e-8, atol = 1e-10, maxsteps = 1e6, returnType = "data.frame"
+  )
+  tibble::tibble(
+    dose_mg = d_mg,
+    peak_il6 = max(s$IL6_serum),
+    tmax_h = s$time[which.max(s$IL6_serum)] * 24
+  )
+}))
+
+ggplot(fig6_df, aes(factor(dose_mg), peak_il6, group = 1)) +
+  geom_line(linewidth = 0.8, colour = "#2f855a") +
+  geom_point(size = 2.5, colour = "#2f855a") +
+  scale_y_log10() +
+  labs(
+    x = "Cycle 1 Day 1 mosunetuzumab dose (mg)",
+    y = "First-dose serum IL-6 peak (pg/mL)"
+  ) +
+  theme_bw()
+
+stopifnot(
+  all(diff(fig6_df$peak_il6) > 0),
+  all(fig6_df$tmax_h >= 2 & fig6_df$tmax_h <= 16)
+)
+```
+
+# Assumptions and deviations
+
+## Errata and source reconciliation
+
+* **Literature correction check.** No published errata, corrigenda, or author
+  correction notices were found for Hosseini et al. (2020)
+  (`doi:10.1038/s41540-020-00145-7`, PMID 32859946) on Europe PMC or PubMed as
+  of 2026-12-19.
+* **Four parameters omitted from Supplementary Table 2 are taken from the
+  authors' SimBiology project (`TDBr26_6_paper.sbproj`).** Supplementary Table 2
+  (`MOESM2_ESM.xlsx`) does not list `fBexit`, `kBtiss3exit`, `kTgen`, or
+  `tinjhalf`, all four of which appear in the ODEs of Supplementary Method 1
+  and the SimBiology model. Their exact values in the active paper variants of
+  `TDBr26_6_paper.sbproj` are `fBexit = 0.333` (Variant 24),
+  `kBtiss3exit = 0.041 /day` (Variant 14), `kTgen = 1 /day` (Variant 9), and
+  `tinjhalf = 1 day` (base parameter). All four are fixed at those code values.
+* **IL-6 production scaling (`kIL6prod`).** In `TDBr26_6_paper.sbproj`, the
+  base parameter `kIL6prod` is left at 1 and the simulation script
+  `objective_run.m` multiplies simulated `IL6combo` by 4 (and adds a 2 pg/mL
+  assay floor) for cynomolgus monkeys. Because all five IL-6 ODEs are strictly
+  linear in `kIL6prod`, encoding Supplementary Table 2's `k_il6_prod = 4`
+  (cyno) and `k_il6_prod = 14` (DLBCL) reproduces the exact post-scaled IL-6
+  output directly.
+* **Minor prose typos in Supplementary Table 2 definitions.** Rows 43-44
+  (`Trpbref_perml`, `Bpbref_perml`) caption their tissue as "in spleen" rather
+  than "in PB", and rows 55-56 (`KTrp2`, `KBp2`) transpose the labels "B-cells"
+  and "resting CD8+ T-cells". The SimBiology equations confirm the intended
+  biological roles (`Trpbref_perml`/`Bpbref_perml` are PB baselines; `KTrp2`
+  is the LN T-cell partition ratio and `KBp2` is the LN B-cell partition ratio).
+* **DLBCL tumor parameters.** Variant 28 of `TDBr26_6_paper.sbproj` carries an
+  earlier exploratory set (`Vtumor = 100`, `KTrptumor = 100`, `KBptumor = 1600`),
+  whereas Supplementary Table 2 (*DLBCL* column) reports the final published
+  values (`Vtumor = 49.6 mL`, `KTrptumor = 125`, `KBptumor = 6500`,
+  `kIL6prod = 14`, `IL6_tiss_contribution = 4e-4`). Per the source-precedence
+  rule, the final published Supplementary Table 2 estimates are encoded in
+  `Hosseini_2020_mosunetuzumab_human_qsp`.
+
+## Deviations from the SimBiology project
+
+* **Unused exploratory scaffolding omitted.** `TDBr26_6_paper.sbproj` contains
+  additional states and reactions for rituximab (`RTXc_ugperkg`, `RTXp_ugperkg`),
+  BAFF (`BAFF`), subcutaneous mosunetuzumab absorption (`TDBsc_ugperkg`), and
+  nonlinear Michaelis-Menten clearance (`Vm_tdb`), none of which are used in
+  Hosseini et al. (2020) (active paper variants set `Vm_tdb = 0`,
+  `kabs_TDB = 0`, `fbio_TDB = 0`, never dose rituximab, and BAFF has zero
+  feedback onto any cell or cytokine state). Removing those decoupled states
+  leaves the published 26-state (cyno) and 31-state (human DLBCL) systems
+  mathematically identical.
+* **Linear PK vs ADA forcing function in cynomolgus monkeys.** During
+  preclinical calibration (Figure 3), the authors fed individual measured
+  animal PK profiles (including ADA-mediated loss of exposure after Dose 2 in
+  the 0.01 and 0.1 mg/kg groups) via `PK.m`. Because ADA is not mechanistically
+  modeled and does not translate to human clinical studies, the packaged cyno
+  model uses the linear two-compartment cyno PK parameters tabulated in
+  Supplementary Table 2 (`Cl_tdb = 8.5 mL/kg/day`, `Cld_tdb = 24.17 mL/kg/day`,
+  `Vc_tdb = 36.78 mL/kg`, `Vp_tdb = 173.47 mL/kg`). Simulated low/mid-dose
+  cyno B-cell recovery after Day 10 therefore stays suppressed longer than in
+  ADA-positive animals.
+* **Numerical positivity guards.** Non-negative floors (`max(..., 0)`) are
+  applied to drug concentrations and cell counts before fractional Hill powers
+  (`n_drug_act_t = 0.8`, `s_bt_act = 1.4`, `n_kill = 1.027`) so ODE solver
+  round-off cannot pass a negative base to a non-integer exponent.
+* **Deterministic reference patient vs virtual population.** Figures 4-6 of
+  the paper show medians and 5-95th percentile envelopes across 4500 virtual
+  NHL patients whose baseline PB B-cell and T-cell counts, tumor burden, and
+  tumor doubling time were varied across r/r DLBCL clinical ranges. The
+  packaged human model simulates the single deterministic reference DLBCL
+  patient defined by Supplementary Table 2 (`tr_pb_ref = 5e5`,
+  `b_pb_ref = 5e5`, `v_tumor = 49.6 mL`); its absolute first-dose IL-6 peaks
+  lie well within the published 5-95th percentile envelopes (~3.5-fold above
+  the r/r DLBCL virtual-population median, where pretreated patients have lower
+  circulating B- and T-cell counts), while its relative peak reductions across
+  regimens match the published Figure 4 and Figure 5 median ratios within 5-10%.
