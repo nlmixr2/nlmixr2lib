@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Badawi 2024 venetoclax PK and exposure-response with carfilzomib and dexamethasone ([doi:10.1007/s10637-024-01471-x](https://doi.org/10.1007/s10637-024-01471-x)) -- adults with relapsed/refractory (t(11;14)-positive for exposure-response) multiple myeloma.
+- Add Shearer 2024 nirogacestat PK and membrane-bound BCMA ([doi:10.1158/2767-9764.CRC-24-0075](https://doi.org/10.1158/2767-9764.CRC-24-0075)) -- healthy adult men.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
