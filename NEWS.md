@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhu 2023 route-specific PFAS PBTK models ([doi:10.1289/EHP11969](https://doi.org/10.1289/EHP11969)) -- PFOA (oral, nasal, dermal, IV) and PFOS (oral, nasal, dermal) in male CD-1 mice, plus a human oral PFOS extrapolation.
+- Add Levitt 2023 unconjugated and conjugated bilirubin ([doi:10.2147/CEG.S438140](https://doi.org/10.2147/CEG.S438140)) -- normal adults and hyperbilirubinemic pathologies (Gilbert's, hemolysis, Dubin-Johnson, Rotor, biliary atresia, alcoholic cirrhosis).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

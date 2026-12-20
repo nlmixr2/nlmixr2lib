@@ -1,0 +1,466 @@
+---
+title: "Unconjugated and conjugated bilirubin (Levitt 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Unconjugated and conjugated bilirubin (Levitt 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Levitt_2023_bilirubin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Levitt_2023_bilirubin"))$description`
+* Article: [Clin Exp Gastroenterol 2023;16:277-289](https://doi.org/10.2147/CEG.S438140) (open access)
+
+Levitt and Levitt propose a minimal hepatic model to explain why plasma
+unconjugated (UB) and conjugated (CB) bilirubin rise together in many liver
+diseases (their Figure 1). Bilirubin is produced at a constant rate `M` into
+plasma. Hepatocytes take up UB and CB through one OATP transporter for which
+the two species compete (eq. 1, shared `VM`, Michaelis constants `KUB`, `KCB`);
+UB also crosses the membrane passively (`P`, eq. 2). In the cell, UB is
+glucuronidated to CB (`RGlu`, eq. 5); CB is secreted into bile (`RBile`,
+eq. 6) or effluxed back to plasma by MRP (`RMRP`, eq. 4), and plasma CB is
+cleared by the kidney (`ClR`, eq. 3). Because the normal OATP reuptake of
+effluxed CB is near saturation, modest losses of transport capacity raise plasma
+CB many-fold, and the higher CB competitively blocks UB uptake.
+
+The paper works entirely at steady state (eqs. 7-10) and prints no plasma or
+hepatocyte pool volume. The packaged model therefore writes each balance over a
+notional 1-dL pool: its equilibrium is exactly the authors' steady-state
+solution, while its time course only serves to reach that equilibrium and has no
+physiological meaning. Every check below solves the model to equilibrium.
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Levitt_2023_bilirubin"))
+mod
+```
+
+# Population
+
+There is no fitted dataset. The parameters were calculated (Table 2) from
+literature summary values: normal plasma UB 0.35 mg/dL and CB 0.012 mg/dL,
+bilirubin production 250 mg/day, CB renal clearance 12 dL/day, and the average
+plasma UB 2 mg/dL and CB 4 mg/dL of a large series of Rotor-syndrome cases
+(Namihisa and Yamaguchi), in whom OATP is taken to be absent. The OATP Km for
+CB (0.2 mg/dL) is an estimate from the mouse OATP1B1 Km for bilirubin
+monoglucuronide corrected for 1-2% free CB. The disease scenarios cover
+Gilbert's and Crigler-Najjar syndromes, hemolytic anemia, Dubin-Johnson
+syndrome, biliary atresia and alcoholic cirrhosis (Table 1 of the paper lists
+their clinical UB and CB values). The same information is available as
+`readModelDb("Levitt_2023_bilirubin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkin` (M) | log(250) mg/day | Table 2 (measurement) |
+| `lcl_renal` (ClR) | log(12) dL/day | Table 2 (measurement) |
+| `lcl_ugt` (RGlu) | log(714) dL/day | Table 2; eq. 9 |
+| `lcl_bile` (RBile) | log(2082) dL/day | Table 2; eq. 10 |
+| `lps_liver` (P) | log(151) dL/day | Table 2; eqs. 11, 13 |
+| `lclef_liver` (RMRP) | log(495) dL/day | Table 2; eq. 12 and text (494.7) |
+| `lkm_cb` (KCB) | log(0.2) mg/dL | Table 2 (estimate); Methods text |
+| `lkm_ub` (KUB) | log(1.382) mg/dL | Table 2; eqs. 8, 14 |
+| `lvmax` (VM) | log(1296) mg/day | Table 2; eq. 14 |
+| `fold_kin` | 1 (normal) | Table 5 multiplier on M |
+| `frac_cl_ugt` | 1 (normal) | Table 4 fraction of RGlu |
+| `frac_cl_bile` | 1 (normal) | Table 3 fraction of RBile |
+| `fr_liver` | 1 (normal) | Eqs. 15-16, Table 6 |
+| OATP uptake `j_ub`, `j_cb` | n/a | Eq. 1 |
+| Passive UB flux `j_p` | n/a | Eq. 2 (as used in eqs. 7, 11, 13) |
+| Renal, MRP, glucuronidation, biliary fluxes | n/a | Eqs. 3-6 |
+| `d/dt(central_ub)`, `d/dt(central_cb)` | n/a | Eqs. 7-8 (Figure 1 balances) |
+| `d/dt(liver_ub)`, `d/dt(liver_cb)` | n/a | Eqs. 9-10 (Figure 1 balances) |
+| Cirrhosis `kappa = 8 / (1 + 7 FR)` | n/a | Eqs. 15-16 |
+
+# Derivation of the Table 2 rate parameters
+
+The calculated entries of Table 2 follow in closed form from the measured and
+assumed values (normal cell UB = normal plasma UB; normal cell CB = 10 x normal
+plasma CB). Substituting the VM of eq. 14 into the normal-state eq. 8 cancels
+the competitive denominators and gives
+`KUB = (RMRP * CBco - ClR * CBpo) * UBpo * KCB / (M * CBpo)`.
+
+```{r derive}
+M <- 250; ClR <- 12; UBpo <- 0.35; CBpo <- 0.012; UBpr <- 2; CBpr <- 4; KCB <- 0.2
+UBco <- UBpo; CBco <- 10 * CBpo
+RGlu <- M / UBco # eq. 9
+RBile <- (M - ClR * CBpo) / CBco # eq. 10
+P <- M / (UBpr - UBco) # eq. 13
+CBcr <- (M - ClR * CBpr) / RBile # eq. 10 in Rotor syndrome
+RMRP <- ClR * CBpr / CBcr # eq. 12
+KUB <- (RMRP * CBco - ClR * CBpo) * UBpo * KCB / (M * CBpo) # eqs. 8 and 14
+VM <- (UBpo + KUB + CBpo * KUB / KCB) * (M - P * (UBpo - UBco)) / UBpo # eq. 14
+
+derived <- c(RGlu = RGlu, RBile = RBile, P = P, CBcr = CBcr, RMRP = RMRP, KUB = KUB, VM = VM)
+printed <- c(RGlu = 714, RBile = 2082, P = 151, CBcr = 0.097, RMRP = 495, KUB = 1.382, VM = 1296)
+knitr::kable(
+  data.frame(Parameter = names(derived), Derived = signif(derived, 6), Printed = printed),
+  row.names = FALSE
+)
+stopifnot(all(abs(derived / printed - 1) < 0.005))
+```
+
+All seven calculated values agree with Table 2 and the text to the printed
+precision. The packaged model uses the printed Table 2 values.
+
+# Solving to steady state
+
+Disease scenarios are set through the fixed multipliers in `ini()`. One solve
+covers many scenarios by giving one parameter row per scenario. The time grid
+runs to 20 (notional) days; the slowest relaxation in any scenario here is set
+by the renal clearance of plasma CB (12 dL/day over a 1-dL pool), so the
+states are converged to machine precision long before then, and the check on
+the change between day 10 and day 20 confirms it.
+
+```{r solver}
+theta0 <- mod$theta
+
+solveSteadyState <- function(scenarios) {
+  params <- as.data.frame(lapply(theta0, function(x) rep(x, nrow(scenarios))))
+  for (nm in intersect(names(scenarios), names(params))) params[[nm]] <- scenarios[[nm]]
+  ev <- rxode2::et(c(0, 10, 20))
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev, params = params, atol = 1e-12, rtol = 1e-10))
+  # A parameter data frame solves one simulated subject per row, keyed by sim.id
+  sim$id <- if ("sim.id" %in% names(sim)) sim$sim.id else 1L
+  converged <- sim |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(
+      change = max(abs(diff(Cc_ub[time >= 10])), abs(diff(Cc_cb[time >= 10]))),
+      .groups = "drop"
+    )
+  stopifnot(all(converged$change < 1e-8))
+  out <- sim |>
+    dplyr::filter(time == 20) |>
+    dplyr::arrange(id)
+  dplyr::bind_cols(scenarios, out[, c("Cc_ub", "Cc_cb", "bili_total", "liver_ub", "liver_cb", "j_ub", "j_cb", "j_p", "j_glu", "j_mrp", "j_bile", "j_renal")])
+}
+
+compareTable <- function(sim, printed_ub, printed_cb) {
+  sim |>
+    dplyr::mutate(
+      ub_printed = printed_ub,
+      cb_printed = printed_cb,
+      ub_pct = 100 * (Cc_ub / ub_printed - 1),
+      cb_pct = 100 * (Cc_cb / cb_printed - 1)
+    )
+}
+```
+
+## Normal state, mass balance and perturbation recovery
+
+```{r normal}
+normal <- solveSteadyState(data.frame(fold_kin = 1))
+knitr::kable(
+  normal |>
+    dplyr::select(Cc_ub, Cc_cb, liver_ub, liver_cb) |>
+    dplyr::rename(
+      "Plasma UB (mg/dL)" = Cc_ub, "Plasma CB (mg/dL)" = Cc_cb,
+      "Cell UB (mg/dL)" = liver_ub, "Cell CB (mg/dL)" = liver_cb
+    ),
+  digits = 4
+)
+stopifnot(
+  abs(normal$Cc_ub - 0.35) < 0.0015, # Table 2 UBpo
+  abs(normal$Cc_cb - 0.012) < 0.0005, # Table 2 CBpo
+  abs(normal$liver_ub - 0.35) < 0.0015, # Table 2 UBco = UBpo
+  abs(normal$liver_cb - 0.12) < 0.0015 # Table 2 CBco = 10 x CBpo
+)
+
+# Mass balance at steady state: production = glucuronidation = biliary + renal
+# loss, and the plasma CB efflux is balanced by reuptake plus renal clearance.
+with(normal, stopifnot(
+  abs(j_glu / 250 - 1) < 1e-8,
+  abs((j_bile + j_renal) / 250 - 1) < 1e-8,
+  abs((j_cb + j_renal) / j_mrp - 1) < 1e-8,
+  abs((j_ub + j_p) / 250 - 1) < 1e-8
+))
+```
+
+At the normal steady state hepatocytes efflux `r round(normal$j_mrp, 1)`
+mg/day of CB to plasma and take back `r round(normal$j_cb, 1)` mg/day by OATP,
+about a quarter of the daily bilirubin production recycling between cell and
+plasma, which is the feature the authors build the model on.
+
+Starting from twice the normal concentrations, or from zero, the model returns
+to the same equilibrium (one stable steady state):
+
+```{r recovery}
+ev <- rxode2::et(c(0, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20))
+inits_high <- c(central_ub = 0.70, liver_ub = 0.70, liver_cb = 0.24, central_cb = 0.024)
+rec <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod, ev, inits = inits_high, atol = 1e-12, rtol = 1e-10)) |>
+    dplyr::mutate(start = "2 x normal"),
+  as.data.frame(rxode2::rxSolve(mod, ev, atol = 1e-12, rtol = 1e-10)) |>
+    dplyr::mutate(start = "zero")
+)
+final <- rec |> dplyr::filter(time == 20)
+stopifnot(
+  all(abs(final$Cc_ub - normal$Cc_ub) < 1e-8),
+  all(abs(final$Cc_cb - normal$Cc_cb) < 1e-8)
+)
+```
+
+## Rotor syndrome: the calibration point
+
+Rotor syndrome is modelled as OATP absent. Setting `VM` to a negligible value
+must return the Rotor plasma UB and CB of Table 2 (2 and 4 mg/dL) and the cell
+CB of the text (0.097 mg/dL), because `P` and `RMRP` were calculated from them
+(eqs. 11-13).
+
+```{r rotor}
+rotor <- solveSteadyState(data.frame(lvmax = log(1e-9)))
+knitr::kable(
+  rotor |>
+    dplyr::select(Cc_ub, Cc_cb, liver_cb) |>
+    dplyr::rename("Plasma UB (mg/dL)" = Cc_ub, "Plasma CB (mg/dL)" = Cc_cb, "Cell CB (mg/dL)" = liver_cb),
+  digits = 4
+)
+stopifnot(
+  abs(rotor$Cc_ub - 2) < 0.01,
+  abs(rotor$Cc_cb - 4) < 0.01,
+  abs(rotor$liver_cb - 0.097) < 0.0005
+)
+```
+
+# Replication of Tables 3-6
+
+The tables print 2-3 significant figures; the packaged model uses the rounded
+Table 2 values, so a deviation of up to about 2% is rounding. Rows the
+maintainers judged misprinted are flagged in the tables and discussed under
+Assumptions and deviations; they are left out of the assertion.
+
+## Table 3: decreased biliary secretion (pure CB pathologies)
+
+```{r table3}
+t3 <- solveSteadyState(data.frame(frac_cl_bile = c(1, 0.1, 0.05, 0.046, 0.04, 0.03, 0.02))) |>
+  compareTable(
+    printed_ub = c(0.35, 0.59, 1.27, 1.39, 1.58, 1.72, 1.81),
+    printed_cb = c(0.012, 0.23, 1.77, 2.42, 3.82, 7.1, 12.9)
+  ) |>
+  dplyr::mutate(misprint = frac_cl_bile == 0.02)
+knitr::kable(
+  t3 |>
+    dplyr::select(frac_cl_bile, Cc_ub, ub_printed, Cc_cb, cb_printed, misprint) |>
+    dplyr::rename(
+      "Fraction of normal RBile" = frac_cl_bile,
+      "UB simulated" = Cc_ub, "UB Table 3" = ub_printed,
+      "CB simulated" = Cc_cb, "CB Table 3" = cb_printed,
+      "Flagged misprint" = misprint
+    ),
+  digits = 3
+)
+ok3 <- dplyr::filter(t3, !misprint)
+stopifnot(
+  all(abs(ok3$ub_pct) < 2.5),
+  all(abs(ok3$cb_pct) < 2.5),
+  # The 50-fold row: Figure 2 ends at CB about 11.2 mg/dL, not the printed 12.9.
+  abs(t3$Cc_cb[t3$frac_cl_bile == 0.02] - 11.2) < 0.15
+)
+```
+
+## Table 4: decreased glucuronidation (Gilbert's, Crigler-Najjar)
+
+```{r table4}
+t4 <- solveSteadyState(data.frame(frac_cl_ugt = c(1, 0.2, 0.1, 0.072, 0.05, 0.03, 0.014))) |>
+  compareTable(
+    printed_ub = c(0.35, 0.69, 1.25, 1.84, 3.03, 6.57, 19.0),
+    printed_cb = c(0.012, 0.014, 0.018, 0.022, 0.03, 0.054, 0.137)
+  )
+knitr::kable(
+  t4 |>
+    dplyr::select(frac_cl_ugt, Cc_ub, ub_printed, Cc_cb, cb_printed) |>
+    dplyr::rename(
+      "Fraction of normal RGlu" = frac_cl_ugt,
+      "UB simulated" = Cc_ub, "UB Table 4" = ub_printed,
+      "CB simulated" = Cc_cb, "CB Table 4" = cb_printed
+    ),
+  digits = 3
+)
+stopifnot(all(abs(t4$ub_pct) < 2), all(abs(t4$cb_pct) < 2.5))
+```
+
+## Table 5: increased bilirubin production (hemolytic anemia)
+
+```{r table5}
+t5 <- solveSteadyState(data.frame(fold_kin = c(1, 1.5, 2, 2.7, 3, 4, 5, 6))) |>
+  compareTable(
+    printed_ub = c(0.35, 0.60, 0.91, 1.49, 1.81, 3.13, 4.85, 6.81),
+    printed_cb = c(0.012, 0.021, 0.033, 0.058, 0.07, 0.145, 0.26, 0.44)
+  )
+knitr::kable(
+  t5 |>
+    dplyr::select(fold_kin, Cc_ub, ub_printed, Cc_cb, cb_printed) |>
+    dplyr::rename(
+      "Fold increase in M" = fold_kin,
+      "UB simulated" = Cc_ub, "UB Table 5" = ub_printed,
+      "CB simulated" = Cc_cb, "CB Table 5" = cb_printed
+    ),
+  digits = 3
+)
+stopifnot(all(abs(t5$ub_pct) < 2), all(abs(t5$cb_pct) < 5))
+```
+
+The one CB deviation above 2% is the 3-fold row (0.073 simulated against a
+printed 0.07, a two-significant-figure rounding).
+
+## Table 6: alcoholic cirrhosis
+
+```{r table6}
+t6 <- solveSteadyState(data.frame(fr_liver = c(1, 0.5, 0.2, 0.15, 0.1, 0.05, 0.025))) |>
+  compareTable(
+    printed_ub = c(0.35, 0.79, 2.45, 3.15, 4.1, 6.62, 11.6),
+    printed_cb = c(0.02, 0.060, 1.125, 3.08, 6.45, 10.17, 12.0)
+  ) |>
+  dplyr::mutate(
+    reduction_vm = fr_liver,
+    reduction_p = 8 / (1 + 7 * fr_liver) * fr_liver,
+    misprint = fr_liver == 1
+  )
+knitr::kable(
+  t6 |>
+    dplyr::select(fr_liver, reduction_vm, reduction_p, Cc_ub, ub_printed, Cc_cb, cb_printed, misprint) |>
+    dplyr::rename(
+      "FR" = fr_liver,
+      "VM, RBile factor" = reduction_vm,
+      "P, RGlu, RMRP factor" = reduction_p,
+      "UB simulated" = Cc_ub, "UB Table 6" = ub_printed,
+      "CB simulated" = Cc_cb, "CB Table 6" = cb_printed,
+      "Flagged misprint" = misprint
+    ),
+  digits = 3
+)
+ok6 <- dplyr::filter(t6, !misprint)
+stopifnot(
+  all(abs(ok6$ub_pct) < 1.5),
+  all(abs(ok6$cb_pct) < 1.5),
+  # Table 6's third column, kappa * FR, printed to two decimals (0.585 at FR = 0.15
+  # is printed truncated as 0.58)
+  all(abs(t6$reduction_p[-1] - c(0.89, 0.67, 0.58, 0.47, 0.30, 0.17)) < 0.006)
+)
+```
+
+## Uniform loss of liver cells
+
+The text contrasts cirrhosis with an 80% loss of hepatocytes that reduces all
+five cellular rate parameters (VM, P, RMRP, RBile, RGlu) five-fold, giving
+plasma UB 4.79 and CB 0.244 mg/dL.
+
+```{r uniform}
+uniform <- solveSteadyState(data.frame(
+  lvmax = log(1296 / 5), lps_liver = log(151 / 5), lclef_liver = log(495 / 5),
+  lcl_bile = log(2082 / 5), lcl_ugt = log(714 / 5)
+))
+uniform |> dplyr::select(Cc_ub, Cc_cb)
+stopifnot(abs(uniform$Cc_ub / 4.79 - 1) < 0.01, abs(uniform$Cc_cb / 0.244 - 1) < 0.01)
+```
+
+# Replication of Figures 2-4
+
+```{r figure2, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 2 of Levitt 2023: plasma UB and CB against the fold reduction in biliary secretion."}
+fold <- seq(1, 50, by = 0.5)
+fig2 <- solveSteadyState(data.frame(frac_cl_bile = 1 / fold)) |>
+  dplyr::mutate(fold = fold) |>
+  tidyr::pivot_longer(c(Cc_ub, Cc_cb), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = dplyr::recode(species, Cc_ub = "Unconjugated", Cc_cb = "Conjugated"))
+ggplot(fig2, aes(fold, conc, colour = species)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(Unconjugated = "black", Conjugated = "red")) +
+  labs(x = "Fold reduction in biliary secretion rate", y = "Plasma bilirubin (mg/dL)", colour = NULL) +
+  theme_bw()
+```
+
+```{r figure3, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 3 of Levitt 2023: alcoholic cirrhosis, plasma UB and CB against 1/FR."}
+inv_fr <- seq(1, 40, by = 0.5)
+fig3 <- solveSteadyState(data.frame(fr_liver = 1 / inv_fr)) |>
+  dplyr::mutate(inv_fr = inv_fr)
+fig3 |>
+  tidyr::pivot_longer(c(Cc_ub, Cc_cb), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = dplyr::recode(species, Cc_ub = "Unconjugated", Cc_cb = "Conjugated")) |>
+  ggplot(aes(inv_fr, conc, colour = species)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(Unconjugated = "black", Conjugated = "red")) +
+  labs(x = "1 / functional impairment FR", y = "Plasma bilirubin (mg/dL)", colour = NULL) +
+  theme_bw()
+# Figure 3: the UB and CB curves cross near 1/FR = 6.5 at about 3.2 mg/dL.
+cross <- fig3 |> dplyr::filter(inv_fr > 2, Cc_cb > Cc_ub) |> dplyr::slice(1)
+stopifnot(cross$inv_fr >= 6, cross$inv_fr <= 7.5)
+```
+
+```{r figure4, fig.width = 6, fig.height = 4.5, fig.cap = "Replicates the model curve of Figure 4 of Levitt 2023: conjugated against total bilirubin in alcoholic cirrhosis."}
+ggplot(fig3, aes(bili_total, Cc_cb)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Total bilirubin (mg/dL)", y = "Conjugated bilirubin (mg/dL)") +
+  theme_bw()
+# Figure 4 ends near total 23.5 mg/dL, CB 12 mg/dL (FR = 0.025).
+end4 <- fig3 |> dplyr::filter(inv_fr == 40)
+stopifnot(abs(end4$bili_total - 23.5) < 0.5, abs(end4$Cc_cb - 12) < 0.2)
+```
+
+The dashed Hur and Park clinical regression in Figure 4 is not redrawn: the
+paper does not print its equation.
+
+# Assumptions and deviations
+
+* **Relaxation ODE over notional 1-dL pools.** The paper states the model only
+  at steady state ("It is assumed that the UB and CB concentrations are in a
+  steady state") and prints no plasma or hepatocyte volume. Each balance is
+  written as a concentration state changing at the net flux divided by a 1-dL
+  pool. The steady state does not depend on the pool sizes, so every number the
+  paper reports is reproduced, but the time axis is a numerical device: do not
+  read relaxation times, half-lives or dynamic responses from this model.
+  Solve to equilibrium (20 notional days is ample for the scenarios here) and
+  read the last time point.
+* **No IIV, no residual error.** The authors' model is deterministic and was set
+  by calculation and, for cirrhosis, by trial and error against a published
+  regression; there are no variance parameters to carry.
+* **Disease scenarios as fixed multipliers.** `fold_kin` (Table 5),
+  `frac_cl_ugt` (Table 4), `frac_cl_bile` (Table 3) and `fr_liver` (eqs. 15-16,
+  Table 6) are `fixed(1)` in `ini()` and are overridden to simulate a
+  pathology. Rotor syndrome (OATP absent) is simulated by setting `lvmax` to a
+  negligible value. `fr_liver` and `frac_cl_*` multiply each other where they
+  act on the same rate; the paper never combines them.
+* **States start at zero.** The model has no initial conditions; the
+  equilibrium is reached from any start (shown above).
+* **Printed Table 2 values.** The packaged parameters are the rounded Table 2
+  values (for example RMRP 495 rather than the 494.76 the derivation gives);
+  the derivation above confirms these to the printed precision.
+
+## Errata in the source
+
+* **Eq. 2 misprint.** Eq. 2 prints the passive flux as `P (UBp - CBp)`. Eqs. 7,
+  11 and 13 and the text ("proportional to the UB concentration difference
+  across the cell membrane") use `P (UBp - UBc)`, which is what the model
+  implements; the derivation of `P` (eq. 13) and the Rotor check only hold with
+  the UB gradient.
+* **Eq. 8 misprint.** Eq. 8 prints the CB uptake denominator as
+  `CBp + KCB + CBp KCB / KUB`. Eq. 1 gives `CBp + KCB + UBp KCB / KUB`
+  (competition by UB), and only that form returns the published `KUB` 1.382
+  mg/dL and `VM` 1296 mg/day from eq. 14; the printed form would give
+  `KUB` about 1.07 mg/dL and `VM` about 1057 mg/day. The model uses eq. 1.
+* **Table 3, RBile 0.02 row.** The printed CB of 12.9 mg/dL does not match the
+  model: the solve gives 11.2 mg/dL, and the paper's own Figure 2 ends at about
+  11.2 mg/dL at the 50-fold reduction. The text's "13 mg/dl seen in biliary
+  atresia" is the clinical target the row was meant to approach. The row's UB
+  (1.81) matches.
+* **Table 3, RBile 0.04 row.** Printed UB 1.58 against 1.55 simulated (2%); Figure 2
+  reads about 1.55 at the 25-fold reduction. Within the assertion tolerance and
+  left unflagged.
+* **Table 6, FR = 0.15 row.** The second column prints 0.1 for the VM and
+  RBile reduction; by eq. 15 it is FR = 0.15, and the row's UB 3.15 and CB 3.08
+  match FR = 0.15.
+* **Table 6, normal row.** The normal plasma CB is printed as 0.02 mg/dL;
+  Tables 2-5 and the model give 0.012 mg/dL.
+
+No erratum or correction notice is linked to this article in PubMed
+(checked 2026-12-12).
