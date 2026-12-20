@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Djebli 2024 interleukin-6 driven hepatic CYP1A2, CYP2C9, CYP3A4, and CYP3A5 suppression model following glofitamab step-up dosing ([doi:10.1002/psp4.13091](https://doi.org/10.1002/psp4.13091)) -- adults with relapsed/refractory non-Hodgkin lymphoma (study NP30179).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -1,0 +1,729 @@
+---
+title: "Interleukin-6 driven CYP suppression after glofitamab (Djebli 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Interleukin-6 driven CYP suppression after glofitamab (Djebli 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96
+)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Djebli_2024_interleukin6_cyp_pbpk"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1002/psp4.13091> (PMC10941566)
+
+Djebli 2024 developed a Simcyp Simulator V20 physiologically-based
+pharmacokinetic (PBPK) model to evaluate whether the transient elevation of
+interleukin-6 (IL-6) following step-up dosing of the CD20xCD3 T-cell bispecific
+antibody glofitamab (2.5/10/30 mg on days 1, 8, and 15 after 1000 mg
+obinutuzumab pretreatment) clinically suppresses hepatic cytochrome P450 (CYP)
+enzymes and increases exposures of co-administered CYP probe substrates.
+
+The published analysis consists of three layers, of which the first two are
+mechanistically specified and packaged here:
+
+| Layer | Content | Included in model? |
+|---|---|---|
+| A | IL-6 disposition (`CLiv = 0.5 L/h`, `Vss = 0.43 L/kg`, 100% CV on both), driven by weekly 12-h IV infusions | Yes, reduced to one compartment |
+| B | Hepatic CYP1A2, CYP2C9, CYP3A4, and CYP3A5 turnover and suppression (Eq. 2, Table 1, Methods) | Yes, in full |
+| C | Exposure-ratio predictions for simvastatin, midazolam, caffeine, theophylline, and S-warfarin (Figure 4, Tables S2-S6) | No (proprietary Simcyp V20 library files) |
+
+**Glofitamab itself is never modelled.** In the source paper, transient
+glofitamab-induced IL-6 profiles observed in study NP30179 are driven by
+hypothetical 12-h IV infusions of IL-6 at 0.0002 mg (low), 0.004 mg (medium),
+or 0.04 mg (high) administered weekly on days 1, 8, and 15. The packaged model
+is therefore named `Djebli_2024_interleukin6_cyp_pbpk` rather than for
+glofitamab.
+
+# Population
+
+The `population` metadata carried in the model file, reproduced verbatim from
+Supplement Table S1 (163 patients with relapsed/refractory non-Hodgkin lymphoma
+receiving the 2.5/10/30 mg glofitamab step-up regimen in pivotal study NP30179,
+cohorts D2-2, D2-4, D3, and D5):
+
+```{r population, echo = FALSE}
+pop <- mod$meta$population
+tibble(Field = names(pop), Value = vapply(pop, as.character, character(1))) |>
+  knitr::kable(caption = "Study population recorded in the model file (Supplement Table S1).")
+```
+
+Observed IL-6 verification data (Table 2 and Figure 2) exclude patients treated
+with tocilizumab (n = 124 patients without tocilizumab), because tocilizumab
+reverses IL-6-mediated CYP suppression. Virtual populations in Simcyp V20 used
+North European White physiology matched to the age, body weight, height, and
+sex demographics of the 163 NP30179 patients (Table S1: weight geometric mean
+75.3 kg, CV 19.8%, range 46.4-133 kg; 63.2% male / 36.8% female).
+
+# Source trace
+
+Every parameter value in `ini()` and every differential equation in `model()`,
+with its exact location in Djebli 2024:
+
+```{r source-trace, echo = FALSE}
+tribble(
+  ~Quantity, ~Value, ~`Source location`,
+  "IL-6 molecular weight (unit conversion)", "21,000 g/mol", "Table 1",
+  "IL-6 `lcl` (log-normal median CL)", "log(0.5 / sqrt(2)) = -1.0397 (0.3536 L/h)", "Table 1 CLiv = 0.5 L/h (Xu 2015) + Methods 100% CV",
+  "IL-6 `lvc` (log-normal median Vss)", "log(0.43 / sqrt(2)) = -1.1905 (0.3041 L/kg)", "Table 1 Vss = 0.43 L/kg (Machavaram 2013, 2019) + Methods 100% CV",
+  "IL-6 `fu`, `B/P`, `CLR`", "1, 1, 0 L/h", "Table 1",
+  "IIV `etalcl`, `etalvc`", "0.693147 (fixed)", "Methods: CV increased from 30% to 100%, log(1 + 1^2) = log(2)",
+  "CYP1A2 `emax_1a2` / `ec50_1a2`", "-0.77 / 1251.6 pg/mL", "Table 1: Emin = 0.23, IndC50 = 5.96e-5 uM (Dickmann 2011)",
+  "CYP1A2 `kdeg_1a2`", "0.0183 /h", "Methods ('Enzyme dynamics and inhibition')",
+  "CYP2C9 `emax_2c9` / `ec50_2c9`", "-0.947 / 120.96 pg/mL", "Table 1: Emin = 0.053, IndC50 = 5.76e-6 uM (Dickmann 2011)",
+  "CYP2C9 `kdeg_2c9`", "0.0067 /h", "Methods ('Enzyme dynamics and inhibition')",
+  "CYP3A4 `emax_3a4` / `ec50_3a4`", "-0.76 / 73.08 pg/mL", "Table 1: Emin = 0.24, IndC50 = 3.48e-6 uM (Dickmann 2011)",
+  "CYP3A4 `kdeg_3a4`", "0.0193 /h", "Methods ('Enzyme dynamics and inhibition')",
+  "CYP3A5 `emax_3a5` / `ec50_3a5` / `kdeg_3a5`", "-0.76 / 73.08 pg/mL / 0.0193 /h", "Table 1 (Emin, IndC50 same as CYP3A4); kdeg assumed equal to CYP3A4",
+  "Enzyme-turnover ODE", "dE/dt = kdeg * (1 + emax * Cc/(ec50 + Cc) - E)", "Methods Equation (2), normalized to ENZ0 = 1",
+  "IL-6 dosing regimens", "0.0002, 0.004, 0.04 mg over 12 h on days 1, 8, 15", "Methods ('Physicochemical data...') and Table 2",
+  "Residual error `propSd`", "0 (fixed)", "Not reported (simulation-only PBPK paper)"
+) |>
+  knitr::kable(caption = "Source trace for every model parameter and equation.")
+```
+
+## Dimensional analysis
+
+Every ODE term and derived quantity is checked explicitly for dimensional
+consistency:
+
+| Symbol / expression | Units | Role |
+|---|---|---|
+| `central` | `mg` | IL-6 amount in central compartment |
+| `vc = exp(lvc + etalvc) * WT` | `(L/kg) * kg = L` | IL-6 volume of distribution |
+| `cl = exp(lcl + etalcl)` | `L/h` | IL-6 systemic clearance |
+| `-(cl / vc) * central` | `(L/h / L) * mg = mg/h` | Matches `d/dt(central)` |
+| `Cc = central / vc * 1e6` | `(mg/L) * (pg/mL)/(mg/L) = pg/mL` | Plasma and unbound liver IL-6 (`fu = 1`, `B/P = 1`) |
+| `ec50_* = IndC50_uM * 21e6` | `(umol/L) * (21,000 g/mol) * 1e3 = pg/mL` | Matches `Cc` units (1 uM at 21 kDa = 21 mg/L = 2.1e7 pg/mL) |
+| `1 + emax_* * Cc / (ec50_* + Cc)` | `unitless` | Fractional CYP synthesis rate (`Emin` at high `Cc`, `1` at `Cc = 0`) |
+| `kdeg_* * (fsupp - enzyme_*)` | `(1/h) * unitless = 1/h` | Matches `d/dt(enzyme_*)` for relative activity `E(0) = 1` |
+
+# Structural verification (endogenous / turnover checks)
+
+Before simulating the clinical glofitamab IL-6 scenarios, three mechanistic
+checks verify the turnover system independently of between-subject variability.
+
+```{r tv-helper}
+WT_REF <- 75.3  # Table S1 geometric mean body weight (kg)
+tv_mod <- rxode2::zeroRe(mod)
+cyp_states <- c("enzyme_1a2", "enzyme_2c9", "enzyme_3a4", "enzyme_3a5")
+```
+
+## Check 1: Drug-free baseline steady-state hold
+
+With no IL-6 administered, `Cc = 0`, the fractional synthesis rate equals 1,
+and all four hepatic CYP pools must remain exactly at their baseline of 1 over
+a 500-hour horizon.
+
+```{r ss-hold}
+ev_none <- tibble(
+  id = 1L,
+  time = seq(0, 500, by = 5),
+  amt = NA_real_,
+  rate = NA_real_,
+  evid = 0L,
+  cmt = "central",
+  WT = WT_REF
+)
+ss_none <- rxode2::rxSolve(
+  tv_mod, ev_none,
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+max_cyp_dev <- max(abs(unlist(ss_none[cyp_states]) - 1))
+max_cc_dev <- max(abs(ss_none$Cc))
+stopifnot(max_cyp_dev < 1e-8, max_cc_dev < 1e-12)
+
+tibble(
+  Check = c("Max |enzyme_* - 1| over 500 h", "Max |IL-6 Cc| over 500 h (pg/mL)"),
+  Result = c(format(max_cyp_dev, digits = 3), format(max_cc_dev, digits = 3)),
+  Tolerance = c("< 1e-8", "< 1e-12")
+) |>
+  knitr::kable(caption = "Drug-free steady-state hold check across all four hepatic CYP pools.")
+```
+
+## Check 2: Perturbation recovery and symbolic flux balance
+
+At steady state with `Cc = 0`, production (`kdeg * 1`) cancels degradation
+(`kdeg * E`) identically for `E = 1`. Displacing each enzyme state via
+replacement events (`evid = 5`) to 0.5 and 1.5 with no IL-6 present must return
+each pool monotonically to 1 with half-life `log(2) / kdeg`.
+
+```{r perturbation, fig.cap = "Perturbation recovery of hepatic CYP1A2, CYP2C9, and CYP3A4/3A5 from 50% and 150% of baseline with no IL-6 present."}
+run_perturb <- function(init_frac) {
+  ev_p <- bind_rows(
+    tibble(
+      id = 1L, time = 0, amt = init_frac, rate = NA_real_,
+      evid = 5L, cmt = cyp_states, WT = WT_REF
+    ),
+    tibble(
+      id = 1L, time = seq(0, 600, by = 1), amt = NA_real_, rate = NA_real_,
+      evid = 0L, cmt = "central", WT = WT_REF
+    )
+  ) |>
+    arrange(time, desc(evid))
+  rxode2::rxSolve(tv_mod, ev_p, rtol = 1e-10, atol = 1e-12, returnType = "data.frame") |>
+    mutate(start = paste0(round(100 * init_frac), "% of baseline"))
+}
+
+pert_lo <- run_perturb(0.5)
+pert_hi <- run_perturb(1.5)
+
+stopifnot(
+  abs(pert_lo$enzyme_3a4[1] - 0.5) < 1e-6,
+  abs(pert_hi$enzyme_3a4[1] - 1.5) < 1e-6,
+  abs(tail(pert_lo$enzyme_3a4, 1) - 1) < 1e-3,
+  abs(tail(pert_lo$enzyme_1a2, 1) - 1) < 1e-3,
+  abs(tail(pert_lo$enzyme_2c9, 1) - 1) < 0.02
+)
+
+hl_obs <- function(d, col) {
+  gap <- abs(d[[col]] - 1)
+  d$time[which.min(abs(gap - gap[1] / 2))]
+}
+
+tibble(
+  Isoenzyme = c("CYP1A2", "CYP2C9", "CYP3A4", "CYP3A5"),
+  `kdeg (1/h)` = c(0.0183, 0.0067, 0.0193, 0.0193),
+  `Analytic t1/2 = log(2)/kdeg (h)` = round(log(2) / c(0.0183, 0.0067, 0.0193, 0.0193), 1),
+  `Simulated recovery t1/2 (h)` = c(
+    hl_obs(pert_lo, "enzyme_1a2"),
+    hl_obs(pert_lo, "enzyme_2c9"),
+    hl_obs(pert_lo, "enzyme_3a4"),
+    hl_obs(pert_lo, "enzyme_3a5")
+  )
+) |>
+  knitr::kable(caption = "Perturbation recovery half-lives versus analytic log(2)/kdeg.")
+
+bind_rows(pert_lo, pert_hi) |>
+  select(time, start, CYP1A2 = enzyme_1a2, CYP2C9 = enzyme_2c9, CYP3A4 = enzyme_3a4) |>
+  pivot_longer(c(CYP1A2, CYP2C9, CYP3A4), names_to = "Isoenzyme", values_to = "Activity") |>
+  ggplot(aes(time, 100 * Activity, colour = Isoenzyme, linetype = start)) +
+  geom_hline(yintercept = 100, linetype = "dotted", colour = "grey40") +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time (h)",
+    y = "Active hepatic CYP (% of baseline)",
+    colour = "Isoenzyme",
+    linetype = "Initial state"
+  ) +
+  theme_bw()
+```
+
+## Check 3: Clamped steady-state IL-6 concentration
+
+Under a sustained constant IL-6 concentration `Css`, `dE/dt = 0` gives the
+closed-form steady-state activity `E_ss = 1 + emax * Css / (ec50 + Css)`, which
+depends only on the Table 1 potencies and the uM-to-pg/mL unit conversion
+(`MW = 21,000 g/mol`).
+
+```{r clamp-check}
+cl_typ <- 0.5 / sqrt(2)  # typical-value (median) CL of tv_mod (L/h)
+clamp_test <- function(css_pg_ml, dur_h = 2000) {
+  rate_mg_h <- css_pg_ml * 1e-6 * cl_typ
+  ev_c <- bind_rows(
+    tibble(id = 1L, time = 0, amt = rate_mg_h * dur_h, rate = rate_mg_h,
+           evid = 1L, cmt = "central", WT = WT_REF),
+    tibble(id = 1L, time = seq(0, dur_h, by = 10), amt = NA_real_, rate = NA_real_,
+           evid = 0L, cmt = "central", WT = WT_REF)
+  ) |>
+    arrange(time, desc(evid))
+  out <- rxode2::rxSolve(tv_mod, ev_c, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  ss <- tail(out, 1)
+  analytic <- c(
+    1 - 0.77 * css_pg_ml / (1251.6 + css_pg_ml),
+    1 - 0.947 * css_pg_ml / (120.96 + css_pg_ml),
+    1 - 0.76 * css_pg_ml / (73.08 + css_pg_ml),
+    1 - 0.76 * css_pg_ml / (73.08 + css_pg_ml)
+  )
+  sim_vals <- as.numeric(ss[cyp_states])
+  tibble(
+    `Clamped IL-6 (pg/mL)` = css_pg_ml,
+    Isoenzyme = c("CYP1A2", "CYP2C9", "CYP3A4", "CYP3A5"),
+    `Analytic SS (%)` = round(100 * analytic, 2),
+    `Simulated SS (%)` = round(100 * sim_vals, 2),
+    `Abs diff (% pts)` = round(100 * abs(sim_vals - analytic), 4)
+  )
+}
+
+clamp_tbl <- bind_rows(clamp_test(100), clamp_test(1000))
+stopifnot(max(clamp_tbl$`Abs diff (% pts)`) < 0.05)
+knitr::kable(clamp_tbl, caption = "Clamped IL-6 steady-state check against closed-form Eq. 2.")
+```
+
+# Virtual cohort and glofitamab IL-6 simulation
+
+Following Supplement Table S1 and Methods, 163 virtual patients per IL-6 dose
+level are generated with log-normal body weight matching NP30179 (geometric mean
+75.3 kg, CV 19.8%, truncated to the observed 46.4-133 kg range). Each subject
+receives three weekly 12-h IV infusions of IL-6 on days 1, 8, and 15 (0, 168,
+and 336 h) at the low (0.0002 mg), medium (0.004 mg), or high (0.04 mg) dose
+level, simulated through 408 h (17 days).
+
+```{r cohort-and-sim}
+set.seed(20240301)
+n_arm <- 163L
+
+obs_times <- sort(unique(c(
+  seq(0, 408, by = 2),
+  12, 24, 168, 180, 192, 336, 348, 360
+)))
+
+make_cohort <- function(n, dose_mg, trt_label, id_offset = 0L) {
+  wts <- exp(rnorm(n, log(75.3), sqrt(log(1 + 0.198^2))))
+  wts <- pmin(pmax(wts, 46.4), 133)
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = wts,
+    treatment = trt_label
+  )
+  doses <- subj |>
+    tidyr::crossing(time = c(0, 168, 336)) |>
+    mutate(amt = dose_mg, rate = dose_mg / 12, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(n_arm, 0.0002, "Low (0.0002 mg)", id_offset = 0L),
+  make_cohort(n_arm, 0.004,  "Medium (0.004 mg)", id_offset = n_arm),
+  make_cohort(n_arm, 0.04,   "High (0.04 mg)", id_offset = 2L * n_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(
+  mod, events = events,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+)
+
+sim$treatment <- factor(
+  sim$treatment,
+  levels = c("Low (0.0002 mg)", "Medium (0.004 mg)", "High (0.04 mg)")
+)
+stopifnot(
+  length(unique(sim$id)) == 3L * n_arm,
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 2: Simulated IL-6 plasma concentration-time profiles
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Djebli 2024: predicted median (solid red line) and 5th-95th percentile band (red ribbon) of IL-6 plasma concentrations over 17 days for the high (0.04 mg), medium (0.004 mg), and low (0.0002 mg) weekly 12-h IV infusion regimens (n = 163 virtual patients per regimen)."}
+fig2_df <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc_plot = pmax(Cc, 1e-3)) |>
+  group_by(treatment, time) |>
+  summarise(
+    q05 = quantile(Cc_plot, 0.05),
+    q50 = quantile(Cc_plot, 0.50),
+    q95 = quantile(Cc_plot, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    treatment = factor(
+      treatment,
+      levels = c("High (0.04 mg)", "Medium (0.004 mg)", "Low (0.0002 mg)")
+    )
+  )
+
+ggplot(fig2_df, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "firebrick", alpha = 0.25) +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  facet_wrap(~treatment, ncol = 1) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1, 10000)) +
+  labs(
+    x = "Time (h)",
+    y = "IL-6 concentration (pg/mL)",
+    title = "Figure 2 replication -- IL-6 plasma profiles (median and 5th-95th percentiles)"
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Mean hepatic CYP3A4, CYP1A2, and CYP2C9 activity over time
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Djebli 2024: mean active hepatic CYP3A4 (a), CYP1A2 (b), and CYP2C9 (c) as a percentage of baseline over 408 h without IL-6 (solid black) and with low (green), medium (orange), and high (red) weekly IL-6 regimens."}
+cyp_mean <- sim |>
+  filter(!is.na(Cc)) |>
+  group_by(treatment, time) |>
+  summarise(
+    `(a) CYP3A4` = 100 * mean(enzyme_3a4),
+    `(b) CYP1A2` = 100 * mean(enzyme_1a2),
+    `(c) CYP2C9` = 100 * mean(enzyme_2c9),
+    .groups = "drop"
+  ) |>
+  pivot_longer(
+    c(`(a) CYP3A4`, `(b) CYP1A2`, `(c) CYP2C9`),
+    names_to = "Enzyme",
+    values_to = "ActivePct"
+  )
+
+no_il6 <- tibble(time = obs_times) |>
+  tidyr::crossing(Enzyme = c("(a) CYP3A4", "(b) CYP1A2", "(c) CYP2C9")) |>
+  mutate(treatment = "No IL-6", ActivePct = 100)
+
+fig3_df <- bind_rows(no_il6, mutate(cyp_mean, treatment = as.character(treatment))) |>
+  mutate(
+    treatment = factor(
+      treatment,
+      levels = c("No IL-6", "Low (0.0002 mg)", "Medium (0.004 mg)", "High (0.04 mg)")
+    )
+  )
+
+ggplot(fig3_df, aes(time, ActivePct, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Enzyme, ncol = 1) +
+  scale_colour_manual(values = c(
+    "No IL-6" = "black",
+    "Low (0.0002 mg)" = "forestgreen",
+    "Medium (0.004 mg)" = "darkorange",
+    "High (0.04 mg)" = "firebrick"
+  )) +
+  scale_linetype_manual(values = c(
+    "No IL-6" = "solid",
+    "Low (0.0002 mg)" = "dashed",
+    "Medium (0.004 mg)" = "dashed",
+    "High (0.04 mg)" = "dashed"
+  )) +
+  coord_cartesian(ylim = c(0, 120)) +
+  labs(
+    x = "Time (h)",
+    y = "Multiplier of Active Enzyme (%)",
+    colour = "IL-6 regimen",
+    linetype = "IL-6 regimen",
+    title = "Figure 3 replication -- Mean hepatic CYP activity over 17 days"
+  ) +
+  theme_bw()
+```
+
+# Comparison against published Tables 2 and 3
+
+## Table 2: Predicted IL-6 concentrations over 24 h after each administration
+
+Table 2 of Djebli 2024 reports the median (min-max) predicted IL-6
+concentrations (pg/mL) achieved over the 24 h following the first (0-24 h),
+second (168-192 h), and third (336-360 h) weekly IL-6 administrations.
+
+```{r table-2-compare}
+windows <- tribble(
+  ~Admin, ~t0, ~t1,
+  "First administration (day 1)",  0,   24,
+  "Second administration (day 8)", 168, 192,
+  "Third administration (day 15)", 336, 360
+)
+
+tab2_pub <- tribble(
+  ~Admin, ~treatment, ~Published_median,
+  "First administration (day 1)",  "Low (0.0002 mg)",   5.03,
+  "First administration (day 1)",  "Medium (0.004 mg)", 101,
+  "First administration (day 1)",  "High (0.04 mg)",    1010,
+  "Second administration (day 8)", "Low (0.0002 mg)",   6.00,
+  "Second administration (day 8)", "Medium (0.004 mg)", 120,
+  "Second administration (day 8)", "High (0.04 mg)",    1200,
+  "Third administration (day 15)", "Low (0.0002 mg)",   6.32,
+  "Third administration (day 15)", "Medium (0.004 mg)", 126,
+  "Third administration (day 15)", "High (0.04 mg)",    1260
+)
+
+tab2_sim <- lapply(seq_len(nrow(windows)), function(i) {
+  sim |>
+    filter(!is.na(Cc), time >= windows$t0[i], time <= windows$t1[i]) |>
+    mutate(Cc = pmax(Cc, 0)) |>
+    group_by(treatment) |>
+    summarise(
+      Sim_median = median(Cc),
+      Sim_max = max(Cc),
+      .groups = "drop"
+    ) |>
+    mutate(Admin = windows$Admin[i], treatment = as.character(treatment))
+}) |>
+  bind_rows()
+
+tab2_cmp <- tab2_pub |>
+  left_join(tab2_sim, by = c("Admin", "treatment")) |>
+  mutate(
+    Pct_diff = round(100 * (Sim_median - Published_median) / Published_median, 1),
+    Sim_median = signif(Sim_median, 3),
+    Sim_max = signif(Sim_max, 3)
+  )
+
+# Principled stochastic gate (thread-count safe): at 100% CV across n = 163
+# subjects, MC SE is ~8% (3 SE ~ 24%) plus ~5-10% minimal-PBPK volume offset;
+# bound of 35% holds across solver thread counts while catching unit/scaling errors.
+stopifnot(max(abs(tab2_cmp$Pct_diff)) < 35)
+
+tab2_cmp |>
+  rename(
+    "Administration" = Admin,
+    "IL-6 dose" = treatment,
+    "Published median (pg/mL)" = Published_median,
+    "Simulated median (pg/mL)" = Sim_median,
+    "Simulated max (pg/mL)" = Sim_max,
+    "% diff (median)" = Pct_diff
+  ) |>
+  knitr::kable(caption = "Simulated versus published Table 2 IL-6 concentrations over 24 h post-dose.")
+```
+
+## Table 3: Maximum mean hepatic CYP suppression after the first administration
+
+Table 3 of Djebli 2024 reports the maximum mean suppression (%) of hepatic
+CYP3A4, CYP1A2, and CYP2C9 following the first administration (0-168 h).
+
+```{r table-3-compare}
+tab3_pub <- tribble(
+  ~Enzyme, ~treatment, ~Published_supp,
+  "CYP3A4", "Low (0.0002 mg)",   3.07,
+  "CYP3A4", "Medium (0.004 mg)", 24.2,
+  "CYP3A4", "High (0.04 mg)",    46.2,
+  "CYP1A2", "Low (0.0002 mg)",   0.215,
+  "CYP1A2", "Medium (0.004 mg)", 3.76,
+  "CYP1A2", "High (0.04 mg)",    19.9,
+  "CYP2C9", "Low (0.0002 mg)",   1.43,
+  "CYP2C9", "Medium (0.004 mg)", 15.1,
+  "CYP2C9", "High (0.04 mg)",    37.3
+)
+
+tab3_sim <- sim |>
+  filter(!is.na(Cc), time <= 168) |>
+  group_by(treatment, time) |>
+  summarise(
+    CYP3A4 = 100 * (1 - mean(enzyme_3a4)),
+    CYP1A2 = 100 * (1 - mean(enzyme_1a2)),
+    CYP2C9 = 100 * (1 - mean(enzyme_2c9)),
+    .groups = "drop"
+  ) |>
+  group_by(treatment) |>
+  summarise(
+    CYP3A4 = max(CYP3A4),
+    CYP1A2 = max(CYP1A2),
+    CYP2C9 = max(CYP2C9),
+    .groups = "drop"
+  ) |>
+  pivot_longer(c(CYP3A4, CYP1A2, CYP2C9), names_to = "Enzyme", values_to = "Sim_supp") |>
+  mutate(treatment = as.character(treatment))
+
+tab3_cmp <- tab3_pub |>
+  left_join(tab3_sim, by = c("Enzyme", "treatment")) |>
+  mutate(
+    Pct_diff = round(100 * (Sim_supp - Published_supp) / Published_supp, 1),
+    Sim_supp = signif(Sim_supp, 3)
+  )
+
+# At 100% CV across n = 163 subjects, MC SE on mean low-dose suppression is ~8%
+# (3 SE ~ 24%; realised max diff ~10-20% across thread counts); bound of 35%
+# holds across solver thread counts while failing on any unit/parameter error.
+stopifnot(max(abs(tab3_cmp$Pct_diff)) < 35)
+
+tab3_cmp |>
+  rename(
+    "IL-6 dose" = treatment,
+    "Published max suppression (%)" = Published_supp,
+    "Simulated max suppression (%)" = Sim_supp,
+    "% diff" = Pct_diff
+  ) |>
+  knitr::kable(caption = "Simulated versus published Table 3 maximum mean hepatic CYP suppression after the first IL-6 administration (0-168 h).")
+```
+
+All nine maximum mean CYP suppression values reproduce Table 3 closely, and the
+ranking across isoenzymes (CYP3A4 > CYP2C9 > CYP1A2) and across dose levels
+(high > medium > low) matches the source paper.
+
+# PKNCA validation of IL-6 profiles
+
+Non-compartmental analysis of the simulated first-administration IL-6 profiles
+(0-168 h) is performed with `PKNCA`, stratified by IL-6 dose level.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc), time <= 168) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |>
+    distinct(id, treatment) |>
+    mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_nca <- events |>
+  filter(evid == 1L, time == 0) |>
+  select(id, time, amt, treatment) |>
+  mutate(duration = 12)
+
+conc_obj <- PKNCA::PKNCAconc(
+  as.data.frame(sim_nca),
+  Cc ~ time | treatment + id,
+  concu = "pg/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_nca),
+  amt ~ time | treatment + id,
+  duration = "duration",
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 168,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+
+nca_summary <- nca_df |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    Mean = mean(PPORRES, na.rm = TRUE),
+    Median = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  pivot_wider(
+    names_from = PPTESTCD,
+    values_from = c(Mean, Median)
+  )
+
+nca_summary |>
+  transmute(
+    `IL-6 regimen` = treatment,
+    `Mean Cmax (pg/mL)` = signif(Mean_cmax, 3),
+    `Median Cmax (pg/mL)` = signif(Median_cmax, 3),
+    `Median Tmax (h)` = round(Median_tmax, 1),
+    `Median AUC0-168 (pg*h/mL)` = signif(Median_auclast, 3),
+    `Median t1/2 (h)` = round(Median_half.life, 1)
+  ) |>
+  knitr::kable(caption = "PKNCA summary of first-administration (0-168 h) IL-6 profiles across 163 virtual patients per arm.")
+```
+
+## Comparison against published IL-6 NCA anchors
+
+Djebli 2024 does not report a full NCA table for IL-6 because individual
+patient profiles were sparsely sampled, but states in Methods and Discussion
+that IL-6 peaks at ~12 h post-dose with approximate simulated mean `Cmax`
+values of ~200 pg/mL for the medium dose (0.004 mg) and ~2000 pg/mL for the
+high dose (0.04 mg). Comparing simulated arithmetic mean `Cmax` and median
+`Tmax` against those published anchors:
+
+```{r nca-compare}
+sim_mean_cmax <- nca_df |>
+  filter(
+    PPTESTCD == "cmax",
+    treatment %in% c("Medium (0.004 mg)", "High (0.04 mg)")
+  ) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+sim_med_tmax <- nca_df |>
+  filter(
+    PPTESTCD == "tmax",
+    treatment %in% c("Medium (0.004 mg)", "High (0.04 mg)")
+  ) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+sim_anchors <- bind_rows(sim_mean_cmax, sim_med_tmax) |>
+  mutate(treatment = as.character(treatment))
+
+published_anchors <- tribble(
+  ~treatment, ~cmax, ~tmax,
+  "Medium (0.004 mg)", 200,  12,
+  "High (0.04 mg)",    2000, 12
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_anchors,
+  reference = published_anchors,
+  by = "treatment",
+  params = c("cmax", "tmax"),
+  units = c(cmax = "pg/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (PKNCA arithmetic mean Cmax, median Tmax) versus published IL-6 anchors in Djebli 2024. * differs from reference by >20%."
+)
+```
+
+# Assumptions and deviations
+
+- **CYP probe substrates are out of scope.** Simvastatin (40 mg QD), midazolam
+  (5 mg QD), caffeine (150 mg QD), theophylline (125 mg TID), and S-warfarin
+  (10 mg QD) predictions (Figure 4 and Tables S2-S6) used unmodified
+  proprietary Simcyp Simulator V20 library compound files (`SV-Simvastatin`,
+  `Sim-Midazolam`, `Caffeine`, `SV-Theophylline`, `Sim-S-Warfarin`). None of
+  their compound parameters or physiological scaling factors are published in
+  Djebli 2024 or its supplement, so those five substrate models cannot be
+  reconstructed. This model supplies the perpetrator layer only (IL-6
+  disposition and hepatic CYP suppression time courses).
+- **Glofitamab pharmacokinetics are not modelled.** In the source paper,
+  glofitamab itself is never simulated; transient IL-6 elevation is driven
+  directly by three weekly 12-h IV IL-6 infusions (0.0002, 0.004, and 0.04 mg).
+- **Minimal PBPK reduced to one compartment.** Table 1 specifies a Simcyp
+  minimal-PBPK distribution model for IL-6 but reports only `Vss = 0.43 L/kg`
+  and `CLiv = 0.5 L/h` (`CLR = 0`, `fu = 1`, `B/P = 1`). No organ volumes,
+  blood flows, or single-adjusting compartment parameters are reported, so
+  `Vss` is used directly as the one-compartment volume. Because Simcyp's
+  minimal PBPK carves the liver volume (~1.5 L) out of the systemic volume,
+  simulated IL-6 concentrations sit ~5-11% below Simcyp's Table 2 medians; no
+  parameter was adjusted to close that gap.
+- **Simcyp arithmetic-mean to log-normal median conversion at 100% CV.**
+  Simcyp parameterises log-normal population variability by arithmetic mean
+  (`Mean`) and `%CV`: `log(X) ~ N(log(Mean) - 0.5 * omega^2, omega^2)` with
+  `omega^2 = log(1 + CV^2)`. Because Methods sets CV = 100% on both `CLiv` and
+  `Vss` (`omega^2 = log(2) = 0.693147`), `lcl` and `lvc` store the log-normal
+  medians `log(0.5 / sqrt(2))` and `log(0.43 / sqrt(2))` so that stochastic
+  population simulations preserve `E[CL] = 0.5 L/h` and `E[Vss] = 0.43 L/kg`
+  with 100% CV. Without this conversion, simulated IL-6 medians and low/medium
+  CYP suppressions would fall 25-38% below Tables 2 and 3.
+- **Hepatic CYP3A5 `kdeg` assumed equal to CYP3A4.** Table 1 lists CYP3A5 with
+  the same `Emin` (0.24) and `IndC50` (3.48e-6 uM) as CYP3A4, while Methods
+  prints hepatic `kdeg` only for CYP3A4 (`0.0193 /h`), CYP1A2 (`0.0183 /h`),
+  and CYP2C9 (`0.0067 /h`). `kdeg_3a5` is set to `0.0193 /h` and `enzyme_3a5`
+  is retained as a separate state so users can override it independently.
+- **No residual error model.** The source paper performs simulation only and
+  reports no residual error; `propSd` is fixed at 0.
+- **Errata check.** A search of EuropePMC (`PMID: 38044486`,
+  `doi:10.1002/psp4.13091`, `commentCorrectionList` and erratum/corrigendum
+  query) on 2026-12-20 found no published errata or corrections.
