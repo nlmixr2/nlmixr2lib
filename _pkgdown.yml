@@ -3250,10 +3250,14 @@ navbar:
         href: articles/Jonsson_2015_edoxaban.html
       - text: "Edoxaban (Niebecker 2015)"
         href: articles/Niebecker_2015_edoxaban.html
+      - text: "Edoxaban (Song 2014)"
+        href: articles/Song_2014_edoxaban.html
       - text: "Edoxaban (Ueshima 2025)"
         href: articles/Ueshima_2025_edoxaban.html
       - text: "Edoxaban (Zou 2025)"
         href: articles/Zou_2025_edoxaban.html
+      - text: "Edoxaban bleeding (Song 2014)"
+        href: articles/Song_2014_edoxaban.html
       - text: "Efalizumab (Stein 2018)"
         href: articles/Stein_2018_mAb_nonlinear_PK.html
       - text: "Efalizumab cd11a qsp (Chetty 2014)"
@@ -14341,6 +14345,7 @@ articles:
   - articles/Solms_2019_rivaroxaban
   - articles/Solms_2020_BAY94_9027
   - articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide
+  - articles/Song_2014_edoxaban
   - articles/Song_2016_olmesartan_QTc
   - articles/Song_2017_vancomycin
   - articles/Song_2019_dexmedetomidine
