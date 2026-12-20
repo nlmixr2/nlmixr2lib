@@ -176,6 +176,13 @@ Grammar:
   canonical, because a bare `lcl` silently meaning "the male value" is the
   ambiguity the suffix removes. Only suffix what the paper estimated per
   subgroup; anything the fit shares keeps its bare name.
+- **Crossed strata.** When the paper estimates one value per cell of two
+  stratifiers (a 2 x 2 cell-means table), the level is the two registered
+  levels joined, in the order the stratifiers are listed in the source:
+  `lksyn_gfrbirth_nrf_surv` / `lksyn_gfrbirth_arf_died` (renal status x
+  survival, `Krzyzanski_2023_creatinine.R`). Each part must be a registered
+  level and the two must come from different stratifiers;
+  `.parseStratifiedName()` reports the stratifier as `"<s1> x <s2>"`.
 - **A level is not a metabolite, CL component or covariate-effect token.**
   The level vocabularies below are disjoint from `registeredMetabolites`
   (compartment-names.md) and `clComponents`; `tests/testthat/test-conventions.R` enforces it.
@@ -194,7 +201,8 @@ Level vocabulary per stratifier:
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs`, `rco`, `gpib` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
-| intervention period | `before`, `after` | entry below (the period indicator, e.g. `CONMED_ALBUMIN` = 0 / 1) |
+| renal status | `arf`, `nrf` | entry below (`DIS_ARF` = 1 / 0) |
+| survival | `died`, `surv` | entry below (`DEATH_NEONATAL` or another `DEATH_` indicator = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 | hyaluronidase co-administration | `hyaluronidase`, `nohyaluronidase` | entry below (`CONMED_HYALURONIDASE` = 1 / 0) |
 
@@ -206,7 +214,7 @@ therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02, the intervention-period stratifier 2026-12-10. A level that names a further assay of the same kind (another
+2026-12-02; renal status and survival 2026-12-10. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
 **stratifier** -- age band, centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
@@ -275,12 +283,19 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### hyaluronidase, nohyaluronidase (**hyaluronidase co-administration stratum levels**)
-- **Type:** stratum-level (hyaluronidase co-administration)
-- **Role:** Subgroup of a subcutaneous absorption parameter (absorption rate constant, bioavailability) estimated separately for SC doses given with recombinant human hyaluronidase PH20 (`hyaluronidase`, `CONMED_HYALURONIDASE` = 1) and without it (`nohyaluronidase`, `CONMED_HYALURONIDASE` = 0).
-- **Source aliases:** `kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP` / `no EDP`.
-- **Example models:** `Nolan_2024_crenezumab.R`, `Nolan_2024_tocilizumab.R`, `Nolan_2024_bococizumab.R`, `Nolan_2024_adalimumab.R`, `Nolan_2024_amivantamab.R` (`lka_nohyaluronidase` / `lka_hyaluronidase`, `lfdepot_nohyaluronidase` / `lfdepot_hyaluronidase`; Nolan 2024 Table 1 prints ka, kaPH20, F and FPH20 as separate values).
-- **Notes:** Ratified 2026-12-10. `hyaluronidase` is the lower-cased remainder of the selecting indicator `CONMED_HYALURONIDASE`, and `nohyaluronidase` its complement. Use the levels only when the source prints a value per subgroup; a source that estimates a factor on the no-hyaluronidase value keeps the reference parameter and a covariate effect on it (`e_edp_fdepot`, `e_edp_cl` in `Mahomed_2025_CAP256V2LS.R`). Not a route level: the covariate records the adjuvant, and the route is carried by the dosing compartment. Only this co-medication is ratified as a stratifier; another `CONMED_<X>` split needs its own ruling rather than reading `CONMED_<X>` as a family. A model whose only SC formulation includes hyaluronidase keeps the bare `lka` / `lfdepot` (the five other Nolan 2024 antibodies).
+### arf, nrf (**renal-status stratum levels**)
+- **Type:** stratum-level (renal status)
+- **Role:** Subgroup of a parameter estimated separately in subjects with acute renal failure / acute kidney injury (`arf`, `DIS_ARF` = 1) and with normal renal function (`nrf`, `DIS_ARF` = 0).
+- **Source aliases:** `ARF` / `NRF`; `AKI = 1` / `AKI = 0`.
+- **Example models:** `Zhang_2025_fluconazole.R` (`lcl_arf` / `lcl_nrf`), `Krzyzanski_2023_creatinine.R` (`lpna50_arf` / `lpna50_nrf`, `hill_arf` / `hill_nrf`, and crossed with survival in `lksyn_gfrbirth_<renal>_<survival>`).
+- **Notes:** Ratified 2026-12-10. `nrf` rather than `noarf`, keeping the spelling `Zhang_2025_fluconazole.R` already shipped. Chronic-impairment bands (`RENALIMP_*`) are not this stratifier.
+
+### died, surv (**survival stratum levels**)
+- **Type:** stratum-level (survival)
+- **Role:** Subgroup of a parameter estimated separately in subjects who died within an outcome window (`died`) and in those who survived it (`surv`), selected by a `DEATH_` indicator such as `DEATH_NEONATAL`. The window belongs to the indicator, not to the level.
+- **Source aliases:** `DEATH = 1` / `DEATH = 0`; `non-survivors` / `survivors`.
+- **Example models:** `Krzyzanski_2023_creatinine.R` (`lksyn_gfrbirth_nrf_surv`, `lksyn_gfrbirth_arf_surv`, `lksyn_gfrbirth_nrf_died`, `lksyn_gfrbirth_arf_died`, crossed with renal status).
+- **Notes:** Ratified 2026-12-10. An outcome-defined stratum; a model using it describes the subgroup, not a predictor available at dosing.
 
 ---
 
@@ -1970,6 +1985,41 @@ The form is valid only over the time span the source studied.
   - `TVPNA50`, `PNA50` -- Wu 2024 Eq. 4 and Table II.
 - **Example models:** `Kata_2025_ganciclovir_maturation.R` (founding example; `theta4` = 95.8 days, 95% CI 79.5-112), `Wu_2024_gfr_maturation.R` (`TVPNA50` = 34 days, power-scaled by gestational age).
 - **Notes:** Ratified by the maintainers 2026-09-11 with the Kata 2025 ganciclovir extraction, formalising the previously-informal usage already shipped in `Wu_2024_gfr_maturation.R`. Distinct from [[cl_t50]]: that half-time belongs to a clearance drifting with time on study or on treatment, whereas `pna50` is anchored to the subject's postnatal age, which is a property of the subject. A model may legitimately carry both. The `pna` anchor in the name is what keeps this out of the bare-`t50` namespace the `cl_time_` family forbids.
+
+### lksyn_gfrbirth, ksyn_gfrbirth (**canonical log-transformed creatinine synthesis rate relative to GFR at birth**)
+- **Type:** log-transformed-pk
+- **Role:** Ratio of the zero-order creatinine synthesis rate to the glomerular filtration rate at birth, in concentration units (mg/dL). It is the steady-state serum creatinine a neonate would have with no tubular back-flow and birth-level GFR, and is the identifiable combination when ksyn and GFR are not separately estimable from serum creatinine alone: `Cc <- (1 + q_uf) * ksyn_gfrbirth / gfr_gfrbirth`.
+- **Source aliases:** `ksyn/GFR0` -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.
+- **Example models:** `Krzyzanski_2023_creatinine.R` (cell means by renal status x survival, `lksyn_gfrbirth_nrf_surv` = log(0.631 mg/dL), ...).
+- **Notes:** Ratified 2026-12-10. Built from the registered tokens `ksyn` and `gfrbirth` (the GFR-at-birth stem of `Wu_2024_gfr_maturation.R`; see [[cl_pna0]]). Distinct from [[ksyn]] itself, which is an absolute rate.
+
+### lgfrmax_gfrbirth, gfrmax_gfrbirth (**canonical log-transformed steady-state GFR relative to GFR at birth**)
+- **Type:** log-transformed-pk
+- **Role:** Plateau of a postnatal glomerular-filtration-rate rise expressed relative to the GFR at birth (unitless, >= 1 for a rising GFR): `gfr_gfrbirth <- 1 + (gfrmax_gfrbirth - 1) * PNA^hill / (pna50^hill + PNA^hill)`.
+- **Source aliases:** `GFRss/GFR0` -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.
+- **Example models:** `Krzyzanski_2023_creatinine.R` (1.74).
+- **Notes:** Ratified 2026-12-10. Uses the `gfrmax` plateau stem of `Wu_2024_gfr_maturation.R`; the relative form exists because only the ratio is identifiable from serum creatinine.
+
+### lqmax_uf, qmax_uf (**canonical log-transformed peak tubular back-flow relative to urine flow**)
+- **Type:** log-transformed-pk
+- **Role:** Peak of a transient back-flow of creatinine (or drug) from the renal tubules to plasma, relative to the urine flow (unitless), in a Gaussian back-flow `q_uf <- qmax_uf * exp(-k_backflow^2 / 2 * (PNA - pnap)^2)` that raises serum creatinine by the factor `1 + q_uf`.
+- **Source aliases:** `Qmax/UF` -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.
+- **Example models:** `Krzyzanski_2023_creatinine.R` (0.575 at GA 34.2 weeks, fixed).
+- **Notes:** Ratified 2026-12-10. `uf` is the registered urine-flow token ([[luf]]).
+
+### lpnap, pnap (**canonical log-transformed postnatal age at the tubular back-flow peak**)
+- **Type:** log-transformed-pk
+- **Role:** Postnatal age (days) at which the Gaussian tubular back-flow `q_uf` peaks; partner of [[lqmax_uf]] and [[lk_backflow]].
+- **Source aliases:** `PNAp` -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.
+- **Example models:** `Krzyzanski_2023_creatinine.R` (2.42 days at GA 34.2 weeks, fixed).
+- **Notes:** Ratified 2026-12-10. Distinct from [[pna50]], the half-time of the GFR rise.
+
+### lk_backflow, k_backflow (**canonical log-transformed time-scale factor of a Gaussian tubular back-flow**)
+- **Type:** log-transformed-pk
+- **Role:** Inverse standard deviation (1/day) of the Gaussian tubular back-flow `q_uf <- qmax_uf * exp(-k_backflow^2 / 2 * (PNA - pnap)^2)`; it sets the width of the back-flow peak.
+- **Source aliases:** `K` -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.
+- **Example models:** `Krzyzanski_2023_creatinine.R` (0.709 1/day, fixed).
+- **Notes:** Ratified 2026-12-10. Not a first-order rate constant despite its units.
 
 ### age50_kel (**canonical chronological age at half of a fractional age effect on a parameter**)
 - **Type:** bare-pk

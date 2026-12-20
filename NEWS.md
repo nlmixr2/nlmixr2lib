@@ -2,7 +2,9 @@
 
 # development version
 
-- Add Jiang 2024 daraxonrasib (RMC-6236) blood/tumour PK, DUSP6 PD and tumour growth inhibition ([doi:10.1158/2159-8290.CD-24-0027](https://doi.org/10.1158/2159-8290.CD-24-0027)) -- mice bearing NCI-H441 and Capan-2 xenografts, with a projection to adults.
+- Add Krzyzanski 2023 serum creatinine ([doi:10.1208/s12248-023-00851-0](https://doi.org/10.1208/s12248-023-00851-0)) -- (near)term neonates with hypoxic-ischemic encephalopathy during and after therapeutic hypothermia.
+
+- `checkModelConventions()` reads a crossed stratum level, one cell of two stratifiers estimated jointly (`lksyn_gfrbirth_nrf_surv`), and the renal-status (`arf` / `nrf`) and survival (`died` / `surv`) stratum levels are registered.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
