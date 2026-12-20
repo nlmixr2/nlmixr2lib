@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Delavenne 2013 dabigatran PK/ECT with clarithromycin ([doi:10.1111/bcp.12055](https://doi.org/10.1111/bcp.12055)) -- healthy male volunteers.
+- Add Devasia 2021 177Lu-DOTATATE kidney time-activity ([doi:10.2967/jnumed.120.256255](https://doi.org/10.2967/jnumed.120.256255)) -- adults with neuroendocrine tumors imaged by SPECT/CT after peptide receptor radionuclide therapy (registers the parameter `ltiainv_kidney`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
