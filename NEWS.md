@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Krzyzanski 2023 dexamethasone and betamethasone maternal-fetal mPBPK ([doi:10.1002/psp4.12899](https://doi.org/10.1002/psp4.12899)) -- parturient women and their fetuses (meta-analysis of 13 published studies; IV, IM and oral antenatal corticosteroids).
+- Add Kuan 2021 metformin ([doi:10.1371/journal.pone.0246247](https://doi.org/10.1371/journal.pone.0246247)) -- adults with creatinine clearance 9.5-167 mL/min, including type 2 diabetes with stage 4 CKD.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
