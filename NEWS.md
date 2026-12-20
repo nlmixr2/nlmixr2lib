@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Wang 2021 meropenem ([doi:10.3389/fphar.2021.699191](https://doi.org/10.3389/fphar.2021.699191)) -- septic children receiving extracorporeal life support (VA-ECMO and/or CVVHDF); registers `sieving` and `qeff_wt` in `parameter-names.md`.
-
-- Add `cl.last` and `cl.all` labels to `ncaParamLabel()`.
+- Add Xiong 2021 infliximab ([doi:10.1002/cpt.2148](https://doi.org/10.1002/cpt.2148)) -- children and young adults with Crohn's disease on real-world infliximab dosing (REFINE cohort).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
