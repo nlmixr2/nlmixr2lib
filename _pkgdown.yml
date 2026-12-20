@@ -6296,6 +6296,8 @@ navbar:
         href: articles/Pokorna_2024_meropenem.html
       - text: "Meropenem (Rancic 2024)"
         href: articles/Rancic_2024_meropenem.html
+      - text: "Meropenem (Robatel 2003)"
+        href: articles/Robatel_2003_meropenem.html
       - text: "Meropenem (Rolsma 2025)"
         href: articles/Rolsma_2025_betalactams_cysticfibrosis.html
       - text: "Meropenem (RomanoAguilar 2022)"
@@ -14051,6 +14053,7 @@ articles:
   - articles/Rini_2013_axitinib
   - articles/Rizk_2018_relebactam
   - articles/Robarge_2017_efavirenz
+  - articles/Robatel_2003_meropenem
   - articles/Robbie_2012_palivizumab
   - articles/Roberts_2011_vancomycin
   - articles/Roberts_2016_topotecan
