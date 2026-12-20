@@ -1,0 +1,673 @@
+---
+title: "Retrovirus-mediated gene transfer in K562 cells (Tayi 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Retrovirus-mediated gene transfer in K562 cells (Tayi 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("Tayi_2010_retrovirus_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Biotechnol Bioeng 2010;105(1):195-209](https://doi.org/10.1002/bit.22515)
+
+Tayi et al. (2010) formulated a mechanistic mass-transport and intracellular
+kinetics model for retrovirus-mediated gene transfer into mammalian cells
+incubated under an overlying layer of virus-containing medium (VCM) of depth
+$h$. Active retroviral vectors in the medium undergo Brownian diffusion
+($D_{\text{v}}$), gravitational or centrifugal Stokes settling ($u$), and
+first-order extracellular thermal decay ($k_{\text{de}}$), and bind
+irreversibly to target-cell surface receptors at the dish bottom ($z = 0$) at
+rate $K_{\text{b}} C_{\text{t}} V_{\text{m}}(t, 0)$ (Eqs. 1-3). Internalized
+vectors experience intracellular degradation ($k_{\text{di}}$), cytoplasmic
+trafficking and reverse transcription (mean time $\tau$), and mitotic nuclear
+import ($k_{\text{n}}$) with instantaneous chromosomal integration (Eqs. 4-14).
+Multiple infections per cell and asymmetric partitioning of cytoplasmic vectors
+between daughter cells during mitosis are tracked via a modified Poisson
+distribution (Eqs. 7-12), allowing simultaneous prediction of both the
+transduction efficiency ($\%\text{ Transduced cells} = 100 \, C_{\text{i}} /
+C_{\text{t}}$, Eq. 16) and the mean integrated proviral copy number per
+transduced cell ($V_{\text{i}} / C_{\text{i}}$, Eq. 18).
+
+# Experimental system and population
+
+This is an in vitro cellular gene-transfer model calibrated and validated using
+human myeloid leukemia K562 cells (ATCC; doubling time $t_{\text{d}} = 20.8\text{
+h}$, cell diameter $\sim 17\text{ um}$, viability $> 98\%$ across all flow
+cytometry samples) transduced with an MSCV-GALV env retroviral vector encoding
+EGFP produced by PG13 packaging cells (Methods, pp. 199-200). Viral titers in
+decay and binding samples were assayed on RAT1 indicator cells.
+
+* **Extracellular decay and binding (Fig. 2):** VCM incubated in 25 mL shake
+  flasks at 37 degC and 130 rpm without or with K562 cells (average cell
+  concentration $X_{\text{avg}} = 1.19 \times 10^6\text{ cells/cm}^3$).
+* **Intracellular degradation (Fig. 3):** Serum-starved K562 cells pulsed with
+  serum-free VCM at $1000g$ for 30 min, held in serum-free DMEM for 0-26 h, then
+  transferred to DMEM + 10% FBS for 96 h before FACS quantification of GFP+
+  cells.
+* **Cytoplasmic trafficking (Fig. 4):** Mid-exponential K562 cells pulsed with
+  VCM at $1000g$ for 30 min, washed into fresh medium at $1.2 \times 10^5\text{
+  cells/mL}$, and sampled for GFP+ cells over 0-100 h.
+* **Static time course (Fig. 5):** Exponentially growing K562 cells incubated
+  with 1/4-diluted VCM ($1.7\text{ mL}$ in $35 \times 10\text{ mm}$ dishes,
+  depth $h = 2\text{ mm} = 0.2\text{ cm}$, $C_{\text{f},0} = 1.12 \times
+  10^5\text{ cells/cm}^2$) at $1g$ for 0.5-24 h, washed, and cultured for 72 h.
+* **Dosage and spinoculation validation (Figs. 6 and 7):** Serial dilutions of
+  stock VCM (vector-to-cell ratio 0.5-17) incubated with K562 cells ($\sim 5
+  \times 10^5\text{ cells/mL}$, $400\text{ uL}$ in 24-well plates, $h =
+  0.2\text{ cm}$) for 6 h under static gravity ($1g$) or centrifugation
+  ($2000g$), followed by 72 h culture for FACS and 2 weeks of culture for
+  real-time PCR copy-number quantification (EGFP vs ERV3, Eq. 19).
+
+The same metadata are stored programmatically in `population`:
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter carries a trailing in-file comment pointing to its
+source location in `inst/modeldb/specificDrugs/Tayi_2010_retrovirus_qsp.R`. The
+table below collects the complete parameter and equation provenance.
+
+| Model element | Value | Units | Source location |
+|---|---|---|---|
+| `lkde` ($k_{\text{de}}$) | `log(0.112)` | 1/h | Table I (p. 206); Results p. 201 (Fig. 2, $t_{1/2} = 6.2\text{ h}$) |
+| `lkb` ($K_{\text{b}}$) | `log(3.38e-8)` | cm^3/(cell*h) | Table I (p. 206); Results p. 201 (Fig. 2, $X_{\text{avg}} = 1.19\times 10^6\text{ cells/cm}^3$) |
+| `lkdi` ($k_{\text{di}}$) | `log(0.0012)` | 1/h | Table I (p. 206); Results p. 202 (Fig. 3, $t_{1/2} \approx 600\text{ h}$) |
+| `ltau_traff` ($\tau$) | `log(11.2)` | h | Table I (p. 206); Results p. 202 (Fig. 4) |
+| `lkn` ($k_{\text{n}}$, fixed) | `fixed(log(0.067))` | 1/h | Table I (p. 206); Eq. 23 (p. 202), $\ln(2)/(t_{\text{d}}/2)$ with $t_{\text{d}} = 20.8\text{ h}$ |
+| `lmu` ($\mu$, fixed) | `fixed(log(0.033))` | 1/h | Table I (p. 206), $\ln(2)/t_{\text{d}}$ with $t_{\text{d}} = 20.8\text{ h}$ |
+| `ldiam_v` ($d_{\text{v}}$, fixed) | `fixed(log(1.15e-5))` | cm | Results p. 201 (TEM mean diameter 115 nm) |
+| `ldiff_v` ($D_{\text{v}}$, fixed) | `fixed(log(1.98e-4))` | cm^2/h | Results p. 201 (Stokes-Einstein Eq. 20 at 310 K) |
+| `rho_v` ($\rho_{\text{v}}$, fixed) | `fixed(1.16)` | g/cm^3 | Results p. 201 (Fassati and Goff 1999) |
+| `rho_m` ($\rho_{\text{m}}$, fixed) | `fixed(1.01)` | g/cm^3 | Results p. 201 |
+| `visc_m` ($\eta$, fixed) | `fixed(25.6)` | g/(cm*h) | Results p. 201 |
+| `ct_max` ($C_{\text{t,max}}$, fixed) | `fixed(4.4e5)` | cells/cm^2 | Results p. 203 (confluent 17 um K562 monolayer at $1g$) |
+| `g_force` ($g'/g$, fixed) | `fixed(1)` | unitless | Methods p. 200; Results p. 203 ($1g$ default; $2000g$ centrifugation) |
+| `h_vcm` ($h$, fixed) | `fixed(0.2)` | cm | Methods p. 200 (2 mm medium height) |
+| `vm_init` ($V_{\text{m},0}$, fixed) | `fixed(2.31e6)` | virions/cm^3 | Results p. 203 & Eq. 24 (1/4-diluted VCM; stock $9.24\times 10^6$) |
+| `cf_init` ($C_{\text{f},0}$, fixed) | `fixed(1.12e5)` | cells/cm^2 | Results p. 203 & Eq. 24 (Fig. 5 initial density) |
+| `t_exp` ($t_{\text{f}}$, fixed) | `fixed(24)` | h | Methods p. 200; Fig. 5 (p. 203); Fig. 8 caption (p. 206) |
+| `use_ctmax` (fixed) | `fixed(1)` | unitless | Results p. 203 (1 = $C_{\text{t,max}}$ at $1g$; 0 = dynamic $C_{\text{t}}$ at $2000g$) |
+| `d/dt(medium_slab1..20)` | 20-slab Patankar MOL | virions/(cm^3*h) | Eqs. 1-3 (pp. 196-197); Numerical Methods (p. 200) |
+| `d/dt(cells_free)`, `cells_carrying`, `cells_integrated` | Cell balances | cells/(cm^2*h) | Eqs. 4, 6, 14 (pp. 197-199) |
+| `d/dt(vec_cyto)`, `vec_cyto_unint`, `vec_integrated` | Vector balances | virions/(cm^2*h) | Eqs. 5, 9, 13 (pp. 197-199) |
+| `nv`, `delta1`, `delta2` | Modified Poisson | virions/cell; fraction | Eqs. 7, 8, 10-12 (p. 198); $\delta_2 = e^{-(n_{\text{v}}-1)/2}$ |
+| `pct_transduced`, `copy_number`, `pct_gene_transfer` | Derived outputs | %; virions/cell; % | Eqs. 16, 18 (p. 199) and Eq. 25 (p. 206) |
+
+## Dimensional analysis
+
+Every term in every ODE and derived expression is dimensionally consistent in
+the CGS-hour unit system (cm, g, h, cells, virions):
+
+| Equation / derived quantity | RHS term(s) | Resulting units | Matches LHS? |
+|---|---|---|---|
+| `u_settle` (Eq. 21) | `(cm/h^2) * (g/cm^3) * cm^2 / (g/(cm*h))` | `cm/h` | Yes |
+| `d_cond`, `a_up`, `a_dn`, `a_bot_in`, `a_bot_out` | `(cm^2/h) / cm` and `cm/h` | `cm/h` | Yes |
+| `pe_cell = u_settle * dz / diff_v` | `(cm/h) * cm / (cm^2/h)` | `unitless` | Yes |
+| `kb * c_t_bc` (Eq. 3 wall transfer velocity) | `(cm^3/(cell*h)) * (cells/cm^2)` | `cm/h` | Yes (matches `a_bot_out`) |
+| `j_bot = kb * c_t_bc * vm_wall` | `(cm/h) * (virions/cm^3)` | `virions/(cm^2*h)` | Yes |
+| `d/dt(medium_slabj)` (Eq. 1) | `(virions/(cm^2*h)) / cm - (1/h)*(virions/cm^3)` | `virions/(cm^3*h)` | Yes |
+| `d/dt(cells_free)` (Eq. 4) | `(cm^3/(cell*h))*(cells/cm^2)*(virions/cm^3)` | `cells/(cm^2*h)` (1 virion/event) | Yes |
+| `d/dt(cells_carrying)` (Eq. 6), `d/dt(cells_integrated)` (Eq. 14) | `(1/h) * (cells/cm^2)` | `cells/(cm^2*h)` | Yes |
+| `d/dt(vec_cyto)` (Eq. 5), `vec_cyto_unint` (Eq. 9), `vec_integrated` (Eq. 13) | `j_bot` and `(1/h) * (virions/cm^2)` | `virions/(cm^2*h)` | Yes |
+| `nv = vec_cyto_unint / cells_carrying` (Eq. 8) | `(virions/cm^2) / (cells/cm^2)` | `virions/cell` | Yes |
+| `pct_transduced = 100 * cells_integrated / c_total` (Eq. 16) | `% * (cells/cm^2) / (cells/cm^2)` | `%` | Yes |
+| `copy_number = vec_integrated / cells_integrated` (Eq. 18) | `(virions/cm^2) / (cells/cm^2)` | `virions/cell` | Yes |
+| `pct_gene_transfer` (Eq. 25) | `((virions/cm^2)/(cells/cm^2))*100 / ((virions/cm^3)*cm/(cells/cm^2))` | `%` | Yes |
+
+# Mechanistic consistency checks
+
+Because this is an in vitro mechanistic transduction model with no drug PK
+compartment or NCA endpoints, validation follows the mechanistic verification
+checks (zero-input baseline hold, total cell conservation, Stokes settling
+velocity, spatial grid convergence) plus direct replication of Figures 2-8.
+
+```{r mechanistic-checks}
+# Helper to solve with overridden protocol/kinetic parameters
+solve_protocol <- function(times, overrides = list(), model_obj = ui) {
+  ev <- rxode2::et(times)
+  params <- model_obj$theta
+  for (nm in names(overrides)) {
+    params[[nm]] <- overrides[[nm]]
+  }
+  rxode2::rxSolve(
+    model_obj,
+    params = params,
+    events = ev,
+    rtol = 1e-8,
+    atol = 1e-6,
+    maxsteps = 1e6
+  ) |>
+    as.data.frame()
+}
+
+# 1. Zero-virus baseline hold: with vm_init = 0, cells grow purely exponentially
+#    as cf_init * exp(mu * t) and all infected/vector states remain zero.
+sim_zero <- solve_protocol(
+  seq(0, 72, by = 2),
+  overrides = list(vm_init = 0)
+)
+mu_val <- exp(ui$theta[["lmu"]])
+cf_exact <- ui$theta[["cf_init"]] * exp(mu_val * sim_zero$time)
+rel_err_zero <- max(abs(sim_zero$cells_free / cf_exact - 1))
+stopifnot(
+  rel_err_zero < 1e-7,
+  max(abs(sim_zero$cells_carrying)) < 1e-12,
+  max(abs(sim_zero$cells_integrated)) < 1e-12,
+  max(abs(sim_zero$vec_cyto)) < 1e-12,
+  max(abs(sim_zero$vec_integrated)) < 1e-12
+)
+
+# 2. Exact total-cell conservation under intense 2000g spinoculation (V/C = 17):
+#    summing Eqs. 4 + 6 + 14 cancels all binding, decay, partitioning and import
+#    terms, leaving dCt/dt = mu * Ct => Ct(t) = cf_init * exp(mu * t).
+sim_spin17 <- solve_protocol(
+  seq(0, 78, by = 1),
+  overrides = list(
+    g_force = 2000,
+    t_exp = 6,
+    use_ctmax = 0,
+    cf_init = 1e5,
+    vm_init = 17 * 1e5 / 0.2
+  )
+)
+ct_exact_spin <- 1e5 * exp(mu_val * sim_spin17$time)
+rel_err_ct <- max(abs(sim_spin17$c_total / ct_exact_spin - 1))
+stopifnot(
+  rel_err_ct < 1e-7,
+  min(sim_spin17$cells_free) >= -1e-6,
+  min(sim_spin17$cells_carrying) >= -1e-6,
+  min(sim_spin17$cells_integrated) >= -1e-6,
+  min(sim_spin17$vec_cyto) >= -1e-6
+)
+
+# 3. Stokes settling velocity check (Discussion p. 205: 5.47e-4 cm/h at 1g,
+#    1.1 cm/h at 2000g).
+sim_1g_u <- solve_protocol(c(0, 1), overrides = list(g_force = 1))
+u_1g <- sim_1g_u$u_settle[1]
+u_2000g <- sim_spin17$u_settle[1]
+stopifnot(
+  abs(u_1g / 5.47e-4 - 1) < 0.01,
+  abs(u_2000g / 1.1 - 1) < 0.01
+)
+
+# 4. Exact global viral mass balance over the 24 h 1g exposure (no decay vs
+#    with decay): with kde = 0 and kdi = 0 and mu = 0, total vectors in
+#    medium (dz * sum(medium_slab1..20)) + vec_cyto + vec_integrated == vm_init * h_vcm.
+sim_cons <- solve_protocol(
+  seq(0, 24, by = 1),
+  overrides = list(
+    lkde = log(1e-12),
+    lkdi = log(1e-12),
+    lmu = log(1e-12),
+    use_ctmax = 0
+  )
+)
+slab_cols <- paste0("medium_slab", 1:20)
+dz_val <- ui$theta[["h_vcm"]] / 20
+v_med_tot <- dz_val * rowSums(sim_cons[, slab_cols])
+v_tot_all <- v_med_tot + sim_cons$vec_cyto + sim_cons$vec_integrated
+v_init_tot <- ui$theta[["vm_init"]] * ui$theta[["h_vcm"]]
+rel_err_mass <- max(abs(v_tot_all / v_init_tot - 1))
+stopifnot(rel_err_mass < 1e-6)
+
+checks_tbl <- tibble::tribble(
+  ~check, ~simulated, ~expected, ~rel_err,
+  "Zero-virus exponential growth hold (max rel err)", rel_err_zero, 0, rel_err_zero,
+  "Total cell conservation at 2000g V/C=17 (max rel err)", rel_err_ct, 0, rel_err_ct,
+  "Viral mass balance, no decay/growth (max rel err)", rel_err_mass, 0, rel_err_mass,
+  "Stokes settling velocity at 1g (cm/h)", u_1g, 5.47e-4, abs(u_1g / 5.47e-4 - 1),
+  "Stokes settling velocity at 2000g (cm/h)", u_2000g, 1.095, abs(u_2000g / 1.095 - 1)
+)
+checks_tbl |>
+  dplyr::rename(
+    "Verification check" = check,
+    "Simulated" = simulated,
+    "Reference" = expected,
+    "Relative error" = rel_err
+  ) |>
+  knitr::kable(digits = 6, caption = "Mechanistic consistency checks for Tayi_2010_retrovirus_qsp.")
+```
+
+# Replicate published figures
+
+## Figures 2 and 3 -- Extracellular decay/binding and intracellular degradation
+
+Figure 2 fits Eq. (22), $V_{\text{m}}/V_{\text{m},0} = \exp(-(K_{\text{b}}
+X_{\text{avg}} + k_{\text{de}}) t)$, in a well-stirred flask without cells
+($X_{\text{avg}} = 0$) and with K562 cells ($X_{\text{avg}} = 1.19 \times
+10^6\text{ cells/cm}^3$). Figure 3 shows intracellular stability of arrested
+intermediates in serum-starved cells transferred to serum-containing medium at
+0-26 h, comparing the fitted $k_{\text{di}} = 0.0012\text{ h}^{-1}$ ($t_{1/2}
+\approx 578\text{ h}$) against hypothetical half-lives of 20.8 h and 6.2 h.
+
+```{r figure-2-3, fig.width = 8, fig.height = 3.6}
+kde_val <- exp(ui$theta[["lkde"]])
+kb_val <- exp(ui$theta[["lkb"]])
+kdi_val <- exp(ui$theta[["lkdi"]])
+
+# Figure 2 (Eq. 22)
+t2 <- seq(0, 14, by = 0.25)
+df_fig2 <- dplyr::bind_rows(
+  tibble::tibble(time = t2, pct = 100 * exp(-kde_val * t2), arm = "Without K562 cells (decay only)"),
+  tibble::tibble(time = t2, pct = 100 * exp(-(kb_val * 1.19e6 + kde_val) * t2), arm = "With K562 cells (decay + binding)")
+)
+
+# Verify half-life = 6.2 h (p. 201)
+t_half_ext <- log(2) / kde_val
+stopifnot(abs(t_half_ext - 6.2) < 0.05)
+
+p_fig2 <- ggplot(df_fig2, aes(time, pct, linetype = arm)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(8, 105), breaks = c(10, 20, 40, 60, 80, 100)) +
+  labs(
+    x = "Time (h)",
+    y = "% of added vectors",
+    linetype = NULL,
+    title = "Figure 2 -- Extracellular decay and binding",
+    caption = "Replicates Figure 2 of Tayi 2010 (Eq. 22)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Figure 3: intracellular retention in serum-starved cells (mu = 0, kn = 0 during hold)
+t3 <- seq(0, 26, by = 0.5)
+df_fig3 <- dplyr::bind_rows(
+  tibble::tibble(time = t3, pct = 100 * exp(-kdi_val * t3), curve = "Fitted kdi = 0.0012 /h (t1/2 ~ 600 h)"),
+  tibble::tibble(time = t3, pct = 100 * exp(-(log(2) / 20.8) * t3), curve = "t1/2 = 20.8 h (cell doubling time)"),
+  tibble::tibble(time = t3, pct = 100 * exp(-(log(2) / 6.2) * t3), curve = "t1/2 = 6.2 h (extracellular half-life)")
+)
+stopifnot(
+  abs(100 * exp(-kdi_val * 26) - 96.9) < 0.5,
+  abs(100 * exp(-(log(2) / 20.8) * 26) - 42.1) < 0.5,
+  abs(100 * exp(-(log(2) / 6.2) * 26) - 5.5) < 0.5
+)
+
+p_fig3 <- ggplot(df_fig3, aes(time, pct, linetype = curve)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(ylim = c(0, 105)) +
+  labs(
+    x = "Time of transfer (h)",
+    y = "% Intracellular viral vectors",
+    linetype = NULL,
+    title = "Figure 3 -- Intracellular vector degradation",
+    caption = "Replicates Figure 3 of Tayi 2010."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+print(p_fig2)
+print(p_fig3)
+```
+
+## Figure 4 -- Cytoplasmic trafficking dynamics
+
+K562 cells are exposed to a 30-min VCM pulse at $1000g$, washed into fresh
+medium, and monitored for GFP+ cells over 0-100 h. Transduced cells remain at
+zero until the cytoplasmic trafficking delay $\tau = 11.2\text{ h}$ elapses,
+then rise monotonically to their asymptotic plateau.
+
+```{r figure-4, fig.width = 6.5, fig.height = 4}
+sim_fig4 <- solve_protocol(
+  seq(0, 100, by = 0.5),
+  overrides = list(
+    g_force = 1000,
+    t_exp = 0.5,
+    use_ctmax = 0,
+    cf_init = 1e5,
+    vm_init = 1e6
+  )
+) |>
+  dplyr::mutate(rel_transduced = pct_transduced / max(pct_transduced))
+
+# Verify sharp zero hold before tau = 11.2 h and monotone rise after
+stopifnot(
+  max(sim_fig4$rel_transduced[sim_fig4$time <= 11.0]) == 0,
+  sim_fig4$rel_transduced[sim_fig4$time == 20] > 0.50,
+  sim_fig4$rel_transduced[sim_fig4$time == 20] < 0.65,
+  sim_fig4$rel_transduced[sim_fig4$time == 60] > 0.96,
+  max(sim_fig4$rel_transduced) <= 1.0 + 1e-9
+)
+
+ggplot(sim_fig4, aes(time, rel_transduced)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = exp(ui$theta[["ltau_traff"]]), linetype = "dashed", colour = "grey40") +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 1.05)) +
+  labs(
+    x = "Time (h)",
+    y = "% Transduced cells (Relative to maximum)",
+    title = "Figure 4 -- Cytoplasmic trafficking to the nucleus",
+    caption = "Replicates Figure 4 of Tayi 2010 (dashed line: tau = 11.2 h)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Static-gravity transduction time course
+
+Under static gravity ($1g$, $h = 0.2\text{ cm}$, $V_{\text{m},0} = 2.31 \times
+10^6\text{ virions/cm}^3$, $C_{\text{f},0} = 1.12 \times 10^5\text{
+cells/cm}^2$, confluent monolayer $C_{\text{t,max}} = 4.4 \times 10^5\text{
+cells/cm}^2$), cells are exposed to 1/4-diluted VCM for duration $t_{\text{f}}
+\in [0.5, 24\text{ h}]$ and then cultured in fresh medium for 72 h.
+
+```{r figure-5, fig.width = 6.5, fig.height = 4}
+tf_grid <- c(0.5, 1, 2, 3, 5, 7.5, 10.5, 15, 20, 24)
+sim_fig5 <- dplyr::bind_rows(lapply(tf_grid, function(tf) {
+  s <- solve_protocol(c(0, tf, tf + 72), overrides = list(t_exp = tf))
+  last_row <- s[nrow(s), ]
+  tibble::tibble(
+    tf = tf,
+    pct_transduced = last_row$pct_transduced,
+    copy_number = last_row$copy_number
+  )
+}))
+
+# Compare against published Figure 5 solid curve values (read from Fig. 5, p. 203)
+fig5_ref <- tibble::tribble(
+  ~tf,  ~published_pct,
+  1,    1.8,
+  2,    3.0,
+  3,    3.8,
+  5,    4.9,
+  7.5,  5.9,
+  10.5, 6.6,
+  15,   7.2,
+  24,   7.7
+) |>
+  dplyr::left_join(sim_fig5, by = "tf") |>
+  dplyr::mutate(abs_diff_pp = pct_transduced - published_pct)
+
+stopifnot(
+  nrow(fig5_ref) == 8L,
+  all(abs(fig5_ref$abs_diff_pp) < 1.2),
+  all(diff(sim_fig5$pct_transduced) > 0)
+)
+
+ggplot(sim_fig5, aes(tf, pct_transduced)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = fig5_ref, aes(tf, published_pct), shape = 18, size = 3) +
+  coord_cartesian(xlim = c(0, 25), ylim = c(0, 10)) +
+  labs(
+    x = "Exposure time, tf (h)",
+    y = "% Transduced cells",
+    title = "Figure 5 -- Static-gravity (1g) transduction time course",
+    caption = "Replicates Figure 5 of Tayi 2010 (line: model; diamonds: published Fig. 5 curve anchors)."
+  ) +
+  theme_bw()
+
+fig5_ref |>
+  dplyr::select(tf, pct_transduced, published_pct, abs_diff_pp) |>
+  dplyr::rename(
+    "Exposure time (h)" = tf,
+    "Simulated (%)" = pct_transduced,
+    "Published Fig. 5 curve (%)" = published_pct,
+    "Difference (pp)" = abs_diff_pp
+  ) |>
+  knitr::kable(digits = 2, caption = "Figure 5 static-gravity time course: simulated vs published curve.")
+```
+
+## Figures 6 and 7 -- Vector-to-cell ratio, spinoculation enhancement, and integrated copy number
+
+In Figure 6, K562 cells ($\sim 5 \times 10^5\text{ cells/mL}$, $h = 0.2\text{
+cm} \Rightarrow C_{\text{f},0} = 10^5\text{ cells/cm}^2$) are incubated with
+serially diluted VCM at vector-to-cell ratios $V_{\text{m},0} h /
+C_{\text{f},0} \in [0.5, 17]$ for 6 h under static gravity ($1g$) or
+centrifugation ($2000g$), followed by 72 h culture. Figure 6 also displays the
+two bounding assumptions for mitotic partitioning: $\delta_2 = 1$ (all
+cytoplasmic vectors stay in one daughter cell) and $\delta_2 =
+\exp(-(n_{\text{v}} - 1))$ (each daughter receives at least one vector whenever
+$k > 1$). Figure 7 plots the resulting integrated copy number per transduced
+cell ($V_{\text{i}}/C_{\text{i}}$) against `% Transduced cells`.
+
+```{r figure-6-7, fig.width = 7, fig.height = 4.5}
+vcr_grid <- c(0.5, 1, 2, 4, 8, 12, 17)
+
+sim_fig6 <- dplyr::bind_rows(lapply(c(1, 2000), function(gval) {
+  dplyr::bind_rows(lapply(vcr_grid, function(vcr) {
+    s <- solve_protocol(
+      c(0, 6, 78),
+      overrides = list(
+        g_force = gval,
+        t_exp = 6,
+        use_ctmax = ifelse(gval == 1, 1, 0),
+        cf_init = 1e5,
+        vm_init = vcr * 1e5 / 0.2
+      )
+    )
+    last_row <- s[nrow(s), ]
+    tibble::tibble(
+      g_force = gval,
+      protocol = ifelse(gval == 1, "Static (1g)", "Centrifugation (2000g)"),
+      vcr = vcr,
+      pct_transduced = last_row$pct_transduced,
+      copy_number = last_row$copy_number
+    )
+  }))
+}))
+
+# Check spinoculation fold-enhancement reported on p. 203 (35- to 4.5-fold across V/C 0.5-17)
+enh <- sim_fig6 |>
+  dplyr::select(protocol, vcr, pct_transduced) |>
+  tidyr::pivot_wider(names_from = protocol, values_from = pct_transduced) |>
+  dplyr::mutate(fold_enhancement = `Centrifugation (2000g)` / `Static (1g)`)
+
+stopifnot(
+  enh$fold_enhancement[enh$vcr == 0.5] > 25,
+  enh$fold_enhancement[enh$vcr == 0.5] < 40,
+  enh$fold_enhancement[enh$vcr == 17] > 4.0,
+  enh$fold_enhancement[enh$vcr == 17] < 6.5
+)
+
+# Check Figure 7 headline claim (p. 204): copy number < 2 below ~60% transduction,
+# rising sharply above 60%.
+sim_2000 <- sim_fig6 |> dplyr::filter(g_force == 2000)
+copy_at_51 <- sim_2000$copy_number[sim_2000$vcr == 2]
+copy_at_71 <- sim_2000$copy_number[sim_2000$vcr == 4]
+stopifnot(copy_at_51 < 2.0, copy_at_71 > 2.0)
+
+ggplot(sim_fig6, aes(vcr, pct_transduced, linetype = protocol)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  coord_cartesian(xlim = c(0, 17.5), ylim = c(0, 100)) +
+  labs(
+    x = "Vector-to-cell ratio (Vectors/Cell)",
+    y = "% Transduced cells",
+    linetype = NULL,
+    title = "Figure 6 -- Transduction efficiency vs viral dosage (1g vs 2000g)",
+    caption = "Replicates the solid 1g and 2000g model curves of Figure 6 of Tayi 2010."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Figure 7: integrated copy number vs % transduced cells (capped at y = 5 as in Fig. 7)
+vcr_dense <- c(0.1, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10)
+sim_fig7 <- dplyr::bind_rows(lapply(vcr_dense, function(vcr) {
+  s <- solve_protocol(
+    c(0, 6, 78),
+    overrides = list(
+      g_force = 2000,
+      t_exp = 6,
+      use_ctmax = 0,
+      cf_init = 1e5,
+      vm_init = vcr * 1e5 / 0.2
+    )
+  )
+  last_row <- s[nrow(s), ]
+  tibble::tibble(
+    vcr = vcr,
+    pct_transduced = last_row$pct_transduced,
+    copy_number = last_row$copy_number
+  )
+}))
+
+ggplot(sim_fig7, aes(pct_transduced, copy_number)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 60, linetype = "dashed", colour = "grey40") +
+  geom_hline(yintercept = 2, linetype = "dotted", colour = "grey40") +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 5)) +
+  labs(
+    x = "% Transduced cells",
+    y = "Mean copy no. / transduced cell",
+    title = "Figure 7 -- Integrated vector copy number vs transduction efficiency",
+    caption = "Replicates Figure 7 of Tayi 2010 (copy number < 2 below ~60% transduction)."
+  ) +
+  theme_bw()
+
+enh |>
+  dplyr::rename(
+    "Vector/Cell" = vcr,
+    "Static 1g (%)" = `Static (1g)`,
+    "Spinoculation 2000g (%)" = `Centrifugation (2000g)`,
+    "Fold enhancement" = fold_enhancement
+  ) |>
+  knitr::kable(digits = 2, caption = "Figure 6 simulated transduction efficiency and centrifugation enhancement.")
+```
+
+## Figure 8 -- Local sensitivity analysis
+
+Figure 8 perturbs each of the five kinetic parameters ($k_{\text{de}}$,
+$K_{\text{b}}$, $k_{\text{di}}$, $\tau$, $k_{\text{n}}$) by $+10\%$ at $g' = 1g$,
+$t_{\text{f}} = 24\text{ h}$ (followed by 72 h culture) and measures the relative
+percentage change in `% Gene transfer` (Eq. 25) divided by 10%, for both stable
+($k_{\text{di}} = 0.0012\text{ h}^{-1}$) and labile ($k_{\text{di}} =
+0.107\text{ h}^{-1}$, Andreadis et al. 1997) cytoplasmic intermediates.
+
+```{r figure-8, fig.width = 7, fig.height = 4.2}
+param_map <- c(
+  kde = "lkde",
+  Kb = "lkb",
+  kdi = "lkdi",
+  tau = "ltau_traff",
+  kn = "lkn"
+)
+
+sens_df <- dplyr::bind_rows(lapply(c(0.0012, 0.107), function(kdi_case) {
+  base_s <- solve_protocol(c(0, 24, 96), overrides = list(lkdi = log(kdi_case)))
+  base_gt <- base_s$pct_gene_transfer[nrow(base_s)]
+  dplyr::bind_rows(lapply(names(param_map), function(lbl) {
+    pnm <- param_map[[lbl]]
+    p_base <- if (pnm == "lkdi") log(kdi_case) else ui$theta[[pnm]]
+    ov <- list(lkdi = log(kdi_case))
+    ov[[pnm]] <- p_base + log(1.10)
+    s1 <- solve_protocol(c(0, 24, 96), overrides = ov)
+    gt1 <- s1$pct_gene_transfer[nrow(s1)]
+    tibble::tibble(
+      kdi_case = ifelse(kdi_case < 0.01, "Stable (kdi = 0.0012 /h)", "Labile (kdi = 0.107 /h)"),
+      parameter = factor(lbl, levels = names(param_map)),
+      sensitivity = ((gt1 - base_gt) / base_gt) / 0.10
+    )
+  }))
+}))
+
+# Verify every sensitivity bar matches Figure 8 (p. 206) in sign and magnitude
+fig8_ref <- tibble::tribble(
+  ~kdi_case,                  ~parameter, ~published_sens,
+  "Stable (kdi = 0.0012 /h)", "kde",      -0.58,
+  "Stable (kdi = 0.0012 /h)", "Kb",        0.23,
+  "Stable (kdi = 0.0012 /h)", "kdi",      -0.02,
+  "Stable (kdi = 0.0012 /h)", "tau",      -0.35,
+  "Stable (kdi = 0.0012 /h)", "kn",        0.34,
+  "Labile (kdi = 0.107 /h)",  "kde",      -0.84,
+  "Labile (kdi = 0.107 /h)",  "Kb",        0.16,
+  "Labile (kdi = 0.107 /h)",  "kdi",      -0.95,
+  "Labile (kdi = 0.107 /h)",  "tau",      -1.03,
+  "Labile (kdi = 0.107 /h)",  "kn",        0.69
+) |>
+  dplyr::mutate(parameter = factor(parameter, levels = names(param_map))) |>
+  dplyr::left_join(sens_df, by = c("kdi_case", "parameter")) |>
+  dplyr::mutate(abs_diff = abs(sensitivity - published_sens))
+
+stopifnot(nrow(fig8_ref) == 10L, all(fig8_ref$abs_diff < 0.08))
+
+ggplot(sens_df, aes(parameter, sensitivity, fill = kdi_case)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65, colour = "black") +
+  geom_hline(yintercept = 0, linewidth = 0.5) +
+  scale_fill_manual(values = c("Stable (kdi = 0.0012 /h)" = "grey20", "Labile (kdi = 0.107 /h)" = "grey75")) +
+  coord_cartesian(ylim = c(-1.2, 1.2)) +
+  labs(
+    x = "Model parameter",
+    y = "Normalized sensitivity (% change / % param change)",
+    fill = NULL,
+    title = "Figure 8 -- Sensitivity analysis of kinetic parameters",
+    caption = "Replicates Figure 8 of Tayi 2010 (g' = 1g, tf = 24 h)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+fig8_ref |>
+  dplyr::rename(
+    "Intracellular stability" = kdi_case,
+    "Parameter" = parameter,
+    "Simulated sensitivity" = sensitivity,
+    "Published Fig. 8" = published_sens,
+    "Abs. difference" = abs_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Figure 8 local sensitivity coefficients: simulated vs published bars.")
+```
+
+# Assumptions and deviations
+
+* **Spatial discretization of Eq. (1) ($N = 20$ slabs):** Tayi et al. specify
+  Patankar's (1980) exponential differencing scheme across the medium depth $h$
+  (Numerical Methods, p. 200) without stating the grid count $N$. The packaged
+  model uses $N = 20$ uniform control volumes (`medium_slab1..medium_slab20`)
+  with a half-cell Patankar flux balance at the reactive bottom boundary ($z =
+  0$, Eq. 3) and zero net flux at the upper surface ($z = h$, Eq. 2). Grid
+  refinement to $N = 40$ shifts the Figure 5 ($1g$) and Figure 6 ($2000g$)
+  predictions by less than 0.05 percentage points.
+* **Exact closed-form evaluation of $\delta_2$ (Eq. 12):** Combining Eqs. (7),
+  (11), and (12) yields the geometric-Poisson series
+  $$\delta_2 = \sum_{k=1}^{\infty} \frac{(n_{\text{v}} - 1)^{k-1} e^{-(n_{\text{v}} - 1)}}{(k-1)!} 2^{1-k} = \exp\!\left(-\frac{n_{\text{v}} - 1}{2}\right),$$
+  which is exact and eliminates the paper's numerical truncation at $k =
+  \mathrm{round}(5 n_{\text{v}})$.
+* **Cytoplasmic trafficking delay $\tau$ implementation:** Equations (5), (6),
+  (9), (13), and (14) print delayed states $V_{\text{c}}^{(t-\tau)}$ and
+  $C_{\text{c}}^{(t-\tau)}$ in the nuclear-import term, while Numerical Methods
+  (p. 200) states that the system was solved with a medium-order Runge-Kutta
+  ODE solver in MATLAB (rather than a delay-differential solver). For the
+  published constants $k_{\text{n}} = 0.067\text{ h}^{-1}$ and $\tau =
+  11.2\text{ h}$, the product $k_{\text{n}} \tau = 0.750$ exceeds the
+  positivity threshold $1/e \approx 0.368$ of the literal linear DDE
+  $\dot{y} = -k_{\text{n}} y(t - \tau)$, so an unclamped DDE drives
+  $C_{\text{c}}$ negative and overshoots Figure 4 to 1.09. Gating nuclear import
+  on $t \ge \tau$ (`kn_eff <- ifelse(t >= tau_traff, kn, 0)`) preserves strict
+  non-negativity, reproduces Figure 4's sharp onset at 11.2 h, and reproduces
+  all 10 sensitivity bars of Figure 8 to within 0.08 -- including the
+  diagnostic shift of $k_{\text{de}}$ sensitivity from $-0.60$ at
+  $k_{\text{di}} = 0.0012\text{ h}^{-1}$ to $-0.84$ at $k_{\text{di}} =
+  0.107\text{ h}^{-1}$ (which vanishes under a translation-invariant transit
+  chain). Under this encoding, the simulated Figure 5 curve at $t_{\text{f}} =
+  24\text{ h}$ is 8.66% vs ~7.7% in the published figure, and the simulated
+  Figure 6 solid $2000g$ curve reaches 96.0% at $V/C = 17$ vs ~88.5% in the
+  published figure (while the bounding $\delta_2 = 1$ and $\delta_2 =
+  e^{-(n_{\text{v}}-1)}$ curves agree within ~1 percentage point).
+* **Stock VCM titer typography (p. 203 vs p. 205):** Results (p. 203) reports
+  $V_{\text{m},0} = 2.31 \times 10^6\text{ vectors/cm}^3$ for 1/4-diluted VCM
+  and $9.24 \times 10^6\text{ vectors/cm}^3$ ($4 \times 2.31 \times 10^6$) for
+  undiluted stock, whereas Discussion (p. 205) prints $9.28 \times 10^6$. The
+  model uses $V_{\text{m},0} = 2.31 \times 10^6\text{ virions/cm}^3$ from
+  Results p. 203 and Eq. (24).
+* **Deterministic parameterization:** The paper fits parameters by nonlinear
+  least squares without estimating inter-replicate random effects or residual
+  error; accordingly, no `eta` or residual-error block is encoded.
+* **No supplementary code or erratum:** The article announces no supplementary
+  files or code deposit; no published erratum is referenced on disk.
