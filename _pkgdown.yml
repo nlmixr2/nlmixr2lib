@@ -11078,6 +11078,8 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Vemurafenib tumor (Mistry 2018)"
         href: articles/Mistry_2018_melanoma_lesion_dynamics.html
+      - text: "Venetoclax (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
       - text: "Venetoclax (Dave 2019)"
         href: articles/Dave_2019_venetoclax.html
       - text: "Venetoclax (Liu 2026)"
@@ -11092,6 +11094,8 @@ navbar:
         href: articles/Zhao_2026_venetoclax.html
       - text: "Venetoclax apoptosis qsp (Derippe 2024)"
         href: articles/Derippe_2024_BH3_mimetics_virtual_tumors.html
+      - text: "Venetoclax cr (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
       - text: "Venetoclax febrile neutropenia (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax febrile neutropenia base (Samineni 2022)"
@@ -11100,12 +11104,18 @@ navbar:
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax infection base (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
+      - text: "Venetoclax infection grade3 (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
       - text: "Venetoclax mouse (Derippe 2024)"
         href: articles/Derippe_2024_BH3_mimetics_virtual_tumors.html
       - text: "Venetoclax neutropenia (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax neutropenia base (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
+      - text: "Venetoclax neutropenia grade3 (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
+      - text: "Venetoclax orr (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
       - text: "Venetoclax orr (Liu 2026)"
         href: articles/Liu_2026_venetoclax.html
       - text: "Venetoclax petcr (Samineni 2022)"
@@ -11114,14 +11124,22 @@ navbar:
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax petcr bcl2 ihc (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
+      - text: "Venetoclax pfs (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
+      - text: "Venetoclax sae (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
       - text: "Venetoclax sae (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax sae base (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
+      - text: "Venetoclax teae grade3 (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
       - text: "Venetoclax thrombocytopenia (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax thrombocytopenia base (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
+      - text: "Venetoclax vgpr (Badawi 2024)"
+        href: articles/Badawi_2024_venetoclax.html
       - text: "Venlafaxine (Wang 2022)"
         href: articles/Wang_2022_venlafaxine.html
       - text: "Venlafaxine fluoxetine mbma (Maringwa 2025)"
@@ -11689,6 +11707,7 @@ articles:
   - articles/Babel_2026_telisotuzumab
   - articles/Back_2018_fenofibrate
   - articles/Back_2019_pediatric_size_maturation
+  - articles/Badawi_2024_venetoclax
   - articles/Badhan_2017_liposomal_vaccine
   - articles/Bae_2019_vancomycin
   - articles/Bae_2026_MIT001
