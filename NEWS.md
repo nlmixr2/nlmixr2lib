@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Witzany 2022 bactericidal and bacteriostatic antibiotic resistance, persistence and hyper-mutation QSP models ([doi:10.1098/rspb.2022.1300](https://doi.org/10.1098/rspb.2022.1300)) -- in-silico bacterial population parameterized from Pseudomonas aeruginosa and Escherichia coli literature.
+- Add Xu 2009 golimumab ([doi:10.1177/0091270009339192](https://doi.org/10.1177/0091270009339192)) -- adults with active psoriatic arthritis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
