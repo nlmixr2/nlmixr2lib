@@ -1,0 +1,267 @@
+Saleh_2021_raclopride_rat_pbpk <- function() {
+  description <- paste(
+    "PBPK (LeiCNS-PK3.0 CNS physiologically-based model, rat version).",
+    "Preclinical (rat).",
+    "Unbound raclopride distribution into the brain and the cerebrospinal",
+    "fluid (CSF). Nine CNS compartments: brain microvasculature, brain",
+    "extracellular fluid (ECF), a phospholipid brain-cell-membrane binding",
+    "compartment, brain intracellular fluid (ICF), lysosomes, and four CSF",
+    "compartments in series (lateral ventricles, third + fourth ventricles,",
+    "cisterna magna, subarachnoid space). Passive transport across the",
+    "blood-brain barrier (BBB) and blood-CSF barrier (BCSFB) is",
+    "paracellular (charged and neutral drug) plus transcellular (neutral",
+    "drug only, set by compartment-specific pH factors); asymmetry",
+    "factors back-calculated from the unbound tissue-to-plasma ratios",
+    "(Kp,uu) stand in for active transport. All CNS parameters are fixed",
+    "to rat physiology or derived from the drug physicochemical",
+    "properties. The plasma input is the empirical three-compartment",
+    "unbound plasma PK model of Table 4, acting as",
+    "a forcing function (brain uptake does not deplete plasma)."
+  )
+  reference <- paste(
+    "Saleh MAA, Loo CF, Elassaiss-Schaap J, De Lange ECM. Lumbar",
+    "cerebrospinal fluid-to-brain extracellular fluid surrogacy is",
+    "context-specific: insights from LeiCNS-PK3.0 simulations.",
+    "J Pharmacokinet Pharmacodyn. 2021;48(5):725-741.",
+    "doi:10.1007/s10928-021-09768-7."
+  )
+  vignette <- "Saleh_2021_leicns_pk30_csf_surrogacy"
+
+  units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
+
+  compartmentData <- list(
+    central = list(analyte = "raclopride", units = "ng", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "raclopride", units = "ng", specimen = "tissue", verified = TRUE),
+    peripheral2 = list(analyte = "raclopride", units = "ng", specimen = "tissue", verified = TRUE),
+    brain_vascular = list(analyte = "raclopride", units = "ng", specimen = "plasma", verified = TRUE),
+    brain_ecf = list(analyte = "raclopride", units = "ng", specimen = "brain ISF", verified = TRUE),
+    brain_cell_membrane = list(analyte = "raclopride", units = "ng", specimen = "tissue", verified = TRUE),
+    brain_icf = list(analyte = "raclopride", units = "ng", specimen = "tissue", verified = TRUE),
+    brain_lysosome = list(analyte = "raclopride", units = "ng", specimen = "tissue", verified = TRUE),
+    brain_csf_lv = list(analyte = "raclopride", units = "ng", specimen = "CSF", verified = TRUE),
+    brain_csf_tfv = list(analyte = "raclopride", units = "ng", specimen = "CSF", verified = TRUE),
+    brain_csf_cm = list(analyte = "raclopride", units = "ng", specimen = "CSF", verified = TRUE),
+    brain_csf_sas = list(analyte = "raclopride", units = "ng", specimen = "CSF", verified = TRUE)
+  )
+
+  population <- list(
+    species = "rat",
+    disease_state = "healthy",
+    dose_range = "0.56 mg/kg IV (Supplementary Fig. 2b)",
+    notes = paste(
+      "Plasma model fitted (NONMEM 7.4.3) to in-house unbound plasma data;",
+      "the CNS model was not fitted and was evaluated against microdialysis",
+      "brain ECF and CSF profiles measured in the same animals (Supplementary",
+      "table 1). Subject numbers are those of the cited source studies and",
+      "are not restated. Doses are per kg while every volume and flow is",
+      "absolute (mL, mL/min), so dosing needs a body weight, which the",
+      "paper does not state; the vignette uses 0.25 kg."
+    )
+  )
+
+  ini({
+    # ---- Empirical unbound plasma PK model: Table 4, rat ----
+    lcl <- log(45.4); label("Central (elimination) clearance, Clcen (mL/min)")  # Table 4 Clcen 45.4
+    lvc <- log(50.44); label("Central volume, Vcen (mL)")  # Table 4 Vcen 50.44
+    lq <- log(68.04); label("Intercompartmental clearance to peripheral 1, Qcen-per1 (mL/min)")  # Table 4 Qcen-per1 68.04
+    lvp <- log(468.42); label("Peripheral 1 volume, Vper1 (mL)")  # Table 4 Vper1 468.42
+    lq2 <- log(15.03); label("Intercompartmental clearance to peripheral 2, Qcen-per2 (mL/min)")  # Table 4 Qcen-per2 15.03
+    lvp2 <- log(690); label("Peripheral 2 volume, Vper2 (mL)")  # Table 4 Vper2 690
+
+    # ---- Drug physicochemical properties: Table 2 ----
+    mwt <- fixed(347.24); label("Molecular weight (g/mol)")  # Table 2
+    logp <- fixed(3.38); label("Octanol/water partition coefficient, logP (unitless)")  # Table 2
+    pka <- fixed(5.31); label("Ionization constant of the strongest acidic group, pKa (unitless)")  # Table 2
+    pkb <- fixed(9.32); label("Ionization constant of the strongest basic group, pKb (unitless)")  # Table 2
+
+    # ---- Unbound tissue-to-plasma ratios: Table 2, footnote a (measured in rats) ----
+    kpuu_ecf <- fixed(1.1); label("Kp,uu brain ECF-to-plasma (unitless)")  # Table 2 Kpuu,ECF
+    kpuu_lv <- fixed(1.1); label("Kp,uu lateral ventricle CSF-to-plasma (unitless)")  # Table 2 Kpuu,LV
+    kpuu_cm <- fixed(1.1); label("Kp,uu cisterna magna CSF-to-plasma (unitless)")  # Table 2 Kpuu,CM
+
+    # ---- Rat CNS physiology: Supplementary table 2 ----
+    V_MV <- fixed(0.054); label("Brain microvasculature volume (mL)")  # Suppl. table 2
+    V_ECF <- fixed(0.36); label("Brain ECF volume (mL)")  # Suppl. table 2
+    V_ICF <- fixed(1.44); label("Brain ICF volume (mL)")  # Suppl. table 2
+    V_LYS <- fixed(0.018); label("Brain cell lysosome volume (mL)")  # Suppl. table 2
+    V_LV <- fixed(0.0075); label("Lateral ventricle CSF volume (mL)")  # Suppl. table 2
+    V_TFV <- fixed(0.0075); label("Third + fourth ventricle CSF volume (mL)")  # Suppl. table 2
+    V_CM <- fixed(0.017); label("Cisterna magna CSF volume (mL)")  # Suppl. table 2
+    V_SAS <- fixed(0.135); label("Subarachnoid space CSF volume (mL)")  # Suppl. table 2
+    # Brain cell membrane (phospholipid) volume is 5% of total brain volume
+    # (main text, Brain tissue non-specific binding); total brain 1.8 mL.
+    V_BCM <- fixed(0.05 * 1.8); label("Brain cell membrane (phospholipid) volume (mL)")  # Main text 5% x Suppl. table 2 V_tot 1.8 mL
+    Q_CBF <- fixed(2.87); label("Cerebral blood flow (mL/min)")  # Suppl. table 2
+    Q_ECF <- fixed(0.0002); label("Brain ECF bulk flow (mL/min)")  # Suppl. table 2
+    Q_CSF <- fixed(0.0022); label("CSF flow (mL/min)")  # Suppl. table 2
+    SA_BBB <- fixed(155); label("BBB surface area (cm^2)")  # Suppl. table 2
+    # Total BCSFB area; Suppl. table 2 footnote: half each at the lateral and
+    # the third + fourth ventricles.
+    SA_BCSFB <- fixed(25); label("BCSFB total surface area (cm^2)")  # Suppl. table 2
+    SA_BCM <- fixed(4250); label("Brain cell membrane surface area (cm^2)")  # Suppl. table 2
+    SA_LYSO <- fixed(2700); label("Lysosome membrane surface area (cm^2)")  # Suppl. table 2
+    # Effective surface areas are printed as percentages.
+    f_trans <- fixed(99.8 / 100); label("Transcellular effective surface-area fraction, BBB and BCSFB (unitless)")  # Suppl. table 2: 99.8%
+    f_para_BBB <- fixed(0.006 / 100); label("Paracellular effective surface-area fraction, BBB (unitless)")  # Suppl. table 2: 0.006%
+    f_para_BCSFB <- fixed(0.05 / 100); label("Paracellular effective surface-area fraction, BCSFB (unitless)")  # Suppl. table 2: 0.05%
+    # Widths in um converted to cm; the BCSFB width shares the BBB cell
+    # (merged cell in the source table).
+    w_BBB <- fixed(0.5 * 1e-4); label("BBB width (cm)")  # Suppl. table 2: 0.5 um
+    w_BCSFB <- fixed(0.5 * 1e-4); label("BCSFB width (cm)")  # Suppl. table 2: 0.5 um (merged cell)
+    # The microvasculature pH cell is merged with the plasma row (7.4).
+    pH_PL <- fixed(7.4); label("Plasma and brain microvasculature pH (unitless)")  # Suppl. table 2
+    pH_ECF <- fixed(7.3); label("Brain ECF pH (unitless)")  # Suppl. table 2
+    pH_CSF <- fixed(7.3); label("CSF pH (unitless)")  # Suppl. table 2
+    pH_ICF <- fixed(7); label("Brain ICF pH (unitless)")  # Suppl. table 2
+    pH_LYS <- fixed(5); label("Brain cell lysosome pH (unitless)")  # Suppl. table 2
+
+    # ---- Interindividual variability: Table 4, reported as %CV;
+    # variance = (CV / 100)^2 ----
+    etalcl ~ 0.018496  # Table 4 IIV Clcen 13.6%
+
+    # ---- Residual variability on plasma: Table 4 ----
+    propSd <- 0.143; label("Proportional residual error on unbound plasma concentration (fraction)")  # Table 4 Proportional 14.3%
+  })
+
+  model({
+    # ---- 1. Empirical unbound plasma PK (Table 4) ----
+    cl <- exp(lcl + etalcl)
+    vc <- exp(lvc)
+    q <- exp(lq)
+    vp <- exp(lvp)
+    q2 <- exp(lq2)
+    vp2 <- exp(lvp2)
+
+    # ---- 2. pH factors: neutral fraction of the drug in each compartment ----
+    # PHF_acidic = 1 / (1 + 10^(pH - pKa)); PHF_basic = 1 / (1 + 10^(pKb - pH));
+    # PHF = PHF_acidic x PHF_basic (main text, pH effect on drug ionization).
+    PHF_MV <- (1 / (1 + 10^(pH_PL - pka))) * (1 / (1 + 10^(pkb - pH_PL)))
+    PHF_ECF <- (1 / (1 + 10^(pH_ECF - pka))) * (1 / (1 + 10^(pkb - pH_ECF)))
+    PHF_CSF <- (1 / (1 + 10^(pH_CSF - pka))) * (1 / (1 + 10^(pkb - pH_CSF)))
+    PHF_ICF <- (1 / (1 + 10^(pH_ICF - pka))) * (1 / (1 + 10^(pkb - pH_ICF)))
+    PHF_LYS <- (1 / (1 + 10^(pH_LYS - pka))) * (1 / (1 + 10^(pkb - pH_LYS)))
+
+    # ---- 3. Passive transport (Supplementary equations) ----
+    # log10 Daq (cm^2/s) = -4.113 - 0.4609 log10 MW; log10 P0 (cm/s) =
+    # 0.939 logP - 6.21. Both are per second; x 60 gives per minute.
+    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    P0 <- 10^(0.939 * logp - 6.21) * 60
+    # Each BCSFB (lateral ventricles; third + fourth ventricles) has half the
+    # total BCSFB surface area (Suppl. table 2 footnote).
+    Qp_BBB <- (Daq / w_BBB) * SA_BBB * f_para_BBB
+    Qt_BBB <- 0.5 * P0 * SA_BBB * f_trans
+    Qp_BCSFB <- (Daq / w_BCSFB) * (SA_BCSFB / 2) * f_para_BCSFB
+    Qt_BCSFB <- 0.5 * P0 * (SA_BCSFB / 2) * f_trans
+    # Non-specific binding to brain cell membrane phospholipids: the
+    # membrane-to-water concentration ratio at steady state is P_oct/water
+    # (main text), so CL_ow = CL_wo / 10^logP.
+    CL_wo <- P0 * SA_BCM
+    CL_ow <- CL_wo / 10^logp
+    Q_LYSO <- P0 * SA_LYSO
+
+    # ---- 4. Kp,uu (Table 2) ----
+    kp_ecf <- kpuu_ecf
+    kp_lv <- kpuu_lv
+    kp_cm <- kpuu_cm
+
+    # ---- 5. Asymmetry factors (Supplementary equations, closed forms) ----
+    # Kp,uu < 1: influx AF = 1 and the efflux AF is back-calculated;
+    # Kp,uu > 1: efflux AF = 1 and the influx AF is back-calculated;
+    # Kp,uu = 1: both are 1 (main text, Asymmetry factors).
+    if (kp_ecf < 1) {
+      AF_BBB_in <- 1
+      AF_BBB_ef <- (-(kp_ecf * Q_CBF * Q_ECF + kp_cm * Q_CSF * (PHF_MV * Qt_BBB + Qp_BBB) +
+        Q_CBF * (kp_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
+        (kp_ecf * PHF_ECF * Qt_BBB * Q_CBF))
+    } else if (kp_ecf > 1) {
+      AF_BBB_ef <- 1
+      AF_BBB_in <- (-(kp_ecf * Q_CBF * Q_ECF + kp_cm * Qp_BBB * Q_CSF +
+        Q_CBF * (kp_ecf * (PHF_ECF * Qt_BBB + Qp_BBB) - Qp_BBB)) /
+        (PHF_MV * Qt_BBB * (kp_cm * Q_CSF - Q_CBF)))
+    } else {
+      AF_BBB_in <- 1
+      AF_BBB_ef <- 1
+    }
+    if (kp_lv < 1) {
+      AF_LV_in <- 1
+      AF_LV_ef <- ((kp_ecf * Q_CBF * Q_ECF - Q_CSF * (kp_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kp_lv * Q_CBF) +
+        Q_CBF * (-kp_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+        (kp_lv * PHF_CSF * Qt_BCSFB * Q_CBF))
+    } else if (kp_lv > 1) {
+      AF_LV_ef <- 1
+      AF_LV_in <- ((kp_ecf * Q_CBF * Q_ECF - Q_CSF * (kp_lv * Q_CBF + kp_cm * Qp_BCSFB) -
+        Q_CBF * (kp_lv * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) - Qp_BCSFB)) /
+        (PHF_MV * Qt_BCSFB * (kp_cm * Q_CSF - Q_CBF)))
+    } else {
+      AF_LV_in <- 1
+      AF_LV_ef <- 1
+    }
+    if (kp_cm < 1) {
+      AF_TFV_in <- 1
+      AF_TFV_ef <- ((Q_CSF * (Q_CBF * (kp_lv - kp_cm) - kp_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
+        Q_CBF * (-kp_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+        (kp_cm * PHF_CSF * Qt_BCSFB * Q_CBF))
+    } else if (kp_cm > 1) {
+      AF_TFV_ef <- 1
+      AF_TFV_in <- ((Q_CSF * (Q_CBF * (kp_lv - kp_cm) - kp_cm * Qp_BCSFB) +
+        Q_CBF * (-kp_cm * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) + Qp_BCSFB)) /
+        (PHF_MV * Qt_BCSFB * (kp_cm * Q_CSF - Q_CBF)))
+    } else {
+      AF_TFV_in <- 1
+      AF_TFV_ef <- 1
+    }
+
+    # ---- 6. Unbound concentrations ----
+    # The plasma model describes unbound concentrations, so the
+    # microvasculature carries unbound drug as well.
+    C_PL <- central / vc
+    C_MV <- brain_vascular / V_MV
+    C_ECF <- brain_ecf / V_ECF
+    C_BCM <- brain_cell_membrane / V_BCM
+    C_ICF <- brain_icf / V_ICF
+    C_LYS <- brain_lysosome / V_LYS
+    C_LV <- brain_csf_lv / V_LV
+    C_TFV <- brain_csf_tfv / V_TFV
+    C_CM <- brain_csf_cm / V_CM
+    C_SAS <- brain_csf_sas / V_SAS
+
+    # ---- 7. Barrier fluxes (Supplementary fig. 1) ----
+    # Paracellular transport carries charged and neutral drug; transcellular
+    # transport carries the neutral fraction only.
+    inBBB <- (Qp_BBB + Qt_BBB * AF_BBB_in * PHF_MV) * C_MV
+    efBBB <- (Qp_BBB + Qt_BBB * AF_BBB_ef * PHF_ECF) * C_ECF
+    inLV <- (Qp_BCSFB + Qt_BCSFB * AF_LV_in * PHF_MV) * C_MV
+    efLV <- (Qp_BCSFB + Qt_BCSFB * AF_LV_ef * PHF_CSF) * C_LV
+    inTFV <- (Qp_BCSFB + Qt_BCSFB * AF_TFV_in * PHF_MV) * C_MV
+    efTFV <- (Qp_BCSFB + Qt_BCSFB * AF_TFV_ef * PHF_CSF) * C_TFV
+
+    # ---- 8. Empirical plasma model (forcing function) ----
+    d/dt(central) <- -(cl / vc) * central - (q / vc) * central + (q / vp) * peripheral1 - (q2 / vc) * central + (q2 / vp2) * peripheral2
+    d/dt(peripheral1) <- (q / vc) * central - (q / vp) * peripheral1
+    d/dt(peripheral2) <- (q2 / vc) * central - (q2 / vp2) * peripheral2
+
+    # ---- 9. CNS model (Supplementary fig. 1) ----
+    # Cerebral blood flow links plasma and the microvasculature; ECF bulk
+    # flow drains brain ECF into the lateral ventricles; CSF flows from the
+    # lateral ventricles through the third + fourth ventricles and cisterna
+    # magna to the subarachnoid space and is absorbed there.
+    d/dt(brain_vascular) <- Q_CBF * (C_PL - C_MV) - inBBB + efBBB - inLV + efLV - inTFV + efTFV
+    d/dt(brain_ecf) <- inBBB - efBBB - Q_ECF * C_ECF - CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM
+    d/dt(brain_cell_membrane) <- CL_wo * PHF_ECF * C_ECF + CL_wo * PHF_ICF * C_ICF - 2 * CL_ow * C_BCM
+    d/dt(brain_icf) <- CL_ow * C_BCM - CL_wo * PHF_ICF * C_ICF - Q_LYSO * PHF_ICF * C_ICF + Q_LYSO * PHF_LYS * C_LYS
+    d/dt(brain_lysosome) <- Q_LYSO * PHF_ICF * C_ICF - Q_LYSO * PHF_LYS * C_LYS
+    d/dt(brain_csf_lv) <- inLV - efLV + Q_ECF * C_ECF - Q_CSF * C_LV
+    d/dt(brain_csf_tfv) <- inTFV - efTFV + Q_CSF * C_LV - Q_CSF * C_TFV
+    d/dt(brain_csf_cm) <- Q_CSF * C_TFV - Q_CSF * C_CM
+    d/dt(brain_csf_sas) <- Q_CSF * C_CM - Q_CSF * C_SAS
+
+    # ---- 10. Observations (all unbound, ng/mL) ----
+    Cc <- C_PL
+    Cbrain_ecf <- C_ECF
+    Cbrain_icf <- C_ICF
+    Cbrain_csf_lv <- C_LV
+    Cbrain_csf_cm <- C_CM
+    Cbrain_csf_sas <- C_SAS
+    Cc ~ prop(propSd)
+  })
+}
