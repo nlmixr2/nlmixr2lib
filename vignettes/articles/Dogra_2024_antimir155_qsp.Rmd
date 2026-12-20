@@ -1,0 +1,671 @@
+---
+title: "anti-miR-155 + cisplatin + PD-1/PD-L1 inhibitors in NSCLC, QSP (Dogra 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{anti-miR-155 + cisplatin + PD-1/PD-L1 inhibitors in NSCLC, QSP (Dogra 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Dogra P, Shinglot V, Ruiz-Ramirez J, et al. Translational
+  modeling-based evidence for enhanced efficacy of standard-of-care drugs in
+  combination with anti-microRNA-155 in non-small-cell lung cancer. Mol Cancer
+  2024;23:156.
+* Article: <https://doi.org/10.1186/s12943-024-02060-5> (open access, PMC11295620)
+* Supplement: Supplementary Information (Additional file 1), which holds the
+  model equations S1-S29 and parameter Tables S1-S3.
+
+The paper builds one multiscale mechanistic (QSP) model, calibrates it to tumor
+growth in NSCLC-bearing mice, and then extrapolates it to humans by substituting
+human values or allometric scaling. The two parameter sets share every equation
+except the route of the antibodies and cisplatin (intraperitoneal in mice,
+intravenous in patients), so they are packaged as two models:
+
+* `Dogra_2024_antimir155_mouse_qsp` -- mouse calibration (Supplementary Tables
+  S1-S2, 'M' column), with study-specific tumor growth and TAM recruitment rates.
+* `Dogra_2024_antimir155_human_qsp` -- the average adult patient ('H' column),
+  including the drug-specific clinical adjustments of Supplementary Results S1.
+
+```{r models}
+mod_h <- readModelDb("Dogra_2024_antimir155_human_qsp")
+mod_m <- readModelDb("Dogra_2024_antimir155_mouse_qsp")
+ui_h <- rxode2::rxode(mod_h)
+ui_m <- rxode2::rxode(mod_m)
+
+# Solver tolerances. The antibody and cisplatin states reach 1e6-1e12 (pM or
+# nM) right after a dose, while the PD-L1/PD-1 complexes sit near 3.5e-8 pM,
+# so one absolute tolerance does not fit both: a tight one makes lsoda report
+# "h too small" after each dose, a loose one swamps the complexes. The drug
+# states get their own absolute tolerance; results move by less than 1e-6
+# relative to an all-1e-12 solve.
+states_h <- rxode2::rxState(ui_h)
+atol_h <- ifelse(grepl("^(atezo|pembro|cis)_(plasma|int|tumor|tam|tcell)$", states_h), 1e-4, 1e-12)
+```
+
+Model structure (Figure 1 of the paper; Supplementary Equations S1-S29):
+
+* **Molecular layer.** miR-155 in cancer cells and TAMs (zero-order production,
+  exosomal TAM-to-cancer transfer, first-order degradation accelerated by
+  anti-miR-155 through an Emax term); free PD-L1 on cancer cells and TAMs
+  (production suppressed by miR-155) binding PD-1 on CD8+ T cells or
+  atezolizumab; free PD-1 binding PD-L1 or pembrolizumab.
+* **Cell layer.** Cancer-cell volume grows exponentially at `kgrow` times the
+  miR-155 stimulation function `H = 1 + a_mir * M / (km_mir + M)`, is killed by
+  CD8+ T cells (suppressed by PD-L1/PD-1 complexes) and by cisplatin (EC50
+  multiplied by `H`, the chemoresistance effect). TAMs and CD8+ T cells are
+  recruited in proportion to `L / (k + L)` and die first-order.
+* **Transport layer.** NPs extravasate by permeation (`p_np * sa_tumor`),
+  diffuse to cells (`d_np / len_ic^2`) in proportion to their volume fraction
+  and release anti-miR-155. Antibodies follow permeation and diffusion to the
+  cell surfaces; cisplatin crosses the capillary wall by diffusion
+  (`d_chemo / dx_cap`) and diffuses into cancer cells.
+* **Tumor size.** Total tumor volume is `(L + TAM + CD8) / (1 - f_int - f_vasc)`
+  and the diameter is that of a sphere of the same volume. Both are returned as
+  `tumor_vol` and `tumor_diam`.
+
+## Dosing conventions
+
+* **anti-miR-155** -- dose the mg of NP-loaded anti-miR-155 into `np_plasma`
+  **and** a unit dose (`amt = 1`) into `relkern` at the same time. Equations
+  S15-S16 release anti-miR-155 at `krel * N(t) / V * sum_i exp(-krel (t - t_i))`
+  over all past injection times; `relkern` carries that sum and only stays
+  correct if every NP injection adds 1 to it.
+* **Antibodies and cisplatin** -- dose in nmol (`atezo_plasma`,
+  `pembro_plasma`, `cis_plasma` in the human model; the intraperitoneal depots
+  `atezo_ip`, `pembro_ip`, `cis_ip` in the mouse model). The paper gives doses in
+  mg but its concentrations in pM (antibodies) and nM (cisplatin), so a
+  molecular weight is needed. It is not printed in the paper; this article uses
+  cisplatin 300.05 g/mol, atezolizumab 145 kDa and pembrolizumab 149 kDa
+  (product-label values). The mouse checks below show that these weights
+  reproduce the paper's plotted concentrations.
+
+```{r dose-helpers}
+mw <- c(cisplatin = 300.05, atezolizumab = 145000, pembrolizumab = 149000)
+mg_to_nmol <- function(mg, drug) mg / mw[[drug]] * 1e6
+
+# Dose records for one subject; zero-length `times` gives zero rows.
+dose_rows <- function(id, times, amt, cmt) {
+  n <- length(times)
+  data.frame(id = rep(id, n), time = times, evid = rep(1, n), amt = rep(amt, n), cmt = rep(cmt, n))
+}
+```
+
+# Population
+
+**Mouse.** Aggregate tumor-growth curves of NSCLC xenograft-bearing mice from
+three published studies: anti-miR-155-loaded liposomes, cisplatin and their
+combination (Van Roosbroeck 2017, "study 1"), atezolizumab (Chen 2021, "study
+2") and pembrolizumab in humanized mice (Wang 2018, "study 3"). No individual
+animal data were used. Mouse body weight 0.02 kg.
+
+**Human.** No clinical data were fitted. The human model describes an average
+adult (70 kg) patient with a localized (stage IA) NSCLC tumor that grows from a
+single cell (1e-9 cm^3 of each cell type) and reaches about 1.5 cm diameter at
+week 124, when treatment starts. Parameters were either replaced by human
+population averages or allometrically scaled from the mouse (exponent -0.25 for
+rate constants, 0.75 for clearances, 1 for volumes, -0.33 for doses). The
+antibody degradation rates and the maximal cisplatin kill rate were then scaled
+(x1.2 atezolizumab, x0.47 pembrolizumab, x1.42 cisplatin) so that virtual-cohort
+median progression-free survival matched IMpower110, KEYNOTE-024 and CATAPULT I
+(Supplementary Results S1).
+
+The same information is available programmatically via each model's
+`population` metadata (`ui_h$population`, `ui_m$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its row in
+Supplementary Table S1, S2 or S3. Equations:
+
+| Model element | Source location |
+|---------------|-----------------|
+| `d/dt(mir_tumor)`, `d/dt(mir_tam)` | Supplementary Eqs. S1, S4 (p. 3, 5) |
+| `d/dt(pdl1_tumor)`, `d/dt(pdl1pd1_tumor)` | Eqs. S2, S3 (p. 4-5) |
+| `d/dt(pdl1_tam)`, `d/dt(pdl1pd1_tam)` | Eqs. S5, S6 (p. 5-6) |
+| `d/dt(pd1_tcell)` | Eq. S7 (p. 6) |
+| `d/dt(tam)`, `d/dt(cd8)` | Eqs. S8, S9 (p. 7-8) |
+| `d/dt(tumor)`, `hmir` | Eq. S10 (p. 8) |
+| `d/dt(np_plasma)`, `d/dt(np_int)`, `d/dt(np_tumor)`, `d/dt(np_tam)` | Eqs. S11-S14 (p. 9-11) |
+| `d/dt(relkern)`, `d/dt(am_tumor)`, `d/dt(am_tam)` | Eqs. S15-S16 (p. 11-12) |
+| atezolizumab states | Eqs. S17-S22 (p. 12-15) |
+| pembrolizumab states | Eqs. S23-S26 (p. 15-16) |
+| cisplatin states | Eqs. S27-S29 (p. 17-18) |
+| `vtumor`, `vint` | text after Eqs. S18 and S27 (f_I = 27.5%, f_V = 17%) |
+| `tumor_diam` | Supplementary Methods S2 (TGI and RECIST 1.1 use the diameter) |
+| allometric scaling | Methods, Interspecies scaling |
+| clinical adjustments of `kdeg_atezo`, `kdeg_pembro`, `kkill_chemo` | Supplementary Results S1; Table S2 |
+
+```{r param-table}
+p_h <- ui_h$iniDf |> dplyr::filter(!is.na(ntheta)) |> dplyr::select(name, human = est)
+p_m <- ui_m$iniDf |> dplyr::filter(!is.na(ntheta)) |> dplyr::select(name, mouse = est)
+dplyr::full_join(p_m, p_h, by = "name") |>
+  dplyr::rename("Parameter" = name, "Mouse" = mouse, "Human" = human) |>
+  knitr::kable(digits = 6, caption = "Parameter values of the two packaged models.")
+```
+
+# Human model: average-patient simulations
+
+## Replicating Figure 2H-L
+
+Treatment starts at week 124 after tumor inception and lasts about six months:
+anti-miR-155 0.026 mg/kg every three weeks (Q3W, nine doses), 0.026 mg/kg
+weekly (QW, 26 doses) or 0.26 mg/kg Q3W, in a 70 kg patient.
+
+```{r human-events}
+t_start <- 124
+t_end <- 150
+# Rounded so that lookups such as time == 150 are exact.
+obs_grid <- sort(unique(round(c(seq(0, t_start, by = 1), seq(t_start, t_end, by = 0.02)), 4)))
+
+# One subject per scenario. `antimir` holds the anti-miR-155 dose times and
+# amounts (mg); every NP dose is paired with a unit relkern dose.
+human_scenario <- function(id, label, am_mg = 0, am_times = numeric(0),
+                           cis_nmol = 0, cis_times = numeric(0),
+                           atezo_nmol = 0, atezo_times = numeric(0),
+                           pembro_nmol = 0, pembro_times = numeric(0),
+                           grid = obs_grid) {
+  obs <- data.frame(id = id, time = grid, evid = 0, amt = 0, cmt = "tumor")
+  dose <- rbind(
+    dose_rows(id, am_times, am_mg, "np_plasma"),
+    dose_rows(id, am_times, 1, "relkern"),
+    dose_rows(id, cis_times, cis_nmol, "cis_plasma"),
+    dose_rows(id, atezo_times, atezo_nmol, "atezo_plasma"),
+    dose_rows(id, pembro_times, pembro_nmol, "pembro_plasma")
+  )
+  out <- rbind(dose, obs)
+  out$scenario <- label
+  out[order(out$time, -out$evid), ]
+}
+
+q3w9 <- t_start + 3 * (0:8)
+q3w6 <- t_start + 3 * (0:5)
+qw26 <- t_start + 0:25
+bw <- 70
+
+ev_fig2 <- rbind(
+  human_scenario(1, "Control"),
+  human_scenario(2, "anti-miR-155 0.026 mg/kg Q3W", am_mg = 0.026 * bw, am_times = q3w9),
+  human_scenario(3, "anti-miR-155 0.026 mg/kg QW", am_mg = 0.026 * bw, am_times = qw26),
+  human_scenario(4, "anti-miR-155 0.26 mg/kg Q3W", am_mg = 0.26 * bw, am_times = q3w9)
+)
+labels_fig2 <- unique(ev_fig2[, c("id", "scenario")])
+```
+
+```{r human-solve}
+sim_h <- rxode2::rxSolve(
+  mod_h, ev_fig2,
+  atol = atol_h, rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  dplyr::left_join(labels_fig2, by = "id")
+stopifnot(!anyNA(sim_h$tumor_diam), !anyNA(sim_h$am_tumor))
+```
+
+```{r fig2l, fig.cap = "Replicates Figure 2L of Dogra 2024: tumor diameter of the average patient under control and three anti-miR-155 regimens. Dotted line: RECIST 1.1 progression threshold relative to the diameter at treatment start."}
+d_start <- sim_h |>
+  dplyr::filter(scenario == "Control", time == t_start) |>
+  dplyr::pull(tumor_diam)
+ggplot(sim_h, aes(time, tumor_diam, colour = scenario)) +
+  geom_line() +
+  geom_hline(yintercept = max(1.2 * d_start, d_start + 0.5), linetype = "dotted") +
+  labs(x = "Time since tumor inception (week)", y = "Tumor diameter (cm)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+```{r fig2ij, fig.cap = "Replicates Figure 2I-J of Dogra 2024: anti-miR-155 and miR-155 in cancer cells and TAMs during 0.026 mg/kg Q3W treatment."}
+sim_h |>
+  dplyr::filter(scenario == "anti-miR-155 0.026 mg/kg Q3W", time >= t_start) |>
+  dplyr::select(time, am_tumor, am_tam, mir_tumor, mir_tam) |>
+  tidyr::pivot_longer(-time) |>
+  dplyr::mutate(
+    panel = ifelse(grepl("^am_", name), "anti-miR-155 (mg/mL)", "miR-155 (pM)"),
+    cell = ifelse(grepl("_tumor$", name), "Cancer cells", "TAMs")
+  ) |>
+  ggplot(aes(time, value, colour = cell)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time since tumor inception (week)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+## TGI and time to progression
+
+TGI is `(1 - D_treated / D_control) * 100` with diameters at the end of
+treatment (week 150; Supplementary Methods S2). Time to progression (TTP) is
+the first time after treatment start at which the diameter is at least 20%
+above, and at least 0.5 cm above, the smallest diameter recorded since
+treatment start (RECIST 1.1).
+
+```{r ttp-helpers}
+ttp_recist <- function(time, diam, start) {
+  keep <- time >= start
+  time <- time[keep]
+  diam <- diam[keep]
+  nadir <- cummin(diam)
+  hit <- which(diam >= 1.2 * nadir & diam - nadir >= 0.5)
+  if (length(hit) == 0) {
+    return(NA_real_)
+  }
+  time[hit[1]] - start
+}
+```
+
+```{r human-tgi}
+d_end_ctrl <- sim_h |>
+  dplyr::filter(scenario == "Control", time == t_end) |>
+  dplyr::pull(tumor_diam)
+stopifnot(length(d_start) == 1, length(d_end_ctrl) == 1)
+
+res_h <- sim_h |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    d_end = tumor_diam[time == t_end],
+    ttp = ttp_recist(time, tumor_diam, t_start),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(tgi = 100 * (1 - d_end / d_end_ctrl))
+
+paper_h <- data.frame(
+  scenario = c("Control", "anti-miR-155 0.026 mg/kg Q3W", "anti-miR-155 0.026 mg/kg QW", "anti-miR-155 0.26 mg/kg Q3W"),
+  tgi_paper = c(NA, 32, 63, 61),
+  ttp_paper = c(6, 9, 23, 20)
+)
+cmp_h <- dplyr::left_join(paper_h, res_h, by = "scenario")
+cmp_h |>
+  dplyr::select(scenario, tgi, tgi_paper, ttp, ttp_paper) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "TGI simulated (%)" = tgi,
+    "TGI paper (%)" = tgi_paper,
+    "TTP simulated (week)" = ttp,
+    "TTP paper (week)" = ttp_paper
+  ) |>
+  knitr::kable(digits = 1, caption = "Average-patient TGI and TTP against the values read from Figure 2L and the Results text.")
+```
+
+The simulated tumor is `r round(d_start, 2)` cm in diameter at week 124 (paper:
+about 1.5 cm) and `r round(d_end_ctrl, 2)` cm at week 150 under control
+(Figure 2L: about 5.6 cm). TGI is within 4 percentage points of the paper for
+all three regimens, and TTP within 2 weeks; the packaged model is slightly more
+effective than the published curves, most visibly as a TTP of
+`r round(cmp_h$ttp[2], 1)` vs about 9 weeks for 0.026 mg/kg Q3W. The anti-miR-155
+peak in cancer cells after the first two Q3W doses is about 0.055 mg/mL, against
+about 0.035 mg/mL read from Figure 2I. The paper does not state the solver
+tolerances or the exact dose and growth values before rounding in Tables S1-S2,
+so the residual difference is not attributed further.
+
+```{r human-checks}
+stopifnot(
+  # Tumor size at the start of treatment and at the end of control (Fig. 2L).
+  abs(d_start - 1.5) < 0.15,
+  abs(d_end_ctrl - 5.6) < 0.4,
+  # Regimen ordering and magnitudes of Fig. 2L.
+  all(abs(cmp_h$tgi[-1] - cmp_h$tgi_paper[-1]) < 6),
+  all(abs(cmp_h$ttp - cmp_h$ttp_paper) < 3),
+  cmp_h$ttp[3] > cmp_h$ttp[4], cmp_h$ttp[4] > cmp_h$ttp[2], cmp_h$ttp[2] > cmp_h$ttp[1]
+)
+```
+
+## Untreated steady state of the molecular layer
+
+Before treatment the molecular species sit at the analytic equilibria of
+Eqs. S1-S7: miR-155 about 1.4 pM (Figure 2J), free PD-L1 at
+`g0_pdl1 / ((1 + eps_mir * M) * kdeg_pdl1)` and free PD-1 near
+`g0_pd1 / kdeg_pd1`.
+
+```{r human-equilibrium}
+pre <- sim_h |> dplyr::filter(scenario == "Control", time == 100)
+th <- setNames(ui_h$iniDf$est, ui_h$iniDf$name)
+pdl1_eq <- th[["g0_pdl1"]] / ((1 + th[["eps_mir"]] * pre$mir_tumor) * th[["kdeg_pdl1"]])
+data.frame(
+  quantity = c("miR-155, cancer cells (pM)", "free PD-L1, cancer cells (pM)", "free PD-1 (pM)"),
+  simulated = c(pre$mir_tumor, pre$pdl1_tumor, pre$pd1_tcell),
+  analytic = c(NA, pdl1_eq, th[["g0_pd1"]] / th[["kdeg_pd1"]])
+) |>
+  dplyr::rename("Quantity" = quantity, "Simulated (week 100)" = simulated, "Analytic equilibrium" = analytic) |>
+  knitr::kable(digits = 4)
+stopifnot(
+  abs(pre$mir_tumor - 1.4) < 0.01,
+  abs(pre$pdl1_tumor / pdl1_eq - 1) < 0.01
+)
+```
+
+## Standard-of-care drugs and combinations
+
+The paper evaluates monotherapies and combinations in a 1,000-patient virtual
+cohort (median PFS, Figures 4-5 and Supplementary Tables S4-S8). That cohort is
+not reproducible from the published information (each patient is 23 parameters
+tuned by simulated annealing), so this section shows the average-patient
+response to the clinical regimens: cisplatin 75 mg/m^2 (142.5 mg) Q3W for six
+cycles, atezolizumab 1200 mg Q3W, pembrolizumab 200 mg Q3W, anti-miR-155 at the
+paper's highest dose (2.5 mg/kg Q3W) and its combinations, nine cycles from
+week 124.
+
+```{r human-soc}
+cis_nmol <- mg_to_nmol(142.5, "cisplatin")
+atezo_nmol <- mg_to_nmol(1200, "atezolizumab")
+pembro_nmol <- mg_to_nmol(200, "pembrolizumab")
+am_hi <- 2.5 * bw
+
+ev_soc <- rbind(
+  human_scenario(1, "Control"),
+  human_scenario(2, "Cisplatin", cis_nmol = cis_nmol, cis_times = q3w6),
+  human_scenario(3, "Atezolizumab", atezo_nmol = atezo_nmol, atezo_times = q3w9),
+  human_scenario(4, "Pembrolizumab", pembro_nmol = pembro_nmol, pembro_times = q3w9),
+  human_scenario(5, "anti-miR-155 2.5 mg/kg", am_mg = am_hi, am_times = q3w9),
+  human_scenario(6, "anti-miR-155 + cisplatin", am_mg = am_hi, am_times = q3w9, cis_nmol = cis_nmol, cis_times = q3w6),
+  human_scenario(7, "anti-miR-155 + cisplatin + pembrolizumab",
+    am_mg = am_hi, am_times = q3w9, cis_nmol = cis_nmol, cis_times = q3w6,
+    pembro_nmol = pembro_nmol, pembro_times = q3w9
+  )
+)
+labels_soc <- unique(ev_soc[, c("id", "scenario")])
+sim_soc <- rxode2::rxSolve(
+  mod_h, ev_soc,
+  atol = atol_h, rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  dplyr::left_join(labels_soc, by = "id")
+stopifnot(!anyNA(sim_soc$tumor_diam))
+
+res_soc <- sim_soc |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    d_end = tumor_diam[time == t_end],
+    ttp = ttp_recist(time, tumor_diam, t_start),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(tgi = 100 * (1 - d_end / d_end_ctrl)) |>
+  dplyr::arrange(tgi)
+res_soc |>
+  dplyr::rename("Scenario" = scenario, "Diameter at week 150 (cm)" = d_end, "TTP (week)" = ttp, "TGI (%)" = tgi) |>
+  knitr::kable(digits = 1, caption = "Average-patient response to the clinical regimens.")
+```
+
+```{r soc-plot, fig.cap = "Average-patient tumor diameter under the clinical regimens (compare the ordering with Figure 5 of Dogra 2024)."}
+ggplot(dplyr::filter(sim_soc, time >= 110), aes(time, tumor_diam, colour = scenario)) +
+  geom_line() +
+  labs(x = "Time since tumor inception (week)", y = "Tumor diameter (cm)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 4))
+```
+
+As in the paper, cisplatin alone is the weakest of the monotherapies, and adding
+anti-miR-155 to cisplatin (which removes the miR-155-driven rise in the
+cisplatin EC50) and then pembrolizumab gives the largest growth inhibition.
+
+```{r soc-checks}
+tgi_of <- function(x) res_soc$tgi[res_soc$scenario == x]
+stopifnot(
+  tgi_of("anti-miR-155 + cisplatin") > tgi_of("anti-miR-155 2.5 mg/kg"),
+  tgi_of("anti-miR-155 + cisplatin") > tgi_of("Cisplatin"),
+  tgi_of("anti-miR-155 + cisplatin + pembrolizumab") >= tgi_of("anti-miR-155 + cisplatin"),
+  tgi_of("Cisplatin") < tgi_of("anti-miR-155 2.5 mg/kg")
+)
+```
+
+# Mouse model: calibration-scenario checks
+
+The mouse fits of Figure 2E-G start from tumor volumes measured in each
+experiment, split between cancer cells, TAMs and CD8+ T cells in proportions the
+paper does not report (Table S3 gives only the single-cell start used for the
+human simulations). The tumor-growth panels therefore cannot be replicated
+exactly. The transport and molecular sub-models can, because they depend on
+that split only weakly. The checks below start each experiment from the tumor
+volume read from Figure 2E-G at week 0 (about 1e-3 cm^3 for the anti-miR-155 /
+cisplatin study, 0.05 cm^3 for atezolizumab, 0.08 cm^3 for pembrolizumab), all
+of it cancer cells with negligible immune cells (an assumption of this
+article). Interstitial drug concentrations scale inversely with tumor volume,
+so the starting volume matters for the antibody checks.
+
+```{r mouse-scenarios}
+mouse_scenario <- function(id, label, tend, study = "vanroosbroeck",
+                           am_times = numeric(0), cis_times = numeric(0),
+                           atezo_times = numeric(0), pembro_times = numeric(0)) {
+  grid <- round(seq(0, tend, by = 0.005), 4)
+  obs <- data.frame(id = id, time = grid, evid = 0, amt = 0, cmt = "tumor")
+  out <- rbind(
+    dose_rows(id, am_times, 0.004, "np_plasma"),
+    dose_rows(id, am_times, 1, "relkern"),
+    dose_rows(id, cis_times, mg_to_nmol(8 * 0.02, "cisplatin"), "cis_ip"),
+    dose_rows(id, atezo_times, mg_to_nmol(10 * 0.02, "atezolizumab"), "atezo_ip"),
+    dose_rows(id, pembro_times, mg_to_nmol(5 * 0.02, "pembrolizumab"), "pembro_ip"),
+    obs
+  )
+  out$STUDY_CHEN2021 <- as.integer(study == "chen")
+  out$STUDY_WANG2018 <- as.integer(study == "wang")
+  out$scenario <- label
+  out[order(out$time, -out$evid), ]
+}
+
+ev_m <- rbind(
+  mouse_scenario(1, "Control", 6),
+  mouse_scenario(2, "anti-miR-155", 6, am_times = 1 + 0.5 * (0:9)),
+  mouse_scenario(3, "Cisplatin", 6, cis_times = 1:5),
+  mouse_scenario(4, "Atezolizumab", 3.5, study = "chen", atezo_times = 1 + 4 / 7 * (0:4)),
+  mouse_scenario(5, "Pembrolizumab", 4.43, study = "wang", pembro_times = 5 / 7 * (0:5))
+)
+labels_m <- unique(ev_m[, c("id", "scenario")])
+sim_m <- rxode2::rxSolve(
+  mod_m, ev_m,
+  # One row per subject (ids 1-5 in order): per-experiment starting volume.
+  params = data.frame(bl_tumor = c(1e-3, 1e-3, 1e-3, 0.05, 0.08)),
+  atol = 1e-12, rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  dplyr::left_join(labels_m, by = "id")
+stopifnot(!anyNA(sim_m$tumor_vol))
+```
+
+```{r mouse-figs, fig.cap = "Mouse transport sub-model. Left: NP-delivered anti-miR-155 in plasma and tumor interstitium as % of injected dose (compare Figure 2A). Right: cisplatin in plasma after 8 mg/kg IP weekly (compare Figure S1C)."}
+am_df <- sim_m |>
+  dplyr::filter(scenario == "anti-miR-155") |>
+  dplyr::transmute(time, Plasma = 100 * np_plasma / 0.004, Interstitium = 100 * np_int / 0.004) |>
+  tidyr::pivot_longer(-time, names_to = "where", values_to = "value") |>
+  dplyr::mutate(panel = "NP (% injected dose)")
+cis_df <- sim_m |>
+  dplyr::filter(scenario == "Cisplatin") |>
+  dplyr::transmute(time, where = "Plasma", value = 1000 * c_cis, panel = "Cisplatin plasma (nM)")
+ggplot(dplyr::bind_rows(am_df, cis_df), aes(time, value, colour = where)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (week)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+```{r mouse-checks}
+get_m <- function(lab) dplyr::filter(sim_m, scenario == lab)
+ctl <- get_m("Control")
+am <- get_m("anti-miR-155")
+cis <- get_m("Cisplatin")
+atz <- get_m("Atezolizumab")
+pem <- get_m("Pembrolizumab")
+ctl_ss <- ctl[ctl$time == 3, ]
+stopifnot(nrow(ctl_ss) == 1)
+
+mouse_tab <- data.frame(
+  quantity = c(
+    "miR-155 before treatment (pM)",
+    "free PD-L1 before treatment (pM)",
+    "free PD-1 before treatment (pM)",
+    "PD-L1/PD-1 complex on cancer cells (pM)",
+    "NP peak in tumor interstitium (% ID)",
+    "miR-155 in cancer cells at week 6 with anti-miR-155 (pM)",
+    "free PD-L1 at week 6 with anti-miR-155 (pM)",
+    "cisplatin plasma peak (nM)",
+    "cisplatin in cancer cells, maximum (nM)",
+    "free PD-L1 nadir with atezolizumab (pM)",
+    "atezolizumab plasma peak (pM)"
+  ),
+  simulated = c(
+    ctl_ss$mir_tumor, ctl_ss$pdl1_tumor, ctl_ss$pd1_tcell, ctl_ss$pdl1pd1_tumor,
+    max(100 * am$np_int / 0.004), am$mir_tumor[am$time == 6], am$pdl1_tumor[am$time == 6],
+    max(1000 * cis$c_cis), max(1000 * cis$cis_tumor),
+    min(atz$pdl1_tumor[atz$time > 1]), max(atz$c_atezo)
+  ),
+  paper = c(
+    "about 1.4 (Fig. S1A)", "about 0.14 (Fig. S1B)", "about 1 (Fig. S1B)",
+    "about 3.5e-8 (Fig. S3D)", "about 3 (Results; Fig. 2A inset)",
+    "about 0.01 (Fig. 2C)", "about 10x baseline (Fig. 2D)",
+    "about 650 (Fig. S1C)", "about 2.5e5 (Fig. S1D)",
+    "about 5e-5 to 1e-4 (Fig. S3B)", "1e5 to 1e6 (Fig. S3C)"
+  )
+)
+mouse_tab |>
+  dplyr::mutate(simulated = formatC(simulated, digits = 3, format = "g")) |>
+  dplyr::rename("Quantity" = quantity, "Simulated" = simulated, "Paper" = paper) |>
+  knitr::kable(caption = "Mouse sub-model quantities against the values read from Figures 2 and S1-S3.")
+
+stopifnot(
+  abs(ctl_ss$mir_tumor - 1.4) < 0.02,
+  abs(ctl_ss$pdl1_tumor - 0.144) < 0.005,
+  abs(ctl_ss$pdl1pd1_tumor / 3.5e-8 - 1) < 0.05,
+  abs(max(1000 * cis$c_cis) / 650 - 1) < 0.2,
+  max(100 * am$np_int / 0.004) > 2, max(100 * am$np_int / 0.004) < 5,
+  am$mir_tumor[am$time == 6] < 0.1,
+  am$pdl1_tumor[am$time == 6] > 5 * ctl_ss$pdl1_tumor,
+  # Figure S3B: free PD-L1 falls to roughly 5e-5 to 1e-4 pM under atezolizumab.
+  min(atz$pdl1_tumor[atz$time > 1]) > 1e-5, min(atz$pdl1_tumor[atz$time > 1]) < 5e-4
+)
+```
+
+The cisplatin plasma peak, the cancer-cell cisplatin level and the antibody
+plasma peaks come out at the magnitudes plotted in Figures S1 and S3, which
+confirms both the unit handling (pM for antibodies, nM for cisplatin) and the
+molecular weights this article uses.
+
+```{r mouse-growth, fig.cap = "Illustrative mouse tumor growth under the calibration regimens from the assumed all-cancer-cell starting volumes above (the paper's per-experiment starting composition is not reported; compare the shape, not the level, with Figure 2E-G)."}
+ggplot(sim_m, aes(time, tumor_vol, colour = scenario)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (week)", y = "Tumor volume (cm^3)", colour = NULL) +
+  theme_bw()
+```
+
+# PKNCA: plasma exposure of the human regimens
+
+The paper reports no NCA, so there is no published table to compare against.
+The NCA below documents a property of the model that users should know: the
+plasma half-lives of the antibodies are hours, not the weeks known clinically,
+because Equations S17 and S23 remove antibody from plasma into the tumor at the
+rate `p_ab * sa_tumor` (about 41 per week) independent of tumor size.
+
+```{r pknca}
+# Fine grid over the first 0.25 week after a single dose at week 124 (the
+# plasma half-lives are hours); the weekly grid up to week 124 carries the
+# untreated tumor growth to the dosing time.
+nca_grid <- sort(unique(round(c(seq(0, t_start, by = 1), t_start + seq(0, 0.25, by = 0.0025)), 5)))
+nca_scen <- rbind(
+  human_scenario(1, "Atezolizumab 1200 mg", atezo_nmol = atezo_nmol, atezo_times = t_start, grid = nca_grid),
+  human_scenario(2, "Pembrolizumab 200 mg", pembro_nmol = pembro_nmol, pembro_times = t_start, grid = nca_grid),
+  human_scenario(3, "Cisplatin 142.5 mg", cis_nmol = cis_nmol, cis_times = t_start, grid = nca_grid)
+)
+labels_nca <- unique(nca_scen[, c("id", "scenario")])
+sim_nca <- rxode2::rxSolve(
+  mod_h, nca_scen,
+  atol = atol_h, rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame"
+) |>
+  dplyr::left_join(labels_nca, by = "id") |>
+  dplyr::mutate(
+    treatment = scenario,
+    tad = time - t_start,
+    conc = dplyr::case_when(
+      grepl("Atezo", scenario) ~ c_atezo / 1000,
+      grepl("Pembro", scenario) ~ c_pembro / 1000,
+      TRUE ~ 1000 * c_cis
+    )
+  ) |>
+  # Each drug's rows stop at the end of its NCA interval: cisplatin reaches
+  # ODE round-off (about 1e-7 nM, either sign) after about 0.1 week.
+  dplyr::filter(tad >= 0, tad <= ifelse(grepl("Cisplatin", scenario), 0.05, 0.25), !is.na(conc)) |>
+  dplyr::select(id, treatment, tad, conc)
+
+dose_nca <- data.frame(id = 1:3, treatment = labels_nca$scenario, tad = 0, dose = c(atezo_nmol, pembro_nmol, cis_nmol))
+o_conc <- PKNCA::PKNCAconc(sim_nca, conc ~ tad | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_nca, dose ~ tad | treatment + id)
+# Cisplatin falls below ODE round-off within a few hours, so its interval ends
+# at 0.05 week; the antibodies use 0.25 week.
+nca_int <- data.frame(
+  treatment = labels_nca$scenario,
+  start = 0,
+  end = c(0.25, 0.25, 0.05),
+  cmax = TRUE, tmax = TRUE, half.life = TRUE, auclast = TRUE
+)
+o_data <- PKNCA::PKNCAdata(o_conc, o_dose, intervals = nca_int)
+o_nca <- PKNCA::pk.nca(o_data)
+nca_tab <- as.data.frame(o_nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "half.life", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::mutate(half.life.h = half.life * 168) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (nM)" = cmax,
+    "Tmax (week)" = tmax,
+    "Half-life (week)" = half.life,
+    "Half-life (h)" = half.life.h,
+    "AUClast (nM*week)" = auclast
+  ) |>
+  knitr::kable(digits = 4, caption = "Single-dose plasma NCA of the human model (concentrations in nM; 0-0.25 week for the antibodies, 0-0.05 week for cisplatin).")
+stopifnot(
+  all(is.finite(nca_tab$cmax)), all(is.finite(nca_tab$auclast)),
+  all(nca_tab$half.life * 168 < 24)
+)
+```
+
+# Assumptions and deviations
+
+* **Two files for one model.** The mouse calibration and the human projection
+  are packaged separately; equations are identical except that the antibodies
+  and cisplatin are absorbed from intraperitoneal depots in the mouse
+  (the absorption sums of Eqs. S17, S23 and S27 are exactly first-order
+  absorption from a depot) and given as intravenous boluses in the human, as
+  the paper states.
+* **Release kernel state.** Eqs. S15-S16 multiply the current NP mass in cells
+  by `sum_i exp(-krel (t - t_i))` over past injections. This is carried as the
+  state `relkern`, which must be dosed with 1 at every NP injection.
+* **NP units.** The paper tracks NP mass in %ID and multiplies by `AM0`, the
+  anti-miR-155 cargo per NP, which it does not tabulate. The packaged NP states
+  hold the cargo itself in mg, which is the same model for any dose; %ID is
+  `100 * np_<x> / dose`.
+* **Molecular weights.** Antibody and cisplatin doses are in nmol. The paper's
+  plotted concentrations (pM antibodies, nM cisplatin) imply a mg-to-mol
+  conversion that is not printed. This article uses product-label molecular
+  weights (cisplatin 300.05 g/mol, atezolizumab 145 kDa, pembrolizumab 149 kDa);
+  the mouse checks reproduce Figures S1C-D and S3C with them.
+* **Interstitial volume.** `V_T,I = f_I * V_tumor`, with
+  `V_tumor = (L + TAM + CD8) / (1 - f_I - f_V)` (text after Eqs. S18 and S27).
+  Eq. S21 prints `C_Ab,I` for the interstitial antibody concentration; it is
+  read as `C_Ab1,I` (atezolizumab), the only anti-PD-L1 interstitial state.
+* **Tumor diameter.** TGI and RECIST use the diameter of a sphere of volume
+  `V_tumor`. This choice reproduces the paper's 1.5 cm at week 124 and about
+  5.6 cm at week 150 under control; a diameter from the cell volume alone gives
+  1.17 and 4.6 cm.
+* **Fixed vs estimated.** Parameters the paper marks 'Fit' (estimated in the
+  mouse calibration) are unfixed; literature, calculated and interspecies-scaled
+  values are `fixed()`. No standard errors are reported, and the model has no
+  between-subject variability or residual error.
+* **Mouse starting tumor.** Initial cancer-cell, TAM and CD8+ T-cell volumes
+  of the mouse experiments are not reported. The `bl_tumor`, `bl_tam` and
+  `bl_cd8` defaults are the Table S3 single-cell values and must be overridden
+  to simulate an experiment; the mouse checks above use starting volumes read from Figure 2E-G.
+* **Virtual cohort, dose-response and PFS.** The paper's 1,000-patient cohort
+  (23 parameters sampled within +/-25% and tuned by simulated annealing), its
+  Hill fits of dose-response and its Kaplan-Meier PFS are analyses run on top of
+  the model and are not packaged. The combination-index report (Appendix A) is
+  not needed to run the model.
+* **Errata.** No erratum or correction was found for this article on
+  2026-12-09.
