@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Esmaeili 2022 rivaroxaban PK/PD ([doi:10.1111/jcpt.13673](https://doi.org/10.1111/jcpt.13673)) -- Iranian adults with NVAF, PE, or DVT (registers the covariate `SCORE_CTP`).
+- Add Gupta 2012 trastuzumab emtansine ([doi:10.1177/0091270011403742](https://doi.org/10.1177/0091270011403742)) -- adults with HER2-positive locally advanced or metastatic breast cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
