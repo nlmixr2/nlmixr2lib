@@ -2500,6 +2500,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   thetas <- setdiff(thetas, names(conv$renamedParameters))
   stems <- .registeredParameterStems()
   known <- .loadUnregisteredParameterNames()
+  local <- .localParameterMatcher(ui)
   for (nm in thetas) {
     if (.isRegisteredParameterName(nm, conv, stems)) {
       next
@@ -2509,6 +2510,74 @@ checkModelConventions <- function(model, verbose = TRUE) {
       ""
     } else {
       sprintf(" It may be the registered '%s' (whose source aliases include it).", canon)
+    }
+    # A name that collides with a registered concept -- the same spelling once
+    # case, a transform prefix and `_` are set aside -- is the drift the
+    # register exists to prevent, so a `localParameters` declaration never
+    # lowers it: the declaration is for names that are genuinely NEW.
+    #
+    # The signal is .parameterNearMiss() alone, NOT the alias lookup that
+    # produces `hint` above. That lookup is advisory and demonstrably loose --
+    # it answers `vmax_peripheral1` for `tmax` and `k_backflow` for `lk` -- so
+    # promoting it to an error would fail builds on names it got wrong.
+    #
+    # A name already in unregistered-parameter-names.txt shipped before this
+    # check existed, and about 270 of them collide. Failing the build on those
+    # would retire working models for a rename nobody has scheduled, so they are
+    # reported as the debt they are and the error is reserved for new names.
+    collision <- .parameterNearMiss(nm, conv, stems)
+    if (!is.na(collision)) {
+      grandfathered <- nm %in% known
+      issues <- rbind(
+        issues,
+        .issue(
+          "parameter_collision",
+          if (grandfathered) "warning" else "error",
+          nm,
+          sprintf(
+            paste(
+              "Parameter '%s' is not registered but is the registered '%s' spelled",
+              "differently: the two agree once case, a `l` / `logit` / `probit` prefix",
+              "and `_` are set aside.%s"
+            ),
+            nm, collision,
+            if (grandfathered) " It shipped before this check existed." else ""
+          ),
+          sprintf(
+            paste(
+              "Use '%s' if it is the same concept. If it is genuinely a different one,",
+              "give it a name that does not read as a variant of '%s' and register that;",
+              "a `localParameters` declaration does not cover a collision."
+            ),
+            collision, collision
+          )
+        )
+      )
+      next
+    }
+    # The model declared this name as one its own mechanism contributes.
+    if (.isLocalParameter(nm, local)) {
+      issues <- rbind(
+        issues,
+        .issue(
+          "unregistered_parameter",
+          "info",
+          nm,
+          sprintf(
+            paste(
+              "Parameter '%s' has no entry in parameter-names.md; the model declares it",
+              "in `localParameters` as specific to its own mechanism."
+            ),
+            nm
+          ),
+          paste(
+            "Nothing to do unless the concept recurs in another paper, in which case",
+            "register the stem in inst/references/parameter-names.md and drop it from",
+            "the model's `localParameters`."
+          )
+        )
+      )
+      next
     }
     if (nm %in% known) {
       issues <- rbind(

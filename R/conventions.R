@@ -1752,8 +1752,102 @@
     pattern = paste0("(", .parameterPlaceholderPatterns(), ")", collapse = "|"),
     aliases = aliases
   )
+  # Every registered concept, canonical or alias, with its normalised spelling
+  # beside it. Cached because .parameterNearMiss() compares one name against all
+  # of them and a library-wide check asks it thousands of times.
+  out$concepts <- unique(c(out$names, names(aliases)))
+  out$normalized <- vapply(
+    out$concepts, .normalizedParameterName, character(1),
+    conv = .nlmixr2libConventionsStatic, USE.NAMES = FALSE
+  )
   .covariateRegisterCache$parameterStems <- out
   out
+}
+
+# Normalised spelling of a parameter name, for comparing one name with another:
+# case folded, a `l` / `logit` / `probit` transform prefix removed, `_` dropped.
+# `L_CL`, `lcl` and `l_c_l` all normalise to "cl", so a model that reinvents a
+# registered name under different punctuation compares equal to it.
+.normalizedParameterName <- function(name, conv) {
+  out <- tolower(name)
+  # Longest prefix first: `l` is also a prefix of `logit` and `probit`, so
+  # trying it first would turn `logit_ref` into "ogitref" and compare it with
+  # nothing.
+  prefixes <- conv$transformPrefixes
+  prefixes <- prefixes[order(nchar(prefixes), decreasing = TRUE)]
+  for (p in prefixes) {
+    if (startsWith(out, p) && nchar(out) > nchar(p)) {
+      out <- substring(out, nchar(p) + 1L)
+      break
+    }
+  }
+  gsub("_", "", out, fixed = TRUE)
+}
+
+# The registered concept a name collides with, or NA: the two agree once case, a
+# transform prefix and `_` are set aside. This is what stops a model reinventing
+# a registered concept under a new spelling -- `CLrenal` for `lcl_renal`,
+# `f_max` for `Fmax`, `k_pc` for `Kpc` -- which is the drift the register exists
+# to prevent. It is deliberately independent of whether the name is
+# grandfathered or declared mechanism-local: neither is a reason to admit a
+# second spelling of a registered concept.
+#
+# Comparison is exact after normalisation, never approximate. An edit-distance
+# test was measured against the 1,120 unregistered names of the 2026-12-20
+# consolidation and was wrong far more often than right: pharmacometric names
+# are terse and systematically differ by one letter, so `lkill` matched `hill`,
+# `km_cat` matched `kcat`, `gamma_mmp` matched `gamma_MEP` and `Kpsp` matched
+# `kPgp` -- all different quantities. Precision matters more than recall here,
+# because this severity cannot be escaped.
+.parameterNearMiss <- function(name, conv, stems = .registeredParameterStems()) {
+  target <- .normalizedParameterName(name, conv)
+  if (!nzchar(target)) {
+    return(NA_character_)
+  }
+  exact <- which(stems$normalized == target)
+  if (!length(exact)) {
+    return(NA_character_)
+  }
+  stems$concepts[[exact[[1L]]]]
+}
+
+# What a model declares its own mechanism contributes, from `localParameters` in
+# the model's meta: parameter names, `<placeholder>` patterns in the grammar the
+# register's own headings use, or both. NULL when the model declares nothing.
+#
+# A mechanistic model carries constants specific to one publication -- 128
+# ion-channel conductances and gating constants in the O'Hara-Rudy ventricular
+# action potential, say -- which no other model will reuse. Registering those as
+# canonical library vocabulary fills the register with names nobody searches.
+# Declaring them puts the claim in the model's own file, where a reviewer sees
+# it, instead of in an allowlist regenerated at merge time.
+.localParameterMatcher <- function(ui) {
+  decl <- tryCatch(ui$meta$localParameters, error = function(e) NULL)
+  if (is.null(decl) || !is.character(decl)) {
+    return(NULL)
+  }
+  decl <- decl[nzchar(decl)]
+  if (!length(decl)) {
+    return(NULL)
+  }
+  pats <- vapply(decl, .parameterPlaceholderPattern, character(1), USE.NAMES = FALSE)
+  list(names = decl[is.na(pats)], patterns = pats[!is.na(pats)])
+}
+
+# TRUE when the model declared this name, by name or through a placeholder.
+.isLocalParameter <- function(name, matcher) {
+  if (is.null(matcher)) {
+    return(FALSE)
+  }
+  if (name %in% matcher$names) {
+    return(TRUE)
+  }
+  for (p in matcher$patterns) {
+    if (grepl(p, name, perl = TRUE)) {
+      return(TRUE)
+    }
+  }
+  FALSE
 }
 
 # TRUE when `stem` is itself a registered name: listed, admitted by a
