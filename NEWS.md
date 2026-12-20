@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hsu 2021 alectinib and M4 population PK with the landmark PFS exposure-response model ([doi:10.1002/psp4.12702](https://doi.org/10.1002/psp4.12702)) -- adults with ALK-positive NSCLC after crizotinib (PK) and ALK-inhibitor-naive patients of J-ALEX, ALEX and ALESIA (PFS).
+- Add Hui 2022 vancomycin ([doi:10.2196/29458](https://doi.org/10.2196/29458)) -- critically ill Chinese neonates and infants in the NICU.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
