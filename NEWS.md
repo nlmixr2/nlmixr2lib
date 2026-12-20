@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hofmann 2024 gadoquatrane population PK and concentration-QTc ([doi:10.1097/RLI.0000000000001043](https://doi.org/10.1097/RLI.0000000000001043)) -- healthy adults.
+- Add Anbari 2024 tebentafusp QSP ([doi:10.1038/s41540-024-00434-5](https://doi.org/10.1038/s41540-024-00434-5)) -- virtual patients with metastatic uveal melanoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

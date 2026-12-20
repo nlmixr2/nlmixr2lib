@@ -1,0 +1,742 @@
+---
+title: "Tebentafusp uveal melanoma QSP (Anbari 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tebentafusp uveal melanoma QSP (Anbari 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r loadmodel}
+mod <- rxode2::rxode2(readModelDb("Anbari_2024_tebentafusp_qsp"))
+c(states = length(mod$state), parameters = length(mod$theta))
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1038/s41540-024-00434-5>
+* Model code: <https://doi.org/10.17632/vfj4wrkkfs.1>
+
+This is a deterministic quantitative systems pharmacology (QSP) model, not a
+population PK model. The authors built it in MATLAB SimBiology and published
+the complete model as Supplementary Data 1-6 of the paper: compartments (1),
+parameters (2), virtual-patient parameter distributions (3), species and
+initial amounts (4), reactions (5) and rules (6). Every value in
+`inst/modeldb/specificDrugs/Anbari_2024_tebentafusp_qsp.R` comes from those
+tables. Comparing the tables with the authors' MATLAB code showed that the
+reaction table is missing eleven reactions and misprints one, and that the rule
+table lists one rule twice in place of another. Those rows are restored from the
+code; the evidence is the reference-state check below, and each repair is listed
+under [Assumptions and deviations](#assumptions-and-deviations).
+
+There are no etas and no residual-error model. The authors did not estimate
+inter-individual variability: they generated virtual patients by Latin hypercube
+sampling of the 33 parameter distributions in Supplementary Data 3, so the model
+is packaged as the typical (reference) patient, and the cohort section below
+shows how to build virtual patients from it.
+
+# Population
+
+```{r population, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Field = c("Species", "Virtual patients", "Calibration trial", "Disease state", "Regimen"),
+    Value = c(
+      "human (in silico virtual cohort)",
+      "1,500 proposed by Latin hypercube sampling; 910 retained after screening",
+      "NCT03070392, phase 3, tebentafusp arm (n = 252) against investigator's choice (n = 126)",
+      "metastatic uveal melanoma",
+      "tebentafusp 20 ug day 1, 30 ug day 8, then 68 ug weekly"
+    )
+  ),
+  caption = "Virtual population (Anbari 2024, Results 'Virtual clinical trial of tebentafusp' and Methods)."
+)
+```
+
+The cohort is entirely in silico. Each virtual patient is grown from a small
+number of cancer cells to a sampled pre-treatment tumour diameter (log-normal,
+geometric mean 1 cm, Supplementary Data 3) and is then treated for 400 days.
+The reference patient simulated below uses the Supplementary Data 2 baseline
+diameter of 1.1 cm.
+
+# Model structure
+
+```{r structure, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Module = c(
+      "Tumour growth", "T cells", "Antigen presentation", "Immune checkpoints",
+      "Myeloid cells", "Cytokines", "Tebentafusp PK", "Tebentafusp synapse"
+    ),
+    Content = c(
+      "Logistic growth of one cancer clone, innate death, dead-cell clearance; the tumour volume is a rule over all cell counts",
+      "Naive and activated CD8+ (T1), regulatory (T0) and helper (Th) CD4+ T cells: thymic output, lymph-node activation and IL-2-dependent proliferation, trafficking across all four compartments, exhaustion",
+      "Self- (P0) and neo-antigen (P1) release from dying cells, APC uptake, endosomal processing, MHC binding and surface translocation, TCR kinetic proofreading",
+      "PD-1/PD-L1/PD-L2 and CTLA-4/CD28/CD80/CD86 binding in the T cell-cancer cell and T cell-APC synapses; IFN-gamma-induced PD-L1",
+      "CCL2-driven MDSC and macrophage recruitment; arginase-I and NO suppression; M1/M2 polarisation; phagocytosis controlled by CD47/SIRP-alpha and PD-1",
+      "IL-2, IL-10, IL-12, IFN-gamma, TGF-beta, CCL2",
+      "Central, peripheral, tumour and lymph-node distribution with interstitial volume fractions, lymphatic drainage and linear central clearance",
+      "gp100-tebentafusp and CD3-tebentafusp dimers and the gp100-tebentafusp-CD3 trimer on effector and regulatory T cells; Hill-driven cancer-cell killing and Treg-mediated Teff exhaustion"
+    )
+  ),
+  caption = "Modules of the Anbari 2024 QSP model (Methods 'Model structure', Figure 1)."
+)
+```
+
+The tumour volume is a repeated assignment over the cancer-cell, T cell,
+exhausted-T-cell and macrophage counts, so it changes with time. The packaged
+model integrates **amounts** for every species and derives each concentration
+as amount / compartment measure, which is what SimBiology does internally.
+
+# Source trace
+
+```{r sourcetrace, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Component = c(
+      "Compartment capacities",
+      "Parameters (205 used)",
+      "Species and initial amounts (121 states)",
+      "Rules (42 repeated, 26 initial assignments)",
+      "Reactions / rate laws (181 printed)",
+      "Eleven reactions missing from the reaction table, reaction 124 reactant side, rule 10",
+      "Reference-state values used for validation below",
+      "Virtual-patient parameter distributions",
+      "Tebentafusp dose amounts and molar mass (77 kDa)",
+      "Simulated and observed tebentafusp concentrations",
+      "Response categories of the virtual and the real trial"
+    ),
+    `Source location` = c(
+      "Supplementary Data 1",
+      "Supplementary Data 2",
+      "Supplementary Data 4",
+      "Supplementary Data 6",
+      "Supplementary Data 5",
+      "Authors' MATLAB code (Mendeley Data vfj4wrkkfs v1): Treg_module.m, Teff_module.m, Th_module.m, antigen_module.m, checkpoint_module.m, phagocytosis_module.m, APC_module.m",
+      "Supplementary Data 2 (stored values of the rule outputs)",
+      "Supplementary Data 3",
+      "Authors' MATLAB code, schedule_dosing.m",
+      "Supplementary Figure 1",
+      "Figure 2a"
+    ),
+    check.names = FALSE
+  ),
+  caption = "Provenance of every equation and parameter in the packaged model."
+)
+```
+
+Each parameter line in the model file carries a trailing comment giving the
+Supplementary Data 2 name with the published value **in the published units**,
+so the conversion into the model's units (day, litre, dm^2, nanomole, molecule,
+cell) can be audited line by line. Each reaction line names its row of
+Supplementary Data 5, or the code module it was restored from.
+
+# Initialisation: untreated tumour growth
+
+The model starts from the Supplementary Data 4 initial amounts (4.7 million
+cancer cells) and is grown untreated until the tumour reaches the 1.1 cm
+baseline diameter, which is the pre-treatment state the virtual trial starts
+from (Methods, 'Model initiation and virtual clinical trial').
+
+```{r burnin}
+# lsoda is about ten times faster than the default liblsoda on this model and
+# gives the same trajectories to the precision reported below.
+SOLVE <- list(atol = 1e-10, rtol = 1e-8, maxsteps = 1e7, method = "lsoda")
+D0 <- 1.1 # cm, Supplementary Data 2 initial_tumour_diameter
+
+grow <- do.call(rxode2::rxSolve, c(list(mod, rxode2::et(seq(0, 2500, by = 1))), SOLVE)) |>
+  as.data.frame()
+k <- which(grow$tumour_diameter >= D0)[1]
+fine <- do.call(
+  rxode2::rxSolve,
+  c(list(mod, rxode2::et(c(0, seq(grow$time[k - 1], grow$time[k], by = 0.01)))), SOLVE)
+) |>
+  as.data.frame()
+t_start <- fine$time[which(fine$tumour_diameter >= D0)[1]]
+t_start
+```
+
+```{r growthfig, echo = FALSE, fig.cap = "Untreated growth of the reference tumour to the 1.1 cm pre-treatment diameter."}
+grow |>
+  filter(time <= t_start + 300) |>
+  ggplot(aes(time, tumour_diameter)) +
+  geom_line(linewidth = 0.8, colour = "#1f6feb") +
+  geom_hline(yintercept = D0, linetype = "dashed", colour = "grey40") +
+  geom_vline(xintercept = t_start, linetype = "dotted", colour = "grey40") +
+  labs(x = "Time (days)", y = "Tumour diameter (cm)") +
+  theme_bw()
+```
+
+## Reference-state check against Supplementary Data 2
+
+SimBiology stores the last computed value of every repeated-assignment rule in
+the parameter table. In Supplementary Data 2 those entries (`C_total`,
+`T_total`, every Hill function, the activated-generation numbers) were stored at
+the end of the run-in, when the reference tumour had just reached 1.1 cm: the
+tumour compartment in Supplementary Data 1 is 0.6971 mL, which is exactly the
+volume of a 1.1 cm sphere. They are therefore a published, quantitative check of
+the whole model at that state -- the immune, antigen-presentation, checkpoint,
+myeloid and cytokine modules together.
+
+```{r refstate}
+ref <- c(
+  C_total = 9.5888483125e7, T_total = 2.3454024248e5, T_total_LN = 4.2978463628e4,
+  R_Tcell = 1.3609667377e4, Tregs_ = 3.5956251876e4, M_total = 2.2423239501e6,
+  H_APC = 0.99995920345, H_mAPC = 0.99998298306, H_APCh = 0.99995920345,
+  H_P0 = 0.067066223676, H_P1 = 0.67391142087,
+  N_aT = 11.347909001, N_aT0 = 9.2233842284, N_aTh = 9.2233842284,
+  H_PD1_C1 = 0.79977376410, H_PD1_APC = 0.79944440095,
+  H_CD28_C1 = 0.95525728340, H_CD28_APC = 0.95587125905,
+  H_TGFb = 0.22578134335, H_TGFb_Teff = 0.12725677441,
+  H_NO = 0.56127370700, H_ArgI_Teff = 0.25936329785, H_ArgI_Treg = 0.49435670742,
+  H_MDSC = 0.67506320521, H_SIRPa = 0.87805392018, H_PD1_M = 0.30987691502,
+  H_Mac_C = 0.91584219519, H_IL10 = 0.21067101236, H_IL10_phago = 0.0078460669761,
+  H_IL12 = 0.71192798549
+)
+row0 <- fine[which(fine$tumour_diameter >= D0)[1], ]
+ref_cmp <- data.frame(
+  quantity = names(ref),
+  published = signif(ref, 6),
+  model = signif(unlist(row0[names(ref)]), 6),
+  pct_diff = round(100 * (unlist(row0[names(ref)]) - ref) / ref, 3),
+  row.names = NULL
+)
+ref_cmp |>
+  rename(
+    "Quantity" = quantity, "Supplementary Data 2" = published,
+    "Model" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Model state at a 1.1 cm tumour against the rule values stored in Supplementary Data 2.")
+stopifnot(
+  # The same parameters on both sides; the only differences are the solver and
+  # the exact stopping point on a slowly moving trajectory.
+  all(abs(ref_cmp$pct_diff) < 2),
+  abs(row0$vol_V_T * 1000 - 0.6971342404) / 0.6971342404 < 0.005
+)
+```
+
+All 30 quantities agree within half a percent, most within 0.05%. The check is
+sharp: with the reaction table as printed (without the restored reactions) the
+reference tumour never reaches 1.1 cm at all, because nothing removes naive T
+cells on activation or activated T cells on proliferation, and the unbounded
+T cell expansion eliminates the tumour at about 0.5 cm.
+
+# Tebentafusp pharmacokinetics
+
+Supplementary Figure 1A shows the fitted plasma profile after a single 20 ug
+dose against the clinical data of Carvajal 2022, and Figure 1B the plasma and
+tumour profiles over the first five weeks of the clinical regimen. The authors'
+dosing code gives each dose in mg/kg for a 75 kg patient (20.25, 30 and
+68.25 ug) with a molar mass of 77 kDa; the same amounts are used here. The drug
+appears in the binding rate laws only as a driving concentration and is never
+consumed, so the PK is linear.
+
+```{r pk}
+MW_TEBEN <- 77 # kDa, schedule_dosing.m
+DOSE_UG <- c(0.00027, 0.0004, 0.00091) * 75 * 1000 # ug, mg/kg x 75 kg
+dose_nmol <- function(ug) ug * 1e-6 / (MW_TEBEN * 1e3) * 1e9
+
+ev_pk <- rxode2::et(c(0, t_start + seq(0, 7, by = 0.02))) |>
+  rxode2::et(amt = dose_nmol(DOSE_UG[1]), time = t_start, cmt = "q_V_C_teben")
+pk1 <- do.call(rxode2::rxSolve, c(list(mod, ev_pk), SOLVE)) |>
+  as.data.frame() |>
+  filter(time >= t_start) |>
+  mutate(day = time - t_start, conc_pgml = Cc * MW_TEBEN * 1000)
+
+# full regimen, Supplementary Figure 1B
+dose_times <- c(0, 7, seq(14, 399, by = 7))
+dose_amts <- dose_nmol(c(DOSE_UG[1], DOSE_UG[2], rep(DOSE_UG[3], length(dose_times) - 2)))
+ev_tx <- rxode2::et(c(seq(0, t_start, length.out = 20), t_start + seq(0, 400, by = 0.25)))
+for (j in seq_along(dose_times)) {
+  ev_tx <- rxode2::et(ev_tx, amt = dose_amts[j], time = t_start + dose_times[j], cmt = "q_V_C_teben")
+}
+tx <- do.call(rxode2::rxSolve, c(list(mod, ev_tx), SOLVE)) |>
+  as.data.frame() |>
+  filter(time >= t_start) |>
+  mutate(day = time - t_start)
+```
+
+```{r pkfig, echo = FALSE, fig.height = 4, fig.cap = "Replicates Supplementary Figure 1: (A) plasma tebentafusp after a single 20 ug dose, points digitised from the published model curve; (B) plasma and tumour tebentafusp over the first five weeks of the clinical regimen, sampled daily as in the paper."}
+fig1a_digitised <- data.frame(day = c(0, 0.5, 1, 3, 7), conc_pgml = c(4050, 870, 506, 200, 25.5))
+pA <- ggplot(pk1, aes(day, conc_pgml)) +
+  geom_line(colour = "#c2185b", linewidth = 0.8) +
+  geom_point(data = fig1a_digitised, shape = 21, fill = "white") +
+  scale_y_log10(limits = c(10, 1e4)) +
+  labs(x = "Time (day)", y = "Tebentafusp (pg/mL)", title = "A: 20 ug single dose") +
+  theme_bw()
+# the published curves join daily output points (the authors' 1-day output step),
+# so panel B is sampled daily as well
+pB <- tx |>
+  filter(day <= 35, abs(day - round(day)) < 1e-6) |>
+  transmute(day, Central = x_V_C_teben * MW_TEBEN * 1000, Tumour = x_V_T_teben * MW_TEBEN * 1000) |>
+  pivot_longer(-day, names_to = "Compartment", values_to = "conc_pgml") |>
+  ggplot(aes(day, conc_pgml, colour = Compartment)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10(limits = c(10, 2e4)) +
+  scale_colour_manual(values = c(Central = "#c2185b", Tumour = "#1f77b4")) +
+  labs(x = "Time (day)", y = "Tebentafusp (pg/mL)", title = "B: clinical regimen", colour = NULL) +
+  theme_bw()
+if (requireNamespace("patchwork", quietly = TRUE)) {
+  print(patchwork::wrap_plots(pA, pB, ncol = 2))
+} else {
+  print(pA)
+  print(pB)
+}
+```
+
+```{r pkcmp, echo = FALSE}
+at <- function(d) pk1$conc_pgml[which.min(abs(pk1$day - d))]
+pk_cmp <- data.frame(
+  day = fig1a_digitised$day,
+  digitised = fig1a_digitised$conc_pgml,
+  model = signif(vapply(fig1a_digitised$day, at, 1), 4)
+) |>
+  mutate(pct_diff = round(100 * (model - digitised) / digitised, 1))
+pk_cmp |>
+  rename(
+    "Day" = day, "Figure S1A model curve (pg/mL)" = digitised,
+    "Packaged model (pg/mL)" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Plasma tebentafusp after 20 ug: packaged model against the model curve digitised from Supplementary Figure 1A.")
+stopifnot(
+  # The day-0 value is dose / V_C and pins the dose conversion and V_C; the
+  # day-7 value pins the terminal phase. Digitising a log axis costs ~10%.
+  abs(pk_cmp$pct_diff[pk_cmp$day == 0]) < 10,
+  abs(pk_cmp$pct_diff[pk_cmp$day == 7]) < 15,
+  abs(median(pk_cmp$pct_diff)) < 25
+)
+```
+
+The initial concentration (dose / central volume) and the terminal phase match
+Supplementary Figure 1A. Between 12 hours and 3 days the packaged model sits
+13-19% below the published curve; the parameters are those of Supplementary
+Data 2, so this is either digitisation error on the log axis or a small
+difference between the published PK fit and the tabulated values.
+
+The authors' script writes output once a day, and the curves of Figure 1B join
+those daily points: the plotted tumour "peaks" are the concentrations one day
+after each dose, not the true maxima, which come within hours. Sampled the same
+way, the packaged model reproduces Figure 1B closely.
+
+```{r pk1b, echo = FALSE}
+daily <- tx |>
+  filter(abs(day - round(day)) < 1e-6) |>
+  mutate(day = round(day))
+fig1b_digitised <- data.frame(
+  point = c(
+    "Central, day 1", "Central, day 6 (trough)", "Central, day 7 (30 ug)",
+    "Central, day 13 (trough)", "Central, day 20 (trough)",
+    "Tumour, day 1", "Tumour, day 7 (trough)", "Tumour, day 8",
+    "Tumour, day 14 (trough)", "Tumour, day 15", "Tumour, day 21 (trough)"
+  ),
+  day = c(1, 6, 7, 13, 20, 1, 7, 8, 14, 15, 21),
+  where = rep(c("central", "tumour"), c(5, 6)),
+  digitised = c(393, 41, 5220, 62, 139, 229, 15.5, 358, 23.7, 789, 52.8)
+)
+fig1b_cmp <- fig1b_digitised |>
+  rowwise() |>
+  mutate(model = signif(1000 * MW_TEBEN * if (where == "central") {
+    daily$x_V_C_teben[daily$day == day]
+  } else {
+    daily$x_V_T_teben[daily$day == day]
+  }, 4)) |>
+  ungroup() |>
+  mutate(pct_diff = round(100 * (model - digitised) / digitised, 1))
+fig1b_cmp |>
+  select(point, digitised, model, pct_diff) |>
+  rename(
+    "Point" = point, "Figure S1B (pg/mL)" = digitised,
+    "Packaged model (pg/mL)" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Daily-sampled tebentafusp concentrations against values digitised from Supplementary Figure 1B.")
+stopifnot(
+  # same parameters and schedule on both sides; digitising a log axis costs ~10%
+  abs(median(fig1b_cmp$pct_diff)) < 10,
+  all(abs(fig1b_cmp$pct_diff) < 20)
+)
+```
+
+At the troughs and at the day-after-dose points alike, the model sits within
+the precision of digitising a log axis, for both the plasma and the tumour
+compartment. This is also the check on the tumour-volume scaling
+of the plasma-tumour exchange (item 7 under
+[Assumptions and deviations](#assumptions-and-deviations)).
+
+## Non-compartmental analysis of the simulated profile
+
+```{r nca}
+conc_df <- pk1 |>
+  transmute(id = 1L, treatment = "20 ug single dose", time = day, Cc = conc_pgml / 1000) |>
+  filter(!is.na(Cc))
+dose_df <- data.frame(id = 1L, treatment = "20 ug single dose", time = 0, amt = DOSE_UG[1])
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+res_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose))
+```
+
+```{r ncatab, echo = FALSE}
+as.data.frame(res_nca) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  select(PPTESTCD, PPORRES) |>
+  mutate(PPORRES = signif(PPORRES, 4)) |>
+  rename("NCA parameter" = PPTESTCD, "Simulated value (ng/mL, day)" = PPORRES) |>
+  knitr::kable(caption = "NCA of the simulated plasma profile after a single 20 ug dose (0-7 days).")
+```
+
+The paper reports no NCA, so this is an internal consistency check: the
+terminal half-life should be close to the published model curve's
+day-1-to-day-7 slope, ln(2) / (ln(506 / 25.5) / 6), about 1.4 days.
+
+# Reference patient: tebentafusp against no treatment
+
+```{r tx}
+ev_none <- rxode2::et(c(seq(0, t_start, length.out = 20), t_start + seq(0, 400, by = 1)))
+untreated <- do.call(rxode2::rxSolve, c(list(mod, ev_none), SOLVE)) |>
+  as.data.frame() |>
+  filter(time >= t_start) |>
+  mutate(day = time - t_start)
+arms <- bind_rows(
+  untreated |> transmute(day, arm = "No treatment", tumour_diameter),
+  tx |> transmute(day, arm = "Tebentafusp", tumour_diameter)
+) |>
+  group_by(arm) |>
+  mutate(pct_change = 100 * (tumour_diameter / first(tumour_diameter) - 1)) |>
+  ungroup()
+```
+
+```{r txfig, echo = FALSE, fig.cap = "Reference patient: percent change in tumour diameter over 400 days with and without tebentafusp. Dashed lines are the RECIST 1.1 thresholds (+20% progressive disease, -30% partial response)."}
+ggplot(arms, aes(day, pct_change, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = c(20, -30), linetype = "dashed", colour = "grey50") +
+  labs(x = "Days since treatment start", y = "Tumour size change (%)", colour = NULL) +
+  theme_bw()
+```
+
+```{r txtab, echo = FALSE}
+arms |>
+  group_by(arm) |>
+  summarise(
+    day56 = round(pct_change[which.min(abs(day - 56))], 1),
+    day400 = round(last(pct_change), 1),
+    best = round(min(pct_change), 1),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Arm" = arm, "Change at day 56 (%)" = day56,
+    "Change at day 400 (%)" = day400, "Best change (%)" = best
+  ) |>
+  knitr::kable(caption = "Reference-patient tumour response.")
+stopifnot(
+  last(arms$pct_change[arms$arm == "No treatment"]) > 20,
+  last(arms$pct_change[arms$arm == "Tebentafusp"]) < 0
+)
+```
+
+The reference patient's tumour grows by more than 20% (progressive disease)
+over 400 days untreated; with tebentafusp it shrinks slightly and stays in the
+stable-disease band.
+
+# Virtual cohort
+
+Figure 2a compares the response categories of the 910 screened virtual patients
+with the trial. The full virtual trial is too expensive for this article, and
+the paper does not give numeric bounds for its T cell density and Teff:Treg
+screening rules, so the cohort below is illustrative only: a small Latin
+hypercube sample of the 33 Supplementary Data 3 distributions, screened only on
+reaching the sampled pre-treatment diameter within 5,000 days (the authors'
+run-in limit, `initial_conditions.m`).
+
+Supplementary Data 3 gives, for each sampled parameter, a distribution and two
+numbers. For the log-normal block they are read as the geometric mean and the
+standard deviation of the log; for the normal block (T cell clone numbers) as
+mean and standard deviation; for the log-uniform and uniform blocks as the
+lower and upper bounds.
+
+```{r vpdist}
+vp_dist <- tibble::tribble(
+  ~name, ~dist, ~a, ~b, ~unit,
+  "k_C1_growth", "lognormal", 3e-3, 1, "1/day",
+  "initial_tumour_diameter", "lognormal", 1, 0.4, "centimeter",
+  "PD1_50", "lognormal", 6, 1, "molecule/micrometer^2",
+  "k_C_T1", "lognormal", 0.9, 1, "1/day",
+  "k_Th_Treg", "lognormal", 0.022, 1, "1/day",
+  "k_MDSC_mig", "lognormal", 11000, 0.6, "cell/(milliliter*day)",
+  "k_Mac_mig", "lognormal", 170000, 0.6, "cell/(milliliter*day)",
+  "k_CCL2_sec", "lognormal", 1.7e-12, 0.6, "nanomole/cell/day",
+  "k_M1_phago", "lognormal", 0.33, 1, "1/day",
+  "SIRPa_50", "lognormal", 37, 0.5, "molecule/micrometer^2",
+  "K_Mac_C", "lognormal", 1, 1, "dimensionless",
+  "k_C_BTcell", "lognormal", 10, 0.5, "1/day",
+  "k_C_BTreg", "lognormal", 10, 0.5, "1/day",
+  "C1_gp100_total", "lognormal", 1e5, 0.6, "molecule",
+  "T1_CD3_total", "lognormal", 22000, 0.4, "molecule",
+  "T0_CD3_total", "lognormal", 22000, 0.4, "molecule",
+  "n_T1_clones", "normal", 17, 4, "dimensionless",
+  "n_T0_clones", "normal", 17, 4, "dimensionless",
+  "k_C1_death", "loguniform", 1e-5, 1e-3, "1/day",
+  "k_T1", "loguniform", 0.01, 1, "1/day",
+  "k_P1_d1", "loguniform", 4e-10, 4e-6, "molarity",
+  "k_Treg", "loguniform", 0.02, 0.2, "1/day",
+  "T_PD1_total", "loguniform", 3000, 1e5, "molecule",
+  "C1_PDL1_base", "loguniform", 9000, 27000, "molecule",
+  "APC_PDL1_base", "loguniform", 9000, 27000, "molecule",
+  "r_PDL2C1", "loguniform", 1e-3, 0.1, "dimensionless",
+  "r_PDL2APC", "loguniform", 1e-3, 0.1, "dimensionless",
+  "M_PD1_total", "loguniform", 1500, 62000, "dimensionless",
+  "k_Treg_TCE", "uniform", 0.02, 0.2, "1/day",
+  "N_IL2_CD8", "uniform", 10, 12, "dimensionless",
+  "N_IL2_CD4", "uniform", 7, 10, "dimensionless",
+  "C_CD47", "uniform", 500, 2000, "molecule/micrometer^2",
+  "M_SIRPa", "uniform", 20, 180, "molecule/micrometer^2"
+)
+# published unit -> model unit (day, L, dm^2, nmol; cells and molecules are counts)
+unit_factor <- c(
+  "1/day" = 1, "centimeter" = 1, "molecule/micrometer^2" = 1e10,
+  "cell/(milliliter*day)" = 1e3, "nanomole/cell/day" = 1, "dimensionless" = 1,
+  "molecule" = 1, "molarity" = 1e9
+)
+stopifnot(all(vp_dist$name %in% c(names(mod$theta), "initial_tumour_diameter")))
+```
+
+```{r cohort}
+N_VP <- 48
+set.seed(20240930)
+# Latin hypercube: one stratified uniform draw per parameter, independently permuted
+u <- vapply(seq_len(nrow(vp_dist)), function(j) (sample(N_VP) - runif(N_VP)) / N_VP, numeric(N_VP))
+vp <- data.frame(id = seq_len(N_VP))
+for (j in seq_len(nrow(vp_dist))) {
+  d <- vp_dist[j, ]
+  x <- switch(d$dist,
+    lognormal = exp(log(d$a) + d$b * qnorm(u[, j])),
+    normal = d$a + d$b * qnorm(u[, j]),
+    loguniform = exp(log(d$a) + u[, j] * (log(d$b) - log(d$a))),
+    uniform = d$a + u[, j] * (d$b - d$a)
+  )
+  vp[[d$name]] <- x * unit_factor[[d$unit]]
+}
+vp$n_T1_clones <- pmax(round(vp$n_T1_clones), 1)
+vp$n_T0_clones <- pmax(round(vp$n_T0_clones), 1)
+
+# Looser tolerances and the threaded default solver keep the cohort fast; the
+# check at the end of this section compares them with the tight settings on the
+# reference patient.
+COHORT_SOLVE <- list(atol = 1e-8, rtol = 1e-6, maxsteps = 1e7, cores = 4)
+# rxSolve() labels subjects `sim.id` when they come from `params` and `id` when
+# they come from the event table
+subject_id <- function(df) {
+  if ("id" %in% names(df)) {
+    df$id <- as.integer(as.character(df$id))
+  } else {
+    df$id <- df$sim.id
+  }
+  df
+}
+
+# untreated run-in to each patient's own pre-treatment diameter (5,000-day limit)
+run_in <- do.call(
+  rxode2::rxSolve,
+  c(list(mod, rxode2::et(seq(0, 5000, by = 2)), params = vp), COHORT_SOLVE)
+) |>
+  as.data.frame() |>
+  subject_id() |>
+  select(id, time, tumour_diameter) |>
+  left_join(vp |> select(id, initial_tumour_diameter), by = "id")
+starts <- run_in |>
+  group_by(id) |>
+  summarise(t_start = time[which(tumour_diameter >= initial_tumour_diameter)[1]], .groups = "drop") |>
+  filter(!is.na(t_start))
+
+# 400 days of tebentafusp from each patient's own start time
+ev_vp <- bind_rows(lapply(seq_len(nrow(starts)), function(k) {
+  s0 <- starts$t_start[k]
+  bind_rows(
+    data.frame(id = starts$id[k], time = s0 + dose_times, amt = dose_amts, evid = 1L, cmt = "q_V_C_teben"),
+    data.frame(id = starts$id[k], time = s0 + c(0, seq(7, 400, by = 7)), amt = 0, evid = 0L, cmt = "q_V_T_C1")
+  )
+})) |>
+  arrange(id, time, desc(evid))
+treated <- do.call(
+  rxode2::rxSolve,
+  c(list(mod, ev_vp, params = vp |> filter(id %in% starts$id)), COHORT_SOLVE)
+) |>
+  as.data.frame() |>
+  subject_id() |>
+  left_join(starts, by = "id") |>
+  mutate(day = time - t_start)
+
+# RECIST 1.1 on the diameter: best change <= -30% is a response; a rise of
+# >= 20% at any time is progression; otherwise stable disease
+recist <- treated |>
+  group_by(id) |>
+  mutate(pct_change = 100 * (tumour_diameter / tumour_diameter[which.min(abs(day))] - 1)) |>
+  summarise(
+    best = min(pct_change[day > 0]), worst = max(pct_change),
+    end = pct_change[which.max(day)], .groups = "drop"
+  ) |>
+  mutate(status = case_when(best <= -30 ~ "CR/PR", worst >= 20 ~ "PD", TRUE ~ "SD")) |>
+  left_join(vp |> select(id, k_C1_growth), by = "id")
+c(proposed = N_VP, reached_baseline = nrow(starts))
+table(recist$status)
+```
+
+```{r cohortfig, echo = FALSE, fig.cap = "Response categories of the illustrative virtual cohort beside the virtual (Simulation) and real (Clinical Trial) cohorts of Figure 2a (values digitised from the figure)."}
+cohort_tab <- recist |>
+  count(status) |>
+  mutate(pct = 100 * n / sum(n), source = "This article (illustrative cohort)") |>
+  select(status, pct, source)
+fig2a <- data.frame(
+  status = rep(c("CR/PR", "SD", "PD"), 2),
+  pct = c(10, 41, 49, 9, 37, 52),
+  source = rep(c("Figure 2a, simulation (910 VPs)", "Figure 2a, clinical trial (n = 252)"), each = 3)
+)
+bind_rows(cohort_tab, fig2a) |>
+  mutate(status = factor(status, levels = c("CR/PR", "SD", "PD"))) |>
+  ggplot(aes(status, pct, fill = source)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  scale_fill_manual(values = c("#1f6feb", "#ff7f0e", "grey55")) +
+  labs(x = "Response status", y = "Percent of patients", fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r waterfall, echo = FALSE, fig.cap = "Replicates Figure 4a: change in tumour diameter at day 400 for each virtual patient (truncated at +100%), coloured by whether its tumour growth rate is below or above the cohort median."}
+recist |>
+  arrange(desc(end)) |>
+  mutate(
+    rank = row_number(),
+    growth = ifelse(k_C1_growth < median(k_C1_growth), "Below median", "Above median")
+  ) |>
+  ggplot(aes(rank, pmin(end, 100), fill = growth)) +
+  geom_col() +
+  geom_hline(yintercept = c(20, -30), linetype = "dashed", colour = "grey40") +
+  scale_fill_manual(values = c("Below median" = "#1f77b4", "Above median" = "#ff7f0e")) +
+  labs(x = "Virtual patient", y = "Tumour size change at day 400 (%)", fill = "Growth rate") +
+  theme_bw()
+```
+
+```{r cohortcheck}
+growth_by_status <- recist |>
+  mutate(responder = status == "CR/PR") |>
+  group_by(responder) |>
+  summarise(median_growth = median(k_C1_growth), n = n(), .groups = "drop")
+knitr::kable(growth_by_status, caption = "Median tumour growth rate (1/day) of responders and non-responders.")
+
+# the cohort solver settings against the tight ones on the reference patient
+ref_loose <- do.call(rxode2::rxSolve, c(list(mod, ev_tx), COHORT_SOLVE)) |>
+  as.data.frame() |>
+  filter(time >= t_start)
+ref_loose_change <- 100 * (last(ref_loose$tumour_diameter) / first(ref_loose$tumour_diameter) - 1)
+ref_tight_change <- last(arms$pct_change[arms$arm == "Tebentafusp"])
+c(tight = ref_tight_change, cohort_settings = ref_loose_change)
+
+stopifnot(
+  # most proposed patients reach their baseline size, and the treated tumours
+  # span response and progression rather than collapsing onto one category
+  nrow(starts) >= 0.6 * N_VP,
+  any(recist$status == "PD"), any(recist$status != "PD"),
+  # responders grow more slowly than non-responders (Figure 4a)
+  !any(recist$status == "CR/PR") ||
+    with(growth_by_status, median_growth[responder] < median_growth[!responder]),
+  abs(ref_loose_change - ref_tight_change) < 0.5
+)
+```
+
+With only a diameter screen and a few dozen patients, the cohort's response
+categories land in the same range as Figure 2a. The fraction is not a
+reproduction of the paper's 910-patient result, which also screens on blood and
+tumour T cell densities and the Teff:Treg ratio. As in Figure 4a, responders
+are concentrated among the slowly growing tumours: tumour growth rate is the
+parameter the paper's sensitivity analysis (Figure 3) ranks first.
+
+# Assumptions and deviations
+
+Everything below is a documented departure from a literal reading of the
+published tables, or a value the published tables do not supply. No parameter
+value was taken from outside the paper's supplementary data and the authors'
+deposited code.
+
+1. **Eleven reactions missing from Supplementary Data 5 are restored from the
+   authors' code.** Each appears, with the parameter it uses, in the deposited
+   MATLAB modules and in the sibling models of the same platform
+   (`Anbari_2023_atezolizumab_cibisatamab_qsp`, `Wang_2024_evorpacept_qsp`):
+   the naive-T-cell consumption on activation and the activated-T-cell
+   consumption on proliferation for Treg (`k_T0_act`, `k_T0_pro`), effector
+   (`k_T1_act`, `k_T1_pro`) and helper T cells (`k_Th_act`, which also forms
+   the activated helper T cells); antigen uptake from the tumour interstitium
+   by APCs for both antigens (`k_P0_up`, `k_P1_up`, whose endosomal-source half
+   is printed as reactions 64 and 73); the constitutive PD-L1 / PD-L2 turnover
+   on cancer cells in the T cell synapse (`k_in_PDL1`, printed for the APC and
+   macrophage synapses as reactions 106-107 and 165-166); and CD47-SIRP-alpha
+   binding in the macrophage synapse (`kon_CD47_SIRPa`, `koff_CD47_SIRPa`,
+   whose product feeds `H_SIRPa`). They are labelled `vc1`-`vc11` in the model
+   file. Without them the stored `H_SIRPa` of 0.878 would be 0 and, as noted
+   above, the reference tumour cannot reach its baseline size.
+2. **Supplementary Data 5 reaction 124 has its reactant on the wrong side.**
+   It is printed `null -> V_LN.aTh` with rate `k_T0_pro/N_aTh*V_LN.aTh`, which
+   would make activated helper T cells grow without bound; `Th_module.m` and the
+   2023 platform have `V_LN.aTh -> null`, the mirror of reaction 125.
+3. **Supplementary Data 6 rule 10 duplicates rule 9** (`N_aT0`). The rule it
+   displaced is `H_APC`, whose stored value (0.99996) is in Supplementary Data 2
+   and which reactions use; it is restored from `APC_module.m`.
+4. **The deposited code is an earlier build than the published tables.** The
+   Mendeley code has no IFN-gamma-induced PD-L1 expression (Supplementary
+   Data 5 reactions 86-87, 104-105, 163-164) and still carries the anti-PD-1,
+   anti-PD-L1 and anti-CTLA-4 modules, which the published tables drop. The
+   packaged model follows the published tables wherever they have a row and
+   uses the code only for the rows above; the reference-state check confirms
+   the combination.
+5. **The cancer-cell killing by TCE-engaged regulatory T cells is encoded as
+   printed.** In reaction 181 and rule 6 the `k_C_BTreg` term reads
+   `k_C_BTreg*T1*C1/(K_T_C*C1+C1+cell)*C1/(C1+K_T_Treg*Tregs_+cell)`, with
+   cancer cells where a T cell count would be expected. `TCEs_module.m`
+   generates exactly this expression, so it is what the authors simulated.
+6. **Avogadro conversions are explicit.** The surface-surface binding reactions
+   in the synapses and the endosomal peptide-MHC reactions mix nanomole-based
+   rate constants with molecule-per-area densities. SimBiology converts
+   silently (the platform code defines `cell` as `molecule`); the packaged model
+   divides by `NAVG_nmol` at each of those points.
+7. **Tebentafusp exchange between plasma and tumour is scaled by the tumour
+   volume.** Reaction 81 has a rate constant in 1/s acting on a concentration
+   difference; the exchange flow is `q_T_teben * V_T` for both compartments,
+   as in the platform PK. The narrative PK equations in the Supplementary Note
+   omit the interstitial volume fractions that the rate laws apply; the
+   packaged model follows the rate laws.
+8. **Dose amounts follow the authors' dosing code** (mg/kg for a 75 kg patient:
+   20.25, 30 and 68.25 ug, molar mass 77 kDa), 1% above the nominal 20 and
+   68 ug for two of the three doses. Doses are intravenous boluses, as in
+   `schedule_dosing.m`.
+9. **Unused rows.** `N_costim`, `A_syn`, `k_vas_Msec`, `T_syn`, `dT_syn`,
+   `SA_APC` and `T_PDL1_total` are read by no retained reaction or rule, and
+   the species `c_vas`, `syn_T_C1.TPDL1` and `syn_T_APC.TPDL1` are changed by
+   no reaction (the T cell PD-L1 is bound only by the anti-PD-L1 module the
+   published tables omit); all are left out. The 35 rule outputs that
+   SimBiology stored in the parameter table are computed by their rules, not
+   carried as parameters.
+10. **No inter-individual variability or residual error**; see
+    [Model and source](#model-and-source). `covariateData` is empty: the
+    between-patient variation in the source is variation in model parameters.
+11. **State names follow the SimBiology export, not the canonical compartment
+    register.** Each state is a (compartment, species) pair named
+    `q_<compartment>_<species>` from Supplementary Data 4, so every state is
+    auditable one-to-one against the table; the derived `x_<compartment>_<species>`
+    variables are the concentrations or surface densities SimBiology reports.
+    They are listed in `paper_specific_compartments`.
+12. **Errata.** No erratum or correction for the article was found (Crossref,
+    checked 2026-12-17).
