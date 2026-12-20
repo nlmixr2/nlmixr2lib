@@ -225,11 +225,12 @@ Rong_2019_mycophenolic_acid <- function() {
     # and the Rong 2019 abstract gives the cohort's dose "as mycophenolate
     # mofetil" (1.4 +/- 0.5 g/day), which against the realised CL/F of 15.60 L/h
     # puts the cohort at an AUC0-12h of 700 / 15.60 = 44.9 mg*h/L, inside the
-    # 30-60 mg*h/L therapeutic band. What no available source states is whether
-    # Rong 2019 converted MMF doses to their MPA content before estimating, as
-    # van Hest 2005 did with a factor of 0.739. If it did, CL/F and V/F are
-    # referenced to the MPA amount and this model needs f(depot) <- 0.739; the
-    # sentence that would settle it is in the unobtained full text.
+    # 30-60 mg*h/L therapeutic band. Doses here are milligrams of mycophenolate
+    # mofetil with no conversion factor, following the S1 File. van Hest 2005,
+    # modelling the same drug, converts MMF doses to their MPA content by a
+    # factor of 0.739 before estimation; on that convention CL/F and V/F are
+    # referenced to the MPA amount and this model would need f(depot) <- 0.739.
+    # Which convention Rong 2019 used is author query q4.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
