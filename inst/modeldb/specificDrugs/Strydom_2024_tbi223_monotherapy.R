@@ -3,7 +3,7 @@ Strydom_2024_tbi223_monotherapy <- function() {
     "Translational PK-PD model of the oxazolidinone TBI-223 given alone in adults with",
     "pulmonary tuberculosis: the Phase 1 one-compartment population PK model with",
     "Michaelis-Menten (CLint/Km) elimination and transit-compartment absorption for an",
-    "immediate-release (IR, dosed into depot) and a sustained-release (SR, dosed into",
+    "immediate-release (IR, dosed into depot_ir) and a sustained-release (SR, dosed into",
     "depot_sr) formulation, driving an effect-compartment sigmoidal Emax kill of",
     "Mycobacterium tuberculosis estimated in the acute (6-day incubation) BALB/c mouse",
     "monotherapy dose-fractionation study, translated to humans through the human/mouse",
@@ -20,12 +20,12 @@ Strydom_2024_tbi223_monotherapy <- function() {
   vignette <- "Strydom_2024_tbi223_linezolid_tuberculosis"
   units <- list(
     time = "h",
-    dosing = "mg (depot, depot_sr); CFU (bacteria baseline)",
+    dosing = "mg (depot_ir, depot_sr); CFU (bacteria baseline)",
     concentration = "mg/L (Cc); log10 CFU (log_cfu)"
   )
-  dosing <- c("depot", "depot_sr", "bacteria")
+  dosing <- c("depot_ir", "depot_sr", "bacteria")
   compartmentData <- list(
-    depot = list(analyte = "TBI-223", units = "mg", specimen = "administration site", verified = TRUE),
+    depot_ir = list(analyte = "TBI-223", units = "mg", specimen = "administration site", verified = TRUE),
     depot_sr = list(analyte = "TBI-223", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "TBI-223", units = "mg", specimen = "plasma", verified = TRUE),
     effect = list(analyte = "TBI-223", units = "mg/L", specimen = "not applicable", verified = TRUE),
@@ -71,7 +71,7 @@ Strydom_2024_tbi223_monotherapy <- function() {
     lec50 <- log(2.86); label("Effect-compartment concentration at half-maximal kill, mouse plasma scale (mg/L)") # Table 2 Mono 'EC50 (mg/L)' TBI-223 = 2.86 (1.1)
     lke0 <- log(98.1); label("Effect-compartment rate constant (1/day)") # Table 2 Mono 'Rate to effect compartment (day-1)' TBI-223 = 98.1 (0.1)
     hill <- 0.623; label("Hill coefficient of the kill-rate function (unitless)") # Table 2 Mono 'Gamma' TBI-223 = 0.623 (2.9)
-    fu <- fixed(0.634); label("Fraction unbound in human plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' TBI-223 = 0.634/0.671
+    fu_human <- fixed(0.634); label("Fraction unbound in human plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' TBI-223 = 0.634/0.671
     fu_mouse <- fixed(0.671); label("Fraction unbound in mouse plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' TBI-223 = 0.634/0.671
 
     propSd <- fixed(0); label("Proportional residual SD on Cc; not reported (fraction)")
@@ -94,30 +94,30 @@ Strydom_2024_tbi223_monotherapy <- function() {
     # the only input; transit() reads the most recent dose into its own depot.
     ntr_ir <- mtt_ir * ktr_ir - 1
     ntr_sr <- mtt_sr * ktr_sr - 1
-    d/dt(depot) <- transit(ntr_ir, mtt_ir) - ka_ir * depot
+    d/dt(depot_ir) <- transit(ntr_ir, mtt_ir) - ka_ir * depot_ir
     d/dt(depot_sr) <- transit(ntr_sr, mtt_sr) - ka_sr * depot_sr
-    f(depot) <- 0
+    f(depot_ir) <- 0
     f(depot_sr) <- 0
 
     # Michaelis-Menten elimination, Vmax = CLint * Km (Appendix B 'Vm =
     # CLint*Km'; Appendix A Eq. 1-2).
     Cc <- central / vc
-    d/dt(central) <- ka_ir * depot + ka_sr * depot_sr - clint * km / (km + Cc) * Cc
+    d/dt(central) <- ka_ir * depot_ir + ka_sr * depot_sr - clint * km / (km + Cc) * Cc
 
     # Effect compartment and Emax kill (Eq. 3-4). The EC50 was estimated on
     # total mouse plasma concentrations; equal unbound concentrations are
     # assumed to give equal effect, so it is rescaled to total human plasma
-    # concentrations by fu_mouse / fu. Rates are per day, the solver runs in h.
+    # concentrations by fu_mouse / fu_human. Rates are per day, the solver runs in h.
     emax <- exp(lemax)
-    ec50 <- exp(lec50) * fu_mouse / fu
+    ec50 <- exp(lec50) * fu_mouse / fu_human
     ke0 <- exp(lke0)
     d/dt(effect) <- ke0 / 24 * (Cc - effect)
-    eff <- emax * effect^hill / (ec50^hill + effect^hill)
+    eff <- emax * max(effect, 0)^hill / (ec50^hill + max(effect, 0)^hill)
 
     # Bacterial burden, Eq. 6 with Knet = 0 (no net untreated growth in
     # patients); dose the baseline CFU into bacteria at time zero.
     d/dt(bacteria) <- -eff / 24 * bacteria
-    log_cfu <- log10(bacteria)
+    log_cfu <- log10(max(bacteria, 1e-6))
 
     Cc ~ prop(propSd)
   })

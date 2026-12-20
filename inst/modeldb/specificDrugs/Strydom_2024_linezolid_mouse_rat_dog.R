@@ -56,7 +56,7 @@ Strydom_2024_linezolid_mouse_rat_dog <- function() {
 
   ini({
     lclint <- log(1.74); label("Intrinsic clearance CLint = Vmax/Km at the 3.8 kg median weight (L/h)") # Appendix A Table 1B 'CLint (L/hr)' = 1.74 (2.88)
-    lkm <- log(8.03); label("Michaelis-Menten constant Km, species-invariant (mg/L)") # Appendix A Table 1B 'Km (mg/L)' = 8.03 (no RSE printed)
+    lkm <- fixed(log(8.03)); label("Michaelis-Menten constant Km, species-invariant (mg/L)") # Appendix A Table 1B 'Km (mg/L)' = 8.03 (no RSE printed alongside estimated rows; encoded as fixed)
     lvc <- log(2.00); label("Central volume at the 3.8 kg median weight (L)") # Appendix A Table 1B 'Vc (L)' = 2.00 (23.1)
     lvp <- log(0.94); label("Peripheral volume at the 3.8 kg median weight (L)") # Appendix A Table 1B 'Vp (L)' = 0.94 (9.02)
     lq <- log(0.06); label("Intercompartmental clearance at the 3.8 kg median weight (L/h)") # Appendix A Table 1B 'Q (L/hr)' = 0.06 (23.1)

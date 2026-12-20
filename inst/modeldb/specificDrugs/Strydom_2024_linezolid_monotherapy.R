@@ -69,7 +69,7 @@ Strydom_2024_linezolid_monotherapy <- function() {
     lec50 <- log(2.87); label("Effect-compartment concentration at half-maximal kill, mouse plasma scale (mg/L)") # Table 2 Mono 'EC50 (mg/L)' LZD = 2.87 (9.7); Table S1 acute = 2.87 (9.72)
     lke0 <- log(6.44); label("Effect-compartment rate constant (1/day)") # Table 2 Mono 'Rate to effect compartment (day-1)' LZD = 6.44 (0.01); Table S1 acute 'Rate of delay' = 6.44
     hill <- 0.215; label("Hill coefficient of the kill-rate function (unitless)") # Table 2 Mono 'Gamma' LZD = 0.215 (3.12)
-    fu <- fixed(0.790); label("Fraction unbound in human plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' LZD = 0.790/0.805 (footnote b, Andes 2002)
+    fu_human <- fixed(0.790); label("Fraction unbound in human plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' LZD = 0.790/0.805 (footnote b, Andes 2002)
     fu_mouse <- fixed(0.805); label("Fraction unbound in mouse plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' LZD = 0.790/0.805 (footnote b, Andes 2002)
 
     propSd <- fixed(0); label("Proportional residual SD on Cc; not reported (fraction)")
@@ -91,17 +91,17 @@ Strydom_2024_linezolid_monotherapy <- function() {
     # Effect compartment and Emax kill (Eq. 3-4). The EC50 was estimated on
     # total mouse plasma concentrations; equal unbound concentrations are
     # assumed to give equal effect, so it is rescaled to total human plasma
-    # concentrations by fu_mouse / fu. Rates are per day, the solver runs in h.
+    # concentrations by fu_mouse / fu_human. Rates are per day, the solver runs in h.
     emax <- exp(lemax)
-    ec50 <- exp(lec50) * fu_mouse / fu
+    ec50 <- exp(lec50) * fu_mouse / fu_human
     ke0 <- exp(lke0)
     d/dt(effect) <- ke0 / 24 * (Cc - effect)
-    eff <- emax * effect^hill / (ec50^hill + effect^hill)
+    eff <- emax * max(effect, 0)^hill / (ec50^hill + max(effect, 0)^hill)
 
     # Bacterial burden, Eq. 6 with Knet = 0 (no net untreated growth in
     # patients); dose the baseline CFU into bacteria at time zero.
     d/dt(bacteria) <- -eff / 24 * bacteria
-    log_cfu <- log10(bacteria)
+    log_cfu <- log10(max(bacteria, 1e-6))
 
     Cc ~ prop(propSd)
   })

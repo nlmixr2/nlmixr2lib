@@ -73,10 +73,10 @@ Strydom_2024_tbi223_mouse_dog <- function() {
     lka <- log(3.9); label("Absorption rate constant (1/h)") # Appendix A Table 1A 'ka (hr-1)' = 3.9 (58.0)
     e_wt_clint_q <- fixed(0.75); label("Allometric exponent of body weight on CLint and Q (unitless)") # Appendix A Table 1A 'beta-scaling factor' 0.75 for CLint and Q (no RSE; text: exponents fixed, Delta OFV 4.41 if estimated)
     e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Appendix A Table 1A 'beta-scaling factor' 1.00 for Vc and Vp (no RSE; text: linear scaling)
-    lfdepot_dose25 <- log(0.638); label("Oral bioavailability at 25 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F25 mg/kg' = 0.638 (52.0)
-    lfdepot_dose100 <- log(0.317); label("Oral bioavailability at 100 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F100 mg/kg' = 0.317 (27.1)
-    lfdepot_dose250 <- log(0.150); label("Oral bioavailability at 250 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F250 mg/kg' = 0.150 (12.6)
-    lfdepot_dose500 <- log(0.0955); label("Oral bioavailability at 500 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F500 mg/kg' = 0.0955 (5.60)
+    lfdepot_dose25mgkg <- log(0.638); label("Oral bioavailability at 25 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F25 mg/kg' = 0.638 (52.0)
+    lfdepot_dose100mgkg <- log(0.317); label("Oral bioavailability at 100 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F100 mg/kg' = 0.317 (27.1)
+    lfdepot_dose250mgkg <- log(0.150); label("Oral bioavailability at 250 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F250 mg/kg' = 0.150 (12.6)
+    lfdepot_dose500mgkg <- log(0.0955); label("Oral bioavailability at 500 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F500 mg/kg' = 0.0955 (5.60)
 
     propSd <- fixed(0); label("Proportional residual SD on Cc; not reported (fraction)")
   })
@@ -90,10 +90,10 @@ Strydom_2024_tbi223_mouse_dog <- function() {
     ka <- exp(lka)
 
     # Dose-level bioavailability, estimated categorically per oral dose group.
-    fdepot <- exp(lfdepot_dose25)
-    if (DOSE_TBI223_MGKG >= 100) fdepot <- exp(lfdepot_dose100)
-    if (DOSE_TBI223_MGKG >= 250) fdepot <- exp(lfdepot_dose250)
-    if (DOSE_TBI223_MGKG >= 500) fdepot <- exp(lfdepot_dose500)
+    fdepot <- exp(lfdepot_dose25mgkg)
+    if (DOSE_TBI223_MGKG >= 100) fdepot <- exp(lfdepot_dose100mgkg)
+    if (DOSE_TBI223_MGKG >= 250) fdepot <- exp(lfdepot_dose250mgkg)
+    if (DOSE_TBI223_MGKG >= 500) fdepot <- exp(lfdepot_dose500mgkg)
 
     # Michaelis-Menten elimination with Vmax = CLint * Km (Appendix A Eq. 1-5).
     Cc <- central / vc

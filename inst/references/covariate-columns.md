@@ -4436,6 +4436,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Shah_2026_rrmm_neutropenia_mbma.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. MBMA study-arm-level: the source normalised dose intensities to the FDA-approved dosing frequency (once daily on days 1-21 of a 28-day cycle for lenalidomide). Ignored on arms of other regimens. Distinct from the `COMBO_LEN_DEX` co-administration flag, which carries no dose.
 
+### DOSE_TBI223_MGKG (**canonical for administered TBI-223 oral dose per kilogram of body weight**)
+- **Description:** The oral TBI-223 dose of the record's dose group, normalised to body weight and expressed in mg/kg. Per-dose-record covariate selecting the categorical dose-level bioavailability relative to intravenous dosing (`F25`, `F100`, `F250`, `F500` mg/kg). Not used for intravenous doses into `central`.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- threshold-selected categorical bioavailability in `Strydom_2024_tbi223_mouse_dog.R` (Appendix A Table 1A: `< 100` mg/kg takes `F25 = 0.638`, `100 to < 250` takes `F100 = 0.317`, `250 to < 500` takes `F250 = 0.150`, `>= 500` takes `F500 = 0.0955`).
+- **Source aliases:**
+  - `DOSE (mg/kg)` -- Strydom 2024 Appendix A Table 1A and Section 4.3.
+- **Example models:** `Strydom_2024_tbi223_mouse_dog.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`, `DOSE_MTX_MGM2`). Required alongside `amt` (in mg) because the interspecies model doses total mg into `depot` while bioavailability was estimated categorically by weight-normalised mg/kg dose group across mice and beagle dogs.
+
 ### DOSE_CARBOPLATIN_MGKG (**canonical for administered carboplatin dose per kilogram of body weight**)
 - **Description:** The carboplatin dose administered on the current dose record, normalised to body weight and expressed in mg/kg. Per-dose-record covariate.
 - **Units:** mg/kg

@@ -3,7 +3,7 @@ Strydom_2024_tbi223_combination <- function() {
     "Translational PK-PD model of the oxazolidinone TBI-223 given with bedaquiline and",
     "pretomanid in adults with pulmonary tuberculosis: the Phase 1 one-compartment",
     "population PK model with Michaelis-Menten (CLint/Km) elimination and transit-compartment",
-    "absorption for an immediate-release (IR, dosed into depot) and a sustained-release (SR,",
+    "absorption for an immediate-release (IR, dosed into depot_ir) and a sustained-release (SR,",
     "dosed into depot_sr) formulation, driving an effect-compartment Emax kill of",
     "Mycobacterium tuberculosis estimated in BALB/c mice given TBI-223 with bedaquiline 25",
     "mg/kg and pretomanid 25 mg/kg, translated to humans through the human/mouse unbound",
@@ -21,12 +21,12 @@ Strydom_2024_tbi223_combination <- function() {
   vignette <- "Strydom_2024_tbi223_linezolid_tuberculosis"
   units <- list(
     time = "h",
-    dosing = "mg (depot, depot_sr); CFU (bacteria baseline)",
+    dosing = "mg (depot_ir, depot_sr); CFU (bacteria baseline)",
     concentration = "mg/L (Cc and lesion compartments); log10 CFU (log_cfu)"
   )
-  dosing <- c("depot", "depot_sr", "bacteria")
+  dosing <- c("depot_ir", "depot_sr", "bacteria")
   compartmentData <- list(
-    depot = list(analyte = "TBI-223", units = "mg", specimen = "administration site", verified = TRUE),
+    depot_ir = list(analyte = "TBI-223", units = "mg", specimen = "administration site", verified = TRUE),
     depot_sr = list(analyte = "TBI-223", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "TBI-223", units = "mg", specimen = "plasma", verified = TRUE),
     effect = list(analyte = "TBI-223", units = "mg/L", specimen = "not applicable", verified = TRUE),
@@ -78,22 +78,22 @@ Strydom_2024_tbi223_combination <- function() {
     lec50 <- log(0.155); label("Effect-compartment concentration at half-maximal kill, mouse plasma scale (mg/L)") # Table 2 Combo 'EC50 (mg/L)' TBI-223 = 0.155 (112)
     lke0 <- log(13.0); label("Effect-compartment rate constant (1/day)") # Table 2 Combo 'Rate to effect compartment (day-1)' TBI-223 = 13.0 (63)
     hill <- fixed(1); label("Hill coefficient of the kill-rate function (unitless)") # Table 2 Combo 'Gamma' = 1 FIX
-    fu <- fixed(0.634); label("Fraction unbound in human plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' TBI-223 = 0.634/0.671
+    fu_human <- fixed(0.634); label("Fraction unbound in human plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' TBI-223 = 0.634/0.671
     fu_mouse <- fixed(0.671); label("Fraction unbound in mouse plasma (fraction)") # Table 2 'Protein binding (fuhuman/fumouse)' TBI-223 = 0.634/0.671
 
     # Rabbit lesion penetration, Table 2 'Rabbit lesion parameters' (TBI-223) and Eq. 5.
     lrate_lung <- fixed(log(10)); label("Plasma-to-uninvolved-lung rate constant (1/h)") # not printed in Table 2; the paper's 10 1/h default for poorly identified lesions (Methods, 'Rabbit lesion distribution')
-    kp_lung <- 1.01; label("Uninvolved lung-to-plasma penetration ratio (unitless)") # Table 2 'Ratio normal' TBI-223 = 1.01 (16)
+    lkp_lung <- log(1.01); label("Uninvolved lung-to-plasma penetration ratio (unitless)") # Table 2 'Ratio normal' TBI-223 = 1.01 (16)
     lrate_lesion <- fixed(log(10)); label("Plasma-to-cellular-lesion rate constant (1/h)") # Table 2 'Rate cellular' TBI-223 = 10 FIX
-    kp_lesion <- 1.12; label("Cellular lesion-to-plasma penetration ratio (unitless)") # Table 2 'Ratio cellular' TBI-223 = 1.12 (21)
+    lkp_lesion <- log(1.12); label("Cellular lesion-to-plasma penetration ratio (unitless)") # Table 2 'Ratio cellular' TBI-223 = 1.12 (21)
     lrate_lesion_outer <- fixed(log(10)); label("Plasma-to-outer-cellular-lesion rate constant (1/h)") # Table 2 'Rate outer cellular' TBI-223 = 10 FIX
-    kp_lesion_outer <- 1.14; label("Outer cellular lesion-to-plasma penetration ratio (unitless)") # Table 2 'Ratio outer cellular' TBI-223 = 1.14 (12)
+    lkp_lesion_outer <- log(1.14); label("Outer cellular lesion-to-plasma penetration ratio (unitless)") # Table 2 'Ratio outer cellular' TBI-223 = 1.14 (12)
     lrate_lesion_inner <- fixed(log(10)); label("Plasma-to-inner-cellular-lesion rate constant (1/h)") # Table 2 'Rate inner cellular' TBI-223 = 10 FIX
-    kp_lesion_inner <- 1.3; label("Inner cellular lesion-to-plasma penetration ratio (unitless)") # Table 2 'Ratio inner cellular' TBI-223 = 1.3 (3.0)
+    lkp_lesion_inner <- log(1.3); label("Inner cellular lesion-to-plasma penetration ratio (unitless)") # Table 2 'Ratio inner cellular' TBI-223 = 1.3 (3.0)
     lrate_caseum_outer <- log(1.72); label("Plasma-to-outer-caseum rate constant (1/h)") # Table 2 'Rate outer caseum' TBI-223 = 1.72 (1.0)
-    kp_caseum_outer <- 1.49; label("Outer caseum-to-plasma penetration ratio (unitless)") # Table 2 'Ratio outer caseum' TBI-223 = 1.49 (10)
+    lkp_caseum_outer <- log(1.49); label("Outer caseum-to-plasma penetration ratio (unitless)") # Table 2 'Ratio outer caseum' TBI-223 = 1.49 (10)
     lrate_caseum_inner <- log(0.865); label("Plasma-to-inner-caseum rate constant (1/h)") # Table 2 'Rate inner caseum' TBI-223 = 0.865 (2.0)
-    kp_caseum_inner <- 1.74; label("Inner caseum-to-plasma penetration ratio (unitless)") # Table 2 'Ratio inner caseum' TBI-223 = 1.74 (14)
+    lkp_caseum_inner <- log(1.74); label("Inner caseum-to-plasma penetration ratio (unitless)") # Table 2 'Ratio inner caseum' TBI-223 = 1.74 (14)
 
     propSd <- fixed(0); label("Proportional residual SD on Cc; not reported (fraction)")
   })
@@ -115,30 +115,30 @@ Strydom_2024_tbi223_combination <- function() {
     # the only input; transit() reads the most recent dose into its own depot.
     ntr_ir <- mtt_ir * ktr_ir - 1
     ntr_sr <- mtt_sr * ktr_sr - 1
-    d/dt(depot) <- transit(ntr_ir, mtt_ir) - ka_ir * depot
+    d/dt(depot_ir) <- transit(ntr_ir, mtt_ir) - ka_ir * depot_ir
     d/dt(depot_sr) <- transit(ntr_sr, mtt_sr) - ka_sr * depot_sr
-    f(depot) <- 0
+    f(depot_ir) <- 0
     f(depot_sr) <- 0
 
     # Michaelis-Menten elimination, Vmax = CLint * Km (Appendix B 'Vm =
     # CLint*Km'; Appendix A Eq. 1-2).
     Cc <- central / vc
-    d/dt(central) <- ka_ir * depot + ka_sr * depot_sr - clint * km / (km + Cc) * Cc
+    d/dt(central) <- ka_ir * depot_ir + ka_sr * depot_sr - clint * km / (km + Cc) * Cc
 
     # Effect compartment and Emax kill (Eq. 3-4). The EC50 was estimated on
     # total mouse plasma concentrations; equal unbound concentrations are
     # assumed to give equal effect, so it is rescaled to total human plasma
-    # concentrations by fu_mouse / fu. Rates are per day, the solver runs in h.
+    # concentrations by fu_mouse / fu_human. Rates are per day, the solver runs in h.
     emax <- exp(lemax)
-    ec50 <- exp(lec50) * fu_mouse / fu
+    ec50 <- exp(lec50) * fu_mouse / fu_human
     ke0 <- exp(lke0)
     d/dt(effect) <- ke0 / 24 * (Cc - effect)
-    eff <- emax * effect^hill / (ec50^hill + effect^hill)
+    eff <- emax * max(effect, 0)^hill / (ec50^hill + max(effect, 0)^hill)
 
     # Bacterial burden, Eq. 6 with Knet = 0 (no net untreated growth in
     # patients); dose the baseline CFU into bacteria at time zero.
     d/dt(bacteria) <- -eff / 24 * bacteria
-    log_cfu <- log10(bacteria)
+    log_cfu <- log10(max(bacteria, 1e-6))
 
     # Lung and lesion concentrations driven by total plasma concentration
     # (Eq. 5); non-depleting, no protein-binding adjustment.
@@ -148,6 +148,12 @@ Strydom_2024_tbi223_combination <- function() {
     rate_lesion_inner <- exp(lrate_lesion_inner)
     rate_caseum_outer <- exp(lrate_caseum_outer)
     rate_caseum_inner <- exp(lrate_caseum_inner)
+    kp_lung <- exp(lkp_lung)
+    kp_lesion <- exp(lkp_lesion)
+    kp_lesion_outer <- exp(lkp_lesion_outer)
+    kp_lesion_inner <- exp(lkp_lesion_inner)
+    kp_caseum_outer <- exp(lkp_caseum_outer)
+    kp_caseum_inner <- exp(lkp_caseum_inner)
     d/dt(lung) <- rate_lung * (kp_lung * Cc - lung)
     d/dt(lesion) <- rate_lesion * (kp_lesion * Cc - lesion)
     d/dt(lesion_outer) <- rate_lesion_outer * (kp_lesion_outer * Cc - lesion_outer)
