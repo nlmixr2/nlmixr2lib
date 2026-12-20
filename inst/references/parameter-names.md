@@ -3458,8 +3458,34 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Role:** Volume of the vitreous humor of one eye (volume). Usually a fixed physiological constant rather than an estimate. In a two-eye model one `v_vitreous` serves both `vitreous` and `vitreous_fellow`. The bare form `v_vitreous` is used inside `model`.
 - **Source aliases:**
   - `V1`, `V5` -- Bihorel 2026 Table 1 ('V1 and V5: Volume of study and fellow eye').
-- **Example models:** `Bihorel_2026_aflibercept.R` (founding example; 4 mL, fixed).
+- **Example models:** `Bihorel_2026_aflibercept.R` (founding example; 4 mL, fixed), `Diack_2024_faricimab.R` (4.5 mL = 0.0045 L, fixed literature value).
 - **Notes:** Follows `lv_elf` / `lv_lung`: the bare volume canonicals `lvc` / `lvp` / `lvp2` belong to classical central and peripheral compartments, so a named physiological space takes the `lv_<compartment>` form.
+
+### lv_aqueous_humour (**canonical log-transformed aqueous-humour volume**)
+- **Type:** log-transformed-pk
+- **Role:** Volume of distribution of the anterior-chamber aqueous humour (`aqueous_humour` compartment, volume). The bare form `v_aqueous_humour` is used inside `model()`.
+- **Source aliases:**
+  - `V4` -- Djebli 2017 Table 1 ('V4 (uL)', rabbit anterior-segment ocular PK).
+  - `VAq` -- Toffoletto 2023 Table II (rabbit ocular PK, bare fixed form `v_aqueous_humour`).
+  - `VA` -- Diack 2024 Figure 1 and Table 3 ('VA (mL)' = 0.253 mL = 0.000253 L).
+- **Example models:** `Djebli_2017_FV60165_rabbit.R` (218 uL), `Diack_2024_faricimab.R` (0.253 mL = 0.000253 L, estimated).
+- **Notes:** Sibling of `lv_vitreous` in the `lv_<compartment>` ocular-anatomy family; British spelling matches the canonical compartment name `aqueous_humour`.
+
+### lk_vitreous_aqueous_humour (**canonical log-transformed vitreous-to-aqueous-humour transfer rate constant**)
+- **Type:** log-transformed-pk
+- **Role:** First-order elimination / transfer rate constant (1/time) moving drug from the `vitreous` compartment into the `aqueous_humour` compartment in a catenary ocular PK model (`d/dt(vitreous) = -k_vitreous_aqueous_humour * vitreous`). The bare form `k_vitreous_aqueous_humour` is used inside `model()`.
+- **Source aliases:**
+  - `kVH`, `KVH` -- Diack 2024 Equations 1-2, Figure 1, and Table 3 ('elimination rate constant for VH', 0.0929 1/day).
+- **Example models:** `Diack_2024_faricimab.R` (founding example; 0.0929 1/day, corresponding to a typical vitreous half-life of 7.46 days, with age power and ADA multiplicative effects).
+- **Notes:** Member of the directional `lk_<from>_<to>` family (`lk_lnode_central`, `lk_lung_central`, `k_central_elf`, `k_central_csf`). Kept as a first-order rate constant rather than converted to a clearance (`lq_vitreous`) when the source paper estimates the catenary transfer rate directly.
+
+### lk_aqueous_humour_central (**canonical log-transformed aqueous-humour-to-central transfer rate constant**)
+- **Type:** log-transformed-pk
+- **Role:** First-order elimination / transfer rate constant (1/time) moving drug from the `aqueous_humour` compartment into the systemic `central` compartment in a catenary ocular PK model (`d/dt(aqueous_humour) = k_vitreous_aqueous_humour * vitreous - k_aqueous_humour_central * aqueous_humour`). The bare form `k_aqueous_humour_central` is used inside `model()`.
+- **Source aliases:**
+  - `kAH`, `KAH` -- Diack 2024 Equations 2-3, Figure 1, and Table 3 ('elimination rate constant for AH', 15.6 1/day).
+- **Example models:** `Diack_2024_faricimab.R` (founding example; 15.6 1/day, correlated IIV with vitreous transfer rate and systemic clearance).
+- **Notes:** Member of the directional `lk_<from>_<to>` family, paired with `lk_vitreous_aqueous_humour` in catenary ocular-to-systemic PK models.
 
 ### lf_vitreous (**canonical log-transformed bioavailability of an intravitreal dose**)
 - **Type:** log-transformed-pk

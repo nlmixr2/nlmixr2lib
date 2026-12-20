@@ -6829,6 +6829,34 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `AlHuniti_2017_naloxegol.R` (founding example; linear in the daily naloxegol `DOSE` on the logit with an additive eta on E0, no time trend; fitted jointly with a Weibull dropout model whose output is `sur`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from the `sbm` output of `AlHuniti_2016_naloxegol_sbm.R`, which is the ordinal daily SBM COUNT, not a weekly responder probability. The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
 
+### prob_q8w_w48 (**canonical probability of Q8W dosing regimen at week 48 output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with neovascular age-related macular degeneration (nAMD) on a disease-activity-guided faricimab dosing algorithm remains on an every-8-week (Q8W) dosing interval at Week 48 rather than extending to Q12W or Q16W, in a static landmark exposure-durability logistic regression.
+- **Source aliases:** `Probability of Q8W Dosing` -- Diack 2024 Figure 4 and Supplementary Table S2.
+- **Example models:** `Diack_2024_faricimab_namd_q8w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL`, and `ADA_POS` in phase 3 TENAYA/LUCERNE nAMD patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Source likelihood is Bernoulli; the model carries a fixed placeholder additive residual.
+
+### prob_q4w_w52 (**canonical probability of Q4W dosing regimen at week 52 output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires every-4-week (Q4W) dosing at Week 52, in a static landmark exposure-durability logistic regression.
+- **Source aliases:** `Q4W at W52` -- Diack 2024 Supplementary Table S3.
+- **Example models:** `Diack_2024_faricimab_dme_q4w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS` and `CENTRAL_SUBFIELD_THICKNESS_BL` in phase 3 YOSEMITE/RHINE DME patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. First of three cumulative dosing-interval thresholds in Diack 2024 Table S3 (sibling to `prob_q4w_q8w_w52` and `prob_q4w_q8w_q12w_w52`).
+
+### prob_q4w_q8w_w52 (**canonical probability of Q4W or Q8W dosing regimen at week 52 output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires every-4-week or every-8-week (Q4W or Q8W) dosing at Week 52 rather than extending to Q12W or Q16W, in a static landmark exposure-durability logistic regression.
+- **Source aliases:** `Q4W, Q8W at W52` -- Diack 2024 Figure 5 and Supplementary Table S3.
+- **Example models:** `Diack_2024_faricimab_dme_q4w_q8w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `CENTRAL_SUBFIELD_THICKNESS_BL`, and `TREATMENT_NAIVE` in phase 3 YOSEMITE/RHINE DME patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Second of three cumulative dosing-interval thresholds in Diack 2024 Table S3.
+
+### prob_q4w_q8w_q12w_w52 (**canonical probability of Q4W, Q8W, or Q12W dosing regimen at week 52 output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend personalized treatment interval (PTI) faricimab regimen requires Q4W, Q8W, or Q12W dosing at Week 52 rather than extending to Q16W, in a static landmark exposure-durability logistic regression.
+- **Source aliases:** `Q4W, Q8W, or Q12W at W52` -- Diack 2024 Supplementary Table S3.
+- **Example models:** `Diack_2024_faricimab_dme_q4w_q8w_q12w.R` (founding example; multivariate logistic regression on `THALF_VITREOUS`, `CENTRAL_SUBFIELD_THICKNESS_BL`, and `PRIOR_CATARACT_SURGERY` in phase 3 YOSEMITE/RHINE DME patients).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Third of three cumulative dosing-interval thresholds in Diack 2024 Table S3.
+
 ## Placebo kinetic-system compartments
 
 A recurring device in placebo-controlled PD modelling is to give the placebo response its own *hypothetical* kinetic system: a dimensionless dummy dose is administered at each dosing time into a depot, transferred at an onset rate constant into a second state, and lost from that state at an offset rate constant. The contents of the second state are the driver of the placebo term of the effect model. The pair below names those two states. They are amounts of a dimensionless dummy dose, not concentrations of anything measurable, so `compartmentData` records them with `specimen = "not applicable"`. Distinct from the MBMA `<endpoint>_placebo` arms above, which are *output* states holding a clinical endpoint in its own units; and distinct from a K-PD `depot_kpd`, which holds an amount of real administered drug.

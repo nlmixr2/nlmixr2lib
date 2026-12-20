@@ -3485,6 +3485,50 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Mulyukov_2018_ranibizumab.R` (baseline SCORE_BCVA used as the center for the initial-condition draw `g0 = SCORE_BCVA + eta_g0`), `Luu_2022_antiVegf_mbma.R` (arm-average baseline: initial condition of the SCORE_BCVA state, power covariate on the kout half-life and logit-scale covariate on Emax_ss, both centred at 56.4 letters).
 - **Notes:** Ophthalmology-specific. Baseline-only in Mulyukov 2018 (carried once per subject and used only as the starting SCORE_BCVA for the indirect-response model) and in Luu 2022 (one value per trial arm). Canonical name drops the `B` prefix to match the `SCORE_EASI` / `AGE` / `WT` / `ALB` pattern (baseline-vs-time-varying status recorded in `covariateData[[SCORE_BCVA]]$notes`). Promoted to `general` scope when `Luu_2022_antiVegf_mbma.R`, the second ophthalmology model, adopted the name.
 
+### PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL (**canonical for baseline pigment epithelial detachment thickness**)
+- **Description:** Baseline retinal pigment epithelial detachment (PED) thickness / height measured by optical coherence tomography (OCT) in micrometers (um) in patients with neovascular age-related macular degeneration (nAMD). Time-fixed per subject.
+- **Units:** um
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters linearly uncentred in the founding logistic regression (mean observed baseline PED 258 um in phase 3 nAMD trials; median 180 um, range 0-1030 um across the pooled nAMD cohort in Diack 2024 Table 2).
+- **Source aliases:**
+  - `PED` -- Diack 2024 Table 2 and Supplementary Table S2.
+- **Example models:** `Diack_2024_faricimab_namd_q8w.R` (founding example; log-odds slope +0.00305 per um on probability of Q8W dosing at Week 48).
+- **Notes:** Ophthalmology anatomical severity baseline covariate; spelled out in full per register convention (distinct from `DIS_CANCER_PED`, which is a pediatric oncology indicator).
+
+### CENTRAL_SUBFIELD_THICKNESS_BL (**canonical for baseline central subfield thickness**)
+- **Description:** Baseline retinal central subfield thickness (CST) measured by optical coherence tomography (OCT) in micrometers (um) in patients with macular disease (diabetic macular edema or neovascular age-related macular degeneration). Time-fixed per subject.
+- **Units:** um
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters linearly uncentred in the founding logistic regressions (median 457 um, range 234-1170 um in DME; median 336 um, range 124-1010 um in nAMD; Diack 2024 Table 2).
+- **Source aliases:**
+  - `CST` -- Diack 2024 Table 2 and Supplementary Table S3.
+- **Example models:** `Diack_2024_faricimab_dme_q4w.R`, `Diack_2024_faricimab_dme_q4w_q8w.R`, `Diack_2024_faricimab_dme_q4w_q8w_q12w.R` (founding examples; positive log-odds slopes 0.003753, 0.004783, and 0.006959 per um on requiring more frequent dosing at Week 52).
+- **Notes:** Ophthalmology OCT baseline severity covariate, paired with `PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL` and `SCORE_BCVA`.
+
+### THALF_VITREOUS (**canonical for individual vitreous elimination half-life**)
+- **Description:** Individual model-derived vitreous humor elimination half-life (`t1/2,kVH = ln(2) / kVH`, in days) of an intravitreally administered ocular drug, supplied as an exposure / durability predictor to landmark exposure-response models from a companion population PK model. Time-fixed per subject.
+- **Units:** day
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters linearly uncentred in the founding logistic regressions (phase 3 median 7.78 days in nAMD and 6.90 days in DME; Diack 2024 Table 1 and Discussion).
+- **Source aliases:**
+  - `VH t1/2` -- Diack 2024 Methods, Results, Figures 4-5, and Supplementary Tables S2-S3.
+- **Example models:** `Diack_2024_faricimab_namd_q8w.R`, `Diack_2024_faricimab_dme_q4w.R`, `Diack_2024_faricimab_dme_q4w_q8w.R`, `Diack_2024_faricimab_dme_q4w_q8w_q12w.R` (founding examples; negative log-odds slopes -0.4365, -0.2795, -0.1777, and -0.1368 per day on requiring shorter dosing intervals).
+- **Notes:** Used in response-adjusted dosing trials where AUC or trough concentrations are confounded by the adaptive dosing interval, whereas `THALF_VITREOUS = ln(2) / k_vitreous_aqueous_humour` is independent of dose and dosing schedule.
+
+### TREATMENT_NAIVE (**canonical for treatment-naive patient indicator**)
+- **Description:** Binary indicator for whether a patient is naive to prior disease-directed therapy at baseline (1 = treatment-naive, 0 = previously treated). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (previously treated patient).
+- **Source aliases:**
+  - `Naive` -- Diack 2024 Table 2 ('Naive patients with DME', 77.4% naive) and Supplementary Table S3 ('Naive', log-odds coefficient -0.6854 for Q4W/Q8W dosing at Week 52).
+- **Example models:** `Diack_2024_faricimab_dme_q4w_q8w.R` (founding example; treatment-naive DME patients had lower odds of requiring Q4W/Q8W dosing at Week 52, coefficient -0.6854).
+- **Notes:** Uses the `TREATMENT_` prefix rather than `TRT_` because `TRT_` is reserved for randomised treatment-arm indicators (`TRT_RANIBIZUMAB`, `TRT_T2DM_NAIVE`). Distinct from drug-class-specific `PRIOR_*` indicators (`PRIOR_BIO`, `PRIOR_TNF`, `PRIOR_CHEMO`), which have the opposite coding direction (1 = previously exposed).
+
 ### PREV_AE_SCORE (**canonical for previous-time-step ordinal adverse-event score**)
 - **Description:** Ordinal adverse-event score recorded at the immediately preceding observation time, used as a Markov-state covariate that conditions the current-time logit / probability calculation on the previous outcome. Integer 0..N where N is the maximum AE grade in the source-paper grading scheme; convention is that the value is 0 at the first observation (no prior AE). Units: ordinal score; document per-model the scale in `covariateData[[PREV_AE_SCORE]]$notes`.
 - **Units:** (score)
@@ -11659,6 +11703,17 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
   - `splenectomy` -- used in `PerezRuixo_2015_oxaliplatin_platelet_dynamics.R` (Perez-Ruixo 2015 Table I: subject-level binary covariate on the platelet random-destruction rate constant `ks`).
 - **Example models:** `PerezRuixo_2015_oxaliplatin_platelet_dynamics.R` (multiplicative effect on `ks`: `ks_i = ks * Phi^PRIOR_SPLEN` with `Phi = 0.475`, i.e., splenectomized patients have a 47.5% reduction in the random platelet destruction rate constant, prolonging platelet lifespan from 3.23 days in patients with an intact spleen to 7.78 days in splenectomized patients; Perez-Ruixo 2015 The AAPS Journal Table I and Discussion).
 - **Notes:** Follows the `PRIOR_GAST` / `PRIOR_TNF` / `PRICORT` naming pattern for prior surgical-history and prior-treatment indicators (short surgical stem, all uppercase, binary 0/1). General scope because the mechanism (loss of splenic platelet sequestration / phagocytic clearance) is applicable across therapeutic areas -- Petrov 2024 romiplostim also identified splenectomy as a subgroup with distinct platelet PK/PD though encoded it as a subpopulation split rather than a data-driven column. Distinct from `INTRAOP` (active-surgery indicator, time-varying) and from `POD` (post-operative day, monotonically increasing continuous).
+
+### PRIOR_CATARACT_SURGERY (**canonical for history of prior cataract surgery indicator**)
+- **Description:** Binary indicator for a history of prior cataract surgery (pseudophakic / aphakic status) at baseline (1 = history of cataract surgery, 0 = no history of cataract surgery). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no history of cataract surgery).
+- **Source aliases:**
+  - `Cataract` -- Diack 2024 Table 2 ('Cataract among patients with DME', 44.1% Yes) and Supplementary Table S3 ('Cataract', log-odds coefficient +0.5062 for requiring Q4W, Q8W, or Q12W rather than Q16W dosing at Week 52).
+- **Example models:** `Diack_2024_faricimab_dme_q4w_q8w_q12w.R` (founding example; prior cataract surgery increased log-odds of requiring <= Q12W dosing at Week 52 by +0.5062).
+- **Notes:** Follows the `PRIOR_GAST` / `PRIOR_BARIATRIC` / `PRIOR_SPLEN` prior-surgical-history family. General scope because prior cataract surgery is a standard ophthalmology baseline covariate across retinal disease trials.
 
 ### TX_HEART (**canonical for heart (cardiac) transplant indicator**)
 - **Description:** Binary indicator for heart / cardiac-graft transplant recipients in a pooled solid-organ-transplant cohort. 1 = heart transplant; 0 = non-heart solid-organ transplant (kidney, lung, or liver). Time-fixed per subject (assigned at transplantation date).
@@ -24547,6 +24602,18 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:** none -- Yin 2020 codes the formulation as a categorical "Phase 1" vs "Phase 3" column; the canonical FORM_PEX_PHASE1 name matches the indicator direction (1 = Phase 1).
 - **Example models:** `Yin_2020_pexidartinib.R` (multiplicative effect on the depot bioavailability: F1 = 1.0 when FORM_PEX_PHASE1 = 0 (Phase 3 reference) and F1 = 0.855 * exp(etalfdepot) when FORM_PEX_PHASE1 = 1, where the 0.855 typical-value anchor is held fixed in the source model and the IIV etalfdepot ~ N(0, 0.101) is gated by FORM_PEX_PHASE1 so it has no effect on Phase 3 subjects).
 - **Notes:** Scoped specific because the Phase-1-vs-Phase-3 formulation contrast is tied to the pexidartinib clinical-development timeline and does not generalise to other drugs. Future drug-specific Phase-1-vs-commercial bioavailability comparisons should register their own `FORM_<drug>_PHASE1` canonical rather than reuse this entry (sibling to `FORM_ABA_PHASE2` for abatacept). Distinct from the generic `FORM_TABLET` / `FORM_CAPSULE` / `FORM_SUSPENSION` family (oral solid-dosage manipulations) because the contrast here is two oral formulations differentiated by clinical-development phase rather than by dosage form. For typical simulations of the approved 800 mg/day TGCT regimen used in ENLIVEN, set FORM_PEX_PHASE1 = 0 for every subject.
+
+### FORM_FARICIMAB_PHASE12 (**canonical for the faricimab Phase 1-2 clinical formulation indicator**)
+- **Description:** Binary indicator for the faricimab Phase 1-2 clinical formulation versus the Phase 3 / commercial formulation (1 = Phase 1-2 formulation, 0 = Phase 3 / commercial formulation reference). Per-subject / study-fixed indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Phase 3 / commercial formulation).
+- **Source aliases:**
+  - `formulation1` -- Diack 2024 Table 3 (`CLformulation1` = 0.816).
+  - `Phase 1-2 formation` -- Diack 2024 Figure 3 top-left and top-right panels (typographical misprint for 'Phase 1-2 formulation').
+- **Example models:** `Diack_2024_faricimab.R` (multiplicative factor 0.816 on systemic clearance `CL` from Table 3 theta12, and figure-digitised multiplicative factor 0.717 on aqueous-humour-to-central rate constant `k_aqueous_humour_central` from Figure 3 top-left).
+- **Notes:** Specific scope because the Phase 1-2 versus Phase 3 formulation contrast is specific to faricimab clinical development (sibling to `FORM_PEX_PHASE1`, `FORM_ABA_PHASE2`, and `FORM_LEB_CHO_PHASE2`). Kept separate from `STUDY_PHASE2` / `STUDY_PHASE3`, which govern residual-error stratification in Diack 2024. Set `FORM_FARICIMAB_PHASE12 = 0` to simulate the commercial Phase 3 formulation.
 
 ### FORM_ERENUMAB_AGGREGATE (**canonical for the aggregated-erenumab versus monomeric-erenumab dose indicator**)
 - **Description:** 1 = the administered erenumab dose was aggregated antibody; 0 = monomeric erenumab. Per-dose-record indicator.

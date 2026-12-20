@@ -3938,6 +3938,16 @@ navbar:
         href: articles/Shahraz_2024_falbikitug.html
       - text: "Fanastomig (Jiang 2025)"
         href: articles/Jiang_2025_fanastomig.html
+      - text: "Faricimab (Diack 2024)"
+        href: articles/Diack_2024_faricimab.html
+      - text: "Faricimab dme q4w (Diack 2024)"
+        href: articles/Diack_2024_faricimab.html
+      - text: "Faricimab dme q4w q8w (Diack 2024)"
+        href: articles/Diack_2024_faricimab.html
+      - text: "Faricimab dme q4w q8w q12w (Diack 2024)"
+        href: articles/Diack_2024_faricimab.html
+      - text: "Faricimab namd q8w (Diack 2024)"
+        href: articles/Diack_2024_faricimab.html
       - text: "Farletuzumab (Farrell 2012)"
         href: articles/Farrell_2012_farletuzumab.html
       - text: "Fasiglifam (Naik 2013)"
@@ -12232,6 +12242,7 @@ articles:
   - articles/Dhondt_2017_cox2inhibitors_cockatiel
   - articles/Dhoro_2015_efavirenz
   - articles/DiDeo_2025_tideglusib
+  - articles/Diack_2024_faricimab
   - articles/Diao_2014_rFIXFc
   - articles/Diao_2016_daclizumab_cd25
   - articles/Diao_2016_daclizumab_cd56bright

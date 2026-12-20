@@ -1,0 +1,555 @@
+---
+title: "Faricimab ocular and systemic pharmacokinetics and dosing-interval durability (Diack 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Faricimab ocular and systemic pharmacokinetics and dosing-interval durability (Diack 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui_pk <- rxode2::rxode(readModelDb("Diack_2024_faricimab"))
+```
+
+* Citation: `r ui_pk$reference`
+* Description: `r ui_pk$description`
+* Article: [Transl Vis Sci Technol. 2024;13(11):14](https://doi.org/10.1167/tvst.13.11.14) ([PMC11563007](https://pmc.ncbi.nlm.nih.gov/articles/PMC11563007/))
+
+This paper contributes five models to `nlmixr2lib`, mirroring the authors' analysis structure:
+
+1. `Diack_2024_faricimab` -- three-compartment catenary linear population PK model (`vitreous -> aqueous_humour -> central`) fitted in NONMEM 7.5.0 (Table 3, Figure 1, Figure 3).
+2. `Diack_2024_faricimab_namd_q8w` -- multivariate logistic regression for the probability of remaining on Q8W dosing at Week 48 in Phase 3 nAMD patients (Supplementary Table S2).
+3. `Diack_2024_faricimab_dme_q4w` -- multivariate logistic regression for the probability of Q4W dosing at Week 52 in Phase 3 DME patients (Supplementary Table S3).
+4. `Diack_2024_faricimab_dme_q4w_q8w` -- multivariate logistic regression for the probability of Q4W or Q8W dosing at Week 52 in Phase 3 DME patients (Supplementary Table S3).
+5. `Diack_2024_faricimab_dme_q4w_q8w_q12w` -- multivariate logistic regression for the probability of Q4W, Q8W, or Q12W dosing at Week 52 in Phase 3 DME patients (Supplementary Table S3).
+
+# Population
+
+The population PK dataset pooled 2,246 patients with neovascular age-related macular degeneration (nAMD; n = 880, 39%) or diabetic macular edema (DME; n = 1,366, 61%) across nine clinical trials (two Phase 1 studies: NCT01941082 and JP39844; three Phase 2 studies: AVENUE, BOULEVARD, STAIRWAY; and four Phase 3 studies: TENAYA, LUCERNE, YOSEMITE, RHINE), contributing 1,095 aqueous humor samples from 284 patients (93.8% quantifiable) and 8,372 plasma samples from 2,246 patients (81.1% quantifiable; Table 2 and Supplementary Table S1). Phase 3 trials accounted for 84% of patients (n = 1,881) and 95% received the 6.0 mg intravitreal dose (n = 2,124; smaller Phase 1/2 cohorts received 0.5, 1.5, or 3.0 mg). Across the pooled cohort, 48% were women, mean age was 67.5 years (range 24-99; nAMD mean 76, DME mean 62.1), mean body weight was 82 kg (range 37-209; nAMD mean 75, DME mean 87), 82% were White, 9% Asian, and 5% Black, and 10% (218 patients) developed treatment-emergent anti-drug antibodies (ADAs).
+
+The exposure-durability logistic regressions analysed flexible-dosing Phase 3 arms: 628 nAMD patients from TENAYA/LUCERNE (132 Q8W, 210 Q12W, 286 Q16W at Week 48; no dropouts; median baseline PED 180 um, range 0-1030 um, Phase 3 mean 258 um) and 576 DME completers from YOSEMITE/RHINE (71 Q4W, 89 Q8W, 120 Q12W, 296 Q16W at Week 52; 34 dropouts excluded after showing exposure-independent dropout, P = 0.811; median baseline CST 457 um, range 234-1170 um; 77.4% treatment-naive; 44.1% prior cataract surgery).
+
+The same metadata are stored programmatically on `rxode2::rxode(readModelDb("Diack_2024_faricimab"))$population` and on each companion logistic model.
+
+# Source trace
+
+Every structural equation and parameter value carries an in-file trailing comment in the corresponding model file under `inst/modeldb/specificDrugs/`. The table below consolidates the provenance across all five models.
+
+| Model / symbol | Value | Source location |
+|---|---|---|
+| `d/dt(vitreous)`, `d/dt(aqueous_humour)`, `d/dt(central)` | 3-cmt linear catenary ODEs | Diack 2024 Equations 1-3, Figure 1 |
+| `lv_vitreous` (`VVH`) | `fixed(log(0.0045))` (0.0045 L) | Methods text before Eq. 1 (literature value, ref 24) |
+| `lv_aqueous_humour` (`VA`) | `log(0.000253)` (0.253 mL = 0.000253 L) | Table 3 theta1 (RSE 12.4%) |
+| `lvc` (`VC`) | `log(1.48)` (1.48 L) | Table 3 theta2 (RSE 4.47%) |
+| `lk_vitreous_aqueous_humour` (`kVH`) | `log(0.0929)` (0.0929 1/day) | Table 3 theta3 (RSE 0.674%; units 1/day confirmed in Fig 3) |
+| `lk_aqueous_humour_central` (`kAH`) | `log(15.6)` (15.6 1/day) | Table 3 theta4 (RSE 12.9%; units 1/day confirmed in Fig 3) |
+| `lcl` (`CL`) | `log(2.33)` (2.33 L/day) | Table 3 theta5 (RSE 1.29%) |
+| `e_wt_vc` (`VC,WT`) | `1.00` (ref 80 kg) | Table 3 theta9 (RSE 10.6%); ref weight Figure 3 |
+| `e_wt_cl` (`CLWT`) | `0.773` (ref 80 kg) | Table 3 theta10 (RSE 4.88%); ref weight Figure 3 |
+| `e_sexf_cl` (`CLfemale`) | `0.863` | Table 3 theta11 (RSE 1.56%); Results (13.7% slower) |
+| `e_form_faricimab_phase12_cl` (`CLformulation1`) | `0.816` | Table 3 theta12 (RSE 1.71%); Figure 3 top-right |
+| `e_age_k_vitreous_aqueous_humour` (`kVH,age`) | `-0.533` (ref 65 yr) | Table 3 theta13 (RSE 6.46%); ref age Figure 3 |
+| `e_ada_pos_k_vitreous_aqueous_humour` (`kVH,ADA`) | `1.30` | Table 3 theta14 (RSE 1.5%); Results (30.4% faster) |
+| `e_form_faricimab_phase12_k_aqueous_humour_central` | `0.717` | Digitised by the maintainers from Figure 3 top-left (95% CI 0.623-0.812); omitted from Table 3 |
+| `etalvc` (`omega2_VC`) | `1.34` | Table 3 Omega(1,1) (RSE 5.4%, CV 115.6%) |
+| `etalk_vitreous_aqueous_humour`, `etalk_aqueous_humour_central`, `etalcl` | `0.087`, `0.24`, `0.0331`; cov `0.0251`, `0`, `0.0311` | Table 3 Omega(2,2)-Omega(4,4) (R = 0.174 and 0.349) |
+| `etaruv` (`omega2_eps`) | `0.086` | Table 3 Omega(5,5) (RSE 7.03%, CV 29.3%) |
+| `propSd`, `propSd_Caqueous_humour` (`SDprop`) | `0.414` | Table 3 theta6 (RSE 1.44%), Sigma(1,1) = Sigma(2,2) = 1 Fixed |
+| `e_study_phase1_sd` (`SDPhaseI`) | `0.614` | Table 3 theta7 (RSE 5.28%) |
+| `e_study_phase2_sd` (`SDPhaseII`) | `0.788` | Table 3 theta8 (RSE 2.61%) |
+| `Diack_2024_faricimab_namd_q8w` | Intercept `1.234`, VH t1/2 `-0.4365`, PED `0.00305`, ADA `-1.008` | Supplementary Table S2 (PDF verified) |
+| `Diack_2024_faricimab_dme_q4w` | Intercept `-1.919`, VH t1/2 `-0.2795`, CST `0.003753` | Supplementary Table S3 ('Q4W at W52', PDF verified) |
+| `Diack_2024_faricimab_dme_q4w_q8w` | Intercept `-1.51`, VH t1/2 `-0.1777`, CST `0.004783`, Naive `-0.6854` | Supplementary Table S3 ('Q4W, Q8W at W52', PDF verified) |
+| `Diack_2024_faricimab_dme_q4w_q8w_q12w` | Intercept `-2.553`, VH t1/2 `-0.1368`, CST `0.006959`, Cataract `0.5062` | Supplementary Table S3 ('Q4W, Q8W, or Q12W at W52', PDF verified) |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. We construct a virtual Phase 3 cohort of 200 nAMD and 200 DME patients (disjoint subject IDs 1-200 and 201-400) whose age, body weight, sex, and ADA distributions match Table 2, receiving steady-state 6.0 mg intravitreal faricimab every 8 weeks (`ii = 56` days, `ss = 1`, `FORM_FARICIMAB_PHASE12 = 0`, `STUDY_PHASE2 = 0`, `STUDY_PHASE3 = 1`).
+
+```{r cohort}
+set.seed(20241113)
+
+obs_times <- c(
+  0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.33, 0.4, 0.5, 0.75,
+  1, 1.5, 2, 2.2, 2.5, 3, 4, 5, 7, 10, 14, 21, 28, 35, 42, 49, 56
+)
+
+make_cohort <- function(n, disease, age_mean, age_sd, age_min, age_max,
+                        wt_mean, wt_sd, wt_min, wt_max, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    disease = disease,
+    AGE = pmin(pmax(rnorm(n, age_mean, age_sd), age_min), age_max),
+    WT = pmin(pmax(rnorm(n, wt_mean, wt_sd), wt_min), wt_max),
+    SEXF = rbinom(n, 1L, 0.48),
+    ADA_POS = rbinom(n, 1L, 0.10),
+    FORM_FARICIMAB_PHASE12 = 0L,
+    STUDY_PHASE2 = 0L,
+    STUDY_PHASE3 = 1L
+  )
+
+  doses <- subj |>
+    mutate(
+      time = 0,
+      amt = 6.0,
+      evid = 1L,
+      cmt = "vitreous",
+      dvid = NA_integer_,
+      ss = 1L,
+      ii = 56
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      ss = 0L,
+      ii = 0
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(
+    n = 200L, disease = "nAMD",
+    age_mean = 76.0, age_sd = 8.0, age_min = 50, age_max = 99,
+    wt_mean = 75.0, wt_sd = 15.0, wt_min = 37, wt_max = 172,
+    id_offset = 0L
+  ),
+  make_cohort(
+    n = 200L, disease = "DME",
+    age_mean = 62.1, age_sd = 10.0, age_min = 24, age_max = 91,
+    wt_mean = 87.0, wt_sd = 18.0, wt_min = 41, wt_max = 209,
+    id_offset = 200L
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pk <- readModelDb("Diack_2024_faricimab")
+
+sim_ss <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  keep = c("disease", "AGE", "WT", "SEXF", "ADA_POS"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ss$Cvitreous),
+  !anyNA(sim_ss$Caqueous_humour),
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cvitreous >= -1e-6 * max(sim_ss$Cvitreous)),
+  all(sim_ss$Caqueous_humour >= -1e-6 * max(sim_ss$Caqueous_humour)),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+
+# Deterministic typical-value profile for the Figure 3 reference patient
+ev_ref <- tibble::tibble(
+  id = 1L,
+  time = c(0, obs_times),
+  amt = c(6.0, rep(NA_real_, length(obs_times))),
+  evid = c(1L, rep(0L, length(obs_times))),
+  cmt = c("vitreous", rep(NA_character_, length(obs_times))),
+  dvid = c(NA_integer_, rep(1L, length(obs_times))),
+  ss = c(1L, rep(0L, length(obs_times))),
+  ii = c(56, rep(0, length(obs_times))),
+  WT = 80,
+  AGE = 65,
+  SEXF = 0L,
+  ADA_POS = 0L,
+  FORM_FARICIMAB_PHASE12 = 0L,
+  STUDY_PHASE2 = 0L,
+  STUDY_PHASE3 = 1L
+)
+
+sim_ref <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk),
+  events = ev_ref,
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify deterministic identities reported in the paper
+thalf_vh_ref <- log(2) / 0.0929
+thalf_sys_ref <- log(2) / (2.33 / 1.48)
+stopifnot(
+  abs(thalf_vh_ref - 7.46) < 0.01,
+  abs(thalf_sys_ref - 0.44) < 0.01,
+  abs(max(sim_ref$Cvitreous) / max(sim_ref$Cc) - 6650) < 300
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Covariate effects on PK parameters
+
+```{r figure-3, fig.width = 7, fig.height = 5}
+# Replicates Figure 3 of Diack 2024: covariate effects relative to the
+# reference patient (Male, 80 kg, 65 yr, Phase 3 formulation, ADA-negative).
+cov_scenarios <- tibble::tribble(
+  ~scenario, ~WT, ~AGE, ~SEXF, ~ADA_POS, ~FORM_FARICIMAB_PHASE12,
+  "Reference", 80, 65, 0L, 0L, 0L,
+  "Weight 51 kg", 51, 65, 0L, 0L, 0L,
+  "Weight 129 kg", 129, 65, 0L, 0L, 0L,
+  "Female", 80, 65, 1L, 0L, 0L,
+  "Phase 1-2 formulation", 80, 65, 0L, 0L, 1L,
+  "Age 44 years", 80, 44, 0L, 0L, 0L,
+  "Age 88.9 years", 80, 88.9, 0L, 0L, 0L,
+  "ADA positive", 80, 65, 0L, 1L, 0L
+) |>
+  mutate(id = row_number())
+
+ev_cov <- bind_rows(
+  cov_scenarios |>
+    mutate(time = 0, amt = 6.0, evid = 1L, cmt = "vitreous", dvid = NA_integer_,
+           STUDY_PHASE2 = 0L, STUDY_PHASE3 = 1L),
+  cov_scenarios |>
+    mutate(time = 1, amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L,
+           STUDY_PHASE2 = 0L, STUDY_PHASE3 = 1L)
+) |>
+  arrange(id, time, desc(evid))
+
+sim_cov <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk),
+  events = ev_cov,
+  keep = "scenario"
+) |>
+  as.data.frame()
+
+ref_row <- sim_cov |> filter(scenario == "Reference")
+
+cov_forest <- bind_rows(
+  sim_cov |>
+    filter(scenario == "Phase 1-2 formulation") |>
+    transmute(panel = "kAH (ref 15.6 1/day)", label = "Phase 1-2 formulation",
+              ratio = k_aqueous_humour_central / ref_row$k_aqueous_humour_central),
+  sim_cov |>
+    filter(scenario %in% c("Weight 51 kg", "Weight 129 kg", "Female", "Phase 1-2 formulation")) |>
+    transmute(panel = "CL (ref 2.33 L/day)", label = scenario,
+              ratio = cl / ref_row$cl),
+  sim_cov |>
+    filter(scenario %in% c("Age 44 years", "Age 88.9 years", "ADA positive")) |>
+    transmute(panel = "kVH (ref 0.0929 1/day)", label = scenario,
+              ratio = k_vitreous_aqueous_humour / ref_row$k_vitreous_aqueous_humour),
+  sim_cov |>
+    filter(scenario %in% c("Weight 51 kg", "Weight 129 kg")) |>
+    transmute(panel = "VC (ref 1.48 L)", label = scenario,
+              ratio = vc / ref_row$vc)
+)
+
+# Deterministic check of age contrast reported in Results (44 vs 88.9 yr: ~31% shorter VH t1/2)
+kvh_44 <- cov_forest$ratio[cov_forest$label == "Age 44 years"]
+kvh_89 <- cov_forest$ratio[cov_forest$label == "Age 88.9 years"]
+stopifnot(abs((1 - kvh_89 / kvh_44) - 0.313) < 0.005)
+
+ggplot(cov_forest, aes(x = ratio, y = label)) +
+  annotate("rect", xmin = 0.8, xmax = 1.2, ymin = -Inf, ymax = Inf,
+           fill = "grey85", alpha = 0.5) +
+  geom_vline(xintercept = 1.0, linetype = "solid") +
+  geom_point(size = 2.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Ratio relative to reference patient",
+    y = NULL,
+    title = "Covariate effects on faricimab PK parameters",
+    caption = "Replicates Figure 3 of Diack 2024 (typical-value ratios)."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figure S4 -- Visual predictive check (6.0 mg)
+
+```{r figure-s4, fig.width = 7, fig.height = 5}
+# Replicates Supplementary Figure S4 of Diack 2024: 10th, 50th, and 90th
+# percentiles of aqueous humor and plasma faricimab concentrations after 6.0 mg
+# over 0-112 days (demonstrating parallel flip-flop decay across matrices).
+vpc_times <- c(0.1, 0.33, 1, 2, 4, 7, 14, 21, 28, 35, 42, 49, 56, 70, 84, 98, 112)
+
+subj_vpc <- events |>
+  filter(evid == 1L) |>
+  select(id, disease, AGE, WT, SEXF, ADA_POS, FORM_FARICIMAB_PHASE12, STUDY_PHASE2, STUDY_PHASE3)
+
+ev_vpc <- bind_rows(
+  subj_vpc |> mutate(time = 0, amt = 6.0, evid = 1L, cmt = "vitreous", dvid = NA_integer_),
+  subj_vpc |> tidyr::crossing(time = vpc_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+) |>
+  arrange(id, time, desc(evid))
+
+sim_vpc <- rxode2::rxSolve(
+  mod_pk,
+  events = ev_vpc,
+  keep = "disease",
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+vpc_long <- sim_vpc |>
+  select(id, time, `Vitreous humor` = Cvitreous,
+         `Aqueous humor` = Caqueous_humour, Plasma = Cc) |>
+  tidyr::pivot_longer(
+    cols = c(`Vitreous humor`, `Aqueous humor`, Plasma),
+    names_to = "matrix",
+    values_to = "conc"
+  ) |>
+  mutate(conc = pmax(conc, 1e-6)) |>
+  group_by(matrix, time) |>
+  summarise(
+    Q10 = quantile(conc, 0.10, na.rm = TRUE),
+    Q50 = quantile(conc, 0.50, na.rm = TRUE),
+    Q90 = quantile(conc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(matrix = factor(matrix, levels = c("Vitreous humor", "Aqueous humor", "Plasma")))
+
+lloq_df <- tibble::tibble(
+  matrix = factor(c("Aqueous humor", "Plasma"),
+                  levels = c("Vitreous humor", "Aqueous humor", "Plasma")),
+  lloq = c(0.00781, 0.000800)
+)
+
+ggplot(vpc_long, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25, fill = "steelblue") +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_hline(data = lloq_df, aes(yintercept = lloq), linetype = "dashed", color = "grey40") +
+  facet_wrap(~matrix, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (day)",
+    y = "Faricimab concentration (ug/mL)",
+    title = "Simulated 10th-90th percentile profiles after 6.0 mg IVT faricimab",
+    caption = "Replicates Supplementary Figure S4 of Diack 2024 (dashed lines: assay LLOQs)."
+  ) +
+  theme_bw()
+```
+
+## Figures 4 and 5 -- Exposure-durability logistic regressions (Tables S2 and S3)
+
+```{r figures-4-5, fig.width = 7, fig.height = 4.5}
+# Replicates Figures 4 and 5 / Supplementary Tables S2 and S3 of Diack 2024
+# using the four packaged landmark logistic-regression models.
+thalf_grid <- seq(3, 16, by = 0.5)
+
+# nAMD: Week 48 Q8W probability across PED and ADA strata
+ev_namd <- tidyr::crossing(
+  THALF_VITREOUS = thalf_grid,
+  tibble::tribble(
+    ~stratum, ~PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL, ~ADA_POS,
+    "PED 258 um, ADA-", 258, 0L,
+    "PED 0 um, ADA-", 0, 0L,
+    "PED 258 um, ADA+", 258, 1L
+  )
+) |>
+  mutate(id = row_number(), time = 0, evid = 0L, amt = NA_real_)
+
+sim_namd <- rxode2::rxSolve(
+  readModelDb("Diack_2024_faricimab_namd_q8w"),
+  events = ev_namd,
+  keep = c("THALF_VITREOUS", "stratum")
+) |>
+  as.data.frame()
+
+# DME: Week 52 cumulative dosing-interval probabilities at median CST = 457 um
+ev_dme <- tibble::tibble(
+  id = seq_along(thalf_grid),
+  time = 0,
+  evid = 0L,
+  amt = NA_real_,
+  THALF_VITREOUS = thalf_grid,
+  CENTRAL_SUBFIELD_THICKNESS_BL = 457,
+  TREATMENT_NAIVE = 1L,
+  PRIOR_CATARACT_SURGERY = 0L
+)
+
+sim_dme_q4w <- rxode2::rxSolve(
+  readModelDb("Diack_2024_faricimab_dme_q4w"),
+  events = ev_dme, keep = "THALF_VITREOUS"
+) |> as.data.frame()
+sim_dme_q48 <- rxode2::rxSolve(
+  readModelDb("Diack_2024_faricimab_dme_q4w_q8w"),
+  events = ev_dme, keep = "THALF_VITREOUS"
+) |> as.data.frame()
+sim_dme_q4812 <- rxode2::rxSolve(
+  readModelDb("Diack_2024_faricimab_dme_q4w_q8w_q12w"),
+  events = ev_dme, keep = "THALF_VITREOUS"
+) |> as.data.frame()
+
+# Deterministic check of cumulative ordering across the entire VH t1/2 grid
+stopifnot(
+  all(sim_dme_q4w$prob_q4w_w52 < sim_dme_q48$prob_q4w_q8w_w52),
+  all(sim_dme_q48$prob_q4w_q8w_w52 < sim_dme_q4812$prob_q4w_q8w_q12w_w52),
+  all(diff(sim_dme_q48$prob_q4w_q8w_w52) < 0)
+)
+
+er_plot_df <- bind_rows(
+  sim_namd |> transmute(panel = "nAMD Week 48 (Table S2)", THALF_VITREOUS,
+                        curve = stratum, prob = prob_q8w_w48),
+  sim_dme_q4w |> transmute(panel = "DME Week 52, CST 457 um (Table S3)", THALF_VITREOUS,
+                           curve = "Q4W", prob = prob_q4w_w52),
+  sim_dme_q48 |> transmute(panel = "DME Week 52, CST 457 um (Table S3)", THALF_VITREOUS,
+                           curve = "Q4W or Q8W (naive)", prob = prob_q4w_q8w_w52),
+  sim_dme_q4812 |> transmute(panel = "DME Week 52, CST 457 um (Table S3)", THALF_VITREOUS,
+                             curve = "Q4W, Q8W, or Q12W (no cataract)", prob = prob_q4w_q8w_q12w_w52)
+)
+
+ggplot(er_plot_df, aes(x = THALF_VITREOUS, y = prob, color = curve)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Vitreous elimination half-life (day)",
+    y = "Predicted dosing-regimen probability",
+    color = NULL,
+    title = "Exposure-durability logistic regressions in nAMD and DME",
+    caption = "Replicates Figures 4 and 5 and Supplementary Tables S2 and S3 of Diack 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Steady-state exposure metrics (`AUCQ8W`, `Cmax`, `Cmin`/`CQ8W`, and `Tmax`) are computed with `PKNCA` over one 56-day Q8W dosing interval (`0` to `56` days) for vitreous humor, aqueous humor, and plasma in the virtual Phase 3 nAMD and DME cohorts.
+
+```{r pknca}
+dose_df <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, disease)
+
+intervals_ss <- data.frame(
+  start = 0,
+  end = 56,
+  auclast = TRUE,
+  cmax = TRUE,
+  cmin = TRUE,
+  tmax = TRUE
+)
+
+run_matrix_nca <- function(df, conc_col) {
+  sim_nca <- df |>
+    mutate(Cc = pmax(.data[[conc_col]], 0)) |>
+    filter(!is.na(Cc)) |>
+    select(id, time, Cc, disease)
+
+  # Defensive time-zero guarantee (keeps existing t = 0 values first)
+  sim_nca <- bind_rows(
+    sim_nca,
+    sim_nca |> distinct(id, disease) |> mutate(time = 0, Cc = 0)
+  ) |>
+    distinct(id, disease, time, .keep_all = TRUE) |>
+    arrange(id, disease, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | disease + id,
+    concu = "ug/mL",
+    timeu = "day"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | disease + id,
+    doseu = "mg"
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+}
+
+nca_vh <- run_matrix_nca(sim_ss, "Cvitreous")
+nca_ah <- run_matrix_nca(sim_ss, "Caqueous_humour")
+nca_pl <- run_matrix_nca(sim_ss, "Cc")
+```
+
+## Comparison against published NCA (Table 4)
+
+Table 4 of Diack 2024 reports median (95% prediction interval) steady-state faricimab exposures following 6.0 mg Q8W dosing across Phase 3 nAMD (n = 660) and DME (n = 1,221) patients. Below, `nlmixr2lib::ncaComparisonTable()` compares the simulated cohort medians against Table 4 for each ocular and systemic compartment.
+
+```{r nca_compare}
+pub_vh <- tibble::tribble(
+  ~disease, ~auclast, ~cmax, ~cmin, ~tmax,
+  "nAMD", 15000, 1340, 9.15, 0,
+  "DME", 13300, 1340, 4.82, 0
+)
+
+pub_ah <- tibble::tribble(
+  ~disease, ~auclast, ~cmax, ~cmin, ~tmax,
+  "nAMD", 1540, 136, 0.941, 0.333,
+  "DME", 1520, 149, 0.563, 0.327
+)
+
+pub_pl <- tibble::tribble(
+  ~disease, ~auclast, ~cmax, ~cmin, ~tmax,
+  "nAMD", 3.08, 0.223, 0.00208, 2.20,
+  "DME", 2.59, 0.212, 0.00102, 2.01
+)
+
+nca_units <- c(
+  auclast = "ug*day/mL",
+  cmax = "ug/mL",
+  cmin = "ug/mL",
+  tmax = "day"
+)
+
+cmp_vh <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_vh, reference = pub_vh, by = "disease",
+  units = nca_units, tolerance_pct = 20
+) |> mutate(Compartment = "Vitreous humor", .before = 1)
+
+cmp_ah <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ah, reference = pub_ah, by = "disease",
+  units = nca_units, tolerance_pct = 20
+) |> mutate(Compartment = "Aqueous humor", .before = 1)
+
+cmp_pl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pl, reference = pub_pl, by = "disease",
+  units = nca_units, tolerance_pct = 20
+) |> mutate(Compartment = "Plasma", .before = 1)
+
+cmp_all <- bind_rows(cmp_vh, cmp_ah, cmp_pl)
+
+knitr::kable(
+  cmp_all,
+  caption = "Simulated vs. published steady-state 6 mg Q8W NCA across ocular and plasma compartments (Diack 2024 Table 4). * differs from reference by >20%."
+)
+```
+
+All primary exposure metrics (`AUCQ8W`, `Cmax`, and `Tmax`) across vitreous humor, aqueous humor, and plasma match Table 4 closely (typically within 1-10%). Small differences in steady-state trough concentrations (`CQ8W`, evaluated at 7-8 vitreous half-lives post-dose) reflect extreme sensitivity of `exp(-56 * kVH)` to minor differences between the synthetic normal age/sex/ADA distributions and the exact Phase 3 trial covariate distribution (for example, Phase 3 nAMD patients skew slightly more female and older than the pooled Table 2 average of 48% female).
+
+# Assumptions and deviations
+
+- **Unprinted residual-error equation (Table 3):** Methods state that the initial residual error was combined additive plus proportional, separate for plasma and AH, whereas Table 3 prints `SDprop = 0.414` (theta6), `SDPhaseI = 0.614` (theta7), `SDPhaseII = 0.788` (theta8), `omega2_eps = 0.086` (Omega(5,5)), and `sigma2_AH = sigma2_plasma = 1 Fixed` without printing the `$ERROR` block. Following the authors' QuantPharm/NONMEM convention, the maintainers encoded `SDprop = 0.414` as the Phase 3 reference proportional SD shared across plasma (`Cc`) and aqueous humor (`Caqueous_humour`), multiplied by `e_study_phase1_sd = 0.614` in Phase 1 (giving 25.4% CV), `e_study_phase2_sd = 0.788` in Phase 2 (giving 32.6% CV), and individual `exp(etaruv)`.
+- **Figure 3 top-left vs. Table 3 discrepancy (`Phase 1-2 formulation on kAH`):** Figure 3 top-left plots a `Phase 1-2 formation [formulation] on kAH` covariate effect, whereas Table 3 lists contiguous `theta1-theta14` with `theta12 = CLformulation1 = 0.816` and omits any `kAH` formulation row (`theta15` is not printed). The maintainers digitised the point estimate from full-resolution Figure 3 top-left (`0.717`, 95% CI `0.623-0.812`, pixel-calibrated to within 0.001 on the known CL and kVH bars) and included it as `e_form_faricimab_phase12_k_aqueous_humour_central <- 0.717`. Setting `FORM_FARICIMAB_PHASE12 = 0` reproduces the Phase 3 commercial formulation unaffected by this term.
+- **Printed typos in the source article:** Table 3 prints `L/day` as the unit for `kVH` and `kAH`; Equations 1-3 and Figure 3 confirm these are first-order rate constants in `1/day`. Table 3 also prints `VA` in `mL` (`0.253 mL`), which is stored in `L` (`0.000253 L`) so `mg / L = ug / mL` across all three compartments. Table 1's caption reads "Number of Quantifiable AH and Plasma Samples Per Time Window", whereas its tabulated values are the vitreous elimination half-life distributions by disease (DME median 6.90 days, nAMD median 7.78 days); sample counts appear in Supplementary Table S1.
+- **Supplementary logistic-regression models (Tables S2 and S3):** Negative signs dropped by plain-text PDF extraction in Tables S2 and S3 were verified directly from the published supplementary PDF images (`VH t1/2` `-0.4365` and `ADA = Yes` `-1.008` in Table S2; DME intercepts `-1.919`, `-1.51`, `-2.553`, `VH t1/2` `-0.2795`, `-0.1777`, `-0.1368`, and `Naive` `-0.6854` in Table S3). The non-significant DME dropout check (`P = 0.811`, Table S3 top block) was excluded as a missingness check. Because the source likelihood is Bernoulli (`glm`), each logistic model carries a `fixed(0.001)` placeholder additive residual SD on its `prob_*` output.
+- **Virtual cohort assumptions:** Covariate distributions approximate Table 2 using truncated normal distributions for age and body weight, pooled 48% female sex, and time-fixed 10% ADA prevalence (`ADA_POS` was time-varying in the source fit).
+- **Errata check:** No published erratum or corrigendum was identified for `doi:10.1167/tvst.13.11.14` in the PMC record as of 2026-12-20.
