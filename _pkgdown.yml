@@ -7056,8 +7056,8 @@ navbar:
         href: articles/Hong_2008_metformin.html
       - text: "Metformin (Li 2020)"
         href: articles/Li_2020_metformin.html
-      - text: "Metformin (Sam 2017)"
-        href: articles/Sam_2017_metformin.html
+      - text: "Metformin (Turk 2023)"
+        href: articles/Turk_2023_metformin.html
       - text: "Metformin (Yoon 2013)"
         href: articles/Yoon_2013_metformin.html
       - text: "Metformin (vanRongen 2018)"
@@ -16167,6 +16167,7 @@ articles:
   - articles/Tuffal_2023_avalglucosidase_alfa
   - articles/Tunc_2023_HIV_nrti_qsp
   - articles/Tuo_2025_clobazam
+  - articles/Turk_2023_metformin
   - articles/Tylutki_2018_amitriptyline
   - articles/Ueno_2018_daclatasvir_asunaprevir
   - articles/Ueshima_2018_apixaban

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hellinga 2023 tapentadol ([doi:10.1016/j.isci.2023.106520](https://doi.org/10.1016/j.isci.2023.106520)) -- healthy adult volunteers (plasma PK layer only).
+- Add Turk 2023 metformin with a time-of-day rhythm on clearance ([doi:10.1007/s00125-023-05898-4](https://doi.org/10.1007/s00125-023-05898-4)) -- healthy adults given immediate- and extended-release tablets.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
