@@ -1,0 +1,680 @@
+---
+title: "Belvarafenib and cobimetinib in BRAF- and NRAS-mutant melanoma (Goetz 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Belvarafenib and cobimetinib in BRAF- and NRAS-mutant melanoma (Goetz 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Goetz et al. combined an in vitro drug-combination screen of 43 melanoma cell
+lines, a mechanistic model of MAPK signalling, and clinical pharmacokinetics to
+explain why the panRAF inhibitor belvarafenib and the MEK inhibitor cobimetinib
+are additive in BRAF V600-mutant melanoma but synergistic, over a narrow
+concentration range, in NRAS Q61-mutant melanoma.
+
+* Article: Goetz A, et al. Cancers (Basel). 2024;16(16):2914,
+  <https://doi.org/10.3390/cancers16162914> (open access, PMC11353013).
+* Code and data deposit (Data Availability Statement):
+  <https://github.com/lgerosa/panRAFi_MEKi_combo>, commit f0c9efd. The paper
+  prints no parameter values; every value in the four models below comes from
+  the deposited model code, which the authors ran to make the figures.
+
+Four models are packaged:
+
+| Model | What it is | Deposit source |
+|---|---|---|
+| `Goetz_2024_belvarafenib` | Two-compartment popPK of belvarafenib (n = 243, Section 2.10) | `data/pk_models/belva_model.cpp` |
+| `Goetz_2024_tumorsize_melanoma` | Stein bi-exponential clinical tumour-size model (Section 2.11) | `data/pk_models/tgi_model.cpp` |
+| `Goetz_2024_belvarafenib_cobimetinib_braf_qsp` | MARM2 MAPK signalling, BRAF V600E cell (Section 2.6) | `scripts/MARM2_models/MARM2_BRAF_V600E_No_RTK.py` |
+| `Goetz_2024_belvarafenib_cobimetinib_nras_qsp` | MARM2 MAPK signalling, NRAS Q61 cell, with pRAF feedback (Section 2.6) | `scripts/MARM2_models/MARM2_NRAS_Q61_No_RTK.py` |
+
+The paper's third signalling variant, NRAS Q61 without pRAF feedback, is the
+NRAS model with `ep_RAF_RAF_mod_pRAF_ddG` and `ep_RAF_RAS_mod_pRAF_ddG` set to 0,
+exactly as the deposited notebook builds it; it is simulated below from the
+NRAS file. Two other components of the paper are not packaged: the cobimetinib
+popPK model, which the paper reuses from an earlier publication, and the
+xenograft tumour-growth prediction (Section 2.9), which interpolates measured in
+vitro growth-rate matrices rather than solving a parametric model.
+
+```{r models}
+mod_pk <- readModelDb("Goetz_2024_belvarafenib")
+mod_tgi <- readModelDb("Goetz_2024_tumorsize_melanoma")
+ui_pk <- rxode2::rxode2(mod_pk)
+ui_tgi <- rxode2::rxode2(mod_tgi)
+ui_pk$description
+ui_tgi$description
+```
+
+# Population
+
+* **Belvarafenib popPK:** 243 patients treated with belvarafenib in the Phase 1
+  trials NCT03118817, NCT02405065 and NCT03284502, fitted in NONMEM (Section
+  2.10). The paper reports no demographics; the deposited simulations use a
+  70 kg patient, the allometric reference weight.
+* **Clinical tumour size:** melanoma patients from NCT03118817 and NCT03284502
+  (studies HM-RAFI-102 and HM-RAFI-103), NONMEM 7.5.0 (Section 2.11). The
+  deposited individual estimates cover 37 patients (15 BRAF-mutant, 22
+  NRAS-mutant), treated with belvarafenib alone (400 or 450 mg BID) or with
+  cobimetinib 20 mg QD or 20 mg QOD/TIW.
+* **Signalling models:** a single deterministic melanoma cell. MARM2 was trained
+  by Froehlich et al. (2023) on A-375 (BRAF V600E) data; Goetz 2024 used
+  parameter set 13 of the 50 best fits and validated the predictions with
+  Western blots in MEL-JUSO (NRAS Q61) and A-375, and pERK immunofluorescence in
+  IPC-298 (NRAS Q61) and A-375 (Figures 2 and 3).
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Belvarafenib ka, CL, Vc, Q, Vp, tlag | 0.443 1/h, 3.28 L/h, 174 L, 4.6 L/h, 69.2 L, 0.502 h | `belva_model.cpp` `TVKA`, `TVCL`, `TVV2`, `TVQ`, `TVV3`, `TALAG` |
+| Dose-dependent F | `F = 1 + DMAX * DOSE / (D50 + DOSE)`, DMAX = -0.8, D50 = 127 mg | `belva_model.cpp` `DOSEF` with `ADOSE` |
+| Allometry | `(WT/70)^0.75` on CL, `(WT/70)^1` on Vc | `CLBWT`, `V2BWT`, `BWTref` |
+| IIV | CL 0.423, Vc 0.701, cov 0.321; Vp 2.73; ka 1.22; Q 0 | `[OMEGA] @block` (covariance form) and `[OMEGA]` |
+| Residual error | proportional 0.203, additive 109 ng/mL | `PROP`, `ADD`, `W = sqrt(PROP^2 * IPRED^2 + ADD^2)` |
+| Concentration | `Cc = 1000 * central / Vc` (ng/mL) | `CONC1 = CENT/(V2/1000)` |
+| Free concentration | total / 478.93 g/mol x 0.00258 (uM) | Section 2.10 |
+| Tumour model | `TS = TS0 * (exp(KG t) + exp(-KS t) - 1)` | Section 2.11; `tgi_model.cpp` `[TABLE]` |
+| TS0, KG, KS | 65.1 mm, 0.0130 1/week, 0.0346 1/week | `tgi_model.cpp` `TVBSL`, `TVKG`, `TVKS` |
+| Tumour residual error | additive SD sqrt(42.3) = 6.50 mm | `EPSVAL` (variance) |
+| MARM2 rules and network | 875 (BRAF) / 881 (NRAS) species | PySB files, expanded with BioNetGen |
+| MARM2 parameters | parameter set 13 | `RTKERK_pRAF_EGF_EGFR_MEKi_PRAFi_RAFi.csv`; one line per value in `ini()` |
+| Type II panRAF inhibitor | `ep_RAF_RAF_mod_RAFi_double_ddG = 0` | Section 2.6; deposited notebooks |
+| NRAS Q61 | `catalyze_NF1_RAS_gdp_kcatr / 10`, `ep_RAF_RAF_mod_RASgtp_double_ddG / 5`, BRAF removed | Section 2.6 |
+| No-feedback NRAS Q61 | `ep_RAF_RAF_mod_pRAF_ddG = ep_RAF_RAS_mod_pRAF_ddG = 0` | Section 2.6; deposited notebook |
+
+# Belvarafenib population PK
+
+## Reproducing the deposited simulations
+
+Section 2.10 simulated 500 virtual patients per regimen for 30 days and kept
+days 22-26. The deposited simulation (`data/PK_variability/pk_simulations.R`)
+did not supply the dose column the bioavailability uses, so the code default of
+200 mg applied to every regimen (F = 0.511; the deposited output carries
+`F1 = 0.5107` for every row). The first simulation repeats that, with 200
+patients per regimen, and compares the median over patients of the mean
+concentration from 528 to 575 h against the deposited output.
+
+```{r pk-sim}
+regimens <- tibble::tribble(
+  ~regimen, ~amt, ~ii,
+  "50 mg QD", 50, 24,
+  "100 mg BID", 100, 12,
+  "200 mg BID", 200, 12,
+  "400 mg BID", 400, 12
+)
+
+nPerArm <- 200
+makePkEvents <- function(doseCov) {
+  bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+    ids <- (i - 1) * nPerArm + seq_len(nPerArm)
+    r <- regimens[i, ]
+    dose <- tibble(
+      id = ids, time = 0, amt = r$amt, ii = r$ii, addl = 720 / r$ii - 1,
+      evid = 1L, cmt = "depot"
+    )
+    obs <- tidyr::expand_grid(id = ids, time = c(0, 528:600)) |>
+      mutate(amt = NA_real_, ii = NA_real_, addl = NA_real_, evid = 0L, cmt = "central")
+    bind_rows(dose, obs) |>
+      mutate(regimen = r$regimen, WT = 70, DOSE = if (doseCov == "fixed200") 200 else r$amt)
+  })) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, ii, addl, evid, cmt, everything())
+}
+
+rxode2::rxSetSeed(20241)
+sim_dep <- rxode2::rxSolve(ui_pk, makePkEvents("fixed200"), keep = "regimen", returnType = "data.frame") |>
+  mutate(regimen = as.character(regimen))
+rxode2::rxSetSeed(20241)
+sim_dose <- rxode2::rxSolve(ui_pk, makePkEvents("actual"), keep = "regimen", returnType = "data.frame") |>
+  mutate(regimen = as.character(regimen))
+```
+
+```{r pk-deposit-compare}
+# Deposited belva_sim_pk_data_pruned.csv (500 patients per regimen): median
+# over patients of the mean IPRED from 528 to 575 h, ng/mL.
+deposit_cavg <- tibble::tribble(
+  ~regimen, ~deposit_median,
+  "50 mg QD", 312.1,
+  "100 mg BID", 1258.9,
+  "200 mg BID", 2528.4,
+  "400 mg BID", 4840.6
+)
+cavg_dep <- sim_dep |>
+  filter(time >= 528, time < 576) |>
+  group_by(regimen, id) |>
+  summarise(cavg = mean(Cc), .groups = "drop") |>
+  group_by(regimen) |>
+  summarise(sim_median = median(cavg), sim_p05 = quantile(cavg, 0.05), sim_p95 = quantile(cavg, 0.95), .groups = "drop") |>
+  mutate(regimen = as.character(regimen)) |>
+  left_join(deposit_cavg, by = "regimen") |>
+  mutate(pct_diff = 100 * (sim_median - deposit_median) / deposit_median) |>
+  arrange(match(regimen, regimens$regimen))
+cavg_dep |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  rename(
+    "Regimen" = regimen, "Simulated median (ng/mL)" = sim_median,
+    "Simulated P5" = sim_p05, "Simulated P95" = sim_p95,
+    "Deposit median (ng/mL)" = deposit_median, "% difference" = pct_diff
+  ) |>
+  knitr::kable(caption = "Average steady-state concentration, 528-575 h, F fixed at its 200 mg value as in the deposited simulation.")
+```
+
+```{r pk-deposit-assert}
+# The medians of two independent stochastic cohorts (200 vs 500 patients, IIV
+# log-SD up to 1.65 on Vp) agree to within sampling error; a transcription
+# error in CL, F or a volume moves them by far more.
+stopifnot(all(abs(cavg_dep$pct_diff) < 25))
+```
+
+The typical-value check is exact: at steady state the average concentration of
+the typical 70 kg patient is `1000 * F * Dose / (tau * CL)`.
+
+```{r pk-typical-assert}
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(ui_pk), makePkEvents("actual") |> filter(id %in% (0:3 * nPerArm + 1)),
+  keep = "regimen", returnType = "data.frame"
+) |>
+  mutate(regimen = as.character(regimen))
+typ <- sim_typ |>
+  filter(time >= 528, time <= 600) |>
+  group_by(regimen) |>
+  summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / (600 - 528), .groups = "drop") |>
+  left_join(regimens, by = "regimen") |>
+  mutate(
+    frel = 1 - 0.8 * amt / (127 + amt),
+    closed = 1000 * frel * amt / (ii * 3.28),
+    pct_diff = 100 * (auc - closed) / closed
+  ) |>
+  arrange(match(regimen, regimens$regimen))
+typ |>
+  select(regimen, frel, closed, auc, pct_diff) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  rename("Regimen" = regimen, "F" = frel, "Closed form (ng/mL)" = closed, "Simulated (ng/mL)" = auc, "% difference" = pct_diff) |>
+  knitr::kable(caption = "Typical-value average concentration over 528-600 h against the closed form, F at the actual dose.")
+# Remaining difference: approach to steady state of the slow peripheral phase
+# and trapezoidal error on a 1-h grid.
+stopifnot(all(abs(typ$pct_diff) < 2))
+```
+
+## PKNCA: steady-state exposure
+
+```{r pk-nca}
+conc <- sim_dose |>
+  filter(!is.na(Cc), time >= 528, time <= 600) |>
+  mutate(time = time - 528) |>
+  select(id, time, Cc, regimen)
+dose_nca <- conc |>
+  distinct(id, regimen) |>
+  left_join(regimens, by = "regimen") |>
+  mutate(time = 0) |>
+  select(id, time, amt, regimen)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id)
+o_dose <- PKNCA::PKNCAdose(dose_nca, amt ~ time | regimen + id)
+intervals <- data.frame(start = 0, end = 72, cmax = TRUE, cmin = TRUE, cav = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_sum <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "cav")) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 4), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  arrange(match(regimen, regimens$regimen))
+nca_sum |>
+  rename("Regimen" = regimen, "Cmax (ng/mL)" = cmax, "Cmin (ng/mL)" = cmin, "Cav (ng/mL)" = cav) |>
+  knitr::kable(caption = "Median steady-state NCA, days 22-25, F at the actual dose (200 patients per regimen).")
+```
+
+The paper reports no NCA values for belvarafenib. With F evaluated at the dose
+actually given, exposure is less than dose-proportional: from 50 mg QD to
+400 mg BID the daily dose rises 16-fold and the average concentration about
+`r round(nca_sum$cav[nca_sum$regimen == "400 mg BID"] / nca_sum$cav[nca_sum$regimen == "50 mg QD"], 1)`-fold.
+
+## Free concentrations (Figure 5a, Figure S4)
+
+Section 2.10 converts total concentration to free micromolar with the molecular
+weight (478.93 g/mol) and the plasma fraction unbound (0.00258). The deposited
+analysis averaged over 48 h; Figure S4 shows the trajectories.
+
+```{r pk-free, fig.cap = "Free belvarafenib at steady state, 528-576 h: median and 5th-95th percentiles. Solid: F at the actual dose; dashed: F fixed at the 200 mg value, as in the deposited simulation (compare Figure S4)."}
+free <- bind_rows(
+  sim_dose |> mutate(F_rule = "F at actual dose"),
+  sim_dep |> mutate(F_rule = "F at 200 mg (deposit)")
+) |>
+  filter(time >= 528, time <= 576) |>
+  mutate(free_uM = Cc / 478.93 * 0.00258) |>
+  group_by(F_rule, regimen, time) |>
+  summarise(med = median(free_uM), lo = quantile(free_uM, 0.05), hi = quantile(free_uM, 0.95), .groups = "drop") |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen))
+ggplot(free, aes(time, med, colour = regimen, fill = regimen, linetype = F_rule)) +
+  geom_ribbon(data = filter(free, F_rule == "F at actual dose"), aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Free belvarafenib (uM)", colour = NULL, fill = NULL, linetype = NULL)
+```
+
+At 50 mg QD the deposited simulation gives a median free concentration near
+0.001 uM, which is what Figure S4 shows; evaluating F at 50 mg instead of
+200 mg raises it by a factor of `r round((1 - 0.8 * 50 / 177) / (1 - 0.8 * 200 / 327), 2)`, and lowers the
+400 mg BID exposure by a factor of `r round((1 - 0.8 * 200 / 327) / (1 - 0.8 * 400 / 527), 2)`.
+
+# Clinical tumour size (Figure 7)
+
+The tumour-size model has no drug input: each patient's growth (`kge`) and
+shrinkage (`kse`) rate constants absorb the treatment effect. Figure 7a
+simulates each mutation x regimen group with the geometric mean of the
+patients' individual estimates and a baseline of 50 mm, and Figure 7b plots the
+individual growth rates. The individual estimates are those of the deposit.
+
+```{r tgi-data}
+# data/PK_variability/clinical_tgi_data.csv (individual empirical Bayes
+# estimates on the log scale; KG and KS in 1/week).
+ebe <- read.csv(text = "
+STUDYID,ID,LNKS,LNKG,regimen,mutation
+HM-RAFI-102,1,-3.754459,-4.427857,Belva Mono,NRAS+
+HM-RAFI-102,2,-4.083065,-4.265861,Belva Mono,BRAF+
+HM-RAFI-102,3,-4.883156,-3.346930,Belva Mono,NRAS+
+HM-RAFI-102,4,-2.159851,-4.606544,Belva Mono,BRAF+
+HM-RAFI-102,5,-5.065215,-2.926707,Belva Mono,NRAS+
+HM-RAFI-102,6,-2.371544,-5.415994,Belva Mono,NRAS+
+HM-RAFI-102,7,-4.421565,-4.038598,Belva Mono,NRAS+
+HM-RAFI-102,8,-3.583216,-4.716492,Belva Mono,NRAS+
+HM-RAFI-102,9,-2.599548,-4.564700,Belva Mono,NRAS+
+HM-RAFI-102,10,-5.005734,-2.943839,Belva Mono,NRAS+
+HM-RAFI-102,11,-4.644993,-6.133114,Belva Mono,BRAF+
+HM-RAFI-102,12,-5.049895,-2.928980,Belva Mono,BRAF+
+HM-RAFI-102,13,-4.419987,-3.922826,Belva Mono,BRAF+
+HM-RAFI-102,14,-4.074379,-4.284575,Belva Mono,BRAF+
+HM-RAFI-102,15,-4.263398,-4.282103,Belva Mono,NRAS+
+HM-RAFI-102,16,-4.431050,-4.024641,Belva Mono,NRAS+
+HM-RAFI-103,17,-2.154216,-4.031359,Belva + Cobi 20mg QD,BRAF+
+HM-RAFI-103,18,-3.011954,-5.019303,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,19,-3.739727,-4.528928,Belva + Cobi 20mg QOD/TIW,BRAF+
+HM-RAFI-103,20,-3.123989,-5.373963,Belva + Cobi 20mg QD,NRAS+
+HM-RAFI-103,21,-3.984928,-5.178959,Belva + Cobi 20mg QD,BRAF+
+HM-RAFI-103,22,-3.587321,-6.274301,Belva + Cobi 20mg QD,NRAS+
+HM-RAFI-103,23,-3.819787,-5.071400,Belva + Cobi 20mg QOD/TIW,BRAF+
+HM-RAFI-103,24,-2.613098,-3.963672,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,25,-3.680103,-2.948327,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,26,-2.452469,-3.602092,Belva + Cobi 20mg QOD/TIW,BRAF+
+HM-RAFI-103,27,-2.824531,-4.941405,Belva + Cobi 20mg QOD/TIW,BRAF+
+HM-RAFI-103,28,-2.225083,-2.733440,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,29,-2.734015,-4.850720,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,30,-3.660059,-4.423712,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,31,-3.452895,-4.816344,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,32,-2.880751,-4.384636,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,33,-3.787435,-4.781659,Belva + Cobi 20mg QOD/TIW,BRAF+
+HM-RAFI-103,34,-2.762651,-5.642851,Belva + Cobi 20mg QOD/TIW,NRAS+
+HM-RAFI-103,35,-2.477338,-3.699554,Belva + Cobi 20mg QOD/TIW,BRAF+
+HM-RAFI-103,36,-3.912493,-4.417044,Belva + Cobi 20mg QOD/TIW,BRAF+
+HM-RAFI-103,37,-3.995219,-3.558756,Belva + Cobi 20mg QOD/TIW,NRAS+
+") |>
+  mutate(regimen = factor(regimen, levels = c("Belva Mono", "Belva + Cobi 20mg QOD/TIW", "Belva + Cobi 20mg QD")))
+groups <- ebe |>
+  group_by(mutation, regimen) |>
+  summarise(n = n(), lkge = mean(LNKG), lkse = mean(LNKS), .groups = "drop") |>
+  mutate(id = row_number(), lrbase = log(50))
+```
+
+```{r tgi-fig7a, fig.cap = "Replicates Figure 7a of Goetz 2024: typical tumour size from a 50 mm baseline with the group geometric-mean growth and shrinkage rates."}
+ev_tgi <- tidyr::expand_grid(id = groups$id, time = seq(0, 52, by = 0.5)) |>
+  mutate(evid = 0L, cmt = "growth")
+sim_tgi <- rxode2::rxSolve(rxode2::zeroRe(ui_tgi), ev_tgi,
+  params = groups |> select(lrbase, lkge, lkse), returnType = "data.frame"
+) |>
+  left_join(groups |> select(id, mutation, regimen), by = "id")
+ggplot(sim_tgi, aes(time, TS, colour = regimen)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~mutation, ncol = 1) +
+  labs(x = "Time (weeks)", y = "Simulated tumour size (mm)", colour = NULL)
+```
+
+```{r tgi-check}
+tgi_tab <- sim_tgi |>
+  group_by(mutation, regimen) |>
+  summarise(nadir = min(TS), week52 = TS[time == 52], .groups = "drop") |>
+  left_join(groups |> select(mutation, regimen, n, lkge, lkse), by = c("mutation", "regimen")) |>
+  mutate(
+    closed52 = 50 * (exp(exp(lkge) * 52) + exp(-exp(lkse) * 52) - 1),
+    # Read from Figure 7a by the maintainers (approximate, +/- 2 mm).
+    fig_week52 = c(58, 47, 35, 83, 60, 16)[match(paste(mutation, regimen), c(
+      "BRAF+ Belva Mono", "BRAF+ Belva + Cobi 20mg QOD/TIW", "BRAF+ Belva + Cobi 20mg QD",
+      "NRAS+ Belva Mono", "NRAS+ Belva + Cobi 20mg QOD/TIW", "NRAS+ Belva + Cobi 20mg QD"
+    ))]
+  )
+tgi_tab |>
+  transmute(mutation, regimen, n,
+    kge = signif(exp(lkge), 3), kse = signif(exp(lkse), 3),
+    nadir = round(nadir, 1), week52 = round(week52, 1), fig_week52
+  ) |>
+  rename(
+    "Mutation" = mutation, "Regimen" = regimen, "Patients" = n, "KG (1/week)" = kge, "KS (1/week)" = kse,
+    "Nadir (mm)" = nadir, "Week 52 (mm)" = week52, "Week 52, Figure 7a (mm)" = fig_week52
+  ) |>
+  knitr::kable(caption = "Group typical values and simulated tumour size against Figure 7a.")
+# The ODE form against the closed-form Stein equation (same parameters).
+stopifnot(all(abs(tgi_tab$week52 - tgi_tab$closed52) < 1e-4 * tgi_tab$closed52))
+# The paper's qualitative result: adding cobimetinib helps NRAS-mutant tumours
+# far more than BRAF-mutant ones, and in both the ordering is mono > QOD > QD.
+with(tgi_tab, {
+  w <- setNames(week52, paste(mutation, regimen))
+  stopifnot(
+    w[["NRAS+ Belva Mono"]] > w[["NRAS+ Belva + Cobi 20mg QOD/TIW"]],
+    w[["NRAS+ Belva + Cobi 20mg QOD/TIW"]] > w[["NRAS+ Belva + Cobi 20mg QD"]],
+    w[["BRAF+ Belva Mono"]] > w[["BRAF+ Belva + Cobi 20mg QD"]],
+    w[["NRAS+ Belva Mono"]] / w[["NRAS+ Belva + Cobi 20mg QD"]] >
+      2 * w[["BRAF+ Belva Mono"]] / w[["BRAF+ Belva + Cobi 20mg QD"]]
+  )
+})
+```
+
+The combination groups reproduce Figure 7a within a few millimetres. The two
+monotherapy curves do not: Figure 7a ends near 58 mm (BRAF) and 83 mm (NRAS) at
+week 52, which needs a shrinkage rate of about 0.03 per week, whereas the
+deposited individual estimates give geometric means of 0.017 and 0.018 per
+week. The growth rates agree. Figure 7b, drawn from the same deposited
+estimates, is reproduced exactly below, so the difference lies in the inputs to
+the published Figure 7a monotherapy curves rather than in the model.
+
+```{r tgi-fig7b, fig.cap = "Replicates Figure 7b of Goetz 2024: individual log growth rates by mutation and regimen."}
+ggplot(ebe, aes(regimen, LNKG, fill = regimen)) +
+  geom_boxplot(alpha = 0.4, outlier.shape = NA, show.legend = FALSE) +
+  geom_point(position = position_jitter(width = 0.1, seed = 1), show.legend = FALSE) +
+  facet_wrap(~mutation, ncol = 1) +
+  labs(x = NULL, y = "log(growth rate, 1/week)")
+```
+
+# MAPK signalling models (Figures 2e, 3 and S3)
+
+Each signalling model is the BioNetGen expansion of the deposited PySB rules:
+875 (BRAF V600E) and 881 (NRAS Q61) species. Belvarafenib and cobimetinib are
+clamped species (`rafi_free`, `meki_free`, in uM): their free concentration
+stays at the applied level while the drugs bind and unbind RAF and MEK.
+Concentrations can be set from time 0 with the parameters `RAFi_0` and
+`MEKi_0`, or added later as doses into the two drug states.
+
+The deposited notebooks first ran the drug-free cell to steady state, then
+added drug and ran to the new steady state. Protein totals are conserved and
+the drugs are clamped, so the drug steady state does not depend on the path; the
+steady-state grid below starts each condition with the drug present from time 0
+and runs 500 h, and the comparison with the deposited grid confirms the
+equivalence. The time courses follow the deposit exactly: 500 h drug-free, then
+cobimetinib 0.5 uM with or without belvarafenib 0.133 uM, then 8 h.
+
+The models are large: building each one takes about 10 s and each condition a
+few seconds. The C optimisation level is lowered for this article only, which
+makes compilation about ten times faster for the same solutions.
+
+```{r qsp-build}
+old_opt <- options(rxode2.compile.O = "0")
+ui_braf <- rxode2::rxode2(readModelDb("Goetz_2024_belvarafenib_cobimetinib_braf_qsp"))
+ui_nras <- rxode2::rxode2(readModelDb("Goetz_2024_belvarafenib_cobimetinib_nras_qsp"))
+c(braf_states = length(ui_braf$state), nras_states = length(ui_nras$state))
+```
+
+```{r qsp-design}
+# Deposit grid levels (uM): belvarafenib logspace(-2.25, 0.5, 9), cobimetinib
+# logspace(-2.75, 0, 9), each with 0; 0 and the 3rd and 5th non-zero levels
+# are used here.
+belva_lv <- c(0, 10^(-2.25 + 2 * 2.75 / 8), 10^(-2.25 + 4 * 2.75 / 8))
+cobi_lv <- c(0, 10^(-2.75 + 2 * 2.75 / 8), 10^(-2.75 + 4 * 2.75 / 8))
+grid <- tidyr::expand_grid(RAFi_0 = belva_lv, MEKi_0 = cobi_lv)
+tc_times <- c(0, 8 * 6 / 49, 8 * 12 / 49, 8 * 24 / 49, 8)
+
+# Deposited steady states (data/Model_steady_state_dose_responses/), percent.
+dep_ss <- tibble::tribble(
+  ~model, ~RAFi_0, ~MEKi_0, ~actRAF, ~pMEK, ~pERK,
+  "BRAF V600E", 1, 1, 24.29601, 28.10501, 44.78361,
+  "BRAF V600E", 1, 2, 24.29601, 3.556998, 6.162495,
+  "BRAF V600E", 1, 3, 24.29601, 1.361459, 1.359583,
+  "BRAF V600E", 2, 1, 22.31347, 9.164712, 19.76832,
+  "BRAF V600E", 2, 2, 22.31349, 0.9296369, 1.657387,
+  "BRAF V600E", 2, 3, 22.31344, 0.3541042, 0.3588327,
+  "BRAF V600E", 3, 1, 7.597711, 3.218670, 6.987068,
+  "BRAF V600E", 3, 2, 7.597710, 0.3100336, 0.5610549,
+  "BRAF V600E", 3, 3, 7.597711, 0.1175460, 0.1196691,
+  "NRAS Q61", 1, 1, 16.20361, 40.03629, 53.01239,
+  "NRAS Q61", 1, 2, 19.01836, 43.94372, 46.55493,
+  "NRAS Q61", 1, 3, 25.60300, 51.40854, 35.44732,
+  "NRAS Q61", 2, 1, 21.80341, 45.24721, 56.10684,
+  "NRAS Q61", 2, 2, 22.20754, 45.68923, 47.49423,
+  "NRAS Q61", 2, 3, 22.89751, 46.42696, 33.15718,
+  "NRAS Q61", 3, 1, 7.698933, 22.70417, 40.24943,
+  "NRAS Q61", 3, 2, 7.824819, 22.98275, 32.23243,
+  "NRAS Q61", 3, 3, 8.061324, 23.50023, 17.52162,
+  "NRAS Q61, no pRAF feedback", 1, 1, 79.00772, 77.95943, 71.50785,
+  "NRAS Q61, no pRAF feedback", 1, 3, 79.00959, 77.95965, 44.77678,
+  "NRAS Q61, no pRAF feedback", 3, 3, 8.352542, 24.12704, 17.99432
+) |>
+  mutate(RAFi_0 = belva_lv[RAFi_0], MEKi_0 = cobi_lv[MEKi_0])
+
+# Deposited time courses (data/Model_temporal_response_trajectories/), percent,
+# at 8 * k / 49 h after cobimetinib 0.5 uM with belvarafenib 0 or 0.133 uM.
+dep_tc <- tibble::tribble(
+  ~model, ~belva, ~t, ~pMEK, ~pERK,
+  "BRAF V600E", 0, 0, 28.10501, 44.78361,
+  "BRAF V600E", 0, tc_times[2], 0.8955073, 0.04933654,
+  "BRAF V600E", 0, tc_times[3], 0.7525053, 0.05281368,
+  "BRAF V600E", 0, tc_times[4], 0.7517686, 0.08721445,
+  "BRAF V600E", 0, 8, 0.7517686, 0.1074081,
+  "BRAF V600E", 0.1333521, tc_times[2], 0.6891120, 0.03714445,
+  "BRAF V600E", 0.1333521, tc_times[3], 0.3690582, 0.02551870,
+  "BRAF V600E", 0.1333521, tc_times[4], 0.1823536, 0.02086556,
+  "BRAF V600E", 0.1333521, 8, 0.08063184, 0.01149636,
+  "NRAS Q61", 0, 0, 40.03629, 53.01239,
+  "NRAS Q61", 0, 8, 72.45148, 7.619983,
+  "NRAS Q61", 0.1333521, tc_times[2], 67.14980, 3.009075,
+  "NRAS Q61", 0.1333521, tc_times[3], 58.19101, 3.330622,
+  "NRAS Q61", 0.1333521, tc_times[4], 43.87060, 4.190042,
+  "NRAS Q61", 0.1333521, 8, 28.24745, 2.909574
+)
+```
+
+```{r qsp-solve}
+# One solve per model: the 3 x 3 steady-state grid (ids 1-9), then the two
+# time courses (ids 10-11); the NRAS solve adds three no-feedback conditions.
+qspEvents <- function(nSS, nTC, belvaTC) {
+  ss <- tibble(id = seq_len(nSS), time = 500, amt = NA_real_, evid = 0L, cmt = "s1")
+  tc <- bind_rows(lapply(seq_len(nTC), function(k) {
+    id <- nSS + k
+    bind_rows(
+      tibble(id = id, time = 500, amt = 0.5, evid = 1L, cmt = "meki_free"),
+      if (belvaTC[k] > 0) tibble(id = id, time = 500, amt = belvaTC[k], evid = 1L, cmt = "rafi_free"),
+      tibble(id = id, time = 500 + tc_times, amt = NA_real_, evid = 0L, cmt = "s1")
+    )
+  }))
+  bind_rows(ss, tc) |> arrange(id, time, desc(evid))
+}
+solveQsp <- function(ui, ev, par) {
+  rxode2::rxSolve(ui, ev,
+    params = par, returnType = "data.frame",
+    atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, cores = 4L
+  )
+}
+belva_tc <- c(0, 0.1333521432163324)
+
+par_braf <- bind_rows(grid, tibble(RAFi_0 = c(0, 0), MEKi_0 = c(0, 0)))
+sol_braf <- solveQsp(ui_braf, qspEvents(9, 2, belva_tc), par_braf)
+
+fb <- ui_nras$iniDf$est[match(c("ep_RAF_RAF_mod_pRAF_ddG", "ep_RAF_RAS_mod_pRAF_ddG"), ui_nras$iniDf$name)]
+nofb <- tibble(RAFi_0 = belva_lv[c(1, 1, 3)], MEKi_0 = cobi_lv[c(1, 3, 3)])
+par_nras <- bind_rows(grid, tibble(RAFi_0 = c(0, 0), MEKi_0 = c(0, 0)), nofb) |>
+  mutate(
+    ep_RAF_RAF_mod_pRAF_ddG = c(rep(fb[1], 11), rep(0, 3)),
+    ep_RAF_RAS_mod_pRAF_ddG = c(rep(fb[2], 11), rep(0, 3))
+  )
+ev_nras <- bind_rows(
+  qspEvents(9, 2, belva_tc),
+  tibble(id = 12:14, time = 500, amt = NA_real_, evid = 0L, cmt = "s1")
+)
+sol_nras <- solveQsp(ui_nras, ev_nras, par_nras)
+options(old_opt)
+```
+
+```{r qsp-ss-compare}
+sim_ss <- bind_rows(
+  sol_braf |> filter(id <= 9) |> mutate(model = "BRAF V600E"),
+  sol_nras |> filter(id <= 9) |> mutate(model = "NRAS Q61"),
+  sol_nras |> filter(id >= 12) |> mutate(model = "NRAS Q61, no pRAF feedback")
+) |>
+  mutate(
+    RAFi_0 = c(grid$RAFi_0, grid$RAFi_0, nofb$RAFi_0),
+    MEKi_0 = c(grid$MEKi_0, grid$MEKi_0, nofb$MEKi_0)
+  ) |>
+  select(model, RAFi_0, MEKi_0, sim_actRAF = Active_RAF_percent, sim_pMEK = pMEK_percent, sim_pERK = pERK_percent)
+ss_cmp <- dep_ss |>
+  left_join(sim_ss, by = c("model", "RAFi_0", "MEKi_0"))
+ss_cmp |>
+  transmute(model,
+    belva_uM = signif(RAFi_0, 3), cobi_uM = signif(MEKi_0, 3),
+    pMEK_deposit = signif(pMEK, 4), pMEK_sim = signif(sim_pMEK, 4),
+    pERK_deposit = signif(pERK, 4), pERK_sim = signif(sim_pERK, 4)
+  ) |>
+  rename(
+    "Model" = model, "Belvarafenib (uM)" = belva_uM, "Cobimetinib (uM)" = cobi_uM,
+    "pMEK % (deposit)" = pMEK_deposit, "pMEK % (model)" = pMEK_sim,
+    "pERK % (deposit)" = pERK_deposit, "pERK % (model)" = pERK_sim
+  ) |>
+  knitr::kable(caption = "Steady-state percentages of phosphorylated MEK and ERK against the deposited model output.")
+# The deposit stopped its equilibration once every species changed by less
+# than 0.1% between successive time points, so agreement is to about 1e-3.
+rel <- with(ss_cmp, c(
+  abs(sim_pMEK - pMEK) / pMEK, abs(sim_pERK - pERK) / pERK,
+  abs(sim_actRAF - actRAF) / actRAF
+))
+stopifnot(max(rel) < 2e-3)
+```
+
+```{r qsp-tc-compare}
+sim_tc <- bind_rows(
+  sol_braf |> filter(id %in% 10:11) |> mutate(model = "BRAF V600E"),
+  sol_nras |> filter(id %in% 10:11) |> mutate(model = "NRAS Q61")
+) |>
+  mutate(belva = belva_tc[id - 9], t = time - 500) |>
+  select(model, belva, t, sim_pMEK = pMEK_percent, sim_pERK = pERK_percent)
+tc_cmp <- dep_tc |>
+  mutate(belva = round(belva, 4), t = round(t, 6)) |>
+  left_join(sim_tc |> mutate(belva = round(belva, 4), t = round(t, 6)), by = c("model", "belva", "t"))
+tc_cmp |>
+  mutate(across(c(t, pMEK, sim_pMEK, pERK, sim_pERK), \(x) signif(x, 4))) |>
+  rename(
+    "Model" = model, "Belvarafenib (uM)" = belva, "Time after drug (h)" = t,
+    "pMEK % (deposit)" = pMEK, "pMEK % (model)" = sim_pMEK,
+    "pERK % (deposit)" = pERK, "pERK % (model)" = sim_pERK
+  ) |>
+  knitr::kable(caption = "Time courses after cobimetinib 0.5 uM with or without belvarafenib 0.133 uM (Figure S3a) against the deposited trajectories.")
+stopifnot(
+  !anyNA(tc_cmp$sim_pERK),
+  max(abs(tc_cmp$sim_pERK - tc_cmp$pERK)) < 0.01,
+  max(abs(tc_cmp$sim_pMEK - tc_cmp$pMEK)) < 0.01
+)
+```
+
+## Negative feedback and synergy
+
+With pRAF feedback, cobimetinib alone raises pMEK in the NRAS Q61 cell (the
+paradoxical activation of Figure 2c and 2e) and belvarafenib removes it; without
+the feedback, cobimetinib leaves pMEK unchanged (Figure S3b). In the BRAF V600E
+cell cobimetinib lowers pMEK.
+
+```{r qsp-feedback}
+pmek <- function(m, b, c) ss_cmp$sim_pMEK[ss_cmp$model == m & ss_cmp$RAFi_0 == b & ss_cmp$MEKi_0 == c]
+feedback <- tibble(
+  Model = c("BRAF V600E", "NRAS Q61", "NRAS Q61, no pRAF feedback"),
+  `pMEK %, no drug` = c(pmek("BRAF V600E", 0, 0), pmek("NRAS Q61", 0, 0), pmek("NRAS Q61, no pRAF feedback", 0, 0)),
+  `pMEK %, cobimetinib 0.042 uM` = c(
+    pmek("BRAF V600E", 0, cobi_lv[3]), pmek("NRAS Q61", 0, cobi_lv[3]),
+    pmek("NRAS Q61, no pRAF feedback", 0, cobi_lv[3])
+  )
+)
+knitr::kable(feedback, digits = 2)
+stopifnot(
+  feedback[[3]][2] > 1.2 * feedback[[2]][2],
+  abs(feedback[[3]][3] / feedback[[2]][3] - 1) < 0.01,
+  feedback[[3]][1] < 0.1 * feedback[[2]][1]
+)
+```
+
+Bliss excess on pERK inhibition (inhibition `I = 1 - pERK / pERK(no drug)`;
+expected `I_A + I_B - I_A * I_B`) at the four combination points of the grid is
+near zero for BRAF V600E and clearly positive for NRAS Q61, the model's
+explanation of the additive versus synergistic screen results (Figures 1 and 3).
+
+```{r qsp-bliss}
+bliss <- ss_cmp |>
+  filter(model != "NRAS Q61, no pRAF feedback") |>
+  group_by(model) |>
+  mutate(
+    I = 1 - sim_pERK / sim_pERK[RAFi_0 == 0 & MEKi_0 == 0],
+    IA = I[match(paste(RAFi_0, 0), paste(RAFi_0, MEKi_0))],
+    IB = I[match(paste(0, MEKi_0), paste(RAFi_0, MEKi_0))]
+  ) |>
+  ungroup() |>
+  filter(RAFi_0 > 0, MEKi_0 > 0) |>
+  mutate(bliss_excess = I - (IA + IB - IA * IB))
+bliss |>
+  transmute(model, belva_uM = signif(RAFi_0, 3), cobi_uM = signif(MEKi_0, 3), bliss_excess = round(bliss_excess, 3)) |>
+  rename("Model" = model, "Belvarafenib (uM)" = belva_uM, "Cobimetinib (uM)" = cobi_uM, "Bliss excess" = bliss_excess) |>
+  knitr::kable()
+stopifnot(
+  max(bliss$bliss_excess[bliss$model == "BRAF V600E"]) < 0.05,
+  max(bliss$bliss_excess[bliss$model == "NRAS Q61"]) > 0.1
+)
+```
+
+# Assumptions and deviations
+
+* **Source of values.** The paper prints no parameter values for any of its
+  models. All values come from the authors' code deposit (commit f0c9efd), the
+  code that produced the published figures.
+* **Belvarafenib time unit.** The parameter annotations in `belva_model.cpp`
+  give the rate constants per day and the lag in days, but the authors ran the
+  model with time in hours (BID dosing every 12 time units, 30 days as
+  30 x 24), and the hour reading reproduces the free concentrations of
+  Figure S4. The model is packaged in hours.
+* **Belvarafenib bioavailability.** `TVF1 = 0.82` in the deposited code is never
+  used; F is the dose function alone, 1 at a very small dose. The deposited
+  simulations left the dose covariate at its 200 mg default, so the exposures in
+  Figures 5, 6 and S4 use F = 0.511 for every regimen. The packaged model takes
+  the dose of each administration from the `DOSE` column; set `DOSE = 200` to
+  repeat the published exposures.
+* **Belvarafenib variability.** The deposited `[OMEGA] @block` is in covariance
+  form (mrgsolve's default), which the deposited simulated CL and V2 confirm
+  (empirical variances 0.415 and 0.691, covariance 0.308, over 3000 patients).
+  The OMEGA on Q is 0 and is omitted; the `E_*i` placeholders of the code are 0
+  and are ignored. The sign of `PROP = -0.203` is immaterial because it enters
+  squared.
+* **Tumour model variability.** The deposited `tgi_model.cpp` sets every OMEGA
+  to 0 (the paper summarised individual estimates instead), so the model is
+  packaged with typical values only. `EPSVAL = 42.3` multiplies a unit-variance
+  epsilon through its square root, so it is a variance and the additive SD is
+  6.50 mm.
+* **Figure 7a monotherapy curves** are not reproduced from the deposited
+  individual estimates (see above); the combination curves and Figure 7b are.
+* **Signalling-model parameters.** Parameter set 13 (of the 50 best MARM2 fits)
+  is the one the deposited notebooks use for every published simulation.
+  Values in `ini()` are the deposited digits, with the Goetz 2024 modifications
+  written out (`/ 10`, `/ 5`, `0`). The BRAF V600E file of the deposit has the
+  pRAF energy patterns commented out, so pERK phosphorylation of RAF has no
+  energetic effect in that model, consistent with the paper's statement that
+  BRAF V600E monomers are insensitive to the upstream feedback.
+* **Network translation.** The ODEs are the BioNetGen network of the deposited
+  PySB rules, generated with pysb 1.17, one mass-action term per reaction, with
+  identical terms of a species balance merged. The steady states and time
+  courses above match the deposited outputs.
+* **Not packaged.** The cobimetinib popPK model used for the clinical
+  projections is a published model the paper reuses without a citation (the
+  deposit carries an mrgsolve translation of an earlier control stream); it
+  belongs with its primary publication. The xenograft growth prediction and the
+  clinical dose projections of Figures 4-6 interpolate measured in vitro
+  dose-response matrices and are not parametric models.
