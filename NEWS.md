@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2018 schisantherin A and schisandrin A CYP3A4/5 inhibition ([doi:10.1111/bcpt.12914](https://doi.org/10.1111/bcpt.12914)) -- in vitro pooled human liver microsomes.
+- Add Zhang 2023 rivaroxaban ([doi:10.1002/jcph.2145](https://doi.org/10.1002/jcph.2145)) -- elderly Chinese patients with nonvalvular atrial fibrillation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
