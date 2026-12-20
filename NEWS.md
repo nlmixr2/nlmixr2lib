@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Turk 2023 metformin with a time-of-day rhythm on clearance ([doi:10.1007/s00125-023-05898-4](https://doi.org/10.1007/s00125-023-05898-4)) -- healthy adults given immediate- and extended-release tablets.
+- Add Zhang 2023 vancomycin simultaneous and separate models ([doi:10.1007/s40262-023-01227-5](https://doi.org/10.1007/s40262-023-01227-5)) -- overweight and obese adolescents and adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
