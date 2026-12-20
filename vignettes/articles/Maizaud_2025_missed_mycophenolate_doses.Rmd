@@ -123,7 +123,7 @@ the corresponding `mrgsolve` blocks of the Maizaud 2025 S1 File.
 | `e_sexf_cl` | 1.11, applied as `^(1 - SEXF)` | van Hest Table II `CL theta gender`; equation 7's `1.11^gender` with **gender = 1 in males** (equation 4) |
 | `e_crcl_vc` / `e_alb_vc` | -0.62 / -1.13 | van Hest Table II `V1 theta CLCR`, `V1 theta Alb`; equation 6 |
 | `etalka` / `etalcl` / `etalvc` / `etalvp` | 0.802 / 0.091 / 0.602 / 0.712 | S1 `[OMEGA]` (variances); Table 1 omega 0.89 / 0.30 / 0.77 / 0.84 (SDs) |
-| `etaiov_ka_*` / `etaiov_vc_*` / `etaiov_cl_*` | 0.86 / 0.384 / 0.084 | S1 `[OMEGA]` (variances); Table 1 kappa 0.93 / 0.62 / 0.29 (SDs) |
+| `etaiov_ka_*` / `etaiov_vc_*` / `etaiov_cl_*` | 0.8525 / 0.2476 / 0.0392 | van Hest Table II **final** model `kappa Ka 116`, `kappa V1 53`, `kappa CL 20` as `log(1 + CV^2)`; S1 `[OMEGA]` and Table 1 instead carry the structural column, 0.86 / 0.384 / 0.084 (see below and [Errata](#errata)) |
 | `expSd` | 0.45 (log scale) | van Hest Table II `Additive error (sigma) 0.45 (2.3)` on the **log-transformed** data of equation 3 |
 | `f(depot) <- 0.739` | 0.739 | van Hest Methods: MMF doses "converted to the equivalent MPA content by multiplying the mycophenolate mofetil dose by 0.739" |
 | `cl <- ... (CRCL/48)^. (ALB/30)^. (CsA/450)^. * 1.11^(1 - SEXF)` | n/a | van Hest equation 7 |
