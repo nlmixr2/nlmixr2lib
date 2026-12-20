@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Miyazawa 2024 LNP-encapsulated human UGT1A1 mRNA minimal PBPK-QSP ([doi:10.3389/fnano.2024.1330406](https://doi.org/10.3389/fnano.2024.1330406)) -- juvenile and adult Gunn rats with Crigler-Najjar syndrome.
+- Add Mulla 2005 vancomycin ([doi:10.1111/j.1365-2125.2005.02432.x](https://doi.org/10.1111/j.1365-2125.2005.02432.x)) -- term/near-term neonates, children and adults receiving extracorporeal membrane oxygenation (ECMO).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
