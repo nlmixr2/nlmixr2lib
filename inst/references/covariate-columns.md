@@ -8658,6 +8658,30 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Yu_2025_doxorubicin_trastuzumab_ac16.R`, `Yu_2025_doxorubicin_trastuzumab_bnp_ac16.R`.
 - **Notes:** Specific scope because the value is bound to trastuzumab and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`). The paper reports the levels in uM (25 uM, 12.5 uM, 13.3 / 23 / 28.4 uM); multiply by 1000 for this column.
 
+### CONC_CABAMIQUINE_NM (**canonical for static in-vitro cabamiquine concentration applied to a cell culture**)
+- **Description:** Static (time-invariant during drug incubation) concentration of cabamiquine (DDD107498 / M5717) applied to the culture medium of an in-vitro hepatic *Plasmodium* infection assay, supplied as an exogenous covariate driving a sigmoidal Emax parasite-killing term. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`, from `DOSE_CABAMIQUINE_MG` (oral dose amount in clinical PK models), and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the cabamiquine sigmoidal Emax killing rate `Emax * C^h / (EC50^h + C^h)` in the Bliss Independence model; set to 0 for drug-free control and ganaplacide-monotherapy wells. Founding levels in the checkerboard assay: 0, 0.385, 1.28, 3.78, 12.8, and 25.6 nM over 24 h of incubation (24-48 h post-infection).
+- **Source aliases:**
+  - `C_Cabamiquine` -- Gal 2025 Methods Equation 5.
+  - `A1` -- Gal 2025 Figure 1 facet labels (`A1: <nM>`).
+- **Example models:** `Gal_2025_cabamiquine_ganaplacide_invitro.R` (3D HepG2/C3A spheroids infected with *Plasmodium berghei* ANKA-Luci-GFP; Bliss Independence combination killing model with ganaplacide).
+- **Notes:** Specific scope because the value is bound to cabamiquine and to the static in-vitro well-concentration design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`, `CONC_GANAPLACIDE_NM`).
+
+### CONC_GANAPLACIDE_NM (**canonical for static in-vitro ganaplacide concentration applied to a cell culture**)
+- **Description:** Static (time-invariant during drug incubation) concentration of ganaplacide (KAF156) applied to the culture medium of an in-vitro hepatic *Plasmodium* infection assay, supplied as an exogenous covariate driving a sigmoidal Emax parasite-killing term. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the ganaplacide sigmoidal Emax killing rate `Emax * C^h / (EC50^h + C^h)` in the Bliss Independence model; set to 0 for drug-free control and cabamiquine-monotherapy wells. Founding levels in the checkerboard assay: 0, 1, 5, 10, 17.9, 25, 45.8, 50, 100, 170, 458, 916, 1000, and 10000 nM over 24 h of incubation (24-48 h post-infection).
+- **Source aliases:**
+  - `C_Ganaplacide` -- Gal 2025 Methods Equation 5.
+  - `A2` -- Gal 2025 Figure 1 facet labels (`A2: <nM>`).
+- **Example models:** `Gal_2025_cabamiquine_ganaplacide_invitro.R` (3D HepG2/C3A spheroids infected with *Plasmodium berghei* ANKA-Luci-GFP; Bliss Independence combination killing model with cabamiquine).
+- **Notes:** Specific scope because the value is bound to ganaplacide and to the static in-vitro well-concentration design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_TRASTUZUMAB_NM`, `CONC_CABAMIQUINE_NM`).
+
 ### CONC_ROMIDEPSIN_NGML (**canonical for static in-vitro romidepsin concentration applied to a cell culture**)
 - **Description:** Romidepsin concentration applied to the medium of an in-vitro cell culture and held constant over the incubation, supplied as an exogenous covariate that drives a static concentration-response curve. Applied experimental concentration in the in-vitro matrix; distinct from the `CP_<drug>` plasma PD-driver family.
 - **Units:** ng/mL
