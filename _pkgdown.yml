@@ -5426,6 +5426,8 @@ navbar:
         href: articles/Huo_2025_lamotrigine.html
       - text: "Lamotrigine (Hussein 1997)"
         href: articles/Hussein_1997_lamotrigine.html
+      - text: "Lamotrigine (Karanam 2025)"
+        href: articles/Karanam_2025_lamotrigine.html
       - text: "Lamotrigine (Majid 2016)"
         href: articles/Majid_2016_perampanel_concomitant_aeds.html
       - text: "Lamotrigine (Milosheska 2016)"
@@ -12981,6 +12983,7 @@ articles:
   - articles/Karakitsios_2024_antitubercular_lung_pbpk
   - articles/Karakitsios_2024_gevokizumab
   - articles/Karakitsios_2025_bedaquiline_lung_pbpk
+  - articles/Karanam_2025_lamotrigine
   - articles/Karlsson_2009_voriconazole
   - articles/Karlsson_2010_acute_stroke
   - articles/Karrer_2018_bisphenols_pbpk

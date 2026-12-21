@@ -1,0 +1,604 @@
+---
+title: "Lamotrigine (Karanam 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lamotrigine (Karanam 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Karanam_2025_lamotrigine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Karanam_2025_lamotrigine"))$description`
+* Article: [Pharmacotherapy. 2025;45(1):33-42](https://doi.org/10.1002/phar.4640)
+* Open-access full text: [PMC11755693](https://pmc.ncbi.nlm.nih.gov/articles/PMC11755693/)
+
+# Population
+
+The model was developed from the prospective, observational, 20-site NIH-funded Maternal Outcomes and Neurodevelopmental Effects of Antiepileptic Drugs (MONEAD) cohort study conducted in the United States between December 2012 and February 2016 (Karanam 2025, Table 1). A total of 221 women with epilepsy receiving oral lamotrigine contributed 1,227 plasma samples measured by validated LC-MS: 170 pregnant women with epilepsy (PWWE; 936 samples across pregnancy and up to 18 months postpartum) and 51 matched nonpregnant control women with epilepsy (NPWWE; 291 samples across 7 visits over 18 months).
+
+Eligible participants were aged 14-45 years (observed medians [ranges]: 31.0 [20.0-43.0] years in PWWE and 29.0 [16.0-40.0] years in NPWWE), with gestational age < 20 weeks at enrollment for PWWE. Observed gestational ages spanned 5-42 weeks and postpartum visits spanned 0-48 weeks. Median (range) nonpregnant/postpartum body weight was 70.5 (41.2-138.3) kg in PWWE (trimester medians 65.5, 73.9, and 76.5 kg in Trimesters 1, 2, and 3) and 68.6 (51.2-111.8) kg in NPWWE. Self-identified race across both cohorts was 87.3% White (n = 193), 6.3% African American (n = 14), 2.7% Multiracial (n = 6), 2.3% Asian (n = 5), and 1.4% Other/Unknown (n = 3); 35 women (26 PWWE, 9 NPWWE) identified as Hispanic and 176 (134 PWWE, 42 NPWWE) as Non-Hispanic. Median (range) total daily lamotrigine doses in PWWE rose from 400 (100-900) mg/day in Trimester 1 to 500 (50-1900) mg/day in Trimester 2 and 600 (50-2100) mg/day in Trimester 3 before returning to 400 (50-1200) mg/day postpartum; NPWWE received a median of 350 (125-800) mg/day. Concomitant estrogen-containing (combination) hormonal medications were taken by 22 women (9 PWWE, 13 NPWWE; progestin-only in 20 PWWE and 4 NPWWE was grouped with none), and enzyme-inducing antiseizure medications (carbamazepine, phenytoin, phenobarbital, or primidone) were taken by 9 women (7 PWWE, 2 NPWWE).
+
+The same information is available programmatically via the model's `population` metadata (`rxode2::rxode(readModelDb("Karanam_2025_lamotrigine"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Karanam_2025_lamotrigine.R`. The table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CLBL`) | `log(2.79)` L/h (3% RSE; 95% CI 2.64-2.93) | Table 2, row `CLBL (L/hour)` |
+| `cl_time_max` (`Emax`) | `4.9` L/h (9% RSE; 95% CI 4.07-5.73) | Table 2, row `Emax (L/hour)` |
+| `lcl_t50` (`EC50`) | `log(12)` weeks (25% RSE; 95% CI 6.5-17.58) | Table 2, row `EC50 (weeks)` |
+| `lkdeg` (`Kdeg`) | `fixed(log(1.27))` 1/week (FIXED) | Table 2, row `Kdeg (1/weeks)`; Results p. 36 |
+| `e_wt_cl` | `fixed(0.75)` (unitless, 70 kg reference) | Methods p. 35 ("only CL/F was scaled allometrically with the last nonpregnant weight"); exponent and 70 kg reference not printed in Table 2 or Table S1 (standard defaults applied) |
+| `e_conmed_estrogen_cl` | `0.333` (+33.3%, 28% RSE; 95% CI 13.5-53.0%) | Table 2, row `Estrogen-based medications (%)`; Results p. 36 |
+| `e_conmed_eiaed_cl` | `0.839` (+83.9%, 28% RSE; 95% CI 62.8-96.3%) | Table 2, row `Enzyme-inducing ASM (%)`; Results p. 36 |
+| `MIX_NO_PREGNANCY_CLEARANCE_CHANGE` (`P2`) | `9.04%` (30% RSE; 95% CI 3.3-14.3%) | Table 2, row `P2 (%)`; Figure 1 bottom panel |
+| `etalcl` (`BSV CLBL`) | `log(1 + 0.359^2) = 0.1212` (35.9% CV, 8% RSE, 10% shrinkage) | Table 2, row `BSV CLBL (%)` |
+| `etacl_time_max` (`BSV Emax`) | `log(1 + 0.463^2) = 0.1942` (46.3% CV, 12% RSE, 21% shrinkage) | Table 2, row `BSV Emax (%)` |
+| `propSd` (`RUVproportional`) | `0.234` (23.4%, 9% RSE, 11% shrinkage) | Table 2, row `RUVproportional (%)` |
+| `addSd` (`RUVadditive`) | `0.56` ug/mL (52% RSE, 11% shrinkage) | Table 2, row `RUVadditive (ug/mL)` |
+| Steady-state concentration `Cc` | `(DOSE_LTG_MGD / 24) / cl` | Methods p. 35, `Cpred = Dosing Rate / (CL/F)` |
+| Pregnancy `CL/F` | `(cl_bl + Emax * EGA / (EC50 + EGA)) * (WT / 70)^0.75` | Supplementary Table 1 (PWWE Pregnancy) and Methods p. 35 |
+| Postpartum `CL/F` | `(cl_bl + Emax * EGA_DELIVERY / (EC50 + EGA_DELIVERY) * exp(-Kdeg * TPP)) * (WT / 70)^0.75` | Supplementary Table 1 (PWWE Postpartum) and Methods p. 35 |
+| Nonpregnant `CL/F` | `cl_bl * (WT / 70)^0.75` | Supplementary Table 1 (NPWWE) and Methods p. 35 |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The simulations below construct virtual PWWE (`n = 170`) and NPWWE (`n = 51`) cohorts approximating the Table 1 sample sizes, nonpregnant/postpartum body weights, comedication prevalences, and gestational/postpartum observation windows, with `MIX_NO_PREGNANCY_CLEARANCE_CHANGE ~ Bernoulli(0.0904)` for PWWE.
+
+```{r cohort}
+set.seed(20250133)
+
+make_pwwe_cohort <- function(n = 170L, id_offset = 0L, delivery_week = 40) {
+  # Sample last nonpregnant weight approximating Table 1 PWWE postpartum
+  # median 70.5 kg (range 41.2-138.3 kg).
+  wt <- pmin(pmax(rlnorm(n, meanlog = log(70.5), sdlog = 0.22), 41.2), 138.3)
+  mix_no_change <- rbinom(n, size = 1L, prob = 0.0904)
+  estrogen <- rbinom(n, size = 1L, prob = 9 / 170)
+  eiaed <- rbinom(n, size = 1L, prob = 7 / 170)
+
+  # Seven scheduled study visits per subject (3 during pregnancy, 1 near
+  # delivery, 3 postpartum up to ~40 weeks after delivery) to mirror the
+  # sparse MONEAD sampling density shown in Figure 1.
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    cohort = "PWWE",
+    subpop = ifelse(mix_no_change == 1L, "Low Clearance Change Group", "High Clearance Change Group"),
+    WT = wt,
+    MIX_NO_PREGNANCY_CLEARANCE_CHANGE = mix_no_change,
+    CONMED_ESTROGEN = estrogen,
+    CONMED_EIAED = eiaed,
+    EGA_DELIVERY = delivery_week
+  )
+
+  # Generate 7 visits per PWWE: 3 gestational (weeks 5-39), 1 delivery (week 40),
+  # 3 postpartum (weeks 43-80 on the study-week axis, i.e., TPP 3-40 weeks).
+  visits <- subj |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      study_week = list(sort(c(
+        runif(1, 5, 13),
+        runif(1, 14, 27),
+        runif(1, 28, 39),
+        delivery_week,
+        runif(1, delivery_week + 3, delivery_week + 14),
+        runif(1, delivery_week + 15, delivery_week + 27),
+        runif(1, delivery_week + 28, delivery_week + 40)
+      )))
+    ) |>
+    dplyr::ungroup() |>
+    tidyr::unnest(study_week) |>
+    dplyr::mutate(
+      time = study_week * 168, # hours
+      evid = 0L,
+      EGA = ifelse(study_week <= EGA_DELIVERY, study_week, 0),
+      TPP = ifelse(study_week > EGA_DELIVERY, study_week - EGA_DELIVERY, 0),
+      DOSE_LTG_MGD = dplyr::case_when(
+        TPP > 0 ~ 400,
+        EGA < 14 ~ 400,
+        EGA < 28 ~ 500,
+        TRUE ~ 600
+      )
+    )
+  visits
+}
+
+make_npwwe_cohort <- function(n = 51L, id_offset = 170L) {
+  wt <- pmin(pmax(rlnorm(n, meanlog = log(68.6), sdlog = 0.18), 51.2), 111.8)
+  estrogen <- rbinom(n, size = 1L, prob = 13 / 51)
+  eiaed <- rbinom(n, size = 1L, prob = 2 / 51)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    cohort = "NPWWE",
+    subpop = "NPWWE",
+    WT = wt,
+    MIX_NO_PREGNANCY_CLEARANCE_CHANGE = 0L,
+    CONMED_ESTROGEN = estrogen,
+    CONMED_EIAED = eiaed,
+    EGA_DELIVERY = 0
+  )
+
+  subj |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      study_week = list(c(0, sort(runif(6, 9, 80))))
+    ) |>
+    dplyr::ungroup() |>
+    tidyr::unnest(study_week) |>
+    dplyr::mutate(
+      time = study_week * 168, # hours
+      evid = 0L,
+      EGA = 0,
+      TPP = 0,
+      DOSE_LTG_MGD = 350
+    )
+}
+
+events_cohort <- dplyr::bind_rows(
+  make_pwwe_cohort(n = 170L, id_offset = 0L),
+  make_npwwe_cohort(n = 51L, id_offset = 170L)
+)
+stopifnot(!anyDuplicated(unique(events_cohort[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First verify the deterministic typical-value predictions (`rxode2::zeroRe()`) against the closed-form equations from Table 2 and Supplementary Table 1 across gestational ages, postpartum weeks, mixture classes, and concomitant medications.
+
+```{r simulate-typical}
+mod <- readModelDb("Karanam_2025_lamotrigine")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Typical-value grid across study weeks 0..80 (delivery at 40 weeks)
+# for a reference 70 kg woman without interacting comedications.
+weeks_grid <- seq(0, 80, by = 0.5)
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L,
+    profile = "High Clearance Change Group",
+    study_week = weeks_grid,
+    time = weeks_grid * 168,
+    evid = 0L,
+    WT = 70,
+    DOSE_LTG_MGD = 400,
+    EGA = ifelse(weeks_grid <= 40, weeks_grid, 0),
+    EGA_DELIVERY = 40,
+    TPP = ifelse(weeks_grid > 40, weeks_grid - 40, 0),
+    CONMED_ESTROGEN = 0,
+    CONMED_EIAED = 0,
+    MIX_NO_PREGNANCY_CLEARANCE_CHANGE = 0
+  ),
+  tibble::tibble(
+    id = 2L,
+    profile = "Low Clearance Change Group",
+    study_week = weeks_grid,
+    time = weeks_grid * 168,
+    evid = 0L,
+    WT = 70,
+    DOSE_LTG_MGD = 400,
+    EGA = ifelse(weeks_grid <= 40, weeks_grid, 0),
+    EGA_DELIVERY = 40,
+    TPP = ifelse(weeks_grid > 40, weeks_grid - 40, 0),
+    CONMED_ESTROGEN = 0,
+    CONMED_EIAED = 0,
+    MIX_NO_PREGNANCY_CLEARANCE_CHANGE = 1
+  ),
+  tibble::tibble(
+    id = 3L,
+    profile = "NPWWE",
+    study_week = weeks_grid,
+    time = weeks_grid * 168,
+    evid = 0L,
+    WT = 70,
+    DOSE_LTG_MGD = 400,
+    EGA = 0,
+    EGA_DELIVERY = 0,
+    TPP = 0,
+    CONMED_ESTROGEN = 0,
+    CONMED_EIAED = 0,
+    MIX_NO_PREGNANCY_CLEARANCE_CHANGE = 0
+  ),
+  tibble::tibble(
+    id = 4L,
+    profile = "High Change + Estrogen",
+    study_week = weeks_grid,
+    time = weeks_grid * 168,
+    evid = 0L,
+    WT = 70,
+    DOSE_LTG_MGD = 400,
+    EGA = ifelse(weeks_grid <= 40, weeks_grid, 0),
+    EGA_DELIVERY = 40,
+    TPP = ifelse(weeks_grid > 40, weeks_grid - 40, 0),
+    CONMED_ESTROGEN = 1,
+    CONMED_EIAED = 0,
+    MIX_NO_PREGNANCY_CLEARANCE_CHANGE = 0
+  ),
+  tibble::tibble(
+    id = 5L,
+    profile = "High Change + Enzyme-Inducing ASM",
+    study_week = weeks_grid,
+    time = weeks_grid * 168,
+    evid = 0L,
+    WT = 70,
+    DOSE_LTG_MGD = 400,
+    EGA = ifelse(weeks_grid <= 40, weeks_grid, 0),
+    EGA_DELIVERY = 40,
+    TPP = ifelse(weeks_grid > 40, weeks_grid - 40, 0),
+    CONMED_ESTROGEN = 0,
+    CONMED_EIAED = 1,
+    MIX_NO_PREGNANCY_CLEARANCE_CHANGE = 0
+  )
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("profile", "study_week", "EGA", "TPP", "DOSE_LTG_MGD")
+) |>
+  as.data.frame()
+
+# Exact deterministic checks against Supplementary Table 1 and Table 2
+check_pt <- function(prof, wk) {
+  v <- sim_typ$cl[sim_typ$profile == prof & sim_typ$study_week == wk]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+cl_bl_ref <- 2.79
+cl_wk12_ref <- 2.79 + 4.9 * 12 / (12 + 12)
+cl_wk40_ref <- 2.79 + 4.9 * 40 / (12 + 40)
+cl_pp3_ref <- 2.79 + (4.9 * 40 / (12 + 40)) * exp(-1.27 * 3)
+
+stopifnot(
+  abs(check_pt("NPWWE", 0) - cl_bl_ref) < 1e-10,
+  abs(check_pt("High Clearance Change Group", 12) - cl_wk12_ref) < 1e-10,
+  abs(check_pt("High Clearance Change Group", 40) - cl_wk40_ref) < 1e-10,
+  abs(check_pt("High Clearance Change Group", 43) - cl_pp3_ref) < 1e-10,
+  abs(check_pt("Low Clearance Change Group", 40) - cl_bl_ref) < 1e-10,
+  abs(check_pt("High Change + Estrogen", 0) - cl_bl_ref * 1.333) < 1e-10,
+  abs(check_pt("High Change + Enzyme-Inducing ASM", 0) - cl_bl_ref * 1.839) < 1e-10,
+  max(abs(sim_typ$Cc - (sim_typ$DOSE_LTG_MGD / 24) / sim_typ$cl)) < 1e-10
+)
+```
+
+Next run the stochastic population simulation for the virtual MONEAD cohorts (with between-subject variability on `CL_BL` and `Emax`).
+
+```{r simulate-cohort}
+sim_cohort <- rxode2::rxSolve(
+  mod,
+  events = events_cohort,
+  keep = c("cohort", "subpop", "study_week", "EGA", "TPP", "DOSE_LTG_MGD", "WT",
+           "MIX_NO_PREGNANCY_CLEARANCE_CHANGE", "CONMED_ESTROGEN", "CONMED_EIAED")
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_cohort$cl)),
+  all(sim_cohort$cl > 0),
+  all(is.finite(sim_cohort$Cc)),
+  all(sim_cohort$Cc > 0)
+)
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.width = 7, fig.height = 5.5}
+# Replicates Figure 1 of Karanam 2025: individual CL/F and population-predicted
+# CL/F across gestational age (0-40 weeks) and postpartum (40-80 weeks) by
+# mixture subpopulation in PWWE.
+pwwe_pts <- sim_cohort |>
+  dplyr::filter(cohort == "PWWE")
+
+pwwe_lines <- sim_typ |>
+  dplyr::filter(profile %in% c("High Clearance Change Group", "Low Clearance Change Group")) |>
+  dplyr::rename(subpop = profile)
+
+ggplot(pwwe_pts, aes(x = study_week, y = cl)) +
+  geom_point(aes(color = subpop, shape = subpop), alpha = 0.55, size = 1.6) +
+  geom_line(
+    data = pwwe_lines,
+    aes(x = study_week, y = cl, linetype = subpop),
+    color = "black",
+    linewidth = 0.9
+  ) +
+  facet_wrap(~subpop, ncol = 1) +
+  scale_color_manual(
+    values = c("High Clearance Change Group" = "#4C85B8",
+               "Low Clearance Change Group" = "#C95B5B")
+  ) +
+  scale_shape_manual(
+    values = c("High Clearance Change Group" = 16,
+               "Low Clearance Change Group" = 17)
+  ) +
+  scale_linetype_manual(
+    values = c("High Clearance Change Group" = "solid",
+               "Low Clearance Change Group" = "dashed")
+  ) +
+  coord_cartesian(xlim = c(0, 80), ylim = c(0, 15)) +
+  labs(
+    x = "Gestational Age / Postpartum Study Week (Delivery at Week 40)",
+    y = "Lamotrigine Clearance (L/h)",
+    color = "Simulated CL/F",
+    shape = "Simulated CL/F",
+    linetype = "Population Predicted",
+    title = "Figure 1 -- Lamotrigine CL/F in pregnant women with epilepsy (PWWE)",
+    caption = "Replicates Figure 1 of Karanam 2025 (virtual MONEAD PWWE cohort, n = 170)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2, fig.width = 7, fig.height = 4}
+# Replicates Figure 2 of Karanam 2025: individual CL/F and population-predicted
+# baseline CL/F (2.79 L/h) in nonpregnant women with epilepsy (NPWWE).
+npwwe_pts <- sim_cohort |>
+  dplyr::filter(cohort == "NPWWE")
+
+npwwe_line <- sim_typ |>
+  dplyr::filter(profile == "NPWWE")
+
+ggplot(npwwe_pts, aes(x = study_week, y = cl)) +
+  geom_point(color = "grey45", alpha = 0.7, size = 1.8) +
+  geom_line(
+    data = npwwe_line,
+    aes(x = study_week, y = cl),
+    color = "black",
+    linewidth = 0.9
+  ) +
+  coord_cartesian(xlim = c(0, 80), ylim = c(0, 10.5)) +
+  labs(
+    x = "Time in Study (Weeks)",
+    y = "Lamotrigine Clearance (L/h)",
+    title = "Figure 2 -- Lamotrigine CL/F in nonpregnant women with epilepsy (NPWWE)",
+    caption = "Replicates Figure 2 of Karanam 2025 (virtual MONEAD NPWWE cohort, n = 51)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-comed, fig.width = 7, fig.height = 4}
+# Illustrates the Table 2 comedication effects (+33.3% estrogen-containing
+# hormonal medications; +83.9% enzyme-inducing ASMs) on typical CL/F trajectories.
+comed_lines <- sim_typ |>
+  dplyr::filter(profile %in% c(
+    "High Clearance Change Group",
+    "High Change + Estrogen",
+    "High Change + Enzyme-Inducing ASM",
+    "Low Clearance Change Group"
+  ))
+
+ggplot(comed_lines, aes(x = study_week, y = cl, color = profile, linetype = profile)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 40, linetype = "dotted", color = "grey40") +
+  labs(
+    x = "Gestational Age / Postpartum Study Week (Delivery at Week 40)",
+    y = "Typical Lamotrigine CL/F (L/h)",
+    color = "Profile",
+    linetype = "Profile",
+    title = "Effect of pregnancy, mixture subpopulation, and comedications on typical CL/F",
+    caption = "Typical 70 kg subject based on Table 2 and Supplementary Table 1 of Karanam 2025."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Because Karanam 2025 uses an algebraic steady-state infusion model (`Cpred = (DOSE_LTG_MGD / 24) / (CL/F)`) with no volume of distribution (`V/F`) or absorption rate constant (`ka`), the predicted concentration is flat over a 24-hour steady-state dosing interval (`Cmax = Cmin = Cavg = Css`, and `Tmax` and `half.life` are not identifiable). We evaluate PKNCA over a 24-hour steady-state interval (`start = 0`, `end = 24` h) across the Trimester 1, Trimester 2, Trimester 3, and Postpartum strata from Supplementary Table 2 plus NPWWE from Table 1 (100 virtual subjects per stratum, disjoint IDs) to confirm unit consistency (`AUC0-24 = Dose / (CL/F)` and `Cavg,ss = Css`) and compare simulated dose-normalized steady-state concentrations against Supplementary Table 2.
+
+```{r pknca}
+set.seed(20250245)
+
+strata_spec <- tibble::tribble(
+  ~treatment,                     ~subpop_group,          ~stage,       ~ega_lo, ~ega_hi, ~tpp_lo, ~tpp_hi, ~dose_mgd, ~mix_val, ~wt_med,
+  "High Change - Trimester 1",    "High Clearance Group", "Trimester 1",      5,      13,       0,       0,       400,       0L,     70.5,
+  "High Change - Trimester 2",    "High Clearance Group", "Trimester 2",     14,      27,       0,       0,       500,       0L,     70.5,
+  "High Change - Trimester 3",    "High Clearance Group", "Trimester 3",     28,      40,       0,       0,       600,       0L,     70.5,
+  "High Change - Postpartum",     "High Clearance Group", "Postpartum",       0,       0,       6,      40,       400,       0L,     70.5,
+  "Low Change - Trimester 1",     "Low Clearance Group",  "Trimester 1",      5,      13,       0,       0,       350,       1L,     70.5,
+  "Low Change - Trimester 2",     "Low Clearance Group",  "Trimester 2",     14,      27,       0,       0,       400,       1L,     70.5,
+  "Low Change - Trimester 3",     "Low Clearance Group",  "Trimester 3",     28,      40,       0,       0,       500,       1L,     70.5,
+  "Low Change - Postpartum",      "Low Clearance Group",  "Postpartum",       0,       0,       6,      40,       400,       1L,     70.5,
+  "NPWWE - Control",              "NPWWE",                "Nonpregnant",      0,       0,       0,       0,       350,       0L,     68.6
+)
+
+n_per_arm <- 100L
+nca_events_list <- lapply(seq_len(nrow(strata_spec)), function(i) {
+  s <- strata_spec[i, ]
+  id_offset <- (i - 1L) * n_per_arm
+  wt <- pmin(pmax(rlnorm(n_per_arm, meanlog = log(s$wt_med), sdlog = 0.20), 41.2), 138.3)
+  ega_v <- if (s$ega_hi > 0) runif(n_per_arm, s$ega_lo, s$ega_hi) else rep(0, n_per_arm)
+  tpp_v <- if (s$tpp_hi > 0) runif(n_per_arm, s$tpp_lo, s$tpp_hi) else rep(0, n_per_arm)
+  est_p <- if (s$subpop_group == "NPWWE") 13 / 51 else 9 / 170
+  eia_p <- if (s$subpop_group == "NPWWE") 2 / 51 else 7 / 170
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n_per_arm),
+    treatment = s$treatment,
+    subpop_group = s$subpop_group,
+    stage = s$stage,
+    WT = wt,
+    DOSE_LTG_MGD = s$dose_mgd,
+    EGA = ega_v,
+    EGA_DELIVERY = ifelse(s$subpop_group == "NPWWE", 0, 40),
+    TPP = tpp_v,
+    CONMED_ESTROGEN = rbinom(n_per_arm, 1L, est_p),
+    CONMED_EIAED = rbinom(n_per_arm, 1L, eia_p),
+    MIX_NO_PREGNANCY_CLEARANCE_CHANGE = s$mix_val
+  )
+  subj |>
+    tidyr::crossing(time = seq(0, 24, by = 4)) |>
+    dplyr::mutate(evid = 0L)
+})
+
+events_nca <- dplyr::bind_rows(nca_events_list)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod,
+  events = events_nca,
+  keep = c("treatment", "subpop_group", "stage", "DOSE_LTG_MGD")
+) |>
+  as.data.frame()
+
+# Keep only !is.na(Cc); time = 0 is already present for every (id, treatment).
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# One 24-hour daily dose record per subject at time = 0 for PKNCA clearance
+dose_df <- events_nca |>
+  dplyr::distinct(id, treatment, DOSE_LTG_MGD) |>
+  dplyr::mutate(time = 0, amt = DOSE_LTG_MGD) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  auclast = TRUE,
+  cav = TRUE,
+  cl.last = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+# Verify exact steady-state algebraic identities on PKNCA output:
+# AUC0-24 == 24 * Css and CL/F == DOSE_LTG_MGD / AUC0-24
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    sim_nca_raw |>
+      dplyr::distinct(id, treatment, subpop_group, stage, DOSE_LTG_MGD, cl, Cc),
+    by = c("id", "treatment")
+  )
+
+stopifnot(
+  max(abs(nca_wide$auclast / (24 * nca_wide$Cc) - 1)) < 1e-8,
+  max(abs(nca_wide$cav / nca_wide$Cc - 1)) < 1e-8,
+  max(abs(nca_wide$cl.last / nca_wide$cl - 1)) < 1e-8
+)
+
+nca_summary <- nca_wide |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    dose_mgd = dplyr::first(DOSE_LTG_MGD),
+    cl_med = stats::median(cl.last),
+    cav_med = stats::median(cav),
+    auc24_med = stats::median(auclast),
+    .groups = "drop"
+  )
+
+nca_summary |>
+  dplyr::rename(
+    "Stratum" = treatment,
+    "Daily dose (mg/day)" = dose_mgd,
+    "Median CL/F (L/h)" = cl_med,
+    "Median Cavg,ss (ug/mL)" = cav_med,
+    "Median AUC0-24 (ug*h/mL)" = auc24_med
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Steady-state 24-hour PKNCA summary across virtual clinical strata (n = 100 per stratum)."
+  )
+```
+
+## Comparison against published dose-normalized concentrations (Supplementary Table 2)
+
+The paper does not tabulate traditional single-dose NCA metrics (Cmax, Tmax, half-life) because observations were sparse steady-state clinical samples. Instead, Supplementary Table 2 reports mean (SD) dose-normalized concentrations (`(ug/mL)/mg`, i.e., `Cc / DOSE_LTG_MGD`) by trimester and postpartum period for both the High Clearance and Low Clearance subpopulations.
+
+```{r compare-table-s2}
+pub_s2 <- tibble::tribble(
+  ~subpop_group,          ~stage,       ~pub_mean, ~pub_sd,
+  "High Clearance Group", "Trimester 1",    0.010,   0.006,
+  "High Clearance Group", "Trimester 2",    0.007,   0.004,
+  "High Clearance Group", "Trimester 3",    0.007,   0.003,
+  "High Clearance Group", "Postpartum",     0.016,   0.007,
+  "Low Clearance Group",  "Trimester 1",    0.012,   0.006,
+  "Low Clearance Group",  "Trimester 2",    0.021,   0.018,
+  "Low Clearance Group",  "Trimester 3",    0.015,   0.010,
+  "Low Clearance Group",  "Postpartum",     0.016,   0.010
+)
+
+sim_s2 <- nca_wide |>
+  dplyr::filter(subpop_group != "NPWWE") |>
+  dplyr::mutate(dnc = cav / DOSE_LTG_MGD) |>
+  dplyr::group_by(subpop_group, stage) |>
+  dplyr::summarise(
+    sim_mean = mean(dnc),
+    sim_sd = stats::sd(dnc),
+    .groups = "drop"
+  )
+
+cmp_s2 <- pub_s2 |>
+  dplyr::left_join(sim_s2, by = c("subpop_group", "stage")) |>
+  dplyr::mutate(
+    pct_diff = 100 * (sim_mean - pub_mean) / pub_mean
+  )
+
+# High Clearance Group has n = 161 observed women in Table S2 and tight SDs;
+# simulated means reproduce the published ~2.3-fold drop in T2/T3 relative to
+# postpartum. Bounds allow >= 4 Monte Carlo SE headroom across solver thread
+# counts (T1 is also affected by 1-significant-digit rounding of Table S2's
+# 0.010 and unknown within-trimester GA distribution).
+hc_rows <- cmp_s2 |> dplyr::filter(subpop_group == "High Clearance Group")
+hc_t2_pp <- hc_rows |> dplyr::filter(stage != "Trimester 1")
+stopifnot(
+  nrow(hc_rows) == 4L,
+  all(abs(hc_rows$pct_diff) < 35),
+  all(abs(hc_t2_pp$pct_diff) < 20),
+  hc_rows$sim_mean[hc_rows$stage == "Trimester 3"] < 0.6 * hc_rows$sim_mean[hc_rows$stage == "Postpartum"]
+)
+
+cmp_s2 |>
+  dplyr::rename(
+    "Subpopulation" = subpop_group,
+    "Stage" = stage,
+    "Published mean ((ug/mL)/mg)" = pub_mean,
+    "Published SD" = pub_sd,
+    "Simulated mean ((ug/mL)/mg)" = sim_mean,
+    "Simulated SD" = sim_sd,
+    "% diff (mean)" = pct_diff
+  ) |>
+  knitr::kable(
+    digits = c(0, 0, 4, 4, 4, 4, 1),
+    caption = "Simulated steady-state dose-normalized concentrations (Cavg,ss / daily dose) vs. Supplementary Table 2 of Karanam 2025."
+  )
+```
+
+For the High Clearance Group (`n = 161` in Supplementary Table 2), the simulated dose-normalized concentrations reproduce the published means closely in Trimester 2, Trimester 3, and postpartum (within ~6-9%), capturing the > 2-fold drop from postpartum (`~0.015-0.016 (ug/mL)/mg`) to Trimesters 2 and 3 (`~0.0064-0.007 (ug/mL)/mg`); the Trimester 1 simulated mean (`~0.0082 (ug/mL)/mg`) sits slightly below Table S2's rounded `0.010 (ug/mL)/mg` depending on the assumed within-trimester gestational-age distribution. In the Low Clearance Group (`n = 9` observed women in Supplementary Table 2), the model predicts a constant mean of `~0.015 (ug/mL)/mg` across pregnancy and postpartum; the wider empirical fluctuation in the paper's Trimester 2 mean (`0.021 +/- 0.018 (ug/mL)/mg`) reflects the small observed sample size (`n = 9`).
+
+# Assumptions and deviations
+
+* **Allometric weight scaling (omitted from Table 2 and Supplementary Table 1).** Methods ("Population pharmacokinetic analysis", paragraph 3) state verbatim that in the steady-state infusion model "only CL/F was scaled allometrically similar to the one-compartment model" using the last nonpregnant body weight (weight at the last postpartum study visit for PWWE). However, neither Table 2 nor Supplementary Table 1 prints a weight term, reference weight, or exponent. The maintainers applied standard fixed allometric scaling `(WT / 70)^0.75` (`e_wt_cl <- fixed(0.75)`) to total `CL/F` (`(cl_bl + cl_preg) * (WT / 70)^e_wt_cl`), where 70 kg closely matches the Table 1 nonpregnant/postpartum medians (70.5 kg PWWE, 68.6 kg NPWWE). An author query has been noted regarding this omission.
+* **Mixture-model encoding (`MIX_NO_PREGNANCY_CLEARANCE_CHANGE`).** Because rxode2/nlmixr2 has no NONMEM `$MIXTURE` block, the latent subpopulation assignment (`P2 = 9.04%` with no estimable gestational clearance change in Table 2) is represented via the binary time-fixed covariate `MIX_NO_PREGNANCY_CLEARANCE_CHANGE` (`1` = no gestational clearance change, `0` = high gestational clearance change reference). Note that the main text reports the low-change subgroup as `n = 13` (~8%) on page 36 whereas Supplementary Table 2 tabulates `n = 9` Low Clearance Group and `n = 161` High Clearance Group; population simulations here sample from the fitted Table 2 parameter estimate `P2 = 0.0904`.
+* **Comedication covariate functional form.** Table 2 reports +33.3% (estrogen-containing hormonal medications) and +83.9% (enzyme-inducing ASMs) on baseline nonpregnant clearance `CL_BL`, while Supplementary Table 1 omits the covariate multipliers. Both effects are encoded as independent multiplicative factors `(1 + e_conmed_estrogen_cl * CONMED_ESTROGEN) * (1 + e_conmed_eiaed_cl * CONMED_EIAED)` on `CL_BL`.
+* **Fixed postpartum decay rate (`Kdeg`).** Table 2 and Results state `Kdeg = 1.27 /week` was not estimable from the sparse postpartum sampling and was fixed to a literature value; it is encoded as `lkdeg <- fixed(log(1.27))`.
+* **IIV sign and variance conversion.** Methods Equation 2 writes `theta_i = TVtheta * exp(-eta)` with `eta ~ N(0, omega^2)`. Because a zero-mean normal distribution is symmetric, `exp(+eta)` in `model()` is distributionally identical. Table 2 reports %CV (`35.9%` on `CL_BL`, `46.3%` on `Emax`), converted to internal log-normal variances via `omega^2 = log(1 + CV^2)`.
+* **Algebraic steady-state structure.** Sparse observational data could not identify apparent volume of distribution `V/F` (sensitivity analysis in Results confirmed `V/F` estimates varied nearly 3-fold with the residual error model without altering `CL/F`), so the authors selected the steady-state infusion model without `V/F` or `ka`. The packaged model accordingly predicts mean steady-state concentrations and does not describe within-dosing-interval absorption or peak-trough fluctuations.
+* **Covariate interpolation.** Because the model is purely algebraic with no ODE integration, predictions at each observation row depend only on that row's covariate values; `covsInterpolation = "locf"` and `"nocb"` yield identical results.
+* **Errata check.** Verified against the PMC full-text XML (`PMC11755693`, version `PMC11755693.1`) and Supporting Information (`Data S1`) as of 2026-12-21; no correction or erratum notice was present in the archived record.
