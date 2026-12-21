@@ -8712,6 +8712,8 @@ navbar:
         href: articles/Clewe_2015_rifampicin.html
       - text: "Rifampicin (Gafar 2026)"
         href: articles/Gafar_2026_rifampicin.html
+      - text: "Rifampicin (Goutelle 2025)"
+        href: articles/Goutelle_2025_rifampicin.html
       - text: "Rifampicin (Horita 2018)"
         href: articles/Horita_2018_rifampicin.html
       - text: "Rifampicin (Keutzer 2020)"
@@ -12559,6 +12561,7 @@ articles:
   - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone
   - articles/Goulooze_2022_finerenone_uacr_egfr
+  - articles/Goutelle_2025_rifampicin
   - articles/Goyal_2022_vancomycin
   - articles/Gracia_2025_cr51edta_tc99mdtpa
   - articles/Granda_2024_kidney_pbpk
