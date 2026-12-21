@@ -8236,6 +8236,24 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Pp13 rabbit (Drobnjak 2018)"
         href: articles/Drobnjak_2018_pp13_rabbit.html
+      - text: "Pralurbactam mouse (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
+      - text: "Pralurbactam mouse Ecoli 18W32020 (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
+      - text: "Pralurbactam mouse Ecoli 18W39088 (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
+      - text: "Pralurbactam mouse Ecoli pooled (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
+      - text: "Pralurbactam mouse Kpneumoniae 17R1016 (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
+      - text: "Pralurbactam mouse Kpneumoniae 20W270 (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
+      - text: "Pralurbactam mouse Kpneumoniae BAA1705 (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
+      - text: "Pralurbactam mouse Kpneumoniae pooled (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
+      - text: "Pralurbactam mouse overall (Huang 2024)"
+        href: articles/Huang_2024_pralurbactam_mouse.html
       - text: "Pramlintide (Fang 2013)"
         href: articles/Fang_2013_pramlintide.html
       - text: "Pravastatin (Ide 2009)"
@@ -12781,6 +12799,7 @@ articles:
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2021_cholecalciferol_pbpk
   - articles/Huang_2022_tacrolimus
+  - articles/Huang_2024_pralurbactam_mouse
   - articles/Huang_2025_colistinSulfate
   - articles/Huang_2025_dexmedetomidine
   - articles/Huang_2026_busulfan

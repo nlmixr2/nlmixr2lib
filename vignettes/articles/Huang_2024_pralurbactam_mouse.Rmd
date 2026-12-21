@@ -1,0 +1,915 @@
+---
+title: "Pralurbactam + meropenem PK/PD in a neutropenic murine thigh infection model (Huang 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pralurbactam + meropenem PK/PD in a neutropenic murine thigh infection model (Huang 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Huang et al. (2024) characterized the pharmacokinetics (PK) and
+pharmacokinetics/pharmacodynamics (PK/PD) of the novel diazabicyclooctane
+beta-lactamase inhibitor **pralurbactam (FL058)** combined with **meropenem**
+in a neutropenic murine thigh infection model against carbapenemase-producing
+*Klebsiella pneumoniae* and *Escherichia coli*. The study consists of two
+coupled layers:
+
+1. **Plasma pharmacokinetics (`Huang_2024_pralurbactam_mouse`).** Single
+   ascending intraperitoneal doses of pralurbactam (5, 50 and 500 mg/kg alone;
+   50 and 250 mg/kg with 100 mg/kg meropenem) were fitted per dose cohort in
+   Phoenix WinNonlin 8.1 with a one-compartment model with first-order
+   absorption and elimination (Table 1). The arithmetic mean across the five
+   cohorts (`ka = 50.2 1/h`, `kel = 2.55 1/h`, `V/F = 0.72 L/kg`, mouse free
+   fraction `fu = 1`) was used by the authors to simulate the 24 h PK/PD
+   indices.
+2. **Inhibitory sigmoid Emax PK/PD-index models.** Across 24 h dose-fractionation
+   and dose-escalation regimens with fixed q2h meropenem (100 mg/kg for
+   *K. pneumoniae*, 50 mg/kg for *E. coli*), the percent of the 24 h dosing
+   period during which unbound pralurbactam exceeded 1 mg/L (`%fT > 1 mg/L`)
+   best correlated with the 24 h change in thigh bacterial burden
+   (`Delta log10 CFU/thigh`; `R^2 = 0.733` overall, Table 2). Each of the eight
+   final `%fT > 1 mg/L` fits reported in Table 2 (overall pooled, species-pooled,
+   and five individual evaluable strains) is packaged with the shared mouse PK
+   layer so a dosing regimen goes in and both plasma pralurbactam (`Cc`) and the
+   24 h change in thigh burden (`dlog10cfu`) come out:
+
+* `Huang_2024_pralurbactam_mouse` -- standalone one-compartment IP mouse PK.
+* `Huang_2024_pralurbactam_mouse_overall` -- pooled across all five evaluable
+  strains (Table 2 Overall `%fT > 1 mg/L`, Figure 3D).
+* `Huang_2024_pralurbactam_mouse_Kpneumoniae_pooled` -- pooled *K. pneumoniae*
+  (Table 2 *K. pneumoniae* All, Supplementary Figure 1; headline targets 38.4%
+  stasis and 63.6% 1-log10 kill).
+* `Huang_2024_pralurbactam_mouse_Kpneumoniae_BAA1705` -- *K. pneumoniae*
+  ATCC BAA-1705 (KPC-2; Table 2, Supplementary Figure 2).
+* `Huang_2024_pralurbactam_mouse_Kpneumoniae_17R1016` -- *K. pneumoniae*
+  17-R1-016 (KPC-2, CTX-M-14; dose-fractionation strain; Table 2, Figure 2A,
+  Supplementary Figure 2).
+* `Huang_2024_pralurbactam_mouse_Kpneumoniae_20W270` -- *K. pneumoniae*
+  20-W2-70 (OXA-48; Table 2, Supplementary Figure 2).
+* `Huang_2024_pralurbactam_mouse_Ecoli_pooled` -- pooled *E. coli* (Table 2
+  *E. coli* All, Supplementary Figure 1; targets 1.8% stasis and 40.1% 1-log10
+  kill).
+* `Huang_2024_pralurbactam_mouse_Ecoli_18W32020` -- *E. coli* 18-W32-020
+  (NDM-5; Table 2, Supplementary Figure 2).
+* `Huang_2024_pralurbactam_mouse_Ecoli_18W39088` -- *E. coli* 18-W39-088
+  (NDM-1; Table 2, Supplementary Figure 2).
+
+* Article: [Front Microbiol 2024;15:1516979](https://doi.org/10.3389/fmicb.2024.1516979)
+* PMC full text: [PMC11685127](https://pmc.ncbi.nlm.nih.gov/articles/PMC11685127/)
+
+```{r load-models}
+model_names <- c(
+  pk = "Huang_2024_pralurbactam_mouse",
+  overall = "Huang_2024_pralurbactam_mouse_overall",
+  kp_pooled = "Huang_2024_pralurbactam_mouse_Kpneumoniae_pooled",
+  kp_baa1705 = "Huang_2024_pralurbactam_mouse_Kpneumoniae_BAA1705",
+  kp_17r1016 = "Huang_2024_pralurbactam_mouse_Kpneumoniae_17R1016",
+  kp_20w270 = "Huang_2024_pralurbactam_mouse_Kpneumoniae_20W270",
+  ec_pooled = "Huang_2024_pralurbactam_mouse_Ecoli_pooled",
+  ec_18w32020 = "Huang_2024_pralurbactam_mouse_Ecoli_18W32020",
+  ec_18w39088 = "Huang_2024_pralurbactam_mouse_Ecoli_18W39088"
+)
+
+mods <- lapply(model_names, readModelDb)
+uis <- lapply(mods, rxode2::rxode)
+
+cat("Citation:", uis$pk$reference, "\n")
+```
+
+# Population
+
+All experiments used SPF-grade female mice (6-7 weeks old, 25-30 g; Beijing
+Huafukang Biotechnology Co.) rendered neutropenic with intraperitoneal
+cyclophosphamide (150 mg/kg at 4 days and 1 day before infection). Both thighs
+were inoculated intramuscularly with 50 uL of a `1 x 10^8 CFU/mL` bacterial
+suspension, and treatment began 2 h later (`t = 0 h`).
+
+* **PK study (Section 2.5):** Five single-dose intraperitoneal pralurbactam
+  cohorts (5, 50 and 500 mg/kg alone; 50 and 250 mg/kg with 100 mg/kg
+  meropenem), with 5 mice sacrificed for orbital blood sampling at each of 8
+  time points (0.083, 0.25, 0.5, 1, 2, 3, 4 and 6 h; 200 mice total). Plasma
+  was assayed by validated UPLC-MS/MS (LLOQ 0.125 mg/L). Free fraction of
+  pralurbactam in mouse plasma was 100%.
+* **PD studies (Section 2.6, Supplementary Tables 1 and 2):** Seven
+  carbapenemase-producing strains were tested (three *K. pneumoniae*:
+  ATCC BAA-1705 [KPC-2], 17-R1-016 [KPC-2, CTX-M-14], 20-W2-70 [OXA-48];
+  four *E. coli*: ATCC BAA-2452 [NDM-1], 18-W32-020 [NDM-5], 18-W39-088
+  [NDM-1], 18-W40-096 [NDM-1]), with 5 mice per regimen. Meropenem 50 mg/kg
+  q2h alone markedly inhibited two *E. coli* isolates (18-W40-096 and
+  ATCC BAA-2452), which were excluded from the PK/PD Emax regressions, leaving
+  five evaluable strains.
+
+The same population metadata are attached to every packaged model:
+
+```{r population}
+str(uis$pk$population)
+```
+
+# Source trace
+
+Every parameter value and model equation is traced inline in `ini()` and
+summarized below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| One-compartment IP PK (`depot -> central`) | -- | Section 3.1, Table 1 |
+| `ka` (`lka`) | 50.2 1/h | Table 1, Mean row (`Ka`, range 13.7-159.4 across 5 cohorts) |
+| `kel` (`lkel`) | 2.55 1/h | Table 1, Mean row (`Ke`, range 1.93-3.83 across 5 cohorts) |
+| `vc` (`lvc`, V/F) | 0.72 L/kg | Table 1, Mean row (`V/F`, printed unit `L`, physical unit `L/kg`) |
+| `fu` | 1 (fixed) | Section 2.5 ("free fraction of pralurbactam was 100%") |
+| `cthres` (`lcthres`, CT) | 1 mg/L (fixed) | Section 3.3, Table 2 (`%fT > 1 mg/L`) |
+| Sigmoid Emax equation | `E = E0 - Emax * X^gamma / (EC50^gamma + X^gamma)` | Section 2.7, Equation 1 |
+| Overall (`%fT > 1 mg/L`): `E0`, `Emax`, `EC50`, `gamma` | 1.16, 2.94, 42.1%, 3.00 | Table 2, Overall `%fT > 1 mg/L` row (`R^2 = 0.733`, Fig. 3D) |
+| *K. pneumoniae* All: `E0`, `Emax`, `EC50`, `gamma` | 1.72, 3.98, 43.8%, 2.06 | Table 2, *K. pneumoniae* All row (`R^2 = 0.754`, Supp. Fig. 1) |
+| *K. pneumoniae* ATCC BAA-1705: `E0`, `Emax`, `EC50`, `gamma` | 0.424, 3.37, 52.5%, 0.219 | Table 2, ATCC BAA-1705 row (`R^2 = 0.843`, Supp. Fig. 2) |
+| *K. pneumoniae* 17-R1-016: `E0`, `Emax`, `EC50`, `gamma` | 2.44, 4.23, 31.8%, 2.59 | Table 2, 17-R1-016 row (`R^2 = 0.809`, Supp. Fig. 2) |
+| *K. pneumoniae* 20-W2-70: `E0`, `Emax`, `EC50`, `gamma` | 2.22, 4.14, 55.8%, 5.68 | Table 2, 20-W2-70 row (`R^2 = 0.919`, Supp. Fig. 2) |
+| *E. coli* All: `E0`, `Emax`, `EC50`, `gamma` | 0.211, 3.48, 101%, 0.680 | Table 2, *E. coli* All row (`R^2 = 0.893`, Supp. Fig. 1) |
+| *E. coli* 18-W32-020: `E0`, `Emax`, `EC50`, `gamma` | 0.287, 2.35, 32.4%, 1.42 | Table 2, 18-W32-020 row (`R^2 = 0.946`, Supp. Fig. 2) |
+| *E. coli* 18-W39-088: `E0`, `Emax`, `EC50`, `gamma` | 0.135, 1.47, 41.0%, 4.39 | Table 2, 18-W39-088 row (`R^2 = 0.861`, Supp. Fig. 2) |
+| `propSd`, `addSd_dlog10cfu` | 0 (fixed) | Not reported (naive-pooled PK fit; Table 2 gives `R^2` only) |
+
+# Virtual cohort and simulation helpers
+
+Because Huang 2024 reports typical-value naive-pooled parameters without
+between-animal variability or residual error, simulations represent typical
+animals (one subject per dosing regimen). Every dosing record targets `depot`
+in `mg/kg`, and every observation record sits on `central` so rxode2 computes
+`Cc`, `Cu`, `t_above_ct`, `pct_ft_ct`, and `dlog10cfu` without renumbering
+compartment slots.
+
+```{r helpers}
+make_regimen_events <- function(regimens, obs_times) {
+  ev <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+    if (regimens$dose[i] > 0) {
+      dose_times <- seq(0, 24 - 1e-3, by = regimens$tau[i])
+      doses <- data.frame(
+        id = i,
+        time = dose_times,
+        evid = 1L,
+        amt = regimens$dose[i],
+        cmt = "depot",
+        dvid = NA_integer_,
+        treatment = regimens$treatment[i],
+        stringsAsFactors = FALSE
+      )
+    } else {
+      doses <- data.frame(
+        id = integer(0), time = numeric(0), evid = integer(0),
+        amt = numeric(0), cmt = character(0), dvid = integer(0),
+        treatment = character(0),
+        stringsAsFactors = FALSE
+      )
+    }
+    obs <- data.frame(
+      id = i,
+      time = obs_times,
+      evid = 0L,
+      amt = 0,
+      cmt = "central",
+      dvid = 1L,
+      treatment = regimens$treatment[i],
+      stringsAsFactors = FALSE
+    )
+    dplyr::bind_rows(doses, obs)
+  })) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+solve_regimens <- function(mod, regimens, obs_times, ...) {
+  ev <- make_regimen_events(regimens, obs_times)
+  sim <- as.data.frame(rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = c("treatment"),
+    returnType = "data.frame",
+    ...
+  ))
+  if (is.null(sim$id)) {
+    sim$id <- 1L
+  }
+  stopifnot(!anyNA(sim$Cc))
+  sim
+}
+
+# Verify that all eight PK/PD models share the exact PK parameters of the
+# standalone PK model.
+pk_theta <- uis$pk$theta[c("lka", "lkel", "lvc", "fu")]
+for (nm in setdiff(names(uis), "pk")) {
+  stopifnot(all(uis[[nm]]$theta[c("lka", "lkel", "lvc", "fu")] == pk_theta))
+}
+```
+
+# Part 1 -- Plasma pharmacokinetics and PKNCA validation
+
+## Replicating Figure 1
+
+Single intraperitoneal doses of 5, 50, 250 and 500 mg/kg are simulated with
+`Huang_2024_pralurbactam_mouse` over 0-4 h (14.7 elimination half-lives,
+matching the x-axis of Figure 1). With `V/F = 0.72 L/kg`, peak plasma
+concentrations at the first sampling time point (0.083 h = 5 min) are 5.8,
+58.1, 290 and 581 mg/L, closely matching the observed curves in Figure 1
+(approximately 5.5, 55, 220 and 700 mg/L).
+
+```{r figure-1}
+pk_doses <- data.frame(
+  dose = c(5, 50, 250, 500),
+  tau = 24,
+  treatment = c("5 mg/kg", "50 mg/kg", "250 mg/kg", "500 mg/kg"),
+  stringsAsFactors = FALSE
+)
+pk_grid <- sort(unique(c(
+  0, 0.02, 0.05, 0.0625, 0.083, 0.15, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4,
+  seq(0, 4, by = 0.02)
+)))
+
+sim_pk <- solve_regimens(mods$pk, pk_doses, pk_grid, rtol = 1e-10, atol = 1e-12)
+sim_pk$treatment <- factor(
+  sim_pk$treatment,
+  levels = c("5 mg/kg", "50 mg/kg", "250 mg/kg", "500 mg/kg")
+)
+
+# Check ODE solution against the analytical 1-compartment Bateman formula.
+ka_val <- exp(uis$pk$theta[["lka"]])
+kel_val <- exp(uis$pk$theta[["lkel"]])
+vc_val <- exp(uis$pk$theta[["lvc"]])
+sim_pk_chk <- sim_pk[sim_pk$time > 0, ]
+sim_pk_chk$dose <- pk_doses$dose[match(as.character(sim_pk_chk$treatment), pk_doses$treatment)]
+sim_pk_chk$Cc_analytic <- (sim_pk_chk$dose / vc_val) * (ka_val / (ka_val - kel_val)) *
+  (exp(-kel_val * sim_pk_chk$time) - exp(-ka_val * sim_pk_chk$time))
+max_ode_err <- max(abs(sim_pk_chk$Cc / sim_pk_chk$Cc_analytic - 1))
+stopifnot(max_ode_err < 1e-6) # measured ~1e-9 at rtol=1e-10, atol=1e-12
+
+sim_pk_plot <- sim_pk[sim_pk$time > 0 & sim_pk$Cc >= 0.1, ]
+ggplot(sim_pk_plot, aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  scale_y_log10(breaks = c(0.1, 1, 10, 100, 1000)) +
+  coord_cartesian(xlim = c(0, 4), ylim = c(0.1, 1000)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma pralurbactam concentration (mg/L)",
+    colour = "Single IP dose",
+    title = "Figure 1 -- Single-dose plasma concentration-time profiles",
+    caption = paste(
+      "Replicates Figure 1 of Huang 2024 (typical-value one-compartment",
+      "model; dashed line = 1 mg/L threshold CT)."
+    )
+  ) +
+  theme_bw()
+```
+
+## PKNCA validation
+
+Single-dose NCA parameters (`Cmax`, `Tmax`, `AUC0-inf`, and terminal `t1/2`)
+are computed with `PKNCA` across all four dose levels over 0-4 h (14.7
+half-lives, so `Cc` remains well above solver tolerances throughout) and
+checked against the exact analytical one-compartment expectations
+(`AUC0-inf = Dose / (kel * V/F)`, `t1/2 = ln(2) / kel = 0.272 h`,
+`Tmax = ln(ka / kel) / (ka - kel) = 0.0625 h`). Because Huang 2024 does not
+tabulate per-dose NCA values (only the log-log power-law slopes in Section
+3.1), the analytical values serve as the reference check in
+`ncaComparisonTable()`.
+
+```{r pknca}
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    treatment = as.character(treatment),
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (extravascular pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- make_regimen_events(pk_doses, 0) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+tmax_exact <- log(ka_val / kel_val) / (ka_val - kel_val)
+hl_exact <- log(2) / kel_val
+cmax_per_mgkg <- (1 / vc_val) * exp(-kel_val * tmax_exact)
+auc_per_mgkg <- 1 / (kel_val * vc_val)
+
+reference_analytic <- tibble::tibble(
+  treatment = pk_doses$treatment,
+  cmax = pk_doses$dose * cmax_per_mgkg,
+  tmax = tmax_exact,
+  aucinf.obs = pk_doses$dose * auc_per_mgkg,
+  half.life = hl_exact
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference_analytic,
+  by = "treatment",
+  units = c(
+    cmax = "mg/L",
+    aucinf.obs = "mg*h/L",
+    tmax = "h",
+    half.life = "h"
+  ),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = paste(
+    "Single-dose PKNCA parameters versus analytical one-compartment",
+    "expectations (Table 1 Mean parameters). * differs by >5%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify AUCinf, Cmax, Tmax and half-life match analytical values within 2%.
+res_df <- as.data.frame(nca_res$result) |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(
+      reference_analytic,
+      cols = c("cmax", "tmax", "aucinf.obs", "half.life"),
+      names_to = "PPTESTCD",
+      values_to = "ref"
+    ),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+
+stopifnot(nrow(res_df) == 16L, all(abs(res_df$pct_diff) < 1))
+```
+
+## Discussion benchmark: 50 mg/kg q2h `%fT > 1 mg/L` and NONMEM PPK sensitivity check
+
+The Discussion states that pralurbactam 50 mg/kg IP q2h in mice yields
+`%fT > 1 mg/L = 88%` (comparable to 500 mg q8h 2 h IV infusion in humans at
+86%) and notes a pooled NONMEM population PK sensitivity check
+(`ka = 29.1 1/h`, `kel = 2.34 1/h`, `V/F = 0.719 L/kg`) alongside the Table 1
+classical WinNonlin mean (`ka = 50.2 1/h`, `kel = 2.55 1/h`, `V/F = 0.72 L/kg`).
+Simulating 50 mg/kg q2h over 24 h confirms that the packaged Table 1 Mean model
+gives 84.3% (`-4.2%` relative to 88%), while the NONMEM sensitivity set gives
+92.6% (`+5.2%`); the Discussion figure of 88% sits midway between the two.
+
+```{r discussion-check}
+reg_50q2h <- data.frame(
+  dose = 50, tau = 2, treatment = "50 mg/kg q2h", stringsAsFactors = FALSE
+)
+sim_50_classic <- solve_regimens(
+  mods$overall, reg_50q2h, c(0, 24), rtol = 1e-8, atol = 1e-10
+)
+ft1_classic <- sim_50_classic$pct_ft_ct[sim_50_classic$time == 24]
+
+mod_ppk <- mods$overall |>
+  rxode2::ini(lka = log(29.1), lkel = log(2.34), lvc = log(0.719))
+sim_50_ppk <- solve_regimens(
+  mod_ppk, reg_50q2h, c(0, 24), rtol = 1e-8, atol = 1e-10
+)
+ft1_ppk <- sim_50_ppk$pct_ft_ct[sim_50_ppk$time == 24]
+
+bench_tbl <- tibble::tibble(
+  pk_set = c(
+    "Table 1 Mean (packaged)",
+    "Discussion NONMEM PPK sensitivity",
+    "Discussion reported benchmark"
+  ),
+  ka = c(50.2, 29.1, NA_real_),
+  kel = c(2.55, 2.34, NA_real_),
+  vf = c(0.72, 0.719, NA_real_),
+  pct_ft_gt1 = c(ft1_classic, ft1_ppk, 88.0),
+  rel_diff_pct = c(
+    100 * (ft1_classic / 88.0 - 1),
+    100 * (ft1_ppk / 88.0 - 1),
+    0
+  )
+)
+
+bench_tbl |>
+  dplyr::rename(
+    "PK parameter set" = pk_set,
+    "Ka (1/h)" = ka,
+    "Ke (1/h)" = kel,
+    "V/F (L/kg)" = vf,
+    "%fT > 1 mg/L (%)" = pct_ft_gt1,
+    "Diff vs 88% (%)" = rel_diff_pct
+  ) |>
+  knitr::kable(digits = 2, caption = "50 mg/kg q2h %fT > 1 mg/L benchmark check.")
+
+stopifnot(abs(ft1_classic - 88.0) / 88.0 < 0.06)
+stopifnot(abs(ft1_ppk - 88.0) / 88.0 < 0.06)
+```
+
+# Part 2 -- PK/PD integration and target validation
+
+## Reproducing Table 3 bacteriostasis and 1-log10 kill targets
+
+Inverting Section 2.7 Equation 1 (`E = E0 - Emax * X^gamma / (EC50^gamma + X^gamma)`)
+at `E = 0` (bacteriostasis) and `E = -1` (1-log10 kill) reproduces every
+published target in Table 3 to within rounding (`<= 0.4%`). For *K. pneumoniae*
+ATCC BAA-1705, Table 3 prints `NA` for bacteriostasis because `E0 = 0.424` and
+the very shallow slope `gamma = 0.219` cross `E = 0` at `0.004%`, effectively
+at the y-axis.
+
+```{r table-3-targets}
+invert_emax <- function(target, e0, emax, ec50, hill) {
+  p <- (e0 - target) / emax
+  if (p <= 0 || p >= 1) return(NA_real_)
+  ec50 * (p / (1 - p))^(1 / hill)
+}
+
+get_pd_par <- function(ui) {
+  th <- ui$theta
+  c(
+    e0 = th[["e0"]],
+    emax = exp(th[["lemax"]]),
+    ec50 = exp(th[["lec50"]]),
+    hill = th[["hill"]]
+  )
+}
+
+target_spec <- tibble::tribble(
+  ~key,          ~strain_label,                 ~pub_stasis, ~pub_1log,
+  "kp_baa1705",  "K. pneumoniae ATCC BAA-1705", NA_real_,    12.6,
+  "kp_17r1016",  "K. pneumoniae 17-R1-016",     35.8,        56.1,
+  "kp_20w270",   "K. pneumoniae 20-W2-70",      57.2,        69.6,
+  "kp_pooled",   "K. pneumoniae All (pooled)",  38.4,        63.6,
+  "ec_18w32020", "E. coli 18-W32-020",          8.1,         37.1,
+  "ec_18w39088", "E. coli 18-W39-088",          24.4,        54.1,
+  "ec_pooled",   "E. coli All (pooled)",        1.8,         40.1
+)
+
+target_tbl <- target_spec |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    mod_stasis = {
+      p <- get_pd_par(uis[[key]])
+      invert_emax(0, p[["e0"]], p[["emax"]], p[["ec50"]], p[["hill"]])
+    },
+    mod_1log = {
+      p <- get_pd_par(uis[[key]])
+      invert_emax(-1, p[["e0"]], p[["emax"]], p[["ec50"]], p[["hill"]])
+    },
+    stasis_pct_diff = ifelse(is.na(pub_stasis), NA_real_, 100 * (mod_stasis / pub_stasis - 1)),
+    kill1_pct_diff = 100 * (mod_1log / pub_1log - 1)
+  ) |>
+  dplyr::ungroup()
+
+target_tbl |>
+  dplyr::select(
+    strain_label, pub_stasis, mod_stasis, stasis_pct_diff,
+    pub_1log, mod_1log, kill1_pct_diff
+  ) |>
+  dplyr::rename(
+    "Strain / group" = strain_label,
+    "Stasis pub (%)" = pub_stasis,
+    "Stasis model (%)" = mod_stasis,
+    "Stasis diff (%)" = stasis_pct_diff,
+    "1-log kill pub (%)" = pub_1log,
+    "1-log kill model (%)" = mod_1log,
+    "1-log diff (%)" = kill1_pct_diff
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Model-derived vs published Table 3 %fT > 1 mg/L targets."
+  )
+
+stopifnot(
+  all(abs(target_tbl$stasis_pct_diff[!is.na(target_tbl$pub_stasis)]) < 0.6),
+  all(abs(target_tbl$kill1_pct_diff) < 0.5)
+)
+```
+
+## Replicating Figure 2 (dose fractionation and dose escalation)
+
+The coupled strain models are solved over all 24 h dosing regimens from
+Supplementary Table 2 and Figure 2:
+
+* **Panel A (dose fractionation on *K. pneumoniae* 17-R1-016):** q2h (0, 5, 25,
+  100, 200 mg/kg), q4h (0, 50, 100, 200, 400 mg/kg), and q8h (0, 100, 200, 400,
+  800 mg/kg), plotted against pralurbactam total daily dose (0-2400 mg/kg).
+  Shorter dosing intervals achieve greater kill at the same daily dose,
+  reflecting time-dependent (`%fT > 1 mg/L`) efficacy.
+* **Panel B (*K. pneumoniae* q2h dose escalation):** 0, 5, 10, 25 and 100 mg/kg
+  q2h (plus 200 mg/kg q2h for 17-R1-016).
+* **Panel C (*E. coli* q2h dose escalation):** 0, 5, 10, 25 and 50 mg/kg q2h for
+  the two evaluable NDM-producing strains (18-W32-020 and 18-W39-088).
+
+```{r figure-2, fig.height = 4.5}
+# Panel A: 17-R1-016 dose fractionation
+frac_regs <- tibble::tribble(
+  ~dose, ~tau, ~freq,
+  0,     2,    "q2h",
+  5,     2,    "q2h",
+  25,    2,    "q2h",
+  100,   2,    "q2h",
+  200,   2,    "q2h",
+  0,     4,    "q4h",
+  50,    4,    "q4h",
+  100,   4,    "q4h",
+  200,   4,    "q4h",
+  400,   4,    "q4h",
+  0,     8,    "q8h",
+  100,   8,    "q8h",
+  200,   8,    "q8h",
+  400,   8,    "q8h",
+  800,   8,    "q8h"
+) |>
+  dplyr::mutate(
+    daily_dose = dose * (24 / tau),
+    treatment = paste0(dose, " mg/kg ", freq)
+  )
+
+sim_frac <- solve_regimens(mods$kp_17r1016, frac_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+  dplyr::filter(time == 24) |>
+  dplyr::left_join(
+    frac_regs |> dplyr::mutate(id = dplyr::row_number()),
+    by = c("id", "treatment")
+  )
+
+# Verify ODE chain matches closed-form Equation 1 at its own simulated pct_ft_ct.
+p_17 <- get_pd_par(uis$kp_17r1016)
+closed_17 <- p_17[["e0"]] - p_17[["emax"]] * sim_frac$pct_ft_ct^p_17[["hill"]] /
+  (p_17[["ec50"]]^p_17[["hill"]] + sim_frac$pct_ft_ct^p_17[["hill"]])
+stopifnot(max(abs(sim_frac$dlog10cfu - closed_17)) < 1e-6)
+
+# Panel B: K. pneumoniae q2h escalation
+kp_regs_base <- data.frame(
+  dose = c(0, 5, 10, 25, 100), tau = 2,
+  treatment = paste0(c(0, 5, 10, 25, 100), " mg/kg q2h"),
+  stringsAsFactors = FALSE
+)
+kp_regs_17 <- data.frame(
+  dose = c(0, 5, 25, 100, 200), tau = 2,
+  treatment = paste0(c(0, 5, 25, 100, 200), " mg/kg q2h"),
+  stringsAsFactors = FALSE
+)
+
+sim_kp_esc <- dplyr::bind_rows(
+  solve_regimens(mods$kp_baa1705, kp_regs_base, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(dose = kp_regs_base$dose[id], strain = "ATCC BAA-1705"),
+  solve_regimens(mods$kp_17r1016, kp_regs_17, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(dose = kp_regs_17$dose[id], strain = "17-R1-016"),
+  solve_regimens(mods$kp_20w270, kp_regs_base, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(dose = kp_regs_base$dose[id], strain = "20-W2-70")
+)
+
+# Panel C: E. coli q2h escalation (Figure 2C x-axis: 0 to 50 mg/kg q2h)
+ec_regs <- data.frame(
+  dose = c(0, 5, 10, 25, 50), tau = 2,
+  treatment = paste0(c(0, 5, 10, 25, 50), " mg/kg q2h"),
+  stringsAsFactors = FALSE
+)
+
+sim_ec_esc <- dplyr::bind_rows(
+  solve_regimens(mods$ec_18w32020, ec_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(dose = ec_regs$dose[id], strain = "18-W32-020"),
+  solve_regimens(mods$ec_18w39088, ec_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(dose = ec_regs$dose[id], strain = "18-W39-088")
+)
+
+p2a <- ggplot(sim_frac, aes(daily_dose, dlog10cfu, colour = freq)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  labs(
+    x = "Pralurbactam daily dose (mg/kg)",
+    y = "Delta log10 CFU/thigh",
+    colour = "Schedule",
+    title = "Figure 2A -- 17-R1-016 dose fractionation"
+  ) +
+  theme_bw()
+
+p2b <- ggplot(sim_kp_esc, aes(dose, dlog10cfu, colour = strain)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  labs(
+    x = "Pralurbactam q2h dose (mg/kg)",
+    y = "Delta log10 CFU/thigh",
+    colour = "K. pneumoniae",
+    title = "Figure 2B -- K. pneumoniae q2h dose escalation"
+  ) +
+  theme_bw()
+
+p2c <- ggplot(sim_ec_esc, aes(dose, dlog10cfu, colour = strain)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  labs(
+    x = "Pralurbactam q2h dose (mg/kg)",
+    y = "Delta log10 CFU/thigh",
+    colour = "E. coli",
+    title = "Figure 2C -- E. coli q2h dose escalation",
+    caption = "Replicates Figure 2 of Huang 2024 (model predictions from the five strain models)."
+  ) +
+  theme_bw()
+
+print(p2a)
+print(p2b)
+print(p2c)
+```
+
+## Replicating Figure 3 (PK/PD index selection across all five candidates)
+
+Huang 2024 compared five candidate PK/PD indices in the pooled dataset
+(Table 2 Overall, Figure 3A-E): `fCmax` (`R^2 = 0.555`), `fAUC` (`R^2 = 0.517`),
+`%fT > 0.25 mg/L` (`R^2 = 0.699`), `%fT > 1 mg/L` (`R^2 = 0.733`, packaged as
+`Huang_2024_pralurbactam_mouse_overall`), and `%fT > 4 mg/L` (`R^2 = 0.707`).
+The figure below overlays the packaged `%fT > 1 mg/L` curve and the four
+rejected candidate curves from Table 2 together with the 24 h simulated
+regimen exposures from `Huang_2024_pralurbactam_mouse`.
+
+```{r figure-3, fig.height = 6.5}
+all_regs <- tibble::tribble(
+  ~dose, ~tau,
+  0,     2,
+  5,     2,
+  10,    2,
+  25,    2,
+  50,    2,
+  100,   2,
+  200,   2,
+  50,    4,
+  100,   4,
+  200,   4,
+  400,   4,
+  100,   8,
+  200,   8,
+  400,   8,
+  800,   8
+) |>
+  dplyr::mutate(treatment = paste0(dose, " mg/kg q", tau, "h"))
+
+# Dense 24 h PK grid to compute all five exposure indices per regimen.
+dense_grid <- seq(0, 24, by = 0.005)
+sim_all_pk <- solve_regimens(mods$pk, all_regs, dense_grid)
+
+reg_indices <- sim_all_pk |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    fCmax = max(Cu),
+    fAUC = sum((Cu[-1] + Cu[-dplyr::n()]) / 2 * diff(time)),
+    ft_025 = 100 * mean(Cu > 0.25),
+    ft_1 = 100 * mean(Cu > 1.0),
+    ft_4 = 100 * mean(Cu > 4.0),
+    .groups = "drop"
+  )
+
+# Also check the ODE integrator of Huang_2024_pralurbactam_mouse_overall
+# against the dense-grid %fT > 1 mg/L calculation.
+sim_ov_24 <- solve_regimens(mods$overall, all_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+  dplyr::filter(time == 24)
+stopifnot(max(abs(sim_ov_24$pct_ft_ct - reg_indices$ft_1)) < 0.5)
+
+# Five Table 2 Overall fits (selected %fT > 1 mg/L from packaged model; four
+# rejected candidate indices directly from Table 2 for Figure 3 comparison).
+p_ov <- get_pd_par(uis$overall)
+fig3_specs <- tibble::tribble(
+  ~panel,                    ~xmax, ~e0,            ~emax,            ~ec50,            ~hill,
+  "A: fCmax (mg/L)",         1000,  1.10,           4.12,             300,              0.0651,
+  "B: fAUC (mg*h/L)",        1500,  1.11,           2.33,             21.3,             0.884,
+  "C: %fT > 0.25 mg/L (%)",  100,   1.11,           11.8,             262,              1.37,
+  "D: %fT > 1 mg/L (%)*",    100,   p_ov[["e0"]],   p_ov[["emax"]],   p_ov[["ec50"]],   p_ov[["hill"]],
+  "E: %fT > 4 mg/L (%)",     100,   1.10,           3.83,             33.8,             1.25
+)
+
+fig3_curves <- fig3_specs |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    panel = panel,
+    x = seq(0, xmax, length.out = 250),
+    y = e0 - emax * x^hill / (ec50^hill + x^hill)
+  )
+
+fig3_pts <- tibble::tibble(
+  panel = c(
+    rep("A: fCmax (mg/L)", nrow(reg_indices)),
+    rep("B: fAUC (mg*h/L)", nrow(reg_indices)),
+    rep("C: %fT > 0.25 mg/L (%)", nrow(reg_indices)),
+    rep("D: %fT > 1 mg/L (%)*", nrow(reg_indices)),
+    rep("E: %fT > 4 mg/L (%)", nrow(reg_indices))
+  ),
+  x = c(
+    reg_indices$fCmax, reg_indices$fAUC,
+    reg_indices$ft_025, reg_indices$ft_1, reg_indices$ft_4
+  )
+) |>
+  dplyr::left_join(fig3_specs[, c("panel", "e0", "emax", "ec50", "hill")], by = "panel") |>
+  dplyr::mutate(y = e0 - emax * x^hill / (ec50^hill + x^hill))
+
+ggplot(fig3_curves, aes(x, y)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = fig3_pts, shape = 1, colour = "firebrick", size = 1.8) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  facet_wrap(~panel, scales = "free_x", ncol = 2) +
+  coord_cartesian(ylim = c(-3, 3)) +
+  labs(
+    x = "PK/PD index value",
+    y = "Delta log10 CFU/thigh",
+    title = "Figure 3 -- Overall Emax fits across five candidate PK/PD indices",
+    caption = paste(
+      "Replicates Figure 3A-E of Huang 2024 (* panel D = packaged selected",
+      "index %fT > 1 mg/L; points mark the Supplementary Table 2 regimens)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Replicating Supplementary Figures 1 and 2 (species-pooled and per-strain curves)
+
+```{r supp-figures, fig.height = 5}
+eval_curve <- function(key, label) {
+  p <- get_pd_par(uis[[key]])
+  x <- seq(0, 100, by = 0.5)
+  data.frame(
+    group = label,
+    x = x,
+    dlog10cfu = p[["e0"]] - p[["emax"]] * x^p[["hill"]] / (p[["ec50"]]^p[["hill"]] + x^p[["hill"]]),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Supplementary Figure 1: K. pneumoniae All and E. coli All
+s1_curves <- dplyr::bind_rows(
+  eval_curve("kp_pooled", "K. pneumoniae (All)"),
+  eval_curve("ec_pooled", "E. coli (All)")
+)
+s1_pts <- dplyr::bind_rows(
+  solve_regimens(mods$kp_pooled, all_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(group = "K. pneumoniae (All)"),
+  solve_regimens(mods$ec_pooled, ec_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(group = "E. coli (All)")
+)
+
+ggplot(s1_curves, aes(x, dlog10cfu)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = s1_pts, aes(pct_ft_ct, dlog10cfu), shape = 1, colour = "firebrick", size = 2) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey45") +
+  geom_hline(yintercept = -1, linetype = "dashed", colour = "grey45") +
+  facet_wrap(~group) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(-3, 3)) +
+  labs(
+    x = "%fT > 1 mg/L (%)",
+    y = "Delta log10 CFU/thigh",
+    title = "Supplementary Figure 1 -- Species-pooled Emax fits",
+    caption = paste(
+      "Replicates Supplementary Figure 1 of Huang 2024 (dotted = stasis,",
+      "dashed = 1-log10 kill; open circles = 24 h ODE regimen simulations)."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r supp-figure-2, fig.height = 6.5}
+# Supplementary Figure 2: Five individual evaluable strains
+s2_map <- tibble::tribble(
+  ~key,          ~label,
+  "kp_baa1705",  "K. pneumoniae ATCC BAA-1705",
+  "kp_17r1016",  "K. pneumoniae 17-R1-016",
+  "kp_20w270",   "K. pneumoniae 20-W2-70",
+  "ec_18w32020", "E. coli 18-W32-020",
+  "ec_18w39088", "E. coli 18-W39-088"
+)
+
+s2_curves <- dplyr::bind_rows(lapply(seq_len(nrow(s2_map)), function(i) {
+  eval_curve(s2_map$key[i], s2_map$label[i])
+}))
+
+s2_pts <- dplyr::bind_rows(
+  solve_regimens(mods$kp_baa1705, kp_regs_base, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(group = "K. pneumoniae ATCC BAA-1705"),
+  solve_regimens(mods$kp_17r1016, frac_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(group = "K. pneumoniae 17-R1-016"),
+  solve_regimens(mods$kp_20w270, kp_regs_base, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(group = "K. pneumoniae 20-W2-70"),
+  solve_regimens(mods$ec_18w32020, ec_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(group = "E. coli 18-W32-020"),
+  solve_regimens(mods$ec_18w39088, ec_regs, c(0, 24), rtol = 1e-8, atol = 1e-10) |>
+    dplyr::filter(time == 24) |>
+    dplyr::mutate(group = "E. coli 18-W39-088")
+)
+
+ggplot(s2_curves, aes(x, dlog10cfu)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = s2_pts, aes(pct_ft_ct, dlog10cfu), shape = 1, colour = "firebrick", size = 2) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey45") +
+  geom_hline(yintercept = -1, linetype = "dashed", colour = "grey45") +
+  facet_wrap(~group, ncol = 2) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(-3, 3)) +
+  labs(
+    x = "%fT > 1 mg/L (%)",
+    y = "Delta log10 CFU/thigh",
+    title = "Supplementary Figure 2 -- Per-strain Emax fits",
+    caption = paste(
+      "Replicates Supplementary Figure 2 of Huang 2024 (five evaluable",
+      "strains; open circles = 24 h ODE regimen simulations)."
+    )
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Table 1 printed unit typos (`V/F` and rate constants):** Table 1 prints
+  `V/F (L)` = 0.72 and `Ka (h^1)`, `Ke (h^1)` (with the minus sign omitted
+  from the superscript in the published XML). Because doses are in `mg/kg` and
+  concentrations are in `mg/L`, `V/F = 0.72` is physically in `L/kg` (a 25-30 g
+  mouse has a total body volume near 0.025 L, so 0.72 L/mouse would underpredict
+  Figure 1 by roughly 36-fold). Using `L/kg` reproduces Figure 1 peak
+  concentrations, Figure 3 exposure axes, and the Discussion 50 mg/kg q2h
+  `%fT > 1 mg/L` benchmark.
+* **Section 3.1 linear-fitting equations:** The published text prints
+  `y = 1.049x = 0.118` and `y = 1.077x = 0.876` (with a second `=` where a
+  `+` or `-` sign should appear in log-log dose-proportionality regressions).
+  These regressions are descriptive NCA checks only and do not enter the
+  compartmental model.
+* **Table 2 column header `R`:** Table 2 labels the goodness-of-fit column `R`,
+  whereas Section 3.3 prose refers to the same values (e.g., 0.733) as `R^2`.
+* **50 mg/kg q2h `%fT > 1 mg/L` benchmark and NONMEM PPK sensitivity check:**
+  Using Table 1 Mean (`ka = 50.2 1/h`, `kel = 2.55 1/h`, `V/F = 0.72 L/kg`)
+  gives 84.3% vs the Discussion's 88% (`-4.2%`), while the Discussion's pooled
+  NONMEM PPK check (`ka = 29.1 1/h`, `kel = 2.34 1/h`, `V/F = 0.719 L/kg`,
+  reported without IIV or RUV) gives 92.6% (`+5.2%`). Per the authors' statement
+  that the classical mean values were used to simulate the PK/PD indices, the
+  packaged models use Table 1 Mean.
+* **Meropenem co-administration is implicit:** Table 1 and Table 2 report
+  parameters for pralurbactam only; meropenem was administered at a fixed q2h
+  regimen (100 mg/kg for *K. pneumoniae*, 50 mg/kg for *E. coli*) during all PD
+  experiments and is held implicit in the Emax parameters.
+* **No published baseline bacterial burden (`log10_cfu0`):** Huang 2024 reports
+  the inoculum (`50 uL` of `1 x 10^8 CFU/mL`) and the 24 h change
+  (`Delta log10 CFU/thigh`) but does not tabulate the measured `t = 0 h` thigh
+  colony count. The packaged PK/PD models therefore output `dlog10cfu` directly
+  rather than assuming an unprinted baseline count.
+* **E. coli top q2h dose:** Supplementary Table 2 lists `5, 10, 25, 100 mg/kg`
+  q2h for *E. coli*, whereas Figure 2C and Supplementary Figure 1 (right panel,
+  x-values up to ~88% `%fT > 1 mg/L`) plot `0, 5, 10, 25, 50 mg/kg` q2h.
+* **Minor text inconsistencies:** Section 2.2 states "a total of six strains"
+  followed immediately by "(three strains of *K. pneumoniae* and four strains of
+  *E. coli*)" (7 tested in Supplementary Table 1; 5 evaluable after excluding 2
+  *E. coli* strains inhibited by meropenem alone). Strain `17-R1-016` (Tables 2
+  and 3, Supplementary Table 2) is also written `17-R1-16` in text, Figure 2A,
+  Supplementary Table 1, and Supplementary Figure 2.
+* **No variability or residual error reported:** Neither between-animal
+  variability nor residual error was published for the naive-pooled PK or Emax
+  fits, so no random effects are declared and `propSd` / `addSd_dlog10cfu` are
+  fixed at 0.
+* **Errata check:** The PMC XML record (article version 1, last updated
+  2025-01-02) carries no correction or erratum notice; no external web erratum
+  query was available in the offline build environment.
