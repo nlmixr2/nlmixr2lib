@@ -3638,6 +3638,8 @@ navbar:
         href: articles/Gupta_2025_erenumab_rat.html
       - text: "Ergothioneine pbpk (Okumura 2025)"
         href: articles/Okumura_2025_ergothioneine_pbpk.html
+      - text: "Eribulin (Casanova 2025)"
+        href: articles/Casanova_2025_eribulin.html
       - text: "Eribulin (Ideno 2026)"
         href: articles/Ideno_2026_scout.html
       - text: "Eribulin (Kawamura 2018)"
@@ -11947,6 +11949,7 @@ articles:
   - articles/Carrothers_2020_dalbavancin
   - articles/Carrothers_2023_dalbavancin
   - articles/Carter_2020_pitavastatin_eltrombopag
+  - articles/Casanova_2025_eribulin
   - articles/Castelli_2022_dextroamphetamine
   - articles/CatalanLatorre_2018_taurine_rat
   - articles/Cazaubon_2019_mitotane
