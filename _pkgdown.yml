@@ -2958,6 +2958,8 @@ navbar:
         href: articles/Dickinson_2026_dolutegravir.html
       - text: "Dolutegravir (Kawuma 2023)"
         href: articles/Kawuma_2023_dolutegravir.html
+      - text: "Dolutegravir (Naidoo 2025)"
+        href: articles/Naidoo_2025_dolutegravir.html
       - text: "Dolutegravir (Punyawudho 2025)"
         href: articles/Punyawudho_2025_dolutegravir.html
       - text: "Dolutegravir (Waalewijn 2024)"
@@ -13708,6 +13710,7 @@ articles:
   - articles/Na_2025_hosu53
   - articles/Nader_2017_adalimumab
   - articles/Nagy_2017_obiltoxaximab
+  - articles/Naidoo_2025_dolutegravir
   - articles/Naik_2013_fasiglifam
   - articles/Naik_2013_peginesatide
   - articles/Naik_2016_vortioxetine
