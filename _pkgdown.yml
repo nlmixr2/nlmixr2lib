@@ -3366,6 +3366,8 @@ navbar:
         href: articles/Beck_2022_elagolix.html
       - text: "Elexacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
+      - text: "Eliglustat (Wolthuis 2025)"
+        href: articles/Wolthuis_2025_eliglustat.html
       - text: "Elinzanetant (Willmann 2024)"
         href: articles/Willmann_2024_elinzanetant.html
       - text: "Elotuzumab (Ide 2020)"
@@ -14870,6 +14872,7 @@ articles:
   - articles/Wojciechowski_2023_ritlecitinib
   - articles/Wojciechowski_2025_fidanacogeneElaparvovec
   - articles/Wolowich_2025_thc_heart_rate
+  - articles/Wolthuis_2025_eliglustat
   - articles/Wong_2025_efanesoctocog
   - articles/Wong_2026_ginisortamab
   - articles/Wright_2013_allopurinol
