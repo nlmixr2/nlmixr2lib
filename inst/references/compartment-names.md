@@ -10251,3 +10251,23 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Role:** Insulin lispro protamine suspension (the intermediate-acting component of the lispro premixes), as an absorption depot feeding `central_lis`: `depot_ilps`, `lka_ilps`.
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
+
+---
+
+## Neuromuscular blockade pharmacodynamic states
+
+### cmap (**canonical compound muscle action potential output compartment**)
+- **Type:** compartment
+- **Role:** Compound muscle action potential (CMAP) amplitude used as a neuromuscular-blockade pharmacodynamic endpoint (typically expressed as % of pre-treatment baseline, or in mV; the model's `units` say which). In an indirect-response K-PD model of botulinum neurotoxin type A, the virtual drug-infusion rate inhibits CMAP production (`Kin`), reducing amplitude from baseline until the virtual drug pool decays.
+- **Source aliases:**
+  - `CMAP`, `A(2)` -- Ryu 2024 Figure 1 and Equation 2.
+- **Example models:** `Ryu_2024_botulinumToxinA_mouse.R`, `Ryu_2024_botulinumToxinA_rat.R`, `Ryu_2024_botulinumToxinA_human.R` (founding examples; % of baseline CMAP amplitude).
+- **Notes:** Standard electrophysiological acronym with no collision in the register. Multi-endpoint models suffix CMAP-specific IDR parameters with `_cmap` (`lemax_cmap`, `ledk50_cmap`, `lkin_cmap`, `lrbase_cmap`, `addSd_cmap`).
+
+### digit_abduction_score (**canonical rodent digit abduction score output compartment**)
+- **Type:** compartment
+- **Role:** Rodent Digit Abduction Score (DAS), a 0-4 neuromuscular-weakness score measuring reduction in hindlimb digit abduction and leg extension following intramuscular botulinum neurotoxin administration (0 = normal, 4 = maximal reduction). Modelled as a continuous indirect-response state in the founding models, where the virtual drug-infusion rate stimulates score production (`Kin`) above a small positive baseline (`Kin / Kout`).
+- **Source aliases:**
+  - `DAS`, `A(3)` -- Ryu 2024 Figure 1 and Equation 3.
+- **Example models:** `Ryu_2024_botulinumToxinA_mouse.R`, `Ryu_2024_botulinumToxinA_rat.R` (founding examples).
+- **Notes:** Spelled out as `digit_abduction_score` rather than `das` to avoid conceptual collision with the registered rheumatoid-arthritis Disease Activity Score states (`das28` / `das28cfb`), following the spelled-out form for K-PD biomarker compartments. Multi-endpoint models suffix DAS-specific IDR parameters with `_digit_abduction_score` (`lemax_digit_abduction_score`, `ledk50_digit_abduction_score`, `lkin_digit_abduction_score`, `lkout_digit_abduction_score`, `addSd_digit_abduction_score`).
