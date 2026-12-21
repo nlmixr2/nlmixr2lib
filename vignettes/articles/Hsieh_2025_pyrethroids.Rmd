@@ -1,0 +1,839 @@
+---
+title: "Pyrethroids multi-route life-stage PBPK (Hsieh 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pyrethroids multi-route life-stage PBPK (Hsieh 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(nlmixr2lib::readModelDb("Hsieh_2025_pyrethroids_pbpk"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.3390/toxics13030216>
+* Author model repository: <https://github.com/nanhung/toxics-3511523> (commit `321012e`, `MCSim/gPYR_pbk.model`)
+
+Hsieh and Kwok (2025) refined a generic human physiologically based kinetic (PBK)
+model for pyrethroid insecticides and applied it alongside U.S. EPA's high-throughput
+`bayesmarker` reverse-dosimetry model to evaluate acute neurotoxic exposure risks in
+the general U.S. population from NHANES (1999-2016) urinary biomonitoring data. The
+model combines the life-stage human pyrethroid structure of Mallick et al. (2020; see
+`readModelDb("Mallick_2020_pyrethroids_pbpk")`) with the multi-route exposure
+(oral, IV, dermal, inhalation) and shared urinary-metabolite extensions of Quindroit
+et al. (2019) and Beaudouin et al. (2010).
+
+## Structure
+
+The model simultaneously tracks **seven parent pyrethroid stereoisomers** --
+deltamethrin (`dlm`), *cis*- and *trans*-cyfluthrin (`ccyf`, `tcyf`), *cis*- and
+*trans*-cypermethrin (`ccpm`, `tcpm`), and *cis*- and *trans*-permethrin (`cprm`,
+`tprm`) -- and links their hepatic and intestinal metabolism into **five shared
+urinary biomarkers**: 3-phenoxybenzoic acid (`3pba`), 4-fluoro-3-phenoxybenzoic acid
+(`fpba`), 3-(2,2-dibromovinyl)-2,2-dimethylcyclopropane carboxylic acid (`dbca`),
+*cis*-DCCA (`dccac`), and *trans*-DCCA (`dccat`).
+
+For each parent isomer:
+
+* **Flow-limited tissues:** gastrointestinal tract (`a_gut_*`), liver (`a_liver_*`),
+  rapidly-perfused tissues (`a_rapid_*`), and viable epidermis (`a_ve_*`).
+* **Diffusion-limited tissues:** brain (`a_brain_plasma_*`, `a_brain_*`), fat
+  (`a_fat_plasma_*`, `a_fat_*`), and slowly-perfused tissues (`a_slow_plasma_*`,
+  `a_slow_*`), each split into a 5% vascular plasma sub-compartment and 95% tissue
+  sub-compartment coupled by a permeability-area product scaled to
+  tissue-volume$^{0.75}$.
+* **Four exposure routes:** oral bolus into gut lumen (`a_lumen_*`) with first-order
+  absorption (`ka_*`), faecal loss (`kfec_*`), and 8.6% lymphatic bypass directly to
+  plasma (`f_lymphatic`); IV bolus into plasma (`a_plasma_*`); dermal contact
+  exponentially transferred from skin surface through stratum corneum (`a_sc_*`) to
+  viable epidermis (`a_ve_*`); and inhalation/exhalation through alveolar ventilation
+  (`qalv`) and the plasma:air partition coefficient (`pc_plasma_air = 1000`).
+* **Metabolism and urinary excretion:** first-order hepatic intrinsic clearance
+  (`cl_liv_* * WT * CLf`) for all seven isomers plus GI clearance (`cl_gi_tprm = 0.78`
+  L/h/kg) for *trans*-permethrin drive the five central metabolite pools (`a_3pba`,
+  `a_fpba`, `a_dbca`, `a_dccac`, `a_dccat`), stoichiometrically scaled by molecular
+  weight ratios and cleared into urine at first-order rates `kuri_*`.
+
+# Population
+
+```{r population, echo = FALSE, results = "asis"}
+p <- readModelDb("Hsieh_2025_pyrethroids_pbpk")()$population
+cat("* Species: ", p$species, "\n", sep = "")
+cat("* Age range: ", p$age_range, "\n", sep = "")
+cat("* Weight range: ", p$weight_range, "\n", sep = "")
+cat("* Regions: ", p$regions, "\n", sep = "")
+cat("* Dose scenarios: ", p$dose_range, "\n", sep = "")
+```
+
+The model is a deterministic forward PBK parameterisation (`n_subjects = 0`)
+verified against 14 published human volunteer toxicokinetic profiles (136 urinary
+metabolite observations across Sam et al. 2012, Ratelle et al. 2015, Leng et al.
+1997, and Woollen et al. 1992) at the 70 kg adult reference physiology, and then
+applied to 18,665 NHANES participants across seven biennial cycles (1999-2016)
+segmented into five age groups (<6, 6-11, 12-19, 20-65, and >65 years). Acute
+internal-dose risk assessment (Figure 8) simulates the highest-exposure pediatric
+subgroups using 1-year-old (`WT = 10.14` kg) physiology for permethrin, cypermethrin
+and cyfluthrin, and 6-year-old (`WT = 21.6` kg) physiology for deltamethrin. The same
+metadata is available programmatically via
+`readModelDb("Hsieh_2025_pyrethroids_pbpk")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an inline comment next to each `ini()` entry
+in `inst/modeldb/specificDrugs/Hsieh_2025_pyrethroids_pbpk.R`. Every value comes
+from the published article (Tables A2-A4, Figure 2) and the authors' GNU MCSim code
+deposit (`MCSim/gPYR_pbk.model` and `MCSim/*.in` at
+`https://github.com/nanhung/toxics-3511523`, commit `321012e`).
+
+| Model element / parameter block | Representative value(s) | Source location |
+|---------------------------------|-------------------------|-----------------|
+| ODE system (122 states: 16 per isomer x 7 + 10 metabolite states) | Mass balance in mg | `MCSim/gPYR_pbk.model` (`Dynamics {}`); Figure 2 |
+| Adult physiology (`WT`, `qc_per_kg`, `hct`, `tidal_vol`, `dead_space`, `breath_freq`) | 70 kg, 14.1 L/h/kg^0.75, 0.4, 1.16 L, 0.14 L, 900 /h | `MCSim/gPYR_pbk.model` (`Initialize {}` and defaults) |
+| Tissue volume fractions (`fv_*`, `f_vascular_tissue`) | `fv_blood` 0.079, `fv_brain` 0.020, `fv_fat` 0.214, `fv_liver` 0.026, `fv_ve` 0.037 | `MCSim/gPYR_pbk.model` (Tornero-Velez et al. 2012) |
+| Plasma flow fractions (`fq_*`, `vol_urine_per_kg`) | `fq_brain` 0.12, `fq_fat` 0.05, `fq_liver` 0.227, `fq_skin` 0.05, `vol_urine_per_kg` 0.0006 | `MCSim/gPYR_pbk.model` |
+| Molecular weights (`mw_*`) | DLM 505.2, PRM 391.3, CPM 416.3, CYF 434.3; 3PBA 214.22, FPBA 232.21, DBCA 297.97, DCCA 209.07 g/mol | `MCSim/gPYR_pbk.model` |
+| Shared binding, partition, dermal and lymphatic constants | `fu_plasma` 0.1, `pc_rapid` 1.71, `pc_slow` 3.94, `pc_plasma_air` 1000, `kds` 0.0025 /h, `kdv` 0.25 /h, `f_lymphatic` 0.086 | `MCSim/gPYR_pbk.model` (Mallick et al. 2020; Quindroit et al. 2019) |
+| Isomer partition coefficients (`pc_brain_*`, `pc_fat_*`, `pc_liver_*`, `pc_gut_*`, `pc_ve_*`) | e.g., DLM: 0.14, 75.0, 19.0, 8.10, 8.10 | `MCSim/gPYR_pbk.model` (Quindroit et al. 2019) |
+| Isomer permeability-area coefficients (`pa_brain_*`, `pa_fat_*`, `pa_slow_*`) | e.g., DLM: 0.095, 1.2, 2.064 L/h/kg^0.75 | `MCSim/gPYR_pbk.model` (Quindroit et al. 2019) |
+| Oral uptake and faecal excretion rates (`ka_*`, `kfec_*`) | DLM 1.51 / 0.59 /h; cis-isomers 0.52 / 0.39 /h; trans-isomers 1.3 / 0.85 /h | Table A3; `MCSim/gPYR_pbk.model` |
+| Hepatic and GI metabolic clearances (`cl_liv_*`, `cl_gi_tprm`) | DLM 9.72, CYF 5.34, CPM 6.24, cPRM 1.56, tPRM 3.97 (+ 0.78 GI) L/h/kg | `MCSim/gPYR_pbk.model` (Quindroit et al. 2019) |
+| Urinary excretion rate constants (`kuri_*`) | 3PBA 0.094, FPBA 0.167, DBCA 0.193, cis-DCCA 0.108, trans-DCCA 0.107 /h | `MCSim/gPYR_pbk.model` (Quindroit et al. 2019) |
+| Metabolic formation fractions (`fmet_*`) | DLM->DBCA 0.73, DLM->3PBA 0.15, cPRM->3PBA 0.37, etc. (see Errata on tPRM->3PBA) | Table A3; `MCSim/gPYR_pbk.model` |
+| Commercial isomer ratios (`ratio_cis_*`) | PRM 0.40, CPM 0.42, CYF 0.40 | `MCSim/gPYR_pbk.model` |
+| Pediatric physiology overrides (1-year-old, 6-year-old) | `WT` 10.14 kg (1y), 21.6 kg (6y) with age-specific `hct`, `fv_*`, `fq_*`, respiratory values | `MCSim/gPYR_1y_*.mtc.in`, `MCSim/gPYR_6y_DLM.mtc.in` |
+| Parameter uncertainty distributions (15 log-scale multipliers) | Truncated normal: `fu_plasma` SD 0.1 (+/-2 SD); partitions & PA SD 0.3 (+/-3 SD); uptake/CL SD 0.4 (+/-3 SD) | Table A4; `MCSim/gPYR_*.mtc.in` |
+
+# Virtual cohort and life-stage physiology
+
+Three life-stage physiological parameter sets are used across the paper: the 70 kg
+adult reference (human TK verification, Figure A2), the 6-year-old child (deltamethrin
+MOIE, Figure 8), and the 1-year-old child (permethrin, cypermethrin, and cyfluthrin
+MOIE, Figure 8).
+
+```{r life-stage-table}
+phys_stages <- tibble::tribble(
+  ~stage, ~WT, ~hct, ~fv_blood, ~fv_fat, ~fv_brain, ~fv_liver, ~fv_rapid, ~fv_gut, ~tidal_vol, ~dead_space, ~breath_freq, ~fq_fat, ~fq_brain, ~fq_liver, ~fq_slow,
+  "Adult (reference)", 70.00, 0.400, 0.0790, 0.214, 0.020, 0.0260, 0.0170, 0.0170, 1.16, 0.140, 900, 0.050, 0.1200, 0.227, 0.3250,
+  "6-year-old",        21.60, 0.370, 0.0742, 0.269, 0.058, 0.0255, 0.0392, 0.0151, 0.28, 0.054, 817, 0.057, 0.2923, 0.226, 0.2187,
+  "1-year-old",        10.14, 0.359, 0.0792, 0.373, 0.081, 0.0301, 0.0341, 0.0131, 0.13, 0.020, 350, 0.076, 0.4131, 0.222, 0.1100
+)
+knitr::kable(phys_stages, digits = 4,
+             caption = "Life-stage physiological parameter sets (adult default from gPYR_pbk.model; 6y and 1y from .mtc.in).")
+```
+
+# Simulation and replication of published figures
+
+## Figure A2: Human toxicokinetic verification across routes
+
+We simulate all six human volunteer experiments evaluated in the authors'
+verification script (`Rscripts/7_verification.R`) at the 70 kg adult reference
+physiology: oral deltamethrin (0.01 mg/kg; Sam et al. 2012), oral permethrin
+(0.1 mg/kg; Ratelle et al. 2015), oral cypermethrin (0.1 mg/kg; Ratelle et al. 2015),
+oral cyfluthrin (0.03 mg/kg; Leng et al. 1997), dermal cypermethrin (31 mg for 8 h;
+Woollen et al. 1992), and inhalation cyfluthrin (0.00016 mg/L for 0.5 h; Leng et al.
+1997). Observed human urinary biomarker data are reproduced verbatim from the authors'
+deposited `data/TKData.csv`.
+
+```{r tk-verification, fig.width = 7.5, fig.height = 9.5}
+mod <- readModelDb("Hsieh_2025_pyrethroids_pbpk")
+ui <- rxode2::rxode(mod)
+base_p <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+tk_obs <- read.csv(text = "Compound,Exposure,Dose,Metabolite,Time,Measure,value
+DLM,Oral,0.01,3PBA,2,Concentration,44.21
+DLM,Oral,0.01,3PBA,4,Concentration,61.83
+DLM,Oral,0.01,3PBA,6,Concentration,33.49
+DLM,Oral,0.01,3PBA,8,Concentration,41.6
+DLM,Oral,0.01,3PBA,12,Concentration,20.99
+DLM,Oral,0.01,DBCA,2,Concentration,618
+DLM,Oral,0.01,DBCA,4,Concentration,453
+DLM,Oral,0.01,DBCA,6,Concentration,304
+DLM,Oral,0.01,DBCA,8,Concentration,156
+DLM,Oral,0.01,DBCA,12,Concentration,164
+DLM,Oral,0.01,DBCA,20,Concentration,35.6
+DLM,Oral,0.01,DBCA,24,Concentration,9.18
+DLM,Oral,0.01,DBCA,28,Concentration,6.17
+DLM,Oral,0.01,DBCA,32,Concentration,3.88
+DLM,Oral,0.01,DBCA,36,Concentration,2.5
+PRM,Oral,0.1,cis-DCCA,1.5,Concentration,239
+PRM,Oral,0.1,cis-DCCA,4.5,Concentration,623
+PRM,Oral,0.1,cis-DCCA,7.5,Concentration,497
+PRM,Oral,0.1,cis-DCCA,10.5,Concentration,280
+PRM,Oral,0.1,cis-DCCA,18,Concentration,136
+PRM,Oral,0.1,cis-DCCA,30,Concentration,39.9
+PRM,Oral,0.1,cis-DCCA,42,Concentration,11.1
+PRM,Oral,0.1,cis-DCCA,54,Concentration,2.04
+PRM,Oral,0.1,3PBA,1.5,Concentration,1200
+PRM,Oral,0.1,3PBA,4.5,Concentration,1484
+PRM,Oral,0.1,3PBA,7.5,Concentration,1890
+PRM,Oral,0.1,3PBA,10.5,Concentration,2270
+PRM,Oral,0.1,3PBA,18,Concentration,941
+PRM,Oral,0.1,3PBA,30,Concentration,83
+PRM,Oral,0.1,3PBA,42,Concentration,63
+PRM,Oral,0.1,3PBA,54,Concentration,15
+PRM,Oral,0.1,3PBA,66,Concentration,6.7
+PRM,Oral,0.1,3PBA,78,Concentration,1.5
+PRM,Oral,0.1,trans-DCCA,1.5,Concentration,410
+PRM,Oral,0.1,trans-DCCA,4.5,Concentration,1191
+PRM,Oral,0.1,trans-DCCA,10.5,Concentration,721
+PRM,Oral,0.1,trans-DCCA,18,Concentration,420
+PRM,Oral,0.1,trans-DCCA,30,Concentration,89.6
+PRM,Oral,0.1,trans-DCCA,42,Concentration,21.4
+PRM,Oral,0.1,trans-DCCA,54,Concentration,4.85
+PRM,Oral,0.1,trans-DCCA,66,Concentration,2.88
+PRM,Oral,0.1,trans-DCCA,78,Concentration,1.55
+CPM,Oral,0.1,cis-DCCA,1.5,Concentration,291
+CPM,Oral,0.1,cis-DCCA,4.5,Concentration,452
+CPM,Oral,0.1,cis-DCCA,7.5,Concentration,386
+CPM,Oral,0.1,cis-DCCA,10.5,Concentration,240
+CPM,Oral,0.1,cis-DCCA,18,Concentration,247
+CPM,Oral,0.1,cis-DCCA,30,Concentration,38
+CPM,Oral,0.1,cis-DCCA,42,Concentration,10
+CPM,Oral,0.1,cis-DCCA,54,Concentration,4
+CPM,Oral,0.1,cis-DCCA,66,Concentration,1.5
+CPM,Oral,0.1,cis-DCCA,78,Concentration,1
+CPM,Oral,0.1,3PBA,1.5,Concentration,402
+CPM,Oral,0.1,3PBA,4.5,Concentration,867
+CPM,Oral,0.1,3PBA,7.5,Concentration,866
+CPM,Oral,0.1,3PBA,10.5,Concentration,677
+CPM,Oral,0.1,3PBA,18,Concentration,629
+CPM,Oral,0.1,3PBA,30,Concentration,108
+CPM,Oral,0.1,3PBA,42,Concentration,23
+CPM,Oral,0.1,3PBA,54,Concentration,6.9
+CPM,Oral,0.1,3PBA,66,Concentration,3.6
+CPM,Oral,0.1,3PBA,78,Concentration,2.5
+CPM,Oral,0.1,trans-DCCA,1.5,Concentration,441
+CPM,Oral,0.1,trans-DCCA,4.5,Concentration,934
+CPM,Oral,0.1,trans-DCCA,7.5,Concentration,815
+CPM,Oral,0.1,trans-DCCA,10.5,Concentration,664
+CPM,Oral,0.1,trans-DCCA,18,Concentration,664
+CPM,Oral,0.1,trans-DCCA,30,Concentration,109
+CPM,Oral,0.1,trans-DCCA,42,Concentration,25
+CPM,Oral,0.1,trans-DCCA,54,Concentration,7.6
+CPM,Oral,0.1,trans-DCCA,66,Concentration,3.8
+CPM,Oral,0.1,trans-DCCA,78,Concentration,2.6
+CYF,Oral,0.03,cis-DCCA,6,Rate,4.3
+CYF,Oral,0.03,cis-DCCA,18,Rate,0.88
+CYF,Oral,0.03,cis-DCCA,30,Rate,0.3
+CYF,Oral,0.03,cis-DCCA,42,Rate,0.09
+CYF,Oral,0.03,FPBA,6,Rate,27.6
+CYF,Oral,0.03,FPBA,18,Rate,5.9
+CYF,Oral,0.03,FPBA,30,Rate,1.5
+CYF,Oral,0.03,FPBA,42,Rate,0.49
+CYF,Oral,0.03,trans-DCCA,6,Rate,14.9
+CYF,Oral,0.03,trans-DCCA,18,Rate,1.2
+CYF,Oral,0.03,trans-DCCA,30,Rate,0.8
+CYF,Oral,0.03,trans-DCCA,42,Rate,0.29
+CYF,Inhalation,0.00016,cis-DCCA,1.5,Rate,0.25
+CYF,Inhalation,0.00016,cis-DCCA,2.5,Rate,0.21
+CYF,Inhalation,0.00016,cis-DCCA,3.5,Rate,0.17
+CYF,Inhalation,0.00016,cis-DCCA,4.5,Rate,0.18
+CYF,Inhalation,0.00016,cis-DCCA,5.5,Rate,0.15
+CYF,Inhalation,0.00016,cis-DCCA,6.5,Rate,0.12
+CYF,Inhalation,0.00016,cis-DCCA,10,Rate,0.08
+CYF,Inhalation,0.00016,cis-DCCA,19,Rate,0.03
+CYF,Inhalation,0.00016,FPBA,1.5,Rate,0.21
+CYF,Inhalation,0.00016,FPBA,2.5,Rate,0.34
+CYF,Inhalation,0.00016,FPBA,3.5,Rate,0.33
+CYF,Inhalation,0.00016,FPBA,4.5,Rate,0.31
+CYF,Inhalation,0.00016,FPBA,5.5,Rate,0.22
+CYF,Inhalation,0.00016,FPBA,6.5,Rate,0.23
+CYF,Inhalation,0.00016,FPBA,10,Rate,0.14
+CYF,Inhalation,0.00016,FPBA,19,Rate,0.04
+CYF,Inhalation,0.00016,trans-DCCA,1.5,Rate,0.38
+CYF,Inhalation,0.00016,trans-DCCA,2.5,Rate,0.36
+CYF,Inhalation,0.00016,trans-DCCA,3.5,Rate,0.37
+CYF,Inhalation,0.00016,trans-DCCA,4.5,Rate,0.35
+CYF,Inhalation,0.00016,trans-DCCA,5.5,Rate,0.27
+CYF,Inhalation,0.00016,trans-DCCA,6.5,Rate,0.21
+CYF,Inhalation,0.00016,trans-DCCA,10,Rate,0.15
+CYF,Inhalation,0.00016,trans-DCCA,19,Rate,0.04
+CPM,Dermal,31,cis-DCCA,2,Rate,0.088
+CPM,Dermal,31,cis-DCCA,6,Rate,0.31
+CPM,Dermal,31,cis-DCCA,10,Rate,0.32
+CPM,Dermal,31,cis-DCCA,18,Rate,0.56
+CPM,Dermal,31,cis-DCCA,30,Rate,0.58
+CPM,Dermal,31,cis-DCCA,42,Rate,0.36
+CPM,Dermal,31,cis-DCCA,54,Rate,0.098
+CPM,Dermal,31,cis-DCCA,66,Rate,0.095
+CPM,Dermal,31,cis-DCCA,78,Rate,0.046
+CPM,Dermal,31,cis-DCCA,90,Rate,0.028
+CPM,Dermal,31,trans-DCCA,2,Rate,0.19
+CPM,Dermal,31,trans-DCCA,6,Rate,0.41
+CPM,Dermal,31,trans-DCCA,10,Rate,0.47
+CPM,Dermal,31,trans-DCCA,18,Rate,0.63
+CPM,Dermal,31,trans-DCCA,30,Rate,0.52
+CPM,Dermal,31,trans-DCCA,42,Rate,0.23
+CPM,Dermal,31,trans-DCCA,54,Rate,0.12
+CPM,Dermal,31,trans-DCCA,66,Rate,0.13
+CPM,Dermal,31,trans-DCCA,78,Rate,0.0363
+CPM,Dermal,31,trans-DCCA,90,Rate,0.0584
+CPM,Dermal,31,3PBA,2,Rate,0.13
+CPM,Dermal,31,3PBA,6,Rate,2
+CPM,Dermal,31,3PBA,10,Rate,3.9
+CPM,Dermal,31,3PBA,18,Rate,4
+CPM,Dermal,31,3PBA,30,Rate,2.59
+CPM,Dermal,31,3PBA,42,Rate,0.79
+CPM,Dermal,31,3PBA,54,Rate,0.18
+CPM,Dermal,31,3PBA,66,Rate,0.077", stringsAsFactors = FALSE)
+
+run_adult <- function(ev, p = base_p) {
+  ev$WT <- 70
+  out <- rxode2::rxSolve(ui, params = p, events = ev, atol = 1e-12, rtol = 1e-10) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+
+# 1. Oral deltamethrin 0.01 mg/kg (0.7 mg in 70 kg adult)
+s_odlm <- run_adult(
+  rxode2::et(amt = 0.01 * 70, cmt = "a_lumen_dlm") |>
+    rxode2::et(seq(0, 36, by = 0.5))
+)
+
+# 2. Oral permethrin 0.1 mg/kg (40% cis, 60% trans)
+s_oprm <- run_adult(
+  rxode2::et(amt = 0.1 * 0.40 * 70, cmt = "a_lumen_cprm") |>
+    rxode2::et(amt = 0.1 * 0.60 * 70, cmt = "a_lumen_tprm") |>
+    rxode2::et(seq(0, 80, by = 0.5))
+)
+
+# 3. Oral cypermethrin 0.1 mg/kg (42% cis, 58% trans)
+s_ocpm <- run_adult(
+  rxode2::et(amt = 0.1 * 0.42 * 70, cmt = "a_lumen_ccpm") |>
+    rxode2::et(amt = 0.1 * 0.58 * 70, cmt = "a_lumen_tcpm") |>
+    rxode2::et(seq(0, 80, by = 0.5))
+)
+
+# 4. Oral cyfluthrin 0.03 mg/kg (40% cis, 60% trans)
+s_ocyf <- run_adult(
+  rxode2::et(amt = 0.03 * 0.40 * 70, cmt = "a_lumen_ccyf") |>
+    rxode2::et(amt = 0.03 * 0.60 * 70, cmt = "a_lumen_tcyf") |>
+    rxode2::et(seq(0, 48, by = 0.5))
+)
+
+# 5. Inhalation cyfluthrin 0.000160 mg/L for 0.5 h
+p_icyf <- base_p
+p_icyf["conc_air_cyf"] <- 0.000160
+p_icyf["inhale_dur"] <- 0.5
+s_icyf <- run_adult(rxode2::et(seq(0, 24, by = 0.1)), p_icyf)
+
+# 6. Dermal cypermethrin 31 mg for 8 h
+p_dcpm <- base_p
+p_dcpm["dose_dermal_cpm"] <- 31.0
+p_dcpm["dermal_dur"] <- 8.0
+s_dcpm <- run_adult(rxode2::et(seq(0, 100, by = 0.5)), p_dcpm)
+
+# Collect curves matching the 5 published rows of Figure A2 (14 panels) plus inhalation CYF
+extract_curve <- function(sim, vars, labels, panel_group, t_min) {
+  do.call(rbind, Map(function(v, lbl) {
+    df <- sim[sim$time >= t_min, c("time", v)]
+    data.frame(
+      PanelGroup = panel_group,
+      Metabolite = lbl,
+      Time = df$time,
+      Predicted = df[[v]],
+      stringsAsFactors = FALSE
+    )
+  }, vars, labels))
+}
+
+curves_figA2 <- rbind(
+  extract_curve(s_odlm, c("Curine_3pba", "Curine_dbca"), c("3PBA", "DBCA"),
+                "Oral deltamethrin (ug/L)", 2),
+  extract_curve(s_oprm, c("Curine_3pba", "Curine_dccac", "Curine_dccat"),
+                c("3PBA", "cis-DCCA", "trans-DCCA"), "Oral permethrin (ug/L)", 1.5),
+  extract_curve(s_ocpm, c("Curine_3pba", "Curine_dccac", "Curine_dccat"),
+                c("3PBA", "cis-DCCA", "trans-DCCA"), "Oral cypermethrin (ug/L)", 1.5),
+  extract_curve(s_ocyf, c("Rurine_dccac", "Rurine_fpba", "Rurine_dccat"),
+                c("cis-DCCA", "FPBA", "trans-DCCA"), "Oral cyfluthrin (ug/h)", 1),
+  extract_curve(s_dcpm, c("Rurine_3pba", "Rurine_dccac", "Rurine_dccat"),
+                c("3PBA", "cis-DCCA", "trans-DCCA"), "Dermal cypermethrin (ug/h)", 2),
+  extract_curve(s_icyf, c("Rurine_dccac", "Rurine_fpba", "Rurine_dccat"),
+                c("cis-DCCA", "FPBA", "trans-DCCA"), "Inhalation cyfluthrin (ug/h)", 1.5)
+)
+
+obs_figA2 <- tk_obs |>
+  dplyr::mutate(
+    PanelGroup = dplyr::case_when(
+      Compound == "DLM" & Exposure == "Oral"       ~ "Oral deltamethrin (ug/L)",
+      Compound == "PRM" & Exposure == "Oral"       ~ "Oral permethrin (ug/L)",
+      Compound == "CPM" & Exposure == "Oral"       ~ "Oral cypermethrin (ug/L)",
+      Compound == "CYF" & Exposure == "Oral"       ~ "Oral cyfluthrin (ug/h)",
+      Compound == "CPM" & Exposure == "Dermal"     ~ "Dermal cypermethrin (ug/h)",
+      Compound == "CYF" & Exposure == "Inhalation" ~ "Inhalation cyfluthrin (ug/h)"
+    )
+  )
+
+ggplot(curves_figA2, aes(x = Time, y = Predicted)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(data = obs_figA2, aes(x = Time, y = value), size = 1.6) +
+  facet_wrap(~ PanelGroup + Metabolite, scales = "free", ncol = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Urinary concentration (ug/L) or excretion rate (ug/h)",
+    title = "Figure A2 -- Human toxicokinetic verification across pyrethroids and routes",
+    caption = "Replicates Figure A2 of Hsieh and Kwok (2025) plus the inhalation cyfluthrin scenario from 7_verification.R."
+  ) +
+  theme_bw(base_size = 9)
+```
+
+```{r tk-ratios}
+vr <- function(sim, comp, expo, dose, meta, var) {
+  obs <- subset(tk_obs, Compound == comp & Exposure == expo &
+                  abs(Dose - dose) < 1e-9 & Metabolite == meta)
+  idx <- vapply(obs$Time, function(tt) which.min(abs(sim$time - tt)), integer(1))
+  stopifnot(max(abs(sim$time[idx] - obs$Time)) < 1e-6)
+  data.frame(
+    Compound = comp, Exposure = expo, Metabolite = meta,
+    Time = obs$Time, observed = obs$value, predicted = sim[[var]][idx],
+    ratio = sim[[var]][idx] / obs$value
+  )
+}
+
+all_vr <- rbind(
+  vr(s_odlm, "DLM", "Oral", 0.01, "DBCA", "Curine_dbca"),
+  vr(s_odlm, "DLM", "Oral", 0.01, "3PBA", "Curine_3pba"),
+  vr(s_oprm, "PRM", "Oral", 0.1, "cis-DCCA", "Curine_dccac"),
+  vr(s_oprm, "PRM", "Oral", 0.1, "trans-DCCA", "Curine_dccat"),
+  vr(s_oprm, "PRM", "Oral", 0.1, "3PBA", "Curine_3pba"),
+  vr(s_ocpm, "CPM", "Oral", 0.1, "3PBA", "Curine_3pba"),
+  vr(s_ocpm, "CPM", "Oral", 0.1, "cis-DCCA", "Curine_dccac"),
+  vr(s_ocpm, "CPM", "Oral", 0.1, "trans-DCCA", "Curine_dccat"),
+  vr(s_ocyf, "CYF", "Oral", 0.03, "cis-DCCA", "Rurine_dccac"),
+  vr(s_ocyf, "CYF", "Oral", 0.03, "trans-DCCA", "Rurine_dccat"),
+  vr(s_ocyf, "CYF", "Oral", 0.03, "FPBA", "Rurine_fpba"),
+  vr(s_icyf, "CYF", "Inhalation", 0.000160, "FPBA", "Rurine_fpba"),
+  vr(s_icyf, "CYF", "Inhalation", 0.000160, "cis-DCCA", "Rurine_dccac"),
+  vr(s_icyf, "CYF", "Inhalation", 0.000160, "trans-DCCA", "Rurine_dccat"),
+  vr(s_dcpm, "CPM", "Dermal", 31, "cis-DCCA", "Rurine_dccac"),
+  vr(s_dcpm, "CPM", "Dermal", 31, "trans-DCCA", "Rurine_dccat"),
+  vr(s_dcpm, "CPM", "Dermal", 31, "3PBA", "Rurine_3pba")
+)
+
+vr_summary <- tibble::tibble(
+  Metric = c("Total TK observations", "Within 10-fold (%)", "Within 3-fold (%)", "Within 2-fold (%)"),
+  Achieved = c(
+    nrow(all_vr),
+    round(100 * mean(all_vr$ratio <= 10 & all_vr$ratio >= 0.1), 1),
+    round(100 * mean(all_vr$ratio <= 3  & all_vr$ratio >= 1 / 3), 1),
+    round(100 * mean(all_vr$ratio <= 2  & all_vr$ratio >= 0.5), 1)
+  ),
+  Paper_Section_3_2 = c("136", "99%", "~75%", "65%")
+) |>
+  dplyr::rename(
+    "Verification metric" = Metric,
+    "Packaged model" = Achieved,
+    "Paper Section 3.2" = Paper_Section_3_2
+  )
+
+knitr::kable(vr_summary, caption = "Human TK verification performance across all six exposure scenarios (136 unique observations).")
+
+# Deterministic structural gate: >95% within 10-fold, >75% within 3-fold, >65% within 2-fold
+stopifnot(
+  nrow(all_vr) == 136L,
+  mean(all_vr$ratio <= 10 & all_vr$ratio >= 0.1) > 0.95,
+  mean(all_vr$ratio <= 3  & all_vr$ratio >= 1 / 3) > 0.75,
+  mean(all_vr$ratio <= 2  & all_vr$ratio >= 0.5) > 0.65
+)
+```
+
+## Exact mass balance and steady-state reverse-dosimetry identity
+
+Two deterministic structural checks confirm internal consistency of the 122-state
+ODE system:
+
+1. **Mass balance:** for any oral bolus, `Amass_<isomer>` (the sum of lumen, GI,
+   all tissue compartments, plasma, faeces, exhaled air, and total metabolised
+   amount) must remain equal to the administered dose across the entire horizon.
+2. **Steady-state reverse-dosimetry identity:** under repeated daily oral dosing of
+   deltamethrin (0.01 mg/kg/day = 0.7 mg/day in a 70 kg adult), the steady-state
+   24-h cumulative urinary excretion of DBCA and 3PBA must match the paper's
+   algebraic steady-state reverse-dosimetry equation (`gPYR_analytic_ss.model`),
+   `A_uri_24h = Dose * (KA / (KA + KFec)) * fmet * (MW_met / MW_dlm)`.
+
+```{r mass-balance-ss}
+# 1. Exact mass balance on oral deltamethrin (0.7 mg) and oral permethrin (2.8 mg cis, 4.2 mg trans)
+mb_tab <- tibble::tibble(
+  Isomer = c("Deltamethrin", "cis-Permethrin", "trans-Permethrin"),
+  Dose_mg = c(0.7, 2.8, 4.2),
+  Min_Amass = c(min(s_odlm$Amass_dlm[-1]), min(s_oprm$Amass_cprm[-1]), min(s_oprm$Amass_tprm[-1])),
+  Max_Amass = c(max(s_odlm$Amass_dlm[-1]), max(s_oprm$Amass_cprm[-1]), max(s_oprm$Amass_tprm[-1]))
+) |>
+  dplyr::mutate(Max_abs_err = pmax(abs(Min_Amass - Dose_mg), abs(Max_Amass - Dose_mg)))
+
+knitr::kable(
+  mb_tab |>
+    dplyr::rename(
+      "Isomer" = Isomer,
+      "Dose (mg)" = Dose_mg,
+      "Min Amass (mg)" = Min_Amass,
+      "Max Amass (mg)" = Max_Amass,
+      "Max abs error (mg)" = Max_abs_err
+    ),
+  digits = 6,
+  caption = "Mass conservation across oral verification runs."
+)
+stopifnot(all(mb_tab$Max_abs_err < 1e-4))
+
+# 2. Repeated daily oral deltamethrin (0.7 mg q24h x 120 days) vs gPYR_analytic_ss.model
+ev_ss <- rxode2::et(amt = 0.7, cmt = "a_lumen_dlm", ii = 24, until = 24 * 119) |>
+  rxode2::et(c(24 * 119, 24 * 120))
+ev_ss$WT <- 70
+s_ss <- rxode2::rxSolve(ui, params = base_p, events = ev_ss, atol = 1e-12, rtol = 1e-10, maxsteps = 1e6) |>
+  as.data.frame()
+d_dbca <- diff(s_ss$a_urine_dbca)
+d_3pba <- diff(s_ss$a_urine_3pba)
+d_met  <- diff(s_ss$a_metabolized_dlm)
+d_exh  <- diff(s_ss$a_exhaled_dlm)
+f_abs_dlm <- 1.51 / (1.51 + 0.59)
+ss_dbca_analytic <- 0.7 * f_abs_dlm * 0.73 * (297.97 / 505.2)
+ss_3pba_analytic <- 0.7 * f_abs_dlm * 0.15 * (214.22 / 505.2)
+ss_dbca_from_met <- d_met * 0.73 * (297.97 / 505.2)
+ss_3pba_from_met <- d_met * 0.15 * (214.22 / 505.2)
+
+ss_cmp <- tibble::tibble(
+  Metabolite = c("DBCA", "3PBA"),
+  ODE_24h_mg = c(d_dbca, d_3pba),
+  Stoich_from_dMet_mg = c(ss_dbca_from_met, ss_3pba_from_met),
+  Analytic_SS_mg = c(ss_dbca_analytic, ss_3pba_analytic),
+  Diff_vs_Analytic_pct = 100 * (c(d_dbca, d_3pba) - c(ss_dbca_analytic, ss_3pba_analytic)) /
+    c(ss_dbca_analytic, ss_3pba_analytic)
+) |>
+  dplyr::rename(
+    "Metabolite" = Metabolite,
+    "ODE 24-h urine (mg)" = ODE_24h_mg,
+    "Stoichiometric from dMet (mg)" = Stoich_from_dMet_mg,
+    "Analytic SS (mg)" = Analytic_SS_mg,
+    "Diff vs Analytic (%)" = Diff_vs_Analytic_pct
+  )
+knitr::kable(ss_cmp, digits = 5,
+             caption = "Day-120 daily urinary excretion: full ODE PBPK vs gPYR_analytic_ss.model (the ~2.3% shortfall reflects ~2.1% pulmonary exhalation omitted by the algebraic reduction).")
+# Exact stoichiometry against metabolised parent (<0.1%) and close agreement with algebraic SS (<3%)
+stopifnot(
+  max(abs(c(d_dbca / ss_dbca_from_met - 1, d_3pba / ss_3pba_from_met - 1))) < 1e-3,
+  max(abs(c(d_dbca / ss_dbca_analytic - 1, d_3pba / ss_3pba_analytic - 1))) < 0.03,
+  d_exh > 0
+)
+```
+
+## Figure 8: Pediatric MOE and unit-consistent MOIE risk assessment
+
+Using the Table A4 truncated-normal parameter uncertainty distributions and the
+Section 3.4 geometric-mean exposure intakes (`n = 100` Monte Carlo draws per
+compound, matching the authors' `.mtc.in` files), we simulate 0-24 h plasma and
+brain profiles in the highest-exposure pediatric life stages (6-year-old for
+deltamethrin; 1-year-old for permethrin, cyfluthrin, and cypermethrin) and compute
+oral MOEs and unit-consistent internal MOIEs (converting model outputs from mg/L to
+ng/mL or ng/g by multiplying by 1000 to match the rat systemic POD units in Section
+3.4).
+
+```{r figure-8-moie, fig.width = 7.5, fig.height = 4.8}
+set.seed(20250316)
+
+rtruncnorm <- function(n, sd, bound) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n * 2, mean = 0, sd = sd)
+    out <- c(out, x[abs(x) <= bound])
+  }
+  out[seq_len(n)]
+}
+
+make_mc_params <- function(stage_row, n = 100L) {
+  p0 <- base_p
+  stage_cols <- c("hct", "fv_blood", "fv_fat", "fv_brain", "fv_liver", "fv_rapid",
+                  "fv_gut", "tidal_vol", "dead_space", "breath_freq",
+                  "fq_fat", "fq_brain", "fq_liver", "fq_slow")
+  for (nm in stage_cols) p0[nm] <- stage_row[[nm]]
+  pmat <- as.data.frame(matrix(rep(p0, each = n), nrow = n))
+  names(pmat) <- names(p0)
+
+  # Table A4 truncated-normal log-scale uncertainty multipliers
+  u_fu   <- exp(rtruncnorm(n, 0.1, 0.2))
+  u_pbrn <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_pfat <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_pgi  <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_pliv <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_prp  <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_psp  <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_pve  <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_pab  <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_paf  <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_pasp <- exp(rtruncnorm(n, 0.3, 0.9))
+  u_cll  <- exp(rtruncnorm(n, 0.4, 1.2))
+  u_clg  <- exp(rtruncnorm(n, 0.4, 1.2))
+  u_ka   <- exp(rtruncnorm(n, 0.4, 1.2))
+  u_kfec <- exp(rtruncnorm(n, 0.4, 1.2))
+
+  pmat$fu_plasma <- pmat$fu_plasma * u_fu
+  pmat$pc_rapid  <- pmat$pc_rapid  * u_prp
+  pmat$pc_slow   <- pmat$pc_slow   * u_psp
+  pmat$cl_gi_tprm <- pmat$cl_gi_tprm * u_clg
+  for (s in c("dlm", "ccyf", "tcyf", "ccpm", "tcpm", "cprm", "tprm")) {
+    pmat[[paste0("pc_brain_", s)]] <- pmat[[paste0("pc_brain_", s)]] * u_pbrn
+    pmat[[paste0("pc_fat_", s)]]   <- pmat[[paste0("pc_fat_", s)]]   * u_pfat
+    pmat[[paste0("pc_gut_", s)]]   <- pmat[[paste0("pc_gut_", s)]]   * u_pgi
+    pmat[[paste0("pc_liver_", s)]] <- pmat[[paste0("pc_liver_", s)]] * u_pliv
+    pmat[[paste0("pc_ve_", s)]]    <- pmat[[paste0("pc_ve_", s)]]    * u_pve
+    pmat[[paste0("pa_brain_", s)]] <- pmat[[paste0("pa_brain_", s)]] * u_pab
+    pmat[[paste0("pa_fat_", s)]]   <- pmat[[paste0("pa_fat_", s)]]   * u_paf
+    pmat[[paste0("pa_slow_", s)]]  <- pmat[[paste0("pa_slow_", s)]]  * u_pasp
+    pmat[[paste0("cl_liv_", s)]]   <- pmat[[paste0("cl_liv_", s)]]   * u_cll
+    pmat[[paste0("ka_", s)]]       <- pmat[[paste0("ka_", s)]]       * u_ka
+    pmat[[paste0("kfec_", s)]]     <- pmat[[paste0("kfec_", s)]]     * u_kfec
+  }
+  pmat$id <- seq_len(n)
+  pmat
+}
+
+sim_ped_mc <- function(stage_row, gm_dose, gsd_dose, cmts, frac, n = 100L) {
+  doses_mgkg <- rlnorm(n, meanlog = log(gm_dose), sdlog = log(gsd_dose))
+  p_df <- make_mc_params(stage_row, n = n)
+  wt <- stage_row$WT
+  dose_rows <- do.call(rbind, Map(function(cm, fr) {
+    data.frame(id = seq_len(n), time = 0, evid = 1L, cmt = cm,
+               amt = doses_mgkg * fr * wt, WT = wt, stringsAsFactors = FALSE)
+  }, cmts, frac))
+  obs_times <- seq(0, 24, by = 0.25)
+  obs_rows <- tidyr::crossing(id = seq_len(n), time = obs_times) |>
+    dplyr::mutate(evid = 0L, cmt = cmts[1], amt = NA_real_, WT = wt)
+  ev <- dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  sim <- rxode2::rxSolve(ui, params = p_df, events = ev, atol = 1e-13, rtol = 1e-9) |>
+    as.data.frame()
+  list(sim = sim, doses_mgkg = doses_mgkg)
+}
+
+trapz <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+summarise_moie <- function(mc_out, label, cpls_col, cbrn_col, bmdl, pod_pcmax, pod_bcmax, pod_pauc, pod_bauc) {
+  by_id <- mc_out$sim |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(
+      cpls_max = max(.data[[cpls_col]]) * 1000,
+      cbrn_max = max(.data[[cbrn_col]]) * 1000,
+      cpls_auc = trapz(time, .data[[cpls_col]]) * 1000,
+      cbrn_auc = trapz(time, .data[[cbrn_col]]) * 1000,
+      .groups = "drop"
+    )
+  tibble::tibble(
+    Compound = label,
+    Metric = rep(c("Oral dose", "Plasma Cmax", "Plasma AUC", "Brain Cmax", "Brain AUC"), each = nrow(by_id)),
+    MOE = c(
+      bmdl / mc_out$doses_mgkg,
+      pod_pcmax / by_id$cpls_max,
+      pod_pauc  / by_id$cpls_auc,
+      pod_bcmax / by_id$cbrn_max,
+      pod_bauc  / by_id$cbrn_auc
+    )
+  )
+}
+
+st_6y <- phys_stages[phys_stages$stage == "6-year-old", ]
+st_1y <- phys_stages[phys_stages$stage == "1-year-old", ]
+
+mc_dlm <- sim_ped_mc(st_6y, 3.83e-5, 1.09, "a_lumen_dlm", 1.0, n = 100L)
+mc_prm <- sim_ped_mc(st_1y, 2.25e-3, 1.13, c("a_lumen_cprm", "a_lumen_tprm"), c(0.40, 0.60), n = 100L)
+mc_cyf <- sim_ped_mc(st_1y, 6.79e-5, 1.11, c("a_lumen_ccyf", "a_lumen_tcyf"), c(0.40, 0.60), n = 100L)
+mc_cpm <- sim_ped_mc(st_1y, 2.25e-4, 1.13, c("a_lumen_ccpm", "a_lumen_tcpm"), c(0.42, 0.58), n = 100L)
+
+moie_df <- dplyr::bind_rows(
+  summarise_moie(mc_dlm, "Deltamethrin",       "Cplasma_dlm",  "Cbrain_dlm",  1.79,  118.2,   34.0,  1174.1,  475.0),
+  summarise_moie(mc_cyf, "cis-Cyfluthrin",     "Cplasma_ccyf", "Cbrain_ccyf", 1.22,   32.18,   9.26,  319.8,  129.4),
+  summarise_moie(mc_cyf, "trans-Cyfluthrin",   "Cplasma_tcyf", "Cbrain_tcyf", 1.22,   48.3,   13.9,   479.8,  194.1),
+  summarise_moie(mc_prm, "cis-Permethrin",     "Cplasma_cprm", "Cbrain_cprm", 39.17, 1605.5, 459.8, 15822.6, 6400.0),
+  summarise_moie(mc_prm, "trans-Permethrin",   "Cplasma_tprm", "Cbrain_tprm", 39.17,  503.0, 143.8,  4926.1, 1996.4),
+  summarise_moie(mc_cpm, "cis-Cypermethrin",   "Cplasma_ccpm", "Cbrain_ccpm", 5.48,  152.2,   43.7,  1510.8,  611.2),
+  summarise_moie(mc_cpm, "trans-Cypermethrin", "Cplasma_tcpm", "Cbrain_tcpm", 5.48,  210.4,   60.5,  2087.9,  845.7)
+) |>
+  dplyr::mutate(
+    Metric = factor(Metric, levels = c("Oral dose", "Brain Cmax", "Brain AUC", "Plasma Cmax", "Plasma AUC")),
+    Compound = factor(Compound, levels = c(
+      "Deltamethrin", "cis-Cyfluthrin", "trans-Cyfluthrin",
+      "cis-Permethrin", "trans-Permethrin", "cis-Cypermethrin", "trans-Cypermethrin"
+    ))
+  )
+
+ggplot(moie_df, aes(x = Compound, y = MOE, fill = Compound)) +
+  geom_violin(scale = "width", trim = FALSE) +
+  facet_grid(~ Metric) +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Unit-consistent MOE / MOIE",
+    title = "Figure 8 (unit-consistent) -- Pediatric MOE and internal-dose MOIE distributions",
+    caption = "Replicates Figure 8 of Hsieh and Kwok (2025) after converting human Cplasma/Cbrain from mg/L to ng/mL (x1000) to match rat POD units."
+  ) +
+  theme_bw(base_size = 9) +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), legend.position = "bottom")
+```
+
+```{r moie-summary}
+moie_tab <- moie_df |>
+  dplyr::group_by(Compound, Metric) |>
+  dplyr::summarise(Median = median(MOE), P05 = quantile(MOE, 0.05), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = Metric, values_from = Median, id_cols = Compound)
+
+knitr::kable(moie_tab, digits = 0,
+             caption = "Median unit-consistent pediatric MOE and MOIE across 100 Monte Carlo draws.")
+
+# Wide cohort-robust risk gate: all median oral MOEs exceed the paper's 1e4 threshold.
+oral_meds <- moie_df |>
+  dplyr::filter(Metric == "Oral dose") |>
+  dplyr::group_by(Compound) |>
+  dplyr::summarise(med = median(MOE), .groups = "drop")
+stopifnot(all(oral_meds$med > 1e4))
+```
+
+# PKNCA validation
+
+We run `PKNCA` on single-dose deltamethrin oral exposures (`0.01 mg/kg` = 0.7 mg in
+the 70 kg adult reference and 0.216 mg in the 21.6 kg 6-year-old child) to summarize
+typical-value plasma (`Cc`, mg/L) and target-tissue brain (`Cbrain_dlm`, mg/L)
+exposure metrics (`Cmax`, `Tmax`, `AUC0-24`). Hsieh and Kwok (2025) do not tabulate
+human parent-compound NCA parameters (they report rat POD NCA values from Song et al.
+2019 and human urinary-metabolite TK verification plots in Figure A2), so this table
+provides a reproducible NCA reference for the packaged human model.
+
+```{r pknca}
+# Build two disjoint single-subject cohorts (Adult 70 kg vs 6-year-old 21.6 kg)
+ev_adult <- rxode2::et(amt = 0.01 * 70, cmt = "a_lumen_dlm") |>
+  rxode2::et(seq(0, 24, by = 0.1)) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L, WT = 70, treatment = "Adult (70 kg, 0.01 mg/kg)")
+
+ev_child <- rxode2::et(amt = 0.01 * 21.6, cmt = "a_lumen_dlm") |>
+  rxode2::et(seq(0, 24, by = 0.1)) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 2L, WT = 21.6, treatment = "6-year-old (21.6 kg, 0.01 mg/kg)")
+
+# Solve each life stage with its matching physiology
+p_6y_vec <- base_p
+for (nm in c("hct", "fv_blood", "fv_fat", "fv_brain", "fv_liver", "fv_rapid",
+             "fv_gut", "tidal_vol", "dead_space", "breath_freq",
+             "fq_fat", "fq_brain", "fq_liver", "fq_slow")) {
+  p_6y_vec[nm] <- st_6y[[nm]]
+}
+
+s_nca_adult <- rxode2::rxSolve(ui, params = base_p, events = ev_adult,
+                               keep = "treatment", atol = 1e-13, rtol = 1e-10) |>
+  as.data.frame()
+if (is.null(s_nca_adult$id)) s_nca_adult$id <- 1L
+
+s_nca_child <- rxode2::rxSolve(ui, params = p_6y_vec, events = ev_child,
+                               keep = "treatment", atol = 1e-13, rtol = 1e-10) |>
+  as.data.frame()
+if (is.null(s_nca_child$id)) s_nca_child$id <- 2L
+
+sim_all <- dplyr::bind_rows(s_nca_adult, s_nca_child)
+events_all <- dplyr::bind_rows(ev_adult, ev_child)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+stopifnot(all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# PKNCA on plasma Cc (converted to ng/mL = mg/L * 1000 for readable scale)
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id, time, Cc = pmax(Cc, 0) * 1000, treatment)
+
+# Defensive time-zero guarantee
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events_all |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast) |>
+  dplyr::rename(
+    "Life stage" = treatment,
+    "Plasma Cmax (ng/mL)" = cmax,
+    "Plasma Tmax (h)" = tmax,
+    "Plasma AUC0-24 (ng*h/mL)" = auclast
+  )
+
+knitr::kable(nca_wide, digits = 3,
+             caption = "PKNCA summary for single oral 0.01 mg/kg deltamethrin (adult vs 6-year-old child).")
+```
+
+# Assumptions and deviations
+
+* **Author code repository URL.** The published Data Availability Statement lists
+  `https://github.com/nanhung/toxics-13-00216` (HTTP 404); the authors' public
+  repository carrying the manuscript LaTeX source (`toxics-3511523.tex`), GNU MCSim
+  models (`MCSim/gPYR_pbk.model`, `MCSim/gPYR_analytic_ss.model`), simulation inputs,
+  and human verification dataset (`data/TKData.csv`) is
+  `https://github.com/nanhung/toxics-3511523` (commit `321012e`). Every model
+  equation and parameter value not printed in the main article tables is sourced
+  directly from that repository.
+* **Difference between Table A3 and `MCSim/gPYR_pbk.model` for *trans*-permethrin -> 3PBA.**
+  Table A3 reports `transPRM_3PBA = 0.85` (and `gPYR_pbk.model` declares `tPM_3PBA = 0.85`),
+  but line 958 of `MCSim/gPYR_pbk.model` multiplies `dt(AMET[6])` (*trans*-permethrin
+  metabolism) by `cPM_3PBA` (`0.37`) rather than `tPM_3PBA`. Because the authors'
+  published Figure A2 and verification metrics were generated by the executable code
+  as written, the packaged model preserves line 958 verbatim (and omits the unused
+  `0.85` parameter from `ini()`). Using `0.85` would roughly double predicted 3PBA
+  concentrations after oral permethrin (from 1189 to 2349 ug/L at 1.5 h vs 1200 ug/L
+  observed).
+* **Unit conversion and swapped PODs in the authors' Figure 8 script (`Rscripts/6_fig_moie.R`).**
+  In `gPYR_pbk.model`, parent plasma (`CPLS`) and brain (`CBRN`) concentrations are
+  in mg/L (= ug/mL = 1000 ng/mL), whereas the rat systemic points of departure in
+  Section 3.4 are in ng/mL and ng/g. `Rscripts/6_fig_moie.R` divides the ng/mL rat
+  PODs directly by the mg/L human outputs without multiplying by 1000, inflating the
+  plotted Figure 8 MOIEs by 1000-fold; lines 173-174 also transpose the *cis*-cypermethrin
+  Brain Cmax POD (43.7 ng/g) and Plasma AUC POD (1510.8 ng*h/mL), producing the
+  anomalous upper outlier in Figure 8. The packaged model outputs exact mg/L matching
+  `gPYR_pbk.model`, and the Figure 8 replication chunk above converts to ng/mL
+  (`* 1000`) and restores the Section 3.4 *cis*-cypermethrin PODs so the MOIEs are
+  dimensionally consistent.
+* **Figure A2 verification script details.** In `Rscripts/7_verification.R`, the
+  inhalation cyfluthrin ggplot object (`p5`) was overwritten by dermal cypermethrin
+  (also assigned to `p5`), so inhalation cyfluthrin was included in the 10-/3-/2-fold
+  accuracy statistics but omitted from the printed Figure A2; the script also labels
+  the oral urinary concentration axes `mg/l` instead of `ug/L` and includes
+  `oDLM_3PBA` twice in the ratio summary. All six experiments and 136 unique
+  observations are plotted and evaluated here with corrected `ug/L` units.
+* **Deterministic `ini()` with external Monte Carlo uncertainty.** Consistent with
+  `Mallick_2020_pyrethroids_pbpk`, `ini()` encodes all 145 literature parameters as
+  `fixed()` deterministic values without popPK etas; the 15 Table A4 truncated-normal
+  parameter uncertainty multipliers are applied externally via `rxSolve(params = ...)`
+  in the Figure 8 chunk above.
+* **Upstream rat PBK model and algebraic steady-state script not duplicated.** The
+  rat PBK model invoked in Section 2.8 (`Rscripts/rat_pbk_sim/model.R`) is the
+  unmodified Song et al. (2019) model used only to convert rat oral BMDLs into rat
+  internal PODs; the NHANES reverse-dosimetry script (`MCSim/gPYR_analytic_ss.model`)
+  is the algebraic steady-state reduction of `gPYR_pbk.model`, verified directly
+  against the full ODE model above.
+* **Errata check.** PubMed (PMID 40137543) and CrossRef (`10.3390/toxics13030216`)
+  were checked on 2026-12-21; no published erratum or correction notice was found.

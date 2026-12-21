@@ -8400,6 +8400,8 @@ navbar:
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Pyrazinamide pbpk (Ramachandran 2023)"
         href: articles/Ramachandran_2023_tuberculosis_eptb_pbpk.html
+      - text: "Pyrethroids pbpk (Hsieh 2025)"
+        href: articles/Hsieh_2025_pyrethroids.html
       - text: "Pyrethroids pbpk (Mallick 2020)"
         href: articles/Mallick_2020_pyrethroids.html
       - text: "Pyrimethamine (Karunajeewa 2009)"
@@ -12765,6 +12767,7 @@ articles:
   - articles/Hosseini_2024_flt3lfc
   - articles/HourcadePotelleret_2014_trastuzumab
   - articles/Howden_2025_antisecretory_mbma
+  - articles/Hsieh_2025_pyrethroids
   - articles/Hu_2014_bapineuzumab
   - articles/Hu_2017_peginterferon_beta_1a
   - articles/Hu_2019_coptisine_rat

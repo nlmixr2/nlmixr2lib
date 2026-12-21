@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hsieh 2025 pyrethroids multi-route life-stage PBPK model ([doi:10.3390/toxics13030216](https://doi.org/10.3390/toxics13030216)) -- human 7-isomer mixture (deltamethrin, cis-/trans-cyfluthrin, cis-/trans-cypermethrin, cis-/trans-permethrin) plus 5 shared urinary metabolites (3PBA, FPBA, DBCA, cis-DCCA, trans-DCCA) across oral, IV, dermal and inhalation routes, verified against human toxicokinetic profiles and applied to NHANES 1999-2016 pediatric risk assessment.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
