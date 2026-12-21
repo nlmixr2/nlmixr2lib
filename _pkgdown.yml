@@ -2394,6 +2394,8 @@ navbar:
         href: articles/Harada_2025_cyanide_pbpk.html
       - text: "Cyclophosphamide (Ahmed 2020)"
         href: articles/Ahmed_2020_cyclophosphamide.html
+      - text: "Cyclophosphamide (Hong 2025)"
+        href: articles/Hong_2025_cyclophosphamide.html
       - text: "Cyclophosphamide (Jaber 2023)"
         href: articles/Jaber_2023_cyclophosphamide.html
       - text: "Cyclophosphamide mouse (Campagne 2019)"
@@ -12747,6 +12749,7 @@ articles:
   - articles/Hong_2015_moxifloxacin
   - articles/Hong_2016_pregabalin
   - articles/Hong_2019_evofosfamide
+  - articles/Hong_2025_cyclophosphamide
   - articles/Hong_2025_datopotamab
   - articles/Hong_2026_datopotamab_exposure_response
   - articles/Hood_2021_medi7836
