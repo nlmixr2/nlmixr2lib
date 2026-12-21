@@ -2096,6 +2096,8 @@ navbar:
         href: articles/AbdRahman_2020_chloroquine.html
       - text: "Cholecalciferol (Lang 2023)"
         href: articles/Lang_2023_cholecalciferol.html
+      - text: "Cholecalciferol (Shadid 2025)"
+        href: articles/Shadid_2025_cholecalciferol.html
       - text: "Cholecalciferol (Tuey 2024)"
         href: articles/Tuey_2024_cholecalciferol.html
       - text: "Cholecalciferol part1 (Lang 2023)"
@@ -14220,6 +14222,7 @@ articles:
   - articles/Setiawan_2023_ampicillin_sulbactam
   - articles/Seurat_2020_cetuximab_drugM_tgi
   - articles/Sexton_2024_lanadelumab_qsp
+  - articles/Shadid_2025_cholecalciferol
   - articles/Shah_2012_mAb_PBPK
   - articles/Shah_2019_cefotiam
   - articles/Shah_2023_benzylpenicillin
