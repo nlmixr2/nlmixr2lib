@@ -2798,6 +2798,8 @@ navbar:
         href: articles/Wiczling_2016_dexmedetomidine.html
       - text: "Dexmedetomidine piglet (Ezzati 2014)"
         href: articles/Ezzati_2014_dexmedetomidine_piglet.html
+      - text: "Dexmedetomidine rat (Sato 2025)"
+        href: articles/Sato_2025_dexmedetomidine_rat.html
       - text: "Dextroamphetamine (Castelli 2022)"
         href: articles/Castelli_2022_dextroamphetamine.html
       - text: "Dextromethorphan (Rezaee 2025)"
@@ -14160,6 +14162,7 @@ articles:
   - articles/Sathe_2025_sacituzumab
   - articles/Sathe_2025b_sacituzumab_exposure_response
   - articles/Sato_2024_sglt2_hba1c_mbma
+  - articles/Sato_2025_dexmedetomidine_rat
   - articles/Sato_2025_midazolam_rat
   - articles/Savelieva_2015_panobinostat
   - articles/Savic_2010_warfarin
