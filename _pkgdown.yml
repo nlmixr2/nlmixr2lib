@@ -9596,6 +9596,8 @@ navbar:
         href: articles/Srivastava_2016_amikacin.html
       - text: "Streptomycin mrsa ph73 (Srivastava 2016)"
         href: articles/Srivastava_2016_amikacin.html
+      - text: "SuccinylatedGelatin (Balan 2025)"
+        href: articles/Balan_2025_succinylatedGelatin.html
       - text: "Sucrose rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Sudapyridine (Kong 2025)"
@@ -11705,6 +11707,7 @@ articles:
   - articles/Baklouti_2021_iohexol_dog
   - articles/Baklouti_2026_amoxicillin
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
+  - articles/Balan_2025_succinylatedGelatin
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
   - articles/Bamgboye_2026_topiramate
