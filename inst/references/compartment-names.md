@@ -7994,6 +7994,13 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
   - `6-AM`, `6-acetylmorphine` -- common alternative names in the opioid literature.
 - **Example models:** `Cai_2025_diamorphine.R` (integrated diamorphine + 6-MAM + morphine popPK; `central_6mam`, `Cc_6mam`, `lkel_6mam`, `propSd_6mam`).
 
+### npa (**canonical N-pentanoic acid metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** N-pentanoic acid (NPA) metabolite of the 5-fluoropentyl synthetic cannabinoid cumyl-5F-P7AICA, formed by oxidative defluorination of the terminal fluoropentyl chain to a carboxylic acid (parent MW 367.5, metabolite MW 379.5). The suffix names the specific carboxylic-acid metabolite tracked alongside its parent in a toxicokinetic model, not a general pentanoic-acid conjugate.
+- **Source aliases:**
+  - `NPA`, `M` (metabolite subscript, e.g. CLM / VPM / QM / VM) -- Walle 2025 Table 2 and SI differential equations.
+- **Example models:** `Walle_2025_cumyl5FP7AICA_pig.R` (founding example; `central_npa`, `peripheral1_npa`, `Cc_npa`, `lcl_npa`, `lvp_npa`, `lq_npa`, `propSd_npa`, `addSd_npa`; NPA central volume fixed to the parent central volume).
+
 ### gluc (**canonical glucuronide phase-II conjugate suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Phase-II glucuronide conjugate suffix (Allegaert 2015 paracetamol-glucuronide).

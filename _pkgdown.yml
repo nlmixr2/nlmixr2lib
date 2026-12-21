@@ -2386,6 +2386,8 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Crovalimab (Cosson 2025)"
         href: articles/Cosson_2025_crovalimab.html
+      - text: "Cumyl5FP7AICA pig (Walle 2025)"
+        href: articles/Walle_2025_cumyl5FP7AICA.html
       - text: "CyaaE7 (ParraGuillen 2013)"
         href: articles/ParraGuillen_2013_tumor_immunotherapy.html
       - text: "Cyadox pkpd index (Yan 2017)"
@@ -14712,6 +14714,7 @@ articles:
   - articles/Wahlquist_2024_propofol
   - articles/Wald_2022_brexanolone
   - articles/Walker_2023_efzofitimod
+  - articles/Walle_2025_cumyl5FP7AICA
   - articles/Wallender_2021_piperaquine
   - articles/Walsh_2024_buprenorphine_opioidBlockade
   - articles/Wan_2022_colecalciferol
