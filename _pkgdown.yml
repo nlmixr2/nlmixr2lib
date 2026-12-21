@@ -7146,6 +7146,8 @@ navbar:
         href: articles/Chen_2024_nirmatrelvir_ritonavir.html
       - text: "Nirmatrelvir (Zhang 2024)"
         href: articles/Zhang_2024_nirmatrelvir.html
+      - text: "Nirmatrelvir qsp (Phan 2025)"
+        href: articles/Phan_2025_nirmatrelvir_qsp.html
       - text: "Nirsevimab (Clegg 2024)"
         href: articles/Clegg_2024_nirsevimab.html
       - text: "Nisin amikacin (Landersdorfer 2013)"
@@ -13932,6 +13934,7 @@ articles:
   - articles/Petrov_2024_romiplostim
   - articles/Pettersen_2009_pantoprazole
   - articles/Pfaffendorf_2026_fosmidomycin_clindamycin
+  - articles/Phan_2025_nirmatrelvir_qsp
   - articles/Phee_2019_colistin_fusidicAcid
   - articles/Philippe_2015_cyclosporine
   - articles/PichardoAlmarza_2017_simvastatin_qsp

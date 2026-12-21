@@ -1,0 +1,340 @@
+---
+title: "SARS-CoV-2 rebound after nirmatrelvir-ritonavir (Phan 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 rebound after nirmatrelvir-ritonavir (Phan 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Phan_2025_nirmatrelvir_qsp"))$reference`
+* Article: [J Virol 2025;99(3):e01623-24](https://doi.org/10.1128/jvi.01623-24)
+  (open access, PMC11915799).
+* Preprint: [bioRxiv 2024.09.13.613000](https://doi.org/10.1101/2024.09.13.613000).
+* Authors' MATLAB code: GitHub `tinphan-LANL` (the model ODEs, the fixed
+  constants, the population estimates `Pop_est` and the between-subject SDs
+  `SD_RE` are read from this code, which outranks the printed text).
+
+Phan et al. extended a target-cell-limited viral dynamic model of SARS-CoV-2 to
+explain why the virus rebounds in some people after a 5-day course of
+nirmatrelvir-ritonavir (N-R). Five ODE states describe the upper-respiratory-
+tract infection: uninfected target cells `target` are infected by free `virus`
+and enter an `eclipse` phase before becoming productively `infected`;
+interferon (assumed proportional to the number of infected cells) drives target
+cells into an antiviral `refractory` state and they return to susceptible as
+the infection resolves. An adaptive immune response raises the infected-cell
+death rate after its onset time `t*`. Nirmatrelvir is carried by a two-state
+oral PK sub-model (`depot`, `central`) and blocks viral production through an
+Emax effect `eff = emax * C / (C + EC50)`.
+
+```{r model}
+mod <- readModelDb("Phan_2025_nirmatrelvir_qsp")
+```
+
+Time is days since infection. The model solves the natural-history infection
+from `t = 0`; nirmatrelvir is given as events that dose `depot` twice daily, so
+the treatment start and duration are set in the event table rather than being
+model parameters. The dose amount is the authors' fixed absorbed-concentration
+scale `Chat = 6.25e3` nM: with the oral `depot`/`central` pair
+(`ka = 17.53`/day, `ke = 2.77`/day) a single dose of `Chat` into `depot` gives
+the closed-form concentration `Chat * ka/(ka - ke) * (exp(-ke t) - exp(-ka t))`
+of the paper's PK equation, and twice-daily dosing reproduces the multi-dose
+profile by superposition.
+
+# Population
+
+The model was fitted with Monolix 2023R1 to nasal-swab viral loads of 51
+nirmatrelvir-ritonavir-treated outpatients from the POSITIVES cohort, all
+vaccinated-and-boosted and infected with Omicron subvariants; 20 experienced
+virologic rebound and 31 did not. Swabs were self-collected about three times a
+week for two weeks then weekly. Viral loads were reported relative to the first
+positive test and shifted to days post-infection by the fit (symptom onset to
+infection time estimated at a typical 2.06 days). Values below the assay limit
+of detection were left-censored. The final model carried no covariates: a
+rebounder covariate on the baseline death rate `delta0` was screened but not
+retained (BICc difference < 4).
+
+```{r population}
+str(mod()$population[c("species", "n_subjects", "disease_state", "dose_range")])
+```
+
+# Source trace
+
+The population estimates are the `Pop_est` vector and the between-subject SDs
+the `SD_RE` vector of the authors' in-silico code
+(`Generate_profile_from_data.m`), in the order
+`[beta, p, rho, phi, delta0, t*, TT, Krho]`; the fit transforms are stated in
+Materials and Methods ("Data fitting") and reproduced in that code. Each
+`ini()` entry carries the same provenance as an in-file comment.
+
+| Equation / parameter | Value | Source |
+|----------------------|-------|--------|
+| `dT/dt = -beta T V - phi I T + rho Krho/(I+Krho) R` | n/a | Methods ODEs; authors' `model()` |
+| `dR/dt = phi I T - rho Krho/(I+Krho) R` | n/a | Methods ODEs; authors' `model()` |
+| `dE/dt = beta T V - k E` | n/a | Methods ODEs; authors' `model()` |
+| `dI/dt = k E - delta(t) I` | n/a | Methods ODEs; authors' `model()` |
+| `dV/dt = (1 - eff) p I - c V` | n/a | Methods ODEs; authors' `model()` |
+| `delta(t) = delta0` for `t < t*`, else `deltam - (deltam - delta0) exp(-sigma (t - t*))` | n/a | Methods delta(t) equation (Pawelek form) |
+| `eff = emax C / (C + EC50)` | n/a | Methods Emax PD |
+| `-log10(beta)` | 8.06 | `Pop_est(1)`; logit-normal on [7.5, 9] |
+| `log10(p)` | 2.65 | `Pop_est(2)`; log-normal |
+| `rho` (1/day) | 0.17 | `Pop_est(3)`; logit-normal on [0, 1] |
+| `-log10(phi)` | 6.49 | `Pop_est(4)`; logit-normal on [5, 12] |
+| `delta0` (1/day) | 1.85 | `Pop_est(5)`; log-normal |
+| `t*` (day) | 13.1 | `Pop_est(6)`; logit-normal on [7, 28] |
+| `log10(Krho)` | 0.67 | `Pop_est(8)`; log-normal |
+| `k` (1/day) | 4 | authors' `model()` (fixed) |
+| `c` (1/day) | 10 | authors' `model()` (fixed) |
+| `sigma` (1/day) | 0.5 | Methods (fixed) |
+| `deltam / delta0` | 10 | authors' `model()` (`delta_max = 10*delta0`) |
+| `n` (Hill) | 1 | authors' `model()` (fixed) |
+| `EC50` (nM) | 62 | Methods; FDA EUA in-vitro value |
+| `emax` | 1 | authors' `model()` (`eps = 1`) |
+| `ka`, `ke` (1/day) | 17.53, 2.77 | authors' PK (`mAb()`): tmax and 6 h half-life |
+| `Chat` (nM) | 6.25e3 | Methods; Text S1 (`F D / Vd`) |
+| `T(0)`, `E(0)` | 8e7 cells, 1 cell | Methods initial conditions |
+| between-subject SDs | `SD_RE` | authors' `Generate_profile_from_data.m` |
+| residual error | not on disk | Monolix fit (supplementary Table S1) |
+
+## Units (dimensional check)
+
+Each ODE term resolves to `[state] / day`. `beta` carries units of
+`(copies/mL)^-1 day^-1` so `beta*T*V` is `cells/day`; `phi` is
+`(cells)^-1 day^-1` so `phi*I*T` is `cells/day`; `rho`, `k`, `c`, `delta` and
+`sigma` are `1/day`; `p` is `copies/mL/cell/day` so `p*I` is `copies/mL/day`;
+`Krho` is in cells (same as `I`); `EC50` and `C` are both nM so `eff` is
+dimensionless. The states `target`, `refractory`, `eclipse` and `infected` are
+cell counts and `virus` is copies/mL (the authors' mixed cell/concentration
+units; reproduced verbatim).
+
+# Deterministic checks
+
+The typical individual is the zeroed-random-effect model. Both the untreated
+natural history and the nirmatrelvir PK/PD are deterministic, so these checks
+use tight bounds.
+
+## Untreated natural history
+
+```{r untreated}
+modz <- rxode2::zeroRe(mod)
+ev_un <- rxode2::et(seq(0, 28, by = 0.1))
+s_un <- rxode2::rxSolve(modz, ev_un, atol = 1e-12, rtol = 1e-10,
+  returnType = "data.frame")
+untreated <- s_un |>
+  summarise(
+    tpeak = time[which.max(virus)],
+    peak_log10 = max(log10_viral_load),
+    vl_day28_log10 = log10_viral_load[which.min(abs(time - 28))]
+  )
+knitr::kable(untreated, digits = 2, caption = "Typical untreated trajectory.")
+stopifnot(
+  # Omicron viral peak is 2-5 days post infection (Discussion; the paper's
+  # assumed symptom onset is 3 days post infection).
+  untreated$tpeak > 2 & untreated$tpeak < 5,
+  # A mis-transcribed beta, p, c or k moves the peak height by orders of
+  # magnitude; the typical peak is ~1e9 copies/mL.
+  untreated$peak_log10 > 7.5 & untreated$peak_log10 < 10,
+  # Without an effective adaptive response the typical infection is still
+  # cleared well below any assay LoD by day 28.
+  untreated$vl_day28_log10 < 2
+)
+```
+
+## Nirmatrelvir PK/PD: drug effectiveness near 0.98
+
+The paper states the drug effectiveness `eff` "hovers around 0.98 during
+treatment" (Methods; Figure S1), with a maximum nirmatrelvir concentration of
+about 4.4e3 nM after a single dose and roughly 2-fold accumulation at steady
+state. A standard 5-day course is 10 twice-daily doses.
+
+```{r pkpd}
+ti <- 3 # treatment initiated 3 days post infection (near symptom onset)
+course5 <- rxode2::et(amt = 6250, cmt = "depot", time = ti, ii = 0.5, addl = 9) |>
+  rxode2::et(seq(0, 28, by = 0.05))
+s_tx <- rxode2::rxSolve(modz, course5, atol = 1e-12, rtol = 1e-10,
+  addlKeepsCov = FALSE, returnType = "data.frame")
+# eff across the 5-day course, from just after the first dose is absorbed to
+# the end (the instant of each dose has central = 0 and is excluded).
+during <- s_tx |> filter(time >= ti + 0.25, time <= ti + 5)
+pkpd <- tibble(
+  max_conc_nM = max(s_tx$central),
+  eff_median = median(during$central / (during$central + 62)),
+  eff_trough = min(during$central / (during$central + 62))
+)
+knitr::kable(pkpd, digits = c(0, 4, 4),
+  caption = "Nirmatrelvir concentration and effectiveness during treatment.")
+stopifnot(
+  # Peak concentration in the paper's 4.4e3 (single dose) to ~6.25e3 nM
+  # (accumulation asymptote Chat) range.
+  pkpd$max_conc_nM > 4e3 & pkpd$max_conc_nM < 7e3,
+  # Effectiveness hovers around 0.98 and stays high (trough > 0.9) across the
+  # course.
+  pkpd$eff_median > 0.95 & pkpd$eff_median <= 1,
+  pkpd$eff_trough > 0.9
+)
+```
+
+```{r pkpd-plot, fig.width = 7, fig.height = 3}
+s_tx |>
+  mutate(eff = central / (central + 62)) |>
+  filter(time <= 12) |>
+  ggplot(aes(time)) +
+  geom_line(aes(y = eff), colour = "steelblue4") +
+  geom_vline(xintercept = c(ti, ti + 5), linetype = "dashed", colour = "grey60") +
+  labs(
+    x = "Days post infection", y = "Nirmatrelvir effectiveness eff(C)",
+    caption = "Drug effectiveness hovers near 0.98 during the 5-day course (Figure S1 of Phan 2025)."
+  )
+```
+
+## Treatment preserves target cells
+
+The paper's mechanism is that treatment near symptom onset preserves target
+cells, which lets the virus rebound once the drug washes out if the adaptive
+response has not yet developed. The treated typical individual keeps more
+target cells at the end of treatment than the untreated one.
+
+```{r target-preservation}
+f_target_tx <- s_tx$target[which.min(abs(s_tx$time - (ti + 5)))] / 8e7
+f_target_un <- s_un$target[which.min(abs(s_un$time - (ti + 5)))] / 8e7
+c(treated = f_target_tx, untreated = f_target_un)
+stopifnot(f_target_tx > f_target_un)
+```
+
+# Rebound and the timing and duration of treatment
+
+The paper's central finding (Figure 3) is that rebound becomes less likely when
+treatment starts later or lasts longer. Rebound is defined as the viral load
+returning above 1e4 copies/mL after a post-treatment nadir below it (Results).
+Here a virtual cohort is drawn from the full between-subject distribution and
+treated with 5-day courses started 1 to 4 days after the assumed symptom onset
+(day 3 post infection), and with an extended 10-day course.
+
+```{r rebound-cohort}
+# rxode2's RNG streams are partitioned per solver thread, so the exact cohort
+# differs between a 2-core CI runner and a many-thread workstation. The
+# assertions below are written as directional claims that hold for any cohort
+# the model can draw.
+rxode2::rxSetSeed(531)
+nsub <- 150L
+
+simulate_course <- function(start_day, duration_days) {
+  n_doses <- duration_days * 2L
+  ev <- rxode2::et(amt = 6250, cmt = "depot", time = 3 + start_day, ii = 0.5,
+    addl = n_doses - 1L) |>
+    rxode2::et(seq(0, 28, by = 0.25)) |>
+    rxode2::et(id = 1:nsub)
+  s <- suppressWarnings(rxode2::rxSolve(mod, ev, nSub = nsub,
+    atol = 1e-12, rtol = 1e-10, addlKeepsCov = FALSE, returnType = "data.frame"))
+  tx_end <- 3 + start_day + duration_days
+  s |>
+    filter(time > 0) |>
+    group_by(id) |>
+    summarise(
+      nadir = min(log10_viral_load[time > 3 + start_day & time < tx_end + 1]),
+      post_max = max(log10_viral_load[time >= tx_end]),
+      .groups = "drop"
+    ) |>
+    summarise(rebound_pct = 100 * mean(nadir < 4 & post_max > 4)) |>
+    mutate(start_day = start_day, duration_days = duration_days)
+}
+
+rebound <- bind_rows(
+  simulate_course(1, 5),
+  simulate_course(2, 5),
+  simulate_course(3, 5),
+  simulate_course(4, 5),
+  simulate_course(1, 10)
+)
+knitr::kable(rebound, digits = 1,
+  caption = "Rebound percentage by treatment start day and duration.")
+```
+
+```{r rebound-plot, fig.width = 6, fig.height = 3.5}
+rebound |>
+  mutate(course = paste0(duration_days, "-day course")) |>
+  ggplot(aes(start_day, rebound_pct, colour = course)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Treatment start (days after symptom onset)", y = "Rebound (%)",
+    colour = NULL,
+    caption = "Later start and longer course lower rebound (Figure 3 of Phan 2025)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r rebound-gate}
+reb_pct <- function(sd, du) {
+  rebound$rebound_pct[rebound$start_day == sd & rebound$duration_days == du]
+}
+stopifnot(
+  # Early 5-day treatment produces appreciable rebound.
+  reb_pct(1, 5) > 20,
+  # Starting later lowers rebound (Figure 3: the clear decreasing trend).
+  reb_pct(4, 5) < reb_pct(1, 5),
+  # Extending a day-1 start to 10 days nearly eliminates rebound.
+  reb_pct(1, 10) < reb_pct(1, 5),
+  reb_pct(1, 10) < 10
+)
+```
+
+# Assumptions and deviations
+
+* **Model source is the authors' published code.** The ODEs, the fixed
+  constants (`k = 4`, `c = 10`, `sigma = 0.5`, `deltam = 10*delta0`, `n = 1`,
+  `EC50 = 62`, `emax = 1`), the oral PK constants (`ka = 17.53`, `ke = 2.77`,
+  `Chat = 6.25e3`) and the population and between-subject estimates are taken
+  from the authors' MATLAB code (`Replot_Monolix.m`,
+  `Generate_profile_from_data.m`; GitHub `tinphan-LANL`), which outranks the
+  printed text. They are consistent with Materials and Methods, Text S1 and the
+  ODEs in the main text.
+* **Nirmatrelvir PK as an ODE, not the closed form.** The paper writes the
+  concentration as a closed-form multi-dose absorption-elimination expression.
+  The packaged model doses a two-state oral PK pair (`depot`/`central`) with
+  `Chat` twice daily, which reproduces that expression by superposition and
+  lets the treatment start and duration be set in the event table. The
+  post-treatment constant `Ce` of the paper's closed form is not needed because
+  the ODE continues the decay naturally once dosing stops.
+* **Residual error.** The Monolix residual-error estimate is in supplementary
+  Table S1, which is not among the on-disk sources; it is carried as `fixed(0)`.
+  The validation here uses the typical trajectory and the structural cohort
+  behaviour, neither of which depends on the residual magnitude.
+* **Between-subject variances.** `ini()` uses `SD_RE^2` as the omega variance,
+  i.e. `SD_RE` is taken as the reported random-effect standard deviation. The
+  authors' in-silico code applies these effects with a standard deviation of
+  `SD_RE^2` (it passes `SD_RE^2` where a standard deviation is expected), which
+  makes its simulated spread narrower than the reported SDs. The packaged model
+  uses the reported SDs directly; rebound percentages therefore track the
+  paper's qualitative trend rather than its exact figures.
+* **Fit model vs in-silico settings.** The packaged model is the fit to the 51
+  participants (Figure 2; `deltam = 10*delta0`, `t*` estimated with
+  between-subject variability). The paper's Figure 3 rebound percentages were
+  produced by a modified in-silico construction (`t*` fixed at 13 days,
+  `deltam = 20*delta0`, and rejection sampling of "typical" viral-load
+  profiles). The rebound cohort above reproduces the Figure 3 *trend* (later
+  start and longer course lower rebound) with the primary fit, not the exact
+  percentages.
+* **Negative-virus floor.** The stiff viral decay can carry the numerical
+  solution a hair below zero once the virus is effectively cleared, so the
+  `log10` observable floors `virus` at 1e-10 copies/mL (far below any assay
+  limit of detection). This affects only the deep-decay tail.
+* **Symptom onset.** Fixed at 3 days post infection for the treatment-timing
+  simulations, as in the paper's Figure 3.
+* **EC50.** The in-vitro value of 62 nM from the FDA Emergency Use
+  Authorization is used, as in the paper's main analysis; the authors explored
+  estimating an in-vivo EC50 but it worsened the BICc.
+* No correction notice for this article was found in PubMed (checked
+  2026-12-21).
+```
