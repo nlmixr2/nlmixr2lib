@@ -9694,6 +9694,8 @@ navbar:
         href: articles/Zhang_2014_sunitinib_vegfr_qsp.html
       - text: "Sutimlimab (Bartko 2018)"
         href: articles/Bartko_2018_sutimlimab.html
+      - text: "Sxl6 mouse (Hossain 2025)"
+        href: articles/Hossain_2025_sxl6_mouse.html
       - text: "TAK648 mouse (Plock 2017)"
         href: articles/Plock_2017_TAK648_mouse.html
       - text: "TAS114 (Araki 2022)"
@@ -12762,6 +12764,7 @@ articles:
   - articles/Hosawi_2026_hydroxyurea
   - articles/Hosey_2022_t2dm_growth
   - articles/Hosoi_2026_fluoroquinolones_elf_mouse
+  - articles/Hossain_2025_sxl6_mouse
   - articles/Hosseini_2024_flt3lfc
   - articles/HourcadePotelleret_2014_trastuzumab
   - articles/Howden_2025_antisecretory_mbma
