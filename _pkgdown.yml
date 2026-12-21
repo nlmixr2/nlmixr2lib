@@ -8754,6 +8754,8 @@ navbar:
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Rifampicin invivo (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
+      - text: "Rifampicin mouse (VanDenBerg 2025)"
+        href: articles/VanDenBerg_2025_rifampicin.html
       - text: "Rifampicin mouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Rifampicin pbpk (Ramachandran 2023)"
@@ -14652,6 +14654,7 @@ articles:
   - articles/Valkenburg_2016_morphine
   - articles/Valkenburg_2020_morphine
   - articles/Valle_2005_exemestane
+  - articles/VanDenBerg_2025_rifampicin
   - articles/VanWart_2004_garenoxacin
   - articles/VanWart_2021_mannac
   - articles/VanWart_2025_telavancin
