@@ -1,0 +1,405 @@
+---
+title: "Ringer's crystalloid volume kinetics (Hahn 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ringer's crystalloid volume kinetics (Hahn 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hahn_2025_ringers"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hahn_2025_ringers"))$description`
+* Article: <https://doi.org/10.1002/jcph.6182>
+
+This is a **population volume kinetic** model, not a drug pharmacokinetic model.
+The "drug" is intravenous Ringer's acetate/lactate crystalloid fluid; the model
+describes how an infused fluid volume distributes between the plasma and two
+interstitial fluid spaces and is excreted as urine. Because there is no
+concentration to integrate, the usual NCA (Cmax / AUC / half-life of a drug) is
+not the right validation target; instead this vignette reproduces the paper's
+reported **inter-compartmental flow rates**, **fluid half-lives**, and
+**simulated fluid-distribution figures**, and confirms **mass balance**.
+
+## Structure
+
+Fluid is infused into the central (plasma) space `Vc`. It is filtered across the
+capillaries into a fast-exchange interstitial space `Vt1` (rate constant `k12`),
+returns by lymphatic flow (`k21`), and exchanges with a remote "third fluid
+space" `Vt2` in series (`k23` out, `k32` back). Urine is produced in proportion
+to the plasma volume expansion (`k10`). The model states are the **volume
+expansions** (mL above baseline) of each space plus cumulative urine:
+
+```
+d/dt(central)     = -k10*central - k12*central + k21*peripheral1
+d/dt(peripheral1) =  k12*central - k21*peripheral1 - k23*peripheral1 + k32*peripheral2
+d/dt(peripheral2) =  k23*peripheral1 - k32*peripheral2
+d/dt(urine)       =  k10*central
+Cc (dilution)     =  central / vc
+```
+
+`Cc` is the model's central-compartment observable; here it is the Hb-derived
+fractional **plasma dilution** `(vc - Vc)/Vc`, not a mass concentration.
+
+# Population
+
+The model was fitted to 262 intravenous infusion experiments pooled from 12
+studies run by a single investigator over ~25 years (Hahn 2025, Table 1). Each
+experiment infused approximately 25 mL/kg of Ringer's acetate or lactate (15
+subjects received 0.9% saline) over about 30 min into euhydrated adults: 172
+awake and 90 under general anaesthesia for surgery. Subjects were 35 +/- 14
+years old, weighed 73 +/- 13 kg, and were 51% female; none had restricted
+kidney function or severe cardiovascular disease. The dependent variables were
+6030 plasma-dilution measurements (Hb-derived) and 604 urine collections.
+Table 2 of the paper contrasts the awake and anaesthetised groups.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Hahn_2025_ringers")()$population`).
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hahn_2025_ringers.R`. The final estimates
+are taken from the full-precision `fixef` / `ranef` / `error` blocks of the
+Phoenix NLME program code in Supplementary File 1; Table 3 prints the same
+values rounded.
+
+| Equation / parameter | Value | Source |
+|----------------------|-------|--------|
+| `lvc` (Vc scaling factor) | 3495.69 mL | Suppl. File 1 code `tvV`; Table 3 `tvVc` (3.54 L) / eq. (3490 mL) |
+| `lkel` (`k10`, urinary elimination) | 0.0172749 /min | Suppl. File 1 code `tvKe`; Table 3 `tvk10` 17.3e-3/min |
+| `lk12` (Vc -> Vt1 capillary filtration) | 0.107646 /min | Suppl. File 1 code `tvK12`; Table 3 `tvk12` 108.7e-3/min |
+| `lk21` (Vt1 -> Vc return) | 0.105074 /min | Suppl. File 1 code `tvK21`; Table 3 `tvk21` 107.5e-3/min |
+| `lk_p1_p2` (`k23`, Vt1 -> Vt2) | 0.00980074 /min | Suppl. File 1 code `tvk23`; Table 3 `tvk23` 9.8e-3/min |
+| `lk_p2_p1` (`k32`, Vt2 -> Vt1) | 0.0257894 /min | Suppl. File 1 code `tvk32`; Table 3 `tvk32` 25.8e-3/min |
+| `e_anesth_ga_kel` | -1.52539 | Table 3 k10/Anesthesia (-1.52) |
+| `e_anesth_ga_k12` | 1.13179 | Table 3 k12/Anesthesia (1.13) |
+| `e_anesth_ga_vc` | -1.04852 | Table 3 Vc/Anesthesia (-1.05) |
+| `e_wt_vc` | 1.01420 | Table 3 Vc/Body weight (1.01) |
+| `e_sexf_kel` | 0.237484 | Table 3 k10/Sex female=1 (0.24) |
+| `e_volin_k21` | -0.651318 | Table 3 k21/Infused volume (-0.65) |
+| `e_volin_kel` | -0.190605 | Table 3 k10/Infused volume (-0.19) |
+| `e_saline_kel` | -0.347333 | Table 3 k10/Normal saline (-0.35) |
+| `e_volin_vc` | 0.30 | Table 3 Vc/Infused volume (0.30) and eq. (Vc) |
+| IIV 6x6 block (log scale) | see file | Suppl. File 1 code `ranef(block(...))` |
+| `addSd` (dilution residual) | 0.0273522 | Suppl. File 1 code `error(CEps)` |
+| `addSd_urine_vol` (urine residual, mL) | 84.3851 | Suppl. File 1 code `error(A0Eps)` |
+
+## Units of every ODE term
+
+All rate constants are in 1/min; all states are fluid volumes in mL; `vc` is a
+scaling factor in mL. Each `k * volume` term is `(1/min) * mL = mL/min`, which
+matches `d/dt(state) = mL/min`. `Cc = central / vc = mL / mL` is dimensionless,
+as a fractional dilution must be.
+
+# Reference parameters and covariate model
+
+Reference body weight 73 kg and reference infused volume 1647 mL (cohort means).
+With covariates (Hahn 2025, equations beneath Table 3):
+
+```
+Vc  = 3490 * (WT/73)^1.01 * exp(-1.05*anaesthesia) * (Vol_in/1647)^0.30
+k12 = 0.1077 * exp(1.13*anaesthesia)
+k21 = 0.1051 * (Vol_in/1647)^-0.65
+k10 = 0.0173 * exp(-1.52*anaesthesia) * exp(0.24*female) * (Vol_in/1647)^-0.19 * exp(-0.35*saline)
+```
+
+General anaesthesia roughly triples capillary filtration (`k12` +309%), cuts
+urinary elimination (`k10` -78%) and shrinks the central fluid space (`Vc`
+-65%).
+
+# Deterministic simulation setup
+
+The quantitative gates below use the typical-value model (random effects zeroed)
+so the comparison is against the paper's deterministic simulations, not a noisy
+cohort extreme. Fluid is infused into the `central` compartment.
+
+```{r helper}
+mod <- readModelDb("Hahn_2025_ringers")
+mod_tv <- mod |> rxode2::zeroRe()
+
+# Build an event table: a single fixed-duration infusion of `volume` mL over
+# `tinf` min into central, then observe on a fine grid. DOSE_CRYSTALLOID_ML is
+# both the dose amount and the infused-volume covariate, so it is carried on
+# every record.
+make_ev <- function(volume, tinf, anest, grid_max = 240, by = 1,
+                    wt = 73, sexf = 0, saline = 0) {
+  cov <- list(
+    WT = wt, ANESTH_GA = anest, SEXF = sexf,
+    DOSE_CRYSTALLOID_ML = volume, FORM_CRYSTALLOID_SALINE = saline
+  )
+  # Multi-endpoint model (Cc = dvid 1, urine_vol = dvid 2): observation records
+  # must carry a valid cmt plus a dvid. rxSolve still returns every output and
+  # state as a column, so observing on dvid 1 is enough to read them all.
+  dose <- data.frame(id = 1L, time = 0, amt = volume, dur = tinf, evid = 1L,
+                     cmt = "central", dvid = 0L)
+  obs <- data.frame(id = 1L, time = seq(0, grid_max, by = by), amt = NA_real_,
+                    dur = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  ev <- rbind(dose, obs)
+  for (nm in names(cov)) ev[[nm]] <- cov[[nm]]
+  ev[order(ev$time, -ev$evid), ]
+}
+
+solve_tv <- function(volume, tinf, anest, grid_max = 240, by = 1, ...) {
+  ev <- make_ev(volume, tinf, anest, grid_max = grid_max, by = by, ...)
+  as.data.frame(rxode2::rxSolve(mod_tv, ev, addDosing = FALSE,
+                                returnType = "data.frame"))
+}
+```
+
+# Gate 1 - inter-compartmental flow rates (Results, "Flow Rates")
+
+Hahn 2025 reports the mean flows during the first hour after a 1600 mL / 30 min
+infusion (Results, "Flow Rates and Parameter Variations Over Time"). The flow
+between two spaces is the product of a rate constant and the volume expansion of
+the source space. Awake: Vc->Vt1 53, Vt1->Vc 42, Vt1->Vt2 4.0 mL/min;
+anaesthetised: 98, 78, 7.3 mL/min.
+
+```{r gate-flows}
+flows <- lapply(c(awake = 0, anaesthesia = 1), function(a) {
+  s <- solve_tv(1600, 30, a, grid_max = 60, by = 0.5)
+  k12 <- 0.107646 * exp(1.13179 * a)
+  k21 <- 0.105074
+  k23 <- 0.00980074
+  s1 <- s[s$time > 0 & s$time <= 60, ]
+  data.frame(
+    `Vc->Vt1` = mean(k12 * s1$central),
+    `Vt1->Vc` = mean(k21 * s1$peripheral1),
+    `Vt1->Vt2` = mean(k23 * s1$peripheral1),
+    check.names = FALSE
+  )
+})
+sim_flows <- dplyr::bind_rows(flows, .id = "state")
+paper_flows <- tibble::tibble(
+  state = c("awake", "anaesthesia"),
+  `Vc->Vt1` = c(53, 98), `Vt1->Vc` = c(42, 78), `Vt1->Vt2` = c(4.0, 7.3)
+)
+cmp_flows <- dplyr::bind_rows(
+  dplyr::mutate(paper_flows, source = "Hahn 2025"),
+  dplyr::mutate(sim_flows, source = "simulated")
+) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 1))) |>
+  dplyr::arrange(state, source)
+knitr::kable(cmp_flows, caption = "Mean inter-compartmental flow (mL/min) over the first hour after 1600 mL / 30 min. Replicates the Results 'Flow Rates' paragraph of Hahn 2025.")
+
+# Hard gate: every simulated flow within 5% of the paper's reported value.
+chk <- dplyr::inner_join(
+  tidyr::pivot_longer(sim_flows, -state, values_to = "sim"),
+  tidyr::pivot_longer(paper_flows, -state, values_to = "ref"),
+  by = c("state", "name")
+) |>
+  dplyr::mutate(pct = 100 * (sim - ref) / ref)
+stopifnot(all(abs(chk$pct) < 5))
+```
+
+# Gate 2 - fluid half-lives (Results)
+
+The half-life of the infused fluid is the time for the total volume expansion
+(central + Vt1 + Vt2) to fall to 50% of its peak. Hahn 2025 reports averages of
+1.8 h awake and 16.6 h anaesthetised.
+
+```{r gate-halflife}
+half_life <- function(a) {
+  s <- solve_tv(1600, 30, a, grid_max = 2400, by = 1)
+  s$tot <- s$central + s$peripheral1 + s$peripheral2
+  peak <- max(s$tot)
+  post <- s[s$time >= 30, ]
+  post$time[which(post$tot <= peak / 2)[1]] / 60
+}
+hl <- tibble::tibble(
+  state = c("awake", "anaesthesia"),
+  `half-life (h), simulated` = round(sapply(c(0, 1), half_life), 1),
+  `half-life (h), Hahn 2025` = c(1.8, 16.6)
+)
+knitr::kable(hl, caption = "Fluid half-life (time for total expansion to halve from peak). Replicates the Results half-life values of Hahn 2025.")
+
+# The anaesthesia half-life is a strong gate (within 10%); the awake value is a
+# single typical-subject estimate versus a cohort average, so it is looser.
+hl_sim <- sapply(c(0, 1), half_life)
+stopifnot(abs(hl_sim[2] - 16.6) / 16.6 < 0.1)
+stopifnot(abs(hl_sim[1] - 1.8) / 1.8 < 0.3)
+```
+
+# Gate 3 - Vt2 is ~40% of Vt1 at equilibrium
+
+Hahn 2025 (Discussion, "Sizes of the Fluid Spaces") states the fluid distributed
+to Vt1 occupies a space of similar size to Vc (given by `Vc * k12/k21`) while Vt2
+represents only 40% of that volume. At equilibrium of the serial Vt1 <-> Vt2
+exchange, `vt2/vt1 = k23/k32`.
+
+```{r gate-ratio}
+ratio <- 0.00980074 / 0.0257894
+cat(sprintf("Vt2/Vt1 equilibrium ratio = k23/k32 = %.3f (Hahn 2025: ~0.40)\n", ratio))
+stopifnot(abs(ratio - 0.40) < 0.03)
+```
+
+# Gate 4 - mass balance
+
+Fluid is conserved: the sum of the four states (plasma, Vt1 and Vt2 expansions
+plus cumulative urine) must equal the cumulative volume infused at every time.
+
+```{r gate-massbalance}
+s <- solve_tv(1600, 30, 1, grid_max = 240, by = 1)
+infused <- pmin(s$time, 30) * 1600 / 30
+total_state <- s$central + s$peripheral1 + s$peripheral2 + s$urine
+stopifnot(max(abs(total_state - infused)) < 1e-3)
+cat(sprintf("Max mass-balance error over 4 h = %.2e mL\n",
+            max(abs(total_state - infused))))
+```
+
+# Figure 3 - fluid distribution over time
+
+Replicates Figure 3 of Hahn 2025: distribution of 1600 mL of Ringer's infused
+over 30 min, awake vs anaesthetised, into (a) Vc, (b) Vt1, (c) Vt2 and (d)
+excreted urine. Anaesthesia produces greater interstitial expansion and very low
+urine output.
+
+```{r figure-3}
+fig3 <- dplyr::bind_rows(
+  dplyr::mutate(solve_tv(1600, 30, 0, grid_max = 240), state_group = "awake"),
+  dplyr::mutate(solve_tv(1600, 30, 1, grid_max = 240), state_group = "anaesthesia")
+) |>
+  dplyr::select(time, state_group, Vc = central, Vt1 = peripheral1,
+                Vt2 = peripheral2, Urine = urine) |>
+  tidyr::pivot_longer(c(Vc, Vt1, Vt2, Urine), names_to = "space",
+                      values_to = "volume") |>
+  dplyr::mutate(space = factor(space, levels = c("Vc", "Vt1", "Vt2", "Urine")))
+
+ggplot(fig3, aes(time, volume, colour = state_group)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~space, scales = "free_y") +
+  labs(x = "Time (min)", y = "Volume expansion / excreted (mL)",
+       colour = NULL, title = "Figure 3 - fluid distribution (1600 mL / 30 min)",
+       caption = "Replicates Figure 3 of Hahn 2025.") +
+  theme(legend.position = "top")
+```
+
+# Figure 1c,d - plasma volume expansion at different infusion rates
+
+Replicates Figure 1c (awake) and 1d (anaesthesia) of Hahn 2025: the predicted
+plasma volume expansion (Vc) when 800 and 1600 mL are infused over 15, 30 and
+60 min.
+
+```{r figure-1cd}
+grid_cd <- expand.grid(volume = c(800, 1600), tinf = c(15, 30, 60),
+                       anest = c(0, 1))
+fig1cd <- do.call(rbind, Map(function(v, t, a) {
+  s <- solve_tv(v, t, a, grid_max = 240)
+  s$volume <- v; s$tinf <- t
+  s$state_group <- ifelse(a == 0, "awake", "anaesthesia")
+  s[, c("time", "central", "volume", "tinf", "state_group")]
+}, grid_cd$volume, grid_cd$tinf, grid_cd$anest))
+
+ggplot(fig1cd, aes(time, central, colour = factor(tinf))) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(state_group ~ volume,
+             labeller = labeller(volume = function(x) paste0(x, " mL"))) +
+  labs(x = "Time (min)", y = "Plasma volume expansion, Vc (mL)",
+       colour = "Infusion time (min)",
+       title = "Figure 1c,d - Vc expansion by infused volume and rate",
+       caption = "Replicates Figure 1c (awake) and 1d (anaesthesia) of Hahn 2025.") +
+  theme(legend.position = "top")
+```
+
+# Predictive check of plasma dilution (Figure 1b)
+
+A representative predictive check of the plasma-dilution signal from a virtual
+cohort (200 awake + 200 anaesthetised subjects, 25 mL/kg over 30 min), using the
+full between-subject variability. The original per-subject observed dilution data
+are not shipped with the package, so this reproduces the shape and spread of the
+model's predictive distribution (Hahn 2025, Figure 1b / Figure S3) rather than
+overlaying the observed points.
+
+```{r vpc}
+set.seed(74)
+n_arm <- 200L
+make_cohort <- function(n, anest, id_offset) {
+  wt <- pmax(45, rnorm(n, 73, 13))
+  volume <- round(25 * wt)
+  sexf <- rbinom(n, 1, 0.5)
+  dose <- data.frame(id = id_offset + seq_len(n), time = 0, amt = volume,
+                     dur = 30, evid = 1L, cmt = "central", dvid = 0L,
+                     WT = wt, ANESTH_GA = anest, SEXF = sexf,
+                     DOSE_CRYSTALLOID_ML = volume, FORM_CRYSTALLOID_SALINE = 0)
+  grid <- seq(5, 240, by = 5)
+  obs <- dose[rep(seq_len(n), each = length(grid)), ]
+  obs$time <- rep(grid, times = n)
+  obs$amt <- NA_real_; obs$dur <- NA_real_; obs$evid <- 0L; obs$dvid <- 1L
+  out <- rbind(dose, obs)
+  out[order(out$id, out$time, -out$evid), ]
+}
+cohort <- dplyr::bind_rows(
+  dplyr::mutate(make_cohort(n_arm, 0, 0L), state_group = "awake"),
+  dplyr::mutate(make_cohort(n_arm, 1, n_arm), state_group = "anaesthesia")
+)
+sim <- as.data.frame(rxode2::rxSolve(mod, cohort, addDosing = FALSE,
+                                     returnType = "data.frame",
+                                     keep = c("state_group")))
+vpc <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(state_group, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = quantile(Cc, 0.50),
+    p95 = quantile(Cc, 0.95), .groups = "drop"
+  )
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50), linewidth = 0.8) +
+  facet_wrap(~state_group) +
+  labs(x = "Time (min)", y = "Plasma dilution",
+       title = "Predictive check of plasma dilution",
+       caption = "Representative; replicates Figure 1b / Figure S3 of Hahn 2025.")
+
+# Sanity: the anaesthetised median dilution stays well above the awake median at
+# 2 h, reflecting the retarded elimination and smaller Vc under anaesthesia.
+med2h <- vpc |> dplyr::filter(time == 120) |>
+  dplyr::select(state_group, p50) |> tidyr::pivot_wider(names_from = state_group,
+                                                        values_from = p50)
+stopifnot(med2h$anaesthesia > med2h$awake)
+```
+
+# Assumptions and deviations
+
+- **Vt1 <-> Vt2 exchange orientation (`k23`/`k32`).** The Methods and Table 3
+  define `k23` as the Vt1 -> Vt2 rate (0.0098 1/min) and `k32` as the Vt2 ->
+  Vt1 return (0.0258 1/min). The OCR-extracted Phoenix program code block in
+  Supplementary File 1 prints the two constants on the reverse limbs. The
+  maintainers used the Methods/Table 3 orientation because it reproduces the
+  paper's own reported inter-compartmental flow rates (Gate 1, within 5%) and
+  the stated "Vt2 is 40% of Vt1" equilibrium volume ratio (Gate 3); the reverse
+  orientation would give a Vt2/Vt1 ratio of ~2.6, contradicting the text.
+- **Infused-volume effect on Vc.** Table 3 and the printed `Vc` equation both
+  retain a power effect of infused volume on Vc (exponent 0.30, which lowered
+  the model -2LL by ~43 points). The Supplementary File 1 program code omits
+  this term from its `stparm(V = ...)` line. Because two independent sources in
+  the text agree and the code is an imperfect export, the maintainers kept the
+  0.30 exponent (Table 3 value; the code carries no full-precision estimate for
+  it).
+- **Table 3 "CV%" column is precision, not IIV.** Although the Table 3 footnote
+  labels the CV% column "inter-individual", its values (3.5-20.5%) and the
+  reported 95% CIs are the relative standard errors of the typical-value
+  estimates. The inter-individual variability used here is the full 6x6 block
+  covariance matrix from the Supplementary File 1 `ranef(block(...))` statement
+  (on the log scale), which reproduces the width of the predictive check.
+- **`Cc` names the plasma dilution.** The model's central observable is the
+  Hb-derived fractional plasma dilution `(vc - Vc)/Vc`, which is structurally
+  `central/vc`. It is named `Cc` to follow the library's central-observation
+  convention; it is a dimensionless dilution, not a mass concentration.
+- **Ringer's acetate and lactate are pooled.** The dataset codes acetate,
+  lactate and saline, but the fitted saline effect contrasts 0.9% saline
+  against both Ringer's variants combined, consistent with the paper's statement
+  that the acetate/lactate choice has negligible influence on fluid kinetics.
+- **Virtual cohort.** The predictive check draws body weight ~ N(73, 13) kg
+  (floored at 45 kg), infuses 25 mL/kg over 30 min, and sets sex 50/50; the
+  original per-subject data are not shipped with the package.
+- No correction or erratum to Hahn 2025 was found as of 2026-12-21.
