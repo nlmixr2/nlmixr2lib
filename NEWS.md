@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Santurio 2025 CAR-T cell therapy and macrophage-mediated cytokine release QSP model ([doi:10.1371/journal.pcbi.1012908](https://doi.org/10.1371/journal.pcbi.1012908)) -- patients with CD19-directed CAR-T therapy for B-cell malignancies (featured patient M44, pediatric B-ALL antigen-negative relapse).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

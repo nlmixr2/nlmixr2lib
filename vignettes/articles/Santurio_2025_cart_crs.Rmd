@@ -1,0 +1,424 @@
+---
+title: "CAR-T cell therapy and macrophage-mediated cytokine release (Santurio 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CAR-T cell therapy and macrophage-mediated cytokine release (Santurio 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model, include = FALSE}
+mod <- readModelDb("Santurio_2025_cart_crs_qsp")
+rxmod <- rxode2::rxode2(mod)
+mod_meta <- rxmod$meta
+th <- rxmod$theta # named vector of (log-scale) parameter estimates
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (open access): <https://doi.org/10.1371/journal.pcbi.1012908>
+
+Santurio and colleagues built a multi-layer mechanistic (quantitative systems
+pharmacology) model of CD19-directed CAR-T cell therapy. Three layers are
+coupled through shared states:
+
+1. **CAR-T and antigen-positive tumor** (Eqs 1-5): three CAR-T cell phenotypes
+   -- injected (`CI`), expander (`CE`) and persister (`CP`) -- and the
+   antigen-positive tumor pool (`TP`). Phenotype transitions are driven by
+   antigen recognition through a Michaelis-Menten response `F(TP) = TP/(A+TP)`.
+2. **Antigen-negative relapse** (Eqs 6-7): a second tumor pool (`TN`) that grows
+   logistically with `TP` but is killed only weakly (a fraction `g0` of the
+   antigen-positive kill rate), accounting for antigen-loss relapse.
+3. **Macrophage-mediated cytokine release** (Eqs 8-11): naive (`Mi`) and
+   activated (`Ma`) macrophages and IL-6. Macrophage activation integrates
+   antigen-binding inflammatory signalling (`betaB`), DAMPs release on tumor
+   killing (`betaK`) and contact-dependent CD40-CD40L signalling (`betaC`);
+   activated macrophages secrete IL-6.
+
+The 12 CAR-T/tumor parameters were fit per patient by a model-informed,
+slope-based stepwise procedure; the 8 free macrophage/IL-6 parameters by a
+Monte-Carlo global search with local refinement. Each of the 25 patients has its
+own fitted parameter set (S3 Table). This file packages the featured patient
+**M44** -- a pediatric B-ALL patient who experienced an antigen-negative relapse
+and whose complete three-layer parameterization the authors use throughout
+Figures 4, 7 and 8.
+
+# Population and biological context
+
+```{r population, echo = FALSE}
+pop <- mod_meta$population
+data.frame(
+  Field = c("Species", "Patients (cohort)", "Studies", "Disease", "Dose range", "Shipped patient"),
+  Value = c(
+    pop$species,
+    as.character(pop$n_subjects),
+    as.character(pop$n_studies),
+    "CD19-directed CAR-T for B-cell malignancies (B-ALL, ALL, CLL)",
+    pop$dose_range,
+    "M44: pediatric B-ALL, 37 kg, 0.5e6 cells/kg 4-1BB CAR-T, antigen-negative relapse"
+  )
+) |>
+  knitr::kable()
+```
+
+The cohort pools digitized time courses from five published studies (Grupp 2013,
+Ma 2022, Li 2016, Porter 2015, Kalos 2011). Patient M44 (Ma 2022 cohort)
+received a single infusion of `0.5e6` CAR-T cells/kg; at 37 kg body weight this
+gives the initial injected-cell count `CI(0) = 1.85e7`, encoded directly as the
+initial condition (there is no separate dosing event). Baseline IL-6 was
+4.89 ng/L and the patient was followed to the progression-free-survival day
+(120 days).
+
+# Source trace
+
+The eight ODEs (Santurio 2025 Eqs 1-11), as encoded:
+
+```
+d/dt(CI) = -eta*F(TP)*CI - muI*CI                                          (Eq 1)
+d/dt(CE) =  eta*F(TP)*CI + kappa*F(TP)*CE - eps*(1-F(TP))*CE
+            + theta*F(TP)*CP - muE*CE                                      (Eq 2)
+d/dt(CP) =  eps*(1-F(TP))*CE - theta*F(TP)*CP - muP*CP                     (Eq 3)
+d/dt(TP) =  rho*TP*(1-(TP+TN)/K) - gamma*(CE/(B+CE))*TP                    (Eq 6)
+d/dt(TN) =  rho*TN*(1-(TP+TN)/K) - g0*gamma*(CE/(B+CE))*TN                 (Eq 7)
+d/dt(Mi) =  sigmaM - h*Mi - deltaM*Mi                                      (Eq 8)
+d/dt(Ma) =  h*Mi - deltaM*Ma                                              (Eq 9)
+d/dt(IL6)=  sigmaI + alpha*Ma - deltaI*IL6                                (Eq 10)
+
+F(TP) = TP/(A+TP)                                                          (Eq 5)
+h = betaB*F(TP)*CE + betaK*(CE/(B+CE))*(TP+g0*TN)
+    + betaC*(Ma/(C+Ma))*CE                                                (Eq 11)
+```
+
+A zero-limit guard (Methods, "Model setup") sets each self-proliferation term
+(`kappa*F(TP)*CE`, `rho*TP*(...)`, `rho*TN*(...)`) to zero whenever its
+population is below one cell, preventing artificial regrowth from sub-cell
+residuals.
+
+Every shipped value is patient M44 from S3 Table (patient-specific fitted
+parameters), except the three universal constants held fixed across all patients
+(`K`, `theta`, `C`; S3 Table footnote and S2 Table). Parameter meanings, bounds
+and literature sources are in S2 Table.
+
+```{r sourcetrace, echo = FALSE}
+st <- tibble::tribble(
+  ~Parameter, ~Value, ~Unit, ~Meaning, ~Source,
+  "eta",    "0.0011",   "1/day",        "Injected CAR-T activation rate",       "S3 Table (M44)",
+  "kappa",  "3.9881",   "1/day",        "Expander CAR-T expansion rate",        "S3 Table (M44)",
+  "eps",    "0.0101",   "1/day",        "Persister (memory) formation rate",    "S3 Table (M44)",
+  "muI",    "7.4764",   "1/day",        "Injected CAR-T death/distribution",    "S3 Table (M44)",
+  "muE",    "0.3697",   "1/day",        "Expander CAR-T death/exhaustion",      "S3 Table (M44)",
+  "muP",    "0.0046",   "1/day",        "Persister CAR-T death",                "S3 Table (M44)",
+  "rho",    "0.0871",   "1/day",        "Tumor growth rate",                    "S3 Table (M44)",
+  "gamma",  "0.6668",   "1/day",        "Antigen-positive tumor kill rate",     "S3 Table (M44)",
+  "A",      "2.18e7",   "cells",        "Antigen-binding half-saturation",      "S3 Table (M44)",
+  "B",      "6.12e5",   "cells",        "Tumor-kill half-saturation",           "S3 Table (M44)",
+  "g0",     "0.0160",   "unitless",     "Antigen-negative kill reduction",      "S3 Table (M44)",
+  "K",      "4.25e12",  "cells",        "Tumor carrying capacity (fixed)",      "S3 Table footnote",
+  "theta",  "1e-8",     "1/day",        "Persister recruitment rate (fixed)",   "S3 Table footnote",
+  "sigmaM", "1.04e8",   "cells/day",    "Naive macrophage production",          "S3 Table (M44)",
+  "deltaM", "0.6286",   "1/day",        "Macrophage death rate",                "S3 Table (M44)",
+  "sigmaI", "29.901",   "ng/L/day",     "Endogenous IL-6 production",           "S3 Table (M44)",
+  "deltaI", "5.9801",   "1/day",        "IL-6 natural decay",                   "S3 Table (M44)",
+  "alpha",  "1.621e-6", "ng/L/day/cell","IL-6 release per activated macrophage","S3 Table (M44)",
+  "betaB",  "9.777e-12","1/day/cell",   "Activation: antigen-binding",          "S3 Table (M44)",
+  "betaK",  "7.038e-15","1/day/cell",   "Activation: DAMPs release",            "S3 Table (M44)",
+  "betaC",  "6.92e-9",  "1/day/cell",   "Activation: CD40-CD40L contact",       "S3 Table (M44, row 'betaM')",
+  "C",      "1e10",     "cells",        "CD40-contact half-saturation (fixed)", "S2/S3 Table",
+  "CI(0)",  "1.85e7",   "cells",        "Initial injected CAR-T (= dose)",      "S3 Table / S1 Table (M44)",
+  "TP(0)",  "1.11e8",   "cells",        "Initial antigen-positive tumor",       "S3 Table (M44)",
+  "TN(0)",  "2.34e3",   "cells",        "Initial antigen-negative tumor",       "S3 Table (M44)",
+  "Mi(0)",  "9.27e10",  "cells",        "Initial naive macrophages",            "S3 Table (M44)",
+  "IL6(0)", "4.89",     "ng/L",         "Initial (baseline) IL-6",              "S3 Table (M44)"
+)
+knitr::kable(st)
+```
+
+**Dimensional check of each ODE term** (cells and days; IL-6 in ng/L):
+
+```{r units, echo = FALSE}
+tibble::tribble(
+  ~Term, ~Units, ~Resolves_to,
+  "eta * F(TP) * CI",       "(1/day) * unitless * cells",          "cells/day",
+  "kappa * F(TP) * CE",     "(1/day) * unitless * cells",          "cells/day",
+  "gamma * (CE/(B+CE)) * TP","(1/day) * unitless * cells",         "cells/day",
+  "sigmaM",                 "cells/day",                            "cells/day",
+  "h * Mi",                 "(1/day/cell * cells) * cells",        "cells/day",
+  "alpha * Ma",             "(ng/L/day/cell) * cells",             "ng/L/day",
+  "sigmaI",                 "ng/L/day",                             "ng/L/day",
+  "deltaI * IL6",           "(1/day) * ng/L",                       "ng/L/day"
+) |>
+  dplyr::rename("ODE term" = Term, "Right-hand-side units" = Units, "Resolves to" = Resolves_to) |>
+  knitr::kable()
+```
+
+Every `d/dt(state)` therefore carries units of `[state]/day`, as required.
+
+# Reproducing the M44 time course (Figs 2 and 7A)
+
+```{r solve}
+tgrid <- seq(0, 120, by = 0.1)
+sim <- rxode2::rxSolve(rxmod, rxode2::et(tgrid)) |> as.data.frame()
+
+det_thresh <- 2.5e5 # CAR-T detection threshold, 2.5e5 cells (Methods)
+```
+
+```{r cart-fig, echo = FALSE, fig.cap = "CAR-T cell phenotypes and total. Reproduces the CAR-T panel of Figure 2 / Figure 7A of Santurio 2025 for patient M44: a short distribution dip, strong expander-driven expansion, contraction, and a persister plateau. The dashed line is the 2.5e5-cell detection threshold."}
+sim |>
+  dplyr::select(time, CI, CE, CP, carT_total) |>
+  tidyr::pivot_longer(-time, names_to = "pop", values_to = "cells") |>
+  dplyr::filter(time <= 60) |>
+  ggplot(aes(time, pmax(cells, 1), colour = pop)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = det_thresh, linetype = 2, colour = "grey40") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "CAR-T cells (log scale)", colour = NULL) +
+  theme_bw()
+```
+
+```{r tumor-fig, echo = FALSE, fig.cap = "Antigen-positive (TP) and antigen-negative (TN) tumor cells for M44. Reproduces the antigen-negative-relapse behaviour of Figure 2: the antigen-positive pool is cleared while the antigen-negative pool escapes CAR-T killing and relapses."}
+sim |>
+  dplyr::select(time, TP, TN) |>
+  tidyr::pivot_longer(-time, names_to = "pop", values_to = "cells") |>
+  ggplot(aes(time, pmax(cells, 1), colour = pop)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Tumor cells (log scale)", colour = NULL) +
+  theme_bw()
+```
+
+```{r il6-fig, echo = FALSE, fig.cap = "IL-6 concentration for M44. Reproduces the IL-6 kinetics of Figure 7A: a rise from the 4.89 ng/L baseline to a peak, then a return toward baseline."}
+sim |>
+  dplyr::filter(time <= 40) |>
+  ggplot(aes(time, Cil6)) +
+  geom_line(linewidth = 0.8, colour = "darkorange") +
+  geom_hline(yintercept = exp(th[["lIL60"]]), linetype = 2, colour = "grey40") +
+  labs(x = "Time (days)", y = "IL-6 (ng/L)") +
+  theme_bw()
+```
+
+```{r peaks}
+peaks <- data.frame(
+  quantity = c("activated macrophages (Ma)", "IL-6", "CAR-T total"),
+  peak_day = c(
+    sim$time[which.max(sim$Ma)],
+    sim$time[which.max(sim$Cil6)],
+    sim$time[which.max(sim$carT_total)]
+  )
+)
+il6_fold <- max(sim$Cil6) / sim$Cil6[1]
+peaks
+cat(sprintf("IL-6 fold change (baseline to peak): %.1f\n", il6_fold))
+```
+
+# Validation 1: temporal ordering of the peaks (Figs 5E-5F)
+
+Santurio 2025 report (Fig 5E-5F) that for the cohort the activated-macrophage
+peak precedes the IL-6 peak by 0-2 days, and the CAR-T peak follows the IL-6
+peak by 0-5 days. The packaged M44 model must reproduce this ordering.
+
+```{r ordering}
+t_ma  <- sim$time[which.max(sim$Ma)]
+t_il6 <- sim$time[which.max(sim$Cil6)]
+t_car <- sim$time[which.max(sim$carT_total)]
+stopifnot(
+  # macrophage peak precedes IL-6 peak by 0-2 days
+  (t_il6 - t_ma) >= 0, (t_il6 - t_ma) <= 2,
+  # CAR-T peak follows IL-6 peak by 0-5 days
+  (t_car - t_il6) >= 0, (t_car - t_il6) <= 5
+)
+cat(sprintf("Ma peak day %.2f -> IL-6 peak day %.2f -> CAR-T peak day %.2f\n",
+            t_ma, t_il6, t_car))
+```
+
+# Validation 2: resting steady state without CAR-T
+
+All three macrophage-activation terms in `h` require expander CAR-T cells
+(`CE`). With no CAR-T infused (`CI(0) = 0`, so `CE` and `CP` stay at zero),
+`h = 0`: activated macrophages vanish, naive macrophages rest at the analytic
+balance `sigmaM/deltaM`, and IL-6 rests at `sigmaI/deltaI`. This checks the
+production/decay balance of the macrophage and cytokine layer independently of
+the tumor dynamics.
+
+```{r steadystate}
+# The initial conditions are set inside model() from the ini() parameters, so
+# they are overridden through those parameters. Drive the injected-cell count to
+# effectively zero (no CAR-T); the zero-limit guard then keeps CE at zero so no
+# macrophage activation occurs.
+rest <- rxode2::rxSolve(rxmod, rxode2::et(seq(0, 60, by = 1)),
+                        params = c(lCI0 = log(1e-30))) |>
+  as.data.frame()
+
+sigmaM <- 1.04e8; deltaM <- 0.6286
+sigmaI <- 29.901;  deltaI <- 5.9801
+Mi_ss  <- sigmaM / deltaM
+IL6_ss <- sigmaI / deltaI
+
+stopifnot(
+  # activated macrophages never leave zero without CAR-T
+  max(rest$Ma) < 1e-6,
+  # naive macrophages converge to sigmaM/deltaM
+  abs(tail(rest$Mi, 1) - Mi_ss) / Mi_ss < 1e-3,
+  # IL-6 converges to sigmaI/deltaI
+  abs(tail(rest$Cil6, 1) - IL6_ss) / IL6_ss < 1e-3
+)
+cat(sprintf("Mi steady state: solved %.4g vs sigmaM/deltaM %.4g\n",
+            tail(rest$Mi, 1), Mi_ss))
+cat(sprintf("IL-6 steady state: solved %.4g vs sigmaI/deltaI %.4g ng/L\n",
+            tail(rest$Cil6, 1), IL6_ss))
+```
+
+# Validation 3: sequence and dominance of the activation mechanisms (Fig 7)
+
+Splitting the macrophage activation rate `h` into its three additive source
+terms (Eq 14), Santurio 2025 (Fig 7B) find that the DAMPs-activated flux peaks
+first, antigen-binding second, and CD40-contact last, and that CD40 contact is
+the dominant cumulative source of activated macrophages (62% pooled over all
+patients). The split fluxes are recomputed here from the solved trajectory.
+
+```{r mechanisms}
+g0    <- exp(th[["lg0"]])
+Asat  <- exp(th[["lAsat"]]); Bsat <- exp(th[["lBsat"]]); Csat <- exp(th[["lCsat"]])
+betaB <- exp(th[["lbetaB"]]); betaK <- exp(th[["lbetaK"]]); betaC <- exp(th[["lbetaC"]])
+
+mech <- sim |>
+  dplyr::mutate(
+    Ftp  = TP / (Asat + TP),
+    satB = CE / (Bsat + CE),
+    h_antigen = betaB * Ftp * CE,                       # antigen-binding
+    h_damps   = betaK * satB * (TP + g0 * TN),          # DAMPs release
+    h_cd40    = betaC * (Ma / (Csat + Ma)) * CE,        # CD40 contact
+    # per-mechanism activated-macrophage production flux h_j * Mi
+    f_antigen = h_antigen * Mi,
+    f_damps   = h_damps * Mi,
+    f_cd40    = h_cd40 * Mi
+  )
+
+ord <- c(
+  DAMPs   = mech$time[which.max(mech$f_damps)],
+  antigen = mech$time[which.max(mech$f_antigen)],
+  CD40    = mech$time[which.max(mech$f_cd40)]
+)
+
+# cumulative activated macrophages by source (trapezoidal integral of h_j*Mi)
+cum_integral <- function(y, t) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+cum <- c(
+  DAMPs   = cum_integral(mech$f_damps,   mech$time),
+  antigen = cum_integral(mech$f_antigen, mech$time),
+  CD40    = cum_integral(mech$f_cd40,    mech$time)
+)
+cd40_share <- cum["CD40"] / sum(cum)
+
+stopifnot(
+  # ordering of the mechanism peaks: DAMPs <= antigen <= CD40
+  ord["DAMPs"] <= ord["antigen"],
+  ord["antigen"] <= ord["CD40"],
+  # CD40 contact is the dominant cumulative source for M44
+  cd40_share > 0.5
+)
+cat("Mechanism peak days:\n"); print(round(ord, 2))
+cat(sprintf("CD40-contact share of cumulative activated macrophages (M44): %.0f%%\n",
+            100 * cd40_share))
+```
+
+```{r mechanisms-fig, echo = FALSE, fig.cap = "Per-mechanism activated-macrophage production flux h_j*Mi for M44 (Fig 7B of Santurio 2025). DAMPs release peaks during tumor shrinkage, antigen-binding during CAR-T expansion, and CD40 contact last, dominating the cumulative activation."}
+mech |>
+  dplyr::select(time, f_damps, f_antigen, f_cd40) |>
+  tidyr::pivot_longer(-time, names_to = "mechanism", values_to = "flux") |>
+  dplyr::filter(time <= 40) |>
+  ggplot(aes(time, flux, colour = mechanism)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (days)", y = "Activation flux (cells/day)", colour = NULL) +
+  theme_bw()
+```
+
+# Validation 4: CAR-T dose effect on the IL-6 peak (Fig 6)
+
+Santurio 2025 (Fig 6) report that reducing the CAR-T dose lowers the IL-6 fold
+change and delays both the CAR-T and the IL-6 peaks, while the CAR-T peak
+magnitude (`Cmax`) stays nearly constant. Re-simulating M44 at 10x and 100x
+smaller injected-cell doses reproduces this.
+
+```{r dose-effect}
+dose_scan <- function(ci0) {
+  s <- rxode2::rxSolve(rxmod, rxode2::et(tgrid),
+                       params = c(lCI0 = log(ci0))) |>
+    as.data.frame()
+  data.frame(
+    dose = ci0,
+    cart_peak = max(s$carT_total),
+    cart_peak_day = s$time[which.max(s$carT_total)],
+    il6_fold = max(s$Cil6) / s$Cil6[1],
+    il6_peak_day = s$time[which.max(s$Cil6)]
+  )
+}
+scan <- do.call(rbind, lapply(c(1.85e7, 1.85e6, 1.85e5), dose_scan))
+scan$label <- c("1x (fit)", "0.1x", "0.01x")
+scan |>
+  dplyr::select(label, cart_peak, cart_peak_day, il6_fold, il6_peak_day) |>
+  dplyr::rename(
+    "Dose" = label, "CAR-T peak (cells)" = cart_peak,
+    "CAR-T peak day" = cart_peak_day,
+    "IL-6 fold change" = il6_fold, "IL-6 peak day" = il6_peak_day
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 1, 1))
+
+full <- scan[scan$label == "1x (fit)", ]
+low  <- scan[scan$label == "0.01x", ]
+stopifnot(
+  # smaller dose -> smaller IL-6 fold change
+  low$il6_fold < full$il6_fold,
+  # smaller dose -> later IL-6 and CAR-T peaks
+  low$il6_peak_day >= full$il6_peak_day,
+  low$cart_peak_day >= full$cart_peak_day,
+  # CAR-T peak magnitude stays within a factor of 2 across 100x dose change
+  low$cart_peak > full$cart_peak / 2,
+  low$cart_peak < full$cart_peak * 2
+)
+```
+
+# Assumptions and deviations
+
+* **Single featured patient.** This file packages patient **M44** only. The
+  model has no between-subject variability and no residual error -- each of the
+  25 patients is a separate deterministic fit (S3 Table). M44 was chosen because
+  it exercises all three model layers (it is an antigen-negative relapse with a
+  complete macrophage/IL-6 parameter set) and is the patient the paper features
+  in Figures 4, 7 and 8. Any other patient can be reproduced by substituting its
+  S3 Table column into `ini()`.
+* **`betaC` notation.** The CD40-contact parameter is written `betaC` in the
+  model equations (Eq 11) and the S2 parameter table, but the patient-specific
+  value table (S3 Table) labels its row `betaM`. The row is the third macrophage
+  activation parameter and its M44 value (6.92e-9) lies within the S2 Table
+  `betaC` range, so it is the CD40-contact rate; it is encoded as `betaC`.
+* **CAR-T dose as initial condition.** The paper sets the injected-cell dose as
+  `CI(0)` rather than as a dosing event (Methods, "Model setup"), because the
+  phenotypic composition of the product at infusion was not available. The model
+  follows this: `CI(0) = 1.85e7` and there are no `evid = 1` records.
+* **Zero-limit regrowth guard.** The authors apply a numerical safeguard that
+  sets proliferation to zero whenever a population falls below one cell, to
+  prevent artificial regrowth from sub-cell residuals (Methods, "Model setup").
+  It is encoded here as a `(state >= 1)` factor on the three self-proliferation
+  terms. For M44's fitted dose it does not change the displayed dynamics -- every
+  proliferating pool stays well above one cell -- but it is load-bearing for the
+  no-CAR-T steady-state check below, where it holds the expander pool at zero.
+* **`sigmaI` as a fitted value.** S2 Table defines `sigmaI = deltaI * min_i IL6_i`
+  per patient; the S3 Table gives the resulting value directly (29.901 for M44),
+  which is used here. The implied IL-6 floor `sigmaI/deltaI = 5.0 ng/L` sits just
+  above the baseline `IL6(0) = 4.89 ng/L`.
+* **No NCA.** This is a mechanistic cell-dynamics / cytokine model with no
+  pharmacokinetic dose-exposure profile, so PKNCA is not applicable. Validation
+  instead reproduces the published M44 time courses and the paper's three
+  qualitative signatures: the macrophage -> IL-6 -> CAR-T peak ordering
+  (Fig 5), the DAMPs -> antigen -> CD40 activation sequence with CD40 dominance
+  (Fig 7), and the dose-dependence of the IL-6 peak (Fig 6).
