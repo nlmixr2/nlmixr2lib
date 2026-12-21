@@ -1,0 +1,574 @@
+---
+title: "Amoxicillin PK/PD against Staphylococcus pseudintermedius in dogs (Jeong 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amoxicillin PK/PD against Staphylococcus pseudintermedius in dogs (Jeong 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jeong et al. (2024) evaluate the pharmacokinetics and ex vivo pharmacodynamics
+of a long-acting subcutaneous formulation of **amoxicillin** (AMX; amoxicillin
+trihydrate, 150 mg/mL) against four strains of *Staphylococcus pseudintermedius*
+in healthy male beagle dogs. Plasma was collected over 30 h after a single
+15 mg/kg subcutaneous dose, and each plasma sample was incubated ex vivo for
+24 h with the standard strain (`KCTC 3344`) and three canine clinical isolates
+(`B-2`, `B-7`, and `B-8`). For the three strains showing drug-dependent killing
+(`KCTC 3344`, `B-2`, and `B-8`), the 24 h change in bacterial count
+(`log10 CFU/mL`) was related to the PK/PD index `AUC24h/MIC` using a sigmoid
+Emax model (Section 2.12, Section 3.5, Table 3, Figure 4). Strain `B-7`
+(`MIC = 64 ug/mL`) regrew at every sampled time point and could not be fitted.
+
+| Model file | Strain and source | MIC (ug/mL) | Source |
+|---|---|---|---|
+| `Jeong_2024_amoxicillin_dog_pkpd_kctc3344` | Standard strain `KCTC 3344` (KCTC) | 0.25 | Section 2.12, Table 1, Table 3, Figure 4 |
+| `Jeong_2024_amoxicillin_dog_pkpd_b2` | Canine clinical isolate `B-2` (ear skin, otitis externa) | 0.5 | Section 2.12, Table 1, Table 3, Table S1, Figure 4 |
+| `Jeong_2024_amoxicillin_dog_pkpd_b8` | Canine clinical isolate `B-8` (urine, hepatocellular carcinoma) | 16 | Section 2.12, Table 1, Table 3, Table S1, Figure 4 |
+
+The plasma pharmacokinetics were analysed non-compartmentally only (Monolix
+2023R1 NCA, Section 2.10, Table 2), so no compartmental PK model file is
+packaged; exposure enters each PD model as the externally supplied covariate
+`AUC_AMOXICILLIN` (`h*ug/mL`, equal to `24 h * C_plasma` in the ex vivo assay).
+
+* Article: [Pathogens 2024, 13(12), 1121](https://doi.org/10.3390/pathogens13121121)
+* Supplement (Tables S1-S2): [MDPI Supplementary Material](https://www.mdpi.com/article/10.3390/pathogens13121121/s1)
+
+```{r load-models}
+mod_kctc <- rxode2::rxode(readModelDb("Jeong_2024_amoxicillin_dog_pkpd_kctc3344"))
+mod_b2   <- rxode2::rxode(readModelDb("Jeong_2024_amoxicillin_dog_pkpd_b2"))
+mod_b8   <- rxode2::rxode(readModelDb("Jeong_2024_amoxicillin_dog_pkpd_b8"))
+```
+
+# Population
+
+Five healthy male beagle dogs (10 months of age, body weight 8-10 kg; KULF Inc.,
+Namyangju, Republic of Korea) received a single 15 mg/kg subcutaneous injection
+of long-acting amoxicillin trihydrate (150 mg/mL, Samyang Anypharm Co.). Blood
+was collected at 0, 0.25, 0.5, 1, 2, 4, 6, 8, 10, 12, 24, and 30 h post-dose,
+and plasma AMX concentrations were quantified by UPLC-MS/MS (LOD 9 ng/mL, LOQ
+28 ng/mL; intra-day and inter-day validation in Table S2). Plasma protein
+binding of AMX in dog plasma was 30% (`fu = 0.70`, Section 3.5).
+
+Four *S. pseudintermedius* strains were tested (Table 1 and Table S1): the
+standard strain `KCTC 3344` (`MIC = 0.25`, `MBC = 0.25`, `MPC = 4 ug/mL`) and
+three clinical isolates from Chungnam National University Animal Hospital:
+`B-2` (`CNUAH-23-SI-011`, ear skin of an 11-year-old castrated male Labrador
+retriever with otitis externa; `MIC = 0.5`, `MBC = 4 ug/mL`), `B-7`
+(`CNUAH-23-SI-016`, ear skin of a 12-year-old male mixed-breed dog with
+hyperadrenocorticism; `MIC = 64`, `MBC = 128 ug/mL`), and `B-8`
+(`CNUAH-23-SI-017`, urine of a 12-year-old spayed female Jindo dog with
+hepatocellular carcinoma; `MIC = 16`, `MBC = 64 ug/mL`). In the ex vivo
+time-kill assay (Section 2.11), a `1 x 10^6 CFU/mL` bacterial culture was mixed
+1:1 with dog plasma from each PK sampling time point (starting density
+`5 x 10^5 CFU/mL`) and incubated at 37 C for 24 h (LOD 10 CFU/mL, performed in
+duplicate per strain).
+
+The same metadata are stored programmatically in each model's `population` list
+(e.g., `readModelDb("Jeong_2024_amoxicillin_dog_pkpd_kctc3344")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in
+`inst/modeldb/specificDrugs/Jeong_2024_amoxicillin_dog_pkpd_{kctc3344,b2,b8}.R`.
+The table below collects every model equation, parameter, and reference datum
+in one place.
+
+| Quantity / parameter | KCTC 3344 | B-2 | B-8 | Source location |
+|---|---|---|---|---|
+| Printed equation (misprint) | `E0 + Emax*(AUC/MIC^n)/(EC50^n + (AUC/MIC^n))` | same | same | Section 2.12, Eq. FD1 |
+| Packaged inhibitory equation | `e0 - (e0 - emax)*aucmic^hill/(ec50^hill + aucmic^hill)` | same | same | Supported by Table 3 & Figure 4 |
+| `e0` (drug-free 24 h change, log10 CFU/mL) | `fixed(4.98)` | `fixed(4.76)` | `fixed(4.97)` | **Unreported in text/tables/supplement**; digitised by the maintainers from Figure 4 at `AUC24h/MIC = 0` |
+| `emax` (maximal 24 h change, log10 CFU/mL) | `-5.2` (+/- 0.3) | `-4.6` (+/- 0.2) | `-1.3` (+/- 1.1) | Table 3, row `Emax (log10 CFU/mL)` |
+| `lec50` (`log(EC50)`, EC50 in h) | `log(10.3)` (10.3 +/- 7.1) | `log(85.3)` (85.3 +/- 9.6) | `log(4.6)` (4.6 +/- 2.6) | Table 3, row `EC50` (units misprinted as `log10 CFU/mL`; footnote defines `AUC24h/MIC`) |
+| `hill` (Hill coefficient `N`, unitless) | `1.0` (+/- 0.5) | `2.1` (+/- 0.4) | `6.6` (+/- 2.5) | Table 3, row `N` |
+| `mic` (strain MIC, ug/mL) | `fixed(0.25)` | `fixed(0.5)` | `fixed(16)` | Table 1, row `MICs (ug/mL)` |
+| `log10_cfu0` (starting density, log10 CFU/mL) | `fixed(log10(5e5))` | `fixed(log10(5e5))` | `fixed(log10(5e5))` | Section 2.11 (`1 x 10^6 CFU/mL` mixed 1:1 with dog plasma) |
+| `addSd` (additive residual SD, log10 CFU/mL) | `fixed(0)` | `fixed(0)` | `fixed(0)` | Not reported in Jeong 2024 |
+| `d/dt(bact)` | `log(10) * (effect / 24) * bact` | same | same | Uniform 24 h rate reproducing `effect` at `t = 24 h` |
+| `log_cfu` | `log10(bact + 1)` | same | same | Observation with 1 CFU/mL floor |
+| Target `AUC24h/MIC` for `E = 0` (h) | `8.5 +/- 4.6` | `85.6 +/- 11.9` | `6.6 +/- 1.3` | Table 3 |
+| Target `AUC24h/MIC` for `E = -3` (h) | `41.1 +/- 23.2` | `180.5 +/- 8.8` | `-` | Table 3 |
+| Target `AUC24h/MIC` for `E = -4` (h) | `104.0 +/- 75.6` | `307.9 +/- 20.5` | `-` | Table 3 |
+| Predicted daily dose `E = 0 / -3 / -4` (mg/kg) | `0.97 / 4.40 / 10.22` | `16.31 / 34.77 / 59.64` | `41.04 / - / -` | Table 3 |
+| Plasma NCA (15 mg/kg SC, n = 5) | `Cmax = 4309.3 ng/mL`, `AUClast = 37,802.1 h*ng/mL`, `AUCINF = 39,782.0 h*ng/mL`, `Cl/F = 414.8 mL/h/kg`, `T1/2 = 7.1 h` | same | same | Table 2 |
+| Plasma protein binding (`fu`) | 30% bound (`fu = 0.70`) | same | same | Section 3.5 |
+
+# Virtual cohort and simulation
+
+Because Jeong 2024 reports no animal covariates, between-subject variance
+components, or residual error SD, the three packaged models are deterministic
+typical-value models. No virtual population cohort is needed; instead, each
+model is solved over a dense deterministic grid of `AUC_AMOXICILLIN` spanning
+the exposure range of Figure 4 (`AUC24h/MIC = 0` to `1000 h` for `KCTC 3344`,
+`0` to `500 h` for `B-2`, and `0` to `16 h` for `B-8`). All observation records
+target the declared ODE state `cmt = "bact"` at `t = 24 h`.
+
+```{r simulate}
+cfu0 <- 5e5
+
+solve_strain <- function(mod, mic, aucmic_grid) {
+  ev <- data.frame(
+    id = seq_along(aucmic_grid),
+    time = 24,
+    evid = 0L,
+    amt = 0,
+    cmt = "bact",
+    AUC_AMOXICILLIN = aucmic_grid * mic
+  )
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  )
+  out$aucmic <- aucmic_grid
+  out$dE <- log10(out$bact) - log10(cfu0)
+  out
+}
+
+grid_kctc <- c(0, exp(seq(log(0.1), log(1000), length.out = 200)))
+grid_b2   <- c(0, exp(seq(log(0.5), log(500),  length.out = 200)))
+grid_b8   <- c(0, seq(0.1, 16, length.out = 200))
+
+sim_kctc <- solve_strain(mod_kctc, mic = 0.25, aucmic_grid = grid_kctc)
+sim_b2   <- solve_strain(mod_b2,   mic = 0.5,  aucmic_grid = grid_b2)
+sim_b8   <- solve_strain(mod_b8,   mic = 16,   aucmic_grid = grid_b8)
+```
+
+## ODE versus closed-form identity and structural checks
+
+Every model integrates `d/dt(bact) = log(10) * (effect / 24) * bact` so that
+`log10(bact(24)) - log10(bact(0))` equals the closed-form inhibitory sigmoid
+`e0 - (e0 - emax) * aucmic^hill / (ec50^hill + aucmic^hill)` exactly.
+
+```{r ode-identity}
+closed_form <- function(x, e0, emax, ec50, hill) {
+  e0 - (e0 - emax) * x^hill / (ec50^hill + x^hill)
+}
+
+check_strain <- function(sim, mod, mic, e0, emax, ec50, hill) {
+  cf <- closed_form(sim$aucmic, e0 = e0, emax = emax, ec50 = ec50, hill = hill)
+  mid_sim <- solve_strain(mod, mic = mic, aucmic_grid = c(0, ec50, ec50 * 1e4))
+  stopifnot(
+    all(is.finite(sim$bact)),
+    all(sim$bact > 0),
+    all(is.finite(sim$log_cfu)),
+    max(abs(sim$dE - cf)) < 1e-6,
+    # Zero exposure returns e0
+    abs(mid_sim$dE[1] - e0) < 1e-6,
+    # Half-maximal exposure returns exact midpoint (e0 + emax) / 2
+    abs(mid_sim$dE[2] - (e0 + emax) / 2) < 1e-6,
+    # Saturating exposure approaches emax
+    abs(mid_sim$dE[3] - emax) < 0.01,
+    # Strictly non-increasing with exposure
+    all(diff(sim$dE) <= 1e-9)
+  )
+  data.frame(
+    max_ode_err = max(abs(sim$dE - cf)),
+    dE_zero = mid_sim$dE[1],
+    dE_ec50 = mid_sim$dE[2],
+    dE_high = mid_sim$dE[3]
+  )
+}
+
+id_tbl <- dplyr::bind_rows(
+  dplyr::mutate(check_strain(sim_kctc, mod_kctc, 0.25, 4.98, -5.2, 10.3, 1.0), strain = "KCTC 3344"),
+  dplyr::mutate(check_strain(sim_b2,   mod_b2,   0.50, 4.76, -4.6, 85.3, 2.1), strain = "B-2"),
+  dplyr::mutate(check_strain(sim_b8,   mod_b8,  16.00, 4.97, -1.3,  4.6, 6.6), strain = "B-8")
+) |>
+  dplyr::select(strain, max_ode_err, dE_zero, dE_ec50, dE_high)
+
+id_tbl |>
+  dplyr::mutate(
+    max_ode_err = signif(max_ode_err, 3),
+    dplyr::across(c(dE_zero, dE_ec50, dE_high), \(x) round(x, 3))
+  ) |>
+  dplyr::rename(
+    "Strain" = strain,
+    "Max |ODE - closed form|" = max_ode_err,
+    "E at AUC/MIC = 0" = dE_zero,
+    "E at EC50" = dE_ec50,
+    "E at 10,000 x EC50" = dE_high
+  ) |>
+  knitr::kable(caption = "ODE integration accuracy and boundary identities across the three packaged models.")
+```
+
+# Section 2.12 printed equation versus Table 3 asymptotes
+
+Section 2.12 prints the sigmoid model as
+`Log Reduction = E0 + Emax * (AUC/MIC^n) / (EC50^n + (AUC/MIC^n))`, omitting
+`E0` everywhere in the paper and supplement. With Table 3's negative `Emax`
+values (`-5.2`, `-4.6`, and `-1.3 log10 CFU/mL`) and the observed Figure 4
+drug-free control growth (`+4.98`, `+4.76`, and `+4.97 log10 CFU/mL`), the
+literal additive form approaches `E0 + Emax` at saturation (`-0.22`, `+0.16`,
+and `+3.67 log10 CFU/mL`), making Table 3's bactericidal (`-3`) and
+eradication (`-4`) targets -- and for `B-8` even the bacteriostatic (`0`)
+target -- mathematically unreachable. Interpreting Table 3's `Emax` as the
+lower asymptote in `E = E0 - (E0 - Emax) * (AUC/MIC)^N / (EC50^N + (AUC/MIC)^N)`
+reconciles Table 3 with Figure 4.
+
+```{r eq-defect}
+eq_cmp <- data.frame(
+  strain = c("KCTC 3344", "B-2", "B-8"),
+  e0_fig4 = c(4.98, 4.76, 4.97),
+  emax_tab3 = c(-5.2, -4.6, -1.3)
+) |>
+  dplyr::mutate(
+    literal_floor = e0_fig4 + emax_tab3,
+    packaged_floor = emax_tab3,
+    targets_reachable_literal = ifelse(literal_floor <= -4, "0, -3, -4",
+                                ifelse(literal_floor <= 0, "0 only", "none")),
+    targets_reachable_packaged = ifelse(packaged_floor <= -4, "0, -3, -4",
+                                 ifelse(packaged_floor <= 0, "0 only", "none"))
+  )
+
+stopifnot(
+  # Under the literal printed equation, none of the three strains can reach -3 or -4,
+  # and B-2 / B-8 cannot even reach bacteriostasis (E = 0).
+  all(eq_cmp$literal_floor > -1),
+  eq_cmp$literal_floor[eq_cmp$strain == "B-2"] > 0,
+  eq_cmp$literal_floor[eq_cmp$strain == "B-8"] > 0,
+  # Under the packaged asymptote form, KCTC 3344 and B-2 reach all three targets
+  # while B-8 reaches E = 0 only, matching Table 3.
+  all(eq_cmp$packaged_floor[eq_cmp$strain %in% c("KCTC 3344", "B-2")] < -4),
+  eq_cmp$packaged_floor[eq_cmp$strain == "B-8"] < 0,
+  eq_cmp$packaged_floor[eq_cmp$strain == "B-8"] > -3
+)
+
+eq_cmp |>
+  dplyr::mutate(literal_floor = round(literal_floor, 2)) |>
+  dplyr::rename(
+    "Strain" = strain,
+    "Figure 4 E0" = e0_fig4,
+    "Table 3 Emax" = emax_tab3,
+    "Literal Eq. floor (E0 + Emax)" = literal_floor,
+    "Packaged floor (Emax)" = packaged_floor,
+    "Reachable (literal)" = targets_reachable_literal,
+    "Reachable (packaged)" = targets_reachable_packaged
+  ) |>
+  knitr::kable(caption = "Reachability of Table 3 PK/PD targets under the literally printed Section 2.12 equation versus the packaged inhibitory asymptote form.")
+```
+
+# Replicate published figures
+
+## Figure 4: Ex vivo PK/PD relationship across the three fitted strains
+
+Figure 4 of Jeong 2024 plots the observed 24 h change in `log10 CFU/mL` versus
+`AUC24h/MIC` for each strain (without drawing the fitted curves). The plot
+below overlays each packaged model's curve across the corresponding Figure 4
+horizontal axis range (`0-1000` for `KCTC 3344`, `0-500` for `B-2`, and `0-16`
+for `B-8`) together with the published Table 3 target points (mean +/- 1 SD)
+and horizontal reference lines at `E = 0`, `-3`, and `-4`.
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Jeong 2024: predicted 24 h change in S. pseudintermedius count (log10 CFU/mL) versus ex vivo AUC24h/MIC for KCTC 3344, B-2, and B-8. Solid lines: packaged models; red points with horizontal bars: Table 3 published targets (mean +/- SD) for bacteriostatic (E = 0), bactericidal (E = -3), and eradication (E = -4) endpoints; dotted horizontal lines: E = 0, -3, and -4."}
+sim_all <- dplyr::bind_rows(
+  dplyr::mutate(sim_kctc, strain = "KCTC 3344 (MIC 0.25 ug/mL)"),
+  dplyr::mutate(sim_b2,   strain = "B-2 (MIC 0.5 ug/mL)"),
+  dplyr::mutate(sim_b8,   strain = "B-8 (MIC 16 ug/mL)")
+) |>
+  dplyr::mutate(
+    strain = factor(
+      strain,
+      levels = c(
+        "KCTC 3344 (MIC 0.25 ug/mL)",
+        "B-2 (MIC 0.5 ug/mL)",
+        "B-8 (MIC 16 ug/mL)"
+      )
+    )
+  )
+
+pub_targets <- data.frame(
+  strain = factor(
+    c(
+      rep("KCTC 3344 (MIC 0.25 ug/mL)", 3),
+      rep("B-2 (MIC 0.5 ug/mL)", 3),
+      "B-8 (MIC 16 ug/mL)"
+    ),
+    levels = levels(sim_all$strain)
+  ),
+  endpoint = c(
+    "Bacteriostatic (E = 0)", "Bactericidal (E = -3)", "Eradication (E = -4)",
+    "Bacteriostatic (E = 0)", "Bactericidal (E = -3)", "Eradication (E = -4)",
+    "Bacteriostatic (E = 0)"
+  ),
+  E = c(0, -3, -4, 0, -3, -4, 0),
+  pub_mean = c(8.5, 41.1, 104.0, 85.6, 180.5, 307.9, 6.6),
+  pub_sd   = c(4.6, 23.2,  75.6, 11.9,   8.8,  20.5, 1.3)
+)
+
+ggplot(sim_all, aes(x = aucmic, y = dE)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.9, colour = "navy") +
+  geom_errorbar(
+    data = pub_targets,
+    aes(x = pub_mean, y = E, xmin = pmax(0, pub_mean - pub_sd), xmax = pub_mean + pub_sd),
+    orientation = "y",
+    width = 0.35,
+    colour = "firebrick",
+    inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = pub_targets,
+    aes(x = pub_mean, y = E),
+    colour = "firebrick",
+    size = 2.2,
+    inherit.aes = FALSE
+  ) +
+  facet_wrap(~strain, scales = "free_x") +
+  coord_cartesian(ylim = c(-6, 7)) +
+  labs(
+    x = "AUC24h/MIC (h)",
+    y = "Change in log10 CFU/mL over 24 h",
+    title = "Figure 4 -- Ex vivo PK/PD relationship across fitted strains",
+    caption = "Replicates Figure 4 of Jeong 2024."
+  ) +
+  theme_bw()
+```
+
+# Table 3 target index comparison
+
+Each packaged model is inverted numerically via `uniroot()` on `rxSolve()` to
+recover the `AUC24h/MIC` target for `E = 0`, `-3`, and `-4`, and compared
+against the Table 3 mean +/- SD values.
+
+```{r target-comparison}
+invert_target <- function(mod, mic, target_E, lower, upper) {
+  stats::uniroot(
+    function(x) solve_strain(mod, mic = mic, aucmic_grid = x)$dE - target_E,
+    interval = c(lower, upper),
+    tol = 1e-6
+  )$root
+}
+
+target_cmp <- pub_targets |>
+  dplyr::mutate(
+    model_val = c(
+      invert_target(mod_kctc, 0.25,  0, 0.1, 1000),
+      invert_target(mod_kctc, 0.25, -3, 0.1, 1000),
+      invert_target(mod_kctc, 0.25, -4, 0.1, 1000),
+      invert_target(mod_b2,   0.50,  0, 0.1, 1000),
+      invert_target(mod_b2,   0.50, -3, 0.1, 1000),
+      invert_target(mod_b2,   0.50, -4, 0.1, 1000),
+      invert_target(mod_b8,  16.00,  0, 0.1,   50)
+    ),
+    pct_diff = 100 * (model_val - pub_mean) / pub_mean,
+    z_sd     = (model_val - pub_mean) / pub_sd
+  )
+
+# Gate:
+# - B-2 has narrow across-dog SDs and reproduces all three targets within 2%.
+# - KCTC 3344 (EC50 = 10.3 +/- 7.1, N = 1.0 +/- 0.5) and B-8 (EC50 = 4.6 +/- 2.6,
+#   N = 6.6 +/- 2.5) have wide across-dog SDs so evaluating the nonlinear curve at
+#   mean parameters shows Jensen's-inequality differences, yet every predicted target
+#   falls well within 1 published SD of the Table 3 mean.
+b2_rows <- target_cmp$strain == "B-2 (MIC 0.5 ug/mL)"
+stopifnot(
+  sum(b2_rows) == 3L,
+  all(abs(target_cmp$pct_diff[b2_rows]) < 2.0),
+  all(abs(target_cmp$z_sd) < 1.0)
+)
+
+target_cmp |>
+  dplyr::mutate(
+    pub_fmt = sprintf("%.1f +/- %.1f", pub_mean, pub_sd),
+    model_val = round(model_val, 2),
+    pct_diff = round(pct_diff, 1),
+    z_sd = round(z_sd, 2)
+  ) |>
+  dplyr::select(strain, endpoint, pub_fmt, model_val, pct_diff, z_sd) |>
+  dplyr::rename(
+    "Strain" = strain,
+    "Endpoint" = endpoint,
+    "Table 3 mean +/- SD (h)" = pub_fmt,
+    "Model target (h)" = model_val,
+    "Diff (%)" = pct_diff,
+    "Diff (SDs)" = z_sd
+  ) |>
+  knitr::kable(caption = "Table 3 published AUC24h/MIC targets versus targets solved from the three packaged models.")
+```
+
+# In vivo 15 mg/kg exposure and Table 3 daily-dose check
+
+Using the published non-compartmental plasma exposure after a single 15 mg/kg
+subcutaneous dose (`AUClast = 37,802.1 h*ng/mL = 37.802 h*ug/mL`, Table 2),
+the three packaged models reproduce the qualitative efficacy conclusions of
+Jeong 2024 (Section 3.5 and Discussion): a single 15 mg/kg dose achieves
+bacterial eradication (`< -4 log10 CFU/mL`) against `KCTC 3344`, sits near the
+bacteriostatic threshold for `B-2`, and fails to suppress `B-8`.
+
+```{r invivo-check}
+auc_invivo <- 37.8021  # Table 2 AUClast in h*ug/mL
+
+invivo_tbl <- data.frame(
+  strain = c("KCTC 3344", "B-2", "B-8"),
+  mic = c(0.25, 0.5, 16),
+  aucmic = auc_invivo / c(0.25, 0.5, 16),
+  pred_dE = c(
+    solve_strain(mod_kctc, 0.25, auc_invivo / 0.25)$dE,
+    solve_strain(mod_b2,   0.50, auc_invivo / 0.50)$dE,
+    solve_strain(mod_b8,  16.00, auc_invivo / 16.00)$dE
+  )
+)
+
+stopifnot(
+  # Single 15 mg/kg SC dose eradicates KCTC 3344 (< -4), is near static for B-2,
+  # and leaves B-8 near control regrowth (> +4).
+  invivo_tbl$pred_dE[1] < -4.0,
+  invivo_tbl$pred_dE[2] > -1.0 && invivo_tbl$pred_dE[2] < 1.5,
+  invivo_tbl$pred_dE[3] > 4.0
+)
+
+invivo_tbl |>
+  dplyr::mutate(
+    aucmic = round(aucmic, 2),
+    pred_dE = round(pred_dE, 2)
+  ) |>
+  dplyr::rename(
+    "Strain" = strain,
+    "MIC (ug/mL)" = mic,
+    "In vivo AUClast/MIC (h)" = aucmic,
+    "Predicted 24 h log10 change" = pred_dE
+  ) |>
+  knitr::kable(caption = "Predicted 24 h antibacterial effect at the Table 2 in vivo AUClast (37.80 h*ug/mL after 15 mg/kg SC).")
+```
+
+Jeong 2024 Section 2.14 computes predicted daily doses using
+`Dose = (AUC/MIC) * MIC * (Cl/F) / fu` with `Cl/F = 414.8 mL/h/kg = 0.4148 L/h/kg`
+(Table 2) and `fu = 0.70` (30% protein binding, Section 3.5). Comparing both
+forms against Table 3's printed doses shows that Table 3 agrees within ~4-10%
+with `(AUC/MIC) * MIC * (Cl/F)` (without dividing by `fu`), whereas dividing by
+`fu = 0.70` yields doses ~40-53% higher (see *Assumptions and deviations*).
+
+```{r dose-check}
+cl_f <- 0.4148  # L/h/kg (Table 2: 414.8 mL/h/kg)
+fu   <- 0.70    # Section 3.5: 30% plasma protein binding
+
+dose_tbl <- target_cmp |>
+  dplyr::mutate(
+    mic = c(0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 16),
+    pub_dose = c(0.97, 4.40, 10.22, 16.31, 34.77, 59.64, 41.04),
+    dose_no_fu   = pub_mean * mic * cl_f,
+    dose_with_fu = pub_mean * mic * cl_f / fu
+  )
+
+stopifnot(
+  # Published doses track (AUC/MIC)*MIC*(Cl/F) within 10% across all 7 rows.
+  all(abs(dose_tbl$dose_no_fu / dose_tbl$pub_dose - 1) < 0.10),
+  # Dividing by fu = 0.70 overshoots every printed dose by > 25%.
+  all(dose_tbl$dose_with_fu / dose_tbl$pub_dose > 1.25)
+)
+
+dose_tbl |>
+  dplyr::mutate(dplyr::across(c(pub_dose, dose_no_fu, dose_with_fu), \(x) round(x, 2))) |>
+  dplyr::select(strain, endpoint, pub_dose, dose_no_fu, dose_with_fu) |>
+  dplyr::rename(
+    "Strain" = strain,
+    "Endpoint" = endpoint,
+    "Table 3 dose (mg/kg)" = pub_dose,
+    "(AUC/MIC)*MIC*(Cl/F)" = dose_no_fu,
+    "(AUC/MIC)*MIC*(Cl/F)/fu" = dose_with_fu
+  ) |>
+  knitr::kable(caption = "Comparison of Table 3 predicted daily doses against the Section 2.14 dose formula evaluated with and without the 1/fu factor.")
+```
+
+# PKNCA validation
+
+There is no PKNCA calculation on simulated concentrations because the packaged
+models have no pharmacokinetic ODE state: Jeong 2024 analysed plasma amoxicillin
+concentrations non-compartmentally only (Monolix 2023R1, Section 2.10, Table 2)
+and published no absorption rate constant (`ka`), compartmental volume, IIV, or
+residual error model. Exposure enters each PD model directly through the
+`AUC_AMOXICILLIN` covariate. For reference, Table 2 of Jeong 2024 reports the
+following single-dose subcutaneous NCA summary in healthy male beagle dogs
+(`n = 5`, 15 mg/kg):
+
+| NCA parameter (Table 2) | Published value (mean +/- SD; Tmax median [range]) |
+|---|---|
+| `T1/2` (h) | `7.1 +/- 2.1` |
+| `Tmax` (h) | `2.0 (0.5 - 2.0)` |
+| `Cmax` (ng/mL) | `4309.3 +/- 2161.1` |
+| `AUClast` (h * ng/mL) | `37,802.1 +/- 14,719.8` |
+| `AUCINF` (h * ng/mL) | `39,782.0 +/- 13,645.2` |
+| `AUC_%Extrap` (%) | `6.1 +/- 5.8` |
+| `MRTlast` (h) | `7.6 +/- 1.3` |
+| `Vd/F` (mL/kg) | `4558.7 +/- 2726.6` |
+| `Cl/F` (mL/h/kg) | `414.8 +/- 144.0` |
+| `Kel` (1/h) | `0.1 +/- 0.0` |
+
+# Assumptions and deviations
+
+* **Unreported `E0` (non-paper-derived parameter values):** Section 2.12 defines
+  `E0` as the 24 h `log10` change in bacterial count in drug-free control
+  plasma, but no numerical `E0` value appears anywhere in Jeong 2024's text,
+  tables, supplement (`pathogens-3292434-supplementary.pdf`), or figure
+  annotations. The packaged values (`e0 = fixed(4.98)` for `KCTC 3344`,
+  `fixed(4.76)` for `B-2`, and `fixed(4.97)` for `B-8`) were digitised by the
+  maintainers from the observed drug-free control points at `AUC24h/MIC = 0` in
+  Figure 4 (consistent with Figure 3's 0 h control time-kill curves growing
+  ~4.5-5 log10 from ~5 x 10^5 to ~10^10 CFU/mL). They are fixed observed
+  control baselines, not fitted parameter estimates, and are annotated inline
+  in each model file.
+* **Section 2.12 printed equation misprint:** Section 2.12 literally prints
+  `Log Reduction = E0 + Emax*(AUC/MIC^n) / (EC50^n + (AUC/MIC^n))` (omitting
+  the `(Emax - E0)` span and misplacing `^n` inside the parentheses). As shown
+  above, that additive form with Table 3's negative `Emax` values (`-5.2`,
+  `-4.6`, `-1.3`) produces high-exposure floors of `-0.22`, `+0.16`, and `+3.67`
+  and cannot reach Table 3's net-kill targets (`E = -3`, `-4`) or, for `B-8`,
+  even `E = 0`. The packaged models implement the inhibitory asymptote form
+  `effect = e0 - (e0 - emax) * aucmic^hill / (ec50^hill + aucmic^hill)`
+  supported by Table 3 and Figure 4.
+* **Table 3 `EC50` unit misprint:** Table 3 labels the row `EC50 (log10 CFU/mL)`,
+  whereas the Table 3 footnote and Section 2.12 correctly define `EC50` as the
+  `AUC24h/MIC` ratio required for 50% of `Emax` (units `h`). Each packaged model
+  records `EC50` in hours (`h`).
+* **Mean-parameter Jensen's inequality:** Table 3 reports across-dog means and
+  SDs (`n = 5`) for both the sigmoid parameters and the derived `AUC24h/MIC`
+  targets. For `B-2` (narrow parameter SDs), evaluating the mean-parameter
+  curve reproduces all three Table 3 targets within 1.3%. For `KCTC 3344`
+  (`EC50 = 10.3 +/- 7.1`, `N = 1.0 +/- 0.5`) and `B-8` (`EC50 = 4.6 +/- 2.6`,
+  `N = 6.6 +/- 2.5`), evaluating the nonlinear curve at mean parameters differs
+  from the mean of individual-dog targets, but every model target falls within
+  0.8 SD of the published Table 3 mean.
+* **Strain `B-7` excluded:** Clinical isolate `B-7` (`MIC = 64 ug/mL`,
+  `MBC = 128 ug/mL`) regrew rapidly in all ex vivo plasma samples (Figure 3 and
+  Figure 4) and had no fitted sigmoid Emax model in Table 3; accordingly, no
+  model file is packaged for `B-7`.
+* **No structural PK model:** Plasma PK was analysed non-compartmentally only
+  (Table 2), so no compartmental PK layer is packaged; exposure enters via the
+  newly registered canonical covariate `AUC_AMOXICILLIN` (`h*ug/mL`, total
+  plasma 24 h ex vivo AUC = `24 h * C_plasma`), divided by each model's fixed
+  `mic` parameter. The exact `1 : 1/2 : 1/64 : 1/256` scaling of Figure 4's
+  rightmost x-axis values (`~940`, `~470`, `~14.7`, `~3.7 h`) against the
+  Table 1 MICs (`0.25`, `0.5`, `16`, `64 ug/mL`) confirms this index definition.
+* **Dose-equation `fu` discrepancy:** Table 3's predicted daily doses agree
+  within 4-10% with `(AUC/MIC) * MIC * (Cl/F)` using `Cl/F = 0.4148 L/h/kg`
+  (Table 2), whereas dividing by `fu = 0.70` as written in Section 2.14 gives
+  doses 25-53% higher -- likely because the ex vivo plasma incubation already
+  contains dog plasma proteins (30% binding in situ). Neither `Cl/F` nor `fu`
+  enters the packaged PD models.
+* **Ex vivo starting inoculum (`log10_cfu0`):** Section 2.11 dilutes bacterial
+  cultures to `1 x 10^6 CFU/mL` and mixes them 1:1 with dog plasma, yielding a
+  starting inoculum of `5 x 10^5 CFU/mL` (`log10(5e5) = 5.699`), consistent with
+  Figure 3 at `t = 0 h`. The 24 h change in `log10(bact)` is invariant to
+  `log10_cfu0`.
+* **No random effects or residual error:** Jeong 2024 reports no estimated
+  between-subject variance components or residual error SD, so the models carry
+  no `eta` parameters and `addSd` is fixed at 0 for deterministic typical-value
+  simulation.
+* **Supplements and errata:** Supplementary Tables S1-S2
+  (`pathogens-3292434-supplementary.pdf`) were inspected in full and contain
+  only clinical isolate donor metadata and UPLC-MS/MS bioanalytical validation.
+  No published erratum or corrigendum was found in the PMC article metadata
+  (checked 2026-12-21).
