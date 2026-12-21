@@ -848,6 +848,8 @@ navbar:
         href: articles/Knebel_2013_atorvastatin.html
       - text: "Atorvastatin (Kong 2025)"
         href: articles/Kong_2025_microdose_cocktail_esrd.html
+      - text: "Atorvastatin (Krohmer 2025)"
+        href: articles/Krohmer_2025_atorvastatin.html
       - text: "Atorvastatin (Langeskov 2022)"
         href: articles/Langeskov_2022_semaglutide_ddi.html
       - text: "Atorvastatin (Li 2026)"
@@ -13154,6 +13156,7 @@ articles:
   - articles/Krishnan_2021_docetaxel
   - articles/Krishnatry_2021_molibresib
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
+  - articles/Krohmer_2025_atorvastatin
   - articles/Kruizinga_2022_clonazepam
   - articles/Krzyzanski_2021_corticosteroids
   - articles/Krzyzanski_2026_dexamethasone
