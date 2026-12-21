@@ -3068,6 +3068,8 @@ navbar:
         href: articles/Sang_2021_doxorubicin_cardiotoxicity.html
       - text: "Doxorubicin implant qsp (AlZubi 2020)"
         href: articles/AlZubi_2020_doxorubicin_implant.html
+      - text: "Doxorubicin invitro (Andrean 2025)"
+        href: articles/Andrean_2025_doxorubicin_invitro.html
       - text: "Doxorubicin liposomal human qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin liposomal mouse qsp (Hendriks 2012)"
@@ -11633,6 +11635,7 @@ articles:
   - articles/Ande_2018_paclitaxel_everolimus_dasatinib
   - articles/Anderson_1998_paracetamol
   - articles/Andersson_2017_nicotinicAcid_rat
+  - articles/Andrean_2025_doxorubicin_invitro
   - articles/Andrews_2017_tacrolimus
   - articles/Andrews_2019_tacrolimus
   - articles/Andrews_2020_tacrolimus

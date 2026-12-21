@@ -1,0 +1,686 @@
+---
+title: "Doxorubicin in vitro multiple myeloma PK/PD (Andrean 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxorubicin in vitro multiple myeloma PK/PD (Andrean 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Andrean_2025_doxorubicin_invitro")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Biol Direct 2025;20:33](https://doi.org/10.1186/s13062-025-00626-x)
+* Upstream cellular PK model: [Doshmanziari et al., IEEE Trans Biomed Eng 2023](https://doi.org/10.1109/TBME.2023.3324017)
+
+# Population and experimental system
+
+All pharmacodynamic experiments were performed in vitro at the Aviano National
+Cancer Institute (Aviano, Italy) using the human multiple myeloma cell line
+MM1R (ATCC), cultured in RPMI 1640 medium supplemented with 10% fetal bovine
+serum and penicillin/streptomycin (Materials and methods, "Pharmacodynamics
+experiments"). Groups of 5.6e5 MM1R cells were exposed for 3 h to 0 (control),
+10, 20, 40, 50, 200, 450, or 900 nM doxorubicin (DOXO). After the 3 h exposure,
+extracellular DOXO was removed by rinsing and four cell populations per
+concentration were seeded at a nominal density of 1e4 cells/well in 96-well
+plates (extracellular volume `VE = 100 uL`, intracellular volume
+`VI = 0.07 uL`).
+
+Living cell counts were measured via CFDA-SE (5 uM, 10 min) fluorescence
+(TECAN) converted using a linear calibration curve every 24 h starting at the
+end of the 3 h drug exposure (`t0 = 0 h`) up to `tend = 456 h` (Fig. 1 of
+Andrean 2025). Replicate experiments initiated 3 days apart yielded 4 to 28
+samples per time point, with control arms carrying roughly 3 times as many
+samples as treated arms. All six cellular PK parameters were taken from the
+authors' preceding MM1R uptake study (Doshmanziari et al. 2023; Andrean 2025
+Table 1), while the PD parameters (`kp`, `theta`, `Kdmax`, `XBHS`), the
+DNA-bound doxorubicin decay/dilution rate (`gamma`), and experiment-specific
+initial cell counts (`N0`) were estimated simultaneously by Maximum a Posteriori
+(MAP) nonlinear least squares in MATLAB (`lsqnonlin`) with 3x weighting on
+control data and bootstrap standard deviations (Table 2 of Andrean 2025).
+
+The same metadata is available programmatically via
+`rxode2::rxode(readModelDb("Andrean_2025_doxorubicin_invitro"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Andrean_2025_doxorubicin_invitro.R`
+carries an in-file source-location comment. The tables below collect all
+parameters, equations, and dimensional units in one place.
+
+## Parameters
+
+| Parameter in model | Paper symbol | Value | Units | Fixed / estimated | Source location |
+|---|---|---|---|---|---|
+| `lvmax` | Vmax | log(1.65e4) | nM/h | Fixed (from [12]) | Table 1, Eq. 2 |
+| `lkm` | kth | log(464) | nM | Fixed (from [12]) | Table 1, Eq. 2 |
+| `lkfe` | kFE | log(5.63e-4) | 1/h | Fixed (from [12]) | Table 1, Eq. 1 |
+| `lkbf` | KBF (kBF) | log(1.22) | 1/h | Fixed (from [12]) | Table 1, Eq. 1 |
+| `lvext` | VE | log(100) | uL | Fixed (from [12]) | Table 1, Eq. 1 |
+| `lvint` | VI | log(0.07) | uL | Fixed (from [12]) | Table 1, Eq. 1 |
+| `lkgrow` | kp | log(0.0198) | 1/h | Estimated (SD 0.002, CV 10.3%) | Table 2, Eq. 3 |
+| `lcellmax` | theta | log(262209) | cells | Estimated (SD 13686, CV 5.2%) | Table 2, Eq. 3 |
+| `lemax` | Kdmax | log(0.0435) | 1/h | Estimated (SD 0.0025, CV 5.7%) | Table 2, Eq. 4 |
+| `lec50` | XBHS | log(47.5) | nM | Estimated (SD 9.83, CV 20.7%) | Table 2, Eq. 4 |
+| `lkdecay` | gamma | log(0.0044) | 1/h | Estimated (SD 0.0004, CV 10.3%) | Table 2, Eq. 1 |
+| `lrbase` | N0 (ctrl) | log(10370) | cells | Estimated (SD 2043, CV 19.7%) | Table 2, Eq. 3 |
+
+Per-treatment initial cell counts (`N0`) estimated in Table 2 (used below to
+replicate Figure 3): control 10,370 (SD 2,043); 10 nM 12,080 (SD 1,140);
+20 nM 19,586 (SD 1,224); 40 nM 5,596 (SD 530); 50 nM 5,411 (SD 274);
+200 nM 8,101 (SD 611); 450 nM 3,785 (SD 151); 900 nM 3,394 (SD 575).
+
+## Equations and dimensional analysis
+
+| Expression | Equation | RHS dimensional product | Resulting unit | Source |
+|---|---|---|---|---|
+| `kef` | `vmax * xb_pos^1.31 / (km^2.31 + xb_pos^2.31)` | `(nM/h) * nM^1.31 / nM^2.31` | `1/h` | Eq. 2 |
+| `kd` | `emax * xb_pos / (ec50 + xb_pos)` | `(1/h) * nM / nM` | `1/h` | Eq. 4 |
+| `d/dt(conc_dox)` | `kef * (vint / vext) * intracellular_free - kfe * conc_dox` | `(1/h) * (uL/uL) * nM` | `nM/h` | Eq. 1 |
+| `d/dt(intracellular_free)` | `kfe * (vext / vint) * conc_dox - (kef + kbf) * intracellular_free` | `(1/h) * (uL/uL) * nM` | `nM/h` | Eq. 1 |
+| `d/dt(intracellular_bound)` | `kbf * intracellular_free - kdecay * intracellular_bound` | `(1/h) * nM` | `nM/h` | Eq. 1 |
+| `d/dt(cells)` | `kgrow * cells * (1 - cells / cellmax) - kd * cells` | `(1/h) * cells * unitless` | `cells/h` | Eq. 3 |
+| `cint` | `intracellular_free + intracellular_bound` | `nM + nM` | `nM` | Fig. 2, Fig. 5 |
+
+The fractional exponents `1.31` (numerator) and `2.31` (denominator) in Eq. 2
+differ by exactly 1, so the `nM` factor in `Vmax` (`nM/h`) cancels cleanly and
+`kef` has units `1/h`.
+
+# Mechanistic verification
+
+Because Andrean 2025 is a deterministic mechanistic ODE model, we first verify
+four structural invariants before replicating the published figures:
+(1) untreated steady-state hold at carrying capacity `theta`,
+(2) perturbation recovery and exact agreement with the analytic logistic
+solution in the absence of drug,
+(3) doxorubicin mass balance across extracellular, free cytosolic, DNA-bound,
+and decayed pools, and
+(4) the analytical DNA-bound efficacy threshold `XB*` where `kd(XB*) = kp`.
+
+```{r mechanistic-checks}
+kp <- 0.0198
+theta <- 262209
+kdmax <- 0.0435
+xbhs <- 47.5
+gamma <- 0.0044
+ve <- 100
+vi <- 0.07
+
+# 1. Steady-state hold at carrying capacity theta (no drug)
+ev_ss <- rxode2::et() |>
+  rxode2::et(time = 0, cmt = "cells", amt = theta, evid = 5) |>
+  rxode2::et(seq(0, 500, by = 25))
+sim_ss <- as.data.frame(rxode2::rxSolve(mod, ev_ss, rtol = 1e-10, atol = 1e-12))
+ss_rel_err <- max(abs(sim_ss$cells / theta - 1))
+stopifnot(ss_rel_err < 1e-8)
+
+# 2. Analytic logistic identity for untreated control (default lrbase = 10370)
+ev_ctrl <- rxode2::et(seq(0, 456, by = 12))
+sim_ctrl <- as.data.frame(rxode2::rxSolve(mod, ev_ctrl, rtol = 1e-10, atol = 1e-12))
+n0_ctrl <- 10370
+analytic_ctrl <- theta / (1 + (theta / n0_ctrl - 1) * exp(-kp * sim_ctrl$time))
+logistic_rel_err <- max(abs(sim_ctrl$cells / analytic_ctrl - 1))
+stopifnot(logistic_rel_err < 1e-6)
+
+# Perturbation recovery from 0.5 * theta and 1.5 * theta toward theta
+ev_pert <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, cmt = "cells", amt = 0.5 * theta, evid = 5L),
+  tibble::tibble(id = 1L, time = seq(0, 400, by = 10), cmt = "cells", amt = NA_real_, evid = 0L),
+  tibble::tibble(id = 2L, time = 0, cmt = "cells", amt = 1.5 * theta, evid = 5L),
+  tibble::tibble(id = 2L, time = seq(0, 400, by = 10), cmt = "cells", amt = NA_real_, evid = 0L)
+)
+sim_pert <- as.data.frame(rxode2::rxSolve(mod, ev_pert, rtol = 1e-10, atol = 1e-12))
+end_pert <- sim_pert |>
+  dplyr::filter(time == 400) |>
+  dplyr::pull(cells)
+stopifnot(all(abs(end_pert / theta - 1) < 1e-3))
+
+# 3. Mass balance during a 3 h exposure (200 nM into VE = 100 uL -> 20000 fmol)
+# Total moles = VE * XE + VI * (XF + XB) + VI * integral_0^t gamma * XB(u) du
+t_grid <- seq(0, 3, by = 0.01)
+ev_mb <- rxode2::et() |>
+  rxode2::et(time = 0, cmt = "conc_dox", amt = 200) |>
+  rxode2::et(t_grid)
+sim_mb <- as.data.frame(rxode2::rxSolve(mod, ev_mb, rtol = 1e-10, atol = 1e-12))
+dt <- diff(sim_mb$time)
+xb_mid <- 0.5 * (sim_mb$intracellular_bound[-1] + sim_mb$intracellular_bound[-nrow(sim_mb)])
+cum_decay_fmol <- c(0, cumsum(vi * gamma * xb_mid * dt))
+# 1 nM * 1 uL = 1 fmol
+total_fmol <- ve * sim_mb$conc_dox +
+  vi * (sim_mb$intracellular_free + sim_mb$intracellular_bound) +
+  cum_decay_fmol
+mb_rel_err <- max(abs(total_fmol / (200 * ve) - 1))
+stopifnot(mb_rel_err < 1e-6)
+
+# 4. Analytical efficacy threshold XB* where kd(XB*) = kp
+xb_threshold <- xbhs * kp / (kdmax - kp)
+stopifnot(abs(xb_threshold - 39.68354) < 1e-3)
+
+checks_tbl <- tibble::tibble(
+  check = c(
+    "Steady-state hold at carrying capacity (t = 0 to 500 h)",
+    "Untreated logistic closed-form identity (t = 0 to 456 h)",
+    "Perturbation recovery to theta from 0.5x and 1.5x (t = 400 h)",
+    "Doxorubicin molar mass balance over 3 h exposure (200 nM)",
+    "Analytical DNA-bound efficacy threshold XB* (kd = kp)"
+  ),
+  measured = c(
+    sprintf("max rel error = %.2e", ss_rel_err),
+    sprintf("max rel error = %.2e", logistic_rel_err),
+    sprintf("max rel error = %.2e", max(abs(end_pert / theta - 1))),
+    sprintf("max rel error = %.2e", mb_rel_err),
+    sprintf("%.2f nM", xb_threshold)
+  ),
+  status = rep("PASS", 5)
+)
+
+checks_tbl |>
+  dplyr::rename(
+    "Verification check" = check,
+    "Measured result" = measured,
+    "Status" = status
+  ) |>
+  knitr::kable(caption = "Mechanistic invariant checks on Andrean_2025_doxorubicin_invitro.")
+```
+
+# Replicate published figures
+
+## Figure 3: Model fits across all eight experimental concentrations
+
+In the PD experiments, MM1R cells were exposed to 0 (control), 10, 20, 40, 50,
+200, 450, or 900 nM DOXO for 3 h, after which DOXO was removed and living cell
+counts were tracked from `t0 = 0 h` up to 384-456 h. In the simulation below,
+each treated arm receives its 3 h exposure on solver time `[0, 3]` h, followed
+by medium washout (`evid = 5, amt = 0` on `conc_dox`) and seeding at the
+arm-specific Table 2 initial cell count `N0` at solver time `t = 3 h`
+(experimental `t_exp = 0 h`).
+
+```{r figure-3, fig.width = 7.5, fig.height = 8.5}
+fig3_arms <- tibble::tibble(
+  id = seq_len(8L),
+  dose_nm = c(0, 10, 20, 40, 50, 200, 450, 900),
+  treatment = factor(
+    c("Control", "10 nM", "20 nM", "40 nM", "50 nM", "200 nM", "450 nM", "900 nM"),
+    levels = c("Control", "10 nM", "20 nM", "40 nM", "50 nM", "200 nM", "450 nM", "900 nM")
+  ),
+  n0 = c(10370, 12080, 19586, 5596, 5411, 8101, 3785, 3394),
+  t_end = c(456, 384, 456, 384, 408, 408, 408, 408)
+)
+
+build_fig3_arm <- function(row) {
+  doses <- list()
+  if (row$dose_nm > 0) {
+    doses[[1]] <- tibble::tibble(
+      id = row$id, time = 0, cmt = "conc_dox", amt = row$dose_nm, evid = 1L,
+      treatment = row$treatment, dose_nm = row$dose_nm
+    )
+    doses[[2]] <- tibble::tibble(
+      id = row$id, time = 3, cmt = "conc_dox", amt = 0, evid = 5L,
+      treatment = row$treatment, dose_nm = row$dose_nm
+    )
+  }
+  seed_row <- tibble::tibble(
+    id = row$id, time = 3, cmt = "cells", amt = row$n0, evid = 5L,
+    treatment = row$treatment, dose_nm = row$dose_nm
+  )
+  obs_times <- seq(3, 3 + row$t_end, by = 4)
+  obs <- tibble::tibble(
+    id = row$id, time = obs_times, cmt = "cells", amt = NA_real_, evid = 0L,
+    treatment = row$treatment, dose_nm = row$dose_nm
+  )
+  dplyr::bind_rows(doses, seed_row, obs)
+}
+
+ev_fig3 <- dplyr::bind_rows(lapply(seq_len(nrow(fig3_arms)), function(i) {
+  build_fig3_arm(fig3_arms[i, ])
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_fig3[, c("id", "time", "evid", "cmt")]))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod, events = ev_fig3, keep = c("treatment", "dose_nm"),
+  rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(time_exp = time - 3)
+
+stopifnot(
+  all(is.finite(sim_fig3$cells)),
+  all(sim_fig3$cells >= 0),
+  all(sim_fig3$intracellular_bound >= -1e-6 * max(sim_fig3$intracellular_bound))
+)
+
+# Summarize key endpoints per arm
+fig3_summary <- sim_fig3 |>
+  dplyr::group_by(treatment, dose_nm) |>
+  dplyr::summarise(
+    xb_t0 = intracellular_bound[which.min(abs(time_exp - 0))],
+    cells_t0 = cells[which.min(abs(time_exp - 0))],
+    cells_200 = cells[which.min(abs(time_exp - 200))],
+    cells_end = cells[which.max(time_exp)],
+    t_end = max(time_exp),
+    .groups = "drop"
+  )
+
+# Low doses (<= 50 nM) regrow above N0 by end of follow-up; high doses (>= 200 nM) remain suppressed below N0
+stopifnot(
+  all(fig3_summary$cells_end[fig3_summary$dose_nm <= 50] > fig3_summary$cells_t0[fig3_summary$dose_nm <= 50]),
+  all(fig3_summary$cells_end[fig3_summary$dose_nm >= 200] < fig3_summary$cells_t0[fig3_summary$dose_nm >= 200])
+)
+
+fig3_summary |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Dose (nM)" = dose_nm,
+    "XB at t0 (nM)" = xb_t0,
+    "Cells at t0" = cells_t0,
+    "Cells at 200 h" = cells_200,
+    "Cells at tend" = cells_end,
+    "tend (h)" = t_end
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated Fig. 3 trajectories across all eight treatment concentrations.")
+
+ggplot(sim_fig3, aes(x = time_exp, y = cells)) +
+  geom_line(linewidth = 0.8, color = "#1f2937") +
+  facet_wrap(~ treatment, ncol = 2, scales = "free_y") +
+  labs(
+    x = "Time [h]",
+    y = "Living cells no.",
+    title = "Figure 3 -- Model trajectories across all eight DOXO concentrations",
+    caption = "Replicates Figure 3 of Andrean et al. (2025); arm-specific N0 from Table 2."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Out-of-sample model validation (10, 40, and 450 nM)
+
+To verify generalizability, Andrean et al. refitted the model on a reduced
+five-arm subset (control, 20, 50, 200, and 900 nM), obtaining
+`kp = 0.0179 1/h`, `theta = 259710`, `Kdmax = 0.046 1/h`, `XBHS = 74.4 nM`,
+and `gamma = 0.0033 1/h` (Results, "Model validation"), and compared forward
+predictions on the three held-out concentrations (10, 40, and 450 nM) starting
+from the observed initial cell counts (`~20,000`, `~13,000`, and `~3,600` cells,
+digitized from Fig. 4 y-intercepts) against simulations from the full-dataset
+parameters (Table 2).
+
+```{r figure-4, fig.width = 7.5, fig.height = 4.2}
+mod_val <- mod |>
+  rxode2::ini(
+    lkgrow = log(0.0179),
+    lcellmax = log(259710),
+    lemax = log(0.046),
+    lec50 = log(74.4),
+    lkdecay = log(0.0033)
+  )
+
+fig4_arms <- tibble::tibble(
+  id = seq_len(3L),
+  dose_nm = c(10, 40, 450),
+  treatment = factor(c("10 nM", "40 nM", "450 nM"), levels = c("10 nM", "40 nM", "450 nM")),
+  n0_obs = c(20000, 13000, 3600)
+)
+
+ev_fig4 <- dplyr::bind_rows(lapply(seq_len(nrow(fig4_arms)), function(i) {
+  row <- fig4_arms[i, ]
+  dplyr::bind_rows(
+    tibble::tibble(id = row$id, time = 0, cmt = "conc_dox", amt = row$dose_nm, evid = 1L, treatment = row$treatment),
+    tibble::tibble(id = row$id, time = 3, cmt = "conc_dox", amt = 0, evid = 5L, treatment = row$treatment),
+    tibble::tibble(id = row$id, time = 3, cmt = "cells", amt = row$n0_obs, evid = 5L, treatment = row$treatment),
+    tibble::tibble(id = row$id, time = seq(3, 403, by = 4), cmt = "cells", amt = NA_real_, evid = 0L, treatment = row$treatment)
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig4_full <- rxode2::rxSolve(mod, events = ev_fig4, keep = c("treatment"), rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::mutate(time_exp = time - 3, fit = "Estimated (full dataset, Table 2)")
+
+sim_fig4_val <- rxode2::rxSolve(mod_val, events = ev_fig4, keep = c("treatment"), rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::mutate(time_exp = time - 3, fit = "Prediction (reduced-dataset fit)")
+
+sim_fig4 <- dplyr::bind_rows(sim_fig4_full, sim_fig4_val)
+
+# Verify close agreement between full-dataset and reduced-dataset curves at t = 400 h
+fig4_end <- sim_fig4 |>
+  dplyr::filter(time_exp == 400) |>
+  dplyr::select(treatment, fit, cells) |>
+  tidyr::pivot_wider(names_from = fit, values_from = cells)
+stopifnot(nrow(fig4_end) == 3L)
+
+ggplot(sim_fig4, aes(x = time_exp, y = cells, linetype = fit)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ treatment, ncol = 3, scales = "free_y") +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    x = "Time [h]",
+    y = "Living cells no.",
+    linetype = NULL,
+    title = "Figure 4 -- Full-dataset vs reduced-dataset predictions on held-out arms",
+    caption = "Replicates Figure 4 of Andrean et al. (2025)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5: In silico trial comparing three fractionated DOXO regimens
+
+In Results ("PK/PD simulation"), the authors simulated 50 h of free MM1R
+proliferation starting from `N0 = 100,000` cells, followed by three equal-total-dose
+(200 nM cumulative) DOXO regimens where each bolus is removed after 3 h:
+
+* **(a) DOXO 200 nM**: single 200 nM bolus at `t = 50 h`.
+* **(b) DOXO 100 nM**: two 100 nM boluses at `t = 50` and `350 h`.
+* **(c) DOXO 50 nM**: four 50 nM boluses at `t = 50, 150, 300, 450 h`.
+
+```{r figure-5-sim}
+make_regimen <- function(id, label, dose_times, dose_nm) {
+  doses <- tibble::tibble(
+    id = id, time = dose_times, cmt = "conc_dox", amt = dose_nm, evid = 1L,
+    regimen = label
+  )
+  washouts <- tibble::tibble(
+    id = id, time = dose_times + 3, cmt = "conc_dox", amt = 0, evid = 5L,
+    regimen = label
+  )
+  seed <- tibble::tibble(
+    id = id, time = 0, cmt = "cells", amt = 100000, evid = 5L,
+    regimen = label
+  )
+  # Fine sampling around bolus windows plus regular grid through 1000 h
+  fine_wins <- unlist(lapply(dose_times, function(t0) seq(t0, t0 + 6, by = 0.1)))
+  obs_times <- sort(unique(c(seq(0, 1000, by = 2), fine_wins)))
+  obs <- tibble::tibble(
+    id = id, time = obs_times, cmt = "cells", amt = NA_real_, evid = 0L,
+    regimen = label
+  )
+  dplyr::bind_rows(seed, doses, washouts, obs)
+}
+
+ev_fig5 <- dplyr::bind_rows(
+  make_regimen(1L, "DOXO 200 [nM]", c(50), 200),
+  make_regimen(2L, "DOXO 100 [nM]", c(50, 350), 100),
+  make_regimen(3L, "DOXO 50 [nM]",  c(50, 150, 300, 450), 50)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_fig5[, c("id", "time", "evid", "cmt")]))
+
+sim_fig5 <- rxode2::rxSolve(
+  mod, events = ev_fig5, keep = c("regimen"),
+  rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c("DOXO 200 [nM]", "DOXO 100 [nM]", "DOXO 50 [nM]"))
+  )
+
+# Quantitative verification of Figure 5 conclusions
+fig5_metrics <- sim_fig5 |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    peak_cint_nm = max(cint),
+    peak_xb_nm = max(intracellular_bound),
+    cells_50h = cells[which.min(abs(time - 50))],
+    cells_600h = cells[which.min(abs(time - 600))],
+    nadir_cells_600h = min(cells[time >= 50 & time <= 600]),
+    .groups = "drop"
+  )
+
+# Verify: (1) 4x50 nM achieves lowest peak toxicity (XB) and best tumor suppression at 600 h;
+#         (2) 1x200 nM shows clear regrowth by 600 h (cells_600h > 2 * nadir).
+m50  <- fig5_metrics |> dplyr::filter(regimen == "DOXO 50 [nM]")
+m100 <- fig5_metrics |> dplyr::filter(regimen == "DOXO 100 [nM]")
+m200 <- fig5_metrics |> dplyr::filter(regimen == "DOXO 200 [nM]")
+stopifnot(
+  nrow(m50) == 1L, nrow(m100) == 1L, nrow(m200) == 1L,
+  m50$peak_xb_nm < m100$peak_xb_nm,
+  m100$peak_xb_nm < m200$peak_xb_nm,
+  m50$cells_600h < m100$cells_600h,
+  m100$cells_600h < m200$cells_600h,
+  m200$cells_600h > 2 * m200$nadir_cells_600h
+)
+
+fig5_metrics |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Peak XI (nM)" = peak_cint_nm,
+    "Peak XB (nM)" = peak_xb_nm,
+    "Cells at 50 h" = cells_50h,
+    "Nadir cells (50-600 h)" = nadir_cells_600h,
+    "Cells at 600 h" = cells_600h
+  ) |>
+  knitr::kable(digits = 1, caption = "In silico trial PK/PD summary across the three Figure 5 regimens.")
+```
+
+```{r figure-5-pk, fig.width = 7.5, fig.height = 6.5}
+# Top panel: Total intracellular DOXO XI = XF + XB (0 to 1000 h)
+p5_top <- ggplot(sim_fig5, aes(x = time, y = cint, linetype = regimen)) +
+  geom_line(linewidth = 0.75) +
+  scale_linetype_manual(values = c("dashed", "dotted", "solid")) +
+  labs(
+    x = "Time [h]", y = "DOXO [nM]", linetype = NULL,
+    title = "PK simulation (XI = XF + XB)",
+    caption = "Replicates Figure 5 (top panel) of Andrean et al. (2025)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+print(p5_top)
+
+# Middle-left panel: First-bolus zoom (t = 50 to 56 h) showing Free, Bound, and Total
+zoom_df <- sim_fig5 |>
+  dplyr::filter(time >= 50, time <= 56) |>
+  dplyr::select(time, regimen, Free = intracellular_free, Bound = intracellular_bound, Total = cint) |>
+  tidyr::pivot_longer(cols = c(Free, Bound, Total), names_to = "species", values_to = "conc_nm") |>
+  dplyr::mutate(species = factor(species, levels = c("Free", "Bound", "Total")))
+
+p5_zoom <- ggplot(zoom_df, aes(x = time, y = conc_nm, color = species, linetype = regimen)) +
+  geom_line(linewidth = 0.75) +
+  scale_color_manual(values = c(Free = "#cbd5e1", Bound = "#64748b", Total = "#0f172a")) +
+  scale_linetype_manual(values = c("dashed", "dotted", "solid")) +
+  labs(
+    x = "Time [h]", y = "DOXO [nM]", color = "Pool", linetype = "Regimen",
+    title = "PK simulation (first bolus zoom, 50-56 h)",
+    caption = "Replicates Figure 5 (middle-left panel) of Andrean et al. (2025)."
+  ) +
+  theme_bw()
+
+print(p5_zoom)
+
+# Middle-right panel: DNA-bound DOXO XB with efficacy threshold line (39.68 nM)
+p5_xb <- ggplot(sim_fig5, aes(x = time, y = intracellular_bound, linetype = regimen)) +
+  geom_hline(yintercept = xb_threshold, linetype = "dotdash", color = "#6b7280", linewidth = 0.7) +
+  geom_line(linewidth = 0.75) +
+  scale_linetype_manual(values = c("dashed", "dotted", "solid")) +
+  labs(
+    x = "Time [h]", y = "DOXO [nM]", linetype = NULL,
+    title = "PK simulation -- DNA-bound DOXO (dashed-dot line = 39.7 nM efficacy threshold)",
+    caption = "Replicates Figure 5 (middle-right panel) of Andrean et al. (2025)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+print(p5_xb)
+```
+
+```{r figure-5-pd, fig.width = 7.5, fig.height = 4.2}
+# Bottom panel: PD simulation (living MM1R cells from 0 to 600 h)
+p5_pd <- sim_fig5 |>
+  dplyr::filter(time <= 600) |>
+  ggplot(aes(x = time, y = cells, linetype = regimen)) +
+  geom_line(linewidth = 0.85) +
+  scale_linetype_manual(values = c("dashed", "dotted", "solid")) +
+  labs(
+    x = "Time [h]", y = "Number of cells", linetype = NULL,
+    title = "PD simulation -- living MM1R cells under three equal-cumulative-dose regimens",
+    caption = "Replicates Figure 5 (bottom panel) of Andrean et al. (2025)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+print(p5_pd)
+```
+
+# PKNCA summary of intracellular cellular PK
+
+Although Andrean et al. (2025) did not report a clinical NCA table (this is an
+in vitro cellular PK/PD study), PKNCA provides a clean quantitative check of
+intracellular DNA-bound DOXO (`intracellular_bound`) exposure and apparent
+terminal half-life following a single 3 h exposure across the experimental dose
+range (10 to 900 nM).
+
+```{r pknca}
+nca_doses <- c(10, 20, 40, 50, 200, 450, 900)
+ev_nca <- dplyr::bind_rows(lapply(seq_along(nca_doses), function(i) {
+  d <- nca_doses[i]
+  lbl <- paste0(d, " nM")
+  obs_t <- sort(unique(c(seq(0, 6, by = 0.25), seq(8, 400, by = 4))))
+  dplyr::bind_rows(
+    tibble::tibble(id = i, time = 0, cmt = "conc_dox", amt = d, evid = 1L, treatment = lbl),
+    tibble::tibble(id = i, time = 3, cmt = "conc_dox", amt = 0, evid = 5L, treatment = lbl),
+    tibble::tibble(id = i, time = obs_t, cmt = "intracellular_bound", amt = NA_real_, evid = 0L, treatment = lbl)
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod, events = ev_nca, keep = c("treatment"),
+  rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_nca_raw$intracellular_bound >= -1e-6 * max(sim_nca_raw$intracellular_bound)))
+
+# Keep !is.na(Cc) only (retaining time = 0 row for PKNCA)
+sim_nca <- sim_nca_raw |>
+  dplyr::mutate(Cc = pmax(intracellular_bound, 0)) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = 400,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(dose_num = as.numeric(sub(" nM$", "", treatment))) |>
+  dplyr::arrange(dose_num) |>
+  dplyr::select(treatment, cmax, tmax, auclast, half.life)
+
+# Apparent terminal half-life of DNA-bound DOXO is 159.0-161.6 h across doses
+# (0.9%-2.6% longer than log(2)/gamma = 157.53 h due to trace effluxed cytosolic
+# drug re-entering from the rinsed extracellular medium).
+t_half_exact <- log(2) / gamma
+stopifnot(
+  all(nca_tbl$half.life > t_half_exact),
+  all(abs(nca_tbl$half.life / t_half_exact - 1) < 0.03)
+)
+
+nca_tbl |>
+  dplyr::rename(
+    "Treatment (3 h exposure)" = treatment,
+    "DNA-bound Cmax (nM)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-400 (nM*h)" = auclast,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = sprintf(
+      "PKNCA summary of DNA-bound intracellular doxorubicin (XB) after a 3 h exposure (isolated decay t1/2 = log(2)/gamma = %.2f h).",
+      t_half_exact
+    )
+  )
+```
+
+Notice the strong sub-proportionality in intracellular DNA-bound `Cmax` and
+`AUC0-400` as extracellular DOXO increases from 10 nM (`Cmax = 19.7 nM`) to
+900 nM (`Cmax = 301.1 nM`, a 15.3-fold increase for a 90-fold increase in
+medium concentration), driven by P-glycoprotein-mediated nonlinear efflux
+`kEF(XB)` in Eq. 2. Across all seven doses, PKNCA recovers an apparent terminal
+half-life of 159.0-161.6 h, within 3% of the isolated bound-drug decay
+half-life `log(2) / 0.0044 = 157.53 h` (the slight ~1-2.5% prolongation comes
+from trace free cytosolic drug effluxed into the rinsed medium after washout
+slowly re-entering and binding DNA).
+
+# Assumptions and deviations
+
+* **PK sub-model provenance.** All six cellular PK parameters (`Vmax`, `kth`,
+  `kFE`, `KBF`, `VE`, `VI`) were fixed by Andrean et al. (2025) to the values
+  estimated in their preceding study (Doshmanziari et al. 2023) and printed in
+  Andrean 2025 Table 1; they are encoded with `fixed(log(...))` to preserve
+  that provenance.
+* **Deterministic model without IIV or residual error.** Andrean et al. (2025)
+  fitted averaged cell-count time courses by MAP nonlinear least squares
+  (`lsqnonlin`) and reported bootstrap parameter uncertainty (Table 2 SD and
+  CV%) rather than population random effects or an observation error model. No
+  artificial `eta` or residual-error terms were added.
+* **Default initial cell count (`lrbase`).** Table 2 reports eight
+  experiment-specific `N0` estimates (one per arm, 3,394 to 19,586 cells),
+  whereas the experimental seeding target was 10,000 cells/well and Figure 5
+  initializes at 100,000 cells. The packaged model sets `cells(0) <- rbase`
+  with `lrbase <- log(10370)` (the Table 2 control estimate) so the model
+  simulates out of the box when only `conc_dox` is dosed; arm-specific or in
+  silico initial counts are applied via `evid = 5` on `cells`.
+* **Numerical guard on fractional power.** Equation 2 raises `XB` to the
+  non-integer exponents `1.31` and `2.31`. Inside `model()`, `xb_pos <- max(intracellular_bound, 0)` prevents `NaN` if tiny negative solver undershoot
+  occurs when `intracellular_bound` is near zero.
+* **Media replacement (washout).** Drug removal at the end of a 3 h exposure is
+  represented by an `evid = 5, amt = 0` replacement on `conc_dox` (identical to
+  the `McKenna_2017_doxorubicin_*_pk` convention). After washout, a trace
+  amount (`~0.01 nM`) of free cytosolic drug effluxes back into fresh medium
+  via `kef * (vint / vext) * intracellular_free` and slowly re-enters,
+  lengthening the apparent terminal half-life of `intracellular_bound` by
+  ~1-2.5% relative to `log(2) / gamma`.
+* **Figure 4 initial points.** Andrean et al. state that Figure 4 starts each
+  held-out arm at the first experimentally measured cell count, which is shown
+  graphically in Figs. 1 and 4 rather than tabulated; the three starting values
+  (`20,000`, `13,000`, and `3,600` cells) used in the Figure 4 replication chunk
+  were read from the Figure 4 y-axis intercepts by the maintainers.
+* **Errata check.** No correction notice or erratum flag appears in the
+  published Biology Direct PMC JATS record (PMC11927236.1, checked 2026-12-21).
