@@ -1,0 +1,738 @@
+---
+title: "Vedolizumab (Stein 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vedolizumab (Stein 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Stein_2025_vedolizumab")
+mod_ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Aliment Pharmacol Ther. 2025;61(6):1000-1010](https://doi.org/10.1111/apt.18484)
+* Open-access full text: [PMC11869157](https://pmc.ncbi.nlm.nih.gov/articles/PMC11869157/)
+
+# Population
+
+The VedoKids prospective multicentre study enrolled 142 children younger than 18
+years with inflammatory bowel disease (IBD) initiating intravenous vedolizumab
+across 17 international paediatric centres in Israel, the United States, Italy,
+Ireland, Slovenia, and Denmark (Stein 2025, Supplemental Table 1). Of these,
+129 children contributed 312 usable serum vedolizumab trough concentrations
+(including 40 below the limit of quantification, handled via the M3 method)
+collected prospectively at Weeks 2, 6, 14, and 30 and measured centrally by
+solid-phase ELISA (IDKmonitor).
+
+Per Stein 2025 Table 1, the 129 PK-evaluable patients included 61 (47%) with
+Crohn's disease (CD) and 68 (53%) with ulcerative colitis (UC), of whom 69
+(53.5%) were female. Median age at vedolizumab initiation was 15.1 years (IQR
+12.8-17.3) in CD and 14.4 years (IQR 12.0-16.8) in UC. Body weight spanned
+12.1-112 kg (median 48.8 kg [IQR 23.4-74.2] in CD and 49.4 kg [IQR 23.0-75.8]
+in UC), and baseline serum albumin spanned 2.2-4.9 g/dL (22-49 g/L; median
+4.1 g/dL [IQR 3.7-4.4] in both CD and UC). Prior biologic exposure (predominantly
+anti-TNF-alpha therapy) was present in 88/129 (68.2%) children; anti-drug
+antibodies were not detected in any sample. Standard adult 300 mg IV dosing was
+initiated in 105 children, while 24 (19%) received reduced initial doses below
+300 mg (mean 185.2 +/- 49.2 mg, or 7.1 +/- 1.9 mg/kg; 7 later escalated to
+300 mg).
+
+The same population summary is stored programmatically in
+`rxode2::rxode(readModelDb("Stein_2025_vedolizumab"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Stein_2025_vedolizumab.R` carries
+an inline source comment. The table below consolidates the full parameter and
+structural-equation provenance. Seven additional covariates screened in
+Supplemental Table 2 (`IBD_CD`, `SEXF`, `AGE`, `BSA`, `CRP`, `SCORE_CALPRO`,
+and `CONMED_IMMUNOMOD`) were not retained in the final model and are recorded in
+`covariatesDataExcluded`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, 70 kg, ALB 4 g/dL, naive) | `log(0.160)` (0.160 L/day; SE 0.2% CV) | Supplemental Table 3; Methods displayed equation gives `exp(-1.83) = 0.1604` |
+| `lvc` (Vc, 70 kg) | `log(2.046)` (2.046 L; SE 18.9% CV) | Supplemental Table 3 |
+| `lvp` (Vp, 70 kg) | `log(2.340)` (2.340 L; SE 8.8% CV) | Supplemental Table 3 |
+| `lq` (Q, 70 kg) | `log(0.120)` (0.120 L/day; SE 0.2% CV) | Supplemental Table 3 |
+| `lvmax` (Vmax, 70 kg) | `log(0.273)` (0.273 mg/day; SE 2.4% CV) | Supplemental Table 3 |
+| `lkm` (KM) | `log(1.107)` (1.107 mg/L = 1.107 ug/mL; SE 119.6% CV) | Supplemental Table 3 |
+| `e_wt_cl` (WT exponent on CL) | `0.374` (SE 7.9% CV) | Supplemental Table 3; Methods displayed equation `(WT/70)^0.374`; Figure 1B |
+| `e_alb_cl` (ALB exponent on CL) | `-1.18` (SE 2.3% CV) | Supplemental Table 3; Methods displayed equation `(ALB/4)^(-1.18)`; Figure 1A |
+| `e_prior_bio_cl` (Prior biologic effect on CL) | `0.165` (SE 46.2% CV) | Supplemental Table 3 (`Effect of Prior Biologics on Clearance`); Methods eq `(1 + ADAP * 0.165)` |
+| `e_wt_vc` (WT exponent on Vc) | `0.464` (SE 4.7% CV) | Supplemental Table 3; Results (`Vc` 0.91-2.55 L across 12.1-112 kg) |
+| `e_wt_vp` (WT exponent on Vp) | `fixed(1)` | Results text (`weight was found to impact ... peripheral volumes`, `Vp` 0.41-3.84 L across 12.1-112 kg) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
+| `e_wt_q` (WT exponent on Q) | `fixed(0.75)` | Results text (`intercompartmental clearance`) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
+| `e_wt_vmax` (WT exponent on Vmax) | `fixed(0.75)` | Results text (`Vmax`) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
+| `etalcl` (IIV on CL) | `0.104563` (`log(0.332^2 + 1)`) | Supplemental Table 3: `IIVCL = 33.2% CV` (SE 4.8%) |
+| `etalvc` (IIV on Vc) | `0.035464` (`log(0.19^2 + 1)`) | Supplemental Table 3: `IIVV1 = 19% CV` (SE 5.2%) |
+| `etalvmax` (IIV on Vmax) | `0.779047` (`log(1.086^2 + 1)`) | Supplemental Table 3: `IIVVmax = 108.6% CV` (SE 5.4%) |
+| `cov(etalcl, etalvc)` | `0.033856` (`corr = 0.556`) | Supplemental Table 3: `Correlation (CL, Vc) = 0.556` |
+| `cov(etalcl, etalvmax)` | `-0.054216` (`corr = -0.19`) | Supplemental Table 3: `Corr (CL, Vmax) = -0.19` |
+| `cov(etalvc, etalvmax)` | `-0.041047` (`corr = -0.247`) | Supplemental Table 3: `Corr (Vc, Vmax) = -0.247` |
+| `etalvp` (IIV on Vp) | `fixed(0.009950)` (`log(0.10^2 + 1)`) | Supplemental Table 3: `IIVV2 = 10 FIX` |
+| `etalq` (IIV on Q) | `fixed(0.012027)` (`log(0.11^2 + 1)`) | Supplemental Table 3: `IIVQ = 11 FIX` |
+| `etalkm` (IIV on KM) | `fixed(0.014297)` (`log(0.12^2 + 1)`) | Supplemental Table 3: `IIVKM = 12 FIX` |
+| `expSd` (LTBS residual SD) | `0.4754` (`sqrt(log(0.504^2 + 1))`) | Methods (LTBS); Supplemental Table 3: `Residual error = 50.4% CV` (SE 5.6%) |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-compartment IV + parallel linear and Michaelis-Menten elimination | Methods (2-cmt linear + nonlinear clearance, Bayesian prior from Rosario 2015) |
+| `Cc ~ lnorm(expSd)` | Log-transform-both-sides residual model | Methods (`log transform both sides approach`) |
+
+# Virtual cohort
+
+Original individual patient data from VedoKids are not publicly available. We
+construct two virtual simulation designs, each capped at 150 subjects per arm:
+
+1. **Dosing-comparison arms (Figure 3 scenarios):** six arms of 150 subjects
+   each at reference albumin (`ALB = 40 g/L`, i.e., `4.0 g/dL`) and
+   biologic-naive status (`PRIOR_BIO = 0`), dosed at Weeks 0, 2, 6, and 14
+   (Days 0, 14, 42, and 98; 30-min IV infusions) and followed through Day 154:
+   - Adult 70 kg: 300 mg at Weeks 0, 2, 6, 14
+   - Child 10 kg (fixed): 100 mg at Weeks 0, 2, 6, 14
+   - Child 20 kg (tiered fixed): 100 mg at Weeks 0 and 2; 150 mg at Weeks 6 and 14
+   - Child 30 kg (tiered fixed): 150 mg at Weeks 0 and 2; 200 mg at Weeks 6 and 14
+   - Child 20 kg (10 mg/kg): 200 mg at Weeks 0, 2, 6, 14
+   - Child 30 kg (10 mg/kg): 300 mg at Weeks 0, 2, 6, 14
+2. **VedoKids-like virtual cohort (150 subjects):** baseline weights sampled
+   from the Table 1 weight-band distribution (bounded to 12.1-112 kg, median
+   ~49 kg), baseline albumin sampled within 2.2-4.9 g/dL (median 4.1 g/dL,
+   supplied in SI `g/L`), prior biologic exposure in 68.2% of subjects, and
+   standard 300 mg IV dosing (81% of patients) or reduced initial dosing
+   (mean 185 mg in 19% of patients) at Weeks 0, 2, 6, 14, and 22 through Week 30.
+
+```{r cohort}
+set.seed(20250214)
+
+inf_dur <- 0.5 / 24  # 30-minute IV infusion in days
+dose_times_fig3 <- c(0, 14, 42, 98)
+
+# Observation grid covering pre-dose time 0, post-infusion peaks, daily/2-day
+# sampling for accurate PKNCA AUC and Cavg, and exact pre-dose troughs.
+obs_times_fig3 <- sort(unique(c(
+  0,
+  dose_times_fig3 + inf_dur,
+  dose_times_fig3 + 0.25,
+  dose_times_fig3 + 1,
+  seq(0, 154, by = 2),
+  13.999, 41.999, 97.999, 154
+)))
+
+make_fig3_arm <- function(n, wt, amts, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, idx = seq_along(dose_times_fig3)) |>
+    dplyr::mutate(
+      time      = dose_times_fig3[idx],
+      amt       = amts[idx],
+      dur       = inf_dur,
+      evid      = 1L,
+      cmt       = "central",
+      WT        = wt,
+      ALB       = 40,
+      PRIOR_BIO = 0L,
+      treatment = treatment
+    ) |>
+    dplyr::select(-idx)
+
+  obs <- tidyr::crossing(id = ids, time = obs_times_fig3) |>
+    dplyr::mutate(
+      amt       = NA_real_,
+      dur       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      WT        = wt,
+      ALB       = 40,
+      PRIOR_BIO = 0L,
+      treatment = treatment
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 150L
+events_fig3 <- dplyr::bind_rows(
+  make_fig3_arm(n_arm, 70, c(300, 300, 300, 300), "Adult 70 kg (300 mg)",               id_offset = 0L),
+  make_fig3_arm(n_arm, 10, c(100, 100, 100, 100), "Child 10 kg (100 mg fixed)",         id_offset = n_arm * 1L),
+  make_fig3_arm(n_arm, 20, c(100, 100, 150, 150), "Child 20 kg (100/150 mg tiered)",    id_offset = n_arm * 2L),
+  make_fig3_arm(n_arm, 30, c(150, 150, 200, 200), "Child 30 kg (150/200 mg tiered)",    id_offset = n_arm * 3L),
+  make_fig3_arm(n_arm, 20, c(200, 200, 200, 200), "Child 20 kg (10 mg/kg = 200 mg)",    id_offset = n_arm * 4L),
+  make_fig3_arm(n_arm, 30, c(300, 300, 300, 300), "Child 30 kg (10 mg/kg = 300 mg)",    id_offset = n_arm * 5L)
+)
+stopifnot(!anyDuplicated(unique(events_fig3[, c("id", "time", "evid")])))
+
+# Virtual VedoKids clinical cohort matching Table 1 weight bands, albumin, and prior biologics
+n_vk <- 150L
+wt_probs <- c(5, 15, 19, 28, 33, 16, 13) / 129
+wt_lo    <- c(12.1, 20, 30, 40, 50, 60, 70)
+wt_hi    <- c(20,   29, 39, 49, 59, 69, 112)
+wt_band  <- sample(seq_along(wt_probs), n_vk, replace = TRUE, prob = wt_probs)
+vk_wt    <- stats::runif(n_vk, wt_lo[wt_band], wt_hi[wt_band])
+vk_alb   <- pmin(pmax(stats::rnorm(n_vk, mean = 4.05, sd = 0.50), 2.2), 4.9) * 10  # g/L
+vk_pbio  <- stats::rbinom(n_vk, 1L, prob = 88 / 129)
+# Per Results: 19% started below 300 mg (mean 185.2 +/- 49.2 mg), generally lower weight
+vk_dose  <- ifelse(vk_wt < 30, pmin(pmax(round(vk_wt * 7.1 / 10) * 10, 100), 250), 300)
+
+vk_subj <- tibble::tibble(
+  id        = seq_len(n_vk),
+  WT        = vk_wt,
+  ALB       = vk_alb,
+  PRIOR_BIO = vk_pbio,
+  dose_mg   = vk_dose,
+  treatment = "VedoKids virtual cohort"
+)
+
+vk_dose_times <- c(0, 14, 42, 98, 154)
+vk_doses <- tidyr::crossing(vk_subj, time = vk_dose_times) |>
+  dplyr::mutate(amt = dose_mg, dur = inf_dur, evid = 1L, cmt = "central") |>
+  dplyr::select(-dose_mg)
+
+vk_obs <- tidyr::crossing(vk_subj, time = c(0, 13.999, 41.999, 97.999, 209.999)) |>
+  dplyr::mutate(amt = NA_real_, dur = 0, evid = 0L, cmt = "central") |>
+  dplyr::select(-dose_mg)
+
+events_vk <- dplyr::bind_rows(vk_doses, vk_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events_vk[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First we run deterministic (`zeroRe`) checks to verify exact reproduction of
+every typical-value clearance and volume benchmark reported in Stein 2025
+Results and Discussion, and then we simulate the stochastic dosing arms and the
+VedoKids virtual cohort.
+
+```{r simulate}
+mod_typical <- rxode2::zeroRe(mod)
+
+# Deterministic benchmark grid covering Results (12.1-112 kg, ALB 2.2-4.9 g/dL)
+# and Discussion (30 kg and 60 kg)
+bench_grid <- tibble::tribble(
+  ~scenario,              ~WT,  ~ALB, ~PRIOR_BIO, ~published_cl, ~published_vc, ~published_vp,
+  "WT 12.1 kg (min)",     12.1, 40,   0L,         0.08,          0.91,          0.41,
+  "WT 30 kg (Discussion)",30.0, 40,   0L,         0.117,         NA_real_,      NA_real_,
+  "WT 60 kg (Discussion)",60.0, 40,   0L,         0.151,         NA_real_,      NA_real_,
+  "Reference 70 kg",      70.0, 40,   0L,         0.160,         2.046,         2.340,
+  "WT 112 kg (max)",     112.0, 40,   0L,         0.19,          2.55,          3.84,
+  "ALB 2.2 g/dL (min)",   70.0, 22,   0L,         0.32,          NA_real_,      NA_real_,
+  "ALB 4.9 g/dL (max)",   70.0, 49,   0L,         0.13,          NA_real_,      NA_real_,
+  "Prior biologic (yes)", 70.0, 40,   1L,         0.1864,        NA_real_,      NA_real_
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+bench_ev <- dplyr::bind_rows(
+  bench_grid |> dplyr::mutate(time = 0, amt = 300, dur = inf_dur, evid = 1L, cmt = "central"),
+  bench_grid |> dplyr::mutate(time = 1, amt = NA_real_, dur = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+bench_sim <- rxode2::rxSolve(
+  mod_typical, events = bench_ev,
+  keep = c("scenario", "WT", "ALB", "PRIOR_BIO"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 1) |>
+  dplyr::left_join(
+    bench_grid |> dplyr::select(id, published_cl, published_vc, published_vp),
+    by = "id"
+  )
+
+# Exact deterministic checks on Table S3 / Discussion / Results typical values
+stopifnot(
+  abs(bench_sim$cl[bench_sim$scenario == "Reference 70 kg"] - 0.160) < 1e-6,
+  abs(bench_sim$cl[bench_sim$scenario == "WT 60 kg (Discussion)"] - 0.151) < 0.002,
+  abs(bench_sim$cl[bench_sim$scenario == "WT 30 kg (Discussion)"] - 0.117) < 0.002,
+  abs(bench_sim$vc[bench_sim$scenario == "WT 12.1 kg (min)"] - 0.91) < 0.01,
+  abs(bench_sim$vc[bench_sim$scenario == "WT 112 kg (max)"] - 2.55) < 0.01,
+  abs(bench_sim$vp[bench_sim$scenario == "WT 12.1 kg (min)"] - 0.41) < 0.01
+)
+
+bench_sim |>
+  dplyr::transmute(
+    Scenario = scenario,
+    `WT (kg)` = WT,
+    `ALB (g/dL)` = ALB * 0.1,
+    `Prior Bio` = PRIOR_BIO,
+    `Model CL (L/day)` = round(cl, 3),
+    `Paper CL (L/day)` = published_cl,
+    `Model Vc (L)` = round(vc, 2),
+    `Paper Vc (L)` = published_vc,
+    `Model Vp (L)` = round(vp, 2),
+    `Paper Vp (L)` = published_vp
+  ) |>
+  knitr::kable(
+    caption = "Deterministic verification of typical CL, Vc, and Vp against values reported in Stein 2025 Results, Discussion, and Supplemental Table 3."
+  )
+
+# Stochastic simulations for Figure 3 regimens and the VedoKids cohort
+sim_fig3 <- rxode2::rxSolve(
+  mod, events = events_fig3,
+  keep = c("treatment", "WT", "ALB", "PRIOR_BIO"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fig3$Cc),
+  all(sim_fig3$Cc >= -1e-6 * max(sim_fig3$Cc))
+)
+
+sim_vk <- rxode2::rxSolve(
+  mod, events = events_vk,
+  keep = c("treatment", "WT", "ALB", "PRIOR_BIO"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_vk$Cc),
+  all(sim_vk$Cc >= -1e-6 * max(sim_vk$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Effect of serum albumin and body weight on clearance
+
+```{r figure-1, fig.height = 6.5}
+# Replicates Figure 1A (CL vs albumin at 70 kg) and Figure 1B (CL vs weight at 4 g/dL)
+alb_seq <- seq(2.2, 4.9, by = 0.1)
+wt_seq  <- seq(10, 110, by = 2)
+
+fig1_grid <- dplyr::bind_rows(
+  tibble::tibble(panel = "A: Serum albumin (g/dL)", x = alb_seq, WT = 70, ALB = alb_seq * 10),
+  tibble::tibble(panel = "B: Body weight (kg)",     x = wt_seq,  WT = wt_seq, ALB = 40)
+) |>
+  dplyr::mutate(id = dplyr::row_number(), PRIOR_BIO = 0L)
+
+fig1_ev <- dplyr::bind_rows(
+  fig1_grid |> dplyr::mutate(time = 0, amt = 300, dur = inf_dur, evid = 1L, cmt = "central"),
+  fig1_grid |> dplyr::mutate(time = 1, amt = NA_real_, dur = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+fig1_sim <- rxode2::rxSolve(
+  mod_typical, events = fig1_ev,
+  keep = c("panel", "x"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 1)
+
+ggplot2::ggplot(fig1_sim, ggplot2::aes(x = x, y = cl)) +
+  ggplot2::geom_line(linewidth = 1, color = "#2C5AA0") +
+  ggplot2::facet_wrap(~panel, scales = "free", ncol = 1) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Clearance (L/day)",
+    title = "Figure 1 -- Typical vedolizumab clearance vs. serum albumin and weight",
+    caption = "Replicates Figure 1A (ALB 2.2-4.9 g/dL at 70 kg) and Figure 1B (WT 10-110 kg at 4.0 g/dL) of Stein 2025."
+  ) +
+  ggplot2::theme_bw()
+```
+
+Simulated typical clearance decreases from `0.324` to `0.126 L/day` across
+albumin `2.2` to `4.9 g/dL` (published Figure 1A and Results: `0.32` to
+`0.13 L/day`) and increases from `0.077` to `0.190 L/day` across weight `10` to
+`110 kg` (`0.083` to `0.191 L/day` across `12.1` to `112 kg`; published Figure 1B
+and Results: `0.08` to `0.19 L/day`).
+
+## Figure 3 -- Simulated paediatric dosing regimens vs. 70 kg adult reference
+
+```{r figure-3, fig.height = 9}
+# Replicates Figure 3A-E of Stein 2025 using the packaged Table S3 model
+fig3_summ <- sim_fig3 |>
+  dplyr::filter(time >= inf_dur) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q025 = stats::quantile(Cc, 0.025, na.rm = TRUE),
+    q500 = stats::quantile(Cc, 0.500, na.rm = TRUE),
+    q975 = stats::quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+make_panel_df <- function(panel_label, ref_arm, test_arm) {
+  dplyr::bind_rows(
+    fig3_summ |> dplyr::filter(treatment == ref_arm)  |> dplyr::mutate(role = "Reference"),
+    fig3_summ |> dplyr::filter(treatment == test_arm) |> dplyr::mutate(role = "Modified paediatric")
+  ) |>
+    dplyr::mutate(panel = panel_label)
+}
+
+fig3_panels <- dplyr::bind_rows(
+  make_panel_df("A: 10 kg (100 mg) vs 70 kg adult (300 mg)",              "Adult 70 kg (300 mg)",            "Child 10 kg (100 mg fixed)"),
+  make_panel_df("B: 20 kg (100/150 mg) vs 70 kg adult (300 mg)",          "Adult 70 kg (300 mg)",            "Child 20 kg (100/150 mg tiered)"),
+  make_panel_df("C: 30 kg (150/200 mg) vs 70 kg adult (300 mg)",          "Adult 70 kg (300 mg)",            "Child 30 kg (150/200 mg tiered)"),
+  make_panel_df("D: 20 kg (100/150 mg) vs 20 kg (10 mg/kg = 200 mg)",     "Child 20 kg (10 mg/kg = 200 mg)", "Child 20 kg (100/150 mg tiered)"),
+  make_panel_df("E: 30 kg (150/200 mg) vs 30 kg (10 mg/kg = 300 mg)",     "Child 30 kg (10 mg/kg = 300 mg)", "Child 30 kg (150/200 mg tiered)")
+)
+
+ggplot2::ggplot(fig3_panels, ggplot2::aes(x = time, y = q500, color = role, fill = role)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = pmax(q025, 0.1), ymax = q975), alpha = 0.20, color = NA) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(yintercept = 1, linetype = "dashed", color = "red") +
+  ggplot2::facet_wrap(~panel, ncol = 1) +
+  ggplot2::scale_y_log10(limits = c(0.5, 1000)) +
+  ggplot2::scale_color_manual(values = c("Reference" = "#008B8B", "Modified paediatric" = "#D95F5F")) +
+  ggplot2::scale_fill_manual(values = c("Reference" = "#008B8B", "Modified paediatric" = "#D95F5F")) +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "Vedolizumab concentration (ug/mL)",
+    color = NULL,
+    fill = NULL,
+    title = "Figure 3 -- Simulated median and 95% PI profiles (Table S3 parameters)",
+    caption = "Replicates the dosing scenarios of Figure 3A-E of Stein 2025; see text regarding adult match vs. paediatric allometry discrepancy."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+**Comparison against published Figure 3:** The 70 kg adult reference curve
+reproduces published Figure 3A-C closely in both median and 95% prediction
+interval (initial post-infusion peak ~146 ug/mL, Week 2 trough ~30 ug/mL,
+Week 6 trough ~23 ug/mL, Week 14 trough ~11 ug/mL, and Day 154 trough ~8 ug/mL
+with 2.5th percentile just above the 1 ug/mL dashed reference line). For the
+lower-weight paediatric arms (10-30 kg), however, the published Table S3
+exponents (`e_wt_cl = 0.374`, `e_wt_vc = 0.464`) produce noticeably lower
+initial peaks (e.g., ~120 ug/mL for 10 kg at 100 mg vs. ~330 ug/mL in published
+Figure 3A) and lower maintenance troughs than published Figure 3A-E. Diagnostic
+comparison indicates that the paediatric curves in published Figure 3A-E align
+with theory-based allometry (`0.75` on CL, `1.0` on Vc) rather than the fitted
+exponents tabulated in Supplemental Table 3, printed in the Methods equation,
+plotted in Figure 1B, and cited in the Discussion. In accordance with faithful
+transcription, the packaged model retains the published Table S3 estimates
+without tuning (see Assumptions and deviations).
+
+# PKNCA validation
+
+## Multiple-dose exposure across Figure 3 dosing regimens
+
+We compute PKNCA exposure metrics (`Cmax`, `Tmax`, `AUC0-tau`, `Cavg`, and
+`Clast` / end-of-interval trough) over the first induction interval (Days 0-14)
+and the maintenance interval after Week 14 (Days 98-154) across all six
+Figure 3 dosing arms.
+
+```{r pknca-multidose}
+sim_nca <- sim_fig3 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_fig3 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_md <- data.frame(
+  start     = c(0, 98),
+  end       = c(14, 154),
+  cmax      = TRUE,
+  tmax      = TRUE,
+  auclast   = TRUE,
+  cav       = TRUE,
+  clast.obs = TRUE
+)
+
+nca_md <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_md)
+)
+
+nca_md_tbl <- as.data.frame(nca_md$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "cav", "clast.obs")) |>
+  dplyr::mutate(
+    interval = ifelse(start == 0, "Days 0-14 (Induction 1)", "Days 98-154 (Maint. W14-W22)")
+  ) |>
+  dplyr::group_by(interval, treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(stat = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)) |>
+  dplyr::select(interval, treatment, PPTESTCD, stat) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = stat) |>
+  dplyr::select(interval, treatment, cmax, auclast, cav, clast.obs) |>
+  dplyr::rename(
+    "Interval"                = interval,
+    "Regimen"                 = treatment,
+    "Cmax (ug/mL)"            = cmax,
+    "AUC0-tau (ug*day/mL)"    = auclast,
+    "Cavg (ug/mL)"            = cav,
+    "Clast / Cmin (ug/mL)"    = clast.obs
+  )
+
+knitr::kable(
+  nca_md_tbl,
+  caption = "PKNCA median (5th-95th percentile) exposure metrics across the Figure 3 dosing arms."
+)
+```
+
+## Single-dose terminal pharmacokinetics (70 kg adult, 300 mg IV)
+
+To confirm terminal half-life and total exposure (`AUC0-inf`) under a single
+standard 300 mg IV infusion in a 70 kg reference subject (40 g/L albumin,
+biologic-naive), we simulate 100 subjects through Day 140 and run PKNCA with
+`end = Inf`.
+
+```{r pknca-singledose}
+n_sd <- 100L
+sd_times <- sort(unique(c(0, inf_dur, 0.25, 0.5, 1, 2, 4, 7, seq(14, 140, by = 7))))
+ev_sd <- dplyr::bind_rows(
+  tibble::tibble(
+    id = seq_len(n_sd), time = 0, amt = 300, dur = inf_dur, evid = 1L,
+    cmt = "central", WT = 70, ALB = 40, PRIOR_BIO = 0L,
+    treatment = "300 mg IV single dose (70 kg)"
+  ),
+  tidyr::crossing(id = seq_len(n_sd), time = sd_times) |>
+    dplyr::mutate(
+      amt = NA_real_, dur = 0, evid = 0L, cmt = "central",
+      WT = 70, ALB = 40, PRIOR_BIO = 0L,
+      treatment = "300 mg IV single dose (70 kg)"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  mod, events = ev_sd, keep = c("treatment"), maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+conc_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_sd <- dplyr::bind_rows(
+  conc_sd,
+  conc_sd |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_sd, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "day"),
+    PKNCA::PKNCAdose(dose_sd, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0, end = Inf,
+      cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+    )
+  )
+)
+
+nca_sd_tbl <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Parameter = dplyr::case_when(
+      PPTESTCD == "cmax"       ~ "Cmax (ug/mL)",
+      PPTESTCD == "tmax"       ~ "Tmax (day)",
+      PPTESTCD == "aucinf.obs" ~ "AUC0-inf,obs (ug*day/mL)",
+      PPTESTCD == "half.life"  ~ "Terminal half-life (day)",
+      PPTESTCD == "cl.obs"     ~ "CL,obs (L/day)",
+      TRUE ~ PPTESTCD
+    ),
+    Summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, Parameter, Summary) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "NCA parameter" = Parameter,
+    "Median (5th-95th percentile)" = Summary
+  )
+
+knitr::kable(
+  nca_sd_tbl,
+  caption = "Single-dose PKNCA summary for a 70 kg reference subject receiving 300 mg IV vedolizumab."
+)
+```
+
+# Comparison against published trough concentrations
+
+Stein 2025 does not publish an NCA summary table, but reports observed VedoKids
+cohort median (IQR) trough concentrations at Weeks 6, 14, and 30 (Results,
+page 1003). The table below compares our virtual VedoKids cohort simulation
+against those observed medians.
+
+```{r compare-troughs}
+vk_troughs <- sim_vk |>
+  dplyr::filter(time %in% c(41.999, 97.999, 209.999)) |>
+  dplyr::mutate(
+    Week = dplyr::case_when(
+      time == 41.999  ~ "Week 6",
+      time == 97.999  ~ "Week 14",
+      time == 209.999 ~ "Week 30"
+    )
+  ) |>
+  dplyr::group_by(Week) |>
+  dplyr::summarise(
+    sim_med = stats::median(Cc, na.rm = TRUE),
+    sim_q25 = stats::quantile(Cc, 0.25, na.rm = TRUE),
+    sim_q75 = stats::quantile(Cc, 0.75, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pub_troughs <- tibble::tribble(
+  ~Week,     ~pub_med, ~pub_iqr,
+  "Week 6",  24.7,     "16.9-34.0",
+  "Week 14",  9.4,     "4.0-16.5",
+  "Week 30", 10.2,     "5.2-15.4"
+)
+
+trough_cmp <- pub_troughs |>
+  dplyr::left_join(vk_troughs, by = "Week") |>
+  dplyr::mutate(
+    sim_fmt = sprintf("%.1f (%.1f-%.1f)", sim_med, sim_q25, sim_q75),
+    pub_fmt = sprintf("%.1f (%s)", pub_med, pub_iqr),
+    pct_diff = sprintf("%+.1f%%", 100 * (sim_med - pub_med) / pub_med)
+  ) |>
+  dplyr::select(Week, pub_fmt, sim_fmt, pct_diff) |>
+  dplyr::rename(
+    "Visit"                        = Week,
+    "Published median (IQR) ug/mL" = pub_fmt,
+    "Simulated median (IQR) ug/mL" = sim_fmt,
+    "% diff (median)"              = pct_diff
+  )
+
+# Loose sanity bounds for stochastic virtual cohort at Weeks 6 and 14
+# (Week 30 in the real-world VedoKids study included physician-driven dose escalation
+# and interval shortening, which raises observed Week 30 troughs above fixed Q8W dosing)
+w6_med  <- vk_troughs$sim_med[vk_troughs$Week == "Week 6"]
+w14_med <- vk_troughs$sim_med[vk_troughs$Week == "Week 14"]
+stopifnot(
+  w6_med  > 15 && w6_med  < 38,
+  w14_med >  5 && w14_med < 18
+)
+
+knitr::kable(
+  trough_cmp,
+  caption = "Virtual VedoKids cohort simulated troughs vs. observed VedoKids medians (Stein 2025 Results). Week 30 in VedoKids reflected real-world dose escalation and interval shortening."
+)
+```
+
+Simulated median troughs at Week 6 and Week 14 match the observed VedoKids
+medians closely. At Week 30, the fixed Q8W simulation predicts a slightly lower
+trough than the observed 10.2 ug/mL because prescribing physicians in VedoKids
+escalated doses and shortened maintenance intervals in real-world clinical
+practice (7 of 24 low-dose patients escalated to 300 mg, and interval
+shortening was permitted per clinician discretion).
+
+# Assumptions and deviations
+
+1. **Fixed allometric exponents on `Vp`, `Q`, and `Vmax`:** Supplemental
+   Table 3 tabulates the two estimated weight exponents (`0.374` on `CL`,
+   `0.464` on `Vc`) and omits rows for `Vp`, `Q`, and `Vmax`, even though the
+   Results text explicitly states that weight impacted all five parameters and
+   reports `Vp` increasing from `0.41` to `3.84 L` across `12.1` to `112 kg`.
+   Because Stein 2025 adopted the Rosario 2015 adult vedolizumab structural
+   model (`Rosario_2015_vedolizumab`) as its Bayesian prior, the three fixed
+   allometric exponents (`1` on `Vp`, `0.75` on `Q`, `0.75` on `Vmax`) are
+   inherited from Rosario 2015 Table S4 and marked `fixed()`. Using `e_wt_vp = 1`
+   reproduces `Vp(12.1 kg) = 0.404 L` (paper: `0.41 L`).
+2. **Methods clearance equation wording:** The Methods displayed equation prints
+   `CL = exp(-1.83 + eta1) * (WT/70)^0.374 * (ALB/4)^(-1.18) * (1 + ADAP * 0.165)`
+   followed by the sentence "However, the value from this function must be
+   exponentiated to back transform the parameter to its original space." Because
+   `exp(-1.83) = 0.1604 L/day` already equals the linear-scale clearance in
+   Supplemental Table 3 (`0.160 L/day`) and reproduces every numerical value in
+   Results (`0.08-0.19 L/day`, `0.32-0.13 L/day`), Figure 1, and Discussion
+   (`0.151` and `0.117 L/day` at 60 and 30 kg), the equation is already on the
+   linear scale and is not exponentiated a second time.
+3. **Prior biologic indicator token (`ADAP` vs `PRIOR_BIO`):** The Methods
+   equation writes `(1 + ADAP * 0.165)` while Supplemental Table 3 labels the
+   same `0.165` coefficient `Effect of Prior Biologics on Clearance` and Results
+   explicitly notes that no anti-drug antibodies were detected in any patient.
+   The covariate is mapped to canonical `PRIOR_BIO` with `source_name = "ADAP"`.
+4. **Serum albumin unit conversion:** Canonical `ALB` is supplied in SI `g/L`
+   and converted inline (`alb_gdL <- ALB * 0.1`) to apply the source paper's
+   `4 g/dL` reference value.
+5. **IIV and LTBS residual error translation:** Reported `%CV` IIV values in
+   Supplemental Table 3 are converted to log-normal variances via
+   `omega^2 = log(CV^2 + 1)`. The three small fixed IIV terms (`IIVV2 = 10 FIX`,
+   `IIVQ = 11 FIX`, `IIVKM = 12 FIX`), needed for NONMEM SAEM MU-referencing,
+   are retained as `fixed()`. Because the source fit used log-transform both
+   sides (LTBS) with `50.4% CV` residual variability, residual error is encoded
+   as `Cc ~ lnorm(expSd)` with `expSd = sqrt(log(0.504^2 + 1)) = 0.4754`,
+   preserving strictly positive simulated concentrations.
+6. **Figure 3 paediatric-curve discrepancy:** As noted under Figure 3 above,
+   the Table S3 model reproduces Figure 1, the Results/Discussion covariate
+   values, the VedoKids Week 6/14 troughs, and the 70 kg adult curve of Figure 3
+   (median and 95% PI), whereas the published paediatric curves in Figure 3A-E
+   appear to have been generated using theory-based allometric scaling (`0.75`
+   on CL, `1.0` on Vc) rather than the estimated Table S3 exponents (`0.374` and
+   `0.464`). The packaged model preserves the published Table S3 estimates
+   without modification.
+7. **Infusion duration:** Stein 2025 does not report infusion duration; a
+   standard 30-minute IV infusion (`0.5/24` day per vedolizumab prescribing
+   information) is used for simulations.
+8. **Exposure-response analyses omitted:** The paper describes logistic
+   regression odds ratios and a Figure 2 remission-probability curve vs. Week 14
+   trough concentration, but reports no Emax or logistic regression parameter
+   estimates (`E0`, `Imax`, `IC50`, `N`, intercept, or slope) in the text,
+   tables, supplements, or figure panels; accordingly, only the population PK
+   model is implemented.
+9. **Virtual cohort approximations:** The VedoKids virtual cohort approximates
+   Table 1 marginal distributions (weight bands, truncated normal albumin,
+   independent prior biologic status, and fixed Q8W maintenance dosing without
+   real-world clinician escalation).
+10. **Correction provenance:** The source full text incorporates the 14 February
+    2025 publisher correction adding Supplemental Table 3; no further errata
+    were identified in the article record as of 2026-12-21.

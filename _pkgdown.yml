@@ -11066,6 +11066,8 @@ navbar:
         href: articles/Okamoto_2021_vedolizumab.html
       - text: "Vedolizumab (Rosario 2015)"
         href: articles/Rosario_2015_vedolizumab.html
+      - text: "Vedolizumab (Stein 2025)"
+        href: articles/Stein_2025_vedolizumab.html
       - text: "Vedolizumab (Waterhouse 2024)"
         href: articles/Waterhouse_2024_vedolizumab.html
       - text: "Veliparib (Niu 2017)"
@@ -14379,6 +14381,7 @@ articles:
   - articles/Steichert_2025_enalaprilat_angiotensin
   - articles/Stein_2018_mAb_nonlinear_PK
   - articles/Stein_2019_Tisagenlecleucel
+  - articles/Stein_2025_vedolizumab
   - articles/Stemkens_2024_clofazimine
   - articles/Sten_2023_galnacSirna
   - articles/Stepniewska_2009_artesunate_amodiaquine
