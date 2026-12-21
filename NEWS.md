@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jakob 2025 GRM-01 ([doi:10.3389/fphar.2025.1542351](https://doi.org/10.3389/fphar.2025.1542351)) -- healthy male cynomolgus monkeys (PK and plasma cortisol suppression).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

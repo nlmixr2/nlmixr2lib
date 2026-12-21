@@ -4306,6 +4306,8 @@ navbar:
         href: articles/Chung_2021_GC1118.html
       - text: "GNbAC1 (Cao 2013)"
         href: articles/Cao_2013_GNbAC1.html
+      - text: "GRM01 monkey (Jakob 2025)"
+        href: articles/Jakob_2025_GRM01_monkey.html
       - text: "GRMS55 mouse (Swierczek 2021)"
         href: articles/Swierczek_2021_GRMS55_mouse.html
       - text: "Ga68hadotatate (Siebinga 2023)"
@@ -12851,6 +12853,7 @@ articles:
   - articles/Jager_2020_flucloxacillin
   - articles/Jain_2011_sorafenib
   - articles/Jaiswal_2025_dordaviprone
+  - articles/Jakob_2025_GRM01_monkey
   - articles/Jakobsson_2026_velsecorat
   - articles/James_2025_fepixnebart
   - articles/Jamois_2019_obinutuzumab
