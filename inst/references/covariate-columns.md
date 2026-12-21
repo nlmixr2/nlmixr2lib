@@ -8004,6 +8004,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gupta_2020_brigatinib_QTcF.R`, `Gupta_2020_brigatinib_PR.R`, `Gupta_2020_brigatinib_HR.R` (linear change-from-baseline QTcF, PR interval and heart rate in the phase I/II brigatinib trial).
 - **Notes:** Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_IPTACOPAN_NGML]], [[CP_PERAMPANEL_NGML]]). Distinct from the brigatinib AUC metrics (`AUC_BRIG_SCAN`, `AUC_BRIG_EVT`, `AUC_BRIG_D8_14`, `AUC_BRIG_DAY`), which are daily exposures in `ug*h/mL/day`, not concentrations.
 
+### CP_KT474_NGML (**canonical for instantaneous KT-474 plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of KT-474 (an oral heterobifunctional IRAK4 degrader) supplied per record as a time-varying covariate, observed and time-matched to the PD sample or predicted by an external PK model, driving a direct-effect IRAK4 degradation model.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the inhibitory Emax term `E0 * (1 - CP_KT474_NGML / (CP_KT474_NGML + IC50))` (Agarwal 2025 Methods, PK-PD equation). Set to 0 for placebo and pre-dose records. Reference values observed: geometric-mean steady-state Cmax 25.2 ng/mL and Ctrough 16.7 ng/mL after 200 mg once daily, fasted (Agarwal 2025 Table 1).
+- **Source aliases:**
+  - `Plasma Concentration` -- Agarwal 2025 Methods, PK-PD equation; LC-MS/MS, LLOQ 0.150 ng/mL.
+- **Example models:** `Agarwal_2025_kt474_irak4_pbmc.R`, `Agarwal_2025_kt474_irak4_monocyte.R`, `Agarwal_2025_kt474_irak4_lymphocyte.R` (IRAK4 percent change from baseline in three blood-cell populations; IC50 1.26, 1.48 and 1.41 ng/mL).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_BRIGATINIB_NGML]], [[CP_IPTACOPAN_NGML]]). The parent KT-474 only; its two equipotent diastereomers KT-5481 and KT-5482 are measured separately and are not included. Agarwal 2025 reports non-compartmental PK only, so users supply this column externally.
+
 ### STIM_QUININE_MM (**canonical for applied quinine HCl dihydrate stimulus concentration in a brief-access taste aversion experiment**)
 - **Description:** Applied sipper-tube concentration of quinine HCl dihydrate (mM) directly presented to the rat during an 8-second brief-access taste aversion (BATA) trial. This is the experimental stimulus level that contacts the taste receptors in solution -- not a systemic plasma concentration of an absorbed drug. Drives the sigmoid-Emax effect on the logistic mixing probability in Sheng 2016's two-generalized-Poisson mixture model for bimodal lick-count data.
 - **Units:** mM

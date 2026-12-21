@@ -3248,6 +3248,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Walker_2023_efzofitimod_ocs.R` (founding example; static landmark linear regression on the post-taper time-averaged efzofitimod AUC in pulmonary sarcoidosis; the mean daily dose is the cumulative dose over Day 51 to Week 24 divided by the number of days recorded).
 - **Notes:** Formed by the `<state>cfb` change-from-baseline convention (see `bcvacfb`); like `crcfb` it is a PERCENT change, so a model of the absolute change in mg/day should register a sibling rather than overload this name. The averaging window is model-specific and goes in each model's description. The base state `ocsdose` is not registered.
 
+### irak4_pbmccfb, irak4_monocytecfb, irak4_lymphocytecfb (**canonical percent change from baseline in blood-cell IRAK4 protein output**)
+- **Type:** compartment
+- **Role:** Signed percent change from the subject's own pre-dose value in intracellular interleukin-1 receptor-associated kinase 4 (IRAK4) protein, measured by flow cytometry in peripheral blood mononuclear cells (`irak4_pbmccfb`), monocytes (`irak4_monocytecfb`) or lymphocytes (`irak4_lymphocytecfb`): `100 * (IRAK4(t) - IRAK4(0)) / IRAK4(0)`. The target-engagement endpoint of IRAK4 degraders. **Sign convention: NEGATIVE for drug effect** (`-80` = an 80% reduction). Algebraic outputs in the founding models (no ODE state).
+- **Source aliases:** `IRAK4 change from baseline`, `Percent IRAK4 Change from Baseline` -- Agarwal 2025 Methods PK-PD equation and Figure 6.
+- **Example models:** `Agarwal_2025_kt474_irak4_pbmc.R`, `Agarwal_2025_kt474_irak4_monocyte.R`, `Agarwal_2025_kt474_irak4_lymphocyte.R` (founding examples; direct inhibitory Emax of the time-matched plasma KT-474 concentration `CP_KT474_NGML`, one naive-pooled fit per cell population, healthy adults).
+- **Notes:** Named under the `<state>cfb` change-from-baseline convention (see `bcvacfb`); like `crcfb` and `ocsdosecfb` it is a PERCENT change, so a model of absolute IRAK4 (fluorescence intensity, or an amount from mass spectrometry) should register a sibling rather than overload these names. The cell-population token is part of the name because the three populations were fitted separately and differ in E0 and IC50. IRAK4 in PBMCs measured by mass spectrometry (Ackerman 2023) is a different assay with deeper measured reductions; a model of it should register a sibling with an assay token rather than reuse `irak4_pbmccfb`.
+
 ### ms_headache_days (**canonical monthly headache-day count**)
 - **Type:** compartment
 - **Role:** Monthly headache-day count PD output.

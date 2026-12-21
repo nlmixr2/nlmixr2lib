@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Agarwal 2025 KT-474 IRAK4 degradation exposure-response ([doi:10.1111/cts.70181](https://doi.org/10.1111/cts.70181)) -- healthy adults (inhibitory Emax of IRAK4 reduction in PBMCs, monocytes and lymphocytes; registers the covariate `CP_KT474_NGML` and the outputs `irak4_pbmccfb`, `irak4_monocytecfb`, `irak4_lymphocytecfb`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

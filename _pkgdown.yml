@@ -5386,6 +5386,12 @@ navbar:
         href: articles/Park_2001_ketoprofen.html
       - text: "Ketorolac (Valitalo 2017)"
         href: articles/Valitalo_2017_ketorolac.html
+      - text: "Kt474 irak4 lymphocyte (Agarwal 2025)"
+        href: articles/Agarwal_2025_kt474.html
+      - text: "Kt474 irak4 monocyte (Agarwal 2025)"
+        href: articles/Agarwal_2025_kt474.html
+      - text: "Kt474 irak4 pbmc (Agarwal 2025)"
+        href: articles/Agarwal_2025_kt474.html
       - text: "KukoamineB (Wang 2021)"
         href: articles/Wang_2021_kukoamineB.html
       - text: "Kynurenicacid pbpk (Granda 2024)"
@@ -11560,6 +11566,7 @@ articles:
   - articles/Admiraal_2019_alemtuzumab
   - articles/Admiraal_2023_iminobiotin
   - articles/Agarwal_2011_sorafenib_transporters
+  - articles/Agarwal_2025_kt474
   - articles/Agbo_2021_apomorphine
   - articles/Agema_2021_oxycodone
   - articles/Agergaard_2025_tacrolimus
