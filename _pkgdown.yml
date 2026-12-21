@@ -1434,6 +1434,12 @@ navbar:
         href: articles/Powderly_2021_budigalimab.html
       - text: "Bumetanide pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
+      - text: "Bupivacaine (Sessler 2025)"
+        href: articles/Sessler_2025_bupivacaine.html
+      - text: "Bupivacaine motor block (Sessler 2025)"
+        href: articles/Sessler_2025_bupivacaine.html
+      - text: "Bupivacaine sensory block (Sessler 2025)"
+        href: articles/Sessler_2025_bupivacaine.html
       - text: "Buprenorphine (Bjornsson 2023)"
         href: articles/Bjornsson_2023_buprenorphine.html
       - text: "Buprenorphine (Gu 2023)"
@@ -14215,6 +14221,7 @@ articles:
   - articles/Seo_2023_cefepime
   - articles/Serkland_2026_ocrelizumab
   - articles/Serrano_2026_atopicDermatitis_placebo_mbma
+  - articles/Sessler_2025_bupivacaine
   - articles/Sethi_2024_acetaminophen_diclofenac_mbma
   - articles/Setiawan_2022_levofloxacin
   - articles/Setiawan_2023_ampicillin_sulbactam

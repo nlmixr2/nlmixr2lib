@@ -6829,6 +6829,20 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `AlHuniti_2017_naloxegol.R` (founding example; linear in the daily naloxegol `DOSE` on the logit with an additive eta on E0, no time trend; fitted jointly with a Weibull dropout model whose output is `sur`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from the `sbm` output of `AlHuniti_2016_naloxegol_sbm.R`, which is the ordinal daily SBM COUNT, not a weekly responder probability. The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
 
+### prob_motor_block (**canonical motor nerve block probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient receiving regional local-anesthetic nerve blockade exhibits motor nerve block (defined clinically in the founding study as impairment of plantar/dorsiflexion of the ankle relative to complete foot movement) at time `t`, driven by an effect-compartment sigmoidal Emax relationship with Emax fixed at 1.
+- **Source aliases:** `Probability` (Motor Block) -- Sessler 2025 Exposure-Response Analysis, Table S2 and Figure S4.
+- **Example models:** `Sessler_2025_bupivacaine_motor_block.R` (founding example; liposomal bupivacaine and bupivacaine HCl popliteal sciatic nerve block for bunionectomy, EC50 = 33.8 ng/mL, keq = 1.38 1/h, Hill = 1.60).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from `prob_sensory_block`, which tracks loss of pinprick sensation along the nerve distribution with a faster effect-compartment equilibration rate. The source likelihood is binary/Bernoulli, so the model carries a fixed placeholder additive residual (`addSd_prob_motor_block`).
+
+### prob_sensory_block (**canonical sensory nerve block probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient receiving regional local-anesthetic nerve blockade exhibits sensory nerve block (defined clinically in the founding study as loss of sensation to pinprick along the sciatic nerve distribution below the level of the block compared with the contralateral leg) at time `t`, driven by an effect-compartment sigmoidal Emax relationship with Emax fixed at 1.
+- **Source aliases:** `Probability` (Sensory Block) -- Sessler 2025 Exposure-Response Analysis, Table S3 and Figure S5.
+- **Example models:** `Sessler_2025_bupivacaine_sensory_block.R` (founding example; liposomal bupivacaine and bupivacaine HCl popliteal sciatic nerve block for bunionectomy, EC50 = 32.9 ng/mL, keq = 3.18 1/h, Hill = 1.57).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from `prob_motor_block`, which tracks motor impairment of plantar/dorsiflexion of the ankle. The source likelihood is binary/Bernoulli, so the model carries a fixed placeholder additive residual (`addSd_prob_sensory_block`).
+
 ## Placebo kinetic-system compartments
 
 A recurring device in placebo-controlled PD modelling is to give the placebo response its own *hypothetical* kinetic system: a dimensionless dummy dose is administered at each dosing time into a depot, transferred at an onset rate constant into a second state, and lost from that state at an offset rate constant. The contents of the second state are the driver of the placebo term of the effect model. The pair below names those two states. They are amounts of a dimensionless dummy dose, not concentrations of anything measurable, so `compartmentData` records them with `specimen = "not applicable"`. Distinct from the MBMA `<endpoint>_placebo` arms above, which are *output* states holding a clinical endpoint in its own units; and distinct from a K-PD `depot_kpd`, which holds an amount of real administered drug.
