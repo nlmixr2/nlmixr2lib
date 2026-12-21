@@ -4264,6 +4264,12 @@ navbar:
         href: articles/NaBangchang_2007_fosmidomycin_clindamycin.html
       - text: "Fospropofol (Gibiansky 2005)"
         href: articles/Gibiansky_2005_fospropofol.html
+      - text: "Fospropofol beagle 15mgkg (Li 2025)"
+        href: articles/Li_2025_fospropofol_beagle.html
+      - text: "Fospropofol beagle 30mgkg (Li 2025)"
+        href: articles/Li_2025_fospropofol_beagle.html
+      - text: "Fospropofol beagle 60mgkg (Li 2025)"
+        href: articles/Li_2025_fospropofol_beagle.html
       - text: "Fremanezumab (FiedlerKelly 2019)"
         href: articles/FiedlerKelly_2019_fremanezumab.html
       - text: "Fremanezumab cm (FiedlerKelly 2020)"
@@ -13333,6 +13339,7 @@ articles:
   - articles/Li_2025_amikacin
   - articles/Li_2025_doxycycline_florfenicol_ducks
   - articles/Li_2025_epcoritamab
+  - articles/Li_2025_fospropofol_beagle
   - articles/Li_2025_lacosamide
   - articles/Li_2025_levamlodipine
   - articles/Li_2025_modakafuspAlfa

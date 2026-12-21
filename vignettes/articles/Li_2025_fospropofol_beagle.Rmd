@@ -1,0 +1,638 @@
+---
+title: "Fospropofol exhaled propofol and BIS in beagles (Li 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fospropofol exhaled propofol and BIS in beagles (Li 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Li et al. (2025) developed linked pharmacokinetic-pharmacodynamic (PK-PD) models
+relating intravenous infusions of fospropofol disodium (a water-soluble prodrug
+of propofol hydrolyzed by alkaline phosphatase) to online exhaled-air propofol
+concentrations (`Ce-pro-f`, in parts per billion by volume, ppbv) measured by
+vacuum ultraviolet photoionization time-of-flight mass spectrometry
+(VUV-TOF MS) and anesthesia depth measured by the bispectral index (BIS) in
+ventilated male beagles.
+
+Because the authors fitted a separate Phoenix WinNonlin PK-PD parameter set to
+each of the three dose arms in their crossover experiment (Supplemental Table S2
+and Figure 5b-d), the library packages all three models faithfully as distinct
+entries sharing this validation article:
+
+* **15 mg/kg (`DBL-fospro`, low dose)**: `Li_2025_fospropofol_beagle_15mgkg`
+  -- two-compartment PK + blood-to-lung equilibration delay (`Ke0lung`) +
+  indirect effect compartment (`Ke0`) + four-parameter inhibitory sigmoid Emax
+  model (`E0`, `Imax`, `IC50`, `gamma`).
+* **30 mg/kg (`DBM-fospro`, medium dose)**: `Li_2025_fospropofol_beagle_30mgkg`
+  -- same PK and effect-compartment structure + three-parameter complete-inhibition
+  sigmoid Emax model (`Imax = E0`; `Imax` is `NA` in Supplemental Table S2).
+* **60 mg/kg (`DBH-fospro`, high dose)**: `Li_2025_fospropofol_beagle_60mgkg`
+  -- same PK and effect-compartment structure + three-parameter complete-inhibition
+  sigmoid Emax model (`Imax = E0`; `Imax` is `NA` in Supplemental Table S2).
+
+```{r models}
+mod_15 <- readModelDb("Li_2025_fospropofol_beagle_15mgkg")
+mod_30 <- readModelDb("Li_2025_fospropofol_beagle_30mgkg")
+mod_60 <- readModelDb("Li_2025_fospropofol_beagle_60mgkg")
+
+ui_15 <- rxode2::rxode(mod_15)
+ui_30 <- rxode2::rxode(mod_30)
+ui_60 <- rxode2::rxode(mod_60)
+```
+
+* Citation: `r ui_15$reference`
+* Description (15 mg/kg): `r ui_15$description`
+* Description (30 mg/kg): `r ui_30$description`
+* Description (60 mg/kg): `r ui_60$description`
+* Article: [BMC Vet Res 2025;21:124](https://doi.org/10.1186/s12917-025-04570-w) (open access; [PMC11869703](https://pmc.ncbi.nlm.nih.gov/articles/PMC11869703/))
+* Supplement: Electronic Supplementary Material 1 (Supplemental Figure S1 and Supplemental Tables S1-S2, available via the article DOI)
+
+# Population
+
+Six healthy male beagles aged 1-1.5 years and weighing 10-14 kg (all baseline
+clinical chemistry indices ALT, AST, CK-MB, CREA, LDH, TG, and UREA within
+normal limits; Table 1 of Li 2025) were studied in a randomized three-way
+crossover design with a 7-day washout period between administrations at West
+China Hospital, Sichuan University (Chengdu, China). Anesthesia was induced
+with 5 mg/kg IV Zoletil 50, followed by endotracheal intubation and
+volume-controlled mechanical ventilation (pure oxygen 2 L/min, 20 breaths/min,
+tidal volume 10 mL/kg, PETCO2 maintained at 25-45 mmHg, body temperature
+36.5 +/- 0.5 deg C).
+
+Each beagle received a single constant-rate IV infusion of fospropofol disodium
+(50 mg/mL) at 720 mL/h (0.2 mL/s = 600 mg/min) at three dose levels: 15 mg/kg
+(`DBL-fospro`), 30 mg/kg (`DBM-fospro`), and 60 mg/kg (`DBH-fospro`). Exhaled
+propofol was quantified online every 20 s at m/z 177.6 (LOD 0.04 ppbv, LLOQ
+0.12 ppbv) from 3 min pre-dose until awakening, and BIS was recorded every 20 s.
+Mean anesthesia durations were 26.67 +/- 7.55 min (15 mg/kg), 46.67 +/- 7.57 min
+(30 mg/kg), and 74.34 +/- 10.97 min (60 mg/kg).
+
+The same information is available programmatically via each model's `population`
+metadata (for example, `readModelDb("Li_2025_fospropofol_beagle_15mgkg")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Li_2025_fospropofol_beagle_15mgkg.R`,
+`Li_2025_fospropofol_beagle_30mgkg.R`, and
+`Li_2025_fospropofol_beagle_60mgkg.R`. Supplemental Table S2 reports Phoenix
+WinNonlin fitted values as `Estimate +/- SD` (standard error of the mean-profile
+fit) and precision `CV%`; no inter-individual variability or residual error
+magnitude was reported.
+
+| Equation / parameter | 15 mg/kg (`DBL`) | 30 mg/kg (`DBM`) | 60 mg/kg (`DBH`) | Source location |
+|---|---|---|---|---|
+| Two-compartment PK ODEs (`central`, `peripheral1`) | `kel = CL1/V1`, `k12 = CL2/V1`, `k21 = CL2/V2` | Same | Same | Figure 5a, Results, Discussion, Supplemental Table S2 |
+| Blood-to-lung delay ODE (`lung`) | `d/dt(lung) = Ke0lung * (Cc - lung)` | Same | Same | Results, Discussion (citing Kreuer 2014), Figure 5a |
+| Effect-compartment ODE (`effect`) | `d/dt(effect) = Ke0 * (Cbreath - effect)` | Same | Same | Methods (indirect connection model), Results |
+| Inhibitory sigmoid Emax PD (`BIS`) | `E0 - Imax * Ce^g / (IC50^g + Ce^g)` | `E0 * (1 - Ce^g / (IC50^g + Ce^g))` | `E0 * (1 - Ce^g / (IC50^g + Ce^g))` | Methods Eq. 2, Supplemental Table S2, Figure 5b-d |
+| `Ke0lung` (`lke0_lung`, 1/min) | 0.21 (+/- 0.02, CV 7.67%) | 0.22 (+/- 0.05, CV 22.76%) | 0.15 (+/- 0.02, CV 15.91%) | Supplemental Table S2 |
+| `V1` (`lvc`, mg/ppbv) | 14.49 (+/- 1.47, CV 4.94%) | 11.97 (+/- 2.68, CV 22.42%) | 11.89 (+/- 1.86, CV 15.63%) | Supplemental Table S2 |
+| `V2` (`lvp`, mg/ppbv) | 28.22 (+/- 7.73, CV 12.17%) | 38.56 (+/- 11.59, CV 31.22%) | 76.12 (+/- 42.17, CV 44.98%) | Supplemental Table S2 |
+| `CL1` (`lcl`, mg/(min*ppbv)) | 1.11 (+/- 0.04, CV 2.37%) | 0.91 (+/- 0.26, CV 14.70%) | 0.52 (+/- 0.50, CV 40.61%) | Supplemental Table S2 |
+| `CL2` (`lq`, mg/(min*ppbv)) | 0.73 (+/- 0.16, CV 9.22%) | 1.48 (+/- 0.22, CV 14.70%) | 1.15 (+/- 0.47, CV 28.12%) | Supplemental Table S2 |
+| `Ke0` (`lke0`, 1/min) | 1.31 (+/- 0.33, CV 24.88%) | 0.11 (+/- 0.02, CV 14.70%) | 0.26 (+/- 0.00, CV 3.82%) | Supplemental Table S2 |
+| `IC50` (`lec50`, ppbv) | 1.10 (+/- 0.06, CV 5.75%) | 38.74 (+/- 9.31, CV 24.04%) | 16.59 (+/- 0.21, CV 1.29%) | Supplemental Table S2 |
+| `gamma` (`hill`, unitless) | 7.96 (+/- 1.71, CV 21.41%) | 0.74 (+/- 0.12, CV 16.77%) | 9.11 (+/- 0.58, CV 6.37%) | Supplemental Table S2 |
+| `E0` (`le0`, unitless) | 86.30 (+/- 1.36, CV 1.58%) | 80.00 (+/- 2.02, CV 2.52%) | 72.26 (+/- 0.46, CV 0.63%) | Supplemental Table S2 |
+| `Imax` (`limax`, unitless) | 17.14 (+/- 1.39, CV 8.10%) | NA (`Imax = E0`) | NA (`Imax = E0`) | Supplemental Table S2, verified against Figure 5c-d |
+
+# Virtual cohort and simulation
+
+Individual beagle body weights are not tabulated in Li 2025; only the cohort
+range (10-14 kg) is reported. Because the packaged models take total mg doses
+into `central` (`V1` and `V2` in mg/ppbv, `CL1` and `CL2` in mg/(min*ppbv)),
+body weight enters the simulation through the total administered dose
+(`dose_mg_per_kg * WT`) and infusion duration (`amt / 600` min at 720 mL/h of
+50 mg/mL solution).
+
+Two simulation sets are generated below:
+
+1. **Reference typical beagles (12 kg midpoint and 13 kg)**: 12 kg is the
+   midpoint of the reported 10-14 kg range, and 13 kg (doses 195, 390, and
+   780 mg) closely matches both the doses implied by Supplemental Table S1
+   (`CL * AUC0-inf` ~ 13.7-14.0 kg for the 30 and 60 mg/kg arms) and the peak
+   model-predicted exhaled concentrations plotted in Figures 5c (~12.9 ppbv)
+   and 5d (~25.3 ppbv).
+2. **Weight-range virtual cohort (`n = 60` per arm, uniformly distributed on
+   10-14 kg)**: illustrates the spread of predicted exhaled propofol and BIS
+   profiles across the study weight range.
+
+```{r cohort}
+set.seed(20250228)
+
+infusion_rate_mg_min <- 720 / 60 * 50  # 720 mL/h * 50 mg/mL = 600 mg/min
+
+make_arm_events <- function(weights_kg, dose_mg_kg, obs_times, treatment_label, id_offset = 0L) {
+  n <- length(weights_kg)
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    WT = weights_kg,
+    time = 0,
+    amt = dose_mg_kg * weights_kg,
+    rate = infusion_rate_mg_min,
+    evid = 1L,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = weights_kg, treatment = treatment_label),
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt = 0,
+      rate = 0,
+      evid = 0L,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 20-second sampling grid (1/3 min) matching the VUV-TOF MS and BIS acquisition interval
+grid_15 <- seq(0, 33, by = 1 / 3)
+grid_30 <- seq(0, 46, by = 1 / 3)
+grid_60 <- seq(0, 74, by = 1 / 3)
+
+# Virtual cohort: 60 beagles per arm across the reported 10-14 kg weight range
+n_arm <- 60L
+wt_draws <- stats::runif(n_arm, min = 10, max = 14)
+
+ev_15 <- make_arm_events(wt_draws, 15, grid_15, "DBL-fospro (15 mg/kg)", id_offset = 0L)
+ev_30 <- make_arm_events(wt_draws, 30, grid_30, "DBM-fospro (30 mg/kg)", id_offset = n_arm)
+ev_60 <- make_arm_events(wt_draws, 60, grid_60, "DBH-fospro (60 mg/kg)", id_offset = 2L * n_arm)
+
+ev_all <- dplyr::bind_rows(ev_15, ev_30, ev_60)
+stopifnot(!anyDuplicated(unique(ev_all[, c("id", "time", "evid")])))
+
+# Single typical subjects at 12 kg (range midpoint) and 13 kg (matches Fig 5c/5d peaks)
+ev_typ_15 <- make_arm_events(c(12, 13), 15, grid_15, "DBL-fospro (15 mg/kg)", id_offset = 0L)
+ev_typ_30 <- make_arm_events(c(12, 13), 30, grid_30, "DBM-fospro (30 mg/kg)", id_offset = 2L)
+ev_typ_60 <- make_arm_events(c(12, 13), 60, grid_60, "DBH-fospro (60 mg/kg)", id_offset = 4L)
+```
+
+```{r simulate}
+solve_arm <- function(mod, ev) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = c("treatment", "WT"),
+    rtol = 1e-10,
+    atol = 1e-12,
+    maxsteps = 1e6,
+    returnType = "data.frame"
+  )
+  if (is.null(out$id)) {
+    out$id <- 1L
+  }
+  out
+}
+
+sim_15 <- solve_arm(mod_15, ev_15)
+sim_30 <- solve_arm(mod_30, ev_30)
+sim_60 <- solve_arm(mod_60, ev_60)
+sim_cohort <- dplyr::bind_rows(sim_15, sim_30, sim_60) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("DBL-fospro (15 mg/kg)", "DBM-fospro (30 mg/kg)", "DBH-fospro (60 mg/kg)")
+    )
+  )
+
+sim_typ <- dplyr::bind_rows(
+  solve_arm(mod_15, ev_typ_15),
+  solve_arm(mod_30, ev_typ_30),
+  solve_arm(mod_60, ev_typ_60)
+) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("DBL-fospro (15 mg/kg)", "DBM-fospro (30 mg/kg)", "DBH-fospro (60 mg/kg)")
+    ),
+    wt_label = paste0(WT, " kg")
+  )
+
+# Numeric sanity check: no NaN values and no non-trivial negative undershoot
+stopifnot(
+  !anyNA(sim_cohort$Cbreath),
+  !anyNA(sim_cohort$BIS),
+  all(sim_cohort$Cbreath >= -1e-6 * max(sim_cohort$Cbreath)),
+  all(sim_cohort$BIS >= 0 & sim_cohort$BIS <= 100)
+)
+```
+
+# Replicate published figures
+
+## Figure 2a: Exhaled propofol concentration-time profiles
+
+Figure 2a of Li 2025 plots mean (+/- SD) exhaled propofol (`Ce-pro-f`, ppbv)
+versus time for the three dose groups. Below, the shaded band shows the 5th-95th
+percentile across the 10-14 kg virtual beagle cohort and the solid curve shows the
+13 kg reference beagle.
+
+```{r figure-2a}
+# Replicates Figure 2a of Li 2025: exhaled propofol concentration vs. time by dose group.
+band_pk <- sim_cohort |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cbreath, 0.05),
+    Q50 = stats::quantile(Cbreath, 0.50),
+    Q95 = stats::quantile(Cbreath, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(band_pk, aes(x = time, y = Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.20, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c("#E69F00", "#008B8B", "#1B3B82")) +
+  scale_fill_manual(values = c("#E69F00", "#008B8B", "#1B3B82")) +
+  labs(
+    x = "Time (min)",
+    y = "Exhaled propofol concentration, Cbreath (ppbv)",
+    colour = "Dose group",
+    fill = "Dose group",
+    title = "Exhaled propofol concentration-time profiles (10-14 kg cohort)",
+    caption = "Replicates Figure 2a of Li 2025. Lines: median; ribbons: 5th-95th percentile across 10-14 kg body weights."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3a: BIS time profiles
+
+Figure 3a of Li 2025 plots the BIS-time curves for the three dose groups. In
+accordance with the published traces, 15 mg/kg lowers BIS only slightly (to
+~69), 30 mg/kg lowers BIS moderately (to ~61), and 60 mg/kg produces deep
+anesthesia with BIS falling to ~5-10 around 10-14 min before recovering.
+
+```{r figure-3a}
+# Replicates Figure 3a of Li 2025: BIS vs. time across the three dose groups.
+band_pd <- sim_cohort |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(BIS, 0.05),
+    Q50 = stats::quantile(BIS, 0.50),
+    Q95 = stats::quantile(BIS, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(band_pd, aes(x = time, y = Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.20, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c("#E69F00", "#008B8B", "#1B3B82")) +
+  scale_fill_manual(values = c("#E69F00", "#008B8B", "#1B3B82")) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (min)",
+    y = "BIS",
+    colour = "Dose group",
+    fill = "Dose group",
+    title = "Bispectral index (BIS) time courses (10-14 kg cohort)",
+    caption = "Replicates Figure 3a of Li 2025. Lines: median; ribbons: 5th-95th percentile across 10-14 kg body weights."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figures 5b, 5c, and 5d: BIS versus exhaled propofol hysteresis loops
+
+Figures 5b-d of Li 2025 plot BIS against exhaled propofol concentration
+(`Ce-pro-f`, ppbv), revealing clockwise hysteresis loops because BIS lags
+behind `Ce-pro-f`. The curves below show the 12 kg and 13 kg model trajectories
+for each arm.
+
+```{r figure-5bcd, fig.height = 4}
+# Replicates Figures 5b, 5c, and 5d of Li 2025: clockwise BIS vs. Cbreath hysteresis loops.
+ggplot(sim_typ, aes(x = Cbreath, y = BIS, colour = wt_label, linetype = wt_label)) +
+  geom_path(linewidth = 0.9) +
+  facet_wrap(~treatment, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 100)) +
+  scale_colour_manual(values = c("12 kg" = "#4C72B0", "13 kg" = "#D62728")) +
+  labs(
+    x = "Exhaled propofol concentration, Cbreath (ppbv)",
+    y = "BIS",
+    colour = "Reference weight",
+    linetype = "Reference weight",
+    title = "Clockwise BIS vs. exhaled propofol hysteresis loops",
+    caption = "Replicates Figures 5b (15 mg/kg), 5c (30 mg/kg), and 5d (60 mg/kg) of Li 2025."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r check-hysteresis}
+# Quantitative verification of Figure 5c (DBM-fospro) and Figure 5d (DBH-fospro)
+# at the 13 kg reference beagle (390 mg and 780 mg).
+typ13 <- sim_typ |> dplyr::filter(WT == 13)
+
+sum_hyst <- typ13 |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    Cbreath_max = max(Cbreath),
+    Tmax_min = time[which.max(Cbreath)],
+    BIS_baseline = BIS[1],
+    BIS_nadir = min(BIS),
+    Cbreath_at_nadir = Cbreath[which.min(BIS)],
+    T_nadir_min = time[which.min(BIS)],
+    .groups = "drop"
+  )
+
+sum_hyst |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Peak Cbreath (ppbv)" = Cbreath_max,
+    "Tmax (min)" = Tmax_min,
+    "Baseline BIS" = BIS_baseline,
+    "Nadir BIS" = BIS_nadir,
+    "Cbreath at nadir (ppbv)" = Cbreath_at_nadir,
+    "Time of nadir (min)" = T_nadir_min
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated hysteresis landmarks at 13 kg (195, 390, and 780 mg).")
+
+# Verify clockwise hysteresis (BIS on rising leg > BIS on falling leg at mid-concentration)
+# and close agreement of DBM and DBH with Figures 5c (~12.9 ppbv, BIS nadir ~61.5)
+# and 5d (~25.3 ppbv, BIS nadir ~5.0).
+dbm13 <- typ13 |> dplyr::filter(treatment == "DBM-fospro (30 mg/kg)")
+dbh13 <- typ13 |> dplyr::filter(treatment == "DBH-fospro (60 mg/kg)")
+dbl13 <- typ13 |> dplyr::filter(treatment == "DBL-fospro (15 mg/kg)")
+
+stopifnot(
+  # DBM-fospro matches Figure 5c peak (~12.9 ppbv) and BIS nadir (~61.5)
+  abs(max(dbm13$Cbreath) - 12.9) < 0.5,
+  abs(min(dbm13$BIS) - 61.4) < 1.0,
+  # DBH-fospro matches Figure 5d peak (~25.3 ppbv) and BIS nadir (~5.0)
+  abs(max(dbh13$Cbreath) - 25.3) < 0.5,
+  abs(min(dbh13$BIS) - 5.1) < 1.0,
+  # All three arms show delayed BIS nadir relative to Cbreath peak (clockwise hysteresis)
+  dbl13$time[which.min(dbl13$BIS)] > dbl13$time[which.max(dbl13$Cbreath)],
+  dbm13$time[which.min(dbm13$BIS)] > dbm13$time[which.max(dbm13$Cbreath)],
+  dbh13$time[which.min(dbh13$BIS)] > dbh13$time[which.max(dbh13$Cbreath)]
+)
+```
+
+For `DBM-fospro` (30 mg/kg) and `DBH-fospro` (60 mg/kg), the packaged models
+reproduce the Figure 5c and 5d fitted curves closely (DBM peak 12.87 vs ~12.9
+ppbv, BIS nadir 61.4 vs ~61.5; DBH peak 25.28 vs ~25.3 ppbv, BIS nadir 5.1 vs
+~5.0). For `DBL-fospro` (15 mg/kg), the printed Table S2 PK parameters produce a
+higher peak (`Cbreath` = 5.82 ppbv at 12 kg, 6.30 ppbv at 13 kg) than the red
+curve in Figure 5b (~3.45 ppbv) and Supplemental Table S1 (4.00 +/- 1.68 ppbv);
+see the diagnostic check and Assumptions and deviations below.
+
+# PKNCA validation
+
+Supplemental Table S1 of Li 2025 reports noncompartmental parameters (`T1/2`,
+`Tmax`, `Cmax`, `AUC0-t`, `AUC0-inf`, `V`, `CL`, `MRT0-t`, `MRT0-inf`) for
+exhaled propofol (`Ce-pro-f`) in each dose group. Because PKNCA computes
+terminal half-life and `AUC0-inf` from the simulated curve, two intervals are
+evaluated on the 60-beagle virtual cohort (`10-14 kg`):
+
+* **`AUC0-t` over each arm's published sampling window** (27 min for 15 mg/kg,
+  46 min for 30 mg/kg, and 74 min for 60 mg/kg, matching the plotted curves in
+  Figure 2a and reported mean anesthesia durations).
+* **`Cmax`, `Tmax`, `AUC0-inf`, and `t1/2` over an extended 600-min horizon**
+  so that the two-compartment terminal phase is resolved and `AUC0-inf` can also
+  be cross-checked against the exact theoretical value `Dose / CL1`.
+
+```{r pknca}
+# Extended simulation grid for terminal-phase NCA (0-600 min)
+grid_ext <- sort(unique(c(
+  seq(0, 20, by = 1 / 3),
+  seq(20, 80, by = 1),
+  seq(85, 600, by = 5)
+)))
+
+ev_nca_15 <- make_arm_events(wt_draws, 15, grid_ext, "DBL-fospro (15 mg/kg)", id_offset = 0L)
+ev_nca_30 <- make_arm_events(wt_draws, 30, grid_ext, "DBM-fospro (30 mg/kg)", id_offset = n_arm)
+ev_nca_60 <- make_arm_events(wt_draws, 60, grid_ext, "DBH-fospro (60 mg/kg)", id_offset = 2L * n_arm)
+ev_nca_all <- dplyr::bind_rows(ev_nca_15, ev_nca_30, ev_nca_60)
+stopifnot(!anyDuplicated(unique(ev_nca_all[, c("id", "time", "evid")])))
+
+sim_nca_raw <- dplyr::bind_rows(
+  solve_arm(mod_15, ev_nca_15),
+  solve_arm(mod_30, ev_nca_30),
+  solve_arm(mod_60, ev_nca_60)
+)
+
+# Assert tiny negative ODE noise is at most 1e-6 of peak, then floor at 0 before PKNCA
+stopifnot(all(sim_nca_raw$Cbreath >= -1e-6 * max(sim_nca_raw$Cbreath), na.rm = TRUE))
+
+# Keep the concentration column named Cc for PKNCA conventions; guarantee time = 0 row
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cbreath)) |>
+  dplyr::mutate(Cc = pmax(Cbreath, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_nca_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ppbv",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Primary interval (0 to Inf): Cmax, Tmax, AUC0-inf, half-life
+intervals_inf <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_inf))
+
+# Check exact linear mass balance: for any two-compartment + first-order delay model,
+# AUC0-inf of lung (Cbreath) equals Dose / CL1 identically.
+res_df <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(dose_df, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    cl1 = dplyr::case_when(
+      treatment == "DBL-fospro (15 mg/kg)" ~ 1.11,
+      treatment == "DBM-fospro (30 mg/kg)" ~ 0.91,
+      treatment == "DBH-fospro (60 mg/kg)" ~ 0.52
+    ),
+    expected_aucinf = amt / cl1,
+    rel_err = abs(PPORRES / expected_aucinf - 1)
+  )
+stopifnot(max(res_df$rel_err) < 0.02)
+
+# Truncated AUC0-t over each arm's published study window (27, 46, 74 min)
+win_map <- tibble::tribble(
+  ~treatment,              ~t_end, ~pub_auct,
+  "DBL-fospro (15 mg/kg)", 27,     86.66,
+  "DBM-fospro (30 mg/kg)", 46,     249.09,
+  "DBH-fospro (60 mg/kg)", 74,     674.08
+)
+
+intervals_trunc <- win_map |>
+  dplyr::transmute(
+    treatment = treatment,
+    start = 0,
+    end = t_end,
+    auclast = TRUE
+  )
+
+nca_trunc <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = as.data.frame(intervals_trunc)))
+trunc_summary <- as.data.frame(nca_trunc$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim_auct = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(win_map, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (sim_auct - pub_auct) / pub_auct)
+
+trunc_summary |>
+  dplyr::select(treatment, t_end, pub_auct, sim_auct, pct_diff) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Window (min)" = t_end,
+    "Published AUC0-t (min*ppbv)" = pub_auct,
+    "Simulated median AUC0-t (min*ppbv)" = sim_auct,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Truncated AUC0-t over each arm's published anesthesia/sampling window vs. Supplemental Table S1.")
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+# Supplemental Table S1 of Li 2025 (mean values for Ce-pro-f)
+published <- tibble::tribble(
+  ~treatment,              ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "DBL-fospro (15 mg/kg)", 4.00,  7.25,  114.55,      18.03,
+  "DBM-fospro (30 mg/kg)", 14.23, 4.33,  307.96,      21.16,
+  "DBH-fospro (60 mg/kg)", 28.83, 6.67,  750.22,      22.72
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ppbv",
+    tmax = "min",
+    aucinf.obs = "min*ppbv",
+    half.life = "min"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (10-14 kg virtual cohort) vs. published (Supplemental Table S1) NCA for exhaled propofol. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Three systematic patterns explain the starred rows above:
+
+1. **Terminal half-life and `AUC0-inf` in the two-compartment models vs.
+   truncated NCA**: Supplemental Table S1's NCA was computed over each arm's
+   anesthesia window (27, 46, and 74 min until awakening), whereas the
+   two-compartment PK parameters in Supplemental Table S2 imply much slower
+   terminal elimination phases (`t1/2` of ~48, ~53, and ~158 min for 15, 30, and
+   60 mg/kg, driven especially by `V2 = 76.12 mg/ppbv` and `CL1 = 0.52` in the
+   60 mg/kg arm). Over the actual 46-min and 74-min study windows, however, the
+   truncated `AUC0-t` of `DBM-fospro` and `DBH-fospro` agrees closely with
+   Supplemental Table S1 (within ~10% at the 12 kg cohort median, and within ~1%
+   at 13 kg: 251.5 vs 249.09 and 679.3 vs 674.08 min*ppbv).
+2. **`DBL-fospro` (15 mg/kg) printed PK estimates**: At 12-13 kg (180-195 mg),
+   the printed Table S2 PK parameters (`V1 = 14.49`, `V2 = 28.22`, `CL1 = 1.11`,
+   `CL2 = 0.73`, `Ke0lung = 0.21`) predict `Cmax` ~5.8-6.3 ppbv and `AUC0-inf`
+   ~162-176 min*ppbv, roughly 45-58% above Table S1 (`Cmax = 4.00 +/- 1.68`
+   ppbv, `AUC0-inf = 114.55 +/- 48.77` min*ppbv) and ~70-83% above the peak of
+   Figure 5b's fitted curve (~3.45 ppbv). Notably, in Supplemental Table S2, all
+   five DBL PD parameters satisfy `SD / Estimate == CV% / 100` to within
+   rounding, whereas the five DBL PK parameters have `SD / (CV% / 100)` ratios
+   that are 1.24-2.38x larger than the printed estimates (`Ke0lung` ~ 0.26,
+   `V1` ~ 29.76, `V2` ~ 63.52, `CL1` ~ 1.69, `CL2` ~ 1.74). Evaluating a 195 mg
+   infusion with those `SD / CV%`-implied PK values yields `Cmax = 3.48` ppbv
+   and `AUC0-inf = 115.5` min*ppbv, matching both Figure 5b and Table S1. The
+   packaged model `Li_2025_fospropofol_beagle_15mgkg` retains the printed Table
+   S2 estimates verbatim without tuning.
+3. **`DBM-fospro` and `DBH-fospro` `Tmax`**: Simulated `Tmax` is 5.3 min for
+   30 mg/kg (vs 4.33 +/- 0.82 min in Table S1) and 7.8 min for 60 mg/kg (vs
+   6.67 +/- 0.82 min in Table S1), both within ~1.4 SD of the published means.
+
+# Assumptions and deviations
+
+* **Three independent dose-arm models.** Li et al. (2025) estimated separate PK
+  and PD parameter vectors for the 15, 30, and 60 mg/kg arms (Supplemental Table
+  S2) rather than a single pooled model across doses. Following the authors'
+  structure, the library provides three model files
+  (`Li_2025_fospropofol_beagle_15mgkg`, `Li_2025_fospropofol_beagle_30mgkg`,
+  and `Li_2025_fospropofol_beagle_60mgkg`) documented together in this article.
+* **Deterministic models (no IIV or residual error).** Parameters were fitted to
+  mean group profiles in Phoenix WinNonlin; Supplemental Table S2 reports
+  parameter estimation uncertainty (`Estimate +/- SD` and `CV%`, where Methods
+  specify `CV < 20%` as the precision criterion) rather than inter-individual
+  variability or residual error. Accordingly, none of the three packaged models
+  include `eta` random effects or residual error terms.
+* **`CL2` represents inter-compartmental clearance `Q`.** Although Figure 5a
+  draws `CL2` as an arrow exiting the peripheral compartment (`V2`) alongside
+  unquantified `k12`/`k21` arrows, Supplemental Table S2 reports only `V1`,
+  `V2`, `CL1`, and `CL2`. In Phoenix WinNonlin's clearance-parameterized
+  two-compartment model, `CL2` is the inter-compartmental clearance `Q`
+  (`k12 = CL2/V1`, `k21 = CL2/V2`), with elimination exclusively from central
+  (`CL1`). Numerical verification confirms this mapping reproduces Figures 5c
+  and 5d and Table S1 `AUC0-t` for the 30 and 60 mg/kg arms.
+* **`Imax = NA` in `DBM-fospro` and `DBH-fospro`.** Supplemental Table S2 prints
+  `Imax = 17.14 +/- 1.39` for 15 mg/kg and `NA` for 30 and 60 mg/kg. In Phoenix
+  WinNonlin, the three-parameter inhibitory sigmoid Emax model fixes maximal
+  inhibition to baseline (`Imax = E0`, so `BIS = E0 * (1 - Ce^gamma / (IC50^gamma + Ce^gamma))`,
+  approaching 0 at high concentration) and reports no separate `Imax` parameter.
+  This form reproduces the BIS nadirs in Figure 5c (61.4 vs ~61.5) and Figure 5d
+  (5.1 vs ~5.0) accurately and is used in `Li_2025_fospropofol_beagle_30mgkg`
+  and `Li_2025_fospropofol_beagle_60mgkg`.
+* **Printed `DBL-fospro` PK parameters retained verbatim.** As detailed in the
+  PKNCA comparison above, the printed 15 mg/kg PK parameters in Supplemental
+  Table S2 (`Ke0lung = 0.21`, `V1 = 14.49`, `V2 = 28.22`, `CL1 = 1.11`,
+  `CL2 = 0.73`) over-predict Figure 5b and Table S1 by ~46-83% and disagree with
+  their adjacent `SD / CV%` ratios. In keeping with strict source transcription,
+  the printed values are packaged unchanged.
+* **Prodrug hydrolysis absorbed into apparent PK parameters.** Fospropofol
+  disodium is dosed in mg into `central` and linked directly to exhaled propofol
+  (`ppbv`) through apparent volumes (`mg/ppbv`), clearances (`mg/(min*ppbv)`),
+  and `Ke0lung` (`1/min`), without an explicit fospropofol-to-propofol
+  conversion compartment, matching Figure 5a and Supplemental Table S2.
+* **Units in parameter labels.** Because `ppbv` (parts per billion by volume,
+  `1e-3 ppm`) is expressed via `ppm` in the package's unit grammar, parameter
+  labels use `1e-3 ppm` in the parenthesized unit slot while noting the paper's
+  `ppbv` unit in the label description.
+* **Body weight for simulations.** Individual beagle weights were not published;
+  the virtual cohort draws weights uniformly on the reported 10-14 kg range, and
+  12 kg and 13 kg reference beagles are shown in the Figure 5 hysteresis check.
+* **Errata check.** No erratum or correction notice was identified on the
+  article's BMC Veterinary Research / PubMed Central record as of 2026-12-21.
