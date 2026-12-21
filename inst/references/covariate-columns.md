@@ -7993,6 +7993,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Majid_2016_clobazam.R` (additive relative term 0.0000678 per ng/mL on clobazam CL/F; Table 2's +0.09 / +0.11 L/h at 8 / 12 mg imply about 280 / 340 ng/mL).
 - **Notes:** Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_CARBAMAZEPINE_UM]], [[CP_PHENYTOIN_UM]], [[CP_IPTACOPAN_NGML]]). The founding paper does not print the concentration unit; ng/mL is the unit perampanel is conventionally reported in and gives plausible implied concentrations. A user with concentrations in another unit must convert, since the coefficient is per unit. Distinct from [[DOSE_PERAMPANEL_MGD]] and [[CONMED_PERAMPANEL]].
 
+### CP_TACROLIMUS_NGML (**canonical for tacrolimus whole-blood concentration as a perpetrator covariate**)
+- **Description:** Tacrolimus whole-blood concentration (measured as a pre-dose trough / C0 in the founding models) supplied per record as a perpetrator covariate on the clearance of a co-administered victim drug (everolimus, sharing CYP3A4/5 and P-glycoprotein disposition).
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- centered at the population median 4.11 ng/mL in the founding models (`1 + e_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML - 4.11)`).
+- **Source aliases:**
+  - `TAC` -- Lee 2025 Results covariate equations, Table 1, Table 2, Table 4, and Table 5 (tacrolimus trough concentration in whole blood).
+- **Example models:** `Lee_2025_everolimus.R` (`e_cp_tacrolimus_cl = -0.026` per ng/mL on everolimus CL/F), `Lee_2025_everolimus_retrospective.R` (`e_cp_tacrolimus_cl = -0.0236` per ng/mL on everolimus CL/F).
+- **Notes:** Member of the `CP_<DRUG>_<UNITS>` perpetrator-concentration family (sibling [[CP_PERAMPANEL_NGML]]), using the `CP_` prefix for a perpetrator concentration column even though tacrolimus is routinely assayed in whole blood rather than plasma; the whole-blood matrix and trough (C0) timing are documented here and in each model's `covariateData`. Effect parameter on clearance: `e_cp_tacrolimus_cl`. Distinct from [[DOSE_TAC_MGD]] (daily tacrolimus dose), [[TAC_DOSE_TROUGH_RATIO_BL]] (baseline dose-per-trough ratio), and [[CONC_TACROLIMUS_PGMC]] (intracellular PBMC tacrolimus concentration).
+
 ### CP_BRIGATINIB_NGML (**canonical for instantaneous brigatinib plasma concentration as a time-varying PD driver**)
 - **Description:** Instantaneous brigatinib plasma concentration supplied per record as a time-varying covariate (observed and time-matched to the PD measurement, or predicted by an upstream PK model such as `Gupta_2021_brigatinib.R`), driving a direct-effect concentration-ECG model.
 - **Units:** ng/mL
