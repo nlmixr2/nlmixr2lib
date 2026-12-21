@@ -2039,6 +2039,18 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Cheng_2026_immunoglobulin.R` (g/L, reference 0.21; baseline-only; power exponent 0.11 on baseline IgG (CBAS) -- IgM enters as a humoral-capacity proxy that informs the endogenous-IgG baseline rather than directly modifying clearance).
 - **Notes:** IgM is the immune-globulin class produced by activated B cells before class-switching, so it remains detectable in patients with hypogammaglobulinaemia who still have residual B-cell function. Scope: specific because the relevance of IgM as a covariate depends on the paper's mechanistic interpretation (in Cheng 2026 it acts on the endogenous-IgG baseline; future use cases may differ). Promote to general if a second paper retains IgM with consistent semantics.
 
+### IMMUNOGLOBULIN_A (**canonical for serum immunoglobulin A**)
+- **Description:** Serum total immunoglobulin A (IgA) concentration (baseline or time-varying). Used in B-cell-depleting mAb pharmacodynamic analyses as a marker of mucosal humoral immunity / B-cell activation that modulates post-treatment B-cell repletion. Units: SI (`g/L`); US-convention reporting in mg/dL converts via `IMMUNOGLOBULIN_A_gL = IgA_mgdL * 0.01` (1 g/L = 100 mg/dL).
+- **Units:** g/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- used with power scaling `(IMMUNOGLOBULIN_A / ref)^exponent`. Reference value observed: 1.15 g/L (Li 2024, pediatric idiopathic nephrotic syndrome K-PD cohort).
+- **Source aliases:**
+  - `IgA` -- Li 2024 paper notation (Table 2, Supplementary Table S3).
+  - `IGA` -- compact column-name form.
+- **Example models:** `Li_2024_rituximab.R` (g/L, reference 1.15; baseline-only; power exponent 1.39 on ED50 in a pediatric rituximab K-PD model; covariate effect parameter `e_immunoglobulin_a_ed50`).
+- **Notes:** Spelled out as `IMMUNOGLOBULIN_A` rather than bare `IGA` because `IGA` is already the register's token for dermatology Investigator's Global Assessment (`IGA_MOD`, `IGA_MOD_PCT`, ordinal output `iga`), and new covariate columns are spelled out. Ratified by the maintainers on 2026-12-19. Li 2024 prints `g/dL` in Section 3.3.2 and Figure 4F as a unit typo for `g/L` (confirmed by Section 3.3.1 and Supplementary Table S3, which report `1.15 +/- 0.52 g/L`). Scope: specific pending adoption in additional therapeutic areas.
+
 ### TBILI (**canonical for total bilirubin**)
 - **Description:** Total serum bilirubin concentration. Units: SI; canonical as of 2026-06-19. US-convention papers report in mg/dL; convert via `TBILI_umolL = TBILI_mgdL * 17.1` on data ingestion. 1 mg/dL = 17.1 umol/L. Models calibrated to mg/dL must apply an inline conversion in `model()` (e.g., `tbili_mgdL <- TBILI / 17.1 # SI umol/L -> US-convention mg/dL`).
 - **Units:** umol/L
