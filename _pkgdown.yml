@@ -6176,6 +6176,10 @@ navbar:
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
       - text: "Mavacoxib cockatiel oral std (Dhondt 2017)"
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
+      - text: "Mavium extracellular (Raaijmakers 2025)"
+        href: articles/Raaijmakers_2025_mavium.html
+      - text: "Mavium intracellular (Raaijmakers 2025)"
+        href: articles/Raaijmakers_2025_mavium.html
       - text: "Mavoglurant pbpk (Elmokadem 2023)"
         href: articles/Elmokadem_2023_mavoglurant_pbpk.html
       - text: "Mavrilimumab (Stein 2018)"
