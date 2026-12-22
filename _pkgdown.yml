@@ -2898,6 +2898,8 @@ navbar:
         href: articles/Eckernas_2023_dimethyltryptamine_EEG.html
       - text: "Dioxin mixture pbpk (Liu 2022)"
         href: articles/Liu_2022_dioxin_mixture_pbpk.html
+      - text: "Dipyridamole (Niino 2025)"
+        href: articles/Niino_2025_BE_checker_PBBM.html
       - text: "DiroximelFumarate (Kuchimanchi 2022)"
         href: articles/Kuchimanchi_2022_diroximelFumarate.html
       - text: "Dndi6148 (Assmus 2026)"
@@ -6478,6 +6480,8 @@ navbar:
         href: articles/Eugene_2016a_metoprolol.html
       - text: "Metoprolol (Eugene 2016b)"
         href: articles/Eugene_2016b_metoprolol_gender_dose_equivalence.html
+      - text: "Metoprolol (Niino 2025)"
+        href: articles/Niino_2025_BE_checker_PBBM.html
       - text: "Metoprolol captopril (Huang 2026)"
         href: articles/Huang_2026_coupled_pk_ddi.html
       - text: "Metoprolol enantiomers (Eugene 2016b)"
@@ -13767,6 +13771,7 @@ articles:
   - articles/Nielsen_2007_semimechanistic_antibiotic_pd
   - articles/Nielsen_2011_antibacterial_efficacy
   - articles/Nielsen_2015_vigabatrin
+  - articles/Niino_2025_BE_checker_PBBM
   - articles/Nijstad_2021_clofarabine
   - articles/Nijstad_2022_vincristine
   - articles/Nikanjam_2019_siltuximab
