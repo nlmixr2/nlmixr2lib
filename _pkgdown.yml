@@ -4084,10 +4084,16 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Fleroxacin rat pbpk mdckmdr1 (SanchezDengra 2021)"
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
+      - text: "Florfenicol Apleuropneumoniae (Mead 2025)"
+        href: articles/Mead_2025_florfenicol.html
       - text: "Florfenicol Apleuropneumoniae broth (Dorey 2017)"
         href: articles/Dorey_2017_florfenicol.html
       - text: "Florfenicol Apleuropneumoniae serum (Dorey 2017)"
         href: articles/Dorey_2017_florfenicol.html
+      - text: "Florfenicol Gparasuis (Mead 2025)"
+        href: articles/Mead_2025_florfenicol.html
+      - text: "Florfenicol Pmultocida (Mead 2025)"
+        href: articles/Mead_2025_florfenicol.html
       - text: "Florfenicol Pmultocida broth (Dorey 2017)"
         href: articles/Dorey_2017_florfenicol.html
       - text: "Florfenicol Pmultocida serum (Dorey 2017)"
@@ -13561,6 +13567,7 @@ articles:
   - articles/McLaughlin_2026_axicabtagene_brexucabtagene
   - articles/McNally_2011_mxylene
   - articles/Mead_2023_colistin_chicken
+  - articles/Mead_2025_florfenicol
   - articles/MedellinGaribay_2015_gentamicin
   - articles/Medhora_2021_lisinopril_rat
   - articles/Meenks_2023_flucloxacillin

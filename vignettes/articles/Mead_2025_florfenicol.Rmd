@@ -1,0 +1,318 @@
+---
+title: "Florfenicol time-kill PD in porcine respiratory pathogens (Mead 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Florfenicol time-kill PD in porcine respiratory pathogens (Mead 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Mead_2025_florfenicol_Gparasuis")()$reference`
+* Article: <https://doi.org/10.1111/jvp.13500>
+
+Mead and colleagues characterised the pharmacodynamics of florfenicol (FFN)
+against three porcine respiratory pathogens -- *Actinobacillus
+pleuropneumoniae*, *Pasteurella multocida* and *Glaesserella (Haemophilus)
+parasuis* -- using in vitro static-concentration time-kill curve (TKC)
+experiments and a semi-mechanistic PD model adapted from Nielsen and Friberg
+(2013). A separate model was fitted for each species; this package ships the
+three as
+
+* `Mead_2025_florfenicol_Apleuropneumoniae` (Table 2),
+* `Mead_2025_florfenicol_Pmultocida` (Table 3), and
+* `Mead_2025_florfenicol_Gparasuis` (Table 4).
+
+The bacterial system has two states: a growing, drug-susceptible population
+(`bact_susceptible`, paper *S*) and a non-growing, drug-insusceptible
+population (`bact_resting`, paper *P*). Susceptible bacteria grow at first-order
+rate `kgrowth`; both states die at a fixed natural death rate `kdeath = 0.179`
+1/h; susceptible bacteria transfer to the resting state at rate
+`kSP = (kgrowth - kdeath) * (S + P) / Bmax`, so the total population reaches the
+carrying capacity `Bmax` at stationary phase. Florfenicol adds a sigmoidal Emax
+killing rate `kdrug = Emax * C^gamma / (EC50^gamma + C^gamma)` to the death rate
+of susceptible bacteria only, where *C* is the static florfenicol concentration
+(covariate `CONC_FLORFENICOL_MGL`). Within each species the growth parameters
+(`kgrowth`, `Bmax`) are shared across isolates, the `EC50` is estimated per
+isolate (selected by the `BACT` strain indicator), and a between-isolate random
+effect was placed on `gamma` (*A. pleuropneumoniae*, *P. multocida*) or on
+`Emax` (*G. parasuis*).
+
+The headline finding is specific to *G. parasuis*: two phenotypes --
+"slow-kill" and "fast-kill" -- emerged that share MICs but differ in the speed
+of kill, which the model expresses through `Emax`.
+
+# Population
+
+All three models are in vitro. Isolates were porcine field isolates supplied by
+ECO Animal Health Ltd. (2019-2022). MICs were measured by a 5-overlapping
+two-fold broth microdilution (*A. pleuropneumoniae* 0.45-0.60 mg/L,
+*P. multocida* 0.115-0.35 mg/L, *G. parasuis* 0.25-0.50 mg/L); all isolates were
+susceptible (below the EUCAST florfenicol ECOFF of 1 mg/L, where defined) and
+carried none of the florfenicol resistance genes *floR*, *cfr*, *fexA*, *fexB*.
+TKCs used a target inoculum of 5 x 10^5 CFU/mL in MH-F broth, florfenicol at 0
+to 16 x MIC, sampled at 0, 1, 2, 4, 8, 12 and 24 h, and were fitted in Phoenix
+NLME 8.3 with BLQ values retained via the M3 likelihood method.
+
+The full population metadata is available programmatically, e.g.
+`readModelDb("Mead_2025_florfenicol_Gparasuis")()$population`.
+
+# Source trace
+
+Every parameter carries a source-location comment inline in the three model
+files under `inst/modeldb/specificDrugs/`. The consolidated trace:
+
+| Element | Value | Source |
+|---|---|---|
+| Bacterial ODE structure (S, P states) | Equations 1, 2 | Appendix B |
+| Irreversible S -> P transfer `kSP = (kgrowth - kdeath)*(S+P)/Bmax` | Equation 3 / Figure 1 | Appendix B, Figure 1 |
+| Drug killing rate `Emax*C^gamma/(EC50^gamma + C^gamma)` | Equation 4 | Appendix B |
+| Drug effect on susceptible population only | Equation 5 | Appendix B |
+| `kdeath = 0.179` 1/h (fixed) | all species | Tables 2-4; Appendix B |
+| *A. pleuropneumoniae*: kgrowth 1.949, Bmax 6.02e8, Emax 3.907, gamma 0.968 | typical values | Table 2 |
+| *A. pleuropneumoniae* EC50 (APP_6..APP_10) | 0.515, 0.637, 0.647, 0.869, 0.689 mg/L | Table 2 |
+| *P. multocida*: kgrowth 2.140, Bmax 1.66e9, Emax 3.270, gamma 0.782 | typical values | Table 3 |
+| *P. multocida* EC50 (PM_6..PM_10) | 0.339, 0.215, 0.435, 0.158, 0.107 mg/L | Table 3 |
+| *G. parasuis*: kgrowth 1.171, Bmax 2.8e9, Emax 2.485, gamma 1.528 | typical values | Table 4 |
+| *G. parasuis* EC50 (GP_2..GP_10) | 0.541, 0.715, 0.335, 0.895, 0.656, 0.562, 0.562 mg/L | Table 4 |
+| *G. parasuis* posthoc Emax (slow/fast) | GP_9 2.349, GP_10 3.344 (etc.) | Table 6 |
+| Random effect on gamma (APP, PM) / Emax (GP) | magnitude not reported | Tables 2-4 / Appendix B |
+
+# Simulation
+
+Each model is loaded via `readModelDb()` and evaluated typical-value with
+`rxode2::zeroRe()`. The models have no estimable between-subject variance
+(the single random effect is fixed at 0, see Assumptions), so `zeroRe()` is a
+no-op retained to make the deterministic intent explicit. Florfenicol enters as
+the static covariate `CONC_FLORFENICOL_MGL`, set to a multiple of each isolate's
+measured MIC; the `BACT` indicator selects the isolate's EC50.
+
+```{r sim-helper}
+# Build an event table that holds CONC_FLORFENICOL_MGL and BACT constant over a
+# 24 h observation grid, one "subject" per concentration multiple.
+make_tkc <- function(mod, bact, mic, multipliers) {
+  purrr::imap_dfr(multipliers, function(mult, k) {
+    ev <- as.data.frame(rxode2::et(seq(0, 24, by = 0.25)))
+    ev$id <- k
+    ev$CONC_FLORFENICOL_MGL <- mult * mic
+    ev$BACT <- bact
+    ev$mult <- mult
+    ev
+  })
+}
+
+solve_tkc <- function(mod, bact, mic, multipliers) {
+  ev <- make_tkc(mod, bact, mic, multipliers)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+                       keep = c("CONC_FLORFENICOL_MGL", "BACT", "mult"))
+  as.data.frame(s) |>
+    dplyr::mutate(log10_cfu = log10(pmax(bact_susceptible + bact_resting, 1)))
+}
+
+mod_app <- readModelDb("Mead_2025_florfenicol_Apleuropneumoniae")
+mod_pm  <- readModelDb("Mead_2025_florfenicol_Pmultocida")
+mod_gp  <- readModelDb("Mead_2025_florfenicol_Gparasuis")
+
+multipliers <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 4, 6, 8, 16)
+```
+
+# Replicate Figures 2 and 3 -- time-kill curves
+
+Figure 2 of Mead 2025 shows TKCs for the representative wild-type isolates
+*A. pleuropneumoniae* APP_7 (MIC 0.6 mg/L) and *P. multocida* PM_6 (MIC 0.35
+mg/L); Figure 3 shows the two *G. parasuis* phenotypes GP_9 ("slow-kill") and
+GP_10 ("fast-kill"), both MIC 0.3 mg/L. The panels below reproduce the
+typical-value model predictions (the paper's fitted curves) across the full
+range of concentration multiples. Each curve starts at 5 x 10^5 CFU/mL
+(log10 = 5.70), grows to the species `Bmax` without drug, and shows
+concentration-dependent kill.
+
+```{r figure-2-3, fig.height = 7}
+sim_app7 <- solve_tkc(mod_app, bact = 7, mic = 0.6, multipliers) |>
+  dplyr::mutate(panel = "A. pleuropneumoniae APP_7 (MIC 0.6)")
+sim_pm6 <- solve_tkc(mod_pm, bact = 6, mic = 0.35, multipliers) |>
+  dplyr::mutate(panel = "P. multocida PM_6 (MIC 0.35)")
+sim_gp9 <- solve_tkc(mod_gp, bact = 9, mic = 0.3, multipliers) |>
+  dplyr::mutate(panel = "G. parasuis GP_9 slow-kill (MIC 0.3)")
+sim_gp10 <- solve_tkc(mod_gp, bact = 10, mic = 0.3, multipliers) |>
+  dplyr::mutate(panel = "G. parasuis GP_10 fast-kill (MIC 0.3)")
+
+tkc_all <- dplyr::bind_rows(sim_app7, sim_pm6, sim_gp9, sim_gp10) |>
+  dplyr::mutate(panel = factor(panel, levels = c(
+    "A. pleuropneumoniae APP_7 (MIC 0.6)",
+    "P. multocida PM_6 (MIC 0.35)",
+    "G. parasuis GP_9 slow-kill (MIC 0.3)",
+    "G. parasuis GP_10 fast-kill (MIC 0.3)"
+  )))
+
+ggplot(tkc_all, aes(time, log10_cfu, colour = factor(mult), group = mult)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_continuous(breaks = seq(0, 10, 2), limits = c(0, 10)) +
+  scale_x_continuous(breaks = seq(0, 24, 6)) +
+  labs(
+    x = "Time (h)", y = expression(log[10] ~ "(CFU/mL)"),
+    colour = "x MIC",
+    title = "Typical-value time-kill curves",
+    caption = "Replicates Figure 2 (APP_7, PM_6) and Figure 3 (GP_9, GP_10) of Mead 2025."
+  ) +
+  theme_bw()
+```
+
+Note that in the shipped structural model GP_9 and GP_10 share the typical
+`Emax` and have identical EC50 (0.562 mg/L), so these two panels are identical;
+the slow-/fast-kill distinction lives in the per-isolate posthoc `Emax`,
+demonstrated below.
+
+# Growth controls reach Bmax (per species)
+
+Without florfenicol the model should grow from the 5 x 10^5 CFU/mL inoculum to
+the species carrying capacity `Bmax`. This is the direct structural check on the
+irreversible-transfer formulation (the form that holds a stationary plateau at
+`Bmax`). The susceptible population, initially all growing, transiently
+overshoots `Bmax` by about 0.2 log10 near 8 h before the transfer to the resting
+state settles the stationary-phase density onto `Bmax`; the 24 h value is the
+stationary plateau.
+
+```{r growth-control}
+growth_check <- function(mod, bact, mic, bmax, label) {
+  s <- solve_tkc(mod, bact = bact, mic = mic, multipliers = c(0)) |>
+    dplyr::filter(mult == 0)
+  plateau <- s$log10_cfu[s$time == 24]
+  tibble::tibble(
+    Species = label,
+    `Stationary (24 h) log10(CFU/mL)` = round(plateau, 3),
+    `Paper Bmax log10(CFU/mL)` = round(log10(bmax), 3),
+    `Fold difference` = sprintf("%.2fx", 10^(plateau - log10(bmax)))
+  )
+}
+
+gc <- dplyr::bind_rows(
+  growth_check(mod_app, 7, 0.6, 6.02e8, "A. pleuropneumoniae"),
+  growth_check(mod_pm, 6, 0.35, 1.66e9, "P. multocida"),
+  growth_check(mod_gp, 9, 0.3, 2.8e9, "G. parasuis")
+)
+knitr::kable(gc, caption = "Drug-free growth control settles onto the species Bmax at 24 h.")
+
+# Structural check: each 24 h stationary density is within 0.1 log10 of Bmax.
+stopifnot(all(abs(gc$`Stationary (24 h) log10(CFU/mL)` -
+  gc$`Paper Bmax log10(CFU/mL)`) < 0.1))
+```
+
+# G. parasuis slow- vs fast-kill phenotype (posthoc Emax)
+
+The paper's central finding is that *G. parasuis* isolates with identical MICs
+differ in speed of kill, captured by a between-isolate random effect on `Emax`
+(posthoc values in Table 6). The shipped model carries the typical `Emax`; here
+we override it to the slow-kill (GP_9, `Emax = 2.349` 1/h) and fast-kill (GP_10,
+`Emax = 3.344` 1/h) posthoc values to reproduce the Figure 3 / Figure 8
+difference in eradication speed at a bactericidal exposure (2 x MIC).
+
+```{r phenotype}
+mod_slow <- mod_gp |> rxode2::ini(lemax = log(2.349))
+mod_fast <- mod_gp |> rxode2::ini(lemax = log(3.344))
+
+sim_slow <- solve_tkc(mod_slow, bact = 9, mic = 0.3, multipliers = c(2)) |>
+  dplyr::mutate(phenotype = "slow-kill (GP_9, Emax 2.349)")
+sim_fast <- solve_tkc(mod_fast, bact = 10, mic = 0.3, multipliers = c(2)) |>
+  dplyr::mutate(phenotype = "fast-kill (GP_10, Emax 3.344)")
+
+pheno <- dplyr::bind_rows(sim_slow, sim_fast)
+
+ggplot(pheno, aes(time, log10_cfu, colour = phenotype)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_continuous(breaks = seq(0, 10, 2), limits = c(0, 10)) +
+  labs(
+    x = "Time (h)", y = expression(log[10] ~ "(CFU/mL)"), colour = "Phenotype",
+    title = "G. parasuis slow- vs fast-kill at 2 x MIC (posthoc Emax)",
+    caption = "Reproduces the faster eradication of the fast-kill phenotype (Mead 2025 Fig 3/8)."
+  ) +
+  theme_bw()
+
+# The fast-kill isolate reaches a lower density by 8 h than the slow-kill one.
+d8_slow <- sim_slow$log10_cfu[which.min(abs(sim_slow$time - 8))]
+d8_fast <- sim_fast$log10_cfu[which.min(abs(sim_fast$time - 8))]
+stopifnot(d8_fast < d8_slow)
+```
+
+# Concentration-dependent kill is monotonic
+
+Florfenicol is concentration-dependent (the paper selects fAUC/MIC as the best
+index). As a structural check, the 24 h bacterial density of the representative
+*A. pleuropneumoniae* isolate falls monotonically as the florfenicol
+concentration increases.
+
+```{r conc-dependence}
+end24 <- sim_app7 |>
+  dplyr::filter(time == 24) |>
+  dplyr::arrange(mult) |>
+  dplyr::select(mult, log10_cfu)
+
+knitr::kable(
+  end24 |> dplyr::rename("x MIC" = mult, "log10(CFU/mL) at 24 h" = log10_cfu),
+  digits = 2,
+  caption = "APP_7: 24 h bacterial density decreases with florfenicol concentration."
+)
+
+# Density at 24 h is non-increasing in concentration.
+stopifnot(all(diff(end24$log10_cfu) <= 1e-6))
+```
+
+# Assumptions and deviations
+
+- **Irreversible vs reversible transfer (structural).** The Mead 2025 supplement
+  (Appendix B) prints the susceptible/resting transfer with reverse terms --
+  `+kSP*P` in `dS/dt` and `-kSP*P` in `dP/dt`, with the same rate constant `kSP`
+  in both directions. Figure 1, however, labels the transfer "irreversible
+  transfer rate to a non-growing state", and the cited Nielsen-Friberg (2013)
+  model uses irreversible transfer. The transfer terms cancel in the total
+  `d(S+P)/dt` either way, but only the **irreversible** form holds a stationary
+  plateau at `Bmax` (with the reverse terms the susceptible population keeps
+  growing and the total overshoots `Bmax`). The maintainers therefore encode the
+  irreversible form, which reproduces the stated stationary phase at `Bmax`
+  (verified in the growth-control check above). The reverse-term equations in the
+  supplement are read as a transcription artifact.
+
+- **Random-effect variance not reported.** Each species model placed a
+  between-isolate random effect -- on `gamma` for *A. pleuropneumoniae* and
+  *P. multocida*, on `Emax` for *G. parasuis* -- but the paper reports only the
+  typical values and bootstrap confidence intervals, not the random-effect
+  variances. The corresponding eta (`etalhill` or `etalemax`) is therefore fixed
+  at 0 for typical-value simulation. The per-isolate structural variation that
+  *is* tabulated (EC50 in Tables 2-4; posthoc `Emax` for *G. parasuis* in Table
+  6) is carried explicitly: EC50 via the `BACT` indicator, and the posthoc `Emax`
+  values demonstrated above by overriding `lemax`.
+
+- **Residual error magnitude not reported.** BLQ values were handled by the M3
+  likelihood method and model adequacy judged by VPC, but no residual-error
+  magnitude is tabulated. `addSd` is fixed at 0; the models are intended for
+  typical-value simulation.
+
+- **Florfenicol as a static covariate.** In vitro florfenicol was assumed static
+  with no degradation over 24 h, so it enters as the time-invariant covariate
+  `CONC_FLORFENICOL_MGL` rather than a PK state. To drive one of these models
+  from a plasma profile (as the paper does for its in silico dose fractionation,
+  using an unreported one-compartment pig PK model and a 15% free fraction),
+  supply the covariate time-varying. The paper's dose-fractionation PK
+  parameters are not reported and are not reproduced here.
+
+- **Concentration multiples use the measured MIC.** The figures above express
+  florfenicol as a multiple of each isolate's measured 5-overlapping-dilution
+  MIC (APP_7 0.6, PM_6 0.35, GP_9/GP_10 0.3 mg/L), matching the paper's figure
+  axes. The model-estimated MICs (Tables 2-4), computed by the authors from the
+  EC50 via the Mouton-Vinks (2005) relationship, track the measured MICs.
+
+- **Initial inoculum.** All bacteria start in the susceptible state at the target
+  5 x 10^5 CFU/mL; the resting state starts empty. A 1e-6 floor on the observed
+  `log_cfu` guards `log10(0)` at high exposure and does not affect predictions
+  above the assay limit of detection.
