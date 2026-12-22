@@ -1,0 +1,3400 @@
+"stratum","breed","time_days","bw_kg"
+"beefCattle","Simmental",100,129.73
+"beefCattle","Simmental",225,220.2
+"beefCattle","Simmental",360,331.93
+"beefCattle","Simmental",460,385.17
+"beefCattle","Simmental",560,438.03
+"beefCattle","Simmental",710,530.44
+"beefCattle","Hereford",0,35
+"beefCattle","Hereford",168,189.97
+"beefCattle","Hereford",214,213.16
+"beefCattle","Hereford",243,243.64
+"beefCattle","Hereford",275,281.12
+"beefCattle","Hereford",311,324.39
+"beefCattle","Hereford",344,363.9
+"beefCattle","Hereford",377,404.22
+"beefCattle","Hereford",414,443.92
+"beefCattle","Hereford",472,489.51
+"beefCattle","Hereford",508,518.54
+"beefCattle","Hereford",542,541.34
+"beefCattle","Hereford",594,559.21
+"beefCattle","Hereford",624,583.81
+"beefCattle","Hereford",660,611.76
+"beefCattle","Hereford",692,639.24
+"beefCattle","Hereford",710,674.59
+"beefCattle","Hereford",720,693.12
+"beefCattle","Hereford",742,718.15
+"beefCattle","Hereford",795,727.12
+"beefCattle","Simbrasil",0,38.599
+"beefCattle","Simbrasil",100,127.772
+"beefCattle","Simbrasil",205,221.444
+"beefCattle","Simbrasil",365,310.868
+"beefCattle","Simbrasil",450,352.531
+"beefCattle","Simbrasil",540,423.048
+"beefCattle","Simbrasil",730,526.36
+"beefCattle","Australian Angus",0,37.0345239684725
+"beefCattle","Australian Angus",10,49.7470839689978
+"beefCattle","Australian Angus",20,57.3693668453457
+"beefCattle","Australian Angus",30,64.996902845661
+"beefCattle","Australian Angus",40,100.655108334737
+"beefCattle","Australian Angus",50,95.5411921527082
+"beefCattle","Australian Angus",60,98.0679447809118
+"beefCattle","Australian Angus",70,115.894420963466
+"beefCattle","Australian Angus",80,120.968938715742
+"beefCattle","Australian Angus",90,133.694631526185
+"beefCattle","Australian Angus",100,138.769149278461
+"beefCattle","Australian Angus",110,151.494842088904
+"beefCattle","Australian Angus",120,166.765673461436
+"beefCattle","Australian Angus",130,176.935721461856
+"beefCattle","Australian Angus",140,192.211805958355
+"beefCattle","Australian Angus",150,199.841968520654
+"beefCattle","Australian Angus",160,210.014643083058
+"beefCattle","Australian Angus",170,222.737709331517
+"beefCattle","Australian Angus",180,227.814853645777
+"beefCattle","Australian Angus",190,237.992781332148
+"beefCattle","Australian Angus",200,243.072552208391
+"beefCattle","Australian Angus",210,250.697461646723
+"beefCattle","Australian Angus",220,263.420527895182
+"beefCattle","Australian Angus",230,268.508178457376
+"beefCattle","Australian Angus",240,273.582696209652
+"beefCattle","Australian Angus",250,276.11995508579
+"beefCattle","Australian Angus",260,281.199725962033
+"beefCattle","Australian Angus",270,299.013069334669
+"beefCattle","Australian Angus",280,298.997309962768
+"beefCattle","Australian Angus",290,306.6222194011
+"beefCattle","Australian Angus",300,309.15422515327
+"beefCattle","Australian Angus",310,314.236622591497
+"beefCattle","Australian Angus",320,306.572314723412
+"beefCattle","Australian Angus",330,304.016669913389
+"beefCattle","Australian Angus",340,304.003537103471
+"beefCattle","Australian Angus",350,309.078054855746
+"beefCattle","Australian Angus",360,329.439163352456
+"beefCattle","Australian Angus",370,329.423403980554
+"beefCattle","Australian Angus",380,334.503174856797
+"beefCattle","Australian Angus",390,339.585572295024
+"beefCattle","Australian Angus",400,349.75299373346
+"beefCattle","Australian Angus",410,357.385782857743
+"beefCattle","Australian Angus",420,367.56108398213
+"beefCattle","Australian Angus",430,375.183366858478
+"beefCattle","Australian Angus",440,385.358667982866
+"beefCattle","Australian Angus",450,390.441065421092
+"beefCattle","Australian Angus",460,395.523462859319
+"beefCattle","Australian Angus",470,405.698763983706
+"beefCattle","Australian Angus",480,408.228143173893
+"beefCattle","Australian Angus",490,423.498974546425
+"beefCattle","Australian Angus",500,441.32545072898
+"beefCattle","Australian Angus",510,441.309691357078
+"beefCattle","Australian Angus",520,443.844323671233
+"beefCattle","Australian Angus",530,451.474486233531
+"beefCattle","Australian Angus",540,461.649787357919
+"beefCattle","Australian Angus",550,474.372853606378
+"beefCattle","Australian Angus",560,474.349214548526
+"beefCattle","Australian Angus",570,474.336081738608
+"beefCattle","Australian Angus",580,489.604286549157
+"beefCattle","Australian Angus",590,494.681430863416
+"beefCattle","Australian Angus",610,502.295834053813
+"beefCattle","Australian Angus",620,509.920743492145
+"beefCattle","Australian Angus",630,515.005767492355
+"beefCattle","Australian Angus",640,517.543026368493
+"beefCattle","Australian Angus",650,530.266092616953
+"beefCattle","Australian Angus",660,553.177592799718
+"beefCattle","Australian Angus",710,563.284603312532
+"beefCattle","Australian Angus",720,560.726331940525
+"beefCattle","Australian Angus",730,565.79297000685
+"beefCattle","Australian Angus",740,609.09184430616
+"beefCattle","Australian Angus",750,591.23910250377
+"beefCattle","Australian Angus",760,591.212836883934
+"beefCattle","Australian Angus",790,593.702817644367
+"beefCattle","Australian Angus",800,601.330353644682
+"beefCattle","Friesian",0,39.2873190033769
+"beefCattle","Friesian",30.4,57.2507355818704
+"beefCattle","Friesian",60.8,68.0713985476786
+"beefCattle","Friesian",91.2,100.32539532996
+"beefCattle","Friesian",121.6,132.589538069079
+"beefCattle","Friesian",152,164.823242937689
+"beefCattle","Friesian",182.4,193.510935892046
+"beefCattle","Friesian",212.8,207.902975664197
+"beefCattle","Friesian",243.2,229.442842027451
+"beefCattle","Friesian",273.6,283.114953690953
+"beefCattle","Friesian",304,329.654457698606
+"beefCattle","Friesian",334.4,369.051208093574
+"beefCattle","Friesian",364.8,390.580928499992
+"beefCattle","Friesian",395.2,401.4015914658
+"beefCattle","Friesian",425.6,430.094357398576
+"beefCattle","Friesian",456,433.772266751699
+"beefCattle","Friesian",486.4,491.005609264707
+"beefCattle","Friesian",516.8,519.698375197483
+"beefCattle","Limousin Friesian",0,38.7417218543046
+"beefCattle","Limousin Friesian",30.4,48.1545253863134
+"beefCattle","Limousin Friesian",60.8,62.2207505518764
+"beefCattle","Limousin Friesian",91.2,90.1677704194261
+"beefCattle","Limousin Friesian",121.6,122.759381898454
+"beefCattle","Limousin Friesian",152,150.715231788079
+"beefCattle","Limousin Friesian",182.4,178.697571743929
+"beefCattle","Limousin Friesian",212.8,188.075055187638
+"beefCattle","Limousin Friesian",243.2,225.30242825607
+"beefCattle","Limousin Friesian",273.6,271.810154525386
+"beefCattle","Limousin Friesian",304,299.766004415011
+"beefCattle","Limousin Friesian",334.4,346.264900662251
+"beefCattle","Limousin Friesian",364.8,383.492273730684
+"beefCattle","Limousin Friesian",395.2,411.448123620309
+"beefCattle","Limousin Friesian",425.6,434.768211920529
+"beefCattle","Limousin Friesian",456,453.452538631346
+"beefCattle","Limousin Friesian",486.4,486.0706401766
+"beefCattle","Limousin Friesian",516.8,500.092715231788
+"beefCattle","Piemont Friesian",0,53.1961817426167
+"beefCattle","Piemont Friesian",30.4,63.275415946051
+"beefCattle","Piemont Friesian",60.8,85.7613052863021
+"beefCattle","Piemont Friesian",91.2,113.211733633645
+"beefCattle","Piemont Friesian",121.6,140.680931504645
+"beefCattle","Piemont Friesian",152,173.086514097253
+"beefCattle","Piemont Friesian",182.4,203.033289090884
+"beefCattle","Piemont Friesian",212.8,228.006140315596
+"beefCattle","Piemont Friesian",243.2,257.934145785571
+"beefCattle","Piemont Friesian",273.6,297.809998793387
+"beefCattle","Piemont Friesian",304,342.641006046467
+"beefCattle","Piemont Friesian",334.4,387.472013299548
+"beefCattle","Piemont Friesian",364.8,417.400018769523
+"beefCattle","Piemont Friesian",395.2,442.382254756063
+"beefCattle","Piemont Friesian",425.6,462.390566973682
+"beefCattle","Piemont Friesian",456,482.40826395313
+"beefCattle","Piemont Friesian",486.4,507.381115177841
+"beefCattle","Piemont Friesian",516.8,537.309120647816
+"beefCattle","Holstein Friesian",0,33.41
+"beefCattle","Holstein Friesian",30.4,48.38
+"beefCattle","Holstein Friesian",60.8,68.34
+"beefCattle","Holstein Friesian",91.2,86.21
+"beefCattle","Holstein Friesian",121.6,99.91
+"beefCattle","Holstein Friesian",152,135.01
+"beefCattle","Holstein Friesian",182.4,170.99
+"beefCattle","Holstein Friesian",212.8,207.52
+"beefCattle","Holstein Friesian",243.2,244.42
+"beefCattle","Holstein Friesian",273.6,281.38
+"beefCattle","Holstein Friesian",304,317.16
+"beefCattle","Holstein Friesian",334.4,355.52
+"beefCattle","Holstein Friesian",364.8,394.24
+"beefCattle","Holstein Friesian",395.2,432.86
+"beefCattle","Holstein Friesian",425.6,471.72
+"beefCattle","Holstein Friesian",456,516.38
+"beefCattle","Holstein Friesian",486.4,553.66
+"beefCattle","Japanese Black",30.4,40.1
+"beefCattle","Japanese Black",60.8,59.7
+"beefCattle","Japanese Black",91.2,83.6
+"beefCattle","Japanese Black",121.6,111.1
+"beefCattle","Japanese Black",152,141.2
+"beefCattle","Japanese Black",182.4,172.9
+"beefCattle","Japanese Black",212.8,205.2
+"beefCattle","Japanese Black",243.2,237
+"beefCattle","Japanese Black",273.6,267.7
+"beefCattle","Japanese Black",304,296.7
+"beefCattle","Japanese Black",334.4,323.5
+"beefCattle","Japanese Black",364.8,348
+"beefCattle","Japanese Black",395.2,370.1
+"beefCattle","Japanese Black",425.6,389.8
+"beefCattle","Japanese Black",456,407.2
+"beefCattle","Japanese Black",486.4,422.5
+"beefCattle","Japanese Black",516.8,435.8
+"beefCattle","Japanese Black",547.2,447.4
+"beefCattle","Japanese Black",577.6,457.4
+"beefCattle","Japanese Black",608,466
+"beefCattle","Japanese Black",638.4,473.3
+"beefCattle","Japanese Black",668.8,479.6
+"beefCattle","Japanese Black",699.2,485
+"beefCattle","Japanese Black",729.6,489.6
+"beefCattle","Japanese Black",760,493.5
+"beefCattle","Japanese Black",790.4,496.8
+"beefCattle","Japanese Black",820.8,499.6
+"beefCattle","Japanese Black",851.2,501.9
+"beefCattle","Japanese Black",881.6,503.9
+"beefCattle","Japanese Black",912,505.6
+"beefCattle","Aberdeen Angus",0,33.1
+"beefCattle","Aberdeen Angus",30.4,54.3
+"beefCattle","Aberdeen Angus",60.8,74.6
+"beefCattle","Aberdeen Angus",91.2,98.7
+"beefCattle","Aberdeen Angus",121.6,123
+"beefCattle","Aberdeen Angus",152,149.3
+"beefCattle","Aberdeen Angus",182.4,172.8
+"beefCattle","Aberdeen Angus",212.8,204
+"beefCattle","Aberdeen Angus",243.2,225.7
+"beefCattle","Aberdeen Angus",273.6,244.2
+"beefCattle","Aberdeen Angus",304,261.4
+"beefCattle","Aberdeen Angus",334.4,278.1
+"beefCattle","Aberdeen Angus",364.8,301.6
+"beefCattle","Aberdeen Angus",395.2,322.9
+"beefCattle","Aberdeen Angus",425.6,346.1
+"beefCattle","Aberdeen Angus",456,363.7
+"beefCattle","Aberdeen Angus",486.4,387.8
+"beefCattle","Aberdeen Angus",516.8,407.6
+"beefCattle","Aberdeen Angus",547.2,433.1
+"beefCattle","Aberdeen Angus",577.6,458.8
+"beefCattle","Aberdeen Angus",608,481.9
+"beefCattle","Aberdeen Angus",638.4,475.5
+"beefCattle","Aberdeen Angus",668.8,458.2
+"dairyCattle","Holstein",15.2,53.1
+"dairyCattle","Holstein",45.6,77.2
+"dairyCattle","Holstein",76,96.1
+"dairyCattle","Holstein",106.4,118.5
+"dairyCattle","Holstein",136.8,141.3
+"dairyCattle","Holstein",167.2,168.1
+"dairyCattle","Holstein",197.6,191
+"dairyCattle","Holstein",228,214.9
+"dairyCattle","Holstein",258.4,243.2
+"dairyCattle","Holstein",288.8,265.5
+"dairyCattle","Holstein",319.2,286.6
+"dairyCattle","Holstein",349.6,308.6
+"dairyCattle","Holstein",380,332.5
+"dairyCattle","Holstein",410.4,358.9
+"dairyCattle","Holstein",440.8,380.7
+"dairyCattle","Holstein",471.2,409.3
+"dairyCattle","Holstein",501.6,427.3
+"dairyCattle","Holstein",532,443.7
+"dairyCattle","Holstein",562.4,458.2
+"dairyCattle","Holstein",592.8,477.7
+"dairyCattle","Holstein",623.2,493.6
+"dairyCattle","Holstein",653.6,516.2
+"dairyCattle","Holstein",684,523.4
+"dairyCattle","Holstein",714.4,528.9
+"dairyCattle","Ayrshire",30.4,58.3
+"dairyCattle","Ayrshire",60.8,82.2
+"dairyCattle","Ayrshire",91.2,102.9
+"dairyCattle","Ayrshire",121.6,123
+"dairyCattle","Ayrshire",152,137.6
+"dairyCattle","Ayrshire",182.4,164.7
+"dairyCattle","Ayrshire",212.8,184.2
+"dairyCattle","Ayrshire",243.2,206.2
+"dairyCattle","Ayrshire",273.6,221.2
+"dairyCattle","Ayrshire",304,247.1
+"dairyCattle","Ayrshire",334.4,264.9
+"dairyCattle","Ayrshire",364.8,278.9
+"dairyCattle","Ayrshire",395.2,301.1
+"dairyCattle","Ayrshire",425.6,321
+"dairyCattle","Ayrshire",456,343.7
+"dairyCattle","Ayrshire",486.4,363.7
+"dairyCattle","Ayrshire",516.8,383.8
+"dairyCattle","Ayrshire",547.2,388.7
+"dairyCattle","Ayrshire",577.6,387.7
+"dairyCattle","Ayrshire",608,431.9
+"dairyCattle","Ayrshire",638.4,442.9
+"dairyCattle","Ayrshire",668.8,443.9
+"dairyCattle","Ayrshire",699.2,489.8
+"dairyCattle","Ayrshire",729.6,490.1
+"dairyCattle","Ayrshire",760,492.3
+"dairyCattle","Brown Swiss",30.4,62.7
+"dairyCattle","Brown Swiss",60.8,81.9
+"dairyCattle","Brown Swiss",91.2,110.5
+"dairyCattle","Brown Swiss",121.6,138.9
+"dairyCattle","Brown Swiss",152,152.9
+"dairyCattle","Brown Swiss",182.4,176.9
+"dairyCattle","Brown Swiss",212.8,200.9
+"dairyCattle","Brown Swiss",243.2,222.3
+"dairyCattle","Brown Swiss",273.6,254.5
+"dairyCattle","Brown Swiss",304,261.8
+"dairyCattle","Brown Swiss",334.4,297.2
+"dairyCattle","Brown Swiss",364.8,324.1
+"dairyCattle","Brown Swiss",395.2,331.4
+"dairyCattle","Brown Swiss",425.6,352.4
+"dairyCattle","Brown Swiss",456,380.3
+"dairyCattle","Brown Swiss",486.4,399.9
+"dairyCattle","Brown Swiss",516.8,417.4
+"dairyCattle","Brown Swiss",547.2,438.2
+"dairyCattle","Brown Swiss",577.6,445
+"dairyCattle","Brown Swiss",608,460.8
+"dairyCattle","Brown Swiss",638.4,487.2
+"dairyCattle","Brown Swiss",668.8,489.9
+"dairyCattle","Brown Swiss",699.2,527.9
+"dairyCattle","Brown Swiss",729.6,525.8
+"dairyCattle","Brown Swiss",760,545.6
+"dairyCattle","Milking Shorthorn",30.4,56.7
+"dairyCattle","Milking Shorthorn",60.8,73.9
+"dairyCattle","Milking Shorthorn",91.2,109.2
+"dairyCattle","Milking Shorthorn",121.6,121.9
+"dairyCattle","Milking Shorthorn",152,144.7
+"dairyCattle","Milking Shorthorn",182.4,179.5
+"dairyCattle","Milking Shorthorn",212.8,191.7
+"dairyCattle","Milking Shorthorn",243.2,206.7
+"dairyCattle","Milking Shorthorn",273.6,237.6
+"dairyCattle","Milking Shorthorn",304,263.4
+"dairyCattle","Milking Shorthorn",334.4,248.7
+"dairyCattle","Milking Shorthorn",364.8,287.2
+"dairyCattle","Milking Shorthorn",395.2,312.2
+"dairyCattle","Milking Shorthorn",425.6,341.2
+"dairyCattle","Milking Shorthorn",456,377.1
+"dairyCattle","Milking Shorthorn",486.4,391.9
+"dairyCattle","Milking Shorthorn",516.8,411.7
+"dairyCattle","Milking Shorthorn",547.2,428.9
+"dairyCattle","Milking Shorthorn",577.6,451.3
+"dairyCattle","Milking Shorthorn",608,422.8
+"dairyCattle","Milking Shorthorn",638.4,462.7
+"dairyCattle","Milking Shorthorn",668.8,480.2
+"dairyCattle","Milking Shorthorn",699.2,495
+"dairyCattle","Milking Shorthorn",729.6,499.8
+"dairyCattle","Milking Shorthorn",760,542.2
+"dairyCattle","Guernsey",30.4,55.4
+"dairyCattle","Guernsey",60.8,75.2
+"dairyCattle","Guernsey",91.2,92.1
+"dairyCattle","Guernsey",121.6,115.7
+"dairyCattle","Guernsey",152,135.8
+"dairyCattle","Guernsey",182.4,166.1
+"dairyCattle","Guernsey",212.8,174.3
+"dairyCattle","Guernsey",243.2,196.5
+"dairyCattle","Guernsey",273.6,219
+"dairyCattle","Guernsey",304,232.1
+"dairyCattle","Guernsey",334.4,260.4
+"dairyCattle","Guernsey",364.8,261.5
+"dairyCattle","Guernsey",395.2,291.9
+"dairyCattle","Guernsey",425.6,316.2
+"dairyCattle","Guernsey",456,335.8
+"dairyCattle","Guernsey",486.4,353.5
+"dairyCattle","Guernsey",516.8,377
+"dairyCattle","Guernsey",547.2,392.3
+"dairyCattle","Guernsey",577.6,408.6
+"dairyCattle","Guernsey",608,415
+"dairyCattle","Guernsey",638.4,438.9
+"dairyCattle","Guernsey",668.8,452.2
+"dairyCattle","Guernsey",699.2,465.2
+"dairyCattle","Guernsey",729.6,460
+"dairyCattle","Jersey",30.4,42.1
+"dairyCattle","Jersey",60.8,55.2
+"dairyCattle","Jersey",91.2,70.2
+"dairyCattle","Jersey",121.6,82.9
+"dairyCattle","Jersey",152,105.7
+"dairyCattle","Jersey",182.4,117.4
+"dairyCattle","Jersey",212.8,137.5
+"dairyCattle","Jersey",243.2,152
+"dairyCattle","Jersey",273.6,169.3
+"dairyCattle","Jersey",304,177.4
+"dairyCattle","Jersey",334.4,194.4
+"dairyCattle","Jersey",364.8,214
+"dairyCattle","Jersey",395.2,226.9
+"dairyCattle","Jersey",425.6,242.9
+"dairyCattle","Jersey",456,256.6
+"dairyCattle","Jersey",486.4,264.5
+"dairyCattle","Jersey",516.8,276.6
+"dairyCattle","Jersey",547.2,290.1
+"dairyCattle","Jersey",577.6,295.6
+"dairyCattle","Jersey",608,316.7
+"dairyCattle","Jersey",638.4,326.4
+"dairyCattle","Jersey",668.8,344.3
+"dairyCattle","Jersey",699.2,345.2
+"dairyCattle","Jersey",729.6,358.8
+"dairyCattle","Holstein Friesian",0,43
+"dairyCattle","Holstein Friesian",60.8,69.8
+"dairyCattle","Holstein Friesian",182.4,188.8
+"dairyCattle","Holstein Friesian",273.6,240.4
+"dairyCattle","Holstein Friesian",395.2,329
+"dairyCattle","Holstein Friesian",577.6,496.2
+"dairyCattle","Holstein Friesian",699.2,519
+"dairyCattle","Holstein Friesian",729.6,522.7
+"dairyCattle","Holstein Friesian",760,528.5
+"dairyCattle","Holstein Friesian",790.4,545.8
+"layingHen","Hy-line W-80",7,0.07
+"layingHen","Hy-line W-80",14,0.126
+"layingHen","Hy-line W-80",21,0.19
+"layingHen","Hy-line W-80",28,0.263
+"layingHen","Hy-line W-80",35,0.3415
+"layingHen","Hy-line W-80",42,0.424
+"layingHen","Hy-line W-80",49,0.5345
+"layingHen","Hy-line W-80",56,0.6345
+"layingHen","Hy-line W-80",63,0.714
+"layingHen","Hy-line W-80",70,0.801
+"layingHen","Hy-line W-80",77,0.8845
+"layingHen","Hy-line W-80",84,0.964
+"layingHen","Hy-line W-80",91,1.035
+"layingHen","Hy-line W-80",98,1.099
+"layingHen","Hy-line W-80",105,1.1555
+"layingHen","Hy-line W-80",112,1.204
+"layingHen","Hy-line W-80",119,1.257
+"layingHen","Hy-line W-80",126,1.292
+"layingHen","Hy-line W-80",133,1.335
+"layingHen","Hy-line W-80",140,1.385
+"layingHen","Hy-line W-80",147,1.415
+"layingHen","Hy-line W-80",154,1.445
+"layingHen","Hy-line W-80",161,1.485
+"layingHen","Hy-line W-80",168,1.51
+"layingHen","Hy-line W-80",175,1.545
+"layingHen","Hy-line W-80",182,1.575
+"layingHen","Hy-line W-80",189,1.59
+"layingHen","Hy-line W-80",196,1.62
+"layingHen","Hy-line W-80",203,1.64
+"layingHen","Hy-line W-80",210,1.655
+"layingHen","Hy-line W-80",217,1.665
+"layingHen","Hy-line W-80",224,1.675
+"layingHen","Hy-line W-80",231,1.685
+"layingHen","Hy-line W-80",238,1.69
+"layingHen","Hy-line W-80",245,1.695
+"layingHen","Hy-line W-80",252,1.695
+"layingHen","Hy-line W-80",259,1.7
+"layingHen","Hy-line W-80",266,1.7
+"layingHen","Hy-line W-80",273,1.7
+"layingHen","Hy-line W-80",280,1.705
+"layingHen","Hy-line W-80",287,1.705
+"layingHen","Hy-line W-80",294,1.71
+"layingHen","Hy-line W-80",301,1.71
+"layingHen","Hy-line W-80",308,1.715
+"layingHen","Hy-line W-80",315,1.715
+"layingHen","Hy-line W-80",322,1.715
+"layingHen","Hy-line W-80",329,1.72
+"layingHen","Hy-line W-80",336,1.72
+"layingHen","Hy-line W-80",343,1.72
+"layingHen","Hy-line W-80",350,1.72
+"layingHen","Hy-line W-80",357,1.725
+"layingHen","Hy-line W-80",364,1.725
+"layingHen","Hy-line W-80",371,1.725
+"layingHen","Hy-line W-80",378,1.725
+"layingHen","Hy-line W-80",385,1.725
+"layingHen","Hy-line W-80",392,1.725
+"layingHen","Hy-line W-80",399,1.725
+"layingHen","Hy-line W-80",406,1.725
+"layingHen","Hy-line W-80",413,1.725
+"layingHen","Hy-line W-80",420,1.725
+"layingHen","Hy-line W-80",427,1.725
+"layingHen","Hy-line W-80",434,1.725
+"layingHen","Hy-line W-80",441,1.725
+"layingHen","Hy-line W-80",448,1.725
+"layingHen","Hy-line W-80",455,1.725
+"layingHen","Hy-line W-80",462,1.725
+"layingHen","Hy-line W-80",469,1.725
+"layingHen","Hy-line W-80",476,1.725
+"layingHen","Hy-line W-80",483,1.725
+"layingHen","Hy-line W-80",490,1.725
+"layingHen","Hy-line W-80",497,1.725
+"layingHen","Hy-line W-80",504,1.725
+"layingHen","Hy-line W-80",511,1.725
+"layingHen","Hy-line W-80",518,1.725
+"layingHen","Hy-line W-80",525,1.725
+"layingHen","Hy-line W-80",532,1.725
+"layingHen","Hy-line W-80",539,1.725
+"layingHen","Hy-line W-80",546,1.725
+"layingHen","Hy-line W-80",553,1.725
+"layingHen","Hy-line W-80",560,1.725
+"layingHen","Hy-line W-80",567,1.725
+"layingHen","Hy-line W-80",574,1.725
+"layingHen","Hy-line W-80",581,1.725
+"layingHen","Hy-line W-80",588,1.725
+"layingHen","Hy-line W-80",595,1.725
+"layingHen","Hy-line W-80",602,1.725
+"layingHen","Hy-line W-80",609,1.725
+"layingHen","Hy-line W-80",616,1.725
+"layingHen","Hy-line W-80",623,1.725
+"layingHen","Hy-line W-80",630,1.725
+"layingHen","Hy-line W-80",637,1.725
+"layingHen","Hy-line W-80",644,1.725
+"layingHen","Hy-line W-80",651,1.725
+"layingHen","Hy-line W-80",658,1.725
+"layingHen","Hy-line W-80",665,1.725
+"layingHen","Hy-line W-80",672,1.725
+"layingHen","Hy-line W-80",679,1.725
+"layingHen","Hy-line W-80",686,1.725
+"layingHen","Hy-line W-80",693,1.725
+"layingHen","Hy-line W-80",700,1.725
+"layingHen","Babcock Brown",7,0.06
+"layingHen","Babcock Brown",14,0.125
+"layingHen","Babcock Brown",21,0.19
+"layingHen","Babcock Brown",28,0.26
+"layingHen","Babcock Brown",35,0.355
+"layingHen","Babcock Brown",42,0.45
+"layingHen","Babcock Brown",49,0.55
+"layingHen","Babcock Brown",56,0.65
+"layingHen","Babcock Brown",63,0.74
+"layingHen","Babcock Brown",70,0.83
+"layingHen","Babcock Brown",77,0.92
+"layingHen","Babcock Brown",84,1.025
+"layingHen","Babcock Brown",91,1.11
+"layingHen","Babcock Brown",98,1.2
+"layingHen","Babcock Brown",105,1.29
+"layingHen","Babcock Brown",112,1.38
+"layingHen","Babcock Brown",119,1.45
+"layingHen","Babcock Brown",126,1.515
+"layingHen","Babcock Brown",133,1.58
+"layingHen","Babcock Brown",140,1.63
+"layingHen","Babcock Brown",147,1.67
+"layingHen","Babcock Brown",154,1.705
+"layingHen","Babcock Brown",161,1.735
+"layingHen","Babcock Brown",168,1.76
+"layingHen","Babcock Brown",175,1.78
+"layingHen","Babcock Brown",182,1.795
+"layingHen","Babcock Brown",189,1.805
+"layingHen","Babcock Brown",196,1.815
+"layingHen","Babcock Brown",203,1.824
+"layingHen","Babcock Brown",210,1.832
+"layingHen","Babcock Brown",217,1.84
+"layingHen","Babcock Brown",224,1.848
+"layingHen","Babcock Brown",231,1.855
+"layingHen","Babcock Brown",238,1.861
+"layingHen","Babcock Brown",245,1.867
+"layingHen","Babcock Brown",252,1.873
+"layingHen","Babcock Brown",259,1.878
+"layingHen","Babcock Brown",266,1.882
+"layingHen","Babcock Brown",273,1.886
+"layingHen","Babcock Brown",280,1.89
+"layingHen","Babcock Brown",287,1.894
+"layingHen","Babcock Brown",294,1.898
+"layingHen","Babcock Brown",301,1.902
+"layingHen","Babcock Brown",308,1.906
+"layingHen","Babcock Brown",315,1.91
+"layingHen","Babcock Brown",322,1.914
+"layingHen","Babcock Brown",329,1.918
+"layingHen","Babcock Brown",336,1.921
+"layingHen","Babcock Brown",343,1.924
+"layingHen","Babcock Brown",350,1.927
+"layingHen","Babcock Brown",357,1.93
+"layingHen","Babcock Brown",364,1.933
+"layingHen","Babcock Brown",371,1.936
+"layingHen","Babcock Brown",378,1.938
+"layingHen","Babcock Brown",385,1.94
+"layingHen","Babcock Brown",392,1.942
+"layingHen","Babcock Brown",399,1.944
+"layingHen","Babcock Brown",406,1.946
+"layingHen","Babcock Brown",413,1.948
+"layingHen","Babcock Brown",420,1.95
+"layingHen","Babcock Brown",427,1.952
+"layingHen","Babcock Brown",434,1.954
+"layingHen","Babcock Brown",441,1.956
+"layingHen","Babcock Brown",448,1.958
+"layingHen","Babcock Brown",455,1.96
+"layingHen","Babcock Brown",462,1.962
+"layingHen","Babcock Brown",469,1.964
+"layingHen","Babcock Brown",476,1.966
+"layingHen","Babcock Brown",483,1.968
+"layingHen","Babcock Brown",490,1.97
+"layingHen","Babcock Brown",497,1.972
+"layingHen","Babcock Brown",504,1.973
+"layingHen","Babcock Brown",511,1.974
+"layingHen","Babcock Brown",518,1.975
+"layingHen","Babcock Brown",525,1.976
+"layingHen","Babcock Brown",532,1.977
+"layingHen","Babcock Brown",539,1.978
+"layingHen","Babcock Brown",546,1.979
+"layingHen","Babcock Brown",553,1.98
+"layingHen","Babcock Brown",560,1.981
+"layingHen","Babcock Brown",567,1.982
+"layingHen","Babcock Brown",574,1.983
+"layingHen","Babcock Brown",581,1.984
+"layingHen","Babcock Brown",588,1.985
+"layingHen","Babcock Brown",595,1.986
+"layingHen","Babcock Brown",602,1.987
+"layingHen","Babcock Brown",609,1.988
+"layingHen","Babcock Brown",616,1.989
+"layingHen","Babcock Brown",623,1.99
+"layingHen","Babcock Brown",630,1.991
+"layingHen","Babcock Brown",637,1.992
+"layingHen","Babcock Brown",644,1.993
+"layingHen","Babcock Brown",651,1.994
+"layingHen","Babcock Brown",658,1.995
+"layingHen","Babcock Brown",665,1.996
+"layingHen","Babcock Brown",672,1.997
+"layingHen","Babcock Brown",679,1.998
+"layingHen","Babcock Brown",686,1.999
+"layingHen","Babcock Brown",693,2
+"layingHen","Babcock Brown",700,2
+"layingHen","Babcock White",7,0.0605
+"layingHen","Babcock White",14,0.12
+"layingHen","Babcock White",21,0.195
+"layingHen","Babcock White",28,0.275
+"layingHen","Babcock White",35,0.35
+"layingHen","Babcock White",42,0.43
+"layingHen","Babcock White",49,0.51
+"layingHen","Babcock White",56,0.6
+"layingHen","Babcock White",63,0.68
+"layingHen","Babcock White",70,0.76
+"layingHen","Babcock White",77,0.845
+"layingHen","Babcock White",84,0.925
+"layingHen","Babcock White",91,1
+"layingHen","Babcock White",98,1.07
+"layingHen","Babcock White",105,1.135
+"layingHen","Babcock White",112,1.2
+"layingHen","Babcock White",119,1.255
+"layingHen","Babcock White",126,1.3
+"layingHen","Babcock White",133,1.36
+"layingHen","Babcock White",140,1.42
+"layingHen","Babcock White",147,1.495
+"layingHen","Babcock White",154,1.545
+"layingHen","Babcock White",161,1.58
+"layingHen","Babcock White",168,1.6
+"layingHen","Babcock White",175,1.615
+"layingHen","Babcock White",182,1.63
+"layingHen","Babcock White",189,1.64
+"layingHen","Babcock White",196,1.65
+"layingHen","Babcock White",203,1.658
+"layingHen","Babcock White",210,1.665
+"layingHen","Babcock White",217,1.669
+"layingHen","Babcock White",224,1.673
+"layingHen","Babcock White",231,1.677
+"layingHen","Babcock White",238,1.681
+"layingHen","Babcock White",245,1.685
+"layingHen","Babcock White",252,1.688
+"layingHen","Babcock White",259,1.691
+"layingHen","Babcock White",266,1.694
+"layingHen","Babcock White",273,1.697
+"layingHen","Babcock White",280,1.7
+"layingHen","Babcock White",287,1.702
+"layingHen","Babcock White",294,1.704
+"layingHen","Babcock White",301,1.706
+"layingHen","Babcock White",308,1.708
+"layingHen","Babcock White",315,1.71
+"layingHen","Babcock White",322,1.711
+"layingHen","Babcock White",329,1.712
+"layingHen","Babcock White",336,1.713
+"layingHen","Babcock White",343,1.714
+"layingHen","Babcock White",350,1.715
+"layingHen","Babcock White",357,1.716
+"layingHen","Babcock White",364,1.717
+"layingHen","Babcock White",371,1.718
+"layingHen","Babcock White",378,1.719
+"layingHen","Babcock White",385,1.72
+"layingHen","Babcock White",392,1.721
+"layingHen","Babcock White",399,1.722
+"layingHen","Babcock White",406,1.723
+"layingHen","Babcock White",413,1.724
+"layingHen","Babcock White",420,1.725
+"layingHen","Babcock White",427,1.726
+"layingHen","Babcock White",434,1.727
+"layingHen","Babcock White",441,1.728
+"layingHen","Babcock White",448,1.729
+"layingHen","Babcock White",455,1.73
+"layingHen","Babcock White",462,1.731
+"layingHen","Babcock White",469,1.732
+"layingHen","Babcock White",476,1.733
+"layingHen","Babcock White",483,1.734
+"layingHen","Babcock White",490,1.735
+"layingHen","Babcock White",497,1.736
+"layingHen","Babcock White",504,1.737
+"layingHen","Babcock White",511,1.738
+"layingHen","Babcock White",518,1.739
+"layingHen","Babcock White",525,1.74
+"layingHen","Babcock White",532,1.741
+"layingHen","Babcock White",539,1.742
+"layingHen","Babcock White",546,1.743
+"layingHen","Babcock White",553,1.744
+"layingHen","Babcock White",560,1.745
+"layingHen","Babcock White",567,1.746
+"layingHen","Babcock White",574,1.747
+"layingHen","Babcock White",581,1.748
+"layingHen","Babcock White",588,1.749
+"layingHen","Babcock White",595,1.75
+"layingHen","Babcock White",602,1.75
+"layingHen","Babcock White",609,1.75
+"layingHen","Babcock White",616,1.75
+"layingHen","Babcock White",623,1.75
+"layingHen","Babcock White",630,1.75
+"layingHen","Babcock White",637,1.75
+"layingHen","Babcock White",644,1.75
+"layingHen","Babcock White",651,1.75
+"layingHen","Babcock White",658,1.75
+"layingHen","Babcock White",665,1.75
+"layingHen","Babcock White",672,1.75
+"layingHen","Babcock White",679,1.75
+"layingHen","Babcock White",686,1.75
+"layingHen","Babcock White",693,1.75
+"layingHen","Babcock White",700,1.75
+"layingHen","Azur",7,0.0675
+"layingHen","Azur",14,0.1295
+"layingHen","Azur",21,0.197
+"layingHen","Azur",28,0.2705
+"layingHen","Azur",35,0.3475
+"layingHen","Azur",42,0.4275
+"layingHen","Azur",49,0.51
+"layingHen","Azur",56,0.593
+"layingHen","Azur",63,0.677
+"layingHen","Azur",70,0.76
+"layingHen","Azur",77,0.842
+"layingHen","Azur",84,0.922
+"layingHen","Azur",91,0.999
+"layingHen","Azur",98,1.073
+"layingHen","Azur",105,1.1435
+"layingHen","Azur",112,1.2085
+"layingHen","Azur",119,1.2685
+"layingHen","Azur",126,1.323
+"layingHen","Azur",133,1.372
+"layingHen","Azur",140,1.414
+"layingHen","Azur",147,1.449
+"layingHen","Azur",154,1.485
+"layingHen","Azur",161,1.514
+"layingHen","Azur",168,1.541
+"layingHen","Azur",175,1.564
+"layingHen","Azur",182,1.585
+"layingHen","Azur",189,1.603
+"layingHen","Azur",196,1.62
+"layingHen","Azur",203,1.635
+"layingHen","Azur",210,1.648
+"layingHen","Azur",217,1.66
+"layingHen","Azur",224,1.671
+"layingHen","Azur",231,1.681
+"layingHen","Azur",238,1.69
+"layingHen","Azur",245,1.698
+"layingHen","Azur",252,1.705
+"layingHen","Azur",259,1.71
+"layingHen","Azur",266,1.714
+"layingHen","Azur",273,1.718
+"layingHen","Azur",280,1.721
+"layingHen","Azur",287,1.725
+"layingHen","Azur",294,1.727
+"layingHen","Azur",301,1.73
+"layingHen","Azur",308,1.733
+"layingHen","Azur",315,1.735
+"layingHen","Azur",322,1.737
+"layingHen","Azur",329,1.739
+"layingHen","Azur",336,1.741
+"layingHen","Azur",343,1.743
+"layingHen","Azur",350,1.744
+"layingHen","Azur",357,1.746
+"layingHen","Azur",364,1.747
+"layingHen","Azur",371,1.748
+"layingHen","Azur",378,1.749
+"layingHen","Azur",385,1.75
+"layingHen","Azur",392,1.751
+"layingHen","Azur",399,1.752
+"layingHen","Azur",406,1.753
+"layingHen","Azur",413,1.754
+"layingHen","Azur",420,1.755
+"layingHen","Azur",427,1.756
+"layingHen","Azur",434,1.757
+"layingHen","Azur",441,1.757
+"layingHen","Azur",448,1.758
+"layingHen","Azur",455,1.759
+"layingHen","Azur",462,1.76
+"layingHen","Azur",469,1.76
+"layingHen","Azur",476,1.761
+"layingHen","Azur",483,1.762
+"layingHen","Azur",490,1.763
+"layingHen","Azur",497,1.763
+"layingHen","Azur",504,1.764
+"layingHen","Azur",511,1.765
+"layingHen","Azur",518,1.766
+"layingHen","Azur",525,1.766
+"layingHen","Azur",532,1.767
+"layingHen","Azur",539,1.768
+"layingHen","Azur",546,1.769
+"layingHen","Azur",553,1.769
+"layingHen","Azur",560,1.77
+"layingHen","Azur",567,1.771
+"layingHen","Azur",574,1.772
+"layingHen","Azur",581,1.772
+"layingHen","Azur",588,1.773
+"layingHen","Azur",595,1.773
+"layingHen","Azur",602,1.774
+"layingHen","Azur",609,1.774
+"layingHen","Azur",616,1.775
+"layingHen","Azur",623,1.775
+"layingHen","Azur",630,1.775
+"layingHen","Azur",637,1.776
+"layingHen","Azur",644,1.776
+"layingHen","Azur",651,1.776
+"layingHen","Azur",658,1.775
+"layingHen","Azur",665,1.775
+"layingHen","Azur",672,1.775
+"layingHen","Azur",679,1.774
+"layingHen","Azur",686,1.773
+"layingHen","Azur",693,1.772
+"layingHen","Azur",700,1.771
+"layingHen","Bovans Black",7,0.0605
+"layingHen","Bovans Black",14,0.125
+"layingHen","Bovans Black",28,0.27
+"layingHen","Bovans Black",35,0.36
+"layingHen","Bovans Black",42,0.455
+"layingHen","Bovans Black",49,0.555
+"layingHen","Bovans Black",56,0.6605
+"layingHen","Bovans Black",63,0.76
+"layingHen","Bovans Black",70,0.8605
+"layingHen","Bovans Black",77,0.955
+"layingHen","Bovans Black",84,1.05
+"layingHen","Bovans Black",91,1.1405
+"layingHen","Bovans Black",98,1.23
+"layingHen","Bovans Black",105,1.32
+"layingHen","Bovans Black",112,1.41
+"layingHen","Bovans Black",119,1.495
+"layingHen","Bovans Black",126,1.575
+"layingHen","Bovans Black",133,1.65
+"layingHen","Bovans Black",140,1.72
+"layingHen","Bovans Black",147,1.785
+"layingHen","Bovans Black",154,1.845
+"layingHen","Bovans Black",161,1.9
+"layingHen","Bovans Black",168,1.95
+"layingHen","Bovans Black",175,1.995
+"layingHen","Bovans Black",182,2.035
+"layingHen","Bovans Black",189,2.07
+"layingHen","Bovans Black",196,2.1
+"layingHen","Bovans Black",203,2.125
+"layingHen","Bovans Black",210,2.145
+"layingHen","Bovans Black",217,2.16
+"layingHen","Bovans Black",224,2.17
+"layingHen","Bovans Black",231,2.175
+"layingHen","Bovans Black",238,2.179
+"layingHen","Bovans Black",245,2.182
+"layingHen","Bovans Black",252,2.184
+"layingHen","Bovans Black",259,2.185
+"layingHen","Bovans Black",266,2.186
+"layingHen","Bovans Black",273,2.187
+"layingHen","Bovans Black",280,2.188
+"layingHen","Bovans Black",287,2.189
+"layingHen","Bovans Black",294,2.19
+"layingHen","Bovans Black",301,2.191
+"layingHen","Bovans Black",308,2.192
+"layingHen","Bovans Black",315,2.193
+"layingHen","Bovans Black",322,2.194
+"layingHen","Bovans Black",329,2.195
+"layingHen","Bovans Black",336,2.196
+"layingHen","Bovans Black",343,2.197
+"layingHen","Bovans Black",350,2.198
+"layingHen","Bovans Black",357,2.199
+"layingHen","Bovans Black",364,2.2
+"layingHen","Bovans Black",371,2.2
+"layingHen","Bovans Black",378,2.2
+"layingHen","Bovans Black",385,2.2
+"layingHen","Bovans Black",392,2.2
+"layingHen","Bovans Black",399,2.2
+"layingHen","Bovans Black",406,2.2
+"layingHen","Bovans Black",413,2.2
+"layingHen","Bovans Black",420,2.2
+"layingHen","Bovans Black",427,2.2
+"layingHen","Bovans Black",434,2.2
+"layingHen","Bovans Black",441,2.2
+"layingHen","Bovans Black",448,2.2
+"layingHen","Bovans Black",455,2.2
+"layingHen","Bovans Black",462,2.2
+"layingHen","Bovans Black",469,2.2
+"layingHen","Bovans Black",476,2.2
+"layingHen","Bovans Black",483,2.2
+"layingHen","Bovans Black",490,2.2
+"layingHen","Bovans Black",497,2.2
+"layingHen","Bovans Black",504,2.2
+"layingHen","Bovans Black",511,2.2
+"layingHen","Bovans Black",518,2.2
+"layingHen","Bovans Black",525,2.2
+"layingHen","Bovans Black",532,2.2
+"layingHen","Bovans Black",539,2.2
+"layingHen","Bovans Black",546,2.2
+"layingHen","Bovans Black",553,2.2
+"layingHen","Bovans Black",560,2.2
+"layingHen","Bovans Black",567,2.2
+"layingHen","Bovans Black",574,2.2
+"layingHen","Bovans Black",581,2.2
+"layingHen","Bovans Black",588,2.2
+"layingHen","Bovans Black",595,2.2
+"layingHen","Bovans Black",602,2.2
+"layingHen","Bovans Black",609,2.2
+"layingHen","Bovans Black",616,2.2
+"layingHen","Bovans Black",623,2.2
+"layingHen","Bovans Black",630,2.2
+"layingHen","Bovans Black",637,2.2
+"layingHen","Bovans Black",644,2.2
+"layingHen","Bovans Black",651,2.2
+"layingHen","Bovans Black",658,2.2
+"layingHen","Bovans Black",665,2.2
+"layingHen","Bovans Black",672,2.2
+"layingHen","Bovans Black",679,2.2
+"layingHen","Bovans Black",686,2.2
+"layingHen","Bovans Black",693,2.2
+"layingHen","Bovans Black",700,2.2
+"layingHen","Bovans Brown",7,0.0605
+"layingHen","Bovans Brown",14,0.12
+"layingHen","Bovans Brown",21,0.175
+"layingHen","Bovans Brown",28,0.245
+"layingHen","Bovans Brown",35,0.3405
+"layingHen","Bovans Brown",42,0.44
+"layingHen","Bovans Brown",49,0.5405
+"layingHen","Bovans Brown",56,0.63
+"layingHen","Bovans Brown",63,0.72
+"layingHen","Bovans Brown",70,0.81
+"layingHen","Bovans Brown",77,0.9005
+"layingHen","Bovans Brown",84,1
+"layingHen","Bovans Brown",91,1.095
+"layingHen","Bovans Brown",98,1.1805
+"layingHen","Bovans Brown",105,1.265
+"layingHen","Bovans Brown",112,1.35
+"layingHen","Bovans Brown",119,1.425
+"layingHen","Bovans Brown",126,1.5
+"layingHen","Bovans Brown",133,1.56
+"layingHen","Bovans Brown",140,1.61
+"layingHen","Bovans Brown",147,1.665
+"layingHen","Bovans Brown",154,1.71
+"layingHen","Bovans Brown",161,1.74
+"layingHen","Bovans Brown",168,1.76
+"layingHen","Bovans Brown",175,1.77
+"layingHen","Bovans Brown",182,1.78
+"layingHen","Bovans Brown",189,1.79
+"layingHen","Bovans Brown",196,1.8
+"layingHen","Bovans Brown",203,1.81
+"layingHen","Bovans Brown",210,1.82
+"layingHen","Bovans Brown",217,1.825
+"layingHen","Bovans Brown",224,1.83
+"layingHen","Bovans Brown",231,1.835
+"layingHen","Bovans Brown",238,1.84
+"layingHen","Bovans Brown",245,1.845
+"layingHen","Bovans Brown",252,1.85
+"layingHen","Bovans Brown",259,1.852
+"layingHen","Bovans Brown",266,1.854
+"layingHen","Bovans Brown",273,1.856
+"layingHen","Bovans Brown",280,1.858
+"layingHen","Bovans Brown",287,1.86
+"layingHen","Bovans Brown",294,1.862
+"layingHen","Bovans Brown",301,1.864
+"layingHen","Bovans Brown",308,1.866
+"layingHen","Bovans Brown",315,1.87
+"layingHen","Bovans Brown",322,1.872
+"layingHen","Bovans Brown",329,1.874
+"layingHen","Bovans Brown",336,1.876
+"layingHen","Bovans Brown",343,1.878
+"layingHen","Bovans Brown",350,1.88
+"layingHen","Bovans Brown",357,1.882
+"layingHen","Bovans Brown",364,1.884
+"layingHen","Bovans Brown",371,1.886
+"layingHen","Bovans Brown",378,1.888
+"layingHen","Bovans Brown",385,1.89
+"layingHen","Bovans Brown",392,1.892
+"layingHen","Bovans Brown",399,1.894
+"layingHen","Bovans Brown",406,1.896
+"layingHen","Bovans Brown",413,1.898
+"layingHen","Bovans Brown",420,1.9
+"layingHen","Bovans Brown",427,1.902
+"layingHen","Bovans Brown",434,1.904
+"layingHen","Bovans Brown",441,1.906
+"layingHen","Bovans Brown",448,1.908
+"layingHen","Bovans Brown",455,1.91
+"layingHen","Bovans Brown",462,1.912
+"layingHen","Bovans Brown",469,1.914
+"layingHen","Bovans Brown",476,1.916
+"layingHen","Bovans Brown",483,1.918
+"layingHen","Bovans Brown",490,1.92
+"layingHen","Bovans Brown",497,1.922
+"layingHen","Bovans Brown",504,1.924
+"layingHen","Bovans Brown",511,1.926
+"layingHen","Bovans Brown",518,1.928
+"layingHen","Bovans Brown",525,1.93
+"layingHen","Bovans Brown",532,1.932
+"layingHen","Bovans Brown",539,1.934
+"layingHen","Bovans Brown",546,1.936
+"layingHen","Bovans Brown",553,1.938
+"layingHen","Bovans Brown",560,1.94
+"layingHen","Bovans Brown",567,1.942
+"layingHen","Bovans Brown",574,1.944
+"layingHen","Bovans Brown",581,1.946
+"layingHen","Bovans Brown",588,1.948
+"layingHen","Bovans Brown",595,1.95
+"layingHen","Bovans Brown",602,1.952
+"layingHen","Bovans Brown",609,1.954
+"layingHen","Bovans Brown",616,1.956
+"layingHen","Bovans Brown",623,1.958
+"layingHen","Bovans Brown",630,1.96
+"layingHen","Bovans Brown",637,1.962
+"layingHen","Bovans Brown",644,1.964
+"layingHen","Bovans Brown",651,1.966
+"layingHen","Bovans Brown",658,1.968
+"layingHen","Bovans Brown",665,1.97
+"layingHen","Bovans Brown",672,1.971
+"layingHen","Bovans Brown",679,1.972
+"layingHen","Bovans Brown",686,1.973
+"layingHen","Bovans Brown",693,1.974
+"layingHen","Bovans Brown",700,1.975
+"layingHen","Bovans White",7,0.0605
+"layingHen","Bovans White",14,0.12
+"layingHen","Bovans White",21,0.195
+"layingHen","Bovans White",28,0.265
+"layingHen","Bovans White",35,0.3405
+"layingHen","Bovans White",42,0.4205
+"layingHen","Bovans White",49,0.5005
+"layingHen","Bovans White",56,0.5805
+"layingHen","Bovans White",63,0.6605
+"layingHen","Bovans White",70,0.7405
+"layingHen","Bovans White",77,0.815
+"layingHen","Bovans White",84,0.895
+"layingHen","Bovans White",91,0.96
+"layingHen","Bovans White",98,1.03
+"layingHen","Bovans White",105,1.095
+"layingHen","Bovans White",112,1.15
+"layingHen","Bovans White",119,1.205
+"layingHen","Bovans White",126,1.25
+"layingHen","Bovans White",133,1.31
+"layingHen","Bovans White",140,1.37
+"layingHen","Bovans White",147,1.445
+"layingHen","Bovans White",154,1.495
+"layingHen","Bovans White",161,1.53
+"layingHen","Bovans White",168,1.55
+"layingHen","Bovans White",175,1.565
+"layingHen","Bovans White",182,1.58
+"layingHen","Bovans White",189,1.59
+"layingHen","Bovans White",196,1.602
+"layingHen","Bovans White",203,1.608
+"layingHen","Bovans White",210,1.616
+"layingHen","Bovans White",217,1.621
+"layingHen","Bovans White",224,1.626
+"layingHen","Bovans White",231,1.629
+"layingHen","Bovans White",238,1.632
+"layingHen","Bovans White",245,1.635
+"layingHen","Bovans White",252,1.638
+"layingHen","Bovans White",259,1.641
+"layingHen","Bovans White",266,1.644
+"layingHen","Bovans White",273,1.647
+"layingHen","Bovans White",280,1.65
+"layingHen","Bovans White",287,1.652
+"layingHen","Bovans White",294,1.654
+"layingHen","Bovans White",301,1.656
+"layingHen","Bovans White",308,1.658
+"layingHen","Bovans White",315,1.66
+"layingHen","Bovans White",322,1.661
+"layingHen","Bovans White",329,1.662
+"layingHen","Bovans White",336,1.663
+"layingHen","Bovans White",343,1.664
+"layingHen","Bovans White",350,1.665
+"layingHen","Bovans White",357,1.666
+"layingHen","Bovans White",364,1.667
+"layingHen","Bovans White",371,1.668
+"layingHen","Bovans White",378,1.669
+"layingHen","Bovans White",385,1.67
+"layingHen","Bovans White",392,1.671
+"layingHen","Bovans White",399,1.672
+"layingHen","Bovans White",406,1.673
+"layingHen","Bovans White",413,1.674
+"layingHen","Bovans White",420,1.675
+"layingHen","Bovans White",427,1.676
+"layingHen","Bovans White",434,1.677
+"layingHen","Bovans White",441,1.678
+"layingHen","Bovans White",448,1.679
+"layingHen","Bovans White",455,1.68
+"layingHen","Bovans White",462,1.681
+"layingHen","Bovans White",469,1.682
+"layingHen","Bovans White",476,1.683
+"layingHen","Bovans White",483,1.684
+"layingHen","Bovans White",490,1.685
+"layingHen","Bovans White",497,1.686
+"layingHen","Bovans White",504,1.687
+"layingHen","Bovans White",511,1.688
+"layingHen","Bovans White",518,1.689
+"layingHen","Bovans White",525,1.69
+"layingHen","Bovans White",532,1.691
+"layingHen","Bovans White",539,1.692
+"layingHen","Bovans White",546,1.693
+"layingHen","Bovans White",553,1.694
+"layingHen","Bovans White",560,1.695
+"layingHen","Bovans White",567,1.696
+"layingHen","Bovans White",574,1.697
+"layingHen","Bovans White",581,1.698
+"layingHen","Bovans White",588,1.699
+"layingHen","Bovans White",595,1.7
+"layingHen","Bovans White",602,1.7
+"layingHen","Bovans White",609,1.7
+"layingHen","Bovans White",616,1.7
+"layingHen","Bovans White",623,1.7
+"layingHen","Bovans White",630,1.7
+"layingHen","Bovans White",637,1.7
+"layingHen","Bovans White",644,1.7
+"layingHen","Bovans White",651,1.7
+"layingHen","Bovans White",658,1.7
+"layingHen","Bovans White",665,1.7
+"layingHen","Bovans White",672,1.7
+"layingHen","Bovans White",679,1.7
+"layingHen","Bovans White",686,1.7
+"layingHen","Bovans White",693,1.7
+"layingHen","Bovans White",700,1.7
+"layingHen","Dekalb Brown",7,0.0605
+"layingHen","Dekalb Brown",14,0.115
+"layingHen","Dekalb Brown",21,0.17
+"layingHen","Dekalb Brown",28,0.24
+"layingHen","Dekalb Brown",35,0.33
+"layingHen","Dekalb Brown",42,0.43
+"layingHen","Dekalb Brown",49,0.53
+"layingHen","Dekalb Brown",56,0.6205
+"layingHen","Dekalb Brown",63,0.71
+"layingHen","Dekalb Brown",70,0.8
+"layingHen","Dekalb Brown",77,0.89
+"layingHen","Dekalb Brown",84,0.985
+"layingHen","Dekalb Brown",91,1.08
+"layingHen","Dekalb Brown",98,1.165
+"layingHen","Dekalb Brown",105,1.25
+"layingHen","Dekalb Brown",112,1.335
+"layingHen","Dekalb Brown",119,1.41
+"layingHen","Dekalb Brown",126,1.46
+"layingHen","Dekalb Brown",133,1.525
+"layingHen","Dekalb Brown",140,1.595
+"layingHen","Dekalb Brown",147,1.65
+"layingHen","Dekalb Brown",154,1.695
+"layingHen","Dekalb Brown",161,1.73
+"layingHen","Dekalb Brown",168,1.755
+"layingHen","Dekalb Brown",175,1.775
+"layingHen","Dekalb Brown",182,1.79
+"layingHen","Dekalb Brown",189,1.8
+"layingHen","Dekalb Brown",196,1.809
+"layingHen","Dekalb Brown",203,1.817
+"layingHen","Dekalb Brown",210,1.824
+"layingHen","Dekalb Brown",217,1.83
+"layingHen","Dekalb Brown",224,1.835
+"layingHen","Dekalb Brown",231,1.84
+"layingHen","Dekalb Brown",238,1.845
+"layingHen","Dekalb Brown",245,1.85
+"layingHen","Dekalb Brown",252,1.854
+"layingHen","Dekalb Brown",259,1.858
+"layingHen","Dekalb Brown",266,1.862
+"layingHen","Dekalb Brown",273,1.865
+"layingHen","Dekalb Brown",280,1.868
+"layingHen","Dekalb Brown",287,1.87
+"layingHen","Dekalb Brown",294,1.872
+"layingHen","Dekalb Brown",301,1.874
+"layingHen","Dekalb Brown",308,1.876
+"layingHen","Dekalb Brown",315,1.878
+"layingHen","Dekalb Brown",322,1.88
+"layingHen","Dekalb Brown",329,1.882
+"layingHen","Dekalb Brown",336,1.884
+"layingHen","Dekalb Brown",343,1.886
+"layingHen","Dekalb Brown",350,1.888
+"layingHen","Dekalb Brown",357,1.89
+"layingHen","Dekalb Brown",364,1.892
+"layingHen","Dekalb Brown",371,1.894
+"layingHen","Dekalb Brown",378,1.896
+"layingHen","Dekalb Brown",385,1.898
+"layingHen","Dekalb Brown",392,1.9
+"layingHen","Dekalb Brown",399,1.902
+"layingHen","Dekalb Brown",406,1.904
+"layingHen","Dekalb Brown",413,1.906
+"layingHen","Dekalb Brown",420,1.908
+"layingHen","Dekalb Brown",427,1.91
+"layingHen","Dekalb Brown",434,1.912
+"layingHen","Dekalb Brown",441,1.914
+"layingHen","Dekalb Brown",448,1.916
+"layingHen","Dekalb Brown",455,1.918
+"layingHen","Dekalb Brown",462,1.92
+"layingHen","Dekalb Brown",469,1.922
+"layingHen","Dekalb Brown",476,1.924
+"layingHen","Dekalb Brown",483,1.926
+"layingHen","Dekalb Brown",490,1.928
+"layingHen","Dekalb Brown",497,1.93
+"layingHen","Dekalb Brown",504,1.932
+"layingHen","Dekalb Brown",511,1.934
+"layingHen","Dekalb Brown",518,1.936
+"layingHen","Dekalb Brown",525,1.938
+"layingHen","Dekalb Brown",532,1.94
+"layingHen","Dekalb Brown",539,1.941
+"layingHen","Dekalb Brown",546,1.942
+"layingHen","Dekalb Brown",553,1.943
+"layingHen","Dekalb Brown",560,1.944
+"layingHen","Dekalb Brown",567,1.945
+"layingHen","Dekalb Brown",574,1.946
+"layingHen","Dekalb Brown",581,1.947
+"layingHen","Dekalb Brown",588,1.948
+"layingHen","Dekalb Brown",595,1.949
+"layingHen","Dekalb Brown",602,1.95
+"layingHen","Dekalb Brown",609,1.95
+"layingHen","Dekalb Brown",616,1.95
+"layingHen","Dekalb Brown",623,1.95
+"layingHen","Dekalb Brown",630,1.95
+"layingHen","Dekalb Brown",637,1.95
+"layingHen","Dekalb Brown",644,1.95
+"layingHen","Dekalb Brown",651,1.95
+"layingHen","Dekalb Brown",658,1.95
+"layingHen","Dekalb Brown",665,1.95
+"layingHen","Dekalb Brown",672,1.95
+"layingHen","Dekalb Brown",679,1.95
+"layingHen","Dekalb Brown",686,1.95
+"layingHen","Dekalb Brown",693,1.95
+"layingHen","Dekalb Brown",700,1.95
+"layingHen","Dekalb White",7,0.0605
+"layingHen","Dekalb White",14,0.115
+"layingHen","Dekalb White",21,0.17
+"layingHen","Dekalb White",28,0.24
+"layingHen","Dekalb White",35,0.33
+"layingHen","Dekalb White",42,0.43
+"layingHen","Dekalb White",49,0.53
+"layingHen","Dekalb White",56,0.6205
+"layingHen","Dekalb White",63,0.71
+"layingHen","Dekalb White",70,0.8
+"layingHen","Dekalb White",77,0.89
+"layingHen","Dekalb White",84,0.985
+"layingHen","Dekalb White",91,1.08
+"layingHen","Dekalb White",98,1.165
+"layingHen","Dekalb White",105,1.25
+"layingHen","Dekalb White",112,1.335
+"layingHen","Dekalb White",119,1.41
+"layingHen","Dekalb White",126,1.46
+"layingHen","Dekalb White",133,1.525
+"layingHen","Dekalb White",140,1.595
+"layingHen","Dekalb White",147,1.65
+"layingHen","Dekalb White",154,1.695
+"layingHen","Dekalb White",161,1.73
+"layingHen","Dekalb White",168,1.755
+"layingHen","Dekalb White",175,1.775
+"layingHen","Dekalb White",182,1.79
+"layingHen","Dekalb White",189,1.8
+"layingHen","Dekalb White",196,1.809
+"layingHen","Dekalb White",203,1.817
+"layingHen","Dekalb White",210,1.824
+"layingHen","Dekalb White",217,1.83
+"layingHen","Dekalb White",224,1.835
+"layingHen","Dekalb White",231,1.84
+"layingHen","Dekalb White",238,1.845
+"layingHen","Dekalb White",245,1.85
+"layingHen","Dekalb White",252,1.854
+"layingHen","Dekalb White",259,1.858
+"layingHen","Dekalb White",266,1.862
+"layingHen","Dekalb White",273,1.865
+"layingHen","Dekalb White",280,1.868
+"layingHen","Dekalb White",287,1.87
+"layingHen","Dekalb White",294,1.872
+"layingHen","Dekalb White",301,1.874
+"layingHen","Dekalb White",308,1.876
+"layingHen","Dekalb White",315,1.878
+"layingHen","Dekalb White",322,1.88
+"layingHen","Dekalb White",329,1.882
+"layingHen","Dekalb White",336,1.884
+"layingHen","Dekalb White",343,1.886
+"layingHen","Dekalb White",350,1.888
+"layingHen","Dekalb White",357,1.89
+"layingHen","Dekalb White",364,1.892
+"layingHen","Dekalb White",371,1.894
+"layingHen","Dekalb White",378,1.896
+"layingHen","Dekalb White",385,1.898
+"layingHen","Dekalb White",392,1.9
+"layingHen","Dekalb White",399,1.902
+"layingHen","Dekalb White",406,1.904
+"layingHen","Dekalb White",413,1.906
+"layingHen","Dekalb White",420,1.908
+"layingHen","Dekalb White",427,1.91
+"layingHen","Dekalb White",434,1.912
+"layingHen","Dekalb White",441,1.914
+"layingHen","Dekalb White",448,1.916
+"layingHen","Dekalb White",455,1.918
+"layingHen","Dekalb White",462,1.92
+"layingHen","Dekalb White",469,1.922
+"layingHen","Dekalb White",476,1.924
+"layingHen","Dekalb White",483,1.926
+"layingHen","Dekalb White",490,1.928
+"layingHen","Dekalb White",497,1.93
+"layingHen","Dekalb White",504,1.932
+"layingHen","Dekalb White",511,1.934
+"layingHen","Dekalb White",518,1.936
+"layingHen","Dekalb White",525,1.938
+"layingHen","Dekalb White",532,1.94
+"layingHen","Dekalb White",539,1.941
+"layingHen","Dekalb White",546,1.942
+"layingHen","Dekalb White",553,1.943
+"layingHen","Dekalb White",560,1.944
+"layingHen","Dekalb White",567,1.945
+"layingHen","Dekalb White",574,1.946
+"layingHen","Dekalb White",581,1.947
+"layingHen","Dekalb White",588,1.948
+"layingHen","Dekalb White",595,1.949
+"layingHen","Dekalb White",602,1.95
+"layingHen","Dekalb White",609,1.95
+"layingHen","Dekalb White",616,1.95
+"layingHen","Dekalb White",623,1.95
+"layingHen","Dekalb White",630,1.95
+"layingHen","Dekalb White",637,1.95
+"layingHen","Dekalb White",644,1.95
+"layingHen","Dekalb White",651,1.95
+"layingHen","Dekalb White",658,1.95
+"layingHen","Dekalb White",665,1.95
+"layingHen","Dekalb White",672,1.95
+"layingHen","Dekalb White",679,1.95
+"layingHen","Dekalb White",686,1.95
+"layingHen","Dekalb White",693,1.95
+"layingHen","Dekalb White",700,1.95
+"layingHen","Hisex Brown",7,0.0605
+"layingHen","Hisex Brown",21,0.17
+"layingHen","Hisex Brown",28,0.24
+"layingHen","Hisex Brown",35,0.33
+"layingHen","Hisex Brown",42,0.43
+"layingHen","Hisex Brown",49,0.53
+"layingHen","Hisex Brown",56,0.6205
+"layingHen","Hisex Brown",63,0.71
+"layingHen","Hisex Brown",70,0.8
+"layingHen","Hisex Brown",77,0.89
+"layingHen","Hisex Brown",84,0.985
+"layingHen","Hisex Brown",91,1.08
+"layingHen","Hisex Brown",98,1.165
+"layingHen","Hisex Brown",105,1.25
+"layingHen","Hisex Brown",112,1.335
+"layingHen","Hisex Brown",119,1.41
+"layingHen","Hisex Brown",126,1.46
+"layingHen","Hisex Brown",133,1.525
+"layingHen","Hisex Brown",140,1.595
+"layingHen","Hisex Brown",147,1.65
+"layingHen","Hisex Brown",154,1.695
+"layingHen","Hisex Brown",161,1.73
+"layingHen","Hisex Brown",168,1.755
+"layingHen","Hisex Brown",175,1.775
+"layingHen","Hisex Brown",182,1.79
+"layingHen","Hisex Brown",189,1.8
+"layingHen","Hisex Brown",196,1.809
+"layingHen","Hisex Brown",203,1.817
+"layingHen","Hisex Brown",210,1.824
+"layingHen","Hisex Brown",217,1.83
+"layingHen","Hisex Brown",224,1.835
+"layingHen","Hisex Brown",231,1.84
+"layingHen","Hisex Brown",238,1.845
+"layingHen","Hisex Brown",245,1.85
+"layingHen","Hisex Brown",252,1.854
+"layingHen","Hisex Brown",259,1.858
+"layingHen","Hisex Brown",266,1.862
+"layingHen","Hisex Brown",273,1.865
+"layingHen","Hisex Brown",280,1.868
+"layingHen","Hisex Brown",287,1.87
+"layingHen","Hisex Brown",294,1.872
+"layingHen","Hisex Brown",301,1.874
+"layingHen","Hisex Brown",308,1.876
+"layingHen","Hisex Brown",315,1.878
+"layingHen","Hisex Brown",322,1.88
+"layingHen","Hisex Brown",329,1.882
+"layingHen","Hisex Brown",336,1.884
+"layingHen","Hisex Brown",343,1.886
+"layingHen","Hisex Brown",350,1.888
+"layingHen","Hisex Brown",357,1.89
+"layingHen","Hisex Brown",364,1.892
+"layingHen","Hisex Brown",371,1.894
+"layingHen","Hisex Brown",378,1.896
+"layingHen","Hisex Brown",385,1.898
+"layingHen","Hisex Brown",392,1.9
+"layingHen","Hisex Brown",399,1.902
+"layingHen","Hisex Brown",406,1.904
+"layingHen","Hisex Brown",413,1.906
+"layingHen","Hisex Brown",420,1.908
+"layingHen","Hisex Brown",427,1.91
+"layingHen","Hisex Brown",434,1.912
+"layingHen","Hisex Brown",441,1.914
+"layingHen","Hisex Brown",448,1.916
+"layingHen","Hisex Brown",455,1.918
+"layingHen","Hisex Brown",462,1.92
+"layingHen","Hisex Brown",469,1.922
+"layingHen","Hisex Brown",476,1.924
+"layingHen","Hisex Brown",483,1.926
+"layingHen","Hisex Brown",490,1.928
+"layingHen","Hisex Brown",497,1.93
+"layingHen","Hisex Brown",504,1.932
+"layingHen","Hisex Brown",511,1.934
+"layingHen","Hisex Brown",518,1.936
+"layingHen","Hisex Brown",525,1.938
+"layingHen","Hisex Brown",532,1.94
+"layingHen","Hisex Brown",539,1.941
+"layingHen","Hisex Brown",546,1.942
+"layingHen","Hisex Brown",553,1.943
+"layingHen","Hisex Brown",560,1.944
+"layingHen","Hisex Brown",567,1.945
+"layingHen","Hisex Brown",574,1.946
+"layingHen","Hisex Brown",581,1.947
+"layingHen","Hisex Brown",588,1.948
+"layingHen","Hisex Brown",595,1.949
+"layingHen","Hisex Brown",602,1.95
+"layingHen","Hisex Brown",609,1.95
+"layingHen","Hisex Brown",616,1.95
+"layingHen","Hisex Brown",623,1.95
+"layingHen","Hisex Brown",630,1.95
+"layingHen","Hisex Brown",637,1.95
+"layingHen","Hisex Brown",644,1.95
+"layingHen","Hisex Brown",651,1.95
+"layingHen","Hisex Brown",658,1.95
+"layingHen","Hisex Brown",665,1.95
+"layingHen","Hisex Brown",672,1.95
+"layingHen","Hisex Brown",679,1.95
+"layingHen","Hisex Brown",686,1.95
+"layingHen","Hisex Brown",693,1.95
+"layingHen","Hisex Brown",700,1.95
+"layingHen","Hisex White",7,0.0605
+"layingHen","Hisex White",14,0.12
+"layingHen","Hisex White",21,0.195
+"layingHen","Hisex White",28,0.265
+"layingHen","Hisex White",35,0.3405
+"layingHen","Hisex White",42,0.4205
+"layingHen","Hisex White",49,0.5005
+"layingHen","Hisex White",56,0.5805
+"layingHen","Hisex White",63,0.6605
+"layingHen","Hisex White",70,0.7405
+"layingHen","Hisex White",77,0.815
+"layingHen","Hisex White",84,0.895
+"layingHen","Hisex White",91,0.96
+"layingHen","Hisex White",98,1.03
+"layingHen","Hisex White",105,1.095
+"layingHen","Hisex White",112,1.15
+"layingHen","Hisex White",119,1.205
+"layingHen","Hisex White",126,1.25
+"layingHen","Hisex White",133,1.31
+"layingHen","Hisex White",140,1.37
+"layingHen","Hisex White",147,1.445
+"layingHen","Hisex White",154,1.495
+"layingHen","Hisex White",161,1.53
+"layingHen","Hisex White",168,1.55
+"layingHen","Hisex White",175,1.565
+"layingHen","Hisex White",182,1.58
+"layingHen","Hisex White",189,1.59
+"layingHen","Hisex White",196,1.602
+"layingHen","Hisex White",203,1.608
+"layingHen","Hisex White",210,1.616
+"layingHen","Hisex White",217,1.621
+"layingHen","Hisex White",224,1.626
+"layingHen","Hisex White",231,1.629
+"layingHen","Hisex White",238,1.632
+"layingHen","Hisex White",245,1.635
+"layingHen","Hisex White",252,1.638
+"layingHen","Hisex White",259,1.641
+"layingHen","Hisex White",266,1.644
+"layingHen","Hisex White",273,1.647
+"layingHen","Hisex White",280,1.65
+"layingHen","Hisex White",287,1.652
+"layingHen","Hisex White",294,1.654
+"layingHen","Hisex White",301,1.656
+"layingHen","Hisex White",308,1.658
+"layingHen","Hisex White",315,1.66
+"layingHen","Hisex White",322,1.661
+"layingHen","Hisex White",329,1.662
+"layingHen","Hisex White",336,1.663
+"layingHen","Hisex White",343,1.664
+"layingHen","Hisex White",350,1.665
+"layingHen","Hisex White",357,1.666
+"layingHen","Hisex White",364,1.667
+"layingHen","Hisex White",371,1.668
+"layingHen","Hisex White",378,1.669
+"layingHen","Hisex White",385,1.67
+"layingHen","Hisex White",392,1.671
+"layingHen","Hisex White",399,1.672
+"layingHen","Hisex White",406,1.673
+"layingHen","Hisex White",413,1.674
+"layingHen","Hisex White",420,1.675
+"layingHen","Hisex White",427,1.676
+"layingHen","Hisex White",434,1.677
+"layingHen","Hisex White",441,1.678
+"layingHen","Hisex White",448,1.679
+"layingHen","Hisex White",455,1.68
+"layingHen","Hisex White",462,1.681
+"layingHen","Hisex White",469,1.682
+"layingHen","Hisex White",476,1.683
+"layingHen","Hisex White",483,1.684
+"layingHen","Hisex White",490,1.685
+"layingHen","Hisex White",497,1.686
+"layingHen","Hisex White",504,1.687
+"layingHen","Hisex White",511,1.688
+"layingHen","Hisex White",518,1.689
+"layingHen","Hisex White",525,1.69
+"layingHen","Hisex White",532,1.691
+"layingHen","Hisex White",539,1.692
+"layingHen","Hisex White",546,1.693
+"layingHen","Hisex White",553,1.694
+"layingHen","Hisex White",560,1.695
+"layingHen","Hisex White",567,1.696
+"layingHen","Hisex White",574,1.697
+"layingHen","Hisex White",581,1.698
+"layingHen","Hisex White",588,1.699
+"layingHen","Hisex White",595,1.7
+"layingHen","Hisex White",602,1.7
+"layingHen","Hisex White",609,1.7
+"layingHen","Hisex White",616,1.7
+"layingHen","Hisex White",623,1.7
+"layingHen","Hisex White",630,1.7
+"layingHen","Hisex White",637,1.7
+"layingHen","Hisex White",644,1.7
+"layingHen","Hisex White",651,1.7
+"layingHen","Hisex White",658,1.7
+"layingHen","Hisex White",665,1.7
+"layingHen","Hisex White",672,1.7
+"layingHen","Hisex White",679,1.7
+"layingHen","Hisex White",686,1.7
+"layingHen","Hisex White",693,1.7
+"layingHen","Hisex White",700,1.7
+"layingHen","Lohmann Br. C.",7,0.075
+"layingHen","Lohmann Br. C.",14,0.13
+"layingHen","Lohmann Br. C.",21,0.195
+"layingHen","Lohmann Br. C.",28,0.273
+"layingHen","Lohmann Br. C.",35,0.366
+"layingHen","Lohmann Br. C.",42,0.469
+"layingHen","Lohmann Br. C.",49,0.573
+"layingHen","Lohmann Br. C.",56,0.677
+"layingHen","Lohmann Br. C.",63,0.777
+"layingHen","Lohmann Br. C.",70,0.873
+"layingHen","Lohmann Br. C.",77,0.963
+"layingHen","Lohmann Br. C.",84,1.047
+"layingHen","Lohmann Br. C.",91,1.128
+"layingHen","Lohmann Br. C.",98,1.205
+"layingHen","Lohmann Br. C.",105,1.279
+"layingHen","Lohmann Br. C.",112,1.351
+"layingHen","Lohmann Br. C.",119,1.421
+"layingHen","Lohmann Br. C.",126,1.493
+"layingHen","Lohmann Br. C.",133,1.565
+"layingHen","Lohmann Br. C.",140,1.635
+"layingHen","Lohmann Br. C.",147,1.701
+"layingHen","Lohmann Br. C.",154,1.76
+"layingHen","Lohmann Br. C.",161,1.808
+"layingHen","Lohmann Br. C.",168,1.846
+"layingHen","Lohmann Br. C.",175,1.874
+"layingHen","Lohmann Br. C.",182,1.893
+"layingHen","Lohmann Br. C.",189,1.906
+"layingHen","Lohmann Br. C.",196,1.914
+"layingHen","Lohmann Br. C.",203,1.918
+"layingHen","Lohmann Br. C.",210,1.921
+"layingHen","Lohmann Br. C.",217,1.924
+"layingHen","Lohmann Br. C.",224,1.926
+"layingHen","Lohmann Br. C.",231,1.929
+"layingHen","Lohmann Br. C.",238,1.932
+"layingHen","Lohmann Br. C.",245,1.934
+"layingHen","Lohmann Br. C.",252,1.936
+"layingHen","Lohmann Br. C.",259,1.939
+"layingHen","Lohmann Br. C.",266,1.941
+"layingHen","Lohmann Br. C.",273,1.944
+"layingHen","Lohmann Br. C.",280,1.946
+"layingHen","Lohmann Br. C.",287,1.949
+"layingHen","Lohmann Br. C.",294,1.952
+"layingHen","Lohmann Br. C.",301,1.954
+"layingHen","Lohmann Br. C.",308,1.956
+"layingHen","Lohmann Br. C.",315,1.959
+"layingHen","Lohmann Br. C.",322,1.961
+"layingHen","Lohmann Br. C.",329,1.964
+"layingHen","Lohmann Br. C.",336,1.966
+"layingHen","Lohmann Br. C.",343,1.969
+"layingHen","Lohmann Br. C.",350,1.972
+"layingHen","Lohmann Br. C.",357,1.974
+"layingHen","Lohmann Br. C.",364,1.976
+"layingHen","Lohmann Br. C.",371,1.979
+"layingHen","Lohmann Br. C.",378,1.981
+"layingHen","Lohmann Br. C.",385,1.985
+"layingHen","Lohmann Br. C.",392,1.986
+"layingHen","Lohmann Br. C.",399,1.99
+"layingHen","Lohmann Br. C.",406,1.992
+"layingHen","Lohmann Br. C.",413,1.994
+"layingHen","Lohmann Br. C.",420,1.996
+"layingHen","Lohmann Br. C.",427,1.999
+"layingHen","Lohmann Br. C.",434,2.001
+"layingHen","Lohmann Br. C.",441,2.004
+"layingHen","Lohmann Br. C.",448,2.006
+"layingHen","Lohmann Br. C.",455,2.009
+"layingHen","Lohmann Br. C.",462,2.012
+"layingHen","Lohmann Br. C.",469,2.014
+"layingHen","Lohmann Br. C.",476,2.016
+"layingHen","Lohmann Br. C.",483,2.019
+"layingHen","Lohmann Br. C.",490,2.021
+"layingHen","Lohmann Br. C.",497,2.024
+"layingHen","Lohmann Br. C.",504,2.026
+"layingHen","Lohmann Br. C.",511,2.029
+"layingHen","Lohmann Br. C.",518,2.032
+"layingHen","Lohmann Br. C.",525,2.034
+"layingHen","Lohmann Br. C.",532,2.036
+"layingHen","Lohmann Br. C.",539,2.039
+"layingHen","Lohmann Br. C.",546,2.041
+"layingHen","Lohmann Br. C.",553,2.044
+"layingHen","Lohmann Br. C.",560,2.046
+"layingHen","Lohmann Br. C.",567,2.047
+"layingHen","Lohmann Br. C.",574,2.048
+"layingHen","Lohmann Br. C.",581,2.049
+"layingHen","Lohmann Br. C.",588,2.05
+"layingHen","Lohmann Br. C.",595,2.051
+"layingHen","Lohmann Br. C.",602,2.052
+"layingHen","Lohmann Br. C.",609,2.053
+"layingHen","Lohmann Br. C.",616,2.054
+"layingHen","Lohmann Br. C.",623,2.054
+"layingHen","Lohmann Br. C.",630,2.055
+"layingHen","Lohmann Br. C.",637,2.056
+"layingHen","Lohmann Br. C.",644,2.056
+"layingHen","Lohmann Br. C.",651,2.057
+"layingHen","Lohmann Br. C.",658,2.057
+"layingHen","Lohmann Br. C.",665,2.058
+"layingHen","Lohmann Br. C.",672,2.059
+"layingHen","Lohmann Br. C.",679,2.059
+"layingHen","Lohmann Br. C.",686,2.06
+"layingHen","Lohmann Br. C.",693,2.06
+"layingHen","Lohmann Br. C.",700,2.061
+"layingHen","Noirans",7,0.068
+"layingHen","Noirans",14,0.1435
+"layingHen","Noirans",21,0.227
+"layingHen","Noirans",28,0.321
+"layingHen","Noirans",35,0.4215
+"layingHen","Noirans",42,0.528
+"layingHen","Noirans",49,0.637
+"layingHen","Noirans",56,0.7475
+"layingHen","Noirans",63,0.8575
+"layingHen","Noirans",70,0.966
+"layingHen","Noirans",77,1.072
+"layingHen","Noirans",84,1.1735
+"layingHen","Noirans",91,1.271
+"layingHen","Noirans",98,1.363
+"layingHen","Noirans",105,1.45
+"layingHen","Noirans",112,1.5315
+"layingHen","Noirans",119,1.608
+"layingHen","Noirans",126,1.68
+"layingHen","Noirans",133,1.747
+"layingHen","Noirans",140,1.81
+"layingHen","Noirans",147,1.87
+"layingHen","Noirans",154,1.93
+"layingHen","Noirans",161,1.965
+"layingHen","Noirans",168,1.991
+"layingHen","Noirans",175,2.011
+"layingHen","Noirans",182,2.027
+"layingHen","Noirans",189,2.039
+"layingHen","Noirans",196,2.048
+"layingHen","Noirans",203,2.056
+"layingHen","Noirans",210,2.064
+"layingHen","Noirans",217,2.072
+"layingHen","Noirans",224,2.08
+"layingHen","Noirans",231,2.088
+"layingHen","Noirans",238,2.097
+"layingHen","Noirans",245,2.105
+"layingHen","Noirans",252,2.114
+"layingHen","Noirans",259,2.121
+"layingHen","Noirans",266,2.121
+"layingHen","Noirans",273,2.126
+"layingHen","Noirans",280,2.131
+"layingHen","Noirans",287,2.136
+"layingHen","Noirans",294,2.141
+"layingHen","Noirans",301,2.145
+"layingHen","Noirans",308,2.15
+"layingHen","Noirans",315,2.154
+"layingHen","Noirans",322,2.158
+"layingHen","Noirans",329,2.162
+"layingHen","Noirans",336,2.166
+"layingHen","Noirans",343,2.169
+"layingHen","Noirans",350,2.173
+"layingHen","Noirans",357,2.176
+"layingHen","Noirans",364,2.179
+"layingHen","Noirans",371,2.183
+"layingHen","Noirans",378,2.185
+"layingHen","Noirans",385,2.188
+"layingHen","Noirans",392,2.191
+"layingHen","Noirans",399,2.193
+"layingHen","Noirans",406,2.196
+"layingHen","Noirans",413,2.198
+"layingHen","Noirans",420,2.2
+"layingHen","Noirans",427,2.202
+"layingHen","Noirans",434,2.204
+"layingHen","Noirans",441,2.206
+"layingHen","Noirans",448,2.208
+"layingHen","Noirans",455,2.21
+"layingHen","Noirans",462,2.211
+"layingHen","Noirans",469,2.212
+"layingHen","Noirans",476,2.214
+"layingHen","Noirans",483,2.215
+"layingHen","Noirans",490,2.216
+"layingHen","Noirans",497,2.217
+"layingHen","Noirans",504,2.218
+"layingHen","Noirans",511,2.219
+"layingHen","Noirans",518,2.22
+"layingHen","Noirans",525,2.221
+"layingHen","Noirans",532,2.221
+"layingHen","Noirans",539,2.222
+"layingHen","Noirans",546,2.223
+"layingHen","Noirans",553,2.223
+"layingHen","Noirans",560,2.224
+"layingHen","Shaver Brown",7,0.0605
+"layingHen","Shaver Brown",14,0.115
+"layingHen","Shaver Brown",21,0.17
+"layingHen","Shaver Brown",28,0.24
+"layingHen","Shaver Brown",35,0.33
+"layingHen","Shaver Brown",42,0.43
+"layingHen","Shaver Brown",49,0.53
+"layingHen","Shaver Brown",56,0.6205
+"layingHen","Shaver Brown",63,0.71
+"layingHen","Shaver Brown",70,0.8
+"layingHen","Shaver Brown",77,0.89
+"layingHen","Shaver Brown",84,0.985
+"layingHen","Shaver Brown",91,1.08
+"layingHen","Shaver Brown",98,1.165
+"layingHen","Shaver Brown",105,1.25
+"layingHen","Shaver Brown",112,1.335
+"layingHen","Shaver Brown",119,1.41
+"layingHen","Shaver Brown",126,1.46
+"layingHen","Shaver Brown",133,1.525
+"layingHen","Shaver Brown",140,1.595
+"layingHen","Shaver Brown",147,1.65
+"layingHen","Shaver Brown",154,1.695
+"layingHen","Shaver Brown",161,1.73
+"layingHen","Shaver Brown",168,1.755
+"layingHen","Shaver Brown",175,1.775
+"layingHen","Shaver Brown",182,1.79
+"layingHen","Shaver Brown",189,1.8
+"layingHen","Shaver Brown",196,1.809
+"layingHen","Shaver Brown",203,1.817
+"layingHen","Shaver Brown",210,1.824
+"layingHen","Shaver Brown",217,1.83
+"layingHen","Shaver Brown",224,1.835
+"layingHen","Shaver Brown",231,1.84
+"layingHen","Shaver Brown",238,1.845
+"layingHen","Shaver Brown",245,1.85
+"layingHen","Shaver Brown",252,1.854
+"layingHen","Shaver Brown",259,1.858
+"layingHen","Shaver Brown",266,1.862
+"layingHen","Shaver Brown",273,1.865
+"layingHen","Shaver Brown",280,1.868
+"layingHen","Shaver Brown",287,1.87
+"layingHen","Shaver Brown",294,1.872
+"layingHen","Shaver Brown",301,1.874
+"layingHen","Shaver Brown",308,1.876
+"layingHen","Shaver Brown",315,1.878
+"layingHen","Shaver Brown",322,1.88
+"layingHen","Shaver Brown",329,1.882
+"layingHen","Shaver Brown",336,1.884
+"layingHen","Shaver Brown",343,1.886
+"layingHen","Shaver Brown",350,1.888
+"layingHen","Shaver Brown",357,1.89
+"layingHen","Shaver Brown",364,1.892
+"layingHen","Shaver Brown",371,1.894
+"layingHen","Shaver Brown",378,1.896
+"layingHen","Shaver Brown",385,1.898
+"layingHen","Shaver Brown",392,1.9
+"layingHen","Shaver Brown",399,1.902
+"layingHen","Shaver Brown",406,1.904
+"layingHen","Shaver Brown",413,1.906
+"layingHen","Shaver Brown",420,1.908
+"layingHen","Shaver Brown",427,1.91
+"layingHen","Shaver Brown",434,1.912
+"layingHen","Shaver Brown",441,1.914
+"layingHen","Shaver Brown",448,1.916
+"layingHen","Shaver Brown",455,1.918
+"layingHen","Shaver Brown",462,1.92
+"layingHen","Shaver Brown",469,1.922
+"layingHen","Shaver Brown",476,1.924
+"layingHen","Shaver Brown",483,1.926
+"layingHen","Shaver Brown",490,1.928
+"layingHen","Shaver Brown",497,1.93
+"layingHen","Shaver Brown",504,1.932
+"layingHen","Shaver Brown",511,1.934
+"layingHen","Shaver Brown",518,1.936
+"layingHen","Shaver Brown",525,1.938
+"layingHen","Shaver Brown",532,1.94
+"layingHen","Shaver Brown",539,1.941
+"layingHen","Shaver Brown",546,1.942
+"layingHen","Shaver Brown",553,1.943
+"layingHen","Shaver Brown",560,1.944
+"layingHen","Shaver Brown",567,1.945
+"layingHen","Shaver Brown",574,1.946
+"layingHen","Shaver Brown",581,1.947
+"layingHen","Shaver Brown",588,1.948
+"layingHen","Shaver Brown",595,1.949
+"layingHen","Shaver Brown",602,1.95
+"layingHen","Shaver Brown",609,1.95
+"layingHen","Shaver Brown",616,1.95
+"layingHen","Shaver Brown",623,1.95
+"layingHen","Shaver Brown",630,1.95
+"layingHen","Shaver Brown",637,1.95
+"layingHen","Shaver Brown",644,1.95
+"layingHen","Shaver Brown",651,1.95
+"layingHen","Shaver Brown",658,1.95
+"layingHen","Shaver Brown",665,1.95
+"layingHen","Shaver Brown",672,1.95
+"layingHen","Shaver Brown",679,1.95
+"layingHen","Shaver Brown",686,1.95
+"layingHen","Shaver Brown",693,1.95
+"layingHen","Shaver Brown",700,1.95
+"layingHen","Shaver White",7,0.0605
+"layingHen","Shaver White",14,0.12
+"layingHen","Shaver White",21,0.195
+"layingHen","Shaver White",28,0.265
+"layingHen","Shaver White",35,0.3405
+"layingHen","Shaver White",42,0.4205
+"layingHen","Shaver White",49,0.5005
+"layingHen","Shaver White",56,0.5805
+"layingHen","Shaver White",63,0.6605
+"layingHen","Shaver White",70,0.7405
+"layingHen","Shaver White",77,0.815
+"layingHen","Shaver White",84,0.895
+"layingHen","Shaver White",91,0.96
+"layingHen","Shaver White",98,1.03
+"layingHen","Shaver White",105,1.095
+"layingHen","Shaver White",112,1.15
+"layingHen","Shaver White",119,1.205
+"layingHen","Shaver White",126,1.25
+"layingHen","Shaver White",133,1.31
+"layingHen","Shaver White",140,1.37
+"layingHen","Shaver White",147,1.445
+"layingHen","Shaver White",154,1.495
+"layingHen","Shaver White",161,1.53
+"layingHen","Shaver White",168,1.55
+"layingHen","Shaver White",175,1.565
+"layingHen","Shaver White",182,1.58
+"layingHen","Shaver White",189,1.59
+"layingHen","Shaver White",196,1.602
+"layingHen","Shaver White",203,1.608
+"layingHen","Shaver White",210,1.616
+"layingHen","Shaver White",217,1.621
+"layingHen","Shaver White",224,1.626
+"layingHen","Shaver White",231,1.629
+"layingHen","Shaver White",238,1.632
+"layingHen","Shaver White",245,1.635
+"layingHen","Shaver White",252,1.638
+"layingHen","Shaver White",259,1.641
+"layingHen","Shaver White",266,1.644
+"layingHen","Shaver White",273,1.647
+"layingHen","Shaver White",280,1.65
+"layingHen","Shaver White",287,1.652
+"layingHen","Shaver White",294,1.654
+"layingHen","Shaver White",301,1.656
+"layingHen","Shaver White",308,1.658
+"layingHen","Shaver White",315,1.66
+"layingHen","Shaver White",322,1.661
+"layingHen","Shaver White",329,1.662
+"layingHen","Shaver White",336,1.663
+"layingHen","Shaver White",343,1.664
+"layingHen","Shaver White",350,1.665
+"layingHen","Shaver White",357,1.666
+"layingHen","Shaver White",364,1.667
+"layingHen","Shaver White",371,1.668
+"layingHen","Shaver White",378,1.669
+"layingHen","Shaver White",385,1.67
+"layingHen","Shaver White",392,1.671
+"layingHen","Shaver White",399,1.672
+"layingHen","Shaver White",406,1.673
+"layingHen","Shaver White",413,1.674
+"layingHen","Shaver White",420,1.675
+"layingHen","Shaver White",427,1.676
+"layingHen","Shaver White",434,1.677
+"layingHen","Shaver White",441,1.678
+"layingHen","Shaver White",448,1.679
+"layingHen","Shaver White",455,1.68
+"layingHen","Shaver White",462,1.681
+"layingHen","Shaver White",469,1.682
+"layingHen","Shaver White",476,1.683
+"layingHen","Shaver White",483,1.684
+"layingHen","Shaver White",490,1.685
+"layingHen","Shaver White",497,1.686
+"layingHen","Shaver White",504,1.687
+"layingHen","Shaver White",511,1.688
+"layingHen","Shaver White",518,1.689
+"layingHen","Shaver White",525,1.69
+"layingHen","Shaver White",532,1.691
+"layingHen","Shaver White",539,1.692
+"layingHen","Shaver White",546,1.693
+"layingHen","Shaver White",553,1.694
+"layingHen","Shaver White",560,1.695
+"layingHen","Shaver White",567,1.696
+"layingHen","Shaver White",574,1.697
+"layingHen","Shaver White",581,1.698
+"layingHen","Shaver White",588,1.699
+"layingHen","Shaver White",595,1.7
+"layingHen","Shaver White",602,1.7
+"layingHen","Shaver White",609,1.7
+"layingHen","Shaver White",616,1.7
+"layingHen","Shaver White",623,1.7
+"layingHen","Shaver White",630,1.7
+"layingHen","Shaver White",637,1.7
+"layingHen","Shaver White",644,1.7
+"layingHen","Shaver White",651,1.7
+"layingHen","Shaver White",658,1.7
+"layingHen","Shaver White",665,1.7
+"layingHen","Shaver White",672,1.7
+"layingHen","Shaver White",679,1.7
+"layingHen","Shaver White",686,1.7
+"layingHen","Shaver White",693,1.7
+"layingHen","Shaver White",700,1.7
+"layingHen","Shaver Black",7,0.0605
+"layingHen","Shaver Black",14,0.125
+"layingHen","Shaver Black",21,0.195
+"layingHen","Shaver Black",28,0.265
+"layingHen","Shaver Black",35,0.355
+"layingHen","Shaver Black",42,0.45
+"layingHen","Shaver Black",49,0.55
+"layingHen","Shaver Black",56,0.65
+"layingHen","Shaver Black",63,0.745
+"layingHen","Shaver Black",70,0.84
+"layingHen","Shaver Black",77,0.935
+"layingHen","Shaver Black",84,1.03
+"layingHen","Shaver Black",91,1.125
+"layingHen","Shaver Black",98,1.21
+"layingHen","Shaver Black",105,1.3005
+"layingHen","Shaver Black",112,1.39
+"layingHen","Shaver Black",119,1.47
+"layingHen","Shaver Black",126,1.545
+"layingHen","Shaver Black",133,1.615
+"layingHen","Shaver Black",140,1.68
+"layingHen","Shaver Black",147,1.74
+"layingHen","Shaver Black",154,1.795
+"layingHen","Shaver Black",161,1.845
+"layingHen","Shaver Black",168,1.89
+"layingHen","Shaver Black",175,1.93
+"layingHen","Shaver Black",182,1.965
+"layingHen","Shaver Black",189,1.995
+"layingHen","Shaver Black",196,2.02
+"layingHen","Shaver Black",203,2.04
+"layingHen","Shaver Black",210,2.055
+"layingHen","Shaver Black",217,2.065
+"layingHen","Shaver Black",224,2.074
+"layingHen","Shaver Black",231,2.082
+"layingHen","Shaver Black",238,2.089
+"layingHen","Shaver Black",245,2.095
+"layingHen","Shaver Black",252,2.1
+"layingHen","Shaver Black",259,2.104
+"layingHen","Shaver Black",266,2.107
+"layingHen","Shaver Black",273,2.109
+"layingHen","Shaver Black",280,2.11
+"layingHen","Shaver Black",287,2.111
+"layingHen","Shaver Black",294,2.112
+"layingHen","Shaver Black",301,2.113
+"layingHen","Shaver Black",308,2.114
+"layingHen","Shaver Black",315,2.115
+"layingHen","Shaver Black",322,2.116
+"layingHen","Shaver Black",329,2.117
+"layingHen","Shaver Black",336,2.118
+"layingHen","Shaver Black",343,2.119
+"layingHen","Shaver Black",350,2.12
+"layingHen","Shaver Black",357,2.121
+"layingHen","Shaver Black",364,2.122
+"layingHen","Shaver Black",371,2.123
+"layingHen","Shaver Black",378,2.124
+"layingHen","Shaver Black",385,2.125
+"layingHen","Shaver Black",392,2.126
+"layingHen","Shaver Black",399,2.127
+"layingHen","Shaver Black",406,2.128
+"layingHen","Shaver Black",413,2.129
+"layingHen","Shaver Black",420,2.13
+"layingHen","Shaver Black",427,2.131
+"layingHen","Shaver Black",434,2.132
+"layingHen","Shaver Black",441,2.133
+"layingHen","Shaver Black",448,2.134
+"layingHen","Shaver Black",455,2.135
+"layingHen","Shaver Black",462,2.136
+"layingHen","Shaver Black",469,2.137
+"layingHen","Shaver Black",476,2.138
+"layingHen","Shaver Black",483,2.139
+"layingHen","Shaver Black",490,2.14
+"layingHen","Shaver Black",497,2.141
+"layingHen","Shaver Black",504,2.142
+"layingHen","Shaver Black",511,2.143
+"layingHen","Shaver Black",518,2.144
+"layingHen","Shaver Black",525,2.145
+"layingHen","Shaver Black",532,2.146
+"layingHen","Shaver Black",539,2.147
+"layingHen","Shaver Black",546,2.148
+"layingHen","Shaver Black",553,2.149
+"layingHen","Shaver Black",560,2.15
+"layingHen","Shaver Black",567,2.15
+"layingHen","Shaver Black",574,2.15
+"layingHen","Shaver Black",581,2.15
+"layingHen","Shaver Black",588,2.15
+"layingHen","Shaver Black",595,2.15
+"layingHen","Shaver Black",602,2.15
+"layingHen","Shaver Black",609,2.15
+"layingHen","Shaver Black",616,2.15
+"layingHen","Shaver Black",623,2.15
+"layingHen","Shaver Black",630,2.15
+"layingHen","Shaver Black",637,2.15
+"layingHen","Shaver Black",644,2.15
+"layingHen","Shaver Black",651,2.15
+"layingHen","Shaver Black",658,2.15
+"layingHen","Shaver Black",665,2.15
+"layingHen","Shaver Black",672,2.15
+"layingHen","Shaver Black",679,2.15
+"layingHen","Shaver Black",686,2.15
+"layingHen","Shaver Black",693,2.15
+"layingHen","Shaver Black",700,2.15
+"layingHen","Warren",7,0.0665
+"layingHen","Warren",14,0.139
+"layingHen","Warren",21,0.2205
+"layingHen","Warren",28,0.309
+"layingHen","Warren",35,0.408
+"layingHen","Warren",42,0.511
+"layingHen","Warren",49,0.608
+"layingHen","Warren",56,0.707
+"layingHen","Warren",63,0.815
+"layingHen","Warren",70,0.923
+"layingHen","Warren",77,1.028
+"layingHen","Warren",84,1.13
+"layingHen","Warren",91,1.227
+"layingHen","Warren",98,1.32
+"layingHen","Warren",105,1.416
+"layingHen","Warren",112,1.505
+"layingHen","Warren",119,1.5875
+"layingHen","Warren",126,1.652
+"layingHen","Warren",133,1.709
+"layingHen","Warren",140,1.748
+"layingHen","Warren",147,1.787
+"layingHen","Warren",154,1.818
+"layingHen","Warren",161,1.843
+"layingHen","Warren",168,1.864
+"layingHen","Warren",175,1.882
+"layingHen","Warren",182,1.897
+"layingHen","Warren",189,1.91
+"layingHen","Warren",196,1.921
+"layingHen","Warren",203,1.93
+"layingHen","Warren",210,1.939
+"layingHen","Warren",217,1.947
+"layingHen","Warren",224,1.955
+"layingHen","Warren",231,1.962
+"layingHen","Warren",238,1.97
+"layingHen","Warren",245,1.977
+"layingHen","Warren",252,1.983
+"layingHen","Warren",259,1.989
+"layingHen","Warren",266,1.992
+"layingHen","Warren",273,1.997
+"layingHen","Warren",280,2.003
+"layingHen","Warren",287,2.008
+"layingHen","Warren",294,2.012
+"layingHen","Warren",301,2.017
+"layingHen","Warren",308,2.021
+"layingHen","Warren",315,2.026
+"layingHen","Warren",322,2.03
+"layingHen","Warren",329,2.033
+"layingHen","Warren",336,2.037
+"layingHen","Warren",343,2.041
+"layingHen","Warren",350,2.044
+"layingHen","Warren",357,2.047
+"layingHen","Warren",364,2.05
+"layingHen","Warren",371,2.053
+"layingHen","Warren",378,2.056
+"layingHen","Warren",385,2.059
+"layingHen","Warren",392,2.061
+"layingHen","Warren",399,2.064
+"layingHen","Warren",406,2.066
+"layingHen","Warren",413,2.068
+"layingHen","Warren",420,2.07
+"layingHen","Warren",427,2.072
+"layingHen","Warren",434,2.074
+"layingHen","Warren",441,2.075
+"layingHen","Warren",448,2.077
+"layingHen","Warren",455,2.078
+"layingHen","Warren",462,2.08
+"layingHen","Warren",469,2.081
+"layingHen","Warren",476,2.082
+"layingHen","Warren",483,2.083
+"layingHen","Warren",490,2.084
+"layingHen","Warren",497,2.085
+"layingHen","Warren",504,2.086
+"layingHen","Warren",511,2.087
+"layingHen","Warren",518,2.088
+"layingHen","Warren",525,2.089
+"layingHen","Warren",532,2.089
+"layingHen","Warren",539,2.09
+"layingHen","Warren",546,2.091
+"layingHen","Warren",553,2.091
+"layingHen","Warren",560,2.092
+"layingHen","Warren",567,2.092
+"layingHen","Warren",574,2.093
+"layingHen","Warren",581,2.093
+"layingHen","Warren",588,2.094
+"layingHen","Warren",595,2.093
+"layingHen","Warren",602,2.093
+"layingHen","Warren",609,2.094
+"layingHen","Warren",616,2.094
+"layingHen","Warren",623,2.095
+"layingHen","Warren",630,2.095
+"layingHen","Warren",637,2.096
+"layingHen","Warren",644,2.096
+"layingHen","Warren",651,2.097
+"layingHen","Warren",658,2.097
+"layingHen","Warren",665,2.097
+"layingHen","Warren",672,2.098
+"layingHen","Warren",679,2.098
+"layingHen","Warren",686,2.099
+"layingHen","Warren",693,2.099
+"layingHen","Warren",700,2.1
+"layingHen","Hy-line W-36",7,0.0665
+"layingHen","Hy-line W-36",14,0.109
+"layingHen","Hy-line W-36",21,0.1655
+"layingHen","Hy-line W-36",28,0.2295
+"layingHen","Hy-line W-36",35,0.3195
+"layingHen","Hy-line W-36",42,0.406
+"layingHen","Hy-line W-36",49,0.5015
+"layingHen","Hy-line W-36",56,0.585
+"layingHen","Hy-line W-36",63,0.685
+"layingHen","Hy-line W-36",70,0.7755
+"layingHen","Hy-line W-36",77,0.862
+"layingHen","Hy-line W-36",84,0.946
+"layingHen","Hy-line W-36",91,1.0095
+"layingHen","Hy-line W-36",98,1.075
+"layingHen","Hy-line W-36",105,1.1315
+"layingHen","Hy-line W-36",112,1.1815
+"layingHen","Hy-line W-36",119,1.22
+"layingHen","Hy-line W-36",126,1.265
+"layingHen","Hy-line W-36",133,1.32
+"layingHen","Hy-line W-36",140,1.375
+"layingHen","Hy-line W-36",147,1.425
+"layingHen","Hy-line W-36",154,1.45
+"layingHen","Hy-line W-36",161,1.465
+"layingHen","Hy-line W-36",168,1.48
+"layingHen","Hy-line W-36",175,1.5
+"layingHen","Hy-line W-36",182,1.51
+"layingHen","Hy-line W-36",189,1.515
+"layingHen","Hy-line W-36",196,1.52
+"layingHen","Hy-line W-36",203,1.53
+"layingHen","Hy-line W-36",210,1.53
+"layingHen","Hy-line W-36",217,1.54
+"layingHen","Hy-line W-36",224,1.54
+"layingHen","Hy-line W-36",231,1.55
+"layingHen","Hy-line W-36",238,1.55
+"layingHen","Hy-line W-36",245,1.56
+"layingHen","Hy-line W-36",252,1.56
+"layingHen","Hy-line W-36",259,1.56
+"layingHen","Hy-line W-36",266,1.57
+"layingHen","Hy-line W-36",273,1.57
+"layingHen","Hy-line W-36",280,1.57
+"layingHen","Hy-line W-36",287,1.57
+"layingHen","Hy-line W-36",294,1.58
+"layingHen","Hy-line W-36",301,1.58
+"layingHen","Hy-line W-36",308,1.58
+"layingHen","Hy-line W-36",315,1.58
+"layingHen","Hy-line W-36",322,1.58
+"layingHen","Hy-line W-36",329,1.58
+"layingHen","Hy-line W-36",336,1.58
+"layingHen","Hy-line W-36",343,1.58
+"layingHen","Hy-line W-36",350,1.58
+"layingHen","Hy-line W-36",357,1.58
+"layingHen","Hy-line W-36",364,1.58
+"layingHen","Hy-line W-36",371,1.58
+"layingHen","Hy-line W-36",378,1.58
+"layingHen","Hy-line W-36",385,1.58
+"layingHen","Hy-line W-36",392,1.58
+"layingHen","Hy-line W-36",399,1.58
+"layingHen","Hy-line W-36",406,1.58
+"layingHen","Hy-line W-36",413,1.58
+"layingHen","Hy-line W-36",420,1.58
+"layingHen","Hy-line W-36",427,1.58
+"layingHen","Hy-line W-36",434,1.58
+"layingHen","Hy-line W-36",441,1.58
+"layingHen","Hy-line W-36",448,1.58
+"layingHen","Hy-line W-36",455,1.58
+"layingHen","Hy-line W-36",462,1.58
+"layingHen","Hy-line W-36",469,1.58
+"layingHen","Hy-line W-36",476,1.58
+"layingHen","Hy-line W-36",483,1.58
+"layingHen","Hy-line W-36",490,1.58
+"layingHen","Hy-line W-36",497,1.58
+"layingHen","Hy-line W-36",504,1.58
+"layingHen","Hy-line W-36",511,1.58
+"layingHen","Hy-line W-36",518,1.58
+"layingHen","Hy-line W-36",525,1.58
+"layingHen","Hy-line W-36",532,1.58
+"layingHen","Hy-line W-36",539,1.58
+"layingHen","Hy-line W-36",546,1.58
+"layingHen","Hy-line W-36",553,1.58
+"layingHen","Hy-line W-36",560,1.58
+"layingHen","Hy-line W-36",567,1.58
+"layingHen","Hy-line W-36",574,1.58
+"layingHen","Hy-line W-36",581,1.58
+"layingHen","Hy-line W-36",588,1.58
+"layingHen","Hy-line W-36",595,1.58
+"layingHen","Hy-line W-36",602,1.58
+"layingHen","Hy-line W-36",609,1.58
+"layingHen","Hy-line W-36",616,1.58
+"layingHen","Hy-line W-36",623,1.58
+"layingHen","Hy-line W-36",630,1.58
+"layingHen","Hy-line W-36",637,1.58
+"layingHen","Hy-line W-36",644,1.58
+"layingHen","Hy-line W-36",651,1.58
+"layingHen","Hy-line W-36",658,1.58
+"layingHen","Hy-line W-36",665,1.58
+"layingHen","Hy-line W-36",672,1.58
+"layingHen","Hy-line W-36",679,1.58
+"layingHen","Hy-line W-36",686,1.58
+"layingHen","Hy-line W-36",693,1.58
+"layingHen","Hy-line W-36",700,1.58
+"layingHen","ISA White",7,0.0605
+"layingHen","ISA White",14,0.12
+"layingHen","ISA White",21,0.195
+"layingHen","ISA White",28,0.275
+"layingHen","ISA White",35,0.35
+"layingHen","ISA White",42,0.43
+"layingHen","ISA White",49,0.51
+"layingHen","ISA White",56,0.6
+"layingHen","ISA White",63,0.68
+"layingHen","ISA White",70,0.76
+"layingHen","ISA White",77,0.845
+"layingHen","ISA White",84,0.925
+"layingHen","ISA White",91,1
+"layingHen","ISA White",98,1.07
+"layingHen","ISA White",105,1.135
+"layingHen","ISA White",112,1.2
+"layingHen","ISA White",119,1.255
+"layingHen","ISA White",126,1.3
+"layingHen","ISA White",133,1.36
+"layingHen","ISA White",140,1.42
+"layingHen","ISA White",147,1.495
+"layingHen","ISA White",154,1.545
+"layingHen","ISA White",161,1.58
+"layingHen","ISA White",168,1.6
+"layingHen","ISA White",175,1.615
+"layingHen","ISA White",182,1.63
+"layingHen","ISA White",189,1.64
+"layingHen","ISA White",196,1.65
+"layingHen","ISA White",203,1.658
+"layingHen","ISA White",210,1.665
+"layingHen","ISA White",217,1.669
+"layingHen","ISA White",224,1.673
+"layingHen","ISA White",231,1.677
+"layingHen","ISA White",238,1.681
+"layingHen","ISA White",245,1.685
+"layingHen","ISA White",252,1.688
+"layingHen","ISA White",259,1.691
+"layingHen","ISA White",266,1.694
+"layingHen","ISA White",273,1.697
+"layingHen","ISA White",280,1.7
+"layingHen","ISA White",287,1.702
+"layingHen","ISA White",294,1.704
+"layingHen","ISA White",301,1.706
+"layingHen","ISA White",308,1.708
+"layingHen","ISA White",315,1.71
+"layingHen","ISA White",322,1.711
+"layingHen","ISA White",329,1.712
+"layingHen","ISA White",336,1.713
+"layingHen","ISA White",343,1.714
+"layingHen","ISA White",350,1.715
+"layingHen","ISA White",357,1.716
+"layingHen","ISA White",364,1.717
+"layingHen","ISA White",371,1.718
+"layingHen","ISA White",378,1.719
+"layingHen","ISA White",385,1.72
+"layingHen","ISA White",392,1.721
+"layingHen","ISA White",399,1.722
+"layingHen","ISA White",406,1.723
+"layingHen","ISA White",413,1.724
+"layingHen","ISA White",420,1.725
+"layingHen","ISA White",427,1.726
+"layingHen","ISA White",434,1.727
+"layingHen","ISA White",441,1.728
+"layingHen","ISA White",448,1.729
+"layingHen","ISA White",455,1.73
+"layingHen","ISA White",462,1.731
+"layingHen","ISA White",469,1.732
+"layingHen","ISA White",476,1.733
+"layingHen","ISA White",483,1.734
+"layingHen","ISA White",490,1.735
+"layingHen","ISA White",497,1.736
+"layingHen","ISA White",504,1.737
+"layingHen","ISA White",511,1.738
+"layingHen","ISA White",518,1.739
+"layingHen","ISA White",525,1.74
+"layingHen","ISA White",532,1.741
+"layingHen","ISA White",539,1.742
+"layingHen","ISA White",546,1.743
+"layingHen","ISA White",553,1.744
+"layingHen","ISA White",560,1.745
+"layingHen","ISA White",567,1.746
+"layingHen","ISA White",574,1.747
+"layingHen","ISA White",581,1.748
+"layingHen","ISA White",588,1.749
+"layingHen","ISA White",595,1.75
+"layingHen","ISA White",602,1.75
+"layingHen","ISA White",609,1.75
+"layingHen","ISA White",616,1.75
+"layingHen","ISA White",623,1.75
+"layingHen","ISA White",630,1.75
+"layingHen","ISA White",637,1.75
+"layingHen","ISA White",644,1.75
+"layingHen","ISA White",651,1.75
+"layingHen","ISA White",658,1.75
+"layingHen","ISA White",665,1.75
+"layingHen","ISA White",672,1.75
+"layingHen","ISA White",679,1.75
+"layingHen","ISA White",686,1.75
+"layingHen","ISA White",693,1.75
+"layingHen","ISA White",700,1.75
+"layingHen","ISA Brown",7,0.0605
+"layingHen","ISA Brown",14,0.12
+"layingHen","ISA Brown",21,0.175
+"layingHen","ISA Brown",28,0.245
+"layingHen","ISA Brown",35,0.3405
+"layingHen","ISA Brown",42,0.44
+"layingHen","ISA Brown",49,0.5405
+"layingHen","ISA Brown",56,0.63
+"layingHen","ISA Brown",63,0.72
+"layingHen","ISA Brown",70,0.81
+"layingHen","ISA Brown",77,0.9005
+"layingHen","ISA Brown",84,1
+"layingHen","ISA Brown",91,1.095
+"layingHen","ISA Brown",98,1.1805
+"layingHen","ISA Brown",105,1.265
+"layingHen","ISA Brown",112,1.35
+"layingHen","ISA Brown",119,1.425
+"layingHen","ISA Brown",126,1.475
+"layingHen","ISA Brown",133,1.535
+"layingHen","ISA Brown",140,1.605
+"layingHen","ISA Brown",147,1.66
+"layingHen","ISA Brown",154,1.715
+"layingHen","ISA Brown",161,1.745
+"layingHen","ISA Brown",168,1.765
+"layingHen","ISA Brown",175,1.78
+"layingHen","ISA Brown",182,1.795
+"layingHen","ISA Brown",189,1.805
+"layingHen","ISA Brown",196,1.815
+"layingHen","ISA Brown",203,1.825
+"layingHen","ISA Brown",210,1.835
+"layingHen","ISA Brown",217,1.845
+"layingHen","ISA Brown",224,1.85
+"layingHen","ISA Brown",231,1.858
+"layingHen","ISA Brown",238,1.86
+"layingHen","ISA Brown",245,1.863
+"layingHen","ISA Brown",252,1.87
+"layingHen","ISA Brown",259,1.87
+"layingHen","ISA Brown",266,1.873
+"layingHen","ISA Brown",273,1.873
+"layingHen","ISA Brown",280,1.875
+"layingHen","ISA Brown",287,1.88
+"layingHen","ISA Brown",294,1.883
+"layingHen","ISA Brown",301,1.883
+"layingHen","ISA Brown",308,1.883
+"layingHen","ISA Brown",315,1.885
+"layingHen","ISA Brown",322,1.89
+"layingHen","ISA Brown",329,1.89
+"layingHen","ISA Brown",336,1.89
+"layingHen","ISA Brown",343,1.89
+"layingHen","ISA Brown",350,1.89
+"layingHen","ISA Brown",357,1.895
+"layingHen","ISA Brown",364,1.9
+"layingHen","ISA Brown",371,1.9
+"layingHen","ISA Brown",378,1.9
+"layingHen","ISA Brown",385,1.905
+"layingHen","ISA Brown",392,1.905
+"layingHen","ISA Brown",399,1.91
+"layingHen","ISA Brown",406,1.91
+"layingHen","ISA Brown",413,1.91
+"layingHen","ISA Brown",420,1.915
+"layingHen","ISA Brown",427,1.915
+"layingHen","ISA Brown",434,1.915
+"layingHen","ISA Brown",441,1.915
+"layingHen","ISA Brown",448,1.915
+"layingHen","ISA Brown",455,1.915
+"layingHen","ISA Brown",462,1.925
+"layingHen","ISA Brown",469,1.925
+"layingHen","ISA Brown",476,1.925
+"layingHen","ISA Brown",483,1.925
+"layingHen","ISA Brown",490,1.925
+"layingHen","ISA Brown",497,1.93
+"layingHen","ISA Brown",504,1.93
+"layingHen","ISA Brown",511,1.93
+"layingHen","ISA Brown",518,1.935
+"layingHen","ISA Brown",525,1.935
+"layingHen","ISA Brown",532,1.94
+"layingHen","ISA Brown",539,1.94
+"layingHen","ISA Brown",546,1.94
+"layingHen","ISA Brown",553,1.94
+"layingHen","ISA Brown",560,1.94
+"layingHen","ISA Brown",567,1.945
+"layingHen","ISA Brown",574,1.945
+"layingHen","ISA Brown",581,1.945
+"layingHen","ISA Brown",588,1.95
+"layingHen","ISA Brown",595,1.95
+"layingHen","ISA Brown",602,1.95
+"layingHen","ISA Brown",609,1.95
+"layingHen","ISA Brown",616,1.95
+"layingHen","ISA Brown",623,1.955
+"layingHen","ISA Brown",630,1.955
+"layingHen","ISA Brown",637,1.955
+"layingHen","ISA Brown",644,1.96
+"layingHen","ISA Brown",651,1.96
+"layingHen","ISA Brown",658,1.965
+"layingHen","ISA Brown",665,1.965
+"layingHen","ISA Brown",672,1.97
+"layingHen","ISA Brown",679,1.97
+"layingHen","ISA Brown",686,1.97
+"layingHen","ISA Brown",693,1.975
+"layingHen","ISA Brown",700,1.975
+"layingHen","White Leghorn",149.8,1.4592
+"layingHen","White Leghorn",242.9,1.6505
+"layingHen","White Leghorn",0.98,0.0376
+"layingHen","White Leghorn",7.98,0.0837
+"layingHen","White Leghorn",46.2,0.5891
+"layingHen","White Leghorn",112,1.3478
+"layingHen","White Leghorn",200.2,1.7741
+"layingHen","White Leghorn",238,1.62176
+"layingHen","White Leghorn",0.98,0.0278
+"layingHen","White Leghorn",9.94,0.0819
+"layingHen","White Leghorn",46.2,0.5454
+"layingHen","White Leghorn",112,1.1587
+"layingHen","White Leghorn",200.2,1.6293
+"layingHen","White Leghorn",280,1.68
+"broilerMale","Ross 308",0,0.043
+"broilerMale","Ross 308",1,0.06
+"broilerMale","Ross 308",2,0.078
+"broilerMale","Ross 308",3,0.098
+"broilerMale","Ross 308",4,0.121
+"broilerMale","Ross 308",5,0.147
+"broilerMale","Ross 308",6,0.175
+"broilerMale","Ross 308",7,0.207
+"broilerMale","Ross 308",8,0.242
+"broilerMale","Ross 308",9,0.281
+"broilerMale","Ross 308",10,0.323
+"broilerMale","Ross 308",11,0.369
+"broilerMale","Ross 308",12,0.418
+"broilerMale","Ross 308",13,0.471
+"broilerMale","Ross 308",14,0.527
+"broilerMale","Ross 308",15,0.587
+"broilerMale","Ross 308",16,0.65
+"broilerMale","Ross 308",17,0.717
+"broilerMale","Ross 308",18,0.788
+"broilerMale","Ross 308",19,0.861
+"broilerMale","Ross 308",20,0.938
+"broilerMale","Ross 308",21,1.018
+"broilerMale","Ross 308",22,1.101
+"broilerMale","Ross 308",23,1.186
+"broilerMale","Ross 308",24,1.275
+"broilerMale","Ross 308",25,1.366
+"broilerMale","Ross 308",26,1.459
+"broilerMale","Ross 308",27,1.554
+"broilerMale","Ross 308",28,1.651
+"broilerMale","Ross 308",29,1.751
+"broilerMale","Ross 308",30,1.852
+"broilerMale","Ross 308",31,1.954
+"broilerMale","Ross 308",32,2.058
+"broilerMale","Ross 308",33,2.163
+"broilerMale","Ross 308",34,2.269
+"broilerMale","Ross 308",35,2.376
+"broilerMale","Ross 308",36,2.484
+"broilerMale","Ross 308",37,2.592
+"broilerMale","Ross 308",38,2.701
+"broilerMale","Ross 308",39,2.809
+"broilerMale","Ross 308",40,2.918
+"broilerMale","Ross 308",41,3.027
+"broilerMale","Ross 308",42,3.136
+"broilerMale","Ross 308",43,3.245
+"broilerMale","Ross 308",44,3.353
+"broilerMale","Ross 308",45,3.461
+"broilerMale","Ross 308",46,3.568
+"broilerMale","Ross 308",47,3.678
+"broilerMale","Ross 308",48,3.78
+"broilerMale","Ross 308",49,3.885
+"broilerMale","Ross 308",50,3.989
+"broilerMale","Ross 308",51,4.091
+"broilerMale","Ross 308",52,4.193
+"broilerMale","Ross 308",53,4.294
+"broilerMale","Ross 308",54,4.393
+"broilerMale","Ross 308",55,4.491
+"broilerMale","Ross 308",56,4.588
+"broilerMale","Ross 308",57,4.684
+"broilerMale","Ross 308",58,4.778
+"broilerMale","Ross 308",59,4.871
+"broilerMale","Ross 308",60,4.962
+"broilerMale","Ross 308",61,5.052
+"broilerMale","Ross 308",62,5.14
+"broilerMale","Ross 308",63,5.227
+"broilerMale","Ross 308",64,5.312
+"broilerMale","Ross 308",65,5.396
+"broilerMale","Ross 308",66,5.478
+"broilerMale","Ross 308",67,5.559
+"broilerMale","Ross 308",68,5.638
+"broilerMale","Ross 308",69,5.715
+"broilerMale","Ross 308",70,5.791
+"broilerMale","Ross 708",0,0.043
+"broilerMale","Ross 708",1,0.059
+"broilerMale","Ross 708",2,0.076
+"broilerMale","Ross 708",3,0.095
+"broilerMale","Ross 708",4,0.117
+"broilerMale","Ross 708",5,0.141
+"broilerMale","Ross 708",6,0.168
+"broilerMale","Ross 708",7,0.198
+"broilerMale","Ross 708",8,0.23
+"broilerMale","Ross 708",9,0.267
+"broilerMale","Ross 708",10,0.306
+"broilerMale","Ross 708",11,0.349
+"broilerMale","Ross 708",12,0.395
+"broilerMale","Ross 708",13,0.444
+"broilerMale","Ross 708",14,0.497
+"broilerMale","Ross 708",15,0.553
+"broilerMale","Ross 708",16,0.612
+"broilerMale","Ross 708",17,0.675
+"broilerMale","Ross 708",18,0.741
+"broilerMale","Ross 708",19,0.811
+"broilerMale","Ross 708",20,0.883
+"broilerMale","Ross 708",21,0.958
+"broilerMale","Ross 708",22,1.037
+"broilerMale","Ross 708",23,1.118
+"broilerMale","Ross 708",24,1.201
+"broilerMale","Ross 708",25,1.287
+"broilerMale","Ross 708",26,1.376
+"broilerMale","Ross 708",27,1.467
+"broilerMale","Ross 708",28,1.56
+"broilerMale","Ross 708",29,1.654
+"broilerMale","Ross 708",30,1.751
+"broilerMale","Ross 708",31,1.849
+"broilerMale","Ross 708",32,1.949
+"broilerMale","Ross 708",33,2.05
+"broilerMale","Ross 708",34,2.152
+"broilerMale","Ross 708",35,2.255
+"broilerMale","Ross 708",36,2.359
+"broilerMale","Ross 708",37,2.463
+"broilerMale","Ross 708",38,2.568
+"broilerMale","Ross 708",39,2.674
+"broilerMale","Ross 708",40,2.78
+"broilerMale","Ross 708",41,2.886
+"broilerMale","Ross 708",42,2.992
+"broilerMale","Ross 708",43,3.098
+"broilerMale","Ross 708",44,3.203
+"broilerMale","Ross 708",45,3.309
+"broilerMale","Ross 708",46,3.413
+"broilerMale","Ross 708",47,3.518
+"broilerMale","Ross 708",48,3.622
+"broilerMale","Ross 708",49,3.725
+"broilerMale","Ross 708",50,3.827
+"broilerMale","Ross 708",51,3.958
+"broilerMale","Ross 708",52,4.029
+"broilerMale","Ross 708",53,4.128
+"broilerMale","Ross 708",54,4.226
+"broilerMale","Ross 708",55,4.324
+"broilerMale","Ross 708",56,4.42
+"broilerMale","Ross 708",57,4.514
+"broilerMale","Ross 708",58,4.608
+"broilerMale","Ross 708",59,4.7
+"broilerMale","Ross 708",60,4.791
+"broilerMale","Ross 708",61,4.881
+"broilerMale","Ross 708",62,4.969
+"broilerMale","Ross 708",63,5.055
+"broilerMale","Ross 708",64,5.141
+"broilerMale","Ross 708",65,5.225
+"broilerMale","Ross 708",66,5.307
+"broilerMale","Ross 708",67,5.388
+"broilerMale","Ross 708",68,5.467
+"broilerMale","Ross 708",69,5.545
+"broilerMale","Ross 708",70,5.622
+"broilerMale","Ranger Premium",0,0.037
+"broilerMale","Ranger Premium",1,0.049
+"broilerMale","Ranger Premium",2,0.062
+"broilerMale","Ranger Premium",3,0.076
+"broilerMale","Ranger Premium",4,0.092
+"broilerMale","Ranger Premium",5,0.11
+"broilerMale","Ranger Premium",6,0.13
+"broilerMale","Ranger Premium",7,0.152
+"broilerMale","Ranger Premium",8,0.176
+"broilerMale","Ranger Premium",9,0.203
+"broilerMale","Ranger Premium",10,0.231
+"broilerMale","Ranger Premium",11,0.262
+"broilerMale","Ranger Premium",12,0.295
+"broilerMale","Ranger Premium",13,0.331
+"broilerMale","Ranger Premium",14,0.369
+"broilerMale","Ranger Premium",15,0.409
+"broilerMale","Ranger Premium",16,0.452
+"broilerMale","Ranger Premium",17,0.497
+"broilerMale","Ranger Premium",18,0.544
+"broilerMale","Ranger Premium",19,0.593
+"broilerMale","Ranger Premium",20,0.645
+"broilerMale","Ranger Premium",21,0.698
+"broilerMale","Ranger Premium",22,0.754
+"broilerMale","Ranger Premium",23,0.811
+"broilerMale","Ranger Premium",24,0.87
+"broilerMale","Ranger Premium",25,0.93
+"broilerMale","Ranger Premium",26,0.992
+"broilerMale","Ranger Premium",27,1.056
+"broilerMale","Ranger Premium",28,1.121
+"broilerMale","Ranger Premium",29,1.187
+"broilerMale","Ranger Premium",30,1.254
+"broilerMale","Ranger Premium",31,1.323
+"broilerMale","Ranger Premium",32,1.392
+"broilerMale","Ranger Premium",33,1.462
+"broilerMale","Ranger Premium",34,1.532
+"broilerMale","Ranger Premium",35,1.603
+"broilerMale","Ranger Premium",36,1.675
+"broilerMale","Ranger Premium",37,1.747
+"broilerMale","Ranger Premium",38,1.819
+"broilerMale","Ranger Premium",39,1.891
+"broilerMale","Ranger Premium",40,1.964
+"broilerMale","Ranger Premium",41,2.036
+"broilerMale","Ranger Premium",42,2.108
+"broilerMale","Ranger Premium",43,2.18
+"broilerMale","Ranger Premium",44,2.252
+"broilerMale","Ranger Premium",45,2.323
+"broilerMale","Ranger Premium",46,2.394
+"broilerMale","Ranger Premium",47,2.464
+"broilerMale","Ranger Premium",48,2.534
+"broilerMale","Ranger Premium",49,2.604
+"broilerMale","Ranger Premium",50,2.672
+"broilerMale","Ranger Premium",51,2.74
+"broilerMale","Ranger Premium",52,2.807
+"broilerMale","Ranger Premium",53,2.874
+"broilerMale","Ranger Premium",54,2.939
+"broilerMale","Ranger Premium",55,3.004
+"broilerMale","Ranger Premium",56,3.067
+"broilerMale","Ranger Premium",57,3.13
+"broilerMale","Ranger Premium",58,3.192
+"broilerMale","Ranger Premium",59,3.253
+"broilerMale","Ranger Premium",60,3.313
+"broilerMale","Ranger Premium",61,3.371
+"broilerMale","Ranger Premium",62,3.429
+"broilerMale","Ranger Premium",63,3.486
+"broilerMale","Ranger Premium",64,3.542
+"broilerMale","Ranger Premium",65,3.596
+"broilerMale","Ranger Premium",66,3.65
+"broilerMale","Ranger Premium",67,3.703
+"broilerMale","Ranger Premium",68,3.754
+"broilerMale","Ranger Premium",69,3.805
+"broilerMale","Ranger Premium",70,3.854
+"broilerMale","Rowan 708",0,0.04
+"broilerMale","Rowan 708",1,0.053
+"broilerMale","Rowan 708",2,0.067
+"broilerMale","Rowan 708",3,0.083
+"broilerMale","Rowan 708",4,0.1
+"broilerMale","Rowan 708",5,0.119
+"broilerMale","Rowan 708",6,0.141
+"broilerMale","Rowan 708",7,0.164
+"broilerMale","Rowan 708",8,0.191
+"broilerMale","Rowan 708",9,0.219
+"broilerMale","Rowan 708",10,0.25
+"broilerMale","Rowan 708",11,0.283
+"broilerMale","Rowan 708",12,0.32
+"broilerMale","Rowan 708",13,0.358
+"broilerMale","Rowan 708",14,0.399
+"broilerMale","Rowan 708",15,0.443
+"broilerMale","Rowan 708",16,0.489
+"broilerMale","Rowan 708",17,0.538
+"broilerMale","Rowan 708",18,0.589
+"broilerMale","Rowan 708",19,0.642
+"broilerMale","Rowan 708",20,0.697
+"broilerMale","Rowan 708",21,0.755
+"broilerMale","Rowan 708",22,0.815
+"broilerMale","Rowan 708",23,0.877
+"broilerMale","Rowan 708",24,0.941
+"broilerMale","Rowan 708",25,1.006
+"broilerMale","Rowan 708",26,1.073
+"broilerMale","Rowan 708",27,1.142
+"broilerMale","Rowan 708",28,1.212
+"broilerMale","Rowan 708",29,1.284
+"broilerMale","Rowan 708",30,1.357
+"broilerMale","Rowan 708",31,1.431
+"broilerMale","Rowan 708",32,1.505
+"broilerMale","Rowan 708",33,1.581
+"broilerMale","Rowan 708",34,1.657
+"broilerMale","Rowan 708",35,1.734
+"broilerMale","Rowan 708",36,1.812
+"broilerMale","Rowan 708",37,1.889
+"broilerMale","Rowan 708",38,1.967
+"broilerMale","Rowan 708",39,2.046
+"broilerMale","Rowan 708",40,2.124
+"broilerMale","Rowan 708",41,2.202
+"broilerMale","Rowan 708",42,2.28
+"broilerMale","Rowan 708",43,2.358
+"broilerMale","Rowan 708",44,2.436
+"broilerMale","Rowan 708",45,2.513
+"broilerMale","Rowan 708",46,2.589
+"broilerMale","Rowan 708",47,2.666
+"broilerMale","Rowan 708",48,2.741
+"broilerMale","Rowan 708",49,2.816
+"broilerMale","Rowan 708",50,2.89
+"broilerMale","Rowan 708",51,2.964
+"broilerMale","Rowan 708",52,3.036
+"broilerMale","Rowan 708",53,3.108
+"broilerMale","Rowan 708",54,3.179
+"broilerMale","Rowan 708",55,3.249
+"broilerMale","Rowan 708",56,3.318
+"broilerMale","Rowan 708",57,3.386
+"broilerMale","Rowan 708",58,3.452
+"broilerMale","Rowan 708",59,3.518
+"broilerMale","Rowan 708",60,3.593
+"broilerMale","Rowan 708",61,3.647
+"broilerMale","Rowan 708",62,3.709
+"broilerMale","Rowan 708",63,3.771
+"broilerMale","Rowan 708",64,3.831
+"broilerMale","Rowan 708",65,3.89
+"broilerMale","Rowan 708",66,3.948
+"broilerMale","Rowan 708",67,4.005
+"broilerMale","Rowan 708",68,4.061
+"broilerMale","Rowan 708",69,4.115
+"broilerMale","Rowan 708",70,4.169
+"broilerMale","Cobb 500",0,0.042
+"broilerMale","Cobb 500",1,0.056
+"broilerMale","Cobb 500",2,0.072
+"broilerMale","Cobb 500",3,0.092
+"broilerMale","Cobb 500",4,0.114
+"broilerMale","Cobb 500",5,0.141
+"broilerMale","Cobb 500",6,0.171
+"broilerMale","Cobb 500",7,0.205
+"broilerMale","Cobb 500",8,0.244
+"broilerMale","Cobb 500",9,0.289
+"broilerMale","Cobb 500",10,0.339
+"broilerMale","Cobb 500",11,0.395
+"broilerMale","Cobb 500",12,0.457
+"broilerMale","Cobb 500",13,0.525
+"broilerMale","Cobb 500",14,0.603
+"broilerMale","Cobb 500",15,0.677
+"broilerMale","Cobb 500",16,0.754
+"broilerMale","Cobb 500",17,0.834
+"broilerMale","Cobb 500",18,0.918
+"broilerMale","Cobb 500",19,1.005
+"broilerMale","Cobb 500",20,1.095
+"broilerMale","Cobb 500",21,1.188
+"broilerMale","Cobb 500",22,1.284
+"broilerMale","Cobb 500",23,1.382
+"broilerMale","Cobb 500",24,1.482
+"broilerMale","Cobb 500",25,1.585
+"broilerMale","Cobb 500",26,1.69
+"broilerMale","Cobb 500",27,1.796
+"broilerMale","Cobb 500",28,1.904
+"broilerMale","Cobb 500",29,2.014
+"broilerMale","Cobb 500",30,2.125
+"broilerMale","Cobb 500",31,2.237
+"broilerMale","Cobb 500",32,2.35
+"broilerMale","Cobb 500",33,2.464
+"broilerMale","Cobb 500",34,2.579
+"broilerMale","Cobb 500",35,2.694
+"broilerMale","Cobb 500",36,2.81
+"broilerMale","Cobb 500",37,2.926
+"broilerMale","Cobb 500",38,3.042
+"broilerMale","Cobb 500",39,3.158
+"broilerMale","Cobb 500",40,3.274
+"broilerMale","Cobb 500",41,3.389
+"broilerMale","Cobb 500",42,3.503
+"broilerMale","Cobb 500",43,3.617
+"broilerMale","Cobb 500",44,3.73
+"broilerMale","Cobb 500",45,3.842
+"broilerMale","Cobb 500",46,3.952
+"broilerMale","Cobb 500",47,4.062
+"broilerMale","Cobb 500",48,4.169
+"broilerMale","Cobb 500",49,4.275
+"broilerMale","Cobb 500",50,4.379
+"broilerMale","Cobb 500",51,4.481
+"broilerMale","Cobb 500",52,4.58
+"broilerMale","Cobb 500",53,4.677
+"broilerMale","Cobb 500",54,4.772
+"broilerMale","Cobb 500",55,4.864
+"broilerMale","Cobb 500",56,4.953
+"broilerMale","Arbor Acres Plus",0,0.044
+"broilerMale","Arbor Acres Plus",1,0.061
+"broilerMale","Arbor Acres Plus",2,0.079
+"broilerMale","Arbor Acres Plus",3,0.099
+"broilerMale","Arbor Acres Plus",4,0.122
+"broilerMale","Arbor Acres Plus",5,0.147
+"broilerMale","Arbor Acres Plus",6,0.176
+"broilerMale","Arbor Acres Plus",7,0.209
+"broilerMale","Arbor Acres Plus",8,0.244
+"broilerMale","Arbor Acres Plus",9,0.284
+"broilerMale","Arbor Acres Plus",10,0.326
+"broilerMale","Arbor Acres Plus",11,0.373
+"broilerMale","Arbor Acres Plus",12,0.423
+"broilerMale","Arbor Acres Plus",13,0.477
+"broilerMale","Arbor Acres Plus",14,0.535
+"broilerMale","Arbor Acres Plus",15,0.597
+"broilerMale","Arbor Acres Plus",16,0.662
+"broilerMale","Arbor Acres Plus",17,0.73
+"broilerMale","Arbor Acres Plus",18,0.803
+"broilerMale","Arbor Acres Plus",19,0.878
+"broilerMale","Arbor Acres Plus",20,0.957
+"broilerMale","Arbor Acres Plus",21,1.04
+"broilerMale","Arbor Acres Plus",22,1.125
+"broilerMale","Arbor Acres Plus",23,1.213
+"broilerMale","Arbor Acres Plus",24,1.304
+"broilerMale","Arbor Acres Plus",25,1.397
+"broilerMale","Arbor Acres Plus",26,1.493
+"broilerMale","Arbor Acres Plus",27,1.591
+"broilerMale","Arbor Acres Plus",28,1.691
+"broilerMale","Arbor Acres Plus",29,1.793
+"broilerMale","Arbor Acres Plus",30,1.896
+"broilerMale","Arbor Acres Plus",31,2.001
+"broilerMale","Arbor Acres Plus",32,2.107
+"broilerMale","Arbor Acres Plus",33,2.215
+"broilerMale","Arbor Acres Plus",34,2.323
+"broilerMale","Arbor Acres Plus",35,2.432
+"broilerMale","Arbor Acres Plus",36,2.542
+"broilerMale","Arbor Acres Plus",37,2.652
+"broilerMale","Arbor Acres Plus",38,2.762
+"broilerMale","Arbor Acres Plus",39,2.873
+"broilerMale","Arbor Acres Plus",40,2.983
+"broilerMale","Arbor Acres Plus",41,3.094
+"broilerMale","Arbor Acres Plus",42,3.204
+"broilerMale","Arbor Acres Plus",43,3.313
+"broilerMale","Arbor Acres Plus",44,3.422
+"broilerMale","Arbor Acres Plus",45,3.531
+"broilerMale","Arbor Acres Plus",46,3.638
+"broilerMale","Arbor Acres Plus",47,3.745
+"broilerMale","Arbor Acres Plus",48,3.851
+"broilerMale","Arbor Acres Plus",49,3.956
+"broilerMale","Arbor Acres Plus",50,4.059
+"broilerMale","Arbor Acres Plus",51,4.162
+"broilerMale","Arbor Acres Plus",52,4.263
+"broilerMale","Arbor Acres Plus",53,4.363
+"broilerMale","Arbor Acres Plus",54,4.461
+"broilerMale","Arbor Acres Plus",55,4.558
+"broilerMale","Arbor Acres Plus",56,4.654
+"broilerFemale","Ross 308",0,0.043
+"broilerFemale","Ross 308",1,0.061
+"broilerFemale","Ross 308",2,0.079
+"broilerFemale","Ross 308",3,0.1
+"broilerFemale","Ross 308",4,0.123
+"broilerFemale","Ross 308",5,0.148
+"broilerFemale","Ross 308",6,0.177
+"broilerFemale","Ross 308",7,0.208
+"broilerFemale","Ross 308",8,0.242
+"broilerFemale","Ross 308",9,0.279
+"broilerFemale","Ross 308",10,0.32
+"broilerFemale","Ross 308",11,0.363
+"broilerFemale","Ross 308",12,0.409
+"broilerFemale","Ross 308",13,0.458
+"broilerFemale","Ross 308",14,0.511
+"broilerFemale","Ross 308",15,0.566
+"broilerFemale","Ross 308",16,0.624
+"broilerFemale","Ross 308",17,0.684
+"broilerFemale","Ross 308",18,0.747
+"broilerFemale","Ross 308",19,0.813
+"broilerFemale","Ross 308",20,0.881
+"broilerFemale","Ross 308",21,0.951
+"broilerFemale","Ross 308",22,1.024
+"broilerFemale","Ross 308",23,1.098
+"broilerFemale","Ross 308",24,1.175
+"broilerFemale","Ross 308",25,1.252
+"broilerFemale","Ross 308",26,1.332
+"broilerFemale","Ross 308",27,1.413
+"broilerFemale","Ross 308",28,1.495
+"broilerFemale","Ross 308",29,1.578
+"broilerFemale","Ross 308",30,1.662
+"broilerFemale","Ross 308",31,1.747
+"broilerFemale","Ross 308",32,1.833
+"broilerFemale","Ross 308",33,1.919
+"broilerFemale","Ross 308",34,2.006
+"broilerFemale","Ross 308",35,2.093
+"broilerFemale","Ross 308",36,2.18
+"broilerFemale","Ross 308",37,2.267
+"broilerFemale","Ross 308",38,2.354
+"broilerFemale","Ross 308",39,2.441
+"broilerFemale","Ross 308",40,2.528
+"broilerFemale","Ross 308",41,2.614
+"broilerFemale","Ross 308",42,2.7
+"broilerFemale","Ross 308",43,2.786
+"broilerFemale","Ross 308",44,2.87
+"broilerFemale","Ross 308",45,2.954
+"broilerFemale","Ross 308",46,3.038
+"broilerFemale","Ross 308",47,3.12
+"broilerFemale","Ross 308",48,3.202
+"broilerFemale","Ross 308",49,3.282
+"broilerFemale","Ross 308",50,3.362
+"broilerFemale","Ross 308",51,3.441
+"broilerFemale","Ross 308",52,3.518
+"broilerFemale","Ross 308",53,3.595
+"broilerFemale","Ross 308",54,3.67
+"broilerFemale","Ross 308",55,3.744
+"broilerFemale","Ross 308",56,3.817
+"broilerFemale","Ross 308",57,3.889
+"broilerFemale","Ross 308",58,3.96
+"broilerFemale","Ross 308",59,4.029
+"broilerFemale","Ross 308",60,4.097
+"broilerFemale","Ross 308",61,4.164
+"broilerFemale","Ross 308",62,4.23
+"broilerFemale","Ross 308",63,4.294
+"broilerFemale","Ross 308",64,4.357
+"broilerFemale","Ross 308",65,4.419
+"broilerFemale","Ross 308",66,4.479
+"broilerFemale","Ross 308",67,4.539
+"broilerFemale","Ross 308",68,4.597
+"broilerFemale","Ross 308",69,4.654
+"broilerFemale","Ross 308",70,4.709
+"broilerFemale","Ross 708",0,0.043
+"broilerFemale","Ross 708",1,0.06
+"broilerFemale","Ross 708",2,0.078
+"broilerFemale","Ross 708",3,0.097
+"broilerFemale","Ross 708",4,0.119
+"broilerFemale","Ross 708",5,0.143
+"broilerFemale","Ross 708",6,0.17
+"broilerFemale","Ross 708",7,0.199
+"broilerFemale","Ross 708",8,0.232
+"broilerFemale","Ross 708",9,0.266
+"broilerFemale","Ross 708",10,0.304
+"broilerFemale","Ross 708",11,0.345
+"broilerFemale","Ross 708",12,0.388
+"broilerFemale","Ross 708",13,0.434
+"broilerFemale","Ross 708",14,0.483
+"broilerFemale","Ross 708",15,0.535
+"broilerFemale","Ross 708",16,0.59
+"broilerFemale","Ross 708",17,0.646
+"broilerFemale","Ross 708",18,0.706
+"broilerFemale","Ross 708",19,0.768
+"broilerFemale","Ross 708",20,0.832
+"broilerFemale","Ross 708",21,0.898
+"broilerFemale","Ross 708",22,0.967
+"broilerFemale","Ross 708",23,1.037
+"broilerFemale","Ross 708",24,1.109
+"broilerFemale","Ross 708",25,1.183
+"broilerFemale","Ross 708",26,1.258
+"broilerFemale","Ross 708",27,1.335
+"broilerFemale","Ross 708",28,1.413
+"broilerFemale","Ross 708",29,1.493
+"broilerFemale","Ross 708",30,1.573
+"broilerFemale","Ross 708",31,1.654
+"broilerFemale","Ross 708",32,1.736
+"broilerFemale","Ross 708",33,1.819
+"broilerFemale","Ross 708",34,1.902
+"broilerFemale","Ross 708",35,1.986
+"broilerFemale","Ross 708",36,2.07
+"broilerFemale","Ross 708",37,2.154
+"broilerFemale","Ross 708",38,2.268
+"broilerFemale","Ross 708",39,2.322
+"broilerFemale","Ross 708",40,2.406
+"broilerFemale","Ross 708",41,2.49
+"broilerFemale","Ross 708",42,2.573
+"broilerFemale","Ross 708",43,2.656
+"broilerFemale","Ross 708",44,2.739
+"broilerFemale","Ross 708",45,2.821
+"broilerFemale","Ross 708",46,2.903
+"broilerFemale","Ross 708",47,2.984
+"broilerFemale","Ross 708",48,3.064
+"broilerFemale","Ross 708",49,3.143
+"broilerFemale","Ross 708",50,3.222
+"broilerFemale","Ross 708",51,3.3
+"broilerFemale","Ross 708",52,3.376
+"broilerFemale","Ross 708",53,3.452
+"broilerFemale","Ross 708",54,3.527
+"broilerFemale","Ross 708",55,3.601
+"broilerFemale","Ross 708",56,3.674
+"broilerFemale","Ross 708",57,3.746
+"broilerFemale","Ross 708",58,3.816
+"broilerFemale","Ross 708",59,3.886
+"broilerFemale","Ross 708",60,3.954
+"broilerFemale","Ross 708",61,4.022
+"broilerFemale","Ross 708",62,4.088
+"broilerFemale","Ross 708",63,4.153
+"broilerFemale","Ross 708",64,4.217
+"broilerFemale","Ross 708",65,4.28
+"broilerFemale","Ross 708",66,4.342
+"broilerFemale","Ross 708",67,4.402
+"broilerFemale","Ross 708",68,4.461
+"broilerFemale","Ross 708",69,4.52
+"broilerFemale","Ross 708",70,4.576
+"broilerFemale","Ranger Premium",0,0.037
+"broilerFemale","Ranger Premium",1,0.05
+"broilerFemale","Ranger Premium",2,0.063
+"broilerFemale","Ranger Premium",3,0.077
+"broilerFemale","Ranger Premium",4,0.093
+"broilerFemale","Ranger Premium",5,0.111
+"broilerFemale","Ranger Premium",6,0.131
+"broilerFemale","Ranger Premium",7,0.152
+"broilerFemale","Ranger Premium",8,0.176
+"broilerFemale","Ranger Premium",9,0.201
+"broilerFemale","Ranger Premium",10,0.228
+"broilerFemale","Ranger Premium",11,0.258
+"broilerFemale","Ranger Premium",12,0.289
+"broilerFemale","Ranger Premium",13,0.322
+"broilerFemale","Ranger Premium",14,0.357
+"broilerFemale","Ranger Premium",15,0.394
+"broilerFemale","Ranger Premium",16,0.433
+"broilerFemale","Ranger Premium",17,0.474
+"broilerFemale","Ranger Premium",18,0.516
+"broilerFemale","Ranger Premium",19,0.56
+"broilerFemale","Ranger Premium",20,0.605
+"broilerFemale","Ranger Premium",21,0.652
+"broilerFemale","Ranger Premium",22,0.701
+"broilerFemale","Ranger Premium",23,0.75
+"broilerFemale","Ranger Premium",24,0.801
+"broilerFemale","Ranger Premium",25,0.853
+"broilerFemale","Ranger Premium",26,0.906
+"broilerFemale","Ranger Premium",27,0.96
+"broilerFemale","Ranger Premium",28,1.014
+"broilerFemale","Ranger Premium",29,1.07
+"broilerFemale","Ranger Premium",30,1.126
+"broilerFemale","Ranger Premium",31,1.182
+"broilerFemale","Ranger Premium",32,1.239
+"broilerFemale","Ranger Premium",33,1.296
+"broilerFemale","Ranger Premium",34,1.354
+"broilerFemale","Ranger Premium",35,1.412
+"broilerFemale","Ranger Premium",36,1.469
+"broilerFemale","Ranger Premium",37,1.527
+"broilerFemale","Ranger Premium",38,1.585
+"broilerFemale","Ranger Premium",39,1.643
+"broilerFemale","Ranger Premium",40,1.7
+"broilerFemale","Ranger Premium",41,1.757
+"broilerFemale","Ranger Premium",42,1.814
+"broilerFemale","Ranger Premium",43,1.87
+"broilerFemale","Ranger Premium",44,1.926
+"broilerFemale","Ranger Premium",45,1.982
+"broilerFemale","Ranger Premium",46,2.037
+"broilerFemale","Ranger Premium",47,2.091
+"broilerFemale","Ranger Premium",48,2.145
+"broilerFemale","Ranger Premium",49,2.198
+"broilerFemale","Ranger Premium",50,2.251
+"broilerFemale","Ranger Premium",51,2.302
+"broilerFemale","Ranger Premium",52,2.353
+"broilerFemale","Ranger Premium",53,2.404
+"broilerFemale","Ranger Premium",54,2.453
+"broilerFemale","Ranger Premium",55,2.502
+"broilerFemale","Ranger Premium",56,2.55
+"broilerFemale","Ranger Premium",57,2.597
+"broilerFemale","Ranger Premium",58,2.643
+"broilerFemale","Ranger Premium",59,2.689
+"broilerFemale","Ranger Premium",60,2.733
+"broilerFemale","Ranger Premium",61,2.777
+"broilerFemale","Ranger Premium",62,2.82
+"broilerFemale","Ranger Premium",63,2.862
+"broilerFemale","Ranger Premium",64,2.903
+"broilerFemale","Ranger Premium",65,2.943
+"broilerFemale","Ranger Premium",66,2.982
+"broilerFemale","Ranger Premium",67,3.021
+"broilerFemale","Ranger Premium",68,3.058
+"broilerFemale","Ranger Premium",69,3.095
+"broilerFemale","Ranger Premium",70,3.131
+"broilerFemale","Rowan 708",0,0.04
+"broilerFemale","Rowan 708",1,0.054
+"broilerFemale","Rowan 708",2,0.068
+"broilerFemale","Rowan 708",3,0.084
+"broilerFemale","Rowan 708",4,0.101
+"broilerFemale","Rowan 708",5,0.12
+"broilerFemale","Rowan 708",6,0.141
+"broilerFemale","Rowan 708",7,0.165
+"broilerFemale","Rowan 708",8,0.19
+"broilerFemale","Rowan 708",9,0.217
+"broilerFemale","Rowan 708",10,0.247
+"broilerFemale","Rowan 708",11,0.279
+"broilerFemale","Rowan 708",12,0.313
+"broilerFemale","Rowan 708",13,0.348
+"broilerFemale","Rowan 708",14,0.386
+"broilerFemale","Rowan 708",15,0.426
+"broilerFemale","Rowan 708",16,0.468
+"broilerFemale","Rowan 708",17,0.512
+"broilerFemale","Rowan 708",18,0.558
+"broilerFemale","Rowan 708",19,0.606
+"broilerFemale","Rowan 708",20,0.655
+"broilerFemale","Rowan 708",21,0.706
+"broilerFemale","Rowan 708",22,0.758
+"broilerFemale","Rowan 708",23,0.812
+"broilerFemale","Rowan 708",24,0.867
+"broilerFemale","Rowan 708",25,0.923
+"broilerFemale","Rowan 708",26,0.98
+"broilerFemale","Rowan 708",27,1.038
+"broilerFemale","Rowan 708",28,1.097
+"broilerFemale","Rowan 708",29,1.157
+"broilerFemale","Rowan 708",30,1.218
+"broilerFemale","Rowan 708",31,1.279
+"broilerFemale","Rowan 708",32,1.34
+"broilerFemale","Rowan 708",33,1.402
+"broilerFemale","Rowan 708",34,1.464
+"broilerFemale","Rowan 708",35,1.527
+"broilerFemale","Rowan 708",36,1.589
+"broilerFemale","Rowan 708",37,1.652
+"broilerFemale","Rowan 708",38,1.714
+"broilerFemale","Rowan 708",39,1.777
+"broilerFemale","Rowan 708",40,1.839
+"broilerFemale","Rowan 708",41,1.901
+"broilerFemale","Rowan 708",42,1.962
+"broilerFemale","Rowan 708",43,2.023
+"broilerFemale","Rowan 708",44,2.084
+"broilerFemale","Rowan 708",45,2.144
+"broilerFemale","Rowan 708",46,2.203
+"broilerFemale","Rowan 708",47,2.262
+"broilerFemale","Rowan 708",48,2.32
+"broilerFemale","Rowan 708",49,2.378
+"broilerFemale","Rowan 708",50,2.434
+"broilerFemale","Rowan 708",51,2.49
+"broilerFemale","Rowan 708",52,2.546
+"broilerFemale","Rowan 708",53,2.6
+"broilerFemale","Rowan 708",54,2.654
+"broilerFemale","Rowan 708",55,2.706
+"broilerFemale","Rowan 708",56,2.758
+"broilerFemale","Rowan 708",57,2.809
+"broilerFemale","Rowan 708",58,2.859
+"broilerFemale","Rowan 708",59,2.908
+"broilerFemale","Rowan 708",60,2.956
+"broilerFemale","Rowan 708",61,3.003
+"broilerFemale","Rowan 708",62,3.05
+"broilerFemale","Rowan 708",63,3.095
+"broilerFemale","Rowan 708",64,3.14
+"broilerFemale","Rowan 708",65,3.183
+"broilerFemale","Rowan 708",66,3.226
+"broilerFemale","Rowan 708",67,3.267
+"broilerFemale","Rowan 708",68,3.308
+"broilerFemale","Rowan 708",69,3.348
+"broilerFemale","Rowan 708",70,3.387
+"broilerFemale","Cobb 500",0,0.042
+"broilerFemale","Cobb 500",1,0.054
+"broilerFemale","Cobb 500",2,0.07
+"broilerFemale","Cobb 500",3,0.088
+"broilerFemale","Cobb 500",4,0.11
+"broilerFemale","Cobb 500",5,0.135
+"broilerFemale","Cobb 500",6,0.165
+"broilerFemale","Cobb 500",7,0.199
+"broilerFemale","Cobb 500",8,0.236
+"broilerFemale","Cobb 500",9,0.276
+"broilerFemale","Cobb 500",10,0.32
+"broilerFemale","Cobb 500",11,0.369
+"broilerFemale","Cobb 500",12,0.421
+"broilerFemale","Cobb 500",13,0.478
+"broilerFemale","Cobb 500",14,0.537
+"broilerFemale","Cobb 500",15,0.601
+"broilerFemale","Cobb 500",16,0.667
+"broilerFemale","Cobb 500",17,0.737
+"broilerFemale","Cobb 500",18,0.81
+"broilerFemale","Cobb 500",19,0.885
+"broilerFemale","Cobb 500",20,0.963
+"broilerFemale","Cobb 500",21,1.043
+"broilerFemale","Cobb 500",22,1.126
+"broilerFemale","Cobb 500",23,1.21
+"broilerFemale","Cobb 500",24,1.297
+"broilerFemale","Cobb 500",25,1.386
+"broilerFemale","Cobb 500",26,1.477
+"broilerFemale","Cobb 500",27,1.569
+"broilerFemale","Cobb 500",28,1.662
+"broilerFemale","Cobb 500",29,1.757
+"broilerFemale","Cobb 500",30,1.853
+"broilerFemale","Cobb 500",31,1.951
+"broilerFemale","Cobb 500",32,2.049
+"broilerFemale","Cobb 500",33,2.148
+"broilerFemale","Cobb 500",34,2.248
+"broilerFemale","Cobb 500",35,2.348
+"broilerFemale","Cobb 500",36,2.448
+"broilerFemale","Cobb 500",37,2.549
+"broilerFemale","Cobb 500",38,2.65
+"broilerFemale","Cobb 500",39,2.751
+"broilerFemale","Cobb 500",40,2.852
+"broilerFemale","Cobb 500",41,2.952
+"broilerFemale","Cobb 500",42,3.052
+"broilerFemale","Cobb 500",43,3.151
+"broilerFemale","Cobb 500",44,3.25
+"broilerFemale","Cobb 500",45,3.348
+"broilerFemale","Cobb 500",46,3.445
+"broilerFemale","Cobb 500",47,3.54
+"broilerFemale","Cobb 500",48,3.636
+"broilerFemale","Cobb 500",49,3.728
+"broilerFemale","Cobb 500",50,3.819
+"broilerFemale","Cobb 500",51,3.909
+"broilerFemale","Cobb 500",52,3.997
+"broilerFemale","Cobb 500",53,4.083
+"broilerFemale","Cobb 500",54,4.167
+"broilerFemale","Cobb 500",55,4.249
+"broilerFemale","Cobb 500",56,4.329
+"broilerFemale","Arbor Acres Plus",0,0.044
+"broilerFemale","Arbor Acres Plus",1,0.062
+"broilerFemale","Arbor Acres Plus",2,0.08
+"broilerFemale","Arbor Acres Plus",3,0.1
+"broilerFemale","Arbor Acres Plus",4,0.123
+"broilerFemale","Arbor Acres Plus",5,0.149
+"broilerFemale","Arbor Acres Plus",6,0.178
+"broilerFemale","Arbor Acres Plus",7,0.21
+"broilerFemale","Arbor Acres Plus",8,0.244
+"broilerFemale","Arbor Acres Plus",9,0.282
+"broilerFemale","Arbor Acres Plus",10,0.323
+"broilerFemale","Arbor Acres Plus",11,0.367
+"broilerFemale","Arbor Acres Plus",12,0.415
+"broilerFemale","Arbor Acres Plus",13,0.465
+"broilerFemale","Arbor Acres Plus",14,0.519
+"broilerFemale","Arbor Acres Plus",15,0.575
+"broilerFemale","Arbor Acres Plus",16,0.634
+"broilerFemale","Arbor Acres Plus",17,0.697
+"broilerFemale","Arbor Acres Plus",18,0.762
+"broilerFemale","Arbor Acres Plus",19,0.829
+"broilerFemale","Arbor Acres Plus",20,0.899
+"broilerFemale","Arbor Acres Plus",21,0.972
+"broilerFemale","Arbor Acres Plus",22,1.046
+"broilerFemale","Arbor Acres Plus",23,1.123
+"broilerFemale","Arbor Acres Plus",24,1.201
+"broilerFemale","Arbor Acres Plus",25,1.281
+"broilerFemale","Arbor Acres Plus",26,1.363
+"broilerFemale","Arbor Acres Plus",27,1.446
+"broilerFemale","Arbor Acres Plus",28,1.53
+"broilerFemale","Arbor Acres Plus",29,1.616
+"broilerFemale","Arbor Acres Plus",30,1.702
+"broilerFemale","Arbor Acres Plus",31,1.789
+"broilerFemale","Arbor Acres Plus",32,1.877
+"broilerFemale","Arbor Acres Plus",33,1.965
+"broilerFemale","Arbor Acres Plus",34,2.053
+"broilerFemale","Arbor Acres Plus",35,2.142
+"broilerFemale","Arbor Acres Plus",36,2.231
+"broilerFemale","Arbor Acres Plus",37,2.319
+"broilerFemale","Arbor Acres Plus",38,2.408
+"broilerFemale","Arbor Acres Plus",39,2.496
+"broilerFemale","Arbor Acres Plus",40,2.584
+"broilerFemale","Arbor Acres Plus",41,2.671
+"broilerFemale","Arbor Acres Plus",42,2.758
+"broilerFemale","Arbor Acres Plus",43,2.844
+"broilerFemale","Arbor Acres Plus",44,2.929
+"broilerFemale","Arbor Acres Plus",45,3.013
+"broilerFemale","Arbor Acres Plus",46,3.097
+"broilerFemale","Arbor Acres Plus",47,3.18
+"broilerFemale","Arbor Acres Plus",48,3.261
+"broilerFemale","Arbor Acres Plus",49,3.342
+"broilerFemale","Arbor Acres Plus",50,3.421
+"broilerFemale","Arbor Acres Plus",51,3.499
+"broilerFemale","Arbor Acres Plus",52,3.576
+"broilerFemale","Arbor Acres Plus",53,3.652
+"broilerFemale","Arbor Acres Plus",54,3.727
+"broilerFemale","Arbor Acres Plus",55,3.8
+"broilerFemale","Arbor Acres Plus",56,3.872
+"sheep","Konya Merino M",1,5.4
+"sheep","Konya Merino M",30.54,11.1
+"sheep","Konya Merino M",60.4,17.3
+"sheep","Konya Merino M",90.36,22.1
+"sheep","Konya Merino M",120.96,26.8
+"sheep","Konya Merino M",150.92,32.8
+"sheep","Konya Merino M",180.57,35.8
+"sheep","Konya Merino M",210.54,38.8
+"sheep","Konya Merino M",240.39,41
+"sheep","Konya Merino M",270.15,44.9
+"sheep","Konya Merino M",300.11,48.5
+"sheep","Konya Merino M",330.08,52.6
+"sheep","Konya Merino M",360.67,56.7
+"sheep","Konya Merino M",390.32,59.8
+"sheep","Konya Merino M",420.28,61.9
+"sheep","Konya Merino M",450.14,64.5
+"sheep","Konya Merino M",480.11,65.7
+"sheep","Konya Merino F",1,4.3
+"sheep","Konya Merino F",30.54,9.6
+"sheep","Konya Merino F",60.4,14.7
+"sheep","Konya Merino F",90.36,19.1
+"sheep","Konya Merino F",120.96,22.9
+"sheep","Konya Merino F",150.92,28.3
+"sheep","Konya Merino F",180.57,30.1
+"sheep","Konya Merino F",210.54,32.9
+"sheep","Konya Merino F",240.39,35.1
+"sheep","Konya Merino F",270.15,37.5
+"sheep","Konya Merino F",300.11,40.3
+"sheep","Konya Merino F",330.08,43.4
+"sheep","Konya Merino F",360.67,46
+"sheep","Konya Merino F",390.32,48.1
+"sheep","Konya Merino F",420.28,49.9
+"sheep","Konya Merino F",450.14,50.8
+"sheep","Konya Merino F",480.11,51.1
+"sheep","Spanish Merino",2.06,3.33
+"sheep","Spanish Merino",2.9,4.49
+"sheep","Spanish Merino",4.03,5.38
+"sheep","Spanish Merino",5.01,5.38
+"sheep","Spanish Merino",6.09,5.21
+"sheep","Spanish Merino",6.97,5.87
+"sheep","Spanish Merino",8.05,5.82
+"sheep","Spanish Merino",9.13,6.26
+"sheep","Spanish Merino",10.02,6.04
+"sheep","Spanish Merino",11.05,6.65
+"sheep","Spanish Merino",12.03,6.59
+"sheep","Spanish Merino",13.06,6.59
+"sheep","Spanish Merino",13.99,7.14
+"sheep","Spanish Merino",15.07,7.09
+"sheep","Spanish Merino",16.15,7.31
+"sheep","Spanish Merino",17.04,7.48
+"sheep","Spanish Merino",18.02,7.86
+"sheep","Spanish Merino",18.95,8.14
+"sheep","Spanish Merino",20.08,8.14
+"sheep","Spanish Merino",20.97,8.53
+"sheep","Spanish Merino",22.05,8.53
+"sheep","Spanish Merino",23.13,9.02
+"sheep","Spanish Merino",24.01,9.02
+"sheep","Spanish Merino",25.09,9.13
+"sheep","Spanish Merino",25.83,9.41
+"sheep","Spanish Merino",27.05,9.52
+"sheep","Spanish Merino",27.84,9.63
+"sheep","Spanish Merino",29.02,10.24
+"sheep","Spanish Merino",30.15,10.35
+"sheep","Spanish Merino",30.98,10.68
+"sheep","Spanish Merino",32.06,10.85
+"sheep","Spanish Merino",33.09,11.01
+"sheep","Spanish Merino",34.08,11.24
+"sheep","Spanish Merino",34.91,11.73
+"sheep","Spanish Merino",35.99,11.68
+"sheep","Spanish Merino",37.12,12.01
+"sheep","Spanish Merino",38.05,12.29
+"sheep","Spanish Merino",39.13,12.67
+"sheep","Spanish Merino",40.02,12.84
+"sheep","Spanish Merino",41.1,13.28
+"sheep","Spanish Merino",41.93,13.28
+"sheep","Spanish Merino",43.06,13.67
+"sheep","Spanish Merino",44.24,13.95
+"sheep","Spanish Merino",45.02,14.17
+"sheep","Spanish Merino",46.2,14.33
+"sheep","Spanish Merino",46.94,14.78
+"sheep","Spanish Merino",48.12,14.83
+"sheep","Spanish Merino",48.85,15.16
+"sheep","Spanish Merino",50.13,15.55
+"sheep","Spanish Merino",51.01,15.61
+"sheep","Spanish Merino",52,15.94
+"sheep","Spanish Merino",53.08,16.21
+"sheep","Spanish Merino",53.96,16.55
+"sheep","Spanish Merino",55.04,16.99
+"sheep","Spanish Merino",56.02,17.27
+"sheep","Spanish Merino",57.15,17.43
+"sheep","Spanish Merino",57.94,17.65
+"sheep","Spanish Merino",58.97,18.04
+"sheep","Spanish Merino",60.1,18.32
+"sheep","Spanish Merino",61.03,18.43
+"sheep","Spanish Merino",62.11,18.65
+"sheep","Spanish Merino",63.04,19.09
+"sheep","Spanish Merino",64.08,19.31
+"sheep","Spanish Merino",65.06,19.76
+"sheep","Spanish Merino",66.04,19.92
+"sheep","Spanish Merino",67.02,20.09
+"sheep","Spanish Merino",67.95,20.2
+"sheep","Spanish Merino",69.03,20.75
+"sheep","Spanish Merino",69.92,20.92
+"sheep","Spanish Merino",71.1,21.36
+"sheep","Spanish Merino",71.98,21.8
+"sheep","Spanish Merino",73.06,21.91
+"sheep","Spanish Merino",74.19,21.97
+"sheep","Spanish Merino",75.07,22.13
+"sheep","Spanish Merino",76.1,22.8
+"sheep","Spanish Merino",76.94,22.97
+"sheep","Spanish Merino",78.17,23.24
+"sheep","Spanish Merino",79.1,22.96
+"sheep","Spanish Merino",80.08,23.24
+"sheep","Spanish Merino",81.21,23.91
+"sheep","Spanish Merino",82.05,24.18
+"sheep","Spanish Merino",83.18,23.41
+"sheep","Spanish Merino",83.91,24.9
+"sheep","Spanish Merino",85.09,24.62
+"sheep","Spanish Merino",86.02,25.07
+"sheep","Spanish Merino",87,25.45
+"sheep","Spanish Merino",88.18,24.95
+"sheep","Spanish Merino",89.07,25.68
+"sheep","Spanish Merino",90.29,25.67
+"sheep","Spanish Merino",90.98,25.06
+"sheep","Spanish Merino",92.11,26.06
+"sheep","Improved Valachian",0,4.78
+"sheep","Improved Valachian",7,8.51
+"sheep","Improved Valachian",14,9.55
+"sheep","Improved Valachian",21,10.62
+"sheep","Improved Valachian",28,11.85
+"sheep","Improved Valachian",35,14.06
+"sheep","Improved Valachian",42,15.73
+"sheep","Improved Valachian",49,16.76
+"sheep","Improved Valachian",56,19.88
+"sheep","Improved Valachian",63,22.37
+"sheep","Lacaune",0,4.18
+"sheep","Lacaune",7,8.05
+"sheep","Lacaune",14,10.03
+"sheep","Lacaune",21,10.81
+"sheep","Lacaune",28,12.13
+"sheep","Lacaune",35,15.59
+"sheep","Lacaune",42,16.78
+"sheep","Lacaune",49,18.68
+"sheep","Lacaune",56,21.02
+"sheep","Lacaune",63,21.8
+"sheep","Tsigai",0,4.91
+"sheep","Tsigai",7,6.59
+"sheep","Tsigai",14,7.84
+"sheep","Tsigai",21,9.88
+"sheep","Tsigai",28,11.61
+"sheep","Tsigai",35,13.63
+"sheep","Tsigai",42,15.11
+"sheep","Tsigai",49,16.28
+"sheep","Tsigai",56,18.29
+"sheep","Karagouniko M",0,4.82
+"sheep","Karagouniko M",45,18.05
+"sheep","Karagouniko M",90,26.64
+"sheep","Karagouniko M",135,31.54
+"sheep","Karagouniko M",180,36.97
+"sheep","Karagouniko M",225,43.98
+"sheep","Karagouniko M",270,61.06
+"sheep","Karagouniko M",315,57.81
+"sheep","Karagouniko M",360,71.92
+"sheep","Karagouniko M",405,71.92
+"sheep","Karagouniko M",450,78.75
+"sheep","Karagouniko M",495,89.17
+"sheep","Karagouniko F",0,4.5
+"sheep","Karagouniko F",45,12.3
+"sheep","Karagouniko F",90,23.04
+"sheep","Karagouniko F",135,22.83
+"sheep","Karagouniko F",180,32.53
+"sheep","Karagouniko F",225,38.01
+"sheep","Karagouniko F",270,35.06
+"sheep","Karagouniko F",315,47.35
+"sheep","Karagouniko F",360,49.88
+"sheep","Karagouniko F",405,59.65
+"sheep","Karagouniko F",450,63.23
+"sheep","Karagouniko F",495,71.31
+"sheep","Manchega",0.07,4.2
+"sheep","Manchega",7.34,5.4
+"sheep","Manchega",14.28,7.2
+"sheep","Manchega",21.41,9.6
+"sheep","Manchega",28.35,11.4
+"sheep","Manchega",35.31,13.8
+"sheep","Manchega",42.41,15
+"sheep","Manchega",49.53,17.4
+"sheep","Manchega",56.01,20.4
+"sheep","Manchega",63.11,21.6
+"sheep","Manchega",69.96,27
+"sheep","Manchega",77.22,27.6
+"sheep","Manchega",84.18,30.6
+"sheep","Manchega",91.1,30.6
+"sheep","Manchega",98.36,31.8
+"sheep","Manchega",105.3,32.4
+"sheep","Manchega",112.58,34.8
+"sheep","Manchega",119.36,36
+"sheep","Manchega",126.6,35.4
+"sheep","Manchega",133.52,36
+"sheep","Manchega",140.66,39.6
+"sheep","Manchega",147.91,39
+"sheep","Manchega",154.65,38.4
+"sheep","Manchega",161.89,37.8
+"sheep","Manchega",168.98,38.4
+"sheep","Manchega",175.76,39.6
+"sheep","Manchega",182.83,39
+"sheep","Manchega",190.07,38.4
+"sheep","Manchega",197.03,40.8
+"sheep","Manchega",204.12,41.4
+"sheep","Manchega",211.04,41.4
+"sheep","Manchega",218.13,42
+"sheep","Manchega",225.22,42.6
+"sheep","Manchega",232.31,42.6
+"sheep","Manchega",239.28,45.6
+"sheep","Manchega",252.77,44.4
+"sheep","Manchega",266.94,44.4
+"sheep","Manchega",281.47,46.8
+"sheep","Manchega",290.58,49.2
+"sheep","Manchega",296.84,49.8
+"sheep","Manchega",310.21,51
+"sheep","Manchega",324.05,51.6
+"sheep","Manchega",337.92,53.4
+"sheep","Manchega",360.02,54.6
+"sheep","Manchega",373.09,58.2

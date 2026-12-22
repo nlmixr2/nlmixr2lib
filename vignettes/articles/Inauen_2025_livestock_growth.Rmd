@@ -1,0 +1,451 @@
+---
+title: "Livestock body-weight growth curves for PBTK (Inauen 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Livestock body-weight growth curves for PBTK (Inauen 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 6)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui1 <- rxode2::rxode(readModelDb("Inauen_2025_richardsGrowth_beefCattle"))
+cat("* Citation: ", ui1$reference, "\n", sep = "")
+cat("* Article (open access, PMC12794480): <https://doi.org/10.1186/s12917-025-04982-8>\n")
+```
+
+Inauen 2025 is not a drug model. It supplies the **growth layer** for
+physiologically-based toxicokinetic (PBTK) models of food-producing animals:
+in a long-term exposure study the animal grows, its tissue volumes increase and
+residue concentrations are diluted, so a PBTK model needs body weight as a
+function of age. The authors collected breed-mean body weights of beef cattle,
+dairy cattle, laying hens, broiler chickens and sheep from the literature and
+from producers' performance sheets, and fitted five members of the Richards
+family of growth curves to the pooled data of each species with `nlme::gnls()`.
+All five share the unified Richards parameterisation (Table 2), in which
+`A` is the mature weight, `W0` the weight at age 0, `kU` the maximal growth
+rate relative to `A` and `d` the shape parameter that places the inflection
+point:
+
+$$
+W(t) = A\left(1 + \left(\left(\tfrac{W_0}{A}\right)^{1-d} - 1\right)
+  \exp\!\left(-\frac{k_U\,t}{d^{d/(1-d)}}\right)\right)^{1/(1-d)}
+$$
+
+| Curve | `d` | Weight `W(t)` (Table 2) |
+|---|---|---|
+| Richards | estimated | as above |
+| West | 3/4 | `A * (1 + ((W0/A)^(1/4) - 1) * exp(-64/27 * kU * t))^4` |
+| Von Bertalanffy | 2/3 | `A * (1 + ((W0/A)^(1/3) - 1) * exp(-9/4 * kU * t))^3` |
+| Monomolecular | 0 | `A + (W0 - A) * exp(-kU * t)` |
+| Gompertz | limit d -> 1 | `A * (W0/A)^exp(-e * kU * t)` |
+
+The paper does not choose one curve per species: it reports every converged
+pooled fit (Table 3) and leaves the choice to the modeller ("whether a curve
+model is chosen due to mechanistic or statistical considerations is up to the
+modeler", Conclusions). Each converged pooled fit is therefore its own model
+file, 27 in all. The Richards fit did not converge in sheep and the
+Monomolecular fit did not converge in either broiler sex (Table 3, "NA"), so
+those combinations do not exist.
+
+```{r model-list}
+strata <- c("beefCattle", "dairyCattle", "layingHen", "broilerMale", "broilerFemale", "sheep")
+curveStems <- c(
+  Richards = "richardsGrowth", West = "westGrowth",
+  VonBertalanffy = "vonBertalanffyGrowth", Monomolecular = "monomolecularGrowth",
+  Gompertz = "gompertzGrowth"
+)
+models <- expand.grid(curve = names(curveStems), stratum = strata, stringsAsFactors = FALSE) |>
+  mutate(name = paste0("Inauen_2025_", curveStems[curve], "_", stratum)) |>
+  filter(name %in% modeldb$name)
+nrow(models)
+stopifnot(nrow(models) == 27)
+```
+
+Using one of the curves inside a PBTK model is a matter of replacing a fixed
+body weight with `bw` from the growth model, for example
+`readModelDb("Inauen_2025_vonBertalanffyGrowth_dairyCattle")`, whose `model()`
+block can be copied into the PBTK model with `time` read as age in days.
+
+# Population
+
+```{r population, echo = FALSE}
+popTab <- do.call(rbind, lapply(strata, function(s) {
+  nm <- models$name[models$stratum == s][1]
+  pp <- rxode2::rxode(readModelDb(nm))$population
+  data.frame(
+    Species = pp$species, Breeds = pp$n_breeds, Observations = pp$n_observations,
+    Ages = pp$age_range, Weights = pp$weight_range
+  )
+}))
+kable(popTab, caption = "Pooled data sets behind each species' fits (Table 1 of Inauen 2025).")
+```
+
+The data are breed means, not individual animals, so the fits carry no
+between-animal variability. Beef cattle and sheep pool male, female and
+mixed-sex groups; dairy cattle and laying hens are female; broilers were fitted
+separately by sex. Jersey dairy cattle and White Leghorn hens were fitted
+separately from the pooled models, dairy-cattle data were truncated at 800 days
+and sheep data at 500 days (Methods, Data). The deposited raw data (Additional
+file 2, CC BY 4.0) are shipped with this article as
+`data/Inauen_2025_livestock_growth.csv` and are used below to check the
+models against the paper's fit statistics.
+
+```{r data}
+obs <- read.csv("data/Inauen_2025_livestock_growth.csv")
+pooled <- obs |>
+  filter(
+    !(stratum == "dairyCattle" & (breed == "Jersey" | time_days > 800)),
+    !(stratum == "layingHen" & breed == "White Leghorn"),
+    !(stratum == "sheep" & time_days > 500)
+  )
+count(pooled, stratum)
+```
+
+The counts reproduce Table 1 for beef cattle (231), dairy cattle (133) and
+laying hens (1978); the broiler sheets hold 398 rows per sex (796 in total, as
+in Table 1). The sheep sheet holds 223 rows, against the 241 printed in
+Table 1.
+
+# Source trace
+
+| Element | Source |
+|---|---|
+| Unified Richards weight equation | Methods, Growth models (equation 1); Table 2 row 'Richards' |
+| West, Von Bertalanffy, Monomolecular, Gompertz weight equations | Table 2, column 'Weight W(t)' |
+| Growth-rate equations used in the derivative check | Table 2, column 'Growth rate W'(t)' |
+| `lbwmax` (A), `bw0` (W0), `lku` (kU), `dshape` (d) | Table 3, one row per species and curve |
+| `propSd` (sigma), `powExp` (theta) | Table 3 columns sigma and theta; variance function in Methods, Fitting and Additional file 1, 'Pooled model' |
+| Fit RMSE used in the data check | Table 3, column RMSE |
+| Inflection locations | Table 2 column 'Inflection %A'; Results text for the Richards fits |
+| Universal-curve RMSEs | Results, Universal comparison; Figure 8 |
+| Raw data | Additional file 2 |
+
+Every `ini()` value carries a trailing comment naming its Table 3 row.
+
+```{r param-table, echo = FALSE}
+parTab <- do.call(rbind, lapply(seq_len(nrow(models)), function(i) {
+  ui <- rxode2::rxode(readModelDb(models$name[i]))
+  th <- setNames(ui$iniDf$est, ui$iniDf$name)
+  data.frame(
+    Species = models$stratum[i], Curve = models$curve[i],
+    A = signif(exp(th[["lbwmax"]]), 5), W0 = th[["bw0"]],
+    kU_per_1000_day = signif(exp(th[["lku"]]) * 1000, 4),
+    d = if ("dshape" %in% names(th)) th[["dshape"]] else NA_real_,
+    sigma = th[["propSd"]], theta = th[["powExp"]]
+  )
+}))
+parTab |>
+  rename("kU (1e-3/day)" = kU_per_1000_day, "A (kg)" = A, "W0 (kg)" = W0) |>
+  kable(caption = "Packaged parameter values (Table 3 of Inauen 2025).")
+```
+
+# Simulation
+
+Every model is solved once, with the residual error removed, on a grid that
+holds both a fine age grid and every observed age of its species.
+
+```{r solve}
+gridEnd <- c(
+  beefCattle = 3000, dairyCattle = 3000, sheep = 1500,
+  layingHen = 700, broilerMale = 300, broilerFemale = 300
+)
+gridStep <- c(
+  beefCattle = 0.5, dairyCattle = 0.5, sheep = 0.25,
+  layingHen = 0.05, broilerMale = 0.02, broilerFemale = 0.02
+)
+solveOne <- function(name, stratum) {
+  # rounding to 6 decimals makes grid ages and observed ages identical doubles
+  times <- sort(unique(round(c(
+    seq(0, gridEnd[[stratum]], by = gridStep[[stratum]]),
+    pooled$time_days[pooled$stratum == stratum]
+  ), 6)))
+  mod <- rxode2::zeroRe(readModelDb(name))
+  out <- rxode2::rxSolve(mod, rxode2::et(times), returnType = "data.frame")
+  data.frame(name = name, time = out$time, bw = out$bw)
+}
+sims <- do.call(rbind, Map(solveOne, models$name, models$stratum)) |>
+  left_join(models, by = "name")
+```
+
+## Pooled fits against the data
+
+Replicates panel A of Figures 1 to 6 of Inauen 2025: each species' pooled
+data with the fitted curves over the observed age range.
+
+```{r fig-pooled, fig.height = 8}
+spanAge <- pooled |>
+  group_by(stratum) |>
+  summarise(tmax = max(time_days))
+simPlot <- sims |>
+  inner_join(spanAge, by = "stratum") |>
+  filter(time <= tmax)
+ggplot() +
+  geom_point(data = pooled, aes(time_days, bw_kg), colour = "grey60", size = 0.6) +
+  geom_line(data = simPlot, aes(time, bw, linetype = curve, colour = curve)) +
+  facet_wrap(~stratum, scales = "free", ncol = 2) +
+  labs(x = "Age (days)", y = "Body weight (kg)", colour = "Curve", linetype = "Curve") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Validation
+
+There is no drug, so PKNCA does not apply. The checks are instead that the
+model files return the published equations and reproduce the published fit
+statistics on the published data.
+
+## 1. Weight at age 0 and the mature weight
+
+```{r check-limits}
+lim <- sims |>
+  group_by(name, stratum, curve) |>
+  summarise(w0Model = bw[time == 0], wEnd = bw[which.max(time)], .groups = "drop") |>
+  left_join(parTab |> rename(stratum = Species, curve = Curve), by = c("stratum", "curve"))
+stopifnot(
+  all(abs(lim$w0Model - lim$W0) < 1e-6),
+  # Monomolecular cattle curves have kU of 0.4 to 0.7e-3/day and are still
+  # rising at 3000 days, so the asymptote is checked on the other curves only.
+  all(abs(lim$wEnd / lim$A - 1)[lim$curve != "Monomolecular"] < 0.02)
+)
+```
+
+## 2. The growth rate matches the printed derivative (Table 2)
+
+Table 2 prints, next to each weight equation, its growth rate `W'(t)` as a
+function of `W(t)`. A central finite difference of each model's `bw` must
+match that printed growth rate evaluated at the model's own `bw`. This checks
+each closed form against an independently printed equation.
+
+```{r check-derivative}
+growthRate <- function(curve, w, A, ku, d) {
+  switch(curve,
+    Richards = ku / ((1 - d) * d^(d / (1 - d))) * (A^(1 - d) * w^d - w),
+    West = 256 / 27 * ku * (A^(1 / 4) * w^(3 / 4) - w),
+    VonBertalanffy = 27 / 4 * ku * (A^(1 / 3) * w^(2 / 3) - w),
+    Monomolecular = ku * (A - w),
+    Gompertz = exp(1) * ku * w * log(A / w)
+  )
+}
+deriv <- sims |>
+  group_by(name, stratum, curve) |>
+  arrange(time, .by_group = TRUE) |>
+  # the fine grid is evenly spaced; drop the observed ages that sit between grid points
+  filter(abs(time / gridStep[stratum] - round(time / gridStep[stratum])) < 1e-6) |>
+  mutate(dW = (lead(bw) - lag(bw)) / (lead(time) - lag(time))) |>
+  filter(!is.na(dW), bw > 0) |>
+  ungroup() |>
+  left_join(parTab |> rename(stratum = Species, curve = Curve), by = c("stratum", "curve")) |>
+  group_by(name) |>
+  mutate(printed = growthRate(curve[1], bw, A[1], kU_per_1000_day[1] / 1000, d[1])) |>
+  ungroup()
+derivErr <- deriv |>
+  group_by(name) |>
+  summarise(maxRelErr = max(abs(dW - printed)) / max(abs(printed)))
+stopifnot(all(derivErr$maxRelErr < 1e-4))
+max(derivErr$maxRelErr)
+```
+
+## 3. Inflection point and maximal growth rate
+
+In the unified parameterisation the inflection point lies at
+`W = A * d^(1/(1-d))` and the growth rate there is `kU * A` (Methods). The
+location is printed in Table 2 for the named curves and in the Results for
+each Richards fit; it is read off each model's numerical growth-rate maximum
+below. The Monomolecular curve has no inflection point.
+
+```{r check-inflection}
+printedInfl <- tribble(
+  ~stratum, ~curve, ~printedPct,
+  "beefCattle", "Richards", 30.2,
+  "dairyCattle", "Richards", 24.4,
+  "layingHen", "Richards", 55.7,
+  "broilerMale", "Richards", 32.8,
+  "broilerFemale", "Richards", 32.1
+)
+infl <- deriv |>
+  filter(curve != "Monomolecular") |>
+  group_by(name, stratum, curve) |>
+  slice_max(dW, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  transmute(
+    stratum, curve,
+    modelPct = 100 * bw / A,
+    rateRatio = dW / (kU_per_1000_day / 1000 * A)
+  ) |>
+  mutate(printedPct = case_when(
+    curve == "West" ~ 31.6,
+    curve == "VonBertalanffy" ~ 29.6,
+    curve == "Gompertz" ~ 36.8,
+    TRUE ~ NA_real_
+  )) |>
+  rows_update(printedInfl, by = c("stratum", "curve"))
+kable(infl, digits = 3)
+stopifnot(
+  all(abs(infl$modelPct - infl$printedPct) < 0.1),
+  all(abs(infl$rateRatio - 1) < 1e-3)
+)
+```
+
+## 4. Fit RMSE on the published data (Table 3)
+
+The root mean squared error of each model's prediction against the deposited
+breed means is compared with the RMSE printed in Table 3. This is an
+independent check on every transcribed value of `A`, `W0`, `kU` and `d`.
+
+```{r check-rmse}
+printedRmse <- tribble(
+  ~stratum, ~curve, ~rmsePaper,
+  "beefCattle", "Richards", 41.9, "beefCattle", "West", 41.9,
+  "beefCattle", "VonBertalanffy", 41.8, "beefCattle", "Monomolecular", 45.4,
+  "beefCattle", "Gompertz", 42.5,
+  "dairyCattle", "Richards", 20.4, "dairyCattle", "West", 21.1,
+  "dairyCattle", "VonBertalanffy", 20.9, "dairyCattle", "Monomolecular", 20.9,
+  "dairyCattle", "Gompertz", 21.9,
+  "layingHen", "Richards", 0.22, "layingHen", "West", 0.16,
+  "layingHen", "VonBertalanffy", 0.16, "layingHen", "Monomolecular", 0.18,
+  "layingHen", "Gompertz", 0.16,
+  "broilerMale", "Richards", 0.52, "broilerMale", "West", 0.48,
+  "broilerMale", "VonBertalanffy", 0.48, "broilerMale", "Gompertz", 0.52,
+  "broilerFemale", "Richards", 0.47, "broilerFemale", "West", 0.42,
+  "broilerFemale", "VonBertalanffy", 0.42, "broilerFemale", "Gompertz", 0.41,
+  "sheep", "West", 5.8, "sheep", "VonBertalanffy", 5.6,
+  "sheep", "Monomolecular", 4.6, "sheep", "Gompertz", 6.6
+)
+pred <- pooled |>
+  inner_join(sims, by = c("stratum", "time_days" = "time"), relationship = "many-to-many")
+rmse <- pred |>
+  group_by(stratum, curve) |>
+  summarise(rmseModel = sqrt(mean((bw_kg - bw)^2)), n = n(), .groups = "drop") |>
+  inner_join(printedRmse, by = c("stratum", "curve")) |>
+  mutate(pctDiff = 100 * (rmseModel / rmsePaper - 1))
+kable(rmse, digits = 3)
+stopifnot(
+  nrow(rmse) == 27,
+  all(abs(rmse$pctDiff)[!(rmse$curve == "Monomolecular" & grepl("Cattle", rmse$stratum))] < 5)
+)
+```
+
+All but two fits reproduce the printed RMSE within 5%. The two exceptions are
+the Monomolecular fits in beef and dairy cattle, whose `kU` is printed to a
+single significant figure (0.7 and 0.4 x 10^-3/day) on a curve that is very
+sensitive to it. Sweeping `kU` across the interval that rounds to the printed
+value shows that the printed RMSE is reached inside it, so the gap is rounding
+in Table 3, not a transcription error. The packaged models keep the printed
+values.
+
+```{r check-rmse-rounding}
+roundSweep <- function(name, stratum, kuPrinted) {
+  kus <- seq(kuPrinted - 0.05, kuPrinted + 0.05, by = 0.005) / 1000
+  x <- pooled[pooled$stratum == stratum, ]
+  mod <- rxode2::zeroRe(readModelDb(name))
+  out <- rxode2::rxSolve(mod,
+    params = data.frame(id = seq_along(kus), lku = log(kus)),
+    events = rxode2::et(sort(unique(x$time_days)), id = seq_along(kus)),
+    returnType = "data.frame"
+  )
+  out |>
+    inner_join(x, by = c("time" = "time_days"), relationship = "many-to-many") |>
+    group_by(id) |>
+    summarise(rmse = sqrt(mean((bw_kg - bw)^2))) |>
+    summarise(minRmse = min(rmse)) |>
+    pull(minRmse)
+}
+sweep <- tibble(
+  stratum = c("beefCattle", "dairyCattle"),
+  minRmseInRoundingInterval = c(
+    roundSweep("Inauen_2025_monomolecularGrowth_beefCattle", "beefCattle", 0.7),
+    roundSweep("Inauen_2025_monomolecularGrowth_dairyCattle", "dairyCattle", 0.4)
+  ),
+  rmsePaper = c(45.4, 20.9)
+)
+kable(sweep, digits = 2)
+stopifnot(all(sweep$minRmseInRoundingInterval <= sweep$rmsePaper * 1.01))
+```
+
+## 5. Universal dimensionless curve (Figure 8)
+
+Dividing body weight by each species' `A` puts every species on one
+dimensionless curve (Methods, Universal comparison). The RMSE of the scaled
+data around the West, Von Bertalanffy and Gompertz curves was printed as
+0.076, 0.075 and 0.082.
+
+```{r check-universal, fig.height = 4}
+univ <- pred |>
+  filter(curve %in% c("West", "VonBertalanffy", "Gompertz")) |>
+  left_join(parTab |> rename(stratum = Species, curve = Curve), by = c("stratum", "curve")) |>
+  mutate(scaledResid = (bw_kg - bw) / A)
+univRmse <- univ |>
+  group_by(curve) |>
+  summarise(rmseModel = sqrt(mean(scaledResid^2))) |>
+  mutate(rmsePaper = c(Gompertz = 0.082, VonBertalanffy = 0.075, West = 0.076)[curve])
+kable(univRmse, digits = 4)
+stopifnot(with(
+  univRmse[univRmse$curve != "Gompertz", ],
+  all(abs(rmseModel - rmsePaper) < 0.001)
+))
+ggplot(univ, aes(time_days, bw_kg / A, colour = stratum)) +
+  geom_point(size = 0.4) +
+  facet_wrap(~curve) +
+  scale_x_log10() +
+  labs(x = "Age (days, log scale)", y = "Body weight / A", colour = "Species") +
+  theme_bw()
+```
+
+The West and Von Bertalanffy values are reproduced to the printed precision.
+The Gompertz value comes out at about 0.089 instead of 0.082; see the
+assumptions and deviations.
+
+# Assumptions and deviations
+
+* **One model file per converged pooled fit.** The paper reports five curves
+  per species without selecting one, so all 27 converged pooled fits are
+  packaged. The breed-specific fits (Richd, Richbreed and the named curves fitted
+  per breed, Additional file 1 Tables 3 to 8) are not packaged; they were fitted
+  without a variance or correlation structure, have no residual-error estimates,
+  and their coefficients are printed to one or two significant figures.
+* **Residual error.** The pooled fits used the power variance function
+  `varPower()` of `gnls()`, residual SD = `sigma * |W|^theta`, which is encoded
+  as `bw ~ pow(propSd, powExp)` with `propSd = sigma` and `powExp = theta`.
+  The fits also had a continuous first-order autoregressive correlation between
+  residuals of the same breed (`corCAR1`, phi > 0.99 for every fit, Results);
+  rxode2 has no residual-correlation structure, so it is not encoded and
+  simulated residuals are independent. Simulated residuals around breed means
+  are not between-animal variability, which the paper did not estimate.
+* **Named curves are encoded in their Table 2 forms.** The West, Von
+  Bertalanffy, Monomolecular and Gompertz models use the closed forms printed in
+  Table 2, so the fixed value of `d` is built into the equation rather than
+  carried as a fixed parameter. `W0` is kept on the linear scale because the
+  Monomolecular fit in laying hens estimated a negative birth weight (-0.67 kg),
+  which the authors flagged as implausible; the model reproduces it as printed.
+* **Printed precision.** `kU` is printed in Table 3 to one decimal of
+  10^-3/day, which is one or two significant figures. This is the source of the
+  small RMSE differences in check 4 and of the two Monomolecular cattle
+  differences, which the rounding sweep explains. The `sigma` and `theta`
+  values are printed to one or two decimals.
+* **Sheep Gompertz mature weight.** The Results text gives the Gompertz `A` in
+  sheep as 56.0 kg; Table 3 prints 59.0 +/- 4.1 kg. The table value is used, and
+  it reproduces the printed RMSE of 6.6 kg (check 4).
+* **Universal Gompertz RMSE.** The scaled-data RMSE of the Gompertz curves comes
+  out about 8% above the printed 0.082, while every per-species Gompertz RMSE
+  matches Table 3 and the West and Von Bertalanffy universal RMSEs match to the
+  printed precision. The cause was not identified; the per-species fits, which
+  are what the model files encode, are confirmed by check 4.
+* **Sheep row count.** Table 1 gives 241 sheep observations; the deposited sheet
+  holds 223. The sheep RMSEs computed on the 223 rows match Table 3 to the
+  printed precision, so the deposited rows appear to be those that were fitted.
+* **Time scale.** rxode2 `time` is read as age in days since birth or hatch,
+  the unit of the fits (weekly and monthly records were converted with factors
+  7 and 30.4, Methods, Data). Laying-hen data start at day 1 and the Simmental
+  beef data at day 100, but the curves are defined from age 0.
