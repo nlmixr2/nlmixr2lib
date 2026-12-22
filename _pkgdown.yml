@@ -6450,6 +6450,8 @@ navbar:
         href: articles/Billard_1995_methoxsalen.html
       - text: "MethoxyPolyethyleneGlycolEpoetinBeta (Chanu 2010)"
         href: articles/Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.html
+      - text: "Methylmercury (Burbacher 2005)"
+        href: articles/Burbacher_2005_mercury.html
       - text: "Methylphenidate (Lyauk 2016)"
         href: articles/Lyauk_2016_methylphenidate.html
       - text: "Methylphenidate (Teuscher 2015)"
@@ -10196,6 +10198,8 @@ navbar:
         href: articles/Navid_2016_theophylline_pbpk.html
       - text: "Theophylline pediatric asthma (elDesoky 1997)"
         href: articles/elDesoky_1997_theophylline_pediatric_asthma.html
+      - text: "Thimerosal (Burbacher 2005)"
+        href: articles/Burbacher_2005_mercury.html
       - text: "Thioguanine (Bayoumy 2025)"
         href: articles/Bayoumy_2025_thioguanine.html
       - text: "Thiotepa (Brooks 2026)"
@@ -11882,6 +11886,7 @@ articles:
   - articles/Bulitta_2011_cefpirome
   - articles/Bulitta_2019_pefloxacin
   - articles/Bulitta_2024_contezolid
+  - articles/Burbacher_2005_mercury
   - articles/Burlot_2026_S65487
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir

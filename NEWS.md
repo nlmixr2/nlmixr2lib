@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Burbacher 2005 blood mercury toxicokinetics after oral methylmercury (1-compartment) and intramuscular thimerosal/ethylmercury (2-compartment) ([doi:10.1289/ehp.7712](https://doi.org/10.1289/ehp.7712)) -- infant cynomolgus monkeys (Macaca fascicularis).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
