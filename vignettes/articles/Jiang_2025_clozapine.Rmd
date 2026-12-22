@@ -1,0 +1,653 @@
+---
+title: "Clozapine (Jiang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clozapine (Jiang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Jiang_2025_clozapine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.2147/DDDT.S547878>
+
+Jiang and colleagues built a one-compartment population PK model for oral
+clozapine from routine therapeutic-drug-monitoring troughs in 29 patients with
+depression. They screened 17 concomitant medications for drug-drug interactions
+and retained one: co-administered **fluvoxamine reduces clozapine apparent oral
+clearance by 56.5%**, which the authors attribute to fluvoxamine's strong
+inhibition of CYP1A2. They then used the model to recommend weight-banded
+starting doses with and without fluvoxamine.
+
+# Population
+
+The analysis used 29 patients with depression treated at a single centre
+(Xuzhou Oriental Hospital Affiliated to Xuzhou Medical University, Jiangsu,
+China) between September 2020 and February 2025. Baseline characteristics
+(Table 1 of the source) were: 12 men / 17 women; age mean 39.16 years
+(SD 16.17), median 42.86, range 14.61-61.73; body weight mean 71.58 kg
+(SD 12.68), median 75.00, range 45.00-100.00. Concomitant medication counts
+are in Table 2; 4 of the 29 patients were taking fluvoxamine maleate tablets.
+
+Every observation is a **trough** concentration: the samples were taken
+"before the next administration, which is the value of the trough
+concentration." Clozapine was assayed by homogeneous enzyme immunoassay. The
+paper reports no administered doses, dosing frequencies or sampling times.
+
+The same information is available programmatically via the model's
+`population` metadata:
+
+```{r population}
+str(ui$population, max.level = 1)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Jiang_2025_clozapine.R`. The
+table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg, no fluvoxamine) | 21.6 L/h | Table 3 and Equation (ix); SE 11.0%, bootstrap median 21.5 [17.2, 35.9] |
+| `lvc` (V/F at 70 kg) | 140 L | Table 3 and Equation (x); SE 22.8%, bootstrap median 149 [90, 1060] |
+| `lka` (absorption rate constant) | 1.3 1/h, **fixed** | Table 3 prints "1.3 (fixed)"; Methods, Modeling, citing refs 32-33 (Shang 2014; Li 2012) |
+| `e_wt_cl` (allometric exponent, CL/F) | 0.75, **fixed** | Methods, Equation (v), citing Anderson & Holford 2008; assembled in Equation (ix) |
+| `e_wt_vc` (allometric exponent, V/F) | 1, **fixed** | Methods, Equation (v); assembled in Equation (x) |
+| `e_flu_cl` (fluvoxamine effect on CL/F) | -0.565 | Table 3 (theta_FLU), SE 9.6%, bootstrap median -0.558 [-0.822, -0.397]; assembled in Equation (ix) |
+| `etalcl` (IIV on CL/F) | 0.168 as an **SD** (variance 0.168^2) | Table 3 (omega_CL/F), SE 36.6%; scale settled in Check 4 |
+| `etalvc` (IIV on V/F) | 0.529 as an **SD** (variance 0.529^2) | Table 3 (omega_V/F), SE 21.6%; scale settled in Check 4 |
+| `propSd` (proportional residual error) | 0.218 | Table 3 (sigma_1, "residual variability, proportional error"), SE 19.9% |
+| Structural model: 1-compartment, first-order oral absorption | n/a | Methods, Modeling ("we researched the absorption phase with a one-compartment model") |
+| IIV form: `F_i = TV(F) * exp(eta_i)` | n/a | Methods, Equation (i) |
+| Residual form: `H_i = G_i + G_i * eps_1` (proportional) | n/a | Methods, Equation (iii); Table 3 footnote |
+| Categorical covariate form: `O_i = TV(O) * (1 + S * P_i)` | n/a | Methods, Equation (vii) |
+| Standard weight 70 kg | n/a | Methods, Equation (v) ("Lstd represents standard weight of 70 kg") |
+| Therapeutic range 350-800 ng/mL; toxicity threshold 1000 ng/mL | n/a | Methods, Concentration Simulation, citing refs 35-38 |
+
+The model equations are images in the published article; the values above
+were read from the typeset equations and cross-checked against Table 3.
+
+# Reconstructing the dosing regimen
+
+The paper reports simulated doses only as **mg/kg/day** and never states the
+dosing frequency, although a trough depends strongly on it. The typical
+steady-state trough at the paper's own recommended doses settles it.
+
+```{r regimen-evidence}
+th <- ui$theta
+ka <- exp(th[["lka"]]) # 1.3 1/h
+
+# Steady-state trough for a 1-compartment first-order-absorption model.
+ss_trough <- function(dose_mg, tau, cl, v, ka) {
+  kel <- cl / v
+  1000 * (dose_mg * ka) / (v * (ka - kel)) *
+    (exp(-kel * tau) / (1 - exp(-kel * tau)) -
+      exp(-ka * tau) / (1 - exp(-ka * tau)))
+}
+
+typical_cl <- function(wt, flu) {
+  exp(th[["lcl"]]) * (wt / 70)^0.75 * (1 + th[["e_flu_cl"]] * flu)
+}
+typical_v <- function(wt) exp(th[["lvc"]]) * wt / 70
+
+# Table 4: 7 mg/kg/day for 70-100 kg without fluvoxamine, and 2 mg/kg/day for
+# 70-120 kg with fluvoxamine. Evaluated at 80 kg.
+regimen <- tidyr::expand_grid(
+  case = c("no fluvoxamine, 7 mg/kg/day", "fluvoxamine, 2 mg/kg/day"),
+  tau = c(24, 12, 8)
+) |>
+  dplyr::mutate(
+    flu = as.integer(grepl("^fluvoxamine", case)),
+    daily = ifelse(flu == 1L, 2, 7) * 80,
+    trough_ngmL = ss_trough(daily * tau / 24, tau, typical_cl(80, flu), typical_v(80), ka)
+  )
+
+knitr::kable(
+  regimen |>
+    dplyr::select(case, tau, trough_ngmL) |>
+    dplyr::rename("Scenario (80 kg)" = case, "Dosing interval (h)" = tau,
+                  "Typical trough (ng/mL)" = trough_ngmL),
+  digits = 0,
+  caption = "Typical steady-state trough at the paper's recommended doses."
+)
+```
+
+Once-daily dosing leaves the typical patient far below the 350 ng/mL lower
+limit of the therapeutic window at the very doses Table 4 recommends for
+reaching it, while twice-daily dosing places the typical patient inside it.
+Check 3 below shows that twice-daily dosing also reproduces the paper's
+Figure 6-7 probability curves. **All simulations below therefore use
+twice-daily dosing**; this is an inference, recorded in the Assumptions
+section, not something the paper states.
+
+# Virtual cohort
+
+The observed data are not public. The model has two random effects, on CL/F
+and on V/F, and both enter the trough deterministically, so the
+between-subject distribution is represented by a 14 x 14 lattice of normal
+quantiles (196 virtual patients per arm) rather than by random sampling. The
+lattice is identical on every machine, so every number in this vignette is
+deterministic and the assertions can be tight without becoming
+machine-dependent. The residual error is integrated analytically (Check 3).
+
+```{r cohort}
+n_side <- 14L
+omega_sd <- c(cl = 0.168, vc = 0.529) # Table 3, read as standard deviations
+z <- stats::qnorm((seq_len(n_side) - 0.5) / n_side)
+lattice <- tidyr::expand_grid(z_cl = z, z_vc = z) |>
+  dplyr::mutate(k = dplyr::row_number())
+n_lattice <- nrow(lattice) # 196 per arm
+
+# Methods, Concentration Simulation: five weights x ten mg/kg/day doses, with
+# and without fluvoxamine.
+scenarios <- tidyr::expand_grid(
+  WT = c(40, 60, 80, 100, 120),
+  dose_mg_kg_day = 1:10,
+  flu = 0:1
+) |>
+  dplyr::mutate(arm = dplyr::row_number())
+
+# Twice-daily dosing for 14 days; the observation at t = 336 h is the trough
+# before the 29th dose. Observation rows point at the ODE state `central`.
+make_events <- function(sd_cl, sd_vc) {
+  tidyr::expand_grid(scenarios, lattice, row = 1:2) |>
+    dplyr::mutate(
+      id = (arm - 1L) * n_lattice + k,
+      time = dplyr::if_else(row == 1L, 0, 336),
+      evid = dplyr::if_else(row == 1L, 1L, 0L),
+      amt = dplyr::if_else(row == 1L, WT * dose_mg_kg_day / 2, NA_real_),
+      ii = dplyr::if_else(row == 1L, 12, 0),
+      addl = dplyr::if_else(row == 1L, 27L, 0L),
+      cmt = dplyr::if_else(row == 1L, "depot", "central"),
+      CONMED_FLUVOXAMINE = flu,
+      etalcl = z_cl * sd_cl,
+      etalvc = z_vc * sd_vc
+    ) |>
+    dplyr::select(-row, -z_cl, -z_vc, -k) |>
+    dplyr::arrange(id, time)
+}
+
+events <- make_events(omega_sd[["cl"]], omega_sd[["vc"]])
+
+# IDs must be disjoint across arms: duplicates silently merge into one subject.
+stopifnot(dplyr::n_distinct(events$id) == nrow(scenarios) * n_lattice)
+```
+
+# Simulation
+
+```{r simulate}
+simulate_troughs <- function(ev) {
+  sim <- suppressWarnings(rxode2::rxSolve(
+    mod,
+    events = ev,
+    omega = NA, # etas are supplied explicitly, not drawn
+    returnType = "data.frame",
+    keep = c("WT", "dose_mg_kg_day", "flu")
+  ))
+  # `Cc` is the individual prediction (no residual error).
+  dplyr::filter(sim, time == 336)
+}
+trough <- simulate_troughs(events)
+stopifnot(nrow(trough) == nrow(scenarios) * n_lattice, !anyNA(trough$Cc))
+```
+
+# Check 1 -- the fluvoxamine drug-drug interaction (Figure 3)
+
+The headline result is that concomitant fluvoxamine lowers clozapine CL/F by
+56.5%. Figure 3 plots the typical CL/F per kilogram against weight with and
+without fluvoxamine; its end points can be read off the figure.
+
+```{r ddi-magnitude}
+cl_per_kg <- tidyr::expand_grid(WT = c(40, 120), flu = 0:1) |>
+  dplyr::mutate(cl_per_kg = typical_cl(WT, flu) / WT)
+
+fig3 <- tibble::tribble(
+  ~WT, ~flu, ~fig3_digitised,
+  40, 0L, 0.355,
+  120, 0L, 0.270,
+  40, 1L, 0.154,
+  120, 1L, 0.117
+)
+
+ddi <- dplyr::left_join(cl_per_kg, fig3, by = c("WT", "flu"))
+knitr::kable(
+  ddi |>
+    dplyr::rename("Weight (kg)" = WT, "Fluvoxamine" = flu,
+                  "Model CL/F (L/h/kg)" = cl_per_kg,
+                  "Figure 3, digitised (L/h/kg)" = fig3_digitised),
+  digits = 3,
+  caption = "Typical CL/F per kg at the ends of the Figure 3 weight axis."
+)
+
+# Ratio identity across the whole simulated lattice: CL/F with fluvoxamine is
+# exactly (1 - 0.565) times CL/F without, for every subject.
+ratio <- trough |>
+  dplyr::group_by(WT, flu) |>
+  dplyr::summarise(cl_med = stats::median(cl), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = flu, values_from = cl_med, names_prefix = "flu")
+stopifnot(
+  all(abs(ratio$flu1 / ratio$flu0 - (1 - 0.565)) < 1e-8),
+  # Figure 3 read to its 0.01 L/h/kg gridline resolution.
+  all(abs(ddi$cl_per_kg - ddi$fig3_digitised) < 0.005)
+)
+```
+
+The model reproduces the 56.5% reduction exactly and the four Figure 3 end
+points to the precision they can be read from the figure.
+
+# Check 2 -- simulated trough distributions (Figures 4 and 5)
+
+```{r figure-4-5, fig.height = 6, fig.cap = "Replicates Figures 4 and 5 of Jiang 2025: simulated steady-state trough concentrations by dose and weight, without (top) and with (bottom) fluvoxamine. Dashed: 350-800 ng/mL therapeutic range; dotted red: 1000 ng/mL toxicity threshold."}
+trough |>
+  dplyr::mutate(
+    flul = ifelse(flu == 1L, "With fluvoxamine", "Without fluvoxamine"),
+    flul = factor(flul, levels = c("Without fluvoxamine", "With fluvoxamine"))
+  ) |>
+  ggplot(aes(factor(dose_mg_kg_day), Cc)) +
+  geom_boxplot(outlier.size = 0.3) +
+  geom_hline(yintercept = c(350, 800), linetype = "dashed", colour = "steelblue") +
+  geom_hline(yintercept = 1000, linetype = "dotted", colour = "red") +
+  facet_grid(flul ~ paste(WT, "kg"), scales = "free_y") +
+  labs(x = "Clozapine dose (mg/kg/day)", y = "Steady-state trough (ng/mL)")
+```
+
+As in the paper's Figures 4 and 5, troughs rise with dose and weakly with
+weight (mg/kg dosing against a 0.75 allometric clearance exponent), and with
+fluvoxamine every dose sits about 2.3-fold higher.
+
+# Check 3 -- probability of target attainment and of toxicity (Figures 6-7, Table 4)
+
+The paper reports, per weight and dose, the probability that the clozapine
+trough lies in the 350-800 ng/mL therapeutic window (Figure 6) and the
+probability that it exceeds the 1000 ng/mL toxicity threshold (Figure 7).
+The residual error is integrated analytically over the lattice; the paper does
+not state whether its simulated concentrations included it, so both versions
+are shown.
+
+```{r pta}
+prop_sd <- ui$theta[["propSd"]]
+
+summarise_pta <- function(tr, sd_resid) {
+  tr |>
+    dplyr::group_by(WT, dose_mg_kg_day, flu) |>
+    dplyr::summarise(
+      p_in_ipred = 100 * mean(Cc >= 350 & Cc <= 800),
+      p_exc_ipred = 100 * mean(Cc > 1000),
+      p_in_resid = 100 * mean(stats::pnorm((800 / Cc - 1) / sd_resid) -
+        stats::pnorm((350 / Cc - 1) / sd_resid)),
+      p_exc_resid = 100 * mean(1 - stats::pnorm((1000 / Cc - 1) / sd_resid)),
+      .groups = "drop"
+    )
+}
+pta <- summarise_pta(trough, prop_sd)
+
+# Digitised by the maintainers from Figures 6 and 7 at the doses that Table 4
+# recommends for at least one weight (6-9 mg/kg/day without fluvoxamine,
+# 2-3 mg/kg/day with). Read to about +/- 1.5 percentage points.
+published <- tibble::tribble(
+  ~flu, ~dose_mg_kg_day, ~WT, ~fig6_in, ~fig7_exc,
+  0L, 6, 40, 31.0, 0.0,
+  0L, 6, 60, 42.5, 0.0,
+  0L, 6, 80, 50.6, 0.2,
+  0L, 6, 100, 57.2, 0.5,
+  0L, 6, 120, 60.3, 1.0,
+  0L, 7, 40, 40.0, 0.3,
+  0L, 7, 60, 49.5, 0.7,
+  0L, 7, 80, 56.5, 1.2,
+  0L, 7, 100, 57.3, 2.0,
+  0L, 7, 120, 58.0, 3.0,
+  0L, 8, 40, 45.5, 0.5,
+  0L, 8, 60, 52.5, 1.5,
+  0L, 8, 80, 53.7, 3.3,
+  0L, 8, 100, 54.0, 5.5,
+  0L, 8, 120, 52.0, 9.0,
+  0L, 9, 40, 47.0, 1.0,
+  0L, 9, 60, 49.5, 4.0,
+  0L, 9, 80, 51.5, 7.7,
+  0L, 9, 100, 48.5, 13.3,
+  0L, 9, 120, 44.0, 18.3,
+  1L, 2, 40, 55.0, 0.0,
+  1L, 2, 60, 71.0, 0.0,
+  1L, 2, 80, 80.0, 0.0,
+  1L, 2, 100, 84.5, 0.0,
+  1L, 2, 120, 88.5, 0.0,
+  1L, 3, 40, 81.5, 0.2,
+  1L, 3, 60, 79.5, 1.0,
+  1L, 3, 80, 71.0, 3.0,
+  1L, 3, 100, 61.0, 6.0,
+  1L, 3, 120, 53.0, 8.5
+)
+
+fig67 <- dplyr::inner_join(pta, published, by = c("WT", "dose_mg_kg_day", "flu")) |>
+  dplyr::arrange(flu, dose_mg_kg_day, WT)
+
+knitr::kable(
+  fig67 |>
+    dplyr::select(flu, dose_mg_kg_day, WT, fig6_in, p_in_ipred, p_in_resid,
+                  fig7_exc, p_exc_ipred, p_exc_resid) |>
+    dplyr::rename(
+      "Fluvoxamine" = flu, "Dose (mg/kg/day)" = dose_mg_kg_day, "Weight (kg)" = WT,
+      "In range, Fig. 6 (%)" = fig6_in, "In range, model (%)" = p_in_ipred,
+      "In range, model + residual (%)" = p_in_resid,
+      "> 1000, Fig. 7 (%)" = fig7_exc, "> 1000, model (%)" = p_exc_ipred,
+      "> 1000, model + residual (%)" = p_exc_resid
+    ),
+  digits = 1,
+  caption = "Probability of a trough in 350-800 ng/mL (Figure 6) and above 1000 ng/mL (Figure 7)."
+)
+```
+
+```{r figure-6-7, fig.height = 6, fig.cap = "Replicates Figures 6 and 7 of Jiang 2025 at the recommended doses: lines are the model (individual predictions), points are digitised from the published figures."}
+plot_df <- dplyr::bind_rows(
+  fig67 |> dplyr::transmute(flu, dose_mg_kg_day, WT, metric = "In 350-800 ng/mL (Figure 6)",
+                            model = p_in_ipred, published = fig6_in),
+  fig67 |> dplyr::transmute(flu, dose_mg_kg_day, WT, metric = "Above 1000 ng/mL (Figure 7)",
+                            model = p_exc_ipred, published = fig7_exc)
+) |>
+  dplyr::mutate(
+    flul = ifelse(flu == 1L, "With fluvoxamine", "Without fluvoxamine"),
+    dose = factor(paste(dose_mg_kg_day, "mg/kg/day"))
+  )
+
+ggplot(plot_df, aes(WT, colour = dose)) +
+  geom_line(aes(y = model)) +
+  geom_point(aes(y = published)) +
+  facet_grid(metric ~ flul, scales = "free_y") +
+  labs(x = "Body weight (kg)", y = "Probability (%)", colour = "Dose")
+```
+
+```{r pta-gate}
+fig67 <- fig67 |>
+  dplyr::mutate(d_in = p_in_ipred - fig6_in, d_exc = p_exc_ipred - fig7_exc)
+stopifnot(
+  # Target attainment: the centre is within a few points of the published
+  # curves, and no cell is more than 12 points off.
+  abs(stats::median(fig67$d_in)) < 5,
+  max(abs(fig67$d_in)) < 12,
+  # Toxicity: no cell more than 6 points off the published curve.
+  max(abs(fig67$d_exc)) < 6
+)
+```
+
+The model's individual-prediction curves follow the published ones: the
+median difference in target attainment is
+`r sprintf("%.1f", stats::median(fig67$d_in))` percentage points and the
+largest toxicity-probability difference is
+`r sprintf("%.1f", max(abs(fig67$d_exc)))` points. Adding the residual error
+widens the distribution, lowering target attainment and raising the
+exceedance probability, so the paper's curves are closer to the
+individual-prediction version.
+
+Table 4 gives the recommended dose per weight band and an upper bound on the
+probability of exceeding 1000 ng/mL. Each band is evaluated at the simulated
+weights it contains, taking the largest value, which matches the "< x%"
+semantics of the table.
+
+```{r table4}
+bands <- tibble::tribble(
+  ~flu, ~band, ~dose_mg_kg_day, ~WT, ~bound,
+  0L, "[40-47)", 9, 40, 2.6,
+  0L, "[47-70)", 8, 60, 2.3,
+  0L, "[70-100)", 7, 80, 1.9,
+  0L, "[100-120]", 6, 100, 1.0,
+  0L, "[100-120]", 6, 120, 1.0,
+  1L, "[40-70)", 3, 40, 2.0,
+  1L, "[40-70)", 3, 60, 2.0,
+  1L, "[70-120]", 2, 80, 0.0,
+  1L, "[70-120]", 2, 100, 0.0,
+  1L, "[70-120]", 2, 120, 0.0
+)
+
+tab4 <- dplyr::inner_join(bands, pta, by = c("flu", "dose_mg_kg_day", "WT")) |>
+  dplyr::group_by(flu, band, dose_mg_kg_day, bound) |>
+  dplyr::summarise(p_ipred = max(p_exc_ipred), p_resid = max(p_exc_resid), .groups = "drop") |>
+  dplyr::arrange(flu, dplyr::desc(dose_mg_kg_day))
+
+knitr::kable(
+  tab4 |>
+    dplyr::rename("Fluvoxamine" = flu, "Weight band (kg)" = band,
+                  "Dose (mg/kg/day)" = dose_mg_kg_day,
+                  "Published bound (%)" = bound,
+                  "Model, no residual (%)" = p_ipred,
+                  "Model, with residual (%)" = p_resid),
+  digits = 2,
+  caption = "Probability of exceeding 1000 ng/mL at each Table 4 recommended dose."
+)
+
+# Every band within one percentage point of its published bound.
+stopifnot(all(tab4$p_ipred - tab4$bound < 1))
+```
+
+# Check 4 -- omega and sigma are standard deviations, not variances
+
+Table 3 prints `omega_CL/F = 0.168`, `omega_V/F = 0.529` and `sigma_1 = 0.218`
+without saying whether they are standard deviations or variances. The choice
+changes every probability above, so it is tested against the paper's own
+Figures 6-7 rather than assumed.
+
+```{r omega-scale}
+trough_var <- simulate_troughs(make_events(sqrt(0.168), sqrt(0.529)))
+pta_var <- summarise_pta(trough_var, sqrt(0.218))
+
+compare <- dplyr::inner_join(
+  published,
+  pta_var |> dplyr::select(WT, dose_mg_kg_day, flu, var_in = p_in_ipred, var_exc = p_exc_ipred),
+  by = c("WT", "dose_mg_kg_day", "flu")
+) |>
+  dplyr::left_join(
+    fig67 |> dplyr::select(WT, dose_mg_kg_day, flu, sd_in = p_in_ipred, sd_exc = p_exc_ipred),
+    by = c("WT", "dose_mg_kg_day", "flu")
+  )
+
+score <- tibble::tibble(
+  Reading = c("omega and sigma as SD", "omega and sigma as variance"),
+  `Median abs error, in range (points)` = c(
+    stats::median(abs(compare$sd_in - compare$fig6_in)),
+    stats::median(abs(compare$var_in - compare$fig6_in))
+  ),
+  `Median abs error, > 1000 (points)` = c(
+    stats::median(abs(compare$sd_exc - compare$fig7_exc)),
+    stats::median(abs(compare$var_exc - compare$fig7_exc))
+  )
+)
+knitr::kable(score, digits = 1,
+             caption = "Agreement with the digitised Figures 6-7 under each reading.")
+
+stopifnot(
+  # The variance reading is several-fold further from both published figures.
+  score[[2]][2] > 3 * score[[2]][1],
+  score[[3]][2] > 3 * score[[3]][1]
+)
+```
+
+Reading the Table 3 values as variances widens the distribution so far that
+target attainment at the recommended doses falls to about 30% and the
+exceedance probabilities reach the high single digits to teens, against
+published bounds of 0-2.6%. The values are therefore standard deviations:
+13% CV on CL/F, 56% on V/F and a 21.8% proportional residual error. This is
+the same convention as `Han_2025_clozapine` and `Zhang_2024_olanzapine`, from
+the same research group and the same table format.
+
+# PKNCA validation
+
+**The source paper reports no non-compartmental analysis** -- no Cmax, Tmax,
+AUC or half-life. There is therefore nothing to compare against, and
+`ncaComparisonTable()` is not used. Instead PKNCA is run on a single-dose
+simulation and checked against the closed-form solution of the same
+one-compartment model. Both sides use the same parameters, so the only
+difference is numerical and a tight bound is correct.
+
+```{r pknca}
+# Single 200 mg oral dose to the 196-point lattice at 70 kg, with and without
+# fluvoxamine. Fine sampling over the absorption phase resolves Tmax.
+grid <- sort(unique(c(seq(0, 6, by = 0.05), seq(6.5, 96, by = 0.5))))
+nca_subjects <- tidyr::expand_grid(flu = 0:1, lattice) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    treatment = ifelse(flu == 1L, "200 mg, with fluvoxamine", "200 mg, no fluvoxamine")
+  )
+
+nca_events <- dplyr::bind_rows(
+  nca_subjects |> dplyr::mutate(time = 0, evid = 1L, amt = 200, cmt = "depot"),
+  tidyr::expand_grid(nca_subjects, time = grid) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+) |>
+  dplyr::mutate(
+    WT = 70, CONMED_FLUVOXAMINE = flu,
+    etalcl = z_cl * omega_sd[["cl"]], etalvc = z_vc * omega_sd[["vc"]]
+  ) |>
+  dplyr::select(id, time, evid, amt, cmt, WT, CONMED_FLUVOXAMINE, etalcl, etalvc, treatment) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+nca_sim <- suppressWarnings(rxode2::rxSolve(
+  mod, events = nca_events, omega = NA, returnType = "data.frame", keep = "treatment"
+))
+
+# Filter on !is.na(Cc) ONLY so the time-zero record is kept.
+sim_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+stopifnot(nrow(sim_nca) > 0, all(sim_nca$Cc >= 0))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- nca_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r pknca-vs-closed-form}
+closed_form <- nca_sim |>
+  dplyr::distinct(id, treatment, cl, vc, ka) |>
+  dplyr::mutate(
+    kel = cl / vc,
+    aucinf_cf = 1000 * 200 / cl, # Dose / (CL/F), ng*h/mL
+    halflife_cf = log(2) / kel,
+    tmax_cf = log(ka / kel) / (ka - kel)
+  )
+
+obs <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life", "tmax")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(id = as.integer(as.character(id))) |>
+  dplyr::left_join(closed_form, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    auc_pct = 100 * (aucinf.obs - aucinf_cf) / aucinf_cf,
+    hl_pct = 100 * (half.life - halflife_cf) / halflife_cf,
+    tmax_pct = 100 * (tmax - tmax_cf) / tmax_cf
+  )
+
+knitr::kable(
+  obs |>
+    dplyr::group_by(treatment) |>
+    dplyr::summarise(
+      `Median AUCinf (ng*h/mL)` = stats::median(aucinf.obs),
+      `Median t1/2 (h)` = stats::median(half.life),
+      `Median Tmax (h)` = stats::median(tmax),
+      `Max abs % diff AUC` = max(abs(auc_pct)),
+      `Max abs % diff t1/2` = max(abs(hl_pct)),
+      `Max abs % diff Tmax` = max(abs(tmax_pct)),
+      .groups = "drop"
+    ) |>
+    dplyr::rename("Treatment" = treatment),
+  digits = 2,
+  caption = "PKNCA on the simulation vs the model's own closed-form solution."
+)
+
+stopifnot(
+  max(abs(obs$auc_pct)) < 1.0, # trapezoidal + extrapolation error
+  # Half-life: PKNCA fits lambda_z to the late points, and in the low-V corner
+  # of the lattice kel (~0.5 1/h) is close enough to ka (1.3 1/h) that the
+  # absorption exponential still bends those points, so the fitted half-life
+  # there runs a few percent long. Bound the centre and a robust quantile.
+  abs(stats::median(obs$hl_pct)) < 1.0,
+  stats::quantile(abs(obs$hl_pct), 0.9) < 2.0,
+  # Tmax is resolved to half a 0.05 h grid step; a mis-transcribed ka or
+  # clearance moves Tmax by tens of percent.
+  max(abs(obs$tmax_pct)) < 3.0
+)
+```
+
+PKNCA recovers the closed-form AUC to well under 1% in every subject and the
+half-life to under 1% in the typical subject (a few percent long only where
+elimination is nearly as fast as absorption), confirming
+that the packaged ODE system, the parameterisation and the mg-to-ng/mL
+scaling are internally consistent, and that fluvoxamine raises AUC by the
+factor 1 / (1 - 0.565) = `r sprintf("%.2f", 1 / (1 - 0.565))`.
+
+# Assumptions and deviations
+
+- **Dosing frequency is inferred, not published.** The paper gives simulated
+  doses only in mg/kg/day. Twice-daily dosing is used throughout because it
+  places the typical patient inside the paper's 350-800 ng/mL window at the
+  paper's own recommended doses and reproduces the Figure 6-7 curves, whereas
+  once-daily dosing leaves the typical trough far below the window. All
+  absolute concentrations here depend on this choice; the clearance ratio in
+  Check 1 does not.
+
+- **The Table 3 omega and sigma values are read as standard deviations.**
+  Table 3 does not say. Check 4 settles it against the paper's Figures 6-7;
+  see also the in-file comments on `etalcl`, `etalvc` and `propSd`.
+
+- **Residual error in the paper's simulations is unknown.** The paper does
+  not state whether its simulated concentrations included the residual error.
+  The published curves sit closer to the individual predictions, so those are
+  used for the assertions; the with-residual values are shown alongside.
+
+- **Figure values are digitised.** The Figure 3, 6 and 7 values in the
+  comparison tables were read from the published figures by the maintainers
+  and carry a reading error of roughly 1-1.5 percentage points (0.005 L/h/kg
+  in Figure 3).
+
+- **Lattice resolution.** Each arm is a 196-point lattice, so a model
+  probability moves in steps of 1/196 = 0.51 percentage points; a tail
+  probability below that shows as 0 or 0.51%.
+
+- **Weight distribution inside a Table 4 band is unknown.** The paper
+  simulated the discrete weights 40, 60, 80, 100 and 120 kg but reports
+  bands; each band is evaluated at the simulated weights it contains, taking
+  the worst case.
+
+- **`ka` is fixed, not estimated**, at 1.3 1/h carried from Shang 2014 /
+  Li 2012 (the source's references 32-33). Li 2012 is packaged as
+  `modellib("Li_2012_clozapine")`.
+
+- **No bioavailability term.** The data are oral-only therapeutic drug
+  monitoring troughs, so `cl` and `vc` are the apparent CL/F and V/F.
+
+- **The fluvoxamine dose is not reported.** The interaction is a single
+  binary shift in CL/F; it carries no fluvoxamine dose or exposure
+  dependence.
+
+- **No published NCA to compare against.** The source reports no Cmax, Tmax,
+  AUC or half-life, so the PKNCA section validates against the model's own
+  closed-form solution.
