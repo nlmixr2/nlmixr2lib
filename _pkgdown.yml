@@ -484,6 +484,8 @@ navbar:
         href: articles/Tang_2019_amoxicillin.html
       - text: "Amoxicillin (Zhang 2023)"
         href: articles/Zhang_2023_aztreonam_amoxicillin_clavulanate.html
+      - text: "Amoxicillin cat (Dubbelboer 2025)"
+        href: articles/Dubbelboer_2025_amoxicillin_cat.html
       - text: "Amoxicillin dog (VegasComitre 2021)"
         href: articles/VegasComitre_2021_amoxicillin_dog.html
       - text: "Amoxicillin mouse (Franck 2021)"
@@ -12298,6 +12300,7 @@ articles:
   - articles/Du_2026_cendakimab
   - articles/Dua_2015_tmdd_tutorial
   - articles/Duan_2024_linezolid
+  - articles/Dubbelboer_2025_amoxicillin_cat
   - articles/Dudkowski_2017_alogliptin
   - articles/Duffull_2025_tmdd_model_instability
   - articles/Duflot_2022_morphine
