@@ -1,0 +1,408 @@
+---
+title: "Interferon alfa-2b nasal spray (Zhang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Interferon alfa-2b nasal spray (Zhang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2025_interferon_alfa_2b"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zhang_2025_interferon_alfa_2b"))$description`
+* Article: <https://doi.org/10.1128/aac.00686-25> (open access; PMC12486823)
+* Supplement: Tables S1-S4 and Figures S1-S6 (`aac.00686-25-s0001.docx`, at the article DOI)
+
+Human interferon alfa-2b (IFN-alpha2b) was given as a topical spray into both
+nasal cavities and the oropharynx of healthy adults. The drug acts locally, and
+plasma IFN was below the limit of quantification in 97% of samples, so the
+pharmacokinetics were characterised in nasal lavage fluid. The
+pharmacodynamic marker was interferon-inducible protein 10 (IP-10, CXCL10),
+also measured in nasal lavage fluid. The authors fitted a one-compartment
+model with an instantaneous input and first-order elimination to the
+nasal-lavage IFN concentrations (Supplementary Table S2, Figure S5a), and then,
+driving it with each participant's individual predicted IFN concentration, an
+indirect-response model with Emax stimulation of IP-10 production
+(Supplementary Table S3, Figure S5b). Both are packaged as one model with two
+outputs: `Cnasal_lavage` (IFN, pg/mL) and `cxcl10` (IP-10, pg/mL).
+
+# Population
+
+Forty-eight healthy Chinese adults (37 men, 11 women; median age 27.5 years,
+range 18-38; mean weight 63.0 kg, SD 9.8; mean BMI 23.1 kg/m^2; Table 2) were
+randomised to three dose levels of 450,000, 600,000 or 750,000 IU per
+administration (12 on IFN and 4 on placebo per level). The spray contains
+500,000 IU/mL; each administration was 3, 4 or 5 sprays into each nasal
+cavity plus the same number into the oropharynx (Table 1), given at 0 and 48 h.
+Nasal lavage was sampled up to 36 h after each dose using two staggered
+sampling groups (Table S1); only the first lavage after each dose was used for
+IFN, because repeated lavage washes drug out, while all IP-10 lavages were
+used.
+
+The same information is available programmatically via
+`readModelDb("Zhang_2025_interferon_alfa_2b")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` (k) | 0.382 1/h | Table S2 |
+| `lfdepot` (F) | 0.00930 pg/mL per IU dosed into one nasal cavity | Table S2 (value); dose scale from Figure S6a (see Assumptions) |
+| `lkout` (kout) | 0.19 1/h | Table S3 |
+| `lrbase` (IP10Base) | 140 pg/mL | Table S3; Results ("median IP-10 value before administration was 140 pg/mL") |
+| `lemax` (Emax) | 0.682 | Table S3; Results ("IP-10 level increased up to 68.2%") |
+| `lec50` (EC50) | 112 pg/mL, fixed | Table S3 ("112 FIX") |
+| `etalkel` | IIV 28.1% | Table S2; variance `log(1 + 0.281^2)` |
+| `etalfdepot` | IIV 88.9% | Table S2; variance `log(1 + 0.889^2)` |
+| `etalrbase` | IIV 98.2% | Table S3; variance `log(1 + 0.982^2)` |
+| `etalemax` | IIV 133.8% | Table S3; variance `log(1 + 1.338^2)` |
+| `propSd_Cnasal_lavage` | 0.423 | Table S2 (sigma PROP 42.3%); Equation 3 |
+| `propSd_cxcl10` | 0.438 | Table S3 (sigma PROP 43.8%); Equation 3 |
+| `d/dt(nasal_lavage) <- -kel * nasal_lavage`, `f(nasal_lavage) <- fdepot` | n/a | Figure S5a |
+| `d/dt(cxcl10) <- kin * (1 + emax * C / (ec50 + C)) - kout * cxcl10`, `cxcl10(0) <- rbase` | n/a | Figure S5b (sign of the drug term: see Assumptions) |
+| `kin <- kout * rbase` | n/a | Figure S5b, IP10(t = 0) = IP10Base at steady state |
+| Exponential IIV | n/a | Equation 1 |
+
+# Virtual cohort
+
+The individual data are not public. Figure S6 of the paper shows simulations of
+1,000 virtual participants after a single administration; the cohort here uses
+200 per arm for each of the three dose levels and placebo. The model has no
+covariates, so the virtual participants differ only in their random effects.
+
+Doses are the IU delivered to one nasal cavity: one third of the labelled dose,
+because each administration splits the sprays equally between the left nasal
+cavity, the right nasal cavity and the oropharynx (Table 1).
+
+```{r cohort}
+dose_levels <- c(Placebo = 0, "450 kIU" = 450000, "600 kIU" = 600000, "750 kIU" = 750000)
+obs_times <- sort(unique(c(0.1, seq(0, 15, by = 0.25), seq(15.5, 40, by = 0.5))))
+
+make_cohort <- function(n, label, labelled_dose, dose_times, times, id_offset) {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::expand_grid(id = ids, time = times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  if (labelled_dose > 0) {
+    dose <- tidyr::expand_grid(id = ids, time = dose_times) |>
+      dplyr::mutate(
+        amt = labelled_dose / 3,
+        evid = 1L,
+        cmt = "nasal_lavage",
+        dvid = NA_integer_
+      )
+    obs <- dplyr::bind_rows(dose, obs)
+  }
+  obs |>
+    dplyr::mutate(treatment = label) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+events_sd <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  make_cohort(
+    n_per_arm, names(dose_levels)[i], dose_levels[[i]],
+    dose_times = 0, times = obs_times, id_offset = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+The IFN output (`Cnasal_lavage`) is an algebraic function of the
+`nasal_lavage` state, so observation rows are addressed with `dvid = 1`; every
+observation row returns both outputs.
+
+```{r simulate}
+mod <- readModelDb("Zhang_2025_interferon_alfa_2b")
+rxode2::rxSetSeed(20250814)
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = "treatment",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = names(dose_levels)))
+```
+
+# Replicate published figures
+
+## Figure S6a: nasal-lavage IFN after a single administration
+
+The medians of Figure S6a were digitised by the maintainers for the 600 and
+750 kIU arms (the 450 kIU line is drawn underneath the others).
+
+```{r figure-s6a}
+s6a <- tibble::tribble(
+  ~time, ~treatment, ~median,
+  0.1, "750 kIU", 2260, 1, "750 kIU", 1600, 2, "750 kIU", 1060,
+  3, "750 kIU", 710, 4, "750 kIU", 460, 6, "750 kIU", 200,
+  0.1, "600 kIU", 1800, 1, "600 kIU", 1260, 2, "600 kIU", 840,
+  3, "600 kIU", 560, 4, "600 kIU", 380, 6, "600 kIU", 160
+)
+
+sum_ifn <- sim_sd |>
+  dplyr::filter(treatment != "Placebo", time <= 15) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = quantile(Cnasal_lavage, 0.025),
+    Q50 = median(Cnasal_lavage),
+    Q975 = quantile(Cnasal_lavage, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(sum_ifn, aes(time, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 1) +
+  geom_point(data = s6a, aes(time, median), shape = 4, size = 2.5, stroke = 1.2) +
+  labs(
+    x = "Time (h)", y = "IFN in nasal lavage (pg/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figure S6a of Zhang 2025. Lines: simulated median; band: 95% interval; crosses: digitised published medians."
+  )
+```
+
+## Figure S6b: nasal-lavage IP-10 after a single administration
+
+```{r figure-s6b}
+s6b <- tibble::tribble(
+  ~time, ~median,
+  2, 185, 4, 205, 6, 211, 7, 212, 8, 209,
+  10, 203, 15, 182, 20, 162, 30, 142, 39, 139
+)
+
+sum_ip10 <- sim_sd |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = quantile(cxcl10, 0.025),
+    Q50 = median(cxcl10),
+    Q975 = quantile(cxcl10, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(sum_ip10, aes(time, Q50, colour = treatment)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = s6b, aes(time, median), inherit.aes = FALSE, shape = 4, size = 2.5, stroke = 1.2) +
+  labs(
+    x = "Time (h)", y = "IP-10 in nasal lavage (pg/mL)", colour = NULL,
+    caption = "Replicates Figure S6b of Zhang 2025 (medians). Crosses: digitised published 750 kIU median."
+  )
+```
+
+The simulated medians follow the published ones: IP-10 rises from about
+140 pg/mL to a plateau of about 210 pg/mL between 6 and 8 h and returns to
+baseline by about 30 h, nearly identically for the three dose levels because
+the nasal-lavage IFN concentration stays far above the EC50 for several hours
+at every dose.
+
+```{r figure-s6-check}
+cmp_s6a <- s6a |>
+  dplyr::left_join(sum_ifn, by = c("treatment", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Q50 - median) / median)
+cmp_s6b <- s6b |>
+  dplyr::left_join(dplyr::filter(sum_ip10, treatment == "750 kIU"), by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (Q50 - median) / median)
+
+dplyr::bind_rows(
+  dplyr::mutate(cmp_s6a, output = "IFN"),
+  dplyr::mutate(cmp_s6b, output = "IP-10")
+) |>
+  dplyr::select(output, treatment, time, median, Q50, pct_diff) |>
+  dplyr::rename(
+    "Output" = output, "Arm" = treatment, "Time (h)" = time,
+    "Published median (pg/mL)" = median, "Simulated median (pg/mL)" = Q50,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated (200 per arm) vs digitised Figure S6 medians.")
+
+# A mis-transcribed F, k, Emax or baseline, or a dose given as the labelled
+# rather than the per-cavity amount, moves these medians by tens of percent or
+# more (a threefold dose error triples every IFN value). The tolerance allows
+# for the sampling error of a median from 200 subjects with 80-90% IIV
+# (about 7% SE) and for digitisation.
+stopifnot(
+  abs(median(cmp_s6a$pct_diff)) < 20,
+  abs(median(cmp_s6b$pct_diff)) < 20
+)
+```
+
+## Study regimen: administrations at 0 and 48 h
+
+The trial gave two administrations 48 h apart. IFN is eliminated within about
+15 h and IP-10 returns to baseline before the second dose, so the response to
+the second administration repeats the first.
+
+```{r study-regimen}
+events_md <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  make_cohort(
+    50L, names(dose_levels)[i], dose_levels[[i]],
+    dose_times = c(0, 48), times = seq(0, 96, by = 0.5),
+    id_offset = (i - 1L) * 50L
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+
+sim_md <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events_md |> dplyr::filter(id %in% c(1, 51, 101, 151)),
+  keep = "treatment",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = names(dose_levels)))
+
+sim_md |>
+  dplyr::select(time, treatment, Cnasal_lavage, cxcl10) |>
+  tidyr::pivot_longer(c(Cnasal_lavage, cxcl10), names_to = "output") |>
+  dplyr::mutate(output = dplyr::recode(output,
+    Cnasal_lavage = "IFN (pg/mL)", cxcl10 = "IP-10 (pg/mL)"
+  )) |>
+  ggplot(aes(time, value, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time (h)", y = NULL, colour = NULL,
+    caption = "Typical-value profiles for the study regimen (compare Figures 1 and 3 of Zhang 2025)."
+  )
+```
+
+# Internal consistency checks
+
+Each check below compares the solve against a closed form evaluated with the
+same drawn parameters, so the difference is pure numerical error.
+
+```{r consistency}
+dose_map <- dose_levels / 3
+chk <- sim_sd |>
+  dplyr::filter(treatment != "Placebo") |>
+  dplyr::mutate(
+    amt_cavity = dose_map[as.character(treatment)],
+    closed = fdepot * amt_cavity * exp(-kel * time),
+    rel = abs(Cnasal_lavage - closed) / closed
+  )
+plc <- sim_sd |> dplyr::filter(treatment == "Placebo")
+
+stopifnot(
+  # One-compartment bolus: C(t) = F * dose * exp(-k t).
+  max(chk$rel[chk$time <= 15]) < 1e-4,
+  # Placebo: IP-10 stays at each subject's own baseline.
+  max(abs(plc$cxcl10 / plc$rbase - 1)) < 1e-6,
+  # Pre-dose IP-10 equals the baseline in the treated arms too.
+  max(abs(sim_sd$cxcl10[sim_sd$time == 0] / sim_sd$rbase[sim_sd$time == 0] - 1)) < 1e-6
+)
+
+# Typical-value steady-state ceiling: under a sustained saturating stimulus,
+# IP-10 would reach IP10Base * (1 + Emax) = 140 * 1.682 = 235.5 pg/mL. The
+# transient IFN exposure keeps the typical peak below it.
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events_sd |> dplyr::filter(id == 3L * n_per_arm + 1L),
+  returnType = "data.frame"
+)
+c(typical_peak = max(typ$cxcl10), ceiling = 140 * (1 + 0.682))
+stopifnot(max(typ$cxcl10) < 140 * (1 + 0.682), max(typ$cxcl10) > 140)
+```
+
+# PKNCA validation
+
+The paper reports no NCA table for nasal-lavage IFN. With a bolus input and
+lognormal F and k, the median AUC0-inf across subjects equals the typical
+value F x dose / k, the median Cmax equals F x dose, and the median half-life
+equals ln(2) / k = 1.81 h; these serve as the reference.
+
+```{r pknca}
+sim_nca <- sim_sd |>
+  dplyr::filter(treatment != "Placebo", !is.na(Cnasal_lavage)) |>
+  dplyr::mutate(treatment = as.character(treatment)) |>
+  dplyr::select(id, time, Cc = Cnasal_lavage, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- tibble::tibble(
+  treatment = c("450 kIU", "600 kIU", "750 kIU"),
+  cmax = 0.00930 * c(450000, 600000, 750000) / 3,
+  aucinf.obs = 0.00930 * c(450000, 600000, 750000) / 3 / 0.382,
+  half.life = log(2) / 0.382
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(cmax = "pg/mL", aucinf.obs = "h*pg/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (median, 200 per arm) vs typical-value closed form. * differs by >20%."
+)
+```
+
+The reference values are typical values, not published NCA results; with 89%
+IIV on F the sampling error of a 200-subject median is about 7%, so
+differences of that size are expected.
+
+The paper's Figure 9a reports IFN AUCs of roughly 100-250 h*pg/mL, about 25
+times smaller than both the model (for example 3,650 h*pg/mL at 450 kIU) and
+the observed concentrations of Figure 1 (1,000-8,000 pg/mL at 0.5 h, half-life
+under 2 h). Those AUCs come from a separate log-linear regression (Equations 5
+and 6), not from this model, so they were not used as a validation target.
+
+# Assumptions and deviations
+
+- **Dose scale of F.** The paper defines F as "the ratio of interferon content
+  in nasal lavage at the instant of administration to the administered
+  interferon dose" without saying which dose. The published median IFN
+  concentrations of Figure S6a at t = 0 (about 1,400, 1,860 and 2,330 pg/mL
+  for 450, 600 and 750 kIU) equal F times one third of the labelled dose
+  (1,395, 1,860 and 2,325 pg/mL), i.e. the IU delivered to one nasal cavity.
+  The model therefore takes the per-cavity amount as the dose, with
+  concentrations in pg/mL. Dosing the labelled amount instead would triple
+  every IFN concentration. The pooled 0.5 h VPC median of Figure 6a (about
+  2,000 pg/mL) is consistent with this scale.
+- **Sign of the drug effect on IP-10.** Figure S5b prints the production term
+  as kin x (1 - Emax x C / (EC50 + C)), an inhibition. The text ("a PK/PD model
+  was further developed using the indirect response model to describe the
+  increase in IP-10 levels"; "the IP-10 level increased up to 68.2%"), the
+  Table S3 definition of Emax ("the maximum effect of interferon in promoting
+  IP10 synthesis") and the simulated rise of IP-10 in Figure S6b all require
+  stimulation, kin x (1 + Emax x C / (EC50 + C)), which is what the model uses.
+  With the printed sign, IP-10 would fall towards 140 x (1 - 0.682) = 45 pg/mL
+  instead of rising.
+- **IIV scale.** Tables S2 and S3 report IIV as percentages without a formula.
+  The variances are `log(1 + CV^2)`. The 95% prediction interval of Figure S6a
+  at t = 0 (about 0.22 to 4 times the median) matches this reading (0.22 to
+  4.5 times); reading the percentages as omega (SD of eta) would give 0.17 to
+  5.7 times. The same reading is applied to all four IIV terms.
+- **Drug concentration driving IP-10.** The authors fitted the PK/PD model
+  sequentially, driving it with each participant's individual predicted IFN
+  concentration. The packaged model links the two layers directly, with the
+  IFN random effects carried into the PD driver.
+- **Specimen.** Nasal lavage fluid is recorded with the specimen label
+  "epithelial lining fluid" (it samples the nasal lining fluid); the
+  concentrations are those measured in the lavage, not corrected for dilution.
+- **Not packaged.** The paper's oral-gargle analyses report no model
+  parameters. The exposure-response analyses (Equations 5-10 and Table S4) are
+  linear regressions of per-participant summary metrics, not a dynamic model.
+  Plasma IFN was not quantifiable, and no systemic model was built.
+- No erratum or correction notice was found for this article as of 2026-12-22.
