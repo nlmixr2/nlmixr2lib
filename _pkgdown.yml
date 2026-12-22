@@ -5050,6 +5050,8 @@ navbar:
         href: articles/Frymoyer_2017_infliximab.html
       - text: "Infliximab (Hanzel 2021)"
         href: articles/Hanzel_2021_infliximab.html
+      - text: "Infliximab (Hemperly 2025)"
+        href: articles/Hemperly_2025_infliximab.html
       - text: "Infliximab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
       - text: "Infliximab (Samuels 2025)"
@@ -12691,6 +12693,7 @@ articles:
   - articles/Heida_2024_mycophenolic_acid
   - articles/Helfer_2026_pentobarbital
   - articles/Hempel_2003_daunorubicin_liposomal
+  - articles/Hemperly_2025_infliximab
   - articles/Hendriks_2012_doxorubicin_liposomal
   - articles/Hendriksen_2013_artesunate
   - articles/Henin_2009_capecitabine
