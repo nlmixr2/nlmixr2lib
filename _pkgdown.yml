@@ -5964,10 +5964,14 @@ navbar:
         href: articles/Dolder_2017_lysergide.html
       - text: "Lysergide (Holze 2021)"
         href: articles/Holze_2021_lysergide.html
+      - text: "Lysergide (Morse 2025)"
+        href: articles/Morse_2025_lysergide.html
       - text: "Lysergide anydrugeffect (Dolder 2017)"
         href: articles/Dolder_2017_lysergide.html
       - text: "Lysergide anydrugeffect (Holze 2021)"
         href: articles/Holze_2021_lysergide.html
+      - text: "Lysergide anydrugeffect (Morse 2025)"
+        href: articles/Morse_2025_lysergide.html
       - text: "Lysergide baddrugeffect (Dolder 2017)"
         href: articles/Dolder_2017_lysergide.html
       - text: "Lysergide baddrugeffect (Holze 2021)"
@@ -5982,6 +5986,8 @@ navbar:
         href: articles/Holze_2021_lysergide.html
       - text: "Lysergide hr (Dolder 2017)"
         href: articles/Dolder_2017_lysergide.html
+      - text: "Lysergide hr (Morse 2025)"
+        href: articles/Morse_2025_lysergide.html
       - text: "Lysergide sbp (Dolder 2017)"
         href: articles/Dolder_2017_lysergide.html
       - text: "M3g rat (Xie 2000)"
@@ -13663,6 +13669,7 @@ articles:
   - articles/Morschhauser_2018_ibritumomabTiuxetan
   - articles/Morse_2012_ghb_rbc_invitro
   - articles/Morse_2022_acetaminophen_ibuprofen
+  - articles/Morse_2025_lysergide
   - articles/Mosha_2014_artemether_lumefantrine
   - articles/Motoki_2019_dotinurad
   - articles/Mouksassi_2015_thrombomodulinAlfa
