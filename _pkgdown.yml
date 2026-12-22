@@ -2748,6 +2748,10 @@ navbar:
         href: articles/Schutte_2018_desmopressin.html
       - text: "Desmopressin piglet (Gasthuys 2018)"
         href: articles/Gasthuys_2018_desmopressin_piglet.html
+      - text: "Desoxycortone labeldose dog (Langlois 2026)"
+        href: articles/Langlois_2026_desoxycortone_dog.html
+      - text: "Desoxycortone lowdose dog (Langlois 2026)"
+        href: articles/Langlois_2026_desoxycortone_dog.html
       - text: "Deutenzalutamide (Liu 2024)"
         href: articles/Liu_2024_deutenzalutamide.html
       - text: "Deuterium (Liu 2019)"
@@ -13211,6 +13215,7 @@ articles:
   - articles/Langenhorst_2019_fludarabine
   - articles/Langenhorst_2020_busulfan
   - articles/Langeskov_2022_semaglutide_ddi
+  - articles/Langlois_2026_desoxycortone_dog
   - articles/Lanke_2019_tolvaptan
   - articles/Lanoiselee_2021_cefazolin
   - articles/Lanoiselee_2024_unfractionatedHeparin
