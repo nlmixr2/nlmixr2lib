@@ -1,0 +1,259 @@
+---
+title: "Diclofenac and ibuprofen IV disposition (Dickinson 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diclofenac and ibuprofen IV disposition (Dickinson 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: [Pharmaceutics 2025;17(6):708](https://doi.org/10.3390/pharmaceutics17060708)
+* Supplement (compartmental PK differential equations): <https://www.mdpi.com/article/10.3390/pharmaceutics17060708/s1>
+
+Dickinson 2025 uses physiologically based biopharmaceutics modelling (PBBM) in
+GastroPlus to predict the food effect on diclofenac and ibuprofen absorption
+from ultra-rapid-release Surge Dose tablets. The **absorption** engine of that
+work -- the Advanced Compartmental Absorption and Transit (ACAT) model, the fitted
+gastric mean transit time, the Weibull dissolution inputs and the fed-state
+gastric-emptying physiology -- is a modelling-platform output and is **not**
+reproducible from on-disk values, so it is not packaged here (see *Assumptions
+and deviations*).
+
+What **is** fully specified in the paper, and packaged, is the **systemic
+intravenous disposition** that the PBBM used as its PK layer: a three-compartment
+model for diclofenac and a two-compartment model for ibuprofen. The supplement
+gives the differential equations (Eqs S1-S9) and the parameters are tabulated
+(Tables 1, 2 and 6).
+
+```{r models}
+dicl <- readModelDb("Dickinson_2025_diclofenac")
+ibu <- readModelDb("Dickinson_2025_ibuprofen")
+```
+
+* Diclofenac description: `r rxode2::rxode(dicl)$description`
+* Ibuprofen description: `r rxode2::rxode(ibu)$description`
+
+# Population
+
+Both are deterministic single-subject disposition models, not population models:
+no between-subject variability or residual error is reported.
+
+* **Diclofenac** -- the three-compartment IV parameters are the Willis 1979
+  intravenous diclofenac estimates reproduced in Dickinson 2025 Table 1 and used
+  as the GastroPlus IV PK input, for a 63.4 kg reference subject (healthy adult
+  volunteers).
+* **Ibuprofen** -- the two-compartment IV parameters were fitted by the authors
+  in R to the digitised sum of R- and S-ibuprofen intravenous concentrations of
+  Chassard 2004 (a 2.5 mg/kg racemic IV dose in healthy male volunteers) and are
+  reported with 95% confidence intervals in Table 6, for a 71.8 kg reference
+  subject.
+
+The metadata are available programmatically, e.g.
+`readModelDb("Dickinson_2025_ibuprofen")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the two model files. The micro-constants (`K12`, `K21`, `K13`, `K31`)
+and clearances are reported directly; central volumes are reported per kg and
+converted with the reference body weight; peripheral volumes and
+intercompartmental clearances are back-calculated from the micro-constants
+(`Q = k * Vc`, `Vp = Q / k_out`), which reproduces the supplement differential
+equations exactly.
+
+| Model | Parameter | Value | Source location |
+|-------|-----------|-------|-----------------|
+| Diclofenac | `CL` | 21.02 L/h | Table 1 (`CL`) |
+| Diclofenac | `Vc` | 0.039 L/kg x 63.4 kg = 2.473 L | Table 1 (`Vc`, `Body weight`); check `Ke = CL/Vc = 8.5` 1/h (Table 1) |
+| Diclofenac | `Q`, `Vp` | from `K12 = 5.5`, `K21 = 5.2` 1/h | Table 1 (`K12`, `K21`) |
+| Diclofenac | `Q2`, `Vp2` | from `K13 = 2.6`, `K31 = 0.8` 1/h | Table 1 (`K13`, `K31`) |
+| Diclofenac | ODEs | 3-cmt, central holds amount, `Cc = central/Vc` | Eqs S3-S9 |
+| Ibuprofen | `CL` | 0.0466 L/h/kg x 71.8 kg = 3.346 L/h | Table 6 (`Clearance`), Table 2 (`Body weight`) |
+| Ibuprofen | `Vc` | 0.0742 L/kg x 71.8 kg = 5.328 L | Table 6 (`V`), Table 2 (`Body weight`) |
+| Ibuprofen | `Q`, `Vp` | from `K12 = 0.813`, `K21 = 1.23` 1/h | Table 6 (`K12`, `K21`) |
+| Ibuprofen | ODEs | 2-cmt, central holds amount, `Cc = central/V` | Eqs S2, S4, S6, S7, S9 |
+
+# Diclofenac -- intravenous disposition
+
+A single 50 mg IV bolus (the dose Dickinson 2025 simulates) into the central
+compartment, on a grid fine enough to resolve the rapid early distribution and
+long enough to capture the terminal phase.
+
+```{r dicl-sim}
+dose_dicl <- 50 # mg
+
+grid_dicl <- sort(unique(c(
+  seq(0, 0.5, by = 0.005),
+  seq(0.5, 6, by = 0.05)
+)))
+
+ev_dicl <- rxode2::et() |>
+  rxode2::et(amt = dose_dicl, cmt = "central", time = 0) |>
+  rxode2::et(grid_dicl)
+
+sim_dicl <- rxode2::rxSolve(dicl, ev_dicl) |> as.data.frame()
+```
+
+Replicates the shape of the simulated diclofenac IV profile of **Figure 2** of
+Dickinson 2025 (log-linear scale; the paper overlays this on digitised raw data
+from Willis 1979).
+
+```{r dicl-figure2}
+ggplot(subset(sim_dicl, time > 0 & Cc > 0), aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Diclofenac concentration (ug/mL)",
+    title = "Diclofenac 50 mg IV disposition",
+    caption = "Reproduces the simulated profile of Figure 2 of Dickinson 2025."
+  )
+```
+
+# Ibuprofen -- intravenous disposition
+
+A single IV bolus into the central compartment. The authors fitted the model to
+a 2.5 mg/kg racemic IV dose (= 179.5 mg for the 71.8 kg reference subject); the
+400 mg total exposure also anchors to the paper's reported value below.
+
+```{r ibu-sim}
+dose_ibu <- 400 # mg
+
+grid_ibu <- sort(unique(c(
+  seq(0, 1, by = 0.01),
+  seq(1, 24, by = 0.1)
+)))
+
+ev_ibu <- rxode2::et() |>
+  rxode2::et(amt = dose_ibu, cmt = "central", time = 0) |>
+  rxode2::et(grid_ibu)
+
+sim_ibu <- rxode2::rxSolve(ibu, ev_ibu) |> as.data.frame()
+```
+
+Replicates the shape of the two-compartment ibuprofen IV fit of **Figure S2**
+of Dickinson 2025 (log-linear scale).
+
+```{r ibu-figureS2}
+ggplot(subset(sim_ibu, time > 0 & Cc > 0), aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Ibuprofen concentration (ug/mL)",
+    title = "Ibuprofen 400 mg IV disposition",
+    caption = "Reproduces the simulated two-compartment fit of Figure S2 of Dickinson 2025."
+  )
+```
+
+# PKNCA validation
+
+For any linear mammillary model given as an IV bolus, the total area under the
+curve depends only on clearance: `AUC(0-inf) = Dose / CL`, independent of the
+number of compartments or the distribution micro-constants. This is an exact
+closed-form identity, so a tight tolerance is appropriate -- the only error is
+the trapezoidal + terminal-extrapolation discretisation of PKNCA, not a
+stochastic cohort extreme.
+
+```{r pknca}
+run_nca <- function(sim, dose) {
+  conc <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::transmute(id = 1L, time, Cc)
+  conc <- dplyr::bind_rows(
+    conc,
+    conc |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, time)
+  # IV bolus: C(0) is the peak, not zero. Keep the model's own time-zero value.
+  conc$Cc[conc$time == 0] <- max(sim$Cc[sim$time == 0])
+
+  dose <- data.frame(id = 1L, time = 0, amt = dose)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | id)
+  dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | id)
+  intervals <- data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  tidyr::pivot_wider(
+    res$result[, c("PPTESTCD", "PPORRES")],
+    names_from = "PPTESTCD", values_from = "PPORRES"
+  )
+}
+
+nca_dicl <- run_nca(sim_dicl, dose_dicl)
+nca_ibu <- run_nca(sim_ibu, dose_ibu)
+
+cl_dicl <- exp(rxode2::rxode(dicl)$theta[["lcl"]])
+cl_ibu <- exp(rxode2::rxode(ibu)$theta[["lcl"]])
+
+compare <- tibble::tibble(
+  Drug = c("Diclofenac (3-cmt, 50 mg IV)", "Ibuprofen (2-cmt, 400 mg IV)"),
+  `AUCinf (NCA)` = c(nca_dicl$aucinf.obs, nca_ibu$aucinf.obs),
+  `Dose / CL` = c(dose_dicl / cl_dicl, dose_ibu / cl_ibu),
+  `Cmax (ug/mL)` = c(nca_dicl$cmax, nca_ibu$cmax),
+  `t1/2 (h)` = c(nca_dicl$half.life, nca_ibu$half.life)
+)
+compare |>
+  knitr::kable(
+    digits = 3,
+    caption = "NCA of the simulated IV profiles vs. the closed-form AUCinf = Dose/CL identity."
+  )
+```
+
+```{r pknca-gate}
+# Closed-form gate: NCA AUCinf must equal Dose/CL for both models.
+rel_err <- with(compare, abs(`AUCinf (NCA)` / `Dose / CL` - 1))
+stopifnot(all(rel_err < 0.02))
+```
+
+The ibuprofen `AUC(0-inf) = Dose/CL = 400 / 3.346 = 119.5 ug.h/mL` also matches
+the paper's reported total ibuprofen exposure of ~119 ug.h/mL for a 400 mg dose
+(Table 7), because the Surge Dose tablet absorbs rapidly and essentially
+completely, so oral and IV total exposures coincide.
+
+# Assumptions and deviations
+
+- **The GastroPlus absorption (ACAT) layer is not packaged.** Dickinson 2025's
+  headline result -- the predicted food effect on Surge Dose tablet absorption --
+  is produced by the GastroPlus ACAT model with a fitted gastric mean transit
+  time, biorelevant Weibull dissolution inputs, absorption scaling factors and a
+  fed-state gastric-emptying physiology. These are modelling-platform
+  (database) outputs that are not tabulated to the precision needed to
+  reconstruct the model from on-disk values, so only the fully-specified
+  systemic IV disposition layer is packaged. The oral/food-effect Tmax, Cmax and
+  AUC summaries in the paper's Tables 5, 7-11 are outputs of that absorption
+  layer and are therefore not reproduced here.
+- **Diclofenac parameter provenance.** The diclofenac three-compartment
+  parameters are not fitted in Dickinson 2025; they are the Willis 1979 IV
+  diclofenac disposition estimates, reproduced in Dickinson 2025 Table 1 and used
+  as the PBBM's IV PK input. The packaged model attributes them to Table 1 of
+  Dickinson 2025 with the Willis 1979 origin recorded in the `reference` field.
+- **Micro-constant to macro-parameter conversion.** The paper reports the
+  disposition as clearance plus distribution rate constants (`K12`, `K21`, `K13`,
+  `K31`); the packaged models use the canonical `CL`/`Vc`/`Q`/`Vp` form. The
+  conversion (`Q = k * Vc`, `Vp = Q / k_out`) is an exact reparameterisation that
+  reproduces the supplement differential equations (Eqs S2-S9) identically.
+- **Absolute volumes.** Central volumes are reported per kg (`Vc = 0.039 L/kg`
+  diclofenac; `V = 0.0742 L/kg` ibuprofen) and are converted to absolute values
+  with the reference body weights stated in the paper (63.4 kg and 71.8 kg). For
+  diclofenac the absolute `Vc` is confirmed by the reported `Ke = CL/Vc = 8.5`
+  1/h.
+- **No between-subject variability or residual error** is reported for either
+  deterministic single-subject disposition model, so IIV is absent and the
+  proportional residual SD is fixed to 0.
+- As of the literature check on 2026-12-22 no correction notice for Dickinson
+  2025 had been published.
+```

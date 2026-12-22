@@ -2846,6 +2846,8 @@ navbar:
         href: articles/Yau_2023_middle_out_pbpk_translation.html
       - text: "Diclazuril chicken pbpk (Yang 2023)"
         href: articles/Yang_2023_diclazuril.html
+      - text: "Diclofenac (Dickinson 2025)"
+        href: articles/Dickinson_2025_NSAID_surgedose.html
       - text: "Diclofenac (Henin 2012)"
         href: articles/Henin_2012_gastrointestinal_transit_time_absorption.html
       - text: "Diclofenac (Standing 2008)"
@@ -4778,6 +4780,8 @@ navbar:
         href: articles/Ibrahim_2023_ibrutinib.html
       - text: "Ibrutinib venetoclax (Ibrahim 2025)"
         href: articles/Ibrahim_2025_ibrutinib.html
+      - text: "Ibuprofen (Dickinson 2025)"
+        href: articles/Dickinson_2025_NSAID_surgedose.html
       - text: "Ibuprofen (Hirt 2008)"
         href: articles/Hirt_2008_ibuprofen.html
       - text: "Ibuprofen (Morse 2022)"
@@ -12242,6 +12246,7 @@ articles:
   - articles/Dickinson_2009_atazanavir
   - articles/Dickinson_2014_nevirapine
   - articles/Dickinson_2021_dolutegravir
+  - articles/Dickinson_2025_NSAID_surgedose
   - articles/Dickinson_2026_dolutegravir
   - articles/Diep_2022_eplontersen
   - articles/Diep_2026_donidalorsen
