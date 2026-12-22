@@ -5972,6 +5972,10 @@ navbar:
         href: articles/Dolder_2017_lysergide.html
       - text: "Lysergide baddrugeffect (Holze 2021)"
         href: articles/Holze_2021_lysergide.html
+      - text: "Lysergide base rdt (Arikci 2025)"
+        href: articles/Arikci_2025_lysergide.html
+      - text: "Lysergide base solution (Arikci 2025)"
+        href: articles/Arikci_2025_lysergide.html
       - text: "Lysergide bodytemp (Dolder 2017)"
         href: articles/Dolder_2017_lysergide.html
       - text: "Lysergide dbp (Dolder 2017)"
@@ -5984,6 +5988,10 @@ navbar:
         href: articles/Dolder_2017_lysergide.html
       - text: "Lysergide sbp (Dolder 2017)"
         href: articles/Dolder_2017_lysergide.html
+      - text: "Lysergide tartrate iv (Arikci 2025)"
+        href: articles/Arikci_2025_lysergide.html
+      - text: "Lysergide tartrate solution (Arikci 2025)"
+        href: articles/Arikci_2025_lysergide.html
       - text: "M3g rat (Xie 2000)"
         href: articles/Xie_2000_m3g_rat.html
       - text: "M6495 cyno (Pereira 2024)"
@@ -11653,6 +11661,7 @@ articles:
   - articles/Archary_2019_lamivudine
   - articles/Areberg_2006_escitalopram
   - articles/Aregbe_2012_alvespimycin
+  - articles/Arikci_2025_lysergide
   - articles/Arora_2021_letrozole_rat
   - articles/Arrieta_2021_isavuconazole
   - articles/Arshad_2020_fluorouracil
