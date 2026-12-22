@@ -1216,6 +1216,8 @@ navbar:
         href: articles/Ooi_2023_bevurogant.html
       - text: "Bhma mouse (Benson 2010)"
         href: articles/Benson_2010_bhma_mouse.html
+      - text: "Bi1607 (Cortes 2025)"
+        href: articles/Cortes_2025_bi1607.html
       - text: "Biapenem (Chen 2024)"
         href: articles/Chen_2024_biapenem.html
       - text: "Bictegravir (Ekobena 2025)"
@@ -12156,6 +12158,7 @@ articles:
   - articles/Cook_2016_paracetamol
   - articles/Cooper_2015_sertraline
   - articles/Cordes_2016_isoniazid
+  - articles/Cortes_2025_bi1607
   - articles/Cortez_2015_nevirapine
   - articles/Cosson_2018_basimglurant_exposure_dizziness
   - articles/Cosson_2021_linvencorvir
