@@ -1,0 +1,830 @@
+---
+title: "BTZ-043 and BPaL murine PK/PD and drug-drug interactions (Ngara 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BTZ-043 and BPaL murine PK/PD and drug-drug interactions (Ngara 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ngara et al. (2025) developed four murine pharmacokinetic and
+pharmacokinetic-pharmacodynamic (PK/PD) models in BALB/c mice to characterize
+the novel benzothiazinone antituberculosis candidate BTZ-043 as monotherapy and
+to quantify pharmacokinetic drug-drug interactions (DDIs) when BTZ-043 is
+coadministered with bedaquiline, pretomanid, and linezolid (BPaL versus BPaLT).
+Per the authors' modeling structure, the four independently estimated murine
+models are packaged as four model files linked to this validation article:
+
+1. `Ngara_2025_btz043_mouse` -- BTZ-043 monotherapy mouse two-compartment PK
+   (with saturable Michaelis-Menten absorption) coupled to the Zhang et al.
+   (2020) murine *Mycobacterium tuberculosis* H37Rv lung bacterial dynamics
+   model with a direct Emax bactericidal kill effect.
+2. `Ngara_2025_bedaquiline_mouse` -- Bedaquiline combotherapy mouse
+   one-compartment PK with a binary BTZ-043 coadministration effect on apparent
+   clearance (`CL/F`).
+3. `Ngara_2025_pretomanid_mouse` -- Pretomanid combotherapy mouse
+   one-compartment PK with a binary BTZ-043 coadministration effect on apparent
+   clearance (`CL/F`).
+4. `Ngara_2025_linezolid_mouse` -- Linezolid combotherapy mouse one-compartment
+   PK with a binary BTZ-043 coadministration effect on relative oral
+   bioavailability (`F`).
+
+```{r load-models}
+ui_btz <- rxode2::rxode(readModelDb("Ngara_2025_btz043_mouse"))
+ui_bdq <- rxode2::rxode(readModelDb("Ngara_2025_bedaquiline_mouse"))
+ui_pa  <- rxode2::rxode(readModelDb("Ngara_2025_pretomanid_mouse"))
+ui_lzd <- rxode2::rxode(readModelDb("Ngara_2025_linezolid_mouse"))
+```
+
+* Citation: `r ui_btz$reference`
+* Article: [J Infect Dis. 2025;231(5):1252-1261 (doi:10.1093/infdis/jiaf088)](https://doi.org/10.1093/infdis/jiaf088)
+* Open-access full text: [PMC12128049](https://pmc.ncbi.nlm.nih.gov/articles/PMC12128049/)
+
+# Population
+
+The models were fitted to preclinical pharmacokinetic and pulmonary efficacy
+data from BALB/c mice across five experimental cohorts described in the Methods
+section of Ngara et al. (2025):
+
+* **BTZ-043 monotherapy mouse PK**: Plasma samples from healthy BALB/c mice
+  dosed orally by gavage for 5 days with BTZ-043 at 2.5 to 250 mg/kg/day
+  (Aurigon Toxicological Research Center, ATRC 832.220.5501) and from
+  *M. tuberculosis* H37Rv-infected mice after 4 weeks of treatment (Johns
+  Hopkins University, JHU2d2), with `n = 3` to `5` mice per sampling timepoint
+  from predose (24 h) up to 8 h postdose.
+* **BTZ-043 monotherapy mouse PD**: Female BALB/c mice aerosol-infected with
+  *M. tuberculosis* H37Rv at Johns Hopkins University (Tyagi 170922; BTZ-043
+  2.5 to 250 mg/kg 5 days/week, QD or BID 7-8 h apart, `n = 3` to `4` per arm
+  assessed at 6 weeks) and at Research Center Borstel, Germany (KW115; BTZ-043
+  50 to 1000 mg/kg QD 5 days/week, `n = 5` to `6` per arm assessed at 4, 6, and
+  8 weeks). Treatment started 3 weeks (21 days) after aerosol infection.
+* **BPaL / BPaLT combotherapy mouse PK**: Female BALB/c mice aerosol-infected
+  with *M. tuberculosis* H37Rv (JHU2d and JHU2d2), starting treatment 2 weeks
+  post-infection with bedaquiline 25 mg/kg QD, pretomanid 100 mg/kg QD, and
+  linezolid 100 mg/kg QD (5 days/week), with or without BTZ-043 100 mg/kg BID
+  (8 h apart). Plasma PK was sampled from `n = 3` mice per regimen from predose
+  (24 h) to 6 h postdose on the last dosing day of week 4.
+
+The structured population metadata are stored on each model object (e.g.,
+`readModelDb("Ngara_2025_btz043_mouse")()$population`).
+
+# Source trace
+
+Every structural equation and parameter value is traced directly to Ngara et al.
+(2025) Tables 1 and 2 and Supplementary Material Equations S1-S12. Per-parameter
+provenance comments also appear inline inside `ini()` in each model file.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `Ngara_2025_btz043_mouse` | `lcl` (`CL/F`) | `log(0.119)` L/h (9% RSE) | Table 1, Monotherapy mouse-PK model |
+| `Ngara_2025_btz043_mouse` | `lvc` (`Vc/F`) | `log(0.041)` L (21% RSE) | Table 1, Monotherapy mouse-PK model |
+| `Ngara_2025_btz043_mouse` | `lvp` (`Vp/F`) | `log(0.203)` L (15% RSE) | Table 1, Monotherapy mouse-PK model |
+| `Ngara_2025_btz043_mouse` | `lq` (`Q/F`) | `log(0.042)` L/h (23% RSE) | Table 1, Monotherapy mouse-PK model |
+| `Ngara_2025_btz043_mouse` | `ltmax_abs` (`Vmax`) | `log(1.9)` mg/h (12% RSE) | Table 1, Monotherapy mouse-PK model; Eq. S4, S7 |
+| `Ngara_2025_btz043_mouse` | `lkt_abs` (`Km`) | `log(0.948)` mg (15% RSE) | Table 1, Monotherapy mouse-PK model; Eq. S4, S7 |
+| `Ngara_2025_btz043_mouse` | `lfdepot` (`F`) | `fixed(log(1))` | Structural anchor carrying IIV F (Table 1) |
+| `Ngara_2025_btz043_mouse` | `etalfdepot` (IIV `F`) | `0.029826` (17.4% CV, 26% RSE) | Table 1; `omega^2 = log(0.174^2 + 1)` per footnote |
+| `Ngara_2025_btz043_mouse` | `addSd` | `0.105` mg/L (57% RSE) | Table 1, Monotherapy mouse-PK model |
+| `Ngara_2025_btz043_mouse` | `propSd` | `0.141` (14.1% CV, 19% RSE) | Table 1, Monotherapy mouse-PK model |
+| `Ngara_2025_btz043_mouse` | `lemax` (`Emax`) | `log(0.181)` 1/day (3% RSE) | Table 1, Monotherapy mouse-PKPD model; Eq. S12 |
+| `Ngara_2025_btz043_mouse` | `lec50` (`EC50`) | `log(0.005135)` mg/L (22% RSE) | Table 1, Monotherapy mouse-PKPD model; Eq. S12 |
+| `Ngara_2025_btz043_mouse` | `addSd_log_cfu` | `1.416` ln CFU/lung (5% RSE) | Table 1; Supplementary Figure S3 caption (natural log scale) |
+| `Ngara_2025_btz043_mouse` | `lkgrow` (`Kg`, study 1: Tyagi 170922) | `log(1.27)` 1/day | Table 1 footnote a; Results text |
+| `Ngara_2025_btz043_mouse` | `e_study_kw115_kgrow` (study 2: KW115) | `log(1.20 / 1.27)` (`Kg = 1.20` 1/day) | Table 1 footnote a; Results text |
+| `Ngara_2025_btz043_mouse` | `lkdeath` (`Kd`) | `fixed(log(0.41))` 1/day | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
+| `Ngara_2025_btz043_mouse` | `kb_imm` (`KB`) | `fixed(0.203)` (20.3%) | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
+| `Ngara_2025_btz043_mouse` | `lb50_imm` (`B50`) | `fixed(log(10^7.86))` CFU | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
+| `Ngara_2025_btz043_mouse` | `gammab_imm` (`gamma_B`) | `fixed(3.11)` | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
+| `Ngara_2025_btz043_mouse` | `kt_imm` (`KT`) | `fixed(0.702)` (70.2%) | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
+| `Ngara_2025_btz043_mouse` | `lt50_imm` (`T50`) | `fixed(log(17.4))` day | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
+| `Ngara_2025_btz043_mouse` | `gammat_imm` (`gamma_T`) | `fixed(5)` | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
+| `Ngara_2025_btz043_mouse` | `lrbase` (`B(0)`) | `fixed(3.3)` (`exp(3.3) ~= 27.1` CFU) | Digitised by maintainers from Supplementary Figure S3 at day 0 |
+| `Ngara_2025_btz043_mouse` | PK & PD ODEs (`depot`, `central`, `peripheral1`, `bacteria`) | n/a | Supplementary Equations S4, S5, S7, S8, S9, S10, S12 |
+| `Ngara_2025_bedaquiline_mouse` | `lcl`, `lvc`, `lka`, `lfdepot` | `log(0.01)` L/h, `log(0.73)` L, `log(0.77)` 1/h, `fixed(log(1))` | Table 2, BPaL mouse-PK model (Bedaquiline); Eq. S1, S6, S8 |
+| `Ngara_2025_bedaquiline_mouse` | `e_conmed_btz043_cl` (`CLT/F`), `propSd` | `2.48` (248%, 29% RSE), `0.47` (47% CV, 13% RSE) | Table 2, BPaL mouse-PK model (Bedaquiline) |
+| `Ngara_2025_pretomanid_mouse` | `lcl`, `lvc`, `lka`, `lfdepot` | `log(0.01)` L/h, `log(0.11)` L, `log(0.06)` 1/h, `fixed(log(1))` | Table 2, BPaL mouse-PK model (Pretomanid); Eq. S1, S6, S8 |
+| `Ngara_2025_pretomanid_mouse` | `e_conmed_btz043_cl` (`CLT/F`), `propSd` | `3.34` (334%, 19% RSE), `0.58` (58% CV, 15% RSE) | Table 2, BPaL mouse-PK model (Pretomanid) |
+| `Ngara_2025_linezolid_mouse` | `lcl`, `lvc`, `lka`, `lfdepot` | `log(0.009)` L/h, `log(0.013)` L, `log(0.22)` 1/h, `fixed(log(1))` | Table 2, BPaL mouse-PK model (Linezolid); Eq. S1, S6, S8 |
+| `Ngara_2025_linezolid_mouse` | `e_conmed_btz043_fdepot` (`FT`), `propSd` | `0.34` (34%, 14% RSE), `0.47` (47% CV, 20% RSE) | Table 2, BPaL mouse-PK model (Linezolid) |
+
+# Virtual cohort
+
+Original animal-level observations are not publicly available. All mouse doses
+are converted from mg/kg to mg per mouse using a 20 g (`0.02 kg`) BALB/c body
+weight (`amt = dose_mgkg * 0.02`), which reproduces both the BTZ-043 mouse PK
+visual predictive check (Supplementary Figure S2) and the BPaL/BPaLT steady-state
+plasma concentration profiles (Figure 3). Stochastic VPCs simulate 100 virtual
+mice per dose arm (well under the 200/arm cap). For the multi-output
+`Ngara_2025_btz043_mouse` model, observation rows use `dvid = 1L` (`Cc`) or
+`dvid = 2L` (`log_cfu`) with `cmt = NA_character_`, while dose rows target
+`cmt = "depot"`.
+
+```{r cohort-btz-pk}
+set.seed(20250217)
+mouse_wt_kg <- 0.02
+
+# Build disjoint-ID event tables for the 5 BTZ-043 PK dose levels in
+# Supplementary Figure S2 (5 days QD; Day-5 profile from 96 h to 120 h).
+btz_pk_doses <- c(2.5, 5, 50, 100, 250)
+n_per_arm_pk <- 100L
+obs_times_pk <- 96 + c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24)
+
+make_btz_pk_cohort <- function(n, dose_mgkg, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  trt_lbl <- paste0(dose_mgkg, " mg/kg")
+  doses <- tidyr::crossing(
+    id = ids,
+    time = seq(0, 96, by = 24)
+  ) |>
+    dplyr::mutate(
+      amt = dose_mgkg * mouse_wt_kg,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_,
+      STUDY_KW115 = 0,
+      treatment = trt_lbl,
+      dose_mgkg = dose_mgkg
+    )
+  obs <- tidyr::crossing(
+    id = ids,
+    time = obs_times_pk
+  ) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      STUDY_KW115 = 0,
+      treatment = trt_lbl,
+      dose_mgkg = dose_mgkg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_btz_pk <- dplyr::bind_rows(lapply(seq_along(btz_pk_doses), function(i) {
+  make_btz_pk_cohort(
+    n = n_per_arm_pk,
+    dose_mgkg = btz_pk_doses[[i]],
+    id_offset = (i - 1L) * n_per_arm_pk
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_btz_pk[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+## BTZ-043 monotherapy mouse PK and PKPD
+
+We simulate stochastic Day-5 PK profiles across 2.5 to 250 mg/kg (`n = 100`
+virtual mice per arm, with IIV on `F` and combined residual error) plus a
+typical-value PK solve for deterministic PKNCA verification.
+
+```{r sim-btz-pk}
+mod_btz <- readModelDb("Ngara_2025_btz043_mouse")
+sim_btz_pk <- rxode2::rxSolve(
+  mod_btz,
+  events = events_btz_pk,
+  keep = c("treatment", "dose_mgkg"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    tad = time - 96,
+    treatment = factor(treatment, levels = paste0(btz_pk_doses, " mg/kg"))
+  )
+
+# Typical-value PK solve (one typical mouse per dose level, dense Day-5 grid)
+events_btz_pk_typ <- dplyr::bind_rows(lapply(seq_along(btz_pk_doses), function(i) {
+  d <- btz_pk_doses[[i]]
+  trt_lbl <- paste0(d, " mg/kg")
+  doses <- tibble::tibble(
+    id = i,
+    time = seq(0, 96, by = 24),
+    amt = d * mouse_wt_kg,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    STUDY_KW115 = 0,
+    treatment = trt_lbl,
+    dose_mgkg = d
+  )
+  obs <- tibble::tibble(
+    id = i,
+    time = 96 + sort(unique(c(seq(0, 4, by = 0.1), seq(4, 24, by = 0.5)))),
+    amt = 0,
+    evid = 0L,
+    cmt = NA_character_,
+    dvid = 1L,
+    STUDY_KW115 = 0,
+    treatment = trt_lbl,
+    dose_mgkg = d
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}))
+
+sim_btz_pk_typ <- rxode2::rxSolve(
+  mod_btz |> rxode2::zeroRe(),
+  events = events_btz_pk_typ,
+  keep = c("treatment", "dose_mgkg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    tad = time - 96,
+    treatment = factor(treatment, levels = paste0(btz_pk_doses, " mg/kg"))
+  )
+```
+
+Next we simulate the BTZ-043 monotherapy mouse PKPD experiments from
+Supplementary Figure S3 (3 weeks untreated incubation after aerosol infection
+at day 0, followed by 5-days-per-week oral dosing for 6 weeks in Tyagi 170922
+and 8 weeks in KW115).
+
+```{r sim-btz-pkpd}
+make_5d_dose_times <- function(start_day, n_weeks) {
+  days <- unlist(lapply(seq(0L, n_weeks - 1L), function(w) {
+    start_day + w * 7L + 0:4
+  }))
+  days * 24
+}
+
+build_pkpd_events <- function(study_name, study_flag, doses_mgkg, n_weeks,
+                              obs_days, id_offset = 0L) {
+  rows <- lapply(seq_along(doses_mgkg), function(i) {
+    d <- doses_mgkg[[i]]
+    arm_lbl <- if (d == 0) "Control" else paste0(d, " mg/kg")
+    id_val <- id_offset + i
+    obs <- tibble::tibble(
+      id = id_val,
+      time = obs_days * 24,
+      amt = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 2L,
+      STUDY_KW115 = study_flag,
+      study = study_name,
+      treatment = arm_lbl,
+      dose_mgkg = d
+    )
+    if (d > 0) {
+      doses <- tibble::tibble(
+        id = id_val,
+        time = make_5d_dose_times(21L, n_weeks),
+        amt = d * mouse_wt_kg,
+        evid = 1L,
+        cmt = "depot",
+        dvid = NA_integer_,
+        STUDY_KW115 = study_flag,
+        study = study_name,
+        treatment = arm_lbl,
+        dose_mgkg = d
+      )
+      dplyr::bind_rows(doses, obs) |>
+        dplyr::arrange(id, time, dplyr::desc(evid))
+    } else {
+      obs
+    }
+  })
+  dplyr::bind_rows(rows)
+}
+
+tyagi_doses <- c(0, 2.5, 5, 10, 25, 50, 100, 250)
+kw115_doses <- c(0, 50, 100, 250, 500, 1000)
+
+events_pkpd <- dplyr::bind_rows(
+  build_pkpd_events("Tyagi 170922", 0, tyagi_doses, n_weeks = 6L,
+                    obs_days = seq(0, 63, by = 3), id_offset = 0L),
+  build_pkpd_events("KW115", 1, kw115_doses, n_weeks = 8L,
+                    obs_days = seq(0, 77, by = 3.5), id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(events_pkpd[, c("id", "time", "evid")])))
+
+sim_btz_pkpd <- rxode2::rxSolve(
+  mod_btz |> rxode2::zeroRe(),
+  events = events_pkpd,
+  keep = c("study", "treatment", "dose_mgkg"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    day = time / 24,
+    # 90% prediction interval around typical log_cfu from additive residual SD = 1.416
+    pi_lo = log_cfu - qnorm(0.95) * 1.416,
+    pi_hi = log_cfu + qnorm(0.95) * 1.416
+  )
+```
+
+## BPaL and BPaLT combotherapy mouse PK
+
+We simulate bedaquiline, pretomanid, and linezolid under three scenarios each:
+original dose in BPaL (`CONMED_BTZ043 = 0`), original dose in BPaLT
+(`CONMED_BTZ043 = 1`, showing the BTZ-043-induced exposure loss), and the
+dose-adjusted BPaLT regimen from Figure 3 (2-fold bedaquiline, 3-fold
+pretomanid, and 3-fold linezolid). Because the three combotherapy PK models
+carry no interindividual random effects, we solve deterministically and compute
+the 95% prediction band from the estimated proportional residual error.
+
+```{r sim-bpal-pk}
+solve_bpal_drug <- function(model_name, drug_label, prop_sd,
+                            dose_bpal, dose_bpalt_adj, n_days) {
+  mod <- readModelDb(model_name)
+  scenarios <- tibble::tibble(
+    id = 1:3,
+    regimen = c(
+      paste0(dose_bpal, " mg/kg in BPaL"),
+      paste0(dose_bpal, " mg/kg in BPaLT (unadjusted)"),
+      paste0(dose_bpalt_adj, " mg/kg in BPaLT (adjusted)")
+    ),
+    dose_mgkg = c(dose_bpal, dose_bpal, dose_bpalt_adj),
+    CONMED_BTZ043 = c(0, 1, 1)
+  )
+  dose_times <- seq(0, (n_days - 1L) * 24, by = 24)
+  obs_times  <- sort(unique(c(seq(0, n_days * 24, by = 0.5),
+                              (n_days - 1L) * 24 + seq(0, 24, by = 0.25))))
+  ev <- dplyr::bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+    sc <- scenarios[i, ]
+    doses <- tibble::tibble(
+      id = sc$id,
+      time = dose_times,
+      amt = sc$dose_mgkg * mouse_wt_kg,
+      evid = 1L,
+      cmt = "depot",
+      CONMED_BTZ043 = sc$CONMED_BTZ043,
+      regimen = sc$regimen,
+      dose_mgkg = sc$dose_mgkg
+    )
+    obs <- tibble::tibble(
+      id = sc$id,
+      time = obs_times,
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      CONMED_BTZ043 = sc$CONMED_BTZ043,
+      regimen = sc$regimen,
+      dose_mgkg = sc$dose_mgkg
+    )
+    dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(id, time, dplyr::desc(evid))
+  }))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  sim <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = c("regimen", "dose_mgkg", "CONMED_BTZ043"),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      drug = drug_label,
+      day = time / 24,
+      Cc = pmax(Cc, 0),
+      pi_lo = pmax(Cc * exp(-qnorm(0.975) * prop_sd), 1e-4),
+      pi_hi = Cc * exp(qnorm(0.975) * prop_sd)
+    )
+  list(sim = sim, events = ev)
+}
+
+res_bdq <- solve_bpal_drug("Ngara_2025_bedaquiline_mouse", "Bedaquiline",
+                           prop_sd = 0.47, dose_bpal = 25,
+                           dose_bpalt_adj = 50, n_days = 14L)
+res_pa  <- solve_bpal_drug("Ngara_2025_pretomanid_mouse", "Pretomanid",
+                           prop_sd = 0.58, dose_bpal = 100,
+                           dose_bpalt_adj = 300, n_days = 7L)
+res_lzd <- solve_bpal_drug("Ngara_2025_linezolid_mouse", "Linezolid",
+                           prop_sd = 0.47, dose_bpal = 100,
+                           dose_bpalt_adj = 300, n_days = 7L)
+```
+
+# Replicate published figures
+
+## Supplementary Figure S2: BTZ-043 mouse PK visual predictive check
+
+```{r figure-s2, fig.height = 5.5}
+# Replicates Supplementary Figure S2 of Ngara et al. (2025): Day-5 BTZ-043
+# concentration versus time after dose across 2.5 to 250 mg/kg.
+vpc_btz_pk <- sim_btz_pk |>
+  dplyr::filter(tad >= 0, tad <= 4) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(pmax(Cc, 1e-4), 0.05, na.rm = TRUE),
+    Q50 = quantile(pmax(Cc, 1e-4), 0.50, na.rm = TRUE),
+    Q95 = quantile(pmax(Cc, 1e-4), 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_btz_pk, ggplot2::aes(x = tad, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95),
+                       fill = "#4daf4a", alpha = 0.25) +
+  ggplot2::geom_line(linetype = "dashed", linewidth = 0.8) +
+  ggplot2::facet_wrap(~treatment, scales = "free_y", ncol = 3) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "BTZ-043 plasma concentration (mg/L)",
+    title = "Supplementary Figure S2 replication: BTZ-043 mouse PK VPC",
+    caption = "Replicates Supplementary Figure S2 of Ngara et al. (2025); dashed line = simulated median, ribbon = 90% PI (n = 100/arm)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+At 2.5 and 5 mg/kg, peak concentrations occur near 0.5 h (~0.29 and ~0.57 mg/L)
+with rapid initial decay; at 100 and 250 mg/kg, Michaelis-Menten absorption
+saturation flattens the peak around 6.4 to 9.6 mg/L over 0.5 to 2 h, matching
+the simulated median trajectories in Supplementary Figure S2.
+
+## Supplementary Figure S3: BTZ-043 mouse PKPD visual predictive check
+
+```{r figure-s3, fig.height = 6.5}
+# Replicates Supplementary Figure S3 of Ngara et al. (2025): natural-log
+# lung CFU/lung versus time after infection for KW115 and Tyagi 170922.
+sim_btz_pkpd |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Control", "2.5 mg/kg", "5 mg/kg", "10 mg/kg", "25 mg/kg",
+                 "50 mg/kg", "100 mg/kg", "250 mg/kg", "500 mg/kg", "1000 mg/kg")
+    )
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = day, y = log_cfu)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = pi_lo, ymax = pi_hi),
+                       fill = "#4daf4a", alpha = 0.25) +
+  ggplot2::geom_line(linetype = "dashed", linewidth = 0.7) +
+  ggplot2::facet_wrap(~study + treatment, ncol = 4) +
+  ggplot2::labs(
+    x = "Time after infection (days)",
+    y = "Natural-log CFU/lung",
+    title = "Supplementary Figure S3 replication: BTZ-043 mouse PKPD VPC",
+    caption = "Replicates Supplementary Figure S3 of Ngara et al. (2025); dashed line = model prediction, ribbon = 90% PI (additive SD = 1.416 ln CFU/lung)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r pkpd-check}
+# Quantitative verification against Supplementary Figure S3 dose-response:
+# Tyagi 170922 day-63 drop from control spans ~2.3 ln CFU at 2.5 mg/kg to ~6.0
+# ln CFU at 250 mg/kg, and strictly increases with dose.
+tyagi_d63 <- sim_btz_pkpd |>
+  dplyr::filter(study == "Tyagi 170922", abs(day - 63) < 1e-6) |>
+  dplyr::arrange(dose_mgkg)
+ctrl_d63 <- tyagi_d63$log_cfu[tyagi_d63$dose_mgkg == 0]
+tyagi_d63 <- tyagi_d63 |>
+  dplyr::mutate(drop_from_control_ln = ctrl_d63 - log_cfu)
+
+stopifnot(
+  nrow(tyagi_d63) == length(tyagi_doses),
+  all(diff(tyagi_d63$drop_from_control_ln) > 0),
+  tyagi_d63$drop_from_control_ln[tyagi_d63$dose_mgkg == 250] > 5.0,
+  tyagi_d63$drop_from_control_ln[tyagi_d63$dose_mgkg == 250] < 7.0
+)
+
+tyagi_d63 |>
+  dplyr::select(treatment, log_cfu, drop_from_control_ln) |>
+  dplyr::mutate(
+    log_cfu = round(log_cfu, 2),
+    drop_from_control_ln = round(drop_from_control_ln, 2)
+  ) |>
+  dplyr::rename(
+    "BTZ-043 regimen" = treatment,
+    "Day 63 ln(CFU/lung)" = log_cfu,
+    "Reduction vs control (ln CFU/lung)" = drop_from_control_ln
+  ) |>
+  knitr::kable(
+    caption = "BTZ-043 mouse PKPD dose-response at Day 63 (6 weeks of 5-day/week treatment in Tyagi 170922)."
+  )
+```
+
+## Figure 3: BPaL versus dose-adjusted BPaLT mouse PK
+
+```{r figure-3, fig.height = 7}
+# Replicates Figure 3 of Ngara et al. (2025): steady-state plasma profiles for
+# bedaquiline (A), pretomanid (B), and linezolid (C) in BPaL vs adjusted BPaLT.
+fig3_df <- dplyr::bind_rows(
+  res_bdq$sim,
+  res_pa$sim,
+  res_lzd$sim
+) |>
+  dplyr::filter(!grepl("unadjusted", regimen), day > 0) |>
+  dplyr::mutate(
+    arm = ifelse(CONMED_BTZ043 == 0, "BPaL (original dose)", "BPaLT (adjusted dose)"),
+    drug = factor(drug, levels = c("Bedaquiline", "Pretomanid", "Linezolid"))
+  )
+
+ggplot2::ggplot(fig3_df, ggplot2::aes(x = day, y = Cc, color = arm, fill = arm)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = pi_lo, ymax = pi_hi),
+                       alpha = 0.20, color = NA) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::facet_wrap(~drug, scales = "free", ncol = 1) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "Plasma concentration (mg/L)",
+    color = "Regimen",
+    fill = "Regimen",
+    title = "Figure 3 replication: BPaL vs dose-adjusted BPaLT mouse PK",
+    caption = "Replicates Figure 3 of Ngara et al. (2025): Bedaquiline 25 vs 50 mg/kg (A), Pretomanid 100 vs 300 mg/kg (B), Linezolid 100 vs 300 mg/kg (C)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+## BTZ-043 monotherapy mouse PK (Day-5 steady state)
+
+```{r pknca-btz}
+# Guard against tiny solver undershoot before PKNCA (pattern 13).
+stopifnot(all(sim_btz_pk_typ$Cc >= -1e-6 * max(sim_btz_pk_typ$Cc)))
+
+sim_btz_nca <- sim_btz_pk_typ |>
+  dplyr::filter(!is.na(Cc), time >= 96, time <= 120) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    time_rel = time - 96
+  ) |>
+  dplyr::select(id, time = time_rel, Cc, treatment)
+
+# Ensure a time = 0 row exists for every subject/treatment
+sim_btz_nca <- dplyr::bind_rows(
+  sim_btz_nca,
+  sim_btz_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_btz_nca <- events_btz_pk_typ |>
+  dplyr::filter(evid == 1L, time == 96) |>
+  dplyr::mutate(time_rel = 0) |>
+  dplyr::select(id, time = time_rel, amt, treatment)
+
+conc_btz <- PKNCA::PKNCAconc(
+  sim_btz_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_btz <- PKNCA::PKNCAdose(
+  dose_btz_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_btz <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_btz <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_btz, dose_btz, intervals = intervals_btz)
+)
+
+btz_nca_wide <- as.data.frame(nca_btz$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = btz_pk_doses[match(as.character(treatment), paste0(btz_pk_doses, " mg/kg"))] * mouse_wt_kg,
+    auc_theory = dose_mg / 0.119,
+    auc_pct_err = 100 * (auclast - auc_theory) / auc_theory
+  )
+
+# Steady-state AUC0-24 must match Dose / (CL/F) within 2% across all doses
+stopifnot(
+  nrow(btz_nca_wide) == length(btz_pk_doses),
+  max(abs(btz_nca_wide$auc_pct_err)) < 2.0,
+  btz_nca_wide$tmax[btz_nca_wide$treatment == "250 mg/kg"] >
+    btz_nca_wide$tmax[btz_nca_wide$treatment == "2.5 mg/kg"]
+)
+
+btz_nca_wide |>
+  dplyr::select(treatment, dose_mg, cmax, tmax, auclast, auc_theory, cav) |>
+  dplyr::mutate(
+    cmax = round(cmax, 3),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 3),
+    auc_theory = round(auc_theory, 3),
+    cav = round(cav, 4)
+  ) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Dose (mg/mouse)" = dose_mg,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (mg*h/L)" = auclast,
+    "Dose / (CL/F) (mg*h/L)" = auc_theory,
+    "Cavg (mg/L)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Typical-value Day-5 PKNCA summary for BTZ-043 monotherapy in 20 g BALB/c mice. Tmax shifts later with dose owing to saturable Michaelis-Menten absorption while steady-state AUC0-24 equals Dose / (CL/F)."
+  )
+```
+
+## BPaL versus BPaLT drug-drug interaction PKNCA
+
+We compute steady-state `AUC0-24`, `Cmax`, and `Cmin` on the final dosing
+interval (Day 14 for bedaquiline; Day 7 for pretomanid and linezolid) via PKNCA
+and compare the simulated BTZ-043-induced AUC reductions against Table 2 of
+Ngara et al. (2025).
+
+```{r pknca-bpal}
+run_bpal_pknca <- function(res_obj, drug_label, start_h, end_h) {
+  sim_df <- res_obj$sim |>
+    dplyr::filter(!is.na(Cc), time >= start_h, time <= end_h) |>
+    dplyr::mutate(
+      Cc = pmax(Cc, 0),
+      time_rel = time - start_h
+    ) |>
+    dplyr::select(id, time = time_rel, Cc, treatment = regimen)
+  sim_df <- dplyr::bind_rows(
+    sim_df,
+    sim_df |> dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- res_obj$events |>
+    dplyr::filter(evid == 1L, time == start_h) |>
+    dplyr::mutate(time_rel = 0) |>
+    dplyr::select(id, time = time_rel, amt, treatment = regimen)
+
+  conc_obj <- PKNCA::PKNCAconc(sim_df, Cc ~ time | treatment + id,
+                               concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               doseu = "mg")
+  intervals <- data.frame(
+    start   = 0,
+    end     = end_h - start_h,
+    cmax    = TRUE,
+    cmin    = TRUE,
+    auclast = TRUE
+  )
+  nca_res <- PKNCA::pk.nca(
+    PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+  )
+  as.data.frame(nca_res$result) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::mutate(drug = drug_label)
+}
+
+bpal_nca <- dplyr::bind_rows(
+  run_bpal_pknca(res_bdq, "Bedaquiline", 13 * 24, 14 * 24),
+  run_bpal_pknca(res_pa,  "Pretomanid",   6 * 24,  7 * 24),
+  run_bpal_pknca(res_lzd, "Linezolid",    6 * 24,  7 * 24)
+)
+
+bpal_nca |>
+  dplyr::select(drug, treatment, cmax, cmin, auclast) |>
+  dplyr::mutate(
+    cmax = round(cmax, 2),
+    cmin = round(cmin, 3),
+    auclast = round(auclast, 2)
+  ) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Regimen" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUC0-24,ss (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Steady-state PKNCA exposure metrics for bedaquiline (Day 14), pretomanid (Day 7), and linezolid (Day 7) in BPaL, unadjusted BPaLT, and dose-adjusted BPaLT."
+  )
+```
+
+## Comparison against published exposure reductions
+
+Ngara et al. (2025) Table 2 reports the percentage reduction in steady-state
+AUC caused by BTZ-043 coadministration (`AUCT`) for each BPaL companion drug:
+56% for bedaquiline, 69% for pretomanid, and 66% for linezolid. The table below
+compares these published values directly against the PKNCA-derived reductions
+from the packaged models.
+
+```{r nca-compare}
+published_auct <- tibble::tribble(
+  ~drug,         ~published_pct,
+  "Bedaquiline", 56.0,
+  "Pretomanid",  69.0,
+  "Linezolid",   66.0
+)
+
+ddi_cmp <- bpal_nca |>
+  dplyr::mutate(
+    arm_type = dplyr::case_when(
+      grepl("in BPaL$", treatment) ~ "bpal",
+      grepl("unadjusted", treatment) ~ "bpalt_unadj",
+      TRUE ~ "bpalt_adj"
+    )
+  ) |>
+  dplyr::select(drug, arm_type, auclast) |>
+  tidyr::pivot_wider(names_from = arm_type, values_from = auclast) |>
+  dplyr::left_join(published_auct, by = "drug") |>
+  dplyr::mutate(
+    sim_reduction_pct = 100 * (1 - bpalt_unadj / bpal),
+    rel_diff_pct = 100 * (sim_reduction_pct - published_pct) / published_pct,
+    adjusted_ratio = bpalt_adj / bpal
+  )
+
+# All three simulated AUC reductions match Table 2 within 10% relative error
+# (bedaquiline: 59.7% vs 56%; pretomanid: 70.1% vs 69%; linezolid: 66.0% vs 66%).
+stopifnot(
+  nrow(ddi_cmp) == 3L,
+  all(abs(ddi_cmp$rel_diff_pct) < 10.0)
+)
+
+ddi_cmp |>
+  dplyr::select(drug, published_pct, sim_reduction_pct, rel_diff_pct, adjusted_ratio) |>
+  dplyr::mutate(
+    published_pct = round(published_pct, 1),
+    sim_reduction_pct = round(sim_reduction_pct, 1),
+    rel_diff_pct = round(rel_diff_pct, 1),
+    adjusted_ratio = round(adjusted_ratio, 2)
+  ) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Published AUC reduction (%)" = published_pct,
+    "Simulated AUC reduction (%)" = sim_reduction_pct,
+    "% diff" = rel_diff_pct,
+    "Adjusted BPaLT / BPaL AUC ratio" = adjusted_ratio
+  ) |>
+  knitr::kable(
+    caption = "Simulated versus published (Ngara 2025 Table 2) BTZ-043-induced AUC reductions and exposure restoration after 2x bedaquiline, 3x pretomanid, and 3x linezolid dose adjustment."
+  )
+```
+
+# Assumptions and deviations
+
+* **Correction of printed Michaelis-Menten denominator typo in Supplementary
+  Equations S2, S4, and S7**: The supplementary Word document prints the
+  Michaelis-Menten absorption term as `(Vm * A1) / (Km * A1)`, which would
+  cancel `A1` identically to a constant rate `Vm / Km`. The packaged model
+  implements the standard Michaelis-Menten denominator `Km + A1`
+  (`tmax_abs * depot / (kt_abs + depot)`), which reproduces the simulated median
+  curves across all five dose levels (2.5 to 250 mg/kg) in Supplementary
+  Figure S2.
+* **Units of `Vmax` and `Km` in Table 1**: Table 1 prints `Km` with units
+  `mg L-1` and `Vmax` with units `mg L-1 h-1`. Because Supplementary Equations
+  S4 and S7 apply `Vmax` and `Km` directly to the gut depot amount `A1` (mg)
+  with no gut volume parameter, their effective units in the ODE are `mg`
+  (`lkt_abs = log(0.948)`) and `mg/h` (`ltmax_abs = log(1.9)`), confirmed
+  quantitatively against Supplementary Figure S2.
+* **Mouse body weight for mg/kg to mg conversion**: All four models accept
+  doses in `mg` per mouse (`units$dosing = "mg"`). Converting experimental
+  mg/kg doses using the standard 20 g (`0.02 kg`) BALB/c mouse weight
+  reproduces the simulated concentrations in Supplementary Figure S2 (BTZ-043)
+  and Figure 3 (bedaquiline, pretomanid, and linezolid).
+* **Initial bacterial inoculum (`lrbase`)**: Table 1 does not tabulate the
+  day-0 pulmonary implantation count `B(0)` for Tyagi 170922 or KW115. The
+  maintainers digitised `ln(CFU/lung) = 3.3` (`exp(3.3) ~= 27.1 CFU/lung`) from
+  Supplementary Figure S3 at day 0 and encoded it as `lrbase <- fixed(3.3)` in
+  `Ngara_2025_btz043_mouse.R`. Users simulating experiments with a different
+  aerosol implantation burden can override `lrbase` accordingly.
+* **Scope of packaged models**: Ngara et al. (2025) also ran forward
+  simulations of clinical Phase 2A early bactericidal activity (Figure 2,
+  integrating previously published clinical BTZ-043 PK from Koele 2024/2025,
+  already packaged in `nlmixr2lib` as `Koele_2025_btz043`, with the Ernest 2023
+  translational platform) and forward simulations of BPaL combination CFU
+  reductions (Figure 4 and Table 3, integrating previously published Ernest
+  2023 monotherapy mouse PD parameters for bedaquiline, pretomanid, and
+  linezolid). Because those forward simulations reuse external models without
+  re-estimating clinical PK/PD or reporting the JHU2d baseline growth rate `Kg`,
+  companion-drug PD residual errors, or combination-interaction equations, only
+  the four newly estimated murine models from Ngara et al. (2025) are packaged
+  here.
+* **Slight difference in bedaquiline `AUCT` (59.7% vs 56%)**: Under the
+  exact Table 2 `CLT/F = 248%`, the theoretical steady-state AUC reduction is
+  `1 - 1 / 2.48 = 59.7%` (versus 56% printed in Table 2, a 6.6% relative
+  difference), likely reflecting rounding of `CL/F = 0.01 L/h` to two decimal
+  places or evaluation prior to full steady state. Pretomanid (`1 - 1 / 3.34 =
+  70.1%` vs 69%) and linezolid (`1 - 0.34 = 66.0%` vs 66%) agree to within 1.6%
+  relative.
+* **Erratum check**: A PubMed and Europe PMC check for PMID 39957252 / DOI
+  `10.1093/infdis/jiaf088` on 2026-12-21 found no published erratum,
+  corrigendum, or retraction notice.

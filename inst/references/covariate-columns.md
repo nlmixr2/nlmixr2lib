@@ -32404,3 +32404,25 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### CONMED_BTZ043 (**canonical for concomitant BTZ-043 coadministration indicator**)
+- **Description:** 1 = the antituberculosis benzothiazinone BTZ-043 is coadministered with the modelled drug (e.g., BPaLT regimen: bedaquiline, pretomanid, linezolid plus BTZ-043 100 mg/kg twice daily in mice); 0 = the modelled drug is administered without BTZ-043 (e.g., BPaL regimen alone).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no concomitant BTZ-043).
+- **Source aliases:**
+  - `BPaLT` / `coadministration with BTZ-043` -- Ngara 2025 Methods ('coadministration with BTZ-043 was included in the mouse-PK model as a binary covariate') and Table 2 (`CLT/F`, `FT`).
+- **Example models:** `Ngara_2025_bedaquiline_mouse.R` (2.48-fold increase in bedaquiline apparent clearance CL/F), `Ngara_2025_pretomanid_mouse.R` (3.34-fold increase in pretomanid apparent clearance CL/F), `Ngara_2025_linezolid_mouse.R` (0.34-fold multiplier on linezolid relative oral bioavailability F).
+- **Notes:** Auto-approved member of the `CONMED_<INN>` family.
+
+### STUDY_KW115 (**canonical for the Research Center Borstel KW115 murine tuberculosis study indicator**)
+- **Description:** 1 = animal belongs to the KW115 murine Mycobacterium tuberculosis H37Rv efficacy experiment conducted at Research Center Borstel, Germany (once-daily oral BTZ-043 50 to 1000 mg/kg, 5 days per week, lung CFU assessed at 4, 6, and 8 weeks); 0 = animal belongs to the Johns Hopkins University Tyagi 170922 experiment (2.5 to 250 mg/kg, 5 days per week, lung CFU assessed at 6 weeks). Time-fixed per animal.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Tyagi 170922, Ngara 2025 Table 1 'Kg for study 1' = 1.27 1/day).
+- **Source aliases:**
+  - `Study 2` / `KW115` -- Ngara 2025 Results ('The baseline empirical adjusted estimates of the bacterial growth parameters were 1.27 day-1 and 1.20 day-1 for the Tyagi 170922 and KW115 experiments, respectively') and Table 1 ('Kg for study 1', 'Kg for study 2').
+- **Example models:** `Ngara_2025_btz043_mouse.R` (selects the study-specific baseline bacterial growth rate constant Kg: 1.27 1/day for Tyagi 170922 when STUDY_KW115 = 0, and 1.20 1/day for KW115 when STUDY_KW115 = 1).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family.

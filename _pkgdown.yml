@@ -1050,6 +1050,8 @@ navbar:
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "Bedaquiline lpvr (Svensson 2014)"
         href: articles/Svensson_2014_bedaquiline_arv.html
+      - text: "Bedaquiline mouse (Ngara 2025)"
+        href: articles/Ngara_2025_btz043_bpal_mouse.html
       - text: "Bedaquiline mouse pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "Bedaquiline mpbpk (Mehta 2023)"
@@ -1426,6 +1428,8 @@ navbar:
         href: articles/Koele_2025_btz043.html
       - text: "Btz043 bacterialload (Koele 2025)"
         href: articles/Koele_2025_btz043.html
+      - text: "Btz043 mouse (Ngara 2025)"
+        href: articles/Ngara_2025_btz043_bpal_mouse.html
       - text: "Buagafuran rat (Yang 2017)"
         href: articles/Yang_2017_buagafuran.html
       - text: "Budesonide dissolution (Han 2023)"
@@ -5770,6 +5774,8 @@ navbar:
         href: articles/Srivastava_2017_linezolid.html
       - text: "Linezolid intermittent (Hui 2024)"
         href: articles/Hui_2024_linezolid.html
+      - text: "Linezolid mouse (Ngara 2025)"
+        href: articles/Ngara_2025_btz043_bpal_mouse.html
       - text: "Linvencorvir (Cosson 2021)"
         href: articles/Cosson_2021_linvencorvir.html
       - text: "Linzagolix (Pohl 2022)"
@@ -8286,6 +8292,8 @@ navbar:
         href: articles/Salinger_2019_pretomanid.html
       - text: "Pretomanid (Zou 2022)"
         href: articles/Zou_2022_pretomanid.html
+      - text: "Pretomanid mouse (Ngara 2025)"
+        href: articles/Ngara_2025_btz043_bpal_mouse.html
       - text: "Pretomanid mpbpk (Mehta 2023)"
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Prexasertib mouse pbpk (Saleh 2023)"
@@ -13743,6 +13751,7 @@ articles:
   - articles/Ng_2018_exendin939
   - articles/Ngamprasertwong_2016_propofol_sheep
   - articles/Ngara_2020_atazanavir_ritonavir_hair
+  - articles/Ngara_2025_btz043_bpal_mouse
   - articles/Ngo_2020_HL2351
   - articles/Ngo_2020_rivaroxaban
   - articles/Ngo_2023_rivaroxaban
