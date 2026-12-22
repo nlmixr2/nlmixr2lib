@@ -11246,6 +11246,8 @@ navbar:
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
       - text: "Voriconazole rat (Staudt 2023)"
         href: articles/Staudt_2023_voriconazole_rat.html
+      - text: "Vornorexant (Kamigaso 2026)"
+        href: articles/Kamigaso_2026_vornorexant.html
       - text: "Vortioxetine (Naik 2016)"
         href: articles/Naik_2016_vortioxetine.html
       - text: "Vosoritide (Qi 2024)"
@@ -12962,6 +12964,7 @@ articles:
   - articles/Kamal_2015_oseltamivir
   - articles/Kamal_2017_oseltamivir
   - articles/Kamath_2012_antiOxLDL
+  - articles/Kamigaso_2026_vornorexant
   - articles/Kamp_2023_tacrolimus
   - articles/Kamp_2026_tacrolimus
   - articles/KandadiMuralidharan_2022_aducanumab
