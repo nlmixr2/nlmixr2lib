@@ -8874,6 +8874,8 @@ navbar:
         href: articles/Chen_2024_rituximab.html
       - text: "Rituximab (Gibiansky 2021)"
         href: articles/Gibiansky_2021_rituximab.html
+      - text: "Rituximab (LarrosaGarcia 2025)"
+        href: articles/LarrosaGarcia_2025_rituximab.html
       - text: "Rituximab (Liang 2024)"
         href: articles/Liang_2024_rituximab.html
       - text: "Rituximab (Lioger 2017)"
@@ -13218,6 +13220,7 @@ articles:
   - articles/LaporteAmargos_2026_piperacillin
   - articles/Largajolli_2019_copd_exacerbation
   - articles/Larizza_2018_cpeptide_insulin_secretion
+  - articles/LarrosaGarcia_2025_rituximab
   - articles/Larsen_2018_haemophilia_animal_popPK
   - articles/Larson_2026_sulbactam_durlobactam_pediatric
   - articles/Lau_2026_paracetamol
