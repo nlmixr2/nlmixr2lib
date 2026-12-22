@@ -173,6 +173,17 @@ activeGateStateResponse <- function(pieces, gate) {
   for (cv in ui$allCovs) {
     dat[[cv]] <- activeGateCovariateValue(cv)
   }
+  # An `eta ~ variance | OCC` random effect needs a subject column and its
+  # nesting column, which `ui$allCovs` does not list. rxSolve() cannot solve a
+  # table with a single level of the nesting column (even after zeroRe()), so
+  # the subject gets two occasions.
+  nesting <- setdiff(stats::na.omit(unique(ui$iniDf$condition)), "id")
+  if (length(nesting)) {
+    dat$id <- 1L
+    for (nm in nesting) {
+      dat[[nm]] <- ifelse(dat$time < 12, 1L, 2L)
+    }
+  }
   solveAt <- function(value) {
     dat[[gate]] <- value
     as.matrix(
