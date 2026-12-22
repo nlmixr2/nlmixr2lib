@@ -1,0 +1,611 @@
+---
+title: "Adult nintedanib PK and FVC exposure-efficacy meta-models (Hartmann 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adult nintedanib PK and FVC exposure-efficacy meta-models (Hartmann 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20261222)
+set.seed(20261222)
+```
+
+# Model and source
+
+Hartmann S, Janssen J, Ribbing J, Stowasser S, Korell J. Exposure-Efficacy
+Meta-Model of Nintedanib in Adult Patients With Chronic Fibrosing Interstitial
+Lung Diseases. *CPT Pharmacometrics Syst Pharmacol.* 2026;15(1):e70132.
+[doi:10.1002/psp4.70132](https://doi.org/10.1002/psp4.70132).
+
+The paper pools five placebo-controlled trials (TOMORROW, INPULSIS-1,
+INPULSIS-2, SENSCIS and INBUILD) and contributes **four** models, packaged as
+the authors built them:
+
+* an adult population PK meta-model (Supporting Information S1, Table S4, and
+  the NONMEM control stream in Data S2), whose individual steady-state trough
+  predictions are the exposure metric of
+* three separately developed exposure-response meta-models for the annual rate
+  of change of absolute FVC (Table 3), FVC percent predicted (Table 4; control
+  stream in Data S2) and FVC Z-score (Table 5).
+
+The percent-predicted and Z-score models are the adult priors of the pediatric
+models in `Hartmann_2026_nintedanib_fvcpp` and `Hartmann_2026_nintedanib_fvcz`
+(a separate Hartmann 2026 paper, doi:10.1002/psp4.70135).
+
+```{r models}
+pk    <- readModelDb("Hartmann_2026_nintedanib_adult")
+erfvc <- readModelDb("Hartmann_2026_nintedanib_adult_fvc")
+erpp  <- readModelDb("Hartmann_2026_nintedanib_adult_fvcpp")
+erz   <- readModelDb("Hartmann_2026_nintedanib_adult_fvcz")
+```
+
+# Population
+
+The exposure-response data set holds 2642 adults (Table 2): mean age 64.0 years
+(SD 10.9), body weight 76.2 kg (SD 16.7), height 166 cm (SD 9.69), 40% female,
+66% Caucasian, 12% Japanese, 6.4% Chinese, 4.7% Korean, 1.8% Black and 1.8%
+Indian. IPF patients (TOMORROW, INPULSIS-1/2) make up 53%; SENSCIS contributed
+576 patients with systemic-sclerosis-associated ILD (75% female, mean age 54.2)
+and INBUILD 663 patients with other progressive fibrosing ILDs. Doses were
+placebo or 150 mg twice daily, plus 50 and 100 mg twice daily in TOMORROW. The
+PK data set (Table S1) holds 1510 of these patients with at least one
+nintedanib concentration.
+
+```{r population}
+pop <- tibble::tribble(
+  ~Trial,        ~`N (FVC)`, ~`N (PK)`, ~`Weight, kg`, ~`Age, y`, ~`LDH, U/L`, ~`Ctrough,ss, nM`, ~`FVC %pred`, ~`FVC Z-score`, ~`Female, %`,
+  "TOMORROW",    342, 340, "77.3 (14.7)", "65.9 (8.52)", "226 (52.1)", "17.5 (8.19)", "76.3 (16.4)", "-1.71 (1.25)", 25,
+  "INPULSIS-1",  513, 284, "82.5 (16.8)", "67.4 (8.30)", "202 (40.0)", "21.4 (10.1)", "75.4 (16.1)", "-1.65 (1.12)", 19,
+  "INPULSIS-2",  548, 304, "76.7 (15.7)", "66.7 (7.81)", "200 (40.4)", "22.2 (8.28)", "75.3 (17.6)", "-1.75 (1.30)", 22,
+  "SENSCIS",     576, 267, "69.3 (15.2)", "54.7 (11.7)", "196 (43.6)", "18.1 (6.87)", "72.8 (17.1)", "-2.03 (1.34)", 75,
+  "INBUILD",     663, 315, "77.1 (16.8)", "65.8 (9.76)", "240 (59.3)", "24.1 (9.75)", "70.0 (16.2)", "-2.05 (1.19)", 46
+)
+knitr::kable(pop, caption = "Baseline mean (SD) by trial. Weight, age and LDH are from the PK data set (Table S1); Ctrough,ss, FVC and sex are from the FVC data set (Table 2).")
+```
+
+# Source trace
+
+| Element | Source location | Value / form |
+|---|---|---|
+| PK structure: 1-cmt, lag, first-order absorption | Data S1 Results; Data S2 `ADVAN2 TRANS2`, `ALAG1` | as coded |
+| `lcl`, `lvc`, `lka`, `ltlag` | Table S4 | 909 L/h, 1.10E+04 L, 2.85 /h, 0.675 h |
+| `lfdepot` | Data S2 `$THETA 1 FIX ; 5. F1` | 1 (fixed) |
+| `e_wt_cl`, `e_wt_vc` (75 kg reference) | Table S4 footnote a; Data S2 `WTCL`, `WTV` | 0.75, 1 (fixed) |
+| `e_age_fdepot` (centre 65.39 y) | Table S4; Data S2 `F1AGEYBL` | 0.0115 |
+| `e_ldh_fdepot` (centre 206 U/L) | Table S4; Data S2 `F1LDHBL` | 0.00156 |
+| `e_other_fdepot`, `e_korean_fdepot` | Table S4 (footnote b); Data S2 `F1RACEREG` | 0.327, -0.152 |
+| `e_sscild_fdepot` | Table S4; Data S2 `F1DIAG6` | -0.164 |
+| `e_study_inpulsis_vc`, `e_study_senscis_inbuild_vc` | Table S4; Data S2 `VSTUDY` | 0.496, 0.801 |
+| IIV V/F, ka, Frel; IOV Frel (5 occasions) | Table S4; Data S2 `$OMEGA` | SD 0.289, 1.25, 0.413, 0.307 |
+| RUV (log scale) | Table S4; Data S2 `$ERROR` | SD 0.445 |
+| 1853 nmol per mg | Data S2 PK-metric block | literal |
+| ER structure: `d/dt(state) = slope + Emax * C / (EC50 + C)` | Data S2 `$DES DADT(1) = PLSL + DREFF` | additive Emax |
+| Absolute FVC parameters and covariate equations | Table 3; Data S1 'Absolute FVC model' | see model file |
+| FVC %pred parameters and covariate model | Table 4; Data S2 `$PK` | see model file |
+| FVC Z-score parameters and covariate equations | Table 5 (and footnotes); Data S1 'FVC Z-score model' | see model file |
+| ER residual error `IPRED + (EPS1*IPRED + EPS2)*EXP(ETA1)` | Data S2 `$ERROR`; Tables 3-5 | combined, IIV on RUV |
+
+Every `ini()` value carries a trailing comment naming its table row.
+
+# Population PK meta-model
+
+## Virtual cohort
+
+One cohort of 150 patients per trial (well inside the 200-per-arm cap), all on
+150 mg twice daily, with weight, age and LDH drawn per trial from Table S1
+(lognormal for weight and LDH so values stay positive) and the per-trial
+ethnicity split of Table S1. SSc-ILD is set for all SENSCIS patients and for
+the 6.7% of INBUILD patients with that diagnosis. The paper computed its
+exposure metrics from the bioavailability with IIV only (`F1A` in Data S2), so
+`OCC = 0` switches the inter-occasion term off.
+
+```{r pk-cohort}
+N_PER_TRIAL <- 150L
+TAU <- 12
+N_DOSES <- 28L # 14 days of twice-daily dosing
+T_LAST <- (N_DOSES - 1L) * TAU
+
+trials <- tibble::tribble(
+  ~trial,       ~wt_m, ~wt_sd, ~age_m, ~age_sd, ~ldh_m, ~ldh_sd, ~p_white, ~p_korean, ~p_ssc, ~inpulsis, ~senscis, ~inbuild, ~ctrough_obs,
+  "TOMORROW",    77.3, 14.7,   65.9,   8.52,    226,   52.1,    271/340,  30/340,    0,      0, 0, 0, 17.5,
+  "INPULSIS-1",  82.5, 16.8,   67.4,   8.30,    202,   40.0,    228/284,  0,         0,      1, 0, 0, 21.4,
+  "INPULSIS-2",  76.7, 15.7,   66.7,   7.81,    200,   40.4,    184/304,  33/304,    0,      1, 0, 0, 22.2,
+  "SENSCIS",     69.3, 15.2,   54.7,   11.7,    196,   43.6,    190/267,  0,         1,      0, 1, 0, 18.1,
+  "INBUILD",     77.1, 16.8,   65.8,   9.76,    240,   59.3,    232/315,  19/315,    21/315, 0, 0, 1, 24.1
+)
+
+rlnorm_ms <- function(n, m, s) {
+  sdlog <- sqrt(log(1 + (s / m)^2))
+  rlnorm(n, log(m) - sdlog^2 / 2, sdlog)
+}
+
+cohort <- trials |>
+  dplyr::rowwise() |>
+  dplyr::group_split() |>
+  lapply(function(t) {
+    race <- sample(c("white", "korean", "other"), N_PER_TRIAL, replace = TRUE,
+                   prob = c(t$p_white, t$p_korean, 1 - t$p_white - t$p_korean))
+    data.frame(
+      trial = t$trial,
+      WT = rlnorm_ms(N_PER_TRIAL, t$wt_m, t$wt_sd),
+      AGE = rnorm(N_PER_TRIAL, t$age_m, t$age_sd),
+      LDH = rlnorm_ms(N_PER_TRIAL, t$ldh_m, t$ldh_sd),
+      RACE_WHITE = as.integer(race == "white"),
+      RACE_KOREAN = as.integer(race == "korean"),
+      DIS_SSC_ILD = rbinom(N_PER_TRIAL, 1, t$p_ssc),
+      STUDY_INPULSIS = t$inpulsis,
+      STUDY_SENSCIS = t$senscis,
+      STUDY_INBUILD = t$inbuild
+    )
+  }) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(id = dplyr::row_number(), OCC = 0L, dose_mg = 150)
+
+obs_grid <- T_LAST + c(0, seq(0.25, 6, by = 0.25), seq(6.5, TAU, by = 0.5))
+
+dose_rows <- cohort |>
+  dplyr::transmute(id, time = 0, amt = dose_mg, evid = 1L, cmt = "depot",
+                   ii = TAU, addl = N_DOSES - 1L)
+obs_rows <- cohort |>
+  dplyr::select(id) |>
+  tidyr::expand_grid(time = obs_grid) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", ii = 0, addl = 0L)
+
+cov_cols <- c("WT", "AGE", "LDH", "RACE_WHITE", "RACE_KOREAN", "DIS_SSC_ILD",
+              "STUDY_INPULSIS", "STUDY_SENSCIS", "STUDY_INBUILD", "OCC")
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::left_join(dplyr::select(cohort, id, dplyr::all_of(cov_cols)), by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+Observation rows name the ODE state `central`; rxode2 returns `Cc` alongside.
+Covariates are constant within a subject, so the lagged dose reads the same
+values whichever record supplies them.
+
+```{r pk-solve}
+sim <- rxode2::rxSolve(pk, events, returnType = "data.frame",
+                       addlKeepsCov = FALSE, covsInterpolation = "locf")
+sim <- sim |>
+  dplyr::left_join(dplyr::select(cohort, id, trial, dose_mg), by = "id") |>
+  dplyr::mutate(tad = time - T_LAST)
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= 0))
+```
+
+```{r fig-pk, fig.width = 7, fig.height = 4, fig.cap = "Simulated steady-state nintedanib concentrations over the last 150 mg twice-daily dosing interval by trial (median and 5th-95th percentiles). The paper shows the corresponding VPCs only for the FVC endpoints, so this is a plausibility view rather than a figure replication."}
+sim |>
+  dplyr::group_by(trial, tad) |>
+  dplyr::summarise(med = median(Cc), lo = quantile(Cc, 0.05),
+                   hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~trial, nrow = 1) +
+  scale_y_log10() +
+  labs(x = "Time since most recent dose (h)", y = "Nintedanib (nM)") +
+  theme_bw()
+```
+
+## PKNCA on the steady-state interval
+
+```{r pknca}
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id, trial, time = tad, Cc)
+dose_df <- cohort |>
+  dplyr::transmute(id, trial, time = 0, dose_mg)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | trial + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, dose_mg ~ time | trial + id)
+intervals <- data.frame(start = 0, end = TAU, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, cmin = TRUE, ctrough = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals),
+                         verbose = FALSE)
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(id, trial, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+stopifnot(!anyNA(nca_wide$ctrough), !anyNA(nca_wide$auclast))
+```
+
+### Check 1 -- steady-state trough against the control stream's closed form
+
+Data S2 computes each patient's steady-state trough analytically (`CMINN`).
+The ODE solve of the typical patient, at the reference covariates of each
+study's volume level, must reproduce that formula; both sides use the same
+parameters, so the bound is tight.
+
+```{r gate-closed-form}
+pk_typ <- rxode2::zeroRe(pk)
+cmin_closed <- function(dose_mg, cl, v, ka, tlag, f = 1, tau = TAU) {
+  kel <- cl / v
+  f * 1853 * dose_mg * ka / (v * (ka - kel)) *
+    (exp(-kel * (tau - tlag)) / (1 - exp(-kel * tau)) -
+       exp(-ka * (tau - tlag)) / (1 - exp(-ka * tau)))
+}
+typ_trough <- function(inpulsis, senscis, inbuild) {
+  ev <- data.frame(id = 1, time = c(0, T_LAST + TAU), amt = c(150, NA),
+                   evid = c(1L, 0L), cmt = c("depot", "central"),
+                   ii = c(TAU, 0), addl = c(N_DOSES, 0L),
+                   WT = 75, AGE = 65.39, LDH = 206, RACE_WHITE = 1,
+                   RACE_KOREAN = 0, DIS_SSC_ILD = 0, STUDY_INPULSIS = inpulsis,
+                   STUDY_SENSCIS = senscis, STUDY_INBUILD = inbuild, OCC = 0L)
+  s <- rxode2::rxSolve(pk_typ, ev, returnType = "data.frame",
+                       addlKeepsCov = FALSE, covsInterpolation = "locf")
+  s$Cc[s$time == T_LAST + TAU]
+}
+closed <- tibble::tribble(
+  ~`Volume level`,        ~inp, ~sen, ~inb, ~v,
+  "TOMORROW",              0,    0,    0,    11000,
+  "INPULSIS-1/2",          1,    0,    0,    11000 * 1.496,
+  "SENSCIS / INBUILD",     0,    1,    0,    11000 * 1.801
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    `ODE trough (nM)` = typ_trough(inp, sen, inb),
+    `Closed form (nM)` = cmin_closed(150, 909, v, 2.85, 0.675)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(`Difference (%)` = 100 * (`ODE trough (nM)` / `Closed form (nM)` - 1))
+knitr::kable(dplyr::select(closed, -inp, -sen, -inb, -v), digits = 3)
+stopifnot(all(abs(closed$`Difference (%)`) < 0.5))
+```
+
+### Check 2 -- per-subject mass balance
+
+With no IIV on clearance, each subject's steady-state AUC over one interval
+equals `F_i * Dose / CL_i` (nmol, L/h) up to trapezoidal error.
+
+```{r gate-mass-balance}
+fi <- sim |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::transmute(id, auc_expected = fdepot * 150 * 1853 / cl)
+mb <- dplyr::inner_join(nca_wide, fi, by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (auclast / auc_expected - 1))
+summary(mb$pct_diff)
+stopifnot(abs(median(mb$pct_diff)) < 2, quantile(abs(mb$pct_diff), 0.9) < 3)
+```
+
+### Comparison with the published trough concentrations
+
+Table 2 reports the mean (SD) of the empirical-Bayes Ctrough,ss of each trial's
+patients on nintedanib. TOMORROW mixes 50, 100 and 150 mg twice daily, so it is
+shown but not compared; the other four trials are at 150 mg.
+
+```{r nca-compare}
+sim_ct <- nca_wide |>
+  dplyr::group_by(trial) |>
+  dplyr::summarise(ctrough = mean(ctrough), cmax = mean(cmax), .groups = "drop")
+ref_ct <- trials |>
+  dplyr::filter(trial != "TOMORROW") |>
+  dplyr::transmute(trial, ctrough = ctrough_obs)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::filter(sim_ct, trial != "TOMORROW") |> dplyr::select(trial, ctrough),
+  reference = ref_ct,
+  by = "trial",
+  units = c(ctrough = "nM"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated mean steady-state trough (PKNCA) versus Hartmann 2026 Table 2.")
+
+ct_ratio <- dplyr::inner_join(sim_ct, ref_ct, by = "trial", suffix = c("_sim", "_obs")) |>
+  dplyr::mutate(ratio = ctrough_sim / ctrough_obs)
+ct_ratio
+stopifnot(all(abs(ct_ratio$ratio - 1) < 0.25))
+```
+
+# Exposure-response meta-models
+
+All three models integrate in years, so the change at `time = 1` is the annual
+change from baseline. `CTROUGH = 0` is a placebo patient.
+
+```{r er-helpers}
+er_events <- function(ctrough, cov) {
+  data.frame(id = 1, time = c(0, 1), amt = NA_real_, evid = 0L,
+             CTROUGH = ctrough) |>
+    dplyr::bind_cols(cov[rep(1, 2), , drop = FALSE])
+}
+# Reference covariates of each model (male, non-SENSCIS, no ethnicity effect,
+# age and height at the centring values); SENSCIS flips one indicator.
+ref_cov <- data.frame(AGE = 67.3, HT = 167, SEXF = 0, RACE_INDIAN = 0,
+                      RACE_BLACK = 0, RACE_CHINESE = 0, RACE_JAPANESE = 0,
+                      RACE_KOREAN = 0, STUDY_SENSCIS = 0)
+annual_change <- function(mod, state, ctrough, senscis) {
+  cv <- ref_cov
+  cv$STUDY_SENSCIS <- senscis
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), er_events(ctrough, cv),
+                       returnType = "data.frame")
+  s[[state]][s$time == 1] - s[[state]][s$time == 0]
+}
+er_par <- tibble::tribble(
+  ~endpoint,   ~state,  ~mod,          ~slope,  ~f_sens, ~emax, ~ec50,
+  "Absolute FVC (mL)",  "FVC",   list(erfvc), -214,   -0.314,  141,   6.21,
+  "FVC %predicted",     "fvcpp", list(erpp),  -4.78,  -0.472,  4.34,  8.25,
+  "FVC Z-score",        "fvcz",  list(erz),   -0.309, -0.450,  0.324, 10.4
+)
+```
+
+## Figure 1 -- typical annual change versus trough concentration
+
+```{r fig1-data}
+c_grid <- c(0, 2.5, 5, 10, 15, 20, 25, 35, 50, 75, 100)
+fig1 <- er_par |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    endpoint = endpoint,
+    tidyr::expand_grid(senscis = c(0, 1), ctrough = c_grid) |>
+      dplyr::mutate(
+        sim = mapply(function(cc, ss) annual_change(mod[[1]], state, cc, ss),
+                     ctrough, senscis),
+        closed = slope * (1 + f_sens * senscis) + emax * ctrough / (ec50 + ctrough)
+      )
+  ) |>
+  dplyr::mutate(stratum = ifelse(senscis == 1, "SENSCIS", "Non-SENSCIS"))
+
+# Solve against its own closed form: pure numerical error, tight bound.
+stopifnot(all(abs(fig1$sim - fig1$closed) < 1e-6 * pmax(1, abs(fig1$closed))))
+```
+
+```{r fig1, fig.width = 7, fig.height = 7, fig.cap = "Replicates Hartmann 2026 Figure 1: typical annual change from baseline versus Ctrough,ss for a male patient at the reference covariates, by SENSCIS stratum. Dashed lines mark EC80 = 4 x EC50. The published 95% SIR band is not reproducible without the SIR replicates."}
+ec80 <- er_par |> dplyr::transmute(endpoint, ec80 = 4 * ec50)
+ggplot(fig1, aes(ctrough, sim, colour = stratum)) +
+  geom_line(linewidth = 1) +
+  geom_vline(data = ec80, aes(xintercept = ec80), linetype = 2, colour = "red") +
+  facet_grid(endpoint ~ stratum, scales = "free_y") +
+  labs(x = "Ctrough,ss (nM)", y = "Annual change from baseline") +
+  theme_bw() + theme(legend.position = "none")
+```
+
+The curve end points read off Figure 1, and the SENSCIS placebo rates the
+Discussion quotes (-147 mL/year, -2.53 %/year and -0.170 Z-score/year):
+
+```{r gate-fig1}
+anchors <- tibble::tribble(
+  ~endpoint,           ~stratum,      ~ctrough, ~published, ~src,
+  "Absolute FVC (mL)", "Non-SENSCIS", 0,   -214,   "Figure 1A / Table 3",
+  "Absolute FVC (mL)", "Non-SENSCIS", 100, -81,    "Figure 1A (digitised)",
+  "Absolute FVC (mL)", "SENSCIS",     0,   -147,   "Discussion",
+  "Absolute FVC (mL)", "SENSCIS",     100, -14,    "Figure 1A (digitised)",
+  "FVC %predicted",    "Non-SENSCIS", 0,   -4.78,  "Figure 1B / Table 4",
+  "FVC %predicted",    "Non-SENSCIS", 100, -0.77,  "Figure 1B (digitised)",
+  "FVC %predicted",    "SENSCIS",     0,   -2.53,  "Discussion",
+  "FVC %predicted",    "SENSCIS",     100, 1.49,   "Figure 1B (digitised)",
+  "FVC Z-score",       "Non-SENSCIS", 0,   -0.309, "Figure 1C / Table 5",
+  "FVC Z-score",       "Non-SENSCIS", 100, -0.015, "Figure 1C (digitised)",
+  "FVC Z-score",       "SENSCIS",     0,   -0.170, "Discussion",
+  "FVC Z-score",       "SENSCIS",     100, 0.123,  "Figure 1C (digitised)"
+)
+anchor_cmp <- anchors |>
+  dplyr::left_join(dplyr::select(fig1, endpoint, stratum, ctrough, sim),
+                   by = c("endpoint", "stratum", "ctrough"))
+# Range of each endpoint's Figure 1 panel, to judge digitising error.
+span <- c("Absolute FVC (mL)" = 214, "FVC %predicted" = 6.3, "FVC Z-score" = 0.43)
+anchor_cmp$err_pct_of_span <- 100 * abs(anchor_cmp$sim - anchor_cmp$published) /
+  span[anchor_cmp$endpoint]
+knitr::kable(anchor_cmp, digits = 3)
+stopifnot(all(anchor_cmp$err_pct_of_span < 3))
+```
+
+The Discussion's "decrease in the annual rate of lung function decline of
+approximately 50% at 150 mg BID" can be read against the typical drug effect at
+the cohort mean Ctrough,ss of 20.9 nM (Table 2):
+
+```{r reduction}
+er_par |>
+  dplyr::transmute(endpoint,
+                   `Drug effect at 20.9 nM` = emax * 20.9 / (ec50 + 20.9),
+                   `Fraction of placebo decline (%)` = -100 * `Drug effect at 20.9 nM` / slope) |>
+  knitr::kable(digits = 2)
+```
+
+## Figure 2 -- annual change with inter-individual variability
+
+Figure 2 shows the mean and 90% interval of the individual annual change, from
+simulations of the FVC population. Here each stratum and concentration is a
+cohort of 200 virtual patients with sex and ethnicity drawn from the Table 2
+proportions of the non-SENSCIS trials (30% female, 11.3% Japanese, 7.2%
+Chinese, 6.1% Korean, 1.0% Indian, 0.6% Black) or of SENSCIS (75% female,
+12.2% Japanese, 3.8% Chinese, 4.9% Indian, 6.2% Black), age and height from
+Table 2. The individual annual change is read from the model state, so it
+carries the IIV on baseline and slope but not the residual error.
+
+```{r fig2-cohort}
+N_FIG2 <- 200L
+fig2_c <- c(0, 10, 25, 100)
+make_fig2_cohort <- function(senscis) {
+  if (senscis == 1) {
+    p_f <- 0.75; age_m <- 54.2; age_sd <- 12.2
+    p_race <- c(japanese = 0.122, chinese = 0.038, korean = 0, indian = 0.049, black = 0.062)
+  } else {
+    p_f <- 614 / 2066; age_m <- 66.6; age_sd <- 8.8
+    p_race <- c(japanese = 234, chinese = 148, korean = 125, indian = 20, black = 12) / 2066
+  }
+  race <- sample(c(names(p_race), "other"), N_FIG2, replace = TRUE,
+                 prob = c(p_race, 1 - sum(p_race)))
+  data.frame(
+    AGE = rnorm(N_FIG2, age_m, age_sd), HT = rnorm(N_FIG2, 166, 9.69),
+    SEXF = rbinom(N_FIG2, 1, p_f), RACE_JAPANESE = as.integer(race == "japanese"),
+    RACE_CHINESE = as.integer(race == "chinese"), RACE_KOREAN = as.integer(race == "korean"),
+    RACE_INDIAN = as.integer(race == "indian"), RACE_BLACK = as.integer(race == "black"),
+    STUDY_SENSCIS = senscis
+  )
+}
+fig2_ev <- tidyr::expand_grid(senscis = c(0, 1), ctrough = fig2_c) |>
+  dplyr::mutate(arm = dplyr::row_number()) |>
+  dplyr::rowwise() |>
+  dplyr::reframe(arm = arm, ctrough = ctrough, make_fig2_cohort(senscis)) |>
+  dplyr::mutate(id = dplyr::row_number(), CTROUGH = ctrough) |>
+  tidyr::expand_grid(time = c(0, 1)) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L)
+
+fig2 <- er_par |>
+  dplyr::rowwise() |>
+  dplyr::reframe(endpoint = endpoint, {
+    s <- rxode2::rxSolve(mod[[1]], fig2_ev, returnType = "data.frame")
+    v <- s[[state]]
+    data.frame(id = s$id[s$time == 1], chg = v[s$time == 1] - v[s$time == 0])
+  }) |>
+  dplyr::left_join(dplyr::distinct(fig2_ev, id, ctrough, STUDY_SENSCIS, SEXF, RACE_JAPANESE),
+                   by = "id") |>
+  dplyr::mutate(stratum = ifelse(STUDY_SENSCIS == 1, "SENSCIS", "Non-SENSCIS"))
+stopifnot(!anyNA(fig2$chg))
+```
+
+```{r fig2, fig.width = 7, fig.height = 7, fig.cap = "Replicates Hartmann 2026 Figure 2: mean (points and line) and 90% interval (bars) of the individual annual change from baseline versus Ctrough,ss, by SENSCIS stratum."}
+fig2_sum <- fig2 |>
+  dplyr::group_by(endpoint, stratum, ctrough) |>
+  dplyr::summarise(mean = mean(chg), lo = quantile(chg, 0.05),
+                   hi = quantile(chg, 0.95), .groups = "drop")
+ggplot(fig2_sum, aes(ctrough, mean, colour = stratum)) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 3) +
+  geom_line() + geom_point() +
+  facet_grid(endpoint ~ stratum, scales = "free_y") +
+  labs(x = "Ctrough,ss (nM)", y = "Annual change from baseline") +
+  theme_bw() + theme(legend.position = "none")
+```
+
+The placebo (`CTROUGH = 0`) intervals read off Figure 2, against the simulated
+ones. The 90% interval width is set almost entirely by the IIV on slope, so it
+checks the additive-eta scale (an SD in endpoint units per year, not a CV).
+
+```{r gate-fig2}
+fig2_pub <- tibble::tribble(
+  ~endpoint,           ~stratum,      ~pub_mean, ~pub_lo, ~pub_hi,
+  "Absolute FVC (mL)", "Non-SENSCIS", -200,  -520,  125,
+  "Absolute FVC (mL)", "SENSCIS",     -115,  -435,  205,
+  "FVC %predicted",    "Non-SENSCIS", -5.0,  -14.3, 4.3,
+  "FVC %predicted",    "SENSCIS",     -2.6,  -11.8, 6.7,
+  "FVC Z-score",       "Non-SENSCIS", -0.32, -0.95, 0.31,
+  "FVC Z-score",       "SENSCIS",     -0.17, -0.79, 0.45
+)
+f2 <- fig2_sum |>
+  dplyr::filter(ctrough == 0) |>
+  dplyr::inner_join(fig2_pub, by = c("endpoint", "stratum")) |>
+  dplyr::mutate(width_ratio = (hi - lo) / (pub_hi - pub_lo),
+                mean_shift_pct_of_width = 100 * (mean - pub_mean) / (pub_hi - pub_lo))
+knitr::kable(f2, digits = 3)
+stopifnot(
+  all(abs(f2$width_ratio - 1) < 0.2),
+  all(abs(f2$mean_shift_pct_of_width) < 10)
+)
+```
+
+## Baseline covariate model against the observed baselines
+
+A simulated non-SENSCIS and SENSCIS cohort (the Figure 2 cohorts at
+`CTROUGH = 0`) should reproduce the observed baseline means of Table 2. This
+mainly checks the sign conventions of the Z-score covariates, which Table 5
+prints as a "fraction increase" toward a less negative baseline.
+
+```{r gate-baseline}
+base_sim <- er_par |>
+  dplyr::filter(state != "FVC") |>
+  dplyr::rowwise() |>
+  dplyr::reframe(endpoint = endpoint, {
+    ev <- dplyr::filter(fig2_ev, ctrough == 0, time == 0)
+    s <- rxode2::rxSolve(mod[[1]], ev, returnType = "data.frame")
+    data.frame(id = s$id, base = s[[state]])
+  }) |>
+  dplyr::left_join(dplyr::distinct(fig2_ev, id, STUDY_SENSCIS), by = "id") |>
+  dplyr::group_by(endpoint, STUDY_SENSCIS) |>
+  dplyr::summarise(sim_mean = mean(base), .groups = "drop")
+# Table 2: non-SENSCIS means pooled over TOMORROW, INPULSIS-1/2 and INBUILD.
+n_ns <- c(342, 513, 548, 663)
+obs_base <- tibble::tibble(
+  endpoint = rep(c("FVC %predicted", "FVC Z-score"), each = 2),
+  STUDY_SENSCIS = rep(c(0, 1), 2),
+  obs_mean = c(sum(n_ns * c(76.3, 75.4, 75.3, 70.0)) / sum(n_ns), 72.8,
+               sum(n_ns * c(-1.71, -1.65, -1.75, -2.05)) / sum(n_ns), -2.03)
+)
+base_cmp <- dplyr::inner_join(base_sim, obs_base, by = c("endpoint", "STUDY_SENSCIS"))
+knitr::kable(base_cmp, digits = 3)
+stopifnot(
+  all(abs(base_cmp$sim_mean / base_cmp$obs_mean - 1)[base_cmp$endpoint == "FVC %predicted"] < 0.06),
+  all(abs(base_cmp$sim_mean - base_cmp$obs_mean)[base_cmp$endpoint == "FVC Z-score"] < 0.2)
+)
+```
+
+## Typical trajectories over one year
+
+```{r traj, fig.width = 7, fig.height = 3, fig.cap = "Typical change from baseline over 52 weeks for a non-SENSCIS male on placebo and at the median Ctrough,ss of about 20 nM."}
+traj <- er_par |>
+  dplyr::rowwise() |>
+  dplyr::reframe(endpoint = endpoint, {
+    out <- lapply(c(0, 20), function(cc) {
+      ev <- data.frame(id = 1, time = seq(0, 1, by = 1 / 52), amt = NA_real_,
+                       evid = 0L, CTROUGH = cc) |>
+        dplyr::bind_cols(ref_cov[rep(1, 53), ])
+      s <- rxode2::rxSolve(rxode2::zeroRe(mod[[1]]), ev, returnType = "data.frame")
+      data.frame(week = s$time * 52, cfb = s[[state]] - s[[state]][1],
+                 arm = ifelse(cc == 0, "Placebo", "Ctrough,ss 20 nM"))
+    })
+    dplyr::bind_rows(out)
+  })
+ggplot(traj, aes(week, cfb, colour = arm)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Week", y = "Change from baseline", colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Model files.** The paper fixes its file names to Hartmann 2026, nintedanib,
+  which the pediatric companion paper already uses; this paper's models carry
+  an `_adult` suffix.
+* **Final estimates.** The `$THETA`, `$OMEGA` and `$SIGMA` blocks of both
+  control streams in Data S2 are initial estimates (for example popPK CL 840
+  versus the Table S4 final 909 L/h). Every value comes from Tables 3-5 and S4;
+  the control streams are used for structure only.
+* **Variance scale.** Tables 3-5 and S4 report variance terms as "CV" or "SD".
+  They are read as square roots of the NONMEM variances, so the `ini()`
+  variances are the squared values. The control-stream initial values agree
+  with that reading (for example `$SIGMA 0.000333` and `4.53` square-root to
+  the Table 4 values 0.0183 and 2.13; popPK `$OMEGA 1.5` on ka against the
+  Table S4 value 1.25).
+* **Absolute-FVC drug effect.** Data S1 prints the absolute-FVC drug effect as
+  `Slope * (1 + Emax * C / (EC50 + C))`. With Emax in mL/year (Table 3) that
+  form is not dimensionally consistent and would give an implausible slope. The
+  additive form of the percent-predicted control stream
+  (`DADT(1) = PLSL + DREFF`) is used for all three endpoints; it reproduces
+  every Figure 1 end point above.
+* **IIV on baseline.** Data S1 writes "+ eta" on every baseline. For absolute
+  FVC and FVC percent predicted the Results text, Table 3/4 ("CV") and the
+  control stream (`BASE = TVBASE*EXP(ETA(2))`) make it exponential; for the
+  Z-score it is additive (Table 5 "SD"; the typical baseline is negative).
+* **Truncated equation.** The FVC percent-predicted baseline equation in
+  Data S1 is cut off after "71.0 *"; the covariate model is taken from the
+  control stream.
+* **Age effects within SENSCIS.** The absolute and percent-predicted models
+  estimate a separate age coefficient and centre (55.3 versus 67.3 years) for
+  SENSCIS; this is encoded as `e_age_rbase` (non-SENSCIS) and
+  `e_age_study_senscis_rbase` (SENSCIS).
+* **Zero-variance terms dropped.** The control streams carry `$OMEGA 0 FIX` on
+  CL/F and on Emax and EC50; these are omitted.
+* **Occasions.** The paper does not define a PK occasion; five occasions
+  share one IOV variance (`$OMEGA BLOCK(1) SAME`). All simulations here use
+  `OCC = 0` (IIV only), as the paper's own exposure metrics do.
+* **Ctrough input.** The ER models take the steady-state trough as a
+  time-varying data column in nM; the paper scaled each patient's
+  dose-normalised empirical-Bayes trough by the dose actually taken and set it
+  to 0 off treatment. A user can produce it from the PK model at steady state.
+* **Virtual cohorts.** Covariate distributions are drawn from the per-trial
+  means and SDs of Tables 2 and S1; the paper gives no joint distributions, and
+  Table S1 does not report sex for the PK cohort. Figure 1 and 2 values marked
+  "digitised" were read from the published figures by the maintainers and are
+  approximate.
+* **Figures 1 and 2 bands.** The SIR uncertainty bands of Figure 1 need the
+  2000 SIR replicates, which are not published, so only the typical curves are
+  reproduced.
+
+```{r session}
+sessionInfo()
+```

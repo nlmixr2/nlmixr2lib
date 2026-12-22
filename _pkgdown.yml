@@ -7130,6 +7130,14 @@ navbar:
         href: articles/Hartmann_2026_nintedanib.html
       - text: "Nintedanib (Schmid 2017)"
         href: articles/Schmid_2017_nintedanib.html
+      - text: "Nintedanib adult (Hartmann 2026)"
+        href: articles/Hartmann_2026_nintedanib_adult.html
+      - text: "Nintedanib adult fvc (Hartmann 2026)"
+        href: articles/Hartmann_2026_nintedanib_adult.html
+      - text: "Nintedanib adult fvcpp (Hartmann 2026)"
+        href: articles/Hartmann_2026_nintedanib_adult.html
+      - text: "Nintedanib adult fvcz (Hartmann 2026)"
+        href: articles/Hartmann_2026_nintedanib_adult.html
       - text: "Nintedanib fvcpp (Hartmann 2026)"
         href: articles/Hartmann_2026_nintedanib.html
       - text: "Nintedanib fvcz (Hartmann 2026)"
@@ -12661,6 +12669,7 @@ articles:
   - articles/Hartman_2021_ceftriaxone
   - articles/Hartman_2022_cefotaxime
   - articles/Hartmann_2026_nintedanib
+  - articles/Hartmann_2026_nintedanib_adult
   - articles/Harun_2019_cysticFibrosis
   - articles/Harwood_2025_tobramycin
   - articles/Hasegawa_2018_denosumab_bone_scale_reduction
