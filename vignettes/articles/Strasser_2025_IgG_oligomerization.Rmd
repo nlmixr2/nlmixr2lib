@@ -1,0 +1,374 @@
+---
+title: "Antigen-dependent IgG oligomerization and complement binding (Strasser 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antigen-dependent IgG oligomerization and complement binding (Strasser 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Strasser et al. (2025) build a mechanistic kinetic model of how IgG antibodies
+oligomerize on an antigenic surface -- the first step by which the classical
+complement pathway is initiated, since complement protein C1 binds IgG
+*oligomers*, not monomers. The model is fitted to high-speed atomic force
+microscopy (HS-AFM) oligomer-size distributions of three IgG subclasses on
+dinitrophenyl (DNP) supported lipid bilayers (SLBs). It is a biophysical /
+quantitative-systems-pharmacology model, deterministic, with no between-sample
+variability and no residual error; the authors offer it as a basis for
+PK/PD modelling of complement-dependent cytotoxicity (CDC).
+
+Three sibling model files share one ODE structure (the upper branch of the
+"vertical" oligomerization pathway) and differ only in their fitted rate
+constants, one per subclass:
+
+```{r models}
+mods <- c(
+  "Strasser_2025_IgG1_oligomerization_qsp",
+  "Strasser_2025_IgG3_oligomerization_qsp",
+  "Strasser_2025_IgG4_oligomerization_qsp"
+)
+igg1 <- readModelDb(mods[1])
+igg3 <- readModelDb(mods[2])
+igg4 <- readModelDb(mods[3])
+```
+
+* Citation: `r rxode2::rxode2(igg1)$reference`
+* Article: [Small Sci 5:2500149](https://doi.org/10.1002/smsc.202500149)
+* Supplement (SpA-BAA inhibitor extension, rate equations): open-access
+  Supporting Information to the article above.
+
+The IgG1 description:
+
+```{r desc}
+cat(rxode2::rxode2(igg1)$description)
+```
+
+# Biological context
+
+The model system is entirely in vitro: purified IgG1, IgG3 or IgG4 (anti-DNP,
+wild type or the hexamer-enhancing Fc point mutant E430G) incubated at
+6.6-33 nM on supported lipid bilayers containing 0.85%, 2.5% or 5%
+DNP-cap-DPPE. Oligomer-size distributions were read by HS-AFM after a 3-minute
+incubation, a washout, and time-averaging to 60 minutes. There is no "subject"
+and no dose in the pharmacokinetic sense; the experimental inputs are the bulk
+IgG concentration (`CIgG_bulk`) and the DNP epitope surface density
+(`epi_density`).
+
+```{r population}
+igg1()$population[c("species", "dose_range")]
+```
+
+# Model structure
+
+The state vector (14 ODEs) is: the free IgG concentration in a thin, depletable
+*surface compartment* (`igg_surf`, in M); the free, available DNP epitope
+surface density (`epi_free`, in 1/um^2); and twelve oligomer species. `olig_m1`
+is the monovalently antigen-bound monomer (paper's `y1`); `olig1b`-`olig11b` are
+the bivalently nucleated oligomer chain `y1b`-`y11b` of main-text Equation (5),
+growing from a bivalently bound monomer (`olig1b`) to a hexamer
+(`olig10b`/`olig11b`) by alternately recruiting an IgG from solution through an
+Fc-Fc interaction (rate `k2`) and binding that IgG to a surface epitope (rates
+`k3`, `k4`). A bulk-to-surface mass-transport term (`kT`) replenishes
+`igg_surf`, which is partially depleted by binding -- this is the two-compartment
+feature that reproduces the mass-transport limitation of the real experiment.
+
+Oligomers of four or more IgGs (`olig6b`-`olig11b`, tetramers and larger) are
+the species competent to recruit and activate C1; the model exposes their total
+density as `olig_tetraplus`.
+
+## Source trace
+
+Every `ini()` value carries an in-file comment pointing at its exact Table cell;
+the table below collects the structural equations and the IgG1 parameters.
+
+| Equation / parameter | Value (IgG1, 5% DNP) | Source |
+|---|---|---|
+| Oligomer rate equations `d/dt(olig*)`, `igg_surf`, `epi_free` | -- | Equation (5) |
+| Epitope-screening weights `w1m`, `w1`-`w6` | -- | Equation (6) |
+| Screening diameters `d1`=8.8 nm, `d2`=23 nm, `gamma`=1.6, `Delta`=2.9 nm | -- | main text |
+| Surface-compartment factor `alpha` = 1/(6.022e8) M | -- | main text |
+| `kon_Fab` (k1 = 1.7*kon,Fab) | 0.6e4 1/(M*s) | Table 1 |
+| `km1` = koff,Fab | 2.1e-1 1/s | Table 1 |
+| `km2` = koff,Fc | 1.5 1/s | Table 1 |
+| `k1b` | 3.2e-4 um^2/s | Table 1 |
+| `k2` = kon,Fc | 5.7e5 1/(M*s) | Table 1 |
+| `k3` | 2.5e-4 um^2/s | Table 1 |
+| `k4` | 6.5e-4 um^2/s | Table 1 |
+| `kT` | 3.5e-1 1/s | Table 1 |
+| `adens` (0.85% / 2.5% DNP prefactor) | 2.0 / 1.5 | Table 1 |
+| `nE430G` (E430G multiplier on k3, k4) | 1.9 | Table 1 |
+| `epi_density` (5% DNP) | 8.1e4 1/um^2 | Methods |
+
+IgG3 and IgG4 take their values from Table 2 (see each sibling file); notably
+IgG3 has a much lower `km2` = koff,Fc = 0.07/s (stronger, longer-lived Fc-Fc
+interaction) and both were fitted at 5% DNP only, under a larger-droplet setup
+with a slower mass transport `kT` = 0.093/s.
+
+## Dimensional analysis
+
+Surface species are densities (1/um^2), `igg_surf` is a volume concentration
+(M), and time is in seconds. The rate constants are defined so every ODE term
+is a surface-density rate (1/(um^2 s)):
+
+| Term | Units multiply to |
+|---|---|
+| `k1 * igg_surf * epi_free` | (1/(M*s))*(M)*(1/um^2) = 1/(um^2 s) |
+| `k1b * olig_m1 * epi_free` | (um^2/s)*(1/um^2)*(1/um^2) = 1/(um^2 s) |
+| `k2 * olig1b * igg_surf` | (1/(M*s))*(1/um^2)*(M) = 1/(um^2 s) |
+| `km1 * olig_m1`, `km2 * olig2b` | (1/s)*(1/um^2) = 1/(um^2 s) |
+| `alpha * (surface-density rate)` | (M*um^2)*(1/(um^2 s)) = M/s (so `igg_surf` balances) |
+| `w_i` (= area * epi_density) | (um^2)*(1/um^2) = dimensionless (epitopes removed per oligomer) |
+
+# Simulation helper
+
+The experiment is reproduced by solving the incubation with the bulk
+concentration held at `CIgG_bulk`. A tight solver tolerance is needed because
+`igg_surf` (~1e-9 M) and `epi_free` (~1e4 1/um^2) differ by ~13 orders of
+magnitude.
+
+```{r helper}
+# Solve one condition over an incubation of `t_inc` seconds and return the
+# full trajectory. Overriding epi_density also sets the initial free-epitope
+# density, because the model defines epi_free(0) <- epi_density.
+run_condition <- function(mod, CIgG_bulk, epi_density, adens = 1, nE430G = 1,
+                          t_inc = 180, by = 2) {
+  pars <- c(CIgG_bulk = CIgG_bulk, epi_density = epi_density)
+  if ("adens" %in% mod()$iniDf$name) pars <- c(pars, adens = adens)
+  pars <- c(pars, nE430G = nE430G)
+  ev <- rxode2::et(seq(0, t_inc, by = by))
+  rxode2::rxSolve(mod, ev, params = pars, atol = 1e-12, rtol = 1e-10,
+                  returnType = "data.frame")
+}
+
+# End-of-incubation (t = t_inc) summary row.
+end_row <- function(sim) sim[nrow(sim), ]
+```
+
+# Validation
+
+Because there is no PK profile to integrate, the model is validated the way an
+endogenous / mechanistic model is: a fixed point, an exact conservation law,
+and the qualitative dose/density/subclass trends the paper reports (Figures 4
+and 5). No parameter is tuned.
+
+## 1. Empty bilayer is a fixed point
+
+With no IgG in the bulk, nothing binds and every state stays at zero (epitopes
+all free).
+
+```{r fixedpoint}
+s0 <- run_condition(igg1, CIgG_bulk = 0, epi_density = 8.1e4)
+e0 <- end_row(s0)
+stopifnot(
+  abs(e0$olig_total) < 1e-9,
+  abs(e0$epi_free - 8.1e4) < 1e-6
+)
+cat("Empty bilayer: olig_total =", signif(e0$olig_total, 3),
+    "  epi_free =", signif(e0$epi_free, 5), "\n")
+```
+
+## 2. Epitope conservation (exact)
+
+Equation (5) builds the free-epitope balance as a weighted sum of the oligomer
+formation rates, so free epitopes plus screened/bound epitopes must equal the
+total at all times. Recomputing the screening weights and checking the invariant
+is the strongest structural test of the transcription.
+
+```{r conservation}
+# Screening weights, identical to the model() block.
+epi <- 8.1e4
+d1 <- 8.8e-3; g <- 1.6; d2 <- 23e-3; dl <- 2.9e-3
+w1m <- (pi * d1^2 / 4) * epi
+w1 <- (g * pi * d1^2 / 4) * epi
+w2 <- ((2 / 6) * pi * d2^2 / 4 + d2 * dl) * epi
+w3 <- ((3 / 6) * pi * d2^2 / 4 + d2 * dl) * epi
+w4 <- ((4 / 6) * pi * d2^2 / 4 + d2 * dl) * epi
+w5 <- ((5 / 6) * pi * d2^2 / 4 + d2 * dl) * epi
+w6 <- (pi * d2^2 / 4) * epi
+
+sim <- run_condition(igg1, CIgG_bulk = 33e-9, epi_density = epi)
+screened <- with(sim,
+  w1m * olig_m1 + w1 * (olig1b + olig2b) + w2 * (olig3b + olig4b) +
+    w3 * (olig5b + olig6b) + w4 * (olig7b + olig8b) +
+    w5 * (olig9b + olig10b) + w6 * olig11b)
+rel_dev <- max(abs(sim$epi_free + screened - epi)) / epi
+stopifnot(rel_dev < 1e-9)
+cat("Max relative deviation of the epitope conservation law:",
+    signif(rel_dev, 3), "\n")
+```
+
+## 3. Oligomerization increases with IgG concentration (Figure 4)
+
+More IgG drives more and larger oligomers, and in particular more C1-activating
+(tetramer-or-larger) species -- the central result of Figure 4. The effect on
+large oligomers is strongly supralinear.
+
+```{r figure4-conc}
+concs <- c(6.6, 13, 20, 26, 33) * 1e-9
+conc_tab <- bind_rows(lapply(concs, function(C) {
+  e <- end_row(run_condition(igg1, CIgG_bulk = C, epi_density = 8.1e4))
+  tibble(CIgG_nM = C * 1e9, olig_total = e$olig_total,
+         tetraplus = e$olig_tetraplus, mean_size = e$igg_bound / e$olig_total)
+}))
+# Monotone increase in total oligomers, tetramer+ and mean oligomer size.
+stopifnot(
+  all(diff(conc_tab$olig_total) > 0),
+  all(diff(conc_tab$tetraplus) > 0),
+  all(diff(conc_tab$mean_size) > 0),
+  conc_tab$tetraplus[nrow(conc_tab)] > 20 * conc_tab$tetraplus[1]
+)
+conc_tab |>
+  dplyr::rename("IgG1 (nM)" = CIgG_nM, "Total oligomers (1/um^2)" = olig_total,
+                "Tetramer+ (1/um^2)" = tetraplus, "Mean oligomer size" = mean_size) |>
+  knitr::kable(digits = 3,
+    caption = "IgG1, 5% DNP, end of 3-min incubation: oligomerization vs. IgG concentration (Figure 4).")
+```
+
+```{r figure4-plot, fig.cap = "Replicates the trend of Figure 4 of Strasser 2025: C1-activating (tetramer+) oligomer density rises steeply with IgG1 concentration."}
+ggplot(conc_tab, aes(CIgG_nM, tetraplus)) +
+  geom_line() + geom_point() +
+  labs(x = "IgG1 concentration (nM)", y = "Tetramer+ density (1/um^2)",
+       title = "C1-activating oligomers vs. IgG1 concentration",
+       caption = "IgG1, 5% DNP, end of 3-min incubation.")
+```
+
+## 4. Oligomerization increases with antigen (DNP) density (Figure 4 rows)
+
+Figure 4 stacks three DNP surface densities (0.85%, 2.5%, 5%). Higher density
+means more epitopes and (through the fitted `adens` prefactor on the Fab-DNP
+rates) faster binding, so oligomerization increases with DNP%.
+
+```{r figure4-density}
+# Epitope densities: Methods give 5% -> 81e3/um^2 (and 0.5% -> 8.1e3), i.e.
+# roughly linear in %, so 0.85% and 2.5% are interpolated by the maintainers.
+dens_tab <- bind_rows(
+  {e <- end_row(run_condition(igg1, 33e-9, epi_density = 0.85 / 5 * 8.1e4, adens = 2.0));
+   tibble(DNP = "0.85%", tetraplus = e$olig_tetraplus, olig_total = e$olig_total)},
+  {e <- end_row(run_condition(igg1, 33e-9, epi_density = 2.5 / 5 * 8.1e4, adens = 1.5));
+   tibble(DNP = "2.5%", tetraplus = e$olig_tetraplus, olig_total = e$olig_total)},
+  {e <- end_row(run_condition(igg1, 33e-9, epi_density = 8.1e4, adens = 1.0));
+   tibble(DNP = "5%", tetraplus = e$olig_tetraplus, olig_total = e$olig_total)}
+)
+# Total oligomerization rises with DNP density (the paper's Figure 4 claim).
+# The tetramer+ split is reported but not asserted: it is sensitive to the
+# 0.85% / 2.5% epitope densities, which the paper does not tabulate (see
+# Assumptions and deviations).
+stopifnot(all(diff(dens_tab$olig_total) > 0))
+dens_tab |>
+  dplyr::rename("DNP surface density" = DNP, "Tetramer+ (1/um^2)" = tetraplus,
+                "Total oligomers (1/um^2)" = olig_total) |>
+  knitr::kable(digits = 3,
+    caption = "IgG1, 33 nM: oligomerization vs. DNP surface density (Figure 4 rows). Total oligomer density rises with DNP%; the tetramer+ split depends on the interpolated 0.85% / 2.5% epitope densities.")
+```
+
+## 5. Subclass comparison (Figure 5)
+
+At the matched 5% DNP, larger-droplet conditions used for IgG3 and IgG4, the
+three subclasses form oligomers to different extents. Each is solved from its
+own packaged parameter set.
+
+```{r figure5-subclass}
+sub_tab <- bind_rows(
+  {e <- end_row(run_condition(igg1, 33e-9, 8.1e4)); tibble(subclass = "IgG1", tetraplus = e$olig_tetraplus, olig_total = e$olig_total)},
+  {e <- end_row(run_condition(igg3, 33e-9, 8.1e4)); tibble(subclass = "IgG3", tetraplus = e$olig_tetraplus, olig_total = e$olig_total)},
+  {e <- end_row(run_condition(igg4, 33e-9, 8.1e4)); tibble(subclass = "IgG4", tetraplus = e$olig_tetraplus, olig_total = e$olig_total)}
+)
+# All subclasses produce oligomers; none is negative or NA.
+stopifnot(all(sub_tab$olig_total > 0), !anyNA(sub_tab))
+sub_tab |>
+  dplyr::rename("Subclass" = subclass, "Tetramer+ (1/um^2)" = tetraplus,
+                "Total oligomers (1/um^2)" = olig_total) |>
+  knitr::kable(digits = 3,
+    caption = "33 nM, 5% DNP: oligomerization by IgG subclass (Figure 5). IgG3 and IgG4 use the matched larger-droplet mass-transport rate kT = 0.093/s.")
+```
+
+## 6. The E430G Fc mutation enhances oligomerization (Figure 5)
+
+The hexamer-enhancing E430G point mutation increases the epitope-binding rates
+`k3`, `k4` (through `nE430G`), so wild type vs. E430G should raise the
+C1-activating fraction.
+
+```{r e430g}
+wt <- end_row(run_condition(igg1, 33e-9, 8.1e4, nE430G = 1.0))
+mut <- end_row(run_condition(igg1, 33e-9, 8.1e4, nE430G = 1.9))
+stopifnot(mut$olig_tetraplus > wt$olig_tetraplus)
+cat(sprintf("IgG1 tetramer+ density: WT = %.3g, E430G = %.3g (%.2f-fold)\n",
+            wt$olig_tetraplus, mut$olig_tetraplus,
+            mut$olig_tetraplus / wt$olig_tetraplus))
+```
+
+## 7. Incubation then washout
+
+The experimental protocol incubates for 3 minutes, then washes out (bulk
+concentration set to 0) and reads the time-averaged distribution to 60 minutes.
+After washout the mass-transport source vanishes and the oligomer densities
+relax. Both phases solve without error over the full 60-minute window.
+
+```{r washout}
+inc <- run_condition(igg1, CIgG_bulk = 33e-9, epi_density = 8.1e4, t_inc = 180)
+end_inc <- end_row(inc)
+# Continue from the end-of-incubation state with the bulk set to 0.
+inits_wo <- unlist(end_inc[c("igg_surf", "epi_free", "olig_m1", "olig1b",
+  "olig2b", "olig3b", "olig4b", "olig5b", "olig6b", "olig7b", "olig8b",
+  "olig9b", "olig10b", "olig11b")])
+wo <- rxode2::rxSolve(
+  igg1, rxode2::et(seq(180, 3600, by = 20)),
+  params = c(CIgG_bulk = 0, epi_density = 8.1e4, adens = 1, nE430G = 1),
+  inits = inits_wo, atol = 1e-12, rtol = 1e-10, returnType = "data.frame")
+stopifnot(!anyNA(wo$olig_total), all(wo$olig_total >= -1e-9))
+cat(sprintf("Washout: olig_total %.1f (t=180s) -> %.1f (t=3600s)\n",
+            end_inc$olig_total, wo$olig_total[nrow(wo)]))
+```
+
+# Assumptions and deviations
+
+- **Scope.** The packaged models are the core antigen-dependent IgG
+  oligomerization model (upper branch of the vertical pathway, main-text
+  Equation (5)), one file per fitted subclass (IgG1 from Table 1; IgG3 and
+  IgG4 from Table 2). The staphylococcal protein A (SpA-BAA) competitive
+  inhibition extension (Supporting Information, which quadruples the state
+  space to track 0/1/2 SpA-BAA-bound configurations of every oligomer) and the
+  downstream complement-dependent vesicle-lysis simulation of Figure 7 (which
+  couples this model to the separate C1-binding model of Frischauf et al. PNAS
+  2024 and a non-ODE Poisson vesicle-lysis step) are not packaged. The lysis
+  layer is a candidate for a separate extraction of the Frischauf 2024 model.
+- **Epitope surface densities.** The Methods give DNP densities for 0.1%, 0.5%
+  and 5% DNP-cap-DPPE (1.6e3, 8.1e3, 8.1e4 molecules/um^2), roughly linear in
+  %. The 0.85% and 2.5% densities used in Figure 4 are not tabulated, so the
+  maintainers interpolate them linearly from the 5% value; the HS-AFM fits
+  themselves also carry the `adens` prefactor (2.0 at 0.85%, 1.5 at 2.5%) on
+  the Fab-DNP rates, which the model applies on top of the density.
+- **Reference condition.** Each file ships the wild-type 5% DNP condition as
+  its defaults, with `CIgG_bulk` = 33 nM (the upper end of the 6.6-33 nM Figure
+  4 range). The E430G mutant (`nE430G`), the 0.85% / 2.5% DNP bilayers
+  (`adens`, `epi_density`) and other IgG concentrations are reproduced by
+  overriding these parameters, as the validation chunks above do.
+- **Mass transport differs between experiment sets.** IgG1 (Table 1) was fitted
+  with `kT` = 0.35/s; IgG3 and IgG4 (Table 2) were fitted under a
+  larger-droplet setup with `kT` = 0.093/s, determined from a matched IgG1
+  fit (Supporting Figure S6). The subclass comparison therefore is not a
+  pure structural comparison at identical mass transport; this is faithful to
+  how the paper fitted the data.
+- **Starred rates.** Main-text Equation (5) uses `k3*` and `k4*` at the
+  epitope-binding steps of the modelled upper branch; Table 1/2 report the
+  fitted upper-branch values as `k3` and `k4`, which the files use at those
+  positions (the un-starred lower-branch rates are not populated because the
+  lower branch is neglected at these antigen densities).
+- **Units.** Surface densities in 1/um^2, `igg_surf` in M, time in seconds, as
+  in the paper. These are the model's native units; no PK dose or concentration
+  interpretation applies.
+- **No variability, no residual error.** The model is a deterministic typical
+  mechanism, as published. There is no IIV and no residual-error block.
+- No correction or erratum to the article was found as of 2026-12-22.
+```
