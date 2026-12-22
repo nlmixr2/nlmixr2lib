@@ -5122,12 +5122,16 @@ navbar:
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Iohexol (Asberg 2020)"
         href: articles/Asberg_2020_iohexol.html
+      - text: "Iohexol (Hooper 2025)"
+        href: articles/Hooper_2025_iohexol_iopamidol.html
       - text: "Iohexol (Taubert 2018)"
         href: articles/Taubert_2018_iohexol.html
       - text: "Iohexol creatinine (Chen 2025)"
         href: articles/Chen_2025_iohexol_creatinine.html
       - text: "Iohexol dog (Baklouti 2021)"
         href: articles/Baklouti_2021_iohexol_dog.html
+      - text: "Iohexol pragmatic (Hooper 2025)"
+        href: articles/Hooper_2025_iohexol_iopamidol.html
       - text: "IonisFxirx (Willmann 2021)"
         href: articles/Willmann_2021_fxi_aso.html
       - text: "IonizableLipid hela qsp (Wang 2024)"
@@ -5136,8 +5140,12 @@ navbar:
         href: articles/Wang_2024_rnaLipidNanoparticle.html
       - text: "IonizableLipid rat pbpk (Wang 2024)"
         href: articles/Wang_2024_rnaLipidNanoparticle.html
+      - text: "Iopamidol (Hooper 2025)"
+        href: articles/Hooper_2025_iohexol_iopamidol.html
       - text: "Iopamidol (Jiang 2019)"
         href: articles/Jiang_2019_iopamidol.html
+      - text: "Iopamidol pragmatic (Hooper 2025)"
+        href: articles/Hooper_2025_iohexol_iopamidol.html
       - text: "Ipatasertib (Yoshida 2021)"
         href: articles/Yoshida_2021_ipatasertib.html
       - text: "Ipatasertib diarrhea grade2 (Zhu 2019)"
@@ -12750,6 +12758,7 @@ articles:
   - articles/Hong_2025_datopotamab
   - articles/Hong_2026_datopotamab_exposure_response
   - articles/Hood_2021_medi7836
+  - articles/Hooper_2025_iohexol_iopamidol
   - articles/Hopkins_2015_leflunomide
   - articles/Hopkins_2017_doxycycline
   - articles/Hopkins_2024_amisulpride
