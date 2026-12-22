@@ -1,0 +1,398 @@
+---
+title: "Alectinib microtracer (Mohmaed Ali 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alectinib microtracer (Mohmaed Ali 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("MohmaedAli_2026_alectinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("MohmaedAli_2026_alectinib"))$description`
+* Article: <https://doi.org/10.1002/cpt.70141> (open access; the final
+  NONMEM code is in the article's Data S1)
+
+Mohmaed Ali 2026 measured the effect of a low-fat Dutch breakfast on the
+pharmacokinetics of alectinib without interrupting treatment. Patients at
+steady state on alectinib 600 mg twice daily took a 100 ug stable-isotope
+labelled microtracer (2H6-alectinib, alectinib-d6) together with one of their
+usual doses, once with breakfast (occasion 1) and once after an overnight fast
+(occasion 2, at least 7 days later). Only the microtracer concentrations were
+modelled. The model is the prospective counterpart of the design simulated in
+van der Heijden 2023 (`vanderHeijden_2023_alectinib` in this package), which
+used the EMA Alecensa model with an assumed food effect.
+
+# Population
+
+Ten adults with ALK-positive non-small cell lung cancer (stage IV in 7, IIIA
+in 2, IIIC in 1) were enrolled at the Netherlands Cancer Institute (Table 1):
+5 women and 5 men, median age 57 years (range 40-72), median weight 82.9 kg
+(range 69.1-111.1), WHO performance status 0 in 9 and 1 in 1, and a median
+43.8 months on alectinib at inclusion. Samples were taken predose and 0.5, 1,
+1.5, 2, 4, 6 and 8 h after each microtracer dose, giving 140 microtracer
+concentrations of which 16 were below 1 pg/mL.
+
+The same information is available programmatically via
+`readModelDb("MohmaedAli_2026_alectinib")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/MohmaedAli_2026_alectinib.R`. Estimates are the
+final values of Table 2; the structure and the fixed values are from the
+NONMEM code in Data S1, whose `$THETA` block holds initial values only.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg) | log(84.2 L/h) | Table 2 'CL/F'; THETA(1) |
+| `lvc` (V/F at 70 kg) | log(776 L) | Table 2 'VD/F'; THETA(2) |
+| `lmtt` (MTT fed) | log(3.14 h) | Table 2 'MTTfed'; THETA(3) |
+| `e_fasted_mtt` | 0.72 | Table 2 'MTTfasted (fraction of fed state)'; THETA(4) |
+| `lfdepot` (F fed) | log(1) (fixed) | Table 2 'Ffed'; THETA(5) 1 FIX |
+| `e_fasted_fdepot` | 0.65 | Table 2 'Ffasted (fraction of fed state)'; THETA(6) |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'Model development'; Data S1 `(WT/70)**0.75`, `(WT/70)**1` |
+| `etalcl`, `etalvc` block | 0.162, 0.07865012, 0.161 (fixed) | Data S1 `$OMEGA BLOCK(2)` FIX; Table 2 41.9%, 41.8%, 49.0% (Fixed) |
+| `etalmtt` | 0.018061 | Table 2 'IIVMTT' 13.5%, as log(CV^2 + 1) |
+| `etalfdepot` | 0.43384 | Table 2 'IIVF' 73.7%, as log(CV^2 + 1) |
+| `etaiov_mtt_1`, `etaiov_mtt_2` | 0.17623 | Table 2 'IOVMTT' 43.9%; Data S1 `$OMEGA BLOCK(1) SAME` |
+| `etaiov_fdepot_1`, `etaiov_fdepot_2` | 0.051112 | Table 2 'IOVF' 22.9%; Data S1 `$OMEGA BLOCK(1) SAME` |
+| `propSd` | 0.253 | Table 2 'Proportional residual error' 25.3% |
+| `mtt = MTT * 0.72^(1 - FED)`, `F = 1 * 0.65^(1 - FED)` | n/a | Data S1 `MTT = THETA(3) * THETA(4)**FASTED * EXP(ETA(3) + IOVMTT)`, `F1 = THETA(5) * THETA(6)**FASTED * EXP(ETA(4) + IOVF)` |
+| IOV by occasion | n/a | Data S1 `IOVMTT = FLAG1*ETA(5) + FLAG2*ETA(6)`, `IOVF = FLAG1*ETA(7) + FLAG2*ETA(8)` |
+| `ktr = 3 / mtt`; depot -> transit1 -> transit2 -> central | n/a | Data S1 `ADVAN5`, `KTR = 3/MTT`, `K12 = K23 = K34 = KTR`; Results 'two transit compartments' |
+| `kel = cl / vc` | n/a | Data S1 `K40 = CL/V` |
+| `Cc = 1000 * central / vc` (pg/mL) | n/a | Data S1 `S4 = V/1000` |
+| `Cc ~ prop(propSd)` | n/a | Data S1 `$ERROR Y = F*(1+EPS(1))+EPS(2)` with EPS(2) 0 FIX above 5 pg/mL |
+
+The variance conversion is pinned by the two fixed rows: Table 2 prints the
+code's fixed variances 0.162 and 0.161 as 41.9% and 41.8%, which are
+sqrt(exp(omega^2) - 1), not sqrt(omega^2) (40.2% and 40.1%). The estimated
+rows are converted back with the same formula.
+
+```{r variance-convention}
+stopifnot(
+  abs(100 * sqrt(exp(0.162) - 1) - 41.9) < 0.05,
+  abs(100 * sqrt(exp(0.161) - 1) - 41.8) < 0.05
+)
+```
+
+# Typical-value checks
+
+A single 100 ug microtracer dose for a typical 70-kg patient, fed
+(`FED = 1`, occasion 1) and fasted (`FED = 0`, occasion 2), each solved as its
+own subject so the two occasions do not overlap.
+
+```{r typical}
+mod <- readModelDb("MohmaedAli_2026_alectinib")
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_times <- sort(unique(c(seq(0, 24, by = 0.05), seq(24, 240, by = 1))))
+typ_events <- bind_rows(
+  tibble(id = 1L, FED = 1, OCC = 1, condition = "Fed"),
+  tibble(id = 2L, FED = 0, OCC = 2, condition = "Fasted")
+) |>
+  tidyr::expand_grid(time = typ_times) |>
+  mutate(evid = 0L, amt = 0) |>
+  bind_rows(
+    tibble(
+      id = 1:2, FED = c(1, 0), OCC = c(1, 2), condition = c("Fed", "Fasted"),
+      time = 0, evid = 1L, amt = 100
+    )
+  ) |>
+  mutate(cmt = "central", WT = 70) |>
+  mutate(cmt = ifelse(evid == 1L, "depot", cmt)) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ, events = typ_events, keep = "condition",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+auc_trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+typ_summary <- sim_typ |>
+  group_by(condition) |>
+  summarise(
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)],
+    auc24 = auc_trap(time[time <= 24], Cc[time <= 24]),
+    auc240 = auc_trap(time, Cc),
+    .groups = "drop"
+  )
+
+typ_summary |>
+  dplyr::rename(
+    "Condition" = condition,
+    "Cmax (pg/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (pg*h/mL)" = auc24,
+    "AUC0-240 (pg*h/mL)" = auc240
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical 70-kg patient, single 100 ug microtracer dose.")
+```
+
+For linear PK the full AUC equals F x Dose / (CL/F): 1000 x 100 / 84.2 =
+1188 pg*h/mL fed and 0.65 times that fasted. The 240 h window covers more
+than 35 half-lives (log(2) x 776 / 84.2 = 6.4 h), so the trapezoidal AUC0-240
+on a 0.05-1 h grid must match the closed form.
+
+```{r typical-checks}
+auc_fed_closed <- 1000 * 100 / 84.2
+fed <- typ_summary[typ_summary$condition == "Fed", ]
+fasted <- typ_summary[typ_summary$condition == "Fasted", ]
+stopifnot(
+  abs(fed$auc240 / auc_fed_closed - 1) < 0.005,
+  abs(fasted$auc240 / (0.65 * auc_fed_closed) - 1) < 0.005,
+  # The shorter fasted MTT moves Tmax earlier.
+  fasted$tmax < fed$tmax
+)
+```
+
+# Virtual cohort
+
+Table 3 of the article comes from 1000 simulated populations of 1000
+patients each, drawn with parameter uncertainty from the final
+sampling-importance-resampling run. That uncertainty and the simulated
+patients' body weights are not published. Here 200 patients are simulated
+from the final estimates, each taking the microtracer fed on occasion 1
+(time 0) and fasted on occasion 2 (time 168 h, 26 half-lives later), so the
+same patient carries the same between-subject random effects on both
+occasions and a separate between-occasion random effect on each. Body weight
+is drawn from a log-normal centred on the study median (82.9 kg) and
+restricted to the study range (69.1-111.1 kg) by redrawing.
+
+The random effects, including the per-occasion ones, are drawn in base R from
+the model's covariance matrix and passed to the typical-value model through
+`params`, so the cohort is identical on every machine and rxode2 build.
+
+```{r cohort}
+set.seed(20261208)
+n_sub <- 200L
+
+omega <- rxode2::rxode2(mod)$omega
+eta <- matrix(rnorm(n_sub * nrow(omega)), n_sub) %*% chol(omega)
+colnames(eta) <- rownames(omega)
+params <- data.frame(id = seq_len(n_sub), eta)
+
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- exp(rnorm(n, log(82.9), 0.15))
+    out <- c(out, w[w >= 69.1 & w <= 111.1])
+  }
+  head(out, n)
+}
+subjects <- tibble(id = seq_len(n_sub), WT = draw_wt(n_sub))
+
+obs_times <- sort(unique(c(seq(0, 12, by = 0.25), seq(13, 24, by = 1))))
+cohort_events <- bind_rows(
+  subjects |> mutate(occ_start = 0, FED = 1, OCC = 1),
+  subjects |> mutate(occ_start = 168, FED = 0, OCC = 2)
+) |>
+  tidyr::expand_grid(tad = obs_times) |>
+  mutate(evid = 0L, amt = 0, cmt = "central") |>
+  bind_rows(
+    bind_rows(
+      subjects |> mutate(occ_start = 0, FED = 1, OCC = 1),
+      subjects |> mutate(occ_start = 168, FED = 0, OCC = 2)
+    ) |>
+      mutate(tad = 0, evid = 1L, amt = 100, cmt = "depot")
+  ) |>
+  mutate(
+    time = occ_start + tad,
+    condition = ifelse(FED == 1, "Fed", "Fasted")
+  ) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(
+  mod_typ, events = cohort_events, params = params,
+  keep = c("condition", "tad"), returnType = "data.frame"
+)
+```
+
+## Mean profiles over the 8 h sampling window
+
+```{r figure-2}
+sim |>
+  filter(tad <= 8) |>
+  group_by(condition, tad) |>
+  summarise(
+    mean = mean(Cc),
+    Q25 = quantile(Cc, 0.25),
+    Q75 = quantile(Cc, 0.75),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, mean, colour = condition, fill = condition)) +
+  geom_ribbon(aes(ymin = Q25, ymax = Q75), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time after microtracer dose (h)",
+    y = "2H6-alectinib Cc (pg/mL)",
+    colour = NULL, fill = NULL,
+    title = "Simulated microtracer profiles, fed vs fasted",
+    caption = paste(
+      "Mean and interquartile range of individual predictions, 200 patients.",
+      "Compare with the observed means of Figure 2 (left panel)."
+    )
+  )
+```
+
+Figure 2 of the article shows observed mean concentrations rising to about
+60-75 pg/mL at 4-6 h, with the fed mean above the fasted mean from 4 h on;
+the simulated means follow the same shape.
+
+# PKNCA validation
+
+Table 3 reports the geometric means of AUC0-24 and Cmax for a 100 ug
+microtracer dose fed and fasted. PKNCA is run on the individual predictions
+(no residual error) per patient and condition, with time after the
+microtracer dose as the time axis.
+
+```{r pknca}
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id, condition, time = tad, Cc = Cc)
+dose_df <- cohort_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::transmute(id, condition, time = tad, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | condition + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | condition + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::select(condition, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+stopifnot(nrow(nca_wide) == 2 * n_sub)
+
+geo <- function(x) exp(mean(log(x)))
+sim_geo <- nca_wide |>
+  group_by(condition) |>
+  summarise(cmax = geo(cmax), auclast = geo(auclast), .groups = "drop")
+```
+
+## Comparison against published values
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~condition, ~cmax, ~auclast,
+  "Fasted", 54.9, 643.9,
+  "Fed", 78.2, 980.8
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_geo,
+  reference = published,
+  by = "condition",
+  units = c(cmax = "pg/mL", auclast = "pg*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Geometric means: Table 3 vs. this simulation (AUClast over 0-24 h).",
+    "* differs from reference by >20%."
+  )
+)
+
+ratio <- nca_wide |>
+  dplyr::select(id, condition, cmax, auclast) |>
+  tidyr::pivot_wider(names_from = condition, values_from = c(cmax, auclast)) |>
+  summarise(
+    cmax_ratio = geo(cmax_Fed / cmax_Fasted),
+    auc_ratio = geo(auclast_Fed / auclast_Fasted)
+  )
+tibble(
+  `PK parameter` = c("Cmax", "AUC0-24"),
+  `Table 3 ratio (90% CI)` = c("1.42 (1.16-1.76)", "1.52 (1.25-1.89)"),
+  `Simulated ratio` = c(ratio$cmax_ratio, ratio$auc_ratio)
+) |>
+  knitr::kable(digits = 2, caption = "Fed vs. fasted geometric mean ratio.")
+```
+
+```{r nca-checks}
+tab3 <- published |> dplyr::arrange(condition)
+coh <- sim_geo |> dplyr::arrange(condition)
+typ70 <- typ_summary |> dplyr::arrange(condition)
+stopifnot(
+  identical(tab3$condition, coh$condition),
+  identical(tab3$condition, typ70$condition),
+  # The random effects are drawn in base R, so the cohort is the same on
+  # every machine. A transcription error in CL/F, F or MTT moves these
+  # geometric means by tens of percent.
+  all(abs(coh$auclast / tab3$auclast - 1) < 0.2),
+  all(abs(coh$cmax / tab3$cmax - 1) < 0.2),
+  # Table 3 lies between the typical 70-kg patient and the cohort drawn
+  # around the study median weight (82.9 kg).
+  all(typ70$auc24 > tab3$auclast), all(coh$auclast < tab3$auclast),
+  all(typ70$cmax > tab3$cmax), all(coh$cmax < tab3$cmax),
+  # The fed-vs-fasted ratios fall inside the published 90% intervals; a
+  # reversed FED coding inverts them (about 0.66).
+  ratio$auc_ratio > 1.25, ratio$auc_ratio < 1.89,
+  ratio$cmax_ratio > 1.16, ratio$cmax_ratio < 1.76
+)
+```
+
+The fed-vs-fasted geometric mean ratios fall inside the published 90%
+confidence intervals. The absolute geometric means are 10-14% below Table 3
+for this cohort, whose weights are centred on the study median of 82.9 kg,
+while the typical 70-kg patient (first table above) is 8-10% above it. CL/F
+and V/F scale with weight, and the weights of the authors' 1000 simulated
+patients are not published. Table 3 also folds in parameter uncertainty from
+the sampling-importance-resampling run, so exact agreement is not expected.
+
+# Assumptions and deviations
+
+* **Subject-specific absorption lag not encoded.** The final model estimated
+  a 1.51 h lag time (Table 2) for two study patients in the fed state only
+  (Data S1 `IF(ID.EQ.2.AND.FASTED.EQ.0) ALAG1 = THETA(7)`, likewise ID 4).
+  It describes those two individuals rather than the population and is
+  omitted, so the model has no absorption lag for any patient.
+* **Additive residual error bands not encoded.** The source adds a fixed
+  additive SD of 0.25 pg/mL to observations between 1 and 5 pg/mL and of
+  0.5 pg/mL to observations below 1 pg/mL (concentrations below 5 pg/mL
+  were corrected for isotope interference, those below 1 pg/mL imputed as
+  half the limit). The band is selected on the observed value, which a
+  simulation model cannot do; above 5 pg/mL the additive error is 0, so
+  only the proportional error is encoded.
+* **Variance scale.** Table 2 reports the estimated IIV and IOV as %CV.
+  They are converted to variances with omega^2 = log(CV^2 + 1), the
+  convention that reproduces the table's percentages for the two fixed
+  variances printed in the NONMEM code (0.162 -> 41.9%, 0.161 -> 41.8%).
+  The covariance (0.07865012) is taken from the code; Table 2 prints it as
+  '49.0%', which matches neither the correlation (0.487) nor the same
+  conversion applied to the covariance.
+* **Fed state as reference.** The code's `FASTED` column enters as an
+  exponent, `THETA**FASTED`; it is encoded with the register's `FED`
+  indicator as `0.72^(1 - FED)` and `0.65^(1 - FED)`. F and MTT for the fed
+  state are the model's reference values.
+* **Dose and concentration units.** The microtracer dose is in ug and
+  concentrations are in pg/mL (Data S1 `S4 = V/1000` with V in L). The model
+  describes the microtracer; the article extrapolates the food effect to
+  alectinib itself because the two differ only by deuterium atoms outside the
+  metabolic site, but the therapeutic alectinib concentrations were not part
+  of the final model.
+* **Elimination half-life.** CL/F and V/F were estimated from 8 h of
+  sampling after a single microtracer dose, and the implied half-life
+  (6.4 h for a 70 kg patient) is much shorter than the 32.5 h the article
+  cites for alectinib. The model is intended for the 0-24 h microtracer
+  exposure it was used for (Table 3), not for long-term alectinib
+  accumulation.
+* **Virtual cohort.** Body weight is drawn from a log-normal matched to the
+  study median and range; the authors' simulated weights and their
+  parameter-uncertainty vectors are not published.
+* No erratum or correction notice for this article was found as of
+  2026-12-22.
