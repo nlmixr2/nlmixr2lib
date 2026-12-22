@@ -2274,6 +2274,8 @@ navbar:
         href: articles/Li_2012_clozapine.html
       - text: "Clozapine (Olmos 2019)"
         href: articles/Olmos_2019_clozapine.html
+      - text: "Clozapine (Zhang 2025)"
+        href: articles/Zhang_2025_clozapine.html
       - text: "Cobicistat (Overbeek 2025)"
         href: articles/Overbeek_2025_cobicistat_olaparib_boosting.html
       - text: "Cobimetinib (Duong 2026)"
@@ -15131,6 +15133,7 @@ articles:
   - articles/Zhang_2025_abemaciclib
   - articles/Zhang_2025_bietti_crystalline_dystrophy_mbma
   - articles/Zhang_2025_cefiderocol
+  - articles/Zhang_2025_clozapine
   - articles/Zhang_2025_drugA
   - articles/Zhang_2025_dupilumab_fev1
   - articles/Zhang_2025_erythroferrone

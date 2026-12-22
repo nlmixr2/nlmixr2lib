@@ -1,0 +1,564 @@
+---
+title: "Clozapine (Zhang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clozapine (Zhang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Zhang_2025_clozapine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.2147/DDDT.S557624>
+
+Zhang and colleagues built a one-compartment population PK model for oral
+clozapine from routine therapeutic-drug-monitoring troughs in 51 patients with
+bipolar disorder, screened every concomitant medication in the record for
+drug-drug interactions, and retained two: **zopiclone lowers clozapine apparent
+oral clearance by 44.9%, and zolpidem tartrate by 35%**. They then used Monte
+Carlo simulation to recommend weight-banded starting doses for each
+comedication scenario (Table 4).
+
+The same research group published the companion schizophrenia analysis
+`Han_2025_clozapine` (zopiclone effect -25.4%), which shares this model's
+structure, fixed absorption rate and table conventions.
+
+# Population
+
+The analysis included 51 adults with bipolar disorder treated with clozapine
+at a single centre (Xuzhou Oriental Hospital Affiliated to Xuzhou Medical
+University, Jiangsu, China) between July 2020 and January 2025. Baseline
+characteristics (Table 1 of the source): 21 men / 30 women; age mean 42.53
+years (SD 13.67), median 38.26, range 21.04-70.12; body weight mean 74.93 kg
+(SD 12.17), median 75.00, range 45.00-108.00. Concomitant medication counts
+are in Table 2: **only 2 patients took zopiclone and only 1 took zolpidem
+tartrate**, so both interaction estimates rest on very few exposed patients.
+
+Observations are trough concentrations. The paper reports no administered
+doses, dosing frequencies or sampling times.
+
+```{r population}
+str(ui$population, max.level = 1)
+```
+
+# Source trace
+
+Each `ini()` entry in `inst/modeldb/specificDrugs/Zhang_2025_clozapine.R`
+carries an in-file comment giving its origin; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg, no comedication) | 26.1 L/h | Table 3 and Formula (f); SE 10.0%, bootstrap median 26.7 [20.9, 32.2] |
+| `lvc` (V/F at 70 kg) | 246 L | Table 3 and Formula (g); SE 24.7%, bootstrap median 258 [142, 449] |
+| `lka` (absorption rate constant) | 1.3 1/h, **fixed** | Table 3 "1.3 (fixed)"; Methods, Modeling, citing refs 31-32 (Shang 2014; Li 2012) |
+| `e_wt_cl` (allometric exponent, CL/F) | 0.75, **fixed** | Methods, Formula (c), citing Anderson & Holford 2008; Formula (f) |
+| `e_wt_vc` (allometric exponent, V/F) | 1, **fixed** | Methods, Formula (c); Formula (g) |
+| `e_zop_cl` (zopiclone effect on CL/F) | -0.449 | Table 3 (theta_ZOP), SE 5.6%, bootstrap median -0.454 [-0.552, -0.295]; Formula (f) |
+| `e_zol_cl` (zolpidem effect on CL/F) | -0.35 | Table 3 (theta_ZOL), SE 7.7%, bootstrap median -0.35 [-0.41, -0.29]; Formula (f) |
+| `etalcl` (IIV on CL/F) | 0.359 as an **SD** (variance 0.128881) | Table 3 (omega_CL/F), SE 14.6%, bootstrap median 0.349 [0.243, 0.465]; scale settled in Check 3 |
+| `propSd` (proportional residual error) | 0.345 | Table 3 (sigma_1), SE 9.6%, bootstrap median 0.348 [0.298, 0.410]; form from Formula (b) |
+| Structural model: 1-compartment, first-order oral absorption | n/a | Methods, Modeling |
+| IIV form `A_i = TV(A) * exp(eta_i)` | n/a | Methods, Formula (a) |
+| Residual form `B_i = C_i + C_i * eps_1` | n/a | Methods, Formula (b) |
+| Categorical covariate form `G_i = TV(G) * (1 + Z * H_i)` | n/a | Methods, Formula (e) |
+| Standard weight 70 kg | n/a | Methods, Formula (c) |
+| Therapeutic window 350-800 ng/mL; toxicity threshold 1000 ng/mL | n/a | Methods, Simulation |
+
+# Reconstructing the simulated regimen
+
+The paper reports doses only in mg/kg/day and never states the dosing
+frequency or the time at which simulated concentrations were read. Its
+simulations are, however, fully plotted (Figures 4-8), and the exceedance
+curves of Figure 8 were digitised by the maintainers at the five simulated
+weights for every dose with a visible line.
+
+```{r digitised}
+# Figure 8, probability (%) of exceeding 1000 ng/mL; rows = dose (mg/kg/day),
+# columns = 40, 60, 80, 100, 120 kg. Digitised by the maintainers.
+wts <- c(40, 60, 80, 100, 120)
+dig <- function(scenario, m) {
+  tibble::as_tibble(m, rownames = "dose", .name_repair = ~ as.character(wts)) |>
+    tidyr::pivot_longer(-dose, names_to = "WT", values_to = "p_paper") |>
+    dplyr::mutate(scenario = scenario, dose = as.numeric(dose), WT = as.numeric(WT))
+}
+fig8 <- dplyr::bind_rows(
+  dig("none", rbind(
+    `5` = c(0.2, 1.0, 1.8, 2.6, 3.5), `6` = c(1.8, 3.1, 5.6, 7.3, 8.6),
+    `7` = c(3.6, 6.9, 9.8, 12.7, 14.8), `8` = c(7.0, 11.2, 14.8, 18.5, 22.0),
+    `9` = c(10.4, 15.8, 20.5, 24.9, 27.9), `10` = c(14.3, 20.8, 26.4, 31.0, 35.3)
+  )),
+  dig("zopiclone", rbind(
+    `4` = c(6.5, 11.0, 15.0, 18.5, 22.0), `5` = c(17.5, 24.5, 30.5, 36.0, 40.5),
+    `6` = c(29.0, 39.0, 46.5, 51.5, 57.0), `7` = c(41.5, 51.0, 59.5, 65.5, 70.5),
+    `8` = c(51.5, 63.5, 70.5, 76.0, 79.7), `9` = c(61.5, 72.5, 78.5, 83.0, 85.5),
+    `10` = c(68.5, 78.8, 84.0, 87.3, 89.0)
+  )),
+  dig("zolpidem", rbind(
+    `4` = c(2.5, 5.5, 7.5, 9.5, 11.5), `5` = c(8.5, 13.3, 17.8, 22.0, 26.0),
+    `6` = c(16.8, 24.0, 29.8, 35.3, 39.5), `7` = c(26.5, 35.0, 42.5, 48.0, 52.0),
+    `8` = c(35.5, 45.5, 52.5, 58.5, 64.0), `9` = c(44.5, 54.0, 62.0, 67.5, 73.3),
+    `10` = c(50.8, 62.5, 69.8, 75.5, 79.3)
+  ))
+)
+```
+
+Clozapine's half-life under this model is
+`r sprintf("%.1f", log(2) * 246 / 26.1)` h at 70 kg, so once-daily troughs
+would be far below the paper's plotted concentrations, while twice-daily
+troughs reproduce them (Check 3). **All simulations below use twice-daily
+dosing (half the daily dose every 12 h) and read the steady-state trough.**
+This is an inference, listed under Assumptions.
+
+# Virtual cohort
+
+The observed data are not public. The model has exactly one random effect
+(`etalcl`), so the between-subject distribution is represented by a
+deterministic lattice of 200 equally spaced normal quantiles per arm rather
+than by random draws. Every number in this vignette is therefore identical on
+every machine and rxode2 build, and the assertions can be tight.
+
+The model is linear in dose, so each weight-by-comedication arm is simulated
+once at 1 mg/kg/day and the 1-10 mg/kg/day grid of the paper is obtained by
+scaling.
+
+```{r cohort}
+n_lattice <- 200L
+omega_sd <- sqrt(0.128881) # = 0.359, Table 3 read as an SD
+lattice <- stats::qnorm((seq_len(n_lattice) - 0.5) / n_lattice)
+
+# Simulated weights: the paper's five (Methods, Simulation) plus the Table 4
+# weight-band edges.
+sim_wts <- sort(unique(c(wts, 45, 52, 78, 106)))
+arms <- tidyr::expand_grid(
+  WT = sim_wts,
+  scenario = c("none", "zopiclone", "zolpidem")
+) |>
+  dplyr::mutate(
+    arm = dplyr::row_number(),
+    CONMED_ZOPICLONE = as.integer(scenario == "zopiclone"),
+    CONMED_ZOLPIDEM = as.integer(scenario == "zolpidem")
+  )
+
+make_events <- function(eta_sd) {
+  tidyr::expand_grid(arm = arms$arm, k = seq_len(n_lattice), row = 1:2) |>
+    dplyr::left_join(arms, by = "arm") |>
+    dplyr::mutate(
+      id = (arm - 1L) * n_lattice + k,
+      time = dplyr::if_else(row == 1L, 0, 336),
+      evid = dplyr::if_else(row == 1L, 1L, 0L),
+      # 1 mg/kg/day given as 0.5 mg/kg every 12 h for 14 days; the
+      # observation at 336 h is the trough before the 29th dose.
+      amt = dplyr::if_else(row == 1L, WT * 1 / 2, NA_real_),
+      ii = dplyr::if_else(row == 1L, 12, 0),
+      addl = dplyr::if_else(row == 1L, 27L, 0L),
+      # Observation rows point at the ODE state, never the observable Cc.
+      cmt = dplyr::if_else(row == 1L, "depot", "central"),
+      etalcl = lattice[k] * eta_sd
+    ) |>
+    dplyr::select(-row)
+}
+events <- make_events(omega_sd)
+stopifnot(dplyr::n_distinct(events$id) == nrow(arms) * n_lattice)
+```
+
+# Simulation
+
+```{r simulate}
+solve_trough <- function(ev) {
+  suppressWarnings(rxode2::rxSolve(
+    mod,
+    events = ev, omega = NA, returnType = "data.frame",
+    keep = c("scenario", "WT")
+  )) |>
+    dplyr::filter(time == 336) |>
+    dplyr::select(id, scenario, WT, cl, Cc1 = Cc)
+}
+trough1 <- solve_trough(events)
+stopifnot(nrow(trough1) == nrow(arms) * n_lattice, !anyNA(trough1$Cc1))
+
+# Scale the 1 mg/kg/day trough to the paper's 1-10 mg/kg/day grid.
+trough <- tidyr::expand_grid(trough1, dose = 1:10) |>
+  dplyr::mutate(Cc = Cc1 * dose)
+```
+
+# Check 1 -- clearance per kilogram and the interactions (Figure 3)
+
+Figure 3 plots typical CL/F per kilogram against weight for the three
+scenarios. Its end points, read from the figure, are 0.43 and 0.325 L/h/kg
+(no comedication), 0.235 and 0.18 (zopiclone), and 0.28 and 0.212 (zolpidem)
+at 40 and 120 kg.
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Zhang 2025: typical CL/F per kilogram by weight and comedication."}
+fig3 <- tidyr::expand_grid(
+  WT = seq(40, 120, by = 1),
+  scenario = c("none", "zopiclone", "zolpidem")
+) |>
+  dplyr::mutate(
+    eff = dplyr::case_when(
+      scenario == "zopiclone" ~ 1 - 0.449,
+      scenario == "zolpidem" ~ 1 - 0.35,
+      TRUE ~ 1
+    ),
+    cl_per_kg = 26.1 * (WT / 70)^0.75 * eff / WT
+  )
+ggplot(fig3, aes(WT, cl_per_kg, colour = scenario)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(ylim = c(0, 0.5)) +
+  labs(x = "Weight (kg)", y = "CL/F (L/h/kg)", colour = "Comedication")
+
+# The simulated median CL (median of the lattice = typical value) must equal
+# the Formula (f) closed form at every weight and scenario.
+cl_typ <- trough1 |>
+  dplyr::group_by(scenario, WT) |>
+  dplyr::summarise(cl_med = stats::median(cl), .groups = "drop") |>
+  dplyr::left_join(
+    fig3 |> dplyr::select(scenario, WT, cl_per_kg),
+    by = c("scenario", "WT")
+  )
+stopifnot(all(abs(cl_typ$cl_med / cl_typ$WT - cl_typ$cl_per_kg) < 1e-3))
+
+ratio <- cl_typ |>
+  dplyr::select(scenario, WT, cl_med) |>
+  tidyr::pivot_wider(names_from = scenario, values_from = cl_med) |>
+  dplyr::mutate(
+    zop_reduction = 100 * (1 - zopiclone / none),
+    zol_reduction = 100 * (1 - zolpidem / none)
+  )
+stopifnot(
+  all(abs(ratio$zop_reduction - 44.9) < 1e-6),
+  all(abs(ratio$zol_reduction - 35) < 1e-6)
+)
+
+# Against the values read off Figure 3 (reading precision about 0.005 L/h/kg).
+fig3_read <- tibble::tribble(
+  ~scenario, ~WT, ~read,
+  "none", 40, 0.43, "none", 120, 0.325,
+  "zopiclone", 40, 0.235, "zopiclone", 120, 0.18,
+  "zolpidem", 40, 0.28, "zolpidem", 120, 0.212
+) |>
+  dplyr::left_join(fig3, by = c("scenario", "WT"))
+knitr::kable(
+  fig3_read |>
+    dplyr::select(scenario, WT, read, cl_per_kg) |>
+    dplyr::rename(
+      "Comedication" = scenario, "Weight (kg)" = WT,
+      "Figure 3 (L/h/kg)" = read, "Model (L/h/kg)" = cl_per_kg
+    ),
+  digits = 3
+)
+stopifnot(all(abs(fig3_read$cl_per_kg - fig3_read$read) < 0.01))
+```
+
+The model reproduces the 44.9% and 35% clearance reductions exactly and
+Figure 3 to within reading precision.
+
+# Check 2 -- simulated trough distributions (Figures 4-6)
+
+```{r figure-4-6, fig.height = 7, fig.cap = "Replicates Figures 4-6 of Zhang 2025: steady-state troughs by dose, weight and comedication. Dashed: 350-800 ng/mL window; dotted red: 1000 ng/mL threshold."}
+trough |>
+  dplyr::filter(WT %in% wts) |>
+  ggplot(aes(factor(dose), Cc)) +
+  geom_boxplot(outlier.size = 0.3) +
+  geom_hline(yintercept = c(350, 800), linetype = "dashed", colour = "steelblue") +
+  geom_hline(yintercept = 1000, linetype = "dotted", colour = "red") +
+  facet_grid(WT ~ scenario) +
+  labs(x = "Dose (mg/kg/day)", y = "Steady-state trough (ng/mL)")
+```
+
+# Check 3 -- exceedance probabilities against Figure 8, and the omega scale
+
+Table 3 prints `omega_CL/F = 0.359` without saying whether it is a standard
+deviation or a variance. The choice changes every simulated probability, so it
+is settled against the paper's own Figure 8 by repeating the whole simulation
+with omega read as a variance (SD `sqrt(0.359)` = 0.599).
+
+```{r figure-8}
+exceed <- function(tr) {
+  tr |>
+    dplyr::group_by(scenario, WT, dose) |>
+    dplyr::summarise(p_model = 100 * mean(Cc > 1000), .groups = "drop")
+}
+ex_sd <- exceed(trough)
+
+trough_var <- solve_trough(make_events(sqrt(0.359))) |>
+  tidyr::expand_grid(dose = 1:10) |>
+  dplyr::mutate(Cc = Cc1 * dose)
+ex_var <- exceed(trough_var) |> dplyr::rename(p_var = p_model)
+
+cmp <- fig8 |>
+  dplyr::left_join(ex_sd, by = c("scenario", "WT", "dose")) |>
+  dplyr::left_join(ex_var, by = c("scenario", "WT", "dose")) |>
+  dplyr::mutate(d_sd = p_model - p_paper, d_var = p_var - p_paper)
+
+knitr::kable(
+  cmp |>
+    dplyr::group_by(scenario) |>
+    dplyr::summarise(
+      cells = dplyr::n(),
+      med_sd = stats::median(d_sd),
+      rmse_sd = sqrt(mean(d_sd^2)),
+      med_var = stats::median(d_var),
+      rmse_var = sqrt(mean(d_var^2))
+    ) |>
+    dplyr::rename(
+      "Comedication" = scenario, "Cells" = cells,
+      "Median diff, omega as SD (pp)" = med_sd,
+      "RMSE, omega as SD (pp)" = rmse_sd,
+      "Median diff, omega as variance (pp)" = med_var,
+      "RMSE, omega as variance (pp)" = rmse_var
+    ),
+  digits = 1,
+  caption = "Model minus Figure 8 exceedance probability, in percentage points."
+)
+
+stopifnot(
+  # Centre: a mis-read CL, V, dose scale or interaction moves every cell by
+  # tens of points.
+  abs(stats::median(cmp$d_sd)) < 5,
+  # Envelope over all 120 digitised cells.
+  stats::quantile(abs(cmp$d_sd), 0.9) < 8,
+  # The SD reading fits clearly better than the variance reading.
+  sqrt(mean(cmp$d_sd^2)) < 0.6 * sqrt(mean(cmp$d_var^2))
+)
+```
+
+```{r figure-8-plot, fig.height = 6, fig.cap = "Replicates Figure 8 of Zhang 2025: probability of exceeding 1000 ng/mL. Lines: model (omega read as an SD); points: digitised from the paper."}
+ex_sd |>
+  dplyr::filter(WT %in% wts, dose >= 4) |>
+  ggplot(aes(WT, p_model, colour = factor(dose))) +
+  geom_line() +
+  geom_point(data = fig8, aes(y = p_paper), shape = 1) +
+  facet_wrap(~scenario, ncol = 2) +
+  labs(x = "Weight (kg)", y = "P(trough > 1000 ng/mL) (%)", colour = "mg/kg/day")
+```
+
+With omega read as a standard deviation, the model reproduces the paper's 120
+plotted exceedance probabilities with a median shortfall of
+`r sprintf("%.1f", -stats::median(cmp$d_sd))` percentage points. Reading
+omega as a variance gives a much worse fit (it overshoots the no-comedication
+panel badly). The remaining small, uniform shortfall is not tuned away; it is
+of the size expected from the paper's 1000-patient random Monte Carlo and
+unstated details of its simulation (sampling time within the interval,
+whether residual error was added). The same SD convention was reached for the
+group's companion model `Han_2025_clozapine`.
+
+# Check 4 -- target attainment and the Table 4 recommendations (Figure 7)
+
+```{r figure-7, fig.height = 6, fig.cap = "Replicates Figure 7 of Zhang 2025: probability of a steady-state trough within 350-800 ng/mL."}
+attain <- trough |>
+  dplyr::group_by(scenario, WT, dose) |>
+  dplyr::summarise(
+    p_target = 100 * mean(Cc >= 350 & Cc <= 800),
+    p_exceed = 100 * mean(Cc > 1000),
+    .groups = "drop"
+  )
+attain |>
+  dplyr::filter(WT %in% wts) |>
+  ggplot(aes(WT, p_target, colour = factor(dose))) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~scenario, ncol = 2) +
+  labs(x = "Weight (kg)", y = "P(350-800 ng/mL) (%)", colour = "mg/kg/day")
+```
+
+Table 4 recommends one dose per weight band and quotes, for each, an upper
+bound on the probability of exceeding 1000 ng/mL. Exceedance rises with weight
+at a fixed mg/kg dose, so the bound applies at the band's upper edge.
+
+```{r table-4}
+tab4 <- tibble::tribble(
+  ~scenario, ~band, ~lo, ~hi, ~dose, ~bound,
+  "none", "[40-45)", 40, 45, 10, 16,
+  "none", "[45-60)", 45, 60, 9, 15.5,
+  "none", "[60-78)", 60, 78, 8, 14.5,
+  "none", "[78-106)", 78, 106, 7, 13.5,
+  "none", "[106-120]", 106, 120, 6, 8.5,
+  "zopiclone", "[40-60)", 40, 60, 4, 11,
+  "zopiclone", "[60-120]", 60, 120, 3, 5.5,
+  "zolpidem", "[40-52)", 40, 52, 5, 12,
+  "zolpidem", "[52-120]", 52, 120, 4, 11.5
+)
+tab4_model <- tab4 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    p_upper = attain$p_exceed[attain$scenario == scenario &
+      attain$WT == hi & attain$dose == dose],
+    target_med = stats::median(attain$p_target[attain$scenario == scenario &
+      attain$WT >= lo & attain$WT <= hi & attain$dose == dose])
+  ) |>
+  dplyr::ungroup()
+knitr::kable(
+  tab4_model |>
+    dplyr::select(scenario, band, dose, bound, p_upper, target_med) |>
+    dplyr::rename(
+      "Comedication" = scenario, "Weight band (kg)" = band,
+      "Dose (mg/kg/day)" = dose, "Table 4 bound (%)" = bound,
+      "Model at band upper edge (%)" = p_upper,
+      "Model P(350-800), band median (%)" = target_med
+    ),
+  digits = 1,
+  caption = "Table 4 recommended doses: exceedance bound and target attainment."
+)
+miss <- tab4_model |> dplyr::filter(p_upper >= bound)
+stopifnot(
+  sum(tab4_model$p_upper < tab4_model$bound) >= 8,
+  # No band may exceed its published bound by more than 2 percentage points.
+  all(tab4_model$p_upper - tab4_model$bound < 2)
+)
+```
+
+`r nrow(tab4_model) - nrow(miss)` of the `r nrow(tab4_model)` recommended
+doses stay under the paper's published exceedance bound. The exception is the
+`r miss$band` kg band with `r miss$scenario` at `r miss$dose` mg/kg/day, where
+the model gives `r sprintf("%.1f", miss$p_upper)`% at 120 kg against a
+published `r sprintf("%.1f", miss$bound)`%. This low-dose cell depends only on
+the extreme upper tail of the clearance distribution (a few lattice points
+out of 200), where the paper's 1000-patient random Monte Carlo is itself
+noisy; it is recorded under Assumptions and not tuned away.
+
+# PKNCA validation
+
+The paper reports no non-compartmental results (no Cmax, Tmax, AUC or
+half-life), so `ncaComparisonTable()` has nothing to compare against. PKNCA is
+instead run on a single-dose simulation and checked against the closed-form
+solution of the same model. Both sides use the same parameters, so the
+difference is purely numerical and a tight bound is correct.
+
+```{r pknca}
+nca_events <- tidyr::expand_grid(
+  id = seq_len(n_lattice),
+  time = sort(unique(c(seq(0, 6, by = 0.05), seq(6.5, 72, by = 0.5))))
+) |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central") |>
+  dplyr::bind_rows(tibble::tibble(
+    id = seq_len(n_lattice), time = 0, evid = 1L, amt = 300, cmt = "depot"
+  )) |>
+  dplyr::mutate(
+    WT = 70, CONMED_ZOPICLONE = 0L, CONMED_ZOLPIDEM = 0L,
+    etalcl = lattice[id] * omega_sd
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+nca_sim <- suppressWarnings(rxode2::rxSolve(
+  mod,
+  events = nca_events, omega = NA, returnType = "data.frame"
+))
+
+sim_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "300 mg single oral dose") |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- nca_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = "300 mg single oral dose") |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+closed_form <- nca_sim |>
+  dplyr::distinct(id, cl, vc, ka) |>
+  dplyr::mutate(
+    kel = cl / vc,
+    aucinf_cf = 1000 * 300 / cl,
+    halflife_cf = log(2) / kel,
+    tmax_cf = log(ka / kel) / (ka - kel)
+  )
+obs <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life", "tmax")) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(id = as.integer(as.character(id))) |>
+  dplyr::left_join(closed_form, by = "id") |>
+  dplyr::mutate(
+    auc_pct = 100 * (aucinf.obs - aucinf_cf) / aucinf_cf,
+    hl_pct = 100 * (half.life - halflife_cf) / halflife_cf,
+    tmax_pct = 100 * (tmax - tmax_cf) / tmax_cf
+  )
+
+knitr::kable(
+  tibble::tibble(
+    Parameter = c("AUC(0-inf) vs Dose/(CL/F)", "Half-life vs ln(2)/kel", "Tmax vs ln(ka/kel)/(ka-kel)"),
+    `Median % difference` = c(stats::median(obs$auc_pct), stats::median(obs$hl_pct), stats::median(obs$tmax_pct)),
+    `Max abs % difference` = c(max(abs(obs$auc_pct)), max(abs(obs$hl_pct)), max(abs(obs$tmax_pct)))
+  ),
+  digits = 3,
+  caption = "PKNCA on the simulation vs the model's own closed-form solution (300 mg, 70 kg)."
+)
+
+stopifnot(
+  max(abs(obs$auc_pct)) < 1.0,
+  max(abs(obs$hl_pct)) < 1.0,
+  # Tmax is resolved to half a 0.05 h grid step.
+  max(abs(obs$tmax_pct)) < 3.0
+)
+```
+
+# Assumptions and deviations
+
+- **Dosing frequency and sampling time are inferred, not published.** The
+  paper gives simulated doses only in mg/kg/day. Twice-daily dosing with the
+  concentration read at the steady-state trough is used because it reproduces
+  the paper's Figure 8 best of the regimens tried (once, twice and three times
+  daily); it is also the usual maintenance schedule for clozapine. Absolute
+  concentrations depend on this choice; the clearance ratios of Check 1 do
+  not.
+- **`omega_CL/F = 0.359` is read as a standard deviation** (variance
+  0.128881). Table 3 does not say; Check 3 settles it against Figure 8. The
+  residual `sigma_1 = 0.345` is read as an SD on the same convention (a 34.5%
+  proportional error); no figure distinguishes the two readings for sigma.
+- **Figure 8 values were digitised by the maintainers** from the published
+  figure, at the five simulated weights, for doses whose lines are visible
+  above zero. The model's exceedance probabilities run a few percentage points
+  below the digitised values, uniformly across the three panels. No parameter
+  was changed to remove this.
+- **Known deviation, not tuned:** with zopiclone at 3 mg/kg/day the model's
+  exceedance probability at 120 kg (the upper edge of Table 4's 60-120 kg
+  band) is `r sprintf("%.1f", miss$p_upper)`% against the published bound of
+  `r sprintf("%.1f", miss$bound)`%. All other Table 4 bands are under their
+  bounds.
+- **The model's simulated probabilities exclude residual error.** The paper
+  does not say whether its Monte Carlo added the proportional residual term;
+  the trough individual prediction is used here, which fits Figure 8 better
+  than adding it.
+- **Small exposed subgroups.** Only 2 of 51 patients took zopiclone and 1 took
+  zolpidem tartrate (Table 2). The interaction estimates and their narrow
+  bootstrap intervals should be read with that in mind; the zopiclone effect
+  here (-44.9%) is larger than the -25.4% the same group estimated in
+  schizophrenia (`Han_2025_clozapine`, 8 of 81 exposed).
+- **`ka` is fixed** at 1.3 1/h, carried from Shang 2014 / Li 2012 (the
+  source's references 31-32); `Li_2012_clozapine` carries the same value.
+- **No bioavailability term.** Oral-only data, so `cl` and `vc` are the
+  apparent CL/F and V/F.
+- **No published NCA.** The PKNCA section validates against the model's own
+  closed form rather than against published values.
+- **Errata.** No correction notice for the article was found on
+  2026-12-22.
