@@ -1,0 +1,635 @@
+---
+title: "Losartan (Babaev 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Losartan (Babaev 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tibble)
+library(knitr)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_ui <- rxode2::rxode(readModelDb("Babaev_2025_losartan"))
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Front Syst Biol 2025;5:1504077](https://doi.org/10.3389/fsysb.2025.1504077)
+* PMC full text: [PMC12342004](https://pmc.ncbi.nlm.nih.gov/articles/PMC12342004/)
+* BioModels archive: [MODEL2412180002](https://www.ebi.ac.uk/biomodels/MODEL2412180002)
+
+# Population
+
+Babaev et al. (2025) adapted the four-compartment oral losartan and active
+metabolite carboxylosartan (E-3174) pharmacokinetic model of Karatza and
+Karalis (2020) to incorporate *CYP2C9* allelic variants (`CYP2C9*1`,
+`CYP2C9*2`, and `CYP2C9*3`) and calibrated the model against clinical
+concentration-time data from Yasar et al. (2002) following a single 50 mg oral
+dose of losartan potassium. Blood samples in the clinical study were collected
+at 0, 0.5, 1, 1.5, 2, 4, 6, 8, 10, 12, and 24 h.
+
+* **Training cohort (homozygous genotypes, n = 10; Figure 3, Table 5,
+  Supplementary Table S7):** `CYP2C9*1/*1` (n = 6), `CYP2C9*2/*2` (n = 3), and
+  `CYP2C9*3/*3` (n = 1).
+* **Verification cohort (heterozygous genotypes, n = 12; Table 6):**
+  `CYP2C9*1/*2` (n = 3), `CYP2C9*1/*3` (n = 5), and `CYP2C9*2/*3` (n = 4).
+* **Exposure-response PD calibration (Section 2.3, Supplementary Tables S5-S6,
+  Table 4):** A sigmoidal Emax model linking 24 h E-3174 exposure
+  (`AUC_E3174`) to AT1-receptor blocking activity (`kblock`) was fitted to
+  three anchor points for `CYP2C9*1/*1` corresponding to 25 mg (`kblock = 0.1`,
+  Gradman et al. 1995), 50 mg (`kblock = 0.886`, Kutumova et al. 2022), and
+  100 mg (`kblock = 0.954`, Kutumova et al. 2022) daily oral losartan.
+* **Downstream antihypertensive simulation (Section 3.4, Tables 7-8):** Babaev
+  et al. (2025) passed the six genotype-specific `kblock` values into a
+  previously published discrete-continuous cardiorenal model (Kutumova et al.
+  2021, 2022; BioModels `MODEL2202160001`) across 100 virtual hypertensive
+  patients and compared blood pressure reductions with 81 patients from
+  Sinitsina et al. (2023). That external cardiorenal model is not tabulated in
+  Babaev et al. (2025) and is outside the scope of this standalone PK/PD
+  extraction.
+
+Individual age, body weight, and sex demographics for the 22 subjects of Yasar
+et al. (2002) were not tabulated in Babaev et al. (2025). The model is a
+deterministic typical-individual ODE system with no inter-individual
+variability and no residual-error model.
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Babaev_2025_losartan"))$population`.
+
+# Source trace
+
+Every parameter value and structural equation in
+`inst/modeldb/specificDrugs/Babaev_2025_losartan.R` is traced below to its
+exact location in Babaev et al. (2025) and its Supplementary Material.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lkst` (`a`) | `log(6.645)` (6.645 1/h) | Supplementary Table S8, row `a (h-1)`, Fitted value |
+| `tper_pylorus` (`b`, fixed) | `3.95` h | Main text Section 3.1 (retained from Karatza and Karalis 2020) |
+| `lka` (`ka`) | `log(5.127)` (5.127 1/h) | Supplementary Table S8, row `ka (h-1)`, Fitted value |
+| `lcl` (`CLp`) | `log(30.401)` (30.401 L/h) | Supplementary Table S8, row `CLp (L/h)`, Fitted value |
+| `lvc` (`Vp1`) | `log(56.175)` (56.175 L) | Supplementary Table S8, row `Vp1 (L)`, Fitted value |
+| `lvp` (`Vp2`) | `log(135.63)` (135.63 L) | Supplementary Table S8, row `Vp2 (L)`, Fitted value |
+| `lq` (`Q`) | `log(217.103)` (217.103 L/h) | Supplementary Table S8, row `Q (L/h)`, Fitted value |
+| `lcl_e3174` (`CLm`) | `log(16.456)` (16.456 L/h) | Supplementary Table S8, row `CLm (L/h)`, Fitted value |
+| `lvc_e3174` (`Vm`) | `log(57.598)` (57.598 L) | Supplementary Table S8, row `Vm (L)`, Fitted value |
+| `ltlag_e3174` (`T`) | `log(0.819)` (0.819 h) | Supplementary Table S8, row `T (h)`, Fitted value |
+| `lkmet_cyp2c9_s1` (`km`, `*1/*1`) | `log(1.056)` (1.056 1/h) | Main text Section 3.1 |
+| `lkmet_cyp2c9_s2` (`km`, `*2/*2`) | `log(0.823)` (0.823 1/h) | Main text Section 3.1 |
+| `lkmet_cyp2c9_s3` (`km`, `*3/*3`) | `log(0.025)` (0.025 1/h) | Main text Section 3.1 |
+| Heterozygote `kmet` rule | `0.5 * (S1*km11 + S2*km22 + S3*km33)` | Main text Section 3.3 (arithmetic mean of constituent homozygotes) |
+| `mw_losartan_k` (fixed) | `461.01` g/mol | Supplementary Table S3 (molecular weight of losartan potassium) |
+| `lemax` (`Emax`) | `log(0.955)` (0.955, unitless) | Supplementary Table S6, row `Emax (unitless)` |
+| `lauc50` (`ED50`) | `log(2741.565)` (2741.565 nmol*h/L) | Supplementary Table S6, row `ED50 (nmol*h/L)` |
+| `hill` (`alpha`) | `6.785` (unitless) | Supplementary Table S6, row `alpha (unitless)` |
+| `propSd` (fixed) | `0` (fraction) | Deterministic BioUML model; no RUV reported |
+| Reaction 1: `rate_pylorus` | `max(0, kst * sin(2*pi/b * t)) * stomach` | Supplementary Table S1, Reaction 1; Figure 2 |
+| Reaction 2: intestinal absorption | `ka * gut_lumen` | Supplementary Table S1, Reaction 2; Figure 2 |
+| Reaction 3: CYP2C9 conversion | `kmet * central * start_cyp2c9` | Supplementary Table S1, Reaction 3; Suppl. Table S3 (`When time > T`) |
+| Reactions 4-7: elimination & distribution | `kelm = CLm/Vm`, `kelp = CLp/Vp1`, `k12 = Q/Vp1`, `k21 = Q/Vp2` | Supplementary Tables S1 and S3; Figure 2 |
+| Cumulative AUC ODEs | `d/dt(auc_central) = Cc`; `d/dt(auc_central_e3174) = Cc_e3174` | Main text Section 2.1 |
+| Emax `kblock` equation | `emax * auc_e3174^hill / (auc50^hill + auc_e3174^hill)` | Main text Section 2.3 |
+
+# Virtual cohort
+
+Because Babaev et al. (2025) is a deterministic typical-individual model with
+no random effects, the virtual cohorts below consist of one typical individual
+per CYP2C9 genotype at the 50 mg clinical dose (6 subjects covering all 6
+diplotypes) and three dose levels (25, 50, and 100 mg) in the `CYP2C9*1/*1`
+reference genotype to replicate the Emax calibration curve. Digitized clinical
+observations from Yasar et al. (2002) are transcribed directly from
+Supplementary Table S7.
+
+```{r cohort}
+genotype_levels <- c(
+  "CYP2C9*1/*1",
+  "CYP2C9*1/*2",
+  "CYP2C9*2/*2",
+  "CYP2C9*1/*3",
+  "CYP2C9*2/*3",
+  "CYP2C9*3/*3"
+)
+
+make_genotype_cohort <- function(geno_tbl, dose_mg = 50, t_grid = seq(0, 24, by = 0.05), id_offset = 0L) {
+  subj <- geno_tbl |>
+    dplyr::mutate(id = id_offset + dplyr::row_number())
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "stomach"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = t_grid) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+geno_defs <- tibble::tribble(
+  ~genotype,      ~CYP2C9_S1_COUNT, ~CYP2C9_S2_COUNT, ~CYP2C9_S3_COUNT,
+  "CYP2C9*1/*1",  2,                0,                0,
+  "CYP2C9*2/*2",  0,                2,                0,
+  "CYP2C9*3/*3",  0,                0,                2,
+  "CYP2C9*1/*2",  1,                1,                0,
+  "CYP2C9*1/*3",  1,                0,                1,
+  "CYP2C9*2/*3",  0,                1,                1
+)
+
+# 50 mg single-dose cohort across all 6 CYP2C9 genotypes
+events_50mg <- make_genotype_cohort(geno_defs, dose_mg = 50, id_offset = 0L) |>
+  dplyr::mutate(dose_label = "50 mg")
+
+# 25, 50, and 100 mg single-dose calibration cohort in CYP2C9*1/*1 (Suppl. Table S5)
+wt_def <- geno_defs |> dplyr::filter(genotype == "CYP2C9*1/*1")
+events_doses <- dplyr::bind_rows(
+  make_genotype_cohort(wt_def, dose_mg = 25, id_offset = 100L) |> dplyr::mutate(dose_label = "25 mg", dose_mg = 25),
+  make_genotype_cohort(wt_def, dose_mg = 50, id_offset = 200L) |> dplyr::mutate(dose_label = "50 mg", dose_mg = 50),
+  make_genotype_cohort(wt_def, dose_mg = 100, id_offset = 300L) |> dplyr::mutate(dose_label = "100 mg", dose_mg = 100)
+)
+
+stopifnot(!anyDuplicated(unique(events_50mg[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(events_doses[, c("id", "time", "evid")])))
+
+# Digitized clinical observations from Supplementary Table S7 (Yasar et al. 2002)
+obs_s7 <- tibble::tribble(
+  ~genotype,     ~time,  ~Cc,    ~Cc_e3174,
+  "CYP2C9*1/*1", 0.35,   337.17, 10.93,
+  "CYP2C9*1/*1", 0.86,   675.00, 57.26,
+  "CYP2C9*1/*1", 1.32,   315.35, 158.84,
+  "CYP2C9*1/*1", 1.82,   258.00, 280.51,
+  "CYP2C9*1/*1", 3.85,   88.46,  603.00,
+  "CYP2C9*1/*1", 5.87,   54.46,  331.57,
+  "CYP2C9*1/*1", 7.89,   46.85,  221.95,
+  "CYP2C9*1/*1", 9.87,   23.60,  158.84,
+  "CYP2C9*1/*1", 11.84,  NA,     102.83,
+  "CYP2C9*1/*1", 23.94,  NA,     16.33,
+  "CYP2C9*2/*2", 0.61,   713.00, 48.80,
+  "CYP2C9*2/*2", 0.98,   338.05, 159.55,
+  "CYP2C9*2/*2", 1.59,   272.13, 201.53,
+  "CYP2C9*2/*2", 3.74,   238.13, 441.50,
+  "CYP2C9*2/*2", 5.79,   211.88, 486.00,
+  "CYP2C9*2/*2", 7.80,   92.00,  343.74,
+  "CYP2C9*2/*2", 10.05,  54.84,  204.92,
+  "CYP2C9*2/*2", 12.06,  21.54,  118.16,
+  "CYP2C9*3/*3", 0.39,   22.06,  NA,
+  "CYP2C9*3/*3", 0.88,   706.00, NA,
+  "CYP2C9*3/*3", 1.46,   633.70, NA,
+  "CYP2C9*3/*3", 1.90,   457.49, 5.72,
+  "CYP2C9*3/*3", 3.90,   234.58, 25.00,
+  "CYP2C9*3/*3", 5.95,   180.75, 18.47,
+  "CYP2C9*3/*3", 7.90,   116.42, 16.48,
+  "CYP2C9*3/*3", 9.95,   76.22,  16.21,
+  "CYP2C9*3/*3", 11.95,  NA,     13.12
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Babaev_2025_losartan")
+
+# Filter out the internal mtime() switching row (t = 0.819 h), which has
+# NA in character `keep` columns; all requested grid rows (0 to 24 h) remain.
+sim_50mg <- rxode2::rxSolve(
+  mod,
+  events = events_50mg,
+  keep = c("genotype", "dose_label"),
+  rtol = 1e-9,
+  atol = 1e-11
+) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(genotype)) |>
+  dplyr::mutate(genotype = factor(genotype, levels = genotype_levels))
+
+sim_doses <- rxode2::rxSolve(
+  mod,
+  events = events_doses,
+  keep = c("genotype", "dose_label", "dose_mg"),
+  rtol = 1e-9,
+  atol = 1e-11
+) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(genotype))
+
+# Deterministic sanity assertions (numeric ODE path)
+stopifnot(all(is.finite(sim_50mg$Cc)))
+stopifnot(all(is.finite(sim_50mg$Cc_e3174)))
+stopifnot(all(sim_50mg$Cc >= -1e-6 * max(sim_50mg$Cc)))
+stopifnot(all(sim_50mg$Cc_e3174 >= -1e-6 * max(sim_50mg$Cc_e3174)))
+
+# Verify 24 h cumulative E-3174 AUC and kblock against Babaev 2025 Table 4
+tab4_check <- sim_50mg |>
+  dplyr::filter(time == 24) |>
+  dplyr::select(genotype, auc_central, auc_central_e3174, kblock) |>
+  dplyr::mutate(
+    auc_ratio = auc_central / auc_central_e3174,
+    genotype = as.character(genotype)
+  ) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~genotype,     ~ref_auc_e3174, ~ref_kblock,
+      "CYP2C9*1/*1", 3996.6,         0.886,
+      "CYP2C9*2/*2", 3640.5,         0.833,
+      "CYP2C9*3/*3", 247.9,          0.000,
+      "CYP2C9*1/*2", 3833.3,         0.866,
+      "CYP2C9*1/*3", 3003.0,         0.620,
+      "CYP2C9*2/*3", 2628.8,         0.410
+    ),
+    by = "genotype"
+  )
+
+stopifnot(nrow(tab4_check) == 6L)
+stopifnot(max(abs(tab4_check$auc_central_e3174 / tab4_check$ref_auc_e3174 - 1)) < 0.025)
+stopifnot(max(abs(tab4_check$kblock - tab4_check$ref_kblock)) < 0.002)
+```
+
+# Replicate published figures
+
+```{r figure-3, fig.width = 7, fig.height = 8}
+# Replicates Figure 3 of Babaev et al. (2025): homozygous CYP2C9 genotypes
+homo_genos <- c("CYP2C9*1/*1", "CYP2C9*2/*2", "CYP2C9*3/*3")
+
+sim_fig3 <- sim_50mg |>
+  dplyr::filter(as.character(genotype) %in% homo_genos) |>
+  dplyr::select(time, genotype, Cc, Cc_e3174) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_e3174),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::if_else(analyte == "Cc", "Losartan (Cp)", "E-3174 (Cm)"),
+    genotype = factor(as.character(genotype), levels = homo_genos)
+  )
+
+obs_fig3 <- obs_s7 |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_e3174),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::mutate(
+    analyte = dplyr::if_else(analyte == "Cc", "Losartan (Cp)", "E-3174 (Cm)"),
+    genotype = factor(genotype, levels = homo_genos)
+  )
+
+ggplot(sim_fig3, aes(x = time, y = conc, color = analyte)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = obs_fig3, size = 2.0) +
+  facet_wrap(~genotype, ncol = 1, scales = "free_y") +
+  scale_color_manual(
+    values = c("Losartan (Cp)" = "#D62728", "E-3174 (Cm)" = "#4C6EF5")
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (nmol/L)",
+    color = NULL,
+    title = "Figure 3 -- Losartan and E-3174 profiles for homozygous CYP2C9 genotypes",
+    caption = "Replicates Figure 3 of Babaev et al. (2025) after a single 50 mg oral dose of losartan potassium; points show digitized clinical data from Supplementary Table S7 (Yasar et al. 2002)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4, fig.width = 7, fig.height = 3.5}
+# Replicates Figure 4 of Babaev et al. (2025): separate panels for CYP2C9*3/*3
+sim_fig4 <- sim_fig3 |>
+  dplyr::filter(genotype == "CYP2C9*3/*3")
+
+obs_fig4 <- obs_fig3 |>
+  dplyr::filter(genotype == "CYP2C9*3/*3")
+
+ggplot(sim_fig4, aes(x = time, y = conc, color = analyte)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = obs_fig4, size = 2.0) +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_color_manual(
+    values = c("Losartan (Cp)" = "#D62728", "E-3174 (Cm)" = "#4C6EF5")
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (nmol/L)",
+    color = NULL,
+    title = "Figure 4 -- Losartan and E-3174 profiles for CYP2C9*3/*3",
+    caption = "Replicates Figure 4 of Babaev et al. (2025) after a single 50 mg oral dose of losartan potassium."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r figure-s5, fig.width = 7, fig.height = 6}
+# Replicates Supplementary Figures S3 and S5 of Babaev et al. (2025): all six CYP2C9 genotypes
+sim_all6 <- sim_50mg |>
+  dplyr::select(time, genotype, Cc, Cc_e3174) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_e3174),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::if_else(analyte == "Cc", "Losartan (Cp)", "E-3174 (Cm)")
+  )
+
+ggplot(sim_all6, aes(x = time, y = conc, color = genotype)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (nmol/L)",
+    color = "Genotype",
+    title = "Supplementary Figure S5 -- Simulated profiles across all six CYP2C9 genotypes",
+    caption = "Replicates Supplementary Figures S3 and S5 of Babaev et al. (2025) after a single 50 mg oral dose of losartan potassium."
+  ) +
+  theme_bw()
+```
+
+```{r figure-s1, fig.width = 7, fig.height = 4}
+# Replicates Supplementary Figure S1 and Table 4 of Babaev et al. (2025): Emax kblock curve
+auc_grid <- tibble::tibble(
+  auc_e3174 = seq(0, 8500, by = 25),
+  kblock = 0.955 * auc_e3174^6.785 / (2741.565^6.785 + auc_e3174^6.785)
+)
+
+calib_pts <- sim_doses |>
+  dplyr::filter(time == 24) |>
+  dplyr::select(dose_label, auc_e3174 = auc_central_e3174, kblock) |>
+  dplyr::mutate(
+    ref_kblock = c(0.100, 0.886, 0.954)[match(dose_label, c("25 mg", "50 mg", "100 mg"))]
+  )
+
+geno_pts <- tab4_check |>
+  dplyr::select(genotype, auc_e3174 = auc_central_e3174, kblock)
+
+ggplot(auc_grid, aes(x = auc_e3174, y = kblock)) +
+  geom_line(color = "#1F77B4", linewidth = 0.9) +
+  geom_point(
+    data = calib_pts,
+    aes(x = auc_e3174, y = ref_kblock),
+    shape = 17,
+    size = 3.2,
+    color = "#D62728"
+  ) +
+  geom_point(
+    data = geno_pts,
+    aes(x = auc_e3174, y = kblock),
+    shape = 16,
+    size = 2.6,
+    color = "#2CA02C"
+  ) +
+  labs(
+    x = "E-3174 AUC0-24 (nmol*h/L)",
+    y = "AT1-receptor blocking activity kblock (unitless)",
+    title = "Supplementary Figure S1 -- Emax relationship between E-3174 AUC and kblock",
+    caption = "Replicates Supplementary Figure S1 and Table 4 of Babaev et al. (2025). Red triangles: calibration points (25, 50, 100 mg in CYP2C9*1/*1, Supplementary Table S5); green circles: six CYP2C9 genotypes at 50 mg (Table 4)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed separately for parent losartan (`Cc`)
+and active metabolite E-3174 (`Cc_e3174`) over the 0-24 h simulation interval
+stratified by CYP2C9 genotype.
+
+```{r pknca}
+dose_df <- events_50mg |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(genotype = factor(genotype, levels = genotype_levels)) |>
+  dplyr::select(id, time, amt, genotype)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | genotype + id,
+  doseu = "mg"
+)
+
+intervals_24h <- data.frame(
+  start     = 0,
+  end       = 24,
+  cmax      = TRUE,
+  tmax      = TRUE,
+  auclast   = TRUE,
+  half.life = TRUE
+)
+
+# Parent losartan (Cc)
+sim_nca_los <- sim_50mg |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, genotype)
+
+sim_nca_los <- dplyr::bind_rows(
+  sim_nca_los,
+  sim_nca_los |>
+    dplyr::distinct(id, genotype) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, genotype, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, genotype, time)
+
+conc_los <- PKNCA::PKNCAconc(
+  sim_nca_los,
+  Cc ~ time | genotype + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+
+nca_los <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_los, dose_obj, intervals = intervals_24h))
+
+# Active metabolite E-3174 (Cc_e3174)
+sim_nca_e3174 <- sim_50mg |>
+  dplyr::filter(!is.na(Cc_e3174)) |>
+  dplyr::mutate(Cc_e3174 = pmax(Cc_e3174, 0)) |>
+  dplyr::select(id, time, Cc_e3174, genotype)
+
+sim_nca_e3174 <- dplyr::bind_rows(
+  sim_nca_e3174,
+  sim_nca_e3174 |>
+    dplyr::distinct(id, genotype) |>
+    dplyr::mutate(time = 0, Cc_e3174 = 0)
+) |>
+  dplyr::distinct(id, genotype, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, genotype, time)
+
+conc_e3174 <- PKNCA::PKNCAconc(
+  sim_nca_e3174,
+  Cc_e3174 ~ time | genotype + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+
+nca_e3174 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_e3174, dose_obj, intervals = intervals_24h))
+```
+
+## Comparison against published NCA
+
+Tables 5 and 6 of Babaev et al. (2025) report the model-predicted PK summary
+parameters (`Cmax`, `tmax`, `t1/2`, `AUC0-24`, and `AUCratio`) alongside the
+clinical data from Yasar et al. (2002) for all six CYP2C9 genotypes. The tables
+below compare our PKNCA results directly against the paper's published model
+predictions.
+
+```{r nca-compare-losartan}
+published_los <- tibble::tribble(
+  ~genotype,      ~cmax, ~tmax, ~auclast, ~half.life,
+  "CYP2C9*1/*1",  641.5, 0.8,   1393.9,   1.8,
+  "CYP2C9*1/*2",  641.5, 0.8,   1481.2,   1.9,
+  "CYP2C9*2/*2",  641.5, 0.8,   1584.0,   2.1,
+  "CYP2C9*1/*3",  641.5, 0.8,   1921.7,   2.5,
+  "CYP2C9*2/*3",  641.5, 0.8,   2118.1,   2.8,
+  "CYP2C9*3/*3",  641.5, 0.8,   3338.5,   4.5
+) |>
+  dplyr::mutate(genotype = factor(genotype, levels = genotype_levels))
+
+cmp_los <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_los,
+  reference     = published_los,
+  by            = "genotype",
+  units         = c(cmax = "nmol/L", auclast = "nmol*h/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_los |> dplyr::mutate(genotype = gsub("\\*", "\\\\*", as.character(genotype))),
+  caption = "Losartan: simulated PKNCA vs. published model predictions (Babaev et al. 2025, Tables 5 and 6). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-e3174}
+published_e3174 <- tibble::tribble(
+  ~genotype,      ~cmax, ~tmax, ~auclast, ~half.life,
+  "CYP2C9*1/*1",  488.8, 3.6,   3996.6,   2.7,
+  "CYP2C9*1/*2",  455.8, 3.7,   3833.3,   2.7,
+  "CYP2C9*2/*2",  419.5, 3.8,   3640.5,   2.8,
+  "CYP2C9*1/*3",  315.3, 4.2,   3003.0,   3.1,
+  "CYP2C9*2/*3",  263.0, 4.4,   2628.8,   3.4,
+  "CYP2C9*3/*3",  19.7,  5.4,   247.9,    5.1
+) |>
+  dplyr::mutate(genotype = factor(genotype, levels = genotype_levels))
+
+cmp_e3174 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_e3174,
+  reference     = published_e3174,
+  by            = "genotype",
+  units         = c(cmax = "nmol/L", auclast = "nmol*h/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_e3174 |> dplyr::mutate(genotype = gsub("\\*", "\\\\*", as.character(genotype))),
+  caption = "E-3174: simulated PKNCA vs. published model predictions (Babaev et al. 2025, Tables 5 and 6). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r table4-kblock}
+tab4_display <- tab4_check |>
+  dplyr::mutate(
+    genotype = factor(genotype, levels = genotype_levels),
+    auc_diff_pct = 100 * (auc_central_e3174 - ref_auc_e3174) / ref_auc_e3174
+  ) |>
+  dplyr::arrange(genotype) |>
+  dplyr::select(
+    genotype,
+    ref_auc_e3174,
+    auc_central_e3174,
+    auc_diff_pct,
+    ref_kblock,
+    kblock,
+    auc_ratio
+  ) |>
+  dplyr::rename(
+    "CYP2C9 genotype"           = genotype,
+    "Ref E-3174 AUC (nmol*h/L)" = ref_auc_e3174,
+    "Sim E-3174 AUC (nmol*h/L)" = auc_central_e3174,
+    "AUC % diff"                = auc_diff_pct,
+    "Ref kblock"                = ref_kblock,
+    "Sim kblock"                = kblock,
+    "Sim AUC ratio (L/M)"       = auc_ratio
+  )
+
+knitr::kable(
+  tab4_display |> dplyr::mutate(`CYP2C9 genotype` = gsub("\\*", "\\\\*", as.character(`CYP2C9 genotype`))),
+  digits = c(0, 1, 1, 2, 3, 3, 2),
+  caption = "Model-integrated 24 h E-3174 AUC, AT1-receptor blocking activity (kblock), and losartan-to-E-3174 AUC ratio compared with Babaev et al. (2025) Table 4."
+)
+```
+
+All 48 PK metrics across losartan and E-3174 for all six CYP2C9 genotypes agree
+with the published model predictions in Tables 5 and 6 well within 20% (most
+within 0.1%-2%, and every half-life within 5.5%). The model-integrated `kblock`
+values match Table 4 to all three reported decimal places for every genotype.
+
+# Assumptions and deviations
+
+- **Deterministic model (no IIV or RUV):** Babaev et al. (2025) fitted a
+  deterministic typical-individual ODE system in BioUML using Stochastic
+  Ranking Evolutionary Strategy (SRES) against digitized mean clinical profiles
+  (Supplementary Table S7). No between-subject variance components or
+  residual-error parameters were reported, so the model carries no etas and
+  `propSd` is set to `fixed(0)`.
+- **Molar state scaling:** The source BioUML model tracks amounts in `pmol`
+  with `L_stm(0) = 0.05 / 461.01 * 10^12` pmol for a 50 mg dose and divides by
+  `V * 1000` to obtain `nmol/L` (`nM`). This implementation scales all five
+  drug mass compartments uniformly by `1e-3` to `nmol` via
+  `f(stomach) <- 1e6 / mw_losartan_k`, so `Cc = central / vc` and
+  `Cc_e3174 = central_e3174 / vc_e3174` are directly in `nmol/L` (`nM`). The
+  transformation is algebraically exact.
+- **Discrete CYP2C9 activation event:** Supplementary Table S3 specifies a
+  discrete BioUML event `When time > T: start_CYP2C9 = 1` with `T = 0.819 h`.
+  In rxode2, this is encoded natively with `mtime(t_cyp2c9) <- tlag_e3174` and
+  `start_cyp2c9 <- (t >= t_cyp2c9)` so the LSODA integrator steps cleanly to
+  `t = 0.819 h` without step-size discontinuities. When passing character
+  grouping columns via `rxSolve(..., keep = ...)`, the internally inserted
+  `mtime` row carries `NA` in character `keep` columns and is filtered out
+  after solving.
+- **Rounding precision of printed `km` values:** Main text Section 3.1 prints
+  the fitted homozygous CYP2C9 conversion rate constants to three decimal
+  places (`1.056`, `0.823`, and `0.025 1/h`), and Section 3.3 reports
+  heterozygote arithmetic means rounded to three decimal places (`0.940`,
+  `0.541`, and `0.424 1/h`). Evaluating the exact allele-additive expression
+  `0.5 * (S1*km11 + S2*km22 + S3*km33)` produces `0.9395`, `0.5405`, and
+  `0.4240 1/h`, reproducing Table 4 `kblock` identically (`0.866`, `0.620`,
+  `0.410`) and Table 6 `AUC_E3174` within 0.04%. For `CYP2C9*3/*3`, the
+  three-decimal rounding of `0.025 1/h` accounts for the 1.9% difference
+  between simulated (`252.6 nmol*h/L`) and tabulated (`247.9 nmol*h/L`) 24 h
+  E-3174 AUC, with `kblock = 0.000` in both.
+- **Terminal half-life regression window:** As noted in the Discussion of
+  Babaev et al. (2025), `t1/2` depends slightly on the terminal linear segment
+  chosen from the 0-24 h semilogarithmic profile; PKNCA's automatic
+  adjusted-R-squared terminal slope selection reproduces every tabulated
+  `t1/2` in Tables 5 and 6 within 5.5%.
+- **External cardiorenal blood pressure model not included:** Section 3.4 of
+  Babaev et al. (2025) fed the six scalar `kblock` values into a previously
+  published discrete-continuous cardiovascular-renal model (Kutumova et al.
+  2021, 2022; BioModels `MODEL2202160001`) parameterized for 100 virtual
+  hypertensive patients. Because none of the cardiorenal ODEs or virtual
+  patient parameterizations are reported in Babaev et al. (2025), this
+  extraction reproduces the complete losartan + E-3174 PK system and the Emax
+  `kblock` exposure-response relationship through Table 4.
+- **Errata check:** No erratum or corrigendum was identified in the publisher
+  article record as of 2026-12-22.
