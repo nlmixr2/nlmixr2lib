@@ -8538,6 +8538,12 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Example models:** `Morris_2011_telapristone.R` (doi:10.1208/s12248-011-9304-7).
 - **Notes:** The Morris 2011 model fixes the metabolite apparent volume V3/F to 1 L for identifiability (Fmet not separately identifiable from V3), so the estimated `fmetest` (= Fmet / V3_metab, units 1/L) numerically equals Fmet under that constraint. The metabolite compartment `central_cdb4453` therefore numerically equals the metabolite concentration (nmol/L) when V3 = 1 L.
 
+### dmh (**canonical 5,5-dimethylhydantoin metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** 5,5-dimethylhydantoin (DMH), the stable primary metabolite of the formaldehyde-releasing cosmetic preservative MDM hydantoin (MDMH). Hydrolytic cleavage of the N-hydroxymethyl group of MDMH liberates one equivalent of formaldehyde and forms DMH; because DMH lacks the reactive N-hydroxymethyl group it is far more stable in biological matrices and serves as the surrogate biomarker of MDMH internal exposure. Drives the metabolite compartments `central_dmh` / `peripheral1_dmh` / `depot_dmh` / `transit<n>_dmh`, the `lcl_dmh` / `lq_dmh` / `lvc_dmh` / `lvp_dmh` / `lka_dmh` parameters, and the `propSd_dmh` residual; the parent (MDMH) side keeps the canonical unsuffixed names.
+- **Source aliases:** `DMH`, `5,5-dimethylhydantoin`, `5,5-dimethyl hydantoin`.
+- **Example models:** `Jung_2025_mdmh.R` (doi:10.3390/toxics13110917; rat toxicokinetics of MDMH and DMH after intravenous and transdermal dosing, with cumulative dermal formaldehyde formation).
+
 ### gs441524 (**canonical GS-441524 remdesivir metabolite suffix**)
 - **Type:** metabolite-suffix
 - **Role:** GS-441524, the circulating nucleoside metabolite of remdesivir and the species that carries antiviral exposure in plasma. Remdesivir (a monophosphoramidate prodrug) is bioconverted via the alanine intermediate GS-704277 to GS-441524, which enters cells and is anabolised to the pharmacologically active triphosphate GS-443902; GS-441524 is the metabolite actually quantified in plasma, clears roughly 7-fold more slowly than the parent, and is renally eliminated, so it dominates systemic exposure. Drives `central_gs441524`, the `lcl_gs441524` / `lvc_gs441524` parameters, the `e_<cov>_<param>_gs441524` covariate effects, and the `propSd_gs441524` residual; parent-side parameters keep the canonical unsuffixed names.

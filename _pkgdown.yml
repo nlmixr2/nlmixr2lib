@@ -6186,6 +6186,8 @@ navbar:
         href: articles/ReigLopez_2020_mbq167.html
       - text: "Mbq167 tnbc mouse tgi (ReigLopez 2020)"
         href: articles/ReigLopez_2020_mbq167.html
+      - text: "Mdmh (Jung 2025)"
+        href: articles/Jung_2025_mdmh.html
       - text: "Mecillinam (Koumaki 2023)"
         href: articles/Koumaki_2023_mecillinam.html
       - text: "Medi7836 (Hood 2021)"
@@ -12949,6 +12951,7 @@ articles:
   - articles/Jung_2023_fractal_kinetics
   - articles/Jung_2024_clopidogrel
   - articles/Jung_2024_vancomycin
+  - articles/Jung_2025_mdmh
   - articles/Jung_2026_pcab
   - articles/Jung_2026_tacrolimus
   - articles/Juul_2019_somapacitan

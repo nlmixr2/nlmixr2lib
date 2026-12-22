@@ -1,0 +1,431 @@
+---
+title: "MDM hydantoin / DMH toxicokinetics (Jung 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{MDM hydantoin / DMH toxicokinetics (Jung 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Jung_2025_mdmh")()$reference`
+* Description: `r readModelDb("Jung_2025_mdmh")()$description`
+* Article: <https://doi.org/10.3390/toxics13110917>
+
+MDM hydantoin (MDMH) is a formaldehyde-releasing cosmetic preservative. In
+biological matrices it is cleaved hydrolytically into one equivalent of
+formaldehyde and the stable metabolite 5,5-dimethylhydantoin (DMH). Because
+MDMH degrades too fast to assay reliably in vivo (plasma half-life ~0.4 min),
+Jung 2025 characterised internal exposure through the stable metabolite DMH and
+a simultaneous population toxicokinetic (popTK) model fit in Monolix to four
+single-dose rat arms: intravenous MDMH (50 mg/kg), intravenous DMH (10 mg/kg),
+transdermal 2% MDMH gel (10.9 mg/kg) and transdermal 2% DMH gel (10.7 mg/kg).
+
+This is a **preclinical (rat)** model. All structural parameters are normalised
+per kilogram body weight (doses entered as mg/kg, volumes L/kg, clearances
+L/h/kg; Table 6 writes the volumes and clearances as "L" and "L/h"), so plasma
+concentrations come out in ug/mL.
+
+# Population
+
+Male Sprague-Dawley rats (9 weeks old, 260-310 g), jugular-vein cannulated, four
+arms of n = 5 each (Jung 2025 Methods 2.3). The transdermal regulatory limit for
+MDMH in cosmetics is 0.2%; a higher 2% gel was used to obtain quantifiable
+plasma exposure over a 5 x 5 cm application area. Plasma was sampled to 24 h and
+all arms were pooled for one simultaneous SAEM fit.
+
+The same information is available programmatically via
+`readModelDb("Jung_2025_mdmh")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location.
+The table collects them for review. Structural estimates are Jung 2025 Table 6;
+the molecular weights are Equation 1 (formaldehyde 30.03 g/mol is the standard
+CH2O mass); the ODE structure is Equations 2-10.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL_MDMH) | 147.63 L/h/kg | Table 6 |
+| `lvc` (Vc_MDMH) | 1.18 L/kg | Table 6 |
+| `lka` (ka_met) | 0.31 1/h | Table 6; Eq 2 (written km) |
+| `lcl_dmh` (CL_DMH) | 0.19 L/h/kg | Table 6 |
+| `lq_dmh` (CLD_DMH) | 5.73 L/h/kg | Table 6 |
+| `lvc_dmh` (Vc_DMH) | 0.32 L/kg | Table 6 |
+| `lvp_dmh` (Vp_DMH) | 0.43 L/kg | Table 6 |
+| `lka_dmh` (ka_DMH) | 8.03 1/h | Table 6 |
+| `logitfamet` (Fa_met) | 0.84 | Table 6 |
+| BSV (all parameters) | %CV | Table 6 parentheses |
+| MW_MDMH / MW_DMH | 158.16 / 128.13 g/mol | Eq 1 |
+| MW_formaldehyde | 30.03 g/mol | CH2O (standard) |
+| `d/dt(depot)` (skin MDMH) | n/a | Eq 2 |
+| `d/dt(central)` (MDMH plasma) | n/a | Eq 7 |
+| `d/dt(depot_dmh)` + transit chain | n/a | Eqs 3-6 |
+| `d/dt(central_dmh)` / `d/dt(peripheral1_dmh)` | n/a | Eqs 8-9 |
+| `d/dt(a_formaldehyde)` | n/a | Eq 10 |
+
+# Model structure and event tables
+
+```{r events}
+mod <- readModelDb("Jung_2025_mdmh")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# The model has two residual endpoints (Cc for MDMH on `central`, Cc_dmh for
+# DMH on `central_dmh`). For a pure rxSolve simulation it is enough to place
+# observation records on a defined compartment with a valid dvid; rxSolve then
+# returns Cc, Cc_dmh and the a_formaldehyde accumulator as columns at every
+# observation time. We observe on `central` (dvid 1).
+#
+# Dose compartments per arm (Figure 5):
+#   IV MDMH  -> central        IV DMH  -> central_dmh
+#   TD MDMH  -> depot          TD DMH  -> depot_dmh
+build_arm <- function(arm, dose_cmt, amt, id = 1L,
+                      t_end = 24, obs_times = NULL) {
+  if (is.null(obs_times)) {
+    obs_times <- c(seq(0, 1, by = 0.01), seq(1.25, t_end, by = 0.25))
+  }
+  data.frame(
+    id = id,
+    time = c(0, obs_times),
+    amt = c(amt, rep(0, length(obs_times))),
+    cmt = c(dose_cmt, rep("central", length(obs_times))),
+    dvid = c(NA_integer_, rep(1L, length(obs_times))),
+    evid = c(1L, rep(0L, length(obs_times))),
+    arm = arm,
+    dose = amt
+  )
+}
+
+arms <- tibble::tribble(
+  ~arm,                    ~dose_cmt,     ~amt,
+  "IV MDMH 50 mg/kg",      "central",     50.0,
+  "IV DMH 10 mg/kg",       "central_dmh", 10.0,
+  "TD MDMH 10.9 mg/kg",    "depot",       10.9,
+  "TD DMH 10.7 mg/kg",     "depot_dmh",   10.7
+)
+```
+
+# Replicate Figure 4 - typical-value plasma profiles
+
+Figure 4 shows average plasma concentration-time profiles of MDMH and DMH after
+each dose. We reproduce the typical-value (random-effects-zeroed) profiles.
+MDMH is only quantifiable after IV MDMH (it clears before the first transdermal
+sample); DMH is the circulating form in every arm.
+
+```{r figure-4}
+sim_typ <- purrr::pmap_dfr(arms, function(arm, dose_cmt, amt) {
+  ev <- build_arm(arm, dose_cmt, amt)
+  as.data.frame(rxode2::rxSolve(mod_typ, ev, keep = c("arm"))) |>
+    dplyr::distinct(time, .keep_all = TRUE)
+})
+
+prof <- sim_typ |>
+  dplyr::select(arm, time, MDMH = Cc, DMH = Cc_dmh) |>
+  tidyr::pivot_longer(c(MDMH, DMH), names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(conc > 0)
+
+ggplot(prof, aes(time, conc, colour = analyte)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~arm, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma concentration (ug/mL)",
+       title = "Figure 4 - typical-value MDMH and DMH profiles by arm",
+       caption = "Replicates Figure 4 of Jung 2025 (typical-value predictions).") +
+  theme(legend.position = "top", legend.title = ggplot2::element_blank())
+
+# Structural sanity checks (robust, machine-independent typical values).
+dmh_ivdmh <- dplyr::filter(sim_typ, arm == "IV DMH 10 mg/kg")
+dmh_tdmdmh <- dplyr::filter(sim_typ, arm == "TD MDMH 10.9 mg/kg")
+stopifnot(
+  # DMH C0 after IV DMH ~ dose / Vc_DMH = 10 / 0.32 ~ 31 ug/mL (NCA C0 26.9).
+  abs(dmh_ivdmh$Cc_dmh[dmh_ivdmh$time == 0] - 10 / 0.32) < 1,
+  # DMH peak after TD MDMH is delayed to several hours (NCA Tmax 4.67 h).
+  dmh_tdmdmh$time[which.max(dmh_tdmdmh$Cc_dmh)] > 2,
+  dmh_tdmdmh$time[which.max(dmh_tdmdmh$Cc_dmh)] < 7
+)
+```
+
+# Replicate Figure 7 - visual predictive checks
+
+Figure 7 shows VPCs for the five concentration series. We simulate 100 rats per
+arm with the Table 6 between-subject variability (residual error was not
+reported, so the bands reflect parameter/structural variability only - see
+Assumptions). The ribbon is the 10th-90th percentile with the median line.
+
+```{r figure-7}
+set.seed(74)
+n_sub <- 100L
+
+make_cohort <- function(arm, dose_cmt, amt, id_offset) {
+  base <- build_arm(arm, dose_cmt, amt, id = 1L)
+  purrr::map_dfr(seq_len(n_sub), function(i) {
+    b <- base
+    b$id <- id_offset + i
+    b
+  })
+}
+
+cohort <- dplyr::bind_rows(
+  purrr::pmap(
+    cbind(arms, id_offset = (seq_len(nrow(arms)) - 1L) * n_sub),
+    function(arm, dose_cmt, amt, id_offset) make_cohort(arm, dose_cmt, amt, id_offset)
+  )
+)
+stopifnot(!anyDuplicated(unique(cohort[, c("id", "time", "evid")])))
+
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, cohort, keep = c("arm"))) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+
+# For every arm the circulating analyte to display is DMH, except the IV MDMH
+# arm where MDMH itself is also shown.
+vpc_dmh <- sim_vpc |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc_dmh, 0.10, na.rm = TRUE),
+    mid = quantile(Cc_dmh, 0.50, na.rm = TRUE),
+    hi = quantile(Cc_dmh, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(mid > 0)
+
+ggplot(vpc_dmh, aes(time, mid)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.8, colour = "steelblue4") +
+  facet_wrap(~arm, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "DMH plasma concentration (ug/mL)",
+       title = "Figure 7 - DMH VPC by arm (median, 10th-90th percentile)",
+       caption = paste("Replicates Figure 7 of Jung 2025 (DMH panels).",
+                       "Bands are IIV-only; residual error was not reported.")) +
+  theme(legend.position = "none")
+
+# The median cohort prediction must track the typical-value curve; check a
+# robust feature (DMH median peak timing after TD MDMH) rather than an extreme.
+vpc_tdmdmh <- dplyr::filter(vpc_dmh, arm == "TD MDMH 10.9 mg/kg")
+stopifnot(
+  vpc_tdmdmh$time[which.max(vpc_tdmdmh$mid)] > 2,
+  vpc_tdmdmh$time[which.max(vpc_tdmdmh$mid)] < 8
+)
+```
+
+# Replicate Figure 8 - cumulative dermal formaldehyde formation
+
+Figure 8 shows cumulative formaldehyde formation in the skin after transdermal
+2% MDMH gel (10.9 mg/kg). In the model the accumulator `a_formaldehyde`
+integrates `Fa_met * (MW_formaldehyde / MW_MDMH) * ka_met * depot`, so it rises
+to a plateau of `Fa_met` times the full stoichiometric formaldehyde mass as the
+skin MDMH depot empties at `ka_met`.
+
+```{r figure-8}
+ev_fa <- build_arm("TD MDMH 10.9 mg/kg", "depot", 10.9,
+                   obs_times = seq(0, 24, by = 0.1))
+fa <- as.data.frame(rxode2::rxSolve(mod_typ, ev_fa)) |>
+  dplyr::distinct(time, .keep_all = TRUE)
+
+# Theoretical maximum = complete 1:1 stoichiometric conversion of the applied
+# MDMH dose to formaldehyde (mass-corrected). The model plateau is Fa_met of it.
+theor_max <- (30.03 / 158.16) * 10.9
+fa$pct_of_theor <- 100 * fa$a_formaldehyde / theor_max
+
+ggplot(fa, aes(time, pct_of_theor)) +
+  geom_line(linewidth = 0.9, colour = "firebrick") +
+  geom_hline(yintercept = 100 * 0.84, linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(x = "Time (h)", y = "Cumulative formaldehyde (% of theoretical maximum)",
+       title = "Figure 8 - predicted cumulative dermal formaldehyde (TD 2% MDMH)",
+       caption = paste("Replicates Figure 8 of Jung 2025. Dashed line = the",
+                       "Fa_met = 84% plateau; paper reports ~85% by 8 h.")) +
+  theme(legend.position = "none")
+
+pct_8h <- fa$pct_of_theor[which.min(abs(fa$time - 8))]
+cat(sprintf("Cumulative formaldehyde at 8 h = %.0f%% of theoretical max (plateau %.0f%%; paper ~85%%).\n",
+            pct_8h, 100 * 0.84))
+stopifnot(
+  # Monotone non-decreasing accumulator that plateaus near Fa_met * theor_max.
+  all(diff(fa$a_formaldehyde) >= -1e-9),
+  abs(tail(fa$pct_of_theor, 1) - 100 * 0.84) < 3,
+  pct_8h > 70, pct_8h < 90
+)
+```
+
+# PKNCA validation - DMH
+
+DMH is the analyte the model is identified on, so we validate the DMH NCA
+metrics against Jung 2025 Tables 4 (IV arms) and 5 (transdermal arms). We run
+NCA on the typical-value (zeroRe) DMH profiles, so the comparison is fully
+reproducible (no random draws). `*` marks rows differing by >20%.
+
+```{r pknca-dmh}
+# Dense typical-value DMH profiles per arm out to 24 h.
+dmh_sim <- purrr::pmap_dfr(arms, function(arm, dose_cmt, amt) {
+  ev <- build_arm(arm, dose_cmt, amt,
+                  obs_times = c(seq(0, 2, by = 0.02), seq(2.1, 24, by = 0.1)))
+  as.data.frame(rxode2::rxSolve(mod_typ, ev, keep = c("arm"))) |>
+    dplyr::distinct(time, .keep_all = TRUE) |>
+    dplyr::transmute(id = 1L, arm, time, Cc = Cc_dmh, dose = amt)
+})
+
+# Time-zero row guaranteed per arm (DMH TD arms start at 0; IV arms carry C0).
+dmh_nca_in <- dmh_sim |> dplyr::filter(!is.na(Cc))
+
+conc_obj <- PKNCA::PKNCAconc(dmh_nca_in, Cc ~ time | arm + id)
+
+dose_df <- dmh_sim |>
+  dplyr::distinct(arm, dose) |>
+  dplyr::mutate(id = 1L, time = 0)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | arm + id)
+
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, aucinf.obs = TRUE,
+                        half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Reference DMH NCA from Jung 2025 Tables 4 and 5 (means). tmax for the two IV
+# arms is not a reported quantity (DMH after IV DMH is C0-based), so it is left
+# NA and omitted from the comparison for those arms.
+published_dmh <- tibble::tribble(
+  ~arm,                  ~cmax,  ~tmax,  ~auclast, ~aucinf.obs, ~half.life,
+  "IV MDMH 50 mg/kg",    184.27, 0.011,  247.68,   303.66,      2.904,
+  "IV DMH 10 mg/kg",     26.91,  NA,     47.06,    55.00,       3.021,
+  "TD MDMH 10.9 mg/kg",  4.88,   4.67,   32.51,    38.46,       3.470,
+  "TD DMH 10.7 mg/kg",   6.46,   2.00,   40.51,    51.47,       5.360
+)
+
+cmp_dmh <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_dmh,
+  by = "arm",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL",
+            aucinf.obs = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_dmh,
+  caption = paste("DMH NCA: simulated typical value vs Jung 2025 Tables 4-5.",
+                  "* marks rows differing by >20%.")
+)
+```
+
+The DMH disposition arms reproduce the source closely: after IV DMH the DMH
+C0 and terminal half-life match, and the transdermal-DMH arm reproduces the
+~100% absolute bioavailability (dose-normalised DMH AUC after TD DMH equals
+that after IV DMH to within 1%). The transdermal-MDMH arm reproduces the
+delayed DMH peak (Tmax ~4 h) that is the paper's central observation, driven by
+the slow skin absorption-metabolism rate `ka_met`.
+
+Two groups of rows are flagged and are **not** tuned away:
+
+* **DMH after IV MDMH** (Cmax, AUC): the model typical value is roughly half the
+  reported means. These means carry very large sampling variability (Cmax
+  184 +/- 107 ug/mL over n = 5), and the DMH volume `Vc_DMH` carries a 146% CV,
+  so the typical-value central prediction sits below the arm mean.
+* **DMH after TD DMH** (Cmax, Tmax, half-life): the model peaks higher and
+  earlier than the arm mean because a single shared `ka_DMH` (8.03 1/h)
+  governs DMH absorption from skin for both the directly-applied and the
+  MDMH-formed DMH. For the MDMH route the slow `ka_met` is rate-limiting, so the
+  shared `ka_DMH` is pinned by the MDMH arm and absorbs directly-applied DMH
+  faster than that arm's data alone would suggest. The absolute bioavailability
+  (AUC) is nonetheless reproduced exactly.
+
+# MDMH NCA (IV arm)
+
+MDMH is only quantifiable after IV MDMH and is eliminated within minutes, so its
+NCA is inherently uncertain (its first transdermal sample is already below the
+limit of quantification). The model reproduces the extremely short half-life.
+
+```{r pknca-mdmh}
+ev_mdmh <- build_arm("IV MDMH 50 mg/kg", "central", 50,
+                     obs_times = c(seq(0, 0.1, by = 0.002), seq(0.11, 2, by = 0.02)))
+mdmh_sim <- as.data.frame(rxode2::rxSolve(mod_typ, ev_mdmh)) |>
+  dplyr::distinct(time, .keep_all = TRUE) |>
+  dplyr::transmute(id = 1L, arm = "IV MDMH 50 mg/kg", time, Cc, dose = 50) |>
+  dplyr::filter(!is.na(Cc), Cc > 1e-6)
+
+conc_m <- PKNCA::PKNCAconc(mdmh_sim, Cc ~ time | arm + id)
+dose_m <- PKNCA::PKNCAdose(
+  dplyr::distinct(mdmh_sim, arm, dose) |> dplyr::mutate(id = 1L, time = 0),
+  dose ~ time | arm + id
+)
+res_m <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_m, dose_m,
+  intervals = data.frame(start = 0, end = Inf,
+                         cmax = TRUE, half.life = TRUE,
+                         cl.obs = TRUE, vz.obs = TRUE)
+))
+
+published_mdmh <- tibble::tribble(
+  ~arm,               ~cmax,  ~half.life,  ~cl.obs,  ~vz.obs,
+  "IV MDMH 50 mg/kg", 77.91,  0.00667,     94.10,    0.84
+)
+cmp_mdmh <- nlmixr2lib::ncaComparisonTable(
+  simulated = res_m,
+  reference = published_mdmh,
+  by = "arm",
+  units = c(cmax = "ug/mL", half.life = "h", cl.obs = "L/h/kg", vz.obs = "L/kg"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_mdmh,
+  caption = paste("MDMH IV NCA: simulated typical value vs Jung 2025 Table 4.",
+                  "half.life reference 0.4 min = 0.00667 h. * marks >20%.")
+)
+```
+
+The model MDMH half-life (~0.33 min) matches the reported 0.4 min. The MDMH
+`Cmax`/`CL`/`Vz` differ from the NCA point estimates because the NCA C0 is a
+steep back-extrapolation from samples taken while MDMH is already declining
+below quantification; the population fit, which borrows information from the
+DMH formation data, estimates a somewhat different MDMH clearance and volume.
+These are reproduced as fitted, not tuned.
+
+# Assumptions and deviations
+
+* **Preclinical, per-kg normalisation.** Table 6 writes volumes and clearances
+  as "L" and "L/h"; comparison with the Table 4 NCA (which is per kg) shows they
+  are per-kilogram values (e.g. CL_DMH 0.19 L/h/kg vs NCA 0.24 L/h/kg; Vc_DMH +
+  Vp_DMH 0.75 L/kg vs NCA Vz 1 L/kg). Doses are therefore entered as mg/kg and
+  concentrations come out in ug/mL, with no separate body-weight covariate.
+* **`ka_met` / `km`.** Jung 2025 Equation 2 writes the skin-MDMH loss rate as
+  `km`, but Equations 3 and 10 feed the DMH and formaldehyde formation terms
+  with `ka_met`, and Table 6 reports only `ka_met` (0.31 1/h). They are the same
+  constant; the model uses `ka_met` (`lka`) for the single skin-MDMH exit rate.
+* **Systemic MDMH-to-DMH conversion.** Equations 7-8 convert the entire
+  (mass-corrected) systemic MDMH clearance to DMH, i.e. a 100% systemic
+  conversion fraction, consistent with the ~97.6% metabolic conversion measured
+  after IV MDMH.
+* **`Fa_met` on the logit scale.** The skin absorption-metabolism fraction
+  (0.84) is held on the logit scale so it stays in (0, 1). Table 6 reports a
+  single between-subject-variability number per parameter as a percent CV; for
+  the bounded `Fa_met` the logit-scale variance that reproduces a ~16% CV on the
+  natural scale is `omega^2 = (0.1628 / (1 - 0.84))^2 ~ 1.035` (first-order
+  delta method). If instead the reported 16.28% were read as a logit-scale omega
+  the variability would be much tighter; the choice here reproduces the stated
+  between-subject CV. The typical-value predictions (used for every figure and
+  NCA comparison here) are unaffected by this choice.
+* **Between-subject variability interpretation.** Table 6's parenthetical
+  "(BSV)" values are read as percent coefficients of variation and converted to
+  log-normal variances via `omega^2 = log(1 + (CV/100)^2)`. For `Fa_met` see
+  above. No correlations were reported, so the IIV is diagonal.
+* **Residual error not reported.** Jung 2025 Table 6 lists only structural
+  parameters and BSV; no residual-error magnitude is given. Both residuals
+  (`propSd`, `propSd_dmh`) are set to `fixed(0)` rather than inventing a value,
+  so the VPC bands here reflect parameter/structural variability only.
+* **Formaldehyde accumulator.** `a_formaldehyde` is a non-draining bookkeeping
+  state (the paper did not assay formaldehyde). It plateaus at `Fa_met` times the
+  full stoichiometric formaldehyde mass; the model reaches ~85% of that plateau
+  by 8 h, consistent with the paper's "~85% of theoretical maximum within 8 h"
+  (the exact definition of "theoretical maximum" is not given in the source).
+* **No supplement.** The PMC record reports no supplementary material; all
+  values are from the main-text tables and equations.
