@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sommariva 2023 dabrafenib and trametinib MAPK signaling QSP ([doi:10.3389/fsysb.2023.1207898](https://doi.org/10.3389/fsysb.2023.1207898)) -- in silico human colorectal cancer cell G1-S chemical reaction network (416 ODEs, 860 reactions) simulating partial/complete KRAS GoF, PTEN LoF, and single-agent or combination B-Raf / MEK inhibition.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

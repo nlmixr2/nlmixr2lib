@@ -2466,6 +2466,8 @@ navbar:
         href: articles/Balakirouchenane_2020_dabrafenib_trametinib.html
       - text: "Dabrafenib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Dabrafenib trametinib qsp (Sommariva 2023)"
+        href: articles/Sommariva_2023_dabrafenib_trametinib_qsp.html
       - text: "Dabrafenib tumor (Mistry 2018)"
         href: articles/Mistry_2018_melanoma_lesion_dynamics.html
       - text: "Daclatasvir (Osawa 2018)"
@@ -14340,6 +14342,7 @@ articles:
   - articles/Soliman_2025_omeprazole
   - articles/Solms_2019_rivaroxaban
   - articles/Solms_2020_BAY94_9027
+  - articles/Sommariva_2023_dabrafenib_trametinib_qsp
   - articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide
   - articles/Song_2016_olmesartan_QTc
   - articles/Song_2017_vancomycin
