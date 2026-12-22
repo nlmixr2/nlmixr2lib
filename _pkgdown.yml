@@ -2980,6 +2980,10 @@ navbar:
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
       - text: "Domagrozumab qss (Tiwari 2020)"
         href: articles/Tiwari_2020_domagrozumab.html
+      - text: "Donanemab (Gueorguieva 2025)"
+        href: articles/Gueorguieva_2025_donanemab.html
+      - text: "Donanemab amyloid (Gueorguieva 2025)"
+        href: articles/Gueorguieva_2025_donanemab.html
       - text: "Donepezil (Jung 2022)"
         href: articles/Jung_2022_donepezil.html
       - text: "Donepezil combined mouse (Kaikousidis 2023)"
@@ -12578,6 +12582,7 @@ articles:
   - articles/Gu_2025_heart_failure_pbpk
   - articles/Gu_2025_rivaroxaban
   - articles/Guan_2021_yimitasvir
+  - articles/Gueorguieva_2025_donanemab
   - articles/Guiastrennec_2016_gastric_emptying
   - articles/Guiastrennec_2018_bile_acids
   - articles/Guidi_2019_artesunate_mefloquine
