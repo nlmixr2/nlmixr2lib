@@ -5078,6 +5078,8 @@ navbar:
         href: articles/Kim_2025_infliximab.html
       - text: "Infliximab passot pediatric (Kim 2025)"
         href: articles/Kim_2025_infliximab.html
+      - text: "Infliximab qsp (Portillo 2026)"
+        href: articles/Portillo_2026_infliximab_qsp.html
       - text: "Infliximab ternant (Kim 2025)"
         href: articles/Kim_2025_infliximab.html
       - text: "Infliximab wojciechowski (Kim 2025)"
@@ -13957,6 +13959,7 @@ articles:
   - articles/PonceBobadilla_2023_upadacitinib
   - articles/Por_2021_imipenem
   - articles/Porchet_1987_nicotine_pbpk
+  - articles/Portillo_2026_infliximab_qsp
   - articles/Pouzin_2022_tusamitamab
   - articles/Pouzin_2023_tusamitamab
   - articles/Powderly_2021_budigalimab
