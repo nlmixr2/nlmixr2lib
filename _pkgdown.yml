@@ -8678,6 +8678,10 @@ navbar:
         href: articles/Dodds_2005_rfxiii_cyno.html
       - text: "Rg7652 (Budha 2015)"
         href: articles/Budha_2015_rg7652.html
+      - text: "Rhngf fulleye (Mattioli 2025)"
+        href: articles/Mattioli_2025_rhngf.html
+      - text: "Rhngf vitreoretinal (Mattioli 2025)"
+        href: articles/Mattioli_2025_rhngf.html
       - text: "Ribavirin (Mensing 2017)"
         href: articles/Mensing_2017_3D_HCV_regimen.html
       - text: "Ribavirin (Mulder 2025)"
@@ -13544,6 +13548,7 @@ articles:
   - articles/Matcha_2025_amikacin
   - articles/Mathis_2022_berotralstat
   - articles/Matsumoto_2005_TF_505
+  - articles/Mattioli_2025_rhngf
   - articles/Mauro_2025_nilotinib
   - articles/Mawdsley_2016_triptans_mbma
   - articles/Maximova_2022_acyclovir
