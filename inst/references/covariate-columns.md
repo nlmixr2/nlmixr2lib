@@ -20472,6 +20472,16 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Example models:** `Vaddady_2024_quizartinib.R` (fractional change -0.419 on quizartinib relative bioavailability, RSE 4.92 percent, Equation 9; and +0.715 on fMET, RSE 6.38 percent, Equation 16).
 - **Notes:** Bare (unqualified) phase name, per the family preamble's qualify-only-on-collision default; ratified by the maintainers. In parent-plus-metabolite models the phase effects on parent bioavailability and on the conversion fraction act in opposite directions by construction: the parent bioavailability effect is carried over to the metabolite, and the conversion-fraction phase effect exists to counterbalance that spurious carry-over (Vaddady 2024 Discussion).
 
+### TRTPH_LOADING (**canonical for loading-dose treatment-phase indicator**)
+- **Description:** 1 = the record falls within the loading-dose phase of a loading-then-maintenance regimen; 0 = the maintenance phase. For the founding model (NCT03086226, fosravuconazole for eumycetoma) the loading phase is the three once-daily doses on study days 1, 2 and 3; the day-8 dose and the weekly doses after it are maintenance. Member of the `TRTPH_<phase>` family described above.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (maintenance phase).
+- **Source aliases:** `loading dose phase` -- Chu 2025 (J Infect Dis) Table 2 row 'Fold increase in F during the loading dose phase', footnote c 'Fosravuconazole loading doses were given on study days 1, 2, and 3'.
+- **Example models:** `Chu_2025_ravuconazole.R` (founding example; 1.63-fold relative bioavailability for the loading doses, `f(depot) <- ... * e_trtph_loading_fdepot^TRTPH_LOADING`).
+- **Notes:** When the phase acts on bioavailability, only the value on the dose record matters, because rxode2 evaluates `f()` at the dose. Distinct from a per-dose amount column (`DOSE_<drug>_<units>`): the indicator marks the phase of the regimen, not the size of the dose, and in the founding model the loading and maintenance doses are the same amount. Distinct from `REGIMEN_MAINT_100MG`, which identifies a trial arm, not a phase within a subject's regimen.
+
 ### TRTPH_M (**canonical for DCOG ALL-11 protocol M treatment-phase indicator**)
 - **Description:** 1 = the record falls within protocol M of the DCOG ALL-11 protocol (6-mercaptopurine plus high-dose methotrexate, 5,000 mg/m^2/dose at days 8, 22, 36 and 50); 0 = any other phase. Member of the `TRTPH_<phase>` family described above.
 - **Units:** (binary)
