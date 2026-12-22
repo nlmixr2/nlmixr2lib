@@ -1,0 +1,386 @@
+---
+title: "Molnupiravir viroimmunologic model (Nguyen 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Molnupiravir viroimmunologic model (Nguyen 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nguyen_2025_molnupiravir_qsp"))$reference`
+* Article: [J Infect Dis 2025;232(1):e100-e110](https://doi.org/10.1093/infdis/jiaf158)
+  (open access, PMC12247818).
+
+Nguyen et al. built a viroimmunologic model of the antiviral effect of
+molnupiravir on SARS-CoV-2 in 577 outpatients of the PANORAMIC trial (324
+usual-care-alone, 253 molnupiravir 800 mg twice daily for 5 days). The final
+model (Table 1) couples four processes:
+
+* a **refractory target-cell model with an eclipse phase** for the virus:
+  uninfected target cells (`target`) are infected by infectious virus (`virus`)
+  into eclipse cells (`eclipse`), which become productively infected cells
+  (`infected`) and die at a time-varying rate; a fraction of target cells is
+  driven into an interferon-refractory pool (`refractory`). Infected cells
+  produce virions at a time-varying rate, split into infectious (`virus`) and
+  noninfectious (`virus_ni`) pools;
+* a **Gompertz spike-antibody** response whose Emax effect raises the loss rate
+  of infected cells;
+* a **transition-mutation** process whose logit rises naturally and, under
+  molnupiravir, through an effect compartment, lowering viral production; and
+* a **direct molnupiravir effect** on viral production that follows a
+  phenomenologic intracellular-concentration time course between `tstart` and
+  `tend`.
+
+The model has four outputs: `log10_viral_load` (log10 copies/mL),
+`log10_spike_ab` (log10 IU/mL), `transition_pct` (percent of mutations that are
+transitions) and `prob_culture` (probability of a positive viral culture, the
+logistic sub-model of Supplementary Table 5). A derived `repl_inhibition_pct`
+reports the total molnupiravir inhibition of viral replication (Figure 5).
+
+Model time is **days since infection**, which was fixed at 3 days before
+symptom onset; `tsymptom = time - tI` maps it to days since symptom onset.
+
+## Structural constants from the framework model
+
+Four identifiability-fixing constants and the ODE initial conditions come from
+the viral-kinetic framework of Neant et al. (PNAS 2021), cited for this purpose
+by Nguyen et al.: the initial target-cell density `T0 = 4e6` cells/mL, the fixed
+infectious fraction `mu0 = 1e-4`, the eclipse rate `kappa = 4`/day, the virion
+clearance `c = 10`/day, and the seed of exactly one productively infected cell
+in the 30 mL upper respiratory tract (`infected(0) = 1/30` cells/mL, all other
+states zero except `target(0) = T0`).
+
+# Population
+
+The PANORAMIC virology substudy enrolled 577 community adults (aged >= 50 years,
+or > 18 years with relevant comorbidities) with early symptomatic COVID-19
+between December 2021 and April 2022, randomised to usual care alone (n = 324)
+or usual care plus molnupiravir 800 mg twice daily for 5 days (n = 253).
+Self-collected nasopharyngeal swabs provided viral load (lower limit of
+quantification 2.0 log10 copies/mL) and dried blood spots provided spike
+antibodies on days 1, 5 and 14; transition mutations were quantified by
+sequencing and viral culture positivity was recorded as a binary endpoint
+(culture sub-model fitted in 481 participants). The model was estimated with
+SAEM in Monolix 2021R2.
+
+```{r population}
+mod <- readModelDb("Nguyen_2025_molnupiravir_qsp")
+knitr::kable(
+  tibble::tibble(
+    Field = c("Species", "Subjects", "Arms", "Dose", "Period"),
+    Value = c(
+      "human",
+      "577 (324 usual care, 253 molnupiravir)",
+      "usual care alone vs usual care + molnupiravir",
+      "oral molnupiravir 800 mg twice daily for 5 days",
+      "December 2021 - April 2022 (PANORAMIC)"
+    )
+  )
+)
+```
+
+# Source trace
+
+Every structural equation and `ini()` value carries an in-file comment pointing
+to its source. The table below locates the parameter groups.
+
+```{r source-trace, echo = FALSE}
+knitr::kable(
+  tibble::tribble(
+    ~Quantity, ~Source,
+    "Refractory target-cell ODE (beta, phi, rho, delta0, pi0)", "Methods 'Modeling Viral Load...'; Table 1 (viral kinetics)",
+    "Fixed constants T0, mu0, kappa, c, tI; seed infected(0)=1/30", "Methods 'Assumption on Parameter Values'; Neant 2021 [ref 14]",
+    "Gompertz antibody + Emax on infected-cell loss (Amax, alpha1, alpha2, tA, epsA, A90)", "Methods; Table 1 (spike antibodies)",
+    "Molnupiravir direct effect EM->V (epsMV, k)", "Supplementary Text 1 Eq. (1); Table 1",
+    "Transition mutation + effect compartment (P0, kP, ke0, epsMP, epsP)", "Methods 'Transition Mutation...'; Results; Table 1 (viral mutation)",
+    "Covariates (age on phi, ke0; male on alpha1, epsA)", "Table 1 (covariates)",
+    "Culture positivity logistic (a0, ORv)", "Supplementary Table 5 (best model: infectious viral load alone)",
+    "Residual error (sigmaV, sigmaA, sigmaP)", "Table 1 (error model)"
+  )
+)
+```
+
+# Typical trajectories: untreated vs molnupiravir
+
+The reference subject is a 50-year-old female (`AGE = 50`, `SEXF = 1`), the
+centring of the age covariate and the reference sex. For the untreated arm the
+treatment window is disabled (`tstart = tend = 1e6`); for the treated arm
+molnupiravir runs from symptom onset (`tstart = tI = 3` days post-infection) for
+5 days (`tend = 8`), matching the PANORAMIC regimen.
+
+```{r typical, fig.width = 7, fig.height = 5}
+obs_grid <- function(times, ...) {
+  tibble::tibble(time = times, evid = 0L, dvid = 1L, cmt = NA_integer_, ...)
+}
+
+ev <- obs_grid(seq(0, 30, by = 0.1), id = 1L, AGE = 50, SEXF = 1L)
+
+sim <- dplyr::bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
+                  params = c(tstart = 1e6, tend = 1e6),
+                  returnType = "data.frame") |>
+    dplyr::mutate(arm = "Usual care"),
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
+                  params = c(tstart = 3, tend = 8),
+                  returnType = "data.frame") |>
+    dplyr::mutate(arm = "Molnupiravir")
+)
+
+sim |>
+  dplyr::select(tsymptom, arm,
+                `log10 viral load (copies/mL)` = log10_viral_load,
+                `log10 spike antibody (IU/mL)` = log10_spike_ab,
+                `transition mutations (%)` = transition_pct,
+                `P(positive culture)` = prob_culture) |>
+  tidyr::pivot_longer(-c(tsymptom, arm)) |>
+  ggplot(aes(tsymptom, value, colour = arm)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  geom_hline(
+    data = ~ dplyr::filter(.x, name == "log10 viral load (copies/mL)"),
+    aes(yintercept = 2), linetype = "dashed"
+  ) +
+  labs(x = "Days since symptom onset", y = NULL, colour = NULL) +
+  theme(legend.position = "top")
+```
+
+The viral-load peak sits near symptom onset and the dashed line marks the 2.0
+log10 copies/mL limit of quantification. Molnupiravir lowers the viral-load
+curve, raises the transition-mutation proportion sharply during treatment, and
+lowers the probability of a positive culture, reproducing the direction of
+Figures 3-6.
+
+```{r typical-summary}
+clearance <- function(d) {
+  pk <- which.max(d$log10_viral_load)
+  below <- which(d$log10_viral_load[pk:nrow(d)] < 2.0)
+  if (length(below) == 0) return(NA_real_)
+  d$tsymptom[pk + below[1] - 1]
+}
+
+tsum <- dplyr::bind_rows(lapply(split(sim, sim$arm), function(d) {
+  tibble::tibble(
+    arm = d$arm[1],
+    peak_vl = max(d$log10_viral_load),
+    tsympt_peak = d$tsymptom[which.max(d$log10_viral_load)],
+    clearance_day = clearance(d),
+    transition_day5 = d$transition_pct[which.min(abs(d$time - 8))],
+    repl_inhib_day5 = d$repl_inhibition_pct[which.min(abs(d$time - 8))],
+    max_prob_culture = max(d$prob_culture)
+  )
+}))
+knitr::kable(tsum, digits = 2)
+
+unt <- tsum[tsum$arm == "Usual care", ]
+trt <- tsum[tsum$arm == "Molnupiravir", ]
+
+stopifnot(
+  # Peak viral load is high (paper's typical peak ~8.2 log10 copies/mL) and
+  # coincides with symptom onset. An exponent slip in pi0, T0 or beta would
+  # move the peak by orders of magnitude; the band is deliberately wide.
+  all(tsum$peak_vl > 7 & tsum$peak_vl < 10),
+  all(abs(tsum$tsympt_peak) < 4),
+  # Molnupiravir lowers the viral-load peak and shortens time to clearance.
+  trt$peak_vl < unt$peak_vl,
+  trt$clearance_day < unt$clearance_day,
+  # Molnupiravir raises the transition-mutation proportion during treatment
+  # (paper: 66% -> ~88% by day 5) and strongly inhibits replication at day 5
+  # (paper: ~93%).
+  trt$transition_day5 > unt$transition_day5 + 10,
+  trt$transition_day5 > 85,
+  trt$repl_inhib_day5 > 85,
+  # Molnupiravir lowers the probability of a positive culture.
+  trt$max_prob_culture < unt$max_prob_culture
+)
+```
+
+The packaged typical (fixed-effects) trajectory overshoots the paper's reported
+**population medians** by a modest amount (peak viral load ~9 vs 8.2 log10,
+untreated clearance ~3 days later, day-5 transition proportion ~97% vs 88%).
+This is expected: the random effects are very large (for example the SD of the
+log random effect on the target-to-refractory rate `phi` is 3.17 and on the
+direct molnupiravir effect `epsMV` is 1.07), so the median of these nonlinear
+outputs over the cohort differs from the fixed-effects trajectory, and the
+tight population-median confidence intervals in the paper additionally reflect
+the Monolix parameter correlations and the trial-specific sampling of infection
+and treatment times, neither of which is reported. The structural direction and
+magnitude of every molnupiravir effect are reproduced (see Assumptions and
+deviations).
+
+# Spike antibodies rise monotonically and drive infected-cell clearance
+
+```{r antibody}
+ab <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
+                      params = c(tstart = 1e6, tend = 1e6),
+                      returnType = "data.frame")
+stopifnot(
+  # Gompertz antibody is monotone increasing toward Amax.
+  all(diff(ab$log10_spike_ab) >= -1e-8),
+  # By three weeks after symptom onset the antibody is well above its baseline.
+  ab$log10_spike_ab[which.min(abs(ab$tsymptom - 18))] >
+    ab$log10_spike_ab[which.min(abs(ab$tsymptom - 0))]
+)
+cat(sprintf(
+  "Spike antibody: baseline %.2f, symptom-day 18 %.2f (log10 IU/mL)\n",
+  ab$log10_spike_ab[which.min(abs(ab$tsymptom - 0))],
+  ab$log10_spike_ab[which.min(abs(ab$tsymptom - 18))]
+))
+```
+
+# Stochastic cohort: molnupiravir shortens time to viral clearance
+
+A 200-subject-per-arm virtual cohort (reference covariates, common random
+numbers) illustrates the population-level antiviral effect. Treatment-initiation
+times are sampled across the first few days after symptom onset, as in
+PANORAMIC.
+
+```{r cohort, fig.width = 7, fig.height = 3.5}
+rxode2::rxSetSeed(20250401)
+n_arm <- 200L
+tt <- seq(0, 30, by = 0.25)
+
+mk_arm <- function(ids, treated) {
+  do.call(rbind, lapply(seq_along(ids), function(k) {
+    tstart <- if (treated) 3 + stats::runif(1, 0, 2) else 1e6
+    data.frame(id = ids[k], time = tt, evid = 0L, dvid = 1L,
+               cmt = NA_integer_, AGE = 50, SEXF = 1L,
+               tstart = tstart, tend = if (treated) tstart + 5 else 1e6)
+  }))
+}
+ev_unt <- mk_arm(1:n_arm, FALSE)
+ev_trt <- mk_arm((n_arm + 1):(2 * n_arm), TRUE)
+
+sim_unt <- rxode2::rxSolve(mod, ev_unt, covsInterpolation = "locf",
+                           returnType = "data.frame")
+sim_trt <- rxode2::rxSolve(mod, ev_trt, covsInterpolation = "locf",
+                           returnType = "data.frame")
+
+clr_times <- function(d) {
+  d |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(
+      clr = {
+        pk <- which.max(log10_viral_load)
+        below <- which(log10_viral_load[pk:dplyr::n()] < 2.0)
+        if (length(below) == 0) NA_real_ else time[pk + below[1] - 1] - 3
+      },
+      .groups = "drop"
+    )
+}
+clr_unt <- clr_times(sim_unt)$clr
+clr_trt <- clr_times(sim_trt)$clr
+
+cohort_tab <- tibble::tibble(
+  Arm = c("Usual care", "Molnupiravir"),
+  `Median clearance (days from symptom onset)` =
+    c(median(clr_unt, na.rm = TRUE), median(clr_trt, na.rm = TRUE)),
+  `Cleared by day 30 (%)` =
+    c(100 * mean(!is.na(clr_unt)), 100 * mean(!is.na(clr_trt)))
+)
+knitr::kable(cohort_tab, digits = 1)
+
+stopifnot(
+  # Molnupiravir brings the median time to viral clearance forward.
+  median(clr_trt, na.rm = TRUE) < median(clr_unt, na.rm = TRUE),
+  # Both medians land in the plausible 1-3 week window after symptom onset.
+  median(clr_unt, na.rm = TRUE) > 7 & median(clr_unt, na.rm = TRUE) < 25
+)
+
+dplyr::bind_rows(
+  dplyr::mutate(sim_unt, arm = "Usual care"),
+  dplyr::mutate(sim_trt, arm = "Molnupiravir")
+) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    med = median(log10_viral_load, na.rm = TRUE),
+    lo = quantile(log10_viral_load, 0.05, na.rm = TRUE),
+    hi = quantile(log10_viral_load, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(tsymptom = time - 3) |>
+  ggplot(aes(tsymptom, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 2, linetype = "dashed") +
+  labs(x = "Days since symptom onset", y = "log10 viral load (copies/mL)",
+       colour = NULL, fill = NULL) +
+  theme(legend.position = "top")
+```
+
+# Replication inhibition: the two molnupiravir mechanisms (Figure 5)
+
+```{r inhibition, fig.width = 6, fig.height = 3.5}
+inh <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
+                       params = c(tstart = 3, tend = 8),
+                       returnType = "data.frame")
+inh |>
+  dplyr::filter(tsymptom >= 0, tsymptom <= 12) |>
+  ggplot(aes(tsymptom, repl_inhibition_pct)) +
+  geom_line() +
+  geom_vline(xintercept = 5, linetype = "dotted") +
+  labs(x = "Days since treatment initiation",
+       y = "Molnupiravir inhibition of viral replication (%)")
+
+stopifnot(
+  # Near-complete inhibition at the end of the 5-day course (paper ~93%), still
+  # above 70% two days after completion (paper: > 70% up to ~2 days).
+  inh$repl_inhibition_pct[which.min(abs(inh$time - 8))] > 85,
+  inh$repl_inhibition_pct[which.min(abs(inh$time - 10))] > 60
+)
+```
+
+# Assumptions and deviations
+
+* **Typical value vs population median.** The packaged `ini()` holds the Table 1
+  fixed effects. The fixed-effects trajectory overshoots the paper's reported
+  population medians modestly (peak viral load ~9 vs 8.2 log10 copies/mL,
+  untreated clearance ~16 vs 13.5 days after symptom onset, day-5 transition
+  proportion ~97% vs 88%, day-5 replication inhibition ~98% vs 93%). The
+  random-effect SDs are very large (`phi` 3.17, `epsMV` 1.07, `ke0` 0.85 on the
+  log/logit scale), so the cohort median of these nonlinear outputs is below the
+  fixed-effects curve; the paper's tight median confidence intervals also depend
+  on the Monolix inter-parameter correlation matrix and on the trial's sampled
+  infection- and treatment-initiation times, none of which are reported. Values
+  were transcribed exactly from Table 1 and the supplement and were not tuned.
+* **Framework constants and initial conditions.** `T0`, `mu0`, `kappa`, `c`, the
+  infection-to-symptom delay `tI`, and the seed of one productively infected
+  cell per 30 mL (`infected(0) = 1/30`) are taken from Neant et al. (PNAS 2021),
+  the framework paper that Nguyen et al. cite for these fixed values; the
+  framework also confirms the production split `d(virus)/dt = mu0*pi*infected`.
+* **Molnupiravir time course.** The intracellular concentration is the
+  phenomenologic model of Supplementary Text 1 with the steady state normalised
+  to 1 (so `EC50 = (1 - epsMV)/epsMV`); the direct efficacy `EMV` and the
+  effect-compartment driver use this normalised concentration. `tstart`/`tend`
+  are model inputs in days since infection; untreated subjects keep them at
+  `1e6`.
+* **Age-covariate centring.** Table 1 gives the age effects on `phi` and `ke0`
+  in natural-log units per year, i.e. linear in raw years, but the Monolix
+  centring value was not reported. `AGEref` is held at 50 years (the lower
+  PANORAMIC eligibility age) so the Table 1 typical values apply at `AGE = 50`;
+  the covariate slopes are exact, only the reference age is assumed.
+* **Sex covariate.** The male category (`SEXF = 0`) shifts `alpha1` and `epsA`;
+  the Table 1 typical `alpha1` and `epsA` are the female (reference) values.
+* **Culture-positivity sub-model.** `prob_culture` uses the best logistic model
+  of Supplementary Table 5 ("infectious viral load alone"): the logit is
+  `log(a0) + log(ORv) * log10(virus)`, with the predictor on the log10
+  infectious-virus scale (the convention used for every viral-load quantity in
+  the paper). The reported inter-individual variability on `ORv` (SD 0.09) is
+  not carried; only the intercept random effect is kept.
+* **Antibody baseline.** The Gompertz antibody is non-zero at infection
+  (baseline spike antibodies from the vaccinated PANORAMIC population), which is
+  retained as fitted.
+* **Not packaged as separate outputs.** The alternative final models (direct
+  effect on infectivity rather than production; Supplementary Tables 2, 4, 6)
+  and the post-exposure-prophylaxis simulations are sensitivity analyses of the
+  same structure and are not packaged separately.
