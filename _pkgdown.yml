@@ -3464,6 +3464,8 @@ navbar:
         href: articles/Choules_2024_vedotin_ddi.html
       - text: "Enfortumab (Chudasama 2026)"
         href: articles/Chudasama_2026_enfortumab.html
+      - text: "Enoblituzumab (DeSantes 2025)"
+        href: articles/DeSantes_2025_enoblituzumab.html
       - text: "Enoxacin (Qin 2026)"
         href: articles/Qin_2026_acid_reducing_agent_ddi.html
       - text: "Enoxaparin (Barras 2009)"
@@ -12209,6 +12211,7 @@ articles:
   - articles/DeCock_2012_propyleneGlycol
   - articles/DeJongh_2014_antithrombin
   - articles/DeJongh_2025_azd7648_olaparib_xenograft
+  - articles/DeSantes_2025_enoblituzumab
   - articles/Debord_2001_cyclosporin
   - articles/Decker_2024_baricitinib
   - articles/Decker_2026_baricitinib
