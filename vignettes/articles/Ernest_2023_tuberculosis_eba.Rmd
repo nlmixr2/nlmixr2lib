@@ -530,7 +530,9 @@ Only 9 mg in a fast eliminator falls clearly below it.
 * **Rifapentine Vmax (erratum).** Table 1 prints 'Vmax 0.0333 (24%) ug/h'. With V
   in L and Km in mg/L, that rate would leave the drug accumulating without
   bound over 16 days of dosing (concentrations above 100 mg/L, against 15 to
-  40 mg/L in Figure S1). It is carried as 0.0333 mg/h.
+  40 mg/L in Figure S1). It is carried as 0.0333 mg/h. No erratum is published.
+  The maintainers ratified the mg/h reading and are raising the unit with the
+  authors.
 * **PK dosing schedules.** RIF and RPT PK are simulated with 5-days-a-week dosing
   ending on day 14. With daily dosing, RPT 20 mg/kg reaches 84 mg/L, against
   about 40 mg/L in Figure S1.
