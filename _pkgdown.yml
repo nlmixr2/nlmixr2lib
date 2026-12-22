@@ -7922,6 +7922,8 @@ navbar:
         href: articles/Majid_2016_perampanel_concomitant_aeds.html
       - text: "Phenobarbital (Stoschus 2025)"
         href: articles/Stoschus_2025_phenobarbital.html
+      - text: "Phenobarbital dog (Alvariza 2025)"
+        href: articles/Alvariza_2025_phenobarbital_dog.html
       - text: "Phenobarbital invitro (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Phenobarbital mouse pbpk (Saleh 2023)"
@@ -11624,6 +11626,7 @@ articles:
   - articles/Alvarez_2021_cefepime
   - articles/Alvarez_2021_lopinavir
   - articles/Alvarez_2022_hydroxychloroquine
+  - articles/Alvariza_2025_phenobarbital_dog
   - articles/Amajor_2026_cefepime
   - articles/Ambery_2015_batefenterol
   - articles/Amice_2021_nicotine_pbpk
