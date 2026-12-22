@@ -730,6 +730,12 @@ navbar:
         href: articles/Lin_2023_asparaginaseErwiniaRecombinant.html
       - text: "Aspirin (Koh 2025)"
         href: articles/Koh_2025_aspirin.html
+      - text: "Astaxanthin 13Z mouse (Ghosh 2025)"
+        href: articles/Ghosh_2025_astaxanthin_mouse.html
+      - text: "Astaxanthin 9Z mouse (Ghosh 2025)"
+        href: articles/Ghosh_2025_astaxanthin_mouse.html
+      - text: "Astaxanthin allE mouse (Ghosh 2025)"
+        href: articles/Ghosh_2025_astaxanthin_mouse.html
       - text: "Astegolimab (Kotani 2022)"
         href: articles/Kotani_2022_astegolimab.html
       - text: "Asunaprevir (Osawa 2018)"
@@ -12519,6 +12525,7 @@ articles:
   - articles/Germovsek_2018_meropenem
   - articles/Gevertz_2025_teclistamab
   - articles/Ghoneim_2021_gentamicin
+  - articles/Ghosh_2025_astaxanthin_mouse
   - articles/Giacometti_2025_dalbavancin
   - articles/Gibbs_2011_amg221
   - articles/Gibbs_2017_evolocumab

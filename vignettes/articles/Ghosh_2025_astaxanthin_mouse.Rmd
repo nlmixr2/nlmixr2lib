@@ -1,0 +1,520 @@
+---
+title: "Astaxanthin isomers in mice (Ghosh 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Astaxanthin isomers in mice (Ghosh 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ghosh et al. (2025) characterized the absorption and systemic pharmacokinetics of
+three individually purified geometric isomers of astaxanthin --
+`(all-E)-astaxanthin`, `(9Z)-astaxanthin`, and `(13Z)-astaxanthin` -- after
+single oral (PO, 100 mg/kg) and intravenous (IV, 10 mg/kg) administration in
+male ICR mice. Each isomer was fitted independently to its pooled PO and IV
+plasma total astaxanthin concentration-time profiles using a one-compartment
+model with first-order oral absorption, an absorption lag time (`Tlag`), oral
+bioavailability (`F`), and linear elimination (`1C + Tlag`). Three separate
+model files mirror the authors' independent per-isomer fits:
+
+* `(all-E)-astaxanthin`: `Ghosh_2025_astaxanthin_allE_mouse`
+* `(9Z)-astaxanthin`: `Ghosh_2025_astaxanthin_9Z_mouse`
+* `(13Z)-astaxanthin`: `Ghosh_2025_astaxanthin_13Z_mouse`
+
+```{r metadata, include = FALSE}
+mod_allE <- rxode2::rxode(readModelDb("Ghosh_2025_astaxanthin_allE_mouse"))
+mod_9Z   <- rxode2::rxode(readModelDb("Ghosh_2025_astaxanthin_9Z_mouse"))
+mod_13Z  <- rxode2::rxode(readModelDb("Ghosh_2025_astaxanthin_13Z_mouse"))
+```
+
+* Citation: `r mod_13Z$reference`
+* Description (`(13Z)-astaxanthin`): `r mod_13Z$description`
+* Article: [RSC Advances 2025;15(51):43605-43619](https://doi.org/10.1039/d5ra06060e)
+* PMC full text: [PMC12598559](https://pmc.ncbi.nlm.nih.gov/articles/PMC12598559/)
+
+# Population
+
+Male Slc:ICR mice aged 7-8 weeks at purchase (Japan SLC Inc., Shizuoka, Japan)
+were acclimated for 11 days before dosing (Ghosh 2025, Section 2.3, Animal
+treatment). Baseline body weight across all mice at the start of the
+experiments ranged from 42.8 to 52.3 g. Two separate single-dose studies were
+conducted at I Tech Lab. Co., Ltd. (Gifu, Japan):
+
+* **Oral (PO) study** (15 mice total): placebo (soybean oil, n = 3),
+  `(all-E)-astaxanthin` (n = 4, purity 98.3%), `(9Z)-astaxanthin` (n = 4,
+  purity 99.2%), and `(13Z)-astaxanthin` (n = 4, purity 98.8%), each dosed
+  orally at 100 mg/kg dispersed in soybean oil. Plasma was collected pre-dose
+  and at 3, 6, 9, 12, and 24 h.
+* **Intravenous (IV) study** (15 mice total): placebo (solvent vehicle, n = 3)
+  and the same three purified isomers (n = 4 per isomer), each dosed as a
+  10 mg/kg IV bolus in N,N-dimethylacetamide:PEG400 (1:1, v/v). Plasma was
+  collected pre-dose and at 1, 3, 6, 9, and 12 h.
+
+Plasma samples were extracted with hexane containing 0.01% BHT after methanol
+protein precipitation and assayed by normal-phase HPLC with photodiode-array
+detection at 470 nm (Sections 2.4-2.5). Each isomer model reflects n = 8 active
+mice (4 PO + 4 IV). The same population metadata are stored programmatically on
+each model object, e.g.
+`rxode2::rxode(readModelDb("Ghosh_2025_astaxanthin_13Z_mouse"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment on
+every `ini()` line of `inst/modeldb/specificDrugs/Ghosh_2025_astaxanthin_*_mouse.R`.
+Table 2 of Ghosh et al. (2025) reports the final 200-replicate stratified
+non-parametric bootstrap medians and 95% confidence intervals for each isomer;
+Section 2.6 describes the `1C + Tlag` structural model fitted via
+`scipy.optimize.least_squares`.
+
+| Model / component | Parameter or equation | Value (95% CI) | Source location |
+|---|---|---|---|
+| `(all-E)-astaxanthin` | `lcl` (`CL`, L/h/kg) | `log(27)` (18-40) | Ghosh 2025, Table 2 |
+| `(all-E)-astaxanthin` | `lvc` (`V`, L/kg) | `log(75)` (39-122) | Ghosh 2025, Table 2 |
+| `(all-E)-astaxanthin` | `lka` (`ka`, 1/h) | `log(52)` (4-210) | Ghosh 2025, Table 2 |
+| `(all-E)-astaxanthin` | `lfdepot` (`F`, fraction) | `log(0.12)` (0.04-0.30) | Ghosh 2025, Table 2 |
+| `(all-E)-astaxanthin` | `ltlag` (`Tlag`, h) | `log(0.66)` (0.25-1.4) | Ghosh 2025, Table 2 |
+| `(9Z)-astaxanthin` | `lcl` (`CL`, L/h/kg) | `log(0.45)` (0.40-0.51) | Ghosh 2025, Table 2 |
+| `(9Z)-astaxanthin` | `lvc` (`V`, L/kg) | `log(4.6)` (4.1-5.2) | Ghosh 2025, Table 2 |
+| `(9Z)-astaxanthin` | `lka` (`ka`, 1/h) | `log(0.57)` (0.08-3.1) | Ghosh 2025, Table 2 |
+| `(9Z)-astaxanthin` | `lfdepot` (`F`, fraction) | `log(0.06)` (0.03-0.10) | Ghosh 2025, Table 2 |
+| `(9Z)-astaxanthin` | `ltlag` (`Tlag`, h) | `log(2.4)` (1.0-3.7) | Ghosh 2025, Table 2 |
+| `(13Z)-astaxanthin` | `lcl` (`CL`, L/h/kg) | `log(0.033)` (0.021-0.049) | Ghosh 2025, Table 2 |
+| `(13Z)-astaxanthin` | `lvc` (`V`, L/kg) | `log(1.9)` (1.5-2.3) | Ghosh 2025, Table 2 |
+| `(13Z)-astaxanthin` | `lka` (`ka`, 1/h) | `log(0.17)` (0.05-0.62) | Ghosh 2025, Table 2 |
+| `(13Z)-astaxanthin` | `lfdepot` (`F`, fraction) | `log(0.21)` (0.10-0.36) | Ghosh 2025, Table 2 |
+| `(13Z)-astaxanthin` | `ltlag` (`Tlag`, h) | `log(0.12)` (0.04-0.28) | Ghosh 2025, Table 2 |
+| All three isomers | `propSd` (fraction) | `fixed(0)` | Ghosh 2025, Section 2.6 (least-squares fit; residual error not reported) |
+| All three isomers | `kel <- cl / vc` | n/a | Standard 1-compartment rate constant (Section 2.6) |
+| All three isomers | `d/dt(depot) <- -ka * depot` | n/a | Standard 1C + `Tlag` oral depot (Section 2.6, Table 2) |
+| All three isomers | `d/dt(central) <- ka * depot - kel * central` | n/a | Standard 1C central compartment (Section 2.6, Table 2) |
+| All three isomers | `f(depot) <- fdepot`, `alag(depot) <- tlag` | n/a | Oral bioavailability and absorption lag time (Section 2.6, Table 2) |
+| All three isomers | `Cc <- central / vc` | n/a | Concentration in mg/L (= ug/mL) from mg/kg dose and L/kg volume |
+
+# Virtual cohort
+
+Original individual-animal concentration-time data are not publicly available.
+Because the published `1C + Tlag` models are naive-pooled deterministic fits
+with body-weight-normalised parameters (`L/h/kg`, `L/kg`), no covariates, and
+no reported inter-individual variability, one typical mouse per isomer-by-route
+arm completely determines the model predictions. We build six disjoint-ID
+single-subject event tables covering both the experimental routes (`100 mg/kg`
+PO into `depot` and `10 mg/kg` IV bolus into `central`) on a fine observation
+grid extending to `400 h` (`> 10` half-lives even for `(13Z)-astaxanthin`,
+whose model `t1/2` is `39.9 h`) so that both the study windows (`0-24 h` PO and
+`0-12 h` IV) and full `AUC0-inf` extrapolation are well resolved.
+
+```{r cohort}
+make_arm_events <- function(id_val, route_code, dose_mg_kg, obs_times) {
+  dose_cmt <- if (route_code == "PO") "depot" else "central"
+  dose_row <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    evid = 1L,
+    amt = dose_mg_kg,
+    cmt = dose_cmt
+  )
+  obs_rows <- tibble::tibble(
+    id = id_val,
+    time = obs_times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "central"
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Fine grid covering early rapid absorption (all-E ka = 52 /h, Tlag = 0.66 h),
+# the exact experimental sampling times (1, 3, 6, 9, 12, 24 h), and a long
+# terminal tail to 400 h (> 10 half-lives for 13Z).
+obs_grid <- sort(unique(c(
+  0,
+  seq(0.05, 1.5, by = 0.05),
+  seq(1.6, 4.0, by = 0.1),
+  seq(4.5, 24.0, by = 0.5),
+  seq(26, 120, by = 2),
+  seq(124, 400, by = 4),
+  1, 3, 6, 9, 12, 24
+)))
+
+arms <- tibble::tribble(
+  ~id, ~isomer,       ~route, ~dose, ~model_name,
+  1L,  "(all-E)",     "PO",   100,   "Ghosh_2025_astaxanthin_allE_mouse",
+  2L,  "(all-E)",     "IV",   10,    "Ghosh_2025_astaxanthin_allE_mouse",
+  3L,  "(9Z)",        "PO",   100,   "Ghosh_2025_astaxanthin_9Z_mouse",
+  4L,  "(9Z)",        "IV",   10,    "Ghosh_2025_astaxanthin_9Z_mouse",
+  5L,  "(13Z)",       "PO",   100,   "Ghosh_2025_astaxanthin_13Z_mouse",
+  6L,  "(13Z)",       "IV",   10,    "Ghosh_2025_astaxanthin_13Z_mouse"
+) |>
+  dplyr::mutate(
+    treatment = paste(isomer, route),
+    isomer = factor(isomer, levels = c("(all-E)", "(9Z)", "(13Z)"))
+  )
+
+event_list <- lapply(seq_len(nrow(arms)), function(i) {
+  make_arm_events(arms$id[i], arms$route[i], arms$dose[i], obs_grid)
+})
+events_all <- dplyr::bind_rows(event_list)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Each isomer model is solved deterministically with tight ODE tolerances
+(`rtol = 1e-10`, `atol = 1e-12`) and `addlKeepsCov = FALSE` (explicit setting
+for lagged-depot dosing). Because these models have no random-effect (`eta`)
+terms, `omega = NA` is not passed.
+
+```{r simulate}
+model_map <- list(
+  Ghosh_2025_astaxanthin_allE_mouse = mod_allE,
+  Ghosh_2025_astaxanthin_9Z_mouse   = mod_9Z,
+  Ghosh_2025_astaxanthin_13Z_mouse  = mod_13Z
+)
+
+sim_list <- lapply(seq_len(nrow(arms)), function(i) {
+  mod <- model_map[[arms$model_name[i]]]
+  ev  <- event_list[[i]]
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    rtol = 1e-10,
+    atol = 1e-12,
+    addlKeepsCov = FALSE,
+    returnType = "data.frame"
+  )
+  if (is.null(out$id)) out$id <- arms$id[i]
+  out$isomer    <- arms$isomer[i]
+  out$route     <- arms$route[i]
+  out$dose      <- arms$dose[i]
+  out$treatment <- arms$treatment[i]
+  out
+})
+
+sim <- dplyr::bind_rows(sim_list)
+
+# Verify numerical stability and exact agreement with the 1C + Tlag closed form.
+stopifnot(all(is.finite(sim$Cc)))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+exact_1c_tlag <- function(t, route, dose, cl, vc, ka, fdepot, tlag) {
+  ke <- cl / vc
+  iv_val <- (dose / vc) * exp(-ke * t)
+  dt <- pmax(0, t - tlag)
+  po_val <- ifelse(
+    t > tlag,
+    (dose * fdepot * ka / (vc * (ka - ke))) * (exp(-ke * dt) - exp(-ka * dt)),
+    0
+  )
+  ifelse(route == "IV", iv_val, po_val)
+}
+
+param_tbl <- tibble::tribble(
+  ~isomer,   ~p_cl,  ~p_vc, ~p_ka, ~p_fdepot, ~p_tlag,
+  "(all-E)", 27,     75,    52,    0.12,      0.66,
+  "(9Z)",    0.45,   4.6,   0.57,  0.06,      2.4,
+  "(13Z)",   0.033,  1.9,   0.17,  0.21,      0.12
+)
+
+sim_check <- sim |>
+  dplyr::mutate(isomer_chr = as.character(isomer)) |>
+  dplyr::left_join(param_tbl, by = c("isomer_chr" = "isomer")) |>
+  dplyr::mutate(
+    Cc_exact = exact_1c_tlag(time, route, dose, p_cl, p_vc, p_ka, p_fdepot, p_tlag)
+  )
+
+# Relative error where concentrations are above 1e-4 of arm peak (measured ~1e-9).
+rel_err_check <- sim_check |>
+  dplyr::group_by(treatment) |>
+  dplyr::mutate(peak = max(Cc_exact)) |>
+  dplyr::filter(Cc_exact > 1e-4 * peak) |>
+  dplyr::summarise(max_rel_err = max(abs(Cc - Cc_exact) / Cc_exact), .groups = "drop")
+
+stopifnot(nrow(rel_err_check) == 6L)
+stopifnot(all(rel_err_check$max_rel_err < 1e-5))
+```
+
+# Replicate published figures
+
+## Oral administration (Figure 2)
+
+Figure 2 (panels A, C, and E) of Ghosh et al. (2025) displays total plasma
+astaxanthin concentration (ug/mL, equivalent to mg/L) over 0-24 h after a
+single 100 mg/kg oral dose of purified `(all-E)-`, `(9Z)-`, and
+`(13Z)-astaxanthin` in male ICR mice. The points mark the experimental sampling
+times (0, 3, 6, 9, 12, and 24 h).
+
+```{r figure-2, fig.width = 7, fig.height = 3.6}
+# Replicates Figure 2 (panels A, C, E) of Ghosh 2025: total plasma astaxanthin
+# after a single 100 mg/kg oral dose of each purified isomer.
+po_sim <- sim |>
+  dplyr::filter(route == "PO", time <= 24)
+
+po_pts <- po_sim |>
+  dplyr::filter(time %in% c(0, 3, 6, 9, 12, 24))
+
+ggplot(po_sim, aes(x = time, y = pmax(Cc, 0))) +
+  geom_line(linewidth = 0.8, colour = "#1b6ca8") +
+  geom_point(data = po_pts, size = 2, colour = "#1b6ca8") +
+  facet_wrap(~isomer, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 4, 8, 12, 16, 20, 24)) +
+  labs(
+    x = "Time (h)",
+    y = "Total astaxanthin concentration (ug/mL)",
+    title = "Figure 2 -- Simulated PO plasma profiles (100 mg/kg)",
+    caption = "Replicates Figure 2 (panels A, C, E) of Ghosh 2025 using Table 2 1C + Tlag estimates (1 ug/mL = 1 mg/L)."
+  ) +
+  theme_bw()
+```
+
+## Intravenous bolus administration (Figure 3)
+
+Figure 3 (panels A, C, and E) of Ghosh et al. (2025) displays total plasma
+astaxanthin concentration over 1-12 h after a single 10 mg/kg IV bolus of each
+purified isomer. The points mark the experimental sampling times (1, 3, 6, 9,
+and 12 h).
+
+```{r figure-3, fig.width = 7, fig.height = 3.6}
+# Replicates Figure 3 (panels A, C, E) of Ghosh 2025: total plasma astaxanthin
+# after a single 10 mg/kg IV bolus of each purified isomer.
+iv_sim <- sim |>
+  dplyr::filter(route == "IV", time >= 1, time <= 12)
+
+iv_pts <- iv_sim |>
+  dplyr::filter(time %in% c(1, 3, 6, 9, 12))
+
+ggplot(iv_sim, aes(x = time, y = pmax(Cc, 0))) +
+  geom_line(linewidth = 0.8, colour = "#b84a39") +
+  geom_point(data = iv_pts, size = 2, colour = "#b84a39") +
+  facet_wrap(~isomer, scales = "free_y") +
+  scale_x_continuous(breaks = c(1, 3, 5, 7, 9, 11)) +
+  labs(
+    x = "Time (h)",
+    y = "Total astaxanthin concentration (ug/mL)",
+    title = "Figure 3 -- Simulated IV plasma profiles (10 mg/kg)",
+    caption = "Replicates Figure 3 (panels A, C, E) of Ghosh 2025 using Table 2 1C + Tlag estimates (1 ug/mL = 1 mg/L)."
+  ) +
+  theme_bw()
+```
+
+The simulated IV profiles closely reproduce the observed Figure 3 curves across
+the 1-12 h window: `(all-E)-astaxanthin` decays from `0.093 ug/mL` at 1 h to
+`0.002 ug/mL` at 12 h (Figure 3A: `~0.10` to `~0.002 ug/mL`),
+`(9Z)-astaxanthin` decays from `1.97` to `0.67 ug/mL` (Figure 3C: `~2.03` to
+`~0.63 ug/mL`), and `(13Z)-astaxanthin` stays nearly constant from `5.17` to
+`4.27 ug/mL` (Figure 3E: `~4.66` to `~4.29 ug/mL`).
+
+# PKNCA validation
+
+Non-compartmental parameters are computed with `PKNCA` on the simulated
+concentration-time profiles across all six isomer-by-route treatments. Per the
+numeric-ODE guard, concentrations are floored at zero after verifying that any
+undershoot is at solver tolerance, and post-peak tail points below `1e-6` of
+each arm's peak are trimmed so terminal log-linear regression (`lambda.z`) does
+not fit integrator noise.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 anchor exists for every (id, treatment); existing rows win.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- arms |>
+  dplyr::transmute(
+    id = id,
+    time = 0,
+    amt = dose,
+    treatment = treatment,
+    route = ifelse(route == "IV", "intravascular", "extravascular")
+  )
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "route",
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+# Deterministic self-consistency gate: verify PKNCA AUC0-inf and half-life
+# against closed-form 1C identities (Dose / CL for IV, Dose * F / CL for PO,
+# and log(2) * V / CL for t1/2).
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life", "cmax", "tmax")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    arms |>
+      dplyr::mutate(isomer_chr = as.character(isomer)) |>
+      dplyr::left_join(param_tbl, by = c("isomer_chr" = "isomer")) |>
+      dplyr::mutate(
+        auc_theory = ifelse(route == "IV", dose / p_cl, dose * p_fdepot / p_cl),
+        thalf_theory = log(2) * p_vc / p_cl
+      ) |>
+      dplyr::select(treatment, auc_theory, thalf_theory),
+    by = "treatment"
+  )
+
+stopifnot(nrow(nca_wide) == 6L)
+stopifnot(all(abs(nca_wide$aucinf.obs / nca_wide$auc_theory - 1) < 0.02))
+stopifnot(all(abs(nca_wide$half.life / nca_wide$thalf_theory - 1) < 0.01))
+```
+
+## Comparison against published NCA
+
+Table 1 of Ghosh et al. (2025) reports mean +/- SD non-compartmental
+`AUC0-inf` (`mg*h/L`), `Cmax` (`mg/L`), and median `Tmax` (`h`, PO only)
+computed from the individual mouse profiles (n = 4 per group) over the observed
+sampling windows (PO 0-24 h; IV 1-12 h). The table below pairs those published
+NCA values directly against the PKNCA summaries computed from the Table 2
+`1C + Tlag` model simulations.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,     ~cmax, ~tmax, ~aucinf.obs,
+  "(all-E) PO",   0.01,  3,     1.46,
+  "(all-E) IV",   0.10,  NA,    0.31,
+  "(9Z) PO",      1.01,  4,     4.33,
+  "(9Z) IV",      2.03,  NA,    19.40,
+  "(13Z) PO",     7.70,  6,     82.20,
+  "(13Z) IV",     5.46,  NA,    127.10
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by        = "treatment",
+  units     = c(
+    cmax       = "mg/L",
+    tmax       = "h",
+    aucinf.obs = "mg*h/L"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (Table 2 1C + Tlag model) vs. published NCA (Ghosh 2025 Table 1).",
+    "* differs from published NCA by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Several rows are flagged (`*`, >20% difference) and reflect inherent differences
+between the authors' Table 1 NCA summaries and their Table 2 `1C + Tlag`
+compartmental fits rather than transcription error (verified above against the
+exact closed-form `Dose/CL` and `Dose*F/CL` identities):
+
+1. **`AUC0-inf` across routes and isomers.** For `(all-E)` IV (`0.37` vs
+   `0.31 mg*h/L`, +19%) and `(9Z)` IV (`22.2` vs `19.4 mg*h/L`, +15%), the
+   model matches Table 1 within 20%. For `(13Z)-astaxanthin`, the nearly flat
+   1-12 h IV profile (Figure 3E) led the `1C + Tlag` fit to estimate a very low
+   `CL = 0.033 L/h/kg` (`t1/2 = 39.9 h`), yielding exact one-compartment
+   `AUC0-inf = 10 / 0.033 = 303 mg*h/L` (IV) and `100 * 0.21 / 0.033 = 636 mg*h/L`
+   (PO), compared with Table 1's individual-profile NCA values (`127.1` IV and
+   `82.2 mg*h/L` PO, where `CL_NCA = 0.19 L/h/kg` and observed PO concentrations
+   declined faster between 12 and 24 h than a single exponential with `t1/2 = 40 h`
+   permits). Similarly, for `(9Z)` PO (`100 * 0.06 / 0.45 = 13.3` vs `4.33 mg*h/L`)
+   and `(all-E)` PO (`100 * 0.12 / 27 = 0.44` vs `1.46 mg*h/L`), the model's
+   `Dose * F / CL` follows directly from Table 2's bootstrap medians (`F = 0.06`
+   vs `F_NCA = 0.04`, `CL = 0.45` vs `CL_NCA = 0.74`, and biphasic all-E PO
+   profiles).
+2. **`Cmax` for `(all-E)` PO and IV.** For `(9Z)` PO (`0.905` vs `1.01 mg/L`),
+   `(9Z)` IV (`2.17` vs `2.03 mg/L`), `(13Z)` PO (`8.53` vs `7.70 mg/L`), and
+   `(13Z)` IV (`5.26` vs `5.46 mg/L`), simulated `Cmax` agrees with Table 1
+   within 11%. For `(all-E)` IV, the model's bolus `C0 = 10 / 75 = 0.133 mg/L`
+   exceeds Table 1's `0.10 mg/L` because the first IV blood draw was at `1 h`
+   (where the model predicts `0.093 mg/L`, within 7% of `0.10 mg/L`). For
+   `(all-E)` PO, Table 1 prints `0.01 +/- 0.01 mg/L`, which conflicts with the
+   paper's own Section 3.2.1 text (`0.19 +/- 0.15 ug/mL`) and Figure 2A
+   (peak `~0.19 ug/mL` at 9 h); the model's predicted PO `Cmax` (`0.155 mg/L`)
+   is within 18% of `0.19 mg/L`.
+3. **`Tmax` for PO dosing.** Experimental PO sampling was sparse (`3, 6, 9, 12, 24 h`),
+   whereas the continuous model yields `Tmax = 0.76 h` for `(all-E)` (due to the
+   rapid `ka = 52 /h` after `Tlag = 0.66 h`, peaking before the first 3 h sample),
+   `6.1 h` for `(9Z)` (vs median `4 h`), and `15.1 h` for `(13Z)` (driven by
+   slow elimination `kel = 0.0174 /h`, vs observed median `6 h`).
+
+# Assumptions and deviations
+
+* **No reported IIV or residual error.** Although the abstract and Table 2
+  describe the analysis as population pharmacokinetic modeling, Section 2.6
+  states that the structural models were fitted using `scipy.optimize.least_squares`
+  with parameter uncertainty estimated by 200-replicate stratified
+  non-parametric bootstrap. No inter-individual variability (`omega`) or
+  residual unexplained variability (`sigma`) was estimated or reported; each
+  model therefore contains no `eta` parameters and sets `propSd <- fixed(0)`.
+* **Table 2 vs. Table S1 clearance values.** Supplementary Table S1 (AIC model
+  selection table) lists `CL = 35.7 L/h/kg` (`all-E`, `1C + Tlag`) and
+  `CL = 0.74 L/h/kg` (`9Z`, `1C + Tlag`), which match Table 1's `CL_NCA`
+  values (`35.71` and `0.74 L/h/kg`) and omit `ka` for `all-E` and `F` for all
+  isomers. Main-text Table 2 reports the final bootstrap-median structural
+  estimates (`CL = 27`, `0.45`, and `0.033 L/h/kg`) for all five parameters
+  (`CL`, `V`, `ka`, `F`, `Tlag`), and closely matches Figure 3A, 3C, and 3E
+  (`9Z` IV at 1-12 h: `1.97-0.67` vs observed `2.03-0.63 ug/mL`, whereas
+  `CL = 0.74` would underpredict 12 h by ~50%). Table 2 values are therefore
+  implemented verbatim.
+* **Table 1 `(all-E)` PO `Cmax` discrepancy.** Table 1 prints `0.01 +/- 0.01 mg/L`
+  for `(all-E)-astaxanthin` PO `Cmax`, whereas Section 3.2.1 text and Figure 2A
+  report `0.19 +/- 0.15 ug/mL`. Table 1's printed value is retained in the
+  reference comparison table for fidelity to the table, and the discrepancy is
+  documented above.
+* **Total astaxanthin vs. in vivo isomerization.** Figures 2B/D/F and 3B/D/F
+  show partial in vivo isomerization among astaxanthin isomers (particularly
+  after PO dosing of `(9Z)-astaxanthin`), whereas the compartmental PK model in
+  Table 2 describes total plasma astaxanthin after administration of each
+  purified isomer and does not include inter-isomer conversion states.
+* **Weight-normalised units and concentration equivalence.** Clearances
+  (`L/h/kg`), volumes (`L/kg`), and doses (`mg/kg`) are encoded directly on a
+  per-kilogram basis so `Cc = central / vc` is in `mg/L`, which is numerically
+  identical to the `ug/mL` axis unit used in Figures 2 and 3.
+* **Lagged-depot simulation settings.** All `rxSolve()` calls pass
+  `addlKeepsCov = FALSE` explicitly because the models declare `alag(depot)`
+  and `f(depot)` (there are no covariates in the model, so `locf`/`nocb`
+  interpolation does not affect predictions).
+* **Errata check.** The PMC archival record (version 1, last modified
+  2025-11-12) contained no erratum or corrigendum notice.
