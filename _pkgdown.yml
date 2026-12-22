@@ -5116,6 +5116,8 @@ navbar:
         href: articles/Miyazaki_2020_insulin_rat.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
+      - text: "Interferon alfa mouse qsp (Kalra 2025)"
+        href: articles/Kalra_2025_interferon_alfa_mouse_qsp.html
       - text: "InterferonAlfa2a (Jeon 2013)"
         href: articles/Jeon_2013_interferonAlfa2a.html
       - text: "Inulin rat pbpk (Hirasawa 2022)"
@@ -12957,6 +12959,7 @@ articles:
   - articles/Kaikousidis_2023_donepezil_mouse
   - articles/Kaikousidis_2024_ropinirole
   - articles/Kakara_2014_statins_LDLC
+  - articles/Kalra_2025_interferon_alfa_mouse_qsp
   - articles/Kamal_2013_oseltamivir
   - articles/Kamal_2014_oseltamivir
   - articles/Kamal_2015_oseltamivir

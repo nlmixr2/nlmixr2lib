@@ -1,0 +1,652 @@
+---
+title: "Murine interferon-alpha JAK/STAT signalling QSP (Kalra 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Murine interferon-alpha JAK/STAT signalling QSP (Kalra 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fn <- readModelDb("Kalra_2025_interferon_alfa_mouse_qsp")
+ui     <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [PLoS Comput Biol 2025;21(9):e1013509](https://doi.org/10.1371/journal.pcbi.1013509) ([PMC12500084](https://pmc.ncbi.nlm.nih.gov/articles/PMC12500084/))
+* Published model repository: [github.com/fbergmann/IFN-alpha-PLOS](https://github.com/fbergmann/IFN-alpha-PLOS) (`Model 1.pkml` through `Model 10.pkml`)
+
+# Population and biological system
+
+Kalra et al. (2025) developed a mouse quantitative systems pharmacology (QSP)
+framework for murine interferon-alpha (`mu-IFN-alpha-4`, specific activity
+`1.4e8 U/mg`; `500 U/mL = 13 nmol/L`) consisting of (1) an intracellular
+JAK/STAT signalling pharmacodynamic (PD) model calibrated in primary mouse
+hepatocytes isolated from `Mx2Luc` transgenic C57BL/6 mice, and (2) a
+whole-body mouse physiologically-based pharmacokinetic (PBPK) model built in
+PK-Sim/MoBi.
+
+Because the whole-body PBPK layer relies on PK-Sim's internal 23-organ
+large-molecule protein distribution platform (two-pore endothelial exchange,
+FcRn recycling, endogenous IgG competition) whose ODEs are not written out in
+the article, this packaged model implements the self-contained primary mouse
+hepatocyte JAK/STAT cellular PD model (reactions `R1`-`R23`, 22 ODE states,
+parameterized with ensemble member `Model 1` of S1 Text Table B and
+`Model 1.pkml`).
+
+Primary mouse hepatocytes expressing firefly luciferase under the murine
+`Mx2` promoter were stimulated with `5 U/mL` (`0.13 nmol/L`) and `500 U/mL`
+(`13 nmol/L`) `mu-IFN-alpha-4` for time-resolved measurements up to `34.5 h`
+(6 replicates per dose, S1 Data sheet Figure 3) and with `0.13` to `65 nmol/L`
+(`5` to `2500 U/mL`) for 24-h dose-response validation (4 replicates per
+dose, S1 Data sheet Figure 4). Programmatic population metadata are stored on
+the model object (`ui$population`):
+
+```{r population-meta}
+pop <- ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  knitr::kable(caption = "Model population and experimental system metadata.")
+```
+
+# Source trace
+
+## Reactions and rate laws
+
+All 23 reactions of the primary mouse hepatocyte model (`R1`-`R23`) are
+collected below with their rate laws, units, and exact source locations in
+S1 Text Table A and the authors' deposited MoBi file `Model 1.pkml`.
+Three print discrepancies in S1 Text Table A (second-order substrates omitted
+from `R5`-`R7`, Michaelis-Menten saturation omitted from `R10`, and misplaced
+parentheses in `R14`) are resolved using `Model 1.pkml` and confirmed by the
+parameter units in S1 Text Table B.
+
+```{r reaction-table, echo = FALSE}
+rxn_tbl <- tibble::tribble(
+  ~Reaction, ~Compartment, ~Transformation, ~RateLaw, ~Units, ~Source,
+  "R1",  "Culture / cell", "ifn -> 0", "kdeg_ifn * ifn", "nmol/(L*s)", "S1 Text Table A; Model 1.pkml (IFN efflux)",
+  "R2",  "Membrane",       "ifn + ifnar2 <-> ifna_ifnar2", "(koff_ifnar2/kd_ifnar2)*ifn*ifnar2 - koff_ifnar2*ifna_ifnar2", "nmol/(L*s)", "S1 Text Table A (R2/M1); Model 1.pkml (IFNAR2_IFNA_binding)",
+  "R3",  "Membrane",       "ifna_ifnar2 + ifnar1 <-> rec_act", "(koff_ifnar1/kd_ifnar1)*ifna_ifnar2*ifnar1 - koff_ifnar1*rec_act", "nmol/(L*s)", "S1 Text Table A (R3/M2); Model 1.pkml (IFN Receptor)",
+  "R4",  "Membrane",       "rec_act -[socs1]-> ifnar1 + ifnar2", "vmax_socs*rec_act*socs1 / ((kms_socs+rec_act)*(ka_socs+socs1))", "nmol/(L*s)", "Main Eq. 3; S1 Text Table A (R4/M3); Model 1.pkml",
+  "R5",  "Cytoplasm",      "rec_act + stat2c -> rec2", "k_rec2 * rec_act * stat2c", "nmol/(L*s)", "S1 Text Table A (R5/M6); Model 1.pkml (Rec2 Binding)",
+  "R6",  "Cytoplasm",      "rec2 + stat1c -> rec21", "k_rec21 * rec2 * stat1c", "nmol/(L*s)", "S1 Text Table A (R6/M7); Model 1.pkml (Rec1 Binding)",
+  "R7",  "Cytoplasm",      "rec21 + irf9c -> isgf3c + rec_act", "k_isgf3 * rec21 * irf9c", "nmol/(L*s)", "S1 Text Table A (R7/M8); Model 1.pkml (ISGF-3c complex building)",
+  "R8",  "Cytoplasm",      "0 -[isre_occ]-> mrna_socs1", "k_tx_socs * isre_occ", "nmol/(L*s)", "S1 Text Table A (R8/M9); Model 1.pkml (Transcription SOCS)",
+  "R9",  "Cytoplasm",      "mrna_socs1 -> 0", "kdeg_mrna_socs * mrna_socs1", "nmol/(L*s)", "S1 Text Table A (R9/M10); Model 1.pkml",
+  "R10", "Cytoplasm",      "0 -[isre_occ]-> mrna_irf9", "vmax_tx_irf9 * isre_occ / (isre_occ + ka_tx_irf9)", "nmol/(L*s)", "Model 1.pkml (Transcription); Table B R10/M11 (k, Ka)",
+  "R11", "Cytoplasm",      "mrna_irf9 -> 0", "kdeg_mrna_irf9 * mrna_irf9", "nmol/(L*s)", "S1 Text Table A (R11/M12); Model 1.pkml",
+  "R12", "Cytoplasm",      "0 -[isre_occ]-> mrna_mx2", "k_tx_mx2 * isre_occ", "nmol/(L*s)", "S1 Text Table A (R12/M13); Model 1.pkml (Transcription Mx2)",
+  "R13", "Cytoplasm",      "mrna_mx2 -> 0", "kdeg_mrna_mx2 * mrna_mx2", "nmol/(L*s)", "S1 Text Table A (R13/M14); Model 1.pkml",
+  "R14", "Cytoplasm",      "0 -[mrna_irf9]-> irf9c (with deg.)", "ksyn_irf9_const + kact_irf9*mrna_irf9 - kdeg_irf9*irf9c", "nmol/(L*s)", "Model 1.pkml (IRF9c synthesis); Table B R14/M15",
+  "R15", "Cytoplasm",      "0 -[mrna_socs1]-> socs1 (with deg.)", "kact_socs * mrna_socs1 - kdeg_socs * socs1", "nmol/(L*s)", "S1 Text Table A (R15/M16); Model 1.pkml (SOCS synth)",
+  "R16", "Cytoplasm",      "0 -[mrna_mx2]-> mx2 (with deg.)", "kact_mx2 * mrna_mx2 - kdeg_mx2 * mx2", "nmol/(L*s)", "S1 Text Table A (R16/M17); Model 1.pkml (Mx2 synth)",
+  "R17", "Exchange",       "stat1n <-> stat1c", "k_stat1_ex * (stat1n - stat1c / keq_stat1)", "nmol/s", "S1 Text Table A (R17/M18); Model 1.pkml (transport STAT1c)",
+  "R18", "Exchange",       "stat2n <-> stat2c", "k_stat2_ex * (stat2n - stat2c / keq_stat2)", "nmol/s", "S1 Text Table A (R18/M19); Model 1.pkml (transport_stat2)",
+  "R19", "Exchange",       "irf9n <-> irf9c", "k_irf9_ex * (irf9n - irf9c / keq_irf9)", "nmol/s", "S1 Text Table A (R19/M20); Model 1.pkml (transport_IRF9)",
+  "R20", "Exchange",       "isgf3c -> isgf3n", "k_isgf3_imp * isgf3c", "nmol/s", "S1 Text Table A (R20/M21); Model 1.pkml (transport_Isgf3)",
+  "R21", "Nucleus",        "isre_open + isgf3n <-> isre_occ", "k_dna_bind * (isre_open * isgf3n - isre_occ / keq_dna_bind)", "nmol/(L*s)", "S1 Text Table A (R21/M22); Model 1.pkml (DNA binding)",
+  "R22", "Nucleus",        "isre_occ -> stat1n + stat2n + irf9n + isre_open", "k_dna_dephos * isre_occ", "nmol/(L*s)", "S1 Text Table A (R22/M23); Model 1.pkml (dephosphorylation)",
+  "R23", "Nucleus",        "irf9n -> 0", "kdeg_irf9n * irf9n", "nmol/(L*s)", "S1 Text Table A (R23/M24); Model 1.pkml (IRF9n deg)"
+)
+
+rxn_tbl |>
+  dplyr::rename(
+    "Rxn"         = Reaction,
+    "Site"        = Compartment,
+    "Stoichiometry" = Transformation,
+    "Rate law"    = RateLaw,
+    "Rate units"  = Units,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Reactions R1-R23 of the murine hepatocyte JAK/STAT signalling model.")
+```
+
+## Parameters
+
+Every parameter in `ini()` is listed below alongside its fixed/estimated
+status and source provenance. MoBi stores internal values in `min` and
+`umol/L`; converting to `s` and `nmol/L` reproduces every printed digit of
+S1 Text Table B (Model 1).
+
+```{r param-table}
+ini_df <- ui$iniDf |>
+  dplyr::filter(is.na(neta1) & is.na(err)) |>
+  dplyr::transmute(
+    Parameter = name,
+    Value     = signif(est, 6),
+    Status    = ifelse(fix, "Fixed", "Estimated"),
+    Label     = label
+  )
+
+ini_df |>
+  knitr::kable(caption = "All 47 parameters in ini() (Model 1 of S1 Text Table B, Table D, and Model 1.pkml).")
+```
+
+# Dimensional analysis and conservation laws
+
+Every state variable is a molar concentration in `nmol/L` and time is in `s`,
+so every `d/dt(state)` has units `nmol/(L*s)`:
+
+* **Unimolecular reactions** (`R1`, `R8`, `R9`, `R11`-`R13`, `R15`, `R16`, `R22`, `R23`):
+  `(1/s) * (nmol/L) = nmol/(L*s)`.
+* **Bimolecular reactions** (`R2`, `R3`, `R5`-`R7`, `R21`):
+  `(L/(nmol*s)) * (nmol/L) * (nmol/L) = nmol/(L*s)` (for `R2` and `R3`,
+  `k_off / kd` has units `(1/s) / (nmol/L) = L/(nmol*s)`).
+* **Saturable reactions** (`R4`, `R10`):
+  `V` and `k` have units `nmol/(L*s)` multiplied by dimensionless ratios of
+  concentrations (`nmol/L / nmol/L`).
+* **Constitutive synthesis** (`R14`): `ksyn_irf9_const` is in `nmol/(L*s)`,
+  matching `kact_irf9 * mrna_irf9` and `kdeg_irf9 * irf9c`.
+* **Nuclear-cytoplasmic transport** (`R17`-`R20`): transport clearances
+  `k_stat1_ex`, `k_stat2_ex`, `k_irf9_ex`, and `k_isgf3_imp` are in `L/s`,
+  producing molar fluxes in `(L/s) * (nmol/L) = nmol/s`. Dividing by `v_cell`
+  (`0.0004693 L`) in the cytoplasmic ODEs and by `v_nuc` (`0.0001033 L`) in
+  the nuclear ODEs yields `nmol/(L*s)` while exactly conserving total molar
+  amounts across the nuclear envelope.
+
+The ODE system possesses five exact structural conservation invariants:
+
+1. **Total IFNAR1**: `ifnar1 + rec_act + rec2 + rec21 = ifnar1_0`
+2. **Total IFNAR2**: `ifnar2 + ifna_ifnar2 + rec_act + rec2 + rec21 = ifnar2_0`
+3. **Total STAT1 (molar amount)**: `v_cell*(stat1c + rec21 + isgf3c) + v_nuc*(stat1n + isgf3n + isre_occ)`
+4. **Total STAT2 (molar amount)**: `v_cell*(stat2c + rec2 + rec21 + isgf3c) + v_nuc*(stat2n + isgf3n + isre_occ)`
+5. **Total ISRE DNA binding sites**: `isre_open + isre_occ = isre_open_0`
+
+We verify all five conservation laws numerically under strong stimulation
+(`13 nmol/L` = `500 U/mL` IFN-alpha over 48 h):
+
+```{r conservation-check}
+ev_cons <- rxode2::et(amt = 13, cmt = "ifn") |>
+  rxode2::et(seq(0, 48 * 3600, by = 600))
+
+sim_cons <- rxode2::rxSolve(
+  ui, events = ev_cons, method = "lsoda", rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+th <- ui$theta
+vc <- th[["v_cell"]]
+vn <- th[["v_nuc"]]
+
+tot_ifnar1 <- sim_cons$ifnar1 + sim_cons$rec_act + sim_cons$rec2 + sim_cons$rec21
+tot_ifnar2 <- sim_cons$ifnar2 + sim_cons$ifna_ifnar2 + sim_cons$rec_act + sim_cons$rec2 + sim_cons$rec21
+tot_stat1  <- vc * (sim_cons$stat1c + sim_cons$rec21 + sim_cons$isgf3c) +
+  vn * (sim_cons$stat1n + sim_cons$isgf3n + sim_cons$isre_occ)
+tot_stat2  <- vc * (sim_cons$stat2c + sim_cons$rec2 + sim_cons$rec21 + sim_cons$isgf3c) +
+  vn * (sim_cons$stat2n + sim_cons$isgf3n + sim_cons$isre_occ)
+tot_isre   <- sim_cons$isre_open + sim_cons$isre_occ
+
+cons_tbl <- tibble::tibble(
+  Moiety     = c("IFNAR1 (nmol/L)", "IFNAR2 (nmol/L)", "STAT1 total (nmol)",
+                 "STAT2 total (nmol)", "ISRE sites (nmol/L)"),
+  Initial    = c(tot_ifnar1[1], tot_ifnar2[1], tot_stat1[1], tot_stat2[1], tot_isre[1]),
+  MaxRelDrift = c(
+    max(abs(tot_ifnar1 / tot_ifnar1[1] - 1)),
+    max(abs(tot_ifnar2 / tot_ifnar2[1] - 1)),
+    max(abs(tot_stat1  / tot_stat1[1]  - 1)),
+    max(abs(tot_stat2  / tot_stat2[1]  - 1)),
+    max(abs(tot_isre   / tot_isre[1]   - 1))
+  )
+)
+
+# All five invariants must hold within 1e-7 relative error under numeric LSODA
+stopifnot(all(cons_tbl$MaxRelDrift < 1e-7))
+
+cons_tbl |>
+  dplyr::mutate(
+    Initial = signif(Initial, 6),
+    MaxRelDrift = sprintf("%.2e", MaxRelDrift)
+  ) |>
+  dplyr::rename(
+    "Conserved moiety"   = Moiety,
+    "Initial total"      = Initial,
+    "Max relative drift" = MaxRelDrift
+  ) |>
+  knitr::kable(caption = "Numerical verification of exact moiety conservation over 48 h at 13 nmol/L IFN-alpha.")
+```
+
+# Unstimulated baseline check
+
+Selection criterion (ii) of Kalra et al. (2025) requires that the model reach
+a stable unstimulated steady state in the absence of IFN-alpha (`ifn = 0`).
+In particular, constitutive cytoplasmic IRF9 turnover satisfies
+`ksyn_irf9_const / kdeg_irf9 = 0.03235019 / 0.0007188931 = 45.000 nmol/L`,
+matching `irf9c_0 = 45 nmol/L`, and all downstream activated species
+(`rec_act`, `isgf3c`, `isgf3n`, `isre_occ`, `socs1`, `mx2`) must remain
+strictly zero without stimulation.
+
+```{r baseline-check}
+ev_zero <- rxode2::et(amt = 0, cmt = "ifn") |>
+  rxode2::et(seq(0, 48 * 3600, by = 1800))
+
+sim_zero <- rxode2::rxSolve(
+  ui, events = ev_zero, method = "lsoda", rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+# All stimulated pathway states remain at solver noise (~1e-20 nmol/L) with ifn = 0
+stopifnot(
+  max(abs(sim_zero$rec_act))  < 1e-12,
+  max(abs(sim_zero$isgf3c))   < 1e-12,
+  max(abs(sim_zero$isgf3n))   < 1e-12,
+  max(abs(sim_zero$isre_occ)) < 1e-12,
+  max(abs(sim_zero$socs1))    < 1e-12,
+  max(abs(sim_zero$mx2))      < 1e-12,
+  abs(th[["ksyn_irf9_const"]] / th[["kdeg_irf9"]] - th[["irf9c_0"]]) < 1e-4
+)
+
+# Note: in Model 1.pkml, initial STAT1/STAT2/IRF9 concentrations equilibrate
+# rapidly toward the keq-defined nuclear/cytoplasmic partition without
+# triggering any receptor or ISRE activation.
+cat(sprintf(
+  "Unstimulated 48-h max |Mx2| = %.2e nmol/L; basal IRF9c steady state = %.3f nmol/L (t=48h: %.3f nmol/L)\n",
+  max(abs(sim_zero$mx2)),
+  th[["ksyn_irf9_const"]] / th[["kdeg_irf9"]],
+  tail(sim_zero$irf9c, 1)
+))
+```
+
+# Replicate published figures
+
+## Figure 3: In vitro Mx2 time-course at 5 U/mL and 500 U/mL
+
+Kalra et al. (2025) Figure 3 compares model predictions against time-resolved
+`Mx2-Luciferase` luminescence in primary mouse hepatocytes stimulated with
+`5 U/mL` (`0.13 nmol/L`) and `500 U/mL` (`13 nmol/L`) `mu-IFN-alpha-4` over
+`0`-`34.5 h` (experimental means below are computed from the 6 replicates per
+dose in S1 Data sheet `Figure 3`). Because Equation 1 links `Mx2`
+concentration to assay luminescence via an assay-specific proportionality
+constant `Mx2L(t) = rho_Mx2 * Mx2(t)` whose in vitro value is not tabulated
+in S1 Text or `Model 1.pkml` (which carries the in vivo IVIS radiance scale
+factor), a single least-squares proportionality constant `rho_invitro` is
+computed from the Figure 3 mean data and then held fixed to predict the
+out-of-sample Figure 4 dose-response curve.
+
+```{r figure-3}
+# Experimental replicate means from Kalra 2025 S1 Data (sheet "Figure 3")
+obs_fig3 <- tibble::tribble(
+  ~dose_label,   ~ifn_nM, ~time_s,  ~obs_luc,
+  "5 U/mL",      0.13,         0,         0,
+  "5 U/mL",      0.13,     14400,   2663213,
+  "5 U/mL",      0.13,     16200,   2719993,
+  "5 U/mL",      0.13,     27000,   5030145,
+  "5 U/mL",      0.13,     28800,   4937667,
+  "5 U/mL",      0.13,     43200,   5841356,
+  "5 U/mL",      0.13,     68400,   3072408,
+  "5 U/mL",      0.13,     82800,   3306343,
+  "5 U/mL",      0.13,     97200,   2967222,
+  "5 U/mL",      0.13,    100800,   2259834,
+  "5 U/mL",      0.13,    124200,   2403274,
+  "500 U/mL",   13.00,         0,         0,
+  "500 U/mL",   13.00,     14400,  11054090,
+  "500 U/mL",   13.00,     16200,  18108802,
+  "500 U/mL",   13.00,     27000,  27328076,
+  "500 U/mL",   13.00,     28800,  22352758,
+  "500 U/mL",   13.00,     43200,  26567219,
+  "500 U/mL",   13.00,     68400,  24841298,
+  "500 U/mL",   13.00,     82800,  26258124,
+  "500 U/mL",   13.00,     97200,  25492693,
+  "500 U/mL",   13.00,    100800,  20868951,
+  "500 U/mL",   13.00,    124200,  18092889
+)
+
+# Multi-dose event table with disjoint IDs (1 = 5 U/mL, 2 = 500 U/mL)
+t_grid_3 <- sort(unique(c(seq(0, 34.5 * 3600, by = 900), obs_fig3$time_s)))
+ev_fig3 <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 0.13, evid = 1L, cmt = "ifn", dose_label = "5 U/mL"),
+  tibble::tibble(id = 1L, time = t_grid_3, amt = NA_real_, evid = 0L, cmt = "mx2", dose_label = "5 U/mL"),
+  tibble::tibble(id = 2L, time = 0, amt = 13.0, evid = 1L, cmt = "ifn", dose_label = "500 U/mL"),
+  tibble::tibble(id = 2L, time = t_grid_3, amt = NA_real_, evid = 0L, cmt = "mx2", dose_label = "500 U/mL")
+)
+stopifnot(!anyDuplicated(ev_fig3[, c("id", "time", "evid")]))
+
+sim_fig3 <- rxode2::rxSolve(
+  ui, events = ev_fig3, keep = "dose_label",
+  method = "lsoda", rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+# Match observed time points to compute single least-squares luminescence scale
+m3 <- obs_fig3 |>
+  dplyr::left_join(
+    sim_fig3 |> dplyr::select(dose_label, time_s = time, mx2_pred = Cc),
+    by = c("dose_label", "time_s")
+  )
+stopifnot(!anyNA(m3$mx2_pred))
+
+rho_invitro <- sum(m3$mx2_pred * m3$obs_luc) / sum(m3$mx2_pred^2)
+r2_fig3 <- 1 - sum((m3$obs_luc - rho_invitro * m3$mx2_pred)^2) /
+  sum((m3$obs_luc - mean(m3$obs_luc))^2)
+
+# Check quantitative agreement: R^2, Tmax, and 500 U / 5 U peak ratio
+pk3 <- sim_fig3 |>
+  dplyr::group_by(dose_label) |>
+  dplyr::summarise(
+    cmax_nM = max(Cc),
+    tmax_h  = time[which.max(Cc)] / 3600,
+    .groups = "drop"
+  )
+ratio_500_5 <- pk3$cmax_nM[pk3$dose_label == "500 U/mL"] /
+  pk3$cmax_nM[pk3$dose_label == "5 U/mL"]
+
+stopifnot(
+  r2_fig3 > 0.95,
+  pk3$tmax_h[pk3$dose_label == "5 U/mL"] > 7 && pk3$tmax_h[pk3$dose_label == "5 U/mL"] < 12,
+  pk3$tmax_h[pk3$dose_label == "500 U/mL"] > 10 && pk3$tmax_h[pk3$dose_label == "500 U/mL"] < 15,
+  ratio_500_5 > 5.0 && ratio_500_5 < 6.5
+)
+
+cat(sprintf(
+  "Figure 3 fit: rho_invitro = %.4e AU/(nmol/L), R^2 = %.4f, 500U/5U peak ratio = %.2f\n",
+  rho_invitro, r2_fig3, ratio_500_5
+))
+
+ggplot2::ggplot(sim_fig3, ggplot2::aes(x = time / 3600, y = Cc * rho_invitro, color = dose_label)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_point(
+    data = obs_fig3,
+    ggplot2::aes(x = time_s / 3600, y = obs_luc, color = dose_label),
+    size = 2.2
+  ) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Mx2-Luciferase activity (AU)",
+    color = "Stimulus",
+    title = "Figure 3 -- In vitro Mx2 expression time-course in primary mouse hepatocytes",
+    caption = "Replicates Figure 3 of Kalra et al. (2025); points are replicate means from S1 Data."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 4: 24-h dose-response validation
+
+Using the exact same `rho_invitro` scaling factor determined from Figure 3
+(zero refitting), we simulate `Mx2` at `24 h` (`86400 s`) across `0.13` to
+`65 nmol/L` (`5` to `2500 U/mL`) IFN-alpha and compare against the published
+24-h dose-response dataset (S1 Data sheet `Figure 4`).
+
+```{r figure-4}
+obs_fig4 <- tibble::tribble(
+  ~ifn_nM, ~obs_luc,
+   0.13,    4192909,
+   0.26,    6770549,
+   1.30,   13474977,
+   2.60,   16980813,
+   6.50,   19765817,
+  13.00,   25166276,
+  26.00,   26656991,
+  65.00,   29991030
+)
+
+doses_grid <- sort(unique(c(obs_fig4$ifn_nM, seq(0.1, 65, length.out = 40))))
+ev_fig4 <- dplyr::bind_rows(lapply(seq_along(doses_grid), function(i) {
+  d <- doses_grid[i]
+  dplyr::bind_rows(
+    tibble::tibble(id = i, time = 0, amt = d, evid = 1L, cmt = "ifn", ifn_nM = d),
+    tibble::tibble(id = i, time = c(0, 86400), amt = NA_real_, evid = 0L, cmt = "mx2", ifn_nM = d)
+  )
+}))
+stopifnot(!anyDuplicated(ev_fig4[, c("id", "time", "evid")]))
+
+sim_fig4 <- rxode2::rxSolve(
+  ui, events = ev_fig4, keep = "ifn_nM",
+  method = "lsoda", rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 86400) |>
+  dplyr::arrange(ifn_nM)
+
+m4 <- obs_fig4 |>
+  dplyr::left_join(sim_fig4 |> dplyr::select(ifn_nM, mx2_24h = Cc), by = "ifn_nM")
+stopifnot(!anyNA(m4$mx2_24h))
+
+r2_fig4 <- 1 - sum((m4$obs_luc - rho_invitro * m4$mx2_24h)^2) /
+  sum((m4$obs_luc - mean(m4$obs_luc))^2)
+
+# Verify strictly increasing dose-response saturation and good out-of-sample R^2
+stopifnot(
+  all(diff(sim_fig4$Cc) > 0),
+  r2_fig4 > 0.85
+)
+
+cat(sprintf("Figure 4 out-of-sample 24-h dose-response R^2 = %.4f\n", r2_fig4))
+
+ggplot2::ggplot(sim_fig4, ggplot2::aes(x = ifn_nM, y = Cc * rho_invitro)) +
+  ggplot2::geom_line(color = "#3b82f6", linewidth = 0.9) +
+  ggplot2::geom_point(data = obs_fig4, ggplot2::aes(x = ifn_nM, y = obs_luc), size = 2.2) +
+  ggplot2::scale_y_log10(limits = c(1e6, 1e8)) +
+  ggplot2::labs(
+    x = "IFN-alpha concentration (nmol/L)",
+    y = "Mx2-Luciferase activity at 24 h (AU)",
+    title = "Figure 4 -- 24-h dose-response in primary mouse hepatocytes",
+    caption = "Replicates Figure 4 of Kalra et al. (2025); points are replicate means from S1 Data."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 7 (in vitro arm): 48-h pathway signalling at 1.39 nmol/L
+
+For the in vitro vs. in vivo comparison in Figure 7, Kalra et al. (2025)
+stimulated the cellular model with `1.39 nmol/L` IFN-alpha (matching the
+predicted peak liver interstitial concentration after `2000 U` IV in mice)
+and tracked four absolute concentration profiles (`nmol/L`) over `48 h`:
+free `ifn`, activated receptor complex (`rec_act`), `socs1`, and `mx2`.
+
+```{r figure-7}
+ev_fig7 <- rxode2::et(amt = 1.39, cmt = "ifn") |>
+  rxode2::et(seq(0, 48 * 3600, by = 600))
+
+sim_fig7 <- rxode2::rxSolve(
+  ui, events = ev_fig7, method = "lsoda", rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify Figure 7 in vitro dashed-curve magnitudes:
+# IFN decays from 1.39 nM to ~6e-4 nM at 48 h; RecAct peaks ~7.6e-4 nM; SOCS1 peaks ~3.1e-2 nM
+stopifnot(
+  tail(sim_fig7$ifn, 1) > 1e-4 && tail(sim_fig7$ifn, 1) < 2e-3,
+  max(sim_fig7$rec_act) > 4e-4 && max(sim_fig7$rec_act) < 2e-3,
+  max(sim_fig7$socs1)   > 1e-2 && max(sim_fig7$socs1)   < 1e-1
+)
+
+fig7_long <- sim_fig7 |>
+  dplyr::slice(-1L) |>
+  dplyr::transmute(
+    time_h = time / 3600,
+    `IFN-alpha` = ifn,
+    `Activated receptor complex` = rec_act,
+    `SOCS1` = socs1,
+    `Mx2 (Model 1)` = mx2
+  ) |>
+  tidyr::pivot_longer(-time_h, names_to = "species", values_to = "conc_nM") |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("IFN-alpha", "Activated receptor complex", "SOCS1", "Mx2 (Model 1)")
+    )
+  )
+
+ggplot2::ggplot(fig7_long, ggplot2::aes(x = time_h, y = pmax(conc_nM, 1e-8))) +
+  ggplot2::geom_line(linetype = "dashed", color = "#3b82f6", linewidth = 0.85) +
+  ggplot2::facet_wrap(~species, scales = "free_y", ncol = 2) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Concentration (nmol/L)",
+    title = "Figure 7 (in vitro arm) -- 48-h JAK/STAT pathway response to 1.39 nmol/L IFN-alpha",
+    caption = "Replicates the dashed in vitro profiles of Figure 7 of Kalra et al. (2025) for Model 1."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Ensemble invariance across Models 1-10 (S1 Text Table B)
+
+S1 Text Table B reports a 10-member model ensemble (`Models 1`-`10`) that
+shares identical upstream JAK/STAT kinetics (`R2`-`R11`, `R14`-`R15`,
+`R17`-`R23`) and differs only in the `Mx2` transcription/degradation/translation
+parameters (`R12`, `R13`, `R16`; plus `R1` in Model 5). Below we verify that
+the steady-state gain `G = (k_tx_mx2 * kact_mx2) / (kdeg_mrna_mx2 * kdeg_mx2)`
+varies over `~1615`-fold across Models 1-10 while its product with the
+deposited `Luciferase Scalefactor` (`Model 1.pkml`-`Model 10.pkml`) is
+constant to `< 0.5%`, explaining why all 10 ensemble curves coincide on the
+`Mx2-Luciferase` axis (S1 Text Figs B and C).
+
+```{r ensemble-check}
+ens_tbl <- tibble::tribble(
+  ~model, ~kdeg_ifn, ~k_tx_mx2,  ~kdeg_mrna_mx2, ~kact_mx2, ~kdeg_mx2, ~scale_pkml,
+   1L,    1.001e-5,  0.0466707,  0.000116141,    4.866e-5,  1.506e-5,  2.565550e12,
+   2L,    1.001e-5,  0.0204363,  1.506e-5,       1.000e-5,  0.0001161, 2.850534e13,
+   3L,    1.001e-5,  0.1522500,  0.000116135,    1.005e-5,  1.506e-5,  3.806649e12,
+   4L,    1.001e-5,  0.0106633,  1.506e-5,       0.01140,   0.0001161, 4.794119e10,
+   5L,    1.160e-4,  0.0085771,  0.000116150,    0.03448,   1.506e-5,  1.969401e10,
+   6L,    1.001e-5,  2.9207800,  1.506e-5,       0.0001129, 0.0001161, 1.767246e10,
+   7L,    1.001e-5,  7.8845100,  0.000116128,    1.010e-5,  1.506e-5,  7.314189e10,
+   8L,    1.001e-5,  0.0138333,  0.000116141,    0.005023,  1.506e-5,  8.384656e10,
+   9L,    1.001e-5,  0.0506985,  1.506e-5,       0.005373,  0.0001161, 2.138724e10,
+  10L,    1.001e-5,  0.0072353,  1.506e-5,       0.02479,   0.0001161, 3.248628e10
+) |>
+  dplyr::mutate(
+    gain = (k_tx_mx2 * kact_mx2) / (kdeg_mrna_mx2 * kdeg_mx2),
+    product_gain_scale = gain * scale_pkml
+  )
+
+cv_prod <- sd(ens_tbl$product_gain_scale) / mean(ens_tbl$product_gain_scale)
+stopifnot(cv_prod < 0.01)
+
+ens_tbl |>
+  dplyr::transmute(
+    Model = model,
+    `k_tx_mx2 (1/s)` = signif(k_tx_mx2, 4),
+    `kdeg_mrna_mx2 (1/s)` = signif(kdeg_mrna_mx2, 4),
+    `kact_mx2 (1/s)` = signif(kact_mx2, 4),
+    `kdeg_mx2 (1/s)` = signif(kdeg_mx2, 4),
+    `Gain G (unitless)` = signif(gain, 4),
+    `G * scale_pkml` = sprintf("%.3e", product_gain_scale)
+  ) |>
+  knitr::kable(caption = "Ensemble Models 1-10 (S1 Text Table B and Model 1-10.pkml): gain x scale invariance (CV < 0.5%).")
+```
+
+# PKNCA summary of simulated Mx2 response
+
+As a standardized quantitative summary of the deterministic `Mx2` profiles
+from Figure 3 (`5 U/mL` vs. `500 U/mL` over `0`-`34.5 h`), we compute `Cmax`,
+`Tmax`, and `AUC0-34.5h` with `PKNCA` (in `nmol/L` and `h`):
+
+```{r pknca}
+sim_nca <- sim_fig3 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(
+    id        = id,
+    treatment = dose_label,
+    time      = time / 3600,
+    Cc        = pmax(Cc, 0)
+  )
+
+# Ensure every subject has a time = 0 row
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- tibble::tibble(
+  id        = c(1L, 2L),
+  treatment = c("5 U/mL", "500 U/mL"),
+  time      = c(0, 0),
+  amt       = c(0.13, 13.0)
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start   = 0,
+  end     = 34.5,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_res$result |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    cmax    = round(cmax, 4),
+    tmax    = round(tmax, 2),
+    auclast = round(auclast, 3)
+  ) |>
+  dplyr::rename(
+    "IFN-alpha stimulus"   = treatment,
+    "Mx2 Cmax (nmol/L)"    = cmax,
+    "Mx2 Tmax (h)"         = tmax,
+    "Mx2 AUC0-34.5h (nmol*h/L)" = auclast
+  ) |>
+  knitr::kable(caption = "PKNCA summary of simulated cytoplasmic Mx2 exposure (Model 1).")
+```
+
+# Assumptions and deviations
+
+* **Scope (cellular PD layer vs. whole-body PK-Sim PBPK).** Kalra et al.
+  (2025) couple the cellular JAK/STAT pathway (`R1`-`R23`) to a 23-organ
+  whole-body mouse protein PBPK model constructed in PK-Sim v7.0/7.2 and
+  MoBi v6.3.2/7.2. Because PK-Sim's internal whole-body physiological and
+  two-pore/FcRn transport equations are not written out in the publication,
+  only the self-contained primary mouse hepatocyte JAK/STAT QSP model
+  (`R1`-`R23`) is packaged here.
+* **Paper text vs. published MoBi code (`Model 1.pkml`).** Where S1 Text
+  Table A and the authors' published `Model 1.pkml` disagree, the published
+  code is followed:
+  1. `R5`-`R7` (`Rec2 Binding`, `Rec1 Binding`, `ISGF-3c complex building`)
+     are printed as `k1 * S` in S1 Text Table A; `Model 1.pkml` and Table B's
+     second-order units (`L/(nmol*s)`) confirm `k1 * S1 * S2`.
+  2. `R10` (`Transcription` of IRF9 mRNA) is printed as `k1 * M` in S1 Text
+     Table A; `Model 1.pkml` and Table B (`k` in `nmol/(L*s)`, `Ka` in
+     `nmol/L`) confirm Michaelis-Menten kinetics
+     `vmax_tx_irf9 * isre_occ / (isre_occ + ka_tx_irf9)`.
+  3. `R14` (`IRF9c synthesis`) is printed as `(k_const + k_act) * M - P * IRF9_deg`
+     in S1 Text Table A; `Model 1.pkml` and dimensional consistency confirm
+     `ksyn_irf9_const + kact_irf9 * mrna_irf9 - kdeg_irf9 * irf9c`.
+  4. Full-precision kinetic constants from `Model 1.pkml` (converted from
+     MoBi internal base units `min` and `umol/L` to `s` and `nmol/L`) are
+     stored in `ini()`; every value agrees with S1 Text Table B Model 1 to
+     its printed significant digits.
+* **Initial concentrations and hepatocyte volumes from `Model 1.pkml`.**
+  S1 Text Table B omits species initial concentrations and compartment
+  volumes; S1 Text Table D reports only `IFNAR1 = 0.17351 nmol/L` and
+  `IFNAR2 = 0.463956 nmol/L`. The remaining 7 non-zero initial concentrations
+  (`stat1c_0`, `stat2c_0`, `irf9c_0`, `stat1n_0`, `stat2n_0`, `irf9n_0`,
+  `isre_open_0`) and mouse liver hepatocyte volumes (`v_cell = 0.0004693 L`,
+  `v_nuc = 0.0001033 L`, from the zonated Pericentral liver compartment) were
+  read directly from `Model 1.pkml`.
+* **Ensemble selection and luciferase scaling.** Model 1 of the 10-member
+  ensemble (S1 Text Table B) is packaged as the representative
+  parameterization; all 10 models produce equivalent scaled `Mx2-Luciferase`
+  predictions (see the ensemble invariance table above). Because the in vitro
+  luminometer proportionality constant `rho_Mx2` (Equation 1) is assay-specific
+  and unreported, the model outputs cytoplasmic `Mx2` concentration directly
+  in `nmol/L` (`Cc <- mx2`).
+* **Literature erratum check.** EuropePMC was queried on 2026-12-22 for DOI
+  `10.1371/journal.pcbi.1013509` (PMID `40997098`); no published erratum or
+  corrigendum notice was found.
