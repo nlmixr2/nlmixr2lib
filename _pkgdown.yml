@@ -2156,6 +2156,8 @@ navbar:
         href: articles/Lakshminarayana_2015_spiroindolones.html
       - text: "Ciprofloxacin (Abdulla 2020)"
         href: articles/Abdulla_2020_ciprofloxacin.html
+      - text: "Ciprofloxacin (Alexandre 2025)"
+        href: articles/Alexandre_2025_delafloxacin_ciprofloxacin.html
       - text: "Ciprofloxacin (Alihodzic 2022)"
         href: articles/Alihodzic_2022_ciprofloxacin.html
       - text: "Ciprofloxacin (Guo 2022)"
@@ -2688,6 +2690,8 @@ navbar:
         href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
       - text: "Deha rat pbpk (Yang 2026)"
         href: articles/Yang_2026_deha.html
+      - text: "Delafloxacin (Alexandre 2025)"
+        href: articles/Alexandre_2025_delafloxacin_ciprofloxacin.html
       - text: "Delafloxacin (Lv 2024)"
         href: articles/Lv_2024_delafloxacin.html
       - text: "Delamanid (Sasaki 2022)"
@@ -11597,6 +11601,7 @@ articles:
   - articles/AlZubaydi_2024_gabapentin
   - articles/AlZubi_2020_doxorubicin_implant
   - articles/Alabdulkarim_2026_amikacin
+  - articles/Alexandre_2025_delafloxacin_ciprofloxacin
   - articles/AlfoseaCuadrado_2024_reserpine_rat
   - articles/Algera_2021_fentanyl
   - articles/Alghamdi_2019_cycloserine
