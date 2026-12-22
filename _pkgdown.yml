@@ -3492,6 +3492,8 @@ navbar:
         href: articles/Li_2017_enrofloxacin_chicken.html
       - text: "Enrofloxacin ciprofloxacin cat (Foster 2023)"
         href: articles/Foster_2023_enrofloxacin_cat.html
+      - text: "Enrofloxacin ciprofloxacin goat (Ambros 2025)"
+        href: articles/Ambros_2025_enrofloxacin_ciprofloxacin_goat.html
       - text: "Enrofloxacin isf dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
       - text: "Enrofloxacin largemouthBass iv (Xu 2025)"
@@ -11626,6 +11628,7 @@ articles:
   - articles/Alvarez_2022_hydroxychloroquine
   - articles/Amajor_2026_cefepime
   - articles/Ambery_2015_batefenterol
+  - articles/Ambros_2025_enrofloxacin_ciprofloxacin_goat
   - articles/Amice_2021_nicotine_pbpk
   - articles/An_2012_mitoxantrone_pbpk
   - articles/An_2025_rosuvastatin_ezetimibe
