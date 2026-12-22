@@ -8100,6 +8100,8 @@ navbar:
         href: articles/Carter_2020_pitavastatin_eltrombopag.html
       - text: "Pixavir (Yang 2026)"
         href: articles/Yang_2026_pixavir.html
+      - text: "PlasmalyteA cat (Yang 2025)"
+        href: articles/Yang_2025_plasmalyteA_tetrastarch_cat.html
       - text: "Plazomicin (Trang 2019)"
         href: articles/Trang_2019_plazomicin.html
       - text: "Plozalizumab cyno (Saravanakumar 2026)"
@@ -10172,6 +10174,8 @@ navbar:
         href: articles/Qian_2025_tetrahydrocannabinol.html
       - text: "Tetrahydrocannabinol (Storgaard 2026)"
         href: articles/Storgaard_2026_tetrahydrocannabinol.html
+      - text: "Tetrastarch cat (Yang 2025)"
+        href: articles/Yang_2025_plasmalyteA_tetrastarch_cat.html
       - text: "Tezacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Tezacaftor (Vonk 2025)"
@@ -14983,6 +14987,7 @@ articles:
   - articles/Yang_2025_iruplinalkib
   - articles/Yang_2025_matrine_pig_pbpk
   - articles/Yang_2025_osimertinib
+  - articles/Yang_2025_plasmalyteA_tetrastarch_cat
   - articles/Yang_2025_polymyxinB
   - articles/Yang_2025_rifampicin
   - articles/Yang_2025_venetoclax
