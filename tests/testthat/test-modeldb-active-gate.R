@@ -173,15 +173,14 @@ activeGateStateResponse <- function(pieces, gate) {
   for (cv in ui$allCovs) {
     dat[[cv]] <- activeGateCovariateValue(cv)
   }
-  # An `eta ~ variance | OCC` random effect needs a subject column and its
-  # nesting column, which `ui$allCovs` does not list. rxSolve() cannot solve a
-  # table with a single level of the nesting column (even after zeroRe()), so
-  # the subject gets two occasions.
-  nesting <- setdiff(stats::na.omit(unique(ui$iniDf$condition)), "id")
-  if (length(nesting)) {
+  # An `eta ~ variance | OCC` random effect needs a subject column and two
+  # levels of its grouping column, which `ui$allCovs` does not list; see
+  # .probeGroupingVars() in helper-solveProbe.R.
+  grp <- .probeGroupingVars(ui)
+  if (length(grp)) {
     dat$id <- 1L
-    for (nm in nesting) {
-      dat[[nm]] <- ifelse(dat$time < 12, 1L, 2L)
+    for (g in grp) {
+      dat[[g]] <- ifelse(dat$time < 12, 1L, 2L)
     }
   }
   solveAt <- function(value) {
