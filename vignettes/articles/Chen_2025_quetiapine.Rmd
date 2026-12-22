@@ -1,0 +1,634 @@
+---
+title: "Quetiapine in depression with paroxetine or fluvoxamine (Chen 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Quetiapine in depression with paroxetine or fluvoxamine (Chen 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Chen_2025_quetiapine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.2147/DDDT.S538856>
+
+Chen and colleagues built a one-compartment population PK model for oral
+quetiapine from routine therapeutic-drug-monitoring concentrations in 64
+Chinese patients with depression, to look for drug-drug interactions among the
+21 concomitant medications in their records. Two were retained, both on
+apparent clearance: paroxetine (CL/F down 46.0%, attributed to CYP2D6
+inhibition) and fluvoxamine (down 51.8%, attributed to CYP3A4 inhibition).
+Body weight enters through fixed allometric exponents. The model was then used
+in a Monte Carlo simulation to recommend weight-based starting doses for each
+of the four co-medication combinations, aiming for quetiapine concentrations of
+100-500 ng/mL.
+
+# Population
+
+The analysis used 64 patients with depression treated at a single centre
+(Xuzhou Oriental Hospital, Jiangsu, China) between March 2021 and January 2024.
+Baseline characteristics (Table 1 of the source) were: 24 men / 40 women; age
+mean 23.29 years (SD 13.79), median 17.05, range 12.05-65.29, so more than half
+were adolescents; body weight mean 65.35 kg (SD 16.63), median 65.00, range
+39-117. Concomitant medications are Table 2: 5 patients took paroxetine and 4
+took fluvoxamine; the most common co-medications were sertraline (34),
+clonazepam (29) and lithium (19).
+
+The paper reports neither the administered doses nor the sampling times, the
+assay or the matrix.
+
+```{r population}
+str(ui$population, max.level = 1)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg) | 141 L/h | Table 3 and Equation (vi); bootstrap median 118 [10, 166] |
+| `lvc` (V/F at 70 kg) | 1460 L | Table 3 and Equation (vii); bootstrap median 1060 [23, 2468] |
+| `lka` (absorption rate constant) | 1.46 1/h, **fixed** | Table 3 "1.46 (fixed)"; Methods, Modeling, citing reference 38 (Zheng 2024) |
+| `e_wt_cl` (allometric exponent, CL/F) | 0.75, **fixed** | Methods, Equation (iii), citing Anderson & Holford 2008; Equation (vi) |
+| `e_wt_vc` (allometric exponent, V/F) | 1, **fixed** | Methods, Equation (iii); Equation (vii) |
+| `e_par_cl` (paroxetine on CL/F) | -0.460 | Table 3 (theta_PAR) and Equation (vi) `(1 - 0.460 x PAR)`; bootstrap median -0.322 [-0.637, -0.090] |
+| `e_fluvox_cl` (fluvoxamine on CL/F) | -0.518 | Table 3 (theta_FLU) and Equation (vi) `(1 - 0.518 x FLU)`; bootstrap median -0.350 [-0.748, -0.034] |
+| `etalcl` (IIV on CL/F) | 0.322 as an **SD** (variance 0.322^2) | Table 3 (omega_CL/F); bootstrap median 0.198 [0.058, 0.401]; scale settled in Check 2 |
+| `propSd` (proportional residual error) | 0.365 | Table 3 (sigma_1, "proportional error"); bootstrap median 0.358 [0.236, 0.462] |
+| `addSd` (additive residual error) | 15.199 ng/mL | Table 3 (sigma_2, "additive error"); bootstrap median 12.787 [0.080, 31.819] |
+| Structural model: 1-compartment, first-order oral absorption | n/a | Methods, Modeling (CL/F, V/F and Ka) |
+| IIV form `D_i = TV(D) * exp(eta_i)` | n/a | Methods, Equation (i) |
+| Residual form `G_i = J_i + J_i * eps_1 + eps_2` | n/a | Methods, Equation (ii) |
+| Reference weight 70 kg | n/a | Methods, Equation (iii) |
+| Categorical covariate form `P_i = TV(P) * (1 + theta * Q_i)` | n/a | Methods, Equation (v) |
+| PAR / FLU = 1 when co-administered, else 0 | n/a | Results, text after Equation (vii) |
+| Covariate screening (21 co-medications, stepwise) | n/a | Supplementary Table S1 |
+| Simulation: 1-28 mg/kg/day, 40-120 kg, target 100-500 ng/mL | n/a | Methods, Simulation |
+
+The equations are images in the article; the values above were read from the
+typeset equations and cross-checked against Table 3.
+
+# Simulation design
+
+The Methods give the dose levels (1, 4, 8, 12, 16, 20, 24 and 28 mg/kg/day),
+the weights (40-120 kg), the four co-medication cases and the target window,
+but not the dosing frequency or when the simulated concentration was read.
+The simulation below follows the convention of the same group's other
+therapeutic-drug-monitoring analyses (for example `Cao_2026_tacrolimus`): the
+daily dose is split into two equal doses every 12 h and the concentration is
+read 11.5 h after the 6th dose, i.e. 30 minutes before the 7th. Check 2 shows
+that only this combination reproduces the published figures.
+
+Because the model has a single random effect (`etalcl`), the between-subject
+distribution is represented by a deterministic lattice of 200 equally spaced
+normal quantiles rather than by random draws, so every number in this vignette
+is identical on every machine. The model is linear in dose, so each weight and
+co-medication case is solved once at 1 mg/kg/day and the concentrations are
+scaled by the dose.
+
+```{r cohort}
+n_lattice <- 200L
+omega_sd <- 0.322 # Table 3, read as a standard deviation (see Check 2)
+z_grid <- stats::qnorm((seq_len(n_lattice) - 0.5) / n_lattice)
+
+cases <- tibble::tribble(
+  ~case, ~CONMED_PAROXETINE, ~CONMED_FLUVOXAMINE,
+  "(a) neither", 0L, 0L,
+  "(b) paroxetine", 1L, 0L,
+  "(c) fluvoxamine", 0L, 1L,
+  "(d) both", 1L, 1L
+)
+cases$case <- factor(cases$case, levels = cases$case)
+weights <- c(40, 60, 80, 100, 120)
+doses <- c(1, 4, 8, 12, 16, 20, 24, 28) # mg/kg/day
+
+strata <- tidyr::expand_grid(cases, WT = weights) |>
+  dplyr::mutate(stratum = dplyr::row_number())
+
+# Concentrations are read 0.5 h before the 7th dose (the paper's figures) and,
+# for comparison, 0.5 h before the 21st dose (steady state for every case).
+t_obs <- c(sixth = 5 * 12 + 11.5, steady = 19 * 12 + 11.5)
+
+make_events <- function(st, eta_sd) {
+  s <- strata[st, ]
+  ids <- (st - 1L) * n_lattice + seq_len(n_lattice)
+  dose <- tibble::tibble(
+    id = ids, time = 0, evid = 1L, amt = s$WT * 1 / 2, ii = 12, addl = 19L,
+    cmt = "depot"
+  )
+  # Observation on the ODE state `central`; Cc is returned alongside it.
+  obs <- tidyr::expand_grid(id = ids, time = unname(t_obs)) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, ii = 0, addl = 0L, cmt = "central")
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::mutate(
+      stratum = st, WT = s$WT,
+      CONMED_PAROXETINE = s$CONMED_PAROXETINE,
+      CONMED_FLUVOXAMINE = s$CONMED_FLUVOXAMINE,
+      etalcl = z_grid[match(id, ids)] * eta_sd
+    )
+}
+
+build_events <- function(eta_sd) {
+  dplyr::bind_rows(lapply(seq_len(nrow(strata)), make_events, eta_sd = eta_sd)) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_conc <- function(eta_sd) {
+  ev <- build_events(eta_sd)
+  stopifnot(dplyr::n_distinct(ev$id) == nrow(strata) * n_lattice)
+  out <- suppressWarnings(rxode2::rxSolve(
+    mod,
+    events = ev, omega = NA, returnType = "data.frame", keep = "stratum"
+  ))
+  out |>
+    dplyr::filter(time %in% t_obs) |>
+    dplyr::mutate(when = names(t_obs)[match(time, t_obs)]) |>
+    dplyr::select(id, stratum, when, cl, conc_per_mgkgday = Cc)
+}
+```
+
+```{r simulate}
+c1 <- solve_conc(omega_sd)
+stopifnot(
+  nrow(c1) == nrow(strata) * n_lattice * length(t_obs),
+  !anyNA(c1$conc_per_mgkgday)
+)
+
+scale_doses <- function(c1) {
+  tidyr::expand_grid(c1, dose = doses) |>
+    dplyr::mutate(Cc = conc_per_mgkgday * dose) |>
+    dplyr::left_join(strata, by = "stratum")
+}
+conc <- scale_doses(c1)
+```
+
+# Check 1 -- clearance ratios
+
+The Abstract and Results summarise the interaction as typical CL/F ratios of
+about 1.00 : 0.54 : 0.48 : 0.26 for neither drug, paroxetine, fluvoxamine and
+both.
+
+```{r cl-ratio}
+cl_ratio <- c1 |>
+  dplyr::filter(when == "sixth") |>
+  dplyr::left_join(strata, by = "stratum") |>
+  dplyr::filter(WT == 80) |>
+  dplyr::group_by(case) |>
+  dplyr::summarise(cl_typical = stats::median(cl), .groups = "drop") |>
+  dplyr::mutate(
+    ratio_model = cl_typical / cl_typical[1],
+    ratio_published = c(1.00, 0.54, 0.48, 0.26)
+  )
+cl_ratio |>
+  dplyr::rename(
+    "Case" = case, "Median CL/F at 80 kg (L/h)" = cl_typical,
+    "Ratio (model)" = ratio_model, "Ratio (published)" = ratio_published
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(max(abs(cl_ratio$ratio_model - cl_ratio$ratio_published)) < 0.006)
+```
+
+# Check 2 -- target attainment and upper-limit exceedance (Figures 7 and 8)
+
+The paper's primary endpoint is the probability that the simulated
+concentration lies in the 100-500 ng/mL window (Figure 7); the secondary one
+is the probability that it exceeds 500 ng/mL (Figure 8). Both are plotted
+against weight for every dose and co-medication case. The published values
+below were read from the figures by the maintainers (precision about 1
+percentage point; Figure 8's zoomed insets give the small values to about 0.2
+points); the paper simulated 1,000 patients per scenario, so its own Monte
+Carlo error is up to about 1.6 points.
+
+```{r published}
+# Rows: dose (mg/kg/day); columns: body weight 40, 60, 80, 100, 120 kg.
+fig7 <- list(
+  `(a) neither` = rbind(
+    c(0, 0, 0, 0, 0), c(3, 6, 8, 10, 14), c(32, 45, 54, 60, 66),
+    c(61, 73, 80, 84, 87), c(78, 84, 87, 89, 89), c(83, 86, 87, 86, 84),
+    c(85, 83, 80, 77, 74), c(84, 78, 72, 66, 63)
+  ),
+  `(b) paroxetine` = rbind(
+    c(0, 0, 0, 0, 0), c(48, 61, 70, 76, 80), c(93, 96, 97, 97, 97),
+    c(92, 87, 82, 78, 74), c(74, 62, 54, 47, 42), c(52, 40, 31, 25, 21),
+    c(34, 23, 17, 13, 11), c(22, 15, 11, 8, 7)
+  ),
+  `(c) fluvoxamine` = rbind(
+    c(0, 0, 0, 0, 0), c(63, 74, 81, 85, 88), c(96, 97, 97, 96, 94),
+    c(86, 78, 72, 65, 60), c(61, 48, 40, 33, 27), c(37, 26, 20, 15, 12),
+    c(22, 15, 10, 8, 6), c(14, 9, 6, 4, 3)
+  ),
+  `(d) both` = rbind(
+    c(0, 0, 0, 0, 0), c(99, 99.5, 99.5, 99.8, 99.8), c(75, 63, 55, 48, 42),
+    c(20, 13, 9, 7, 5), c(5, 2, 1, 1, 0), c(0, 0, 0, 0, 0),
+    c(0, 0, 0, 0, 0), c(0, 0, 0, 0, 0)
+  )
+)
+fig8 <- list(
+  `(a) neither` = rbind(
+    c(0, 0, 0, 0, 0), c(0, 0, 0, 0, 0), c(0, 0, 0, 0, 0),
+    c(0.1, 0.2, 0.2, 0.6, 1.1), c(0.8, 2.0, 2.6, 3.9, 5.2),
+    c(2.8, 5.9, 7.5, 9.8, 13.5), c(6.6, 10.5, 16.5, 20, 24.5),
+    c(11, 19, 25.5, 32, 37)
+  ),
+  `(b) paroxetine` = rbind(
+    c(0, 0, 0, 0, 0), c(0, 0, 0, 0, 0), c(0.2, 0.8, 1.6, 2.0, 2.3),
+    c(7.3, 12.5, 18, 22.5, 26), c(26, 38, 46, 53.5, 58.5),
+    c(47.5, 60.5, 69.5, 75.5, 79.5), c(66, 77, 82, 86, 89),
+    c(77.5, 85, 89.5, 92, 93.5)
+  ),
+  `(c) fluvoxamine` = rbind(
+    c(0, 0, 0, 0, 0), c(0, 0, 0, 0, 0), c(0.8, 1.8, 2.4, 3.7, 5.1),
+    c(14, 21.5, 28.5, 35.5, 40), c(39, 52, 60.5, 67.5, 73),
+    c(62.5, 74, 80.5, 85, 87.5), c(78, 85.5, 90, 92.5, 94),
+    c(86, 91.5, 94, 96, 97.5)
+  ),
+  `(d) both` = rbind(
+    c(0, 0, 0, 0, 0), c(0, 0, 0, 0, 0), c(25.5, 36.5, 45, 52, 57.5),
+    c(80, 86.5, 90.5, 93, 95), c(95, 97.5, 98.5, 99, 99.5),
+    c(99.5, 99.8, 99.9, 100, 100), c(100, 100, 100, 100, 100),
+    c(100, 100, 100, 100, 100)
+  )
+)
+
+to_long <- function(lst, value) {
+  dplyr::bind_rows(lapply(names(lst), function(cs) {
+    m <- lst[[cs]]
+    tidyr::expand_grid(dose = doses, WT = weights) |>
+      dplyr::mutate(case = cs, !!value := as.vector(t(m)))
+  }))
+}
+published <- dplyr::full_join(
+  to_long(fig7, "pta_published"), to_long(fig8, "over_published"),
+  by = c("case", "dose", "WT")
+) |>
+  dplyr::mutate(case = factor(case, levels = levels(cases$case)))
+stopifnot(nrow(published) == 4 * length(doses) * length(weights))
+```
+
+```{r pta}
+summarise_pta <- function(conc, at = "sixth") {
+  conc |>
+    dplyr::filter(when == at) |>
+    dplyr::group_by(case, WT, dose) |>
+    dplyr::summarise(
+      pta_model = 100 * mean(Cc >= 100 & Cc <= 500),
+      over_model = 100 * mean(Cc > 500),
+      .groups = "drop"
+    ) |>
+    dplyr::left_join(published, by = c("case", "WT", "dose")) |>
+    dplyr::mutate(
+      pta_diff = pta_model - pta_published,
+      over_diff = over_model - over_published
+    )
+}
+pta <- summarise_pta(conc)
+
+pta |>
+  dplyr::select(case, dose, WT, pta_model) |>
+  tidyr::pivot_wider(names_from = WT, values_from = pta_model) |>
+  dplyr::rename("Case" = case, "Dose (mg/kg/day)" = dose) |>
+  knitr::kable(digits = 1, caption = "Model probability (%) of 100-500 ng/mL, by body weight (kg).")
+
+knitr::kable(
+  tibble::tibble(
+    Figure = c("Figure 7 (100-500 ng/mL)", "Figure 8 (> 500 ng/mL)"),
+    `Median abs. difference` = c(stats::median(abs(pta$pta_diff)), stats::median(abs(pta$over_diff))),
+    `90th percentile abs. difference` = c(
+      stats::quantile(abs(pta$pta_diff), 0.9), stats::quantile(abs(pta$over_diff), 0.9)
+    ),
+    `Max abs. difference` = c(max(abs(pta$pta_diff)), max(abs(pta$over_diff)))
+  ),
+  digits = 1,
+  caption = "Model vs published probabilities over all 160 dose-weight-case cells (percentage points)."
+)
+```
+
+```{r pta-gate}
+stopifnot(
+  # Structural: a mis-transcribed CL/F, V/F, interaction coefficient, exponent
+  # or regimen moves the curves by tens of points.
+  stats::median(abs(pta$pta_diff)) < 1.5,
+  stats::median(abs(pta$over_diff)) < 1,
+  # Envelope: published values are digitised and carry Monte Carlo error.
+  stats::quantile(abs(pta$pta_diff), 0.9) < 3.5,
+  stats::quantile(abs(pta$over_diff), 0.9) < 3.5,
+  max(abs(pta$pta_diff)) < 6,
+  max(abs(pta$over_diff)) < 6
+)
+```
+
+```{r figure-7, fig.height = 6, fig.cap = "Replicates Figure 7 of Chen 2025: probability of a quetiapine concentration of 100-500 ng/mL. Lines: model; points: values read from the published figure."}
+pta |>
+  ggplot(aes(WT, pta_model, colour = factor(dose))) +
+  geom_line() +
+  geom_point(aes(y = pta_published), shape = 1) +
+  facet_wrap(~case) +
+  labs(
+    x = "Body weight (kg)", y = "Probability of 100-500 ng/mL (%)",
+    colour = "Dose (mg/kg/day)"
+  )
+```
+
+```{r figure-8, fig.height = 6, fig.cap = "Replicates Figure 8 of Chen 2025: probability of a quetiapine concentration above 500 ng/mL. Lines: model; points: values read from the published figure."}
+pta |>
+  ggplot(aes(WT, over_model, colour = factor(dose))) +
+  geom_line() +
+  geom_point(aes(y = over_published), shape = 1) +
+  facet_wrap(~case) +
+  labs(
+    x = "Body weight (kg)", y = "Probability of > 500 ng/mL (%)",
+    colour = "Dose (mg/kg/day)"
+  )
+```
+
+## Which reading of Table 3, and which simulated concentration
+
+Table 3 prints `omega_CL/F = 0.322`, `sigma_1 = 0.365` and `sigma_2 = 15.199`
+without saying whether they are standard deviations or variances, and the
+Methods do not say whether the published probabilities include residual error
+or when the simulated concentration was read. The readings below make
+different predictions, so each is scored against Figure 7. Residual error is
+added analytically (normal, with SD `sqrt((propSd * C)^2 + addSd^2)`), which
+keeps the comparison deterministic.
+
+```{r scale-check}
+pta_resid <- function(conc, prop_sd, add_sd) {
+  conc |>
+    dplyr::filter(when == "sixth") |>
+    dplyr::mutate(sd = sqrt((prop_sd * Cc)^2 + add_sd^2)) |>
+    dplyr::group_by(case, WT, dose) |>
+    dplyr::summarise(
+      pta_model = 100 * mean(stats::pnorm((500 - Cc) / sd) - stats::pnorm((100 - Cc) / sd)),
+      .groups = "drop"
+    ) |>
+    dplyr::left_join(published, by = c("case", "WT", "dose")) |>
+    dplyr::mutate(pta_diff = pta_model - pta_published)
+}
+conc_var <- scale_doses(solve_conc(sqrt(0.322)))
+
+score <- function(p) {
+  tibble::tibble(
+    median_abs = stats::median(abs(p$pta_diff)),
+    mean_abs = mean(abs(p$pta_diff)),
+    max_abs = max(abs(p$pta_diff))
+  )
+}
+variants <- dplyr::bind_rows(
+  `omega SD, 0.5 h before 7th dose, no residual error (packaged)` = score(pta),
+  `omega SD, steady state, no residual error` = score(summarise_pta(conc, "steady")),
+  `omega SD, residual SDs 0.365 / 15.199 included` = score(pta_resid(conc, 0.365, 15.199)),
+  `omega variance (SD 0.567), 0.5 h before 7th dose, no residual error` = score(summarise_pta(conc_var)),
+  `omega variance, residual variances (SDs 0.604 / 3.90) included` =
+    score(pta_resid(conc_var, sqrt(0.365), sqrt(15.199))),
+  .id = "reading"
+)
+
+variants |>
+  dplyr::rename(
+    "Reading" = reading, "Median abs. difference (points)" = median_abs,
+    "Mean abs. difference (points)" = mean_abs, "Max abs. difference (points)" = max_abs
+  ) |>
+  knitr::kable(digits = 1, caption = "Agreement with Figure 7 under each reading of Table 3 and the simulation.")
+
+stopifnot(
+  variants$mean_abs[1] < 1.5,
+  all(variants$mean_abs[-1] > 1.5 * variants$mean_abs[1])
+)
+```
+
+Only the packaged reading -- `omega_CL/F` a standard deviation, the
+concentration read 30 minutes before the 7th dose, and the published
+probabilities computed without residual error -- reproduces the paper. Reading
+the omega as a variance flattens every curve (mean miss of about 11 points),
+and adding residual error pulls the attainment peaks down. Reading the
+concentration at steady state instead mostly shifts the paroxetine +
+fluvoxamine case, whose half-life (about 28 h) is long enough that the 7th dose
+is not yet at steady state. The residual error does not enter the paper's
+simulations, so the figures do not test whether `sigma_1` and `sigma_2` are
+SDs or variances; they are packaged as SDs, the convention of the same group's
+Table 3 format (compare `Zhang_2025_olanzapine`).
+
+# Check 3 -- Table 4 recommended doses
+
+```{r table4}
+table4 <- tibble::tribble(
+  ~case, ~band, ~lo, ~hi, ~dose, ~pta_pub, ~over_pub,
+  "(a) neither", "[40-80)", 40, 79.9, 20, "83.2-87.2", "2.8-7.5",
+  "(a) neither", "[80-120]", 80, 120, 16, "87.2-88.9", "2.6-5.2",
+  "(b) paroxetine", "[40-120]", 40, 120, 8, "92.6-97.1", "0.2-2.3",
+  "(c) fluvoxamine", "[40-120]", 40, 120, 8, "94.4-97.0", "0.8-5.1",
+  "(d) both", "[40-120]", 40, 120, 4, "98.9-99.8", "0"
+)
+
+fmt_range <- function(x) {
+  r <- range(x)
+  if (diff(r) < 0.05) sprintf("%.1f", r[1]) else sprintf("%.1f-%.1f", r[1], r[2])
+}
+t4 <- table4 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    pta_model = fmt_range(pta$pta_model[pta$case == case & pta$dose == dose & pta$WT >= lo & pta$WT <= hi]),
+    over_model = fmt_range(pta$over_model[pta$case == case & pta$dose == dose & pta$WT >= lo & pta$WT <= hi])
+  ) |>
+  dplyr::ungroup()
+
+t4 |>
+  dplyr::select(case, band, dose, pta_pub, pta_model, over_pub, over_model) |>
+  dplyr::rename(
+    "Case" = case, "Weight band (kg)" = band, "Dose (mg/kg/day)" = dose,
+    "100-500 ng/mL, published (%)" = pta_pub, "100-500 ng/mL, model (%)" = pta_model,
+    "> 500 ng/mL, published (%)" = over_pub, "> 500 ng/mL, model (%)" = over_model
+  ) |>
+  knitr::kable(caption = "Table 4 recommended starting doses, model probabilities at the simulated weights inside each band.")
+```
+
+```{r figure-3-6, fig.height = 7, fig.cap = "Replicates Figures 3-6 of Chen 2025: simulated quetiapine concentrations 30 minutes before the 7th dose, by dose, weight and co-medication case. Dashed lines: 100-500 ng/mL window."}
+conc |>
+  dplyr::filter(when == "sixth") |>
+  ggplot(aes(factor(dose), Cc)) +
+  geom_boxplot(outlier.size = 0.3) +
+  geom_hline(yintercept = c(100, 500), linetype = "dashed", colour = "red") +
+  facet_grid(case ~ paste(WT, "kg"), scales = "free_y") +
+  labs(x = "Daily dose (mg/kg/day, in two doses)", y = "Quetiapine (ng/mL)") +
+  theme(axis.text.x = element_text(size = 6))
+```
+
+# PKNCA validation
+
+The paper reports no non-compartmental analysis, so `ncaComparisonTable()` is
+not used. Instead PKNCA is run on a single 100 mg oral dose to a 70 kg lattice
+in each co-medication case and compared with the model's closed-form solution.
+Both sides use the same parameters, so the difference is purely numerical and
+the bound is tight.
+
+```{r pknca}
+n_nca <- 20L
+z_nca <- stats::qnorm((seq_len(n_nca) - 0.5) / n_nca)
+nca_times <- sort(unique(c(seq(0, 6, by = 0.02), seq(6.25, 48, by = 0.25), seq(50, 800, by = 2))))
+# Each subject is observed for 12 of its own half-lives: beyond that the
+# concentrations of the fastest-clearing subjects fall to the ODE solver's
+# tolerance floor, where the terminal slope is noise.
+th <- ui$theta
+nca_events <- dplyr::bind_rows(lapply(seq_len(nrow(cases)), function(i) {
+  ids <- (i - 1L) * n_nca + seq_len(n_nca)
+  cl_i <- exp(th[["lcl"]] + z_nca * omega_sd) *
+    (1 + th[["e_par_cl"]] * cases$CONMED_PAROXETINE[i]) *
+    (1 + th[["e_fluvox_cl"]] * cases$CONMED_FLUVOXAMINE[i])
+  t_end <- 12 * log(2) * exp(th[["lvc"]]) / cl_i
+  dplyr::bind_rows(
+    tibble::tibble(id = ids, time = 0, evid = 1L, amt = 100, cmt = "depot"),
+    tidyr::expand_grid(id = ids, time = nca_times) |>
+      dplyr::filter(time <= t_end[match(id, ids)]) |>
+      dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+  ) |>
+    dplyr::mutate(
+      WT = 70, etalcl = z_nca[match(id, ids)] * omega_sd,
+      CONMED_PAROXETINE = cases$CONMED_PAROXETINE[i],
+      CONMED_FLUVOXAMINE = cases$CONMED_FLUVOXAMINE[i],
+      treatment = as.character(cases$case[i])
+    )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+nca_sim <- suppressWarnings(rxode2::rxSolve(
+  mod,
+  events = nca_events, omega = NA, returnType = "data.frame",
+  keep = "treatment"
+))
+
+sim_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+dose_df <- nca_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_data <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+summary(nca_res)
+```
+
+```{r pknca-vs-closed-form}
+closed_form <- nca_sim |>
+  dplyr::distinct(id, treatment, cl, vc, ka) |>
+  dplyr::mutate(
+    kel = cl / vc,
+    aucinf_cf = 1000 * 100 / cl,
+    halflife_cf = log(2) / kel,
+    tmax_cf = log(ka / kel) / (ka - kel)
+  )
+
+cmp <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life", "tmax")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(id = as.integer(as.character(id))) |>
+  dplyr::left_join(closed_form, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    auc_pct = 100 * (aucinf.obs - aucinf_cf) / aucinf_cf,
+    hl_pct = 100 * (half.life - halflife_cf) / halflife_cf,
+    tmax_pct = 100 * (tmax - tmax_cf) / tmax_cf
+  )
+
+cmp |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median_auc = stats::median(aucinf.obs),
+    median_hl = stats::median(half.life),
+    max_auc_pct = max(abs(auc_pct)),
+    max_hl_pct = max(abs(hl_pct)),
+    max_tmax_pct = max(abs(tmax_pct)),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Case" = treatment, "Median AUC0-inf (ng*h/mL)" = median_auc,
+    "Median t1/2 (h)" = median_hl,
+    "Max abs % diff, AUC vs Dose/(CL/F)" = max_auc_pct,
+    "Max abs % diff, t1/2 vs ln(2)/kel" = max_hl_pct,
+    "Max abs % diff, Tmax vs closed form" = max_tmax_pct
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA on the simulation vs the model's own closed-form solution, 100 mg single dose at 70 kg.")
+
+# Same parameters on both sides: differences are numerical only. Tmax is
+# resolved to half a 0.02 h grid step (about 0.4% of the ~2.5 h Tmax).
+stopifnot(
+  max(abs(cmp$auc_pct)) < 1,
+  max(abs(cmp$hl_pct)) < 1,
+  max(abs(cmp$tmax_pct)) < 2
+)
+```
+
+# Assumptions and deviations
+
+- **`omega_CL/F = 0.322` is read as a standard deviation** (about 33% CV; see
+  Check 2): the variance reading cannot reproduce Figures 7 and 8. The
+  bootstrap median of 0.198 is well below the estimate (bias -38.5%); the
+  packaged value is the final estimate, not the bootstrap median.
+- **`sigma_1 = 0.365` and `sigma_2 = 15.199` are read as SDs** (proportional
+  fraction and ng/mL). The paper's dosing simulations do not use them, so
+  nothing in the paper tests this reading; it follows the same group's Table 3
+  convention (`Zhang_2025_olanzapine`, `Cao_2026_tacrolimus`).
+- **Published probabilities exclude residual error.** The paper does not say
+  so, but only the individual-prediction calculation reproduces its figures
+  (Check 2).
+- **Simulated regimen and sampling time.** The Methods give only the daily
+  dose in mg/kg/day. The daily dose is split into two equal doses every 12 h
+  and the concentration read 30 minutes before the 7th dose, the convention of
+  the same research group; this is the combination that reproduces Figures 7
+  and 8 (Check 2). The real patients' regimens and sampling times are not
+  reported.
+- **Interaction effects are multiplicative.** Equation (vi) prints
+  `(1 - 0.460 x PAR) x (1 - 0.518 x FLU)`; no patient-level information says
+  whether anyone took both drugs, so case (d) is an extrapolation of the two
+  separately estimated effects, as in the paper.
+- **Small exposed subgroups.** Only 5 patients took paroxetine and 4 took
+  fluvoxamine, and both coefficients' bootstrap medians are about 30% smaller
+  in magnitude than the estimates (Table 3). The bootstrap 90% intervals still
+  exclude zero.
+- **Matrix not reported.** Neither the matrix nor the assay is stated; the
+  central compartment is recorded as plasma, the usual matrix for the cited
+  100-500 ng/mL therapeutic window (AGNP consensus guideline, reference 27).
+- **Fixed `ka`.** 1.46 1/h is carried from reference 38 (Zheng 2024,
+  quetiapine in bipolar disorder, the same group).
+- **Adolescents.** More than half the cohort was younger than 18 (median age
+  17.05 years, minimum 12.05); the model has no age or maturation term, and the
+  paper's simulations cover 40-120 kg.
+- **Supplementary Table S1** lists the stepwise screening of the 21
+  concomitant medications only; it contains no parameter values. Sodium
+  valproate sustained-release tablets passed forward step 1 (dOFV -3.970) but
+  not forward step 2 (-3.613), and sertraline (34 patients, dOFV -3.536) was
+  not retained.
+- **Figure values were digitised by eye** from Figures 7 and 8 to about
+  1 percentage point. The gates are set on the median and 90th percentile of
+  the absolute differences, not on individual cells. As of 2026-12-22 no
+  erratum is linked to the article in Europe PMC.
