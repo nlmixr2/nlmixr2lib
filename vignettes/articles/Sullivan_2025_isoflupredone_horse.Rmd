@@ -1,0 +1,351 @@
+---
+title: "Isoflupredone in horses, intramuscular (Sullivan 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isoflupredone in horses, intramuscular (Sullivan 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod_fun <- readModelDb("Sullivan_2025_isoflupredone_horse")
+meta <- mod_fun()
+cat("* Citation: ", meta$reference, "\n", sep = "")
+```
+
+* Article (open access): [BMC Vet Res. 2025;21:685](https://doi.org/10.1186/s12917-025-05135-7)
+
+Isoflupredone acetate (IPA) is a fluorinated corticosteroid ester given to
+performance horses for its anti-inflammatory effect. Sullivan 2025 gave a single
+20 mg intramuscular dose of a compounded IPA formulation to 12 Thoroughbred horses,
+measured isoflupredone in plasma by LC-MS/MS, and fitted one- and two-compartment
+population models in Phoenix NLME (FOCE-ELS). A one-compartment model with
+first-order absorption and multiplicative residual error gave the best fit
+(Results, Table 3). The paper then used the model in a Monte Carlo simulation to
+recommend a detection time against the 100 pg/mL racing screening limit
+(Figure 2).
+
+The cortisol, eicosanoid, plasma-electrolyte and urinary fractional-excretion
+endpoints were analysed by mixed-effects ANOVA against baseline only; no
+concentration-effect model was fitted, so only the PK model is packaged.
+
+# Population
+
+Twelve healthy Thoroughbred horses (8 geldings, 4 mares) aged 4-7 years and weighing
+556.5 +/- 58.4 kg (mean +/- SD) from the exercised research herd of the School of
+Veterinary Medicine, University of California, Davis (Methods, Animals). Each
+received a single 20 mg IM dose of IPA into the cervical serratus ventralis muscle;
+the compounded 2 mg/mL product assayed at 1.99 mg/mL. Plasma was sampled from 5 min
+to 312 h (day 13). The plasma limit of quantitation was 0.01 ng/mL (Table 1).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption | -- | Results paragraph after Table 1; Methods, Pharmacokinetic analysis |
+| `lka` | log(8.34 1/h) | Table 3, tvKa |
+| `lvc` | log(27.9 L/kg) | Table 3, tvV/F |
+| `lcl` | log(0.606 L/h/kg) | Table 3, tvCl/F = 10.1 mL/min/kg x 60 / 1000 |
+| `etalka` | 0.596 (variance) | Table 3, Between subject variability, Ka |
+| `etalvc` | 0.123 (variance) | Table 3, Between subject variability, V |
+| `etalcl` | 0.049 (variance) | Table 3, Between subject variability, Cl |
+| `propSd` | 0.187 | Table 3, stdev0 (multiplicative residual error) |
+| Linear WT scaling of V/F and CL/F | exponent 1 | Table 3 units (L/kg, mL/min/kg) |
+| Dose basis: mg of isoflupredone acetate | 20 mg | Methods, Drug administration; checked against Table 2 AUC below |
+| Derived Ke, half-life (checks) | 0.022 1/h, 32.0 h | Table 3, Ke and HL Ke |
+| Detection times (checks) | 118 h (P50), 226 h (P99) | Results; Figure 2 |
+| NCA (checks) | Cmax, Tmax, AUCinf, half-life | Table 2 |
+
+# Derived parameters against Table 3
+
+```{r derived}
+ui <- rxode2::rxode2(mod_fun)
+th <- ui$theta
+ke <- exp(th[["lcl"]]) / exp(th[["lvc"]])
+derived <- data.frame(
+  Parameter = c("Ke (1/h)", "Half-life (h)"),
+  Model = signif(c(ke, log(2) / ke), 3),
+  `Table 3` = c(0.022, 32.0),
+  check.names = FALSE
+)
+knitr::kable(derived)
+stopifnot(
+  abs(ke - 0.022) / 0.022 < 0.03,
+  abs(log(2) / ke - 32.0) / 32.0 < 0.01
+)
+```
+
+# Virtual cohort
+
+Body weight is drawn from a normal distribution with the study mean and SD, bounded
+at +/- 2 SD. The sampling grid is the paper's plasma schedule (Methods, Sample
+collection), so that the NCA below sees the same design as Table 2.
+
+```{r cohort}
+set.seed(20251125)
+n_sub <- 200
+wt <- pmin(pmax(rnorm(n_sub, 556.5, 58.4), 556.5 - 2 * 58.4), 556.5 + 2 * 58.4)
+
+obs_times <- c(5, 10, 15, 30, 45) / 60
+obs_times <- c(obs_times, 1, 2, 3, 4, 5, 6, 8, 12, 18, 24, 30, 36, 48, 60, 72, 96, 120,
+  24 * c(7, 8, 9, 10, 13))
+
+make_subject <- function(id, wt) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, evid = 1L, amt = 20, cmt = "depot"),
+    data.frame(id = id, time = c(0, obs_times), evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(WT = wt, treatment = "20 mg IM")
+}
+events <- dplyr::bind_rows(lapply(seq_len(n_sub), function(i) make_subject(i, wt[i])))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20251125)
+sim <- rxode2::rxSolve(mod_fun, events, keep = c("WT", "treatment")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Figure 1: plasma concentration-time profile
+
+Replicates Figure 1 of Sullivan 2025 (observed mean + SD of the 12 horses). The
+simulated mean and mean +/- SD of the individual predictions (no residual error) are
+shown on the same log axis, with the 100 pg/mL screening limit.
+
+```{r fig1}
+fig1 <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(mean = mean(ipredSim), sd = sd(ipredSim), .groups = "drop")
+
+ggplot(fig1, aes(time, mean)) +
+  geom_ribbon(aes(ymin = pmax(mean - sd, 1e-3), ymax = mean + sd), alpha = 0.25) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 0.1, linetype = "dashed", colour = "red") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma isoflupredone (ng/mL)",
+       caption = "Replicates Figure 1 of Sullivan 2025: simulated mean +/- SD, 200 virtual horses.")
+```
+
+The observed profile in Figure 1 is a broad plateau of about 1.2-1.4 ng/mL from
+30 min to 8 h, falling to about 0.7 ng/mL at 24 h, 0.1 ng/mL near 120 h and
+0.01-0.02 ng/mL at 312 h. With Ka = 8.34 1/h the model reaches its peak within
+the first hour and then follows the 32 h elimination half-life, so it matches
+the late phase and the plateau level, but not the shape of the first 8 h.
+
+## Figure 2: detection times against the 100 pg/mL screening limit
+
+Sullivan 2025 simulated the 12-horse study 1000 times (12,000 profiles) from 0 to
+408 h in 3 h steps and read the times at which the 50th and 99th percentiles fall
+below 0.1 ng/mL: about 118 h (5 days) and 226 h (10 days).
+
+The 50th percentile follows the typical horse, solved here with `zeroRe()`:
+
+```{r fig2-typical}
+typ_ev <- make_subject(1, 556.5) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::bind_rows(data.frame(id = 1, time = seq(0, 408, by = 0.5), evid = 0L,
+                              amt = 0, cmt = "central", WT = 556.5,
+                              treatment = "20 mg IM"))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod_fun), typ_ev) |> as.data.frame()
+t50 <- typ$time[which(typ$time > 1 & typ$Cc < 0.1)[1]]
+t50
+stopifnot(abs(t50 - 118) < 4)
+```
+
+A 99th percentile needs thousands of profiles, more than a vignette should push
+through the ODE solver. Because the model is a linear one-compartment model with
+first-order absorption, each profile has a closed form. The chunk below first
+confirms that the closed form reproduces the ODE solution for the 200 simulated
+horses (same drawn parameters, so the difference is pure numerical error), then
+uses it for 12,000 profiles drawn from the model's own `ini()` values.
+
+```{r fig2-closed-form}
+cc_closed <- function(t, dose_mg, ka, vc, cl) {
+  k <- cl / vc
+  1000 * dose_mg / vc * ka / (ka - k) * (exp(-k * t) - exp(-ka * t))
+}
+chk <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(cf = cc_closed(time, 20, ka, vc, cl))
+# Absolute agreement against the peak: in the far tail (about 0.001 ng/mL,
+# a tenth of the assay LOQ) the solver's tolerance dominates a relative error.
+stopifnot(max(abs(chk$cf - chk$ipredSim)) < 1e-4 * max(chk$ipredSim))
+
+om <- ui$omega
+set.seed(408)
+n_mc <- 12000
+wt_mc <- rep(wt[1:12], length.out = n_mc)
+ka_mc <- exp(th[["lka"]] + rnorm(n_mc, 0, sqrt(om["etalka", "etalka"])))
+vc_mc <- exp(th[["lvc"]] + rnorm(n_mc, 0, sqrt(om["etalvc", "etalvc"]))) * wt_mc
+cl_mc <- exp(th[["lcl"]] + rnorm(n_mc, 0, sqrt(om["etalcl", "etalcl"]))) * wt_mc
+
+grid <- seq(3, 408, by = 3)
+mc <- do.call(rbind, lapply(grid, function(t) {
+  cc <- cc_closed(t, 20, ka_mc, vc_mc, cl_mc)
+  data.frame(time = t, P50 = quantile(cc, 0.50), P99 = quantile(cc, 0.99))
+}))
+t_cross <- c(
+  P50 = mc$time[which(mc$P50 < 0.1)[1]],
+  P99 = mc$time[which(mc$P99 < 0.1)[1]]
+)
+knitr::kable(data.frame(
+  Percentile = names(t_cross),
+  `Simulated (h)` = unname(t_cross),
+  `Sullivan 2025 (h)` = c(118, 226),
+  check.names = FALSE
+))
+stopifnot(
+  abs(t_cross[["P50"]] - 118) / 118 < 0.06,
+  abs(t_cross[["P99"]] - 226) / 226 < 0.10
+)
+```
+
+The simulated 50th percentile crosses at `r t_cross[["P50"]]` h and the 99th at
+`r t_cross[["P99"]]` h, against the published 118 h and 226 h. A 99th percentile from
+12,000 profiles carries Monte Carlo error of several hours, and the weights of the 12
+study horses that the paper resampled are not published, so the 99th-percentile time is
+checked to within 10%.
+
+```{r fig2-plot}
+mc |>
+  tidyr::pivot_longer(c(P50, P99), names_to = "Percentile", values_to = "Cc") |>
+  ggplot(aes(time, Cc, colour = Percentile)) +
+  geom_line() +
+  geom_hline(yintercept = 0.1, linetype = "dashed", colour = "red") +
+  geom_vline(xintercept = c(118, 226), colour = "grey40") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Predicted isoflupredone (ng/mL)",
+       caption = "Replicates Figure 2 of Sullivan 2025; grey lines are the published 118 h and 226 h.")
+```
+
+The Table 3 random-effect values are read as Phoenix omega variances. The chunk
+below repeats the calculation reading them as standard deviations instead
+(variances 0.355, 0.015 and 0.0024):
+
+```{r fig2-sd-reading}
+set.seed(408)
+ka_sd <- exp(th[["lka"]] + rnorm(n_mc, 0, om["etalka", "etalka"]))
+vc_sd <- exp(th[["lvc"]] + rnorm(n_mc, 0, om["etalvc", "etalvc"])) * wt_mc
+cl_sd <- exp(th[["lcl"]] + rnorm(n_mc, 0, om["etalcl", "etalcl"])) * wt_mc
+p99_sd <- sapply(grid, function(t) quantile(cc_closed(t, 20, ka_sd, vc_sd, cl_sd), 0.99))
+c(
+  P99_crossing_h = grid[which(p99_sd < 0.1)[1]],
+  P99_at_408h_variance = mc$P99[mc$time == 408],
+  P99_at_408h_sd = p99_sd[grid == 408]
+)
+```
+
+Under the standard-deviation reading the 99th percentile crosses the screening
+limit far earlier than the published 226 h, and at 408 h it lies an order of
+magnitude below the roughly 0.02 ng/mL plotted in Figure 2. The variance reading
+reproduces both curves of Figure 2.
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 2 of Sullivan 2025 reports the mean +/- SD, median and range of the observed
+NCA parameters. `ncaComparisonTable()` summarises the simulated cohort by its
+median, so the reference column is the published median.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "20 mg IM", 1.49, 3.50, 58.3, 34.7
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table 2 median) NCA. * differs by >20%.")
+
+med <- as.data.frame(nca_res) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+med_of <- function(code) med$med[med$PPTESTCD == code]
+stopifnot(
+  abs(med_of("aucinf.obs") - 58.3) / 58.3 < 0.10,
+  abs(med_of("half.life") - 34.7) / 34.7 < 0.20,
+  abs(med_of("cmax") - 1.49) / 1.49 < 0.25
+)
+```
+
+AUCinf and the terminal half-life agree with Table 2. Cmax is lower than the
+observed median, and Tmax differs several-fold (starred). Both follow from the
+published Ka of 8.34 1/h: the model peaks within the first hour, whereas the
+observed horses show a plateau from 30 min to 8 h whose highest point fell
+anywhere between 0.16 h and 5 h (Table 2 range). The paper reports the
+NCA and the compartmental estimates side by side without reconciling them; the
+packaged model keeps the published Ka. The typical AUC, Dose / (CL/F), is
+20 mg / (0.606 L/h/kg x 556.5 kg) = 59.3 ng*h/mL, against the Table 2 mean of
+58.8 ng*h/mL.
+
+# Assumptions and deviations
+
+* **Dose basis.** The paper does not say whether the 20 mg dose was entered into
+  the model as isoflupredone acetate or converted to isoflupredone base. Entered as
+  20 mg of the acetate, the model's typical AUC (59.3 ng*h/mL) matches the NCA AUC
+  (Table 2 mean 58.8, median 58.3 ng*h/mL); converted to base (x 378.4 / 420.5) it
+  would be 10% lower. Doses for this model are therefore mg of isoflupredone
+  acetate, and Cc is isoflupredone.
+* **Random effects as variances.** Table 3 prints the between-subject variability as
+  bare numbers. They are read as Phoenix NLME omega variances, the form Phoenix
+  reports; Figure 2 confirms this reading (see above). The CV(%) column of Table 3 is
+  the precision of each estimate, not the between-subject CV. No covariance between
+  the random effects is reported, so the omega matrix is diagonal.
+* **Body-weight scaling.** Table 3 gives V/F in L/kg and CL/F in mL/min/kg, so both
+  scale linearly with body weight. No covariate search is described.
+* **Residual error.** Phoenix's multiplicative error `C * (1 + eps)` with
+  stdev0 = 0.187 is encoded as a proportional error with `propSd = 0.187`.
+* **Virtual cohort.** Body weight is normal with the study mean and SD, bounded at
+  +/- 2 SD; the individual weights were not published. The Figure 2 Monte Carlo uses
+  the first 12 simulated weights for each replicate of the 12-horse study, without
+  residual error (the figure plots predicted concentrations).
+* **Not modelled.** Urine isoflupredone (Table 4), cortisol suppression, eicosanoid
+  production and electrolyte changes were analysed descriptively or by ANOVA only.
+* No erratum to Sullivan 2025 was found in Europe PMC (checked 2026-12-22).

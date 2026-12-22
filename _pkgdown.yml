@@ -5258,6 +5258,8 @@ navbar:
         href: articles/Oliveira_2026_antiretroviral_implant_rabbit.html
       - text: "Islatravir rat (Kinsale 2024)"
         href: articles/Kinsale_2024_islatravir_rat.html
+      - text: "Isoflupredone horse (Sullivan 2025)"
+        href: articles/Sullivan_2025_isoflupredone_horse.html
       - text: "Isolariciresinol rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "Isoniazid (Aruldhas 2019)"
@@ -14423,6 +14425,7 @@ articles:
   - articles/Sulaiman_2026_piperacillin_tazobactam
   - articles/Suleiman_2018_risankizumab
   - articles/Suleiman_2019_risankizumab
+  - articles/Sullivan_2025_isoflupredone_horse
   - articles/Sun_2021_olanzapine_samidorphan
   - articles/Sun_2023_maribavir
   - articles/Sun_2024_tacrolimus
