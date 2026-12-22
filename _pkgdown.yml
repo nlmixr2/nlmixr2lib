@@ -6676,6 +6676,8 @@ navbar:
         href: articles/Krishnatry_2021_molibresib.html
       - text: "Molnupiravir (Bihorel 2023)"
         href: articles/Bihorel_2023_molnupiravir.html
+      - text: "Molnupiravir covid19 (Esmaeili 2025)"
+        href: articles/Esmaeili_2025_molnupiravir_covid19.html
       - text: "Momelotinib (Rich 2026)"
         href: articles/Rich_2026_momelotinib.html
       - text: "MometasoneFuroate (Bartels 2021)"
@@ -12343,6 +12345,7 @@ articles:
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
   - articles/Eser_2021_infliximab
+  - articles/Esmaeili_2025_molnupiravir_covid19
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol
   - articles/Eugene_2016b_metoprolol_gender_dose_equivalence

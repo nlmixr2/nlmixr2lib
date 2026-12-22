@@ -4823,6 +4823,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Unlike `DOSE_PANITUMUMAB_MGKG` this model also carries a PK model dosed through `amt`; the column duplicates the dose amount because, inside an ODE right-hand side, rxode2's `podo()` / `dose()` return the infusion rate rather than the amount for an infused dose, so the cycle dose cannot be recovered from the dosing records there. The column must agree with the `amt` of the dosing records; for mg/kg dosing it is the mg/kg dose times body weight.
 
+### DOSE_MOLNUPIRAVIR_MG (**canonical for the molnupiravir dose per administration, in mg**)
+- **Description:** The molnupiravir dose per administration in mg. Constant within a subject on a fixed regimen (all three simulated trials used 800 mg twice daily); the phase I PK data that the model's PK sub-model was fit to span 50-800 mg. Must be > 0 wherever the model evaluates `kPL`.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the base of the dose-dependent plasma-to-peripheral transition rate `kPL = kPL1 * DOSE_MOLNUPIRAVIR_MG^alpha` (Esmaeili 2025 Supplemental Table 1, alpha = -1.013; kPL decreases as the dose increases).
+- **Source aliases:**
+  - `Dose` -- Esmaeili 2025 Supplemental Table 1 / `GetPopParams(..., dose)` in the authors' deposit.
+- **Example models:** `Esmaeili_2025_molnupiravir_covid19.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. The column duplicates the dose amount carried on the `amt` of the dosing records because, inside an ODE right-hand side, the dose coefficient `kPL` needs the per-administration dose level, which cannot be recovered from an oral bolus record there. Set it to the planned dose even for control (untreated) subjects -- they receive no dosing events, so the central compartment and the efficacy `eps` stay zero regardless.
+
 ## Cardiometabolic / target biomarkers
 
 ### HDLC (**canonical for high-density lipoprotein cholesterol**)
