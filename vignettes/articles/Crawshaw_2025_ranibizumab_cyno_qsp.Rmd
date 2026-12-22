@@ -1,0 +1,571 @@
+---
+title: "Ranibizumab ocular PK/PD in cynomolgus macaques (Crawshaw 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ranibizumab ocular PK/PD in cynomolgus macaques (Crawshaw 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Crawshaw_2025_ranibizumab_cyno_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Crawshaw_2025_ranibizumab_cyno_qsp"))$description`
+* Article: <https://doi.org/10.1167/iovs.66.6.20>
+* Open-access full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC12155695/>
+
+Crawshaw et al. (2025) apply Bayesian inference (differential evolution MCMC in PINTS) to the semi-mechanistic two-compartment ocular PK/PD model originally proposed by Hutton-Smith et al. (2016) to characterize intravitreal ranibizumab disposition and aqueous humor VEGF suppression in healthy cynomolgus macaques. The eye is modeled as two well-mixed chambers -- the vitreous humor and the aqueous humor -- each carrying four molecular species: free VEGF (`V`), unbound ranibizumab (`R`), the 1:1 VEGF-ranibizumab complex (`VR`), and the 2:1 ranibizumab-VEGF-ranibizumab complex (`RVR`). Because VEGF is a homodimer with two identical binding sites, binding follows reversible bivalent mass-action kinetics (`V + R <-> VR` with forward rate `2*kon` and off-rate `koff`; `R + VR <-> RVR` with forward rate `kon` and off-rate `2*koff`). Each species transfers unidirectionally from the vitreous to the aqueous humor via a species-specific first-order rate constant `kel_i`, and all species leave the aqueous humor into the systemic circulation via bulk aqueous humor outflow clearance `CL`. Retinal VEGF enters the vitreous at a constant zero-order production rate `Vin`.
+
+# Population
+
+The model was fit to averaged time-series aqueous humor concentrations of free VEGF and free ranibizumab extracted from **3 healthy cynomolgus macaques** (*Macaca fascicularis*) with intact, nonvitrectomized eyes, originally published by Niwa et al. (2015; *Invest Ophthalmol Vis Sci* 56(11):6501-6505, Figures 1 and 3) and digitized via WebPlotDigitizer in Supplementary Table S5.1 of Crawshaw et al. (2025). Each animal received a single intravitreal bolus injection of **0.5 mg ranibizumab in 50 uL** into the right eye. Aqueous humor samples were collected on days 0, 1, 3, 7, 14, 21, 28, 35, 42, 49, and 56 and assayed by ELISA (lower limits of quantification: 9.0 pg/mL for VEGF and 0.156 ng/mL for ranibizumab). Values below the limit of quantification were replaced with zero (method M7) prior to Bayesian inference.
+
+The same information is available programmatically via the model's `population` metadata:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Crawshaw_2025_ranibizumab_cyno_qsp"))$population)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Crawshaw_2025_ranibizumab_cyno_qsp.R`. The table below collects all model parameters and equations in one place.
+
+| Equation / parameter | Value (Mean +/- SD; IQR) | Source location |
+|----------------------|--------------------------|-----------------|
+| `kel_r` (1/day) | `0.293` (+/- 0.007; `[0.288, 0.293, 0.297]`) | Crawshaw 2025 Table 2 |
+| `kel_v` (1/day) | `0.575` (+/- 0.188; `[0.413, 0.548, 0.717]`) | Crawshaw 2025 Table 2 |
+| `kel_c` (1/day) | `0.259` (+/- 0.030; `[0.244, 0.266, 0.281]`) | Crawshaw 2025 Table 2 |
+| `kel_h` (1/day) | `0.176` (+/- 0.055; `[0.136, 0.179, 0.219]`) | Crawshaw 2025 Table 2 |
+| `koff` (1/day) | `1.669` (+/- 1.174; `[0.716, 1.448, 2.392]`) | Crawshaw 2025 Table 2 |
+| `KD` (pM) | `1459` (+/- 98; `[1393, 1459, 1525]`) | Crawshaw 2025 Table 2 |
+| `kon` (1/(pM*day)) | `koff / KD` (`0.001144`) | Methods (`KD = koff / kon`) |
+| `CL` (mL/day) | `2.505` (+/- 0.382; `[2.474, 2.731, 3.351]`) | Crawshaw 2025 Table 2 |
+| `Vin` (fmol/day) | `5.408` (+/- 0.856; `[4.825, 5.332, 5.921]`) | Crawshaw 2025 Table 2 (`pM*mL/day = fmol/day`) |
+| `V_vit` (mL) | `1.8` (fixed) | Digitized from Figure 5A-D within Table 1 range `1.8-2.3 mL` |
+| `V_aq` (mL) | `0.105` (fixed) | Midpoint of Table 1 range `0.101-0.109 mL` |
+| `MW_R` (kDa) | `48.35` (`48350 g/mol`) | Supplementary Table S1.1 (ranibizumab MW) |
+| `MW_V` (kDa) | `44.00` | Supplementary Table S1.1 (VEGF MW) |
+| `sigma_1` (pM) | `0.198` (+/- 0.059; `[0.187, 0.225, 0.344]`) | Table 2 (`addSd_Cc_vegf_aq`, linear pM scale) |
+| `sigma_2` (log10 units) | `0.143` (+/- 0.040; `[0.136, 0.163, 0.243]`) | Table 2; converted to natural-log SD `0.143 * ln(10) = 0.3293` (`expSd_Cc_ranib_aq`) |
+| Bivalent mass-action kinetics | `V+R <-> VR` (`2*kon`, `koff`), `R+VR <-> RVR` (`kon`, `2*koff`) | Methods, Figure 1, Supplementary Eq S1.1 |
+| Vitreous & aqueous ODEs (8 states) | Amount form (`fmol/day`) equivalent to concentration Eq S1.1 | Supplementary Material Section S1, Eq S1.1 |
+| Pre-dose VEGF steady state | `v_vit* = Vin / (kel_v * V_vit)`, `v_aq* = Vin / CL` | Supplementary Material Section S1, Eq S1.3 |
+| Dose conversion `f(ranib_vit)` | `1e12 / 48350` (`fmol/mg`) | Supplementary Material Section S1 (`r_vit(0) = D0 / (V_vit * MW_R)`) |
+
+## Units and dimensional analysis
+
+The packaged model integrates all eight compartments in molar **amounts (`fmol`)** so that standard mass-conserving bolus dosing (`amt` in `mg`, converted to `fmol` via `f(ranib_vit) = 1e12 / 48350`) works naturally with rxode2. Because `1 pM = 1 pmol/L = 1e-3 pmol/mL = 1 fmol/mL`, multiplying concentration (`pM`) by volume (`mL`) gives exact `fmol` without extra scale factors.
+
+| Quantity | Symbol in `model()` | Units | Dimensional check |
+|----------|---------------------|-------|-------------------|
+| Time | `t` | `day` | Independent variable |
+| ODE states | `vegf_vit`, `ranib_vit`, `vr_vit`, `rvr_vit`, `vegf_aq`, `ranib_aq`, `vr_aq`, `rvr_aq` | `fmol` | LHS `d/dt(state)` has units `fmol/day` |
+| Ocular volumes | `vol_vit`, `vol_aq` | `mL` | `state / vol` = `fmol / mL` = `pM` |
+| Concentrations | `Cc_vegf_aq`, `Cc_ranib_aq`, `Cc_*_vit`, `Cc_*_aq` | `pM` | `fmol / mL` = `pmol / L` = `pM` |
+| Dissociation rate | `koff` | `1/day` | `koff * C` has units `pM/day` |
+| Association rate | `kon = koff / kd` | `1/(pM*day)` | `kon * C1 * C2` has units `pM/day` |
+| Reaction flux | `vol * r1`, `vol * r2` | `fmol/day` | `mL * (pM/day)` = `fmol/day` |
+| Vitreous-to-aqueous transfer | `kel_i * state_vit` | `fmol/day` | `(1/day) * fmol` = `fmol/day` (exact mass conservation across `V_vit -> V_aq`) |
+| Retinal VEGF input | `vin` | `fmol/day` | `pM * mL / day` = `fmol/day` |
+| Aqueous outflow | `cl * state_aq_c` | `fmol/day` | `(mL/day) * pM` = `fmol/day` |
+| Intravitreal bolus | `amt * f(ranib_vit)` | `fmol` | `mg * (1e-3 g/mg) / (48350 g/mol) * 1e15 fmol/mol` = `fmol` |
+
+# Mechanistic consistency checks
+
+Because the model includes an endogenous VEGF turnover cycle alongside exogenous ranibizumab dosing, we verify steady-state stability, perturbation recovery, and steady-state mass-balance flux cancellation prior to replicating the post-dose PK/PD profiles.
+
+```{r mech-checks}
+mod <- rxode2::rxode2(readModelDb("Crawshaw_2025_ranibizumab_cyno_qsp"))
+
+# Expected analytical pre-dose VEGF steady states (Eq S1.3)
+vin_val   <- 5.408
+kel_v_val <- 0.575
+cl_val    <- 2.505
+vvit_val  <- 1.8
+vaq_val   <- 0.105
+
+vvit_ss_expected <- vin_val / (kel_v_val * vvit_val)
+vaq_ss_expected  <- vin_val / cl_val
+
+# 1. Steady-state hold (no ranibizumab dose, 0 to 90 days)
+ev_ss <- tibble::tibble(
+  id   = 1L,
+  time = seq(0, 90, by = 1),
+  amt  = NA_real_,
+  cmt  = NA_character_,
+  evid = 0L,
+  dvid = 1L
+)
+
+sim_ss <- rxode2::rxSolve(
+  mod, events = ev_ss,
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+max_drift_vit <- max(abs(sim_ss$Cc_vegf_vit - vvit_ss_expected))
+max_drift_aq  <- max(abs(sim_ss$Cc_vegf_aq  - vaq_ss_expected))
+stopifnot(max_drift_vit < 1e-8, max_drift_aq < 1e-8)
+
+# 2. Perturbation-recovery (displace VEGF pools to 0.5x and 2.0x steady state)
+ev_pert <- tibble::tibble(
+  id   = 1L,
+  time = seq(0, 20, by = 0.25),
+  amt  = NA_real_,
+  cmt  = NA_character_,
+  evid = 0L,
+  dvid = 1L
+)
+
+sim_low <- rxode2::rxSolve(
+  mod, events = ev_pert,
+  inits = c(
+    vegf_vit = 0.5 * vvit_ss_expected * vvit_val,
+    vegf_aq  = 0.5 * vaq_ss_expected  * vaq_val
+  ),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(perturbation = "0.5x baseline")
+
+sim_high <- rxode2::rxSolve(
+  mod, events = ev_pert,
+  inits = c(
+    vegf_vit = 2.0 * vvit_ss_expected * vvit_val,
+    vegf_aq  = 2.0 * vaq_ss_expected  * vaq_val
+  ),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(perturbation = "2.0x baseline")
+
+stopifnot(
+  abs(tail(sim_low$Cc_vegf_vit, 1)  - vvit_ss_expected) < 1e-3,
+  abs(tail(sim_high$Cc_vegf_vit, 1) - vvit_ss_expected) < 1e-3,
+  abs(tail(sim_low$Cc_vegf_aq, 1)   - vaq_ss_expected)  < 1e-3,
+  abs(tail(sim_high$Cc_vegf_aq, 1)  - vaq_ss_expected)  < 1e-3
+)
+
+# 3. Mass-balance / flux check at steady state (fmol/day)
+flux_vit_in  <- vin_val
+flux_vit_out <- kel_v_val * (vvit_ss_expected * vvit_val)
+flux_aq_in   <- flux_vit_out
+flux_aq_out  <- cl_val * vaq_ss_expected
+
+flux_tbl <- tibble::tibble(
+  Compartment = c("Vitreous VEGF", "Aqueous VEGF"),
+  Influx_fmol_day  = c(flux_vit_in, flux_aq_in),
+  Outflux_fmol_day = c(flux_vit_out, flux_aq_out),
+  Net_flux         = c(flux_vit_in - flux_vit_out, flux_aq_in - flux_aq_out),
+  SS_conc_pM       = c(vvit_ss_expected, vaq_ss_expected),
+  Max_90d_drift_pM = c(max_drift_vit, max_drift_aq)
+)
+
+flux_tbl |>
+  dplyr::rename(
+    "Influx (fmol/day)"    = Influx_fmol_day,
+    "Outflux (fmol/day)"   = Outflux_fmol_day,
+    "Net flux (fmol/day)"  = Net_flux,
+    "Steady state (pM)"    = SS_conc_pM,
+    "Max 90-day drift (pM)" = Max_90d_drift_pM
+  ) |>
+  knitr::kable(digits = 4, caption = "Endogenous VEGF steady-state flux balance and 90-day numerical stability check.")
+```
+
+```{r perturbation-plot, fig.height = 3.5}
+dplyr::bind_rows(sim_low, sim_high) |>
+  dplyr::select(time, perturbation, Vitreous = Cc_vegf_vit, Aqueous = Cc_vegf_aq) |>
+  tidyr::pivot_longer(c(Vitreous, Aqueous), names_to = "compartment", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = perturbation)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(
+    data = tibble::tibble(
+      compartment = c("Vitreous", "Aqueous"),
+      ss = c(vvit_ss_expected, vaq_ss_expected)
+    ),
+    aes(yintercept = ss),
+    linetype = "dashed", colour = "grey30"
+  ) +
+  facet_wrap(~compartment, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Free VEGF (pM)",
+    colour = "Initial state",
+    title = "Perturbation recovery of endogenous ocular VEGF",
+    caption = "Dashed horizontal lines mark the analytical steady states (Eq S1.3)."
+  ) +
+  theme_bw()
+```
+
+# Simulation
+
+We simulate a single 0.5 mg intravitreal bolus of ranibizumab delivered to `ranib_vit` at `t = 0` over 9 weeks (63 days). First, we run a deterministic solve at the Table 2 marginal posterior means. Second, to visualize the parameter uncertainty bands shown in Figure 5 of Crawshaw et al. (2025), we draw 100 parameter sets approximating the Table 2 marginal posteriors and the reported `CL`-`Vin` correlation (`Vin = 2.34 * CL - 0.462`, Equation 3, `r^2 = 0.94`).
+
+```{r simulate}
+set.seed(20250606L)
+
+obs_times <- unique(c(seq(0, 2, by = 0.05), seq(2, 63, by = 0.25)))
+
+ev_single <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 0.5, cmt = "ranib_vit", evid = 1L, dvid = NA_integer_),
+  tibble::tibble(id = 1L, time = obs_times, amt = NA_real_, cmt = NA_character_, evid = 0L, dvid = 1L)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+# Deterministic simulation at Table 2 posterior means
+sim_det <- rxode2::rxSolve(
+  mod, events = ev_single,
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+# Posterior parameter uncertainty draws (n = 100 <= 200 cap) for Figure 5 +/- 1 SD band
+n_post <- 100L
+cl_draw   <- pmax(1.2, rnorm(n_post, 2.505, 0.382))
+vin_draw  <- pmax(1.5, 2.34 * cl_draw - 0.462 + rnorm(n_post, 0, 0.21))
+kelr_draw <- pmax(0.25, rnorm(n_post, 0.293, 0.007))
+# kelv posterior is bounded and broad (Table 2: mean 0.575, SD 0.188, IQR [0.413, 0.548, 0.717])
+kelv_draw <- pmax(0.30, pmin(0.95, rbeta(n_post, 1.3, 1.8) * 0.68 + 0.29))
+kelc_draw <- pmax(0.12, rnorm(n_post, 0.259, 0.030))
+kelh_draw <- pmax(0.06, rnorm(n_post, 0.176, 0.055))
+koff_draw <- pmax(0.15, rgamma(n_post, shape = (1.669 / 1.174)^2, rate = 1.669 / 1.174^2))
+kd_draw   <- pmax(900, rnorm(n_post, 1459, 98))
+
+post_params <- tibble::tibble(
+  id       = seq_len(n_post),
+  lkel_r   = log(kelr_draw),
+  lkel_v   = log(kelv_draw),
+  lkel_c   = log(kelc_draw),
+  lkel_h   = log(kelh_draw),
+  lkoff    = log(koff_draw),
+  lkd      = log(kd_draw),
+  lcl      = log(cl_draw),
+  lvin     = log(vin_draw),
+  lvol_vit = log(1.8),
+  lvol_aq  = log(0.105)
+)
+
+ev_post <- dplyr::bind_rows(
+  tibble::tibble(id = seq_len(n_post), time = 0, amt = 0.5, cmt = "ranib_vit", evid = 1L, dvid = NA_integer_),
+  tidyr::expand_grid(id = seq_len(n_post), time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, cmt = NA_character_, evid = 0L, dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_post[, c("id", "time", "evid")])))
+
+sim_post <- rxode2::rxSolve(
+  mod, events = ev_post, params = post_params,
+  rtol = 1e-8, atol = 1e-10,
+  returnType = "data.frame"
+)
+```
+
+# Replicate published figures
+
+## Figure 5 -- Vitreous and aqueous concentration-time profiles
+
+Replicates Figure 5A-H of Crawshaw et al. (2025): all four molecular species (`V`, `R`, `VR`, `RVR`) in the vitreous (top row) and aqueous humor (bottom row) following a single 0.5 mg intravitreal ranibizumab bolus, with +/- 1 SD posterior predictive bands overlaid with the digitized Niwa et al. (2015) aqueous humor data from Supplementary Table S5.1 (converted from `pg/mL` for VEGF and `ng/mL` for ranibizumab into `pM` using molecular weights `44.00` and `48.35 kDa`).
+
+```{r figure-5, fig.width = 8.5, fig.height = 5}
+# Digitized Niwa et al. (2015) aqueous humor data from Supplementary Table S5.1
+# Raw Table S5.1 values are in pg/mL (VEGF) and ng/mL (ranibizumab); M7 sets BLQ to 0.
+niwa_obs <- tibble::tibble(
+  day          = c(0, 1, 3, 7, 14, 21, 28, 35, 42, 49, 56),
+  vegf_pg_mL   = c(99.700, 0, 0, 0, 0, 0, 65.117, 77.649, 98.412, 98.139, 100.000),
+  ranib_ng_mL  = c(NA, 51300.0, 19512.2, 8448.3, 1396.1, 131.0, 9.0, 3.2, 0.3, NA, NA)
+) |>
+  dplyr::mutate(
+    week        = day / 7,
+    vegf_aq_pM  = vegf_pg_mL / 44.00,
+    ranib_aq_pM = ranib_ng_mL * 1000 / 48.35
+  )
+
+obs_long <- dplyr::bind_rows(
+  niwa_obs |>
+    dplyr::transmute(week, panel = "E: V aqueous", conc = vegf_aq_pM),
+  niwa_obs |>
+    dplyr::filter(!is.na(ranib_aq_pM)) |>
+    dplyr::transmute(week, panel = "F: R aqueous", conc = ranib_aq_pM)
+)
+
+panel_levels <- c(
+  "A: V vitreous", "B: R vitreous", "C: VR vitreous", "D: RVR vitreous",
+  "E: V aqueous",  "F: R aqueous",  "G: VR aqueous",  "H: RVR aqueous"
+)
+
+post_summary <- sim_post |>
+  dplyr::transmute(
+    week = time / 7,
+    `A: V vitreous`   = Cc_vegf_vit,
+    `B: R vitreous`   = Cc_ranib_vit,
+    `C: VR vitreous`  = Cc_vr_vit,
+    `D: RVR vitreous` = Cc_rvr_vit,
+    `E: V aqueous`    = Cc_vegf_aq,
+    `F: R aqueous`    = Cc_ranib_aq,
+    `G: VR aqueous`   = Cc_vr_aq,
+    `H: RVR aqueous`  = Cc_rvr_aq
+  ) |>
+  tidyr::pivot_longer(-week, names_to = "panel", values_to = "conc") |>
+  dplyr::group_by(panel, week) |>
+  dplyr::summarise(
+    mean_conc = mean(conc),
+    sd_conc   = sd(conc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    panel = factor(panel, levels = panel_levels),
+    lo = pmax(mean_conc - sd_conc, 0),
+    hi = mean_conc + sd_conc
+  )
+
+# Plot linear-scale panels (V, VR, RVR) and log-scale panels (R) in matching 2x4 layout
+lin_panels <- c("A: V vitreous", "C: VR vitreous", "D: RVR vitreous",
+                "E: V aqueous", "G: VR aqueous", "H: RVR aqueous")
+log_panels <- c("B: R vitreous", "F: R aqueous")
+
+p_lin <- post_summary |>
+  dplyr::filter(panel %in% lin_panels) |>
+  ggplot(aes(week, mean_conc)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey75", alpha = 0.7) +
+  geom_line(colour = "blue3", linewidth = 0.7) +
+  geom_point(
+    data = obs_long |>
+      dplyr::filter(panel %in% lin_panels) |>
+      dplyr::mutate(panel = factor(panel, levels = panel_levels)),
+    aes(week, conc),
+    colour = "black", size = 1.6, inherit.aes = FALSE
+  ) +
+  facet_wrap(~panel, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Time (weeks)", y = "Concentration (pM)",
+    title = "Free VEGF and bound complexes (vitreous and aqueous)",
+    caption = "Replicates Figure 5A, C, D, E, G, H of Crawshaw et al. (2025). Points: digitized Niwa et al. (2015) data."
+  ) +
+  theme_bw()
+
+p_log <- post_summary |>
+  dplyr::filter(panel %in% log_panels, mean_conc > 0.05) |>
+  ggplot(aes(week, mean_conc)) +
+  geom_ribbon(aes(ymin = pmax(lo, 0.05), ymax = hi), fill = "grey75", alpha = 0.7) +
+  geom_line(colour = "blue3", linewidth = 0.7) +
+  geom_point(
+    data = obs_long |>
+      dplyr::filter(panel %in% log_panels) |>
+      dplyr::mutate(panel = factor(panel, levels = panel_levels)),
+    aes(week, conc),
+    colour = "black", size = 1.8, inherit.aes = FALSE
+  ) +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)", y = "Concentration (pM, log10)",
+    title = "Unbound ranibizumab (vitreous and aqueous)",
+    caption = "Replicates Figure 5B and 5F of Crawshaw et al. (2025). Points: digitized Niwa et al. (2015) data."
+  ) +
+  theme_bw()
+
+print(p_lin)
+print(p_log)
+```
+
+Quantitative comparison of the deterministic simulation against the Niwa et al. (2015) aqueous humor observations and the digitized Figure 5 peak complex concentrations:
+
+```{r fig5-check}
+obs_check <- niwa_obs |>
+  dplyr::left_join(
+    sim_det |> dplyr::transmute(day = time, pred_vegf = Cc_vegf_aq, pred_ranib = Cc_ranib_aq),
+    by = "day"
+  )
+
+# Confirm residual SDs match Crawshaw 2025 Table 2 (sigma_1 = 0.198 pM; sigma_2 = 0.143 log10 units)
+vegf_res_sd  <- sd(obs_check$vegf_aq_pM - obs_check$pred_vegf)
+ranib_log10_sd <- sd(log10(obs_check$ranib_aq_pM) - log10(obs_check$pred_ranib), na.rm = TRUE)
+stopifnot(abs(vegf_res_sd - 0.198) < 0.05, abs(ranib_log10_sd - 0.143) < 0.03)
+
+obs_check |>
+  dplyr::select(day, vegf_aq_pM, pred_vegf, ranib_aq_pM, pred_ranib) |>
+  dplyr::rename(
+    "Day"                      = day,
+    "Observed VEGF (pM)"       = vegf_aq_pM,
+    "Predicted VEGF (pM)"      = pred_vegf,
+    "Observed ranibizumab (pM)"  = ranib_aq_pM,
+    "Predicted ranibizumab (pM)" = pred_ranib
+  ) |>
+  knitr::kable(digits = 2, caption = "Deterministic model predictions vs. digitized Niwa et al. (2015) aqueous humor concentrations.")
+```
+
+## Figure 6 -- Species half-lives and VEGF recovery time vs. hydrodynamic radius
+
+Replicates Figure 6A-E of Crawshaw et al. (2025). First, we compare the inferred intraocular half-lives `t1/2 = ln(2) / kel_i` (Equation 1) against the Stokes-Einstein molecular-weight scaling predictions (Supplementary Equation S1.2) anchored to the Niwa et al. (2015) ranibizumab half-life (`kel_r = 0.300 1/day`, `t1/2 = 2.31 days`, Table 1). Second, we sweep antibody hydrodynamic radius `R_h` from `0.8` to `4.2 nm` (converting `R_h` to molecular weight via Equation 2 with `nu = 0.73 cm^3/g`, scaling `kel_r`, `kel_c`, and `kel_h` via Equation S1.2) to replicate the near-linear increase in aqueous VEGF recovery time (PM2) in Figure 6E.
+
+```{r figure-6, fig.height = 4}
+hl_tbl <- tibble::tibble(
+  Species = c("Ranibizumab (R)", "VEGF (V)", "VR complex (VR)", "RVR complex (RVR)"),
+  MW_kDa  = c(48.35, 44.00, 88.35, 136.70),
+  kel_inferred = c(0.293, 0.575, 0.259, 0.176),
+  kel_scaling  = c(0.300, 0.309, 0.245, 0.210)
+) |>
+  dplyr::mutate(
+    t_half_inferred = log(2) / kel_inferred,
+    t_half_scaling  = log(2) / kel_scaling
+  )
+
+hl_tbl |>
+  dplyr::rename(
+    "MW (kDa)"                   = MW_kDa,
+    "Inferred kel (1/day)"       = kel_inferred,
+    "Table 1 scaling kel (1/day)" = kel_scaling,
+    "Inferred t1/2 (day)"        = t_half_inferred,
+    "Scaling t1/2 (day)"         = t_half_scaling
+  ) |>
+  knitr::kable(digits = 2, caption = "Intraocular elimination rate constants and half-lives (Crawshaw 2025 Table 1, Table 2, and Figure 6A-D).")
+
+# Replicate Figure 6E: VEGF recovery time vs. antibody hydrodynamic radius Rh (nm)
+# Eq 2: Rh = (3 * nu * MW / (4 * pi * N_A))^(1/3), nu = 0.73 cm^3/g
+# Using ranibizumab anchor: MW_R = 48.35 kDa -> Rh_R = 2.41 nm, kel_r = 0.293 /day
+nu <- 0.73
+NA_avog <- 6.02214076e23
+mw_from_rh <- function(rh_nm) {
+  rh_cm <- rh_nm * 1e-7
+  mw_g_mol <- (4 * pi * NA_avog * rh_cm^3) / (3 * nu)
+  mw_g_mol / 1000  # kDa
+}
+
+mw_vegf <- 44.00
+mw_rani <- 48.35
+rh_grid <- seq(0.8, 4.2, by = 0.2)
+
+ev_rh <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 0.5, cmt = "ranib_vit", evid = 1L, dvid = NA_integer_),
+  tibble::tibble(id = 1L, time = seq(0, 100, by = 0.25), amt = NA_real_, cmt = NA_character_, evid = 0L, dvid = 1L)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+rec_weeks <- vapply(rh_grid, function(rh) {
+  mw_ab <- mw_from_rh(rh)
+  # Stokes-Einstein Eq S1.2 anchored to inferred kel_r = 0.293 at MW_R = 48.35 kDa
+  kel_ab <- 0.293 * (mw_rani / mw_ab)^(1 / 3)
+  kel_c  <- 0.293 * (mw_rani / (mw_vegf + mw_ab))^(1 / 3)
+  kel_h  <- 0.293 * (mw_rani / (mw_vegf + 2 * mw_ab))^(1 / 3)
+  mod_rh <- rxode2::ini(mod, lkel_r = log(kel_ab), lkel_c = log(kel_c), lkel_h = log(kel_h))
+  s <- rxode2::rxSolve(mod_rh, events = ev_rh, rtol = 1e-8, atol = 1e-10, returnType = "data.frame")
+  # Recovery time (PM2): first time after nadir where aqueous VEGF returns to 95% of steady state
+  vaq_ss <- s$Cc_vegf_aq[1]
+  after_nadir <- s[s$time > 3, ]
+  idx <- which(after_nadir$Cc_vegf_aq >= 0.95 * vaq_ss)[1]
+  after_nadir$time[idx] / 7
+}, numeric(1))
+
+stopifnot(all(is.finite(rec_weeks)), rec_weeks[length(rec_weeks)] > rec_weeks[1])
+
+tibble::tibble(Rh_nm = rh_grid, recovery_weeks = rec_weeks) |>
+  ggplot(aes(Rh_nm, recovery_weeks)) +
+  geom_line(colour = "black", linewidth = 0.9) +
+  labs(
+    x = "Antibody hydrodynamic radius Rh (nm)",
+    y = "Aqueous VEGF recovery time (weeks)",
+    title = "Figure 6E -- VEGF recovery time vs. antibody hydrodynamic radius",
+    caption = "Replicates Figure 6E of Crawshaw et al. (2025) using Eq 2 and Stokes-Einstein scaling (Eq S1.2)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We compute non-compartmental pharmacokinetic parameters (`Cmax`, `Tmax`, `AUC0-inf`, and terminal `half.life`) via `PKNCA` on the simulated single-dose 0.5 mg intravitreal ranibizumab profiles in both the aqueous humor and the vitreous humor (deterministic typical profile and the 100-draw posterior ensemble). Per the paper's key PK finding (Figure 6A), ranibizumab exhibits the same ocular elimination half-life (`ln(2) / kel_r = 2.37 days`) in both ocular chambers.
+
+```{r pknca}
+# Build PKNCA concentration input for aqueous and vitreous ranibizumab
+# Floor any tiny numeric undershoot and drop far-tail solver noise after peak
+stopifnot(
+  all(sim_post$Cc_ranib_aq  >= -1e-6 * max(sim_post$Cc_ranib_aq,  na.rm = TRUE), na.rm = TRUE),
+  all(sim_post$Cc_ranib_vit >= -1e-6 * max(sim_post$Cc_ranib_vit, na.rm = TRUE), na.rm = TRUE)
+)
+
+make_nca_conc <- function(df, col, label) {
+  out <- df |>
+    dplyr::transmute(id = id, time = time, Cc = pmax(.data[[col]], 0), treatment = label) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+  # Guarantee a time = 0 row per (id, treatment)
+  dplyr::bind_rows(
+    out,
+    out |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+sim_nca <- dplyr::bind_rows(
+  make_nca_conc(sim_post, "Cc_ranib_aq",  "0.5 mg IVT (aqueous)"),
+  make_nca_conc(sim_post, "Cc_ranib_vit", "0.5 mg IVT (vitreous)")
+)
+
+dose_df <- dplyr::bind_rows(
+  tibble::tibble(id = seq_len(n_post), time = 0, amt = 0.5, treatment = "0.5 mg IVT (aqueous)"),
+  tibble::tibble(id = seq_len(n_post), time = 0, amt = 0.5, treatment = "0.5 mg IVT (vitreous)")
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Crawshaw et al. (2025) report the inferred ocular ranibizumab half-life `t1/2 = ln(2) / kel_r = 2.37 days` (Table 2 and Figure 6A, compared against Niwa et al. 2015's exponential fit of `2.31 days`). `Cmax`, `Tmax`, and `AUC0-inf` were not tabulated in the paper; for reference, the observed day-1 aqueous concentration in Niwa et al. (2015) was `1.06e6 pM`.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,              ~half.life,
+  "0.5 mg IVT (aqueous)",  2.37,
+  "0.5 mg IVT (vitreous)", 2.37
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(cmax = "pM", aucinf.obs = "pM*day", tmax = "day", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA for 0.5 mg intravitreal ranibizumab in cynomolgus macaques (n = 100 posterior draws). Reference half-life is ln(2)/kel_r = 2.37 days (Crawshaw 2025 Table 2 and Figure 6A); other NCA metrics are shown for reference.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+- **Fixed ocular volumes (`V_vit = 1.8 mL`, `V_aq = 0.105 mL`)**: Crawshaw et al. (2025) excluded the vitreous and aqueous volumes from Bayesian inference due to consistent literature values and low sensitivity (Methods), but Table 1 reports only literature ranges (`V_vit = 1.8-2.3 mL`, `V_aq = 0.101-0.109 mL`) and the GitHub repository cited in Methods (`github.com/jcrawshaw1992/TwoCompartmentModel`) was unavailable (HTTP 404). The maintainers digitized `V_vit = 1.8 mL` from Figure 5A-D (reproducing steady-state vitreous VEGF `5.24 pM`, vitreous VR peak `6.22 pM`, and vitreous RVR peak `16.78 pM` within the Table 1 range) and set `V_aq = 0.105 mL` to the midpoint of the Table 1 range (varying `V_aq` across `0.101-0.109 mL` shifts aqueous concentrations by `<0.1%`). Both volumes are exposed as `fixed()` parameters in `ini()` so users can override them in sensitivity analyses.
+- **Residual error scale on aqueous ranibizumab (`sigma_2`)**: Tables 1 and 2 list units of `pM` for `sigma_2 = 0.143 +/- 0.040`, whereas aqueous ranibizumab spans six orders of magnitude (`10^6` to `10^0 pM`) and is plotted on a base-10 logarithmic scale (Figures 5F and 7D). Direct comparison against the digitized Niwa et al. data yields a `log10(pM)` residual SD of `0.141` (vs. `0.324` on the natural-log scale and `0.314` proportional) and reproduces the Figure 7B profile log-likelihood (`~9.5` at `gamma = 0`). The packaged model converts `sigma_2` from `log10` to natural-log SD for `lnorm()` via `0.143 * ln(10) = 0.3293`.
+- **Unit label erratum in Supplementary Table S5.1**: Supplementary Table S5.1 labels both aqueous humor VEGF (`99.700` at day 0) and ranibizumab (`51300.0` at day 1) columns as `pM`, whereas those entries are the raw Niwa et al. concentrations in `pg/mL` and `ng/mL`, respectively (confirmed by main text `Vaq[0] = 2.27 pM = 99.7 / 44.0` and Figure 5E-F). When overlaying observations on Figure 5 above, Table S5.1 values are converted to `pM` using the molecular weights in Supplementary Table S1.1 (`44.00` and `48.35 kDa`).
+- **No inter-individual variability (IIV)**: The Niwa et al. (2015) dataset in Supplementary Table S5.1 is a single averaged time series across 3 macaques. The SDs in Table 2 quantify Bayesian posterior parameter uncertainty on that pooled profile rather than between-subject variability, so no `eta` random effects are included in the packaged model.
+- **Excluded ELISA-interference sensitivity model (Table 3)**: Crawshaw et al. (2025) also evaluated an adapted observation model (`mvaq = vaq + gamma * caq + eta * haq`, Equation 4 and Table 3) to test for bound-VEGF cross-reactivity in the Quantikine ELISA, and rejected it due to inferior fit and poorer DEMCMC convergence. Only the final base model (Table 2) is packaged.
+- **Errata search**: A search of Europe PMC and PubMed for DOI `10.1167/iovs.66.6.20` and PMID `40478563` as of 2026-12-21 identified no published erratum or correction notice.

@@ -8546,6 +8546,8 @@ navbar:
         href: articles/Mulyukov_2018_ranibizumab.html
       - text: "Ranibizumab (Xu 2013)"
         href: articles/Xu_2013_ranibizumab.html
+      - text: "Ranibizumab cyno qsp (Crawshaw 2025)"
+        href: articles/Crawshaw_2025_ranibizumab_cyno_qsp.html
       - text: "Ranitidine (Hawwa 2013)"
         href: articles/Hawwa_2013_ranitidine.html
       - text: "Realgar indigo (Zhang 2021)"
@@ -12171,6 +12173,7 @@ articles:
   - articles/Crass_2024_pegcetacoplan
   - articles/Crass_2025_pegcetacoplan_geographic_atrophy
   - articles/Crass_2025_pegcetacoplan_intravitreal
+  - articles/Crawshaw_2025_ranibizumab_cyno_qsp
   - articles/Cristea_2021_oat13_renal_ontogeny_pbpk
   - articles/Crommentuyn_2005_lopinavir
   - articles/Cruikshank_2026_estradiol_qsp
