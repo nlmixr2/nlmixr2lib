@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Koopman 2025 albutrepenonacog alfa (rIX-FP) population PK and repeated time-to-event bleeding models (all, damage-causing and nuisance bleeds) ([doi:10.1002/cpt.3724](https://doi.org/10.1002/cpt.3724)) -- children, adolescents and adults with severe hemophilia B on intravenous rIX-FP prophylaxis.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
