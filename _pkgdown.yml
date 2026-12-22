@@ -3484,6 +3484,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Enoxaparin (Shenkoya 2026)"
         href: articles/Shenkoya_2026_enoxaparin.html
+      - text: "Enrofloxacin chicken (Felix 2025)"
+        href: articles/Felix_2025_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken (Temmerman 2021)"
         href: articles/Temmerman_2021_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken healthy (Li 2017)"
@@ -12379,6 +12381,7 @@ articles:
   - articles/FehlingKaschek_2019_trastuzumab_skbr3
   - articles/Feillet_2008_sapropterin
   - articles/Feldmuller_2025_zabedosertib
+  - articles/Felix_2025_enrofloxacin_chicken
   - articles/Felmlee_2010_ghb_rat
   - articles/Felton_2014_piperacillin
   - articles/Feng_2006_enoxaparin
