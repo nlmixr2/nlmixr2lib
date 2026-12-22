@@ -1050,6 +1050,8 @@ navbar:
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "Bedaquiline lpvr (Svensson 2014)"
         href: articles/Svensson_2014_bedaquiline_arv.html
+      - text: "Bedaquiline mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Bedaquiline mouse pbpk (Karakitsios 2025)"
         href: articles/Karakitsios_2025_bedaquiline_lung_pbpk.html
       - text: "Bedaquiline mpbpk (Mehta 2023)"
@@ -2698,6 +2700,8 @@ navbar:
         href: articles/Sasaki_2022_delamanid.html
       - text: "Delamanid QTc parent (Sasaki 2022)"
         href: articles/Sasaki_2022_delamanid.html
+      - text: "Delamanid mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Denosumab (Choi 2025)"
         href: articles/Choi_2025_denosumab.html
       - text: "Denosumab (SanchezVidaurre 2025)"
@@ -3756,6 +3760,8 @@ navbar:
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Ethambutol human fromRabbit pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
+      - text: "Ethambutol mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Ethambutol mouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Ethambutol pbpk (Ramachandran 2023)"
@@ -5292,6 +5298,8 @@ navbar:
         href: articles/Li_2026_isoniazid.html
       - text: "Isoniazid human fromMouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
+      - text: "Isoniazid mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Isoniazid mouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Isoniazid nat2class (Chen 2022)"
@@ -5770,6 +5778,8 @@ navbar:
         href: articles/Srivastava_2017_linezolid.html
       - text: "Linezolid intermittent (Hui 2024)"
         href: articles/Hui_2024_linezolid.html
+      - text: "Linezolid mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Linvencorvir (Cosson 2021)"
         href: articles/Cosson_2021_linvencorvir.html
       - text: "Linzagolix (Pohl 2022)"
@@ -6798,6 +6808,8 @@ navbar:
         href: articles/Willmann_2019_moxifloxacin.html
       - text: "Moxifloxacin human fromRabbit pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
+      - text: "Moxifloxacin mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Moxifloxacin rabbit (Sarathy 2019)"
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
       - text: "Moxifloxacin rabbit pbpk (Karakitsios 2024)"
@@ -8286,6 +8298,8 @@ navbar:
         href: articles/Salinger_2019_pretomanid.html
       - text: "Pretomanid (Zou 2022)"
         href: articles/Zou_2022_pretomanid.html
+      - text: "Pretomanid mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Pretomanid mpbpk (Mehta 2023)"
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Prexasertib mouse pbpk (Saleh 2023)"
@@ -8394,6 +8408,8 @@ navbar:
         href: articles/Wijk_2024_first_line_tb_drugs.html
       - text: "Pyrazinamide human fromMouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
+      - text: "Pyrazinamide mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Pyrazinamide mouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Pyrazinamide mpbpk (Mehta 2023)"
@@ -8754,6 +8770,8 @@ navbar:
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Rifampicin invivo (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
+      - text: "Rifampicin mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Rifampicin mouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Rifampicin pbpk (Ramachandran 2023)"
@@ -8774,6 +8792,8 @@ navbar:
         href: articles/Zvada_2010_rifapentine.html
       - text: "Rifapentine mouse (Chang 2023)"
         href: articles/Chang_2023_rifapentine_rifabutin_mouse.html
+      - text: "Rifapentine mouse (Ernest 2023)"
+        href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Rilotumumab (Zhang 2016)"
         href: articles/Zhang_2016_rilotumumab.html
       - text: "Rilpivirine (Aouri 2017)"
@@ -12342,6 +12362,7 @@ articles:
   - articles/Eloot_2016_uremicToxins
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
+  - articles/Ernest_2023_tuberculosis_eba
   - articles/Eser_2021_infliximab
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol

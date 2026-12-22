@@ -6162,7 +6162,7 @@ Two distinct decompositions of the reticulocyte pool are registered, and a model
 - **Type:** compartment
 - **Role:** Generic bacterial pool. Bare alias of the registered `cfu` canonical.
 - **Source aliases:** none.
-- **Example models:** `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`.
+- **Example models:** `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`, the `Ernest_2023_*_mouse.R` family (Mycobacterium tuberculosis CFU per mouse lung, seeded by a bolus inoculum at the aerosol infection).
 
 ### parasites (**canonical generic parasite burden pool**)
 - **Type:** compartment
