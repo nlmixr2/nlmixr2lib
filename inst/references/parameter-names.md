@@ -4051,7 +4051,7 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Role:** Dimensionless fractions of the liver's blood supply delivered by the hepatic artery (`fha`) and the portal vein (`fpv`), used to build a dual input function `C_in = fha * C_HA + fpv * C_PV` for a liver tissue-kinetics model.
 - **Source aliases:**
   - `f_HA`, `f_PV` -- Hernandez Lozano 2019 Eq. 3 (fixed at 0.25 and 0.75).
-- **Example models:** `HernandezLozano_2019_erlotinib_3c_dif.R`, `HernandezLozano_2019_erlotinib_4c_dif.R`.
+- **Example models:** `HernandezLozano_2019_erlotinib_3c_dif.R`, `HernandezLozano_2019_erlotinib_4c_dif.R`, `Xiong_2025_fludeoxyglucose.R` (`fha_norm` = 0.293 in normal liver, `fha_hcc` = 0.824 in HCC lesions, weighting the aorta and portal-vein blood inputs).
 - **Notes:** Fractions of HEPATIC inflow, not of cardiac output; distinct from `fq_<organ>`. The two normally sum to 1, but both are registered because sources print and fix them separately.
 
 ### beta_pv (**canonical portal-vein impulse-response parameter of a mathematically derived portal input**)
@@ -5275,7 +5275,7 @@ Vocabulary for permeability-limited whole-body PBPK models, in which each tissue
 - **Source aliases:**
   - `Vb` -- Hernandez Lozano 2019 Eqs. 7, 11 and 19 (0.25 mL blood per mL liver).
   - `vliver`, `vspleen` -- Vasalou 2023 S3 parameter vector.
-- **Example models:** `Vasalou_2023_dendriticNanoparticle_human.R` and its rat / dog / mouse siblings (`fvasc_liver`, `fvasc_spleen`), `HernandezLozano_2019_erlotinib_3c_aif.R`, `HernandezLozano_2019_erlotinib_3c_dif.R`, `HernandezLozano_2019_erlotinib_4c_aif.R`, `HernandezLozano_2019_erlotinib_4c_dif.R` (`fvasc_liver` = 0.25, the blood fraction of the liver PET region of interest).
+- **Example models:** `Vasalou_2023_dendriticNanoparticle_human.R` and its rat / dog / mouse siblings (`fvasc_liver`, `fvasc_spleen`), `HernandezLozano_2019_erlotinib_3c_aif.R`, `HernandezLozano_2019_erlotinib_3c_dif.R`, `HernandezLozano_2019_erlotinib_4c_aif.R`, `HernandezLozano_2019_erlotinib_4c_dif.R` (`fvasc_liver` = 0.25, the blood fraction of the liver PET region of interest), `Xiong_2025_fludeoxyglucose.R` (`fvasc_liver_norm` = 0.024 in normal liver, `fvasc_liver_hcc` = 0.062 in HCC lesions, weighting the vascular blood contribution to the liver PET ROI signal).
 - **Notes:** Distinct from `frb_<organ>`, which is the blood REMAINING in an organ after exsanguination (a tissue-harvest correction), and from `fv_<organ>`, which is an organ volume as a fraction of BODY weight.
 
 ### frb_<organ> (**canonical residual blood volume fraction**)

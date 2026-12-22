@@ -209,7 +209,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Role:** Liver organ state used by paper-specific extraction-ratio first-pass models and whole-organ PBPK extractions.
 - **Source aliases:**
   - `liv` -- deprecated.
-- **Example models:** `Xie_2019_agomelatine.R`, `Ayyar_2024_givosiran.R`, `Gilkey_2015_DiRnanoparticle.R`, `Krishnatry_2021_molibresib.R` (physiologic liver compartment receiving the absorbed dose, with an extraction ratio that scales with an auto-induced enzyme pool). `HernandezLozano_2019_erlotinib_3c_aif.R` and its 3c_dif / 4c_aif / 4c_dif siblings (PET tissue-kinetics state: [11C]erlotinib amount in liver tissue (3C) or in hepatocytes (4C), fed from the arterial / dual blood input).
+- **Example models:** `Xie_2019_agomelatine.R`, `Ayyar_2024_givosiran.R`, `Gilkey_2015_DiRnanoparticle.R`, `Krishnatry_2021_molibresib.R` (physiologic liver compartment receiving the absorbed dose, with an extraction ratio that scales with an auto-induced enzyme pool). `HernandezLozano_2019_erlotinib_3c_aif.R` and its 3c_dif / 4c_aif / 4c_dif siblings (PET tissue-kinetics state: [11C]erlotinib amount in liver tissue (3C) or in hepatocytes (4C), fed from the arterial / dual blood input). `Xiong_2025_fludeoxyglucose.R` (dynamic 18F-FDG PET/CT reversible two-tissue compartment model: free intracellular 18F-FDG concentration in normal liver or HCC tissue, exchanging with phosphorylated `liver_fdg6p`).
 - **Notes:** Always use the full English name; never `liv`.
 
 ### kidney (**canonical kidney compartment**)
