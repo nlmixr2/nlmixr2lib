@@ -7914,6 +7914,8 @@ navbar:
         href: articles/Echterhof_2026_phage_pbpk.html
       - text: "Phage rat pbpk (Echterhof 2026)"
         href: articles/Echterhof_2026_phage_pbpk.html
+      - text: "PhagePAKP1 mouse qsp (Zborowsky 2025)"
+        href: articles/Zborowsky_2025_phagePAKP1_mouse_qsp.html
       - text: "Phenobarbital (Back 2019)"
         href: articles/Back_2019_pediatric_size_maturation.html
       - text: "Phenobarbital (Grasela 1985)"
@@ -15079,6 +15081,7 @@ articles:
   - articles/Zavrelova_2025_tacrolimus
   - articles/Zazo_2022_gentamicin
   - articles/Zazo_2024_ceftazidime_avibactam
+  - articles/Zborowsky_2025_phagePAKP1_mouse_qsp
   - articles/Zecchin_2016_survival
   - articles/Zecchin_2016_tumorovarian
   - articles/Zecchin_2026_depemokimab
