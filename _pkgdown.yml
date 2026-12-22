@@ -4682,6 +4682,10 @@ navbar:
         href: articles/Chen_2025_hemoporfin.html
       - text: "Heparin (Edrich 2015)"
         href: articles/Edrich_2015_heparin.html
+      - text: "Hexahydrocannabinol 9R rat (Sichova 2025)"
+        href: articles/Sichova_2025_hexahydrocannabinol_rat.html
+      - text: "Hexahydrocannabinol 9S rat (Sichova 2025)"
+        href: articles/Sichova_2025_hexahydrocannabinol_rat.html
       - text: "HexasodiumFytate cac (Perello 2024)"
         href: articles/Perello_2024_hexasodiumFytate.html
       - text: "HexasodiumFytate hydroxyapatite (Perello 2024)"
@@ -14272,6 +14276,7 @@ articles:
   - articles/Shukla_2020_busulfan
   - articles/Shulgin_2020_ici_adverse_events_mbma
   - articles/Siccardi_2012_efavirenz
+  - articles/Sichova_2025_hexahydrocannabinol_rat
   - articles/Sidamo_2022_fluoroquinolones_mdr_tb
   - articles/Sidhu_1998_artemisinin
   - articles/Siebel_2022_pegasparaginase
